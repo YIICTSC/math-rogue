@@ -7,8 +7,10 @@ import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
-const wave=['9','10','11','12','13','14','15','16','17','18','19','20','21','22'].includes(process.env.FURNITURE_WAVE)?process.env.FURNITURE_WAVE:'8';
-const variants=wave==='22'?[
+const wave=['9','10','11','12','13','14','15','16','17','18','19','20','21','22','23'].includes(process.env.FURNITURE_WAVE)?process.env.FURNITURE_WAVE:'8';
+const variants=wave==='23'?[
+ ['joineryHandToolArmoire',145,1,1],['rehearsalEarRestNiche',146,3,1],['postalWindowStepCounter',151,1,3],['astroCometTailStudyDome',170,5,3],
+]:wave==='22'?[
  ['canopyTrestleSupper',137,1,1],['youthQuietNest',147,3,1],['marineTideGaugeCabinet',157,1,3],
 ]:wave==='21'?[
  ['hybridFoldawayWorkstation',144,1,1],['festivalRibbonArchive',124,3,1],['nordicWoolRollCradle',110,1,3],
@@ -136,7 +138,7 @@ try{
     await showCatalog();
     const search=room.locator('[data-retail-furniture-search]'),selected=()=>room.locator('[data-retail-preview-item]').getAttribute('data-retail-preview-item');
     const quote=()=>room.locator('[data-retail-quote]').getAttribute('data-retail-quote');
-    if((wave==='15'||wave==='16'||wave==='17'||wave==='18'||wave==='19'||wave==='20'||wave==='21'||wave==='22')&&id===variants[0][0]){
+    if((wave==='15'||wave==='16'||wave==='17'||wave==='18'||wave==='19'||wave==='20'||wave==='21'||wave==='22'||wave==='23')&&id===variants[0][0]){
      const current=await selected(),costBefore=await quote();
      assert.equal(await room.locator('[data-retail-furniture]').count(),12);
      await hit('[data-retail-furniture-next]');
@@ -154,13 +156,13 @@ try{
      assert.equal(await selected(),current);assert.equal(await quote(),costBefore);
      await hit('[data-retail-furniture-clear]');assert.equal(await search.inputValue(),'');
     }
-    await act(await findIslandFurniture(page,room,id,q.lang,{useKana:(wave==='15'||wave==='16'||wave==='17'||wave==='18'||wave==='19'||wave==='20'||wave==='21'||wave==='22')&&q.lang==='ja'}));
+    await act(await findIslandFurniture(page,room,id,q.lang,{useKana:(wave==='15'||wave==='16'||wave==='17'||wave==='18'||wave==='19'||wave==='20'||wave==='21'||wave==='22'||wave==='23')&&q.lang==='ja'}));
     assert.equal(await room.locator('[data-retail-quote]').getAttribute('data-retail-quote'),String(cost));
     if(withProof){
      await act(room.getByRole('button',{name:q.lang==='en'?'View in 3D':'3Dで見る',exact:true}));
      const model=room.locator('[data-island-item-model='+id+'][data-island-item-renderer=ready]');
      await model.locator('canvas').waitFor();await model.scrollIntoViewIfNeeded();await screenshot('shop-'+id);
-     if((wave==='15'||wave==='16'||wave==='17'||wave==='18'||wave==='19'||wave==='20'||wave==='21'||wave==='22')&&id===variants[0][0]){
+     if((wave==='15'||wave==='16'||wave==='17'||wave==='18'||wave==='19'||wave==='20'||wave==='21'||wave==='22'||wave==='23')&&id===variants[0][0]){
       await search.fill('xxxxxxxx-no-such-furniture');
       assert.equal(await selected(),id);assert.equal(await quote(),String(cost));
       assert.equal(await model.locator('canvas').count(),1);
@@ -179,6 +181,7 @@ try{
    await purchase('tatamiChair',52,false);
    await walk(3,2);await purchase(...variants[1].slice(0,2),true);
    await walk(5,2);await purchase(...variants[2].slice(0,2),true);
+   if(wave==='23')await purchase(...variants[3].slice(0,2),true);
    const remaining=1000-52-variants.reduce((cost,item)=>cost+item[1],0);
    assert.equal((await aft()).coins,remaining);
    await hit('[data-retail-back]');
@@ -216,7 +219,7 @@ try{
    }
    assert.equal(await dialog.locator('[data-home-tile-kind=lantern]').count(),1);
    assert.equal((await aft()).coins,remaining);assert.deepEqual(errors,[]);
-   console.log('PASS',q.lang,'wave '+wave,Number(wave)>=11?'catalog expansion:':'12-item expansion:',' all three real displays, WebGL previews, purchased 3 new items and 1 existing item, placed them alongside a legacy lantern and reloaded');
+   console.log('PASS',q.lang,'wave '+wave,Number(wave)>=11?'catalog expansion:':'12-item expansion:',' all three real displays, WebGL previews, purchased '+variants.length+' new items and 1 existing item, placed them alongside a legacy lantern and reloaded');
   }finally{await context.close();}
  }
 }finally{await browser?.close();await vite?.close();}

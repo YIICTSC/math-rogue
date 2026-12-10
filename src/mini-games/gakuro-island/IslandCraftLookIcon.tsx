@@ -1,3 +1,5 @@
+import {islandTailoredIconWaveSixteen} from './islandTailoredIconWaveSixteen';
+import {islandTailoredIconWaveFifteen} from './islandTailoredIconWaveFifteen';
 import {islandTailoredIconWaveFourteen} from './islandTailoredIconWaveFourteen';
 import {islandTailoredIconWaveThirteen} from './islandTailoredIconWaveThirteen';
 import {islandTailoredIconWaveTwelve} from './islandTailoredIconWaveTwelve';
@@ -36,8 +38,8 @@ function layers(look:{parts:readonly LookPart[]}){
 
 /** Front projection of the same shapes used by the 3D garment; no separate raster inventory. */
 export function IslandCraftLookIcon({id,x,y,size=32}:{id:Look;x?:number;y?:number;size?:number}){
- const look=islandcraftLook(id),cut=cutIcon(id),waveSix=islandTailoredIconWaveSix(id),waveSeven=islandTailoredIconWaveSeven(id),waveEight=islandTailoredIconWaveEight(id),waveNine=islandTailoredIconWaveNine(id),waveTen=islandTailoredIconWaveTen(id),waveEleven=islandTailoredIconWaveEleven(id),waveTwelve=islandTailoredIconWaveTwelve(id),waveThirteen=islandTailoredIconWaveThirteen(id),waveFourteen=islandTailoredIconWaveFourteen(id),waveFive=islandTailoredIconWaveFive(id),tailored=waveFourteen??waveThirteen??waveTwelve??waveEleven??waveTen??waveNine??waveEight??waveSeven??waveSix??waveFive??islandTailoredIconWaveFour(id);
- return <svg aria-hidden="true" viewBox="0 0 50 50" x={x} y={y} width={size} height={size} data-tailored-wave={waveFourteen?'14':waveThirteen?'13':waveTwelve?'12':waveEleven?'11':waveTen?'10':waveNine?'9':waveEight?'8':waveSeven?'7':waveSix?'6':waveFive?'5':tailored?'4':undefined} data-tailored-cut={tailored?.cut} data-tailored-feature={tailored?.feature}>
+ const look=islandcraftLook(id),cut=cutIcon(id),waveSix=islandTailoredIconWaveSix(id),waveSeven=islandTailoredIconWaveSeven(id),waveEight=islandTailoredIconWaveEight(id),waveNine=islandTailoredIconWaveNine(id),waveTen=islandTailoredIconWaveTen(id),waveEleven=islandTailoredIconWaveEleven(id),waveTwelve=islandTailoredIconWaveTwelve(id),waveThirteen=islandTailoredIconWaveThirteen(id),waveFourteen=islandTailoredIconWaveFourteen(id),waveFifteen=islandTailoredIconWaveFifteen(id),waveSixteen=islandTailoredIconWaveSixteen(id),waveFive=islandTailoredIconWaveFive(id),tailored=waveSixteen??waveFifteen??waveFourteen??waveThirteen??waveTwelve??waveEleven??waveTen??waveNine??waveEight??waveSeven??waveSix??waveFive??islandTailoredIconWaveFour(id);
+ return <svg aria-hidden="true" viewBox="0 0 50 50" x={x} y={y} width={size} height={size} data-tailored-wave={waveSixteen?'16':waveFifteen?'15':waveFourteen?'14':waveThirteen?'13':waveTwelve?'12':waveEleven?'11':waveTen?'10':waveNine?'9':waveEight?'8':waveSeven?'7':waveSix?'6':waveFive?'5':tailored?'4':undefined} data-tailored-cut={tailored?.cut} data-tailored-feature={tailored?.feature}>
   {tailored?<><path data-tailored-body d={tailored.body} fill={tailored.tone}/><path data-tailored-seam d={tailored.seam} fill="none" stroke={tailored.lining} strokeWidth="2.1" strokeLinecap="round"/><path data-tailored-detail d={tailored.detail} fill="none" stroke={tailored.trim} strokeWidth="1.55" strokeLinejoin="round" strokeLinecap="round"/></>:cut?<><path d={cut[0]} fill={LOOKS[id].tone}/><path d={cut[1]} fill="none" stroke={LOOKS[id].trim} strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round"/></>:!look?<rect x="8" y="10" width="34" height="30" rx="9" fill={LOOKS[id].tone} stroke={LOOKS[id].trim} strokeWidth="3"/>:
    layers(look).map(([shape,key,cx,cy,,w,h,,twist=0],i)=>{
     const color=key==='tone'?look.tone:key==='trim'?look.trim:key;
@@ -52,7 +54,7 @@ export function IslandCraftLookIcon({id,x,y,size=32}:{id:Look;x?:number;y?:numbe
 }
 
 export function drawIslandCraftLook(ctx:CanvasRenderingContext2D,id:Look,cx:number,cy:number,unit:number){
- const tailored=islandTailoredIconWaveFourteen(id)??islandTailoredIconWaveThirteen(id)??islandTailoredIconWaveTwelve(id)??islandTailoredIconWaveEleven(id)??islandTailoredIconWaveTen(id)??islandTailoredIconWaveNine(id)??islandTailoredIconWaveEight(id)??islandTailoredIconWaveSeven(id)??islandTailoredIconWaveSix(id)??islandTailoredIconWaveFive(id)??islandTailoredIconWaveFour(id);
+ const tailored=islandTailoredIconWaveSixteen(id)??islandTailoredIconWaveFifteen(id)??islandTailoredIconWaveFourteen(id)??islandTailoredIconWaveThirteen(id)??islandTailoredIconWaveTwelve(id)??islandTailoredIconWaveEleven(id)??islandTailoredIconWaveTen(id)??islandTailoredIconWaveNine(id)??islandTailoredIconWaveEight(id)??islandTailoredIconWaveSeven(id)??islandTailoredIconWaveSix(id)??islandTailoredIconWaveFive(id)??islandTailoredIconWaveFour(id);
  if(tailored&&typeof Path2D!=='undefined'){
   let paths=waveFourPaths.get(id);
   if(!paths){paths=[new Path2D(tailored.body),new Path2D(tailored.seam),new Path2D(tailored.detail)];waveFourPaths.set(id,paths);}

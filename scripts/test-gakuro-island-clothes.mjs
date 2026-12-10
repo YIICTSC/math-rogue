@@ -14,6 +14,8 @@ export {ISLAND_TAILORED_WAVE_ELEVEN} from './src/mini-games/gakuro-island/island
 export {ISLAND_TAILORED_WAVE_TWELVE} from './src/mini-games/gakuro-island/islandTailoredLooksWaveTwelve';
 export {ISLAND_TAILORED_WAVE_THIRTEEN} from './src/mini-games/gakuro-island/islandTailoredLooksWaveThirteen';
 export {ISLAND_TAILORED_WAVE_FOURTEEN} from './src/mini-games/gakuro-island/islandTailoredLooksWaveFourteen';
+export {ISLAND_TAILORED_WAVE_FIFTEEN} from './src/mini-games/gakuro-island/islandTailoredLooksWaveFifteen';
+export {ISLAND_TAILORED_WAVE_SIXTEEN} from './src/mini-games/gakuro-island/islandTailoredLooksWaveSixteen';
 export {ISLAND_TAILORED_WAVE_FIVE} from './src/mini-games/gakuro-island/islandTailoredLooksWaveFive';
 export {ISLAND_TAILORED_WAVE_FOUR} from './src/mini-games/gakuro-island/islandTailoredLooksWaveFour';
 export {ISLAND_TAILORED_WAVE_THREE} from './src/mini-games/gakuro-island/islandTailoredLooksWaveThree';
@@ -47,7 +49,7 @@ for(const month of [3,6,9,11]){
  if(month===3){
   const ids=Object.keys(e.ISLANDCRAFT_LOOKS),geo=new Set();
   assert.equal(ids.length,20);
-  assert.equal(e.LOOK_IDS.length,359);
+  assert.equal(e.LOOK_IDS.length,423);
   const clothes=e.createClothesMesh();
   let wearing={...s,coins:100+e.LOOK_IDS.reduce((sum,id)=>sum+e.LOOKS[id].price,0)};
   for(const id of ids){
@@ -90,7 +92,9 @@ for(const month of [3,6,9,11]){
   assert.equal(waveThirteen.length,32);
   const waveFourteen=Object.keys(e.ISLAND_TAILORED_WAVE_FOURTEEN);
   assert.equal(waveFourteen.length,32);
-  for(const id of [...newIds,...waveFour,...waveFive,...waveSix,...waveSeven,...waveEight,...waveNine,...waveTen,...waveEleven,...waveTwelve,...waveThirteen,...waveFourteen]){
+  const waveFifteen=Object.keys(e.ISLAND_TAILORED_WAVE_FIFTEEN),waveSixteen=Object.keys(e.ISLAND_TAILORED_WAVE_SIXTEEN);
+  assert.equal(waveFifteen.length,32);assert.equal(waveSixteen.length,32);
+  for(const id of [...newIds,...waveFour,...waveFive,...waveSix,...waveSeven,...waveEight,...waveNine,...waveTen,...waveEleven,...waveTwelve,...waveThirteen,...waveFourteen,...waveFifteen,...waveSixteen]){
    assert(e.isIslandGarmentLook(id),id);
    const info=e.LOOKS[id];
    assert.equal(info.names.length,3);
@@ -107,7 +111,7 @@ for(const month of [3,6,9,11]){
    assert.equal(rewear.next.coins,wearing.coins);
    wearing=e.readIslandSave(e.writeIslandSave(rewear.next));
   }
-  assert.deepEqual(wearing.clothesWardrobe.owned,[...ids,...newIds,...waveFour,...waveFive,...waveSix,...waveSeven,...waveEight,...waveNine,...waveTen,...waveEleven,...waveTwelve,...waveThirteen,...waveFourteen]);
+  assert.deepEqual(wearing.clothesWardrobe.owned,[...ids,...newIds,...waveFour,...waveFive,...waveSix,...waveSeven,...waveEight,...waveNine,...waveTen,...waveEleven,...waveTwelve,...waveThirteen,...waveFourteen,...waveFifteen,...waveSixteen]);
   clothes.dispose();
   console.log('PASS 20 unique color-independent geometries, all buy/equip and serialize with stable ownership.');
  }

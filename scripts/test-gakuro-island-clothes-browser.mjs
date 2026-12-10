@@ -122,7 +122,7 @@ try{
     await hit('[data-island-service=fitting]');
     const choices=room.locator('[data-clothes-pick]:not([data-clothes-pick=none])');
     const total=await page.evaluate(async()=>{const m=await import('/src/mini-games/gakuro-island/islandClothesData.ts');return m.LOOK_IDS.length;});
-    assert(total>=359);
+    assert(total>=423);
     assert.equal(await choices.count(),total);
     assert.equal(await choices.locator('svg').count(),total);
     const oldOutlines=await choices.locator('svg:not([data-tailored-cut]) > path:first-child').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('d')));
@@ -152,8 +152,10 @@ try{
     assert.equal(new Set(newest.map(x=>x[0])).size,8);
     assert.equal(new Set(newest.map(x=>x[1])).size,4);
     assert.equal(new Set(newest.map(x=>x.join('|'))).size,32);
+    assert.equal(await choices.locator('svg[data-tailored-wave="15"]').count(),32);
+    assert.equal(await choices.locator('svg[data-tailored-wave="16"]').count(),32);
     const picks={
-     ja:['matineeTailcoatFoldedKnot',67,'昼の演奏会の片結び燕尾服','matineeTailcoat','foldedKnot'],
+     ja:process.env.CLOTHES_WAVE_27_A?['potteryGuardKilnButton',57,'朝の窯の窯焼き釦窯場の前ガード服','potteryGuard','kilnButton']:['harborSignalSmockSemaphoreClip',64,'港の信号係スモック・信号旗留め','harborSignalSmock','semaphoreClip'],
      en:['drizzleDolmanRainFastener',62,'Drizzle station rain clasp drizzle dolman shell','drizzleDolman','rainFastener'],
      hi:['glacierSherpaAlpineLoop',69,'びゃくやの きろの さんがくむすび ひょうがボアトラベルふく','glacierSherpa','alpineLoop'],
     };
@@ -166,7 +168,7 @@ try{
      await room.locator('[data-clothes-results="0"]').waitFor();
      assert.equal(await room.getAttribute('data-clothes-pose'),beforeSearch,'typing search cannot move player');
     }
-    const query=q.lang==='ja'?'エンビフク':localized;
+    const query=q.lang==='ja'&&!process.env.CLOTHES_WAVE_27_A?'シンゴウガカリ':localized;
     await search.fill(query);
     assert((await choices.count())<total);
     if(q.lang==='en')assert.equal(await room.locator('[data-clothes-results]').innerText(),'1 item');

@@ -54,6 +54,7 @@ try{
  for(const id of idsA26)assert(!Object.hasOwn(m.ISLAND_RECIPES,id),id+' remains retail only');
  assert(ids.length>=wave26PrecedingModels+idsA26.length);
  assert.equal(m.HOME_ITEMS.length,ids.length+15);
+ assert.equal(m.HOME_ITEMS.length,1000);
  assert.equal(new Set(m.HOME_ITEMS).size,m.HOME_ITEMS.length);
  assert.deepEqual(m.FURNITURE_DISPLAY.map(group=>group.length),[2,2,1].map((base,stand)=>base+ids.filter(id=>m.INDOOR_FURNITURE[id].stand===stand).length));
  assert.equal(new Set(m.FURNITURE_DISPLAY.flat()).size,ids.length+5);
