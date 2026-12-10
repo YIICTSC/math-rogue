@@ -1,4 +1,5 @@
 import {OUTDOOR_THEME_WAVE_TWO} from './islandOutdoorThemeWaveTwo';
+import {OUTDOOR_THEME_WAVE_THREE} from './islandOutdoorThemeWaveThree';
 type Box=readonly [x:number,y:number,z:number,width:number,height:number,depth:number,color:string];
 export type OutdoorThemeFixture={name:readonly [string,string,string];cost:{wood:number;stone:number};boxes:readonly Box[]};
 /** Original single-tile outdoor props, grouped into one mesh per prop on the field. */
@@ -42,6 +43,7 @@ export const OUTDOOR_THEME_FIXTURES={
   [0,.60,0,.09,.27,.09,'#4d657a'],[0,.754,0,.22,.09,.22,'#72b6ba'],[0,.842,0,.11,.09,.11,'#eec575'],
  ]},
  ...OUTDOOR_THEME_WAVE_TWO,
+ ...OUTDOOR_THEME_WAVE_THREE,
 } as const satisfies Record<string,OutdoorThemeFixture>;
 export type OutdoorThemeFixtureId=keyof typeof OUTDOOR_THEME_FIXTURES;
 export const OUTDOOR_THEME_IDS=Object.keys(OUTDOOR_THEME_FIXTURES) as OutdoorThemeFixtureId[];

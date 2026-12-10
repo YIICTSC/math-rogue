@@ -2,7 +2,7 @@ import {useEffect,useRef} from 'react';
 import {AmbientLight,BoxGeometry,CapsuleGeometry,CylinderGeometry,DirectionalLight,Group,Mesh,MeshStandardMaterial,OrthographicCamera,Scene,SphereGeometry,TorusGeometry,WebGLRenderer,type BufferGeometry} from 'three';
 import type {InstrumentId} from './islandInstruments';
 
-function buildInstrument(id:InstrumentId,color:string) {
+export function buildInstrument(id:InstrumentId,color:string) {
  const model=new Group();
  const hue=(hex:string)=>new MeshStandardMaterial({color:hex,roughness:.6});
  const m=hue(color),wood=hue('#bc7d49'),dark=hue('#46313b'),gold=hue('#f5be61'),metal=hue('#b9ced3'),cream=hue('#fbdfa7'),white=hue('#fff4dc');
@@ -64,6 +64,48 @@ function buildInstrument(id:InstrumentId,color:string) {
   box(1.16,.55,0,.39,.18,.24,dark);
   for(let i=0;i<4;i++)box(.19,.659,(i-1.5)*.048,1.7,.011,.012,cream);
   for(let i=0;i<6;i++)box(.19+i*.132,.645,0,.014,.009,.205,metal);
+ }else if(id==='shamisen'){
+  box(-.68,.29,0,.79,.30,.78,wood);box(-.68,.455,0,.72,.045,.71,white);
+  box(.29,.361,0,1.32,.106,.115,dark);box(1.04,.403,0,.27,.149,.145,dark).rotation.z=.19;
+  for(const [x,z] of [[.90,-.16],[1.04,.16],[1.16,-.16]])box(x,.414,z,.19,.057,.069,wood);
+  box(-.623,.500,0,.058,.103,.41,wood);
+  for(let j=-1;j<=1;j++)box(.15,.559,j*.051,1.62,.012,.012,gold);
+  const bachi=part(new CylinderGeometry(.14,.058,.43,3),cream,-.59,.28,.63);bachi.rotation.x=Math.PI/2;bachi.rotation.z=.52;
+ }else if(id==='panFlute'){
+  for(let j=0;j<8;j++){
+   const x=(j-3.5)*.21,h=.43+j*.15,r=.087+j*.002;
+   drum(x,h/2+.12,.02,r,h,j%3===0?wood:m);
+   drum(x,h+.12,.02,r*1.13,.071,gold);drum(x,h+.16,.02,r*.69,.012,dark);drum(x,.14,.02,r*1.08,.058,wood);
+  }
+  box(0,.53,.017,1.77,.095,.229,wood).rotation.z=.18;box(0,.58,.144,1.77,.037,.028,dark).rotation.z=.18;
+ }else if(id==='clarinet'){
+  const tube=drum(0,.61,0,.128,1.58,dark,.108);tube.rotation.z=-1.5;
+  const bell=drum(-.88,.56,0,.267,.34,dark,.12);bell.rotation.z=Math.PI/2;
+  const lip=part(new TorusGeometry(.221,.032,8,24),m,-1.04,.56,0);lip.rotation.y=Math.PI/2;
+  box(.946,.682,0,.299,.107,.131,wood).rotation.z=.1;
+  for(let j=0;j<7;j++){const x=(j-3)*.19,y=.746+x*.066;drum(x,y,.001,.049,.035,metal);box(x,y-.022,.102,.031,.037,.153,metal);}
+  for(const x of [-.69,.55,.8]){const c=drum(x,.61+x*.07,0,.129,.044,metal);c.rotation.z=-1.5;}
+ }else if(id==='glassHarp'){
+  box(0,.1,0,2.23,.2,1.15,wood);
+  const cups=[[-.81,-.25,.71],[-.27,-.25,.83],[.29,-.25,.91],[.82,-.25,1.03],[-.81,.3,.45],[-.27,.3,.53],[.29,.3,.64],[.82,.3,.73]];
+  for(let i=0;i<cups.length;i++){
+   const [x,z,h]=cups[i],r=.149+h*.118;
+   drum(x,.219,z,r*.72,.047,metal);drum(x,.249+h*.34,z,.028,h*.68,metal);
+   drum(x,.259+h*.67,z,r*.94,h*.43,i%2?m:metal,r*.55);
+   const rim=part(new TorusGeometry(r*.935,.012,7,22),white,x,.259+h*.887,z);rim.rotation.x=Math.PI/2;
+   drum(x,.259+h*.882,z,r*.807,.012,m);
+  }
+ }else if(id==='cajon'){
+  box(0,.61,0,1.12,1.21,.94,wood);box(0,.62,.486,1.07,1.13,.074,m);box(0,1.219,0,1.14,.07,.949,dark);
+  for(const x of [-.502,.502])for(const y of [.159,1.09])ball(x,y,.533,.026,.026,.015,metal);
+  for(const x of [-.43,.43])for(const z of [-.33,.33])drum(x,.05,z,.077,.082,dark);
+  const sound=drum(.568,.67,-.044,.175,.013,dark);sound.rotation.z=Math.PI/2;
+  for(let j=-1;j<=1;j++)box(j*.17,.94,.533,.108,.012,.018,wood);
+ }else if(id==='tubularBells'){
+  for(const x of [-.97,.97]){box(x,.09,0,.12,.13,.93,dark);box(x,.972,0,.075,1.79,.075,wood);}
+  box(0,1.85,0,2.11,.09,.14,wood);box(0,.16,0,1.92,.069,.09,wood);
+  for(let j=0;j<8;j++){const x=(j-3.5)*.216,h=1.41-j*.111;box(x,1.658,0,.021,.25,.024,cream);drum(x,1.536-h/2,0,.065,h,j%2?gold:m);drum(x,1.536-h,0,.059,.021,dark);}
+  box(.42,.21,.35,.78,.035,.031,wood).rotation.y=-.185;ball(.795,.21,.434,.076,.077,.073,cream);
  }else{
   const taiko=id==='taiko';
   drum(0,taiko?.54:.31,0,taiko?.77:.86,taiko?.78:.24,m);
@@ -80,16 +122,26 @@ function buildInstrument(id:InstrumentId,color:string) {
  return {model,dispose:()=>{geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
 }
 
+const lineIcons:Partial<Record<InstrumentId,string>>={
+ shamisen:'M5 28h12v13H5zM15 30L40 8l4 4-25 22M8 32l27-23M10 37l29-25M38 7l2-2m3 5 2-2',
+ panFlute:'M6 30h6v15H6zM15 26h6v19h-6zM24 19h6v26h-6zM33 10h6v35h-6zM4 35h37',
+ clarinet:'M5 38l6 6 6-9L41 11l-4-4-24 24-8 7zM37 7l4-2 3 3-3 3M18 29l4 4m1-9 4 4m1-9 4 4m1-9 4 4',
+ glassHarp:'M5 11h10l-1 9-4 5-4-5zM10 25v11m-4 0h8m5-25h10l-1 13-4 5-4-5zm5 18v11m-4 0h8m5-29h10l-1 17-4 5-4-5zm5 22v11m-4 0h8M3 45h42',
+ cajon:'M8 13l22-6 11 6v28l-11 4-22-4zm0 0 22 5 11-5M30 18v27M35 25a2 4 0 1 0 0 8 2 4 0 1 0 0-8M15 20v2m7-1v2',
+ tubularBells:'M7 43V7h34v36M3 43h8m26 0h8M12 12h4v24h-4zM19 12h4v20h-4zM26 12h4v16h-4zM33 12h4v12h-4z',
+};
+
 export function IslandInstrumentModel({id,color,lang,title}:{id:InstrumentId;color:string;lang:0|1|2;title:string}){
  const canvas=useRef<HTMLCanvasElement>(null);
  const shell=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   const target=canvas.current,container=shell.current;if(!target||!container)return;
+  container.dataset.instrument3d="fallback";
   let renderer:WebGLRenderer;
   try{renderer=new WebGLRenderer({canvas:target,alpha:true,antialias:true,powerPreference:'low-power'});}catch{return;}
   const {model,dispose}=buildInstrument(id,color),scene=new Scene();
   const camera=new OrthographicCamera(-1.65,1.65,1.3,-1.3,.1,25);
-  camera.position.set(2.8,2.9,4.7);camera.lookAt(0,.65,0);
+  camera.position.set(2.8,2.9,4.7);camera.lookAt(0,id==='tubularBells'?.83:.65,0);
   const key=new DirectionalLight('#fff0ce',2.8);key.position.set(3,5,3);
   const fill=new DirectionalLight('#a2d7ff',1.3);fill.position.set(-3,2,-2);
   scene.add(model,key,fill,new AmbientLight('#f5e6fb',1.65));
@@ -102,8 +154,9 @@ export function IslandInstrumentModel({id,color,lang,title}:{id:InstrumentId;col
   draw();const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(container);
   return()=>{observer?.disconnect();target.removeEventListener("webglcontextlost",lost);dispose();renderer.forceContextLoss();renderer.dispose();};
  },[id,color]);
- return <div className="island-instrument-stage" ref={shell} data-instrument3d="fallback">
+ const icon=lineIcons[id];
+ return <div className="island-instrument-stage" ref={shell} data-instrument3d="fallback" data-instrument-model={id}>
   <canvas key={id} ref={canvas} role="img" aria-label={title+['の3Dモデル',' 3D model','の 3Dモデル'][lang]}/>
-  <span aria-hidden="true">♪</span>
+  <span aria-hidden="true">{icon?<svg viewBox="0 0 48 48" width="55" height="55" aria-hidden="true"><path d={icon} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"/></svg>:"♪"}</span>
  </div>;
 }

@@ -1,3 +1,4 @@
+import {buildIndoorFurnitureWaveSeven,INDOOR_FURNITURE_WAVE_SEVEN,isIndoorFurnitureWaveSeven} from './islandIndoorFurnitureWaveSeven';
 import {buildIndoorFurnitureWaveSix,INDOOR_FURNITURE_WAVE_SIX,isIndoorFurnitureWaveSix} from './islandIndoorFurnitureWaveSix';
 
 /** Original room-scale objects; each SKU has its own silhouette. Dimensions in tiles. */
@@ -52,6 +53,7 @@ export const INDOOR_FURNITURE={
  antiqueWashstand:product(['陶器の洗面台','Porcelain washstand','とうきの せんめんだい'],'🫧',108,2),
  antiqueTeaTrolley:product(['アンティークの給仕ワゴン','Antique tea trolley','アンティークの おちゃワゴン'],'🫖',117,2),
  ...INDOOR_FURNITURE_WAVE_SIX,
+ ...INDOOR_FURNITURE_WAVE_SEVEN,
 } as const;
 export type IndoorFurniture=keyof typeof INDOOR_FURNITURE;
 export const INDOOR_FURNITURE_IDS=Object.keys(INDOOR_FURNITURE) as IndoorFurniture[];
@@ -59,6 +61,7 @@ export const isIndoorFurniture=(v:unknown):v is IndoorFurniture=>typeof v==='str
 export const INDOOR_FURNITURE_INVENTORY=Object.fromEntries(INDOOR_FURNITURE_IDS.map(id=>[id,{name:INDOOR_FURNITURE[id].names[0],price:Math.floor(INDOOR_FURNITURE[id].coin/2)}])) as Record<IndoorFurniture,{name:string;price:number}>;
 type Piece=(c:string,x:number,y:number,z:number,w:number,h:number,d:number)=>{rotation:{x:number;y:number;z:number}};
 export function buildIndoorFurniture(id:IndoorFurniture,b:Piece,o:Piece){
+ if(isIndoorFurnitureWaveSeven(id))return buildIndoorFurnitureWaveSeven(id,b,o);
  if(isIndoorFurnitureWaveSix(id))return buildIndoorFurnitureWaveSix(id,b,o);
  const oak='#af794d',dark='#553d3d',cream='#f2deac',mint='#639f95',brass='#c59044';
  switch(id){

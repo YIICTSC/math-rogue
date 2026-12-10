@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import {mkdir,mkdtemp} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+
+const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'gakuro-outdoor-six-'));
+const twoD=process.env.ISLAND_FURNITURE_2D==='1';
+const mode=twoD?'2d':'webgl';
+await mkdir(output,{recursive:true});
+let vite,browser;
+try{
+ vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite-'+mode),logLevel:'error',
+  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
+  server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
+  plugins:[{name:'outdoor-furniture-island-test',configureServer(s){s.middlewares.use('/island-test',async(req,res)=>{
+   res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/island-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
+  });}}]});
+ await vite.listen();
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1','--renderer-process-limit=1',...twoD?['--disable-webgl']:[]]});
+ const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
+ const context=await browser.newContext({viewport:twoD?{width:844,height:390}:{width:390,height:844},hasTouch:true,reducedMotion:'reduce',locale:'ja-JP',timezoneId:'Asia/Tokyo'});
+ await context.route('**/*',r=>r.request().url().startsWith(url.split('/island-test')[0])?r.continue():r.abort());
+ const errors=[];
+ const day=Date.UTC(2026,6,1,3);
+ let page,field,scene,editor,confirm;
+ const openPage=async time=>{
+  // Close the active renderer instead of reloading a live software-WebGL tab.
+  // The same context retains the real localStorage save across fresh documents.
+  await page?.close();
+  page=await context.newPage();
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(35000);
+  await page.clock.setFixedTime(time);
+  await page.goto(url,{waitUntil:'commit'});
+  field=page.locator('[data-island-phase=field]');scene=page.locator('[data-island-scene]');
+  editor=page.getByRole('dialog',{name:'屋外設備'});
+  confirm=editor.locator('[data-outdoor-confirm]');
+ };
+ await openPage(day);
+ const id='shore-sail-sculpture';
+ const ids=[id,'fairground-teacup-statue','schoolyard-chalkboard','field-straw-scarecrow','garden-arch-stone-lantern','ridge-weather-monitor'];
+ const fixture=await page.evaluate(async({day,id})=>{
+  const m=await import('/src/mini-games/gakuro-island/engine.ts');
+  const {applyIslandOutdoorEdit:apply}=await import('/src/mini-games/gakuro-island/islandOutdoorEdit.ts');
+  const initial=m.createIsland({seed:'bridge-save-6',name:'こもれび島',playerName:'旅人',mode:'real'},day);
+  const base={...initial,energy:20,inventory:{...initial.inventory,wood:8,stone:9}};
+  const world=m.getIslandForState(base),dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+  for(const position of world.tiles){
+   if(!m.canWalk(world,position))continue;
+   for(let index=0;index<4;index++){
+    const [dx,dz]=dirs[index],point={x:position.x+dx,z:position.z+dz};
+    const standing={...base,position:{x:position.x,z:position.z}};
+    if(apply(standing,{kind:'place',point,fixture:id}).code!=='placed')continue;
+    localStorage.setItem(m.ISLAND_SAVE_KEY,m.writeIslandSave(standing));
+    localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
+    return {index,point};
+   }
+  }
+  throw Error('No legal test construction plot');
+ },{day,id});
+ await openPage(day);
+ const button=name=>page.getByRole('button',{name,exact:typeof name==='string'});
+ const choose=async()=>{
+  await page.locator('button[data-mini-game-id=GAKURO_ISLAND]').click({noWaitAfter:true});
+  const entry=page.locator('[data-island-problem-entry]');
+  await entry.getByRole('button',{name:'計算',exact:true}).click({noWaitAfter:true});
+  await entry.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first().click({noWaitAfter:true});
+  await entry.getByRole('button',{name:'この条件で開始',exact:true}).click({noWaitAfter:true});
+  await button(/つづきから/).click({noWaitAfter:true});
+  await field.waitFor();
+ };
+ const localRow=async()=>(await page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state)).outdoorFixtures?.find(p=>p.fixture===id);
+ const waitRotation=rotation=>page.waitForFunction(({id,r})=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state.outdoorFixtures?.some(p=>p.fixture===id&&p.rotation===r),{id,r:rotation});
+ const open=async()=>{
+  await button('島の地図').tap({noWaitAfter:true});
+  await page.locator('[data-open-island-outdoor]').tap({noWaitAfter:true});
+ };
+ const tile=()=>editor.locator('[data-outdoor-tile="'+fixture.index+'"]').tap({noWaitAfter:true});
+ await choose();
+ await scene.and(page.locator('[data-island-renderer="'+mode+'"]')).waitFor();
+ await open();await tile();
+ const options=editor.locator('[data-outdoor-theme]');
+ for(const item of ids)assert.equal(await options.locator('option[value="'+item+'"]').count(),1,item);
+ await options.selectOption(id);await confirm.tap({noWaitAfter:true});await waitRotation(0);
+ assert.deepEqual(await localRow(),{...fixture.point,fixture:id,rotation:0});
+ await tile();
+ await editor.locator('[data-outdoor-tool=rotate]').tap({noWaitAfter:true});
+ await confirm.tap({noWaitAfter:true});await waitRotation(1);
+ await button('閉じる').tap({noWaitAfter:true});await editor.waitFor({state:'hidden'});
+ const visible=()=>twoD?scene.locator('canvas[data-island-outdoor-2d=1]'):page.locator('[data-island-outdoor-themed*="'+id+'"]');
+ await visible().waitFor({state:'attached'});
+ if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'island-outdoor-six-sail-'+mode+'.png')});
+ await openPage(day);await choose();await waitRotation(1);await visible().waitFor({state:'attached'});
+ assert.deepEqual(await localRow(),{...fixture.point,fixture:id,rotation:1});
+ assert.deepEqual(errors,[]);
+ console.log('PASS island title → all six visible in themed selector → actual sailboat build/rotate/'+mode+' rendering/reopen');
+}finally{await browser?.close();await vite?.close();}

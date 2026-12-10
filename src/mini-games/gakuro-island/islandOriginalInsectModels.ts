@@ -1,6 +1,7 @@
 import * as T from 'three';
 import type {OriginalInsectId} from './insectCatalog';
 type P = readonly [number,number,number];
+export const insectCaseScale=(slots:number)=>slots>=7?.43:.74;
 
 export function buildOriginalInsect(id:OriginalInsectId,color:string,own:(g:T.BufferGeometry)=>T.BufferGeometry,paint:(c:string)=>T.Material){
  const root=new T.Group(),wings:T.Group[]=[],fronds:T.Group[]=[];
@@ -175,6 +176,76 @@ export function buildOriginalInsect(id:OriginalInsectId,color:string,own:(g:T.Bu
    chain('#777556',.006,[s*.009,.077,-.039],[s*.083,.116,-.018],[s*.119,.016,.039]);
    chain('#777556',.006,[s*.02,.080,.024],[s*.091,.110,.082],[s*.135,.017,.169]);
    chain('#736455',.003,[s*.008,.068,-.129],[s*.025,.081,-.172],[s*.038,.077,-.207]);
+  }
+ }else if(id==='islandFirefly'){
+  ball(color,[0,.066,.044],[.042,.035,.108]);head('#6b4648',-.061,.027,.06);legs(.073);
+  ball('#c4db83',[0,.057,.113],[.041,.036,.038]);
+  ball('#e6eeb1',[0,.068,.145],[.029,.022,.02]);
+  for(const side of [-1,1]){
+   ball('#473946',[side*.021,.076,.035],[.025,.024,.085]);
+   chain('#916354',.006,[side*.014,.072,-.074],[side*.04,.083,-.12],[side*.054,.069,-.142]);
+  }
+ }else if(id==='islandMoleCricket'){
+  ball(color,[0,.071,.057],[.056,.044,.103]);ball('#735640',[0,.074,-.023],[.052,.04,.05]);head('#ad805b',-.068,.036);
+  for(const side of [-1,1]){
+   const hand=ball('#be9067',[side*.071,.038,-.084],[.034,.025,.031]);hand.rotation.y=side*.42;
+   for(let i=0;i<3;i++)chain('#755139',.007,[side*(.053+i*.013),.036,-.092],[side*(.057+i*.014),.019,-.128+i*.005]);
+   chain('#8e654b',.008,[side*.023,.061,.019],[side*.064,.072,.046],[side*.099,.014,.065]);
+   chain('#9c7453',.009,[side*.026,.061,.074],[side*.087,.059,.114],[side*.111,.014,.148]);
+   chain(ink,.004,[side*.017,.073,-.093],[side*.034,.088,-.131],[side*.045,.081,-.161]);
+  }
+ }else if(id==='islandAntlion'){
+  for(let i=0;i<5;i++){
+   const w=[.051,.073,.066,.052,.033][i];ball(i%2?'#896d56':color,[0,.044,.02+i*.025],[w,.034,.028]);
+  }
+  head('#9b7758',-.041,.029,.049);legs(.070,.043);
+  for(const side of [-1,1]){
+   chain('#775645',.010,[side*.02,.045,-.061],[side*.045,.048,-.089],[side*.047,.051,-.135],[side*.027,.054,-.172]);
+   beam('#88654a',[side*.045,.049,-.110],[side*.027,.052,-.123],.006);
+   beam('#88654a',[side*.045,.05,-.132],[side*.028,.053,-.143],.006);
+  }
+ }else if(id==='islandAssassinBug'){
+  const shield=mesh(own(new T.OctahedronGeometry(1,0)),color,[0,.072,.027],[.068,.059,.11]);shield.rotation.y=Math.PI/4;
+  ball('#a37062',[0,.079,-.034],[.050,.027,.041]);head('#633f48',-.078,.025,.062);
+  chain('#512f3f',.008,[0,.058,-.084],[0,.041,-.118],[0,.028,-.106]);
+  for(const side of [-1,1]){
+   for(let i=0;i<3;i++)chain('#7a4e56',.006,[side*.023,.059,-.021+i*.043],[side*.073,.071,-.046+i*.056],[side*.111,.012,-.062+i*.08]);
+   chain(ink,.004,[side*.01,.07,-.096],[side*.048,.081,-.139],[side*.071,.070,-.164]);
+  }
+ }else if(id==='islandSandWasp'){
+  ball('#574148',[0,.077,-.044],[.036,.035,.052]);head('#62434a',-.094,.025,.072);
+  chain(ink,.009,[0,.073,-.016],[0,.086,.042],[0,.082,.084]);
+  ball(color,[0,.073,.128],[.037,.034,.061]);ball('#cd9163',[0,.075,.099],[.031,.025,.022]);
+  for(const side of [-1,1]){
+   wing(side,-.031,'#ddd1bb',[[.01,.003],[.11,.003],[.159,-.047],[.151,-.073],[.097,-.083],[.015,-.026]]);
+   chain(ink,.0035,[side*.011,.085,-.109],[side*.034,.107,-.134],[side*.049,.108,-.162]);
+   for(let i=0;i<3;i++)chain('#795447',.005,[side*.017,.061,-.035+i*.02],[side*.06,.035,-.025+i*.035],[side*.083,.009,-.057+i*.056]);
+  }
+ }else if(id==='islandBagworm'){
+  // Irregular crossed twigs give the portable case a readable silhouette.
+  ball(color,[0,.059,.047],[.06,.047,.102]);head('#4c4241',-.069,.024,.045);
+  const twigs=['#5b493d','#a98353','#7a704b'];
+  for(let i=0;i<13;i++){
+   const a=i*2.3999,x=.056*Math.cos(a),y=.053+.038*Math.abs(Math.sin(a)),z=-.043+i*.013;
+   beam(twigs[i%3],[x*.73,y,z-.024],[x*1.24,y+.019,z+.045],.008+i%3*.002);
+  }
+  for(const side of [-1,1])for(let i=0;i<3;i++)chain('#59463e',.005,[side*.012,.039,-.047-i*.013],[side*.027,.026,-.048-i*.016],[side*.044,.012,-.067-i*.012]);
+ }else if(id==='islandDungBeetle'){
+  // Show the beetle beside (not attached to) its separate round ball.
+  ball('#8a724e',[0,.056,.146],[.057,.052,.056]);
+  for(let i=0;i<6;i++){const a=i*1.11;ball('#9f845f',[.036*Math.sin(a),.079,.146+.036*Math.cos(a)],[.018,.009,.014]);}
+  ball(color,[0,.062,.014],[.056,.048,.072]);ball('#78605d',[0,.07,-.047],[.045,.034,.054]);head('#594551',-.089,.041,.057);
+  for(const side of [-1,1]){
+   chain('#484049',.009,[side*.027,.052,-.067],[side*.070,.027,-.091],[side*.086,.013,-.12]);
+   chain('#484049',.009,[side*.032,.057,-.013],[side*.068,.031,-.008],[side*.097,.012,.015]);
+   chain('#484049',.01,[side*.028,.053,.042],[side*.071,.035,.078],[side*.046,.038,.125]);
+  }
+ }else if(id==='islandLanternfly'){
+  ball('#a88372',[0,.066,.048],[.031,.031,.092]);head('#6c5d67',-.066,.030,.07);legs(.066,.052);
+  for(const side of [-1,1]){
+   const g=wing(side,-.028,color,[[.01,.003],[.063,.014],[.123,-.018],[.166,-.062],[.169,-.103],[.136,-.128],[.083,-.108],[.018,-.054]]);
+   g.rotation.z=side*.20;
+   for(let i=0;i<4;i++)ball('#665365',[side*(.06+.025*i),.006,.024+i*.018],[.012,.004,.008],g);
   }
  }
  return {root,wings,tail:undefined,fronds};

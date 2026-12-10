@@ -1,8 +1,11 @@
 import type {ExhibitId,LocalizedLabel} from './museumHabitatLayouts';
 
+import {SEA_WAVE8_OBSERVATIONS} from './islandSeaWave8Cards';
+
 type CardSpec=readonly [feature:LocalizedLabel,detail:LocalizedLabel];
 // These prompts describe the existing game exhibits, not extra species facts or new models.
 const CARDS={
+ ...SEA_WAVE8_OBSERVATIONS,
  "fossil-ammonite":[["渦巻きの殻","A spiral shell","うずまきの から"],["殻の中心から外へ線をたどろう。","Trace the shell from its center outwards.","からの まんなかから そとへ、せんを たどろう。"]],
  "fossil-trilobite":[["横に並ぶ節","Crosswise segments","よこに ならぶ ふし"],["背の中央と左右に分かれた形も比べてみよう。","Compare the middle of its back with the shapes on the two sides.","せなかの まんなかと、ひだりと みぎの かたちを くらべよう。"]],
  "fossil-shark-tooth":[["とがった歯の先","The pointed tip of a tooth","とがった はの さき"],["先と根元の幅を比べてみよう。","Compare the width at the tip and at the base.","さきと ねもとの はばを くらべよう。"]],
@@ -44,6 +47,14 @@ const CARDS={
  "islandGurnard":[['横に広がる大きな胸びれ','Broad pectoral fins spread sideways','よこに ひろがる むなびれ'],['上から開いたひれを見て、下に伸びる細い筋と比べよう。','Look at the spread fins from above, then compare them with the thin rays underneath.','うえから ひれを みて、したの ほそい すじと くらべよう。']],
  "islandBoxfish":[['箱のように角のある胴','An angular, box-shaped body','はこの ような かくの ある どう'],['正面と横から、丸い尾のつけ根と角ばった胴を見比べよう。','Compare the angular body and narrow tail base from the front and side.','しょうめんと よこから、かくの ある どうと おの つけねを くらべよう。']],
  "islandCutlassfish":[['帯のように平たく伸びる体','A long, ribbon-like body','おびの ように ほそながい からだ'],['横と上から見て、頭の厚さと細くなる尾を比べよう。','From the side and above, compare the thickness near the head with the tapering tail.','よこと うえから、あたまの あつさと ほそくなる おを くらべよう。']],
+ "islandBarbel":[['のびた口先の下の短いひげ','Short barbels beneath the extended snout','のびた くちの したの みじかい ひげ'],['横から見て、口と二本のひげの位置を見比べよう。','From the side, find the mouth and compare its position with the two barbels.','よこから、くちと ふたつの ひげの ばしょを くらべよう。']],
+ "islandBitterling":[['横に平たく、背が丸い胴','A thin body with a rounded back','よこに うすく せが まるい どう'],['上から体の薄さ、横から背の曲がり方を見てみよう。','Compare the thin body from above with the curve of its back from the side.','うえから うすさを、よこから せの まるさを みよう。']],
+ "islandStickleback":[['背びれの前に離れて並ぶ小さなとげ','Separate small spines in front of the dorsal fin','せびれの まえに はなれて ならぶ とげ'],['とげの間にすき間があるか、横から見てみよう。','Look from the side for gaps between the spines.','よこから、とげの あいだの すきまを さがそう。']],
+ "islandRiverSculpin":[['平たい頭と左右に広げた胸びれ','A broad head with spread pectoral fins','ひらたい あたまと ひろがる むなびれ'],['上から見て、頭の幅と胸びれを広げた幅を比べよう。','Look from above to compare the head width and the span of its pectoral fins.','うえから あたまの はばと ひれの はばを くらべよう。']],
+ "islandStripedBeakfish":[['体を縦に走る暗い帯','Dark bands running down the body','からだを たてに はしる こい おび'],['横向きで帯を数え、背から腹へ続く向きを見よう。','Count the bands from the side and trace their direction down the body.','よこから おびを かぞえ、せから おなかへ たどろう。']],
+ "islandBarracuda":[['突き出た下あごと細長い胴','A protruding lower jaw and a long body','つきでた したあごと ほそながい どう'],['横から口の上下を見て、先の位置を比べよう。','Use the side view to compare the tips of the upper and lower jaws.','よこから うえあごと したあごの さきを くらべよう。']],
+ "islandStingray":[['ひし形に広がる体と細い尾','A diamond-shaped body and slender tail','ひしがたに ひろがる からだと ほそい お'],['上から左右の広がりと、後ろへ細くのびる形をたどろう。','From above, trace the broad sides and the thin tail extending behind them.','うえから ひろがる りょうがわと ほそい おを たどろう。']],
+ "islandSunfish":[['上下に長く伸びる二つのひれ','Two elongated fins above and below the body','うえと したに のびる ふたつの ひれ'],['丸い胴から上と下に出るひれを見つけ、後ろの短い縁を比べよう。','Find the fins above and below the rounded body, then compare the short trailing edge.','まるい どうの うえと したの ひれと、うしろの みじかい ふちを くらべよう。']],
  "pillbug":[["低く丸みのある胴","A low, rounded body","ひくく まるい どう"],["岩場の台で、背の丸い輪郭に注目しよう。","On the rock display, look at the rounded outline of its back.","いわばの だいで、せなかの まるい かたちを みよう。"]],
  "cricket":[["体の横に伸びる脚","Legs extending from its sides","からだの よこに のびる あし"],["胴を目印にして、左右に張った脚を見よう。","Start with the body and look for the legs on either side.","どうを めじるしに、ひだりと みぎに のびる あしを みよう。"]],
  "ladybird":[["背中の黒い点","Dark spots on its back","せなかの くろい てん"],["赤い丸い胴と、その上にある黒い点を見比べよう。","Compare the rounded red body with the dark spots on top.","あかく まるい どうと、その うえの くろい てんを くらべよう。"]],
@@ -68,6 +79,14 @@ const CARDS={
  "islandWeevil":[["頭の先から下に曲がる長い口","A long, downcurved snout","あたまの さきから したに まがる ながい くち"],["横から見て、頭の前の長い口と丸い背中を見比べよう。","From the side, compare the long snout at the front with the arched back.","よこから みて、あたまの まえの ながい くちと まるい せなかを くらべよう。"]],
  "islandJewelBeetle":[["細くなる背に沿った二本の長いすじ","Two long stripes along the tapered back","ほそく なる せなかに そった にほんの ながい すじ"],["二本のすじをたどり、どちらの端が細くなるか見よう。","Follow the two stripes and see which end narrows.","にほんの すじを たどり、どちらの はしが ほそく なるか みよう。"]],
  "islandWalkingStick":[["小枝のような細長い胴","A long, twiglike body","こえだの ような ほそながい どう"],["小枝のような胴の左右から伸びる、折れ曲がった脚を数えてみよう。","Find the twiglike body, then count the jointed legs extending from it.","こえだの ような どうを みつけて、よこに のびる おりまがった あしを かぞえよう。"]],
+ "islandFirefly":[["お腹の先の明るい帯","A pale band at the tip of the abdomen","おなかの さきの あかるい おび"],["黒っぽい背と、後ろの明るい帯を見比べよう。","Compare the dark back with the pale band at the rear.","くろっぽい せなかと、うしろの あかるい おびを くらべよう。"]],
+ "islandMoleCricket":[["幅の広いシャベル形の前脚","Broad, shovel-shaped front legs","はばの ひろい シャベルの かたちの まえあし"],["頭のそばの前脚を、細い後ろ脚と見比べよう。","Compare the broad front legs beside the head with the slim legs at the back.","あたまの そばの まえあしを、ほそい うしろあしと くらべよう。"]],
+ "islandAntlion":[["前に伸びた曲がった大あご","Curved jaws that extend forward","まえに のびた まがった おおあご"],["模型のあごの内側を見て、小さな突起を見つけよう。","Look inside the jaws of the model and find the small projections.","もけいの あごの うちがわの ちいさな でっぱりを さがそう。"]],
+ "islandAssassinBug":[["口の先が下に折れた形","A mouthpart bent down at the tip","くちの さきが したに おれた かたち"],["横から見ると、口の先は頭より下にあります。","In side view, the mouthpart ends below the head.","よこから みると、くちの さきは あたまより したに あるよ。"]],
+ "islandSandWasp":[["糸のように細く長い腰","A long, threadlike waist","いとの ように ほそく ながい こし"],["前の胴と丸いお腹をつなぐ、細い部分をたどろう。","Trace the narrow link between the front of the body and the rounded abdomen.","まえの どうと まるい おなかを つなぐ ほそい ところを たどろう。"]],
+ "islandBagworm":[["体を覆う小枝の袋","A case of twigs covering the body","からだを おおう こえだの ふくろ"],["枝が重なる袋の先から、小さな頭を見つけよう。","Find the little head projecting from the case of overlapping twigs.","えだが かさなる ふくろの さきの、ちいさな あたまを さがそう。"]],
+ "islandDungBeetle":[["後ろ脚のそばの丸い玉","A round ball beside the hind legs","うしろあしの そばの まるい たま"],["丸い玉と体は別です。玉に近い脚がどれか見よう。","The ball is separate from the body. See which legs are closest to it.","まるい たまと からだは べつだよ。たまに ちかい あしを さがそう。"]],
+ "islandLanternfly":[["屋根のように重なる広い羽","Broad wings that fold like a roof","やねの ように かさなる ひろい はね"],["斜めから見て、羽と体がどんな角度で重なるか見よう。","From an angled view, compare how the wings rest over the body.","ななめから みて、はねと からだが どう かさなるか みよう。"]],
  "manilaClam":[["丸みのある殻","A rounded shell","まるみの ある から"],["殻の真ん中のふくらみから、縁へ目を動かしてみよう。","Move your eyes from the raised center to the edge of the shell.","からの まんなかの ふくらみから、ふちへ みていこう。"]],
  "seaLettuce":[["水で揺れるひらたい部分","Flat fronds swaying in the water","みずで ゆれる ひらたい ところ"],["模型の緑の部分を見よう。魚のように尾びれでは泳ぎません。","Look at the green fronds. There is no tail fin propelling them like a fish.","みどりの ところを みよう。さかなの ような おびれでは およがないよ。"]],
  "seaUrchin":[["丸い体を囲むとげ","Spines surrounding a round body","まるい からだを かこむ とげ"],["丸い本体から外へ伸びたとげの向きを見よう。","Look at how the spines point out from the round body.","まるい からだから、そとへ のびる とげの むきを みよう。"]],

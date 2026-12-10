@@ -8,9 +8,21 @@ const ORIGINAL_FISH={
   islandBoxfish:{names:['ハコフグ','Boxfish','ハコフグ'],water:'sea',price:70,color:'#d5aa58',rule:'warm'},
   islandCutlassfish:{names:['タチウオ','Largehead hairtail','タチウオ'],water:'sea',price:84,color:'#b7ced5',rule:'night'},
 } as const;
+const WAVE7_FISH={
+  islandBarbel:{names:['ニゴイ','Barbel steed','ニゴイ'],water:'river',price:54,color:'#8f9675',rule:'day'},
+  islandBitterling:{names:['タナゴ','Bitterling','タナゴ'],water:'river',price:48,color:'#7a9faf',rule:'warm'},
+  islandStickleback:{names:['イトヨ','Three-spined stickleback','イトヨ'],water:'river',price:63,color:'#829981',rule:'cold'},
+  islandRiverSculpin:{names:['カジカ','River sculpin','カジカ'],water:'river',price:72,color:'#8c826e',rule:'wet'},
+  islandStripedBeakfish:{names:['イシダイ','Striped beakfish','イシダイ'],water:'sea',price:76,color:'#aba99b',rule:'day'},
+  islandBarracuda:{names:['カマス','Barracuda','カマス'],water:'sea',price:82,color:'#8eaaa6',rule:'night'},
+  islandStingray:{names:['ホシエイ','Stingray','ホシエイ'],water:'sea',price:91,color:'#8c7d72',rule:'warm'},
+  islandSunfish:{names:['マンボウ','Ocean sunfish','マンボウ'],water:'sea',price:96,color:'#9fadad',rule:'warm'},
+} as const;
 export type OriginalFishId=keyof typeof ORIGINAL_FISH;
-export const ORIGINAL_FISH_IDS=Object.keys(ORIGINAL_FISH) as OriginalFishId[];
-export const isOriginalFish=(id:string):id is OriginalFishId=>Object.hasOwn(ORIGINAL_FISH,id);
+export type Wave7FishId=keyof typeof WAVE7_FISH;
+export const isWave7Fish=(id:string):id is Wave7FishId=>Object.hasOwn(WAVE7_FISH,id);
+export const ORIGINAL_FISH_IDS=Object.keys({...ORIGINAL_FISH,...WAVE7_FISH}) as (OriginalFishId|Wave7FishId)[];
+export const isOriginalFish=(id:string):id is OriginalFishId|Wave7FishId=>Object.hasOwn(ORIGINAL_FISH,id)||isWave7Fish(id);
 export const FISH_CATALOG={
   aji:{names:['アジ','Horse mackerel','アジ'],water:'sea',price:22,color:'#7ba8bd',rule:'always'},
   saba:{names:['サバ','Mackerel','サバ'],water:'sea',price:36,color:'#58aab3',rule:'warm'},
@@ -27,6 +39,7 @@ export const FISH_CATALOG={
   islandRedSeaBream:{names:['マダイ','Red sea bream','マダイ'],water:'sea',price:59,color:'#db7b73',rule:'day'},
   islandSeahorse:{names:['タツノオトシゴ','Seahorse','タツノオトシゴ'],water:'sea',price:65,color:'#dfa85b',rule:'warm'},
   ...ORIGINAL_FISH,
+  ...WAVE7_FISH,
 } as const;
 export type FishId=keyof typeof FISH_CATALOG;
 export type Water='sea'|'river';

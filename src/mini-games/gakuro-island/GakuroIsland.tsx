@@ -273,7 +273,7 @@ import type {IslandAvatar} from './islandHeroes';
 import IslandStick from './IslandStick';
 import {limitMoveVector,movementCell,sameMovementPoint,stickMoveVector,sweepFreeMovement} from './freeMovement';
 import {FISH_CATALOG,FISH_IDS,type FishId} from './fishCatalog';
-import {INSECTS,INSECT_IDS,type InsectId} from './insectCatalog';
+import {INSECTS,INSECT_IDS,insectSeasonHint,type InsectId} from './insectCatalog';
 import {catchInsect,nearbyInsect} from './insects';
 import {castLine,fishingSpot,reelLine,type FishingCast} from './fishing';
 import {digFossil,fossilSites,identifyFossil} from './fossils';
@@ -3218,7 +3218,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <ul className="island-fish-list">{INSECT_IDS.map(id=>{
          const bug=INSECTS[id],n=state.insectLog[id]??0;
          const place=bug.habitat==='rock'?L('岩のそば','Near rocks','いわの そば'):bug.habitat==='tree'?L('木のそば','Near trees','きの そば'):L('花のそば','Near flowers','はなの そば');
-         return <li key={id} data-island-bug-found={n>0}><Bug size={21} color={n?bug.color:undefined}/><span><strong>{n?bugName(id):'???'}</strong><small>{place}</small></span>{n>0&&<><b>× {n}</b>{inspectItem(id)}</>}</li>;
+         const seasonHint=insectSeasonHint(id,lang);
+         return <li key={id} data-island-bug-found={n>0}><Bug size={21} color={n?bug.color:undefined}/><span><strong>{n?bugName(id):'???'}</strong><small>{place}{seasonHint&&<> · <span data-island-insect-hint={id}>{seasonHint}</span></>}</small></span>{n>0&&<><b>× {n}</b>{inspectItem(id)}</>}</li>;
        })}</ul>
       </>}
       {panel==='sea'&&state&&<>

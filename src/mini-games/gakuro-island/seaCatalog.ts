@@ -15,6 +15,14 @@ export const SEA_CATALOG={
   islandSeaAnemone:{names:['イソギンチャク','Sea anemone','イソギンチャク'],price:36,color:'#e59bb6',rule:'day'},
   islandConch:{names:['ホラガイ','Triton shell','ホラガイ'],price:61,color:'#dca96c',rule:'warm'},
   islandBlueMussel:{names:['ムラサキイガイ','Blue mussel','ムラサキイガイ'],price:32,color:'#535e87',rule:'cold'},
+  islandLimpet:{names:['カサガイ','Limpet','カサガイ'],price:26,color:'#baa285',rule:'always'},
+  islandRockBarnacle:{names:['フジツボ','Rock barnacle','フジツボ'],price:29,color:'#d5c6a7',rule:'cold-day'},
+  islandRazorClam:{names:['マテガイ','Razor clam','マテガイ'],price:38,color:'#c4a376',rule:'warm-day'},
+  islandSandDollar:{names:['スカシカシパン','Keyhole sand dollar','スカシカシパン'],price:45,color:'#e3cba4',rule:'warm'},
+  islandKelp:{names:['コンブ','Kelp','コンブ'],price:34,color:'#93713c',rule:'cold'},
+  islandSeaGrapes:{names:['ウミブドウ','Sea grapes','ウミブドウ'],price:48,color:'#6d9c52',rule:'warm-day'},
+  islandSeaSlug:{names:['アオウミウシ','Blue dorid nudibranch','アオウミウシ'],price:56,color:'#628db7',rule:'night'},
+  islandSeaFan:{names:['ウミウチワ','Sea fan','ウミウチワ'],price:64,color:'#d27b75',rule:'warm-night'},
 } as const;
 export type SeaId=keyof typeof SEA_CATALOG;
 export const SEA_IDS=Object.keys(SEA_CATALOG) as SeaId[];
@@ -24,3 +32,12 @@ export const ORIGINAL_SEA_REEF=['islandMantisShrimp','islandCuttlefish','islandM
 export const ORIGINAL_SEA_IDS=[...ORIGINAL_SEA_SHORE,...ORIGINAL_SEA_REEF] as const;
 export type OriginalSeaId=typeof ORIGINAL_SEA_IDS[number];
 export const isOriginalSea=(id:string):id is OriginalSeaId=>ORIGINAL_SEA_IDS.some(candidate=>candidate===id);
+
+// Two additions per existing display: no new obstacles or shared save fields.
+export const SEA_WAVE8_SHORE=['islandLimpet','islandRockBarnacle'] as const;
+export const SEA_WAVE8_SEABED=['islandRazorClam','islandSandDollar'] as const;
+export const SEA_WAVE8_TIDAL=['islandKelp','islandSeaGrapes'] as const;
+export const SEA_WAVE8_REEF=['islandSeaSlug','islandSeaFan'] as const;
+export const SEA_WAVE8_IDS=[...SEA_WAVE8_SHORE,...SEA_WAVE8_SEABED,...SEA_WAVE8_TIDAL,...SEA_WAVE8_REEF] as const satisfies readonly SeaId[];
+export type SeaWave8Id=(typeof SEA_WAVE8_IDS)[number];
+export const isSeaWave8=(id:string):id is SeaWave8Id=>SEA_WAVE8_IDS.some(candidate=>candidate===id);

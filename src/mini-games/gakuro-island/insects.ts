@@ -25,6 +25,13 @@ export function insectsFor(habitat:InsectHabitat,{season,hour,weather}:IslandCon
    case 'autumn-morning':return season==='autumn'&&hour>=6&&hour<12&&weather!=='rain';
    case 'sunny-midday':return season==='summer'&&hour>=10&&hour<16&&weather==='clear';
    case 'mild-evening':return (season==='summer'||season==='autumn')&&hour>=17&&hour<23&&weather!=='rain';
+   case 'firefly-dusk':return season==='summer'&&hour>=19&&hour<22&&weather!=='rain';
+   case 'spring-overcast-morning':return season==='spring'&&hour>=8&&hour<12&&weather!=='clear';
+   case 'dry-sand-day':return (season==='spring'||season==='summer')&&hour>=9&&hour<16&&weather==='clear';
+   case 'autumn-flower-afternoon':return season==='autumn'&&hour>=12&&hour<18&&weather!=='rain';
+   case 'cool-overcast-day':return (season==='spring'||season==='autumn')&&day&&weather==='cloudy';
+   case 'damp-autumn-day':return season==='autumn'&&day&&weather!=='clear';
+   case 'summer-afternoon':return season==='summer'&&hour>=13&&hour<18&&weather!=='rain';
   }
  });
 }

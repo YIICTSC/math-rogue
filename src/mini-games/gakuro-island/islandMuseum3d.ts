@@ -1,3 +1,4 @@
+import {insectCaseScale} from './islandOriginalInsectModels';
 import {createIslandIndoorAvatar,type IndoorAppearanceOwner} from './islandIndoorAvatar';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -193,7 +194,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
     // Real case planes put sand at .345 and the moss shelf at .424.
     const anchor=habitatAnchor(kind,move,s.ids.length,i),x=s.x+anchor.x,y=anchor.y,z=s.z+anchor.z;
     specimen.root.position.set(x,y,z);
-    if(kind==='insect')specimen.root.scale.setScalar(.74);
+    if(kind==='insect')specimen.root.scale.setScalar(insectCaseScale(s.ids.length));
     (liveCases.get(s)??room).add(specimen.root);
     if(kind==='sea'&&furniture&&!low&&seaModels.has(id)){
      const localX=T.MathUtils.clamp(x-s.x,-AQUARIUM_MAX_CENTER,AQUARIUM_MAX_CENTER);

@@ -7,7 +7,7 @@ const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=e.INSECT_WAVE_SIX_IDS;
 assert.equal(ids.length,8);
-assert.equal(e.INSECT_IDS.length,24);
+assert(e.INSECT_IDS.length>=24);
 assert.equal(new Set(e.INSECT_IDS).size,e.INSECT_IDS.length);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Nature',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');

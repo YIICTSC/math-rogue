@@ -1,15 +1,18 @@
 import * as T from 'three';
-import {isOriginalFish} from './fishCatalog';
+import {isOriginalFish,isWave7Fish} from './fishCatalog';
+import {buildWave7Fish} from './islandOriginalFishWave7Models';
 import {buildOriginalFish} from './islandOriginalFishModels';
-import {isOriginalSea} from './seaCatalog';
+import {isOriginalSea,isSeaWave8} from './seaCatalog';
+import {buildSeaWave8Specimen} from './islandSeaWave8Models';
 import {buildOriginalSeaSpecimen} from './islandOriginalSeaModels';
 import {buildOriginalInsect} from './islandOriginalInsectModels';
 import {isOriginalInsect} from './insectCatalog';
 import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
 
 export function buildSmallSpecimen(id:ExhibitId,room:MuseumRoom,color:string,own:(g:T.BufferGeometry)=>T.BufferGeometry,paint:(c:string)=>T.Material){
- if(room==='fish'&&isOriginalFish(id))return buildOriginalFish(id,color,own,paint);
+ if(room==='fish'&&isOriginalFish(id))return isWave7Fish(id)?buildWave7Fish(id,color,own,paint):buildOriginalFish(id,color,own,paint);
  if(room==='insect'&&isOriginalInsect(id))return buildOriginalInsect(id,color,own,paint);
+ if(room==='sea'&&isSeaWave8(id))return buildSeaWave8Specimen(id,color,own,paint);
  if(room==='sea'&&isOriginalSea(id))return buildOriginalSeaSpecimen(id,color,own,paint);
  const root=new T.Group(), wings:T.Group[]=[],fronds:T.Group[]=[];
  let tail:T.Group|undefined;

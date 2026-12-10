@@ -1,6 +1,6 @@
 type Words=readonly [string,string,string];
 type Voice={wave:OscillatorType; ratio:number; level:number; decay:number; attack?:number; bend?:number};
-type Instrument={id:string;title:Words;description:Words;color:string;voices:readonly Voice[];noise?:{type:BiquadFilterType;hz:number;decay:number;level:number};drum?:boolean;octave?:number};
+type Instrument={id:string;title:Words;description:Words;color:string;voices:readonly Voice[];noise?:{type:BiquadFilterType;hz:number;decay:number;level:number};drum?:boolean;octave?:number;keys?:readonly (readonly string[])[];strength?:readonly number[];bands?:readonly number[];tails?:readonly number[]};
 const tone=(wave:OscillatorType,ratio:number,level:number,decay:number,attack=.009,bend?:number):Voice=>({wave,ratio,level,decay,attack,bend});
 
 export const INSTRUMENTS=[
@@ -14,6 +14,14 @@ export const INSTRUMENTS=[
  {id:'pluck',title:['ウクレレ','Ukulele','ウクレレ'],description:['4本の弦の軽やかな響き。','Four strings with a light, dry pluck.','４ほんの げんを はじくよ。'],color:'#a86634',voices:[tone('triangle',1,.71,.42),tone('sine',2,.36,.23),tone('sine',3,.14,.11),tone('sine',6,.19,.066)]},
  {id:'taiko',title:['和太鼓','Taiko','わだいこ'],description:['打つ場所で低い一打から縁の音まで。','Try the low center hits and bright rim strikes.','まんなかと ふちでは おとが ちがうよ。'],color:'#af5036',voices:[tone('sine',1,.91,.31,.006,.52),tone('triangle',1.81,.22,.12,.004,.71)],noise:{type:'lowpass',hz:750,decay:.085,level:.38},drum:true},
  {id:'tambourine',title:['タンバリン','Tambourine','タンバリン'],description:['振る音・打つ音を聴き比べよう。','Compare shakes, taps, and rim strikes.','ふる おとと たたく おとを くらべよう。'],color:'#a98040',voices:[tone('sine',2.32,.45,.068,.005),tone('sine',5.8,.32,.087,.006)],noise:{type:'highpass',hz:2700,decay:.19,level:.89},drum:true},
+ {id:'shamisen',title:['三味線','Shamisen','しゃみせん'],description:['撥で弦をはじく、歯切れのよい音。','Pick three strings with a broad plectrum.','ばちで げんを はじくよ。'],color:'#956252',voices:[tone('triangle',1,.69,.39,.004),tone('sawtooth',2,.21,.146,.005),tone('sine',4.02,.29,.17),tone('sine',7,.135,.048)],noise:{type:'bandpass',hz:2310,decay:.052,level:.23},octave:-1},
+ {id:'panFlute',title:['パンフルート','Pan flute','パンフルート'],description:['長さの違う管に息を吹き込む音。','Blow across pipes of different lengths.','ながさの ちがう くだに いきを ふくよ。'],color:'#a4773f',voices:[tone('sine',1,.79,.59,.094),tone('sine',3,.12,.29,.076),tone('sine',4,.09,.19,.056)],noise:{type:'bandpass',hz:1440,decay:.255,level:.27}},
+ {id:'clarinet',title:['クラリネット','Clarinet','クラリネット'],description:['リードと長い管が生む丸い音。','Hear a rounded reed tone from a long bore.','リードと ながい くだで、おとが なるよ。'],color:'#53536a',voices:[tone('sine',1,.62,.77,.081),tone('sine',3,.28,.51,.053),tone('sine',5,.15,.29,.038),tone('sine',7,.07,.16,.025)],noise:{type:'bandpass',hz:1660,decay:.11,level:.085},octave:-1},
+ {id:'glassHarp',title:['グラスハープ','Glass harp','グラスハープ'],description:['グラスの縁から伸びる透き通った音。','Rub the rims for clear, swelling glass notes.','グラスの ふちを こすると、すんだ おとが なるよ。'],color:'#647bb5',voices:[tone('sine',1,.73,1.23,.177),tone('sine',2.014,.19,.61,.108),tone('sine',3.83,.129,.46,.077)]},
+ {id:'cajon',title:['カホン','Cajón','カホン'],description:['木の箱の中央、角、縁で音を打ち分けます。','Compare bass, corner slaps, edge taps and muted hits.','はこを たたく ばしょで、おとが かわるよ。'],color:'#af7858',voices:[tone('sine',.74,.87,.157,.003,.66),tone('triangle',2.1,.31,.094,.004,.82),tone('sine',4.28,.15,.046,.003)],noise:{type:'bandpass',hz:1110,decay:.11,level:.46},drum:true,
+  strength:[1,.78,.53,.45,.78,.34,.95,.67],bands:[98,167,235,189,142,104,248,121],tails:[1.45,.89,.71,.61,1,.39,.96,1.13],
+  keys:[['低音','角','縁','指先','連打風','消音打ち','強打','一打'],['Bass','Corner','Edge','Fingers','Flutter','Muted','Accent','Single'],['ていおん','かど','ふち','ゆびさき','れんだの おと','おとを おさえる','つよく','いちだ']]},
+ {id:'tubularBells',title:['チューブラーベル','Tubular bells','チューブラーベル'],description:['長い金属管を打つと鐘のように響きます。','Strike hanging tubes for long, bell-like notes.','ながい きんぞくの くだを たたくよ。'],color:'#a88145',voices:[tone('sine',1,.53,1.64,.006),tone('sine',2.06,.31,.94,.008),tone('sine',3.14,.23,.78,.011),tone('sine',5.47,.164,.39,.006),tone('sine',8.53,.10,.093,.004)]},
 ] as const satisfies readonly Instrument[];
 export type InstrumentId=typeof INSTRUMENTS[number]['id'];
 export const INSTRUMENT_KEYS=['1','2','3','4','5','6','7','8'] as const;
@@ -22,11 +30,11 @@ const solfegeEn=['C','D','E','F','G','A','B','C↑'];
 const drumJa=['中心','やさしく','ふち','強く','連打風','小さく','はっきり','一打'];
 const drumHi=['まんなか','やさしく','ふち','つよく','れんだの おと','ちいさく','はっきり','いちだ'];
 const drumEn=['Center','Soft','Rim','Accent','Flutter','Light','Bright','Single'];
-export const instrumentKeyLabel=(instrument:Instrument,step:number,lang:0|1|2)=>(instrument.drum?[drumJa,drumEn,drumHi]:[solfege,solfegeEn,solfege])[lang][step];
+export const instrumentKeyLabel=(instrument:Instrument,step:number,lang:0|1|2)=>(instrument.keys??(instrument.drum?[drumJa,drumEn,drumHi]:[solfege,solfegeEn,solfege]))[lang][step];
 const SEMITONES=[0,2,4,5,7,9,11,12];
 const DRUM_BANDS=[110,125,262,91,164,205,349,131];
 const DRUM_STRENGTH=[1,.48,.87,1.12,.79,.34,.81,.63];
-export const instrumentPitch=(instrument:Instrument,step:number)=>instrument.drum?DRUM_BANDS[step]:261.625565*2**((SEMITONES[step]+12*(instrument.octave??0))/12);
+export const instrumentPitch=(instrument:Instrument,step:number)=>instrument.drum?(instrument.bands??DRUM_BANDS)[step]:261.625565*2**((SEMITONES[step]+12*(instrument.octave??0))/12);
 
 export function scheduleIslandInstrument(ctx:BaseAudioContext,bus:AudioNode,instrument:Instrument,step:number,noise?:AudioBuffer){
  const now=ctx.currentTime;
@@ -38,25 +46,25 @@ export function scheduleIslandInstrument(ctx:BaseAudioContext,bus:AudioNode,inst
   if(flutter){gain.gain.exponentialRampToValueAtTime(.00001,now+.048);gain.gain.exponentialRampToValueAtTime(peak*.6,now+.06);}
   gain.gain.exponentialRampToValueAtTime(.00001,now+attack+tail);
  };
- const hz=instrumentPitch(instrument,step),strength=instrument.drum?DRUM_STRENGTH[step]:1;
+ const hz=instrumentPitch(instrument,step),strength=instrument.drum?(instrument.strength??DRUM_STRENGTH)[step]:1,tailScale=instrument.tails?.[step]??1;
  for(const v of instrument.voices){
-  const o=ctx.createOscillator(),g=ctx.createGain(),attack=v.attack??.009;
+  const o=ctx.createOscillator(),g=ctx.createGain(),attack=v.attack??.009,tail=v.decay*tailScale;
   o.type=v.wave;o.frequency.setValueAtTime(hz*v.ratio,now);
   if(v.bend)o.frequency.exponentialRampToValueAtTime(hz*v.ratio*v.bend,now+.068);
-  shape(g,v.level*strength*.16,attack,v.decay);
-  o.connect(g).connect(bus);o.start(now);o.stop(now+attack+v.decay+.01);
+  shape(g,v.level*strength*.16,attack,tail);
+  o.connect(g).connect(bus);o.start(now);o.stop(now+attack+tail+.01);
   o.onended=()=>{o.disconnect();g.disconnect();};
   ends.push(()=>{o.stop();o.disconnect();g.disconnect();});
  }
  if(noise&&instrument.noise){
-  const spec=instrument.noise,b=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+  const spec=instrument.noise,b=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),tail=spec.decay*tailScale;
   b.buffer=noise;f.type=spec.type;f.frequency.value=spec.hz*(instrument.drum?(hz/160)**.34:1);
-  shape(g,spec.level*strength*.13,.008,spec.decay,instrument.drum&&step===4);
-  b.connect(f).connect(g).connect(bus);b.start(now);b.stop(now+spec.decay+.02);
+  shape(g,spec.level*strength*.13,.008,tail,instrument.drum&&step===4);
+  b.connect(f).connect(g).connect(bus);b.start(now);b.stop(now+tail+.02);
   b.onended=()=>{b.disconnect();f.disconnect();g.disconnect();};
   ends.push(()=>{b.stop();b.disconnect();f.disconnect();g.disconnect();});
  }
- return {duration:Math.max(...instrument.voices.map(v=>v.decay+(v.attack??.009)),instrument.noise?.decay??0)+.04,stop:()=>{for(const end of ends){try{end();}catch{/* Already ended. */}}}};
+ return {duration:Math.max(...instrument.voices.map(v=>v.decay*tailScale+(v.attack??.009)),(instrument.noise?.decay??0)*tailScale)+.04,stop:()=>{for(const end of ends){try{end();}catch{/* Already ended. */}}}};
 }
 
 export function makeInstrumentNoise(ctx:BaseAudioContext){
