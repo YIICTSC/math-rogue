@@ -22,6 +22,36 @@ const observationAngles=[
  {id:'above',direction:[.08,1,.16],labels:['上から','Above','うえ から']},
 ] as const;
 type Angle=typeof observationAngles[number]['id'];
+
+// Fit each angle to the visible mesh, not a sphere enclosing empty space
+// around thin shells, leaves and long fish. These specimens are static.
+const CAMERA_UP=new T.Vector3(0,1,0);
+const VIEW_MARGIN=.84;
+function observationPoints(root:T.Object3D,center:T.Vector3):T.Vector3[]{
+ const points:T.Vector3[]=[];
+ root.traverseVisible(object=>{
+  if(!(object instanceof T.Mesh))return;
+  const positions=object.geometry.getAttribute('position');
+  if(!positions)return;
+  const point=new T.Vector3();
+  for(let index=0;index<positions.count;index++){
+   object.getVertexPosition(index,point).applyMatrix4(object.matrixWorld).sub(center);
+   if(Number.isFinite(point.lengthSq()))points.push(point.clone());
+  }
+ });
+ return points;
+}
+function observationDistance(camera:T.PerspectiveCamera,direction:T.Vector3,points:readonly T.Vector3[]):number{
+ const right=new T.Vector3().crossVectors(CAMERA_UP,direction).normalize();
+ const up=new T.Vector3().crossVectors(direction,right);
+ const vertical=Math.tan(T.MathUtils.degToRad(camera.fov*.5))*VIEW_MARGIN;
+ const horizontal=vertical*camera.aspect;
+ let distance=camera.near*1.25;
+ for(const point of points)distance=Math.max(distance,point.dot(direction)+Math.max(
+   Math.abs(point.dot(right))/horizontal,Math.abs(point.dot(up))/vertical,camera.near*1.25,
+ ));
+ return distance;
+}
 export function IslandFossilPreview({model,label,table=false,habitat,observe,plant,lowQuality}:{model:string;label:string;table?:boolean;habitat?:Exclude<MuseumRoom,'fossil'>;observe?:0|1|2;plant?:CropId;lowQuality?:boolean}){
  const host=useRef<HTMLDivElement>(null);
  const [status,setStatus]=useState<'loading'|'ready'|'fallback'>('loading');
@@ -37,6 +67,7 @@ export function IslandFossilPreview({model,label,table=false,habitat,observe,pla
    setStatus('loading');angleRef.current='front';setAngle('front');
    let stopped=false,hasModels=false,viewCenter:T.Vector3|null=null,viewRadius=0;
    const roots:T.Object3D[]=[];
+   let points:readonly T.Vector3[]=[];
    renderer.domElement.setAttribute('aria-hidden','true');
    renderer.setPixelRatio(Math.min(1.3,window.devicePixelRatio||1));
    div.append(renderer.domElement);
@@ -47,10 +78,10 @@ export function IslandFossilPreview({model,label,table=false,habitat,observe,pla
     if(stopped||!hasModels||!viewCenter)return;
     const w=Math.max(1,div.clientWidth),h=Math.max(1,div.clientHeight);
     camera.aspect=w/h;
-    const v=T.MathUtils.degToRad(camera.fov*.5),horizon=Math.atan(Math.tan(v)*camera.aspect);
-    const dist=Math.max(.65,viewRadius*3.9,allowAngles?viewRadius*1.07/Math.sin(Math.min(v,horizon)):0);
     const d=(observationAngles.find(a=>a.id===angleRef.current)??observationAngles[0]).direction;
-    camera.position.copy(viewCenter).add(new T.Vector3(...d).normalize().multiplyScalar(dist));camera.lookAt(viewCenter);
+    const direction=new T.Vector3(...d).normalize();
+    const dist=allowAngles&&points.length?observationDistance(camera,direction,points):Math.max(.65,viewRadius*3.9);
+    camera.position.copy(viewCenter).addScaledVector(direction,dist);camera.lookAt(viewCenter);
     camera.far=Math.max(30,dist+viewRadius+2);camera.updateProjectionMatrix();
     renderer.setSize(w,h,false);renderer.render(scene,camera);
    };
@@ -90,9 +121,10 @@ export function IslandFossilPreview({model,label,table=false,habitat,observe,pla
        scene.add(base);
      }
      scene.add(specimen);
-     const bounds=new T.Box3().setFromObject(scene);
+     const bounds=new T.Box3().setFromObject(scene,allowAngles);
      if(bounds.isEmpty()){setStatus('fallback');return;}
      viewCenter=bounds.getCenter(new T.Vector3());viewRadius=bounds.getSize(new T.Vector3()).length()*.5;
+     if(allowAngles)points=observationPoints(scene,viewCenter);
      hasModels=true;draw();setStatus('ready');
    })().catch(()=>{if(!stopped)setStatus('fallback');});
    return()=>{stopped=true;redraw.current=()=>{};observer?.disconnect();renderer.domElement.removeEventListener('webglcontextlost',onLost);for(const r of roots)disposeFossilModel(r);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};

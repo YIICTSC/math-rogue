@@ -87,12 +87,39 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
  };
  let count=0;host.dataset.islandMuseumModels='0';host.dataset.museumFixtures='fallback';
  const specimens:(ReturnType<typeof buildSmallSpecimen>&{x:number;y:number;z:number;slot:number;move:HabitatMove})[]=[];
+ // Cull only live fish and insects. Cases, signs and walking geometry remain
+ // rendered. The independent specimen preview isn't part of these groups.
+ const cullLive=kind==='fish'||kind==='insect';
+ const museumPanel=host.closest<HTMLElement>('[data-museum-mode]');
+ const liveCases=new Map<HallStation,T.Group>();
+ if(cullLive)for(const station of stations){
+  const group=new T.Group();liveCases.set(station,group);room.add(group);
+ }
+ const nearRadius=3.25,leaveRadius=3.48;
+ let walkingCases=false;
+ const updateLiveCases=(p:IslandPoint,watch:HallStation|null)=>{
+  if(!cullLive)return;
+  // Observation and panels are unculled. Hysteresis avoids repeated switches
+  // when walking along the normal distance boundary.
+  const walking=museumPanel?.dataset.museumMode==='walk'&&!watch;
+  const visibleIds:string[]=[];
+  for(const [s,g] of liveCases){
+   const r=walkingCases&&g.visible?leaveRadius:nearRadius;
+   const visible=!walking||(p.x-s.x)**2+(p.z-s.z)**2<=r*r;
+   if(visible!==g.visible){g.visible=visible;dirty=true;}
+   if(visible)visibleIds.push(s.id);
+  }
+  const vis=visibleIds.join(',');
+  if(host.dataset.museumLiveCases!==vis)host.dataset.museumLiveCases=vis;
+  walkingCases=walking;
+ };
  const tally={swim:0,bottom:0,hover:0,flutter:0,perch:0,pulse:0,sway:0,still:0};
  const focusTarget=new T.Vector3();let focusAmount=0,focusX=4,focusZ=3.65,seconds=0;
  host.dataset.museumHabitatMotion='{}';
  const writeMotion=()=>{host.dataset.museumHabitatMotion=JSON.stringify(tally);dirty=true;};
  const poseAll=(fixed:boolean)=>{
    for(const a of specimens){
+    if(a.root.parent?.visible===false)continue;
     const p=habitatPose(a.move,seconds,a.slot,fixed);
     a.root.position.set(a.x+p.dx,a.y+p.dy,a.z+p.dz);
     if(a.move==='swim'||a.move==='bottom'||a.move==='flutter'||a.move==='pulse')a.root.rotation.y=p.yaw+(a.move==='flutter'?-Math.PI/2:a.move==='pulse'?Math.PI/2:0);
@@ -167,7 +194,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
     const anchor=habitatAnchor(kind,move,s.ids.length,i),x=s.x+anchor.x,y=anchor.y,z=s.z+anchor.z;
     specimen.root.position.set(x,y,z);
     if(kind==='insect')specimen.root.scale.setScalar(.74);
-    room.add(specimen.root);
+    (liveCases.get(s)??room).add(specimen.root);
     if(kind==='sea'&&furniture&&!low&&seaModels.has(id)){
      const localX=T.MathUtils.clamp(x-s.x,-AQUARIUM_MAX_CENTER,AQUARIUM_MAX_CENTER);
      const displayX=s.x+localX;
@@ -202,7 +229,9 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
  const loop=(now:number)=>{
    if(ended)return;frame=requestAnimationFrame(loop);
    if(document.hidden||now-prev<28)return;const dt=Math.min(.065,(now-prev)/1000);prev=now;
-   const p=read(),station=focus(),quiet=reduced.matches,animate=specimens.length>0&&!quiet;
+   const p=read(),station=focus(),quiet=reduced.matches;
+   updateLiveCases(p,station);
+   const animate=!quiet&&specimens.some(s=>s.root.parent?.visible!==false);
    const targetZoom=station?1:0,following=focusAmount!==targetZoom||focusX!==(station?.x??4)||focusZ!==(station?station.z+.22:3.65);
    const lerp=(a:number,b:number)=>quiet||Math.abs(a-b)<.003?b:T.MathUtils.lerp(a,b,Math.min(1,dt*11));
    const shown=showGuide();if(guide.visible!==shown){guide.visible=shown;dirty=true;}
@@ -229,6 +258,6 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
   ended=true;reduced.removeEventListener('change',changeMotion);hero.dispose();delete host.dataset.islandRoomAvatarStyle;delete host.dataset.islandRoomAvatar;seaRequests.abort();cancelAnimationFrame(frame);observer?.disconnect();renderer.domElement.removeEventListener('webglcontextlost',lost);
   for(const model of loaded)disposeFossilModel(model);
   for(const g of geos)g.dispose();for(const m of mats.values())m.dispose();
-  delete host.dataset.museumFocus;delete host.dataset.museumMotionState;delete host.dataset.museumHabitatMotion;delete host.dataset.islandMuseumModels;delete host.dataset.islandSeaSpecimenModels;delete host.dataset.museumFixtures;room.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
+  delete host.dataset.museumFocus;delete host.dataset.museumLiveCases;delete host.dataset.museumMotionState;delete host.dataset.museumHabitatMotion;delete host.dataset.islandMuseumModels;delete host.dataset.islandSeaSpecimenModels;delete host.dataset.museumFixtures;room.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
  };
 }
