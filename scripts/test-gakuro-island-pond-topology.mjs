@@ -15,7 +15,7 @@ const reject=(state,ponds,tile,kind,code,reserved)=>{
  const r=m.editIslandPond(state,ponds,tile,kind,reserved);
  assert.equal(r.code,code);assert.strictEqual(r.ponds,ponds);
 };
-let caps=0, conflict=0;
+let caps=0, conflict=0, detours=0;
 for(let i=0;i<60;i++){
  const state=m.createIsland({seed:'bridge-save-'+i,name:'3D',playerName:'test',mode:'play'},0);
  const base=m.getIsland(state.seed), originalPath=m.bridgeReachable(base,state.position);
@@ -42,8 +42,24 @@ for(let i=0;i<60;i++){
   if(wet.has(key(old))){assert.equal(old.terrain,'grass');assert.equal(tile.terrain,'river');}
   else assert.strictEqual(tile,old,'boat, coast, natural bridges and other ground unchanged');
  }
- for(let block=0;block<4;block++)for(let minute=0;minute<1440;minute+=2)
-  for(const resident of m.getResidents({...state,clockMinutes:block*1440+minute}))assert(m.canWalk(landscape,resident));
+ // The original routes reserve their land. The six late arrivals instead
+ // adapt to author-placed terrain so the pre-existing save stays valid.
+ const withPonds=m.readIslandSave(m.writeIslandSave({...at(state,sites[0].bank),customPonds:ponds}));
+ assert.deepEqual(withPonds.customPonds,ponds,'legally placed ponds survive reloading');
+ for(let block=0;block<4;block++)for(let minute=0;minute<1440;minute+=2){
+  const clockMinutes=block*1440+minute;
+  const before=m.getResidents({...state,clockMinutes});
+  const reserved=m.getResidents({...state,clockMinutes},'all-routes');
+  const actual=m.getResidents({...withPonds,clockMinutes});
+  assert.equal(actual.length,before.length,'a pond does not remove a resident');
+  assert.deepEqual(actual.slice(0,reserved.length),reserved,'original reserved routes keep the same positions and schedules');
+  for(const [index,resident] of actual.entries()){
+   assert.equal(resident.id,before[index].id);
+   assert(m.canWalk(landscape,resident)&&after.has(key(resident)),
+    state.seed+': '+resident.id+' stands on reachable dry ground at minute '+clockMinutes);
+   if(index>=reserved.length&&wet.has(key(before[index]))&&!same(resident,before[index]))detours++;
+  }
+ }
  const {tile,bank}=sites[0], p=at(state,bank);
  assert.deepEqual(m.normalizeIslandPonds(p,[...ponds].reverse()),ponds);
  assert.strictEqual(m.getIslandPondTraversal(p,undefined),base);
@@ -72,4 +88,5 @@ for(let i=0;i<60;i++){
  assert.strictEqual(m.getIsland(state.seed),base);
 }
 assert(caps>=55);assert(conflict>0,'actual generated seeds exercise cut-tile rejection');
-console.log('PASS 60 islands: protected routes, baseline reach, blocked transitions, immutable topo/restore, canonical legacy and no save writes; caps '+caps+'/60; cut-tile rejections '+conflict);
+assert(detours>0,'actual new schedules are rerouted away from saved ponds');
+console.log('PASS 60 islands: protected routes, baseline reach, blocked transitions, immutable topo/restore, canonical legacy and no save writes; caps '+caps+'/60; cut-tile rejections '+conflict+'; new resident detour samples '+detours);
