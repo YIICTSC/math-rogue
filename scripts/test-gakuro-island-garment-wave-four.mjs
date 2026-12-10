@@ -16,6 +16,7 @@ export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveEight';
 export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveNine';
 export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveTen';
 export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveEleven';
+export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveTwelve';
 export {ISLAND_HEROES} from './src/mini-games/gakuro-island/islandHeroes';
 export {default as partRoles} from './src/three/wardrobeParts.json';
 `,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
@@ -24,7 +25,7 @@ globalThis.self??=globalThis; // No images or external files in the shipped ward
 const assets=process.env.ISLAND_WARDROBE_ASSETS??'public/models/sports-wardrobe';
 const newIds=m.ISLAND_TAILORED_WAVE_FOUR_IDS,catalog=m.ISLAND_TAILORED_WAVE_FOUR;
 const oldCheck=m.ISLAND_GARMENT_LOOKS.slice(0,18);
-assert.equal(newIds.length,50);assert.equal(m.ISLAND_GARMENT_LOOKS.length,252);
+assert.equal(newIds.length,50);assert.equal(m.ISLAND_GARMENT_LOOKS.length,284);
 const waveFive=m.ISLAND_TAILORED_WAVE_FIVE_IDS,waveFiveMeta=m.ISLAND_TAILORED_WAVE_FIVE;
 assert.equal(waveFive.length,32);
 assert.equal(new Set(waveFive.map(id=>waveFiveMeta[id].cut)).size,8);
@@ -67,6 +68,13 @@ assert.equal(new Set(waveEleven.map(id=>waveElevenMeta[id].cut)).size,8);
 assert.equal(new Set(waveEleven.map(id=>waveElevenMeta[id].feature)).size,4);
 assert.equal(new Set(waveEleven.map(id=>waveElevenMeta[id].cut+':'+waveElevenMeta[id].feature)).size,32);
 for(let i=0;i<3;i++)assert.equal(new Set(waveEleven.map(id=>waveElevenMeta[id].names[i])).size,32);
+const waveTwelve=m.ISLAND_TAILORED_WAVE_TWELVE_IDS,waveTwelveMeta=m.ISLAND_TAILORED_WAVE_TWELVE;
+assert.equal(waveTwelve.length,32);
+assert.equal(new Set(waveTwelve.map(id=>waveTwelveMeta[id].cut)).size,8);
+assert.equal(new Set(waveTwelve.map(id=>waveTwelveMeta[id].feature)).size,4);
+assert.equal(new Set(waveTwelve.map(id=>waveTwelveMeta[id].cut+':'+waveTwelveMeta[id].feature)).size,32);
+for(let i=0;i<3;i++)assert.equal(new Set(waveTwelve.map(id=>waveTwelveMeta[id].names[i])).size,32);
+const prior252=createHash('sha256');
 const prior220=createHash('sha256');
 const prior196=createHash('sha256');
 const prior172=createHash('sha256');
@@ -90,7 +98,7 @@ for(const {id} of m.ISLAND_HEROES){
  const identity=new Set(['face','eyes','hands','hair_cap'].filter(k=>before.has(k)));
  assert(identity.has('face')&&identity.has('hands')&&identity.has('hair_cap'),id);
  const geometry=new Set(), origPositions=body.geometry.getAttribute('position');
- for(const look of [...oldCheck,...newIds,...waveFive,...waveSix,...waveSeven,...waveEight,...waveNine,...waveTen,...waveEleven]){
+ for(const look of [...oldCheck,...newIds,...waveFive,...waveSix,...waveSeven,...waveEight,...waveNine,...waveTen,...waveEleven,...waveTwelve]){
   m.applyIslandGarment(scene,look);
   const piece=body.children.find(o=>o.userData.islandGarment),after=roles();
   assert(piece&&piece.skeleton===body.skeleton,id+': '+look);
@@ -103,12 +111,13 @@ for(const {id} of m.ISLAND_HEROES){
   const box=new m.Box3().setFromBufferAttribute(pos),extent=box.getSize(new m.Vector3());
   assert([extent.x,extent.y,extent.z].every(x=>Number.isFinite(x)&&x>0&&x<2),id+': garment extents');
   const hash=createHash('sha256').update(Buffer.from(pos.array.buffer,pos.array.byteOffset,pos.array.byteLength)).digest('hex');
-  if(!waveEleven.includes(look))prior220.update(id+'|'+look+'|'+hash+'\n');
-  if(!waveEleven.includes(look)&&!waveTen.includes(look))prior196.update(id+'|'+look+'|'+hash+'\n');
-  if(!waveEleven.includes(look)&&!waveTen.includes(look)&&!waveNine.includes(look))prior172.update(id+'|'+look+'|'+hash+'\n');
-  if(!waveEleven.includes(look)&&!waveTen.includes(look)&&!waveNine.includes(look)&&!waveEight.includes(look))prior148.update(id+'|'+look+'|'+hash+'\n');
-  if(!waveEleven.includes(look)&&!waveTen.includes(look)&&!waveNine.includes(look)&&!waveEight.includes(look)&&!waveSeven.includes(look))prior124.update(id+'|'+look+'|'+hash+'\n');
-  if(!waveSix.includes(look)&&!waveSeven.includes(look)&&!waveEight.includes(look)&&!waveNine.includes(look)&&!waveTen.includes(look)&&!waveEleven.includes(look))historicalGeometry.update(id+'|'+look+'|'+hash+'\n');
+  if(!waveTwelve.includes(look))prior252.update(id+'|'+look+'|'+hash+'\n');
+  if(!waveTwelve.includes(look)&&!waveEleven.includes(look))prior220.update(id+'|'+look+'|'+hash+'\n');
+  if(!waveTwelve.includes(look)&&!waveEleven.includes(look)&&!waveTen.includes(look))prior196.update(id+'|'+look+'|'+hash+'\n');
+  if(!waveTwelve.includes(look)&&!waveEleven.includes(look)&&!waveTen.includes(look)&&!waveNine.includes(look))prior172.update(id+'|'+look+'|'+hash+'\n');
+  if(!waveTwelve.includes(look)&&!waveEleven.includes(look)&&!waveTen.includes(look)&&!waveNine.includes(look)&&!waveEight.includes(look))prior148.update(id+'|'+look+'|'+hash+'\n');
+  if(!waveTwelve.includes(look)&&!waveEleven.includes(look)&&!waveTen.includes(look)&&!waveNine.includes(look)&&!waveEight.includes(look)&&!waveSeven.includes(look))prior124.update(id+'|'+look+'|'+hash+'\n');
+  if(!waveSix.includes(look)&&!waveSeven.includes(look)&&!waveEight.includes(look)&&!waveNine.includes(look)&&!waveTen.includes(look)&&!waveEleven.includes(look)&&!waveTwelve.includes(look))historicalGeometry.update(id+'|'+look+'|'+hash+'\n');
   assert(!geometry.has(hash),id+': geometry duplicated independent of colors for '+look);geometry.add(hash);
   for(let i=0;i<weight.count;i++){
    assert(Math.abs(weight.getX(i)+weight.getY(i)+weight.getZ(i)+weight.getW(i)-1)<.002,id+': invalid skin weight');
@@ -128,4 +137,5 @@ assert.equal(prior148.digest('hex'),'ba702cae617c0f77de7e6f7c797a41171140ee0ee7a
 assert.equal(prior172.digest('hex'),'ce296e7dc0b263e3136516d64a0ad3133fa624a3f7fc03df00f3fca3494f3452','all 172 established body meshes stay exactly the same across the shipped roster');
 assert.equal(prior196.digest('hex'),'0c8112e7b1a35bcfd615ce4c0b26c760da80d76fe040f266360c0093693ebdad','all 196 established body meshes stay exactly the same across the shipped roster');
 assert.equal(prior220.digest('hex'),'3552211c43eacba05f8126f4992226795129bbfe410122769352f8ac9f6347cc','all 220 established body meshes stay exactly the same across the shipped roster');
-console.log(`PASS ${checked} rigged replacements over ${m.ISLAND_HEROES.length} shipped GLBs, 32 wave-eleven non-palette silhouettes, previous geometry exact, restored old costumes, no duplicate overlay.`);
+assert.equal(prior252.digest('hex'),'862c3d330540b7e564e4381426b4af270d7407cd1e55a9fa8eb55c60d36a921b','all 252 established body meshes stay exactly the same across the shipped roster');
+console.log(`PASS ${checked} rigged replacements over ${m.ISLAND_HEROES.length} shipped GLBs, 32 wave-twelve non-palette silhouettes, previous geometry exact, restored old costumes, no duplicate overlay.`);

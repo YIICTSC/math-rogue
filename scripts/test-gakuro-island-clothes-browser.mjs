@@ -122,7 +122,7 @@ try{
     await hit('[data-island-service=fitting]');
     const choices=room.locator('[data-clothes-pick]:not([data-clothes-pick=none])');
     const total=await page.evaluate(async()=>{const m=await import('/src/mini-games/gakuro-island/islandClothesData.ts');return m.LOOK_IDS.length;});
-    assert(total>=263);
+    assert(total>=295);
     assert.equal(await choices.count(),total);
     assert.equal(await choices.locator('svg').count(),total);
     const oldOutlines=await choices.locator('svg:not([data-tailored-cut]) > path:first-child').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('d')));
@@ -144,15 +144,16 @@ try{
     assert.equal(await choices.locator('svg[data-tailored-wave="8"]').count(),24);
     assert.equal(await choices.locator('svg[data-tailored-wave="9"]').count(),24);
     assert.equal(await choices.locator('svg[data-tailored-wave="10"]').count(),24);
-    const newest=await choices.locator('svg[data-tailored-wave="11"]').evaluateAll(nodes=>nodes.map(svg=>[svg.dataset.tailoredCut,svg.dataset.tailoredFeature]));
+    assert.equal(await choices.locator('svg[data-tailored-wave="11"]').count(),32);
+    const newest=await choices.locator('svg[data-tailored-wave="12"]').evaluateAll(nodes=>nodes.map(svg=>[svg.dataset.tailoredCut,svg.dataset.tailoredFeature]));
     assert.equal(newest.length,32);
     assert.equal(new Set(newest.map(x=>x[0])).size,8);
     assert.equal(new Set(newest.map(x=>x[1])).size,4);
     assert.equal(new Set(newest.map(x=>x.join('|'))).size,32);
     const picks={
-     ja:['marqueeHarlequinStageBanner',57,'幕開けの旗飾り道化舞台服','marqueeHarlequin','stageBanner'],
-     en:['marketTrenchWovenPetals',63,'Morning puddles woven petals rain market trench','marketTrench','wovenPetals'],
-     hi:['springKaguraWovenPetals',64,'よいざくらの はなあみ はるかぐらふく','springKagura','wovenPetals'],
+     ja:['fjordYokeWeaveMedallion',59,'北の朝靄の織り章フィヨルド切替服','fjordYoke','weaveMedallion'],
+     en:['cryoCourierCoolantTabs',70,'Ice moon station coolant tabs cryolite courier jacket','cryoCourier','coolantTabs'],
+     hi:['glacierSherpaAlpineLoop',69,'びゃくやの きろの さんがくむすび ひょうがボアトラベルふく','glacierSherpa','alpineLoop'],
     };
     const [chosen,price,localized,cut,feature]=picks[q.lang],before=await save();
     const search=room.locator('[data-clothes-search]');
@@ -163,7 +164,7 @@ try{
      await room.locator('[data-clothes-results="0"]').waitFor();
      assert.equal(await room.getAttribute('data-clothes-pose'),beforeSearch,'typing search cannot move player');
     }
-    const query=q.lang==='ja'?'ドウケブタイフク':localized;
+    const query=q.lang==='ja'?'フィヨルドキリカエフク':localized;
     await search.fill(query);
     assert((await choices.count())<total);
     if(q.lang==='en')assert.equal(await room.locator('[data-clothes-results]').innerText(),'1 item');

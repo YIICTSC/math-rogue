@@ -40,7 +40,23 @@ try{
   confirm=editor.locator('[data-outdoor-confirm]');
  };
  await openPage(day);
- const ids=wave==='12B'?[
+ const ids=wave==='13B'?[
+  'sky-lunar-phase-arc-table','sky-observer-telescope-tube','sky-equinox-sundial-section','sky-three-constellation-relief',
+  'sky-solar-eclipse-alignment','sky-meteor-radiant-fan','sky-saturn-ring-section','marine-tide-line-terraces',
+  'marine-eelgrass-cutaway','marine-shell-growth-ridges','marine-coastal-current-section','marine-intertidal-barnacle-cluster',
+  'marine-dune-root-cross-section','marine-drift-seed-comparison','forest-deadwood-food-web','forest-canopy-light-levels',
+  'forest-pinecone-seed-cross-section','forest-woodpecker-nesting-face','forest-leaf-vein-relief','forest-watershed-root-sponge',
+  'forest-track-print-comparison','wayfinding-cardinal-rose-floor','wayfinding-contour-map-layer-stack','wayfinding-distance-post-comparison',
+  'wayfinding-line-of-sight-peaks','wayfinding-accessible-trail-profile','wayfinding-rest-bay-wind-shelter',
+ ]:wave==='13A'?[
+  'japanese-raked-sand-study','japanese-garden-straw-sandal-plaque','japanese-bamboo-deer-screen-model','japanese-pond-iris-basket-model',
+  'japanese-folded-screen-pond-art','japanese-moss-stone-milepost','japanese-cherry-bough-umbrella-replica','nordic-birch-path-log-pins',
+  'nordic-cabin-wool-rail','nordic-willow-snow-shoe-plaque','nordic-frosted-birch-fern-box','nordic-ceramic-flask-nook',
+  'nordic-two-tone-windowbox','nordic-riverside-rowboat-oar-rack','antique-stone-postcard-ledge','antique-walking-stick-stone-rack',
+  'antique-stone-rose-dial-relief','antique-narrow-hourglass-display','antique-pressed-ivy-frame','antique-stone-music-scroll-case',
+  'antique-stone-coin-flip-tile','garden-spring-sparrow-nest-view','garden-late-spring-blossom-tunnel-model','garden-early-summer-rill-miniature',
+  'garden-midsummer-vine-parasol-model','garden-autumn-brown-acorn-box','garden-winter-stacked-snowbirds','garden-four-season-post-marker',
+ ]:wave==='12B'?[
   'harbortrip-ferry-profile-model','shopping-arcade-rain-canopy-model','shopping-tailor-window-mannequin','shopping-sweet-shop-tin-window',
   'shopping-florist-wrapping-window','shopping-bookshop-bay-window','shopping-optician-spectacle-sign','harbortrip-gangway-cutaway',
   'harbortrip-helm-pedestal-display','harbortrip-harbor-route-chart','harbortrip-channel-buoy-model','harbortrip-cabin-porthole-display',

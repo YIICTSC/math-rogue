@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const dir=await mkdtemp(join(tmpdir(),'gakuro-indoor-furniture-'));
 try{
- const files=['engine','home','islandIndoorFurnitureWaveTwentyA','islandIndoorFurnitureWaveNineteenA','islandIndoorFurnitureWaveEighteenA','islandIndoorFurnitureWaveSeventeenA','islandIndoorFurnitureWaveSixteen','islandIndoorFurnitureWaveFifteen','islandIndoorFurnitureWaveFourteen','islandIndoorFurnitureWaveThirteen','islandIndoorFurnitureWaveTwelve','islandIndoorFurnitureWaveEleven','islandIndoorFurniture','islandRetailData','islandRetailActions','islandItemModel3d'];
+ const files=['engine','home','islandIndoorFurnitureWaveTwentyOneA','islandIndoorFurnitureWaveTwentyA','islandIndoorFurnitureWaveNineteenA','islandIndoorFurnitureWaveEighteenA','islandIndoorFurnitureWaveSeventeenA','islandIndoorFurnitureWaveSixteen','islandIndoorFurnitureWaveFifteen','islandIndoorFurnitureWaveFourteen','islandIndoorFurnitureWaveThirteen','islandIndoorFurnitureWaveTwelve','islandIndoorFurnitureWaveEleven','islandIndoorFurniture','islandRetailData','islandRetailActions','islandItemModel3d'];
  const bundle=await build({stdin:{contents:"export {Box3} from 'three';\n"+files.map(f=>`export * from './src/mini-games/gakuro-island/${f}';`).join('\n'),resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
  const file=join(dir,'check.mjs');await writeFile(file,bundle.outputFiles[0].contents);
  const m=await import(pathToFileURL(file).href);
@@ -36,7 +36,15 @@ try{
  assert.deepEqual([0,1,2].map(stand=>idsA24.filter(id=>waveA24[id].stand===stand).length),[11,11,10]);
  for(const lang of [0,1,2])assert.equal(new Set(idsA24.map(id=>waveA24[id].names[lang])).size,32);
  for(const id of idsA24)assert(!Object.hasOwn(m.ISLAND_RECIPES,id),id+' remains retail only');
- assert(ids.length>=precedingModels+idsA24.length);
+ const waveA25=m.INDOOR_FURNITURE_WAVE_TWENTY_ONE_A, idsA25=Object.keys(waveA25);
+ const wave25PrecedingModels=609;
+ assert.equal(idsA25.length,32);
+ assert.deepEqual(ids.slice(wave25PrecedingModels,wave25PrecedingModels+idsA25.length),idsA25,'Wave 21A follows all earlier authored models');
+ assert.deepEqual(['hybrid','homeread','entry','urban'].map(theme=>idsA25.filter(id=>id.startsWith(theme)).length),[8,8,8,8]);
+ assert.deepEqual([0,1,2].map(stand=>idsA25.filter(id=>waveA25[id].stand===stand).length),[11,11,10]);
+ for(const lang of [0,1,2])assert.equal(new Set(idsA25.map(id=>waveA25[id].names[lang])).size,32);
+ for(const id of idsA25)assert(!Object.hasOwn(m.ISLAND_RECIPES,id),id+' remains retail only');
+ assert(ids.length>=wave25PrecedingModels+idsA25.length);
  assert.equal(m.HOME_ITEMS.length,ids.length+15);
  assert.equal(new Set(m.HOME_ITEMS).size,m.HOME_ITEMS.length);
  assert.deepEqual(m.FURNITURE_DISPLAY.map(group=>group.length),[2,2,1].map((base,stand)=>base+ids.filter(id=>m.INDOOR_FURNITURE[id].stand===stand).length));
@@ -102,5 +110,5 @@ try{
  assert.deepEqual([0,1,2].map(stand=>a.filter(id=>waveA[id].stand===stand).length),[11,11,10]);
  for(const lang of [0,1,2])assert.equal(new Set(a.map(id=>waveA[id].names[lang])).size,32);
  for(const id of a)assert(!Object.hasOwn(m.ISLAND_RECIPES,id),id+' remains retail only');
- console.log(`PASS ${ids.length} distinct 3D models within room bounds; all priced, purchased, placed, rotated, saved/reloaded and removed; legacy saves, 32 Wave 17A household pieces, 32 Wave 18A dining furnishings, 32 Wave 19A hospitality furnishings, 32 Wave 20A sea-resort furnishings, and keepsake restrictions retained`);
+ console.log(`PASS ${ids.length} distinct 3D models within room bounds; all priced, purchased, placed, rotated, saved/reloaded and removed; legacy saves, 32 Wave 17A household pieces, 32 Wave 18A dining furnishings, 32 Wave 19A hospitality furnishings, 32 Wave 20A sea-resort furnishings, 32 Wave 21A occupied-home furnishings, and keepsake restrictions retained`);
 }finally{await rm(dir,{recursive:true,force:true});}
