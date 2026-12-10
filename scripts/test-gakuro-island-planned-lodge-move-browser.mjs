@@ -11,7 +11,8 @@ await mkdir(output,{recursive:true});
 const time=Date.parse('2026-12-05T11:00:00+09:00'),key='gakuro-island-save-v1';
 const cases=[
  {lang:'ja',seed:'ribbon-river',width:1200,height:760,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,resume:/つづきから/,map:'島の地図'},
- {lang:'en',seed:'sunrise-mile',width:390,height:844,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,resume:/Continue/,map:'Island map'},
+ // A distinct generated layout with two safe sites; sunrise-mile has no legal move.
+ {lang:'en',seed:'move-island-0',width:390,height:844,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,resume:/Continue/,map:'Island map'},
 ];
 let vite,browser;
 try{
@@ -39,12 +40,15 @@ try{
     const q=world.tiles.find(p=>e.canWalk(world,p)&&Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)===1);
     const s={...base,position:{x:q.x,z:q.z},coins:93,energy:19,inventory:{...base.inventory,wood:3}};
     const draft=planIslandLodgePlacement(s);
+    if(draft.code!=='placeable')throw Error(seed+': no valid opening lodge ('+draft.code+')');
     const before={...s,lodgeConstruction:{version:1,origin:draft.plan.origin},lodgeBookmark:draft.plan.origin,
      lodgeStay:{day:1,theme:'lamplight'},lodgeStayHistory:[{day:1,theme:'lamplight'}]};
-    const h=t.createTerrainPlanHistory(),survey=surveyIslandLodgeMoves(before),site=survey.choices[0];
+    const h=t.createTerrainPlanHistory(),survey=surveyIslandLodgeMoves(before),site=survey?.choices[0];
+    if(!site)throw Error(seed+': no legal lodge relocation');
     const op={kind:'lodge-move',from:survey.before.origin,point:site.origin};
     const grid=[-1,0,1].flatMap(x=>[-1,0,1].map(z=>({x:q.x+x,z:q.z+z})));
     const path=grid.map(point=>({kind:'path',point,style:'dirt'})).find(p=>t.stageTerrainPlan(before,h,[p,op]).code==='ready');
+    if(!path)throw Error(seed+': no legal combined lodge move and path');
     const expected=t.stageTerrainPlan(before,h,[path,op]).state;
     localStorage.setItem(key,e.writeIslandSave(before));
     localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
