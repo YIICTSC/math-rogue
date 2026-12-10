@@ -64,6 +64,9 @@ try{
    const inspect=async()=>{
     await page.locator('[data-island-facility-entry=facility-museum]').click();
     const hall=page.locator('[data-island-museum]');await hall.waitFor();
+    // Entering the museum is a real first play action. Let its normal autosave
+    // finish before comparing the complete stable save across the guide UI.
+    await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).state.residentProgression?.playedDays===1,saveKey);
     const savedContent=()=>page.evaluate(key=>{
      const {state}=JSON.parse(localStorage.getItem(key));
      // Wall clock autosave and canonicalizing the fixture's position may run while the guide is open.

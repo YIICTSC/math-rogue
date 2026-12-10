@@ -129,6 +129,11 @@ try{
    return localStorage.getItem(storageKey);
   },key);
   await enter();
+  // Settle the first legitimate field activity without visiting or preloading
+  // the learning board whose non-mutation and lazy assets are under test.
+  await hit(page.locator('.island-hud-actions button').first());
+  await hit(page.locator('.island-modal-stack[role=dialog] > .island-sheet > header > button').or(page.locator('.island-sheet > header > button')).first());
+  await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).state.residentProgression?.playedDays===1,key);
   if(process.env.ISLAND_MISSION_ASSIGNMENT_PROOF==='1'){
    const before=await snapshot();
    await open();

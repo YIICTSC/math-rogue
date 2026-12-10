@@ -59,7 +59,9 @@ try{
    const stable=s=>{const {clockMinutes,seasonalPickups,...rest}=s;return rest;};
    await enter();
    const hall=page.locator('[data-island-museum]'),opener=hall.locator('[data-aquarium-lab-open]');
-   assert.equal(await opener.count(),0);await tap(b(spec.fish));const before=await save();
+   assert.equal(await opener.count(),0);await tap(b(spec.fish));
+   await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).state.residentProgression?.playedDays===1,saveKey);
+   const before=await save();
    await tap(opener);
    const lab=page.locator('[data-aquarium-lab]');await lab.waitFor();
    assert(await lab.locator('h3').evaluate(el=>document.activeElement===el));
