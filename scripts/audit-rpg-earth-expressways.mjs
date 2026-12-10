@@ -9,7 +9,9 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {brotliDecompressSync} from 'node:zlib';
-import {stat,readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+import {stat,readFile,mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 
 const builtInRoutes = [
@@ -31,6 +33,9 @@ if(args.includes('--help')){
     'Use --anchors=routes.json to replace built-ins with a JSON array of 1–64 records:',
     '  {id, label, lat, lon, metres: 25..900 (multiple of 5), westbound?: boolean}',
     'Without route IDs, a supplied manifest runs its first record only; use --all for its full batch.',
+    'Optional --trace outputs centerline cuts and chosen cells with world/geographic coordinates.',
+    'Use --record=DIR for bounded public map-response snapshots; --replay=DIR never fetches the network.',
+    'Use the same complete recorded responses for controlled baseline/candidate comparison.',
     'Uses production map sources with a fixed request budget. Provider failures are inconclusive, not a pass.',
     'Metrics apply to sampled mapped corridors, not every roadway in a region.',
   ].join('\n'));
@@ -39,7 +44,11 @@ if(args.includes('--help')){
 const manifests=args.filter(arg=>arg.startsWith('--anchors='));
 if(manifests.length>1) throw new Error('Specify at most one anchor manifest');
 const routes=manifests.length?await readAnchors(manifests[0].slice(10)):builtInRoutes;
-const names=args.filter(arg=>!arg.startsWith('--anchors='));
+const modes=args.filter(arg=>arg.startsWith('--record=')||arg.startsWith('--replay='));
+if(modes.length>1||modes.some(arg=>!arg.split('=').slice(1).join('='))) throw Error('Specify one snapshot mode with a directory');
+const snapshot=modes.length?{replay:modes[0].startsWith('--replay='),dir:modes[0].slice(9)}:undefined;
+const showTrace=args.includes('--trace');
+const names=args.filter(arg=>arg!=='--trace'&&!/^(--anchors|--record|--replay)=/.test(arg));
 if (names.some(name=>name!=='--all'&&name!=='--self-test'&&!routes.some(([id])=>id===name))) {
   console.error('Use --help or choose: '+routes.map(([id])=>id).join(', '));
   process.exit(2);
@@ -77,17 +86,47 @@ async function run(){
   const stop=new AbortController();
   // Limit the opt-in audit to the same public range assets the game reads. Never retry
   // a complete 60+ GiB archive or fall back to hammering the live Overpass API.
-  let requests=0;
+  let requests=0,savedBytes=0;
+  const captured=new Map();
+  if(snapshot&&!snapshot.replay) await mkdir(snapshot.dir,{recursive:true});
   const transportErrors=new Map();
   const note=(key)=>transportErrors.set(key,(transportErrors.get(key)??0)+1);
   const limitedFetch=async(url,options)=>{
     if (++requests>360) throw new Error('Audit request budget exceeded');
     const host=new URL(url).hostname;
     try {
+      if(!snapshot) return await request(url,options);
+      const file=join(snapshot.dir,hash(String(url)+'\n'+(new Headers(options?.headers).get('range')??''))+'.json');
+      if(!captured.has(file)) captured.set(file,(async()=>{
+        if(snapshot.replay){
+          try {
+            if((await stat(file)).size>12*1024*1024) throw Error('Snapshot exceeds response limit');
+            const payload=JSON.parse(await readFile(file,'utf8'));
+            const bytes=Buffer.from(payload.body,'base64');
+            if(hash(bytes)!==payload.sha256||bytes.length>8*1024*1024) throw Error('Snapshot digest mismatch');
+            return {...payload,bytes};
+          } catch(error) {throw Error('Missing or invalid snapshot from '+host+': '+error.message);}
+        }
+        const response=await request(url,options);
+        const bytes=Buffer.from(response.body?await m.readBoundedBytes(response.body,8*1024*1024):[]);
+        savedBytes+=bytes.length;
+        if(savedBytes>48*1024*1024) throw Error('Total audit snapshot limit exceeded');
+        const headers=Object.fromEntries(['content-range','content-type','retry-after']
+          .flatMap(key=>response.headers.has(key)?[[key,response.headers.get(key)]]:[]));
+        const payload={status:response.status,headers,sha256:hash(bytes),body:bytes.toString('base64')};
+        await writeFile(file,JSON.stringify(payload)+'\n',{flag:'wx'});
+        return {...payload,bytes};
+      })());
+      const capturedResponse=await captured.get(file);
+      return new Response(capturedResponse.status===204||capturedResponse.status===304?null:capturedResponse.bytes,
+        {status:capturedResponse.status,headers:capturedResponse.headers});
+    } catch(error) { note(host+' '+error.name);throw error; }
+  };
+  const request=async(url,options)=>{
+      const host=new URL(url).hostname;
       const response=await fetch(url,{...options,signal:AbortSignal.any([options?.signal??stop.signal,AbortSignal.timeout(15000)])});
       if(!response.ok&&response.status!==404) note(host+' HTTP '+response.status);
       return response;
-    } catch(error) { note(host+' '+error.name);throw error; }
   };
   const archive=new m.EarthVectorArchive(decompress,stop.signal,limitedFetch);
   const raster=new m.EarthRasterSource(stop.signal,false,undefined,limitedFetch);
@@ -140,19 +179,22 @@ async function run(){
       let furthest=0,firstFailure;
       const rates=[];
       const heights=[];
+      const itinerary=showTrace?[{...path[0],geo:m.earthGeo(project,path[0]),cell:candidates[0]}]:undefined;
       if(!candidates.length) firstFailure={reason:'No usable road at start',point:path[0]};
       for(let i=1;candidates.length&&i<path.length;i++){
         const reached=nextCut(candidates,path[i-1],path[i],lookup,world,m);
+        itinerary?.push({...path[i],geo:m.earthGeo(project,path[i]),cell:reached[0]});
         if (!reached.length) {firstFailure={reason:'No legal car path between cuts',point:path[i]};break;}
         candidates=reached;furthest=i;
         heights.push(reached[0].y);
         if(heights.length>4) rates.push(Math.abs(heights.at(-1)-heights.at(-5)));
       }
       const result={id,label,vectorVersion:project.vectorVersion,rasterVersion:project.dataVersion,
-        status:firstFailure?'no-car-path':'car-pass',chunks:used.size,metres:Math.round(path.at(-1).s),
+        status:firstFailure?'no-car-path':'car-pass',snapshot:snapshot?(snapshot.replay?'replay':'record'):'live',chunks:used.size,metres:Math.round(path.at(-1).s),
         traversed:Math.round(path[furthest].s),
         start:m.earthGeo(project,path[0]),end:m.earthGeo(project,path.at(-1)),
         maxVerticalChangePerApprox20m:rates.length?Math.max(...rates):null,
+        ...(showTrace&&{origin:{lat,lon},itinerary}),
         ...(firstFailure&&{reason:firstFailure.reason,location:m.earthGeo(project,firstFailure.point),
           cell:failureDetails(firstFailure.point,lookup)}),
       };
@@ -169,6 +211,7 @@ async function run(){
   stop.abort();
 }
 
+function hash(value){return createHash('sha256').update(value).digest('hex');}
 function unavailable(message){return Object.assign(new Error(message),{dataUnavailable:true});}
 const d=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 function trace(lines,length,west){
