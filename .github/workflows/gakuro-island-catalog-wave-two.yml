@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/mini-games/gakuro-island/**'
       - 'scripts/test-gakuro-island-*'
+      - 'scripts/fixtures/island-instruments.tsx'
       - 'scripts/test-island-field-tools-browser.mjs'
       - '.github/workflows/gakuro-island-catalog-wave-two.yml'
   workflow_dispatch:
