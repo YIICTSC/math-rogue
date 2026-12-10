@@ -7,7 +7,7 @@ const modules=['engine','islandPondEdit','islandPondTopology','fishCatalog','fis
 const bundle=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 const ids=e.WAVE11_FISH_IDS;
-assert.equal(new Set(e.FISH_IDS).size,62);assert.equal(ids.length,8);
+assert.equal(new Set(e.FISH_IDS.filter(id=>!e.isWave12Fish(id))).size,62);assert.equal(ids.length,8);
 const base=e.createIsland({mode:'play',seed:'ribbon-river',name:'Island',playerName:'Test'},0);
 const world=e.getIslandForState(base),door=e.islandFacilityDoor(world,'facility-museum');
 let built;
@@ -26,7 +26,7 @@ for(const season of ['spring','summer','autumn','winter'])for(const hour of [0,5
  const conditions={season,hour,weather};
  for(const water of ['river','sea']){
   // Reference traces the previous natural pool, in insertion order; every roll retains its old index.
-  const old=e.FISH_IDS.filter(id=>!e.isWave11Fish(id)).filter(id=>{
+  const old=e.FISH_IDS.filter(id=>!e.isWave11Fish(id)&&!e.isWave12Fish(id)).filter(id=>{
    const f=e.FISH_CATALOG[id];
    const rule={always:true,warm:season==='spring'||season==='summer',cold:season==='autumn'||season==='winter',
      day:hour>=6&&hour<18,night:hour<6||hour>=18,wet:weather==='rain'||weather==='snow'};

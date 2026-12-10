@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
 const {outputFiles:[bundle]}=await build({stdin:{contents:[
  'islandDesignCanvasData','islandHomeDesignData','islandHomeDesign3d','islandHomeFinishCatalog'
@@ -60,11 +61,13 @@ assert.equal(p.surfaces.children.length,0);
 p.dispose();
 console.log('PASS My Home decor: 32/64 copies, legacy/island separation and rollback; wall/floor geometry and fabric accents');
 
-assert.equal(m.homeFinishesFor('wall').length,52);
-assert.equal(m.homeFinishesFor('floor').length,52);
-assert.equal(new Set(m.HOME_FINISHES.map(x=>x.id)).size,104);
+assert.equal(m.homeFinishesFor('wall').length,60);
+assert.equal(m.homeFinishesFor('floor').length,60);
+assert.equal(new Set(m.HOME_FINISHES.map(x=>x.id)).size,120);
+const originalHash=createHash('sha256').update(JSON.stringify(m.HOME_FINISHES.slice(0,104).map(({id,target,name,theme,pixels})=>[id,target,name,theme,pixels()]))).digest('hex');
+assert.equal(originalHash,'bd2406ea9799fe8af3fc173bd30c3ff5f6ce8c04925ed21892bdc8eecdb9551e','original 104 IDs/labels/theme/order/texture must remain exact');
 const shapes=new Set();
-const newRows=m.HOME_FINISHES.slice(88);
+const newRows=m.HOME_FINISHES.slice(104);
 assert.equal(newRows.length,16);
 for(const t of ['wall','floor']){
  assert.equal(newRows.filter(x=>x.target===t).length,8);
@@ -89,12 +92,15 @@ for(const row of m.HOME_FINISHES){
   const surface=formal.surfaces.children.find(x=>x.name==='My Design '+row.target);
   assert(surface?.isMesh&&surface.material.map.isCanvasTexture,row.id);
   const image=surface.material.map.image;assert.equal(image.width,32);assert.equal(image.raster.size,1024);
+  const surfaces=formal.surfaces.children;
+  assert.equal(surfaces.filter(x=>x.name==='My Design floor').length,35);
+  assert.equal(new Set(surfaces.map(x=>x.material.map)).size,2, 'same two shared textures; no per-tile mesh or texture inflation');
   for(let j=0;j<pixels.length;j++)assert.equal(image.raster.get(j),m.DESIGN_PALETTE[Number(pixels[j])],row.id);
  }
  shapes.add([...pixels].map(c=>{if(!order.has(c))order.set(c,order.size);return order.get(c);}).join(''));
 }
 formal.dispose();
-assert.equal(shapes.size,104,'No color-only variants');
+assert.equal(shapes.size,120,'No color-only variants');
 assert.equal(new Set(m.HOME_FINISHES.map(x=>x.theme[0])).size,14);
 data.setItem(key,removed.record.raw);
 const fresh=m.loadHomeDesigns(data,id);
@@ -109,4 +115,4 @@ assert.equal(style.code,'preset-applied');
 assert.deepEqual(m.loadHomeDesigns(data,id).designs,{wall:m.homeFinish('paper-lattice').pixels(),fabric:b});
 assert.equal(m.updateHomeDesigns(data,id,fresh.raw,{kind:'preset',target:'floor',id:'tatami-weave'}).code,'stale');
 assert.equal(data.getItem(editor),r2);
-console.log('PASS 52 walls + 52 floors across 14 themes, no palette-only variants, reload, legacy design, stale-tab, and quota protection');
+console.log('PASS 60 walls + 60 floors across 14 themes, no palette-only variants, reload, legacy design, stale-tab, and quota protection');

@@ -17,9 +17,9 @@ const create=()=>m.createIsland({seed:'ribbon-river',name:'Island',playerName:'T
 let s=create();
 const world=m.getIslandForState(s),hall=world.entities.find(e=>e.id==='hall'),distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
 s.position=world.tiles.find(t=>m.canWalk(world,t)&&distance(t,hall)===1);
-const ids=Object.keys(m.FIELD_TOOL_WAVE_THREE),oldIds=m.FIELD_TOOL_IDS.filter(k=>!ids.includes(k));
+const ids=Object.keys(m.FIELD_TOOL_WAVE_THREE),earlier=m.FIELD_TOOL_IDS.slice(0,m.FIELD_TOOL_IDS.indexOf(ids.at(-1))+1),oldIds=earlier.filter(k=>!ids.includes(k));
 assert.equal(oldIds.length,11);assert.equal(ids.length,6);
-assert.deepEqual(m.FIELD_TOOL_IDS,[...oldIds,...ids]);
+assert.deepEqual(earlier,[...oldIds,...ids]);
 const legacy=JSON.parse(m.writeIslandSave(s));
 for(const id of ids)delete legacy.state.inventory[id];
 legacy.state.inventory.fieldCompass=1;legacy.state.inventory.fieldAbacus=1;

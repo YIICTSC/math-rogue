@@ -36,8 +36,8 @@ try{
  const button=(name)=>page.getByRole('button',{name,exact:true});
  const ids=await page.evaluate(async()=>{
   const {createIsland,getIsland,canWalk,craftItem,readIslandSave,writeIslandSave,ISLAND_SAVE_KEY}=window.islandFieldToolFixture.engine;
-  const {FIELD_TOOL_IDS,FIELD_TOOL_WAVE_THREE}=window.islandFieldToolFixture.catalog;
-  const covered=FIELD_TOOL_IDS.filter(id=>!Object.hasOwn(FIELD_TOOL_WAVE_THREE,id));
+  const {FIELD_TOOL_IDS,FIELD_TOOL_WAVE_THREE,FIELD_TOOL_WAVE_FOUR}=window.islandFieldToolFixture.catalog;
+  const covered=FIELD_TOOL_IDS.filter(id=>!Object.hasOwn(FIELD_TOOL_WAVE_THREE,id)&&!Object.hasOwn(FIELD_TOOL_WAVE_FOUR,id));
   const {compassLeg,surveyBetween,minutesToMidnight,probeShore,probeSoil}=window.islandFieldToolFixture.functions;
   const state=createIsland({seed:'ribbon-river',name:'こもれび島',playerName:'ひなた',mode:'real'});
   const world=getIsland(state.seed),hall=world.entities.find(e=>e.id==='hall'),goal=[[0,1],[-1,0],[1,0],[0,-1]].map(([x,z])=>({x:hall.x+x,z:hall.z+z})).find(p=>canWalk(world,p));

@@ -7,6 +7,7 @@ import {SEA_WAVE10_OBSERVATIONS} from './islandSeaWave10Cards';
 import {SEA_WAVE9_OBSERVATIONS} from './islandSeaWave9Cards';
 import {SEA_WAVE8_OBSERVATIONS} from './islandSeaWave8Cards';
 
+import {FISH_WAVE12_OBSERVATIONS} from './islandFishWave12Cards';
 import {FISH_WAVE11_OBSERVATIONS} from './islandFishWave11Cards';
 import {FISH_WAVE10_OBSERVATIONS} from './islandFishWave10Cards';
 import {FISH_WAVE9_OBSERVATIONS} from './islandFishWave9Cards';
@@ -41,6 +42,7 @@ const CARDS={
  ...FISH_WAVE9_OBSERVATIONS,
  ...FISH_WAVE10_OBSERVATIONS,
  ...FISH_WAVE11_OBSERVATIONS,
+ ...FISH_WAVE12_OBSERVATIONS,
  ...SEA_WAVE8_OBSERVATIONS,
  ...SEA_WAVE9_OBSERVATIONS,
  ...SEA_WAVE10_OBSERVATIONS,

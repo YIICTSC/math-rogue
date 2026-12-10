@@ -8,15 +8,16 @@ import {checkCivicView,civicScreenshot,disableCivicWebgl,routeCivicHero} from '.
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'gakuro-island-browser-'));
 await mkdir(output,{recursive:true});
+const wave13=process.env.FLOWER_WAVE==='13';
 const wave12=process.env.FLOWER_WAVE==='12';
 const wave9=process.env.FLOWER_WAVE==='9';
 const wave8=process.env.FLOWER_WAVE==='8',wave7=process.env.FLOWER_WAVE==='7',nextWave=process.env.FLOWER_WAVE==='6';
-const lifecycle=wave9||wave12;
-const seedSet=wave12?['edelweiss','jadeVine','batFlower','lithops','balloonFlower','stapelia','hareTailGrass']:wave9?['nasturtium','snakeHeadFritillary','sweetPea','bottlebrush','pineappleLily','spiderFlower','yarrow']:wave8?['callaLily','kangarooPaw','capeSundew','globeAmaranth','saffronCrocus','cockscomb','cyclamen']:wave7?['spiderLily','mothOrchid','globeThistle','passionflower','morningGlory','kingProtea','waterHyacinth']:nextWave?['snowdrop','columbine','foxglove','dahlia','birdOfParadise','redHotPoker','bleedingHeart']:
+const lifecycle=wave9||wave12||wave13;
+const seedSet=wave13?['blackBamboo','sensitivePlant','lunaria','beehiveGinger','staghornFern','fuchsia','fanFlower']:wave12?['edelweiss','jadeVine','batFlower','lithops','balloonFlower','stapelia','hareTailGrass']:wave9?['nasturtium','snakeHeadFritillary','sweetPea','bottlebrush','pineappleLily','spiderFlower','yarrow']:wave8?['callaLily','kangarooPaw','capeSundew','globeAmaranth','saffronCrocus','cockscomb','cyclamen']:wave7?['spiderLily','mothOrchid','globeThistle','passionflower','morningGlory','kingProtea','waterHyacinth']:nextWave?['snowdrop','columbine','foxglove','dahlia','birdOfParadise','redHotPoker','bleedingHeart']:
  ['sunflower','lily','lavender','poppy','iris','daisy','bellflower'];
-const seedColors=wave12?['white','yellow','red','yellow','white','red','white']:wave9?['yellow','red','red','red','white','white','white']:wave8?['white','yellow','white','red','white','red','red']:wave7?['red','white','white','white','red','red','white']:nextWave?['white','red','red','white','yellow','red','red']:
+const seedColors=wave13?['yellow','red','white','yellow','white','red','white']:wave12?['white','yellow','red','yellow','white','red','white']:wave9?['yellow','red','red','red','white','white','white']:wave8?['white','yellow','white','red','white','red','red']:wave7?['red','white','white','white','red','red','white']:nextWave?['white','red','red','white','yellow','red','red']:
  ['yellow','white','red','red','white','white','white'];
-const primary=wave12?'pitcherPlant':wave9?'nightCereus':wave8?'venusFlytrap':wave7?'wisteria':nextWave?'anthurium':'lotus',growth=wave12?3:wave9||wave8||wave7?4:nextWave?2:3;
+const primary=wave13?'pricklyPear':wave12?'pitcherPlant':wave9?'nightCereus':wave8?'venusFlytrap':wave7?'wisteria':nextWave?'anthurium':'lotus',growth=wave13?4:wave12?3:wave9||wave8||wave7?4:nextWave?2:3;
 let vite,browser;
 
 try{
@@ -91,11 +92,12 @@ try{
    const room=garden.locator('[data-civic-room=garden]');
    await open();
    const select=garden.getByLabel(spec.lang==='ja'?'花の種類':'Flower species',{exact:true});
-   assert.equal(await select.locator('option').count(),51);
+   assert.equal(await select.locator('option').count(),63);
    const newIds=[...seedSet,primary];
+   const catalogIds=wave13?[...newIds,'alpineGentian','purpleOxalis','jadeTree','inchPlant']:newIds;
    if(lifecycle){
     const offered=await select.locator('option').evaluateAll(options=>options.map(o=>[o.value,o.label,o.disabled]));
-    for(const id of newIds)assert(offered.some(([value,label,disabled])=>value===id&&label.length>2&&!disabled),id+' is a purchasable, localized option');
+    for(const id of catalogIds)assert(offered.some(([value,label,disabled])=>value===id&&label.length>2&&!disabled),id+' is a purchasable, localized option');
    }
    await select.selectOption(primary);
    assert.equal(await garden.locator('[data-flower-growth-days]').getAttribute('data-flower-growth-days'),String(growth));
@@ -120,19 +122,19 @@ try{
     assert.equal(new Set(actual).size,8);
     if(lifecycle)assert.deepEqual(new Set(actual),new Set(newIds),'all eight real fallback silhouettes correspond to the new species');
    }
-   if(wave12){
+   if(wave12||wave13){
     const geometry=await page.evaluate(async(ids)=>{
      const {originalBloom,BLOOM_PIECE_LIMIT}=await import('/src/mini-games/gakuro-island/islandFlowerBuds.ts');
      return {budget:BLOOM_PIECE_LIMIT,models:ids.map(id=>originalBloom(id)?.map(({ink,...shape})=>shape)??[])};
-    },newIds);
+    },catalogIds);
     assert.equal(geometry.budget,24);
-    assert(geometry.models.every(model=>model.length>=16&&model.length<=geometry.budget),'all 8 game-native models load within the existing budget');
-    assert.equal(new Set(geometry.models.map(model=>JSON.stringify(model))).size,8);
+    assert(geometry.models.every(model=>model.length>=16&&model.length<=geometry.budget),'all selected wave game-native models load within the existing budget');
+    assert.equal(new Set(geometry.models.map(model=>JSON.stringify(model))).size,catalogIds.length);
    }
    const after=await payload();
    assert.equal(after.coins,before.coins-9);assert.equal(after.energy,before.energy);assert.deepEqual(after.position,position);
    await room.scrollIntoViewIfNeeded();
-   await civicScreenshot(context,page,output,(wave12?'flowers-wave12-':wave9?'flowers-wave9-':wave8?'flowers-wave8-':wave7?'flowers-wave7-':nextWave?'flowers-wave6-':'original-flowers-')+spec.lang+(process.env.CIVIC_FALLBACK?'--fallback':''));
+   await civicScreenshot(context,page,output,(wave13?'flowers-wave13-':wave12?'flowers-wave12-':wave9?'flowers-wave9-':wave8?'flowers-wave8-':wave7?'flowers-wave7-':nextWave?'flowers-wave6-':'original-flowers-')+spec.lang+(process.env.CIVIC_FALLBACK?'--fallback':''));
    if(lifecycle){
     const harvest=garden.locator('button[data-flower-harvest]');
     await harvest.waitFor();
@@ -154,10 +156,10 @@ try{
      assert.equal(restored.flowerGarden.plants[String(site)].species,seedSet[site]);
     }
     assert.deepEqual(restored.position,position);
-    console.log('PASS Wave'+(wave12?'12':'9')+' harvest after reload:',spec.lang, 'bag +1, pot empty, save retains journal, other seven specimens intact');
+    console.log('PASS Wave'+(wave13?'13':wave12?'12':'9')+' harvest after reload:',spec.lang, 'bag +1, pot empty, save retains journal, other seven specimens intact');
    }
    assert.deepEqual(errors,[]);
-   console.log('PASS original flowers',spec.lang,spec.width,spec.height,'51 seed choices, charged and saved '+primary+', delayed bloom, eight visible plants and journal',process.env.CIVIC_FALLBACK?'map':'WebGL');
+   console.log('PASS original flowers',spec.lang,spec.width,spec.height,'63 seed choices, charged and saved '+primary+', delayed bloom, eight visible plants and journal',process.env.CIVIC_FALLBACK?'map':'WebGL');
   }catch(e){
    await civicScreenshot(context,page,output,'failed-'+spec.lang).catch(()=>{});
    console.error('PAGE',errors,await page.locator('body').innerText().catch(()=>''));throw e;

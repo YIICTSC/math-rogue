@@ -67,6 +67,18 @@ export const GARDEN_SPECIES={
  balloonFlower:['キキョウ','Balloon flower','キキョウ'],
  stapelia:['スタペリア','Starfish flower','スタペリア'],
  hareTailGrass:['ラグラス','Hare’s tail grass','ウサギの しっぽそう'],
+ blackBamboo:['クロチク','Black bamboo','くろい たけ'],
+ sensitivePlant:['オジギソウ','Sensitive plant','おじぎそう'],
+ lunaria:['ルナリア','Silver dollar plant','ぎんいろの みの ルナリア'],
+ beehiveGinger:['ハチノスショウガ','Beehive ginger','はちのす しょうが'],
+ alpineGentian:['チャボリンドウ','Stemless gentian','チャボリンドウ'],
+ staghornFern:['ビカクシダ','Staghorn fern','しかのつの シダ'],
+ purpleOxalis:['ムラサキノマイ','Purple shamrock','むらさきの まい'],
+ jadeTree:['カネノナルキ','Jade succulent','かねのなるき'],
+ pricklyPear:['ウチワサボテン','Prickly pear cactus','うちわサボテン'],
+ fuchsia:['フクシア','Fuchsia','フクシア'],
+ inchPlant:['シマムラサキツユクサ','Inch plant','しま むらさきつゆくさ'],
+ fanFlower:['クサトベラ','Beach fan flower','くさとべら'],
 } as const;
 export const GARDEN_COLORS={
  red:{label:['赤','Red','あか'],ink:'#d95c67',symbol:'●'},
@@ -87,6 +99,7 @@ export const GARDEN_GROWTH_DAYS={
  callaLily:2,kangarooPaw:3,venusFlytrap:4,capeSundew:4,globeAmaranth:2,saffronCrocus:1,cockscomb:3,cyclamen:2,
  nasturtium:1,snakeHeadFritillary:2,sweetPea:2,bottlebrush:3,nightCereus:4,pineappleLily:3,spiderFlower:2,yarrow:2,
  edelweiss:3,jadeVine:4,batFlower:4,pitcherPlant:3,lithops:2,balloonFlower:2,stapelia:3,hareTailGrass:1,
+ blackBamboo:3,sensitivePlant:2,lunaria:2,beehiveGinger:4,alpineGentian:2,staghornFern:3,purpleOxalis:1,jadeTree:3,pricklyPear:4,fuchsia:3,inchPlant:1,fanFlower:2,
 } as const satisfies Record<GardenSpecies,1|2|3|4>;
 export const BASE_COLORS=['red','white','yellow'] as const;
 export type BaseColor=(typeof BASE_COLORS)[number];

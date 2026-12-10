@@ -14,6 +14,14 @@ export const FIELD_TOOL_WAVE_THREE={
  fieldWorkshopBox:{names:['工作そろえ箱','Workshop kit planner','こうさく そろえばこ'],price:49,cost:{wood:3,stone:2}},
  fieldDiveBell:{names:['ダイブ入水ベル','Shore dive bell','ダイブ にゅうすいベル'],price:54,cost:{wood:1,stone:1,shell:3}},
 } as const;
+export const FIELD_TOOL_WAVE_FOUR={
+ fieldMailFlag:{names:['返信お知らせ旗','Reply signal flag','へんじの おしらせばた'],price:38,cost:{wood:2,shell:1}},
+ fieldFestivalDial:{names:['お祭り暦ダイヤル','Festival calendar dial','おまつり こよみダイヤル'],price:45,cost:{wood:2,stone:1,shell:1}},
+ fieldBloomLens:{names:['花壇の花時計','Flowerbed bloom clock','はなだんの はなどけい'],price:44,cost:{wood:2,stone:2}},
+ fieldFruitGauge:{names:['果樹の熟れ色ものさし','Orchard ripeness gauge','くだものの うれいろ ものさし'],price:45,cost:{wood:3,shell:1}},
+ fieldLibrarySleeve:{names:['図書室の返却ケース','Library return sleeve','としょしつの へんきゃくケース'],price:39,cost:{wood:3,stone:1,shell:1}},
+ fieldBagGauge:{names:['持ち物の空き数カウンター','Pocket capacity counter','もちものの あきすう カウンター'],price:42,cost:{wood:1,stone:2,shell:2}},
+} as const;
 /** Portable field instruments. IDs stay stable in the ordinary inventory save. */
 export const FIELD_TOOLS={
  fieldCompass:{names:['島のコンパス','Island compass','しまの コンパス'],price:24,cost:{wood:1,stone:2}},
@@ -23,6 +31,7 @@ export const FIELD_TOOLS={
  fieldSoilMeter:{names:['畑の水分計','Soil moisture meter','はたけの すいぶんけい'],price:35,cost:{wood:1,stone:2,shell:1}},
  ...FIELD_TOOL_WAVE_TWO,
  ...FIELD_TOOL_WAVE_THREE,
+ ...FIELD_TOOL_WAVE_FOUR,
 } as const;
 export type FieldToolId=keyof typeof FIELD_TOOLS;
 export const FIELD_TOOL_IDS=Object.keys(FIELD_TOOLS) as FieldToolId[];

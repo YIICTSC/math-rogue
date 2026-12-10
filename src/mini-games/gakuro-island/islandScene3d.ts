@@ -1,3 +1,4 @@
+import {createIslandResidentBodyBatch} from './islandResidentBodies3d';
 import {createIslandActorShadowBatch} from './islandActorShadows3d';
 import {islandHeroBodyBounds} from './islandHeroBounds';
 import {createSalonMesh} from './islandSalonMesh';
@@ -423,7 +424,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const label=document.createElement('span');label.className='gi-scene-name';label.dataset.actor=kind==='player'?'player':'resident';
     if(kind!=='player'){label.dataset.islandResidentActor=key;label.dataset.islandResidentKind=kind;}
     label.textContent=labelText(name);label.hidden=!label.textContent;labelHost.appendChild(label);
-    scene.add(mesh);
+    if(kind==='player')scene.add(mesh);
     return {mesh,shade,label,kind,x:position.x,z:position.z,dstX:position.x,dstZ:position.z,heading:.28,goal:.28};
   }
   function updateActor(actor:VisualActor,position:IslandScenePoint,name:string,dt:number,clock:number,bob=1,direct=false,surface?:Pick<IslandSceneProps,'highlands'|'highlandRamp'>){
@@ -454,6 +455,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   let heroId:IslandAvatar='islander',readyId:IslandAvatar='islander';
   hero.root.visible=false;
   const residents=new Map<string,VisualActor>();
+  const residentBodies=createIslandResidentBodyBatch(scene,surface);
   const aim=new T.Vector3(5.8,9.8,10.8);
   function resize(){
     if(disposed)return;
@@ -711,13 +713,14 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       active.add(resident.id);
       let actor=residents.get(resident.id);
       if(!actor||actor.kind!==resident.kind){
-        if(actor){scene.remove(actor.mesh);actor.label.remove();}
+        if(actor)actor.label.remove();
+        residentBodies.invalidate();
         actor=createActor(resident.id,resident.kind,resident,resident.name);
         residents.set(resident.id,actor);
       }
       updateActor(actor,resident,resident.name,dt,clock,.48);
     }
-    for(const [id,actor] of residents)if(!active.has(id)){scene.remove(actor.mesh);actor.label.remove();residents.delete(id);}
+    for(const [id,actor] of residents)if(!active.has(id)){actor.label.remove();residents.delete(id);residentBodies.invalidate();}
     for(const id of ['board','mail'] as const){
       const point=props.fieldStations?.find(station=>station.id===id),model=fieldStations[id];
       model.visible=Boolean(point);
@@ -766,6 +769,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     actorShadows.add(player.shade);
     for(const actor of residents.values())actorShadows.add(actor.shade);
     actorShadows.finish();
+    residentBodies.update(camera,()=>Array.from(residents.values(),actor=>actor.mesh));
     renderer.render(scene,camera);
     if(!bakedStats){host.dataset.islandDrawCalls=String(renderer.info.render.calls);bakedStats=true;}
   }
@@ -795,7 +799,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     dropFlag();dropVisitors();seasonalView.dispose();delete host.dataset.islandSeasonalDrawn;outdoorView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     clearPaths();delete host.dataset.islandLaidPaths;delete host.dataset.islandPathCursor;delete host.dataset.islandPathInlays;
-    actorShadows.dispose();salon.dispose();delete host.dataset.islandHairMesh;outfit.dispose();delete host.dataset.islandLookMesh;delete host.dataset.islandUmbrellaMesh;scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
+    residentBodies.dispose();actorShadows.dispose();salon.dispose();delete host.dataset.islandHairMesh;outfit.dispose();delete host.dataset.islandLookMesh;delete host.dataset.islandUmbrellaMesh;scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
     delete host.dataset.islandFrameMode;delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;
   };
 }

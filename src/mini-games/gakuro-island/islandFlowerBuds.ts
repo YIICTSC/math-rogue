@@ -479,6 +479,135 @@ export const ISLAND_NEW_BLOOMS={
    ];
   }),
  ],
+ // Dark jointed bamboo canes and narrow angular leaf fans.
+ blackBamboo:[
+  ...[-1,0,1].flatMap(i=>{
+   const x=i*.137,z=-i*.066,h=i===0?.91:i<0?.71:.79,ink=i===0?'#3b343b':'#53504b';
+   return [piece(ink,x,h*.5,z,.066,h,.063,0,0,-i*.10),
+    ...[.28,.54,.78].map(f=>piece('#b7a479',x+i*.09*f,h*f,z,.073,.022,.071,0,0,-i*.10)),
+    ...[-1,1].map(j=>leaf(x+j*.079,h*(j===1?.82:.68),z+j*.028,.188,.037,.078,j*.35,'#73965b')),
+    piece('petal',x+i*.072,h*.92,z+.025,.116,.034,.068,.15,0,-i*.34)];
+  }),
+ ],
+ // Tiered opposing rows of folding leaflets and two pink puff heads.
+ sensitivePlant:[
+  stem(.233,.47),...[-1,1].flatMap(i=>[
+   stem(.266,.388,i*.115,.023,-i*.55),
+   ...Array.from({length:6},(_,k)=>{
+    const x=i*(.063+Math.floor(k/2)*.061),y=.16+Math.floor(k/2)*.041;
+    return piece(k%2?'#80a65d':'#57864e',x,y,k%2?.063:-.061,.094,.033,.106,.30,0,i*.35);
+   }),
+   piece('petal',i*.091,i===1?.51:.43,i*.081,.113,.11,.108),
+   piece('petal',i*.083,i===1?.54:.468,i*.081+.035,.076,.065,.074),
+  ]),
+ ],
+ // Large thin, translucent-looking oval seed discs on forked stems.
+ lunaria:[
+  stem(.36,.72),leaf(-.128,.138,.048,.241,.091,.135,-.47),leaf(.141,.199,-.054,.232,.093,.163,.43),
+  ...[[-.157,.49,.071,-.26],[.154,.586,-.071,.33],[-.097,.701,-.062,-.37],[.090,.791,.051,.27]].flatMap(([x,y,z,rot])=>[
+   stem(y*.76,y*.49,x*.56,z*.7,-Math.sign(x)*.48),
+   piece('#b2a487',x,y,z,.132,.21,.021,0,.38,rot),
+   piece('petal',x,y,z+.019,.102,.171,.016,0,.38,rot),
+   piece('#fff3c9',x,y,z+.030,.018,.13,.015,0,.38,rot),
+  ]),
+ ],
+ // A compact waxy hive rising from tropical blades.
+ beehiveGinger:[
+  stem(.36,.72),...[-1,1].flatMap(i=>[leaf(i*.152,.259,i*.071,.27,.106,.148,i*.48),leaf(i*.124,.371,-i*.05,.244,.079,.131,i*.58)]),
+  ...Array.from({length:5},(_,i)=>{
+   const r=.111-i*.012,y=.449+i*.081;
+   return Array.from({length:3},(_,j)=>{const a=j*2*Math.PI/3+i*.39;return piece('petal',r*Math.cos(a),y,r*Math.sin(a),.126-i*.012,.093,.092,0,-a,-.37);});
+  }).flat(),
+  piece('#eccf7d',0,.852,0,.071,.055,.068),
+ ],
+ // Low alpine mat with two tall open, angular trumpets.
+ alpineGentian:[
+  ...[-1,1].flatMap(i=>{const x=i*.109,y=i===1?.487:.392,z=i*.067;return [
+   stem(.16,.32,x*.66,z,-i*.33),leaf(x-i*.038,.092,z,.219,.06,.102,i*.32),
+   piece('petal',x,y-.093,z,.109,.207,.093,.13,0,-i*.18),
+   ...Array.from({length:5},(_,j)=>{const a=j*1.257;return piece('petal',x+.053*Math.cos(a),y,z+.053*Math.sin(a),.113,.091,.062,.18,-a,.55);}),
+   piece('#324967',x,y-.036,z,.068,.042,.068),
+  ];}),
+ ],
+ // Shield frond at the base and two recognizable forked antler fronds.
+ staghornFern:[
+  piece('#a8b672',0,.121,.021,.241,.192,.157,.22),
+  ...[-1,1].flatMap(i=>[
+   leaf(i*.081,.284,i*.045,.084,.353,.114,-i*.42),
+   leaf(i*.146,.483,i*.064,.089,.273,.082,-i*.25),
+   leaf(i*.188,.611,i*.071,.066,.221,.064,-i*.47),
+   leaf(i*.249,.674,i*.081,.059,.179,.054,-i*.78),
+   leaf(i*.111,.623,i*.057,.048,.177,.057,i*.48),
+   leaf(i*.183,.762,i*.079,.049,.193,.052,i*.10),
+   leaf(i*.067,.424,-i*.070,.066,.201,.062,i*.43),
+  ]),
+  piece('petal',.003,.206,.112,.16,.038,.047,.39),
+ ],
+ // Two purple triplets on thin stems, alongside pale overhead blossoms.
+ purpleOxalis:[
+  ...[-1,1].flatMap(i=>[
+   stem(.153,.301,i*.092,i*.099,-i*.36),
+   ...Array.from({length:3},(_,j)=>{const a=2.094*j+.31*i;return piece('#825080',i*.115+.071*Math.cos(a),.302+i*.027,i*.080+.071*Math.sin(a),.142,.036,.094,.18,-a,.34);}),
+  ]),
+  stem(.271,.54,0,-.07),stem(.282,.42,.126,.042,-.34),
+  ...petals(5,.547,.054,.092,.039,.054,-.28,.14),
+  ...Array.from({length:4},(_,j)=>{const a=j*1.571;return piece('petal',.154+.041*Math.cos(a),.506,.058+.041*Math.sin(a),.077,.035,.047,.2,-a,.32);}),
+  piece('#d3c870',0,.56,.01,.045,.036,.045),
+ ],
+ // Tree-like branching stem, overlapping rounded succulent leaves and tiny buds.
+ jadeTree:[
+  piece('#93715a',0,.25,.001,.082,.49,.081),
+  ...[-1,1].flatMap(i=>[
+   piece('#a88265',i*.082,.357,i*.025,.053,.29,.052,0,0,-i*.68),
+   ...[.28,.38,.48,.57,.66].map((y,j)=>leaf(i*(.070+(j%3)*.060),y,i*.055+((j%2)*.074),.172,.084,.119,i*(.22+j*.09),'#75a466')),
+   piece('petal',i*.139,.681,i*.04,.046,.044,.043),piece('petal',i*.081,.709,i*.09,.047,.043,.045),
+  ]),
+ ],
+ // Successive oval padded segments with small pale areoles and a top bloom.
+ pricklyPear:[
+  piece('#689861',0,.205,0,.239,.388,.120,.06),
+  ...[-1,1].flatMap(i=>[
+   piece('#76a46d',i*.124,.415,i*.037,.177,.302,.093,.1,0,-i*.51),
+   piece('#93ae6e',i*.190,.563,i*.050,.133,.227,.077,.1,0,-i*.45),
+   ...[.235,.393,.502,.571].map((y,j)=>piece('#e0d0a2',i*(.069+.036*j),y,.065+i*.011,.026,.021,.013)),
+  ]),
+  ...Array.from({length:5},(_,j)=>{const a=j*1.257;return piece('petal',.209+.045*Math.cos(a),.681,.066+.043*Math.sin(a),.081,.071,.049,0,-a,-.38);}),
+  piece('#f7d575',.209,.726,.066,.048,.036,.044),
+ ],
+ // Pendants with swept sepals, a separate skirt and protruding stamens.
+ fuchsia:[
+  stem(.34,.68),...[-1,1].flatMap(i=>{
+   const x=i*.16,y=i===1?.627:.541,z=i*.073;
+   return [stem(y-.013,.279,x*.63,z*.48,-i*.61),leaf(i*.13,.294,z*.44,.232,.086,.131,i*.46),
+    piece('#b94f6a',x,y,z,.067,.139,.065,0,0,-i*.15),
+    ...Array.from({length:4},(_,j)=>{const a=j*1.571;return piece('#e08195',x+.051*Math.cos(a),y-.055,z+.052*Math.sin(a),.115,.045,.055,.25,-a,.55);}),
+    piece('petal',x,y-.101,z,.135,.109,.124),
+    piece('petal',x,y-.146,z,.101,.068,.101),
+    piece('#f4bf8d',x,y-.20,z,.023,.094,.022),
+   ];
+  }),
+ ],
+ // A trailing mat of striped elongated leaves, with an off-centre cluster.
+ inchPlant:[
+  ...[-1,1].flatMap(i=>[
+   stem(.113,.232,0,i*.07,-i*.55),
+   ...Array.from({length:4},(_,j)=>{const x=i*(.046+j*.06),z=i*.024+(j%2===0?-.057:.057),y=.267-j*.038;return [
+    leaf(x,y,z,.165,.054,.093,i*(.24+j*.09),'#675572'),piece('#a8b9ae',x,y+.023,z,.140,.016,.034,0,0,i*(.24+j*.09)),
+   ];}).flat(),
+  ]),
+  piece('petal',.056,.315,.074,.095,.048,.073),piece('petal',.104,.313,.022,.081,.045,.062),piece('petal',.147,.284,.067,.072,.045,.072),
+ ],
+ // Two unmistakably one-sided fan corollas above broad beach leaves.
+ fanFlower:[
+  ...[-1,1].flatMap(i=>{
+   const x=i*.115,y=i===1?.553:.456,z=.071*i;
+   return [stem(.206,.42,x*.68,z*.48,-i*.21),
+    leaf(x-i*.054,.198,z,.242,.076,.115,-i*.42),leaf(x+i*.056,.124,z,.195,.067,.124,i*.42),
+    ...Array.from({length:5},(_,j)=>{const a=-.54+j*.56;return piece('petal',x+.082*Math.cos(a),y+.037*Math.sin(a),z+.077*Math.sin(a),.131,.05,.071,0,-a,-.18);}),
+    piece('#e9c780',x+.005,y-.016,z,.060,.05,.052),
+   ];
+  }),
+ ],
 } satisfies Partial<Record<GardenSpecies,BloomPiece[]>>;
 export type NewFlower=keyof typeof ISLAND_NEW_BLOOMS;
 export function originalBloom(species:GardenSpecies|undefined):readonly BloomPiece[]|undefined{

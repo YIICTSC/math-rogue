@@ -9,10 +9,11 @@ const m=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputF
 const original=['cosmos','tulip','viola','sunflower','lily','lavender','poppy','iris','daisy','bellflower','lotus','snowdrop','columbine','foxglove','dahlia','birdOfParadise','redHotPoker','bleedingHeart','anthurium','spiderLily','mothOrchid','globeThistle','passionflower','morningGlory','wisteria','kingProtea','waterHyacinth','callaLily','kangarooPaw','venusFlytrap','capeSundew','globeAmaranth','saffronCrocus','cockscomb','cyclamen'];
 const wave9=['nasturtium','snakeHeadFritillary','sweetPea','bottlebrush','nightCereus','pineappleLily','spiderFlower','yarrow'];
 const wave12=['edelweiss','jadeVine','batFlower','pitcherPlant','lithops','balloonFlower','stapelia','hareTailGrass'];
-const next=[...wave9,...wave12];
-assert.deepEqual(m.GARDEN_KINDS,[...original,...next],'43 original seeded species and all saved identifiers remain');
-assert.equal(m.GARDEN_KINDS.length+m.GARDEN_SHRUB_IDS.length+m.CROP_IDS.length+m.FRUITS.length,68,'count gameplay plants, not pigments');
-assert.equal(m.GARDEN_DISCOVERY_COUNT,306);
+const wave13=["blackBamboo","sensitivePlant","lunaria","beehiveGinger","alpineGentian","staghornFern","purpleOxalis","jadeTree","pricklyPear","fuchsia","inchPlant","fanFlower"];
+const next=[...wave9,...wave12,...wave13];
+assert.deepEqual(m.GARDEN_KINDS,[...original,...next],'51 original seeded species and all saved identifiers remain');
+assert.equal(m.GARDEN_KINDS.length+m.GARDEN_SHRUB_IDS.length+m.CROP_IDS.length+m.FRUITS.length,80,'count gameplay plants, not pigments');
+assert.equal(m.GARDEN_DISCOVERY_COUNT,378);
 assert.equal(m.BLOOM_PIECE_LIMIT,24,'do not increase the previous total per-pot render-object budget');
 const atSide=site=>({x:m.FLOWER_POTS[site].x,z:m.FLOWER_POTS[site].z+1});
 const seal=s=>m.readIslandSave(m.writeIslandSave(s));
@@ -87,8 +88,8 @@ for(const id of next){
   assert.equal(work(resetClock,{kind:'harvest'}).code,'unavailable');
  }
 }
-const oldDiscovery=[...original,...wave9].flatMap(id=>Object.keys(m.GARDEN_COLORS).map(c=>m.gardenKey(id,c))).sort();
+const oldDiscovery=[...original,...wave9,...wave12].flatMap(id=>Object.keys(m.GARDEN_COLORS).map(c=>m.gardenKey(id,c))).sort();
 const legacy={version:1,maxDay:55,plants:{0:{species:'cyclamen',color:'pink',planted:49,watered:50,firstWater:50,parent:true}},discovered:oldDiscovery,
  shrubs:{6:{species:'azalea',planted:47,watered:51,firstWater:51}},stamps:['spring']};
-assert.deepEqual(m.parseFlowerGarden(legacy),legacy,'whole 258-entry legacy journal plus planted flower, shrub and stamp survive');
-console.log('PASS 16 original garden silhouettes + 3-language labels: 51 seeded species / 68 plants total; real 3D pose & pigments; purchase, water, growth, harvest, cap, no duplicate, legacy garden.');
+assert.deepEqual(m.parseFlowerGarden(legacy),legacy,'whole 306-entry legacy journal plus planted flower, shrub and stamp survive');
+console.log('PASS 28 original garden silhouettes + 3-language labels: 63 seeded species / 80 plants total; real 3D pose & pigments; purchase, water, growth, harvest, cap, no duplicate, legacy garden.');

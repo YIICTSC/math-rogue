@@ -3,7 +3,7 @@ import {isSeaWave11} from './seaCatalog';
 
 export type HabitatMove='swim'|'bottom'|'hover'|'flutter'|'perch'|'pulse'|'sway'|'still';
 export function habitatMove(room:MuseumRoom,id:ExhibitId):HabitatMove{
- if(room==='fish')return id==='islandSunfish'||id==='islandFrogfish'?'still':id==='islandSeahorse'?'hover':id==='islandBristlenose'||id==='islandReedfish'||id==='islandMudskipper'||id==='islandMoray'||id==='hirame'||id==='dojo'||id==='islandCatfish'||id==='islandEel'||id==='islandDarkSleeper'||id==='islandGurnard'||id==='islandRiverSculpin'||id==='islandStingray'||id==='islandFreshwaterGoby'||id==='islandBrookLamprey'||id==='islandSawfish'?'bottom':'swim';
+ if(room==='fish')return id==='islandSunfish'||id==='islandFrogfish'?'still':id==='islandSeahorse'?'hover':id==='islandBristlenose'||id==='islandWolffish'||id==='islandReedfish'||id==='islandMudskipper'||id==='islandMoray'||id==='hirame'||id==='dojo'||id==='islandCatfish'||id==='islandEel'||id==='islandDarkSleeper'||id==='islandGurnard'||id==='islandRiverSculpin'||id==='islandStingray'||id==='islandFreshwaterGoby'||id==='islandBrookLamprey'||id==='islandSawfish'?'bottom':'swim';
  if(room==='insect')return id==='butterfly'||id==='swallowtail'||id==='islandFritillary'||id==='islandTailedBlue'?'flutter':id==='cicada'?'perch':'still';
  if(room==='sea')return id==='octopus'?'pulse':id==='seaLettuce'?'sway':'still';
  return 'still';

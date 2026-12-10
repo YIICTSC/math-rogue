@@ -7,7 +7,7 @@ import {createServer} from 'vite';
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'gakuro-outdoor-six-'));
 const twoD=process.env.ISLAND_FURNITURE_2D==='1';
-const waveFour=process.env.ISLAND_OUTDOOR_WAVE==='4';
+const wave=process.env.ISLAND_OUTDOOR_WAVE;
 const mode=twoD?'2d':'webgl';
 await mkdir(output,{recursive:true});
 let vite,browser;
@@ -40,7 +40,11 @@ try{
   confirm=editor.locator('[data-outdoor-confirm]');
  };
  await openPage(day);
- const ids=waveFour?[
+ const ids=wave==='5'?[
+  'harbor-mechanical-gantry-model','garden-paper-parasol','garden-poodle-topiary','nordic-clothesline-frame',
+  'antique-hand-pump-model','magic-owl-parcel-nook','farm-rainwater-catcher','schoolyard-little-library',
+  'schoolyard-sports-cage','fairground-balloon-photo-prop','fairground-seahorse-spring-model','orbital-robot-directory-statue',
+ ]:wave==='4'?[
   'antique-lookout-telescope','garden-ema-rack','nordic-sled-display','schoolyard-soccer-goal-model',
   'magic-crystal-garden','harbor-net-drying-frame','farm-glass-coldframe','city-crossing-signal-model',
  ]:['shore-sail-sculpture','fairground-teacup-statue','schoolyard-chalkboard','field-straw-scarecrow','garden-arch-stone-lantern','ridge-weather-monitor'];

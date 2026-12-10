@@ -79,13 +79,30 @@ export const FISH_WAVE11_STATIONS=[
  {id:'pond-fins-and-color',x:1.05,z:5.05,span:.68,label:['池の魚のひれと色','Pond fish fins and colors','いけの さかなの ひれと いろ'],ids:['islandRanchu','islandPumpkinseed','islandBetta','islandPearlGourami']},
  {id:'pond-bodies-and-depth',x:6.95,z:5.05,span:.68,label:['池の魚の体と泳ぎ方','Pond fish bodies and movement','いけの さかなの からだと およぎかた'],ids:['islandBristlenose','islandGhostKnife','islandArapaima','islandReedfish']},
 ] as const satisfies readonly {id:string;x:number;z:number;span:number;label:readonly [string,string,string];ids:readonly Wave11FishId[]}[];
+const WAVE12_FISH={
+  islandJapaneseDace:{names:['ウグイ','Japanese dace','ウグイ'],water:'river',price:78,color:'#9fa993',rule:'day'},
+  islandHuchen:{names:['イトウ','Sakhalin taimen','イトウ'],water:'river',price:127,color:'#7d8d7a',rule:'cold'},
+  islandSpottedGar:{names:['スポッテッドガー','Spotted gar','スポッテッドガー'],water:'river',price:112,color:'#849586',rule:'warm'},
+  islandMarbledHatchet:{names:['マーブルハチェット','Marbled hatchetfish','マーブルハチェット'],water:'river',price:97,color:'#aaa69b',rule:'wet'},
+  islandCleanerWrasse:{names:['ホンソメワケベラ','Bluestreak cleaner wrasse','ホンソメワケベラ'],water:'sea',price:94,color:'#74acca',rule:'day'},
+  islandAmberjack:{names:['カンパチ','Greater amberjack','カンパチ'],water:'sea',price:118,color:'#a7af93',rule:'warm'},
+  islandMandarinfish:{names:['ニシキテグリ','Mandarinfish','ニシキテグリ'],water:'sea',price:116,color:'#7f9da8',rule:'night'},
+  islandWolffish:{names:['オオカミウオ','Bering wolffish','オオカミウオ'],water:'sea',price:133,color:'#92938d',rule:'cold'},
+} as const;
+export type Wave12FishId=keyof typeof WAVE12_FISH;
+export const WAVE12_FISH_IDS=Object.keys(WAVE12_FISH) as Wave12FishId[];
+export const isWave12Fish=(id:string):id is Wave12FishId=>Object.hasOwn(WAVE12_FISH,id);
+export const FISH_WAVE12_STATIONS=[
+ {id:'connected-river',x:3.15,z:4.3,span:.58,label:['流れの続く川の魚','Fish of connected rivers','ながれの つづく かわの さかな'],ids:['islandMarbledHatchet','islandHuchen','islandSpottedGar','islandJapaneseDace']},
+ {id:'connected-coast',x:4.85,z:4.3,span:.58,label:['海が広がる岸の魚','Fish of the open coast','うみが ひろがる きしの さかな'],ids:['islandCleanerWrasse','islandAmberjack','islandWolffish','islandMandarinfish']},
+] as const satisfies readonly {id:string;x:number;z:number;span:number;label:readonly [string,string,string];ids:readonly Wave12FishId[]}[];
 export type OriginalFishId=keyof typeof ORIGINAL_FISH;
 export type Wave7FishId=keyof typeof WAVE7_FISH;
 export const isWave7Fish=(id:string):id is Wave7FishId=>Object.hasOwn(WAVE7_FISH,id);
 export type Wave8FishId=keyof typeof WAVE8_FISH;
 export const isWave8Fish=(id:string):id is Wave8FishId=>Object.hasOwn(WAVE8_FISH,id);
-export const ORIGINAL_FISH_IDS=Object.keys({...ORIGINAL_FISH,...WAVE7_FISH,...WAVE8_FISH,...WAVE9_FISH,...WAVE10_FISH,...WAVE11_FISH}) as (OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId)[];
-export const isOriginalFish=(id:string):id is OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId=>Object.hasOwn(ORIGINAL_FISH,id)||isWave7Fish(id)||isWave8Fish(id)||isWave9Fish(id)||isWave10Fish(id)||isWave11Fish(id);
+export const ORIGINAL_FISH_IDS=Object.keys({...ORIGINAL_FISH,...WAVE7_FISH,...WAVE8_FISH,...WAVE9_FISH,...WAVE10_FISH,...WAVE11_FISH,...WAVE12_FISH}) as (OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId|Wave12FishId)[];
+export const isOriginalFish=(id:string):id is OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId|Wave12FishId=>Object.hasOwn(ORIGINAL_FISH,id)||isWave7Fish(id)||isWave8Fish(id)||isWave9Fish(id)||isWave10Fish(id)||isWave11Fish(id)||isWave12Fish(id);
 export const FISH_CATALOG={
   aji:{names:['アジ','Horse mackerel','アジ'],water:'sea',price:22,color:'#7ba8bd',rule:'always'},
   saba:{names:['サバ','Mackerel','サバ'],water:'sea',price:36,color:'#58aab3',rule:'warm'},
@@ -107,6 +124,7 @@ export const FISH_CATALOG={
   ...WAVE9_FISH,
   ...WAVE10_FISH,
   ...WAVE11_FISH,
+  ...WAVE12_FISH,
 } as const;
 export type FishId=keyof typeof FISH_CATALOG;
 export type Water='sea'|'river';

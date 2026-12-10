@@ -19,9 +19,9 @@ try{
  await vite.listen();
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  const cases=[
-  {lang:'ja',w:1024,h:760,level:0,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,continue:/つづきから/,home:'マイテント',build:'ビルド',walk:'室内を歩く',wall:'nordic-lantern-knit',floor:'felt-birdtrack-rug',wallName:/編み込みランタンの壁/,floorName:/足あと模様のフェルト敷き/},
-  {lang:'en',w:390,h:844,level:1,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,continue:/Continue/,home:'My cottage',build:'Build',walk:'Walk',wall:'record-sleeve-shelves',floor:'mixing-fader-floor',wallName:/Record-sleeve shelves/,floorName:/Mixer fader tracks/},
-  {lang:'hi',w:844,h:390,level:1,math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,continue:/つづきから/,home:'マイハウス',build:'ビルド',walk:'へやを あるく',wall:'seabird-weather-wall',floor:'lifebuoy-courtyard',wallName:/うみどりの かざみもよう/,floorName:/うきわ もようの なかにわゆか/},
+  {lang:'ja',w:1024,h:760,level:0,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,continue:/つづきから/,home:'マイテント',build:'ビルド',walk:'室内を歩く',wall:'woodblock-koi',floor:'raked-zen-garden',wallName:/木版の錦鯉/,floorName:/枯山水の砂紋床/},
+  {lang:'en',w:390,h:844,level:1,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,continue:/Continue/,home:'My cottage',build:'Build',walk:'Walk',wall:'pendulum-lab-notes',floor:'fault-line-strata',wallName:/Pendulum experiment wall/,floorName:/Fault-line strata tile/},
+  {lang:'hi',w:844,h:390,level:1,math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,continue:/つづきから/,home:'マイハウス',build:'ビルド',walk:'へやを あるく',wall:'estuary-reed-shadows',floor:'tideline-fan-shells',wallName:/ひがたの あしの かげ/,floorName:/しおだまりの おうぎがいゆか/},
  ];
  for(const q of cases){
   if(process.env.ISLAND_HOME_FINISH_LANG&&process.env.ISLAND_HOME_FINISH_LANG!==q.lang)continue;
@@ -83,7 +83,7 @@ try{
   await tap(build);
   const catalog=home.locator('[data-home-finish-catalog]');
   await tap(catalog.locator('summary'));
-  assert.equal(await catalog.locator('select option').count(),52);
+  assert.equal(await catalog.locator('select option').count(),60);
   assert(await catalog.locator('[data-home-finish-apply=paper-lattice]').isDisabled(),'the old v1 wall appears selected and applied');
   const wall=q.wall;
   assert.match(await catalog.locator('option[value='+wall+']').textContent(),q.wallName);
@@ -91,7 +91,7 @@ try{
   assert.deepEqual(await ledger(),previous,'previews do not overwrite a saved wall before Apply');
   await tap(catalog.locator('[data-home-finish-apply='+wall+']'));
   await tap(catalog.locator('[data-home-finish-target=floor]'));
-  assert.equal(await catalog.locator('select option').count(),52);
+  assert.equal(await catalog.locator('select option').count(),60);
   const pattern=q.floor;
   assert.match(await catalog.locator('option[value='+pattern+']').textContent(),q.floorName);
   await catalog.locator('select').selectOption(pattern);
