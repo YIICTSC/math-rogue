@@ -1,3 +1,4 @@
+import {createIslandActorShadowBatch} from './islandActorShadows3d';
 import {islandHeroBodyBounds} from './islandHeroBounds';
 import {createSalonMesh} from './islandSalonMesh';
 import {createIslandHeroStyling} from './islandHeroStyling';
@@ -164,6 +165,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   syncOutdoor(initial.outdoorFixtures);
 
   const shadowGeo=own(new T.CircleGeometry(1,low?10:16));shadowGeo.rotateX(-Math.PI/2);
+  const actorShadows=createIslandActorShadowBatch(scene,shadowGeo,shadowMat);
   const markerGeo=own(new T.RingGeometry(.32,.41,low?16:34));markerGeo.rotateX(-Math.PI/2);
   const markerMat=paint(new T.MeshBasicMaterial({color:'#ffe992',transparent:true,opacity:.97,side:T.DoubleSide}));
   const marker=new T.Mesh(markerGeo,markerMat);marker.renderOrder=3;scene.add(marker);
@@ -410,19 +412,18 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     actor.goal=heading;actor.heading+=Math.min(1,dt*12)*wraps(actor.heading,heading);actor.mesh.rotation.y=actor.heading;
   }
   interface VisualActor {
-    mesh:T.Mesh;shade:T.Mesh;label:HTMLSpanElement; kind:string;
+    mesh:T.Mesh;shade:T.Vector3;label:HTMLSpanElement; kind:string;
     x:number;z:number;dstX:number;dstZ:number;heading:number;goal:number;groundY?:number;walking?:boolean;labelHeight?:number;
   }
   function createActor(key:string,kind:string,position:IslandScenePoint,name:string):VisualActor {
     const variant=kind==='player'?3:Math.floor(islandHash(key)*5);
     const mesh=new T.Mesh(geom('actor:'+kind+':'+variant,()=>modelFactory.actor(kind,variant)),surface);
     if(kind==='player')mesh.scale.setScalar(1.04);else mesh.scale.setScalar(.90+variant*.018);
-    const shade=new T.Mesh(shadowGeo,shadowMat);
-    shade.scale.setScalar(.27);
+    const shade=new T.Vector3();
     const label=document.createElement('span');label.className='gi-scene-name';label.dataset.actor=kind==='player'?'player':'resident';
     if(kind!=='player'){label.dataset.islandResidentActor=key;label.dataset.islandResidentKind=kind;}
     label.textContent=labelText(name);label.hidden=!label.textContent;labelHost.appendChild(label);
-    scene.add(mesh,shade);
+    scene.add(mesh);
     return {mesh,shade,label,kind,x:position.x,z:position.z,dstX:position.x,dstZ:position.z,heading:.28,goal:.28};
   }
   function updateActor(actor:VisualActor,position:IslandScenePoint,name:string,dt:number,clock:number,bob=1,direct=false,surface?:Pick<IslandSceneProps,'highlands'|'highlandRamp'>){
@@ -440,7 +441,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     actor.groundY=y;
     actor.mesh.position.set(actor.x,y+(walking?Math.abs(Math.sin(clock*14))*.067*bob:Math.sin(clock*2.6+actor.x)*.017),actor.z);
     face(actor,actor.goal,dt);
-    actor.shade.position.set(actor.x+.05,y+.006,actor.z);
+    actor.shade.set(actor.x+.05,y+.006,actor.z);
     const text=labelText(name);
     if(actor.label.textContent!==text)actor.label.textContent=text;
     vector.set(actor.x,actor.mesh.position.y+(actor.labelHeight??(actor.kind==='rabbit'?1.33:1.12)),actor.z).project(camera);
@@ -680,7 +681,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       salon.root.rotation.y=player.heading;
       salon.root.scale.setScalar(showHero?islandAppearanceScale(heroSize.y):.86);
     }else delete host.dataset.islandHairMesh;
-    marker.position.set(player.x,ocean?-.115:player.shade.position.y+.009,player.z);markerMat.opacity=.89;
+    marker.position.set(player.x,ocean?-.115:player.shade.y+.009,player.z);markerMat.opacity=.89;
     diveMarkers.count=Math.min(diveMarkers.instanceMatrix.count,ocean?.spots.length??0);
     for(let i=0;i<diveMarkers.count;i++){
       const at=ocean!.spots[i],w=1+.22*Math.sin(clock*6+i);
@@ -710,13 +711,13 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       active.add(resident.id);
       let actor=residents.get(resident.id);
       if(!actor||actor.kind!==resident.kind){
-        if(actor){scene.remove(actor.mesh,actor.shade);actor.label.remove();}
+        if(actor){scene.remove(actor.mesh);actor.label.remove();}
         actor=createActor(resident.id,resident.kind,resident,resident.name);
         residents.set(resident.id,actor);
       }
       updateActor(actor,resident,resident.name,dt,clock,.48);
     }
-    for(const [id,actor] of residents)if(!active.has(id)){scene.remove(actor.mesh,actor.shade);actor.label.remove();residents.delete(id);}
+    for(const [id,actor] of residents)if(!active.has(id)){scene.remove(actor.mesh);actor.label.remove();residents.delete(id);}
     for(const id of ['board','mail'] as const){
       const point=props.fieldStations?.find(station=>station.id===id),model=fieldStations[id];
       model.visible=Boolean(point);
@@ -761,6 +762,10 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       }
       rainPosition.needsUpdate=true;
     }
+    actorShadows.begin(camera,residents.size+1);
+    actorShadows.add(player.shade);
+    for(const actor of residents.values())actorShadows.add(actor.shade);
+    actorShadows.finish();
     renderer.render(scene,camera);
     if(!bakedStats){host.dataset.islandDrawCalls=String(renderer.info.render.calls);bakedStats=true;}
   }
@@ -790,7 +795,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     dropFlag();dropVisitors();seasonalView.dispose();delete host.dataset.islandSeasonalDrawn;outdoorView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     clearPaths();delete host.dataset.islandLaidPaths;delete host.dataset.islandPathCursor;delete host.dataset.islandPathInlays;
-    salon.dispose();delete host.dataset.islandHairMesh;outfit.dispose();delete host.dataset.islandLookMesh;delete host.dataset.islandUmbrellaMesh;scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
+    actorShadows.dispose();salon.dispose();delete host.dataset.islandHairMesh;outfit.dispose();delete host.dataset.islandLookMesh;delete host.dataset.islandUmbrellaMesh;scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
     delete host.dataset.islandFrameMode;delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;
   };
 }

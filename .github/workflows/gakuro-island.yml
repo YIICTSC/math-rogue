@@ -95,6 +95,7 @@ jobs:
       - run: node scripts/test-gakuro-island-facility-menu-browser.mjs
       - run: node scripts/test-gakuro-island-construction-tutorial.mjs
       - run: node scripts/test-gakuro-island-construction-tutorial-browser.mjs
+      - run: node scripts/test-gakuro-island-actor-shadows.mjs
       - run: node scripts/test-gakuro-island-scene-browser.mjs
       - run: node scripts/test-gakuro-island-errands-browser.mjs
       - run: node scripts/test-gakuro-island-house-upgrade-browser.mjs
