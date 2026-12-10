@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
-const wave=['10','15'].includes(process.env.FOSSIL_WAVE)?process.env.FOSSIL_WAVE:'9';
+const wave=['10','15','16'].includes(process.env.FOSSIL_WAVE)?process.env.FOSSIL_WAVE:'9';
 const output=process.env.QA_OUTPUT?resolve(process.env.QA_OUTPUT):await mkdtemp(join(tmpdir(),'island-fossils-wave9-'));
 await mkdir(output,{recursive:true});
 const fixture='/museum-fossils-wave9',saveKey='gakuro-island-save-v1';
@@ -22,9 +22,9 @@ try{
  const url='http://127.0.0.1:'+vite.httpServer.address().port+fixture;
  // Fill both rows of the same real tray so neither selection relies on the
  // closest-case default or on any missing donations in the adjacent trays.
- const lower=wave==='15'?['fossil-bivalve']:wave==='10'?['fossil-straight-nautiloid','fossil-brachiopod','fossil-ray-tooth-plate']:['fossil-stromatolite','fossil-scale-tree-bark','fossil-coprolite'];
- const upper=wave==='15'?['fossil-mosasaur-jaw','fossil-centric-diatom','fossil-shark-denticles']:wave==='10'?['fossil-graptolite','fossil-scaphopod','fossil-horn-coral']:['fossil-horsetail-node','fossil-ant-amber','fossil-osteoderm'];
- const ids=[...lower,...upper],oldModel=wave==='15'?lower[0]:lower[1],newModel=upper[1];
+ const lower=wave==='16'?['fossil-mammoth-molar']:wave==='15'?['fossil-bivalve']:wave==='10'?['fossil-straight-nautiloid','fossil-brachiopod','fossil-ray-tooth-plate']:['fossil-stromatolite','fossil-scale-tree-bark','fossil-coprolite'];
+ const upper=wave==='16'?['fossil-three-toed-horse','fossil-moa-foot-bone']:wave==='15'?['fossil-mosasaur-jaw','fossil-centric-diatom','fossil-shark-denticles']:wave==='10'?['fossil-graptolite','fossil-scaphopod','fossil-horn-coral']:['fossil-horsetail-node','fossil-ant-amber','fossil-osteoderm'];
+ const ids=[...lower,...upper],oldModel=lower.length===1?lower[0]:lower[1],newModel=upper[1];
  const context=await browser.newContext({viewport:{width:430,height:844},hasTouch:true,reducedMotion:'reduce',locale:'ja-JP',timezoneId:'Asia/Tokyo'});
  await context.route('**/*',r=>r.request().url().startsWith(url.split(fixture)[0])&&!/\.(?:ogg|mp3|wav|mp4|webm)(?:\?|$)/.test(r.request().url())?r.continue():r.abort());
  const errors=[];
@@ -88,7 +88,7 @@ try{
   }
  }
  async function openTray(capture=false){
-  await walk(wave==='15'?[[3.90,4.80],[4.70,4.80],[4.70,4.40],[6.60,4.40]]:wave==='10'?[[3.78,6.00]]:[[3.92,5.26]]);
+  await walk(wave==='16'?[[3.90,5.60],[3.30,5.60]]:wave==='15'?[[3.90,4.80],[4.70,4.80],[4.70,4.40],[6.60,4.40]]:wave==='10'?[[3.78,6.00]]:[[3.92,5.26]]);
   if(capture)await page.screenshot({path:join(output,'wave'+wave+'-fossil-actual-two-tier-tray.png')});
   await inspect().click({noWaitAfter:true});
   const buttons=hall.locator('button[data-museum-fossil-choice]');

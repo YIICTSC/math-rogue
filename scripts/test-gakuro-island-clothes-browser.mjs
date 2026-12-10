@@ -121,8 +121,8 @@ try{
    if(process.env.ISLANDCRAFT_LOOK_PROOF==='1'){
     await hit('[data-island-service=fitting]');
     const choices=room.locator('[data-clothes-pick]:not([data-clothes-pick=none])');
-    assert.equal(await choices.count(),159);
-    assert.equal(await choices.locator('svg').count(),159);
+    assert.equal(await choices.count(),183);
+    assert.equal(await choices.locator('svg').count(),183);
     const oldOutlines=await choices.locator('svg:not([data-tailored-cut]) > path:first-child').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('d')));
     assert.equal(new Set(oldOutlines).size,6,'existing wave three silhouettes remain');
     assert.equal(await choices.locator('svg[data-tailored-wave="4"]').count(),50);
@@ -138,15 +138,16 @@ try{
     assert.equal(new Set(thumbnails.map(x=>x.feature)).size,4);
     assert.equal(new Set(thumbnails.map(x=>x.detail)).size,4);
     assert.equal(new Set(thumbnails.map(({silhouette,seam,detail})=>[silhouette,seam,detail].join('|'))).size,24,'silhouette and construction differ without palette');
-    const newest=await choices.locator('svg[data-tailored-wave="7"]').evaluateAll(nodes=>nodes.map(svg=>[svg.dataset.tailoredCut,svg.dataset.tailoredFeature]));
+    assert.equal(await choices.locator('svg[data-tailored-wave="7"]').count(),24);
+    const newest=await choices.locator('svg[data-tailored-wave="8"]').evaluateAll(nodes=>nodes.map(svg=>[svg.dataset.tailoredCut,svg.dataset.tailoredFeature]));
     assert.equal(newest.length,24);
-    assert.equal(new Set(newest.map(x=>x[0])).size,8);
-    assert.equal(new Set(newest.map(x=>x[1])).size,3);
+    assert.equal(new Set(newest.map(x=>x[0])).size,6);
+    assert.equal(new Set(newest.map(x=>x[1])).size,4);
     assert.equal(new Set(newest.map(x=>x.join('|'))).size,24);
     const picks={
-     ja:['gardenGateHaori',52,'藤棚の輪飾り羽織','kimonoJacket','toggleRing'],
-     en:['moonTransitParka',71,'Moon station star parka','visorParkCoat','constellation'],
-     hi:['magicStarFestival',69,'まほうまつりの ほしとじふく','pleatedFestivalCoat','constellation'],
+     ja:['springPinaforeSprigBrooch',66,'春休みの枝飾り春エプロンドレス','springPinafore','sprigBrooch'],
+     en:['rescueShellMapFlap',57,'Surf rescue map pocket expedition shell','rescueShell','mapFlap'],
+     hi:['stargazerAnorakClaspBar',68,'なつの りゅうせいぐんの ぼうどめ ほしみアノラック','stargazerAnorak','claspBar'],
     };
     const [chosen,price,localized,cut,feature]=picks[q.lang],before=await save();
     const pick=room.locator('[data-clothes-pick='+chosen+']');
@@ -178,7 +179,7 @@ try{
     await resume(true);await door.waitFor();await field.locator('[data-island-look='+chosen+']').waitFor();
     assert.deepEqual((await save()).clothesWardrobe,{version:1,revision:1,owned:[chosen],wear:chosen});
     assert.deepEqual(errors,[]);
-    console.log('PASS',q.lang,q.w,q.h,fallback?'2D':'WebGL','159 real catalog pieces, newest batch selected, fitting/cancel, purchase, same avatar and scarf outdoors, persisted reload');
+    console.log('PASS',q.lang,q.w,q.h,fallback?'2D':'WebGL','183 real catalog pieces, newest batch selected, fitting/cancel, purchase, same avatar and scarf outdoors, persisted reload');
     continue;
    }
    await hit('[data-island-service=fitting]');

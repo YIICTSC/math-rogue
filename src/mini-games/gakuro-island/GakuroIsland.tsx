@@ -1,3 +1,5 @@
+import {isPathStyle} from './islandPathCatalog';
+import {acceptFieldSale,fieldGardenWork,fieldMealCheck,fieldWorkOwned,type FieldWork} from './islandFieldWorksWaveEight';
 import {islandWaveEightResidentName,islandWaveEightSchedule} from './islandResidentWaveEight';
 import {islandWaveSevenResidentName,islandWaveSevenSchedule} from './islandResidentWaveSeven';
 import {islandWaveSixResidentName,islandWaveSixSchedule} from './islandResidentWaveSix';
@@ -725,6 +727,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  // v2 defaults to standard graphics, ignoring old lightweight preferences once. New choices are kept.
  const [lowQuality,setLowQuality]=useState(()=>{try{return localStorage.getItem(ISLAND_QUALITY_KEY)==='low';}catch{return false;}});
  const [fieldMarker,setFieldMarker]=useState<{world:string;point:IslandPoint}|null>(null);
+ const [fieldTrailPin,setFieldTrailPin]=useState<{world:string;point:IslandPoint}|null>(null);
  const [itemModel,setItemModel]=useState<Item>();
  useEffect(()=>{setItemModel(undefined);},[panel,lowQuality]);
  const itemModelView=itemModel&&<IslandItemModelPreview id={itemModel} name={item(itemModel)} lang={lang}
@@ -2171,7 +2174,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const changeOutdoorHistory=(action:IslandOutdoorAction|'undo'|'redo')=>{
    const base=current.current;
    const light=typeof action!=='string'&&action.kind==='toggle-light';
-   if(phase!=='field'||(panel!=='outdoor'&&!(light&&panel===null))||!base||bridgeBlocked(base))return;
+   if(phase!=='field'||(panel!=='outdoor'&&!(light&&(panel===null||panel==='inventory'&&(base?.inventory.fieldLampKey??0)>0)))||!base||bridgeBlocked(base))return;
    const history=outdoorHistory.current;
    const result=action==='undo'?undoIslandOutdoor(base,history):action==='redo'?redoIslandOutdoor(base,history):editIslandOutdoor(base,history,action);
    if(result.state===base){setMessage(outdoorFailure(result.code,lang));return;}
@@ -2195,6 +2198,27 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const openPaths=()=>{
    const base=current.current;if(!base||studyAt.current!==null||diveRef.current||castRef.current||!islandConstructionToolUnlocked(base.constructionTutorial,'paths'))return;
    capturePathDesign(base);clearControls();resetPose();setMessage('');setPathTool('stone');setPathTarget({...base.position});setPanel('paths');
+ };
+ const notebookFieldWork=(work:FieldWork)=>{
+   const base=current.current;
+   if(!base||phase!=='field'||panel!=='inventory'||studyAt.current!==null||castRef.current||diveRef.current||!fieldWorkOwned(base,work))return;
+   if(work.kind==='garden'){
+     const result=fieldGardenWork(base,work.plot,work.work);
+     if(useFarm(()=>result)&&result.code==='harvested'){
+       const crop=CROP_IDS.find(c=>result.state.inventory[c]>base.inventory[c]);
+       if(crop)showReward('harvest',item(crop),result.state.inventory[crop]-base.inventory[crop],'field',false);
+     }
+   }else if(work.kind==='lamp')changeOutdoorHistory({kind:'toggle-light',point:work.point});
+   else if(work.kind==='sell'){
+     const result=acceptFieldSale(base,work.quote);
+     if(result)useResult(result);
+     else setMessage(L('持ち物やコインが変わりました。売却内容を確認し直してください。','Stock or coins changed. Review the sale again.','もちものや コインが かわったよ。もういちど うる ないようを みてね。'));
+   }else if(work.kind==='meal'){
+     const meal=fieldMealCheck(base,work.id);
+     if(meal?.energy){setMealChoice(meal.id);setMessage('');}
+   }else if(isPathStyle(work.style)&&islandConstructionToolUnlocked(base.constructionTutorial,'paths')){
+     openPaths();setPathTool(work.style);
+   }
  };
  const changePathHistory=(action:'edit'|'paste'|'undo'|'redo',points?:readonly IslandPoint[])=>{
    const base=current.current;if(!base||panel!=='paths'||!pathTarget||studyAt.current!==null)return false;
@@ -3200,7 +3224,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='kitchen'&&state&&<IslandKitchenVisual lang={lang} lowQuality={lowQuality} notice={message} inventory={state.inventory} journal={state.recipeJournal} itemName={item}
        onCook={(id,n)=>useFarm(s=>cookIslandDish(s,id,n),n)===true}/>}
       {panel==='inventory'&&<>
-       {state&&phase==='field'&&!bambooTrip&&<IslandFieldToolPanel state={state} world={world} lang={lang} marker={fieldMarker?.world===state.seed+':'+state.createdAt?fieldMarker.point:null} setMarker={p=>setFieldMarker(p?{world:state.seed+':'+state.createdAt,point:p}:null)} itemName={item}/>}
+       {state&&phase==='field'&&!bambooTrip&&<IslandFieldToolPanel state={state} world={world} lang={lang} marker={fieldMarker?.world===state.seed+':'+state.createdAt?fieldMarker.point:null} setMarker={p=>setFieldMarker(p?{world:state.seed+':'+state.createdAt,point:p}:null)} itemName={item}
+        fieldWorks={{pin:fieldTrailPin?.world===state.mode+':'+state.seed+':'+state.createdAt?fieldTrailPin.point:null,
+         onPin:p=>setFieldTrailPin(p?{world:state.mode+':'+state.seed+':'+state.createdAt,point:{...p}}:null),
+         onWork:notebookFieldWork,blocks:lodgeTravel(state)?.blocks}}/>}
        <p><Package size={16}/> {L('島コイン','Island coins','しまコイン')} <strong>{state?.coins??0}</strong></p>
        {state&&phase==='field'&&<p role="status" data-island-meal-notice>{message}</p>}
        {state&&mealChoice&&state.inventory[mealChoice]>0&&<section className="island-meal-confirm">

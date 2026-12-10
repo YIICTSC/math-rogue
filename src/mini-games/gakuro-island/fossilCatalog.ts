@@ -73,6 +73,13 @@ export const FOSSIL_CATALOG={
   'fossil-legume-pod':{names:['古いマメのさやの化石','Fossil legume pod','むかしの マメの さやの かせき'],price:112,color:'#b28b5d'},
   'fossil-sloth-claw':{names:['巨大ナマケモノの爪骨','Giant ground sloth claw bone','おおきな ナマケモノの つめの ほね'],price:148,color:'#d7b58d'},
   'fossil-bird-furcula':{names:['古い鳥の叉骨の化石','Early bird wishbone fossil','むかしの とりの つながった ほねの かせき'],price:137,color:'#dac19b'},
+  'fossil-crinoid-crown':{names:['ウミユリの冠の化石','Crinoid crown fossil','ウミユリの うでの かせき'],price:124,color:'#cba77e'},
+  'fossil-belemnite-ink-sac':{names:['ベレムナイトの墨袋の化石','Belemnite ink-sac fossil','ベレムナイトの すみの ふくろの かせき'],price:150,color:'#51463d'},
+  'fossil-whale-ear-bone':{names:['古代クジラの耳を囲む骨','Fossil whale ear bone','むかしの クジラの みみを かこむ ほね'],price:140,color:'#be9977'},
+  'fossil-amber-flower':{names:['琥珀に閉じこめられた花','Fossil flower in amber','こはくに とじこめられた はな'],price:158,color:'#ed9f49'},
+  'fossil-palm-segment':{names:['扇形のヤシの葉の化石','Fossil fan-palm leaf','おうぎの ヤシの はの かせき'],price:112,color:'#bca269'},
+  'fossil-three-toed-horse':{names:['古代の三本指のウマの足','Early three-toed horse foot fossil','むかしの 3ぼんゆびの ウマの あし'],price:146,color:'#c2a07b'},
+  'fossil-moa-foot-bone':{names:['飛べない鳥・モアの足の骨','Moa fused foot bone fossil','とべない とり、モアの あしの ほね'],price:143,color:'#c6ad88'},
 } as const;
 export type FossilId=keyof typeof FOSSIL_CATALOG;
 export const FOSSIL_IDS=Object.keys(FOSSIL_CATALOG) as FossilId[];
@@ -94,3 +101,5 @@ export const FOSSIL_WAVE_FOURTEEN_IDS=['fossil-fenestrate-bryozoan','fossil-aege
 export type FossilWaveFourteenId=typeof FOSSIL_WAVE_FOURTEEN_IDS[number];
 export const FOSSIL_WAVE_FIFTEEN_IDS=['fossil-mosasaur-jaw','fossil-centric-diatom','fossil-shark-denticles','fossil-legume-pod','fossil-sloth-claw','fossil-bird-furcula'] as const satisfies readonly FossilId[];
 export type FossilWaveFifteenId=typeof FOSSIL_WAVE_FIFTEEN_IDS[number];
+export const FOSSIL_WAVE_SIXTEEN_IDS=['fossil-crinoid-crown','fossil-belemnite-ink-sac','fossil-whale-ear-bone','fossil-amber-flower','fossil-palm-segment','fossil-three-toed-horse','fossil-moa-foot-bone'] as const satisfies readonly FossilId[];
+export type FossilWaveSixteenId=typeof FOSSIL_WAVE_SIXTEEN_IDS[number];

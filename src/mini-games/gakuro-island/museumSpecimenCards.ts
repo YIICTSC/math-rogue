@@ -1,3 +1,4 @@
+import {FOSSIL_WAVE16_OBSERVATIONS} from './islandFossilWave16Cards';
 import {FOSSIL_WAVE15_OBSERVATIONS} from './islandFossilWave15Cards';
 import {FOSSIL_WAVE14_OBSERVATIONS} from './islandFossilWave14Cards';
 import {FOSSIL_WAVE13_OBSERVATIONS} from './islandFossilWave13Cards';
@@ -105,6 +106,7 @@ const CARDS={
  ...FOSSIL_WAVE13_OBSERVATIONS,
  ...FOSSIL_WAVE14_OBSERVATIONS,
  ...FOSSIL_WAVE15_OBSERVATIONS,
+ ...FOSSIL_WAVE16_OBSERVATIONS,
  "fossil-ammonite":[["渦巻きの殻","A spiral shell","うずまきの から"],["殻の中心から外へ線をたどろう。","Trace the shell from its center outwards.","からの まんなかから そとへ、せんを たどろう。"]],
  "fossil-trilobite":[["横に並ぶ節","Crosswise segments","よこに ならぶ ふし"],["背の中央と左右に分かれた形も比べてみよう。","Compare the middle of its back with the shapes on the two sides.","せなかの まんなかと、ひだりと みぎの かたちを くらべよう。"]],
  "fossil-shark-tooth":[["とがった歯の先","The pointed tip of a tooth","とがった はの さき"],["先と根元の幅を比べてみよう。","Compare the width at the tip and at the base.","さきと ねもとの はばを くらべよう。"]],

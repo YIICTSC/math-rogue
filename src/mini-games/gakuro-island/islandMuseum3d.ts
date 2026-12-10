@@ -214,7 +214,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
   }
   if(kind==='fossil'){
    const specimenBase=furniture?.isObject3D ? .453 : .42;
-   for(const station of stations)if(station.ids.length>3){
+   for(const station of stations){
     const tiers=fossilStandTiers(station.ids.length,hasFossilShowcase(station.id));
     let feetY=furniture?.isObject3D ? .433 : .336;
     for(const tier of tiers){

@@ -23,7 +23,7 @@ try{
 }
 const ids=Object.keys(m.FIELD_TOOL_WAVE_SEVEN),old=m.FIELD_TOOL_IDS.slice(0,35);
 assert.equal(ids.length,6);
-assert.deepEqual(m.FIELD_TOOL_IDS,[...old,...ids]);
+assert.deepEqual(m.FIELD_TOOL_IDS.slice(0,old.length+ids.length),[...old,...ids]);
 assert.equal(createHash('sha256').update(JSON.stringify(old.map(id=>[id,m.FIELD_TOOLS[id]]))).digest('hex'),
  '70f3606388b5a36729934b984caf336d44fdaa68af907b15da746bd0b60573cb','all old catalogue strings, resource costs, unit values and ordering match 83985d8');
 const resume=s=>{const r=m.readIslandSave(m.writeIslandSave(s));assert(r);return r;};

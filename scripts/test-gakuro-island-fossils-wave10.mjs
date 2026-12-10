@@ -85,12 +85,13 @@ for(let day=0;day<150;day++){
   else if(e.FOSSIL_WAVE_THIRTEEN_IDS.includes(id)){assert.equal(hash(key+':stratum-thirteen')%9,0);}
   else if(e.FOSSIL_WAVE_FOURTEEN_IDS.includes(id)){assert.equal(hash(key+':stratum-fourteen')%10,0);}
   else if(e.FOSSIL_WAVE_FIFTEEN_IDS.includes(id)){assert.equal(hash(key+':stratum-fifteen')%10,0);}
+  else if(e.FOSSIL_WAVE_SIXTEEN_IDS.includes(id)){assert.equal(hash(key+':stratum-sixteen')%8,0);}
   else{assert.equal(id,legacy[hash(key)%legacy.length]);originalRolls++;}
   if(additions.includes(id)&&!avail.has(id))avail.set(id,{identified,pre});
   state=identified.state;
  }
 }
-assert(originalRolls>185&&newRolls>30&&newRolls<100);
+assert(originalRolls>155&&newRolls>30&&newRolls<100);
 const signatures=new Set();
 let bytes=0;
 for(const id of additions){

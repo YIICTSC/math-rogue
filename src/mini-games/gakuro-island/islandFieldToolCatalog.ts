@@ -46,6 +46,17 @@ export const FIELD_TOOL_WAVE_SEVEN={
  fieldCampStampRoll:{names:['キャンプ季節スタンプ巻き','Camp seasonal stamp roll','キャンプ きせつ スタンプまき'],price:44,cost:{wood:2,stone:1,shell:1}},
  fieldAirPostcardCase:{names:['飛行場の絵はがきケース','Airfield postcard case','ひこうじょうの えはがきケース'],price:47,cost:{wood:3,shell:2}},
 } as const;
+export const FIELD_TOOL_WAVE_EIGHT={
+ fieldGardenBasket:{names:['畑ばさみと水やり籠','Garden shears and basket','はたけばさみと みずやりかご'],price:54,cost:{wood:3,stone:2}},
+ fieldLampKey:{names:['ランタン点灯鍵','Lantern switch key','ランタン てんとうかぎ'],price:39,cost:{wood:1,stone:2,shell:1}},
+ fieldSalePurse:{names:['商店の取引ポーチ','Market counter purse','しょうてんの とりひきポーチ'],price:47,cost:{wood:2,shell:2}},
+ fieldReturnPeg:{names:['帰り道の目印杭','Return trail peg','かえりみちの めじるしくい'],price:43,cost:{wood:3,stone:1}},
+ fieldSitePegs:{names:['屋外設置の下見ペグ','Outdoor trial pegs','おくがい せっちの したみペグ'],price:47,cost:{wood:3,stone:2}},
+ fieldSeedWallet:{names:['種の買い物袋','Seed shopping pouch','たねの かいものぶくろ'],price:45,cost:{wood:2,shell:2}},
+ fieldMealBand:{names:['弁当の持ち出しバンド','Packed meal band','べんとうの もちだしバンド'],price:36,cost:{wood:1,shell:2}},
+ fieldPavingRoller:{names:['道色ローラー','Paving color roller','みちいろローラー'],price:50,cost:{wood:2,stone:2,shell:1}},
+ fieldShoreRope:{names:['水際の経路ロープ','Water-edge route rope','みずぎわの けいろロープ'],price:53,cost:{wood:2,stone:1,shell:3}},
+} as const;
 /** Portable field instruments. IDs stay stable in the ordinary inventory save. */
 export const FIELD_TOOLS={
  fieldCompass:{names:['島のコンパス','Island compass','しまの コンパス'],price:24,cost:{wood:1,stone:2}},
@@ -59,6 +70,7 @@ export const FIELD_TOOLS={
  ...FIELD_TOOL_WAVE_FIVE,
  ...FIELD_TOOL_WAVE_SIX,
  ...FIELD_TOOL_WAVE_SEVEN,
+ ...FIELD_TOOL_WAVE_EIGHT,
 } as const;
 export type FieldToolId=keyof typeof FIELD_TOOLS;
 export const FIELD_TOOL_IDS=Object.keys(FIELD_TOOLS) as FieldToolId[];

@@ -40,7 +40,13 @@ try{
   confirm=editor.locator('[data-outdoor-confirm]');
  };
  await openPage(day);
- const ids=wave==='8'?[
+ const ids=wave==='9'?[
+  'garden-swing-bird-feeder','garden-seed-label-crate','garden-rain-chime-canopy','garden-succulent-triad',
+  'garden-stepping-stone-display','garden-picnic-basket-blanket','japanese-ema-rail-model','western-rose-trellis-marker',
+  'nordic-porch-boot-brush','antique-ceramic-urn-plinth','retro-box-camera-stand','schoolyard-seedling-observation',
+  'magic-crystal-visitor-chime','orbital-airlock-door-cutaway','shore-driftwood-seat-display','farm-field-birdbath-planting-tray',
+  'urban-cafe-sidewalk-menu','fairground-pinwheel-west-sign',
+ ]:wave==='8'?[
   'urban-sheltered-bus-stop-model','garden-stone-wash-basin','western-garden-page-lectern','nordic-folded-trail-stools',
   'antique-compass-rose-bench','retro-picnic-radio-display','schoolyard-handwash-display','magic-runestone-path-marker',
   'orbital-receiving-dish-display','harbor-rescue-gear-rack','farm-woven-produce-baskets','fairground-carousel-organ-model',
