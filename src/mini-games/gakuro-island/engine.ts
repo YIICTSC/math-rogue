@@ -1,5 +1,6 @@
 import {INDOOR_FURNITURE_INVENTORY} from './islandIndoorFurniture';
 import {FIELD_TOOL_ITEMS,FIELD_TOOL_RECIPES} from './islandFieldToolCatalog';
+import {ISLAND_RESIDENT_WAVE_THREE,type IslandWaveThreeResidentKind} from './islandResidentWaveThree';
 import {ISLAND_RESIDENT_WAVE_TWO,type IslandWaveTwoResidentKind} from './islandResidentWaveTwo';
 import {ISLAND_RESIDENT_WAVE_ONE,type IslandWaveOneResidentKind} from './islandResidentWaveOne';
 import {parseWorkshopLedger,type WorkshopLedger} from './islandCodeWorkshopRules';
@@ -161,7 +162,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
 }
 export interface IslandConditions {day:number;hour:number;minute:number;season:Season;weather:Weather}
 export interface IslandResident extends IslandPoint {
-  id:string; name:string; kind:'rabbit'|'fox'|'bear'|'bird'|IslandWaveOneResidentKind|IslandWaveTwoResidentKind; schedule:string; dialogue:string;
+  id:string; name:string; kind:'rabbit'|'fox'|'bear'|'bird'|IslandWaveOneResidentKind|IslandWaveTwoResidentKind|IslandWaveThreeResidentKind; schedule:string; dialogue:string;
 }
 export type IslandResultCode='too-far'|'talk'|'already-gathered'|'full'|'gathered'|'shop'|'hall'|'dock'|'house'|
   'need-shop'|'not-enough-items'|'sold'|'need-hall'|'unknown-recipe'|'not-enough-materials'|'crafted';
@@ -988,6 +989,7 @@ const residents=[
     greet:'貝がらは浜辺で見つかるよ。どれも少しずつ色がちがうんだ。',chat:'海の風って、季節が変わるたび違うにおいがするね。'},
   ...ISLAND_RESIDENT_WAVE_ONE,
   ...ISLAND_RESIDENT_WAVE_TWO,
+  ...ISLAND_RESIDENT_WAVE_THREE,
 ] as const;
 type ResidentRoutes={morning:IslandPoint[];afternoon:IslandPoint[];evening:IslandPoint[];home:IslandPoint};
 const islandResidents=new WeakMap<IslandWorld,ResidentRoutes[]>();
@@ -1010,12 +1012,17 @@ function residentRoutes(world:IslandWorld) {
     let candidates=nearbyRoleTiles.get(id);
     if(!candidates){
       const anchor=entity(id)??world.spawn;
-      candidates=[...room].sort((a,b)=>distance(a,anchor)-distance(b,anchor)||a.z-b.z||a.x-b.x).slice(0,12);
+      candidates=[...room].sort((a,b)=>distance(a,anchor)-distance(b,anchor)||a.z-b.z||a.x-b.x).slice(0,24);
       nearbyRoleTiles.set(id,candidates);
     }
     return candidates[offset]??world.spawn;
   };
   const routes=residents.map((npc,i)=>{
+    if('hours' in npc){
+      // Preserve the first twelve role slots: original residents keep their routes.
+      const home=roleSite(npc.home,npc.shift),morning=roleSite(npc.start,12+(npc.shift-11)%6),afternoon=roleSite(npc.end,12+(npc.shift-10)%6);
+      return {home,morning:walkPath(world,home,morning),afternoon:walkPath(world,morning,afternoon),evening:walkPath(world,afternoon,home)};
+    }
     if('start' in npc){
       const base=npc.shift<4?0:4, slots=base===0?4:8;
       const home=roleSite(npc.home,npc.shift),morning=roleSite(npc.start,base+(npc.shift-base+1)%slots),afternoon=roleSite(npc.end,base+(npc.shift-base+2)%slots);
@@ -1034,13 +1041,14 @@ export function getResidents(state:IslandState):readonly IslandResident[] {
   const routePoint=(points:IslandPoint[],start:number)=>points[clamp(Math.floor((time-start)/2),0,points.length-1)];
   const routes=residentRoutes(getIslandForState(state));
   return residents.map((npc,i)=>{
-    const route=routes[i], indoors=time<420||time>=1260;
+    const route=routes[i], [start,midday,leave,finish]='hours' in npc?npc.hours:[420,720,1095,1260];
+    const indoors=time<start||time>=finish;
     const storm=weather==='rain'||weather==='snow';
-    const spent=indoors||storm?route.home:time<720?routePoint(route.morning,420):time<1095?routePoint(route.afternoon,720):routePoint(route.evening,1095);
-    const schedule=indoors?'家の前でのんびり':storm?'雨や雪を避けて家の軒下へ':time<720?npc.morning:time<1095?npc.afternoon:'家に帰るところ';
+    const spent=indoors||storm?route.home:time<midday?routePoint(route.morning,start):time<leave?routePoint(route.afternoon,midday):routePoint(route.evening,leave);
+    const schedule=indoors?'家の前でのんびり':storm?'雨や雪を避けて家の軒下へ':time<midday?npc.morning:time<leave?npc.afternoon:'家に帰るところ';
     const dialogue=indoors?'今日もおつかれさま。明日も島で会おうね。':storm
       ? weather==='snow'?'雪のあとは島がふんわり静かになるね。':'雨音を聞くのも好き。今日はここでひと休み。'
-      : time>=1095?'そろそろ家に帰るところだよ。また明日、お話ししようね。':time<720?npc.greet:season==='autumn'&&i===0?'秋の島には、あたたかい色がいっぱいだね。':npc.chat;
+      : time>=leave?'そろそろ家に帰るところだよ。また明日、お話ししようね。':time<midday?npc.greet:season==='autumn'&&i===0?'秋の島には、あたたかい色がいっぱいだね。':npc.chat;
     return {id:npc.id,name:npc.name,kind:npc.kind,...spent,schedule,dialogue};
   });
 }

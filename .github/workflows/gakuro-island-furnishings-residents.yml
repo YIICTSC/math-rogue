@@ -1,0 +1,63 @@
+name: Gakuro Island furnished homes and permanent residents
+on:
+  push:
+    branches: [main, 'codex/gakuro-island-catalog-wave5']
+    paths:
+      - 'src/mini-games/gakuro-island/**'
+      - 'scripts/test-gakuro-island-furnishings-wave5-browser.mjs'
+      - 'scripts/test-gakuro-island-indoor-furniture.mjs'
+      - 'scripts/test-gakuro-island-resident-*.mjs'
+      - '.github/workflows/gakuro-island-furnishings-residents.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-wave-five:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [logic, furniture, residents]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Define evidence directory
+        run: echo "QA_OUTPUT=$RUNNER_TEMP/island-wave-five" >> "$GITHUB_ENV"
+      - if: matrix.scope == 'logic'
+        run: |
+          pnpm run typecheck
+          for suite in indoor-furniture home retail friendship resident-voice resident-mail resident-wave-two; do
+            node "scripts/test-gakuro-island-$suite.mjs"
+          done
+      - if: matrix.scope != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.scope == 'furniture'
+        run: node scripts/test-gakuro-island-furnishings-wave5-browser.mjs
+      - if: matrix.scope == 'residents'
+        run: |
+          QA_OUTPUT="$QA_OUTPUT/normal" node scripts/test-gakuro-island-resident-mail-browser.mjs
+          QA_OUTPUT="$QA_OUTPUT/low" ISLAND_LOW_QUALITY=1 node scripts/test-gakuro-island-resident-mail-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.scope != 'logic'
+        with:
+          name: island-wave-five-${{ matrix.scope }}
+          path: ${{ env.QA_OUTPUT }}
+          if-no-files-found: ignore

@@ -1,3 +1,4 @@
+import {waveThreeBodyColor} from './islandResidentWaveThreeModels';
 import {waveTwoBodyColor} from './islandResidentWaveTwoModels';
 import {waveOneBodyColor} from './islandResidentWaveOneModels';
 import type {IslandReward} from './islandActionFeedback';
@@ -188,7 +189,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         }
       }
       if(flagAnchor&&islandFlagPixels)drawIslandDesignFlag2d(ctx,x+(flagAnchor.x+.5)*unit,z+(flagAnchor.z+.5)*unit,unit,islandFlagPixels);
-      for(const resident of residents)dot(resident,.21,waveOneBodyColor(resident.kind)??waveTwoBodyColor(resident.kind)??(resident.kind==='fox'?'#d08566':resident.kind==='rabbit'?'#e7d3ba':'#d4a475'));
+      for(const resident of residents)dot(resident,.21,waveOneBodyColor(resident.kind)??waveTwoBodyColor(resident.kind)??waveThreeBodyColor(resident.kind)??(resident.kind==='fox'?'#d08566':resident.kind==='rabbit'?'#e7d3ba':'#d4a475'));
       for(const plot of farmPlots??[]){
         const a=x+(plot.x+.10)*unit,b=z+(plot.z+.12)*unit;
         ctx.fillStyle=plot.wet?'#825947':'#aa7654';ctx.fillRect(a,b,.80*unit,.76*unit);
