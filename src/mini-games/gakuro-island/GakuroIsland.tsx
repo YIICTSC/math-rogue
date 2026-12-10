@@ -1268,7 +1268,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      {day:comparisonDay,collected:[]}:snapshot.seasonalPickups;
    const bambooExpedition=snapshot.bambooExpedition.lastDay&&comparisonDay<=100_000&&
      snapshot.bambooExpedition.maxDay<comparisonDay?{...snapshot.bambooExpedition,maxDay:comparisonDay}:snapshot.bambooExpedition;
-   const {clockMinutes,position,...game}=JSON.parse(writeIslandSave({...snapshot,seasonalPickups,bambooExpedition})).state;
+   // Active-day progression has its own monotonic write guard; it is not a civic edit.
+   const {clockMinutes,position,residentProgression,...game}=JSON.parse(writeIslandSave({...snapshot,seasonalPickups,bambooExpedition})).state;
    return JSON.stringify(game,(_,value:unknown)=>value&&typeof value==='object'&&!Array.isArray(value)?
      Object.fromEntries(Object.entries(value).sort(([a],[b])=>a<b?-1:a>b?1:0)):value);
  };
