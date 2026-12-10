@@ -68,5 +68,6 @@ for(let i=0;i<24;i++){
   for(const id of [...m.FOSSIL_IDS,m.UNASSESSED_FOSSIL,'shovel'])delete old.state.inventory[id];
   assert.deepEqual(m.readIslandSaveWithBackup('broken',JSON.stringify(old)),base);
 }
-assert.equal(seen.size,5);
+assert(seen.size>=5);
+assert([...seen].every(id=>m.FOSSIL_IDS.includes(id)));
 console.log('PASS 24 seeds: three reachable daily sites, shovel, deterministic queue, appraisal/sale, energy neutrality, legacy saves');

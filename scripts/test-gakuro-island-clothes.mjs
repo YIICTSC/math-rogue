@@ -33,7 +33,8 @@ for(const month of [3,6,9,11]){
  assert.equal(e.confirmClothes(s,mirror,e.clothesQuote(s,'none')).code,'unchanged');
  if(month===3){
   const ids=Object.keys(e.ISLANDCRAFT_LOOKS),geo=new Set();
-  assert.equal(ids.length,12);
+  assert.equal(ids.length,20);
+  assert.equal(e.LOOK_IDS.length,23);
   const clothes=e.createClothesMesh();
   let wearing={...s,coins:1000};
   for(const id of ids){
@@ -53,7 +54,7 @@ for(const month of [3,6,9,11]){
   assert.equal(geo.size,ids.length,'All assets must be distinct without colors');
   assert.deepEqual(wearing.clothesWardrobe.owned,ids);
   clothes.dispose();
-  console.log('PASS 12 unique color-independent geometries, all buy/equip and serialize with stable ownership.');
+  console.log('PASS 20 unique color-independent geometries, all buy/equip and serialize with stable ownership.');
  }
  const bought=e.confirmClothes(s,mirror,quote);assert.equal(bought.code,'bought');
  const a=e.readIslandSave(e.writeIslandSave(bought.next));

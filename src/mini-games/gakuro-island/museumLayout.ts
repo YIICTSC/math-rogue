@@ -1,8 +1,14 @@
-import {FOSSIL_IDS} from './fossilCatalog';
+import {type FossilId} from './fossilCatalog';
 import type {IslandPoint} from './engine';
 
 export const MUSEUM_ENTRY={x:4,z:6};
-export const MUSEUM_SLOTS=FOSSIL_IDS.map((id,i)=>({id,x:[1,3,5,7,4][i],z:i===4?4:2}));
+// Stable, curated positions: the original five cases never move.
+const fossilSlots={
+ 'fossil-ammonite':[1,2],'fossil-trilobite':[3,2],'fossil-shark-tooth':[5,2],'fossil-fern-imprint':[7,2],'fossil-vertebra':[4,4],
+ 'fossil-belemnite':[.95,3.65],'fossil-crinoid':[7.05,3.65],'fossil-coral':[.95,5.15],'fossil-mammoth-molar':[2.55,5.15],
+ 'fossil-dinosaur-track':[5.45,5.15],'fossil-bivalve':[7.05,5.15],'fossil-fish-imprint':[1.8,6.22],'fossil-ginkgo':[6.2,6.22],
+} as const satisfies Record<FossilId,readonly [number,number]>;
+export const MUSEUM_SLOTS=(Object.keys(fossilSlots) as FossilId[]).map(id=>({id,x:fossilSlots[id][0],z:fossilSlots[id][1]}));
 export const museumDistance=(a:IslandPoint,b:IslandPoint)=>Math.hypot(a.x-b.x,a.z-b.z);
 export type MuseumObstacle=IslandPoint&{span?:number};
 export const museumCanStand=(p:IslandPoint,slots:readonly MuseumObstacle[]=MUSEUM_SLOTS)=>p.x>=.4&&p.x<=7.6&&p.z>=.85&&p.z<=6.65&&slots.every(s=>!s.span||s.span===.45?museumDistance(s,p)>=.66:Math.abs(s.z-p.z)>=.64||Math.abs(s.x-p.x)>=s.span+.22);

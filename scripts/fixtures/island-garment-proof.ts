@@ -4,9 +4,12 @@ import {ISLAND_GARMENT_LOOKS} from '../../src/mini-games/gakuro-island/islandGar
 import {ISLAND_HEROES} from '../../src/mini-games/gakuro-island/islandHeroes';
 import parts from '../../src/three/wardrobeParts.json';
 const id=new URL(location.href).searchParams.get('id')||'magic-minato';
-const look=id==='magic-minato'?'festivalHappi':'cityRaincoat';
+const props=new URL(location.href).searchParams;
+const candidate=props.get('look');
+const look=ISLAND_GARMENT_LOOKS.find(k=>k===candidate)??(id==='magic-minato'?'keeperPeacoat':'planetariumTunic');
+const labels={keeperPeacoat:'灯台守の二列ボタンコート',planetariumTunic:'星座案内の観測チュニック',greenhouseSmock:'温室のつばめ裾スモック',tramUniform:'路面電車の車掌服',rangerAnorak:'山小屋の地図ポケットアノラック'} as const;
 document.querySelector('#title')!.textContent=(id==='magic-minato'?'白石 湊':'反逆の高校生')+'の着替え';
-document.querySelector('#label')!.textContent=id==='magic-minato'?'変更後｜お祭りの波はっぴ':'変更後｜雨あがりの街角コート';
+document.querySelector('#label')!.textContent='変更後｜'+(labels[look as keyof typeof labels]??look);
 const width=460,height=470,render=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 render.setSize(width*2+10,height);render.outputColorSpace=T.SRGBColorSpace;
 document.querySelector('#views')!.append(render.domElement);
@@ -23,12 +26,18 @@ const body=get(o=>!!o.geometry.getAttribute('_part'));if(!body)throw Error('No a
 const named=()=>new Set(Array.from(body.geometry.index!.array).map(i=>(parts as Record<string,string>)[String(Math.round(body.geometry.getAttribute('_part').getX(i)))]));
 const visibleBefore=named();
 if(!visibleBefore.has('shirt')||!visibleBefore.has('tie')||!visibleBefore.has('sleeves')||visibleBefore.has('golf_top'))throw Error('Old uniform not preserved');
+const distinctMesh=new Set<string>();
 const cut=new Set(['shirt','shirt_front','sleeves','tie','lapels','coat_tails','cuffs','waist']);
 for(const item of ISLAND_GARMENT_LOOKS){
  hero.setIslandGarment(item);const what=named(),worn=get(o=>o.userData.islandGarment===true);
  if(!worn||worn.skeleton!==body.skeleton||[...cut].some(k=>what.has(k))||!['face','hands','hair_cap'].every(x=>what.has(x)))throw Error('Garment not fully swapped: '+item);
+ const coords=worn.geometry.getAttribute('position');
+ const geometry=Array.from(coords.array).map(v=>Number(v.toFixed(4))).join(',');
+ if(distinctMesh.has(geometry))throw Error('Two outfits have identical uncolored geometry: '+item);
+ distinctMesh.add(geometry);
  const weights=worn.geometry.getAttribute('skinWeight');for(let i=0;i<weights.count;i++)if(Math.abs(weights.getX(i)+weights.getY(i)+weights.getZ(i)+weights.getW(i)-1)>1e-3)throw Error('Weights lost');
 }
+if(distinctMesh.size!==ISLAND_GARMENT_LOOKS.length||distinctMesh.size!==12)throw Error('Unexpected skinned catalogue count');
 hero.setIslandGarment(look,'4'.repeat(1024));
 if(!get(o=>o.userData.islandGarmentMark===true))throw Error('No rigged design print');
 hero.setIslandGarment(look);

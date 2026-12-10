@@ -5,7 +5,8 @@ import {getConditions,type IslandPoint,type IslandState} from './engine';
 import {limitMoveVector,movementCell,sweepFreeMovement} from './freeMovement';
 import IslandStick from './IslandStick';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
-import {BASE_COLORS,FLOWER_DOOR,FLOWER_POTS,GARDEN_COLORS,GARDEN_KINDS,GARDEN_PRICE,GARDEN_SPECIES,gardenKey,type BaseColor,type GardenSpecies} from './flowerGardenData';
+import {originalBloom} from './islandFlowerBuds';
+import {BASE_COLORS,FLOWER_DOOR,FLOWER_POTS,GARDEN_COLORS,GARDEN_DISCOVERY_COUNT,GARDEN_GROWTH_DAYS,GARDEN_KINDS,GARDEN_PRICE,GARDEN_SPECIES,gardenKey,type BaseColor,type GardenSpecies} from './flowerGardenData';
 import {FARM_SEASON_NAMES} from './islandFarmSeasons';
 import {GARDEN_SHRUB_IDS,GARDEN_SHRUB_PRICE,GARDEN_SHRUBS,SHRUB_SEASONS,shrubMature,shrubBloomed,type GardenShrubId} from './flowerGardenData';
 import {flowerBloomed,gardenNearby,gardenPreview,gardenWalkable,type GardenAction,type GardenResult} from './flowerGardenActions';
@@ -85,12 +86,20 @@ export function IslandFlowerGarden({state,lowQuality,lang,onAction,onBack}:Props
    <path d="M6 40V8H274V40M6 260V274H119M161 274H274V260" fill="none" stroke="#92a877" strokeWidth="4" strokeLinecap="round"/>
    {FLOWER_POTS.map(({x,z},i)=>{
     const f=state.flowerGarden?.plants[i],blooms=f&&flowerBloomed(f,day),b=state.flowerGarden?.shrubs?.[i];
+    const detailed=f&&blooms?originalBloom(f.species):undefined;
     return <g key={i} transform={'translate('+(x*40+20)+' '+(z*40+20)+')'}>
      <ellipse cy="13" rx="16" ry="7" fill="#885b54" opacity=".24"/>
      <path d="M-14 4H14L10 16H-10Z" fill={i===site?'#f0ad86':'#c98670'} stroke="#9d6158" strokeWidth="1.3"/>
      <ellipse cy="4" rx="14" ry="5" fill={i===site?'#ffefb8':'#965c50'}/>
-     {f&&<path d="M0 6V-13M0 2Q-5-6-11-3Q-6 3 0 2M0-2Q6-9 12-6Q8 1 0-2" stroke="#4f7c44" fill="#73ad6b" strokeWidth="2"/>}
-     {blooms&&f&&<g transform="translate(0 -15)">
+     {f&&!detailed&&<path d="M0 6V-13M0 2Q-5-6-11-3Q-6 3 0 2M0-2Q6-9 12-6Q8 1 0-2" stroke="#4f7c44" fill="#73ad6b" strokeWidth="2"/>}
+     {detailed&&f&&<g data-flower-silhouette={f.species}>
+      {detailed.map((part,j)=>{
+       const px=part.x*31+part.z*12,py=4-part.y*28+part.z*10;
+       return <ellipse key={j} cx={px} cy={py} rx={Math.max(.5,part.width*16)} ry={Math.max(.5,part.height*14+part.depth*5)}
+        transform={`rotate(${part.zRot*-180/Math.PI} ${px} ${py})`} fill={part.ink==='petal'?GARDEN_COLORS[f.color].ink:part.ink}/>;
+      })}
+     </g>}
+     {blooms&&f&&!detailed&&<g transform="translate(0 -15)">
       {f.color==='violet'&&<circle r="15" fill="#fff1b8" opacity=".78"/>}
       {f.species==='tulip'?<path d="M-11-9L-4-5 0-12 4-5 11-9Q12 8 0 8Q-12 8-11-9" fill={GARDEN_COLORS[f.color].ink} stroke="#80546b" strokeWidth="1.1"/>:
        Array.from({length:f.species==='cosmos'?7:5},(_,j)=>{
@@ -115,7 +124,7 @@ export function IslandFlowerGarden({state,lowQuality,lang,onAction,onBack}:Props
    <IslandStick disabled={paused} label={L('花壇を歩く','Walk in flower garden','かだんを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="orchard-controls flower-controls">
-   <p>{L('成長を確認した花','Flowers seen in bloom','さいた はな')} <b>{discovered.size}/18</b> · {state.coins} {L('島コイン','coins','しまコイン')}</p>
+   <p>{L('成長を確認した花','Flowers seen in bloom','さいた はな')} <b>{discovered.size}/{GARDEN_DISCOVERY_COUNT}</b> · {state.coins} {L('島コイン','coins','しまコイン')}</p>
    <p className="flower-guide">{L('同じ種類の花を空の鉢の両側で咲かせ、同じ日に水をやると交配できます。島だけのルールです。','Bloom matching species on both sides of an empty pot, then water both that day. These are game rules.','からの はちの りょうがわに おなじ しゅるいの はなを さかせ、おなじ ひに みずを やろう。ゲームの ルールです。')}</p>
    <section className="island-shrub-festival" data-shrub-festival data-shrub-season={season}>
     <strong>{L('四季の花めぐり','Four Seasons Garden Walk','しきの はなめぐり')} · {FARM_SEASON_NAMES[season][lang]}</strong>
@@ -153,6 +162,10 @@ export function IslandFlowerGarden({state,lowQuality,lang,onAction,onBack}:Props
       <select aria-label={L('種の色','Seed color','たねの いろ')} value={color} disabled={paused} onChange={e=>chooseColor(e.target.value as BaseColor)}>{BASE_COLORS.map(c=><option key={c} value={c}>{GARDEN_COLORS[c].label[lang]}</option>)}</select>
       <button type="button" data-flower-plant disabled={paused} onClick={()=>act({kind:'plant',species,color,site,day})}><Sprout size={16}/>{L('種を植える','Plant seed','たねを うえる')} · {GARDEN_PRICE}</button>
      </div>
+     <small data-flower-growth-days={GARDEN_GROWTH_DAYS[species]}>{L(
+      `水やりから開花まで：${GARDEN_GROWTH_DAYS[species]}日`,
+      `Days from watering to bloom: ${GARDEN_GROWTH_DAYS[species]}`,
+      `みずやりから はなまで：${GARDEN_GROWTH_DAYS[species]}にち`)}</small>
      <div className="orchard-buttons">
       <select aria-label={L('低木の種類','Shrub species','ていぼくの しゅるい')} value={shrubSpecies} disabled={paused} onChange={e=>chooseShrub(e.target.value as GardenShrubId)}>
        {GARDEN_SHRUB_IDS.map(id=><option key={id} value={id}>{GARDEN_SHRUBS[id].label[lang]} · {FARM_SEASON_NAMES[GARDEN_SHRUBS[id].season][lang]}</option>)}
