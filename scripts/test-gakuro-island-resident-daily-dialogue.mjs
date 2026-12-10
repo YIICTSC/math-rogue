@@ -14,7 +14,7 @@ const roster=Object.keys(api.ISLAND_RESIDENT_VOICES);
 const seed='island-daily-dialogue-qa';
 const c={day:1,hour:9,season:'spring',weather:'clear'};
 const snippets=new Set();
-assert.equal(roster.length,44);
+assert.equal(roster.length,52);
 for(const id of roster){
  const context=api.residentLifeContext(seed,id,c);
  assert.deepEqual(context,api.residentLifeContext(seed,id,JSON.parse(JSON.stringify(c))));
@@ -40,6 +40,6 @@ for(const id of roster){
  assert(pcm.some(sample=>Math.abs(sample)>.03));
  assert(pcm.every(sample=>Number.isFinite(sample)&&Math.abs(sample)<=.85));
 }
-assert.equal(snippets.size,44);
+assert.equal(snippets.size,52);
 assert.equal(api.islandResidentLifeDialogue(seed,'not-a-resident',api.residentLifeContext(seed,'not-a-resident',c)),undefined);
-console.log('PASS 44 authored resident voices and subtitles; deterministic day, season, weather, time and mood; matrix coverage and audible PCM');
+console.log('PASS 52 authored resident voices and subtitles; deterministic day, season, weather, time and mood; matrix coverage and audible PCM');

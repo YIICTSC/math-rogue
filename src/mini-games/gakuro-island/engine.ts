@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_SEVEN,type IslandWaveSevenResidentKind} from './islandResidentWaveSeven';
 import {ISLAND_RESIDENT_WAVE_SIX,type IslandWaveSixResidentKind} from './islandResidentWaveSix';
 import {ISLAND_RESIDENT_WAVE_FIVE,type IslandWaveFiveResidentKind} from './islandResidentWaveFive';
 import {ISLAND_RESIDENT_WAVE_FOUR,type IslandWaveFourResidentKind} from './islandResidentWaveFour';
@@ -167,7 +168,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
 }
 export interface IslandConditions {day:number;hour:number;minute:number;season:Season;weather:Weather}
 export interface IslandResident extends IslandPoint {
-  id:string; name:string; kind:'rabbit'|'fox'|'bear'|'bird'|IslandWaveOneResidentKind|IslandWaveTwoResidentKind|IslandWaveThreeResidentKind|IslandWaveFourResidentKind|IslandWaveFiveResidentKind|IslandWaveSixResidentKind; schedule:string; dialogue:string;
+  id:string; name:string; kind:'rabbit'|'fox'|'bear'|'bird'|IslandWaveOneResidentKind|IslandWaveTwoResidentKind|IslandWaveThreeResidentKind|IslandWaveFourResidentKind|IslandWaveFiveResidentKind|IslandWaveSixResidentKind|IslandWaveSevenResidentKind; schedule:string; dialogue:string;
 }
 export type IslandResultCode='too-far'|'talk'|'already-gathered'|'full'|'gathered'|'shop'|'hall'|'dock'|'house'|
   'need-shop'|'not-enough-items'|'sold'|'need-hall'|'unknown-recipe'|'not-enough-materials'|'crafted';
@@ -1001,6 +1002,7 @@ const residents=[
   ...ISLAND_RESIDENT_WAVE_FOUR,
   ...ISLAND_RESIDENT_WAVE_FIVE,
   ...ISLAND_RESIDENT_WAVE_SIX,
+  ...ISLAND_RESIDENT_WAVE_SEVEN,
 ] as const;
 type ResidentRoutes={morning:IslandPoint[];afternoon:IslandPoint[];evening:IslandPoint[];home:IslandPoint};
 const islandResidents=new WeakMap<IslandWorld,ResidentRoutes[]>();
@@ -1023,7 +1025,7 @@ function residentRoutes(world:IslandWorld) {
     let candidates=nearbyRoleTiles.get(id);
     if(!candidates){
       const anchor=entity(id)??world.spawn;
-      candidates=[...room].sort((a,b)=>distance(a,anchor)-distance(b,anchor)||a.z-b.z||a.x-b.x).slice(0,40);
+      candidates=[...room].sort((a,b)=>distance(a,anchor)-distance(b,anchor)||a.z-b.z||a.x-b.x).slice(0,48);
       nearbyRoleTiles.set(id,candidates);
     }
     return candidates[offset]??world.spawn;
@@ -1032,7 +1034,7 @@ function residentRoutes(world:IslandWorld) {
     if('activity' in npc){
       // Keep each cohort on its own role slots. Later arrivals never
       // move earlier role routes or grow the original terrain reservation.
-      const base=npc.shift>=32?32:npc.shift>=24?24:18,slots=base===18?6:8;
+      const base=npc.shift>=40?40:npc.shift>=32?32:npc.shift>=24?24:18,slots=base===18?6:8;
       const home=roleSite(npc.home,npc.shift),morning=roleSite(npc.start,base+(npc.shift-base+1)%slots),afternoon=roleSite(npc.end,base+(npc.shift-base+2)%slots);
       return {home,morning:walkPath(world,home,morning),afternoon:walkPath(world,morning,afternoon),evening:walkPath(world,afternoon,home)};
     }

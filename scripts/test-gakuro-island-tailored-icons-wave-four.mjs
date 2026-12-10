@@ -14,19 +14,22 @@ import {IslandCraftLookIcon,drawIslandCraftLook} from './src/mini-games/gakuro-i
 export const renderLook=id=>renderToStaticMarkup(createElement(IslandCraftLookIcon,{id}));
 export {drawIslandCraftLook};
 export * from './src/mini-games/gakuro-island/islandTailoredIconWaveFour';
+export * from './src/mini-games/gakuro-island/islandTailoredIconWaveFive';
+export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveFive';
 export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveFour';
 export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveThree';
 `,resolveDir:process.cwd()},bundle:true,packages:'external',platform:'node',format:'esm',outfile:bundle});
  const m=await import(pathToFileURL(bundle));
- const ids=m.ISLAND_TAILORED_WAVE_FOUR_IDS;
- const {islandTailoredIconWaveFour:thumbnail}=m;
- assert.equal(ids.length,50);
+ const waves=[[m.ISLAND_TAILORED_WAVE_FOUR_IDS,m.islandTailoredIconWaveFour,50,10,10,'4'],[m.ISLAND_TAILORED_WAVE_FIVE_IDS,m.islandTailoredIconWaveFive,32,8,4,'5']];
+ for(const [ids,thumbnail,total,cuts,features,wave] of waves){
+ assert.equal(ids.length,total);
  const outlines=new Set(), details=new Set(),cardprints=new Set(),previews=new Set();
  globalThis.Path2D=class{constructor(d){this.d=d;}};
  for(const id of ids){
   const data=thumbnail(id);assert(data);
   outlines.add(data.body);details.add(data.detail);cardprints.add([data.body,data.seam,data.detail].join('|'));
   const dom=m.renderLook(id);
+  assert(dom.includes(`data-tailored-wave="${wave}"`),id);
   assert(dom.includes(`data-tailored-cut="${data.cut}"`)&&dom.includes(`data-tailored-feature="${data.feature}"`),id);
   assert(dom.includes(`d="${data.body}"`)&&dom.includes(`d="${data.detail}"`),id);
   assert(dom.includes('aria-hidden="true"')&&dom.includes('viewBox="0 0 50 50"'),id);
@@ -38,17 +41,19 @@ export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveThree';
   assert.deepEqual(calls,['save',data.body,data.seam,data.detail,'restore'],id);
   previews.add(calls.join('|'));
  }
- assert.equal(outlines.size,10);
- assert.equal(details.size,10);
- assert.equal(cardprints.size,50);assert.equal(previews.size,50);
+ assert.equal(outlines.size,cuts);
+ assert.equal(details.size,features);
+ assert.equal(cardprints.size,total);assert.equal(previews.size,total);
+ }
  const old=new Set();
  for(const id of Object.keys(m.ISLAND_TAILORED_WAVE_THREE)){
-  assert.equal(thumbnail(id),undefined);
+  assert.equal(m.islandTailoredIconWaveFour(id),undefined);
+  assert.equal(m.islandTailoredIconWaveFive(id),undefined);
   const dom=m.renderLook(id);
   assert(!dom.includes('data-tailored-cut=')&&!dom.includes('data-tailored-detail'),id);
   old.add(dom.match(/<path d="([^"]+)"/)[1]);
  }
  assert.equal(old.size,6);
  assert(!m.renderLook('satchel').includes('data-tailored-cut='));
- console.log('PASS 50 color-independent shop/2D silhouettes with 10 cuts, 10 structural details and all six former paths preserved.');
+ console.log('PASS 82 color-independent shop/2D silhouettes with 18 cuts, 14 structural details and all six former paths preserved.');
 } finally{await rm(dir,{recursive:true,force:true});}

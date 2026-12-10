@@ -5,6 +5,7 @@ export * from './src/mini-games/gakuro-island/engine';
 export * from './src/mini-games/gakuro-island/islandFacilityConstructionActions';
 export * from './src/mini-games/gakuro-island/islandClothesData';
 export * from './src/mini-games/gakuro-island/islandClothesActions';
+export {ISLAND_TAILORED_WAVE_FIVE} from './src/mini-games/gakuro-island/islandTailoredLooksWaveFive';
 export {ISLAND_TAILORED_WAVE_FOUR} from './src/mini-games/gakuro-island/islandTailoredLooksWaveFour';
 export {ISLAND_TAILORED_WAVE_THREE} from './src/mini-games/gakuro-island/islandTailoredLooksWaveThree';
 export {isIslandGarmentLook} from './src/mini-games/gakuro-island/islandGarmentLook';
@@ -37,7 +38,7 @@ for(const month of [3,6,9,11]){
  if(month===3){
   const ids=Object.keys(e.ISLANDCRAFT_LOOKS),geo=new Set();
   assert.equal(ids.length,20);
-  assert.equal(e.LOOK_IDS.length,79);
+  assert.equal(e.LOOK_IDS.length,111);
   const clothes=e.createClothesMesh();
   let wearing={...s,coins:10000};
   for(const id of ids){
@@ -60,7 +61,9 @@ for(const month of [3,6,9,11]){
   assert.equal(newIds.length,6);
   const waveFour=Object.keys(e.ISLAND_TAILORED_WAVE_FOUR);
   assert.equal(waveFour.length,50);
-  for(const id of [...newIds,...waveFour]){
+  const waveFive=Object.keys(e.ISLAND_TAILORED_WAVE_FIVE);
+  assert.equal(waveFive.length,32);
+  for(const id of [...newIds,...waveFour,...waveFive]){
    assert(e.isIslandGarmentLook(id),id);
    const info=e.LOOKS[id];
    assert.equal(info.names.length,3);
@@ -77,7 +80,7 @@ for(const month of [3,6,9,11]){
    assert.equal(rewear.next.coins,wearing.coins);
    wearing=e.readIslandSave(e.writeIslandSave(rewear.next));
   }
-  assert.deepEqual(wearing.clothesWardrobe.owned,[...ids,...newIds,...waveFour]);
+  assert.deepEqual(wearing.clothesWardrobe.owned,[...ids,...newIds,...waveFour,...waveFive]);
   clothes.dispose();
   console.log('PASS 20 unique color-independent geometries, all buy/equip and serialize with stable ownership.');
  }

@@ -7,7 +7,7 @@ const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=e.INSECT_WAVE_TEN_IDS;
 assert.equal(ids.length,8);
-assert.equal(e.INSECT_IDS.filter(id=>!e.isWave11Insect(id)&&!e.isWave14Insect(id)).length,56);
+assert.equal(e.INSECT_IDS.filter(id=>!e.isWave11Insect(id)&&!e.isWave14Insect(id)&&!e.isWave15Insect(id)).length,56);
 assert.equal(new Set(e.INSECT_IDS).size,e.INSECT_IDS.length);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Nature',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
@@ -51,10 +51,10 @@ for(const site of world.entities){
  for(let clockMinutes=0;clockMinutes<196*1440;clockMinutes+=60){
   const ready={...start,position:point,clockMinutes,inventory:{...start.inventory,net:1}};
   const spot=e.nearbyInsect(ready);
-  if(!spot||e.isWave11Insect(spot.insect)||e.isWave14Insect(spot.insect))continue;
+  if(!spot||e.isWave11Insect(spot.insect)||e.isWave14Insect(spot.insect)||e.isWave15Insect(spot.insect))continue;
   if(!availability.has(spot.insect))availability.set(spot.insect,{ready,spot});
   const source=world.entities.find(e=>e.id===spot.spotId),c=e.getConditions(ready);
-  const all=e.insectsFor(source.kind,c),legacy=all.filter(id=>!e.isWave9Insect(id)&&!e.isWave10Insect(id)&&!e.isWave11Insect(id)&&!e.isWave14Insect(id)),wave9=all.filter(e.isWave9Insect);
+  const all=e.insectsFor(source.kind,c),legacy=all.filter(id=>!e.isWave9Insect(id)&&!e.isWave10Insect(id)&&!e.isWave11Insect(id)&&!e.isWave14Insect(id)&&!e.isWave15Insect(id)),wave9=all.filter(e.isWave9Insect);
   const phase=spot.x*17+spot.z*29+c.day;
   const keepWave9=wave9.length>0&&(!legacy.length||(phase&3)===0),rank=spot.x*31+spot.z*53+c.day;
   if(e.isWave10Insect(spot.insect)){
@@ -67,7 +67,7 @@ for(const site of world.entities){
  }
 }
 assert(heldLegacy>100&&heldWave9>10&&foundNew>10);
-for(const id of e.INSECT_IDS.filter(id=>!e.isWave11Insect(id)&&!e.isWave14Insect(id)))assert(availability.has(id),id+" still obtainable through ordinary gameplay");
+for(const id of e.INSECT_IDS.filter(id=>!e.isWave11Insect(id)&&!e.isWave14Insect(id)&&!e.isWave15Insect(id)))assert(availability.has(id),id+" still obtainable through ordinary gameplay");
 for(const id of ids){
  const entry=availability.get(id);assert(entry,id+' is reachable by normal nearby insect look-up at accessible terrain');
  const {ready,spot}=entry,def=e.INSECTS[id];
@@ -95,7 +95,7 @@ for(const id of ids){
  assert(!meshSigs.has(sig),id+' differs in geometry, not just color');meshSigs.add(sig);
 }
 // Keep 12 independently reachable stations, without adding to the prior nine shelves.
-const stations=e.MUSEUM_ROOM_STATIONS.insect.filter(s=>!s.id.endsWith('-wave11')&&!s.id.endsWith('-wave14'));
+const stations=e.MUSEUM_ROOM_STATIONS.insect.filter(s=>!s.id.endsWith('-wave11')&&!s.id.endsWith('-wave14')&&!s.id.endsWith('-wave15'));
 const newStations=stations.filter(s=>s.id.endsWith('-wave10'));
 assert.deepEqual(newStations.map(s=>[s.id,s.ids.length]),[['rocks-wave10',3],['flowers-wave10',3],['trees-wave10',2]]);
 assert.deepEqual(new Set(newStations.flatMap(s=>s.ids)),new Set(ids));
@@ -134,7 +134,7 @@ for(const p of reachable)for(const [dx,dz] of [[.18,0],[-.18,0],[0,.18],[0,-.18]
  const q=e.museumStep(p,dx,dz,stations),k=posKey(q);if(!visited.has(k)){visited.add(k);reachable.push(q);}
 }
 for(const s of stations)assert(reachable.some(p=>e.museumDistance(p,s)<=1.64),s.id+" reachable");
-for(const id of e.INSECT_IDS.filter(id=>!e.isWave11Insect(id)&&!e.isWave14Insect(id))){
+for(const id of e.INSECT_IDS.filter(id=>!e.isWave11Insect(id)&&!e.isWave14Insect(id)&&!e.isWave15Insect(id))){
  const hints=[0,1,2].map(lang=>e.insectSeasonHint(id,lang));
  if(ids.includes(id)){assert(hints.every(x=>x?.trim()));assert(new Set(hints).size===3);}
  else if(e.INSECT_WAVE_SEVEN_IDS.includes(id)||e.INSECT_WAVE_EIGHT_IDS.includes(id)||e.INSECT_WAVE_NINE_IDS.includes(id))assert(hints.every(x=>x?.trim()));

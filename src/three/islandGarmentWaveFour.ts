@@ -17,9 +17,9 @@ export const tailoredProfiles:Readonly<Record<IslandTailoredCut,Profile>>={
 
 type Swatches={tone:string;lining:string;trim:string};
 type Block=(x:number,y:number,z:number,w:number,h:number,d:number,c:string,turn?:number,round?:number)=>void;
-type Draft={front:Block;back:Block;hem:Block};
+export type IslandTailoredDraft={front:Block;back:Block;hem:Block};
 /** Shape coefficients are relative to the original rig's torso. Every block is anchored either to the torso or pelvis. */
-export function draftTailoredWaveFour(cut:IslandTailoredCut,feature:IslandTailoredFeature,{tone,lining,trim}:Swatches,{front:f,back:b,hem:h}:Draft){
+export function draftTailoredWaveFour(cut:IslandTailoredCut,feature:IslandTailoredFeature,{tone,lining,trim}:Swatches,{front:f,back:b,hem:h}:IslandTailoredDraft){
  switch(cut){
   case 'blouson':
    f(0,-.435,.022,.93,.122,.10,lining,0,.08);

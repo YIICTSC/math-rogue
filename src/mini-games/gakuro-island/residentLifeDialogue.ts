@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_SEVEN} from './islandResidentWaveSeven';
 import {ISLAND_RESIDENT_WAVE_SIX,islandWaveSixReadSubject} from './islandResidentWaveSix';
 import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
 import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
@@ -7,7 +8,7 @@ import {residentDailyScene} from './residentDailyScenes';
 
 // Japanese subtitle, kana subtitle with normal spelling, English subtitle.
 type Line = readonly [ja:string,kana:string,en:string];
-const personalTopics=(npc:(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE|typeof ISLAND_RESIDENT_WAVE_SIX)[number]):readonly [Line,Line]=>
+const personalTopics=(npc:(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE|typeof ISLAND_RESIDENT_WAVE_SIX|typeof ISLAND_RESIDENT_WAVE_SEVEN)[number]):readonly [Line,Line]=>
  [[npc.greet,npc.lines[0][0],npc.lines[0][1]],[npc.chat,npc.lines[1][0],npc.lines[1][1]]];
 const topics = {
 
@@ -99,6 +100,14 @@ const topics = {
   hirune:personalTopics(ISLAND_RESIDENT_WAVE_SIX[5]),
   asabo:personalTopics(ISLAND_RESIDENT_WAVE_SIX[6]),
   tomoru:personalTopics(ISLAND_RESIDENT_WAVE_SIX[7]),
+  chisato:personalTopics(ISLAND_RESIDENT_WAVE_SEVEN[0]),
+  fuuta:personalTopics(ISLAND_RESIDENT_WAVE_SEVEN[1]),
+  itsuha:personalTopics(ISLAND_RESIDENT_WAVE_SEVEN[2]),
+  kureha:personalTopics(ISLAND_RESIDENT_WAVE_SEVEN[3]),
+  naoru:personalTopics(ISLAND_RESIDENT_WAVE_SEVEN[4]),
+  makina:personalTopics(ISLAND_RESIDENT_WAVE_SEVEN[5]),
+  shigure:personalTopics(ISLAND_RESIDENT_WAVE_SEVEN[6]),
+  chidori:personalTopics(ISLAND_RESIDENT_WAVE_SEVEN[7]),
 } satisfies Record<ResidentId,readonly [Line,Line]>;
 
 const seasons = {

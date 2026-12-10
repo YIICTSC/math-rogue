@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_SEVEN} from './islandResidentWaveSeven';
 import {ISLAND_RESIDENT_WAVE_SIX} from './islandResidentWaveSix';
 import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
 import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
@@ -9,7 +10,7 @@ import {residentLifeContext} from './residentLifeContext';
 import {getResidentActivity,selectResidentActivity,type ResidentActivityId} from './residentErrandRecords';
 export type {ResidentErrandRecord} from './residentErrandRecords';
 
-const PERSONAL_ACTIVITIES=new Map<string,(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE|typeof ISLAND_RESIDENT_WAVE_SIX)[number]['activity']>([...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE,...ISLAND_RESIDENT_WAVE_SIX].map(npc=>[npc.id,npc.activity]));
+const PERSONAL_ACTIVITIES=new Map<string,(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE|typeof ISLAND_RESIDENT_WAVE_SIX|typeof ISLAND_RESIDENT_WAVE_SEVEN)[number]['activity']>([...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE,...ISLAND_RESIDENT_WAVE_SIX,...ISLAND_RESIDENT_WAVE_SEVEN].map(npc=>[npc.id,npc.activity]));
 const ERRAND_ITEMS={
   komugi:['flower','wood','shell'],
   yuzuha:['wood','flower','stone'],
@@ -56,6 +57,14 @@ const ERRAND_ITEMS={
   hirune:ISLAND_RESIDENT_WAVE_SIX[5].requests,
   asabo:ISLAND_RESIDENT_WAVE_SIX[6].requests,
   tomoru:ISLAND_RESIDENT_WAVE_SIX[7].requests,
+  chisato:ISLAND_RESIDENT_WAVE_SEVEN[0].requests,
+  fuuta:ISLAND_RESIDENT_WAVE_SEVEN[1].requests,
+  itsuha:ISLAND_RESIDENT_WAVE_SEVEN[2].requests,
+  kureha:ISLAND_RESIDENT_WAVE_SEVEN[3].requests,
+  naoru:ISLAND_RESIDENT_WAVE_SEVEN[4].requests,
+  makina:ISLAND_RESIDENT_WAVE_SEVEN[5].requests,
+  shigure:ISLAND_RESIDENT_WAVE_SEVEN[6].requests,
+  chidori:ISLAND_RESIDENT_WAVE_SEVEN[7].requests,
 } as const;
 export type ErrandItem=(typeof ERRAND_ITEMS)[ResidentId][number];
 export interface ResidentErrand {

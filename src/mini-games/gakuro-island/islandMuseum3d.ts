@@ -1,4 +1,4 @@
-import {FOSSIL_HIGH_SHELF,fossilShelfPose} from './islandFossilShelfTiers';
+import {FOSSIL_HIGH_SHELF,FOSSIL_TOP_SHELF,fossilShelfPose} from './islandFossilShelfTiers';
 import {insectCaseScale} from './islandOriginalInsectModels';
 import {createIslandIndoorAvatar,type IndoorAppearanceOwner} from './islandIndoorAvatar';
 import * as T from 'three';
@@ -191,13 +191,16 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
   if(kind==='fossil'){
    const specimenBase=furniture?.isObject3D ? .453 : .42;
    for(const station of stations)if(station.ids.length>3){
-    const tier=FOSSIL_HIGH_SHELF;
-    const deckY=specimenBase+tier.top-tier.thickness*.5;
-    const feetY=furniture?.isObject3D ? .433 : .336;
-    const supportHeight=deckY-tier.thickness*.5-feetY;
-    box('#a77c62',tier.width,tier.thickness,tier.depth,station.x,deckY,station.z+tier.z,.009);
-    for(const dx of [-.284,.284]){
-     box('#987057',.036,supportHeight,.045,station.x+dx,feetY+supportHeight*.5,station.z+tier.z,.004);
+    const tiers=station.ids.length>6?[FOSSIL_HIGH_SHELF,FOSSIL_TOP_SHELF]:[FOSSIL_HIGH_SHELF];
+    let feetY=furniture?.isObject3D ? .433 : .336;
+    for(const tier of tiers){
+     const deckY=specimenBase+tier.top-tier.thickness*.5;
+     const supportHeight=deckY-tier.thickness*.5-feetY;
+     box('#a77c62',tier.width,tier.thickness,tier.depth,station.x,deckY,station.z+tier.z,.009);
+     for(const dx of [-tier.supportX,tier.supportX]){
+      box('#987057',tier.supportWidth,supportHeight,tier.supportDepth,station.x+dx,feetY+supportHeight*.5,station.z+tier.z,.004);
+     }
+     feetY=specimenBase+tier.top;
     }
    }
    await Promise.all(stations.flatMap(s=>s.ids.map(async (id,index)=>{

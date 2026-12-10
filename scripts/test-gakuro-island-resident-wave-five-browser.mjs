@@ -5,8 +5,9 @@ import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
-const six=process.env.ISLAND_RESIDENT_WAVE==='6';
-const target=six?{id:'tomoru',name:'ともる',kind:'glider',before:42,after:44,days:255,weather:'clear',activity:'eveningShadowMap',item:'wood',coins:36,arrival:'あさぼ.*ともる',words:'木材を二つ立てて、影の向きと長さを絵にしてみよう',kinds:['kingfisher','moose','armadillo-lizard','flamingo','capuchin','sloth','aardvark','glider']}:
+const six=process.env.ISLAND_RESIDENT_WAVE==='6',seven=process.env.ISLAND_RESIDENT_WAVE==='7';
+const target=seven?{id:'chidori',name:'ちどり',kind:'axolotl',before:50,after:52,days:386,weather:'cloudy',activity:'waterRingSketch',item:'stone',coins:36,arrival:'しぐれ.*ちどり',words:'石を二つ並べて、水の輪を描く紙のおもりにしよう',kinds:['puffin','yak','pangolin','secretarybird','tarsier','fennec','tapir','axolotl']}:
+ six?{id:'tomoru',name:'ともる',kind:'glider',before:42,after:44,days:255,weather:'clear',activity:'eveningShadowMap',item:'wood',coins:36,arrival:'あさぼ.*ともる',words:'木材を二つ立てて、影の向きと長さを絵にしてみよう',kinds:['kingfisher','moose','armadillo-lizard','flamingo','capuchin','sloth','aardvark','glider']}:
  {id:'mashiro',name:'ましろ',kind:'lemur',before:34,after:36,days:145,weather:'cloudy',activity:'eveningCloudCards',item:'shell',coins:34,arrival:'つのぎ.*ましろ',words:'貝がら二つをおもりにして、雲の絵を描こう',kinds:['chameleon','snail','pelican','bison','peacock','platypus','rhino','lemur']};
 const output=process.env.QA_OUTPUT?resolve(process.env.QA_OUTPUT):await mkdtemp(join(tmpdir(),'island-resident-wave-five-'));
 await mkdir(output,{recursive:true});
@@ -39,7 +40,7 @@ try{
    return play.apply(this,args);
   };
  });
- const now=Date.parse('2026-04-08T18:15:00+09:00'),page=await context.newPage(),errors=[];
+ const now=Date.parse(seven?'2026-04-08T14:15:00+09:00':'2026-04-08T18:15:00+09:00'),page=await context.newPage(),errors=[];
  page.setDefaultTimeout(70000);page.on('pageerror',e=>errors.push(e.message));
  await page.clock.setFixedTime(now);
  await page.goto(url,{waitUntil:'commit'});
@@ -54,7 +55,7 @@ try{
    const state=e.createIsland({mode:'real',seed:'resident-wave-five-browser-'+i,name:'雲の島',playerName:'みずき'},now-(target.days+55)*86400000);
    state.clockMinutes=Math.floor(now/60000);
    const {day,weather,hour}=e.getConditions(state);
-   if(weather!==target.weather||hour<17||hour>=21||day<target.days)continue;
+   if(weather!==target.weather||(target.id==='chidori'?hour<12||hour>=17:hour<17||hour>=21)||day<target.days)continue;
    state.residentProgression={version:1,founding:'new',playedDays:target.days-1,lastPlayedDay:day-1,residentIds:roster.RESIDENT_IDS.slice(0,target.before)};
    state.inventory={...state.inventory,[target.item]:2};
    const expected=q.playIslandResidentDay(state,day),all=e.getResidents(expected);

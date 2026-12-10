@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_SEVEN} from './islandResidentWaveSeven';
 import {ISLAND_RESIDENT_WAVE_SIX} from './islandResidentWaveSix';
 import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
 import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
@@ -105,7 +106,15 @@ const PERSONAL_ACTIVITIES={
  winterSunSpot:{"kind":"request","item":"flower","quantity":1,"coins":25,"when":{"season":"winter","mood":"tired"},"title":["冬の日なたの目印","A winter sun-spot marker","ふゆの ひなたの めじるし"],"description":["あとで戻れるように、花を一つ目印にしたいな。","Can I use a flower as a marker so I can find this spot later?","あとで もどれる ように、はなを ひとつ めじるしに したいな。"]},
  cloudySandMolds:{"kind":"event","item":"shell","quantity":2,"coins":35,"when":{"weather":"cloudy","mood":"curious"},"title":["くもりの日の砂型作り","Cloudy-day sand molds","くもりの ひの すながたづくり"],"description":["貝がらを二つ使って、砂にどんな形が残るか試そう。","Bring two shells and see what shapes they leave in the sand.","かいがらを ふたつ つかって、すなに どんな かたちが のこるか ためそう。"]},
  eveningShadowMap:{"kind":"event","item":"wood","quantity":2,"coins":36,"when":{"time":"evening","weather":"clear"},"title":["夕方の影地図","Evening shadow map","ゆうがたの かげちず"],"description":["木材を二つ立てて、影の向きと長さを絵にしてみよう。","Bring two pieces of wood to stand up so we can draw the direction and length of their shadows.","もくざいを ふたつ たてて、かげの むきと ながさを えに して みよう。"]},
-} as const satisfies Record<(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE|typeof ISLAND_RESIDENT_WAVE_SIX)[number]['activity'],Activity>;
+ springPierGlints:{"kind":"event","item":"shell","quantity":2,"coins":35,"when":{"season":"spring","time":"morning"},"title":["春の水辺の光の観察","Spring light by the water","はるの みずべの ひかりの かんさつ"],"description":["貝がら二つを端に置いて、その間の光の動きを見よう。","Bring two shells to set down as markers and watch the light between them.","かいがら ふたつを はしに おいて、その あいだの ひかりの うごきを みよう。"]},
+ winterWindRibbon:{"kind":"request","item":"wood","quantity":2,"coins":34,"when":{"season":"winter","mood":"quiet"},"title":["冬の風向きしらべ","Winter wind direction","ふゆの かざむき しらべ"],"description":["木材を二つ使い、ひもが揺れる高さを変えてみよう。","Bring two pieces of wood so we can try a wind ribbon at two heights.","もくざいを ふたつ つかい、ひもが ゆれる たかさを かえて みよう。"]},
+ leafScaleRubbings:{"kind":"event","item":"flower","quantity":2,"coins":34,"when":{"season":"autumn","time":"afternoon"},"title":["秋の葉っぱの重ね模様","Autumn leaf patterns","あきの はっぱの かさねもよう"],"description":["花を二つ並べて、葉も組み合わせて模様にしてみよう。","Bring two flowers and try creating a pattern with leaves among them.","はなを ふたつ ならべて、はも くみあわせて もように して みよう。"]},
+ longShortSteps:{"kind":"request","item":"stone","quantity":2,"coins":31,"when":{"weather":"clear","mood":"curious"},"title":["大きな一歩と小さな一歩","Long and short steps","おおきな いっぽと ちいさな いっぽ"],"description":["石を二つ借りて、二種類の歩幅の端に置いてみたい。","Can I borrow two stones to mark the ends of two step lengths?","いしを ふたつ かりて、ふたしゅるいの ほはばの はしに おいて みたい。"]},
+ tinyContainerShadows:{"kind":"event","item":"shell","quantity":1,"coins":26,"when":{"time":"evening","weather":"cloudy"},"title":["小さな入れ物の影","Tiny container shadows","ちいさな いれものの かげ"],"description":["貝がらを一つ持ってきて。器の中と外で影を比べよう。","Bring a shell and compare its shadow inside and outside a bowl.","かいがらを ひとつ もって きて。うつわの なかと そとで かげを くらべよう。"]},
+ rainWoodSound:{"kind":"event","item":"wood","quantity":2,"coins":33,"when":{"weather":"rain","time":"afternoon"},"title":["雨の日の木箱の音くらべ","Wooden box sounds in the rain","あめの ひの きばこの おとくらべ"],"description":["木材二つを屋根の下へ運んで、雨音にまざる音を比べよう。","Bring two pieces of wood under the roof and compare their sounds against the rain.","もくざい ふたつを やねの したへ はこんで、あまおとに まざる おとを くらべよう。"]},
+ summerCoolBreeze:{"kind":"request","item":"flower","quantity":1,"coins":25,"when":{"season":"summer","mood":"tired"},"title":["涼しい場所の花の目印","Flower marker for a cool spot","すずしい ばしょの はなの めじるし"],"description":["ひと休みできるところを見つけたよ。花を一つ目印にしよう。","I found a cool spot to rest. Bring a flower to mark it.","ひとやすみ できる ところを みつけたよ。はなを ひとつ めじるしに しよう。"]},
+ waterRingSketch:{"kind":"event","item":"stone","quantity":2,"coins":36,"when":{"time":"afternoon","weather":"cloudy"},"title":["二つの水の輪の写生","Sketching two ripples","ふたつの みずの わの しゃせい"],"description":["石を二つ並べて、水の輪を描く紙のおもりにしよう。","Bring two stones to hold down the paper while we sketch the ripples.","いしを ふたつ ならべて、みずの わを かく かみの おもりに しよう。"]},
+} as const satisfies Record<(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE|typeof ISLAND_RESIDENT_WAVE_SIX|typeof ISLAND_RESIDENT_WAVE_SEVEN)[number]['activity'],Activity>;
 const ACTIVITIES={...COMMUNITY_ACTIVITIES,...PERSONAL_ACTIVITIES,...RESIDENT_DAILY_ERRANDS};
 export type ResidentActivityId=keyof typeof ACTIVITIES;
 type PersonalActivityId=keyof typeof PERSONAL_ACTIVITIES;
@@ -115,7 +124,7 @@ export function residentActivityVoiceLine(residentId:string,activity:ResidentAct
   const [ja,english,kana]=fresh.description;
   return {ja,kana,english,reading:fresh.reading??kana.replace(/を/g,'お')};
  }
- const authored=[...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE,...ISLAND_RESIDENT_WAVE_SIX].find(r=>r.id===residentId);
+ const authored=[...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE,...ISLAND_RESIDENT_WAVE_SIX,...ISLAND_RESIDENT_WAVE_SEVEN].find(r=>r.id===residentId);
  if(!authored||authored.activity!==activity)return;
  const [ja,english,kana]=PERSONAL_ACTIVITIES[authored.activity].description;
  return {ja,kana,english,reading:kana.replace(/を/g,'お')};

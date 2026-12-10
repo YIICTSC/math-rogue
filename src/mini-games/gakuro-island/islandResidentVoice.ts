@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_SEVEN} from './islandResidentWaveSeven';
 import {ISLAND_RESIDENT_WAVE_SIX,islandWaveSixReadSubject} from './islandResidentWaveSix';
 import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
 import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
@@ -58,6 +59,14 @@ export const ISLAND_RESIDENT_VOICES:Readonly<Record<ResidentId,ConversationVoice
   hirune:profile(0.92,0,0.74,"calm",0.41),
   asabo:profile(1.07,3,0.71,"warm",0.49),
   tomoru:profile(1.64,1,1.19,"warm",0.67),
+  chisato:profile(1.61,1,1.2,"bouncy",0.85),
+  fuuta:profile(0.81,3,0.73,"calm",0.31),
+  itsuha:profile(1.02,2,0.75,"smooth",0.52),
+  kureha:profile(1.73,0,0.97,"smooth",0.76),
+  naoru:profile(1.52,3,1.21,"bouncy",0.79),
+  makina:profile(1.47,2,0.69,"warm",0.71),
+  shigure:profile(0.94,0,0.70,"calm",0.44),
+  chidori:profile(1.76,1,1.22,"warm",0.68),
 };
 type Line=readonly [kana:string,english:string];
 /** Exact authored readings for Island's scripted lines. Never infer readings for unknown text. */
@@ -76,7 +85,7 @@ const lines=new Map<string,Line>([
  ['そろそろ家に帰るところだよ。また明日、お話ししようね。',['そろそろ いえに かえる ところだよ。また あした、おはなし しようね。','I’m heading home soon. Let’s talk again tomorrow.']],
  ['秋の島には、あたたかい色がいっぱいだね。',['あきの しまには、あたたかい いろが いっぱいだね。','The island is full of warm colors in autumn.']],
 ]);
-for(const npc of [...ISLAND_RESIDENT_WAVE_ONE,...ISLAND_RESIDENT_WAVE_TWO,...ISLAND_RESIDENT_WAVE_THREE,...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE,...ISLAND_RESIDENT_WAVE_SIX]){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
+for(const npc of [...ISLAND_RESIDENT_WAVE_ONE,...ISLAND_RESIDENT_WAVE_TWO,...ISLAND_RESIDENT_WAVE_THREE,...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE,...ISLAND_RESIDENT_WAVE_SIX,...ISLAND_RESIDENT_WAVE_SEVEN]){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
 export type IslandVoiceSpeaker={id:string;dialogue:string;activity?:ResidentActivityId;life?:Readonly<{seed:string;context:ResidentLifeContext}>};
 export function islandResidentVoiceLine(speaker:IslandVoiceSpeaker){
  if(!Object.hasOwn(ISLAND_RESIDENT_VOICES,speaker.id))return;

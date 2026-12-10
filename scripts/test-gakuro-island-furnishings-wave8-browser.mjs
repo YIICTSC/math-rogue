@@ -6,8 +6,10 @@ import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
-const wave=['9','10','11','12','13'].includes(process.env.FURNITURE_WAVE)?process.env.FURNITURE_WAVE:'8';
-const variants=wave==='13'?[
+const wave=['9','10','11','12','13','14'].includes(process.env.FURNITURE_WAVE)?process.env.FURNITURE_WAVE:'8';
+const variants=wave==='14'?[
+ ['studioMiniatureSet',148,1,1],['lodgeWaterfallGauge',149,3,1],['marketBreadCooler',129,1,3],
+]:wave==='13'?[
  ['magicDragonNest',153,1,1],['orbitalLiquidLab',158,3,1],['fairCandyFloss',145,1,3],
 ]:wave==='12'?[
  ['coastalLensPedestal',147,1,1],['schoolWindTunnel',149,3,1],['retroCashRegister',143,1,3],

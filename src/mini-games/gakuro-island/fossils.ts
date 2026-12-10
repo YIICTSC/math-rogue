@@ -2,7 +2,7 @@ import {isIslandChannelTile} from './islandChannel';
 import {isIslandHighlandRampAccess} from './islandHighlandRamp';
 import {isIslandHighlandTile} from './islandHighlandTopology';
 import {canWalk,getConditions,getIslandForState,islandHomeReservedCells,type IslandPoint,type IslandState,type IslandWorld} from './engine';
-import {FOSSIL_IDS,FOSSIL_WAVE_TEN_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
+import {FOSSIL_IDS,FOSSIL_WAVE_TEN_IDS,FOSSIL_WAVE_ELEVEN_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
 import {farmPlots} from './farm';
 import {isIslandOutdoorOccupied} from './islandOutdoorTopology';
 import {isIslandPondTile} from './islandPondTopology';
@@ -13,7 +13,7 @@ export interface FossilSite extends IslandPoint {id:string;available:boolean}
 type DigResult={state:IslandState;code:'need-shovel'|'too-far'|'already-dug'|'full'|'dug';site?:FossilSite};
 type IdentifyResult={state:IslandState;code:'need-hall'|'no-fossil'|'full'|'identified';fossil?:FossilId};
 
-const legacyFossilIds=FOSSIL_IDS.filter(id=>!FOSSIL_WAVE_TEN_IDS.some(n=>id===n));
+const legacyFossilIds=FOSSIL_IDS.filter(id=>![...FOSSIL_WAVE_TEN_IDS,...FOSSIL_WAVE_ELEVEN_IDS].some(n=>id===n));
 const directions=[[0,-1],[1,0],[0,1],[-1,0]] as const;
 const key=(a:IslandPoint)=>a.x+','+a.z;
 const distance=(a:IslandPoint,b:IslandPoint)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
@@ -75,7 +75,8 @@ export function digFossil(state:IslandState,id?:string):DigResult {
   const {day}=getConditions(state);
   const castKey=state.seed+':fossil:'+day+':'+site.id;
   // Preserve the legacy choice for most uncollected sites, without remapping saved queues.
-  const pool=hash(castKey+':layer')%7===0?FOSSIL_WAVE_TEN_IDS:legacyFossilIds;
+  const pool=hash(castKey+':layer')%7===0?FOSSIL_WAVE_TEN_IDS:
+    hash(castKey+':stratum-eleven')%8===0?FOSSIL_WAVE_ELEVEN_IDS:legacyFossilIds;
   const fossil=pool[hash(castKey)%pool.length];
   const fossilDays=Object.fromEntries(Object.entries(state.fossilDays).filter(([,value])=>value===day));
   return {state:{...state,inventory:{...state.inventory,[UNASSESSED_FOSSIL]:state.inventory[UNASSESSED_FOSSIL]+1},

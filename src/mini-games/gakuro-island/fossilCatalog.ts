@@ -43,6 +43,12 @@ export const FOSSIL_CATALOG={
   'fossil-maple-samara':{names:['カエデの翼のある実の化石','Maple winged-fruit fossil','カエデの つばさの ある みの かせき'],price:104,color:'#a57648'},
   'fossil-beetle-elytra':{names:['甲虫の硬い羽の化石','Fossil beetle wing covers','こうちゅうの かたい はねの かせき'],price:128,color:'#927358'},
   'fossil-arthropod-trackway':{names:['節足動物の足跡の化石','Arthropod trackway fossil','せっそくどうぶつの あしあとの かせき'],price:118,color:'#a58a72'},
+  'fossil-hyolith':{names:['ハイオリスの化石','Hyolith fossil','ハイオリスの かせき'],price:111,color:'#b49171'},
+  'fossil-glass-sponge':{names:['網目のカイメンの化石','Fossil glass sponge','あみめの カイメンの かせき'],price:120,color:'#b69a6f'},
+  'fossil-placoderm-shield':{names:['板皮魚の頭のよろい','Placoderm head shield','ばんぴぎょの あたまの よろい'],price:141,color:'#bf9b7f'},
+  'fossil-cooksonia':{names:['クックソニアの化石','Cooksonia fossil','クックソニアの かせき'],price:106,color:'#8b714b'},
+  'fossil-turtle-shell-seam':{names:['古代のカメの甲羅の化石','Fossil turtle shell fragment','こだいの カメの こうらの かせき'],price:117,color:'#b69b74'},
+  'fossil-pterosaur-wing-digit':{names:['翼竜の翼の指の化石','Pterosaur wing-finger fossil','よくりゅうの つばさの ゆびの かせき'],price:149,color:'#d2b68a'},
 } as const;
 export type FossilId=keyof typeof FOSSIL_CATALOG;
 export const FOSSIL_IDS=Object.keys(FOSSIL_CATALOG) as FossilId[];
@@ -54,3 +60,5 @@ export const FOSSIL_WAVE_NINE_IDS=['fossil-brittle-star','fossil-fish-otolith','
 export type FossilWaveNineId=typeof FOSSIL_WAVE_NINE_IDS[number];
 export const FOSSIL_WAVE_TEN_IDS=['fossil-graptolite','fossil-scaphopod','fossil-horn-coral','fossil-maple-samara','fossil-beetle-elytra','fossil-arthropod-trackway'] as const satisfies readonly FossilId[];
 export type FossilWaveTenId=typeof FOSSIL_WAVE_TEN_IDS[number];
+export const FOSSIL_WAVE_ELEVEN_IDS=['fossil-hyolith','fossil-glass-sponge','fossil-placoderm-shield','fossil-cooksonia','fossil-turtle-shell-seam','fossil-pterosaur-wing-digit'] as const satisfies readonly FossilId[];
+export type FossilWaveElevenId=typeof FOSSIL_WAVE_ELEVEN_IDS[number];

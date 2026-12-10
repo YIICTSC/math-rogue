@@ -24,7 +24,7 @@ try{
  const ids=m.ISLAND_RESIDENT_WAVE_SIX?.map(n=>n.id)??[];
  const olds=['komugi','yuzuha','mameta','shion','shizuku','natsume','kokage','azuki','takumi','mizuame','komore','chokora','sango','kinari','suzuna','tsumugi','akane','rakka','kirari','kohaku','tsubame','sumire','hotaru','ito','kanata','wakaba','koyomi','tsugumi','iroha','uzune','minamo','ibuki','kasane','tsuzura','tsunogi','mashiro'];
  if(!baseline){
- assert.deepEqual(m.RESIDENT_IDS,[...olds,...ids]);
+ assert.deepEqual(m.RESIDENT_IDS.slice(0,olds.length+ids.length),[...olds,...ids]);
  assert.equal(new Set(m.ISLAND_RESIDENT_WAVE_SIX.map(n=>n.hours.join())).size,8);
  assert.equal(new Set(m.ISLAND_RESIDENT_WAVE_SIX.map(n=>n.likes.join())).size,8);
  const make=seed=>m.createIslandWithFacilityPlan({seed,name:'島',playerName:'検査員',mode:'play'},0);

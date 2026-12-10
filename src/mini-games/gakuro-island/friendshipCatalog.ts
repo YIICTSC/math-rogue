@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_SEVEN} from './islandResidentWaveSeven';
 import {ISLAND_RESIDENT_WAVE_SIX} from './islandResidentWaveSix';
 import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
 import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
@@ -49,6 +50,14 @@ export const RESIDENT_LIKES={
   hirune:ISLAND_RESIDENT_WAVE_SIX[5].likes,
   asabo:ISLAND_RESIDENT_WAVE_SIX[6].likes,
   tomoru:ISLAND_RESIDENT_WAVE_SIX[7].likes,
+  chisato:ISLAND_RESIDENT_WAVE_SEVEN[0].likes,
+  fuuta:ISLAND_RESIDENT_WAVE_SEVEN[1].likes,
+  itsuha:ISLAND_RESIDENT_WAVE_SEVEN[2].likes,
+  kureha:ISLAND_RESIDENT_WAVE_SEVEN[3].likes,
+  naoru:ISLAND_RESIDENT_WAVE_SEVEN[4].likes,
+  makina:ISLAND_RESIDENT_WAVE_SEVEN[5].likes,
+  shigure:ISLAND_RESIDENT_WAVE_SEVEN[6].likes,
+  chidori:ISLAND_RESIDENT_WAVE_SEVEN[7].likes,
 } as const satisfies Record<string,readonly Item[]>;
 export type ResidentId=keyof typeof RESIDENT_LIKES;
 export const RESIDENT_IDS=Object.keys(RESIDENT_LIKES) as ResidentId[];

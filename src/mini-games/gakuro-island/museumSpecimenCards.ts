@@ -1,3 +1,4 @@
+import {FOSSIL_WAVE11_OBSERVATIONS} from './islandFossilWave11Cards';
 import {FOSSIL_WAVE10_OBSERVATIONS} from './islandFossilWave10Cards';
 import {FOSSIL_WAVE9_OBSERVATIONS} from './islandFossilWave9Cards';
 import type {ExhibitId,LocalizedLabel} from './museumHabitatLayouts';
@@ -48,6 +49,14 @@ const CARDS={
  islandMantidfly:[["かま形の前脚と網目の翅","Grasping forelegs and net-veined wings","かまがたの まえあしと あみめの はね"],["折れ曲がった前脚と網目模様の翅を、一つの体で見てみよう。","Look for the bent grasping forelegs and net-like markings on the wings of the same insect.","おれまがった まえあしと、あみめの はねを いっしょに みよう。"]],
  islandCottonyScale:[["白い筋のある卵の袋","Ridged white egg sac","しろい すじの ある たまごの ふくろ"],["小さな体の後ろにある、白い筋が並んだ卵の袋を見つけよう。","Find the white, ridged egg sac behind the small body.","ちいさな からだの うしろに、しろい すじの ふくろが あるよ。"]],
  islandDobsonfly:[["大あごと背に重なる細長い翅","Mandibles and long overlapping wings","おおあごと せなかに かさなる はね"],["頭の前で左右に伸びるあごと、背中に重なる長い翅を比べよう。","Compare the paired jaws in front of the head with the long, overlapping wings.","あたまの まえの あごと、せなかの ながい はねを みくらべよう。"]],
+ islandShoreBug:[["岩色の翅と薄い模様","Stone-coloured wings and pale marks","いわいろの はねと うすい もよう"],["岩に似た翅の上に散った、明るい細かな斑点を探そう。","Find the pale scattered spots on the stone-coloured wings.","いわに にた はねの、あかるい てんを さがそう。"]],
+ islandWaterScorpion:[["長い呼吸管と折れた前脚","Long breathing tube and bent forelegs","ながい こきゅうかんと おれた まえあし"],["体の後ろに伸びる呼吸管と、前に伸びる脚を見分けよう。","Tell the breathing tube extending from the back from the legs at the front.","うしろに のびる くだと、まえの あしを みわけよう。"]],
+ islandWaterPenny:[["丸い円盤に沿った体の節","Body segments around a round disk","まるい いたに そった からだの ふし"],["水底の石に張り付くような、平たい体の輪郭を見よう。","Trace the flattened body that looks suited to clinging to submerged stones.","みずの そこの いしに つきそうな、たいらな からだを みよう。"]],
+ islandPaperWasp:[["細い腰と長い後脚","A narrow waist and long hind legs","ほそい こしと ながい うしろあし"],["体のくびれから伸びる腹と、後ろへ長く伸びる脚を比べよう。","Compare the abdomen behind the waist with the long trailing feet.","くびれの うしろの おなかと、ながく のびる あしを くらべよう。"]],
+ islandVineHawkLarva:[["列になった目玉模様と尾の角","A row of eyespots and tail horn","ならんだ めの もようと おの つの"],["体の横で丸い模様をたどり、尾の先の角を見つけよう。","Follow the round marks on the side to the horn at the tail.","よこの まるい もようを たどり、おの つのを さがそう。"]],
+ islandWoolCarder:[["腹の縁の黄斑と植物の綿毛","Yellow side marks and a tuft of plant fibers","おなかの きいろい てんと わたげ"],["腹の左右の黄斑と、脚のそばの綿毛を見比べよう。","Compare the yellow marks along each side with the fibers beside its legs.","おなかの きいろい てんと、あしの そばの わたげを みよう。"]],
+ islandBarklouse:[["丸い頭と屋根形に閉じた翅","Round head and wings held like a roof","まるい あたまと やねの ような はね"],["正面と横から、頭の丸みと背の翅の傾きを比べよう。","Compare the rounded head and the slope of the wings from the front and side.","まえと よこから、あたまと はねの かたちを くらべよう。"]],
+ islandClickBeetle:[["尖った胸の角と細い背","Pointed thorax corners and straight wing covers","とがった むねの かどと ほそい せなか"],["胸の後ろで左右に尖った角と、細長い背の境目を探そう。","Look for the two pointed corners behind the thorax and the joining line of the wing covers.","むねの うしろの かどと、ほそい せの さかいめを さがそう。"]],
  ...FISH_WAVE9_OBSERVATIONS,
  ...FISH_WAVE10_OBSERVATIONS,
  ...FISH_WAVE11_OBSERVATIONS,
@@ -59,6 +68,7 @@ const CARDS={
  ...FOSSIL_WAVE8_OBSERVATIONS,
  ...FOSSIL_WAVE9_OBSERVATIONS,
  ...FOSSIL_WAVE10_OBSERVATIONS,
+ ...FOSSIL_WAVE11_OBSERVATIONS,
  "fossil-ammonite":[["渦巻きの殻","A spiral shell","うずまきの から"],["殻の中心から外へ線をたどろう。","Trace the shell from its center outwards.","からの まんなかから そとへ、せんを たどろう。"]],
  "fossil-trilobite":[["横に並ぶ節","Crosswise segments","よこに ならぶ ふし"],["背の中央と左右に分かれた形も比べてみよう。","Compare the middle of its back with the shapes on the two sides.","せなかの まんなかと、ひだりと みぎの かたちを くらべよう。"]],
  "fossil-shark-tooth":[["とがった歯の先","The pointed tip of a tooth","とがった はの さき"],["先と根元の幅を比べてみよう。","Compare the width at the tip and at the base.","さきと ねもとの はばを くらべよう。"]],
