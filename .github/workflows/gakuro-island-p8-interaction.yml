@@ -1,7 +1,7 @@
 name: Gakuro Island field interaction
 on:
   push:
-    branches: ['codex/gakuro-island-p8-interaction', 'codex/gakuro-island-next-foundation', main]
+    branches: ['codex/gakuro-island-p8-interaction', 'codex/gakuro-island-next-foundation', main, 'codex/gakuro-island-next-catalog-release']
     paths:
       - 'src/mini-games/gakuro-island/**'
       - 'scripts/fixtures/gakuro-island-field-tools.tsx'

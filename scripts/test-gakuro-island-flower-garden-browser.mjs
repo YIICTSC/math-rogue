@@ -62,6 +62,9 @@ try{
     await act(picker.getByRole('button',{name:spec.start}));
     await act(page.getByRole('button',{name:spec.resume}));
     await act(page.getByRole('button',{name:spec.work,exact:true}));
+    const life=page.locator('[data-island-service=life]').filter({visible:true});
+    await life.or(page.locator('[data-island-open-flower]')).first().waitFor();
+    if(await life.count())await act(life);
     await act(page.locator('[data-island-open-flower]'));
     await checkCivicView(garden,'garden',hero,wear);
    };
