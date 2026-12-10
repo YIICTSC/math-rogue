@@ -168,7 +168,7 @@ try{
      await room.locator('[data-clothes-results="0"]').waitFor();
      assert.equal(await room.getAttribute('data-clothes-pose'),beforeSearch,'typing search cannot move player');
     }
-    const query=q.lang==='ja'&&!process.env.CLOTHES_WAVE_27_A?'シンゴウガカリ':localized;
+    const query=q.lang==='ja'&&!process.env.CLOTHES_WAVE_27_A?'スモック':localized;
     await search.fill(query);
     assert((await choices.count())<total);
     if(q.lang==='en')assert.equal(await room.locator('[data-clothes-results]').innerText(),'1 item');
