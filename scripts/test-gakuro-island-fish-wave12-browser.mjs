@@ -50,7 +50,22 @@ try{
    const aft=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
    const room=page.locator('[data-island-museum]'),enterDoor=page.locator('[data-island-facility-entry=facility-museum]');
    const render=room.locator('[data-museum-renderer=webgl]');
-   const choose=async(i,id)=>{await room.locator('.island-museum-rooms button').nth(i).press('Enter');await room.and(page.locator('[data-museum-room='+id+']')).waitFor();};
+   let stage='enter island';
+   const firstFrame=()=>render.and(room.locator('[data-museum-motion-state]')).locator('canvas').waitFor();
+   const choose=async()=>{
+    stage='entry gallery first WebGL frame';
+    await room.and(page.locator('[data-museum-room=fossil][data-museum-mode=walk]')).waitFor({state:'visible'});
+    await firstFrame();
+    const priorCanvas=await render.locator('canvas').elementHandle();
+    stage='open aquarium with real pointer';
+    const aquarium=room.getByRole('button',{name:'魚の水族館',exact:true});
+    await aquarium.click({noWaitAfter:true});
+    await room.and(page.locator('[data-museum-room=fish][data-museum-mode=walk]')).waitFor();
+    await page.waitForFunction(old=>!old.isConnected,priorCanvas);
+    stage='aquarium first WebGL frame';
+    await firstFrame();
+    assert.equal(await aquarium.getAttribute('aria-pressed'),'true');
+   };
    async function enter(reload=false){
     if(reload)await page.reload({waitUntil:'commit'});
     await page.locator('[data-mini-game-id=GAKURO_ISLAND]').press('Enter');
@@ -63,7 +78,9 @@ try{
     await page.keyboard.down(key);try{await stop();}finally{await page.keyboard.up(key);}
    }
 
+   try{
    await enter();
+   stage='two actual river catches';
    assert.equal(await f.getAttribute('data-island-position'),'17,14');
    async function catchWith(waitRoll,fish,id){
     const cast=page.getByRole('button',{name:'つりをする',exact:true});
@@ -94,8 +111,10 @@ try{
    }
    const old=await catchWith(.929,'メダカ',sample.ordinaryId);assert.equal(old.energy,16);
    const caught=await catchWith(.97,'ウグイ','islandJapaneseDace');assert.equal(caught.energy,15);
-   await walkToIslandFacility(page,'facility-museum');await enterDoor.waitFor();await act(enterDoor);
-   await choose(1,'fish');await render.waitFor();
+   stage='walk into museum';
+   await walkToIslandFacility(page,'facility-museum');await enterDoor.waitFor();await enterDoor.click({noWaitAfter:true});
+   await choose();
+   stage='aquarium donations and inspections';
    assert.equal(await room.locator('[data-museum-exhibit]').count(),70);
 
    const button=name=>room.getByRole('button',{name,exact:true});
@@ -125,14 +144,24 @@ try{
     await button('展示室に戻る').press('Enter');
    }
    // Re-enter the game from the launcher through the public resume flow.
-   await enter(true);
+   stage='reload Island save';await enter(true);
    const saved=await aft();
    for(const id of taxa){assert.equal(saved.fishDonations[id],true);assert.equal(saved.inventory[id],0);}
    assert.equal(saved.fishLog.islandJapaneseDace,1);assert.equal(saved.fishLog.medaka,1);assert.equal(saved.inventory.medaka,1);
    assert.equal(saved.coins,103);assert.equal(saved.energy,expectedEnergy);
-   await enterDoor.waitFor();await act(enterDoor);await choose(1,'fish');
+   await enterDoor.waitFor();await enterDoor.click({noWaitAfter:true});await choose();
+   stage='verify displayed donations after reload';
    for(const id of taxa)await room.locator('[data-museum-exhibit='+id+'][data-placed=true]').waitFor({state:'attached'});
    assert.deepEqual(errors,[]);
    console.log('PASS Wave12 aquarium: unchanged ordinary medaka, connected-water dace with the same species roll, two donations and new tanks, real WebGL side/top, persistent on reload; '+output);
+   }catch(error){
+    const diagnostic=await Promise.race([page.evaluate(()=>{
+     const museum=document.querySelector('[data-island-museum]'),canvas=museum?.querySelector('[data-museum-renderer]');
+     return {room:museum?.getAttribute('data-museum-room'),mode:museum?.getAttribute('data-museum-mode'),renderer:canvas?.getAttribute('data-museum-renderer'),renderFrame:canvas?.getAttribute('data-museum-motion-state'),pressed:museum?.querySelector('.island-museum-rooms [aria-pressed=true]')?.textContent};
+    }).catch(()=>null),new Promise(resolve=>{const timer=setTimeout(()=>resolve('renderer unresponsive'),3500);timer.unref();})]);
+    console.error('Wave12 failed at '+stage+':',diagnostic,errors);
+    await page.screenshot({path:join(output,'wave12-failed.png'),timeout:7500}).catch(()=>{});
+    throw error;
+   }
   }finally{await context.close();}
 }finally{await browser?.close();await vite?.close();}

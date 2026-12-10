@@ -120,5 +120,5 @@ try{
   await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('PASS JA desktop 3D, EN portrait and HI landscape low-quality touch: actual home, 104 catalog options, apply two, full reload/reopen, inventory unchanged '+output);
+ console.log('PASS JA desktop 3D, EN portrait and HI landscape low-quality touch: actual home, 120 catalog options, apply two, full reload/reopen, inventory unchanged '+output);
 }finally{await browser?.close();await vite?.close();}

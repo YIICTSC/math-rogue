@@ -80,8 +80,8 @@ try{
   await canvas.waitFor();
   assert.equal(await canvas.count(),1);
   const first=digest(await canvas.screenshot({timeout:18000}));
-  await click(page.locator('[data-island-item-set-angle=2]'));
-  await model.and(page.locator('[data-island-item-angle=2]')).waitFor();
+  await click(page.locator('[data-island-item-set-angle="2"]'));
+  await model.and(page.locator('[data-island-item-angle="2"]')).waitFor();
   let rendered=first;
   for(let i=0;i<6&&rendered===first;i++){
    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
