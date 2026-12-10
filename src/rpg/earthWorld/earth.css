@@ -73,6 +73,7 @@
 .rpg-map-container[data-earth-driving=true] .rpg-map-actions > :not(.earth-road-vehicle-actions) { display:none; }
 .rpg-map-container[data-earth-driving=true] .earth-road-vehicle-actions { flex-wrap:wrap;overflow:visible;pointer-events:auto; }
 .rpg-map-container[data-earth-driving=true] .rpg-world-controls { padding-bottom:78px; }
+.rpg-root .rpg-map-container[data-earth-driving=true] .rpg-camera-controls { translate:0 -36px; }
 .earth-road-pedals {
  position:absolute;z-index:12;right:calc(var(--rpg-safe-right,0px) + 12px);
  bottom:calc(var(--rpg-dock-height,0px) + 10px);display:grid;justify-items:end;gap:4px;pointer-events:none;

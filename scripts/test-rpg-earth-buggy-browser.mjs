@@ -72,6 +72,14 @@ try {
     assert(result.x>=9.5&&result.z===from.z,'Actual 2D key route enters grass');
     assert.equal(await speed.getAttribute('data-limit-kmh'),'29');
     assert.equal(await page.evaluate(()=>window.buggyRoom.world.players.local.position3D.surface2D),true);
+    const gas=await page.getByTestId('earth-road-pedal-accelerator').boundingBox();assert(gas);
+    await page.mouse.move(gas.x+gas.width*.5,gas.y+gas.height*.5);
+    await page.mouse.down();
+    try{await page.waitForFunction(x=>window.buggyRoom.world.roadVehicle.x>x+.2,result.x);}
+    finally{await page.mouse.up();}
+    await page.waitForFunction(()=>document.querySelector('[data-testid=earth-road-speed]').dataset.speedKmh==='0');
+    assert.equal(await page.evaluate(()=>window.buggyRoom.world.players.local.position3D.surface2D),true);
+
     if(out)await page.screenshot({path:join(out,'earth-buggy-2d.png')});
    }else if(mode==='touch'){
     const stick=page.getByRole('button',{name:'バーチャルスティック'}),r=await stick.boundingBox();assert(r);
@@ -80,6 +88,10 @@ try {
     const gas=await page.getByTestId('earth-road-pedal-accelerator').boundingBox();
     const brake=await page.getByTestId('earth-road-pedal-brake').boundingBox();assert(brake&&gas);
     assert(gas.x>viewport.width/2&&gas.y>viewport.height/2&&gas.x+gas.width<=viewport.width);
+    const camera=page.getByRole('button',{name:'視点を水平に戻す',exact:true});
+    const cameraBox=await camera.boundingBox();assert(cameraBox);
+    assert(cameraBox.y+cameraBox.height<=Math.min(brake.y,gas.y),'camera reset is above both pedals');
+    assert(await camera.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
     const throttle={x:gas.x+gas.width*.5,y:gas.y+gas.height*.5,id:1};
     const beforeVertical=await car();
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:steeringX,y:steeringY,id:3}]});
