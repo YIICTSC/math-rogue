@@ -33,6 +33,7 @@ export function createRoadBuggyBodyGeometry(){
  const {length,height}=EARTH_BUGGY_DIMENSIONS,seat=EARTH_BUGGY_DRIVER_SEAT;
  const roof=height-.037;
  box(0,.425,0,1.17,.21,2.78,dark);
+ box(0,.541,-.235,1.208,.062,.98,dark); // enclosed cockpit floor and footwell
  box(0,.515,-.78,1.19,.17,1.18,teal);
  box(0,.664,-1.14,1.09,.218,.60,gold);
  box(0,.834,-.858,1.168,.105,.33,gold);

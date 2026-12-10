@@ -37,6 +37,7 @@ import {createConstructionGeometry,orientVoxel,voxelMaterial} from './voxelRende
 import { TransportModels } from './transportRendering';
 import {EarthNightLighting} from './earthWorld/earthNightLighting';
 import {RoadCarModel} from './earthWorld/roadCarRendering';
+import {EarthRoadTraffic} from './earthWorld/earthRoadTraffic';
 import {roadCarHidesRider,roadCarParkedStand} from './earthWorld/roadCarModel';
 import {roadVehiclePose} from './earthWorld/roadVehicle';
 import { CAVERNS, cavernCache, cavernEntrance, cavernWater, currentCavern } from './subsurface';
@@ -214,6 +215,7 @@ export default function WorldScene3D(props: SceneProps) {
     const machineryEffects=new MachineryEffects(scene,construction.cart);
     const transportModels=new TransportModels(scene, count=>{renderer.domElement.dataset.rpgTransportModels=String(count);});
     const roadCarModel=new RoadCarModel(scene);
+    let earthTraffic:EarthRoadTraffic|undefined;
     const earthLighting=props.world.earthProject?new EarthNightLighting(scene,profile.low):undefined;
     let earthLightKey='';
     const creatures=new CreatureModels(scene,profile.low);
@@ -1296,6 +1298,18 @@ export default function WorldScene3D(props: SceneProps) {
         const carDrawn=roadCarModel.update(w,focusPoint,roadNow,options.current.reducedMotion,
           (thirdRef.current&&latest.current.presentation!=='conversation')||cinematic?undefined:a.id);
         renderer.domElement.dataset.earthRoadCar=String(carDrawn);
+        if(w.earthProject){
+          earthTraffic??=new EarthRoadTraffic(scene);
+          const traffic=earthTraffic.update(w,{x:focusPoint.x,y:playerHeight(w,a),z:focusPoint.z},dt,profile.low);
+          renderer.domElement.dataset.earthTraffic=String(traffic.count);
+          renderer.domElement.dataset.earthTrafficTypes=traffic.types;
+          renderer.domElement.dataset.earthTrafficSide=traffic.side??'';
+        }else if(earthTraffic){
+          earthTraffic.dispose();earthTraffic=undefined;
+          delete renderer.domElement.dataset.earthTraffic;
+          delete renderer.domElement.dataset.earthTrafficTypes;
+          delete renderer.domElement.dataset.earthTrafficSide;
+        }
         if(carDrawn)headlightPose=roadRider;
         if(carDrawn&&w.roadVehicle?.kind==='buggy'){
           renderer.domElement.dataset.earthBuggyDriver=roadCarModel.driverStatus;
@@ -1600,7 +1614,7 @@ export default function WorldScene3D(props: SceneProps) {
       raceMarkers?.dispose();
       machineryEffects.dispose();
       transportModels.dispose();
-      roadCarModel.dispose();earthLighting?.dispose();
+      roadCarModel.dispose();earthTraffic?.dispose();earthLighting?.dispose();
       creatures.dispose();
       gakuroids.dispose();
       labTargets.dispose();targetMaterial.dispose();targetShape.dispose();buildEdges.dispose();buildLine.dispose();

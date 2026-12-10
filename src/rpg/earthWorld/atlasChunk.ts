@@ -3,6 +3,7 @@ import { MISSING_HEIGHT, type ElevationResult } from './rasterAtlas';
 import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
 import {earthKnownPyramid,earthPyramidHeight,recordKhufuLegacyRoof,recordKhufuMasonry,isKhufuMasonry,type EarthPyramidProfile} from './atlasHeritage';
+import {rememberEarthTrafficRoads} from './earthRoadTrafficSource';
 import {GroundPaint,mappedGroundPaint,mappedGroundColor} from './groundPaint';
 import {earthExpresswayCanopy} from './expresswayCanopy';
 import {earthExpresswaySurface,type EarthGradeProbe} from './expresswaySurface';
@@ -591,6 +592,7 @@ export async function generateEarthChunk(
     }
     chunk.walls[i] = (edge ? EarthWalls.edge : 0) | (entry ? EarthWalls.entry : 0);
   }
+  rememberEarthTrafficRoads(chunk,shapes,roadWidth);
   return chunk;
 }
 

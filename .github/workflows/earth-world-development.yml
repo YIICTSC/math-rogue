@@ -44,6 +44,7 @@ jobs:
           node scripts/test-rpg-earth-schematic.mjs
           node scripts/test-rpg-earth-places.mjs
       - run: node scripts/test-rpg-earth-local.mjs
+      - run: node scripts/test-rpg-earth-road-traffic.mjs
       - run: node scripts/test-rpg-earth-learning-energy.mjs
       - run: node scripts/test-rpg-gather-energy.mjs
       - run: node scripts/test-rpg-earth-atlas.mjs

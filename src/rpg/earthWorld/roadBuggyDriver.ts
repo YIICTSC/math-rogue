@@ -47,6 +47,8 @@ export class RoadBuggyDriver {
   if(!this.root.visible)return 'hidden' as const;
   if(this.driver.ready&&!this.fitted){
    this.driver.update(0,'Idle',true);
+   // A higher bucket-seat bend keeps the driver's shoes in the footwell.
+   for(const side of ['L','R']){this.driver.pose('thigh.'+side,-1.24);this.driver.pose('shin.'+side,1.7);}
    const pelvis=this.driver.root.getObjectByName('pelvis');
    if(pelvis){
     this.root.updateWorldMatrix(true,false);
