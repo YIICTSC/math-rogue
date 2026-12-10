@@ -37,7 +37,7 @@ import {createConstructionGeometry,orientVoxel,voxelMaterial} from './voxelRende
 import { TransportModels } from './transportRendering';
 import {EarthNightLighting} from './earthWorld/earthNightLighting';
 import {RoadCarModel} from './earthWorld/roadCarRendering';
-import {roadCarHidesRider} from './earthWorld/roadCarModel';
+import {roadCarHidesRider,roadCarParkedStand} from './earthWorld/roadCarModel';
 import {roadVehiclePose} from './earthWorld/roadVehicle';
 import { CAVERNS, cavernCache, cavernEntrance, cavernWater, currentCavern } from './subsurface';
 import { isSign } from './buildingPhysics';
@@ -1438,8 +1438,9 @@ export default function WorldScene3D(props: SceneProps) {
           :distance>.008&&!relocate?Math.atan2(stepX,stepZ)
           :moving?avatar.root.rotation.y:Math.atan2(direction.x,direction.z);
         avatar.root.rotation.y+=shortestTurn(avatar.root.rotation.y,facing)*(relocate?1:smooth);
-        const feet=new THREE.Vector3(focus.x,playerHeight(w,a),focus.z);
-        if(relocate)avatar.root.position.copy(feet);
+        const standing=roadCarParkedStand(w,a.id,selfPoint);
+        const feet=new THREE.Vector3(standing?.x??focus.x,standing?.y??playerHeight(w,a),standing?.z??focus.z);
+        if(relocate||standing)avatar.root.position.copy(feet);
         else avatar.root.position.lerp(feet,smooth);
         actorReady=true;
         avatar.root.visible=(third||!!cinematic)&&camera.position.distanceTo(focus)>1.6&&!a.life?.indoors&&!roadCarHidesRider(w,a.id);

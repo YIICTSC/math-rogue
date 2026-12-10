@@ -99,20 +99,20 @@ try{
  const speed=R.roadVehicleSpeedDisplay(clone),values=[];
  const off=speed.subscribe(()=>values.push(speed.read()));
  assert.equal(speed.read(),0);
- advance(52040,1160);
- assert.equal(speed.read(),49,'13.5 m/s rounds to 49 km/h on the HUD');
+ advance(52040,1320);
+ assert.equal(speed.read(),60,'The actual local-road pace is 60 km/h');
  const full=rapid.x;
- advance(53240,400);
- assert(rapid.x-full>=5.39,'On a clear straight the car truly travels at the higher speed');
+ advance(53400,400);
+ assert(rapid.x-full>=6.65,'On a clear straight the car truly travels at the higher speed');
  w.voxels.edits['31,42,24']='brick';
- advance(53680,1350);
+ advance(53840,1170);
  assert(rapid.x<31&&rapid.x>=30,'Full-speed swept movement cannot tunnel through a wall');
  assert.equal(speed.read(),0,'A sustained throttle at a wall does not claim forward speed');
  advance(55075,340,-1);
  assert(speed.read()<0,'Reverse speed is signed');
  R.stopRoadVehicleDrive(rapid);
  assert.equal(speed.read(),0,'Stop/blur clears even an unchanged presentation snapshot');
- assert(values.some(v=>v===49)&&values.some(v=>v<0)&&values.at(-1)===0);
+ assert(values.some(v=>v===60)&&values.some(v=>v<0)&&values.at(-1)===0);
  off();
  assert(!JSON.stringify(rapid).includes('speed'),'Car speed is never in a world save');
  for(const steer of [-1,0,1]){
@@ -121,7 +121,7 @@ try{
  }
  let v=0,distance=0;
  for(let frame=0;frame<240;frame++)v=P.roadVehiclePhysics(v,0,1,0,false,P.MAX_ROAD_SUBSTEP).speed;
- assert.equal(v,13.5);
+ assert.equal(v,P.ROAD_MAX_FORWARD_SPEED);
  for(let frame=0;frame<240;frame++){const p=P.roadVehiclePhysics(v,0,0,0,false,P.MAX_ROAD_SUBSTEP);v=p.speed;distance-=p.dz;}
  assert.equal(v,0);assert(distance>2&&distance<5,'Coasts after release without sliding across many cells');
  console.log('PASS: acceleration, coasting, reverse, steering, braking, render interpolation 360°, frame rates, restoration and obstacle protection');
