@@ -7,11 +7,11 @@ import {earthChunkAt,earthGeo} from './atlas';
 import {earthRoadCell} from './roadConnectivity';
 import {MISSING_HEIGHT} from './rasterAtlas';
 import {earthTrafficRoads,earthTrafficSide,type TrafficRoad} from './earthRoadTrafficSource';
-import {makeTrafficLanes,TrafficSimulation,trafficPose,type TrafficSurface,type TrafficPoint,type TrafficVehicle,type TrafficCar} from './earthRoadTrafficLogic';
+import {EARTH_TRAFFIC_BUDGET,makeTrafficLanes,TrafficSimulation,trafficPose,type TrafficSurface,type TrafficPoint,type TrafficVehicle,type TrafficCar} from './earthRoadTrafficLogic';
 
 const colors=['#c94636','#e1ebee','#395e85','#e6bd43','#498a73','#383b43'];
 const shape=(width:number,height:number,depth:number)=>new T.BoxGeometry(width,height,depth);
-const lowLimit=8,standardLimit=16;
+const SIM_STEP=.075,APPEAR=.65,DISAPPEAR=.5;
 const range=(p:TrafficRoad,x:number,z:number)=>{
  const dx=p.b.x-p.a.x,dz=p.b.z-p.a.z,t=Math.max(0,Math.min(1,((x-p.a.x)*dx+(z-p.a.z)*dz)/(dx*dx+dz*dz)));
  return Math.hypot(p.a.x+t*dx-x,p.a.z+t*dz-z);
@@ -66,7 +66,7 @@ export function earthTrafficGround(w:World,chunks:EarthChunks):TrafficSurface{
  };
 }
 
-type Visual={root:T.Group;vehicle:string;drawS:number;car?:TrafficCar};
+type Visual={root:T.Group;body:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>;fade:T.MeshStandardMaterial;alpha:number;retiring:boolean;vehicle:string;drawS:number;car?:TrafficCar};
 /** Render-only traffic deliberately does not change player physics or online data. */
 export class EarthRoadTraffic{
  private readonly group=new T.Group();
@@ -122,13 +122,19 @@ export class EarthRoadTraffic{
    for(const g of raw)g.dispose();
    geometry.computeBoundingSphere();this.geometry.set(key,geometry);
   }
-  const body=new T.Mesh(geometry,this.material);body.name='traffic-body';root.add(body);
+  const fade=this.material.clone();fade.transparent=true;fade.depthWrite=false;fade.opacity=0;
+  const body=new T.Mesh(geometry,fade);body.name='traffic-body';root.add(body);
   this.group.add(root);
   root.rotation.order='YXZ';
-  return {root,vehicle:id,drawS:0};
+  return {root,body,fade,alpha:0,retiring:false,vehicle:id,drawS:0};
+ }
+ private remove(id:number,visual:Visual){
+  visual.root.removeFromParent();visual.fade.dispose();this.live.delete(id);
  }
  private clear(){
-  this.simulation.reset();this.live.clear();this.group.clear();
+  this.simulation.reset();
+  for(const [id,visual] of this.live)this.remove(id,visual);
+  this.group.clear();
   this.area='';this.revision=-1;this.step=0;this.scan=0;
  }
  update(w:World,focus:TrafficPoint,dt:number,lowQuality=false){
@@ -150,36 +156,44 @@ export class EarthRoadTraffic{
   }
   this.step+=dt;
   const ground=earthTrafficGround(w,chunks);
-  if(this.step>=.075){
+  const limit=lowQuality?EARTH_TRAFFIC_BUDGET.low:EARTH_TRAFFIC_BUDGET.standard;
+  if(this.step>=SIM_STEP){
    const mounted=w.roadVehicle?.riderId===only.id?w.roadVehicle:undefined;
    const blocker=mounted??{x:only.position3D?.x??only.x+.5,z:only.position3D?.z??only.y+.5,y:only.position3D?.y??focus.y};
-   while(this.simulation.cars.length>(lowQuality?lowLimit:standardLimit))this.simulation.cars.pop();
-   this.simulation.update(this.step,focus,ground,lowQuality?lowLimit:standardLimit,blocker);
-   this.step=0;
+   while(this.simulation.cars.length>limit)this.simulation.cars.pop();
+   while(this.step>=SIM_STEP){
+    this.simulation.update(SIM_STEP,focus,ground,limit,blocker);
+    this.step-=SIM_STEP;
+   }
    const seen=new Set<number>();
    for(const c of this.simulation.cars){
     const pose=trafficPose(c,ground);if(!pose)continue;
     seen.add(c.id);
     let visual=this.live.get(c.id);
     if(!visual){visual=this.car(c.vehicle,c.color);visual.drawS=c.s;this.live.set(c.id,visual);}
-    visual.car=c;
+    visual.car=c;visual.retiring=false;
    }
-   for(const [id,model] of this.live)if(!seen.has(id)){model.root.removeFromParent();this.live.delete(id);}
+   for(const [id,model] of this.live)if(!seen.has(id))model.retiring=true;
   }
   const mix=1-Math.exp(-16*dt);
-  for(const visual of this.live.values()){
+  for(const [id,visual] of this.live){
    const {root,car}=visual;
+   visual.alpha=coeff(visual.alpha+(visual.retiring?-dt/DISAPPEAR:dt/APPEAR),0,1);
+   if(visual.retiring&&visual.alpha<=0){this.remove(id,visual);continue;}
+   visual.fade.opacity=visual.alpha*visual.alpha*(3-2*visual.alpha);
+   visual.body.material=visual.alpha===1?this.material:visual.fade;
    if(!car)continue;
    const drawS=visual.drawS+(car.s-visual.drawS)*mix;
    // Fit height and tilt in the frame's actual longitudinal position. An xyz
    // lerp across two steps would delay the rise and sink the front into paving.
    const pose=trafficPose({...car,s:drawS},ground);
-   if(!pose)continue;
+   if(!pose){this.remove(id,visual);continue;}
    visual.drawS=drawS;
    root.position.set(pose.x,pose.y,pose.z);
    root.rotation.set(pose.pitch,Math.atan2(-pose.dx,-pose.dz),0);
   }
-  return {count:this.live.size,types:[...new Set([...this.live.values()].map(v=>v.vehicle))].join(','),side:this.side};
+  const active=[...this.live.values()].filter(v=>!v.retiring);
+  return {count:active.length,types:[...new Set(active.map(v=>v.vehicle))].join(','),side:this.side};
  }
  dispose(){
   this.clear();this.chunks=undefined;this.group.removeFromParent();
