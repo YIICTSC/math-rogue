@@ -147,9 +147,16 @@ try{
     await pick.locator('svg[data-tailored-cut='+cut+'][data-tailored-feature='+feature+']').waitFor({state:'attached'});
     await pick.scrollIntoViewIfNeeded();
     await civicScreenshot(context,page,output,'islandcraft-shop-'+q.lang);
-    const base=fallback?null:await canvas.screenshot();
+    const mirror=room.locator('[data-clothes-mirror]'),mirrorCanvas=mirror.locator('canvas');
+    if(!fallback)await mirror.and(room.locator('[data-clothes-mirror=webgl][data-clothes-mirror-look=none]')).waitFor();
+    const base=fallback?null:await mirrorCanvas.screenshot();
     await hit('[data-clothes-pick='+chosen+']');await shown(chosen);
-    if(base)assert(!(await canvas.screenshot()).equals(base),'3D fitting redraws outfit pixels');
+    assert.equal(await mirror.getAttribute('data-clothes-mirror-selection'),chosen);
+    if(base){
+     await mirror.and(room.locator('[data-clothes-mirror=webgl][data-clothes-mirror-look='+chosen+']')).waitFor();
+     assert(!(await mirrorCanvas.screenshot()).equals(base),'visible in-dialog 3D mirror redraws actual outfit pixels');
+    }else assert.equal(await mirror.getAttribute('data-clothes-mirror'),'fallback');
+    await civicScreenshot(context,page,output,'islandcraft-fitting-preview-'+q.lang);
     await hit('[data-clothes-cancel]');await shown('none');
     assert.deepEqual((await save()).clothesWardrobe,before.clothesWardrobe);
     await hit('[data-clothes-pick='+chosen+']');await hit('[data-clothes-confirm]');await result('bought').waitFor();

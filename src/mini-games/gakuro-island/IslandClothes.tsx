@@ -9,6 +9,7 @@ import {limitMoveVector,sweepFreeMovement} from './freeMovement';
 import type {IslandPoint,IslandState} from './engine';
 import {atRetailStand,retailWalkable,RETAIL_ENTRY} from './islandRetailActions';
 import {IslandCraftLookIcon} from './IslandCraftLookIcon';
+import {IslandWearPreview} from './IslandWearPreview';
 import {CLOTHES_NAME,LOOKS,LOOK_IDS,SEASON_LOOKS,type Look} from './islandClothesData';
 import {clothesQuote,clothesRound,type ClothesResult,type ClothesChoice} from './islandClothesActions';
 import './islandMuseumDinosaur.css';
@@ -141,17 +142,23 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
    <IslandFacilityMenu status={notice&&<p data-clothes-result={notice} role="status">{status[notice]}</p>} lang={lang} rows={[{id:'fitting',label:L('服の試着・購入','Try on and buy clothes','ふくを ためす・かう'),icon:<Shirt size={16}/>}]} closed={!(round.open)}>{()=>
    !round.open?null:active!==1?<p data-clothes-far>{status['too-far']}</p>:<div className="island-dino-card">
     <h3>{L('試着鏡','Fitting mirror','しちゃく かがみ')}</h3>
-    <div className="clothes-picks">
-     {LOOK_IDS.map(id=><button type="button" key={id} data-clothes-pick={id} disabled={paused} aria-pressed={(draft?.look??wear)===id} onClick={()=>choose(id)}>
-      <IslandCraftLookIcon id={id}/> {name(id)} · {wardrobe?.owned.includes(id)?L('所持','Owned','もっている'):clothesQuote(state,id).price}
-     </button>)}
-     {wear&&<button type="button" data-clothes-pick="none" disabled={paused} aria-pressed={draft?.look==='none'} onClick={()=>choose('none')}>{name('none')}</button>}
-    </div>
+    <div className="island-clothes-fitting-layout">
+     <div className="island-clothes-fitting-view">
+      <IslandWearPreview avatar={state.avatar} lang={lang} lowQuality={lowQuality} owner={state} look={preview}
+       pattern={visual.pattern} name={L('今の服と試着の比較','Compare current outfit and fitting preview','いまの ふくと しちゃくを くらべる')}/>
     {draft&&<div className="clothes-picks" data-clothes-quote={draft.price}>
      <p>{name(draft.look)} · {draft.price?L(`${draft.price} 島コイン`,`${draft.price} island coins`,`${draft.price} しまコイン`):L('無料','Free','むりょう')}</p>
      <button type="button" data-clothes-confirm onClick={apply}>{draft.price?L('購入して着る','Buy and wear','かって きる'):L('この姿にする','Apply this look','この すがたに する')}</button>
      <button type="button" data-clothes-cancel onClick={()=>{setChoice(undefined);setNotice(undefined);}}>{L('試着をやめる','Cancel preview','しちゃくを やめる')}</button>
     </div>}
+     </div>
+    <div className="clothes-picks island-clothes-catalog" aria-label={L('服の一覧','Outfit catalog','ふくの いちらん')}>
+     {LOOK_IDS.map(id=><button type="button" key={id} data-clothes-pick={id} disabled={paused} aria-pressed={(draft?.look??wear)===id} onClick={()=>choose(id)}>
+      <IslandCraftLookIcon id={id}/> {name(id)} · {wardrobe?.owned.includes(id)?L('所持','Owned','もっている'):clothesQuote(state,id).price}
+     </button>)}
+     {wear&&<button type="button" data-clothes-pick="none" disabled={paused} aria-pressed={draft?.look==='none'} onClick={()=>choose('none')}>{name('none')}</button>}
+    </div>
+    </div>
     <section className="island-clothes-design" data-clothes-design-controls>
      <h4>{L('服と傘のマイデザイン','My Design: outfit and umbrella','ふくと かさの マイデザイン')}</h4>
      <p>{L('保存済みの絵をコピーします。','Copies the saved drawing.','ほぞんした えを コピーするよ。')}</p>
