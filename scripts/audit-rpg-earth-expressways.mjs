@@ -177,18 +177,24 @@ async function run(){
       const frontier=(sample,y)=>validNear(sample,y,lookup,world,m);
       let candidates=frontier(path[0]);
       let furthest=0,firstFailure;
-      const rates=[];
-      const heights=[];
-      const itinerary=showTrace?[{...path[0],geo:m.earthGeo(project,path[0]),cell:candidates[0]}]:undefined;
+      const cutLinks=[new Map()];
       if(!candidates.length) firstFailure={reason:'No usable road at start',point:path[0]};
       for(let i=1;candidates.length&&i<path.length;i++){
-        const reached=nextCut(candidates,path[i-1],path[i],lookup,world,m);
-        itinerary?.push({...path[i],geo:m.earthGeo(project,path[i]),cell:reached[0]});
+        const origins=new Map();
+        const reached=nextCut(candidates,path[i-1],path[i],lookup,world,m,origins);
         if (!reached.length) {firstFailure={reason:'No legal car path between cuts',point:path[i]};break;}
-        candidates=reached;furthest=i;
-        heights.push(reached[0].y);
-        if(heights.length>4) rates.push(Math.abs(heights.at(-1)-heights.at(-5)));
+        candidates=reached;furthest=i;cutLinks.push(origins);
       }
+      // Backtrack one proven legal path across cuts. Do not sample independent
+      // cells that can alternate between two vertically separated carriageways.
+      const selected=new Array(furthest+1);
+      let selectedCell=candidates[0];
+      for(let i=furthest;i>=0&&selectedCell;i--){
+        selected[i]=selectedCell;
+        selectedCell=cutLinks[i].get(key(selectedCell));
+      }
+      const rates=selected.slice(4).map((cell,i)=>Math.abs(cell.y-selected[i].y));
+      const itinerary=showTrace?path.slice(0,furthest+(firstFailure?2:1)).map((p,i)=>({...p,geo:m.earthGeo(project,p),cell:selected[i]})):undefined;
       const result={id,label,vectorVersion:project.vectorVersion,rasterVersion:project.dataVersion,
         status:firstFailure?'no-car-path':'car-pass',snapshot:snapshot?(snapshot.replay?'replay':'record'):'live',chunks:used.size,metres:Math.round(path.at(-1).s),
         traversed:Math.round(path[furthest].s),
@@ -269,13 +275,20 @@ function validNear(p,y,lookup,world,m){
   const x0=Math.floor(p.x),z0=Math.floor(p.z);
   for(let x=x0-2;x<=x0+2;x++)for(let z=z0-2;z<=z0+2;z++){
     if(d(p,{x:x+.5,z:z+.5})>2.2)continue;
-    const c=m.earthRoadCell(x,z,lookup,y);
-    const point=c&&m.earthRoadParkingPoint(world,{x:x+.5,y:c.y,z:z+.5});
-    if(point) rows.push(point);
+    const col=lookup(x,z);
+    if(!col) continue;
+    const {chunk:c,index:i}=col;
+    const heights=y===undefined?new Set([c.deck[i],c.roadBelow?.[i]]):[y];
+    for(const hint of heights){
+      if(hint===undefined||hint===m.MISSING_HEIGHT)continue;
+      const road=m.earthRoadCell(x,z,lookup,hint);
+      const point=road&&m.earthRoadParkingPoint(world,{x:x+.5,y:road.y,z:z+.5});
+      if(point&&!rows.some(row=>key(row)===key(point))) rows.push(point);
+    }
   }
   return rows;
 }
-function nextCut(start,a,b,lookup,world,m){
+function nextCut(start,a,b,lookup,world,m,origins=new Map()){
   // Keep car traversal on a narrow swath around the same mapped centreline.
   // Never allow a parallel carriageway or side road elsewhere to hide a crack.
   const corridor=(p)=>{
@@ -284,6 +297,7 @@ function nextCut(start,a,b,lookup,world,m){
     return d(p,{x:a.x+t*dx,z:a.z+t*dz})<=3.4;
   };
   const visited=new Set(start.map(key)), q=[...start], reached=[];
+  for(const p of start) origins.set(key(p),p);
   for(let i=0;i<q.length;i++){
     const point=q[i];
     if(d(point,b)<=2.2) reached.push(point);
@@ -292,6 +306,7 @@ function nextCut(start,a,b,lookup,world,m){
       const result=m.earthRoadDriveStep(world,point,dx,dz);
       if(!result.ok||visited.has(key(result.point))) continue;
       visited.add(key(result.point));q.push(result.point);
+      origins.set(key(result.point),origins.get(key(point)));
     }
   }
   return reached.sort((p,q)=>d(p,b)-d(q,b));
@@ -317,6 +332,20 @@ async function selfTest(){
     return points.length>0;
   };
   assert.ok(drive(),'A solid motorway follows the westbound line across negative chunk boundaries');
+  // Seed both bridge decks at the first cut. The upper transverse deck has no
+  // exit to the next cut, whereas the hidden carriageway is continuous at y=42.
+  const stacking=[];
+  for(let x=-2;x<=3;x++)for(let z=-6;z<=6;z++){
+    const at=lookup(x,z), {chunk:c,index:i}=at;
+    if(c.deck[i]!==42)continue;
+    c.roadBelow??=new Int16Array(256).fill(m.MISSING_HEIGHT);
+    c.roadBelow[i]=42;c.deck[i]=50;
+    stacking.push(at);
+  }
+  assert.ok(validNear(traced[0],undefined,lookup,world,m).some(p=>p.y===50),'Upper deck seed exists');
+  assert.ok(validNear(traced[0],undefined,lookup,world,m).some(p=>p.y===42),'Lower deck seed exists');
+  assert.ok(drive(),'The checker follows the continuous lower deck rather than falsely failing on a perpendicular high deck');
+  for(const {chunk:c,index:i} of stacking){c.deck[i]=42;c.roadBelow[i]=m.MISSING_HEIGHT;}
   // Remove a complete column of supporting blocks; an adjacent unmapped route cannot mask it.
   for(let z=-6;z<=6;z++) {
     const at=lookup(-16,z);
@@ -325,7 +354,7 @@ async function selfTest(){
   }
   assert.equal(drive(),false,'Audit detects a one-block-wide discontinuity across the entire carriageway');
   assert.equal(trace(features,55,-1),undefined,'Missing source road geometry is not a pass');
-  console.log('PASS: audit harness detects westbound cross-chunk drive, missing support, and incomplete vector geometry');
+  console.log('PASS: audit harness detects westbound cross-chunk drive, missing support, stacked start decks, and incomplete vector geometry');
 }
 
 if(names.includes('--self-test')) await selfTest();
