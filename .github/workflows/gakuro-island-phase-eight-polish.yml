@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [logic, museum, furniture]
+        suite: [logic, museum, furniture, recovery]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
@@ -65,9 +65,13 @@ jobs:
         run: QA_OUTPUT="$RUNNER_TEMP/island-phase-eight" node scripts/test-island-museum-specimen-announcements-browser.mjs
       - if: matrix.suite == 'furniture'
         run: QA_OUTPUT="$RUNNER_TEMP/island-phase-eight" RETAIL_CASE=ja RETAIL_CAPTURE=1 node scripts/test-gakuro-island-furniture-browse-phase-eight-browser.mjs
+      - if: matrix.suite == 'recovery'
+        run: QA_OUTPUT="$RUNNER_TEMP/island-phase-eight" ISLAND_SOAK_RENDER=map ISLAND_SOAK_MINUTES=0 node scripts/test-gakuro-island-phase8-session-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always() && matrix.suite != 'logic'
         with:
           name: island-phase-eight-${{ matrix.suite }}
-          path: ${{ runner.temp }}/island-phase-eight/*.png
+          path: |
+            ${{ runner.temp }}/island-phase-eight/*.png
+            ${{ runner.temp }}/island-phase-eight/*.json
           if-no-files-found: ignore

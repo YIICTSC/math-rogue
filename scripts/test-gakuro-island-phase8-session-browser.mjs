@@ -19,7 +19,7 @@ const KEY='gakuro-island-save-v1',BACKUP='gakuro-island-backup-v1',PRACTICE=KEY+
 const hero='magic-minato', fish='islandRockpoolBlenny', purchased='streetTailorGussetCoatSelvedgeRoll', rival='satchel', stale='pouch';
 const starting=wall.now();
 const results={run:duration===0?'brief-cross-feature':'active-browser-soak',requestedActiveMinutes:duration,
- rendererRequested:fallback?'map':'webgl',clock:'fixed island Date only; animation and elapsed wall time real',steps:[],measurements:[],errors:[]};
+ rendererRequested:fallback?'map':'webgl',clock:'fixed island Date only; animation and elapsed wall time real',steps:[],measurements:[],errors:[],diagnostics:[]};
 let vite,browser,ctx,main,stageStarted,stageName='startup';
 const button=(p,name)=>p.getByRole('button',{name,exact:typeof name==='string'});
 const field=p=>p.locator('[data-island-phase=field]');
@@ -34,8 +34,11 @@ async function step(name,action){
  catch(error){results.steps.push({name,ok:false,wallMs:Math.round(wall.now()-stageStarted),error:String(error)});throw error;}
 }
 async function go(p,kind='resume'){
- await p.locator('[data-mini-game-id=GAKURO_ISLAND]').press('Enter');
+ await p.locator('[data-mini-game-id=GAKURO_ISLAND]').click();
+ const crash=button(p,'もう一度試す');
  const pick=p.locator('[data-island-problem-entry]');
+ await pick.or(crash).first().waitFor();
+ if(await crash.isVisible())throw Error('Island route failed before rendering problem picker: '+JSON.stringify(results.diagnostics));
  await button(pick,'計算').click();await button(pick,/1(?:けた|ケタ)のたし算/).first().click();
  await button(pick,/この条件で開始/).click();
  if(kind==='practice'){
@@ -46,6 +49,10 @@ async function go(p,kind='resume'){
 async function makePage(){
  const p=await ctx.newPage();
  p.setDefaultTimeout(35_000);
+ const diagnostic=(kind,message)=>{if(results.diagnostics.length<40)results.diagnostics.push({stage:stageName,kind,message});};
+ p.on('console',m=>{if(m.type()==='error'&&!m.text().startsWith('Failed to load resource:'))diagnostic('console',m.text());});
+ p.on('requestfailed',r=>{if(r.url().startsWith('http://127.0.0.1:'))diagnostic('request',r.url()+' '+r.failure()?.errorText);});
+ p.on('response',r=>{if(r.status()>=400&&(r.request().resourceType()==='script'||r.status()>=500))diagnostic('server',r.url());});
  p.on('pageerror',error=>results.errors.push({stage:stageName,message:error.message}));
  p.on('dialog',d=>d.dismiss());
  await routeCivicHero(p,hero);
@@ -63,10 +70,11 @@ async function openShop(p){
  await walkToIslandFacility(p,'facility-clothes',{avoidHarbor:true});
  if(!await shop(p).isVisible())await entry(p,'facility-clothes').click();
  await shop(p).waitFor();
- if(!await shop(p).locator('[data-island-service=fitting]').isVisible()){
+ if((await shop(p).getAttribute('data-clothes-station'))!=='1'){
   const opts={attr:'data-clothes-pose',x:3,z:2,dx:0,dz:-1,key:'KeyW',tolerance:.2,axisTolerance:.38,touch:false};
   const stop=await armCivicStop(p,opts);await p.keyboard.down('KeyW');try{await stop();}finally{await p.keyboard.up('KeyW');}
  }
+ await shop(p).and(p.locator('[data-clothes-station="1"]')).waitFor();
  await shop(p).locator('[data-island-service=fitting]').click();
 }
 async function pickLook(p,id,label){
@@ -82,7 +90,7 @@ async function confirm(p,status){
 }
 async function mapRound(p){
  await button(p,'アイランドノート').click();
- await button(p,'島の地図').click();
+ await button(p.getByRole('dialog',{name:'持ち物'}),'島の地図').click();
  await p.getByRole('dialog',{name:'島の地図'}).waitFor();
  await leavePanel(p);
 }
