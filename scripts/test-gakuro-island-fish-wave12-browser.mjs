@@ -137,7 +137,7 @@ try{
     assert.equal(await render.locator('canvas').evaluate((canvas,old)=>canvas===old,donationCanvas),true,'donation must keep the existing WebGL context');
    }
    await donationCanvas.dispose();
-   await move(4,5.1,0,-1,'KeyW');
+   if(!survey)await move(4,5.1,0,-1,'KeyW');
    // The separate Wave13 job inspects the original tanks. This route
    // verifies the new tank and save without recrossing the narrow aisle.
    const inspections=survey?[
@@ -151,7 +151,18 @@ try{
    ];
    for(const [id,x,dx,label,angle,slot,z] of inspections){
     assert.equal(await room.locator('[data-museum-exhibit='+id+']').getAttribute('data-museum-slot'),slot);
-    if(survey&&z<5.1){await move(4,z,0,-1,'KeyW');await move(x,z,1,0,'KeyD');}
+    if(survey){
+     // One-tile keyboard steps keep x precisely 4 through the existing narrow
+     // center aisle, independent of repeat speed on slow software WebGL.
+     assert.equal(await room.getAttribute('data-museum-position'),'4.000,6.000');
+     for(let row=5;row>=1;row--){
+      await page.keyboard.press('ArrowUp');
+      await page.waitForFunction(expected=>document.querySelector('[data-island-museum]')?.getAttribute('data-museum-position')===expected,'4.000,'+row+'.000');
+     }
+     await page.keyboard.press('ArrowRight');
+     await page.waitForFunction(()=>document.querySelector('[data-island-museum]')?.getAttribute('data-museum-position')==='5.000,1.000');
+     await move(5,1.42,0,1,'KeyS');
+    }
     else {await move(x,5.1,dx,0,dx<0?'KeyA':'KeyD');if(z>5.1)await move(x,z,0,1,'KeyS');}
     await button('展示を調べる').press('Enter');
     const preview=room.locator('[data-museum-inspected='+id+'] [data-island-fossil-model='+id+'][data-island-fossil-renderer=ready]');
@@ -175,7 +186,7 @@ try{
    }catch(error){
     const diagnostic=await Promise.race([page.evaluate(()=>{
      const museum=document.querySelector('[data-island-museum]'),canvas=museum?.querySelector('[data-museum-renderer]');
-     return {room:museum?.getAttribute('data-museum-room'),mode:museum?.getAttribute('data-museum-mode'),renderer:canvas?.getAttribute('data-museum-renderer'),renderFrame:canvas?.getAttribute('data-museum-motion-state'),pressed:museum?.querySelector('.island-museum-rooms [aria-pressed=true]')?.textContent};
+     return {position:museum?.getAttribute('data-museum-position'),room:museum?.getAttribute('data-museum-room'),mode:museum?.getAttribute('data-museum-mode'),renderer:canvas?.getAttribute('data-museum-renderer'),renderFrame:canvas?.getAttribute('data-museum-motion-state'),pressed:museum?.querySelector('.island-museum-rooms [aria-pressed=true]')?.textContent};
     }).catch(()=>null),new Promise(resolve=>{const timer=setTimeout(()=>resolve('renderer unresponsive'),3500);timer.unref();})]);
     console.error('Wave12 failed at '+stage+':',diagnostic,errors);
     await page.screenshot({path:join(output,'wave12-failed.png'),timeout:7500}).catch(()=>{});
