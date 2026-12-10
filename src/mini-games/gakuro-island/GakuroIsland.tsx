@@ -277,10 +277,10 @@ import {IslandHeroPicker} from './IslandHeroPicker';
 import type {IslandAvatar} from './islandHeroes';
 import IslandStick from './IslandStick';
 import {limitMoveVector,movementCell,sameMovementPoint,stickMoveVector,sweepFreeMovement} from './freeMovement';
-import {FISH_CATALOG,FISH_IDS,isWave11Fish,isWave12Fish,isWave13Fish,type FishId} from './fishCatalog';
+import {FISH_CATALOG,FISH_IDS,isWave11Fish,isWave12Fish,isWave13Fish,isWave14Fish,type FishId} from './fishCatalog';
 import {INSECTS,INSECT_IDS,insectSeasonHint,type InsectId} from './insectCatalog';
 import {catchInsect,nearbyInsect} from './insects';
-import {castLine,fishingSpot,reelLine,type FishingCast} from './fishing';
+import {castLine,fishingSpot,reelLine,surveyFishingSpot,type FishingMethod,type FishingCast} from './fishing';
 import {digFossil,fossilSites,identifyFossil} from './fossils';
 import {FOSSIL_CATALOG,FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
 import {IslandFossilPreview} from './IslandFossilPreview';
@@ -1018,9 +1018,9 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const next=refillIslandEnergy(base);
    update(next);setSaveFailure(!persistActiveSlot(next));
  };
- const startFishing=()=>{
+ const startFishing=(method:FishingMethod='ordinary')=>{
    if(!current.current||panel||castRef.current||diveRef.current)return;
-   const next=castLine(current.current,performance.now(),Math.random(),Math.random());
+   const next=castLine(current.current,performance.now(),Math.random(),Math.random(),method);
    if(!next||!commitPaid(current.current,true))return;
    clearControls();setReward(undefined);setMessage('');changeCast(next);
    cue('cast');
@@ -2765,6 +2765,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const shownCareFlag=postedFlag?.key===flagKey&&!customFlagPixels?careFlag:undefined;
 
  const spot=state&&!dive&&fishingSpot(state);
+ const surveySpot=state&&!dive&&!cast&&surveyFishingSpot(state);
  const canEnterSea=Boolean(state&&!dive&&!cast&&beginDive(state));
  const scenePosition=dive?.position??state?.position;
  const renderPosition=pose&&scenePosition&&sameMovementPoint(movementCell(pose),scenePosition)?pose:scenePosition;
@@ -2908,7 +2909,9 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <div className="island-field-actions">
         {pendingGeology&&<button type="button" data-geology-field={pendingGeology} onClick={()=>fieldSample(pendingGeology)}><Search size={16}/>{L('標本を採る','Take a sample','ひょうほんを とる')} · {GEOLOGY[pendingGeology].names[lang]}</button>}
         {dive?<button onClick={leaveSea}>{L('岸に戻る','Return to shore','きしに もどる')}</button>:canEnterSea&&<button onClick={enterSea}><Waves size={16}/>{L('海に入る','Enter the sea','うみに はいる')}</button>}
-        {cast?<button onClick={()=>changeCast(null)}>{L('やめる','Cancel','やめる')}</button>:spot&&<button onClick={state.inventory.rod?startFishing:()=>setMessage(L('案内所の工作台でつりざおを作ろう。','Craft a fishing rod at the workshop.','あんないじょで つりざおを つくろう。'))}><Fish size={16}/>{L('つりをする','Cast line','つりを する')}</button>}
+        {cast?<button onClick={()=>changeCast(null)}>{L('やめる','Cancel','やめる')}</button>:spot&&<button onClick={state.inventory.rod?()=>startFishing():()=>setMessage(L('案内所の工作台でつりざおを作ろう。','Craft a fishing rod at the workshop.','あんないじょで つりざおを つくろう。'))}><Fish size={16}/>{L('つりをする','Cast line','つりを する')}</button>}
+        {surveySpot&&state&&state.inventory.rod>0&&<button type="button" data-island-survey-fishing={surveySpot.habitat} onClick={()=>startFishing('survey')}>
+          <Fish size={16}/>{surveySpot.habitat==='survey-channel'?L('水路で観察釣り','Survey cast in channel','すいろで かんさつづり'):L('河口で観察釣り','Survey cast at estuary','かこうで かんさつづり')}</button>}
         {outsideFacility&&<button type="button" ref={facilityEntry} className="island-facility-entry" data-island-facility-entry={outsideFacility} onClick={()=>enterFacility(outsideFacility)}>
           <Landmark size={17}/>{L(ISLAND_FACILITY_VISUAL[outsideFacility].name[0]+'に入る','Enter '+ISLAND_FACILITY_VISUAL[outsideFacility].name[1],ISLAND_FACILITY_VISUAL[outsideFacility].name[2]+'に はいる')}</button>}
         {outsideNeighbor>=0&&<button data-island-neighbor-entry={NEIGHBOR_HOMES[outsideNeighbor][0]} onClick={()=>openNeighborHome(outsideNeighbor)}>
@@ -3215,7 +3218,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        {itemModelView}
        <ul className="island-fish-list">{FISH_IDS.map(id=>{
          const fish=FISH_CATALOG[id],n=state.fishLog[id]??0;
-         return <li key={id} data-fish-discovered={n>0}><Fish size={21} color={n?fish.color:undefined}/><span><strong>{n?fishName(id):'???'}</strong><small>{isWave11Fish(id)?L('つくった池','Dug pond','つくった いけ'):isWave12Fish(id)?fish.water==='sea'?L('海が広がる岸','Open coast','うみが ひろがる きし'):L('流れが続く川','Connected river','ながれが つづく かわ'):isWave13Fish(id)?fish.water==='sea'?L('入り江と浅瀬','Sheltered coast','いりえと あさせ'):L('静かな川の岸辺','Sheltered riverbank','しずかな かわの きしべ'):fish.water==='sea'?L('海','Sea','うみ'):L('川','River','かわ')}</small></span>{n>0&&<><b>× {n}</b>{inspectItem(id)}</>}</li>;
+         return <li key={id} data-fish-discovered={n>0}><Fish size={21} color={n?fish.color:undefined}/><span><strong>{n?fishName(id):'???'}</strong><small>{isWave11Fish(id)?L('つくった池','Dug pond','つくった いけ'):isWave12Fish(id)?fish.water==='sea'?L('海が広がる岸','Open coast','うみが ひろがる きし'):L('流れが続く川','Connected river','ながれが つづく かわ'):isWave13Fish(id)?fish.water==='sea'?L('入り江と浅瀬','Sheltered coast','いりえと あさせ'):L('静かな川の岸辺','Sheltered riverbank','しずかな かわの きしべ'):isWave14Fish(id)?fish.water==='sea'?L('海と川が出会う河口','River mouth estuary','うみと かわが であう かこう'):L('3マス以上の水路の中ほど','Middle of a channel with 3+ tiles','3マスいじょうの すいろの なかほど'):fish.water==='sea'?L('海','Sea','うみ'):L('川','River','かわ')}</small></span>{n>0&&<><b>× {n}</b>{inspectItem(id)}</>}</li>;
        })}</ul>
       </>}
       {panel==='insects'&&state&&<>

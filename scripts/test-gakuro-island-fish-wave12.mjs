@@ -7,7 +7,7 @@ const modules=['engine','fishCatalog','islandPondEdit','fishing','museum','museu
 const bundle=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 const ids=e.WAVE12_FISH_IDS;
-assert.equal(new Set(e.FISH_IDS.filter(id=>!e.isWave13Fish(id))).size,70);assert.equal(ids.length,8);
+assert.equal(new Set(e.FISH_IDS.filter(id=>!e.isWave13Fish(id)&&!e.isWave14Fish(id))).size,70);assert.equal(ids.length,8);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Island',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
 let cumulative=start;
@@ -70,9 +70,9 @@ for(let i=0;i<queue.length;i++)for(const [dx,dz] of [[.1,0],[-.1,0],[0,.1],[0,-.
 }
 for(const station of stations)assert(queue.some(p=>{
  const d=e.museumDistance(p,station);
- return d<=1.64&&stations.every(other=>station===other||e.museumDistance(p,other)>d+.02);
+ return d<=1.64&&e.museumStationFacesPlayer(station,p)&&stations.every(other=>station===other||!e.museumStationFacesPlayer(other,p)||e.museumDistance(p,other)>d+.02);
 }),'Nearest accessible with all tanks donated: '+station.id);
-assert.equal(stations.filter(s=>!e.FISH_WAVE13_STATIONS.some(n=>n.id===s.id)).length,14);
+assert.equal(stations.filter(s=>!e.FISH_WAVE13_STATIONS.some(n=>n.id===s.id)&&!e.FISH_WAVE14_STATIONS.some(n=>n.id===s.id)).length,14);
 for(const [i,a] of stations.entries())for(const b of stations.slice(i+1))assert(Math.abs(a.x-b.x)>=1.49||Math.abs(a.z-b.z)>=.72,'tank glass supports need physical separation');
 for(const [z,left,right] of [[1.1,2.36,5.64],[3.34,2.95,5.05],[5.05,2.16,5.84]])for(let x=left;x<=right;x+=.02)
  assert(e.museumCanStand({x,z},stations),'Wave9/10/11 browser path '+x+','+z);
@@ -102,7 +102,7 @@ console.log('PASS all old and new tanks reachable; 2,896 transformed-mesh aquari
 for(const season of ['spring','summer','autumn','winter'])for(const hour of [0,5,6,12,17,18,22])for(const weather of ['clear','cloudy','rain','snow','storm']){
  const conditions={season,hour,weather};
  for(const water of ['river','sea'])for(const habitat of ['natural','pond']){
-  const old=e.FISH_IDS.filter(id=>!e.isWave12Fish(id)&&!e.isWave13Fish(id)).filter(id=>{
+  const old=e.FISH_IDS.filter(id=>!e.isWave12Fish(id)&&!e.isWave13Fish(id)&&!e.isWave14Fish(id)).filter(id=>{
    const f=e.FISH_CATALOG[id];
    const rule={always:true,warm:season==='spring'||season==='summer',cold:season==='autumn'||season==='winter',
      day:hour>=6&&hour<18,night:hour<6||hour>=18,wet:weather==='rain'||weather==='snow'};

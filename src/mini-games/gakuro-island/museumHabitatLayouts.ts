@@ -1,4 +1,4 @@
-import {FISH_CATALOG,FISH_IDS,isOriginalFish,isWave7Fish,isWave8Fish,isWave9Fish,isWave10Fish,isWave11Fish,isWave12Fish,isWave13Fish,FISH_WAVE9_STATIONS,FISH_WAVE10_STATIONS,FISH_WAVE11_STATIONS,FISH_WAVE12_STATIONS,FISH_WAVE13_STATIONS,type FishId,type Wave8FishId} from './fishCatalog';
+import {FISH_CATALOG,FISH_IDS,isOriginalFish,isWave7Fish,isWave8Fish,isWave9Fish,isWave10Fish,isWave11Fish,isWave12Fish,isWave13Fish,isWave14Fish,FISH_WAVE9_STATIONS,FISH_WAVE10_STATIONS,FISH_WAVE11_STATIONS,FISH_WAVE12_STATIONS,FISH_WAVE13_STATIONS,FISH_WAVE14_STATIONS,type FishId,type Wave8FishId} from './fishCatalog';
 import {INSECTS,INSECT_IDS,isOriginalInsect,isWave9Insect,isWave10Insect,isWave11Insect,isWave14Insect,isWave15Insect,isWave16Insect,isWave17Insect,isWave18Insect,type InsectId} from './insectCatalog';
 import {SEA_CATALOG,SEA_IDS,ORIGINAL_SEA_SHORE,ORIGINAL_SEA_REEF,SEA_WAVE8_SHORE,SEA_WAVE8_SEABED,SEA_WAVE8_TIDAL,SEA_WAVE8_REEF,SEA_WAVE9_TIDAL,SEA_WAVE9_DEEP,SEA_WAVE10_SHORE,SEA_WAVE10_OPEN,SEA_WAVE11_STATIONS,type SeaId} from './seaCatalog';
 import {FOSSIL_CATALOG,type FossilId} from './fossilCatalog';
@@ -19,7 +19,8 @@ export const EXHIBIT_INFO={...FOSSIL_CATALOG,...FISH_CATALOG,...INSECTS,...SEA_C
 // The new entrance cases have their placards on the inward face. Avoid
 // stealing inspection from already donated displays along the z=6 side lane.
 export const museumStationFacesPlayer=(station:HallStation,position:{x:number;z:number})=>
- !FISH_WAVE13_STATIONS.some(n=>n.id===station.id)||(position.z<=station.z-.76&&Math.abs(position.x-station.x)<=.70);
+ FISH_WAVE13_STATIONS.some(n=>n.id===station.id)?position.z<=station.z-.76&&Math.abs(position.x-station.x)<=.70:
+ FISH_WAVE14_STATIONS.some(n=>n.id===station.id)?position.z>=1.29&&Math.abs(position.x-station.x)<=.45:true;
 // These two tanks present the plaque just inside the center aisle, not
 // at the geometric center behind their wide glass. Leave tank geometry
 // and collisions unchanged; only use the plaque for inspection priority.
@@ -37,7 +38,7 @@ const wave8FishCase={
  islandFrogfish:'ocean-silhouettes',islandSawfish:'ocean-silhouettes',
 } as const satisfies Record<Wave8FishId,'river-shapes'|'river-fins'|'coastal-shapes'|'ocean-silhouettes'>;
 const nextForCase=(id:(typeof wave8FishCase)[Wave8FishId])=>FISH_IDS.filter(f=>isWave8Fish(f)&&wave8FishCase[f]===id);
-const wave6Fish=(id:FishId)=>isOriginalFish(id)&&!isWave7Fish(id)&&!isWave8Fish(id)&&!isWave9Fish(id)&&!isWave10Fish(id)&&!isWave11Fish(id)&&!isWave12Fish(id)&&!isWave13Fish(id);
+const wave6Fish=(id:FishId)=>isOriginalFish(id)&&!isWave7Fish(id)&&!isWave8Fish(id)&&!isWave9Fish(id)&&!isWave10Fish(id)&&!isWave11Fish(id)&&!isWave12Fish(id)&&!isWave13Fish(id)&&!isWave14Fish(id);
 export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
  fossil:[...MUSEUM_SLOTS.map(s=>build(s.x,s.z,s.id,FOSSIL_CATALOG[s.id].names,hasFossilShowcase(s.id)?[s.id,...MUSEUM_FOSSIL_SHOWCASE[s.id]]:[s.id],.45)),
   ...MUSEUM_FOSSIL_TRAYS.map(s=>build(s.x,s.z,s.id,s.label,s.ids,.45))],
@@ -54,6 +55,7 @@ export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
   ...FISH_WAVE11_STATIONS,
   ...FISH_WAVE12_STATIONS,
   ...FISH_WAVE13_STATIONS,
+  ...FISH_WAVE14_STATIONS,
  ],
  insect:[
   build(1.3,2.25,'rocks',['岩場の生きもの','Life around rocks','いわばの いきもの'],INSECT_IDS.filter(id=>!isOriginalInsect(id)&&INSECTS[id].habitat==='rock'),.55),

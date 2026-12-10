@@ -5,8 +5,8 @@ const dir='./src/mini-games/gakuro-island/';
 const modules=['engine','fishCatalog','fishing','museum','museumSpecimenCards','museumHabitatLayouts','museumLayout','museumHabitatMotion','museumHabitatModels','islandItemModel3d','farmCatalog'];
 const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
-const ids=['islandKoi','islandCatfish','islandEel','islandFlyingFish','islandRedSeaBream','islandSeahorse',...e.ORIGINAL_FISH_IDS.filter(id=>!e.isWave11Fish(id)&&!e.isWave12Fish(id)&&!e.isWave13Fish(id))];
-assert.equal(e.FISH_IDS.length,78);assert.equal(e.DISH_IDS.length,250);
+const ids=['islandKoi','islandCatfish','islandEel','islandFlyingFish','islandRedSeaBream','islandSeahorse',...e.ORIGINAL_FISH_IDS.filter(id=>!e.isWave11Fish(id)&&!e.isWave12Fish(id)&&!e.isWave13Fish(id)&&!e.isWave14Fish(id))];
+assert.equal(e.FISH_IDS.length,86);assert.equal(e.DISH_IDS.length,250);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Sample',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
 const stations=e.MUSEUM_ROOM_STATIONS.fish;
@@ -19,8 +19,8 @@ for(let i=0;i<path.length;i++){
  }
 }
 assert.deepEqual(stations.slice(0,4).map(s=>[s.id,s.x,s.z]),[['freshwater',2.05,2.2],['saltwater',5.95,2.2],['river-shapes',1.55,4.18],['coastal-shapes',6.45,4.18]]);
-assert.equal(new Set(stations.flatMap(s=>s.ids)).size,78);
-assert.equal(stations.flatMap(s=>s.ids).length,78);
+assert.equal(new Set(stations.flatMap(s=>s.ids)).size,86);
+assert.equal(stations.flatMap(s=>s.ids).length,86);
 assert(e.museumCanStand({x:2,z:6},stations),'Old western walk-up to river-shapes remains clear');
 assert(e.museumCanStand({x:6,z:6},stations),'Old eastern walk-up to coastal-shapes remains clear');
 for(const station of stations)assert(path.some(p=>e.museumDistance(p,station)<=1.27),'Tank is reachable: '+station.id);

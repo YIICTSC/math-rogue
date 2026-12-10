@@ -1,10 +1,11 @@
 import * as T from 'three';
-import {isOriginalFish,isWave7Fish,isWave8Fish,isWave9Fish,isWave10Fish,isWave11Fish,isWave12Fish,isWave13Fish} from './fishCatalog';
+import {isOriginalFish,isWave7Fish,isWave8Fish,isWave9Fish,isWave10Fish,isWave11Fish,isWave12Fish,isWave13Fish,isWave14Fish} from './fishCatalog';
 import {buildWave7Fish} from './islandOriginalFishWave7Models';
 import {buildWave8Fish} from './islandOriginalFishWave8Models';
 import {buildWave9Fish} from './islandOriginalFishWave9Models';
 import {buildWave10Fish} from './islandOriginalFishWave10Models';
 import {buildWave11Fish} from './islandOriginalFishWave11Models';
+import {buildWave14Fish} from './islandOriginalFishWave14Models';
 import {buildWave13Fish} from './islandOriginalFishWave13Models';
 import {buildWave12Fish} from './islandOriginalFishWave12Models';
 import {buildOriginalFish} from './islandOriginalFishModels';
@@ -21,6 +22,7 @@ import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
 type SmallSpecimen={root:T.Group;wings:readonly T.Group[];fronds:readonly T.Group[];tail?:T.Group};
 export function buildSmallSpecimen(id:ExhibitId,room:MuseumRoom,color:string,own:(g:T.BufferGeometry)=>T.BufferGeometry,paint:(c:string)=>T.Material):SmallSpecimen{
  if(room==='fish'&&isOriginalFish(id)){
+  if(isWave14Fish(id))return buildWave14Fish(id,color,own,paint);
   if(isWave13Fish(id))return buildWave13Fish(id,color,own,paint);
   if(isWave12Fish(id))return buildWave12Fish(id,color,own,paint);
   if(isWave11Fish(id))return buildWave11Fish(id,color,own,paint);

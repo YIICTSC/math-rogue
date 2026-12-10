@@ -43,22 +43,25 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  box('#b88662',8.6,.28,7.1,4,-.19,3.5,.1);
  for(let i=0;i<8;i++)box(i%2?'#efd2a6':'#edc89e',8.45,.10,.866,4,-.047,.45+i*.874,.02);
  box('#6ba38e',2.1,.033,4.65,4,.012,4,.016);
- box('#faf1d9',8.6,1.8,.18,4,.88,.02);
- box('#dfb686',8.62,.16,.23,4,.09,.13);
- box('#b1d7c9',.18,1.02,7,.02,.51,3.52);
+ // The aquarium's rear cabinet ledge sits behind the existing walkable area.
+ const rearLedge=kind==='fish'?.28:0;
+ if(rearLedge)box('#edc89e',8.45,.10,.30,4,-.047,-.126,.02);
+ box('#faf1d9',8.6,1.8,.18,4,.88,.02-rearLedge);
+ box('#dfb686',8.62,.16,.23,4,.09,.13-rearLedge);
+ box('#b1d7c9',.18,1.02,7+rearLedge,.02,.51,3.52-rearLedge*.5);
  for(const x of [1.18,2.42,5.58,6.82]){
-  box('#c59563',.91,.89,.12,x,1.03,.14);
-  box('#9ed0c5',.77,.74,.06,x,1.04,.225);
-  box('#d2e8db',.033,.74,.03,x,1.04,.27,.01);
+  box('#c59563',.91,.89,.12,x,1.03,.14-rearLedge);
+  box('#9ed0c5',.77,.74,.06,x,1.04,.225-rearLedge);
+  box('#d2e8db',.033,.74,.03,x,1.04,.27-rearLedge,.01);
  }
- box('#426957',1.74,.38,.14,4,1.32,.18);
+ box('#426957',1.74,.38,.14,4,1.32,.18-rearLedge);
  // With the expanded galleries, keep decorative planters clear of glass and cases.
  const planterZ=kind==='sea'||kind==='fish'||kind==='insect'?6.64:5.95;
  for(const x of [1.05,6.95]){box('#d39665',.47,.34,.46,x,.165,planterZ);box('#6d9c6c',.56,.55,.52,x,.53,planterZ,.18);}
  for(const s of stations){
   // Entrance-edge aquariums face inward; keep mats and markers on the floor.
-  const inward=kind==='fish'&&s.z>6.55;
-  box('#f5e0ba',s.span*2+.4,.035,inward?.76:1.42,s.x,.017,s.z-(inward?.05:0),.014);
+  const inward=kind==='fish'&&s.z>6.55,rear=kind==='fish'&&s.z<.7;
+  box('#f5e0ba',s.span*2+.4,.035,(inward||rear)?.76:1.42,s.x,.017,s.z-(inward?.05:rear?-.10:0),.014);
   box(s.ids.some(id=>donations.has(id))?'#386d59':'#897b6b',.42,.057,.16,s.x,.063,s.z+(inward?-.62:.62));
  }
  let ended=false,frame=0,dirty=true;const loaded:T.Object3D[]=[];

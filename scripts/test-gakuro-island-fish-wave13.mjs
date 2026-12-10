@@ -7,7 +7,7 @@ const modules=['engine','fishCatalog','islandPondEdit','fishing','museum','museu
 const bundle=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 const ids=e.WAVE13_FISH_IDS;
-assert.equal(new Set(e.FISH_IDS).size,78);assert.equal(ids.length,8);
+assert.equal(new Set(e.FISH_IDS.filter(id=>!e.isWave14Fish(id))).size,78);assert.equal(ids.length,8);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Island',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
 let cumulative=start;
@@ -72,7 +72,7 @@ for(const station of stations)assert(queue.some(p=>{
  const d=e.museumDistance(p,station);
  return d<=1.64&&e.museumStationFacesPlayer(station,p)&&stations.every(other=>station===other||!e.museumStationFacesPlayer(other,p)||e.museumDistance(p,other)>d+.02);
 }),'Nearest accessible with all tanks donated: '+station.id);
-assert.equal(stations.length,16);
+assert.equal(stations.filter(s=>!e.FISH_WAVE14_STATIONS.some(n=>n.id===s.id)).length,16);
 for(const [i,a] of stations.entries())for(const b of stations.slice(i+1))assert(Math.abs(a.x-b.x)>=1.49||Math.abs(a.z-b.z)>=.72,'tank glass supports need physical separation');
 for(const [z,left,right] of [[1.1,2.36,5.64],[3.34,2.95,5.05],[5.05,2.16,5.84]])for(let x=left;x<=right;x+=.02)
  assert(e.museumCanStand({x,z},stations),'Wave9/10/11 browser path '+x+','+z);
@@ -109,7 +109,7 @@ console.log('PASS all old and new tanks reachable; 2,896 transformed-mesh aquari
 
 // Recalculate old pools independently from the pre-wave catalog subset, then
 // compare actual production draws at every walkable natural bank on all presets.
-const oldIds=e.FISH_IDS.filter(id=>!e.isWave13Fish(id));
+const oldIds=e.FISH_IDS.filter(id=>!e.isWave13Fish(id)&&!e.isWave14Fish(id));
 function oldPool(water,{season,hour,weather},habitat){
  return oldIds.filter(id=>{
   const f=e.FISH_CATALOG[id];

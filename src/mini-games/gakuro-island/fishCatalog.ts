@@ -113,13 +113,30 @@ export const FISH_WAVE13_STATIONS=[
  {id:'sheltered-river',x:2.67,z:6.68,span:.58,label:['岸辺にひそむ川魚','Fish of sheltered riverbanks','きしべに ひそむ かわざかな'],ids:['islandCorydoras','islandLungfish','islandRummynose','islandSilverDollar']},
  {id:'sheltered-coast',x:5.33,z:6.68,span:.58,label:['入り江と浅瀬の魚','Fish of coves and shoals','いりえと あさせの さかな'],ids:['islandFourEyedFish','islandRabbitfish','islandEelCatfish','islandPorcupinefish']},
 ] as const satisfies readonly {id:string;x:number;z:number;span:number;label:readonly [string,string,string];ids:readonly Wave13FishId[]}[];
+const WAVE14_FISH={
+  islandGlassCatfish:{names:['グラスキャット','Glass catfish','グラスキャット'],water:'river',price:112,color:'#aebcbf',rule:'day'},
+  islandRainbowShiner:{names:['レインボーシャイナー','Rainbow shiner','レインボーシャイナー'],water:'river',price:98,color:'#b28799',rule:'warm'},
+  islandKuhliLoach:{names:['クーリーローチ','Kuhli loach','クーリーローチ'],water:'river',price:96,color:'#c79662',rule:'night'},
+  islandParadiseFish:{names:['タイワンキンギョ','Paradise fish','タイワンキンギョ'],water:'river',price:104,color:'#88a7a1',rule:'always'},
+  islandArcherfish:{names:['テッポウウオ','Banded archerfish','テッポウウオ'],water:'sea',price:119,color:'#b1bba1',rule:'day'},
+  islandGreenPuffer:{names:['ミドリフグ','Green spotted puffer','ミドリフグ'],water:'sea',price:112,color:'#a0ac65',rule:'warm'},
+  islandPearlspot:{names:['パールスポット','Pearlspot cichlid','パールスポット'],water:'sea',price:105,color:'#839582',rule:'wet'},
+  islandSilverScat:{names:['シルバースキャット','Silver scat','シルバースキャット'],water:'sea',price:120,color:'#a3aca6',rule:'always'},
+} as const;
+export type Wave14FishId=keyof typeof WAVE14_FISH;
+export const WAVE14_FISH_IDS=Object.keys(WAVE14_FISH) as Wave14FishId[];
+export const isWave14Fish=(id:string):id is Wave14FishId=>Object.hasOwn(WAVE14_FISH,id);
+export const FISH_WAVE14_STATIONS=[
+ {id:'survey-channel',x:3.08,z:.20,span:.58,label:['水路の観察水槽','Channel survey tank','すいろの かんさつ すいそう'],ids:['islandGlassCatfish','islandParadiseFish','islandKuhliLoach','islandRainbowShiner']},
+ {id:'survey-estuary',x:4.92,z:.20,span:.58,label:['河口の観察水槽','Estuary survey tank','かこうの かんさつ すいそう'],ids:['islandArcherfish','islandGreenPuffer','islandPearlspot','islandSilverScat']},
+] as const satisfies readonly {id:string;x:number;z:number;span:number;label:readonly [string,string,string];ids:readonly Wave14FishId[]}[];
 export type OriginalFishId=keyof typeof ORIGINAL_FISH;
 export type Wave7FishId=keyof typeof WAVE7_FISH;
 export const isWave7Fish=(id:string):id is Wave7FishId=>Object.hasOwn(WAVE7_FISH,id);
 export type Wave8FishId=keyof typeof WAVE8_FISH;
 export const isWave8Fish=(id:string):id is Wave8FishId=>Object.hasOwn(WAVE8_FISH,id);
-export const ORIGINAL_FISH_IDS=Object.keys({...ORIGINAL_FISH,...WAVE7_FISH,...WAVE8_FISH,...WAVE9_FISH,...WAVE10_FISH,...WAVE11_FISH,...WAVE12_FISH,...WAVE13_FISH}) as (OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId|Wave12FishId|Wave13FishId)[];
-export const isOriginalFish=(id:string):id is OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId|Wave12FishId|Wave13FishId=>Object.hasOwn(ORIGINAL_FISH,id)||isWave7Fish(id)||isWave8Fish(id)||isWave9Fish(id)||isWave10Fish(id)||isWave11Fish(id)||isWave12Fish(id)||isWave13Fish(id);
+export const ORIGINAL_FISH_IDS=Object.keys({...ORIGINAL_FISH,...WAVE7_FISH,...WAVE8_FISH,...WAVE9_FISH,...WAVE10_FISH,...WAVE11_FISH,...WAVE12_FISH,...WAVE13_FISH,...WAVE14_FISH}) as (OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId|Wave12FishId|Wave13FishId|Wave14FishId)[];
+export const isOriginalFish=(id:string):id is OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId|Wave12FishId|Wave13FishId|Wave14FishId=>Object.hasOwn(ORIGINAL_FISH,id)||isWave7Fish(id)||isWave8Fish(id)||isWave9Fish(id)||isWave10Fish(id)||isWave11Fish(id)||isWave12Fish(id)||isWave13Fish(id)||isWave14Fish(id);
 export const FISH_CATALOG={
   aji:{names:['アジ','Horse mackerel','アジ'],water:'sea',price:22,color:'#7ba8bd',rule:'always'},
   saba:{names:['サバ','Mackerel','サバ'],water:'sea',price:36,color:'#58aab3',rule:'warm'},
@@ -143,6 +160,7 @@ export const FISH_CATALOG={
   ...WAVE11_FISH,
   ...WAVE12_FISH,
   ...WAVE13_FISH,
+  ...WAVE14_FISH,
 } as const;
 export type FishId=keyof typeof FISH_CATALOG;
 export type Water='sea'|'river';
