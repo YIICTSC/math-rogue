@@ -12,7 +12,7 @@ export function buildSeaWave8Specimen(id:SeaWave8Id,color:string,own:(g:T.Buffer
  const mesh=(g:T.BufferGeometry,ink:string,p:P,scale:P=[1,1,1])=>{
   const m=new T.Mesh(g,paint(ink));m.position.set(...p);m.scale.set(...scale);root.add(m);return m;
  };
- let sphere:T.SphereGeometry|undefined;
+ let sphere:T.BufferGeometry|undefined;
  const ball=(ink:string,p:P,s:P)=>mesh(sphere??=own(new T.SphereGeometry(1,9,6)),ink,p,s);
  const tube=(ink:string,r:number,points:readonly P[],segments=7)=>mesh(own(new T.TubeGeometry(
   new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),segments,r,5,false)),ink,[0,0,0]);

@@ -89,7 +89,7 @@ try{
  await editor.locator('[data-outdoor-tool=rotate]').tap({noWaitAfter:true});
  await confirm.tap({noWaitAfter:true});await waitRotation(1);
  await button('閉じる').tap({noWaitAfter:true});await editor.waitFor({state:'hidden'});
- const visible=()=>twoD?scene.locator('canvas[data-island-outdoor-2d=1]'):page.locator('[data-island-outdoor-themed*="'+id+'"]');
+ const visible=()=>twoD?scene.locator('canvas[data-island-outdoor-2d="1"]'):page.locator('[data-island-outdoor-themed*="'+id+'"]');
  await visible().waitFor({state:'attached'});
  if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'island-outdoor-six-sail-'+mode+'.png')});
  await openPage(day);await choose();await waitRotation(1);await visible().waitFor({state:'attached'});
