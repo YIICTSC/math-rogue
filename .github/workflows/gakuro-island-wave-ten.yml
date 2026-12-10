@@ -20,7 +20,6 @@ jobs:
         scope: [logic, furniture, clothes, wind, insects, fish, fossils]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
-      QA_OUTPUT: ${{ runner.temp }}/island-wave-ten
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,6 +40,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Set screenshot directory
+        run: echo "QA_OUTPUT=$RUNNER_TEMP/island-wave-ten" >> "$GITHUB_ENV"
       - if: matrix.scope == 'logic'
         run: |
           pnpm run typecheck

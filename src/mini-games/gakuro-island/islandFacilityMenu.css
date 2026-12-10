@@ -116,9 +116,12 @@
 /* Long translated return labels must not squeeze a facility title to a
  * few letters per line on a phone. Keep the control at touch size. */
 @media(max-width:520px){
-  .island-service-dialog[data-facility-inspection]>.island-service-header>div{flex:1 1 0;min-width:0}
+  .island-service-dialog[data-facility-inspection]>.island-service-header{
+    display:grid;grid-template-columns:minmax(0,1fr) max-content;box-sizing:border-box;align-items:center;
+  }
+  .island-service-dialog[data-facility-inspection]>.island-service-header>div{min-width:0}
   .gakuro-island .island-service-dialog[data-facility-inspection]>.island-service-header>.island-service-close{
-    flex:0 1 auto;max-inline-size:52%;min-height:44px;font-size:.86rem;white-space:normal;text-align:start;
+    justify-self:end;min-height:44px;font-size:.86rem;white-space:nowrap;word-break:normal;text-align:start;
   }
   .island-service-dialog[data-facility-inspection]>.island-service-header>.island-service-close svg{flex:none}
 }

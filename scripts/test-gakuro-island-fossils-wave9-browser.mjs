@@ -129,6 +129,10 @@ try{
  assert((await angles.count())>=2);
  await angles.nth(1).tap();
  await page.waitForFunction(({id,angle})=>document.querySelector('[data-island-fossil-model='+id+']')?.getAttribute('data-island-specimen-angle')!==angle,{id:newModel,angle});
+ const header=page.locator('dialog[data-facility-inspection][open] .island-service-header');
+ const close=header.locator('[data-island-service-close]');
+ const backBox=await close.boundingBox(),headBox=await header.boundingBox();
+ assert(backBox&&headBox&&backBox.height>=44&&backBox.height<=53&&backBox.width>=95&&backBox.x+backBox.width<=headBox.x+headBox.width+1,'return label is horizontal, fits the screen and remains a large touch target');
  await page.screenshot({path:join(output,'wave9-fossil-amber-observation-touch.png')});
 
  // Reload through the ordinary launcher, check both rows were donated, then
