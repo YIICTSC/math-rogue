@@ -27,7 +27,9 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             src
+            server
             scripts
+            build-tools
             public/models/gakuro-island
             public/models/protagonists
             public/models/sports-wardrobe

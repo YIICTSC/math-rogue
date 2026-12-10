@@ -53,28 +53,50 @@ try{
     await act(picker.getByRole('button',{name:q.math,exact:true}));await act(picker.getByRole('button',{name:q.unit}).first());
     await act(picker.getByRole('button',{name:q.start}));await act(page.getByRole('button',{name:q.resume}));await f.waitFor();
    }
-   async function walk(x,z,dx,dz,k){
-    const wait=()=>page.waitForFunction(({x,z})=>{
-     const p=document.querySelector('[data-retail-pose]')?.getAttribute('data-retail-pose')?.split(',').map(Number);
-     return p&&Math.abs(p[0]-x)<.35&&Math.abs(p[1]-z)<.35;
-    },{x,z},{timeout:8500});
-    if(!q.touch){
-     try{await page.keyboard.down(k);await wait();}
-     catch(error){throw new Error('Cannot reach '+x+','+z+' (pose '+await room.getAttribute('data-retail-pose')+')',{cause:error});}
-     finally{await page.keyboard.up(k);}
-     return;
-    }
-    const stick=room.locator('.island-stick');await stick.scrollIntoViewIfNeeded();
-    const b=await stick.boundingBox();assert(b);const c=await context.newCDPSession(page),cx=b.x+b.width/2,cy=b.y+b.height/2;
-    await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:1}]});
-    await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+23*dx,y:cy+23*dz,id:1}]});
-    try{await wait();}finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
+   async function walk(x,z){
+    // Use short real input pulses, then inspect the rendered position after release.
+    // Keeping input down while a polling assertion resolves can sail past a stall
+    // on a software-WebGL runner before Playwright gets to send keyup.
+    const axes=[['KeyA','KeyD'],['KeyW','KeyS']];
+    let current=[];
+    const client=q.touch?await context.newCDPSession(page):null;
+    try{
+     const stick=q.touch?room.locator('.island-stick'):null;
+     if(stick)await stick.scrollIntoViewIfNeeded();
+     const b=await stick?.boundingBox();
+     if(stick)assert(b,'touch movement pad must be on screen');
+     const center=b?{x:b.x+b.width/2,y:b.y+b.height/2,id:1}:null;
+     for(let pulse=0;pulse<56;pulse++){
+      current=(await room.getAttribute('data-retail-pose')).split(',').map(Number);
+      assert(current.every(Number.isFinite),'retail pose must be readable');
+      const delta=[x-current[0],z-current[1]];
+      if(delta.every(value=>Math.abs(value)<.29))return;
+      const axis=Math.abs(delta[1])>.29?1:0,direction=Math.sign(delta[axis]);
+      const duration=Math.abs(delta[axis])>.65?100:55;
+      if(!client){
+       await page.keyboard.press(axes[axis][direction>0?1:0],{delay:duration});
+      }else{
+       await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[center]});
+       try{
+        const offset=23*direction;
+        await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...center,
+         x:center.x+(axis===0?offset:0),y:center.y+(axis===1?offset:0),
+        }]});
+        await page.waitForTimeout(duration);
+       }finally{
+        await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+       }
+      }
+      await page.waitForTimeout(24);
+     }
+     assert.fail('Cannot reach '+x+','+z+' with '+(q.touch?'touch':'keyboard')+' (pose '+current+')');
+    }finally{await client?.detach();}
    }
 
    const screenshot=async name=>page.screenshot({path:join(output,q.lang+'-'+name+'.png'),timeout:12000,animations:'disabled'});
    await enter();await act(door('facility-furniture'));await room.waitFor();
    await room.locator('[data-store-room=furniture][data-store-renderer=webgl] canvas').waitFor();
-   await walk(3,2,0,-1,'KeyW');await walk(1,2,-1,0,'KeyA');
+   await walk(3,2);await walk(1,2);
    const showCatalog=()=>hit('[data-island-service-interact]');
    const closeCatalog=()=>hit('[data-island-service-close]');
    async function purchase(id,cost,withProof){
@@ -92,8 +114,8 @@ try{
    }
    await purchase('lighthouseChest',86,true);
    await purchase('tatamiChair',52,false);
-   await walk(3,2,1,0,'KeyD');await purchase('schoolGlobe',95,true);
-   await walk(5,2,1,0,'KeyD');await purchase('antiqueMantel',141,true);
+   await walk(3,2);await purchase('schoolGlobe',95,true);
+   await walk(5,2);await purchase('antiqueMantel',141,true);
    assert.equal((await aft()).coins,626);
    await hit('[data-retail-back]');
    await walkToIslandFacility(page,null,{target:home});
