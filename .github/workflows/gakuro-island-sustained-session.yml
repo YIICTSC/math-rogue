@@ -1,0 +1,48 @@
+name: Gakuro Island sustained session audit
+on:
+  push:
+    branches: ['codex/gakuro-island-session-ci']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sustained-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        graphics: [normal, low]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Run a 30-minute continuous Island session and compare the saved state
+        env:
+          ISLAND_SOAK_SECONDS: '1800'
+          ISLAND_SOAK_WINDOW_MS: '750'
+          ISLAND_SOAK_PROFILES: ${{ matrix.graphics }}
+          QA_OUTPUT: ${{ runner.temp }}/gakuro-island-soak
+        run: node scripts/audit-gakuro-island-session.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-session-${{ matrix.graphics }}
+          path: ${{ runner.temp }}/gakuro-island-soak
+          if-no-files-found: ignore
