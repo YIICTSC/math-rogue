@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'vite';
+
+const vite=await createServer({publicDir:false,optimizeDeps:{noDiscovery:true,include:[]},
+ server:{middlewareMode:true,hmr:false,ws:false,watch:null},appType:'custom',logLevel:'error'});
+try{
+ const load=p=>vite.ssrLoadModule('/src/rpg/'+p+'.ts');
+ const [atlas,chunk,runtime,worldApi,drive,voxel,grades,wire,mesh,raster]=await Promise.all([
+  'earthWorld/atlas','earthWorld/atlasChunk','earthWorld/atlasRuntime','earthWorld/atlasWorld','earthWorld/roadDriving',
+  'voxel','earthWorld/expresswayGrades','earthWorld/atlasWire','earthWorld/atlasMesh','earthWorld/rasterAtlas'].map(load));
+ const project=atlas.makeEarthProject('Mapped expressway topology QA',{lat:35.75,lon:140.38},1000);
+ const line=(id,a,b,tags)=>({type:'line',kind:'road',id,a:{x:a[0],z:a[1]},b:{x:b[0],z:b[1]},
+  bounds:[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])],tags});
+ // Synthetic transport crossing and two DEM raster defects, not Tomisato survey data.
+ const crossing=line(3,[13.5,-12],[13.5,19],{highway:'secondary',width:5});
+ const a=line(1,[-14,7.5],[27,7.5],{highway:'motorway',width:10,bridge:true,layer:1});
+ const b=line(2,[27,7.5],[85,7.5],{highway:'motorway',width:10});
+ const shapes=[a,b,crossing];
+ const terrain=(x,z)=>{
+  x=Math.floor(x);z=Math.floor(z);
+  if(x>=46&&x<=48&&z>=5&&z<=9)return -11;
+  if(x>=59&&x<=64&&z>=3&&z<=11)return 16;
+  if(x>=5&&x<=8&&z>=4&&z<=10)return 13;
+  return 5;
+ };
+ for(const quality of ['standard','light'])for(const reverse of [false,true]){
+  const p={...project,quality},w=worldApi.createEarthWorld(p),store=new runtime.EarthChunks(p);runtime.attachEarthChunks(w,store);
+  for(let cz=-1;cz<2;cz++)for(let cx=-1;cx<6;cx++){
+   const surface=Int16Array.from({length:256},(_,i)=>terrain(cx*16+i%16,cz*16+Math.floor(i/16)));
+   store.put(await chunk.generateEarthChunk(p,cx,cz,{heights:surface,sources:new Uint8Array(256).fill(1),failures:0},
+    reverse?[...shapes].reverse():shapes,'ready',async ({x,z})=>terrain(x,z)));
+  }
+  const walk=(point,dx,dz,n)=>{
+   const walked=[point.y];
+   for(let j=0;j<n;j++){
+    const step=drive.earthRoadDriveStep(w,point,dx,dz,'road');
+    assert(step.ok,JSON.stringify({quality,reverse,point,dx,dz,step}));
+    point=step.point;walked.push(point.y);
+   }
+   return {point,walked};
+  };
+  const start={x:.5,y:10,z:7.5};
+  const outbound=walk(start,1,0,79);
+  assert.equal(outbound.point.y,5);
+  assert(outbound.walked.every((y,i,ys)=>i===0||y<=ys[i-1]),'A locally flat viaduct approach must not rise and fall with ground artifacts');
+  assert.deepEqual(walk(outbound.point,-1,0,79).point,start);
+  assert.equal(walk({x:13.5,y:5,z:.5},0,1,14).point.y,5);
+ }
+ console.log('PASS DEM peak/trench suppression, deck gradient across chunk/way seams, both drive directions and retained underpass');
+}finally{await vite.close();}

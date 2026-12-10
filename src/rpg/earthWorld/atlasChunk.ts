@@ -4,6 +4,7 @@ import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
 import {earthKnownPyramid,earthPyramidHeight,recordKhufuLegacyRoof,recordKhufuMasonry,isKhufuMasonry,type EarthPyramidProfile} from './atlasHeritage';
 import {GroundPaint,mappedGroundPaint,mappedGroundColor} from './groundPaint';
+import {earthExpresswaySurface} from './expresswaySurface';
 import {earthExpresswayApproaches,earthExpresswayApproachRise,earthExpresswayMain,earthExpresswayRamp,earthExpresswayRise,earthHighwayKind,earthInterchangeProfiles,earthInterchangeRise} from './expresswayGrades';
 import {buildingPaint,earthPaintCss} from './buildingPaint';
 import {earthHumanBuildingEnvelope,earthRoofProfile,earthRoadDetail,railTouchesCell} from './atlasDesign';
@@ -100,7 +101,8 @@ function roadWidth(shape: Extract<VectorShape, {type: 'line'}>) {
   if (lanes > 0) return Math.min(36, 1.2 + lanes * 3.1);
   if(earthExpresswayRamp(shape))return 5;
   switch (earthHighwayKind(shape)) {
-    case 'motorway': case 'trunk': return 11;
+    case 'motorway': case 'trunk': return earthExpresswayRamp(shape) ? 5 : 11;
+    case 'motorway_link': case 'trunk_link': return 5;
     case 'primary': return 9;
     case 'secondary': return 7;
     case 'tertiary': return 6;
@@ -221,6 +223,11 @@ export async function generateEarthChunk(
   const gradeAware=project.designVersion===1&&(status==='ready'||status==='imported');
   const junctions=gradeAware?earthInterchangeProfiles(shapes):new Map();
   const expressApproaches=gradeAware?earthExpresswayApproaches(shapes):new Map();
+  // Make water rasterization independent of feature iteration order.
+  const waterLines=shapes.filter(shape=>shape.type==='line'&&shape.kind==='water');
+  const expressFloor=gradeAware?await earthExpresswaySurface(shapes,[left,front,left+EARTH_CHUNK,front+EARTH_CHUNK],foundationAt,roadWidth):undefined;
+  const ownersDistance=gradeAware?new Float32Array(CHUNK_CELLS).fill(Infinity):undefined;
+  const smoothRoad=gradeAware?new Uint8Array(CHUNK_CELLS):undefined;
   const storeBelow=(i:number,y:number)=>{chunk.roadBelow??=missing();if(chunk.roadBelow[i]===MISSING_HEIGHT||y>chunk.roadBelow[i])chunk.roadBelow[i]=y;};
   const roadOwner = approaches.length||profiles.length||continuous.length ? new Array<Extract<VectorShape,{type:'line'}>|undefined>(CHUNK_CELLS) : undefined;
   // Buffers of connected segments overlap around their shared endpoint.
@@ -228,7 +235,7 @@ export async function generateEarthChunk(
   const gradeOwner=gradeAware?(roadOwner??new Array<Extract<VectorShape,{type:'line'}>|undefined>(CHUNK_CELLS)):undefined;
   const sameEndpoint=(a:EarthPoint,b:EarthPoint)=>Math.abs(a.x-b.x)<.05&&Math.abs(a.z-b.z)<.05;
 
-  for (const shape of shapes) {
+  for (const shape of [...waterLines,...shapes.filter(shape=>shape.type!=='line'||shape.kind!=='water')]) {
     if (shape.type !== 'line') continue;
     const width = roadWidth(shape);
     const ramp=junctions.get(shape),express=gradeAware&&earthExpresswayMain(shape),expressApproach=expressApproaches.get(shape);
@@ -259,18 +266,28 @@ export async function generateEarthChunk(
         const ground = chunk.heights[i];
         const bed = chunk.water[i] === MISSING_HEIGHT ? ground : chunk.water[i];
         const raise=ramp?earthInterchangeRise(shape,ramp,x+.5,z+.5):express?(earthExpresswayRise(shape)||earthExpresswayApproachRise(shape,expressApproach,x+.5,z+.5)):0;
-        const deck=Math.min(EARTH_MAX_Y,tunnel ? bed - Math.max(5, -layer * 5) : ramp?bed+raise : bridge ? bed + Math.max(3, layer * 4,raise) : bed+raise);
+        const profile=(!tunnel&&(express||earthExpresswayRamp(shape)))?expressFloor?.(shape,x+.5,z+.5):undefined;
+        const gradeBase=profile===undefined?bed:Math.round(profile);
+        const above=ramp?raise:bridge?Math.max(3,layer*4,raise):raise;
+        const waterFloor=chunk.water[i]!==MISSING_HEIGHT?chunk.water[i]+3:EARTH_MIN_Y;
+        const deck=Math.min(EARTH_MAX_Y,tunnel?bed-Math.max(5,-layer*5):
+          profile===undefined?bed+above:Math.max(waterFloor,gradeBase+above));
         const was=chunk.deck[i];
         const lowerRoad=chunk.cover[i]===EarthCover.road||chunk.cover[i]===EarthCover.marking;
         // Preserve a real mapped lower road; never invent a street under an empty span.
         const owner=gradeOwner?.[i];
         const connected=owner?.kind==='road'&&[shape.a,shape.b].some(a=>sameEndpoint(a,owner.a)||sameEndpoint(a,owner.b));
-        if(gradeAware&&!connected&&!foot&&!rail&&deck>=ground&&was!==MISSING_HEIGHT&&was>=ground&&Math.abs(deck-was)>=3&&(lowerRoad||chunk.track[i]&&was>deck)){
+        const isExpress=(line:Extract<VectorShape,{type:'line'}>)=>earthExpresswayMain(line)||earthExpresswayRamp(line);
+        const sameExpress=connected&&owner&&isExpress(shape)&&isExpress(owner);
+        if(sameExpress&&ownersDistance&&distance>ownersDistance[i]+.001)continue;
+        if(gradeAware&&!connected&&!foot&&!rail&&(deck>=ground||bridge||profile!==undefined)&&was!==MISSING_HEIGHT&&(was>=ground||!!smoothRoad?.[i])&&Math.abs(deck-was)>=3&&(lowerRoad||chunk.track[i]&&was>deck)){
           if(deck<was){storeBelow(i,deck);continue;}
           if(lowerRoad){storeBelow(i,was);}
         }else if (priority < priorities[i]) continue;
         priorities[i] = priority;
         if (gradeOwner) gradeOwner[i] = shape;
+        if (ownersDistance) ownersDistance[i]=distance;
+        if (smoothRoad) smoothRoad[i]=profile===undefined?0:above>0||chunk.water[i]!==MISSING_HEIGHT?2:1;
         chunk.deck[i]=deck;
         chunk.cover[i] = rail ? EarthCover.rail : foot ? EarthCover.footpath :
           project.designVersion===1 ? EarthCover[project.quality==='light'?'road':earthRoadDetail(shape.tags,width,distance,side,direction?x:z)] :
@@ -279,6 +296,16 @@ export async function generateEarthChunk(
         chunk.track[i] = rail ? direction + 1 : 0;
       }
     }
+  }
+  if(smoothRoad)for(let i=0;i<CHUNK_CELLS;i++){
+    if(!smoothRoad[i]||chunk.track[i]||coastID[i]||chunk.water[i]!==MISSING_HEIGHT)continue;
+    const lower=chunk.roadBelow?.[i]??MISSING_HEIGHT;
+    // An ordinary expressway has a cut/fill, not a false tunnel when the
+    // raster momentarily rises above the surveyed road corridor. Underpasses
+    // retain their actual lower floor and 3 blocks of free headroom.
+    if(lower!==MISSING_HEIGHT&&chunk.deck[i]-lower>=3)chunk.heights[i]=Math.min(lower,chunk.heights[i]);
+    else if(smoothRoad[i]===1)chunk.heights[i]=chunk.deck[i];
+    else chunk.heights[i]=Math.min(chunk.heights[i],chunk.deck[i]-1);
   }
   if (roadOwner) {
     type Line = Extract<VectorShape,{type:'line'}>;
@@ -323,7 +350,7 @@ export async function generateEarthChunk(
       if(!row)continue;
       const {p,height}=row;
       for(let i=0;i<CHUNK_CELLS;i++){
-        if(roadOwner[i]!==p.bridge||coastID[i]||chunk.track[i]||
+        if(roadOwner[i]!==p.bridge||smoothRoad?.[i]||coastID[i]||chunk.track[i]||
           chunk.cover[i]!==EarthCover.road&&chunk.cover[i]!==EarthCover.marking)continue;
         const x=i%EARTH_CHUNK,z=Math.floor(i/EARTH_CHUNK),q={x:left+x+.5,z:front+z+.5};
         if(footprints[(z+1)*halo+x+1])continue;
@@ -347,7 +374,7 @@ export async function generateEarthChunk(
       const {roads,bridge,profile,length}=row;
       for(let i=0;i<CHUNK_CELLS;i++){
         const owner=roadOwner[i];
-        if(!owner||!roads.has(owner)&&!bridge.has(owner)||coastID[i]||chunk.track[i]||
+        if(!owner||!roads.has(owner)&&!bridge.has(owner)||smoothRoad?.[i]||coastID[i]||chunk.track[i]||
            chunk.cover[i]!==EarthCover.road&&chunk.cover[i]!==EarthCover.marking)continue;
         const x=i%EARTH_CHUNK,z=Math.floor(i/EARTH_CHUNK);
         if(footprints[(z+1)*halo+x+1])continue;
@@ -367,7 +394,7 @@ export async function generateEarthChunk(
       if(blocked(a.deckProbe,exactContinuation,true)||blocked(a.middleProbe,exactContinuation)||blocked(a.outerProbe,exactContinuation))return;
       const [deck,middle,outer]=await Promise.all([a.deckProbe,a.middleProbe,a.outerProbe].map(rawAt));
       for(let i=0;i<CHUNK_CELLS;i++){
-        if(roadOwner[i]!==a.road||chunk.deck[i]!==elevation.heights[i]||chunk.heights[i]!==elevation.heights[i]||
+        if(roadOwner[i]!==a.road||smoothRoad?.[i]||chunk.deck[i]!==elevation.heights[i]||chunk.heights[i]!==elevation.heights[i]||
           chunk.water[i]!==MISSING_HEIGHT||coastID[i]||chunk.track[i]||
           chunk.cover[i]!==EarthCover.road&&chunk.cover[i]!==EarthCover.marking)continue;
         const x=i%EARTH_CHUNK,z=Math.floor(i/EARTH_CHUNK);
