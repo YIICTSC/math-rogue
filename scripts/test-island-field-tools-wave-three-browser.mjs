@@ -50,7 +50,14 @@ try{
  async function openWorkbench(){
   await click(b('工作台を開く'));await click(page.locator('[data-island-guide-workbench] [data-island-service=craft]'));
  }
- const closeSheet=()=>click(page.locator('.island-sheet > header > button[aria-label="閉じる"]').first());
+ async function closeSheet(){
+  const openService=page.locator('dialog[data-island-service-dialog][open]');
+  if(await openService.count()){
+   await click(openService.last().locator('[data-island-service-close]'));
+   await openService.waitFor({state:'detached'});
+  }
+  await click(page.locator('.island-sheet > header > button[aria-label="閉じる"]').first());
+ }
  const openNotes=()=>click(b('アイランドノート'));
  const craft=id=>click(b('作る',page.locator('[data-island-recipe='+id+']')));
  async function tool(id){
