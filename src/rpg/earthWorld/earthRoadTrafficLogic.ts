@@ -18,6 +18,9 @@ const cross=(a:Point,b:Point)=>a.x*b.z-a.z*b.x;
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
 const hash=(s:string)=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
 const near=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
+export const EARTH_TRAFFIC_BUDGET={standard:5,low:3} as const;
+const ENTRY_DISTANCE=24, ENTRY_FAR=53, EXIT_DISTANCE=68, STEP_GAP=1.8;
+const cruise=(lane:TrafficLane,vehicle:TrafficVehicle,id:number)=>lane.speed*vehicle.speed*(.88+(hash(lane.key+':cruise:'+id)%13)*.01);
 const bucket=(point:Point)=>trafficPointKey(point);
 const vec=(a:Point,b:Point):Point=>({x:b.x-a.x,z:b.z-a.z});
 
@@ -121,30 +124,36 @@ export const trafficPose=(c:TrafficCar,ground:TrafficSurface)=>{
 export class TrafficSimulation {
  readonly cars:TrafficCar[]=[];
  private next=0;
- private spawnIn=0;
+ private spawnIn=.9;
+ private probe=0;
  private lanes:TrafficLane[]=[];
  setLanes(next:TrafficLane[]){
   // Keep pre-existing lane geometry through harmless stream-halo updates. The
   // column sampler below still vetoes a car whose support actually unloads.
   this.lanes=next;
  }
- reset(){this.cars.length=0;this.lanes=[];this.next=0;this.spawnIn=0;}
+ reset(){this.cars.length=0;this.lanes=[];this.next=0;this.probe=0;this.spawnIn=.9;}
  update(dt:number,focus:TrafficPoint,ground:TrafficSurface,limit:number,blocker?:TrafficPoint){
   dt=clamp(dt,0,.1);
   this.spawnIn-=dt;
   const poses=new Map(this.cars.map(c=>[c.id,trafficPose(c,ground)]));
   for(let i=this.cars.length-1;i>=0;i--){
    const c=this.cars[i],here=poses.get(c.id);
-   if(!here||near(here,focus)>62){this.cars.splice(i,1);continue;}
+   if(!here||near(here,focus)>EXIT_DISTANCE){this.cars.splice(i,1);continue;}
    const end=c.lane.length-c.vehicle.length*.5-1.4;
-   let room=end-c.s;
+   let room=end-c.s, followSpeed=Infinity;
    for(const lead of this.cars){
     if(lead===c)continue;
     const p=poses.get(lead.id);
     if(!p||Math.abs(p.y-here.y)>1.5)continue;
     const along=(p.x-here.x)*here.dx+(p.z-here.z)*here.dz,lateral=Math.abs(cross({x:here.dx,z:here.dz},vec(here,p)));
-    if(along>0&&lateral<1.6)room=Math.min(room,along-(lead.vehicle.length+c.vehicle.length)*.5-1.8);
-    if(lead.lane.key===c.lane.key&&lead.s>c.s)room=Math.min(room,lead.s-c.s-(lead.vehicle.length+c.vehicle.length)*.5-1.8);
+    const sameLane=lead.lane.key===c.lane.key&&lead.s>c.s;
+    if(!sameLane&&!(along>0&&lateral<1.6))continue;
+    const gap=(sameLane?lead.s-c.s:along)-(lead.vehicle.length+c.vehicle.length)*.5-STEP_GAP;
+    room=Math.min(room,gap);
+    // Match the leader's pace with about a second of extra space, instead
+    // of repeatedly accelerating into the geometric clearance limit.
+    followSpeed=Math.min(followSpeed,Math.max(0,lead.speed+(gap-c.speed*1.25)*.65));
    }
    if(blocker&&Math.abs(blocker.y-here.y)<1.65){
     const delta=vec(here,blocker),along=here.dx*delta.x+here.dz*delta.z,lateral=Math.abs(cross({x:here.dx,z:here.dz},delta));
@@ -152,42 +161,66 @@ export class TrafficSimulation {
      room=Math.min(room,along-c.vehicle.length*.5-2.4);
    }
    room=Math.max(0,room);
-   const desired=Math.min(c.lane.speed*c.vehicle.speed,Math.sqrt(4.4*room),room*.75);
-   c.speed=clamp(desired,c.speed-5*dt,c.speed+2.7*dt);
-   let move=Math.min(room,c.speed*dt);
-   const lookAhead=Math.min(end,c.s+Math.max(2,c.speed*.75+1));
-   const ahead=ground(trafficLanePoint(c.lane,lookAhead),c.lane,c.vehicle);
-   if(ahead===undefined){move=Math.min(move,.35*dt);c.speed=Math.min(.35,c.speed);}
+   const scan=Math.min(Math.max(0,end-c.s),Math.min(12,Math.max(3,c.speed*c.speed/6+1)));
+   let supportRoom=scan;
+   // Brake for a missing deck before the wheels leave it. This also keeps
+   // chunk seams and abrupt ledges from producing a sudden crawl.
+   for(let d=Math.min(2.5,scan);d>0;d=Math.min(scan,d+2.5)){
+    const p=ground(trafficLanePoint(c.lane,c.s+d),c.lane,c.vehicle);
+    if(p===undefined){supportRoom=Math.max(0,d-2.5);break;}
+    if(d>=scan)break;
+   }
+   const groundLimit=supportRoom<scan?Math.sqrt(5.2*supportRoom):Infinity;
+   const desired=Math.min(cruise(c.lane,c.vehicle,c.id),Math.sqrt(4.6*room),followSpeed,groundLimit);
+   c.speed=clamp(desired,Math.max(0,c.speed-4.6*dt),c.speed+1.85*dt);
+   const move=Math.min(room,c.speed*dt);
    const nextPoint=trafficLanePoint(c.lane,c.s+move),next=ground(nextPoint,c.lane,c.vehicle);
    if(next===undefined||Math.abs(height(next)-here.y)>1.01)c.speed=0;
    else {c.s+=move;poses.set(c.id,{...nextPoint,y:height(next),pitch:typeof next==='number'?0:next.pitch});}
-   c.wait=(room<.12&&end-c.s<.35)||next===undefined&&ahead===undefined?c.wait+dt:0;
-   if(c.wait>3&&near(focus,here)>26)this.cars.splice(i,1);
+   c.wait=(room<.12&&end-c.s<.35)||next===undefined||supportRoom===0&&scan>0&&c.speed<.1?c.wait+dt:0;
+   if(c.wait>3.4&&near(focus,here)>30)this.cars.splice(i,1);
   }
   if(this.spawnIn>0||this.cars.length>=limit||!this.lanes.length)return;
-  this.spawnIn=.22;
-  const ordered=[...this.lanes].sort((a,b)=>hash(a.key+this.next)-hash(b.key+this.next));
+  // A sparse flow: one admitted car at a time, a genuine gap between
+  // arrivals, no vehicles materialising beside the player.
+  this.spawnIn=1;
+  const cycle=this.probe++;
+  const ordered=[...this.lanes].sort((a,b)=>hash(a.key+cycle)-hash(b.key+cycle));
   let attempts=0;
   for(const lane of ordered){
-   if(this.cars.filter(c=>c.lane.key===lane.key).length>=Math.ceil(lane.length/23))continue;
+   if(this.cars.filter(c=>c.lane.key===lane.key).length>=Math.ceil(lane.length/66))continue;
    const baseKinds=lane.large?TRAFFIC_VEHICLES:TRAFFIC_VEHICLES.slice(0,3);
-   const mix=this.next%baseKinds.length;
-   const vehicle=baseKinds[mix];
-   const first=vehicle.length*.5+1.4,last=lane.length-first;
-   for(let s=first+(this.next%3)*2;s<last;s+=6){
-    if(++attempts>320)return;
-    const p=trafficLanePoint(lane,s),dist=near(focus,p),support=ground(p,lane,vehicle);
-    if(dist<10||dist>49||support===undefined||Math.abs(height(support)-focus.y)>15||ground(trafficLanePoint(lane,s+3),lane,vehicle)===undefined)continue;
-    if(blocker&&near(blocker,p)<8)continue;
+   const vehicle=baseKinds[this.next%baseKinds.length];
+   const first=vehicle.length*.5+1.4,last=lane.length-first-9;
+   let best:{s:number;score:number;speed:number}|undefined;
+   for(let s=first+(cycle%3)*2;s<last;s+=6){
+    if(++attempts>340)break;
+    const p=trafficLanePoint(lane,s),dist=near(focus,p);
+    if(dist<ENTRY_DISTANCE||dist>ENTRY_FAR||blocker&&near(blocker,p)<20)continue;
+    const support=ground(p,lane,vehicle);
+    if(support===undefined||Math.abs(height(support)-focus.y)>15||ground(trafficLanePoint(lane,s+6),lane,vehicle)===undefined)continue;
     const y=height(support);
-    if(this.cars.some(c=>{const point=poses.get(c.id);if(!point||Math.abs(point.y-y)>2)return false;
-     if(c.lane.key===lane.key)return Math.abs(c.s-s)<13;
-     return near(point,p)<6&&Math.abs(cross({x:p.dx,z:p.dz},vec(p,point)))<1.7;
+    let nextGap=last+9-s;
+    if(this.cars.some(c=>{
+     const point=poses.get(c.id);if(!point||Math.abs(point.y-y)>2)return false;
+     if(c.lane.key===lane.key){
+      if(c.s>s)nextGap=Math.min(nextGap,c.s-s-(c.vehicle.length+vehicle.length)*.5-STEP_GAP);
+      return Math.abs(c.s-s)<24;
+     }
+     return near(point,p)<(point.dx*p.dx+point.dz*p.dz>.65?15:9);
     }))continue;
+    const approach=((focus.x-p.x)*p.dx+(focus.z-p.z)*p.dz)/dist;
+    const score=Math.abs(dist-39)-approach*4;
+    const speed=Math.min(cruise(lane,vehicle,this.next)*.7,Math.sqrt(4.6*Math.max(0,nextGap)));
+    if(!best||score<best.score)best={s,score,speed};
+   }
+   if(best){
     const id=this.next++;
-    this.cars.push({id,lane,s,vehicle,color:hash(lane.key+id)%6,speed:Math.min(2,lane.speed),wait:0});
+    this.cars.push({id,lane,s:best.s,vehicle,color:hash(lane.key+id)%6,speed:best.speed,wait:0});
+    this.spawnIn=2.6+(hash(lane.key+':arrival:'+id)%11)*.12;
     return;
    }
+   if(attempts>340)break;
   }
  }
 }

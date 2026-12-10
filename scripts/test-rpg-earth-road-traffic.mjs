@@ -38,6 +38,40 @@ for(const c of sim.cars)for(const a of sim.cars){
  if(c.id===a.id||c.lane.key!==a.lane.key)continue;
  assert(Math.abs(c.s-a.s)+.001>=(a.vehicle.length+c.vehicle.length)*.5+1.8,'a following vehicle maintains its gap');
 }
+// A busy fixture with parallel mapped roads, observed from a moving
+// player. Check distance, pacing, frame variation, and physical gaps.
+const neighbourhood=[-18,-9,0,9,18].flatMap(z=>[road(-105,z,0,z),road(0,z,105,z)]);
+for(const [profile,budget] of Object.entries(m.EARTH_TRAFFIC_BUDGET)){
+ const stream=new m.TrafficSimulation();
+ stream.setLanes(m.makeTrafficLanes(neighbourhood));
+ let time=0,peak=0,last=-Infinity,total=0;
+ const seen=new Set(),kinds=new Set(),previous=new Map(),deltas=[.025,.05,.1,.075];
+ for(let i=0;i<1500;i++){
+  const dt=deltas[i%deltas.length];time+=dt;
+  const eye={x:Math.sin(time*.07)*16,z:0,y:3};
+  stream.update(dt,eye,flat,budget,eye);
+  peak=Math.max(peak,stream.cars.length);
+  assert(stream.cars.length<=budget);
+  for(const c of stream.cars){
+   const pose=m.trafficPose(c,flat);
+   if(!seen.has(c.id)){
+    assert(time-last>=2.59,'traffic must not appear in bursts');
+    assert(Math.hypot(pose.x-eye.x,pose.z-eye.z)>=24,'new traffic starts away from the player');
+    assert(c.speed>=2,'cars arrive at a plausible moving pace');
+    seen.add(c.id);kinds.add(c.vehicle.id);last=time;total++;
+   }
+   const before=previous.get(c.id);
+   if(before){
+    assert(c.s>=before.s,'traffic does not snap backward');
+    assert(c.s-before.s<=c.lane.speed*dt+.001,'traffic movement is bounded by speed');
+    assert(c.speed-before.speed<=1.85*dt+.001&&before.speed-c.speed<=4.6*dt+.001,'ordinary acceleration/braking is progressive');
+   }
+   previous.set(c.id,{speed:c.speed,s:c.s});
+  }
+ }
+ assert(peak>=Math.min(3,budget)&&total>=6&&kinds.size>=3,'traffic is sparse rather than absent');
+ console.log('PASS sparse moving traffic',profile,{peak,arrivals:total,types:kinds.size});
+}
 const project=m.makeEarthProject('Traffic synthetic geometry',{lat:35.74,lon:140.31},1000);
 const world=m.createEarthWorld(project,undefined,0),chunks=new m.EarthChunks(project);
 m.attachEarthChunks(world,chunks);m.addPlayer(world,'local','Test');world.hostId='local';world.started=true;
