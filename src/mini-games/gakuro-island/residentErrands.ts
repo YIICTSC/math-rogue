@@ -19,6 +19,12 @@ const ERRAND_ITEMS={
   kinari:["flower","shell","wood"],
   suzuna:["flower","stone","shell"],
   tsumugi:["stone","shell","wood"],
+  akane:["flower","stone","wood"],
+  rakka:["stone","wood","flower"],
+  kirari:["shell","flower","stone"],
+  kohaku:["wood","shell","stone"],
+  tsubame:["flower","wood","shell"],
+  sumire:["stone","flower","wood"],
 } as const;
 export type ErrandItem=(typeof ERRAND_ITEMS)[ResidentId][number];
 export interface ResidentErrandRecord {day:number;completed:boolean}

@@ -16,7 +16,7 @@ for(let seed=0;seed<24;seed++){
   assert.equal(m.mailboxAvailable({...fresh,position:{x:0,z:0}}),false);
   const residents=m.residentMailbox(atHome).map(row=>row.residentId);
   assert.deepEqual(residents.slice(0,8),['komugi','yuzuha','mameta','shion','shizuku','natsume','kokage','azuki']);
-  let state=atHome;
+  let state={...atHome,energy:residents.length};
   for(const [index,id] of residents.entries()){
     const template=m.MAIL_TEMPLATE_IDS[index%3];
     reject({...state,position:{x:0,z:0}},s=>m.sendResidentMail(s,id,template),'need-mailbox');
