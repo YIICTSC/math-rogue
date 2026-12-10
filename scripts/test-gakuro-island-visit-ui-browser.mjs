@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import {createServer as reservePort} from 'node:net';
+import {createRequire} from 'node:module';
+import {mkdir,mkdtemp} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {build} from 'esbuild';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+
+const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-visit-local-ui-'));
+await mkdir(output,{recursive:true});
+const probe=reservePort();
+const port=await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(0,'127.0.0.1',()=>resolve(probe.address().port));});
+await new Promise((resolve,reject)=>probe.close(err=>err?reject(err):resolve()));
+const origin='http://127.0.0.1:'+port,at=new Date(2026,11,10,11).valueOf();
+const {outputFiles:[file]}=await build({entryPoints:['server/islandVisitLoopback.ts'],bundle:true,write:false,format:'cjs',platform:'node',external:['ws']});
+const nodeModule={exports:{}};
+new Function('require','module','exports',file.text)(createRequire(import.meta.url),nodeModule,nodeModule.exports);
+const visit=await nodeModule.exports.startIslandVisitLoopback({enabled:true,origin,now:()=>at});
+let vite,browser;
+const contexts=[];
+try{
+ vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
+  define:{'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK':JSON.stringify('1'),'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK_PORT':JSON.stringify(String(visit.port))},
+  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
+  server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'local-island-visit-ui',configureServer(v){
+   v.middlewares.use('/island-visit-test',async(_req,res)=>{res.setHeader('Content-Type','text/html');res.end(await v.transformIndexHtml('/island-visit-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));});
+  }}]});
+ await vite.listen();
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1']});
+
+ async function session(config){
+  const c=await browser.newContext({viewport:config.touch?{width:390,height:844}:{width:1120,height:740},hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP'});
+  contexts.push(c);
+  await c.addInitScript(()=>{
+   const Native=window.WebSocket, created=[];
+   window.WebSocket=new Proxy(Native,{construct(target,args,newTarget){
+    const s=Reflect.construct(target,args,newTarget);if(String(args[0]).endsWith('/island-visit-loopback'))created.push(s);return s;
+   }});
+   window.endLocalVisitTransport=()=>created.at(-1)?.close();
+  });
+  const page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+  await page.clock.setFixedTime(at);
+  await page.goto(origin+'/island-visit-test?lang='+config.lang,{waitUntil:'domcontentloaded'});
+  const before=await page.evaluate(async({at,who})=>{
+   const e=await import('/src/mini-games/gakuro-island/engine.ts');
+   const f=await import('/src/mini-games/gakuro-island/islandFieldStations.ts');
+   const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'Local island',playerName:who,avatar:'high-school-warrior'},at);
+   const world=f.islandFieldStationWorld(s),board=f.islandFieldStations(world).find(x=>x.id==='board');
+   const atBoard=world.tiles.find(p=>e.canWalk(world,p)&&Math.abs(p.x-board.x)+Math.abs(p.z-board.z)===1);
+   if(!atBoard)throw new Error('synthetic board route unavailable');
+   s.position={x:atBoard.x,z:atBoard.z};
+   localStorage.setItem('gakuro-island-save-v1',e.writeIslandSave(s));
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
+   return {inventory:s.inventory,coins:s.coins,position:s.position};
+  },{at,who:config.who});
+  const click=locator=>config.touch?locator.tap():locator.click();
+  const button=(name,root=page)=>root.getByRole('button',{name});
+  await click(page.locator('[data-mini-game-id=GAKURO_ISLAND]'));
+  const picker=page.locator('[data-island-problem-entry]');
+  await click(picker.getByRole('button',{name:config.touch?'Math':'計算',exact:true}));
+  await click(button(config.touch?/Math G1: Addition and Subtraction/:/1(?:けた|ケタ)のたし算/,picker).first());
+  await click(button(config.touch?/Start with These Settings/:/この条件で開始/,picker));
+  await click(button(config.touch?/Continue/:/つづきから/));
+  await click(page.locator('[data-island-learning-board-open]'));
+  await click(page.locator('[data-island-visit-entry]'));
+  const panel=page.locator('[data-island-visit-panel]'),phase=name=>panel.locator('[data-island-visit-phase="'+name+'"]').waitFor();
+  return {before,errors,page,panel,phase,click,button};
+ }
+
+ const host=await session({lang:'ja',who:'Local Host',touch:false});
+ const guest=await session({lang:'en',who:'Local Guest',touch:true});
+ const open=host.button('招待を開く',host.panel);
+ assert(await open.isDisabled());
+ await host.panel.getByRole('checkbox').check();await host.click(open);await host.phase('hosting');
+ const code=await host.panel.locator('.island-visit-code').innerText();assert.match(code,/^[A-F0-9]{16}$/);
+ await guest.panel.getByLabel('Invitation code').fill(code);
+ await guest.click(guest.button('Request a visit',guest.panel));await guest.phase('waiting');
+ assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
+ await host.click(host.button(/見学者 [0-9]+を承認/,host.panel));await guest.phase('viewing');
+ await guest.panel.getByRole('img',{name:'Shared terrain-only map'}).waitFor();
+ const visible=await guest.panel.innerText();assert(!visible.includes('Local Host')&&!visible.includes(code));
+ assert.equal(await guest.panel.locator('[data-island-visit-map] svg path').count()>0,true);
+ await guest.page.screenshot({path:join(output,'normal-island-visit-approved-en.png'),animations:'disabled'});
+ await host.page.evaluate(()=>window.endLocalVisitTransport());
+ await host.phase('paused');await guest.phase('paused');
+ assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
+ await host.click(host.button('この画面で再接続',host.panel));await host.phase('hosting');await guest.phase('viewing');
+ await host.click(host.button(/見学者 [0-9]+の許可を取り消す/,host.panel));await guest.phase('ended');
+ assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
+ await guest.click(guest.button('Back to bulletin board',guest.panel));
+ await guest.panel.waitFor({state:'detached'});
+ await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-entry'));
+ for(const {page,before,errors} of [host,guest]){
+  const local=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;return {inventory:s.inventory,coins:s.coins,position:s.position};});
+  assert.deepEqual(local,before);assert.deepEqual(errors,[]);
+ }
+ console.log('PASS ordinary noticeboard, opt-in only, actual 2-context consent, mobile terrain-only view, transport pause/resume/revoke, focus and private saves unchanged.');
+}finally{
+ for(const c of contexts)await c.close();
+ await browser?.close();await vite?.close();await visit.close();
+}

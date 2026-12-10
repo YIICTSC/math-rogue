@@ -296,6 +296,9 @@ import IslandTentSitePicker from './IslandTentSitePicker';
 import './island.css';
 
 type Mode='real'|'play';
+const IslandVisitDevEntry=import.meta.env.DEV&&import.meta.env.VITE_ISLAND_VISIT_LOOPBACK==='1'
+ ?React.lazy(()=>import('./IslandVisitDevEntry')):null;
+
 type Panel='villaYuzuha'|'villaMameta'|'villaShion'|'creativeStudio'|'festival'|'clinic'|'neighborHome'|'harbor'|'salon'|'clothes'|'resort'|'supermarket'|'fair'|'airport'|'townHall'|'hotSpring'|'camp'|'seedShop'|'construction'|'terrainPlan'|'weatherLab'|'cinema'|'tailor'|'retailFurniture'|'retailGrocery'|'windHall'|'park'|'school'|'gym'|'district'|'sky'|'library'|'design'|'learningBoard'|'villa'|'settings'|'records'|'inventory'|'map'|'residents'|'workshop'|'lodge'|'visitor'|'market'|'fish'|'insects'|'sea'|'fossils'|'appraisal'|'museum'|'farm'|'kitchen'|'greenhouse'|'bank'|'post'|'cafe'|'orchard'|'flowerGarden'|'lodgeMove'|'consultation'|'bakery'|'lunch'|'resident'|'home'|'mail'|'paths'|'bridges'|'ponds'|'channel'|'outdoor'|'highlands';
 // New saves share one layout. Saved slots keep their own seed and geometry.
 const NEW_ISLAND_SEED='ribbon-river';
@@ -3005,6 +3008,12 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='learningBoard'&&state&&<><button type="button" data-island-festival-open disabled={Boolean(state.bambooExpedition.active)}
        onClick={()=>{clearControls();setMessage('');setFestivalStart(undefined);setPanel('festival');}}>{panelTitle('festival')}</button>
        <IslandLearningBoard identity={state} lang={lang} visual={<IslandLearningBoardVisual lowQuality={lowQuality} lang={lang}/>}/>
+       {IslandVisitDevEntry&&state.mode==='real'&&!assignment&&<React.Suspense fallback={null}>
+        <IslandVisitDevEntry lang={lang} project={()=>{const active=current.current;if(!active||active.mode!=='real')return null;
+         const terrain=islandFieldStationWorld(active);
+         return {width:terrain.width,height:terrain.height,tiles:terrain.tiles.map(({x,z,terrain})=>({x,z,terrain}))};
+        }}/>
+       </React.Suspense>}
        <IslandLearningMissions lang={lang} ledger={state.learningMissions} enabled={!assignment} onSelect={showMissionPicker}/>
        <IslandCodeWorkshop lang={lang} ledger={state.workshopLessons} onSave={saveWorkshopLesson}/></>}
       {inGuideHall&&state&&<div className="island-guide-hall-layout"><IslandGuideHall state={state} lang={lang} mode={panel} lowQuality={lowQuality} sound={sound} paused={Boolean(study||facilityNotesOpen)}
