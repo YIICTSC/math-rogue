@@ -8,12 +8,13 @@ import {checkCivicView,civicScreenshot,disableCivicWebgl,routeCivicHero} from '.
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'gakuro-island-browser-'));
 await mkdir(output,{recursive:true});
+const wave9=process.env.FLOWER_WAVE==='9';
 const wave8=process.env.FLOWER_WAVE==='8',wave7=process.env.FLOWER_WAVE==='7',nextWave=process.env.FLOWER_WAVE==='6';
-const seedSet=wave8?['callaLily','kangarooPaw','capeSundew','globeAmaranth','saffronCrocus','cockscomb','cyclamen']:wave7?['spiderLily','mothOrchid','globeThistle','passionflower','morningGlory','kingProtea','waterHyacinth']:nextWave?['snowdrop','columbine','foxglove','dahlia','birdOfParadise','redHotPoker','bleedingHeart']:
+const seedSet=wave9?['nasturtium','snakeHeadFritillary','sweetPea','bottlebrush','pineappleLily','spiderFlower','yarrow']:wave8?['callaLily','kangarooPaw','capeSundew','globeAmaranth','saffronCrocus','cockscomb','cyclamen']:wave7?['spiderLily','mothOrchid','globeThistle','passionflower','morningGlory','kingProtea','waterHyacinth']:nextWave?['snowdrop','columbine','foxglove','dahlia','birdOfParadise','redHotPoker','bleedingHeart']:
  ['sunflower','lily','lavender','poppy','iris','daisy','bellflower'];
-const seedColors=wave8?['white','yellow','white','red','white','red','red']:wave7?['red','white','white','white','red','red','white']:nextWave?['white','red','red','white','yellow','red','red']:
+const seedColors=wave9?['yellow','red','red','red','white','white','white']:wave8?['white','yellow','white','red','white','red','red']:wave7?['red','white','white','white','red','red','white']:nextWave?['white','red','red','white','yellow','red','red']:
  ['yellow','white','red','red','white','white','white'];
-const primary=wave8?'venusFlytrap':wave7?'wisteria':nextWave?'anthurium':'lotus',growth=wave8||wave7?4:nextWave?2:3;
+const primary=wave9?'nightCereus':wave8?'venusFlytrap':wave7?'wisteria':nextWave?'anthurium':'lotus',growth=wave9||wave8||wave7?4:nextWave?2:3;
 let vite,browser;
 
 try{
@@ -88,7 +89,12 @@ try{
    const room=garden.locator('[data-civic-room=garden]');
    await open();
    const select=garden.getByLabel(spec.lang==='ja'?'花の種類':'Flower species',{exact:true});
-   assert.equal(await select.locator('option').count(),35);
+   assert.equal(await select.locator('option').count(),43);
+   const newIds=[...seedSet,primary];
+   if(wave9){
+    const offered=await select.locator('option').evaluateAll(options=>options.map(o=>[o.value,o.label,o.disabled]));
+    for(const id of newIds)assert(offered.some(([value,label,disabled])=>value===id&&label.length>2&&!disabled),id+' is a purchasable, localized option');
+   }
    await select.selectOption(primary);
    assert.equal(await garden.locator('[data-flower-growth-days]').getAttribute('data-flower-growth-days'),String(growth));
    const before=await payload();
@@ -96,8 +102,13 @@ try{
    assert.equal((await payload()).flowerGarden.plants['7'].species,primary);
    assert.equal((await payload()).coins,before.coins-9);
    await act(water);
+   if(wave9){
+    const watered=(await payload()).flowerGarden.plants['7'];
+    assert(watered.firstWater>0&&watered.watered===watered.firstWater,'real watering control saved');
+   }
    await page.clock.setFixedTime(time+(growth-1)*86400000);await open();
    assert(!(await pot(7).innerText()).includes(bloom));
+   if(wave9)assert.equal(await garden.locator('[data-flower-harvest]').count(),0,'premature harvest is not available');
    await page.clock.setFixedTime(time+Math.max(growth,3)*86400000);await open();
    for(let site=0;site<8;site++)await pot(site).filter({hasText:bloom}).waitFor();
    await act(garden.locator('.flower-journal summary'));
@@ -105,13 +116,37 @@ try{
    if(process.env.CIVIC_FALLBACK==='1'){
     const actual=await room.locator('[data-flower-silhouette]').evaluateAll(els=>els.map(e=>e.dataset.flowerSilhouette));
     assert.equal(new Set(actual).size,8);
+    if(wave9)assert.deepEqual(new Set(actual),new Set(newIds),'all eight real fallback silhouettes correspond to the new species');
    }
    const after=await payload();
    assert.equal(after.coins,before.coins-9);assert.equal(after.energy,before.energy);assert.deepEqual(after.position,position);
    await room.scrollIntoViewIfNeeded();
-   await civicScreenshot(context,page,output,(wave8?'flowers-wave8-':wave7?'flowers-wave7-':nextWave?'flowers-wave6-':'original-flowers-')+spec.lang+(process.env.CIVIC_FALLBACK?'--fallback':''));
+   await civicScreenshot(context,page,output,(wave9?'flowers-wave9-':wave8?'flowers-wave8-':wave7?'flowers-wave7-':nextWave?'flowers-wave6-':'original-flowers-')+spec.lang+(process.env.CIVIC_FALLBACK?'--fallback':''));
+   if(wave9){
+    const harvest=garden.locator('button[data-flower-harvest]');
+    await harvest.waitFor();
+    const harvestedColor=after.flowerGarden.plants['7'].color;
+    await act(harvest);await harvest.waitFor({state:'detached'});
+    const picked=await payload();
+    assert.equal(picked.inventory.flower,after.inventory.flower+1,'real harvest added exactly one to the bag');
+    assert.equal(picked.flowerGarden.plants['7'],undefined);
+    assert(picked.flowerGarden.discovered.includes(primary+':'+harvestedColor));
+    assert.equal(picked.energy,before.energy);assert.equal(picked.coins,before.coins-9);
+    await open();
+    await pot(7).filter({hasText:spec.lang==='ja'?'空き':'Empty'}).waitFor();
+    assert.equal(await harvest.count(),0,'cannot repeat a harvested flower after restart');
+    const restored=await payload();
+    assert.equal(restored.inventory.flower,after.inventory.flower+1);
+    assert.equal(restored.flowerGarden.plants['7'],undefined);
+    assert(restored.flowerGarden.discovered.includes(primary+':'+harvestedColor));
+    for(let site=0;site<seedSet.length;site++){
+     assert.equal(restored.flowerGarden.plants[String(site)].species,seedSet[site]);
+    }
+    assert.deepEqual(restored.position,position);
+    console.log('PASS Wave9 harvest after reload:',spec.lang, 'bag +1, pot empty, save retains journal, other seven specimens intact');
+   }
    assert.deepEqual(errors,[]);
-   console.log('PASS original flowers',spec.lang,spec.width,spec.height,'35 seed choices, charged and saved '+primary+', delayed bloom, eight visible plants and journal',process.env.CIVIC_FALLBACK?'map':'WebGL');
+   console.log('PASS original flowers',spec.lang,spec.width,spec.height,'43 seed choices, charged and saved '+primary+', delayed bloom, eight visible plants and journal',process.env.CIVIC_FALLBACK?'map':'WebGL');
   }catch(e){
    await civicScreenshot(context,page,output,'failed-'+spec.lang).catch(()=>{});
    console.error('PAGE',errors,await page.locator('body').innerText().catch(()=>''));throw e;

@@ -1,6 +1,6 @@
-import {FISH_CATALOG,FISH_IDS,isOriginalFish,isWave7Fish,isWave8Fish,isWave9Fish,isWave10Fish,FISH_WAVE9_STATIONS,FISH_WAVE10_STATIONS,type FishId,type Wave8FishId} from './fishCatalog';
-import {INSECTS,INSECT_IDS,isOriginalInsect,isWave9Insect,isWave10Insect,type InsectId} from './insectCatalog';
-import {SEA_CATALOG,SEA_IDS,ORIGINAL_SEA_SHORE,ORIGINAL_SEA_REEF,SEA_WAVE8_SHORE,SEA_WAVE8_SEABED,SEA_WAVE8_TIDAL,SEA_WAVE8_REEF,SEA_WAVE9_TIDAL,SEA_WAVE9_DEEP,type SeaId} from './seaCatalog';
+import {FISH_CATALOG,FISH_IDS,isOriginalFish,isWave7Fish,isWave8Fish,isWave9Fish,isWave10Fish,isWave11Fish,FISH_WAVE9_STATIONS,FISH_WAVE10_STATIONS,FISH_WAVE11_STATIONS,type FishId,type Wave8FishId} from './fishCatalog';
+import {INSECTS,INSECT_IDS,isOriginalInsect,isWave9Insect,isWave10Insect,isWave11Insect,type InsectId} from './insectCatalog';
+import {SEA_CATALOG,SEA_IDS,ORIGINAL_SEA_SHORE,ORIGINAL_SEA_REEF,SEA_WAVE8_SHORE,SEA_WAVE8_SEABED,SEA_WAVE8_TIDAL,SEA_WAVE8_REEF,SEA_WAVE9_TIDAL,SEA_WAVE9_DEEP,SEA_WAVE10_SHORE,SEA_WAVE10_OPEN,type SeaId} from './seaCatalog';
 import {FOSSIL_CATALOG,type FossilId} from './fossilCatalog';
 import {MUSEUM_SLOTS,MUSEUM_FOSSIL_TRAYS} from './museumLayout';
 import type {MuseumHabitat} from './museum';
@@ -26,7 +26,7 @@ const wave8FishCase={
  islandFrogfish:'ocean-silhouettes',islandSawfish:'ocean-silhouettes',
 } as const satisfies Record<Wave8FishId,'river-shapes'|'river-fins'|'coastal-shapes'|'ocean-silhouettes'>;
 const nextForCase=(id:(typeof wave8FishCase)[Wave8FishId])=>FISH_IDS.filter(f=>isWave8Fish(f)&&wave8FishCase[f]===id);
-const wave6Fish=(id:FishId)=>isOriginalFish(id)&&!isWave7Fish(id)&&!isWave8Fish(id)&&!isWave9Fish(id)&&!isWave10Fish(id);
+const wave6Fish=(id:FishId)=>isOriginalFish(id)&&!isWave7Fish(id)&&!isWave8Fish(id)&&!isWave9Fish(id)&&!isWave10Fish(id)&&!isWave11Fish(id);
 export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
  fossil:[...MUSEUM_SLOTS.map(s=>build(s.x,s.z,s.id,FOSSIL_CATALOG[s.id].names,[s.id],.45)),
   ...MUSEUM_FOSSIL_TRAYS.map(s=>build(s.x,s.z,s.id,s.label,s.ids,.45))],
@@ -40,20 +40,24 @@ export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
   build(7,5.89,'ocean-silhouettes',['海の魚の体くらべ','Ocean fish silhouettes','うみの さかなの からだくらべ'],[...saltwater.filter(isWave7Fish),...nextForCase('ocean-silhouettes')],.68),
   ...FISH_WAVE9_STATIONS,
   ...FISH_WAVE10_STATIONS,
+  ...FISH_WAVE11_STATIONS,
  ],
  insect:[
   build(1.3,2.25,'rocks',['岩場の生きもの','Life around rocks','いわばの いきもの'],INSECT_IDS.filter(id=>!isOriginalInsect(id)&&INSECTS[id].habitat==='rock'),.55),
   build(4,2.25,'flowers',['花に集まる虫','Flower visitors','はなに あつまる むし'],INSECT_IDS.filter(id=>!isOriginalInsect(id)&&INSECTS[id].habitat==='flower'),.55),
   build(6.7,2.25,'trees',['木のそばの虫','Tree dwellers','きの そばの むし'],INSECT_IDS.filter(id=>!isOriginalInsect(id)&&INSECTS[id].habitat==='tree'),.55),
-  build(1.3,4.18,'rocks-shapes',['岩場の脚とはさみ','Rock dwellers: legs and pincers','いわばの あしと はさみ'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&!isWave9Insect(id)&&!isWave10Insect(id)&&INSECTS[id].habitat==='rock'),.55),
-  build(4,4.18,'flowers-flight',['花辺の羽のかたち','Flower visitors: wing shapes','はなべの はねの かたち'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&!isWave9Insect(id)&&!isWave10Insect(id)&&INSECTS[id].habitat==='flower'),.55),
-  build(6.7,4.18,'trees-shapes',['木に集まる虫くらべ','Tree dwellers up close','きに あつまる むし くらべ'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&!isWave9Insect(id)&&!isWave10Insect(id)&&INSECTS[id].habitat==='tree'),.55),
+  build(1.3,4.18,'rocks-shapes',['岩場の脚とはさみ','Rock dwellers: legs and pincers','いわばの あしと はさみ'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&!isWave9Insect(id)&&!isWave10Insect(id)&&!isWave11Insect(id)&&INSECTS[id].habitat==='rock'),.55),
+  build(4,4.18,'flowers-flight',['花辺の羽のかたち','Flower visitors: wing shapes','はなべの はねの かたち'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&!isWave9Insect(id)&&!isWave10Insect(id)&&!isWave11Insect(id)&&INSECTS[id].habitat==='flower'),.55),
+  build(6.7,4.18,'trees-shapes',['木に集まる虫くらべ','Tree dwellers up close','きに あつまる むし くらべ'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&!isWave9Insect(id)&&!isWave10Insect(id)&&!isWave11Insect(id)&&INSECTS[id].habitat==='tree'),.55),
   build(1.3,5.67,'rocks-wave9',['石の下にくらす虫','Insects under stones','いしの したの むし'],INSECT_IDS.filter(id=>isWave9Insect(id)&&INSECTS[id].habitat==='rock'),.55),
   build(4,1.08,'flowers-wave9',['花の近くの羽と殻','Wings and shells near flowers','はなの そばの はねと から'],INSECT_IDS.filter(id=>isWave9Insect(id)&&INSECTS[id].habitat==='flower'),.55),
   build(6.7,5.67,'trees-wave9',['樹皮と葉の虫','Insects on leaves and bark','きの かわと はっぱの むし'],INSECT_IDS.filter(id=>isWave9Insect(id)&&INSECTS[id].habitat==='tree'),.55),
   build(1.3,1.08,'rocks-wave10',['地面を歩く虫の体','Ground-insect body shapes','じめんを あるく むしの からだ'],INSECT_IDS.filter(id=>isWave10Insect(id)&&INSECTS[id].habitat==='rock'),.55),
   build(2.65,1.08,'flowers-wave10',['花辺の訪問者','Visitors to the flowers','はなべの むし'],INSECT_IDS.filter(id=>isWave10Insect(id)&&INSECTS[id].habitat==='flower'),.55),
   build(6.7,1.08,'trees-wave10',['枝先の虫と触角','Tree insects and feelers','えださきの むしと しょっかく'],INSECT_IDS.filter(id=>isWave10Insect(id)&&INSECTS[id].habitat==='tree'),.55),
+  build(.95,6.41,'rocks-wave11',['石垣の小さな虫','Insects along the stone wall','いしがきの ちいさな むし'],INSECT_IDS.filter(id=>isWave11Insect(id)&&INSECTS[id].habitat==='rock'),.55),
+  build(5.72,1.39,'flowers-wave11',['花の虫の体と翅','Flower visitors: bodies and wings','はなの むしの からだと はね'],INSECT_IDS.filter(id=>isWave11Insect(id)&&INSECTS[id].habitat==='flower'),.55),
+  build(7.05,6.41,'trees-wave11',['葉に似た虫と泡','Leaf shapes and foam','はに にた むしと あわ'],INSECT_IDS.filter(id=>isWave11Insect(id)&&INSECTS[id].habitat==='tree'),.55),
  ],
  sea:[
   build(2.05,2.2,'shore',['海辺の生きもの','Coastal life','うみべの いきもの'],[...SEA_IDS.slice(0,4),...SEA_WAVE8_SHORE],.91),
@@ -63,5 +67,7 @@ export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
   build(6.45,4.18,'rocky-reef',['岩礁のひれと触手','Reef fins and tentacles','いわばの ひれと しょくしゅ'],[...ORIGINAL_SEA_REEF,...SEA_WAVE8_REEF],.91),
   build(1,5.89,'inshore-shells',['浅瀬の殻と脚','Inshore shells and limbs','あさせの からと あし'],SEA_WAVE9_TIDAL,.68),
   build(7,5.89,'seabed-forms',['底にくらす生きもの','Shapes of the seabed','そこに くらす いきもの'],SEA_WAVE9_DEEP,.68),
+  build(2.04,1.01,'shore-microhabitats',['浅い海の岩と砂','Shallow rocks and sand','あさい うみの いわと すな'],SEA_WAVE10_SHORE,.68),
+  build(5.96,1.01,'marine-meadows',['海草と沖の生きもの','Seagrass and offshore life','うみの くさと おきの いきもの'],SEA_WAVE10_OPEN,.68),
  ],
 };

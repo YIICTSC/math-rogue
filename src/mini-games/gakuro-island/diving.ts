@@ -1,5 +1,5 @@
 import {canWalk,getConditions,getIslandForState,getTile,type IslandConditions,type IslandMode,type IslandPoint,type IslandState,type IslandWorld} from './engine';
-import {SEA_CATALOG,SEA_IDS,isSeaWave9,type SeaId} from './seaCatalog';
+import {SEA_CATALOG,SEA_IDS,isSeaWave9,isSeaWave10,type SeaId} from './seaCatalog';
 
 const COAST_RANGE=5, SEARCH_MS=480;
 export const DIVE_SURFACE_MS=3700;
@@ -32,6 +32,7 @@ export function seaSpecies({hour,season}:IslandConditions):SeaId[] {
       case 'warm-day':return warm&&day;
       case 'warm-night':return warm&&!day;
       case 'cold-day':return !warm&&day;
+      case 'cold-night':return !warm&&!day;
     }
   });
 }
@@ -125,11 +126,15 @@ export function collectDive(state:IslandState,dive:DiveSession,now:number):DiveR
   if(!spot.available)return {state,dive:surfaceDive(dive),code:'collected-today'};
   const conditions=getConditions(state),pool=seaSpecies(conditions);
   const roll=state.seed+':sea:'+id+':'+conditions.day+':'+Math.floor(conditions.hour/6);
-  const previous=pool.filter(id=>!isSeaWave9(id)),added=pool.filter(isSeaWave9);
+  // Original tide, hit spots and both old rolls remain intact unless the
+  // separate next-wave channel opens on this spot. Empty pools fall back.
+  const next=pool.filter(isSeaWave10);
+  const reef=next.length>0&&hash(roll+':reef-window')%100<11;
+  const previous=pool.filter(id=>!isSeaWave9(id)&&!isSeaWave10(id)),added=pool.filter(isSeaWave9);
   // Independent channel: keep the original order, eligibility and exact result
-  // on the other 87% of spots instead of remapping all legacy catches.
+  // on the other 87% of legacy-channel spots instead of remapping all catches.
   const bonus=added.length>0&&hash(roll+':new-shoal')%100<13;
-  const caught=bonus?added[hash(roll+':new-specimen')%added.length]:previous[hash(roll)%previous.length];
+  const caught=reef?next[hash(roll+':reef-specimen')%next.length]:bonus?added[hash(roll+':new-specimen')%added.length]:previous[hash(roll)%previous.length];
   if(state.inventory[caught]>=999)return {state,dive:surfaceDive(dive),code:'full'};
   const seaDays=Object.fromEntries(Object.entries(state.seaDays).filter(([,day])=>day>=conditions.day));
   return {state:{...state,inventory:{...state.inventory,[caught]:state.inventory[caught]+1},

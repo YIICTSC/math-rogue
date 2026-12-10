@@ -1,4 +1,4 @@
-import {getConditions,type IslandPoint,type IslandState} from './engine';
+import {getConditions,INVENTORY_LIMIT,type IslandPoint,type IslandState} from './engine';
 import {freePositionAllowed,movementCell} from './freeMovement';
 import {orchardEntrance} from './orchardActions';
 import {BASE_COLORS,FLOWER_POTS,GARDEN_PRICE,GARDEN_GROWTH_DAYS,GARDEN_SHRUB_PRICE,SHRUB_SEASONS,isShrub,shrubBloomed,gardenKey,isSpecies,parseFlowerGarden,type BaseColor,type FlowerGarden,type GardenColor,type GardenPlant,type GardenSpecies,type GardenShrubId} from './flowerGardenData';
@@ -19,8 +19,8 @@ export function gardenPreview(g:FlowerGarden|undefined,site:number,day:number){
   return child?[{a,b,species:l.species,child,ready:l.watered===day&&r.watered===day}]:[];
  });
 }
-export type GardenAction=({kind:'plant';species:GardenSpecies;color:BaseColor}|{kind:'plant-shrub';species:GardenShrubId}|{kind:'water'|'remove'|'observe-shrub'}|{kind:'cross';a:number;b:number;species:GardenSpecies;child:GardenColor})&{day:number;site:number};
-export type GardenResult='stamped'|'done'|'unavailable'|'far'|'tool'|'money'|'wait'|'stale'|'save-failed';
+export type GardenAction=({kind:'plant';species:GardenSpecies;color:BaseColor}|{kind:'plant-shrub';species:GardenShrubId}|{kind:'water'|'remove'|'harvest'|'observe-shrub'}|{kind:'cross';a:number;b:number;species:GardenSpecies;child:GardenColor})&{day:number;site:number};
+export type GardenResult='stamped'|'harvested'|'done'|'unavailable'|'far'|'tool'|'money'|'full'|'wait'|'stale'|'save-failed';
 export function workFlowerGarden(s:IslandState,p:IslandPoint,a:GardenAction):{code:GardenResult;state?:IslandState}{
  const {day,season}=getConditions(s);
  if(!orchardEntrance(s)||a.day!==day||day<1||day>100_000||s.flowerGarden&&(!parseFlowerGarden(s.flowerGarden)||day<s.flowerGarden.maxDay))return {code:'unavailable'};
@@ -28,7 +28,7 @@ export function workFlowerGarden(s:IslandState,p:IslandPoint,a:GardenAction):{co
  const plants={...s.flowerGarden?.plants},discovered=new Set(s.flowerGarden?.discovered??[]),here=plants[a.site];
  const shrubs={...s.flowerGarden?.shrubs},shrub=shrubs[a.site];
  const stamps=new Set(s.flowerGarden?.stamps);
- let coins=s.coins,code:GardenResult='done';
+ let coins=s.coins,inventory=s.inventory,code:GardenResult='done';
  if(a.kind==='plant-shrub'){
   if(here||shrub||!isShrub(a.species))return {code:'unavailable'};
   if(s.coins<GARDEN_SHRUB_PRICE)return {code:'money'};
@@ -54,6 +54,13 @@ export function workFlowerGarden(s:IslandState,p:IslandPoint,a:GardenAction):{co
    // A mature flower can be rewatered for crossing without a second discovery.
    if(flowerBloomed(plants[a.site],day))discovered.add(gardenKey(here.species,here.color));
   }
+ }else if(a.kind==='harvest'){
+  if(!here)return {code:'unavailable'};
+  if(!flowerBloomed(here,day))return {code:'wait'};
+  if(s.inventory.flower>=INVENTORY_LIMIT)return {code:'full'};
+  inventory={...s.inventory,flower:s.inventory.flower+1};
+  discovered.add(gardenKey(here.species,here.color));
+  delete plants[a.site];code='harvested';
  }else if(a.kind==='remove'){
   if(!here&&!shrub)return {code:'unavailable'};
   if(here&&flowerBloomed(here,day))discovered.add(gardenKey(here.species,here.color));
@@ -69,5 +76,5 @@ export function workFlowerGarden(s:IslandState,p:IslandPoint,a:GardenAction):{co
  }else return {code:'unavailable'};
  const flowerGarden:FlowerGarden={version:1,maxDay:day,plants,discovered:[...discovered].sort(),
   ...(Object.keys(shrubs).length?{shrubs}:{}),...(stamps.size?{stamps:SHRUB_SEASONS.filter(s=>stamps.has(s))}:{})};
- return {code,state:{...s,coins,flowerGarden}};
+ return {code,state:{...s,coins,inventory,flowerGarden}};
 }

@@ -308,6 +308,97 @@ export const ISLAND_NEW_BLOOMS={
    ...Array.from({length:5},(_,i)=>{const a=i*Math.PI*2/5;return piece('petal',x+.053*Math.cos(a),y+.080,z+.049*Math.sin(a),.059,.155,.058,0,-a,.39);}),
   ]),
  ],
+ // Round parasol leaves with visible centers and an offset funnel and spur.
+ nasturtium:[
+  ...[[-.178,.142,.075],[.159,.191,.092],[.034,.223,-.159]].flatMap(([x,y,z])=>[
+   stem(y*.53,y,x*.8,z*.82,-x*.77),piece('#78a566',x,y,z,.202,.049,.202,.16,0,x*.89),
+   piece('#a6c77b',x,y+.028,z,.043,.018,.041,.16),
+  ]),
+  stem(.226,.46,.070,.021,-.23),piece('#d19155',.126,.445,.058,.086,.067,.106,-.23),
+  ...Array.from({length:5},(_,i)=>{
+   const a=i*2*Math.PI/5-.11;
+   return piece('petal',.124+.091*Math.cos(a),.49+.073*Math.sin(a),.133,.138,.089,.049,.17,0,a);
+  }),piece('#d68b47',.129,.489,.143,.069,.054,.036),piece('#dcaf68',.108,.442,.002,.042,.122,.045,.77),
+ ],
+ // Nodding bell with contrasting check marks, narrow upright leaves.
+ snakeHeadFritillary:[
+  stem(.322,.643),stem(.637,.154,.059,.006,1.10),stem(.569,.122,.125,.015,.31),
+  ...[-1,1].flatMap(k=>[leaf(k*.081,.203,-.019,.045,.326,.058,k*-.49),leaf(k*.111,.294,.048,.044,.252,.049,k*-.61)]),
+  piece('petal',.127,.552,.013,.115,.127,.108),
+  ...Array.from({length:5},(_,i)=>{
+   const a=i*2*Math.PI/5+.31;return piece('petal',.127+.061*Math.cos(a),.463,.014+.061*Math.sin(a),.084,.187,.069,.03,-a,.31);
+  }),
+  ...Array.from({length:8},(_,i)=>{
+   const a=(i%4)*Math.PI/2+.27,dy=i>=4?.043:-.032;
+   return piece(i>=4?'#caaea4':'#7b5875',.127+.092*Math.cos(a+.21*(i>=4?1:-1)),.463+dy,.014+.092*Math.sin(a+.21*(i>=4?1:-1)),.040,.042,.024,0,-a,.12);
+  }),
+ ],
+ // Slender climbing vine with paired leaflets, curls and ruffled pea flowers.
+ sweetPea:[
+  stem(.302,.596,-.111,-.055,-.20),stem(.495,.469,.048,.038,.27),
+  ...[[-.121,.213,.011],[.056,.357,.035],[-.074,.513,-.034]].flatMap(([x,y,z])=>[
+   leaf(x-.066,y,z,.127,.061,.083,-.35),leaf(x+.062,y+.018,z,.133,.068,.081,.42),
+  ]),
+  ...Array.from({length:5},(_,i)=>{
+   const a=i*.92-.8;return leaf(.121+.053*Math.cos(a),.669+.053*Math.sin(a),.027,.055,.027,.041,a,'#a4ba7e');
+  }),
+  ...[[-.157,.493,.088],[.041,.643,.097]].flatMap(([x,y,z])=>[
+   piece('petal',x,y+.044,z,.160,.102,.058,-.15,0,.22),
+   piece('petal',x-.043,y-.017,z+.047,.094,.074,.053,.29,.04,-.35),
+   piece('petal',x+.052,y-.024,z+.063,.105,.061,.043,.20,-.02,.39),
+   piece('#e9c6af',x+.013,y-.037,z+.092,.056,.047,.026),
+  ]),
+ ],
+ // Woody fork with two true brush heads; thin projecting filaments end in dots.
+ bottlebrush:[
+  piece('#836e52',-.088,.289,-.019,.059,.574,.057,0,0,-.25),
+  piece('#836e52',.031,.444,.041,.049,.420,.042,0,0,-.49),
+  ...[-1,1].flatMap(k=>[leaf(.118*k,.193,.028,.07,.227,.057,-.78*k),leaf(.131*k,.332,-.020,.057,.225,.054,-.95*k)]),
+  ...[[-.144,.552,-.049,-.62],[.156,.622,.071,.84]].flatMap(([x,y,z,tilt])=>[
+   piece('#876245',x,y,z,.058,.263,.052,0,0,-tilt),
+   ...Array.from({length:7},(_,i)=>{
+    const a=i*2*Math.PI/7,off=(i-3)*.033;
+    return piece('petal',x+off*Math.sin(tilt)+.061*Math.cos(a),y+off*Math.cos(tilt),z+.061*Math.sin(a),.167,.022,.022,.16,-a,.14);
+   }),
+  ]),
+ ],
+ // Broad flattened cactus stems, fine sepals and a high white inner rosette.
+ nightCereus:[
+  ...[-1,1].flatMap(s=>Array.from({length:3},(_,i)=>
+   piece(i%2?'#729b66':'#618857',s*(.032+i*.061),.113+i*.109,.025+s*.076,.139,.209,.043,.13,s*.38,s*-.46))),
+  stem(.275,.372,.067,.061,-.23),
+  ...petals(8,.523,.158,.220,.042,.036,-.22,.28),
+  ...petals(6,.577,.119,.217,.066,.078,-.42,.05),
+  piece('#edcf93',0,.629,.001,.080,.092,.08),
+ ],
+ // Upright raceme with a crown of green bracts above the small florets.
+ pineappleLily:[
+  stem(.337,.680),
+  ...Array.from({length:5},(_,i)=>{const a=i*2*Math.PI/5+.2;return piece('#7c9d55',.135*Math.cos(a),.181,.137*Math.sin(a),.31,.084,.069,.09,-a,.51);}),
+  ...Array.from({length:10},(_,i)=>{
+   const a=i*2.397, y=.37+i*.035,r=.075-i*.002;
+   return piece('petal',r*Math.cos(a),y,r*Math.sin(a),.129-i*.002,.055,.059,0,-a,-.09);
+  }),
+  ...Array.from({length:5},(_,i)=>{const a=i*2*Math.PI/5;return piece('#8bb65e',.064*Math.cos(a),.748,.064*Math.sin(a),.132,.065,.052,0,-a,-.75);}),
+ ],
+ // Four flowers arc up on one side; long stamens sweep out like spider legs.
+ spiderFlower:[
+  stem(.356,.706),
+  ...[-1,1].flatMap(s=>Array.from({length:3},(_,i)=>leaf(s*(.067+i*.045),.272+i*.031,.029-i*.056,.131,.057,.061,s*(.11+i*.47)))),
+  ...Array.from({length:5},(_,i)=>{const a=i*2*Math.PI/5+.48;return piece('petal',.124*Math.cos(a),.725+.027*(i%2),.123*Math.sin(a),.156,.110,.066,.17,-a,-.45);}),
+  ...Array.from({length:7},(_,i)=>{const a=i*2*Math.PI/7+.28;return piece('#995679',.157*Math.cos(a),.655,.157*Math.sin(a),.245,.018,.018,.08,-a,-.38);}),
+  piece('#e6b398',0,.702,0,.085,.057,.081),
+ ],
+ // Flat top of tiny clustered flowers on forked branches over fern-like leaves.
+ yarrow:[
+  stem(.29,.579),
+  ...[-1,1].flatMap(s=>Array.from({length:4},(_,i)=>leaf(s*(.032+i*.035),.193+i*.027,.043-.022*i,.089,.031,.039,s*.72))),
+  ...[[-.125,.619,-.089],[.105,.646,-.092],[.148,.655,.087],[-.109,.645,.108],[.003,.676,.019]].flatMap(([x,y,z],i)=>[
+   stem(.49,.31,x*.57,z*.60,-x*2.7),
+   piece('petal',x,y,z,.145,.059,.126),
+   piece('#ead290',x+.016*(i%2?1:-1),y+.027,z+.014,.054,.022,.048),
+  ]),
+ ],
 } satisfies Partial<Record<GardenSpecies,BloomPiece[]>>;
 export type NewFlower=keyof typeof ISLAND_NEW_BLOOMS;
 export function originalBloom(species:GardenSpecies|undefined):readonly BloomPiece[]|undefined{

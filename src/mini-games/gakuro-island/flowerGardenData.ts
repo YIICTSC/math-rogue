@@ -51,6 +51,14 @@ export const GARDEN_SPECIES={
  saffronCrocus:['サフラン','Saffron crocus','サフラン'],
  cockscomb:['ケイトウ','Cockscomb','ケイトウ'],
  cyclamen:['シクラメン','Cyclamen','シクラメン'],
+ nasturtium:['キンレンカ','Nasturtium','キンレンカ'],
+ snakeHeadFritillary:['フリチラリア・メレアグリス','Snake’s head fritillary','フリチラリア'],
+ sweetPea:['スイートピー','Sweet pea','スイートピー'],
+ bottlebrush:['ブラシノキ','Bottlebrush','ブラシノキ'],
+ nightCereus:['ゲッカビジン','Queen of the night cactus','ゲッカビジン'],
+ pineappleLily:['パイナップルリリー','Pineapple lily','パイナップルリリー'],
+ spiderFlower:['セイヨウフウチョウソウ','Spider flower','セイヨウフウチョウソウ'],
+ yarrow:['セイヨウノコギリソウ','Yarrow','セイヨウノコギリソウ'],
 } as const;
 export const GARDEN_COLORS={
  red:{label:['赤','Red','あか'],ink:'#d95c67',symbol:'●'},
@@ -69,6 +77,7 @@ export const GARDEN_GROWTH_DAYS={
  snowdrop:1,columbine:2,foxglove:3,dahlia:2,birdOfParadise:3,redHotPoker:3,bleedingHeart:2,anthurium:2,
  spiderLily:2,mothOrchid:3,globeThistle:2,passionflower:3,morningGlory:1,wisteria:4,kingProtea:4,waterHyacinth:2,
  callaLily:2,kangarooPaw:3,venusFlytrap:4,capeSundew:4,globeAmaranth:2,saffronCrocus:1,cockscomb:3,cyclamen:2,
+ nasturtium:1,snakeHeadFritillary:2,sweetPea:2,bottlebrush:3,nightCereus:4,pineappleLily:3,spiderFlower:2,yarrow:2,
 } as const satisfies Record<GardenSpecies,1|2|3|4>;
 export const BASE_COLORS=['red','white','yellow'] as const;
 export type BaseColor=(typeof BASE_COLORS)[number];

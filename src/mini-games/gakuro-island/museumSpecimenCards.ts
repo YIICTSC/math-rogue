@@ -2,9 +2,11 @@ import {FOSSIL_WAVE9_OBSERVATIONS} from './islandFossilWave9Cards';
 import type {ExhibitId,LocalizedLabel} from './museumHabitatLayouts';
 
 import {FOSSIL_WAVE8_OBSERVATIONS} from './islandFossilWave8Cards';
+import {SEA_WAVE10_OBSERVATIONS} from './islandSeaWave10Cards';
 import {SEA_WAVE9_OBSERVATIONS} from './islandSeaWave9Cards';
 import {SEA_WAVE8_OBSERVATIONS} from './islandSeaWave8Cards';
 
+import {FISH_WAVE11_OBSERVATIONS} from './islandFishWave11Cards';
 import {FISH_WAVE10_OBSERVATIONS} from './islandFishWave10Cards';
 import {FISH_WAVE9_OBSERVATIONS} from './islandFishWave9Cards';
 
@@ -27,10 +29,20 @@ const CARDS={
  islandFairyMoth:[["体より前へ伸びる長い触角","Very long forward antennae","からだより まえに のびる しょっかく"],["頭から伸びる二本の弧を追って、体の長さとの違いを見つけよう。","Follow the two arcs from the head and compare their length with the body.","あたまから のびる 2ほんを たどって、からだの ながさと くらべよう。"]],
  islandTreeCricket:[["葉に似た輪郭と淡い縁","Leaf-like outline and pale edge","はに にた かたちと あわい ふち"],["上から輪郭を見て、背の細い淡色の線と触角を見分けよう。","Look from above and distinguish the pale lines on the back from the antennae.","うえから、せの あわい せんと しょっかくを みわけよう。"]],
  islandStalkEyedWeevil:[["顔の左右に張り出した目","Eyes projecting to either side","かおの よこに でている め"],["正面に近い角度で、二つの目がつく位置と口の位置を探そう。","From the front, find where the two eyes sit relative to the mouth.","まえの ほうから、2つの めと くちの ばしょを さがそう。"]],
+ islandWoodTermite:[["くびれの少ない胴と粒の触角","Wide waist and bead-shaped antennae","くびれの すくない どうと つぶの しょっかく"],["上から胴のつながりを見て、触角に並ぶ丸い粒を探そう。","Look down at the body joint and spot the small beads along each antenna.","うえから どうの つながりと しょっかくの つぶを みよう。"]],
+ islandPygmyGrasshopper:[["背のひし形の板","A diamond-shaped plate along the back","せの ひしがたの いた"],["横と上から、体の後ろへ伸びる背の板を見比べよう。","Compare the back plate from the side and above; it extends behind the body.","よこと うえから、うしろへ のびる せの いたを くらべよう。"]],
+ islandBombardier:[["明るい頭と暗い背の2枚","Bright head and two dark shell covers","あかるい あたまと くらい せの 2まい"],["上から、明るい頭と、中央に境目がある暗い背を見分けよう。","Look down and distinguish the bright head from the dark back with its center seam.","うえから、あかるい あたまと くらい せを みわけよう。"]],
+ islandCarpenterBee:[["ふくらんだ胸と毛の束","Rounded thorax with tufts","ふくらんだ むねと けの たば"],["横から胸の丸みを見て、腹とは違う小さな毛の束を探そう。","Look from the side and find the small tufts on the thorax rather than the abdomen.","よこから、むねに ならぶ ちいさな けの たばを さがそう。"]],
+ islandTailedBlue:[["後ろの翅の小さな尾","Small tails on the hindwings","うしろの はねの ちいさな お"],["羽ばたきを見たあと、上から尾とその近くの橙色の点を探そう。","After watching it flutter, look from above for the tails and the orange spots beside them.","はばたきを みた あと、うえから おと そのそばの だいだいいろを さがそう。"]],
+ islandFlowerBug:[["重なる背の板と濃い模様","Overlapping plates and dark markings","かさなる せの いたと こい もよう"],["上から背の板が重なる場所と、そのそばの淡い点を比べよう。","Find where the back plates meet and compare the pale spots beside them.","うえから せの いたが かさなる ところと、そばの あわい てんを くらべよう。"]],
+ islandSpittlebug:[["葉の上の泡とくさび形の体","Foam beside a wedge-shaped body","あわと くさびがたの からだ"],["模型の横で小さな泡を探し、丸い泡と角ばった体を見比べよう。","Find the foam beside the model and compare its round bubbles with the angular body.","もけいの よこの あわを さがして、まるい あわと からだを くらべよう。"]],
+ islandLeafInsect:[["葉そっくりの胴と葉脈模様","Leaf-like body and veins","はに にた どうと はの すじ"],["上から、葉の中央のような線と枝分かれした線をたどろう。","Look down and trace the central line and its branching lines, like a leaf.","うえから、はの まんなかの ような せんと えだわかれを たどろう。"]],
  ...FISH_WAVE9_OBSERVATIONS,
  ...FISH_WAVE10_OBSERVATIONS,
+ ...FISH_WAVE11_OBSERVATIONS,
  ...SEA_WAVE8_OBSERVATIONS,
  ...SEA_WAVE9_OBSERVATIONS,
+ ...SEA_WAVE10_OBSERVATIONS,
  ...FOSSIL_WAVE8_OBSERVATIONS,
  ...FOSSIL_WAVE9_OBSERVATIONS,
  "fossil-ammonite":[["渦巻きの殻","A spiral shell","うずまきの から"],["殻の中心から外へ線をたどろう。","Trace the shell from its center outwards.","からの まんなかから そとへ、せんを たどろう。"]],

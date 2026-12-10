@@ -1,0 +1,73 @@
+name: Gakuro Island wave eleven
+on:
+  push:
+    branches: [main, 'codex/gakuro-island-wave-eleven']
+    paths:
+      - 'src/mini-games/gakuro-island/**'
+      - 'scripts/test-gakuro-island-*.mjs'
+      - '.github/workflows/gakuro-island-wave-eleven.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [logic, furniture, salon, flowers, insects, fish, sea]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Set screenshot directory
+        run: echo "QA_OUTPUT=$RUNNER_TEMP/island-wave-eleven" >> "$GITHUB_ENV"
+      - if: matrix.scope == 'logic'
+        run: |
+          pnpm run typecheck
+          for suite in engine next-catalog-integrated indoor-furniture salon-wave-three flowers-wave9 fish-wave11 insects-wave11 marine-wave10; do
+            node "scripts/test-gakuro-island-$suite.mjs"
+          done
+      - if: matrix.scope != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.scope == 'furniture'
+        run: FURNITURE_WAVE=11 FURNITURE_HERO_PROOF=1 node scripts/test-gakuro-island-furnishings-wave8-browser.mjs
+      - if: matrix.scope == 'salon'
+        run: |
+          SALON_CASE=ja ISLAND_SALON_VARIETY_PROOF=1 ISLAND_SALON_REAL_MESH=1 node scripts/test-gakuro-island-salon-preview-browser.mjs
+          SALON_CASE=en ISLAND_SALON_VARIETY_PROOF=1 CIVIC_FALLBACK=1 node scripts/test-gakuro-island-salon-preview-browser.mjs
+      - if: matrix.scope == 'flowers'
+        run: |
+          FLOWER_WAVE=9 FLOWER_CASE=ja node scripts/test-gakuro-island-original-flowers-browser.mjs
+          FLOWER_WAVE=9 FLOWER_CASE=en node scripts/test-gakuro-island-original-flowers-browser.mjs
+      - if: matrix.scope == 'insects'
+        run: node scripts/test-gakuro-island-insects-wave11-browser.mjs
+      - if: matrix.scope == 'fish'
+        run: node scripts/test-gakuro-island-fish-wave11-browser.mjs
+      - if: matrix.scope == 'sea'
+        run: node scripts/test-gakuro-island-sea-wave10-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.scope != 'logic'
+        with:
+          name: island-wave-eleven-${{ matrix.scope }}
+          path: ${{ env.QA_OUTPUT }}/*.png
+          if-no-files-found: ignore

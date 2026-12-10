@@ -1,4 +1,6 @@
 import {BoxGeometry,Group,Mesh,MeshLambertMaterial,MeshBasicMaterial,SphereGeometry,TorusGeometry} from 'three';
+import {buildSalonHairWaveThree,isSalonHairWaveThree} from './islandSalonHairWaveThree';
+import {SALON_MARK_GEOMETRY,type SalonCreativeMark} from './islandSalonCreativeMarks';
 import {buildSalonHairWaveTwo} from './islandSalonHairWaveTwo';
 import {HAIR_TONES,salonMakeupRecipe,salonReplacesHair,type HairLook,type HairStyle} from './islandSalonData';
 
@@ -71,6 +73,11 @@ export function createSalonMesh(){
  }
  buildSalonHairWaveTwo(id=>{const g=new Group();hair.add(g);styles[id]=g;return g;},
   (g,c,x,y,z,w,h,d,r,rounded)=>add(g,c==='accent'?accent:shade,x,y,z,w,h,d,r,rounded));
+ const prepareHair=(id:HairStyle|undefined)=>{
+  if(isSalonHairWaveThree(id)&&!styles[id])buildSalonHairWaveThree(key=>{
+   const g=new Group();g.name='IslandSalonHair:'+key;hair.add(g);styles[key]=g;return g;
+  },(g,c,x,y,z,w,h,d,r,rounded)=>add(g,c==='accent'?accent:shade,x,y,z,w,h,d,r,rounded),id);
+ };
  // Face pigments are shallow 3D color forms, not a second texture hiding the face.
  const cheeks=new Group(),eyes=new Group(),details=new Group();makeup.add(cheeks,eyes,details);
  const freckles=new Group(),sparkles=new Group(),highlights=new Group();details.add(freckles,sparkles,highlights);
@@ -86,6 +93,16 @@ export function createSalonMesh(){
   const sparkle=add(sparkles,marks,x,-.094,.553,.060,.060,.018,Math.PI/4);sparkle.renderOrder=3;
   const tail=add(sparkles,marks,x+sign*.082,-.047,.55,.022,.022,.015,Math.PI/4);tail.renderOrder=3;
  }
+ const creativeMarks=new Map<SalonCreativeMark,Group>();
+ const prepareMark=(value:string|undefined)=>{
+  if(!value||!Object.hasOwn(SALON_MARK_GEOMETRY,value)||creativeMarks.has(value as SalonCreativeMark))return;
+  const id=value as SalonCreativeMark;
+  const group=new Group();group.name='IslandSalonMark:'+id;details.add(group);creativeMarks.set(id,group);
+  for(const s of [-1,1])for(const piece of SALON_MARK_GEOMETRY[id]){
+   const [x,y,w,h,r=0,round=false]=piece as readonly [number,number,number,number,number?,boolean?];
+   const mark=add(group,marks,s*x,y,.552,w,h,.014,s*r,round);mark.renderOrder=3;
+  }
+ }
  const lips=add(makeup,lipstick,0,-.23,.532,.128,.031,.027,0,true);lips.renderOrder=2;
  const star=add(headwear,tip,.32,.398,.562,.115,.115,.041,Math.PI/4);
  const ribbonL=add(headwear,primary,.21,.42,.565,.154,.105,.054,-.34);
@@ -100,10 +117,13 @@ export function createSalonMesh(){
   primary.color.set(t.hue);tip.color.set(t.tip);
   shade.color.set(color);accent.color.copy(shade.color).lerp(tip.color,.29);
   const replacement=salonReplacesHair(look)&&options.replaceVerified===true&&!!frame;
+  if(replacement)prepareHair(look.style);
   for(const [id,g] of Object.entries(styles))g.visible=replacement&&look.style===id;
   const m=salonMakeupRecipe(look.makeup??'none'),opacity=m.opacity??0;
   makeup.visible=!!frame&&opacity>0;
   cheeks.visible=!!m.cheek;lips.visible=!!m.lip;eyes.visible=!!m.eye;details.visible=!!m.mark;
+  prepareMark(m.mark);
+  for(const [id,group] of creativeMarks)group.visible=m.mark===id;
   freckles.visible=m.mark==='freckles';sparkles.visible=m.mark==='stars';highlights.visible=m.mark==='highlights';
   if(m.cheek){blush.color.set(m.cheek);blush.opacity=opacity;}
   if(m.lip){lipstick.color.set(m.lip);lipstick.opacity=opacity*.72;}

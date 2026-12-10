@@ -2,8 +2,8 @@ import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
 
 export type HabitatMove='swim'|'bottom'|'hover'|'flutter'|'perch'|'pulse'|'sway'|'still';
 export function habitatMove(room:MuseumRoom,id:ExhibitId):HabitatMove{
- if(room==='fish')return id==='islandSunfish'||id==='islandFrogfish'?'still':id==='islandSeahorse'?'hover':id==='islandMudskipper'||id==='islandMoray'||id==='hirame'||id==='dojo'||id==='islandCatfish'||id==='islandEel'||id==='islandDarkSleeper'||id==='islandGurnard'||id==='islandRiverSculpin'||id==='islandStingray'||id==='islandFreshwaterGoby'||id==='islandBrookLamprey'||id==='islandSawfish'?'bottom':'swim';
- if(room==='insect')return id==='butterfly'||id==='swallowtail'||id==='islandFritillary'?'flutter':id==='cicada'?'perch':'still';
+ if(room==='fish')return id==='islandSunfish'||id==='islandFrogfish'?'still':id==='islandSeahorse'?'hover':id==='islandBristlenose'||id==='islandReedfish'||id==='islandMudskipper'||id==='islandMoray'||id==='hirame'||id==='dojo'||id==='islandCatfish'||id==='islandEel'||id==='islandDarkSleeper'||id==='islandGurnard'||id==='islandRiverSculpin'||id==='islandStingray'||id==='islandFreshwaterGoby'||id==='islandBrookLamprey'||id==='islandSawfish'?'bottom':'swim';
+ if(room==='insect')return id==='butterfly'||id==='swallowtail'||id==='islandFritillary'||id==='islandTailedBlue'?'flutter':id==='cicada'?'perch':'still';
  if(room==='sea')return id==='octopus'?'pulse':id==='seaLettuce'?'sway':'still';
  return 'still';
 }
@@ -41,7 +41,7 @@ export function habitatAnchor(room:MuseumRoom,move:HabitatMove,slots:number,i:nu
  // Keep insect model margins within the actual glass (x ±.347, z ±.2345).
  if(room==='insect'){
   // Two butterflies can cross in X/Z but must remain in separate vertical flight lanes.
-  const y=move==='flutter'?(id==='swallowtail'?.627:id==='islandFritillary'?.552:.517):move==='perch'?.491:.435;
+  const y=move==='flutter'?(id==='swallowtail'?.627:id==='islandFritillary'?.552:id==='islandTailedBlue'?.559:.517):move==='perch'?.491:.435;
   if(slots<5)return {x:(i-(slots-1)/2)*.144,z:i%2===0?-.040:.026,y};
   const cols=slots>=10?4:3,rows=Math.ceil(slots/cols),row=Math.floor(i/cols),columns=Math.min(cols,slots-row*cols);
   return {x:(i%cols-(columns-1)/2)*(cols===4?.148:.211),z:(row-(rows-1)/2)*Math.min(.209,.276/Math.max(1,rows-1))-.005,y};

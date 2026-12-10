@@ -1,3 +1,4 @@
+import type {SalonCreativeMark} from './islandSalonCreativeMarks';
 type LocalNames=readonly [string,string,string];
 export type SalonMakeupRecipe=Readonly<{
  names:LocalNames;
@@ -5,7 +6,7 @@ export type SalonMakeupRecipe=Readonly<{
  cheek?:string;
  lip?:string;
  eye?:string;
- mark?:'freckles'|'stars'|'highlights';
+ mark?:'freckles'|'stars'|'highlights'|SalonCreativeMark;
  detail?:string;
 }>;
 /** Chosen for visibly different palettes, with a distinct lighter/deeper accent
@@ -23,6 +24,16 @@ export const SALON_NEW_HAIR_TONES={
  lavender:{names:['ラベンダーミスト','Lavender mist','ラベンダー ミスト'],hue:'#a995d1',tip:'#edd9ff'},
  seaGlass:{names:['シーグラス','Sea glass','シーグラス'],hue:'#79b7aa',tip:'#ccedd6'},
  orchid:{names:['オーキッド','Orchid','オーキッド'],hue:'#9a479c',tip:'#f296d2'},
+} as const satisfies Record<string,{names:LocalNames;hue:string;tip:string}>;
+export const SALON_WAVE_THREE_HAIR_TONES={
+ burntUmber:{names:['アンバーウッド','Amberwood','アンバーウッド'],hue:'#55362b',tip:'#c88054'},
+ wetSlate:{names:['雨あがりスレート','Rainwashed slate','あめあがり スレート'],hue:'#52606b',tip:'#a9bdc7'},
+ marigold:{names:['マリーゴールド','Marigold','マリーゴールド'],hue:'#d59135',tip:'#fff0a1'},
+ guava:{names:['グァバピンク','Guava pink','グァバ ピンク'],hue:'#c45465',tip:'#ffe1bc'},
+ glacier:{names:['氷河ブルー','Glacier blue','ひょうが ブルー'],hue:'#5795c5',tip:'#dceff5'},
+ violetInk:{names:['すみれインク','Violet ink','すみれ インク'],hue:'#51416d',tip:'#d8a0e2'},
+ springFern:{names:['若葉グリーン','Spring fern','わかば グリーン'],hue:'#74893e',tip:'#e9f4b9'},
+ aurora:{names:['オーロラグリーン','Aurora green','オーロラ グリーン'],hue:'#287566',tip:'#f1b8d3'},
 } as const satisfies Record<string,{names:LocalNames;hue:string;tip:string}>;
 
 export const SALON_NEW_MAKEUP_LOOKS={

@@ -62,13 +62,30 @@ export const FISH_WAVE10_STATIONS=[
  {id:'river-surface-and-depth',x:1.7,z:3.21,span:.91,label:['川の水面と水底','Freshwater surface and depths','かわの すいめんと みずぞこ'],ids:['islandElephantnose','islandPaddlefish','islandDiscus','islandAfricanButterfly']},
  {id:'coastal-reef-and-tidal',x:6.3,z:3.21,span:.91,label:['浅瀬と潮だまり','Coastal shallows and tide pools','あさせと しおだまり'],ids:['islandClownfish','islandSandLance','islandBlueTang','islandMudskipper']},
 ] as const satisfies readonly {id:string;x:number;z:number;span:number;label:readonly [string,string,string];ids:readonly Wave10FishId[]}[];
+const WAVE11_FISH={
+  islandRanchu:{names:['ランチュウ','Ranchu goldfish','ランチュウ'],water:'river',price:72,color:'#dc8866',rule:'always'},
+  islandPumpkinseed:{names:['パンプキンシード','Pumpkinseed sunfish','パンプキンシード'],water:'river',price:89,color:'#8a9d69',rule:'day'},
+  islandBetta:{names:['ベタ','Siamese fighting fish','ベタ'],water:'river',price:98,color:'#996e9d',rule:'warm'},
+  islandBristlenose:{names:['ブッシープレコ','Bristlenose pleco','ブッシープレコ'],water:'river',price:108,color:'#8e8069',rule:'night'},
+  islandGhostKnife:{names:['ブラックゴースト','Black ghost knifefish','ブラックゴースト'],water:'river',price:114,color:'#635b71',rule:'night'},
+  islandPearlGourami:{names:['パールグラミー','Pearl gourami','パールグラミー'],water:'river',price:94,color:'#aa9a89',rule:'warm'},
+  islandReedfish:{names:['ロープフィッシュ','Reedfish','ロープフィッシュ'],water:'river',price:105,color:'#929a70',rule:'wet'},
+  islandArapaima:{names:['ピラルクー','Arapaima','ピラルクー'],water:'river',price:129,color:'#7c8b81',rule:'day'},
+} as const;
+export type Wave11FishId=keyof typeof WAVE11_FISH;
+export const WAVE11_FISH_IDS=Object.keys(WAVE11_FISH) as Wave11FishId[];
+export const isWave11Fish=(id:string):id is Wave11FishId=>Object.hasOwn(WAVE11_FISH,id);
+export const FISH_WAVE11_STATIONS=[
+ {id:'pond-fins-and-color',x:1.05,z:5.05,span:.68,label:['池の魚のひれと色','Pond fish fins and colors','いけの さかなの ひれと いろ'],ids:['islandRanchu','islandPumpkinseed','islandBetta','islandPearlGourami']},
+ {id:'pond-bodies-and-depth',x:6.95,z:5.05,span:.68,label:['池の魚の体と泳ぎ方','Pond fish bodies and movement','いけの さかなの からだと およぎかた'],ids:['islandBristlenose','islandGhostKnife','islandArapaima','islandReedfish']},
+] as const satisfies readonly {id:string;x:number;z:number;span:number;label:readonly [string,string,string];ids:readonly Wave11FishId[]}[];
 export type OriginalFishId=keyof typeof ORIGINAL_FISH;
 export type Wave7FishId=keyof typeof WAVE7_FISH;
 export const isWave7Fish=(id:string):id is Wave7FishId=>Object.hasOwn(WAVE7_FISH,id);
 export type Wave8FishId=keyof typeof WAVE8_FISH;
 export const isWave8Fish=(id:string):id is Wave8FishId=>Object.hasOwn(WAVE8_FISH,id);
-export const ORIGINAL_FISH_IDS=Object.keys({...ORIGINAL_FISH,...WAVE7_FISH,...WAVE8_FISH,...WAVE9_FISH,...WAVE10_FISH}) as (OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId)[];
-export const isOriginalFish=(id:string):id is OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId=>Object.hasOwn(ORIGINAL_FISH,id)||isWave7Fish(id)||isWave8Fish(id)||isWave9Fish(id)||isWave10Fish(id);
+export const ORIGINAL_FISH_IDS=Object.keys({...ORIGINAL_FISH,...WAVE7_FISH,...WAVE8_FISH,...WAVE9_FISH,...WAVE10_FISH,...WAVE11_FISH}) as (OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId)[];
+export const isOriginalFish=(id:string):id is OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId=>Object.hasOwn(ORIGINAL_FISH,id)||isWave7Fish(id)||isWave8Fish(id)||isWave9Fish(id)||isWave10Fish(id)||isWave11Fish(id);
 export const FISH_CATALOG={
   aji:{names:['アジ','Horse mackerel','アジ'],water:'sea',price:22,color:'#7ba8bd',rule:'always'},
   saba:{names:['サバ','Mackerel','サバ'],water:'sea',price:36,color:'#58aab3',rule:'warm'},
@@ -89,6 +106,7 @@ export const FISH_CATALOG={
   ...WAVE8_FISH,
   ...WAVE9_FISH,
   ...WAVE10_FISH,
+  ...WAVE11_FISH,
 } as const;
 export type FishId=keyof typeof FISH_CATALOG;
 export type Water='sea'|'river';

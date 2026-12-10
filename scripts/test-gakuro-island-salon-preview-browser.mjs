@@ -34,11 +34,11 @@ try{
    const current=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('salon-preview-fixture')||'{"state":{}}').state.salonStyle);
    await openStation();
    const variety=process.env.ISLAND_SALON_VARIETY_PROOF==='1';
-   const chosenStyle=variety?'crownBraid':'bob',chosenTone=variety?'teal':'chestnut',chosenMakeup=variety?'stardust':'rose';
-   if(variety)assert.equal(await room.locator('[data-salon-style-pick]').count(),17);
+   const chosenStyle=variety?(mobile?'lowPigtails':'braidedFan'):'bob',chosenTone=variety?(mobile?'glacier':'springFern'):'chestnut',chosenMakeup=variety?(mobile?'snowCrystalStamps':'constellationDots'):'rose';
+   if(variety)assert.equal(await room.locator('[data-salon-style-pick]').count(),27);
    await hit('[data-salon-style-pick='+chosenStyle+']');assert.equal(await room.getAttribute('data-salon-style'),chosenStyle);
-   await hit('[data-salon-tab=tone]');if(variety)assert.equal(await room.locator('[data-salon-tone]').count(),22);await hit('[data-salon-tone='+chosenTone+']');
-   await hit('[data-salon-tab=makeup]');if(variety)assert.equal(await room.locator('[data-salon-makeup-pick]').count(),13);await hit('[data-salon-makeup-pick='+chosenMakeup+']');
+   await hit('[data-salon-tab=tone]');if(variety)assert.equal(await room.locator('[data-salon-tone]').count(),30);await hit('[data-salon-tone='+chosenTone+']');
+   await hit('[data-salon-tab=makeup]');if(variety)assert.equal(await room.locator('[data-salon-makeup-pick]').count(),21);await hit('[data-salon-makeup-pick='+chosenMakeup+']');
    assert.equal(await room.getAttribute('data-salon-makeup'),chosenMakeup);
    assert.equal(await room.getAttribute('data-salon-view'),'after');
    await hit('[data-salon-compare=before]');assert.equal(await room.getAttribute('data-salon-style'),'original');assert.equal(await room.getAttribute('data-salon-makeup'),'none');
@@ -59,7 +59,7 @@ try{
    assert.equal(await room.getAttribute('data-salon-style'),'original');
    assert.equal(await current(),undefined);
    await hit('[data-island-service=styling]');
-   const savedStyle=variety?'twinBraids':'ponytail',savedTone=variety?'bordeaux':'lapis',savedMakeup=variety?'freckles':'stage';
+   const savedStyle=variety?(mobile?'barrelCurls':'waveCrest'):'ponytail',savedTone=variety?(mobile?'guava':'aurora'):'lapis',savedMakeup=variety?(mobile?'blossomPetals':'cometTails'):'stage';
    await hit('[data-salon-tab=style]');await hit('[data-salon-style-pick='+savedStyle+']');
    await hit('[data-salon-tab=tone]');await hit('[data-salon-tone='+savedTone+']');
    await hit('[data-salon-tab=makeup]');await hit('[data-salon-makeup-pick='+savedMakeup+']');

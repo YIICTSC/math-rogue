@@ -273,7 +273,7 @@ import {IslandHeroPicker} from './IslandHeroPicker';
 import type {IslandAvatar} from './islandHeroes';
 import IslandStick from './IslandStick';
 import {limitMoveVector,movementCell,sameMovementPoint,stickMoveVector,sweepFreeMovement} from './freeMovement';
-import {FISH_CATALOG,FISH_IDS,type FishId} from './fishCatalog';
+import {FISH_CATALOG,FISH_IDS,isWave11Fish,type FishId} from './fishCatalog';
 import {INSECTS,INSECT_IDS,insectSeasonHint,type InsectId} from './insectCatalog';
 import {catchInsect,nearbyInsect} from './insects';
 import {castLine,fishingSpot,reelLine,type FishingCast} from './fishing';
@@ -3211,7 +3211,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        {itemModelView}
        <ul className="island-fish-list">{FISH_IDS.map(id=>{
          const fish=FISH_CATALOG[id],n=state.fishLog[id]??0;
-         return <li key={id} data-fish-discovered={n>0}><Fish size={21} color={n?fish.color:undefined}/><span><strong>{n?fishName(id):'???'}</strong><small>{fish.water==='sea'?L('海','Sea','うみ'):L('川','River','かわ')}</small></span>{n>0&&<><b>× {n}</b>{inspectItem(id)}</>}</li>;
+         return <li key={id} data-fish-discovered={n>0}><Fish size={21} color={n?fish.color:undefined}/><span><strong>{n?fishName(id):'???'}</strong><small>{isWave11Fish(id)?L('つくった池','Dug pond','つくった いけ'):fish.water==='sea'?L('海','Sea','うみ'):L('川','River','かわ')}</small></span>{n>0&&<><b>× {n}</b>{inspectItem(id)}</>}</li>;
        })}</ul>
       </>}
       {panel==='insects'&&state&&<>

@@ -10,7 +10,8 @@ const waters:readonly Water[]=['river','sea'];
 export function aquariumLab(state:Pick<IslandState,'fishDonations'>,preview:AquariumConditions){
  const season=preview.warm?'summer':'winter',hour=preview.daytime?12:21,weather=preview.wet?(preview.warm?'rain':'snow'):'clear';
  return waters.map(water=>{
-  const available=new Set(fishInWater(water,{season,hour,weather,day:1,minute:0}));
+  const conditions={season,hour,weather,day:1,minute:0} as const;
+  const available=new Set([...fishInWater(water,conditions),...fishInWater(water,conditions,'pond')]);
   const ids=FISH_IDS.filter(id=>FISH_CATALOG[id].water===water&&state.fishDonations[id]===true);
   return {water,figures:ids.map(id=>({id,available:available.has(id)})),availableCount:ids.filter(id=>available.has(id)).length};
  });

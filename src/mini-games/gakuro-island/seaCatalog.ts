@@ -29,6 +29,14 @@ export const SEA_CATALOG={
   islandGiantIsopod:{names:['オオグソクムシ','Giant isopod','オオグソクムシ'],price:81,color:'#998d83',rule:'cold'},
   islandFeatherStar:{names:['ウミシダ','Feather star','ウミシダ'],price:62,color:'#bf714f',rule:'night'},
   islandSeaPen:{names:['ウミサボテン','Club sea pen','ウミサボテン'],price:55,color:'#d99483',rule:'cold-day'},
+  islandCowrie:{names:['タカラガイ','Cowrie','タカラガイ'],price:58,color:'#bd8669',rule:'warm'},
+  islandPeanutWorm:{names:['ホシムシ','Peanut worm','ホシムシ'],price:33,color:'#ae8571',rule:'cold-night'},
+  islandSlipperLobster:{names:['ヒメセミエビ','Slipper lobster','ヒメセミエビ'],price:72,color:'#ac6862',rule:'warm-night'},
+  islandSeaFirefly:{names:['ウミホタル','Sea firefly','ウミホタル'],price:41,color:'#80b6ba',rule:'night'},
+  islandWakame:{names:['ワカメ','Wakame','ワカメ'],price:36,color:'#7e883e',rule:'cold-day'},
+  islandEelgrass:{names:['アマモ','Eelgrass','アマモ'],price:29,color:'#739b59',rule:'day'},
+  islandNautilus:{names:['オウムガイ','Chambered nautilus','オウムガイ'],price:89,color:'#d9b38a',rule:'warm-night'},
+  islandBrittleStar:{names:['クモヒトデ','Brittle star','クモヒトデ'],price:53,color:'#ad7586',rule:'cold'},
 } as const;
 export type SeaId=keyof typeof SEA_CATALOG;
 export const SEA_IDS=Object.keys(SEA_CATALOG) as SeaId[];
@@ -54,3 +62,9 @@ export const SEA_WAVE9_DEEP=['islandGiantIsopod','islandFeatherStar','islandSeaP
 export const SEA_WAVE9_IDS=[...SEA_WAVE9_TIDAL,...SEA_WAVE9_DEEP] as const satisfies readonly SeaId[];
 export type SeaWave9Id=(typeof SEA_WAVE9_IDS)[number];
 export const isSeaWave9=(id:string):id is SeaWave9Id=>SEA_WAVE9_IDS.some(candidate=>candidate===id);
+
+export const SEA_WAVE10_SHORE=['islandCowrie','islandPeanutWorm','islandSlipperLobster','islandSeaFirefly'] as const;
+export const SEA_WAVE10_OPEN=['islandWakame','islandEelgrass','islandNautilus','islandBrittleStar'] as const;
+export const SEA_WAVE10_IDS=[...SEA_WAVE10_SHORE,...SEA_WAVE10_OPEN] as const satisfies readonly SeaId[];
+export type SeaWave10Id=(typeof SEA_WAVE10_IDS)[number];
+export const isSeaWave10=(id:string):id is SeaWave10Id=>SEA_WAVE10_IDS.some(candidate=>candidate===id);

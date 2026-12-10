@@ -7,7 +7,7 @@ const modules=['engine','fishCatalog','fishing','museum','museumLayout','museumH
 const bundle=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 const ids=e.WAVE10_FISH_IDS;
-assert.equal(new Set(e.FISH_IDS).size,54);assert.equal(ids.length,8);
+assert.equal(new Set(e.FISH_IDS.filter(id=>!e.isWave11Fish(id))).size,54);assert.equal(ids.length,8);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Island',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
 let cumulative=start;

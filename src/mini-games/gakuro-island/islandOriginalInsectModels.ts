@@ -482,6 +482,87 @@ export function buildOriginalInsect(id:OriginalInsectId,color:string,own:(g:T.Bu
    chain('#716259',.003,[side*.009,.054,-.122],[side*.036,.070,-.145],[side*.051,.064,-.168]);
    ball('#ded0b1',[side*.028,.077,.046],[.025,.013,.042]);
   }
+
+ }else if(id==='islandWoodTermite'){
+  // A broad waist rather than the narrow petiole of the ant model.
+  ball(color,[0,.052,.058],[.040,.034,.086]);ball('#ba9d76',[0,.052,-.023],[.036,.031,.056]);head('#cbb28c',-.082,.037,.056);
+  for(const side of [-1,1]){
+   for(let j=0;j<3;j++)chain('#a58063',.004,[side*.018,.050,-.041+j*.042],[side*.047,.045,-.044+j*.038],[side*.070,.013,-.022+j*.046]);
+   const points=Array.from({length:6},(_,i)=>[side*(.015+i*.009),.076+i*.003,-.103-i*.010] as const);
+   points.forEach(p=>ball('#b9956b',p,[.005,.005,.005]));
+   chain('#987b60',.003,...points);
+  }
+ }else if(id==='islandPygmyGrasshopper'){
+  // A high diamond-shaped shield extends behind the narrow body.
+  ball('#6e6158',[0,.043,.040],[.033,.028,.099]);head('#7d6d5e',-.069,.025,.049);
+  const outline=new T.Shape();outline.moveTo(0,.152);outline.lineTo(.044,-.014);outline.lineTo(.022,-.059);outline.lineTo(-.023,-.059);outline.lineTo(-.044,-.014);outline.closePath();
+  const back=mesh(own(new T.ExtrudeGeometry(outline,{depth:.014,bevelEnabled:true,bevelSize:.008,bevelThickness:.006,bevelSegments:1,steps:1})),color,[0,.079,0],[1,1,1]);back.rotation.x=Math.PI/2;
+  for(const side of [-1,1]){
+   ball('#746955',[side*.043,.044,.041],[.017,.021,.051]).rotation.y=side*.35;
+   chain('#5b544e',.007,[side*.046,.046,.059],[side*.079,.018,.089],[side*.066,.013,.130]);
+   chain('#938474',.004,[side*.012,.065,-.080],[side*.040,.085,-.101],[side*.059,.082,-.133]);
+  }
+  legs(.059,.042);
+ }else if(id==='islandBombardier'){
+  // Orange head and thorax contrast with a dark two-part shell.
+  ball('#523e40',[0,.052,.036],[.054,.039,.093]);head('#ad674b',-.092,.026,.051);ball('#ae624e',[0,.059,-.043],[.039,.035,.046]);
+  for(const side of [-1,1]){
+   ball(color,[side*.025,.070,.040],[.028,.027,.083]);ball('#b29982',[side*.037,.070,.026],[.018,.005,.020]);ball('#c4ac8e',[side*.031,.062,.085],[.014,.005,.014]);
+   for(let j=0;j<3;j++)chain('#b07458',.005,[side*.021,.054,-.051+j*.036],[side*.060,.052,-.047+j*.042],[side*.079,.013,-.017+j*.045]);
+   chain('#915e55',.004,[side*.012,.064,-.108],[side*.035,.084,-.131],[side*.056,.081,-.153]);
+  }
+ }else if(id==='islandCarpenterBee'){
+  // A stout thorax with pale tufts and a smooth dark abdomen.
+  ball(color,[0,.062,.037],[.059,.047,.073]);ball('#806b48',[0,.063,-.037],[.066,.047,.051]);head('#564b48',-.080,.041,.058);
+  for(const side of [-1,1]){
+   wing(side,.025,'#ab987e',[[0,.006],[.038,.030],[.123,.058],[.111,.016],[.069,-.015],[.015,-.030]]).scale.x=.78;
+   for(let j=0;j<5;j++)ball('#c39d53',[side*(.024+j%2*.016),.094,-.053+j*.009],[.013,.010,.012]);
+   chain('#564944',.006,[side*.012,.074,-.100],[side*.042,.091,-.133],[side*.066,.076,-.157]);
+  }
+  legs(.080,.044);
+ }else if(id==='islandTailedBlue'){
+  // Two independent flapping groups; a tail point marks each hindwing.
+  ball('#54647a',[0,.055,.010],[.020,.020,.069]);head('#525a6e',-.051,.024,.064);
+  for(const side of [-1,1]){
+   const g=wing(side,-.008,'#45546f',[[0,.005],[.052,.035],[.110,.059],[.127,.040],[.111,.002],[.065,-.020],[.068,-.062],[.046,-.096],[.039,-.061],[.014,-.033]]);
+   ball(color,[side*.071,.006,-.025],[.039,.006,.037],g);
+   ball('#90adc6',[side*.049,.006,.039],[.030,.006,.043],g);
+   ball('#e09358',[side*.043,.012,.071],[.009,.006,.009],g);
+   chain('#49566e',.003,[side*.010,.076,-.069],[side*.032,.093,-.090],[side*.049,.085,-.113]);
+  }
+ }else if(id==='islandFlowerBug'){
+  // Tiny flat oval with overlapping panels that form a dark cross.
+  ball('#6e564e',[0,.044,.032],[.052,.030,.079]);head('#7c5754',-.062,.028,.047);
+  for(const side of [-1,1]){
+   const panel=ball(color,[side*.015,.061,.020],[.029,.019,.064]);panel.rotation.y=side*.29;
+   ball('#d6bb98',[side*.025,.068,.042],[.015,.006,.016]);ball('#403441',[side*.025,.062,-.010],[.014,.007,.016]);
+   chain('#5c4b48',.003,[side*.011,.057,-.086],[side*.032,.063,-.114],[side*.057,.055,-.130]);
+  }
+  legs(.066,.043);
+ }else if(id==='islandSpittlebug'){
+  // Wedge-like resting body; round foam shapes sit beside the base.
+  const ramp=mesh(own(new T.CylinderGeometry(.027,.053,.113,5)),color,[0,.054,.021],[1,1,1]);ramp.rotation.x=Math.PI/2;
+  head('#9d8969',-.064,.029,.051);
+  for(const side of [-1,1]){
+   ball('#ac966c',[side*.023,.068,.042],[.025,.024,.054]);
+   chain('#74684f',.004,[side*.018,.064,-.075],[side*.038,.072,-.098],[side*.056,.068,-.120]);
+  }
+  legs(.064,.045);
+  for(let j=0;j<6;j++)ball(j%2?'#e2e1c9':'#dedbc2',[.038+j%3*.014,.008+Math.floor(j/3)*.016,-.014+j*.010],[.013,.012,.013]);
+ }else if(id==='islandLeafInsect'){
+  // Broad veined leaf silhouette and flattened leg lobes.
+  const outline=new T.Shape();outline.moveTo(0,.148);outline.lineTo(.047,.103);outline.lineTo(.063,.071);outline.lineTo(.045,.019);outline.lineTo(.024,-.023);outline.lineTo(-.024,-.023);outline.lineTo(-.048,.026);outline.lineTo(-.061,.071);outline.lineTo(-.047,.102);outline.closePath();
+  const leaf=mesh(own(new T.ExtrudeGeometry(outline,{depth:.012,steps:1,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:1})),color,[0,.050,0],[1,1,1]);leaf.rotation.x=Math.PI/2;
+  ball('#7d9e52',[0,.052,-.038],[.033,.026,.036]);head('#769150',-.072,.027,.055);
+  chain('#9eb66d',.003,[0,.054,.001],[0,.055,.077],[0,.053,.139]);
+  for(const side of [-1,1]){
+   for(let j=0;j<3;j++){
+    chain('#9db770',.0027,[0,.053,.042+j*.022],[side*.034,.054,.057+j*.020]);
+    ball('#8cac67',[side*.064,.029,.005+j*.034],[.021,.008,.022]);
+    chain('#769051',.005,[side*.025,.046,.003+j*.034],[side*.067,.027,.004+j*.036],[side*.086,.014,.025+j*.038]);
+   }
+   chain('#829864',.003,[side*.012,.061,-.090],[side*.033,.080,-.116],[side*.051,.074,-.143]);
+  }
  }
  return {root,wings,tail:undefined,fronds};
 }

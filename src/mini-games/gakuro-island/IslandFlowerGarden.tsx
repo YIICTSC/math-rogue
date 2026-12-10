@@ -15,6 +15,8 @@ import './islandFlowerGarden.css';
 const keys:Record<string,readonly [number,number]>={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
 const notices:Record<GardenResult,readonly [string,string,string]>={
  stamped:['花めぐりの季節印を記録しました！','Seasonal garden stamp saved!','はなめぐりの きせつの はんこを おしたよ！'],
+ harvested:['花を摘み、持ち物に1つ入れました。','Picked a flower and added it to your bag.','はなを つんで、もちものに ひとつ いれたよ。'],
+ full:['花をこれ以上持てません。鉢はそのままです。','Your bag cannot hold another flower. The pot is unchanged.','はなを これいじょう もてないよ。はちは そのままです。'],
  done:['花壇の記録を保存しました。','Flower garden saved.','かだんを ほぞんしたよ。'],
  far:['鉢の隣まで歩いてください。','Walk beside a pot.','はちの となりまで あるこう。'],
  money:['島コインが足りません。','Not enough Island coins.','しまコインが たりないよ。'],
@@ -22,7 +24,7 @@ const notices:Record<GardenResult,readonly [string,string,string]>={
  wait:['花の状態を確認してから、もう一度お試しください。','Check the flowers before trying again.','はなの ようすを みてから もういちど。'],
  unavailable:['日付や鉢の状態が変わりました。','The day or the pot changed.','ひづけか はちの ようすが かわったよ。'],
  stale:['島の記録が変わりました。島を開き直してください。','The save changed. Reopen the island.','きろくが かわったよ。しまを ひらきなおそう。'],
- 'save-failed':['保存できなかったため、鉢もコインもそのままです。','Could not save. Pots and coins are unchanged.','ほぞん できなかったので はちも コインも そのままです。'],
+ 'save-failed':['保存できませんでした。鉢・持ち物・コインはそのままです。','Could not save. Pots, items and coins are unchanged.','ほぞん できなかったよ。はち・もちもの・コインは そのままです。'],
 };
 type Props={state:IslandState;lowQuality:boolean;lang:0|1|2;onAction:(p:IslandPoint,a:GardenAction)=>GardenResult;onBack:()=>void};
 export function IslandFlowerGarden({state,lowQuality,lang,onAction,onBack}:Props){
@@ -150,6 +152,7 @@ export function IslandFlowerGarden({state,lowQuality,lang,onAction,onBack}:Props
     {plant||shrub?<><div className="orchard-buttons">
      <button type="button" data-flower-water disabled={paused||(plant??shrub)?.watered===day} onClick={()=>act({kind:'water',site,day})}><Droplets size={16}/>{shrub?L('水をやる','Water shrub','みずを やる'):L('水をやる','Water flower','みずを やる')}</button>
      {shrub&&<button type="button" data-shrub-observe disabled={paused||!shrubReady||stamps.includes(season)} onClick={()=>act({kind:'observe-shrub',site,day})}>{stamps.includes(season)?L('今の季節は記録済み','Season already stamped','きせつの はんこは おしたよ'):L('花を観察して印を残す','Observe and stamp','はなを みて はんこを おす')}</button>}
+     {!clear&&plant&&flowerBloomed(plant,day)&&<button type="button" data-flower-harvest disabled={paused} onClick={()=>act({kind:'harvest',site,day})}><Flower2 size={16}/>{L('咲いた花を摘む','Pick blooming flower','さいた はなを つむ')}</button>}
      {!clear&&<button type="button" disabled={paused} onClick={()=>{stop();setClear(true);}}>{L('片付けを確認','Review removal','かたづけの かくにん')}</button>}
      </div>
      {clear&&<div className="orchard-confirm">

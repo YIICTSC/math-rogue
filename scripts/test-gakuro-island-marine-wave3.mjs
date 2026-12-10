@@ -6,7 +6,7 @@ const modules=['engine','seaCatalog','diving','museum','museumLayout','museumSpe
 const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=[...e.ORIGINAL_SEA_IDS,...e.SEA_WAVE8_IDS];
-assert.equal(e.SEA_IDS.filter(id=>!e.isSeaWave9(id)).length,24);
+assert.equal(e.SEA_IDS.filter(id=>!e.isSeaWave9(id)&&!e.isSeaWave10(id)).length,24);
 assert.equal(new Set(ids).size,16);
 assert.deepEqual(e.MUSEUM_ROOM_STATIONS.sea.flatMap(x=>x.ids).sort(),e.SEA_IDS.slice().sort());
 // Added walkaround tanks must not block the original short paths to either

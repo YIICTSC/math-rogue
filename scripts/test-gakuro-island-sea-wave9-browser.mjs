@@ -60,7 +60,8 @@ try{
    await museum.and(p.locator('[data-museum-room=sea]')).waitFor();
    const renderer=museum.locator('[data-museum-renderer=webgl]');
    await renderer.locator('canvas').waitFor();
-   assert.equal(await museum.locator('[data-museum-exhibit]').count(),30);
+   assert.equal(await museum.locator('[data-museum-exhibit]').count(),await p.evaluate(async()=>
+    (await import('/src/mini-games/gakuro-island/seaCatalog.ts')).SEA_IDS.length));
    return renderer;
   }
   async function seeSpecimen(fixture){
