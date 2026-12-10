@@ -19,9 +19,11 @@ function buggyCell(w:World,x:number,z:number,lookup:Lookup,yHint?:number):RoadCe
  const col=lookup(x,z);
  if(!col)return;
  const {chunk:c,index:i}=col;
- if(c.status!=='ready'&&c.status!=='imported'||c.track[i]||c.building[i])return;
+ if(c.status!=='ready'&&c.status!=='imported'||c.track[i])return;
  const road=earthRoadCell(x,z,lookup,yHint);
  if(road)return road;
+ // Use the same headroom-aware road check before the off-road building veto.
+ if(c.building[i])return;
  const cover=c.cover[i],y=c.deck[i]!==MISSING_HEIGHT&&cover===EarthCover.pavement?c.deck[i]:c.heights[i];
  if(!buggyCovers.has(cover)||y===MISSING_HEIGHT||c.water[i]!==MISSING_HEIGHT&&c.water[i]>y)return;
  if(cover!==EarthCover.pavement&&!drySoils.has(blockAt(w,x,y-1,z)??''))return;

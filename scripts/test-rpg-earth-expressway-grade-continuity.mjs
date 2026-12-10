@@ -79,7 +79,7 @@ try{
   const terrain={heights:new Int16Array(256).fill(5),sources:new Uint8Array(256).fill(1),failures:0};
   for(const z of [0,1])for(const x of [0,1,2])store.put(await chunk.generateEarthChunk(p,x,z,terrain,
     [...fast,shelter,building],'ready',async()=>5));
-  for(const z of [7,24]){
+  for(const z of [7,24])for(const kind of ['road','buggy']){
    const cell=runtime.earthColumn(w,16,z),i=cell.index;
    assert.equal(cell.chunk.building[i],1);
    assert.equal(voxel.floorAt(w,16,z,5,5),5);
@@ -87,10 +87,10 @@ try{
    assert(voxel.blockAt(w,16,cell.chunk.roof[i]-1,z),'roof remains solid above lane');
    let point={x:8.5,y:5,z:z+.5};
    for(let n=0;n<13;n++){
-    const move=drive.earthRoadDriveStep(w,point,1,0);assert(move.ok,JSON.stringify({point,move}));point=move.point;
+    const move=drive.earthRoadDriveStep(w,point,1,0,kind);assert(move.ok,JSON.stringify({point,move,kind}));point=move.point;
    }
   }
-  assert(!drive.earthRoadParkingPoint(w,{x:28.5,y:5,z:7.5}),'not a canopy: an ordinary mapped building remains solid');
+  for(const kind of ['road','buggy']) assert(!drive.earthRoadParkingPoint(w,{x:28.5,y:5,z:7.5},kind),'not a canopy: an ordinary mapped building remains solid');
  }
  // Preserve the actual lower road when independent raster estimates
  // reduce a positively tagged, crossing bridge to less than car clearance.
