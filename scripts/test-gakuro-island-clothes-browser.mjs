@@ -134,7 +134,7 @@ try{
      const cards=await choices.evaluateAll(nodes=>nodes.map(el=>{
       const svg=el.querySelector('svg'),d=p=>p?.getAttribute('d');
       return {id:el.dataset.clothesPick,hasIcon:!!svg,wave:svg?.dataset.tailoredWave,cut:svg?.dataset.tailoredCut,
-       feature:svg?.dataset.tailoredFeature,first:d(svg?.querySelector('path')),silhouette:d(svg?.querySelector('[data-tailored-body]')),
+       feature:svg?.dataset.tailoredFeature,first:d(svg?.querySelector(':scope > path:first-child')),silhouette:d(svg?.querySelector('[data-tailored-body]')),
        seam:d(svg?.querySelector('[data-tailored-seam]')),detail:d(svg?.querySelector('[data-tailored-detail]'))};
      }));
      assert.equal(cards.length,Math.min(24,total-(pageIndex-1)*24));
