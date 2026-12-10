@@ -10,6 +10,7 @@ on:
       - 'scripts/fixtures/island-specimen-framing.tsx'
       - 'scripts/test-gakuro-island-specimen-framing-browser.mjs'
       - 'scripts/test-gakuro-island-museum-culling-browser.mjs'
+      - 'scripts/test-gakuro-island-touch-orientation-browser.mjs'
       - '.github/workflows/gakuro-island-p8-museum.yml'
   workflow_dispatch:
 permissions:

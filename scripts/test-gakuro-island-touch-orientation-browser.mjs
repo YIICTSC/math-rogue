@@ -134,7 +134,13 @@ try{
  await pc.waitForTimeout(330);assert.equal(await deskHome.getAttribute('data-island-home-pose'),dp);
  await pc.mouse.move(x,y-26);await pc.waitForFunction(p=>document.querySelector('[data-island-home-pose]')?.dataset.islandHomePose!==p,dp);
  await pc.mouse.up();await deskHome.locator('[data-island-stick][data-active=false]').waitFor();
- const dp2=await deskHome.getAttribute('data-island-home-pose');await pc.waitForTimeout(330);assert.equal(await deskHome.getAttribute('data-island-home-pose'),dp2);
+ // The input ref is neutral as soon as the DOM reports inactive, but
+ // one update queued before pointerup may still commit to the rendered pose.
+ const dp2=await deskHome.evaluate(el=>new Promise(resolve=>{
+  requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(el.getAttribute('data-island-home-pose'))));
+ }));
+ await pc.waitForTimeout(330);
+ assert.equal(await deskHome.getAttribute('data-island-home-pose'),dp2,'Mouse release must leave the player stationary');
  await desktop.close();
  assert.deepEqual(err,[]);
  console.log('PASS: same Japanese save rotates while held, old input neutralized, new input works, portrait/landscape safe-area CSS, tabVisibility='+visibility);
