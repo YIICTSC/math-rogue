@@ -40,7 +40,21 @@ try{
   confirm=editor.locator('[data-outdoor-confirm]');
  };
  await openPage(day);
- const ids=wave==='10B'?[
+ const ids=wave==='11B'?[
+  'market-striped-textile-bolt-counter','civic-round-table-meeting-pavilion','civic-puzzle-petal-table','civic-paired-listening-tubes',
+  'civic-welcome-speech-sculpture','civic-dance-footprint-plaque','civic-lost-property-hook-board','market-terracotta-pot-stall',
+  'market-bakers-tasting-canopy','market-used-book-crate-ramp','market-spice-drawer-mosaic','market-open-umbrella-mending',
+  'culture-shadow-puppet-screen','culture-indigo-dye-frame','culture-calligraphy-brush-station','culture-tea-ceremony-miniature',
+  'culture-woodblock-print-press-model','culture-folk-mask-gallery-stand','sportsfield-basketball-halfcourt-model','sportsfield-volleyball-net-layout',
+  'sportsfield-long-jump-pit-model','sportsfield-baseball-diamond-model','sportsfield-tug-rope-centermark','sportsfield-agility-ladder-layout',
+ ]:wave==='11A'?[
+  'japanese-moon-viewing-tray','japanese-night-paper-lamp-replica','japanese-pond-edge-stone-bench-model','japanese-bamboo-wind-screen',
+  'japanese-koi-water-ripple-plaque','western-evening-tea-rail','western-path-silhouette-iron-gate','western-garden-globe-dusk-replica',
+  'western-stone-heron-pond-statue','western-night-fern-planter','antique-park-telescope-replica','antique-cameo-path-medallion',
+  'antique-pocket-watch-path-sculpture','antique-brass-watering-globe-stand','magic-wisp-crystal-cairn','magic-brook-floating-map-replica',
+  'magic-night-pool-orb-arch','magic-moth-garden-sign','magic-firefly-jar-replica-unlit','spring-petal-skimming-tray',
+  'summer-folded-night-fans','autumn-gourd-and-maple-marker','winter-frost-bough-perch','rainy-season-hydrangea-tile-marker',
+ ]:wave==='10B'?[
   'fairground-cotton-candy-counter','plaza-bronze-crest-relief','plaza-ribbon-kinetic-sculpture','plaza-sorting-arch-display',
   'plaza-quartet-sheet-stage','fairground-bumper-car-display','fairground-ring-toss-shelf','fairground-snail-parade-float',
   'schoolyard-sprint-hurdles-model','schoolyard-stevenson-screen-model','schoolyard-chalk-eraser-cleaner-model','schoolyard-folded-gym-mat-rack',

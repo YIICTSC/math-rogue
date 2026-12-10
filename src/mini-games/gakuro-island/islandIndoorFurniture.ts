@@ -1,3 +1,6 @@
+import {buildIndoorFurnitureWaveNineteenB,INDOOR_FURNITURE_WAVE_NINETEEN_B,isIndoorFurnitureWaveNineteenB} from './islandIndoorFurnitureWaveNineteenB';
+import {buildIndoorFurnitureWaveNineteenC,INDOOR_FURNITURE_WAVE_NINETEEN_C,isIndoorFurnitureWaveNineteenC} from './islandIndoorFurnitureWaveNineteenC';
+import {buildIndoorFurnitureWaveNineteenA,INDOOR_FURNITURE_WAVE_NINETEEN_A,isIndoorFurnitureWaveNineteenA} from './islandIndoorFurnitureWaveNineteenA';
 import {buildIndoorFurnitureWaveEighteenC,INDOOR_FURNITURE_WAVE_EIGHTEEN_C,isIndoorFurnitureWaveEighteenC} from './islandIndoorFurnitureWaveEighteenC';
 import {buildIndoorFurnitureWaveEighteenB,INDOOR_FURNITURE_WAVE_EIGHTEEN_B,isIndoorFurnitureWaveEighteenB} from './islandIndoorFurnitureWaveEighteenB';
 import {buildIndoorFurnitureWaveSeventeenB,INDOOR_FURNITURE_WAVE_SEVENTEEN_B,isIndoorFurnitureWaveSeventeenB} from './islandIndoorFurnitureWaveSeventeenB';
@@ -82,6 +85,9 @@ export const INDOOR_FURNITURE={
  ...INDOOR_FURNITURE_WAVE_EIGHTEEN_A,
  ...INDOOR_FURNITURE_WAVE_EIGHTEEN_B,
  ...INDOOR_FURNITURE_WAVE_EIGHTEEN_C,
+ ...INDOOR_FURNITURE_WAVE_NINETEEN_A,
+ ...INDOOR_FURNITURE_WAVE_NINETEEN_B,
+ ...INDOOR_FURNITURE_WAVE_NINETEEN_C,
 } as const;
 export type IndoorFurniture=keyof typeof INDOOR_FURNITURE;
 export const INDOOR_FURNITURE_IDS=Object.keys(INDOOR_FURNITURE) as IndoorFurniture[];
@@ -89,6 +95,9 @@ export const isIndoorFurniture=(v:unknown):v is IndoorFurniture=>typeof v==='str
 export const INDOOR_FURNITURE_INVENTORY=Object.fromEntries(INDOOR_FURNITURE_IDS.map(id=>[id,{name:INDOOR_FURNITURE[id].names[0],price:Math.floor(INDOOR_FURNITURE[id].coin/2)}])) as Record<IndoorFurniture,{name:string;price:number}>;
 type Piece=(c:string,x:number,y:number,z:number,w:number,h:number,d:number)=>{rotation:{x:number;y:number;z:number}};
 export function buildIndoorFurniture(id:IndoorFurniture,b:Piece,o:Piece){
+ if(isIndoorFurnitureWaveNineteenA(id))return buildIndoorFurnitureWaveNineteenA(id,b,o);
+ if(isIndoorFurnitureWaveNineteenB(id))return buildIndoorFurnitureWaveNineteenB(id,b,o);
+ if(isIndoorFurnitureWaveNineteenC(id))return buildIndoorFurnitureWaveNineteenC(id,b,o);
  if(isIndoorFurnitureWaveEighteenA(id))return buildIndoorFurnitureWaveEighteenA(id,b,o);
  if(isIndoorFurnitureWaveEighteenB(id))return buildIndoorFurnitureWaveEighteenB(id,b,o);
  if(isIndoorFurnitureWaveEighteenC(id))return buildIndoorFurnitureWaveEighteenC(id,b,o);

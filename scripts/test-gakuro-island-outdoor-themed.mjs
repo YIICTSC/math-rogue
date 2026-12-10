@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
 const {outputFiles:[module]}=await build({stdin:{contents:[
- 'islandOutdoorThemeCatalog','islandOutdoorThemeWaveFour','islandOutdoorThemeWaveFive','islandOutdoorThemeWaveSix','islandOutdoorThemeWaveSeven','islandOutdoorThemeWaveEight','islandOutdoorThemeWaveNine','islandOutdoorThemeWaveTenA','islandOutdoorScene3d','islandOutdoorTopology','islandOutdoorHistory','islandOutdoorVisual','islandOutdoorEdit','engine'
+ 'islandOutdoorThemeCatalog','islandOutdoorThemeWaveFour','islandOutdoorThemeWaveFive','islandOutdoorThemeWaveSix','islandOutdoorThemeWaveSeven','islandOutdoorThemeWaveEight','islandOutdoorThemeWaveNine','islandOutdoorThemeWaveTenA','islandOutdoorThemeWaveElevenA','islandOutdoorScene3d','islandOutdoorTopology','islandOutdoorHistory','islandOutdoorVisual','islandOutdoorEdit','engine'
 ].map(name=>`export * from './src/mini-games/gakuro-island/${name}';`).join('\n')+"\nexport * from 'three';",resolveDir:process.cwd()},
  define:{'import.meta.env':'{}'},bundle:true,write:false,platform:'node',format:'esm'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(module.text).toString('base64'));
 const fingerprint=rows=>createHash('sha256').update(JSON.stringify(rows)).digest('hex');
-assert.equal(fingerprint(Object.entries(m.OUTDOOR_THEME_FIXTURES).slice(0,100)),'4056582d55bcb75d6d652f01469915ef0f9d7f31d3764b781636860cb8b22be9','preserve 100 prior names, costs, geometry and order');
-assert.equal(fingerprint([...Object.entries(m.OUTDOOR_FIXTURE_COSTS).slice(0,100),...Object.entries(m.OUTDOOR_FIXTURE_COSTS).slice(-5)]),'3b4c63e9690e49d3dfa8808c86c11e8272e4a00ad77193c0f860a3993af198a2','preserve all 105 legacy placement IDs/costs');
-assert(m.OUTDOOR_THEME_IDS.length>=124);
+assert.equal(fingerprint(Object.entries(m.OUTDOOR_THEME_FIXTURES).slice(0,144)),'c4c957196c87f507198170eb0cca206ab61560671a027c7ab4fb2414b3da4a4c','preserve 144 prior names, costs, geometry and order');
+assert.equal(fingerprint([...Object.entries(m.OUTDOOR_FIXTURE_COSTS).slice(0,144),...Object.entries(m.OUTDOOR_FIXTURE_COSTS).slice(-5)]),'5ff2c097a57846b8ec871d2c81dd302bc74ac1d6d177b08d4337aadcb06c9e21','preserve all 149 legacy placement IDs/costs');
+assert(m.OUTDOOR_THEME_IDS.length>=168);
 assert.equal(Object.keys(m.OUTDOOR_FIXTURE_COSTS).length,m.OUTDOOR_THEME_IDS.length+5);
 const silhouettes=new Set();
 for(const id of m.OUTDOOR_THEME_IDS){
@@ -47,6 +47,14 @@ const waveTenA=Object.keys(m.OUTDOOR_THEME_WAVE_TEN_A);
 assert.equal(waveTenA.length,24);
 for(const theme of ['庭','海辺','農村'])assert.equal(waveTenA.filter(id=>m.OUTDOOR_THEME_FIXTURES[id].name[0].startsWith(theme+' · ')).length,8);
 for(const lang of [0,1,2])assert.equal(new Set(waveTenA.map(id=>m.OUTDOOR_THEME_FIXTURES[id].name[lang])).size,24);
+const waveElevenA=Object.keys(m.OUTDOOR_THEME_WAVE_ELEVEN_A);
+assert.equal(waveElevenA.length,24);
+assert.equal(new Set(waveElevenA.map(id=>m.OUTDOOR_THEME_FIXTURES[id].name[0].split(' · ')[0])).size,5);
+for(const lang of [0,1,2])assert.equal(new Set(waveElevenA.map(id=>m.OUTDOOR_THEME_FIXTURES[id].name[lang])).size,24);
+for(const id of ['japanese-night-paper-lamp-replica','western-garden-globe-dusk-replica','magic-firefly-jar-replica-unlit']){
+ const name=m.OUTDOOR_THEME_FIXTURES[id].name;
+ assert(name[0].includes('点灯なし')&&name[1].includes('(unlit)')&&name[2].includes('ひは つかない'));
+}
 for(const release of [waveFive,waveSix,waveSeven,waveEight]){
  assert.equal(release.length,12);
  for(const lang of [0,1,2])assert.equal(new Set(release.map(id=>m.OUTDOOR_THEME_FIXTURES[id].name[lang])).size,12);
@@ -73,7 +81,7 @@ const oldFixture=legal(bank,'low-fence');
 const oldSave=m.readIslandSave(m.writeIslandSave(oldFixture.placed.state));
 const preserved=rowAt(oldSave,oldFixture.p);
 assert.equal(preserved.fixture,'low-fence');
-for(const release of [waveThree,waveFour,waveFive.slice(0,11),waveFive.slice(11),waveSix.slice(0,11),waveSix.slice(11),waveSeven.slice(0,11),waveSeven.slice(11),waveEight.slice(0,11),waveEight.slice(11),waveNine.slice(0,11),waveNine.slice(11),waveTenA.slice(0,11),waveTenA.slice(11,22),waveTenA.slice(22)]){
+for(const release of [waveThree,waveFour,waveFive.slice(0,11),waveFive.slice(11),waveSix.slice(0,11),waveSix.slice(11),waveSeven.slice(0,11),waveSeven.slice(11),waveEight.slice(0,11),waveEight.slice(11),waveNine.slice(0,11),waveNine.slice(11),waveTenA.slice(0,11),waveTenA.slice(11,22),waveTenA.slice(22),waveElevenA.slice(0,11),waveElevenA.slice(11,22),waveElevenA.slice(22)]){
 let running=oldSave;
 for(const id of release){
  const {at,placed,action,p}=legal(running,id),cost=m.OUTDOOR_FIXTURE_COSTS[id];
@@ -87,7 +95,7 @@ for(const id of release){
  const poor={...at,inventory:{...at.inventory,wood:0,stone:0}},rejected=apply(poor,action);
  assert.equal(rejected.code,'need-material');
  assert.strictEqual(rejected.state,poor);
- if(waveSix.includes(id)||waveSeven.includes(id)||waveEight.includes(id)||waveNine.includes(id)||waveTenA.includes(id)){
+ if(waveSix.includes(id)||waveSeven.includes(id)||waveEight.includes(id)||waveNine.includes(id)||waveTenA.includes(id)||waveElevenA.includes(id)){
   const prior=m.createIslandOutdoorHistory();
   const receipt=m.editIslandOutdoor(at,prior,action);
   assert.equal(receipt.code,'placed');
@@ -96,7 +104,7 @@ for(const id of release){
   assert.deepEqual(entry.paid,{...cost,energy:m.ISLAND_OUTDOOR_EDIT_ENERGY});
   assert(Object.isFrozen(entry)&&Object.isFrozen(entry.paid),'confirmed charge is immutable');
   assert.equal(m.editIslandOutdoor(poor,prior,action).history,prior);
-  if(id===waveSix[0]||id===waveSix.at(-1)||waveSeven.includes(id)||waveEight.includes(id)||waveNine.includes(id)||waveTenA.includes(id)){
+  if(id===waveSix[0]||id===waveSix.at(-1)||waveSeven.includes(id)||waveEight.includes(id)||waveNine.includes(id)||waveTenA.includes(id)||waveElevenA.includes(id)){
    const undone=m.undoIslandOutdoor(receipt.state,receipt.history);
    assert.equal(undone.code,'undone');
    assert.deepEqual(undone.state.inventory,at.inventory);
@@ -137,7 +145,7 @@ const corridorContext={base:corridor,walk:corridor,protectedKeys:new Set(['4,2']
 assert.equal(m.islandOutdoorSiteIssue(corridorContext,{x:3,z:2},[],{x:2,z:2}),'would-block');
 assert.equal(m.islandOutdoorSiteIssue(corridorContext,{x:4,z:2},[],{x:3,z:2}),'occupied');
 assert.equal(m.islandOutdoorSiteIssue(corridorContext,{x:5,z:2},[],{x:4,z:2}),null);
-console.log('PASS six-, eight- and four twelve-piece waves and Waves9/10A (with twelve-slot cap and recorded receipts intact): material cost, placement, one-tile collision, route protection, rotation and reload; legacy fence retained');
+console.log('PASS six-, eight- and four twelve-piece waves and Waves9/10A/11A (with twelve-slot cap and recorded receipts intact): material cost, placement, one-tile collision, route protection, rotation and reload; legacy fence retained');
 
 const museumDoor=m.islandFacilityDoor(world,'facility-museum');
 assert(museumDoor,'real museum doorway present in test world');
@@ -148,7 +156,7 @@ const meshSignatures=new Set();
 for(const low of [false,true]){
  const scene=new m.Scene(),host={dataset:{}};
  const render=m.createOutdoorFixturesView(scene,host,{width:3,height:3,tiles:Array.from({length:9},()=>({terrain:'grass'}))},low);
- for(const id of [...waveSeven,...waveEight,...waveNine,...waveTenA]){
+ for(const id of [...waveSeven,...waveEight,...waveNine,...waveTenA,...waveElevenA]){
   const authored=m.OUTDOOR_THEME_FIXTURES[id];
   for(const rotation of [0,1,2,3]){
    render.update([{x:1,z:1,fixture:id,rotation}]);
@@ -166,5 +174,5 @@ for(const low of [false,true]){
  }
  render.dispose();assert.equal(scene.children.length,0);assert.deepEqual(host.dataset,{});
 }
-assert.equal(meshSignatures.size,66);
-console.log('PASS 66 distinct Wave7/8/9/10A 3D props, both quality modes and all 4 rotations, actual scene draw budget and disposal.');
+assert.equal(meshSignatures.size,90);
+console.log('PASS 90 distinct Wave7/8/9/10A/11A 3D props, both quality modes and all 4 rotations, actual scene draw budget and disposal.');

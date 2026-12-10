@@ -1,7 +1,7 @@
 import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {Clock3,Music2,Shirt} from 'lucide-react';
+import {Clock3,Music2,Search,Shirt,X} from 'lucide-react';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import IslandStick from './IslandStick';
@@ -10,10 +10,11 @@ import type {IslandPoint,IslandState} from './engine';
 import {atRetailStand,retailWalkable,RETAIL_ENTRY} from './islandRetailActions';
 import {IslandCraftLookIcon} from './IslandCraftLookIcon';
 import {IslandWearPreview} from './IslandWearPreview';
-import {CLOTHES_NAME,LOOKS,LOOK_IDS,SEASON_LOOKS,type Look} from './islandClothesData';
+import {CLOTHES_NAME,LOOKS,SEASON_LOOKS,type Look} from './islandClothesData';
 import {clothesQuote,clothesRound,type ClothesResult,type ClothesChoice} from './islandClothesActions';
 import './islandMuseumDinosaur.css';
 import './islandClothes.css';
+import {CLOTHES_QUERY_LIMIT,filterIslandClothes} from './islandClothesFilters';
 import {isBlankDesign,loadIslandDesign} from './islandDesignCanvasData';
 import {loadWearableDesigns,updateWearableDesigns,wearableAppearance,wearableKey,WEARABLE_EVENT,type WearableAction,type WearableRecord,type WearableResult} from './islandWearableDesignData';
 import {wearableSwatch} from './islandWearableDesignSvg';
@@ -29,6 +30,10 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
  const stick=useRef({x:0,z:0}),held=useRef(new Set<string>());
  const round=clothesRound(state),active=[0,1,2].find(i=>atRetailStand(point,i))??-1;
  const wardrobe=state.clothesWardrobe,wear=wardrobe?.wear;
+ const [query,setQuery]=useState(''),[ownedOnly,setOwnedOnly]=useState(false);
+ const owned=wardrobe?.owned;
+ const shownLooks=useMemo(()=>filterIslandClothes(query,ownedOnly?(owned??[]):undefined),[query,ownedOnly,owned]);
+ const clearSearch=()=>{setQuery('');setOwnedOnly(false);};
  const [choice,setChoice]=useState<ClothesChoice>(),[notice,setNotice]=useState<ClothesResult>();
  const draft=choice?.key===round.key&&round.open&&active===1&&!paused?choice:undefined;
  const preview=draft?(draft.look==='none'?undefined:draft.look):wear;
@@ -102,7 +107,7 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
  useEffect(()=>{
   const clear=()=>{held.current.clear();stick.current={x:0,z:0};};clear();if(paused)return;
   let frame=0,last=performance.now();
-  const down=(e:KeyboardEvent)=>{if(!Object.hasOwn(keys,e.code)||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();held.current.add(e.code);};
+  const down=(e:KeyboardEvent)=>{if(!Object.hasOwn(keys,e.code)||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||(e.target instanceof HTMLElement&&e.target.closest('input,select,textarea,[contenteditable]')))return;e.preventDefault();held.current.add(e.code);};
   const up=(e:KeyboardEvent)=>held.current.delete(e.code);
   const loop=(time:number)=>{
    const dt=Math.min(.045,(time-last)/1000);last=time;let x=0,z=0;
@@ -152,11 +157,25 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
      <button type="button" data-clothes-cancel onClick={()=>{setChoice(undefined);setNotice(undefined);}}>{L('試着をやめる','Cancel preview','しちゃくを やめる')}</button>
     </div>}
      </div>
-    <div className="clothes-picks island-clothes-catalog" aria-label={L('服の一覧','Outfit catalog','ふくの いちらん')}>
-     {LOOK_IDS.map(id=><button type="button" key={id} data-clothes-pick={id} disabled={paused} aria-pressed={(draft?.look??wear)===id} onClick={()=>choose(id)}>
+    <div className="island-clothes-catalog-shell">
+     <div className="island-clothes-search">
+      <label><Search size={16} aria-hidden="true"/><span>{L('服の名前で探す','Search outfits by name','ふくの なまえで さがす')}</span>
+       <input type="search" data-clothes-search maxLength={CLOTHES_QUERY_LIMIT} value={query} onChange={e=>setQuery(e.currentTarget.value)}
+        onFocus={()=>{held.current.clear();stick.current={x:0,z:0};}} autoComplete="off"
+        placeholder={L('例：作務衣、パーカ','Example: samue or hoodie','たとえば「さむえ」')}/></label>
+      <div>
+       <button type="button" data-clothes-owned-only aria-pressed={ownedOnly} onClick={()=>setOwnedOnly(v=>!v)}>{L('持っている服','Owned outfits','もっている ふく')}</button>
+       {(query||ownedOnly)&&<button type="button" data-clothes-clear-search onClick={clearSearch}><X size={15} aria-hidden="true"/>{L('絞り込みを解除','Clear filters','しぼりこみを やめる')}</button>}
+       <span data-clothes-results={shownLooks.length} aria-live="polite">{L(`${shownLooks.length}着`,`${shownLooks.length} items`,`${shownLooks.length}ちゃく`)}</span>
+      </div>
+     </div>
+     <div className="clothes-picks island-clothes-catalog" aria-label={L('服の一覧','Outfit catalog','ふくの いちらん')}>
+     {!shownLooks.length&&<p>{L('該当する服がありません。','No outfits match.','ぴったりの ふくが ないよ。')}</p>}
+     {shownLooks.map(id=><button type="button" key={id} data-clothes-pick={id} disabled={paused} aria-pressed={(draft?.look??wear)===id} onClick={()=>choose(id)}>
       <IslandCraftLookIcon id={id}/> {name(id)} · {wardrobe?.owned.includes(id)?L('所持','Owned','もっている'):clothesQuote(state,id).price}
      </button>)}
      {wear&&<button type="button" data-clothes-pick="none" disabled={paused} aria-pressed={draft?.look==='none'} onClick={()=>choose('none')}>{name('none')}</button>}
+    </div>
     </div>
     </div>
     <section className="island-clothes-design" data-clothes-design-controls>

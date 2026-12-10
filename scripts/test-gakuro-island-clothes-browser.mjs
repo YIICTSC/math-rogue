@@ -121,8 +121,8 @@ try{
    if(process.env.ISLANDCRAFT_LOOK_PROOF==='1'){
     await hit('[data-island-service=fitting]');
     const choices=room.locator('[data-clothes-pick]:not([data-clothes-pick=none])');
-    assert.equal(await choices.count(),207);
-    assert.equal(await choices.locator('svg').count(),207);
+    assert.equal(await choices.count(),231);
+    assert.equal(await choices.locator('svg').count(),231);
     const oldOutlines=await choices.locator('svg:not([data-tailored-cut]) > path:first-child').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('d')));
     assert.equal(new Set(oldOutlines).size,6,'existing wave three silhouettes remain');
     assert.equal(await choices.locator('svg[data-tailored-wave="4"]').count(),50);
@@ -140,17 +140,29 @@ try{
     assert.equal(new Set(thumbnails.map(({silhouette,seam,detail})=>[silhouette,seam,detail].join('|'))).size,24,'silhouette and construction differ without palette');
     assert.equal(await choices.locator('svg[data-tailored-wave="7"]').count(),24);
     assert.equal(await choices.locator('svg[data-tailored-wave="8"]').count(),24);
-    const newest=await choices.locator('svg[data-tailored-wave="9"]').evaluateAll(nodes=>nodes.map(svg=>[svg.dataset.tailoredCut,svg.dataset.tailoredFeature]));
+    assert.equal(await choices.locator('svg[data-tailored-wave="9"]').count(),24);
+    const newest=await choices.locator('svg[data-tailored-wave="10"]').evaluateAll(nodes=>nodes.map(svg=>[svg.dataset.tailoredCut,svg.dataset.tailoredFeature]));
     assert.equal(newest.length,24);
     assert.equal(new Set(newest.map(x=>x[0])).size,6);
     assert.equal(new Set(newest.map(x=>x[1])).size,4);
     assert.equal(new Set(newest.map(x=>x.join('|'))).size,24);
     const picks={
-     ja:['workSamueKnotTab',51,'陶芸舎の結び留め作務衣','workSamue','knotTab'],
-     en:['reefHoodieShellFan',59,'Sea breeze shell fan reef hoodie','reefHoodie','shellFan'],
-     hi:['dinnerTailcoatEnamelPins',63,'とうじばんさんの しっぽうどめ えんびれいふく','dinnerTailcoat','enamelPins'],
+     ja:['danceFlouncePinwheel',51,'夕映えダンスの風車飾りひらり踊り服','danceFlounce','pinwheel'],
+     en:['waterwatchVestBuoyRail',55,'Sluice patrol buoy toggles waterwatch vest','waterwatchVest','buoyRail'],
+     hi:['skatePracticeFrostHex',69,'ふゆの はっぴょうかいの ゆきの けっしょう ひょうじょうれんしゅうふく','skatePractice','frostHex'],
     };
     const [chosen,price,localized,cut,feature]=picks[q.lang],before=await save();
+    const search=room.locator('[data-clothes-search]');
+    if(!q.touch){
+     const beforeSearch=await room.getAttribute('data-clothes-pose');
+     await search.focus();await page.keyboard.type('wasd');
+     assert.equal(await search.inputValue(),'wasd');
+     await room.locator('[data-clothes-results="0"]').waitFor();
+     assert.equal(await room.getAttribute('data-clothes-pose'),beforeSearch,'typing search cannot move player');
+    }
+    const query=q.lang==='ja'?'ヒラリオドリフク':localized;
+    await search.fill(query);
+    assert((await choices.count())<231);
     const pick=room.locator('[data-clothes-pick='+chosen+']');
     assert((await pick.innerText()).includes(localized));
     await pick.locator('svg[data-tailored-cut='+cut+'][data-tailored-feature='+feature+']').waitFor({state:'attached'});
@@ -166,11 +178,23 @@ try{
      assert(!(await mirrorCanvas.screenshot()).equals(base),'visible in-dialog 3D mirror redraws actual outfit pixels');
     }else assert.equal(await mirror.getAttribute('data-clothes-mirror'),'fallback');
     await civicScreenshot(context,page,output,'islandcraft-fitting-preview-'+q.lang);
+    const quote=room.locator('[data-clothes-quote]');
+    const priorQuote=await quote.getAttribute('data-clothes-quote');
+    await search.fill('xx-zebra-spaceship-xx');
+    await room.locator('[data-clothes-results="0"]').waitFor();
+    await shown(chosen);
+    assert.equal(await quote.getAttribute('data-clothes-quote'),priorQuote,'filter never changes preview or buy price');
+    await hit('[data-clothes-clear-search]');
+    assert.equal(await choices.count(),231);
+    await search.fill(query);
     await hit('[data-clothes-cancel]');await shown('none');
     assert.deepEqual((await save()).clothesWardrobe,before.clothesWardrobe);
     await hit('[data-clothes-pick='+chosen+']');await hit('[data-clothes-confirm]');await result('bought').waitFor();
     assert.equal((await save()).coins,before.coins-price);
     assert.deepEqual((await save()).clothesWardrobe,{version:1,revision:1,owned:[chosen],wear:chosen});
+    await hit('[data-clothes-owned-only]');
+    assert.equal(await choices.count(),1);
+    assert.equal(await choices.first().getAttribute('data-clothes-pick'),chosen);
     await hit('[data-island-service-close]');await shown(chosen);
     await shot('islandcraft-worn-indoors-ja');
     await act(page.locator('.island-sheet[data-island-interior=clothes] > header > button[aria-label]').first());await door.waitFor();
@@ -180,7 +204,7 @@ try{
     await resume(true);await door.waitFor();await field.locator('[data-island-look='+chosen+']').waitFor();
     assert.deepEqual((await save()).clothesWardrobe,{version:1,revision:1,owned:[chosen],wear:chosen});
     assert.deepEqual(errors,[]);
-    console.log('PASS',q.lang,q.w,q.h,fallback?'2D':'WebGL','207 real catalog pieces, newest batch selected, fitting/cancel, purchase, same avatar and scarf outdoors, persisted reload');
+    console.log('PASS',q.lang,q.w,q.h,fallback?'2D':'WebGL','231 real catalog pieces, newest batch selected, fitting/cancel, purchase, same avatar and scarf outdoors, persisted reload');
     continue;
    }
    await hit('[data-island-service=fitting]');
