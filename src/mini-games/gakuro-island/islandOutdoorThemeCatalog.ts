@@ -1,3 +1,5 @@
+import {OUTDOOR_THEME_WAVE_TWELVE_B} from './islandOutdoorThemeWaveTwelveB';
+import {OUTDOOR_THEME_WAVE_TWELVE_A} from './islandOutdoorThemeWaveTwelveA';
 import {OUTDOOR_THEME_WAVE_ELEVEN_B} from './islandOutdoorThemeWaveElevenB';
 import {OUTDOOR_THEME_WAVE_ELEVEN_A} from './islandOutdoorThemeWaveElevenA';
 import {OUTDOOR_THEME_WAVE_TEN_B} from './islandOutdoorThemeWaveTenB';
@@ -64,6 +66,8 @@ export const OUTDOOR_THEME_FIXTURES={
  ...OUTDOOR_THEME_WAVE_TEN_B,
  ...OUTDOOR_THEME_WAVE_ELEVEN_A,
  ...OUTDOOR_THEME_WAVE_ELEVEN_B,
+ ...OUTDOOR_THEME_WAVE_TWELVE_A,
+ ...OUTDOOR_THEME_WAVE_TWELVE_B,
 } as const satisfies Record<string,OutdoorThemeFixture>;
 export type OutdoorThemeFixtureId=keyof typeof OUTDOOR_THEME_FIXTURES;
 export const OUTDOOR_THEME_IDS=Object.keys(OUTDOOR_THEME_FIXTURES) as OutdoorThemeFixtureId[];

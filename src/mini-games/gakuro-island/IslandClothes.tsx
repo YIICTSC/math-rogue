@@ -166,7 +166,7 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
       <div>
        <button type="button" data-clothes-owned-only aria-pressed={ownedOnly} onClick={()=>setOwnedOnly(v=>!v)}>{L('持っている服','Owned outfits','もっている ふく')}</button>
        {(query||ownedOnly)&&<button type="button" data-clothes-clear-search onClick={clearSearch}><X size={15} aria-hidden="true"/>{L('絞り込みを解除','Clear filters','しぼりこみを やめる')}</button>}
-       <span data-clothes-results={shownLooks.length} aria-live="polite">{L(`${shownLooks.length}着`,`${shownLooks.length} items`,`${shownLooks.length}ちゃく`)}</span>
+       <span data-clothes-results={shownLooks.length} aria-live="polite">{L(`${shownLooks.length}着`,shownLooks.length===1?'1 item':`${shownLooks.length} items`,`${shownLooks.length}ちゃく`)}</span>
       </div>
      </div>
      <div className="clothes-picks island-clothes-catalog" aria-label={L('服の一覧','Outfit catalog','ふくの いちらん')}>

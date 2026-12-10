@@ -40,7 +40,21 @@ try{
   confirm=editor.locator('[data-outdoor-confirm]');
  };
  await openPage(day);
- const ids=wave==='11B'?[
+ const ids=wave==='12B'?[
+  'harbortrip-ferry-profile-model','shopping-arcade-rain-canopy-model','shopping-tailor-window-mannequin','shopping-sweet-shop-tin-window',
+  'shopping-florist-wrapping-window','shopping-bookshop-bay-window','shopping-optician-spectacle-sign','harbortrip-gangway-cutaway',
+  'harbortrip-helm-pedestal-display','harbortrip-harbor-route-chart','harbortrip-channel-buoy-model','harbortrip-cabin-porthole-display',
+  'snowplay-wool-scarf-snowman','snowplay-brick-tunnel-miniature','snowplay-curling-house-model','snowplay-saucer-sled-cutaway',
+  'snowplay-snowshoe-print-display','snowplay-snowy-flag-course-model','fieldtrip-group-roll-call-board','fieldtrip-foldout-route-board-model',
+  'fieldtrip-numbered-backpack-rack','fieldtrip-stream-sample-tray-model','fieldtrip-rubbing-sample-station','fieldtrip-group-photo-step-marks',
+ ]:wave==='12A'?[
+  'apiary-solitary-bee-hotel-model','orchard-fruit-ladder-model','orchard-fruit-grading-ramp-model','orchard-grafting-bench-model',
+  'orchard-pruning-twig-bundle','orchard-blossom-walk-plaque','orchard-bird-net-roll-prop','apiary-smoker-model-inactive',
+  'apiary-comb-frame-exhibit','apiary-wax-mold-set-model','apiary-veil-apron-stand','apiary-pebble-water-tray',
+  'field-cloth-row-cover-model','field-pitchfork-border-ornament','field-farm-wind-vane-model','field-hand-plow-model',
+  'field-garlic-braid-drying-post','field-frost-straw-cover-display','porch-evening-cushion-pile','porch-rolled-reed-blind-rail',
+  'porch-charcoal-brazier-replica-unlit','porch-quiet-sewing-box','porch-closed-umbrella-drip-stand','porch-domino-low-board-model',
+ ]:wave==='11B'?[
   'market-striped-textile-bolt-counter','civic-round-table-meeting-pavilion','civic-puzzle-petal-table','civic-paired-listening-tubes',
   'civic-welcome-speech-sculpture','civic-dance-footprint-plaque','civic-lost-property-hook-board','market-terracotta-pot-stall',
   'market-bakers-tasting-canopy','market-used-book-crate-ramp','market-spice-drawer-mosaic','market-open-umbrella-mending',
