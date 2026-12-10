@@ -3,7 +3,7 @@ import {orchardEntrance} from './orchardActions';
 import {lodgeBookmarkOwner,type LodgeBookmarkOwner} from './islandLodgeBookmark';
 import {sameIslandLodgeBookmark,type IslandLodgeBookmark} from './islandLodgeBookmarkData';
 import {inspectIslandLodgeConstruction} from './islandLodgeConstruction';
-import {assessIslandLodgePlacement,findIslandLodgeMoveSites,type IslandLodgePlacement} from './islandLodgePlacement';
+import {assessIslandLodgePlacement,findIslandLodgeMoveSites,recheckInstalledLodgePlacement,type IslandLodgePlacement} from './islandLodgePlacement';
 
 export type LodgeMoveStep=Readonly<{owner:LodgeBookmarkOwner;from:IslandLodgeBookmark;to:IslandLodgeBookmark}>;
 export type LodgeMoveChoice=Readonly<{kind:'relocate'|'undo'|'redo';step:LodgeMoveStep}>;
@@ -33,7 +33,9 @@ export function prepareLodgeMove(s:IslandState,h:LodgeMoveHistory,c:LodgeMoveCho
  if(!sameIslandLodgeBookmark(existing.record.origin,from)||sameIslandLodgeBookmark(from,to))return {code:'stale'};
  if((c.kind==='undo'&&!sameStep(h.past.at(-1),a))||(c.kind==='redo'&&!sameStep(h.future.at(-1),a)))return {code:'stale'};
  if(c.kind==='relocate'&&!findIslandLodgeMoveSites(s,existing.plan).some(p=>sameIslandLodgeBookmark(p.origin,to)))return {code:'blocked'};
- const inspect=assessIslandLodgePlacement(s,to);
+ // Undo/redo restores a previously accepted site, including a legacy site
+ // that residents now route around. It still rechecks all hard geometry.
+ const inspect=c.kind==='relocate'?assessIslandLodgePlacement(s,to):recheckInstalledLodgePlacement(s,to);
  if(inspect.code!=='placeable')return {code:'blocked'};
  const next={...s,lodgeConstruction:{version:1 as const,origin:inspect.plan.origin}};
  const newHistory=c.kind==='undo'?{past:h.past.slice(0,-1),future:[...h.future,a]}:c.kind==='redo'?

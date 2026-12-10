@@ -72,7 +72,13 @@ try{
    const status=(s)=>modal.locator('[data-island-home-bench-model="'+s+'"] canvas').waitFor();
    const assertMixed=async()=>{
     const grid=mode==='low'||mode==='no-webgl';
-    if(grid){await modal.locator('[data-island-home-renderer=grid]').waitFor({state:'attached'});assert.equal(await modal.locator('canvas').count(),0);}
+    if(grid){
+     const renderer=modal.locator('[data-island-home-renderer=grid]');
+     await renderer.waitFor({state:'attached'});
+     assert.equal(await renderer.locator('canvas').count(),0,'grid mode must allocate no room renderer canvas');
+     // The build menu can separately display a lightweight 2D design stamp.
+     assert.equal(await modal.locator('canvas:not(.island-home-design-stamp)').count(),0);
+    }
     else{
      await modal.locator('[data-island-home-desk-model=glb][data-island-home-bed-model=glb] canvas').waitFor();
     }

@@ -2,7 +2,7 @@ name: Island study desk checks
 
 on:
   push:
-    branches: [main, 'codex/gakuro-island-study-desk*', 'codex/gakuro-island-home-bed*', 'codex/gakuro-island-home-mint-bench*']
+    branches: [main, 'codex/gakuro-island-study-desk*', 'codex/gakuro-island-home-bed*', 'codex/gakuro-island-home-mint-bench*', 'codex/gakuro-island-living-completion-lodge-hotfix']
     paths:
       - 'src/mini-games/gakuro-island/GakuroIsland.tsx'
       - 'src/mini-games/gakuro-island/IslandHome.tsx'
