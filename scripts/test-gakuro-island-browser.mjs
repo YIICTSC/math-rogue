@@ -447,14 +447,21 @@ try{
  await museum.locator('[data-island-museum-models="1"]').waitFor();
  const donatedSlot=museum.locator('[data-museum-exhibit="'+fossil+'"][data-placed=true]');
  await donatedSlot.waitFor();
+ const roomPosition=()=>museum.locator('[data-island-museum]').getAttribute('data-museum-position');
+ const from=await roomPosition();
  const sequence=await page.evaluate(async chosen=>{
-   const {MUSEUM_ENTRY,MUSEUM_SLOTS,museumStep,museumDistance}=await import('/src/mini-games/gakuro-island/museumLayout.ts');
-   const target=MUSEUM_SLOTS.find(x=>x.id===chosen),q=[[MUSEUM_ENTRY,[]]],seen=new Set();
+   const {MUSEUM_ENTRY,museumStep,museumDistance}=await import('/src/mini-games/gakuro-island/museumLayout.ts');
+   const {MUSEUM_ROOM_STATIONS}=await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts');
+   const stations=MUSEUM_ROOM_STATIONS.fossil,target=stations.find(station=>station.ids.includes(chosen));
+   if(!target)throw new Error('No fossil station contains '+chosen);
+   const key=p=>p.x.toFixed(3)+','+p.z.toFixed(3);
+   const q=[[MUSEUM_ENTRY,[]]],seen=new Set([key(MUSEUM_ENTRY)]);
    for(const [p,history] of q){
-    if(museumDistance(target,p)<=1.27)return history;
+    // Both new trays are already in range on arrival; still require an actual step.
+    if(history.length&&museumDistance(target,p)<=1.27)return history;
     if(history.length>=10)continue;
     for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
-     const step=museumStep(p,dx,dz),id=step.x.toFixed(3)+','+step.z.toFixed(3);
+     const step=museumStep(p,dx,dz,stations),id=key(step);
      if(!seen.has(id)){seen.add(id);q.push([step,[...history,k]]);}
     }
    }
@@ -462,6 +469,7 @@ try{
  },fossil);
  assert(sequence&&sequence.length>0,'Exhibit is reached by walking');
  for(const key of sequence)await page.keyboard.press(key);
+ assert.notEqual(await roomPosition(),from,'Real key input moves away from the museum entrance');
  await museum.getByRole('button',{name:'展示を調べる',exact:true}).waitFor();
  await page.screenshot({path:join(output,'museum-gallery-phone.png')});
  await page.keyboard.press('KeyE');
