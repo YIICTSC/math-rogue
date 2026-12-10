@@ -19,6 +19,14 @@ export const FOSSIL_CATALOG={
   'fossil-eurypterid':{names:['ウミサソリの化石','Sea scorpion fossil','ウミサソリの かせき'],price:137,color:'#c29c78'},
   'fossil-dragonfly-wing':{names:['トンボの羽の化石','Dragonfly wing impression','トンボの はねの かせき'],price:113,color:'#b9956e'},
   'fossil-gastropod':{names:['巻き貝の化石','Spired gastropod fossil','まきがいの かせき'],price:96,color:'#cfa47d'},
+  'fossil-straight-nautiloid':{names:['まっすぐな頭足類の殻','Straight chambered shell','まっすぐな とうそくるいの から'],price:101,color:'#c19672'},
+  'fossil-brachiopod':{names:['腕足類の殻の化石','Brachiopod shell fossil','わんそくるいの からの かせき'],price:92,color:'#c3a57c'},
+  'fossil-radiodont':{names:['ラディオドンタ類の化石','Radiodont impression','ラディオドンタるいの かせき'],price:129,color:'#9e8873'},
+  'fossil-cone-imprint':{names:['球果の化石','Cone fossil','きゅうかの かせき'],price:87,color:'#b6a078'},
+  'fossil-burrow-cast':{names:['巣穴の生痕化石','Fossil burrow cast','すあなの せいこん かせき'],price:90,color:'#b48f68'},
+  'fossil-ray-tooth-plate':{names:['エイの歯板の化石','Fossil ray tooth plate','エイの しばんの かせき'],price:106,color:'#dfc495'},
 } as const;
 export type FossilId=keyof typeof FOSSIL_CATALOG;
 export const FOSSIL_IDS=Object.keys(FOSSIL_CATALOG) as FossilId[];
+export const FOSSIL_WAVE_SEVEN_IDS=['fossil-straight-nautiloid','fossil-brachiopod','fossil-radiodont','fossil-cone-imprint','fossil-burrow-cast','fossil-ray-tooth-plate'] as const satisfies readonly FossilId[];
+export type FossilWaveSevenId=typeof FOSSIL_WAVE_SEVEN_IDS[number];

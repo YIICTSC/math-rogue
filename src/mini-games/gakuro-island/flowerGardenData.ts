@@ -35,6 +35,14 @@ export const GARDEN_SPECIES={
  redHotPoker:['トリトマ','Red hot poker','トリトマ'],
  bleedingHeart:['タイツリソウ','Bleeding heart','タイツリソウ'],
  anthurium:['アンスリウム','Anthurium','アンスリウム'],
+ spiderLily:['ヒガンバナ','Spider lily','ヒガンバナ'],
+ mothOrchid:['コチョウラン','Moth orchid','コチョウラン'],
+ globeThistle:['ルリタマアザミ','Globe thistle','ルリタマアザミ'],
+ passionflower:['トケイソウ','Passionflower','トケイソウ'],
+ morningGlory:['アサガオ','Morning glory','アサガオ'],
+ wisteria:['フジ','Wisteria','フジ'],
+ kingProtea:['キングプロテア','King protea','キングプロテア'],
+ waterHyacinth:['ホテイアオイ','Water hyacinth','ホテイアオイ'],
 } as const;
 export const GARDEN_COLORS={
  red:{label:['赤','Red','あか'],ink:'#d95c67',symbol:'●'},
@@ -51,7 +59,8 @@ export const GARDEN_DISCOVERY_COUNT=GARDEN_KINDS.length*Object.keys(GARDEN_COLOR
 export const GARDEN_GROWTH_DAYS={
  cosmos:1,tulip:1,viola:1,sunflower:2,lily:2,lavender:2,poppy:1,iris:2,daisy:1,bellflower:1,lotus:3,
  snowdrop:1,columbine:2,foxglove:3,dahlia:2,birdOfParadise:3,redHotPoker:3,bleedingHeart:2,anthurium:2,
-} as const satisfies Record<GardenSpecies,1|2|3>;
+ spiderLily:2,mothOrchid:3,globeThistle:2,passionflower:3,morningGlory:1,wisteria:4,kingProtea:4,waterHyacinth:2,
+} as const satisfies Record<GardenSpecies,1|2|3|4>;
 export const BASE_COLORS=['red','white','yellow'] as const;
 export type BaseColor=(typeof BASE_COLORS)[number];
 export const FLOWER_POTS=Array.from({length:9},(_,i)=>({x:1+2*(i%3),z:1+2*Math.floor(i/3)}));

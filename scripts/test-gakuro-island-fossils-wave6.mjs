@@ -10,7 +10,7 @@ const originals=['fossil-ammonite','fossil-trilobite','fossil-shark-tooth','foss
 const previous=['fossil-belemnite','fossil-crinoid','fossil-coral','fossil-mammoth-molar','fossil-dinosaur-track','fossil-bivalve','fossil-fish-imprint','fossil-ginkgo'];
 const additions=['fossil-petrified-wood','fossil-egg-fragment','fossil-echinoid','fossil-eurypterid','fossil-dragonfly-wing','fossil-gastropod'];
 assert.deepEqual(e.FOSSIL_IDS.slice(0,13),[...originals,...previous]);
-assert.equal(e.FOSSIL_IDS.length,19);
+assert.deepEqual(e.FOSSIL_IDS.slice(13,19),additions);
 const positions=[[1,2],[3,2],[5,2],[7,2],[4,4],[.95,3.65],[7.05,3.65],[.95,5.15],[2.55,5.15],[5.45,5.15],[7.05,5.15],[1.8,6.22],[6.2,6.22]];
 assert.deepEqual(e.MUSEUM_SLOTS.slice(0,13),[...originals,...previous].map((id,i)=>({id,x:positions[i][0],z:positions[i][1]})));
 assert.equal(new Set(e.MUSEUM_SLOTS.map(({x,z})=>x+','+z)).size,19);
@@ -74,4 +74,4 @@ for(const id of additions){
  assert(vertices>100&&vertices<7000,id+' has real bounded mesh geometry');
  const sig=hash.digest('hex');assert(!signatures.has(sig),id+' not a recolor');signatures.add(sig);
 }
-console.log('PASS six original new fossils, nineteen total; all reachable via dig→appraise→donate; old slots and saves preserved; reachable new museum slots; real distinct lightweight geometry ('+bytes+' bytes).');
+console.log('PASS six original wave-six fossils; all reachable via dig→appraise→donate; old slots and saves preserved; reachable new museum slots; real distinct lightweight geometry ('+bytes+' bytes).');

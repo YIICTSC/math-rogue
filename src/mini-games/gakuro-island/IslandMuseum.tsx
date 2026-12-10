@@ -285,6 +285,11 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
     </IslandFacilityInspection>:selected&&<IslandFacilityInspection lang={lang} title={label(selected)}
      back={L('展示室に戻る','Back to gallery','てんじしつに もどる')} onClose={back} action={studyAction}>
      <div data-museum-inspected={selected} className="island-inspected-exhibit">
+     {room==='fossil'&&selectedStation&&selectedStation.ids.length>1&&<div className="island-museum-habitat-choices" role="group"
+      aria-label={L('棚から標本を選ぶ','Choose a specimen from this tray','たなから ひょうほんを えらぶ')}>
+      {selectedStation.ids.filter(id=>donated.has(id)).map(id=><button type="button" key={id} data-museum-fossil-choice={id} onClick={()=>setSelected(id)}
+       aria-pressed={id===selected}>{label(id)}</button>)}
+     </div>}
      {room==='fossil'?<><IslandFossilPreview key={selected} model={selected} label={label(selected)} observe={lang}/><p>{notes[selected as FossilId]?.[lang]??specimenObservation(selected as FossilId).detail[lang]}</p></>:<>
       {room==='sea'&&selectedStation?.id==='shore'&&!study&&donated.has('manilaClam')&&donated.has('seaStar')&&
        <IslandMuseumSeaComparison lang={lang}/>}

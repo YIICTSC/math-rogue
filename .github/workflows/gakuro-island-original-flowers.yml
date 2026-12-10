@@ -15,7 +15,7 @@ concurrency:
 jobs:
   flowers:
     runs-on: ubuntu-latest
-    timeout-minutes: 32
+    timeout-minutes: 38
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,6 +42,8 @@ jobs:
       - run: CIVIC_FALLBACK=1 FLOWER_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-original-flowers-map" node scripts/test-gakuro-island-original-flowers-browser.mjs
       - run: FLOWER_WAVE=6 FLOWER_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-original-flowers-wave6-webgl" node scripts/test-gakuro-island-original-flowers-browser.mjs
       - run: CIVIC_FALLBACK=1 FLOWER_WAVE=6 FLOWER_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-original-flowers-wave6-map" node scripts/test-gakuro-island-original-flowers-browser.mjs
+      - run: FLOWER_WAVE=7 FLOWER_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-original-flowers-wave7-webgl" node scripts/test-gakuro-island-original-flowers-browser.mjs
+      - run: CIVIC_FALLBACK=1 FLOWER_WAVE=7 FLOWER_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-original-flowers-wave7-map" node scripts/test-gakuro-island-original-flowers-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

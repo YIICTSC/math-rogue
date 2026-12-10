@@ -1,4 +1,4 @@
-import {type FossilId} from './fossilCatalog';
+import type {FossilId,FossilWaveSevenId} from './fossilCatalog';
 import type {IslandPoint} from './engine';
 
 export const MUSEUM_ENTRY={x:4,z:6};
@@ -10,12 +10,20 @@ const fossilSlots={
  // Rear cases and staggered middle aisles keep old cases and the entrance intact.
  'fossil-petrified-wood':[1.6,1.1],'fossil-egg-fragment':[4,1.1],'fossil-echinoid':[6,1.5],
  'fossil-eurypterid':[2.4,3.1],'fossil-dragonfly-wing':[5.2,3.1],'fossil-gastropod':[4,2.7],
-} as const satisfies Record<FossilId,readonly [number,number]>;
-export const MUSEUM_SLOTS=(Object.keys(fossilSlots) as FossilId[]).map(id=>({id,x:fossilSlots[id][0],z:fossilSlots[id][1]}));
+} as const satisfies Record<Exclude<FossilId,FossilWaveSevenId>,readonly [number,number]>;
+export const MUSEUM_SLOTS=(Object.keys(fossilSlots) as (keyof typeof fossilSlots)[]).map(id=>({id,x:fossilSlots[id][0],z:fossilSlots[id][1]}));
+// The two compact trays share the entrance sight line, not a narrow middle aisle.
+export const MUSEUM_FOSSIL_TRAYS=[
+ {id:'fossil-ocean-tray',x:3.06,z:6.4,label:['海のかたちの標本棚','Shapes from ancient seas','うみの かたちの ひょうほんだな'],
+  ids:['fossil-straight-nautiloid','fossil-brachiopod','fossil-ray-tooth-plate']},
+ {id:'fossil-imprint-tray',x:4.94,z:6.4,label:['地層に残る形の標本棚','Shapes preserved in rock','ちそうに のこる かたちの ひょうほんだな'],
+  ids:['fossil-radiodont','fossil-cone-imprint','fossil-burrow-cast']},
+] as const satisfies readonly {id:string;x:number;z:number;label:readonly [string,string,string];ids:readonly FossilWaveSevenId[]}[];
+const FOSSIL_OBSTACLES=[...MUSEUM_SLOTS,...MUSEUM_FOSSIL_TRAYS];
 export const museumDistance=(a:IslandPoint,b:IslandPoint)=>Math.hypot(a.x-b.x,a.z-b.z);
 export type MuseumObstacle=IslandPoint&{span?:number};
-export const museumCanStand=(p:IslandPoint,slots:readonly MuseumObstacle[]=MUSEUM_SLOTS)=>p.x>=.4&&p.x<=7.6&&p.z>=.85&&p.z<=6.65&&slots.every(s=>!s.span||s.span===.45?museumDistance(s,p)>=.66:Math.abs(s.z-p.z)>=.64||Math.abs(s.x-p.x)>=s.span+.22);
-export function museumStep(p:IslandPoint,dx:number,dz:number,slots:readonly MuseumObstacle[]=MUSEUM_SLOTS):IslandPoint{
+export const museumCanStand=(p:IslandPoint,slots:readonly MuseumObstacle[]=FOSSIL_OBSTACLES)=>p.x>=.4&&p.x<=7.6&&p.z>=.85&&p.z<=6.65&&slots.every(s=>!s.span||s.span===.45?museumDistance(s,p)>=.66:Math.abs(s.z-p.z)>=.64||Math.abs(s.x-p.x)>=s.span+.22);
+export function museumStep(p:IslandPoint,dx:number,dz:number,slots:readonly MuseumObstacle[]=FOSSIL_OBSTACLES):IslandPoint{
  let next=p;const count=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.18));
  for(let i=0;i<count;i++){
   const both={x:next.x+dx/count,z:next.z+dz/count};

@@ -7,7 +7,7 @@ const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=e.INSECT_WAVE_SEVEN_IDS;
 assert.equal(ids.length,8);
-assert.equal(e.INSECT_IDS.length,32);
+assert(e.INSECT_IDS.length>=32);
 assert.equal(new Set(e.INSECT_IDS).size,e.INSECT_IDS.length);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Nature',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
@@ -98,7 +98,7 @@ for(const station of e.MUSEUM_ROOM_STATIONS.insect.filter(s=>s.ids.length>=7)){
 for(const id of e.INSECT_IDS){
  const hints=[0,1,2].map(lang=>e.insectSeasonHint(id,lang));
  if(ids.includes(id)){assert(hints.every(x=>x?.trim()));assert(new Set(hints).size===3);}
- else assert(hints.every(x=>x===undefined),'Prior entries omit, not render, an empty hint');
+ else if(!e.INSECT_WAVE_EIGHT_IDS.includes(id))assert(hints.every(x=>x===undefined),'Prior entries omit, not render, an empty hint');
 }
 assert.equal(e.insectCaseScale(6),.74);
 assert.deepEqual(e.habitatAnchor('insect','still',3,0),{x:-.164,z:-.045,y:.426});

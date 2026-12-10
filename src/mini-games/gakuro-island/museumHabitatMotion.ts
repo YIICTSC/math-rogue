@@ -2,7 +2,7 @@ import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
 
 export type HabitatMove='swim'|'bottom'|'hover'|'flutter'|'perch'|'pulse'|'sway'|'still';
 export function habitatMove(room:MuseumRoom,id:ExhibitId):HabitatMove{
- if(room==='fish')return id==='islandSunfish'?'still':id==='islandSeahorse'?'hover':id==='hirame'||id==='dojo'||id==='islandCatfish'||id==='islandEel'||id==='islandDarkSleeper'||id==='islandGurnard'||id==='islandRiverSculpin'||id==='islandStingray'?'bottom':'swim';
+ if(room==='fish')return id==='islandSunfish'||id==='islandFrogfish'?'still':id==='islandSeahorse'?'hover':id==='hirame'||id==='dojo'||id==='islandCatfish'||id==='islandEel'||id==='islandDarkSleeper'||id==='islandGurnard'||id==='islandRiverSculpin'||id==='islandStingray'||id==='islandFreshwaterGoby'||id==='islandBrookLamprey'||id==='islandSawfish'?'bottom':'swim';
  if(room==='insect')return id==='butterfly'||id==='swallowtail'?'flutter':id==='cicada'?'perch':'still';
  if(room==='sea')return id==='octopus'?'pulse':id==='seaLettuce'?'sway':'still';
  return 'still';
@@ -35,10 +35,10 @@ export function habitatPose(move:HabitatMove,seconds:number,slot:number,staticPo
 }
 
 export function habitatAnchor(room:MuseumRoom,move:HabitatMove,slots:number,i:number):{x:number;y:number;z:number}{
- // Dense insect cases use up to three columns, inside the existing glass footprint.
+ // Dense insect cases use up to four columns, inside the existing glass footprint.
  if(room==='insect'&&slots>=7){
-  const rows=Math.ceil(slots/3),row=Math.floor(i/3),columns=Math.min(3,slots-row*3);
-  return {x:(i%3-(columns-1)/2)*.261,z:(row-(rows-1)/2)*Math.min(.2,.4/Math.max(1,rows-1)),y:.426};
+  const cols=slots>=10?4:3,rows=Math.ceil(slots/cols),row=Math.floor(i/cols),columns=Math.min(cols,slots-row*cols);
+  return {x:(i%cols-(columns-1)/2)*(cols===4?.21:.261),z:(row-(rows-1)/2)*Math.min(.2,.4/Math.max(1,rows-1)),y:.426};
  }
  // Keep the old display positions and offset only the new marine specimens.
  if(room==='sea'&&slots===6){

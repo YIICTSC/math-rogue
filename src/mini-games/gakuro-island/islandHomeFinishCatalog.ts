@@ -245,6 +245,77 @@ export const HOME_FINISHES:readonly HomeFinish[]=Object.freeze([
   const flake=(Math.floor(x/2)*17+Math.floor(y/2)*13+Math.floor(x/2)*Math.floor(y/2)*7)%23;
   return flake<3?'7':flake<9?'2':((x>>4)+(y>>4))%2?'1':'3';
  }),
+ // Wave 7: coastal, farm, fairground and antique-room motifs.
+ W('harbor-sailcloth',7,['港の帆布壁','Harbor sailcloth walls','みなとの ほぬのかべ'],(x,y)=>{
+   const u=wrap(x+(y>=16?6:0),16),v=y%16,w=12-v*.65;
+   return u===6&&v>=2&&v<=12||v===12&&u>=2&&u<=13?'0':v>3&&v<11&&u>6&&u<=w?'1':v===14&&u%4<2?'5':'7';
+ }),
+ W('shell-cabinet-wall',7,['貝殻の飾り棚壁','Shell display cabinet wall','かいがらの かざりだなかべ'],(x,y)=>{
+   const u=x%16-7.5,v=y%16,d=Math.hypot(u,(v-9)*1.3);
+   if(v===14||x%16===0)return '2';
+   return v<10&&d<5&&Math.abs(u)<(v-4)*1.2?(wrap(Math.floor(Math.atan2(u,10-v)*4),2)?'7':'3'):'5';
+ }),
+ W('grain-sheaf-wall',8,['麦束の布壁','Wheat-sheaf linen','むぎたばの ぬのかべ'],(x,y)=>{
+   const a=wrap(x+(y>=16?6:0),16)-8,b=y%16;
+   return b>=3&&b<=13&&(a===0||b>9&&Math.abs(a)<=b-9||b<10&&Math.abs(a)===Math.floor((10-b)/2))?b===10?'1':'2':'7';
+ }),
+ W('barn-cross-braces',8,['納屋の筋交い壁','Barn cross-brace wall','なやの すじかいかべ'],(x,y)=>{
+   const a=x%16,b=y%16;
+   return a<2||b<2||Math.abs(a-b)<1.2||Math.abs(a+b-16)<1.2?'2':a===2||b===2?'0':(a+b)%7===0?'3':'1';
+ }),
+ W('carousel-canopy-wall',10,['回転木馬のひさし壁','Carousel canopy wall','かいてんもくばの ひさしかべ'],(x,y)=>{
+   const u=x%16-7.5,v=y%16,edge=4+Math.sqrt(64-u*u)*.86;
+   return Math.abs(v-edge)<.8?'2':v<edge?(x%8<4?'1':'7'):(u===-.5&&v>=11?'0':'6');
+ }),
+ W('lantern-festival-wall',10,['夜祭りのちょうちん壁','Festival lantern wall','よまつりの ちょうちんかべ'],(x,y)=>{
+   const a=x%8-3.5,b=y-10-((x>>3)%2)*5;
+   if(Math.abs(y-(6+Math.abs(x-16)*.24))<1)return '5';
+   return a*a/10+b*b/18<1?b===0?'1':'3':Math.abs(a)<1&&b>=-6&&b<=5?'2':'0';
+ }),
+ W('book-spine-wainscot',2,['古書の背表紙壁','Old book-spine wall','こしょの せびょうしかべ'],(x,y)=>{
+   const group=x%16,a=group<6?group:(group-6)%5,top=[6,9,5][group<6?0:group<11?1:2];
+   return y===24||y===25||y>=top&&y<24&&a===0?'0':y>=top&&y<24?(y===top+3||y===22?'3':group<6?'1':group<11?'6':'4'):'7';
+ }),
+ W('glass-transom-wall',2,['色ガラスの欄間壁','Stained-glass transoms','いろガラスの らんまかべ'],(x,y)=>{
+   const u=x%16-7.5,v=y%16,d=Math.abs(u)+Math.abs(v-8);
+   if(x%16===0||v===0||Math.abs(d-6)<.65)return '0';
+   return d<6?(d<2?'3':u*v%2>0?'1':'5'):v>14?'2':'7';
+ }),
+ F('ship-deck-caulk',7,['船甲板の継ぎ板床','Caulked ship deck','ふねの かんぱんゆか'],(x,y)=>{
+   const lane=x>>2,a=x%4,b=wrap(y+lane*7,24);
+   return a===0||b===0?'0':(b===2||b===22)&&a===2?'5':a===1?'7':'2';
+ }),
+ F('fish-scale-ceramic',7,['うろこ形の陶板床','Fish-scale ceramic floor','うろこがたの とうばんゆか'],(x,y)=>{
+   const u=wrap(x+(y>>3)*4,8)-3.5,v=y%8,edge=3+u*u*.33;
+   return Math.abs(v-edge)<.65?'7':v>edge?'5':Math.abs(u)<=1&&v>=1?'3':'4';
+ }),
+ F('apple-crate-deck',8,['果樹園の木箱床','Orchard crate decking','かじゅえんの きばこゆか'],(x,y)=>{
+   const a=x%16,b=y%16;
+   if(a===0||b===0)return '0';
+   if(a===1||b===1||a===15||b===15)return '2';
+   return a===b||a+b===16?'7':b%4===0?'1':'3';
+ }),
+ F('irrigation-plan-floor',8,['水路図の土間床','Irrigation-plan earthen floor','すいろずの どまゆか'],(x,y)=>{
+   const front=(x>=4&&x<=7)||(x>=20&&x<=23&&y>11)||y>=11&&y<=13&&x>=6;
+   return front?(x===5||x===21||y===12?'5':'7'):x%8===0||y%8===0?'0':(x*13+y*7)%23<=2?'4':'2';
+ }),
+ F('carnival-queue-arrows',10,['遊園地の案内矢印床','Fairground queue arrows','ゆうえんちの あんないやじるしゆか'],(x,y)=>{
+   const a=x%16-7.5,b=wrap(y+(x>=16?9:0),16);
+   return b>=3&&b<=7&&Math.abs(a)<b-1||b>7&&b<=13&&Math.abs(a)<2?'7':x%16===0||b===0?'0':x<16?'1':'6';
+ }),
+ F('ticket-stub-mosaic',10,['半券のモザイク床','Ticket-stub mosaic','はんけんの モザイクゆか'],(x,y)=>{
+   const a=wrap(x+(y>>3)*7,16),b=y%8;
+   if(a===0||b===0||b===7)return '0';
+   return a===11&&b%2||a>=3&&a<=7&&(b===2||b===5)?'0':a>11?'7':(x>>3)%2?'3':'1';
+ }),
+ F('inkwell-desk-tiles',2,['インクつぼの象嵌床','Inkwell marquetry floor','インクつぼの ぞうがんゆか'],(x,y)=>{
+   const a=x%16-7.5,b=y%16;
+   return b>=5&&b<12&&Math.abs(a)<5||b===4&&Math.abs(a)<3?(b===6?'6':'0'):b===13?'2':b>1&&b<8&&(x+y)%13===0?'7':'3';
+ }),
+ F('clockmaker-gear-tile',2,['時計工房の歯車タイル','Clockmaker gear tiles','とけいこうぼうの はぐるまタイル'],(x,y)=>{
+   const a=x%16-8,b=y%16-8,d=Math.hypot(a,b);
+   return d<1.6?'7':d<4?'0':d<5.5||d<7&&Math.abs(Math.sin(Math.atan2(b,a)*4))<.45?'2':a===-8||b===-8?'5':'6';
+ }),
 ]);
 const finishById=new Map(HOME_FINISHES.map(p=>[p.id,p]));
 export const homeFinish=(id:unknown)=>typeof id==='string'?finishById.get(id):undefined;

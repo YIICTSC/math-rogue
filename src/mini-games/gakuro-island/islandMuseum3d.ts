@@ -179,13 +179,16 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
    }
   }
   if(kind==='fossil'){
-   await Promise.all(stations.filter(s=>donations.has(s.ids[0])).map(async s=>{
-    const specimen=await fetchModel(s.ids[0]).catch(()=>null);if(!specimen||ended)return;
+   await Promise.all(stations.flatMap(s=>s.ids.map(async (id,index)=>{
+    if(!donations.has(id))return;
+    const specimen=await fetchModel(id).catch(()=>null);if(!specimen||ended)return;
     const size=new T.Box3().setFromObject(specimen).getSize(new T.Vector3());
-    specimen.scale.setScalar(Math.min(1,.57/Math.max(size.x,size.z,.001)));
-    specimen.position.set(s.x,furniture?.isObject3D ? .453 : .42,s.z-.015);
+    const mini=s.ids.length>1;
+    specimen.scale.setScalar(Math.min(1,(mini ? .20/Math.max(size.x,size.y,size.z,.001) : .57/Math.max(size.x,size.z,.001))));
+    const x=s.x+(mini?(index-(s.ids.length-1)*.5)*.219:0);
+    specimen.position.set(x,furniture?.isObject3D ? .453 : .42,s.z-.015);
     room.add(specimen);dirty=true;host.dataset.islandMuseumModels=String(++count);
-   }));
+   })));
   }else{
    for(const s of stations)s.ids.forEach((id,i)=>{
     if(!donations.has(id))return;

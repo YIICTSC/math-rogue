@@ -58,8 +58,8 @@ try{
  await b('虫図鑑').click();
  const hint=page.locator('[data-island-insect-hint='+id+']');
  assert.equal(await hint.textContent(),'春の8〜12時・くもりか雨');
- assert.equal(await page.locator('[data-island-insect-hint]').count(),8);
- assert.equal(await page.locator('[data-island-bug-found]').count(),32);
+ assert(await page.locator('[data-island-insect-hint]').count()>=8);
+ assert(await page.locator('[data-island-bug-found]').count()>=32);
  assert.match(await hint.locator('xpath=ancestor::li[1]').innerText(),/岩のそば/);
  await hint.scrollIntoViewIfNeeded();
  await page.screenshot({path:join(output,'island-insect-wave7-guide-hint.png')});

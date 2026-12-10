@@ -76,6 +76,8 @@ try{
   }
   throw Error('Could not walk the museum corridor: '+await hall.getAttribute('data-museum-position'));
  }
+ // Pass in front of the new tray before entering the original narrow aisle.
+ await walk('KeyW',1,z=>z<5.71,44);
  // Center inside the tight existing-case aisle (3.21 < x < 3.34).
  await walk('KeyA',0,x=>x<3.30,23);
  await walk('KeyD',0,x=>x>3.246,23);

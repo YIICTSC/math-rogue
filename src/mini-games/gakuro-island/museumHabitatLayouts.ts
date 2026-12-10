@@ -1,8 +1,8 @@
-import {FISH_CATALOG,FISH_IDS,isOriginalFish,isWave7Fish,type FishId} from './fishCatalog';
+import {FISH_CATALOG,FISH_IDS,isOriginalFish,isWave7Fish,isWave8Fish,type FishId,type Wave8FishId} from './fishCatalog';
 import {INSECTS,INSECT_IDS,isOriginalInsect,type InsectId} from './insectCatalog';
 import {SEA_CATALOG,SEA_IDS,ORIGINAL_SEA_SHORE,ORIGINAL_SEA_REEF,SEA_WAVE8_SHORE,SEA_WAVE8_SEABED,SEA_WAVE8_TIDAL,SEA_WAVE8_REEF,type SeaId} from './seaCatalog';
 import {FOSSIL_CATALOG,type FossilId} from './fossilCatalog';
-import {MUSEUM_SLOTS} from './museumLayout';
+import {MUSEUM_SLOTS,MUSEUM_FOSSIL_TRAYS} from './museumLayout';
 import type {MuseumHabitat} from './museum';
 export type MuseumRoom='fossil'|MuseumHabitat;
 export type ExhibitId=FossilId|FishId|InsectId|SeaId;
@@ -19,16 +19,25 @@ export const EXHIBIT_INFO={...FOSSIL_CATALOG,...FISH_CATALOG,...INSECTS,...SEA_C
 const build=(x:number,z:number,id:string,label:LocalizedLabel,ids:readonly ExhibitId[],span:number):HallStation=>({x,z,id,label,ids,span});
 const freshwater=FISH_IDS.filter(id=>FISH_CATALOG[id].water==='river');
 const saltwater=FISH_IDS.filter(id=>FISH_CATALOG[id].water==='sea');
+const wave8FishCase={
+ islandOyanirami:'river-shapes',islandSnakehead:'river-shapes',
+ islandFreshwaterGoby:'river-fins',islandBrookLamprey:'river-fins',
+ islandButterflyfish:'coastal-shapes',islandLionfish:'coastal-shapes',
+ islandFrogfish:'ocean-silhouettes',islandSawfish:'ocean-silhouettes',
+} as const satisfies Record<Wave8FishId,'river-shapes'|'river-fins'|'coastal-shapes'|'ocean-silhouettes'>;
+const nextForCase=(id:(typeof wave8FishCase)[Wave8FishId])=>FISH_IDS.filter(f=>isWave8Fish(f)&&wave8FishCase[f]===id);
+const wave6Fish=(id:FishId)=>isOriginalFish(id)&&!isWave7Fish(id)&&!isWave8Fish(id);
 export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
- fossil:MUSEUM_SLOTS.map(s=>build(s.x,s.z,s.id,FOSSIL_CATALOG[s.id].names,[s.id],.45)),
+ fossil:[...MUSEUM_SLOTS.map(s=>build(s.x,s.z,s.id,FOSSIL_CATALOG[s.id].names,[s.id],.45)),
+  ...MUSEUM_FOSSIL_TRAYS.map(s=>build(s.x,s.z,s.id,s.label,s.ids,.45))],
  fish:[
   build(2.05,2.2,'freshwater',['川の水槽','Freshwater tank','かわの すいそう'],freshwater.filter(id=>!isOriginalFish(id)),.91),
   build(5.95,2.2,'saltwater',['海の水槽','Saltwater tank','うみの すいそう'],saltwater.filter(id=>!isOriginalFish(id)),.91),
-  build(1.55,4.18,'river-shapes',['川魚の体くらべ','River fish shapes','かわざかなの からだくらべ'],freshwater.filter(id=>isOriginalFish(id)&&!isWave7Fish(id)),.91),
-  build(6.45,4.18,'coastal-shapes',['海の魚のひれくらべ','Coastal fins and bodies','うみの さかなの ひれくらべ'],saltwater.filter(id=>isOriginalFish(id)&&!isWave7Fish(id)),.91),
+  build(1.55,4.18,'river-shapes',['川魚の体くらべ','River fish shapes','かわざかなの からだくらべ'],[...freshwater.filter(wave6Fish),...nextForCase('river-shapes')],.91),
+  build(6.45,4.18,'coastal-shapes',['海の魚のひれくらべ','Coastal fins and bodies','うみの さかなの ひれくらべ'],[...saltwater.filter(wave6Fish),...nextForCase('coastal-shapes')],.91),
   // Preserve the main center aisle and both existing side rows.
-  build(1,5.89,'river-fins',['川のひれと頭のかたち','River fins and head shapes','かわの ひれと あたまの かたち'],freshwater.filter(isWave7Fish),.68),
-  build(7,5.89,'ocean-silhouettes',['海の魚の体くらべ','Ocean fish silhouettes','うみの さかなの からだくらべ'],saltwater.filter(isWave7Fish),.68),
+  build(1,5.89,'river-fins',['川のひれと頭のかたち','River fins and head shapes','かわの ひれと あたまの かたち'],[...freshwater.filter(isWave7Fish),...nextForCase('river-fins')],.68),
+  build(7,5.89,'ocean-silhouettes',['海の魚の体くらべ','Ocean fish silhouettes','うみの さかなの からだくらべ'],[...saltwater.filter(isWave7Fish),...nextForCase('ocean-silhouettes')],.68),
  ],
  insect:[
   build(1.3,2.25,'rocks',['岩場の生きもの','Life around rocks','いわばの いきもの'],INSECT_IDS.filter(id=>!isOriginalInsect(id)&&INSECTS[id].habitat==='rock'),.55),

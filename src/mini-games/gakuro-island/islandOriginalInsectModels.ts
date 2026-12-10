@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type {OriginalInsectId} from './insectCatalog';
 type P = readonly [number,number,number];
-export const insectCaseScale=(slots:number)=>slots>=7?.43:.74;
+export const insectCaseScale=(slots:number)=>slots>=10?.38:slots>=7?.43:.74;
 
 export function buildOriginalInsect(id:OriginalInsectId,color:string,own:(g:T.BufferGeometry)=>T.BufferGeometry,paint:(c:string)=>T.Material){
  const root=new T.Group(),wings:T.Group[]=[],fronds:T.Group[]=[];
@@ -246,6 +246,80 @@ export function buildOriginalInsect(id:OriginalInsectId,color:string,own:(g:T.Bu
    const g=wing(side,-.028,color,[[.01,.003],[.063,.014],[.123,-.018],[.166,-.062],[.169,-.103],[.136,-.128],[.083,-.108],[.018,-.054]]);
    g.rotation.z=side*.20;
    for(let i=0;i<4;i++)ball('#665365',[side*(.06+.025*i),.006,.024+i*.018],[.012,.004,.008],g);
+  }
+ }else if(id==='islandStonefly'){
+  // Flat stream insect — the two tail filaments are not antennae.
+  for(let i=0;i<6;i++)ball(i%2?'#8c795f':color,[0,.052,-.015+i*.024],[.036-i*.003,.024,.031]);
+  head('#65594b',-.065,.034,.057);legs(.078,.047);
+  for(const s of [-1,1]){
+   wing(s,-.024,'#baae90',[[.008,.006],[.062,-.003],[.089,-.058],[.064,-.108],[.032,-.127],[.009,-.104]]);
+   wing(s,.016,'#998b74',[[.009,.003],[.043,-.015],[.052,-.056],[.033,-.111],[.015,-.119],[.007,-.082]]);
+   chain('#554d43',.004,[s*.014,.044,.118],[s*.029,.034,.156],[s*.053,.026,.202]);
+   chain('#62584a',.004,[s*.013,.069,-.085],[s*.031,.081,-.13],[s*.044,.077,-.164]);
+  }
+ }else if(id==='islandCraneFly'){
+  // Long suspended legs, narrow abdomen and a single pair of wings.
+  ball(color,[0,.112,.065],[.018,.022,.102]);ball('#79694f',[0,.12,-.034],[.032,.032,.042]);head('#75604c',-.068,.027,.119);
+  for(const s of [-1,1]){
+   wing(s,-.018,'#d9d0af',[[.009,.005],[.10,.006],[.145,-.026],[.157,-.052],[.133,-.067],[.04,-.048],[.009,-.016]]).position.y=.132;
+   for(let i=0;i<3;i++){
+    const z=-.057+i*.042;
+    chain('#665741',.0045,[s*.020,.108,z],[s*(.066+i*.008),.104,z-.017],[s*(.107+i*.014),.065,z-.045+i*.032],[s*(.148+i*.01),.012,z-.074+i*.062]);
+   }
+   chain(ink,.0035,[s*.013,.127,-.088],[s*.033,.144,-.126],[s*.051,.131,-.161]);
+  }
+ }else if(id==='islandGroundBeetle'){
+  // Parallel grooves follow its ribbed wing cases.
+  ball('#4b495b',[0,.066,.051],[.066,.045,.108]);ball('#5d586a',[0,.066,-.047],[.054,.036,.044]);head('#453d50',-.086,.034,.058);legs(.096);
+  for(const s of [-1,1]){
+   for(let i=0;i<4;i++){const x=s*(.013+i*.012);
+    chain(i%2?color:'#79708a',.005,[x,.086,-.028],[x,.104+i*-.005,.021],[x*.93,.101+i*-.005,.079],[x*.58,.082,.13]);
+   }
+   chain(ink,.004,[s*.014,.071,-.102],[s*.036,.082,-.127],[s*.066,.083,-.15]);
+  }
+ }else if(id==='islandScorpionfly'){
+  ball(color,[0,.071,-.022],[.029,.032,.057]);head('#6e5850',-.065,.024,.075);
+  chain('#815f4b',.009,[0,.066,-.071],[0,.043,-.11],[0,.03,-.135]);
+  chain('#915d4c',.019,[0,.065,.024],[0,.074,.081],[0,.104,.132],[0,.153,.154],[0,.179,.119]);
+  ball('#a76154',[0,.175,.113],[.021,.022,.029]);legs(.069);
+  for(const s of [-1,1]){
+   wing(s,-.022,'#d4c191',[[.01,.004],[.104,.018],[.147,.002],[.167,-.028],[.139,-.061],[.034,-.042],[.008,-.015]],[.113,.018,.012]);
+   wing(s,.027,'#bda980',[[.01,.008],[.119,.002],[.131,-.030],[.091,-.060],[.027,-.039],[.008,-.013]],[.091,.022,.010]);
+  }
+ }else if(id==='islandRobberFly'){
+  ball(color,[0,.077,.073],[.022,.028,.103]);ball('#846f61',[0,.082,-.035],[.047,.047,.051]);head('#645355',-.081,.043,.081);
+  for(const s of [-1,1]){
+   ball('#7b3d4d',[s*.038,.104,-.083],[.022,.023,.026]);
+   for(let i=0;i<4;i++)beam('#b4a084',[s*(.013+i*.006),.067,-.101],[s*(.026+i*.006),.036,-.119+i*.003],.0038);
+   wing(s,-.013,'#c9b69a',[[.012,.007],[.046,.006],[.112,-.048],[.147,-.083],[.139,-.109],[.117,-.122],[.034,-.048],[.01,-.013]]);
+   for(let i=0;i<3;i++)chain('#665346',.006,[s*.027,.065,-.041+i*.028],[s*.067,.083,-.043+i*.044],[s*.083,.011,-.070+i*.07]);
+  }
+ }else if(id==='islandSnakefly'){
+  // Upright prothorax like a raised neck, with paired folded wings.
+  ball(color,[0,.07,.066],[.027,.027,.097]);ball('#836f50',[0,.082,-.013],[.031,.031,.042]);
+  chain('#82664e',.020,[0,.079,-.014],[0,.114,-.039],[0,.169,-.061],[0,.180,-.084]);
+  head('#856248',-.089,.029,.18);legs(.069,.06);
+  for(const s of [-1,1]){
+   wing(s,.015,'#d0cbb1',[[.01,.006],[.055,.004],[.071,-.051],[.067,-.12],[.051,-.156],[.024,-.161],[.009,-.106]]);
+   wing(s,.038,'#aaab8d',[[.01,.005],[.045,-.014],[.055,-.085],[.042,-.130],[.025,-.136],[.008,-.085]]);
+   chain('#5c4c43',.0038,[s*.013,.192,-.11],[s*.035,.213,-.143],[s*.043,.217,-.173]);
+  }
+ }else if(id==='islandLeafBeetle'){
+  // Short, exceptionally domed elytra, separated by a visible top seam.
+  ball('#413f72',[0,.063,.019],[.075,.051,.096]);ball('#524a81',[0,.074,-.043],[.044,.038,.044]);head('#4d5277',-.072,.034,.063);
+  for(const s of [-1,1]){
+   ball(color,[s*.032,.086,.029],[.044,.055,.075]);
+   for(let i=0;i<4;i++)ball('#888dbe',[s*(.026+.014*(i%2)),.129,.00+i*.022],[.005,.004,.005]);
+   chain('#403b64',.005,[s*.015,.079,-.089],[s*.037,.085,-.115],[s*.068,.072,-.128]);
+  }legs(.090);
+ }else if(id==='islandStinkBug'){
+  // Wide pentagonal shield, with no wings flared into a butterfly silhouette.
+  const outline=new T.Shape();outline.moveTo(0,.117);outline.lineTo(.074,.054);outline.lineTo(.090,-.031);outline.lineTo(.042,-.078);outline.lineTo(-.042,-.078);outline.lineTo(-.090,-.031);outline.lineTo(-.074,.054);outline.closePath();
+  const shield=mesh(own(new T.ExtrudeGeometry(outline,{depth:.025,bevelEnabled:true,bevelSize:.008,bevelThickness:.006,bevelSegments:2,steps:1})),color,[0,.062,.014],[1,1,1]);shield.rotation.x=Math.PI/2;
+  head('#536b48',-.079,.027,.058);legs(.112);
+  for(const s of [-1,1]){
+   chain('#b7b771',.005,[s*.055,.067,-.007],[s*.044,.067,.022],[s*.004,.067,.065]);
+   chain('#527046',.004,[s*.012,.067,-.093],[s*.04,.076,-.125],[s*.055,.073,-.158]);
   }
  }
  return {root,wings,tail:undefined,fronds};

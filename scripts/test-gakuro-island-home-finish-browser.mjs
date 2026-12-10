@@ -18,15 +18,22 @@ try{
   });}}]});
  await vite.listen();
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
- for(const [mode,width,height,level] of [['desktop',1024,760,0],['fallback',390,844,1]]){
-  const page=await browser.newPage({viewport:{width,height},hasTouch:true,locale:'ja-JP'});
+ const cases=[
+  {lang:'ja',w:1024,h:760,level:0,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,continue:/つづきから/,home:'マイテント',build:'ビルド',walk:'室内を歩く',wall:'harbor-sailcloth',floor:'ship-deck-caulk',wallName:/港の帆布壁/,floorName:/船甲板の継ぎ板床/},
+  {lang:'en',w:390,h:844,level:1,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,continue:/Continue/,home:'My cottage',build:'Build',walk:'Walk',wall:'carousel-canopy-wall',floor:'carnival-queue-arrows',wallName:/Carousel canopy wall/,floorName:/Fairground queue arrows/},
+  {lang:'hi',w:844,h:390,level:1,math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,continue:/つづきから/,home:'マイハウス',build:'ビルド',walk:'へやを あるく',wall:'book-spine-wainscot',floor:'clockmaker-gear-tile',wallName:/こしょの せびょうしかべ/,floorName:/とけいこうぼうの はぐるまタイル/},
+ ];
+ for(const q of cases){
+  if(process.env.ISLAND_HOME_FINISH_LANG&&process.env.ISLAND_HOME_FINISH_LANG!==q.lang)continue;
+  const {w:width,h:height,level}=q,mode=q.lang==='ja'?'desktop':'fallback';
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true,locale:q.lang==='en'?'en-US':'ja-JP'});
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(55000);
   const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
-  await page.goto(url);
+  await page.goto(url+'?lang='+q.lang);
   const card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
   await card.waitFor();
-  const before=await page.evaluate(async ({level,mode})=>{
+  await page.evaluate(async ({level,mode})=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');
    const state=e.createIsland({mode:'real',name:'こもれび島',playerName:'ひなた',seed:'ribbon-river'});
    state.position=h.homeEntrance(state);state.homeLevel=level;
@@ -34,24 +41,21 @@ try{
    state.inventory.lantern=2;
    localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(state));
    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',mode==='fallback'?'low':'normal');
-   return {energy:state.energy,position:state.position.x+','+state.position.z};
   },{level,mode});
   const choose=async()=>{
    await card.click();
    const entry=page.locator('[data-island-problem-entry]');
-   await entry.getByRole('button',{name:'計算',exact:true}).click();
-   await entry.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first().click();
-   await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
-   await page.getByRole('button',{name:/つづきから/}).click();
+   await entry.getByRole('button',{name:q.math,exact:true}).click();
+   await entry.getByRole('button',{name:q.unit}).first().click();
+   await entry.getByRole('button',{name:q.start}).click();
+   await page.getByRole('button',{name:q.continue}).click();
   };
   await choose();
-  const button=(name)=>page.getByRole('button',{name,exact:true});
   const door=page.locator('[data-island-enter-home]');
   await door.click();
-  const home=page.getByRole('dialog',{name:level?'マイハウス':'マイテント'});
-  const room=home.locator('.island-home');
+  const home=page.getByRole('dialog',{name:q.home});
   const tap=locator=>mode==='fallback'?locator.tap():locator.click();
-  const build=home.getByRole('button',{name:'ビルド',exact:true});
+  const build=home.getByRole('button',{name:q.build,exact:true});
   await home.waitFor();
   const original=await page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state.inventory);
   const check=async()=>{
@@ -65,33 +69,37 @@ try{
   await tap(build);
   const catalog=home.locator('[data-home-finish-catalog]');
   await tap(catalog.locator('summary'));
-  assert.equal(await catalog.locator('select option').count(),36);
-  const wall=mode==='fallback'?'tramway-route-wall':'plum-byobu';
+  assert.equal(await catalog.locator('select option').count(),44);
+  const wall=q.wall;
+  assert.match(await catalog.locator('option[value='+wall+']').textContent(),q.wallName);
   await catalog.locator('select').selectOption(wall);
   await tap(catalog.locator('[data-home-finish-apply='+wall+']'));
   await tap(catalog.locator('[data-home-finish-target=floor]'));
-  assert.equal(await catalog.locator('select option').count(),36);
-  const pattern=mode==='fallback'?'station-platform':'bamboo-strip-mat';
+  assert.equal(await catalog.locator('select option').count(),44);
+  const pattern=q.floor;
+  assert.match(await catalog.locator('option[value='+pattern+']').textContent(),q.floorName);
   await catalog.locator('select').selectOption(pattern);
   await tap(catalog.locator('[data-home-finish-apply='+pattern+']'));
   await home.locator('[data-home-design-status=preset-applied]').waitFor();
   await check();
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state.inventory),original);
   await catalog.locator('summary').click();
-  await tap(home.getByRole('button',{name:'室内を歩く',exact:true}));
-  const screenshot=join(output,'home-finish-'+mode+'.png');
+  await tap(home.getByRole('button',{name:q.walk,exact:true}));
+  const screenshot=join(output,'home-finish-'+q.lang+'.png');
   if(mode==='fallback')await page.screenshot({path:screenshot});
   else await home.locator('[data-island-home-renderer=webgl]').screenshot({path:screenshot});
   await tap(page.locator('[data-island-interior=home] > header > button').last());
-  await door.click();await check();
+  await page.reload({waitUntil:'domcontentloaded'});await choose();
+  await tap(door);await check();
   await tap(build);await tap(catalog.locator('summary'));
   await catalog.locator('select').selectOption(wall);
   assert.equal(await catalog.locator('[data-home-finish-apply='+wall+']').isDisabled(),true,'applied wallpaper survives reentry');
   await tap(catalog.locator('[data-home-finish-target=floor]'));
   await catalog.locator('select').selectOption(pattern);
   assert.equal(await catalog.locator('[data-home-finish-apply='+pattern+']').isDisabled(),true,'applied floor survives reentry');
+  console.log('PASS',q.lang,mode,'home catalog selection, model, and persistence');
   await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('PASS desktop 3D and portrait low-quality touch: actual home, 72 catalog options, apply two, exit/reopen, inventory unchanged '+output);
+ console.log('PASS JA desktop 3D, EN portrait and HI landscape low-quality touch: actual home, 88 catalog options, apply two, full reload/reopen, inventory unchanged '+output);
 }finally{await browser?.close();await vite?.close();}

@@ -30,7 +30,15 @@ export const INSECTS={
  islandSandWasp:{names:['ジガバチ','Thread-waisted wasp','ジガバチ'],habitat:'flower',rule:'sunny-midday',price:61,color:'#8e5743',winged:true},
  islandBagworm:{names:['ミノムシ','Bagworm','ミノムシ'],habitat:'tree',rule:'cool-overcast-day',price:33,color:'#875f43',winged:false},
  islandDungBeetle:{names:['センチコガネ','Earth-boring dung beetle','センチコガネ'],habitat:'tree',rule:'damp-autumn-day',price:58,color:'#645168',winged:false},
- islandLanternfly:{names:['ハゴロモ','Flattid planthopper','ハゴロモ'],habitat:'tree',rule:'summer-afternoon',price:55,color:'#b89179',winged:true}
+ islandLanternfly:{names:['ハゴロモ','Flattid planthopper','ハゴロモ'],habitat:'tree',rule:'summer-afternoon',price:55,color:'#b89179',winged:true},
+ islandStonefly:{names:['カワゲラ','Stonefly','カワゲラ'],habitat:'rock',rule:'cool-stream',price:41,color:'#77685a',winged:true},
+ islandCraneFly:{names:['ガガンボ','Crane fly','ガガンボ'],habitat:'rock',rule:'cool-humid-dusk',price:36,color:'#a18562',winged:true},
+ islandGroundBeetle:{names:['オサムシ','Flightless ground beetle','オサムシ'],habitat:'rock',rule:'autumn-dark',price:56,color:'#534a64',winged:false},
+ islandScorpionfly:{names:['シリアゲムシ','Scorpionfly','シリアゲムシ'],habitat:'flower',rule:'cool-flower-day',price:53,color:'#b27957',winged:true},
+ islandRobberFly:{names:['ムシヒキアブ','Robber fly','ムシヒキアブ'],habitat:'flower',rule:'sunny-midday',price:64,color:'#755956',winged:true},
+ islandSnakefly:{names:['ラクダムシ','Snakefly','ラクダムシ'],habitat:'tree',rule:'sunny-spring-late-morning',price:63,color:'#a17a59',winged:true},
+ islandLeafBeetle:{names:['ルリハムシ','Metallic leaf beetle','ルリハムシ'],habitat:'tree',rule:'cool-morning',price:43,color:'#524c8b',winged:false},
+ islandStinkBug:{names:['カメムシ','Shield bug','カメムシ'],habitat:'tree',rule:'autumn',price:33,color:'#77915a',winged:false}
 } as const;
 export type InsectId=keyof typeof INSECTS;
 export type InsectHabitat=(typeof INSECTS)[InsectId]['habitat'];
@@ -40,11 +48,13 @@ export const INSECT_WAVE_SIX_IDS=['islandAnt','islandTigerBeetle','islandSilverf
 
 export const INSECT_WAVE_SEVEN_IDS=['islandFirefly','islandMoleCricket','islandAntlion','islandAssassinBug','islandSandWasp','islandBagworm','islandDungBeetle','islandLanternfly'] as const satisfies readonly InsectId[];
 
-export const ORIGINAL_INSECT_IDS=['islandGrasshopper','islandEarwig','islandHoneybee','islandHoverfly','islandDragonfly','islandStagBeetle','islandLonghorn','islandSilkMoth',...INSECT_WAVE_SIX_IDS,...INSECT_WAVE_SEVEN_IDS] as const satisfies readonly InsectId[];
+export const INSECT_WAVE_EIGHT_IDS=['islandStonefly','islandCraneFly','islandGroundBeetle','islandScorpionfly','islandRobberFly','islandSnakefly','islandLeafBeetle','islandStinkBug'] as const satisfies readonly InsectId[];
+
+export const ORIGINAL_INSECT_IDS=['islandGrasshopper','islandEarwig','islandHoneybee','islandHoverfly','islandDragonfly','islandStagBeetle','islandLonghorn','islandSilkMoth',...INSECT_WAVE_SIX_IDS,...INSECT_WAVE_SEVEN_IDS,...INSECT_WAVE_EIGHT_IDS] as const satisfies readonly InsectId[];
 export type OriginalInsectId=typeof ORIGINAL_INSECT_IDS[number];
 export const isOriginalInsect=(id:string):id is OriginalInsectId=>ORIGINAL_INSECT_IDS.some(v=>v===id);
 
-const WAVE_SEVEN_HINTS={
+const INSECT_SEASON_HINTS={
  islandFirefly:['夏の19〜22時・雨以外','Summer, 19:00–22:00, no rain','なつの 19〜22じ・あめ いがい'],
  islandMoleCricket:['春の8〜12時・くもりか雨','Spring, 08:00–12:00, cloud or rain','はるの 8〜12じ・くもりか あめ'],
  islandAntlion:['春・夏の9〜16時・晴れ','Spring or summer, 09:00–16:00, clear skies','はる・なつの 9〜16じ・はれ'],
@@ -53,7 +63,15 @@ const WAVE_SEVEN_HINTS={
  islandBagworm:['春・秋の6〜18時・くもり','Spring or autumn, 06:00–18:00, cloudy','はる・あきの 6〜18じ・くもり'],
  islandDungBeetle:['秋の6〜18時・くもりか雨','Autumn, 06:00–18:00, cloud or rain','あきの 6〜18じ・くもりか あめ'],
  islandLanternfly:['夏の13〜18時・雨以外','Summer, 13:00–18:00, no rain','なつの 13〜18じ・あめ いがい'],
-} as const satisfies Record<typeof INSECT_WAVE_SEVEN_IDS[number],readonly [string,string,string]>;
+ islandStonefly:['春・秋の6〜16時・くもりか雨','Spring or autumn, 06:00–16:00, cloud or rain','はる・あきの 6〜16じ・くもりか あめ'],
+ islandCraneFly:['春・秋の16〜22時・くもりか雨','Spring or autumn, 16:00–22:00, cloud or rain','はる・あきの 16〜22じ・くもりか あめ'],
+ islandGroundBeetle:['秋の18〜23時・雨以外','Autumn, 18:00–23:00, no rain','あきの 18〜23じ・あめ いがい'],
+ islandScorpionfly:['春・秋の8〜17時・雨以外','Spring or autumn, 08:00–17:00, no rain','はる・あきの 8〜17じ・あめ いがい'],
+ islandRobberFly:['夏の10〜16時・晴れ','Summer, 10:00–16:00, clear skies','なつの 10〜16じ・はれ'],
+ islandSnakefly:['春の9〜15時・晴れ','Spring, 09:00–15:00, clear skies','はるの 9〜15じ・はれ'],
+ islandLeafBeetle:['春・秋の6〜12時・雨以外','Spring or autumn, 06:00–12:00, no rain','はる・あきの 6〜12じ・あめ いがい'],
+ islandStinkBug:['秋の終日','Autumn, all day','あきの いちにちじゅう'],
+} as const satisfies Record<typeof INSECT_WAVE_SEVEN_IDS[number]|typeof INSECT_WAVE_EIGHT_IDS[number],readonly [string,string,string]>;
 export function insectSeasonHint(id:InsectId,lang:0|1|2):string|undefined{
- return (WAVE_SEVEN_HINTS as Partial<Record<InsectId,readonly [string,string,string]>>)[id]?.[lang];
+ return (INSECT_SEASON_HINTS as Partial<Record<InsectId,readonly [string,string,string]>>)[id]?.[lang];
 }
