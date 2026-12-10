@@ -71,6 +71,7 @@ try{
    assert(await gift.evaluate(btn=>btn.matches('button')&&btn.getAttribute('aria-label').length>4));
    await gift.focus();await page.keyboard.press('Enter');
    const status=dialog.getByRole('status').filter({hasText:q.notice});await status.waitFor();
+   assert.equal(await page.getByRole('status').filter({hasText:q.notice}).count(),1,'localized result has just one accessible status');
    assert(await dialog.locator('[data-resident-gifted]').isVisible(),'gift status is visible as text');
    record(await contained(),'focus fell outside the dialog after giving a gift');
    assert.equal(await field.getAttribute('data-island-pose'),pos,'no movement while using conversation controls');
