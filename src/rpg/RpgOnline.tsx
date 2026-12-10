@@ -20,6 +20,8 @@ import {residentAppearance} from './town/wardrobe';
 import {findLandscapeRoute} from './voxel';
 import { traveling } from './transport';
 import RoadVehicleDock from './earthWorld/RoadVehicleDock';
+import RoadPedals from './earthWorld/RoadPedals';
+import {RoadPedalInput,type RoadPedal} from './earthWorld/roadPedalInput';
 import type { RpgStartIntent } from './creative';
 import { cavernSiteReachable, currentCavern } from './subsurface';
 import { realmBattleReach, realmName, realmView, resolveWorldSite } from './realms';
@@ -70,7 +72,7 @@ import {useCompactRpgLayout} from './mobileLayout';
 import TouchPad from './TouchPad';
 import FlightVerticalButton from './FlightVerticalButton';
 import {ForwardFlightTap,FLIGHT_VERTICAL_REPEAT_MS,rpgMoveKey} from './flightInput';
-import {ROAD_VEHICLE_INPUT_MS} from './earthWorld/roadVehicle';
+import {ROAD_VEHICLE_INPUT_MS,roadVehicleSpeedDisplay} from './earthWorld/roadVehicle';
 import HomeRoom from './HomeRoom';
 import LifePanel from './LifePanel';
 import { gatherCost, natureAt, resourceReady } from './life';
@@ -557,22 +559,33 @@ export default function RpgOnline({
   useEffect(()=>{if(prefs.mapView==='2D'&&me?.position3D&&!me.position3D.surface2D)room.current?.send({type:'voxel-snap',preserveHeight:true});},[prefs.mapView,!!me?.position3D]);
   const usingTransport=!!world&&!!me&&(traveling(world,me)||world.roadVehicle?.riderId===me.id);
   useEffect(()=>{if(usingTransport){destination.current=null;walkingRoute.current=[];}},[usingTransport]);
-  const driveTouch=useRef({x:0,y:0});
-  const setDriveTouch=useCallback((x:number,y:number)=>{driveTouch.current={x,y};},[]);
+  const roadMounted=!!world&&!!me&&!overview&&world.roadVehicle?.riderId===me.id&&room.current?.isLocalRoadVehicleWorld()===true;
+  const driveTouch=useRef(0),pedals=useRef(new RoadPedalInput());
+  const setDriveTouch=useCallback((steering:number)=>{driveTouch.current=steering;},[]);
+  const holdRoadPedal=useCallback((pedal:RoadPedal,pressed:boolean,cancelled=false)=>{
+    const current=room.current,w=latest.current.world,car=w?.roadVehicle;
+    if(cancelled||!current||car?.riderId!==current.selfId){pedals.current.reset();return;}
+    destination.current=null;walkingRoute.current=[];
+    pedals.current.set(pedal,pressed,roadVehicleSpeedDisplay(car).read()===0);
+  },[]);
   const [facing,setFacing]=useState(0);
   const [labFacing,setLabFacing]=useState(0);
   const lastDirection=useRef({dx:0,dy:-1});
-  const navigation=useRef({facing,threeD:false});navigation.current={facing,threeD:prefs.mapView==='3D'&&!overview};
+  const navigation=useRef({facing,threeD:false,nearby:true});navigation.current={facing,threeD:prefs.mapView==='3D'&&!overview,nearby:!overview};
   const turn=(n:number)=>setFacing(((n%4)+4)%4);
   useEffect(() => {
     if (!active || interactionBlocked) destination.current = null;
     const held=new Set<string>(),verticalHeld=new Set<string>(),forwardTap=new ForwardFlightTap(),spaceTap=new ForwardFlightTap();
     const forward=()=>held.has('w')||held.has('arrowup');
-    let driveRoom:RpgRoom|undefined;
+    let driveRoom:RpgRoom|undefined,driveThreeD=false,flatPedalMotion=false;
     const syncDriveRoom=()=>{
       const r=room.current;
-      const next=navigation.current.threeD&&r&&latest.current.world?.roadVehicle?.riderId===r.selfId?r:undefined;
-      if(next!==driveRoom){driveRoom?.stopRoadVehicleDrive();held.clear();forwardTap.reset();spaceTap.reset();driveRoom=next;setDriveTouch(0,0);}
+      const next=navigation.current.nearby&&r&&latest.current.world?.roadVehicle?.riderId===r.selfId?r:undefined;
+      if(next!==driveRoom||next&&driveThreeD!==navigation.current.threeD){
+        if(driveRoom||!next){driveRoom?.stopRoadVehicleDrive();setDriveTouch(0);pedals.current.reset();}
+        held.clear();forwardTap.reset();spaceTap.reset();driveRoom=next;
+        driveThreeD=navigation.current.threeD;flatPedalMotion=false;
+      }
       return driveRoom;
     };
     const isFlight=()=>!!latest.current.world?.players[room.current?.selfId||'']?.creativeFlight;
@@ -580,7 +593,7 @@ export default function RpgOnline({
     let lastStep=-Infinity,pendingDash:number|undefined;
     const clearPendingDash=()=>{window.clearTimeout(pendingDash);pendingDash=undefined;};
     const release=(e:KeyboardEvent)=>{held.delete(e.code==='Space'?'space':rpgMoveKey(e));verticalHeld.delete(e.code);forwardTap.update(forward(),e.timeStamp);if(e.code==='Space')spaceTap.update(false,e.timeStamp);};
-    const stop=()=>{setDriveTouch(0,0);held.clear();verticalHeld.clear();forwardTap.reset();spaceTap.reset();clearPendingDash();lastStep=-Infinity;driveRoom?.stopRoadVehicleDrive();};
+    const stop=()=>{setDriveTouch(0);pedals.current.reset();flatPedalMotion=false;held.clear();verticalHeld.clear();forwardTap.reset();spaceTap.reset();clearPendingDash();lastStep=-Infinity;driveRoom?.stopRoadVehicleDrive();};
     const verticalStep=()=>{const up=verticalHeld.has('Space'),down=verticalHeld.has('KeyC');if(up!==down)room.current?.send({type:up?'voxel-jump':'voxel-dive'});};
     const sendHorizontal=(dx:number,dy:number,dash=forwardTap.active&&dy<0)=>{
       const flight=isFlight(),speed=dash&&flight?.512:.256;
@@ -628,7 +641,7 @@ export default function RpgOnline({
         d: [1, 0],
       };
       const moveKey=rpgMoveKey(e),driving=syncDriveRoom();
-      if(driving&&(Object.hasOwn(dirs,moveKey)||e.code==='Space')){
+      if(driving&&navigation.current.threeD&&(Object.hasOwn(dirs,moveKey)||e.code==='Space')){
         e.preventDefault();
         destination.current=null;walkingRoute.current=[];clearPendingDash();
         if(!e.repeat)held.add(e.code==='Space'?'space':moveKey);
@@ -694,8 +707,16 @@ export default function RpgOnline({
       if(!r)return;
       const throttle=Number(forward())-Number(held.has('s')||held.has('arrowdown'));
       const steer=Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft'));
-      const touch=driveTouch.current;
-      r.tickRoadVehicleDrive(throttle||-touch.y,steer||touch.x,held.has('space'));
+      const touch=pedals.current.controls;
+      const threeD=navigation.current.threeD;
+      if(!threeD){
+        if(touch.pressed)flatPedalMotion=true;
+        if(!flatPedalMotion)return; // Keep the familiar 2D arrow-key/grid controls.
+        const car=latest.current.world?.roadVehicle;
+        if(!touch.pressed&&(!car||roadVehicleSpeedDisplay(car).read()===0)){flatPedalMotion=false;return;}
+      }
+      r.tickRoadVehicleDrive(touch.pressed?touch.throttle:threeD?throttle:0,
+        (threeD?steer:0)||driveTouch.current,touch.brake||held.has('space'),Date.now(),!threeD);
     },ROAD_VEHICLE_INPUT_MS);
     const timer = window.setInterval(() => {
       const w = latest.current.world,
@@ -958,7 +979,7 @@ export default function RpgOnline({
                     )}
                   </span>}
                 </div>
-                <div className="rpg-map-container">{!spectating&&!world.creative&&<button className="rpg-season-badge" onClick={()=>setDetail('town')}>{copy(SEASONS[calendar(world).season],languageMode)} {calendar(world).date} · {trans('暮らし',languageMode)}</button>}{incomingRequest&&!me.life?.indoors&&<button className="rpg-social-invite" onClick={()=>openDetail('social')}>{incomingRequest.kind==='cohabit'?'同居のお誘い':'結婚のお申し込み'}</button>}{talkLine&&<div className="rpg-social-bubble" aria-live="polite"><b>{talkLine.speaker==='player'?'あなた':world.players[talkLine.speaker]?.hero?.name||world.players[talkLine.speaker]?.name||(residentsOf(world).find(r=>r.id===talkLine.speaker)?copy(residentsOf(world).find(r=>r.id===talkLine.speaker)!.name,languageMode):world.town?.people[talkLine.speaker]?.name)}</b>{socialLineText(talkLine,languageMode)}</div>}
+                <div className="rpg-map-container" data-earth-driving={roadMounted||undefined}>{!spectating&&!world.creative&&<button className="rpg-season-badge" onClick={()=>setDetail('town')}>{copy(SEASONS[calendar(world).season],languageMode)} {calendar(world).date} · {trans('暮らし',languageMode)}</button>}{incomingRequest&&!me.life?.indoors&&<button className="rpg-social-invite" onClick={()=>openDetail('social')}>{incomingRequest.kind==='cohabit'?'同居のお誘い':'結婚のお申し込み'}</button>}{talkLine&&<div className="rpg-social-bubble" aria-live="polite"><b>{talkLine.speaker==='player'?'あなた':world.players[talkLine.speaker]?.hero?.name||world.players[talkLine.speaker]?.name||(residentsOf(world).find(r=>r.id===talkLine.speaker)?copy(residentsOf(world).find(r=>r.id===talkLine.speaker)!.name,languageMode):world.town?.people[talkLine.speaker]?.name)}</b>{socialLineText(talkLine,languageMode)}</div>}
                   {world.creative&&world.creativeScenario?.rules.allowFlight!==false&&!spectating&&!overview&&!me.life?.indoors&&world.roadVehicle?.riderId!==me.id&&<div className="rpg-season-badge rpg-creative-controls">
                     <button type="button" aria-pressed={!!me.creativeFlight} disabled={!latest.current.active}
                       {...multiTouchAction(()=>{destination.current=null;walkingRoute.current=[];room.current?.send({type:'voxel-creative-flight'});})}>
@@ -1015,8 +1036,10 @@ export default function RpgOnline({
                     </button>
                     <span>{viewedWorld?.dimensionId?realmName(viewedWorld.dimensionId,languageMode):trans(watched?.position3D&&!legacyRegion(watched.position3D.x,watched.position3D.z)?LANDSCAPE_BIOME_NAMES[landscapeEnvironment(world.seed,watched.position3D.x,watched.position3D.z).biome]:biomeAt(watched?.x??me.x,watched?.y??me.y).name,languageMode)}</span>
                   </div>
+                  {!spectating&&roadMounted&&<RoadPedals key={prefs.mapView} languageMode={languageMode} hold={holdRoadPedal}
+                    disabled={!active||interactionBlocked||courseIntro||settingsOpen||cityOpen||farmOpen||lifeOpen||!!detail||!!residentTarget||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog}/>}
                   {!spectating && <div className="rpg-map-bottom">
-                    <div className="rpg-movement-controls">{prefs.mapView==='3D'&&!overview&&<div className="rpg-turn-controls"><button aria-label="↶" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing-1))}>↶</button><span>{["N","E","S","W"][Math.round(facing)%4]}</span><button aria-label="↷" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing+1))}>↷</button></div>}<span className="rpg-desktop-hint">WASD / 矢印キーで移動 · E 調べる{world.gameMode==='COOP'&&!world.creativeScenario&&L(' · C Code Lab · Enter チャット',' · C Code Lab · Enter chat',' · C Code Lab · Enter チャット')}{me.creativeFlight&&L(' · Shift+C 下降',' · Shift+C Descend',' · Shift+C かこう')}</span><TouchPad driveInput={prefs.mapView==='3D'&&!overview&&world.roadVehicle?.riderId===me.id?setDriveTouch:undefined} flight={!!me.creativeFlight} disabled={courseIntro||!!residentTarget||settingsOpen||cityOpen||farmOpen||!active||interactionBlocked||!!fishing.result||!!detail||lifeOpen||!!me.life?.indoors||!!me.life?.work||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog} onMove={move} languageMode={languageMode}/></div>
+                    <div className="rpg-movement-controls">{prefs.mapView==='3D'&&!overview&&<div className="rpg-turn-controls"><button aria-label="↶" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing-1))}>↶</button><span>{["N","E","S","W"][Math.round(facing)%4]}</span><button aria-label="↷" disabled={!latest.current.active} {...multiTouchAction(()=>turn(facing+1))}>↷</button></div>}<span className="rpg-desktop-hint">WASD / 矢印キーで移動 · E 調べる{world.gameMode==='COOP'&&!world.creativeScenario&&L(' · C Code Lab · Enter チャット',' · C Code Lab · Enter chat',' · C Code Lab · Enter チャット')}{me.creativeFlight&&L(' · Shift+C 下降',' · Shift+C Descend',' · Shift+C かこう')}</span><TouchPad driveInput={roadMounted?setDriveTouch:undefined} flight={!!me.creativeFlight} disabled={courseIntro||!!residentTarget||settingsOpen||cityOpen||farmOpen||!active||interactionBlocked||!!fishing.result||!!detail||lifeOpen||!!me.life?.indoors||!!me.life?.work||!!storySiteId||!!roamingNpcSiteId||hasActivityDialog} onMove={move} languageMode={languageMode}/></div>
                     <div className="rpg-map-actions">
                      {!overview&&room.current?.isLocalRoadVehicleWorld()&&<RoadVehicleDock world={world} player={me} languageMode={languageMode} disabled={!latest.current.active||hasActivityDialog} send={command=>{destination.current=null;walkingRoute.current=[];return room.current?.roadVehicleCommand(command)??false;}}/>}
                     {!dimension&&LANDMARKS.some(l=>Math.hypot(l.x-(me.position3D?.x??me.x),l.z-(me.position3D?.z??me.y))<Math.max(l.width,l.depth)/2+6)&&<button className="rpg-landmark-action" {...multiTouchAction(()=>room.current?.send({type:'voxel-landmark'}))}>🧭 {trans('調べる',languageMode)}</button>}

@@ -1,7 +1,7 @@
 import type {World} from '../engine';
 import {earthLoaded} from './atlasRuntime';
 import {bodyClear,floorAt,voxelWorldReady,voxelWater} from '../voxel';
-import {EARTH_COUPE_DIMENSIONS} from './roadVehicleDimensions';
+import {EARTH_BUGGY_DIMENSIONS,EARTH_COUPE_DIMENSIONS} from './roadVehicleDimensions';
 
 export type RoadCarPart={x:number;y:number;z:number;width:number;height:number;depth:number;color:string};
 const part=(x:number,y:number,z:number,width:number,height:number,depth:number,color:string):RoadCarPart=>({x,y,z,width,height,depth,color});
@@ -49,10 +49,11 @@ export function roadCarAngle(heading:number){return heading*Math.PI/2;}
  * one-cell boarding anchor overlaps it. Never move, save or retarget input. */
 export function roadCarParkedStand(w:World,id:string,point:{x:number;y:number;z:number}){
  const car=visibleRoadCar(w);
- if(!car||car.kind==='buggy'||car.ownerId!==id||car.riderId||Math.abs(car.y-point.y)>.24||
+ if(!car||car.ownerId!==id||car.riderId||Math.abs(car.y-point.y)>.24||
    Math.floor(car.x)!==Math.floor(point.x)||Math.floor(car.z)!==Math.floor(point.z))return undefined;
  const yaw=roadCarAngle(car.yaw??car.heading),forward={x:Math.sin(yaw),z:-Math.cos(yaw)},right={x:Math.cos(yaw),z:Math.sin(yaw)};
- const side=EARTH_COUPE_DIMENSIONS.width/2+.41,end=EARTH_COUPE_DIMENSIONS.length/2+.41;
+ const dimensions=car.kind==='buggy'?EARTH_BUGGY_DIMENSIONS:EARTH_COUPE_DIMENSIONS;
+ const side=dimensions.width/2+.41,end=dimensions.length/2+.41;
  for(const [axis,delta] of [[right,-side],[right,side],[forward,-end],[forward,end]] as const){
   const x=car.x+axis.x*delta,z=car.z+axis.z*delta,ix=Math.floor(x),iz=Math.floor(z);
   if(!voxelWorldReady(w,x,z)||floorAt(w,ix,iz,car.y,car.y)!==car.y||

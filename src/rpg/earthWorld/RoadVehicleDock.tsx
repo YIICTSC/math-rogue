@@ -1,4 +1,4 @@
-import React,{useRef,useSyncExternalStore} from 'react';
+import React,{useSyncExternalStore} from 'react';
 import type {LanguageMode} from '../../types';
 import type {Adventurer,World} from '../engine';
 import {sandboxText} from '../MachineryInspector';
@@ -11,9 +11,8 @@ function RoadSpeedometer({world,car,languageMode}:{world:World;car:RoadVehicleSt
  const speed=useSyncExternalStore(source.subscribe,source.read,()=>0);
  const L=(ja:string,en:string,hi:string)=>sandboxText(languageMode,ja,en,hi);
  const abs=Math.abs(speed),direction=speed<0?L('後退','Reverse','こうたい'):speed===0?L('停止','Stopped','ていし'):L('前進','Forward','ぜんしん');
- const buggy=roadVehicleKind(car)==='buggy';
  const max=Math.round(roadVehicleForwardLimit(world,car,roadVehicleKind(car))*ROAD_METRES_PER_SECOND_TO_KMH);
- const road=buggy?L('バギー','Buggy','バギー'):max===120?L('高速道路','Motorway','こうそくどうろ'):L('一般道路','Local road','いっぱんどうろ');
+ const road=max<60?L('未舗装','Off-road','みほそう'):max===120?L('高速道路','Motorway','こうそくどうろ'):L('一般道路','Local road','いっぱんどうろ');
  const compass=['N','E','S','W'][car.heading];
  return <div className="earth-road-speed" role="meter" aria-label={L('自動車の速度','Car speed','くるまの はやさ')}
    aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(abs,max)} aria-valuetext={abs+' km/h · '+direction+' · '+road+' · '+max+' km/h'}
@@ -31,30 +30,6 @@ function RoadSpeedometer({world,car,languageMode}:{world:World;car:RoadVehicleSt
   </div>
  </div>;
 }
-function BuggyBrake({label,disabled,send}:{label:string;disabled?:boolean;send:(command:RoadVehicleCommand)=>boolean}){
- const pointer=useRef<number|null>(null),key=useRef(false);
- const releasePointer=(event:React.PointerEvent<HTMLButtonElement>)=>{
-  if(pointer.current!==event.pointerId)return;
-  pointer.current=null;
-  if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
-  if(!key.current)send('brake-release');
- };
- return <button type="button" data-testid="earth-buggy-brake" style={{touchAction:'none',minHeight:44}} disabled={disabled}
-   onPointerDown={event=>{
-    if(event.button!==0||pointer.current!==null||!send('brake-hold'))return;
-    pointer.current=event.pointerId;event.currentTarget.setPointerCapture(event.pointerId);
-   }} onPointerUp={releasePointer} onPointerCancel={releasePointer} onLostPointerCapture={releasePointer}
-   onKeyDown={event=>{
-    if(event.key!==' '&&event.key!=='Enter')return;
-    event.preventDefault();event.stopPropagation();
-    if(!event.repeat)key.current=send('brake-hold');
-   }} onKeyUp={event=>{
-    if(event.key!==' '&&event.key!=='Enter')return;
-    event.preventDefault();event.stopPropagation();key.current=false;
-    if(pointer.current===null)send('brake-release');
-   }} onBlur={()=>{key.current=false;if(pointer.current===null)send('brake-release');}}
-   onClick={event=>{if(event.detail===0&&send('brake-hold'))send('brake-release');}}>{label}</button>;
-}
 export default function RoadVehicleDock({world,player,languageMode,disabled,send}:{world:World;player:Adventurer;languageMode?:LanguageMode;disabled?:boolean;send:(command:RoadVehicleCommand)=>boolean}){
  const L=(ja:string,en:string,hi:string)=>sandboxText(languageMode,ja,en,hi);
  const car=world.roadVehicle,riding=car?.riderId===player.id,buggy=car&&roadVehicleKind(car)==='buggy';
@@ -65,7 +40,6 @@ export default function RoadVehicleDock({world,player,languageMode,disabled,send
      <button data-testid="earth-place-buggy" disabled={disabled||!canPlaceLocalRoadVehicle(world,player,'buggy')} onClick={()=>send('place-buggy')}>{L('バギーを出す','Place buggy','バギーをだす')}</button>
    </>:riding?<>
      <RoadSpeedometer world={world} car={car} languageMode={languageMode}/>
-     {buggy&&<BuggyBrake label={L('急停止','Quick stop','きゅうていし')} disabled={disabled} send={send}/>}
      <button disabled={disabled} onClick={()=>send('exit')}>{buggy?L('バギーを降りる','Exit buggy','バギーをおりる'):L('自動車を降りる','Exit car','じどうしゃをおりる')}</button>
      <button disabled={disabled} onClick={()=>send('abort')}>{L('運転を中止','End drive','うんてんをちゅうし')}</button>
      <span className="rpg-road-key-hint">{L('W/S 加速・後退 · A/D 旋回 · Space ブレーキ','W/S drive · A/D steer · Space brake','W/S くるまをうごかす · A/D まがる · Space ブレーキ')}</span>

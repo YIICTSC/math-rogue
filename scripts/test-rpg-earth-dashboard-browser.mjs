@@ -50,10 +50,9 @@ try {
     await page.clock.pauseAt(await page.evaluate(()=>Date.now()+180));
     const touch=variant==='desktop'?null:await page.context().newCDPSession(page);
     if(touch){
-      const b=await page.getByRole('button',{name:'バーチャルスティック'}).boundingBox();
-      const x=b.x+b.width/2,y=b.y+b.height/2;
-      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
-      await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:b.y-8}]});
+      const gas=page.getByTestId('earth-road-pedal-accelerator');
+      const b=await gas.boundingBox();assert(b&&await visibleControl(gas),'right-side accelerator is visible');
+      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});
     }else await page.keyboard.down('w');
     await step(1550,60,60);assert(await x()<48);
     if(out)await page.screenshot({path:join(out,'road-dashboard-local-'+variant+'.png')});
