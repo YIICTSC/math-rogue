@@ -61,13 +61,13 @@ assert.equal(p.surfaces.children.length,0);
 p.dispose();
 console.log('PASS My Home decor: 32/64 copies, legacy/island separation and rollback; wall/floor geometry and fabric accents');
 
-assert.equal(m.homeFinishesFor('wall').length,86);
-assert.equal(m.homeFinishesFor('floor').length,86);
-assert.equal(new Set(m.HOME_FINISHES.map(x=>x.id)).size,172);
-const originalHash=createHash('sha256').update(JSON.stringify(m.HOME_FINISHES.slice(0,144).map(({id,target,name,theme,pixels})=>[id,target,name,theme,pixels()]))).digest('hex');
-assert.equal(originalHash,'cbb8711d88860c2b458619c10b2d28de7cd5c36ea74dca91233d3269f9f3e441','original 144 IDs/labels/theme/order/texture must remain exact');
+assert.equal(m.homeFinishesFor('wall').length,100);
+assert.equal(m.homeFinishesFor('floor').length,100);
+assert.equal(new Set(m.HOME_FINISHES.map(x=>x.id)).size,200);
+const originalHash=createHash('sha256').update(JSON.stringify(m.HOME_FINISHES.slice(0,172).map(({id,target,name,theme,pixels})=>[id,target,name,theme,pixels()]))).digest('hex');
+assert.equal(originalHash,'3f83f14835a79274d121d8d61250853339f0773dad02f71362be7d3c249c7dc5','original 172 IDs/labels/theme/order/texture must remain exact');
 const shapes=new Set();
-const newRows=m.HOME_FINISHES.slice(144);
+const newRows=m.HOME_FINISHES.slice(172);
 assert.equal(newRows.length,28);
 for(const t of ['wall','floor']){
  assert.equal(newRows.filter(x=>x.target===t).length,14);
@@ -105,7 +105,7 @@ for(const row of m.HOME_FINISHES){
  shapes.add([...pixels].map(c=>{if(!order.has(c))order.set(c,order.size);return order.get(c);}).join(''));
 }
 formal.dispose();
-assert.equal(shapes.size,172,'No color-only variants');
+assert.equal(shapes.size,200,'No color-only variants');
 assert.equal(new Set(m.HOME_FINISHES.map(x=>x.theme[0])).size,14);
 data.setItem(key,removed.record.raw);
 const fresh=m.loadHomeDesigns(data,id);
@@ -120,4 +120,4 @@ assert.equal(style.code,'preset-applied');
 assert.deepEqual(m.loadHomeDesigns(data,id).designs,{wall:m.homeFinish('paper-lattice').pixels(),fabric:b});
 assert.equal(m.updateHomeDesigns(data,id,fresh.raw,{kind:'preset',target:'floor',id:'tatami-weave'}).code,'stale');
 assert.equal(data.getItem(editor),r2);
-console.log('PASS 86 walls + 86 floors across 14 themes, no palette-only variants, reload, legacy design, stale-tab, and quota protection');
+console.log('PASS 100 walls + 100 floors across 14 themes, no palette-only variants, reload, legacy design, stale-tab, and quota protection');

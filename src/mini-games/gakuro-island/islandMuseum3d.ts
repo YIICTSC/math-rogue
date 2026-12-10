@@ -1,4 +1,5 @@
-import {FOSSIL_HIGH_SHELF,FOSSIL_TOP_SHELF,fossilShelfPose} from './islandFossilShelfTiers';
+import {hasFossilShowcase} from './museumLayout';
+import {fossilStandTiers,fossilShelfPose} from './islandFossilShelfTiers';
 import {insectCaseScale} from './islandOriginalInsectModels';
 import {createIslandIndoorAvatar,type IndoorAppearanceOwner} from './islandIndoorAvatar';
 import * as T from 'three';
@@ -193,7 +194,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
   if(kind==='fossil'){
    const specimenBase=furniture?.isObject3D ? .453 : .42;
    for(const station of stations)if(station.ids.length>3){
-    const tiers=station.ids.length>6?[FOSSIL_HIGH_SHELF,FOSSIL_TOP_SHELF]:[FOSSIL_HIGH_SHELF];
+    const tiers=fossilStandTiers(station.ids.length,hasFossilShowcase(station.id));
     let feetY=furniture?.isObject3D ? .433 : .336;
     for(const tier of tiers){
      const deckY=specimenBase+tier.top-tier.thickness*.5;
@@ -209,7 +210,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
     if(!donations.has(id))return;
     const specimen=await fetchModel(id).catch(()=>null);if(!specimen||ended)return;
     const size=new T.Box3().setFromObject(specimen).getSize(new T.Vector3());
-    const pose=fossilShelfPose(s.ids.length,index);
+    const pose=fossilShelfPose(s.ids.length,index,hasFossilShowcase(s.id));
     const sizeLimit=pose.uniformLimit===null ? .57/Math.max(size.x,size.z,.001)
       :pose.uniformLimit/Math.max(size.x,size.y,size.z,.001);
     specimen.scale.setScalar(Math.min(1,sizeLimit));

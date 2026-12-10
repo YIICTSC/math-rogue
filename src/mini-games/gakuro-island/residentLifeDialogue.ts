@@ -1,3 +1,4 @@
+import {residentSeasonalLine} from './residentSeasonalLines';
 import {ISLAND_RESIDENT_WAVE_EIGHT,islandWaveEightReadSubject} from './islandResidentWaveEight';
 import {ISLAND_RESIDENT_WAVE_SEVEN} from './islandResidentWaveSeven';
 import {ISLAND_RESIDENT_WAVE_SIX,islandWaveSixReadSubject} from './islandResidentWaveSix';
@@ -170,7 +171,7 @@ export function islandResidentLifeDialogue(seed:string,id:string,context:Residen
   const dayVariant=(context.day+personality)%2;
   const phaseOffset=context.time==='morning'||context.time==='evening'?0:1;
   const topic=topics[id as ResidentId][(dayVariant+phaseOffset)%2];
-  const scene=residentDailyScene(seed,id as ResidentId,context);
+  const scene=residentDailyScene(seed,id as ResidentId,context)??residentSeasonalLine(seed,id,context);
   const parts=[times[context.time],seasons[context.season][dayVariant],weather[context.weather][dayVariant],moods[context.mood]];
   const all=[...parts,scene??topic];
   const text=(index:0|1|2)=>all.map(part=>part[index]).join(index===2?' ':'');

@@ -1,3 +1,4 @@
+import {FOSSIL_WAVE13_OBSERVATIONS} from './islandFossilWave13Cards';
 import {FOSSIL_WAVE12_OBSERVATIONS} from './islandFossilWave12Cards';
 import {FOSSIL_WAVE11_OBSERVATIONS} from './islandFossilWave11Cards';
 import {FOSSIL_WAVE10_OBSERVATIONS} from './islandFossilWave10Cards';
@@ -67,6 +68,18 @@ const CARDS={
  islandCruciferBug:[["背で交わる黒い帯","Dark bands crossing on the back","せなかで まじわる くろい おび"],["上から見ると、角ばった背で黒い模様が交差している。","From above, find the dark bands crossing its angular back.","うえから、せなかで くろい もようが まじわる ところを さがそう。"]],
  islandFeatherwing:[["羽毛のような縁の細い翅","Narrow wings with featherlike fringes","けの ような ふちの ほそい はね"],["拡大した標本で、薄い翅の縁に並ぶ細い毛を探そう。","In this enlarged model, look for fine fringes around the narrow wings.","おおきくした もけいで、はねの ふちの ほそい けを みよう。"]],
  islandSapBeetle:[["短い翅の丸い模様と露出した腹端","Round wing-cover marks and exposed abdomen tip","まるい もようと みえる おなかの さき"],["短い翅にある四つの点と、その後ろの腹の節を見分けよう。","Find the four marks on the short covers and the abdominal tip behind them.","みじかい はねの よっつの てんと、うしろの おなかの ふしを みよう。"]],
+ islandDivingBeetle:[["流線形の背と幅広い後ろ脚","Streamlined back and broad hind paddles","すべすべの せと はばひろい うしろあし"],["細くなる胴の両側で、オールに似た後ろ脚を探そう。","Look for the oarlike hind paddles on both sides of the tapered body.","ほそくなる からだの りょうがわで、オールに にた あしを さがそう。"]],
+ islandMosquitoLarva:[["水面から垂れた曲がる胴","Wriggling body hanging from the surface","すいめんから たれた まがる どう"],["水面を表す輪の下で、体の節がどちらへ曲がっているか見よう。","Below the surface ring, follow the curved chain of body segments.","すいめんの わの したで、からだの ふしが まがる むきを みよう。"]],
+ islandTumblingBeetle:[["丸い背ととがったお腹の先","Rounded back and pointed abdomen tip","まるい せと とがった おなかの さき"],["横から、丸く高い背と後ろに伸びる細い先を見比べよう。","From the side, contrast the rounded humped back with the narrow pointed tip.","よこから まるい せと、うしろの とがった さきを くらべよう。"]],
+ islandHandmaidenMoth:[["細い暗い翅の透ける窓","Pale windows in narrow dark wings","ほそく くらい はねの すける まど"],["細長い翅の明るい窓を見つけ、背中の帯と見比べよう。","Find the pale windows on the narrow wings and compare them with the body's bands.","ほそい はねの まどと、からだの おびを くらべよう。"]],
+ islandCaseLeafBeetle:[["円筒形の胴と丸く切れた背の端","Cylindrical body and rounded back edge","つつがたの どうと まるい せの はし"],["正面と横から、頭が円筒形の体の陰に隠れる様子を見よう。","See from the front and side how the head tucks under the cylindrical body.","まえと よこから、つつの かげに かくれる あたまを みよう。"]],
+ islandBarkBeetle:[["丸い頭の覆いと木の下の道","Rounded head shield and a tunnel in bark","まるい あたまの おおいと きの したの みち"],["小さな虫の隣で、樹皮に刻んだ枝分かれの道を探そう。","Beside the tiny beetle, find the branching tunnel under the bark.","ちいさな むしの そばで、きの かわの えだわかれした みちを さがそう。"]],
+ islandGiantWaterBug:[["幅広い体と大きな鎌形の前脚","Wide body and large grasping forelegs","はばひろい からだと おおきな まえあし"],["広い背の両側で、前脚が内側へ折れ曲がる形を見よう。","Look for the forelegs curving inwards on either side of the broad back.","ひろい せの りょうがわで、まえあしが うちへ まがる かたちを みよう。"]],
+ islandPygmyBoatman:[["小さな平たい背の細い波模様","Fine wavy stripes on a small flat back","ちいさな せなかの ほそい なみもよう"],["上から背中の波模様を見て、左右の細い泳ぎ脚を探そう。","Find the wavy lines from above and the fine swimming legs on either side.","うえから なみもようを みて、よこの ほそい およぎあしを さがそう。"]],
+ islandGreenBottle:[["金属色のお腹と大きな赤い目","Metallic abdomen and large reddish eyes","きらきらの おなかと おおきな あかい め"],["翅の下の光るお腹と、頭の両側を覆う丸い目を見分けよう。","Distinguish the shiny abdomen under the wings from the rounded eyes covering the sides of the head.","はねの したの ひかる おなかと、あたまの よこの めを みわけよう。"]],
+ islandChalcidWasp:[["丸く太い後脚のもも","Rounded thick hind thighs","まるく ふとい うしろあしの もも"],["お腹の脇にある太いももを、細い前脚と見比べよう。","Compare the thick thighs beside its abdomen with the thin forelegs.","おなかの よこの ふとい ももと、ほそい まえあしを くらべよう。"]],
+ islandHorntail:[["くびれのない胴と尾の角","Straight waist and a pointed tail horn","くびれの ない どうと おの つの"],["細い腰のハチと比べて、まっすぐな胴と尾の先を見よう。","Compare its straight body and pointed tail with wasps that have narrow waists.","ほそい こしの ハチと くらべ、まっすぐな どうと おを みよう。"]],
+ islandCicadaMothLarva:[["白い綿毛とその下の小さな体","White tufts and the small body beneath","しろい わたげと そのしたの からだ"],["白い綿毛の下に隠れた体と、横へ伸びる細い毛を探そう。","Find the body beneath the pale tufts and the slender hairs spreading sideways.","しろい わたげの したの からだと、よこに のびた けを さがそう。"]],
  ...FISH_WAVE9_OBSERVATIONS,
  ...FISH_WAVE10_OBSERVATIONS,
  ...FISH_WAVE11_OBSERVATIONS,
@@ -81,6 +94,7 @@ const CARDS={
  ...FOSSIL_WAVE10_OBSERVATIONS,
  ...FOSSIL_WAVE11_OBSERVATIONS,
  ...FOSSIL_WAVE12_OBSERVATIONS,
+ ...FOSSIL_WAVE13_OBSERVATIONS,
  "fossil-ammonite":[["渦巻きの殻","A spiral shell","うずまきの から"],["殻の中心から外へ線をたどろう。","Trace the shell from its center outwards.","からの まんなかから そとへ、せんを たどろう。"]],
  "fossil-trilobite":[["横に並ぶ節","Crosswise segments","よこに ならぶ ふし"],["背の中央と左右に分かれた形も比べてみよう。","Compare the middle of its back with the shapes on the two sides.","せなかの まんなかと、ひだりと みぎの かたちを くらべよう。"]],
  "fossil-shark-tooth":[["とがった歯の先","The pointed tip of a tooth","とがった はの さき"],["先と根元の幅を比べてみよう。","Compare the width at the tip and at the base.","さきと ねもとの はばを くらべよう。"]],

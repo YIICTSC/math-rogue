@@ -1,4 +1,4 @@
-import type {FossilId,FossilWaveSevenId,FossilWaveEightId,FossilWaveNineId,FossilWaveTenId,FossilWaveElevenId,FossilWaveTwelveId} from './fossilCatalog';
+import type {FossilId,FossilWaveSevenId,FossilWaveEightId,FossilWaveNineId,FossilWaveTenId,FossilWaveElevenId,FossilWaveTwelveId,FossilWaveThirteenId} from './fossilCatalog';
 import type {IslandPoint} from './engine';
 
 export const MUSEUM_ENTRY={x:4,z:6};
@@ -10,7 +10,13 @@ const fossilSlots={
  // Rear cases and staggered middle aisles keep old cases and the entrance intact.
  'fossil-petrified-wood':[1.6,1.1],'fossil-egg-fragment':[4,1.1],'fossil-echinoid':[6,1.5],
  'fossil-eurypterid':[2.4,3.1],'fossil-dragonfly-wing':[5.2,3.1],'fossil-gastropod':[4,2.7],
-} as const satisfies Record<Exclude<FossilId,FossilWaveSevenId|FossilWaveEightId|FossilWaveNineId|FossilWaveTenId|FossilWaveElevenId|FossilWaveTwelveId>,readonly [number,number]>;
+} as const satisfies Record<Exclude<FossilId,FossilWaveSevenId|FossilWaveEightId|FossilWaveNineId|FossilWaveTenId|FossilWaveElevenId|FossilWaveTwelveId|FossilWaveThirteenId>,readonly [number,number]>;
+// The original single plinths keep their visible specimen at its exact former pose.
+export const MUSEUM_FOSSIL_SHOWCASE={
+ 'fossil-fish-imprint':['fossil-acanthodian-spine','fossil-conulariid','fossil-shell-drill-hole'],
+ 'fossil-dinosaur-track':['fossil-bisaccate-pollen','fossil-jellyfish-imprint','fossil-radiolarian-test'],
+} as const satisfies Partial<Record<keyof typeof fossilSlots,readonly FossilWaveThirteenId[]>>;
+export const hasFossilShowcase=(id:string):id is keyof typeof MUSEUM_FOSSIL_SHOWCASE=>Object.hasOwn(MUSEUM_FOSSIL_SHOWCASE,id);
 export const MUSEUM_SLOTS=(Object.keys(fossilSlots) as (keyof typeof fossilSlots)[]).map(id=>({id,x:fossilSlots[id][0],z:fossilSlots[id][1]}));
 // The two compact trays share the entrance sight line, not a narrow middle aisle.
 export const MUSEUM_FOSSIL_TRAYS=[

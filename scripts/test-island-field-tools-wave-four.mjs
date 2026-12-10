@@ -1,11 +1,24 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
+import {mkdtemp,rm,writeFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 const names=['engine','home','islandFieldToolCatalog','islandFieldSurveyWaveFour','islandItemModel3d','residentMail','flowerGardenData','flowerGardenActions','islandFestivalEvents','orchardActions','orchardData','islandLibraryActions','IslandFieldReadingsWaveFour'];
 const {outputFiles:[file]}=await build({stdin:{contents:[
  ...names.map(n=>`export * from './src/mini-games/gakuro-island/${n}'`),
- "export {createElement} from 'react';export {renderToStaticMarkup} from 'react-dom/server.browser';",
-].join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node',jsx:'automatic'});
-const m=await import('data:text/javascript;base64,'+Buffer.from(file.text).toString('base64'));
+ "export {createElement} from 'react';export {renderToStaticMarkup} from 'react-dom/server';",
+].join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'cjs',platform:'node',jsx:'automatic'});
+// Keep this test runnable after the next catalog wave and on Node 24.
+const dir=await mkdtemp(join(tmpdir(),'island-field-tools-wave4-'));
+const path=join(dir,'fixture.cjs');
+let m;
+try{
+ await writeFile(path,file.contents);
+ m=createRequire(import.meta.url)(path);
+}finally{
+ await rm(dir,{recursive:true,force:true});
+}
 const travel=(s,days)=>({...s,clockMinutes:s.clockMinutes+days*1440}),day=s=>m.getConditions(s).day;
 const resume=s=>{const saved=m.readIslandSave(m.writeIslandSave(s));assert(saved);return saved;};
 let state=m.createIsland({seed:'ribbon-river',name:'Island',playerName:'Tester',mode:'real'},new Date(2026,11,5,11).valueOf());
@@ -13,7 +26,7 @@ const world=m.getIslandForState(state),hall=world.entities.find(e=>e.id==='hall'
 const hallTile=world.tiles.find(t=>m.canWalk(world,t)&&Math.abs(t.x-hall.x)+Math.abs(t.z-hall.z)===1);
 assert(hallTile);
 const ids=Object.keys(m.FIELD_TOOL_WAVE_FOUR),old=m.FIELD_TOOL_IDS.slice(0,17);
-assert.equal(ids.length,6); assert.deepEqual(m.FIELD_TOOL_IDS,[...old,...ids]);
+assert.equal(ids.length,6); assert.deepEqual(m.FIELD_TOOL_IDS.slice(0,old.length+ids.length),[...old,...ids]);
 assert.equal(m.craftItem(state,ids[0]).code,'need-hall');
 state={...state,position:{x:hallTile.x,z:hallTile.z}};
 assert.equal(m.craftItem(state,ids[0]).code,'not-enough-materials');

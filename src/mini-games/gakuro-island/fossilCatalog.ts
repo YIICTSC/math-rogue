@@ -55,6 +55,12 @@ export const FOSSIL_CATALOG={
   'fossil-edrioasteroid':{names:['エドリオアステロイドの化石','Edrioasteroid fossil','エドリオアステロイドの かせき'],price:122,color:'#c5a181'},
   'fossil-scolecodont':{names:['海のゴカイのあごの化石','Scolecodont jaw model','うみの ゴカイの あごの かせき'],price:116,color:'#7e5b47'},
   'fossil-charophyte-gyrogonite':{names:['シャジクモ類のらせん化石','Charophyte gyrogonite model','シャジクモの なかまの らせんの かせき'],price:118,color:'#c7b78e'},
+  'fossil-acanthodian-spine':{names:['古代魚のひれのトゲ','Acanthodian fin-spine fossil','こだいぎょの ひれの トゲ'],price:117,color:'#c7a87b'},
+  'fossil-conulariid':{names:['コヌラリアの化石','Conulariid fossil','コヌラリアの かせき'],price:115,color:'#b99c82'},
+  'fossil-shell-drill-hole':{names:['穴をあけられた貝殻の化石','Fossil shell drill-hole trace','あなを あけられた かいがらの かせき'],price:112,color:'#c89972'},
+  'fossil-bisaccate-pollen':{names:['空気の袋を持つ花粉の化石','Bisaccate pollen model','くうきの ふくろを もつ かふんの かせき'],price:119,color:'#d4bb83'},
+  'fossil-jellyfish-imprint':{names:['クラゲの跡の化石','Fossil jellyfish imprint','クラゲの あとの かせき'],price:144,color:'#aa927c'},
+  'fossil-radiolarian-test':{names:['放散虫の骨格化石','Radiolarian skeleton model','ほうさんちゅうの ほねぐみの かせき'],price:123,color:'#d8c4a2'},
 } as const;
 export type FossilId=keyof typeof FOSSIL_CATALOG;
 export const FOSSIL_IDS=Object.keys(FOSSIL_CATALOG) as FossilId[];
@@ -70,3 +76,5 @@ export const FOSSIL_WAVE_ELEVEN_IDS=['fossil-hyolith','fossil-glass-sponge','fos
 export type FossilWaveElevenId=typeof FOSSIL_WAVE_ELEVEN_IDS[number];
 export const FOSSIL_WAVE_TWELVE_IDS=['fossil-chiton-valves','fossil-horseshoe-crab','fossil-leaf-mine','fossil-edrioasteroid','fossil-scolecodont','fossil-charophyte-gyrogonite'] as const satisfies readonly FossilId[];
 export type FossilWaveTwelveId=typeof FOSSIL_WAVE_TWELVE_IDS[number];
+export const FOSSIL_WAVE_THIRTEEN_IDS=['fossil-acanthodian-spine','fossil-conulariid','fossil-shell-drill-hole','fossil-bisaccate-pollen','fossil-jellyfish-imprint','fossil-radiolarian-test'] as const satisfies readonly FossilId[];
+export type FossilWaveThirteenId=typeof FOSSIL_WAVE_THIRTEEN_IDS[number];

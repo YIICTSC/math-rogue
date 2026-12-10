@@ -1,7 +1,8 @@
 import {useState} from 'react';
 import {getConditions,islandHomeEntrance,type IslandPoint,type IslandState,type IslandWorld} from './engine';
-import {FIELD_TOOLS,FIELD_TOOL_IDS,FIELD_TOOL_WAVE_TWO,FIELD_TOOL_WAVE_THREE,FIELD_TOOL_WAVE_FOUR,type FieldToolId} from './islandFieldToolCatalog';
+import {FIELD_TOOLS,FIELD_TOOL_IDS,FIELD_TOOL_WAVE_TWO,FIELD_TOOL_WAVE_THREE,FIELD_TOOL_WAVE_FOUR,FIELD_TOOL_WAVE_FIVE,type FieldToolId} from './islandFieldToolCatalog';
 import {IslandFieldReadingsWaveThree} from './IslandFieldReadingsWaveThree';
+import {IslandFieldReadingsWaveFive} from './IslandFieldReadingsWaveFive';
 import {IslandFieldReadingsWaveFour} from './IslandFieldReadingsWaveFour';
 import {IslandFieldReadingsWaveTwo} from './IslandFieldReadingsWaveTwo';
 import {compassLeg,minutesToMidnight,nextWeatherReading,probeShore,probeSoil,surveyBetween} from './islandFieldTools';
@@ -35,6 +36,7 @@ export function IslandFieldToolPanel({state,world,lang,marker,setMarker,itemName
   <strong>{L('島の調査道具','Island field tools','しまの ちょうさ どうぐ')}</strong>
   <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:6}}>{tools.map(tool=><button type="button" key={tool} data-field-tool={tool} style={{minHeight:44}} aria-expanded={id===tool} onClick={()=>setSelected(id===tool?null:tool)}>{FIELD_TOOLS[tool].names[lang]}</button>)}</div>
   {id&&<div data-field-reading={id} aria-live="polite">
+   {Object.hasOwn(FIELD_TOOL_WAVE_FIVE,id)&&<IslandFieldReadingsWaveFive key={id} id={id as keyof typeof FIELD_TOOL_WAVE_FIVE} state={state} lang={lang} itemName={itemName}/>}
    {Object.hasOwn(FIELD_TOOL_WAVE_FOUR,id)&&<IslandFieldReadingsWaveFour key={id} id={id as keyof typeof FIELD_TOOL_WAVE_FOUR} state={state} lang={lang} itemName={itemName}/>}
    {Object.hasOwn(FIELD_TOOL_WAVE_THREE,id)&&<IslandFieldReadingsWaveThree key={id} id={id as keyof typeof FIELD_TOOL_WAVE_THREE} state={state} lang={lang} directions={dirs} itemName={itemName}/>}
    {Object.hasOwn(FIELD_TOOL_WAVE_TWO,id)&&<IslandFieldReadingsWaveTwo key={id} id={id as keyof typeof FIELD_TOOL_WAVE_TWO} state={state} world={world} lang={lang} directions={dirs} itemName={itemName}/>}

@@ -884,6 +884,196 @@ export const HOME_FINISHES:readonly HomeFinish[]=Object.freeze([
   if(b>=8&&b<=13&&Math.abs(a-m+(b-8)*.64)<.62)return '5';
   return a===0||b===0?'2':'0';
  }),
+ // Wave 11: the 100-per-category milestone, one distinct crafted motif per theme and surface.
+ W('ink-stamp-scroll',0,['朱印の掛け軸壁','Vermilion stamp scroll wall','しゅいんの かけじくかべ'],(x,y)=>{
+  const a=x%16,b=y%16;if((b===3||b===13)&&a>=3&&a<=12||a===7&&b<3)return '0';
+  if(a<4||a>11||b<4||b>12)return '7';
+  if(a>=8&&a<=10&&b>=9&&b<=11)return b===10&&a===9?'7':'1';
+  return a===6&&b>=5&&b<=10||a===5&&b%3===0?'0':'3';
+ }),
+ W('felt-reindeer-border',1,['北欧フェルトのトナカイ壁','Nordic felt reindeer wall','ほくおうフェルトの トナカイかべ'],(x,y)=>{
+  const a=x%16,b=y%16;
+  if(b===3&&(a===4||a===7)||b===4&&a>=5&&a<=7||b>=5&&b<=7&&a>=4&&a<=6)return '2';
+  if(b>=7&&b<=10&&a>=5&&a<=12||b>=10&&b<=12&&(a===6||a===11))return '6';
+  return a===2&&b===4||a===13&&b===8?'3':b===14?'5':'7';
+ }),
+ W('brass-posting-slots',2,['真鍮の郵便口壁','Brass posting-slot wall','しんちゅうの ゆうびんぐちかべ'],(x,y)=>{
+  const a=x%16,b=y%16;
+  if(a>=2&&a<=13&&b>=4&&b<=10){
+   if(a>=4&&a<=11&&b>=6&&b<=7)return '0';
+   return a===2||a===13||b===10?'6':b===4?'7':'2';
+  }
+  return b>=12&&b<=13&&a>=5&&a<=10?'3':'7';
+ }),
+ W('rotary-telephone-prints',3,['黒電話のダイヤル壁','Rotary telephone prints','くろでんわの ダイヤルかべ'],(x,y)=>{
+  const a=x%16,b=y%16,d=r(a,b,8,9);
+  if(b>=3&&b<=5&&a>=2&&a<=13&&(b<=4||a<=4||a>=11))return '0';
+  if(d<3.4)return Math.abs(d-2.05)<.55&&((a+b)%2===0)?'7':'0';
+  return a>=3&&a<=12&&b>=9&&b<=13?'1':'7';
+ }),
+ W('chalk-eraser-shelf',4,['黒板消しの棚壁','Classroom chalk-eraser shelf','こくばんけしの たなかべ'],(x,y)=>{
+  const a=x%16,b=y%16;
+  if(b===12||b===13)return '2';
+  if(a>=3&&a<=8&&b>=8&&b<=11)return b<=8?'1':b<=10?'0':'7';
+  if(a>=10&&a<=14&&b>=10&&b<=11)return a===14?'1':'7';
+  return b===2?'7':'4';
+ }),
+ W('gem-cavern-wall',5,['魔法の宝石洞の壁','Enchanted gemstone cavern','まほうの ほうせきどうかべ'],(x,y)=>{
+  const a=x%16-7.5,b=y%16,d=Math.abs(a)*.88+Math.abs(b-7.5)*.55;
+  if(d<5)return a+b<6?'6':a*1.4+b<9?'5':a>1.5?'3':'7';
+  if(Math.abs(a+3)<.8&&b>=10&&b<=14)return '5';
+  return a===6.5&&b===3?'3':'0';
+ }),
+ W('orbital-viewports',6,['操縦室の軌道窓壁','Cockpit orbital viewports','そうじゅうしつの きどうまどかべ'],(x,y)=>{
+  const a=x%16-7.5,b=y%16-7.5,u=Math.abs(a),v=Math.abs(b);
+  if(u>6.5||v>6.5||u+v>10.5)return '0';
+  if(u>5.5||v>5.5||u+v>9.3)return '5';
+  const q=Math.hypot(a-1,b-1);if(q<2.7)return b>.5?'4':'2';
+  return Math.abs(b+a*.41)<.53?'7':(x*3+y*7)%43===0?'3':'0';
+ }),
+ W('offshore-buoy-markers',7,['沖のブイの標識壁','Offshore buoy markers','おきの ブイの ひょうしきかべ'],(x,y)=>{
+  const a=x%16-7.5,b=y%16;
+  if(b>=3&&b<6&&Math.abs(a)<2.5)return b===3?'7':'1';
+  if(a===-.5&&b>=6&&b<10)return '0';
+  if(b>=9&&b<=11&&Math.abs(a)<4)return b===10?'2':'1';
+  return b===12+Math.floor(Math.sin(a)*1.2)?'7':b>12?'5':'7';
+ }),
+ W('dairy-can-shelf',8,['牛乳缶の納屋壁','Milk cans on barn shelves','ぎゅうにゅうかんの なやかべ'],(x,y)=>{
+  const a=Math.abs(x%16-7.5),b=y%16;
+  if(b===13)return '0';
+  if(b>=4&&b<=11&&a<(b<=6?2.5:3.8))return b===4||b===9?'5':a>2.5?'6':'7';
+  return x%16===0||b===2?'2':'3';
+ }),
+ W('alley-wayfinding-signs',9,['路地の案内標識壁','Alley wayfinding signs','ろじの あんないひょうしきかべ'],(x,y)=>{
+  const a=x%16,b=y%16;
+  if(a===8&&b>=3&&b<=13)return '0';
+  if(b>=4&&b<=6&&a>=3&&a<=12)return a===11&&b!==5?'7':'5';
+  if(b>=8&&b<=10&&a>=3&&a<=13)return a===4&&b!==9?'7':'4';
+  return b===14?'2':'7';
+ }),
+ W('carnival-ring-toss-wall',10,['屋台の輪投げ壁','Carnival ring-toss wallpaper','やたいの わなげかべ'],(x,y)=>{
+  const a=x%16,b=y%16,d=r(a,b,7.5,6);
+  if(Math.abs(d-3.7)<.75)return a<7?'1':'2';
+  if((a===4||a===8||a===12)&&b>=8&&b<=12)return '0';
+  return b===13&&a>=2&&a<=13?'5':'7';
+ }),
+ W('frontier-spinning-wheel',11,['開拓小屋の糸車壁','Frontier spinning wheel wall','かいたくごやの いとぐるまかべ'],(x,y)=>{
+  const a=x%16-6.5,b=y%16-7,d=Math.hypot(a,b);
+  if(Math.abs(d-4.7)<.7||d<4.9&&(Math.abs(a)<.7||Math.abs(b)<.6||Math.abs(Math.abs(a)-Math.abs(b))<.62))return '2';
+  if(x%16>=11&&Math.abs(y%16-(18-x%16*.62))<.7||y%16===13)return '0';
+  return '7';
+ }),
+ W('metronome-pendulums',12,['メトロノームの壁','Metronome wallpaper','メトロノームの かべ'],(x,y)=>{
+  const a=x%16-7.5,b=y%16,u=Math.abs(a);
+  if(b>=2&&b<=12&&u<(b-1)*.37){
+   if(Math.abs(a-(b-6)*.23)<.65)return b===6?'7':'3';
+   return u+1>(b-1)*.37?'0':'6';
+  }
+  return b===13&&u<4.5?'2':'7';
+ }),
+ W('magnet-iron-filings',13,['磁石と砂鉄の観察壁','Magnet and iron filings wall','じしゃくと さてつの かんさつかべ'],(x,y)=>{
+  const a=x-15.5,b=y-15.5,v=Math.abs(b);
+  if(v<=1.5&&Math.abs(a)<=6.5)return a<0?'1':'5';
+  if(Math.abs(a)<12&&v<9&&Math.abs(v-((a*a)/24+2))<.75)return x%3===0?'0':'6';
+  if(Math.abs(a)>8&&Math.abs(a)+v<15&&(x+y)%5===0)return '0';
+  return x%8===0||y%8===0?'3':'7';
+ }),
+ F('matcha-whisk-rosette',0,['茶筅の竹穂床','Matcha whisk rosette tiles','ちゃせんの たけほゆか'],(x,y)=>{
+  const a=x%16-7.5,b=y%16-7.5,d=Math.hypot(a,b),angle=Math.atan2(b,a);
+  if(d<2.4)return '0';
+  if(d<5.55&&Math.abs(Math.sin(angle*5))<.33)return '2';
+  return d<6.2?'3':x%16===0||y%16===0?'4':'7';
+ }),
+ F('nordic-ski-turns',1,['北欧のスキー跡床','Nordic ski turns floor','ほくおうの スキーあとゆか'],(x,y)=>{
+  const a=wrap(x+(y>=16?4:0),16),b=y%16,u=5+Math.round(3*Math.cos(b*Math.PI/8));
+  if(a===u||a===u+3)return '5';if(a>u&&a<u+3&&b%3===0)return '6';
+  return (a===13&&b%5===1)||(a===2&&b===11)?'2':'7';
+ }),
+ F('conservatory-iron-feet',2,['古い温室の曲げ鉄足床','Conservatory ironwork feet','ふるい おんしつの まげてつあしゆか'],(x,y)=>{
+  const a=x%16-7.5,b=y%16,u=Math.abs(a);
+  if(b>=4&&b<13&&Math.abs(u-((b-4)**2/18+1))<.7)return '0';
+  if(b>=11&&b<=12&&u>=4.5&&u<=6.2)return '5';
+  return b===3&&u<4.5?'2':a===-7.5||b===15?'2':'7';
+ }),
+ F('folding-phone-keypad',3,['折りたたみ電話の鍵床','Flip-phone keypad tiles','おりたたみ でんわの かぎゆか'],(x,y)=>{
+  const a=x%16,b=y%16;
+  if(a>=3&&a<=12&&b>=2&&b<=13){
+   if(b<=6)return a===3||a===12||b===2?'0':'5';
+   return a%3===1||b===7||b%2===1?'0':a<8?'2':'7';
+  }
+  return a===0||b===0?'2':'6';
+ }),
+ F('gym-balance-beam-tiles',4,['体育館の平均台床','Gym balance beam tiles','たいいくかんの へいきんだいゆか'],(x,y)=>{
+  const a=x%16,b=y%16;
+  if(a>=3&&a<=12&&(b===6||b===7))return a%3===1?'7':'2';
+  if((a===4||a===11)&&b>=7&&b<=10)return '0';
+  return b===12&&a>=2&&a<=13?'5':a===0||b===0?'2':'7';
+ }),
+ F('glowing-spellbook-floor',5,['開いた魔法書の床','Open glowing spellbook floor','ひらいた まほうしょの ゆか'],(x,y)=>{
+  const a=x%16-7.5,b=y%16,u=Math.abs(a),curve=Math.floor(u*.29);
+  if(u<6.5&&b>=4-curve&&b<=11-curve){
+   if(u<.8||u===5.5||b===11-curve)return '2';
+   return b%3===0?'6':'7';
+  }
+  return b===2&&u>=4.5?'3':'0';
+ }),
+ F('robot-service-step-plates',6,['作業ロボの踏板床','Robot service step plates','さぎょうロボの ふみいたゆか'],(x,y)=>{
+  const a=x%16,b=y%16,center=b<8?5:10,u=Math.abs(a-center);
+  if(b%8>=2&&b%8<=6&&u<=3){
+   return u===3||b%8===6?'5':b%8===3&&u<=1?'3':'0';
+  }
+  return a===0||b===0?'7':'6';
+ }),
+ F('parasol-shadow-tiles',7,['ビーチパラソルの影床','Beach parasol shadows','ビーチパラソルの かげゆか'],(x,y)=>{
+  const a=wrap(x+(y>=16?8:0),16)-7.5,b=y%16-7.5,d=Math.hypot(a,b);
+  if(d<1)return '0';
+  if(d<4.5)return Math.floor((Math.atan2(b,a)+Math.PI)*3/Math.PI)%2===0?'5':'7';
+  if(r(a,b,2,1)<5.5)return '2';
+  return '3';
+ }),
+ F('garden-hoe-seedlines',8,['鍬と種の列のタイル床','Hoe and seed-row tiles','くわと たねの れつの タイルゆか'],(x,y)=>{
+  const a=x%16,b=y%16;
+  if(b>=4&&b<=11&&Math.abs(a-(11-b*.46))<.62)return '0';
+  if(b===11&&a>=3&&a<=7||b===12&&a>=3&&a<=4)return '5';
+  return a>=11&&b%4===2?'4':b===0||a===0?'2':'7';
+ }),
+ F('hydrant-access-tile',9,['消火栓の整備タイル床','Hydrant access tiles','しょうかせんの せいびタイルゆか'],(x,y)=>{
+  const a=Math.abs(x%16-7.5),b=y%16;
+  if(a<5.7&&b>=3&&b<=12){
+   if(a>=4.5||b===3||b===12)return '0';
+   if(a<1.6&&b>=5&&b<=10)return b===7?'2':'1';
+   return b===7&&a<=3.6?'1':'7';
+  }
+  return x%8===0||y%8===0?'5':'3';
+ }),
+ F('pinball-bumper-floor',10,['ピンボールのバンパー床','Pinball bumper floor','ピンボールの バンパーゆか'],(x,y)=>{
+  const a=x%16,b=y%16,d=Math.min(r(a,b,5,5),r(a,b,11,9));
+  if(d<1.45)return '7';
+  if(d<2.85)return b<7?'1':'6';
+  if(b>=11&&Math.abs(a-7.5)<(b-10)*.66)return '2';
+  return a===0||b===0?'5':'0';
+ }),
+ F('frontier-riveted-shingles',11,['開拓小屋の鋲留め板床','Frontier riveted shingles','かいたくごやの びょうどめ いたゆか'],(x,y)=>{
+  const a=wrap(x+((y>>3)%2)*5,16),b=y%8;
+  if(a===0||b===0)return '0';
+  if((a===2||a===13)&&b===2)return '5';
+  if(a>=4&&a<=10&&Math.abs(b-a*.53)<.62)return '3';
+  return b===7?'2':'7';
+ }),
+ F('tuning-fork-inlay',12,['音叉の象嵌床','Tuning-fork inlay floor','おんさの ぞうがんゆか'],(x,y)=>{
+  const a=x%16,b=y%16;
+  if(b>=3&&b<=9&&(a===6||a===9)||b===9&&a>=6&&a<=9||b>9&&b<=13&&a===8)return '7';
+  if((a===3||a===12)&&b>=3&&b<=7)return '5';
+  return a===0||b===0?'2':'6';
+ }),
+ F('butterfly-vein-plates',13,['蝶の翅脈標本床','Butterfly wing-vein tiles','ちょうの しみゃく ひょうほんゆか'],(x,y)=>{
+  const a=Math.abs(x%16-7.5),b=y%16;
+  if(a<.75&&b>=4&&b<=12)return '0';
+  if(b>=4&&b<=11&&a<(b<8?3.4+(b-4)*.63:6.3-(b-8)*1.38)){
+   return Math.abs(b-(7+a*.46))<.62||Math.abs(b-(8-a*.46))<.62?'5':'6';
+  }
+  return x%16===0||y%16===0?'3':'7';
+ }),
 ]);
 const finishById=new Map(HOME_FINISHES.map(p=>[p.id,p]));
 export const homeFinish=(id:unknown)=>typeof id==='string'?finishById.get(id):undefined;
