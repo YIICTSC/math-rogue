@@ -103,10 +103,15 @@ try {
   const stickStart=await car();
   const tx=r.x+r.width*.67,ty=r.y+r.height*.24;
   const touch=variant?await page.context().newCDPSession(page):null;
-  if(touch)await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:tx,y:ty}]});
-  else{await page.mouse.move(tx,ty);await page.mouse.down();}
+  assert.equal(await stick.getAttribute('data-steering-only'),'true');
+  if(touch){
+    const pedal=await page.getByTestId('earth-road-pedal-accelerator').boundingBox();assert(pedal);
+    assert(pedal.x>tx&&pedal.x+pedal.width<=viewport.width,'the accelerator is to the right of the steering thumb');
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:tx,y:ty,id:11}]});
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:tx,y:ty,id:11},{x:pedal.x+pedal.width/2,y:pedal.y+pedal.height/2,id:12}]});
+  }else{await page.keyboard.down('w');await page.mouse.move(tx,ty);await page.mouse.down();}
   await page.waitForFunction(s=>{const c=window.driveRoom.world.roadVehicle;return Math.hypot(c.x-s.x,c.z-s.z)>.14&&c.yaw!==s.yaw;},stickStart);
-  if(touch)await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await page.mouse.up();
+  if(touch)await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else{await page.mouse.up();await page.keyboard.up('w');}
   await page.waitForTimeout(1250);
   await page.getByRole('button',{name:'自動車を降りる',exact:true}).click();
   assert.equal((await car()).riderId,undefined);

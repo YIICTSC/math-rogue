@@ -138,8 +138,8 @@ try {
  assert(E.addPlayer(w,'foreign','Other'));
  assert(!R.localRoadVehicleCommand(w,p,'place-buggy',27400),'shared world cannot place local vehicles');
  const geom=G.createRoadBuggyGeometry(),bb=geom.boundingBox;
- assert(geom.attributes.position.count/3<2600&&bb.min.x>=-.5&&bb.max.x<=.5&&bb.min.z>=-.5&&bb.max.z<=.5);
- assert(bb.min.y>=-.000001&&bb.max.y>.6);
+ assert(geom.attributes.position.count/3<7000&&Math.abs(bb.max.x-bb.min.x-1.636)<.014&&Math.abs(bb.max.z-bb.min.z-3.147)<.014);
+ assert(Math.abs(bb.min.y)<.014&&Math.abs(bb.max.y-1.727)<.014);
  assert.equal(geom.attributes.color.count,geom.attributes.position.count);
  geom.dispose();
  console.log('PASS: buggy road/grass/dirt/gravel/sand, gates, swept motion, braking, 2D, old/local save kind and mesh bounds');
