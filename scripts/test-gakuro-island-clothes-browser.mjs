@@ -123,39 +123,40 @@ try{
     const choices=room.locator('[data-clothes-pick]:not([data-clothes-pick=none])');
     const total=await page.evaluate(async()=>{const m=await import('/src/mini-games/gakuro-island/islandClothesData.ts');return m.LOOK_IDS.length;});
     assert(total>=423);
-    assert.equal(await choices.count(),total);
-    assert.equal(await choices.locator('svg').count(),total);
-    const oldOutlines=await choices.locator('svg:not([data-tailored-cut]) > path:first-child').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('d')));
-    assert.equal(new Set(oldOutlines).size,6,'existing wave three silhouettes remain');
-    assert.equal(await choices.locator('svg[data-tailored-wave="4"]').count(),50);
-    assert.equal(await choices.locator('svg[data-tailored-wave="5"]').count(),32);
-    const thumbnails=await choices.locator('svg[data-tailored-wave="6"]').evaluateAll(nodes=>nodes.map(svg=>{
-     const path=el=>el.getAttribute('d');
-     return {cut:svg.dataset.tailoredCut,feature:svg.dataset.tailoredFeature,
-      silhouette:path(svg.querySelector('[data-tailored-body]')),seam:path(svg.querySelector('[data-tailored-seam]')),detail:path(svg.querySelector('[data-tailored-detail]'))};
-    }));
-    assert.equal(thumbnails.length,24);
-    assert.equal(new Set(thumbnails.map(x=>x.cut)).size,6);
-    assert.equal(new Set(thumbnails.map(x=>x.silhouette)).size,6);
-    assert.equal(new Set(thumbnails.map(x=>x.feature)).size,4);
-    assert.equal(new Set(thumbnails.map(x=>x.detail)).size,4);
-    assert.equal(new Set(thumbnails.map(({silhouette,seam,detail})=>[silhouette,seam,detail].join('|'))).size,24,'silhouette and construction differ without palette');
-    assert.equal(await choices.locator('svg[data-tailored-wave="7"]').count(),24);
-    assert.equal(await choices.locator('svg[data-tailored-wave="8"]').count(),24);
-    assert.equal(await choices.locator('svg[data-tailored-wave="9"]').count(),24);
-    assert.equal(await choices.locator('svg[data-tailored-wave="10"]').count(),24);
-    assert.equal(await choices.locator('svg[data-tailored-wave="11"]').count(),32);
-    assert.equal(await choices.locator('svg[data-tailored-wave="12"]').count(),32);
-    assert.equal(await choices.locator('svg[data-tailored-wave="13"]').count(),32);
-    const newest=await choices.locator('svg[data-tailored-wave="14"]').evaluateAll(nodes=>nodes.map(svg=>[svg.dataset.tailoredCut,svg.dataset.tailoredFeature]));
-    assert.equal(newest.length,32);
-    assert.equal(new Set(newest.map(x=>x[0])).size,8);
-    assert.equal(new Set(newest.map(x=>x[1])).size,4);
-    assert.equal(new Set(newest.map(x=>x.join('|'))).size,32);
-    assert.equal(await choices.locator('svg[data-tailored-wave="15"]').count(),32);
-    assert.equal(await choices.locator('svg[data-tailored-wave="16"]').count(),32);
+    assert.equal(await room.locator('[data-clothes-results]').getAttribute('data-clothes-results'),String(total));
+    assert.equal(await choices.count(),24);
+    const counts=new Map(),oldOutlines=new Set(),seen=new Set(),thumbnails=[];
+    const nav=room.locator('[data-clothes-page]');
+    const pages=Number(await nav.getAttribute('data-clothes-pages'));
+    assert.equal(pages,Math.ceil(total/24));
+    for(let pageIndex=1;pageIndex<=pages;pageIndex++){
+     await room.locator('[data-clothes-page="'+pageIndex+'"]').waitFor();
+     const cards=await choices.evaluateAll(nodes=>nodes.map(el=>{
+      const svg=el.querySelector('svg'),d=p=>p?.getAttribute('d');
+      return {id:el.dataset.clothesPick,hasIcon:!!svg,wave:svg?.dataset.tailoredWave,cut:svg?.dataset.tailoredCut,
+       feature:svg?.dataset.tailoredFeature,first:d(svg?.querySelector('path')),silhouette:d(svg?.querySelector('[data-tailored-body]')),
+       seam:d(svg?.querySelector('[data-tailored-seam]')),detail:d(svg?.querySelector('[data-tailored-detail]'))};
+     }));
+     assert.equal(cards.length,Math.min(24,total-(pageIndex-1)*24));
+     for(const card of cards){
+      assert(card.hasIcon&&!seen.has(card.id),card.id);seen.add(card.id);
+      counts.set(card.wave,(counts.get(card.wave)??0)+1);
+      if(!card.cut&&card.first)oldOutlines.add(card.first);
+      if(card.wave==='6')thumbnails.push(card);
+     }
+     if(pageIndex<pages)await hit('[data-clothes-page-next]');
+    }
+    assert.equal(seen.size,total);assert.equal(oldOutlines.size,6);
+    const baselineWaves={4:50,5:32,6:24,7:24,8:24,9:24,10:24,11:32,12:32,13:32,14:32,15:32,16:32};
+    for(const [wave,count] of Object.entries(baselineWaves))assert.equal(counts.get(wave),count,wave);
+    if(total===500)for(const [wave,count] of [['17',20],['18',20],['19',20],['20',17]])assert.equal(counts.get(wave),count,wave);
+    assert.equal(new Set(thumbnails.map(card=>card.cut)).size,6);
+    assert.equal(new Set(thumbnails.map(card=>card.silhouette)).size,6);
+    assert.equal(new Set(thumbnails.map(card=>card.feature)).size,4);
+    assert.equal(new Set(thumbnails.map(card=>card.detail)).size,4);
+    assert.equal(new Set(thumbnails.map(card=>[card.silhouette,card.seam,card.detail].join('|'))).size,24);
     const picks={
-     ja:process.env.CLOTHES_WAVE_27_A?['potteryGuardKilnButton',57,'朝の窯の窯焼き釦窯場の前ガード服','potteryGuard','kilnButton']:['harborSignalSmockSemaphoreClip',64,'港の信号係スモック・信号旗留め','harborSignalSmock','semaphoreClip'],
+     ja:process.env.CLOTHES_WAVE_28==='1'?['leadlightWindowLongVestTripleWindowPin',69,'色ガラス工房の窓格子ロングベスト・三つ窓の色ガラス留め','leadlightWindowLongVest','tripleWindowPin']:process.env.CLOTHES_WAVE_27_A?['potteryGuardKilnButton',57,'朝の窯の窯焼き釦窯場の前ガード服','potteryGuard','kilnButton']:['harborSignalSmockSemaphoreClip',64,'港の信号係スモック・信号旗留め','harborSignalSmock','semaphoreClip'],
      en:['drizzleDolmanRainFastener',62,'Drizzle station rain clasp drizzle dolman shell','drizzleDolman','rainFastener'],
      hi:['glacierSherpaAlpineLoop',69,'びゃくやの きろの さんがくむすび ひょうがボアトラベルふく','glacierSherpa','alpineLoop'],
     };
@@ -168,9 +169,9 @@ try{
      await room.locator('[data-clothes-results="0"]').waitFor();
      assert.equal(await room.getAttribute('data-clothes-pose'),beforeSearch,'typing search cannot move player');
     }
-    const query=q.lang==='ja'&&!process.env.CLOTHES_WAVE_27_A?'スモック':localized;
+    const query=q.lang==='ja'&&!process.env.CLOTHES_WAVE_27_A&&!process.env.CLOTHES_WAVE_28?'スモック':localized;
     await search.fill(query);
-    assert((await choices.count())<total);
+    assert(Number(await room.locator('[data-clothes-results]').getAttribute('data-clothes-results'))<total);
     if(q.lang==='en')assert.equal(await room.locator('[data-clothes-results]').innerText(),'1 item');
     const pick=room.locator('[data-clothes-pick='+chosen+']');
     assert((await pick.innerText()).includes(localized));
@@ -194,7 +195,8 @@ try{
     await shown(chosen);
     assert.equal(await quote.getAttribute('data-clothes-quote'),priorQuote,'filter never changes preview or buy price');
     await hit('[data-clothes-clear-search]');
-    assert.equal(await choices.count(),total);
+    assert.equal(await room.locator('[data-clothes-results]').getAttribute('data-clothes-results'),String(total));
+    assert.equal(await choices.count(),24);
     await search.fill(query);
     await hit('[data-clothes-cancel]');await shown('none');
     assert.deepEqual((await save()).clothesWardrobe,before.clothesWardrobe);

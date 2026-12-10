@@ -17,7 +17,7 @@ globalThis.self??=globalThis; // No images or external files in the shipped ward
 const assets=process.env.ISLAND_WARDROBE_ASSETS??'public/models/sports-wardrobe';
 const ids=m.ISLAND_TAILORED_WAVE_SIXTEEN_IDS,meta=m.ISLAND_TAILORED_WAVE_SIXTEEN;
 const fifteen=m.ISLAND_GARMENT_LOOKS.slice(348,380);
-assert.equal(m.ISLAND_GARMENT_LOOKS.length,412);
+assert(m.ISLAND_GARMENT_LOOKS.length>=412);
 const prior=m.ISLAND_GARMENT_LOOKS.slice(0,348),priorSet=new Set(prior),all348=createHash('sha256');
 assert.equal(m.ISLAND_HEROES.length,26);
 assert.equal(ids.length,32);
@@ -66,6 +66,6 @@ for(const {id} of m.ISLAND_HEROES){
  assert(!body.children.some(o=>o.userData.islandGarment));
  m.disposeIslandGarment(scene);
 }
-assert.equal(checked,26*(348+32));
+assert.equal(checked,26*(prior.length+fifteen.length+ids.length));
 assert.equal(all348.digest('hex'),'e156b8625e9cde793f079e355f72bcd327b9c823c769d896c79d54b8d083bb4e','all 348 prior garment shapes unchanged on all 26 actual character GLBs');
-console.log('PASS 32 new 3D garments × 26 shipped protagonist GLBs; 348 old meshes on all rigs exact; old uniform replaced, face/hands/hair intact, restoration and bone weights.');
+console.log('PASS 64 new 3D garments × 26 shipped protagonist GLBs; 348 old meshes on all rigs exact; old uniform replaced, face/hands/hair intact, restoration and bone weights.');

@@ -70,3 +70,9 @@
 .island-clothes-search>div>button svg{flex:none;}
 .island-clothes-search [data-clothes-results]{margin-inline-start:auto;font-weight:700;}
 .island-clothes-catalog>p{grid-column:1/-1;}
+
+.island-clothes .island-clothes-pages{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.32rem;align-items:center;margin-block:0 .45rem}
+.island-clothes .island-clothes-pages button{min-width:44px;min-height:44px;justify-content:center;padding-inline:.2rem}
+.island-clothes .island-clothes-pages button[aria-disabled=true]{opacity:.58;cursor:default}
+.island-clothes-pages span{text-align:center;line-height:1.22;font-size:.88rem;min-width:0}
+.island-clothes-pages small{display:block;font-weight:normal;font-size:.74rem}

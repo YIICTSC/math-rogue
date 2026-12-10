@@ -11,6 +11,7 @@ for(const id of e.LOOK_IDS)for(const name of e.LOOKS[id].names)assert(e.filterIs
 assert(e.filterIslandClothes('ヒラリオドリフク').includes('danceFlouncePinwheel'));
 assert(e.filterIslandClothes('ＳＵＮＳＥＴ　flounce').includes('danceFlouncePinwheel'));
 assert(e.filterIslandClothes('ドウケブタイフク').includes('marqueeHarlequinStageBanner'));
+assert(e.filterIslandClothes('シンゴウガカリ').includes('harborSignalSmockSemaphoreClip'));
 assert(!e.filterIslandClothes('みすべ').includes('waterwatchVestPinwheel'),'kana voicing matters');
 assert.deepEqual(e.filterIslandClothes('xx-zebra-spaceship-xx'),[]);
 assert.deepEqual(e.filterIslandClothes(' ',[]),[]);

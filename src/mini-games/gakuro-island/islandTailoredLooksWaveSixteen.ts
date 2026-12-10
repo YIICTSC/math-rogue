@@ -11,7 +11,7 @@ const palettes={
  cloud:['#a4a9ab','#6f8992','#f3d6a7','#4b5762'],
 } as const;
 const label={
- harborSignalSmock:['港の信号係スモック','Harbor signal-keeper smock','みなとの ごうずがかり スモック'],
+ harborSignalSmock:['港の信号係スモック','Harbor signal-keeper smock','みなとの しんごうがかり スモック'],
  beachRegattaTunic:['浜の帆走会チュニック','Beach regatta tunic','はまの はんそうかい チュニック'],
  rockpoolRangerBib:['潮だまり観察係ビブ服','Rock-pool ranger bib outfit','しおだまり かんさつがかり ビブふく'],
  astronomyClubAnorak:['天文部の観察アノラック','Astronomy-club observation anorak','てんもんぶの かんさつ アノラック'],

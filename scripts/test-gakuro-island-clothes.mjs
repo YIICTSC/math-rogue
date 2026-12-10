@@ -49,7 +49,7 @@ for(const month of [3,6,9,11]){
  if(month===3){
   const ids=Object.keys(e.ISLANDCRAFT_LOOKS),geo=new Set();
   assert.equal(ids.length,20);
-  assert.equal(e.LOOK_IDS.length,423);
+  assert.equal(e.LOOK_IDS.length,500);
   const clothes=e.createClothesMesh();
   let wearing={...s,coins:100+e.LOOK_IDS.reduce((sum,id)=>sum+e.LOOKS[id].price,0)};
   for(const id of ids){
