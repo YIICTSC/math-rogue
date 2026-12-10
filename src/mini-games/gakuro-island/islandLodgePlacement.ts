@@ -4,16 +4,11 @@ import {canStepOnIslandSurface,rampLandings} from './islandHighlandRamp';
 import {isIslandHighlandTile} from './islandHighlandTopology';
 import {islandTerrainReservations,isIslandPondTile} from './islandPondTopology';
 import {isIslandOutdoorOccupied} from './islandOutdoorTopology';
+import {ISLAND_LODGE_WIDTH as WIDTH,ISLAND_LODGE_DEPTH as DEPTH,lodgeAreaAt} from './islandLodgeConstructionData';
+export {lodgeAreaAt} from './islandLodgeConstructionData';
 
 type Point=Readonly<IslandPoint>;
-const WIDTH=3,DEPTH=2;
 const key=(p:Point)=>p.x+','+p.z;
-export function lodgeAreaAt(origin:Point){
- return {
-  footprint:Array.from({length:WIDTH*DEPTH},(_,i)=>({x:origin.x+i%WIDTH,z:origin.z+Math.floor(i/WIDTH)})),
-  front:{x:origin.x+1,z:origin.z+DEPTH},
- };
-}
 const distance=(a:Point,b:Point)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
 const adjacent=(p:Point):Point[]=>[{x:p.x-1,z:p.z},{x:p.x+1,z:p.z},{x:p.x,z:p.z-1},{x:p.x,z:p.z+1}];
 
@@ -51,13 +46,13 @@ function flood(starts:readonly Point[],walk:(p:Point)=>boolean,step:(a:Point,b:P
  }
  return visited;
 }
-function makeContext(state:IslandState,standingFront?:Point){
+function makeContext(state:IslandState,installed?:ReturnType<typeof lodgeAreaAt>){
  const position=readOrigin(state.position);
  if(!position)return null;
  const r=state.highlandRamp;
- const reserved:Point[]=[...(standingFront&&key(standingFront)===key(position)?[]:[position]),...(state.customPonds??[]),...(state.customChannel??[]),...(state.raisedTerrain??[]),...(state.outdoorFixtures??[])];
+ const reserved:Point[]=[...(installed&&key(installed.front)===key(position)?[]:[position]),...(state.customPonds??[]),...(state.customChannel??[]),...(state.raisedTerrain??[]),...(state.outdoorFixtures??[])];
  if(r){const {low,high}=rampLandings(r);reserved.push(r,low,high);}
- const terrain=islandTerrainReservations(state,reserved);
+ const terrain=islandTerrainReservations(state,reserved,installed?[...installed.footprint,installed.front]:undefined);
  if(!terrain)return null;
  const {base,walk:world,occupied}=terrain;
  const hall=base.entities.find(e=>e.id==='hall');
@@ -136,11 +131,12 @@ export function findIslandLodgeMoveSites(state:IslandState,prior:IslandLodgePlac
  return choices;
 }
 /** Same survey as construction, except an existing lodge's approach remains
- * usable when the player stands on its exact front tile. Other protections,
- * including a player inside the footprint, are not waived. */
+ * usable when the player stands on its exact front tile. Residents route around
+ * an already installed lodge; only their soft route reservations are waived.
+ * Terrain, other buildings, edits and players inside the footprint still block. */
 export function recheckInstalledLodgePlacement(state:IslandState,rawOrigin:unknown):IslandLodgeSurvey{
  if(state.bambooExpedition.active)return {code:'away'};
  const origin=readOrigin(rawOrigin);if(!origin)return {code:'invalid-origin'};
- const ctx=makeContext(state,{x:origin.x+1,z:origin.z+DEPTH});
+ const ctx=makeContext(state,lodgeAreaAt(origin));
  return ctx?assess(ctx,origin):{code:'invalid-island'};
 }

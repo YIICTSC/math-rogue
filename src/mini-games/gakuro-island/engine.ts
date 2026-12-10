@@ -58,7 +58,7 @@ import {parseProduceParcel,type ProduceParcel} from './islandProduceShippingData
 import {parseWinterResidentLedger,type WinterResidentLedger} from './islandWinterResidentLedger';
 import {parseLodgeSouvenir,type LodgeSouvenir} from './islandLodgeSouvenirData';
 import {islandLodgeStayHistory,parseIslandLodgeStay,type IslandLodgeStay} from './islandLodgeStayData';
-import {parseIslandLodgeConstruction,type IslandLodgeConstruction} from './islandLodgeConstructionData';
+import {lodgeAreaAt,parseIslandLodgeConstruction,type IslandLodgeConstruction} from './islandLodgeConstructionData';
 import {parseIslandLodgeBookmark,type IslandLodgeBookmark} from './islandLodgeBookmarkData';
 import {parseIslandSeasonalLedger,SEASONAL_PICKUP_ITEMS,type IslandSeasonalLedger} from './islandSeasonalLedger';
 import {canStepOnIslandSurface,isIslandHighlandUpperSurface,islandHighlandRampIssue,makeIslandHighlandRamp,type IslandHighlandRamp} from './islandHighlandRamp';
@@ -1029,10 +1029,31 @@ function residentRoutes(world:IslandWorld) {
   islandResidents.set(world,routes);return routes;
 }
 
-export function getResidents(state:IslandState):readonly IslandResident[] {
+// Routing-only projection; the real map and authoritative lodge traversal are
+// unchanged. Saved lodges take precedence over later resident schedule changes.
+const lodgeResidentRoutes=new WeakMap<IslandWorld,{site:string;routes:ResidentRoutes[]}>();
+function installedLodgeResidentRoutes(world:IslandWorld,origin:IslandPoint):ResidentRoutes[] {
+  const site=key(origin),cached=lodgeResidentRoutes.get(world);
+  if(cached?.site===site)return cached.routes;
+  const {footprint,front}=lodgeAreaAt(origin),area=[...footprint,front],reserved=new Set(area.map(key));
+  const original=residentRoutes(world);
+  const blocked=original.map(route=>[route.home,...route.morning,...route.afternoon,...route.evening].some(p=>reserved.has(key(p))));
+  let routes=original;
+  if(blocked.some(Boolean)){
+    const projected:IslandWorld={...world,entities:[...world.entities,...area.map((point,i)=>
+      ({...point,id:'lodge-npc-route-'+i,kind:'facility' as const,name:''}))]};
+    const detours=residentRoutes(projected);
+    routes=original.map((route,i)=>blocked[i]?detours[i]:route);
+  }
+  lodgeResidentRoutes.set(world,{site,routes});
+  return routes;
+}
+
+export function getResidents(state:IslandState,scope:'living'|'all-routes'='living'):readonly IslandResident[] {
   const {hour,minute,weather,season}=getConditions(state),time=hour*60+minute;
   const routePoint=(points:IslandPoint[],start:number)=>points[clamp(Math.floor((time-start)/2),0,points.length-1)];
-  const routes=residentRoutes(getIslandForState(state));
+  const world=getIslandForState(state),lodge=state.lodgeConstruction?.origin;
+  const routes=lodge&&scope==='living'?installedLodgeResidentRoutes(world,lodge):residentRoutes(world);
   return residents.map((npc,i)=>{
     const route=routes[i], indoors=time<420||time>=1260;
     const storm=weather==='rain'||weather==='snow';
