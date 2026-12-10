@@ -13,6 +13,8 @@ import {IslandVoyage} from './IslandVoyage';
 import {actOnVoyage,departVoyage,ROUTES,DESTINATIONS,type VoyageAction,type VoyageDestination} from './islandVoyages';
 import {FESTIVAL_VENUES,festivalVisitor,nearbyFestivalVisitor} from './islandFestivalField';
 import {FESTIVAL_FURNITURE,FESTIVAL_FURNITURE_IDS,festivalFurnitureFor,isFestivalFurniture} from './islandFestivalFurniture';
+import {residentFestival,residentFestivalSession} from './islandResidentFestivals';
+import {festivalDate} from './islandFestivalEvents';
 import {IslandFestivalCalendar,type Result as FestivalResult} from './IslandFestivalCalendar';
 import {parseFestivalLedger,sameFestivalLedger,scoreFestival,type FestivalRibbon} from './islandFestivalEvents';
 import {MAX_COINS} from './engine';
@@ -232,6 +234,7 @@ import {pasteIslandPathStencil,type IslandPathStencil} from './islandPathStencil
 import {canRedoIslandPath,canUndoIslandPath,createIslandPathHistory,editIslandPath,editIslandPathBatch,redoIslandPath,undoIslandPath} from './islandPathHistory';
 import {IslandMailBox} from './IslandMailBox';
 import {mailboxAvailable,readResidentReply,residentMailbox,sameResidentMail,sendResidentMail,type MailTemplate} from './residentMail';
+import {canMeetIslandResident,getIslandResidentIds} from './islandResidentProgression';
 import {IslandHome} from './IslandHome';
 import {IslandLodgeAtHall} from './IslandLodgeAtHall';
 import {surveyLodgeSite} from './IslandLodgeSite';
@@ -251,7 +254,9 @@ import {planIslandLodgeVisitorRoute,sampleIslandLodgeVisitorRoute} from './islan
 import {HOME_BED_ITEM,HOME_UPGRADE_COST,homeUpgrade,homeEntrance,enterHome,exitHome,placeHomeFurniture,rotateHomeFurniture,removeHomeFurniture,type HomeSession,type HomeResult} from './home';
 import {IslandFriendshipPanel} from './IslandFriendshipPanel';
 import {residentErrand,acceptResidentErrand,deliverResidentErrand} from './residentErrands';
-import {islandResidentVoiceLine,speakIslandResident} from './islandResidentVoice';
+import {getResidentActivity} from './residentErrandRecords';
+import {islandResidentVoiceLine,speakIslandResident,type IslandVoiceSpeaker} from './islandResidentVoice';
+import {residentLifeContext} from './residentLifeContext';
 import {giveResidentGift,residentFriendship,talkToResident} from './friendship';
 import {IslandFarmPanel,type FarmPanelCrop} from './IslandFarmPanel';
 import {IslandKitchenVisual} from './IslandKitchenVisual';
@@ -366,6 +371,12 @@ function persistSlot(state:IslandState,expected?:IslandState,resetFrom?:IslandSt
     if(existing&&(resetFrom||existing.seed===basisForHome.seed&&existing.createdAt===basisForHome.createdAt)&&
        (existing.homeSite?.x!==basisForHome.homeSite?.x||existing.homeSite?.z!==basisForHome.homeSite?.z))return false;
     if(existing&&(!sameFestivalLedger(existing.festivalJournal,(resetFrom??expected??state).festivalJournal)||!sameFestivalHome(existing,resetFrom??expected??state)))return false;
+    // A stale tab may not evict residents or roll back already saved active days.
+    if(existing&&!resetFrom&&existing.seed===state.seed&&existing.createdAt===state.createdAt){
+      const prior=existing.residentProgression,later=state.residentProgression;
+      if(prior&&(!later||prior.playedDays>later.playedDays||prior.lastPlayedDay>later.lastPlayedDay||
+         prior.residentIds.some(id=>!later.residentIds.includes(id))))return false;
+    }
     if(verifyExisting&&(!existing||!verifyExisting(existing)))return false;
     if(checkFarm&&(!existing||!expected||existing.mode!==expected.mode||existing.seed!==expected.seed||
        existing.createdAt!==expected.createdAt||existing.energy!==expected.energy||existing.coins!==expected.coins||
@@ -711,7 +722,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    residentVoice.current?.abort();
    residentVoice.current=null;
  },[]);
- const playResidentVoice=(person:{id:string;dialogue:string})=>{
+ const playResidentVoice=(person:IslandVoiceSpeaker)=>{
    stopResidentVoice();
    if(!sound||document.hidden||!islandResidentVoiceLine(person))return;
    const control=new AbortController();
@@ -798,6 +809,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const unreadMail=state?residentMailbox(state).reduce((n,r)=>n+r.unread,0):0;
  const canEnterHome=Boolean(state&&!cast&&!dive&&enterHome(state));
  const activeResident=residents.find(r=>r.id===activeResidentId);
+ const residentSpeaker=activeResident&&state&&conditions?{...activeResident,life:{seed:state.seed,context:residentLifeContext(state.seed,activeResident.id,conditions)}}:undefined;
+ const residentLine=residentSpeaker&&islandResidentVoiceLine(residentSpeaker);
+ const voiceDisplay=useRef({lang,reading:residentLine?.reading});
+ useEffect(()=>{
+   const prior=voiceDisplay.current;
+   if(prior.lang!==lang||(prior.reading&&prior.reading!==residentLine?.reading))stopResidentVoice();
+   voiceDisplay.current={lang,reading:residentLine?.reading};
+ },[lang,residentLine?.reading,stopResidentVoice]);
  const plots=useMemo(()=>state?farmPlots(state):[],[state?.seed,state?.farmPlants,state?.farmWatered,conditions?.day]);
  const farmVisual:readonly IslandFarmMarker[]=plots;
  const activeFarm=plots.find(p=>p.id===activeFarmId);
@@ -811,6 +830,26 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const update=useCallback((next:IslandState)=>{
    current.current=next;setState(next);
  },[]);
+ const residentPadCheck=useRef(-Infinity);
+ const [newNeighbors,setNewNeighbors]=useState<readonly string[]>([]);
+ const playResidentDay=(now=Date.now())=>{
+   const base=current.current;
+   if(phase!=='field'||!base||document.hidden)return;
+   const next=tickIsland(base,now,0,true);
+   if(next===base)return;
+   const previous=getIslandResidentIds(base),ids=getIslandResidentIds(next);
+   update(next);
+   if(ids.length===previous.length)return;
+   const seen=new Set<string>(previous);
+   const arriving=getResidents(next).filter(person=>!seen.has(person.id));
+   if(arriving.length)setNewNeighbors(arriving.map(person=>islandWaveThreeResidentName(person.id,
+     islandWaveTwoResidentName(person.id,islandWaveOneResidentName(person.id,person.name,lang),lang),lang)));
+ };
+ useEffect(()=>{
+   if(!newNeighbors.length)return;
+   const hide=window.setTimeout(()=>setNewNeighbors([]),9000);
+   return()=>window.clearTimeout(hide);
+ },[newNeighbors]);
  const savedLodgeTravel=useRef<{key:ReturnType<typeof lodgeTravelKey>;position:IslandPoint;travel:ReturnType<typeof createIslandLodgeTraversal>}|null>(null);
  const lodgeTravel=useCallback((snapshot:IslandState)=>{
    if(!snapshot.lodgeConstruction){savedLodgeTravel.current=null;return undefined;}
@@ -1206,7 +1245,11 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    clearControls();setActiveResidentId(id);setPanel('resident');
    setMessage(result.code==='talked'?L('なかよし度が1上がりました。','Friendship increased by 1.','なかよしどが 1 あがったよ。'):'');
    const person=getResidents(base).find(r=>r.id===id);
-   if(person)playResidentVoice(person);
+   if(person){
+     const speaker={...person,life:{seed:base.seed,context:residentLifeContext(base.seed,id,getConditions(base))}};
+     voiceDisplay.current={lang,reading:islandResidentVoiceLine(speaker)?.reading};
+     playResidentVoice(speaker);
+   }
    if(sound)audioService.playSound('select');
  };
  const hearWinterConversation=(ticket:WinterResidentTicket)=>{
@@ -1241,11 +1284,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const finishCalendar=(id:string,variant:number,moves:readonly number[]):FestivalResult=>{
    const base=current.current;
    if(!base||phase!=='field'||panel!=='festival'||studyAt.current!==null||castRef.current||diveRef.current||base.bambooExpedition.active)return 'stale';
+   const hosted=residentFestival(id);
+   if(hosted&&residentFestivalSession(hosted,{...getConditions(base),seed:base.seed,weekday:festivalDate(base).weekday,
+     canMeet:host=>canMeetIslandResident(base,host)})?.variant!==variant)return 'stale';
    const result=scoreFestival(base.festivalJournal,id,variant,moves);
    if(result.code!=='recorded')return result.code;
    const gift=festivalFurnitureFor(id);
    const inventory=gift?{...base.inventory,[gift]:Math.max(1,base.inventory[gift]??0)}:base.inventory;
-   const saved=commitCivicChange(base,{...base,inventory,festivalJournal:result.ledger,coins:Math.min(MAX_COINS,base.coins+3)},
+   const saved=commitCivicChange(base,{...base,inventory,festivalJournal:result.ledger,coins:Math.min(MAX_COINS,base.coins+(hosted?0:3))},
      old=>sameFestivalLedger(old.festivalJournal,base.festivalJournal));
    if(saved==='done'&&sound)audioService.playSound('select');
    return saved==='done'?'recorded':saved;
@@ -1371,12 +1417,13 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const useResidentErrand=(action:'accept'|'deliver')=>{
    const base=current.current;if(!base||!activeResidentId||studyAt.current!==null)return;
    const result=(action==='accept'?acceptResidentErrand:deliverResidentErrand)(base,activeResidentId);
+   const event=result.errand?.activity&&getResidentActivity(result.errand.activity).kind==='event';
    if(result.code==='accepted'){
      update(result.state);setSaveFailure(!persistActiveSlot(result.state));
-     setMessage(L('おつかいを引き受けました。','Errand accepted.','おつかいを ひきうけたよ。'));
+     setMessage(event?L('イベントのお手伝いを引き受けました。','You offered to help with the event.','イベントの おてつだいを ひきうけたよ。'):L('おつかいを引き受けました。','Errand accepted.','おつかいを ひきうけたよ。'));
    }else if(result.code==='delivered'){
      update(result.state);setSaveFailure(!persistActiveSlot(result.state));
-     setMessage(L('おつかい完了。お礼を受け取りました！','Errand complete. You received your reward!','おつかい おわり。おれいを もらったよ！'));
+     setMessage(event?L('イベントのお手伝い完了。お礼を受け取りました！','Event help complete. You received your reward!','イベントの おてつだい おわり。おれいを もらったよ！'):L('おつかい完了。お礼を受け取りました！','Errand complete. You received your reward!','おつかい おわり。おれいを もらったよ！'));
      if(sound)audioService.playSound('select');
    }else {
      setMessage(result.code==='too-far'?L('住民のそばで話そう。','Move closer to the resident.','じゅうみんの そばで はなそう。'):
@@ -2464,7 +2511,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    terrainPlanHistory.current=createTerrainPlanHistory();setPondSelection(undefined);pondHistory.current=createIslandPondHistory();resetChannelDraft();channelHistory.current=createChannelHistory();
    pathHistory.current=createIslandPathHistory();setPathStencil([]);districtHistory.current=newDistrictHistory();lodgeMoveHistory.current=newLodgeMoveHistory();
    bridgeHistory.current=createIslandBridgeHistory();setBridgeSelection(null);
-   clearControls();resetPose();setConfirmReset(false);setPanel(null);setMessage('');update(tickIsland(next));
+   clearControls();resetPose();setConfirmReset(false);setPanel(null);setMessage('');setNewNeighbors([]);update(tickIsland(next));
    setPhase('field');if(sound)void audioService.unlockAudio();
  };
  const newGame=(islandMode:Mode)=>{
@@ -2635,6 +2682,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
      if(e.key==='Escape'){if(diveRef.current){e.preventDefault();leaveSea();}else if(castRef.current){e.preventDefault();changeCast(null);}else if(panel){e.preventDefault();if(panel==='home')closeHome();else if(panel==='lodge')exitBuiltLodge();else if(panel==='visitor')closeVisitorDialogue();else setPanel(null);}else if(phase==='field'||phase==='setup'){e.preventDefault();leave();}return;}
      if(phase!=='field'||panel||e.altKey||e.ctrlKey||e.metaKey)return;
      const direction=keys[e.code];
+     if(e.isTrusted&&!e.repeat&&(direction||['KeyQ','KeyR','KeyG','KeyF','KeyE','KeyI'].includes(e.code)))playResidentDay();
      if(direction){e.preventDefault();if(e.code.startsWith('Key')){if(!e.repeat)pressed.current.add(e.code);}else walk(...direction);return;}
      if(e.code==='KeyQ'&&!e.repeat){e.preventDefault();if(diveRef.current)leaveSea();else enterSea();}
      if(e.code==='KeyR'&&!e.repeat){e.preventDefault();scoopInsect();}
@@ -2652,6 +2700,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  useGameplayGamepad('gakuro-island',pad=>{
    if(phase!=='field'||current.current?.bambooExpedition.active||current.current?.voyages?.active||panel||studyAt.current!==null||!pad.active){padVector.current={x:0,z:0};return;}
    padVector.current=stickMoveVector(pad.x,pad.y,.23);
+   const sampled=performance.now();
+   if(pad.pressed.some(Boolean)||((padVector.current.x||padVector.current.z)&&sampled-residentPadCheck.current>=1000)){
+     residentPadCheck.current=sampled;playResidentDay();
+   }
    if(pad.pressed[PAD.RB]){if(diveRef.current)leaveSea();else enterSea();}
    if(pad.pressed[PAD.LB])scoopInsect();
    if(pad.pressed[PAD.X])startFishing();
@@ -2725,7 +2777,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    world.entities.some(entity=>residentDistance(entity,state.position)<=1)||
    lodgeView&&isLodgeConstructionEntrance(lodgeView,state.position));
  const fishingText=biting?L('今だ！','Now!','いまだ！'):L('ウキを見て待とう…','Watch the float…','ウキを みて まとう…');
- return <section className="gakuro-island" data-gakuro-island data-island-phase={phase} data-island-position={scenePosition?scenePosition.x+','+scenePosition.z:undefined} data-island-pose={renderPosition?renderPosition.x.toFixed(4)+','+renderPosition.z.toFixed(4):undefined} data-island-energy={state?.energy} data-island-surface-rise={state&&renderPosition&&!dive?islandSurfaceElevation(state,renderPosition).toFixed(3):undefined} data-island-dive={dive?(dive.submergedAt===null?'surface':'underwater'):undefined} data-gamepad-live={phase==='field'&&panel!=='museum'?'gakuro-island':undefined}>
+ return <section className="gakuro-island" data-gakuro-island onPointerDownCapture={e=>{if(e.isTrusted&&e.button===0)playResidentDay();}} onClickCapture={e=>{if(e.isTrusted&&e.detail===0)playResidentDay();}} data-island-phase={phase} data-island-position={scenePosition?scenePosition.x+','+scenePosition.z:undefined} data-island-pose={renderPosition?renderPosition.x.toFixed(4)+','+renderPosition.z.toFixed(4):undefined} data-island-energy={state?.energy} data-island-played-days={state?.residentProgression?.playedDays} data-island-surface-rise={state&&renderPosition&&!dive?islandSurfaceElevation(state,renderPosition).toFixed(3):undefined} data-island-dive={dive?(dive.submergedAt===null?'surface':'underwater'):undefined} data-gamepad-live={phase==='field'&&panel!=='museum'?'gakuro-island':undefined}>
    {phase==='field'&&!panel&&parkTour&&!parkTour.inside&&<div className="island-hotel-escort" data-hotel-park-escort
     data-hotel-escort-next={(()=>{const e=parkTour.route[Math.min(parkTour.route.length-1,parkTour.lead+1)];return e.x+','+e.z;})()}
     data-hotel-escort-stage={parkTour.lead+1===parkTour.route.length?'meet':'walk'}>
@@ -2798,7 +2850,12 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        <IslandStick label={L('移動','Movement','いどう')} disabled={Boolean(panel||study||cast||dive&&dive.submergedAt!==null)} onVector={setStickVector}/>
        {cast&&<p className="island-fishing-signal" role="status" data-island-fishing={biting?'bite':'waiting'}><Fish size={18}/>{fishingText}</p>}
        {dive&&<p className="island-fishing-signal island-dive-signal" role="status"><Waves size={18}/>{dive.submergedAt===null?L('泡を目印に泳ごう','Swim toward the bubbles','あわを めじるしに およごう'):L('海の幸を探そう','Look for sea life','うみの さちを さがそう')}</p>}
-       {panel!=='bridges'&&panel!=='ponds'&&panel!=='terrainPlan'&&panel!=='channel'&&panel!=='outdoor'&&panel!=='highlands'&&!cast&&(!dive||message)&&<p className="island-message" role="status">{message||(!dive&&L('矢印・WASDで移動、Eでしらべる','Move with arrows or WASD. Press E to interact.','やじるし・WASDで いどう、Eで しらべる'))}</p>}
+       {panel!=='bridges'&&panel!=='ponds'&&panel!=='terrainPlan'&&panel!=='channel'&&panel!=='outdoor'&&panel!=='highlands'&&!cast&&(!dive||message)&&<p className="island-message" role="status" data-island-resident-arrival={!panel&&!dive&&newNeighbors.length>0?true:undefined}>
+         {!panel&&!dive&&newNeighbors.length>0?L(
+           `${newNeighbors.join('、')}が島に引っ越してきました！`,
+           `New neighbours moved to the island: ${newNeighbors.join(', ')}!`,
+           `${newNeighbors.join('、')}が しまに ひっこしてきたよ！`)
+           :message||(!dive&&L('矢印・WASDで移動、Eでしらべる','Move with arrows or WASD. Press E to interact.','やじるし・WASDで いどう、Eで しらべる'))}</p>}
        <div className="island-field-actions">
         {pendingGeology&&<button type="button" data-geology-field={pendingGeology} onClick={()=>fieldSample(pendingGeology)}><Search size={16}/>{L('標本を採る','Take a sample','ひょうほんを とる')} · {GEOLOGY[pendingGeology].names[lang]}</button>}
         {dive?<button onClick={leaveSea}>{L('岸に戻る','Return to shore','きしに もどる')}</button>:canEnterSea&&<button onClick={enterSea}><Waves size={16}/>{L('海に入る','Enter the sea','うみに はいる')}</button>}
@@ -2871,6 +2928,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        }}>{panelTitle('creativeStudio')}</button>}
       </nav>}
       {panel==='festival'&&state&&<IslandFestivalCalendar state={state} lang={lang} sound={sound} onFinish={finishCalendar} initial={festivalStart} onWear={wearFestivalRibbon}
+       residentCalendar={conditions?{...conditions,seed:state.seed,canMeet:id=>canMeetIslandResident(state,id)}:undefined}
        onLocate={id=>{setFestivalVenue(id);setFestivalStart(undefined);setPanel('map');}}/>}
       {panel==='learningBoard'&&state&&<><button type="button" data-island-festival-open disabled={Boolean(state.bambooExpedition.active)}
        onClick={()=>{clearControls();setMessage('');setFestivalStart(undefined);setPanel('festival');}}>{panelTitle('festival')}</button>
@@ -3039,8 +3097,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='villa'&&state&&<IslandVilla identity={state} avatar={state.avatar} owner={state} lang={lang} lowQuality={lowQuality} onBack={()=>setPanel('resident')}/>}
       {panel==='resident'&&state&&activeResident?.id==='komugi'&&<button type="button" data-open-island-villa onClick={()=>{clearControls();setMessage('');setPanel('villa');}}>{L('別荘の話をする','Talk about the villa','べっそうの はなしを する')}</button>}
       {panel==='resident'&&state&&activeResident&&<IslandFriendshipPanel state={state} id={activeResident.id} name={activeResident.name} schedule={scheduleLabel(activeResident.schedule)}
-       dialogue={lang===0?activeResident.dialogue:lang===1?islandResidentVoiceLine(activeResident)?.english??('Good to see you! '+scheduleLabel(activeResident.schedule)+'.'):islandResidentVoiceLine(activeResident)?.kana??('あえて うれしいな！ '+scheduleLabel(activeResident.schedule)+'。')}
-       onReplay={sound&&islandResidentVoiceLine(activeResident)?()=>playResidentVoice(activeResident):undefined}
+       dialogue={lang===0?residentLine?.ja??activeResident.dialogue:lang===1?residentLine?.english??('Good to see you! '+scheduleLabel(activeResident.schedule)+'.'):residentLine?.kana??('あえて うれしいな！ '+scheduleLabel(activeResident.schedule)+'。')}
+       onReplay={sound&&residentSpeaker&&residentLine?()=>playResidentVoice(residentSpeaker):undefined}
        notice={message} lang={lang} itemName={item} onGift={sendGift} onAccept={()=>useResidentErrand('accept')} onDeliver={()=>useResidentErrand('deliver')} onStudy={openStudy}>
         <IslandConstructionLesson state={state} lang={lang} view="resident" resident={activeResident.id} onAccept={acceptBuildLesson}/>
         <IslandWinterResidentConversation key={activeResident.id} state={state} id={activeResident.id} lang={lang} disabled={study!==0} onHear={hearWinterConversation}/>

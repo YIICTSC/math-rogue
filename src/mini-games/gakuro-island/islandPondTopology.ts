@@ -34,7 +34,7 @@ function scheduledTiles(state:IslandState,world:IslandWorld):ReadonlySet<string>
     }
     if(day===64)return null;
     for(let minute=start;minute<start+240;minute++){
-      for(const resident of getResidents({...state,mode:'play',clockMinutes:day*1440+minute}))routes.add(key(resident));
+      for(const resident of getResidents({...state,mode:'play',clockMinutes:day*1440+minute},'all-routes'))routes.add(key(resident));
     }
   }
   routesByWorld.set(world,routes);return routes;

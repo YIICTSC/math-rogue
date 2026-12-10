@@ -3,6 +3,8 @@ import {ISLAND_RESIDENT_WAVE_TWO} from './islandResidentWaveTwo';
 import {ISLAND_RESIDENT_WAVE_ONE} from './islandResidentWaveOne';
 import {DEFAULT_CONVERSATION_VOICE,type ConversationVoice} from '../../rpg/conversationVoice';
 import {speakAuthoredConversation} from '../../rpg/conversationSpeech';
+import {islandResidentLifeDialogue} from './residentLifeDialogue';
+import type {ResidentLifeContext} from './residentLifeContext';
 import type {ResidentId} from './friendshipCatalog';
 
 const profile=(pitch:number,timbre:number,rate:number,style:ConversationVoice['style'],intonation:number):ConversationVoice=>
@@ -49,18 +51,21 @@ const lines=new Map<string,Line>([
  ['秋の島には、あたたかい色がいっぱいだね。',['あきの しまには、あたたかい いろが いっぱいだね。','The island is full of warm colors in autumn.']],
 ]);
 for(const npc of [...ISLAND_RESIDENT_WAVE_ONE,...ISLAND_RESIDENT_WAVE_TWO,...ISLAND_RESIDENT_WAVE_THREE]){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
-type Speaker={id:string;dialogue:string};
-export function islandResidentVoiceLine(speaker:Speaker){
+export type IslandVoiceSpeaker={id:string;dialogue:string;life?:Readonly<{seed:string;context:ResidentLifeContext}>};
+export function islandResidentVoiceLine(speaker:IslandVoiceSpeaker){
  if(!Object.hasOwn(ISLAND_RESIDENT_VOICES,speaker.id))return;
+ const profile=ISLAND_RESIDENT_VOICES[speaker.id as ResidentId];
+ const life=speaker.life&&islandResidentLifeDialogue(speaker.life.seed,speaker.id,speaker.life.context);
+ if(life)return {...life,profile};
  const line=lines.get(speaker.dialogue);
  if(line){
   // Scripted reading corrections are local to the authored text; keep the real orthography in captions.
   const reading=line[0].replace(/(はな|しょうてんで|いし|かいがら|あと|きょう|しまに|こかげ|いとまき|みちに|するとき|つち)は/g,'$1わ').replace(/を/g,'お');
-  return {kana:line[0],reading,english:line[1],profile:ISLAND_RESIDENT_VOICES[speaker.id as ResidentId]};
+  return {ja:speaker.dialogue,kana:line[0],reading,english:line[1],profile};
  }
 }
 /** The same original kana audio as Kotoba Biyori. English is provided in the subtitle, not native TTS. */
-export function speakIslandResident(speaker:Speaker,signal:AbortSignal){
+export function speakIslandResident(speaker:IslandVoiceSpeaker,signal:AbortSignal){
  const line=islandResidentVoiceLine(speaker);
  return line?speakAuthoredConversation(line.reading,line.profile,signal):Promise.resolve(false);
 }

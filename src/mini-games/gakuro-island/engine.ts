@@ -73,9 +73,10 @@ import {parseIslandBridges} from './islandBridgePreview';
 import {getIslandTraversal,type IslandBridgePlacement} from './islandBridgeTopology';
 import {isPathStyle,type PathStyle} from './islandPathCatalog';
 import {isMailTemplate,MAIL_LIMIT_PER_RESIDENT,type ResidentMailRecord} from './residentMailCatalog';
-import type {ResidentErrandRecord} from './residentErrands';
+import {parseResidentErrandRecord,type ResidentErrandRecord} from './residentErrandRecords';
 import {HOME_DINING_TABLE,HOME_BED_ITEM,parseHomeFurnishings,type HomeFurniture,type HomeLevel} from './homeLayout';
 import {MAX_FRIENDSHIP,RESIDENT_IDS,type FriendshipRecord,type ResidentId} from './friendshipCatalog';
+import {establishedIslandResidentProgression,getIslandResidentIds,newIslandResidentProgression,parseIslandResidentProgression,playIslandResidentDay,type IslandResidentProgression} from './islandResidentProgression';
 import {parseIslandGreenhouse,type IslandGreenhouse} from './islandGreenhouseData';
 import {CROP_CATALOG,CROP_IDS,DISH_CATALOG,DISH_IDS,type CropId,type CropSeed,type DishId,type FarmPlant} from './farmCatalog';
 import {FOSSIL_CATALOG,FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
@@ -108,6 +109,7 @@ export interface IslandWorld {
 export interface IslandSetup {seed:string;name:string;playerName:string;mode?:IslandMode;avatar?:IslandAvatar}
 export interface IslandState extends Omit<IslandSetup,'mode'> {
   homeSite?:IslandPoint;
+  residentProgression?:IslandResidentProgression;
   learningMissions?:IslandMissionLedger;
   workshopLessons?:WorkshopLedger;
   museumSeaStarObservation?:SeaStarObservation;
@@ -921,7 +923,7 @@ export function createIsland(setup:IslandSetup,now=Date.now()):IslandState {
   const initial:IslandState={seed,name:safeText(setup.name,'こもれび島',24),playerName:safeText(setup.playerName,'プレイヤー',16),mode,avatar:islandAvatar(setup.avatar),
     ...(MARKET_LAYOUT_SEEDS.has(seed)?{shopLayout:'south-one' as const}:{}),
     position:{...getIsland(seed).spawn},inventory:emptyInventory(),coins:0,energy:STARTING_ISLAND_ENERGY,gathered:{},fishLog:{},insectLog:{},insectDays:{},seaLog:{},seaDays:{},fossilLog:{},fossilDays:{},fossilQueue:[],fossilDonations:{},fishDonations:{},insectDonations:{},seaDonations:{},farmStarterClaimed:false,farmPlants:{},farmWatered:{},farmDay:0,friendships:{},friendshipDay:0,homeFurnishings:[],homeLevel:0,residentErrands:{},residentErrandDay:0,residentMail:{},residentMailDay:0,customPaths:{},customBridges:[],bambooExpedition:emptyBambooExpedition(),createdAt,
-    clockMinutes:mode==='real'?createdAt:510};
+    clockMinutes:mode==='real'?createdAt:510,residentProgression:establishedIslandResidentProgression()};
   const sited={...initial,tailorSite:chooseTailorSite(initial,{},initial.position)??'deferred' as const};
   const cinema={...sited,cinemaSite:chooseCinemaSite(sited,{},sited.position)??'deferred' as const};
   return {...cinema,weatherLabSite:chooseWeatherLabSite(cinema,{},cinema.position)??'deferred'};
@@ -930,7 +932,7 @@ export function createIsland(setup:IslandSetup,now=Date.now()):IslandState {
 // generate the original world; equipped islands never acquire a new planning policy on load.
 export function createIslandWithFacilityPlan(setup:IslandSetup&{homeSite?:IslandPoint;guidedConstruction?:boolean},now=Date.now()):IslandState{
  const state=createIsland(setup,now);
- const planned:IslandState={...state,facilityConstruction:newFacilityConstruction(),...(setup.guidedConstruction?{constructionTutorial:newConstructionTutorial()}:{}),campusSite:'deferred',parkSite:'deferred',
+ const planned:IslandState={...state,residentProgression:newIslandResidentProgression(),facilityConstruction:newFacilityConstruction(),...(setup.guidedConstruction?{constructionTutorial:newConstructionTutorial()}:{}),campusSite:'deferred',parkSite:'deferred',
   windHallSite:'deferred',retailSite:'deferred',tailorSite:'deferred',cinemaSite:'deferred',weatherLabSite:'deferred'};
  const site=setup.homeSite;
  if(!site)return planned;
@@ -938,13 +940,16 @@ export function createIslandWithFacilityPlan(setup:IslandSetup&{homeSite?:Island
  const homeSite={x:site.x,z:site.z};
  return {...planned,homeSite,position:islandHomeApproach(homeSite)};
 }
-export function tickIsland(state:IslandState,now=Date.now(),elapsedMs=0):IslandState {
+export function tickIsland(state:IslandState,now=Date.now(),elapsedMs=0,played=false):IslandState {
   const clockMinutes=state.mode==='real'&&Number.isFinite(now)?epochMinute(now):state.mode==='play'&&Number.isFinite(elapsedMs)
     ? clamp(state.clockMinutes+Math.max(0,elapsedMs)/PLAY_MINUTE_MS,0,100_000_000):state.clockMinutes;
-  if(clockMinutes===state.clockMinutes)return state;
-  const next=observeBambooDay({...state,clockMinutes});
+  const moved=clockMinutes!==state.clockMinutes;
+  const next=moved?observeBambooDay({...state,clockMinutes}):state;
+  // The clock may advance while idle; only live input earns a played day.
+  const active=played?playIslandResidentDay(next,getConditions(next).day):next;
+  if(!moved)return active;
   const day=Math.max(getConditions(state).day,getConditions(next).day);
-  return day>(state.seasonalPickups?.day??0)?{...next,seasonalPickups:{day,collected:[]}}:next;
+  return day>(state.seasonalPickups?.day??0)?{...active,seasonalPickups:{day,collected:[]}}:active;
 }
 
 const localDay=(date:Date)=>Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000);
@@ -1036,11 +1041,14 @@ function residentRoutes(world:IslandWorld) {
   islandResidents.set(world,routes);return routes;
 }
 
-export function getResidents(state:IslandState):readonly IslandResident[] {
+/** Reserve all authored routes for terrain planning, even before the occupants move in. */
+export function getResidents(state:IslandState,scope:'living'|'all-routes'='living'):readonly IslandResident[] {
   const {hour,minute,weather,season}=getConditions(state),time=hour*60+minute;
   const routePoint=(points:IslandPoint[],start:number)=>points[clamp(Math.floor((time-start)/2),0,points.length-1)];
   const routes=residentRoutes(getIslandForState(state));
-  return residents.map((npc,i)=>{
+  const active=scope==='living'?new Set(getIslandResidentIds(state)):null;
+  return residents.flatMap((npc,i)=>{
+    if(active&&!active.has(npc.id))return [];
     const route=routes[i], [start,midday,leave,finish]='hours' in npc?npc.hours:[420,720,1095,1260];
     const indoors=time<start||time>=finish;
     const storm=weather==='rain'||weather==='snow';
@@ -1445,7 +1453,7 @@ export function readIslandSave(raw:string|null):IslandState|null {
       const entry=d.residentErrands[id];
       if(!object(entry)||!count(entry.day,100_000)||entry.day===0||typeof entry.completed!=='boolean')continue;
       const day=entry.day as number;
-      residentErrands[id]={day,completed:entry.completed};
+      residentErrands[id]=parseResidentErrandRecord(day,{completed:entry.completed,activity:entry.activity});
       residentErrandDay=Math.max(residentErrandDay,day);
     }
     const residentMail:Partial<Record<ResidentId,ResidentMailRecord[]>>={};
@@ -1479,6 +1487,7 @@ export function readIslandSave(raw:string|null):IslandState|null {
     if((districtLayout||facilityConstruction)&&position!==savedPosition)return null;
     const state:IslandState={seed,name:safeText(d.name,'こもれび島',24),playerName:safeText(d.playerName,'プレイヤー',16),mode:d.mode,avatar,
       position,tailorSite,cinemaSite,weatherLabSite,...(tutorial?{constructionTutorial:tutorial}:{}),...(chosenHome?{homeSite:chosenHome}:{}),...(salon?{salonStyle:salon}:{}),...(outfit?{clothesWardrobe:outfit}:{}),...(hotelRecord?{hotel:hotelRecord}:{}),...(resort?{resortAlbum:resort}:{}),...(receipt?{superReceipt:receipt}:{}),...(fair?{fairAlbum:fair}:{}),...(camp?{campJournal:camp}:{}),...(spring?{springJournal:spring}:{}),...(town?{townJournal:town}:{}),...(air?{airPassport:air}:{}),...(facilityConstruction?{facilityConstruction}:{}),...(weatherLabLog?{weatherLabLog}:{}),...(cinemaLog?{cinemaLog}:{}),...(wardrobe?{wardrobe}:{}),...(islandCare?{islandCare}:{}),...(parkSite?{parkSite}:{}),...(windHallSite?{windHallSite}:{}),...(retailSite?{retailSite}:{}),...(validRetailRevision(d.retailRevision)?{retailRevision:d.retailRevision}:{}),...(windHall?{windHall}:{}),...(parkLedger?{parkLedger}:{}),...(campusSite?{campusSite}:{}),...(campusLedger?{campusLedger}:{}),...(dinoLedger?{dinoLedger}:{}),...(hometown?{hometown}:{}),...(spaceLog?{spaceLog}:{}),...(districtLayout?{districtLayout}:{}),...(skyLedger?{skyLedger}:{}),...(library?{library}:{}),...(museumArt?{museumArt}:{}),...(shopLayout?{shopLayout}:{}),inventory,coins:d.coins as number,energy,...(bank?{bank}:{}),...(cafe?{cafe}:{}),...(orchard?{orchard}:{}),...(flowerGarden?{flowerGarden}:{}),...(consultation?{consultation}:{}),...(bakery?{bakery}:{}),...(geology?{geology}:{}),...(islandHistory?{islandHistory}:{}),...(deepSeaLog?{deepSeaLog}:{}),...(pantryRevision?{pantryRevision}:{}),...(lunchReceipt?{lunchReceipt}:{}),...(recipeJournal?{recipeJournal}:{}),clockMinutes:d.clockMinutes,createdAt:d.createdAt as number,gathered,fishLog,insectLog,insectDays,seaLog,seaDays,fossilLog,fossilDays,fossilQueue,fossilDonations,fishDonations,insectDonations,seaDonations,...(Object.keys(plantDonations).length?{plantDonations}:{}),farmStarterClaimed,farmPlants,farmWatered,farmDay,...(greenhouse?{greenhouse}:{}),friendships,friendshipDay,homeFurnishings,homeLevel,residentErrands,residentErrandDay,residentMail,residentMailDay,customPaths,...(pathInlays?{pathInlays}:{}),customBridges,bambooExpedition:emptyBambooExpedition()};
+    state.residentProgression=parseIslandResidentProgression(d.residentProgression,state);
     const workshop=parseWorkshopLedger(d.workshopLessons);
     if(workshop)state.workshopLessons=workshop;
     const missionLedger=parseIslandMissionLedger(d.learningMissions);

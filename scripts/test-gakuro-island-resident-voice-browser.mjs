@@ -10,7 +10,7 @@ let vite,browser;
 try {
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
   optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
-  server:{host:'127.0.0.1',port:4194,hmr:false,watch:null},
+  server:{host:'127.0.0.1',port:Number(process.env.ISLAND_VOICE_PORT)||4194,hmr:false,watch:null},
   plugins:[{name:'gakuro-island-voice',configureServer(s){s.middlewares.use('/island-voice',async(_req,res)=>{
    res.setHeader('Content-Type','text/html');
    res.end(await s.transformIndexHtml('/island-voice','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
@@ -24,6 +24,12 @@ try {
   // Track only the pre-rendered 22.05 kHz mono resident utterances, not BGM/click cues.
   const rawNow=Date.now,begin=rawNow(),fixed=Date.parse('2026-06-03T13:00:00+09:00');
   Date.now=()=>fixed+rawNow()-begin;
+  if(new URLSearchParams(location.search).has('fallback')) {
+   const getContext=HTMLCanvasElement.prototype.getContext;
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    return String(type).includes('webgl')?null:getContext.call(this,type,...args);
+   };
+  }
   const records=[];window.__islandVoiceTraces=records;
   const ids=new WeakMap(),rawStart=AudioBufferSourceNode.prototype.start,rawStop=AudioBufferSourceNode.prototype.stop;
   AudioBufferSourceNode.prototype.start=function(...args){
@@ -42,7 +48,7 @@ try {
   };
  });
  const b=(name)=>page.getByRole('button',{name,exact:true});
- await page.goto('http://127.0.0.1:'+vite.httpServer.address().port+'/island-voice',{waitUntil:'domcontentloaded'});
+ await page.goto('http://127.0.0.1:'+vite.httpServer.address().port+'/island-voice'+(process.env.ISLAND_VOICE_FALLBACK?'?fallback':''),{waitUntil:'domcontentloaded'});
  const card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
  const select=async()=>{
   await card.click();const entry=page.locator('[data-island-problem-entry]');
@@ -77,7 +83,22 @@ try {
  };
  await walk();await talk.waitFor();const a=await talk.getAttribute('data-island-talk');
  await talk.tap();await resident.waitFor();await recent(0);
+ const expectedSpeech=async id=>page.evaluate(async id=>{
+  const e=await import('/src/mini-games/gakuro-island/engine.ts');
+  const c=await import('/src/mini-games/gakuro-island/residentLifeContext.ts');
+  const v=await import('/src/mini-games/gakuro-island/islandResidentVoice.ts');
+  const synth=await import('/src/rpg/residentVoiceSynth.ts');
+  const state=e.readIslandSave(localStorage.getItem(e.ISLAND_SAVE_KEY));
+  const person=e.getResidents(state).find(person=>person.id===id);
+  const line=v.islandResidentVoiceLine({...person,life:{seed:state.seed,context:c.residentLifeContext(state.seed,id,e.getConditions(state))}});
+  const pcm=synth.renderResidentVoice(synth.residentVoiceMoras(line.reading),line.profile);
+  const signature=Array.from(pcm.slice(1000,4500).filter((_,i)=>i%40===0),v=>Math.round(v*1000));
+  return {text:line.ja,signature};
+ },id);
+ const firstExpected=await expectedSpeech(a);
+ assert.equal(await resident.locator('blockquote').textContent(),firstExpected.text);
  const first=(await traces()).at(-1);
+ assert.deepEqual(first.signature,firstExpected.signature,'caption and PCM share the selected authored variant');
  assert(first.peak>.03&&first.state==='running');
  const replay=resident.locator('[data-island-resident-replay]'),beforeReplay=(await traces()).length;
  await replay.tap();await recent(beforeReplay);
@@ -91,6 +112,9 @@ try {
  const second=(await traces()).at(-1);
  assert(second.peak>.03&&second.state==='running');
  assert.notDeepEqual(second.signature,first.signature);
+ const secondExpected=await expectedSpeech(secondId);
+ assert.equal(await resident.locator('blockquote').textContent(),secondExpected.text);
+ assert.deepEqual(second.signature,secondExpected.signature);
  await page.screenshot({path:join(output,'resident-voice.png')});
  const count=(await traces()).length;
  await b('閉じる').tap();await resident.waitFor({state:'hidden'});

@@ -1,6 +1,10 @@
 import {canWalk,getConditions,getIslandForState,getResidents,MAX_COINS,type IslandState} from './engine';
 import {MAX_FRIENDSHIP,RESIDENT_LIKES,type ResidentId} from './friendshipCatalog';
 import {spendIslandEnergy} from './islandEnergy';
+import {canMeetIslandResident} from './islandResidentProgression';
+import {residentLifeContext} from './residentLifeContext';
+import {getResidentActivity,selectResidentActivity,type ResidentActivityId} from './residentErrandRecords';
+export type {ResidentErrandRecord} from './residentErrandRecords';
 
 const ERRAND_ITEMS={
   komugi:['flower','wood','shell'],
@@ -27,9 +31,9 @@ const ERRAND_ITEMS={
   sumire:["stone","flower","wood"],
 } as const;
 export type ErrandItem=(typeof ERRAND_ITEMS)[ResidentId][number];
-export interface ResidentErrandRecord {day:number;completed:boolean}
 export interface ResidentErrand {
   residentId:ResidentId; item:ErrandItem; coins:number; friendship:number; day:number;
+  quantity:number; activity?:ResidentActivityId;
   status:'offered'|'accepted'|'completed';
 }
 export type ErrandCode='accepted'|'delivered'|'unknown-resident'|'too-far'|'clock-rollback'|
@@ -43,11 +47,16 @@ function stableHash(text:string){
   return (h^(h>>>16))>>>0;
 }
 export function residentErrand(state:IslandState,id:string):ResidentErrand|null {
-  if(!known(id))return null;
-  const {day}=getConditions(state),current=state.residentErrands[id];
+  if(!known(id)||!canMeetIslandResident(state,id))return null;
+  const conditions=getConditions(state),{day}=conditions,current=state.residentErrands[id];
+  // Legacy saves intentionally retain their original seed/day item and reward.
+  const activity=current?.day===day?current.activity:selectResidentActivity(
+    residentLifeContext(state.seed,id,conditions),stableHash(state.seed+':'+id));
   const pool=ERRAND_ITEMS[id],item=pool[(stableHash(state.seed+':'+id)+day-1)%pool.length];
   const coins=item==='shell'?28:item==='flower'?25:item==='wood'?22:19;
-  return {residentId:id,item,coins,friendship:FRIENDSHIP_REWARD,day,
+  const contextual=activity?getResidentActivity(activity):undefined;
+  return {residentId:id,item:contextual?.item??item,coins:contextual?.coins??coins,
+    quantity:contextual?.quantity??1,...(activity?{activity}:{}),friendship:FRIENDSHIP_REWARD,day,
     status:current?.day!==day?'offered':current.completed?'completed':'accepted'};
 }
 function interactCheck(state:IslandState,errand:ResidentErrand):ErrandCode|null {
@@ -65,7 +74,7 @@ export function acceptResidentErrand(state:IslandState,id:string):ResidentErrand
   if(errand.status==='accepted')return {state,code:'already-accepted',errand};
   if(errand.status==='completed')return {state,code:'already-completed',errand};
   return {state:{...state,residentErrandDay:errand.day,residentErrands:{...state.residentErrands,
-    [errand.residentId]:{day:errand.day,completed:false}}},code:'accepted',errand:{...errand,status:'accepted'}};
+    [errand.residentId]:{day:errand.day,completed:false,...(errand.activity?{activity:errand.activity}:{})}}},code:'accepted',errand:{...errand,status:'accepted'}};
 }
 export function deliverResidentErrand(state:IslandState,id:string):ResidentErrandResult {
   const errand=residentErrand(state,id);
@@ -74,15 +83,15 @@ export function deliverResidentErrand(state:IslandState,id:string):ResidentErran
   if(issue)return {state,code:issue,errand};
   if(errand.status==='completed')return {state,code:'already-completed',errand};
   if(errand.status!=='accepted')return {state,code:'not-accepted',errand};
-  const {residentId,item,day,coins}=errand;
-  if(!Number.isInteger(state.inventory[item])||state.inventory[item]<1)return {state,code:'no-item',errand};
+  const {residentId,item,day,coins,quantity,activity}=errand;
+  if(!Number.isInteger(state.inventory[item])||state.inventory[item]<quantity)return {state,code:'no-item',errand};
   if(state.coins+coins>MAX_COINS)return {state,code:'full',errand};
   const paid=spendIslandEnergy(state);
   if(!paid)return {state,code:'need-energy',errand};
   const current=state.friendships[residentId]??{points:0,lastTalkDay:0,lastGiftDay:0};
   const points=Math.min(MAX_FRIENDSHIP,current.points+errand.friendship);
-  return {state:{...paid,coins:state.coins+coins,inventory:{...state.inventory,[item]:state.inventory[item]-1},
-    residentErrandDay:day,residentErrands:{...state.residentErrands,[residentId]:{day,completed:true}},
+  return {state:{...paid,coins:state.coins+coins,inventory:{...state.inventory,[item]:state.inventory[item]-quantity},
+    residentErrandDay:day,residentErrands:{...state.residentErrands,[residentId]:{day,completed:true,...(activity?{activity}:{})}},
     friendships:{...state.friendships,[residentId]:{...current,points}}},
     code:'delivered',errand:{...errand,friendship:points-current.points,status:'completed'}};
 }

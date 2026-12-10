@@ -17,7 +17,7 @@ try{
    res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/island-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
   });}}]});
  await vite.listen();
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  const low=process.env.ISLAND_LOW_QUALITY==='1';
  const page=await browser.newPage({viewport:low||!process.env.QA_OUTPUT?{width:420,height:860}:{width:1280,height:810},hasTouch:true,locale:'ja-JP'});
  await page.addInitScript(low=>localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal'),low);
@@ -43,6 +43,32 @@ try{
  await page.getByLabel('島の名前').fill('ゆうびん島');await button('島へ出発').click();
  const field=page.locator('[data-island-phase=field]'),entry=page.locator('[data-island-mailbox-entry]');
  await field.waitFor();
+ const actors=page.locator('[data-island-renderer=webgl] [data-island-resident-actor]');
+ const names=()=>actors.evaluateAll(list=>list.map(element=>element.dataset.islandResidentActor).sort());
+ const starters=['komugi','yuzuha','mameta','shion','shizuku','natsume'];
+ const played=day=>page.locator('[data-island-phase=field][data-island-played-days="'+day+'"]').waitFor();
+ const date=offset=>page.evaluate(n=>sessionStorage.setItem('test-island-mail-day',String(n)),offset);
+ await actors.first().waitFor({state:'attached'});
+ assert.deepEqual(await names(),[...starters].sort());
+ if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'01-starter-island.png')});
+ const visit=async day=>{if(low)await page.touchscreen.tap(94,442);else await page.keyboard.press('ArrowLeft');await played(day);};
+ // Start with real field input, then skip ten calendar days without playing.
+ await visit(1);
+ await date(10);
+ await page.waitForTimeout(1250);
+ assert.equal(await field.getAttribute('data-island-played-days'),'1');
+ assert.deepEqual(await names(),[...starters].sort());
+ await visit(2);
+ await page.locator('[data-island-resident-arrival]').getByText(/こかげ.*あずき/).waitFor();
+ await page.waitForFunction(()=>document.querySelectorAll('[data-island-renderer=webgl] [data-island-resident-actor]').length===8);
+ assert.deepEqual(await names(),[...starters,'kokage','azuki'].sort());
+ if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'02-neighbours-arrived.png')});
+ await date(5);
+ if(low)await page.touchscreen.tap(94,442);else await page.keyboard.press('ArrowLeft');
+ assert.equal(await field.getAttribute('data-island-played-days'),'2');
+ for(let day=3;day<=37;day++){await date(day+8);await page.keyboard.press('KeyR');await played(day);}
+ const lastOffset=45;
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem("gakuro-island-save-v1")||"null")?.state?.residentProgression?.playedDays===37);
  const residentKinds={akane:'cat',rakka:'elephant',kirari:'penguin',kohaku:'goat',tsubame:'parrot',sumire:'mole'};
  if(process.env.QA_OUTPUT){
   for(const [id,kind] of Object.entries(residentKinds))
@@ -88,7 +114,7 @@ try{
  assert.equal(await mailbox.locator('[data-mail-open]').count(),0);
  await button('閉じる').tap();
  await button('島のタイトルへ').click();
- await page.evaluate(()=>sessionStorage.setItem('test-island-mail-day','1'));
+ await date(lastOffset+1);
  await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();
  await entry.tap();await selectRecipient();
  await mailbox.locator('[data-mail-status=unread]').waitFor();
@@ -102,6 +128,6 @@ try{
  await entry.tap();await selectRecipient();await mailbox.locator('[data-mail-status=read]').waitFor();
  assert.equal(await mailbox.locator('[data-mail-status=unread]').count(),0);
  assert.deepEqual(errors,[]);
- console.log('PASS actual island mailbox: templates, same-day cap, day-two reply, free reading, and persistence through reload');
+ console.log('PASS real Island progression: six starters, trusted active days, ignored ten idle days and clock rollback, two arrivals, complete 22-person mailbox, and reply/save/reload');
  console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}

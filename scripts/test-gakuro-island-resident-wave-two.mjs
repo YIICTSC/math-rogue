@@ -49,8 +49,8 @@ try{
    assert.equal(m.residentErrand(state,npc.id).status,'accepted');
    assert.equal(m.talkToResident(state,npc.id).code,'already-talked');
    if(newcomers.includes(npc.id)){
-    const {item}=m.residentErrand(state,npc.id);
-    const delivered=m.deliverResidentErrand({...state,inventory:{...state.inventory,[item]:1}},npc.id);
+    const {item,quantity}=m.residentErrand(state,npc.id);
+    const delivered=m.deliverResidentErrand({...state,inventory:{...state.inventory,[item]:quantity}},npc.id);
     assert.equal(delivered.code,'delivered');
     state=m.readIslandSave(m.writeIslandSave(delivered.state));
     assert.equal(m.residentErrand(state,npc.id).status,'completed');

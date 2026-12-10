@@ -73,3 +73,8 @@
 .gf-daily-beat{display:grid;place-items:center;min-height:3rem;font-weight:850;border-radius:.5rem;background:#e4ead4;color:#285c4e;text-align:center}
 .gf-daily-beat[data-festival-motion]{border:2px solid #65a096;background:#f4e1b8}
 @container(max-width:350px){.gf-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gf-daily-options button{padding:.18rem .08rem}.gf-daily-litter button{padding:.18rem .08rem}}
+
+.island-festival button[data-festival-resident]:disabled{opacity:1;color:#4d6056;background:#f2ecdf;cursor:default}
+.gf-festival-list button[data-festival-resident]:disabled small{opacity:1}
+[data-island-festival] .gf-festival-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+@container(max-width:460px){[data-island-festival] .gf-festival-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
