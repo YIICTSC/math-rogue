@@ -33,6 +33,18 @@ const vehicleCell=(w:World,x:number,z:number,lookup:Lookup,kind:RoadVehicleKind,
  kind==='buggy'?buggyCell(w,x,z,lookup,yHint):earthRoadCell(x,z,lookup,yHint);
 const localRail=(w:World,cell:RoadCell)=>blockAt(w,cell.x,cell.y,cell.z)==='rail';
 export const BUGGY_MAX_RISE=1; // integer metres between cardinal atlas cells
+/** Classify only the generated deck under the car, not an adjacent or stacked roadway. */
+export function earthRoadIsMotorway(w:World,point:RoadDrivePoint):boolean{
+ if(!w.earthProject||w.dimensionId||!voxelWorldReady(w,point.x,point.z))return false;
+ const x=Math.floor(point.x),z=Math.floor(point.z);
+ const c=earthColumn(w,x,z);
+ if(!c||!c.chunk.motorwayDecks?.[c.index])return false;
+ const {chunk,index}=c, flags=chunk.motorwayDecks?.[index]??0;
+ if(chunk.status!=='ready'&&chunk.status!=='imported')return false;
+ if(point.y===chunk.deck[index])return Boolean(flags&1);
+ return point.y===chunk.roadBelow?.[index]&&Boolean(flags&2);
+}
+
 export type RoadDrivePoint={x:number;y:number;z:number};
 export type RoadDriveResult={ok:true;point:RoadDrivePoint}|{ok:false;reason:'invalid'|'road'|'obstacle'|'crossing'};
 

@@ -9,14 +9,31 @@
 /* Keep the instrument in the transport flow, never over the steering area. */
 .earth-road-vehicle-actions { max-width:100%; min-width:0; }
 .earth-road-speed {
- display:inline-flex; flex:0 0 auto; align-items:baseline; gap:4px; box-sizing:border-box;
- min-height:32px; padding:3px 6px; color:#f5fbf7; background:#112b2c;
- border:1px solid #8aceb5; border-radius:8px; white-space:nowrap; font-variant-numeric:tabular-nums;
+ display:inline-flex; flex:0 0 auto; align-items:center; gap:5px; box-sizing:border-box;
+ padding:2px 7px 3px 4px; color:#f5fbf7; background:#102328;
+ border:1px solid #75c5b0; border-radius:10px; white-space:nowrap; font-variant-numeric:tabular-nums;
 }
-.earth-road-speed strong { min-width:2ch; text-align:right; font:700 19px/1.15 ui-monospace,monospace; }
-.earth-road-speed span { font-size:10px; }
-.earth-road-speed-direction { background:#355c51; color:#e8fff3; border-radius:4px; padding:1px 4px; font-weight:700; }
+.earth-road-dial { position:relative; display:grid; place-content:center; justify-items:center; width:58px; height:45px; padding-top:3px; }
+.earth-road-dial svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.earth-road-dial path { fill:none; stroke-width:3; }
+.earth-road-dial-rail { stroke:#3b5860; }
+.earth-road-dial-needle { stroke:#71e2c1; stroke-linecap:round; }
+.earth-road-speed strong { font:800 20px/1 ui-monospace,monospace; }
+.earth-road-speed span { font:600 9px/1 system-ui,sans-serif; }
+.earth-road-instruments { display:grid; grid-template-columns:auto auto auto; gap:2px; align-items:center; justify-items:center; }
+.earth-road-speed-direction,.earth-road-limit,.earth-road-compass { border-radius:5px; padding:2px 3px; font:700 11px/1.15 ui-monospace,monospace; }
+.earth-road-speed-direction { color:#e8fff3; background:#315e54; }
+.earth-road-limit { color:#ffddd7; background:#522c2b; border:1px solid #cb746a; }
+.earth-road-compass { color:#c8eeff; background:#2a4959; }
+.earth-road-class { grid-column:1/-1; }
 .earth-road-speed[data-speed-kmh^="-"] .earth-road-speed-direction { background:#713b26; color:#fff1c7; }
+@media (orientation:landscape) and (max-height:550px) {
+ .rpg-root--compact .earth-road-speed { gap:2px; padding:1px 3px 2px; }
+ .rpg-root--compact .earth-road-dial { width:46px; height:38px; }
+ .rpg-root--compact .earth-road-speed strong { font-size:16px; }
+ .rpg-root--compact .earth-road-compass { display:none; }
+ .rpg-root--compact .earth-road-instruments { grid-template-columns:auto auto; }
+}
 .rpg-root--compact .earth-road-vehicle-actions[data-riding="true"] :is(.rpg-road-key-hint,.earth-road-riding-position) {display:none;}
 
 /* In the short landscape action shelf, the buggy controls must fit on the
