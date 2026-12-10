@@ -33,6 +33,8 @@ export type EarthChunk = {
   water: Int16Array;
   deck: Int16Array;
   roadBelow?: Int16Array;
+  /** Local source classification: bit 0 = motorway upper deck; bit 1 = motorway lower deck. */
+  motorwayDecks?: Uint8Array;
   track: Uint8Array;
   base: Int16Array;
   roof: Int16Array;
@@ -228,7 +230,16 @@ export async function generateEarthChunk(
   const waterLines=shapes.filter(shape=>shape.type==='line'&&shape.kind==='water');
   const ownersDistance=gradeAware?new Float32Array(CHUNK_CELLS).fill(Infinity):undefined;
   const smoothRoad=gradeAware?new Uint8Array(CHUNK_CELLS):undefined;
-  const storeBelow=(i:number,y:number)=>{chunk.roadBelow??=missing();if(chunk.roadBelow[i]===MISSING_HEIGHT||y>chunk.roadBelow[i])chunk.roadBelow[i]=y;};
+  const setMotorway=(i:number,bit:number,fast:boolean)=>{
+    if(fast)chunk.motorwayDecks??=new Uint8Array(CHUNK_CELLS);
+    if(chunk.motorwayDecks)chunk.motorwayDecks[i]=fast?chunk.motorwayDecks[i]|bit:chunk.motorwayDecks[i]&~bit;
+  };
+  const storeBelow=(i:number,y:number,fast:boolean)=>{
+    chunk.roadBelow??=missing();
+    if(chunk.roadBelow[i]===MISSING_HEIGHT||y>chunk.roadBelow[i]){
+      chunk.roadBelow[i]=y;setMotorway(i,2,fast);
+    }
+  };
   const roadOwner = approaches.length||profiles.length||continuous.length ? new Array<Extract<VectorShape,{type:'line'}>|undefined>(CHUNK_CELLS) : undefined;
   // Buffers of connected segments overlap around their shared endpoint.
   // They are one roadway, not independent upper and lower traffic lanes.
@@ -318,6 +329,9 @@ export async function generateEarthChunk(
         let deck=Math.min(EARTH_MAX_Y,tunnel?bed-Math.max(5,-layer*5):
           profile===undefined?bed+above:Math.max(waterFloor,gradeBase+above));
         if(!tunnel&&bridge&&chunk.water[i]===MISSING_HEIGHT)deck=Math.min(EARTH_MAX_Y,Math.max(deck,projectedClearance(shape,x+.5,z+.5)));
+        // Prefer a conservative road limit for links and unclassified roads.
+        const motorway=!rail&&!foot&&String(shape.tags.highway)==='motorway'&&!earthExpresswayRamp(shape);
+        const oldMotorway=Boolean((chunk.motorwayDecks?.[i]??0)&1);
         const was=chunk.deck[i];
         const lowerRoad=chunk.cover[i]===EarthCover.road||chunk.cover[i]===EarthCover.marking;
         // Preserve a real mapped lower road; never invent a street under an empty span.
@@ -335,23 +349,23 @@ export async function generateEarthChunk(
            (bridge?clearances.get(shape)?.some(r=>r.lower===owner):clearances.get(owner)?.some(r=>r.lower===shape))){
           if(bridge){
             const upper=Math.min(EARTH_MAX_Y,Math.max(deck,was+3));
-            if(upper>=was+3)storeBelow(i,was);
+            if(upper>=was+3)storeBelow(i,was,oldMotorway);
             deck=upper;
           }else{
             const upper=Math.min(EARTH_MAX_Y,Math.max(was,deck+3));
-            if(upper>=deck+3)storeBelow(i,deck);
+            if(upper>=deck+3)storeBelow(i,deck,motorway);
             chunk.deck[i]=upper;
             continue;
           }
         }else if(gradeAware&&!connected&&!foot&&!rail&&(deck>=ground||bridge||profile!==undefined)&&was!==MISSING_HEIGHT&&(was>=ground||!!smoothRoad?.[i])&&Math.abs(deck-was)>=3&&(lowerRoad||chunk.track[i]&&was>deck)){
-          if(deck<was){storeBelow(i,deck);continue;}
-          if(lowerRoad){storeBelow(i,was);}
+          if(deck<was){storeBelow(i,deck,motorway);continue;}
+          if(lowerRoad){storeBelow(i,was,oldMotorway);}
         }else if (priority < priorities[i]) continue;
         priorities[i] = priority;
         if (gradeOwner) gradeOwner[i] = shape;
         if (ownersDistance) ownersDistance[i]=distance;
         if (smoothRoad) smoothRoad[i]=profile===undefined?0:above>0||chunk.water[i]!==MISSING_HEIGHT?2:1;
-        chunk.deck[i]=deck;
+        chunk.deck[i]=deck;setMotorway(i,1,motorway);
         chunk.cover[i] = rail ? EarthCover.rail : foot ? EarthCover.footpath :
           project.designVersion===1 ? EarthCover[project.quality==='light'?'road':earthRoadDetail(shape.tags,width,distance,side,direction?x:z)] :
           project.quality !== 'light' && width >= 5 && distance < .46 && mod(direction ? x : z, 7) < 3 ? EarthCover.marking :
@@ -475,7 +489,7 @@ export async function generateEarthChunk(
   const structures = new Map<Extract<VectorShape, {type:'area'}>, number>();
   type Footprint=NonNullable<typeof footprints[number]>;
   const metricEnvelopes=new Map<Footprint,ReturnType<typeof earthHumanBuildingEnvelope>>();
-  if(chunk.roadBelow){for(let i=0;i<CHUNK_CELLS;i++)if(chunk.deck[i]-chunk.roadBelow[i]<3)chunk.roadBelow[i]=MISSING_HEIGHT;}
+  if(chunk.roadBelow){for(let i=0;i<CHUNK_CELLS;i++)if(chunk.deck[i]-chunk.roadBelow[i]<3){chunk.roadBelow[i]=MISSING_HEIGHT;setMotorway(i,2,false);}}
   const canopyFootprints=new Map<Footprint,boolean>();
   const parentBuildings=new Map<VectorShape['tags'][string],Footprint>();
   const paints=new Map<Footprint,ReturnType<typeof buildingPaint>>();

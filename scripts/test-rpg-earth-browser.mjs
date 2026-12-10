@@ -26,12 +26,23 @@ const url='http://127.0.0.1:4261/'+dir+'/index.html';await page.goto(url);await 
  if(!D.drawRoadCar(ctx,world,16,bounds)||!M.roadCarHidesRider(world,p.id))throw Error('Missing 2D car/rider state');
  const pixel=ctx.getImageData(104,136,1,1).data;if(!pixel[3])throw Error('No car pixels at player position');
  if(D.drawRoadCar(ctx,world,16,bounds,10))throw Error('Car on wrong elevation');
- // Capture the real Three mesh created by the production renderer without a second module URL.
+ // Capture the actual body and wheels created by the production renderer.
  const scene={children:[],add(mesh){this.children.push(mesh);mesh.parent=this;},remove(mesh){this.children=this.children.filter(m=>m!==mesh);mesh.parent=null;},getObjectByName(name){return this.children.find(m=>m.name===name);}};
  const model=new G.RoadCarModel(scene);
  if(!model.update(world,p.position3D))throw Error('Missing 3D car');
- const mesh=scene.getObjectByName('earth-road-car');
- if(!mesh||mesh.position.x!==6.5||Math.abs(mesh.rotation.y+Math.PI/2)>.001||!mesh.geometry.attributes.color)throw Error('Incorrect 3D pose');
+ const vehicle=scene.getObjectByName('earth-road-car');
+ if(!vehicle?.isGroup||vehicle.position.x!==6.5||Math.abs(vehicle.rotation.y+Math.PI/2)>.001)throw Error('Incorrect 3D pose');
+ const body=vehicle.getObjectByName('road-body'),wheels=Array.from({length:4},(_,i)=>vehicle.getObjectByName('road-wheel-'+i));
+ if(vehicle.children.length!==5||!body?.isMesh||wheels.some(wheel=>!wheel?.isMesh))throw Error('Missing 3D car body or wheels');
+ for(const part of [body,...wheels]){
+  const {position,normal,color}=part.geometry.attributes;
+  if(!position?.count||position.itemSize!==3||normal?.itemSize!==3||color?.itemSize!==3||normal.count!==position.count||color.count!==position.count||!part.material.vertexColors)throw Error('Invalid 3D colored car geometry');
+ }
+ if(body.geometry===wheels[0].geometry||wheels.some(wheel=>wheel.geometry!==wheels[0].geometry||wheel.material!==body.material))throw Error('3D car resources are not shared as expected');
+ const disposed={body:0,wheel:0,material:0};
+ body.geometry.addEventListener('dispose',()=>disposed.body++);
+ wheels[0].geometry.addEventListener('dispose',()=>disposed.wheel++);
+ body.material.addEventListener('dispose',()=>disposed.material++);
  const save={version:1,savedAt:Date.now(),selfId:'local',world,player:{deck:[],relics:[],currentHp:75,maxHp:75}};
  await S.createAtlasProjectSave(save);
  const stored=await S.readWorldSave('earth-atlas:'+project.id),restored=S.restoreWorldSave(stored);
@@ -51,8 +62,8 @@ const url='http://127.0.0.1:4261/'+dir+'/index.html';await page.goto(url);await 
  if(!room.roadVehicleCommand('exit')||world.roadVehicle.riderId)throw Error('exit');
  if(M.roadCarHidesRider(world,p.id)||!model.update(world,p.position3D))throw Error('Parked car/rider');
  if(!room.roadVehicleCommand('stow')||world.roadVehicle)throw Error('stow');
- if(D.drawRoadCar(ctx,world,16,bounds)||model.update(world,p.position3D)||mesh.visible)throw Error('Stowed car still drawn');
- model.dispose();if(scene.children.length)throw Error('Car geometry cleanup');
+ if(D.drawRoadCar(ctx,world,16,bounds)||model.update(world,p.position3D)||vehicle.visible)throw Error('Stowed car still drawn');
+ model.dispose();if(scene.children.length||disposed.body!==1||disposed.wheel!==1||disposed.material!==1)throw Error('Car geometry cleanup');
  room.close(false);return true;
 });assert.equal(roadResult,true);assert.deepEqual(errors,[]);console.log('PASS: mocked GSI PNG, persistent cache, offline reload and cache clear');
 }finally{await browser?.close();await server?.close();}

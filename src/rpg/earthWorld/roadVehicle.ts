@@ -2,8 +2,8 @@ import type {Action,Adventurer,World} from '../engine';
 import {ridingCart} from '../machinery';
 import {traveling} from '../transport';
 import {playerHeight,voxelWorldContains,worldMinY,worldMaxY} from '../voxel';
-import {MAX_ROAD_SUBSTEP,ROAD_METRES_PER_SECOND_TO_KMH,roadVehiclePhysics,roadYawDifference,wrapRoadYaw} from './roadVehiclePhysics';
-import {earthRoadDriveSlice,earthRoadDriveStep,earthRoadParkingPoint,type RoadDrivePoint,type RoadVehicleKind} from './roadDriving';
+import {BUGGY_MAX_FORWARD_SPEED,MOTORWAY_MAX_FORWARD_SPEED,ROAD_MAX_FORWARD_SPEED,ROAD_METRES_PER_SECOND_TO_KMH,roadVehiclePhysics,roadVehicleSubsteps,roadYawDifference,wrapRoadYaw} from './roadVehiclePhysics';
+import {earthRoadDriveSlice,earthRoadDriveStep,earthRoadIsMotorway,earthRoadParkingPoint,type RoadDrivePoint,type RoadVehicleKind} from './roadDriving';
 
 /** One local solo creative Earth vehicle; never accepted as an online action. */
 export type RoadVehicleState=RoadDrivePoint&{
@@ -45,6 +45,8 @@ const DIRECTIONS=[[0,-1],[1,0],[0,1],[-1,0]] as const;
 const cardinal=(n:number)=>wrapRoadYaw(Math.round(n)) as Heading;
 const yawOf=(car:RoadVehicleState)=>car.yaw??car.heading;
 export const roadVehicleKind=(car:RoadVehicleState):RoadVehicleKind=>car.kind??'road';
+export const roadVehicleForwardLimit=(w:World,point:RoadDrivePoint,kind:RoadVehicleKind)=>kind==='buggy'?BUGGY_MAX_FORWARD_SPEED:
+ earthRoadIsMotorway(w,point)?MOTORWAY_MAX_FORWARD_SPEED:ROAD_MAX_FORWARD_SPEED;
 export function stopRoadVehicleDrive(car:RoadVehicleState|undefined) {
  if(car){dockBrakes.delete(car);motion.delete(car);showRoadSpeed(car,0);}
 }
@@ -131,9 +133,11 @@ export function tickRoadVehicleDrive(w:World,p:Adventurer,throttle:number,steer:
  state.at=now;
  const from={x:car.x,y:car.y,z:car.z},yaw=yawOf(car);
  let point=from,angle=yaw;
- const substeps=Math.ceil(dt/MAX_ROAD_SUBSTEP),kind=roadVehicleKind(car);
+ const kind=roadVehicleKind(car);
+ let limit=roadVehicleForwardLimit(w,point,kind);
+ const substeps=roadVehicleSubsteps(dt,state.speed,kind==='buggy'?limit:MOTORWAY_MAX_FORWARD_SPEED);
  for(let i=0;i<substeps;i++){
-   const next=roadVehiclePhysics(state.speed,angle,throttle,steer,brake,dt/substeps,kind==='buggy');
+   const next=roadVehiclePhysics(Math.min(state.speed,limit),angle,throttle,steer,brake,dt/substeps,kind==='buggy',limit);
    if(!next.dx&&!next.dz){state.speed=next.speed;continue;}
    const slice=earthRoadDriveSlice(w,point,next.dx,next.dz,kind);
    if(!slice.ok){
@@ -144,7 +148,11 @@ export function tickRoadVehicleDrive(w:World,p:Adventurer,throttle:number,steer:
        angle=wrapRoadYaw(angle+Math.max(-1,Math.min(1,steer))*Math.sign(throttle)*dt*.76);
      break;
    }
-   point=slice.point;angle=next.yaw;state.speed=next.speed;
+   const movedDeck=Math.floor(point.x)!==Math.floor(slice.point.x)||Math.floor(point.z)!==Math.floor(slice.point.z)||point.y!==slice.point.y;
+   point=slice.point;angle=next.yaw;
+   // Apply the receiving deck's cap before the next swept step or HUD update.
+   if(movedDeck)limit=roadVehicleForwardLimit(w,point,kind);
+   state.speed=Math.min(next.speed,limit);
  }
  showRoadSpeed(car,state.speed);
  if(point===from&&angle===yaw)return false;

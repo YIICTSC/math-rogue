@@ -7,6 +7,7 @@ import {earthChunkAt} from './atlas';
 import {earthDecoration} from './atlasChunk';
 import {earthColumn,earthEditedBlocks} from './atlasRuntime';
 import {roadCarAngle} from './roadCarModel';
+import {earthVehicleLampPosition} from './roadVehicleDimensions';
 
 type Point={x:number;y:number;z:number};
 type Pose=Point&{heading:number};
@@ -100,8 +101,9 @@ export class EarthNightLighting{
   const on=enabled&&night&&!!car;
   if(on&&car){
    const yaw=roadCarAngle(car.heading),dx=Math.sin(yaw),dz=-Math.cos(yaw);
-   this.headlight.position.set(car.x+dx*.56,car.y+.49,car.z+dz*.56);
-   this.headlight.target.position.set(car.x+dx*12,car.y-1.06,car.z+dz*12);
+   const mount=earthVehicleLampPosition(w.roadVehicle?.kind??'road');
+   this.headlight.position.set(car.x+dx*mount.front,car.y+mount.height,car.z+dz*mount.front);
+   this.headlight.target.position.set(car.x+dx*(mount.front+11.44),car.y-1.06,car.z+dz*(mount.front+11.44));
   }
   this.headlight.intensity=on?145:0;
   return {headlight:on,lamps:count};

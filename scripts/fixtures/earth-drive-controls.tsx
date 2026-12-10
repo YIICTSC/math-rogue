@@ -16,7 +16,13 @@ RpgRoom.prototype.practiceAtlas=async function(name) {
   const chunks=new EarthChunks(project);
   const source={heights:new Int16Array(256).fill(42),sources:new Uint8Array(256).fill(2),failures:0};
   const road={type:'line',kind:'road',id:9001,a:{x:-20,z:8.5},b:{x:48,z:8.5},bounds:[-20,8.5,48,8.5],tags:{highway:'residential',width:14}} as const;
-  for(let cx=0;cx<=2;cx++)chunks.put(await generateEarthChunk(project,cx,0,source,[road] as any,'ready',async()=>42));
+  const zones=new URLSearchParams(location.search).has('zones');
+  const lines=zones?[
+    road,
+    {...road,id:9002,a:{x:48,z:8.5},b:{x:176,z:8.5},bounds:[48,8.5,176,8.5],tags:{highway:'motorway',width:14}},
+    {...road,id:9003,a:{x:176,z:8.5},b:{x:236,z:8.5},bounds:[176,8.5,236,8.5],tags:{highway:'motorway_link',width:14}},
+  ]:[road];
+  for(let cx=0;cx<=(zones?14:2);cx++)chunks.put(await generateEarthChunk(project,cx,0,source,lines as any,'ready',async()=>42));
   attachEarthChunks(world,chunks);
   addPlayer(world,'local',name);
   world.hostId='local';world.started=true;world.creative=true;

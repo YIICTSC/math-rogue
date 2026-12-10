@@ -93,6 +93,7 @@ jobs:
       - run: node scripts/test-rpg-camera-input.mjs
       - run: node scripts/test-rpg-flight-controls.mjs
       - run: node scripts/test-rpg-earth-drive-logic.mjs
+      - run: node scripts/test-rpg-earth-speed-zones.mjs
       - run: node scripts/test-rpg-earth-buggy.mjs
 
   earth-browser:
@@ -118,6 +119,7 @@ jobs:
       - run: node scripts/test-rpg-earth-drive-controls.mjs
       - run: EARTH_CAR_COMPACT=1 node scripts/test-rpg-earth-drive-controls.mjs
       - run: EARTH_CAR_COMPACT=portrait node scripts/test-rpg-earth-drive-controls.mjs
+      - run: node scripts/test-rpg-earth-dashboard-browser.mjs
       - run: node scripts/test-rpg-earth-lighting-browser.mjs
       - run: node scripts/test-rpg-earth-buggy-browser.mjs
       - run: node scripts/test-rpg-earth-khufu-browser.mjs
