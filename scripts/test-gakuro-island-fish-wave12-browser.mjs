@@ -120,7 +120,7 @@ try{
    await walkToIslandFacility(page,'facility-museum');await enterDoor.waitFor();await enterDoor.click({noWaitAfter:true});
    await choose();
    stage='aquarium donations and inspections';
-   assert.equal(await room.locator('[data-museum-exhibit]').count(),94);
+   assert.equal(await room.locator('[data-museum-exhibit]').count(),100);
 
    const button=name=>room.getByRole('button',{name,exact:true});
    const taxa=[sample.target,'islandMandarinfish'];

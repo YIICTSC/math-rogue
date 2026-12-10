@@ -1,3 +1,4 @@
+import {FOSSIL_WAVE15_OBSERVATIONS} from './islandFossilWave15Cards';
 import {FOSSIL_WAVE14_OBSERVATIONS} from './islandFossilWave14Cards';
 import {FOSSIL_WAVE13_OBSERVATIONS} from './islandFossilWave13Cards';
 import {FOSSIL_WAVE12_OBSERVATIONS} from './islandFossilWave12Cards';
@@ -12,6 +13,7 @@ import {SEA_WAVE10_OBSERVATIONS} from './islandSeaWave10Cards';
 import {SEA_WAVE9_OBSERVATIONS} from './islandSeaWave9Cards';
 import {SEA_WAVE8_OBSERVATIONS} from './islandSeaWave8Cards';
 
+import {FISH_WAVE20_OBSERVATIONS} from './islandFishWave20Cards';
 import {FISH_WAVE15_OBSERVATIONS} from './islandFishWave15Cards';
 import {FISH_WAVE14_OBSERVATIONS} from './islandFishWave14Cards';
 import {FISH_WAVE13_OBSERVATIONS} from './islandFishWave13Cards';
@@ -90,6 +92,7 @@ const CARDS={
  ...FISH_WAVE13_OBSERVATIONS,
  ...FISH_WAVE14_OBSERVATIONS,
  ...FISH_WAVE15_OBSERVATIONS,
+ ...FISH_WAVE20_OBSERVATIONS,
  ...SEA_WAVE8_OBSERVATIONS,
  ...SEA_WAVE9_OBSERVATIONS,
  ...SEA_WAVE10_OBSERVATIONS,
@@ -101,6 +104,7 @@ const CARDS={
  ...FOSSIL_WAVE12_OBSERVATIONS,
  ...FOSSIL_WAVE13_OBSERVATIONS,
  ...FOSSIL_WAVE14_OBSERVATIONS,
+ ...FOSSIL_WAVE15_OBSERVATIONS,
  "fossil-ammonite":[["渦巻きの殻","A spiral shell","うずまきの から"],["殻の中心から外へ線をたどろう。","Trace the shell from its center outwards.","からの まんなかから そとへ、せんを たどろう。"]],
  "fossil-trilobite":[["横に並ぶ節","Crosswise segments","よこに ならぶ ふし"],["背の中央と左右に分かれた形も比べてみよう。","Compare the middle of its back with the shapes on the two sides.","せなかの まんなかと、ひだりと みぎの かたちを くらべよう。"]],
  "fossil-shark-tooth":[["とがった歯の先","The pointed tip of a tooth","とがった はの さき"],["先と根元の幅を比べてみよう。","Compare the width at the tip and at the base.","さきと ねもとの はばを くらべよう。"]],

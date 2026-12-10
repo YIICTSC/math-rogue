@@ -38,6 +38,14 @@ export const FIELD_TOOL_WAVE_SIX={
  fieldShippingSlip:{names:['出荷ひもの荷札','Produce shipping tag','しゅっかひもの にふだ'],price:35,cost:{wood:2,shell:1}},
  fieldBankPassbook:{names:['島の預金手帳','Island bank passbook','しまの よきんてちょう'],price:43,cost:{wood:2,stone:1,shell:1}},
 } as const;
+export const FIELD_TOOL_WAVE_SEVEN={
+ fieldLanternPatrol:{names:['夜道の灯り点検器','Lantern patrol dial','よみちの あかり てんけんき'],price:45,cost:{wood:2,stone:1,shell:2}},
+ fieldRoomGrid:{names:['部屋割り升目板','Room layout grid','へやわり ますめばん'],price:49,cost:{wood:3,stone:2}},
+ fieldLabArchive:{names:['気象観測ファイル','Weather observation file','きしょう かんそく ファイル'],price:46,cost:{wood:2,stone:2,shell:1}},
+ fieldCafeOrderPad:{names:['喫茶の盛り付け伝票','Café serving pad','きっさの もりつけ でんぴょう'],price:42,cost:{wood:3,shell:1}},
+ fieldCampStampRoll:{names:['キャンプ季節スタンプ巻き','Camp seasonal stamp roll','キャンプ きせつ スタンプまき'],price:44,cost:{wood:2,stone:1,shell:1}},
+ fieldAirPostcardCase:{names:['飛行場の絵はがきケース','Airfield postcard case','ひこうじょうの えはがきケース'],price:47,cost:{wood:3,shell:2}},
+} as const;
 /** Portable field instruments. IDs stay stable in the ordinary inventory save. */
 export const FIELD_TOOLS={
  fieldCompass:{names:['島のコンパス','Island compass','しまの コンパス'],price:24,cost:{wood:1,stone:2}},
@@ -50,6 +58,7 @@ export const FIELD_TOOLS={
  ...FIELD_TOOL_WAVE_FOUR,
  ...FIELD_TOOL_WAVE_FIVE,
  ...FIELD_TOOL_WAVE_SIX,
+ ...FIELD_TOOL_WAVE_SEVEN,
 } as const;
 export type FieldToolId=keyof typeof FIELD_TOOLS;
 export const FIELD_TOOL_IDS=Object.keys(FIELD_TOOLS) as FieldToolId[];

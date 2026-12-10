@@ -67,6 +67,12 @@ export const FOSSIL_CATALOG={
   'fossil-leaf-stomata':{names:['葉の気孔の化石','Fossil leaf stomata model','はの きこうの かせき'],price:119,color:'#b39d73'},
   'fossil-insect-gall':{names:['葉の虫こぶの化石','Fossil insect gall','はの むしこぶの かせき'],price:115,color:'#a98753'},
   'fossil-root-cast':{names:['木の根の型の化石','Fossil root cast','きの ねの かたの かせき'],price:111,color:'#b79b77'},
+  'fossil-mosasaur-jaw':{names:['モササウルス類の下あご','Mosasaur lower jaw fossil','モササウルスの なかまの したあご'],price:152,color:'#a58164'},
+  'fossil-centric-diatom':{names:['円盤形のケイ藻の化石','Centric diatom model','えんばんの ケイそうの かせき'],price:118,color:'#c7b992'},
+  'fossil-shark-denticles':{names:['古代ザメの皮膚のうろこ','Fossil shark skin denticles','むかしの サメの はだの うろこ'],price:124,color:'#d9b994'},
+  'fossil-legume-pod':{names:['古いマメのさやの化石','Fossil legume pod','むかしの マメの さやの かせき'],price:112,color:'#b28b5d'},
+  'fossil-sloth-claw':{names:['巨大ナマケモノの爪骨','Giant ground sloth claw bone','おおきな ナマケモノの つめの ほね'],price:148,color:'#d7b58d'},
+  'fossil-bird-furcula':{names:['古い鳥の叉骨の化石','Early bird wishbone fossil','むかしの とりの つながった ほねの かせき'],price:137,color:'#dac19b'},
 } as const;
 export type FossilId=keyof typeof FOSSIL_CATALOG;
 export const FOSSIL_IDS=Object.keys(FOSSIL_CATALOG) as FossilId[];
@@ -86,3 +92,5 @@ export const FOSSIL_WAVE_THIRTEEN_IDS=['fossil-acanthodian-spine','fossil-conula
 export type FossilWaveThirteenId=typeof FOSSIL_WAVE_THIRTEEN_IDS[number];
 export const FOSSIL_WAVE_FOURTEEN_IDS=['fossil-fenestrate-bryozoan','fossil-aeger-shrimp','fossil-helicoprion-whorl','fossil-leaf-stomata','fossil-insect-gall','fossil-root-cast'] as const satisfies readonly FossilId[];
 export type FossilWaveFourteenId=typeof FOSSIL_WAVE_FOURTEEN_IDS[number];
+export const FOSSIL_WAVE_FIFTEEN_IDS=['fossil-mosasaur-jaw','fossil-centric-diatom','fossil-shark-denticles','fossil-legume-pod','fossil-sloth-claw','fossil-bird-furcula'] as const satisfies readonly FossilId[];
+export type FossilWaveFifteenId=typeof FOSSIL_WAVE_FIFTEEN_IDS[number];

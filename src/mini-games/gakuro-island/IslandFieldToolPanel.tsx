@@ -1,7 +1,8 @@
+import {IslandFieldReadingsWaveSeven} from './IslandFieldReadingsWaveSeven';
 import {IslandFieldReadingsWaveSix} from './IslandFieldReadingsWaveSix';
 import {useState} from 'react';
 import {getConditions,islandHomeEntrance,type IslandPoint,type IslandState,type IslandWorld} from './engine';
-import {FIELD_TOOLS,FIELD_TOOL_IDS,FIELD_TOOL_WAVE_TWO,FIELD_TOOL_WAVE_THREE,FIELD_TOOL_WAVE_FOUR,FIELD_TOOL_WAVE_FIVE,FIELD_TOOL_WAVE_SIX,type FieldToolId} from './islandFieldToolCatalog';
+import {FIELD_TOOLS,FIELD_TOOL_IDS,FIELD_TOOL_WAVE_TWO,FIELD_TOOL_WAVE_THREE,FIELD_TOOL_WAVE_FOUR,FIELD_TOOL_WAVE_FIVE,FIELD_TOOL_WAVE_SIX,FIELD_TOOL_WAVE_SEVEN,type FieldToolId} from './islandFieldToolCatalog';
 import {IslandFieldReadingsWaveThree} from './IslandFieldReadingsWaveThree';
 import {IslandFieldReadingsWaveFive} from './IslandFieldReadingsWaveFive';
 import {IslandFieldReadingsWaveFour} from './IslandFieldReadingsWaveFour';
@@ -37,6 +38,7 @@ export function IslandFieldToolPanel({state,world,lang,marker,setMarker,itemName
   <strong>{L('島の調査道具','Island field tools','しまの ちょうさ どうぐ')}</strong>
   <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:6}}>{tools.map(tool=><button type="button" key={tool} data-field-tool={tool} style={{minHeight:44}} aria-expanded={id===tool} onClick={()=>setSelected(id===tool?null:tool)}>{FIELD_TOOLS[tool].names[lang]}</button>)}</div>
   {id&&<div data-field-reading={id} aria-live="polite">
+   {Object.hasOwn(FIELD_TOOL_WAVE_SEVEN,id)&&<IslandFieldReadingsWaveSeven key={id} id={id as keyof typeof FIELD_TOOL_WAVE_SEVEN} state={state} world={world} lang={lang} itemName={itemName}/>}
    {Object.hasOwn(FIELD_TOOL_WAVE_SIX,id)&&<IslandFieldReadingsWaveSix key={id} id={id as keyof typeof FIELD_TOOL_WAVE_SIX} state={state} world={world} lang={lang} itemName={itemName}/>}
    {Object.hasOwn(FIELD_TOOL_WAVE_FIVE,id)&&<IslandFieldReadingsWaveFive key={id} id={id as keyof typeof FIELD_TOOL_WAVE_FIVE} state={state} lang={lang} itemName={itemName}/>}
    {Object.hasOwn(FIELD_TOOL_WAVE_FOUR,id)&&<IslandFieldReadingsWaveFour key={id} id={id as keyof typeof FIELD_TOOL_WAVE_FOUR} state={state} lang={lang} itemName={itemName}/>}

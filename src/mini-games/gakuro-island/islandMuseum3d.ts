@@ -7,7 +7,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {disposeFossilModel,fossilModelPath} from './IslandFossilPreview';
 import {assetUrl} from '../../utils/assetPaths';
-import {EXHIBIT_INFO,MUSEUM_ROOM_STATIONS,type ExhibitId,type MuseumRoom} from './museumHabitatLayouts';
+import {EXHIBIT_INFO,MUSEUM_ROOM_STATIONS,isSideFishBasin,museumSideFishGuide,type ExhibitId,type MuseumRoom} from './museumHabitatLayouts';
 import {buildSmallSpecimen} from './museumHabitatModels';
 import type {IslandPoint} from './engine';
 import {AQUARIUM_FISH_SCALE,AQUARIUM_SAND_Y,habitatAnchor,habitatMove,habitatPose,type HabitatMove} from './museumHabitatMotion';
@@ -48,10 +48,18 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  if(rearLedge){
   box('#edc89e',8.45,.10,1.051,4,-.047,-.5015,.02);
   box('#edc89e',8.45,.10,.76,4,-.047,7.42,.02);
+  for(const x of [-.73,8.73]){
+   box('#b88662',1.42,.26,1.80,x,-.173,2.38,.08);
+   box('#efd2a6',1.38,.08,1.74,x,-.035,2.38,.04);
+  }
  }
  box('#faf1d9',8.6,1.8,.18,4,.88,.02-rearLedge);
  box('#dfb686',8.62,.16,.23,4,.09,.13-rearLedge);
- box('#b1d7c9',.18,1.02,7+rearLedge,.02,.51,3.52-rearLedge*.5);
+ if(rearLedge){
+  // Leave a sight line from the west approach to the side display.
+  box('#b1d7c9',.18,1.02,2.42,.02,.51,.16);
+  box('#b1d7c9',.18,1.02,3.90,.02,.51,5.08);
+ }else box('#b1d7c9',.18,1.02,7,.02,.51,3.52);
  for(const x of [1.18,2.42,5.58,6.82]){
   box('#c59563',.91,.89,.12,x,1.03,.14-rearLedge);
   box('#9ed0c5',.77,.74,.06,x,1.04,.225-rearLedge);
@@ -64,6 +72,13 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  for(const s of stations){
   // Entrance-edge aquariums face inward; keep mats and markers on the floor.
   const inward=kind==='fish'&&s.z>6.55,rear=kind==='fish'&&s.z<.7;
+  if(kind==='fish'&&isSideFishBasin(s)){
+   const guide=museumSideFishGuide(s);
+   box(s.x<0?'#78a68e':'#7194a8',.42,.032,.32,guide.x,.022,guide.z,.04);
+   box('#f5e0ba',1.38,.035,.86,s.x,.017,s.z,.014);
+   box(s.ids.some(id=>donations.has(id))?'#386d59':'#897b6b',.16,.057,.42,s.x+(s.x<0?.80:-.80),.063,s.z);
+   continue;
+  }
   box('#f5e0ba',s.span*2+.4,.035,(inward||rear)?.76:1.42,s.x,.017,s.z-(inward?.05:rear?-.10:0),.014);
   box(s.ids.some(id=>donations.has(id))?'#386d59':'#897b6b',.42,.057,.16,s.x,.063,s.z+(inward?-.62:.62));
  }

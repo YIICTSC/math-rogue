@@ -13,6 +13,9 @@ for(const [room,ids] of Object.entries(expected)){
   const candidates=stations.filter(s=>m.museumStationFacesPlayer(s,p)).sort((a,b)=>m.museumObservationDistance(a,p)-m.museumObservationDistance(b,p));
   const first=candidates.find(s=>m.museumObservationDistance(s,p)<=(room==='fossil'?1.27:1.64));
   if(first)selectable.add(first.id);
+  for(const station of stations){
+   if(m.museumSideFishBasinReach(station,p))selectable.add(station.id);
+  }
   for(const [dx,dz] of [[.1,0],[-.1,0],[0,.1],[0,-.1]]){
    const n=m.museumStep(p,dx,dz,stations);
    const k=Number(n.x.toFixed(2))+','+Number(n.z.toFixed(2));

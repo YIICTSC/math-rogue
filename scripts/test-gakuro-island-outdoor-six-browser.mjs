@@ -40,7 +40,11 @@ try{
   confirm=editor.locator('[data-outdoor-confirm]');
  };
  await openPage(day);
- const ids=wave==='7'?[
+ const ids=wave==='8'?[
+  'urban-sheltered-bus-stop-model','garden-stone-wash-basin','western-garden-page-lectern','nordic-folded-trail-stools',
+  'antique-compass-rose-bench','retro-picnic-radio-display','schoolyard-handwash-display','magic-runestone-path-marker',
+  'orbital-receiving-dish-display','harbor-rescue-gear-rack','farm-woven-produce-baskets','fairground-carousel-organ-model',
+ ]:wave==='7'?[
   'festival-taiko-display','garden-sundial-display','nordic-firewood-shelter','antique-postal-scale-display',
   'retro-outdoor-film-projector','schoolyard-relay-podium','magic-moon-phase-orbit','orbital-solar-charger-demo',
   'harbor-tide-reading-post','farm-herb-drying-shelf','urban-bike-repair-display','fairground-ticket-booth-model',
@@ -110,9 +114,10 @@ try{
  await button('閉じる').tap({noWaitAfter:true});await editor.waitFor({state:'hidden'});
  const visible=()=>twoD?scene.locator('canvas[data-island-outdoor-2d="1"]'):page.locator('[data-island-outdoor-themed*="'+id+'"]');
  await visible().waitFor({state:'attached'});
- if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'island-outdoor-'+id+'-'+mode+'.png')});
  await openPage(day);await choose();await waitRotation(1);await assertCost();await visible().waitFor({state:'attached'});
  assert.deepEqual(await localRow(),{...fixture.point,fixture:id,rotation:1});
  assert.deepEqual(errors,[]);
+ console.log('PASS Island construction and persisted placement before screenshot');
+ if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'island-outdoor-'+id+'-'+mode+'.png'),animations:'disabled',timeout:45000});
  console.log('PASS island title → '+ids.length+' outdoor decorations in selector → actual '+id+' payment/build/rotate/'+mode+' rendering/reopen');
 }finally{await browser?.close();await vite?.close();}

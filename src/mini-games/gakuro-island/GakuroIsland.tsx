@@ -277,10 +277,10 @@ import {IslandHeroPicker} from './IslandHeroPicker';
 import type {IslandAvatar} from './islandHeroes';
 import IslandStick from './IslandStick';
 import {limitMoveVector,movementCell,sameMovementPoint,stickMoveVector,sweepFreeMovement} from './freeMovement';
-import {FISH_CATALOG,FISH_IDS,isWave11Fish,isWave12Fish,isWave13Fish,isWave14Fish,isWave15Fish,type FishId} from './fishCatalog';
+import {FISH_CATALOG,FISH_IDS,isWave11Fish,isWave12Fish,isWave13Fish,isWave14Fish,isWave15Fish,isWave20Fish,type FishId} from './fishCatalog';
 import {INSECTS,INSECT_IDS,insectSeasonHint,type InsectId} from './insectCatalog';
 import {catchInsect,nearbyInsect} from './insects';
-import {castLine,fishingSpot,reelLine,surveyFishingSpot,platformFishingSpot,type FishingMethod,type FishingCast} from './fishing';
+import {castLine,fishingSpot,reelLine,surveyFishingSpot,platformFishingSpot,waterlineFishingSpot,type FishingMethod,type FishingCast} from './fishing';
 import {digFossil,fossilSites,identifyFossil} from './fossils';
 import {FOSSIL_CATALOG,FOSSIL_IDS,UNASSESSED_FOSSIL,type FossilId} from './fossilCatalog';
 import {IslandFossilPreview} from './IslandFossilPreview';
@@ -2767,6 +2767,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const spot=state&&!dive&&fishingSpot(state);
  const surveySpot=state&&!dive&&!cast&&surveyFishingSpot(state);
  const platformSpot=state&&!dive&&!cast&&platformFishingSpot(state);
+ const waterlineSpot=state&&!dive&&!cast&&waterlineFishingSpot(state);
  const canEnterSea=Boolean(state&&!dive&&!cast&&beginDive(state));
  const scenePosition=dive?.position??state?.position;
  const renderPosition=pose&&scenePosition&&sameMovementPoint(movementCell(pose),scenePosition)?pose:scenePosition;
@@ -2915,6 +2916,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
           <Fish size={16}/>{surveySpot.habitat==='survey-channel'?L('水路で観察釣り','Survey cast in channel','すいろで かんさつづり'):L('河口で観察釣り','Survey cast at estuary','かこうで かんさつづり')}</button>}
         {platformSpot&&state&&state.inventory.rod>0&&<button type="button" data-island-platform-fishing={platformSpot.habitat} onClick={()=>startFishing('platform')}>
           <Fish size={16}/>{platformSpot.habitat==='platform-river'?L('橋の上から釣る','Cast from the bridge','はしの うえから つる'):L('桟橋から釣る','Cast from the pier','さんばしから つる')}</button>}
+        {waterlineSpot&&state&&state.inventory.rod>0&&<button type="button" data-island-waterline-fishing={waterlineSpot.habitat} onClick={()=>startFishing('waterline')}>
+          <Fish size={16}/>{waterlineSpot.habitat==='waterline-waterfall'?L('滝つぼで釣る','Cast at the waterfall','たきつぼで つる'):L('磯で釣る','Cast on the rocky shore','いそで つる')}</button>}
         {outsideFacility&&<button type="button" ref={facilityEntry} className="island-facility-entry" data-island-facility-entry={outsideFacility} onClick={()=>enterFacility(outsideFacility)}>
           <Landmark size={17}/>{L(ISLAND_FACILITY_VISUAL[outsideFacility].name[0]+'に入る','Enter '+ISLAND_FACILITY_VISUAL[outsideFacility].name[1],ISLAND_FACILITY_VISUAL[outsideFacility].name[2]+'に はいる')}</button>}
         {outsideNeighbor>=0&&<button data-island-neighbor-entry={NEIGHBOR_HOMES[outsideNeighbor][0]} onClick={()=>openNeighborHome(outsideNeighbor)}>
@@ -3221,7 +3224,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        {itemModelView}
        <ul className="island-fish-list">{FISH_IDS.map(id=>{
          const fish=FISH_CATALOG[id],n=state.fishLog[id]??0;
-         return <li key={id} data-fish-discovered={n>0}><Fish size={21} color={n?fish.color:undefined}/><span><strong>{n?fishName(id):'???'}</strong><small>{isWave11Fish(id)?L('つくった池','Dug pond','つくった いけ'):isWave12Fish(id)?fish.water==='sea'?L('海が広がる岸','Open coast','うみが ひろがる きし'):L('流れが続く川','Connected river','ながれが つづく かわ'):isWave13Fish(id)?fish.water==='sea'?L('入り江と浅瀬','Sheltered coast','いりえと あさせ'):L('静かな川の岸辺','Sheltered riverbank','しずかな かわの きしべ'):isWave14Fish(id)?fish.water==='sea'?L('海と川が出会う河口','River mouth estuary','うみと かわが であう かこう'):L('3マス以上の水路の中ほど','Middle of a channel with 3+ tiles','3マスいじょうの すいろの なかほど'):isWave15Fish(id)?fish.water==='sea'?L('海に面した桟橋','Island sea pier','うみに めんした さんばし'):L('川にかかる橋','Bridge across a river','かわに かかる はし'):fish.water==='sea'?L('海','Sea','うみ'):L('川','River','かわ')}</small></span>{n>0&&<><b>× {n}</b>{inspectItem(id)}</>}</li>;
+         return <li key={id} data-fish-discovered={n>0}><Fish size={21} color={n?fish.color:undefined}/><span><strong>{n?fishName(id):'???'}</strong><small>{isWave11Fish(id)?L('つくった池','Dug pond','つくった いけ'):isWave12Fish(id)?fish.water==='sea'?L('海が広がる岸','Open coast','うみが ひろがる きし'):L('流れが続く川','Connected river','ながれが つづく かわ'):isWave13Fish(id)?fish.water==='sea'?L('入り江と浅瀬','Sheltered coast','いりえと あさせ'):L('静かな川の岸辺','Sheltered riverbank','しずかな かわの きしべ'):isWave14Fish(id)?fish.water==='sea'?L('海と川が出会う河口','River mouth estuary','うみと かわが であう かこう'):L('3マス以上の水路の中ほど','Middle of a channel with 3+ tiles','3マスいじょうの すいろの なかほど'):isWave15Fish(id)?fish.water==='sea'?L('海に面した桟橋','Island sea pier','うみに めんした さんばし'):L('川にかかる橋','Bridge across a river','かわに かかる はし'):isWave20Fish(id)?fish.water==='sea'?L('自然の岩に近い海岸','Natural rocky shore','しぜんの いわに ちかい かいがん'):L('水路に作った滝のそば','Beside a built waterfall','すいろに つくった たきの そば'):fish.water==='sea'?L('海','Sea','うみ'):L('川','River','かわ')}</small></span>{n>0&&<><b>× {n}</b>{inspectItem(id)}</>}</li>;
        })}</ul>
       </>}
       {panel==='insects'&&state&&<>

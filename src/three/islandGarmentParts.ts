@@ -1,3 +1,5 @@
+import {tailoredWaveSeven,type IslandTailoredWaveSevenId} from '../mini-games/gakuro-island/islandTailoredLooksWaveSeven';
+import {draftTailoredWaveSeven,tailoredProfilesSeven} from './islandGarmentWaveSeven';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {tailoredWaveSix,type IslandTailoredWaveSixId} from '../mini-games/gakuro-island/islandTailoredLooksWaveSix';
@@ -14,7 +16,7 @@ const meta=partNames as Readonly<Record<string,string>>;
 const sport=/^(?:tennis|basketball|dodgeball|golf)_/;
 const retained=/^(?:skin|eyes|face|hands|thumb|paw|hair(?:_.+)?|ponytail|long_hair|side_locks|top_bun|glasses)$/;
 type Garment={coat:string;lining:string;lapel:string;bottom:string;long:number;spread:number;style:number;fit?:readonly [number,number,number];sleeve?:readonly [number,number,number]};
-const wardrobe:Record<Exclude<IslandGarmentLook,IslandTailoredWaveFourId|IslandTailoredWaveFiveId|IslandTailoredWaveSixId>,Garment>={
+const wardrobe:Record<Exclude<IslandGarmentLook,IslandTailoredWaveFourId|IslandTailoredWaveFiveId|IslandTailoredWaveSixId|IslandTailoredWaveSevenId>,Garment>={
  festivalHappi:{coat:'#285b98',lining:'#184174',lapel:'#f9ebd1',bottom:'#25364b',long:.35,spread:1.2,style:0},
  nordicKnit:{coat:'#bd7944',lining:'#f0dbc0',lapel:'#ffedcf',bottom:'#524336',long:.01,spread:.94,style:1},
  antiqueVest:{coat:'#465d50',lining:'#cec1a1',lapel:'#e3c77e',bottom:'#343d38',long:.02,spread:.99,style:2},
@@ -55,13 +57,15 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
  const torso=box('shirt'),waist=box('waist');
  const jointFor=(name:string)=>{const i=names.indexOf(name);return i<0?-1:skin.getX(i);};
  if(torso.isEmpty()||waist.isEmpty()||jointFor('shirt')<0||jointFor('waist')<0)return;
- const draft=tailoredWaveFour(look), draftFive=tailoredWaveFive(look), draftSix=tailoredWaveSix(look);
- const profile=draft?tailoredProfiles[draft.cut]:draftFive?tailoredProfilesFive[draftFive.cut]:draftSix?tailoredProfilesSix[draftSix.cut]:undefined;
+ const draft=tailoredWaveFour(look), draftFive=tailoredWaveFive(look), draftSix=tailoredWaveSix(look), draftSeven=tailoredWaveSeven(look);
+ const profile=draft?tailoredProfiles[draft.cut]:draftFive?tailoredProfilesFive[draftFive.cut]:draftSix?tailoredProfilesSix[draftSix.cut]:draftSeven?tailoredProfilesSeven[draftSeven.cut]:undefined;
  const upper=jointFor('shirt'),pelvis=jointFor('waist');
  const theme:Garment=draft&&profile?{coat:draft.tone,lining:draft.lining,lapel:draft.trim,bottom:draft.bottom,long:0,spread:1,style:18,fit:profile.fit,sleeve:profile.sleeve}:draftFive&&profile?{
   coat:draftFive.cut==='bolero'?draftFive.lining:draftFive.tone,lining:draftFive.lining,lapel:draftFive.trim,bottom:draftFive.bottom,long:0,spread:1,style:19,fit:profile.fit,sleeve:profile.sleeve,
  }:draftSix&&profile?{
   coat:draftSix.cut==='cardigan'?draftSix.lining:draftSix.tone,lining:draftSix.lining,lapel:draftSix.trim,bottom:draftSix.bottom,long:0,spread:1,style:20,fit:profile.fit,sleeve:profile.sleeve,
+ }:draftSeven&&profile?{
+  coat:draftSeven.tone,lining:draftSeven.lining,lapel:draftSeven.trim,bottom:draftSeven.bottom,long:0,spread:1,style:21,fit:profile.fit,sleeve:profile.sleeve,
  }:wardrobe[look as keyof typeof wardrobe];
  const points:number[]=[],normals:number[]=[],colors:number[]=[],joints:number[]=[],influence:number[]=[];
  const colour=new T.Color();
@@ -110,6 +114,7 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
  if(draft)draftTailoredWaveFour(draft.cut,draft.feature,draft,draftSpace);
  if(draftFive)draftTailoredWaveFive(draftFive.cut,draftFive.feature,draftFive,draftSpace);
  if(draftSix)draftTailoredWaveSix(draftSix.cut,draftSix.feature,draftSix,draftSpace);
+ if(draftSeven)draftTailoredWaveSeven(draftSeven.cut,draftSeven.feature,draftSeven,draftSpace);
  switch(theme.style){
   case 0:
    // Festival indigo, crossed ivory collar and vermilion obi.
@@ -274,7 +279,7 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
  const ink=pattern&&typeof document!=='undefined'?pathInlayCanvas(pattern):null;
  if(ink){
   const tex=new T.CanvasTexture(ink);tex.magFilter=T.NearestFilter;tex.colorSpace=T.SRGBColorSpace;
-  const markDepth=draftSix?.feature==='flowerBadge'?.216:draftSix?.feature==='wingPatch'?.225:draftSix?.feature==='soutacheWave'?.19:draftSix?.feature==='ropeLoops'?.204:draftFive?.feature==='lanternHook'?.211:draftFive?.feature==='tileMosaic'?.153:draftFive?.feature==='toggleKnots'?.191:draftFive?.feature==='badgeChain'?.22:draft?.feature==='cargo'?.151:draft?.feature==='bib'?.154:draft?.feature==='sash'?.149:draft?.feature==='straps'?.138:draft?.feature==='panels'?.124:draft?.feature==='apron'?.137:draft?.feature==='storm'?.127:draft?.feature==='lapels'?.116:draft?.feature==='cross'?.117:draft?.feature==='ribs'?.078:theme.fit?({12:.133,13:.219,14:.288,15:.178,16:.144,17:.119} as Record<number,number>)[theme.style]:.086;
+  const markDepth=draftSeven?.feature==='toggleRing'?.20:draftSeven?.feature==='sailRib'?.215:draftSeven?.feature==='constellation'?.188:draftSix?.feature==='flowerBadge'?.216:draftSix?.feature==='wingPatch'?.225:draftSix?.feature==='soutacheWave'?.19:draftSix?.feature==='ropeLoops'?.204:draftFive?.feature==='lanternHook'?.211:draftFive?.feature==='tileMosaic'?.153:draftFive?.feature==='toggleKnots'?.191:draftFive?.feature==='badgeChain'?.22:draft?.feature==='cargo'?.151:draft?.feature==='bib'?.154:draft?.feature==='sash'?.149:draft?.feature==='straps'?.138:draft?.feature==='panels'?.124:draft?.feature==='apron'?.137:draft?.feature==='storm'?.127:draft?.feature==='lapels'?.116:draft?.feature==='cross'?.117:draft?.feature==='ribs'?.078:theme.fit?({12:.133,13:.219,14:.288,15:.178,16:.144,17:.119} as Record<number,number>)[theme.style]:.086;
   const clothPatch=new T.PlaneGeometry(W*.17,H*.19).translate(x-W*.28,y+H*.128,garmentFront+D*markDepth);
   const count=clothPatch.getAttribute('position').count;
   clothPatch.setAttribute('skinIndex',new T.Uint16BufferAttribute(Array.from({length:count},()=>[upper,0,0,0]).flat(),4));

@@ -22,7 +22,7 @@ try{
 }
 const ids=Object.keys(m.FIELD_TOOL_WAVE_SIX),old=m.FIELD_TOOL_IDS.slice(0,29);
 assert.equal(ids.length,6);
-assert.deepEqual(m.FIELD_TOOL_IDS,[...old,...ids]);
+assert.deepEqual(m.FIELD_TOOL_IDS.slice(0,old.length+ids.length),[...old,...ids]);
 const resume=s=>{const r=m.readIslandSave(m.writeIslandSave(s));assert(r);return r;};
 const start=m.createIsland({seed:'bridge-save-6',name:'Test island',playerName:'Tester',mode:'play'},0);
 const world=m.getIslandForState(start),hall=world.entities.find(e=>e.id==='hall');

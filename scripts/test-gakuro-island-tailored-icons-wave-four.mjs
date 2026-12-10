@@ -17,12 +17,14 @@ export * from './src/mini-games/gakuro-island/islandTailoredIconWaveFour';
 export * from './src/mini-games/gakuro-island/islandTailoredIconWaveFive';
 export * from './src/mini-games/gakuro-island/islandTailoredIconWaveSix';
 export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveSix';
+export * from './src/mini-games/gakuro-island/islandTailoredIconWaveSeven';
+export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveSeven';
 export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveFive';
 export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveFour';
 export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveThree';
 `,resolveDir:process.cwd()},bundle:true,packages:'external',platform:'node',format:'esm',outfile:bundle});
  const m=await import(pathToFileURL(bundle));
- const waves=[[m.ISLAND_TAILORED_WAVE_FOUR_IDS,m.islandTailoredIconWaveFour,50,10,10,'4'],[m.ISLAND_TAILORED_WAVE_FIVE_IDS,m.islandTailoredIconWaveFive,32,8,4,'5'],[m.ISLAND_TAILORED_WAVE_SIX_IDS,m.islandTailoredIconWaveSix,24,6,4,'6']];
+ const waves=[[m.ISLAND_TAILORED_WAVE_FOUR_IDS,m.islandTailoredIconWaveFour,50,10,10,'4'],[m.ISLAND_TAILORED_WAVE_FIVE_IDS,m.islandTailoredIconWaveFive,32,8,4,'5'],[m.ISLAND_TAILORED_WAVE_SIX_IDS,m.islandTailoredIconWaveSix,24,6,4,'6'],[m.ISLAND_TAILORED_WAVE_SEVEN_IDS,m.islandTailoredIconWaveSeven,24,8,3,'7']];
  for(const [ids,thumbnail,total,cuts,features,wave] of waves){
  assert.equal(ids.length,total);
  const outlines=new Set(), details=new Set(),cardprints=new Set(),previews=new Set();
@@ -52,11 +54,12 @@ export * from './src/mini-games/gakuro-island/islandTailoredLooksWaveThree';
   assert.equal(m.islandTailoredIconWaveFour(id),undefined);
   assert.equal(m.islandTailoredIconWaveFive(id),undefined);
   assert.equal(m.islandTailoredIconWaveSix(id),undefined);
+  assert.equal(m.islandTailoredIconWaveSeven(id),undefined);
   const dom=m.renderLook(id);
   assert(!dom.includes('data-tailored-cut=')&&!dom.includes('data-tailored-detail'),id);
   old.add(dom.match(/<path d="([^"]+)"/)[1]);
  }
  assert.equal(old.size,6);
  assert(!m.renderLook('satchel').includes('data-tailored-cut='));
- console.log('PASS 106 color-independent shop/2D silhouettes with 24 cuts, 18 structural details and all six former paths preserved.');
+ console.log('PASS 130 color-independent shop/2D silhouettes with 32 cuts, 21 structural details and all six former paths preserved.');
 } finally{await rm(dir,{recursive:true,force:true});}

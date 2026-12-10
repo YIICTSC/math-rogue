@@ -7,7 +7,7 @@ const modules=['engine','fishCatalog','fishing','museum','museumLayout','museumH
 const bundle=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 const ids=e.WAVE9_FISH_IDS;
-assert.equal(new Set(e.FISH_IDS.filter(id=>!e.isWave10Fish(id)&&!e.isWave11Fish(id)&&!e.isWave12Fish(id)&&!e.isWave13Fish(id)&&!e.isWave14Fish(id)&&!e.isWave15Fish(id))).size,46);assert.equal(ids.length,8);
+assert.equal(new Set(e.FISH_IDS.filter(id=>!e.isWave10Fish(id)&&!e.isWave11Fish(id)&&!e.isWave12Fish(id)&&!e.isWave13Fish(id)&&!e.isWave14Fish(id)&&!e.isWave15Fish(id)&&!e.isWave20Fish(id))).size,46);assert.equal(ids.length,8);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Island',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
 let cumulative=start;
@@ -50,7 +50,7 @@ for(const id of ids){
 for(const id of ids){assert.equal(cumulative.fishLog[id],1);assert.equal(cumulative.fishDonations[id],true);}
 console.log('PASS fish 38 → 46: eight unique original 3D meshes and three-language observation cards; real seasonal casting, catch, donation, legacy inventory fill, and cumulative save/reopen.');
 
-const existing=e.MUSEUM_ROOM_STATIONS.fish.filter(s=>!e.FISH_WAVE15_STATIONS.some(n=>n.id===s.id)&&!e.FISH_WAVE9_STATIONS.some(n=>n.id===s.id));
+const existing=e.MUSEUM_ROOM_STATIONS.fish.filter(s=>!e.isSideFishBasin(s)&&!e.FISH_WAVE15_STATIONS.some(n=>n.id===s.id)&&!e.FISH_WAVE9_STATIONS.some(n=>n.id===s.id));
 const newStations=e.FISH_WAVE9_STATIONS;
 const stations=[...existing,...newStations];
 assert.deepEqual([...new Set(newStations.flatMap(s=>s.ids))].sort(),[...ids].sort());

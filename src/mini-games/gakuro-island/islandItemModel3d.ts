@@ -1,3 +1,4 @@
+import {buildFieldToolWaveSeven} from './islandFieldToolWaveSeven3d';
 import {buildFieldToolWaveSix} from './islandFieldToolWaveSix3d';
 import {buildFieldToolWaveFive} from './islandFieldToolWaveFive3d';
 import {buildIndoorFurniture,isIndoorFurniture} from './islandIndoorFurniture';
@@ -264,7 +265,7 @@ function fieldInstrument(k:ReturnType<typeof shapeKit>,id:FieldToolId){
 export function createIslandItemModel(id:Item):T.Object3D|undefined{
  if(Object.hasOwn(DISH_CATALOG,id))return makeIslandKitchenDish(id as DishId);
  const k=shapeKit();
- if(isFieldTool(id)){if(!buildFieldToolWaveTwo(k,id)&&!buildFieldToolWaveThree(k,id)&&!buildFieldToolWaveFour(k,id)&&!buildFieldToolWaveFive(k,id)&&!buildFieldToolWaveSix(k,id))fieldInstrument(k,id);return k.root;}
+ if(isFieldTool(id)){if(!buildFieldToolWaveTwo(k,id)&&!buildFieldToolWaveThree(k,id)&&!buildFieldToolWaveFour(k,id)&&!buildFieldToolWaveFive(k,id)&&!buildFieldToolWaveSix(k,id)&&!buildFieldToolWaveSeven(k,id))fieldInstrument(k,id);return k.root;}
  if(isFestivalFurniture(id)){buildFestivalFurniture(id,k.box,k.orb);return k.root;}
  if(isIndoorFurniture(id)){buildIndoorFurniture(id,k.box,k.orb);return k.root;}
  const c=CROP_IDS.find(c=>id===c||CROP_CATALOG[c].seedItem===id);

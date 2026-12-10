@@ -6,6 +6,7 @@ export * from './src/mini-games/gakuro-island/islandFacilityConstructionActions'
 export * from './src/mini-games/gakuro-island/islandClothesData';
 export * from './src/mini-games/gakuro-island/islandClothesActions';
 export {ISLAND_TAILORED_WAVE_SIX} from './src/mini-games/gakuro-island/islandTailoredLooksWaveSix';
+export {ISLAND_TAILORED_WAVE_SEVEN} from './src/mini-games/gakuro-island/islandTailoredLooksWaveSeven';
 export {ISLAND_TAILORED_WAVE_FIVE} from './src/mini-games/gakuro-island/islandTailoredLooksWaveFive';
 export {ISLAND_TAILORED_WAVE_FOUR} from './src/mini-games/gakuro-island/islandTailoredLooksWaveFour';
 export {ISLAND_TAILORED_WAVE_THREE} from './src/mini-games/gakuro-island/islandTailoredLooksWaveThree';
@@ -39,7 +40,7 @@ for(const month of [3,6,9,11]){
  if(month===3){
   const ids=Object.keys(e.ISLANDCRAFT_LOOKS),geo=new Set();
   assert.equal(ids.length,20);
-  assert.equal(e.LOOK_IDS.length,135);
+  assert.equal(e.LOOK_IDS.length,159);
   const clothes=e.createClothesMesh();
   let wearing={...s,coins:10000};
   for(const id of ids){
@@ -66,7 +67,9 @@ for(const month of [3,6,9,11]){
   assert.equal(waveFive.length,32);
   const waveSix=Object.keys(e.ISLAND_TAILORED_WAVE_SIX);
   assert.equal(waveSix.length,24);
-  for(const id of [...newIds,...waveFour,...waveFive,...waveSix]){
+  const waveSeven=Object.keys(e.ISLAND_TAILORED_WAVE_SEVEN);
+  assert.equal(waveSeven.length,24);
+  for(const id of [...newIds,...waveFour,...waveFive,...waveSix,...waveSeven]){
    assert(e.isIslandGarmentLook(id),id);
    const info=e.LOOKS[id];
    assert.equal(info.names.length,3);
@@ -83,7 +86,7 @@ for(const month of [3,6,9,11]){
    assert.equal(rewear.next.coins,wearing.coins);
    wearing=e.readIslandSave(e.writeIslandSave(rewear.next));
   }
-  assert.deepEqual(wearing.clothesWardrobe.owned,[...ids,...newIds,...waveFour,...waveFive,...waveSix]);
+  assert.deepEqual(wearing.clothesWardrobe.owned,[...ids,...newIds,...waveFour,...waveFive,...waveSix,...waveSeven]);
   clothes.dispose();
   console.log('PASS 20 unique color-independent geometries, all buy/equip and serialize with stable ownership.');
  }

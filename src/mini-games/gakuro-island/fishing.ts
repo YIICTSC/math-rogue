@@ -1,11 +1,13 @@
-import {FISH_CATALOG,FISH_IDS,isWave11Fish,isWave12Fish,isWave13Fish,isWave14Fish,isWave15Fish,type FishId,type Water} from './fishCatalog';
+import {FISH_CATALOG,FISH_IDS,isWave11Fish,isWave12Fish,isWave13Fish,isWave14Fish,isWave15Fish,isWave20Fish,type FishId,type Water} from './fishCatalog';
 import {canWalk,getConditions,getIslandForState,getTile,type IslandConditions,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 import {getIslandTraversal} from './islandBridgeTopology';
+import {islandChannelWaterfall} from './islandWaterfall';
 
-export interface FishingSpot extends IslandPoint {water:Water;habitat?:'pond'|'survey-channel'|'survey-estuary'|'platform-river'|'platform-pier'}
-export type FishingMethod='ordinary'|'survey'|'platform';
+export interface FishingSpot extends IslandPoint {water:Water;habitat?:'pond'|'survey-channel'|'survey-estuary'|'platform-river'|'platform-pier'|'waterline-waterfall'|'waterline-rockpool'}
+export type FishingMethod='ordinary'|'survey'|'platform'|'waterline';
 const surveyHabitat=(spot:FishingSpot)=>spot.habitat==='survey-channel'||spot.habitat==='survey-estuary';
 const platformHabitat=(spot:FishingSpot)=>spot.habitat==='platform-river'||spot.habitat==='platform-pier';
+const waterlineHabitat=(spot:FishingSpot)=>spot.habitat==='waterline-waterfall'||spot.habitat==='waterline-rockpool';
 const neighbors=(p:IslandPoint)=>[[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dz])=>({x:p.x+dx,z:p.z+dz}));
 const samePoint=(a:IslandPoint,b:IslandPoint)=>a.x===b.x&&a.z===b.z;
 export interface FishingCast {
@@ -65,9 +67,26 @@ export function platformFishingSpot(state:IslandState):FishingSpot|null{
  }
  return null;
 }
-export function fishInWater(water:Water,{season,hour,weather}:IslandConditions,habitat:'natural'|'pond'|'connected'|'sheltered'|'survey-channel'|'survey-estuary'|'platform-river'|'platform-pier'='natural'):FishId[]{
+// Separate opt-in cast for a real constructed waterfall lip or a natural
+// rocky coast. A generic channel, plain beach, or artificial rock doesn't qualify.
+export function waterlineFishingSpot(state:IslandState):FishingSpot|null{
+ if(state.bambooExpedition.active)return null;
+ const world=getIslandForState(state),position=state.position,channel=state.customChannel;
+ const terrain=(p:IslandPoint)=>getTile(world,p.x,p.z)?.terrain,under=terrain(position);
+ if((under!=='grass'&&under!=='sand')||!canWalk(world,position)||channel?.some(p=>samePoint(p,position))||
+   state.customPonds?.some(p=>samePoint(p,position)))return null;
+ const fall=islandChannelWaterfall(channel,state.customWaterfall),nearby=neighbors(position);
+ if(fall&&terrain(fall)==='grass'&&nearby.some(p=>samePoint(p,fall)))
+  return {x:fall.x,z:fall.z,water:'river',habitat:'waterline-waterfall'};
+ if(under==='sand'&&world.entities.some(e=>e.kind==='rock'&&Math.abs(e.x-position.x)+Math.abs(e.z-position.z)<=2)){
+  const sea=nearby.find(p=>terrain(p)==='sea');
+  if(sea)return {...sea,water:'sea',habitat:'waterline-rockpool'};
+ }
+ return null;
+}
+export function fishInWater(water:Water,{season,hour,weather}:IslandConditions,habitat:'natural'|'pond'|'connected'|'sheltered'|'survey-channel'|'survey-estuary'|'platform-river'|'platform-pier'|'waterline-waterfall'|'waterline-rockpool'='natural'):FishId[]{
  return FISH_IDS.filter(id=>{
-   const f=FISH_CATALOG[id];if(f.water!==water||(habitat==='platform-river'&&water!=='river')||(habitat==='platform-pier'&&water!=='sea')||isWave15Fish(id)!==(habitat==='platform-river'||habitat==='platform-pier')||(habitat==='survey-channel'&&water!=='river')||(habitat==='survey-estuary'&&water!=='sea')||isWave14Fish(id)!==(habitat==='survey-channel'||habitat==='survey-estuary')||isWave11Fish(id)!==(habitat==='pond')||isWave12Fish(id)!==(habitat==='connected')||isWave13Fish(id)!==(habitat==='sheltered'))return false;
+   const f=FISH_CATALOG[id];if(f.water!==water||(habitat==='waterline-waterfall'&&water!=='river')||(habitat==='waterline-rockpool'&&water!=='sea')||isWave20Fish(id)!==(habitat==='waterline-waterfall'||habitat==='waterline-rockpool')||(habitat==='platform-river'&&water!=='river')||(habitat==='platform-pier'&&water!=='sea')||isWave15Fish(id)!==(habitat==='platform-river'||habitat==='platform-pier')||(habitat==='survey-channel'&&water!=='river')||(habitat==='survey-estuary'&&water!=='sea')||isWave14Fish(id)!==(habitat==='survey-channel'||habitat==='survey-estuary')||isWave11Fish(id)!==(habitat==='pond')||isWave12Fish(id)!==(habitat==='connected')||isWave13Fish(id)!==(habitat==='sheltered'))return false;
    switch(f.rule){
     case 'always':return true;
     case 'warm':return season==='spring'||season==='summer';
@@ -93,7 +112,7 @@ export function shelteredFishingWater(world:IslandWorld,spot:FishingSpot):boolea
 }
 function unit(n:number){return Number.isFinite(n)?Math.max(0,Math.min(.999999,n)):0;}
 export function castLine(state:IslandState,now:number,waitRoll:number,speciesRoll:number,method:FishingMethod='ordinary'):FishingCast|null{
- const spot=method==='platform'?platformFishingSpot(state):method==='survey'?surveyFishingSpot(state):fishingSpot(state);
+ const spot=method==='waterline'?waterlineFishingSpot(state):method==='platform'?platformFishingSpot(state):method==='survey'?surveyFishingSpot(state):fishingSpot(state);
  if(!spot||!state.inventory.rod||!Number.isFinite(now))return null;
  const conditions=getConditions(state),wait=unit(waitRoll);
  const ordinary=fishInWater(spot.water,conditions,spot.habitat);
@@ -115,8 +134,8 @@ export function reelLine(state:IslandState,cast:FishingCast,now:number){
  const {fish,spot}=cast;
  if(!Number.isFinite(now)||cast.seed!==state.seed||state.position.x!==cast.from.x||state.position.z!==cast.from.z||!state.inventory.rod)
    return {code:'canceled' as const,state};
- if(surveyHabitat(spot)||platformHabitat(spot)){
-  const current=platformHabitat(spot)?platformFishingSpot(state):surveyFishingSpot(state);
+ if(surveyHabitat(spot)||platformHabitat(spot)||waterlineHabitat(spot)){
+  const current=waterlineHabitat(spot)?waterlineFishingSpot(state):platformHabitat(spot)?platformFishingSpot(state):surveyFishingSpot(state);
   if(!current||!samePoint(current,spot)||current.habitat!==spot.habitat)return {code:'canceled' as const,state};
  }
  if(now<cast.biteAt)return {code:'early' as const,state};
