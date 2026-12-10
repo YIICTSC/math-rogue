@@ -52,7 +52,7 @@ for(const mode of ['real','play'])for(let i=0;i<5;i++)for(const species of m.GAR
 }
 console.log('PASS flower garden 10 seeded slots ×',m.GARDEN_KINDS.length,'flower species: real/play saves, species growth, dated water, hybrid chain and discovery.');
 const ids=Object.keys(m.ISLAND_NEW_BLOOMS);
-assert.equal(ids.length,40);assert.equal(m.GARDEN_KINDS.length,43);
+assert.equal(ids.length,48);assert.equal(m.GARDEN_KINDS.length,51);
 const shapeSignatures=new Set();
 for(const id of ids){
  const plan=m.originalBloom(id);
@@ -63,10 +63,10 @@ for(const id of ids){
  const delay=m.GARDEN_GROWTH_DAYS[id];
  assert(!m.flowerBloomed(plant,delay));assert(m.flowerBloomed(plant,1+delay));
 }
-assert.equal(shapeSignatures.size,40,'Different geometry, not just pigment');
+assert.equal(shapeSignatures.size,48,'Different geometry, not just pigment');
 const discoveries=m.GARDEN_KINDS.flatMap(species=>Object.keys(m.GARDEN_COLORS).map(color=>m.gardenKey(species,color)));
-assert.equal(discoveries.length,258);
-for(const recorded of [210,162,114]){
+assert.equal(discoveries.length,306);
+for(const recorded of [258,210,162,114]){
  const old={version:1,maxDay:20,plants:{},discovered:discoveries.slice(0,recorded)};
  assert.equal(m.parseFlowerGarden(old).discovered.length,recorded);
 }
@@ -74,7 +74,7 @@ assert.equal(m.parseFlowerGarden({version:1,maxDay:20,plants:{},discovered:disco
 const save={version:1,maxDay:20,plants:{},discovered:discoveries};
 assert.equal(m.parseFlowerGarden(save).discovered.length,m.GARDEN_DISCOVERY_COUNT);
 assert.equal(m.parseFlowerGarden({...save,discovered:[...discoveries,'lotus:violet']}),undefined);
-console.log('PASS distinct bounded 3D flower geometry, geometry-independent pigments, exact flowering day and old 66-/114-/162-/210-entry and full 258-entry journal saves.');
+console.log('PASS distinct bounded 3D flower geometry, geometry-independent pigments, exact flowering day and old 66-/114-/162-/210-/258-entry and full 306-entry journal saves.');
 
 for(const mode of ['real','play']) {
  const time=new Date(2026,2,2,11).valueOf();

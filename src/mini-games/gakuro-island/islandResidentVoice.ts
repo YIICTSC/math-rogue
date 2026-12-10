@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
 import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
 import {ISLAND_RESIDENT_WAVE_THREE} from './islandResidentWaveThree';
 import {ISLAND_RESIDENT_WAVE_TWO} from './islandResidentWaveTwo';
@@ -40,6 +41,14 @@ export const ISLAND_RESIDENT_VOICES:Readonly<Record<ResidentId,ConversationVoice
  wakaba:profile(1.44,2,.95,'warm',.69),
  koyomi:profile(1.31,3,.89,'smooth',.51),
  tsugumi:profile(1.68,0,1.13,'bouncy',.81),
+  iroha:profile(1.38,0,1.03,'smooth',.71),
+  uzune:profile(.97,3,.80,'calm',.43),
+  minamo:profile(1.23,1,.93,'warm',.63),
+  ibuki:profile(.79,2,.76,'calm',.38),
+  kasane:profile(1.86,3,1.09,'bouncy',.9),
+  tsuzura:profile(1.12,1,.85,'smooth',.52),
+  tsunogi:profile(.76,0,.77,'calm',.33),
+  mashiro:profile(1.48,2,1.06,'warm',.74),
 };
 type Line=readonly [kana:string,english:string];
 /** Exact authored readings for Island's scripted lines. Never infer readings for unknown text. */
@@ -58,7 +67,7 @@ const lines=new Map<string,Line>([
  ['そろそろ家に帰るところだよ。また明日、お話ししようね。',['そろそろ いえに かえる ところだよ。また あした、おはなし しようね。','I’m heading home soon. Let’s talk again tomorrow.']],
  ['秋の島には、あたたかい色がいっぱいだね。',['あきの しまには、あたたかい いろが いっぱいだね。','The island is full of warm colors in autumn.']],
 ]);
-for(const npc of [...ISLAND_RESIDENT_WAVE_ONE,...ISLAND_RESIDENT_WAVE_TWO,...ISLAND_RESIDENT_WAVE_THREE,...ISLAND_RESIDENT_WAVE_FOUR]){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
+for(const npc of [...ISLAND_RESIDENT_WAVE_ONE,...ISLAND_RESIDENT_WAVE_TWO,...ISLAND_RESIDENT_WAVE_THREE,...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE]){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
 export type IslandVoiceSpeaker={id:string;dialogue:string;activity?:ResidentActivityId;life?:Readonly<{seed:string;context:ResidentLifeContext}>};
 export function islandResidentVoiceLine(speaker:IslandVoiceSpeaker){
  if(!Object.hasOwn(ISLAND_RESIDENT_VOICES,speaker.id))return;

@@ -1,6 +1,6 @@
 import {FISH_CATALOG,FISH_IDS,isOriginalFish,isWave7Fish,isWave8Fish,isWave9Fish,isWave10Fish,isWave11Fish,FISH_WAVE9_STATIONS,FISH_WAVE10_STATIONS,FISH_WAVE11_STATIONS,type FishId,type Wave8FishId} from './fishCatalog';
 import {INSECTS,INSECT_IDS,isOriginalInsect,isWave9Insect,isWave10Insect,isWave11Insect,type InsectId} from './insectCatalog';
-import {SEA_CATALOG,SEA_IDS,ORIGINAL_SEA_SHORE,ORIGINAL_SEA_REEF,SEA_WAVE8_SHORE,SEA_WAVE8_SEABED,SEA_WAVE8_TIDAL,SEA_WAVE8_REEF,SEA_WAVE9_TIDAL,SEA_WAVE9_DEEP,SEA_WAVE10_SHORE,SEA_WAVE10_OPEN,type SeaId} from './seaCatalog';
+import {SEA_CATALOG,SEA_IDS,ORIGINAL_SEA_SHORE,ORIGINAL_SEA_REEF,SEA_WAVE8_SHORE,SEA_WAVE8_SEABED,SEA_WAVE8_TIDAL,SEA_WAVE8_REEF,SEA_WAVE9_TIDAL,SEA_WAVE9_DEEP,SEA_WAVE10_SHORE,SEA_WAVE10_OPEN,SEA_WAVE11_STATIONS,type SeaId} from './seaCatalog';
 import {FOSSIL_CATALOG,type FossilId} from './fossilCatalog';
 import {MUSEUM_SLOTS,MUSEUM_FOSSIL_TRAYS} from './museumLayout';
 import type {MuseumHabitat} from './museum';
@@ -69,5 +69,6 @@ export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
   build(7,5.89,'seabed-forms',['底にくらす生きもの','Shapes of the seabed','そこに くらす いきもの'],SEA_WAVE9_DEEP,.68),
   build(2.04,1.01,'shore-microhabitats',['浅い海の岩と砂','Shallow rocks and sand','あさい うみの いわと すな'],SEA_WAVE10_SHORE,.68),
   build(5.96,1.01,'marine-meadows',['海草と沖の生きもの','Seagrass and offshore life','うみの くさと おきの いきもの'],SEA_WAVE10_OPEN,.68),
+  ...SEA_WAVE11_STATIONS,
  ],
 };

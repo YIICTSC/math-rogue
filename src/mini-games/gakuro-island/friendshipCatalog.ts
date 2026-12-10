@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
 import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
 import type {Item} from './engine';
 import {DISH_IDS} from './farmCatalog';
@@ -31,6 +32,14 @@ export const RESIDENT_LIKES={
   wakaba:ISLAND_RESIDENT_WAVE_FOUR[3].likes,
   koyomi:ISLAND_RESIDENT_WAVE_FOUR[4].likes,
   tsugumi:ISLAND_RESIDENT_WAVE_FOUR[5].likes,
+  iroha:ISLAND_RESIDENT_WAVE_FIVE[0].likes,
+  uzune:ISLAND_RESIDENT_WAVE_FIVE[1].likes,
+  minamo:ISLAND_RESIDENT_WAVE_FIVE[2].likes,
+  ibuki:ISLAND_RESIDENT_WAVE_FIVE[3].likes,
+  kasane:ISLAND_RESIDENT_WAVE_FIVE[4].likes,
+  tsuzura:ISLAND_RESIDENT_WAVE_FIVE[5].likes,
+  tsunogi:ISLAND_RESIDENT_WAVE_FIVE[6].likes,
+  mashiro:ISLAND_RESIDENT_WAVE_FIVE[7].likes,
 } as const satisfies Record<string,readonly Item[]>;
 export type ResidentId=keyof typeof RESIDENT_LIKES;
 export const RESIDENT_IDS=Object.keys(RESIDENT_LIKES) as ResidentId[];

@@ -399,6 +399,86 @@ export const ISLAND_NEW_BLOOMS={
    piece('#ead290',x+.016*(i%2?1:-1),y+.027,z+.014,.054,.022,.048),
   ]),
  ],
+ // Woolly star bracts with a low alpine rosette.
+ edelweiss:[
+  stem(.25,.51),...[-1,1].flatMap(i=>[leaf(i*.12,.095,.055,.24,.059,.095,i*.29),leaf(i*.094,.24,-.044,.172,.051,.074,i*.56)]),
+  ...petals(7,.517,.119,.204,.049,.081,-.29,.13),
+  ...petals(4,.548,.053,.094,.054,.044,-.26,.58),
+  ...Array.from({length:5},(_,i)=>piece('#d3bb6d',.041*Math.cos(i*1.257),.577,.041*Math.sin(i*1.257),.051,.037,.052)),
+ ],
+ // Claws hang from two curved green racemes, not upright petals.
+ jadeVine:[
+  stem(.36,.73),stem(.667,.29,.105,0,-.68),stem(.656,.27,-.098,.044,.71),
+  leaf(-.127,.386,0,.273,.08,.128,-.56),leaf(.12,.458,.028,.243,.077,.122,.49),
+  ...[-1,1].flatMap(i=>Array.from({length:4},(_,j)=>{
+   const x=i*(.166+j*.023),y=.728-j*.076,z=i*.045+j*.026;
+   return [piece('petal',x,y,z,.093,.114,.067,.15,0,-i*.36),piece('petal',x-i*.028,y-.054,z+.032,.051,.085,.047,-.53,0,i*.50)];
+  }).flat()),
+ ],
+ // Two large bat-shaped bracts and fine hanging whiskers.
+ batFlower:[
+  stem(.287,.58),leaf(-.146,.126,.033,.275,.066,.148,-.36),leaf(.143,.232,-.032,.25,.065,.141,.40),
+  ...[-1,1].flatMap(i=>[
+   piece('petal',i*.139,.610,.038,.254,.188,.088,.14,0,i*.51),
+   piece('petal',i*.083,.655,.002,.169,.159,.072,.1,0,i*.62),
+   ...Array.from({length:4},(_,j)=>piece('#61364f',i*(.072+.044*j),.472-j*.019,.093+j*.029,.024,.244-.025*j,.022,.14,0,i*(.28+j*.197))),
+  ]),
+  ...[-1,0,1].map(i=>piece('#ad7d81',i*.044,.576,.108,.052,.056,.045)),
+ ],
+ // Jug bodies, flared lips and raised lids read as traps from the front.
+ pitcherPlant:[
+  ...[-1,1].flatMap(i=>[
+   leaf(i*.105,.09,-i*.044,.206,.051,.089,i*.39),
+   stem(.195,.35,i*.083,-.073,-i*.38),
+   piece('#8fb363',i*.161,.204,.054,.134,.295,.127,.12,0,i*.10),
+   piece('petal',i*.168,.342,.062,.148,.052,.141,-.08),
+   piece('#6a3643',i*.168,.367,.067,.094,.022,.094,-.08),
+   stem(.402,.093,i*.169,.009),piece('petal',i*.165,.454,.005,.148,.048,.106,.40),
+   piece('#b66c6c',i*.19,.236,.112,.035,.15,.023,.12),
+  ]),
+ ],
+ // Pairs of split stones, with one flower emerging from the seam.
+ lithops:[
+  ...[[-.152,-.077,.226],[.137,-.056,.199],[.029,.124,.256]].flatMap(([x,z,h])=>[-1,1].flatMap(i=>[
+   piece('#a99a76',x+i*.052,h*.51,z,.104,h,.153,0,0,i*.09),
+   piece('#c7b996',x+i*.054,h*.91,z+.012,.079,.042,.112,0,0,i*.09),
+  ])),
+  ...Array.from({length:8},(_,i)=>{
+   const a=i*Math.PI/4;return piece('petal',.029+.074*Math.cos(a),.29,.124+.076*Math.sin(a),.132,.029,.037,0,-a,-.27);
+  }),
+  piece('#edb255',.029,.301,.124,.065,.042,.065),
+ ],
+ // Inflated angular buds beside the open five-point flowers.
+ balloonFlower:[
+  stem(.33,.66),stem(.263,.36,-.139,.04,.38),stem(.265,.34,.134,.04,-.42),
+  ...[-1,1].flatMap(i=>[leaf(i*.119,.204,.044,.215,.058,.087,i*.52),piece('petal',i*.187,.466,.072,.132,.145,.128,0,.78,i*.17),piece('#fff0db',i*.187,.508,.113,.029,.062,.026,0,0,i*.1)]),
+  ...petals(5,.677,.127,.214,.055,.105,-.15,.18),
+  ...petals(4,.686,.053,.084,.025,.031,-.09,.32),
+  piece('#ead481',0,.711,0,.063,.047,.065),
+ ],
+ // Segmented succulent arms with a single thick, mottled star.
+ stapelia:[
+  ...[-1,0,1].flatMap(i=>[piece('#589254',i*.126,.164,-.052,.112,.331,.102,.11,0,-i*.29),piece('#87ab68',i*.15,.283,-.016,.062,.189,.059,.08,0,-i*.32)]),
+  stem(.308,.19,0,.078,-.15),
+  ...Array.from({length:5},(_,i)=>{
+   const a=i*Math.PI*.4,c=Math.cos(a),s=Math.sin(a);
+   return [piece('petal',.115*c,.429,.069+.116*s,.222,.068,.129,.13,-a,-.27),piece('#864d55',.166*c,.462,.069+.166*s,.109,.029,.052,.11,-a,-.20)];
+  }).flat(),
+  piece('#6f3a53',0,.473,.069,.104,.058,.105),piece('#c19d5f',0,.505,.069,.051,.034,.053),
+ ],
+ // Three soft ovoid seedheads and narrow, arcing grassblades.
+ hareTailGrass:[
+  ...[-1,0,1].flatMap(i=>{
+   const x=i*.135,y=.62+(i===0?.217:i>0?.041:0),z=i*.044;
+   return [
+    stem(y*.46,y*.91,x*.57,z,-i*.14),leaf(x*.88,.211,z,.055,.377,.045,-i*.39),
+    leaf(x*.64-.046,.336,z+.037,.041,.292,.041,-i*.39-.27),
+    piece('petal',x,y,z,.118,.192,.113,.13,0,-i*.15),
+    piece('petal',x-.012,y+.063,z,.078,.110,.082,.13,0,-i*.15),
+    piece('#e4d2a0',x+.027,y+.033,z+.045,.052,.139,.043,.15,0,-i*.22),
+   ];
+  }),
+ ],
 } satisfies Partial<Record<GardenSpecies,BloomPiece[]>>;
 export type NewFlower=keyof typeof ISLAND_NEW_BLOOMS;
 export function originalBloom(species:GardenSpecies|undefined):readonly BloomPiece[]|undefined{

@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
 import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
 import {canWalk,getConditions,getIslandForState,getResidents,MAX_COINS,type IslandState} from './engine';
 import {MAX_FRIENDSHIP,RESIDENT_LIKES,type ResidentId} from './friendshipCatalog';
@@ -7,7 +8,7 @@ import {residentLifeContext} from './residentLifeContext';
 import {getResidentActivity,selectResidentActivity,type ResidentActivityId} from './residentErrandRecords';
 export type {ResidentErrandRecord} from './residentErrandRecords';
 
-const PERSONAL_ACTIVITIES=new Map<string,(typeof ISLAND_RESIDENT_WAVE_FOUR)[number]['activity']>(ISLAND_RESIDENT_WAVE_FOUR.map(npc=>[npc.id,npc.activity]));
+const PERSONAL_ACTIVITIES=new Map<string,(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE)[number]['activity']>([...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE].map(npc=>[npc.id,npc.activity]));
 const ERRAND_ITEMS={
   komugi:['flower','wood','shell'],
   yuzuha:['wood','flower','stone'],
@@ -38,6 +39,14 @@ const ERRAND_ITEMS={
   koyomi:ISLAND_RESIDENT_WAVE_FOUR[4].requests,
   tsugumi:ISLAND_RESIDENT_WAVE_FOUR[5].requests,
 
+  iroha:ISLAND_RESIDENT_WAVE_FIVE[0].requests,
+  uzune:ISLAND_RESIDENT_WAVE_FIVE[1].requests,
+  minamo:ISLAND_RESIDENT_WAVE_FIVE[2].requests,
+  ibuki:ISLAND_RESIDENT_WAVE_FIVE[3].requests,
+  kasane:ISLAND_RESIDENT_WAVE_FIVE[4].requests,
+  tsuzura:ISLAND_RESIDENT_WAVE_FIVE[5].requests,
+  tsunogi:ISLAND_RESIDENT_WAVE_FIVE[6].requests,
+  mashiro:ISLAND_RESIDENT_WAVE_FIVE[7].requests,
 } as const;
 export type ErrandItem=(typeof ERRAND_ITEMS)[ResidentId][number];
 export interface ResidentErrand {

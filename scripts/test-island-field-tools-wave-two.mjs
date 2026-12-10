@@ -15,7 +15,7 @@ const world=m.getIslandForState(state),hall=world.entities.find(e=>e.id==='hall'
 state.position=world.tiles.find(t=>m.canWalk(world,t)&&Math.abs(t.x-hall.x)+Math.abs(t.z-hall.z)===1);
 const oldIds=['fieldCompass','fieldTape','fieldBarometer','fieldSounder','fieldSoilMeter'];
 const ids=Object.keys(m.FIELD_TOOL_WAVE_TWO);
-assert.equal(ids.length,6);assert.deepEqual(m.FIELD_TOOL_IDS,[...oldIds,...ids]);
+assert.equal(ids.length,6);assert.deepEqual(m.FIELD_TOOL_IDS.slice(0,oldIds.length+ids.length),[...oldIds,...ids]);
 const legacy=JSON.parse(m.writeIslandSave(state));
 for(const id of ids)delete legacy.state.inventory[id];
 legacy.state.inventory.fieldCompass=1;

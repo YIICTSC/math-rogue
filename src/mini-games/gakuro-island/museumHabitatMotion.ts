@@ -1,4 +1,5 @@
 import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
+import {isSeaWave11} from './seaCatalog';
 
 export type HabitatMove='swim'|'bottom'|'hover'|'flutter'|'perch'|'pulse'|'sway'|'still';
 export function habitatMove(room:MuseumRoom,id:ExhibitId):HabitatMove{
@@ -46,6 +47,7 @@ export function habitatAnchor(room:MuseumRoom,move:HabitatMove,slots:number,i:nu
   const cols=slots>=10?4:3,rows=Math.ceil(slots/cols),row=Math.floor(i/cols),columns=Math.min(cols,slots-row*cols);
   return {x:(i%cols-(columns-1)/2)*(cols===4?.148:.211),z:(row-(rows-1)/2)*Math.min(.209,.276/Math.max(1,rows-1))-.005,y};
  }
+ if(room==='sea'&&id&&isSeaWave11(id))return {x:(i-(slots-1)/2)*.34,z:i%2===0?-.045:.055,y:.345};
  // Keep the old display positions and offset only the new marine specimens.
  if(room==='sea'&&slots===6){
   if(i>=4)return {x:i===4?-.25:.25,z:.120,y:.345};

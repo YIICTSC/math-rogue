@@ -2,6 +2,7 @@ import {FOSSIL_WAVE9_OBSERVATIONS} from './islandFossilWave9Cards';
 import type {ExhibitId,LocalizedLabel} from './museumHabitatLayouts';
 
 import {FOSSIL_WAVE8_OBSERVATIONS} from './islandFossilWave8Cards';
+import {SEA_WAVE11_OBSERVATIONS} from './islandSeaWave11Cards';
 import {SEA_WAVE10_OBSERVATIONS} from './islandSeaWave10Cards';
 import {SEA_WAVE9_OBSERVATIONS} from './islandSeaWave9Cards';
 import {SEA_WAVE8_OBSERVATIONS} from './islandSeaWave8Cards';
@@ -43,6 +44,7 @@ const CARDS={
  ...SEA_WAVE8_OBSERVATIONS,
  ...SEA_WAVE9_OBSERVATIONS,
  ...SEA_WAVE10_OBSERVATIONS,
+ ...SEA_WAVE11_OBSERVATIONS,
  ...FOSSIL_WAVE8_OBSERVATIONS,
  ...FOSSIL_WAVE9_OBSERVATIONS,
  "fossil-ammonite":[["渦巻きの殻","A spiral shell","うずまきの から"],["殻の中心から外へ線をたどろう。","Trace the shell from its center outwards.","からの まんなかから そとへ、せんを たどろう。"]],

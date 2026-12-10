@@ -14,7 +14,7 @@ try{
  const m=await import(entry),reopen=s=>m.readIslandSave(m.writeIslandSave(s));
  const ids=m.ISLAND_RESIDENT_WAVE_FOUR.map(n=>n.id);
  const olds=['komugi','yuzuha','mameta','shion','shizuku','natsume','kokage','azuki','takumi','mizuame','komore','chokora','sango','kinari','suzuna','tsumugi','akane','rakka','kirari','kohaku','tsubame','sumire'];
- assert.deepEqual(m.RESIDENT_IDS,[...olds,...ids]);
+ assert.deepEqual(m.RESIDENT_IDS.slice(0,28),[...olds,...ids]);
  assert.equal(new Set(m.ISLAND_RESIDENT_WAVE_FOUR.map(n=>n.hours.join())).size,6);
  assert.equal(new Set(m.ISLAND_RESIDENT_WAVE_FOUR.map(n=>n.likes.join())).size,6);
  const make=seed=>m.createIslandWithFacilityPlan({seed,name:'島',playerName:'検査員',mode:'play'},0);

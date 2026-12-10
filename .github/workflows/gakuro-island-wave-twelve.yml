@@ -1,0 +1,76 @@
+name: Gakuro Island wave twelve
+on:
+  push:
+    branches: [main, 'codex/gakuro-island-wave-twelve']
+    paths:
+      - 'src/mini-games/gakuro-island/**'
+      - 'scripts/test-gakuro-island-*.mjs'
+      - 'scripts/test-island-field-tools-*.mjs'
+      - '.github/workflows/gakuro-island-wave-twelve.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gakuro-island-wave-twelve-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [logic, scene, furniture, plants, tools, sea, residents]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Set screenshot directory
+        run: echo "QA_OUTPUT=$RUNNER_TEMP/island-wave-twelve" >> "$GITHUB_ENV"
+      - if: matrix.scope == 'logic'
+        run: |
+          pnpm run typecheck
+          for suite in engine actor-shadows next-catalog-integrated indoor-furniture flower-garden flowers-wave9 resident-wave-five resident-daily-life-more marine-wave11; do
+            node "scripts/test-gakuro-island-$suite.mjs"
+          done
+          node scripts/test-island-field-tools-wave-three.mjs
+      - if: matrix.scope != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.scope == 'scene'
+        run: node scripts/test-gakuro-island-scene-browser.mjs
+      - if: matrix.scope == 'furniture'
+        run: FURNITURE_WAVE=12 FURNITURE_HERO_PROOF=1 node scripts/test-gakuro-island-furnishings-wave8-browser.mjs
+      - if: matrix.scope == 'plants'
+        run: |
+          FLOWER_WAVE=12 FLOWER_CASE=ja node scripts/test-gakuro-island-original-flowers-browser.mjs
+          FLOWER_WAVE=12 FLOWER_CASE=en node scripts/test-gakuro-island-original-flowers-browser.mjs
+      - if: matrix.scope == 'tools'
+        run: node scripts/test-island-field-tools-wave-three-browser.mjs
+      - if: matrix.scope == 'sea'
+        run: node scripts/test-gakuro-island-sea-wave11-browser.mjs
+      - if: matrix.scope == 'residents'
+        run: node scripts/test-gakuro-island-resident-wave-five-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.scope != 'logic'
+        with:
+          name: island-wave-twelve-${{ matrix.scope }}
+          path: ${{ env.QA_OUTPUT }}/*.png
+          if-no-files-found: ignore

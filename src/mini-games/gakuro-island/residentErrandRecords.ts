@@ -1,5 +1,8 @@
+import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
 import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
 import type {ResidentLifeContext} from './residentLifeContext';
+import {RESIDENT_LIKES} from './friendshipCatalog';
+import {getResidentDailyErrand,RESIDENT_DAILY_ERRANDS} from './residentDailyErrandCatalog';
 
 type Copy=readonly [ja:string,en:string,kana:string];
 type ActivityItem='flower'|'wood'|'stone'|'shell';
@@ -69,12 +72,41 @@ const PERSONAL_ACTIVITIES={
  rainTrackRubbings:{kind:'event',item:'stone',quantity:2,coins:33,when:{weather:'rain',time:'afternoon'},
   title:['雨の小道のこすり絵','Rainy trail rubbings','あめの こみちの こすりえ'],
   description:['石を二つ持ち寄ろう。机でこすり絵にして、雨の日の模様を集めよう。','Bring two stones. We’ll make rubbings at the table to record patterns from the rainy day.','いしを ふたつ もちよろう。つくえで こすりえに して、あめの ひの もようを あつめよう。']},
-} as const satisfies Record<(typeof ISLAND_RESIDENT_WAVE_FOUR)[number]['activity'],Activity>;
-const ACTIVITIES={...COMMUNITY_ACTIVITIES,...PERSONAL_ACTIVITIES};
+ shadeSwatchDay:{kind:'request',item:'flower',quantity:2,coins:33,when:{weather:'cloudy'},
+  title:['くもりの日の色見本','Cloudy-day color swatches','くもりの ひの いろみほん'],
+  description:['花を二つ持ってきて。雲の下で布と花の色を比べたいな。','Bring two flowers to compare their colors with fabric under the clouds.','はなを ふたつ もって きて。くもの したで ぬのと はなの いろを くらべたいな。']},
+ rainPebbleSketch:{kind:'event',item:'stone',quantity:2,coins:32,when:{weather:'rain',time:'afternoon'},
+  title:['雨つぶと小石の写生会','Rain and pebble sketching','あまつぶと こいしの しゃせいかい'],
+  description:['石を二つ持ってきて。乾いたときと雨に濡れたときの色を描こう。','Bring two stones and draw their colors when dry and wet.','いしを ふたつ もって きて。かわいた ときと あめに ぬれた ときの いろを かこう。']},
+ summerShellSort:{kind:'event',item:'shell',quantity:2,coins:36,when:{season:'summer',time:'morning'},
+  title:['夏の浜の貝がらくらべ','Summer shore shell sorting','なつの はまの かいがらくらべ'],
+  description:['貝がらを二つ持ってきて。夏の朝に小さい順に並べてみよう。','Bring two shells to arrange from smallest to largest this summer morning.','かいがらを ふたつ もって きて。なつの あさに ちいさい じゅんに ならべて みよう。']},
+ winterWindbreakCheck:{kind:'request',item:'wood',quantity:2,coins:34,when:{season:'winter',mood:'tired'},
+  title:['冬の風よけの手直し','Winter windbreak repair','ふゆの かぜよけの てなおし'],
+  description:['ちょっと休んでいきたい。木材二つで風よけのすき間をふさげるぞ。','I’d like to rest here. Two pieces of wood could close the gap in the windbreak.','ちょっと やすんで いきたい。もくざい ふたつで かぜよけの すきまを ふさげるぞ。']},
+ springRibbonPalette:{kind:'event',item:'flower',quantity:2,coins:35,when:{season:'spring',time:'evening'},
+  title:['春のリボンの色合わせ','Spring ribbon colors','はるの リボンの いろあわせ'],
+  description:['花を二つ持ってきて。夕方の光でリボンと並べてみよう。','Bring two flowers to lay beside the ribbons in evening light.','はなを ふたつ もって きて。ゆうがたの ひかりで リボンと ならべて みよう。']},
+ afternoonTrailMarks:{kind:'request',item:'stone',quantity:1,coins:24,when:{time:'afternoon',mood:'curious'},
+  title:['砂の水路のしるし','Marks for sand channels','すなの すいろの しるし'],
+  description:['水が砂に残した跡を見たいな。小石を一つ、目印に借りてもいい？','I want to study the marks water left in sand. Can I borrow a pebble as a marker?','みずが すなに のこした あとを みたいな。こいしを ひとつ、めじるしに かりても いい？']},
+ quietSignBraces:{kind:'request',item:'wood',quantity:1,coins:24,when:{mood:'quiet'},
+  title:['静かな時間の道しるべ作り','Quiet-time sign repairs','しずかな じかんの みちしるべづくり'],
+  description:['今日は静かに札を直そう。脚の支えに木材が一ついるんだ。','Let’s fix the sign quietly today. I need one piece of wood for a brace.','きょうは しずかに ふだを なおそう。あしの ささえに もくざいが ひとつ いるんだ。']},
+ eveningCloudCards:{kind:'event',item:'shell',quantity:2,coins:34,when:{time:'evening',weather:'cloudy'},
+  title:['夕方の雲の写生会','Evening cloud sketches','ゆうがたの くもの しゃせいかい'],
+  description:['貝がら二つをおもりにして、雲の絵を描こう。','Let’s draw the clouds and use two shells as paperweights.','かいがら ふたつを おもりに して、くもの えを かこう。']},
+} as const satisfies Record<(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE)[number]['activity'],Activity>;
+const ACTIVITIES={...COMMUNITY_ACTIVITIES,...PERSONAL_ACTIVITIES,...RESIDENT_DAILY_ERRANDS};
 export type ResidentActivityId=keyof typeof ACTIVITIES;
 type PersonalActivityId=keyof typeof PERSONAL_ACTIVITIES;
 export function residentActivityVoiceLine(residentId:string,activity:ResidentActivityId){
- const authored=ISLAND_RESIDENT_WAVE_FOUR.find(r=>r.id===residentId);
+ const fresh=getResidentDailyErrand(activity);
+ if(fresh&&Object.hasOwn(RESIDENT_LIKES,residentId)){
+  const [ja,english,kana]=fresh.description;
+  return {ja,kana,english,reading:fresh.reading??kana.replace(/を/g,'お')};
+ }
+ const authored=[...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE].find(r=>r.id===residentId);
  if(!authored||authored.activity!==activity)return;
  const [ja,english,kana]=PERSONAL_ACTIVITIES[authored.activity].description;
  return {ja,kana,english,reading:kana.replace(/を/g,'お')};
@@ -92,6 +124,11 @@ export function selectResidentActivity(context:ResidentLifeContext,residentHash:
   if(jitter===0)return;
   const fits=(a:Activity)=>(Object.keys(a.when) as (keyof Activity['when'])[]).every(key=>a.when[key]===context[key]);
   if(personal&&fits(PERSONAL_ACTIVITIES[personal]))return personal;
+  // Accepted requests keep their original activity ID when conditions change.
+  if(jitter>=3){
+   const fresh=(Object.entries(RESIDENT_DAILY_ERRANDS) as [ResidentActivityId,Activity][]).filter(([,a])=>fits(a));
+   if(fresh.length)return fresh[(Math.floor((context.day+residentHash)/5))%fresh.length][0];
+  }
   const matches=(Object.entries(COMMUNITY_ACTIVITIES) as [ResidentActivityId,Activity][]).filter(([,a])=>fits(a));
   if(!matches.length)return;
   const specificity=Math.max(...matches.map(([,a])=>Object.keys(a.when).length));

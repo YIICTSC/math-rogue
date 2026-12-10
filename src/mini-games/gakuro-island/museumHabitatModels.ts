@@ -6,8 +6,9 @@ import {buildWave9Fish} from './islandOriginalFishWave9Models';
 import {buildWave10Fish} from './islandOriginalFishWave10Models';
 import {buildWave11Fish} from './islandOriginalFishWave11Models';
 import {buildOriginalFish} from './islandOriginalFishModels';
-import {isOriginalSea,isSeaWave8,isSeaWave9,isSeaWave10} from './seaCatalog';
+import {isOriginalSea,isSeaWave8,isSeaWave9,isSeaWave10,isSeaWave11} from './seaCatalog';
 import {buildSeaWave10Specimen} from './islandSeaWave10Models';
+import {buildSeaWave11Specimen} from './islandSeaWave11Models';
 import {buildSeaWave9Specimen} from './islandSeaWave9Models';
 import {buildSeaWave8Specimen} from './islandSeaWave8Models';
 import {buildOriginalSeaSpecimen} from './islandOriginalSeaModels';
@@ -15,7 +16,8 @@ import {buildOriginalInsect} from './islandOriginalInsectModels';
 import {isOriginalInsect} from './insectCatalog';
 import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
 
-export function buildSmallSpecimen(id:ExhibitId,room:MuseumRoom,color:string,own:(g:T.BufferGeometry)=>T.BufferGeometry,paint:(c:string)=>T.Material){
+type SmallSpecimen={root:T.Group;wings:readonly T.Group[];fronds:readonly T.Group[];tail?:T.Group};
+export function buildSmallSpecimen(id:ExhibitId,room:MuseumRoom,color:string,own:(g:T.BufferGeometry)=>T.BufferGeometry,paint:(c:string)=>T.Material):SmallSpecimen{
  if(room==='fish'&&isOriginalFish(id)){
   if(isWave11Fish(id))return buildWave11Fish(id,color,own,paint);
   if(isWave10Fish(id))return buildWave10Fish(id,color,own,paint);
@@ -24,6 +26,7 @@ export function buildSmallSpecimen(id:ExhibitId,room:MuseumRoom,color:string,own
   return isWave7Fish(id)?buildWave7Fish(id,color,own,paint):buildOriginalFish(id,color,own,paint);
  }
  if(room==='insect'&&isOriginalInsect(id))return buildOriginalInsect(id,color,own,paint);
+ if(room==='sea'&&isSeaWave11(id))return buildSeaWave11Specimen(id,color,own,paint);
  if(room==='sea'&&isSeaWave10(id))return buildSeaWave10Specimen(id,color,own,paint);
  if(room==='sea'&&isSeaWave9(id))return buildSeaWave9Specimen(id,color,own,paint);
  if(room==='sea'&&isSeaWave8(id))return buildSeaWave8Specimen(id,color,own,paint);

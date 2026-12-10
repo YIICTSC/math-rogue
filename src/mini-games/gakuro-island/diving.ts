@@ -1,5 +1,5 @@
 import {canWalk,getConditions,getIslandForState,getTile,type IslandConditions,type IslandMode,type IslandPoint,type IslandState,type IslandWorld} from './engine';
-import {SEA_CATALOG,SEA_IDS,isSeaWave9,isSeaWave10,type SeaId} from './seaCatalog';
+import {SEA_CATALOG,SEA_IDS,isSeaWave9,isSeaWave10,isSeaWave11,type SeaId} from './seaCatalog';
 
 const COAST_RANGE=5, SEARCH_MS=480;
 export const DIVE_SURFACE_MS=3700;
@@ -10,7 +10,7 @@ export interface DiveSession {
   seed:string; mode:IslandMode; shore:IslandPoint; position:IslandPoint;
   submergedAt:number | null;
 }
-export interface SeaSpot extends IslandPoint {id:string; available:boolean}
+export interface SeaSpot extends IslandPoint {id:string; available:boolean; collection?:'wave11'}
 export type DiveCode='lost'|'surface'|'searching'|'surfaced'|'empty'|'collected-today'|'full'|'collected';
 export type DiveResult={state:IslandState;dive:DiveSession;code:DiveCode;catch?:SeaId};
 
@@ -89,6 +89,14 @@ export function seaSpots(state:IslandState,dive:DiveSession):SeaSpot[] {
     const first=region.values().next().value;
     if(first){const id=key(first);spots.push({...first,id,available:(state.seaDays[id]??0)<day});}
   }
+  // Extend only formerly empty points. Legacy bubbles (including the tiny
+  // estuary fallback), their order and deterministic catches are untouched.
+  const existing=new Set(spots.map(p=>p.id));
+  for(const [id,point] of region){
+    if(!existing.has(id)&&hash(state.seed+':seabed:detail:'+id)%100<16){
+      spots.push({...point,id,available:(state.seaDays[id]??0)<day,collection:'wave11'});
+    }
+  }
   return spots;
 }
 
@@ -130,11 +138,12 @@ export function collectDive(state:IslandState,dive:DiveSession,now:number):DiveR
   // separate next-wave channel opens on this spot. Empty pools fall back.
   const next=pool.filter(isSeaWave10);
   const reef=next.length>0&&hash(roll+':reef-window')%100<11;
-  const previous=pool.filter(id=>!isSeaWave9(id)&&!isSeaWave10(id)),added=pool.filter(isSeaWave9);
+  const previous=pool.filter(id=>!isSeaWave9(id)&&!isSeaWave10(id)&&!isSeaWave11(id)),added=pool.filter(isSeaWave9);
   // Independent channel: keep the original order, eligibility and exact result
   // on the other 87% of legacy-channel spots instead of remapping all catches.
   const bonus=added.length>0&&hash(roll+':new-shoal')%100<13;
-  const caught=reef?next[hash(roll+':reef-specimen')%next.length]:bonus?added[hash(roll+':new-specimen')%added.length]:previous[hash(roll)%previous.length];
+  const detail=spot.collection==='wave11'?pool.filter(isSeaWave11):[];
+  const caught=detail.length?detail[hash(roll+':seabed-detail')%detail.length]:reef?next[hash(roll+':reef-specimen')%next.length]:bonus?added[hash(roll+':new-specimen')%added.length]:previous[hash(roll)%previous.length];
   if(state.inventory[caught]>=999)return {state,dive:surfaceDive(dive),code:'full'};
   const seaDays=Object.fromEntries(Object.entries(state.seaDays).filter(([,day])=>day>=conditions.day));
   return {state:{...state,inventory:{...state.inventory,[caught]:state.inventory[caught]+1},

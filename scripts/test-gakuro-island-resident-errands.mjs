@@ -6,6 +6,7 @@ const source=await build({stdin:{contents:`
   export * from './src/mini-games/gakuro-island/friendship';
   export * from './src/mini-games/gakuro-island/residentErrandRecords';
   export * from './src/mini-games/gakuro-island/residentLifeContext';
+  export * from './src/mini-games/gakuro-island/residentDailyErrandCatalog';
 `,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(source.outputFiles[0].text).toString('base64'));
 const near=(state,id)=>{
@@ -92,5 +93,9 @@ for(let i=0;i<24;i++){
   const atGift=near({...state,inventory:{...state.inventory,flower:2}},'komugi');
   assert.equal(m.giveResidentGift(atGift,'komugi','flower').code,'gifted','Errand does not consume the daily gift limit');
 }
-assert.equal(seen.size,12,'All seasonal, weather, time and mood activities are reachable');
+const oldCommunity=['blossomWelcome','fireflyLanterns','autumnExhibit','winterMobile','rainyCraft','snowMarker',
+ 'morningBeach','middayDelivery','cloudPebbles','quietShell','tiredWood','moonlightStones'];
+for(const id of [...oldCommunity,...Object.keys(m.RESIDENT_DAILY_ERRANDS)]){
+ assert(seen.has(m.getResidentActivity(id).kind+':'+id),id+' remains reachable');
+}
 console.log('PASS 24 islands: deterministic residents and errands, acceptance/delivery, same day gifts, rollback and save migration');

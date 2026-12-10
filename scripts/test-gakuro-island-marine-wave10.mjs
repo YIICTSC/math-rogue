@@ -7,13 +7,13 @@ const modules=['engine','seaCatalog','diving','museum','museumLayout','museumSpe
 const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=e.SEA_WAVE10_IDS, stations=e.MUSEUM_ROOM_STATIONS.sea;
-assert.equal(e.SEA_IDS.length,38);assert.equal(ids.length,8);assert.equal(new Set(ids).size,8);
+assert.equal(e.SEA_IDS.filter(id=>!e.isSeaWave11(id)).length,38);assert.equal(ids.length,8);assert.equal(new Set(ids).size,8);
 assert.deepEqual(stations.flatMap(s=>s.ids).sort(),e.SEA_IDS.slice().sort());
 assert.deepEqual(stations.slice(0,6).map(({id,x,z,span})=>[id,x,z,span]),[
  ['shore',2.05,2.2,.91],['sea-floor',5.95,2.2,.91],['tidal-margins',1.55,4.18,.91],['rocky-reef',6.45,4.18,.91],['inshore-shells',1,5.89,.68],['seabed-forms',7,5.89,.68]]);
 assert(stations.slice(0,4).every(s=>s.ids.length===6&&!s.ids.some(e.isSeaWave9)));
 assert(stations.slice(4,6).every(s=>s.ids.length===3&&s.ids.every(e.isSeaWave9)));
-assert(stations.slice(6).every(s=>s.ids.length===4&&s.ids.every(e.isSeaWave10)));
+assert(stations.slice(6,8).every(s=>s.ids.length===4&&s.ids.every(e.isSeaWave10)));
 for(const [i,a] of stations.entries())for(const b of stations.slice(i+1)){
  assert(Math.abs(a.x-b.x)>=1.49||Math.abs(a.z-b.z)>=.72,'actual cabinet boxes remain disjoint');
 }
@@ -59,9 +59,9 @@ for(const t of world.tiles){
  }
  for(let i=0;i<125*4;i++){
   const before={...state,clockMinutes:i*360},conditions=e.getConditions(before);
-  const pool=e.seaSpecies(conditions),legacy=pool.filter(id=>!e.isSeaWave9(id)&&!e.isSeaWave10(id));
+  const pool=e.seaSpecies(conditions),legacy=pool.filter(id=>!e.isSeaWave9(id)&&!e.isSeaWave10(id)&&!e.isSeaWave11(id));
   const wave9=pool.filter(e.isSeaWave9),additions=pool.filter(e.isSeaWave10);
-  for(const spot of e.seaSpots(before,dive)){
+  for(const spot of e.seaSpots(before,dive).filter(spot=>!spot.collection)){
    const roll=state.seed+':sea:'+key(spot)+':'+conditions.day+':'+Math.floor(conditions.hour/6);
    if(rollSeen.has(roll))continue;
    rollSeen.add(roll);
@@ -119,7 +119,7 @@ for(const id of ids){
  const b=new e.Box3().setFromObject(specimen,true);meshBounds.set(id,b);
  assert(b.min.x>=-.621&&b.max.x<=.621&&b.min.z>=-.265&&b.max.z<=.265&&b.min.y>=.344&&b.max.y<=.834,id+' fits actual aquarium');
 }
-for(const station of stations.slice(6)){
+for(const station of stations.slice(6,8)){
  const bounds=station.ids.map(id=>meshBounds.get(id));
  for(let i=0;i<bounds.length-1;i++)assert(bounds[i].max.x+.005<bounds[i+1].min.x,'neighbors do not intersect in '+station.id);
 }

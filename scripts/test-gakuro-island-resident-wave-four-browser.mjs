@@ -41,7 +41,8 @@ try{
      const state=e.createIsland({seed:'resident-3d-wave-four-'+i,name:'灯り島',playerName:'みずき',mode:'real'},value);
      // Use the real progression format and game validation; only time, position
      // and saved inventory are seeded here. Action/voice/cost/reload are not.
-     state.residentProgression={...state.residentProgression,playedDays:75,lastPlayedDay:75};
+     state.residentProgression={...state.residentProgression,founding:'new',playedDays:75,lastPlayedDay:75,
+       residentIds:state.residentProgression.residentIds.slice(0,28)};
      const residents=e.getResidents(state),npc=residents.find(n=>n.id==='hotaru');
      if(r.residentErrand(state,npc.id)?.activity!=='lanternShadeTest')continue;
      if(residents.some(n=>n.id!==npc.id&&n.x===npc.x&&n.z===npc.z))continue;

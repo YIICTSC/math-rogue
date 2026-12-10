@@ -7,7 +7,7 @@ const modules=['engine','seaCatalog','diving','museum','museumLayout','museumSpe
 const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=e.SEA_WAVE9_IDS, stations=e.MUSEUM_ROOM_STATIONS.sea;
-assert.equal(e.SEA_IDS.filter(id=>!e.isSeaWave10(id)).length,30);assert.equal(ids.length,6);assert.equal(new Set(ids).size,6);
+assert.equal(e.SEA_IDS.filter(id=>!e.isSeaWave10(id)&&!e.isSeaWave11(id)).length,30);assert.equal(ids.length,6);assert.equal(new Set(ids).size,6);
 assert.deepEqual(stations.flatMap(s=>s.ids).sort(),e.SEA_IDS.slice().sort());
 assert.deepEqual(stations.slice(0,4).map(({id,x,z,span})=>[id,x,z,span]),[
  ['shore',2.05,2.2,.91],['sea-floor',5.95,2.2,.91],['tidal-margins',1.55,4.18,.91],['rocky-reef',6.45,4.18,.91]]);
@@ -51,8 +51,8 @@ for(const t of world.tiles){
  }
  for(let i=0;i<125*4;i++){
   const before={...state,clockMinutes:i*360},conditions=e.getConditions(before);
-  const legacy=e.seaSpecies(conditions).filter(id=>!e.isSeaWave9(id)&&!e.isSeaWave10(id)), additions=e.seaSpecies(conditions).filter(e.isSeaWave9);
-  for(const spot of e.seaSpots(before,dive)){
+  const legacy=e.seaSpecies(conditions).filter(id=>!e.isSeaWave9(id)&&!e.isSeaWave10(id)&&!e.isSeaWave11(id)), additions=e.seaSpecies(conditions).filter(e.isSeaWave9);
+  for(const spot of e.seaSpots(before,dive).filter(spot=>!spot.collection)){
    const roll=state.seed+':sea:'+key(spot)+':'+conditions.day+':'+Math.floor(conditions.hour/6);
    if(rollSeen.has(roll))continue;
    if(hash(roll+':reef-window')%100<11)continue; // This suite checks the prior 30-species channel.

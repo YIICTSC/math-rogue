@@ -6,6 +6,14 @@ export const FIELD_TOOL_WAVE_TWO={
  fieldBinoculars:{names:['島歩きの双眼鏡','Island trail binoculars','しまあるきの そうがんきょう'],price:44,cost:{wood:2,stone:1,shell:2}},
  fieldAbacus:{names:['学習そろばん','Learning abacus','がくしゅう そろばん'],price:39,cost:{wood:3,stone:1,shell:1}},
 } as const;
+export const FIELD_TOOL_WAVE_THREE={
+ fieldAnglingGuide:{names:['釣りの魚影手帖','Angler’s field guide','つりの ぎょえい てちょう'],price:43,cost:{wood:2,shell:2}},
+ fieldFossilBrush:{names:['化石探査ブラシ','Fossil survey brush','かせき たんさブラシ'],price:46,cost:{wood:2,stone:2}},
+ fieldDeliveryBoard:{names:['納品クリップボード','Request delivery clipboard','のうひん クリップボード'],price:38,cost:{wood:3,stone:1}},
+ fieldDonationCrate:{names:['寄贈仕分け箱','Donation sorting crate','きぞう しわけばこ'],price:48,cost:{wood:4,shell:1}},
+ fieldWorkshopBox:{names:['工作そろえ箱','Workshop kit planner','こうさく そろえばこ'],price:49,cost:{wood:3,stone:2}},
+ fieldDiveBell:{names:['ダイブ入水ベル','Shore dive bell','ダイブ にゅうすいベル'],price:54,cost:{wood:1,stone:1,shell:3}},
+} as const;
 /** Portable field instruments. IDs stay stable in the ordinary inventory save. */
 export const FIELD_TOOLS={
  fieldCompass:{names:['島のコンパス','Island compass','しまの コンパス'],price:24,cost:{wood:1,stone:2}},
@@ -14,6 +22,7 @@ export const FIELD_TOOLS={
  fieldSounder:{names:['水辺プローブ','Shoreline probe','みずべ プローブ'],price:29,cost:{wood:2,stone:1}},
  fieldSoilMeter:{names:['畑の水分計','Soil moisture meter','はたけの すいぶんけい'],price:35,cost:{wood:1,stone:2,shell:1}},
  ...FIELD_TOOL_WAVE_TWO,
+ ...FIELD_TOOL_WAVE_THREE,
 } as const;
 export type FieldToolId=keyof typeof FIELD_TOOLS;
 export const FIELD_TOOL_IDS=Object.keys(FIELD_TOOLS) as FieldToolId[];

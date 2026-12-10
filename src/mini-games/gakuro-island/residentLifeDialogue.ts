@@ -1,10 +1,12 @@
+import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
 import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
 import {residentLifeHash,type ResidentLifeContext} from './residentLifeContext';
 import type { ResidentId } from './friendshipCatalog';
+import {residentDailyScene} from './residentDailyScenes';
 
 // Japanese subtitle, kana subtitle with normal spelling, English subtitle.
 type Line = readonly [ja:string,kana:string,en:string];
-const waveFourTopics=(npc:(typeof ISLAND_RESIDENT_WAVE_FOUR)[number]):readonly [Line,Line]=>
+const personalTopics=(npc:(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE)[number]):readonly [Line,Line]=>
  [[npc.greet,npc.lines[0][0],npc.lines[0][1]],[npc.chat,npc.lines[1][0],npc.lines[1][1]]];
 const topics = {
 
@@ -74,12 +76,20 @@ const topics = {
   sumire:[
     ['指で土をつまむと、同じ色でも乾き方の違いが分かるね。','ゆびで つちを つまむと、おなじ いろでも かわきかたの ちがいが わかるね。','Pinch the soil and you can feel differences in moisture even when the colors match.'],
     ['石の下の土だけ、ずっと冷たかった。小さな日陰ってすごい。','いしの したの つちだけ、ずっと つめたかった。ちいさな ひかげって すごい。','The soil under a stone stayed cool. Amazing what a little shade can do.']],
-  hotaru:waveFourTopics(ISLAND_RESIDENT_WAVE_FOUR[0]),
-  ito:waveFourTopics(ISLAND_RESIDENT_WAVE_FOUR[1]),
-  kanata:waveFourTopics(ISLAND_RESIDENT_WAVE_FOUR[2]),
-  wakaba:waveFourTopics(ISLAND_RESIDENT_WAVE_FOUR[3]),
-  koyomi:waveFourTopics(ISLAND_RESIDENT_WAVE_FOUR[4]),
-  tsugumi:waveFourTopics(ISLAND_RESIDENT_WAVE_FOUR[5]),
+  hotaru:personalTopics(ISLAND_RESIDENT_WAVE_FOUR[0]),
+  ito:personalTopics(ISLAND_RESIDENT_WAVE_FOUR[1]),
+  kanata:personalTopics(ISLAND_RESIDENT_WAVE_FOUR[2]),
+  wakaba:personalTopics(ISLAND_RESIDENT_WAVE_FOUR[3]),
+  koyomi:personalTopics(ISLAND_RESIDENT_WAVE_FOUR[4]),
+  tsugumi:personalTopics(ISLAND_RESIDENT_WAVE_FOUR[5]),
+  iroha:personalTopics(ISLAND_RESIDENT_WAVE_FIVE[0]),
+  uzune:personalTopics(ISLAND_RESIDENT_WAVE_FIVE[1]),
+  minamo:personalTopics(ISLAND_RESIDENT_WAVE_FIVE[2]),
+  ibuki:personalTopics(ISLAND_RESIDENT_WAVE_FIVE[3]),
+  kasane:personalTopics(ISLAND_RESIDENT_WAVE_FIVE[4]),
+  tsuzura:personalTopics(ISLAND_RESIDENT_WAVE_FIVE[5]),
+  tsunogi:personalTopics(ISLAND_RESIDENT_WAVE_FIVE[6]),
+  mashiro:personalTopics(ISLAND_RESIDENT_WAVE_FIVE[7]),
 } satisfies Record<ResidentId,readonly [Line,Line]>;
 
 const seasons = {
@@ -133,11 +143,14 @@ export function islandResidentLifeDialogue(seed:string,id:string,context:Residen
   const dayVariant=(context.day+personality)%2;
   const phaseOffset=context.time==='morning'||context.time==='evening'?0:1;
   const topic=topics[id as ResidentId][(dayVariant+phaseOffset)%2];
-  const parts=[times[context.time],seasons[context.season][dayVariant],weather[context.weather][dayVariant],moods[context.mood],topic];
-  const text=(index:0|1|2)=>parts.map(part=>part[index]).join(index===2?' ':'');
+  const scene=residentDailyScene(seed,id as ResidentId,context);
+  const parts=[times[context.time],seasons[context.season][dayVariant],weather[context.weather][dayVariant],moods[context.mood]];
+  const all=[...parts,scene??topic];
+  const text=(index:0|1|2)=>all.map(part=>part[index]).join(index===2?' ':'');
   const kana=text(1);
   // Only the authored greetings and subject markers below change sound;
   // normal orthography remains in the reading-assistance subtitle.
-  const reading=kana.replace(/(こんにちは|こんばんは|きょうは)/g,word=>word.slice(0,-1)+'わ').replace(/(ひも|はち|なか|ひに)は、/g,'$1わ、').replace(/を/g,'お');
+  const pronounce=(line:string)=>line.replace(/(こんにちは|こんばんは|きょうは)/g,word=>word.slice(0,-1)+'わ').replace(/(ひも|はち|なか|ひに)は、/g,'$1わ、').replace(/を/g,'お');
+  const reading=scene?.[3]?pronounce(parts.map(part=>part[1]).join(''))+scene[3]:pronounce(kana);
   return {ja:text(0),kana,english:text(2),reading};
 }

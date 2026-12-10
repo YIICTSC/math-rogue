@@ -37,6 +37,18 @@ export const SEA_CATALOG={
   islandEelgrass:{names:['アマモ','Eelgrass','アマモ'],price:29,color:'#739b59',rule:'day'},
   islandNautilus:{names:['オウムガイ','Chambered nautilus','オウムガイ'],price:89,color:'#d9b38a',rule:'warm-night'},
   islandBrittleStar:{names:['クモヒトデ','Brittle star','クモヒトデ'],price:53,color:'#ad7586',rule:'cold'},
+  islandHorseshoeCrab:{names:['カブトガニ','Horseshoe crab','カブトガニ'],price:93,color:'#8b8067',rule:'warm'},
+  islandPacificOyster:{names:['マガキ','Pacific oyster','マガキ'],price:48,color:'#c5b7a3',rule:'always'},
+  islandGooseBarnacle:{names:['エボシガイ','Goose barnacle','エボシガイ'],price:54,color:'#b59983',rule:'cold-day'},
+  islandChristmasTreeWorm:{names:['イバラカンザシ','Christmas tree worm','イバラカンザシ'],price:74,color:'#ce916f',rule:'warm-day'},
+  islandSkeletonShrimp:{names:['ワレカラ','Skeleton shrimp','ワレカラ'],price:62,color:'#c29a70',rule:'cold-night'},
+  islandSeaPineapple:{names:['マボヤ','Sea pineapple','マボヤ'],price:69,color:'#ba7957',rule:'cold'},
+  islandGlassSponge:{names:['カイロウドウケツ','Venus’ flower basket','カイロウドウケツ'],price:95,color:'#b1c7c3',rule:'cold-night'},
+  islandCombJelly:{names:['ウリクラゲ','Comb jelly','ウリクラゲ'],price:86,color:'#96b9c7',rule:'warm-night'},
+  islandSeaSpider:{names:['ウミグモ','Sea spider','ウミグモ'],price:75,color:'#a39086',rule:'night'},
+  islandBubbleCoral:{names:['ミズタマサンゴ','Bubble coral','ミズタマサンゴ'],price:84,color:'#9eb99a',rule:'warm-day'},
+  islandTuskShell:{names:['ツノガイ','Tusk shell','ツノガイ'],price:51,color:'#d5c1a0',rule:'day'},
+  islandBlueButton:{names:['ギンカクラゲ','Blue button','ギンカクラゲ'],price:80,color:'#6caab8',rule:'warm-night'},
 } as const;
 export type SeaId=keyof typeof SEA_CATALOG;
 export const SEA_IDS=Object.keys(SEA_CATALOG) as SeaId[];
@@ -68,3 +80,14 @@ export const SEA_WAVE10_OPEN=['islandWakame','islandEelgrass','islandNautilus','
 export const SEA_WAVE10_IDS=[...SEA_WAVE10_SHORE,...SEA_WAVE10_OPEN] as const satisfies readonly SeaId[];
 export type SeaWave10Id=(typeof SEA_WAVE10_IDS)[number];
 export const isSeaWave10=(id:string):id is SeaWave10Id=>SEA_WAVE10_IDS.some(candidate=>candidate===id);
+
+// Three distinctly shaped specimens per new cabinet, no changes to existing stands.
+export const SEA_WAVE11_STATIONS=[
+ {id:'coast-shields-and-shells',x:1.7,z:3.21,span:.68,label:['浅瀬の甲羅と殻','Shields and shells in the shallows','あさせの こうらと から'],ids:['islandHorseshoeCrab','islandPacificOyster','islandGooseBarnacle']},
+ {id:'reef-crowns-and-homes',x:6.3,z:3.21,span:.68,label:['岩礁の冠とすみか','Reef crowns and homes','がんしょうの かんむりと すみか'],ids:['islandChristmasTreeWorm','islandSkeletonShrimp','islandSeaPineapple']},
+ {id:'open-ocean-light-and-lattice',x:1.05,z:5.05,span:.68,label:['沖の光と網目','Light and lattice in deeper water','おきの ひかりと あみめ'],ids:['islandGlassSponge','islandCombJelly','islandBlueButton']},
+ {id:'sandy-bottom-habitats',x:6.95,z:5.05,span:.68,label:['海底の足と小さな形','Legs and small shapes on the seabed','かいていの あしと ちいさな かたち'],ids:['islandSeaSpider','islandBubbleCoral','islandTuskShell']},
+] as const satisfies readonly {id:string;x:number;z:number;span:number;label:readonly [string,string,string];ids:readonly SeaId[]}[];
+export const SEA_WAVE11_IDS=SEA_WAVE11_STATIONS.flatMap(station=>station.ids);
+export type SeaWave11Id=(typeof SEA_WAVE11_IDS)[number];
+export const isSeaWave11=(id:string):id is SeaWave11Id=>SEA_WAVE11_IDS.some(candidate=>candidate===id);

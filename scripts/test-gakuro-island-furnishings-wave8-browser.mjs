@@ -6,8 +6,10 @@ import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
-const wave=['9','10','11'].includes(process.env.FURNITURE_WAVE)?process.env.FURNITURE_WAVE:'8';
-const variants=wave==='11'?[
+const wave=['9','10','11','12'].includes(process.env.FURNITURE_WAVE)?process.env.FURNITURE_WAVE:'8';
+const variants=wave==='12'?[
+ ['coastalLensPedestal',147,1,1],['schoolWindTunnel',149,3,1],['retroCashRegister',143,1,3],
+]:wave==='11'?[
  ['japaneseFanDisplay',115,1,1],['schoolWaterCycle',134,3,1],['townLaundryDryer',142,1,3],
 ]:wave==='10'?[
  ['orbitalStarTable',157,1,1],['antiqueBookPress',133,3,1],['coastDayShapeStand',122,1,3],
@@ -163,7 +165,7 @@ try{
    }
    assert.equal(await dialog.locator('[data-home-tile-kind=lantern]').count(),1);
    assert.equal((await aft()).coins,remaining);assert.deepEqual(errors,[]);
-   console.log('PASS',q.lang,'wave '+wave,wave==='11'?'24-item expansion:':'12-item expansion:',' all three real displays, WebGL previews, purchased 3 new items and 1 existing item, placed them alongside a legacy lantern and reloaded');
+   console.log('PASS',q.lang,'wave '+wave,Number(wave)>=11?'24-item expansion:':'12-item expansion:',' all three real displays, WebGL previews, purchased 3 new items and 1 existing item, placed them alongside a legacy lantern and reloaded');
   }finally{await context.close();}
  }
 }finally{await browser?.close();await vite?.close();}

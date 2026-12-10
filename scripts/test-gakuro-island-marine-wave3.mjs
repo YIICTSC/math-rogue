@@ -6,7 +6,7 @@ const modules=['engine','seaCatalog','diving','museum','museumLayout','museumSpe
 const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=[...e.ORIGINAL_SEA_IDS,...e.SEA_WAVE8_IDS];
-assert.equal(e.SEA_IDS.filter(id=>!e.isSeaWave9(id)&&!e.isSeaWave10(id)).length,24);
+assert.equal(e.SEA_IDS.filter(id=>!e.isSeaWave9(id)&&!e.isSeaWave10(id)&&!e.isSeaWave11(id)).length,24);
 assert.equal(new Set(ids).size,16);
 assert.deepEqual(e.MUSEUM_ROOM_STATIONS.sea.flatMap(x=>x.ids).sort(),e.SEA_IDS.slice().sort());
 // Added walkaround tanks must not block the original short paths to either
@@ -45,7 +45,7 @@ for(const t of world.tiles){
  if(found.size===ids.length)break;
  const startAt={...start,position:{x:t.x,z:t.z}},dive=e.beginDive(startAt);
  if(!dive)continue;
- const targets=e.seaSpots(startAt,dive);
+ const targets=e.seaSpots(startAt,dive).filter(spot=>!spot.collection);
  const queue=[dive],seen=new Set([dive.position.x+','+dive.position.z]);
  for(const next of queue)for(const [dx,dz] of [[0,-1],[0,1],[1,0],[-1,0]]){
   const dest=e.moveDive(startAt,next,dx,dz),key=dest.position.x+','+dest.position.z;
