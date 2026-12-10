@@ -125,6 +125,7 @@ jobs:
       - run: node scripts/test-rpg-earth-dashboard-browser.mjs
       - run: node scripts/test-rpg-earth-lighting-browser.mjs
       - run: node scripts/test-rpg-earth-buggy-browser.mjs
+      - run: node scripts/test-rpg-earth-traffic-flow-browser.mjs
       - run: node scripts/test-rpg-earth-khufu-browser.mjs
       - run: node scripts/test-rpg-earth-car-visual.mjs
 
