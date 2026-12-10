@@ -1,4 +1,5 @@
 import type {BufferGeometry,Mesh,MeshLambertMaterial} from 'three';
+import {BLOOM_PIECE_LIMIT,originalBloom} from './islandFlowerBuds';
 import {FLOWER_POTS,GARDEN_COLORS,type GardenPlant} from './flowerGardenData';
 
 type Piece=Mesh<BufferGeometry,MeshLambertMaterial>;
@@ -51,6 +52,8 @@ export function buildFlowerRoom({box,orb,roll,retain,paint}:Builder){
   const bud=track(orb('#90b264',x,.79,z,.164,.208,.169));
   const core=track(orb(brass,x,.864,z,.186,.131,.187));
   const blades=Array.from({length:7},(_,i)=>track(orb(cream,x,.88,z,.16,.15,.18)));
+  const originalPieces=Array.from({length:BLOOM_PIECE_LIMIT},()=>track(orb(cream,x,.5,z,.01,.01,.01)));
+  let lastStyle: string|undefined;
   const bushLeaves=[[-.16,.66,-.025],[.16,.66,-.025],[0,.79,0],[0,.64,.15],[0,.64,-.15]].map(([dx,y,dz],i)=>track(orb(i%2?'#53875a':'#80a965',x+dx,y,z+dz,.29,.32,.30)));
   const bushBlossoms=Array.from({length:8},(_,i)=>{
    const a=i*Math.PI/4;return track(orb(brass,x+.21*Math.cos(a),.79+.07*Math.sin(a*3),z+.21*Math.sin(a),.118,.106,.11));
@@ -66,12 +69,27 @@ export function buildFlowerRoom({box,orb,roll,retain,paint}:Builder){
    bushLeaves.forEach((m,i)=>m.visible=Boolean(shrub&&(shrub.mature||i===2)));
    bushBlossoms.forEach(m=>{m.visible=Boolean(shrub&&bloom);if(shrub)paint(m,shrub.ink);});
    stem.visible=planted;sprigs.forEach(m=>m.visible=planted);bud.visible=planted&&!bloom;core.visible=flowerBloom;
+   const original=flowerBloom?originalBloom(kind):undefined;
+   const style=original&&data?.plant?`${kind}:${data.plant.color}`:'';
+   if(style!==lastStyle){
+    originalPieces.forEach((m,i)=>{
+     const part=original?.[i];m.visible=Boolean(part);
+     if(!part)return;
+     m.position.set(x+part.x,.446+part.y,z+part.z);
+     m.scale.set(part.width,part.height,part.depth);
+     m.rotation.set(part.xRot,part.yRot,part.zRot);
+     paint(m,part.ink==='petal'&&data?.plant?GARDEN_COLORS[data.plant.color].ink:part.ink);
+    });
+    lastStyle=style;
+   }
+   // Use the small common stem for sprouts; the new mature plants supply complete silhouettes.
+   if(original){stem.visible=false;sprigs.forEach(m=>m.visible=false);core.visible=false;}
    drop.visible=Boolean(data?.watered);ring.forEach(m=>m.visible=selected);
    const count=kind==='cosmos'?7:5, tulip=kind==='tulip';
    paint(core,kind==='viola'?'#7e587f':brass);
    blades.forEach((m,i)=>{
     const a=Math.PI*2*i/count,d=tulip?.103:.168;
-    m.visible=flowerBloom&&i<count;
+    m.visible=flowerBloom&&!original&&i<count;
     m.position.set(x+Math.cos(a)*d,tulip?.962:.869,z+Math.sin(a)*d);
     m.scale.set(tulip?.146:.226,tulip?.224:.121,tulip?.16:.193);
     m.rotation.y=-a;

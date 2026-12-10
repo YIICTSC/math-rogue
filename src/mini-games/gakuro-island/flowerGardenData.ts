@@ -19,6 +19,14 @@ export const GARDEN_SPECIES={
  cosmos:['コスモス','Cosmos','コスモス'],
  tulip:['チューリップ','Tulip','チューリップ'],
  viola:['ビオラ','Viola','ビオラ'],
+ sunflower:['ヒマワリ','Sunflower','ヒマワリ'],
+ lily:['ユリ','Lily','ユリ'],
+ lavender:['ラベンダー','Lavender','ラベンダー'],
+ poppy:['ポピー','Poppy','ポピー'],
+ iris:['アヤメ','Iris','アヤメ'],
+ daisy:['デージー','Daisy','デージー'],
+ bellflower:['ホタルブクロ','Bellflower','ホタルブクロ'],
+ lotus:['ハス','Lotus','ハス'],
 } as const;
 export const GARDEN_COLORS={
  red:{label:['赤','Red','あか'],ink:'#d95c67',symbol:'●'},
@@ -31,6 +39,10 @@ export const GARDEN_COLORS={
 export type GardenSpecies=keyof typeof GARDEN_SPECIES;
 export type GardenColor=keyof typeof GARDEN_COLORS;
 export const GARDEN_KINDS=Object.keys(GARDEN_SPECIES) as GardenSpecies[];
+export const GARDEN_DISCOVERY_COUNT=GARDEN_KINDS.length*Object.keys(GARDEN_COLORS).length;
+export const GARDEN_GROWTH_DAYS={
+ cosmos:1,tulip:1,viola:1,sunflower:2,lily:2,lavender:2,poppy:1,iris:2,daisy:1,bellflower:1,lotus:3,
+} as const satisfies Record<GardenSpecies,1|2|3>;
 export const BASE_COLORS=['red','white','yellow'] as const;
 export type BaseColor=(typeof BASE_COLORS)[number];
 export const FLOWER_POTS=Array.from({length:9},(_,i)=>({x:1+2*(i%3),z:1+2*Math.floor(i/3)}));
@@ -49,7 +61,7 @@ function discoveredColor(v:unknown):v is string{
 }
 export function parseFlowerGarden(raw:unknown):FlowerGarden|undefined{
  if(!data(raw)||raw.version!==1||!num(raw.maxDay,1,100_000)||!data(raw.plants)||!Array.isArray(raw.discovered)||
-  raw.discovered.length>18||!raw.discovered.every(discoveredColor)||new Set(raw.discovered).size!==raw.discovered.length)return;
+  raw.discovered.length>GARDEN_DISCOVERY_COUNT||!raw.discovered.every(discoveredColor)||new Set(raw.discovered).size!==raw.discovered.length)return;
  const plants:FlowerGarden['plants']={};
  for(const [id,t] of Object.entries(raw.plants)){
   if(!/^[0-8]$/.test(id)||!data(t)||!isSpecies(t.species)||!isColor(t.color)||!num(t.planted,1,raw.maxDay)||

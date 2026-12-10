@@ -1,12 +1,12 @@
 import {getConditions,type IslandPoint,type IslandState} from './engine';
 import {freePositionAllowed,movementCell} from './freeMovement';
 import {orchardEntrance} from './orchardActions';
-import {BASE_COLORS,FLOWER_POTS,GARDEN_PRICE,GARDEN_SHRUB_PRICE,SHRUB_SEASONS,isShrub,shrubBloomed,gardenKey,isSpecies,parseFlowerGarden,type BaseColor,type FlowerGarden,type GardenColor,type GardenPlant,type GardenSpecies,type GardenShrubId} from './flowerGardenData';
+import {BASE_COLORS,FLOWER_POTS,GARDEN_PRICE,GARDEN_GROWTH_DAYS,GARDEN_SHRUB_PRICE,SHRUB_SEASONS,isShrub,shrubBloomed,gardenKey,isSpecies,parseFlowerGarden,type BaseColor,type FlowerGarden,type GardenColor,type GardenPlant,type GardenSpecies,type GardenShrubId} from './flowerGardenData';
 
 const dist=(a:IslandPoint,b:IslandPoint)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
 export const gardenWalkable=(p:IslandPoint)=>Number.isInteger(p.x)&&Number.isInteger(p.z)&&p.x>=0&&p.x<7&&p.z>=0&&p.z<7&&!FLOWER_POTS.some(k=>dist(k,p)===0);
 export const gardenNearby=(p:IslandPoint)=>freePositionAllowed(p,gardenWalkable)?FLOWER_POTS.flatMap((k,i)=>dist(k,movementCell(p))===1?[i]:[]):[];
-export function flowerBloomed(p:GardenPlant,day:number){return p.firstWater>0&&day>p.firstWater;}
+export function flowerBloomed(p:GardenPlant,day:number){return p.firstWater>0&&day-p.firstWater>=GARDEN_GROWTH_DAYS[p.species];}
 export function gardenPreview(g:FlowerGarden|undefined,site:number,day:number){
  if(!Number.isInteger(site)||!FLOWER_POTS[site]||g?.plants[site]||g?.shrubs?.[site])return [];
  const p=FLOWER_POTS[site],byPoint=(x:number,z:number)=>FLOWER_POTS.findIndex(k=>k.x===x&&k.z===z);
