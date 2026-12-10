@@ -365,6 +365,8 @@ function sameResidentErrandLedger(a:IslandState,b:IslandState){
     return l?.day===r?.day&&l?.completed===r?.completed&&l?.activity===r?.activity;
   });
 }
+// Island slots are shared between this island’s browser tabs only. RPG and Earth
+// World scene changes must not affect the saved island or its recovery copy.
 function persistSlot(state:IslandState,expected?:IslandState,resetFrom?:IslandState,checkFarm=false,verifyExisting?:(saved:IslandState)=>boolean) {
   const voyageKey=(s:IslandState)=>JSON.stringify([s.bambooExpedition.lastDay,s.bambooExpedition.active?.key,s.bambooExpedition.active?.revision,DESTINATIONS.map(id=>s.voyages?.days[id]),s.voyages?.active?.id,s.voyages?.active?.revision]);
   const farmKeys=<T,>(record:Record<string,T>)=>Object.entries(record).sort(([a],[b])=>a.localeCompare(b));
