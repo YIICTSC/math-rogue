@@ -10,3 +10,8 @@
 @media(max-height:560px){.island-outdoor-map .island-map{max-height:96px}}
 
 .island-outdoor-panel [data-outdoor-theme]{display:block;width:min(100%,20rem);min-height:2.55rem;font:inherit}
+
+.island-outdoor-search{display:grid;gap:.34rem;}
+.island-outdoor-search input{display:block;width:min(100%,20rem);min-height:2.75rem;margin-block:.15rem;padding:.28rem .5rem;border-radius:.4rem;border:1px solid #80967f;background:#fffaf0;font:inherit;color:inherit;}
+.island-outdoor-search>div{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;}
+.island-outdoor-search>div button{min-height:2.75rem;}

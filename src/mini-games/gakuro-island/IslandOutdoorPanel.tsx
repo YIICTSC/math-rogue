@@ -1,5 +1,7 @@
-import {isOutdoorThemeFixture,OUTDOOR_THEME_IDS,OUTDOOR_THEME_NAMES} from './islandOutdoorThemeCatalog';
-import React from 'react';
+import {isOutdoorThemeFixture,OUTDOOR_THEME_NAMES} from './islandOutdoorThemeCatalog';
+import React,{useMemo,useState} from 'react';
+import {ISLAND_CATALOG_QUERY_LIMIT} from './islandCatalogSearch';
+import {filterIslandOutdoorProps} from './islandOutdoorFilters';
 import type {IslandPoint,IslandState} from './engine';
 import type {IslandOutdoorHistoryCode} from './islandOutdoorHistory';
 import {ISLAND_OUTDOOR_EDIT_ENERGY} from './islandOutdoorEdit';
@@ -57,6 +59,10 @@ type Props={lang:Lang;state:IslandState;direction:number|null;tool:OutdoorTool;e
  onConfirm:()=>void;onCancel:()=>void;onBack:()=>void;onStudy:()=>void};
 export function IslandOutdoorPanel({lang,state,direction,tool,existing,code,notice,blocked,onTile,onTool,onConfirm,onCancel,onBack,onStudy}:Props){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
+ const [query,setQuery]=useState('');
+ const found=useMemo(()=>filterIslandOutdoorProps(query),[query]);
+ const selected=isOutdoorThemeFixture(tool)?tool:'';
+ const selectedOutside=selected!==''&&!found.includes(selected)?selected:null;
  const light=tool==='toggle-light';
  const confirmed=code==='placed'||code==='rotated'||code==='removed'||code==='lit'||code==='unlit';
  const materials=tool==='rotate'||tool==='remove'||light?{wood:0,stone:0}:OUTDOOR_FIXTURE_COSTS[tool];
@@ -77,14 +83,22 @@ export function IslandOutdoorPanel({lang,state,direction,tool,existing,code,noti
      <button type="button" data-outdoor-tool="remove" disabled={blocked} aria-pressed={tool==='remove'} onClick={()=>onTool('remove')}>{L('撤去','Remove','とりのぞく')}</button></>:
      (Object.keys(OUTDOOR_FIXTURE_NAMES) as IslandOutdoorFixtureId[]).filter(id=>!isOutdoorThemeFixture(id)).map(id=><button type="button" key={id} data-outdoor-tool={id} disabled={blocked} aria-pressed={tool===id} onClick={()=>onTool(id)}>{OUTDOOR_FIXTURE_NAMES[id][lang]}</button>)}
    </div>
-   {!existing&&<label>{L('テーマ別の屋外設備','Themed outdoor props','テーマべつの そとの どうぐ')} <select data-outdoor-theme value={isOutdoorThemeFixture(tool)?tool:''} disabled={blocked} onChange={e=>{const id=e.currentTarget.value;if(isOutdoorThemeFixture(id))onTool(id);}}>
-    <option value="" disabled>{L('シリーズを選ぶ','Select from a collection','シリーズを えらぶ')}</option>
-    {Array.from(new Set(OUTDOOR_THEME_IDS.map(id=>OUTDOOR_FIXTURE_NAMES[id][lang].split(' · ')[0]))).map(group=>
-      <optgroup key={group} label={group}>
-       {OUTDOOR_THEME_IDS.filter(id=>OUTDOOR_FIXTURE_NAMES[id][lang].startsWith(group+' · ')).map(id=>
-        <option value={id} key={id}>{OUTDOOR_FIXTURE_NAMES[id][lang]}</option>)}
-      </optgroup>)}
-   </select></label>}
+   {!existing&&<div className="island-outdoor-search">
+    <label>{L('飾りの名前やテーマで探す','Search by name or theme','かざりの なまえや テーマで さがす')}
+     <input type="search" data-outdoor-search value={query} onChange={e=>setQuery(e.currentTarget.value)} maxLength={ISLAND_CATALOG_QUERY_LIMIT} autoComplete="off" disabled={blocked}/></label>
+    <div><span aria-live="polite" data-outdoor-search-total={found.length}>{L(`${found.length}件`,found.length===1?'1 result':`${found.length} results`,`${found.length}けん`)}</span>
+     {query&&<button type="button" data-outdoor-clear-search disabled={blocked} onClick={()=>setQuery('')}>{L('検索をクリア','Clear search','けんさくを やめる')}</button>}</div>
+    <label>{L('テーマ別の屋外設備','Themed outdoor props','テーマべつの そとの どうぐ')} <select data-outdoor-theme value={selected} disabled={blocked} onChange={e=>{const id=e.currentTarget.value;if(isOutdoorThemeFixture(id))onTool(id);}}>
+     <option value="" disabled>{L('シリーズを選ぶ','Select from a collection','シリーズを えらぶ')}</option>
+     {selectedOutside&&<optgroup label={L('いま選択中（検索対象外）','Current selection (outside results)','いま えらんでいる かざり（けんさくの そと）')}><option value={selectedOutside}>{OUTDOOR_FIXTURE_NAMES[selectedOutside][lang]}</option></optgroup>}
+     {Array.from(new Set(found.map(id=>OUTDOOR_FIXTURE_NAMES[id][lang].split(' · ')[0]))).map(group=>
+       <optgroup key={group} label={group}>
+        {found.filter(id=>OUTDOOR_FIXTURE_NAMES[id][lang].startsWith(group+' · ')).map(id=>
+         <option value={id} key={id}>{OUTDOOR_FIXTURE_NAMES[id][lang]}</option>)}
+       </optgroup>)}
+    </select></label>
+    {!found.length&&<small>{L('該当する飾りがありません。','No matching scenery props.','ぴったりの かざりが ないよ。')}</small>}
+   </div>}
    {existing?.fixture==='outdoor-lantern'&&<p data-outdoor-lantern-state={existing.lit?'on':'off'}>
     {L('ランタン','Lantern','ランタン')}: <strong>{outdoorLightState(Boolean(existing.lit),lang)}</strong>
     {light&&<> → <strong>{outdoorLightState(!existing.lit,lang)}</strong></>}

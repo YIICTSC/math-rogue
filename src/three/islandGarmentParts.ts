@@ -1,3 +1,7 @@
+import {tailoredWaveFourteen,type IslandTailoredWaveFourteenId} from '../mini-games/gakuro-island/islandTailoredLooksWaveFourteen';
+import {draftTailoredWaveFourteen,tailoredProfilesFourteen} from './islandGarmentWaveFourteen';
+import {tailoredWaveThirteen,type IslandTailoredWaveThirteenId} from '../mini-games/gakuro-island/islandTailoredLooksWaveThirteen';
+import {draftTailoredWaveThirteen,tailoredProfilesThirteen} from './islandGarmentWaveThirteen';
 import {tailoredWaveTwelve,type IslandTailoredWaveTwelveId} from '../mini-games/gakuro-island/islandTailoredLooksWaveTwelve';
 import {draftTailoredWaveTwelve,tailoredProfilesTwelve} from './islandGarmentWaveTwelve';
 import {tailoredWaveEleven,type IslandTailoredWaveElevenId} from '../mini-games/gakuro-island/islandTailoredLooksWaveEleven';
@@ -26,7 +30,7 @@ const meta=partNames as Readonly<Record<string,string>>;
 const sport=/^(?:tennis|basketball|dodgeball|golf)_/;
 const retained=/^(?:skin|eyes|face|hands|thumb|paw|hair(?:_.+)?|ponytail|long_hair|side_locks|top_bun|glasses)$/;
 type Garment={coat:string;lining:string;lapel:string;bottom:string;long:number;spread:number;style:number;fit?:readonly [number,number,number];sleeve?:readonly [number,number,number]};
-const wardrobe:Record<Exclude<IslandGarmentLook,IslandTailoredWaveFourId|IslandTailoredWaveFiveId|IslandTailoredWaveSixId|IslandTailoredWaveSevenId|IslandTailoredWaveEightId|IslandTailoredWaveNineId|IslandTailoredWaveTenId|IslandTailoredWaveElevenId|IslandTailoredWaveTwelveId>,Garment>={
+const wardrobe:Record<Exclude<IslandGarmentLook,IslandTailoredWaveFourId|IslandTailoredWaveFiveId|IslandTailoredWaveSixId|IslandTailoredWaveSevenId|IslandTailoredWaveEightId|IslandTailoredWaveNineId|IslandTailoredWaveTenId|IslandTailoredWaveElevenId|IslandTailoredWaveTwelveId|IslandTailoredWaveThirteenId|IslandTailoredWaveFourteenId>,Garment>={
  festivalHappi:{coat:'#285b98',lining:'#184174',lapel:'#f9ebd1',bottom:'#25364b',long:.35,spread:1.2,style:0},
  nordicKnit:{coat:'#bd7944',lining:'#f0dbc0',lapel:'#ffedcf',bottom:'#524336',long:.01,spread:.94,style:1},
  antiqueVest:{coat:'#465d50',lining:'#cec1a1',lapel:'#e3c77e',bottom:'#343d38',long:.02,spread:.99,style:2},
@@ -67,8 +71,8 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
  const torso=box('shirt'),waist=box('waist');
  const jointFor=(name:string)=>{const i=names.indexOf(name);return i<0?-1:skin.getX(i);};
  if(torso.isEmpty()||waist.isEmpty()||jointFor('shirt')<0||jointFor('waist')<0)return;
- const draft=tailoredWaveFour(look), draftFive=tailoredWaveFive(look), draftSix=tailoredWaveSix(look), draftSeven=tailoredWaveSeven(look), draftEight=tailoredWaveEight(look), draftNine=tailoredWaveNine(look), draftTen=tailoredWaveTen(look), draftEleven=tailoredWaveEleven(look), draftTwelve=tailoredWaveTwelve(look);
- const profile=draft?tailoredProfiles[draft.cut]:draftFive?tailoredProfilesFive[draftFive.cut]:draftSix?tailoredProfilesSix[draftSix.cut]:draftSeven?tailoredProfilesSeven[draftSeven.cut]:draftEight?tailoredProfilesEight[draftEight.cut]:draftNine?tailoredProfilesNine[draftNine.cut]:draftTen?tailoredProfilesTen[draftTen.cut]:draftEleven?tailoredProfilesEleven[draftEleven.cut]:draftTwelve?tailoredProfilesTwelve[draftTwelve.cut]:undefined;
+ const draft=tailoredWaveFour(look), draftFive=tailoredWaveFive(look), draftSix=tailoredWaveSix(look), draftSeven=tailoredWaveSeven(look), draftEight=tailoredWaveEight(look), draftNine=tailoredWaveNine(look), draftTen=tailoredWaveTen(look), draftEleven=tailoredWaveEleven(look), draftTwelve=tailoredWaveTwelve(look), draftThirteen=tailoredWaveThirteen(look), draftFourteen=tailoredWaveFourteen(look);
+ const profile=draft?tailoredProfiles[draft.cut]:draftFive?tailoredProfilesFive[draftFive.cut]:draftSix?tailoredProfilesSix[draftSix.cut]:draftSeven?tailoredProfilesSeven[draftSeven.cut]:draftEight?tailoredProfilesEight[draftEight.cut]:draftNine?tailoredProfilesNine[draftNine.cut]:draftTen?tailoredProfilesTen[draftTen.cut]:draftEleven?tailoredProfilesEleven[draftEleven.cut]:draftTwelve?tailoredProfilesTwelve[draftTwelve.cut]:draftThirteen?tailoredProfilesThirteen[draftThirteen.cut]:draftFourteen?tailoredProfilesFourteen[draftFourteen.cut]:undefined;
  const upper=jointFor('shirt'),pelvis=jointFor('waist');
  const theme:Garment=draft&&profile?{coat:draft.tone,lining:draft.lining,lapel:draft.trim,bottom:draft.bottom,long:0,spread:1,style:18,fit:profile.fit,sleeve:profile.sleeve}:draftFive&&profile?{
   coat:draftFive.cut==='bolero'?draftFive.lining:draftFive.tone,lining:draftFive.lining,lapel:draftFive.trim,bottom:draftFive.bottom,long:0,spread:1,style:19,fit:profile.fit,sleeve:profile.sleeve,
@@ -86,6 +90,10 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
   coat:draftEleven.tone,lining:draftEleven.lining,lapel:draftEleven.trim,bottom:draftEleven.bottom,long:0,spread:1,style:25,fit:profile.fit,sleeve:profile.sleeve,
  }:draftTwelve&&profile?{
   coat:draftTwelve.tone,lining:draftTwelve.lining,lapel:draftTwelve.trim,bottom:draftTwelve.bottom,long:0,spread:1,style:26,fit:profile.fit,sleeve:profile.sleeve,
+ }:draftThirteen&&profile?{
+  coat:draftThirteen.tone,lining:draftThirteen.lining,lapel:draftThirteen.trim,bottom:draftThirteen.bottom,long:0,spread:1,style:27,fit:profile.fit,sleeve:profile.sleeve,
+ }:draftFourteen&&profile?{
+  coat:draftFourteen.tone,lining:draftFourteen.lining,lapel:draftFourteen.trim,bottom:draftFourteen.bottom,long:0,spread:1,style:28,fit:profile.fit,sleeve:profile.sleeve,
  }:wardrobe[look as keyof typeof wardrobe];
  const points:number[]=[],normals:number[]=[],colors:number[]=[],joints:number[]=[],influence:number[]=[];
  const colour=new T.Color();
@@ -118,7 +126,7 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
   if(b.isEmpty())continue;
   const bone=mesh.skeleton.bones[j]?.name.toLowerCase()??'', lower=bone.includes('forearm');
   const broad=[0,6,7,10,13,16].includes(theme.style), light=[1,2,3,8,14].includes(theme.style);
-  const c=light||draft?.cut==='vest'||draft?.cut==='pinafore'||draftFive?.cut==='gilet'||draftFive?.cut==='tabard'||draftSix?.cut==='poncho'?theme.lining:theme.coat;
+  const c=light||draft?.cut==='vest'||draft?.cut==='pinafore'||draftFive?.cut==='gilet'||draftFive?.cut==='tabard'||draftSix?.cut==='poncho'||draftFourteen?.cut==='readingJumper'||draftFourteen?.cut==='poetryTabard'?theme.lining:theme.coat;
   const sleeve=theme.sleeve??[broad?1.15:1.02,1.027,broad?1.29:1.015];
   block(size.x*sleeve[0],size.y*sleeve[1],size.z*sleeve[2],at.x,at.y,at.z,c,j);
   if(lower&&profile?.cuff)block(size.x*sleeve[0]*1.041,size.y*profile.cuff,size.z*sleeve[2]*1.042,at.x,b.min.y+size.y*.13,at.z,theme.lapel,j);
@@ -140,6 +148,8 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
  if(draftTen)draftTailoredWaveTen(draftTen.cut,draftTen.feature,draftTen,draftSpace);
  if(draftEleven)draftTailoredWaveEleven(draftEleven.cut,draftEleven.feature,draftEleven,draftSpace);
  if(draftTwelve)draftTailoredWaveTwelve(draftTwelve.cut,draftTwelve.feature,draftTwelve,draftSpace);
+ if(draftThirteen)draftTailoredWaveThirteen(draftThirteen.cut,draftThirteen.feature,draftThirteen,draftSpace);
+ if(draftFourteen)draftTailoredWaveFourteen(draftFourteen.cut,draftFourteen.feature,draftFourteen,draftSpace);
  switch(theme.style){
   case 0:
    // Festival indigo, crossed ivory collar and vermilion obi.
@@ -304,7 +314,7 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
  const ink=pattern&&typeof document!=='undefined'?pathInlayCanvas(pattern):null;
  if(ink){
   const tex=new T.CanvasTexture(ink);tex.magFilter=T.NearestFilter;tex.colorSpace=T.SRGBColorSpace;
-  const markDepth=draftTwelve?.feature==='weaveMedallion'?.254:draftTwelve?.feature==='brassLink'?.268:draftTwelve?.feature==='coolantTabs'?.288:draftTwelve?.feature==='alpineLoop'?.236:draftEleven?.feature==='stageBanner'?.229:draftEleven?.feature==='ceramicButtons'?.281:draftEleven?.feature==='signalPennants'?.217:draftEleven?.feature==='wovenPetals'?.254:draftTen?.feature==='pinwheel'?.244:draftTen?.feature==='buoyRail'?.247:draftTen?.feature==='braidedLoom'?.21:draftTen?.feature==='frostHex'?.247:draftNine?.feature==='knotTab'?.211:draftNine?.feature==='speedChevron'?.203:draftNine?.feature==='shellFan'?.219:draftNine?.feature==='enamelPins'?.245:draftEight?.feature==='mapFlap'?.242:draftEight?.feature==='wovenDiamond'?.203:draftEight?.feature==='claspBar'?.226:draftEight?.feature==='sprigBrooch'?.212:draftSeven?.feature==='toggleRing'?.20:draftSeven?.feature==='sailRib'?.215:draftSeven?.feature==='constellation'?.188:draftSix?.feature==='flowerBadge'?.216:draftSix?.feature==='wingPatch'?.225:draftSix?.feature==='soutacheWave'?.19:draftSix?.feature==='ropeLoops'?.204:draftFive?.feature==='lanternHook'?.211:draftFive?.feature==='tileMosaic'?.153:draftFive?.feature==='toggleKnots'?.191:draftFive?.feature==='badgeChain'?.22:draft?.feature==='cargo'?.151:draft?.feature==='bib'?.154:draft?.feature==='sash'?.149:draft?.feature==='straps'?.138:draft?.feature==='panels'?.124:draft?.feature==='apron'?.137:draft?.feature==='storm'?.127:draft?.feature==='lapels'?.116:draft?.feature==='cross'?.117:draft?.feature==='ribs'?.078:theme.fit?({12:.133,13:.219,14:.288,15:.178,16:.144,17:.119} as Record<number,number>)[theme.style]:.086;
+  const markDepth=draftFourteen?.feature==='foldedKnot'?.268:draftFourteen?.feature==='bookCorner'?.26:draftFourteen?.feature==='noteCluster'?.271:draftFourteen?.feature==='roomKeyBraid'?.268:draftThirteen?.feature==='wateringLoop'?.251:draftThirteen?.feature==='rainFastener'?.283:draftThirteen?.feature==='linenPatch'?.259:draftThirteen?.feature==='glassLeaf'?.272:draftTwelve?.feature==='weaveMedallion'?.254:draftTwelve?.feature==='brassLink'?.268:draftTwelve?.feature==='coolantTabs'?.288:draftTwelve?.feature==='alpineLoop'?.236:draftEleven?.feature==='stageBanner'?.229:draftEleven?.feature==='ceramicButtons'?.281:draftEleven?.feature==='signalPennants'?.217:draftEleven?.feature==='wovenPetals'?.254:draftTen?.feature==='pinwheel'?.244:draftTen?.feature==='buoyRail'?.247:draftTen?.feature==='braidedLoom'?.21:draftTen?.feature==='frostHex'?.247:draftNine?.feature==='knotTab'?.211:draftNine?.feature==='speedChevron'?.203:draftNine?.feature==='shellFan'?.219:draftNine?.feature==='enamelPins'?.245:draftEight?.feature==='mapFlap'?.242:draftEight?.feature==='wovenDiamond'?.203:draftEight?.feature==='claspBar'?.226:draftEight?.feature==='sprigBrooch'?.212:draftSeven?.feature==='toggleRing'?.20:draftSeven?.feature==='sailRib'?.215:draftSeven?.feature==='constellation'?.188:draftSix?.feature==='flowerBadge'?.216:draftSix?.feature==='wingPatch'?.225:draftSix?.feature==='soutacheWave'?.19:draftSix?.feature==='ropeLoops'?.204:draftFive?.feature==='lanternHook'?.211:draftFive?.feature==='tileMosaic'?.153:draftFive?.feature==='toggleKnots'?.191:draftFive?.feature==='badgeChain'?.22:draft?.feature==='cargo'?.151:draft?.feature==='bib'?.154:draft?.feature==='sash'?.149:draft?.feature==='straps'?.138:draft?.feature==='panels'?.124:draft?.feature==='apron'?.137:draft?.feature==='storm'?.127:draft?.feature==='lapels'?.116:draft?.feature==='cross'?.117:draft?.feature==='ribs'?.078:theme.fit?({12:.133,13:.219,14:.288,15:.178,16:.144,17:.119} as Record<number,number>)[theme.style]:.086;
   const clothPatch=new T.PlaneGeometry(W*.17,H*.19).translate(x-W*.28,y+H*.128,garmentFront+D*markDepth);
   const count=clothPatch.getAttribute('position').count;
   clothPatch.setAttribute('skinIndex',new T.Uint16BufferAttribute(Array.from({length:count},()=>[upper,0,0,0]).flat(),4));

@@ -169,7 +169,24 @@ try{
  await open();await tile();
  const options=editor.locator('[data-outdoor-theme]');
  for(const item of ids)assert.equal(await options.locator('option[value="'+item+'"]').count(),1,item);
- await options.selectOption(id);await confirm.tap({noWaitAfter:true});await waitRotation(0);await assertCost();
+ await options.selectOption(id);
+ if(process.env.ISLAND_OUTDOOR_SEARCH_PROOF==='1'){
+  const search=editor.locator('[data-outdoor-search]'),hits=editor.locator('[data-outdoor-search-total]');
+  assert.equal(await hits.getAttribute('data-outdoor-search-total'),'295');
+  const beforeSearch=await localState();
+  await search.fill('ツキノミチカケノカタチ');
+  assert.equal(await hits.getAttribute('data-outdoor-search-total'),'1');
+  assert.equal(await options.inputValue(),id);
+  await search.fill('zebra-spaceship-none');
+  assert.equal(await hits.getAttribute('data-outdoor-search-total'),'0');
+  assert.equal(await options.inputValue(),id,'keep selected item pinned even outside results');
+  assert.deepEqual(await localState(),beforeSearch,'browsing never edits the world or materials');
+  if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'island-outdoor-search-pinned.png'),animations:'disabled',timeout:45000});
+  await editor.locator('[data-outdoor-clear-search]').tap({noWaitAfter:true});
+  assert.equal(await hits.getAttribute('data-outdoor-search-total'),'295');
+  assert.equal(await options.inputValue(),id);
+ }
+ await confirm.tap({noWaitAfter:true});await waitRotation(0);await assertCost();
  assert.deepEqual(await localRow(),{...fixture.point,fixture:id,rotation:0});
  await tile();
  await editor.locator('[data-outdoor-tool=rotate]').tap({noWaitAfter:true});
