@@ -10,9 +10,11 @@ try{
  const bundle=await build({stdin:{contents:"export {Box3} from 'three';\n"+files.map(f=>`export * from './src/mini-games/gakuro-island/${f}';`).join('\n'),resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
  const file=join(dir,'check.mjs');await writeFile(file,bundle.outputFiles[0].contents);
  const m=await import(pathToFileURL(file).href);
- assert.equal(m.INDOOR_FURNITURE_IDS.length,15);
- assert.equal(m.HOME_ITEMS.length,30);
- assert.equal(new Set(m.HOME_ITEMS).size,30);
+ assert.equal(m.INDOOR_FURNITURE_IDS.length,33);
+ assert.equal(m.HOME_ITEMS.length,48);
+ assert.equal(new Set(m.HOME_ITEMS).size,48);
+ assert.deepEqual(m.FURNITURE_DISPLAY.map(group=>group.length),[13,13,12]);
+ assert.equal(new Set(m.FURNITURE_DISPLAY.flat()).size,38);
  const s=m.createIsland({seed:'ribbon-river',mode:'real',name:'Test',playerName:'Test'},new Date(2026,11,5,11).valueOf());
  s.position=m.islandFacilityDoor(m.getIslandForState(s),'facility-furniture');s.coins=1000;
  const fingerprints=new Set();
@@ -40,11 +42,11 @@ try{
   const fingerprint=model.children.map(o=>[o.geometry.type,[...o.geometry.attributes.position.array.slice(0,12)],o.position.toArray(),o.rotation.toArray()]);
   fingerprints.add(JSON.stringify(fingerprint));
  }
- assert.equal(fingerprints.size,15);
+ assert.equal(fingerprints.size,33);
  const legacy=JSON.parse(m.writeIslandSave(s));
  for(const id of m.INDOOR_FURNITURE_IDS)delete legacy.state.inventory[id];
  const migrated=m.readIslandSave(JSON.stringify(legacy));assert(migrated);
  assert(m.INDOOR_FURNITURE_IDS.every(id=>migrated.inventory[id]===0));
  assert.equal(m.retailQuote(s,{kind:'furniture',item:'festivalBlossomVase'}),undefined);
- console.log('PASS 15 distinct 3D models within room bounds; all 15 priced, purchased, placed, rotated, saved/reloaded and removed; legacy saves and keepsake restrictions retained');
+ console.log('PASS 33 distinct 3D models within room bounds; all 33 priced, purchased, placed, rotated, saved/reloaded and removed; legacy saves and keepsake restrictions retained');
 }finally{await rm(dir,{recursive:true,force:true});}

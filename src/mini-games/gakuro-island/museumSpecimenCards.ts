@@ -45,6 +45,14 @@ const CARDS={
  "abalone":[["低くふくらんだ殻","A low, domed shell","ひくく ふくらんだ から"],["殻を横から見たときの高さと、横の幅を比べよう。","Compare the height of the shell with its width from the side.","からを よこから みて、たかさと はばを くらべよう。"]],
  "seaCucumber":[["横に長い丸みのある体","A long, rounded body","よこに ながく まるい からだ"],["丸みのある輪郭を、片方の端から反対の端までたどろう。","Trace the rounded outline from one end to the other.","まるい かたちを、かたほうの はしから はんたいまで たどろう。"]],
  "octopus":[["中心のまわりに広がる腕","Arms spreading around the center","まんなかの まわりに ひろがる うで"],["中心を目印に、模型の腕を1本ずつ数えてみよう。","Find the center, then count the arms on the model one by one.","まんなかを めじるしに、もけいの うでを 1ぽんずつ かぞえよう。"]],
+ "islandGhostCrab":[["長く立った目","Eyes raised on stalks","ながく たった め"],["横から見て、はさみより上にある二つの目を探そう。","Look from the side for the two eyes above the claws.","よこから みて、はさみより うえに ある ふたつの めを さがそう。"]],
+ "islandHermitCrab":[["背負った巻き貝の殻","A spiral shell carried on the back","せおった まきがいの から"],["脚が出ている側と、殻がとがっている側を見比べよう。","Compare where the legs come out with the pointed end of the shell.","あしが でる がわと、からが とがる がわを くらべよう。"]],
+ "islandMantisShrimp":[["頭の近くで曲がった一対の脚","A folded pair of limbs near the head","あたまの そばで まがった いっついの あし"],["前の曲がった脚と、後ろの平たい尾を見分けよう。","Find the folded limbs at the front and the flat tail at the back.","まえの まがった あしと、うしろの たいらな おを みわけよう。"]],
+ "islandCuttlefish":[["胴に沿って伸びるひれ","Fins running along the sides of the body","どうに そって のびる ひれ"],["腕が伸びる方向と、ひれが伸びる方向を比べよう。","Compare the direction of the arms with the fins along the body.","うでが のびる むきと、ひれが のびる むきを くらべよう。"]],
+ "islandMoonJelly":[["傘の上から見える四つの輪","Four rings visible from above the bell","かさの うえから みえる よっつの わ"],["上から輪を数え、横から傘と触手の位置を見比べよう。","Count the rings from above, then see how the bell and tentacles sit from the side.","うえから わを かぞえ、よこから かさと しょくしゅを くらべよう。"]],
+ "islandSeaAnemone":[["中央のまわりに広がる触手","Tentacles spreading around a center","まんなかの まわりに ひろがる しょくしゅ"],["真上から、触手がどちらに伸びているか見よう。","Look from above to see which way the tentacles spread.","まうえから、しょくしゅが どちらに のびるか みよう。"]],
+ "islandConch":[["太い部分から細くなる巻き殻","A tapering spiral shell","ふとい ところから ほそくなる まきがら"],["殻のふくらみをたどって、どちらが細くなるか見よう。","Follow the rounded parts of the shell toward the narrow end.","からの ふくらみを たどって、どちらが ほそくなるか みよう。"]],
+ "islandBlueMussel":[["片方が細い二枚の殻","Two valves that narrow at one end","かたほうが ほそい にまいの から"],["丸い端と細い端を探して、貝の向きを確かめよう。","Find the rounded and narrow ends to see which way the shell faces.","まるい はしと ほそい はしを さがして、かいの むきを たしかめよう。"]],
 } as const satisfies Record<Exclude<ExhibitId,'seaStar'>,CardSpec>;
 const OTHER:readonly LocalizedLabel[]=[
  ['木の年輪','Growth rings in a piece of wood','きの ねんりん'],

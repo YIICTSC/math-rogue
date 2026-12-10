@@ -1,7 +1,7 @@
 name: Gakuro Island catalog wave 2
 on:
   push:
-    branches: [main, 'codex/gakuro-island-catalog-wave2']
+    branches: [main, 'codex/gakuro-island-catalog-wave2', 'codex/gakuro-island-catalog-wave3']
     paths:
       - 'src/mini-games/gakuro-island/**'
       - 'scripts/test-gakuro-island-*'
@@ -53,6 +53,8 @@ jobs:
           for name in engine indoor-furniture home home-design-surfaces retail outdoor-themed insects-wave2 museum-motion item-models resident-wave-two friendship resident-mail resident-voice; do
             node "scripts/test-gakuro-island-$name.mjs"
           done
+          node scripts/test-gakuro-island-diving.mjs
+          node scripts/test-gakuro-island-marine-wave3.mjs
       - if: matrix.scope != 'logic'
         run: pnpm exec playwright install --with-deps chromium
       - if: matrix.scope == 'instruments-tools'

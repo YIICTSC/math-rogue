@@ -80,5 +80,5 @@ for(const season of ['spring','summer','autumn','winter'])for(const hour of [8,2
   assert.equal(species.includes('scallop'),season==='autumn'||season==='winter');
   assert.equal(species.includes('abalone'),season==='spring'||season==='summer');
 }
-assert.equal(pool.size,8);
-console.log('PASS 20 coastlines: water-only range, diving window, eight seasonal sea creatures, daily access, shore return and legacy saves');
+assert.deepEqual([...pool].sort(),[...m.SEA_IDS].sort());
+console.log('PASS 20 coastlines: water-only range, diving window, all seasonal sea creatures, daily access, shore return and legacy saves');
