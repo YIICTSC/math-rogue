@@ -66,6 +66,7 @@ jobs:
         run: |
           QA_OUTPUT="$QA_OUTPUT/errands" ISLAND_CONTEXT_EVENT_TEST=1 node scripts/test-gakuro-island-errands-browser.mjs
           ISLAND_VOICE_FALLBACK=1 node scripts/test-gakuro-island-resident-voice-browser.mjs
+          QA_OUTPUT="$QA_OUTPUT/a11y" node scripts/test-gakuro-island-resident-a11y-browser.mjs
           for layout in ja en hi; do
             QA_OUTPUT="$QA_OUTPUT/festival-$layout" FESTIVAL_CASE="$layout" node scripts/test-gakuro-island-resident-festivals-browser.mjs
           done
