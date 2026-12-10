@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
+const newest=process.env.ISLAND_FISH_WAVE==='13';
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-fish-wave12-'));
 await mkdir(output,{recursive:true});
 const time=new Date('2026-07-05T11:00:00+09:00').valueOf(),key='gakuro-island-save-v1';
@@ -28,24 +29,27 @@ try{
    await page.clock.setFixedTime(time);await page.goto(url+'?lang=ja',{waitUntil:'commit'});
    await page.locator("[data-mini-game-id=GAKURO_ISLAND]").waitFor();
 
-   const sample=await page.evaluate(async({key,time,hero})=>{
-    const [e,f]=await Promise.all([import('/src/mini-games/gakuro-island/engine.ts'),import('/src/mini-games/gakuro-island/fishing.ts')]);
+   const sample=await page.evaluate(async({key,time,hero,newest})=>{
+    const [e,f,c]=await Promise.all([import('/src/mini-games/gakuro-island/engine.ts'),import('/src/mini-games/gakuro-island/fishing.ts'),import('/src/mini-games/gakuro-island/fishCatalog.ts')]);
     const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'こもれび島',playerName:'ひなた',avatar:hero},time),w=e.getIslandForState(s);
     const door=e.islandFacilityDoor(w,'facility-museum');if(!door)throw Error('Missing museum');
     // Ribbon River's natural connected bank; untouched version-1 save.
-    s.position={x:17,z:14};s.coins=103;s.energy=17;s.inventory.rod=1;
+    s.position=newest?{x:34,z:10}:{x:17,z:14};s.coins=103;s.energy=17;s.inventory.rod=1;
     const spot=f.fishingSpot(s);
-    if(!spot||spot.water!=='river'||spot.x!==17||spot.z!==15||!f.connectedFishingWater(w,spot))throw Error('Expected the real extended river bank');
-    const cond=e.getConditions(s),bonus=f.fishInWater('river',cond,'connected'),index=bonus.indexOf('islandJapaneseDace');
-    if(index<0)throw Error('Expected Japanese dace in the real summer connected pool');
-    const roll=(index+.3)/bonus.length,ordinary=f.fishInWater('river',cond);
+    const target=newest?'islandFourEyedFish':'islandJapaneseDace';
+    const water=newest?'sea':'river';
+    const habitat=newest?'sheltered':'connected';
+    if(!spot||spot.water!==water||(newest?(spot.x!==34||spot.z!==9||!f.shelteredFishingWater(w,spot)):(spot.x!==17||spot.z!==15||!f.connectedFishingWater(w,spot))))throw Error('Expected the real '+habitat+' shore');
+    const cond=e.getConditions(s),bonus=f.fishInWater(water,cond,habitat),index=bonus.indexOf(target);
+    if(index<0)throw Error('Expected '+target+' in the real summer '+habitat+' pool');
+    const roll=(index+.3)/bonus.length,ordinary=f.fishInWater(water,cond);
     const old=ordinary[Math.floor(roll*ordinary.length)];
-    if(old!=='medaka'||f.castLine(s,1000,.929,roll)?.fish!==old||f.castLine(s,1000,.97,roll)?.fish!=='islandJapaneseDace')
-     throw Error('The same species roll should preserve medaka outside the bonus window');
+    if((!newest&&old!=='medaka')||f.castLine(s,1000,.929,roll)?.fish!==old||f.castLine(s,1000,.97,roll)?.fish!==target)
+     throw Error('The same species roll should preserve an ordinary fish outside the bonus window');
     s.inventory.islandMandarinfish=1;
     localStorage.setItem(key,e.writeIslandSave(s));localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
-    return {roll,ordinaryId:old};
-   },{key,time,hero});
+    return {roll,ordinaryId:old,ordinaryName:c.FISH_CATALOG[old].names[0],target,targetName:c.FISH_CATALOG[target].names[0],position:s.position.x+','+s.position.z};
+   },{key,time,hero,newest});
    const act=loc=>loc.click(),f=page.locator('[data-island-phase=field]');
    const aft=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
    const room=page.locator('[data-island-museum]'),enterDoor=page.locator('[data-island-facility-entry=facility-museum]');
@@ -81,8 +85,8 @@ try{
 
    try{
    await enter();
-   stage='two actual river catches';
-   assert.equal(await f.getAttribute('data-island-position'),'17,14');
+   stage='two actual natural-water catches';
+   assert.equal(await f.getAttribute('data-island-position'),sample.position);
    async function catchWith(waitRoll,fish,id){
     const cast=page.getByRole('button',{name:'つりをする',exact:true});
     await cast.evaluate((button,{wait,roll})=>{
@@ -110,16 +114,16 @@ try{
     const result=await aft();assert.equal(result.inventory[id],1);assert.equal(result.fishLog[id],1);
     return result;
    }
-   const old=await catchWith(.929,'メダカ',sample.ordinaryId);assert.equal(old.energy,16);
-   const caught=await catchWith(.97,'ウグイ','islandJapaneseDace');assert.equal(caught.energy,15);
+   const old=await catchWith(.929,sample.ordinaryName,sample.ordinaryId);assert.equal(old.energy,16);
+   const caught=await catchWith(.97,sample.targetName,sample.target);assert.equal(caught.energy,15);
    stage='walk into museum';
    await walkToIslandFacility(page,'facility-museum');await enterDoor.waitFor();await enterDoor.click({noWaitAfter:true});
    await choose();
    stage='aquarium donations and inspections';
-   assert.equal(await room.locator('[data-museum-exhibit]').count(),70);
+   assert.equal(await room.locator('[data-museum-exhibit]').count(),78);
 
    const button=name=>room.getByRole('button',{name,exact:true});
-   const taxa=['islandJapaneseDace','islandMandarinfish'];
+   const taxa=[sample.target,'islandMandarinfish'];
    const donationCanvas=await render.locator('canvas').elementHandle();
    let expectedEnergy=caught.energy;
    for(const id of taxa){
@@ -134,12 +138,17 @@ try{
    }
    await donationCanvas.dispose();
    await move(4,5.1,0,-1,'KeyW');
-   for(const [id,x,dx,label,angle,slot] of [
-    ['islandJapaneseDace',3.23,-1,'wave12-dace-side','side','3.15,4.3'],
-    ['islandMandarinfish',4.77,1,'wave12-mandarinfish-above','above','4.85,4.3'],
-   ]){
+   const inspections=newest?[
+    ['islandMandarinfish',4.77,1,'wave13-legacy-mandarinfish-above','above','4.85,4.3',5.1],
+    [sample.target,5.33,1,'wave13-four-eyed-fish-side','side','5.33,6.68',5.84],
+   ]:[
+    [sample.target,3.23,-1,'wave12-dace-side','side','3.15,4.3',5.1],
+    ['islandMandarinfish',4.77,1,'wave12-mandarinfish-above','above','4.85,4.3',5.1],
+   ];
+   for(const [id,x,dx,label,angle,slot,z] of inspections){
     assert.equal(await room.locator('[data-museum-exhibit='+id+']').getAttribute('data-museum-slot'),slot);
     await move(x,5.1,dx,0,dx<0?'KeyA':'KeyD');
+    if(z>5.1)await move(x,z,0,1,'KeyS');
     await button('展示を調べる').press('Enter');
     const preview=room.locator('[data-museum-inspected='+id+'] [data-island-fossil-model='+id+'][data-island-fossil-renderer=ready]');
     await preview.locator('canvas').waitFor();
@@ -152,13 +161,13 @@ try{
    stage='reload Island save';await enter(true);
    const saved=await aft();
    for(const id of taxa){assert.equal(saved.fishDonations[id],true);assert.equal(saved.inventory[id],0);}
-   assert.equal(saved.fishLog.islandJapaneseDace,1);assert.equal(saved.fishLog.medaka,1);assert.equal(saved.inventory.medaka,1);
+   assert.equal(saved.fishLog[sample.target],1);assert.equal(saved.fishLog[sample.ordinaryId],1);assert.equal(saved.inventory[sample.ordinaryId],1);
    assert.equal(saved.coins,103);assert.equal(saved.energy,expectedEnergy);
    await enterDoor.waitFor();await enterDoor.click({noWaitAfter:true});await choose();
    stage='verify displayed donations after reload';
    for(const id of taxa)await room.locator('[data-museum-exhibit='+id+'][data-placed=true]').waitFor({state:'attached'});
    assert.deepEqual(errors,[]);
-   console.log('PASS Wave12 aquarium: unchanged ordinary medaka, connected-water dace with the same species roll, two donations and new tanks, real WebGL side/top, persistent on reload; '+output);
+   console.log('PASS aquarium '+(newest?'Wave13':'Wave12')+': unchanged ordinary '+sample.ordinaryId+', actual caught '+sample.target+', inspected 3D and two donations, persistent after reload; '+output);
    }catch(error){
     const diagnostic=await Promise.race([page.evaluate(()=>{
      const museum=document.querySelector('[data-island-museum]'),canvas=museum?.querySelector('[data-museum-renderer]');

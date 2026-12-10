@@ -19,9 +19,9 @@ try{
  await vite.listen();
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  const cases=[
-  {lang:'ja',w:1024,h:760,level:0,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,continue:/つづきから/,home:'マイテント',build:'ビルド',walk:'室内を歩く',wall:'fountain-gate-mosaic',floor:'plaza-fan-setts',wallName:/噴水広場の門モザイク壁/,floorName:/広場の扇形石畳/},
-  {lang:'en',w:390,h:844,level:1,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,continue:/Continue/,home:'My cottage',build:'Build',walk:'Walk',wall:'cathedral-shields',floor:'cloister-quatrefoil',wallName:/Heritage shield panels/,floorName:/Cloister quatrefoil inlay/},
-  {lang:'hi',w:844,h:390,level:1,math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,continue:/つづきから/,home:'マイハウス',build:'ビルド',walk:'へやを あるく',wall:'resort-cabana-shades',floor:'cabana-sunbeam-deck',wallName:/はまべの キャバナ ひよけ/,floorName:/キャバナの こもれび デッキ/},
+  {lang:'ja',w:1024,h:760,level:0,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,continue:/つづきから/,home:'マイテント',build:'ビルド',walk:'室内を歩く',wall:'glass-wind-chimes',floor:'shogi-resting-trays',wallName:/軒先の風鈴壁/,floorName:/将棋の駒台模様床/},
+  {lang:'en',w:390,h:844,level:1,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,continue:/Continue/,home:'My cottage',build:'Build',walk:'Walk',wall:'accordion-bellows-wall',floor:'drum-pedal-board',wallName:/Accordion bellows wallpaper/,floorName:/Drum pedal board floor/},
+  {lang:'hi',w:844,h:390,level:1,math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,continue:/つづきから/,home:'マイハウス',build:'ビルド',walk:'へやを あるく',wall:'lighthouse-beam-print',floor:'tidal-slipway-battens',wallName:/うみぎりの とうだいこうかべ/,floorName:/ふなあげばの まるたタイルゆか/},
  ];
  for(const q of cases){
   if(process.env.ISLAND_HOME_FINISH_LANG&&process.env.ISLAND_HOME_FINISH_LANG!==q.lang)continue;
@@ -83,7 +83,7 @@ try{
   await tap(build);
   const catalog=home.locator('[data-home-finish-catalog]');
   await tap(catalog.locator('summary'));
-  assert.equal(await catalog.locator('select option').count(),72);
+  assert.equal(await catalog.locator('select option').count(),86);
   assert(await catalog.locator('[data-home-finish-apply=paper-lattice]').isDisabled(),'the old v1 wall appears selected and applied');
   const wall=q.wall;
   assert.match(await catalog.locator('option[value='+wall+']').textContent(),q.wallName);
@@ -91,7 +91,7 @@ try{
   assert.deepEqual(await ledger(),previous,'previews do not overwrite a saved wall before Apply');
   await tap(catalog.locator('[data-home-finish-apply='+wall+']'));
   await tap(catalog.locator('[data-home-finish-target=floor]'));
-  assert.equal(await catalog.locator('select option').count(),72);
+  assert.equal(await catalog.locator('select option').count(),86);
   const pattern=q.floor;
   assert.match(await catalog.locator('option[value='+pattern+']').textContent(),q.floorName);
   await catalog.locator('select').selectOption(pattern);
@@ -120,5 +120,5 @@ try{
   await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('PASS JA desktop 3D, EN portrait and HI landscape low-quality touch: actual home, 120 catalog options, apply two, full reload/reopen, inventory unchanged '+output);
+ console.log('PASS JA desktop 3D, EN portrait and HI landscape low-quality touch: actual home, 86 options per surface, apply two, full reload/reopen, inventory unchanged '+output);
 }finally{await browser?.close();await vite?.close();}

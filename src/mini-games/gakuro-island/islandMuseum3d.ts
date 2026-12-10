@@ -55,8 +55,10 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  const planterZ=kind==='sea'||kind==='fish'||kind==='insect'?6.64:5.95;
  for(const x of [1.05,6.95]){box('#d39665',.47,.34,.46,x,.165,planterZ);box('#6d9c6c',.56,.55,.52,x,.53,planterZ,.18);}
  for(const s of stations){
-  box('#f5e0ba',s.span*2+.4,.035,1.42,s.x,.017,s.z,.014);
-  box(s.ids.some(id=>donations.has(id))?'#386d59':'#897b6b',.42,.057,.16,s.x,.063,s.z+.62);
+  // Entrance-edge aquariums face inward; keep mats and markers on the floor.
+  const inward=kind==='fish'&&s.z>6.55;
+  box('#f5e0ba',s.span*2+.4,.035,inward?.76:1.42,s.x,.017,s.z-(inward?.05:0),.014);
+  box(s.ids.some(id=>donations.has(id))?'#386d59':'#897b6b',.42,.057,.16,s.x,.063,s.z+(inward?-.62:.62));
  }
  let ended=false,frame=0,dirty=true;const loaded:T.Object3D[]=[];
  const fallbackPlinths=stations.map(s=>box(kind==='fossil'?'#a77c62':'#649b93',Math.max(.68,s.span*1.7),.30,.68,s.x,.186,s.z,.08));

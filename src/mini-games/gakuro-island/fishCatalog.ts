@@ -96,13 +96,30 @@ export const FISH_WAVE12_STATIONS=[
  {id:'connected-river',x:3.15,z:4.3,span:.58,label:['流れの続く川の魚','Fish of connected rivers','ながれの つづく かわの さかな'],ids:['islandMarbledHatchet','islandHuchen','islandSpottedGar','islandJapaneseDace']},
  {id:'connected-coast',x:4.85,z:4.3,span:.58,label:['海が広がる岸の魚','Fish of the open coast','うみが ひろがる きしの さかな'],ids:['islandCleanerWrasse','islandAmberjack','islandWolffish','islandMandarinfish']},
 ] as const satisfies readonly {id:string;x:number;z:number;span:number;label:readonly [string,string,string];ids:readonly Wave12FishId[]}[];
+const WAVE13_FISH={
+  islandCorydoras:{names:['コリドラス・パレアタス','Peppered corydoras','コリドラス'],water:'river',price:93,color:'#988b6e',rule:'cold'},
+  islandRummynose:{names:['ラミーノーズテトラ','Rummy-nose tetra','ラミーノーズテトラ'],water:'river',price:95,color:'#a7b3ab',rule:'day'},
+  islandSilverDollar:{names:['メチニス','Silver dollar fish','メチニス'],water:'river',price:104,color:'#aebbbb',rule:'warm'},
+  islandLungfish:{names:['プロトプテルス','West African lungfish','プロトプテルス'],water:'river',price:132,color:'#8e8771',rule:'wet'},
+  islandFourEyedFish:{names:['ヨツメウオ','Four-eyed fish','ヨツメウオ'],water:'sea',price:99,color:'#8e9b7c',rule:'day'},
+  islandRabbitfish:{names:['アイゴ','Mottled rabbitfish','アイゴ'],water:'sea',price:98,color:'#94a079',rule:'warm'},
+  islandEelCatfish:{names:['ゴンズイ','Striped eel catfish','ゴンズイ'],water:'sea',price:111,color:'#776e59',rule:'night'},
+  islandPorcupinefish:{names:['ハリセンボン','Porcupinefish','ハリセンボン'],water:'sea',price:121,color:'#bb9c73',rule:'warm'},
+} as const;
+export type Wave13FishId=keyof typeof WAVE13_FISH;
+export const WAVE13_FISH_IDS=Object.keys(WAVE13_FISH) as Wave13FishId[];
+export const isWave13Fish=(id:string):id is Wave13FishId=>Object.hasOwn(WAVE13_FISH,id);
+export const FISH_WAVE13_STATIONS=[
+ {id:'sheltered-river',x:2.67,z:6.68,span:.58,label:['岸辺にひそむ川魚','Fish of sheltered riverbanks','きしべに ひそむ かわざかな'],ids:['islandCorydoras','islandLungfish','islandRummynose','islandSilverDollar']},
+ {id:'sheltered-coast',x:5.33,z:6.68,span:.58,label:['入り江と浅瀬の魚','Fish of coves and shoals','いりえと あさせの さかな'],ids:['islandFourEyedFish','islandRabbitfish','islandEelCatfish','islandPorcupinefish']},
+] as const satisfies readonly {id:string;x:number;z:number;span:number;label:readonly [string,string,string];ids:readonly Wave13FishId[]}[];
 export type OriginalFishId=keyof typeof ORIGINAL_FISH;
 export type Wave7FishId=keyof typeof WAVE7_FISH;
 export const isWave7Fish=(id:string):id is Wave7FishId=>Object.hasOwn(WAVE7_FISH,id);
 export type Wave8FishId=keyof typeof WAVE8_FISH;
 export const isWave8Fish=(id:string):id is Wave8FishId=>Object.hasOwn(WAVE8_FISH,id);
-export const ORIGINAL_FISH_IDS=Object.keys({...ORIGINAL_FISH,...WAVE7_FISH,...WAVE8_FISH,...WAVE9_FISH,...WAVE10_FISH,...WAVE11_FISH,...WAVE12_FISH}) as (OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId|Wave12FishId)[];
-export const isOriginalFish=(id:string):id is OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId|Wave12FishId=>Object.hasOwn(ORIGINAL_FISH,id)||isWave7Fish(id)||isWave8Fish(id)||isWave9Fish(id)||isWave10Fish(id)||isWave11Fish(id)||isWave12Fish(id);
+export const ORIGINAL_FISH_IDS=Object.keys({...ORIGINAL_FISH,...WAVE7_FISH,...WAVE8_FISH,...WAVE9_FISH,...WAVE10_FISH,...WAVE11_FISH,...WAVE12_FISH,...WAVE13_FISH}) as (OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId|Wave12FishId|Wave13FishId)[];
+export const isOriginalFish=(id:string):id is OriginalFishId|Wave7FishId|Wave8FishId|Wave9FishId|Wave10FishId|Wave11FishId|Wave12FishId|Wave13FishId=>Object.hasOwn(ORIGINAL_FISH,id)||isWave7Fish(id)||isWave8Fish(id)||isWave9Fish(id)||isWave10Fish(id)||isWave11Fish(id)||isWave12Fish(id)||isWave13Fish(id);
 export const FISH_CATALOG={
   aji:{names:['アジ','Horse mackerel','アジ'],water:'sea',price:22,color:'#7ba8bd',rule:'always'},
   saba:{names:['サバ','Mackerel','サバ'],water:'sea',price:36,color:'#58aab3',rule:'warm'},
@@ -125,6 +142,7 @@ export const FISH_CATALOG={
   ...WAVE10_FISH,
   ...WAVE11_FISH,
   ...WAVE12_FISH,
+  ...WAVE13_FISH,
 } as const;
 export type FishId=keyof typeof FISH_CATALOG;
 export type Water='sea'|'river';

@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_EIGHT,islandWaveEightReadSubject} from './islandResidentWaveEight';
 import {ISLAND_RESIDENT_WAVE_SEVEN} from './islandResidentWaveSeven';
 import {ISLAND_RESIDENT_WAVE_SIX,islandWaveSixReadSubject} from './islandResidentWaveSix';
 import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
@@ -8,7 +9,7 @@ import {residentDailyScene} from './residentDailyScenes';
 
 // Japanese subtitle, kana subtitle with normal spelling, English subtitle.
 type Line = readonly [ja:string,kana:string,en:string];
-const personalTopics=(npc:(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE|typeof ISLAND_RESIDENT_WAVE_SIX|typeof ISLAND_RESIDENT_WAVE_SEVEN)[number]):readonly [Line,Line]=>
+const personalTopics=(npc:(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE|typeof ISLAND_RESIDENT_WAVE_SIX|typeof ISLAND_RESIDENT_WAVE_SEVEN|typeof ISLAND_RESIDENT_WAVE_EIGHT)[number]):readonly [Line,Line]=>
  [[npc.greet,npc.lines[0][0],npc.lines[0][1]],[npc.chat,npc.lines[1][0],npc.lines[1][1]]];
 const topics = {
 
@@ -108,6 +109,14 @@ const topics = {
   makina:personalTopics(ISLAND_RESIDENT_WAVE_SEVEN[5]),
   shigure:personalTopics(ISLAND_RESIDENT_WAVE_SEVEN[6]),
   chidori:personalTopics(ISLAND_RESIDENT_WAVE_SEVEN[7]),
+  isana:personalTopics(ISLAND_RESIDENT_WAVE_EIGHT[0]),
+  hiyori:personalTopics(ISLAND_RESIDENT_WAVE_EIGHT[1]),
+  nobara:personalTopics(ISLAND_RESIDENT_WAVE_EIGHT[2]),
+  susuki:personalTopics(ISLAND_RESIDENT_WAVE_EIGHT[3]),
+  tsukushi:personalTopics(ISLAND_RESIDENT_WAVE_EIGHT[4]),
+  hibiki:personalTopics(ISLAND_RESIDENT_WAVE_EIGHT[5]),
+  aoba:personalTopics(ISLAND_RESIDENT_WAVE_EIGHT[6]),
+  amane:personalTopics(ISLAND_RESIDENT_WAVE_EIGHT[7]),
 } satisfies Record<ResidentId,readonly [Line,Line]>;
 
 const seasons = {
@@ -170,6 +179,6 @@ export function islandResidentLifeDialogue(seed:string,id:string,context:Residen
   // normal orthography remains in the reading-assistance subtitle.
   const pronounce=(line:string)=>line.replace(/(こんにちは|こんばんは|きょうは)/g,word=>word.slice(0,-1)+'わ').replace(/(ひも|はち|なか|ひに)は、/g,'$1わ、').replace(/を/g,'お');
   const articulated=scene?.[3]?pronounce(parts.map(part=>part[1]).join(''))+scene[3]:pronounce(kana);
-  const reading=ISLAND_RESIDENT_WAVE_SIX.some(npc=>npc.id===id)?islandWaveSixReadSubject(articulated):articulated;
+  const reading=ISLAND_RESIDENT_WAVE_EIGHT.some(npc=>npc.id===id)?islandWaveEightReadSubject(articulated):ISLAND_RESIDENT_WAVE_SIX.some(npc=>npc.id===id)?islandWaveSixReadSubject(articulated):articulated;
   return {ja:text(0),kana,english:text(2),reading};
 }

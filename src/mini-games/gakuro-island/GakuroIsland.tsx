@@ -1,3 +1,4 @@
+import {islandWaveEightResidentName,islandWaveEightSchedule} from './islandResidentWaveEight';
 import {islandWaveSevenResidentName,islandWaveSevenSchedule} from './islandResidentWaveSeven';
 import {islandWaveSixResidentName,islandWaveSixSchedule} from './islandResidentWaveSix';
 import {islandWaveFiveResidentName,islandWaveFiveSchedule} from './islandResidentWaveFive';
@@ -276,7 +277,7 @@ import {IslandHeroPicker} from './IslandHeroPicker';
 import type {IslandAvatar} from './islandHeroes';
 import IslandStick from './IslandStick';
 import {limitMoveVector,movementCell,sameMovementPoint,stickMoveVector,sweepFreeMovement} from './freeMovement';
-import {FISH_CATALOG,FISH_IDS,isWave11Fish,isWave12Fish,type FishId} from './fishCatalog';
+import {FISH_CATALOG,FISH_IDS,isWave11Fish,isWave12Fish,isWave13Fish,type FishId} from './fishCatalog';
 import {INSECTS,INSECT_IDS,insectSeasonHint,type InsectId} from './insectCatalog';
 import {catchInsect,nearbyInsect} from './insects';
 import {castLine,fishingSpot,reelLine,type FishingCast} from './fishing';
@@ -568,7 +569,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const lang=languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0;
  const L=(ja:string,en:string,hira:string)=>[ja,en,hira][lang];
  const loc=(value:string)=>labels[value]?.[lang]??value;
- const scheduleLabel=(value:string)=>lang===0?value:residentSchedule[value]?.[lang-1]??islandWaveOneSchedule(value,lang)??islandWaveTwoSchedule(value,lang)??islandWaveThreeSchedule(value,lang)??islandWaveFourSchedule(value,lang)??islandWaveFiveSchedule(value,lang)??islandWaveSixSchedule(value,lang)??islandWaveSevenSchedule(value,lang)??value;
+ const scheduleLabel=(value:string)=>lang===0?value:residentSchedule[value]?.[lang-1]??islandWaveOneSchedule(value,lang)??islandWaveTwoSchedule(value,lang)??islandWaveThreeSchedule(value,lang)??islandWaveFourSchedule(value,lang)??islandWaveFiveSchedule(value,lang)??islandWaveSixSchedule(value,lang)??islandWaveSevenSchedule(value,lang)??islandWaveEightSchedule(value,lang)??value;
  const fishName=(id:FishId)=>FISH_CATALOG[id].names[lang];
  const bugName=(id:InsectId)=>INSECTS[id].names[lang];
  const seaName=(id:SeaId)=>SEA_CATALOG[id].names[lang];
@@ -817,7 +818,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  }):[];
  const shownBridge=bridgeSelection&&(bridgeSelection.mode==='build'?bridgeCandidates:bridgeRemovable).find(b=>b.id===bridgeSelection.id);
  const conditions=useMemo(()=>state?getConditions(state):null,[state]);
- const residents=useMemo(()=>state?getResidents(state).map(npc=>({...npc,name:islandWaveSevenResidentName(npc.id,islandWaveSixResidentName(npc.id,islandWaveFiveResidentName(npc.id,islandWaveFourResidentName(npc.id,islandWaveThreeResidentName(npc.id,islandWaveTwoResidentName(npc.id,islandWaveOneResidentName(npc.id,npc.name,lang),lang),lang),lang),lang),lang),lang)})):[],[state,lang]);
+ const residents=useMemo(()=>state?getResidents(state).map(npc=>({...npc,name:islandWaveEightResidentName(npc.id,islandWaveSevenResidentName(npc.id,islandWaveSixResidentName(npc.id,islandWaveFiveResidentName(npc.id,islandWaveFourResidentName(npc.id,islandWaveThreeResidentName(npc.id,islandWaveTwoResidentName(npc.id,islandWaveOneResidentName(npc.id,npc.name,lang),lang),lang),lang),lang),lang),lang),lang)})):[],[state,lang]);
  const residentDistance=(r:IslandPoint,point:IslandPoint)=>Math.abs(r.x-point.x)+Math.abs(r.z-point.z);
  const buildLesson=state?constructionTutorialStatus(state):undefined;
  const nearbyResident=state&&!cast&&!dive?residents.filter(r=>residentDistance(r,state.position)<=1).sort((a,b)=>residentDistance(a,state.position)-residentDistance(b,state.position))[0]:null;
@@ -864,8 +865,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(ids.length===previous.length)return;
    const seen=new Set<string>(previous);
    const arriving=getResidents(next).filter(person=>!seen.has(person.id));
-   if(arriving.length)setNewNeighbors(arriving.map(person=>islandWaveSevenResidentName(person.id,islandWaveSixResidentName(person.id,islandWaveFiveResidentName(person.id,islandWaveFourResidentName(person.id,islandWaveThreeResidentName(person.id,
-     islandWaveTwoResidentName(person.id,islandWaveOneResidentName(person.id,person.name,lang),lang),lang),lang),lang),lang),lang)));
+   if(arriving.length)setNewNeighbors(arriving.map(person=>islandWaveEightResidentName(person.id,islandWaveSevenResidentName(person.id,islandWaveSixResidentName(person.id,islandWaveFiveResidentName(person.id,islandWaveFourResidentName(person.id,islandWaveThreeResidentName(person.id,
+     islandWaveTwoResidentName(person.id,islandWaveOneResidentName(person.id,person.name,lang),lang),lang),lang),lang),lang),lang),lang)));
  };
  useEffect(()=>{
    if(!newNeighbors.length)return;
@@ -3214,7 +3215,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        {itemModelView}
        <ul className="island-fish-list">{FISH_IDS.map(id=>{
          const fish=FISH_CATALOG[id],n=state.fishLog[id]??0;
-         return <li key={id} data-fish-discovered={n>0}><Fish size={21} color={n?fish.color:undefined}/><span><strong>{n?fishName(id):'???'}</strong><small>{isWave11Fish(id)?L('つくった池','Dug pond','つくった いけ'):isWave12Fish(id)?fish.water==='sea'?L('海が広がる岸','Open coast','うみが ひろがる きし'):L('流れが続く川','Connected river','ながれが つづく かわ'):fish.water==='sea'?L('海','Sea','うみ'):L('川','River','かわ')}</small></span>{n>0&&<><b>× {n}</b>{inspectItem(id)}</>}</li>;
+         return <li key={id} data-fish-discovered={n>0}><Fish size={21} color={n?fish.color:undefined}/><span><strong>{n?fishName(id):'???'}</strong><small>{isWave11Fish(id)?L('つくった池','Dug pond','つくった いけ'):isWave12Fish(id)?fish.water==='sea'?L('海が広がる岸','Open coast','うみが ひろがる きし'):L('流れが続く川','Connected river','ながれが つづく かわ'):isWave13Fish(id)?fish.water==='sea'?L('入り江と浅瀬','Sheltered coast','いりえと あさせ'):L('静かな川の岸辺','Sheltered riverbank','しずかな かわの きしべ'):fish.water==='sea'?L('海','Sea','うみ'):L('川','River','かわ')}</small></span>{n>0&&<><b>× {n}</b>{inspectItem(id)}</>}</li>;
        })}</ul>
       </>}
       {panel==='insects'&&state&&<>

@@ -40,7 +40,11 @@ try{
   confirm=editor.locator('[data-outdoor-confirm]');
  };
  await openPage(day);
- const ids=wave==='5'?[
+ const ids=wave==='6'?[
+  'harbor-kayak-cradle','garden-bamboo-water-clock-model','nordic-terrace-skis','garden-checker-table-model',
+  'schoolyard-chime-frame-model','farm-saddling-rail','magic-lantern-blossom-statue','fairground-bell-tower-model',
+  'orbital-rover-wheel-monument','town-tram-rail-plaque','antique-garden-tool-caddy','woodland-mushroom-sign-model',
+ ]:wave==='5'?[
   'harbor-mechanical-gantry-model','garden-paper-parasol','garden-poodle-topiary','nordic-clothesline-frame',
   'antique-hand-pump-model','magic-owl-parcel-nook','farm-rainwater-catcher','schoolyard-little-library',
   'schoolyard-sports-cage','fairground-balloon-photo-prop','fairground-seahorse-spring-model','orbital-robot-directory-statue',

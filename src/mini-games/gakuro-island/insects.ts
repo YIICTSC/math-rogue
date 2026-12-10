@@ -1,5 +1,5 @@
 import {getConditions,getIslandForState,type IslandState,type IslandPoint,type IslandConditions} from './engine';
-import {INSECT_IDS,INSECTS,isWave9Insect,isWave10Insect,isWave11Insect,isWave14Insect,isWave15Insect,type InsectHabitat,type InsectId} from './insectCatalog';
+import {INSECT_IDS,INSECTS,isWave9Insect,isWave10Insect,isWave11Insect,isWave14Insect,isWave15Insect,isWave16Insect,type InsectHabitat,type InsectId} from './insectCatalog';
 
 export interface InsectSpot extends IslandPoint {spotId:string; insect:InsectId;distance:number}
 export function insectsFor(habitat:InsectHabitat,{season,hour,weather}:IslandConditions){
@@ -78,6 +78,14 @@ export function insectsFor(habitat:InsectHabitat,{season,hour,weather}:IslandCon
    case 'carder-spring-clear-morning':return season==='spring'&&hour>=8&&hour<12&&weather==='clear';
    case 'barklouse-summer-damp-morning':return season==='summer'&&hour>=8&&hour<12&&(weather==='rain'||weather==='cloudy');
    case 'clickbeetle-autumn-cloud-evening':return season==='autumn'&&hour>=17&&hour<22&&weather==='cloudy';
+   case 'backswimmer-summer-clear-noon':return season==='summer'&&hour>=11&&hour<16&&weather==='clear';
+   case 'scavenger-autumn-damp-dawn':return season==='autumn'&&hour>=6&&hour<10&&(weather==='rain'||weather==='cloudy');
+   case 'winglessroach-summer-cloud-dusk':return season==='summer'&&hour>=17&&hour<22&&weather==='cloudy';
+   case 'skipper-autumn-clear-morning':return season==='autumn'&&hour>=9&&hour<13&&weather==='clear';
+   case 'blister-summer-clear-dawn':return season==='summer'&&hour>=7&&hour<11&&weather==='clear';
+   case 'cruciferbug-autumn-cloud-noon':return season==='autumn'&&hour>=10&&hour<15&&weather==='cloudy';
+   case 'featherwing-spring-damp-morning':return season==='spring'&&hour>=8&&hour<12&&(weather==='rain'||weather==='cloudy');
+   case 'sapbeetle-summer-cloud-noon':return season==='summer'&&hour>=11&&hour<15&&weather==='cloudy';
   }
  });
 }
@@ -87,8 +95,8 @@ export function nearbyInsect(state:IslandState,range=1):InsectSpot|null{
  // Keep the original pool and deterministic selection on most site-days.
  // Reserve one quarter for the earlier expansion and one separate site-day out of eight for the latest.
  const pools=Object.fromEntries(Object.entries(qualifying).map(([habitat,ids])=>[habitat,{
-  old:ids.filter(id=>!isWave9Insect(id)&&!isWave10Insect(id)&&!isWave11Insect(id)&&!isWave14Insect(id)&&!isWave15Insect(id)),new:ids.filter(isWave9Insect),latest:ids.filter(isWave10Insect),expedition:ids.filter(isWave11Insect),study:ids.filter(isWave14Insect),survey:ids.filter(isWave15Insect),
- }])) as Record<InsectHabitat,{old:InsectId[];new:InsectId[];latest:InsectId[];expedition:InsectId[];study:InsectId[];survey:InsectId[]}>;
+  old:ids.filter(id=>!isWave9Insect(id)&&!isWave10Insect(id)&&!isWave11Insect(id)&&!isWave14Insect(id)&&!isWave15Insect(id)&&!isWave16Insect(id)),new:ids.filter(isWave9Insect),latest:ids.filter(isWave10Insect),expedition:ids.filter(isWave11Insect),study:ids.filter(isWave14Insect),survey:ids.filter(isWave15Insect),canopy:ids.filter(isWave16Insect),
+ }])) as Record<InsectHabitat,{old:InsectId[];new:InsectId[];latest:InsectId[];expedition:InsectId[];study:InsectId[];survey:InsectId[];canopy:InsectId[]}>;
  let nearest:InsectSpot|null=null;
  for(const site of getIslandForState(state).entities){
   const habitat=site.kind;
@@ -96,7 +104,7 @@ export function nearbyInsect(state:IslandState,range=1):InsectSpot|null{
   if(state.insectDays[site.id]===c.day)continue;
   const distance=Math.abs(x-site.x)+Math.abs(z-site.z);
   if(distance>range||(nearest&&distance>=nearest.distance))continue;
-  const {old,new:added,latest,expedition,study,survey}=pools[habitat];
+  const {old,new:added,latest,expedition,study,survey,canopy}=pools[habitat];
   const beat=site.x*17+site.z*29+c.day;
   const useAdded=added.length>0&&(!old.length||(beat&3)===0);
   const useLatest=latest.length>0&&(!old.length&&!added.length||!useAdded&&(beat&7)===2);
@@ -105,10 +113,11 @@ export function nearbyInsect(state:IslandState,range=1):InsectSpot|null{
   // One disjoint site-day residue, after every earlier expansion pool.
   const useStudy=study.length>0&&!useAdded&&!useLatest&&!useExpedition&&(beat&15)===14;
   const useSurvey=survey.length>0&&!useAdded&&!useLatest&&!useExpedition&&!useStudy&&(beat&15)===9;
-  const pool=useSurvey?survey:useStudy?study:useExpedition?expedition:useLatest?latest:useAdded?added:old;
+  const useCanopy=canopy.length>0&&!useAdded&&!useLatest&&!useExpedition&&!useStudy&&!useSurvey&&(beat&15)===13;
+  const pool=useCanopy?canopy:useSurvey?survey:useStudy?study:useExpedition?expedition:useLatest?latest:useAdded?added:old;
   if(!pool.length)continue;
   const rawRank=site.x*31+site.z*53+c.day;
-  const rank=useSurvey?Math.floor(rawRank/16):useStudy?Math.floor(rawRank/16):useExpedition?Math.floor(rawRank/16):useLatest?Math.floor(rawRank/8):useAdded?Math.floor(rawRank/4):rawRank;
+  const rank=useCanopy?Math.floor(rawRank/16):useSurvey?Math.floor(rawRank/16):useStudy?Math.floor(rawRank/16):useExpedition?Math.floor(rawRank/16):useLatest?Math.floor(rawRank/8):useAdded?Math.floor(rawRank/4):rawRank;
   const index=((rank%pool.length)+pool.length)%pool.length;
   nearest={x:site.x,z:site.z,spotId:site.id,insect:pool[index],distance};
  }

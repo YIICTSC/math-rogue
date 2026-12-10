@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_EIGHT,islandWaveEightReadSubject} from './islandResidentWaveEight';
 import {ISLAND_RESIDENT_WAVE_SEVEN} from './islandResidentWaveSeven';
 import {ISLAND_RESIDENT_WAVE_SIX,islandWaveSixReadSubject} from './islandResidentWaveSix';
 import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
@@ -67,6 +68,14 @@ export const ISLAND_RESIDENT_VOICES:Readonly<Record<ResidentId,ConversationVoice
   makina:profile(1.47,2,0.69,"warm",0.71),
   shigure:profile(0.94,0,0.70,"calm",0.44),
   chidori:profile(1.76,1,1.22,"warm",0.68),
+  isana:profile(1.16,1,1.23,"smooth",0.63),
+  hiyori:profile(1.65,2,1.24,"warm",0.72),
+  nobara:profile(1.83,3,1.25,"bouncy",0.83),
+  susuki:profile(0.89,0,0.68,"calm",0.43),
+  tsukushi:profile(1.36,1,1.26,"warm",0.68),
+  hibiki:profile(1.89,2,1.27,"bouncy",0.88),
+  aoba:profile(0.93,3,0.67,"calm",0.35),
+  amane:profile(1.53,0,1.28,"smooth",0.77),
 };
 type Line=readonly [kana:string,english:string];
 /** Exact authored readings for Island's scripted lines. Never infer readings for unknown text. */
@@ -85,7 +94,7 @@ const lines=new Map<string,Line>([
  ['そろそろ家に帰るところだよ。また明日、お話ししようね。',['そろそろ いえに かえる ところだよ。また あした、おはなし しようね。','I’m heading home soon. Let’s talk again tomorrow.']],
  ['秋の島には、あたたかい色がいっぱいだね。',['あきの しまには、あたたかい いろが いっぱいだね。','The island is full of warm colors in autumn.']],
 ]);
-for(const npc of [...ISLAND_RESIDENT_WAVE_ONE,...ISLAND_RESIDENT_WAVE_TWO,...ISLAND_RESIDENT_WAVE_THREE,...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE,...ISLAND_RESIDENT_WAVE_SIX,...ISLAND_RESIDENT_WAVE_SEVEN]){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
+for(const npc of [...ISLAND_RESIDENT_WAVE_ONE,...ISLAND_RESIDENT_WAVE_TWO,...ISLAND_RESIDENT_WAVE_THREE,...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE,...ISLAND_RESIDENT_WAVE_SIX,...ISLAND_RESIDENT_WAVE_SEVEN,...ISLAND_RESIDENT_WAVE_EIGHT]){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
 export type IslandVoiceSpeaker={id:string;dialogue:string;activity?:ResidentActivityId;life?:Readonly<{seed:string;context:ResidentLifeContext}>};
 export function islandResidentVoiceLine(speaker:IslandVoiceSpeaker){
  if(!Object.hasOwn(ISLAND_RESIDENT_VOICES,speaker.id))return;
@@ -99,7 +108,7 @@ export function islandResidentVoiceLine(speaker:IslandVoiceSpeaker){
  if(line){
   // Scripted reading corrections are local to the authored text; keep the real orthography in captions.
   const commonReading=line[0].replace(/(はな|しょうてんで|いし|かいがら|あと|きょう|しまに|こかげ|いとまき|みちに|するとき|つち)は/g,'$1わ').replace(/を/g,'お');
-  const reading=ISLAND_RESIDENT_WAVE_SIX.some(npc=>npc.id===speaker.id)?islandWaveSixReadSubject(commonReading):commonReading;
+  const reading=ISLAND_RESIDENT_WAVE_EIGHT.some(npc=>npc.id===speaker.id)?islandWaveEightReadSubject(commonReading):ISLAND_RESIDENT_WAVE_SIX.some(npc=>npc.id===speaker.id)?islandWaveSixReadSubject(commonReading):commonReading;
   return {ja:speaker.dialogue,kana:line[0],reading,english:line[1],profile};
  }
 }

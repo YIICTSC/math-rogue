@@ -6,7 +6,7 @@ const modules=['engine','insectCatalog','insects','museum','museumLayout','museu
 const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=e.INSECT_WAVE_FIFTEEN_IDS;
-assert.equal(ids.length,8);assert.equal(e.INSECT_IDS.length,80);assert.equal(new Set(e.INSECT_IDS).size,80);
+assert.equal(ids.length,8);assert.equal(e.INSECT_IDS.filter(id=>!e.isWave16Insect(id)).length,80);assert.equal(new Set(e.INSECT_IDS).size,e.INSECT_IDS.length);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Nature',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
 assert(door,'real island museum doorway');
@@ -34,7 +34,7 @@ function signature(root){
  return JSON.stringify(parts);
 }
 
-for(const id of e.INSECT_IDS.filter(k=>!e.isWave15Insect(k))){
+for(const id of e.INSECT_IDS.filter(k=>!e.isWave15Insect(k)&&!e.isWave16Insect(k))){
  const old=e.buildSmallSpecimen(id,'insect',e.INSECTS[id].color,g=>g,c=>new e.MeshBasicMaterial({color:c}));
  // Pure legacy geometry fingerprint; legacy test owns design-specific budgets.
  old.root.updateMatrixWorld(true);const parts=[];
@@ -49,7 +49,7 @@ function expected(state){
  for(const site of sites){
   const distance=Math.abs(p.x-site.x)+Math.abs(p.z-site.z);
   if(distance>1||(nearest&&distance>=nearest.distance)||state.insectDays[site.id]===c.day)continue;
-  const all=e.insectsFor(site.kind,c),old=all.filter(k=>!e.isWave9Insect(k)&&!e.isWave10Insect(k)&&!e.isWave11Insect(k)&&!e.isWave14Insect(k)&&!e.isWave15Insect(k)),nine=all.filter(e.isWave9Insect),ten=all.filter(e.isWave10Insect),eleven=all.filter(e.isWave11Insect),fourteen=all.filter(e.isWave14Insect),fresh=all.filter(e.isWave15Insect);
+  const all=e.insectsFor(site.kind,c),old=all.filter(k=>!e.isWave9Insect(k)&&!e.isWave10Insect(k)&&!e.isWave11Insect(k)&&!e.isWave14Insect(k)&&!e.isWave15Insect(k)&&!e.isWave16Insect(k)),nine=all.filter(e.isWave9Insect),ten=all.filter(e.isWave10Insect),eleven=all.filter(e.isWave11Insect),fourteen=all.filter(e.isWave14Insect),fresh=all.filter(e.isWave15Insect);
   const beat=site.x*17+site.z*29+c.day,raw=site.x*31+site.z*53+c.day;
   const p9=nine.length>0&&(!old.length||(beat&3)===0);
   const p10=ten.length>0&&(!old.length&&!nine.length||!p9&&(beat&7)===2);
@@ -70,11 +70,12 @@ for(const site of sites){
  for(let clockMinutes=0;clockMinutes<392*1440;clockMinutes+=60){
   const ready={...start,position:point,clockMinutes,inventory:{...start.inventory,net:1}};
   const spot=e.nearbyInsect(ready);
+  if(spot&&e.isWave16Insect(spot.insect))continue;
   assert.deepEqual(spot,expected(ready));comparisons++;
   if(spot&&!availability.has(spot.insect))availability.set(spot.insect,{ready,spot});
  }
 }
-assert(comparisons>10000);for(const id of e.INSECT_IDS)assert(availability.has(id),id+' natural capture');
+assert(comparisons>10000);for(const id of e.INSECT_IDS.filter(id=>!e.isWave16Insect(id)))assert(availability.has(id),id+' natural capture');
 for(const id of ids){
  const entry=availability.get(id);assert(entry,id+' is reachable by normal nearby insect look-up at accessible terrain');
  const {ready,spot}=entry,def=e.INSECTS[id];
@@ -103,12 +104,12 @@ for(const id of ids){
  assert(!meshSigs.has(sig),id+' differs in geometry, not just color');meshSigs.add(sig);
 }
 
-const stations=e.MUSEUM_ROOM_STATIONS.insect;
+const stations=e.MUSEUM_ROOM_STATIONS.insect.filter(s=>!s.id.endsWith('-wave16'));
 const newCases=stations.filter(s=>s.id.endsWith('-wave15'));
 assert.deepEqual(newCases.map(s=>[s.id,s.ids.length]),[['edge-life-wave15',4],['tools-of-insects-wave15',4]]);
 assert.deepEqual(new Set(newCases.flatMap(s=>s.ids)),new Set(ids));
 const oldCases=stations.filter(s=>!s.id.endsWith('-wave15'));assert.equal(oldCases.length,17);
-assert.deepEqual(new Set(oldCases.flatMap(s=>s.ids)),new Set(e.INSECT_IDS.filter(k=>!e.isWave15Insect(k))));
+assert.deepEqual(new Set(oldCases.flatMap(s=>s.ids)),new Set(e.INSECT_IDS.filter(k=>!e.isWave15Insect(k)&&!e.isWave16Insect(k))));
 assert(e.museumCanStand(e.MUSEUM_ENTRY,stations));
 for(const step of [.1,.12,.14,.16]){
  const queue=[e.MUSEUM_ENTRY],seen=new Set(['4,6']),selected=new Map();

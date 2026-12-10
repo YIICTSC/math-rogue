@@ -22,7 +22,7 @@ import {BookOpen,Bug,Compass,Fish,Landmark,Search,Waves} from 'lucide-react';
 import type {FossilId} from './fossilCatalog';
 import {museumExhibits,museumHabitatExhibits} from './museum';
 import {MUSEUM_ENTRY,museumDistance,museumStep} from './museumLayout';
-import {EXHIBIT_INFO,MUSEUM_ROOMS,MUSEUM_ROOM_NAMES,MUSEUM_ROOM_STATIONS,type ExhibitId,type HallStation,type MuseumRoom} from './museumHabitatLayouts';
+import {EXHIBIT_INFO,MUSEUM_ROOMS,MUSEUM_ROOM_NAMES,MUSEUM_ROOM_STATIONS,type ExhibitId,type HallStation,type MuseumRoom,museumStationFacesPlayer,museumObservationDistance} from './museumHabitatLayouts';
 import {IslandFossilPreview} from './IslandFossilPreview';
 import {createIslandMuseum3d,createIslandMuseumRenderer} from './islandMuseum3d';
 import {stickMoveVector,limitMoveVector} from './freeMovement';
@@ -82,7 +82,7 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
  const liveKeeper=useRef(false);liveKeeper.current=keeperVisible;
  const feature=museumFeaturedRoom(day,guide);
  const donated=useMemo(()=>new Set(exhibits.filter(e=>e.donated).map(e=>e.id)),[exhibits]);
- const findNearby=(pos:IslandPoint)=>stations.filter(s=>s.ids.some(id=>donated.has(id))).slice().sort((a,b)=>museumDistance(a,pos)-museumDistance(b,pos)).find(s=>museumDistance(s,pos)<=(room==='fossil'?1.27:1.64));
+ const findNearby=(pos:IslandPoint)=>stations.filter(s=>museumStationFacesPlayer(s,pos)&&s.ids.some(id=>donated.has(id))).slice().sort((a,b)=>museumObservationDistance(a,pos)-museumObservationDistance(b,pos)).find(s=>museumObservationDistance(s,pos)<=(room==='fossil'?1.27:1.64));
  const nearby=findNearby(position);
  watchFocus.current=watch&&!study&&!renderFallback&&mode==='walk'?nearby??null:null;
  useEffect(()=>{if(study||renderFallback)setWatch(false);},[study,renderFallback]);

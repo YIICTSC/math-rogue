@@ -1,4 +1,4 @@
-import {FISH_CATALOG,FISH_IDS,isWave11Fish,isWave12Fish,type FishId,type Water} from './fishCatalog';
+import {FISH_CATALOG,FISH_IDS,isWave11Fish,isWave12Fish,isWave13Fish,type FishId,type Water} from './fishCatalog';
 import {getConditions,getIslandForState,getTile,type IslandConditions,type IslandPoint,type IslandState,type IslandWorld} from './engine';
 
 export interface FishingSpot extends IslandPoint {water:Water;habitat?:'pond'}
@@ -18,9 +18,9 @@ export const fishingSpot=(state:IslandState):FishingSpot|null=>{
  }
  return null;
 };
-export function fishInWater(water:Water,{season,hour,weather}:IslandConditions,habitat:'natural'|'pond'|'connected'='natural'):FishId[]{
+export function fishInWater(water:Water,{season,hour,weather}:IslandConditions,habitat:'natural'|'pond'|'connected'|'sheltered'='natural'):FishId[]{
  return FISH_IDS.filter(id=>{
-   const f=FISH_CATALOG[id];if(f.water!==water||isWave11Fish(id)!==(habitat==='pond')||isWave12Fish(id)!==(habitat==='connected'))return false;
+   const f=FISH_CATALOG[id];if(f.water!==water||isWave11Fish(id)!==(habitat==='pond')||isWave12Fish(id)!==(habitat==='connected')||isWave13Fish(id)!==(habitat==='sheltered'))return false;
    switch(f.rule){
     case 'always':return true;
     case 'warm':return season==='spring'||season==='summer';
@@ -39,15 +39,25 @@ export function connectedFishingWater(world:IslandWorld,spot:FishingSpot):boolea
  const neighbors=[[0,-1],[1,0],[0,1],[-1,0]].filter(([dx,dz])=>getTile(world,spot.x+dx,spot.z+dz)?.terrain===spot.water).length;
  return neighbors>=(spot.water==='river'?2:3);
 }
+// Edges of natural coves and quiet river ends. Do not reclassify the old
+// connected-water channel, and never use constructed pond overlays.
+export function shelteredFishingWater(world:IslandWorld,spot:FishingSpot):boolean{
+ return spot.habitat!=='pond'&&getTile(world,spot.x,spot.z)?.terrain===spot.water&&!connectedFishingWater(world,spot);
+}
 function unit(n:number){return Number.isFinite(n)?Math.max(0,Math.min(.999999,n)):0;}
 export function castLine(state:IslandState,now:number,waitRoll:number,speciesRoll:number):FishingCast|null{
  const spot=fishingSpot(state);
  if(!spot||!state.inventory.rod||!Number.isFinite(now))return null;
  const conditions=getConditions(state),wait=unit(waitRoll);
  const ordinary=fishInWater(spot.water,conditions,spot.habitat);
- // The top 7% of the existing independent wait rolls opens a small bonus
- // channel in connected water only. Outside it, the old draw is identical.
- const bonus=wait>=.93&&connectedFishingWater(getIslandForState(state),spot)?fishInWater(spot.water,conditions,'connected'):[];
+ // Only the top 7% of wait rolls can use either habitat bonus.
+ // The two habitats are disjoint; connected draws keep the old pool.
+ let bonus:FishId[]=[];
+ if(wait>=.93&&spot.habitat!=='pond'){
+  const world=getIslandForState(state);
+  if(connectedFishingWater(world,spot))bonus=fishInWater(spot.water,conditions,'connected');
+  else if(shelteredFishingWater(world,spot))bonus=fishInWater(spot.water,conditions,'sheltered');
+ }
  const pool=bonus.length?bonus:ordinary;
  if(!pool.length)return null;
  const fish=pool[Math.floor(unit(speciesRoll)*pool.length)];

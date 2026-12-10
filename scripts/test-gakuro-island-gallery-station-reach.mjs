@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 const source=await build({stdin:{contents:`
- export {MUSEUM_ROOM_STATIONS,EXHIBIT_INFO} from './src/mini-games/gakuro-island/museumHabitatLayouts';
+ export {MUSEUM_ROOM_STATIONS,EXHIBIT_INFO,museumStationFacesPlayer,museumObservationDistance} from './src/mini-games/gakuro-island/museumHabitatLayouts';
  export {museumCanStand,museumStep,MUSEUM_ENTRY} from './src/mini-games/gakuro-island/museumLayout';
  export { FISH_IDS } from './src/mini-games/gakuro-island/fishCatalog';
  export { INSECT_IDS } from './src/mini-games/gakuro-island/insectCatalog';
  export { SEA_IDS } from './src/mini-games/gakuro-island/seaCatalog';
  export { FOSSIL_CATALOG } from './src/mini-games/gakuro-island/fossilCatalog';
 `,resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
-const {MUSEUM_ROOM_STATIONS,EXHIBIT_INFO,museumCanStand,museumStep,MUSEUM_ENTRY,FISH_IDS,INSECT_IDS,SEA_IDS,FOSSIL_CATALOG}=await import('data:text/javascript;base64,'+Buffer.from(source.outputFiles[0].text).toString('base64'));
+const {MUSEUM_ROOM_STATIONS,EXHIBIT_INFO,museumStationFacesPlayer,museumObservationDistance,museumCanStand,museumStep,MUSEUM_ENTRY,FISH_IDS,INSECT_IDS,SEA_IDS,FOSSIL_CATALOG}=await import('data:text/javascript;base64,'+Buffer.from(source.outputFiles[0].text).toString('base64'));
 const catalog={fossil:Object.keys(FOSSIL_CATALOG),fish:FISH_IDS,insect:INSECT_IDS,sea:SEA_IDS};
 const quantum=20,links=[[1,0],[-1,0],[0,1],[0,-1]];
 const encode=(x,z)=>x+z*256;
@@ -26,7 +26,8 @@ for(const [room,stations] of Object.entries(MUSEUM_ROOM_STATIONS)){
   const [x,z]=queue[k],p={x:x/quantum,z:z/quantum};
   let closest,dmin=radius;
   for(const station of stations){
-   const d=Math.hypot(p.x-station.x,p.z-station.z);
+   if(!museumStationFacesPlayer(station,p))continue;
+   const d=museumObservationDistance(station,p);
    if(d<dmin){dmin=d;closest=station;}
   }
   if(closest) approach.set(closest.id,(approach.get(closest.id)??0)+1);

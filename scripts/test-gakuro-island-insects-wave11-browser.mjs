@@ -6,7 +6,7 @@ import {chromium} from 'playwright';
 import {createServer} from 'vite';
 import {walkToIslandFacility} from './fixtures/island-civic-walk.mjs';
 
-const latest=process.env.ISLAND_INSECT_WAVE==='14';
+const latest=['14','15','16'].includes(process.env.ISLAND_INSECT_WAVE??'');
 const output=process.env.QA_OUTPUT?resolve(process.env.QA_OUTPUT):await mkdtemp(join(tmpdir(),'island-insect-wave11-'));
 await mkdir(output,{recursive:true});
 const vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',

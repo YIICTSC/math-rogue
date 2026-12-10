@@ -10,8 +10,8 @@ for(const [room,ids] of Object.entries(expected)){
  assert.deepEqual([...all].sort(),[...ids].sort(),room+' maps each specimen to one exhibit');
  const starts=[m.MUSEUM_ENTRY],seen=new Set(['4,6']),selectable=new Set();
  for(const p of starts){
-  const candidates=[...stations].sort((a,b)=>m.museumDistance(a,p)-m.museumDistance(b,p));
-  const first=candidates.find(s=>m.museumDistance(s,p)<=(room==='fossil'?1.27:1.64));
+  const candidates=stations.filter(s=>m.museumStationFacesPlayer(s,p)).sort((a,b)=>m.museumObservationDistance(a,p)-m.museumObservationDistance(b,p));
+  const first=candidates.find(s=>m.museumObservationDistance(s,p)<=(room==='fossil'?1.27:1.64));
   if(first)selectable.add(first.id);
   for(const [dx,dz] of [[.1,0],[-.1,0],[0,.1],[0,-.1]]){
    const n=m.museumStep(p,dx,dz,stations);

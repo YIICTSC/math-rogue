@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 const {outputFiles:[module]}=await build({stdin:{contents:[
- 'islandOutdoorThemeCatalog','islandOutdoorThemeWaveFour','islandOutdoorThemeWaveFive','islandOutdoorTopology','islandOutdoorVisual','islandOutdoorEdit','engine'
+ 'islandOutdoorThemeCatalog','islandOutdoorThemeWaveFour','islandOutdoorThemeWaveFive','islandOutdoorThemeWaveSix','islandOutdoorTopology','islandOutdoorHistory','islandOutdoorVisual','islandOutdoorEdit','engine'
 ].map(name=>`export * from './src/mini-games/gakuro-island/${name}';`).join('\n'),resolveDir:process.cwd()},
  bundle:true,write:false,platform:'node',format:'esm'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(module.text).toString('base64'));
-assert.equal(m.OUTDOOR_THEME_IDS.length,46);
-assert.equal(Object.keys(m.OUTDOOR_FIXTURE_COSTS).length,51);
+assert.equal(m.OUTDOOR_THEME_IDS.length,58);
+assert.equal(Object.keys(m.OUTDOOR_FIXTURE_COSTS).length,63);
 const silhouettes=new Set();
 for(const id of m.OUTDOOR_THEME_IDS){
  const row=m.OUTDOOR_THEME_FIXTURES[id];assert(m.isIslandOutdoorFixtureId(id));
@@ -25,13 +25,16 @@ for(const id of m.OUTDOOR_THEME_IDS){
  m.drawOutdoorFixture2d({save(){},translate(){},rotate(){},scale(){},restore(){},fillRect(){paints++;}},fixture,0,0,20,false);
  assert.equal(paints,row.boxes.length,id+' fallback has its own authored layers');
 }
-assert.equal(silhouettes.size,46,'Not color swaps');
-console.log('PASS 46 unique outdoor meshes and 2D layer sets, every part bounded to its existing collision tile');
+assert.equal(silhouettes.size,58,'Not color swaps');
+console.log('PASS 58 unique outdoor meshes and 2D layer sets, every part bounded to its existing collision tile');
 const waveThree=['shore-sail-sculpture','fairground-teacup-statue','schoolyard-chalkboard','field-straw-scarecrow','garden-arch-stone-lantern','ridge-weather-monitor'];
 const waveFour=Object.keys(m.OUTDOOR_THEME_WAVE_FOUR),waveFive=Object.keys(m.OUTDOOR_THEME_WAVE_FIVE);
 assert.equal(waveFour.length,8);
-assert.equal(waveFive.length,12);
-for(const lang of [0,1,2])assert.equal(new Set(waveFive.map(id=>m.OUTDOOR_THEME_FIXTURES[id].name[lang])).size,12);
+const waveSix=Object.keys(m.OUTDOOR_THEME_WAVE_SIX);
+for(const release of [waveFive,waveSix]){
+ assert.equal(release.length,12);
+ for(const lang of [0,1,2])assert.equal(new Set(release.map(id=>m.OUTDOOR_THEME_FIXTURES[id].name[lang])).size,12);
+}
 const key=p=>p.x+','+p.z;
 const rowAt=(state,p)=>state.outdoorFixtures?.find(f=>key(f)===key(p));
 const apply=m.applyIslandOutdoorEdit;
@@ -54,7 +57,7 @@ const oldFixture=legal(bank,'low-fence');
 const oldSave=m.readIslandSave(m.writeIslandSave(oldFixture.placed.state));
 const preserved=rowAt(oldSave,oldFixture.p);
 assert.equal(preserved.fixture,'low-fence');
-for(const release of [waveThree,waveFour,waveFive.slice(0,11),waveFive.slice(11)]){
+for(const release of [waveThree,waveFour,waveFive.slice(0,11),waveFive.slice(11),waveSix.slice(0,11),waveSix.slice(11)]){
 let running=oldSave;
 for(const id of release){
  const {at,placed,action,p}=legal(running,id),cost=m.OUTDOOR_FIXTURE_COSTS[id];
@@ -65,8 +68,34 @@ for(const id of release){
  assert.equal(m.canStepIslandSurface(placed.state,at.position,p),false,id+' collision stays on the placed tile');
  assert.strictEqual(m.movePlayer(placed.state,delta.x,delta.z),placed.state);
  assert(m.wouldPreserveIslandOutdoorFixtures(placed.state),id+' placement keeps routes valid');
- const rejected=apply({...at,inventory:{...at.inventory,wood:0,stone:0}},action);
+ const poor={...at,inventory:{...at.inventory,wood:0,stone:0}},rejected=apply(poor,action);
  assert.equal(rejected.code,'need-material');
+ assert.strictEqual(rejected.state,poor);
+ if(waveSix.includes(id)){
+  const prior=m.createIslandOutdoorHistory();
+  const receipt=m.editIslandOutdoor(at,prior,action);
+  assert.equal(receipt.code,'placed');
+  assert.deepEqual(receipt.state,placed.state);
+  const entry=receipt.history.past[0];
+  assert.deepEqual(entry.paid,{...cost,energy:m.ISLAND_OUTDOOR_EDIT_ENERGY});
+  assert(Object.isFrozen(entry)&&Object.isFrozen(entry.paid),'confirmed charge is immutable');
+  assert.equal(m.editIslandOutdoor(poor,prior,action).history,prior);
+  if(id===waveSix[0]||id===waveSix.at(-1)){
+   const undone=m.undoIslandOutdoor(receipt.state,receipt.history);
+   assert.equal(undone.code,'undone');
+   assert.deepEqual(undone.state.inventory,at.inventory);
+   assert.equal(undone.state.energy,at.energy);
+   const replay=m.redoIslandOutdoor(undone.state,undone.history);
+   assert.equal(replay.code,'redone');
+   assert.deepEqual(replay.state.inventory,placed.state.inventory);
+   assert.equal(replay.state.energy,placed.state.energy);
+   assert.deepEqual(rowAt(replay.state,p),rowAt(placed.state,p));
+   const empty={...undone.state,inventory:{...undone.state.inventory,wood:0,stone:0}};
+   const cannotReplay=m.redoIslandOutdoor(empty,undone.history);
+   assert.equal(cannotReplay.code,'need-material');assert.equal(cannotReplay.state,empty);
+   assert.equal(cannotReplay.history,undone.history);
+  }
+ }
  const rotated=apply(placed.state,{kind:'rotate',point:p});
  assert.equal(rotated.code,'rotated');
  assert.equal(rotated.state.energy,placed.state.energy-m.ISLAND_OUTDOOR_EDIT_ENERGY);
@@ -92,4 +121,4 @@ const corridorContext={base:corridor,walk:corridor,protectedKeys:new Set(['4,2']
 assert.equal(m.islandOutdoorSiteIssue(corridorContext,{x:3,z:2},[],{x:2,z:2}),'would-block');
 assert.equal(m.islandOutdoorSiteIssue(corridorContext,{x:4,z:2},[],{x:3,z:2}),'occupied');
 assert.equal(m.islandOutdoorSiteIssue(corridorContext,{x:5,z:2},[],{x:4,z:2}),null);
-console.log('PASS six-, eight- and twelve-piece waves (with twelve-slot cap intact): material cost, placement, one-tile collision, route protection, rotation and reload; legacy fence retained');
+console.log('PASS six-, eight- and both twelve-piece waves (with twelve-slot cap and recorded receipts intact): material cost, placement, one-tile collision, route protection, rotation and reload; legacy fence retained');

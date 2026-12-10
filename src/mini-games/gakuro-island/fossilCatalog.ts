@@ -49,6 +49,12 @@ export const FOSSIL_CATALOG={
   'fossil-cooksonia':{names:['クックソニアの化石','Cooksonia fossil','クックソニアの かせき'],price:106,color:'#8b714b'},
   'fossil-turtle-shell-seam':{names:['古代のカメの甲羅の化石','Fossil turtle shell fragment','こだいの カメの こうらの かせき'],price:117,color:'#b69b74'},
   'fossil-pterosaur-wing-digit':{names:['翼竜の翼の指の化石','Pterosaur wing-finger fossil','よくりゅうの つばさの ゆびの かせき'],price:149,color:'#d2b68a'},
+  'fossil-chiton-valves':{names:['ヒザラガイの八枚の殻','Eight-plate chiton fossil','ヒザラガイの 8まいの から'],price:105,color:'#b98b5b'},
+  'fossil-horseshoe-crab':{names:['古代のカブトガニの化石','Mesolimulus fossil','こだいの カブトガニの かせき'],price:135,color:'#a17e60'},
+  'fossil-leaf-mine':{names:['葉の中の虫の通り道の化石','Fossil leaf mine','はの なかの むしの とおりみちの かせき'],price:111,color:'#b38e5c'},
+  'fossil-edrioasteroid':{names:['エドリオアステロイドの化石','Edrioasteroid fossil','エドリオアステロイドの かせき'],price:122,color:'#c5a181'},
+  'fossil-scolecodont':{names:['海のゴカイのあごの化石','Scolecodont jaw model','うみの ゴカイの あごの かせき'],price:116,color:'#7e5b47'},
+  'fossil-charophyte-gyrogonite':{names:['シャジクモ類のらせん化石','Charophyte gyrogonite model','シャジクモの なかまの らせんの かせき'],price:118,color:'#c7b78e'},
 } as const;
 export type FossilId=keyof typeof FOSSIL_CATALOG;
 export const FOSSIL_IDS=Object.keys(FOSSIL_CATALOG) as FossilId[];
@@ -62,3 +68,5 @@ export const FOSSIL_WAVE_TEN_IDS=['fossil-graptolite','fossil-scaphopod','fossil
 export type FossilWaveTenId=typeof FOSSIL_WAVE_TEN_IDS[number];
 export const FOSSIL_WAVE_ELEVEN_IDS=['fossil-hyolith','fossil-glass-sponge','fossil-placoderm-shield','fossil-cooksonia','fossil-turtle-shell-seam','fossil-pterosaur-wing-digit'] as const satisfies readonly FossilId[];
 export type FossilWaveElevenId=typeof FOSSIL_WAVE_ELEVEN_IDS[number];
+export const FOSSIL_WAVE_TWELVE_IDS=['fossil-chiton-valves','fossil-horseshoe-crab','fossil-leaf-mine','fossil-edrioasteroid','fossil-scolecodont','fossil-charophyte-gyrogonite'] as const satisfies readonly FossilId[];
+export type FossilWaveTwelveId=typeof FOSSIL_WAVE_TWELVE_IDS[number];

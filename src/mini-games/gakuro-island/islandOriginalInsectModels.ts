@@ -718,6 +718,83 @@ export function buildOriginalInsect(id:OriginalInsectId,color:string,own:(g:T.Bu
    chain('#6c514a',.003,[i*.011,.059,-.084],[i*.030,.070,-.107],[i*.046,.062,-.124]);
   }
   legs(.060,.041);
+ }else if(id==='islandBackswimmer'){
+  // A pale underside sits uppermost; broad paddle fringes sweep out on either side.
+  ball(color,[0,.057,.023],[.044,.032,.084]);ball('#c4b59c',[0,.077,.019],[.031,.018,.067]);
+  head('#7e6658',-.063,.030,.054);
+  for(const i of [-1,1]){
+   chain('#584f55',.005,[i*.025,.060,.020],[i*.076,.060,.053],[i*.117,.047,.080]);
+   for(let j=0;j<5;j++)chain('#9b8468',.002,[i*(.080+j*.009),.050,.053+j*.006],[i*(.085+j*.011),.047,.031+j*.004]);
+   for(let j=0;j<2;j++)chain('#8c7964',.004,[i*.018,.050,-.034+j*.025],[i*.050,.026,-.046+j*.028],[i*.068,.016,-.058+j*.030]);
+  }
+ }else if(id==='islandScavengerLarva'){
+  // Tapered ring segments ending in a noticeably broad jaw-bearing head.
+  for(let j=0;j<8;j++){
+   const w=.031-j*.0017;
+   ball(j%2?color:'#856651',[0,.042,.005+j*.018],[w,.024-j*.0016,.023]);
+   if(j<3)for(const i of [-1,1])chain('#765e50',.004,[i*.019,.035,.003+j*.028],[i*.045,.024,-.012+j*.026],[i*.052,.011,-.018+j*.028]);
+  }
+  head('#745444',-.040,.035,.049);
+  for(const i of [-1,1])chain('#6a5046',.008,[i*.019,.047,-.064],[i*.038,.051,-.088],[i*.030,.045,-.113],[i*.012,.041,-.121]);
+ }else if(id==='islandWinglessRoach'){
+  // Broad adult with a rounded pronotum and visible armor plates instead of wings.
+  ball(color,[0,.047,-.032],[.051,.028,.056]);head('#523f42',-.067,.026,.039);
+  const rim=ball('#86695a',[0,.067,-.030],[.050,.013,.045]);rim.rotation.x=.18;
+  for(let j=0;j<6;j++){const w=.052-Math.abs(j-2)*.006;ball(j%2?'#78594a':'#654c47',[0,.044,.012+j*.022],[w,.027,.025]);}
+  legs(.074,.043);
+  for(const i of [-1,1])chain('#7f6359',.003,[i*.019,.057,-.088],[i*.054,.072,-.109],[i*.087,.077,-.145]);
+ }else if(id==='islandGrassSkipper'){
+  // The two rooflike forewings retain a halfway-up rest angle.
+  ball('#826754',[0,.059,.028],[.023,.019,.072]);head('#655553',-.060,.025,.061);
+  for(const i of [-1,1]){
+   const f=wing(i,-.010,color,[[.008,.014],[.067,.005],[.115,-.053],[.096,-.064],[.045,-.037],[.011,-.006]]);
+   f.rotation.z=i*.65;
+   const h=wing(i,.013,'#8a715e',[[.006,.009],[.057,.020],[.085,-.012],[.066,-.060],[.039,-.061],[.010,-.030]]);
+   for(let j=0;j<3;j++)ball('#e6d5ae',[i*(.027+j*.014),.008,.024+j*.008],[.006,.003,.008],h);
+   chain('#655653',.003,[i*.010,.080,-.080],[i*.028,.099,-.103],[i*.046,.094,-.120]);
+   ball('#796657',[i*.046,.094,-.120],[.006,.005,.006]);
+  }
+ }else if(id==='islandStripedBlister'){
+  // Slim neck and long stripe-bearing elytra keep it visually far from the oil beetle.
+  head('#9f805b',-.091,.032,.064);ball('#6a5042',[0,.063,-.052],[.021,.022,.036]);
+  ball(color,[0,.054,.043],[.031,.026,.098]);
+  for(const i of [-1,1]){
+   ball('#745749',[i*.013,.062,.045],[.017,.020,.098]);
+   chain('#c09968',.003,[i*.019,.079,-.034],[i*.019,.081,.029],[i*.018,.078,.095],[i*.015,.066,.125]);
+   chain('#7b624e',.003,[i*.015,.073,-.107],[i*.038,.087,-.130],[i*.056,.091,-.154]);
+  }
+  legs(.065,.048);
+ }else if(id==='islandCruciferBug'){
+  const outline=new T.Shape();outline.moveTo(0,-.067);outline.lineTo(.041,-.039);outline.lineTo(.042,.041);outline.lineTo(.024,.071);outline.lineTo(-.024,.071);outline.lineTo(-.042,.041);outline.lineTo(-.041,-.039);outline.closePath();
+  const cover=mesh(own(new T.ExtrudeGeometry(outline,{depth:.012,steps:1,bevelEnabled:true,bevelThickness:.006,bevelSize:.004,bevelSegments:1})),color,[0,.058,.034],[1,1,1]);cover.rotation.x=Math.PI/2;
+  head('#926459',-.048,.024,.058);
+  for(const i of [-1,1]){
+   chain('#4f4246',.006,[i*.025,.061,.010],[0,.065,.041],[-i*.022,.063,.072]);
+   chain('#7a5651',.003,[i*.009,.069,-.064],[i*.024,.084,-.094],[i*.044,.082,-.116]);
+  }
+  legs(.058,.039);
+ }else if(id==='islandFeatherwing'){
+  ball('#7b6559',[0,.044,.033],[.027,.023,.056]);head(color,-.041,.023,.046);
+  for(const i of [-1,1]){
+   ball('#846f5c',[i*.017,.058,.028],[.016,.016,.042]);
+   const w=wing(i,-.012,'#ac9680',[[.011,.006],[.053,-.011],[.100,-.029],[.105,-.045],[.064,-.037],[.015,-.015]]);
+   for(let j=0;j<7;j++){
+    const x=.042+j*.009,z=.011+j*.0045;
+    beam('#b7a082',[i*x,.007,z],[i*(x+.008),.007,z+.023],.0016,w);
+   }
+   chain('#7e6d65',.003,[i*.012,.058,-.058],[i*.028,.075,-.083],[i*.038,.071,-.106]);
+  }
+  legs(.057,.041);
+ }else if(id==='islandSapBeetle'){
+  ball('#725656',[0,.044,.035],[.046,.027,.077]);head('#51454b',-.057,.026,.052);
+  for(const i of [-1,1]){
+   ball(color,[i*.018,.059,.019],[.024,.025,.056]);
+   for(let j=0;j<2;j++)ball('#d1a37d',[i*(.025+j*.004),.079-j*.006,.013+j*.030],[.009,.004,.011]);
+   for(let j=0;j<3;j++)chain('#6b5154',.005,[i*.022,.045,-.031+j*.029],[i*.048,.029,-.040+j*.034],[i*.060,.012,-.028+j*.043]);
+   chain('#69585b',.003,[i*.011,.064,-.081],[i*.026,.070,-.096],[i*.038,.069,-.115]);
+   ball('#80686a',[i*.038,.069,-.115],[.006,.005,.006]);
+  }
+  for(let j=0;j<3;j++)ball('#826963',[0,.043,.074+j*.010],[.033-j*.006,.011,.014]);
  }
  return {root,wings,tail:undefined,fronds};
 }

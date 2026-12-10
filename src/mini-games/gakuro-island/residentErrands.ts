@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_EIGHT} from './islandResidentWaveEight';
 import {ISLAND_RESIDENT_WAVE_SEVEN} from './islandResidentWaveSeven';
 import {ISLAND_RESIDENT_WAVE_SIX} from './islandResidentWaveSix';
 import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
@@ -10,7 +11,7 @@ import {residentLifeContext} from './residentLifeContext';
 import {getResidentActivity,selectResidentActivity,type ResidentActivityId} from './residentErrandRecords';
 export type {ResidentErrandRecord} from './residentErrandRecords';
 
-const PERSONAL_ACTIVITIES=new Map<string,(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE|typeof ISLAND_RESIDENT_WAVE_SIX|typeof ISLAND_RESIDENT_WAVE_SEVEN)[number]['activity']>([...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE,...ISLAND_RESIDENT_WAVE_SIX,...ISLAND_RESIDENT_WAVE_SEVEN].map(npc=>[npc.id,npc.activity]));
+const PERSONAL_ACTIVITIES=new Map<string,(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE|typeof ISLAND_RESIDENT_WAVE_SIX|typeof ISLAND_RESIDENT_WAVE_SEVEN|typeof ISLAND_RESIDENT_WAVE_EIGHT)[number]['activity']>([...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE,...ISLAND_RESIDENT_WAVE_SIX,...ISLAND_RESIDENT_WAVE_SEVEN,...ISLAND_RESIDENT_WAVE_EIGHT].map(npc=>[npc.id,npc.activity]));
 const ERRAND_ITEMS={
   komugi:['flower','wood','shell'],
   yuzuha:['wood','flower','stone'],
@@ -65,6 +66,14 @@ const ERRAND_ITEMS={
   makina:ISLAND_RESIDENT_WAVE_SEVEN[5].requests,
   shigure:ISLAND_RESIDENT_WAVE_SEVEN[6].requests,
   chidori:ISLAND_RESIDENT_WAVE_SEVEN[7].requests,
+  isana:ISLAND_RESIDENT_WAVE_EIGHT[0].requests,
+  hiyori:ISLAND_RESIDENT_WAVE_EIGHT[1].requests,
+  nobara:ISLAND_RESIDENT_WAVE_EIGHT[2].requests,
+  susuki:ISLAND_RESIDENT_WAVE_EIGHT[3].requests,
+  tsukushi:ISLAND_RESIDENT_WAVE_EIGHT[4].requests,
+  hibiki:ISLAND_RESIDENT_WAVE_EIGHT[5].requests,
+  aoba:ISLAND_RESIDENT_WAVE_EIGHT[6].requests,
+  amane:ISLAND_RESIDENT_WAVE_EIGHT[7].requests,
 } as const;
 export type ErrandItem=(typeof ERRAND_ITEMS)[ResidentId][number];
 export interface ResidentErrand {

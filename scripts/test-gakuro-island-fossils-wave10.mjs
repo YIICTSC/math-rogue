@@ -80,13 +80,14 @@ for(let day=0;day<150;day++){
   assert.equal(identified.fossil,pre.fossilQueue[0]);
   const id=identified.fossil,key=base.seed+':fossil:'+e.getConditions(state).day+':'+site.id;
   if(hash(key+':layer')%7===0){assert(additions.includes(id));newRolls++;}
-  else if(e.FOSSIL_WAVE_ELEVEN_IDS?.includes(id)){assert.equal(hash(key+':stratum-eleven')%8,0);}
+  else if(e.FOSSIL_WAVE_ELEVEN_IDS.includes(id)){assert.equal(hash(key+':stratum-eleven')%8,0);}
+  else if(e.FOSSIL_WAVE_TWELVE_IDS.includes(id)){assert.equal(hash(key+':stratum-twelve')%9,0);}
   else{assert.equal(id,legacy[hash(key)%legacy.length]);originalRolls++;}
   if(additions.includes(id)&&!avail.has(id))avail.set(id,{identified,pre});
   state=identified.state;
  }
 }
-assert(originalRolls>290&&newRolls>30&&newRolls<100);
+assert(originalRolls>265&&newRolls>30&&newRolls<100);
 const signatures=new Set();
 let bytes=0;
 for(const id of additions){

@@ -28,8 +28,28 @@ try{
   const calls=Number(await p.locator('.gi-scene-host').getAttribute('data-island-draw-calls'));
   assert(calls>6&&calls<60,'Batch render stays well below 60 calls for the complete island');
   assert(await p.locator('.gi-scene-name[data-actor=player]').isVisible());
+  const peakAt=async name=>{
+    const measured=await p.evaluate(async()=>{
+      const samples=[];
+      for(let n=0;n<24;n++){
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        const count=Number(document.querySelector('.gi-scene-host')?.getAttribute('data-island-draw-calls'));
+        if(count>6)samples.push(count);
+      }
+      return samples;
+    });
+    assert(measured.length>=20,name+' renders continuously');
+    const peak=Math.max(...measured);
+    assert(peak<60,name+' expected drawn scene below 60 calls, got '+peak);
+    return peak;
+  };
   const expectedResidents=Number(await p.locator('main[data-expected-resident-count]').getAttribute('data-expected-resident-count'));
   assert(expectedResidents>=8,'The fixture retains the original residents');
+  const enforceRoster=Number(process.env.ISLAND_SCENE_ROSTER)||0,peaks={};
+  if(enforceRoster){
+    assert(expectedResidents>=enforceRoster,'Full current roster is loaded, not just a starter set');
+    peaks.desktop=await peakAt('desktop');
+  }
   assert.equal(await p.locator('.gi-scene-name[data-actor=resident]').count(),expectedResidents,'Every resident supplied by the engine has a rendered label');
   for(const [id,kind] of [['shizuku','otter'],['natsume','squirrel'],['kokage','owl'],['azuki','hedgehog']])assert.equal(await p.locator('[data-island-resident-actor='+id+']').getAttribute('data-island-resident-kind'),kind);
   await p.screenshot({path:join(out,'plaza-desktop.png')});
@@ -51,12 +71,19 @@ try{
   const bounds=await canvas.boundingBox();
   assert(bounds.width===390&&bounds.height===780,'Canvas responds to portrait resize');
   await p.screenshot({path:join(out,'home-portrait.png')});
+  if(enforceRoster)peaks.portrait=await peakAt('portrait');
   await p.getByRole('button',{name:'Weather'}).click();
   await p.waitForTimeout(850);
   await p.screenshot({path:join(out,'rain-portrait.png')});
+  if(enforceRoster)peaks.rain=await peakAt('portrait rain');
   await p.getByRole('button',{name:'Quality'}).click();
   await p.locator('.gi-scene-host[data-island-draw-calls]').waitFor();
   assert(await canvas.isVisible());
+  if(enforceRoster){
+    assert.equal(await p.locator('.gi-scene-name[data-actor=resident]').count(),expectedResidents);
+    peaks.lowRain=await peakAt('portrait low-quality rain');
+    console.log('PASS full roster '+expectedResidents+' warmed draw calls '+JSON.stringify(peaks));
+  }
   await p.getByRole('button',{name:'Toggle'}).click();
   assert.equal(await canvas.count(),0,'Canvas detaches on unmount');
   await p.getByRole('button',{name:'Toggle'}).click();

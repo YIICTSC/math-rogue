@@ -12,6 +12,7 @@ const ROADMAP:readonly Cohort[]=[
   [90,'iroha','uzune'],[105,'minamo','ibuki'],[123,'kasane','tsuzura'],[145,'tsunogi','mashiro'],
   [170,'ayame','kaede'],[196,'oribe','miharu'],[224,'nagiha','hirune'],[255,'asabo','tomoru'],
   [283,'chisato','fuuta'],[315,'itsuha','kureha'],[350,'naoru','makina'],[386,'shigure','chidori'],
+  [405,'isana','hiyori'],[425,'nobara','susuki'],[445,'tsukushi','hibiki'],[470,'aoba','amane'],
 ];
 const MIGRATED_ROADMAP:readonly Cohort[]=[
   [2,'akane','rakka'],[4,'kirari','kohaku'],[7,'tsubame','sumire'],
@@ -19,6 +20,7 @@ const MIGRATED_ROADMAP:readonly Cohort[]=[
   [34,'iroha','uzune'],[44,'minamo','ibuki'],[56,'kasane','tsuzura'],[70,'tsunogi','mashiro'],
   [85,'ayame','kaede'],[102,'oribe','miharu'],[120,'nagiha','hirune'],[142,'asabo','tomoru'],
   [164,'chisato','fuuta'],[187,'itsuha','kureha'],[212,'naoru','makina'],[240,'shigure','chidori'],
+  [260,'isana','hiyori'],[280,'nobara','susuki'],[300,'tsukushi','hibiki'],[325,'aoba','amane'],
 ];
 const LEGACY_IDS=[
   ...STARTERS,'kokage','azuki','takumi','mizuame','komore','chokora','sango','kinari','suzuna','tsumugi',
