@@ -88,7 +88,7 @@ try{
   }
  }
  async function openTray(capture=false){
-  await walk(wave==='10'?[[3.23,5.92]]:[[3.92,5.26]]);
+  await walk(wave==='10'?[[3.78,6.00]]:[[3.92,5.26]]);
   if(capture)await page.screenshot({path:join(output,'wave'+wave+'-fossil-actual-two-tier-tray.png')});
   await inspect().click({noWaitAfter:true});
   const buttons=hall.locator('button[data-museum-fossil-choice]');
