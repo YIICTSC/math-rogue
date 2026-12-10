@@ -41,3 +41,17 @@
 ## Development Wave 5
 
 This branch adds fifteen distinctly shaped, playable indoor furnishings in harbor, farmhouse, classroom and antique styles, for **63 placeable indoor items**. It also adds six permanent residents, for **22 residents**. The new residents have distinct models, schedules, preferences, greetings, voice settings and valid conversation, errand and mailbox routes. The previous IDs and prices are preserved. These counts are development inventory totals, not a statement that the release is public. Neither palette variants nor event visitors are included.
+
+## 素材第6弾（開発中）
+
+| 分野 | 今回の追加 | 統合候補の合計 |
+|---|---:|---:|
+| 室内家具 | 15 | 78 / 1,000 |
+| 壁紙 | 8 | 36 / 100 |
+| 床材 | 8 | 36 / 100 |
+| 魚 | 8 | 22 / 100 |
+| 昆虫 | 8 | 24 / 100 |
+| 植物 | 8 | 36 / 80 |
+| 化石 | 6 | 19 / 80 |
+
+公開版の数ではない。入手・設置・鑑賞・セーブ互換を新規素材の集計条件とする。屋外装飾、衣装、楽器、料理、常設住人はこの弾で増やさない。識別できない色違いは含めていない。博物館は新しい魚の水槽、昆虫の資料カード、化石の展示位置を別々に追加し、既存の標本ID・化石の展示位置を保持する。

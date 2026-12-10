@@ -6,6 +6,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {assetUrl} from '../../utils/assetPaths';
 import {buildSmallSpecimen} from './museumHabitatModels';
+import {isOriginalFish} from './fishCatalog';
 import {EXHIBIT_INFO,type ExhibitId,type MuseumRoom} from './museumHabitatLayouts';
 
 export const fossilModelPath=(id:string)=>assetUrl('models/gakuro-island/fossils/'+id+'.glb');
@@ -74,6 +75,8 @@ export function IslandFossilPreview({model,label,table=false,habitat,observe,pla
          const prior=materials.get(c);if(prior)return prior;
          const m=new T.MeshStandardMaterial({color:c,roughness:.85});materials.set(c,m);return m;
        }).root;
+       // The swim meshes face +X; viewer angles assume the face is +Z.
+       if(habitat==='fish'&&isOriginalFish(id))specimen.rotation.y=-Math.PI/2;
        specimen.traverse(o=>{if(o instanceof T.Mesh)unused.delete(o.geometry);});
        for(const geo of unused)geo.dispose();
        roots.push(specimen);

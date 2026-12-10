@@ -7,8 +7,8 @@ const modules=['engine','fossils','fossilCatalog','museum','museumLayout','museu
 const b=await build({stdin:{contents:modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].contents).toString('base64'));
 const originals=['fossil-ammonite','fossil-trilobite','fossil-shark-tooth','fossil-fern-imprint','fossil-vertebra'];
-const additions=e.FOSSIL_IDS.filter(id=>!originals.includes(id));
-assert.equal(additions.length,8);assert.equal(e.FOSSIL_IDS.length,13);
+const additions=['fossil-belemnite','fossil-crinoid','fossil-coral','fossil-mammoth-molar','fossil-dinosaur-track','fossil-bivalve','fossil-fish-imprint','fossil-ginkgo'];
+assert.deepEqual(e.FOSSIL_IDS.slice(0,13),[...originals,...additions]);
 assert.deepEqual(e.MUSEUM_SLOTS.slice(0,5),originals.map((id,i)=>({id,x:[1,3,5,7,4][i],z:i===4?4:2})));
 const queue=[e.MUSEUM_ENTRY],visited=new Set();
 const dirs=[[.15,0],[-.15,0],[0,.15],[0,-.15]];
@@ -66,4 +66,4 @@ for(const id of additions){
  assert(vertices>100&&vertices<7000,id+' has real bounded mesh geometry');
  const sig=hash.digest('hex');assert(!signatures.has(sig),id+' not a recolor');signatures.add(sig);
 }
-console.log('PASS eight original fossils, thirteen total; all reachable via dig→appraise→donate; old slots and saves preserved; reachable new museum slots; real distinct lightweight geometry ('+bytes+' bytes).');
+console.log('PASS the eight wave 4 fossils; all reachable via dig→appraise→donate; old slots and saves preserved; reachable new museum slots; real distinct lightweight geometry ('+bytes+' bytes).');

@@ -2,7 +2,7 @@ import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
 
 export type HabitatMove='swim'|'bottom'|'hover'|'flutter'|'perch'|'pulse'|'sway'|'still';
 export function habitatMove(room:MuseumRoom,id:ExhibitId):HabitatMove{
- if(room==='fish')return id==='islandSeahorse'?'hover':id==='hirame'||id==='dojo'||id==='islandCatfish'||id==='islandEel'?'bottom':'swim';
+ if(room==='fish')return id==='islandSeahorse'?'hover':id==='hirame'||id==='dojo'||id==='islandCatfish'||id==='islandEel'||id==='islandDarkSleeper'||id==='islandGurnard'?'bottom':'swim';
  if(room==='insect')return id==='butterfly'||id==='swallowtail'?'flutter':id==='cicada'?'perch':'still';
  if(room==='sea')return id==='octopus'?'pulse':id==='seaLettuce'?'sway':'still';
  return 'still';

@@ -9,9 +9,9 @@ export function buildOriginalInsect(id:OriginalInsectId,color:string,own:(g:T.Bu
   const m=new T.Mesh(geo,paint(c));m.position.set(...p);m.scale.set(...s);parent.add(m);return m;
  };
  const ball=(c:string,p:P,s:P,parent:T.Object3D=root)=>mesh(sphere,c,p,s,parent);
- const beam=(c:string,a:P,b:P,r:number)=>{
+ const beam=(c:string,a:P,b:P,r:number,parent:T.Object3D=root)=>{
   const start=new T.Vector3(...a),end=new T.Vector3(...b),vec=end.clone().sub(start),mid=start.clone().lerp(end,.5);
-  const m=mesh(rod,c,[mid.x,mid.y,mid.z],[r,vec.length(),r]);
+  const m=mesh(rod,c,[mid.x,mid.y,mid.z],[r,vec.length(),r],parent);
   m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),vec.normalize());
  };
  const chain=(c:string,r:number,...points:P[])=>{for(let i=1;i<points.length;i++)beam(c,points[i-1],points[i],r);};
@@ -25,6 +25,7 @@ export function buildOriginalInsect(id:OriginalInsectId,color:string,own:(g:T.Bu
   const m=mesh(own(new T.ExtrudeGeometry(shape,{depth:.003,steps:1,bevelEnabled:false})),c,[0,0,0],[1,1,1],group);
   m.rotation.x=-Math.PI/2;
   if(mark){const [x,z,r]=mark;ball('#835962',[side*x,.006,z],[r,.006,r*.83],group);ball(cream,[side*x,.01,z],[r*.42,.004,r*.37],group);}
+  return group;
  };
  const legs=(extent:number,y=.042)=>{
   for(const side of [-1,1])for(let l=0;l<3;l++){
@@ -89,6 +90,92 @@ export function buildOriginalInsect(id:OriginalInsectId,color:string,own:(g:T.Bu
    wing(s,.047,'#d8a980',[[.014,.012],[.084,.024],[.132,-.009],[.15,-.046],[.114,-.087],[.052,-.091],[.017,-.067]],[.090,.057,.026]);
    chain('#79504f',.005,[s*.007,.080,-.09],[s*.033,.096,-.13],[s*.059,.096,-.149]);
   }legs(.063);
+ }else if(id==='islandAnt'){
+  // Raised oval gaster with a waist narrow enough to read at inventory scale.
+  ball(color,[0,.065,.096],[.052,.048,.069]);ball('#675455',[0,.064,.027],[.012,.016,.03]);
+  ball(color,[0,.063,-.018],[.03,.027,.046]);head('#645158',-.07,.039,.071);
+  legs(.076,.062);
+  for(const s of [-1,1]){
+   chain(ink,.005,[s*.016,.084,-.091],[s*.048,.106,-.13],[s*.074,.093,-.152]);
+   chain('#79544a',.009,[s*.016,.064,-.089],[s*.029,.06,-.111],[s*.009,.06,-.124]);
+  }
+ }else if(id==='islandTigerBeetle'){
+  // Flat running beetle: tall eyes, six outward-running legs, paired open jaws.
+  for(const s of [-1,1]){
+   ball(color,[s*.028,.062,.056],[.037,.034,.101]);
+   for(let i=0;i<3;i++)ball('#f9d39e',[s*(.043-i*.007),.092,.015+i*.038],[.009,.004,.012]);
+   ball('#473b56',[s*.039,.092,-.058],[.025,.026,.027]);
+   chain('#844b55',.009,[s*.019,.058,-.101],[s*.041,.052,-.135],[s*.013,.053,-.154]);
+   chain(ink,.004,[s*.016,.083,-.084],[s*.042,.105,-.119],[s*.066,.123,-.16]);
+   for(let i=0;i<3;i++){
+    const z=-.044+i*.038;
+    chain('#795a67',.006,[s*.026,.058,z],[s*(.077+i*.007),.062,z-.038+i*.029],[s*(.132+i*.008),.013,z-.063+i*.057]);
+   }
+  }
+  ball('#528f7c',[0,.072,-.033],[.037,.027,.047]);head('#5b9280',-.072,.039,.067);
+ }else if(id==='islandSilverfish'){
+  // Overlapping scales and three distinct caudal filaments.
+  for(let i=0;i<8;i++){
+   const w=.049-i*.004;
+   ball(i%2?'#acb9bd':color,[0,.046,.003+i*.019],[w,.028-i*.001,.023]);
+  }
+  head('#a2afb5',-.042,.038,.051);legs(.066);
+  for(const s of [-1,1]){
+   chain('#667882',.004,[s*.01,.036,.151],[s*.043,.025,.182],[s*.068,.015,.223]);
+   chain('#667882',.0035,[s*.016,.071,-.062],[s*.041,.065,-.115],[s*.06,.036,-.171]);
+  }
+  chain('#667882',.004,[0,.038,.153],[0,.027,.195],[.005,.014,.245]);
+ }else if(id==='islandLacewing'){
+  ball(color,[0,.073,.052],[.023,.025,.102]);head('#b1c875',-.054,.028,.075);legs(.065,.067);
+  for(const s of [-1,1]){
+   ball('#d99751',[s*.024,.095,-.066],[.01,.011,.012]);
+   chain('#537058',.0035,[s*.01,.086,-.069],[s*.044,.101,-.121],[s*.067,.089,-.169]);
+   for(const [z,tone,span] of [[-.020,'#e7eccd',1],[.023,'#cedeb2',.83]] as const){
+    const g=wing(s,z,tone,[[.01,.01],[.066*span,-.008],[.131*span,-.043],[.155*span,-.086],[.139*span,-.115],[.107*span,-.098],[.037*span,-.051],[.009,-.02]]);
+    // Wing veins are raised shallow lines and follow the wing animation.
+    const ends=[.066,.089,.114,.133] as const;
+    beam('#9aae75',[s*.012,.004,.014],[s*.145*span,.004,.094],.0025,g);
+    ends.forEach((x,i)=>beam('#a8b687',[s*(x-.016)*span,.004,.036+i*.015],[s*x*span,.004,.013+i*.027],.0019,g));
+   }
+  }
+ }else if(id==='islandPlumeMoth'){
+  // Characteristic T silhouette; narrow, cleft plumes rather than broad wings.
+  ball(color,[0,.066,.041],[.018,.02,.092]);head('#885441',-.05,.024,.068);
+  for(const s of [-1,1]){
+   wing(s,-.028,'#c69473',[[.01,.004],[.144,.008],[.206,.002],[.229,-.011],[.168,-.017],[.219,-.024],[.193,-.037],[.136,-.035],[.047,-.018]]);
+   chain('#755340',.004,[s*.012,.067,.013],[s*.058,.023,.07],[s*.074,.01,.118]);
+   chain('#755340',.004,[s*.014,.064,.033],[s*.045,.023,.104],[s*.052,.01,.147]);
+   chain('#755340',.004,[s*.012,.064,-.014],[s*.049,.039,-.077],[s*.069,.013,-.104]);
+  }
+ }else if(id==='islandWeevil'){
+  // Round wing cases and a single curved rostrum, never two beetle mandibles.
+  ball(color,[0,.069,.054],[.073,.057,.097]);ball('#725449',[0,.073,-.035],[.039,.035,.048]);head('#825d46',-.066,.034);
+  chain('#65483b',.015,[0,.065,-.083],[0,.059,-.109],[0,.04,-.147],[0,.024,-.167]);legs(.095,.057);
+  for(const s of [-1,1]){
+   chain(ink,.004,[s*.005,.045,-.139],[s*.037,.067,-.125],[s*.06,.089,-.145]);
+   for(let i=0;i<3;i++)ball('#b88763',[s*(.029+i%2*.013),.117,.022+i*.031],[.009,.004,.021]);
+  }
+ }else if(id==='islandJewelBeetle'){
+  // Long tapered elytra, each topped by a raised copper stripe.
+  ball(color,[0,.068,.046],[.057,.047,.125]);ball('#58775c',[0,.074,-.055],[.051,.042,.042]);head('#4d786d',-.091,.036);
+  for(const s of [-1,1]){
+   const shell=ball('#479976',[s*.025,.079,.051],[.03,.041,.119]);shell.rotation.y=-s*.10;
+   chain('#b57e58',.006,[s*.023,.107,-.029],[s*.035,.121,.02],[s*.031,.116,.079],[s*.02,.096,.133]);
+   chain(ink,.004,[s*.014,.079,-.108],[s*.045,.087,-.135],[s*.055,.083,-.165]);
+  }
+  legs(.08,.055);
+ }else if(id==='islandWalkingStick'){
+  // Articulated twig-like body; its six uneven elbows are visible side-on.
+  beam(color,[0,.062,-.119],[0,.076,-.038],.014);
+  beam('#898562',[0,.076,-.038],[.013,.084,.049],.017);
+  beam(color,[.013,.084,.049],[.01,.059,.19],.014);
+  head('#a39770',-.119,.018,.063);
+  for(const s of [-1,1]){
+   chain('#777556',.006,[s*.008,.064,-.095],[s*.057,.126,-.134],[s*.11,.016,-.173],[s*.126,.012,-.193]);
+   chain('#777556',.006,[s*.009,.077,-.039],[s*.083,.116,-.018],[s*.119,.016,.039]);
+   chain('#777556',.006,[s*.02,.080,.024],[s*.091,.110,.082],[s*.135,.017,.169]);
+   chain('#736455',.003,[s*.008,.068,-.129],[s*.025,.081,-.172],[s*.038,.077,-.207]);
+  }
  }
  return {root,wings,tail:undefined,fronds};
 }

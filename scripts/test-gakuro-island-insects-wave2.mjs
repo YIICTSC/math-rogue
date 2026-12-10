@@ -6,7 +6,8 @@ const modules=['engine','insectCatalog','insects','museum','museumSpecimenCards'
 const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=['islandGrasshopper','islandEarwig','islandHoneybee','islandHoverfly','islandDragonfly','islandStagBeetle','islandLonghorn','islandSilkMoth'];
-assert.equal(e.INSECT_IDS.length,16);
+assert.deepEqual(e.ORIGINAL_INSECT_IDS.slice(0,8),ids);
+assert.equal(new Set(e.INSECT_IDS).size,e.INSECT_IDS.length);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Nature',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
 const meshSigs=new Set(), availability=new Map();

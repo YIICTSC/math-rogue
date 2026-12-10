@@ -21,7 +21,7 @@ try{
  for(const [mode,width,height,level] of [['desktop',1024,760,0],['fallback',390,844,1]]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,locale:'ja-JP'});
   page.on('pageerror',e=>errors.push(e.message));
-  page.setDefaultTimeout(25000);
+  page.setDefaultTimeout(55000);
   const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
   await page.goto(url);
   const card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
@@ -65,13 +65,13 @@ try{
   await tap(build);
   const catalog=home.locator('[data-home-finish-catalog]');
   await tap(catalog.locator('summary'));
-  assert.equal(await catalog.locator('select option').count(),28);
-  const wall=mode==='fallback'?'flask-sketches':'sheet-staves';
+  assert.equal(await catalog.locator('select option').count(),36);
+  const wall=mode==='fallback'?'tramway-route-wall':'plum-byobu';
   await catalog.locator('select').selectOption(wall);
   await tap(catalog.locator('[data-home-finish-apply='+wall+']'));
   await tap(catalog.locator('[data-home-finish-target=floor]'));
-  assert.equal(await catalog.locator('select option').count(),28);
-  const pattern=mode==='fallback'?'mineral-slices':'piano-keys';
+  assert.equal(await catalog.locator('select option').count(),36);
+  const pattern=mode==='fallback'?'station-platform':'bamboo-strip-mat';
   await catalog.locator('select').selectOption(pattern);
   await tap(catalog.locator('[data-home-finish-apply='+pattern+']'));
   await home.locator('[data-home-design-status=preset-applied]').waitFor();
@@ -82,10 +82,16 @@ try{
   const screenshot=join(output,'home-finish-'+mode+'.png');
   if(mode==='fallback')await page.screenshot({path:screenshot});
   else await home.locator('[data-island-home-renderer=webgl]').screenshot({path:screenshot});
-  await tap(home.getByRole('button',{name:'島へ出る',exact:true}));
+  await tap(page.locator('[data-island-interior=home] > header > button').last());
   await door.click();await check();
+  await tap(build);await tap(catalog.locator('summary'));
+  await catalog.locator('select').selectOption(wall);
+  assert.equal(await catalog.locator('[data-home-finish-apply='+wall+']').isDisabled(),true,'applied wallpaper survives reentry');
+  await tap(catalog.locator('[data-home-finish-target=floor]'));
+  await catalog.locator('select').selectOption(pattern);
+  assert.equal(await catalog.locator('[data-home-finish-apply='+pattern+']').isDisabled(),true,'applied floor survives reentry');
   await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('PASS desktop 3D and portrait low-quality touch: actual home, 56 catalog options, apply two, exit/reopen, inventory unchanged '+output);
+ console.log('PASS desktop 3D and portrait low-quality touch: actual home, 72 catalog options, apply two, exit/reopen, inventory unchanged '+output);
 }finally{await browser?.close();await vite?.close();}

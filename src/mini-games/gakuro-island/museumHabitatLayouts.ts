@@ -1,4 +1,4 @@
-import {FISH_CATALOG,FISH_IDS,type FishId} from './fishCatalog';
+import {FISH_CATALOG,FISH_IDS,isOriginalFish,type FishId} from './fishCatalog';
 import {INSECTS,INSECT_IDS,isOriginalInsect,type InsectId} from './insectCatalog';
 import {SEA_CATALOG,SEA_IDS,ORIGINAL_SEA_SHORE,ORIGINAL_SEA_REEF,type SeaId} from './seaCatalog';
 import {FOSSIL_CATALOG,type FossilId} from './fossilCatalog';
@@ -22,8 +22,10 @@ const saltwater=FISH_IDS.filter(id=>FISH_CATALOG[id].water==='sea');
 export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
  fossil:MUSEUM_SLOTS.map(s=>build(s.x,s.z,s.id,FOSSIL_CATALOG[s.id].names,[s.id],.45)),
  fish:[
-  build(2.05,2.2,'freshwater',['川の水槽','Freshwater tank','かわの すいそう'],freshwater,.91),
-  build(5.95,2.2,'saltwater',['海の水槽','Saltwater tank','うみの すいそう'],saltwater,.91),
+  build(2.05,2.2,'freshwater',['川の水槽','Freshwater tank','かわの すいそう'],freshwater.filter(id=>!isOriginalFish(id)),.91),
+  build(5.95,2.2,'saltwater',['海の水槽','Saltwater tank','うみの すいそう'],saltwater.filter(id=>!isOriginalFish(id)),.91),
+  build(1.55,4.18,'river-shapes',['川魚の体くらべ','River fish shapes','かわざかなの からだくらべ'],freshwater.filter(isOriginalFish),.91),
+  build(6.45,4.18,'coastal-shapes',['海の魚のひれくらべ','Coastal fins and bodies','うみの さかなの ひれくらべ'],saltwater.filter(isOriginalFish),.91),
  ],
  insect:[
   build(1.3,2.25,'rocks',['岩場の生きもの','Life around rocks','いわばの いきもの'],INSECT_IDS.filter(id=>!isOriginalInsect(id)&&INSECTS[id].habitat==='rock'),.55),

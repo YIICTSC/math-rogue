@@ -7,6 +7,9 @@ const fossilSlots={
  'fossil-ammonite':[1,2],'fossil-trilobite':[3,2],'fossil-shark-tooth':[5,2],'fossil-fern-imprint':[7,2],'fossil-vertebra':[4,4],
  'fossil-belemnite':[.95,3.65],'fossil-crinoid':[7.05,3.65],'fossil-coral':[.95,5.15],'fossil-mammoth-molar':[2.55,5.15],
  'fossil-dinosaur-track':[5.45,5.15],'fossil-bivalve':[7.05,5.15],'fossil-fish-imprint':[1.8,6.22],'fossil-ginkgo':[6.2,6.22],
+ // Rear cases and staggered middle aisles keep old cases and the entrance intact.
+ 'fossil-petrified-wood':[1.6,1.1],'fossil-egg-fragment':[4,1.1],'fossil-echinoid':[6,1.5],
+ 'fossil-eurypterid':[2.4,3.1],'fossil-dragonfly-wing':[5.2,3.1],'fossil-gastropod':[4,2.7],
 } as const satisfies Record<FossilId,readonly [number,number]>;
 export const MUSEUM_SLOTS=(Object.keys(fossilSlots) as FossilId[]).map(id=>({id,x:fossilSlots[id][0],z:fossilSlots[id][1]}));
 export const museumDistance=(a:IslandPoint,b:IslandPoint)=>Math.hypot(a.x-b.x,a.z-b.z);

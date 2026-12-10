@@ -1,0 +1,66 @@
+name: Gakuro Island catalog wave 6
+on:
+  push:
+    branches: [main, 'codex/gakuro-island-wave6']
+    paths:
+      - 'src/mini-games/gakuro-island/**'
+      - 'scripts/test-gakuro-island-*-wave6*.mjs'
+      - '.github/workflows/gakuro-island-catalog-wave-six.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-wave-six:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [logic, aquarium, insects, furnishings]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Define evidence directory
+        run: echo "QA_OUTPUT=$RUNNER_TEMP/catalog-wave-six" >> "$GITHUB_ENV"
+      - if: matrix.scope == 'logic'
+        run: |
+          pnpm run typecheck
+          for suite in engine fish-wave1 insects-wave2 insects-wave6 indoor-furniture home-design-surfaces flower-garden fossils-wave4 fossils-wave6; do
+            node "scripts/test-gakuro-island-$suite.mjs"
+          done
+      - if: matrix.scope != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.scope == 'aquarium'
+        run: node scripts/test-gakuro-island-fish-wave6-browser.mjs
+      - if: matrix.scope == 'insects'
+        run: node scripts/test-gakuro-island-insects-wave6-browser.mjs
+      - if: matrix.scope == 'furnishings'
+        run: |
+          FURNITURE_CASE=ja QA_OUTPUT="$QA_OUTPUT/furniture-ja" node scripts/test-gakuro-island-furnishings-wave6-browser.mjs
+          FURNITURE_CASE=en QA_OUTPUT="$QA_OUTPUT/furniture-en" node scripts/test-gakuro-island-furnishings-wave6-browser.mjs
+          ISLAND_HOME_SCREENSHOTS="$QA_OUTPUT/walls-and-floors" node scripts/test-gakuro-island-home-finish-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.scope != 'logic'
+        with:
+          name: catalog-wave-six-${{ matrix.scope }}
+          path: ${{ env.QA_OUTPUT }}
+          if-no-files-found: ignore

@@ -2,13 +2,24 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
 const dir='./src/mini-games/gakuro-island/';
-const modules=['engine','fishCatalog','fishing','museum','museumSpecimenCards','museumHabitatLayouts','museumHabitatMotion','museumHabitatModels','islandItemModel3d','farmCatalog'];
+const modules=['engine','fishCatalog','fishing','museum','museumSpecimenCards','museumHabitatLayouts','museumLayout','museumHabitatMotion','museumHabitatModels','islandItemModel3d','farmCatalog'];
 const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
-const ids=['islandKoi','islandCatfish','islandEel','islandFlyingFish','islandRedSeaBream','islandSeahorse'];
-assert.equal(e.FISH_IDS.length,14);assert.equal(e.DISH_IDS.length,250);
+const ids=['islandKoi','islandCatfish','islandEel','islandFlyingFish','islandRedSeaBream','islandSeahorse',...e.ORIGINAL_FISH_IDS];
+assert.equal(e.FISH_IDS.length,22);assert.equal(e.DISH_IDS.length,250);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Sample',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
+const stations=e.MUSEUM_ROOM_STATIONS.fish;
+const path=[e.MUSEUM_ENTRY],visited=new Set();
+for(let i=0;i<path.length;i++){
+ for(const [dx,dz] of [[.2,0],[-.2,0],[0,.2],[0,-.2]]){
+  const candidate=e.museumStep(path[i],dx,dz,stations);
+  const key=[candidate.x,candidate.z].map(v=>v.toFixed(2)).join(',');
+  if(!visited.has(key)){visited.add(key);path.push(candidate);}
+ }
+}
+assert.deepEqual(stations.slice(0,2).map(s=>[s.id,s.x,s.z]),[['freshwater',2.05,2.2],['saltwater',5.95,2.2]]);
+for(const station of stations)assert(path.some(p=>e.museumDistance(p,station)<=1.27),'Tank is reachable: '+station.id);
 const meshSigs=new Set();
 const signature=(root,id)=>{
  const box=new e.Box3().setFromObject(root);
@@ -25,6 +36,8 @@ const signature=(root,id)=>{
 };
 for(const id of ids){
  const fish=e.FISH_CATALOG[id];
+ const station=e.MUSEUM_ROOM_STATIONS.fish.filter(s=>s.ids.includes(id));assert.equal(station.length,1);
+ if(e.isOriginalFish(id))assert.equal(station[0].id,fish.water==='sea'?'coastal-shapes':'river-shapes');
  const tile=world.tiles.find(t=>e.canWalk(world,t)&&e.fishingSpot({...start,position:t})?.water===fish.water);assert(tile);
  let ready=null,cast=null;
  for(let clockMinutes=start.clockMinutes;clockMinutes<start.clockMinutes+28*1440;clockMinutes+=60){
@@ -47,4 +60,4 @@ for(const id of ids){
  assert.equal(signature(preview,id),sig,'Guide and aquarium share model geometry');
  assert(!meshSigs.has(sig),id+' differs in geometry, not just color');meshSigs.add(sig);
 }
-console.log('PASS 6 original fish: real seasonal availability, cast/catch, donation, observations in 3 languages, old/new save, and unique color-independent 3D meshes in guide & museum; 250 dishes unchanged.');
+console.log('PASS 14 added fish: real seasonal availability, cast/catch, donation, observations in 3 languages, old/new save, and unique color-independent 3D meshes in guide & museum; 250 dishes unchanged.');

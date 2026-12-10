@@ -13,6 +13,12 @@ export const FOSSIL_CATALOG={
   'fossil-bivalve':{names:['二枚貝の化石','Bivalve fossil','にまいがいの かせき'],price:79,color:'#c49370'},
   'fossil-fish-imprint':{names:['魚の骨格化石','Fossil fish skeleton','さかなの ほねの かせき'],price:103,color:'#9fa49c'},
   'fossil-ginkgo':{names:['イチョウの葉の化石','Ginkgo leaf imprint','イチョウの はの かせき'],price:88,color:'#b5a76b'},
+  'fossil-petrified-wood':{names:['珪化木のかけら','Petrified wood fragment','けいかぼくの かけら'],price:95,color:'#b98665'},
+  'fossil-egg-fragment':{names:['恐竜の卵殻の化石','Dinosaur eggshell fossil','きょうりゅうの たまごの から'],price:121,color:'#cfb789'},
+  'fossil-echinoid':{names:['ウニの殻の化石','Fossil sea urchin test','ウニの からの かせき'],price:93,color:'#bda680'},
+  'fossil-eurypterid':{names:['ウミサソリの化石','Sea scorpion fossil','ウミサソリの かせき'],price:137,color:'#c29c78'},
+  'fossil-dragonfly-wing':{names:['トンボの羽の化石','Dragonfly wing impression','トンボの はねの かせき'],price:113,color:'#b9956e'},
+  'fossil-gastropod':{names:['巻き貝の化石','Spired gastropod fossil','まきがいの かせき'],price:96,color:'#cfa47d'},
 } as const;
 export type FossilId=keyof typeof FOSSIL_CATALOG;
 export const FOSSIL_IDS=Object.keys(FOSSIL_CATALOG) as FossilId[];
