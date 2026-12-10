@@ -121,15 +121,16 @@ try{
    if(process.env.ISLANDCRAFT_LOOK_PROOF==='1'){
     await hit('[data-island-service=fitting]');
     const choices=room.locator('[data-clothes-pick]:not([data-clothes-pick=none])');
-    assert.equal(await choices.count(),15);
-    assert.equal(await choices.locator('svg').count(),15);
+    assert.equal(await choices.count(),23);
+    assert.equal(await choices.locator('svg').count(),23);
     await civicScreenshot(context,page,output,'islandcraft-shop-'+q.lang);
-    const chosen=q.lang==='en'?'orbitHarness':'festivalHappi',before=await save();
+    const chosen=q.lang==='en'?'fieldBinos':q.lang==='hi'?'planetariumTunic':'keeperPeacoat',before=await save();
+    const price=({fieldBinos:28,planetariumTunic:39,keeperPeacoat:34})[chosen];
     await hit('[data-clothes-pick='+chosen+']');await shown(chosen);
     await hit('[data-clothes-cancel]');await shown('none');
     assert.deepEqual((await save()).clothesWardrobe,before.clothesWardrobe);
     await hit('[data-clothes-pick='+chosen+']');await hit('[data-clothes-confirm]');await result('bought').waitFor();
-    assert.equal((await save()).coins,before.coins-(chosen==='orbitHarness'?31:25));
+    assert.equal((await save()).coins,before.coins-price);
     assert.deepEqual((await save()).clothesWardrobe,{version:1,revision:1,owned:[chosen],wear:chosen});
     await hit('[data-island-service-close]');await shown(chosen);
     await shot('islandcraft-worn-indoors-ja');
@@ -140,7 +141,7 @@ try{
     await resume(true);await door.waitFor();await field.locator('[data-island-look='+chosen+']').waitFor();
     assert.deepEqual((await save()).clothesWardrobe,{version:1,revision:1,owned:[chosen],wear:chosen});
     assert.deepEqual(errors,[]);
-    console.log('PASS',q.lang,q.w,q.h,fallback?'2D':'WebGL','12 new real catalog pieces, fitting/cancel, purchase, same avatar and scarf outdoors, persisted reload');
+    console.log('PASS',q.lang,q.w,q.h,fallback?'2D':'WebGL','23 real catalog pieces, newest batch selected, fitting/cancel, purchase, same avatar and scarf outdoors, persisted reload');
     continue;
    }
    await hit('[data-island-service=fitting]');

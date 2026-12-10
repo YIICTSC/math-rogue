@@ -35,6 +35,7 @@ import './islandMuseum.css';
 import {HABITAT_WATCH,habitatMove} from './museumHabitatMotion';
 import {IslandMuseumObservation} from './IslandMuseumObservation';
 import {IslandMuseumSpecimenCard} from './IslandMuseumSpecimenCard';
+import {specimenObservation} from './museumSpecimenCards';
 import {IslandMuseumSeaComparison} from './IslandMuseumSeaComparison';
 import type {SeaStarObservation} from './museumObservationCard';
 import {IslandMuseumPlantPreview} from './IslandMuseumPlantPreview';
@@ -43,7 +44,7 @@ import type {CropId} from './farmCatalog';
 
 const keys:Record<string,readonly [number,number]>={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]};
 type MuseumMode='walk'|'counter'|'inspect'|'guide'|'tour'|'fish-lab'|'plant-preview'|'plant-room'|'geology'|'history'|'deep'|'art'|'dinosaur'|'hometown'|'space';
-const notes:Record<FossilId,readonly [string,string,string]>={
+const notes:Partial<Record<FossilId,readonly [string,string,string]>>={
  'fossil-ammonite':['渦巻きの形と、殻の表面に走る筋を観察しよう。','Look for the spiral shape and ridges on the shell.','うずまきの かたちと、からに ある すじを みてみよう。'],
  'fossil-trilobite':['体を横切る節と、左右の形を見比べよう。','Compare the segments and the two sides.','からだの ふしと、ひだり・みぎの かたちを くらべよう。'],
  'fossil-shark-tooth':['とがった先と、根元に近い部分の形が違うよ。','Compare the pointed tip with the shape at the base.','とがった さきと、ねもとの かたちを くらべよう。'],
@@ -284,7 +285,7 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
     </IslandFacilityInspection>:selected&&<IslandFacilityInspection lang={lang} title={label(selected)}
      back={L('展示室に戻る','Back to gallery','てんじしつに もどる')} onClose={back} action={studyAction}>
      <div data-museum-inspected={selected} className="island-inspected-exhibit">
-     {room==='fossil'?<><IslandFossilPreview key={selected} model={selected} label={label(selected)} observe={lang}/><p>{notes[selected as FossilId][lang]}</p></>:<>
+     {room==='fossil'?<><IslandFossilPreview key={selected} model={selected} label={label(selected)} observe={lang}/><p>{notes[selected as FossilId]?.[lang]??specimenObservation(selected as FossilId).detail[lang]}</p></>:<>
       {room==='sea'&&selectedStation?.id==='shore'&&!study&&donated.has('manilaClam')&&donated.has('seaStar')&&
        <IslandMuseumSeaComparison lang={lang}/>}
       <IslandFossilPreview key={selected} model={selected} label={label(selected)} habitat={room} observe={lang}/>
