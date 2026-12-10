@@ -55,7 +55,16 @@ try{
  });assert(path);for(const key of path)await page.keyboard.press(key);
  await entry.tap();
  const mailbox=page.getByRole('dialog',{name:'郵便ポスト'});
- assert.equal(await mailbox.locator('[data-mail-resident]').count(),8);
+ const previousResidentIds=['komugi','yuzuha','mameta','shion','shizuku','natsume','kokage','azuki'];
+ const expectedRecipients=await page.evaluate(async()=>{
+  const e=await import('/src/mini-games/gakuro-island/engine.ts');
+  const state=e.readIslandSave(localStorage.getItem(e.ISLAND_SAVE_KEY));
+  if(!state)throw new Error('Mailbox test has no valid Island save');
+  return e.getResidents(state).map(resident=>resident.id).sort();
+ });
+ assert(previousResidentIds.every(id=>expectedRecipients.includes(id)),'All original residents stay in the island roster');
+ const recipients=await mailbox.locator('[data-mail-resident]').evaluateAll(elements=>elements.map(el=>el.dataset.mailResident).sort());
+ assert.deepEqual(recipients,expectedRecipients,'Every island resident appears exactly once in the mailbox');
  assert.equal(await mailbox.locator('[data-mail-template]').count(),3);
  await mailbox.locator('[data-mail-resident=komugi]').tap();await mailbox.locator('[data-mail-template=islandNews]').tap();
  const sent=await energy();
