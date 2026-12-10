@@ -16,11 +16,11 @@ export const ROAD_MAX_FORWARD_SPEED=60/ROAD_METRES_PER_SECOND_TO_KMH;
 export const MOTORWAY_MAX_FORWARD_SPEED=120/ROAD_METRES_PER_SECOND_TO_KMH;
 export const BUGGY_MAX_FORWARD_SPEED=8;
 
-export function roadVehiclePhysics(speed:number,yaw:number,throttle:number,steer:number,brake:boolean,dt:number,buggy=false,maxForward=ROAD_MAX_FORWARD_SPEED){
+export function roadVehiclePhysics(speed:number,yaw:number,throttle:number,steer:number,brake:boolean,dt:number,buggy=false,maxForward=buggy?BUGGY_MAX_FORWARD_SPEED:ROAD_MAX_FORWARD_SPEED){
  throttle=axis(throttle);steer=axis(steer);
  // Keep the old gentle response near the centre; reserve the extra pace for deliberate acceleration.
  const extra=Math.pow(Math.max(0,(throttle-.55)/.45),2)*(maxForward-8);
- const target=brake?0:!buggy&&throttle===1?maxForward:throttle*(throttle<0?(buggy?3.3:3.8):BUGGY_MAX_FORWARD_SPEED)+(buggy?0:extra);
+ const target=brake?0:throttle===1?maxForward:throttle*(throttle<0?(buggy?3.3:3.8):BUGGY_MAX_FORWARD_SPEED)+extra;
  const reversing=target*speed<0;
  const coast=8.2+Math.max(0,Math.abs(speed)-4)*(buggy?3.3:4.3);
  const rate=brake?31:reversing?23:Math.abs(target)<Math.abs(speed)?coast:ACCELERATION;

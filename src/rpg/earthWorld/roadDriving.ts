@@ -45,6 +45,14 @@ export function earthRoadIsMotorway(w:World,point:RoadDrivePoint):boolean{
  return point.y===chunk.roadBelow?.[index]&&Boolean(flags&2);
 }
 
+/** The game treats an actual mapped road deck as paved. Parking lots,
+ * fields, and a road above or below the current surface do not raise the cap. */
+export function earthRoadIsMappedDeck(w:World,point:RoadDrivePoint):boolean{
+ if(!w.earthProject||w.dimensionId||![point.x,point.y,point.z].every(Number.isFinite))return false;
+ const cell=earthRoadCell(Math.floor(point.x),Math.floor(point.z),lookupLoaded(w),point.y);
+ return !!cell&&!cell.crossingAxis&&cell.y===point.y;
+}
+
 export type RoadDrivePoint={x:number;y:number;z:number};
 export type RoadDriveResult={ok:true;point:RoadDrivePoint}|{ok:false;reason:'invalid'|'road'|'obstacle'|'crossing'};
 

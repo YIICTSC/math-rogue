@@ -51,8 +51,8 @@ try {
    assert.equal(await dock.getAttribute('data-vehicle-kind'),'buggy');
    await hit(button('バギーに乗る'));
    assert.equal((await car()).kind,'buggy');assert.equal((await car()).heading,1);
-   assert.equal(await speed.getAttribute('aria-valuemax'),'29');
-   const canvas=page.getByTestId('rpg-world-3d').locator('canvas');
+   assert.equal(await speed.getAttribute('aria-valuemax'),'60','mapped paved road uses the full local-road limit');
+   const canvas=page.locator('canvas[data-dimension=earth]');
    if(mode!=='2d'){
     const seated=id=>page.locator('canvas[data-earth-buggy-driver=protagonist][data-earth-buggy-protagonist='+id+']').waitFor();
     await seated('elementary-warrior');
@@ -70,6 +70,7 @@ try {
     for(let i=0;i<9;i++){await page.keyboard.press('ArrowRight');await page.waitForTimeout(140);}
     const result=await car();
     assert(result.x>=9.5&&result.z===from.z,'Actual 2D key route enters grass');
+    assert.equal(await speed.getAttribute('data-limit-kmh'),'29');
     assert.equal(await page.evaluate(()=>window.buggyRoom.world.players.local.position3D.surface2D),true);
     if(out)await page.screenshot({path:join(out,'earth-buggy-2d.png')});
    }else if(mode==='touch'){
@@ -106,6 +107,7 @@ try {
     await page.clock.pauseAt(await page.evaluate(()=>Date.now()+150));
     await page.keyboard.down('w');await page.clock.runFor(1300);
     assert((await car()).x>13&&await pace()===29,'Actual throttle crosses grass at its separate pace');
+    assert.equal(await speed.getAttribute('data-limit-kmh'),'29');
     const atBrake=(await car()).x;
     await page.keyboard.down('Space');await page.clock.runFor(350);
     const stopped=(await car()).x;

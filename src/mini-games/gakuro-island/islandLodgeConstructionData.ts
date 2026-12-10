@@ -1,4 +1,13 @@
 import {parseIslandLodgeBookmark,sameIslandLodgeBookmark,type IslandLodgeBookmark} from './islandLodgeBookmarkData';
+export const ISLAND_LODGE_WIDTH=3,ISLAND_LODGE_DEPTH=2;
+export function lodgeAreaAt(origin:IslandLodgeBookmark){
+ return {
+  footprint:Array.from({length:ISLAND_LODGE_WIDTH*ISLAND_LODGE_DEPTH},(_,i)=>({
+   x:origin.x+i%ISLAND_LODGE_WIDTH,z:origin.z+Math.floor(i/ISLAND_LODGE_WIDTH),
+  })),
+  front:{x:origin.x+1,z:origin.z+ISLAND_LODGE_DEPTH},
+ };
+}
 export type IslandLodgeConstruction=Readonly<{version:1; origin:IslandLodgeBookmark}>;
 
 /** Structural decoder only. Later collisions cannot erase or relocate a built

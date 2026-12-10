@@ -3,7 +3,7 @@ import {ridingCart} from '../machinery';
 import {traveling} from '../transport';
 import {playerHeight,voxelWorldContains,worldMinY,worldMaxY} from '../voxel';
 import {BUGGY_MAX_FORWARD_SPEED,MOTORWAY_MAX_FORWARD_SPEED,ROAD_MAX_FORWARD_SPEED,ROAD_METRES_PER_SECOND_TO_KMH,roadVehiclePhysics,roadVehicleSubsteps,roadYawDifference,wrapRoadYaw} from './roadVehiclePhysics';
-import {earthRoadDriveSlice,earthRoadDriveStep,earthRoadIsMotorway,earthRoadParkingPoint,type RoadDrivePoint,type RoadVehicleKind} from './roadDriving';
+import {earthRoadDriveSlice,earthRoadDriveStep,earthRoadIsMappedDeck,earthRoadIsMotorway,earthRoadParkingPoint,type RoadDrivePoint,type RoadVehicleKind} from './roadDriving';
 
 /** One local solo creative Earth vehicle; never accepted as an online action. */
 export type RoadVehicleState=RoadDrivePoint&{
@@ -45,7 +45,7 @@ const DIRECTIONS=[[0,-1],[1,0],[0,1],[-1,0]] as const;
 const cardinal=(n:number)=>wrapRoadYaw(Math.round(n)) as Heading;
 const yawOf=(car:RoadVehicleState)=>car.yaw??car.heading;
 export const roadVehicleKind=(car:RoadVehicleState):RoadVehicleKind=>car.kind??'road';
-export const roadVehicleForwardLimit=(w:World,point:RoadDrivePoint,kind:RoadVehicleKind)=>kind==='buggy'?BUGGY_MAX_FORWARD_SPEED:
+export const roadVehicleForwardLimit=(w:World,point:RoadDrivePoint,kind:RoadVehicleKind)=>kind==='buggy'&&!earthRoadIsMappedDeck(w,point)?BUGGY_MAX_FORWARD_SPEED:
  earthRoadIsMotorway(w,point)?MOTORWAY_MAX_FORWARD_SPEED:ROAD_MAX_FORWARD_SPEED;
 export function stopRoadVehicleDrive(car:RoadVehicleState|undefined) {
  if(car){dockBrakes.delete(car);motion.delete(car);showRoadSpeed(car,0);}
@@ -135,7 +135,8 @@ export function tickRoadVehicleDrive(w:World,p:Adventurer,throttle:number,steer:
  let point=from,angle=yaw;
  const kind=roadVehicleKind(car);
  let limit=roadVehicleForwardLimit(w,point,kind);
- const substeps=roadVehicleSubsteps(dt,state.speed,kind==='buggy'?limit:MOTORWAY_MAX_FORWARD_SPEED);
+ // A buggy can enter a paved fast deck during this frame; budget for the same swept maximum.
+ const substeps=roadVehicleSubsteps(dt,state.speed,MOTORWAY_MAX_FORWARD_SPEED);
  for(let i=0;i<substeps;i++){
    const next=roadVehiclePhysics(Math.min(state.speed,limit),angle,throttle,steer,brake,dt/substeps,kind==='buggy',limit);
    if(!next.dx&&!next.dz){state.speed=next.speed;continue;}

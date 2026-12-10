@@ -110,10 +110,12 @@ export function trafficLanePoint(lane:TrafficLane,s:number){
 }
 
 export type TrafficCar={id:number;lane:TrafficLane;s:number;speed:number;vehicle:TrafficVehicle;color:number;wait:number};
-export type TrafficSurface=(pose:ReturnType<typeof trafficLanePoint>,lane:TrafficLane,vehicle:TrafficVehicle)=>number|undefined;
+export type TrafficSupport={y:number;pitch:number};
+export type TrafficSurface=(pose:ReturnType<typeof trafficLanePoint>,lane:TrafficLane,vehicle:TrafficVehicle)=>number|TrafficSupport|undefined;
+const height=(support:number|TrafficSupport)=>typeof support==='number'?support:support.y;
 export const trafficPose=(c:TrafficCar,ground:TrafficSurface)=>{
- const p=trafficLanePoint(c.lane,c.s),y=ground(p,c.lane,c.vehicle);
- return y===undefined?undefined:{...p,y};
+ const p=trafficLanePoint(c.lane,c.s),support=ground(p,c.lane,c.vehicle);
+ return support===undefined?undefined:{...p,y:height(support),pitch:typeof support==='number'?0:support.pitch};
 };
 
 export class TrafficSimulation {
@@ -157,8 +159,8 @@ export class TrafficSimulation {
    const ahead=ground(trafficLanePoint(c.lane,lookAhead),c.lane,c.vehicle);
    if(ahead===undefined){move=Math.min(move,.35*dt);c.speed=Math.min(.35,c.speed);}
    const nextPoint=trafficLanePoint(c.lane,c.s+move),next=ground(nextPoint,c.lane,c.vehicle);
-   if(next===undefined||Math.abs(next-here.y)>1.01)c.speed=0;
-   else {c.s+=move;poses.set(c.id,{...nextPoint,y:next});}
+   if(next===undefined||Math.abs(height(next)-here.y)>1.01)c.speed=0;
+   else {c.s+=move;poses.set(c.id,{...nextPoint,y:height(next),pitch:typeof next==='number'?0:next.pitch});}
    c.wait=(room<.12&&end-c.s<.35)||next===undefined&&ahead===undefined?c.wait+dt:0;
    if(c.wait>3&&near(focus,here)>26)this.cars.splice(i,1);
   }
@@ -174,9 +176,10 @@ export class TrafficSimulation {
    const first=vehicle.length*.5+1.4,last=lane.length-first;
    for(let s=first+(this.next%3)*2;s<last;s+=6){
     if(++attempts>320)return;
-    const p=trafficLanePoint(lane,s),dist=near(focus,p),y=ground(p,lane,vehicle);
-    if(dist<10||dist>49||y===undefined||Math.abs(y-focus.y)>15||ground(trafficLanePoint(lane,s+3),lane,vehicle)===undefined)continue;
+    const p=trafficLanePoint(lane,s),dist=near(focus,p),support=ground(p,lane,vehicle);
+    if(dist<10||dist>49||support===undefined||Math.abs(height(support)-focus.y)>15||ground(trafficLanePoint(lane,s+3),lane,vehicle)===undefined)continue;
     if(blocker&&near(blocker,p)<8)continue;
+    const y=height(support);
     if(this.cars.some(c=>{const point=poses.get(c.id);if(!point||Math.abs(point.y-y)>2)return false;
      if(c.lane.key===lane.key)return Math.abs(c.s-s)<13;
      return near(point,p)<6&&Math.abs(cross({x:p.dx,z:p.dz},vec(p,point)))<1.7;

@@ -7,7 +7,7 @@ import {earthChunkAt,earthGeo} from './atlas';
 import {earthRoadCell} from './roadConnectivity';
 import {MISSING_HEIGHT} from './rasterAtlas';
 import {earthTrafficRoads,earthTrafficSide,type TrafficRoad} from './earthRoadTrafficSource';
-import {makeTrafficLanes,TrafficSimulation,trafficPose,type TrafficSurface,type TrafficPoint,type TrafficVehicle} from './earthRoadTrafficLogic';
+import {makeTrafficLanes,TrafficSimulation,trafficPose,type TrafficSurface,type TrafficPoint,type TrafficVehicle,type TrafficCar} from './earthRoadTrafficLogic';
 
 const colors=['#c94636','#e1ebee','#395e85','#e6bd43','#498a73','#383b43'];
 const shape=(width:number,height:number,depth:number)=>new T.BoxGeometry(width,height,depth);
@@ -42,16 +42,31 @@ export function earthTrafficGround(w:World,chunks:EarthChunks):TrafficSurface{
   };
   const middle=deck(p.x,p.z);
   if(!middle)return;
-  const halfL=vehicle.length*.45,halfW=vehicle.width*.52;
-  for(const [lateral,along] of [[0,0],[-halfW,-halfL],[halfW,-halfL],[-halfW,halfL],[halfW,halfL],[halfW,0],[-halfW,0]]){
+  const halfL=vehicle.length*.501,halfW=vehicle.width*.525;
+  const samples:{y:number;along:number}[]=[];
+  for(const [lateral,along] of [
+   [0,0],[-halfW,-halfL],[halfW,-halfL],[-halfW,halfL],[halfW,halfL],
+   [halfW,0],[-halfW,0],[0,-halfL],[0,halfL],
+   [-halfW,-halfL*.62],[halfW,-halfL*.62],[-halfW,halfL*.62],[halfW,halfL*.62]
+  ]){
    const x=p.x+p.dx*along+p.dz*lateral,z=p.z+p.dz*along-p.dx*lateral,d=deck(x,z,middle.y);
-   if(!d||Math.abs(d.y-middle.y)>1||!bodyClear(w,d.x,d.z,d.y,d.y+vehicle.height))return;
+   if(!d||Math.abs(d.y-middle.y)>1||!bodyClear(w,d.x,d.z,d.y,d.y+vehicle.height+.6))return;
+   samples.push({y:d.y,along});
   }
-  return middle.y+.018;
+  const front=(samples[3].y+samples[4].y+samples[8].y)/3;
+  const rear=(samples[1].y+samples[2].y+samples[7].y)/3;
+  const dy=coeff((front-rear)/(halfL*2),-.23,.23);
+  // Float above the highest residual of the deck envelope, not the centre
+  // cell alone. A voxel ledge that would require hopping rather than rolling
+  // becomes a no-traffic boundary.
+  const y=Math.max(...samples.map(s=>s.y-s.along*dy));
+  if(y-middle.y>.64||samples.some(s=>y+s.along*dy-s.y>.76))return;
+  const pitch=Math.asin(dy);
+  return {y:y+.035,pitch};
  };
 }
 
-type Visual={root:T.Group;goal:T.Vector3;yaw:number;vehicle:string};
+type Visual={root:T.Group;vehicle:string;drawS:number;car?:TrafficCar};
 /** Render-only traffic deliberately does not change player physics or online data. */
 export class EarthRoadTraffic{
  private readonly group=new T.Group();
@@ -109,7 +124,8 @@ export class EarthRoadTraffic{
   }
   const body=new T.Mesh(geometry,this.material);body.name='traffic-body';root.add(body);
   this.group.add(root);
-  return {root,goal:new T.Vector3(),yaw:0,vehicle:id};
+  root.rotation.order='YXZ';
+  return {root,vehicle:id,drawS:0};
  }
  private clear(){
   this.simulation.reset();this.live.clear();this.group.clear();
@@ -133,8 +149,9 @@ export class EarthRoadTraffic{
    this.scan=.45;this.revision=chunks.revision;this.area=area;
   }
   this.step+=dt;
+  const ground=earthTrafficGround(w,chunks);
   if(this.step>=.075){
-   const ground=earthTrafficGround(w,chunks),mounted=w.roadVehicle?.riderId===only.id?w.roadVehicle:undefined;
+   const mounted=w.roadVehicle?.riderId===only.id?w.roadVehicle:undefined;
    const blocker=mounted??{x:only.position3D?.x??only.x+.5,z:only.position3D?.z??only.y+.5,y:only.position3D?.y??focus.y};
    while(this.simulation.cars.length>(lowQuality?lowLimit:standardLimit))this.simulation.cars.pop();
    this.simulation.update(this.step,focus,ground,lowQuality?lowLimit:standardLimit,blocker);
@@ -143,17 +160,24 @@ export class EarthRoadTraffic{
    for(const c of this.simulation.cars){
     const pose=trafficPose(c,ground);if(!pose)continue;
     seen.add(c.id);
-    let visual=this.live.get(c.id);const fresh=!visual;
-    if(!visual){visual=this.car(c.vehicle,c.color);this.live.set(c.id,visual);}
-    visual.goal.set(pose.x,pose.y,pose.z);visual.yaw=Math.atan2(-pose.dx,-pose.dz);
-    if(fresh){visual.root.position.copy(visual.goal);visual.root.rotation.y=visual.yaw;}
+    let visual=this.live.get(c.id);
+    if(!visual){visual=this.car(c.vehicle,c.color);visual.drawS=c.s;this.live.set(c.id,visual);}
+    visual.car=c;
    }
    for(const [id,model] of this.live)if(!seen.has(id)){model.root.removeFromParent();this.live.delete(id);}
   }
   const mix=1-Math.exp(-16*dt);
-  for(const {root,goal,yaw} of this.live.values()){
-   root.position.lerp(goal,mix);
-   root.rotation.y+=Math.atan2(Math.sin(yaw-root.rotation.y),Math.cos(yaw-root.rotation.y))*mix;
+  for(const visual of this.live.values()){
+   const {root,car}=visual;
+   if(!car)continue;
+   const drawS=visual.drawS+(car.s-visual.drawS)*mix;
+   // Fit height and tilt in the frame's actual longitudinal position. An xyz
+   // lerp across two steps would delay the rise and sink the front into paving.
+   const pose=trafficPose({...car,s:drawS},ground);
+   if(!pose)continue;
+   visual.drawS=drawS;
+   root.position.set(pose.x,pose.y,pose.z);
+   root.rotation.set(pose.pitch,Math.atan2(-pose.dx,-pose.dz),0);
   }
   return {count:this.live.size,types:[...new Set([...this.live.values()].map(v=>v.vehicle))].join(','),side:this.side};
  }

@@ -11,9 +11,8 @@ function RoadSpeedometer({world,car,languageMode}:{world:World;car:RoadVehicleSt
  const speed=useSyncExternalStore(source.subscribe,source.read,()=>0);
  const L=(ja:string,en:string,hi:string)=>sandboxText(languageMode,ja,en,hi);
  const abs=Math.abs(speed),direction=speed<0?L('後退','Reverse','こうたい'):speed===0?L('停止','Stopped','ていし'):L('前進','Forward','ぜんしん');
- const buggy=roadVehicleKind(car)==='buggy';
  const max=Math.round(roadVehicleForwardLimit(world,car,roadVehicleKind(car))*ROAD_METRES_PER_SECOND_TO_KMH);
- const road=buggy?L('バギー','Buggy','バギー'):max===120?L('高速道路','Motorway','こうそくどうろ'):L('一般道路','Local road','いっぱんどうろ');
+ const road=max<60?L('未舗装','Off-road','みほそう'):max===120?L('高速道路','Motorway','こうそくどうろ'):L('一般道路','Local road','いっぱんどうろ');
  const compass=['N','E','S','W'][car.heading];
  return <div className="earth-road-speed" role="meter" aria-label={L('自動車の速度','Car speed','くるまの はやさ')}
    aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(abs,max)} aria-valuetext={abs+' km/h · '+direction+' · '+road+' · '+max+' km/h'}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 const {outputFiles}=await build({stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
- 'atlas','atlasChunk','atlasRuntime','atlasWorld','rasterAtlas','earthRoadTraffic','earthRoadTrafficSource','earthRoadTrafficLogic',
+ 'atlas','atlasChunk','atlasRuntime','atlasWorld','atlasWire','rasterAtlas','earthRoadTraffic','earthRoadTrafficSource','earthRoadTrafficLogic',
 ].map(module=>'export * from "./src/rpg/earthWorld/'+module+'";').join('\n')+'\nexport {addPlayer} from "./src/rpg/engine";'},
  define:{'import.meta.env':JSON.stringify({BASE_URL:'/',DEV:false,PROD:true,MODE:'production',SSR:true})},
  bundle:true,platform:'node',format:'esm',write:false});
@@ -43,16 +43,38 @@ const world=m.createEarthWorld(project,undefined,0),chunks=new m.EarthChunks(pro
 m.attachEarthChunks(world,chunks);m.addPlayer(world,'local','Test');world.hostId='local';world.started=true;
 const elevations={heights:new Int16Array(256).fill(3),sources:new Uint8Array(256).fill(1),land:new Uint8Array(256),failures:0};
 const line=(id,kind,x,z,x2,z2,tags={})=>({id,type:'line',kind:'road',a:{x,z},b:{x:x2,z:z2},bounds:[Math.min(x,x2),Math.min(z,z2),Math.max(x,x2),Math.max(z,z2)],tags:{highway:kind,...tags}});
-const features=[line(1,'primary',-72,.5,72,.5,{width:8,maxspeed:'40'}),line(2,'footway',-60,12,60,12),line(3,'residential',-60,15,60,15,{access:'private'}),line(4,'secondary',-40,22,40,22,{oneway:-1,width:6})];
+const features=[line(1,'primary',-72,.5,72,.5,{width:8,maxspeed:'40'}),line(2,'footway',-60,12,60,12),line(3,'residential',-60,15,60,15,{access:'private'}),line(4,'secondary',-40,22,40,22,{oneway:-1,width:6}),line(5,'residential',-60,6,60,6,{width:1.2,oneway:'yes'})];
 for(let x=-5;x<=4;x++)for(let z=-1;z<=1;z++)chunks.put(await m.generateEarthChunk(project,x,z,elevations,features,'ready',async()=>3));
 const local=m.earthTrafficRoads(chunks.get(0,0));
 assert(local.some(r=>r.speed===40/3.6));
-assert(local.every(r=>r.a.z!==12&&r.a.z!==15),'pedestrian-only and private roads do not acquire traffic');
+assert(local.every(r=>r.a.z!==12&&r.a.z!==15&&r.a.z!==6),'pedestrian-only and private roads do not acquire traffic');
 assert(m.earthTrafficRoads(chunks.get(0,1)).some(r=>r.a.z===22&&r.direction===-1));
+const writer=new m.EarthChunkWriter(),packet=writer.build(chunks,{x:0,z:0});
+const peerChunks=new m.EarthChunks(project);
+assert(m.applyEarthChunks(peerChunks,{x:0,z:0},packet));
+assert(peerChunks.get(0,0));
+assert.deepEqual(peerChunks.get(0,0).deck,chunks.get(0,0).deck);
+assert.equal(m.earthTrafficRoads(peerChunks.get(0,0)).length,0,'wire-only atlas receipts never infer traffic from raster road regions');
 const model=m.makeTrafficLanes(local).find(lane=>m.trafficLanePoint(lane,20).dx>0);
 const ground=m.earthTrafficGround(world,chunks),vehicle=m.TRAFFIC_VEHICLES[1];
 const p=m.trafficLanePoint(model,72);
-assert.equal(ground(p,model,vehicle),3.018);
+assert.deepEqual(ground(p,model,vehicle),{y:3.035,pitch:0});
+const cells=[];
+for(let x=-6;x<=8;x++)for(let z=-4;z<=3;z++){
+ const c=chunks.column(x,z);
+ if(!c||c.chunk.deck[c.index]===m.MISSING_HEIGHT)continue;
+ cells.push([c.chunk,c.index,c.chunk.deck[c.index]]);
+ if(x>=3)c.chunk.deck[c.index]=4;
+}
+const uphill=ground({...p,x:3.01},model,vehicle);
+assert(uphill&&uphill.pitch>0&&uphill.y>3.2,'pitch matches a rising mapped deck and keeps the nose above pavement');
+const downhill=ground({...p,x:3.01,dx:-1,dz:0},model,vehicle);
+assert(downhill&&downhill.pitch<0,'pitch reverses on the same descent');
+for(const [chunk,index,y] of cells)chunk.deck[index]=y;
+for(const [chunk,index,y] of cells)if(index%16===2)chunk.deck[index]=y+2;
+assert.equal(ground({...p,x:2.5},model,vehicle),undefined,'refuse a two-metre ledge');
+for(const [chunk,index,y] of cells)chunk.deck[index]=y;
+
 assert.equal(ground({...p,z:12},model,vehicle),undefined);
 assert.equal(ground({...p,x:80},model,vehicle),undefined);
 const col=chunks.column(p.x,p.z);col.chunk.track[col.index]=1;
