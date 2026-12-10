@@ -18,7 +18,8 @@ export const MUSEUM_FOSSIL_TRAYS=[
   ids:['fossil-straight-nautiloid','fossil-brachiopod','fossil-ray-tooth-plate']},
  {id:'fossil-imprint-tray',x:4.94,z:6.4,label:['地層に残る形の標本棚','Shapes preserved in rock','ちそうに のこる かたちの ひょうほんだな'],
   ids:['fossil-radiodont','fossil-cone-imprint','fossil-burrow-cast']},
- {id:'fossil-strata-stories-tray',x:3.4,z:3.25,label:['地層の記録','Stories preserved in strata','ちそうの きろく'],
+ // Preserve the original straight north approach to the gastropod.
+ {id:'fossil-strata-stories-tray',x:4.7,z:5.6,label:['地層の記録','Stories preserved in strata','ちそうの きろく'],
   ids:['fossil-stromatolite','fossil-scale-tree-bark','fossil-coprolite']},
  {id:'fossil-minute-shapes-tray',x:7.2,z:2.85,label:['小さな形と羽毛','Tiny shapes and feathers','ちいさな かたちと うもう'],
   ids:['fossil-conodont','fossil-blastoid','fossil-feather-imprint']},

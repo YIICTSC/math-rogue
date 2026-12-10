@@ -46,7 +46,14 @@ function buildModel(id,author){
  const root=new T.Group();root.name=id;
  for(const [color,parts] of mats){
   const joined=mergeGeometries(parts),g=mergeVertices(joined,1e-5);joined.dispose();
-  const m=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.83}));
+  // Three's sRGB conversion uses a power function; V8 builds may round its
+  // last bit differently. Fix only the linear display color before GLB JSON
+  // serialization, leaving every mesh attribute and node transform untouched.
+  const material=new T.MeshStandardMaterial({color,roughness:.83});
+  const {r,g:green,b}=material.color;
+  const round=v=>Math.round(v*1e9)/1e9;
+  material.color.setRGB(round(r),round(green),round(b));
+  const m=new T.Mesh(g,material);
   m.name='Mineral '+color.slice(1);
   root.add(m);parts.forEach(x=>x.dispose());
  }

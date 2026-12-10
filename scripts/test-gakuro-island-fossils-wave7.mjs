@@ -28,6 +28,13 @@ for(const spot of stations)assert(queue.some(p=>{
  const d=e.museumDistance(p,spot);
  return d<=1.27&&e.museumCanStand(p,stations)&&stations.every(s=>s.id===spot.id||e.museumDistance(p,s)>d+.04);
 }),spot.id+' is selectable by walking even with all stations fully occupied');
+// The old hall supports a straight north approach even after adding trays.
+for(const x of [3.23,3.28,3.31]){
+ let p={x,z:5.62};
+ assert(e.museumCanStand(p,stations),'old aisle entrance remains open');
+ for(let n=0;n<26;n++)p=e.museumStep(p,0,-.09,stations);
+ assert(p.z<3.29,'keep the old gastropod corridor open at x='+x);
+}
 const avail=new Map(),base=e.createIsland({seed:'fossil-wave7',name:'石層島',playerName:'調査員',mode:'play'},0);
 const world=e.getIslandForState(base),hall=world.entities.find(p=>p.id==='hall'),door=e.islandFacilityDoor(world,'facility-museum');
 const hallPos=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>({x:hall.x+dx,z:hall.z+dz})).find(p=>e.canWalk(world,p));
