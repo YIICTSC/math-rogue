@@ -1,7 +1,10 @@
+import {ISLAND_RESIDENT_WAVE_THREE} from './islandResidentWaveThree';
 import {ISLAND_RESIDENT_WAVE_TWO} from './islandResidentWaveTwo';
 import {ISLAND_RESIDENT_WAVE_ONE} from './islandResidentWaveOne';
 import {DEFAULT_CONVERSATION_VOICE,type ConversationVoice} from '../../rpg/conversationVoice';
 import {speakAuthoredConversation} from '../../rpg/conversationSpeech';
+import {islandResidentLifeDialogue} from './residentLifeDialogue';
+import type {ResidentLifeContext} from './residentLifeContext';
 import type {ResidentId} from './friendshipCatalog';
 
 const profile=(pitch:number,timbre:number,rate:number,style:ConversationVoice['style'],intonation:number):ConversationVoice=>
@@ -23,6 +26,12 @@ export const ISLAND_RESIDENT_VOICES:Readonly<Record<ResidentId,ConversationVoice
  kinari:profile(1.60,1,.96,"smooth",.62),
  suzuna:profile(1.88,3,1.18,"bouncy",.91),
  tsumugi:profile(1.19,0,1.01,"warm",.53),
+ akane:profile(1.55,0,1.08,'warm',.79),
+ rakka:profile(.87,2,.84,'calm',.39),
+ kirari:profile(1.77,1,1.07,'bouncy',.83),
+ kohaku:profile(1.10,3,.83,'smooth',.41),
+ tsubame:profile(1.91,0,1.16,'bouncy',.89),
+ sumire:profile(1.30,2,.88,'calm',.46),
 };
 type Line=readonly [kana:string,english:string];
 /** Exact authored readings for Island's scripted lines. Never infer readings for unknown text. */
@@ -41,19 +50,22 @@ const lines=new Map<string,Line>([
  ['そろそろ家に帰るところだよ。また明日、お話ししようね。',['そろそろ いえに かえる ところだよ。また あした、おはなし しようね。','I’m heading home soon. Let’s talk again tomorrow.']],
  ['秋の島には、あたたかい色がいっぱいだね。',['あきの しまには、あたたかい いろが いっぱいだね。','The island is full of warm colors in autumn.']],
 ]);
-for(const npc of [...ISLAND_RESIDENT_WAVE_ONE,...ISLAND_RESIDENT_WAVE_TWO]){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
-type Speaker={id:string;dialogue:string};
-export function islandResidentVoiceLine(speaker:Speaker){
+for(const npc of [...ISLAND_RESIDENT_WAVE_ONE,...ISLAND_RESIDENT_WAVE_TWO,...ISLAND_RESIDENT_WAVE_THREE]){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
+export type IslandVoiceSpeaker={id:string;dialogue:string;life?:Readonly<{seed:string;context:ResidentLifeContext}>};
+export function islandResidentVoiceLine(speaker:IslandVoiceSpeaker){
  if(!Object.hasOwn(ISLAND_RESIDENT_VOICES,speaker.id))return;
+ const profile=ISLAND_RESIDENT_VOICES[speaker.id as ResidentId];
+ const life=speaker.life&&islandResidentLifeDialogue(speaker.life.seed,speaker.id,speaker.life.context);
+ if(life)return {...life,profile};
  const line=lines.get(speaker.dialogue);
  if(line){
   // Scripted reading corrections are local to the authored text; keep the real orthography in captions.
-  const reading=line[0].replace(/(はな|しょうてんで|いし|かいがら|あと|きょう|しまに|こかげ|いとまき)は/g,'$1わ').replace(/を/g,'お');
-  return {kana:line[0],reading,english:line[1],profile:ISLAND_RESIDENT_VOICES[speaker.id as ResidentId]};
+  const reading=line[0].replace(/(はな|しょうてんで|いし|かいがら|あと|きょう|しまに|こかげ|いとまき|みちに|するとき|つち)は/g,'$1わ').replace(/を/g,'お');
+  return {ja:speaker.dialogue,kana:line[0],reading,english:line[1],profile};
  }
 }
 /** The same original kana audio as Kotoba Biyori. English is provided in the subtitle, not native TTS. */
-export function speakIslandResident(speaker:Speaker,signal:AbortSignal){
+export function speakIslandResident(speaker:IslandVoiceSpeaker,signal:AbortSignal){
  const line=islandResidentVoiceLine(speaker);
  return line?speakAuthoredConversation(line.reading,line.profile,signal):Promise.resolve(false);
 }

@@ -81,6 +81,7 @@ try{
    assert.equal(await paths.locator('[data-path-use-design]').getAttribute('aria-pressed'),'true');
    await paths.locator('[data-path-confirm]').waitFor();
    if(q.lang==='ja')await civicScreenshot(c,p,output,'paving-tool-ja');
+   await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).state.residentProgression?.playedDays===1,key);
    const before=await read(p);
    await p.evaluate(k=>{
     const orig=Storage.prototype.setItem;

@@ -34,6 +34,21 @@ export const INDOOR_FURNITURE={
  dinerJukebox:product(['ダイナーのジュークボックス','Retro diner jukebox','ダイナーの ジュークボックス'],'🎶',134,2),
  iceShelf:product(['氷菓子の冷凍ケース','Frozen dessert display','こおりがしの れいとうケース'],'🧊',111,2),
  hangingHerbs:product(['ハーブの乾燥ラック','Hanging herb dryer','ハーブの かんそうラック'],'🌿',78,2),
+ lighthouseChest:product(['灯台守の宝箱','Lighthouse keeper’s chest','とうだいもりの たからばこ'],'🧰',86,0),
+ ropeHammock:product(['渚のハンモック','Shoreline hammock','なぎさの ハンモック'],'🏖️',114,0),
+ harborCoatRack:product(['港のレインコート掛け','Harbor coat rack','みなとの コートかけ'],'🧥',93,0),
+ farmhouseCradle:product(['農家の揺りかご','Farmhouse cradle','のうかの ゆりかご'],'🧸',109,0),
+ farmhouseSpinningWheel:product(['農家の糸車','Farmhouse spinning wheel','のうかの いとぐるま'],'🧶',127,0),
+ schoolGlobe:product(['教室の地球儀','Classroom globe','きょうしつの ちきゅうぎ'],'🌍',95,1),
+ schoolMusicStand:product(['音楽室の譜面台','Music room stand','おんがくしつの ふめんだい'],'🎼',68,1),
+ schoolCubbies:product(['教室の小物棚','Classroom cubbies','きょうしつの こものだな'],'🎒',101,1),
+ schoolMicroscope:product(['理科室の顕微鏡','Classroom microscope','りかしつの けんびきょう'],'🔬',129,1),
+ antiqueGramophone:product(['真鍮の蓄音機','Brass gramophone','しんちゅうの ちくおんき'],'🎵',141,1),
+ farmhouseApplePress:product(['農園のりんご搾り器','Orchard apple press','のうえんの りんごしぼりき'],'🍎',107,2),
+ seasideFishCounter:product(['港の魚屋台','Harbor fish counter','みなとの さかなやたい'],'🐟',98,2),
+ antiqueMantel:product(['タイルの暖炉','Antique tiled fireplace','タイルの だんろ'],'🔥',141,2),
+ antiqueWashstand:product(['陶器の洗面台','Porcelain washstand','とうきの せんめんだい'],'🫧',108,2),
+ antiqueTeaTrolley:product(['アンティークの給仕ワゴン','Antique tea trolley','アンティークの おちゃワゴン'],'🫖',117,2),
 } as const;
 export type IndoorFurniture=keyof typeof INDOOR_FURNITURE;
 export const INDOOR_FURNITURE_IDS=Object.keys(INDOOR_FURNITURE) as IndoorFurniture[];
@@ -251,5 +266,137 @@ export function buildIndoorFurniture(id:IndoorFurniture,b:Piece,o:Piece){
     for(const dx of [-.053,0,.055])o(c,x+dx,.65-len,0,.065,len*.86,.075).rotation.z=dx*4;
    }
    b(dark,0,.091,0,.54,.105,.315);return;
+  case 'lighthouseChest':
+   b('#466881',0,.177,0,.70,.35,.55);o('#7095a6',0,.352,0,.70,.24,.55);
+   for(const x of [-.238,.238]){
+    b(cream,x,.174,.28,.095,.35,.02);o('#d4bc86',x,.364,0,.095,.233,.565);
+   }
+   b(brass,0,.263,.293,.117,.103,.043);o(dark,0,.26,.32,.026,.04,.025);
+   return;
+  case 'ropeHammock':
+   for(const x of [-.355,.355]){
+    b(oak,x,.385,0,.065,.77,.068);b(dark,x,.039,0,.118,.078,.58);
+    b(cream,x*.88,.647,0,.21,.023,.032).rotation.z=Math.sign(x)*.7;
+   }
+   for(let i=-4;i<=4;i++){const x=i*.066;b(i%2?'#61a6ae':'#ecbe86',x,.431+2.15*x*x,0,.085,.044,.33-Math.abs(x)*.9).rotation.z=x*2.5;}
+   return;
+  case 'harborCoatRack':
+   for(let i=0;i<3;i++)b(dark,0,.032,0,.091,.062,.66).rotation.y=i*Math.PI/3;
+   b(oak,0,.501,0,.077,.98,.078);
+   for(const x of [-.125,.125])b(oak,x,.879,0,.239,.057,.056).rotation.z=x*3;
+   o('#f5cb58',.15,.764,.046,.22,.20,.20);
+   b('#e8ac49',.15,.529,.074,.278,.331,.09);
+   for(const x of [-.009,.311])b('#e8ac49',x,.561,.068,.075,.241,.10).rotation.z=(x-.15)*3;
+   for(const y of [.47,.55,.63])o('#80564a',.152,y,.127,.025,.026,.026);
+   return;
+  case 'farmhouseCradle':
+   for(const x of [-.255,.255])for(let i=-3;i<=3;i++){const z=i*.10;b(oak,x,.050+.58*z*z,z,.074,.055,.13).rotation.x=-z;}
+   b('#987c64',0,.241,0,.565,.165,.71);b('#d7ab80',0,.325,0,.54,.056,.68);
+   for(const x of [-.28,.28])for(const z of [-.23,0,.23])b(oak,x,.387,z,.044,.172,.045);
+   for(const x of [-.28,.28])b(oak,x,.468,0,.042,.047,.71);
+   o('#74a494',0,.408,.036,.462,.115,.53);o(cream,0,.449,-.205,.283,.086,.178);
+   return;
+  case 'farmhouseSpinningWheel':
+   b(oak,0,.10,0,.62,.075,.49);
+   for(const x of [-.25,.25])b(dark,x,.05,0,.077,.1,.48);
+   b(oak,0,.41,-.063,.065,.65,.075);
+   o(brass,0,.658,.028,.113,.113,.075);
+   for(let i=0;i<16;i++){const a=i*Math.PI/8;b(oak,.258*Math.sin(a),.658+.258*Math.cos(a),.057,.118,.038,.046).rotation.z=-a;}
+   for(let i=0;i<4;i++)b(cream,0,.658,.055,.465,.03,.03).rotation.z=i*Math.PI/4;
+   b(dark,.21,.236,.119,.092,.062,.282).rotation.x=.23;
+   return;
+  case 'schoolGlobe':
+   o(dark,0,.054,0,.64,.108,.62);b(oak,0,.216,0,.08,.34,.08);
+   o('#539ec9',0,.597,0,.486,.486,.486);
+   for(const [x,y,z,w,h,d,r] of [[-.108,.688,.189,.159,.109,.075,.34],[-.054,.59,.219,.087,.137,.069,-.37],[.124,.683,.178,.156,.119,.076,-.31],[.122,.507,.178,.102,.071,.086,.25],[-.06,.767,-.144,.141,.078,.134,.33]]){
+    o('#7ca760',x,y,z,w,h,d).rotation.z=r;
+   }
+   for(let i=0;i<=12;i++){const a=i*Math.PI/12;b(brass,.28*Math.sin(a)-.035*Math.cos(a),.597+.28*Math.cos(a)+.034*Math.sin(a),-.11,.087,.029,.045).rotation.z=-a-.14;}
+   return;
+  case 'schoolMusicStand':
+   for(let i=0;i<3;i++){const a=i*Math.PI*2/3;b(dark,.143*Math.sin(a),.065,.143*Math.cos(a),.048,.046,.39).rotation.y=a;}
+   b('#394f54',0,.397,0,.049,.675,.051);
+   b('#567678',0,.802,-.035,.66,.385,.045).rotation.x=-.28;
+   b('#567678',0,.617,.033,.695,.051,.109);
+   for(const x of [-.135,.135]){b(cream,x,.805,-.011,.251,.33,.032).rotation.x=-.28;
+    for(let i=0;i<5;i++)b('#a9927c',x,.768+i*.025,-.017-(i-1)*.007,.181,.012,.035);}
+   return;
+  case 'schoolCubbies':
+   b('#c8875b',0,.457,-.199,.76,.86,.064);
+   for(const x of [-.358,0,.358])b(oak,x,.46,0,.044,.873,.455);
+   for(const y of [.055,.449,.894])b(oak,0,y,0,.758,.06,.455);
+   for(const [x,y,c] of [[-.177,.208,'#698cb6'],[.179,.243,'#c47976'],[.177,.608,'#758e5e']] as const){
+    b(c,x,y,0,.244,.252,.227);o(c,x,y+.113,0,.225,.132,.2);b(cream,x,y-.045,.126,.167,.101,.039);
+   }
+   for(let i=0;i<3;i++)b(['#9b76a6','#627798','#b99354'][i],-.267+i*.058,.562,-.05,.055,.157,.207).rotation.z=i*.10;
+   return;
+  case 'schoolMicroscope':
+   b(mint,0,.088,0,.66,.176,.57);
+   o(dark,0,.195,0,.48,.077,.42);
+   for(let i=0;i<7;i++){const a=i*Math.PI/6;b('#e5dec5',0,.515+.26*Math.cos(a),-.04-.225*Math.sin(a),.176,.14,.129).rotation.x=a;}
+   b('#586677',0,.526,.090,.143,.068,.245).rotation.x=.16;
+   b('#9aabad',0,.774,.096,.115,.315,.111).rotation.x=-.38;
+   b(dark,0,.914,.043,.144,.075,.137).rotation.x=-.38;
+   for(const x of [-.112,.112])o('#8b9b99',x,.624,-.227,.055,.17,.17);
+   return;
+  case 'antiqueGramophone':
+   b(dark,0,.124,0,.666,.248,.568);
+   b('#915d54',0,.268,0,.711,.069,.603);o('#24323d',-.12,.321,.093,.358,.035,.369);
+   o(cream,-.12,.341,.093,.092,.014,.092);
+   b(brass,.187,.443,-.072,.068,.36,.072).rotation.z=.03;
+   for(let i=0;i<5;i++){const h=.101+i*.062;
+    o(['#ad763a','#be8745','#d39956','#e5aa64','#edb876'][i],.172-i*.034,.604+i*.065,-.055+i*.031,h,.114,h*1.13).rotation.x=.5;
+   }
+   o('#a97339',.036,.884,.082,.323,.044,.34).rotation.x=.5;
+   return;
+  case 'farmhouseApplePress':
+   b(dark,0,.048,0,.762,.096,.627);
+   for(const x of [-.32,.32])b(oak,x,.447,-.026,.084,.833,.105);
+   b(oak,0,.857,-.026,.757,.106,.149);
+   o('#9d644a',0,.315,0,.469,.431,.47);
+   for(let i=0;i<12;i++){const a=i*Math.PI/6;b(oak,.235*Math.cos(a),.313,.235*Math.sin(a),.112,.411,.045).rotation.y=-a-Math.PI/2;}
+   o(dark,0,.412,0,.484,.049,.49);o(dark,0,.222,0,.485,.049,.493);
+   b(brass,0,.737,0,.074,.397,.071);b(dark,0,.941,0,.36,.047,.062);
+   o('#bf5a48',.235,.138,.235,.11,.106,.116);
+   return;
+  case 'seasideFishCounter':
+   for(const x of [-.32,.32])for(const z of [-.244,.244])b(dark,x,.238,z,.081,.476,.076);
+   b('#679aa8',0,.501,0,.787,.087,.622);
+   for(const z of [-.289,.289])b(cream,0,.566,z,.791,.062,.059);
+   for(const x of [-.365,.365])b(cream,x,.566,0,.061,.061,.551);
+   for(const [x,z,c] of [[-.167,-.122,'#779eaf'],[.175,.112,'#d0897a'],[.132,-.144,'#8cac98']] as const){
+    o(c,x,.586,z,.239,.108,.116);b(c,x+.125,.597,z-.02,.121,.032,.053).rotation.y=-.42;b(c,x+.125,.597,z+.02,.121,.032,.053).rotation.y=.42;
+    o(dark,x-.083,.619,z+.029,.023,.024,.022);
+   }
+   return;
+  case 'antiqueMantel':
+   b('#674c57',0,.053,0,.778,.105,.59);
+   b('#92716a',0,.406,-.142,.717,.623,.17);
+   for(const x of [-.286,.286]){b('#b98268',x,.39,0,.142,.649,.445);for(let i=0;i<4;i++)b(i%2?'#ad7660':'#c5906b',x,.192+i*.138,.23,.128,.12,.024);}
+   b('#795653',0,.669,.002,.696,.228,.463);
+   b(oak,0,.816,0,.798,.091,.56);
+   for(const x of [-.107,0,.107])o(x===0?'#f3bf66':'#cb7159',x,.22+(x===0?.055:0),.055,.11,.216,.109).rotation.z=-x;
+   b('#745257',0,.156,.077,.331,.075,.055);
+   return;
+  case 'antiqueWashstand':
+   for(const x of [-.273,.273])for(const z of [-.207,.207])b(oak,x,.254,z,.062,.508,.061).rotation.z=-x*.16;
+   b(oak,0,.243,0,.599,.047,.463);b('#b18467',0,.512,0,.69,.079,.545);
+   for(const x of [-.257,.257])b(oak,x,.686,-.213,.051,.261,.046);
+   b(oak,0,.813,-.213,.574,.049,.09);
+   o('#e2dac2',.073,.613,.083,.415,.126,.344);o('#a0bbb8',.073,.672,.083,.305,.024,.25);
+   o(cream,-.192,.657,-.12,.151,.229,.156);b(mint,-.192,.78,-.12,.108,.05,.104);
+   return;
+  case 'antiqueTeaTrolley':
+   for(const x of [-.317,.317]){
+    b(brass,x,.416,-.214,.044,.669,.043);b(brass,x,.405,.204,.043,.66,.043);
+    o('#674b5a',x,.139,.202,.051,.266,.266);o(brass,x*1.087,.14,.204,.017,.13,.127);
+    o('#674b5a',x,.069,-.215,.057,.131,.134);
+   }
+   for(const y of [.274,.586])b('#a67359',0,y,0,.688,.063,.52);
+   b(brass,0,.760,-.215,.69,.042,.043);
+   o('#829a82',-.10,.703,.07,.24,.213,.209);o(brass,-.10,.836,.07,.08,.041,.077);
+   b('#829a82',.029,.746,.07,.128,.052,.053).rotation.z=.47;
+   o(cream,.183,.64,.041,.177,.037,.175);o('#bd8779',.183,.694,.04,.101,.091,.1);
+   return;
  }
 }

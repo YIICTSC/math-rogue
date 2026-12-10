@@ -59,6 +59,11 @@ try{
    if(mode==='webgl')await scene.locator('[data-island-hero-ready=magic-minato]').waitFor();
    const action=page.locator('.island-use'),bubble=scene.locator('[data-island-reward='+kind+']');
    const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state);
+   // Use an ordinary field control first, not the gather whose failed save
+   // must leave the complete baseline unchanged.
+   await click(page.locator('.island-hud-actions button').first());
+   await click(page.getByRole('button',{name:'閉じる',exact:true}));
+   await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).state.residentProgression?.playedDays===1,'gakuro-island-save-v1');
    const base=await save();
    if(mode==='webgl'){
     await page.evaluate(kind=>{

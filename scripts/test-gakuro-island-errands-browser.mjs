@@ -17,12 +17,31 @@ try{
   });}}]});
  await vite.listen();
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
- const page=await browser.newPage({viewport:{width:420,height:860},hasTouch:true,locale:'ja-JP'});
+ const page=await browser.newPage({viewport:{width:420,height:860},hasTouch:true,locale:'ja-JP',timezoneId:'UTC'});
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(40000);
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  const button=(name)=>page.getByRole('button',{name,exact:true});
  await page.goto(url);
+ const contextual=process.env.ISLAND_CONTEXT_EVENT_TEST==='1';
+ if(contextual){
+   // The scenario is a real save resumed through the game launcher. Seed a
+   // known spring event, but gather and complete it using ordinary inputs.
+   const now=new Date('2026-04-08T08:30:00Z');
+   await page.clock.setFixedTime(now);
+   await page.evaluate(async value=>{
+     const e=await import('/src/mini-games/gakuro-island/engine.ts');
+     const r=await import('/src/mini-games/gakuro-island/residentErrands.ts');
+     for(let i=0;i<30;i++){
+       const state=e.createIslandWithFacilityPlan({seed:'spring-event-'+i,name:'しおかぜ島',playerName:'みずき',mode:'real'},value);
+       const npc=e.getResidents(state).find(n=>r.residentErrand(state,n.id)?.activity==='blossomWelcome');
+       if(!npc)continue;
+       localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave({...state,position:{x:npc.x,z:npc.z}}));
+       return;
+     }
+     throw new Error('Failed to build spring resident event scenario');
+   },now.valueOf());
+ }
  const card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
  
  const chooseIsland=async()=>{
@@ -35,15 +54,18 @@ try{
    await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
  };
  await card.waitFor();await chooseIsland();
- await button('はじめから').click();
- await page.getByLabel('島の名前').fill('しおかぜ島');await button('島へ出発').click();
+ if(contextual)await page.getByRole('button',{name:/つづきから/}).click();
+ else {
+   await button('はじめから').click();
+   await page.getByLabel('島の名前').fill('しおかぜ島');await button('島へ出発').click();
+ }
  const field=page.locator('[data-island-phase=field]');
  await field.waitFor();
  const energy=()=>field.getAttribute('data-island-energy').then(Number);
  const walk=async (kind,target)=>{
   const steps=await page.evaluate(async({kind,target})=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts');
-   const raw=e.readIslandSave(localStorage.getItem(e.ISLAND_SAVE_KEY)),world=e.getIsland(raw.seed);
+   const raw=e.readIslandSave(localStorage.getItem(e.ISLAND_SAVE_KEY)),world=e.getIslandForState(raw);
    const [x,z]=document.querySelector('[data-island-position]').dataset.islandPosition.split(',').map(Number);
    const start={x,z},todo=[[start,[]]],seen=new Set([x+','+z]);
    for(const [p,keys] of todo){
@@ -66,15 +88,21 @@ try{
  await talk.tap();
  const resident=page.getByRole('dialog',{name:'住民と話す'});
  const section=resident.locator('[data-resident-errand]');
+ if(contextual)assert.equal(await section.getAttribute('data-resident-errand-activity'),'blossomWelcome');
  const item=await section.getAttribute('data-resident-errand-item');
+ const quantity=Number(await section.getAttribute('data-resident-errand-quantity'));
+ assert(quantity>=1);
+ await page.screenshot({path:join(output,'resident-errand-offered.png')});
  const startEnergy=await energy();
  await section.locator('[data-resident-errand-action=accept]').tap();
  await resident.locator('[data-resident-errand=accepted]').waitFor();
  assert.equal(await energy(),startEnergy);
  await button('閉じる').tap();await button('島のタイトルへ').click();await page.reload();await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
- await walk('item',item);await button('しらべる').tap();await walk('resident',id);await talk.tap();
+ for(let i=0;i<quantity;i++){await walk('item',item);await button('しらべる').tap();}
+ await walk('resident',id);await talk.tap();
  await resident.locator('[data-resident-errand=accepted]').waitFor();
+ if(contextual)assert.equal(await section.getAttribute('data-resident-errand-activity'),'blossomWelcome');
  const costEnergy=await energy(),before=Number(await resident.locator('[data-resident-friendship]').getAttribute('data-resident-friendship'));
  await section.locator('[data-resident-errand-action=deliver]').tap();
  await resident.locator('[data-resident-errand=completed]').waitFor();

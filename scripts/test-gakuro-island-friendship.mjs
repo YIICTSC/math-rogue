@@ -30,7 +30,10 @@ for(let i=0;i<20;i++){
    assert(reject(talk.state,'already-talked',s=>m.talkToResident(s,id)).message);
    reject(talk.state,'invalid-gift',s=>m.giveResidentGift(s,id,'wateringCan'));
    reject({...talk.state,inventory:{...talk.state.inventory,[item]:0}},'no-item',s=>m.giveResidentGift(s,id,item));
-   const stock={...talk.state,inventory:{...talk.state.inventory,[item]:2}};
+   // A larger roster can exceed one day's starting energy. Model solving a question
+   // where needed; the genuine gift charge and insufficient-energy case still apply.
+   const ready=talk.state.energy<m.ENERGY_PER_ACTION?m.refillIslandEnergy(talk.state):talk.state;
+   const stock={...ready,inventory:{...ready.inventory,[item]:2}};
    reject({...stock,energy:0},'need-energy',s=>m.giveResidentGift(s,id,item));
    reject({...stock,position:{x:0,z:0}},'too-far',s=>m.giveResidentGift(s,id,item));
    const gift=m.giveResidentGift(stock,id,item);
@@ -43,7 +46,8 @@ for(let i=0;i<20;i++){
    reject(state,'already-gifted',s=>m.giveResidentGift(s,id,item));
    assert.deepEqual(m.residentFriendship(state,id),{points:4,level:1,talkedToday:true,giftedToday:true,likes:m.RESIDENT_LIKES[id]});
  }
- const next=at({...state,clockMinutes:state.clockMinutes+1440,inventory:{...state.inventory,stone:2}},'komugi');
+ const rested=state.energy<m.ENERGY_PER_ACTION?m.refillIslandEnergy(state):state;
+ const next=at({...rested,clockMinutes:state.clockMinutes+1440,inventory:{...rested.inventory,stone:2}},'komugi');
  assert.equal(m.residentFriendship(next,'komugi').talkedToday,false);
  const gift=m.giveResidentGift(next,'komugi','stone');
  assert.equal(gift.code,'gifted');assert.equal(gift.liked,false);assert.equal(gift.delta,2);

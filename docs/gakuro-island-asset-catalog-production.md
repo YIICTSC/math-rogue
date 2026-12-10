@@ -37,3 +37,7 @@
 | 常設住人 | 8 | 16 | 初期60 |
 
 第2弾合計82。楽器は風音ホールで演奏できる楽器・音色の数。手持ち在庫への追加ではなく、以前からある風鈴の演奏設備も10点に含めない。料理250品、魚14種などはこの弾では変更しない。各素材は使える導線と固有の見た目・音・役割を先に実装する。個別の試験用3D見本は、公開版の実プレイとは区別して記録する。
+
+## Development Wave 5
+
+This branch adds fifteen distinctly shaped, playable indoor furnishings in harbor, farmhouse, classroom and antique styles, for **63 placeable indoor items**. It also adds six permanent residents, for **22 residents**. The new residents have distinct models, schedules, preferences, greetings, voice settings and valid conversation, errand and mailbox routes. The previous IDs and prices are preserved. These counts are development inventory totals, not a statement that the release is public. Neither palette variants nor event visitors are included.

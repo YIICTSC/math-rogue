@@ -1,6 +1,7 @@
 import {atIslandFacility} from './islandFacilityApproach';
 import {canWalk,getConditions,getIslandForState,type IslandState} from './engine';
-import {RESIDENT_IDS,RESIDENT_LIKES,type ResidentId} from './friendshipCatalog';
+import {RESIDENT_IDS,type ResidentId} from './friendshipCatalog';
+import {canMeetIslandResident,getIslandResidentIds} from './islandResidentProgression';
 import {canUseIslandFieldStation,islandFieldStationWorld} from './islandFieldStations';
 import {spendIslandEnergy} from './islandEnergy';
 import {isMailTemplate,MAIL_TEMPLATE_IDS,MAIL_LIMIT_PER_RESIDENT,type MailTemplate,type ResidentMailRecord} from './residentMailCatalog';
@@ -15,7 +16,6 @@ export interface ResidentMailView {
 export type ResidentMailCode='post-closed'|'sent'|'read'|'need-mailbox'|'unknown-resident'|'unknown-template'|'clock-rollback'|
   'already-sent'|'need-energy'|'mailbox-full'|'already-read'|'not-arrived'|'no-letter';
 export interface ResidentMailResult {state:IslandState;code:ResidentMailCode;letter?:ResidentMailLetter}
-const known=(id:string):id is ResidentId=>Object.hasOwn(RESIDENT_LIKES,id);
 export function mailboxAvailable(state:IslandState):boolean {
   return !state.bambooExpedition.active&&canUseIslandFieldStation(islandFieldStationWorld(state),'mail',state.position);
 }
@@ -51,7 +51,7 @@ function view(id:ResidentId,record:ResidentMailRecord,day:number):ResidentMailLe
 }
 export function residentMailbox(state:IslandState):ResidentMailView[] {
   const {day}=getConditions(state);
-  return RESIDENT_IDS.map(residentId=>{
+  return getIslandResidentIds(state).map(residentId=>{
     const records=state.residentMail[residentId]??[];
     const letters=records.map(letter=>view(residentId,letter,day));
     return {residentId,letters,unread:letters.filter(letter=>letter.status==='unread').length,
@@ -61,7 +61,7 @@ export function residentMailbox(state:IslandState):ResidentMailView[] {
 }
 export function sendResidentMail(state:IslandState,id:string,template:string,origin:MailLocation='home'):ResidentMailResult {
   const blocked=mailAccess(state,origin);if(blocked)return {state,code:blocked};
-  if(!known(id))return {state,code:'unknown-resident'};
+  if(!canMeetIslandResident(state,id))return {state,code:'unknown-resident'};
   if(!isMailTemplate(template))return {state,code:'unknown-template'};
   const {day}=getConditions(state),records=state.residentMail[id]??[];
   if(day<state.residentMailDay||records.some(record=>record.sentDay>day))return {state,code:'clock-rollback'};
@@ -76,7 +76,7 @@ export function sendResidentMail(state:IslandState,id:string,template:string,ori
 }
 export function readResidentReply(state:IslandState,id:string,sentDay?:number,origin:MailLocation='home'):ResidentMailResult {
   const blocked=mailAccess(state,origin);if(blocked)return {state,code:blocked};
-  if(!known(id))return {state,code:'unknown-resident'};
+  if(!canMeetIslandResident(state,id))return {state,code:'unknown-resident'};
   const {day}=getConditions(state),records=state.residentMail[id]??[];
   if(day<state.residentMailDay)return {state,code:'clock-rollback'};
   const record=sentDay===undefined

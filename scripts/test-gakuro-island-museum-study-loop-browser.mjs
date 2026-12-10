@@ -70,6 +70,7 @@ try{
     await a(page.locator('[data-mini-game-id=GAKURO_ISLAND]'));
     const p=page.locator('[data-island-problem-entry]');await a(b(q.math,p));await a(b(q.unit,p).first());await a(b(q.start,p));await a(b(q.resume));
     await a(page.locator('[data-island-facility-entry=facility-museum]'));await hall.waitFor();
+    await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).state.residentProgression?.playedDays===1,key);
    }
    async function visit(room){
     if(await hall.getAttribute('data-museum-room')===room)return;

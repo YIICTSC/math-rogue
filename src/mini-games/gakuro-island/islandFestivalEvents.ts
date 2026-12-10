@@ -1,3 +1,4 @@
+import {RESIDENT_FESTIVALS,residentFestival,residentFestivalPattern,RESIDENT_FESTIVAL_VARIANT_MAX} from './islandResidentFestivals';
 import {isDailyFestival,matchesDailyFestival} from './islandFestivalDailyRules';
 import {isNatureFestival,matchesNatureFestival} from './islandFestivalNatureRules';
 import {isHarborChallenge,matchesHarborChallenge} from './islandFestivalHarborRules';
@@ -41,6 +42,7 @@ export const FESTIVALS:readonly Festival[]=[
  row('anniversary',0,w('島の記念日','Island anniversary','しまの きねんび'),'🎉','order',w('思い出を選ぶ','Choose a memory','おもいでを えらぶ'),w('写真を並べる','Arrange photos','しゃしんを ならべる'),w('アルバムを開く','Open the album','アルバムを ひらく')),
  {...row('traveling-merchant',0,w('旅商人の道具見本','Traveling merchant’s display','たびしょうにんの どうぐ みほん'),'🛒','memory',w('ランタン','Lantern','らんたん'),w('糸巻き','Spool','いとまき'),w('木箱','Crate','きばこ')),weekday:2,visitor:w('旅商人ハル','Haru the merchant','たびしょうにん ハル')},
  {...row('wayfarer',0,w('旅人の道案内','Directions for a traveler','たびびとの みちあんない'),'🧳','memory',w('桟橋','Pier','さんばし'),w('広場','Plaza','ひろば'),w('博物館','Museum','はくぶつかん')),weekday:5,visitor:w('旅人ナギ','Nagi the traveler','たびびと ナギ')},
+ ...RESIDENT_FESTIVALS,
 ];
 export const FESTIVAL_RIBBONS={
  sakura:{name:['花だよりのリボン','Blossom ribbon','はなだよりの リボン'],tone:'#af3c6e',trim:'#fae0ad'},
@@ -76,20 +78,23 @@ export function festivalDate(s:FestivalDateSource){
   anniversary:d.getFullYear()>founded.getFullYear()&&d.getMonth()===founded.getMonth()&&date===founded.getDate()};
 }
 export function festivalIsLive(e:Festival,d:ReturnType<typeof festivalDate>){
+ if(residentFestival(e.id))return false;
  if(e.month)return e.month===d.month;
  if(e.visitor)return e.weekday===d.weekday&&d.hour>=9&&d.hour<18;
  if(e.id==='birthday')return d.birthday;
  if(e.id==='anniversary')return d.anniversary;
- return FESTIVALS.filter(f=>!f.month&&!f.visitor&&f.id!=='birthday'&&f.id!=='anniversary')[d.weekday]?.id===e.id;
+ return FESTIVALS.filter(f=>!f.month&&!f.visitor&&!residentFestival(f.id)&&f.id!=='birthday'&&f.id!=='anniversary')[d.weekday]?.id===e.id;
 }
 export function festivalPattern(e:Festival,variant:number){
+ const resident=residentFestival(e.id);
+ if(resident)return residentFestivalPattern(resident,variant);
  if(e.kind==='order')return [0,1,2];
  const a=variant%3,b=(a+1)%3,c=(a+2)%3;
  return e.kind==='music'?[b,a,c,b,a]:Math.floor(variant/3)%2?[a,c,b]:[c,b,a];
 }
 export function scoreFestival(raw:unknown,id:string,variant:number,moves:readonly number[]){
  const e=FESTIVALS.find(row=>row.id===id),ledger=parseFestivalLedger(raw);
- if(!e||!Number.isSafeInteger(variant)||variant<0||variant>100000)return {code:'stale'} as const;
+ if(!e||!Number.isSafeInteger(variant)||variant<0||variant>(residentFestival(id)?RESIDENT_FESTIVAL_VARIANT_MAX:100000))return {code:'stale'} as const;
  const p=festivalPattern(e,variant);
  const correct=isHarborChallenge(id)?matchesHarborChallenge(id,variant,moves):isNatureFestival(id)?matchesNatureFestival(id,variant,moves):isDailyFestival(id)?matchesDailyFestival(id,variant,moves):p.length===moves.length&&p.every((a,i)=>moves[i]===a);
  if(!correct)return {code:'retry'} as const;
