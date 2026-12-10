@@ -58,7 +58,12 @@ try{
      const p=document.querySelector('[data-retail-pose]')?.getAttribute('data-retail-pose')?.split(',').map(Number);
      return p&&Math.abs(p[0]-x)<.35&&Math.abs(p[1]-z)<.35;
     },{x,z},{timeout:8500});
-    if(!q.touch){await page.keyboard.down(k);try{await wait();}finally{await page.keyboard.up(k);}return;}
+    if(!q.touch){
+     try{await page.keyboard.down(k);await wait();}
+     catch(error){throw new Error('Cannot reach '+x+','+z+' (pose '+await room.getAttribute('data-retail-pose')+')',{cause:error});}
+     finally{await page.keyboard.up(k);}
+     return;
+    }
     const stick=room.locator('.island-stick');await stick.scrollIntoViewIfNeeded();
     const b=await stick.boundingBox();assert(b);const c=await context.newCDPSession(page),cx=b.x+b.width/2,cy=b.y+b.height/2;
     await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:1}]});
@@ -68,6 +73,7 @@ try{
 
    const screenshot=async name=>page.screenshot({path:join(output,q.lang+'-'+name+'.png'),timeout:12000,animations:'disabled'});
    await enter();await act(door('facility-furniture'));await room.waitFor();
+   await room.locator('[data-store-room=furniture][data-store-renderer=webgl] canvas').waitFor();
    await walk(3,2,0,-1,'KeyW');await walk(1,2,-1,0,'KeyA');
    const showCatalog=()=>hit('[data-island-service-interact]');
    const closeCatalog=()=>hit('[data-island-service-close]');
