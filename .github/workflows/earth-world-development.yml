@@ -97,6 +97,7 @@ jobs:
       - run: node scripts/test-rpg-earth-speed-zones.mjs
       - run: node scripts/test-rpg-earth-buggy.mjs
       - run: node scripts/test-earth-metric-buggy.mjs
+      - run: node scripts/test-earth-road-pedals.mjs
 
   earth-browser:
     runs-on: ubuntu-latest

@@ -1005,11 +1005,11 @@ export class RpgRoom {
     if(!localRoadVehicleCommand(w,p,command,now))return false;
     this.centerAtlas();this.emit();return true;
   }
-  tickRoadVehicleDrive(throttle:number,steer:number,brake:boolean,now=Date.now()){
+  tickRoadVehicleDrive(throttle:number,steer:number,brake:boolean,now=Date.now(),surface2D=false){
     const w=this.world,p=w?.players[this.selfId];
     if(!w||!p||!this.isLocalRoadVehicleWorld())return false;
     const tileX=p.x,tileZ=p.y;
-    if(!tickRoadVehicleDrive(w,p,throttle,steer,brake,now))return false;
+    if(!tickRoadVehicleDrive(w,p,throttle,steer,brake,now,surface2D))return false;
     if(tileX!==p.x||tileZ!==p.y)this.centerAtlas();
     this.emit();return true;
   }

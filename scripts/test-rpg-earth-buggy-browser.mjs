@@ -76,8 +76,16 @@ try {
    }else if(mode==='touch'){
     const stick=page.getByRole('button',{name:'バーチャルスティック'}),r=await stick.boundingBox();assert(r);
     const cdp=await context.newCDPSession(page);
-    const throttle={x:r.x+r.width*.5,y:r.y+r.height*.12,id:1};
-    const brake=await page.getByTestId('earth-buggy-brake').boundingBox();assert(brake);
+    const steeringX=r.x+r.width*.5,steeringY=r.y+r.height*.12;
+    const gas=await page.getByTestId('earth-road-pedal-accelerator').boundingBox();
+    const brake=await page.getByTestId('earth-road-pedal-brake').boundingBox();assert(brake&&gas);
+    assert(gas.x>viewport.width/2&&gas.y>viewport.height/2&&gas.x+gas.width<=viewport.width);
+    const throttle={x:gas.x+gas.width*.5,y:gas.y+gas.height*.5,id:1};
+    const beforeVertical=await car();
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:steeringX,y:steeringY,id:3}]});
+    await page.waitForTimeout(325);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    assert.deepEqual(await car(),beforeVertical,'Vertical stick movement is not throttle');
     assert(brake.x>=0&&brake.y>=0&&brake.x+brake.width<=viewport.width&&brake.y+brake.height<=viewport.height);
     assert(await dock.evaluate(e=>{
      const shelf=e.parentElement.getBoundingClientRect();
@@ -85,7 +93,7 @@ try {
       const rect=el.getBoundingClientRect(),top=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
       return rect.left>=shelf.left&&rect.right<=shelf.right+.1&&rect.top>=shelf.top&&rect.bottom<=shelf.bottom+.1&&el.contains(top);
      });
-    }),'All four controls are on-screen without scrolling or overlap');
+    }),'Meter, exit and stop controls are on-screen without scrolling or overlap');
     const stop={x:brake.x+brake.width*.5,y:brake.y+brake.height*.5,id:2};
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[throttle]});
     try{
@@ -96,6 +104,19 @@ try {
      await page.waitForTimeout(420);
      assert.deepEqual(await car(),stopped,'Holding touch quick stop beats a second held throttle finger');
     }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+    // With both pedals previously held, arm reverse with a clean brake press,
+    // then press again from rest. Never reverse while the first press is held.
+    const beforeReverse=await car();
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stop]});
+    await page.waitForTimeout(220);
+    assert.deepEqual(await car(),beforeReverse);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stop]});
+    try{
+     await page.waitForFunction(x=>window.buggyRoom.world.roadVehicle.x<x-.15,beforeReverse.x);
+     assert((await pace())<0,'Second brake press after stopping selects reverse');
+    }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+    await page.waitForFunction(()=>document.querySelector('[data-testid=earth-road-speed]').dataset.speedKmh==='0');
     const beforeRelease=await car();
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[throttle]});
     try{await page.waitForFunction(oldX=>window.buggyRoom.world.roadVehicle.x>oldX+.2,beforeRelease.x);}

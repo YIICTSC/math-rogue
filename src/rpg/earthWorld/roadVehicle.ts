@@ -121,7 +121,7 @@ function applyRoadStep(w:World,p:Adventurer,car:RoadVehicleState,point:RoadDrive
 }
 
 /** 3D local drive with bounded substeps. Legacy 2D remains a cardinal command. */
-export function tickRoadVehicleDrive(w:World,p:Adventurer,throttle:number,steer:number,brake:boolean,now:number):boolean {
+export function tickRoadVehicleDrive(w:World,p:Adventurer,throttle:number,steer:number,brake:boolean,now:number,surface2D=false):boolean {
  const car=w.roadVehicle;
  if(!car||!owned(w,p,car)||car.riderId!==p.id||!at(w,p,car)||!Number.isFinite(now)||now<car.lastStep||dockBrakes.has(car))return false;
  let state=motion.get(car);
@@ -162,7 +162,7 @@ export function tickRoadVehicleDrive(w:World,p:Adventurer,throttle:number,steer:
  const crossedX=Math.floor(from.x)!==Math.floor(point.x),crossedZ=Math.floor(from.z)!==Math.floor(point.z);
  transitions.set(car,{from:crossedX&&crossedZ?point:from,yaw,at:now,duration:Math.max(1,Math.min(65,dt*1000))});
  car.yaw=angle;
- return applyRoadStep(w,p,car,point,cardinal(angle),false,now);
+ return applyRoadStep(w,p,car,point,cardinal(angle),surface2D,now);
 }
 /** Prototype exits onto the same clear road cell; never onto rails or unsafe terrain. */
 export function exitRoadVehicle(w:World,p:Adventurer,car:RoadVehicleState,now:number):boolean{
