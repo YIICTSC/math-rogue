@@ -34,20 +34,25 @@ export function habitatPose(move:HabitatMove,seconds:number,slot:number,staticPo
   stretch:staticPose?1:1+Math.sin(v)*.085};
 }
 
-export function habitatAnchor(room:MuseumRoom,move:HabitatMove,slots:number,i:number):{x:number;y:number;z:number}{
- // Dense insect cases use up to three columns, inside the existing glass footprint.
- if(room==='insect'&&slots>=7){
-  const rows=Math.ceil(slots/3),row=Math.floor(i/3),columns=Math.min(3,slots-row*3);
-  return {x:(i%3-(columns-1)/2)*.261,z:(row-(rows-1)/2)*Math.min(.2,.4/Math.max(1,rows-1)),y:.426};
+// Gallery-only scale; inventory and interactive close-ups keep their existing models.
+export const AQUARIUM_FISH_SCALE=.68;
+export const AQUARIUM_SAND_Y=.345;
+export function habitatAnchor(room:MuseumRoom,move:HabitatMove,slots:number,i:number,id?:ExhibitId):{x:number;y:number;z:number}{
+ // Keep insect model margins within the actual glass (x ±.347, z ±.2345).
+ if(room==='insect'){
+  const y=move==='flutter'?.545:move==='perch'?.491:.435;
+  if(slots<5)return {x:(i-(slots-1)/2)*.144,z:i%2===0?-.040:.026,y};
+  const cols=slots>=10?4:3,rows=Math.ceil(slots/cols),row=Math.floor(i/cols),columns=Math.min(cols,slots-row*cols);
+  return {x:(i%cols-(columns-1)/2)*(cols===4?.148:.211),z:(row-(rows-1)/2)*Math.min(.209,.276/Math.max(1,rows-1))-.005,y};
  }
  // Keep the old display positions and offset only the new marine specimens.
  if(room==='sea'&&slots===6){
-  if(i>=4)return {x:i===4?-.25:.25,z:.176,y:.345};
-  return habitatAnchor(room,move,4,i);
+  if(i>=4)return {x:i===4?-.25:.25,z:.120,y:.345};
+  return habitatAnchor(room,move,4,i,id);
  }
  return {
-  x:(i-(slots-1)/2)*(room==='insect'?.164:room==='fish'&&slots>4?.134:.251),
-  z:i%2===0?-.045:.055,
-  y:move==='bottom'?.412:move==='swim'?.57+(i%2)*.10:move==='hover'?.58:room==='insect'?move==='flutter'?.545:move==='perch'?.491:.426:move==='pulse'?.413:.345,
+  x:(i-(slots-1)/2)*(room==='fish'&&slots>4?.112:.251),
+  z:(i%2===0?-.045:.055)*(room==='fish'?.63:1),
+  y:room==='fish'&&move==='still'?(id==='islandFrogfish'?.453:.55):move==='bottom'?.412:move==='swim'?.57+(i%2)*.10:move==='hover'?.58:move==='pulse'?.413:.345,
  };
 }

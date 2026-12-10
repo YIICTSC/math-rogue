@@ -86,7 +86,7 @@ for(const station of e.MUSEUM_ROOM_STATIONS.insect.filter(s=>s.ids.length>=7)){
   insect.root.scale.setScalar(e.insectCaseScale(station.ids.length));
   insect.root.position.set(anchor.x,anchor.y,anchor.z);insect.root.updateMatrixWorld(true);
   const box=new e.Box3().setFromObject(insect.root);
-  assert(box.min.x>=-.4675&&box.max.x<=.4675&&box.min.z>=-.34&&box.max.z<=.34,station.id+' keeps '+id+' inside the shelf footprint');
+  assert(box.min.x>=-.333&&box.max.x<=.333&&box.min.z>=-.219&&box.max.z<=.219,station.id+' keeps '+id+' inside the glass');
   return box;
  });
  for(let a=0;a<boxes.length;a++)for(let b=a+1;b<boxes.length;b++){
@@ -100,6 +100,6 @@ for(const id of e.INSECT_IDS){
  if(ids.includes(id)){assert(hints.every(x=>x?.trim()));assert(new Set(hints).size===3);}
  else assert(hints.every(x=>x===undefined),'Prior entries omit, not render, an empty hint');
 }
-assert.equal(e.insectCaseScale(6),.74);
-assert.deepEqual(e.habitatAnchor('insect','still',3,0),{x:-.164,z:-.045,y:.426});
+assert.equal(e.insectCaseScale(6),.47);
+assert.deepEqual(e.habitatAnchor('insect','still',3,0),{x:-.144,z:-.040,y:.435});
 console.log('PASS insects wave 7 (32 total, 8 new): real seasonal capture, net/cap/cooldown, museum donation, observations in 3 languages, old/new save and unique color-independent 3D meshes shared by guide and museum; densely stocked displays keep all meshes separate and inside the cases.');

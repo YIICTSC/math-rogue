@@ -8,14 +8,14 @@ import {assetUrl} from '../../utils/assetPaths';
 import {EXHIBIT_INFO,MUSEUM_ROOM_STATIONS,type ExhibitId,type MuseumRoom} from './museumHabitatLayouts';
 import {buildSmallSpecimen} from './museumHabitatModels';
 import type {IslandPoint} from './engine';
-import {habitatAnchor,habitatMove,habitatPose,type HabitatMove} from './museumHabitatMotion';
+import {AQUARIUM_FISH_SCALE,AQUARIUM_SAND_Y,habitatAnchor,habitatMove,habitatPose,type HabitatMove} from './museumHabitatMotion';
 import type {HallStation} from './museumHabitatLayouts';
 
 import {MUSEUM_GUIDE_MARKER} from './museumDailyTour';
 
 const seaModels=new Set<ExhibitId>(['manilaClam','scallop','seaStar']);
 // Filled aquarium's sand reaches .344 after installation; old anchors sit under its rim.
-const AQUARIUM_FLOOR=.345, AQUARIUM_MAX_CENTER=.47;
+const AQUARIUM_MAX_CENTER=.47;
 
 export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<ExhibitId>,read:()=>IslandPoint,onFallback:()=>void,kind:MuseumRoom='fossil',low=true,avatar:unknown='islander',focus:()=>HallStation|null=()=>null,showGuide:()=>boolean=()=>false,owner?:IndoorAppearanceOwner){
  const stations=MUSEUM_ROOM_STATIONS[kind];
@@ -192,18 +192,22 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
     const specimen=buildSmallSpecimen(id,kind,EXHIBIT_INFO[id].color,g=>{geos.add(g);return g;},materials);
     const move=habitatMove(kind,id);
     // Real case planes put sand at .345 and the moss shelf at .424.
-    const anchor=habitatAnchor(kind,move,s.ids.length,i),x=s.x+anchor.x,y=anchor.y,z=s.z+anchor.z;
+    const anchor=habitatAnchor(kind,move,s.ids.length,i,id),x=s.x+anchor.x,z=s.z+anchor.z;
+    // Different shell/plant meshes have different local origins; rest on the sand without floating.
+    const y=kind==='sea'&&move==='still'
+     ? AQUARIUM_SAND_Y-new T.Box3().setFromObject(specimen.root,true).min.y : anchor.y;
     specimen.root.position.set(x,y,z);
+    if(kind==='fish')specimen.root.scale.setScalar(AQUARIUM_FISH_SCALE);
     if(kind==='insect')specimen.root.scale.setScalar(insectCaseScale(s.ids.length));
     (liveCases.get(s)??room).add(specimen.root);
     if(kind==='sea'&&furniture&&!low&&seaModels.has(id)){
      const localX=T.MathUtils.clamp(x-s.x,-AQUARIUM_MAX_CENTER,AQUARIUM_MAX_CENTER);
      const displayX=s.x+localX;
-     specimen.root.position.set(displayX,AQUARIUM_FLOOR,z);
+     specimen.root.position.set(displayX,y,z);
      void loadSeaModel(id).then(model=>{
       if(!model)return;
       if(ended){disposeFossilModel(model);return;}
-      model.position.set(displayX,AQUARIUM_FLOOR,z);
+      model.position.set(displayX,AQUARIUM_SAND_Y,z);
       loaded.push(model);
       room.remove(specimen.root);
       room.add(model);
