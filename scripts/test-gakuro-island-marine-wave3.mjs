@@ -16,7 +16,10 @@ for(const station of seaGallery){
  assert.equal(station.ids.length,6);
  assert.equal(station.ids.filter(id=>e.isSeaWave8(id)).length,2);
  for(let i=0;i<4;i++)assert.deepEqual(e.habitatAnchor('sea','still',6,i),e.habitatAnchor('sea','still',4,i));
- const [left,right]=[4,5].map(i=>e.habitatAnchor('sea','still',6,i));assert(right.x-left.x>.4&&left.z===right.z&&left.z>.15);
+ const [left,right]=[4,5].map(i=>e.habitatAnchor('sea','still',6,i));
+ const legacyFront=Math.max(...[0,1,2,3].map(i=>e.habitatAnchor('sea','still',4,i).z));
+ // The new front row remains separate without requiring its meshes to cross the glass.
+ assert(right.x-left.x>.4&&left.z===right.z&&left.z-legacyFront>=.06);
 }
 const seasonalRules={
  islandLimpet:()=>true,islandRockBarnacle:(warm,day)=>!warm&&day,
