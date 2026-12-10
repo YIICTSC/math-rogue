@@ -4,7 +4,7 @@ import type { EarthVectorSource, VectorShape } from './vectorAtlas';
 import type { Block } from '../voxel';
 import {earthKnownPyramid,earthPyramidHeight,recordKhufuLegacyRoof,recordKhufuMasonry,isKhufuMasonry,type EarthPyramidProfile} from './atlasHeritage';
 import {GroundPaint,mappedGroundPaint,mappedGroundColor} from './groundPaint';
-import {earthExpresswaySurface} from './expresswaySurface';
+import {earthExpresswaySurface,type EarthGradeProbe} from './expresswaySurface';
 import {earthExpresswayApproaches,earthExpresswayApproachRise,earthExpresswayMain,earthExpresswayRamp,earthExpresswayRise,earthHighwayKind,earthInterchangeProfiles,earthInterchangeRise} from './expresswayGrades';
 import {buildingPaint,earthPaintCss} from './buildingPaint';
 import {earthHumanBuildingEnvelope,earthRoofProfile,earthRoadDetail,railTouchesCell} from './atlasDesign';
@@ -155,7 +155,7 @@ function putArea(shape: Extract<VectorShape, {type: 'area'}>, left: number, fron
 
 export async function generateEarthChunk(
   project: EarthProject, cx: number, cz: number, elevation: ElevationResult, shapes: VectorShape[], status: VectorState,
-  foundationAt: (point: EarthPoint) => Promise<number | undefined>,localKhufu=false,
+  foundationAt: (point: EarthPoint) => Promise<number | undefined>,localKhufu=false,roadProbe?:EarthGradeProbe,
 ): Promise<EarthChunk> {
   const chunk: EarthChunk = {
     cx, cz, heights: elevation.heights.slice(), sources: elevation.sources, cover: new Uint8Array(CHUNK_CELLS),
@@ -225,7 +225,7 @@ export async function generateEarthChunk(
   const expressApproaches=gradeAware?earthExpresswayApproaches(shapes):new Map();
   // Make water rasterization independent of feature iteration order.
   const waterLines=shapes.filter(shape=>shape.type==='line'&&shape.kind==='water');
-  const expressFloor=gradeAware?await earthExpresswaySurface(shapes,[left,front,left+EARTH_CHUNK,front+EARTH_CHUNK],foundationAt,roadWidth):undefined;
+  const expressFloor=gradeAware?await earthExpresswaySurface(shapes,[left,front,left+EARTH_CHUNK,front+EARTH_CHUNK],foundationAt,roadWidth,roadProbe):undefined;
   const ownersDistance=gradeAware?new Float32Array(CHUNK_CELLS).fill(Infinity):undefined;
   const smoothRoad=gradeAware?new Uint8Array(CHUNK_CELLS):undefined;
   const storeBelow=(i:number,y:number)=>{chunk.roadBelow??=missing();if(chunk.roadBelow[i]===MISSING_HEIGHT||y>chunk.roadBelow[i])chunk.roadBelow[i]=y;};
@@ -265,7 +265,7 @@ export async function generateEarthChunk(
         const tunnel = layer < 0 || enable(shape.tags.tunnel);
         const ground = chunk.heights[i];
         const bed = chunk.water[i] === MISSING_HEIGHT ? ground : chunk.water[i];
-        const raise=ramp?earthInterchangeRise(shape,ramp,x+.5,z+.5):express?(earthExpresswayRise(shape)||earthExpresswayApproachRise(shape,expressApproach,x+.5,z+.5)):0;
+        const raise=ramp?earthInterchangeRise(shape,ramp,x+.5,z+.5):express?(Math.max(earthExpresswayRise(shape),earthExpresswayApproachRise(shape,expressApproach,x+.5,z+.5))):0;
         const profile=(!tunnel&&(express||earthExpresswayRamp(shape)))?expressFloor?.(shape,x+.5,z+.5):undefined;
         const gradeBase=profile===undefined?bed:Math.round(profile);
         const above=ramp?raise:bridge?Math.max(3,layer*4,raise):raise;

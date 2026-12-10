@@ -99,7 +99,7 @@ export function earthExpresswayApproaches(shapes:VectorShape[]){
  const out=new Map<Line,Approach[]>();
  const scale=5;
  const index=new Map<string,{line:Line;at:EarthPoint;end:EarthPoint;fromA:boolean}[]>();
- for(const line of main)if(!earthExpresswayRise(line)&&!yes(line.tags.bridge)&&!(Number(line.tags.layer)||0)){
+ for(const line of main){
   for(const [i,at] of [line.a,line.b].entries()){
    const key=Math.floor(at.x*scale)+','+Math.floor(at.z*scale),list=index.get(key)??[];
    list.push({line,at,end:i===0?line.b:line.a,fromA:i===0});index.set(key,list);
@@ -114,7 +114,7 @@ export function earthExpresswayApproaches(shapes:VectorShape[]){
     const frontier=pending[i],{at,before,travel}=frontier,ix=Math.floor(at.x*scale),iz=Math.floor(at.z*scale);
     for(let z=iz-1;z<=iz+1;z++)for(let x=ix-1;x<=ix+1;x++)for(const edge of index.get(x+','+z)??[]){
      const {line,end}=edge,segment=distance(at,end),prev=distance(at,before);
-     if(seen.has(line)||distance(edge.at,at)>EPS||!segment||!prev||earthHighwayKind(line)!==earthHighwayKind(bridge)||
+     if(seen.has(line)||distance(edge.at,at)>EPS||!segment||!prev||earthHighwayKind(line)!==earthHighwayKind(bridge)||earthExpresswayRise(line)>=rise||
        (end.x-at.x)*(at.x-before.x)+(end.z-at.z)*(at.z-before.z)<.65*segment*prev||
        line.tags.ref&&bridge.tags.ref&&line.tags.ref!==bridge.tags.ref)continue;
      seen.add(line);

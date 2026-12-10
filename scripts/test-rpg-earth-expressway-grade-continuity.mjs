@@ -46,5 +46,27 @@ try{
   assert.deepEqual(walk(outbound.point,-1,0,79).point,start);
   assert.equal(walk({x:13.5,y:5,z:.5},0,1,14).point.y,5);
  }
+ // A real abrupt bank spread across multiple chunks cannot become a wall
+ // where pre-existing segments meet, including a change in positive layer.
+ const high=line(10,[-90,7.5],[0,7.5],{highway:'motorway',width:10,bridge:true,layer:2});
+ const raised=line(11,[0,7.5],[42,7.5],{highway:'motorway',width:10,bridge:true,layer:1});
+ const level=line(12,[42,7.5],[112,7.5],{highway:'motorway',width:10});
+ const source=(x)=>x<4?5:25;
+ const w=worldApi.createEarthWorld(project),store=new runtime.EarthChunks(project);runtime.attachEarthChunks(w,store);
+ for(let cx=-6;cx<7;cx++){
+  const d={heights:Int16Array.from({length:256},(_,i)=>source(cx*16+i%16)),sources:new Uint8Array(256).fill(1),failures:0};
+  let batch=0;
+  store.put(await chunk.generateEarthChunk(project,cx,0,d,[high,raised,level],'ready',async({x})=>source(x),false,
+    async points=>{batch++;assert(points.length<400);return points.map(({x})=>source(x));}));
+  assert.equal(batch,1);
+ }
+ let point={x:-83.5,y:15,z:7.5};
+ for(let t=0;t<184;t++){
+  const step=drive.earthRoadDriveStep(w,point,1,0,'road');
+  assert(step.ok,JSON.stringify({where:'compound hill/layer',point,step}));
+  point=step.point;
+ }
+ assert.equal(point.y,25);
+ console.log('PASS continuous compound terrain step/layer joint with one elevation batch per chunk');
  console.log('PASS DEM peak/trench suppression, deck gradient across chunk/way seams, both drive directions and retained underpass');
 }finally{await vite.close();}

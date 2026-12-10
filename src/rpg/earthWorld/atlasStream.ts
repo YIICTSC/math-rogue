@@ -1,4 +1,4 @@
-import { EARTH_CHUNK, earthChunkAt, earthChunkInWorld, earthChunkKey, type EarthPoint, type EarthProject } from './atlas';
+import { EARTH_CHUNK, earthGeo, inEarthWorld, earthChunkAt, earthChunkInWorld, earthChunkKey, type EarthPoint, type EarthProject } from './atlas';
 import { generateEarthChunk, naturalEarthBlock, type EarthChunk } from './atlasChunk';
 import { EarthChunks } from './atlasRuntime';
 import { EarthRasterSource, MISSING_HEIGHT, type ElevationResult } from './rasterAtlas';
@@ -34,7 +34,12 @@ export class EarthDataset {
       const data = await this.elevationAt(at.cx, at.cz);
       return data.heights[at.index] !== MISSING_HEIGHT ? data.heights[at.index] : undefined;
     };
-    return generateEarthChunk(this.project, cx, cz, surface, vector.features, vector.state, foundation,this.localKhufu);
+    const roadProbe=async (points:EarthPoint[])=>{
+      const positions=points.map(p=>inEarthWorld(this.project,p.x,p.z)?earthGeo(this.project,p):undefined);
+      const sample=await this.raster.samplePoints(this.project,positions,signal);
+      return Array.from(sample.heights,y=>y===MISSING_HEIGHT?undefined:y);
+    };
+    return generateEarthChunk(this.project, cx, cz, surface, vector.features, vector.state, foundation,this.localKhufu,roadProbe);
   };
 }
 
