@@ -40,15 +40,27 @@ try {
     const overlap=(a,b)=>a&&b&&Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>1;
     assert(geom&&geom.x>=0&&geom.y>=0&&geom.x+geom.width<=viewport.width&&geom.y+geom.height<=viewport.height);
     assert(!overlap(geom,exit),'dashboard and exit do not overlap');
+    const visibleControl=(locator)=>locator.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    });
+    assert(await visibleControl(page.getByRole('button',{name:'自動車を降りる',exact:true})),'dismount must be visible without scrolling the compact shelf');
+    assert(await visibleControl(meter),'dashboard is not clipped or covered');
     if(variant!=='desktop')assert(!overlap(geom,await page.getByRole('button',{name:'バーチャルスティック'}).boundingBox()));
     await page.clock.pauseAt(await page.evaluate(()=>Date.now()+180));
-    await page.keyboard.down('w');
+    const touch=variant==='desktop'?null:await page.context().newCDPSession(page);
+    if(touch){
+      const b=await page.getByRole('button',{name:'バーチャルスティック'}).boundingBox();
+      const x=b.x+b.width/2,y=b.y+b.height/2;
+      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+      await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:b.y-8}]});
+    }else await page.keyboard.down('w');
     await step(1550,60,60);assert(await x()<48);
     if(out)await page.screenshot({path:join(out,'road-dashboard-local-'+variant+'.png')});
     await step(3370,120,120);assert(await x()>48&&await x()<176);
     if(out)await page.screenshot({path:join(out,'road-dashboard-motorway-'+variant+'.png')});
     await step(3000,60,60);assert(await x()>176&&await x()<235);
-    await page.keyboard.up('w');
+    if(touch)await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); else await page.keyboard.up('w');
     await page.clock.runFor(1500);
     assert.equal(await meter.getAttribute('data-speed-kmh'),'0');
     await click('自動車を降りる');assert.equal(await meter.count(),0);

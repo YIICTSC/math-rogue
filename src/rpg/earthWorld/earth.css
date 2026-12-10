@@ -36,18 +36,24 @@
 }
 .rpg-root--compact .earth-road-vehicle-actions[data-riding="true"] :is(.rpg-road-key-hint,.earth-road-riding-position) {display:none;}
 
-/* In the short landscape action shelf, the buggy controls must fit on the
-   first row: do not hide dismount behind the new emergency control. */
+/* Keep the meter and dismount visible on the same landscape shelf row. */
+@media (orientation:portrait) {
+ .rpg-root.rpg-root--compact .rpg-map-actions:has(>.earth-road-vehicle-actions[data-riding="true"]) {
+  max-height:min(156px,calc(100dvh - 180px));
+ }
+}
+.rpg-root--compact .earth-road-vehicle-actions[data-riding="true"]>button {min-height:44px;}
 @media (orientation:landscape) and (max-height:550px) {
- .rpg-root.rpg-root--compact:has(.rpg-voxel-dock) .rpg-map-actions:has(>.earth-road-vehicle-actions[data-vehicle-kind="buggy"][data-riding="true"]) {
+ .rpg-root.rpg-root--compact:has(.rpg-voxel-dock) .rpg-map-actions:has(>.earth-road-vehicle-actions[data-riding="true"]) {
   max-width:min(380px,calc(100vw - var(--rpg-safe-left,0px) - var(--rpg-safe-right,0px) - var(--rpg-build-width,180px) - var(--rpg-camera-reserve,72px) - 16px));
  }
- .rpg-root--compact .earth-road-vehicle-actions[data-vehicle-kind="buggy"][data-riding="true"] {
-  gap:4px;
+ .rpg-root--compact .earth-road-vehicle-actions[data-riding="true"] {
+  gap:4px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
  }
- .rpg-root--compact .earth-road-vehicle-actions[data-vehicle-kind="buggy"][data-riding="true"]>button {
-  min-height:44px;padding-inline:6px;white-space:nowrap;
+ .rpg-root--compact .earth-road-vehicle-actions[data-riding="true"]>button {
+  min-height:44px;padding-inline:6px;white-space:nowrap;flex-shrink:0;
  }
+ .rpg-root--compact .earth-road-vehicle-actions[data-riding="true"] [data-testid="earth-buggy-brake"] {order:1;}
 }
 .earth-library .rpg-local-save-primary-actions { flex: 0 1 27rem; }
 .earth-library .rpg-local-save-primary-actions > button { min-height:44px; box-sizing:border-box; }

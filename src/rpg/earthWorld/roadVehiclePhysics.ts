@@ -22,7 +22,7 @@ export function roadVehiclePhysics(speed:number,yaw:number,throttle:number,steer
  const extra=Math.pow(Math.max(0,(throttle-.55)/.45),2)*(maxForward-8);
  const target=brake?0:!buggy&&throttle===1?maxForward:throttle*(throttle<0?(buggy?3.3:3.8):BUGGY_MAX_FORWARD_SPEED)+(buggy?0:extra);
  const reversing=target*speed<0;
- const coast=8.2+Math.max(0,Math.abs(speed)-4)*4.3;
+ const coast=8.2+Math.max(0,Math.abs(speed)-4)*(buggy?3.3:4.3);
  const rate=brake?31:reversing?23:Math.abs(target)<Math.abs(speed)?coast:ACCELERATION;
  const next=toward(speed,reversing?0:target,rate*dt);
  const signed=(speed+next)*.5;
