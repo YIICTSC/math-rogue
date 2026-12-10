@@ -2,13 +2,23 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
 const dir='./src/mini-games/gakuro-island/';
-const modules=['engine','seaCatalog','diving','museum','museumSpecimenCards','museumHabitatLayouts','museumHabitatModels','islandItemModel3d'];
+const modules=['engine','seaCatalog','diving','museum','museumLayout','museumSpecimenCards','museumHabitatLayouts','museumHabitatModels','islandItemModel3d'];
 const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=e.ORIGINAL_SEA_IDS;
 assert.equal(e.SEA_IDS.length,16);
 assert.equal(new Set(ids).size,8);
 assert.deepEqual(e.MUSEUM_ROOM_STATIONS.sea.flatMap(x=>x.ids).sort(),e.SEA_IDS.slice().sort());
+// Added walkaround tanks must not block the original short paths to either
+// back tank. This is the discrete Arrow key input used in the museum UI.
+const seaGallery=e.MUSEUM_ROOM_STATIONS.sea;
+for(const [side,backId] of [[-1,'shore'],[1,'sea-floor']]){
+ let p=e.museumStep(e.MUSEUM_ENTRY,side,0,seaGallery);
+ assert(Math.abs(p.x-4-side)<1e-5);
+ for(let i=0;i<3;i++)p=e.museumStep(p,0,-1,seaGallery);
+ const display=seaGallery.find(s=>s.id===backId);
+ assert(e.museumDistance(p,display)<=1.64,backId+' remains reachable via its original inspection route');
+}
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Sea',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
 const found=new Map(),seenGeometry=new Set();

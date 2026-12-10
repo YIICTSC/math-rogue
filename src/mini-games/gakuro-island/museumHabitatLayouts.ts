@@ -36,7 +36,8 @@ export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
  sea:[
   build(2.05,2.2,'shore',['海辺の生きもの','Coastal life','うみべの いきもの'],SEA_IDS.slice(0,4),.91),
   build(5.95,2.2,'sea-floor',['海底の生きもの','Seabed life','かいていの いきもの'],SEA_IDS.slice(4,8),.91),
-  build(2.05,4.18,'tidal-margins',['潮だまりの殻と脚','Tidal shells and legs','しおだまりの からと あし'],ORIGINAL_SEA_SHORE,.91),
-  build(5.95,4.18,'rocky-reef',['岩礁のひれと触手','Reef fins and tentacles','いわばの ひれと しょくしゅ'],ORIGINAL_SEA_REEF,.91),
+  // Keep the x=3 and x=5 routes from the entrance to the back tanks open.
+  build(1.55,4.18,'tidal-margins',['潮だまりの殻と脚','Tidal shells and legs','しおだまりの からと あし'],ORIGINAL_SEA_SHORE,.91),
+  build(6.45,4.18,'rocky-reef',['岩礁のひれと触手','Reef fins and tentacles','いわばの ひれと しょくしゅ'],ORIGINAL_SEA_REEF,.91),
  ],
 };
