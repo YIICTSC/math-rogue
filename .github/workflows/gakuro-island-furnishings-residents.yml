@@ -6,6 +6,9 @@ on:
       - 'src/mini-games/gakuro-island/**'
       - 'scripts/test-gakuro-island-furnishings-wave5-browser.mjs'
       - 'scripts/test-gakuro-island-indoor-furniture.mjs'
+      - 'scripts/test-gakuro-island-friendship.mjs'
+      - 'scripts/test-gakuro-island-home.mjs'
+      - 'scripts/test-gakuro-island-retail.mjs'
       - 'scripts/test-gakuro-island-resident-*.mjs'
       - '.github/workflows/gakuro-island-furnishings-residents.yml'
   workflow_dispatch:
