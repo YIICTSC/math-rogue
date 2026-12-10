@@ -8,9 +8,11 @@ type Cohort=readonly [number,...ResidentId[]];
 const ROADMAP:readonly Cohort[]=[
   [2,'kokage','azuki'],[4,'takumi','mizuame'],[7,'komore','chokora'],[11,'sango','kinari'],
   [16,'suzuna','tsumugi'],[22,'akane','rakka'],[29,'kirari','kohaku'],[37,'tsubame','sumire'],
+  [48,'hotaru','ito'],[60,'kanata','wakaba'],[75,'koyomi','tsugumi'],
 ];
 const MIGRATED_ROADMAP:readonly Cohort[]=[
   [2,'akane','rakka'],[4,'kirari','kohaku'],[7,'tsubame','sumire'],
+  [12,'hotaru','ito'],[18,'kanata','wakaba'],[25,'koyomi','tsugumi'],
 ];
 const LEGACY_IDS=[
   ...STARTERS,'kokage','azuki','takumi','mizuame','komore','chokora','sango','kinari','suzuna','tsumugi',

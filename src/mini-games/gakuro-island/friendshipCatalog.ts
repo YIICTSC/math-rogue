@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
 import type {Item} from './engine';
 import {DISH_IDS} from './farmCatalog';
 
@@ -24,6 +25,12 @@ export const RESIDENT_LIKES={
   kohaku:["wood","bench","carrotSoup"],
   tsubame:["flower","tomato","charm"],
   sumire:["carrot","stone","bouquet"],
+  hotaru:ISLAND_RESIDENT_WAVE_FOUR[0].likes,
+  ito:ISLAND_RESIDENT_WAVE_FOUR[1].likes,
+  kanata:ISLAND_RESIDENT_WAVE_FOUR[2].likes,
+  wakaba:ISLAND_RESIDENT_WAVE_FOUR[3].likes,
+  koyomi:ISLAND_RESIDENT_WAVE_FOUR[4].likes,
+  tsugumi:ISLAND_RESIDENT_WAVE_FOUR[5].likes,
 } as const satisfies Record<string,readonly Item[]>;
 export type ResidentId=keyof typeof RESIDENT_LIKES;
 export const RESIDENT_IDS=Object.keys(RESIDENT_LIKES) as ResidentId[];

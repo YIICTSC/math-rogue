@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
 import {canWalk,getConditions,getIslandForState,getResidents,MAX_COINS,type IslandState} from './engine';
 import {MAX_FRIENDSHIP,RESIDENT_LIKES,type ResidentId} from './friendshipCatalog';
 import {spendIslandEnergy} from './islandEnergy';
@@ -6,6 +7,7 @@ import {residentLifeContext} from './residentLifeContext';
 import {getResidentActivity,selectResidentActivity,type ResidentActivityId} from './residentErrandRecords';
 export type {ResidentErrandRecord} from './residentErrandRecords';
 
+const PERSONAL_ACTIVITIES=new Map<string,(typeof ISLAND_RESIDENT_WAVE_FOUR)[number]['activity']>(ISLAND_RESIDENT_WAVE_FOUR.map(npc=>[npc.id,npc.activity]));
 const ERRAND_ITEMS={
   komugi:['flower','wood','shell'],
   yuzuha:['wood','flower','stone'],
@@ -29,6 +31,13 @@ const ERRAND_ITEMS={
   kohaku:["wood","shell","stone"],
   tsubame:["flower","wood","shell"],
   sumire:["stone","flower","wood"],
+  hotaru:ISLAND_RESIDENT_WAVE_FOUR[0].requests,
+  ito:ISLAND_RESIDENT_WAVE_FOUR[1].requests,
+  kanata:ISLAND_RESIDENT_WAVE_FOUR[2].requests,
+  wakaba:ISLAND_RESIDENT_WAVE_FOUR[3].requests,
+  koyomi:ISLAND_RESIDENT_WAVE_FOUR[4].requests,
+  tsugumi:ISLAND_RESIDENT_WAVE_FOUR[5].requests,
+
 } as const;
 export type ErrandItem=(typeof ERRAND_ITEMS)[ResidentId][number];
 export interface ResidentErrand {
@@ -51,7 +60,7 @@ export function residentErrand(state:IslandState,id:string):ResidentErrand|null 
   const conditions=getConditions(state),{day}=conditions,current=state.residentErrands[id];
   // Legacy saves intentionally retain their original seed/day item and reward.
   const activity=current?.day===day?current.activity:selectResidentActivity(
-    residentLifeContext(state.seed,id,conditions),stableHash(state.seed+':'+id));
+    residentLifeContext(state.seed,id,conditions),stableHash(state.seed+':'+id),PERSONAL_ACTIVITIES.get(id));
   const pool=ERRAND_ITEMS[id],item=pool[(stableHash(state.seed+':'+id)+day-1)%pool.length];
   const coins=item==='shell'?28:item==='flower'?25:item==='wood'?22:19;
   const contextual=activity?getResidentActivity(activity):undefined;

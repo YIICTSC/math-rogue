@@ -1,5 +1,5 @@
 import {useEffect,useRef} from 'react';
-import {AmbientLight,BoxGeometry,CapsuleGeometry,CylinderGeometry,DirectionalLight,Group,Mesh,MeshStandardMaterial,OrthographicCamera,Scene,SphereGeometry,TorusGeometry,WebGLRenderer,type BufferGeometry} from 'three';
+import {AmbientLight,BoxGeometry,CapsuleGeometry,CatmullRomCurve3,CylinderGeometry,DirectionalLight,Group,Mesh,MeshStandardMaterial,OrthographicCamera,Scene,SphereGeometry,TorusGeometry,TubeGeometry,Vector3,WebGLRenderer,type BufferGeometry} from 'three';
 import type {InstrumentId} from './islandInstruments';
 
 export function buildInstrument(id:InstrumentId,color:string) {
@@ -106,6 +106,78 @@ export function buildInstrument(id:InstrumentId,color:string) {
   box(0,1.85,0,2.11,.09,.14,wood);box(0,.16,0,1.92,.069,.09,wood);
   for(let j=0;j<8;j++){const x=(j-3.5)*.216,h=1.41-j*.111;box(x,1.658,0,.021,.25,.024,cream);drum(x,1.536-h/2,0,.065,h,j%2?gold:m);drum(x,1.536-h,0,.059,.021,dark);}
   box(.42,.21,.35,.78,.035,.031,wood).rotation.y=-.185;ball(.795,.21,.434,.076,.077,.073,cream);
+ }else if(id==='saxophone'){
+  const bore=([[.62,1.62,0],[.20,1.53,0],[.04,1.32,0],[-.01,.47,0],[-.18,.24,0],[-.43,.29,0],[-.57,.61,0]] as const)
+   .map(([x,y,z])=>new Vector3(x,y,z));
+  part(new TubeGeometry(new CatmullRomCurve3(bore),32,.091,9,false),gold);
+  box(.684,1.667,0,.28,.102,.13,dark).rotation.z=.40;
+  drum(-.565,.673,0,.229,.25,gold,.107).rotation.z=.2;
+  const rim=part(new TorusGeometry(.226,.025,8,26),m,-.59,.789,0);rim.rotation.x=Math.PI/2;rim.rotateY(.2);
+  drum(-.585,.781,0,.204,.012,dark);
+  for(let j=0;j<6;j++){
+   const y=.473+j*.126;box(.07,y,.079,.13,.032,.13,metal);
+   ball(.095,y,.16,.066,.032,.044,white);
+  }
+  box(.175,.89,.096,.025,.82,.041,m).rotation.z=-.09;
+ }else if(id==='koto'){
+  ball(0,.264,0,1.21,.218,.37,wood);
+  box(0,.249,0,2.24,.33,.62,m);
+  box(-1.08,.26,0,.145,.38,.69,dark);box(1.08,.26,0,.145,.38,.69,dark);
+  for(const x of [-.94,.94]){box(x,.18,0,.16,.31,.72,wood);box(x,.452,0,.095,.08,.65,dark);}
+  for(let i=0;i<13;i++){
+   const z=(i-6)*.043,x=-.325+(i%5)*.112+(i/13)*.119;
+   const bridge=part(new CylinderGeometry(.058,.079,.11,3),white,x,.488,z);
+   bridge.scale.set(.65,1,.27);bridge.rotation.y=Math.PI/2;
+   box(0,.546,z,2.17,.012,.009,i%3===0?gold:cream);
+  }
+  for(const x of [-.78,.78])drum(x,.157,0,.081,.023,dark);
+ }else if(id==='sitar'){
+  const body=ball(-.68,.415,0,.543,.30,.65,m);body.rotation.z=-.09;
+  ball(-.658,.601,0,.499,.143,.569,wood);
+  box(.32,.615,0,1.37,.142,.244,dark).rotation.z=.1;
+  box(.98,.705,0,.37,.181,.35,m).rotation.z=.1;
+  box(-.65,.742,0,.206,.092,.327,cream);
+  for(let i=0;i<9;i++){
+   const x=-.197+i*.119,y=.696+(x+.197)*.10;
+   drum(x,y,0,.123,.019,gold).rotation.x=Math.PI/2;
+   box(x,y,.001,.019,.036,.25,gold);
+  }
+  for(let i=0;i<5;i++){
+   const j=i%2?1:-1,x=.65+i*.104;
+   box(x,.768,j*.15,.057,.064,.194,m);
+   ball(x,.765,j*.25,.047,.048,.039,wood);
+  }
+  for(let i=0;i<6;i++){const string=box(.244,.8,(i-2.5)*.035,1.67,.009,.01,cream);string.rotation.z=.06;}
+ }else if(id==='bodhran'){
+  const frame=part(new TorusGeometry(.79,.102,9,38),m,0,.93,0);frame.rotation.x=-.32;
+  const skin=drum(0,.956,.038,.756,.048,cream);skin.rotation.x=Math.PI/2-.32;
+  const back=part(new TorusGeometry(.79,.062,8,32),wood,0,.89,-.151);back.rotation.x=-.32;
+  box(0,.859,-.18,1.47,.055,.074,wood).rotation.z=.62;
+  box(0,.859,-.18,1.47,.055,.074,wood).rotation.z=-.62;
+  for(let i=0;i<14;i++){const a=i*Math.PI*2/14;ball(Math.cos(a)*.786,.93+Math.sin(a)*.747,Math.sin(a)*-.24+.074,.03,.026,.03,gold);}
+  const tipper=drum(.66,.114,.48,.033,.98,dark);tipper.rotation.z=-1.18;tipper.rotation.y=.2;
+  for(const [x,y] of [[.24,.29],[1.09,.096]])ball(x,y,.49,.071,.051,.059,wood);
+ }else if(id==='cabasa'){
+  box(0,.1,0,1.11,.1,.46,dark);
+  const core=drum(-.24,.51,0,.395,.66,metal);core.rotation.z=Math.PI/2;
+  for(const x of [-.588,.106])drum(x,.51,0,.426,.081,m).rotation.z=Math.PI/2;
+  drum(.45,.51,0,.109,.69,wood,.146).rotation.z=Math.PI/2;
+  ball(.806,.51,0,.11,.113,.112,wood);
+  // Staggered beads are real meshes, rather than a painted texture.
+  for(let row=0;row<6;row++)for(let j=0;j<17;j++){
+   const a=(j+(row%2)*.5)*Math.PI*2/17,r=.403;
+   const bead=part(new SphereGeometry(1,10,6),(row+j)%4===0?cream:metal,-.50+row*.108,.51+Math.sin(a)*r,Math.cos(a)*r);
+   bead.scale.set(.032,.034,.034);
+  }
+ }else if(id==='didgeridoo'){
+  const p=[new Vector3(-1.06,.3,.16),new Vector3(-.6,.441,.046),new Vector3(-.09,.433,-.013),new Vector3(.43,.515,-.08),new Vector3(1.06,.70,-.19)];
+  part(new TubeGeometry(new CatmullRomCurve3(p),36,.128,9,false),m);
+  const mouth=drum(1.024,.687,-.18,.159,.158,wood,.134);mouth.rotation.z=-1.30;
+  const flare=drum(-1.09,.291,.167,.138,.34,wood,.212);flare.rotation.z=-1.27;
+  const open=drum(-1.251,.246,.193,.176,.016,dark);open.rotation.z=-1.27;
+  for(const [x,y,z,r] of [[-.78,.383,.086,.143],[-.49,.435,.03,.137],[-.12,.434,-.012,.136],[.21,.465,-.052,.137],[.51,.537,-.090,.137],[.78,.615,-.143,.145]]){
+   const ring=drum(x,y,z,r,.052,(Math.round(x*100)%2)?gold:cream);ring.rotation.z=-1.34;
+  }
  }else{
   const taiko=id==='taiko';
   drum(0,taiko?.54:.31,0,taiko?.77:.86,taiko?.78:.24,m);
@@ -129,6 +201,13 @@ const lineIcons:Partial<Record<InstrumentId,string>>={
  glassHarp:'M5 11h10l-1 9-4 5-4-5zM10 25v11m-4 0h8m5-25h10l-1 13-4 5-4-5zm5 18v11m-4 0h8m5-29h10l-1 17-4 5-4-5zm5 22v11m-4 0h8M3 45h42',
  cajon:'M8 13l22-6 11 6v28l-11 4-22-4zm0 0 22 5 11-5M30 18v27M35 25a2 4 0 1 0 0 8 2 4 0 1 0 0-8M15 20v2m7-1v2',
  tubularBells:'M7 43V7h34v36M3 43h8m26 0h8M12 12h4v24h-4zM19 12h4v20h-4zM26 12h4v16h-4zM33 12h4v12h-4z',
+ saxophone:'M39 7l-9 3c-7 2-8 8-8 13v10c0 5-4 6-6 3l-1-10 4-1-2-5-11 3 1 5 4-1 1 9c1 10 18 11 18-3V22c0-5 2-7 6-8l6-2zM23 23h7m-7 5h7',
+ koto:'M3 17l4-5 34 6 4 15-5 4L7 32zM7 17l33 6M7 22l34 6M8 27l34 6M20 20v9m7-8v9m6-8v9',
+ sitar:'M17 27 37 6l5 4-20 22m16-22 5 4m-9 1 5 4M9 26a9 9 0 1 0 8 16 9 9 0 1 0-8-16Zm3 8 26-25M8 36l7 3',
+ bodhran:'M24 6a17 17 0 1 0 0 34 17 17 0 1 0 0-34Zm0 4a13 13 0 1 0 0 26 13 13 0 1 0 0-26Zm7 28 11 5m-13-3 11 5',
+ cabasa:'M6 15h24v18H6zm-2 0v18m28-16v14m0-9 12-1v6l-12-1M8 19h20m-20 5h20m-20 5h20M12 17v14m6-14v14m6-14v14',
+ didgeridoo:'M4 27c9-1 18-7 25-10l13-4 3 3-13 6c-7 4-16 10-27 15Zm6-1 2 8m6-12 2 8m6-13 2 7m6-11 2 5',
+
 };
 
 export function IslandInstrumentModel({id,color,lang,title}:{id:InstrumentId;color:string;lang:0|1|2;title:string}){

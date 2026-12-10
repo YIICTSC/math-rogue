@@ -20,14 +20,14 @@ try{
  const newcomers=['akane','rakka','kirari','kohaku','tsubame','sumire'];
  const additions=[...m.ISLAND_RESIDENT_WAVE_TWO,...m.ISLAND_RESIDENT_WAVE_THREE];
  assert.deepEqual(m.ISLAND_RESIDENT_WAVE_THREE.map(npc=>npc.id),newcomers);
- assert.deepEqual(m.RESIDENT_IDS,[...expected,...newcomers]);
+ assert.deepEqual(m.RESIDENT_IDS.slice(0,22),[...expected,...newcomers]);
  assert.equal(new Set(m.ISLAND_RESIDENT_WAVE_THREE.map(npc=>npc.hours.join())).size,newcomers.length);
  const uniquePositions=new Map(additions.map(npc=>[npc.id,new Set()]));
  for(const seed of ['ribbon-river','asahi','clover',...Array.from({length:16},(_,i)=>'wave-residents-'+i)]){
   const s=m.createIsland({seed,name:'島',playerName:'検査',mode:'play'}),world=m.getIslandForState(s);
   for(const time of [360,439,500,620,749,951,1199,1290]){
    const people=m.getResidents({...s,clockMinutes:time});
-   assert.deepEqual(people.map(x=>x.id),[...expected,...newcomers]);
+   assert.deepEqual(people.slice(0,22).map(x=>x.id),[...expected,...newcomers]);
    for(const r of people){
     assert.equal(m.canWalk(world,r),true,r.id+' standing on build/water tile');
     uniquePositions.get(r.id)?.add(r.x+','+r.z);
@@ -73,5 +73,5 @@ try{
   for(let i=0;i<shapes.length;i++)for(let j=0;j<i;j++)assert.notDeepEqual(shapes[i],shapes[j],'Distinct geometry, not just recolors');
   models.dispose();
  }
- console.log('PASS 22 active residents, preserved order and 6 new permanent neighbors, 19 islands and several day/weather slots; talk/gift/errand persistence; 14 distinct normal/low meshes.');
+ console.log('PASS original 22 residents, preserved order and 6 new permanent neighbors, 19 islands and several day/weather slots; talk/gift/errand persistence; 14 distinct normal/low meshes.');
 }finally{await rm(dir,{recursive:true,force:true});}

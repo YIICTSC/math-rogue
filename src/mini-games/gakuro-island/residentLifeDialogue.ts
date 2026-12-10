@@ -1,9 +1,13 @@
+import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
 import {residentLifeHash,type ResidentLifeContext} from './residentLifeContext';
 import type { ResidentId } from './friendshipCatalog';
 
 // Japanese subtitle, kana subtitle with normal spelling, English subtitle.
 type Line = readonly [ja:string,kana:string,en:string];
+const waveFourTopics=(npc:(typeof ISLAND_RESIDENT_WAVE_FOUR)[number]):readonly [Line,Line]=>
+ [[npc.greet,npc.lines[0][0],npc.lines[0][1]],[npc.chat,npc.lines[1][0],npc.lines[1][1]]];
 const topics = {
+
   komugi:[
     ['花びらの形、島の地図みたいに見えてきた！','はなびらの かたち、しまの ちずみたいに みえてきた！','This petal is starting to look like a map of the island!'],
     ['曲がった茎も好き。花束にすると、みんな違う方を向くでしょ？','まがった くきも すき。はなたばに すると、みんな ちがう ほうを むくでしょ？','I like crooked stems. In a bouquet they all point different ways!']],
@@ -70,6 +74,12 @@ const topics = {
   sumire:[
     ['指で土をつまむと、同じ色でも乾き方の違いが分かるね。','ゆびで つちを つまむと、おなじ いろでも かわきかたの ちがいが わかるね。','Pinch the soil and you can feel differences in moisture even when the colors match.'],
     ['石の下の土だけ、ずっと冷たかった。小さな日陰ってすごい。','いしの したの つちだけ、ずっと つめたかった。ちいさな ひかげって すごい。','The soil under a stone stayed cool. Amazing what a little shade can do.']],
+  hotaru:waveFourTopics(ISLAND_RESIDENT_WAVE_FOUR[0]),
+  ito:waveFourTopics(ISLAND_RESIDENT_WAVE_FOUR[1]),
+  kanata:waveFourTopics(ISLAND_RESIDENT_WAVE_FOUR[2]),
+  wakaba:waveFourTopics(ISLAND_RESIDENT_WAVE_FOUR[3]),
+  koyomi:waveFourTopics(ISLAND_RESIDENT_WAVE_FOUR[4]),
+  tsugumi:waveFourTopics(ISLAND_RESIDENT_WAVE_FOUR[5]),
 } satisfies Record<ResidentId,readonly [Line,Line]>;
 
 const seasons = {
@@ -128,6 +138,6 @@ export function islandResidentLifeDialogue(seed:string,id:string,context:Residen
   const kana=text(1);
   // Only the authored greetings and subject markers below change sound;
   // normal orthography remains in the reading-assistance subtitle.
-  const reading=kana.replace(/(こんにちは|こんばんは|きょうは)/g,word=>word.slice(0,-1)+'わ').replace(/を/g,'お');
+  const reading=kana.replace(/(こんにちは|こんばんは|きょうは)/g,word=>word.slice(0,-1)+'わ').replace(/(ひも|はち|なか|ひに)は、/g,'$1わ、').replace(/を/g,'お');
   return {ja:text(0),kana,english:text(2),reading};
 }

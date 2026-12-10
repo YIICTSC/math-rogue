@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_FOUR,type IslandWaveFourResidentKind} from './islandResidentWaveFour';
 import {INDOOR_FURNITURE_INVENTORY} from './islandIndoorFurniture';
 import {FIELD_TOOL_ITEMS,FIELD_TOOL_RECIPES} from './islandFieldToolCatalog';
 import {ISLAND_RESIDENT_WAVE_THREE,type IslandWaveThreeResidentKind} from './islandResidentWaveThree';
@@ -164,7 +165,7 @@ export interface IslandState extends Omit<IslandSetup,'mode'> {
 }
 export interface IslandConditions {day:number;hour:number;minute:number;season:Season;weather:Weather}
 export interface IslandResident extends IslandPoint {
-  id:string; name:string; kind:'rabbit'|'fox'|'bear'|'bird'|IslandWaveOneResidentKind|IslandWaveTwoResidentKind|IslandWaveThreeResidentKind; schedule:string; dialogue:string;
+  id:string; name:string; kind:'rabbit'|'fox'|'bear'|'bird'|IslandWaveOneResidentKind|IslandWaveTwoResidentKind|IslandWaveThreeResidentKind|IslandWaveFourResidentKind; schedule:string; dialogue:string;
 }
 export type IslandResultCode='too-far'|'talk'|'already-gathered'|'full'|'gathered'|'shop'|'hall'|'dock'|'house'|
   'need-shop'|'not-enough-items'|'sold'|'need-hall'|'unknown-recipe'|'not-enough-materials'|'crafted';
@@ -995,6 +996,7 @@ const residents=[
   ...ISLAND_RESIDENT_WAVE_ONE,
   ...ISLAND_RESIDENT_WAVE_TWO,
   ...ISLAND_RESIDENT_WAVE_THREE,
+  ...ISLAND_RESIDENT_WAVE_FOUR,
 ] as const;
 type ResidentRoutes={morning:IslandPoint[];afternoon:IslandPoint[];evening:IslandPoint[];home:IslandPoint};
 const islandResidents=new WeakMap<IslandWorld,ResidentRoutes[]>();
@@ -1023,6 +1025,10 @@ function residentRoutes(world:IslandWorld) {
     return candidates[offset]??world.spawn;
   };
   const routes=residents.map((npc,i)=>{
+    if('activity' in npc){
+      const home=roleSite(npc.home,npc.shift),morning=roleSite(npc.start,18+(npc.shift-17)%6),afternoon=roleSite(npc.end,18+(npc.shift-16)%6);
+      return {home,morning:walkPath(world,home,morning),afternoon:walkPath(world,morning,afternoon),evening:walkPath(world,afternoon,home)};
+    }
     if('hours' in npc){
       // Preserve the first twelve role slots: original residents keep their routes.
       const home=roleSite(npc.home,npc.shift),morning=roleSite(npc.start,12+(npc.shift-11)%6),afternoon=roleSite(npc.end,12+(npc.shift-10)%6);
@@ -1061,16 +1067,40 @@ function installedLodgeResidentRoutes(world:IslandWorld,origin:IslandPoint):Resi
   return routes;
 }
 
-/** Reserve all authored routes for terrain planning, even before the occupants move in. */
+// Before Wave 4, building saves were validated against the first 22
+// routes. New residents adapt to construction instead of invalidating it.
+const waveFourRoutesByWorld=new WeakMap<IslandWorld,{
+ signature:string;routes:ResidentRoutes[];
+}>();
+function waveFourRoutes(state:IslandState,world:IslandWorld):ResidentRoutes[]{
+  const lodge=state.lodgeConstruction?.origin;
+  const area=lodge&&lodgeAreaAt(lodge);
+  const blocked=[...(state.customPonds??[]),...(state.customChannel??[]),...(state.outdoorFixtures??[]),
+    ...(state.raisedTerrain??[]),...(area?[...area.footprint,area.front]:[])]
+    .filter(p=>key(p)!==key(world.spawn));
+  if(!blocked.length)return residentRoutes(world);
+  const signature=[...new Set(blocked.map(key))].sort().join(';');
+  const old=waveFourRoutesByWorld.get(world);
+  if(old?.signature===signature)return old.routes;
+  const projected:IslandWorld={...world,entities:[...world.entities,...blocked.map((p,i)=>
+    ({x:p.x,z:p.z,id:'wave-four-route-'+i,kind:'facility' as const,name:''}))]};
+  const routes=residentRoutes(projected);
+  waveFourRoutesByWorld.set(world,{signature,routes});return routes;
+}
+/** Reserve the original authored routes for terrain planning. Wave 4 adapts
+ * its route to the existing terrain so old placements remain valid. */
 export function getResidents(state:IslandState,scope:'living'|'all-routes'='living'):readonly IslandResident[] {
   const {hour,minute,weather,season}=getConditions(state),time=hour*60+minute;
   const routePoint=(points:IslandPoint[],start:number)=>points[clamp(Math.floor((time-start)/2),0,points.length-1)];
   const world=getIslandForState(state),lodge=state.lodgeConstruction?.origin;
   const routes=lodge&&scope==='living'?installedLodgeResidentRoutes(world,lodge):residentRoutes(world);
   const active=scope==='living'?new Set(getIslandResidentIds(state)):null;
+  let addedRoutes:ResidentRoutes[]|undefined;
   return residents.flatMap((npc,i)=>{
-    if(active&&!active.has(npc.id))return [];
-    const route=routes[i], [start,midday,leave,finish]='hours' in npc?npc.hours:[420,720,1095,1260];
+    const added='activity' in npc;
+    if(active?!active.has(npc.id):added)return [];
+    const route=(added?(addedRoutes??=waveFourRoutes(state,world)):routes)[i];
+    const [start,midday,leave,finish]='hours' in npc?npc.hours:[420,720,1095,1260];
     const indoors=time<start||time>=finish;
     const storm=weather==='rain'||weather==='snow';
     const spent=indoors||storm?route.home:time<midday?routePoint(route.morning,start):time<leave?routePoint(route.afternoon,midday):routePoint(route.evening,leave);

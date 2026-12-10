@@ -1,9 +1,11 @@
+import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
 import {ISLAND_RESIDENT_WAVE_THREE} from './islandResidentWaveThree';
 import {ISLAND_RESIDENT_WAVE_TWO} from './islandResidentWaveTwo';
 import {ISLAND_RESIDENT_WAVE_ONE} from './islandResidentWaveOne';
 import {DEFAULT_CONVERSATION_VOICE,type ConversationVoice} from '../../rpg/conversationVoice';
 import {speakAuthoredConversation} from '../../rpg/conversationSpeech';
 import {islandResidentLifeDialogue} from './residentLifeDialogue';
+import {residentActivityVoiceLine,type ResidentActivityId} from './residentErrandRecords';
 import type {ResidentLifeContext} from './residentLifeContext';
 import type {ResidentId} from './friendshipCatalog';
 
@@ -32,6 +34,12 @@ export const ISLAND_RESIDENT_VOICES:Readonly<Record<ResidentId,ConversationVoice
  kohaku:profile(1.10,3,.83,'smooth',.41),
  tsubame:profile(1.91,0,1.16,'bouncy',.89),
  sumire:profile(1.30,2,.88,'calm',.46),
+ hotaru:profile(1.59,2,1.02,'warm',.61),
+ ito:profile(.82,1,.81,'calm',.46),
+ kanata:profile(1.08,0,.91,'smooth',.64),
+ wakaba:profile(1.44,2,.95,'warm',.69),
+ koyomi:profile(1.31,3,.89,'smooth',.51),
+ tsugumi:profile(1.68,0,1.13,'bouncy',.81),
 };
 type Line=readonly [kana:string,english:string];
 /** Exact authored readings for Island's scripted lines. Never infer readings for unknown text. */
@@ -50,13 +58,16 @@ const lines=new Map<string,Line>([
  ['そろそろ家に帰るところだよ。また明日、お話ししようね。',['そろそろ いえに かえる ところだよ。また あした、おはなし しようね。','I’m heading home soon. Let’s talk again tomorrow.']],
  ['秋の島には、あたたかい色がいっぱいだね。',['あきの しまには、あたたかい いろが いっぱいだね。','The island is full of warm colors in autumn.']],
 ]);
-for(const npc of [...ISLAND_RESIDENT_WAVE_ONE,...ISLAND_RESIDENT_WAVE_TWO,...ISLAND_RESIDENT_WAVE_THREE]){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
-export type IslandVoiceSpeaker={id:string;dialogue:string;life?:Readonly<{seed:string;context:ResidentLifeContext}>};
+for(const npc of [...ISLAND_RESIDENT_WAVE_ONE,...ISLAND_RESIDENT_WAVE_TWO,...ISLAND_RESIDENT_WAVE_THREE,...ISLAND_RESIDENT_WAVE_FOUR]){lines.set(npc.greet,npc.lines[0]);lines.set(npc.chat,npc.lines[1]);}
+export type IslandVoiceSpeaker={id:string;dialogue:string;activity?:ResidentActivityId;life?:Readonly<{seed:string;context:ResidentLifeContext}>};
 export function islandResidentVoiceLine(speaker:IslandVoiceSpeaker){
  if(!Object.hasOwn(ISLAND_RESIDENT_VOICES,speaker.id))return;
  const profile=ISLAND_RESIDENT_VOICES[speaker.id as ResidentId];
  const life=speaker.life&&islandResidentLifeDialogue(speaker.life.seed,speaker.id,speaker.life.context);
- if(life)return {...life,profile};
+ if(life){
+  const activity=speaker.activity&&residentActivityVoiceLine(speaker.id,speaker.activity);
+  return activity?{ja:life.ja+activity.ja,kana:life.kana+activity.kana,english:life.english+' '+activity.english,reading:life.reading+activity.reading,profile}:{...life,profile};
+ }
  const line=lines.get(speaker.dialogue);
  if(line){
   // Scripted reading corrections are local to the authored text; keep the real orthography in captions.

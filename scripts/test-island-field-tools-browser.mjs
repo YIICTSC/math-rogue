@@ -55,13 +55,14 @@ try{
   for(const id of FIELD_TOOL_IDS)delete legacy.state.inventory[id];
   const old=readIslandSave(JSON.stringify(legacy));
   check(old?.inventory.wood===10&&FIELD_TOOL_IDS.every(id=>old.inventory[id]===0),'legacy save inventories remain valid');
-  Object.assign(state.inventory,{wood:12,stone:12,shell:12});
+  Object.assign(state.inventory,{wood:50,stone:40,shell:30});
+  state.energy=13; // Eleven normal crafting actions spend one energy each.
   localStorage.setItem(ISLAND_SAVE_KEY,writeIslandSave(state));
   localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
   return FIELD_TOOL_IDS;
  });
  const load=async()=>{
-  await page.reload();
+  await page.reload({waitUntil:'domcontentloaded'});
 
   const entry=page.locator('[data-island-problem-entry]');
   await entry.getByRole('button',{name:'計算',exact:true}).click();
@@ -76,8 +77,9 @@ try{
  const persisted=await page.evaluate(async()=>{
   const {readIslandSave,ISLAND_SAVE_KEY}=window.islandFieldToolFixture.engine;return readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)).inventory;
  });
- assert.deepEqual(ids.map(id=>persisted[id]),[1,1,1,1,1]);
- assert.deepEqual(['wood','stone','shell'].map(id=>persisted[id]),[4,6,9]);
+ assert.equal(ids.length,11);
+ assert(ids.every(id=>persisted[id]===1));
+ assert.deepEqual(['wood','stone','shell'].map(id=>persisted[id]),[29,28,20]);
  await load();
  await button('アイランドノート').click();
  for(const id of ids){
@@ -86,20 +88,34 @@ try{
   await reading.waitFor();
   assert((await reading.innerText()).trim().length>4);
  }
+ const initialSave=await page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1'));
+ await page.locator('[data-field-tool=fieldRouteBoard]').click();
+ await page.locator('[data-field-reading=fieldRouteBoard] select').selectOption('hall');
+ await page.locator('[data-field-route-steps="0"]').waitFor();
+ await page.locator('[data-field-reading=fieldRouteBoard] select').selectOption('shop');
+ assert(Number(await page.locator('[data-field-route-steps]').getAttribute('data-field-route-steps'))>0);
+ await page.locator('[data-field-tool=fieldAbacus]').click();
+ await page.locator('[data-field-reading=fieldAbacus] input').fill('10');
+ await page.locator('[data-field-needed-answers="3"]').waitFor();
+ assert.equal(await page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1')),initialSave,'All readings are read-only');
  await page.locator('[data-field-tool=fieldTape]').click();
  await page.locator('[data-field-mark]').click();
  await page.getByText('1 × 1 = 1', {exact:false}).waitFor();
  for(const id of ids){
   await page.locator('[data-island-item-inspect='+id+']').click();
   await page.locator('[data-island-item-model='+id+'][data-island-item-renderer=ready]').waitFor();
+  if(id==='fieldAbacus')await page.screenshot({path:join(output,'island-field-abacus-webgl.png')});
   if(id==='fieldSoilMeter')await page.screenshot({path:join(output,'island-field-soil-meter.png')});
   await page.locator('[data-island-item-preview-close]').click();
  }
  await page.setViewportSize({width:390,height:844});
+ await page.locator('[data-field-tool=fieldAbacus]').tap();
+ await page.locator('[data-field-reading=fieldAbacus]').scrollIntoViewIfNeeded();
+ await page.screenshot({path:join(output,'island-field-abacus-phone.png')});
  await page.locator('[data-field-tool=fieldCompass]').tap();
  await page.locator('[data-field-reading=fieldCompass] select').selectOption('hall');
  await page.locator('[data-field-reading=fieldCompass]').scrollIntoViewIfNeeded();
  await page.screenshot({path:join(output,'island-field-compass-phone.png')});
  assert.deepEqual(errors,[]);
- console.log('PASS: five real workshop recipes, costs, saved inventory, five readable field actions, five WebGL models, phone touch and destination selector.',output);
+ console.log('PASS: eleven real workshop recipes, costs, saved inventory, eleven readable field actions, eleven WebGL models, phone touch and destination selector.',output);
 } finally{await browser?.close();await new Promise(resolve=>server?server.close(resolve):resolve());}

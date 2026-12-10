@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
 import type {ResidentLifeContext} from './residentLifeContext';
 
 type Copy=readonly [ja:string,en:string,kana:string];
@@ -10,7 +11,7 @@ interface Activity {
 
 // All activities use ordinary island pickups and the in-person handover; none
 // assumes a facility has been unlocked or another resident has moved in.
-const ACTIVITIES={
+const COMMUNITY_ACTIVITIES={
   blossomWelcome:{kind:'event',item:'flower',quantity:2,coins:36,when:{season:'spring',time:'morning'},
     title:['春の花かざり会','Spring flower gathering','はるの はなかざりかい'],
     description:['春のお祝いに、花を持ち寄って入口を飾ろう。','Bring flowers to decorate the entrance for spring.','はるの おいわいに、はなを もちよって いりぐちを かざろう。']},
@@ -49,20 +50,49 @@ const ACTIVITIES={
     description:['今夜は月明かりで小石の色を見比べよう。石を二つ持ってきてね。','Let’s compare the colors of two stones in the moonlight tonight.','こんやは つきあかりで こいしの いろを くらべよう。いしを ふたつ もってきてね。']},
 } as const satisfies Record<string,Activity>;
 
+const PERSONAL_ACTIVITIES={
+ lanternShadeTest:{kind:'event',item:'wood',quantity:2,coins:34,when:{time:'evening'},
+  title:['灯りのかさ比べ','Lantern shade comparison','あかりの かさくらべ'],
+  description:['木材を二つ持ってきて。灯りにかさを付けて、道がどう見えるか比べよう。','Bring two pieces of wood. We can try a shade and compare how the path looks.','もくざいを ふたつ もって きて。あかりに かさを つけて、みちが どう みえるか くらべよう。']},
+ pierKnotPractice:{kind:'event',item:'shell',quantity:2,coins:37,when:{time:'morning',mood:'curious'},
+  title:['桟橋の結び目教室','Pier knot class','さんばしの むすびめきょうしつ'],
+  description:['貝がらを二つ持ってきて。ひもの両端の目印にして、結ぶ練習をしよう。','Bring two shells to mark both ends of the rope, then we’ll practice tying it.','かいがらを ふたつ もって きて。ひもの りょうはしの めじるしに して、むすぶ れんしゅうを しよう。']},
+ cloudPageWeights:{kind:'request',item:'stone',quantity:2,coins:30,when:{weather:'cloudy'},
+  title:['雲の記録帳のおもり','Weights for the cloud journal','くもの きろくちょうの おもり'],
+  description:['雲を写すときに紙が飛ばないよう、石を二つ借りられる？','Could I have two stones to hold the paper down while I draw the clouds?','くもを うつす ときに かみが とばない よう、いしを ふたつ かりられる？']},
+ seedTrayMarkers:{kind:'event',item:'wood',quantity:2,coins:35,when:{season:'spring',time:'afternoon'},
+  title:['春の鉢の名札作り','Spring pot-label workshop','はるの はちの なふだづくり'],
+  description:['木材を二つ使って、春に育てる花の名前を名札にしよう。','With two pieces of wood we can make labels for the flowers we’ll grow in spring.','もくざいを ふたつ つかって、はるに そだてる はなの なまえを なふだに しよう。']},
+ winterDateCards:{kind:'request',item:'shell',quantity:1,coins:27,when:{season:'winter',mood:'quiet'},
+  title:['冬の日にち札のおさえ','Paperweight for winter cards','ふゆの ひにちふだの おさえ'],
+  description:['冬の日にち札を机に並べたいな。風で飛ばないよう、貝がらを一つくれる？','I’d like to set out the winter date cards. Can you bring a shell to keep them from blowing away?','ふゆの ひにちふだを つくえに ならべたいな。かぜで とばない よう、かいがらを ひとつ くれる？']},
+ rainTrackRubbings:{kind:'event',item:'stone',quantity:2,coins:33,when:{weather:'rain',time:'afternoon'},
+  title:['雨の小道のこすり絵','Rainy trail rubbings','あめの こみちの こすりえ'],
+  description:['石を二つ持ち寄ろう。机でこすり絵にして、雨の日の模様を集めよう。','Bring two stones. We’ll make rubbings at the table to record patterns from the rainy day.','いしを ふたつ もちよろう。つくえで こすりえに して、あめの ひの もようを あつめよう。']},
+} as const satisfies Record<(typeof ISLAND_RESIDENT_WAVE_FOUR)[number]['activity'],Activity>;
+const ACTIVITIES={...COMMUNITY_ACTIVITIES,...PERSONAL_ACTIVITIES};
 export type ResidentActivityId=keyof typeof ACTIVITIES;
+type PersonalActivityId=keyof typeof PERSONAL_ACTIVITIES;
+export function residentActivityVoiceLine(residentId:string,activity:ResidentActivityId){
+ const authored=ISLAND_RESIDENT_WAVE_FOUR.find(r=>r.id===residentId);
+ if(!authored||authored.activity!==activity)return;
+ const [ja,english,kana]=PERSONAL_ACTIVITIES[authored.activity].description;
+ return {ja,kana,english,reading:kana.replace(/を/g,'お')};
+}
 export interface ResidentErrandRecord {day:number;completed:boolean;activity?:ResidentActivityId}
 export function parseResidentErrandRecord(day:number,entry:{completed:boolean;activity?:unknown}):ResidentErrandRecord {
   const activity=entry.activity;
   return {day,completed:entry.completed,...(typeof activity==='string'&&Object.hasOwn(ACTIVITIES,activity)?{activity:activity as ResidentActivityId}:{})};
 }
 export const getResidentActivity=(id:ResidentActivityId):Activity=>ACTIVITIES[id];
-export function selectResidentActivity(context:ResidentLifeContext,residentHash:number):ResidentActivityId|undefined {
+export function selectResidentActivity(context:ResidentLifeContext,residentHash:number,personal?:PersonalActivityId):ResidentActivityId|undefined {
   // Some old personal favorites stay in rotation; other offers depend on the
   // encounter. A player can ignore any offer without affecting friendship.
   const jitter=(context.day+residentHash)%5;
   if(jitter===0)return;
-  const matches=(Object.entries(ACTIVITIES) as [ResidentActivityId,Activity][])
-    .filter(([,a])=>(Object.keys(a.when) as (keyof Activity['when'])[]).every(key=>a.when[key]===context[key]));
+  const fits=(a:Activity)=>(Object.keys(a.when) as (keyof Activity['when'])[]).every(key=>a.when[key]===context[key]);
+  if(personal&&fits(PERSONAL_ACTIVITIES[personal]))return personal;
+  const matches=(Object.entries(COMMUNITY_ACTIVITIES) as [ResidentActivityId,Activity][]).filter(([,a])=>fits(a));
   if(!matches.length)return;
   const specificity=Math.max(...matches.map(([,a])=>Object.keys(a.when).length));
   const pool=matches.filter(([,a])=>Object.keys(a.when).length===specificity);

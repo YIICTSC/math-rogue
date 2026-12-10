@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 const {outputFiles:[module]}=await build({stdin:{contents:[
- 'islandOutdoorThemeCatalog','islandOutdoorTopology','islandOutdoorVisual','islandOutdoorEdit','engine'
+ 'islandOutdoorThemeCatalog','islandOutdoorThemeWaveFour','islandOutdoorTopology','islandOutdoorVisual','islandOutdoorEdit','engine'
 ].map(name=>`export * from './src/mini-games/gakuro-island/${name}';`).join('\n'),resolveDir:process.cwd()},
  bundle:true,write:false,platform:'node',format:'esm'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(module.text).toString('base64'));
-assert.equal(m.OUTDOOR_THEME_IDS.length,26);
-assert.equal(Object.keys(m.OUTDOOR_FIXTURE_COSTS).length,31);
+assert.equal(m.OUTDOOR_THEME_IDS.length,34);
+assert.equal(Object.keys(m.OUTDOOR_FIXTURE_COSTS).length,39);
 const silhouettes=new Set();
 for(const id of m.OUTDOOR_THEME_IDS){
  const row=m.OUTDOOR_THEME_FIXTURES[id];assert(m.isIslandOutdoorFixtureId(id));
@@ -25,9 +25,11 @@ for(const id of m.OUTDOOR_THEME_IDS){
  m.drawOutdoorFixture2d({save(){},translate(){},rotate(){},scale(){},restore(){},fillRect(){paints++;}},fixture,0,0,20,false);
  assert.equal(paints,row.boxes.length,id+' fallback has its own authored layers');
 }
-assert.equal(silhouettes.size,26,'Not color swaps');
-console.log('PASS twenty-six unique outdoor meshes and 2D layer sets, every part bounded to its existing collision tile');
-const newest=['shore-sail-sculpture','fairground-teacup-statue','schoolyard-chalkboard','field-straw-scarecrow','garden-arch-stone-lantern','ridge-weather-monitor'];
+assert.equal(silhouettes.size,34,'Not color swaps');
+console.log('PASS 34 unique outdoor meshes and 2D layer sets, every part bounded to its existing collision tile');
+const waveThree=['shore-sail-sculpture','fairground-teacup-statue','schoolyard-chalkboard','field-straw-scarecrow','garden-arch-stone-lantern','ridge-weather-monitor'];
+const newest=Object.keys(m.OUTDOOR_THEME_WAVE_FOUR);
+assert.equal(newest.length,8);
 const key=p=>p.x+','+p.z;
 const rowAt=(state,p)=>state.outdoorFixtures?.find(f=>key(f)===key(p));
 const apply=m.applyIslandOutdoorEdit;
@@ -44,16 +46,22 @@ function legal(s,id){
  }
  throw Error('No legal placement for '+id);
 }
-const bank={...initial,energy:20,inventory:{...initial.inventory,wood:55,stone:55}};
+const bank={...initial,energy:40,inventory:{...initial.inventory,wood:55,stone:55}};
 const oldFixture=legal(bank,'low-fence');
 const oldSave=m.readIslandSave(m.writeIslandSave(oldFixture.placed.state));
 const preserved=rowAt(oldSave,oldFixture.p);
 assert.equal(preserved.fixture,'low-fence');
+for(const release of [waveThree,newest]){
 let running=oldSave;
-for(const id of newest){
+for(const id of release){
  const {at,placed,action,p}=legal(running,id),cost=m.OUTDOOR_FIXTURE_COSTS[id];
  assert.deepEqual(placed.state.inventory,{...at.inventory,wood:at.inventory.wood-cost.wood,stone:at.inventory.stone-cost.stone});
  assert.equal(placed.state.energy,at.energy-m.ISLAND_OUTDOOR_EDIT_ENERGY);
+ const delta={x:p.x-at.position.x,z:p.z-at.position.z};
+ assert.equal(m.canStepIslandSurface(at,at.position,p),true,id+' clear before placement');
+ assert.equal(m.canStepIslandSurface(placed.state,at.position,p),false,id+' collision stays on the placed tile');
+ assert.strictEqual(m.movePlayer(placed.state,delta.x,delta.z),placed.state);
+ assert(m.wouldPreserveIslandOutdoorFixtures(placed.state),id+' placement keeps routes valid');
  const rejected=apply({...at,inventory:{...at.inventory,wood:0,stone:0}},action);
  assert.equal(rejected.code,'need-material');
  const rotated=apply(placed.state,{kind:'rotate',point:p});
@@ -65,6 +73,7 @@ for(const id of newest){
  assert.deepEqual(rowAt(running,oldFixture.p),preserved);
  const toggle=apply(running,{kind:'toggle-light',point:p});assert.equal(toggle.code,'not-lantern');assert.strictEqual(toggle.state,running);
 }
-assert.equal(running.outdoorFixtures.length,7);
-assert.deepEqual(new Set(running.outdoorFixtures.map(f=>f.fixture)),new Set(['low-fence',...newest]));
-console.log('PASS six new outdoor fixtures in actual build/save logic: cost, placement, rotate, reopen; old fence retained');
+assert.equal(running.outdoorFixtures.length,1+release.length);
+assert.deepEqual(new Set(running.outdoorFixtures.map(f=>f.fixture)),new Set(['low-fence',...release]));
+}
+console.log('PASS both six- and eight-piece waves: material cost, placement, one-tile collision, route protection, rotation and reload; legacy fence retained');

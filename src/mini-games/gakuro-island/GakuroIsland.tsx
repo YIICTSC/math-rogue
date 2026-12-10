@@ -1,3 +1,4 @@
+import {islandWaveFourResidentName,islandWaveFourSchedule} from './islandResidentWaveFour';
 import {INDOOR_FURNITURE,isIndoorFurniture} from './islandIndoorFurniture';
 import {FIELD_TOOLS,isFieldTool} from './islandFieldToolCatalog';
 import {IslandFieldToolPanel} from './IslandFieldToolPanel';
@@ -564,7 +565,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const lang=languageMode==='ENGLISH'?1:languageMode==='HIRAGANA'?2:0;
  const L=(ja:string,en:string,hira:string)=>[ja,en,hira][lang];
  const loc=(value:string)=>labels[value]?.[lang]??value;
- const scheduleLabel=(value:string)=>lang===0?value:residentSchedule[value]?.[lang-1]??islandWaveOneSchedule(value,lang)??islandWaveTwoSchedule(value,lang)??islandWaveThreeSchedule(value,lang)??value;
+ const scheduleLabel=(value:string)=>lang===0?value:residentSchedule[value]?.[lang-1]??islandWaveOneSchedule(value,lang)??islandWaveTwoSchedule(value,lang)??islandWaveThreeSchedule(value,lang)??islandWaveFourSchedule(value,lang)??value;
  const fishName=(id:FishId)=>FISH_CATALOG[id].names[lang];
  const bugName=(id:InsectId)=>INSECTS[id].names[lang];
  const seaName=(id:SeaId)=>SEA_CATALOG[id].names[lang];
@@ -813,7 +814,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  }):[];
  const shownBridge=bridgeSelection&&(bridgeSelection.mode==='build'?bridgeCandidates:bridgeRemovable).find(b=>b.id===bridgeSelection.id);
  const conditions=useMemo(()=>state?getConditions(state):null,[state]);
- const residents=useMemo(()=>state?getResidents(state).map(npc=>({...npc,name:islandWaveThreeResidentName(npc.id,islandWaveTwoResidentName(npc.id,islandWaveOneResidentName(npc.id,npc.name,lang),lang),lang)})):[],[state,lang]);
+ const residents=useMemo(()=>state?getResidents(state).map(npc=>({...npc,name:islandWaveFourResidentName(npc.id,islandWaveThreeResidentName(npc.id,islandWaveTwoResidentName(npc.id,islandWaveOneResidentName(npc.id,npc.name,lang),lang),lang),lang)})):[],[state,lang]);
  const residentDistance=(r:IslandPoint,point:IslandPoint)=>Math.abs(r.x-point.x)+Math.abs(r.z-point.z);
  const buildLesson=state?constructionTutorialStatus(state):undefined;
  const nearbyResident=state&&!cast&&!dive?residents.filter(r=>residentDistance(r,state.position)<=1).sort((a,b)=>residentDistance(a,state.position)-residentDistance(b,state.position))[0]:null;
@@ -826,7 +827,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const unreadMail=state?residentMailbox(state).reduce((n,r)=>n+r.unread,0):0;
  const canEnterHome=Boolean(state&&!cast&&!dive&&enterHome(state));
  const activeResident=residents.find(r=>r.id===activeResidentId);
- const residentSpeaker=activeResident&&state&&conditions?{...activeResident,life:{seed:state.seed,context:residentLifeContext(state.seed,activeResident.id,conditions)}}:undefined;
+ const voiceActivity=(snapshot:IslandState,id:string)=>{const task=residentErrand(snapshot,id);return task?.status==='completed'?undefined:task?.activity;};
+ const residentSpeaker=activeResident&&state&&conditions?{...activeResident,activity:voiceActivity(state,activeResident.id),life:{seed:state.seed,context:residentLifeContext(state.seed,activeResident.id,conditions)}}:undefined;
  const residentLine=residentSpeaker&&islandResidentVoiceLine(residentSpeaker);
  const voiceDisplay=useRef({lang,reading:residentLine?.reading});
  useEffect(()=>{
@@ -859,8 +861,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    if(ids.length===previous.length)return;
    const seen=new Set<string>(previous);
    const arriving=getResidents(next).filter(person=>!seen.has(person.id));
-   if(arriving.length)setNewNeighbors(arriving.map(person=>islandWaveThreeResidentName(person.id,
-     islandWaveTwoResidentName(person.id,islandWaveOneResidentName(person.id,person.name,lang),lang),lang)));
+   if(arriving.length)setNewNeighbors(arriving.map(person=>islandWaveFourResidentName(person.id,islandWaveThreeResidentName(person.id,
+     islandWaveTwoResidentName(person.id,islandWaveOneResidentName(person.id,person.name,lang),lang),lang),lang)));
  };
  useEffect(()=>{
    if(!newNeighbors.length)return;
@@ -1266,7 +1268,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    setMessage(result.code==='talked'?L('なかよし度が1上がりました。','Friendship increased by 1.','なかよしどが 1 あがったよ。'):'');
    const person=getResidents(base).find(r=>r.id===id);
    if(person){
-     const speaker={...person,life:{seed:base.seed,context:residentLifeContext(base.seed,id,getConditions(base))}};
+     const speaker={...person,activity:voiceActivity(base,id),life:{seed:base.seed,context:residentLifeContext(base.seed,id,getConditions(base))}};
      voiceDisplay.current={lang,reading:islandResidentVoiceLine(speaker)?.reading};
      playResidentVoice(speaker);
    }

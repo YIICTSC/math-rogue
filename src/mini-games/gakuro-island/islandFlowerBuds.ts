@@ -232,6 +232,82 @@ export const ISLAND_NEW_BLOOMS={
    piece('#e6b464',x,y+.012,z+.034,.034,.034,.027),
   ]),
  ],
+ // Calla: one curled spathe wrapped around a single waxy spadix.
+ callaLily:[
+  stem(.28,.568),stem(.242,.484,-.098,.095,.22),leaf(-.139,.292,.107,.266,.159,.075,-.49),leaf(.141,.234,-.040,.28,.145,.088,.74),
+  piece('petal',0,.577,.006,.087,.131,.096),
+  ...[-2,-1,0,1,2].map(i=>{const a=i*.79;return piece('petal',.088*Math.sin(a),.616-.006*Math.abs(i),-.091*Math.cos(a),.131,.197-.013*Math.abs(i),.040,.02,-a,.25*a);}),
+  piece('petal',.107,.548,.097,.073,.119,.074,.25,.09,-.61),
+  piece('#e5b252',-.009,.653,.013,.040,.156,.043,.16,0,.13),
+  piece('#e7ca6a',-.014,.733,.001,.035,.060,.038,.16,0,.18),
+ ],
+ // Kangaroo paw: forked, fuzzy tubular flowers with a split "paw" tip.
+ kangarooPaw:[
+  stem(.326,.648),stem(.442,.426,-.101,.016,.49),stem(.479,.386,.104,-.022,-.54),
+  leaf(-.129,.208,.012,.074,.384,.066,.69),leaf(.120,.211,-.035,.065,.407,.064,-.63),
+  ...[[-.178,.585,.022],[-.084,.648,.055],[.037,.735,-.028],[.178,.658,.046]].flatMap(([x,y,z],i)=>[
+   piece('petal',x,y,z,.068,.144,.063,.14,.13,(-1+i*.61)*.60),
+   piece('petal',x+.024,y+.064,z+.020,.097,.065,.073,.23,.12,-.46),
+   piece('#ced47c',x+.036,y+.085,z+.033,.072,.028,.026,.28,.27,-.46),
+  ]),
+ ],
+ // Venus flytrap: three hinged pairs of leaf lobes plus a small stalk flower.
+ venusFlytrap:[
+  ...[[-.186,.124,.041,-.7],[.142,.112,.124,.64],[.087,.132,-.149,.11]].flatMap(([x,y,z,a])=>[
+   leaf(x*.6,y*.64,z*.56,.207,.046,.074,a*.53),
+   piece('#759851',x-.027,y,z,.110,.048,.137,.34,a,.44),
+   piece('#ae7167',x-.027,y+.022,z,.082,.024,.096,.34,a,.44),
+   piece('#7da15b',x+.049,y,z,.114,.048,.139,-.22,a,-.54),
+   piece('#aa776e',x+.049,y+.020,z,.083,.024,.097,-.22,a,-.54),
+   ...[-1,1].map(s=>piece('#bdc68a',x+s*.089,y+.042,z+s*.018,.023,.056,.020,.24,a,-s*.34)),
+  ]),
+  stem(.281,.549,-.057,-.021,.14),piece('petal',-.063,.552,-.021,.147,.053,.110),
+  piece('#e7cc78',-.064,.579,-.019,.051,.036,.044),
+ ],
+ // Cape sundew: a rosette of narrow sticky leaves, bearing distinct dew tips.
+ capeSundew:[
+  stem(.28,.56,.031,.028,-.16),piece('petal',.089,.56,.036,.115,.045,.103),piece('#eec893',.086,.587,.040,.043,.044,.034),
+  stem(.235,.47,-.043,-.037,.21),piece('petal',-.081,.472,-.038,.091,.042,.083),
+  ...Array.from({length:6},(_,i)=>{const a=i*Math.PI/3+.23,c=Math.cos(a),s=Math.sin(a);return [
+   piece('#6ca36e',.108*c,.114,.108*s,.231,.043,.055,0,-a,.29),
+   piece('#a66d66',.195*c,.152,.195*s,.117,.041,.073,0,-a,.23),
+   piece('#e9bbb8',.223*c,.186,.223*s,.047,.046,.043,0,-a,.15),
+  ];}).flat(),
+ ],
+ // Globe amaranth: separate round dry bract heads atop three slim stems.
+ globeAmaranth:[
+  leaf(-.122,.201,.016,.247,.060,.105,-.40),leaf(.137,.266,-.025,.24,.066,.113,.36),leaf(.02,.332,.118,.13,.061,.147,-.27),
+  ...[[-.153,.452,.019],[.115,.613,.067],[.022,.724,-.089]].flatMap(([x,y,z],i)=>[
+   stem(y/2,y,x,z,(1-i)*.16),piece('petal',x,y,z,.134,.137,.132),
+   ...Array.from({length:4},(_,j)=>{const a=j*Math.PI/2;return piece('petal',x+.044*Math.cos(a),y+(j%2?.037:-.021),z+.045*Math.sin(a),.085,.081,.083,0,-a,.18);}),
+  ]),
+ ],
+ // Saffron: low goblet with three separate red stigma branches.
+ saffronCrocus:[
+  ...[-1,1].flatMap(s=>[leaf(s*.087,.153,-.027,.044,.304,.044,-s*.36),leaf(s*.117,.134,.053,.045,.267,.053,-s*.57)]),
+  stem(.171,.349),piece('#e3c761',0,.357,0,.075,.114,.071),
+  ...petals(6,.362,.075,.097,.174,.091,-.29,.13),
+  ...Array.from({length:3},(_,i)=>{const a=.22+i*2*Math.PI/3;return piece('#bd4d4a',.043*Math.cos(a),.446,.043*Math.sin(a),.025,.15,.026,0,-a,-.28);}),
+ ],
+ // Cockscomb: linked zig-zag crest, flat from front and ridged from above.
+ cockscomb:[
+  stem(.301,.599),leaf(-.137,.22,.025,.245,.070,.091,-.48),leaf(.118,.311,.045,.247,.090,.098,.44),leaf(.081,.359,-.074,.204,.076,.084,.72),
+  piece('petal',0,.544,0,.218,.112,.108),piece('petal',0,.613,0,.263,.099,.102),
+  ...Array.from({length:9},(_,i)=>{
+   const x=-.192+i*.048,y=.63+.091*Math.cos((i-4)*.29)+.022*(i%2?-1:1);
+   return piece('petal',x,y,.017*(i%2?-1:1),.078,.066,.088,.15,.3,-.2);
+  }),
+  ...[-1,1].map(s=>piece('#b67079',s*.131,.625,.050,.127,.032,.040,0,0,s*.40)),
+ ],
+ // Cyclamen: two lowered flower centers, each with reflexed upright petals.
+ cyclamen:[
+  ...Array.from({length:5},(_,i)=>{const a=i*Math.PI*2/5;return piece(i%2?'#7e9e75':'#609468',.133*Math.cos(a),.117,.13*Math.sin(a),.200,.079,.147,.1,-a,-.24);}),
+  stem(.247,.509,-.102,.022,.16),stem(.271,.554,.105,-.035,-.20),
+  ...[[-.124,.477,.040],[.129,.538,-.038]].flatMap(([x,y,z])=>[
+   piece('#a87083',x,y,z,.082,.068,.086),
+   ...Array.from({length:5},(_,i)=>{const a=i*Math.PI*2/5;return piece('petal',x+.053*Math.cos(a),y+.080,z+.049*Math.sin(a),.059,.155,.058,0,-a,.39);}),
+  ]),
+ ],
 } satisfies Partial<Record<GardenSpecies,BloomPiece[]>>;
 export type NewFlower=keyof typeof ISLAND_NEW_BLOOMS;
 export function originalBloom(species:GardenSpecies|undefined):readonly BloomPiece[]|undefined{

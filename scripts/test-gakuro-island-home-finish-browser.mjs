@@ -19,9 +19,9 @@ try{
  await vite.listen();
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  const cases=[
-  {lang:'ja',w:1024,h:760,level:0,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,continue:/つづきから/,home:'マイテント',build:'ビルド',walk:'室内を歩く',wall:'harbor-sailcloth',floor:'ship-deck-caulk',wallName:/港の帆布壁/,floorName:/船甲板の継ぎ板床/},
-  {lang:'en',w:390,h:844,level:1,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,continue:/Continue/,home:'My cottage',build:'Build',walk:'Walk',wall:'carousel-canopy-wall',floor:'carnival-queue-arrows',wallName:/Carousel canopy wall/,floorName:/Fairground queue arrows/},
-  {lang:'hi',w:844,h:390,level:1,math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,continue:/つづきから/,home:'マイハウス',build:'ビルド',walk:'へやを あるく',wall:'book-spine-wainscot',floor:'clockmaker-gear-tile',wallName:/こしょの せびょうしかべ/,floorName:/とけいこうぼうの はぐるまタイル/},
+  {lang:'ja',w:1024,h:760,level:0,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,continue:/つづきから/,home:'マイテント',build:'ビルド',walk:'室内を歩く',wall:'nordic-lantern-knit',floor:'felt-birdtrack-rug',wallName:/編み込みランタンの壁/,floorName:/足あと模様のフェルト敷き/},
+  {lang:'en',w:390,h:844,level:1,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,continue:/Continue/,home:'My cottage',build:'Build',walk:'Walk',wall:'record-sleeve-shelves',floor:'mixing-fader-floor',wallName:/Record-sleeve shelves/,floorName:/Mixer fader tracks/},
+  {lang:'hi',w:844,h:390,level:1,math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,continue:/つづきから/,home:'マイハウス',build:'ビルド',walk:'へやを あるく',wall:'seabird-weather-wall',floor:'lifebuoy-courtyard',wallName:/うみどりの かざみもよう/,floorName:/うきわ もようの なかにわゆか/},
  ];
  for(const q of cases){
   if(process.env.ISLAND_HOME_FINISH_LANG&&process.env.ISLAND_HOME_FINISH_LANG!==q.lang)continue;
@@ -35,11 +35,14 @@ try{
   await card.waitFor();
   await page.evaluate(async ({level,mode})=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');
+   const d=await import('/src/mini-games/gakuro-island/islandHomeDesignData.ts'),f=await import('/src/mini-games/gakuro-island/islandHomeFinishCatalog.ts'),p=await import('/src/mini-games/gakuro-island/islandDesignCanvasData.ts');
    const state=e.createIsland({mode:'real',name:'こもれび島',playerName:'ひなた',seed:'ribbon-river'});
    state.position=h.homeEntrance(state);state.homeLevel=level;
    state.homeFurnishings=[{item:'bench',x:2,z:3,rotation:0}];
    state.inventory.lantern=2;
    localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(state));
+   const oldV1={version:1,designs:{wall:f.homeFinish('paper-lattice').pixels(),floor:f.homeFinish('tatami-weave').pixels(),fabric:'2'+p.EMPTY_DESIGN.slice(1)}};
+   localStorage.setItem(d.homeDesignKey(state),JSON.stringify(oldV1));
    localStorage.setItem('learning-rogue:gakuro-island:quality:v2',mode==='fallback'?'low':'normal');
   },{level,mode});
   const choose=async()=>{
@@ -57,7 +60,18 @@ try{
   const tap=locator=>mode==='fallback'?locator.tap():locator.click();
   const build=home.getByRole('button',{name:q.build,exact:true});
   await home.waitFor();
-  const original=await page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state.inventory);
+  const economy=()=>page.evaluate(()=>{const {coins,inventory}=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;return {coins,inventory};});
+  const original=await economy();
+  const ledger=()=>page.evaluate(async()=>{
+   const d=await import('/src/mini-games/gakuro-island/islandHomeDesignData.ts');
+   const s=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;
+   return JSON.parse(localStorage.getItem(d.homeDesignKey(s))).designs;
+  });
+  const expected=await page.evaluate(async ({wall,floor})=>{
+   const f=await import('/src/mini-games/gakuro-island/islandHomeFinishCatalog.ts');
+   return {wall:f.homeFinish(wall).pixels(),floor:f.homeFinish(floor).pixels()};
+  },q);
+  const previous=await ledger();
   const check=async()=>{
    if(mode==='fallback'){
     await home.locator('[data-home-wall-design]').waitFor();
@@ -69,20 +83,24 @@ try{
   await tap(build);
   const catalog=home.locator('[data-home-finish-catalog]');
   await tap(catalog.locator('summary'));
-  assert.equal(await catalog.locator('select option').count(),44);
+  assert.equal(await catalog.locator('select option').count(),52);
+  assert(await catalog.locator('[data-home-finish-apply=paper-lattice]').isDisabled(),'the old v1 wall appears selected and applied');
   const wall=q.wall;
   assert.match(await catalog.locator('option[value='+wall+']').textContent(),q.wallName);
   await catalog.locator('select').selectOption(wall);
+  assert.deepEqual(await ledger(),previous,'previews do not overwrite a saved wall before Apply');
   await tap(catalog.locator('[data-home-finish-apply='+wall+']'));
   await tap(catalog.locator('[data-home-finish-target=floor]'));
-  assert.equal(await catalog.locator('select option').count(),44);
+  assert.equal(await catalog.locator('select option').count(),52);
   const pattern=q.floor;
   assert.match(await catalog.locator('option[value='+pattern+']').textContent(),q.floorName);
   await catalog.locator('select').selectOption(pattern);
+  assert.deepEqual(await ledger(),{...previous,wall:expected.wall},'the new wall saved and previewing floor is non-writing');
   await tap(catalog.locator('[data-home-finish-apply='+pattern+']'));
   await home.locator('[data-home-design-status=preset-applied]').waitFor();
   await check();
-  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state.inventory),original);
+  assert.deepEqual(await ledger(),{...previous,...expected});
+  assert.deepEqual(await economy(),original,'catalog apply is free and does not consume materials');
   await catalog.locator('summary').click();
   await tap(home.getByRole('button',{name:q.walk,exact:true}));
   const screenshot=join(output,'home-finish-'+q.lang+'.png');
@@ -91,6 +109,7 @@ try{
   await tap(page.locator('[data-island-interior=home] > header > button').last());
   await page.reload({waitUntil:'domcontentloaded'});await choose();
   await tap(door);await check();
+  assert.deepEqual(await ledger(),{...previous,...expected},'exact wall and floor data plus original fabric survive restart');
   await tap(build);await tap(catalog.locator('summary'));
   await catalog.locator('select').selectOption(wall);
   assert.equal(await catalog.locator('[data-home-finish-apply='+wall+']').isDisabled(),true,'applied wallpaper survives reentry');
@@ -101,5 +120,5 @@ try{
   await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('PASS JA desktop 3D, EN portrait and HI landscape low-quality touch: actual home, 88 catalog options, apply two, full reload/reopen, inventory unchanged '+output);
+ console.log('PASS JA desktop 3D, EN portrait and HI landscape low-quality touch: actual home, 104 catalog options, apply two, full reload/reopen, inventory unchanged '+output);
 }finally{await browser?.close();await vite?.close();}
