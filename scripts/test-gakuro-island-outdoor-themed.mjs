@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 const {outputFiles:[module]}=await build({stdin:{contents:[
- 'islandOutdoorThemeCatalog','islandOutdoorThemeWaveFour','islandOutdoorThemeWaveFive','islandOutdoorThemeWaveSix','islandOutdoorTopology','islandOutdoorHistory','islandOutdoorVisual','islandOutdoorEdit','engine'
-].map(name=>`export * from './src/mini-games/gakuro-island/${name}';`).join('\n'),resolveDir:process.cwd()},
- bundle:true,write:false,platform:'node',format:'esm'});
+ 'islandOutdoorThemeCatalog','islandOutdoorThemeWaveFour','islandOutdoorThemeWaveFive','islandOutdoorThemeWaveSix','islandOutdoorThemeWaveSeven','islandOutdoorScene3d','islandOutdoorTopology','islandOutdoorHistory','islandOutdoorVisual','islandOutdoorEdit','engine'
+].map(name=>`export * from './src/mini-games/gakuro-island/${name}';`).join('\n')+"\nexport * from 'three';",resolveDir:process.cwd()},
+ define:{'import.meta.env':'{}'},bundle:true,write:false,platform:'node',format:'esm'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(module.text).toString('base64'));
-assert.equal(m.OUTDOOR_THEME_IDS.length,58);
-assert.equal(Object.keys(m.OUTDOOR_FIXTURE_COSTS).length,63);
+assert.equal(m.OUTDOOR_THEME_IDS.length,70);
+assert.equal(Object.keys(m.OUTDOOR_FIXTURE_COSTS).length,75);
 const silhouettes=new Set();
 for(const id of m.OUTDOOR_THEME_IDS){
  const row=m.OUTDOOR_THEME_FIXTURES[id];assert(m.isIslandOutdoorFixtureId(id));
@@ -25,13 +25,15 @@ for(const id of m.OUTDOOR_THEME_IDS){
  m.drawOutdoorFixture2d({save(){},translate(){},rotate(){},scale(){},restore(){},fillRect(){paints++;}},fixture,0,0,20,false);
  assert.equal(paints,row.boxes.length,id+' fallback has its own authored layers');
 }
-assert.equal(silhouettes.size,58,'Not color swaps');
-console.log('PASS 58 unique outdoor meshes and 2D layer sets, every part bounded to its existing collision tile');
+assert.equal(silhouettes.size,70,'Not color swaps');
+console.log('PASS 70 unique outdoor meshes and 2D layer sets, every part bounded to its existing collision tile');
 const waveThree=['shore-sail-sculpture','fairground-teacup-statue','schoolyard-chalkboard','field-straw-scarecrow','garden-arch-stone-lantern','ridge-weather-monitor'];
 const waveFour=Object.keys(m.OUTDOOR_THEME_WAVE_FOUR),waveFive=Object.keys(m.OUTDOOR_THEME_WAVE_FIVE);
 assert.equal(waveFour.length,8);
 const waveSix=Object.keys(m.OUTDOOR_THEME_WAVE_SIX);
-for(const release of [waveFive,waveSix]){
+const waveSeven=Object.keys(m.OUTDOOR_THEME_WAVE_SEVEN);
+assert.equal(new Set(waveSeven.map(id=>m.OUTDOOR_THEME_FIXTURES[id].name[0].split(' · ')[0])).size,12);
+for(const release of [waveFive,waveSix,waveSeven]){
  assert.equal(release.length,12);
  for(const lang of [0,1,2])assert.equal(new Set(release.map(id=>m.OUTDOOR_THEME_FIXTURES[id].name[lang])).size,12);
 }
@@ -57,7 +59,7 @@ const oldFixture=legal(bank,'low-fence');
 const oldSave=m.readIslandSave(m.writeIslandSave(oldFixture.placed.state));
 const preserved=rowAt(oldSave,oldFixture.p);
 assert.equal(preserved.fixture,'low-fence');
-for(const release of [waveThree,waveFour,waveFive.slice(0,11),waveFive.slice(11),waveSix.slice(0,11),waveSix.slice(11)]){
+for(const release of [waveThree,waveFour,waveFive.slice(0,11),waveFive.slice(11),waveSix.slice(0,11),waveSix.slice(11),waveSeven.slice(0,11),waveSeven.slice(11)]){
 let running=oldSave;
 for(const id of release){
  const {at,placed,action,p}=legal(running,id),cost=m.OUTDOOR_FIXTURE_COSTS[id];
@@ -71,7 +73,7 @@ for(const id of release){
  const poor={...at,inventory:{...at.inventory,wood:0,stone:0}},rejected=apply(poor,action);
  assert.equal(rejected.code,'need-material');
  assert.strictEqual(rejected.state,poor);
- if(waveSix.includes(id)){
+ if(waveSix.includes(id)||waveSeven.includes(id)){
   const prior=m.createIslandOutdoorHistory();
   const receipt=m.editIslandOutdoor(at,prior,action);
   assert.equal(receipt.code,'placed');
@@ -80,7 +82,7 @@ for(const id of release){
   assert.deepEqual(entry.paid,{...cost,energy:m.ISLAND_OUTDOOR_EDIT_ENERGY});
   assert(Object.isFrozen(entry)&&Object.isFrozen(entry.paid),'confirmed charge is immutable');
   assert.equal(m.editIslandOutdoor(poor,prior,action).history,prior);
-  if(id===waveSix[0]||id===waveSix.at(-1)){
+  if(id===waveSix[0]||id===waveSix.at(-1)||waveSeven.includes(id)){
    const undone=m.undoIslandOutdoor(receipt.state,receipt.history);
    assert.equal(undone.code,'undone');
    assert.deepEqual(undone.state.inventory,at.inventory);
@@ -121,4 +123,29 @@ const corridorContext={base:corridor,walk:corridor,protectedKeys:new Set(['4,2']
 assert.equal(m.islandOutdoorSiteIssue(corridorContext,{x:3,z:2},[],{x:2,z:2}),'would-block');
 assert.equal(m.islandOutdoorSiteIssue(corridorContext,{x:4,z:2},[],{x:3,z:2}),'occupied');
 assert.equal(m.islandOutdoorSiteIssue(corridorContext,{x:5,z:2},[],{x:4,z:2}),null);
-console.log('PASS six-, eight- and both twelve-piece waves (with twelve-slot cap and recorded receipts intact): material cost, placement, one-tile collision, route protection, rotation and reload; legacy fence retained');
+console.log('PASS six-, eight- and three twelve-piece waves (with twelve-slot cap and recorded receipts intact): material cost, placement, one-tile collision, route protection, rotation and reload; legacy fence retained');
+
+const meshSignatures=new Set();
+for(const low of [false,true]){
+ const scene=new m.Scene(),host={dataset:{}};
+ const render=m.createOutdoorFixturesView(scene,host,{width:3,height:3,tiles:Array.from({length:9},()=>({terrain:'grass'}))},low);
+ for(const id of waveSeven){
+  const authored=m.OUTDOOR_THEME_FIXTURES[id];
+  for(const rotation of [0,1,2,3]){
+   render.update([{x:1,z:1,fixture:id,rotation}]);
+   const mesh=scene.children.find(o=>o.isInstancedMesh&&o.material.vertexColors);
+   assert(mesh,id+' renders through the actual production scene');
+   assert.equal(mesh.count,1);assert.equal(mesh.geometry.getAttribute('position').count,authored.boxes.length*36);
+   assert(mesh.geometry.getAttribute('position').count<=1800,'lightweight at one instanced draw per unique prop');
+   const pose=new m.Matrix4();mesh.getMatrixAt(0,pose);mesh.geometry.computeBoundingBox();
+   const b=mesh.geometry.boundingBox.clone().applyMatrix4(pose);
+   assert(b.min.x>=.50&&b.max.x<=1.50&&b.min.z>=.50&&b.max.z<=1.50&&b.max.y-b.min.y<1.3,id+' one tile in world-space under rotation');
+   assert.equal(host.dataset.islandOutdoorFixtures,'1');assert.equal(host.dataset.islandOutdoorThemed,id);
+   assert.equal(host.dataset.islandOutdoorDraws,low?'1':'2','one instanced mesh plus one shared normal-quality floor shadow');
+   if(low&&rotation===0)meshSignatures.add(JSON.stringify([...mesh.geometry.getAttribute('position').array]));
+  }
+ }
+ render.dispose();assert.equal(scene.children.length,0);assert.deepEqual(host.dataset,{});
+}
+assert.equal(meshSignatures.size,12);
+console.log('PASS 12 distinct new 3D props, both quality modes and all 4 rotations, actual scene draw budget and disposal.');

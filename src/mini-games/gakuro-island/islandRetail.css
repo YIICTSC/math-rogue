@@ -10,3 +10,28 @@
 .retail-quote ul{padding:0;margin:0;list-style:none;display:grid;gap:4px;font-size:.86rem}
 .retail-quote li{display:flex;flex-wrap:wrap;gap:5px;justify-content:space-between;border-bottom:1px solid #d2c8ac;padding:3px}
 .retail-confirm{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px;background:#efe1b7;border:1px solid #c8ad78;border-radius:8px}
+
+.retail-furniture-catalog{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:.8rem;align-items:start;min-width:0}
+.retail-furniture-selection{grid-column:2;grid-row:1;min-width:0;position:sticky;top:0;padding:.55rem;border:1px solid #a7b58f;border-radius:12px;background:#f4f6e7}
+.retail-furniture-selected-name{display:grid;gap:.15rem;margin:0 0 .35rem;overflow-wrap:anywhere}
+.retail-furniture-selected-name small{color:#536952;line-height:1.1}
+.retail-furniture-browse{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.32rem .48rem;min-width:0}
+.retail-furniture-search{display:grid;gap:.3rem;min-width:0}
+.retail-furniture-search span{display:flex;gap:.3rem;align-items:center;font-weight:750}
+.retail-furniture-search svg{flex:none}
+.retail-furniture-search input{min-width:0;width:100%;box-sizing:border-box;appearance:none;min-height:44px;padding:.4rem .58rem;border:1px solid #819476;border-radius:9px;background:#fffbef;color:#26463d;font:inherit;font-size:max(1rem,16px)}
+.retail-furniture-search input::-webkit-search-cancel-button{display:none}
+.retail-furniture-clear{min-width:44px;min-height:44px;padding:.35rem;align-self:end;justify-content:center}
+.retail-furniture-count,.retail-furniture-empty,.retail-furniture-results,.retail-furniture-pagination{grid-column:1/-1;min-width:0}
+.retail-furniture-count,.retail-furniture-empty{margin:.05rem 0;font-size:.86rem}
+.retail-furniture-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.35rem}
+.retail-furniture-results button{min-width:0;min-height:44px;white-space:normal;text-align:start;overflow-wrap:anywhere}
+.retail-furniture-results button[aria-pressed=true]{border-color:#407350;background:#dcebd1;color:#224a39;font-weight:750}
+.retail-furniture-pagination{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.35rem}
+.retail-furniture-pagination button{min-height:44px;min-width:44px}
+.retail-furniture-browse :is(input,button):focus-visible{outline:2px solid #37634e;outline-offset:2px}
+@media(max-width:740px),(max-height:480px) and (orientation:landscape){
+ .retail-furniture-catalog{grid-template-columns:minmax(0,1fr);gap:.55rem}
+ .retail-furniture-selection{grid-column:1;grid-row:auto;position:static}
+ .retail-furniture-browse{grid-column:1;grid-row:auto}
+}

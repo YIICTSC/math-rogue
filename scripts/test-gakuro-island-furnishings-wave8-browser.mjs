@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {findIslandFurniture} from './fixtures/island-furniture-browse.mjs';
 import {walkToIslandFacility} from "./fixtures/island-civic-walk.mjs";
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -6,8 +7,10 @@ import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
-const wave=['9','10','11','12','13','14'].includes(process.env.FURNITURE_WAVE)?process.env.FURNITURE_WAVE:'8';
-const variants=wave==='14'?[
+const wave=['9','10','11','12','13','14','15'].includes(process.env.FURNITURE_WAVE)?process.env.FURNITURE_WAVE:'8';
+const variants=wave==='15'?[
+ ['railBogieCutaway',151,1,1],['schoolKaleidoscope',150,3,1],['retroMixerCup',115,1,3],
+]:wave==='14'?[
  ['studioMiniatureSet',148,1,1],['lodgeWaterfallGauge',149,3,1],['marketBreadCooler',129,1,3],
 ]:wave==='13'?[
  ['magicDragonNest',153,1,1],['orbitalLiquidLab',158,3,1],['fairCandyFloss',145,1,3],
@@ -116,12 +119,42 @@ try{
    const showCatalog=()=>hit('[data-island-service-interact]');
    const closeCatalog=()=>hit('[data-island-service-close]');
    async function purchase(id,cost,withProof){
-    await showCatalog();await hit('[data-retail-furniture='+id+']');
+    await showCatalog();
+    const search=room.locator('[data-retail-furniture-search]'),selected=()=>room.locator('[data-retail-preview-item]').getAttribute('data-retail-preview-item');
+    const quote=()=>room.locator('[data-retail-quote]').getAttribute('data-retail-quote');
+    if(wave==='15'&&id===variants[0][0]){
+     const current=await selected(),costBefore=await quote();
+     assert.equal(await room.locator('[data-retail-furniture]').count(),12);
+     await hit('[data-retail-furniture-next]');
+     assert.equal(await selected(),current);assert.equal(await quote(),costBefore);
+     assert.equal(await room.locator('[data-retail-furniture]').count(),12);
+     await hit('[data-retail-furniture-prev]');
+     const position=await room.getAttribute('data-retail-pose');
+     if(!q.touch){
+      await search.focus();await page.keyboard.type('wasd');
+      assert.equal(await search.inputValue(),'wasd');
+     }
+     await search.fill('xxxxxxxx-no-such-furniture');
+     await room.locator('[data-retail-furniture-results="0"]').waitFor();
+     assert.equal(await room.getAttribute('data-retail-pose'),position);
+     assert.equal(await selected(),current);assert.equal(await quote(),costBefore);
+     await hit('[data-retail-furniture-clear]');assert.equal(await search.inputValue(),'');
+    }
+    await act(await findIslandFurniture(page,room,id,q.lang,{useKana:wave==='15'&&q.lang==='ja'}));
     assert.equal(await room.locator('[data-retail-quote]').getAttribute('data-retail-quote'),String(cost));
     if(withProof){
      await act(room.getByRole('button',{name:q.lang==='en'?'View in 3D':'3Dで見る',exact:true}));
      const model=room.locator('[data-island-item-model='+id+'][data-island-item-renderer=ready]');
      await model.locator('canvas').waitFor();await model.scrollIntoViewIfNeeded();await screenshot('shop-'+id);
+     if(wave==='15'&&id===variants[0][0]){
+      await search.fill('xxxxxxxx-no-such-furniture');
+      assert.equal(await selected(),id);assert.equal(await quote(),String(cost));
+      assert.equal(await model.locator('canvas').count(),1);
+      await hit('[data-retail-furniture-clear]');
+      await hit('[data-retail-furniture-next]');
+      assert.equal(await selected(),id);assert.equal(await quote(),String(cost));
+      assert.equal(await model.locator('canvas').count(),1);
+     }
      await hit('[data-island-item-preview-close]');
     }
     await hit('[data-retail-review]');await hit('[data-retail-purchase]');await result('bought').waitFor();

@@ -1,3 +1,4 @@
+import {ISLAND_TAILORED_WAVE_SIX} from './islandTailoredLooksWaveSix';
 import {ISLAND_TAILORED_WAVE_FIVE} from './islandTailoredLooksWaveFive';
 import {ISLAND_TAILORED_WAVE_FOUR} from './islandTailoredLooksWaveFour';
 import type {Season} from './engine';
@@ -14,6 +15,7 @@ export const LOOKS={
  ...ISLAND_TAILORED_WAVE_THREE,
  ...ISLAND_TAILORED_WAVE_FOUR,
  ...ISLAND_TAILORED_WAVE_FIVE,
+ ...ISLAND_TAILORED_WAVE_SIX,
 } as const;
 export type Look=keyof typeof LOOKS;
 export const LOOK_IDS=Object.keys(LOOKS) as Look[];

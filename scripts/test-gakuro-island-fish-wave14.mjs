@@ -7,7 +7,7 @@ const modules=['engine','fishCatalog','islandChannel','islandPondEdit','fishing'
 const bundle=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 const ids=e.WAVE14_FISH_IDS;
-assert.equal(new Set(e.FISH_IDS).size,86);assert.equal(ids.length,8);
+assert.equal(new Set(e.FISH_IDS.filter(id=>!e.isWave15Fish(id))).size,86);assert.equal(ids.length,8);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Island',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
 const compare=(a,b)=>a.x===b.x&&a.z===b.z;
@@ -102,7 +102,7 @@ for(const id of ids){
 for(const id of ids){assert.equal(cumulative.fishLog[id],1);assert.equal(cumulative.fishDonations[id],true);}
 console.log('PASS 78 → 86: eight genuine 3D shapes, localized cards, actual constructed channel and natural estuary, catch → donation → save; malformed and ordinary habitats cannot survey.');
 
-const stations=e.MUSEUM_ROOM_STATIONS.fish,newStations=e.FISH_WAVE14_STATIONS,old=stations.filter(s=>!newStations.some(n=>n.id===s.id));
+const stations=e.MUSEUM_ROOM_STATIONS.fish.filter(s=>!e.FISH_WAVE15_STATIONS.some(n=>n.id===s.id)),newStations=e.FISH_WAVE14_STATIONS,old=stations.filter(s=>!newStations.some(n=>n.id===s.id));
 assert.equal(old.length,16);assert.equal(stations.length,18);
 assert.deepEqual([...new Set(newStations.flatMap(s=>s.ids))].sort(),[...ids].sort());
 const nearest=(a,p)=>a.filter(s=>e.museumStationFacesPlayer(s,p)).sort((a,b)=>e.museumDistance(a,p)-e.museumDistance(b,p))[0]?.id;
@@ -156,7 +156,7 @@ console.log('PASS all 18 displays accessible, all prior walkable cells preserved
 
 const oldPool=(water,{season,hour,weather},habitat)=>e.FISH_IDS.filter(id=>{
  const f=e.FISH_CATALOG[id];
- return !e.isWave14Fish(id)&&f.water===water&&e.isWave11Fish(id)===(habitat==='pond')&&e.isWave12Fish(id)===(habitat==='connected')&&e.isWave13Fish(id)===(habitat==='sheltered')&&
+ return !e.isWave14Fish(id)&&!e.isWave15Fish(id)&&f.water===water&&e.isWave11Fish(id)===(habitat==='pond')&&e.isWave12Fish(id)===(habitat==='connected')&&e.isWave13Fish(id)===(habitat==='sheltered')&&
   {always:true,warm:['spring','summer'].includes(season),cold:['autumn','winter'].includes(season),day:hour>=6&&hour<18,night:hour<6||hour>=18,wet:weather==='rain'||weather==='snow'}[f.rule];
 });
 for(const season of ['spring','summer','autumn','winter'])for(const hour of [0,5,6,12,17,18,22])for(const weather of ['clear','cloudy','rain','snow','storm']){

@@ -44,8 +44,11 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  for(let i=0;i<8;i++)box(i%2?'#efd2a6':'#edc89e',8.45,.10,.866,4,-.047,.45+i*.874,.02);
  box('#6ba38e',2.1,.033,4.65,4,.012,4,.016);
  // The aquarium's rear cabinet ledge sits behind the existing walkable area.
- const rearLedge=kind==='fish'?.28:0;
- if(rearLedge)box('#edc89e',8.45,.10,.30,4,-.047,-.126,.02);
+ const rearLedge=kind==='fish'?1.03:0;
+ if(rearLedge){
+  box('#edc89e',8.45,.10,1.051,4,-.047,-.5015,.02);
+  box('#edc89e',8.45,.10,.76,4,-.047,7.42,.02);
+ }
  box('#faf1d9',8.6,1.8,.18,4,.88,.02-rearLedge);
  box('#dfb686',8.62,.16,.23,4,.09,.13-rearLedge);
  box('#b1d7c9',.18,1.02,7+rearLedge,.02,.51,3.52-rearLedge*.5);

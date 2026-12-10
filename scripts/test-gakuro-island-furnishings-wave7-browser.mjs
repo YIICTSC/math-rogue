@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {findIslandFurniture} from './fixtures/island-furniture-browse.mjs';
 import {walkToIslandFacility} from "./fixtures/island-civic-walk.mjs";
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -100,7 +101,7 @@ try{
    const showCatalog=()=>hit('[data-island-service-interact]');
    const closeCatalog=()=>hit('[data-island-service-close]');
    async function purchase(id,cost,withProof){
-    await showCatalog();await hit('[data-retail-furniture='+id+']');
+    await showCatalog();await act(await findIslandFurniture(page,room,id,q.lang));
     assert.equal(await room.locator('[data-retail-quote]').getAttribute('data-retail-quote'),String(cost));
     if(withProof){
      await act(room.getByRole('button',{name:q.lang==='en'?'View in 3D':'3Dで見る',exact:true}));

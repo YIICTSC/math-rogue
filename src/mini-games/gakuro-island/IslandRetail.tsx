@@ -1,4 +1,5 @@
 import {INDOOR_FURNITURE,buildIndoorFurniture,isIndoorFurniture} from './islandIndoorFurniture';
+import {IslandFurnitureBrowse} from './IslandFurnitureBrowse';
 import {IslandItemModelPreview} from "./IslandItemModelPreview";
 import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
@@ -80,7 +81,7 @@ export function IslandRetail({facility,state,lang,paused,lowQuality,sound,onPurc
  useEffect(()=>{
   if(frozen){stop();return;}
   let frame=0,last=performance.now();
-  const down=(e:KeyboardEvent)=>{if(!Object.hasOwn(keys,e.code)||e.altKey||e.ctrlKey||e.metaKey||e.target instanceof HTMLSelectElement)return;e.preventDefault();pressed.current.add(e.code);};
+  const down=(e:KeyboardEvent)=>{if(!Object.hasOwn(keys,e.code)||e.altKey||e.ctrlKey||e.metaKey||e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable=true]'))return;e.preventDefault();pressed.current.add(e.code);};
   const up=(e:KeyboardEvent)=>pressed.current.delete(e.code);
   const tick=(time:number)=>{const dt=Math.min(.05,Math.max(0,(time-last)/1000));last=time;let x=0,z=0;
    for(const key of pressed.current){x+=keys[key][0];z+=keys[key][1];}
@@ -121,12 +122,15 @@ export function IslandRetail({facility,state,lang,paused,lowQuality,sound,onPurc
    {open&&<p>{furniture?L('店主のもく：見本の売り場へどうぞ。家具の向きと必要な広さを見てから選べます。','Host Moku: Visit a display to preview each item’s orientation and space.','てんしゅの もく：うりばの まえで、かぐの むきと ひろさを たしかめよう。'):
    L('店主のはな：作りたい料理を選ぶと、持っていない食材だけをまとめて買えます。','Host Hana: Choose a dish and buy only the ingredients you’re missing.','てんしゅの はな：つくる りょうりを えらんで、たりない ざいりょうだけ かおう。')}</p>}</IslandFacilityNotes>
    {!open?<p data-retail-closed>{L('営業時間外です。','Closed now.','いまは しまっています。')}</p>:null}
-   <IslandFacilityMenu status={notice&&<p role="status" data-retail-result={notice}>{notices[notice][lang]}</p>} lang={lang} rows={[...(furniture?headings:[0,1,2].map(i=>DISH_CATALOG[GROCERY_DISHES[i]].names[lang])),...(open?[{id:'season',label:L('季節のクイズ','Seasonal quiz','きせつの クイズ'),independent:true}]:[])]} nearby={stand} preview={i=>furniture?<ul className="island-service-preview">{FURNITURE_DISPLAY[i].map(id=><li key={id}>{RETAIL_FURNITURE[id].names[lang]}</li>)}</ul>:<p>{L('足りない材料だけをまとめ買いできます。','Buy just the ingredients you need.','たりない ざいりょうだけ かえるよ。')}</p>} closed={!(open)}>{category=>category===3?<> {open&&<IslandShopSeason kind={furniture?'furniture':'market'} lang={lang} season={getConditions(state).season}/>} </>:
+   <IslandFacilityMenu status={notice&&<p role="status" data-retail-result={notice}>{notices[notice][lang]}</p>} lang={lang} rows={[...(furniture?headings:[0,1,2].map(i=>DISH_CATALOG[GROCERY_DISHES[i]].names[lang])),...(open?[{id:'season',label:L('季節のクイズ','Seasonal quiz','きせつの クイズ'),independent:true}]:[])]} nearby={stand} preview={i=>furniture?<section><ul className="island-service-preview">{FURNITURE_DISPLAY[i].slice(0,3).map(id=><li key={id}>{RETAIL_FURNITURE[id].names[lang]}</li>)}</ul>
+    <p>{L(`全 ${FURNITURE_DISPLAY[i].length} 点。売り場の前で検索できます。`,`${FURNITURE_DISPLAY[i].length} items. Search when you reach this display.`,`ぜんぶで ${FURNITURE_DISPLAY[i].length} てん。うりばの まえで さがせるよ。`)}</p></section>:<p>{L('足りない材料だけをまとめ買いできます。','Buy just the ingredients you need.','たりない ざいりょうだけ かえるよ。')}</p>} closed={!(open)}>{category=>category===3?<> {open&&<IslandShopSeason kind={furniture?'furniture':'market'} lang={lang} season={getConditions(state).season}/>} </>:
    !open?null:
     stand<0?<p>{L('気になる売り場の前まで歩きましょう。','Walk up to a display.','きになる うりばまで あるこう。')}</p>:
     <article className="island-dino-card" data-retail-stand={stand}>
      <h3>{furniture?headings[stand]:DISH_CATALOG[dish].names[lang]}</h3>
-     {furniture&&chosen?<><div className="island-path-tools">{display.map(x=><button key={x} type="button" data-retail-furniture={x} aria-pressed={x===chosen} disabled={Boolean(pending)} onClick={()=>{setItem(x);setShowModel(false);setRotation(0);setNotice(undefined);}}>{RETAIL_FURNITURE[x].names[lang]}</button>)}</div>
+     {furniture&&chosen?<div className="retail-furniture-catalog">
+      <section className="retail-furniture-selection" data-retail-preview-item={chosen} aria-label={L('選んだ家具の見本','Selected furniture preview','えらんだ かぐの みほん')}>
+       <p className="retail-furniture-selected-name"><small>{L('選択中','Selected','えらんだ かぐ')}</small> <strong>{RETAIL_FURNITURE[chosen].names[lang]}</strong></p>
       <div className="retail-furniture-preview"><FurnitureArt item={chosen}/>
        {isIndoorFurniture(chosen)&&!showModel&&<button type="button" onClick={()=>setShowModel(true)}>{L('3Dで見る','View in 3D','3Dで みる')}</button>}
        <div className="retail-footprint" aria-label={L('置くときに使うマス','Placement footprint','おくときに つかう マス')} data-retail-footprint={plan.length}>
@@ -134,7 +138,10 @@ export function IslandRetail({facility,state,lang,paused,lowQuality,sound,onPurc
        </div>
        <button type="button" data-retail-rotate onClick={()=>setRotation(r=>((r+1)%4) as HomeRotation)}>{L('向きを変える','Rotate preview','むきを かえる')}</button>
       </div>{showModel&&isIndoorFurniture(chosen)&&<IslandItemModelPreview id={chosen} name={INDOOR_FURNITURE[chosen].names[lang]} lang={lang} lowQuality={Boolean(lowQuality)} onClose={()=>setShowModel(false)}/>}<small>{L('見本のみです。家の家具の位置は変わりません。','Preview only. This does not move furniture at home.','みほん だけ。いえの かぐは うごかないよ。')}</small>
-     </>:<div className="island-path-tools">{RETAIL_QUANTITIES.map(x=><button key={x} type="button" data-retail-servings={x} aria-pressed={x===servings} disabled={Boolean(pending)} onClick={()=>{setServings(x);setNotice(undefined);}}>{x} {L('皿','servings','さら')}</button>)}</div>}
+      </section>
+      <IslandFurnitureBrowse key={stand} display={display} chosen={chosen} lang={lang} disabled={Boolean(pending)}
+       onSearchFocus={stop} onSelect={x=>{setItem(x);if(x!==chosen){setShowModel(false);setRotation(0);setNotice(undefined);}}}/>
+     </div>:<div className="island-path-tools">{RETAIL_QUANTITIES.map(x=><button key={x} type="button" data-retail-servings={x} aria-pressed={x===servings} disabled={Boolean(pending)} onClick={()=>{setServings(x);setNotice(undefined);}}>{x} {L('皿','servings','さら')}</button>)}</div>}
      {quote&&<div className="retail-quote" data-retail-quote={quote.cost}>{!furniture&&<ul>{quote.lines.map(row=><li key={row.item} data-retail-line={row.item}>
       <b>{itemName(row.item,lang)}</b> <small>{L('必要','Need','ひつよう')} {row.required} · {L('手持ち','In bag','もちもの')} {row.inBag} · {L('買う','Buy','かう')} {row.quantity}</small>
      </li>)}</ul>}
@@ -142,7 +149,7 @@ export function IslandRetail({facility,state,lang,paused,lowQuality,sound,onPurc
       {!pending&&<button type="button" data-retail-review disabled={paused||!quote.cost} onClick={()=>{stop();setPending(quote);setNotice(undefined);}}>{furniture?<LampDesk size={16}/>:<ShoppingBasket size={16}/>} {L('購入内容を確認','Review purchase','かう ものを かくにん')}</button>}
      </div>}
      {pending&&<div className="retail-confirm">
-      <p>{L(`${pending.cost} 島コインで購入しますか？`,`Buy for ${pending.cost} island coins?`,`${pending.cost} しまコインで かいますか？`)}</p>
+      <p>{pending.action.kind==='furniture'&&<strong>{RETAIL_FURNITURE[pending.action.item].names[lang]} · </strong>}{L(`${pending.cost} 島コインで購入しますか？`,`Buy for ${pending.cost} island coins?`,`${pending.cost} しまコインで かいますか？`)}</p>
       <button type="button" data-retail-purchase disabled={paused} onClick={()=>{const result=onPurchase(pos.current,pending);setNotice(result);if(result==='bought'||result==='stale')setPending(undefined);}}>{L('購入する','Confirm purchase','かう')}</button>
       <button type="button" data-retail-cancel onClick={()=>{setPending(undefined);setNotice(undefined);}}>{L('やめる','Cancel','やめる')}</button>
      </div>}

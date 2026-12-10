@@ -30,6 +30,14 @@ export const FIELD_TOOL_WAVE_FIVE={
  fieldResidentClicker:{names:['住人見回りカウンター','Resident census clicker','じゅうにん みまわりカウンター'],price:44,cost:{wood:1,stone:2,shell:1}},
  fieldMissionStamps:{names:['学習ミッションの印帳','Learning mission stamp case','がくしゅう ミッションの はんこちょう'],price:48,cost:{wood:3,shell:2}},
 } as const;
+export const FIELD_TOOL_WAVE_SIX={
+ fieldPavingSwatches:{names:['敷石の色見本帳','Paving swatch book','しきいしの いろみほんちょう'],price:48,cost:{wood:2,stone:2,shell:1}},
+ fieldGreenhouseRack:{names:['温室の見回り札','Greenhouse round tags','おんしつの みまわりふだ'],price:45,cost:{wood:3,shell:2}},
+ fieldFossilCase:{names:['化石の鑑定ケース','Fossil appraisal case','かせきの かんていケース'],price:52,cost:{wood:3,stone:2,shell:1}},
+ fieldConstructionPermit:{names:['建設の段取り手帳','Building permit planner','けんせつの だんどりてちょう'],price:48,cost:{wood:3,stone:2}},
+ fieldShippingSlip:{names:['出荷ひもの荷札','Produce shipping tag','しゅっかひもの にふだ'],price:35,cost:{wood:2,shell:1}},
+ fieldBankPassbook:{names:['島の預金手帳','Island bank passbook','しまの よきんてちょう'],price:43,cost:{wood:2,stone:1,shell:1}},
+} as const;
 /** Portable field instruments. IDs stay stable in the ordinary inventory save. */
 export const FIELD_TOOLS={
  fieldCompass:{names:['島のコンパス','Island compass','しまの コンパス'],price:24,cost:{wood:1,stone:2}},
@@ -41,6 +49,7 @@ export const FIELD_TOOLS={
  ...FIELD_TOOL_WAVE_THREE,
  ...FIELD_TOOL_WAVE_FOUR,
  ...FIELD_TOOL_WAVE_FIVE,
+ ...FIELD_TOOL_WAVE_SIX,
 } as const;
 export type FieldToolId=keyof typeof FIELD_TOOLS;
 export const FIELD_TOOL_IDS=Object.keys(FIELD_TOOLS) as FieldToolId[];

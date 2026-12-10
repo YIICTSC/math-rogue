@@ -1,9 +1,11 @@
-import {FISH_CATALOG,FISH_IDS,isWave11Fish,isWave12Fish,isWave13Fish,isWave14Fish,type FishId,type Water} from './fishCatalog';
+import {FISH_CATALOG,FISH_IDS,isWave11Fish,isWave12Fish,isWave13Fish,isWave14Fish,isWave15Fish,type FishId,type Water} from './fishCatalog';
 import {canWalk,getConditions,getIslandForState,getTile,type IslandConditions,type IslandPoint,type IslandState,type IslandWorld} from './engine';
+import {getIslandTraversal} from './islandBridgeTopology';
 
-export interface FishingSpot extends IslandPoint {water:Water;habitat?:'pond'|'survey-channel'|'survey-estuary'}
-export type FishingMethod='ordinary'|'survey';
+export interface FishingSpot extends IslandPoint {water:Water;habitat?:'pond'|'survey-channel'|'survey-estuary'|'platform-river'|'platform-pier'}
+export type FishingMethod='ordinary'|'survey'|'platform';
 const surveyHabitat=(spot:FishingSpot)=>spot.habitat==='survey-channel'||spot.habitat==='survey-estuary';
+const platformHabitat=(spot:FishingSpot)=>spot.habitat==='platform-river'||spot.habitat==='platform-pier';
 const neighbors=(p:IslandPoint)=>[[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dz])=>({x:p.x+dx,z:p.z+dz}));
 const samePoint=(a:IslandPoint,b:IslandPoint)=>a.x===b.x&&a.z===b.z;
 export interface FishingCast {
@@ -43,9 +45,29 @@ export function surveyFishingSpot(state:IslandState):FishingSpot|null{
   return {...p,water:'sea',habitat:'survey-estuary'};
  return null;
 }
-export function fishInWater(water:Water,{season,hour,weather}:IslandConditions,habitat:'natural'|'pond'|'connected'|'sheltered'|'survey-channel'|'survey-estuary'='natural'):FishId[]{
+// Platforms are physical map objects. Ordinary beaches, banks,
+// ornamental structures and the approach tiles cannot use this cast.
+export function platformFishingSpot(state:IslandState):FishingSpot|null{
+ if(state.bambooExpedition.active)return null;
+ const world=getIslandForState(state),position=state.position;
+ const terrain=(p:IslandPoint)=>getTile(world,p.x,p.z)?.terrain,under=terrain(position);
+ if(under==='river'||under==='bridge'){
+  const walk=getIslandTraversal(state);
+  if(getTile(walk,position.x,position.z)?.terrain!=='bridge'||!canWalk(walk,position))return null;
+  // The underlying river stays natural on constructed bridges. Older
+  // built-in crossings replace the center tile; cast to their river side.
+  const river=under==='river'?position:neighbors(position).find(p=>terrain(p)==='river');
+  if(river)return {...river,water:'river',habitat:'platform-river'};
+ }
+ if(under==='sand'&&world.entities.some(e=>e.id==='dock'&&e.kind==='dock'&&samePoint(e,position))&&canWalk(world,position)){
+  const sea=neighbors(position).find(p=>terrain(p)==='sea');
+  if(sea)return {...sea,water:'sea',habitat:'platform-pier'};
+ }
+ return null;
+}
+export function fishInWater(water:Water,{season,hour,weather}:IslandConditions,habitat:'natural'|'pond'|'connected'|'sheltered'|'survey-channel'|'survey-estuary'|'platform-river'|'platform-pier'='natural'):FishId[]{
  return FISH_IDS.filter(id=>{
-   const f=FISH_CATALOG[id];if(f.water!==water||(habitat==='survey-channel'&&water!=='river')||(habitat==='survey-estuary'&&water!=='sea')||isWave14Fish(id)!==(habitat==='survey-channel'||habitat==='survey-estuary')||isWave11Fish(id)!==(habitat==='pond')||isWave12Fish(id)!==(habitat==='connected')||isWave13Fish(id)!==(habitat==='sheltered'))return false;
+   const f=FISH_CATALOG[id];if(f.water!==water||(habitat==='platform-river'&&water!=='river')||(habitat==='platform-pier'&&water!=='sea')||isWave15Fish(id)!==(habitat==='platform-river'||habitat==='platform-pier')||(habitat==='survey-channel'&&water!=='river')||(habitat==='survey-estuary'&&water!=='sea')||isWave14Fish(id)!==(habitat==='survey-channel'||habitat==='survey-estuary')||isWave11Fish(id)!==(habitat==='pond')||isWave12Fish(id)!==(habitat==='connected')||isWave13Fish(id)!==(habitat==='sheltered'))return false;
    switch(f.rule){
     case 'always':return true;
     case 'warm':return season==='spring'||season==='summer';
@@ -71,7 +93,7 @@ export function shelteredFishingWater(world:IslandWorld,spot:FishingSpot):boolea
 }
 function unit(n:number){return Number.isFinite(n)?Math.max(0,Math.min(.999999,n)):0;}
 export function castLine(state:IslandState,now:number,waitRoll:number,speciesRoll:number,method:FishingMethod='ordinary'):FishingCast|null{
- const spot=method==='survey'?surveyFishingSpot(state):fishingSpot(state);
+ const spot=method==='platform'?platformFishingSpot(state):method==='survey'?surveyFishingSpot(state):fishingSpot(state);
  if(!spot||!state.inventory.rod||!Number.isFinite(now))return null;
  const conditions=getConditions(state),wait=unit(waitRoll);
  const ordinary=fishInWater(spot.water,conditions,spot.habitat);
@@ -93,8 +115,8 @@ export function reelLine(state:IslandState,cast:FishingCast,now:number){
  const {fish,spot}=cast;
  if(!Number.isFinite(now)||cast.seed!==state.seed||state.position.x!==cast.from.x||state.position.z!==cast.from.z||!state.inventory.rod)
    return {code:'canceled' as const,state};
- if(surveyHabitat(spot)){
-  const current=surveyFishingSpot(state);
+ if(surveyHabitat(spot)||platformHabitat(spot)){
+  const current=platformHabitat(spot)?platformFishingSpot(state):surveyFishingSpot(state);
   if(!current||!samePoint(current,spot)||current.habitat!==spot.habitat)return {code:'canceled' as const,state};
  }
  if(now<cast.biteAt)return {code:'early' as const,state};

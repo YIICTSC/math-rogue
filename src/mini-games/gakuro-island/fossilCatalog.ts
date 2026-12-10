@@ -61,6 +61,12 @@ export const FOSSIL_CATALOG={
   'fossil-bisaccate-pollen':{names:['空気の袋を持つ花粉の化石','Bisaccate pollen model','くうきの ふくろを もつ かふんの かせき'],price:119,color:'#d4bb83'},
   'fossil-jellyfish-imprint':{names:['クラゲの跡の化石','Fossil jellyfish imprint','クラゲの あとの かせき'],price:144,color:'#aa927c'},
   'fossil-radiolarian-test':{names:['放散虫の骨格化石','Radiolarian skeleton model','ほうさんちゅうの ほねぐみの かせき'],price:123,color:'#d8c4a2'},
+  'fossil-fenestrate-bryozoan':{names:['網目のコケムシの化石','Fenestrate bryozoan fossil','あみめの コケムシの かせき'],price:121,color:'#cba77b'},
+  'fossil-aeger-shrimp':{names:['古代のエビ・アエゲルの化石','Aeger shrimp fossil','むかしの エビ、アエゲルの かせき'],price:136,color:'#ad8468'},
+  'fossil-helicoprion-whorl':{names:['ヘリコプリオンのらせん歯','Helicoprion tooth-whorl fossil','ヘリコプリオンの らせんの は'],price:151,color:'#d4ae84'},
+  'fossil-leaf-stomata':{names:['葉の気孔の化石','Fossil leaf stomata model','はの きこうの かせき'],price:119,color:'#b39d73'},
+  'fossil-insect-gall':{names:['葉の虫こぶの化石','Fossil insect gall','はの むしこぶの かせき'],price:115,color:'#a98753'},
+  'fossil-root-cast':{names:['木の根の型の化石','Fossil root cast','きの ねの かたの かせき'],price:111,color:'#b79b77'},
 } as const;
 export type FossilId=keyof typeof FOSSIL_CATALOG;
 export const FOSSIL_IDS=Object.keys(FOSSIL_CATALOG) as FossilId[];
@@ -78,3 +84,5 @@ export const FOSSIL_WAVE_TWELVE_IDS=['fossil-chiton-valves','fossil-horseshoe-cr
 export type FossilWaveTwelveId=typeof FOSSIL_WAVE_TWELVE_IDS[number];
 export const FOSSIL_WAVE_THIRTEEN_IDS=['fossil-acanthodian-spine','fossil-conulariid','fossil-shell-drill-hole','fossil-bisaccate-pollen','fossil-jellyfish-imprint','fossil-radiolarian-test'] as const satisfies readonly FossilId[];
 export type FossilWaveThirteenId=typeof FOSSIL_WAVE_THIRTEEN_IDS[number];
+export const FOSSIL_WAVE_FOURTEEN_IDS=['fossil-fenestrate-bryozoan','fossil-aeger-shrimp','fossil-helicoprion-whorl','fossil-leaf-stomata','fossil-insect-gall','fossil-root-cast'] as const satisfies readonly FossilId[];
+export type FossilWaveFourteenId=typeof FOSSIL_WAVE_FOURTEEN_IDS[number];

@@ -11,10 +11,10 @@ const e=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0]
 const additions=e.FOSSIL_WAVE_THIRTEEN_IDS;
 const legacy=e.FOSSIL_IDS.slice(0,37);
 assert.equal(additions.length,6);
-assert.equal(e.FOSSIL_IDS.length,61);
-assert.deepEqual(e.FOSSIL_IDS.slice(55),additions);
+assert.equal(e.FOSSIL_IDS.slice(0,61).length,61);
+assert.deepEqual(e.FOSSIL_IDS.slice(55,61),additions);
 assert.deepEqual(e.FOSSIL_IDS.slice(25,31),e.FOSSIL_WAVE_EIGHT_IDS);
-assert.equal(new Set(e.FOSSIL_IDS).size,61);
+assert.equal(new Set(e.FOSSIL_IDS.slice(0,61)).size,61);
 assert.equal(Object.keys(e.FOSSIL_WAVE13_OBSERVATIONS).length,6);
 const stands=e.MUSEUM_ROOM_STATIONS.fossil;
 const positions=[
@@ -117,12 +117,13 @@ for(let day=0;day<210;day++){
   else if(hash(key+':stratum-eleven')%8===0){assert.equal(id,e.FOSSIL_WAVE_ELEVEN_IDS[hash(key)%6]);previousStratum++;}
   else if(hash(key+':stratum-twelve')%9===0){assert.equal(id,e.FOSSIL_WAVE_TWELVE_IDS[hash(key)%6]);previousShallow++;}
   else if(hash(key+':stratum-thirteen')%9===0){assert(additions.includes(id));newRolls++;}
+  else if(e.FOSSIL_WAVE_FOURTEEN_IDS.includes(id)){assert.equal(hash(key+':stratum-fourteen')%10,0);}
   else{assert.equal(id,legacy[hash(key)%legacy.length]);originalRolls++;}
   if(additions.includes(id)&&!avail.has(id))avail.set(id,{identified,pre});
   state=identified.state;
  }
 }
-assert(originalRolls>275&&newRolls>25&&newRolls<90&&previousLayer>40&&previousStratum>30&&previousShallow>30);
+assert(originalRolls>245&&newRolls>25&&newRolls<90&&previousLayer>40&&previousStratum>30&&previousShallow>30);
 const signatures=new Set();
 let bytes=0;
 for(const id of additions){
@@ -180,4 +181,4 @@ const drillRay=x=>new T.Raycaster(plate.localToWorld(new T.Vector3(x,.40,.035)),
 assert.equal(drillRay(-.060),0);
 assert(drillRay(.060)>0);
 assert(bytes<270000,'total exhibit payload stays under 270 kB');
-console.log('PASS six Wave 13 fossils / 61 total, safe reachable original cases, unchanged old poses, '+originalRolls+' preserved old digs and '+previousLayer+' preserved Wave 10 digs and '+previousStratum+' preserved Wave 11 digs and '+previousShallow+' preserved Wave 12 digs, '+newRolls+' new digs, ordinary appraise→donate→save, distinct GLBs '+bytes+' bytes.');
+console.log('PASS six Wave 13 fossils at original positions 56–61, safe reachable original cases, unchanged old poses, '+originalRolls+' preserved old digs and '+previousLayer+' preserved Wave 10 digs and '+previousStratum+' preserved Wave 11 digs and '+previousShallow+' preserved Wave 12 digs, '+newRolls+' new digs, ordinary appraise→donate→save, distinct GLBs '+bytes+' bytes.');
