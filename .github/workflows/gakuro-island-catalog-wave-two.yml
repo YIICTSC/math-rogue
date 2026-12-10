@@ -1,7 +1,7 @@
 name: Gakuro Island catalog wave 2
 on:
   push:
-    branches: [main, 'codex/gakuro-island-catalog-wave2', 'codex/gakuro-island-catalog-wave3', 'codex/gakuro-island-catalog-release']
+    branches: [main, 'codex/gakuro-island-catalog-wave2', 'codex/gakuro-island-catalog-wave3', 'codex/gakuro-island-catalog-release', 'codex/gakuro-island-next-48', 'codex/gakuro-island-next-58']
     paths:
       - 'src/mini-games/gakuro-island/**'
       - 'scripts/test-gakuro-island-*'

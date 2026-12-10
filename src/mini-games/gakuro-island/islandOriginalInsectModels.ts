@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type {OriginalInsectId} from './insectCatalog';
 type P = readonly [number,number,number];
-export const insectCaseScale=(slots:number)=>slots>=10?.38:slots>=7?.43:.74;
+export const insectCaseScale=(slots:number)=>slots>=7?.32:slots>=5?.47:.63;
 
 export function buildOriginalInsect(id:OriginalInsectId,color:string,own:(g:T.BufferGeometry)=>T.BufferGeometry,paint:(c:string)=>T.Material){
  const root=new T.Group(),wings:T.Group[]=[],fronds:T.Group[]=[];
