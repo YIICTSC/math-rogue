@@ -25,8 +25,16 @@ export const FOSSIL_CATALOG={
   'fossil-cone-imprint':{names:['球果の化石','Cone fossil','きゅうかの かせき'],price:87,color:'#b6a078'},
   'fossil-burrow-cast':{names:['巣穴の生痕化石','Fossil burrow cast','すあなの せいこん かせき'],price:90,color:'#b48f68'},
   'fossil-ray-tooth-plate':{names:['エイの歯板の化石','Fossil ray tooth plate','エイの しばんの かせき'],price:106,color:'#dfc495'},
+  'fossil-stromatolite':{names:['ストロマトライト','Stromatolite','ストロマトライト'],price:105,color:'#b2a281'},
+  'fossil-scale-tree-bark':{names:['リンボクの樹皮の化石','Scale-tree bark fossil','リンボクの きの かわの かせき'],price:99,color:'#9a8568'},
+  'fossil-coprolite':{names:['ふんの化石','Coprolite','ふんの かせき'],price:94,color:'#846a4d'},
+  'fossil-conodont':{names:['コノドントの化石','Conodont element model','コノドントの かせき'],price:119,color:'#d7c6a8'},
+  'fossil-blastoid':{names:['ウミツボミの化石','Blastoid fossil','ウミツボミの かせき'],price:107,color:'#bd966a'},
+  'fossil-feather-imprint':{names:['羽毛の化石','Feather imprint','はねの かせき'],price:123,color:'#af987d'},
 } as const;
 export type FossilId=keyof typeof FOSSIL_CATALOG;
 export const FOSSIL_IDS=Object.keys(FOSSIL_CATALOG) as FossilId[];
 export const FOSSIL_WAVE_SEVEN_IDS=['fossil-straight-nautiloid','fossil-brachiopod','fossil-radiodont','fossil-cone-imprint','fossil-burrow-cast','fossil-ray-tooth-plate'] as const satisfies readonly FossilId[];
 export type FossilWaveSevenId=typeof FOSSIL_WAVE_SEVEN_IDS[number];
+export const FOSSIL_WAVE_EIGHT_IDS=['fossil-stromatolite','fossil-scale-tree-bark','fossil-coprolite','fossil-conodont','fossil-blastoid','fossil-feather-imprint'] as const satisfies readonly FossilId[];
+export type FossilWaveEightId=typeof FOSSIL_WAVE_EIGHT_IDS[number];

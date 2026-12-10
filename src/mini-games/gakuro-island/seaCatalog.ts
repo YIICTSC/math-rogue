@@ -23,6 +23,12 @@ export const SEA_CATALOG={
   islandSeaGrapes:{names:['ウミブドウ','Sea grapes','ウミブドウ'],price:48,color:'#6d9c52',rule:'warm-day'},
   islandSeaSlug:{names:['アオウミウシ','Blue dorid nudibranch','アオウミウシ'],price:56,color:'#628db7',rule:'night'},
   islandSeaFan:{names:['ウミウチワ','Sea fan','ウミウチワ'],price:64,color:'#d27b75',rule:'warm-night'},
+  islandTurbanShell:{names:['サザエ','Japanese turban shell','サザエ'],price:56,color:'#778474',rule:'always'},
+  islandPaddleCrab:{names:['ヒラツメガニ','Ovalipes swimming crab','ヒラツメガニ'],price:49,color:'#c28363',rule:'warm-day'},
+  islandSeaHare:{names:['タツナミガイ','Wedge sea hare','タツナミガイ'],price:52,color:'#766064',rule:'warm-night'},
+  islandGiantIsopod:{names:['オオグソクムシ','Giant isopod','オオグソクムシ'],price:81,color:'#998d83',rule:'cold'},
+  islandFeatherStar:{names:['ウミシダ','Feather star','ウミシダ'],price:62,color:'#bf714f',rule:'night'},
+  islandSeaPen:{names:['ウミサボテン','Club sea pen','ウミサボテン'],price:55,color:'#d99483',rule:'cold-day'},
 } as const;
 export type SeaId=keyof typeof SEA_CATALOG;
 export const SEA_IDS=Object.keys(SEA_CATALOG) as SeaId[];
@@ -41,3 +47,10 @@ export const SEA_WAVE8_REEF=['islandSeaSlug','islandSeaFan'] as const;
 export const SEA_WAVE8_IDS=[...SEA_WAVE8_SHORE,...SEA_WAVE8_SEABED,...SEA_WAVE8_TIDAL,...SEA_WAVE8_REEF] as const satisfies readonly SeaId[];
 export type SeaWave8Id=(typeof SEA_WAVE8_IDS)[number];
 export const isSeaWave8=(id:string):id is SeaWave8Id=>SEA_WAVE8_IDS.some(candidate=>candidate===id);
+
+// Separate display cases preserve the original and Wave 8 exhibits byte for byte.
+export const SEA_WAVE9_TIDAL=['islandTurbanShell','islandPaddleCrab','islandSeaHare'] as const;
+export const SEA_WAVE9_DEEP=['islandGiantIsopod','islandFeatherStar','islandSeaPen'] as const;
+export const SEA_WAVE9_IDS=[...SEA_WAVE9_TIDAL,...SEA_WAVE9_DEEP] as const satisfies readonly SeaId[];
+export type SeaWave9Id=(typeof SEA_WAVE9_IDS)[number];
+export const isSeaWave9=(id:string):id is SeaWave9Id=>SEA_WAVE9_IDS.some(candidate=>candidate===id);

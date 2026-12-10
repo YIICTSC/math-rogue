@@ -21,7 +21,7 @@ for(const [room,stations] of Object.entries(MUSEUM_ROOM_STATIONS)){
   assert.deepEqual(habitatPose(move,125,i,true),still);
   const sample=buildSmallSpecimen(id,room,EXHIBIT_INFO[id].color,g=>g,()=>paint);
   if(room==='fish')sample.root.scale.setScalar(AQUARIUM_FISH_SCALE);
-  if(room==='insect')sample.root.scale.setScalar(insectCaseScale(ids.length));
+  if(room==='insect')sample.root.scale.setScalar(insectCaseScale(ids.length,move==='flutter'));
   const y=room==='sea'&&move==='still'
    ? AQUARIUM_SAND_Y-intersection.setFromObject(sample.root,true).min.y : anchorY;
   sweep.makeEmpty();

@@ -95,7 +95,7 @@ for(const station of e.MUSEUM_ROOM_STATIONS.insect.filter(s=>s.ids.length>=7)){
   assert(size.x<.005||size.z<.005,station.id+' keeps apart '+station.ids[a]+' and '+station.ids[b]);
  }
 }
-for(const id of e.INSECT_IDS){
+for(const id of e.INSECT_IDS.filter(id=>!e.isWave9Insect(id))){
  const hints=[0,1,2].map(lang=>e.insectSeasonHint(id,lang));
  if(ids.includes(id)){assert(hints.every(x=>x?.trim()));assert(new Set(hints).size===3);}
  else if(!e.INSECT_WAVE_EIGHT_IDS.includes(id))assert(hints.every(x=>x===undefined),'Prior entries omit, not render, an empty hint');

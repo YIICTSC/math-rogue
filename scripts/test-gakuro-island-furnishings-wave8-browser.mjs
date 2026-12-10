@@ -6,7 +6,13 @@ import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
-const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-furnishings-wave8-'));
+const waveNine=process.env.FURNITURE_WAVE==='9';
+const variants=waveNine?[
+ ['japaneseTokonoma',138,1,1],['cityBikeRepair',147,3,1],['parkPopcornCart',143,1,3],
+]:[
+ ['antiqueRolltopDesk',138,1,1],['magicScryingMirror',149,3,1],['orbitalAirRecycler',139,1,3],
+];
+const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),waveNine?'island-furnishings-wave9-':'island-furnishings-wave8-'));
 await mkdir(output,{recursive:true});
 const time=new Date(2026,11,5,11).valueOf(),key='gakuro-island-save-v1';
 const spec=[
@@ -112,11 +118,12 @@ try{
     assert.equal((await aft()).inventory[id],1);
     await closeCatalog();
    }
-   await purchase('antiqueRolltopDesk',138,true);
+   await purchase(...variants[0].slice(0,2),true);
    await purchase('tatamiChair',52,false);
-   await walk(3,2);await purchase('magicScryingMirror',149,true);
-   await walk(5,2);await purchase('orbitalAirRecycler',139,true);
-   assert.equal((await aft()).coins,522);
+   await walk(3,2);await purchase(...variants[1].slice(0,2),true);
+   await walk(5,2);await purchase(...variants[2].slice(0,2),true);
+   const remaining=1000-52-variants.reduce((cost,item)=>cost+item[1],0);
+   assert.equal((await aft()).coins,remaining);
    await hit('[data-retail-back]');
    await walkToIslandFacility(page,null,{target:home});
    const dialog=page.getByRole('dialog',{name:q.lang==='en'?'My tent':'マイテント',exact:true});
@@ -126,7 +133,7 @@ try{
    }
    await homeBuild();
    const tile=(x,z)=>dialog.locator('[data-home-tile="'+x+','+z+'"]');
-   const layout=[['antiqueRolltopDesk',1,1],['magicScryingMirror',3,1],['orbitalAirRecycler',1,3],['tatamiChair',3,3]];
+   const layout=[...variants.map(([id,,x,z])=>[id,x,z]),['tatamiChair',3,3]];
    assert.equal(await dialog.locator('[data-home-tile-kind=lantern]').count(),1);
    for(const [id,x,z] of layout){
     await act(tile(x,z));await act(dialog.locator('[data-home-place='+id+']'));
@@ -151,8 +158,8 @@ try{
     assert.equal((await aft()).homeFurnishings.find(f=>f.item===id).rotation,1);
    }
    assert.equal(await dialog.locator('[data-home-tile-kind=lantern]').count(),1);
-   assert.equal((await aft()).coins,522);assert.deepEqual(errors,[]);
-   console.log('PASS',q.lang,'12-item expansion: all three real displays, WebGL previews, purchased 3 new items and 1 existing item, placed them alongside a legacy lantern and reloaded');
+   assert.equal((await aft()).coins,remaining);assert.deepEqual(errors,[]);
+   console.log('PASS',q.lang,waveNine?'wave 9':'wave 8','12-item expansion: all three real displays, WebGL previews, purchased 3 new items and 1 existing item, placed them alongside a legacy lantern and reloaded');
   }finally{await context.close();}
  }
 }finally{await browser?.close();await vite?.close();}

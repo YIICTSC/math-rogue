@@ -1,4 +1,4 @@
-import type {FossilId,FossilWaveSevenId} from './fossilCatalog';
+import type {FossilId,FossilWaveSevenId,FossilWaveEightId} from './fossilCatalog';
 import type {IslandPoint} from './engine';
 
 export const MUSEUM_ENTRY={x:4,z:6};
@@ -10,7 +10,7 @@ const fossilSlots={
  // Rear cases and staggered middle aisles keep old cases and the entrance intact.
  'fossil-petrified-wood':[1.6,1.1],'fossil-egg-fragment':[4,1.1],'fossil-echinoid':[6,1.5],
  'fossil-eurypterid':[2.4,3.1],'fossil-dragonfly-wing':[5.2,3.1],'fossil-gastropod':[4,2.7],
-} as const satisfies Record<Exclude<FossilId,FossilWaveSevenId>,readonly [number,number]>;
+} as const satisfies Record<Exclude<FossilId,FossilWaveSevenId|FossilWaveEightId>,readonly [number,number]>;
 export const MUSEUM_SLOTS=(Object.keys(fossilSlots) as (keyof typeof fossilSlots)[]).map(id=>({id,x:fossilSlots[id][0],z:fossilSlots[id][1]}));
 // The two compact trays share the entrance sight line, not a narrow middle aisle.
 export const MUSEUM_FOSSIL_TRAYS=[
@@ -18,7 +18,11 @@ export const MUSEUM_FOSSIL_TRAYS=[
   ids:['fossil-straight-nautiloid','fossil-brachiopod','fossil-ray-tooth-plate']},
  {id:'fossil-imprint-tray',x:4.94,z:6.4,label:['地層に残る形の標本棚','Shapes preserved in rock','ちそうに のこる かたちの ひょうほんだな'],
   ids:['fossil-radiodont','fossil-cone-imprint','fossil-burrow-cast']},
-] as const satisfies readonly {id:string;x:number;z:number;label:readonly [string,string,string];ids:readonly FossilWaveSevenId[]}[];
+ {id:'fossil-strata-stories-tray',x:3.4,z:3.25,label:['地層の記録','Stories preserved in strata','ちそうの きろく'],
+  ids:['fossil-stromatolite','fossil-scale-tree-bark','fossil-coprolite']},
+ {id:'fossil-minute-shapes-tray',x:7.2,z:2.85,label:['小さな形と羽毛','Tiny shapes and feathers','ちいさな かたちと うもう'],
+  ids:['fossil-conodont','fossil-blastoid','fossil-feather-imprint']},
+] as const satisfies readonly {id:string;x:number;z:number;label:readonly [string,string,string];ids:readonly (FossilWaveSevenId|FossilWaveEightId)[]}[];
 const FOSSIL_OBSTACLES=[...MUSEUM_SLOTS,...MUSEUM_FOSSIL_TRAYS];
 export const museumDistance=(a:IslandPoint,b:IslandPoint)=>Math.hypot(a.x-b.x,a.z-b.z);
 export type MuseumObstacle=IslandPoint&{span?:number};

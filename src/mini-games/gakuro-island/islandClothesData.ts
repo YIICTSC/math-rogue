@@ -1,4 +1,5 @@
 import type {Season} from './engine';
+import {ISLAND_TAILORED_WAVE_THREE} from './islandTailoredLooksWaveThree';
 import {ISLANDCRAFT_LOOKS} from './islandCraftLooks';
 export const CLOTHES='facility-clothes' as const;
 export const CLOTHES_NAME=['波のポケット洋服店','Wave Pocket Outfitters','なみの ポケット ようふくてん'] as const;
@@ -8,6 +9,7 @@ export const LOOKS={
  apron:{names:['花屋のポケットエプロン','Florist’s pocket apron','はなやの ポケット エプロン'],tone:'#e57982',trim:'#fff0b4',price:20},
  pouch:{names:['森のウエストポーチ','Woodland waist pouch','もりの ウエストポーチ'],tone:'#b47b37',trim:'#d9f295',price:12},
  ...ISLANDCRAFT_LOOKS,
+ ...ISLAND_TAILORED_WAVE_THREE,
 } as const;
 export type Look=keyof typeof LOOKS;
 export const LOOK_IDS=Object.keys(LOOKS) as Look[];

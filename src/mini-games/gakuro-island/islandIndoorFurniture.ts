@@ -1,3 +1,4 @@
+import {buildIndoorFurnitureWaveNine,INDOOR_FURNITURE_WAVE_NINE,isIndoorFurnitureWaveNine} from './islandIndoorFurnitureWaveNine';
 import {buildIndoorFurnitureWaveEight,INDOOR_FURNITURE_WAVE_EIGHT,isIndoorFurnitureWaveEight} from './islandIndoorFurnitureWaveEight';
 import {buildIndoorFurnitureWaveSeven,INDOOR_FURNITURE_WAVE_SEVEN,isIndoorFurnitureWaveSeven} from './islandIndoorFurnitureWaveSeven';
 import {buildIndoorFurnitureWaveSix,INDOOR_FURNITURE_WAVE_SIX,isIndoorFurnitureWaveSix} from './islandIndoorFurnitureWaveSix';
@@ -56,6 +57,7 @@ export const INDOOR_FURNITURE={
  ...INDOOR_FURNITURE_WAVE_SIX,
  ...INDOOR_FURNITURE_WAVE_SEVEN,
  ...INDOOR_FURNITURE_WAVE_EIGHT,
+ ...INDOOR_FURNITURE_WAVE_NINE,
 } as const;
 export type IndoorFurniture=keyof typeof INDOOR_FURNITURE;
 export const INDOOR_FURNITURE_IDS=Object.keys(INDOOR_FURNITURE) as IndoorFurniture[];
@@ -63,6 +65,7 @@ export const isIndoorFurniture=(v:unknown):v is IndoorFurniture=>typeof v==='str
 export const INDOOR_FURNITURE_INVENTORY=Object.fromEntries(INDOOR_FURNITURE_IDS.map(id=>[id,{name:INDOOR_FURNITURE[id].names[0],price:Math.floor(INDOOR_FURNITURE[id].coin/2)}])) as Record<IndoorFurniture,{name:string;price:number}>;
 type Piece=(c:string,x:number,y:number,z:number,w:number,h:number,d:number)=>{rotation:{x:number;y:number;z:number}};
 export function buildIndoorFurniture(id:IndoorFurniture,b:Piece,o:Piece){
+ if(isIndoorFurnitureWaveNine(id))return buildIndoorFurnitureWaveNine(id,b,o);
  if(isIndoorFurnitureWaveEight(id))return buildIndoorFurnitureWaveEight(id,b,o);
  if(isIndoorFurnitureWaveSeven(id))return buildIndoorFurnitureWaveSeven(id,b,o);
  if(isIndoorFurnitureWaveSix(id))return buildIndoorFurnitureWaveSix(id,b,o);

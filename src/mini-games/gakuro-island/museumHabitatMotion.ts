@@ -2,7 +2,7 @@ import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
 
 export type HabitatMove='swim'|'bottom'|'hover'|'flutter'|'perch'|'pulse'|'sway'|'still';
 export function habitatMove(room:MuseumRoom,id:ExhibitId):HabitatMove{
- if(room==='fish')return id==='islandSunfish'||id==='islandFrogfish'?'still':id==='islandSeahorse'?'hover':id==='hirame'||id==='dojo'||id==='islandCatfish'||id==='islandEel'||id==='islandDarkSleeper'||id==='islandGurnard'||id==='islandRiverSculpin'||id==='islandStingray'||id==='islandFreshwaterGoby'||id==='islandBrookLamprey'||id==='islandSawfish'?'bottom':'swim';
+ if(room==='fish')return id==='islandSunfish'||id==='islandFrogfish'?'still':id==='islandSeahorse'?'hover':id==='islandMoray'||id==='hirame'||id==='dojo'||id==='islandCatfish'||id==='islandEel'||id==='islandDarkSleeper'||id==='islandGurnard'||id==='islandRiverSculpin'||id==='islandStingray'||id==='islandFreshwaterGoby'||id==='islandBrookLamprey'||id==='islandSawfish'?'bottom':'swim';
  if(room==='insect')return id==='butterfly'||id==='swallowtail'?'flutter':id==='cicada'?'perch':'still';
  if(room==='sea')return id==='octopus'?'pulse':id==='seaLettuce'?'sway':'still';
  return 'still';
@@ -27,7 +27,7 @@ export function habitatPose(move:HabitatMove,seconds:number,slot:number,staticPo
  const radius=move==='swim'?.102:move==='bottom'?.064:move==='flutter'?.059:move==='pulse'?.081:0;
  const depth=move==='swim'?.055:move==='bottom'?.028:move==='flutter'?.061:move==='pulse'?.036:0;
  const dx=staticPose?0:Math.sin(v)*radius,dz=staticPose?0:Math.cos(v)*depth*sign;
- const dy=staticPose?0:move==='flutter'?Math.sin(v*1.65)*.04:move==='swim'?Math.sin(v*1.31)*.045:move==='pulse'?Math.sin(v)*.045:move==='hover'?Math.sin(v*.55)*.024:0;
+ const dy=staticPose?0:move==='flutter'?Math.sin(v*1.65)*.012:move==='swim'?Math.sin(v*1.31)*.045:move==='pulse'?Math.sin(v)*.045:move==='hover'?Math.sin(v*.55)*.024:0;
  const yaw=radius&&!staticPose?Math.atan2(Math.sin(v)*depth*sign,Math.cos(v)*radius):slot%2===0?-.2:Math.PI-.2;
  return {dx,dy,dz,yaw,tail:staticPose?0:Math.sin(t*(move==='bottom'?8:13)+slot)*.34,
   wing:staticPose?.28:.29+.48*Math.sin(t*19+slot),sway:staticPose?0:Math.sin(v)*.20,
@@ -40,7 +40,8 @@ export const AQUARIUM_SAND_Y=.345;
 export function habitatAnchor(room:MuseumRoom,move:HabitatMove,slots:number,i:number,id?:ExhibitId):{x:number;y:number;z:number}{
  // Keep insect model margins within the actual glass (x ±.347, z ±.2345).
  if(room==='insect'){
-  const y=move==='flutter'?.545:move==='perch'?.491:.435;
+  // Two butterflies can cross in X/Z but must remain in separate vertical flight lanes.
+  const y=move==='flutter'?(id==='swallowtail'?.627:.517):move==='perch'?.491:.435;
   if(slots<5)return {x:(i-(slots-1)/2)*.144,z:i%2===0?-.040:.026,y};
   const cols=slots>=10?4:3,rows=Math.ceil(slots/cols),row=Math.floor(i/cols),columns=Math.min(cols,slots-row*cols);
   return {x:(i%cols-(columns-1)/2)*(cols===4?.148:.211),z:(row-(rows-1)/2)*Math.min(.209,.276/Math.max(1,rows-1))-.005,y};

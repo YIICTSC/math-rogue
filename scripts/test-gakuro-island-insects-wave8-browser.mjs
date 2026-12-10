@@ -58,8 +58,12 @@ try{
  await b('虫図鑑').click();
  const hint=page.locator('[data-island-insect-hint='+id+']');
  assert.equal(await hint.textContent(),'春・秋の6〜16時・くもりか雨');
- assert.equal(await page.locator('[data-island-insect-hint]').count(),16);
- assert.equal(await page.locator('[data-island-bug-found]').count(),40);
+ const oldHints=await page.evaluate(async()=>{
+  const c=await import('/src/mini-games/gakuro-island/insectCatalog.ts');
+  return [...c.INSECT_WAVE_SEVEN_IDS,...c.INSECT_WAVE_EIGHT_IDS];
+ });
+ for(const id of oldHints)assert(await page.locator('[data-island-insect-hint='+id+']').count()===1);
+ assert(await page.locator('[data-island-bug-found]').count()>=40);
  assert.match(await hint.locator('xpath=ancestor::li[1]').innerText(),/岩のそば/);
  await hint.scrollIntoViewIfNeeded();
  await page.screenshot({path:join(output,'island-insect-wave8-guide-hint.png')});

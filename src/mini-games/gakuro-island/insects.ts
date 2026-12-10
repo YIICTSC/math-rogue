@@ -1,5 +1,5 @@
 import {getConditions,getIslandForState,type IslandState,type IslandPoint,type IslandConditions} from './engine';
-import {INSECT_IDS,INSECTS,type InsectHabitat,type InsectId} from './insectCatalog';
+import {INSECT_IDS,INSECTS,isWave9Insect,type InsectHabitat,type InsectId} from './insectCatalog';
 
 export interface InsectSpot extends IslandPoint {spotId:string; insect:InsectId;distance:number}
 export function insectsFor(habitat:InsectHabitat,{season,hour,weather}:IslandConditions){
@@ -38,21 +38,36 @@ export function insectsFor(habitat:InsectHabitat,{season,hour,weather}:IslandCon
    case 'cool-flower-day':return (season==='spring'||season==='autumn')&&hour>=8&&hour<17&&weather!=='rain';
    case 'sunny-spring-late-morning':return season==='spring'&&hour>=9&&hour<15&&weather==='clear';
    case 'cool-morning':return (season==='spring'||season==='autumn')&&hour>=6&&hour<12&&weather!=='rain';
+   case 'spring-twilight-cloud':return season==='spring'&&hour>=17&&hour<22&&weather==='cloudy';
+   case 'spring-autumn-cloud-morning':return (season==='spring'||season==='autumn')&&hour>=7&&hour<12&&weather==='cloudy';
+   case 'summer-rain-dawn':return season==='summer'&&hour>=6&&hour<10&&weather==='rain';
+   case 'spring-summer-sun-late':return (season==='spring'||season==='summer')&&hour>=13&&hour<17&&weather==='clear';
+   case 'summer-clear-afternoon':return season==='summer'&&hour>=14&&hour<18&&weather==='clear';
+   case 'spring-autumn-sun-morning':return (season==='spring'||season==='autumn')&&hour>=8&&hour<12&&weather==='clear';
+   case 'summer-cloud-evening':return season==='summer'&&hour>=17&&hour<22&&weather==='cloudy';
+   case 'spring-clear-noon':return season==='spring'&&hour>=11&&hour<16&&weather==='clear';
   }
  });
 }
 export function nearbyInsect(state:IslandState,range=1):InsectSpot|null{
  const c=getConditions(state),{x,z}=state.position;
- const pools={flower:insectsFor('flower',c),rock:insectsFor('rock',c),tree:insectsFor('tree',c)};
+ const qualifying={flower:insectsFor('flower',c),rock:insectsFor('rock',c),tree:insectsFor('tree',c)};
+ // Keep the original pool and deterministic selection on most site-days.
+ // Reserve one quarter of otherwise eligible site-days for new observations.
+ const pools=Object.fromEntries(Object.entries(qualifying).map(([habitat,ids])=>[habitat,{old:ids.filter(id=>!isWave9Insect(id)),new:ids.filter(isWave9Insect)}])) as Record<InsectHabitat,{old:InsectId[];new:InsectId[]}>;
  let nearest:InsectSpot|null=null;
  for(const site of getIslandForState(state).entities){
   const habitat=site.kind;
   if(habitat!=='rock'&&habitat!=='tree'&&habitat!=='flower')continue;
-  if(state.insectDays[site.id]===c.day||!pools[habitat].length)continue;
+  if(state.insectDays[site.id]===c.day)continue;
   const distance=Math.abs(x-site.x)+Math.abs(z-site.z);
   if(distance>range||(nearest&&distance>=nearest.distance))continue;
-  const pool=pools[habitat];
-  const index=(site.x*31+site.z*53+c.day)%pool.length;
+  const {old,new:added}=pools[habitat];
+  const useAdded=added.length>0&&(!old.length||((site.x*17+site.z*29+c.day)&3)===0);
+  const pool=useAdded?added:old;
+  if(!pool.length)continue;
+  const rank=useAdded?Math.floor((site.x*31+site.z*53+c.day)/4):site.x*31+site.z*53+c.day;
+  const index=((rank%pool.length)+pool.length)%pool.length;
   nearest={x:site.x,z:site.z,spotId:site.id,insect:pool[index],distance};
  }
  return nearest;

@@ -1,11 +1,26 @@
 import type {ExhibitId,LocalizedLabel} from './museumHabitatLayouts';
 
+import {FOSSIL_WAVE8_OBSERVATIONS} from './islandFossilWave8Cards';
+import {SEA_WAVE9_OBSERVATIONS} from './islandSeaWave9Cards';
 import {SEA_WAVE8_OBSERVATIONS} from './islandSeaWave8Cards';
+
+import {FISH_WAVE9_OBSERVATIONS} from './islandFishWave9Cards';
 
 type CardSpec=readonly [feature:LocalizedLabel,detail:LocalizedLabel];
 // These prompts describe the existing game exhibits, not extra species facts or new models.
 const CARDS={
+ islandBristletail:[["尾に伸びる3本の糸","Three slender tail filaments","おの 3ぼんの ほそい いと"],["尾の先を上から見て、中央と左右の糸を数えよう。","Look from above and count the center filament and the two beside it.","おを うえから みて、まんなかと りょうがわの いとを かぞえよう。"]],
+ islandOilBeetle:[["短い前ばねと丸い腹","Short wing covers and a rounded abdomen","みじかい まえばねと まるい おなか"],["前ばねがどこまで腹を覆っているか、横から見比べよう。","From the side, see how much of the abdomen the wing covers hide.","よこから みて、まえばねが おなかの どこまで おおうか くらべよう。"]],
+ islandAntCricket:[["折りたたまれた太い後ろ脚","Thick folded hind legs","おりたたまれた ふとい うしろあし"],["前脚と後ろ脚の太さを、横から見比べよう。","Look from the side and compare the front and hind legs.","よこから みて、まえあしと うしろあしの ふとさを くらべよう。"]],
+ islandFlowerChafer:[["丸い背中に並ぶ淡い点","Pale spots on a rounded back","まるい せなかに ならぶ うすい てん"],["背中を上から見て、左右の点の並びを比べよう。","Look at the back from above and compare the rows of spots.","せなかを うえから みて、ひだりと みぎの てんを くらべよう。"]],
+ islandClearwingMoth:[["淡い羽の筋と赤い帯","Pale wing veins and a red band","うすい はねの すじと あかい おび"],["横から赤い帯をさがし、上から羽が広がる向きを見よう。","Find the red band from the side, then view the wings from above.","よこから あかい おびを さがし、うえから はねの むきを みよう。"]],
+ islandSmallCopper:[["明るい羽に黒い点","Dark dots on bright wings","あかるい はねに くろい てん"],["羽のふちと黒い点がどこにあるか、上から見よう。","View from above to find the dark dots and the edges of the wings.","うえから みて、はねの ふちと くろい てんを さがそう。"]],
+ islandDarklingBeetle:[["細長い背中に走る溝","Grooves along an elongated back","ほそながい せなかの みぞ"],["上から模型を回して、背中の溝が伸びる向きを見よう。","Rotate the model from above and follow the grooves on its back.","うえから もけいを まわして、せなかの みぞの むきを みよう。"]],
+ islandLeafRoller:[["細い首と巻かれた葉","Narrow neck and a rolled leaf","ほそい くびと まかれた は"],["横から首を見て、そばで巻かれている葉もさがそう。","Look at the neck from the side and find the rolled leaf nearby.","よこから くびを みて、そばの まかれた はも さがそう。"]],
+ ...FISH_WAVE9_OBSERVATIONS,
  ...SEA_WAVE8_OBSERVATIONS,
+ ...SEA_WAVE9_OBSERVATIONS,
+ ...FOSSIL_WAVE8_OBSERVATIONS,
  "fossil-ammonite":[["渦巻きの殻","A spiral shell","うずまきの から"],["殻の中心から外へ線をたどろう。","Trace the shell from its center outwards.","からの まんなかから そとへ、せんを たどろう。"]],
  "fossil-trilobite":[["横に並ぶ節","Crosswise segments","よこに ならぶ ふし"],["背の中央と左右に分かれた形も比べてみよう。","Compare the middle of its back with the shapes on the two sides.","せなかの まんなかと、ひだりと みぎの かたちを くらべよう。"]],
  "fossil-shark-tooth":[["とがった歯の先","The pointed tip of a tooth","とがった はの さき"],["先と根元の幅を比べてみよう。","Compare the width at the tip and at the base.","さきと ねもとの はばを くらべよう。"]],

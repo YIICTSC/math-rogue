@@ -121,11 +121,13 @@ try{
    if(process.env.ISLANDCRAFT_LOOK_PROOF==='1'){
     await hit('[data-island-service=fitting]');
     const choices=room.locator('[data-clothes-pick]:not([data-clothes-pick=none])');
-    assert.equal(await choices.count(),23);
-    assert.equal(await choices.locator('svg').count(),23);
+    assert.equal(await choices.count(),29);
+    assert.equal(await choices.locator('svg').count(),29);
+    const outlines=await choices.locator('svg > path:first-child').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('d')));
+    assert.equal(new Set(outlines).size,6,'six new garment silhouettes, not palette-only fallback');
     await civicScreenshot(context,page,output,'islandcraft-shop-'+q.lang);
-    const chosen=q.lang==='en'?'fieldBinos':q.lang==='hi'?'planetariumTunic':'keeperPeacoat',before=await save();
-    const price=({fieldBinos:28,planetariumTunic:39,keeperPeacoat:34})[chosen];
+    const chosen=q.lang==='en'?'marshAnglerVest':q.lang==='hi'?'nocturneTailcoat':'quiltedFieldCoat',before=await save();
+    const price=({marshAnglerVest:38,nocturneTailcoat:47,quiltedFieldCoat:40})[chosen];
     await hit('[data-clothes-pick='+chosen+']');await shown(chosen);
     await hit('[data-clothes-cancel]');await shown('none');
     assert.deepEqual((await save()).clothesWardrobe,before.clothesWardrobe);
@@ -141,7 +143,7 @@ try{
     await resume(true);await door.waitFor();await field.locator('[data-island-look='+chosen+']').waitFor();
     assert.deepEqual((await save()).clothesWardrobe,{version:1,revision:1,owned:[chosen],wear:chosen});
     assert.deepEqual(errors,[]);
-    console.log('PASS',q.lang,q.w,q.h,fallback?'2D':'WebGL','23 real catalog pieces, newest batch selected, fitting/cancel, purchase, same avatar and scarf outdoors, persisted reload');
+    console.log('PASS',q.lang,q.w,q.h,fallback?'2D':'WebGL','29 real catalog pieces, newest batch selected, fitting/cancel, purchase, same avatar and scarf outdoors, persisted reload');
     continue;
    }
    await hit('[data-island-service=fitting]');

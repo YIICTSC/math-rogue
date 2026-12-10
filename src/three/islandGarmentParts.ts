@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import partNames from './wardrobeParts.json';
 import type {IslandGarmentLook} from '../mini-games/gakuro-island/islandGarmentLook';
 import {pathInlayCanvas} from '../mini-games/gakuro-island/islandPathInlayCanvas';
@@ -6,7 +7,7 @@ import {pathInlayCanvas} from '../mini-games/gakuro-island/islandPathInlayCanvas
 const meta=partNames as Readonly<Record<string,string>>;
 const sport=/^(?:tennis|basketball|dodgeball|golf)_/;
 const retained=/^(?:skin|eyes|face|hands|thumb|paw|hair(?:_.+)?|ponytail|long_hair|side_locks|top_bun|glasses)$/;
-type Garment={coat:string;lining:string;lapel:string;bottom:string;long:number;spread:number;style:number};
+type Garment={coat:string;lining:string;lapel:string;bottom:string;long:number;spread:number;style:number;fit?:readonly [number,number,number];sleeve?:readonly [number,number,number]};
 const wardrobe:Record<IslandGarmentLook,Garment>={
  festivalHappi:{coat:'#285b98',lining:'#184174',lapel:'#f9ebd1',bottom:'#25364b',long:.35,spread:1.2,style:0},
  nordicKnit:{coat:'#bd7944',lining:'#f0dbc0',lapel:'#ffedcf',bottom:'#524336',long:.01,spread:.94,style:1},
@@ -20,6 +21,12 @@ const wardrobe:Record<IslandGarmentLook,Garment>={
  tramUniform:{coat:'#723f51',lining:'#3c354b',lapel:'#f5d99b',bottom:'#443a4a',long:.07,spread:1.03,style:9},
  rangerAnorak:{coat:'#a36039',lining:'#68462f',lapel:'#f4deaf',bottom:'#584c3e',long:.14,spread:1.13,style:10},
  planetariumTunic:{coat:'#41396f',lining:'#7a689b',lapel:'#b9dded',bottom:'#2d2946',long:.10,spread:1.04,style:11},
+ reefWetsuit:{coat:'#224357',lining:'#173040',lapel:'#76dbc3',bottom:'#243749',long:0,spread:1,style:12,fit:[.978,1.005,.99],sleeve:[.976,1.022,.98]},
+ quiltedFieldCoat:{coat:'#a76057',lining:'#70453e',lapel:'#f5e4ce',bottom:'#4c475c',long:.16,spread:1.13,style:13,fit:[1.13,1.02,1.14],sleeve:[1.12,1.02,1.27]},
+ marshAnglerVest:{coat:'#a67634',lining:'#3e5656',lapel:'#f2daa2',bottom:'#436262',long:.02,spread:1,style:14,fit:[1.06,.995,1.11],sleeve:[.99,1.025,1.01]},
+ cedarWorkshopJacket:{coat:'#427a6b',lining:'#36574f',lapel:'#e1ba84',bottom:'#5d5150',long:0,spread:1,style:15,fit:[1.02,1.01,1.04],sleeve:[1.025,1.025,1.025]},
+ rescueShell:{coat:'#ca7345',lining:'#73433a',lapel:'#f6e884',bottom:'#38464d',long:.12,spread:1.09,style:16,fit:[1.06,1.025,1.1],sleeve:[1.075,1.01,1.19]},
+ nocturneTailcoat:{coat:'#363749',lining:'#615368',lapel:'#f3ded2',bottom:'#343645',long:0,spread:1,style:17,fit:[1.01,1.005,1.02],sleeve:[1,1.02,1.015]},
 
 };
 const source=new WeakMap<T.BufferGeometry,number[]>();
@@ -51,16 +58,18 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
   for(let i=0;i<p.count;i++){points.push(p.getX(i),p.getY(i),p.getZ(i));normals.push(n.getX(i),n.getY(i),n.getZ(i));colors.push(colour.r,colour.g,colour.b);joints.push(joint,0,0,0);influence.push(1,0,0,0);}
   if(geom!==b)geom.dispose();b.dispose();
  };
- const block=(w:number,h:number,d:number,x:number,y:number,z:number,c:string,joint=upper,roll=0)=>{
+ const block=(w:number,h:number,d:number,x:number,y:number,z:number,c:string,joint=upper,roll=0,bevel=0)=>{
   if(Math.min(w,h,d)<=0)return;
-  add(new T.BoxGeometry(w,h,d).rotateZ(roll).translate(x,y,z),c,joint);
+  add((bevel>0?new RoundedBoxGeometry(w,h,d,1,Math.min(w,h,d)*bevel):new T.BoxGeometry(w,h,d)).rotateZ(roll).translate(x,y,z),c,joint);
  };
  const center=torso.getCenter(new T.Vector3()), dim=torso.getSize(new T.Vector3()),W=dim.x,H=dim.y,D=dim.z,front=torso.max.z;
  if(!Number.isFinite(W+H+D)||Math.min(W,H,D)<.005)return;
  // Cut from authored volumes in the actual hero bind-pose coordinate space.
  // These are complete torso/sleeve meshes, not a decal at the waist.
  const x=center.x,z=center.z,y=center.y, skirt=H*theme.long;
- block(W*1.02,H*1.015,D*1.025,x,y,z,theme.coat);
+ const fit=theme.fit??[1.02,1.015,1.025];
+ const garmentFront=theme.fit?z+D*fit[2]/2:front,garmentBack=z-D*fit[2]/2;
+ block(W*fit[0],H*fit[1],D*fit[2],x,y,z,theme.coat,upper,0,theme.style===13?.09:theme.style===16?.055:0);
  if(skirt>H*.025){const hemW=W*theme.spread, Y=torso.min.y-skirt/2+H*.05;
   block(hemW,skirt+H*.09,D*1.07,x,Y,z,theme.coat,pelvis);
   block(hemW*1.01,H*.062,D*1.092,x,Y-skirt/2,z,theme.lining,pelvis);
@@ -71,13 +80,14 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
   const b=box('sleeves',j),size=b.getSize(new T.Vector3()),at=b.getCenter(new T.Vector3());
   if(b.isEmpty())continue;
   const bone=mesh.skeleton.bones[j]?.name.toLowerCase()??'', lower=bone.includes('forearm');
-  const broad=[0,6,7,10].includes(theme.style), light=[1,2,3,8].includes(theme.style);
+  const broad=[0,6,7,10,13,16].includes(theme.style), light=[1,2,3,8,14].includes(theme.style);
   const c=light?theme.lining:theme.coat;
-  block(size.x*(broad?1.15:1.02),size.y*1.027,size.z*(broad?1.29:1.015),at.x,at.y,at.z,c,j);
-  if(lower&&broad)block(size.x*1.16,size.y*.22,size.z*1.32,at.x,b.min.y+size.y*.14,at.z,theme.lapel,j);
+  const sleeve=theme.sleeve??[broad?1.15:1.02,1.027,broad?1.29:1.015];
+  block(size.x*sleeve[0],size.y*sleeve[1],size.z*sleeve[2],at.x,at.y,at.z,c,j);
+  if(lower&&broad)block(size.x*(theme.sleeve?sleeve[0]*1.025:1.16),size.y*.22,size.z*(theme.sleeve?sleeve[2]*1.035:1.32),at.x,b.min.y+size.y*.14,at.z,theme.lapel,j);
  }
- const stripe=(dx:number,dy:number,w:number,h:number,c:string,roll=0,depth=D*.04)=>
-  block(W*w,H*h,depth,x+W*dx,y+H*dy,front+D*.027+depth/2,c,upper,roll);
+ const stripe=(dx:number,dy:number,w:number,h:number,c:string,roll=0,depth=D*.04,bevel=0)=>
+  block(W*w,H*h,depth,x+W*dx,y+H*dy,garmentFront+D*(theme.fit?-.011:.027)+depth/2,c,upper,roll,bevel);
  switch(theme.style){
   case 0:
    // Festival indigo, crossed ivory collar and vermilion obi.
@@ -148,6 +158,68 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
    stripe(-.16,-.211,.28,.18,theme.lapel,.16,D*.20);
    stripe(-.17,-.22,.17,.035,'#799162',-.42,D*.26);
    break;
+  case 12: {
+   // Diver's fitted neoprene; long front zip, contoured lower side panels and back valve.
+   stripe(0,.01,.034,.90,theme.lapel);
+   for(const side of [-1,1]){
+    stripe(side*.32,-.06,.173,.72,theme.lining,side*.12);
+    stripe(side*.28,.275,.043,.27,theme.lapel,side*.43);
+   }
+   block(W*.19,H*.17,D*.10,x,y+H*.16,garmentBack-D*.052,theme.lining);
+   break;
+  }
+  case 13: {
+   // Three raised quilt channels, folded stand collar and a rear shoulder yoke.
+   for(const dy of [-.30,-.096,.108]){
+    stripe(0,dy,.94,.158,theme.coat,0,D*.18,.25);
+    stripe(0,dy-.091,.94,.031,theme.lining,0,D*.15);
+   }
+   stripe(0,.38,.68,.15,theme.lapel,0,D*.20);
+   block(W*.91,H*.29,D*.18,x,y+H*.20,garmentBack-D*.097,theme.lining);
+   break;
+  }
+  case 14: {
+   // Separate foam chest blocks and lower fly pouches, with a visibly recessed center opening.
+   stripe(0,.05,.235,.87,theme.lining,0,D*.17);
+   for(const side of [-1,1]){
+    stripe(side*.275,.20,.28,.47,theme.coat,side*.08,D*.24,.23);
+    stripe(side*.275,-.20,.26,.24,theme.lapel,side*.05,D*.27,.19);
+   }
+   stripe(0,.03,.77,.052,theme.lining,0,D*.34);
+   block(W*.72,H*.49,D*.19,x,y+H*.068,garmentBack-D*.10,theme.coat);
+   break;
+  }
+  case 15: {
+   // Full workwear with split lower apron; back straps genuinely cross over the fitted shirt.
+   for(const side of [-1,1]){
+    block(W*.43,H*.34,D*.18,x+side*W*.22,torso.min.y-H*.13,garmentFront+D*.091,theme.lapel,pelvis,side*.04);
+    block(W*.082,H*.78,D*.06,x+side*W*.085,y+H*.035,garmentBack-D*.035,theme.lapel,upper,side*.34);
+   }
+   stripe(0,-.13,.75,.57,theme.lapel,0,D*.16);
+   stripe(.185,-.214,.26,.174,theme.lining,0,D*.24);
+   stripe(-.182,-.201,.031,.19,'#f8e9ce',-.20,D*.21);
+   break;
+  }
+  case 16: {
+   // Deep rescue shell with storm collar, off-center closure and sculpted back float panel.
+   stripe(-.15,.022,.10,.91,theme.lining,0,D*.16);
+   stripe(0,.403,.78,.14,theme.lining,0,D*.17);
+   for(const side of [-1,1])stripe(side*.28,-.15,.31,.079,theme.lapel,side*.31,D*.13);
+   block(W*.69,H*.57,D*.23,x,y+H*.06,garmentBack-D*.12,theme.coat);
+   block(W*.51,H*.089,D*.045,x,y+H*.11,garmentBack-D*.25,theme.lapel);
+   break;
+  }
+  case 17: {
+   // Set-back split tails and low V front. Leave center free for the legs during an animated stride.
+   for(const side of [-1,1]){
+    block(W*.245,H*.38,D*.10,x+side*W*.235,torso.min.y-H*.11,garmentBack-D*.052,theme.coat,pelvis,side*.055);
+    stripe(side*.166,.22,.102,.51,theme.lining,-side*.35,D*.08);
+    stripe(side*.066,.293,.10,.08,theme.lapel,side*.32,D*.13);
+   }
+   stripe(0,.02,.14,.41,theme.lapel,0,D*.045);
+   for(const dy of [-.27,-.16,-.055])stripe(.024,dy,.043,.048,theme.lapel);
+   break;
+  }
   case 11:
    // Three faceted star studs and a diagonal sash on a high-low tunic.
    block(W*.38,H*.28,D*1.055,x-W*.27,torso.min.y-H*.11,z,theme.coat,pelvis,.13);
@@ -180,7 +252,8 @@ function makeGarment(mesh:T.SkinnedMesh,look:IslandGarmentLook,names:string[],in
  const ink=pattern&&typeof document!=='undefined'?pathInlayCanvas(pattern):null;
  if(ink){
   const tex=new T.CanvasTexture(ink);tex.magFilter=T.NearestFilter;tex.colorSpace=T.SRGBColorSpace;
-  const clothPatch=new T.PlaneGeometry(W*.17,H*.19).translate(x-W*.28,y+H*.128,front+D*.086);
+  const markDepth=theme.fit?({12:.133,13:.219,14:.288,15:.178,16:.144,17:.119} as Record<number,number>)[theme.style]:.086;
+  const clothPatch=new T.PlaneGeometry(W*.17,H*.19).translate(x-W*.28,y+H*.128,garmentFront+D*markDepth);
   const count=clothPatch.getAttribute('position').count;
   clothPatch.setAttribute('skinIndex',new T.Uint16BufferAttribute(Array.from({length:count},()=>[upper,0,0,0]).flat(),4));
   clothPatch.setAttribute('skinWeight',new T.Float32BufferAttribute(Array.from({length:count},()=>[1,0,0,0]).flat(),4));

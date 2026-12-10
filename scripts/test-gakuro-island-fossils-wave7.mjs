@@ -9,14 +9,13 @@ const e=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0]
 const originals=['fossil-ammonite','fossil-trilobite','fossil-shark-tooth','fossil-fern-imprint','fossil-vertebra','fossil-belemnite','fossil-crinoid','fossil-coral','fossil-mammoth-molar','fossil-dinosaur-track','fossil-bivalve','fossil-fish-imprint','fossil-ginkgo','fossil-petrified-wood','fossil-egg-fragment','fossil-echinoid','fossil-eurypterid','fossil-dragonfly-wing','fossil-gastropod'];
 const additions=e.FOSSIL_WAVE_SEVEN_IDS;
 assert.equal(additions.length,6);
-assert.equal(e.FOSSIL_IDS.length,25);
-assert.deepEqual(e.FOSSIL_IDS,[...originals,...additions]);
+assert.deepEqual(e.FOSSIL_IDS.slice(0,25),[...originals,...additions]);
 const positions=[[1,2],[3,2],[5,2],[7,2],[4,4],[.95,3.65],[7.05,3.65],[.95,5.15],[2.55,5.15],[5.45,5.15],[7.05,5.15],[1.8,6.22],[6.2,6.22],[1.6,1.1],[4,1.1],[6,1.5],[2.4,3.1],[5.2,3.1],[4,2.7]];
 assert.deepEqual(e.MUSEUM_SLOTS,originals.map((id,i)=>({id,x:positions[i][0],z:positions[i][1]})));
-assert.equal(e.MUSEUM_FOSSIL_TRAYS.length,2);
-assert.equal(new Set(e.MUSEUM_FOSSIL_TRAYS.flatMap(t=>t.ids)).size,6);
+assert.deepEqual(e.MUSEUM_FOSSIL_TRAYS.slice(0,2).map(({id,x,z})=>({id,x,z})),[{id:"fossil-ocean-tray",x:3.06,z:6.4},{id:"fossil-imprint-tray",x:4.94,z:6.4}]);
+assert.deepEqual(new Set(e.MUSEUM_FOSSIL_TRAYS.slice(0,2).flatMap(t=>t.ids)),new Set(additions));
 const queue=[e.MUSEUM_ENTRY],visited=new Set(),stations=e.MUSEUM_ROOM_STATIONS.fossil;
-assert.equal(stations.length,21);
+assert.equal(stations.length,19+e.MUSEUM_FOSSIL_TRAYS.length);
 assert.deepEqual(new Set(stations.flatMap(s=>s.ids)),new Set(e.FOSSIL_IDS));
 const dirs=[[.15,0],[-.15,0],[0,.15],[0,-.15]];
 const pointKey=p=>p.x.toFixed(2)+','+p.z.toFixed(2);

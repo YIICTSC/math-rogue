@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type {OriginalInsectId} from './insectCatalog';
 type P = readonly [number,number,number];
-export const insectCaseScale=(slots:number)=>slots>=7?.32:slots>=5?.47:.63;
+export const insectCaseScale=(slots:number,flutter=false)=>flutter?.49:slots>=7?.32:slots>=5?.47:.63;
 
 export function buildOriginalInsect(id:OriginalInsectId,color:string,own:(g:T.BufferGeometry)=>T.BufferGeometry,paint:(c:string)=>T.Material){
  const root=new T.Group(),wings:T.Group[]=[],fronds:T.Group[]=[];
@@ -321,6 +321,91 @@ export function buildOriginalInsect(id:OriginalInsectId,color:string,own:(g:T.Bu
    chain('#b7b771',.005,[s*.055,.067,-.007],[s*.044,.067,.022],[s*.004,.067,.065]);
    chain('#527046',.004,[s*.012,.067,-.093],[s*.04,.076,-.125],[s*.055,.073,-.158]);
   }
+
+ }else if(id==='islandBristletail'){
+  // High-backed thorax, a tapered segmented abdomen and three tail filaments.
+  ball(color,[0,.055,-.058],[.055,.048,.083]);
+  for(let i=0;i<5;i++)ball(i%2?'#a0998e':'#696456',[0,.044-i*.005,.004+i*.025],[.050-i*.007,.034-i*.005,.028]);
+  head('#80766c',-.110,.032,.056);legs(.066,.043);
+  for(const side of [-1,1]){
+   chain('#a9a092',.004,[side*.021,.066,-.129],[side*.063,.081,-.172],[side*.077,.070,-.201]);
+   chain('#b4aa96',.003,[side*.016,.028,.119],[side*.033,.031,.165],[side*.057,.020,.202]);
+  }
+  chain('#c1b7a0',.0034,[0,.027,.123],[0,.029,.172],[0,.018,.218]);
+ }else if(id==='islandOilBeetle'){
+  // Broad rounded abdomen remains visible under tiny overlapping wing covers.
+  for(let i=0;i<5;i++)ball(i%2?'#514866':color,[0,.052,.008+i*.028],[.055+.024*Math.sin(i*.67),.047,.039]);
+  ball('#3a3552',[0,.056,-.040],[.047,.042,.050]);head('#433c58',-.093,.040,.067);
+  for(const side of [-1,1]){
+   const cap=ball('#4b456e',[side*.026,.087,.002],[.040,.027,.059]);cap.rotation.y=side*.22;
+   chain('#4a4164',.006,[side*.012,.084,-.111],[side*.042,.114,-.147],[side*.062,.085,-.175]);
+   for(let j=0;j<3;j++)chain(ink,.007,[side*.019,.052,-.056+j*.040],[side*.067,.056,-.072+j*.059],[side*.091,.012,-.058+j*.067]);
+  }
+ }else if(id==='islandAntCricket'){
+  // A compact wingless body, oversized folded jumping legs, and long antennae.
+  ball(color,[0,.054,.038],[.066,.049,.069]);ball('#b98467',[0,.058,-.035],[.046,.046,.046]);head('#ac7259',-.073,.044,.057);
+  for(const side of [-1,1]){
+   ball('#c49072',[side*.045,.044,.057],[.027,.035,.055]).rotation.y=side*.36;
+   chain('#89523d',.008,[side*.047,.052,.042],[side*.087,.028,.088],[side*.100,.013,.118],[side*.083,.011,.139]);
+   for(let j=0;j<2;j++)chain('#995d49',.005,[side*.021,.049,-.041+j*.037],[side*.062,.043,-.036+j*.037],[side*.073,.011,-.009+j*.037]);
+   chain('#af816b',.004,[side*.021,.071,-.097],[side*.054,.085,-.130],[side*.114,.071,-.160]);
+  }
+ }else if(id==='islandFlowerChafer'){
+  // Rounded oval shell; raised pale marks and a distinct pointed scutellum.
+  ball('#4c6846',[0,.049,.030],[.074,.040,.100]);ball(color,[0,.066,-.048],[.058,.043,.048]);head('#426747',-.079,.037,.060);
+  for(const side of [-1,1]){
+   ball(color,[side*.027,.071,.034],[.048,.041,.084]);
+   for(let j=0;j<4;j++)ball('#ddd4a1',[side*(.040+j%2*.014),.100,.006+j*.023],[.009,.005,.006]);
+   chain('#446040',.004,[side*.015,.070,-.099],[side*.038,.085,-.119],[side*.055,.071,-.121]);
+  }
+  ball('#b7c07a',[0,.101,-.009],[.018,.012,.024]);legs(.086,.039);
+ }else if(id==='islandClearwingMoth'){
+  // An olive thorax, red abdominal band, and four pale vein-framed wings.
+  ball(color,[0,.080,-.036],[.047,.045,.065]);head('#6d793d',-.084,.031,.087);
+  ball('#b8504e',[0,.071,.055],[.052,.039,.055]);
+  ball('#776855',[0,.066,.108],[.045,.028,.044]);
+  for(const side of [-1,1]){
+   wing(side,.006,'#c8c8a9',[[0,.003],[.038,.006],[.147,.053],[.126,.005],[.065,-.043],[.016,-.043]]).scale.x=.78;
+   wing(side,.034,'#ccc296',[[0,.005],[.075,-.018],[.111,-.062],[.078,-.086],[.018,-.059]]).scale.x=.78;
+   chain('#a49376',.006,[side*.013,.081,-.002],[side*.080,.087,-.013],[side*.116,.087,-.048]);
+   chain('#685f4b',.005,[side*.014,.093,-.101],[side*.032,.114,-.147],[side*.057,.115,-.162]);
+  }
+  legs(.056,.063);
+ }else if(id==='islandSmallCopper'){
+  // Short rounded hindwings, dark margins and small black markings.
+  ball('#54423f',[0,.077,.007],[.021,.026,.086]);head('#635045',-.057,.025,.084);
+  for(const side of [-1,1]){
+   const fore=wing(side,-.012,'#593c3b',[[0,.005],[.061,.056],[.117,.079],[.137,.064],[.130,.031],[.093,-.029],[.012,-.044]]);
+   const hind=wing(side,.028,'#684555',[[0,.004],[.048,.009],[.110,-.037],[.107,-.070],[.072,-.088],[.033,-.070],[.011,-.035]]);
+   fore.scale.x=hind.scale.x=.78;
+   ball(color,[side*.080,.004,-.022],[.040,.005,.050],fore);
+   ball('#d27b52',[side*.062,.004,.042],[.034,.005,.033],hind);
+   for(let j=0;j<4;j++)ball('#4c3b39',[side*(.055+(j%2)*.028),.008,-.037+Math.floor(j/2)*.024],[.007,.004,.006],fore);
+   chain('#493a36',.003,[side*.010,.101,-.073],[side*.036,.112,-.103],[side*.052,.112,-.125]);
+  }
+  legs(.043,.058);
+ }else if(id==='islandDarklingBeetle'){
+  // Long shell with visible grooves and narrow, straight walking legs.
+  ball('#302b30',[0,.053,.038],[.062,.046,.118]);head('#3a3434',-.103,.034,.065);
+  ball(color,[0,.064,-.056],[.047,.038,.047]);
+  for(const side of [-1,1]){
+   ball(color,[side*.029,.067,.043],[.032,.038,.111]);
+   for(let j=0;j<3;j++)chain(j%2?'#6b5750':'#3b3235',.004,[side*(.014+j*.014),.096,-.036],[side*(.014+j*.014),.108-j*.004,.049],[side*(.010+j*.012),.089-j*.003,.139]);
+   for(let j=0;j<3;j++)chain('#4b403b',.005,[side*.020,.053,-.064+j*.050],[side*.074,.051,-.078+j*.058],[side*.105,.012,-.090+j*.069]);
+   chain('#5b4942',.004,[side*.016,.072,-.121],[side*.049,.089,-.156],[side*.071,.077,-.179]);
+  }
+ }else if(id==='islandLeafRoller'){
+  // A narrower neck on a rust-red weevil; the leaf roll is distinct scenery.
+  ball(color,[0,.066,.024],[.061,.046,.076]);ball('#6f4940',[0,.053,-.034],[.035,.030,.041]);
+  ball('#884536',[0,.064,-.073],[.027,.032,.036]);head('#8b4134',-.090,.024,.064);
+  chain('#854738',.012,[0,.064,-.100],[0,.061,-.132],[0,.053,-.152]);
+  for(const side of [-1,1]){
+   ball('#b05b42',[side*.020,.078,.027],[.028,.030,.060]);
+   chain('#714639',.0037,[side*.010,.069,-.120],[side*.037,.087,-.144],[side*.048,.079,-.165]);
+  }
+  legs(.070,.036);
+  const curled=own(new T.TorusGeometry(.017,.005,5,10,Math.PI*1.65));
+  for(let j=0;j<6;j++)mesh(curled,'#80a057',[.082,.026,.048+j*.012],[1,1,1]);
  }
  return {root,wings,tail:undefined,fronds};
 }

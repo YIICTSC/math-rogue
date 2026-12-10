@@ -43,7 +43,9 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
   box('#d2e8db',.033,.74,.03,x,1.04,.27,.01);
  }
  box('#426957',1.74,.38,.14,4,1.32,.18);
- for(const x of [1.05,6.95]){box('#d39665',.47,.34,.46,x,.165,5.95);box('#6d9c6c',.56,.55,.52,x,.53,5.95,.18);}
+ // With the expanded galleries, keep decorative planters clear of glass and cases.
+ const planterZ=kind==='sea'||kind==='fish'||kind==='insect'?6.64:5.95;
+ for(const x of [1.05,6.95]){box('#d39665',.47,.34,.46,x,.165,planterZ);box('#6d9c6c',.56,.55,.52,x,.53,planterZ,.18);}
  for(const s of stations){
   box('#f5e0ba',s.span*2+.4,.035,1.42,s.x,.017,s.z,.014);
   box(s.ids.some(id=>donations.has(id))?'#386d59':'#897b6b',.42,.057,.16,s.x,.063,s.z+.62);
@@ -201,7 +203,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
      ? AQUARIUM_SAND_Y-new T.Box3().setFromObject(specimen.root,true).min.y : anchor.y;
     specimen.root.position.set(x,y,z);
     if(kind==='fish')specimen.root.scale.setScalar(AQUARIUM_FISH_SCALE);
-    if(kind==='insect')specimen.root.scale.setScalar(insectCaseScale(s.ids.length));
+    if(kind==='insect')specimen.root.scale.setScalar(insectCaseScale(s.ids.length,move==='flutter'));
     (liveCases.get(s)??room).add(specimen.root);
     if(kind==='sea'&&furniture&&!low&&seaModels.has(id)){
      const localX=T.MathUtils.clamp(x-s.x,-AQUARIUM_MAX_CENTER,AQUARIUM_MAX_CENTER);
