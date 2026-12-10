@@ -138,9 +138,10 @@ try{
    }
    await donationCanvas.dispose();
    await move(4,5.1,0,-1,'KeyW');
+   // The separate Wave13 job inspects the original tanks. This route
+   // verifies the new tank and save without recrossing the narrow aisle.
    const inspections=survey?[
     [sample.target,4.9,1,'wave14-survey-archerfish-side','side','4.92,0.2',1.35],
-    ['islandMandarinfish',4.77,1,'wave14-legacy-mandarinfish-above','above','4.85,4.3',5.1],
    ]:newest?[
     ['islandMandarinfish',4.77,1,'wave13-legacy-mandarinfish-above','above','4.85,4.3',5.1],
     [sample.target,5.33,1,'wave13-four-eyed-fish-side','side','5.33,6.68',5.84],
@@ -159,7 +160,6 @@ try{
     assert.equal(await preview.getAttribute('data-island-specimen-angle'),angle);
     await civicScreenshot(context,page,output,label);
     await button('展示室に戻る').press('Enter');
-    if(survey&&z<5.1){await move(4,z,-1,0,'KeyA');await move(4,5.1,0,1,'KeyS');}
    }
    // Re-enter the game from the launcher through the public resume flow.
    stage='reload Island save';await enter(true);
