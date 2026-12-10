@@ -38,7 +38,7 @@ export function IslandFriendshipPanel({state,id,name,schedule,dialogue,notice,la
    </>}
   </section>}
   <h3><Gift size={17} aria-hidden/>{L('贈り物','Gifts','おくりもの')}</h3>
-  <p>{L('好物','Favorites','すきな もの')}: {info.likes.map(itemName).join('・')}</p>
+  <p data-island-resident-favorites>{L('好物','Favorites','すきな もの')}: {[...new Set(info.likes.map(itemName))].join('・')}</p>
   {info.giftedToday?<p data-resident-gifted>{L('きょうの贈り物はもう渡しました。','A gift has already been given today.','きょうは もう おくりものを わたしたよ。')}</p>:
    !choices.length?<p>{L('渡せるものを持っていません。','You have nothing you can give.','わたせる ものを もっていないよ。')}</p>:
    <ul className="island-list">{choices.map(item=><li key={item}><span>{itemName(item)} × {state.inventory[item]}{info.likes.includes(item)&&<small className="island-friendship-liked">{L('好物','Favorite','すきな もの')}</small>}</span>

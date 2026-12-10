@@ -138,6 +138,9 @@ try{
  const beforeVoice=await countAudio();
  await talk.focus();await page.keyboard.press('Enter');await dialog.waitFor();
  await dialog.getByRole('heading',{name:target.name,exact:true}).waitFor();
+ const favorites=(await dialog.locator('[data-island-resident-favorites]').textContent()).trim();
+ const favoriteLabels=favorites.split(':').slice(1).join(':').trim().split('・');
+ assert(favoriteLabels[0]&&favoriteLabels.length===new Set(favoriteLabels).size,'the actual list summarizes favorite items without repeating a label');
  assert.equal(await section.getAttribute('data-resident-errand-activity'),target.activity);
  assert.match(await dialog.locator('blockquote').textContent(),new RegExp(target.words));
  await page.waitForFunction(n=>window.residentVoiceProof.length>n,beforeVoice);
