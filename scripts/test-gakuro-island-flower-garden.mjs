@@ -3,13 +3,15 @@ import {build} from 'esbuild';
 const out=await build({stdin:{contents:`
 export * from './src/mini-games/gakuro-island/engine';
 export * from './src/mini-games/gakuro-island/flowerGardenData';
-export * from './src/mini-games/gakuro-island/flowerGardenActions';`,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+export * from './src/mini-games/gakuro-island/flowerGardenActions';
+export * from './src/mini-games/gakuro-island/islandFlowerBuds';`,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
 for(const mode of ['real','play'])for(let i=0;i<5;i++)for(const species of m.GARDEN_KINDS){
  const s=m.createIsland({seed:'flower-'+i,name:'花の島',playerName:'試験',mode},0);
  const world=m.getIslandForState(s),h=world.entities.find(e=>e.id==='hall');
  const q=world.tiles.find(p=>Math.abs(p.x-h.x)+Math.abs(p.z-h.z)===1&&m.canWalk(world,p));
  s.position={x:q.x,z:q.z};s.coins=80;s.energy=27;s.inventory.wateringCan=1;
+ const delay=m.GARDEN_GROWTH_DAYS[species];
  const day=m.getConditions(s).day,near=site=>({x:m.FLOWER_POTS[site].x,z:m.FLOWER_POTS[site].z+1});
  let state=s;
  const action=(site,a,expected='done',p=near(site))=>{
@@ -25,7 +27,7 @@ for(const mode of ['real','play'])for(let i=0;i<5;i++)for(const species of m.GAR
  }
  assert.equal(state.coins,44);
  assert.equal(m.gardenPreview(state.flowerGarden,1,day).length,0);
- state={...state,clockMinutes:state.clockMinutes+1440};
+ state={...state,clockMinutes:state.clockMinutes+delay*1440};
  const recross=(site,child,expected='done')=>{
   const c=m.gardenPreview(state.flowerGarden,site,m.getConditions(state).day).find(c=>c.child===child);
   assert(c);action(site,{kind:'cross',a:c.a,b:c.b,species:c.species,child},expected);
@@ -34,21 +36,40 @@ for(const mode of ['real','play'])for(let i=0;i<5;i++)for(const species of m.GAR
  for(const site of [0,2,6,8])action(site,{kind:'water'});
  recross(1,'orange');recross(7,'pink');
  for(const site of [1,7])action(site,{kind:'water'});
- assert.equal(m.gardenPreview(state.flowerGarden,4,day+1).length,0);
- state={...state,clockMinutes:state.clockMinutes+1440};
+ assert.equal(m.gardenPreview(state.flowerGarden,4,day+delay).length,0);
+ state={...state,clockMinutes:state.clockMinutes+delay*1440};
  for(const site of [1,7])action(site,{kind:'water'});
  recross(4,'violet');action(4,{kind:'water'});
  assert.equal(state.flowerGarden.plants[4].color,'violet');
- assert(!m.flowerBloomed(state.flowerGarden.plants[4],day+2));
+ assert(!m.flowerBloomed(state.flowerGarden.plants[4],day+2*delay));
  const rewind={...state,clockMinutes:state.clockMinutes-1440};
- assert.equal(m.workFlowerGarden(rewind,near(4),{kind:'remove',day:day+1,site:4}).code,'unavailable');
- state={...state,clockMinutes:state.clockMinutes+1440};
- assert(m.flowerBloomed(state.flowerGarden.plants[4],day+3));
+ assert.equal(m.workFlowerGarden(rewind,near(4),{kind:'remove',day:day+2*delay-1,site:4}).code,'unavailable');
+ state={...state,clockMinutes:state.clockMinutes+delay*1440};
+ assert(m.flowerBloomed(state.flowerGarden.plants[4],day+3*delay));
  action(4,{kind:'remove'});assert(state.flowerGarden.discovered.includes(m.gardenKey(species,'violet')));
  const invalid=JSON.parse(m.writeIslandSave(state));invalid.state.flowerGarden.plants[0].firstWater=0;
  assert.equal(m.readIslandSave(JSON.stringify(invalid)),null);
 }
-console.log('PASS flower garden 10 seeded slots × 3 species: real/play saves, growth, dated water, orange/pink/violet chain, colored discoveries and old data compatibility.');
+console.log('PASS flower garden 10 seeded slots ×',m.GARDEN_KINDS.length,'flower species: real/play saves, species growth, dated water, hybrid chain and discovery.');
+const ids=Object.keys(m.ISLAND_NEW_BLOOMS);
+assert.equal(ids.length,8);assert.equal(m.GARDEN_KINDS.length,11);
+const shapeSignatures=new Set();
+for(const id of ids){
+ const plan=m.originalBloom(id);
+ assert(plan.length>=12&&plan.length<=24);
+ assert(plan.every(({x,y,z,width,height,depth})=>Math.abs(x)+width/2<.5&&Math.abs(z)+depth/2<.5&&y-height/2>-.09&&y+height/2<1.15));
+ shapeSignatures.add(JSON.stringify(plan.map(({ink,...shape})=>shape)));
+ const plant={species:id,color:'yellow',planted:1,firstWater:1,watered:1,parent:false};
+ const delay=m.GARDEN_GROWTH_DAYS[id];
+ assert(!m.flowerBloomed(plant,delay));assert(m.flowerBloomed(plant,1+delay));
+}
+assert.equal(shapeSignatures.size,8,'Different geometry, not just pigment');
+const discoveries=m.GARDEN_KINDS.flatMap(species=>Object.keys(m.GARDEN_COLORS).map(color=>m.gardenKey(species,color)));
+assert.equal(discoveries.length,66);
+const save={version:1,maxDay:20,plants:{},discovered:discoveries};
+assert.equal(m.parseFlowerGarden(save).discovered.length,m.GARDEN_DISCOVERY_COUNT);
+assert.equal(m.parseFlowerGarden({...save,discovered:[...discoveries,'lotus:violet']}),undefined);
+console.log('PASS distinct bounded 3D flower geometry, geometry-independent pigments, exact flowering day and full 66-entry journal save.');
 
 for(const mode of ['real','play']) {
  const time=new Date(2026,2,2,11).valueOf();

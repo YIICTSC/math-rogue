@@ -1,0 +1,48 @@
+name: Gakuro Island original flowers
+on:
+  push:
+    branches: [main, 'codex/gakuro-island-catalog-plants']
+    paths:
+      - 'src/mini-games/gakuro-island/**'
+      - 'scripts/test-gakuro-island-*flower*.mjs'
+      - '.github/workflows/gakuro-island-original-flowers.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: island-original-flowers-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  flowers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-gakuro-island-flower-garden.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: QA_OUTPUT="$RUNNER_TEMP/island-original-flowers-webgl" node scripts/test-gakuro-island-original-flowers-browser.mjs
+      - run: CIVIC_FALLBACK=1 FLOWER_CASE=en QA_OUTPUT="$RUNNER_TEMP/island-original-flowers-map" node scripts/test-gakuro-island-original-flowers-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-original-flowers-browser
+          path: ${{ runner.temp }}/island-original-flowers-*/*.png
+          if-no-files-found: ignore
