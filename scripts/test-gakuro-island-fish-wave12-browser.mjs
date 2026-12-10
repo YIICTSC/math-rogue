@@ -61,10 +61,11 @@ try{
     const aquarium=room.getByRole('button',{name:'魚の水族館',exact:true});
     await aquarium.click({noWaitAfter:true});
     await room.and(page.locator('[data-museum-room=fish][data-museum-mode=walk]')).waitFor();
-    await page.waitForFunction(old=>!old.isConnected,priorCanvas);
+    assert.equal(await render.locator('canvas').evaluate((canvas,old)=>canvas===old,priorCanvas),true,'gallery switch must keep the existing WebGL context');
     stage='aquarium first WebGL frame';
     await firstFrame();
     assert.equal(await aquarium.getAttribute('aria-pressed'),'true');
+    await priorCanvas.dispose();
    };
    async function enter(reload=false){
     if(reload)await page.reload({waitUntil:'commit'});
@@ -119,6 +120,7 @@ try{
 
    const button=name=>room.getByRole('button',{name,exact:true});
    const taxa=['islandJapaneseDace','islandMandarinfish'];
+   const donationCanvas=await render.locator('canvas').elementHandle();
    let expectedEnergy=caught.energy;
    for(const id of taxa){
     assert.equal(await room.locator('[data-museum-exhibit='+id+']').getAttribute('data-placed'),'false');
@@ -127,7 +129,10 @@ try{
     await button('展示室に戻る').press('Enter');
     assert.equal(await room.locator('[data-museum-exhibit='+id+']').getAttribute('data-placed'),'true');
     assert.equal((await aft()).energy,--expectedEnergy,'each donation pays the established one-action cost');
+    await firstFrame();
+    assert.equal(await render.locator('canvas').evaluate((canvas,old)=>canvas===old,donationCanvas),true,'donation must keep the existing WebGL context');
    }
+   await donationCanvas.dispose();
    await move(4,5.1,0,-1,'KeyW');
    for(const [id,x,dx,label,angle,slot] of [
     ['islandJapaneseDace',3.23,-1,'wave12-dace-side','side','3.15,4.3'],

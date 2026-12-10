@@ -24,7 +24,7 @@ import {museumExhibits,museumHabitatExhibits} from './museum';
 import {MUSEUM_ENTRY,museumDistance,museumStep} from './museumLayout';
 import {EXHIBIT_INFO,MUSEUM_ROOMS,MUSEUM_ROOM_NAMES,MUSEUM_ROOM_STATIONS,type ExhibitId,type HallStation,type MuseumRoom} from './museumHabitatLayouts';
 import {IslandFossilPreview} from './IslandFossilPreview';
-import {createIslandMuseum3d} from './islandMuseum3d';
+import {createIslandMuseum3d,createIslandMuseumRenderer} from './islandMuseum3d';
 import {stickMoveVector,limitMoveVector} from './freeMovement';
 import {useGameplayGamepad,PAD} from '../../hooks/useGameplayGamepad';
 import {getConditions,type IslandPoint,type IslandState} from './engine';
@@ -113,11 +113,17 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
  const showGuide=()=>{stop();setWatch(false);setMode('guide');};
  const exploreFromGuide=(next:MuseumRoom)=>{if(next===room){back();return;}switchRoom(next);requestAnimationFrame(()=>guideButton.current?.focus());};
  useEffect(()=>{if(mode==='guide')guideTitle.current?.focus();if(mode==='fish-lab')labHeading.current?.focus();},[mode]);
+ const standalone=mode==='geology'||mode==='history'||mode==='deep'||mode==='art'||mode==='dinosaur'||mode==='hometown'||mode==='space'||mode==='plant-room';
+ const museumRenderer=useRef<ReturnType<typeof createIslandMuseumRenderer>|null>(null);
+ // Declare the scene effect first so its cleanup runs before context teardown.
  useEffect(()=>{
-  if(!canvas.current||renderFallback||mode==='geology'||mode==='history'||mode==='deep'||mode==='art'||mode==='dinosaur'||mode==='hometown'||mode==='space'||mode==='plant-room')return;
-  try{return createIslandMuseum3d(canvas.current,donated,()=>current.current,()=>setRenderFallback(true),room,lowQuality,state.avatar,()=>watchFocus.current,()=>liveKeeper.current,state);}
-  catch{setRenderFallback(true);}
- },[donated,renderFallback,room,lowQuality,mode==='geology'||mode==='history'||mode==='deep'||mode==='art'||mode==='dinosaur'||mode==='hometown'||mode==='space'||mode==='plant-room',state.avatar,state.wardrobe,state.clothesWardrobe,state.salonStyle]);
+  if(!canvas.current||renderFallback||standalone)return;
+  try{
+   museumRenderer.current??=createIslandMuseumRenderer(canvas.current,()=>setRenderFallback(true));
+   return createIslandMuseum3d(canvas.current,museumRenderer.current.renderer,donated,()=>current.current,room,lowQuality,state.avatar,()=>watchFocus.current,()=>liveKeeper.current,state);
+  }catch{setRenderFallback(true);}
+ },[donated,renderFallback,room,lowQuality,standalone,state.avatar,state.wardrobe,state.clothesWardrobe,state.salonStyle]);
+ useEffect(()=>()=>{museumRenderer.current?.dispose();museumRenderer.current=null;},[renderFallback,standalone]);
  useEffect(()=>{
   if(study||mode!=='walk'||watch){stop();return;}
   let frame=0,lastT=performance.now();

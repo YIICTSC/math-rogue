@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_SIX,islandWaveSixReadSubject} from './islandResidentWaveSix';
 import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
 import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
 import {residentLifeHash,type ResidentLifeContext} from './residentLifeContext';
@@ -6,7 +7,7 @@ import {residentDailyScene} from './residentDailyScenes';
 
 // Japanese subtitle, kana subtitle with normal spelling, English subtitle.
 type Line = readonly [ja:string,kana:string,en:string];
-const personalTopics=(npc:(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE)[number]):readonly [Line,Line]=>
+const personalTopics=(npc:(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE|typeof ISLAND_RESIDENT_WAVE_SIX)[number]):readonly [Line,Line]=>
  [[npc.greet,npc.lines[0][0],npc.lines[0][1]],[npc.chat,npc.lines[1][0],npc.lines[1][1]]];
 const topics = {
 
@@ -90,6 +91,14 @@ const topics = {
   tsuzura:personalTopics(ISLAND_RESIDENT_WAVE_FIVE[5]),
   tsunogi:personalTopics(ISLAND_RESIDENT_WAVE_FIVE[6]),
   mashiro:personalTopics(ISLAND_RESIDENT_WAVE_FIVE[7]),
+  ayame:personalTopics(ISLAND_RESIDENT_WAVE_SIX[0]),
+  kaede:personalTopics(ISLAND_RESIDENT_WAVE_SIX[1]),
+  oribe:personalTopics(ISLAND_RESIDENT_WAVE_SIX[2]),
+  miharu:personalTopics(ISLAND_RESIDENT_WAVE_SIX[3]),
+  nagiha:personalTopics(ISLAND_RESIDENT_WAVE_SIX[4]),
+  hirune:personalTopics(ISLAND_RESIDENT_WAVE_SIX[5]),
+  asabo:personalTopics(ISLAND_RESIDENT_WAVE_SIX[6]),
+  tomoru:personalTopics(ISLAND_RESIDENT_WAVE_SIX[7]),
 } satisfies Record<ResidentId,readonly [Line,Line]>;
 
 const seasons = {
@@ -151,6 +160,7 @@ export function islandResidentLifeDialogue(seed:string,id:string,context:Residen
   // Only the authored greetings and subject markers below change sound;
   // normal orthography remains in the reading-assistance subtitle.
   const pronounce=(line:string)=>line.replace(/(こんにちは|こんばんは|きょうは)/g,word=>word.slice(0,-1)+'わ').replace(/(ひも|はち|なか|ひに)は、/g,'$1わ、').replace(/を/g,'お');
-  const reading=scene?.[3]?pronounce(parts.map(part=>part[1]).join(''))+scene[3]:pronounce(kana);
+  const articulated=scene?.[3]?pronounce(parts.map(part=>part[1]).join(''))+scene[3]:pronounce(kana);
+  const reading=ISLAND_RESIDENT_WAVE_SIX.some(npc=>npc.id===id)?islandWaveSixReadSubject(articulated):articulated;
   return {ja:text(0),kana,english:text(2),reading};
 }

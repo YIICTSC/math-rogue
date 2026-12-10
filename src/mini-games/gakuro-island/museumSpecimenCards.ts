@@ -1,3 +1,4 @@
+import {FOSSIL_WAVE10_OBSERVATIONS} from './islandFossilWave10Cards';
 import {FOSSIL_WAVE9_OBSERVATIONS} from './islandFossilWave9Cards';
 import type {ExhibitId,LocalizedLabel} from './museumHabitatLayouts';
 
@@ -39,6 +40,14 @@ const CARDS={
  islandFlowerBug:[["重なる背の板と濃い模様","Overlapping plates and dark markings","かさなる せの いたと こい もよう"],["上から背の板が重なる場所と、そのそばの淡い点を比べよう。","Find where the back plates meet and compare the pale spots beside them.","うえから せの いたが かさなる ところと、そばの あわい てんを くらべよう。"]],
  islandSpittlebug:[["葉の上の泡とくさび形の体","Foam beside a wedge-shaped body","あわと くさびがたの からだ"],["模型の横で小さな泡を探し、丸い泡と角ばった体を見比べよう。","Find the foam beside the model and compare its round bubbles with the angular body.","もけいの よこの あわを さがして、まるい あわと からだを くらべよう。"]],
  islandLeafInsect:[["葉そっくりの胴と葉脈模様","Leaf-like body and veins","はに にた どうと はの すじ"],["上から、葉の中央のような線と枝分かれした線をたどろう。","Look down and trace the central line and its branching lines, like a leaf.","うえから、はの まんなかの ような せんと えだわかれを たどろう。"]],
+ islandWaterStrider:[["長い脚を伸ばした水面の姿","Long legs spread across water","ながい あしを のばした すいめんの すがた"],["真ん中と後ろの脚が、水面に長く広がる形を見てみよう。","Look at how the middle and back legs spread across the water surface.","まんなかと うしろの あしが、すいめんに ひろがるよ。"]],
+ islandWhirligig:[["上下に分かれた目と短い泳ぎ脚","Split eyes and short swimming legs","うえしたに わかれた めと みじかい およぎあし"],["頭の横にある、水の上と下を見る二組の目を探そう。","Find the two sets of eyes at the sides of the head for looking above and below the water.","あたまの よこに、みずの うえと したを みる めが あるよ。"]],
+ islandCaddisLarva:[["小石をまとった筒と前の脚","Pebble tube and front legs","こいしを まとった つつと まえの あし"],["背負った小石の筒から、頭と六本の前脚がのぞく。","Look for the head and six front legs emerging from the portable pebble tube.","こいしの つつから、あたまと ろっぽんの あしが のぞくよ。"]],
+ islandOrchidMantis:[["花びらのような四つの脚片","Four petal-shaped leg lobes","はなびらの ような よっつの あし"],["花びらに似た脚のふくらみと、獲物を捕まえる前脚を見分けよう。","Tell the petal-like leg lobes apart from the grasping forelegs.","はなびらの ような あしと、えものを とる まえあしを みわけよう。"]],
+ islandDamselfly:[["細いお腹と背に畳んだ翅","Slender abdomen and wings folded over the back","ほそい おなかと せに たたんだ はね"],["止まっているとき、細いお腹の上で四枚の翅が重なる。","At rest the four wings lie over the slender abdomen.","とまると、ほそい おなかの うえに よんまいの はねが かさなるよ。"]],
+ islandMantidfly:[["かま形の前脚と網目の翅","Grasping forelegs and net-veined wings","かまがたの まえあしと あみめの はね"],["折れ曲がった前脚と網目模様の翅を、一つの体で見てみよう。","Look for the bent grasping forelegs and net-like markings on the wings of the same insect.","おれまがった まえあしと、あみめの はねを いっしょに みよう。"]],
+ islandCottonyScale:[["白い筋のある卵の袋","Ridged white egg sac","しろい すじの ある たまごの ふくろ"],["小さな体の後ろにある、白い筋が並んだ卵の袋を見つけよう。","Find the white, ridged egg sac behind the small body.","ちいさな からだの うしろに、しろい すじの ふくろが あるよ。"]],
+ islandDobsonfly:[["大あごと背に重なる細長い翅","Mandibles and long overlapping wings","おおあごと せなかに かさなる はね"],["頭の前で左右に伸びるあごと、背中に重なる長い翅を比べよう。","Compare the paired jaws in front of the head with the long, overlapping wings.","あたまの まえの あごと、せなかの ながい はねを みくらべよう。"]],
  ...FISH_WAVE9_OBSERVATIONS,
  ...FISH_WAVE10_OBSERVATIONS,
  ...FISH_WAVE11_OBSERVATIONS,
@@ -49,6 +58,7 @@ const CARDS={
  ...SEA_WAVE11_OBSERVATIONS,
  ...FOSSIL_WAVE8_OBSERVATIONS,
  ...FOSSIL_WAVE9_OBSERVATIONS,
+ ...FOSSIL_WAVE10_OBSERVATIONS,
  "fossil-ammonite":[["渦巻きの殻","A spiral shell","うずまきの から"],["殻の中心から外へ線をたどろう。","Trace the shell from its center outwards.","からの まんなかから そとへ、せんを たどろう。"]],
  "fossil-trilobite":[["横に並ぶ節","Crosswise segments","よこに ならぶ ふし"],["背の中央と左右に分かれた形も比べてみよう。","Compare the middle of its back with the shapes on the two sides.","せなかの まんなかと、ひだりと みぎの かたちを くらべよう。"]],
  "fossil-shark-tooth":[["とがった歯の先","The pointed tip of a tooth","とがった はの さき"],["先と根元の幅を比べてみよう。","Compare the width at the tip and at the base.","さきと ねもとの はばを くらべよう。"]],

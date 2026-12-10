@@ -6,22 +6,23 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const dir=await mkdtemp(join(tmpdir(),'gakuro-indoor-furniture-'));
 try{
- const files=['engine','home','islandIndoorFurnitureWaveTwelve','islandIndoorFurnitureWaveEleven','islandIndoorFurniture','islandRetailData','islandRetailActions','islandItemModel3d'];
+ const files=['engine','home','islandIndoorFurnitureWaveThirteen','islandIndoorFurnitureWaveTwelve','islandIndoorFurnitureWaveEleven','islandIndoorFurniture','islandRetailData','islandRetailActions','islandItemModel3d'];
  const bundle=await build({stdin:{contents:"export {Box3} from 'three';\n"+files.map(f=>`export * from './src/mini-games/gakuro-island/${f}';`).join('\n'),resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
  const file=join(dir,'check.mjs');await writeFile(file,bundle.outputFiles[0].contents);
  const m=await import(pathToFileURL(file).href);
- assert.equal(m.INDOOR_FURNITURE_IDS.length,159);
- assert.equal(m.HOME_ITEMS.length,174);
- assert.equal(new Set(m.HOME_ITEMS).size,174);
- assert.deepEqual(m.FURNITURE_DISPLAY.map(group=>group.length),[55,55,54]);
- assert.equal(new Set(m.FURNITURE_DISPLAY.flat()).size,164);
- for(const [catalog,themes] of [
+ assert.equal(m.INDOOR_FURNITURE_IDS.length,183);
+ assert.equal(m.HOME_ITEMS.length,198);
+ assert.equal(new Set(m.HOME_ITEMS).size,198);
+ assert.deepEqual(m.FURNITURE_DISPLAY.map(group=>group.length),[63,63,62]);
+ assert.equal(new Set(m.FURNITURE_DISPLAY.flat()).size,188);
+ for(const [catalog,themes,counts=[6,6,6,6]] of [
   [m.INDOOR_FURNITURE_WAVE_ELEVEN,['japanese','nordic','town','school']],
   [m.INDOOR_FURNITURE_WAVE_TWELVE,['coastal','rural','retro','school']],
+  [m.INDOOR_FURNITURE_WAVE_THIRTEEN,['orbital','magic','nordic','japanese','fair'],[5,5,5,5,4]],
  ]){
   const newIds=Object.keys(catalog);
   assert.equal(newIds.length,24);
-  assert.deepEqual(themes.map(theme=>newIds.filter(id=>id.startsWith(theme)).length),[6,6,6,6]);
+  assert.deepEqual(themes.map(theme=>newIds.filter(id=>id.startsWith(theme)).length),counts);
   assert.deepEqual([0,1,2].map(stand=>newIds.filter(id=>m.INDOOR_FURNITURE[id].stand===stand).length),[8,8,8]);
   for(const lang of [0,1,2])assert.equal(new Set(newIds.map(id=>m.INDOOR_FURNITURE[id].names[lang])).size,24);
  }
@@ -52,11 +53,14 @@ try{
   const fingerprint=model.children.map(o=>[o.geometry.type,[...o.geometry.attributes.position.array.slice(0,12)],o.position.toArray(),o.rotation.toArray()]);
   fingerprints.add(JSON.stringify(fingerprint));
  }
- assert.equal(fingerprints.size,159);
+ assert.equal(fingerprints.size,183);
  const legacy=JSON.parse(m.writeIslandSave(s));
  for(const id of m.INDOOR_FURNITURE_IDS)delete legacy.state.inventory[id];
  const migrated=m.readIslandSave(JSON.stringify(legacy));assert(migrated);
  assert(m.INDOOR_FURNITURE_IDS.every(id=>migrated.inventory[id]===0));
  assert.equal(m.retailQuote(s,{kind:'furniture',item:'festivalBlossomVase'}),undefined);
- console.log('PASS 159 distinct 3D models within room bounds; all 159 priced, purchased, placed, rotated, saved/reloaded and removed; legacy saves and keepsake restrictions retained');
+ for(const id of Object.keys(m.INDOOR_FURNITURE_WAVE_THIRTEEN))assert(!Object.hasOwn(m.ISLAND_RECIPES,id),id+' remains retail only');
+ assert.deepEqual(m.ISLAND_RECIPES.bed.cost,{wood:4,stone:1});
+ assert.deepEqual(m.ISLAND_RECIPES.studyDesk.cost,{wood:3,stone:1});
+ console.log('PASS 183 distinct 3D models within room bounds; all 183 priced, purchased, placed, rotated, saved/reloaded and removed; legacy saves and keepsake restrictions retained');
 }finally{await rm(dir,{recursive:true,force:true});}

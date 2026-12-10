@@ -1,3 +1,4 @@
+import {addWaveSixResident,isWaveSixResidentKind} from "./islandResidentWaveSixModels";
 import {addWaveFiveResident,isWaveFiveResidentKind} from './islandResidentWaveFiveModels';
 import {addWaveFourResident,isWaveFourResidentKind} from './islandResidentWaveFourModels';
 import {addWaveThreeResident,isWaveThreeResidentKind} from './islandResidentWaveThreeModels';
@@ -221,6 +222,7 @@ export function createIslandModelFactory(low:boolean) {
   const actor=(kind:string,variant:number)=>bake(add=>{
     if(waveOneBodyColor(kind)){addWaveOneResident(kind as IslandWaveOneResidentKind,add);return;}
     if(isWaveTwoResidentKind(kind)){addWaveTwoResident(kind,add);return;}
+    if(isWaveSixResidentKind(kind)){addWaveSixResident(kind,add);return;}
     if(isWaveFiveResidentKind(kind)){addWaveFiveResident(kind,add);return;}
     if(isWaveFourResidentKind(kind)){addWaveFourResident(kind,add);return;}
     if(isWaveThreeResidentKind(kind)){addWaveThreeResident(kind,add);return;}

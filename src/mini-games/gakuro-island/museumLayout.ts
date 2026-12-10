@@ -1,4 +1,4 @@
-import type {FossilId,FossilWaveSevenId,FossilWaveEightId,FossilWaveNineId} from './fossilCatalog';
+import type {FossilId,FossilWaveSevenId,FossilWaveEightId,FossilWaveNineId,FossilWaveTenId} from './fossilCatalog';
 import type {IslandPoint} from './engine';
 
 export const MUSEUM_ENTRY={x:4,z:6};
@@ -10,20 +10,20 @@ const fossilSlots={
  // Rear cases and staggered middle aisles keep old cases and the entrance intact.
  'fossil-petrified-wood':[1.6,1.1],'fossil-egg-fragment':[4,1.1],'fossil-echinoid':[6,1.5],
  'fossil-eurypterid':[2.4,3.1],'fossil-dragonfly-wing':[5.2,3.1],'fossil-gastropod':[4,2.7],
-} as const satisfies Record<Exclude<FossilId,FossilWaveSevenId|FossilWaveEightId|FossilWaveNineId>,readonly [number,number]>;
+} as const satisfies Record<Exclude<FossilId,FossilWaveSevenId|FossilWaveEightId|FossilWaveNineId|FossilWaveTenId>,readonly [number,number]>;
 export const MUSEUM_SLOTS=(Object.keys(fossilSlots) as (keyof typeof fossilSlots)[]).map(id=>({id,x:fossilSlots[id][0],z:fossilSlots[id][1]}));
 // The two compact trays share the entrance sight line, not a narrow middle aisle.
 export const MUSEUM_FOSSIL_TRAYS=[
  {id:'fossil-ocean-tray',x:3.06,z:6.4,label:['海のかたちの標本棚','Shapes from ancient seas','うみの かたちの ひょうほんだな'],
-  ids:['fossil-straight-nautiloid','fossil-brachiopod','fossil-ray-tooth-plate']},
+  ids:['fossil-straight-nautiloid','fossil-brachiopod','fossil-ray-tooth-plate','fossil-graptolite','fossil-scaphopod','fossil-horn-coral']},
  {id:'fossil-imprint-tray',x:4.94,z:6.4,label:['地層に残る形の標本棚','Shapes preserved in rock','ちそうに のこる かたちの ひょうほんだな'],
-  ids:['fossil-radiodont','fossil-cone-imprint','fossil-burrow-cast']},
+  ids:['fossil-radiodont','fossil-cone-imprint','fossil-burrow-cast','fossil-maple-samara','fossil-beetle-elytra','fossil-arthropod-trackway']},
  // Preserve the original straight north approach to the gastropod.
  {id:'fossil-strata-stories-tray',x:4.7,z:5.6,label:['地層の記録','Stories preserved in strata','ちそうの きろく'],
   ids:['fossil-stromatolite','fossil-scale-tree-bark','fossil-coprolite','fossil-horsetail-node','fossil-ant-amber','fossil-osteoderm']},
  {id:'fossil-minute-shapes-tray',x:7.2,z:2.85,label:['小さな形と羽毛','Tiny shapes and feathers','ちいさな かたちと うもう'],
   ids:['fossil-conodont','fossil-blastoid','fossil-feather-imprint','fossil-brittle-star','fossil-fish-otolith','fossil-foraminifer']},
-] as const satisfies readonly {id:string;x:number;z:number;label:readonly [string,string,string];ids:readonly (FossilWaveSevenId|FossilWaveEightId|FossilWaveNineId)[]}[];
+] as const satisfies readonly {id:string;x:number;z:number;label:readonly [string,string,string];ids:readonly (FossilWaveSevenId|FossilWaveEightId|FossilWaveNineId|FossilWaveTenId)[]}[];
 const FOSSIL_OBSTACLES=[...MUSEUM_SLOTS,...MUSEUM_FOSSIL_TRAYS];
 export const museumDistance=(a:IslandPoint,b:IslandPoint)=>Math.hypot(a.x-b.x,a.z-b.z);
 export type MuseumObstacle=IslandPoint&{span?:number};

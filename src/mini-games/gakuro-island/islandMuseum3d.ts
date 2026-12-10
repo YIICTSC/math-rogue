@@ -18,11 +18,18 @@ const seaModels=new Set<ExhibitId>(['manilaClam','scallop','seaStar']);
 // Filled aquarium's sand reaches .344 after installation; old anchors sit under its rim.
 const AQUARIUM_MAX_CENTER=.47;
 
-export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<ExhibitId>,read:()=>IslandPoint,onFallback:()=>void,kind:MuseumRoom='fossil',low=true,avatar:unknown='islander',focus:()=>HallStation|null=()=>null,showGuide:()=>boolean=()=>false,owner?:IndoorAppearanceOwner){
- const stations=MUSEUM_ROOM_STATIONS[kind];
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+// One context per open museum, not one per gallery or donation.
+export function createIslandMuseumRenderer(host:HTMLDivElement,onFallback:()=>void){
  const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(1.35,window.devicePixelRatio||1));renderer.domElement.setAttribute('aria-hidden','true');host.append(renderer.domElement);
+ const lost=(e:Event)=>{e.preventDefault();onFallback();};renderer.domElement.addEventListener('webglcontextlost',lost);
+ return {renderer,dispose(){
+  renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
+ }};
+}
+export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRenderer,donations:ReadonlySet<ExhibitId>,read:()=>IslandPoint,kind:MuseumRoom='fossil',low=true,avatar:unknown='islander',focus:()=>HallStation|null=()=>null,showGuide:()=>boolean=()=>false,owner?:IndoorAppearanceOwner){
+ const stations=MUSEUM_ROOM_STATIONS[kind];
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const room=new T.Scene();room.background=new T.Color('#dcece7');
  const camera=new T.OrthographicCamera(-6,6,6,-6,.1,70);camera.position.set(10,14,16);camera.lookAt(4,0,3.65);
  const light=new T.DirectionalLight('#fff1df',2.2);light.position.set(-4,9,8);room.add(light,new T.HemisphereLight('#fffcf0','#8ba9a1',2));
@@ -247,7 +254,6 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
  };
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;observer?.observe(host);resize();
  const changeMotion=()=>{dirty=true;};reduced.addEventListener('change',changeMotion);
- const lost=(e:Event)=>{e.preventDefault();onFallback();};renderer.domElement.addEventListener('webglcontextlost',lost);
  let prev=0;
  const loop=(now:number)=>{
    if(ended)return;frame=requestAnimationFrame(loop);
@@ -272,15 +278,15 @@ export function createIslandMuseum3d(host:HTMLDivElement,donations:ReadonlySet<E
     camera.zoom=1+amount*2;camera.updateProjectionMatrix();
     host.dataset.museumFocus=station?.id??'none';
    }
-   host.dataset.museumMotionState=quiet?'reduced':animate?'active':'still';
    dirty=false;player.position.set(p.x,0,p.z);
    renderer.render(room,camera);
+   host.dataset.museumMotionState=quiet?'reduced':animate?'active':'still';
  };
  frame=requestAnimationFrame(loop);
  return ()=>{
-  ended=true;reduced.removeEventListener('change',changeMotion);hero.dispose();delete host.dataset.islandRoomAvatarStyle;delete host.dataset.islandRoomAvatar;seaRequests.abort();cancelAnimationFrame(frame);observer?.disconnect();renderer.domElement.removeEventListener('webglcontextlost',lost);
+  ended=true;reduced.removeEventListener('change',changeMotion);hero.dispose();delete host.dataset.islandRoomAvatarStyle;delete host.dataset.islandRoomAvatar;seaRequests.abort();cancelAnimationFrame(frame);observer?.disconnect();
   for(const model of loaded)disposeFossilModel(model);
   for(const g of geos)g.dispose();for(const m of mats.values())m.dispose();
-  delete host.dataset.museumFocus;delete host.dataset.museumLiveCases;delete host.dataset.museumMotionState;delete host.dataset.museumHabitatMotion;delete host.dataset.islandMuseumModels;delete host.dataset.islandSeaSpecimenModels;delete host.dataset.museumFixtures;room.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
+  delete host.dataset.museumFocus;delete host.dataset.museumLiveCases;delete host.dataset.museumMotionState;delete host.dataset.museumHabitatMotion;delete host.dataset.islandMuseumModels;delete host.dataset.islandSeaSpecimenModels;delete host.dataset.museumFixtures;room.clear();renderer.renderLists.dispose();
  };
 }

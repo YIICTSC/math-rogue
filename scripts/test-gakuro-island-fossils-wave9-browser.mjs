@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
+const wave=process.env.FOSSIL_WAVE==='10'?'10':'9';
 const output=process.env.QA_OUTPUT?resolve(process.env.QA_OUTPUT):await mkdtemp(join(tmpdir(),'island-fossils-wave9-'));
 await mkdir(output,{recursive:true});
 const fixture='/museum-fossils-wave9',saveKey='gakuro-island-save-v1';
@@ -21,8 +22,8 @@ try{
  const url='http://127.0.0.1:'+vite.httpServer.address().port+fixture;
  // Fill both rows of the same real tray so neither selection relies on the
  // closest-case default or on any missing donations in the adjacent trays.
- const lower=['fossil-stromatolite','fossil-scale-tree-bark','fossil-coprolite'];
- const upper=['fossil-horsetail-node','fossil-ant-amber','fossil-osteoderm'];
+ const lower=wave==='10'?['fossil-straight-nautiloid','fossil-brachiopod','fossil-ray-tooth-plate']:['fossil-stromatolite','fossil-scale-tree-bark','fossil-coprolite'];
+ const upper=wave==='10'?['fossil-graptolite','fossil-scaphopod','fossil-horn-coral']:['fossil-horsetail-node','fossil-ant-amber','fossil-osteoderm'];
  const ids=[...lower,...upper],oldModel=lower[1],newModel=upper[1];
  const context=await browser.newContext({viewport:{width:430,height:844},hasTouch:true,reducedMotion:'reduce',locale:'ja-JP',timezoneId:'Asia/Tokyo'});
  await context.route('**/*',r=>r.request().url().startsWith(url.split(fixture)[0])&&!/\.(?:ogg|mp3|wav|mp4|webm)(?:\?|$)/.test(r.request().url())?r.continue():r.abort());
@@ -87,8 +88,8 @@ try{
   }
  }
  async function openTray(capture=false){
-  await walk([[3.92,5.26]]);
-  if(capture)await page.screenshot({path:join(output,'wave9-fossil-actual-two-tier-tray.png')});
+  await walk(wave==='10'?[[3.23,5.92]]:[[3.92,5.26]]);
+  if(capture)await page.screenshot({path:join(output,'wave'+wave+'-fossil-actual-two-tier-tray.png')});
   await inspect().click({noWaitAfter:true});
   const buttons=hall.locator('button[data-museum-fossil-choice]');
   assert.deepEqual(await buttons.evaluateAll(list=>list.map(el=>el.dataset.museumFossilChoice)),ids,
@@ -133,7 +134,7 @@ try{
  const close=header.locator('[data-island-service-close]');
  const backBox=await close.boundingBox(),headBox=await header.boundingBox();
  assert(backBox&&headBox&&backBox.height>=44&&backBox.height<=53&&backBox.width>=95&&backBox.x+backBox.width<=headBox.x+headBox.width+1,'return label is horizontal, fits the screen and remains a large touch target');
- await page.screenshot({path:join(output,'wave9-fossil-amber-observation-touch.png')});
+ await page.screenshot({path:join(output,'wave'+wave+'-fossil-observation-touch.png')});
 
  // Reload through the ordinary launcher, check both rows were donated, then
  // reselect the former and new previews to prove their usable save survives.

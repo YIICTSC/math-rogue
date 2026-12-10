@@ -7,7 +7,7 @@ const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=e.INSECT_WAVE_EIGHT_IDS;
 assert.equal(ids.length,8);
-assert.equal(e.INSECT_IDS.filter(id=>!e.isWave9Insect(id)&&!e.isWave10Insect(id)&&!e.isWave11Insect(id)).length,40);
+assert.equal(e.INSECT_IDS.filter(id=>!e.isWave9Insect(id)&&!e.isWave10Insect(id)&&!e.isWave11Insect(id)&&!e.isWave14Insect(id)).length,40);
 assert.equal(new Set(e.INSECT_IDS).size,e.INSECT_IDS.length);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Nature',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
@@ -95,7 +95,7 @@ for(const station of e.MUSEUM_ROOM_STATIONS.insect.filter(s=>s.ids.length>=7)){
   assert(size.x<.005||size.z<.005,station.id+' keeps apart '+station.ids[a]+' and '+station.ids[b]);
  }
 }
-for(const id of e.INSECT_IDS.filter(id=>!e.isWave9Insect(id)&&!e.isWave10Insect(id)&&!e.isWave11Insect(id))){
+for(const id of e.INSECT_IDS.filter(id=>!e.isWave9Insect(id)&&!e.isWave10Insect(id)&&!e.isWave11Insect(id)&&!e.isWave14Insect(id))){
  const hints=[0,1,2].map(lang=>e.insectSeasonHint(id,lang));
  if(ids.includes(id)){assert(hints.every(x=>x?.trim()));assert(new Set(hints).size===3);}
  else if(e.INSECT_WAVE_SEVEN_IDS.includes(id))assert(hints.every(x=>x?.trim()));

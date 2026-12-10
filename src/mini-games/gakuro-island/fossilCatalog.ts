@@ -37,6 +37,12 @@ export const FOSSIL_CATALOG={
   'fossil-horsetail-node':{names:['トクサの仲間の化石','Jointed horsetail fossil','トクサの なかまの かせき'],price:87,color:'#a79762'},
   'fossil-ant-amber':{names:['琥珀に閉じこめられたアリ','Ant in amber','こはくに とじこめられた アリ'],price:146,color:'#ce8741'},
   'fossil-osteoderm':{names:['皮膚のよろいの化石','Osteoderm fossil','ひふの よろいの かせき'],price:124,color:'#b09c8f'},
+  'fossil-graptolite':{names:['筆石の化石','Graptolite impression','ふでいしの かせき'],price:96,color:'#748889'},
+  'fossil-scaphopod':{names:['ツノガイの化石','Tusk shell fossil','ツノガイの かせき'],price:101,color:'#d3bd91'},
+  'fossil-horn-coral':{names:['角サンゴの化石','Solitary horn coral fossil','つのサンゴの かせき'],price:112,color:'#b5876f'},
+  'fossil-maple-samara':{names:['カエデの翼のある実の化石','Maple winged-fruit fossil','カエデの つばさの ある みの かせき'],price:104,color:'#a57648'},
+  'fossil-beetle-elytra':{names:['甲虫の硬い羽の化石','Fossil beetle wing covers','こうちゅうの かたい はねの かせき'],price:128,color:'#927358'},
+  'fossil-arthropod-trackway':{names:['節足動物の足跡の化石','Arthropod trackway fossil','せっそくどうぶつの あしあとの かせき'],price:118,color:'#a58a72'},
 } as const;
 export type FossilId=keyof typeof FOSSIL_CATALOG;
 export const FOSSIL_IDS=Object.keys(FOSSIL_CATALOG) as FossilId[];
@@ -46,3 +52,5 @@ export const FOSSIL_WAVE_EIGHT_IDS=['fossil-stromatolite','fossil-scale-tree-bar
 export type FossilWaveEightId=typeof FOSSIL_WAVE_EIGHT_IDS[number];
 export const FOSSIL_WAVE_NINE_IDS=['fossil-brittle-star','fossil-fish-otolith','fossil-foraminifer','fossil-horsetail-node','fossil-ant-amber','fossil-osteoderm'] as const satisfies readonly FossilId[];
 export type FossilWaveNineId=typeof FOSSIL_WAVE_NINE_IDS[number];
+export const FOSSIL_WAVE_TEN_IDS=['fossil-graptolite','fossil-scaphopod','fossil-horn-coral','fossil-maple-samara','fossil-beetle-elytra','fossil-arthropod-trackway'] as const satisfies readonly FossilId[];
+export type FossilWaveTenId=typeof FOSSIL_WAVE_TEN_IDS[number];

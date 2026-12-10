@@ -1,3 +1,4 @@
+import {ISLAND_RESIDENT_WAVE_SIX} from './islandResidentWaveSix';
 import {ISLAND_RESIDENT_WAVE_FIVE} from './islandResidentWaveFive';
 import {ISLAND_RESIDENT_WAVE_FOUR} from './islandResidentWaveFour';
 import type {ResidentLifeContext} from './residentLifeContext';
@@ -96,7 +97,15 @@ const PERSONAL_ACTIVITIES={
  eveningCloudCards:{kind:'event',item:'shell',quantity:2,coins:34,when:{time:'evening',weather:'cloudy'},
   title:['夕方の雲の写生会','Evening cloud sketches','ゆうがたの くもの しゃせいかい'],
   description:['貝がら二つをおもりにして、雲の絵を描こう。','Let’s draw the clouds and use two shells as paperweights.','かいがら ふたつを おもりに して、くもの えを かこう。']},
-} as const satisfies Record<(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE)[number]['activity'],Activity>;
+ springReflection:{"kind":"event","item":"shell","quantity":2,"coins":35,"when":{"season":"spring","time":"morning"},"title":["春の水面の色くらべ","Spring reflection colors","はるの すいめんの いろくらべ"],"description":["貝がらを二つ、水の色と並べて見てみよう。","Bring two shells to compare with the colors on the water.","かいがらを ふたつ、みずの いろと ならべて みてみよう。"]},
+ fallLeafPress:{"kind":"request","item":"wood","quantity":2,"coins":33,"when":{"season":"autumn","mood":"quiet"},"title":["秋の葉のしおり","Autumn leaf bookmarks","あきの はの しおり"],"description":["木材を二つ貸してくれる？葉をはさんで乾かしたい。","Can I borrow two pieces of wood? I want to press and dry some leaves.","もくざいを ふたつ かして くれる？ はを はさんで かわかしたい。"]},
+ wetStonePatterns:{"kind":"event","item":"stone","quantity":2,"coins":35,"when":{"weather":"rain","time":"afternoon"},"title":["雨の日の石の模様","Wet-stone pattern study","あめの ひの いしの もよう"],"description":["石を二つ集めて、雨で模様がどう変わるか見よう。","Bring two stones and see how the rain brings out their patterns.","いしを ふたつ あつめて、あめで もようが どう かわるか みよう。"]},
+ tideMarkStones:{"kind":"request","item":"stone","quantity":1,"coins":25,"when":{"season":"summer","time":"afternoon"},"title":["夏の潮の目印","A summer tide marker","なつの しおの めじるし"],"description":["水が一番近づいた場所に、小石を置いておきたいな。","I’d like to mark how far the water came with a pebble.","みずが いちばん ちかづいた ばしょに、こいしを おいて おきたいな。"]},
+ brightKnotPractice:{"kind":"event","item":"wood","quantity":2,"coins":32,"when":{"mood":"bright","time":"afternoon"},"title":["木の棒で結び方教室","Knots on wooden sticks","きの ぼうで むすびかた きょうしつ"],"description":["木の棒を二本並べて、どちらの結び目がほどきやすいか試そう。","Bring two sticks so we can compare which knot is easier to untie.","きの ぼうを にほん ならべて、どちらの むすびめが ほどきやすいか ためそう。"]},
+ winterSunSpot:{"kind":"request","item":"flower","quantity":1,"coins":25,"when":{"season":"winter","mood":"tired"},"title":["冬の日なたの目印","A winter sun-spot marker","ふゆの ひなたの めじるし"],"description":["あとで戻れるように、花を一つ目印にしたいな。","Can I use a flower as a marker so I can find this spot later?","あとで もどれる ように、はなを ひとつ めじるしに したいな。"]},
+ cloudySandMolds:{"kind":"event","item":"shell","quantity":2,"coins":35,"when":{"weather":"cloudy","mood":"curious"},"title":["くもりの日の砂型作り","Cloudy-day sand molds","くもりの ひの すながたづくり"],"description":["貝がらを二つ使って、砂にどんな形が残るか試そう。","Bring two shells and see what shapes they leave in the sand.","かいがらを ふたつ つかって、すなに どんな かたちが のこるか ためそう。"]},
+ eveningShadowMap:{"kind":"event","item":"wood","quantity":2,"coins":36,"when":{"time":"evening","weather":"clear"},"title":["夕方の影地図","Evening shadow map","ゆうがたの かげちず"],"description":["木材を二つ立てて、影の向きと長さを絵にしてみよう。","Bring two pieces of wood to stand up so we can draw the direction and length of their shadows.","もくざいを ふたつ たてて、かげの むきと ながさを えに して みよう。"]},
+} as const satisfies Record<(typeof ISLAND_RESIDENT_WAVE_FOUR|typeof ISLAND_RESIDENT_WAVE_FIVE|typeof ISLAND_RESIDENT_WAVE_SIX)[number]['activity'],Activity>;
 const ACTIVITIES={...COMMUNITY_ACTIVITIES,...PERSONAL_ACTIVITIES,...RESIDENT_DAILY_ERRANDS};
 export type ResidentActivityId=keyof typeof ACTIVITIES;
 type PersonalActivityId=keyof typeof PERSONAL_ACTIVITIES;
@@ -106,7 +115,7 @@ export function residentActivityVoiceLine(residentId:string,activity:ResidentAct
   const [ja,english,kana]=fresh.description;
   return {ja,kana,english,reading:fresh.reading??kana.replace(/を/g,'お')};
  }
- const authored=[...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE].find(r=>r.id===residentId);
+ const authored=[...ISLAND_RESIDENT_WAVE_FOUR,...ISLAND_RESIDENT_WAVE_FIVE,...ISLAND_RESIDENT_WAVE_SIX].find(r=>r.id===residentId);
  if(!authored||authored.activity!==activity)return;
  const [ja,english,kana]=PERSONAL_ACTIVITIES[authored.activity].description;
  return {ja,kana,english,reading:kana.replace(/を/g,'お')};

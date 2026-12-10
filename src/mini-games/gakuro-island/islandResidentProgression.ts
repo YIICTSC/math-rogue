@@ -10,11 +10,13 @@ const ROADMAP:readonly Cohort[]=[
   [16,'suzuna','tsumugi'],[22,'akane','rakka'],[29,'kirari','kohaku'],[37,'tsubame','sumire'],
   [48,'hotaru','ito'],[60,'kanata','wakaba'],[75,'koyomi','tsugumi'],
   [90,'iroha','uzune'],[105,'minamo','ibuki'],[123,'kasane','tsuzura'],[145,'tsunogi','mashiro'],
+  [170,'ayame','kaede'],[196,'oribe','miharu'],[224,'nagiha','hirune'],[255,'asabo','tomoru'],
 ];
 const MIGRATED_ROADMAP:readonly Cohort[]=[
   [2,'akane','rakka'],[4,'kirari','kohaku'],[7,'tsubame','sumire'],
   [12,'hotaru','ito'],[18,'kanata','wakaba'],[25,'koyomi','tsugumi'],
   [34,'iroha','uzune'],[44,'minamo','ibuki'],[56,'kasane','tsuzura'],[70,'tsunogi','mashiro'],
+  [85,'ayame','kaede'],[102,'oribe','miharu'],[120,'nagiha','hirune'],[142,'asabo','tomoru'],
 ];
 const LEGACY_IDS=[
   ...STARTERS,'kokage','azuki','takumi','mizuame','komore','chokora','sango','kinari','suzuna','tsumugi',
