@@ -33,7 +33,7 @@ function modelHash(model,id,bounded=false){
 }
 const oldShapes=new Set(old.map(id=>modelHash(m.createIslandItemModel(id),id)));
 const newShapes=new Set();
-const fresh=m.createIsland({seed:'ribbon-river',mode:'real',name:'試験島',playerName:'検査'},Date.parse('2026-07-05T11:00:00+09:00'));
+const fresh=m.createIsland({seed:'ribbon-river',mode:'real',name:'試験島',playerName:'検査'},new Date(2026,6,5,11,0,0).valueOf());
 fresh.position=m.islandFacilityDoor(m.getIslandForState(fresh),'facility-furniture');fresh.coins=2000;
 for(const id of ids){
  const data=catalog[id],group=m.FURNITURE_DISPLAY[data.stand];
