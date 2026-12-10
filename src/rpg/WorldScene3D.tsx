@@ -1293,9 +1293,17 @@ export default function WorldScene3D(props: SceneProps) {
         if(w.city?.works||staffActors.size)updateStaff(w,focusPoint.x,focusPoint.z);
         machineryEffects.update(w,focusPoint,dt,options.current.reducedMotion);
         transportModels.update(w,focusPoint,time/1000,dt,options.current.reducedMotion,thirdRef.current?undefined:a.id);
-        const carDrawn=roadCarModel.update(w,focusPoint,roadNow,options.current.reducedMotion);
+        const carDrawn=roadCarModel.update(w,focusPoint,roadNow,options.current.reducedMotion,
+          (thirdRef.current&&latest.current.presentation!=='conversation')||cinematic?undefined:a.id);
         renderer.domElement.dataset.earthRoadCar=String(carDrawn);
         if(carDrawn)headlightPose=roadRider;
+        if(carDrawn&&w.roadVehicle?.kind==='buggy'){
+          renderer.domElement.dataset.earthBuggyDriver=roadCarModel.driverStatus;
+          renderer.domElement.dataset.earthBuggyProtagonist=roadCarModel.driverProtagonist??'';
+        }else{
+          delete renderer.domElement.dataset.earthBuggyDriver;
+          delete renderer.domElement.dataset.earthBuggyProtagonist;
+        }
         if(earthLighting){
           const focusY=playerHeight(w,a);
           const lightKey=[w.earthProject?.id,activeEarthChunks(w)?.revision,w.voxels?.revision,

@@ -39,6 +39,10 @@ RpgRoom.prototype.practiceAtlas=async function(name) {
   test.emit();
 };
 const test=window as any;
+test.setBuggyTestProtagonist=(theme:string)=>{
+ const room=test.buggyRoom,player=room.world.players.local;
+ player.profile={...player.profile,character:'WARRIOR',visualTheme:theme};room.emit();
+};
 const player={id:'WARRIOR',currentHp:72,maxHp:72,gold:0,deck:[],relics:[],imageData:''} as any;
 createRoot(document.getElementById('root')!).render(
   <RpgOnline player={player} active languageMode="JAPANESE" earthDraft={{project}} initialIntent="solo"

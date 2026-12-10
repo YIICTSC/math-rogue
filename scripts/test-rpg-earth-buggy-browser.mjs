@@ -7,7 +7,7 @@ const fixture='/__earth_buggy';
 const out=process.env.QA_OUTPUT; if(out)await mkdir(out,{recursive:true});
 let browser,server;
 try {
- server=await createServer({cacheDir:'tmp/vite-earth-buggy',publicDir:false,appType:'custom',logLevel:'error',
+ server=await createServer({cacheDir:'tmp/vite-earth-buggy',publicDir:'public',appType:'custom',logLevel:'error',
    optimizeDeps:{noDiscovery:true,entries:[],include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','peerjs','three','lucide-react']},
    server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'buggy-test',configureServer(s){
     s.middlewares.use(fixture,async(_req,res)=>{
@@ -52,6 +52,19 @@ try {
    await hit(button('バギーに乗る'));
    assert.equal((await car()).kind,'buggy');assert.equal((await car()).heading,1);
    assert.equal(await speed.getAttribute('aria-valuemax'),'29');
+   const canvas=page.getByTestId('rpg-world-3d').locator('canvas');
+   if(mode!=='2d'){
+    const seated=id=>page.locator('canvas[data-earth-buggy-driver=protagonist][data-earth-buggy-protagonist='+id+']').waitFor();
+    await seated('elementary-warrior');
+    if(mode==='pc'){
+     await page.evaluate(()=>window.setBuggyTestProtagonist('magic'));
+     await seated('magic-akari');
+     await hit(button('カメラ切替'));
+     await page.locator('canvas[data-camera-mode=first-person][data-earth-buggy-driver=hidden]').waitFor();
+     await hit(button('カメラ切替'));
+     await seated('magic-akari');
+    }
+   }
    if(mode==='2d'){
     const from=await car();
     for(let i=0;i<9;i++){await page.keyboard.press('ArrowRight');await page.waitForTimeout(140);}
@@ -109,6 +122,10 @@ try {
    }
    await hit(button('バギーを降りる'));assert.equal((await car()).riderId,undefined);
    assert.equal(await speed.count(),0);
+   if(mode!=='2d'){
+    await page.locator('canvas[data-earth-buggy-driver=hidden]').waitFor();
+    assert.equal(await canvas.getAttribute('data-earth-buggy-protagonist'),'');
+   }
    await hit(button('バギーをしまう'));assert.equal(await car(),undefined);
    if(mode==='pc'){
     await button('自動車を出す').click();
