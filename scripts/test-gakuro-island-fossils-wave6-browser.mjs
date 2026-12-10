@@ -4,6 +4,7 @@ import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
+import {armCivicStop} from './fixtures/island-civic-room-proof.mjs';
 
 const output=process.env.QA_OUTPUT?resolve(process.env.QA_OUTPUT):await mkdtemp(join(tmpdir(),'island-fossils-wave6-'));
 await mkdir(output,{recursive:true});
@@ -65,24 +66,19 @@ try{
  assert.equal((await save()).inventory[specimen],0);
  for(const id of ids)await hall.locator('[data-museum-exhibit='+id+'][data-placed=true]').waitFor({state:'attached'});
 
- // Real key strokes, bounded by per-step position observations so a slow
- // software renderer does not turn a movement delay into a wall collision.
- async function walk(key,axis,predicate,hold=65){
-  for(let i=0;i<44;i++){
-   const p=(await hall.getAttribute('data-museum-position')).split(',').map(Number);
-   if(predicate(p[axis]))return;
-   await page.keyboard.down(key);try{await page.waitForTimeout(hold);}finally{await page.keyboard.up(key);}
-   await page.waitForTimeout(25);
-  }
-  throw Error('Could not walk the museum corridor: '+await hall.getAttribute('data-museum-position'));
+ // Walk around the existing plinths using the real keyboard. The previous
+ // test needed x < 3.340 at entry to a narrow aisle; a slow CI frame could
+ // stop at 3.341 and repeat against the same wall forever.
+ async function waypoint(x,z,key,dx,dz){
+  const stop=await armCivicStop(page,{attr:'data-museum-position',x,z,dx,dz,key,tolerance:.078,axisTolerance:.13,touch:false,timeout:12000});
+  await page.keyboard.down(key);try{await stop();}finally{await page.keyboard.up(key);}
  }
- // Pass in front of the new tray before entering the original narrow aisle.
- await walk('KeyW',1,z=>z<5.71,44);
- // Center inside the tight existing-case aisle (3.21 < x < 3.34).
- await walk('KeyA',0,x=>x<3.30,23);
- await walk('KeyD',0,x=>x>3.246,23);
- await walk('KeyW',1,z=>z<3.29,32);
- await walk('KeyD',0,x=>x>3.51,28);
+ await waypoint(3.90,6.00,'KeyA',-1,0);
+ await waypoint(3.90,5.75,'KeyW',0,-1);
+ await waypoint(3.50,5.75,'KeyA',-1,0);
+ await waypoint(3.50,4.60,'KeyW',0,-1);
+ await waypoint(3.20,4.60,'KeyA',-1,0);
+ await waypoint(3.20,2.90,'KeyW',0,-1);
  await b('展示を調べる',hall).click({noWaitAfter:true});
  const inspected=hall.locator('[data-museum-inspected='+specimen+']');await inspected.waitFor();
  const model=inspected.locator('[data-island-fossil-model='+specimen+'][data-island-fossil-renderer=ready]');
