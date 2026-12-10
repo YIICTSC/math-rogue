@@ -40,7 +40,20 @@ try{
   confirm=editor.locator('[data-outdoor-confirm]');
  };
  await openPage(day);
- const ids=wave==='9'?[
+ const ids=wave==='10B'?[
+  'fairground-cotton-candy-counter','plaza-bronze-crest-relief','plaza-ribbon-kinetic-sculpture','plaza-sorting-arch-display',
+  'plaza-quartet-sheet-stage','fairground-bumper-car-display','fairground-ring-toss-shelf','fairground-snail-parade-float',
+  'schoolyard-sprint-hurdles-model','schoolyard-stevenson-screen-model','schoolyard-chalk-eraser-cleaner-model','schoolyard-folded-gym-mat-rack',
+  'station-flap-arrival-board','station-turnout-cutaway','station-platform-baggage-trolley','station-ticket-punch-lectern',
+  'tourist-route-seal-station-model','tourist-postcard-spindle','tourist-upland-contour-model','tourist-owl-waymark-miniature',
+ ]:wave==='10A'?[
+  'garden-herb-pot-steps','garden-hanging-begonia-basket','garden-miniature-bonsai-shelf','garden-tipped-clay-pot-stack',
+  'garden-pea-climbing-tripod','garden-leaf-coldframe-miniature','garden-hedgehog-hide-model','garden-rain-chain-catch-pot',
+  'shore-shell-shadowbox','shore-dock-rope-coil','shore-seaweed-drying-mat','shore-lighthouse-lens-replica',
+  'shore-maritime-flag-post','shore-beach-toy-chest','shore-seaglass-mosaic-inset','shore-beach-boot-rinse-crate',
+  'farm-apiary-demonstration-box','farm-seed-row-measuring-pegs','farm-miniature-cider-press','farm-egg-collecting-tray',
+  'farm-stile-fence-display','farm-fermentation-crock-row','farm-rooftop-wind-hawk-display','farm-barn-tack-wall-display',
+ ]:wave==='9'?[
   'garden-swing-bird-feeder','garden-seed-label-crate','garden-rain-chime-canopy','garden-succulent-triad',
   'garden-stepping-stone-display','garden-picnic-basket-blanket','japanese-ema-rail-model','western-rose-trellis-marker',
   'nordic-porch-boot-brush','antique-ceramic-urn-plinth','retro-box-camera-stand','schoolyard-seedling-observation',

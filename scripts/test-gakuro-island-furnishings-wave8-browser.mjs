@@ -7,8 +7,10 @@ import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 
-const wave=['9','10','11','12','13','14','15','16','17'].includes(process.env.FURNITURE_WAVE)?process.env.FURNITURE_WAVE:'8';
-const variants=wave==='17'?[
+const wave=['9','10','11','12','13','14','15','16','17','18'].includes(process.env.FURNITURE_WAVE)?process.env.FURNITURE_WAVE:'8';
+const variants=wave==='18'?[
+ ['bistroNoodleCounter',139,1,1],['hobbySoundAlbumFlipRack',112,3,1],['magicSporeFloorLantern',122,1,3],
+]:wave==='17'?[
  ['nordicWegSeat',139,1,1],['farmsteadKitchenHearthCrane',127,3,1],['childPocketBookSling',121,1,3],
 ]:wave==='16'?[
  ['bookbindSewingFrame',124,1,1],['ceramicSgraffitoWheel',136,3,1],['libraryBookRepairTray',122,1,3],
@@ -126,7 +128,7 @@ try{
     await showCatalog();
     const search=room.locator('[data-retail-furniture-search]'),selected=()=>room.locator('[data-retail-preview-item]').getAttribute('data-retail-preview-item');
     const quote=()=>room.locator('[data-retail-quote]').getAttribute('data-retail-quote');
-    if((wave==='15'||wave==='16'||wave==='17')&&id===variants[0][0]){
+    if((wave==='15'||wave==='16'||wave==='17'||wave==='18')&&id===variants[0][0]){
      const current=await selected(),costBefore=await quote();
      assert.equal(await room.locator('[data-retail-furniture]').count(),12);
      await hit('[data-retail-furniture-next]');
@@ -144,13 +146,13 @@ try{
      assert.equal(await selected(),current);assert.equal(await quote(),costBefore);
      await hit('[data-retail-furniture-clear]');assert.equal(await search.inputValue(),'');
     }
-    await act(await findIslandFurniture(page,room,id,q.lang,{useKana:(wave==='15'||wave==='16'||wave==='17')&&q.lang==='ja'}));
+    await act(await findIslandFurniture(page,room,id,q.lang,{useKana:(wave==='15'||wave==='16'||wave==='17'||wave==='18')&&q.lang==='ja'}));
     assert.equal(await room.locator('[data-retail-quote]').getAttribute('data-retail-quote'),String(cost));
     if(withProof){
      await act(room.getByRole('button',{name:q.lang==='en'?'View in 3D':'3Dで見る',exact:true}));
      const model=room.locator('[data-island-item-model='+id+'][data-island-item-renderer=ready]');
      await model.locator('canvas').waitFor();await model.scrollIntoViewIfNeeded();await screenshot('shop-'+id);
-     if((wave==='15'||wave==='16'||wave==='17')&&id===variants[0][0]){
+     if((wave==='15'||wave==='16'||wave==='17'||wave==='18')&&id===variants[0][0]){
       await search.fill('xxxxxxxx-no-such-furniture');
       assert.equal(await selected(),id);assert.equal(await quote(),String(cost));
       assert.equal(await model.locator('canvas').count(),1);
@@ -206,7 +208,7 @@ try{
    }
    assert.equal(await dialog.locator('[data-home-tile-kind=lantern]').count(),1);
    assert.equal((await aft()).coins,remaining);assert.deepEqual(errors,[]);
-   console.log('PASS',q.lang,'wave '+wave,Number(wave)>=11?'24-item expansion:':'12-item expansion:',' all three real displays, WebGL previews, purchased 3 new items and 1 existing item, placed them alongside a legacy lantern and reloaded');
+   console.log('PASS',q.lang,'wave '+wave,Number(wave)>=11?'catalog expansion:':'12-item expansion:',' all three real displays, WebGL previews, purchased 3 new items and 1 existing item, placed them alongside a legacy lantern and reloaded');
   }finally{await context.close();}
  }
 }finally{await browser?.close();await vite?.close();}
