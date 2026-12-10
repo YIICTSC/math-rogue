@@ -55,7 +55,7 @@ jobs:
       - if: matrix.scope == 'clothes'
         run: |
           CLOTHES_CASE=ja ISLANDCRAFT_LOOK_PROOF=1 node scripts/test-gakuro-island-clothes-browser.mjs
-          CLOTHES_CASE=en ISLANDCRAFT_LOOK_PROOF=1 node scripts/test-gakuro-island-clothes-browser.mjs
+          CLOTHES_CASE=en ISLANDCRAFT_LOOK_PROOF=1 CIVIC_FALLBACK=1 node scripts/test-gakuro-island-clothes-browser.mjs
           ISLAND_GARMENT_ROSTER=1 node scripts/test-gakuro-island-garment-browser.mjs
       - if: matrix.scope == 'wind'
         run: node scripts/test-gakuro-island-instruments-browser.mjs
