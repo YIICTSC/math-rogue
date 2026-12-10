@@ -53,6 +53,6 @@ export function habitatAnchor(room:MuseumRoom,move:HabitatMove,slots:number,i:nu
  return {
   x:(i-(slots-1)/2)*(room==='fish'&&slots>4?.112:.251),
   z:(i%2===0?-.045:.055)*(room==='fish'?.63:1),
-  y:room==='fish'&&move==='still'?(id==='islandFrogfish'?.453:.55):move==='bottom'?.412:move==='swim'?.57+(i%2)*.10:move==='hover'?.58:move==='pulse'?.413:.345,
+  y:room==='fish'&&move==='still'&&id==='islandSunfish'?.55:move==='bottom'?.412:move==='swim'?.57+(i%2)*.10:move==='hover'?.58:move==='pulse'?.413:.345,
  };
 }
