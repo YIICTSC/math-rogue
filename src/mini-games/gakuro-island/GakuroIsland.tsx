@@ -357,6 +357,14 @@ function sameFestivalHome(a:IslandState,b:IslandState){
   const items=(s:IslandState)=>s.homeFurnishings.filter(f=>isFestivalFurniture(f.item)).map(f=>[f.item,f.x,f.z,f.rotation]);
   return FESTIVAL_FURNITURE_IDS.every(id=>(a.inventory[id]??0)===(b.inventory[id]??0))&&JSON.stringify(items(a))===JSON.stringify(items(b));
 }
+function sameResidentErrandLedger(a:IslandState,b:IslandState){
+  if(a.residentErrandDay!==b.residentErrandDay)return false;
+  const ids=Object.keys(a.residentErrands) as (keyof IslandState['residentErrands'])[];
+  return ids.length===Object.keys(b.residentErrands).length&&ids.every(id=>{
+    const l=a.residentErrands[id],r=b.residentErrands[id];
+    return l?.day===r?.day&&l?.completed===r?.completed&&l?.activity===r?.activity;
+  });
+}
 function persistSlot(state:IslandState,expected?:IslandState,resetFrom?:IslandState,checkFarm=false,verifyExisting?:(saved:IslandState)=>boolean) {
   const voyageKey=(s:IslandState)=>JSON.stringify([s.bambooExpedition.lastDay,s.bambooExpedition.active?.key,s.bambooExpedition.active?.revision,DESTINATIONS.map(id=>s.voyages?.days[id]),s.voyages?.active?.id,s.voyages?.active?.revision]);
   const farmKeys=<T,>(record:Record<string,T>)=>Object.entries(record).sort(([a],[b])=>a.localeCompare(b));
@@ -367,6 +375,13 @@ function persistSlot(state:IslandState,expected?:IslandState,resetFrom?:IslandSt
     const current=localStorage.getItem(key);
     if(current===next&&!expected)return true;
     const existing=readIslandSave(current);
+    // Ordinary saves compare the candidate, actions their pre-action state,
+    // and deliberate resets the island the player agreed to replace. When
+    // recovering a broken primary, its valid backup is the remaining authority.
+    const errandBasis=resetFrom??expected??state;
+    const errandAuthority=existing??readIslandSave(localStorage.getItem(backup));
+    if(errandAuthority&&errandAuthority.mode===errandBasis.mode&&errandAuthority.seed===errandBasis.seed&&
+       errandAuthority.createdAt===errandBasis.createdAt&&!sameResidentErrandLedger(errandAuthority,errandBasis))return false;
     const basisForHome=resetFrom??expected??state;
     if(existing&&(resetFrom||existing.seed===basisForHome.seed&&existing.createdAt===basisForHome.createdAt)&&
        (existing.homeSite?.x!==basisForHome.homeSite?.x||existing.homeSite?.z!==basisForHome.homeSite?.z))return false;
@@ -1422,11 +1437,17 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const base=current.current;if(!base||!activeResidentId||studyAt.current!==null)return;
    const result=(action==='accept'?acceptResidentErrand:deliverResidentErrand)(base,activeResidentId);
    const event=result.errand?.activity&&getResidentActivity(result.errand.activity).kind==='event';
+   if(result.code==='accepted'||result.code==='delivered'){
+     if(!persistActiveSlot(result.state,base)){
+       setSaveFailure(true);
+       setMessage(L('おつかいを保存できませんでした。島のタイトルに戻り、「つづきから」で開き直してください。','The errand was not saved. Return to the island title and choose Continue to reopen your saved island.','おつかいを ほぞんできなかったよ。しまの タイトルに もどって、「つづきから」で ひらきなおしてね。'));
+       return;
+     }
+     update(result.state);setSaveFailure(false);
+   }
    if(result.code==='accepted'){
-     update(result.state);setSaveFailure(!persistActiveSlot(result.state));
      setMessage(event?L('イベントのお手伝いを引き受けました。','You offered to help with the event.','イベントの おてつだいを ひきうけたよ。'):L('おつかいを引き受けました。','Errand accepted.','おつかいを ひきうけたよ。'));
    }else if(result.code==='delivered'){
-     update(result.state);setSaveFailure(!persistActiveSlot(result.state));
      setMessage(event?L('イベントのお手伝い完了。お礼を受け取りました！','Event help complete. You received your reward!','イベントの おてつだい おわり。おれいを もらったよ！'):L('おつかい完了。お礼を受け取りました！','Errand complete. You received your reward!','おつかい おわり。おれいを もらったよ！'));
      if(sound)audioService.playSound('select');
    }else {
@@ -2540,7 +2561,10 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    return ok;
  };
  const leave=()=>{
-   if(phase==='field'&&!save()&&!window.confirm(L('保存できませんでした。島を出ますか？','Could not save. Leave the island?','ほぞんできなかったよ。しまを でる？')))return;
+   if(phase==='field'&&!save()){
+     if(!window.confirm(L('保存できませんでした。島を出ますか？','Could not save. Leave the island?','ほぞんできなかったよ。しまを でる？')))return;
+     setSaved(loadSlot('real'));setSandbox(loadSlot('play'));
+   }
    changeCast(null);changeDive(null);clearControls();resetPose();setPanel(null);setMessage('');setPhase('title');
  };
  useEffect(()=>{
