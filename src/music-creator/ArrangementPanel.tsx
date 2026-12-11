@@ -1,8 +1,9 @@
 import React,{useMemo,useState} from 'react';
-import {arrangeSong,ARRANGEMENT_ROLES,canArrangeInstrument,DEMO_SOURCE,inferArrangementScale,MAX_SOURCE_BARS,
+import {arrangeSong,arrangementSourceBars,ARRANGEMENT_ROLES,canArrangeInstrument,DEMO_SOURCE,inferArrangementScale,MAX_SOURCE_BARS,
  melodyForArrangement,melodyTracks,type ArrangementInstruments,type ArrangementRole,type ArrangementScale,type ArrangementPlan} from './arrangement';
 import {INSTRUMENTS, type Instrument, type MusicProject} from './project';
 import {instrumentName} from './instrumentVoices';
+import {buildMeterTimeline,locateMeterStep} from './meter';
 import './arrangement.css';
 
 type Language=0|1|2;
@@ -21,19 +22,23 @@ export default function ArrangementPanel({project,language,trackId,scale,working
  const [id,setId]=useState(()=>melody.find(t=>t.id===trackId)?.id??melody[0]?.id??DEMO_SOURCE);
  const selected=id===DEMO_SOURCE||melody.some(t=>t.id===id)?id:melody[0]?.id??DEMO_SOURCE;
  const demo=selected===DEMO_SOURCE;
- const [sourceStart,setSourceStart]=useState(()=>Math.floor((melody.find(t=>t.id===selected)?.notes.reduce((first,n)=>Math.min(first,n.step),Infinity)||0)/16));
+ const firstBar=(entry:string)=>{
+  const first=melody.find(t=>t.id===entry)?.notes.reduce((step,n)=>Math.min(step,n.step),Infinity);
+  return first!==undefined?locateMeterStep(buildMeterTimeline(project),first)?.bar??0:0;
+ };
+ const [sourceStart,setSourceStart]=useState(()=>firstBar(selected));
  const start=demo?0:Math.min(project.bars-1,Number.isFinite(sourceStart)?Math.max(0,sourceStart):0);
  const limit=Math.min(MAX_SOURCE_BARS,project.bars-start);
  const [sourceLength,setSourceLength]=useState(MAX_SOURCE_BARS);
  const span=demo?4:Math.min(sourceLength,limit);
  const [instruments,setInstruments]=useState<ArrangementInstruments>(initial);
  const notes=useMemo(()=>melodyForArrangement(project,selected,start,span),[project,selected,start,span]);
+ const sourceMeters=arrangementSourceBars(project,selected,start,span).map(({meter})=>meter.numerator+'/'+meter.denominator);
  const effective=scale??(notes.length?inferArrangementScale(notes):null);
  const chosen=ARRANGEMENT_ROLES.filter(role=>canArrangeInstrument(role,instruments[role]));
  const choose=(next:string)=>{
   setId(next);
-  const first=melody.find(t=>t.id===next)?.notes.reduce((step,n)=>Math.min(step,n.step),Infinity);
-  setSourceStart(first!==undefined&&Number.isFinite(first)?Math.floor(first/16):0);
+  setSourceStart(firstBar(next));
  };
  const create=()=>{
   const subject=demo?L('ひかりの小道','Path of Light','ひかりの こみち'):project.name.trim()||L('名前のない曲','Untitled song','なまえの ない きょく');
@@ -65,6 +70,7 @@ export default function ArrangementPanel({project,language,trackId,scale,working
     <option value="">{L('なし','None','なし')}</option>
     {INSTRUMENTS.filter(t=>canArrangeInstrument(role,t)).map(t=><option key={t} value={t}>{instrumentName(t,language)}</option>)}
    </select></label>)}</div>
+  {!demo&&sourceMeters.some(m=>m!=='4/4')&&<p data-arrange-meters>{L('選んだ小節の拍子：','Selected meters: ','えらんだ しょうせつの はくし：')}{sourceMeters.join(' → ')} · {L('主題・展開でこの順に使います。','The theme and development keep this order.','メロディと へんかで この じゅんばんを つかうよ。')}</p>}
   <ol className="ms-arrange-form" aria-label={L('曲の構成','Song form','きょくの ならび')}>
    {[
     [L('イントロ','Intro','はじまり'),2],

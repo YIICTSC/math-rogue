@@ -1,0 +1,48 @@
+name: Music creator variable-meter arrangement checks
+on:
+  push:
+    branches: ['codex/music-creator-meter-arrangement']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [logic, browser]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite == 'logic'
+        run: |
+          node scripts/test-music-creator.mjs
+          node scripts/test-music-creator-meter.mjs
+          node scripts/test-music-creator-arrangement.mjs
+          pnpm run typecheck
+      - if: matrix.suite == 'browser'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          MUSIC_ARRANGEMENT_SCREENSHOTS="$RUNNER_TEMP/music-arrangement" node scripts/test-music-creator-arrangement-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.suite == 'browser'
+        with:
+          name: music-creator-meter-arrangement-browser
+          path: ${{ runner.temp }}/music-arrangement/*.png
+          if-no-files-found: ignore

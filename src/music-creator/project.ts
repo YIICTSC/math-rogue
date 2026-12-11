@@ -1,8 +1,9 @@
+import {buildMeterTimeline, MAX_METER_BARS, STEPS_PER_QUARTER, type MeterProject} from './meter';
 import type {RecordingEffects} from './recordingEffects';
 import type {Instrument} from './instrumentVoices';
 export {INSTRUMENTS, type Instrument} from './instrumentVoices';
 
-export const MAX_BARS = 24;
+export const MAX_BARS = MAX_METER_BARS;
 export const MAX_TRACKS = 12;
 export const MAX_PROJECTS = 12;
 export {PITCHES,PITCH_SOLFEGE,CHROMATIC_PITCH_ORDER,MIN_NOTE_LENGTH,MAX_NOTE_LENGTH,quantizeNoteLength} from './noteGrid';
@@ -10,7 +11,7 @@ export const DRUMS = ['Kick', 'Snare', 'Hi-hat', 'Clap'] as const;
 export interface Clip { id: string; audio: Blob; start: number; duration: number; trimStart: number; trimEnd: number; }
 export interface Note { step: number; pitch: number; length?: number; velocity?: number; octave?: number; }
 export interface Track { id: string; name: string; instrument: Instrument; gain: number; pan: number; muted: boolean; solo: boolean; notes: Note[]; clips: Clip[]; effects?: RecordingEffects; }
-export interface MusicProject { id: string; name: string; bars: number; bpm: number; tracks: Track[]; updatedAt: number; }
+export interface MusicProject extends MeterProject { id: string; name: string; bpm: number; tracks: Track[]; updatedAt: number; }
 export const SCENES = [
   ['menu','タイトル','Title','タイトル'], ['map','マップ','Map','マップ'], ['battle','通常戦','Battle','ふつうの たたかい'],
   ['mid_boss','強敵戦','Elite battle','つよい てきとの たたかい'], ['boss','ボス戦','Boss battle','ボスせん'],
@@ -37,6 +38,9 @@ export const audibleTracks = (tracks: Track[]) => {
   const hasSolo = tracks.some(track => track.solo && !track.muted);
   return tracks.filter(track => !track.muted && (!hasSolo || track.solo));
 };
-export const hasMaterial = (project: MusicProject) => audibleTracks(project.tracks).some(track =>
-  track.gain > 0 && (track.notes.some(note => note.step < project.bars * 16) ||
-    track.clips.some(clip => clip.start < project.bars * 4 && clip.trimEnd > clip.trimStart)));
+export const hasMaterial = (project: MusicProject) => {
+  const {totalSteps}=buildMeterTimeline(project);
+  return audibleTracks(project.tracks).some(track =>
+    track.gain > 0 && (track.notes.some(note => note.step < totalSteps) ||
+      track.clips.some(clip => clip.start < totalSteps / STEPS_PER_QUARTER && clip.trimEnd > clip.trimStart)));
+};
