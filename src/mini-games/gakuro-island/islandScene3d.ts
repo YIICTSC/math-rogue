@@ -247,6 +247,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const seaRingGeo=own(new T.RingGeometry(.19,.23,12).rotateX(-Math.PI/2));
   const seaFoamMat=paint(new T.MeshBasicMaterial({color:'#d3fff1',side:T.DoubleSide,transparent:true,depthWrite:false,opacity:.95}));
   const diveMarkers=new T.InstancedMesh(seaRingGeo,seaFoamMat,64);
+  const staticInstances:T.InstancedMesh[]=[diveMarkers];
   diveMarkers.frustumCulled=false;diveMarkers.count=0;scene.add(diveMarkers);
   const seaActive=new T.Mesh(seaRingGeo,seaFoamMat);seaActive.visible=false;scene.add(seaActive);
   const transform=new T.Object3D();
@@ -301,13 +302,13 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   }
   const collections:{mesh:T.InstancedMesh;points:Stamp[]}[]=[];
   for(const batch of stamps.values()){
-    const mesh=new T.InstancedMesh(batch.geometry,batch.material,batch.points.length);
+    const mesh=new T.InstancedMesh(batch.geometry,batch.material,batch.points.length);staticInstances.push(mesh);
     for(const [i,point] of batch.points.entries())write(mesh,i,point);
     mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();scene.add(mesh);
     if(batch.points.some(point=>point.id))collections.push({mesh,points:batch.points});
   }
   if(shadows.length){
-    const mesh=new T.InstancedMesh(shadowGeo,shadowMat,shadows.length);
+    const mesh=new T.InstancedMesh(shadowGeo,shadowMat,shadows.length);staticInstances.push(mesh);
     shadows.forEach((point,i)=>write(mesh,i,point));
     mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();scene.add(mesh);
   }
@@ -885,6 +886,8 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     styling.dispose();hero.dispose();delete host.dataset.islandHeroReady;delete host.dataset.islandHeroHeight;
     if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
     dropFlag();dropVisitors();seasonalView.dispose();delete host.dataset.islandSeasonalDrawn;outdoorView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
+    // Instanced attributes are owned by the mesh, not by its shared geometry.
+    for(const mesh of staticInstances)mesh.dispose();
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     clearPaths();delete host.dataset.islandLaidPaths;delete host.dataset.islandPathCursor;delete host.dataset.islandPathInlays;
     residentBodies.dispose();actorShadows.dispose();salon.dispose();delete host.dataset.islandHairMesh;outfit.dispose();delete host.dataset.islandLookMesh;delete host.dataset.islandUmbrellaMesh;scene.clear();
