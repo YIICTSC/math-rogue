@@ -70,3 +70,9 @@
  .island-visit-dialog:has(.island-visit-body[data-island-visit-coop-walking])>header [data-island-visit-full-exit]{display:none}
  .island-visit-dialog:has(.island-visit-body[data-island-visit-coop-walking])>header [data-island-visit-compact-exit]{display:inline}
 }
+
+.island-visit-gift{border:1px solid #8db59f;border-radius:.72rem;padding:.45rem .75rem;background:#f5fbec;color:#233e32;min-width:0;overflow-wrap:anywhere}
+.island-visit-gift:not([open]){padding-block:.18rem}
+.island-visit-gift summary{min-height:44px;padding:.58rem .1rem;cursor:pointer;font-weight:750}
+.island-visit-gift h4{margin:.55rem 0 0}.island-visit-gift ul{margin:.35rem 0;padding-inline-start:1.2rem}
+.island-visit-gift button{min-height:44px}
