@@ -72,8 +72,13 @@ const corrupt = result.slice(); corrupt[header + 16] = 255;
 assert.throws(() => parseArduboyCartBin(corrupt), /points outside/);
 if (process.env.ARDUBOY_LEGAL_FIXTURE_HEX) {
   const legal = await readFile(process.env.ARDUBOY_LEGAL_FIXTURE_HEX, 'utf8');
-  const packed = await buildArduboyCartBin({title: 'Open-source reference', hexText: legal});
+  const data = (process.env.ARDUBOY_LEGAL_FIXTURE_DATA && await readFile(process.env.ARDUBOY_LEGAL_FIXTURE_DATA)) || undefined;
+  const save = (process.env.ARDUBOY_LEGAL_FIXTURE_SAVE && await readFile(process.env.ARDUBOY_LEGAL_FIXTURE_SAVE)) || undefined;
+  const packed = await buildArduboyCartBin({title: 'Cart Builder reference', hexText: legal, fxData: data, fxSave: save});
   const selected = parseArduboyCartBin(packed).at(-1);
   assert.ok(selected.program.length > 4096);
+  if (data) { assert.equal(Buffer.compare(Buffer.from(selected.data.subarray(0, data.length)), data), 0); }
+  if (save) { assert.equal(Buffer.compare(Buffer.from(selected.save.subarray(0, save.length)), save), 0); }
+  console.log('PASS publisher-provided title roundtrip: cart ' + packed.length + ' bytes; program ' + selected.program.length + ' bytes; FX ' + (data?.length ?? 0) + ' bytes; save ' + (save?.length ?? 0) + ' bytes.');
 }
 console.log('PASS one-game FX cart structure, FX relocation, padding, hash, roundtrip, validation and limits.');
