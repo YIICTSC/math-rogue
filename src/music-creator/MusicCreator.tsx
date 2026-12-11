@@ -642,7 +642,13 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     <div className="ms-work">
       <div id="ms-panel-tracks" className="ms-arrangement">
         <StudioTimeline project={project} trackId={track.id} bar={bar} playStep={playStep} working={sequenceLocked}
-          trackName={trackName} L={L} chooseTrack={chooseTrack} chooseBar={goBar} changeTrackMix={changeTrackMix}/>
+          trackName={trackName} L={L} chooseTrack={chooseTrack} chooseBar={goBar} changeTrackMix={changeTrackMix}
+          regionEditLocked={historyLocked||playing}
+          applyRegionEdit={(id,previous,next)=>{
+            if(historyLocked||playing||latestProject.current.tracks.find(t=>t.id===id)!==previous)return false;
+            patchTrack(id,t=>t===previous?next:t);
+            return true;
+          }}/>
         <div className="ms-add">
           <select aria-label={L('追加する楽器','New track instrument','ついかする がっき')} value={instrument} disabled={working} onChange={e=>setInstrument(e.currentTarget.value as Instrument)}>
             {instrumentOptions()}

@@ -3,6 +3,8 @@ import {AudioWaveform, Bell, Drum, Guitar, Mic, Piano, Radio, VolumeX, Headphone
 import {buildMeterTimeline,locateMeterStep} from './meter';
 import {stepSeconds, type Instrument, type MusicProject} from './project';
 
+import RegionActions from './RegionActions';
+import type {Track} from './project';
 import TrackQuickMixer, {type MixControl,type TrackMixEdit} from './TrackQuickMixer';
 import {PITCH_SEMITONES} from './noteGrid';
 import {instrumentFamily,isDrumInstrument} from './instrumentVoices';
@@ -18,10 +20,12 @@ interface Props {
   trackName: (instrument: Instrument) => string;
   chooseTrack: (id: string, nextBar?: number) => void;
   chooseBar: (bar: number) => void;
+  applyRegionEdit:(id:string,previous:Track,next:Track)=>boolean;
+  regionEditLocked:boolean;
   changeTrackMix: (id:string, mix:TrackMixEdit)=>void;
 }
 
-export default function StudioTimeline({project, trackId, bar, playStep, working, L, trackName, chooseTrack, chooseBar, changeTrackMix}: Props) {
+export default function StudioTimeline({project, trackId, bar, playStep, working, L, trackName, chooseTrack, chooseBar, changeTrackMix, applyRegionEdit, regionEditLocked}: Props) {
   const [openMix,setOpenMix]=useState<{id:string; control:MixControl}>();
   const ruler = useRef<HTMLDivElement>(null);
   useEffect(()=>{
@@ -50,7 +54,8 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
     else if (right > scroller.getBoundingClientRect().right) scroller.scrollLeft += right - scroller.getBoundingClientRect().right;
   }, [playingBar]);
   const playhead = <span aria-hidden="true" className="ms-playhead" data-live={playStep >= 0} style={{left:`calc(${percent(cursor)}% + 1px)`}}/>;
-  return <div className="ms-lanes-scroll" role="group" aria-label={L('トラックと小節','Tracks and bars','トラックと しょうせつ')}>
+  return <RegionActions project={project} disabled={regionEditLocked} L={L} apply={applyRegionEdit}>
+    <div className="ms-lanes-scroll" role="group" aria-label={L('トラックと小節','Tracks and bars','トラックと しょうせつ')}>
     <div className="ms-ruler ms-lane-row" ref={ruler} style={{'--ms-bars':project.bars} as CSSProperties}>
       <span className="ms-lane-label ms-ruler-label">{L('トラック','Tracks','トラック')}</span>
       <div className="ms-measures">
@@ -88,6 +93,8 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
               const notes=scheduledNotes.get(index), measure=timing.bars[index];
               const size=measure.endStep-measure.startStep;
               return <button type="button" className={notes?'ms-note-region':undefined} key={index} disabled={working}
+                data-region-track={track.id} data-region-bar={index} aria-haspopup={regionEditLocked?undefined:'dialog'}
+                title={regionEditLocked?undefined:L('長押しでブロック編集','Press and hold to edit region','ながおしで へんしゅう')}
                 aria-label={L(`${track.name} · 小節 ${index+1}`,`${track.name} · bar ${index+1}`,`${track.name} · しょうせつ ${index+1}`)}
                 onClick={()=>chooseTrack(track.id,index)}>
                 {notes ? <span aria-hidden="true" className="ms-mini-notes">{notes.map(note=><i key={note.step+':'+note.pitch}
@@ -100,6 +107,8 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
             const left=percent(clip.start*4), width=percent(clip.start*4+(clip.trimEnd-clip.trimStart)/stepSeconds(project.bpm))-left;
             if (left>=100 || width<=0) return null;
             return <button className="ms-audio-region" type="button" disabled={working} key={clip.id}
+              data-region-track={track.id} data-region-bar={locateMeterStep(timing,clip.start*4)?.bar??0} data-region-clip={clip.id}
+              aria-haspopup={regionEditLocked?undefined:'dialog'} title={regionEditLocked?undefined:L('長押しで録音を編集','Press and hold to edit recording','ながおしで ろくおんを へんしゅう')}
               aria-label={L(`${track.name} · テイク ${index+1}`,`${track.name} · take ${index+1}`,`${track.name} · テイク ${index+1}`)}
               onClick={()=>chooseTrack(track.id,locateMeterStep(timing,clip.start*4)?.bar??0)}
               style={{left:`calc(${left}% + 2px)`,width:`max(16px, calc(${Math.min(width,100-left)}% - 4px))`}}>
@@ -110,5 +119,6 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
         </div>
       </div>;
     })}
-  </div>;
+    </div>
+  </RegionActions>;
 }

@@ -1,0 +1,42 @@
+name: Studio region actions QA
+on:
+  push:
+    branches: ['codex/music-creator-region-actions']
+    paths: ['src/music-creator/**','scripts/test-music-creator-region-actions-browser.mjs','.github/workflows/music-creator-region-actions-qa.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium
+      - run: node scripts/test-music-creator-region-actions-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: studio-region-actions-screens
+          path: test-artifacts/region-actions/
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
