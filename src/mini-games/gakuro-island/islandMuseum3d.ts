@@ -8,7 +8,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {disposeFossilModel,fossilModelPath} from './IslandFossilPreview';
 import {assetUrl} from '../../utils/assetPaths';
-import {EXHIBIT_INFO,MUSEUM_ROOM_STATIONS,isSideFishBasin,museumSideFishGuide,type ExhibitId,type MuseumRoom} from './museumHabitatLayouts';
+import {EXHIBIT_INFO,INSECT_FLOWER_ANNEX,MUSEUM_ROOM_STATIONS,isSideFishBasin,museumObservationPlaqueX,museumSideFishGuide,type ExhibitId,type MuseumRoom} from './museumHabitatLayouts';
 import {buildSmallSpecimen} from './museumHabitatModels';
 import type {IslandPoint} from './engine';
 import {AQUARIUM_FISH_SCALE,AQUARIUM_SAND_Y,habitatAnchor,habitatMove,habitatPose,type HabitatMove} from './museumHabitatMotion';
@@ -46,6 +46,11 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  };
  box('#b88662',8.6,.28,7.1,4,-.19,3.5,.1);
  for(let i=0;i<8;i++)box(i%2?'#efd2a6':'#edc89e',8.45,.10,.866,4,-.047,.45+i*.874,.02);
+ if(kind==='insect'){
+  const annex=INSECT_FLOWER_ANNEX;
+  box('#b88662',annex.width,.28,annex.depth,annex.x,-.19,annex.z,.08);
+  box('#efd2a6',annex.width,.10,annex.depth,annex.x,-.047,annex.z,.025);
+ }
  box('#6ba38e',2.1,.033,4.65,4,.012,4,.016);
  // The aquarium's rear cabinet ledge sits behind the existing walkable area.
  const rearLedge=kind==='fish'?1.03:0;
@@ -84,7 +89,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
    continue;
   }
   box('#f5e0ba',s.span*2+.4,.035,(inward||rear)?.76:1.42,s.x,.017,s.z-(inward?.05:rear?-.10:0),.014);
-  box(s.ids.some(id=>donations.has(id))?'#386d59':'#897b6b',.42,.057,.16,s.x,.063,s.z+(inward?-.62:.62));
+  box(s.ids.some(id=>donations.has(id))?'#386d59':'#897b6b',.42,.057,.16,museumObservationPlaqueX(s),.063,s.z+(inward?-.62:.62));
  }
  let ended=false,frame=0,dirty=true;const loaded:T.Object3D[]=[];
  const fallbackPlinths=stations.map(s=>box(kind==='fossil'?'#a77c62':'#649b93',Math.max(.68,s.span*1.7),.30,.68,s.x,.186,s.z,.08));
@@ -288,7 +293,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  })();
  const resize=()=>{
    const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
-   const aspect=w/h,span=Math.max(5,5.15/aspect);
+   const aspect=w/h,span=Math.max(5,(kind==='insect'?5.72:5.15)/aspect);
    camera.left=-span*aspect;camera.right=span*aspect;camera.top=span;camera.bottom=-span;camera.updateProjectionMatrix();
    renderer.setSize(w,h,false);dirty=true;
  };

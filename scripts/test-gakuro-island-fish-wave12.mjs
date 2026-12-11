@@ -69,8 +69,8 @@ for(let i=0;i<queue.length;i++)for(const [dx,dz] of [[.1,0],[-.1,0],[0,.1],[0,-.
  if(!visited.has(key)){visited.add(key);queue.push(p);}
 }
 for(const station of stations)assert(queue.some(p=>{
- const d=e.museumDistance(p,station);
- return d<=1.64&&e.museumStationFacesPlayer(station,p)&&stations.every(other=>station===other||!e.museumStationFacesPlayer(other,p)||e.museumDistance(p,other)>d+.02);
+ const d=e.museumObservationDistance(station,p);
+ return d<=1.64&&e.museumStationFacesPlayer(station,p)&&stations.every(other=>station===other||!e.museumStationFacesPlayer(other,p)||e.museumObservationDistance(other,p)>d+.02);
 }),'Nearest accessible with all tanks donated: '+station.id);
 assert.equal(stations.filter(s=>!e.FISH_WAVE13_STATIONS.some(n=>n.id===s.id)&&!e.FISH_WAVE14_STATIONS.some(n=>n.id===s.id)&&!e.FISH_WAVE15_STATIONS.some(n=>n.id===s.id)).length,14);
 for(const [i,a] of stations.entries())for(const b of stations.slice(i+1))assert(Math.abs(a.x-b.x)>=1.49||Math.abs(a.z-b.z)>=.72,'tank glass supports need physical separation');
