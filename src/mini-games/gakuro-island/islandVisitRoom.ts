@@ -220,9 +220,15 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
  case 'treasure-join':case 'treasure-leave':case 'treasure-guess':case 'treasure-confirm':{
   const game=room.treasure;
   if(!game||!room.host.connection||!actor?.approved||actor.seat===0)return result();
+  // Refresh only the affected guest when a withdrawal raced with an updated board. The adapter
+  // may retry a user-initiated withdrawal; never upgrade a delayed command at the room boundary.
+  if(message.type==='treasure-leave'&&message.round===game.round&&message.attempt!==game.attempt){
+   emit(effects,connection,treasurePacket(game,{role:'guest',seat:actor.seat}));
+   return result();
+  }
   const input={now,seat:actor.seat,round:message.round,attempt:message.attempt};
   const next=stepIslandVisitTreasure(game,message.type==='treasure-join'?{...input,type:'join'}:
-   message.type==='treasure-leave'?{...input,type:'leave',attempt:game.attempt}:
+   message.type==='treasure-leave'?{...input,type:'leave'}:
    'candidate' in message?{...input,type:message.type==='treasure-guess'?'guess':'confirm',candidate:message.candidate}:
    {...input,type:'tick'});
   if(next===game)return result();

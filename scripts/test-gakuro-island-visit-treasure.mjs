@@ -92,3 +92,77 @@ assert.equal(server({...validated,seat:1}),null);
 assert.equal(server({...validated,candidates:[...validated.candidates.slice(0,-1),{...validated.candidates[0],id:validated.candidates.length}]}),null);
 assert.equal(server({...validated,phase:'complete'}),null);
 console.log('PASS exact treasure visitor wire rejects identity, clocks, client approval, positions and save payloads');
+
+const importBundled=async path=>{
+ const {outputFiles:[file]}=await build({entryPoints:[path],bundle:true,write:false,platform:'node',format:'esm'});
+ return import('data:text/javascript;base64,'+Buffer.from(file.text).toString('base64'));
+};
+const {createIslandVisitRoom,stepIslandVisitRoom}=await importBundled('src/mini-games/gakuro-island/islandVisitRoom.ts');
+const code='ABCD0123ABCD0123',token=letter=>letter.repeat(43);
+let room=createIslandVisitRoom({connection:'host1',code,token:token('Q'),message:{type:'open',confirmed:true,map},
+ now:100,roomMs:800,rejoinMs:100,cooperativeEnabled:true}).room;
+let time=100;
+const packet=(connection,message,extra={})=>{
+ const result=stepIslandVisitRoom(room,{type:'packet',connection,message,now:++time,...extra});
+ room=result.room;return result.effects;
+};
+const latest=(effects,who)=>effects.filter(e=>e.connection===who).at(-1)?.packet;
+const sameState=(before,after)=>assert.equal(before.treasure,after.treasure);
+packet('one',{type:'request',code},{issuedToken:token('B')});
+packet('two',{type:'request',code},{issuedToken:token('C')});
+packet('host1',{type:'approve',seat:1});
+packet('host1',{type:'approve',seat:2});
+assert.equal(latest(packet('host1',{type:'treasure-start'},{treasureDraw:0}),'one').type,'treasure-offer');
+const cmd=(type,attempt,rest={})=>({type:'treasure-'+type,round:1,attempt,...rest});
+packet('one',cmd('join',1));packet('two',cmd('join',1));
+const target=room.treasure.answer;
+packet('one',cmd('guess',1,{candidate:target}));
+const withdrew=packet('one',cmd('leave',1));
+assert.equal(latest(withdrew,'one').type,'treasure-offer');
+assert.equal(latest(withdrew,'two').phase,'search');
+assert.equal(latest(withdrew,'two').attempt,2);
+packet('one',cmd('join',2));
+const beforeReplay=room,replayed=packet('one',cmd('leave',1));
+sameState(beforeReplay,room);
+assert.deepEqual(room.treasure.joined,[2,1]);
+assert.equal(latest(replayed,'one').type,'treasure-board','a stale leave sends only a current view');
+assert.equal(replayed.some(e=>e.connection!=='one'),false);
+packet('two',cmd('guess',2,{candidate:target}));
+const paused=stepIslandVisitRoom(room,{type:'disconnect',connection:'host1',now:++time});
+room=paused.room;
+assert.equal(latest(paused.effects,'one').type,'paused');
+assert.equal(latest(paused.effects,'two').type,'paused');
+const preResume=room;
+packet('one',cmd('confirm',2,{candidate:target}));sameState(preResume,room);
+const resumed=packet('host2',{type:'resume',code,token:token('Q')},{issuedToken:token('D')});
+assert.deepEqual(resumed.filter(e=>e.connection==='one').map(e=>e.packet.type),['view','treasure-board']);
+assert.equal(latest(resumed,'one').action,'confirm');
+assert.equal(latest(resumed,'two').action,'wait');
+assert.equal(latest(resumed,'host2').phase,'confirm');
+assert.equal(latest(packet('one',cmd('confirm',2,{candidate:target})),'two').phase,'complete');
+console.log('PASS room fences delayed leave after rejoin and restores the same treasure state to both guests after host reconnect');
+
+const {createIslandVisitBrowserAdapter}=await importBundled('src/mini-games/gakuro-island/islandVisitBrowserAdapter.ts');
+class Socket extends EventTarget{
+ readyState=1;sent=[];
+ send(text){this.sent.push(JSON.parse(text));}
+ close(){this.readyState=3;}
+ get(packet){this.dispatchEvent(new MessageEvent('message',{data:JSON.stringify(packet)}));}
+}
+const socket=new Socket();
+const adapter=createIslandVisitBrowserAdapter({createSocket:()=>socket,project:()=>null,now:()=>100,cooperativeEnabled:true});
+adapter.request(code);socket.dispatchEvent(new Event('open'));
+socket.get({type:'session',role:'guest',code,token:token('B'),expiresAt:900,maxPlayers:4});
+socket.get({type:'view',map});
+const wire={type:'treasure-board',phase:'search',round:1,attempt:1,clue:board.clue,candidates:board.candidates,action:'guess'};
+socket.get(wire);
+adapter.treasure(cmd('leave',1));
+assert.deepEqual(socket.sent.at(-1),cmd('leave',1));
+socket.get({...wire,attempt:2});
+assert.deepEqual(socket.sent.at(-1),cmd('leave',2),'retry only an existing unacknowledged withdrawal');
+socket.get({type:'treasure-offer',round:1,attempt:3});
+adapter.treasure(cmd('join',3));
+socket.get({...wire,attempt:3});
+socket.get({...wire,attempt:4});
+assert.deepEqual(socket.sent.at(-1),cmd('join',3),'expiry of a previous leave cannot override fresh consent');
+console.log('PASS browser adapter retries a deliberate withdrawal only until acknowledgement');

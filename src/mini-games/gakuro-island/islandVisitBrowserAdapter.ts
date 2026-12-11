@@ -20,6 +20,7 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
  createSocket:()=>Socket;project:()=>IslandVisitPreview|null;now?:()=>number;cooperativeEnabled?:boolean;
 }):IslandVisitPanelAdapter {
  let snapshot:IslandVisitPanelSnapshot=idle, socket:Socket|null=null, credentials:Session|null=null;
+ let pendingTreasureLeave:Readonly<{round:number;attempt:number}>|null=null;
  let guestWatch:ReturnType<typeof setTimeout>|null=null;
  const listeners=new Set<()=>void>();
  const emit=(next:IslandVisitPanelSnapshot)=>{
@@ -36,7 +37,7 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
   try{old?.close();}catch{/* already disconnected */}
  }
  function reset(phase:'idle'|'denied'|'ended'|'expired'){
-  credentials=null;disconnect();emit(phase==='idle'?idle:{phase});
+  credentials=null;pendingTreasureLeave=null;disconnect();emit(phase==='idle'?idle:{phase});
  }
  function paused(reconnect?:'connecting'|'retry'){
   if(!credentials){reset('denied');return;}
@@ -97,6 +98,14 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
      if(!msg.candidates.every(isWalkable)||!isWalkable(msg.clue.origin))return;
     }
     emit({...snapshot,treasure:msg});
+    const pending=pendingTreasureLeave;
+    if(pending){
+     if(msg.type!=='treasure-board'||msg.round!==pending.round)pendingTreasureLeave=null;
+     else if(msg.attempt>pending.attempt){
+      pendingTreasureLeave={round:msg.round,attempt:msg.attempt};
+      send({type:'treasure-leave',...pendingTreasureLeave});
+     }
+    }
    }
   }else if(msg.type==='waiting'&&credentials.role==='guest'){
    emit({phase:'waiting',expiresAt:credentials.expiresAt});
@@ -167,8 +176,12 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
    if(snapshot.phase!=='viewing'||!snapshot.treasure||!('round' in action)||!('round' in snapshot.treasure))return;
    const game=snapshot.treasure;
    if(action.round!==game.round||action.attempt!==game.attempt)return;
+   if(action.type==='treasure-leave'&&game.type==='treasure-board'){
+    pendingTreasureLeave={round:action.round,attempt:action.attempt};
+    send(action);return;
+   }
    if((action.type==='treasure-join'&&game.type==='treasure-offer')||
-     (game.type==='treasure-board'&&(action.type==='treasure-leave'||(action.type==='treasure-guess'&&game.action==='guess')||
+     (game.type==='treasure-board'&&((action.type==='treasure-guess'&&game.action==='guess')||
       (action.type==='treasure-confirm'&&game.action==='confirm'))))send(action);
   }}:{}),
   resume(){
