@@ -17,7 +17,10 @@ const state=(page,status)=>page.locator('[data-arduboy-state="'+status+'"]');
 const menu=page=>page.getByRole('button',{name:/^(ミニゲーム|Mini-games)$/}).first();
 async function open(viewport,hasTouch=false){
  const context=await browser.newContext({viewport,hasTouch,locale:'en-US',serviceWorkers:'block'});
- await context.addInitScript(()=>localStorage.setItem('pixel_spire_language_mode_v1','ENGLISH'));
+ await context.addInitScript(()=>{
+  localStorage.setItem('pixel_spire_language_mode_v1','ENGLISH');
+  localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
+ });
  const requests=[], failures=[];
  await context.route('**/*',r=>{
   let u;try{u=new URL(r.request().url());}catch{return r.continue();}
@@ -91,7 +94,10 @@ try{
  await p.getByRole('searchbox').fill('Prince of Arabia FX');
  await p.locator('[data-arduboy-game]').filter({hasText:'Prince of Arabia FX'}).first().click();
  await p.getByRole('button',{name:'▶ Play',exact:true}).click();
- await state(p,'playing').waitFor({timeout:45000});
+ try{await state(p,'playing').waitFor({timeout:45000});}catch(error){
+  console.error('FX load ended with',await p.getByRole('status').allTextContents(),desktop.failures,errors);
+  throw error;
+ }
  assert.equal(await display(p).getAttribute('sandbox'),'allow-scripts');
  await p.waitForTimeout(900);
  await actualFrame(p,'arduboy-desktop-fx-lcd.png');

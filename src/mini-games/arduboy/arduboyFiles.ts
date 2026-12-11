@@ -59,6 +59,13 @@ export async function localArduboyFiles(files:readonly File[]):Promise<PlayerFil
  return game;
 }
 async function fetchBytes(input:string, expected:'.bin'|'.hex',limit:number,signal:AbortSignal){
+ const own=new AbortController(), abort=()=>own.abort();
+ if(signal.aborted)abort();else signal.addEventListener('abort',abort,{once:true});
+ const timeout=window.setTimeout(abort,18000);
+ try{return await fetchBoundedBytes(input,expected,limit,own.signal);}
+ finally{window.clearTimeout(timeout);signal.removeEventListener('abort',abort);}
+}
+async function fetchBoundedBytes(input:string, expected:'.bin'|'.hex',limit:number,signal:AbortSignal){
  const url=new URL(input);
  if(url.origin!==cartBase||url.username||url.password||!url.pathname.startsWith('/cart/')||!url.pathname.toLowerCase().endsWith(expected)||url.search||url.hash)throw Error('source');
  const response=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});

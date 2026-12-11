@@ -110,6 +110,11 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
   }catch(error){if(shell.current){setMessage(error instanceof Error&&error.message==='fx-data-only'?'fx-data-only':'file');setState('error');}}
   finally{if(shell.current)setBusy(false);}
  }
+ function cancelFetch(){
+  pending.current?.abort();pending.current=null;setBusy(false);
+  setState(prev=>prev==='fetching'?(job?'playing':'idle'):prev);
+  setMessage('cancelled');
+ }
  function sendKey(code:KeyCode,down:boolean){if(state==='playing')channel.current?.postMessage({type:'input',code,down});}
  function pointerDown(event:PointerEvent<HTMLButtonElement>,code:KeyCode){
   if(state!=='playing')return;
@@ -132,9 +137,10 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
  }
  const error=message==='fx-data-only'?t('この.binはFXデータのみです。対応する.hexと一緒に選んでください。','This .bin contains FX data only. Select it with its matching .hex.')
   :message==='file'?t('このファイルの組み合わせ・形式は開けません。ファイルを確認してください。','These file types or combination cannot be opened.')
-  :message==='source'?t('配布元から取得できませんでした。通信を確認するか、手元のファイルを開いてください。','Source files could not be loaded. Check the connection or open a local file.')
-  :message==='engine'?t('シミュレータを起動できませんでした。初回はエンジンの取得にインターネットが必要です。','The simulator could not start. Internet access is required to get the engine.')
+  :message==='source'?t('配布元から取得できませんでした。少し待って「遊ぶ」を押すか、手元のファイルを開いてください。','Source files could not be loaded. Retry Play, or open a local file.')
+  :message==='engine'?t('シミュレータを起動できませんでした。通信を確認し、「遊ぶ」か「ファイルを開く」をもう一度選んでください。','The engine could not start. Check your connection, then retry Play or Open files.')
   :message==='cart'?t('この作品のBINを作成できませんでした。配布元・ファイル形式・FX容量を確認してください。','Could not build this title’s BIN. Check the source, format and FX capacity.')
+  :message==='cancelled'?t('取得を中止しました。','Download cancelled.')
   :message==='download'?t('フラッシュカートを保存しました。「ファイルを開く」で読み込めます。','Flashcart saved. Choose Open files to load it again.'):'';
  return <main className="arduboy-app" ref={shell} data-arduboy-simulator onKeyDown={e=>{
    if(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -169,6 +175,7 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
      <button className="arduboy-primary" type="button" disabled={busy} onClick={()=>void runGame(selected)}>{t('▶ 遊ぶ','▶ Play')}</button>
      <button type="button" disabled={busy} onClick={()=>void downloadCart(selected)}>{t('.bin を保存','Save .bin')}</button>
      <button type="button" disabled={busy} onClick={()=>input.current?.click()}>{t('ファイルを開く','Open files')}</button>
+     {busy&&pending.current&&<button type="button" onClick={cancelFetch}>{t('中止','Cancel')}</button>}
      <input ref={input} type="file" accept=".bin,.hex,.arduboy" multiple hidden onChange={e=>void openFiles(e)} data-arduboy-input/>
     </div>
     <div className="arduboy-display" data-arduboy-state={state}>
