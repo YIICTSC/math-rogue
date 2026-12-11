@@ -9,6 +9,7 @@ import {SCARVES} from './islandTailorData';
 import {makeIslandWaterfall} from './islandWaterfall3d';
 import {createIslandSeasonalPickupView} from './islandSeasonalPickupVisual3d';
 import {createIslandDesignFlag3d,islandDesignFlagAnchor} from './islandDesignFlagVisual';
+import {ISLAND_FISHING_CAST_DURATION} from '../../three/protagonistFishingAnimation';
 import {ProtagonistModel} from '../../three/protagonistModel';
 import {ISLAND_PROTAGONIST_SCALE,islandAppearanceScale,islandScarfHeight,islandAvatar,type IslandAvatar} from './islandHeroes';
 import * as T from 'three';
@@ -183,6 +184,11 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const salon=createSalonMesh();scene.add(salon.root);
   const outfit=createClothesMesh();scene.add(outfit.root);
   const fishing=new T.Group();
+  const rod=new T.Mesh(own(new T.CylinderGeometry(.012,.043,1,7).translate(0,.42,0)),paint(new T.MeshBasicMaterial({color:'#d6a35c'})));
+  const rodGrip=new T.Mesh(own(new T.CylinderGeometry(.047,.049,.17,7)),paint(new T.MeshBasicMaterial({color:'#583730'})));
+  rod.add(rodGrip);rod.visible=false;fishing.add(rod);
+  const rodHand=new T.Vector3(),rodDirection=new T.Vector3(),rodTip=new T.Vector3(),rodUp=new T.Vector3(0,1,0);
+  let fishingPose:{x:number;z:number;at:number;avatar:IslandAvatar}|undefined;
   const bobber=new T.Mesh(own(new T.SphereGeometry(.112,10,7)),paint(new T.MeshBasicMaterial({color:'#ef6857'})));
   bobber.scale.y=1.3;
   const bobberCap=new T.Mesh(own(new T.SphereGeometry(.076,8,6)),paint(new T.MeshBasicMaterial({color:'#fff6db'})));
@@ -653,11 +659,18 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       reward.style.transform='translate3d('+((vector.x+1)*viewW/2).toFixed(1)+'px,'+((1-vector.y)*viewH/2).toFixed(1)+'px,0)';
       reward.style.visibility=Math.abs(vector.x)>.96||Math.abs(vector.y)>.91?'hidden':'visible';
     }
-    const work=fieldWork?.(now,!showHero||Boolean(ocean||player.walking||props.quietBackdrop||reducedMotion?.matches));
+    const floating=props.fishingFloat;
+    const animatedFishing=Boolean(floating&&showHero&&!ocean&&!player.walking&&!props.quietBackdrop&&!reducedMotion?.matches);
+    if(animatedFishing&&floating){
+      if(!fishingPose||fishingPose.x!==floating.x||fishingPose.z!==floating.z||fishingPose.avatar!==selected){
+        fishingPose={x:floating.x,z:floating.z,at:now,avatar:selected};
+      }
+    }else fishingPose=undefined;
+    const work=fieldWork?.(now,!showHero||Boolean(ocean||player.walking||props.quietBackdrop||reducedMotion?.matches||fishingPose));
     if(showHero){
       hero.root.position.set(player.x,(player.groundY??0)-(ocean ? .41 : 0),player.z);
       hero.root.rotation.y=player.heading;
-      hero.update(dt,work?'Mine':player.walking?'Walk':'Idle',false,work);
+      hero.update(dt,fishingPose?'FishingCast':work?'Mine':player.walking?'Walk':'Idle',false,fishingPose?.at??work);
     }
     if(work){
       if(host.dataset.islandHeroFieldMotion!==String(work))host.dataset.islandHeroFieldMotion=String(work);
@@ -708,14 +721,32 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       if(bug.userData.color!==color){bugColor.color.set(color);bug.userData.color=color;}
       leftWing.visible=rightWing.visible=winged;leftWing.rotation.z=.62*Math.sin(clock*13);rightWing.rotation.z=-leftWing.rotation.z;
     }
-    const floating=props.fishingFloat;fishing.visible=Boolean(floating);
+    fishing.visible=Boolean(floating);
+    rod.visible=false;
+    let fishingPoseLabel:'casting'|'waiting'|undefined;
     if(floating){
       const {x,z,biting}=floating,h=biting?-.17+Math.sin(clock*21)*.036:-.039+Math.sin(clock*6)*.024;
       bobber.position.set(x,h,z);
       ripple.visible=biting;ripple.position.set(x,-.115,z);ripple.scale.setScalar(.91+Math.sin(clock*16)*.16);
-      linePoints.setXYZ(0,player.x,player.mesh.position.y+.61,player.z);
-      linePoints.setXYZ(1,(x+player.x)/2,.28,(z+player.z)/2);linePoints.setXYZ(2,x,h+.035,z);linePoints.needsUpdate=true;
+      const castTime=fishingPose?hero.fishingHandWorld(rodHand):undefined;
+      if(castTime!==undefined){
+        // Aim toward the existing real bobber without rotating the avatar or altering input.
+        const pitch=castTime<.18?T.MathUtils.lerp(.85,2.2,castTime/.18)
+          :castTime<.33?T.MathUtils.lerp(2.2,.37,(castTime-.18)/.15)
+          :T.MathUtils.lerp(.37,.62,T.MathUtils.clamp((castTime-.33)/.27,0,1));
+        rodDirection.set(x-rodHand.x,0,z-rodHand.z);
+        if(rodDirection.lengthSq()<.0001)rodDirection.set(Math.sin(player.heading),0,Math.cos(player.heading));
+        rodDirection.normalize().multiplyScalar(Math.cos(pitch));rodDirection.y=Math.sin(pitch);
+        rod.position.copy(rodHand);rod.quaternion.setFromUnitVectors(rodUp,rodDirection);rod.visible=true;
+        rodTip.copy(rodHand).addScaledVector(rodDirection,.92);
+        fishingPoseLabel=castTime>=ISLAND_FISHING_CAST_DURATION?'waiting':'casting';
+      }else rodTip.set(player.x,player.mesh.position.y+.61,player.z);
+      linePoints.setXYZ(0,rodTip.x,rodTip.y,rodTip.z);
+      linePoints.setXYZ(1,(x+rodTip.x)/2,.28,(z+rodTip.z)/2);linePoints.setXYZ(2,x,h+.035,z);linePoints.needsUpdate=true;
     }
+    if(fishingPoseLabel){
+      if(host.dataset.islandHeroFishingPose!==fishingPoseLabel)host.dataset.islandHeroFishingPose=fishingPoseLabel;
+    }else if(host.dataset.islandHeroFishingPose)delete host.dataset.islandHeroFishingPose;
     const active=new Set<string>();
     for(const resident of props.residents){
       active.add(resident.id);
@@ -796,7 +827,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   return ()=> {
     if(disposed)return;
     disposed=true;cancelAnimationFrame(frame);observation?.disconnect();window.removeEventListener('resize',resize);
-    fieldWork?.(performance.now(),true);delete host.dataset.islandHeroFieldMotion;
+    fieldWork?.(performance.now(),true);delete host.dataset.islandHeroFieldMotion;delete host.dataset.islandHeroFishingPose;
     document.removeEventListener('visibilitychange',lodgeVisibility);lodgeVisual?.dispose();lodgeVisual=undefined;lodgeLayer?.removeFromParent();lodgeLayer=undefined;hideLodge();
     renderer.domElement.removeEventListener('pointerdown',pointerDown);
     renderer.domElement.removeEventListener('pointerup',pointerUp);
