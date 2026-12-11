@@ -65,7 +65,7 @@ const walkCss=`
 [data-island-visit-guest-pad]{display:grid;grid-template-columns:repeat(4,48px);justify-content:center;gap:6px;margin-top:6px;touch-action:none}
 [data-island-visit-guest-direction]{touch-action:none;user-select:none;-webkit-touch-callout:none}
 [data-island-visit-guest-controls] svg{width:100%;height:clamp(100px,37dvh,420px);display:block;background:#e6f1e5;border-radius:10px}
-[data-island-visit-guest-footer]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+[data-island-visit-guest-bar],[data-island-visit-guest-footer]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 @media (orientation:landscape) and (max-height:480px){
  [data-island-visit-guest-walk]{padding:7px!important;gap:4px!important}
  [data-island-visit-guest-controls]{display:grid;grid-template-columns:minmax(0,1fr) 102px;align-items:center;gap:7px}
@@ -160,7 +160,10 @@ function Walk({lang,map,onLeave,onBackToMap,startAt}:
   if(!e.repeat){stop();onBackToMap(point);}
  }}>
   <style>{walkCss}</style>
-  <h4 id={title} style={{margin:0}}>{tr(lang,'地形を散策','Walk the terrain','ちけいを さんさく')}</h4>
+  <div data-island-visit-guest-bar>
+   <h4 id={title} style={{margin:0}}>{tr(lang,'地形を散策','Walk the terrain','ちけいを さんさく')}</h4>
+   {onBackToMap&&<button type="button" onClick={()=>{stop();onBackToMap(point);}} style={{...button,fontSize:'1rem'}}>{tr(lang,'地形図に戻る','Back to terrain map','ちけいずに もどる')}</button>}
+  </div>
   <p id={help} style={{margin:0}}>{tr(lang,'見るだけの散策です。WASD・矢印キー・画面の矢印で移動。島には何も保存しません。','Look around with WASD, arrow keys, or the on-screen arrows. No changes are saved.','みるだけの さんさくだよ。キーか がめんの やじるしで あるこう。しまには ほぞん しないよ。')}</p>
   <div tabIndex={0} ref={focus} role="group" aria-label={tr(lang,'散策の操作','Walking controls','さんさくの そうさ')} aria-describedby={help} data-island-visit-guest-controls
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))stop();}}
@@ -192,7 +195,6 @@ function Walk({lang,map,onLeave,onBackToMap,startAt}:
    {point&&tag?tr(lang,`現在地：${labels[tag][lang]}（${point.x+1}, ${point.z+1}）`,`You are here: ${labels[tag][lang]} (${point.x+1}, ${point.z+1})`,`いま いる ばしょ：${labels[tag][lang]}（${point.x+1}, ${point.z+1}）`)
     :tr(lang,'歩ける場所はありません。地形図は見ることができます。','There is no walkable land. You can still look at the map.','あるける ばしょは ないよ。ちけいずは みられるよ。')}
   </p>
-  {onBackToMap&&<button type="button" onClick={()=>{stop();onBackToMap(point);}} style={{...button,fontSize:'1rem'}}>{tr(lang,'地形図に戻る','Back to terrain map','ちけいずに もどる')}</button>}
   <button type="button" onClick={onLeave} style={{...button,justifySelf:'end',fontSize:'1rem'}}>{tr(lang,'見学をやめる','Leave visit','けんがくを やめる')}</button>
   </div>
  </section>;

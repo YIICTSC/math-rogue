@@ -143,6 +143,10 @@ try{
  const startWalk=guest.panel.locator('[data-island-visit-start-walk]');
  const backToMap=guest.button('Back to terrain map',walk);
  assert.equal(await backToMap.count(),1,'the walking screen must offer a return to the map without leaving the visit');
+ assert(await backToMap.evaluate(el=>{
+  const r=el.getBoundingClientRect(),top=el.closest('dialog').getBoundingClientRect().top;
+  return r.height>=44&&r.top>=top&&r.bottom<=innerHeight&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;
+ }),'the map return is already visible and tappable without scrolling on a phone');
  const visitedTile=await pos.getAttribute('data-island-visit-guest-position');
  assert.notEqual(visitedTile,startPos);
  const visitSocketCount=await guest.page.evaluate(()=>window.localVisitTransportCount());
