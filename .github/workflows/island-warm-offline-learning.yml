@@ -1,0 +1,49 @@
+name: Island same-origin production offline learning check
+on:
+  push:
+    branches: [codex/island-warm-offline-learning-qa]
+    paths: ['.github/workflows/island-warm-offline-learning.yml']
+permissions:
+  contents: read
+jobs:
+  warm-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 34
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+      QA_OUTPUT: /tmp/island-warm-offline
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD~2)" = "b51eebe049a66bdfb0f0107459bcf78c6ce1a68a"
+          test "$(git diff --name-only HEAD~2 HEAD | wc -l)" -eq 2
+          git diff --quiet HEAD~2 HEAD -- src public server vite.config.ts index.html index.tsx package.json pnpm-lock.yaml
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Ordinary Web production Pages build (only local web server at runtime)
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+        run: pnpm run build
+      - name: Actual local production SW and offline arithmetic through Island
+        run: node scripts/fixtures/island-warm-offline/verify-island-offline-learning.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-warm-offline-results
+          path: |
+            /tmp/island-warm-offline/results.json
+            /tmp/island-warm-offline/*.png
+          if-no-files-found: ignore
