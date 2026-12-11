@@ -48,6 +48,7 @@ try{
     const s=Reflect.construct(target,args,newTarget);created.push(s);return s;
    }});
    window.endLocalVisitTransport=()=>created.at(-1)?.close();
+   window.localVisitTransportCount=()=>created.length;
   });
   const page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
   await page.clock.setFixedTime(at);
@@ -144,6 +145,7 @@ try{
  assert.equal(await backToMap.count(),1,'the walking screen must offer a return to the map without leaving the visit');
  const visitedTile=await pos.getAttribute('data-island-visit-guest-position');
  assert.notEqual(visitedTile,startPos);
+ const visitSocketCount=await guest.page.evaluate(()=>window.localVisitTransportCount());
  await guest.click(backToMap);await walk.waitFor({state:'detached'});
  await guest.phase('viewing');await startWalk.waitFor();
  await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-start-walk'));
@@ -158,6 +160,7 @@ try{
  await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-start-walk'));
  await status.filter({hasText:'承認待ち：0人。承認済み：2人。'}).waitFor();
  await another.phase('viewing');
+ assert.equal(await guest.page.evaluate(()=>window.localVisitTransportCount()),visitSocketCount,'map/walk navigation never creates another connection');
  assert.deepEqual(await another.panel.locator('[data-island-visit-map] svg path').evaluateAll(paths=>paths.map(p=>[p.getAttribute('d'),p.getAttribute('fill')])),confirmedShape);
  await another.click(another.button('Leave visit',another.panel));await another.phase('idle');
  await status.filter({hasText:'承認待ち：0人。承認済み：1人。'}).waitFor();
