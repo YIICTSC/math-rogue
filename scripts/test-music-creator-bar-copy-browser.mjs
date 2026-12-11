@@ -40,13 +40,15 @@ try {
   const octave=page.getByLabel('置く音の高さ',{exact:true});
   await duration.selectOption('4');
   await octave.selectOption('1');
-  await button('ド 1:2').click();
+  await button('ド 1:2 · オクターブ +1').click();
   await octave.selectOption('0');
   await button('ラ 1:15').click();
   await copy();
   await selectTrack('鍵盤',2);
   await paste();
-  assert.equal(await button('ド 2:2').getAttribute('aria-pressed'),'true');
+  await octave.selectOption('1');
+  assert.equal(await button('ド 2:2 · オクターブ +1').getAttribute('aria-pressed'),'true');
+  await octave.selectOption('0');
   assert.equal(await button('ラ 2:15').getAttribute('aria-pressed'),'true');
   await page.waitForFunction(async()=>{
     const {loadDraft}=await import('/src/music-creator/library.ts');
@@ -71,7 +73,9 @@ try {
   await paste();
   await button('貼り付ける').click();
   assert.equal(await button('ファ 3:4').getAttribute('aria-pressed'),'false');
-  assert.equal(await button('ド 3:2').getAttribute('aria-pressed'),'true');
+  await octave.selectOption('1');
+  assert.equal(await button('ド 3:2 · オクターブ +1').getAttribute('aria-pressed'),'true');
+  await octave.selectOption('0');
 
   await panel('トラック').click();
   await page.getByLabel('追加する楽器',{exact:true}).selectOption('acoustic-kit');

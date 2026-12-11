@@ -7,3 +7,14 @@ export const MIN_NOTE_LENGTH=.25;
 export const MAX_NOTE_LENGTH=16;
 export const quantizeNoteLength=(n:number)=>Number.isFinite(n)
   ? Math.max(MIN_NOTE_LENGTH,Math.min(MAX_NOTE_LENGTH,Math.round(n*4)/4)) : 1;
+
+export const MIN_EDITOR_OCTAVE=-5, MAX_EDITOR_OCTAVE=5;
+export const EDITOR_OCTAVES=Object.freeze(Array.from({length:MAX_EDITOR_OCTAVE-MIN_EDITOR_OCTAVE+1},(_,i)=>i+MIN_EDITOR_OCTAVE));
+export const noteOctaveValue=(value?:number)=>value!==undefined&&Number.isFinite(value)
+  ? Math.max(MIN_EDITOR_OCTAVE,Math.min(MAX_EDITOR_OCTAVE,Math.trunc(value))) : 0;
+export const noteMatches=(note:{step:number;pitch:number;octave?:number},step:number,pitch:number,octave=0)=>
+  note.step===step&&note.pitch===pitch&&noteOctaveValue(note.octave)===noteOctaveValue(octave);
+export const noteSlotKey=(note:{step:number;pitch:number;octave?:number})=>{
+  const octave=noteOctaveValue(note.octave);
+  return note.step+':'+note.pitch+(octave?':'+octave:'');
+};

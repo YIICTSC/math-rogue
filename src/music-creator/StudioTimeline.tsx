@@ -1,10 +1,10 @@
 import React, {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {AudioWaveform, Bell, Drum, Guitar, Mic, Piano, Radio, VolumeX, Headphones, Plus} from 'lucide-react';
 import {buildMeterTimeline,locateMeterStep} from './meter';
-import {stepSeconds, type Instrument, type MusicProject} from './project';
+import {stepSeconds, type Instrument, type MusicProject, type Track} from './project';
 
 import TrackQuickMixer, {type MixControl,type TrackMixEdit} from './TrackQuickMixer';
-import {PITCH_SEMITONES} from './noteGrid';
+import {noteOctaveValue,noteSlotKey,PITCH_SEMITONES} from './noteGrid';
 import {instrumentFamily,isDrumInstrument} from './instrumentVoices';
 export const instrumentIcons = {keys:Piano, mallets:Bell, strings:Guitar, bass:Guitar, winds:Radio, synth:AudioWaveform, drums:Drum, recording:Mic};
 type Copy = (ja: string, en: string, hi: string) => string;
@@ -61,6 +61,13 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
     </div>
     {project.tracks.map((track,i)=>{
       const family=instrumentFamily(track.instrument), Icon=instrumentIcons[family];
+      const drums=isDrumInstrument(track.instrument);
+      const noteHeight=(note:Track['notes'][number])=>(PITCH_SEMITONES[note.pitch]??0)+12*noteOctaveValue(note.octave);
+      let low=0,high=12;
+      if(!drums)for(const note of track.notes){
+        if(note.step<0||note.step>=timing.totalSteps)continue;
+        const pitch=noteHeight(note);low=Math.min(low,pitch);high=Math.max(high,pitch);
+      }
       const scheduledNotes=new Map<number,typeof track.notes>();
       for(const note of track.notes) {
         const index=locateMeterStep(timing,note.step)?.bar;
@@ -90,8 +97,8 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
               return <button type="button" className={notes?'ms-note-region':undefined} key={index} disabled={working}
                 aria-label={L(`${track.name} · 小節 ${index+1}`,`${track.name} · bar ${index+1}`,`${track.name} · しょうせつ ${index+1}`)}
                 onClick={()=>chooseTrack(track.id,index)}>
-                {notes ? <span aria-hidden="true" className="ms-mini-notes">{notes.map(note=><i key={note.step+':'+note.pitch}
-                  style={{left:`${100*(note.step-measure.startStep)/size}%`,bottom:`${(isDrumInstrument(track.instrument)?note.pitch*10:(PITCH_SEMITONES[note.pitch]??0)*5.83)}%`,width:`${Math.min(24,100*(note.length??1)/size)}%`}}/>)}</span>
+                {notes ? <span aria-hidden="true" className="ms-mini-notes">{notes.map(note=><i key={noteSlotKey(note)} data-mini-note={noteSlotKey(note)}
+                  style={{left:`${100*(note.step-measure.startStep)/size}%`,bottom:`${(drums?note.pitch*10:70*(noteHeight(note)-low)/(high-low))}%`,width:`${Math.min(24,100*(note.length??1)/size)}%`}}/>)}</span>
                 : track.id===trackId&&index===bar ? <Plus size={12} aria-hidden="true"/>:null}
               </button>;
             })}

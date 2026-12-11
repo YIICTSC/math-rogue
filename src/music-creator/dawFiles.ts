@@ -1,7 +1,7 @@
-import {PITCH_SEMITONES,quantizeNoteLength} from './noteGrid';
+import {quantizeNoteLength} from './noteGrid';
 import {recordedInstrumentProgram} from './recordedInstrumentSettings';
 import {drumMidiNote} from './recordedDrums';
-import {isDrumInstrument,instrumentFamily,instrumentRootMidi} from './instrumentVoices';
+import {editorNoteMidi,isDrumInstrument,instrumentFamily} from './instrumentVoices';
 import {audibleTracks, stepSeconds, MAX_BARS, type MusicProject, type Track} from './project';
 import {buildMeterTimeline} from './meter';
 
@@ -20,17 +20,16 @@ const chunk=(id:string,bytes:number[])=>[...str(id),...uint(bytes.length),...byt
 const programs={keys:0,mallets:11,strings:25,bass:33,winds:73,synth:81,drums:0,recording:0} as const;
 export function hasMidiMaterial(project:MusicProject){
   const {totalSteps}=buildMeterTimeline(project);
-  return audibleTracks(project.tracks).some(t=>t.instrument!=='recording'&&t.notes.some(n=>Number.isInteger(n.step)&&n.step>=0&&n.step<totalSteps));
+  return audibleTracks(project.tracks).some(t=>t.instrument!=='recording'&&t.notes.some(n=>Number.isInteger(n.step)&&n.step>=0&&n.step<totalSteps&&noteNumber(t,n.pitch,n.octave??0)!==undefined));
 }
 function noteNumber(track:Track,pitch:number,octave:number){
   if(isDrumInstrument(track.instrument))return drumMidiNote(track.instrument,pitch);
-  const base=instrumentRootMidi(track.instrument);
-  return PITCH_SEMITONES[pitch]===undefined ? undefined : safe(base+PITCH_SEMITONES[pitch]+12*octave,0,127);
+  return editorNoteMidi(track.instrument,pitch,octave);
 }
 export function exportMidiData(project:MusicProject) {
   const timeline=buildMeterTimeline(project);
   const {totalSteps}=timeline;
-  const valid=audibleTracks(project.tracks).filter(t=>t.instrument!=='recording'&&t.notes.some(n=>Number.isInteger(n.step)&&n.step>=0&&n.step<totalSteps));
+  const valid=audibleTracks(project.tracks).filter(t=>t.instrument!=='recording'&&t.notes.some(n=>Number.isInteger(n.step)&&n.step>=0&&n.step<totalSteps&&noteNumber(t,n.pitch,n.octave??0)!==undefined));
   const tempo=Math.round(60_000_000/safe(project.bpm,60,180));
   const songName=str(project.name.slice(0,80));
   const conductor=[0,255,3,...vlq(songName.length),...songName,

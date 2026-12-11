@@ -1,7 +1,7 @@
-import {PITCH_SEMITONES} from './noteGrid';
+import {noteOctaveValue} from './noteGrid';
 import {loadRecordedSample,playRecordedSample,recordedVoice} from './recordedSamplePlayer';
 import {drumPitchCount} from './recordedDrums';
-import {isDrumInstrument,renderBuiltInVoice} from './instrumentVoices';
+import {editorNoteMidi,isDrumInstrument,renderBuiltInVoice} from './instrumentVoices';
 import {audibleTracks, stepSeconds, type MusicProject, type Note, type Track} from './project';
 import {buildMeterTimeline} from './meter';
 import {connectRecordingEffects, hasRecordingEffects} from './recordingEffects';
@@ -20,13 +20,18 @@ export class StudioOfflineRenderLimitError extends Error {
 }
 export function scheduleSequenceNote(ctx: BaseAudioContext, track: Track, out: AudioNode, note: Note, at: number, step: number, end: number) {
   if(isDrumInstrument(track.instrument)&&(!Number.isInteger(note.pitch)||note.pitch<0||note.pitch>=drumPitchCount(track.instrument)))return;
-  const recorded=recordedVoice(track.instrument,note.pitch);
+  const isDrum=isDrumInstrument(track.instrument);
+  const midi=isDrum?undefined:editorNoteMidi(track.instrument,note.pitch,note.octave);
+  const hz=midi===undefined?undefined:440*2**((midi-69)/12);
+  if(!isDrum&&(hz===undefined||hz>=ctx.sampleRate/2))return;
+  note={...note,octave:isDrum?0:noteOctaveValue(note.octave)};
+  const recorded=recordedVoice(track.instrument,note.pitch,note.octave);
   if(recorded){
     if(!playRecordedSample(ctx,out,recorded,note,at,step,end))void loadRecordedSample(ctx,recorded.path).catch(()=>{});
     return;
   }
   if (renderBuiltInVoice(ctx, out, track.instrument, note, at, step, end)) return;
-  const {pitch, length: held = 1, velocity = 1, octave = 0} = note;
+  const {pitch, length: held = 1, velocity = 1} = note;
   const amp = ctx.createGain();
   const instrument = track.instrument;
   const length = Math.min(end - at, instrument === 'drums' ? [0.19, 0.14, 0.06, 0.12][pitch] || 0.10 : step * held * (instrument === 'bell' ? 1.4 : 0.96));
@@ -61,8 +66,9 @@ export function scheduleSequenceNote(ctx: BaseAudioContext, track: Track, out: A
     osc.frequency.setValueAtTime(146, at);
     osc.frequency.exponentialRampToValueAtTime(44, at + length);
   } else {
-    const midi = (instrument === 'bass' ? 36 : instrument === 'bell' ? 72 : 60) + (PITCH_SEMITONES[pitch] ?? 0) + octave * 12;
-    osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+    // Acoustic sample banks use this light oscillator for extreme pitches,
+    // retaining the instrument's actual note rather than clamping or detuning.
+    osc.frequency.value = hz!;
     osc.type = instrument === 'keys' ? 'triangle' : 'sine';
   }
   osc.connect(amp);
@@ -81,7 +87,7 @@ export function scheduleSequenceNote(ctx: BaseAudioContext, track: Track, out: A
 export async function prepareRecordedProject(ctx:BaseAudioContext,project:MusicProject){
   const paths=new Set<string>();
   for(const track of project.tracks)for(const note of track.notes){
-    const sample=recordedVoice(track.instrument,note.pitch);
+    const sample=recordedVoice(track.instrument,note.pitch,note.octave);
     if(sample)paths.add(sample.path);
   }
   await Promise.all([...paths].map(path=>loadRecordedSample(ctx,path)));
@@ -91,8 +97,8 @@ export function auditionNote(ctx: AudioContext, track: Track, note: Note, bpm: n
   const gain = ctx.createGain();
   gain.gain.value = Math.max(.55, track.gain);
   gain.connect(ctx.destination);
-  scheduleSequenceNote(ctx, track, gain, note, start, Math.min(stepSeconds(bpm), 0.18), start + (recordedVoice(track.instrument,note.pitch)?2.55:0.8));
-  window.setTimeout(() => gain.disconnect(), recordedVoice(track.instrument,note.pitch)?2700:950);
+  scheduleSequenceNote(ctx, track, gain, note, start, Math.min(stepSeconds(bpm), 0.18), start + (recordedVoice(track.instrument,note.pitch,note.octave)?2.55:0.8));
+  window.setTimeout(() => gain.disconnect(), recordedVoice(track.instrument,note.pitch,note.octave)?2700:950);
 }
 export async function renderProject(project: MusicProject, fromBar = 0, toBar = project.bars,
   options: {masterCompression?: boolean; trackMix?: boolean; sampleRate?: number} = {}): Promise<AudioBuffer> {

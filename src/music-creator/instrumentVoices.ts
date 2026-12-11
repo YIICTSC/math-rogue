@@ -1,4 +1,4 @@
-import {PITCH_SEMITONES} from './noteGrid';
+import {noteOctaveValue,PITCH_SEMITONES} from './noteGrid';
 import {ACOUSTIC_INSTRUMENT_SAMPLES,type AcousticInstrumentId} from './acousticInstrumentSamples';
 import {recordedInstrumentBase} from './recordedInstrumentSettings';
 // Built-in, original Web Audio voices. Stable IDs are part of the song format.
@@ -150,6 +150,12 @@ export function instrumentRootMidi(name: Instrument) {
   if(name==='bass')return 36;
   if(name==='bell')return 72;
   return 60+((presets as Partial<Record<Instrument,Voice>>)[name]?.transpose??0);
+}
+/** No folding or clamping to another pitch when the requested key is outside MIDI's address space. */
+export function editorNoteMidi(instrument:Instrument,pitch:number,octave?:number){
+  const semitone=PITCH_SEMITONES[pitch];if(semitone===undefined)return undefined;
+  const midi=instrumentRootMidi(instrument)+semitone+12*noteOctaveValue(octave);
+  return midi>=0&&midi<=127?midi:undefined;
 }
 const caches = new WeakMap<BaseAudioContext,{waves:Map<string,PeriodicWave>;noise:AudioBuffer}>();
 function wave(ctx:BaseAudioContext,name:string,partials:readonly number[]) {

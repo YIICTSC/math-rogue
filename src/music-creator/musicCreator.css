@@ -385,3 +385,12 @@
 .music-studio .ms-meter-bars { display:flex; gap:5px; min-width:0; overflow-x:auto; padding:2px; }
 .music-studio .ms-meter-bars button { min-width:34px; flex:none; }
 .music-studio .ms-meter-bars button[aria-pressed=true] { color:var(--ms-active); border-color:var(--ms-active); }
+
+.music-studio [data-pitch-rail] { touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none; }
+.music-studio .ms-pitch-rail-head { display:grid;place-items:center;position:sticky;left:0;z-index:3;background:#314c75;color:#edf5ff;font-size:11px;font-weight:700;border-radius:4px;white-space:nowrap; }
+.music-studio .ms-pitch-rail-head:focus-visible { outline:2px solid #8de0ff;outline-offset:-2px; }
+.music-studio .ms-octave-controls { display:flex;align-items:center;gap:5px;justify-content:center; }
+.music-studio .ms-note-controls .ms-octave-controls button { min-width:36px;min-height:34px;padding:2px 7px; }
+.music-studio .ms-octave-controls output { min-width:25px;text-align:center;color:#b7dcff;font-weight:800;font-variant-numeric:tabular-nums; }
+.music-studio .ms-octave-range { color:#ffc891;font-size:11px; }
+.music-studio .ms-grid [data-pitch-unavailable]:not([aria-pressed=true]) { opacity:.37;background:#202633; }

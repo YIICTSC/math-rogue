@@ -1,4 +1,4 @@
-import {PITCH_SEMITONES} from './noteGrid';
+import {noteOctaveValue,PITCH_SEMITONES} from './noteGrid';
 import {ACOUSTIC_INSTRUMENT_SAMPLES,type AcousticInstrumentId} from './acousticInstrumentSamples';
 import {recordedInstrumentBase} from './recordedInstrumentSettings';
 import {drumSamplePath} from './recordedDrums';
@@ -26,12 +26,18 @@ export function loadRecordedSample(ctx:BaseAudioContext,path:string):Promise<Aud
  return promise;
 }
 
-export function recordedVoice(instrument:string,pitch:number):SampleVoice|undefined {
+const sampleRateFor=(base:number,root:number,pitch:number,octave?:number)=>
+  2**((base+(PITCH_SEMITONES[pitch]??0)+noteOctaveValue(octave)*12-root)/12);
+export function recordedVoice(instrument:string,pitch:number,octave?:number):SampleVoice|undefined {
  const path=drumSamplePath(instrument,pitch);
  if(path)return {path};
  if(Object.hasOwn(ACOUSTIC_INSTRUMENT_SAMPLES,instrument)){
   const sample=ACOUSTIC_INSTRUMENT_SAMPLES[instrument as AcousticInstrumentId];
-  return {path:sample.path,rootMidi:sample.rootMidi,baseMidi:recordedInstrumentBase(instrument),level:.49};
+  const baseMidi=recordedInstrumentBase(instrument),rate=sampleRateFor(baseMidi??60,sample.rootMidi,pitch,octave);
+  // One natural recording is not a full keyboard bank. Very fast/slow
+  // extrapolation turns the recording into clicks or huge release tails.
+  if(rate<.125||rate>8)return undefined;
+  return {path:sample.path,rootMidi:sample.rootMidi,baseMidi,level:.49};
  }
  return undefined;
 }
@@ -39,7 +45,7 @@ export function recordedVoice(instrument:string,pitch:number):SampleVoice|undefi
 export function playRecordedSample(ctx:BaseAudioContext,out:AudioNode,voice:SampleVoice,note:{pitch:number;length?:number;velocity?:number;octave?:number},at:number,step:number,end:number){
  const data=banks.get(ctx)?.get(voice.path);if(!data)return false;
  const {rootMidi,baseMidi,level}=voice;
- const rate=rootMidi===undefined?1:2**(((baseMidi??60)+(PITCH_SEMITONES[note.pitch]??0)+(note.octave??0)*12-rootMidi)/12);
+ const rate=rootMidi===undefined?1:sampleRateFor(baseMidi??60,rootMidi,note.pitch,note.octave);
  const length=Math.min(end-at,data.duration/rate,rootMidi===undefined?Infinity:Math.max(.07,(note.length??1)*step+.10));
  if(length<.004)return true;
  const gain=ctx.createGain(),src=ctx.createBufferSource();

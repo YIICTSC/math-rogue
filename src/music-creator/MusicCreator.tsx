@@ -8,7 +8,7 @@ import MeterSettings from './MeterSettings';
 import {buildMeterTimeline,locateMeterStep,normalizeMeter,type Meter} from './meter';
 import BarBlockMenu from './BarBlockMenu';
 import {copyBarBlock, planBarPaste, type BarBlock} from './barClipboard';
-import {INSTRUMENT_FAMILIES, instrumentFamily, instrumentName, isDrumInstrument} from './instrumentVoices';
+import {editorNoteMidi, INSTRUMENT_FAMILIES, instrumentFamily, instrumentName, isDrumInstrument} from './instrumentVoices';
 import type {LanguageMode} from '../types';
 import {audioService} from '../services/audioService';
 import {auditionNote, prepareRecordedProject, renderProject, StudioOfflineRenderLimitError, toWav} from './audio';
@@ -25,6 +25,7 @@ import {connectRecordingEffects} from './recordingEffects';
 import * as library from './library';
 import {INSTRUMENTS, MAX_BARS, MAX_PROJECTS, MAX_TRACKS, PITCHES, SCENES, hasMaterial, makeProject,
   makeTrack, newId, stepSeconds, toggleNote, type Note, type Clip, type Instrument, type MusicProject, type Scene, type Track} from './project';
+import {EDITOR_OCTAVES,MAX_EDITOR_OCTAVE,MIN_EDITOR_OCTAVE,noteMatches,noteOctaveValue} from './noteGrid';
 import {useHorizontalPinch} from './useHorizontalPinch';
 import NoteLengthOverlay, {lengthNoteKey, type LengthGesture} from './NoteLengthOverlay';
 import {MAX_NOTE_LENGTH, MIN_NOTE_LENGTH, quantizeNoteLength} from './project';
@@ -79,6 +80,9 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   const [pendingPaste,setPendingPaste]=useState<{trackId:string;bar:number;block:BarBlock;replaceCount:number;crossing:boolean}|null>(null);
   const [noteLength, setNoteLength] = useState(1);
   const [noteOctave, setNoteOctave] = useState(0);
+  const octaveDrag=useRef<{pointerId:number;y:number;start:number}|null>(null);
+  const octaveText=noteOctave>0?'+'+noteOctave:String(noteOctave);
+  const octaveDescription=L('オクターブ '+octaveText,'Octave '+octaveText,'オクターブ '+octaveText);
   const [noteVelocity, setNoteVelocity] = useState(0.85);
   const [scene, setScene] = useState<Scene>('menu');
   const [message, setMessage] = useState('');
@@ -105,7 +109,35 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   const [lengthDraft,setLengthDraft]=useState<{key:string;length:number;layout:string}|null>(null);
   const lengthGesture=useRef<LengthGesture|null>(null);
   const cancelLength=()=>{lengthGesture.current=null;setLengthDraft(null);};
-  const gridZoom=useHorizontalPinch({cellSelector:'[data-note-cell]',onMultiTouch:cancelLength,shouldPan:target=>!(target instanceof Element&&target.closest('.ms-note-end'))});
+  const changeEditorOctave=(next:number)=>{
+    cancelLength();setNoteOctave(noteOctaveValue(next));
+  };
+  const octaveKey=(e:React.KeyboardEvent<HTMLSpanElement>)=>{
+    const next=e.key==='ArrowUp'||e.key==='ArrowRight'?noteOctave+1:e.key==='ArrowDown'||e.key==='ArrowLeft'?noteOctave-1:
+      e.key==='Home'?MIN_EDITOR_OCTAVE:e.key==='End'?MAX_EDITOR_OCTAVE:null;
+    if(next===null)return;
+    e.preventDefault();e.stopPropagation();changeEditorOctave(next);
+  };
+  const octaveRail:React.HTMLAttributes<HTMLSpanElement>={
+    onPointerDown:e=>{
+      if(e.button!==0||!e.isPrimary||octaveDrag.current)return;
+      e.stopPropagation();e.currentTarget.setPointerCapture(e.pointerId);
+      octaveDrag.current={pointerId:e.pointerId,y:e.clientY,start:noteOctave};
+    },
+    onPointerMove:e=>{
+      const drag=octaveDrag.current;
+      if(!drag||drag.pointerId!==e.pointerId)return;
+      e.stopPropagation();
+      const distance=(drag.y-e.clientY)/26;
+      const next=noteOctaveValue(drag.start+Math.sign(distance)*Math.floor(Math.abs(distance)));
+      if(next!==noteOctave)changeEditorOctave(next);
+    },
+    onPointerUp:e=>{if(octaveDrag.current?.pointerId===e.pointerId){e.stopPropagation();octaveDrag.current=null;}},
+    onPointerCancel:e=>{if(octaveDrag.current?.pointerId===e.pointerId)octaveDrag.current=null;},
+    onLostPointerCapture:e=>{if(octaveDrag.current?.pointerId===e.pointerId)octaveDrag.current=null;},
+  };
+  const gridZoom=useHorizontalPinch({cellSelector:'[data-note-cell]',onMultiTouch:()=>{octaveDrag.current=null;cancelLength();},
+    shouldPan:target=>!(target instanceof Element&&target.closest('.ms-note-end,[data-pitch-rail]'))});
   const gridScroll=gridZoom.ref;
   const latestProject = useRef(project);
   latestProject.current=project;
@@ -442,20 +474,20 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     const token = generation.current;
     try {
       const ctx=await getContext();
-      const sample=recordedVoice(voice.instrument,note.pitch);if(sample)await loadRecordedSample(ctx,sample.path);
+      const sample=recordedVoice(voice.instrument,note.pitch,note.octave);if(sample)await loadRecordedSample(ctx,sample.path);
       if (alive.current && token===generation.current) auditionNote(ctx,voice,{...note,step:0},project.bpm);
     } catch { /* Editing remains available when audio output is not available. */ }
   };
   const limitLength=(step:number,value:number)=>Math.min(timing.totalSteps-step,quantizeNoteLength(value));
   const commitLength=(original:Note,value:number)=>{
     if(sequenceLocked)return;
-    const current=track.notes.find(n=>n.step===original.step&&n.pitch===original.pitch);
+    const current=track.notes.find(n=>noteMatches(n,original.step,original.pitch,original.octave));
     if(!current)return;
     const length=limitLength(current.step,value);
     if(length===(current.length??1))return;
     const next={...current,length};
     live.current?.updateNote(track,next.step,next.pitch,next);
-    patchTrack(track.id,t=>({...t,notes:t.notes.map(n=>n.step===next.step&&n.pitch===next.pitch?next:n)}));
+    patchTrack(track.id,t=>({...t,notes:t.notes.map(n=>noteMatches(n,next.step,next.pitch,next.octave)?next:n)}));
   };
   const beginLength=(e:React.PointerEvent<HTMLSpanElement>,note:Note,layout:string)=>{
     if(sequenceLocked||e.button!==0||gridZoom.gestureActive()||lengthGesture.current)return;
@@ -481,12 +513,16 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   };
   const editNote = (step: number, pitch: number) => {
     if(sequenceLocked)return;
-    const existing=track.notes.some(n=>n.step===step&&n.pitch===pitch);
-    const length=isDrumInstrument(track.instrument)?1:limitLength(step,noteLength);
-    const note={step,pitch,length,velocity:noteVelocity,octave:noteOctave};
+    const drums=isDrumInstrument(track.instrument),octave=drums?0:noteOctave;
+    const matches=(n:Note)=>drums?n.step===step&&n.pitch===pitch:noteMatches(n,step,pitch,octave);
+    const existing=track.notes.some(matches);
+    if(!existing&&!drums&&editorNoteMidi(track.instrument,pitch,octave)===undefined)return;
+    const length=drums?1:limitLength(step,noteLength);
+    const note={step,pitch,length,velocity:noteVelocity,octave};
     if(!existing) void audition(track,note);
-    live.current?.updateNote(track,step,pitch,existing?undefined:note);
-    patchTrack(track.id,t=>({...t, notes:toggleNote(t.notes, step, pitch, length, noteVelocity, noteOctave)}));
+    live.current?.updateNote(track,step,pitch,existing?undefined:note,octave);
+    patchTrack(track.id,t=>({...t, notes:drums?(existing?t.notes.filter(n=>!matches(n)):[...t.notes,note]):
+      toggleNote(t.notes,step,pitch,length,noteVelocity,octave)}));
   };
   const copySelectedBar = () => {
     const block=copyBarBlock(track,bar,timing);
@@ -499,9 +535,12 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     if(sequenceLocked||targetBar>=project.bars)return;
     const plan=planBarPaste(target,targetBar,block,timing);
     if(plan.status==='out-of-range'){
-      setMessage(L('ドラムは4行です。使えない音があるため、貼り付けませんでした。',
+      setMessage(isDrumInstrument(target.instrument)?L('ドラムは4行です。使えない音があるため、貼り付けませんでした。',
         'Drums have four rows. Some notes do not fit, so nothing was pasted.',
-        'ドラムは 4ぎょうです。はいらない おとが あるので、はりつけなかったよ。'));
+        'ドラムは 4ぎょうです。はいらない おとが あるので、はりつけなかったよ。'):
+        L('貼り付け先の楽器で鳴らせない音があるため、変更しませんでした。',
+          'Some notes are outside the destination instrument’s range. Nothing was changed.',
+          'はりつける がっきで ならない おとが あるので、そのままに したよ。'));
       return;
     }
     if(plan.status==='too-long'){
@@ -518,7 +557,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
       return;
     }
     // Cancel replaced notes first, including those already queued in the audio lookahead.
-    for(const n of plan.removed) live.current?.updateNote(target,n.step,n.pitch);
+    for(const n of plan.removed) live.current?.updateNote(target,n.step,n.pitch,undefined,n.octave);
     for(const n of plan.added) live.current?.updateNote(target,n.step,n.pitch,n);
     patchTrack(target.id,t=>({...t,notes:plan.notes}));
     setMessage(L(`小節 ${targetBar+1} に貼り付けました。`,`Pasted into bar ${targetBar+1}.`,`しょうせつ ${targetBar+1} に はりつけたよ。`));
@@ -536,6 +575,9 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   },[playableTrack?.id,bar,barStart,barSize,recordPerformance]);
   const performNote=(pitch:number,velocity:number,octave:number)=>{
     if(!playableTrack||historyLocked)return;
+    const drums=isDrumInstrument(playableTrack.instrument);
+    octave=drums?0:noteOctaveValue(octave);
+    if(!drums&&editorNoteMidi(playableTrack.instrument,pitch,octave)===undefined)return;
     void audition(playableTrack,{pitch,velocity,octave,length:noteLength});
     if(!recordPerformance)return;
     const {step,previous,last}=perfCursor.current;
@@ -549,9 +591,9 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
       setPerformanceStep(step+1);
     }
     const note={step:position,pitch,velocity,octave,length:isDrumInstrument(playableTrack.instrument)?1:limitLength(position,noteLength)};
-    live.current?.updateNote(playableTrack,position,pitch);
+    live.current?.updateNote(playableTrack,position,pitch,undefined,octave);
     live.current?.updateNote(playableTrack,position,pitch,note);
-    patchTrack(playableTrack.id,t=>({...t,notes:[...t.notes.filter(n=>n.step!==position||n.pitch!==pitch),note]}),'performance');
+    patchTrack(playableTrack.id,t=>({...t,notes:[...t.notes.filter(n=>drums?n.step!==position||n.pitch!==pitch:!noteMatches(n,position,pitch,octave)),note]}),'performance');
   };
   const drumTrack=isDrumInstrument(track.instrument);
   useEffect(()=>{
@@ -564,12 +606,15 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   },[track.instrument]);
   const pitchNames=language===1?PITCHES:pitchJa;
   const pitches=drumTrack?drumLabels(track.instrument,language).map((name,pitch)=>({name:String(name),pitch})):
-    editorScalePitches(editorScale).map(pitch=>({name:pitchNames[pitch],pitch}));
+    [...editorScalePitches(editorScale)].reverse().map(pitch=>({name:pitchNames[pitch],pitch}));
+  const outOfRangeText=L('この楽器の音域外','Outside this instrument’s range','この がっきでは ならない おと');
+  const anyUnavailable=!drumTrack&&pitches.some(({pitch})=>editorNoteMidi(track.instrument,pitch,noteOctave)===undefined);
   const rowByPitch=new Map(pitches.map(({pitch},index)=>[pitch,index]));
   const labelsByPitch=new Map(pitches.map(({name,pitch})=>[pitch,name]));
   const barNotes=track.notes.filter(n=>n.step<barEnd&&n.step+(n.length??1)>barStart);
-  const hiddenBarNotes=drumTrack||editorScale==='all'?0:barNotes.filter(n=>!rowByPitch.has(n.pitch)).length;
-  const overlayProps={notes:barNotes,rowByPitch,labelsByPitch,totalSteps:timing.totalSteps,timing,draft:lengthDraft,
+  const octaveBarNotes=drumTrack?barNotes:barNotes.filter(n=>noteOctaveValue(n.octave)===noteOctave);
+  const hiddenBarNotes=drumTrack||editorScale==='all'?0:octaveBarNotes.filter(n=>!rowByPitch.has(n.pitch)).length;
+  const overlayProps={notes:octaveBarNotes,rowByPitch,labelsByPitch,totalSteps:timing.totalSteps,timing,draft:lengthDraft,
     locked:sequenceLocked,L,onDown:beginLength,onMove:moveLength,onEnd:finishLength,onCommit:commitLength};
   const goBar = (next: number) => {
     setBar(Math.max(0, Math.min(project.bars-1, next))); setGridHalf(0);
@@ -695,9 +740,15 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
                     return <option value={value} key={value}>{L(value+' マス',value+' steps',value+' マス')}</option>;
                   })}
                 </select></label>
-                <label>{L('置く音の高さ','New note octave','おく おとの たかさ')}<select aria-label={L('置く音の高さ','New note octave','おく おとの たかさ')} disabled={sequenceLocked} value={noteOctave} onChange={e=>setNoteOctave(+e.currentTarget.value)}>
-                  <option value={-1}>{L('低い','Low','ひくい')}</option><option value={0}>{L('ふつう','Normal','ふつう')}</option><option value={1}>{L('高い','High','たかい')}</option>
+                <label>{L('置く音の高さ','New note octave','おく おとの たかさ')}<select aria-label={L('置く音の高さ','New note octave','おく おとの たかさ')} disabled={sequenceLocked} value={noteOctave} onChange={e=>changeEditorOctave(+e.currentTarget.value)}>
+                  {[...EDITOR_OCTAVES].reverse().map(octave=><option key={octave} value={octave}>{octave>0?'+'+octave:octave===0?L('0（ふつう）','0 (default)','0（ふつう）'):octave}</option>)}
                 </select></label>
+                <div className="ms-octave-controls" role="group" aria-label={L('音階表示の移動','Move visible pitches','みえる おとの いどう')}>
+                  <button type="button" aria-label={L('オクターブを下げる','Lower octave','オクターブを さげる')} disabled={noteOctave<=MIN_EDITOR_OCTAVE} onClick={()=>changeEditorOctave(noteOctave-1)}>↓</button>
+                  <output data-visible-octave={noteOctave} aria-label={octaveDescription}>{octaveText}</output>
+                  <button type="button" aria-label={L('オクターブを上げる','Raise octave','オクターブを あげる')} disabled={noteOctave>=MAX_EDITOR_OCTAVE} onClick={()=>changeEditorOctave(noteOctave+1)}>↑</button>
+                </div>
+                {anyUnavailable&&<small className="ms-octave-range">{outOfRangeText}</small>}
               </div>}
               <div className="ms-editor-options">
                 {!drumTrack&&<label className="ms-editor-scale">{L('調・スケール','Key / scale','ちょう・スケール')}
@@ -727,12 +778,21 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
               </div>
               <label className="ms-note-velocity">{L('置く音の強さ','New note strength','おく おとの つよさ')}<input aria-label={L('置く音の強さ','New note strength','おく おとの つよさ')} type="range" min={0.15} max={1} step={0.05} disabled={sequenceLocked} value={noteVelocity} onChange={e=>setNoteVelocity(e.currentTarget.valueAsNumber)} /></label>
               </div>
-              <div className="ms-grid-scroll" ref={gridScroll} {...gridZoom.handlers}><div className="ms-grid" data-half={gridPage} data-length-blocks={!drumTrack||undefined} style={{width:`${gridZoom.scale*100}%`,'--ms-steps':barSize,'--ms-visible-steps':Math.min(8,barSize-gridPage*8)} as React.CSSProperties}>
-                <span></span>{Array.from({length:barSize},(_,i)=><small data-grid-half={Math.floor(i/8)} data-grid-hidden={Math.floor(i/8)!==gridPage||undefined} className={i%measure.beatSteps===0?'ms-beat':''} key={i}>{i%measure.beatSteps===0 ? i/measure.beatSteps+1 : '·'}</small>)}
-                {pitches.map(({name,pitch})=><React.Fragment key={pitch}><span data-note-label data-semitone={!drumTrack&&pitch>=8||undefined} title={name}>{name}</span>{Array.from({length:barSize},(_,i) => {
+              <div className="ms-grid-scroll" ref={gridScroll} {...gridZoom.handlers}><div className="ms-grid" data-half={gridPage} data-editor-octave={drumTrack?undefined:noteOctave} data-length-blocks={!drumTrack||undefined} style={{width:`${gridZoom.scale*100}%`,'--ms-steps':barSize,'--ms-visible-steps':Math.min(8,barSize-gridPage*8)} as React.CSSProperties}>
+                {drumTrack?<span/>:<span data-pitch-rail className="ms-pitch-rail-head" role="slider" tabIndex={0} aria-orientation="vertical"
+                  aria-label={L('音階表示のオクターブ','Pitch display octave','みえる おとの オクターブ')} aria-valuemin={MIN_EDITOR_OCTAVE} aria-valuemax={MAX_EDITOR_OCTAVE}
+                  aria-valuenow={noteOctave} aria-valuetext={octaveDescription}
+                  title={L('音階欄を上へスライド：高く、下へ：低く','Slide pitch labels up for higher notes or down for lower notes','おとの なまえを うえへ：たかく、したへ：ひくく')}
+                  {...octaveRail} onKeyDown={octaveKey}>↕ {octaveText}</span>}{Array.from({length:barSize},(_,i)=><small data-grid-half={Math.floor(i/8)} data-grid-hidden={Math.floor(i/8)!==gridPage||undefined} className={i%measure.beatSteps===0?'ms-beat':''} key={i}>{i%measure.beatSteps===0 ? i/measure.beatSteps+1 : '·'}</small>)}
+                {pitches.map(({name,pitch})=><React.Fragment key={pitch}><span data-note-label data-note-pitch={pitch} data-pitch-rail={!drumTrack||undefined}
+                  data-semitone={!drumTrack&&pitch>=8||undefined}
+                  title={drumTrack?name:name+' · '+octaveDescription} {...(drumTrack?{}:octaveRail)}>{name}</span>{Array.from({length:barSize},(_,i) => {
                   const step = barStart + i;
-                  return <button type="button" key={i} disabled={sequenceLocked} data-note-cell data-semitone={!drumTrack&&pitch>=8||undefined} data-grid-half={Math.floor(i/8)} data-grid-hidden={Math.floor(i/8)!==gridPage||undefined} className={i%measure.beatSteps===0?'ms-beat':''} data-playing={playStep===step||undefined}
-                    aria-label={name+' '+(bar+1)+':'+(i+1)} aria-pressed={track.notes.some(n=>n.step===step&&n.pitch===pitch)}
+                  const present=track.notes.some(n=>drumTrack?n.step===step&&n.pitch===pitch:noteMatches(n,step,pitch,noteOctave));
+                  const unavailable=!drumTrack&&editorNoteMidi(track.instrument,pitch,noteOctave)===undefined;
+                  return <button type="button" key={i} disabled={sequenceLocked||unavailable&&!present} data-note-cell data-pitch-unavailable={unavailable||undefined}
+                    data-note-octave={drumTrack?undefined:noteOctave} title={unavailable?outOfRangeText:undefined} data-semitone={!drumTrack&&pitch>=8||undefined} data-grid-half={Math.floor(i/8)} data-grid-hidden={Math.floor(i/8)!==gridPage||undefined} className={i%measure.beatSteps===0?'ms-beat':''} data-playing={playStep===step||undefined}
+                    aria-label={name+' '+(bar+1)+':'+(i+1)+(drumTrack||noteOctave===0?'':' · '+octaveDescription)} aria-pressed={present}
                     onClick={()=>editNote(step,pitch)} />;
                 })}</React.Fragment>)}
                 {!drumTrack&&<>
