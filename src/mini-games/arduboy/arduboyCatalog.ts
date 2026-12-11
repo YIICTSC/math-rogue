@@ -152,7 +152,6 @@ export const ARDUBOY_CATALOG:readonly ArduboyCatalogGame[]=Object.freeze(INDEX.m
   id:hex,title,developer:developer||undefined,hexUrl,dataUrl,saveUrl,
   sourceUrl:projectUrl(source,'github.com'),websiteUrl:projectUrl(website,'community.arduboy.com'),
   imageUrl:arduboyCatalogAssetUrl(image,'.png'),
-  packageUrl:hex==='Action/PrinceOfArabiaFX.hex'?arduboyCatalogAssetUrl('Action/PrinceOfArabiaFX.fx.zip','.zip'):undefined,
   isFx:Boolean(dataUrl||saveUrl),
  });
 }));
