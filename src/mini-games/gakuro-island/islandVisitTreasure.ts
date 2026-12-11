@@ -18,7 +18,7 @@ export type IslandVisitTreasure=Readonly<{
  clue:Clue|null;answer:number|null;finder:number|null;confirmer:number|null;
 }>;
 
-const EMPTY:readonly never[]=Object.freeze([]);
+const EMPTY:readonly never[]=Object.freeze<never[]>([]);
 const isTime=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const isSeat=(n:number)=>Number.isSafeInteger(n)&&n>=1&&n<=VISIT_MAX_SEAT_ID;
 const isPositive=(n:number)=>Number.isSafeInteger(n)&&n>0;
