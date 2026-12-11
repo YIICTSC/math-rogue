@@ -635,7 +635,7 @@ try{
  await walkTo('stone');await button('しらべる').tap();
  await walkTo('hall');await button('工作台を開く').tap();
  await page.locator('[data-island-service=craft]').tap();
- await farmWorkshop.locator('li').filter({hasText:'ランタン'}).getByRole('button',{name:'作る',exact:true}).tap();
+ await farmWorkshop.locator('[data-island-recipe=lantern]').getByRole('button',{name:'作る',exact:true}).tap();
  await farmWorkshop.getByText('ランタンができました。').waitFor();
  if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
    await button('閉じる').tap();
