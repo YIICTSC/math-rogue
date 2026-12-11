@@ -1,0 +1,48 @@
+name: Island deterministic resident mail
+on:
+  push:
+    branches: [codex/gakuro-island-mail-calendar-qa2]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        quality: [normal, low]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - run: |
+          test "$(git rev-parse HEAD^)" = "c17c0888ffb85bcd40e07a628c2d5996715c62e1"
+          git diff --quiet HEAD^ HEAD -- src server public scripts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: QA_OUTPUT=/tmp/island-mail ISLAND_MAIL_SCREENSHOTS=${{ matrix.quality == 'low' && '1' || '0' }} ISLAND_LOW_QUALITY=${{ matrix.quality == 'low' && '1' || '0' }} node scripts/test-gakuro-island-resident-mail-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-resident-mail-${{ matrix.quality }}
+          path: /tmp/island-mail
+          if-no-files-found: ignore
