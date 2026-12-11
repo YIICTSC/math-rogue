@@ -1,6 +1,6 @@
 import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
-import {useEffect,useId,useMemo,useRef,useState} from 'react';
+import {useEffect,useId,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {Clock3,Music2,Search,Shirt,X} from 'lucide-react';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
@@ -50,6 +50,20 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
  const clearSearch=()=>setFilter('',false);
  const [choice,setChoice]=useState<ClothesChoice>(),[notice,setNotice]=useState<ClothesResult>();
  const draft=choice?.key===round.key&&round.open&&active===1&&!paused?choice:undefined;
+ const fittingView=useRef<HTMLDivElement>(null);
+ // A tap in the catalog can leave the mirror and purchase actions above the
+ // visible portion of this full-screen dialog on short landscape displays.
+ useLayoutEffect(()=>{
+  const view=fittingView.current,scroller=view?.closest<HTMLElement>('.island-service-scroll');
+  if(!draft||!view||!scroller||!window.matchMedia('(orientation: landscape) and (max-height: 480px)').matches)return;
+  const box=view.getBoundingClientRect(),area=scroller.getBoundingClientRect();
+  const top=area.top+scroller.clientTop,bottom=top+scroller.clientHeight;
+  if(box.top<top||box.bottom>bottom){
+   // Reveal only the preview pane; do not move page/room scroll or reset the catalog.
+   const margin=4;
+   scroller.scrollTop+=box.top-top-margin;
+  }
+ },[draft]);
  const preview=draft?(draft.look==='none'?undefined:draft.look):wear;
  const key=wearableKey(state);
  const readDesign=():WearableRecord=>{try{return loadWearableDesigns(window.localStorage,state);}catch{return {code:'unavailable',raw:null,designs:{patterns:{},umbrellaOpen:false}};}};
@@ -162,7 +176,7 @@ export function IslandClothes({state,lang,paused,lowQuality,sound,onSave}:{
    !round.open?null:active!==1?<p data-clothes-far>{status['too-far']}</p>:<div className="island-dino-card">
     <h3>{L('試着鏡','Fitting mirror','しちゃく かがみ')}</h3>
     <div className="island-clothes-fitting-layout">
-     <div className="island-clothes-fitting-view">
+     <div className="island-clothes-fitting-view" ref={fittingView}>
       <IslandWearPreview avatar={state.avatar} lang={lang} lowQuality={lowQuality} owner={state} look={preview}
        pattern={visual.pattern} name={L('今の服と試着の比較','Compare current outfit and fitting preview','いまの ふくと しちゃくを くらべる')}/>
     {draft&&<div className="clothes-picks" data-clothes-quote={draft.price}>

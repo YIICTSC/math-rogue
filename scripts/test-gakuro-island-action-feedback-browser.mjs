@@ -14,13 +14,17 @@ const server=await createServer({configFile:false,appType:'custom',cacheDir:join
  });}}]});
 const now=Date.UTC(2026,5,13,2);
 const errors=[];
+const checkGesture=process.env.ISLAND_FIELD_GESTURE==='1';
 try{
  await server.listen();
  const url='http://127.0.0.1:'+server.httpServer.address().port+'/island-test';
- for(const [mode,width,height,touch,kind] of [['webgl',1200,780,false,'wood'],['2d',390,844,true,'stone']]){
+ const cases=checkGesture?
+  [['webgl',1200,780,false,'wood','no-preference'],['webgl',1200,780,false,'stone','reduce'],['2d',390,844,true,'stone','no-preference']]:
+  [['webgl',1200,780,false,'wood','reduce'],['2d',390,844,true,'stone','reduce']];
+ for(const [mode,width,height,touch,kind,reducedMotion] of cases){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1',...mode==='webgl'?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:['--disable-webgl']]});
   try{
-   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,locale:'ja-JP',timezoneId:'Asia/Tokyo',reducedMotion:'reduce'});
+   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,locale:'ja-JP',timezoneId:'Asia/Tokyo',reducedMotion});
    page.setDefaultTimeout(35000);page.on('pageerror',e=>errors.push(e.message));
    await page.clock.setFixedTime(now);await page.goto(url);
    await page.evaluate(async({kind,now})=>{
@@ -58,6 +62,19 @@ try{
    await scene.waitFor();
    if(mode==='webgl')await scene.locator('[data-island-hero-ready=magic-minato]').waitFor();
    const action=page.locator('.island-use'),bubble=scene.locator('[data-island-reward='+kind+']');
+   const motionPoint='[data-island-hero-field-motion]';
+   if(checkGesture)await page.evaluate(()=>{
+    window.islandFieldMotions=[];
+    const observe=new MutationObserver(records=>{
+     for(const entry of records)if(entry.attributeName==='data-island-hero-field-motion'){
+      const id=entry.target.getAttribute(entry.attributeName);
+      if(!window.islandFieldMotions.includes(id))window.islandFieldMotions.push(id);
+     }
+    });
+    observe.observe(document.querySelector('[data-island-scene]'),{attributes:true,subtree:true,attributeFilter:['data-island-hero-field-motion']});
+   });
+   const motions=()=>page.evaluate(()=>window.islandFieldMotions.filter(Number));
+   const shouldMove=checkGesture&&mode==='webgl'&&reducedMotion==='no-preference';
    const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state);
    // Use an ordinary field control first, not the gather whose failed save
    // must leave the complete baseline unchanged.
@@ -78,6 +95,7 @@ try{
     assert.deepEqual(await save(),base);
     assert.equal(await bubble.count(),0);
     assert.deepEqual(await page.evaluate(()=>window.islandCues),[]);
+    if(checkGesture)assert.deepEqual(await motions(),[]);
     await page.evaluate(()=>window.restoreGatherSave());
    }
    if(touch)await click(action);else await page.keyboard.press('KeyE');
@@ -90,18 +108,39 @@ try{
    assert.equal(saved.inventory[kind],base.inventory[kind]+1);
    assert.equal(saved.energy,base.energy-1);
    assert.deepEqual(await page.evaluate(()=>window.islandCues),[kind]);
-   const box=await bubble.boundingBox();
+   if(checkGesture&&reducedMotion==='no-preference'){
+    // The existing CSS bounce starts 8px lower at opacity zero. Measure the
+    // readable, fully shown state, not an arbitrary point in its entrance.
+    await page.waitForFunction(kind=>{
+     const node=document.querySelector('[data-island-reward='+kind+']');
+     return node&&Number(getComputedStyle(node).opacity)>=.98;
+    },kind,{timeout:1500});
+   }
+   const {box,player}=await bubble.evaluate(node=>{
+    const get=element=>{
+     if(!element)return null;
+     const {x,y,width,height}=element.getBoundingClientRect();return {x,y,width,height};
+    };
+    return {box:get(node),player:get(node.closest('[data-island-scene]')?.querySelector('[data-actor=player]'))};
+   });
    assert(box&&box.y>25&&box.y<height*.56&&box.x>width*.2&&box.x<width*.7);
    if(mode==='webgl'){
-    const player=await scene.locator('[data-actor=player]').boundingBox();
-    assert(player&&box.y+box.height<=player.y+3,'bubble sits above the hero label');
+    assert(player&&box.y+box.height<=player.y+3,'bubble sits above the hero label: '+JSON.stringify({box,player}));
    }
-   await page.screenshot({path:join(output,'island-gather-'+mode+'.png')});
+   if(!checkGesture)await page.screenshot({path:join(output,'island-gather-'+mode+'.png')});
+   if(shouldMove)await page.waitForFunction(()=>window.islandFieldMotions.some(Number));
+   if(checkGesture){
+    assert.equal((await motions()).length,shouldMove?1:0);
+    if(process.env.ISLAND_GESTURE_CAPTURE==='1'){
+     await page.screenshot({path:join(output,'island-gather-'+mode+'-'+reducedMotion+'.png'),timeout:5000}).catch(e=>console.warn('Optional screenshot: '+e.message));
+    }
+   }
    await bubble.waitFor({state:'detached'});
    await click(action);
    assert.deepEqual(await page.evaluate(()=>window.islandCues),[kind]);
    assert.equal(await bubble.count(),0);
    assert.equal((await save()).inventory[kind],1);
+   if(checkGesture){assert.equal(await scene.locator(motionPoint).count(),0);assert.equal((await motions()).length,shouldMove?1:0);}
    console.log('PASS',mode,kind,'legitimate gather, one original sound, overhead name/count, save and repeat');
   }finally{await browser.close();}
  }

@@ -14,6 +14,7 @@ const spec=[
  {lang:'ja',w:1200,h:760,touch:false,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,resume:/つづきから/},
  {lang:'en',w:390,h:844,touch:true,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,resume:/Continue/},
  {lang:'hi',w:844,h:390,touch:true,math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,resume:/つづきから/},
+ {lang:'hi',w:568,h:320,compact:true,touch:true,math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,resume:/つづきから/},
 ];
 let vite,browser;
 try{
@@ -26,7 +27,8 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  for(const q of spec){
-  if(process.env.CLOTHES_CASE&&process.env.CLOTHES_CASE!==q.lang)continue;
+  if(process.env.CLOTHES_CASE&&process.env.CLOTHES_CASE!==(q.compact?'compact':q.lang))continue;
+  if(q.compact&&process.env.ISLANDCRAFT_LOOK_PROOF==='1')continue;
   const context=await browser.newContext({locale:q.lang==='en'?'en-US':'ja-JP',viewport:{width:q.w,height:q.h},hasTouch:q.touch});
   try{
    const hero='magic-minato',wear='petal',id='facility-clothes';
@@ -57,7 +59,7 @@ try{
     const pick=plots.find(p=>p.lot===12)??plots[0];
     localStorage.setItem(key,e.writeIslandSave(s));localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
     return {pick,coins:s.coins,energy:s.energy};
-   },{key,time,hero,wear,low:q.lang==='en',id});
+   },{key,time,hero,wear,low:q.lang==='en'||q.compact===true,id});
    const act=l=>q.touch?l.tap():l.click(),field=page.locator('[data-island-phase=field]'),door=page.locator('[data-island-facility-entry='+id+']');
    const save=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,key);
    const room=page.locator('[data-island-clothes]'),pane=page.locator('[data-island-construction]');
@@ -223,6 +225,21 @@ try{
    await shown('none');
    const base=!fallback&&q.lang==='ja'?await canvas.screenshot():null;
    await hit('[data-clothes-pick=apron]');await shown('apron');
+   if(q.compact){
+    const visible=await room.locator('[data-clothes-mirror]').evaluate(mirror=>{
+     const panel=mirror.closest('.island-service-scroll');
+     const action=panel.querySelector('[data-clothes-confirm]');
+     const viewport=panel.getBoundingClientRect();
+     const within=el=>{
+      const r=el.getBoundingClientRect();
+      const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      return r.top>=viewport.top-1&&r.bottom<=viewport.bottom+1&&el.contains(hit);
+     };
+     return {mirror:within(mirror),confirm:within(action)};
+    });
+    assert.deepEqual(visible,{mirror:true,confirm:true},'A real tap immediately reveals both the mirror and purchase button at 568×320');
+    if(process.env.QA_OUTPUT)await civicScreenshot(context,page,output,'compact-fitting-after-tap');
+   }
    if(base)assert(!(await canvas.screenshot()).equals(base),'3D fitting must change actual pixels');
    assert.deepEqual((await save()).clothesWardrobe,undefined);
    assert.equal((await save()).coins,before.coins);

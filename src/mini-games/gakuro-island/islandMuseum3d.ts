@@ -1,6 +1,7 @@
 import {hasFossilShowcase} from './museumLayout';
 import {fossilStandTiers,fossilShelfPose} from './islandFossilShelfTiers';
 import {insectCaseScale} from './islandOriginalInsectModels';
+import {mergeMuseumInsectParts} from './islandMuseumInsectBatch';
 import {createIslandIndoorAvatar,type IndoorAppearanceOwner} from './islandIndoorAvatar';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -35,6 +36,9 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  const camera=new T.OrthographicCamera(-6,6,6,-6,.1,70);camera.position.set(10,14,16);camera.lookAt(4,0,3.65);
  const light=new T.DirectionalLight('#fff1df',2.2);light.position.set(-4,9,8);room.add(light,new T.HemisphereLight('#fffcf0','#8ba9a1',2));
  const geos=new Set<T.BufferGeometry>(),mats=new Map<string,T.MeshStandardMaterial>();
+ const aquariumSpecimenBatch=kind==='fish';
+ const seaSpecimenBatch=kind==='sea';
+ const specimenBatchMaterial=(kind==='insect'||aquariumSpecimenBatch||seaSpecimenBatch)?new T.MeshStandardMaterial({color:'#ffffff',roughness:.88,vertexColors:true}):null;
  const materials=(color:string)=>{let m=mats.get(color);if(!m){m=new T.MeshStandardMaterial({color,roughness:.88});mats.set(color,m);}return m;};
  const box=(color:string,w:number,h:number,d:number,x:number,y:number,z:number,r=.06)=>{
   const g=new RoundedBoxGeometry(w,h,d,1,Math.min(r,w/3,h/3,d/3));geos.add(g);
@@ -241,7 +245,16 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
   }else{
    for(const s of stations)s.ids.forEach((id,i)=>{
     if(!donations.has(id))return;
-    const specimen=buildSmallSpecimen(id,kind,EXHIBIT_INFO[id].color,g=>{geos.add(g);return g;},materials);
+    // Keep the three special GLB replacements and all their fallbacks unchanged.
+    const ownedBySpecimen=specimenBatchMaterial&&!(kind==='sea'&&seaModels.has(id))?new Set<T.BufferGeometry>():null;
+    const specimen=buildSmallSpecimen(id,kind,EXHIBIT_INFO[id].color,g=>{geos.add(g);ownedBySpecimen?.add(g);return g;},materials);
+    if(specimenBatchMaterial&&ownedBySpecimen){
+     mergeMuseumInsectParts(specimen.root,new Set(mats.values()),specimenBatchMaterial,g=>{geos.add(g);});
+     // The builder creates fresh resources per specimen. Release only its own
+     // originals which no surviving (unbatched) part of this specimen uses.
+     specimen.root.traverse(o=>{if(o instanceof T.Mesh)ownedBySpecimen.delete(o.geometry);});
+     for(const g of ownedBySpecimen){geos.delete(g);g.dispose();}
+    }
     const move=habitatMove(kind,id);
     // Real case planes put sand at .345 and the moss shelf at .424.
     const anchor=habitatAnchor(kind,move,s.ids.length,i,id),x=s.x+anchor.x,z=s.z+anchor.z;
@@ -313,7 +326,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  return ()=>{
   ended=true;reduced.removeEventListener('change',changeMotion);hero.dispose();delete host.dataset.islandRoomAvatarStyle;delete host.dataset.islandRoomAvatar;seaRequests.abort();cancelAnimationFrame(frame);observer?.disconnect();
   for(const model of loaded)disposeFossilModel(model);
-  for(const g of geos)g.dispose();for(const m of mats.values())m.dispose();
+  for(const g of geos)g.dispose();for(const m of mats.values())m.dispose();specimenBatchMaterial?.dispose();
   delete host.dataset.museumFocus;delete host.dataset.museumLiveCases;delete host.dataset.museumMotionState;delete host.dataset.museumHabitatMotion;delete host.dataset.islandMuseumModels;delete host.dataset.islandSeaSpecimenModels;delete host.dataset.museumFixtures;room.clear();renderer.renderLists.dispose();
  };
 }

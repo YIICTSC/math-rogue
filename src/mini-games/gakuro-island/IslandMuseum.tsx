@@ -88,13 +88,30 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
  const sideBasin=room==='fish'?stations.find(s=>museumSideFishBasinReach(s,position)&&s.ids.some(id=>donated.has(id))):undefined;
  watchFocus.current=watch&&!study&&!renderFallback&&mode==='walk'?nearby??null:null;
  useEffect(()=>{if(study||renderFallback)setWatch(false);},[study,renderFallback]);
- const stopWatch=()=>{setWatch(false);requestAnimationFrame(()=>watchButton.current?.focus({preventScroll:true}));};
+ const revealGalleryControl=(button:HTMLButtonElement|null)=>{
+  if(!button)return;
+  button.focus({preventScroll:true});
+  const sheet=button.closest<HTMLElement>('[data-island-interior="museum"]');
+  if(!sheet)return;
+  const frame=sheet.getBoundingClientRect();
+  const header=sheet.querySelector(':scope > header')?.getBoundingClientRect();
+  const top=Math.max(frame.top,header?.bottom??frame.top)+4,bottom=frame.bottom-4;
+  const target=button.getBoundingClientRect();
+  // Moving focus between the gallery floor and its top HUD must not leave
+  // the focused control outside the scroll frame (or behind its sticky header).
+  if(target.top<top||target.bottom>bottom){
+   sheet.scrollTop+=(target.top+target.bottom-top-bottom)/2;
+  }
+ };
+ const stopWatch=()=>{setWatch(false);requestAnimationFrame(()=>revealGalleryControl(watchButton.current));};
  useEffect(()=>{
   if(!watch)return;
-  watchBack.current?.focus({preventScroll:true});
+  revealGalleryControl(watchBack.current);
   const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();e.stopPropagation();stopWatch();}};
+  const resize=()=>{const button=watchBack.current;if(button&&document.activeElement===button)revealGalleryControl(button);};
   window.addEventListener('keydown',escape,true);
-  return()=>window.removeEventListener('keydown',escape,true);
+  window.addEventListener('resize',resize);
+  return()=>{window.removeEventListener('keydown',escape,true);window.removeEventListener('resize',resize);};
  },[watch]);
  const update=(p:IslandPoint)=>{if(p!==current.current){current.current=p;live(p);}};
  const exitThroughDoor=useIslandIndoorDoor(MUSEUM_ENTRY);
@@ -104,7 +121,7 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
  const switchRoom=(next:MuseumRoom)=>{if(next===room)return;stop();setWatch(false);setSelected(null);setSelectedStation(null);setMode('walk');setRoom(next);update(MUSEUM_ENTRY);};
  const openCounter=()=>{stop();setWatch(false);setMode('counter');};
  const back=()=>{stop();setMode('walk');
-  if(mode==='inspect')requestAnimationFrame(()=>(selectedStation&&isSideFishBasin(selectedStation)?sideInspectButton:inspectButton).current?.focus({preventScroll:true}));
+  if(mode==='inspect')requestAnimationFrame(()=>revealGalleryControl((selectedStation&&isSideFishBasin(selectedStation)?sideInspectButton:inspectButton).current));
   if(mode==='plant-preview')requestAnimationFrame(()=>plantButton.current?.focus({preventScroll:true}));
   if(mode==='plant-room')requestAnimationFrame(()=>plantRoomButton.current?.focus({preventScroll:true}));
   if(mode==='counter')requestAnimationFrame(()=>counterButton.current?.focus({preventScroll:true}));
