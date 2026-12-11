@@ -125,6 +125,18 @@ try{
  await m.waitForTimeout(800);
  await display(m).screenshot({path:join(output,'arduboy-phone-before-input.png')});
  const cdp=await mobile.context.newCDPSession(m);
+ const actualChild=m.frames().find(item=>item.parentFrame()&&item.url()==='about:srcdoc');assert(actualChild);
+ await actualChild.evaluate(()=>{
+  window.__ardQaTouch=[];
+  for(const type of ['pointerdown','pointerup','touchstart','touchend','touchcancel']){
+   document.addEventListener(type,e=>{
+    const c=document.querySelector('canvas').getBoundingClientRect();
+    const points=[...(e.changedTouches??[])].map(p=>[(p.clientX-c.left)/c.width,(p.clientY-c.top)/c.height]);
+    window.__ardQaTouch.push({type,trusted:e.isTrusted,target:e.target?.tagName,points,focus:document.hasFocus(),at:performance.now()});
+   },{capture:true,passive:true});
+  }
+ });
+ const childCdp=await mobile.context.newCDPSession(actualChild).catch(()=>null);
  async function touchKey(key){
   const own={ArrowRight:[.375,.5],ArrowDown:[.25,.75],KeyA:[.640625,.59375]};
   const f=display(m);await f.scrollIntoViewIfNeeded();
@@ -133,10 +145,22 @@ try{
   const ox=(b.width-w)/2, oy=Math.min((b.height-h)/2+h/2,b.height-h);
   const [xFactor,yFactor]=own[key], x=b.x+ox+xFactor*w, y=b.y+oy+yFactor*h;
   assert(await m.evaluate(({x,y})=>document.elementFromPoint(x,y)?.matches('.arduboy-display iframe'),{x,y}),'Touch enters the actual sandboxed canvas');
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
-  await m.waitForTimeout(280);
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await m.waitForTimeout(350);
+  const before=await actualChild.evaluate(()=>window.__ardQaTouch.length);
+  const pulse=async(session,px,py)=>{
+   await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:px,y:py,id:1,radiusX:2,radiusY:2}]});
+   await m.waitForTimeout(380);
+   await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await m.waitForTimeout(380);
+  };
+  await pulse(cdp,x,y);
+  let actual=await actualChild.evaluate(n=>window.__ardQaTouch.slice(n),before);
+  if(!actual.some(e=>e.type==='touchstart')&&childCdp){
+   await pulse(childCdp,x-b.x,y-b.y);
+   actual=await actualChild.evaluate(n=>window.__ardQaTouch.slice(n),before);
+  }
+  console.log('Player receives trusted native input:',key,JSON.stringify(actual));
+  assert(actual.some(e=>e.type==='touchstart'&&e.trusted&&e.target==='CANVAS'),'Native touchstart reaches engine canvas');
+  assert(actual.some(e=>e.type==='touchend'&&e.trusted&&e.target==='CANVAS'),'Native touchend reaches engine canvas');
  }
  async function mobileLcd(name){
   const full=await actualFrame(m,name);
@@ -155,10 +179,12 @@ try{
  await m.screenshot({path:join(output,'arduboy-phone-cart.png')});
  const playFrame=await mobileLcd('arduboy-phone-cart-touch-lcd.png');
  const actionWorks=!titleFrame.equals(playFrame);
- if(!rightWorks||!downWorks||!actionWorks){
+ if(!rightWorks||!actionWorks){
   console.error('Touch paths Right/Down/A:',rightWorks,downWorks,actionWorks);
   await m.locator('[data-arduboy-input]').setInputFiles({name:download.suggestedFilename(),mimeType:'application/octet-stream',buffer:bin});
+  await m.waitForTimeout(1100);
   await state(m,'playing').waitFor({timeout:45000});
+  await m.waitForTimeout(800);
   const focused=m.frameLocator('.arduboy-display iframe').locator('canvas');
   await focused.focus();
   async function native(key){
@@ -173,7 +199,7 @@ try{
   const n3=await mobileLcd('arduboy-physical-z.png');
   console.error('Same-frame physical Right/Down/Z paths:',!n0.equals(n1),!n1.equals(n2),!n2.equals(n3));
  }
- assert(rightWorks&&downWorks&&actionWorks,'touch controls must move through the cart and into the game');
+ assert(rightWorks&&actionWorks,'touch controls must enter the one-title cart and launch its game');
  assert(!mobile.requests.some(u=>/bloggingadeadhorse/.test(u)),'local cart was not uploaded or fetched from the catalog');
  cases.push('downloaded BIN opens locally and renders in mobile with touch controls');
 
