@@ -164,25 +164,39 @@ try {
     await page.waitForFunction(() => document.querySelector('.music-creator-dialog').clientHeight === document.querySelector('.music-studio').clientHeight);
     await button('小節 1').click();
     await page.locator('.ms-track-label').getByText('鍵盤',{exact:true}).click();
+    assert.equal(await page.locator('.ms-grid [data-note-label]').count(),13,'12 pitches plus upper C');
     if(width<=740){
-      assert.equal(await page.locator('.ms-grid button:visible').count(),64,'8 steps per pitch on compact screens');
+      assert.equal(await page.locator('.ms-grid button:visible').count(),104,'8 steps per pitch on compact screens');
       await button('後半の8ステップ').click();
       assert(await button('ド 1:9').isVisible());
       assert(!(await button('ド 1:1').isVisible()));
       await button('ド 1:9').click();
       await button('ド 1:9').click();
       await button('前半の8ステップ').click();
-    }else assert.equal(await page.locator('.ms-grid button:visible').count(),128);
+    }else assert.equal(await page.locator('.ms-grid button:visible').count(),208);
     if(name==='small'){
-      const pitchesFit=()=>page.locator('.ms-grid-scroll').evaluate(grid=>{
+      const grid=page.locator('.ms-grid-scroll');
+      const lowest=grid.getByRole('button',{name:'ド 1:1',exact:true});
+      const highest=grid.getByRole('button',{name:'ド↑ 1:1',exact:true});
+      for(const pitch of [highest,lowest]){
+        await pitch.scrollIntoViewIfNeeded();
+        const area=await grid.boundingBox(), cell=await pitch.boundingBox();
+        assert(area&&cell&&cell.y>=area.y&&cell.y+cell.height<=area.y+area.height+1,
+          'Every end of the full range is scroll-reachable on 320×568');
+      }
+      const key=page.getByRole('combobox',{name:'調・スケール',exact:true});
+      await key.selectOption('0-major');
+      await grid.evaluate(el=>{el.scrollTop=0;});
+      const pitchesFit=()=>grid.evaluate(grid=>{
         const area=grid.getBoundingClientRect();
         return [...grid.querySelectorAll('button')].filter(key=>key.getClientRects().length)
           .every(key=>{const r=key.getBoundingClientRect();return r.top>=area.top&&r.bottom<=area.bottom+1&&r.left>=area.left&&r.right<=area.right+1;});
       });
       assert(await pitchesFit(),'All eight pitches fit in the first half at 320×568');
       await button('後半の8ステップ').click();
-      assert(await pitchesFit(),'All eight pitches fit in the second half at 320×568');
+      assert(await pitchesFit(),'All eight C major rows fit in the second half at 320×568');
       await button('前半の8ステップ').click();
+      await key.selectOption('all');
     }
     const key=await button('ド 1:1').boundingBox();
     assert(key&&key.width>=24&&key.height>=24,name+' edit target');
