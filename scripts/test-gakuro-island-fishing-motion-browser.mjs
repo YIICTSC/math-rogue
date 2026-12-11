@@ -40,7 +40,7 @@ try{
      if(state)window.islandObservedFishing.add(state);
     }}).observe(document,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['data-island-hero-fishing-pose']});
    });
-   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(50000);
+   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(32000);
    await page.clock.setFixedTime(time);
    await page.goto(url+'?lang=ja',{waitUntil:'commit'});
    const launcher=page.locator('[data-mini-game-id=GAKURO_ISLAND]');
@@ -64,6 +64,7 @@ try{
    const field=page.locator('[data-island-phase=field]');
    await field.locator('[data-island-renderer='+(mode==='2d'?'2d':'webgl')+'] canvas').waitFor();
    if(mode!=='2d')await field.locator('[data-island-hero-ready='+hero+']').waitFor();
+   console.log('Island field open: '+mode);
    const cast=field.locator('[data-island-waterline-fishing=waterline-rockpool]');
    const controlCatch=()=>cast.evaluate((button,roll)=>{
     button.addEventListener('click',()=>{
@@ -79,6 +80,7 @@ try{
     await cast.click();
     await field.locator('[data-island-hero-fishing-pose=waiting]').waitFor();
     await civicScreenshot(context,page,output,'fishing-rod-waiting');
+    console.log('Actual 3D fishing pose screens captured');
     await field.getByRole('button',{name:'やめる',exact:true}).click();
     await field.locator('[data-island-hero-fishing-pose]').waitFor({state:'detached'});
     await controlCatch();
@@ -103,6 +105,7 @@ try{
    assert.equal(save.coins,103);assert.equal(save.inventory[id],1);assert.equal(save.fishLog[id],1);
    assert.deepEqual(save.position,{x:6,z:22});assert.deepEqual(errors,[]);
    stored.push(mode);
+   console.log('Verified catch and save: '+mode);
   }finally{await context.close();}
  }
  console.log('PASS real Island catch via '+stored.join(', ')+'; cast/wait/exit and legacy saves preserved; '+output);

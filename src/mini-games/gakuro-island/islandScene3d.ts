@@ -184,11 +184,12 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const salon=createSalonMesh();scene.add(salon.root);
   const outfit=createClothesMesh();scene.add(outfit.root);
   const fishing=new T.Group();
-  const rod=new T.Mesh(own(new T.CylinderGeometry(.012,.043,1,7).translate(0,.42,0)),paint(new T.MeshBasicMaterial({color:'#d6a35c'})));
+  const rod=new T.Mesh(own(new T.CylinderGeometry(.014,.047,1.17,7).translate(0,.51,0)),paint(new T.MeshBasicMaterial({color:'#d6a35c'})));
   const rodGrip=new T.Mesh(own(new T.CylinderGeometry(.047,.049,.17,7)),paint(new T.MeshBasicMaterial({color:'#583730'})));
   rod.add(rodGrip);rod.visible=false;fishing.add(rod);
   const rodHand=new T.Vector3(),rodDirection=new T.Vector3(),rodTip=new T.Vector3(),rodUp=new T.Vector3(0,1,0);
   let fishingPose:{x:number;z:number;at:number;avatar:IslandAvatar}|undefined;
+  let fishingHeading:number|undefined;
   const bobber=new T.Mesh(own(new T.SphereGeometry(.112,10,7)),paint(new T.MeshBasicMaterial({color:'#ef6857'})));
   bobber.scale.y=1.3;
   const bobberCap=new T.Mesh(own(new T.SphereGeometry(.076,8,6)),paint(new T.MeshBasicMaterial({color:'#fff6db'})));
@@ -669,7 +670,18 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const work=fieldWork?.(now,!showHero||Boolean(ocean||player.walking||props.quietBackdrop||reducedMotion?.matches||fishingPose));
     if(showHero){
       hero.root.position.set(player.x,(player.groundY??0)-(ocean ? .41 : 0),player.z);
-      hero.root.rotation.y=player.heading;
+      // Only the drawn hero turns toward the float; movement still uses player.heading.
+      if(fishingPose){
+        const dx=fishingPose.x-player.x,dz=fishingPose.z-player.z;
+        const toward=Math.hypot(dx,dz)>.01?Math.atan2(dx,dz):player.heading;
+        fishingHeading??=player.heading;
+        fishingHeading+=wraps(fishingHeading,toward)*Math.min(1,dt*16);
+      }else if(fishingHeading!==undefined){
+        const remaining=wraps(fishingHeading,player.heading);
+        if(player.walking||reducedMotion?.matches||Math.abs(remaining)<.015)fishingHeading=undefined;
+        else fishingHeading+=remaining*Math.min(1,dt*18);
+      }
+      hero.root.rotation.y=fishingHeading??player.heading;
       hero.update(dt,fishingPose?'FishingCast':work?'Mine':player.walking?'Walk':'Idle',false,fishingPose?.at??work);
     }
     if(work){
@@ -733,12 +745,12 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
         // Aim toward the existing real bobber without rotating the avatar or altering input.
         const pitch=castTime<.18?T.MathUtils.lerp(.85,2.2,castTime/.18)
           :castTime<.33?T.MathUtils.lerp(2.2,.37,(castTime-.18)/.15)
-          :T.MathUtils.lerp(.37,.62,T.MathUtils.clamp((castTime-.33)/.27,0,1));
+          :T.MathUtils.lerp(.37,.27,T.MathUtils.clamp((castTime-.33)/.27,0,1));
         rodDirection.set(x-rodHand.x,0,z-rodHand.z);
         if(rodDirection.lengthSq()<.0001)rodDirection.set(Math.sin(player.heading),0,Math.cos(player.heading));
         rodDirection.normalize().multiplyScalar(Math.cos(pitch));rodDirection.y=Math.sin(pitch);
         rod.position.copy(rodHand);rod.quaternion.setFromUnitVectors(rodUp,rodDirection);rod.visible=true;
-        rodTip.copy(rodHand).addScaledVector(rodDirection,.92);
+        rodTip.copy(rodHand).addScaledVector(rodDirection,1.095);
         fishingPoseLabel=castTime>=ISLAND_FISHING_CAST_DURATION?'waiting':'casting';
       }else rodTip.set(player.x,player.mesh.position.y+.61,player.z);
       linePoints.setXYZ(0,rodTip.x,rodTip.y,rodTip.z);
