@@ -60,13 +60,13 @@ try {
   const v=await import('/src/mini-games/gakuro-island/islandResidentVoice.ts');
   const r=await import('/src/mini-games/gakuro-island/residentErrands.ts');
   const synth=await import('/src/rpg/residentVoiceSynth.ts');
-  const id=district==='shore'?'kasane':district==='routine'?'kanata':district==='established'?'akane':'takumi',days=district==='shore'?123:district==='routine'?60:district==='established'?22:4,seed='ribbon-river',start=Date.parse('2026-11-01T08:30:00+09:00');
+  const id=district==='late'?'nagiha':district==='tide'?'chidori':district==='shore'?'kasane':district==='routine'?'kanata':district==='established'?'akane':'takumi',days=district==='late'?224:district==='tide'?386:district==='shore'?123:district==='routine'?60:district==='established'?22:4,seed='ribbon-river',start=Date.parse('2026-11-01T08:30:00+09:00');
   let progress=e.createIsland({seed,mode:'real',name:'こもれび島',playerName:'テスト',avatar:'magic-minato'},start);
   progress={...progress,residentProgression:p.newIslandResidentProgression()};
   for(let day=1;day<=days;day++)progress=p.playIslandResidentDay(progress,day);
   const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
-  for(let offset=days;offset<(district==='shore'?days+120:120);offset++){
-   const now=start+offset*86400000+((district==='routine'||district==='shore')?[0,20,85,285,355,410][offset%6]*60000:0);
+  for(let offset=days;offset<(district==='late'||district==='tide'?days+215:district==='shore'?days+120:120);offset++){
+   const now=start+offset*86400000+((district==='routine'||district==='shore'||district==='late'||district==='tide')?[0,20,85,285,355,410][offset%6]*60000:0);
    const state=e.tickIsland(progress,now,0,true);
    const context=c.residentLifeContext(seed,id,e.getConditions(state)),scene=d.residentDailyScene(seed,id,context);
    if(!scene)continue;
@@ -87,7 +87,7 @@ try {
   }
  },district);
  assert(fixture,'a new contextual scene must be naturally reachable');
- assert.match(fixture.scene,district==='shore'?/商店の窓で短いリボン|桟橋で三本のリボン/:district==='routine'?/朝の散歩で二つの雲|空の記録に、小さな矢印/:district==='established'?/晴れた朝、値札|曇り空の下で色見本/:/軒下で板を合わせたら|静かな日は、仕上げた板/);
+ assert.match(fixture.scene,district==='late'?/曇りの朝、商店でひも|家のそばで結んだひも/:district==='tide'?/桟橋の泡が一つだけ|案内所で雨粒の輪/:district==='shore'?/商店の窓で短いリボン|桟橋で三本のリボン/:district==='routine'?/朝の散歩で二つの雲|空の記録に、小さな矢印/:district==='established'?/晴れた朝、値札|曇り空の下で色見本/:/軒下で板を合わせたら|静かな日は、仕上げた板/);
  await page.locator('[data-mini-game-id=GAKURO_ISLAND]').click();
  const entry=page.locator('[data-island-problem-entry]');
  await entry.getByRole('button',{name:'計算',exact:true}).click();
