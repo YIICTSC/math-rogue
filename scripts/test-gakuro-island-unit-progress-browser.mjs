@@ -69,8 +69,20 @@ async function answer(scope,expected){
 }
 try{
  await page.goto(url,{waitUntil:'domcontentloaded',timeout:100000});
- const grade=btn(/^小学1年|^Grade 1|^1年生/);
- await maybe(grade,14000);
+ // The first title deliberately hides the standalone problem and mini-game
+ // buttons, even with a grade set. Start and back out of the real adventure
+ // to reach the returning-player title without seeding any correct answers.
+ const firstTitle=page.locator('[data-first-adventure-title="true"]');
+ const adventure=firstTitle.locator('[data-first-adventure-action="true"]');
+ await adventure.click({timeout:65000});
+ const grade=page.locator('[data-gamepad-initial-scope="student-grade"]');
+ await grade.getByRole('button',{name:'日本語',exact:true}).click();
+ await grade.locator('[data-gamepad-zone="student-grade-options"][data-gamepad-order="0"]').click();
+ const modePicker=page.locator('[data-gamepad-initial-scope^="mode-selection-"]');
+ await modePicker.waitFor();
+ assert.equal(await counts(),0,'starting the adventure does not answer the tested unit');
+ await modePicker.getByRole('button',{name:'戻る',exact:true}).last().click();
+ await firstTitle.waitFor({state:'detached'});
  await main();
  assert.equal(await counts(),0);
  await badge().click();
