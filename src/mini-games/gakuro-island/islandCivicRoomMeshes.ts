@@ -1,6 +1,6 @@
 import {GUIDE_HALL_FURNITURE,GUIDE_HALL_STATIONS} from './islandGuideHallLayout';
 import {RESORT_MOODS,RESORT_MOOD_IDS} from './islandResortData';
-import {CINEMA_SEATS} from './islandCinemaActions';
+import {CINEMA_PROJECTION_BOOTH,CINEMA_SEATS} from './islandCinemaActions';
 import type {BufferGeometry,Mesh,MeshLambertMaterial} from 'three';
 import {GYM_CONES, GYM_LINE, SCHOOL_STATIONS} from './islandCampusActions';
 import {LIBRARY_STATIONS} from './islandLibraryActions';
@@ -712,19 +712,22 @@ export function buildCivicRoom(kind:CivicRoom,{box,orb,roll,tip,retain,paint}:Bu
   const wave=box('#ceac9a',3.60,.59,-.095,.64,.105,.039);retain(wave);
   for(const x of [.53,.66,.82,.97,5.03,5.18,5.34,5.47])
    box(x===.53||x===5.47?velvet:crimson,x,1.135,-.10,.21,2.21,.28);
-  for(const z of [1,2,3,4,5])box(crimson,3,.021,z,.83,.042,1);
+  for(const z of [1,2,3,4,5])box(crimson,3,.021,z,2.64,.042,1);
   for(const {x,z} of CINEMA_SEATS){
    box(wood,x,.195,z,.71,.37,.77);box(crimson,x,.398,z+.101,.70,.145,.55);
    box(velvet,x,.624,z+.36,.74,.65,.16);
    for(const dx of [-.358,.358])box('#d2a87a',x+dx,.51,z+.08,.08,.088,.57);
   }
-  box('#725067',.45,.36,4.82,.77,.66,.67);box('#d5a477',.45,.72,4.82,.85,.12,.73);
-  box('#58455c',.46,.892,4.64,.31,.20,.27);box('#ecc396',.46,.997,4.64,.28,.034,.23);
-  box('#d6879e',.63,.81,4.99,.22,.036,.13);
-  box('#564758',3.59,.37,3.59,.50,.74,.42);box('#756272',3.59,.795,3.59,.54,.29,.38);
-  const lens=roll('#d3d6c8',3.59,.805,3.327,.24,.19,.24);lens.rotation.x=Math.PI/2;
-  for(const dx of [-.16,.16]){const reel=roll('#dfb680',3.59+dx,1.035,3.59,.28,.062,.28);reel.rotation.x=Math.PI/2;}
-  cue(3,3);
+  // Keep decorative film memorabilia against the front wall, outside the walking rows.
+  box('#725067',.45,.36,.08,.77,.66,.67);box('#d5a477',.45,.72,.08,.85,.12,.73);
+  box('#58455c',.46,.892,-.10,.31,.20,.27);box('#ecc396',.46,.997,-.10,.28,.034,.23);
+  box('#d6879e',.63,.81,.25,.22,.036,.13);
+  const {x:px,z:pz}=CINEMA_PROJECTION_BOOTH;
+  box('#564758',px,.37,pz,.50,.74,.42);box('#756272',px,.795,pz,.54,.29,.38);
+  const lens=roll('#d3d6c8',px,.805,pz-.263,.24,.19,.24);lens.rotation.x=Math.PI/2;
+  for(const dx of [-.16,.16]){const reel=roll('#dfb680',px+dx,1.035,pz,.28,.062,.28);reel.rotation.x=Math.PI/2;}
+  box('#daba80',3,.050,3,.72,.021,.61);box('#9c526d',3,.061,3,.62,.015,.51);
+  cue(3,3);cues[0].position.y=.079;
   return (active:number,frame:number)=>{
    const show=active>=0&&frame>0, i=Math.max(0,active);
    for(const o of [ground,sun,prop,wave])o.visible=show;
