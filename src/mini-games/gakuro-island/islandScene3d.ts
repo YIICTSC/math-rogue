@@ -58,10 +58,18 @@ export function islandViewExtent(aspect:number,low:boolean) {
 }
 const labelText=(value:string|undefined)=>String(value??'').trim().slice(0,36);
 
+// These canvases belong only to the outdoor Island renderer. Keep one inactive
+// canvas per quality, not a renderer or a scene, so returning to the field does
+// not allocate another native context while the browser retains old canvases.
+// Antialias is immutable for an existing context, so the qualities stay separate.
+const idleIslandCanvases=new Map<boolean,{canvas:HTMLCanvasElement;context:WebGL2RenderingContext}>();
+
 export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement, initial:IslandSceneProps,read:()=>IslandSceneProps,
   onLost:()=>void, rewardAnchor?:()=>HTMLElement|null, fieldWork?:(now:number,blocked:boolean)=>number|undefined) {
   const {world,conditions}=initial, low=Boolean(initial.lowQuality), get=tileLookup(world);
-  const renderer=new T.WebGLRenderer({antialias:!low,alpha:false,powerPreference:'low-power'});
+  const parked=idleIslandCanvases.get(low);idleIslandCanvases.delete(low);
+  const available=parked&&!parked.context.isContextLost()?parked:undefined;
+  const renderer=new T.WebGLRenderer({canvas:available?.canvas,context:available?.context,antialias:!low,alpha:false,powerPreference:'low-power'});
   renderer.domElement.className='gi-scene-canvas';
   renderer.domElement.setAttribute('aria-hidden','true');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,low?1:1.55));
@@ -855,7 +863,9 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     // All scene resources and renderer caches are released below. Avoid forcing a
     // synchronous native context loss here: with software WebGL a drained canvas
     // can still block the input event that is returning to the title.
-    renderer.dispose();renderer.domElement.remove();labelHost.replaceChildren();
+    const canvas=renderer.domElement,context=renderer.getContext();
+    renderer.dispose();canvas.remove();labelHost.replaceChildren();
+    if(!idleIslandCanvases.has(low)&&!context.isContextLost())idleIslandCanvases.set(low,{canvas,context});
     delete host.dataset.islandFrameMode;delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;
   };
 }
