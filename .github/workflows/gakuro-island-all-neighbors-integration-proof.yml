@@ -1,0 +1,46 @@
+name: Island all neighbors integration QA
+on:
+  push:
+    branches: ['codex/gakuro-island-phase-eight-all-neighbors-proof']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [logic, shore, late, tide]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite == 'logic'
+        run: |
+          pnpm run typecheck
+          node scripts/test-gakuro-island-resident-voice.mjs
+      - if: matrix.suite != 'logic'
+        env:
+          ISLAND_RESIDENT_SCENE_LANE: ${{ matrix.suite }}
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          QA_OUTPUT="$RUNNER_TEMP/island-neighbors" node scripts/test-gakuro-island-resident-early-neighbor-browser.mjs
