@@ -1,0 +1,45 @@
+name: Island same browser resume differential
+on:
+  push:
+    branches: [codex/gakuro-island-same-process-resume-probe]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [close-first, parallel, reload]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+            scripts
+            build-tools
+            server
+      - run: |
+          test "$(git rev-parse HEAD^)" = "a6965d01b7b4878d00885360120faa4b0a1aec62"
+          test "$(git rev-parse HEAD~2)" = "b51eebe049a66bdfb0f0107459bcf78c6ce1a68a"
+          git diff --quiet HEAD~2 HEAD -- src server public build-tools package.json pnpm-lock.yaml
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.scenario == 'reload'
+        run: sudo apt-get install -y xdotool xvfb
+      - run: ISLAND_FIELD_GESTURE=1 ISLAND_RESUME_SCENARIO=${{ matrix.scenario }} xvfb-run -a node scripts/island-same-process-resume-qa.mjs
