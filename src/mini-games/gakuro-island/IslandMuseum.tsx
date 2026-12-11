@@ -108,8 +108,10 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
   if(!watch)return;
   revealWatchControl(watchBack.current);
   const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();e.stopPropagation();stopWatch();}};
+  const resize=()=>{const button=watchBack.current;if(button&&document.activeElement===button)revealWatchControl(button);};
   window.addEventListener('keydown',escape,true);
-  return()=>window.removeEventListener('keydown',escape,true);
+  window.addEventListener('resize',resize);
+  return()=>{window.removeEventListener('keydown',escape,true);window.removeEventListener('resize',resize);};
  },[watch]);
  const update=(p:IslandPoint)=>{if(p!==current.current){current.current=p;live(p);}};
  const exitThroughDoor=useIslandIndoorDoor(MUSEUM_ENTRY);

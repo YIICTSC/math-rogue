@@ -158,6 +158,8 @@ try{
      await watchExit.waitFor({state:'detached'});
      await p.waitForFunction(()=>document.activeElement?.hasAttribute('data-museum-watch-open'));
      await watchOpen.waitFor();
+     const restored=await watchOpen.boundingBox();
+     assert(restored&&restored.y>=0&&restored.y+restored.height<=(quality==='low'?640:720)+.5,'Restored control stays on-screen: '+JSON.stringify(restored));
      await watchOpen.click({trial:true});
      await hall.getByRole('button',{name:'展示を調べる',exact:true}).press('Enter');
      const specimen=hall.locator('[data-island-fossil-renderer=ready]');
