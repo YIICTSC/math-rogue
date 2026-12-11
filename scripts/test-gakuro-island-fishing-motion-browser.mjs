@@ -62,7 +62,7 @@ try{
    await picker.getByRole('button',{name:/この条件で開始/}).click();
    await page.getByRole('button',{name:/つづきから/}).click();
    const field=page.locator('[data-island-phase=field]');
-   await field.locator('[data-island-renderer='+(mode==='2d'?'2d':'webgl')+'] canvas').waitFor();
+   await field.locator('[data-island-renderer="'+(mode==='2d'?'2d':'webgl')+'"] canvas').waitFor();
    if(mode!=='2d')await field.locator('[data-island-hero-ready='+hero+']').waitFor();
    console.log('Island field open: '+mode);
    const cast=field.locator('[data-island-waterline-fishing=waterline-rockpool]');
