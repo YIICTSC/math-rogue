@@ -194,10 +194,22 @@ try{
    assert(target.visible&&target.height>=44,JSON.stringify(target));
    await session.page.touchscreen.tap(target.x,target.y);
   };
+  const layout=(view)=>view.evaluate(section=>{
+   const body=section.closest('.island-visit-body'),dialog=body.closest('dialog');
+   const collect=el=>{const r=el?.getBoundingClientRect();return r?{left:r.left,top:r.top,width:r.width,height:r.height,bottom:r.bottom}:null;};
+   const progress=section.querySelector('[data-island-visit-walk-progress]'),box=progress?.getBoundingClientRect();
+   const covering=box&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+   return {viewport:[innerWidth,innerHeight],scrollTop:body.scrollTop,clientHeight:body.clientHeight,scrollHeight:body.scrollHeight,
+    body:collect(body),header:collect(dialog.querySelector('header')),bar:collect(section.querySelector('[data-island-visit-guest-bar]')),
+    progress:collect(progress),controls:collect(section.querySelector('[data-island-visit-guest-controls]')),
+    covering:covering?.outerHTML.split('>')[0].slice(0,240)};
+  });
   const observe=async(s,view,goal)=>{
    const here=await view.locator('[data-island-visit-guest-position]').getAttribute('data-island-visit-guest-position');
    assert.match(here,/^\d+,\d+$/);
+   const beforeFocus=compactExercise?await layout(view):null;
    await view.locator('[data-island-visit-guest-controls]').focus();
+   const afterFocus=compactExercise?await layout(view):null;
    const taps={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
    for(const key of routeTo(here,goal)){
     if(compactExercise&&goal.id===1)await directTap(s,view.locator('[data-island-visit-guest-direction="'+taps[key]+'"]'));
@@ -209,6 +221,9 @@ try{
     await progress.getByText('Move: arrows / WASD',{exact:true}).waitFor();
     const fit=await Promise.all([centered(progress),centered(action),...await Promise.all(['up','down','left','right'].map(key=>
       centered(view.locator('[data-island-visit-guest-direction="'+key+'"]'))))]);
+    const afterMovement=await layout(view);
+    console.log('COMPACT CHECKPOINT '+JSON.stringify({goal:goal.id,beforeFocus,afterFocus,afterMovement,fit}));
+    if(!fit.every(x=>x.visible))await s.page.screenshot({path:join(output,'compact-failed-'+afterMovement.viewport.join('x')+'.png'),animations:'disabled'});
     assert(fit.every(x=>x.visible),'progress, observation, and all arrows must be hit-visible without scrolling: '+JSON.stringify(fit));
     assert(fit.slice(1).every(x=>x.height>=44),'all compact actions must keep a 44px target');
     if(goal.id===1)await s.page.screenshot({path:join(output,s===guest?'small-cooperative-landscape-mark.png':'small-cooperative-portrait-mark.png'),animations:'disabled'});
