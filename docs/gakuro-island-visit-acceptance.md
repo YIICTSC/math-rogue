@@ -56,6 +56,11 @@ QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_ISLAND_VISIT_BUILD=1 QA_ISL
 
 [池釣り追加後の再検査](https://github.com/YIICTSC/math-rogue/actions/runs/48866087026/job/150269644686)ではフラグが残っていても、5つの入口（訪問・観察・宝探し・工作・池釣り）と通信が発生しない。通常の掲示板とセーブ再開は合格。検査用ビルドのみで、本番配信は未実施。
 
+## 実回線試験に向けた準備
+
+- [試験停止と役割分離の検査](https://github.com/YIICTSC/math-rogue/actions/runs/48883762094/job/150331894418)：ローカルの模擬HTTPS入口と独立ブラウザで、見学者の管理操作が拒否されること、WSSでの散策・再接続、停止で既存接続・旧招待・再接続が失効することを確認。専用枝 `8a2e4195` の[受け渡し手順](https://github.com/YIICTSC/math-rogue/blob/8a2e41950109d562dcf41997ca58f4242d0cad30/docs/gakuro-island-visit-handoff.md)。実回線向け試験先・正規証明書・別端末は未確定。
+- [通常4席と隔離12席の検査](https://github.com/YIICTSC/math-rogue/actions/runs/48884629553)：試験用だけ12席で、ホストとゲスト11名の承認、満員拒否、6人同時再接続、退席後の再補充、ホスト復帰と約46秒不在後の終了を確認。試験中だけ席数を置き換え、通常の4席と公開設定は変更していない。実回線、ブラウザ12人、複数部屋、共同作業の競合や保存は未確認。4席版との互換性を保つには試験入口を分離し、少人数から段階を踏む。
+
 ## 公開前に別途確認・承認が必要な境界
 
 | 段階 | 実際に観測する条件 | この段階が済んでも完了としないもの |
