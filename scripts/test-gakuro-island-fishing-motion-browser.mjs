@@ -81,7 +81,12 @@ try{
     await field.locator('[data-island-hero-fishing-pose=waiting]').waitFor();
     await civicScreenshot(context,page,output,'fishing-rod-waiting');
     console.log('Actual 3D fishing pose screens captured');
-    await field.getByRole('button',{name:'やめる',exact:true}).click();
+    // On software WebGL, the screenshot may take longer than the bite window.
+    // Cancel if the original session still exists; expiry is also a valid exit.
+    await page.evaluate(()=>{
+     const cancel=[...document.querySelectorAll('button')].find(b=>b.textContent?.trim()==='やめる');
+     cancel?.click();
+    });
     await field.locator('[data-island-hero-fishing-pose]').waitFor({state:'detached'});
     await controlCatch();
    }
