@@ -14,15 +14,17 @@ const probe=reservePort();
 const port=await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(0,'127.0.0.1',()=>resolve(probe.address().port));});
 await new Promise((resolve,reject)=>probe.close(err=>err?reject(err):resolve()));
 const origin='http://127.0.0.1:'+port,at=new Date(2026,11,10,11).valueOf();
+const enableExercise=process.env.QA_ISLAND_VISIT_COOP==='1';
 const {outputFiles:[file]}=await build({entryPoints:['server/islandVisitLoopback.ts'],bundle:true,write:false,format:'cjs',platform:'node',external:['ws']});
 const nodeModule={exports:{}};
 new Function('require','module','exports',file.text)(createRequire(import.meta.url),nodeModule,nodeModule.exports);
-const visit=await nodeModule.exports.startIslandVisitLoopback({enabled:true,origin,now:()=>at});
+const visit=await nodeModule.exports.startIslandVisitLoopback({enabled:true,origin,now:()=>at,...(enableExercise?{cooperativeEnabled:true}:{})});
 let vite,browser;
 const contexts=[];
 try{
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
-  define:{'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK':JSON.stringify('1'),'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK_PORT':JSON.stringify(String(visit.port))},
+  define:{'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK':JSON.stringify('1'),'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK_PORT':JSON.stringify(String(visit.port)),
+   'import.meta.env.VITE_ISLAND_VISIT_COOP':JSON.stringify(enableExercise?'1':'0')},
   optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
   server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'local-island-visit-ui',configureServer(v){
    v.middlewares.use('/island-visit-test',async(_req,res)=>{res.setHeader('Content-Type','text/html');res.end(await v.transformIndexHtml('/island-visit-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));});
@@ -140,6 +142,65 @@ try{
  await another.click(another.button('Request a visit',another.panel));await another.phase('waiting');
  await host.click(host.button(/見学者 [0-9]+を承認/,host.panel));await another.phase('viewing');
  await status.filter({hasText:'承認待ち：0人。承認済み：2人。'}).waitFor();
+ const exercise='[data-island-visit-cooperative]';
+ if(enableExercise){
+  assert.equal(await guest.panel.locator(exercise).count(),0,'a guest has no opt-in control before the host starts');
+  const hostGame=host.panel.locator(exercise),firstGame=guest.panel.locator(exercise),secondGame=another.panel.locator(exercise);
+  await host.click(hostGame.getByRole('button',{name:'協力観察を始める',exact:true}));
+  await firstGame.locator('button').filter({hasText:'Join cooperative observations'}).waitFor();
+  await secondGame.locator('button').filter({hasText:'Join cooperative observations'}).waitFor();
+  assert.equal(await walk.locator('[data-island-visit-observation-marker]').count(),0);
+  await guest.click(firstGame.getByRole('button',{name:'Join cooperative observations'}));
+  await firstGame.getByText(/Observations complete: 0/).waitFor();
+  assert.equal(await secondGame.locator('li').count(),0,'approved but not joined: do not expose landmark locations');
+  assert.match(await secondGame.getAttribute('data-island-visit-cooperative'),/^offered$/);
+  await another.click(secondGame.getByRole('button',{name:'Join cooperative observations'}));
+  await secondGame.getByText(/Observations complete: 0/).waitFor();
+  await another.click(another.panel.locator('[data-island-visit-start-walk]'));
+  const secondWalk=another.panel.locator('[data-island-visit-guest-walk]');await secondWalk.waitFor();
+  const goals=(await firstGame.locator('li').allTextContents()).map(t=>{
+   const match=t.match(/Landmark (\d+) \((\d+), (\d+)\):/);
+   assert(match,'projection-relative checkpoint is visible in the accessible list');
+   return {id:+match[1],x:+match[2]-1,z:+match[3]-1};
+  });
+  assert(goals.length>=2&&goals.length<=4);
+  const openTiles=await walk.locator('svg rect').evaluateAll(rects=>rects
+   .filter(rect=>!['#448fc2','#60b4d2'].includes(rect.getAttribute('fill')))
+   .map(rect=>[rect.getAttribute('x'),rect.getAttribute('y')].join(',')));
+  const allowed=new Set(openTiles);
+  const routeTo=(from,goal)=>{
+   const [x,z]=from.split(',').map(Number),q=[[x,z,[]]],seen=new Set([from]);
+   for(const [a,b,path] of q){
+    if(a===goal.x&&b===goal.z)return path;
+    for(const [dx,dz,key] of [[0,-1,'ArrowUp'],[1,0,'ArrowRight'],[0,1,'ArrowDown'],[-1,0,'ArrowLeft']]){
+     const to=[a+dx,b+dz].join(',');
+     if(!seen.has(to)&&allowed.has(to)){seen.add(to);q.push([a+dx,b+dz,[...path,key]]);}
+    }
+   }
+   throw new Error('Cannot reach checkpoint '+goal.id);
+  };
+  const observe=async(s,view,goal)=>{
+   const here=await view.locator('[data-island-visit-guest-position]').getAttribute('data-island-visit-guest-position');
+   assert.match(here,/^\d+,\d+$/);
+   await view.locator('[data-island-visit-guest-controls]').focus();
+   for(const key of routeTo(here,goal))await s.page.keyboard.press(key);
+   await s.click(view.locator('[data-island-visit-observe="'+goal.id+'"]'));
+  };
+  for(const goal of goals){
+   await observe(guest,walk,goal);
+   await observe(another,secondWalk,goal);
+  }
+  await firstGame.getByText('All observations are complete!',{exact:true}).waitFor();
+  await secondGame.getByText('All observations are complete!',{exact:true}).waitFor();
+  await hostGame.getByText('すべての観察が完了しました！',{exact:true}).waitFor();
+  await guest.page.screenshot({path:join(output,'normal-island-visit-cooperative-complete-en.png'),animations:'disabled'});
+  await host.click(hostGame.getByRole('button',{name:'協力観察を終了',exact:true}));
+  await firstGame.waitFor({state:'detached'});await secondGame.waitFor({state:'detached'});
+  assert.equal(await walk.locator('[data-island-visit-observation-marker]').count(),0,'stopping only closes the exercise, not the walk');
+  await guest.phase('viewing');await another.phase('viewing');
+  await secondWalk.locator('[data-island-visit-guest-controls]').focus();
+  await another.page.keyboard.press('Escape');await secondWalk.waitFor({state:'detached'});
+ }else assert.equal(await host.panel.locator(exercise).count(),0,'normal mode offers no exercise control');
  const startWalk=guest.panel.locator('[data-island-visit-start-walk]');
  const backToMap=guest.button('Back to terrain map',walk);
  assert.equal(await backToMap.count(),1,'the walking screen must offer a return to the map without leaving the visit');
@@ -148,7 +209,7 @@ try{
   return r.height>=44&&r.top>=top&&r.bottom<=innerHeight&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;
  }),'the map return is already visible and tappable without scrolling on a phone');
  const visitedTile=await pos.getAttribute('data-island-visit-guest-position');
- assert.notEqual(visitedTile,startPos);
+ if(!enableExercise)assert.notEqual(visitedTile,startPos);
  const visitSocketCount=await guest.page.evaluate(()=>window.localVisitTransportCount());
  await guest.click(backToMap);await walk.waitFor({state:'detached'});
  await guest.phase('viewing');await startWalk.waitFor();
@@ -254,7 +315,8 @@ try{
   const local=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;return {inventory:s.inventory,coins:s.coins,position:s.position};});
   assert.deepEqual(local,before);assert.deepEqual(errors,[]);
  }
- console.log('PASS ordinary noticeboard, opt-in only, actual 2-context consent, mobile terrain-only view, transport pause/resume/revoke, focus and private saves unchanged.');
+ console.log(enableExercise?'PASS actual noticeboard cooperative walk, host start, separate guest opt-in, all checkpoints completed by two visitors, terrain-only fallback and unchanged saves':
+  'PASS ordinary noticeboard, opt-in only, actual 2-context consent, mobile terrain-only view, transport pause/resume/revoke, focus and private saves unchanged.');
 }finally{
  for(const c of contexts)await c.close();
  await browser?.close();await vite?.close();await visit.close();

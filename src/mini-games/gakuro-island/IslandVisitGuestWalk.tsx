@@ -1,3 +1,5 @@
+import type {IslandVisitCoopCheckpoint} from './islandVisitWire';
+import {islandVisitWalkStart} from './islandVisitPreview';
 import {useCallback,useEffect,useId,useLayoutEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode,type PointerEvent} from 'react';
 
 const style={
@@ -39,19 +41,7 @@ export function parseIslandVisitGuestMap(input:unknown):IslandVisitGuestMap|null
  }
  return {version:1,access:'view-only',width,height,terrain:copy};
 }
-export function islandVisitGuestStart(map:IslandVisitGuestMap):Point|null{
- let first:Point|null=null,bestRank=Infinity,bestDistance=Infinity;
- map.terrain.forEach((tag,i)=>{
-  if(!walkable(tag))return;
-  const x=i%map.width,z=Math.floor(i/map.width);
-  const rank=tag==='plaza'?0:tag==='path'?1:tag==='bridge'?3:2;
-  const distance=Math.abs(x-(map.width-1)/2)+Math.abs(z-(map.height-1)/2);
-  if(rank<bestRank||(rank===bestRank&&distance<bestDistance)){
-   bestRank=rank;bestDistance=distance;first={x,z};
-  }
- });
- return first;
-}
+export function islandVisitGuestStart(map:IslandVisitGuestMap):Point|null{return islandVisitWalkStart(map);}
 export function islandVisitGuestStep(map:IslandVisitGuestMap,from:Point,direction:Direction):Point{
  if(!walkable(at(map,from))||!Object.hasOwn(move,direction))return from;
  const delta=move[direction],next={x:from.x+delta.x,z:from.z+delta.z};
@@ -75,16 +65,18 @@ const walkCss=`
 `;
 
 /** Render only while the parent has a live, approved view. Moving never saves or sends coordinates. */
-export function IslandVisitGuestWalk({lang,approvedMap,onLeave,onBackToMap,startAt}:{
+export function IslandVisitGuestWalk({lang,approvedMap,onLeave,onBackToMap,startAt,checkpoints,onObserve}:{
  lang:Lang;approvedMap:unknown;onLeave:()=>void;onBackToMap?:(point:Point|null)=>void;startAt?:Point|null;
+ checkpoints?:readonly IslandVisitCoopCheckpoint[];onObserve?:(id:number)=>void;
 }){
  const map=useMemo(()=>parseIslandVisitGuestMap(approvedMap),[approvedMap]);
  if(!map)return null;
  const identity=map.width+'x'+map.height+':'+map.terrain.map(t=>typeNames.indexOf(t)).join('');
- return <Walk key={identity} lang={lang} map={map} onLeave={onLeave} onBackToMap={onBackToMap} startAt={startAt}/>;
+ return <Walk key={identity} lang={lang} map={map} onLeave={onLeave} onBackToMap={onBackToMap} startAt={startAt} checkpoints={checkpoints} onObserve={onObserve}/>;
 }
-function Walk({lang,map,onLeave,onBackToMap,startAt}:
- {lang:Lang;map:IslandVisitGuestMap;onLeave:()=>void;onBackToMap?:(point:Point|null)=>void;startAt?:Point|null}){
+function Walk({lang,map,onLeave,onBackToMap,startAt,checkpoints,onObserve}:
+ {lang:Lang;map:IslandVisitGuestMap;onLeave:()=>void;onBackToMap?:(point:Point|null)=>void;startAt?:Point|null;
+  checkpoints?:readonly IslandVisitCoopCheckpoint[];onObserve?:(id:number)=>void}){
  const title=useId(),help=useId(),focus=useRef<HTMLDivElement>(null);
  const [point,setPoint]=useState(()=>startAt&&walkable(at(map,startAt))?startAt:islandVisitGuestStart(map));
  const held=useRef<{id:number;direction:Direction;timer:number|null}|null>(null);
@@ -154,6 +146,7 @@ function Walk({lang,map,onLeave,onBackToMap,startAt}:
   </g>);
  }
  const tag=point?at(map,point):undefined;
+ const onCheckpoint=point&&checkpoints?.find(p=>p.x===point.x&&p.z===point.z);
  return <section style={panel} aria-labelledby={title} data-island-visit-guest-walk onKeyDown={e=>{
   if(!onBackToMap||e.key!=='Escape'||e.nativeEvent.isComposing)return;
   e.preventDefault();e.stopPropagation();
@@ -164,6 +157,13 @@ function Walk({lang,map,onLeave,onBackToMap,startAt}:
    <h4 id={title} style={{margin:0}}>{tr(lang,'地形を散策','Walk the terrain','ちけいを さんさく')}</h4>
    {onBackToMap&&<button type="button" onClick={()=>{stop();onBackToMap(point);}} style={{...button,fontSize:'1rem'}}>{tr(lang,'地形図に戻る','Back to terrain map','ちけいずに もどる')}</button>}
   </div>
+  {onCheckpoint&&onObserve&&<button type="button" data-island-visit-observe={onCheckpoint.id}
+   disabled={onCheckpoint.done} onClick={()=>onObserve(onCheckpoint.id)}
+   style={{...button,fontSize:'1rem'}}>
+   {onCheckpoint.done
+    ?tr(lang,'観察を記録済み','Observation marked','かんさつを つけたよ')
+    :tr(lang,`地点 ${onCheckpoint.id} を観察した`,`Observe landmark ${onCheckpoint.id}`,`ばしょ ${onCheckpoint.id} を かんさつした`)}
+  </button>}
   <p id={help} style={{margin:0}}>{tr(lang,'見るだけの散策です。WASD・矢印キー・画面の矢印で移動。島には何も保存しません。','Look around with WASD, arrow keys, or the on-screen arrows. No changes are saved.','みるだけの さんさくだよ。キーか がめんの やじるしで あるこう。しまには ほぞん しないよ。')}</p>
   <div tabIndex={0} ref={focus} role="group" aria-label={tr(lang,'散策の操作','Walking controls','さんさくの そうさ')} aria-describedby={help} data-island-visit-guest-controls
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))stop();}}
@@ -178,6 +178,10 @@ function Walk({lang,map,onLeave,onBackToMap,startAt}:
    <svg
      viewBox={`${left} ${top} ${width} ${height}`} role="img" aria-label={tr(lang,'現在地を示した地形図','Terrain map with your position','いま いる ばしょの ちけいず')}>
     {shown}
+    {checkpoints?.map(goal=><g key={goal.id} data-island-visit-observation-marker={goal.id} aria-hidden="true">
+     <circle cx={goal.x+.78} cy={goal.z+.22} r=".17" fill={goal.done?'#1d5b40':'#534ac2'} stroke="#fff" strokeWidth=".025"/>
+     <text x={goal.x+.78} y={goal.z+.23} textAnchor="middle" dominantBaseline="central" fill="#fff" fontSize=".23">{goal.done?'✓':goal.id}</text>
+    </g>)}
     {point&&<g transform={`translate(${point.x+.5} ${point.z+.51})`} data-island-visit-guest-marker aria-hidden="true">
      <ellipse cy=".25" rx=".29" ry=".11" fill="#213750" opacity=".35"/>
      <path d="M-.25 .13Q-.25 -.04 0 -.04T.25 .13V.25H-.25Z" fill="#5b63c7" stroke="#fff" strokeWidth=".065"/>

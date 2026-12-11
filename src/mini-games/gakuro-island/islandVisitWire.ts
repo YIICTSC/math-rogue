@@ -1,4 +1,4 @@
-import {isIslandVisitTerrain,validIslandVisitSize,type IslandVisitPreview,type IslandVisitTerrain} from './islandVisitPreview';
+import {ISLAND_VISIT_MAX_EDGE,isIslandVisitTerrain,validIslandVisitSize,type IslandVisitPreview,type IslandVisitTerrain} from './islandVisitPreview';
 
 export const VISIT_CODE=/^[A-F0-9]{16}$/;
 export const VISIT_SESSION=/^[A-Za-z0-9_-]{43}$/;
@@ -7,18 +7,28 @@ export const VISIT_REJOIN_MS=45_000;
 export const VISIT_MAX_PLAYERS=4 as const;
 export const VISIT_MAX_SEAT_ID=1000;
 export const VISIT_PACKET_LIMIT=48*1024;
+export const VISIT_COOP_MAX_CHECKPOINTS=4, VISIT_COOP_MIN_CHECKPOINTS=2, VISIT_COOP_REQUIRED_WALKERS=2;
+export type IslandVisitCoopAction=Readonly<{type:'coop-start'|'coop-stop'|'coop-join'|'coop-leave'}>
+ |Readonly<{type:'coop-observe';checkpoint:number}>;
+export type IslandVisitCoopCheckpoint=Readonly<{id:number;x:number;z:number;terrain:IslandVisitTerrain;observedCount:number;done:boolean}>;
+export type IslandVisitCoopView=
+ |Readonly<{type:'coop-status';status:'off'|'offered'|'too-small'}>
+ |Readonly<{type:'coop-progress';checkpoints:readonly IslandVisitCoopCheckpoint[];complete:boolean}>;
+
 export type IslandVisitClientOpen=Readonly<{type:'open';confirmed:true;map:IslandVisitPreview}>;
 export type IslandVisitClientMessage=IslandVisitClientOpen
  |Readonly<{type:'request';code:string}>
  |Readonly<{type:'resume';code:string;token:string}>
  |Readonly<{type:'approve'|'decline'|'revoke';seat:number}>
- |Readonly<{type:'leave'|'close'}>;
+ |Readonly<{type:'leave'|'close'}>
+ |IslandVisitCoopAction;
 export type IslandVisitSeat=Readonly<{seat:number;approved:boolean;connected:boolean}>;
 export type IslandVisitServerMessage=
  |Readonly<{type:'session';role:'host'|'guest';code:string;token:string;expiresAt:number;maxPlayers:typeof VISIT_MAX_PLAYERS}>
  |Readonly<{type:'roster';guests:readonly IslandVisitSeat[]}>
  |Readonly<{type:'view';map:IslandVisitPreview}>
- |Readonly<{type:'waiting'|'paused'|'closed'|'denied'}>;
+ |Readonly<{type:'waiting'|'paused'|'closed'|'denied'}>
+ |IslandVisitCoopView;
 
 function record(value:unknown):Record<string,unknown>|null{
  return value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:null;
@@ -29,6 +39,8 @@ function exact(o:Record<string,unknown>,...keys:string[]){
 export function isIslandVisitCode(s:unknown):s is string{return typeof s==='string'&&VISIT_CODE.test(s);}
 export function isIslandVisitToken(s:unknown):s is string{return typeof s==='string'&&VISIT_SESSION.test(s);}
 function isSeat(n:unknown):n is number{return typeof n==='number'&&Number.isSafeInteger(n)&&n>=1&&n<=VISIT_MAX_SEAT_ID;}
+const checkpointId=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=1&&n<=VISIT_COOP_MAX_CHECKPOINTS;
+const projectionCoordinate=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0&&n<ISLAND_VISIT_MAX_EDGE;
 function time(n:unknown):n is number{return typeof n==='number'&&Number.isSafeInteger(n)&&n>=0;}
 export function normalizeIslandVisitCode(s:string):string|null{
  const normalized=s.trim().toUpperCase();return isIslandVisitCode(normalized)?normalized:null;
@@ -53,6 +65,9 @@ export function decodeIslandVisitClient(input:unknown):IslandVisitClientMessage|
  case 'resume':return exact(v,'type','code','token')&&isIslandVisitCode(v.code)&&isIslandVisitToken(v.token)?{type:'resume',code:v.code,token:v.token}:null;
  case 'approve':case 'decline':case 'revoke':
   return exact(v,'type','seat')&&isSeat(v.seat)?{type:v.type,seat:v.seat}:null;
+ case 'coop-start':case 'coop-stop':case 'coop-join':case 'coop-leave':
+  return exact(v,'type')?{type:v.type}:null;
+ case 'coop-observe':return exact(v,'type','checkpoint')&&checkpointId(v.checkpoint)?{type:'coop-observe',checkpoint:v.checkpoint}:null;
  case 'leave':case 'close':return exact(v,'type')?{type:v.type}:null;
  }
  return null;
@@ -77,6 +92,23 @@ export function decodeIslandVisitServer(input:unknown):IslandVisitServerMessage|
  case 'view':{
   if(!exact(v,'type','map'))return null;
   const map=readIslandVisitWire(v.map);return map?{type:'view',map}:null;
+ }
+ case 'coop-status':
+  return exact(v,'type','status')&&(v.status==='off'||v.status==='offered'||v.status==='too-small')?{type:v.type,status:v.status}:null;
+ case 'coop-progress':{
+  if(!exact(v,'type','checkpoints','complete')||typeof v.complete!=='boolean'||!Array.isArray(v.checkpoints)
+   ||v.checkpoints.length<VISIT_COOP_MIN_CHECKPOINTS||v.checkpoints.length>VISIT_COOP_MAX_CHECKPOINTS)return null;
+  const checkpoints:IslandVisitCoopCheckpoint[]=[],tiles=new Set<number>();
+  for(const value of v.checkpoints){
+   const p=record(value);if(!p||!exact(p,'id','x','z','terrain','observedCount','done')||p.id!==checkpoints.length+1
+    ||!projectionCoordinate(p.x)||!projectionCoordinate(p.z)||!isIslandVisitTerrain(p.terrain)||p.terrain==='sea'||p.terrain==='river'
+    ||typeof p.observedCount!=='number'||!Number.isSafeInteger(p.observedCount)||p.observedCount<0||p.observedCount>=VISIT_MAX_PLAYERS
+    ||p.done!==(p.observedCount>=VISIT_COOP_REQUIRED_WALKERS))return null;
+   const tile=p.z*ISLAND_VISIT_MAX_EDGE+p.x;
+   if(tiles.has(tile))return null;tiles.add(tile);
+   checkpoints.push(Object.freeze({id:p.id,x:p.x,z:p.z,terrain:p.terrain,observedCount:p.observedCount,done:p.done}));
+  }
+  return v.complete===checkpoints.every(p=>p.done)?Object.freeze({type:v.type,checkpoints:Object.freeze(checkpoints),complete:v.complete}):null;
  }
  case 'waiting':case 'paused':case 'closed':case 'denied':
   return exact(v,'type')?{type:v.type}:null;

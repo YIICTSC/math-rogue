@@ -1,10 +1,13 @@
 import {decodeIslandVisitClient,isIslandVisitCode,isIslandVisitToken,VISIT_MAX_MS,VISIT_MAX_PLAYERS,VISIT_MAX_SEAT_ID,VISIT_REJOIN_MS,type IslandVisitClientMessage,type IslandVisitClientOpen,type IslandVisitServerMessage} from './islandVisitWire';
-import type {IslandVisitPreview} from './islandVisitPreview';
+import {islandVisitWalkStart,type IslandVisitPreview} from './islandVisitPreview';
+import {createIslandVisitCooperativeWalk,islandVisitCooperativeWalkSummary,stepIslandVisitCooperativeWalk,
+ type IslandVisitCooperativeWalk} from './islandVisitCooperativeWalk';
 
 type Member=Readonly<{seat:number;token:string;connection:string|null;until:number|null;approved:boolean}>;
 export type IslandVisitRoom=Readonly<{
  code:string;map:IslandVisitPreview;host:Member;guests:readonly Member[];
  expiresAt:number;rejoinMs:number;now:number;lastSeat:number;
+ cooperativeEnabled?:true;cooperative?:IslandVisitCooperativeWalk;
 }>;
 export type IslandVisitEffect=Readonly<{connection:string;packet:IslandVisitServerMessage;close?:true}>;
 export type IslandVisitRoomResult=Readonly<{room:IslandVisitRoom|null;effects:readonly IslandVisitEffect[]}>;
@@ -12,7 +15,7 @@ export type IslandVisitRoomEvent=
  |Readonly<{type:'packet';connection:string;message:IslandVisitClientMessage;issuedToken?:string;now:number}>
  |Readonly<{type:'disconnect';connection:string;now:number}>
  |Readonly<{type:'tick';now:number}>;
-type Create=Readonly<{connection:string;code:string;token:string;message:IslandVisitClientOpen;now:number;roomMs?:number;rejoinMs?:number}>;
+type Create=Readonly<{connection:string;code:string;token:string;message:IslandVisitClientOpen;now:number;roomMs?:number;rejoinMs?:number;cooperativeEnabled?:true}>;
 const clock=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const duration=(d:number,limit:number)=>Number.isSafeInteger(d)&&d>0&&d<=limit;
 const validConnection=(s:string)=>typeof s==='string'&&s.length>0&&s.length<=128;
@@ -46,7 +49,8 @@ export function createIslandVisitRoom(options:Create):IslandVisitRoomResult{
   return {room:null,effects};
  }
  const host={seat:0,token,connection,until:null,approved:true};
- const room:IslandVisitRoom={code,map:message.map,host,guests:[],expiresAt:now+roomMs,rejoinMs,now,lastSeat:0};
+ const room:IslandVisitRoom={code,map:message.map,host,guests:[],expiresAt:now+roomMs,rejoinMs,now,lastSeat:0,
+  ...(options.cooperativeEnabled===true?{cooperativeEnabled:true}:{})};
  emit(effects,connection,session(room,host));
  emit(effects,connection,roster(room));
  return {room,effects};
@@ -68,8 +72,22 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
  const guests=input.guests.filter(g=>g.until===null||now<g.until);
  let room:IslandVisitRoom={...input,now,guests};
  const changed=guests.length!==input.guests.length;
- const result=(updateRoster=false):IslandVisitRoomResult=>{
+ const result=(updateRoster=false,refreshExercise=false):IslandVisitRoomResult=>{
   if(changed||updateRoster)emit(effects,room.host.connection,roster(room));
+  if(room.cooperative){
+   const stillJoined=room.cooperative.approvedSeats.filter(seat=>room.guests.some(g=>g.seat===seat&&g.approved));
+   if(stillJoined.length!==room.cooperative.approvedSeats.length){
+    room={...room,cooperative:stepIslandVisitCooperativeWalk(room.cooperative,{type:'approvals',now,approvedSeats:stillJoined})};
+    refreshExercise=true;
+   }
+  }
+  if(refreshExercise&&room.cooperative&&room.host.connection){
+   const {checkpoints,complete}=islandVisitCooperativeWalkSummary(room.cooperative);
+   const progress={type:'coop-progress',checkpoints,complete} as const;
+   emit(effects,room.host.connection,progress);
+   for(const guest of room.guests)if(guest.approved)emit(effects,guest.connection,
+    room.cooperative.approvedSeats.includes(guest.seat)?progress:{type:'coop-status',status:'offered'});
+  }
   return {room,effects};
  };
  if(event.type==='tick'||!validConnection(event.connection))return result();
@@ -105,7 +123,7 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   if(joined.seat===0){
    for(const g of room.guests)if(g.approved)emit(effects,g.connection,visitorView(room,g));
   }else emit(effects,connection,visitorView(room,joined));
-  return result(true);
+  return result(true,true);
  }
  case 'approve':case 'decline':case 'revoke':{
   if(actor?.seat!==0)return deny();
@@ -121,13 +139,46 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
    room={...room,guests:room.guests.filter(g=>g!==guest)};
    emit(effects,guest.connection,{type:'closed'},true);
   }
-  return result(true);
+  return result(true,message.type==='approve');
  }
  case 'leave':{
   if(!actor||actor.seat===0)return deny();
   room={...room,guests:room.guests.filter(g=>g!==actor)};
   emit(effects,connection,{type:'closed'},true);
   return result(true);
+ }
+ case 'coop-start':{
+  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative)return result();
+  const spawn=islandVisitWalkStart(room.map);
+  const cooperative=spawn&&createIslandVisitCooperativeWalk(room.map,spawn,now,room.expiresAt);
+  if(!cooperative){emit(effects,connection,{type:'coop-status',status:'too-small'});return result();}
+  room={...room,cooperative};
+  return result(false,true);
+ }
+ case 'coop-stop':{
+  if(actor?.seat!==0||!room.cooperative)return result();
+  const {cooperative:_removed,...ordinaryRoom}=room;
+  room=ordinaryRoom;
+  emit(effects,connection,{type:'coop-status',status:'off'});
+  for(const guest of room.guests)if(guest.approved)emit(effects,guest.connection,{type:'coop-status',status:'off'});
+  return result();
+ }
+ case 'coop-join':case 'coop-leave':{
+  const game=room.cooperative;
+  if(!game||!room.host.connection||!actor?.approved||actor.seat===0)return result();
+  const joined=game.approvedSeats.includes(actor.seat);
+  if(joined===(message.type==='coop-join'))return result();
+  const approvedSeats=joined?game.approvedSeats.filter(s=>s!==actor.seat):[...game.approvedSeats,actor.seat];
+  room={...room,cooperative:stepIslandVisitCooperativeWalk(game,{type:'approvals',now,approvedSeats})};
+  return result(false,true);
+ }
+ case 'coop-observe':{
+  const game=room.cooperative;
+  if(!game||!room.host.connection||!actor?.approved||actor.seat===0)return result();
+  const next=stepIslandVisitCooperativeWalk(game,{type:'observe',now,seat:actor.seat,checkpoint:message.checkpoint});
+  if(next===game)return result();
+  room={...room,cooperative:next};
+  return result(false,true);
  }
  case 'close':return actor?.seat===0?closeRoom(room,effects):deny();
  }

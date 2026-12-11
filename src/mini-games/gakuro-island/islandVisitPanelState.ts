@@ -1,5 +1,5 @@
 import type {IslandVisitPreview,IslandVisitTerrain} from './islandVisitPreview';
-import {readIslandVisitWire,type IslandVisitSeat} from './islandVisitWire';
+import {readIslandVisitWire,type IslandVisitSeat,type IslandVisitCoopAction,type IslandVisitCoopView} from './islandVisitWire';
 
 /** UI-facing adapter contract; no network transport, player save, names, or recovery secrets. */
 export const VISIT_TERRAIN_COLORS={
@@ -7,11 +7,12 @@ export const VISIT_TERRAIN_COLORS={
 } as const satisfies Record<IslandVisitTerrain,string>;
 export type VisitViewMap=IslandVisitPreview;
 type LiveSession=Readonly<{expiresAt:number}>;
+type VisitCoop=Readonly<{cooperative?:IslandVisitCoopView}>;
 export type IslandVisitPanelSnapshot=
  | Readonly<{phase:'idle'|'opening'|'requesting'|'denied'|'ended'|'expired'}>
- | (LiveSession&Readonly<{phase:'hosting';code:string;guests:readonly IslandVisitSeat[]}>)
+ | (LiveSession&VisitCoop&Readonly<{phase:'hosting';code:string;guests:readonly IslandVisitSeat[]}>)
  | (LiveSession&Readonly<{phase:'waiting'}>)
- | (LiveSession&Readonly<{phase:'viewing';map:VisitViewMap}>)
+ | (LiveSession&VisitCoop&Readonly<{phase:'viewing';map:VisitViewMap}>)
  | (LiveSession&Readonly<{phase:'paused';role:'host'|'guest';canResume:boolean;reconnect?:'connecting'|'retry'}>);
 
 export type IslandVisitPanelAdapter=Readonly<{
@@ -22,6 +23,8 @@ export type IslandVisitPanelAdapter=Readonly<{
  open:(input:Readonly<{confirmed:true}>)=>void;
  request:(code:string)=>void;
  decide:(choice:'approve'|'decline'|'revoke',seat:number)=>void;
+ /** Present only in the independent local exercise build. */
+ cooperate?:(action:IslandVisitCoopAction)=>void;
  /** Restarts a session from an adapter-held same-page credential, not a code alone. */
  resume:()=>void;
  /** Release/cancel any current session, discard credentials, map references and pending callbacks, then publish idle. Idempotent. */

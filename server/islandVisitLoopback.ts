@@ -14,6 +14,7 @@ type Socket = { ws: WebSocket; code?: string; alive: boolean; received: number; 
 interface Options {
   // Deliberately no environment-variable default and no production entry-point import.
   enabled: true;
+  cooperativeEnabled?: true;
   origin: string;
   port?: number;
   now?: () => number;
@@ -115,7 +116,8 @@ export async function startIslandVisitLoopback(options: Options) {
         if (peer.code || rooms.size >= MAX_ROOMS) { reject(peer); return; }
         let code: string;
         do { code = randomBytes(8).toString('hex').toUpperCase(); } while (rooms.has(code));
-        apply(code, createIslandVisitRoom({ connection, code, token: token(), message, now }));
+        apply(code, createIslandVisitRoom({ connection, code, token: token(), message, now,
+          ...(options.cooperativeEnabled===true?{cooperativeEnabled:true as const}:{}) }));
         return;
       }
       if ((message.type === 'request' || message.type === 'resume') && peer.code) { reject(peer); return; }
