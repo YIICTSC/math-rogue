@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>おためしおみやげ便</title>
+<link rel="stylesheet" href="/gift-lab/style.css">
+<script type="module" src="/gift-lab/app.mjs"></script>
+</head>
+<body>
+<main>
+<header><span class="tag">学ロアイランド・開発試験</span>
+<h1>おためし<br class="mobile-break">おみやげ便</h1>
+<p>試験で受け取ったおみやげだけを、相手とやり取りできます。</p></header>
+<section id="join" class="card" aria-labelledby="join-title">
+ <h2 id="join-title">試験の島へ</h2>
+ <p>招待された役の試験コードを使います。名前は入力しません。</p>
+ <form id="join-form"><label for="key">試験招待コード</label>
+ <input id="key" type="password" inputmode="text" autocomplete="off" maxlength="32" required spellcheck="false">
+ <button type="submit">試験に入る</button></form>
+</section>
+<p id="notice" class="notice" role="status" aria-live="polite"></p>
+<div id="room" hidden>
+ <div class="room-bar"><strong id="role"></strong><button id="exit" class="quiet">退出する</button></div>
+ <div id="uncertain" class="card alert" hidden>
+  <p>応答を確認できませんでした。保存が済んでいる可能性があります。</p>
+  <button id="retry">同じ操作を再確認</button>
+ </div>
+ <div class="columns">
+  <section class="card" aria-labelledby="in-title">
+   <h2 id="in-title">とどいたおみやげ</h2>
+   <p class="help">受け取るかどうかを自分で決められます。</p>
+   <ul id="incoming" class="row-list"></ul>
+  </section>
+  <section class="card" aria-labelledby="own-title">
+   <h2 id="own-title">試験の持ち物</h2>
+   <ul id="held" class="chips"></ul>
+   <form id="offer-form">
+    <label for="pick">相手に送るおみやげ</label>
+    <select id="pick"></select>
+    <button type="submit" id="offer-button">相手に提示する</button>
+   </form>
+  </section>
+ </div>
+ <section class="card" aria-labelledby="sent-title"><h2 id="sent-title">送ったおみやげ</h2>
+  <p class="help">相手が承認するまでは、自分の持ち物です。</p>
+  <ul id="sent" class="row-list"></ul>
+ </section>
+</div>
+<footer>通常の島のセーブ、持ち物、名前、学習記録は使いません。</footer>
+</main>
+<dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+ <h2 id="confirm-title"></h2><p id="confirm-description"></p>
+ <div class="row-actions"><button id="decline-confirm" class="quiet">戻る</button><button id="do-confirm">決定</button></div>
+</dialog>
+</body>
+</html>
