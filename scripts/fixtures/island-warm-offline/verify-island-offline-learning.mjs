@@ -108,7 +108,7 @@ const startIsland=async({fresh,expected})=>{
  assert.match(await badge(picker).innerText(),new RegExp(String(expected)+'/100'));
  await badge(picker).click();
  await btn(/この条件で開始|Start with|このじょうけんではじめる/i,picker).click();
- await btn(fresh?/^はじめから$|^Start a new island$/:/^つづきから$|^Continue$/).click();
+ await btn(fresh?/^はじめから$|^Start a new island$/:/^(つづきから|Continue)\s*検証用の島$/).click();
  if(fresh){await page.getByLabel('島の名前').fill('検証用の島');await btn(/^島へ出発$|^Travel to the island$/).click();}
  await page.locator('[data-island-phase=field]').waitFor();
  await page.locator('.island-study-start').click();
