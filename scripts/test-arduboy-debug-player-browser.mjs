@@ -91,8 +91,8 @@ try{
  await p.getByRole('status').filter({hasText:/FX data only/}).waitFor();
  assert.equal(await display(p).count(),0);
  cases.push('data-only BIN relays no file or runtime request');
- await p.getByRole('searchbox').fill('Prince of Arabia FX');
- await p.locator('[data-arduboy-game]').filter({hasText:'Prince of Arabia FX'}).first().click();
+ await p.getByRole('searchbox').fill('Prince of Arabia');
+ await p.locator('[data-arduboy-game]').filter({hasText:'Prince of Arabia'}).first().click();
  await p.getByRole('button',{name:'▶ Play',exact:true}).click();
  try{await state(p,'playing').waitFor({timeout:45000});}catch(error){
   console.error('FX load ended with',await p.getByRole('status').allTextContents(),desktop.failures,errors);
