@@ -100,23 +100,93 @@ try {
   assert.equal(resumed.role, 'host');
   assert.deepEqual((await first.take('view')).map, map);
 
-  const guests = await Promise.all([client(), client()]);
-  for (const guest of guests) {
+  async function findRoster(owner, predicate) {
+    for (let i = 0; i < 24; ++i) {
+      const packet = await owner.take('roster');
+      if (predicate(packet.guests)) return packet.guests;
+    }
+    assert.fail('Expected roster transition');
+  }
+
+  const guests = [first, ...await Promise.all([client(), client()])];
+  const sessions = [seat];
+  const seats = [firstSeat];
+  for (const [i, guest] of guests.entries()) {
+    if (i === 0) continue;
     guest.send({ type: 'request', code: room.code });
-    await guest.take('session'); await guest.take('waiting');
+    sessions[i] = await guest.take('session');
+    assert.equal(sessions[i].role, 'guest');
+    assert.equal(sessions[i].code, room.code);
+    await guest.take('waiting');
+    const rows = await findRoster(reconnect, rows => rows.length === i + 1);
+    seats[i] = rows[i].seat;
+    assert.deepEqual(rows[i], { seat: seats[i], approved: false, connected: true });
     assert(!guest.history.some(p => p.type === 'view'));
   }
+  assert.equal(new Set([resumed.token, ...sessions.map(x => x.token)]).size, 4);
   const extra = await client();
   extra.send({ type: 'request', code: room.code });
   await extra.take('denied');
   assert(!extra.history.some(p => p.type === 'session' || p.type === 'view'));
 
-  reconnect.send({ type: 'revoke', seat: firstSeat });
-  await first.take(['closed','denied']);
-  assert(first.history.filter(p => p.type === 'view').length === 2);
-  now = room.expiresAt + 1;
-  await reconnect.take('closed');
-  for (const guest of guests) await guest.take('closed');
+  // A disconnected pending guest keeps their seat but not access to the view.
+  await guests[2].stop();
+  await findRoster(reconnect, rows => rows.some(g => g.seat === seats[2] && !g.connected));
+  now += 44_999;
+  const waitingResumed = await client();
+  waitingResumed.send({ type: 'resume', code: room.code, token: sessions[2].token });
+  const waitingNewSession = await waitingResumed.take('session');
+  assert.notEqual(waitingNewSession.token, sessions[2].token);
+  await waitingResumed.take('waiting');
+  assert(!waitingResumed.history.some(p => p.type === 'view'));
+  await findRoster(reconnect, rows => rows.some(g => g.seat === seats[2] && g.connected && !g.approved));
+  guests[2] = waitingResumed;
+
+  // All three guests on the same invite really view the map after individual approval.
+  for (let i = 1; i < guests.length; i++) {
+    reconnect.send({ type: 'approve', seat: seats[i] });
+    assert.deepEqual(await guests[i].take('view'), { type: 'view', map });
+  }
+  await findRoster(reconnect, rows => rows.length === 3 && rows.every(g => g.approved && g.connected));
+  assert(guests.every(g => !g.history.some(p => p.type === 'roster')));
+
+  // A previously approved guest can reconnect while the host is away, but stays paused.
+  await guests[1].stop();
+  await findRoster(reconnect, rows => rows.some(g => g.seat === seats[1] && !g.connected));
+  await reconnect.stop();
+  await Promise.all([guests[0].take('paused'), guests[2].take('paused')]);
+  const visitorResumed = await client();
+  visitorResumed.send({ type: 'resume', code: room.code, token: sessions[1].token });
+  const visitorNewSession = await visitorResumed.take('session');
+  assert.equal(visitorNewSession.role, 'guest');
+  assert.notEqual(visitorNewSession.token, sessions[1].token);
+  await visitorResumed.take('paused');
+  assert(!visitorResumed.history.some(p => p.type === 'view'));
+  guests[1] = visitorResumed;
+  const hostAgain = await client();
+  hostAgain.send({ type: 'resume', code: room.code, token: resumed.token });
+  const hostNewSession = await hostAgain.take('session');
+  assert.equal(hostNewSession.role, 'host');
+  assert.notEqual(hostNewSession.token, resumed.token);
+  await Promise.all(guests.map(async guest => assert.deepEqual(await guest.take('view'), { type: 'view', map })));
+  const restored = await findRoster(hostAgain, rows => rows.length === 3);
+  assert.deepEqual(restored, seats.map(seat => ({ seat, approved: true, connected: true })));
+
+  // Revocation closes exactly one viewing socket, and the freed seat can be used.
+  hostAgain.send({ type: 'revoke', seat: seats[0] });
+  assert.deepEqual(await guests[0].take('closed'), { type: 'closed' });
+  await findRoster(hostAgain, rows => rows.length === 2 && !rows.some(g => g.seat === seats[0]));
+  const replacement = await client();
+  replacement.send({ type: 'request', code: room.code });
+  await replacement.take('session'); await replacement.take('waiting');
+  assert(!replacement.history.some(p => p.type === 'view'));
+  const newRows = await findRoster(hostAgain, rows => rows.length === 3);
+  assert(newRows[2].seat > seats[2]);
+  hostAgain.send({ type: 'approve', seat: newRows[2].seat });
+  assert.deepEqual(await replacement.take('view'), { type: 'view', map });
+  now = room.expiresAt;
+  await hostAgain.take('closed');
+  for (const guest of [guests[1], guests[2], replacement]) await guest.take('closed');
   const expired = await client();
   expired.send({ type: 'request', code: room.code });
   await expired.take('denied');
@@ -145,14 +215,14 @@ try {
   let waitingForDisconnect;
   do { waitingForDisconnect = await host2.take('roster'); }
   while (!waitingForDisconnect.guests.some(g => !g.connected));
-  now += 45_001;
+  now += 45_000;
   const stale = await client();
   stale.send({ type: 'resume', code: room2.code, token: viewerSession.token });
   await stale.take('denied');
   assert(!stale.history.some(p => p.type === 'view'));
   host2.send({ type: 'close' });
   await host2.take('closed');
-  console.log('PASS: bounded loopback only, two clients (plus capacity clients), host consent, pause/resume, revoke, room expiry');
+  console.log('PASS: localhost only; host and 3 approved visitors, individual consent, pending and approved resume, host pause/resume, revocation/replacement, exact guest and room deadlines');
 } finally {
   for (const socket of sockets) socket.terminate();
   await adapter.close();
