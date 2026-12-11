@@ -180,9 +180,9 @@ import {IslandWinterResidentConversation} from './IslandWinterResidentConversati
 import {IslandVilla} from './IslandVilla';
 import {IslandVacationVilla} from './IslandVacationVilla';
 import {VACATION_VILLAS} from './islandVacationVillas';
-import {IslandClinic} from './IslandClinic';
+import {IslandClinic} from './IslandClinic.tsx';
 import {CLINIC_NAME} from './islandClinic.ts';
-import {IslandDesignStudio} from './IslandDesignStudio';
+import {IslandDesignStudio} from './IslandDesignStudio.tsx';
 import {finishedStudioAtFacility,type StudioJob} from './islandDesignStudio.ts';
 import {IslandDesignCanvas} from './IslandDesignCanvas';
 import {IslandCreativeStudio} from './IslandCreativeStudio';

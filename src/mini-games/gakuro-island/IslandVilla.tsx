@@ -4,7 +4,7 @@ import type {IslandPoint} from './engine';
 import type {IndoorAppearanceOwner} from './islandIndoorAvatar';
 import {IslandHomeView} from './IslandHomeView';
 import {IslandVillaBookshelf} from './IslandVillaBookshelf';
-import {IslandDesignStudio} from './IslandDesignStudio';
+import {IslandDesignStudio} from './IslandDesignStudio.tsx';
 import {IslandVillaGarden} from './IslandVillaGarden';
 import {ISLAND_VILLA_ITEMS,ISLAND_VILLA_ROOM,editVilla,emptyVilla,villaPieceAt,type VillaEdit,type VillaIdentity,type VillaItem,type VillaPlan} from './islandVillaLayout';
 import {loadIslandVilla,writeIslandVilla} from './islandVillaStorage';

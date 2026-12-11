@@ -1,6 +1,6 @@
 import {useRef,useState,type KeyboardEvent} from 'react';
 import {House,MessageCircleHeart} from 'lucide-react';
-import {IslandDesignStudio} from './IslandDesignStudio';
+import {IslandDesignStudio} from './IslandDesignStudio.tsx';
 import {IslandStudioView} from './IslandStudioView';
 import {IslandVacationPhoto} from './IslandVacationPhoto';
 import {studioClimateLabels} from './islandStudioClimate';
