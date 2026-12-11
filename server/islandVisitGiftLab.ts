@@ -36,11 +36,11 @@ export function createVisitGiftLab(factory:IslandVisitGiftFactory,read:(code:str
     return;
    }
    if(!pair){
-    const guest=room.guests.find(g=>g.approved&&g.connection);
-    if(!guest||!room.host.connection)return;
+    const guest=room.guests.find(g=>g.approved&&g.connection&&connected(g.connection));
+    if(!guest||!room.host.connection||!connected(room.host.connection))return;
     pair={seat:guest.seat,ledger:factory.create(),key:''};pairs.set(code,pair);
    }
-   const {host,guest}=connections(code,pair),key=host&&guest?host+':'+guest:'-';
+   const {host,guest}=connections(code,pair),key=host&&guest&&connected(host)&&connected(guest)?host+':'+guest:'-';
    if(pair.key===key)return;pair.key=key;
    if(key==='-'){send(host,{type:'gift-off'});send(guest,{type:'gift-off'});return;}
    await publish(code,pair);
