@@ -683,7 +683,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const [festivalVenue,setFestivalVenue]=useState<string>();
  const [residentMapId,setResidentMapId]=useState<string>();
  const residentMapSummary=useRef<HTMLElement>(null);
- const residentRosterReturn=useRef<string>();
+ const residentRosterReturn=useRef<string | undefined>(undefined);
  useLayoutEffect(()=>{
    if(panel==='map'&&residentMapId){
      if(fieldModal.current)fieldModal.current.scrollTop=0;
