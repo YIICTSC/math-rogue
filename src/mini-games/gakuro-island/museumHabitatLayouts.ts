@@ -8,6 +8,7 @@ export type MuseumRoom='fossil'|MuseumHabitat;
 export type ExhibitId=FossilId|FishId|InsectId|SeaId;
 export type LocalizedLabel=readonly [string,string,string];
 export type HallStation={id:string;x:number;z:number;span:number;label:LocalizedLabel;ids:readonly ExhibitId[]};
+export const INSECT_FLOWER_ANNEX={x:8.38,z:4.92,width:1.16,depth:1.30} as const;
 export const MUSEUM_ROOMS:readonly MuseumRoom[]=['fossil','fish','insect','sea'];
 export const MUSEUM_ROOM_NAMES:Record<MuseumRoom,LocalizedLabel>={
  fossil:['化石展示室','Fossil gallery','かせき てんじしつ'],
@@ -32,13 +33,14 @@ export const museumStationFacesPlayer=(station:HallStation,position:{x:number;z:
  FISH_WAVE14_STATIONS.some(n=>n.id===station.id)?position.z>=1.29&&Math.abs(position.x-station.x)<=.45:
  station.id==='platform-bridge'?position.z>=.85&&position.z<=1.05&&Math.abs(position.x-station.x)<=.18:
  station.id==='platform-pier'?position.z>=5.94&&Math.abs(position.x-station.x)<=.18:true;
-// These two tanks present the plaque just inside the center aisle, not
-// at the geometric center behind their wide glass. Leave tank geometry
-// and collisions unchanged; only use the plaque for inspection priority.
-export const museumObservationDistance=(station:HallStation,position:{x:number;z:number})=>{
- const offset=station.id==='river-surface-and-depth'?.12:station.id==='coastal-reef-and-tidal'?-.12:0;
- return Math.hypot(position.x-station.x-offset,position.z-station.z);
+// Plaques face the aisle rather than the far side of the display glass.
+const observationPlaqueOffset:Partial<Record<string,number>>={
+ 'river-surface-and-depth':.12,'coastal-reef-and-tidal':-.12,
+ 'river-shapes':.32,'coastal-shapes':-.32,'flowers-flight':-.25,
 };
+export const museumObservationPlaqueX=(station:HallStation)=>station.x+(observationPlaqueOffset[station.id]??0);
+export const museumObservationDistance=(station:HallStation,position:{x:number;z:number})=>
+ Math.hypot(position.x-museumObservationPlaqueX(station),position.z-station.z);
 const build=(x:number,z:number,id:string,label:LocalizedLabel,ids:readonly ExhibitId[],span:number):HallStation=>({x,z,id,label,ids,span});
 const freshwater=FISH_IDS.filter(id=>FISH_CATALOG[id].water==='river');
 const saltwater=FISH_IDS.filter(id=>FISH_CATALOG[id].water==='sea');
@@ -56,8 +58,8 @@ export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
  fish:[
   build(2.05,2.2,'freshwater',['川の水槽','Freshwater tank','かわの すいそう'],freshwater.filter(id=>!isOriginalFish(id)),.91),
   build(5.95,2.2,'saltwater',['海の水槽','Saltwater tank','うみの すいそう'],saltwater.filter(id=>!isOriginalFish(id)),.91),
-  build(1.55,4.18,'river-shapes',['川魚の体くらべ','River fish shapes','かわざかなの からだくらべ'],[...freshwater.filter(wave6Fish),...nextForCase('river-shapes')],.91),
-  build(6.45,4.18,'coastal-shapes',['海の魚のひれくらべ','Coastal fins and bodies','うみの さかなの ひれくらべ'],[...saltwater.filter(wave6Fish),...nextForCase('coastal-shapes')],.91),
+  build(1.29,4.18,'river-shapes',['川魚の体くらべ','River fish shapes','かわざかなの からだくらべ'],[...freshwater.filter(wave6Fish),...nextForCase('river-shapes')],.91),
+  build(6.71,4.18,'coastal-shapes',['海の魚のひれくらべ','Coastal fins and bodies','うみの さかなの ひれくらべ'],[...saltwater.filter(wave6Fish),...nextForCase('coastal-shapes')],.91),
   // Preserve the main center aisle and both existing side rows.
   build(1,5.89,'river-fins',['川のひれと頭のかたち','River fins and head shapes','かわの ひれと あたまの かたち'],[...freshwater.filter(isWave7Fish),...nextForCase('river-fins')],.68),
   build(7,5.89,'ocean-silhouettes',['海の魚の体くらべ','Ocean fish silhouettes','うみの さかなの からだくらべ'],[...saltwater.filter(isWave7Fish),...nextForCase('ocean-silhouettes')],.68),
@@ -75,11 +77,12 @@ export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
   build(4,2.25,'flowers',['花に集まる虫','Flower visitors','はなに あつまる むし'],INSECT_IDS.filter(id=>!isOriginalInsect(id)&&INSECTS[id].habitat==='flower'),.55),
   build(6.7,2.25,'trees',['木のそばの虫','Tree dwellers','きの そばの むし'],INSECT_IDS.filter(id=>!isOriginalInsect(id)&&INSECTS[id].habitat==='tree'),.55),
   build(1.3,4.18,'rocks-shapes',['岩場の脚とはさみ','Rock dwellers: legs and pincers','いわばの あしと はさみ'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&!isWave9Insect(id)&&!isWave10Insect(id)&&!isWave11Insect(id)&&!isWave14Insect(id)&&!isWave15Insect(id)&&!isWave16Insect(id)&&!isWave17Insect(id)&&!isWave18Insect(id)&&INSECTS[id].habitat==='rock'),.55),
-  build(4,4.18,'flowers-flight',['花辺の羽のかたち','Flower visitors: wing shapes','はなべの はねの かたち'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&!isWave9Insect(id)&&!isWave10Insect(id)&&!isWave11Insect(id)&&!isWave14Insect(id)&&!isWave15Insect(id)&&!isWave16Insect(id)&&!isWave17Insect(id)&&!isWave18Insect(id)&&INSECTS[id].habitat==='flower'),.55),
-  build(6.7,4.18,'trees-shapes',['木に集まる虫くらべ','Tree dwellers up close','きに あつまる むし くらべ'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&!isWave9Insect(id)&&!isWave10Insect(id)&&!isWave11Insect(id)&&!isWave14Insect(id)&&!isWave15Insect(id)&&!isWave16Insect(id)&&!isWave17Insect(id)&&!isWave18Insect(id)&&INSECTS[id].habitat==='tree'),.55),
+  // The wing-shape cabinet is in a display alcove, not across the walking lane.
+  build(INSECT_FLOWER_ANNEX.x,INSECT_FLOWER_ANNEX.z,'flowers-flight',['花辺の羽のかたち','Flower visitors: wing shapes','はなべの はねの かたち'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&!isWave9Insect(id)&&!isWave10Insect(id)&&!isWave11Insect(id)&&!isWave14Insect(id)&&!isWave15Insect(id)&&!isWave16Insect(id)&&!isWave17Insect(id)&&!isWave18Insect(id)&&INSECTS[id].habitat==='flower'),.55),
+  build(6.7,4.03,'trees-shapes',['木に集まる虫くらべ','Tree dwellers up close','きに あつまる むし くらべ'],INSECT_IDS.filter(id=>isOriginalInsect(id)&&!isWave9Insect(id)&&!isWave10Insect(id)&&!isWave11Insect(id)&&!isWave14Insect(id)&&!isWave15Insect(id)&&!isWave16Insect(id)&&!isWave17Insect(id)&&!isWave18Insect(id)&&INSECTS[id].habitat==='tree'),.55),
   build(1.3,5.67,'rocks-wave9',['石の下にくらす虫','Insects under stones','いしの したの むし'],INSECT_IDS.filter(id=>isWave9Insect(id)&&INSECTS[id].habitat==='rock'),.55),
   build(4,1.08,'flowers-wave9',['花の近くの羽と殻','Wings and shells near flowers','はなの そばの はねと から'],INSECT_IDS.filter(id=>isWave9Insect(id)&&INSECTS[id].habitat==='flower'),.55),
-  build(6.7,5.67,'trees-wave9',['樹皮と葉の虫','Insects on leaves and bark','きの かわと はっぱの むし'],INSECT_IDS.filter(id=>isWave9Insect(id)&&INSECTS[id].habitat==='tree'),.55),
+  build(6.7,5.75,'trees-wave9',['樹皮と葉の虫','Insects on leaves and bark','きの かわと はっぱの むし'],INSECT_IDS.filter(id=>isWave9Insect(id)&&INSECTS[id].habitat==='tree'),.55),
   build(1.3,1.08,'rocks-wave10',['地面を歩く虫の体','Ground-insect body shapes','じめんを あるく むしの からだ'],INSECT_IDS.filter(id=>isWave10Insect(id)&&INSECTS[id].habitat==='rock'),.55),
   build(2.65,1.08,'flowers-wave10',['花辺の訪問者','Visitors to the flowers','はなべの むし'],INSECT_IDS.filter(id=>isWave10Insect(id)&&INSECTS[id].habitat==='flower'),.55),
   build(6.7,1.08,'trees-wave10',['枝先の虫と触角','Tree insects and feelers','えださきの むしと しょっかく'],INSECT_IDS.filter(id=>isWave10Insect(id)&&INSECTS[id].habitat==='tree'),.55),
@@ -93,11 +96,11 @@ export const MUSEUM_ROOM_STATIONS: Record<MuseumRoom,readonly HallStation[]>={
   build(1.3,3.2,'edge-life-wave15',['境目で見つかる虫','At the water and woodland edges','みずべと きわで みつかる むし'],['islandShoreBug','islandWaterScorpion','islandWaterPenny','islandBarklouse'],.55),
   build(6.7,3.2,'tools-of-insects-wave15',['虫の体の道具','Insects and their built-in tools','むしの からだの どうぐ'],['islandPaperWasp','islandVineHawkLarva','islandWoolCarder','islandClickBeetle'],.55),
   // Gap between these cases remains wide enough for the established central passage.
-  build(3.1,3.2,'aquatic-connections-wave16',['水中から陸へ','From submerged to shore','みずの なかから りくへ'],['islandBackswimmer','islandScavengerLarva','islandWinglessRoach','islandSapBeetle'],.55),
-  build(4.9,3.2,'wings-and-colors-wave16',['翅のかたちと模様','Wing angles and patterns','はねの かたちと もよう'],['islandGrassSkipper','islandStripedBlister','islandCruciferBug','islandFeatherwing'],.55),
-  // Two matching two-row cabinets; older cases and paths are unchanged.
-  build(3,4,'habitat-comparisons-wave17',['水辺・花・木の虫くらべ','Compare insects from water, flowers and trees','みずべ・はな・きの むし くらべ'],['islandDivingBeetle','islandMosquitoLarva','islandTumblingBeetle','islandHandmaidenMoth','islandCaseLeafBeetle','islandBarkBeetle'],.55),
-  build(5,4,'adapted-forms-wave18',['水と花と木に合う形','Forms suited to water, flowers and trees','みず・はな・きに あう かたち'],['islandGiantWaterBug','islandPygmyBoatman','islandGreenBottle','islandChalcidWasp','islandHorntail','islandCicadaMothLarva'],.55),
+  build(2.90,3.2,'aquatic-connections-wave16',['水中から陸へ','From submerged to shore','みずの なかから りくへ'],['islandBackswimmer','islandScavengerLarva','islandWinglessRoach','islandSapBeetle'],.55),
+  build(5.10,3.2,'wings-and-colors-wave16',['翅のかたちと模様','Wing angles and patterns','はねの かたちと もよう'],['islandGrassSkipper','islandStripedBlister','islandCruciferBug','islandFeatherwing'],.55),
+  // Space the two matching two-row cabinets to leave turning room on the path.
+  build(2.89,4,'habitat-comparisons-wave17',['水辺・花・木の虫くらべ','Compare insects from water, flowers and trees','みずべ・はな・きの むし くらべ'],['islandDivingBeetle','islandMosquitoLarva','islandTumblingBeetle','islandHandmaidenMoth','islandCaseLeafBeetle','islandBarkBeetle'],.55),
+  build(5.11,4,'adapted-forms-wave18',['水と花と木に合う形','Forms suited to water, flowers and trees','みず・はな・きに あう かたち'],['islandGiantWaterBug','islandPygmyBoatman','islandGreenBottle','islandChalcidWasp','islandHorntail','islandCicadaMothLarva'],.55),
  ],
  sea:[
   build(2.05,2.2,'shore',['海辺の生きもの','Coastal life','うみべの いきもの'],[...SEA_IDS.slice(0,4),...SEA_WAVE8_SHORE],.91),

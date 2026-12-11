@@ -93,8 +93,8 @@ export type Wave12FishId=keyof typeof WAVE12_FISH;
 export const WAVE12_FISH_IDS=Object.keys(WAVE12_FISH) as Wave12FishId[];
 export const isWave12Fish=(id:string):id is Wave12FishId=>Object.hasOwn(WAVE12_FISH,id);
 export const FISH_WAVE12_STATIONS=[
- {id:'connected-river',x:3.15,z:4.3,span:.58,label:['流れの続く川の魚','Fish of connected rivers','ながれの つづく かわの さかな'],ids:['islandMarbledHatchet','islandHuchen','islandSpottedGar','islandJapaneseDace']},
- {id:'connected-coast',x:4.85,z:4.3,span:.58,label:['海が広がる岸の魚','Fish of the open coast','うみが ひろがる きしの さかな'],ids:['islandCleanerWrasse','islandAmberjack','islandWolffish','islandMandarinfish']},
+ {id:'connected-river',x:2.79,z:4.05,span:.58,label:['流れの続く川の魚','Fish of connected rivers','ながれの つづく かわの さかな'],ids:['islandMarbledHatchet','islandHuchen','islandSpottedGar','islandJapaneseDace']},
+ {id:'connected-coast',x:5.21,z:4.05,span:.58,label:['海が広がる岸の魚','Fish of the open coast','うみが ひろがる きしの さかな'],ids:['islandCleanerWrasse','islandAmberjack','islandWolffish','islandMandarinfish']},
 ] as const satisfies readonly {id:string;x:number;z:number;span:number;label:readonly [string,string,string];ids:readonly Wave12FishId[]}[];
 const WAVE13_FISH={
   islandCorydoras:{names:['コリドラス・パレアタス','Peppered corydoras','コリドラス'],water:'river',price:93,color:'#988b6e',rule:'cold'},
