@@ -2,7 +2,7 @@ name: Island mailbox first input attribution
 on:
   push:
     branches: [codex/island-mail-first-input-attribution]
-    paths: ['.github/workflows/island-mail-first-input-attribution.yml']
+    paths: ['.github/workflows/island-mail-first-input-attribution.yml', 'scripts/island-mail-first-input-attribution.mjs']
 permissions:
   contents: read
 jobs:
