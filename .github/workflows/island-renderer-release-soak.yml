@@ -1,0 +1,56 @@
+name: Island renderer candidate sustained play and title resume
+on:
+  push:
+    branches: [codex/island-renderer-release-soak]
+    paths: ['.github/workflows/island-renderer-release-soak.yml']
+permissions:
+  contents: read
+jobs:
+  renderer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 58
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [webgl, map]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      ISLAND_SOAK_RENDER: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - name: Assert exact product and only two QA files
+        run: |
+          test "$(git rev-parse HEAD~2)" = "2e0b1ca8e00f61b4ffc593bf16b8cf1c5aa452e7"
+          test "$(git diff --name-only HEAD~2 HEAD | wc -l)" -eq 2
+          git diff --quiet HEAD~2 HEAD -- src public server build-tools package.json pnpm-lock.yaml vite.config.ts
+          node --check scripts/island-renderer-release-soak.mjs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Actual play for thirty minutes and return to the same saved island
+        run: QA_OUTPUT="$RUNNER_TEMP/island-release-soak" ISLAND_SOAK_MINUTES=30 node scripts/island-renderer-release-soak.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-renderer-release-soak-${{ matrix.mode }}
+          path: |
+            ${{ runner.temp }}/island-release-soak/results.json
+            ${{ runner.temp }}/island-release-soak/failure.png
+          if-no-files-found: ignore
