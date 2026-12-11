@@ -127,7 +127,8 @@ export default function RegionActions({project,disabled,L,apply,children}:Props)
     {children}
     <span className="ms-region-live" role="status" aria-atomic="true">{notice}</span>
     {target&&region&&createPortal(
-      <dialog className="ms-region-dialog" aria-labelledby="ms-region-dialog-title" ref={dialog} onCancel={e=>{e.preventDefault();close();}}>
+      <dialog className="ms-region-dialog" aria-labelledby="ms-region-dialog-title" ref={dialog} onCancel={e=>{e.preventDefault();e.stopPropagation();close();}}
+        onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}}}>
         <div className="ms-region-content">
           <header>
             <div><strong id="ms-region-dialog-title">{L('ブロック編集','Edit region','ブロックを へんしゅう')}</strong>

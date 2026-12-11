@@ -60,7 +60,8 @@ try {
       window.regionTrace.push([type,e.pointerType,e.pointerId,e.isPrimary,a.tagName,a.closest?.('[data-region-track]')?.dataset?.regionBar,document.querySelector('.ms-region-dialog')?.open]);
     },true);
   });
-  await key1.click({button:'right'});await dialog.waitFor({timeout:5000});await page.keyboard.press('Escape');
+  await key1.click({button:'right'});await dialog.waitFor({timeout:5000});await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+  assert(await page.locator('.music-studio').isVisible(),'Escape closes only the edit dialog');
   const cdp=await context.newCDPSession(page);
   const touch=async(loc,mode='hold')=>{
     await loc.scrollIntoViewIfNeeded();
