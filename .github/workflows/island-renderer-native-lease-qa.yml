@@ -1,0 +1,54 @@
+name: Island paused field renderer resource check
+on:
+  push:
+    branches: [codex/gakuro-island-field-renderer-bounded-lease-qa2]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        quality: [normal, compact, low, channel]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - run: |
+          test "$(git rev-parse HEAD^)" = "cedf8b4153d15aac1360dd933035296203458074"
+          test "$(git rev-parse HEAD~3)" = "db4c8e6c2d781f7e8b2bad55fb28c3c46388e90c"
+          git diff --quiet HEAD~3 HEAD -- src server public
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.quality == 'low'
+        run: pnpm run typecheck
+      - if: matrix.quality != 'channel'
+        run: QA_OUTPUT=/tmp/island-mail ISLAND_MAIL_COMPACT=${{ matrix.quality == 'compact' && '1' || '0' }} ISLAND_MAIL_SCREENSHOTS=${{ matrix.quality == 'low' && '1' || '0' }} ISLAND_MAIL_REMOUNT_PROOF=${{ matrix.quality == 'compact' && '1' || '0' }} ISLAND_LOW_QUALITY=${{ matrix.quality == 'low' && '1' || '0' }} node scripts/test-gakuro-island-mail-renderer-cleanup-qa.mjs
+      - if: matrix.quality == 'channel'
+        run: ISLAND_CHANNEL_FALLS=1 node scripts/test-gakuro-island-channel-renderer-lease-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.quality == 'low'
+        with:
+          name: island-renderer-cleanup-mail-low
+          path: /tmp/island-mail
+          if-no-files-found: ignore
