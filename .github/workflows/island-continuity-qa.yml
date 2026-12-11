@@ -1,0 +1,48 @@
+name: Island same-save facility walk
+on:
+  push:
+    branches: [codex/gakuro-island-continuity-qa]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [ja, hi]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-continuity
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - run: |
+          test "$(git rev-parse HEAD^)" = "7154590af1299974a2dc8fe17671f8f22acaf84e"
+          git diff --quiet HEAD^ HEAD -- src server public
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: CINEMA_AISLE_PROOF=after CINEMA_CASE=${{ matrix.case }} CIVIC_FALLBACK=${{ matrix.case == 'hi' && '1' || '0' }} node scripts/test-gakuro-island-facility-continuity-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-same-save-${{ matrix.case }}
+          path: ${{ env.QA_OUTPUT }}
+          if-no-files-found: ignore
