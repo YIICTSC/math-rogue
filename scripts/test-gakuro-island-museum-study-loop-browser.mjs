@@ -340,10 +340,13 @@ try{
     const data=await page.evaluate(async()=>{
      const {MUSEUM_ROOM_STATIONS}=await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts');
      const {specimenObservation}=await import('/src/mini-games/gakuro-island/museumSpecimenCards.ts');
-     const all=Object.values(MUSEUM_ROOM_STATIONS).flatMap(stations=>stations.flatMap(s=>s.ids)).filter(id=>id!=='seaStar');
-     return all.map(id=>({id,...specimenObservation(id)}));
+     return Object.entries(MUSEUM_ROOM_STATIONS).flatMap(([room,stations])=>stations.flatMap(station=>station.ids)
+      .filter(id=>id!=='seaStar').map(id=>({room,id,...specimenObservation(id)})));
     });
-    assert.equal(data.length,28);assert.equal(new Set(data.map(c=>c.id)).size,28);
+    for(const [room,minimum] of Object.entries({fossil:80,fish:100,insect:100,sea:49})){
+     assert(data.filter(c=>c.room===room).length>=minimum,'Missing '+room+' cards (sea star uses its own card)');
+    }
+    assert.equal(new Set(data.map(c=>c.id)).size,data.length);
     for(const item of data){
      assert.equal(item.choices.length,3); assert([0,1,2].includes(item.correct));
      for(const lang of [0,1,2]){
@@ -351,19 +354,22 @@ try{
       assert(item.choices.every(a=>a[lang].length>3));assert(item.detail[lang].length>10);
      }
     }
+    // The aquarium now requires the middle aisle before turning to a side tank.
+    // In the insect wing, wind between the east shelves to the flower display.
+    const U='ArrowUp',R='ArrowRight',L='ArrowLeft';
     const route=[
-     ['fossil',fixture.ids.fossil[0],[]],
-     ['fish',fixture.ids.fish[0],['ArrowLeft']],
-     ['fish',fixture.extra[0],['ArrowLeft']],
-     ['fish',fixture.ids.fish[1],['ArrowRight']],
-     ['insect',fixture.ids.insect[0],[]],
-     ['sea',fixture.ids.sea[1],['ArrowRight']],
+     ['fossil',fixture.ids.fossil[0],[U]],
+     ['fish',fixture.ids.fish[0],[U,U,U,U,L]],
+     ['fish',fixture.extra[0],[U,U,U,U,L]],
+     ['fish',fixture.ids.fish[1],[U,U,U,U,R]],
+     ['insect',fixture.ids.insect[0],[U,R,U,R,U,U,U,L]],
+     ['sea',fixture.ids.sea[1],[R,U,U,U]],
     ];
-    for(const [room,id,offset] of route){
+    for(const [room,id,directions] of route){
      // Re-enter each physical display from the gallery entrance, using the normal walking controls.
      if(await hall.getAttribute('data-museum-room')===room)await visit(room==='fossil'?'fish':'fossil');
      await visit(room);
-     for(const direction of [...offset,...Array(room==='fossil'?1:3).fill('ArrowUp')])await page.keyboard.press(direction);
+     for(const direction of directions)await page.keyboard.press(direction);
      await a(hall.locator('.island-museum-direction .island-primary'));
      if(room==='fish'&&id===fixture.extra[0]){
       const other=hall.locator('[data-museum-specimen-card='+fixture.ids.fish[0]+']');
@@ -411,7 +417,7 @@ try{
      await a(b(q.back,hall));
     }
     await visit('fossil');await visit('sea');
-    console.log('PASS',q.lang,fallback?'2D':'WebGL','28 multilingual observation cards; six live exhibit paths; wrong/retry; correct; no charge; same opened card and location after learning');
+    console.log('PASS',q.lang,fallback?'2D':'WebGL',data.length+' multilingual observation cards; six live exhibit paths; wrong/retry; correct; no charge; same opened card and location after learning');
    }
    for(const arrow of ['ArrowLeft','ArrowUp','ArrowUp','ArrowUp'])await page.keyboard.press(arrow);
    const inspect=hall.locator('.island-museum-direction .island-primary');
