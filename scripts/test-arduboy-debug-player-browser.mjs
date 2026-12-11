@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import sharp from 'sharp';
+import {chromium} from 'playwright';
+
+const origin=process.env.APP_URL||'http://127.0.0.1:4197/';
+const output=process.env.QA_OUTPUT||'/tmp/arduboy-qa';
+await mkdir(output,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:[
+ '--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader',
+]});
+const cases=[], errors=[];
+const entry=page=>page.locator('button[data-mini-game-id=ARDUBOY]');
+const display=page=>page.locator('.arduboy-display iframe');
+const state=(page,status)=>page.locator('[data-arduboy-state="'+status+'"]');
+const menu=page=>page.getByRole('button',{name:/^(ミニゲーム|Mini-games)$/}).first();
+async function open(viewport,hasTouch=false){
+ const context=await browser.newContext({viewport,hasTouch,locale:'en-US',serviceWorkers:'block'});
+ await context.addInitScript(()=>localStorage.setItem('pixel_spire_language_mode_v1','ENGLISH'));
+ const requests=[], failures=[];
+ await context.route('**/*',r=>{
+  let u;try{u=new URL(r.request().url());}catch{return r.continue();}
+  if(u.origin===new URL(origin).origin||u.protocol==='blob:'||u.protocol==='data:')return r.continue();
+  if(u.origin==='https://raw.githubusercontent.com'&&u.pathname.startsWith('/tiberiusbrown/Ardens/8c9613852ce503f6ddcc181a3c9f777faf275268/'))return r.continue();
+  if(u.origin==='https://www.bloggingadeadhorse.com'&&u.pathname.startsWith('/cart/')&&/\.(hex|bin)$/i.test(u.pathname))return r.continue();
+  return r.abort();
+ });
+ const page=await context.newPage();
+ page.setDefaultTimeout(30000);
+ page.on('request',r=>requests.push(r.url()));
+ page.on('requestfailed',r=>{if(/ardens|bloggingadeadhorse/i.test(r.url()))failures.push([r.url(),r.failure()?.errorText]);});
+ page.on('console',m=>{if(m.type()==='error'&&/content security policy|wasm|webassembly|access-control|ardens/i.test(m.text()))errors.push(m.text());});
+ page.on('pageerror',e=>errors.push(e.message));
+ return {context,page,requests,failures};
+}
+async function showMenu(page,url){
+ await page.goto(url,{waitUntil:'domcontentloaded',timeout:100000});
+ const startup=page.locator('#startup-status');
+ const student=page.locator('[data-gamepad-initial-scope="student-grade"]');
+ const deadline=Date.now()+85000;
+ while(Date.now()<deadline){
+  if(await startup.isVisible()){await startup.waitFor({state:'hidden',timeout:1800}).catch(()=>{});continue;}
+  if(await student.isVisible()){
+   await student.locator('[data-gamepad-zone="student-grade-options"][data-gamepad-order="0"]').click({timeout:6000});
+   continue;
+  }
+  let handled=false;
+  for(const label of [/^(Do Not Join the Ranking|ランキングに参加しない)$/, /^(Decide Later|あとで決める)$/, /^(Later|あとで|後で)$/]){
+   const next=page.getByText(label,{exact:true}).filter({visible:true}).first();
+   if(await next.isVisible()&&await next.click({timeout:1200}).then(()=>true,()=>false)){handled=true;break;}
+  }
+  if(handled)continue;
+  try{await menu(page).click({timeout:2200});await page.locator('.mini-game-select-grid').waitFor({timeout:45000});return;}catch{}
+ }
+ throw Error('mini-game menu unavailable');
+}
+async function actualFrame(page,filename){
+ const f=display(page);
+ const png=await f.screenshot({path:join(output,filename)});
+ const {data,info}=await sharp(png).removeAlpha().raw().toBuffer({resolveWithObject:true});
+ const histogram=new Map();
+ for(let i=0;i<data.length;i+=info.channels){
+  const v=data.readUInt8(i)+data.readUInt8(i+1)+data.readUInt8(i+2);
+  histogram.set(v,(histogram.get(v)??0)+1);
+ }
+ const bright=[...histogram].filter(([v])=>v>=420).reduce((s,[,n])=>s+n,0);
+ assert(bright>=32,'Emulator must paint an LCD image with visible bright pixels: '+filename+'; samples='+JSON.stringify([...histogram].slice(0,12)));
+ return png;
+}
+try{
+ const ordinary=await open({width:1280,height:800});
+ await showMenu(ordinary.page,origin);
+ assert.equal(await entry(ordinary.page).count(),0);
+ assert(!ordinary.requests.some(u=>/arduboySimulator|ArdensPlayer|bloggingadeadhorse/.test(u)));
+ await ordinary.context.close();
+ cases.push('ordinary title/menu has no emulator or remote requests');
+
+ const debug=new URL(origin);debug.searchParams.set('adminDebug','1');
+ const desktop=await open({width:1280,height:810});
+ const p=desktop.page;
+ await showMenu(p,debug.href);await entry(p).click();
+ await p.locator('[data-arduboy-simulator]').waitFor();
+ assert.equal(await p.locator('[data-arduboy-game]').count(),116);
+ assert.match(await p.locator('[data-arduboy-game]').first().innerText(),/Hopper/);
+ assert(!desktop.requests.some(u=>/ArdensPlayer|bloggingadeadhorse/.test(u)));
+ await p.locator('[data-arduboy-input]').setInputFiles({name:'data.bin',mimeType:'application/octet-stream',buffer:Buffer.from([1,2,3,4])});
+ await p.getByRole('status').filter({hasText:/FX data only/}).waitFor();
+ assert.equal(await display(p).count(),0);
+ cases.push('data-only BIN relays no file or runtime request');
+ await p.getByRole('searchbox').fill('Prince of Arabia FX');
+ await p.locator('[data-arduboy-game]').filter({hasText:'Prince of Arabia FX'}).first().click();
+ await p.getByRole('button',{name:'▶ Play',exact:true}).click();
+ await state(p,'playing').waitFor({timeout:45000});
+ assert.equal(await display(p).getAttribute('sandbox'),'allow-scripts');
+ await p.waitForTimeout(900);
+ await actualFrame(p,'arduboy-desktop-fx-lcd.png');
+ await p.screenshot({path:join(output,'arduboy-desktop-fx.png')});
+ const keys=p.frameLocator('.arduboy-display iframe').locator('canvas');
+ await keys.focus();
+ await p.keyboard.down('a');await p.waitForTimeout(350);await p.keyboard.up('a');
+ await p.waitForTimeout(350);
+ await actualFrame(p,'arduboy-desktop-fx-after-a.png');
+ assert(desktop.requests.some(u=>/\.hex$/i.test(u))&&desktop.requests.some(u=>/-data\.bin$/i.test(u))&&desktop.requests.some(u=>/-save\.bin$/i.test(u)));
+ const [download]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Save .bin'}).click()]);
+ const downloadPath=await download.path();
+ assert(download.suggestedFilename().endsWith('.bin')&&downloadPath);
+ const bin=await readFile(downloadPath);
+ assert(bin.length>512&&bin.subarray(0,8).equals(Buffer.from('ARDUBOY\0')));
+ assert(bin.subarray(0x39,0x43).equals(Buffer.from('Bootloader')));
+ cases.push('real Prince of Arabia FX loads on desktop, full cart download');
+
+ const mobile=await open({width:390,height:844},true), m=mobile.page;
+ await showMenu(m,debug.href);await entry(m).tap();
+ await m.locator('[data-arduboy-input]').setInputFiles({name:download.suggestedFilename(),mimeType:'application/octet-stream',buffer:bin});
+ await state(m,'playing').waitFor({timeout:45000});
+ const control=m.locator('[data-arduboy-key="KeyA"]');
+ await control.scrollIntoViewIfNeeded();const box=await control.boundingBox();assert(box&&box.width>=44&&box.height>=44);
+ await m.waitForTimeout(800);
+ await actualFrame(m,'arduboy-phone-cart-lcd.png');
+ await control.scrollIntoViewIfNeeded();const point=await control.boundingBox();assert(point);
+ // Use real touch down/up with a hold long enough to cross emulated frames.
+ const cdp=await mobile.context.newCDPSession(m);
+ const x=point.x+point.width/2,y=point.y+point.height/2;
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+ await m.waitForTimeout(320);
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await m.waitForTimeout(450);
+ await actualFrame(m,'arduboy-phone-cart-touch-lcd.png');
+ await m.screenshot({path:join(output,'arduboy-phone-cart.png')});
+ assert(!mobile.requests.some(u=>/bloggingadeadhorse/.test(u)),'local cart was not uploaded or fetched from the catalog');
+ cases.push('downloaded BIN opens locally and renders in mobile with touch controls');
+
+ assert.deepEqual([...desktop.failures,...mobile.failures],[]);
+ assert.deepEqual(errors,[]);
+ assert.equal(await m.locator('main[data-arduboy-simulator]').evaluate(el=>el.scrollWidth>el.clientWidth),false);
+ await m.getByRole('button',{name:'← Mini-games'}).click();
+ await m.locator('.mini-game-select-grid').waitFor();
+ assert.equal(await display(m).count(),0);
+ await writeFile(join(output,'results.json'),JSON.stringify({cases,binBytes:bin.length,errors},null,2));
+ console.log(cases.join('\n'));
+}finally{await browser.close();}
