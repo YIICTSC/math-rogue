@@ -1,3 +1,4 @@
+import {IslandVisitGuestWalk} from './IslandVisitGuestWalk';
 import {useEffect,useId,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {
  currentIslandVisitPanelSnapshot,ISLAND_VISIT_IDLE,islandVisitTerrainPaths,VISIT_TERRAIN_COLORS,
@@ -43,6 +44,8 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
  const id=useId(),notice=useRef<HTMLParagraphElement>(null),[confirmed,setConfirmed]=useState(false),[typed,setTyped]=useState('');
  const [draft,setDraft]=useState<{scope:IslandVisitHostScope;map:VisitViewMap|null}|null>(null);
  const state=currentIslandVisitPanelSnapshot(snapshot,now),phase=state.phase;
+ const [walking,setWalking]=useState(false);
+ useLayoutEffect(()=>{if(phase!=='viewing')setWalking(false);},[phase]);
  const code=normalizeIslandVisitCode(typed);
  const pending=state.phase==='hosting'?state.guests.filter(guest=>!guest.approved).length:0;
  useLayoutEffect(()=>{
@@ -119,9 +122,12 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    })}</ul>
    <button type="button" onClick={reset}>{L('招待を終了','End invitation','しょうたいを おわる')}</button>
   </>}
-  {phase==='viewing'&&<TerrainMap map={state.map} lang={lang}/>}
+  {phase==='viewing'&&(walking?<IslandVisitGuestWalk lang={lang} approvedMap={state.map} onLeave={reset}/>:<>
+   <TerrainMap map={state.map} lang={lang}/>
+   <button type="button" data-island-visit-start-walk onClick={()=>setWalking(true)}>{L('地形を散策する','Walk around the terrain','ちけいを さんさくする')}</button>
+  </>)}
   {phase==='paused'&&state.canResume&&<button type="button" onClick={actions.resume}>{L('この画面で再接続','Reconnect in this tab','この がめんで つなぎなおす')}</button>}
-  {(phase==='viewing'||phase==='waiting'||phase==='paused'||phase==='requesting'||phase==='opening')&&<button type="button" onClick={reset}>
+  {(phase==='viewing'&&!walking||phase==='waiting'||phase==='paused'||phase==='requesting'||phase==='opening')&&<button type="button" onClick={reset}>
    {phase==='viewing'||phase==='waiting'||phase==='paused'&&state.role==='guest'?L('見学をやめる','Leave visit','けんがくを やめる')
     :phase==='paused'?L('招待を終了','End invitation','しょうたいを おわる'):L('取り消す','Cancel','とりけす')}</button>}
   {(phase==='ended'||phase==='denied'||phase==='expired')&&<button type="button" onClick={reset}>{L('最初に戻る','Start over','さいしょに もどる')}</button>}

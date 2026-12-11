@@ -1,7 +1,7 @@
 name: Gakuro Island local visit
 on:
   push:
-    branches: ['codex/gakuro-island-local-visit', 'codex/gakuro-island-visit-host-scope']
+    branches: ['codex/gakuro-island-local-visit', 'codex/gakuro-island-visit-host-scope', 'codex/gakuro-island-visit-integrated-proof']
     paths:
       - 'src/mini-games/gakuro-island/**'
       - 'server/islandVisitLoopback.ts'
@@ -42,6 +42,7 @@ jobs:
           done
           pnpm run typecheck
       - run: pnpm exec playwright install --with-deps chromium
+      - run: QA_OUTPUT="$RUNNER_TEMP/island-local-visit" node scripts/test-gakuro-island-visit-guest-browser.mjs
       - run: QA_OUTPUT="$RUNNER_TEMP/island-local-visit" node scripts/test-gakuro-island-visit-ui-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()

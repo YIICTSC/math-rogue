@@ -97,11 +97,26 @@ try{
  assert.equal(await received.getAttribute('viewBox'),'0 0 7 7');
  assert.deepEqual(await received.locator('path').evaluateAll(paths=>paths.map(p=>[p.getAttribute('d'),p.getAttribute('fill')])),confirmedShape);
  await guest.page.screenshot({path:join(output,'normal-island-visit-approved-en.png'),animations:'disabled'});
+ assert.equal(await guest.panel.locator('[data-island-visit-guest-walk]').count(),0,'walking starts only on request');
+ await guest.click(guest.panel.locator('[data-island-visit-start-walk]'));
+ const walk=guest.panel.locator('[data-island-visit-guest-walk]');await walk.waitFor();
+ await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-guest-controls'));
+ const pos=walk.locator('[data-island-visit-guest-position]'),startPos=await pos.getAttribute('data-island-visit-guest-position');
+ assert.match(startPos,/^\d+,\d+$/);
+ let moved=false;for(const key of ['ArrowUp','ArrowRight','ArrowDown','ArrowLeft']){
+  await guest.page.keyboard.press(key);
+  if(await pos.getAttribute('data-island-visit-guest-position')!==startPos){moved=true;break;}
+ }
+ assert(moved,'the approved guest can step from the spawn');
+ await guest.page.screenshot({path:join(output,'normal-island-visit-walk-en.png'),animations:'disabled'});
  await host.page.evaluate(()=>window.endLocalVisitTransport());
  await host.phase('paused');await guest.phase('paused');
+ await walk.waitFor({state:'detached'});
  assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
  await host.click(host.button('この画面で再接続',host.panel));await host.phase('hosting');await guest.phase('viewing');
- await host.click(host.button(/見学者 [0-9]+の許可を取り消す/,host.panel));await guest.phase('ended');
+ assert.equal(await walk.count(),0,'reconnection must not reopen the walking view');
+ await guest.click(guest.panel.locator('[data-island-visit-start-walk]'));await walk.waitFor();
+ await host.click(host.button(/見学者 [0-9]+の許可を取り消す/,host.panel));await guest.phase('ended');await walk.waitFor({state:'detached'});
  assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
  await guest.click(guest.button('Back to bulletin board',guest.panel));
  await guest.panel.waitFor({state:'detached'});
