@@ -851,7 +851,11 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     dropFlag();dropVisitors();seasonalView.dispose();delete host.dataset.islandSeasonalDrawn;outdoorView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     clearPaths();delete host.dataset.islandLaidPaths;delete host.dataset.islandPathCursor;delete host.dataset.islandPathInlays;
-    residentBodies.dispose();actorShadows.dispose();salon.dispose();delete host.dataset.islandHairMesh;outfit.dispose();delete host.dataset.islandLookMesh;delete host.dataset.islandUmbrellaMesh;scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
+    residentBodies.dispose();actorShadows.dispose();salon.dispose();delete host.dataset.islandHairMesh;outfit.dispose();delete host.dataset.islandLookMesh;delete host.dataset.islandUmbrellaMesh;scene.clear();
+    // All scene resources and renderer caches are released below. Avoid forcing a
+    // synchronous native context loss here: with software WebGL a drained canvas
+    // can still block the input event that is returning to the title.
+    renderer.dispose();renderer.domElement.remove();labelHost.replaceChildren();
     delete host.dataset.islandFrameMode;delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;
   };
 }
