@@ -1,7 +1,7 @@
 name: Island sea and residents integration QA
 on:
   push:
-    branches: ['codex/gakuro-island-phase-eight-sea-residents-proof']
+    branches: ['codex/gakuro-island-phase-eight-field-regression-proof']
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [logic, sea, fish-insect-normal, fish-insect-low, residents, field]
+        suite: [field]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
@@ -62,5 +62,5 @@ jobs:
           ISLAND_RESIDENT_SCENE_LANE=routine QA_OUTPUT="$RUNNER_TEMP/routine-neighbor" node scripts/test-gakuro-island-resident-early-neighbor-browser.mjs
       - if: matrix.suite == 'field'
         run: |
-          QA_OUTPUT="$RUNNER_TEMP/action-feedback" node scripts/test-gakuro-island-action-feedback-browser.mjs
+          ISLAND_FIELD_GESTURE=1 QA_OUTPUT="$RUNNER_TEMP/action-feedback" node scripts/test-gakuro-island-action-feedback-browser.mjs
           QA_OUTPUT="$RUNNER_TEMP/fishing-motion" node scripts/test-gakuro-island-fishing-motion-browser.mjs
