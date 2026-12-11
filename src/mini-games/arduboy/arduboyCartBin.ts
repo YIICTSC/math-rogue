@@ -134,7 +134,8 @@ export async function buildArduboyCartBin(input: ArduboyCartInput): Promise<Uint
   if (input.fxData) digestBytes.set(input.fxData, program.length);
   const identifier = new Uint8Array(await crypto.subtle.digest('SHA-256', digestBytes));
 
-  // The conventional first slot name lets Ardens recognize this as a full cart, not FX data.\n  writeSlot(bin, 0, MISSING, 5, 0, 'Bootloader', input.titleBitmap);
+  // The conventional first slot name lets Ardens recognize this as a full cart, not FX data.
+  writeSlot(bin, 0, MISSING, 5, 0, 'Bootloader', input.titleBitmap);
   writeSlot(bin, 5, 0, gamePage, 1, 'Games', input.titleBitmap);
   writeSlot(bin, gamePage, 5, end / PAGE, 1, input.title, input.titleBitmap);
 
