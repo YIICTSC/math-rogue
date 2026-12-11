@@ -123,6 +123,7 @@ const STORAGE_KEY_KANJI_STROKE_ORDER = 'pixel_spire_kanji_stroke_order_v1';
 const STORAGE_KEY_KANJI_TRACE_GUIDE = 'pixel_spire_kanji_trace_guide_v1';
 
 // --- PLAY TIME ---
+const STORAGE_KEY_FIRST_ADVENTURE_STARTED = 'pixel_spire_first_adventure_started_v1';
 const STORAGE_KEY_TOTAL_PLAY_TIME = 'pixel_spire_total_play_time_v1';
 const STORAGE_KEY_DAILY_PLAY_TIME = 'pixel_spire_daily_play_time_v1';
 const STORAGE_KEY_MODE_CORRECT_COUNTS = 'pixel_spire_mode_correct_counts_v1';
@@ -1479,6 +1480,16 @@ export const storageService = {
     localStorage.setItem(STORAGE_KEY_KANJI_TRACE_GUIDE, enabled.toString());
   },
 
+  hasStartedFirstAdventure: (): boolean => {
+    try { return localStorage.getItem(STORAGE_KEY_FIRST_ADVENTURE_STARTED) === 'true'; }
+    catch { return false; }
+  },
+
+  markFirstAdventureStarted: () => {
+    try { localStorage.setItem(STORAGE_KEY_FIRST_ADVENTURE_STARTED, 'true'); }
+    catch { /* Do not block the adventure when storage is unavailable. */ }
+  },
+
   // --- Play Time Management ---
   getTotalPlayTime: (): number => {
     try {
@@ -1851,6 +1862,7 @@ export const storageService = {
       localStorage.removeItem(STORAGE_KEY_LANGUAGE_MODE);
       localStorage.removeItem(STORAGE_KEY_PROBLEM_SET_VIEW);
       localStorage.removeItem(STORAGE_KEY_APP_SETTINGS);
+      localStorage.removeItem(STORAGE_KEY_FIRST_ADVENTURE_STARTED);
       localStorage.removeItem(STORAGE_KEY_TOTAL_PLAY_TIME);
       localStorage.removeItem(STORAGE_KEY_DAILY_PLAY_TIME);
       localStorage.removeItem(STORAGE_KEY_MODE_CORRECT_COUNTS);

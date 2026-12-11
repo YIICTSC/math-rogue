@@ -2071,9 +2071,9 @@ const App: React.FC = () => {
     const studentGradeOptions: readonly string[] = useMemo(() => getStudentGradeOptions(studentGradeMode), [studentGradeMode]);
     const isStudentGradeUnset = !studentProfile.grade?.trim();
     const skipInitialRankingSetup = isLowerElementaryGrade(studentProfile.grade);
-    // Existing profiles and progress keep the full title, even without a resumable run.
+    // Setting a grade is setup, not starting an adventure.
     const [firstAdventureTitlePending, setFirstAdventureTitlePending] = useState(() =>
-        !storageService.getStudentProfile().grade?.trim()
+        !storageService.hasStartedFirstAdventure()
         && !storageService.hasSaveFile()
         && storageService.getTotalPlayTime() === 0
         && storageService.getMathCorrectCount() === 0
@@ -7077,7 +7077,10 @@ const App: React.FC = () => {
             setShowTimeLimitModal(true);
             return;
         }
-        if (!rpgOnline) setFirstAdventureTitlePending(false);
+        if (!rpgOnline && firstAdventureTitlePending) {
+            storageService.markFirstAdventureStarted();
+            setFirstAdventureTitlePending(false);
+        }
         if (rpgOnline && !stateRef.current.rpgOnline) rpgMainStateRef.current = structuredClone(stateRef.current);
         setRpgCodeLabAssignment(codeLabAssignment);
         unlockGameAudio();
