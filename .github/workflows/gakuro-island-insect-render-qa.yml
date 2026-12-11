@@ -1,0 +1,50 @@
+name: Island insect render QA
+on:
+  push:
+    branches: ['codex/gakuro-island-insect-render-qa']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [normal, low]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      MUSEUM_CULL_PROFILE: ${{ matrix.profile }}
+      MUSEUM_CULL_INSECT_PERF: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.profile == 'normal'
+        run: node scripts/test-island-museum-insect-batches.mjs
+      - run: QA_OUTPUT="$RUNNER_TEMP/insects-before" MUSEUM_CULL_INSECT_UNBATCHED=1 node scripts/test-gakuro-island-museum-culling-browser.mjs
+      - run: QA_OUTPUT="$RUNNER_TEMP/insects-after" node scripts/test-gakuro-island-museum-culling-browser.mjs
+      - run: node scripts/check-island-museum-insect-render-diff.mjs "$RUNNER_TEMP/insects-before" "$RUNNER_TEMP/insects-after" "${{ matrix.profile }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-insects-before-after-${{ matrix.profile }}
+          path: |
+            ${{ runner.temp }}/insects-before/*.json
+            ${{ runner.temp }}/insects-before/*.png
+            ${{ runner.temp }}/insects-after/*.json
+            ${{ runner.temp }}/insects-after/*.png
