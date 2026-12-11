@@ -29,7 +29,7 @@ try{
   args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  for(const quality of settings){
   const fallback=quality==='fallback',stats=report.metrics[quality]={};
-  const c=await browser.newContext({locale:'ja-JP',viewport:{width:1000,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
+  const c=await browser.newContext({locale:'ja-JP',viewport:{width:360,height:640},deviceScaleFactor:1,serviceWorkers:'block'});
   try{
    await c.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
    await c.addInitScript(fallback=>{
@@ -131,8 +131,7 @@ try{
      // Go above the entrance displays, then walk the passage between
      // the left wall displays and the center-left insect shelves.
      await p.keyboard.press('ArrowUp');
-     // The 0.12-wide target band is wider than one capped walking frame.
-     await move(2.15,5,-1,0,'KeyA',.06);
+     await move(2.15,5,-1,0,'KeyA',.05);
      await move(2.15,3.04,0,-1,'KeyW');
     }
     if(!base)await p.waitForFunction(id=>(document.querySelector('[data-museum-renderer]')?.dataset.museumLiveCases??'').split(',').includes(id),closeId);
@@ -149,8 +148,17 @@ try{
       for(const [orientation,width,height] of [['portrait',360,640],['landscape',640,360]]){
        await p.setViewportSize({width,height});
        const box=await watchExit.boundingBox();
-       assert(box&&box.x>=0&&box.y>=0&&box.x+box.width<=width+.5&&box.y+box.height<=height+.5,'Watch return remains on-screen: '+orientation);
+       const scrollContext=await watchExit.evaluate(e=>{
+        const track=[];for(let parent=e;parent;parent=parent.parentElement){
+         const b=parent.getBoundingClientRect(),cs=getComputedStyle(parent);
+         track.push({id:parent.id,cls:String(parent.className),x:b.x,y:b.y,w:b.width,h:b.height,scrollLeft:parent.scrollLeft,scrollTop:parent.scrollTop,clientWidth:parent.clientWidth,scrollWidth:parent.scrollWidth,overflow:cs.overflow});
+        }
+        return {rootX:scrollX,rootY:scrollY,track};
+       });
+       console.log('Watch viewport BEFORE real scroll',orientation,JSON.stringify({box,scrollContext}));
+       await civicScreenshot(c,p,out,'aquarium-watch-before-'+orientation);
        await watchExit.click({trial:true});
+       console.log('Watch viewport after synthetic actionability check',orientation,JSON.stringify(await watchExit.boundingBox()));
        if(process.env.MUSEUM_CULL_SCREENSHOTS==='1')await civicScreenshot(c,p,out,'aquarium-watch-'+orientation);
       }
       await p.setViewportSize({width:1000,height:720});

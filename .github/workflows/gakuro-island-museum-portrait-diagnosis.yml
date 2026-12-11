@@ -1,7 +1,7 @@
-name: Island museum aisles QA
+name: Island museum portrait diagnosis
 on:
   push:
-    branches: ['codex/gakuro-island-museum-aisles-qa']
+    branches: ['codex/gakuro-island-museum-portrait-diagnosis']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [normal, low, fallback]
+        profile: [low]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
       MUSEUM_CULL_PROFILE: ${{ matrix.profile }}
