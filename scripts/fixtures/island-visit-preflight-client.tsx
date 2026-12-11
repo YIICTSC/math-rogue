@@ -10,6 +10,9 @@ const ground:IslandVisitHostGeometry={width:15,height:15,center:{x:7,z:7},tiles:
 })};
 
 function Preflight(){
+ const role=document.getElementById('root')?.dataset.trialRole;
+ const guestOnly=role==='visitor'||role==='operator';
+ const operator=role==='operator';
  const reviewed=useRef<IslandVisitPreview|null>(null);
  const adapter=useMemo(()=>createIslandVisitBrowserAdapter({
   createSocket:()=>new WebSocket('wss://'+location.host+'/island-visit-preflight/ws'),
@@ -18,7 +21,8 @@ function Preflight(){
  return <main>
   <h1>友だちの島を見学する試験</h1>
   <p>これは試験用の島です。通常の島のデータは読み込みません。</p>
-  <IslandVisitPanel lang={0} enabled adapter={adapter} hostDraft={{
+  {operator&&<form method="post" action="/island-visit-preflight/operator/stop"><button type="submit">試験のアクセスを停止</button></form>}
+  <IslandVisitPanel lang={0} enabled guestOnly={guestOnly&&!operator} adapter={adapter} hostDraft={{
    preview:scope=>createIslandVisitHostPreview(ground,scope),
    open:map=>{reviewed.current=map;try{adapter.open({confirmed:true});}finally{reviewed.current=null;}},
   }}/>

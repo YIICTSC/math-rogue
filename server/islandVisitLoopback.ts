@@ -1,5 +1,5 @@
 import { randomBytes, randomInt } from 'node:crypto';
-import { createServer } from 'node:http';
+import { createServer,type IncomingMessage } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { WebSocket, WebSocketServer } from 'ws';
 import { decodeIslandVisitClient, decodeIslandVisitServer, VISIT_PACKET_LIMIT } from '../src/mini-games/gakuro-island/islandVisitWire';
@@ -10,7 +10,9 @@ const MAX_SOCKETS = 24, MAX_ROOMS = 4;
 const BACKLOG = 96 * 1024, IDLE_MS = 25_000, RATE_WINDOW_MS = 10_000, PACKETS_PER_WINDOW = 40;
 type Room = NonNullable<ReturnType<typeof createIslandVisitRoom>['room']>;
 type Transition = ReturnType<typeof createIslandVisitRoom>;
-type Socket = { ws: WebSocket; code?: string; alive: boolean; received: number; windowAt: number };
+export type IslandVisitTrialRole = 'operator'|'visitor';
+const HOST_ACTIONS=new Set(['open','approve','decline','revoke','close','coop-start','coop-stop','treasure-start','treasure-stop','build-start','build-stop','pond-start','pond-stop']);
+type Socket = { ws: WebSocket; trialRole?:IslandVisitTrialRole; code?: string; alive: boolean; received: number; windowAt: number };
 interface Options {
   // Deliberately no environment-variable default and no production entry-point import.
   enabled: true;
@@ -18,6 +20,8 @@ interface Options {
   origin: string;
   port?: number;
   now?: () => number;
+  // Optional isolated pilot only: a trusted same-machine edge authenticates the upgrade.
+  trialAuthorize?: (request:IncomingMessage) => IslandVisitTrialRole|null;
 }
 function canonicalVisitOrigin(origin: string): boolean {
   try {
@@ -41,6 +45,7 @@ export async function startIslandVisitLoopback(options: Options) {
   http.requestTimeout = 8_000;
   http.setTimeout(8_000, socket => socket.destroy());
   const wss = new WebSocketServer({ noServer: true, maxPayload: VISIT_PACKET_LIMIT, perMessageDeflate: false });
+  const trialRoles=new WeakMap<WebSocket,IslandVisitTrialRole>();
   const peers = new Map<string, Socket>();
   const rooms = new Map<string, Room>();
   let ended = false;
@@ -79,18 +84,19 @@ export async function startIslandVisitLoopback(options: Options) {
 
   http.on('upgrade', (req, socket, head) => {
     const localPort = (http.address() as AddressInfo | null)?.port;
-    if (ended || !localPort || req.method !== 'GET' || req.url !== ISLAND_VISIT_LOOPBACK_PATH ||
+    const trialRole=options.trialAuthorize?.(req);
+    if (ended || options.trialAuthorize!==undefined&&!trialRole || !localPort || req.method !== 'GET' || req.url !== ISLAND_VISIT_LOOPBACK_PATH ||
         req.socket.remoteAddress !== '127.0.0.1' || req.headers.host !== '127.0.0.1:' + localPort ||
         req.headers.origin !== origin || req.headers['sec-websocket-protocol'] !== undefined ||
         peers.size >= MAX_SOCKETS) {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
       return;
     }
-    wss.handleUpgrade(req, socket, head, ws => wss.emit('connection', ws, req));
+    wss.handleUpgrade(req, socket, head, ws => {if(trialRole)trialRoles.set(ws,trialRole);wss.emit('connection', ws, req);});
   });
   wss.on('connection', ws => {
     const connection = id();
-    const peer: Socket = { ws, alive: true, received: 0, windowAt: Date.now() };
+    const peer: Socket = { ws, trialRole:trialRoles.get(ws), alive: true, received: 0, windowAt: Date.now() };
     peers.set(connection, peer);
     ws.on('pong', () => { peer.alive = true; });
     ws.on('error', () => ws.terminate());
@@ -108,7 +114,7 @@ export async function startIslandVisitLoopback(options: Options) {
       let value: unknown;
       try { value = JSON.parse(data.toString()); } catch { reject(peer); return; }
       const message = decodeIslandVisitClient(value);
-      if (!message) { reject(peer); return; }
+      if (!message || (peer.trialRole==='visitor'&&HOST_ACTIONS.has(message.type)) || (peer.trialRole==='operator'&&message.type==='request')) { reject(peer); return; }
       const now = stamp();
       tick(now);
       if (peer.ws.readyState !== WebSocket.OPEN) return;
@@ -124,6 +130,7 @@ export async function startIslandVisitLoopback(options: Options) {
       const code = message.type === 'request' || message.type === 'resume' ? message.code : peer.code;
       const room = code && rooms.get(code);
       if (!code || !room) { reject(peer); return; }
+      if(peer.trialRole&&message.type==='resume'&&((room.host.token===message.token)!==(peer.trialRole==='operator'))){reject(peer);return;}
       apply(code, stepIslandVisitRoom(room, { type: 'packet', connection, message, now,
         ...(message.type === 'request' || message.type === 'resume' ? { issuedToken: token() } : {}),
         ...(options.cooperativeEnabled===true && message.type==='treasure-start' ? { treasureDraw: randomInt(1_000_000) / 1_000_000 } : {}) }));

@@ -41,8 +41,8 @@ function TerrainMap({map,lang,draft=false}:{map:VisitViewMap;lang:Lang;draft?:bo
 }
 
 /** View unit can render from synthetic snapshots without creating a session or contacting anything. */
-export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDraft}:{
- lang:Lang;snapshot:IslandVisitPanelSnapshot;now:number;actions?:Actions;hostDraft?:HostDraft;
+export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDraft,guestOnly=false}:{
+ lang:Lang;snapshot:IslandVisitPanelSnapshot;now:number;actions?:Actions;hostDraft?:HostDraft;guestOnly?:boolean;
 }){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const id=useId(),notice=useRef<HTMLParagraphElement>(null),[confirmed,setConfirmed]=useState(false),[typed,setTyped]=useState('');
@@ -131,7 +131,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    <> {L(`承認待ち：${pending}人。承認済み：${guests.length-pending}人。`,`Pending requests: ${pending}. Approved guests: ${guests.length-pending}.`,`まっている ひと：${pending}にん。ゆるした ひと：${guests.length-pending}にん。`)}</>}</p>
   {'expiresAt' in state&&<p data-island-visit-overview-note>{L('招待の残り時間','Invitation time left','しょうたいの のこりじかん')}: {Math.ceil((state.expiresAt-now)/1000)} {L('秒','s','びょう')}</p>}
   {phase==='idle'&&<>
-   <fieldset aria-describedby={id+'-privacy'}>
+   {!guestOnly&&<fieldset aria-describedby={id+'-privacy'}>
     <legend>{L('自分の島に招待する','Invite someone to your island','じぶんの しまに しょうたいする')}</legend>
     {hostDraft&&<>
      <label htmlFor={id+'-scope'}>{L('見学できる範囲','Terrain to share','けんがく できる はんい')}</label>
@@ -155,7 +155,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
      if(hostDraft&&draft?.map){hostDraft.open(draft.map);setDraft(null);}
      else actions.open({confirmed:true});
     }}>{L('招待を開く','Open invitation','しょうたいを ひらく')}</button>
-   </fieldset>
+   </fieldset>}
    <form onSubmit={e=>{e.preventDefault();if(code){setTyped('');setConfirmed(false);setDraft(null);actions.request(code);}}}>
     <label htmlFor={id+'-code'}>{L('招待番号','Invitation code','しょうたいばんごう')}</label>
     <input id={id+'-code'} value={typed} maxLength={16} onChange={e=>setTyped(e.currentTarget.value)} autoComplete="off"
@@ -208,7 +208,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
 }
 
 const timeNow=()=>Date.now();
-function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft}:{lang:Lang;adapter:IslandVisitPanelAdapter;now:()=>number;onClose:()=>void;hostDraft?:HostDraft}){
+function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft,guestOnly}:{lang:Lang;adapter:IslandVisitPanelAdapter;now:()=>number;onClose:()=>void;hostDraft?:HostDraft;guestOnly?:boolean}){
  const dialog=useRef<HTMLDialogElement>(null),heading=useId();
  const snapshot=useSyncExternalStore(adapter.subscribe,adapter.getSnapshot,()=>ISLAND_VISIT_IDLE);
  const [clock,refresh]=useState(now);
@@ -238,24 +238,24 @@ function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft}:{lang:La
     <span data-island-visit-compact-exit aria-hidden="true">{['‹ 掲示板','‹ Board','‹ けいじばん'][lang]}</span>
    </button>
   </header>
-  <IslandVisitPanelView lang={lang} hostDraft={hostDraft} snapshot={locallyExpired?{phase:'expired'}:snapshot} now={Math.max(clock,now())}
+  <IslandVisitPanelView lang={lang} hostDraft={hostDraft} guestOnly={guestOnly} snapshot={locallyExpired?{phase:'expired'}:snapshot} now={Math.max(clock,now())}
    actions={{...adapter,clear:()=>{setLocallyExpired(false);adapter.clear();}}}/>
  </dialog>;
 }
 
 /** Mount inside the regular bulletin board, not creative workshops or account/school flows. */
-export function IslandVisitPanel({lang,enabled,adapter,now=timeNow,hostDraft}:{lang:Lang;enabled?:boolean;adapter?:IslandVisitPanelAdapter;now?:()=>number;hostDraft?:HostDraft}){
+export function IslandVisitPanel({lang,enabled,adapter,now=timeNow,hostDraft,guestOnly}:{lang:Lang;enabled?:boolean;adapter?:IslandVisitPanelAdapter;now?:()=>number;hostDraft?:HostDraft;guestOnly?:boolean}){
  if(!import.meta.env.DEV||enabled!==true||!adapter)return null;
- return <IslandVisitPanelEntry lang={lang} adapter={adapter} now={now} hostDraft={hostDraft}/>;
+ return <IslandVisitPanelEntry lang={lang} adapter={adapter} now={now} hostDraft={hostDraft} guestOnly={guestOnly}/>;
 }
-function IslandVisitPanelEntry({lang,adapter,now,hostDraft}:{lang:Lang;adapter:IslandVisitPanelAdapter;now:()=>number;hostDraft?:HostDraft}){
+function IslandVisitPanelEntry({lang,adapter,now,hostDraft,guestOnly}:{lang:Lang;adapter:IslandVisitPanelAdapter;now:()=>number;hostDraft?:HostDraft;guestOnly?:boolean}){
  const [open,setOpen]=useState(false),opener=useRef<HTMLButtonElement>(null);
  useEffect(()=>()=>adapter.clear(),[adapter]);
  return <>
   <button type="button" className="island-visit-entry" aria-haspopup="dialog" ref={opener} data-island-visit-entry onClick={()=>setOpen(true)}>
    {['島の見学を試す','Try an island visit','しまの けんがくを ためす'][lang]}
   </button>
-  {open&&<ConnectedIslandVisitPanel lang={lang} adapter={adapter} now={now} hostDraft={hostDraft} onClose={()=>{
+  {open&&<ConnectedIslandVisitPanel lang={lang} adapter={adapter} now={now} hostDraft={hostDraft} guestOnly={guestOnly} onClose={()=>{
    setOpen(false);requestAnimationFrame(()=>opener.current?.focus({preventScroll:true}));
   }}/>}
  </>;
