@@ -37,7 +37,8 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  const light=new T.DirectionalLight('#fff1df',2.2);light.position.set(-4,9,8);room.add(light,new T.HemisphereLight('#fffcf0','#8ba9a1',2));
  const geos=new Set<T.BufferGeometry>(),mats=new Map<string,T.MeshStandardMaterial>();
  const aquariumSpecimenBatch=kind==='fish';
- const specimenBatchMaterial=(kind==='insect'||aquariumSpecimenBatch)?new T.MeshStandardMaterial({color:'#ffffff',roughness:.88,vertexColors:true}):null;
+ const seaSpecimenBatch=kind==='sea';
+ const specimenBatchMaterial=(kind==='insect'||aquariumSpecimenBatch||seaSpecimenBatch)?new T.MeshStandardMaterial({color:'#ffffff',roughness:.88,vertexColors:true}):null;
  const materials=(color:string)=>{let m=mats.get(color);if(!m){m=new T.MeshStandardMaterial({color,roughness:.88});mats.set(color,m);}return m;};
  const box=(color:string,w:number,h:number,d:number,x:number,y:number,z:number,r=.06)=>{
   const g=new RoundedBoxGeometry(w,h,d,1,Math.min(r,w/3,h/3,d/3));geos.add(g);
@@ -244,7 +245,8 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
   }else{
    for(const s of stations)s.ids.forEach((id,i)=>{
     if(!donations.has(id))return;
-    const ownedBySpecimen=specimenBatchMaterial?new Set<T.BufferGeometry>():null;
+    // Keep the three special GLB replacements and all their fallbacks unchanged.
+    const ownedBySpecimen=specimenBatchMaterial&&!(kind==='sea'&&seaModels.has(id))?new Set<T.BufferGeometry>():null;
     const specimen=buildSmallSpecimen(id,kind,EXHIBIT_INFO[id].color,g=>{geos.add(g);ownedBySpecimen?.add(g);return g;},materials);
     if(specimenBatchMaterial&&ownedBySpecimen){
      mergeMuseumInsectParts(specimen.root,new Set(mats.values()),specimenBatchMaterial,g=>{geos.add(g);});

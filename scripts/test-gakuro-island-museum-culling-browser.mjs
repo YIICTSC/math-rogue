@@ -12,10 +12,13 @@ const out=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'museum-cull-'));
 await mkdir(out,{recursive:true});
 const fishProof=process.env.MUSEUM_CULL_FISH_PERF==='1';
 const previousFish=process.env.MUSEUM_CULL_FISH_UNBATCHED==='1';
+const seaProof=process.env.MUSEUM_CULL_SEA_PERF==='1';
+const previousSea=process.env.MUSEUM_CULL_SEA_UNBATCHED==='1';
+assert(!(fishProof&&seaProof));
 const base=process.env.MUSEUM_CULL_BASELINE==='1',profile=process.env.MUSEUM_CULL_PROFILE;
 const settings=profile?[profile]:['normal','low','fallback'];
 assert(settings.every(p=>['normal','low','fallback'].includes(p)));
-const report={commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),base,previousFish,metrics:{}};
+const report={commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),base,previousFish,previousSea,metrics:{}};
 let browser,vite;
 try{
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(out,'vite'),logLevel:'error',
@@ -25,7 +28,7 @@ try{
     res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/island-culling','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
    });
   },enforce:'pre',transform(source,id){
-   if(!fishProof||!id.endsWith('/islandMuseum3d.ts'))return;
+   if((!fishProof&&!seaProof)||!id.endsWith('/islandMuseum3d.ts'))return;
    const pose='const p=read(),station=focus(),quiet=reduced.matches;';
    assert.equal(source.split(pose).length,2);
    let code=source.replace(' let prev=0;',' let prev=0,previousProofPause=false;')
@@ -36,6 +39,11 @@ try{
     const guard="const aquariumSpecimenBatch=kind==='fish';";
     assert.equal(code.split(guard).length,2);
     code=code.replace(guard,'const aquariumSpecimenBatch=false;');
+   }
+   if(previousSea){
+    const guard="const seaSpecimenBatch=kind==='sea';";
+    assert.equal(code.split(guard).length,2);
+    code=code.replace(guard,'const seaSpecimenBatch=false;');
    }
    return {code,map:null};
   }}]});
@@ -124,7 +132,7 @@ try{
     };
     requestAnimationFrame(next);
    }),label);
-   const cases=fishProof?[['fish',1,'freshwater']]:[['fish',1,'freshwater'],['insect',2,'rocks']];
+   const cases=seaProof?[['sea',3,null]]:fishProof?[['fish',1,'freshwater']]:[['fish',1,'freshwater'],['insect',2,'rocks']];
    for(const [room,n,closeId] of cases){
     await switchRoom(n);
     if(fallback){
@@ -134,22 +142,23 @@ try{
      continue;
     }
     await museumCanvas.waitFor();await p.waitForTimeout(180);
+    if(seaProof)await p.waitForFunction(expected=>Number(document.querySelector('[data-museum-renderer]')?.dataset.islandSeaSpecimenModels)===expected,quality==='normal'?3:0);
     const entry=await sample(room+' entry');stats[room]={entry};
-    if(fishProof){
+    if(fishProof||seaProof){
      assert.equal(await hall.getAttribute('data-museum-position'),'4.000,6.000');
      await p.evaluate(()=>Reflect.set(window,'__islandMuseumProofPause',true));
      await p.waitForFunction(()=>document.querySelector('[data-museum-renderer]')?.dataset.museumMotionState==='reduced');
-     await civicScreenshot(c,p,out,'fish-entry-'+quality);
+     await civicScreenshot(c,p,out,room+'-entry-'+quality);
      await p.evaluate(()=>Reflect.set(window,'__islandMuseumProofPause',false));
      await p.waitForFunction(()=>['active','still'].includes(document.querySelector('[data-museum-renderer]')?.dataset.museumMotionState??''));
     }
-    if(!base){
+    if(!base&&closeId){
      assert(entry.cases&&!entry.cases.split(',').includes(closeId),'Far case must not be active at entry: '+room);
      assert(entry.cases.split(',').length<fixture[room].stations.length);
     }
     // Approach via today's public aisles. The old x=3 northbound route hits
     // connected-river (x=3.15,z=4.30); x=4 is the unobstructed middle.
-    if(room==='fish'){
+    if(room==='fish'||room==='sea'){
      for(let i=0;i<3;i++)await p.keyboard.press('ArrowUp');
      await p.keyboard.press('ArrowLeft');
      assert.equal(await hall.getAttribute('data-museum-position'),'3.000,3.000');
@@ -160,13 +169,13 @@ try{
      await move(2.15,5,-1,0,'KeyA',.06);
      await move(2.15,3.04,0,-1,'KeyW');
     }
-    if(!base)await p.waitForFunction(id=>(document.querySelector('[data-museum-renderer]')?.dataset.museumLiveCases??'').split(',').includes(id),closeId);
+    if(!base&&closeId)await p.waitForFunction(id=>(document.querySelector('[data-museum-renderer]')?.dataset.museumLiveCases??'').split(',').includes(id),closeId);
     stats[room].near=await sample(room+' walking near');
-    if(!base)assert(stats[room].near.cases.split(',').length<fixture[room].stations.length,'Opposite cases stay reduced during a walk-up: '+room);
-    if(room==='fish'){
+    if(!base&&closeId)assert(stats[room].near.cases.split(',').length<fixture[room].stations.length,'Opposite cases stay reduced during a walk-up: '+room);
+    if(room==='fish'||room==='sea'){
      await hall.locator('[data-museum-watch-open]').press('Enter');
      await hall.locator('[data-museum-watch-exit]').waitFor();
-     if(!base)await p.waitForFunction(n=>(document.querySelector('[data-museum-renderer]')?.dataset.museumLiveCases??'').split(',').length===n,fixture[room].stations.length);
+     if(!base&&closeId)await p.waitForFunction(n=>(document.querySelector('[data-museum-renderer]')?.dataset.museumLiveCases??'').split(',').length===n,fixture[room].stations.length);
      const watchExit=hall.locator('[data-museum-watch-exit]');
      const watchOpen=hall.locator('[data-museum-watch-open]');
      await p.waitForFunction(()=>document.activeElement?.hasAttribute('data-museum-watch-exit'));
@@ -191,7 +200,7 @@ try{
      const specimen=hall.locator('[data-island-fossil-renderer=ready]');
      await specimen.locator('canvas').waitFor();
      await hall.locator('[data-museum-angle=side]').press('Enter');assert.equal(await specimen.getAttribute('data-island-specimen-angle'),'side');
-     if(!base)assert.equal((await visible()).length,fixture[room].stations.length);
+     if(!base&&closeId)assert.equal((await visible()).length,fixture[room].stations.length);
      await hall.getByRole('button',{name:'展示室に戻る',exact:true}).press('Enter');await specimen.waitFor({state:'detached'});
     }
    }
