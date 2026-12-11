@@ -12,7 +12,7 @@ const method=process.env.ISLAND_MAIL_INPUT;
 assert(['os-mouse','cdp-touch'].includes(method));
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'gakuro-island-input-profile-'));
 await mkdir(output,{recursive:true});
-const errors=[];
+const errors=[],glbNetwork=[];
 let vite,browser;
 const elapsed=(start)=>Math.round(performance.now()-start);
 try{
@@ -27,6 +27,7 @@ try{
  browser=await chromium.launch({headless:false,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  const page=await browser.newPage({viewport:{width:1280,height:810},hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
  page.on('pageerror',e=>errors.push(e.message));
+ page.on('response',r=>{const path=new URL(r.url()).pathname;if(path.endsWith('.glb'))glbNetwork.push({file:path.split('/').at(-1),status:r.status()});});
  page.on('console',m=>{if(/^FIRST_INPUT|WebGLRenderer|too many active WebGL/i.test(m.text()))console.log('BROWSER '+m.text());});
  page.setDefaultTimeout(45000);
  const shiftedMonday=Date.parse('2026-12-07T11:00:00+09:00');
@@ -34,6 +35,7 @@ try{
  await date(0);
  await page.addInitScript(()=>{
    localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
+   performance.setResourceTimingBufferSize(2000);
    const profile={enter:null,field:null,hero:null,becameWebgl:null,contextLoss:null,lastMouse:null,armed:null,clicks:[],longTasks:[],frameIntervals:[],glFrames:[]};
    window.islandFirstInputProfile=profile;
    const now=()=>Math.round(performance.now()*10)/10;
@@ -130,6 +132,17 @@ try{
  });assert(path);for(const key of path)await page.keyboard.press(key);
 
  await chosen3d();
+ // The diagnostic starts only once the tested movements and resident progression
+ // are committed. A normal deferred save from preparation is not a mail effect.
+ const startPersistence=performance.now();
+ const visibleState=await field().evaluate(el=>({days:Number(el.dataset.islandPlayedDays),position:el.querySelector('[data-island-position]')?.dataset.islandPosition??document.querySelector('[data-island-position]')?.dataset.islandPosition}));
+ assert.equal(visibleState.days,mature?37:1);
+ assert(visibleState.position);
+ await page.waitForFunction(({days,position})=>{
+   const s=JSON.parse(localStorage.getItem('gakuro-island-save-v1')||'null')?.state;
+   return s?.residentProgression?.playedDays===days&&s.position.x+','+s.position.z===position;
+ },visibleState);
+ const persistMs=elapsed(startPersistence);
  const stable=await save();
  assert.equal(stable.avatar,'magic-minato');
  const point=await entry().evaluate(e=>{
@@ -139,7 +152,7 @@ try{
    return {x,y,at:p.armed,canvas:[document.querySelector('canvas.gi-scene-canvas').width,document.querySelector('canvas.gi-scene-canvas').height],dpr:devicePixelRatio};
  });
  assert.deepEqual(point.canvas,[1280,810]);assert.equal(point.dpr,1);
- console.log('FIRST_INPUT_READY '+JSON.stringify({method,mature,point,screenDelta,seed:stable.seed,position:stable.position,steps:path.length}));
+ console.log('FIRST_INPUT_READY '+JSON.stringify({method,mature,point,screenDelta,seed:stable.seed,position:stable.position,steps:path.length,persistMs,days:stable.residentProgression.playedDays,residentCount:stable.residentProgression.residentIds.length}));
  const start=performance.now();
  let commandDuration=null,visibleDuration=null,driverError=null;
  try{
@@ -153,13 +166,13 @@ try{
    const p=window.islandFirstInputProfile, click=p.clicks.find(e=>e.type==='click'&&e.mailbox), until=click?.observed??performance.now();
    const clip=(arr)=>arr.filter(e=>e.at>=p.armed&&e.at<=until);
    const stats=(data)=>{const sorted=[...data].sort((a,b)=>a-b);return data.length?{n:data.length,p50:sorted[Math.floor((data.length-1)*0.5)],p95:sorted[Math.floor((data.length-1)*0.95)],max:sorted.at(-1)}:{n:0};};
-   const glbs=performance.getEntriesByType('resource').filter(e=>/\.glb(?:\?|$)/i.test(e.name)&&e.startTime>=p.enter-100).map(e=>({name:new URL(e.name).pathname.split('/').at(-1),start:e.startTime,end:e.responseEnd,transfer:e.transferSize}));
+   const glbs=performance.getEntriesByType('resource').filter(e=>/\.glb(?:\?|$)/i.test(e.name)&&(e.startTime>=p.enter-100||/minato/i.test(e.name))).map(e=>({name:new URL(e.name).pathname.split('/').at(-1),start:e.startTime,end:e.responseEnd,transfer:e.transferSize}));
    return {enter:p.enter,field:p.field,hero:p.hero,becameWebgl:p.becameWebgl,contextLoss:p.contextLoss,armed:p.armed,clicks:p.clicks,
      preClickFrames:stats(clip(p.frameIntervals).map(e=>e.delay)),preClickDraws:stats(clip(p.glFrames).map(e=>e.draws)),
      longTasks:p.longTasks.filter(e=>e.start+e.duration>=p.enter),glbs,
      renderedMode:document.querySelector('[data-island-scene]')?.dataset.islandRenderer};
  });
- console.log('FIRST_INPUT_RESULT '+JSON.stringify({method,mature,commandDuration,visibleDuration,driverError,...result}));
+ console.log('FIRST_INPUT_RESULT '+JSON.stringify({method,mature,commandDuration,visibleDuration,driverError,glbNetwork,...result}));
  assert.equal(driverError,null);
  assert(result.clicks.some(e=>e.type==='pointerdown'&&e.mailbox&&e.renderer==='webgl'&&e.hero));
  assert(result.clicks.some(e=>e.type==='click'&&e.mailbox&&e.renderer==='webgl'&&e.hero));
