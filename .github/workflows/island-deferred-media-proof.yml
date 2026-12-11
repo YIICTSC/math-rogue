@@ -1,0 +1,32 @@
+name: Island deferred media localhost routing proof
+on:
+  push:
+    branches: [codex/island-deferred-media-proof]
+    paths: ['.github/workflows/island-deferred-media-proof.yml']
+permissions:
+  contents: read
+jobs:
+  routing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/fixtures/island-deferred-media
+      - run: |
+          test "$(git rev-parse HEAD~3)" = "b51eebe049a66bdfb0f0107459bcf78c6ce1a68a"
+          test "$(git diff --name-only HEAD~3 HEAD | wc -l)" -eq 3
+          git diff --quiet HEAD~3 HEAD -- src public server vite.config.ts package.json pnpm-lock.yaml
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/fixtures/island-deferred-media/verify-deferred-media-browser.mjs
