@@ -1,8 +1,0 @@
-import {tailoredWaveTwenty,type IslandWaveTwentyCut,type IslandWaveTwentyDecoration} from './islandTailoredLooksWaveTwenty';
-const body={"streetTailorGussetCoat":"M12 13l9-7 4 4 4-4 9 7 8 9-4 14-9-3 2 10-10 4-12-4 2-10-9 3-4-14z","needleCircleWrapBib":"M17 9l5-4 3 4 3-4 6 4 1 9 11 7-7 9-8-7 1 12-5 5-14-3 2-14-7 7-6-9 11-7z","patchworkFoldCardigan":"M13 13l8-8 4 5 4-5 8 8 8 9-4 15-9-3 3 6-10 4-11-3 4-7-9 3-4-15z","glassStudioBeadPocketShirt":"M15 13l6-6 4 3 4-3 6 6 8 6-5 9-7-3 2 11-6 6-14-4 3-13-7 3-5-9z","leadlightWindowLongVest":"M13 13l8-8 4 7 4-7 7 8 9 8-5 11-8-6 2 15-9 5-12-2 4-18-8 6-5-11z"} as const satisfies Record<IslandWaveTwentyCut,string>;
-const seams={"streetTailorGussetCoat":"M18 14l7 6 7-6m-8 8v19m-7-12 3 11m12-11-3 11m-14 0 10 3 10-3","needleCircleWrapBib":"M17 13l15 12m-14-4 12 10m-14-7 5 17m10-6-14 5m0-8h6","patchworkFoldCardigan":"M16 16h8v8h-8zm12 8h8v8h-8zm-12 8h8v8h-8zm11-20-2 27","glassStudioBeadPocketShirt":"M17 14l8 5 8-5m-8 6v17m-8-10h8v7h-8m11-9h4m-4 4h5","leadlightWindowLongVest":"M17 12l8 13 8-13m-8 13v18m-9-19 5 5-5 5m16-10-5 5 5 5m-17 5 10 4 9-4"} as const satisfies Record<IslandWaveTwentyCut,string>;
-const detail={"selvedgeRoll":"M16 20l10-3 3 5-10 4-3-6m10-3 3 1 2 5-3 3-4-1","petalHoopPin":"M21 18l5 2 2 5-4 4-5-1-3-5zm1 4 2 2-2 2-2-2z","foldingGaugeTab":"M16 19l12 2-1 3-12-2zm2 7 9-2 2 3-10 3z","fusedGlassFlake":"M17 24l5-7 6 4 2 5-7 3zm5-2 4 2m-5 2h4","tripleWindowPin":"M16 25v-6h4v6zm6 3v-8h4v8zm6-2v-7h4v7z"} as const satisfies Record<IslandWaveTwentyDecoration,string>;
-export function islandTailoredIconWaveTwenty(id:string){
- const v=tailoredWaveTwenty(id);
- return v?{cut:v.cut,feature:v.feature,body:body[v.cut],seam:seams[v.cut],detail:detail[v.feature],tone:v.tone,lining:v.lining,trim:v.trim}:undefined;
-}

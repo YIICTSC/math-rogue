@@ -353,3 +353,13 @@
 @media (max-height:475px) and (orientation:landscape) {
   .music-studio .ms-note-controls { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Keep key selection and zoom side by side on compact portrait screens. */
+@media (max-width:350px) and (orientation:portrait) {
+  .music-studio .ms-note-controls:has(.ms-editor-scale) {
+    grid-template-columns:minmax(0,1.55fr) minmax(0,1.15fr) 53px minmax(35px,.55fr);
+  }
+  .music-studio .ms-note-controls:has(.ms-editor-scale) .ms-editor-options { display:contents; }
+  .music-studio .ms-editor-scale { align-self:end; }
+  .music-studio .ms-editor-zoom { justify-content:end; }
+}
