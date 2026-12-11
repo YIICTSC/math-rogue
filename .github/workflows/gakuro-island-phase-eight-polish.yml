@@ -1,7 +1,7 @@
 name: Gakuro Island phase eight polish
 on:
   push:
-    branches: [main, 'codex/gakuro-island-phase-eight-polish']
+    branches: [main, 'codex/gakuro-island-phase-eight-polish', 'codex/gakuro-island-museum-day-fixture']
     paths:
       - 'src/mini-games/gakuro-island/**'
       - 'src/services/audioService.ts'

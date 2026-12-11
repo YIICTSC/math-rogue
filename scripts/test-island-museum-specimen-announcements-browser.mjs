@@ -37,7 +37,11 @@ try{
     const {specimenObservation}=await import('/src/mini-games/gakuro-island/museumSpecimenCards.ts');
     const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'Island Museum',playerName:'Tester',avatar:'magic-minato'},at);
     s.position=e.islandFacilityDoor(e.getIslandForState(s),'facility-museum');s.energy=24;s.coins=17;s.fossilDonations[id]=true;
-    localStorage.setItem(key,e.writeIslandSave(s));
+    // The first interaction normally records a played day. Start after it is recorded so
+    // this test can compare the complete save before and after closing the study overlay.
+    const played=e.tickIsland(s,at,0,true);
+    if(played.residentProgression?.playedDays!==1)throw new Error('Expected one recorded play day');
+    localStorage.setItem(key,e.writeIslandSave(played));
     localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
     return specimenObservation(id).correct;
    },{key,at,id});
