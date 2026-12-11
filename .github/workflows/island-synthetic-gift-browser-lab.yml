@@ -1,0 +1,41 @@
+name: Island isolated gift browser lab
+on:
+  push:
+    branches: [codex/island-synthetic-gift-browser-lab]
+    paths: ['.github/workflows/island-synthetic-gift-browser-lab.yml', 'scripts/fixtures/island-gift-lab-ledger.mjs', 'scripts/fixtures/island-gift-ui/**', 'scripts/test-island-gift-browser-lab.mjs']
+permissions:
+  contents: read
+jobs:
+  real-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      QA_OUTPUT: /tmp/island-gift-browser-proof
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 25
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: |
+          git merge-base --is-ancestor 2e4cd18557369a4b01242b5bde754a6b59e8e1e0 HEAD
+          test "$(git diff --name-only 2e4cd18557369a4b01242b5bde754a6b59e8e1e0 HEAD | wc -l)" -eq 7
+          git diff --quiet 2e4cd18557369a4b01242b5bde754a6b59e8e1e0 HEAD -- src public server scripts/test-island-gift-ledger-lab.mjs package.json pnpm-lock.yaml vite.config.ts build-tools
+          for script in scripts/fixtures/island-gift-lab-ledger.mjs scripts/fixtures/island-gift-ui/*.mjs scripts/test-island-gift-browser-lab.mjs; do node --check "$script"; done
+          node scripts/test-island-gift-ledger-lab.mjs
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-island-gift-browser-lab.mjs
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: island-synthetic-gift-before-and-after
+          path: /tmp/island-gift-browser-proof/gift-guest-*.png
+          if-no-files-found: error
