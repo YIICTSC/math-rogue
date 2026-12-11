@@ -1,0 +1,32 @@
+name: Gakuro Island audio source proof
+on:
+  push:
+    branches: ['codex/gakuro-island-phase-eight-audio-proof']
+    paths: ['.github/workflows/gakuro-island-phase-eight-audio-proof.yml','scripts/test-gakuro-island-audio-source-browser.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-gakuro-island-bgm-scopes.mjs
+      - run: node scripts/test-gakuro-island-audio-source-browser.mjs
