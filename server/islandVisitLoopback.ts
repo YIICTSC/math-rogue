@@ -13,7 +13,7 @@ const MAX_SOCKETS = 24, MAX_ROOMS = 4;
 const BACKLOG = 96 * 1024, IDLE_MS = 25_000, RATE_WINDOW_MS = 10_000, PACKETS_PER_WINDOW = 40;
 type Room = NonNullable<ReturnType<typeof createIslandVisitRoom>['room']>;
 type Transition = ReturnType<typeof createIslandVisitRoom>;
-type Socket = { ws: WebSocket; code?: string; alive: boolean; received: number; windowAt: number };
+type Socket = { ws: WebSocket; code?: string; gift?:true; alive: boolean; received: number; windowAt: number };
 interface Options {
   // Deliberately no environment-variable default and no production entry-point import.
   enabled: true;
@@ -66,7 +66,7 @@ export async function startIslandVisitLoopback(options: Options) {
     if (bytes > VISIT_PACKET_LIMIT || peer.ws.bufferedAmount + bytes > BACKLOG) { peer.ws.terminate(); return; }
     peer.ws.send(serialized, error => { if (error) peer.ws.terminate(); });
   };
-  const gifts=options.giftLab&&createVisitGiftLab(options.giftLab,code=>rooms.get(code),id=>peers.has(id),(id,packet)=>{const peer=peers.get(id);if(peer)send(peer,packet);});
+  const gifts=options.giftLab&&createVisitGiftLab(options.giftLab,code=>rooms.get(code),id=>peers.get(id)?.gift===true&&peers.get(id)?.ws.readyState===WebSocket.OPEN,(id,packet)=>{const peer=peers.get(id);if(peer)send(peer,packet);});
   const apply = (code: string, transition: Transition) => {
     if (transition.room) rooms.set(code, transition.room);
     else rooms.delete(code);
@@ -117,6 +117,10 @@ export async function startIslandVisitLoopback(options: Options) {
       if (isBinary) { ws.close(1003); return; }
       let value: unknown;
       try { value = JSON.parse(data.toString()); } catch { reject(peer); return; }
+      if(gifts&&typeof value==='object'&&value!==null&&Object.keys(value).length===1&&'type' in value&&value.type==='gift-enable'){
+        if(peer.code&&rooms.has(peer.code)){peer.gift=true;await gifts.transition(peer.code);}
+        return;
+      }
       const gift=gifts&&readVisitGiftAction(value);
       if(gift){tick();if(peer.code)await gifts?.action(peer.code,connection,gift);return;}
       const message = decodeIslandVisitClient(value);
@@ -127,7 +131,7 @@ export async function startIslandVisitLoopback(options: Options) {
       if (message.type === 'open') {
         if (peer.code || rooms.size >= MAX_ROOMS) { reject(peer); return; }
         let code: string;
-        do { code = randomBytes(8).toString('hex').toUpperCase(); } while (rooms.has(code));
+        do { code = randomBytes(8).toString('hex').toUpperCase(); } while (rooms.has(code)||gifts?.codes().includes(code));
         apply(code, createIslandVisitRoom({ connection, code, token: token(), message, now,
           ...(options.cooperativeEnabled===true?{cooperativeEnabled:true as const}:{}) }));
         return;
