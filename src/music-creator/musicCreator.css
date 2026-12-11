@@ -320,7 +320,10 @@
 .music-studio .ms-grid-scroll { touch-action:pan-y; }
 .music-studio .ms-editor-options,.music-studio .ms-editor-zoom { display:flex;gap:3px;align-self:end; }
 .music-studio .ms-note-controls .ms-editor-options button { min-width:25px;min-height:30px;padding:0 4px;line-height:1; }
-.music-studio .ms-note-controls .ms-editor-options button[aria-pressed=true] { color:#112321;background:#8be0d2; }
+.music-studio .ms-note-controls .ms-editor-options { display:grid;grid-template-columns:minmax(0,1fr);align-content:end;min-width:0; }
+.music-studio .ms-editor-scale select { min-width:0;text-overflow:ellipsis; }
+.music-studio .ms-hidden-scale-notes { color:#a9bfdc;font-size:9px;line-height:1.15;overflow-wrap:anywhere; }
+.music-studio .ms-grid button[data-semitone=true][aria-pressed=false] { background:#1a2337;border-color:#40476a; }
 .music-studio .ms-grid [data-note-label][data-semitone=true] { color:#c3d5fb;background:#18253b;border-color:#826ce0; }
 .music-studio .ms-grid[data-length-blocks] button[aria-pressed=true] { background:#285455;border-color:#558786;box-shadow:none; }
 .music-studio .ms-grid[data-length-blocks] button[aria-pressed=true]::after { content:none; }
@@ -343,7 +346,7 @@
 .music-studio .ms-note-end:focus-visible { outline:2px solid #ffe09b; }
 .music-studio .ms-note-block[data-length-layout=half] { display:none; }
 @media (max-width:740px) {
-  .music-studio .ms-note-controls { grid-template-columns:minmax(0,1.55fr) auto minmax(39px,.7fr); }
+  .music-studio .ms-note-controls { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(39px,.6fr); }
   .music-studio .ms-note-block[data-length-layout=half] { display:block; }
   .music-studio .ms-note-block[data-length-layout=full] { display:none; }
 }

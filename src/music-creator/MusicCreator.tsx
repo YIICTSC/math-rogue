@@ -25,10 +25,13 @@ import {INSTRUMENTS, MAX_BARS, MAX_PROJECTS, MAX_TRACKS, PITCHES, SCENES, hasMat
   makeTrack, newId, stepSeconds, toggleNote, type Note, type Clip, type Instrument, type MusicProject, type Scene, type Track} from './project';
 import {useHorizontalPinch} from './useHorizontalPinch';
 import NoteLengthOverlay, {lengthNoteKey, type LengthGesture} from './NoteLengthOverlay';
-import {CHROMATIC_PITCH_ORDER, MAX_NOTE_LENGTH, MIN_NOTE_LENGTH, quantizeNoteLength} from './project';
+import {MAX_NOTE_LENGTH, MIN_NOTE_LENGTH, quantizeNoteLength} from './project';
+import {EDITOR_SCALE_MODES, EDITOR_TONICS, editorScaleId, editorScalePitches, parseEditorScale, type EditorScale} from './editorScale';
 import './musicCreator.css';
 
 const pitchJa = ['ド','レ','ミ','ファ','ソ','ラ','シ','ド↑','ド♯','レ♯','ファ♯','ソ♯','ラ♯'];
+const tonicJa=['ド','ド♯','レ','ミ♭','ミ','ファ','ファ♯','ソ','ラ♭','ラ','シ♭','シ'] as const;
+const tonicEn=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'] as const;
 const MAX_CLIPS = 8;
 const MAX_TAKE_SECONDS = 60;
 interface Take { recorder: MediaRecorder; stream: MediaStream; timeout?: number; stopMonitor?: () => void; }
@@ -85,7 +88,8 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
   const context = useRef<AudioContext | undefined>(undefined);
   const source = useRef<AudioBufferSourceNode | undefined>(undefined);
   const live = useRef<LiveSequence | undefined>(undefined);
-  const [chromaticChoice,setChromaticChoice]=useState<Record<string,boolean>>({});
+  const [editorScaleChoices,setEditorScaleChoices]=useState<Record<string,EditorScale>>({});
+  const editorScale=editorScaleChoices[project.id]??'all';
   const [lengthDraft,setLengthDraft]=useState<{key:string;length:number;layout:string}|null>(null);
   const lengthGesture=useRef<LengthGesture|null>(null);
   const cancelLength=()=>{lengthGesture.current=null;setLengthDraft(null);};
@@ -506,13 +510,13 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
       if(sample)void loadRecordedSample(ctx,sample.path).catch(()=>{});
     }
   },[track.instrument]);
-  const chromatic=chromaticChoice[track.id]??track.notes.some(n=>n.pitch>=8);
   const pitchNames=language===1?PITCHES:pitchJa;
   const pitches=drumTrack?drumLabels(track.instrument,language).map((name,pitch)=>({name:String(name),pitch})):
-    (chromatic?CHROMATIC_PITCH_ORDER:CHROMATIC_PITCH_ORDER.filter(pitch=>pitch<8)).map(pitch=>({name:pitchNames[pitch],pitch}));
+    editorScalePitches(editorScale).map(pitch=>({name:pitchNames[pitch],pitch}));
   const rowByPitch=new Map(pitches.map(({pitch},index)=>[pitch,index]));
   const labelsByPitch=new Map(pitches.map(({name,pitch})=>[pitch,name]));
   const barNotes=track.notes.filter(n=>n.step<(bar+1)*16&&n.step+(n.length??1)>bar*16);
+  const hiddenBarNotes=drumTrack||editorScale==='all'?0:barNotes.filter(n=>!rowByPitch.has(n.pitch)).length;
   const overlayProps={notes:barNotes,rowByPitch,labelsByPitch,totalSteps:project.bars*16,draft:lengthDraft,
     locked:sequenceLocked,L,onDown:beginLength,onMove:moveLength,onEnd:finishLength,onCommit:commitLength};
   const goBar = (next: number) => {
@@ -635,8 +639,26 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
                 </select></label>
               </div>}
               <div className="ms-editor-options">
-                {!drumTrack&&<button type="button" aria-label={L('半音を表示','Show semitones','はんおんを ひょうじ')} aria-pressed={chromatic}
-                  onClick={()=>setChromaticChoice(value=>({...value,[track.id]:!chromatic}))}>♯</button>}
+                {!drumTrack&&<label className="ms-editor-scale">{L('調・スケール','Key / scale','ちょう・スケール')}
+                  <select data-editor-scale aria-label={L('調・スケール','Key / scale','ちょう・スケール')}
+                    title={L('表示する音だけを絞ります。範囲外の音も再生・保存されます。','Filters visible rows only. All notes still play and save.','みえる おとだけを えらびます。ほかの おとも なり、ほぞんされます。')}
+                    value={editorScale} onChange={event=>{
+                      const next=event.currentTarget.value;
+                      const key=parseEditorScale(next);
+                      cancelLength();
+                      setEditorScaleChoices(values=>({...values,[project.id]:key?editorScaleId(key.tonic,key.mode):'all'}));
+                    }}>
+                    <option value="all">{L('全音（半音を含む）','All notes (chromatic)','ぜんおん（はんおんも）')}</option>
+                    {EDITOR_SCALE_MODES.map(mode=><optgroup key={mode} label={mode==='major'?L('長調','Major','ちょうちょう'):L('短調','Minor','たんちょう')}>
+                      {EDITOR_TONICS.map(tonic=><option key={tonic} value={editorScaleId(tonic,mode)}>
+                        {language===1?tonicEn[tonic]+(mode==='major'?' major':' minor'):tonicJa[tonic]+(mode==='major'?L('長調','','ちょうちょう'):L('短調','','たんちょう'))}
+                      </option>)}
+                    </optgroup>)}
+                  </select>
+                  {hiddenBarNotes>0&&<small className="ms-hidden-scale-notes" data-hidden-scale-notes={hiddenBarNotes}>
+                    {L('表示外 '+hiddenBarNotes+'音（再生されます）',hiddenBarNotes+' hidden (still play)', 'みえない おと '+hiddenBarNotes+'こ（なります）')}
+                  </small>}
+                </label>}
                 <div className="ms-editor-zoom" role="group" aria-label={L('エディターの表示幅','Editor width','エディターの ひょうじはば')}>
                   <button type="button" aria-label={L('エディターを縮小','Zoom editor out','エディターを ちいさく')} disabled={gridZoom.scale<=1} onClick={()=>gridZoom.zoomBy(.8)}>−</button>
                   <button type="button" aria-label={L('エディターを拡大','Zoom editor in','エディターを おおきく')} disabled={gridZoom.scale>=3} onClick={()=>gridZoom.zoomBy(1.25)}>+</button>
@@ -648,7 +670,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
                 <span></span>{Array.from({length:16},(_,i)=><small data-grid-half={Math.floor(i/8)} className={i%4===0?'ms-beat':''} key={i}>{i%4===0 ? i/4+1 : '·'}</small>)}
                 {pitches.map(({name,pitch})=><React.Fragment key={pitch}><span data-note-label data-semitone={!drumTrack&&pitch>=8||undefined} title={name}>{name}</span>{Array.from({length:16},(_,i) => {
                   const step = bar * 16 + i;
-                  return <button type="button" key={i} disabled={sequenceLocked} data-note-cell data-grid-half={Math.floor(i/8)} className={i%4===0?'ms-beat':''} data-playing={playStep===step||undefined}
+                  return <button type="button" key={i} disabled={sequenceLocked} data-note-cell data-semitone={!drumTrack&&pitch>=8||undefined} data-grid-half={Math.floor(i/8)} className={i%4===0?'ms-beat':''} data-playing={playStep===step||undefined}
                     aria-label={name+' '+(bar+1)+':'+(i+1)} aria-pressed={track.notes.some(n=>n.step===step&&n.pitch===pitch)}
                     onClick={()=>editNote(step,pitch)} />;
                 })}</React.Fragment>)}

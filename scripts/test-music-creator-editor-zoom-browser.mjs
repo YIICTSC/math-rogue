@@ -18,6 +18,16 @@ try {
   ]});
   const context=await browser.newContext({viewport:{width:1280,height:800},permissions:['microphone'],acceptDownloads:true,hasTouch:true});
   const page=await context.newPage();
+  const picture=async name=>{
+    if(!process.env.MUSIC_EDITOR_SHOTS)return;
+    const {writeFile,mkdir}=await import('node:fs/promises');
+    await mkdir(process.env.MUSIC_EDITOR_SHOTS,{recursive:true});
+    const view=await context.newCDPSession(page);
+    try{
+      const {data}=await view.send('Page.captureScreenshot',{format:'png',fromSurface:true});
+      await writeFile(`${process.env.MUSIC_EDITOR_SHOTS}/${name}.png`,Buffer.from(data,'base64'));
+    }finally{await view.detach();}
+  };
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   page.setDefaultTimeout(35000);
@@ -34,6 +44,11 @@ try {
   const width=()=>page.locator('.ms-grid').evaluate(e=>e.getBoundingClientRect().width);
   const waitLength=(n)=>page.waitForFunction(value=>Array.from(document.querySelectorAll('[role=slider][aria-label="音の長さ：ド 1:1"]')).some(el=>el.getClientRects().length&&el.getAttribute('aria-valuenow')===String(value)),n);
   await panel('エディター').click();
+  const keySelect=page.getByRole('combobox',{name:'調・スケール',exact:true});
+  const labels=()=>page.locator('.ms-grid [data-note-label]');
+  assert.equal(await keySelect.inputValue(),'all');
+  assert.equal(await labels().count(),13,'12 chromatic pitches plus upper C by default');
+  assert.equal(await labels().filter({hasText:'♯'}).count(),5);
   await page.getByLabel('置く音の長さ',{exact:true}).selectOption('0.75');
   await start.click(); await waitLength(.75);
   const onlyRow=await page.locator('.ms-note-block:visible').boundingBox();
@@ -52,11 +67,22 @@ try {
   await waitLength(2);
   await button('元に戻す').click();await waitLength(.75);
   await button('やり直す').click();await waitLength(2);
-  await button('半音を表示').click();
   await button('ド♯ 1:1').click();
   assert.equal(await button('ド♯ 1:1').getAttribute('aria-pressed'),'true');
-  await button('半音を表示').click();
-  assert(!(await button('ド♯ 1:1').count()));
+  await picture('editor-all-notes');
+  await keySelect.selectOption('2-major');
+  assert.equal(await labels().count(),7);
+  assert.equal(await button('ド♯ 1:1').getAttribute('aria-pressed'),'true','D major keeps C-sharp');
+  assert.equal(await button('ファ♯ 1:1').count(),1,'D major includes F-sharp');
+  assert.equal(await start.count(),0,'D major excludes natural C');
+  await picture('editor-d-major');
+  await keySelect.selectOption('0-major');
+  assert.equal(await labels().count(),8,'C major keeps both C rows');
+  assert.equal(await button('ド♯ 1:1').count(),0);
+  await page.locator('[data-hidden-scale-notes="1"]').waitFor();
+  await keySelect.selectOption('all');
+  assert.equal(await button('ド♯ 1:1').getAttribute('aria-pressed'),'true');
+  await keySelect.selectOption('0-major');
   await button('▶ 曲を再生').click();
   await button('■ 停止').waitFor();
   await slider().focus();await page.keyboard.press('ArrowRight');await waitLength(2.25);
@@ -67,6 +93,8 @@ try {
   for(const [w,h] of [[320,568],[390,844],[844,390]]){
     await page.setViewportSize({width:w,height:h});
     const area=page.locator('.ms-grid-scroll');
+    assert.equal(await keySelect.inputValue(),'0-major');
+    assert.equal(await labels().count(),8);
     const baseWidth=await width(), rect=await area.boundingBox();
     assert(rect && rect.height>60,`usable editor at ${w}x${h}`);
     const x=rect.x+rect.width*.44,y=rect.y+Math.min(73,rect.height*.45),spacing=Math.min(33,rect.width*.16);
@@ -90,7 +118,7 @@ try {
     await waitLength(3);
     await button('元に戻す').click();await waitLength(2.25);
     assert.equal(await pressed(),count,'resize did not shift start or pitch');
-    if(process.env.MUSIC_EDITOR_SHOTS)await page.locator('.music-creator-dialog').screenshot({path:`${process.env.MUSIC_EDITOR_SHOTS}/editor-${w}x${h}.png`});
+    await picture(`editor-${w}x${h}`);
   }
   const editorWidth=await width();
   await zoomIn.click();
@@ -114,7 +142,7 @@ try {
   await points('touchEnd',[]);
   await button('鍵盤を拡大').click();
   assert.equal(await performance.getAttribute('data-performance-scale'),'1.25');
-  if(process.env.MUSIC_EDITOR_SHOTS)await page.locator('.music-creator-dialog').screenshot({path:`${process.env.MUSIC_EDITOR_SHOTS}/performance-entry-landscape.png`});
+  await picture('performance-entry-landscape');
   await panel('エディター').click();
   assert(Math.abs(await width()-zoomedEditor)<2,'editor retains its own zoom after keyboard zoom');
   await button('曲を保存').click();await page.getByText('この端末に保存しました。',{exact:true}).waitFor();
@@ -132,7 +160,16 @@ try {
   await saved.selectOption({index:1});
   await panel('エディター').click();
   await waitLength(2.25);
+  assert.equal(await keySelect.inputValue(),'all','a reopened project defaults to all notes');
   assert.equal(await button('ド♯ 1:1').getAttribute('aria-pressed'),'true','Reloaded projects still display and retain sharp notes');
+  await page.setViewportSize({width:1280,height:800});
+  await keySelect.selectOption('9-minor');
+  assert.equal(await labels().count(),8,'A natural minor keeps both C rows');
+  await panel('トラック').click();
+  await page.getByLabel('追加する楽器',{exact:true}).selectOption('drums');
+  await button('＋ トラックを追加').click();
+  assert.equal(await keySelect.count(),0,'drums do not show a melodic scale filter');
+  assert.equal(await labels().count(),4,'a scale selection does not filter drum sounds');
   assert.deepEqual(errors,[]);
   console.log('PASS Music Creator editor fractional placement, keyboard/mouse/touch resize, one undo per drag, live editing, saved semitones, and phone/landscape pinch without accidental notes');
 } finally {
