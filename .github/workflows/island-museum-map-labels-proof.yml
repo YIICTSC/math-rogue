@@ -1,0 +1,50 @@
+name: Island museum compact map labels
+on:
+  push:
+    branches: ['codex/gakuro-island-museum-map-labels-proof']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [touch, keyboard, types]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.profile == 'types'
+        run: |
+          pnpm run typecheck
+          node scripts/test-gakuro-island-museum-aisles.mjs
+      - if: matrix.profile != 'types'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.profile != 'types'
+        env:
+          CIVIC_FALLBACK: '1'
+          MUSEUM_AISLES_TOUCH: ${{ matrix.profile == 'touch' && '1' || '0' }}
+        run: QA_OUTPUT="$RUNNER_TEMP/map-labels" node scripts/test-gakuro-island-museum-aisles-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.profile != 'types'
+        with:
+          name: compact-map-labels-${{ matrix.profile }}
+          path: ${{ runner.temp }}/map-labels/*.png
+          if-no-files-found: ignore
