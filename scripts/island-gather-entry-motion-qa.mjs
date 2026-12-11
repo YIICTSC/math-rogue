@@ -24,9 +24,12 @@ try{
   requested==='reduced'?[['webgl',740,570,false,'stone','reduce']]:
   ['wood','stone','dig'].map(k=>['2d',390,844,true,k,'no-preference']);
  for(const [mode,width,height,touch,kind,reducedMotion] of cases){
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1',...mode==='webgl'?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:['--disable-webgl']]});
+  const browserMode=()=>chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1',...mode==='webgl'?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:['--disable-webgl']]});
+  const browser=await browserMode();
+  let resumeBrowser;
   try{
-   const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,locale:'ja-JP',timezoneId:'Asia/Tokyo',reducedMotion});
+   const screen={viewport:{width,height},hasTouch:touch,isMobile:touch,locale:'ja-JP',timezoneId:'Asia/Tokyo',reducedMotion};
+   const context=await browser.newContext(screen);
    const page=await context.newPage();
    page.setDefaultTimeout(35000);page.on('pageerror',e=>errors.push(e.message));
    await page.clock.setFixedTime(now);await page.goto(url);
@@ -147,7 +150,16 @@ try{
    assert.equal(await bubble.count(),0);
    assert.equal((await save()).inventory[item],1);
    assert.equal((await save()).energy,base.energy-1);
-   const reopened=await page.context().newPage();
+   const persisted=await context.storageState();
+   assert.equal(persisted.origins.length,1);
+   let resumeContext=context;
+   if(mode==='webgl'){
+    await browser.close();
+    resumeBrowser=await browserMode();
+    resumeContext=await resumeBrowser.newContext({...screen,storageState:persisted});
+   }
+   const reopened=await resumeContext.newPage();
+   reopened.setDefaultTimeout(45000);
    reopened.on('pageerror',e=>errors.push(e.message));
    await reopened.clock.setFixedTime(now);
    await reopened.goto(url,{waitUntil:'domcontentloaded'});
@@ -166,7 +178,7 @@ try{
    await reopened.close();
    if(checkGesture){assert.equal(await scene.locator(motionPoint).count(),0);assert.equal((await motions()).length,shouldMove?1:0);}
    console.log('PASS',mode,kind,'legitimate gather, one original sound, overhead name/count, save and repeat');
-  }finally{await browser.close();}
+  }finally{await resumeBrowser?.close();await browser.close();}
  }
  assert.deepEqual(errors,[]);
 }finally{await server.close();}
