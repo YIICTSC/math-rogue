@@ -94,6 +94,12 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
   button.focus({preventScroll:true});
   const sheet=button.closest<HTMLElement>('[data-island-interior="museum"]');
   if(!sheet)return;
+  const rail=button.closest<HTMLElement>('.island-museum-room-rail');
+  if(rail?.scrollWidth&&rail.scrollWidth>rail.clientWidth){
+   const frame=rail.getBoundingClientRect(),target=button.getBoundingClientRect();
+   if(target.left<frame.left+3)rail.scrollLeft+=target.left-frame.left-3;
+   else if(target.right>frame.right-3)rail.scrollLeft+=target.right-frame.right+3;
+  }
   const frame=sheet.getBoundingClientRect();
   const header=sheet.querySelector(':scope > header')?.getBoundingClientRect();
   const top=Math.max(frame.top,header?.bottom??frame.top)+4,bottom=frame.bottom-4;
@@ -123,8 +129,8 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
  const openCounter=()=>{stop();setWatch(false);setMode('counter');};
  const back=()=>{stop();setMode('walk');
   if(mode==='inspect')requestAnimationFrame(()=>revealGalleryControl((selectedStation&&isSideFishBasin(selectedStation)?sideInspectButton:inspectButton).current));
-  if(mode==='plant-preview')requestAnimationFrame(()=>plantButton.current?.focus({preventScroll:true}));
-  if(mode==='plant-room')requestAnimationFrame(()=>plantRoomButton.current?.focus({preventScroll:true}));
+  if(mode==='plant-preview')requestAnimationFrame(()=>revealGalleryControl(plantButton.current));
+  if(mode==='plant-room')requestAnimationFrame(()=>revealGalleryControl(plantRoomButton.current));
   if(mode==='counter')requestAnimationFrame(()=>counterButton.current?.focus({preventScroll:true}));
   if(mode==='tour')requestAnimationFrame(()=>tourButton.current?.focus({preventScroll:true}));
   if(mode==='guide')requestAnimationFrame(()=>guideButton.current?.focus());if(mode==='fish-lab')requestAnimationFrame(()=>labButton.current?.focus());if(mode==='geology')requestAnimationFrame(()=>geologyButton.current?.focus());if(mode==='history')requestAnimationFrame(()=>historyButton.current?.focus());if(mode==='deep')requestAnimationFrame(()=>deepButton.current?.focus());if(mode==='art')requestAnimationFrame(()=>artButton.current?.focus());if(mode==='dinosaur')requestAnimationFrame(()=>dinoButton.current?.focus());if(mode==='space')requestAnimationFrame(()=>spaceButton.current?.focus());if(mode==='hometown')requestAnimationFrame(()=>hometownButton.current?.focus());};

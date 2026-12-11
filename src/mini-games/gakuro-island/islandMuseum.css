@@ -98,25 +98,25 @@
 .island-museum-room-rail{display:contents}
 @media (orientation:landscape) and (max-height:400px) and (max-width:900px){
  .gakuro-island .island-interior-sheet [data-island-museum][data-museum-mode="walk"]{gap:.28rem;min-width:0}
- .island-interior-sheet [data-museum-mode="walk"] .island-museum-room-rail{
+ .island-interior-sheet [data-island-museum] .island-museum-room-rail{
   display:flex;align-items:center;gap:.27rem;min-width:0;overflow-x:auto;
   overscroll-behavior-inline:contain;scrollbar-width:thin;padding:0 .15rem;
  }
- .gakuro-island .island-interior-sheet [data-museum-mode="walk"] .island-museum-room-rail .island-museum-rooms{
+ .gakuro-island .island-interior-sheet [data-island-museum] .island-museum-room-rail .island-museum-rooms{
   flex:none;overflow:visible;scroll-snap-type:none;padding:0;
  }
- .gakuro-island .island-interior-sheet [data-museum-mode="walk"] .island-museum-room-rail button{
+ .gakuro-island .island-interior-sheet [data-island-museum] .island-museum-room-rail button{
   flex:none;white-space:nowrap;min-height:44px;font-size:.78rem;padding:.26rem .42rem;
  }
- .island-interior-sheet [data-museum-mode="walk"] .island-museum-toolbar{
+ .island-interior-sheet [data-island-museum] .island-museum-toolbar{
   flex-wrap:nowrap;gap:.3rem;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;
   scrollbar-width:thin;padding:0 .15rem;
  }
- .island-interior-sheet [data-museum-mode="walk"] .island-museum-toolbar>*{flex:none;white-space:nowrap}
- .gakuro-island .island-interior-sheet [data-museum-mode="walk"] .island-museum-toolbar button{
+ .island-interior-sheet [data-island-museum] .island-museum-toolbar>*{flex:none;white-space:nowrap}
+ .gakuro-island .island-interior-sheet [data-island-museum] .island-museum-toolbar button{
   min-height:44px;font-size:.78rem;padding:.25rem .42rem;
  }
- .gakuro-island .island-interior-sheet [data-museum-mode="walk"] .island-museum-room{
+ .gakuro-island .island-interior-sheet [data-island-museum] .island-museum-room{
   height:clamp(8rem,calc(100dvh - 10.25rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)),19rem);
  }
  .island-interior-sheet [data-museum-mode="walk"] .island-museum-direction{
