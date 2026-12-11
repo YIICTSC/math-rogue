@@ -1,0 +1,51 @@
+name: Compare compact Island observation and exercise integration
+on:
+  push:
+    branches: [codex/island-compact-observation-retest]
+    paths: ['.github/workflows/island-compact-observation-retest.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [baseline, compact, workshop]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+      - name: Pin product candidate; baseline restores only its previous CSS
+        run: |
+          test "$(git rev-parse HEAD^)" = "61ebfe1de0a72d1cc47963d8e3525360eb380b1e"
+          test "$(git rev-parse HEAD~2)" = "80df9c83d5f1f83966cae58ac86edf268a4d3886"
+          git diff --quiet HEAD^ HEAD -- src server scripts
+      - if: ${{ matrix.suite }} == 'baseline'
+        run: git restore --source=HEAD~2 -- src/mini-games/gakuro-island/islandVisitPanel.css
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: ${{ matrix.suite }} != 'workshop'
+        run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_COMPACT=1 QA_OUTPUT="$RUNNER_${{ runner.temp }}/island-compact-qa" node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - if: ${{ matrix.suite }} == 'workshop'
+        run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_ISLAND_VISIT_BUILD=1 QA_OUTPUT="$RUNNER_${{ runner.temp }}/island-compact-qa" node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-compact-proof-${{ matrix.suite }}
+          path: ${{ runner.temp }}/island-compact-qa/*.png
+          if-no-files-found: ignore
