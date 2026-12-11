@@ -32,7 +32,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - name: Browser recovery and controls in normal graphics
-        run: QA_OUTPUT="$RUNNER_TEMP/island-webgl" ISLAND_SOAK_RENDER=webgl ISLAND_SOAK_MINUTES=0 ISLAND_SOAK_SCREENSHOTS=1 node scripts/test-gakuro-island-phase8-session-browser.mjs
+        run: QA_OUTPUT="$RUNNER_TEMP/island-webgl" ISLAND_SOAK_RENDER=webgl ISLAND_SOAK_MINUTES=0 node scripts/test-gakuro-island-phase8-session-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
