@@ -31,7 +31,8 @@ for (const [slotPage, prior, next, category] of [
   assert.equal(flash.readUInt16BE(base + 10), next);
   assert.equal(flash.readUInt16BE(base + 12), next - slotPage);
 }
-// A save follows the data on a 4 KiB sector boundary (page 32).\nconst header = 2560;
+// A save follows the data on a 4 KiB sector boundary (page 32).
+const header = 2560;
 assert.equal(flash[header + 14], 1);
 assert.equal(flash.readUInt16BE(header + 15), 15);
 assert.equal(flash.readUInt16BE(header + 17), 16);
