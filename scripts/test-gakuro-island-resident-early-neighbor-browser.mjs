@@ -92,7 +92,7 @@ try {
  await entry.getByRole('button',{name:'計算',exact:true}).click();
  await entry.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first().click();
  await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
- await b('つづきから').click();
+ await page.getByRole('button',{name:/つづきから.*こもれび島/}).click();
  const talk=page.locator('[data-island-talk='+fixture.id+']');
  const dialog=page.getByRole('dialog',{name:'住民と話す'});
  await talk.tap();await dialog.waitFor();
