@@ -1,0 +1,49 @@
+name: Capture one actual Island 3D gathering frame
+on:
+  push:
+    branches: [codex/island-gather-visual-qa]
+    paths: ['.github/workflows/island-gather-visual-qa.yml']
+permissions:
+  contents: read
+jobs:
+  gather:
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [visual]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 15
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - run: |
+          git merge-base --is-ancestor b51eebe049a66bdfb0f0107459bcf78c6ce1a68a HEAD
+          test "$(git diff --name-only b51eebe049a66bdfb0f0107459bcf78c6ce1a68a HEAD | wc -l)" -eq 3
+          git diff --quiet b51eebe049a66bdfb0f0107459bcf78c6ce1a68a HEAD -- src public server build-tools package.json pnpm-lock.yaml vite.config.ts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-gakuro-island-field-work-motion.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: QA_OUTPUT="$RUNNER_TEMP/island-gather" ISLAND_MOTION_CASE=${{ matrix.test }} ISLAND_FIELD_GESTURE=1 ISLAND_GESTURE_CAPTURE=1 node scripts/island-gather-entry-motion-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-gather-${{ matrix.test }}
+          path: ${{ runner.temp }}/island-gather/*.png
+          if-no-files-found: ignore
