@@ -14,6 +14,10 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            /package.json
+            /pnpm-lock.yaml
+            /pnpm-workspace.yaml
+            /.npmrc
             src/mini-games/arduboy
             scripts/test-arduboy-cart-runtime.mjs
           sparse-checkout-cone-mode: false
