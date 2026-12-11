@@ -1,0 +1,60 @@
+name: Music editor scales QA
+on:
+  push:
+    branches: ['codex/music-editor-key-scales-compact-proof']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [tracks]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/sfx/music-creator
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.suite == 'logic'
+        run: |
+          pnpm run typecheck
+          node scripts/test-music-creator-editor-scale.mjs
+          node scripts/test-music-creator.mjs
+      - if: matrix.suite == 'editor'
+        run: MUSIC_EDITOR_SHOTS="$RUNNER_TEMP/music-editor" node scripts/test-music-creator-editor-zoom-browser.mjs
+      - if: matrix.suite == 'audio'
+        run: |
+          node scripts/test-music-creator-effects-browser.mjs
+          node scripts/test-music-creator-performance-browser.mjs
+          node scripts/test-music-creator-daw-browser.mjs
+      - if: matrix.suite == 'tracks'
+        run: |
+          node scripts/test-music-creator-browser.mjs
+          node scripts/test-music-creator-quick-mixer-browser.mjs
+          node scripts/test-music-creator-bar-copy-browser.mjs
+          node scripts/test-music-creator-palette-browser.mjs
+          node scripts/test-studio-history-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.suite == 'editor'
+        with:
+          name: music-editor-scale-screens
+          path: ${{ runner.temp }}/music-editor/*.png

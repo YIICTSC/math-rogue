@@ -1,0 +1,8 @@
+{
+  "generated_voices": "story-and-techniques",
+  "story_voices": "enabled",
+  "narration_voices": "restored-from-history",
+  "technique_media": "discarded",
+  "audition_only": [],
+  "reason": "User authorized fresh reference-matched story and shouted katakana personal-technique voices; preserve existing recordings and upstream artwork."
+}

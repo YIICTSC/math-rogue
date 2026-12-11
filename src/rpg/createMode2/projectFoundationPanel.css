@@ -1,0 +1,12 @@
+.create-foundation{position:fixed;inset:0;z-index:185;overflow:auto;box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#122b31;color:#f8f1d6;font:1rem/1.45 system-ui}
+.create-foundation header,.create-foundation form{max-width:55rem;margin-inline:auto;display:grid;gap:12px}
+.create-foundation h1,.create-foundation p{margin:0}
+.create-foundation form{margin-block:18px}
+.create-foundation header button{justify-self:start}
+.create-foundation fieldset{min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:10px;border:1px solid #78968e;border-radius:14px;background:#1b353b;padding:12px}
+.create-foundation label{display:flex;flex-direction:column;gap:4px;justify-content:center;min-height:44px}
+.create-foundation .create-foundation-actions label{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+.create-foundation :is(button,input,select){accent-color:#fbd988}
+.create-foundation :is(button,input:not([type=checkbox]),select){min-height:44px;max-width:100%;border:1px solid #94b29c;border-radius:7px;background:#203f43;color:#fff2cc;padding:6px 10px}
+.create-foundation :is(button,input,select):focus-visible{outline:3px solid #ffe4a7;outline-offset:2px}
+.create-foundation-footer{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}

@@ -1,0 +1,4 @@
+.code-lab-earth-samples{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:0 0 .8rem;padding:.7rem;border:1px solid #4b7886;border-radius:.65rem}
+.code-lab-earth-samples legend{padding:0 .35rem;font-weight:700}
+.code-lab-earth-samples p{flex:1 0 100%;margin:.15rem 0}
+.code-lab-earth-samples button{flex:1 1 14rem;min-height:44px}

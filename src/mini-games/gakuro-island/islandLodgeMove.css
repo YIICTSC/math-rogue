@@ -1,0 +1,8 @@
+.island-lodge-move [data-lodge-move-status]:empty{display:none}
+.island-lodge-move [data-lodge-move-status]{background:#e5eedc;border:1px solid #93ae87;border-radius:10px;padding:.55rem .7rem;font-weight:700}
+.island-lodge-move [data-lodge-move-status]:is([data-lodge-move-status=save-failed],[data-lodge-move-status=stale],[data-lodge-move-status=blocked]){background:#f8e8ca;border-color:#b78456}
+.island-lodge-move-legend-old{width:12px;height:12px;border:2px solid #704e75;border-radius:3px;background:#f7ecd2}
+.island-lodge-move-confirm{padding:8px;border:1px solid #ae7e54;background:#ffeacb;border-radius:12px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.island-lodge-move button{min-height:44px}
+.island-lodge-move button:focus-visible{outline:3px solid #275843;outline-offset:2px}
+.island-lodge-move>[data-lodge-move-leave]{display:flex;align-items:center;gap:6px;justify-self:start}

@@ -1,0 +1,40 @@
+.island-history-gallery{display:grid;grid-template-columns:minmax(126px,.85fr) minmax(0,1.15fr);gap:10px;color:#4f4236}
+.island-history-gallery :is(p,h4,ol){margin:0}
+.island-history-map{display:grid;justify-items:center;align-content:start;gap:6px;background:#f1e6d7;border:1px solid #c4ad92;border-radius:12px;padding:7px}
+.island-history-map .island-history-floor{height:auto}
+.island-history-map .island-store-view[data-store-room=history] .island-store-webgl{height:clamp(157px,38dvh,320px)}
+.island-history-map .island-stick{--stick-size:72px}
+.island-history-gallery :is(strong,button){display:flex;align-items:center;gap:6px}
+.island-history-gallery button{min-height:44px}
+.island-history-gallery button:focus-visible{outline:3px solid #3d6e58;outline-offset:2px}
+.island-history-content,.island-history-table{display:grid;align-content:start;gap:6px}
+.island-history-table,.island-history-evidence{border:1px solid #c5af94;border-radius:10px;background:#fff2db;padding:7px}
+.island-history-evidence{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:6px}
+.island-history-evidence svg{width:60px;height:auto}
+.island-history-table ol{padding:0;list-style:none;display:grid;gap:5px}
+.island-history-table li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:5px;padding:5px;border-radius:7px;background:#efe2cb}
+.island-history-table[data-history-table=saved] li{background:#e3edda}
+.island-history-table li svg{width:36px;height:auto}
+.island-history-table li b,.island-history-table li small{display:block}
+.island-history-table li small{font-size:.82rem}
+.island-history-order{display:flex;gap:2px}
+.island-history-order button{width:44px;justify-content:center;padding:0}
+.island-history-order button svg{width:17px}
+.island-history-gallery p[data-history-status=idle]{display:none}
+.island-history-gallery p[data-history-status]{font-weight:750}
+@media(max-width:560px){.island-history-gallery{grid-template-columns:minmax(0,1fr)}.island-history-map{grid-template-columns:minmax(0,1fr) auto}.island-history-map strong{grid-column:1/-1}.island-history-map .island-stick{align-self:center}}
+@media(max-height:490px) and (orientation:landscape){.island-history-map .island-store-view[data-store-room=history] .island-store-webgl{height:clamp(130px,39dvh,193px)}}
+/* Leave the lower-left floating movement zone unobstructed. */
+.island-history-gallery [data-history-back]{justify-self:end}
+@media(max-width:560px) and (orientation:portrait){
+ .island-history-map .island-store-view[data-store-room=history] .island-store-webgl,
+ .island-history-map .island-history-floor{height:clamp(158px,27dvh,226px)}
+}
+@media(pointer:coarse){
+ .island-history-gallery{
+  max-height:calc(100dvh - max(13.5rem, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 12rem));
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  scrollbar-gutter:stable;
+ }
+}

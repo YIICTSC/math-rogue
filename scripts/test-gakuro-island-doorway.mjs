@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {crossesIslandDoor,findIslandDoor} from '../src/mini-games/gakuro-island/islandDoorway.ts';
+const door={x:4,z:7};
+const p=(x,z)=>({x,z});
+assert(crossesIslandDoor(p(4,7.1),p(4,6.71),door,-1),'outdoor approach crosses only moving into the front face');
+assert(crossesIslandDoor(p(4,7.12),p(4,7.28),door,1),'indoor positive-Z exit');
+assert(!crossesIslandDoor(p(4,7.2),p(4,7.3),door,-1),'walking away never reopens');
+assert(!crossesIslandDoor(p(4,7),p(4,7),door,1),'no idle auto-exit at spawn');
+assert(!crossesIslandDoor(p(3,6.67),p(5,6.67),door,-1),'no opening when walking sideways across the front');
+assert(!crossesIslandDoor(p(4.45,7.1),p(4.45,6.7),door,-1),'outside jamb is ignored');
+assert(!crossesIslandDoor(p(4,7),p(4,6.8),door,-1),'standing near the approach is not enough');
+assert(!crossesIslandDoor(p(4,6.7),p(4,6.5),door,-1),'one crossing, not repeated');
+assert(!crossesIslandDoor(p(NaN,7.1),p(4,6.7),door,-1),'non-finite measurements are ignored');
+const sites=[{key:'closed',point:p(11,7)},{key:'open',point:door}];
+assert.equal(findIslandDoor(sites,p(4,7.1),p(4,6.71)),sites[1]);
+assert.equal(findIslandDoor(sites,p(4,7.1),p(4,6.71),'open'),undefined);
+assert.equal(findIslandDoor([{key:'dock',point:door,direction:'east'}],p(4.1,7.1),p(4.28,7.1))?.key,'dock');
+console.log('PASS directional doorway crossing, width, neutral spawn and no rebound');

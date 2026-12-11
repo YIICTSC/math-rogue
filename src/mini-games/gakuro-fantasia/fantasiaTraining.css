@@ -1,0 +1,54 @@
+.gf-training { box-sizing:border-box; display:grid; grid-template-rows:auto minmax(150px,1fr) auto;
+  grid-template-columns:minmax(0,1fr); background:radial-gradient(ellipse at 50% 55%,#203839,#0d191e 73%);
+  padding:max(.65rem,env(safe-area-inset-top)) max(.75rem,env(safe-area-inset-right))
+    max(.6rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left));
+  gap:.55rem; overflow:auto; }
+.gf-training-head,.gf-training-control { position:relative; width:min(100%,70rem); margin-inline:auto; display:flex;
+  align-items:center; justify-content:space-between; gap:.55rem; }
+.gf-training-head { z-index:2; }
+.gf-training-head h1 { margin:.16rem 0; color:#fff1d5; font-size:clamp(1.1rem,3.25vw,2.05rem); }
+.gf-training-menu { display:flex; gap:.4rem; }
+.gf-training-menu button,.gf-training-actions button { min-height:44px; }
+.gf-training-field { position:relative; display:grid; grid-template-rows:auto minmax(0,1fr) auto; min-height:0; }
+.gf-training-status { display:flex; justify-content:center; align-items:center; gap:.65rem; flex-wrap:wrap; color:#fff0d4; }
+.gf-training-status meter { width:clamp(3.5rem,13vw,8rem); vertical-align:middle; }
+.gf-training-arena { width:100%; height:100%; min-height:0; overflow:visible; }
+.gf-training-phase { min-height:2.7em; margin:0; text-align:center; color:#fff2d3; font-weight:650; font-size:.9rem; }
+.gf-training-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; }
+.gf-training-actions button { touch-action:none; padding:.35rem .6rem; }
+.gf-training-stick { flex:none; position:relative; touch-action:none; width:83px; aspect-ratio:1; display:grid;
+  place-items:center; border:1px solid #bb9d67; border-radius:100%; background:#192d31; }
+.gf-training-stick span { display:block; width:34px; aspect-ratio:1; border-radius:100%; background:#86b8ac; }
+.gf-training-keys { text-align:center; font-size:.85rem; color:#dfd9bf; }
+.gf-training-message { z-index:1; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(calc(100% - 1.5rem),24rem); box-sizing:border-box; padding:.8rem; background:#102126;
+  border:1px solid #d7b578; border-radius:.7rem; color:#fff5df; box-shadow:0 .4rem 1.5rem #050b10b3; }
+.gf-training-message p { margin:0 0 .55rem; }
+@media (max-width:560px){
+ .gf-training-keys { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+ .gf-training-arena { max-width:100%; margin-inline:auto; }
+ .gf-training-menu button { padding:.3rem .45rem; }
+}
+@media (orientation:landscape) and (max-height:500px){
+ .gf-training { grid-template-rows:auto minmax(180px,1fr); gap:.25rem; }
+ .gf-training-field { grid-row:2; grid-column:1; margin-inline:6.2rem 12.25rem; }
+ .gf-training-control { grid-row:2; grid-column:1; align-self:end; width:100%; pointer-events:none; }
+ .gf-training-control > :is(.gf-training-stick,.gf-training-actions) { pointer-events:auto; }
+ .gf-training-keys { display:none; }
+}
+.gf-training-hands-setup { display:grid; gap:.55rem; }
+.gf-training-hands-setup p { margin:0; }
+.gf-training-hands-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
+.gf-training-hands-options label { display:grid; gap:.16rem; align-content:start; min-width:0; }
+.gf-training-hands-options select { box-sizing:border-box; width:100%; min-height:44px; font:inherit; color:#fff1d5;
+  background:#172f34; border:1px solid #b49861; border-radius:.4rem; padding:.25rem; }
+.gf-training-hands-options small,.gf-training-hand-buttons small { display:block; color:#e4d8bf; font-size:.72rem; }
+.gf-training-hands-decide { display:flex; flex-wrap:wrap; gap:.4rem; }
+.gf-training-hands-decide button,[data-training-hands-open] { min-height:44px; }
+[data-training-hands-open] { margin-inline-start:.3rem; }
+.gf-training-hand-buttons { width:min(100%,19rem); }
+.gf-training-hand-buttons button:first-child,.gf-training-hand-buttons button:nth-child(2) { padding:.25rem .4rem; }
+.gf-training-hand-buttons button:last-child { grid-column:1/-1; }
+@media (orientation:landscape) and (max-height:500px){
+ .gf-training-hand-buttons { width:min(100%,12rem); }
+}

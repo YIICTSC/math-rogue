@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { build } from 'esbuild';
+import { chromium } from 'playwright';
+const bundle = await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`import React from 'react';import {createRoot} from 'react-dom/client';import ShotMeter from './src/mini-games/gakuro-golf/ShotMeter';import {SWEEP_MS,MAX_HOLD_MS} from './src/mini-games/gakuro-golf/shotTiming';window.timing={sweep:SWEEP_MS,hold:MAX_HOLD_MS};window.clock=0;performance.now=()=>window.clock;window.shots=[];function App(){const[disabled,setDisabled]=React.useState(false);const[tutorial,setTutorial]=React.useState(false);window.disable=setDisabled;window.tutorial=setTutorial;return <ShotMeter tutorial={tutorial} disabled={disabled} t={s=>s} onPower={v=>window.power=v} onActive={v=>window.active=v} onShot={(power,impact)=>window.shots.push({power,impact})}/>;}createRoot(document.getElementById('root')).render(<App/>);`},bundle:true,write:false,format:'esm',jsx:'automatic'});
+const server=createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/app.js'?'text/javascript':'text/html');res.end(req.url==='/app.js'?bundle.outputFiles[0].text:'<div id="root"></div><div id="course" style="width:300px;height:200px">Course</div><script type="module" src="/app.js"></script>');});await new Promise(r=>server.listen(5211,'127.0.0.1',r));const browser=await chromium.launch();const page=await browser.newPage({hasTouch:true});
+const advance=async n=>{await page.evaluate(n=>window.clock=n,n);await page.waitForTimeout(40);};
+try{
+ await page.goto('http://127.0.0.1:5211');const start=page.getByRole('button',{name:'ショット',exact:true});await start.waitFor();const {sweep,hold}=await page.evaluate(()=>window.timing);let base=0,count=0;
+ const input=async kind=>{if(kind==='touch')await page.locator('#course').tap();else if(kind==='mouse')await page.locator('.gg-meter-actions button').click();else await page.keyboard.press(kind);};
+ for(const [kind,at] of [['touch',sweep*.98],['mouse',sweep],['Space',sweep+110],['Enter',sweep+hold-1],['touch',sweep+hold+10]]){
+  await advance(base);if(kind==='Space'||kind==='Enter'){await start.focus();await page.keyboard.press(kind);}else if(kind==='touch')await start.tap();else await start.click();
+  await advance(base+at);await input(kind);assert.equal(await page.evaluate(()=>window.power),1,`${kind} accepts MAX`);
+  await advance(base+sweep+hold+sweep*.88);await input(kind);assert.equal(await page.evaluate(()=>window.shots.length),++count);assert.equal(await page.evaluate(()=>window.shots.at(-1).power),1);assert(Math.abs(await page.evaluate(()=>window.shots.at(-1).impact))<1e-10);assert.equal(await page.evaluate(()=>window.active),false,'finishing must not trigger a synthetic click restart');base+=4000;
+ }
+ await advance(base);await start.tap();await advance(base+770);await page.locator('#course').tap();assert.equal(await page.evaluate(()=>window.power),.7);await advance(base+900);await page.locator('#course').tap();assert.equal(await page.evaluate(()=>window.shots.length),count,'outbound impact taps cannot fire');assert.equal(await page.locator('.gg-impact-cue').innerText(),'↑');await advance(base+sweep+hold+sweep*.88);await page.locator('#course').tap();assert.equal(await page.evaluate(()=>window.shots.length),++count);
+ base+=4000;await advance(base);await start.tap();await page.evaluate(()=>window.disable(true));await page.waitForTimeout(40);await advance(base+3000);assert.equal(await page.evaluate(()=>window.shots.length),count,'disabled meter never submits');await page.evaluate(()=>window.disable(false));await page.waitForTimeout(40);
+ await start.tap();await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await advance(base+6000);assert.equal(await page.evaluate(()=>window.shots.length),count,'blur cancels');
+ await start.tap();await advance(base+6770);await page.locator('#course').tap();await advance(base+9000);assert.equal(await page.evaluate(()=>window.shots.length),++count);assert.equal(await page.evaluate(()=>window.shots.at(-1).impact),1,'missed return times out');
+ // First-time guidance stops at both ideal positions, regardless of how long the player waits.
+ await page.evaluate(()=>window.tutorial(true));await page.waitForTimeout(40);base+=12000;
+ await advance(base);await start.click();await advance(base+400);await start.click();assert.equal(await page.evaluate(()=>window.power),.7,'early power input is ignored');
+ await advance(base+1600);assert.equal(await page.locator('.gg-meter-cursor').evaluate(e=>parseFloat(e.style.left)),50);assert((await page.locator('.gg-meter-tutorial').innerText()).includes('パワー'));
+ await advance(base+9000);assert.equal(await page.locator('.gg-meter-cursor').evaluate(e=>parseFloat(e.style.left)),50,'power position remains paused');assert.equal(await page.evaluate(()=>window.shots.length),count);
+ await start.click();assert.equal(await page.evaluate(()=>window.power),.5);await advance(base+9200);await start.click();assert.equal(await page.evaluate(()=>window.shots.length),count,'early impact input is ignored');
+ await advance(base+13000);assert(Math.abs(await page.locator('.gg-meter-cursor').evaluate(e=>parseFloat(e.style.left))-12)<.001);await advance(base+20000);assert.equal(await page.evaluate(()=>window.shots.length),count,'impact wait does not time out');
+ await start.click();assert.equal(await page.evaluate(()=>window.shots.length),++count);assert.equal(await page.evaluate(()=>window.shots.at(-1).power),.5);assert.equal(await page.evaluate(()=>window.shots.at(-1).impact),0);
+ await page.evaluate(()=>window.tutorial(false));await page.waitForTimeout(40);await advance(base+21000);await start.click();await advance(base+21770);await page.locator('#course').tap();assert.equal(await page.evaluate(()=>window.power),.7,'ordinary timing resumes after tutorial');
+ console.log('PASS: touch/mouse/Space/Enter MAX taps at near-peak and both hold boundaries, no duplicate/restart, normal power/impact, early tap rejection, pause, blur and timeout.');
+}finally{await browser.close();await new Promise(r=>server.close(r));}

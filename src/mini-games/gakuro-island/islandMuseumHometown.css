@@ -1,0 +1,17 @@
+.island-hometown-wing .island-dino-stage{background:#385448}
+.island-hometown-wing .island-dino-content{background:#edf0de;color:#244538}
+.island-hometown-wing .island-dino-card{border-color:#9fb494;background:#f9f2dd;color:#244538}
+.island-hometown-wing a{color:#175b46;text-underline-offset:3px}
+.island-hometown-model{height:clamp(125px,27vh,240px);border-radius:12px;background:#304b43;overflow:hidden;position:relative;display:grid;place-items:center}
+.island-hometown-model >div{position:absolute;inset:0}
+.island-hometown-model >svg{width:95%;height:95%;display:block}
+.island-hometown-hidden{visibility:hidden}
+.island-hometown-gallery{position:relative;width:100%;height:clamp(175px,36dvh,310px);min-width:0;border-radius:10px;overflow:hidden;background:#3b6154}
+.island-hometown-gallery >div,.island-hometown-gallery canvas,.island-hometown-gallery >svg{width:100%;height:100%;display:block}
+.island-hometown-gallery >div[hidden]{display:none}
+@media(max-width:580px) and (orientation:portrait){.island-hometown-gallery{height:clamp(155px,27dvh,240px)}}
+@media(max-height:480px) and (orientation:landscape){.island-hometown-gallery{height:clamp(130px,36dvh,170px)}}
+.island-hometown-gallery[data-hometown-gallery-renderer=map]{height:auto}
+.island-hometown-gallery[data-hometown-gallery-renderer=map]>svg{height:auto;max-height:310px}
+@media(max-width:580px) and (orientation:portrait){.island-hometown-gallery[data-hometown-gallery-renderer=map]>svg{max-height:165px}}
+@media(max-height:480px) and (orientation:landscape){.island-hometown-gallery[data-hometown-gallery-renderer=map]>svg{max-height:138px}}

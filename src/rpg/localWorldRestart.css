@@ -1,0 +1,48 @@
+dialog.rpg-local-save-dialog {
+  width: min(calc(100% - 1.5rem), 29rem);
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 1rem;
+  border: 1px solid #668483;
+  border-radius: .9rem;
+  background: #152b30;
+  color: #f2faf9;
+}
+.rpg-local-save-dialog::backdrop { background: #071014b8; }
+.rpg-local-save-dialog h2 { margin: 0 0 .65rem; font-size: clamp(1.05rem, 4vw, 1.35rem); }
+.rpg-local-save-dialog p { line-height: 1.45; }
+.rpg-local-save-dialog .rpg-local-save-name { overflow-wrap: anywhere; }
+.rpg-local-save-actions { display: flex; flex-wrap: wrap; gap: .55rem; justify-content: flex-end; }
+.rpg-local-save-actions button { min-height: 44px; padding: .45rem .8rem; border: 1px solid #75908e; border-radius: .55rem; background: #25434a; color: #fff; }
+button.rpg-local-save-danger { color: #ffd8d8; border-color: #c97777; }
+.rpg-local-save-actions button.rpg-local-save-danger { background: #773e44; color: #fff; }
+
+.rpg-local-save-primary-actions,
+.rpg-local-save-dialog[data-restart="true"] .rpg-local-save-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: .55rem;
+}
+
+.rpg-local-save-primary-actions > button,
+.rpg-local-save-dialog[data-restart="true"] .rpg-local-save-actions > button {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rpg-local-save-primary-actions {
+  flex: 0 1 auto;
+  max-width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+}
+@media(max-width:620px){
+  .rpg-local-save-primary-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

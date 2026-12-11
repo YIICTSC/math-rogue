@@ -1,0 +1,2911 @@
+{
+  "sourceCommit": "8d2f7da4b39438730d7cd8bdb52393236ca9924b",
+  "sourcePullRequest": "https://github.com/YIICTSC/math-rogue/pull/191",
+  "generationModel": "Aratako/Irodori-TTS-v4.1-Small",
+  "modelRevision": "2b28324dc263ed5e6638b3cf3dd94c82ead07b4b",
+  "sourceManifestSha256": "57d0770dfec97777a4fb82040c93b34458f446b93bee27031af6dd3f699ba939",
+  "sourceProgressSha256": "bb67e5addd4f5342c080278288023ebafb7da42c8f4d1ee6daefcc244e50fff7",
+  "total": 900,
+  "accepted": [
+    {
+      "id": "standard-hs_00-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_00/damage.ogg",
+      "sha256": "ee50f8d5c6634091c53dfa764a0682c0582549f43ef523f0572afefebccf4e2c"
+    },
+    {
+      "id": "standard-hs_00-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_00/defeat.ogg",
+      "sha256": "fdaf886382aa656fd87681eee04244954489f0c3c943e8b543f357753f0e7a0e"
+    },
+    {
+      "id": "standard-hs_00-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_00/defense.ogg",
+      "sha256": "cfd89b7443826d6dcd5bbe376c639ab73ccdd6868954b9ce74e211da78918243"
+    },
+    {
+      "id": "standard-hs_01-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_01/attack.ogg",
+      "sha256": "cdcaf27400a15f83f68d3cfcc130daf2470082d0fe53b11bc26f23069d7fbb30"
+    },
+    {
+      "id": "standard-hs_01-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_01/damage.ogg",
+      "sha256": "8e49f8393bbd4756820472cf327cf69e425ccc91e02d535aead6d20b31ebaf4a"
+    },
+    {
+      "id": "standard-hs_01-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_01/defense.ogg",
+      "sha256": "538b1dcb56e131d896982b6fc08e725dee0488111c7b0d802aff0bcad8b729e9"
+    },
+    {
+      "id": "standard-hs_01-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_01/spawn.ogg",
+      "sha256": "58a59555bf1632cf1e61e0963f798ecdea775025f401ba2c858401d91a0dec5b"
+    },
+    {
+      "id": "standard-hs_02-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_02/attack.ogg",
+      "sha256": "384f804b17b677d2595d02a5659411301b43b84997812e877b12cf2f98380ba7"
+    },
+    {
+      "id": "standard-hs_02-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_02/damage.ogg",
+      "sha256": "2ce7e6928b0b906c2b0cd23e49b92e59af6519d7a558aa314da0800af849cbea"
+    },
+    {
+      "id": "standard-hs_02-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_02/defeat.ogg",
+      "sha256": "e674f078b3cb14a88564b663a864d9e0420dbd56fa6db420866dd0e8368b818d"
+    },
+    {
+      "id": "standard-hs_02-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_02/skill.ogg",
+      "sha256": "2f42155f312f1b167a5bf1c6efb69389bcfe0bbeb03773e0f755fe790bf198c8"
+    },
+    {
+      "id": "standard-hs_02-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_02/spawn.ogg",
+      "sha256": "68366e9ca1c15b50889cec60d169c593059731f23a3f40ce64b60e3e3fa05430"
+    },
+    {
+      "id": "standard-hs_03-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_03/defeat.ogg",
+      "sha256": "c8f2c079d2b8323e93220a5bac3f42b29c43e8db095f749535aa7571b17f7ad5"
+    },
+    {
+      "id": "standard-hs_04-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_04/attack.ogg",
+      "sha256": "42fc520947ad11afbfa04d7b20ac9ee00b34a0fe2a60e019f1088d1b0964c915"
+    },
+    {
+      "id": "standard-hs_04-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_04/damage.ogg",
+      "sha256": "f05d1c5f893c05015fc0a6fdb30cc12ff0442bc17dd113c44472ef09a6d34e6c"
+    },
+    {
+      "id": "standard-hs_04-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_04/skill.ogg",
+      "sha256": "d16e2ce0f4bd9f4f50f80727ac692f31b52615184fa896602eee1d703c7329a3"
+    },
+    {
+      "id": "standard-hs_04-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_04/spawn.ogg",
+      "sha256": "b7f8775326d420c84f9cd7e0baf53ab6f442d034f7ec78310b56aa41722148e9"
+    },
+    {
+      "id": "standard-hs_06-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_06/attack.ogg",
+      "sha256": "0e669cd5283e0aa00e78a92b24cd2c3d01b9aeb164953c5427a2d9ef13b9e00a"
+    },
+    {
+      "id": "standard-hs_06-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_06/defense.ogg",
+      "sha256": "6120b605312e46cf9f58ea102a4eb7176ab1bd5f89672e1b1f64de8e7cd2a3b2"
+    },
+    {
+      "id": "standard-hs_06-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_06/skill.ogg",
+      "sha256": "bf83d055c8608efca20e8483ecae7b5cd6f938edd9eab108ad782945a450edcb"
+    },
+    {
+      "id": "standard-hs_06-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_06/spawn.ogg",
+      "sha256": "a30ce34747388a70fb452ec3482aedb5a072aff5b1c7b06126c0b976fbd6f1e2"
+    },
+    {
+      "id": "standard-hs_07-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_07/damage.ogg",
+      "sha256": "bfd7b9e9643d11dfeabb04221562ed47b6363d21c0c8dff6f99ee454c6a05153"
+    },
+    {
+      "id": "standard-hs_07-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_07/defeat.ogg",
+      "sha256": "4e8b53df0072a1799f9adc571c82ea7bac1ad3bd8803cc51337f49c9f2280cff"
+    },
+    {
+      "id": "standard-hs_07-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_07/spawn.ogg",
+      "sha256": "746343943c3cea5717cce80ee68b6988a59400ceed777be4d0b5e1bc7973ba52"
+    },
+    {
+      "id": "standard-hs_08-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_08/defeat.ogg",
+      "sha256": "a39ca8cb8172a5a882f555d4afae103559178f09a837f10ef71c9bd606aa45ac"
+    },
+    {
+      "id": "standard-hs_08-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_08/defense.ogg",
+      "sha256": "fb7a2fd985cc5a582ac53312b7de6e76bdaf40b6447a99171390565c76d14157"
+    },
+    {
+      "id": "standard-hs_08-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_08/skill.ogg",
+      "sha256": "2a883f088841a405fe0220123efcd5d887a1ccf5aec50a4527125b96643bf78f"
+    },
+    {
+      "id": "standard-hs_08-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_08/spawn.ogg",
+      "sha256": "6f704f5eb2eba27ff8b7e50130949b12b6782439580510209a03efc5b2c25dc1"
+    },
+    {
+      "id": "standard-hs_09-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_09/attack.ogg",
+      "sha256": "d7ea2bbb952317371b0725f48aadf04b74ee462088ecb7fa903a1e1cf2604aae"
+    },
+    {
+      "id": "standard-hs_09-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_09/defeat.ogg",
+      "sha256": "b4ddc80481e646093cf4a855dfdfa95bebb20c920573d34b435648d0876a4cb1"
+    },
+    {
+      "id": "standard-hs_09-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_09/defense.ogg",
+      "sha256": "3be55325424abb40a9ca8fb97be797b7e1ccb073d260c597690dec55aafea58b"
+    },
+    {
+      "id": "standard-hs_09-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_09/skill.ogg",
+      "sha256": "5c325e112e07da7d0859d113941b0c74901ac851003658512e1041b71ed06b60"
+    },
+    {
+      "id": "standard-hs_09-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_09/spawn.ogg",
+      "sha256": "6ceb828d7d97047b9eafb21d15ca819667f939e021fc9f12743a7f30143a14a4"
+    },
+    {
+      "id": "standard-hs_10-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_10/damage.ogg",
+      "sha256": "0935d66742761f3ab123dfa0e04a9b0f944a251ce6226aedcd6f5884af340a44"
+    },
+    {
+      "id": "standard-hs_10-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_10/defeat.ogg",
+      "sha256": "74ef974b94f4f15fb1b54f388eb078b957b882d8e48ae02f385ff67c190051ac"
+    },
+    {
+      "id": "standard-hs_10-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_10/defense.ogg",
+      "sha256": "4449da92d07aadbe1dc7d5b2041e405ccda3539d97aad859d0285a9224f64d00"
+    },
+    {
+      "id": "standard-hs_10-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_10/spawn.ogg",
+      "sha256": "07cf4db661a21f4da5b43c85459079b525993710fe87871303d5247464afba37"
+    },
+    {
+      "id": "standard-hs_12-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_12/defeat.ogg",
+      "sha256": "47829f420481e0dd6b7d56e1d7052f35006e2273feca27e7a4398322c52f8f73"
+    },
+    {
+      "id": "standard-hs_12-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_12/defense.ogg",
+      "sha256": "f0fd7f7e8872618335d58ec32c8ffc378fa2a4b36359b84b93885deb01f7b303"
+    },
+    {
+      "id": "standard-hs_12-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_12/skill.ogg",
+      "sha256": "f6a500ea847e5e30a6c5bf9bd6cb010fe04db2c5dc9ccfb7f5f734e336e4a69c"
+    },
+    {
+      "id": "standard-hs_12-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_12/spawn.ogg",
+      "sha256": "3215b80656600d938994a8bc1280428c2b7e921dcae7e313ed052f38a2987c13"
+    },
+    {
+      "id": "standard-hs_13-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_13/attack.ogg",
+      "sha256": "5513b005f6d3be8ea0f466362b250660f904d12e47afa6225e24d49c768304d2"
+    },
+    {
+      "id": "standard-hs_13-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_13/damage.ogg",
+      "sha256": "568b056a6760f39aa5c2e9a83a14cccb54a496639e62d619a81344c341887c08"
+    },
+    {
+      "id": "standard-hs_13-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_13/defeat.ogg",
+      "sha256": "e08b3e2dc79bb97ee433ccecb93ba0c29dab9a9329899c35a6800665a156fe1f"
+    },
+    {
+      "id": "standard-hs_13-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_13/skill.ogg",
+      "sha256": "fe29f0600bd968568319aac90c90429b51036c3fbfa12b35ec24d776a2e2515e"
+    },
+    {
+      "id": "standard-hs_14-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_14/damage.ogg",
+      "sha256": "4ff339d326e5b23fcb75f02bbe4e6f28ce44990e88397ffc0e758603c480647d"
+    },
+    {
+      "id": "standard-hs_14-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_14/defense.ogg",
+      "sha256": "22f71fede06625f62aa3d8dd12720d2b8cd206182335a69a9f273c2185894cdb"
+    },
+    {
+      "id": "standard-hs_14-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_14/skill.ogg",
+      "sha256": "85670f734256c20bc12dd817d4b7437cf3928839dc1bfc0436fe0375d3708bcd"
+    },
+    {
+      "id": "standard-hs_14-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_14/spawn.ogg",
+      "sha256": "c3f180aed67e0a2889d1e1b1bb47ed1e6ce85df4678727ac72b442d8d7973908"
+    },
+    {
+      "id": "standard-hs_15-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_15/defeat.ogg",
+      "sha256": "e645b25ff15990f5c225309ef5dd905fb607db8e1b9d4ceeb915be91a5958465"
+    },
+    {
+      "id": "standard-hs_15-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_15/defense.ogg",
+      "sha256": "d78e8872c72c92783191262f4777ce27b907bfbe4723f0b2fa14a1786530da6f"
+    },
+    {
+      "id": "standard-hs_16-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_16/attack.ogg",
+      "sha256": "3d753e654e8b842503ccd23ac7de02cee679690fa5f762fe963c72e11ba5b351"
+    },
+    {
+      "id": "standard-hs_16-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_16/damage.ogg",
+      "sha256": "ab729b1a345ebc5fd0263b4e0e4cc62d4fd04e9e296001012671c5b0dcf2474d"
+    },
+    {
+      "id": "standard-hs_16-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_16/skill.ogg",
+      "sha256": "1e75a3fd539cbd29f2f8512d4c1068f727f850cc6c4a4e0ad01aa891cd73cc04"
+    },
+    {
+      "id": "standard-hs_16-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_16/spawn.ogg",
+      "sha256": "9aa2ea5ea4ee5230e44d268e16fad0431b4a9e4b8a224dccbae5e04440b9cb92"
+    },
+    {
+      "id": "standard-hs_17-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_17/damage.ogg",
+      "sha256": "0c073a686d93e2028c513b67e135545cd33c1cef902e75b92b686595f1409169"
+    },
+    {
+      "id": "standard-hs_17-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_17/defeat.ogg",
+      "sha256": "d7b839fad900240cdca2533da8761da3c136527a396a12f6c317e61d32c2a6e6"
+    },
+    {
+      "id": "standard-hs_17-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_17/skill.ogg",
+      "sha256": "281421b7227a260155992a45e7a5518d219dd82799dcb5ad2e06c46445ab8cc7"
+    },
+    {
+      "id": "standard-hs_17-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_17/spawn.ogg",
+      "sha256": "1d4b04ffb124bcb5495aec332b7f6c5183479a7666ad8b23f3232377a981f661"
+    },
+    {
+      "id": "standard-hs_18-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_18/damage.ogg",
+      "sha256": "62015c6d66a1d6bbca66bcdf309f3efada157731909084de54b6e219e72129d3"
+    },
+    {
+      "id": "standard-hs_18-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_18/defeat.ogg",
+      "sha256": "844aa9163f7c8bc6daa4923b6c6a2c09d79427945445b888105548ae226e624d"
+    },
+    {
+      "id": "standard-hs_18-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_18/defense.ogg",
+      "sha256": "718794b7c77629ca8f1dfe201ec8059fd47faf388df1baa26029fdf7429afcbb"
+    },
+    {
+      "id": "standard-hs_18-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_18/skill.ogg",
+      "sha256": "d8a9fbec2a738d85ee68b70b505bfefae6775c294a91599416f8ea3d08e3bbe5"
+    },
+    {
+      "id": "standard-hs_18-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_18/spawn.ogg",
+      "sha256": "af60faf750dcc33d650c5a76bb105716f1b9eacbc4c572a03ffe0aac8dfbf6ca"
+    },
+    {
+      "id": "standard-hs_19-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_19/attack.ogg",
+      "sha256": "ef30496db0ebe8fbcec595c77da324446b1c013a5154548ac6aa11e632c541a0"
+    },
+    {
+      "id": "standard-hs_19-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_19/defeat.ogg",
+      "sha256": "c4b2df80197a31d31149003eefdf735e58fc60cbd533d867489522680ee68a8a"
+    },
+    {
+      "id": "standard-hs_19-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_19/defense.ogg",
+      "sha256": "c1adf16b97266d27b123d563bbb85c65ee65f984b7ea348cd8df81a55b2091ec"
+    },
+    {
+      "id": "standard-hs_19-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_19/spawn.ogg",
+      "sha256": "88b109479071dba771b530ac949abacdc9f3172be646727eee1f8c5a8552ac83"
+    },
+    {
+      "id": "standard-hs_20-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_20/defeat.ogg",
+      "sha256": "6957fc25b6b9077cdc474475c1033ad84c7bab6a7338b258441f7619634f4877"
+    },
+    {
+      "id": "standard-hs_20-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_20/defense.ogg",
+      "sha256": "460cb3eb8b3d1fd5708d03e30908bdf5b173f1a1564df5156a06e5cf9d993e8e"
+    },
+    {
+      "id": "standard-hs_20-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_20/skill.ogg",
+      "sha256": "71540235d626372c64bd11e1cc84f0019a95b5323f7939c22f3bb0e9a2058daa"
+    },
+    {
+      "id": "standard-hs_20-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_20/spawn.ogg",
+      "sha256": "1e7541c329802322dcaee8668e6b18aa3fcf1a966fc3a4fc6f911c794105915a"
+    },
+    {
+      "id": "standard-hs_21-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_21/defense.ogg",
+      "sha256": "e3ff2f082c7d5b16d5f3a0267c4211841a1fc10bdb3dfb225c1cc0736cb35d55"
+    },
+    {
+      "id": "standard-hs_21-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_21/skill.ogg",
+      "sha256": "a793cdf27d12bfd86bd324a615c190ede75d8ac1e112381bd7a5ab9884bb0f24"
+    },
+    {
+      "id": "standard-hs_21-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_21/spawn.ogg",
+      "sha256": "f535bbdf279f4d6359e3d4575b9149469aef07532460349a0a7272349dd0f3f5"
+    },
+    {
+      "id": "standard-hs_22-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_22/attack.ogg",
+      "sha256": "4e176ea67c6e1ed6f5050acced881431d77a228138908c24c36350f2a624bac9"
+    },
+    {
+      "id": "standard-hs_22-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_22/damage.ogg",
+      "sha256": "f7826f0cc83dd6f09a49b324d6d6b85ca240218d18dec69ca03495c12dd5d204"
+    },
+    {
+      "id": "standard-hs_22-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_22/defeat.ogg",
+      "sha256": "5ddac99b089c1844ae356a626db320316496ac8bdeb7fa376484d07f86499cf7"
+    },
+    {
+      "id": "standard-hs_22-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_22/skill.ogg",
+      "sha256": "22673ae62316c832f9bd2314675b576ecebf1b8e827d87cd21e60edd232ff5c4"
+    },
+    {
+      "id": "standard-hs_22-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_22/spawn.ogg",
+      "sha256": "d313d6ea5a7ae6fbbfe8cf00ad0b959a9e2f70d7d963b7156c369aa2767ddb7d"
+    },
+    {
+      "id": "standard-hs_23-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_23/attack.ogg",
+      "sha256": "f337a539f81ec666c96e4416812476d0dd2705fd772e9028e84591949e020342"
+    },
+    {
+      "id": "standard-hs_23-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_23/damage.ogg",
+      "sha256": "8c3a2cf4e03cd5d70d86f5ddd509bd8ec750aa3c3595c11c9d863411d7664645"
+    },
+    {
+      "id": "standard-hs_23-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_23/defeat.ogg",
+      "sha256": "b21d6e7a6e03ca047cccb704ba50a15958178f2d6dc9936be9cb3e1867803ad2"
+    },
+    {
+      "id": "standard-hs_23-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_23/defense.ogg",
+      "sha256": "03d728853f80e3427f8d4e5032c9506cf03ec13359db23c873b056da012b0544"
+    },
+    {
+      "id": "standard-hs_23-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_23/spawn.ogg",
+      "sha256": "f2dce7ec46acb5147edb26b48354fa0a0af1871f1a4ac1f2df41bb17483f2a78"
+    },
+    {
+      "id": "standard-hs_24-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_24/defeat.ogg",
+      "sha256": "b903e1e7b773e395c4355158e574e4ce0ea4e9c921ea896dc515de0662a63303"
+    },
+    {
+      "id": "standard-hs_24-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_24/skill.ogg",
+      "sha256": "2a7461d960b0f34f7d1593aa523fa08c2dbf0b15f4ef2398ff2d58d2cb8db9e4"
+    },
+    {
+      "id": "standard-hs_24-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_24/spawn.ogg",
+      "sha256": "8380435a3dbe8adf35e569d4767ba48fced39e7eb39e65b6776e81898fdd5346"
+    },
+    {
+      "id": "standard-hs_25-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_25/attack.ogg",
+      "sha256": "53d31d3243f60f378bfbd9c6289af4dc4febc41d0ab826ba0d65a9efaf38ac27"
+    },
+    {
+      "id": "standard-hs_25-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_25/damage.ogg",
+      "sha256": "9c17b7cefd87f5a00023b4b7035b2194125fe96396909abd83dc023b21c37250"
+    },
+    {
+      "id": "standard-hs_25-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_25/defeat.ogg",
+      "sha256": "1ba29c8addea9028f039a9c02a1713a24fe49b6487fec007c90e3a10506bc3b4"
+    },
+    {
+      "id": "standard-hs_25-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_25/defense.ogg",
+      "sha256": "8088ed77dca6dfc2bdd581699c309b6f92d694f026760a89d5745ac2b67b9ca7"
+    },
+    {
+      "id": "standard-hs_25-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_25/skill.ogg",
+      "sha256": "f1912cefac741c9f01a1a5241239b0d86eb3fbb03b3475f894c2b4036507aa44"
+    },
+    {
+      "id": "standard-hs_25-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_25/spawn.ogg",
+      "sha256": "7f89e7d18bf123a28ed2a0a5ec3a940471dc00135e57dafa982cf7072688ce21"
+    },
+    {
+      "id": "standard-hs_26-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_26/damage.ogg",
+      "sha256": "f185ac7d1b3dc430a79a443fa9cfef49dced18923cd311b43b2b13c5d97570d4"
+    },
+    {
+      "id": "standard-hs_26-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_26/defeat.ogg",
+      "sha256": "d4305f5c80cf0376b9cfe67d66240cc68c81e019ddec0e1dcd6ae6f15b9145aa"
+    },
+    {
+      "id": "standard-hs_27-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_27/damage.ogg",
+      "sha256": "05f8781d09dd28215bb65fca689955fc98cfecca2fb2a08b12744c325dfd0864"
+    },
+    {
+      "id": "standard-hs_27-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_27/defeat.ogg",
+      "sha256": "f434c7fbdae234296bf87836115723f75fa56e37bf9e33730bbb6654b17ec0d2"
+    },
+    {
+      "id": "standard-hs_27-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_27/skill.ogg",
+      "sha256": "59597f3d68da2f3985a57c9924642952a754fb12bcdbeef294479723715b1008"
+    },
+    {
+      "id": "standard-hs_28-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_28/attack.ogg",
+      "sha256": "8eb58eb874e016f5f3fe0b00ea72430b17ad56886c4929750bd7995e2b192aca"
+    },
+    {
+      "id": "standard-hs_28-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_28/defeat.ogg",
+      "sha256": "91b4b59e57f17187ce1f6aa97290f04b99971209b4fe81b956a1097190445d7c"
+    },
+    {
+      "id": "standard-hs_28-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_28/defense.ogg",
+      "sha256": "b5e59c90b2a5e6ba8788b8cd1edbfa08191a5d701c6ac81997988dd68de54694"
+    },
+    {
+      "id": "standard-hs_28-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_28/skill.ogg",
+      "sha256": "fd6c582ec64da5c0dc27eb079c5846ed7abd0804e8529b202b58c61dda2b6bde"
+    },
+    {
+      "id": "standard-hs_28-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_28/spawn.ogg",
+      "sha256": "e2185f0822db40cccc7e8b55b7d2989032b1d222e4c4e451055fba4c2c3a390a"
+    },
+    {
+      "id": "standard-hs_29-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_29/defeat.ogg",
+      "sha256": "03eefda3b1661213bf5c445981fa0fde27017f818b5d57149777f50e46f5feaf"
+    },
+    {
+      "id": "standard-hs_29-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_29/defense.ogg",
+      "sha256": "f6b4ab85b90106bd61609b04439698548d9330d2d1703535657dbc0dc3317f3b"
+    },
+    {
+      "id": "standard-hs_29-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_29/skill.ogg",
+      "sha256": "59fd3413e8a281a09b0730b1dedc84db125b08189a662563f4e8a87c3d7bae17"
+    },
+    {
+      "id": "standard-hs_29-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_29/spawn.ogg",
+      "sha256": "8a4d215d97d09472c8ba871532c0b7a8d5f5df3b9f5dc33ea2cd1901742848fb"
+    },
+    {
+      "id": "standard-hs_30-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_30/attack.ogg",
+      "sha256": "800a7010a3b1dbf6e27094d168dde5658e2150cbfdf178f51de1594eba522a7a"
+    },
+    {
+      "id": "standard-hs_30-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_30/damage.ogg",
+      "sha256": "423c677fcee44dd3d230f746372e04247ef8bd7fbd19a73c984ea85648adfe3c"
+    },
+    {
+      "id": "standard-hs_30-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_30/defeat.ogg",
+      "sha256": "d0554d7489021b496e81843b3363923eef6e6323e93ed03de1e68edcdeec2f47"
+    },
+    {
+      "id": "standard-hs_30-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_30/defense.ogg",
+      "sha256": "5bd5561a4373435ce56ca251cf23cf4f02d1fd37a085978be071c9caa7469f25"
+    },
+    {
+      "id": "standard-hs_30-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_30/skill.ogg",
+      "sha256": "89b2140853532fcbff860d55ca47bf923e2a802da6bd1678a718b4e8fad3967c"
+    },
+    {
+      "id": "standard-hs_30-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_30/spawn.ogg",
+      "sha256": "c7c63132daf288aa406233d4abc9c2286baac0671981f025192043acd0286f06"
+    },
+    {
+      "id": "standard-hs_31-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_31/damage.ogg",
+      "sha256": "14826fd180c6fa225289efd6c301de10f31b170f6f044686836a363dad5538e1"
+    },
+    {
+      "id": "standard-hs_31-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_31/defense.ogg",
+      "sha256": "28e2ceba9bee9d784bbeb61b4d4fd7e51e483c9a693a6a5eb8a1b325db3df2df"
+    },
+    {
+      "id": "standard-hs_31-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_31/skill.ogg",
+      "sha256": "5574e81a83490f6475b05cfcf9e83fb1dd84d81ce1eee35f85c84fcb3bd915b6"
+    },
+    {
+      "id": "standard-hs_31-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_31/spawn.ogg",
+      "sha256": "1bb71a1cef347ab0997cd35ef4d7f013b4f4bea9591484ef5da525e7f8c7a570"
+    },
+    {
+      "id": "standard-hs_32-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_32/defeat.ogg",
+      "sha256": "cf254b19a29b7374e16417ecb32f8b312de99947a7cbe6591f06cda8edb802e7"
+    },
+    {
+      "id": "standard-hs_32-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_32/skill.ogg",
+      "sha256": "84ae3d59a781dfd850789a088c1586af61a5ea763a3ed3a0e8e82716e4dafe55"
+    },
+    {
+      "id": "standard-hs_32-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_32/spawn.ogg",
+      "sha256": "3a23162c080bea559184cda7e6488f47ee36087140af1e93fc805f379947e319"
+    },
+    {
+      "id": "standard-hs_33-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_33/damage.ogg",
+      "sha256": "22069935df60c5ce25ce9e336f04c47c07e2253241e1e2c8dc7ae00a6b6530e8"
+    },
+    {
+      "id": "standard-hs_33-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_33/defeat.ogg",
+      "sha256": "ea4e10f98db0b0fb129f6b9f5c0dccf015e25c494aeae8735f153b2e0c087eb8"
+    },
+    {
+      "id": "standard-hs_33-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_33/defense.ogg",
+      "sha256": "efbb40d91a2200a2a4d7ef572a52c6fe880c74365781e84e9d479e68c08513bb"
+    },
+    {
+      "id": "standard-hs_33-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_33/skill.ogg",
+      "sha256": "6d8ef97a882953f35bd228e57f0c14da34790b80c6bd30e18c83bac9833486af"
+    },
+    {
+      "id": "standard-hs_33-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_33/spawn.ogg",
+      "sha256": "faef133a07c6af1b663592ba16c4036c1bc620a64eefe7e1dd5acea6c6d9954e"
+    },
+    {
+      "id": "standard-hs_34-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_34/attack.ogg",
+      "sha256": "7ec9b4291f103e9b7af78e2d328d5996f3a89ac13b5af53d126804b21cb1bfce"
+    },
+    {
+      "id": "standard-hs_34-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_34/damage.ogg",
+      "sha256": "1397cd45f06f39e5a15b6ea5cedb55bc5a095a6c61df2869c9914975c67a9a19"
+    },
+    {
+      "id": "standard-hs_34-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_34/defeat.ogg",
+      "sha256": "5db94a7c9eb23a12d77851e7baef18039ac49c99177d3bc8992e2dafe3e42198"
+    },
+    {
+      "id": "standard-hs_34-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_34/defense.ogg",
+      "sha256": "4694e5a6af2b99d8cbcc9188ae1412cb81124e6ab12e3ee6325ffd6decec2c5c"
+    },
+    {
+      "id": "standard-hs_34-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_34/skill.ogg",
+      "sha256": "47a2b48105c5df873bb0d8cc39b109504e13cbe66fcc305f410c33c3c23a3491"
+    },
+    {
+      "id": "standard-hs_35-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_35/damage.ogg",
+      "sha256": "2ab66af39acb494bd3d31cdd6949cbbc2759a7dbdf47b945aa6fdfb56de74d0d"
+    },
+    {
+      "id": "standard-hs_35-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_35/defeat.ogg",
+      "sha256": "e4e1f78f47ed3e66524246acbeca790da0bf2e4e352fdcc698e3bb02e3837053"
+    },
+    {
+      "id": "standard-hs_35-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_35/spawn.ogg",
+      "sha256": "f53950b37d60d8f60fd1a8fbcf5ca7f94084e58861ca862d0700b3e63b3c2197"
+    },
+    {
+      "id": "standard-hs_36-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_36/spawn.ogg",
+      "sha256": "cba5eeb97b7c7bd0ba8d08cdc3ac2fdf23117eed1480f74960265a9e78dbc597"
+    },
+    {
+      "id": "standard-hs_37-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_37/attack.ogg",
+      "sha256": "fe5e4b78ebde3ec28344a0eac30d43f347cf08bdb760731740afb56cef2f80a6"
+    },
+    {
+      "id": "standard-hs_37-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_37/damage.ogg",
+      "sha256": "2a772b4f8366a6f94d65120d70c3783d033be3f4caebcd3461be3b94d96bd9e9"
+    },
+    {
+      "id": "standard-hs_37-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_37/defeat.ogg",
+      "sha256": "a33f9ffeb3d2d9b5169f78271db68c1569df4e73e9368bb9585b3503d817bdf4"
+    },
+    {
+      "id": "standard-hs_37-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_37/spawn.ogg",
+      "sha256": "4a625bfd813d5d568cce3595814805567e52697f198ade6c8516cb9ff6f2123e"
+    },
+    {
+      "id": "standard-hs_38-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_38/damage.ogg",
+      "sha256": "0635beb6ee364e448c6413a63c832062c6f9622ad374dfae14432ccdd4c72e09"
+    },
+    {
+      "id": "standard-hs_38-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_38/defeat.ogg",
+      "sha256": "4c7639965557feceae5fa5a22c016d801b81d209b79369e8853a96ae310d3163"
+    },
+    {
+      "id": "standard-hs_38-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_38/defense.ogg",
+      "sha256": "67cdd3f89483e00e293f93038cc345c1fde67ebc3d6d044798bab7fbfc015990"
+    },
+    {
+      "id": "standard-hs_38-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_38/skill.ogg",
+      "sha256": "28c567ab7dcfb3ce6b20d80da84bce00651688fb91a5a8f6f6ba5a9fd5ee9a57"
+    },
+    {
+      "id": "standard-hs_38-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_38/spawn.ogg",
+      "sha256": "e5a34ee926f257198c3fa49ec275b4d5712026fd08205d4cd5534940ff7b956a"
+    },
+    {
+      "id": "standard-hs_39-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_39/damage.ogg",
+      "sha256": "21834a7292c7a0fd5edd185d5c8947091c7b6190e8595653e4af3c21ca8f93b3"
+    },
+    {
+      "id": "standard-hs_39-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_39/defeat.ogg",
+      "sha256": "8badbbe2228491e306e6727d66a790936a025fcb27753d9fc2bfeb16bdd02ce7"
+    },
+    {
+      "id": "standard-hs_39-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_39/defense.ogg",
+      "sha256": "92709ba106f718382d37b0c9e9780190f5a01dfda59e1e887b0989b3d57754c3"
+    },
+    {
+      "id": "standard-hs_39-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_39/skill.ogg",
+      "sha256": "be8d620c1ce33be12ba8ecaee038e83d47c4099bfe003935a6b5992012a32987"
+    },
+    {
+      "id": "standard-hs_39-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_39/spawn.ogg",
+      "sha256": "e5bd872d4792dafd8842cfd5013e53a029e7280b4067b24d13c55dc087567799"
+    },
+    {
+      "id": "standard-hs_40-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_40/attack.ogg",
+      "sha256": "77464731e39e89345be084f9c960f45b1fd3263d424a68cd743cd44ccfe8647d"
+    },
+    {
+      "id": "standard-hs_40-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_40/damage.ogg",
+      "sha256": "d735729392fbf3ce3f05ffca98104f850a92732ba2432d98a14785a1945f7011"
+    },
+    {
+      "id": "standard-hs_40-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_40/defeat.ogg",
+      "sha256": "6b2823bd9fad0d1a35266d559f798a4ad2a90033497b3d5dfe9e9635246ef7d3"
+    },
+    {
+      "id": "standard-hs_40-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_40/defense.ogg",
+      "sha256": "c34304dd859dd78aaa7578936c0e7b2efefcf0062f67ef98dec3ed2c11e7c811"
+    },
+    {
+      "id": "standard-hs_40-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_40/skill.ogg",
+      "sha256": "c7a158ead30d709a495a8d84d109cbaabd3152109e727de4242134aadb46dc50"
+    },
+    {
+      "id": "standard-hs_40-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_40/spawn.ogg",
+      "sha256": "c3a26c2002b3931053a598ba52cb688c524042fd3c7e36fab0b074b3d6f85730"
+    },
+    {
+      "id": "standard-hs_41-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_41/attack.ogg",
+      "sha256": "afe4aba7b57272ce5e1e20fc50d29e036af943d9dce6bde7aec6f03c693d24b0"
+    },
+    {
+      "id": "standard-hs_41-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_41/damage.ogg",
+      "sha256": "4245497c63615dbaa3fee4e054c4468239cbe31a6e9f4d4ce52d65317951db23"
+    },
+    {
+      "id": "standard-hs_41-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_41/defeat.ogg",
+      "sha256": "8b3ebc73a1a6e384d5e5b3558aa4928b4e3b6abf8bbf7f9eccaff95e9675c5bb"
+    },
+    {
+      "id": "standard-hs_41-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_41/defense.ogg",
+      "sha256": "437033b606aa4a19c0acbe4022449c5d9d9039598dc100614a651975331d68ab"
+    },
+    {
+      "id": "standard-hs_41-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_41/skill.ogg",
+      "sha256": "8c9cd91d7d5aa0d983332ed0e9fcd8878686fdff5e8f7befa2c03e498478ac39"
+    },
+    {
+      "id": "standard-hs_41-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_41/spawn.ogg",
+      "sha256": "f39ad80d1266940352e9bd371891ed56338d1e28bfbd404458cd54ea89f23208"
+    },
+    {
+      "id": "standard-hs_42-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_42/damage.ogg",
+      "sha256": "75fb3daeae048f4f7cffade5922fcf54a3faffc86f98bda982199e3aa5a04121"
+    },
+    {
+      "id": "standard-hs_42-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_42/defeat.ogg",
+      "sha256": "3e186a5894dbb6983ba38f52764347bd079259c1f5d362d30c25267f93c0b6f2"
+    },
+    {
+      "id": "standard-hs_42-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_42/defense.ogg",
+      "sha256": "60248e5fade88634376a8090d3abf57e9dde305a1f93759b2fb869c33d32e4d9"
+    },
+    {
+      "id": "standard-hs_42-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_42/skill.ogg",
+      "sha256": "a10be70f08c08bd8abd0ba969c197039b81d7c5d6ca0dc1d035b1be0be243608"
+    },
+    {
+      "id": "standard-hs_42-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_42/spawn.ogg",
+      "sha256": "cd51d45d0be037426adaee5e849029d7ccdae126e401b67f2adb23f5286eca68"
+    },
+    {
+      "id": "standard-hs_43-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_43/attack.ogg",
+      "sha256": "3ae9028f322ba7cc9a8417a9179d6c5f4da602f09fa55b22724a347bc925ca27"
+    },
+    {
+      "id": "standard-hs_44-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_44/attack.ogg",
+      "sha256": "84d1abaf872e67fce3530664c7fb8cd3c52333d3acbe4e353f3d5b075dcc2f54"
+    },
+    {
+      "id": "standard-hs_44-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_44/defeat.ogg",
+      "sha256": "6783f163d68c43130186082d4a74968328e5d006750c9977b97614b4f666a597"
+    },
+    {
+      "id": "standard-hs_44-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_44/defense.ogg",
+      "sha256": "be487177024542d652eef96a88ccc874421b1ce788ee3012b8a78d377b18c515"
+    },
+    {
+      "id": "standard-hs_44-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_44/skill.ogg",
+      "sha256": "4cfb35816d7f3bf173ed2d9afa5731e436a5bc92cc1f1acdb02584b9b19d4f71"
+    },
+    {
+      "id": "standard-hs_44-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_44/spawn.ogg",
+      "sha256": "c52e13c581b8c7c3ff4d9715019d93c8aa6a7ce937c4d6c02dd4d8ade9c9478c"
+    },
+    {
+      "id": "standard-hs_45-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_45/defeat.ogg",
+      "sha256": "fb52d98d47518c950bd603c18077c88b76a9456d904e9115f851e70fc498bfe0"
+    },
+    {
+      "id": "standard-hs_45-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_45/defense.ogg",
+      "sha256": "05d5aa0dbc2b95b80464cba4a7cc409f0c04279dae06c3875f647de1b3d94810"
+    },
+    {
+      "id": "standard-hs_45-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_45/skill.ogg",
+      "sha256": "9db7c9c27e8e9e5b6ef87e2b077867ff7ca8136f55b67b0293582fa914a51736"
+    },
+    {
+      "id": "standard-hs_45-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_45/spawn.ogg",
+      "sha256": "b576b9008fcf98086bf6a5dd14b7dc4a61a50ff5aa28fc06a6e972afcecce9c0"
+    },
+    {
+      "id": "standard-hs_46-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_46/attack.ogg",
+      "sha256": "8861c4a0087f7c7021e467b6b4fb9ccd10c8871a574d951b98c0b36216b5098b"
+    },
+    {
+      "id": "standard-hs_46-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_46/defense.ogg",
+      "sha256": "31123819e1f6622c42e0143789e4b048e49183fcc7ff303f118acf83d8fa6754"
+    },
+    {
+      "id": "standard-hs_46-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_46/skill.ogg",
+      "sha256": "e8536d2b8d21a757b54185656ee0d0cd187199e4f62622a61181b2359e6b2709"
+    },
+    {
+      "id": "standard-hs_47-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_47/damage.ogg",
+      "sha256": "5079a4fcd14d47485ca7ede9b90e90da38ebf452c3f157f4d572009edb23390d"
+    },
+    {
+      "id": "standard-hs_47-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_47/skill.ogg",
+      "sha256": "f1fd63cb71857655858d52d3d6dd3cc5ce5d13f5dcce7210bd99564a15ad4062"
+    },
+    {
+      "id": "standard-hs_47-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_47/spawn.ogg",
+      "sha256": "2c07642df73fd61a1fe90ed4b6166f7582a1e3af603bef9781be4b293910f880"
+    },
+    {
+      "id": "standard-hs_48-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_48/defeat.ogg",
+      "sha256": "6b84c7ec8eb23ebeb2ea5cc9c78a3ee8a3c385e5788ac4b55d9d8b9c8ec37af3"
+    },
+    {
+      "id": "standard-hs_48-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_48/defense.ogg",
+      "sha256": "5ac7f9cae58deaaf7757c3469a23428aff2c930c1a7200bed672ef420db9e85b"
+    },
+    {
+      "id": "standard-hs_48-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_48/skill.ogg",
+      "sha256": "c4bec5c34e54caddfb5404fc05936d60c79ca6861d34f81785d9d704c03b378b"
+    },
+    {
+      "id": "standard-hs_48-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_48/spawn.ogg",
+      "sha256": "3b6c8f60c976ee36e369af99c48b421cb4a2c3685a72a68ae8fd75e4ab0b1fd5"
+    },
+    {
+      "id": "standard-hs_49-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_49/attack.ogg",
+      "sha256": "220d12f59bb8badad856aef6bbd3166e0e6f025592e8168c133e7ab35a20fefa"
+    },
+    {
+      "id": "standard-hs_49-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_49/damage.ogg",
+      "sha256": "0b979bcda07183ea7a99e2ab00ce3b9c757b475d902f3eda193b81ebc0c7edc0"
+    },
+    {
+      "id": "standard-hs_49-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_49/defeat.ogg",
+      "sha256": "b30b5892dc42df64889caf24ff762053da96f75b523de7ed85c4b4109e177360"
+    },
+    {
+      "id": "standard-hs_49-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_49/defense.ogg",
+      "sha256": "0deedb34da2f9daa253adcd2320245e356755c0cf38854712e4ebba40b50d488"
+    },
+    {
+      "id": "standard-hs_49-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_49/skill.ogg",
+      "sha256": "230ea48c56bb58dcfe567fbbd1be7a827fe2c85cd1c545e9ddc5dbff2f1220b6"
+    },
+    {
+      "id": "standard-hs_49-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_49/spawn.ogg",
+      "sha256": "180c1503cc5d1f0f8d24950f1f04ac3647a7a665c417520fdbd87bd599e7bd5e"
+    },
+    {
+      "id": "standard-hs_50-damage",
+      "path": "public/sfx/enemy-voices/high-school/hs_50/damage.ogg",
+      "sha256": "599aa530f8fa93ddbb8c73bfcfb00d015df53bd65f993b280273f4a4cdb81f07"
+    },
+    {
+      "id": "standard-hs_50-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_50/defeat.ogg",
+      "sha256": "3c62cbc36deb84c87301e64959410b09fff93d9d0560323851bbf50096fb9892"
+    },
+    {
+      "id": "standard-hs_50-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_50/defense.ogg",
+      "sha256": "059265e163c3f2aafee0e80d724647f3a46e8b435ac4c544f2a3a17a178a76e8"
+    },
+    {
+      "id": "standard-hs_50-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_50/skill.ogg",
+      "sha256": "7940eb520f3710973dc3ed7e7fd4cb9c1940df75b962dac69d12aea7ec8c1725"
+    },
+    {
+      "id": "standard-hs_50-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_50/spawn.ogg",
+      "sha256": "597d928694fb573313a580867d973f0d430e911e2b69836d655e016657dfa55d"
+    },
+    {
+      "id": "standard-hs_51-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_51/attack.ogg",
+      "sha256": "a328ad05e74ec09490116e44b72994606d1e9b095f3b294c617fa9fb38f97118"
+    },
+    {
+      "id": "standard-hs_51-defense",
+      "path": "public/sfx/enemy-voices/high-school/hs_51/defense.ogg",
+      "sha256": "96d16d21cc994041647f60cb060af18ec5d22c7eaf5e80cfb5c32bac36de53fe"
+    },
+    {
+      "id": "standard-hs_51-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_51/skill.ogg",
+      "sha256": "9379f63a516f368c0d4e8b04188cd65077755e011bd0e0523c5adc86ed43d8f0"
+    },
+    {
+      "id": "standard-hs_51-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_51/spawn.ogg",
+      "sha256": "a1aa13b4c90b18685217873ecfbb263017b17765843fdee7a4038eb764fcfcc7"
+    },
+    {
+      "id": "standard-hs_52-attack",
+      "path": "public/sfx/enemy-voices/high-school/hs_52/attack.ogg",
+      "sha256": "33b76559ad49cda6839a2e963d81397443afb6c28c3baf1b4ceb37dd8ce98282"
+    },
+    {
+      "id": "standard-hs_52-defeat",
+      "path": "public/sfx/enemy-voices/high-school/hs_52/defeat.ogg",
+      "sha256": "3a579806fba24f5c2f33b969903596974886e28504b67cbd57ed7045ce63ebb5"
+    },
+    {
+      "id": "standard-hs_52-skill",
+      "path": "public/sfx/enemy-voices/high-school/hs_52/skill.ogg",
+      "sha256": "b94ed9473a5cfac8985d1748be7d263b744690a3b46411b3175bcec18a2087a5"
+    },
+    {
+      "id": "standard-hs_52-spawn",
+      "path": "public/sfx/enemy-voices/high-school/hs_52/spawn.ogg",
+      "sha256": "09d37269ecb605d72a9529131a90590fcda0952905558e6b99e0c91869b31b3f"
+    },
+    {
+      "id": "standard-mg_00-damage",
+      "path": "public/sfx/enemy-voices/magic/mg_00/damage.ogg",
+      "sha256": "c2f0faa26a47c7682af9d6fbd4d39e24b500977858d859139f4f477e84eaa11a"
+    },
+    {
+      "id": "standard-mg_00-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_00/defeat.ogg",
+      "sha256": "d42de318d6c3aaedc9d238ce1d8e48fc3e9aa6d4450f1777ac8b165b19143c36"
+    },
+    {
+      "id": "standard-mg_00-defense",
+      "path": "public/sfx/enemy-voices/magic/mg_00/defense.ogg",
+      "sha256": "2b1976d14d6add6bf6164c72a48444f85ffd6abfd4ab7290551d47b42a9d923f"
+    },
+    {
+      "id": "standard-mg_00-skill",
+      "path": "public/sfx/enemy-voices/magic/mg_00/skill.ogg",
+      "sha256": "9b9fd8ead87ead15a355604f056d84b6dc98c8559d251211b5c1976bb08e24cf"
+    },
+    {
+      "id": "standard-mg_00-spawn",
+      "path": "public/sfx/enemy-voices/magic/mg_00/spawn.ogg",
+      "sha256": "dbebe332f7da224c5e537029d42890dc7d51b12e994723d917543c7287afbf64"
+    },
+    {
+      "id": "standard-mg_01-damage",
+      "path": "public/sfx/enemy-voices/magic/mg_01/damage.ogg",
+      "sha256": "2ab514f087a28a130715cfa901388d554f8df022cb334fd0387a0a822c772b39"
+    },
+    {
+      "id": "standard-mg_01-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_01/defeat.ogg",
+      "sha256": "fcf5664e2e9169321dafd98995f81d188fb9af2a7fe28bb9040d48756a31bb0f"
+    },
+    {
+      "id": "standard-mg_01-defense",
+      "path": "public/sfx/enemy-voices/magic/mg_01/defense.ogg",
+      "sha256": "212fb8862770c07a1df858ae7e98e090c52c6afee937db0bec7533d356367334"
+    },
+    {
+      "id": "standard-mg_01-skill",
+      "path": "public/sfx/enemy-voices/magic/mg_01/skill.ogg",
+      "sha256": "1d4fc805bc0c4f06287db47813e60b6ca1f89d854f3148504d560d1393765580"
+    },
+    {
+      "id": "standard-mg_01-spawn",
+      "path": "public/sfx/enemy-voices/magic/mg_01/spawn.ogg",
+      "sha256": "d56acb5dc2a815e82c79ba98732fd7a2d18728d2971b549dc41498a1789c8ad4"
+    },
+    {
+      "id": "standard-mg_02-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_02/defeat.ogg",
+      "sha256": "414717a7ef7b13020f26dd96f22ff110016f2b548b441120620463de7e35e04c"
+    },
+    {
+      "id": "standard-mg_02-defense",
+      "path": "public/sfx/enemy-voices/magic/mg_02/defense.ogg",
+      "sha256": "bfa29459d2c281ca2b4efa96f950674959c7cddb95623b38f6bb8c419972531e"
+    },
+    {
+      "id": "standard-mg_03-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_03/defeat.ogg",
+      "sha256": "7df60234e0834aba960daa470399dbc56dff18d6238efa8c882207e61e0d762b"
+    },
+    {
+      "id": "standard-mg_03-defense",
+      "path": "public/sfx/enemy-voices/magic/mg_03/defense.ogg",
+      "sha256": "be159cbdaff4e2f62903e4b002ef356e020a83ba7bc64c204b84d5e13dbce919"
+    },
+    {
+      "id": "standard-mg_03-skill",
+      "path": "public/sfx/enemy-voices/magic/mg_03/skill.ogg",
+      "sha256": "da878e902e3002db1d2f09c4131677b329d71a37fffbeabc6a5f14260963dec0"
+    },
+    {
+      "id": "standard-mg_03-spawn",
+      "path": "public/sfx/enemy-voices/magic/mg_03/spawn.ogg",
+      "sha256": "0706e8a70e0ae9c5e6ede6462da6d31ec33aa96435ea6dd27d544b5396627f79"
+    },
+    {
+      "id": "standard-mg_04-damage",
+      "path": "public/sfx/enemy-voices/magic/mg_04/damage.ogg",
+      "sha256": "6fbda224913b22bb5e5ec176329fee5be2af9bfd229ee91ee880355a3b7b2816"
+    },
+    {
+      "id": "standard-mg_04-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_04/defeat.ogg",
+      "sha256": "2a0f7dd3750d0a9ce18d6a073f36963b491be984e6a4975084e6a99cd45c8e9d"
+    },
+    {
+      "id": "standard-mg_04-defense",
+      "path": "public/sfx/enemy-voices/magic/mg_04/defense.ogg",
+      "sha256": "cb6b2b31aa78897612dc4d1b059f63728a502366651ff918eb86e92a46eced61"
+    },
+    {
+      "id": "standard-mg_04-skill",
+      "path": "public/sfx/enemy-voices/magic/mg_04/skill.ogg",
+      "sha256": "feb2b3df63b11c1c25ec14379d15ee5dfe6fa20edad65f8977abcacbf749b9a4"
+    },
+    {
+      "id": "standard-mg_04-spawn",
+      "path": "public/sfx/enemy-voices/magic/mg_04/spawn.ogg",
+      "sha256": "e6c61450279cd4f6e48dfac178698590793155e7fcfefb3413e2255644cde9e2"
+    },
+    {
+      "id": "standard-mg_05-damage",
+      "path": "public/sfx/enemy-voices/magic/mg_05/damage.ogg",
+      "sha256": "3d25a6a092cb3d0cb3aae5331afcdad6d7becdd5cbdcc4af686c8f782e1a1b06"
+    },
+    {
+      "id": "standard-mg_05-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_05/defeat.ogg",
+      "sha256": "18d58510291f000fdce7aa3e9b5e28419ff62878ab40509d4471a0b71a609a78"
+    },
+    {
+      "id": "standard-mg_05-defense",
+      "path": "public/sfx/enemy-voices/magic/mg_05/defense.ogg",
+      "sha256": "7d08adc800051db25b94581850de7832167de6d9d152585c420f5aa064da10b3"
+    },
+    {
+      "id": "standard-mg_05-spawn",
+      "path": "public/sfx/enemy-voices/magic/mg_05/spawn.ogg",
+      "sha256": "1d67fdacca30e17b84b9ed92794d1bcf62a7e2690ee093b761a138573505fa75"
+    },
+    {
+      "id": "standard-mg_06-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_06/defeat.ogg",
+      "sha256": "3c176a9e0a4681c7caf7ca361f54610ac21dd53546b3f32c216f7396686e3092"
+    },
+    {
+      "id": "standard-mg_06-skill",
+      "path": "public/sfx/enemy-voices/magic/mg_06/skill.ogg",
+      "sha256": "08ce651b8acaa2998a805304c99a04238084cff4a3143bb7217912de690a0ac5"
+    },
+    {
+      "id": "standard-mg_08-attack",
+      "path": "public/sfx/enemy-voices/magic/mg_08/attack.ogg",
+      "sha256": "2779288a2e44bffb3364233bd0f5a13308a2a7d3b375f255c839f3e43f71c487"
+    },
+    {
+      "id": "standard-mg_08-damage",
+      "path": "public/sfx/enemy-voices/magic/mg_08/damage.ogg",
+      "sha256": "2c943eff9ec119dbbff6814c3191ef4a44c0f6d17ec4d07d58a86a411785408c"
+    },
+    {
+      "id": "standard-mg_08-defense",
+      "path": "public/sfx/enemy-voices/magic/mg_08/defense.ogg",
+      "sha256": "ec65fe68c65055d161bf508d9981e82f6cf5758283d5be7b5f0699f56880fc01"
+    },
+    {
+      "id": "standard-mg_08-spawn",
+      "path": "public/sfx/enemy-voices/magic/mg_08/spawn.ogg",
+      "sha256": "e9e5c808d7871c839c910ae2fb626d3cbc5393df37a105893111bec28190bc41"
+    },
+    {
+      "id": "standard-mg_09-damage",
+      "path": "public/sfx/enemy-voices/magic/mg_09/damage.ogg",
+      "sha256": "314e5c3adf67178f0e60c554d033ccb98fcea574dfed4123cbf6180ece2c8723"
+    },
+    {
+      "id": "standard-mg_09-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_09/defeat.ogg",
+      "sha256": "44679ac2f93262492f8d9f5cd514f0e34f20f8ee0638c8340f3c398c5827451b"
+    },
+    {
+      "id": "standard-mg_09-skill",
+      "path": "public/sfx/enemy-voices/magic/mg_09/skill.ogg",
+      "sha256": "3fed654b0522f8301686e220531c22ab0617d5d6267ad1a962dc781c159ea093"
+    },
+    {
+      "id": "standard-mg_09-spawn",
+      "path": "public/sfx/enemy-voices/magic/mg_09/spawn.ogg",
+      "sha256": "396df0cf3fe630016cd35f2f0a1d72419ae39f49265a04e6bc1d73d4d7d74b26"
+    },
+    {
+      "id": "standard-mg_10-damage",
+      "path": "public/sfx/enemy-voices/magic/mg_10/damage.ogg",
+      "sha256": "e5254a78d136d7f0d84638ae58517def1e4da89df97abac53824b45f4315853e"
+    },
+    {
+      "id": "standard-mg_10-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_10/defeat.ogg",
+      "sha256": "762542bd4558548bfda39dde8235ff8d952ec4cd355733fcdebbfb458b674520"
+    },
+    {
+      "id": "standard-mg_10-defense",
+      "path": "public/sfx/enemy-voices/magic/mg_10/defense.ogg",
+      "sha256": "4d6426e2aab11f776ec669f8fbf2fd2267d3c271d2f6689e15b84015f3ba2b07"
+    },
+    {
+      "id": "standard-mg_10-spawn",
+      "path": "public/sfx/enemy-voices/magic/mg_10/spawn.ogg",
+      "sha256": "ad1a142a87e3990c40ce564f8ad3f00911e8a765d9e419ba6ab406e84496c2da"
+    },
+    {
+      "id": "standard-mg_12-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_12/defeat.ogg",
+      "sha256": "0b6a0606f4033d7bd206156f7d15ff5c0a6d71fd27e9e046ef43b637d7c7829e"
+    },
+    {
+      "id": "standard-mg_12-skill",
+      "path": "public/sfx/enemy-voices/magic/mg_12/skill.ogg",
+      "sha256": "19c73d10e4b7fd72a8fb519bf5eb65a6cdc3bd3dc7f021dbe7298b0a920f6551"
+    },
+    {
+      "id": "standard-mg_12-spawn",
+      "path": "public/sfx/enemy-voices/magic/mg_12/spawn.ogg",
+      "sha256": "8c900790d27119245452f5c39f99b1e2452a8ebe6c5a785c468381a38140d094"
+    },
+    {
+      "id": "standard-mg_14-damage",
+      "path": "public/sfx/enemy-voices/magic/mg_14/damage.ogg",
+      "sha256": "17604ca958bf5e2fd2b0cf615d833520d6de7820722d3541ceaa2977d168bab4"
+    },
+    {
+      "id": "standard-mg_14-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_14/defeat.ogg",
+      "sha256": "ee9eb840195d49796334b29cda11d554ed4ffc5c6176b6c31675e38a6aa3d174"
+    },
+    {
+      "id": "standard-mg_14-skill",
+      "path": "public/sfx/enemy-voices/magic/mg_14/skill.ogg",
+      "sha256": "f28fc02f0e4fe3d5a7bd6875988dfcc38eb0097aee18ad456ff58a80ae3ea76c"
+    },
+    {
+      "id": "standard-mg_14-spawn",
+      "path": "public/sfx/enemy-voices/magic/mg_14/spawn.ogg",
+      "sha256": "d0714d88dcc9bb92c38d339aeb299eab7b88d46ef458d09e8008e3c6f43fa6a9"
+    },
+    {
+      "id": "standard-mg_16-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_16/defeat.ogg",
+      "sha256": "2460ead5ec335d1986a9ee7ee1dbe877429b816bf050a109479e568bea52bf5f"
+    },
+    {
+      "id": "standard-mg_16-skill",
+      "path": "public/sfx/enemy-voices/magic/mg_16/skill.ogg",
+      "sha256": "43cf324d2a673ac8229a197e57662d993d090c0a3f41a707ae7c60c4adbc4f71"
+    },
+    {
+      "id": "standard-mg_16-spawn",
+      "path": "public/sfx/enemy-voices/magic/mg_16/spawn.ogg",
+      "sha256": "8b5789fd55a6057f37364578b31f9255c017219ea4d2800ad9b74f6a067c9183"
+    },
+    {
+      "id": "standard-mg_17-attack",
+      "path": "public/sfx/enemy-voices/magic/mg_17/attack.ogg",
+      "sha256": "d4e397dd3248710edca3c6c8a14b9219c7d1613ca250a652b6e44e11938c3606"
+    },
+    {
+      "id": "standard-mg_17-damage",
+      "path": "public/sfx/enemy-voices/magic/mg_17/damage.ogg",
+      "sha256": "147ac0e55f086428b176788b5f4a7756b7ffeaac7bc5cff258e7e6e00f123636"
+    },
+    {
+      "id": "standard-mg_17-defense",
+      "path": "public/sfx/enemy-voices/magic/mg_17/defense.ogg",
+      "sha256": "9ba17bfa0a066d7c0bd3ad1c1d4669599b7580565ed979773cc28d59f0a166c9"
+    },
+    {
+      "id": "standard-mg_17-skill",
+      "path": "public/sfx/enemy-voices/magic/mg_17/skill.ogg",
+      "sha256": "11b251ecfe7567c3eacd9a6d92b5787f1b698d4691f0244b230e61dda8325105"
+    },
+    {
+      "id": "standard-mg_17-spawn",
+      "path": "public/sfx/enemy-voices/magic/mg_17/spawn.ogg",
+      "sha256": "e7a7736e53d5c606b2cc5e2152c0f7d44e67abe4393c800612fcd79e565e57ad"
+    },
+    {
+      "id": "standard-mg_18-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_18/defeat.ogg",
+      "sha256": "c3a4c4d86e6d9c9911520ab8f55b9c556427bfad977d707e49c84baa25e09186"
+    },
+    {
+      "id": "standard-mg_18-defense",
+      "path": "public/sfx/enemy-voices/magic/mg_18/defense.ogg",
+      "sha256": "c7871e6da4a9631180bd1fb5d180dd31370df1b1388e957dbf6ec14b5a19e01c"
+    },
+    {
+      "id": "standard-mg_18-skill",
+      "path": "public/sfx/enemy-voices/magic/mg_18/skill.ogg",
+      "sha256": "b25547ce6a98ca4f7551e75d4da3a03612abe574413634470f6b839d026c5dd0"
+    },
+    {
+      "id": "standard-mg_20-attack",
+      "path": "public/sfx/enemy-voices/magic/mg_20/attack.ogg",
+      "sha256": "db4a73383ba8b599d32d3811e32c08018cf4dfec62a53cb2bf95d1d1b30d8802"
+    },
+    {
+      "id": "standard-mg_20-damage",
+      "path": "public/sfx/enemy-voices/magic/mg_20/damage.ogg",
+      "sha256": "106be81c00a13d1d485717257039ece523bdb32d9837497c9da75c1020289e8b"
+    },
+    {
+      "id": "standard-mg_20-defeat",
+      "path": "public/sfx/enemy-voices/magic/mg_20/defeat.ogg",
+      "sha256": "a6d5c48af3f8ceac5bc6c4d1a7854610ae6f79534e879a94a9e36d27baf9d863"
+    },
+    {
+      "id": "standard-mg_20-spawn",
+      "path": "public/sfx/enemy-voices/magic/mg_20/spawn.ogg",
+      "sha256": "123c663e0132c2d34ababd88af7ee1fca496ef4b3d05c53114d066c2c58cea5e"
+    },
+    {
+      "id": "standard-mg_21-defense",
+      "path": "public/sfx/enemy-voices/magic/mg_21/defense.ogg",
+      "sha256": "22c9d854d345f103d3d28a4920d64dbc5ebb92330e53e723d5c4941cdc989eba"
+    },
+    {
+      "id": "vacation-hs_00-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_00/damage.ogg",
+      "sha256": "786f5f7e9115abda8c6b73f482940f5c1b40fc02d9e9a313c0e9a0e04325c89b"
+    },
+    {
+      "id": "vacation-hs_00-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_00/defeat.ogg",
+      "sha256": "83b00fcb987d6a7af3699f86a68c55ac43ed22aa4cb0e7ecab4cfd192774f8e8"
+    },
+    {
+      "id": "vacation-hs_00-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_00/spawn.ogg",
+      "sha256": "fe8667b82dc0593eeb333265c68ff7c62e3223f277f538dc1e658dba73a3735d"
+    },
+    {
+      "id": "vacation-hs_02-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/attack.ogg",
+      "sha256": "ea1ce4178697822eb540d375fba9e8d43d046bdf1ed292da9e4147335fa95694"
+    },
+    {
+      "id": "vacation-hs_02-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/damage.ogg",
+      "sha256": "b58752cf60f5770912663ddea39d08f964c9f627ea8c8890b8a92b175a5b5266"
+    },
+    {
+      "id": "vacation-hs_02-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/defeat.ogg",
+      "sha256": "e9fb03af03938d624dcc9733328cc5a0f2a69601771ad694e8a55d12f0b4977b"
+    },
+    {
+      "id": "vacation-hs_02-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/defense.ogg",
+      "sha256": "ac15cd03702b1e9788d026aaea7ef380a76a9fe5a68aa9f7ce65ac5aecd2d072"
+    },
+    {
+      "id": "vacation-hs_02-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/skill.ogg",
+      "sha256": "c000544740b4cad3d4eadddbff2ab5450c1ca409ba309d6125330d275d5fdb0a"
+    },
+    {
+      "id": "vacation-hs_02-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_02/spawn.ogg",
+      "sha256": "c0a9e00e1a64dbd5063b5b4d4e1301b94958478a6b824792d14da7a98a46dd5a"
+    },
+    {
+      "id": "vacation-hs_03-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_03/damage.ogg",
+      "sha256": "c5cbef53921d10e0e3486c6d044fca9ed8bd6323b8ad4aa35f48661fb77b374f"
+    },
+    {
+      "id": "vacation-hs_03-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_03/defeat.ogg",
+      "sha256": "aec948245ce8ec2e527d35cb09fb329225453b082a6460a886b74774b1a0aa4c"
+    },
+    {
+      "id": "vacation-hs_03-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_03/defense.ogg",
+      "sha256": "3f77a7556a1bc25950a73c1aa8fa1b0741c64e1e2d2096d8d24258854805de51"
+    },
+    {
+      "id": "vacation-hs_03-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_03/skill.ogg",
+      "sha256": "234fed7c34a226c52fdddcd7345cb4f3e600b927062e453f8101de45b0218f44"
+    },
+    {
+      "id": "vacation-hs_03-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_03/spawn.ogg",
+      "sha256": "04f89792465f530d3a3b6f2b8ba83b9315663c45eb0c166c5e5f69d621f1f991"
+    },
+    {
+      "id": "vacation-hs_05-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_05/attack.ogg",
+      "sha256": "9b80c6a2194a6e3f20e4fcd2fb8d2ee5b0b865735eceef32e28b3a6214077b6d"
+    },
+    {
+      "id": "vacation-hs_05-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_05/damage.ogg",
+      "sha256": "79f3358cff97e3f3e09a1b0e4a5d182c6074205d478174af83cc30648631638a"
+    },
+    {
+      "id": "vacation-hs_05-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_05/defeat.ogg",
+      "sha256": "179bffcb1f3055c2c1178b3ca11eb81028e380686214c76ba9bac6103af94d9d"
+    },
+    {
+      "id": "vacation-hs_05-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_05/defense.ogg",
+      "sha256": "dc9b66772271c5d3692dce524543ea718616dc6ac18013ec28a573638e3ce4f2"
+    },
+    {
+      "id": "vacation-hs_05-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_05/skill.ogg",
+      "sha256": "4f5a499ddab6bbb5e233f629c4b918bed819686f3012a843b05b040ddd192863"
+    },
+    {
+      "id": "vacation-hs_05-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_05/spawn.ogg",
+      "sha256": "85aac2633000588dd23593f52514a9b5183f38ccbce593d333d4bfdbfee08e04"
+    },
+    {
+      "id": "vacation-hs_06-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_06/attack.ogg",
+      "sha256": "14939f8e0e64309438c435b2bf841902b17ad2f8fb61fa817f7bd1d13fc4b6c4"
+    },
+    {
+      "id": "vacation-hs_06-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_06/damage.ogg",
+      "sha256": "a3f8e1bd4fe3f4da621bd87a7dab3bb0f4da13fac77c4b6b9a0869c3a933c704"
+    },
+    {
+      "id": "vacation-hs_06-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_06/defeat.ogg",
+      "sha256": "c45f49c556908841df1e187da2c5f199f1ee6f89f684162d91b00f2ee15da8e6"
+    },
+    {
+      "id": "vacation-hs_06-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_06/defense.ogg",
+      "sha256": "03b97f839e4ed41c55399c795b588c03d5ddc6f85a476332a9dea3ab97c0ba82"
+    },
+    {
+      "id": "vacation-hs_06-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_06/skill.ogg",
+      "sha256": "8d758d5160c2e74441248aa21440e088c04dfae4a415c1ab350be89049194fd1"
+    },
+    {
+      "id": "vacation-hs_06-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_06/spawn.ogg",
+      "sha256": "df8d8f2beb594650f8b286a008d8f4ea6b581eccd821476537c5d3100014ec29"
+    },
+    {
+      "id": "vacation-hs_07-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_07/damage.ogg",
+      "sha256": "ad58663830d9bbffd864379252b9355da21f3963d623536561bcbcb1449033e3"
+    },
+    {
+      "id": "vacation-hs_07-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_07/defeat.ogg",
+      "sha256": "af7f97fb47da4af8459e15c9addfab71a03e41d212a7e98ca04e8619af2c2817"
+    },
+    {
+      "id": "vacation-hs_07-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_07/defense.ogg",
+      "sha256": "1144508c195bc1e4106a56e5eabbc7a59462ac8ade1641106331ec36167c064b"
+    },
+    {
+      "id": "vacation-hs_07-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_07/spawn.ogg",
+      "sha256": "a64ffbfc3f04884493eb149b1d8ba843f2cd978975a5206700f53fd7e5c6fc10"
+    },
+    {
+      "id": "vacation-hs_08-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_08/attack.ogg",
+      "sha256": "97c653df382e409eba64af44a3425f1656b7cbfb6d4b17ae736de911a15bf433"
+    },
+    {
+      "id": "vacation-hs_08-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_08/damage.ogg",
+      "sha256": "3a1e1d8a2023fcffa750fc43984c4dfdc76b05061fa3599673ea2cba6dbc0de1"
+    },
+    {
+      "id": "vacation-hs_08-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_08/defeat.ogg",
+      "sha256": "94a7f250f65f9058aac92152c4d9342d667cb13e63bcffa7dadd091ebe634a28"
+    },
+    {
+      "id": "vacation-hs_08-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_08/defense.ogg",
+      "sha256": "4d5206e37bf5ce673d5b8d696513e4aa52e1380e9dba1dad4f2330ede45a198e"
+    },
+    {
+      "id": "vacation-hs_08-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_08/skill.ogg",
+      "sha256": "9b34bcb01640a1846bde077ffb2692d3a5708955aff16fe82b736e79976934cb"
+    },
+    {
+      "id": "vacation-hs_08-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_08/spawn.ogg",
+      "sha256": "69a8cdaba182b7db10afd37bb3bce29aa63a90868f7a4de195139a3621aa96c2"
+    },
+    {
+      "id": "vacation-hs_09-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_09/attack.ogg",
+      "sha256": "b7cf0f9227916a1bf028aa753b06a3d8ec9c7d9e10bee09f8f1290d8f452748a"
+    },
+    {
+      "id": "vacation-hs_09-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_09/damage.ogg",
+      "sha256": "ff5e23065d9f98172cde70bd721efbad9d6da5661d09ae426e9cefbfe2012cef"
+    },
+    {
+      "id": "vacation-hs_09-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_09/defeat.ogg",
+      "sha256": "2f7b41444ae5734a54b036548d8377dd2eb9ccc0533e69063923c5c6f1d53876"
+    },
+    {
+      "id": "vacation-hs_09-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_09/defense.ogg",
+      "sha256": "bcf489f9e27a4fa8eed2f84cfd7c3fa89caa1f993da057c62176012f5c24d2f1"
+    },
+    {
+      "id": "vacation-hs_09-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_09/skill.ogg",
+      "sha256": "d3d624f0b846ef77e612d019cda500d9ec96f25ecc619498ede8774075f1301d"
+    },
+    {
+      "id": "vacation-hs_09-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_09/spawn.ogg",
+      "sha256": "93aaaa2ae2f6cf1a0aca78a2ccf63c58bb497f31c16a4dd2305c1ec5c4433137"
+    },
+    {
+      "id": "vacation-hs_10-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_10/attack.ogg",
+      "sha256": "12bec7a91bf39bbd88f3af24e256f6d5d2d677d07cfddfd9248b356cbc69894b"
+    },
+    {
+      "id": "vacation-hs_10-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_10/damage.ogg",
+      "sha256": "a15335e81e8f5d758afa28f053b8f5b7b3ef91a6de0f9fd9f9a7608a5e8da5ae"
+    },
+    {
+      "id": "vacation-hs_10-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_10/defeat.ogg",
+      "sha256": "6b70b75ee0049357d9623a797beb3f67e918aa4df6cff0b2f7b834ebe1209401"
+    },
+    {
+      "id": "vacation-hs_10-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_10/defense.ogg",
+      "sha256": "25d641d93ef2052c0271e5471f69e9f7d3c75d2add53e06ca3245036ec1ba088"
+    },
+    {
+      "id": "vacation-hs_10-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_10/skill.ogg",
+      "sha256": "0013b913c447c653b69cdfd50a338fe2cc5f5e020c0bb1f12268a724da9943d5"
+    },
+    {
+      "id": "vacation-hs_10-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_10/spawn.ogg",
+      "sha256": "8133112742f9ce990890e255fd49c5409048bbcef0195d6522ed5d5f142bc28a"
+    },
+    {
+      "id": "vacation-hs_11-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_11/attack.ogg",
+      "sha256": "09181b519f0c62741efc91aef3292f0f5e1256b98de2e127aa8fdc576844d663"
+    },
+    {
+      "id": "vacation-hs_11-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_11/damage.ogg",
+      "sha256": "0dd398463864d0210a8cea286907302b6f6c7ef19b474b7875fb190d6926d685"
+    },
+    {
+      "id": "vacation-hs_11-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_11/defeat.ogg",
+      "sha256": "eb3092f405bcf7a8de59b74eec0c5be0e7377afe8d374403a47e3bda63136a24"
+    },
+    {
+      "id": "vacation-hs_11-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_11/defense.ogg",
+      "sha256": "9f79ea45da0b8e0d8dc05a0c52ad1ac3ce488b2c2b7d9c88fddd2348c763cda8"
+    },
+    {
+      "id": "vacation-hs_11-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_11/spawn.ogg",
+      "sha256": "717d96361e48f67c3139fe5d9cce4d3fb5976ac3d987926b7c55a3e0f62eb300"
+    },
+    {
+      "id": "vacation-hs_12-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_12/attack.ogg",
+      "sha256": "0f365e21dcabee398cc7ea702b25a34ff5911c5007e7e310fea69d7be0ea0ac4"
+    },
+    {
+      "id": "vacation-hs_12-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_12/damage.ogg",
+      "sha256": "58a4b71dfc0b9cf046eeebc658fa856f5071541aadced13bf71fb3b17cf6cc8e"
+    },
+    {
+      "id": "vacation-hs_12-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_12/defeat.ogg",
+      "sha256": "508591392de59cc23c2a8e21c769f948728dc62f75ee0fa155f20e80468a1c63"
+    },
+    {
+      "id": "vacation-hs_12-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_12/defense.ogg",
+      "sha256": "cd0d2969ffe3c97120486b4ae8d5654543347ac68fe61f9cfc7548aa414135b2"
+    },
+    {
+      "id": "vacation-hs_12-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_12/skill.ogg",
+      "sha256": "3b7e6ce299649c6a1263e3a80f9fa7312edabc4778b90006be765ff36af1616c"
+    },
+    {
+      "id": "vacation-hs_12-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_12/spawn.ogg",
+      "sha256": "9ee35d7d0e7bebefd01b48c70ed5c9df923f1f59930b67b682d1e822df00bad0"
+    },
+    {
+      "id": "vacation-hs_13-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_13/attack.ogg",
+      "sha256": "4e7d2d0f325f6d61780d4c9ce02578b8d91ce361ea6e50c79556cba23819c45a"
+    },
+    {
+      "id": "vacation-hs_13-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_13/damage.ogg",
+      "sha256": "71a0449717ebd2be29ab2761d41c6233745660fdca57c493cdb07ab8e94d9a0d"
+    },
+    {
+      "id": "vacation-hs_13-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_13/defeat.ogg",
+      "sha256": "aebadb00158d6aea1a344d11aa8a55f94ac17777f0cc7cd0f2eea552f0ef89ac"
+    },
+    {
+      "id": "vacation-hs_13-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_13/defense.ogg",
+      "sha256": "62a774a02f60f802dfcd6177c3a3fc423d691069140f728f311c56dc4c59788f"
+    },
+    {
+      "id": "vacation-hs_13-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_13/skill.ogg",
+      "sha256": "34008527428fba1123c35b0a73ed9c9becf5014ab23d1a88a456b2c10ef8fff2"
+    },
+    {
+      "id": "vacation-hs_13-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_13/spawn.ogg",
+      "sha256": "e3c796b7d67709d312736a91129053e0943aec4583f48ae4a93a18165bba8a4b"
+    },
+    {
+      "id": "vacation-hs_14-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_14/damage.ogg",
+      "sha256": "0353d9a6d01fefa67f0b264f2b12bbb2cab8b687da64ccae0a2cf6def863ea38"
+    },
+    {
+      "id": "vacation-hs_14-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_14/defeat.ogg",
+      "sha256": "d7f521d1c0a11e80489923ee107feb7899f21955cf3bb6ed85260ba9dd525650"
+    },
+    {
+      "id": "vacation-hs_14-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_14/defense.ogg",
+      "sha256": "1a3bedfda9fc97e2eaa13d278905f7df651d8ea77a01eec735dc843bbef6b55d"
+    },
+    {
+      "id": "vacation-hs_14-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_14/skill.ogg",
+      "sha256": "e56152ccdfef5ece8112bd2df01f5895da725750628c6af9185da4acbe137e5b"
+    },
+    {
+      "id": "vacation-hs_14-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_14/spawn.ogg",
+      "sha256": "3d69ef6f6751181e5a6a551571e9588d1f1b29ac6a5c4072d54f85383ea512f0"
+    },
+    {
+      "id": "vacation-hs_15-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_15/attack.ogg",
+      "sha256": "44f6c16f1a157702a34a6ce87da7c770bc1f3ee351a53681490fbe1e874ba152"
+    },
+    {
+      "id": "vacation-hs_15-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_15/damage.ogg",
+      "sha256": "549c04e49adb435c757e34755c47c5da68136724cd126e1ca3ebb382bda75d67"
+    },
+    {
+      "id": "vacation-hs_15-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_15/defeat.ogg",
+      "sha256": "bb25aa7e3bd8123b37eba950f4486ef547b0b8144380eecc2ab662f5c7c57d4f"
+    },
+    {
+      "id": "vacation-hs_15-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_15/defense.ogg",
+      "sha256": "6dfc03785d126c9574314f8a2e468d7acc80b2c7b0d704341ae37cc4f97784bb"
+    },
+    {
+      "id": "vacation-hs_15-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_15/skill.ogg",
+      "sha256": "c66679e0a012889b3c74e15edf91482cd5d77da423ee455817de44d87fff1072"
+    },
+    {
+      "id": "vacation-hs_15-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_15/spawn.ogg",
+      "sha256": "4af8c0a0c553b7d6dc5cce7df3ef8fb4c1d0240b4590fab8dbdc3e1883982ccb"
+    },
+    {
+      "id": "vacation-hs_16-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_16/attack.ogg",
+      "sha256": "9b495b434884e973f8b22c9615de5d9e7a1ecf45b2acb31c6b70b6ab692d630a"
+    },
+    {
+      "id": "vacation-hs_16-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_16/damage.ogg",
+      "sha256": "31b135bcb3dbf34eb7b2f314b5e99a679d6f33bfea825cb50f01d1c93639afe0"
+    },
+    {
+      "id": "vacation-hs_16-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_16/defeat.ogg",
+      "sha256": "5737d2936f963938362e97c0f6f413e59f9994b125b14c61884e6bcd94b30c28"
+    },
+    {
+      "id": "vacation-hs_16-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_16/defense.ogg",
+      "sha256": "9cd901a9e1ccb94874560ba5f5f5869f545d836523f6cd8624190895a8c0c1e7"
+    },
+    {
+      "id": "vacation-hs_16-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_16/skill.ogg",
+      "sha256": "6f68638361a08c206e2241fabbc97a8ab17623469a0988cf4c485a693fed00ec"
+    },
+    {
+      "id": "vacation-hs_16-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_16/spawn.ogg",
+      "sha256": "8cfb8f3ed7e01f94455f01e80c28857de452b54a14dc6280ad1e7a243068ea48"
+    },
+    {
+      "id": "vacation-hs_17-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_17/attack.ogg",
+      "sha256": "98929efe0c194c6e8a8ff466ca293738eb1d7cb7c82267ef3a5a5d4338137140"
+    },
+    {
+      "id": "vacation-hs_17-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_17/damage.ogg",
+      "sha256": "4ce14ce884e8b434d30319fab8a3edacc1e83358e75e79ba3c98c385b64208d5"
+    },
+    {
+      "id": "vacation-hs_17-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_17/defeat.ogg",
+      "sha256": "bc8fdde2006e1a5a51102ae59c4ff72ef32d3a6fbc3e555b7e9e782b4a3406f3"
+    },
+    {
+      "id": "vacation-hs_17-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_17/defense.ogg",
+      "sha256": "157eec49259a04a6a1dc0364e04c38170140e2dbe86d8d254cb40e1fbb18a8ad"
+    },
+    {
+      "id": "vacation-hs_17-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_17/skill.ogg",
+      "sha256": "34d44ab7de8a45e2ad7542a10ec3870f8cff4dd444ecc6dceb07f7cab8f2359d"
+    },
+    {
+      "id": "vacation-hs_17-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_17/spawn.ogg",
+      "sha256": "94198d20d6ffbe5e872429510d51444020d6e4ef23e614fe5dcc5776c2745c43"
+    },
+    {
+      "id": "vacation-hs_18-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_18/attack.ogg",
+      "sha256": "c1acfdaef924c6b567fd1c0a757e91f8de8739f4b59c075855a0fd5818aadf89"
+    },
+    {
+      "id": "vacation-hs_18-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_18/damage.ogg",
+      "sha256": "71b18d5ef4428ed092444f4e708ed23233df0ce34bb5bf664ed54bbd07f7e699"
+    },
+    {
+      "id": "vacation-hs_18-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_18/defeat.ogg",
+      "sha256": "d56780b8e74217877929b355da99d9e70d86a06f0dd216d670af5e00bdcb641a"
+    },
+    {
+      "id": "vacation-hs_18-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_18/defense.ogg",
+      "sha256": "45688c94cbf27cd5be7be7f6fcc6057000dc2129741adf02bf5980fa2491e962"
+    },
+    {
+      "id": "vacation-hs_18-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_18/skill.ogg",
+      "sha256": "6dd47cc71436c7701ee685e7203086dd92462bc680d090ab3943b1736b29a0f9"
+    },
+    {
+      "id": "vacation-hs_18-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_18/spawn.ogg",
+      "sha256": "e9cc401523b9ea94a8e2e458793bc7a3e81e0d9545d32006c2d33991034482b1"
+    },
+    {
+      "id": "vacation-hs_19-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_19/attack.ogg",
+      "sha256": "a9941c81b9bcb5345cf3bf840bb2f942f7c3efd349ef803fa2a321dc316d5a85"
+    },
+    {
+      "id": "vacation-hs_19-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_19/damage.ogg",
+      "sha256": "68d04ac671a76756884282dfef0452fcdf5a5d8d8918738c5317b4f46e006cf1"
+    },
+    {
+      "id": "vacation-hs_19-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_19/defense.ogg",
+      "sha256": "6998e675c945f50fa782b13c397f458aaa49e347a3c81225e60a39563e173576"
+    },
+    {
+      "id": "vacation-hs_19-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_19/skill.ogg",
+      "sha256": "178d07aa75b0b8cfec439314c0c4d318a451d098555e4d12189267abc58d2bd8"
+    },
+    {
+      "id": "vacation-hs_19-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_19/spawn.ogg",
+      "sha256": "17d45f44e24672815b069a4d14842cc16226826e48925c9ce3c41adb218865c5"
+    },
+    {
+      "id": "vacation-hs_20-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_20/attack.ogg",
+      "sha256": "3d3763d257dfe555c8892d5c4919f641c239a82cd56a5e3dfc6da14436ed1ffe"
+    },
+    {
+      "id": "vacation-hs_20-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_20/damage.ogg",
+      "sha256": "86d07ec5ec12e138418497486cfaee9cbf46053dd3b4f4d03478450c772ffbfc"
+    },
+    {
+      "id": "vacation-hs_20-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_20/defeat.ogg",
+      "sha256": "91607622c1d6ebbcf96d29987834da4d4594fbce1aa16350b2e958115d92d65c"
+    },
+    {
+      "id": "vacation-hs_20-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_20/defense.ogg",
+      "sha256": "66442286ba14aa6751128ff14e47fd1872b7e28db9dafd633c2b25620f4336e3"
+    },
+    {
+      "id": "vacation-hs_20-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_20/skill.ogg",
+      "sha256": "197af51b76d0a59463b95ce6de5d4491f5ca368cdb6c89257abd1087facd643d"
+    },
+    {
+      "id": "vacation-hs_20-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_20/spawn.ogg",
+      "sha256": "f876bfc1f361a1e392109a0526f98e4cfd5e9ab338f9601bae073b252ddfb3df"
+    },
+    {
+      "id": "vacation-hs_21-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_21/attack.ogg",
+      "sha256": "f312c5a0ee8c7323076461aa0a118f29f7d2f8fbe9157913447e680dc2ee07d8"
+    },
+    {
+      "id": "vacation-hs_21-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_21/damage.ogg",
+      "sha256": "5e31eca510bc5a46281181d0acf69937b462d6c49555864b991edf6703b00afe"
+    },
+    {
+      "id": "vacation-hs_21-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_21/defeat.ogg",
+      "sha256": "e638be6fa73bd2c592adc3c88d4aa8261cd8eb27a27095068f87f089012c8f60"
+    },
+    {
+      "id": "vacation-hs_21-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_21/defense.ogg",
+      "sha256": "7236f29ccbb4498e0ceacb289dd7fd07bea2e767a03a9a2d2565443a86a170a7"
+    },
+    {
+      "id": "vacation-hs_21-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_21/skill.ogg",
+      "sha256": "c26ab6c78a60c421c953130c2d8104be58ab9cb08a6474c9d7f9501b7a538969"
+    },
+    {
+      "id": "vacation-hs_21-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_21/spawn.ogg",
+      "sha256": "135cf8a398f2c0ef436ead93bb13d48c846d5c56f8aa1dbfe2ca5a4ca593fe44"
+    },
+    {
+      "id": "vacation-hs_22-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_22/attack.ogg",
+      "sha256": "758baed5a6c8dee524fad61a698e85fc23322958efd40ae18ebd03649c787144"
+    },
+    {
+      "id": "vacation-hs_22-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_22/damage.ogg",
+      "sha256": "f6812ada18b51f1eec742d6ed42c72560f0a4eaf93cfeb2eeae01ae4dc918b17"
+    },
+    {
+      "id": "vacation-hs_22-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_22/defeat.ogg",
+      "sha256": "b265f709d9bf10ae92d1b5dd01140bf756de1bb7386b951f35fa62b60c4aa8a3"
+    },
+    {
+      "id": "vacation-hs_22-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_22/defense.ogg",
+      "sha256": "bcd350ba85b2501c495524cdd7acb003474bc3b23786a460a88c23f55284e179"
+    },
+    {
+      "id": "vacation-hs_22-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_22/skill.ogg",
+      "sha256": "bfb311eafca89fa0e447d8711ff59000067eae851c03e08344f12d609ed8643e"
+    },
+    {
+      "id": "vacation-hs_22-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_22/spawn.ogg",
+      "sha256": "940323b717479c1947ae03baa39cf01c85f08cecaacdd91fb58b9b2b96422126"
+    },
+    {
+      "id": "vacation-hs_23-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_23/damage.ogg",
+      "sha256": "c4a41e36856d3398522bbd6e81f97c741ecdc498605bbc94d00dd14f9cf57484"
+    },
+    {
+      "id": "vacation-hs_23-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_23/defeat.ogg",
+      "sha256": "a6f8809a480ae931aa9dfe4435b1dae267f8d64ac6da3e452d4e59926b5f3299"
+    },
+    {
+      "id": "vacation-hs_23-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_23/defense.ogg",
+      "sha256": "c9e35b09af74077f4ad569ec5acb23ceaaad8d586551f883f1cf1d53cdf5cc09"
+    },
+    {
+      "id": "vacation-hs_23-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_23/spawn.ogg",
+      "sha256": "1fcda327ad0cdfe937290b03521d2bc1e400353b189c698ce04ea1265dd7949d"
+    },
+    {
+      "id": "vacation-hs_24-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_24/attack.ogg",
+      "sha256": "86edbe0c777a0377ce914f9f7c2efc7fefbe8a81d175decc655b1620a5007340"
+    },
+    {
+      "id": "vacation-hs_24-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_24/damage.ogg",
+      "sha256": "17088cbeee4556bd549a8ffae8bd2a9f5901af561f117aedede398c226077675"
+    },
+    {
+      "id": "vacation-hs_24-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_24/defeat.ogg",
+      "sha256": "3a225202462afe6433b8c15ac4fe5020c579f3f7521e81b970aa6fcdfdc8a186"
+    },
+    {
+      "id": "vacation-hs_24-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_24/defense.ogg",
+      "sha256": "3917256b1bdd352a212968d8d12f2abd2d39433d14fa327e900314bf6be2d184"
+    },
+    {
+      "id": "vacation-hs_24-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_24/skill.ogg",
+      "sha256": "3cc03febca35202b071510128230ed04880d6aecf7789a62d14c6e628d3985bc"
+    },
+    {
+      "id": "vacation-hs_24-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_24/spawn.ogg",
+      "sha256": "338e4dc2031d5639486024bacf8735aa6603005254d146709042b04afcc96071"
+    },
+    {
+      "id": "vacation-hs_25-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_25/attack.ogg",
+      "sha256": "9e52813c3c3fb9e4f962a0e00180ac9a5556c1f1f94ea8c414568b30e8735b13"
+    },
+    {
+      "id": "vacation-hs_25-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_25/damage.ogg",
+      "sha256": "654aa9ef97a639ac8975abe65b1b2b518ab4108c2bb85ebc0647250dab4e6993"
+    },
+    {
+      "id": "vacation-hs_25-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_25/defeat.ogg",
+      "sha256": "8c0df1587cc0083a5f889ee62eefc6adc4469bcbee620d81fc391f2254c1b568"
+    },
+    {
+      "id": "vacation-hs_25-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_25/defense.ogg",
+      "sha256": "dfa271ab7bfbe3aaa50e0292cd553c48efaee834187c6d9d087d7bfd19015b09"
+    },
+    {
+      "id": "vacation-hs_25-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_25/skill.ogg",
+      "sha256": "049ad3bde2d56e1a8e7c81ed592dd792cc444b0e0d1fc34b5f892a5193758777"
+    },
+    {
+      "id": "vacation-hs_26-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_26/attack.ogg",
+      "sha256": "142dd3cec32e5547109e9aac53c285ff3f87d60c06777cfbb4971a8068ef4092"
+    },
+    {
+      "id": "vacation-hs_26-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_26/damage.ogg",
+      "sha256": "a2fd98d41bcb63d00f98e6b35b73ca8afbe061bc314bae225f0499820c5d72ea"
+    },
+    {
+      "id": "vacation-hs_26-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_26/defeat.ogg",
+      "sha256": "903539e5aafc2a3baea78f015d0f800fb1d4b5236f3322a6a5daf8e35116874d"
+    },
+    {
+      "id": "vacation-hs_26-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_26/defense.ogg",
+      "sha256": "9faa46e5e8a7ac727e55e6cfdef11a76e1aa07fcc7211451ae8ff12ea269e40d"
+    },
+    {
+      "id": "vacation-hs_26-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_26/skill.ogg",
+      "sha256": "54646709f4c63bc7b4f3977ca606704e5f1d900055df52e2dd2f30c27c17f996"
+    },
+    {
+      "id": "vacation-hs_26-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_26/spawn.ogg",
+      "sha256": "22975522ec4cfe060959ab5e21879d3e2ae529a19c6ef79283a429ae04b84681"
+    },
+    {
+      "id": "vacation-hs_28-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_28/damage.ogg",
+      "sha256": "ba03af53640a450e31fdae0fecbf5cc5a07a7550d3d9544d55422d569d931d8d"
+    },
+    {
+      "id": "vacation-hs_28-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_28/defeat.ogg",
+      "sha256": "3e8cb8e1836209b36bec6fd5126ac818e9910b4c55257a24e028f2355f7ecc47"
+    },
+    {
+      "id": "vacation-hs_28-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_28/defense.ogg",
+      "sha256": "5ffe77f3882d71ce349d00e74a2b3aa803ed6a288862e861e985cbc9ab444b04"
+    },
+    {
+      "id": "vacation-hs_28-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_28/skill.ogg",
+      "sha256": "f68d613e24a1d8600577b3ec00c75a737944005233b385d363dd6fc832e13723"
+    },
+    {
+      "id": "vacation-hs_28-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_28/spawn.ogg",
+      "sha256": "2a65e24de0d9f2637272b0e96015bdf273b8af8b7fd6c6f65ab961cc1ba99cc0"
+    },
+    {
+      "id": "vacation-hs_29-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_29/attack.ogg",
+      "sha256": "b5d08fd993c050f0c9b456eb0f3f86cb2bd4c074509eefbe696733cdf7d49136"
+    },
+    {
+      "id": "vacation-hs_29-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_29/damage.ogg",
+      "sha256": "0d505132a289772324294ada4f3d88d7648653af4ad0366d0464486b1842d82e"
+    },
+    {
+      "id": "vacation-hs_29-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_29/defeat.ogg",
+      "sha256": "ec6117e017eed9a2e45e76d3cc3bba406d7e823b0e78d01dd443a0a910a6991a"
+    },
+    {
+      "id": "vacation-hs_29-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_29/defense.ogg",
+      "sha256": "cd041767433f4b4605defa7fa75d81e0060e04090982f2ff367b2211424a7951"
+    },
+    {
+      "id": "vacation-hs_29-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_29/skill.ogg",
+      "sha256": "9e6a1080f469f3d4cb7289486460b7d16b8abe0764ea59728b8dbbff72a1950a"
+    },
+    {
+      "id": "vacation-hs_29-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_29/spawn.ogg",
+      "sha256": "f5acf05596728fe192b8b22a83470728ea96f02cf9e3fb95634dca055ccd47a7"
+    },
+    {
+      "id": "vacation-hs_30-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_30/attack.ogg",
+      "sha256": "39484bcfbf897cc77047be4f8d6c2d6f1fc9abf1e2efe7d24b229e6577f0c09a"
+    },
+    {
+      "id": "vacation-hs_30-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_30/damage.ogg",
+      "sha256": "8ea6da22c10e1b9b34aae7b2e9f7161f1089946b3868b93471be5b8cacfc8bcb"
+    },
+    {
+      "id": "vacation-hs_30-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_30/defeat.ogg",
+      "sha256": "cbc8f02094065776e23f9dc556c379b5cad292d53edbae7cd4318373a35b3a12"
+    },
+    {
+      "id": "vacation-hs_30-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_30/defense.ogg",
+      "sha256": "ed2b8c2f5480ecb914e8edecdee66ee169a9e11e98a89332ca7fc7b1800e832a"
+    },
+    {
+      "id": "vacation-hs_30-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_30/spawn.ogg",
+      "sha256": "0c8c688612446783bbc4390c1406e10f14f9ca2e0454caebc51eb4ecf5f608a8"
+    },
+    {
+      "id": "vacation-hs_31-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_31/attack.ogg",
+      "sha256": "d61d4da29ce828d64a131467eb14c3998bafa9257d5217fcfcc6962ddc455a0c"
+    },
+    {
+      "id": "vacation-hs_31-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_31/damage.ogg",
+      "sha256": "d42ed850859c6be258b6abc4337e1a04c169cb5e5e4f1b04efe3fd997fc0909a"
+    },
+    {
+      "id": "vacation-hs_31-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_31/defeat.ogg",
+      "sha256": "d45dfd104098456823e10552d767ab339495fab190375fed28f7cf8113f19fb5"
+    },
+    {
+      "id": "vacation-hs_31-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_31/defense.ogg",
+      "sha256": "11f07171cbe33b1d58b1f71c575e8095587a3c85db17ba2ddc11c4bb48b84564"
+    },
+    {
+      "id": "vacation-hs_31-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_31/skill.ogg",
+      "sha256": "0891fe0f8d863205be12b83d5fb8e5c99b3e7caced55051bad154a4d815d7fc2"
+    },
+    {
+      "id": "vacation-hs_32-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_32/attack.ogg",
+      "sha256": "675f2b4768a3b0c89ba36786a6f9b1a86d15f8677d140bf3828a32c890028203"
+    },
+    {
+      "id": "vacation-hs_32-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_32/damage.ogg",
+      "sha256": "f46c8a7bcf5f9f168a8484bd7df46a5872b9be1b4564f08c8e57ff70c41c5e38"
+    },
+    {
+      "id": "vacation-hs_32-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_32/defeat.ogg",
+      "sha256": "2bf26975b4c8a5f6a12c37d50bebfee8580e59601dc08d6af644e04b5c71a50c"
+    },
+    {
+      "id": "vacation-hs_32-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_32/defense.ogg",
+      "sha256": "61950c25fa45092809ef2e75af89a15860cd6b1ca388c8f70229e0b9286b509f"
+    },
+    {
+      "id": "vacation-hs_32-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_32/spawn.ogg",
+      "sha256": "444c0c526eba7dc81956d2588b1c789e0c8fa016b20c69084ea4400959bcc5ce"
+    },
+    {
+      "id": "vacation-hs_33-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_33/attack.ogg",
+      "sha256": "60b9a95f54c1ba070875010a47d30706545b16b5488c6bca5294840d2afd0e35"
+    },
+    {
+      "id": "vacation-hs_33-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_33/damage.ogg",
+      "sha256": "ee8ecd5f49f647fce34fc11069f799b9224b98abb9006a7965e34437a8dff201"
+    },
+    {
+      "id": "vacation-hs_33-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_33/defeat.ogg",
+      "sha256": "7c982ff5f7f12419573aee7bd49d625653567a21b3de77dd852026aa5c09416e"
+    },
+    {
+      "id": "vacation-hs_33-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_33/defense.ogg",
+      "sha256": "4c3dae002aa4a74baab29664f6ebc556d8afb2cb04d54f38533aca81d61e11b9"
+    },
+    {
+      "id": "vacation-hs_33-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_33/skill.ogg",
+      "sha256": "26aaf8121db0e006d49fa7819f319b9b8dfde52a9b5b8c182bcbe8b2dc2d97f3"
+    },
+    {
+      "id": "vacation-hs_33-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_33/spawn.ogg",
+      "sha256": "b0f0442d9a920003029afdb5e45b5a9850671a207f91542d2169f1cb882565e5"
+    },
+    {
+      "id": "vacation-hs_34-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_34/damage.ogg",
+      "sha256": "7ffe0a33470354ba40e7b79499c03aef5c1b7f27b964612cc91da9895cf67acc"
+    },
+    {
+      "id": "vacation-hs_34-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_34/defeat.ogg",
+      "sha256": "795debd5f0ecd23ca9ae5539fc0ef8fedf3d0a121b88376eb7fce2d0c365bc36"
+    },
+    {
+      "id": "vacation-hs_34-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_34/defense.ogg",
+      "sha256": "d1d65e8121a828ce1ff8ff653ec408c3aa429fa44c02d540700b6794c44a8989"
+    },
+    {
+      "id": "vacation-hs_34-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_34/spawn.ogg",
+      "sha256": "56d2e46801ebb02944bd215ce3cf272c6ee03c64f7cf700d2a803cce3d5facae"
+    },
+    {
+      "id": "vacation-hs_35-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_35/attack.ogg",
+      "sha256": "e099b37c95286ef4459b046ac8f8ce9f774385d4d6cd38c7fe289728e3a90198"
+    },
+    {
+      "id": "vacation-hs_35-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_35/damage.ogg",
+      "sha256": "e76ea3a3d1896af366e8f491c146142048006bcff7f9a68c3823535b06b9a788"
+    },
+    {
+      "id": "vacation-hs_35-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_35/defeat.ogg",
+      "sha256": "75180977734e7ea5ff37a69036512cc16ab8cf4d36255fe62e7f76a48ba90efc"
+    },
+    {
+      "id": "vacation-hs_35-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_35/skill.ogg",
+      "sha256": "392a17db60cd695172091d86fe03c7c07253e4418fa9f0c50bafce67d0b30fdc"
+    },
+    {
+      "id": "vacation-hs_35-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_35/spawn.ogg",
+      "sha256": "c6ce3c9878b48c2466123bdcf256b75482f97665554f70907ddfe9a58b0b0751"
+    },
+    {
+      "id": "vacation-hs_37-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_37/attack.ogg",
+      "sha256": "be599409fa8d8e59bc8c52e48247aa673c36fc246bdd54d1c63895806fea6336"
+    },
+    {
+      "id": "vacation-hs_37-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_37/damage.ogg",
+      "sha256": "eeb8bd8d1667a9d9c22ca8b6e5cc9be751559d5cde999b17a1724dcab384b0a7"
+    },
+    {
+      "id": "vacation-hs_37-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_37/defeat.ogg",
+      "sha256": "716873246a65efeb0a4085a7a2a0284d51037e33cde15f521096e757feb20d8d"
+    },
+    {
+      "id": "vacation-hs_37-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_37/defense.ogg",
+      "sha256": "4abc1d0b4a8addb06671df5592d7efb21df336b7012e1eb0ba99efff358cf469"
+    },
+    {
+      "id": "vacation-hs_37-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_37/skill.ogg",
+      "sha256": "a889e07c03383e85714cc5a510a02e66d2e884ffb23c98f2d7308484d623e762"
+    },
+    {
+      "id": "vacation-hs_38-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_38/attack.ogg",
+      "sha256": "10f766307602520382d92a7fcf438ea96480c6a097f2ee9f7d47ab5ec85e67f7"
+    },
+    {
+      "id": "vacation-hs_38-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_38/damage.ogg",
+      "sha256": "1ef7de78d71b9b22c129f9aa5f6738b4ce3e4e126978453a20ad51bc58e161f3"
+    },
+    {
+      "id": "vacation-hs_38-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_38/defeat.ogg",
+      "sha256": "798d523f62ea5e5b238070528b1d44712704ad8bb5a7d7f59c69d6a198e23209"
+    },
+    {
+      "id": "vacation-hs_38-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_38/defense.ogg",
+      "sha256": "a2b07ed8da859618a936f2885167af35861433e9f30abf7b34ae9612b255c3a5"
+    },
+    {
+      "id": "vacation-hs_40-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_40/attack.ogg",
+      "sha256": "4fa45b4169bbbedc5a3c100d9a89f44d2c2b8e16c98575d7ea32547a6f844091"
+    },
+    {
+      "id": "vacation-hs_40-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_40/defeat.ogg",
+      "sha256": "211e8be7753186847cb950fa488eb77c50140fb4d68bf2893f668caa35096c2e"
+    },
+    {
+      "id": "vacation-hs_40-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_40/defense.ogg",
+      "sha256": "407211d21d3ddd8c346c60dbe932f7daf8e5571fe0239aee871fb9007d4f61b2"
+    },
+    {
+      "id": "vacation-hs_40-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_40/skill.ogg",
+      "sha256": "b39053773366b04aed4b03c3016331bb5dee74e5279581fe88e9ab0334c25a93"
+    },
+    {
+      "id": "vacation-hs_40-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_40/spawn.ogg",
+      "sha256": "7c0c408f74dc7e2df398b0ff67ca806a0cb9b8b42a230feec9bc07457d18551a"
+    },
+    {
+      "id": "vacation-hs_41-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_41/attack.ogg",
+      "sha256": "02dc3e6444f702fd41efd34f67afbe7cc8d59929422624c4d380f0d31cc3523b"
+    },
+    {
+      "id": "vacation-hs_41-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_41/damage.ogg",
+      "sha256": "ea8948e799b037c4828d5d5f630e3629f73bf6ecf62395a7c0cf244f4c2c1289"
+    },
+    {
+      "id": "vacation-hs_41-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_41/defeat.ogg",
+      "sha256": "5434930038f5bce2f49e4b93745c6d76a535c527b23aefd8b129f76c42eb4cee"
+    },
+    {
+      "id": "vacation-hs_41-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_41/defense.ogg",
+      "sha256": "93864c6c6c2cdc1ed75ad3d6aed3138dc894c738390e7ff90c2ddfbef67a0137"
+    },
+    {
+      "id": "vacation-hs_41-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_41/skill.ogg",
+      "sha256": "b6fb688d3745fa2fd40bea3c4908c229ead1e14e6591063fe2a81705c69dd607"
+    },
+    {
+      "id": "vacation-hs_41-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_41/spawn.ogg",
+      "sha256": "70cfb2c4243286a60384cfd7d3ccc11b78de1f8e0b4a43134e360bdfb5950e9b"
+    },
+    {
+      "id": "vacation-hs_42-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_42/attack.ogg",
+      "sha256": "5ff9a5ab2d81f7eb1d45318c8d230603b32295fc6c34d2d94f872207c0b816cb"
+    },
+    {
+      "id": "vacation-hs_42-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_42/damage.ogg",
+      "sha256": "44232be3fbf761e4fead0f7a6633b1c5f48d1e3c46a135fa440980fc9fcabaec"
+    },
+    {
+      "id": "vacation-hs_42-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_42/defeat.ogg",
+      "sha256": "52c6749b7e0632f93cc11fbee4add0baefc4f946f3ed714ffb77288355b21d84"
+    },
+    {
+      "id": "vacation-hs_42-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_42/defense.ogg",
+      "sha256": "53854a5313d215133e5bff797817e17cb8b0b5f82a60ea07e08ea044b8ae3a21"
+    },
+    {
+      "id": "vacation-hs_42-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_42/skill.ogg",
+      "sha256": "03ab2ac311062aea5038f31b6026f27e3b554221d29d826ceeea34560332df62"
+    },
+    {
+      "id": "vacation-hs_42-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_42/spawn.ogg",
+      "sha256": "28f4ebf829845d6a7c6f9266ae1c6b17403b3711a26728fd295bb115f04778a5"
+    },
+    {
+      "id": "vacation-hs_45-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/attack.ogg",
+      "sha256": "0e9aa8f6abe555b6501159894a248431e12631a85cb7ad7ab7dfdac8dc156ddc"
+    },
+    {
+      "id": "vacation-hs_45-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/damage.ogg",
+      "sha256": "604da4752b0df0bf54d02c6aaf536322ac093a647a8e41e8122e35dcda7b6b5b"
+    },
+    {
+      "id": "vacation-hs_45-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/defeat.ogg",
+      "sha256": "004298087ef65da69ca2aee44dbf9323197848469bde3661ff094930ba9c8e6b"
+    },
+    {
+      "id": "vacation-hs_45-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/defense.ogg",
+      "sha256": "fd87dafe7fdce3d97604984546b541c19c384d19c261d6bbb1894bb0663f4f33"
+    },
+    {
+      "id": "vacation-hs_45-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_45/spawn.ogg",
+      "sha256": "624b72c9a1b2213de61f08c4be3f60626cf334706d785517296154dfbc7c4b91"
+    },
+    {
+      "id": "vacation-hs_46-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/damage.ogg",
+      "sha256": "a4462aecd167b0010ffa1d6f13642576e868273b03d4034ed22f13f025bbb02e"
+    },
+    {
+      "id": "vacation-hs_46-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/defeat.ogg",
+      "sha256": "60f41d1144ceef9729ec766588647ebe816c9d1465a05383b20e9c9034353c7e"
+    },
+    {
+      "id": "vacation-hs_46-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/defense.ogg",
+      "sha256": "2ac492ae1f4b49e038063ee6cb87ea6e6973315013ab3465d9dc4a404abc6519"
+    },
+    {
+      "id": "vacation-hs_46-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_46/spawn.ogg",
+      "sha256": "fe39baefbd2038ad3d126cb803bc61f628c6e9c049cc881e25a8fc2faf8142c0"
+    },
+    {
+      "id": "vacation-hs_47-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_47/attack.ogg",
+      "sha256": "d64c4ce30054d176428ede7ecc6aaa84b7320c19c7620a3ee6572a92892be66a"
+    },
+    {
+      "id": "vacation-hs_47-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_47/damage.ogg",
+      "sha256": "bba96e3f9df5ca728c649855677a3ff30720f7982084de9d48af4b64fcb1241b"
+    },
+    {
+      "id": "vacation-hs_47-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_47/defeat.ogg",
+      "sha256": "618e56ed1b448c09c879c1be36ba7e48b17ced8378131c8f85ef7c8241b48d63"
+    },
+    {
+      "id": "vacation-hs_47-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_47/spawn.ogg",
+      "sha256": "79726b3e3d80ec38153f2e42f98e31751b3fab9d1e05aa785df4acae535ecb35"
+    },
+    {
+      "id": "vacation-hs_48-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/damage.ogg",
+      "sha256": "c88824fda70da6fd70b06291b5bbf7a0597342967cf2d05311eacc5afcb34f58"
+    },
+    {
+      "id": "vacation-hs_48-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/defeat.ogg",
+      "sha256": "bd1b2de3ebabdab23dabe1881eb8e824546fcab8b7f48883ada04c3939a48465"
+    },
+    {
+      "id": "vacation-hs_48-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/defense.ogg",
+      "sha256": "f4975e5a9b333934c09f12d9e7a9086defe3119fa8e968266aeb78d77d38f23d"
+    },
+    {
+      "id": "vacation-hs_48-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/skill.ogg",
+      "sha256": "aa9a6b53189fb44b254ada72d4020bc996126903a060b331ef069d268f87f537"
+    },
+    {
+      "id": "vacation-hs_48-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_48/spawn.ogg",
+      "sha256": "34c76b69099c22deaf343b58e51f62710d987e86feb50f57bf0d4b57e306957c"
+    },
+    {
+      "id": "vacation-hs_49-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/attack.ogg",
+      "sha256": "35ce5700b0eaae6bb7cfff457772399a0674e14d395934dcfa22cb6130959c96"
+    },
+    {
+      "id": "vacation-hs_49-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/damage.ogg",
+      "sha256": "f2463b7ee911dc050793e10dc398d75ca1691462d06cef3279fb2e2885753be1"
+    },
+    {
+      "id": "vacation-hs_49-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/defeat.ogg",
+      "sha256": "4f3f5f373286b7ff96c2935a05d1f27ad5ea5347f1233030c96226e50f4a1b1c"
+    },
+    {
+      "id": "vacation-hs_49-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/defense.ogg",
+      "sha256": "9026c649198238088efb3506a6a79f3bc49b25552833a69e91049ca42880083a"
+    },
+    {
+      "id": "vacation-hs_49-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/skill.ogg",
+      "sha256": "c9f57e22ed85f6562880c51f1181d1216d4e1d4c93bd1b5a9229611bac0b1540"
+    },
+    {
+      "id": "vacation-hs_49-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_49/spawn.ogg",
+      "sha256": "c4b134890050fa6fafb5fe21383b8e6d2ff864da8ce8c1ca13a7f9b1ae54dd54"
+    },
+    {
+      "id": "vacation-hs_50-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_50/attack.ogg",
+      "sha256": "383c86c5971c3fa25980acb0bc4efedf968461914bc9d7194f895b562d5c72de"
+    },
+    {
+      "id": "vacation-hs_50-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_50/damage.ogg",
+      "sha256": "03b906a9c394fefa6d04a9639bd38ca688b57119bdc97989dee5570ba4ffdcce"
+    },
+    {
+      "id": "vacation-hs_50-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_50/defeat.ogg",
+      "sha256": "d1dd61151a582f333849c3d92b6b75830e349d7dfb109827471bb42e83022f1c"
+    },
+    {
+      "id": "vacation-hs_50-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_50/defense.ogg",
+      "sha256": "753397f237623a994fd1cacbca5767c5d4e5f8b845d20eb5260362c2ac4fa4ed"
+    },
+    {
+      "id": "vacation-hs_50-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_50/skill.ogg",
+      "sha256": "0de5ca096713b2c86e1ef358743f10ba21b07bd1fac2a04054197624743c7922"
+    },
+    {
+      "id": "vacation-hs_50-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_50/spawn.ogg",
+      "sha256": "30dd1fd943838bcfff6971b106730c89f520cef37c18f21ba468357feb878be1"
+    },
+    {
+      "id": "vacation-hs_51-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_51/attack.ogg",
+      "sha256": "7e7ba5cb4ec8b87150cebbb42b0db2a5c7d9494d9b68e844adf50002e9775192"
+    },
+    {
+      "id": "vacation-hs_51-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_51/damage.ogg",
+      "sha256": "556c1da1c32ddc805e8726bd4c0a6cc5812b16119f2dba44d68b6e5594e3be4e"
+    },
+    {
+      "id": "vacation-hs_51-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_51/defeat.ogg",
+      "sha256": "e5f4ef2db45c4a968529e31c86555937d89b0fcb7b154e63c00b6536cb1423db"
+    },
+    {
+      "id": "vacation-hs_51-skill",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_51/skill.ogg",
+      "sha256": "c8b7730a46106dd33dd1fa3490ce4c173cd1fbc8f6b6a1997997c8002b61190a"
+    },
+    {
+      "id": "vacation-hs_51-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_51/spawn.ogg",
+      "sha256": "b6dee2fe244afa9e47b0fbed73b3e005c1b796231e21db840e003b1a938aedec"
+    },
+    {
+      "id": "vacation-hs_52-attack",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_52/attack.ogg",
+      "sha256": "125a7fb87bb12353edccd413a252098d10aea213e7a277911f446a774dad0be4"
+    },
+    {
+      "id": "vacation-hs_52-damage",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_52/damage.ogg",
+      "sha256": "d9cd23811f3d4e789713b35ca2e02db76fc384f2b827bb52d330357756d3d01b"
+    },
+    {
+      "id": "vacation-hs_52-defeat",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_52/defeat.ogg",
+      "sha256": "be0aa34141ee30661455449ec5addd210fa2f0b2183ecee4a04c2089bc2fae65"
+    },
+    {
+      "id": "vacation-hs_52-defense",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_52/defense.ogg",
+      "sha256": "82fb929a5e9dc81652f141978149ef5673ea8d86e0fdc84a62cb79b02cbc8e77"
+    },
+    {
+      "id": "vacation-hs_52-spawn",
+      "path": "public/sfx/enemy-voices-vacation/high-school/hs_52/spawn.ogg",
+      "sha256": "d50cd87751b9763f8b84f3d54c37ff2c7b7c71c37fc6ab57033d3c2aefffe917"
+    },
+    {
+      "id": "vacation-mg_00-attack",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_00/attack.ogg",
+      "sha256": "d3633a6af82202bca9adbc05d432c6fcbc0e9a4faf48cf3134e28e0e2355553b"
+    },
+    {
+      "id": "vacation-mg_00-damage",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_00/damage.ogg",
+      "sha256": "333802aa54ffc64b703f8c89fb34e3b4e045242e827201ce1fc9e76c6ae417c7"
+    },
+    {
+      "id": "vacation-mg_00-defeat",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_00/defeat.ogg",
+      "sha256": "b7c683a6f8cbbbd73099d6e743a74544c73d7080f2954c07b4c91cd7babe9152"
+    },
+    {
+      "id": "vacation-mg_00-defense",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_00/defense.ogg",
+      "sha256": "b21202508cd402cd057a41e2249d17c21e851b6921ad7ffda5f63545ce6d51ca"
+    },
+    {
+      "id": "vacation-mg_00-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_00/spawn.ogg",
+      "sha256": "a9e3e5423a6673be597aeee85d6de132019ffcf1e099ba25cd3902a539f299b3"
+    },
+    {
+      "id": "vacation-mg_02-damage",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_02/damage.ogg",
+      "sha256": "d873216dab24c10cbbc0a5670e4a31cff5b19dd8ec3d1f9d5a7307c4fd55faed"
+    },
+    {
+      "id": "vacation-mg_02-defense",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_02/defense.ogg",
+      "sha256": "e5a14f5ba7fac6ec7ccaeaf687a81671ecb7a26a426fdd46d94d7af25dc0d012"
+    },
+    {
+      "id": "vacation-mg_02-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_02/spawn.ogg",
+      "sha256": "832d6e6f04c687d569b0eb42ba24bf0c632290d6b99a7d7d700d8ede62d68f78"
+    },
+    {
+      "id": "vacation-mg_03-attack",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_03/attack.ogg",
+      "sha256": "fc18b4aff7bd888cfaad6e4d6b82cb45ade9cdf51b30850cf8e756b4d6a19c83"
+    },
+    {
+      "id": "vacation-mg_03-damage",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_03/damage.ogg",
+      "sha256": "17835e72fcc2fa5a0a74089e046918f0f1b2f1b8bf98e26a8fb729aa73d7641d"
+    },
+    {
+      "id": "vacation-mg_03-defeat",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_03/defeat.ogg",
+      "sha256": "d1efa08de723e3400d00a71aed57aab1b9ae67e2e3d7d611f9097b3c7776f5a0"
+    },
+    {
+      "id": "vacation-mg_03-defense",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_03/defense.ogg",
+      "sha256": "3d3319d20cf30063d4c05a03415459a0f71b54c672b8cc55daf8ef6830d3ff47"
+    },
+    {
+      "id": "vacation-mg_03-skill",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_03/skill.ogg",
+      "sha256": "23d9ea274c457c67a737588ea9e6b1b288b4e7559828c3a541c2a8f6742f8f3b"
+    },
+    {
+      "id": "vacation-mg_03-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_03/spawn.ogg",
+      "sha256": "4ab2675097fc38272085fa5b9ec57e8c5ea65034c8421b796ca704843a5de385"
+    },
+    {
+      "id": "vacation-mg_04-attack",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_04/attack.ogg",
+      "sha256": "336c1df46e69f93e545456333aca2c4b9807851fa133c0a4f937a12fe4d805e5"
+    },
+    {
+      "id": "vacation-mg_04-damage",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_04/damage.ogg",
+      "sha256": "8a541f3a58e2567248a3eee9386cf890129429a04007f762fca230bb7e43ca29"
+    },
+    {
+      "id": "vacation-mg_04-defeat",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_04/defeat.ogg",
+      "sha256": "5f3fdb1afb85986ccae09bb9f82145c4b3fb65480a14892ce63fceb3ade646f7"
+    },
+    {
+      "id": "vacation-mg_04-defense",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_04/defense.ogg",
+      "sha256": "64028c33ddf064e3717aded21fede02c66c3c702280d15dbf75dd18396676d8d"
+    },
+    {
+      "id": "vacation-mg_04-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_04/spawn.ogg",
+      "sha256": "0b56f8af550809d1b3e9ac9af8d003e25496d544f976846561edc348a287efb2"
+    },
+    {
+      "id": "vacation-mg_06-damage",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/damage.ogg",
+      "sha256": "c0fda98466286b4527761a127125d88865480291e780510cdbc5fb82a2e528a4"
+    },
+    {
+      "id": "vacation-mg_06-defeat",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/defeat.ogg",
+      "sha256": "adf0b91683e676ae21d0f9abbb2f06a53681ea136fa0a14ef424096eacdddbf3"
+    },
+    {
+      "id": "vacation-mg_06-defense",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/defense.ogg",
+      "sha256": "b977101f1f97bbe3899f8f829f4b5ffc5b633392ae48783a77679570a0298234"
+    },
+    {
+      "id": "vacation-mg_06-skill",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/skill.ogg",
+      "sha256": "bfbcd32c0a3aab8668c4863db2ee8eafa8a3868b25fec9c84df1da5ea5ade6d0"
+    },
+    {
+      "id": "vacation-mg_06-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_06/spawn.ogg",
+      "sha256": "df4dbb2f74a380e00044b22825d95ba095a87654c7e43c3a157cbb0cc47f48c9"
+    },
+    {
+      "id": "vacation-mg_08-attack",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/attack.ogg",
+      "sha256": "e417f3588537c8174dd6cae81515db0da8da6ec68ec3e2781fd133a1ceed99de"
+    },
+    {
+      "id": "vacation-mg_08-damage",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/damage.ogg",
+      "sha256": "1c791556dfe5d49c5572b970ff41b84786a5e8cb6b91b27d2356d528ad883669"
+    },
+    {
+      "id": "vacation-mg_08-defeat",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/defeat.ogg",
+      "sha256": "9df76b90515417d7c29df41b51fbed333a2cfaa8e6826f8becaa197c943b536d"
+    },
+    {
+      "id": "vacation-mg_08-defense",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/defense.ogg",
+      "sha256": "26f48bcb3f1b10fbbaa9c07be033a923e2c36021e77c75177a237add65ea0f22"
+    },
+    {
+      "id": "vacation-mg_08-skill",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/skill.ogg",
+      "sha256": "23a06746327971c243d61544533cfa07e0c9c682983d7e798c7e4314d1c44aaf"
+    },
+    {
+      "id": "vacation-mg_08-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_08/spawn.ogg",
+      "sha256": "6f5aabdbf29b52bdf2e6f80288bde3ac3c724e71c592188701b149cea19ce7d1"
+    },
+    {
+      "id": "vacation-mg_09-attack",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_09/attack.ogg",
+      "sha256": "5229606eff8127cdf2eb48d7484dec4067bcc4bad204a998bf796fb707035744"
+    },
+    {
+      "id": "vacation-mg_09-defeat",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_09/defeat.ogg",
+      "sha256": "1d57421c1c900bf383773b2d3f6cae0ac0e951ef28d9f431665e3f5991b87a35"
+    },
+    {
+      "id": "vacation-mg_09-skill",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_09/skill.ogg",
+      "sha256": "884fcf15e6a45478f77b559eae8728f081bab07a809e38139c1001ea51926c6f"
+    },
+    {
+      "id": "vacation-mg_09-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_09/spawn.ogg",
+      "sha256": "d16d1935031e64a9d5a6b6ac1c1fa0f2ac18fc26ee5035e87d57860ca2f0ecee"
+    },
+    {
+      "id": "vacation-mg_10-attack",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_10/attack.ogg",
+      "sha256": "d175942e1ec3e71e9176421c251dbdaa7c1f959ff256180cf6e61cca3d66e425"
+    },
+    {
+      "id": "vacation-mg_10-defeat",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_10/defeat.ogg",
+      "sha256": "f1b3774ffccb265095d9269f68d3a89b17a26567550a1c97e28172fbf24d7553"
+    },
+    {
+      "id": "vacation-mg_10-defense",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_10/defense.ogg",
+      "sha256": "a167041eafced54e7f97b9d3429e2032dea19f3f8d6afd57d110e41aa374462e"
+    },
+    {
+      "id": "vacation-mg_10-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_10/spawn.ogg",
+      "sha256": "5ee2aeb60fcf2b58c7b65f935a695b88f3da3bef61f8f62adb2f4a18abc68506"
+    },
+    {
+      "id": "vacation-mg_12-attack",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/attack.ogg",
+      "sha256": "c4beb75d1ad23767886eace3d091f9a822e3471ce842db7b1274cf5acaec1a2b"
+    },
+    {
+      "id": "vacation-mg_12-damage",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/damage.ogg",
+      "sha256": "91615440082e65cc9ada38b473906ac20d2220b57a1a99f3e099d4d2e73c74e5"
+    },
+    {
+      "id": "vacation-mg_12-defeat",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/defeat.ogg",
+      "sha256": "392514dff840f8571529fc035759878be4ec17d2d66f31db2c8550369f707243"
+    },
+    {
+      "id": "vacation-mg_12-defense",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/defense.ogg",
+      "sha256": "97a694b67a8e5d950ee5cc768685dc12e7ad51c2c55b26b126d2cdea77da83bf"
+    },
+    {
+      "id": "vacation-mg_12-skill",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/skill.ogg",
+      "sha256": "26bd9badecdb20bcaabb534d501a76436733cfd2602ad6cf547b6bcea3dfa074"
+    },
+    {
+      "id": "vacation-mg_12-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_12/spawn.ogg",
+      "sha256": "75cc4875ced0c2e7a092460480933188af3607a62e95107281a4aaa56318b1e2"
+    },
+    {
+      "id": "vacation-mg_13-damage",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_13/damage.ogg",
+      "sha256": "f964e207866ea310cd705e2d135aa3a67c687664093591cbbfc309f727158780"
+    },
+    {
+      "id": "vacation-mg_13-defeat",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_13/defeat.ogg",
+      "sha256": "b9eddbdfd1cd39f864707b73a16f89c0482b9fb1fbbfef945372338da8723946"
+    },
+    {
+      "id": "vacation-mg_13-defense",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_13/defense.ogg",
+      "sha256": "72fcf6e0ee69229be6f61ac45d68033c2352a864ba97c969e22f7fda08f4c645"
+    },
+    {
+      "id": "vacation-mg_15-damage",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_15/damage.ogg",
+      "sha256": "401156e6a566a975232844c40626144c5b4e0e3afc2ca304754cfb6a0c5450bf"
+    },
+    {
+      "id": "vacation-mg_15-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_15/spawn.ogg",
+      "sha256": "6b70a0f890b3e35984f47c2b6f5e4d16578f5d0a0357c55b0018aa7bd8a3ee9f"
+    },
+    {
+      "id": "vacation-mg_16-defeat",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_16/defeat.ogg",
+      "sha256": "cd200d5a6ccaf9414160bb55959d0c9b99992bcca43afbb577a10ef91922ab65"
+    },
+    {
+      "id": "vacation-mg_16-defense",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_16/defense.ogg",
+      "sha256": "306234fd5d45b84dee4b0db413fd127f27afbb6871132f8fa77e76f1f4cef931"
+    },
+    {
+      "id": "vacation-mg_16-skill",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_16/skill.ogg",
+      "sha256": "7598ea7d2676d2e49a0e3347cb49a3090f1cf773b89a125c76dd4faf98d18195"
+    },
+    {
+      "id": "vacation-mg_16-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_16/spawn.ogg",
+      "sha256": "074d6b0f59f87509c5dbb187fdecbbf61aad5591dfcebb77e472eaa60dd9ec60"
+    },
+    {
+      "id": "vacation-mg_17-attack",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_17/attack.ogg",
+      "sha256": "fe29e3ae7dfe8ab89e4f3b2ca2ed0e17c9ad991f1056234bc91928e364c41a4b"
+    },
+    {
+      "id": "vacation-mg_17-damage",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_17/damage.ogg",
+      "sha256": "d0e747643db263c0ae54113b0a72f1958801c8b101097ecbe598987d181288bf"
+    },
+    {
+      "id": "vacation-mg_17-defeat",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_17/defeat.ogg",
+      "sha256": "7f723bb9235936c0cacc91b699c77685535f1e8c70be6e024b06df072bd1e506"
+    },
+    {
+      "id": "vacation-mg_17-defense",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_17/defense.ogg",
+      "sha256": "179a9ad8d68c9b98d6762976e8fe48c1fa2a59a66e3506dbdd49491da4eca7a1"
+    },
+    {
+      "id": "vacation-mg_17-skill",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_17/skill.ogg",
+      "sha256": "92b3b899556c8fbfa2cedea02daa29610f9a618f8cd3873d35591130128c08da"
+    },
+    {
+      "id": "vacation-mg_17-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_17/spawn.ogg",
+      "sha256": "21366cf67b968e7aeae26c5872a04a6f00ebe02210db2e06908d46d72cddee3b"
+    },
+    {
+      "id": "vacation-mg_19-damage",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_19/damage.ogg",
+      "sha256": "6da792b31583aa10e9ed7442dc2d5666c2d376dc882bba3f2b70000598680f70"
+    },
+    {
+      "id": "vacation-mg_19-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_19/spawn.ogg",
+      "sha256": "1ab03b3e84c8d7051fbf6fb7ce3a8e7eec877434a8f5245f7591c555cd1addd3"
+    },
+    {
+      "id": "vacation-mg_20-damage",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_20/damage.ogg",
+      "sha256": "fb2f86c59b72a60a109f7bd5f0dd249eff41d3a908e5e7f7273618fc8bf35659"
+    },
+    {
+      "id": "vacation-mg_20-defeat",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_20/defeat.ogg",
+      "sha256": "390604f69d5e7f82b41d72841cb583b611dfa6b83466a52ed23abed22a15223f"
+    },
+    {
+      "id": "vacation-mg_20-defense",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_20/defense.ogg",
+      "sha256": "2cbf655b4bc11ca646d05ff27243421114b488d0235d10aa199652772524f4fb"
+    },
+    {
+      "id": "vacation-mg_20-skill",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_20/skill.ogg",
+      "sha256": "42dfe5dc4426c90f2b6993f48a287500781b4ab04bacb6fb940aa9abaa2c41e5"
+    },
+    {
+      "id": "vacation-mg_20-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_20/spawn.ogg",
+      "sha256": "cc7b37f1183befcf3250168b7cf47419d707f97cbb62bef635c7f9e204572a05"
+    },
+    {
+      "id": "vacation-mg_21-defeat",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_21/defeat.ogg",
+      "sha256": "5715de072c04b3fb177a42bc9127f93ffa2807ceeb3328581ad67937d2aeb97e"
+    },
+    {
+      "id": "vacation-mg_21-spawn",
+      "path": "public/sfx/enemy-voices-vacation/magic/mg_21/spawn.ogg",
+      "sha256": "d392acab2b6635996059737da709c1a006aea08e128ddf47fcaff3c57ae9d100"
+    }
+  ]
+}

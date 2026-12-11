@@ -1,0 +1,80 @@
+.island-festival{display:grid;gap:.55rem;container-type:inline-size;min-width:0;color:#27473d}
+.island-festival button{min-height:44px;line-height:1.2;border:1px solid #97b19b;border-radius:.65rem;padding:.32rem .48rem;background:#fff9e9;color:#284a3c;font-weight:700;white-space:normal}
+.island-sheet .island-festival button[aria-pressed=true],.island-sheet .island-festival button[aria-pressed=true]:hover{background:#20594a;color:#fff9e4}
+.island-festival button:focus-visible{outline:3px solid #226858;outline-offset:2px}
+.island-festival button:disabled{opacity:.55}
+.gf-festival-hero{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.55rem;padding:.65rem;background:radial-gradient(ellipse at 90% 0%,#586890,transparent 66%),#24544d;color:#fffae5;border-radius:.9rem}
+.gf-festival-hero>span:first-child{font-size:1.6rem;color:#f6d78a}.gf-festival-hero>span:last-child{font-size:.78rem}
+.gf-festival-hero small,.gf-festival-hero strong,.gf-festival-list small{display:block}.gf-festival-hero p{margin:.12rem 0;font-size:.74rem;color:#e4f0df}
+.gf-festival-hero strong{font-size:clamp(.97rem,3.8vw,1.32rem);line-height:1.18}
+.gf-festival-tabs,.gf-festival-months,.gf-festival-choices{display:grid;gap:.27rem;grid-template-columns:repeat(5,minmax(0,1fr))}
+.gf-festival-months{grid-template-columns:repeat(6,minmax(0,1fr))}
+.gf-festival-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));list-style:none;gap:.35rem;margin:0;padding:0}
+.gf-festival-list button{display:flex;width:100%;height:100%;min-height:48px;align-items:center;gap:.35rem;justify-content:flex-start;text-align:left}
+.gf-festival-list button span:first-child{font-size:1.32rem}.gf-festival-list button small{line-height:1.15;color:inherit;opacity:.78;margin-top:.16rem}
+.gf-festival-game{display:grid;gap:.28rem}.gf-festival-game p,.island-festival>p{margin:.15rem 0;font-size:.84rem}
+.gf-festival-scene{display:flex;align-items:center;gap:.65rem;padding:.5rem;background:linear-gradient(135deg,#f4e9ba,#cde2bf);border:1px solid #a5bc94;border-radius:.78rem}
+.gf-festival-scene[data-festival-kind=memory]{background:linear-gradient(135deg,#dce9ee,#b8d8df)}
+.gf-festival-scene[data-festival-kind=music]{background:linear-gradient(135deg,#f4dbc2,#e6b6cf)}
+.gf-festival-scene>span{font-size:clamp(2rem,9vw,3.5rem)}.gf-festival-scene h3{margin:.1rem 0}
+.gf-festival-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gf-festival-pattern{display:flex;flex-wrap:wrap;gap:.3rem;margin:0;padding:0;list-style-position:inside}
+.gf-festival-pattern li{padding:.23rem .34rem;background:#e8efd9;border-radius:.32rem;font-size:.84rem}
+.gf-festival-result{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;padding:.4rem;border-radius:.54rem;background:#e4edcf;font-weight:720}
+@container(max-width:340px){.gf-festival-tabs button,.gf-festival-months button{font-size:.72rem;padding:.2rem .1rem}.gf-festival-list{grid-template-columns:1fr}}
+
+.island-festival button[data-festival-ribbon]{margin-top:.26rem;font-size:.74rem;width:100%;min-height:40px}
+
+.gf-harbor-game{display:grid;gap:.45rem;min-width:0}
+.gf-harbor-banner{position:relative;overflow:hidden;border-radius:.68rem;background:#79b3b3;min-height:68px}
+.gf-harbor-scenery{display:block;width:100%;height:clamp(78px,20vw,138px)}
+.gf-harbor-banner>span{position:absolute;display:flex;align-items:center;gap:.26rem;top:.38rem;left:.38rem;background:#123c43de;color:#fff9e5;padding:.3rem .47rem;border-radius:.4rem;font-size:.79rem;font-weight:750}
+.gf-harbor-cuts,.gf-harbor-shells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.33rem}
+.gf-harbor-cuts button,.gf-harbor-shells button{display:grid;place-items:center;overflow-wrap:anywhere;font-size:.8rem}
+.gf-harbor-melon-svg{width:clamp(43px,11vw,84px);height:auto}.gf-harbor-shell-svg{width:43px;height:auto}
+.gf-harbor-clue{display:flex;align-items:center;gap:.5rem;background:#eee7ca;color:#3d5540;padding:.3rem .42rem;border-radius:.55rem;font-size:.84rem}
+.gf-harbor-guests{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.22rem}
+.gf-harbor-guests>div{min-width:0;text-align:center;border:1px solid #9cb39d;background:#e7edcf;border-radius:.55rem;font-size:.72rem;padding:.17rem}
+.gf-harbor-guests>div>div,.gf-harbor-controls{display:flex;justify-content:center;gap:.16rem}
+.gf-harbor-guests button{padding:.12rem;min-width:26px;flex:1}
+.gf-harbor-controls button{display:inline-flex;align-items:center;gap:.2rem}
+.gf-harbor-controls button:last-child{background:#256250;color:#fffae2;border-color:#256250}
+@container(max-width:345px){.gf-harbor-shells{grid-template-columns:repeat(2,minmax(0,1fr))}.gf-harbor-banner>span{font-size:.7rem}}
+
+.gf-harbor-float{position:absolute;bottom:30%;left:42%;width:13px;height:24px;border-radius:7px;background:linear-gradient(#f7ccad 55%,#b03b39 56%);border:2px solid #523a4b;box-shadow:0 8px 0 -3px #e2f4c4;transition:bottom .17s}.gf-harbor-banner[data-festival-float=dip] .gf-harbor-float{bottom:20%;transform:rotate(23deg)}@media(prefers-reduced-motion:reduce){.gf-harbor-float{transition:none}}
+
+.gf-nature-game{display:grid;gap:.46rem;min-width:0}
+.gf-nature-label{width:max-content;max-width:100%;padding:.21rem .43rem;border-radius:.38rem;background:#dceccb;color:#28533c;font-size:.79rem}
+.gf-nature-tray,.gf-nature-snow-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.27rem}
+.gf-nature-tray button{display:grid;place-items:center;padding:.27rem;font-size:.77rem;overflow-wrap:anywhere;min-width:0}
+.gf-nature-tray small{font-size:.67rem}.gf-nature-tray span{font-size:.76rem}
+.gf-nature-album{grid-template-columns:repeat(4,minmax(0,1fr));padding:.31rem;border-radius:.55rem;background:#f4dfb8}
+.gf-nature-mark{width:clamp(28px,9vw,56px);height:auto}
+.gf-nature-snow{width:100%;height:clamp(105px,25vw,155px);border-radius:.59rem;background:#c6dfeb}
+.gf-nature-snow-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gf-nature-snow-controls>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem;background:#e3edf0;border-radius:.51rem;padding:.3rem}
+.gf-nature-snow-controls strong{grid-column:1/-1;text-align:center;font-size:.84rem}
+
+.gf-daily-game{display:grid;gap:.4rem;min-width:0}.gf-daily-title{display:flex;gap:.32rem;align-items:center;font-size:.92rem;color:#395f50}
+.gf-daily-grid,.gf-daily-album,.gf-daily-options,.gf-daily-litter{display:grid;gap:.28rem;min-width:0}
+.gf-daily-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.gf-daily-album{grid-template-columns:repeat(2,minmax(0,1fr));background:#f1dcc3;border-radius:.55rem;padding:.22rem}
+.gf-daily-photo,.gf-daily-gift{width:100%;height:auto;display:block}.gf-daily-gift{height:clamp(63px,17vw,108px)}
+.gf-daily-grid button,.gf-daily-album button,.gf-daily-litter button{display:grid;place-items:center;font-size:.73rem;gap:.15rem}
+.gf-daily-options,.gf-daily-litter{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gf-daily-options{border:1px solid #d1bfa5;border-radius:.46rem;margin:0;padding:.24rem}
+.gf-daily-options legend{font-weight:700;font-size:.76rem;padding:0 .20rem}
+.gf-daily-shelves{display:grid;gap:.24rem;background:#bc9572;border:.2rem solid #865f52;padding:.28rem;border-radius:.39rem}
+.gf-daily-shelves button{display:flex;align-items:center;gap:.5rem;justify-content:space-between;min-width:0}
+.gf-daily-shelves button span{font-size:.74rem}
+.gf-daily-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:23rem;gap:.22rem;background:#c4d6b3;padding:.30rem;border-radius:.52rem}
+.gf-daily-map button{min-height:42px}.gf-daily-map button[data-way-mark=walked]{background:#e5d3a1}
+.gf-daily-map button[data-way-mark=current]{background:#329286;color:#fff;font-weight:800;opacity:1}
+.gf-daily-map button[data-way-mark=rock]{background:#b59b87}
+.gf-daily-beat{display:grid;place-items:center;min-height:3rem;font-weight:850;border-radius:.5rem;background:#e4ead4;color:#285c4e;text-align:center}
+.gf-daily-beat[data-festival-motion]{border:2px solid #65a096;background:#f4e1b8}
+@container(max-width:350px){.gf-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gf-daily-options button{padding:.18rem .08rem}.gf-daily-litter button{padding:.18rem .08rem}}
+
+.island-festival button[data-festival-resident]:disabled{opacity:1;color:#4d6056;background:#f2ecdf;cursor:default}
+.gf-festival-list button[data-festival-resident]:disabled small{opacity:1}
+[data-island-festival] .gf-festival-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+@container(max-width:460px){[data-island-festival] .gf-festival-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}

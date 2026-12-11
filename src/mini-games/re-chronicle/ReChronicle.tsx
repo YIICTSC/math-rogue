@@ -1,0 +1,746 @@
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Droplets, Footprints, Feather, Flag, Heart, Map as MapIcon, Repeat2, Sparkles, Sword, Zap } from 'lucide-react';
+import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
+import { PAD, useGameplayGamepad } from '../../hooks/useGameplayGamepad';
+import { audioService } from '../../services/audioService';
+import type { LanguageMode } from '../../types';
+import AdventureProblemSheet from '../shared/AdventureProblemSheet';
+import titleArt from './art/title.webp';
+import twilightArt from './art/twilight.webp';
+import meetingArt from './art/akari-meeting.webp';
+import treeArt from './art/root-sanctuary.webp';
+import libraryArt from './art/forgotten-library.webp';
+import elcionArt from './art/elcion.webp';
+import clocktowerArt from './art/clocktower.webp';
+import templeArt from './art/sunken-temple.webp';
+import tidalVaultArt from './art/tidal-vault.webp';
+import furnaceArt from './art/crimson-furnace.webp';
+import wardenArt from './art/furnace-warden.webp';
+import frostArt from './art/permafrost-sanctuary.webp';
+import observatoryArt from './art/star-tide-observatory.webp';
+import gravityArt from './art/gravity-gallery.webp';
+import boundaryArt from './art/boundary-castle.webp';
+import twinGateArt from './art/two-skies-warden.webp';
+import memoryEndArt from './art/memory-end.webp';
+import rememberedClassroomArt from './art/remembered-classroom.webp';
+import classroomNotebookArt from './art/classroom-notebook.webp';
+import { GATE_WARDEN_HP } from './gateWarden';
+import { boundaryLightAt } from './boundaryLight';
+import { openSchool } from './renderSchool';
+import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, studyMemory,
+  FULL_AIR, TICK_RATE, VIEW_HEIGHT, VIEW_WIDTH, PORTRAIT_WIDTH,
+  type Command, type Game } from './simulation';
+import ChronicleMap from './ChronicleMap';
+import { PRISM_HP } from './boss';
+import { BELL_HP } from './tidalBoss';
+import { CANAL_VALVE, KILN_VALVE, forgeHazards, heatState } from './forge';
+import { FORGE_WARDEN_HP, WARDEN_REMOTE, WARDEN_WHEEL } from './forgeWarden';
+import { ALL_RELAYS, newChronicleProgress, readChronicleSave, writeChronicleSave, type ChronicleProgress } from './save';
+import { CLOCK_SHUTTER, PHASE_GRATE, clockShutterAt } from './world';
+import './reChronicle.css';
+
+type Text = readonly [japanese: string, hiragana: string, english: string];
+const message = {
+  back: ['戻る','もどる','Back'],
+  subtitle: ['失われた世界の記憶','うしなわれた せかいの きおく','Memories of a Lost World'],
+  new: ['はじめから','はじめから','New Game'],
+  continue: ['つづきから','つづきから','Continue'],
+  hall: ['黄昏の学園・渡り廊下','たそがれの がくえん・わたりろうか','Twilight Academy · Gallery'],
+  court: ['黄昏の学園・天文中庭','たそがれの がくえん・てんもん なかにわ','Twilight Academy · Observatory Court'],
+  basement: ['旧校舎・地下水路','きゅうこうしゃ・ちか すいろ','Old Academy · Flooded Undercroft'],
+  cavern: ['蛍光晶の地下洞窟','けいこうしょうの ちか どうくつ','Glowcrystal Cavern'],
+  tree: ['記憶の大樹・根の聖所','きおくの たいじゅ・ねの せいじょ','Memory Tree · Root Sanctuary'],
+  library: ['朽ち果てた図書迷宮','くちはてた としょ めいきゅう','Forgotten Library'],
+  elcion: ['魔導都市エルシオン','まどう とし エルシオン','Elcion · City of Artifice'],
+  elcionIntro: ['あかり「この街、誰もいないのに灯りが点いてる。通りの大きな街灯は……待って、こっちを見たよ！」','あかり「この まち、だれも いないのに あかりが ついてる。とおりの おおきな がいとうは……まって、こっちを みたよ！」','Akari: Nobody’s here, but the lights are still on. That big streetlamp is… wait, it just looked at us!'],
+  elcionEnter: ['エルシオンへ進む','エルシオンへ すすむ','Enter Elcion'],
+  elcionGoal: ['壁蹴りで屋根を越え、からくり街灯を止める','かべけりで やねを こえ、からくり がいとうを とめる','Wall-kick over the rooftops and stop the Clockwork Lantern'],
+  elcionSafe: ['街の東端から時計塔へ。図書迷宮にも戻れる','まちの ひがしはしから とけいとうへ。としょ めいきゅうにも もどれる','The clocktower is at the east end. The library gate is also open'],
+  clocktower: ['歯車の時計塔','はぐるまの とけいとう','Clockwork Tower'],
+  clockIntro: ['あかり「歯車の音、心臓みたいだね。下に来た台に乗って、今のうちに上まで行こう！」','あかり「はぐるまの おと、しんぞう みたいだね。したに きた だいに のって、いまの うちに うえまで いこう！」','Akari: That sounds like a heartbeat. Let’s catch the lift when it comes down!'],
+  clockEnter: ['時計塔を登る','とけいとうを のぼる','Climb the clocktower'],
+  clockGoal: ['昇降機と点検台に乗り、塔の記憶を探す','しょうこうきと てんけんだいに のり、とうの きおくを さがす','Ride the lifts to find the tower’s memory'],
+  phaseGoal: ['透過ダッシュで青い格子を抜ける','とうか ダッシュで あおい こうしを ぬける','Phase Dash through the blue grate'],
+  tideGateGoal: ['塔の東端から沈没神殿へ進む','とうの ひがしはしから ちんぼつ しんでんへ すすむ','Take the east passage into the Sunken Temple'],
+  phaseLabel: ['透過ダッシュ','とうか ダッシュ','Phase Dash'],
+  phaseDash: ['透過ダッシュを習得。青い格子はダッシュで抜けられる。','とうか ダッシュを おぼえた。あおい こうしは ダッシュで ぬけられる。','Phase Dash learned. Dash through blue grates.'],
+  phaseLocked: ['青い格子を抜ける力が必要だ。','あおい こうしを ぬける ちからが ひつようだ。','You need a way to pass through the blue grate.'],
+  gearWarning: ['歯車が閉じる','はぐるまが とじる','Gear teeth closing'],
+  temple: ['深海の沈没神殿','しんかいの ちんぼつ しんでん','Sunken Temple'],
+  templeIntro: ['あかり「時計塔の先が海の底につながってる！ 泡がたまっている部屋で息をしてから、奥へ行こう」','あかり「とけいとうの さきが うみの そこに つながってる！ あわが たまっている へやで いきを してから、おくへ いこう」','Akari: The tower opens onto the sea floor! Catch your breath in the air pocket before we head deeper.'],
+  templeEnter: ['神殿へ潜る','しんでんへ もぐる','Dive into the temple'],
+  templeGoal: ['上昇して空気だまりへ。奥で潮息の記憶を探す','じょうしょうして くうきだまりへ。おくで しおいきの きおくを さがす','Swim up to the air pocket, then find the Tide Breath memory'],
+  tideGoal: ['底の通路を抜けて潮鐘の間へ。時計塔にも戻れる','そこの つうろを ぬけて しおがねの まへ。とけいとうにも もどれる','Use the lower passage to reach the Tidal Bell Vault or return to the tower'],
+  tideBreath: ['潮息を習得。水中でも息ができる。','しおいきを おぼえた。すいちゅうでも いきが できる。','Tide Breath learned. You can breathe underwater.'],
+  tideLocked: ['この門の潮流には、潮息が必要だ。','この もんの ちょうりゅうには、しおいきが ひつようだ。','You need Tide Breath to travel through this current.'],
+  reefDefeated: ['珊瑚ウツボが引き返した。','さんご ウツボが ひきかえした。','The coral moray retreats.'],
+  reefWarning: ['珊瑚ウツボが突進する · 上下にかわす','さんご ウツボが とっしんする・うえや したに よける','Moray charge · Swim up or down'],
+  air: ['酸素','さんそ','Air'],
+  rise: ['浮上','ふじょう','Swim Up'],
+  dive: ['潜る','もぐる','Dive'],
+  swimControls: ['↑ または Z 浮上　↓ または S 潜る','↑ または Z ふじょう　↓ または S もぐる','↑ or Z Swim Up · ↓ or S Dive'],
+  tidalVault: ['潮鐘の間','しおがねの ま','Tidal Bell Vault'],
+  vaultIntro: ['あかり「鐘が鳴るたびに、水が動いてる。光る高さを見れば、次にどこへ波が来るか分かりそう」','あかり「かねが なるたびに、みずが うごいてる。ひかる たかさを みれば、つぎに どこへ なみが くるか わかりそう」','Akari: The water moves every time the bell rings. Watch the glowing line to see where the next wave will go.'],
+  vaultEnter: ['潮鐘の間へ進む','しおがねの まへ すすむ','Enter the vault'],
+  vaultGoal: ['波を上下にかわし、装甲が開いた核を狙う','なみを うえや したに よけ、そうこうが ひらいた かくを ねらう','Swim clear of the waves and strike the exposed core'],
+  vaultClear: ['いちばん奥の門から紅蓮の地下炉へ','いちばん おくの もんから ぐれんの ちかろへ','Enter the Crimson Underfurnace through the far gate'],
+  bell: ['潮鐘の守護者','しおがねの しゅごしゃ','Tidal Bell Warden'],
+  bellBottom: ['底を走る波 · 浮上する','そこを はしる なみ・ふじょうする','Bottom wave · Swim up'],
+  bellSurface: ['水面を走る波 · 深く潜る','すいめんを はしる なみ・ふかく もぐる','Surface wave · Dive deep'],
+  bellRising: ['水位が上がる','すいいが あがる','Water rising'],
+  bellFalling: ['水位が下がる','すいいが さがる','Water falling'],
+  bellFlood: ['外殻が割れ、守護者が水位を変え始めた。','そとの からが われ、しゅごしゃが すいいを かえはじめた。','The shell cracks. The warden begins to shift the water level.'],
+  bellDefeated: ['潮鐘が静まり、東の門が開いた。','しおがねが しずまり、ひがしの もんが ひらいた。','The bell falls silent and the east gate opens.'],
+  bellLocked: ['潮鐘の守護者が東の門を封じている。','しおがねの しゅごしゃが ひがしの もんを ふうじている。','The Tidal Bell Warden keeps this gate sealed.'],
+  furnace: ['紅蓮の地下炉','ぐれんの ちかろ','Crimson Underfurnace'],
+  kiln: ['焼成工房','しょうせい こうぼう','Kiln Workshop'],
+  furnaceIntro: ['あかり「海の底に、こんなに熱いところが？ 青い管はまだ冷たい。向こう側の弁を開けば、水を流せそうだね」','あかり「うみの そこに、こんなに あつい ところが？ あおい くだは まだ つめたい。むこうがわの べんを ひらけば、みずを ながせそうだね」','Akari: How is it this hot under the sea? The blue pipe is still cold. The valve across the channel should let the water through.'],
+  furnaceEnter: ['地下炉へ進む','ちかろへ すすむ','Enter the furnace'],
+  furnaceGoal: ['足場を渡り、溶岩の先で冷却弁を開く','あしばを わたり、ようがんの さきで れいきゃくべんを ひらく','Cross the ledges and open the canal valve'],
+  canalValve: ['冷却弁を開く','れいきゃくべんを ひらく','Open the coolant valve'],
+  canalCooled: ['水が流れて溶岩が固まり、焼成工房への門が開いた。','みずが ながれて ようがんが かたまり、しょうせい こうぼうへの もんが ひらいた。','Coolant hardens the lava and opens the path to the kiln.'],
+  canalLocked: ['溶岩の先にある冷却弁を開こう。','ようがんの さきに ある れいきゃくべんを ひらこう。','Open the coolant valve beyond the lava.'],
+  kilnEnter: ['奥の門から焼成工房へ','おくの もんから しょうせい こうぼうへ','Enter the kiln through the far gate'],
+  kilnGoal: ['噴気をかわし、青い弁にあかりの星弾を当てる','ふんきを かわし、あおい べんに あかりの せいだんを あてる','Avoid the vents and hit the blue valve with Akari’s Star Shot'],
+  remoteValve: ['青い弁は星弾を当てると回りそうだ。','あおい べんは せいだんを あてると まわりそうだ。','A Star Shot should turn this blue valve.'],
+  kilnLocked: ['焼成工房の噴気を止めると、この通路が開く。','しょうせい こうぼうの ふんきを とめると、この つうろが ひらく。','Cooling the kiln vents will open this passage.'],
+  kilnCooled: ['噴気が止まり、地下炉への近道が開いた。','ふんきが とまり、ちかろへの ちかみちが ひらいた。','The vents cool and a shortcut to the furnace opens.'],
+  kilnClear: ['奥の門から炉心へ。冷却路から地下炉にも戻れる','おくの もんから ろしんへ。れいきゃくろから ちかろにも もどれる','Enter the furnace core or take the coolant shortcut back'],
+  ventWarning: ['蒸気が噴き出す','じょうきが ふきだす','Steam vent about to erupt'],
+  kilnWarning: ['炉番コロが転がる · ジャンプでかわす','ろばん コロが ころがる・ジャンプで よける','Kiln Roller charge · Jump clear'],
+  kilnDefeated: ['炉番コロの火が消えた。','ろばん コロの ひが きえた。','The Kiln Roller goes quiet.'],
+  furnaceWarden: ['熔輪の炉心','ようりんの ろしん','Furnace Core'],
+  warden: ['熔輪の守護者','ようりんの しゅごしゃ','Furnace Warden'],
+  wardenIntro: ['あかり「炉心を守ってるのは、あの大きな水車だね。下の弁を開いて、冷えた時に狙おう」','あかり「ろしんを まもってるのは、あの おおきな すいしゃだね。したの べんを ひらいて、ひえた ときに ねらおう」','Akari: That huge wheel is guarding the core. Turn the lower valve, then strike when the core cools.'],
+  wardenEnter: ['炉心へ進む','ろしんへ すすむ','Enter the furnace core'],
+  wardenGoal: ['手動弁で冷却し、開いた炉心を狙う','しゅどうべんで れいきゃくし、ひらいた ろしんを ねらう','Turn the valve and strike the exposed core'],
+  wardenDual: ['手動弁と、星弾で回す上段の弁を開く','しゅどうべんと、せいだんで まわす うえの べんを ひらく','Turn the hand valve and hit the upper valve with a Star Shot'],
+  wardenWheel: ['手動弁を開く','しゅどうべんを ひらく','Turn the hand valve'],
+  wardenRemote: ['上の弁にあかりの星弾を当てよう。','うえの べんに あかりの せいだんを あてよう。','Hit the upper valve with Akari’s Star Shot.'],
+  wardenHeat: ['炉の熱','ろの ねつ','Furnace heat'],
+  handCircuit: ['手動弁','しゅどうべん','Hand valve'],
+  starCircuit: ['星弾の弁','せいだんの べん','Star Shot valve'],
+  wardenCooling: ['冷却水が炉心に流れ込む。','れいきゃくすいが ろしんに ながれこむ。','Coolant floods the core.'],
+  wardenWait: ['冷却中','れいきゃくちゅう','Cooling'],
+  wardenSplit: ['上の配管が開いた。二つの弁で炉を冷やそう。','うえの はいかんが ひらいた。ふたつの べんで ろを ひやそう。','The upper pipe bursts open. Use both valves to cool the furnace.'],
+  wardenFloor: ['床を走る熱波 · 跳んでかわす','ゆかを はしる ねっぱ・とんで かわす','Floor blast · Jump clear'],
+  wardenCatwalk: ['上段を走る蒸気 · 下へ','うえを はしる じょうき・したへ','High steam blast · Stay low'],
+  wardenLocked: ['熔輪の守護者が聖域への門を守っている。','ようりんの しゅごしゃが せいいきへの もんを まもっている。','The Furnace Warden guards the sanctuary gate.'],
+  wardenDefeated: ['炉心が静まり、聖域への門が開いた。','ろしんが しずまり、せいいきへの もんが ひらいた。','The core falls silent. The sanctuary gate opens.'],
+  frostGateGoal: ['東の門から永久凍土の聖域へ','ひがしの もんから えいきゅうとうどの せいいきへ','Take the east gate to the Permafrost Sanctuary'],
+  permafrost: ['永久凍土の聖域','えいきゅうとうどの せいいき','Permafrost Sanctuary'],
+  frostIntro: ['あかり「雪の上なら止まれる。青く光る氷に乗る前に、早めに曲がろう」','あかり「ゆきの うえなら とまれる。あおく ひかる こおりに のる まえに、はやめに まがろう」','Akari: Snow gives us grip. Turn early when you reach the blue ice.'],
+  frostEnter: ['聖域へ進む','せいいきへ すすむ','Enter the sanctuary'],
+  frostGoal: ['雪の足場で止まり、氷上を渡って氷紋の靴を探す','ゆきの あしばで とまり、こおりの うえを わたって ひょうもんの くつを さがす','Use the snowy footholds and find the Froststep Boots'],
+  takeFrostBoots: ['氷紋の靴を取る','ひょうもんの くつを とる','Take the Froststep Boots'],
+  frostStep: ['氷紋の靴を入手。氷の上でも止まれる。','ひょうもんの くつを てにいれた。こおりの うえでも とまれる。','Froststep Boots acquired. You can now stop on ice.'],
+  frostClear: ['氷紋の靴で上段の門へ','ひょうもんの くつで うえの もんへ','Climb to the upper gate in your Froststep Boots'],
+  frostSpire: ['霜柱の稜線','しもばしらの りょうせん','Frostspine Ridge'],
+  spireGoal: ['雪と氷の足場を登り、稜線の門へ','ゆきと こおりの あしばを のぼり、りょうせんの もんへ','Climb the snowy ledges to the ridge gate'],
+  observatory: ['星潮の天文回廊','せいちょうの てんもんかいろう','Star Tide Observatory'],
+  observatoryIntro: ['あかり「星が上に流れてる。あの天文模型を回せば、私たちも星の流れに乗れそう」','あかり「ほしが うえに ながれてる。あの てんもんもけいを まわせば、わたしたちも ほしの ながれに のれそう」','Akari: The stars are drifting up. If we turn that orrery, we might be able to ride the current.'],
+  observatoryEnter: ['天文回廊へ進む','てんもんかいろうへ すすむ','Enter the observatory'],
+  turnOrrery: ['模型を回す','もけいを まわす','Turn the orrery'],
+  tideSwitched: ['星の流れが切り替わった。光の柱に入ろう。','ほしの ながれが きりかわった。ひかりの はしらに はいろう。','The current has shifted. Step into the column of light.'],
+  observatoryGoal: ['模型を回し、星の流れで上段へ','もけいを まわし、ほしの ながれで うえへ','Turn the orrery and ride the current up'],
+  observatoryRelay: ['途中の模型で流れを切り替え、上の星図へ','とちゅうの もけいで ながれを きりかえ、うえの せいずへ','Redirect the current at the upper orrery and reach the chart'],
+  observatoryChart: ['東側の星の流れに乗って星図を取る','ひがしがわの ほしの ながれに のって せいずを とる','Ride the east current to the Star Chart'],
+  gravityGallery:['重力反転の間','じゅうりょくはんてんの ま','Gravity Gallery'],
+  gravityIntro:['あかり「星図が床と天井、両方の道を示してる。手前の紋章に触れてみよう」','あかり「せいずが ゆかと てんじょう、りょうほうの みちを しめしてる。てまえの もんしょうに ふれてみよう」','Akari: The chart shows two paths, one on the floor and one on the ceiling. Let’s touch that seal up ahead.'],
+  gravityEnter:['反転の間へ進む','はんてんの まへ すすむ','Enter the gallery'],
+  takeGravitySeal:['反転の紋章を取る','はんてんの もんしょうを とる','Take the Gravity Seal'],
+  gravitySeal:['反転の紋章を入手。この部屋で重力を切り替えられる。','はんてんの もんしょうを てにいれた。この へやで じゅうりょくを きりかえられる。','Gravity Seal acquired. You can flip gravity in this room.'],
+  flipGravity:['重力を反転','じゅうりょくを はんてん','Flip gravity'],
+  gravityFloor:['床へ引かれている','ゆかへ ひかれている','Gravity toward the floor'],
+  gravityCeiling:['天井へ引かれている','てんじょうへ ひかれている','Gravity toward the ceiling'],
+  galleryGoal:['反転の紋章を探す','はんてんの もんしょうを さがす','Find the Gravity Seal'],
+  galleryFlip:['重力を切り替え、床と天井で壁を回り込む','じゅうりょくを きりかえ、ゆかと てんじょうで かべを まわりこむ','Flip gravity to go around the walls'],
+  galleryFight:['天秤の観測機の光線をかわし、開いた核を狙う','てんびんの かんそくきの こうせんを よけ、ひらいた かくを ねらう','Dodge the automaton’s beam and strike its exposed core'],
+  dialWarning:['床を走る光線が来る','ゆかを はしる こうせんが くる','Floor beam incoming'],
+  dialOpen:['観測機の核が開いた','かんそくきの かくが ひらいた','The automaton’s core is exposed'],
+  lensLocked:['天秤の観測機を倒すと近道が開く。','てんびんの かんそくきを たおすと ちかみちが ひらく。','Defeat the Balance Automaton to open the shortcut.'],
+  balanceLens:['天秤のレンズを入手。最大HPが1増え、帰りの近道が開いた。','てんびんの レンズを てにいれた。さいだい エイチピーが 1ふえ、かえりの ちかみちが ひらいた。','Balance Lens acquired. Max HP increased by 1 and the shortcut opened.'],
+  galleryClear:['レンズで東の境界城への門が開く','レンズで ひがしの きょうかいじょうへの もんが ひらく','Use the lens at the east gate to the castle'],
+  boundaryCastle:['継界の境界城','けいかいの きょうかいじょう','Boundary Castle'],
+  boundaryIntro:['あかり「門の向こうに、別々の空が見える。まず下のプリズムを回して、光で橋をつなげよう」','あかり「もんの むこうに、べつべつの そらが みえる。まず したの プリズムを まわして、ひかりで はしを つなげよう」','Akari: Two different skies beyond those gates. First, turn the lower prism so its beam can raise the bridge.'],
+  boundaryEnter:['境界城へ進む','きょうかいじょうへ すすむ','Enter the castle'],
+  turnPrism:['プリズムを回す','プリズムを まわす','Turn the prism'],
+  castleWestLit:['西の光受けが点灯。中央へ渡れる。','にしの ひかりうけが てんとう。ちゅうおうへ わたれる。','The west receiver is lit. The bridge to the middle is up.'],
+  castleEastLit:['東の光受けが点灯。奥の門が開いた。','ひがしの ひかりうけが てんとう。おくの もんが ひらいた。','The east receiver is lit. The far gate is open.'],
+  castleUnlit:['光が床へ向いた。プリズムを回すと進路が変わる。','ひかりが ゆかへ むいた。プリズムを まわすと すすむ ほうこうが かわる。','The beam points at the floor. Turn a prism to redirect it.'],
+  castleGoal:['下のプリズムを回して光を上へ送る','したの プリズムを まわして ひかりを うえへ おくる','Turn the lower prism to send the beam upward'],
+  castleWest:['西の光で現れた橋を渡り、中央のハンドルへ','にしの ひかりで あらわれた はしを わたり、ちゅうおうの ハンドルへ','Cross the west-powered bridge to the middle wheel'],
+  castleEast:['東の橋を渡り、境界の道標を取る','ひがしの はしを わたり、きょうかいの みちしるべを とる','Cross the east bridge to reach the Boundary Waymark'],
+  castleClear:['奥の双門へ進むか、東の近道で時計塔へ','おくの そうもんへ すすむか、ひがしの ちかみちで とけいとうへ','Take the twin gates ahead or the shortcut east to the clocktower'],
+  twinGate:['双天の間','そうてんの ま','Hall of the Twin Skies'],
+  twinGateIntro:['あかり「門番が放つ光を、あの鏡で返そう。光が戻れば、胸の核まで届く」','あかり「もんばんが はなつ ひかりを、あの かがみで かえそう。ひかりが もどれば、むねの かくまで とどく」','Akari: We can send the warden’s light back with those mirrors. The reflected beam should reach its core.'],
+  twinGateEnter:['双天の間へ進む','そうてんの まへ すすむ','Enter the hall'],
+  gateWarden:['双天の門番','そうてんの もんばん','Twin-Sky Warden'],
+  gateGoal:['光線と同じ高さの鏡を選ぶ','こうせんと おなじ たかさの かがみを えらぶ','Match the mirror to the height of the beam'],
+  gateSwitch:['鏡を切り替える','かがみを きりかえる','Switch the mirrors'],
+  gateLower:['下段の鏡','したの かがみ','Lower mirror'],
+  gateRaised:['上段の鏡','うえの かがみ','Upper mirror'],
+  gateFloor:['床を走る光線','ゆかを はしる こうせん','Floor beam'],
+  gateCatwalk:['上段を走る光線','うえを はしる こうせん','Raised beam'],
+  gateReflect:['反射光が核へ戻る','はんしゃこうが かくへ もどる','The beam is reflecting toward the core'],
+  gateReflected:['光が跳ね返った。胸の核が開く。','ひかりが はねかえった。むねの かくが ひらく。','The beam reflected. The core is opening.'],
+  gateSplit:['腕が二つに開いた。次は上段の鏡だ。','うでが ふたつに ひらいた。つぎは うえの かがみだ。','Its arms have split. Set the upper mirror next.'],
+  gateDefeated:['双天の門番が道を開いた。','そうてんの もんばんが みちを ひらいた。','The Twin-Sky Warden has opened the way.'],
+  gateLocked:['双天の門番が裂け目への門を守っている。','そうてんの もんばんが さけめへの もんを まもっている。','The Twin-Sky Warden guards the rift gate.'],
+  gateExit:['東の門から記憶の終焉へ','ひがしの もんから きおくの しゅうえんへ','Take the east gate to Memory’s End'],
+  memoryEnd:['記憶の終焉','きおくの しゅうえん','Memory’s End'],
+  memoryEndIntro:['あかり「夕方の教室も、雪の回廊も、ここに流れ着いてる。消えたと思っていた景色だよ」','あかり「ゆうがたの きょうしつも、ゆきの かいろうも、ここに ながれついてる。きえたと おもっていた けしきだよ」','Akari: The sunset classroom and the snowy observatory both washed up here. I thought those places were gone.'],
+  memoryEndEnter:['裂け目の岸へ進む','さけめの きしへ すすむ','Enter the rift shore'],
+  endFind:['浮かぶ足場を渡り、残響の頁へ','うかぶ あしばを わたり、ざんきょうの ページへ','Cross the drifting shelves to the Echo Page'],
+  takeEndEcho:['残響の頁を読む','ざんきょうの ページを よむ','Read the Echo Page'],
+  endEcho:['「消えた記憶は、ここで順番を待っている」','「きえた きおくは、ここで じゅんばんを まっている」','“The missing memories are here, waiting their turn.”'],
+  endClear:['残響の頁を記録した。右下の扉へ','ざんきょうの ページを きろくした。みぎしたの とびらへ','Echo Page recorded. Take the lower door to the right.'],
+  echoLocked:['残響の頁を読むと、教室への扉が開く。','ざんきょうの ページを よむと、きょうしつの とびらが ひらく。','Read the Echo Page to open the classroom door.'],
+  rememberedClassroom:['残響の教室','ざんきょうの きょうしつ','Echo Classroom'],
+  classroomIntro:['高校生「この教室、夕暮れの姿が残ってる。机のそばの灯りを切り替えれば、崩れた床の先まで行けそうだ」','こうこうせい「この きょうしつ、ゆうぐれの すがたが のこってる。つくえの そばの あかりを きりかえれば、くずれた ゆかの さきまで いけそうだ」','The student: I remember this room at sunset. Try the lamps by the desks. The missing floor might still be there in the other memory.'],
+  classroomEnter:['教室へ入る','きょうしつへ はいる','Enter the classroom'],
+  turnClassroom:['記憶を切り替える','きおくを きりかえる','Switch the memory'],
+  classroomDusk:['夕暮れの記憶 · 机の足場を渡る','ゆうぐれの きおく · つくえの あしばを わたる','Sunset memory · Cross the desks'],
+  classroomRuin:['崩れた教室 · 灯りで切り替える','くずれた きょうしつ · あかりで きりかえる','Ruined classroom · Switch at the lamp'],
+  classroomCross:['夕暮れの記憶 · 次の灯りで切り替える','ゆうぐれの きおく · つぎの あかりで きりかえる','Sunset memory · Switch at the next lamp'],
+  classroomFind:['崩れた教室 · 石棚を渡り、ノートへ','くずれた きょうしつ · いしだなを わたり、ノートへ','Ruined classroom · Cross the stone shelves to the notebook'],
+  classroomClear:['記憶がつながった。右の扉から学園へ','きおくが つながった。みぎの とびらから がくえんへ','Memories restored. Take the right door back to school.'],
+  classroomLocked:['この扉は、教室の日誌を読むと開く。','この とびらは、きょうしつの にっしを よむと ひらく。','Read the classroom notebook to open this door.'],
+  schoolReturn:['学園と教室をつなぐ近道を通る','がくえんと きょうしつを つなぐ ちかみちを とおる','Take the school shortcut'],
+  classroomMemory:['教室の日誌を読む','きょうしつの にっしを よむ','Read the classroom notebook'],
+  notebookRestored:['日誌を記録した。渡り廊下への近道が開いた。','にっしを きろくした。わたりろうかへの ちかみちが ひらいた。','Notebook recorded. The school shortcut is open.'],
+  notebookTitle:['明日も教室で','あしたも きょうしつで','See You in Class Tomorrow'],
+  notebookStory:['日誌の最後の一行は「また明日」。あかりが指でなぞると、夕暮れの机も、ひび割れた石棚も、同じ教室にとどまった。渡り廊下へ続く扉が開く。','にっしの さいごの いちぎょうは「また あした」。あかりが ゆびで なぞると、ゆうぐれの つくえも、ひびわれた いしだなも、おなじ きょうしつに とどまった。わたりろうかへ つづく とびらが ひらく。','The last line reads, “See you tomorrow.” Akari traces the words. The sunset desks and the broken stone shelves settle into the same room, and the door to the school corridor opens.'],
+  notebookContinue:['教室に戻る','きょうしつに もどる','Return to the classroom'],
+  boundaryLocked:['境界の道標があれば、この門が開く。','きょうかいの みちしるべが あれば、この もんが ひらく。','This gate opens with the Boundary Waymark.'],
+  takeBoundaryMark:['境界の道標を取る','きょうかいの みちしるべを とる','Take the Boundary Waymark'],
+  boundaryMark:['境界の道標を入手。橋が固定され、時計塔への近道が開いた。','きょうかいの みちしるべを てにいれた。はしが こていされ、とけいとうへの ちかみちが ひらいた。','Boundary Waymark acquired. Both bridges are fixed and the clocktower shortcut is open.'],
+  observatoryAdvance:['下の通路を東へ進み、星図で次の門を開く','したの つうろを ひがしへ すすみ、せいずで つぎの もんを ひらく','Follow the lower walkway east to the gate marked on the chart'],
+  observatoryExit: ['上段の門で聖域に戻れる','うえの もんから せいいきに もどれる','The upper gate leads back to the sanctuary'],
+  takeStarChart: ['星図を取る','せいずを とる','Take the Star Chart'],
+  starChart: ['星図を入手。聖域への近道が開いた。','せいずを てにいれた。せいいきへの ちかみちが ひらいた。','Star Chart acquired. The shortcut to the sanctuary is open.'],
+  bootsLocked: ['霜柱の稜線へ進むには氷紋の靴が必要。','しもばしらの りょうせんへ すすむには ひょうもんの くつが ひつよう。','The ridge gate requires Froststep Boots.'],
+  chartLocked: ['この門は天文回廊の星図で開く。','この もんは てんもんかいろうの せいずで ひらく。','The observatory’s Star Chart opens this gate.'],
+  lanternBeam: ['高い光線 · 地面でかわす','たかい こうせん・じめんで かわす','High beam · Stay low'],
+  lanternSweep: ['地を払う刃 · 跳んでかわす','ちを はらう は・とんで かわす','Low sweep · Jump clear'],
+  lanternDefeated: ['からくり街灯が停止し、東の門が開いた。','からくり がいとうが とまり、ひがしの もんが ひらいた。','The Clockwork Lantern stops and the east gate opens.'],
+  lanternLocked: ['からくり街灯が東の門を封じている。','からくり がいとうが ひがしの もんを ふうじている。','The Clockwork Lantern keeps the east gate sealed.'],
+  libraryIntro: ['崩れた昇降機の奥に、手がかりが光っている。昇降機が動かなくても、両側の壁ならまだ登れそうだ。','こわれた しょうこうきの おくに、てがかりが ひかっている。しょうこうきが うごかなくても、りょうがわの かべなら まだ のぼれそうだ。','Something shines beyond the broken lift. The two walls may still offer a way up.'],
+  libraryEnter: ['図書迷宮へ進む','としょ めいきゅうへ すすむ','Enter the library'],
+  libraryGoal: ['書架の奥にある壁蹴りの記憶を探す','しょかの おくに ある かべけりの きおくを さがす','Find the wall-kick memory beyond the shelves'],
+  wallKickGoal: ['明るい壁に向かってジャンプ。左右の壁を交互に蹴って登る','あかるい かべに むかって ジャンプ。ひだりと みぎの かべを こうごに けって のぼる','Jump into a marked wall, then leap between the two walls'],
+  wallKick: ['壁蹴りを習得。壁に向かって移動しながらジャンプ。','かべけりを おぼえた。かべに むかって うごきながら ジャンプ。','Wall Kick learned. Move into a marked wall and press Jump.'],
+  archiveMemory: ['大索引を回収。渡り廊下への道が開いた。','だいさくいんを かいしゅう。わたりろうかへの みちが ひらいた。','Index recovered. A route to the gallery opens.'],
+  canopySeed: ['双灯の種を回収。最大HPが1増えた。','そうとうの たねを かいしゅう。さいだい エイチピーが ひとつ ふえた。','Twinlight Seed recovered. Max HP +1.'],
+  returnSeed: ['壁蹴りで大樹の上層に戻り、双灯の種を探す','かべけりで たいじゅの うえに もどり、そうとうの たねを さがす','Revisit the tree’s upper branches for the Twinlight Seed'],
+  indexGoal: ['大索引の扉からエルシオンへ。渡り廊下にも戻れる','だいさくいんの とびらから エルシオンへ。わたりろうかにも もどれる','Take the index gate to Elcion or return to the gallery'],
+  archiveLocked: ['扉のくぼみに大樹の記憶が合いそうだ。','とびらの くぼみに たいじゅの きおくが あいそうだ。','The tree’s memory fits this doorway.'],
+  indexLocked: ['大索引で開く扉だ。','だいさくいんで ひらく とびらだ。','The library index opens this door.'],
+  prism: ['晶殻の番人','しょうかくの ばんにん','Prism Warden'],
+  prismFight: ['足場で波をかわし、開いた核を狙う','あしばで なみを かわし、ひらいた かくを ねらう','Dodge the waves and strike the exposed core'],
+  prismLow: ['地を這う波 · 足場へ','じめんを はう なみ・あしばへ','Ground wave · Take a ledge'],
+  prismHigh: ['高所を襲う波 · 地面へ','たかい ところに くる なみ・じめんへ','High wave · Get to the ground'],
+  prismOpen: ['核が露出','かくが みえている','Core exposed'],
+  prismShatter: ['外殻が割れる','そとの からが われる','Shell shattering'],
+  prismBroken: ['外殻が割れ、今度は高所にも波が来る。','そとの からが われ、こんどは たかい ところにも なみが くる。','The shell cracks. Waves can now travel overhead.'],
+  prismDefeated: ['晶殻の番人を倒した。奥の扉が開いた。','しょうかくの ばんにんを たおした。おくの とびらが ひらいた。','The Prism Warden falls. The far gate opens.'],
+  prismLocked: ['晶殻の番人が奥の道を守っている。','しょうかくの ばんにんが おくの みちを まもっている。','The Prism Warden guards this route.'],
+  rootsLocked: ['大樹の根が道を塞いでいる。','たいじゅの ねが みちを ふさいでいる。','The tree’s roots block this path.'],
+  treeMemory: ['根がほどけ、渡り廊下への近道が開いた。','ねが ほどけ、わたりろうかへの ちかみちが ひらいた。','The roots part, opening a shortcut to the gallery.'],
+  treeGoal: ['大樹の高い足場に残された記憶を探す','たいじゅの たかい あしばに のこされた きおくを さがす','Find the tree’s memory on the high ledge'],
+  treeIntro: ['階段の先で、あかりの星杖と大樹の根が同じ色に光った。根をたどれば、あの日の記憶が残っているかもしれない。','かいだんの さきで、あかりの ほしづえと たいじゅの ねが おなじ いろに ひかった。ねを たどれば、あのひの きおくが のこっているかも しれない。','Akari’s staff and the roots answer with the same light. Follow the roots to see what the tree remembers.'],
+  treeEnter: ['根の聖所へ進む','ねの せいじょへ すすむ','Enter the sanctuary'],
+  treeOpened: ['根を抜けて学園に戻れる','ねを ぬけて がくえんに もどれる','The roots lead back to the academy'],
+  caveGoal: ['水門の奥から蛍光晶の地下洞窟へ進む','すいもんの おくから ちか どうくつへ すすむ','Take the passage beyond the sluice into the cavern'],
+  map: ['探索地図','たんさく ちず','Exploration Map'],
+  ronin: ['反逆の高校生','はんぎゃくの こうこうせい','Rebellious High Schooler'],
+  akari: ['星宮あかり','ほしみや あかり','Akari Hoshimiya'],
+  find: ['中庭の記憶を探す','なかにわの きおくを さがす','Find the memory in the courtyard'],
+  recover: ['廊下の高い足場に戻る','ろうかの たかい あしばに もどる','Return to the high ledge in the gallery'],
+  explore: ['渡り廊下の高所にある地下入口を探す','わたりろうかの たかい ところに ある ちかの いりぐちを さがす','Find the high hatch in the gallery'],
+  meet: ['地下水路で星明かりを探す','ちか すいろで ほしあかりを さがす','Follow the starlight in the undercroft'],
+  relays: ['あかりの星弾で二つの灯籠を灯す','あかりの せいだんで ふたつの とうろうを ともす','Light both lanterns with Akari’s Star Shot'],
+  through: ['水門の先から中庭へ戻る','すいもんの さきから なかにわへ もどる','Follow the opened sluice back to the courtyard'],
+  complete: ['中庭と地下水路の近道が開いた','なかにわと ちか すいろの ちかみちが ひらいた','The undercroft shortcut is open'],
+  leap: ['残響跳躍を習得。空中でもう一度跳べる。','くうちゅうで もういちど とべるように なった。','Echo Leap learned. Jump again in mid-air.'],
+  memory: ['「帰りの鐘が鳴るまで、ここで待ってる」','「かえりの かねが なるまで、ここで まってる」','“I’ll wait here until the last bell.”'],
+  defeat: ['灯火のもとで目を覚ました。','ともしびの もとで めを さました。','You wake beside the lantern.'],
+  guardian: ['番人が砕けた。奥の結晶を調べよう。','ばんにんが くだけた。おくの けっしょうを しらべよう。','The guardian shatters. Examine the crystal beyond it.'],
+  insight: ['学びの灯火が体力を回復した。','まなびの ともしびで たいりょくが かいふくした。','The lantern’s lesson restores your health.'],
+  saved: ['灯火で回復して記録した。','ともしびで かいふくして きろくした。','Rested and saved at the lantern.'],
+  locked: ['結晶はまだ反応しない。','けっしょうは まだ はんのうしない。','The crystal is dormant.'],
+  joined: ['星宮あかりが仲間になった。','ほしみや あかりが なかまに なった。','Akari Hoshimiya joined the party.'],
+  relay: ['星灯籠に火が入った。','ほし とうろうに ひが はいった。','A star lantern lights up.'],
+  sluice: ['二つの灯籠が光り、水門が開いた。','ふたつの とうろうが ひかり、すいもんが ひらいた。','Both lanterns shine. The sluice opens.'],
+  hatchLocked: ['残響跳躍で足場に上がって調べよう。','くうちゅうで もういちど とんで、あしばに あがろう。','Reach the ledge with Echo Leap to open the hatch.'],
+  sluiceLocked: ['水門は地下から開けられそうだ。','すいもんは ちかから あけられそうだ。','The sluice opens from the undercroft.'],
+  rootDefeated: ['根喰いの放った波が止んだ。','ねくいの はなった なみが やんだ。','The root guardian collapses.'],
+  meeting: ['床の下で何か光ってると思ったら、人が来た！ この灯籠、星弾を当てれば点きそう。高い方は足場から、低い方は通路から狙おう。','ゆかの したで なにか ひかってると おもったら、ひとが きた！ この とうろう、せいだんを あてれば つきそう。たかい ほうは あしばから、ひくい ほうは つうろから ねらおう。','Something was glowing under the floor, and then you showed up! My Star Shot should light those lanterns. Aim at the high one from the ledge, and the low one from the walkway.'],
+  meetingConfirm: ['一緒に行こう','いっしょに いこう','Let’s go together'],
+  switchHero: ['交代','こうたい','Switch hero'],
+  starShot: ['星弾','せいだん','Star Shot'],
+  rest: ['灯火で休む','ともしびで やすむ','Rest at the lantern'],
+  passage: ['通路を進む','つうろを すすむ','Take the passage'],
+  hatch: ['地下水路へ','ちか すいろへ','Enter the undercroft'],
+  shortcut: ['水門の近道を通る','すいもんの ちかみちを とおる','Take the sluice shortcut'],
+  recruit: ['あかりと話す','あかりと はなす','Talk to Akari'],
+  takeLeap: ['結晶に触れる','けっしょうに ふれる','Touch the crystal'],
+  takeMemory: ['記憶を開く','きおくを ひらく','Recover the memory'],
+  study: ['学びの灯火','まなびの ともしび','Lantern Lesson'],
+  move: ['移動','いどう','Move'],
+  jump: ['ジャンプ','ジャンプ','Jump'],
+  slash: ['斬撃','ざんげき','Slash'],
+  dash: ['ダッシュ','ダッシュ','Dash'],
+  examine: ['調べる','しらべる','Examine'],
+  controls: ['← → 移動　Z ジャンプ　X 攻撃　C ダッシュ　E 調べる　F 学び','← → いどう　Z ジャンプ　X こうげき　C ダッシュ　E しらべる　F まなび','← → Move · Z Jump · X Attack · C Dash · E Examine · F Lesson'],
+  swapHint: ['Q 交代','Q こうたい','Q Switch hero'],
+  unavailable: ['この端末では描画を開始できませんでした。','この たんまつでは がめんを ひょうじ できませんでした。','The graphics renderer could not start on this device.'],
+  unsaved: ['この端末では冒険を記録できませんでした。','この たんまつでは ぼうけんを きろくできませんでした。','This device could not save your adventure.'],
+} satisfies Record<string, Text>;
+
+const stories={
+  akari:{heading:'akari',body:'meeting',confirm:'meetingConfirm',art:meetingArt,aria:'joined'},
+  tree:{heading:'tree',body:'treeIntro',confirm:'treeEnter',art:treeArt,aria:'tree'},
+  library:{heading:'library',body:'libraryIntro',confirm:'libraryEnter',art:libraryArt,aria:'library'},
+  elcion:{heading:'elcion',body:'elcionIntro',confirm:'elcionEnter',art:elcionArt,aria:'elcion'},
+  clocktower:{heading:'clocktower',body:'clockIntro',confirm:'clockEnter',art:clocktowerArt,aria:'clocktower'},
+  temple:{heading:'temple',body:'templeIntro',confirm:'templeEnter',art:templeArt,aria:'temple'},
+  tidalVault:{heading:'tidalVault',body:'vaultIntro',confirm:'vaultEnter',art:tidalVaultArt,aria:'tidalVault'},
+  furnace:{heading:'furnace',body:'furnaceIntro',confirm:'furnaceEnter',art:furnaceArt,aria:'furnace'},
+  furnaceWarden:{heading:'furnaceWarden',body:'wardenIntro',confirm:'wardenEnter',art:wardenArt,aria:'furnaceWarden'},
+  permafrost:{heading:'permafrost',body:'frostIntro',confirm:'frostEnter',art:frostArt,aria:'permafrost'},
+  observatory:{heading:'observatory',body:'observatoryIntro',confirm:'observatoryEnter',art:observatoryArt,aria:'observatory'},
+  gravityGallery:{heading:'gravityGallery',body:'gravityIntro',confirm:'gravityEnter',art:gravityArt,aria:'gravityGallery'},
+  boundaryCastle:{heading:'boundaryCastle',body:'boundaryIntro',confirm:'boundaryEnter',art:boundaryArt,aria:'boundaryCastle'},
+  twinGate:{heading:'twinGate',body:'twinGateIntro',confirm:'twinGateEnter',art:twinGateArt,aria:'twinGate'},
+  memoryEnd:{heading:'memoryEnd',body:'memoryEndIntro',confirm:'memoryEndEnter',art:memoryEndArt,aria:'memoryEnd'},
+  rememberedClassroom:{heading:'rememberedClassroom',body:'classroomIntro',confirm:'classroomEnter',art:rememberedClassroomArt,aria:'rememberedClassroom'},
+  notebook:{heading:'notebookTitle',body:'notebookStory',confirm:'notebookContinue',art:classroomNotebookArt,aria:'notebookTitle'},
+} as const;
+type StoryId=keyof typeof stories;
+const hasStory=(room:ChronicleProgress['room']):room is Extract<StoryId,ChronicleProgress['room']>=>Object.prototype.hasOwnProperty.call(stories,room);
+const currentBoss=(game:Game)=>game.gateWarden??game.warden??game.bell??game.prism;
+const label=(value:Text,language:LanguageMode)=>value[language==='ENGLISH'?2:language==='HIRAGANA'?1:0];
+const keyboard: Readonly<Partial<Record<string,Command>>> = {
+  ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',
+  ArrowUp:'jump',KeyZ:'jump',Space:'jump',ArrowDown:'dive',KeyS:'dive',KeyX:'attack',KeyC:'dash',ShiftLeft:'dash',KeyE:'interact',KeyQ:'swap',
+};
+type Controls={ held: Map<string,Command>; taps: Set<Command> };
+const getHud=(game:Game)=>({
+  ...game.progress, starTide:game.starTide, gravity:game.player.gravity, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
+  classroomPhase:game.classroomPhase, classroomCenter:game.progress.room==='rememberedClassroom'&&game.player.x>=548,
+  bossType:game.gateWarden?'gateWarden':game.warden?'warden':game.bell?'bell':game.prism?'prism':undefined,
+  bossMode:currentBoss(game)?.mode,bossHp:currentBoss(game)?.hp??0,
+  bossWave:currentBoss(game)?.wave,bossPhase:currentBoss(game)?.phase,
+  gateMirrors:game.gateWarden?.mirrors,
+  wardenValves:game.warden?.valves??0,wardenHeat:Math.ceil((game.warden?.heat??0)/5),
+  dialPhase:game.guardian?.kind==='dial'?game.guardian.phase:undefined,
+  dialReached:game.progress.room==='gravityGallery'&&game.player.x>1080,
+  enemyHint:game.guardian?.kind==='lantern' && game.guardian.phase==='charge' ? game.guardian.strike : undefined,
+  gearWarning:game.progress.room==='clocktower' && Math.abs(game.player.x-CLOCK_SHUTTER[0])<150
+    && Math.abs(game.player.y-272)<60 && clockShutterAt(game.tick,game.player)==='warning',
+  swimming:game.player.swimming, air: Math.ceil(20*game.player.air/FULL_AIR),
+  reefWarning:game.guardian?.kind==='reef' && game.guardian.phase==='charge',
+  pastGrate:game.progress.room==='clocktower' && game.player.x>PHASE_GRATE[0]+PHASE_GRATE[2]+10 && game.player.y<=272,
+  ventWarning:forgeHazards(game.progress.room).some(h=>h.type==='vent'&&Math.abs(game.player.x-h.area[0])<96&&
+    heatState(h,game.tick,game.progress.forgeValves)==='warning'),
+  kilnWarning:game.guardian?.kind==='kiln'&&game.guardian.phase==='charge',
+});
+
+async function loadPanorama():Promise<ImageData|null>{
+  try{
+    const image=new Image();
+    image.src=twilightArt;
+    await image.decode();
+    const pixels=document.createElement('canvas');
+    pixels.width=image.naturalWidth;pixels.height=image.naturalHeight;
+    const ctx=pixels.getContext('2d');
+    if(!ctx)return null;
+    ctx.drawImage(image,0,0);
+    return ctx.getImageData(0,0,pixels.width,pixels.height);
+  }catch{return null;}
+}
+
+function syncSave(game:Game):boolean{
+  game.saveNeeded=false;
+  return writeChronicleSave(game.progress);
+}
+
+export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge}:MiniGameComponentProps){
+  const canvas=useRef<HTMLCanvasElement>(null);
+  const game=useRef<Game|undefined>(undefined);
+  const input=useRef<Controls>({held:new Map(),taps:new Set()});
+  const shown=useRef<ReturnType<typeof getHud>|undefined>(undefined);
+  const lessonOpen=useRef(false);
+  const meetingOpen=useRef(false);
+  const [meeting,setMeeting]=useState<StoryId|null>(null);
+  const mapOpen=useRef(false);
+  const [showMap,setShowMap]=useState(false);
+  const mapButton=useRef<HTMLButtonElement>(null);
+  const toggleMap=()=>{
+    if(meetingOpen.current||lessonOpen.current)return;
+    resetInput();
+    mapOpen.current=!mapOpen.current;
+    setShowMap(mapOpen.current);
+    if(!mapOpen.current)requestAnimationFrame(()=>mapButton.current?.focus());
+  };
+  const dismissMeeting=()=>{
+    input.current.held.clear();input.current.taps.clear();meetingOpen.current=false;setMeeting(null);
+  };
+  const [hud,setHud]=useState<ReturnType<typeof getHud>>();
+  const majorBattle=(hud?.bossType==='bell'||hud?.bossType==='warden'||hud?.bossType==='gateWarden')&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
+  const forgeScene=hud?.room==='furnace'||hud?.room==='kiln'||hud?.room==='furnaceWarden';
+  const frostScene=hud?.room==='permafrost'||hud?.room==='frostSpire';
+  const boundaryScene=hud?.room==='boundaryCastle'||hud?.room==='twinGate';
+  const memoryEndScene=hud?.room==='memoryEnd'||hud?.room==='rememberedClassroom';
+  const observatoryScene=hud?.room==='observatory'||hud?.room==='gravityGallery';
+  useEffect(()=>{
+    if(majorBattle)return audioService.acquireBgmScene('dungeon_boss',{mode:'NEW'},25);
+    if(forgeScene)return audioService.acquireBgmScene('dungeon_science',{mode:'NEW'},25);
+    if(memoryEndScene)return audioService.acquireBgmScene('school_psyche',{mode:'NEW'},25);
+    if(boundaryScene)return audioService.acquireBgmScene('event',{mode:'NEW'},25);
+    if(observatoryScene)return audioService.acquireBgmScene('star_tide_sky',{mode:'NEW',theme:'star-tide'},25);
+    if(frostScene)return audioService.acquireBgmScene('dungeon_roof',{mode:'NEW'},25);
+  },[majorBattle,forgeScene,frostScene,observatoryScene,boundaryScene,memoryEndScene]);
+  const [hasSave,setHasSave]=useState(()=>!!readChronicleSave());
+  const [lesson,setLesson]=useState(false);
+  const [error,setError]=useState(false);
+  const [viewWidth,setViewWidth]=useState(()=>window.matchMedia('(orientation: portrait)').matches?PORTRAIT_WIDTH:VIEW_WIDTH);
+  useEffect(()=>{
+    const orientation=window.matchMedia('(orientation: portrait)');
+    const resize=()=>setViewWidth(orientation.matches?PORTRAIT_WIDTH:VIEW_WIDTH);
+    orientation.addEventListener('change',resize);
+    return ()=>orientation.removeEventListener('change',resize);
+  },[]);
+  const [saveError,setSaveError]=useState(false);
+  const playing=!!hud;
+  const t=(key:keyof typeof message)=>label(message[key],languageMode);
+  const press=(id:string,command:Command)=>{
+    if(!input.current.held.has(id))input.current.taps.add(command);
+    input.current.held.set(id,command);
+  };
+  const tap=(command:Command)=>input.current.taps.add(command);
+  const resetInput=()=>{ input.current.held.clear(); input.current.taps.clear(); };
+  const dismissLesson=()=>{ resetInput();lessonOpen.current=false;setLesson(false); };
+  const beginLesson=()=>{
+    const current=game.current;
+    if(!current||lessonOpen.current||mapOpen.current||meetingOpen.current||current.progress.studied||interactionAt(current)!=='rest')return;
+    resetInput();lessonOpen.current=true;setLesson(true);
+  };
+  const start=(progress:ChronicleProgress)=>{
+    const next=createChronicle(progress,viewWidth);
+    game.current=next; resetInput();
+    shown.current=getHud(next);
+    setHud(shown.current);setError(false);setSaveError(!syncSave(next));setHasSave(true);
+  };
+  const returnToTitle=()=>{
+    resetInput();game.current=undefined;shown.current=undefined;
+    setHud(undefined);setError(false);setHasSave(!!readChronicleSave());
+  };
+
+  useGameplayGamepad('re-chronicle', pad=>{
+    if(!playing||error||lessonOpen.current||meetingOpen.current||mapOpen.current)return;
+    input.current.held.delete('stick');
+    input.current.held.delete('padJump');
+    input.current.held.delete('padDive');
+    if(!pad.active)return;
+    if(Math.abs(pad.x)>.24)input.current.held.set('stick',pad.x<0?'left':'right');
+    const swimming=game.current?.player.swimming;
+    if(pad.buttons[PAD.A]||swimming&&pad.y<-.24)input.current.held.set('padJump','jump');
+    if(swimming&&(pad.y>.24||pad.buttons[PAD.B]))input.current.held.set('padDive','dive');
+    if(pad.pressed[PAD.A])tap('jump');
+    if(pad.pressed[PAD.X])tap('attack');
+    if(!swimming&&pad.pressed[PAD.B])tap('dash');
+    if(pad.pressed[PAD.Y])tap('interact');
+    if(pad.pressed[PAD.RB])beginLesson();
+    if(pad.pressed[PAD.LB])tap('swap');
+    if(pad.pressed[PAD.VIEW])toggleMap();
+  });
+
+  useEffect(()=>{
+    if(!playing||!canvas.current)return;
+    const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stopped=false, frame=0, last=0, accumulator=0, lastDraw=-1;
+    let school:ReturnType<typeof openSchool>|undefined;
+    const activeCanvas=canvas.current;
+    const tickMs=1000/TICK_RATE;
+    function draw(now:number){
+      const current=game.current;
+      if(!current||!school||stopped)return;
+      try{
+        if(!lessonOpen.current&&!meetingOpen.current&&!mapOpen.current&&!document.hidden){
+          accumulator+=last?Math.min(90,now-last):0;
+          while(accumulator>=tickMs){
+            const {held,taps}=input.current;
+            const commands=[...held.values()];
+            const direction=(Number(commands.includes('right'))-Number(commands.includes('left'))) as -1|0|1;
+            const hp=current.player.hearts, enemy=current.guardian?.hp, attack=current.player.attack;
+            const joined=current.progress.akariJoined, hero=current.progress.hero;
+            const previouslyVisited=current.progress.visited, previousNotice=current.notice, bossHp=currentBoss(current)?.hp;
+            const previousBellMode=current.bell?.mode, previousWardenMode=current.warden?.mode;
+            const previousWardenValves=current.warden?.valves;
+            const previousKick=current.player.kickLock, previousStarTide=current.starTide;
+            const previousPhase=current.guardian?.phase, previousGravity=current.player.gravity;
+            const previousMirrors=current.progress.boundaryMirrors, previousGateMirror=current.gateWarden?.mirrors;
+            const previousGateMode=current.gateWarden?.mode;
+            const previousClassroomPhase=current.classroomPhase, notebookRead=current.progress.classroomMemory;
+            const previousBurst=current.burst;
+            stepChronicle(current,{direction,heldJump:commands.includes('jump'),dive:commands.includes('dive')||taps.has('dive'),jump:taps.has('jump'),
+              attack:taps.has('attack'),dash:taps.has('dash'),interact:taps.has('interact'),swap:taps.has('swap')});
+            taps.clear();
+            if(!attack&&current.player.attack&&current.progress.hero==='ronin')audioService.playAttackEffectSound('slash');
+            if(attack===22&&current.star&&current.progress.hero==='akari')audioService.playAttackEffectSound('flash');
+            if(!previousKick&&current.player.kickLock)audioService.playAttackEffectSound('wind');
+            if(current.burst?.kind==='phase'&&previousBurst!==current.burst)audioService.playAttackEffectSound('flash');
+            if(previousStarTide!==current.starTide&&current.starTide)audioService.playAttackEffectSound('wind');
+            if(previousMirrors!==current.progress.boundaryMirrors)audioService.playAttackEffectSound('flash');
+            if(previousGateMirror&&previousGateMirror!==current.gateWarden?.mirrors&&current.gateWarden?.mirrors)audioService.playAttackEffectSound('wind');
+            if(previousGateMode!=='ray'&&current.gateWarden?.mode==='ray')audioService.playAttackEffectSound('shockwave');
+            if(previousGateMode!=='reflect'&&current.gateWarden?.mode==='reflect')audioService.playAttackEffectSound('flash');
+            if(previousGravity!==current.player.gravity)audioService.playAttackEffectSound('wind');
+            if(current.guardian?.kind==='dial'&&previousPhase!=='lunge'&&current.guardian.phase==='lunge')audioService.playAttackEffectSound('shockwave');
+            if(hero!==current.progress.hero)audioService.playSound('select');
+            const remainingBossHp=currentBoss(current)?.hp;
+            if(bossHp!==undefined&&remainingBossHp!==undefined&&bossHp>remainingBossHp)audioService.playAttackEffectSound('impact');
+            if(previousBellMode!=='wave'&&current.bell?.mode==='wave')audioService.playAttackEffectSound('shockwave');
+            if(previousWardenMode!=='sweep'&&current.warden?.mode==='sweep')audioService.playAttackEffectSound('shockwave');
+            if(current.warden?.valves&&previousWardenValves!==current.warden.valves)audioService.playAttackEffectSound('wind');
+            if(enemy!==undefined&&current.guardian&&enemy>current.guardian.hp)audioService.playAttackEffectSound('impact');
+            if(current.guardian?.kind==='lantern'){
+              if(previousPhase!=='charge'&&current.guardian.phase==='charge')audioService.playAttackEffectSound('lightning');
+              if(previousPhase!=='lunge'&&current.guardian.phase==='lunge')audioService.playAttackEffectSound(current.guardian.strike==='sweep'?'slash':'flash');
+            }
+            if(current.guardian?.kind==='reef'&&previousPhase!=='lunge'&&current.guardian.phase==='lunge')audioService.playAttackEffectSound('wind');
+            if(hp>current.player.hearts || (current.notice==='defeat'&&shown.current?.notice!=='defeat'))audioService.playSound('damage');
+            if(previousClassroomPhase!==current.classroomPhase&&current.progress.room==='rememberedClassroom')audioService.playAttackEffectSound('wind');
+            if(current.saveNeeded){
+              setSaveError(!syncSave(current));
+              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep','starChart','gravitySeal','balanceLens','boundaryMark','gateDefeated','endEcho','notebookRestored'].includes(current.notice))audioService.playSound('correct');
+            }
+            accumulator-=tickMs;
+            const entered=current.progress.room;
+            const firstVisit=!previouslyVisited.includes(entered);
+            const interlude=!joined&&current.progress.akariJoined?'akari':
+              !notebookRead&&current.progress.classroomMemory?'notebook':
+              firstVisit&&hasStory(entered)?entered:null;
+            if(interlude){
+              resetInput();meetingOpen.current=true;setMeeting(interlude);accumulator=0;break;
+            }
+          }
+        }else accumulator=0;
+        last=now;
+        const view=getHud(current), old=shown.current;
+        if(!old||Object.keys(view).some((key)=>view[key as keyof typeof view]!==old[key as keyof typeof view])){
+          shown.current=view;
+          setHud(view);
+        }
+        if(lastDraw!==current.tick&&!document.hidden){
+          school.draw(current);
+          activeCanvas.dataset.reChroniclePlayerX=String(Math.round(current.player.x));
+          activeCanvas.dataset.reChroniclePlayerY=String(Math.round(current.player.y));
+          lastDraw=current.tick;
+        }
+        frame=requestAnimationFrame(draw);
+      }catch(error){
+        console.error('[RE:CHRONICLE]',error);
+        setError(true);
+      }
+    }
+    void loadPanorama().then(panorama=>{
+      if(stopped)return;
+      try{
+        if(!game.current)return;
+        setChronicleView(game.current,viewWidth);
+        school=openSchool(activeCanvas,panorama,!reduceMotion,viewWidth);
+        frame=requestAnimationFrame(draw);
+      }catch(error){
+        console.error('[RE:CHRONICLE]',error);
+        setError(true);
+      }
+    });
+    const down=(event:KeyboardEvent)=>{
+      if(meetingOpen.current){if(event.code==='Escape')dismissMeeting();return;}
+      if(mapOpen.current){if(!event.repeat&&(event.code==='Escape'||event.code==='KeyM')){event.preventDefault();toggleMap();}return;}
+      if(lessonOpen.current||event.altKey||event.ctrlKey||event.metaKey||event.target instanceof HTMLInputElement)return;
+      if(event.code==='Space'&&event.target instanceof HTMLButtonElement)return;
+      if(event.code==='KeyM'){if(!event.repeat)toggleMap();return;}
+      if(event.code==='KeyF'){if(!event.repeat)beginLesson();return;}
+      const command=keyboard[event.code];
+      if(!command)return;
+      event.preventDefault();press(event.code,command);
+    };
+    const up=(event:KeyboardEvent)=>{input.current.held.delete(event.code);};
+    window.addEventListener('keydown',down);
+    window.addEventListener('keyup',up);
+    window.addEventListener('blur',resetInput);
+    document.addEventListener('visibilitychange',resetInput);
+    return ()=>{
+      stopped=true;cancelAnimationFrame(frame);school?.dispose();
+      window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);
+      window.removeEventListener('blur',resetInput);document.removeEventListener('visibilitychange',resetInput);
+      resetInput();
+    };
+  },[playing,viewWidth]);
+
+  const bind=(command:Command)=>({
+    onPointerDown:(event:PointerEvent<HTMLButtonElement>)=>{
+      if(event.button!==0)return;
+      event.preventDefault();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      press(`pointer:${event.pointerId}`,command);
+    },
+    onLostPointerCapture:(event:PointerEvent)=>{input.current.held.delete(`pointer:${event.pointerId}`);},
+    onClick:(event:React.MouseEvent<HTMLButtonElement>)=>{if(event.detail===0)tap(command);},
+  });
+
+  const action=hud?.interaction;
+  const contextLabels: Partial<Record<NonNullable<typeof action>, keyof typeof message>> = {
+    leap:'takeLeap', memory:'takeMemory', treeMemory:'takeMemory', wallKick:'takeMemory',
+    archiveMemory:'takeMemory', canopySeed:'takeMemory', locked:'examine', hatchLocked:'examine',
+    sluiceLocked:'examine', prismLocked:'examine', rootsLocked:'examine',
+    archiveLocked:'examine', indexLocked:'examine', lanternLocked:'examine', phaseLocked:'examine', phaseDash:'takeMemory',
+    tideLocked:'examine', tideBreath:'takeMemory', bellLocked:'examine',
+    canalLocked:'examine', kilnLocked:'examine', remoteValve:'examine', wardenRemote:'examine', wardenLocked:'examine', frostStep:'takeFrostBoots',
+    bootsLocked:'examine', chartLocked:'examine', starChart:'takeStarChart', gravitySeal:'takeGravitySeal', lensLocked:'examine', boundaryLocked:'examine', boundaryMark:'takeBoundaryMark', gateLocked:'examine', endEcho:'takeEndEcho',
+    echoLocked:'examine', classroomLocked:'examine',
+  };
+  const interactionLabel=action?(contextLabels[action]??action):'examine';
+  let goal:keyof typeof message='find';
+  if(hud?.leap){
+    if(hud.room==='furnaceWarden')goal=hud.forgeWardenDefeated?'frostGateGoal':hud.bossPhase===2?'wardenDual':'wardenGoal';
+    else if(hud.room==='permafrost')goal=hud.frostStep?'frostClear':'frostGoal';
+    else if(hud.room==='frostSpire')goal='spireGoal';
+    else if(hud.room==='observatory')goal=hud.starChart?hud.balanceLens?'observatoryExit':'observatoryAdvance':hud.starTide===2?'observatoryChart':hud.starTide===1?'observatoryRelay':'observatoryGoal';
+    else if(hud.room==='gravityGallery')goal=hud.balanceLens?'galleryClear':hud.dialReached?'galleryFight':hud.gravitySeal?'galleryFlip':'galleryGoal';
+    else if(hud.room==='boundaryCastle'){
+      const receiver=boundaryLightAt(hud.boundaryMirrors).receiver;
+      goal=hud.boundaryMark?'castleClear':receiver==='west'?'castleWest':receiver==='east'?'castleEast':'castleGoal';
+    }
+    else if(hud.room==='twinGate')goal=hud.gateWardenDefeated?'gateExit':'gateGoal';
+    else if(hud.room==='memoryEnd')goal=hud.endEcho?'endClear':'endFind';
+    else if(hud.room==='rememberedClassroom')goal=hud.classroomMemory?'classroomClear':
+      hud.classroomCenter?(hud.classroomPhase==='ruin'?'classroomFind':'classroomCross'):
+      hud.classroomPhase==='ruin'?'classroomRuin':'classroomDusk';
+    else if(hud.room==='furnace')goal=hud.forgeValves&CANAL_VALVE?'kilnEnter':'furnaceGoal';
+    else if(hud.room==='kiln')goal=hud.forgeValves&KILN_VALVE?'kilnClear':'kilnGoal';
+    else if(hud.room==='tidalVault')goal=hud.bellDefeated?'vaultClear':'vaultGoal';
+    else if(hud.room==='temple')goal=hud.tideBreath?'tideGoal':'templeGoal';
+    else if(hud.room==='clocktower')goal=hud.phaseDash?hud.pastGrate?'tideGateGoal':'phaseGoal':'clockGoal';
+    else if(hud.room==='elcion')goal=hud.lanternDefeated?'elcionSafe':'elcionGoal';
+    else if(hud.room==='library')goal=hud.archiveMemory?'indexGoal':hud.wallKick?'wallKickGoal':'libraryGoal';
+    else if(hud.room==='tree')goal=!hud.treeMemory?'treeGoal':!hud.wallKick?'libraryEnter':!hud.canopySeed?'returnSeed':'treeOpened';
+    else if(hud.room==='cavern')goal=hud.prismDefeated?'treeEnter':'prismFight';
+    else if(hud.room==='basement')goal=!hud.akariJoined?'meet':hud.relays!==ALL_RELAYS?'relays':'caveGoal';
+    else goal=hud.wallKick&&!hud.canopySeed?'returnSeed':hud.treeMemory?'libraryEnter':hud.prismDefeated?'treeEnter':
+      hud.relays===ALL_RELAYS?'caveGoal':hud.recovered||hud.akariJoined?'explore':'recover';
+  }
+  const maxHp=hud?maxChronicleHealth(hud):0;
+  const story=meeting?stories[meeting]:null;
+  const bossName=hud?.bossType==='gateWarden'?'gateWarden':hud?.bossType==='warden'?'warden':hud?.bossType==='bell'?'bell':'prism';
+  const bossHint=hud?.bossMode==='open'?'prismOpen':hud?.bossMode==='fracture'?'prismShatter':
+    hud?.bossMode==='venting'?'wardenWait':
+    bossName==='gateWarden'?hud?.bossMode==='reflect'?'gateReflect':hud?.bossWave==='catwalk'?'gateCatwalk':'gateFloor':
+    bossName==='warden'?hud?.bossWave==='catwalk'?'wardenCatwalk':'wardenFloor':
+    hud?.bossMode==='surge'?hud.bossWave==='surface'?'bellRising':'bellFalling':
+    bossName==='bell'?hud?.bossWave==='surface'?'bellSurface':'bellBottom':hud?.bossWave==='high'?'prismHigh':'prismLow';
+  const bossMax=bossName==='gateWarden'?GATE_WARDEN_HP:bossName==='warden'?FORGE_WARDEN_HP:bossName==='bell'?BELL_HP:PRISM_HP;
+  const modal=!!meeting||lesson||showMap;
+  return <main className="re-chronicle" data-adventure-screen data-gamepad-navigation-root
+    lang={languageMode==='ENGLISH'?'en':'ja'}>
+    {!hud ? <section className="rc-title" style={{backgroundImage:`linear-gradient(90deg,#10111ce8,#10111c35 68%,#10111c04),url("${titleArt}")`}}>
+      <button className="rc-back" onClick={onBack} data-gamepad-back><ArrowLeft size={18}/>{t('back')}</button>
+      <div className="rc-title-copy">
+        <h1><span>GAKURO</span>RE:CHRONICLE</h1>
+        <p>{t('subtitle')}</p>
+        <div className="rc-title-actions">
+          {hasSave&&<button className="rc-primary" data-gamepad-autofocus onClick={()=>start(readChronicleSave()??newChronicleProgress())}>{t('continue')}</button>}
+          <button className={hasSave?undefined:'rc-primary'} onClick={()=>start(newChronicleProgress())} data-gamepad-autofocus={hasSave?undefined:true}>{t('new')}</button>
+        </div>
+      </div>
+    </section> : <section className="rc-field" data-re-chronicle-room={hud.room} data-re-chronicle-hero={hud.hero}
+      data-re-chronicle-relays={hud.relays} data-re-chronicle-wall-kick={hud.wallKick}
+      data-re-chronicle-gravity={hud.gravity} data-re-chronicle-phase-dash={hud.phaseDash} data-re-chronicle-swimming={hud.swimming}
+      data-gamepad-live={error||modal?undefined:'re-chronicle'}>
+      <header className="rc-hud" inert={modal}>
+        <button className="rc-back" onClick={returnToTitle} data-gamepad-back aria-label={t('back')}><ArrowLeft size={19}/></button>
+        <div className="rc-location"><h2>{t(hud.room)}</h2><p><Flag size={13}/>{t(goal)}</p></div>
+        {hud.room==='basement'&&hud.akariJoined&&<div className="rc-relays" aria-label={`${t('relays')} ${Number(!!(hud.relays&1))+Number(!!(hud.relays&2))}/2`}>
+          {[1,2].map(bit=><Sparkles key={bit} size={14} className={hud.relays&bit?'rc-lit':''}/>)}
+        </div>}
+        <button ref={mapButton} className="rc-map-button" onClick={toggleMap} aria-label={t('map')} title={`${t('map')} (M)`}><MapIcon size={17}/></button>
+        <div className="rc-vitals" aria-label={`HP ${hud.hearts}/${maxHp}`}>
+          {Array.from({length:maxHp},(_,i)=><Heart size={15} key={i} className={i<hud.hearts?'rc-full-heart':''}/>)}
+          {hud.leap&&<Feather className="rc-leap-icon" aria-label={t('leap')} size={16}/>}
+          {hud.wallKick&&<Footprints className="rc-wall-icon" aria-label={t('wallKick')} size={15}/>}
+        </div>
+      </header>
+      <div className="rc-view">
+        <canvas ref={canvas} width={viewWidth} height={VIEW_HEIGHT} aria-label={t(hud.room)}/>
+        {error&&<p className="rc-render-error" role="alert">{t('unavailable')}</p>}
+        {(hud.notice||saveError)&&<p className="rc-notice" role="status">{t(saveError?'unsaved':hud.notice!)}</p>}
+        {!!hud.bossMode&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared'&&<div className="rc-boss" data-phase={hud.bossPhase} data-mode={hud.bossMode}>
+          <div><b>{t(bossName)}</b><span>{t(bossHint)}</span></div>
+          <progress max={bossMax} value={hud.bossHp} aria-label={t(bossName)}/>
+          {bossName==='gateWarden'&&<div className="rc-coolant">
+            <span data-open={hud.gateMirrors===hud.bossWave}><Sparkles size={12} aria-hidden="true"/>
+              {t(hud.gateMirrors==='floor'?'gateLower':'gateRaised')}</span>
+          </div>}
+          {bossName==='warden'&&<div className="rc-coolant">
+            <span data-open={!!(hud.wardenValves&WARDEN_WHEEL)}><Droplets size={12} aria-hidden="true"/>{t('handCircuit')}</span>
+            {hud.bossPhase===2&&<span data-open={!!(hud.wardenValves&WARDEN_REMOTE)}><Sparkles size={12} aria-hidden="true"/>{t('starCircuit')}</span>}
+            <progress aria-label={t('wardenHeat')} max={20} value={hud.wardenHeat}/>
+          </div>}
+        </div>}
+        {hud.enemyHint&&<p className="rc-attack-hint" role="status">{t(hud.enemyHint==='beam'?'lanternBeam':'lanternSweep')}</p>}
+        {hud.gearWarning&&<p className="rc-attack-hint" role="status">{t('gearWarning')}</p>}
+        {hud.reefWarning&&<p className="rc-attack-hint" role="status">{t('reefWarning')}</p>}
+        {(hud.kilnWarning||hud.ventWarning)&&<p className="rc-attack-hint" role="status">{t(hud.kilnWarning?'kilnWarning':'ventWarning')}</p>}
+        {hud.room==='gravityGallery'&&hud.gravitySeal&&<div className="rc-gravity" role="status">
+          {hud.gravity<0?<ArrowUp size={14} aria-hidden="true"/>:<ArrowDown size={14} aria-hidden="true"/>}
+          {t(hud.gravity<0?'gravityCeiling':'gravityFloor')}
+        </div>}
+        {hud.dialReached&&(hud.dialPhase==='charge'||hud.dialPhase==='rest')&&
+          <p className="rc-attack-hint" role="status">{t(hud.dialPhase==='charge'?'dialWarning':'dialOpen')}</p>}
+        {hud.swimming&&<div className="rc-oxygen" data-low={!hud.tideBreath&&hud.air<=5}>
+          <Droplets size={14} aria-hidden="true"/>{hud.tideBreath?<span>{t('air')} ∞</span>:
+            <><span>{t('air')}</span><progress aria-label={t('air')} max={20} value={hud.air}/></>}
+        </div>}
+        {showMap&&<ChronicleMap progress={hud} language={languageMode} name={t} onClose={toggleMap}/>}
+        {story&&<section className="rc-meeting" role="dialog" aria-modal="true" aria-label={t(story.aria)} data-gamepad-modal
+          style={{backgroundImage:`linear-gradient(90deg,#141222f5,#14122271 64%,#14122215),url("${story.art}")`}}>
+          <div className="rc-meeting-copy">
+            <h2>{t(story.heading)}</h2>
+            <p>{t(story.body)}</p>
+            <button className="rc-primary" onClick={dismissMeeting} data-gamepad-autofocus autoFocus>{t(story.confirm)}</button>
+          </div>
+        </section>}
+      </div>
+      <div className="rc-controls" aria-label={t('controls')} inert={modal}>
+        <div className="rc-movement" aria-label={t('move')}>
+          <button aria-label="←" {...bind('left')} disabled={error}><ArrowLeft/></button>
+          <button aria-label="→" {...bind('right')} disabled={error}><ArrowRight/></button>
+        </div>
+        <div className="rc-context">
+          {hud.interaction&&<button className="rc-interact" onClick={()=>tap('interact')} disabled={error||!!meeting}>{t(interactionLabel)} <kbd>E</kbd></button>}
+          {hud.akariJoined&&<button className="rc-switch" onClick={()=>tap('swap')} disabled={error||!!meeting}
+            aria-label={`${t('switchHero')} · ${t(hud.hero)}`}><Repeat2 size={16}/>{t(hud.hero)} <kbd>Q</kbd></button>}
+          {hud.interaction==='rest'&&!hud.studied&&<button onClick={beginLesson} disabled={error}><BookOpen size={16}/>{t('study')} <kbd>F</kbd></button>}
+        </div>
+        <div className="rc-actions">
+          {hud.swimming?<button {...bind('dive')} disabled={error}><ArrowDown/>{t('dive')}</button>:
+            <button {...bind('dash')} disabled={error}><Zap/>{t(hud.phaseDash?'phaseLabel':'dash')}</button>}
+          <button {...bind('attack')} disabled={error||!!meeting}>{hud.hero==='akari'?<Sparkles/>:<Sword/>}{t(hud.hero==='akari'?'starShot':'slash')}</button>
+          <button className="rc-primary" {...bind('jump')} disabled={error}><ArrowUp/>{t(hud.swimming?'rise':'jump')}</button>
+        </div>
+      </div>
+      <p className="rc-keyboard">{t(hud.swimming?'swimControls':'controls')} · M {t('map')}{hud.akariJoined&&<> · {t('swapHint')}</>}</p>
+      {lesson&&<AdventureProblemSheet
+        heading={t('study')} mode={challenge.problemMode} modePool={challenge.problemModePool} languageMode={languageMode}
+        answerMode={challenge.answerMode} assignment={challenge.assignment} isChallenge onClose={dismissLesson}
+        onAnswerResult={challenge.onAnswerResult} onComplete={score=>{
+          if(score>0&&game.current){studyMemory(game.current);setSaveError(!syncSave(game.current));}
+          dismissLesson();
+        }}/>}
+    </section>}
+  </main>;
+}

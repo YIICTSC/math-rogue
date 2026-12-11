@@ -1,0 +1,29 @@
+.island-bank{display:grid;gap:.7rem;color:#19382e}
+.island-bank h3,.island-bank p,.island-bank dl{margin:0}
+.island-bank-counter{display:grid;grid-template-columns:minmax(0,1fr) clamp(78px,25%,150px);align-items:center;gap:.45rem;border-radius:16px;padding:12px;background:#e8f5ed;border:1px solid #aacdb8}
+.island-bank-badge,.island-bank-hours,.island-bank dt,.island-bank-passbook h3{display:flex;align-items:center;gap:.35rem}
+.island-bank-badge{font-weight:750;font-size:.83rem;color:#235342}
+.island-bank-hours{margin-block-start:.4rem!important;font-size:.85rem;font-weight:700}
+.island-bank-art{width:100%;min-width:0}
+.island-bank-balances{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.island-bank-balances div{background:#fcf4df;border:1px solid #decba1;border-radius:12px;padding:8px 12px}
+.island-bank dd{margin:0;font-size:1.34rem;font-weight:800;font-variant-numeric:tabular-nums}
+.island-bank-transfer,.island-bank-review,.island-bank-tabs{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.island-bank button,.island-bank input{min-height:44px}
+.island-bank button{display:inline-flex;align-items:center;justify-content:center;gap:.3rem}
+.island-bank button[aria-pressed=true]{background:#1d634e;color:#fff;border-color:#1d634e}
+.island-bank :is(button,input):focus-visible{outline:3px solid #216f62;outline-offset:2px}
+.island-bank label{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem}
+.island-bank input{width:7ch;border:1px solid #719087;border-radius:8px;text-align:center;font-size:1rem;color:#19382e;background:#fff}
+.island-bank-status:empty{display:none}
+.island-bank-status{font-weight:700}
+.island-bank-passbook{background:#faf9ef;border:1px solid #dacfb5;border-radius:12px;padding:8px 12px;min-width:0}
+.island-bank-passbook ol{max-height:12rem;overflow:auto;list-style:none;padding:0;margin:.25rem 0}
+.island-bank-passbook li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:baseline;gap:.35rem;padding:.3rem 0;border-top:1px solid #dfd9c8;font-variant-numeric:tabular-nums}
+.island-bank-passbook small{white-space:nowrap}
+.island-bank>[data-bank-return]{justify-self:start}
+@media(max-width:410px){.island-bank-passbook li{grid-template-columns:1fr auto auto}.island-bank-passbook small{grid-column:1/-1;justify-self:end}}
+.island-post .island-bank-counter{background:#fff0e6;border-color:#dfb9a3}
+.island-post .island-bank-badge{color:#743a49}
+.island-post .island-bank-balances div{background:#f7ecef;border-color:#dec0ca}
+.island-post>[data-post-return]{justify-self:start}

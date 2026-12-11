@@ -1,0 +1,40 @@
+.gi-scene,.gi-scene-host,.gi-scene-labels {position:absolute;inset:0;min-width:0;min-height:0;overflow:hidden;}
+.gi-scene {background:#82c5c9;contain:layout paint size;}
+.gi-scene-canvas {display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;}
+.gi-scene-labels {pointer-events:none;}
+.gi-scene-name {
+  position:absolute;top:0;left:0;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  border:1px solid #f6e8cc;padding:.13rem .39rem;border-radius:50px;
+  background:#fff6e5ee;color:#30595a;box-shadow:0 1px 4px #2d665933;
+  font:700 clamp(.59rem,1.15vw,.79rem)/1.1 system-ui,sans-serif;
+  will-change:transform;
+}
+.gi-scene-name[data-actor=player] {border-color:#f8d692;background:#fff3cce8;color:#485b63;}
+@media(max-height:435px) and (orientation:landscape){.gi-scene-name{font-size:.60rem;padding:.10rem .3rem;}}
+
+.gi-scene-visitor-overlay:not([data-island-visitors]) {visibility:hidden;}
+.gi-scene-visitor-overlay {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+
+/* The anchor follows the rendered avatar, separate from the pointer and HUD layers. */
+.gi-reward-anchor{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;z-index:2}
+.gi-reward-flat{left:50%;top:calc(50% - 42px);visibility:visible}
+.gi-reward-bubble{
+ position:absolute;bottom:3px;left:0;display:flex;align-items:center;gap:.4rem;
+ transform:translateX(-50%);max-width:min(70vw,230px);width:max-content;
+ padding:.32rem .58rem;border:2px solid #f1ce79;border-radius:1rem;
+ background:#fff8de;color:#244a3f;box-shadow:0 4px 14px #244a3f55;
+ font:700 clamp(.72rem,2.8vw,.93rem)/1.22 system-ui,sans-serif;white-space:nowrap;
+ animation:gi-reward-pop 1750ms ease-out both;
+}
+.gi-reward-bubble strong{overflow:hidden;text-overflow:ellipsis}
+.gi-reward-bubble b{color:#246045;font-variant-numeric:tabular-nums}
+.gi-reward-bubble:after{content:'';position:absolute;top:100%;left:calc(50% - 5px);border:5px solid transparent;border-top-color:#f1ce79}
+@keyframes gi-reward-pop{
+ 0%{opacity:0;transform:translate(-50%,8px) scale(.9)}
+ 12%,78%{opacity:1;transform:translate(-50%,0) scale(1)}
+ 100%{opacity:0;transform:translate(-50%,-7px) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){.gi-reward-bubble{animation:none}}
+.gi-reward-svg{animation:gi-reward-fade 1750ms ease-out both}
+@keyframes gi-reward-fade{0%,100%{opacity:0}12%,78%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.gi-reward-svg{animation:none}}

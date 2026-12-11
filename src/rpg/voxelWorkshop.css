@@ -1,0 +1,124 @@
+.voxel-workshop-overlay{position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:14px;background:#10242dd9;backdrop-filter:blur(8px);touch-action:pan-y}
+.voxel-workshop{width:min(980px,100%);height:min(800px,100%);min-height:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px;padding:18px;background:#f3efe4;color:#233e3c;border:1px solid #c4d0b7;border-radius:18px;box-shadow:0 20px 70px #0008;overflow:hidden;text-align:left}
+.voxel-workshop>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0;min-height:44px}.voxel-workshop h2{margin:2px 0;font-size:25px}.voxel-workshop header small{font-size:10px;letter-spacing:2px;color:#607568}.voxel-workshop nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.voxel-workshop button,.voxel-workshop input,.voxel-workshop select{font:inherit;border:1px solid #b7c5b2;background:#fffdf5;color:#233e3c;border-radius:8px;min-height:42px;padding:8px;touch-action:manipulation}.voxel-workshop button{cursor:pointer;font-weight:650;font-size:13px}.voxel-workshop button:disabled{opacity:.45;cursor:default}.voxel-workshop button[aria-pressed=true]{background:#244e44;color:#fff2cf;border-color:#244e44}.voxel-workshop button:focus-visible,.voxel-workshop input:focus-visible,.voxel-workshop select:focus-visible{outline:3px solid #b67c30;outline-offset:2px}
+.voxel-workshop-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.voxel-workshop-tools>input{min-width:100px;flex:1}.voxel-workshop-tools label{display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}.voxel-workshop-tools input[type=checkbox]{min-height:20px;width:20px}
+.voxel-workshop-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 8px 24px 2px;scrollbar-gutter:stable;touch-action:pan-y}.voxel-workshop-scroll p{font-size:13px;line-height:1.7;margin:4px 0 14px}.voxel-material-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.voxel-material-grid button{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;min-height:98px;font-size:12px;overflow-wrap:anywhere}.voxel-material-grid svg{width:44px;height:44px}.voxel-material-grid b{position:absolute;right:6px;top:4px;font-size:11px;color:#596b5d}
+.voxel-stations{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.voxel-stations span{padding:6px 10px;border-radius:20px;background:#e1ded4;font-size:12px}.voxel-stations span[data-ready=true]{background:#d7e6cd;color:#244d30}
+.voxel-recipe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.voxel-recipe-grid article{border:1px solid #d2d6c6;background:#fffdf6;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.voxel-recipe-grid article>div{display:flex;gap:8px;align-items:center}.voxel-recipe-grid svg{width:34px;height:34px;flex-shrink:0}.voxel-recipe-grid strong{font-size:13px}.voxel-recipe-grid small{font-size:11px;color:#6d7666}.voxel-recipe-grid ul{list-style:none;padding:0;margin:0 0 4px;flex:1;font-size:12px}.voxel-recipe-grid li{display:flex;justify-content:space-between;gap:8px;margin:4px 0}.voxel-recipe-grid li[data-enough=false]{color:#a54f3c}
+.voxel-storage-list{display:grid;gap:6px}.voxel-storage-list article{display:flex;align-items:center;flex-wrap:wrap;gap:6px;background:#fffdf6;padding:8px;border:1px solid #d2d6c6;border-radius:8px}.voxel-storage-list strong{font-size:13px;min-width:100px}.voxel-storage-list span{font-size:12px;margin-right:auto}.voxel-farm-guide{padding:14px;border-radius:12px;background:#e1ebd7;margin-bottom:12px}.voxel-workshop h3{font-size:16px;margin:6px 0}.voxel-workshop footer{font-size:12px;line-height:1.5;border-top:1px solid #cdd2c1;padding-top:8px;max-height:3em;overflow:auto}
+.rpg-workshop-actions{display:flex;gap:4px;margin:5px 0}.rpg-workshop-actions button{min-height:34px!important;font-size:11px!important;padding:4px!important;flex:1}
+@media(max-width:500px){.voxel-workshop-overlay{padding:7px}.voxel-workshop{padding:10px;gap:7px;border-radius:12px}.voxel-workshop h2{font-size:20px}.voxel-material-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.voxel-recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.voxel-recipe-grid article{padding:8px}.voxel-workshop nav button{font-size:12px;padding:6px 2px}.voxel-workshop-tools>select{max-width:135px}.voxel-storage-list strong,.voxel-storage-list span{width:calc(50% - 8px)}}
+@media(max-height:500px){.voxel-workshop-overlay{padding:6px}.voxel-workshop{padding:9px;gap:5px}.voxel-workshop h2{font-size:18px}.voxel-workshop header small{display:none}.voxel-workshop button,.voxel-workshop input,.voxel-workshop select{min-height:34px;padding:5px}.voxel-workshop footer{font-size:11px;max-height:2em}.voxel-workshop>header{min-height:34px}}
+.voxel-item-icon{width:48px;height:48px;object-fit:contain;flex-shrink:0}.voxel-recipe-grid .voxel-item-purpose{font-size:11px;line-height:1.5;margin:0;color:#52694f}.voxel-recipe-grid article>div{align-items:center}
+.voxel-workshop nav { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.voxel-workshop:has(.rpg-research-panel) { grid-template-rows:auto auto minmax(0,1fr) auto; }
+.voxel-workshop:has(.rpg-research-panel) .voxel-workshop-tools { display:none; }
+.rpg-research-panel { display:grid; gap:8px; color:#fff0ce; }
+.rpg-research-panel header,.rpg-research-origin,.rpg-research-progress { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+.rpg-research-panel label { display:flex; align-items:center; gap:5px; }
+.rpg-research-panel select { max-width:100%; padding:4px 7px; }
+.rpg-research-origin input { width:64px; }
+.rpg-research-panel p,.rpg-research-panel h4 { margin:0; }
+.rpg-research-supplies { display:flex; flex-wrap:wrap; padding:0; gap:5px; list-style:none; margin:0; }
+.rpg-research-supplies li { padding:4px 7px; background:#12292d; border-radius:5px; }
+.rpg-research-slice { padding:7px; border:1px solid #a4c0a370; border-radius:7px; }
+.rpg-research-grid { display:grid; gap:5px; padding:0; margin:6px 0 0; list-style:none; }
+.rpg-research-grid li { min-width:0; padding:6px; background:#10272d; border-radius:4px; border:1px dashed #8ea59a; font-size:12px; }
+.rpg-research-grid li[data-placed=true] { border-style:solid; border-color:#bae2a4; }
+.rpg-research-grid small { display:flex; align-items:center; gap:4px; }
+.rpg-research-color { width:8px; height:8px; flex:none; display:inline-block; border-radius:3px; }
+.rpg-blueprint-panel details,.rpg-blueprint-panel fieldset { padding:7px; border:1px solid #91aa9573; border-radius:6px; }
+.rpg-blueprint-panel summary { cursor:pointer; padding:4px 0; }
+.rpg-blueprint-panel textarea { width:100%; min-height:52px; margin:5px 0; padding:6px; color:#f5ecd6; background:#112b31; border:1px solid #8aa898; border-radius:6px; }
+@media (max-width: 520px) {
+ .voxel-workshop nav { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .rpg-blueprint-panel .rpg-research-grid li { padding:3px; font-size:9px; overflow-wrap:anywhere; }
+}
+
+/* Compact inventory layout. Scoped so regular RPG and farm dialogs retain their own styles. */
+.voxel-workshop-overlay:has(>.voxel-compact){padding:clamp(4px,1vw,12px)}
+.voxel-workshop.voxel-compact{--slot:clamp(44px,6vw,64px);--panel:#193437;--slot-bg:#102b30;--line:#57736e;--ink:#f2ead5;--muted:#bbcec4;--accent:#b8d59d;width:min(1080px,100%);height:min(760px,100%);box-sizing:border-box;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:6px;padding:10px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.voxel-workshop.voxel-compact[data-searchable=false]{grid-template-rows:auto auto minmax(0,1fr) auto}
+.voxel-workshop.voxel-compact>header{min-height:34px;gap:8px}
+.voxel-workshop.voxel-compact>header small{display:none}
+.voxel-workshop.voxel-compact>header h2{font-size:clamp(17px,2.1vw,21px);margin:0;line-height:1.25}
+.voxel-workshop.voxel-compact>header>[data-workshop-close]{flex:0 0 44px;width:44px;min-height:36px;height:36px;padding:0;font-size:23px;line-height:1}
+.voxel-workshop.voxel-compact>nav{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:4px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:1px 1px 4px;touch-action:pan-x}
+.voxel-workshop.voxel-compact>nav>button{flex:0 0 auto;min-width:0;width:auto;min-height:40px;height:auto;padding:4px 11px!important;white-space:nowrap;font-size:12px!important;line-height:1.15;border-radius:5px;background:#29464a;color:var(--ink);border:1px solid var(--line)}
+.voxel-workshop.voxel-compact>nav>button[aria-pressed=true]{background:#486a59;border-color:var(--accent);color:#fff9e8}
+.voxel-workshop.voxel-compact>.voxel-workshop-tools{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:5px;min-width:0}
+.voxel-compact .voxel-search{display:flex;align-items:center;flex:1 1 0;min-width:0;border:1px solid var(--line);border-radius:5px;background:#10282e;padding:0 5px;gap:3px;color:var(--muted)}
+.voxel-workshop.voxel-compact .voxel-search>input{flex:1 1 0;min-width:0;width:0;min-height:36px;height:36px;border:0;border-radius:0;padding:3px!important;color:var(--ink);background:transparent;font-size:13px}
+.voxel-compact .voxel-search>input::placeholder{color:#9cb3ad}
+.voxel-workshop.voxel-compact .voxel-search>button{flex:0 0 28px;min-height:30px;padding:0;background:transparent;color:var(--ink);border:0}
+.voxel-workshop.voxel-compact>.voxel-workshop-tools>select{flex:0 1 128px;width:auto;min-width:62px;max-width:35%;min-height:36px;height:36px;padding:3px 5px!important;background:#10282e;color:var(--ink);border:1px solid var(--line);font-size:12px}
+.voxel-compact .voxel-filter{flex:none;gap:3px;min-height:36px;font-size:11px;white-space:nowrap;color:var(--ink)}
+.voxel-compact .voxel-filter>input{accent-color:#9bc38e;min-height:16px;width:16px;padding:0}
+.voxel-workshop.voxel-compact>.voxel-workshop-scroll{padding:0;min-height:0;min-width:0;scrollbar-gutter:auto}
+.voxel-workshop.voxel-compact[data-inventory=true]>.voxel-workshop-scroll{overflow:hidden}
+.voxel-compact .voxel-inventory-layout{display:grid;height:100%;min-height:0;min-width:0;grid-template-columns:minmax(0,1fr) minmax(180px,28%);gap:8px}
+.voxel-compact .voxel-inventory-layout[data-selected=false]{grid-template-columns:minmax(0,1fr)}
+.voxel-compact .voxel-inventory-layout[data-selected=false]>.voxel-selection{display:none}
+.voxel-compact .voxel-inventory-list{overflow:auto;min-height:0;min-width:0;overscroll-behavior:contain;touch-action:pan-y;padding:2px;scrollbar-width:thin}
+.voxel-workshop.voxel-compact .voxel-slot-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(var(--slot),1fr))!important;gap:4px!important;align-content:start;margin:0}
+.voxel-workshop.voxel-compact .voxel-slot-grid>article{display:block!important;min-width:0;padding:0!important;margin:0!important;border:0!important;background:transparent!important}
+.voxel-workshop.voxel-compact .voxel-slot-grid .voxel-slot{position:relative;display:grid!important;place-items:center;width:100%;aspect-ratio:1;min-height:44px!important;max-height:none;height:auto;padding:4px!important;border:1px solid var(--line);border-radius:4px;background:var(--slot-bg);color:var(--ink);overflow:hidden;box-sizing:border-box;line-height:1;cursor:pointer}
+.voxel-workshop.voxel-compact .voxel-slot-grid .voxel-slot[aria-pressed=true]{background:#41634e;border:2px solid var(--accent);padding:3px!important}
+.voxel-compact .voxel-slot-grid .voxel-slot[data-ready=false]>svg,.voxel-compact .voxel-slot-grid .voxel-slot[data-ready=false]>img{opacity:.55}
+.voxel-workshop.voxel-compact .voxel-slot-grid .voxel-slot>svg,.voxel-workshop.voxel-compact .voxel-slot-grid .voxel-slot>img{width:70%;height:70%;max-width:48px;max-height:48px;object-fit:contain}
+.voxel-compact .voxel-slot-count{position:absolute;right:3px;bottom:3px;font-size:11px;font-weight:750;color:#fff9e7;text-shadow:0 1px 2px #000,1px 0 #000,-1px 0 #000;pointer-events:none}
+.voxel-compact .voxel-slot-lock{position:absolute;top:3px;left:3px;background:#7b473f;color:#fff2dd;border-radius:3px;padding:1px 3px;font-size:10px}
+.voxel-compact .voxel-selection{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px;background:#112b30;border:1px solid var(--line);border-radius:5px;touch-action:pan-y}
+.voxel-compact .voxel-detail-heading{display:flex;align-items:center;gap:8px;min-width:0}
+.voxel-compact .voxel-detail-heading>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.voxel-compact .voxel-detail-heading>svg,.voxel-compact .voxel-detail-heading>img{width:38px;height:38px;flex:none}
+.voxel-compact .voxel-detail-heading h3{font-size:14px;line-height:1.25;margin:0}
+.voxel-compact .voxel-detail-heading small{font-size:11px;color:var(--muted)}
+.voxel-workshop.voxel-compact .voxel-detail-dismiss{flex:none;width:34px;min-height:34px;padding:0;background:#29464a;color:var(--ink);border:1px solid var(--line)}
+.voxel-compact .voxel-detail-purpose,.voxel-compact .voxel-empty{font-size:12px;line-height:1.4;margin:0;color:var(--muted)}
+.voxel-compact .voxel-ingredients{display:grid;gap:3px;list-style:none;margin:0;padding:0;font-size:12px}
+.voxel-compact .voxel-ingredients li{display:flex;align-items:center;gap:5px;min-width:0}
+.voxel-compact .voxel-ingredients li>svg,.voxel-compact .voxel-ingredients li>img{width:22px;height:22px;flex:none}
+.voxel-compact .voxel-ingredients li>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.voxel-compact .voxel-ingredients li>b{white-space:nowrap;color:#b7d7aa}
+.voxel-compact .voxel-ingredients li[data-enough=false]>b{color:#ffb7a6}
+.voxel-compact .voxel-craft-actions{display:flex;gap:5px;align-items:center;margin-top:auto}
+.voxel-workshop.voxel-compact .voxel-craft-actions>select{width:64px;min-height:40px;flex:none;background:#203d40;color:var(--ink);border-color:var(--line);padding:4px}
+.voxel-workshop.voxel-compact .voxel-primary{min-height:40px;flex:1;background:#a5c28a;color:#17332b;border:1px solid #bad4a2;padding:5px;font-size:13px}
+.voxel-workshop.voxel-compact .voxel-primary:disabled{opacity:.6;cursor:default}
+.voxel-compact .voxel-storage-list article>svg,.voxel-compact .voxel-storage-list article>img{width:30px;height:30px;flex:none}
+.voxel-workshop.voxel-compact>footer{min-height:0;max-height:1.5em;padding:2px 0 0;font-size:11px;line-height:1.3;color:var(--muted);border-color:var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px) and (orientation:portrait){
+ .voxel-workshop.voxel-compact{--slot:clamp(44px,14vw,60px);padding:7px;gap:5px}
+ .voxel-compact .voxel-inventory-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:5px}
+ .voxel-compact .voxel-inventory-layout[data-selected=false]{grid-template-rows:minmax(0,1fr)}
+ .voxel-compact .voxel-selection{max-height:clamp(105px,29vh,220px);padding:6px;gap:4px}
+ .voxel-compact .voxel-detail-heading>svg,.voxel-compact .voxel-detail-heading>img{width:30px;height:30px}
+ .voxel-compact .voxel-ingredients{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-height:500px) and (orientation:landscape){
+ .voxel-workshop.voxel-compact{--slot:44px;padding:5px;gap:3px}
+ .voxel-workshop.voxel-compact>header{min-height:28px}
+ .voxel-workshop.voxel-compact>header h2{font-size:17px}
+ .voxel-workshop.voxel-compact>header>[data-workshop-close]{height:30px;min-height:30px}
+ .voxel-workshop.voxel-compact>nav>button{min-height:34px;padding:4px 8px!important}
+ .voxel-workshop.voxel-compact>.voxel-workshop-tools>select,.voxel-workshop.voxel-compact .voxel-search>input{min-height:32px;height:32px}
+ .voxel-compact .voxel-selection{padding:5px;gap:4px}
+ .voxel-compact .voxel-inventory-layout{grid-template-columns:minmax(0,1fr) minmax(155px,30%);gap:5px}
+ .voxel-compact .voxel-inventory-layout[data-selected=false]{grid-template-columns:minmax(0,1fr)}
+ .voxel-workshop.voxel-compact>footer{font-size:10px}
+}
+
+/* Offline renders of the original game geometry: one cached image for the whole catalog. */
+.voxel-3d-thumbnail{display:inline-block;width:32px;height:32px;aspect-ratio:1;flex:none;position:relative;overflow:hidden;pointer-events:none;vertical-align:middle}
+.voxel-3d-thumbnail>img{position:absolute;display:block;max-width:none;max-height:none;object-fit:fill;pointer-events:none;}
+.voxel-workshop.voxel-compact .voxel-slot-grid .voxel-slot>.voxel-3d-thumbnail{width:94%;height:94%;max-width:58px;max-height:58px}
+.voxel-compact .voxel-slot-grid .voxel-slot[data-ready=false]>.voxel-3d-thumbnail{opacity:.55}
+.voxel-compact .voxel-detail-heading>.voxel-3d-thumbnail{width:42px;height:42px}
+.rpg-voxel-slots button>.voxel-3d-thumbnail,.rpg-voxel-slots button>svg{width:25px;height:25px}
+.rpg-voxel-palette-button>.voxel-3d-thumbnail{width:24px;height:24px}
+.item-menu-slot>.voxel-3d-thumbnail{width:36px;height:36px}
+@media(max-height:390px) and (orientation:landscape){
+ .rpg-voxel-slots button>.voxel-3d-thumbnail{width:20px;height:20px}
+}

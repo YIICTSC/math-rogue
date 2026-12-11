@@ -1,0 +1,19 @@
+.island-friendship{display:grid;gap:.6rem;color:#193b36}
+.island-friendship :is(h3,p,blockquote){margin:0}
+.island-friendship h3{display:flex;align-items:center;gap:.45rem}
+.island-friendship-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.56rem;padding:.68rem;background:#e2f0d9;border:1px solid #b9cda5;border-radius:16px}
+.island-friendship-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:15px;background:#f9fff1;color:#33754e}
+.island-friendship-card p{font-size:.83rem}
+.island-friendship-level{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap;justify-content:flex-end;font-size:.8rem;color:#825024}
+.island-friendship blockquote{padding:.7rem .85rem;border-left:3px solid #d89b58;border-radius:2px 13px 13px 2px;background:#fff7e4;line-height:1.55}
+.island-friendship-notice:empty{display:none}
+.island-friendship-notice{font-weight:700;color:#1d6247}
+.island-friendship-liked{display:inline-block;margin-inline-start:.35rem;padding:.13rem .38rem;background:#e1ebcf;color:#325745;border-radius:999px}
+
+.island-errand{display:grid;gap:.45rem;padding:.68rem;border:1px solid #c3d2ad;border-radius:14px;background:#eff4e3}
+.island-errand dl{display:flex;flex-wrap:wrap;gap:.35rem .75rem;margin:0;color:#27544a;font-size:.85rem}
+.island-errand dl div{display:flex;gap:.35rem}
+.island-errand dd{margin:0;font-weight:700}
+.island-errand button{justify-self:start}
+.island-errand-actions{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.island-errand-actions button{display:inline-flex;gap:.3rem;align-items:center}

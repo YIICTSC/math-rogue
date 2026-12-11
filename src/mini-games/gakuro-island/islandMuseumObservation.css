@@ -1,0 +1,4 @@
+.island-museum-observation { margin:.6rem 0; padding:.56rem .65rem; border:1px solid #89ab98; border-radius:.65rem; background:#e9f4e9; color:#254b41; }
+.island-museum-observation h4,.island-museum-observed { display:flex; align-items:center; gap:.35rem; margin:.02rem 0 .27rem; font-weight:800; }
+.island-museum-observation-choices { display:flex; flex-wrap:wrap; gap:.35rem; margin:.45rem 0 .13rem; }
+.island-museum-observation-choices button { min-height:44px; font-size:.87rem; }
