@@ -52,7 +52,7 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
   if(credentials.expiresAt<=now()){reset('expired');return;}
   emit({phase:'paused',role:credentials.role,canResume:socket===null,expiresAt:credentials.expiresAt,...(reconnect&&credentials.role==='guest'?{reconnect}:{})});
  }
- function send(message:IslandVisitClient|{type:'gift-command';action:VisitGiftAction}){
+ function send(message:IslandVisitClient|{type:'gift-command';action:VisitGiftAction}|{type:'gift-enable'}){
   if(socket?.readyState!==1)return false;
   try{socket.send(JSON.stringify(message));return true;}
   catch{disconnect();paused();return false;}
@@ -78,6 +78,7 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
    credentials=msg;
    emit(msg.role==='host'?{phase:'hosting',code:msg.code,expiresAt:msg.expiresAt,guests:Object.freeze([])}:
     {phase:'waiting',expiresAt:msg.expiresAt});
+   if(giftEnabled)send({type:'gift-enable'});
    return;
   }
   if(msg.type==='closed'){reset('ended');return;}
