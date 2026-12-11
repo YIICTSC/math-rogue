@@ -47,9 +47,32 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
  const [walking,setWalking]=useState(false);
  useLayoutEffect(()=>{if(phase!=='viewing')setWalking(false);},[phase]);
  const code=normalizeIslandVisitCode(typed);
- const pending=state.phase==='hosting'?state.guests.filter(guest=>!guest.approved).length:0;
+ const decisionFocus=useRef<{seat:number;kind:'approve'|'decline'|'revoke';source:HTMLButtonElement;previous:Element|null}|null>(null);
+ const guests=state.phase==='hosting'?state.guests:[];
+ const pending=guests.filter(guest=>!guest.approved).length;
+ const decide=(kind:'approve'|'decline'|'revoke',seat:number,source:HTMLButtonElement)=>{
+  decisionFocus.current={seat,kind,source,previous:document.activeElement};
+  actions.decide(kind,seat);
+ };
  useLayoutEffect(()=>{
   const live=notice.current,modal=live?.closest('dialog');
+  const decision=decisionFocus.current;
+  if(phase!=='hosting')decisionFocus.current=null;
+  if(modal?.open&&phase==='hosting'&&decision){
+   const changed=guests.find(guest=>guest.seat===decision.seat);
+   const active=document.activeElement;
+   const stillOnDecision=active===decision.source||active===decision.previous||!modal.contains(active);
+   if(!stillOnDecision)decisionFocus.current=null;
+   else if(decision.kind==='approve'?changed?.approved||!changed:!changed){
+    decisionFocus.current=null;
+    const waiting=guests.filter(guest=>guest.seat!==decision.seat&&!guest.approved&&guest.connected);
+    const next=waiting.find(guest=>guest.seat>decision.seat)??waiting[0];
+    const row=next&&modal.querySelector<HTMLElement>(`[data-island-visit-waiting-seat="${next.seat}"]`);
+    // Focus the row instead of arming another decision on a repeated Enter/Space.
+    (row||live)?.focus();
+    return;
+   }
+  }
   if(modal?.open&&!modal.contains(document.activeElement))live?.focus({preventScroll:true});
  });
  const statuses={
@@ -67,8 +90,8 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
  const reset=()=>{setConfirmed(false);setTyped('');setDraft(null);actions.clear();};
  return <div className="island-visit-body" data-island-visit-phase={phase}>
   <p id={id+'-privacy'}>{L('見せるのは地形だけです。名前、課題、持ち物、島の保存データは共有しません。','Only terrain is shared. Names, assignments, belongings and island saves are not shared.','みせるのは ちけいだけ。なまえ、かだい、もちもの、しまの ほぞんデータは みせないよ。')}</p>
-  <p ref={notice} tabIndex={-1} role="status" aria-live="polite" aria-atomic="true">{statuses[phase]}{pending>0&&
-   <> {L(`承認待ち：${pending}人`,`Pending requests: ${pending}`,`まっている ひと：${pending}にん`)}</>}</p>
+  <p ref={notice} tabIndex={-1} role="status" aria-live="polite" aria-atomic="true">{statuses[phase]}{phase==='hosting'&&
+   <> {L(`承認待ち：${pending}人。承認済み：${guests.length-pending}人。`,`Pending requests: ${pending}. Approved guests: ${guests.length-pending}.`,`まっている ひと：${pending}にん。ゆるした ひと：${guests.length-pending}にん。`)}</>}</p>
   {'expiresAt' in state&&<p>{L('招待の残り時間','Invitation time left','しょうたいの のこりじかん')}: {Math.ceil((state.expiresAt-now)/1000)} {L('秒','s','びょう')}</p>}
   {phase==='idle'&&<>
    <fieldset aria-describedby={id+'-privacy'}>
@@ -110,12 +133,12 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    <p>{L('番号は見学してほしい人にだけ教えてください。','Give the code only to the people you want to invite.','きてほしい ひとにだけ、ばんごうを おしえてね。')}</p>
    <ul className="island-visit-guests">{state.guests.map(({seat,approved,connected})=>{
     const guest=L(`見学者 ${seat}`,`Guest ${seat}`,`けんがく ${seat}ばん`);
-    return <li key={seat}><span>{guest} · {approved?connected?L('見学中','Viewing','けんがくちゅう'):L('一時停止','Paused','おやすみちゅう'):L('承認待ち','Waiting','まっています')}</span>
-     {approved?<button type="button" onClick={()=>actions.decide('revoke',seat)}
+    return <li key={seat} tabIndex={approved?undefined:-1} data-island-visit-waiting-seat={approved?undefined:seat} aria-labelledby={id+'-guest-'+seat}><span id={id+'-guest-'+seat}>{guest} · {approved?connected?L('見学中','Viewing','けんがくちゅう'):L('一時停止','Paused','おやすみちゅう'):L('承認待ち','Waiting','まっています')}</span>
+     {approved?<button type="button" onClick={e=>decide('revoke',seat,e.currentTarget)}
       aria-label={L(`${guest}の許可を取り消す`,`Revoke access for ${guest}`,`${guest}の ゆるしを とりけす`)}>{L('許可を取消','Revoke access','ゆるしを とりけす')}</button>:<>
-      <button type="button" disabled={!connected} onClick={()=>actions.decide('approve',seat)}
+      <button type="button" disabled={!connected} onClick={e=>decide('approve',seat,e.currentTarget)}
        aria-label={L(`${guest}を承認`,`Approve ${guest}`,`${guest}を ゆるす`)}>{L('承認','Approve','ゆるす')}</button>
-      <button type="button" onClick={()=>actions.decide('decline',seat)}
+      <button type="button" onClick={e=>decide('decline',seat,e.currentTarget)}
        aria-label={L(`${guest}の申請を断る`,`Decline ${guest}`,`${guest}を ことわる`)}>{L('断る','Decline','ことわる')}</button>
      </>}
     </li>;

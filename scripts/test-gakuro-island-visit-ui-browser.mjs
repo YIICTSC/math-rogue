@@ -90,7 +90,22 @@ try{
  await guest.panel.getByLabel('Invitation code').fill(code);
  await guest.click(guest.button('Request a visit',guest.panel));await guest.phase('waiting');
  assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
- await host.click(host.button(/見学者 [0-9]+を承認/,host.panel));await guest.phase('viewing');
+ const another=await session({lang:'en',who:'Another Guest',touch:true});
+ await another.panel.getByLabel('Invitation code').fill(code);
+ await another.click(another.button('Request a visit',another.panel));await another.phase('waiting');
+ const status=host.panel.getByRole('status');
+ await status.filter({hasText:'承認待ち：2人'}).waitFor();
+ const approve=host.button(/見学者 [0-9]+を承認/,host.panel).first();
+ await approve.focus();await host.page.keyboard.press('Enter');await guest.phase('viewing');
+ await host.page.waitForFunction(()=>document.activeElement?.matches('[data-island-visit-waiting-seat]'));
+ await host.page.screenshot({path:join(output,'normal-island-visit-host-next-request-ja.png'),animations:'disabled'});
+ await host.page.keyboard.press('Tab');
+ await host.page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')?.endsWith('を承認'));
+ await host.page.keyboard.press('Tab');
+ await host.page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')?.endsWith('の申請を断る'));
+ await host.page.keyboard.press('Space');await another.phase('denied');
+ await status.filter({hasText:'承認待ち：0人。承認済み：1人。'}).waitFor();
+ await host.page.waitForFunction(()=>document.activeElement?.matches('[data-island-visit-panel] [role=status]'));
  await guest.panel.getByRole('img',{name:'Shared terrain-only map'}).waitFor();
  const visible=await guest.panel.innerText();assert(!visible.includes('Local Host')&&!visible.includes(code));
  const received=guest.panel.locator('[data-island-visit-map] svg');
@@ -116,12 +131,31 @@ try{
  await host.click(host.button('この画面で再接続',host.panel));await host.phase('hosting');await guest.phase('viewing');
  assert.equal(await walk.count(),0,'reconnection must not reopen the walking view');
  await guest.click(guest.panel.locator('[data-island-visit-start-walk]'));await walk.waitFor();
- await host.click(host.button(/見学者 [0-9]+の許可を取り消す/,host.panel));await guest.phase('ended');await walk.waitFor({state:'detached'});
+ await host.button(/見学者 [0-9]+の許可を取り消す/,host.panel).focus();
+ await host.page.keyboard.press('Enter');await guest.phase('ended');await walk.waitFor({state:'detached'});
+ await status.filter({hasText:'承認待ち：0人。承認済み：0人。'}).waitFor();
+ await host.page.waitForFunction(()=>document.activeElement?.matches('[data-island-visit-panel] [role=status]'));
+ await host.click(host.button('招待を終了',host.panel));await host.phase('idle');
+ await guest.click(guest.button('Start over',guest.panel));await guest.phase('idle');
+ await guest.page.setViewportSize({width:360,height:640});
+ await guest.panel.getByLabel('Terrain to share').selectOption('near');
+ await guest.panel.getByRole('checkbox').check();
+ await guest.click(guest.button('Open invitation',guest.panel));await guest.phase('hosting');
+ const mobileCode=await guest.panel.locator('.island-visit-code').innerText();
+ await host.panel.getByLabel('招待番号',{exact:true}).fill(mobileCode);
+ await host.click(host.button('見学を申し込む',host.panel));await host.phase('waiting');
+ const mobileApprove=guest.button(/Approve Guest [0-9]+/,guest.panel);
+ const touchBounds=await mobileApprove.boundingBox();assert(touchBounds.height>=44&&touchBounds.width>=44);
+ await guest.click(mobileApprove);await host.phase('viewing');
+ await guest.page.waitForFunction(()=>document.activeElement?.matches('[data-island-visit-panel] [role=status]'));
+ await guest.page.screenshot({path:join(output,'normal-island-visit-host-touch-en.png'),animations:'disabled'});
+ await guest.click(guest.button(/Revoke access for Guest [0-9]+/,guest.panel));await host.phase('ended');
+ await guest.page.waitForFunction(()=>document.activeElement?.matches('[data-island-visit-panel] [role=status]'));
  assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
  await guest.click(guest.button('Back to bulletin board',guest.panel));
  await guest.panel.waitFor({state:'detached'});
  await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-entry'));
- for(const {page,before,errors} of [host,guest]){
+ for(const {page,before,errors} of [host,guest,another]){
   const local=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;return {inventory:s.inventory,coins:s.coins,position:s.position};});
   assert.deepEqual(local,before);assert.deepEqual(errors,[]);
  }
