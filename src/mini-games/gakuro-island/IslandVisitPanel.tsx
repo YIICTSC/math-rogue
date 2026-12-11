@@ -227,7 +227,10 @@ function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft}:{lang:La
   onCancel={e=>{e.preventDefault();e.stopPropagation();close();}}
   onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();if(!e.repeat)close();}}}>
   <header><h3 id={heading}>{['島の見学（開発試験）','Island visit (development trial)','しまの けんがく（おためし）'][lang]}</h3>
-   <button type="button" autoFocus onClick={close}>{['掲示板に戻る','Back to bulletin board','けいじばんに もどる'][lang]}</button>
+   <button type="button" autoFocus onClick={close} aria-label={['掲示板に戻る','Back to bulletin board','けいじばんに もどる'][lang]}>
+    <span data-island-visit-full-exit aria-hidden="true">{['掲示板に戻る','Back to bulletin board','けいじばんに もどる'][lang]}</span>
+    <span data-island-visit-compact-exit aria-hidden="true">{['‹ 掲示板','‹ Board','‹ けいじばん'][lang]}</span>
+   </button>
   </header>
   <IslandVisitPanelView lang={lang} hostDraft={hostDraft} snapshot={locallyExpired?{phase:'expired'}:snapshot} now={Math.max(clock,now())}
    actions={{...adapter,clear:()=>{setLocallyExpired(false);adapter.clear();}}}/>

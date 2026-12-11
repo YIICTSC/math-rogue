@@ -63,3 +63,10 @@
 .island-visit-building-grid button[data-build-placed]{border-style:solid;background:#ccedca;color:#1e492a;opacity:1;}
 .island-visit-building-palette button[aria-pressed=true]{outline:2px solid #446341;outline-offset:-3px;}
 .island-visit-building-gap{display:grid;place-items:center;color:#8d7a62;}
+
+/* Narrow landscape leaves the readable back action and its full accessible name, not a clipped heading. */
+.island-visit-dialog>header [data-island-visit-compact-exit]{display:none}
+@media (orientation:landscape) and (max-height:480px) and (max-width:520px){
+ .island-visit-dialog:has(.island-visit-body[data-island-visit-coop-walking])>header [data-island-visit-full-exit]{display:none}
+ .island-visit-dialog:has(.island-visit-body[data-island-visit-coop-walking])>header [data-island-visit-compact-exit]{display:inline}
+}
