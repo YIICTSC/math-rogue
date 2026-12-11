@@ -62,8 +62,13 @@ try{
    window.WebSocket=new Proxy(ws,{construct(target,args,kind){const socket=Reflect.construct(target,args,kind);window.preflightQAConnection=socket;return socket;}});
   });
   await page.goto(rig.url);await page.getByLabel('試験の入場鍵').fill(admissionKey);
+  const resources=[];
+  page.on('response',res=>resources.push({path:new URL(res.url()).pathname,status:res.status()}));
+  const post=page.waitForResponse(res=>new URL(res.url()).pathname==='/island-visit-preflight/admit');
   await page.getByRole('button',{name:'試験に入る'}).click();
-  await page.getByRole('button',{name:'島の見学を試す'}).waitFor();
+  assert.equal((await post).status(),303,'exact-origin form must yield an admission');
+  try{await page.getByRole('button',{name:'島の見学を試す'}).waitFor();}
+  catch(e){console.error(JSON.stringify({resources,errors,badCsp}));throw e;}
   const cookie=(await ctx.cookies()).find(c=>c.name==='__Host-island-preflight');
   assert(cookie&&cookie.secure&&cookie.httpOnly&&cookie.sameSite==='Strict'&&cookie.path==='/');
   await page.evaluate(value=>localStorage.setItem('gakuro-island-save-v1',value),canary);

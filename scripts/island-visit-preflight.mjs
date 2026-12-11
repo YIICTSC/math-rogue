@@ -5,6 +5,7 @@
  */
 import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
 import {createServer} from 'node:https';
+import {readFile} from 'node:fs/promises';
 import {request as innerRequest} from 'node:http';
 import {createRequire} from 'node:module';
 import {build} from 'esbuild';
@@ -23,6 +24,11 @@ const policy="default-src 'none'; script-src 'self'; style-src 'self'; img-src '
 export async function startIslandVisitPreflight({enabled=false,key,cert,admissionKey,port=0}={}){
  if(enabled!==true||!key||!cert||!strong(admissionKey)||!Number.isInteger(port)||port<0||port>65535)throw new Error('Explicit loopback trial, TLS credentials, and an unshared 32-byte base64url admission key are required.');
  const guard=digest(admissionKey);
+ // The shared walk component has one trusted static style tag. Pin just that.
+ const walkSource=await readFile(new URL('../src/mini-games/gakuro-island/IslandVisitGuestWalk.tsx',import.meta.url),'utf8');
+ const walkCss=walkSource.match(/const walkCss=\x60([^\x60]*)\x60;/)?.[1];
+ if(!walkCss||walkCss.includes('${')||walkCss.includes('\\'))throw new Error('The trial walk style needs a reviewed CSP rule.');
+ const walkPin="'sha256-"+digest(walkCss).toString('base64')+"'";
  const {outputFiles}=await build({entryPoints:['scripts/fixtures/island-visit-preflight-client.tsx'],bundle:true,write:false,jsx:'automatic',
   format:'esm',platform:'browser',outdir:'preflight-dist',entryNames:'client',define:{'import.meta.env.DEV':'true','process.env.NODE_ENV':'"production"'}});
  const get=name=>outputFiles.find(f=>f.path.endsWith('/'+name))?.text;
@@ -43,7 +49,7 @@ export async function startIslandVisitPreflight({enabled=false,key,cert,admissio
   return strong(token)?(admissions.get(token)??0):0;
  }
  const exact=req=>typeof authority==='string'&&authority!==''&&req.headers.host===authority;
- const headers=(type)=>({'Cache-Control':'no-store','Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':policy.replace("connect-src 'self'","connect-src 'self' "+origin.replace('https:','wss:'))});
+ const headers=(type)=>({'Cache-Control':'no-store','Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','Content-Security-Policy':policy.replace("style-src 'self'","style-src 'self' "+walkPin).replace("connect-src 'self'","connect-src 'self' "+origin.replace('https:','wss:'))});
  const send=(res,status,text,type='text/plain; charset=utf-8',extra={})=>{res.writeHead(status,{...headers(type),...extra});res.end(text);};
  function deny(socket){socket.end('HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');}
  const https=createServer({key,cert,minVersion:'TLSv1.2'},(req,res)=>{
