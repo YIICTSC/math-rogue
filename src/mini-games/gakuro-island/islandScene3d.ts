@@ -58,10 +58,25 @@ export function islandViewExtent(aspect:number,low:boolean) {
 }
 const labelText=(value:string|undefined)=>String(value??'').trim().slice(0,36);
 
+// The outdoor field keeps at most one paused renderer per quality in this
+// document. Rebuilding Three on the same native context would recreate its
+// default textures and re-upload shared GLTF maps on every return to the island.
+// A lease never contains a scene, per-scene listeners, or a running frame loop.
+const idleIslandRenderers=new Map<boolean,T.WebGLRenderer>();
+if(typeof window!=='undefined')window.addEventListener('pagehide',()=>idleIslandRenderers.clear());
+const clearCanvasSceneMarkers=(canvas:HTMLCanvasElement)=>{
+  delete canvas.dataset.islandChannelWebgl;delete canvas.dataset.islandWaterfallWebgl;
+};
+
 export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement, initial:IslandSceneProps,read:()=>IslandSceneProps,
   onLost:()=>void, rewardAnchor?:()=>HTMLElement|null, fieldWork?:(now:number,blocked:boolean)=>number|undefined) {
   const {world,conditions}=initial, low=Boolean(initial.lowQuality), get=tileLookup(world);
-  const renderer=new T.WebGLRenderer({antialias:!low,alpha:false,powerPreference:'low-power'});
+  const parked=idleIslandRenderers.get(low);idleIslandRenderers.delete(low);
+  const reusable=parked&&!parked.getContext().isContextLost()?parked:undefined;
+  if(parked&&!reusable)parked.dispose();
+  const renderer=reusable??new T.WebGLRenderer({antialias:!low,alpha:false,powerPreference:'low-power'});
+  if(reusable)renderer.resetState();
+  clearCanvasSceneMarkers(renderer.domElement);
   renderer.domElement.className='gi-scene-canvas';
   renderer.domElement.setAttribute('aria-hidden','true');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,low?1:1.55));
@@ -492,7 +507,8 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     if(x>=0&&z>=0&&x<world.width&&z<world.height)select(x,z);
   };
   const pointerCancel=()=>{down=undefined;};
-  const lost=(event:Event)=>{event.preventDefault();cancelAnimationFrame(frame);onLost();};
+  let contextLost=false;
+  const lost=(event:Event)=>{contextLost=true;event.preventDefault();cancelAnimationFrame(frame);onLost();};
   renderer.domElement.addEventListener('pointerdown',pointerDown);
   renderer.domElement.addEventListener('pointerup',pointerUp);
   renderer.domElement.addEventListener('pointercancel',pointerCancel);
@@ -852,10 +868,16 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     clearPaths();delete host.dataset.islandLaidPaths;delete host.dataset.islandPathCursor;delete host.dataset.islandPathInlays;
     residentBodies.dispose();actorShadows.dispose();salon.dispose();delete host.dataset.islandHairMesh;outfit.dispose();delete host.dataset.islandLookMesh;delete host.dataset.islandUmbrellaMesh;scene.clear();
-    // All scene resources and renderer caches are released below. Avoid forcing a
-    // synchronous native context loss here: with software WebGL a drained canvas
-    // can still block the input event that is returning to the title.
-    renderer.dispose();renderer.domElement.remove();labelHost.replaceChildren();
+    renderer.renderLists.dispose();
+    const canvas=renderer.domElement;
+    clearCanvasSceneMarkers(canvas);canvas.remove();labelHost.replaceChildren();
+    if(!contextLost&&!idleIslandRenderers.has(low)&&!renderer.getContext().isContextLost()){
+      // Only a 1×1 inactive drawing buffer is needed until the next scene sizes it.
+      renderer.setSize(1,1,false);
+      idleIslandRenderers.set(low,renderer);
+    }else renderer.dispose();
+    // Never force synchronous loss on a context here; that can block the input
+    // event while the browser's software renderer is draining old commands.
     delete host.dataset.islandFrameMode;delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;
   };
 }
