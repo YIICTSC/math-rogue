@@ -133,6 +133,36 @@ try{
  }
  assert(moved,'the approved guest can step from the spawn');
  await guest.page.screenshot({path:join(output,'normal-island-visit-walk-en.png'),animations:'disabled'});
+ // A second guest can be viewing when the first alternates between walking and the map.
+ await another.click(another.button('Start over',another.panel));await another.phase('idle');
+ await another.panel.getByLabel('Invitation code').fill(code);
+ await another.click(another.button('Request a visit',another.panel));await another.phase('waiting');
+ await host.click(host.button(/見学者 [0-9]+を承認/,host.panel));await another.phase('viewing');
+ await status.filter({hasText:'承認待ち：0人。承認済み：2人。'}).waitFor();
+ const startWalk=guest.panel.locator('[data-island-visit-start-walk]');
+ const backToMap=guest.button('Back to terrain map',walk);
+ assert.equal(await backToMap.count(),1,'the walking screen must offer a return to the map without leaving the visit');
+ const visitedTile=await pos.getAttribute('data-island-visit-guest-position');
+ assert.notEqual(visitedTile,startPos);
+ await guest.click(backToMap);await walk.waitFor({state:'detached'});
+ await guest.phase('viewing');await startWalk.waitFor();
+ await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-start-walk'));
+ assert.deepEqual(await received.locator('path').evaluateAll(paths=>paths.map(p=>[p.getAttribute('d'),p.getAttribute('fill')])),confirmedShape);
+ await guest.page.screenshot({path:join(output,'normal-island-visit-back-to-map-en.png'),animations:'disabled'});
+ await guest.click(startWalk);await walk.waitFor();
+ await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-guest-controls'));
+ assert.equal(await pos.getAttribute('data-island-visit-guest-position'),visitedTile,'same-visit map navigation preserves the walking position');
+ await guest.page.screenshot({path:join(output,'normal-island-visit-walk-back-control-en.png'),animations:'disabled'});
+ await guest.page.keyboard.press('Escape');await walk.waitFor({state:'detached'});
+ await guest.phase('viewing');
+ await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-start-walk'));
+ await status.filter({hasText:'承認待ち：0人。承認済み：2人。'}).waitFor();
+ await another.phase('viewing');
+ assert.deepEqual(await another.panel.locator('[data-island-visit-map] svg path').evaluateAll(paths=>paths.map(p=>[p.getAttribute('d'),p.getAttribute('fill')])),confirmedShape);
+ await another.click(another.button('Leave visit',another.panel));await another.phase('idle');
+ await status.filter({hasText:'承認待ち：0人。承認済み：1人。'}).waitFor();
+ await guest.click(startWalk);await walk.waitFor();
+ assert.equal(await pos.getAttribute('data-island-visit-guest-position'),visitedTile);
  // The guest's transport fails once before it can connect, then stalls without a response.
  // Same-tab recovery must not ask the host to approve the visit again.
  await guest.page.evaluate(()=>window.endLocalVisitTransport());

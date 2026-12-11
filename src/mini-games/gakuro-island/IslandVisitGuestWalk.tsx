@@ -7,7 +7,8 @@ const style={
 } as const;
 type Tag=keyof typeof style;
 export type IslandVisitGuestMap=Readonly<{version:1;access:'view-only';width:number;height:number;terrain:readonly Tag[]}>;
-type Point=Readonly<{x:number;z:number}>;
+export type IslandVisitGuestPoint=Readonly<{x:number;z:number}>;
+type Point=IslandVisitGuestPoint;
 const move={up:{x:0,z:-1},down:{x:0,z:1},left:{x:-1,z:0},right:{x:1,z:0}} as const;
 type Direction=keyof typeof move;
 const bindings:Readonly<Record<string,Direction>>={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
@@ -74,17 +75,18 @@ const walkCss=`
 `;
 
 /** Render only while the parent has a live, approved view. Moving never saves or sends coordinates. */
-export function IslandVisitGuestWalk({lang,approvedMap,onLeave}:{
- lang:Lang;approvedMap:unknown;onLeave:()=>void;
+export function IslandVisitGuestWalk({lang,approvedMap,onLeave,onBackToMap,startAt}:{
+ lang:Lang;approvedMap:unknown;onLeave:()=>void;onBackToMap?:(point:Point|null)=>void;startAt?:Point|null;
 }){
  const map=useMemo(()=>parseIslandVisitGuestMap(approvedMap),[approvedMap]);
  if(!map)return null;
  const identity=map.width+'x'+map.height+':'+map.terrain.map(t=>typeNames.indexOf(t)).join('');
- return <Walk key={identity} lang={lang} map={map} onLeave={onLeave}/>;
+ return <Walk key={identity} lang={lang} map={map} onLeave={onLeave} onBackToMap={onBackToMap} startAt={startAt}/>;
 }
-function Walk({lang,map,onLeave}:{lang:Lang;map:IslandVisitGuestMap;onLeave:()=>void}){
+function Walk({lang,map,onLeave,onBackToMap,startAt}:
+ {lang:Lang;map:IslandVisitGuestMap;onLeave:()=>void;onBackToMap?:(point:Point|null)=>void;startAt?:Point|null}){
  const title=useId(),help=useId(),focus=useRef<HTMLDivElement>(null);
- const [point,setPoint]=useState(()=>islandVisitGuestStart(map));
+ const [point,setPoint]=useState(()=>startAt&&walkable(at(map,startAt))?startAt:islandVisitGuestStart(map));
  const held=useRef<{id:number;direction:Direction;timer:number|null}|null>(null);
  const keys=useRef(new Set<string>());
  const stop=useCallback(()=>{
@@ -152,7 +154,11 @@ function Walk({lang,map,onLeave}:{lang:Lang;map:IslandVisitGuestMap;onLeave:()=>
   </g>);
  }
  const tag=point?at(map,point):undefined;
- return <section style={panel} aria-labelledby={title} data-island-visit-guest-walk>
+ return <section style={panel} aria-labelledby={title} data-island-visit-guest-walk onKeyDown={e=>{
+  if(!onBackToMap||e.key!=='Escape'||e.nativeEvent.isComposing)return;
+  e.preventDefault();e.stopPropagation();
+  if(!e.repeat){stop();onBackToMap(point);}
+ }}>
   <style>{walkCss}</style>
   <h4 id={title} style={{margin:0}}>{tr(lang,'地形を散策','Walk the terrain','ちけいを さんさく')}</h4>
   <p id={help} style={{margin:0}}>{tr(lang,'見るだけの散策です。WASD・矢印キー・画面の矢印で移動。島には何も保存しません。','Look around with WASD, arrow keys, or the on-screen arrows. No changes are saved.','みるだけの さんさくだよ。キーか がめんの やじるしで あるこう。しまには ほぞん しないよ。')}</p>
@@ -186,7 +192,8 @@ function Walk({lang,map,onLeave}:{lang:Lang;map:IslandVisitGuestMap;onLeave:()=>
    {point&&tag?tr(lang,`現在地：${labels[tag][lang]}（${point.x+1}, ${point.z+1}）`,`You are here: ${labels[tag][lang]} (${point.x+1}, ${point.z+1})`,`いま いる ばしょ：${labels[tag][lang]}（${point.x+1}, ${point.z+1}）`)
     :tr(lang,'歩ける場所はありません。地形図は見ることができます。','There is no walkable land. You can still look at the map.','あるける ばしょは ないよ。ちけいずは みられるよ。')}
   </p>
-  <button type="button" onClick={onLeave} style={{...button,justifySelf:'end',fontSize:'1rem'}}>{tr(lang,'散策を退出','Leave walk','さんさくを おわる')}</button>
+  {onBackToMap&&<button type="button" onClick={()=>{stop();onBackToMap(point);}} style={{...button,fontSize:'1rem'}}>{tr(lang,'地形図に戻る','Back to terrain map','ちけいずに もどる')}</button>}
+  <button type="button" onClick={onLeave} style={{...button,justifySelf:'end',fontSize:'1rem'}}>{tr(lang,'見学をやめる','Leave visit','けんがくを やめる')}</button>
   </div>
  </section>;
 }

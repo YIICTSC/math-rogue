@@ -116,7 +116,7 @@ try{
   await page.evaluate(()=>window.debug.invalid());
   await page.locator(view).waitFor({state:'detached'});
   await page.locator('[data-approve]')[touch?'tap':'click']();
-  const exit=page.getByRole('button',{name:['散策を退出','Leave walk','さんさくを おわる'][lang],exact:true});
+  const exit=page.getByRole('button',{name:['見学をやめる','Leave visit','けんがくを やめる'][lang],exact:true});
   await exit[touch?'tap':'click']();
   await matches(page,'[data-left]','data-left','1');
   await page.locator(view).waitFor({state:'detached'});
@@ -184,7 +184,7 @@ try{
    delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));
   });
   await page.keyboard.press('ArrowLeft');
-  await page.getByRole('button',{name:'散策を退出'}).press('Enter');
+  await page.getByRole('button',{name:'見学をやめる'}).press('Enter');
   await page.locator(view).waitFor({state:'detached'});
   await page.waitForFunction(()=>document.activeElement?.hasAttribute('data-approve'));
   assert.deepEqual(errors,[]);
