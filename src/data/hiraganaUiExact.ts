@@ -1,7 +1,9 @@
 // Generated from trans() UI literals. Mini-game content and debug-only screens are excluded.
 import {RELEASE_110_HIRAGANA} from './release110';
+import {RELEASE_111_HIRAGANA} from './release111';
 export const HIRAGANA_UI_EXACT: Record<string, string> = {
   ...RELEASE_110_HIRAGANA,
+  ...RELEASE_111_HIRAGANA,
   "星潮の航路": "ほししおのこうろ",
   "ことば日和": "ことばびより",
   "ひろがれ学ロアイランド": "ひろがれ がくロアイランド",

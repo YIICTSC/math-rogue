@@ -1,5 +1,6 @@
 import { RPG_ENGLISH } from './rpgEnglish';
 import {RELEASE_110_ENGLISH} from './release110';
+import {RELEASE_111_ENGLISH} from './release111';
 export const ENGLISH_RUNTIME_EXACT: Record<string, string> = {
   "障害物をかわし、教科を育てて帰宅を目指そう。": "Dodge obstacles and race home. Upgrade your skills.",
   "行動を予約し、連携で敵を倒す戦略バトル。": "Queue actions and outsmart your enemies.",
@@ -29,6 +30,7 @@ export const ENGLISH_RUNTIME_EXACT: Record<string, string> = {
   "仲間を編成し、作戦と部隊指揮で戦場を切り開こう。": "Build squads, plan tactics and command the battlefield.",
 
   ...RELEASE_110_ENGLISH,
+  ...RELEASE_111_ENGLISH,
   '星潮の航路': 'Star Tide',
   'ことば日和': 'Kotoba Biyori',
   'ひろがれ学ロアイランド': 'Gakuro Island',
