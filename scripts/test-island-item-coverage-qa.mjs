@@ -13,7 +13,7 @@ const {outputFiles:[binary]}=await build({stdin:{contents:`
  define:{'import.meta.env.BASE_URL':'"/"','import.meta.env.DEV':'false','import.meta.env.PROD':'true'}});
 const box={exports:{}};new Function('require','module','exports',binary.text)(require,box,box.exports);
 const {ISLAND_ITEMS,createIslandItemModel,islandItemModelPath,DISH_CATALOG,ISLAND_HEROES}=box.exports;
-async function glb(path){
+async function glb(path,semantic=false){
  const data=await readFile('public/'+path);
  assert.equal(data.readUInt32LE(0),0x46546c67);
  assert.equal(data.readUInt32LE(4),2);
@@ -35,9 +35,10 @@ async function glb(path){
   for(const c of n.children??[])visit(c);
  }
  for(const n of scene.nodes)visit(n);
- let positions=0;
+ let positions=0,partMeshes=0;
  for(const m of meshes)for(const p of parsed.meshes[m].primitives){
   const a=parsed.accessors[p.attributes.POSITION],v=parsed.bufferViews[a.bufferView];
+  if(Object.keys(p.attributes).some(x=>x.toLowerCase()==='_part'))partMeshes++;
   const positionReaders={5120:['readInt8',1],5121:['readUInt8',1],5122:['readInt16LE',2],5123:['readUInt16LE',2],5126:['readFloatLE',4]};
   const encoding=positionReaders[a.componentType];
   assert(a.count>=3&&a.type==='VEC3'&&encoding);
@@ -55,6 +56,7 @@ async function glb(path){
   assert(sample>0);positions+=a.count;
  }
  assert(positions>=3);
+ if(semantic){assert(partMeshes>0,'wardrobe mesh requires semantic parts');assert(parsed.skins?.some(s=>s.joints.some(j=>parsed.nodes[j]?.name==='head')),'wardrobe must expose the head bone');}
  return positions;
 }
 function mesh(root){
@@ -98,9 +100,10 @@ for(const {id} of ISLAND_HEROES){
  try{
   await glb('models/protagonists/'+id+'.glb');
   await access('public/models/protagonists/'+id+'.png');
+  await glb('models/sports-wardrobe/'+id+'.glb',true);
  }catch(e){heroes.push({id,reason:e.message.slice(0,130)});}
 }
-console.log('INVENTORY AUDIT',JSON.stringify({totals,missing,problems,fallback,heroCount:ISLAND_HEROES.length,heroes}));
+console.log('INVENTORY AUDIT',JSON.stringify({totals,missing,problems,fallback,heroCount:ISLAND_HEROES.length,semanticHeroCount:ISLAND_HEROES.length-heroes.length,heroes}));
 assert.equal(totals.dishes,250);
 assert.equal(ISLAND_HEROES.length,26);
 assert.deepEqual(missing,[],'every actual inventory row needs a mesh');

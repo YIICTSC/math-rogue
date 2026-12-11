@@ -22,7 +22,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  const context=await browser.newContext({viewport:light?{width:390,height:844}:{width:1080,height:730},hasTouch:light,locale:'ja-JP',timezoneId:'Asia/Tokyo',reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[],badModels=[];
- page.on('pageerror',e=>errors.push(e.message));page.on('response',res=>{if(res.status()>=400&&res.url().includes('/models/gakuro-island/'))badModels.push(new URL(res.url()).pathname);});
+ page.on('pageerror',e=>errors.push(e.message));page.on('response',res=>{if(res.status()>=400&&/\/models\/(?:gakuro-island|sports-wardrobe)\//.test(res.url()))badModels.push(new URL(res.url()).pathname);});
  page.setDefaultTimeout(65000);
  await page.clock.setFixedTime(new Date('2026-12-12T10:30:00+09:00'));
  const url='http://127.0.0.1:'+vite.httpServer.address().port+route+'?lang=ja';
