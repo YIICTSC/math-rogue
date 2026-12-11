@@ -122,8 +122,10 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
  const treasureActive=(phase==='viewing'||phase==='hosting')&&!!state.treasure&&state.treasure.type!=='treasure-status';
  const observationActive=(phase==='viewing'||phase==='hosting')&&(state.cooperative?.type==='coop-progress'||
    state.cooperative?.type==='coop-status'&&state.cooperative.status==='offered');
+ const guestPondLayout=phase==='viewing'&&state.pond?.type==='pond-board'?'board':
+  phase==='viewing'&&state.pond?.type==='pond-offer'?'offer':undefined;
  const compactCoopWalk=phase==='viewing'&&walking&&state.cooperative?.type==='coop-progress';
- return <div className="island-visit-body" data-island-visit-phase={phase} data-island-visit-coop-walking={compactCoopWalk||undefined}>
+ return <div className="island-visit-body" data-island-visit-phase={phase} data-island-visit-coop-walking={compactCoopWalk||undefined} data-island-visit-pond-layout={guestPondLayout}>
   <p id={id+'-privacy'} data-island-visit-overview-note>{L('見せるのは地形だけです。名前、課題、持ち物、島の保存データは共有しません。','Only terrain is shared. Names, assignments, belongings and island saves are not shared.','みせるのは ちけいだけ。なまえ、かだい、もちもの、しまの ほぞんデータは みせないよ。')}</p>
   <p ref={notice} tabIndex={-1} data-island-visit-overview-note role="status" aria-live="polite" aria-atomic="true">{statuses[phase]}{phase==='hosting'&&
    <> {L(`承認待ち：${pending}人。承認済み：${guests.length-pending}人。`,`Pending requests: ${pending}. Approved guests: ${guests.length-pending}.`,`まっている ひと：${pending}にん。ゆるした ひと：${guests.length-pending}にん。`)}</>}</p>

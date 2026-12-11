@@ -13,3 +13,19 @@
 @media (prefers-reduced-motion:reduce){.island-visit-pond [data-pond-float="waiting"]{animation:none}}
 @media (forced-colors:active){.island-visit-pond{border-color:CanvasText}.island-visit-pond-water{forced-color-adjust:none}}
 @media (max-height:370px) and (orientation:landscape){.island-visit-pond-water svg{height:62px}}
+
+@media (orientation:landscape) and (max-height:380px){
+ .island-visit-dialog:has([data-island-visit-pond-layout])>header{
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;padding:.3rem .6rem;gap:.35rem
+ }
+ .island-visit-dialog:has([data-island-visit-pond-layout])>header h3{font-size:1rem;line-height:1.2}
+ .island-visit-dialog:has([data-island-visit-pond-layout])>header button{white-space:nowrap}
+ .island-visit-dialog .island-visit-body[data-island-visit-pond-layout]{padding:.35rem;gap:.35rem}
+ .island-visit-body[data-island-visit-pond-layout="offer"]>[data-island-visit-overview-note],
+ .island-visit-body[data-island-visit-pond-layout="board"]>:not(.island-visit-pond){display:none}
+ .island-visit-body[data-island-visit-pond-layout]>.island-visit-pond{padding:.35rem;gap:.3rem}
+}
+@media (orientation:landscape) and (max-height:380px) and (max-width:520px){
+ .island-visit-dialog:has([data-island-visit-pond-layout])>header [data-island-visit-full-exit]{display:none}
+ .island-visit-dialog:has([data-island-visit-pond-layout])>header [data-island-visit-compact-exit]{display:inline}
+}

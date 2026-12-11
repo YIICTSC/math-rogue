@@ -254,7 +254,7 @@ try{
   await guest.phase('viewing');await another.phase('viewing');
   await secondWalk.locator('[data-island-visit-guest-controls]').focus();
   await another.page.keyboard.press('Escape');await secondWalk.waitFor({state:'detached'});
-  if(compactExercise){
+  if(compactExercise&&!pondTest){
    await guest.page.setViewportSize({width:390,height:844});
    await another.page.setViewportSize({width:390,height:844});
   }
@@ -374,15 +374,26 @@ try{
   const selector='[data-island-visit-pond]',h=host.panel.locator(selector),a=guest.panel.locator(selector),b=another.panel.locator(selector);
   const saved=async ({page})=>page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1'));
   const beforePond=await Promise.all([host,guest,another].map(saved));
+  const guestWasWalking=await guest.panel.locator('[data-island-visit-guest-walk]').count()>0;
   const join='Join the fishing activity',leave='Leave fishing activity only';
   const act=p=>p.locator('[data-pond-action]');
   const count=(p,n)=>p.locator('[data-pond-count="'+n+'"]').waitFor();
+  const visibleRect=locator=>locator.evaluate(el=>{
+   const r=el.getBoundingClientRect(),body=el.closest('.island-visit-body').getBoundingClientRect();
+   const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+   return r.top>=body.top-.5&&r.bottom<=Math.min(body.bottom,innerHeight)+.5&&r.left>=0&&r.right<=innerWidth&&
+    (el===hit||el.contains(hit));
+  });
   const waitBite=(p)=>p.locator('[data-pond-float="bite"]').waitFor();
   const playCatch=async(s,p)=>{
    await s.click(act(p));await waitBite(p);await s.click(act(p));
   };
   await host.click(h.getByRole('button',{name:'共同釣りを始める',exact:true}));
   await a.getByRole('button',{name:join,exact:true}).waitFor();await b.getByRole('button',{name:join,exact:true}).waitFor();
+  if(compactExercise){
+   assert(await visibleRect(a.getByText('Reel in at the signal. This does not change your island items or records.',{exact:true})), 'pond instructions visible in small landscape');
+   assert(await visibleRect(a.getByRole('button',{name:join,exact:true})), 'pond join control visible in small landscape');
+  }
   await host.panel.locator('[data-island-visit-building]').waitFor({state:'detached'});
   await guest.click(a.getByRole('button',{name:join,exact:true}));
   await a.getByText('Waiting for at least two anglers.',{exact:true}).waitFor();
@@ -396,10 +407,18 @@ try{
   await count(b,0);
   await guest.click(act(a));
   await waitBite(a);
-  assert.equal(await a.locator('[data-pond-cue]').getAttribute('role'),'status');
+  const cue=a.locator('[data-pond-cue]');
+  assert.equal(await cue.getAttribute('role'),'status');
+  if(compactExercise){
+   assert(await visibleRect(cue),'bite label must be fully visible in a small landscape');
+   assert(await visibleRect(act(a)),'reel must be directly touchable with the cue still visible');
+  }
   const touch=await act(a).boundingBox();assert(touch&&touch.height>=44&&touch.width>=44);
   await a.screenshot({path:join(output,'island-pond-bite-en.png'),animations:'disabled'});
-  await act(a).press('Enter');await count(h,1);await count(b,1);
+  if(compactExercise){
+   const bounds=await act(a).boundingBox();await guest.page.touchscreen.tap(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+  }else await act(a).press('Enter');
+  await count(h,1);await count(b,1);
   await guest.click(a.getByRole('button',{name:leave,exact:true}));
   await count(h,0);await count(b,0);
   await b.getByText('Waiting for at least two anglers.',{exact:true}).waitFor();assert(await act(b).isDisabled());
@@ -412,7 +431,13 @@ try{
   await host.click(h.getByRole('button',{name:'共同釣りを終了',exact:true}));
   await a.waitFor({state:'detached'});await b.waitFor({state:'detached'});
   await guest.phase('viewing');await another.phase('viewing');
+  await guest.panel.locator(guestWasWalking?'[data-island-visit-guest-walk]':'[data-island-visit-map]').waitFor({state:'visible'});
+  await another.panel.locator('[data-island-visit-map]').waitFor({state:'visible'});
   assert.deepEqual(await Promise.all([host,guest,another].map(saved)),beforePond,'fishing must not touch the ordinary local save');
+  if(compactExercise){
+   await guest.page.setViewportSize({width:390,height:844});
+   await another.page.setViewportSize({width:390,height:844});
+  }
   console.log('PASS actual noticeboard pond with host and two guests: separate consent, early reel retry, live cue, 44px control, keyboard reel, withdrawal removes catch, completion, return, no ordinary save changes');
  }
  const startWalk=guest.panel.locator('[data-island-visit-start-walk]');

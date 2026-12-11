@@ -39,9 +39,10 @@ jobs:
           pnpm run typecheck
       - run: pnpm exec playwright install --with-deps chromium
       - run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_ISLAND_VISIT_BUILD=1 QA_ISLAND_VISIT_POND=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - run: QA_OUTPUT=/tmp/island-local-pond/compact QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_COMPACT=1 QA_ISLAND_VISIT_POND=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: local-pond-synthetic
-          path: /tmp/island-local-pond/island-pond-*.png
+          path: /tmp/island-local-pond/**/island-pond-*.png
           if-no-files-found: ignore
