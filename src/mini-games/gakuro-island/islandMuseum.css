@@ -56,7 +56,7 @@
 
 .island-museum-watch{position:absolute;inset:.52rem .56rem auto;display:flex;align-items:center;justify-content:space-between;gap:.5rem;pointer-events:none}
 .island-museum-watch strong,.island-museum-watch button,.island-museum-direction [data-museum-watch-open]{padding:.58rem .75rem;border-radius:.72rem;background:#f8f4df;color:#254d46;border:1px solid #7e9f86;font-weight:800}
-.island-museum-watch button{pointer-events:auto}
+.gakuro-island .island-museum-watch button[data-museum-watch-exit]{pointer-events:auto;min-height:44px}
 .island-museum-direction:has([data-museum-watch-open]){display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem}
 @media(max-width:420px){.island-museum-watch strong,.island-museum-watch button,.island-museum-direction [data-museum-watch-open]{font-size:.84rem;padding:.46rem .55rem}}
 

@@ -58,7 +58,7 @@ export function islandViewExtent(aspect:number,low:boolean) {
 const labelText=(value:string|undefined)=>String(value??'').trim().slice(0,36);
 
 export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement, initial:IslandSceneProps,read:()=>IslandSceneProps,
-  onLost:()=>void, rewardAnchor?:()=>HTMLElement|null) {
+  onLost:()=>void, rewardAnchor?:()=>HTMLElement|null, fieldWork?:(now:number,blocked:boolean)=>number|undefined) {
   const {world,conditions}=initial, low=Boolean(initial.lowQuality), get=tileLookup(world);
   const renderer=new T.WebGLRenderer({antialias:!low,alpha:false,powerPreference:'low-power'});
   renderer.domElement.className='gi-scene-canvas';
@@ -131,7 +131,8 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     scene.add(waterfall.group);
     const {x,z,dx,dz}=initial.waterfall;renderer.domElement.dataset.islandWaterfallWebgl=[x,z,dx,dz].join(',');
   }
-  const reduceWaterMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):undefined;
+  const reduceWaterMotion=Boolean(reducedMotion?.matches);
   let highlandMesh:T.Mesh|undefined,highlandReference:IslandSceneProps['highlands'],rampReference:IslandSceneProps['highlandRamp'],highlandKey='';
   const clearHighlands=()=>{
     if(highlandMesh){scene.remove(highlandMesh);highlandMesh.geometry.dispose();highlandMesh=undefined;}
@@ -600,6 +601,9 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     if(disposed)return;
     frame=requestAnimationFrame(run);
     const props=read();
+    if(document.hidden||props.paused||props.quietBackdrop){
+      fieldWork?.(now,true);delete host.dataset.islandHeroFieldMotion;
+    }
     if(document.hidden||props.paused){if(lodgeVisual?.root.visible)hideLodge();return;}
     const mode=props.quietBackdrop?'backdrop':'active';
     const switched=host.dataset.islandFrameMode!==mode;
@@ -649,11 +653,15 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       reward.style.transform='translate3d('+((vector.x+1)*viewW/2).toFixed(1)+'px,'+((1-vector.y)*viewH/2).toFixed(1)+'px,0)';
       reward.style.visibility=Math.abs(vector.x)>.96||Math.abs(vector.y)>.91?'hidden':'visible';
     }
+    const work=fieldWork?.(now,!showHero||Boolean(ocean||player.walking||props.quietBackdrop||reducedMotion?.matches));
     if(showHero){
       hero.root.position.set(player.x,(player.groundY??0)-(ocean ? .41 : 0),player.z);
       hero.root.rotation.y=player.heading;
-      hero.update(dt,player.walking?'Walk':'Idle');
+      hero.update(dt,work?'Mine':player.walking?'Walk':'Idle',false,work);
     }
+    if(work){
+      if(host.dataset.islandHeroFieldMotion!==String(work))host.dataset.islandHeroFieldMotion=String(work);
+    }else delete host.dataset.islandHeroFieldMotion;
     const scarf=props.state.wardrobe?.wear;
     scarfVisual.visible=Boolean(scarf&&!ocean?.submerged);
     if(scarfVisual.visible&&scarf){
@@ -788,6 +796,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   return ()=> {
     if(disposed)return;
     disposed=true;cancelAnimationFrame(frame);observation?.disconnect();window.removeEventListener('resize',resize);
+    fieldWork?.(performance.now(),true);delete host.dataset.islandHeroFieldMotion;
     document.removeEventListener('visibilitychange',lodgeVisibility);lodgeVisual?.dispose();lodgeVisual=undefined;lodgeLayer?.removeFromParent();lodgeLayer=undefined;hideLodge();
     renderer.domElement.removeEventListener('pointerdown',pointerDown);
     renderer.domElement.removeEventListener('pointerup',pointerUp);

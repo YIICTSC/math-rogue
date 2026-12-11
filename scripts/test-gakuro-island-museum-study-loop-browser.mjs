@@ -50,6 +50,9 @@ try{
     const ids={fossil:['fossil-vertebra'],fish:h.MUSEUM_ROOM_STATIONS.fish.map(t=>t.ids[0]),insect:['butterfly'],sea:['seaStar']};
     for(const id of Object.values(ids).flat())s.inventory[id]=1;
     if(cardProof){ids.fish.push('medaka');ids.sea.push('octopus');s.inventory.medaka=1;s.inventory.octopus=1;}
+    // Keep this transactional test funded as the museum gains more display stations.
+    // Gameplay cost stays one energy per successful donation.
+    s.energy=Math.max(s.energy,Object.values(ids).flat().length+8);
     s.inventory.tomatoSeed=2;s.inventory.tomato=3;s.inventory.carrotSeed=0;
     if(showcase){
      const {CROP_IDS}=await import('/src/mini-games/gakuro-island/farmCatalog.ts');
@@ -269,6 +272,7 @@ try{
     for(const id of ids){
      assert.equal(await hall.locator('[data-museum-exhibit='+id+']').getAttribute('data-placed'),'false');
      const before=await save(), beforeStable=await stable();
+     assert(before.energy>0,`Fixture ran out of energy before ${room}/${id}`);
      const donation=hall.locator('[data-museum-donate='+id+']'), flag=room+'Donations';
      await page.evaluate(({key,id,flag})=>{
       const set=Storage.prototype.setItem;
