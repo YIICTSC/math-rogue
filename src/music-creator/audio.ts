@@ -3,6 +3,7 @@ import {loadRecordedSample,playRecordedSample,recordedVoice} from './recordedSam
 import {drumPitchCount} from './recordedDrums';
 import {isDrumInstrument,renderBuiltInVoice} from './instrumentVoices';
 import {audibleTracks, stepSeconds, type MusicProject, type Note, type Track} from './project';
+import {buildMeterTimeline} from './meter';
 import {connectRecordingEffects, hasRecordingEffects} from './recordingEffects';
 
 const SAMPLE_RATE = 32000;
@@ -86,14 +87,16 @@ export async function renderProject(project: MusicProject, fromBar = 0, toBar = 
   options: {masterCompression?: boolean; trackMix?: boolean; sampleRate?: number} = {}): Promise<AudioBuffer> {
   const step = stepSeconds(project.bpm);
   const sampleRate = options.sampleRate ?? SAMPLE_RATE;
+  const timeline=buildMeterTimeline(project);
+  const selectedStart=(timeline.bars[fromBar]?.startStep??timeline.totalSteps)*step;
+  const end=(timeline.bars[toBar]?.startStep??timeline.totalSteps)*step;
   const skip = fromBar > 0 && audibleTracks(project.tracks).some(track =>
     track.instrument === 'recording' && track.clips.length > 0 && hasRecordingEffects(track.effects))
-    ? fromBar * 16 * step : 0;
+    ? selectedStart : 0;
   // Render the effects' lead-in before cropping a bar, so echoes and room
   // tails from earlier bars sound the same as they do in the full song.
-  const start = skip ? 0 : fromBar * 16 * step;
-  const end = toBar * 16 * step;
-  const seconds = end - start;
+  const start = skip ? 0 : selectedStart;
+  const seconds = Math.max(0,end-start);
   const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(seconds * sampleRate)), sampleRate);
   await prepareRecordedProject(ctx,{...project,tracks:audibleTracks(project.tracks)});
   let master: AudioNode = ctx.destination;

@@ -1,5 +1,6 @@
 import {scheduleSequenceNote} from './audio';
 import {scheduleMetronome} from './studioTempo';
+import {buildMeterTimeline,locateMeterStep} from './meter';
 import {audibleTracks, stepSeconds, type MusicProject, type Note, type Track} from './project';
 
 export type RecordingStem={trackId:string;buffer:AudioBuffer};
@@ -30,8 +31,17 @@ const key=(id:string,step:number,pitch:number)=>JSON.stringify([id,step,pitch]);
  * lookahead so edits stay interactive and offline WAV rendering stays independent.
  */
 export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingStems=[],metronome,onStep,onEnd}:Options):LiveSequence {
-  const rangeStart=fromBar*16, span=(toBar-fromBar)*16;
-  const stepDuration=stepSeconds(readProject().bpm), sequenceDuration=span*stepDuration;
+  // The transport freezes the meter/range for this run, like the BPM.
+  // Tracks are still sampled live so edits can change pending notes.
+  const project=readProject(),timeline=buildMeterTimeline(project);
+  const rangeStart=timeline.bars[fromBar]?.startStep??timeline.totalSteps;
+  const rangeEnd=timeline.bars[toBar]?.startStep??timeline.totalSteps;
+  const span=rangeEnd-rangeStart;
+  if(span<=0){
+    queueMicrotask(onEnd);
+    return { stop:()=>{},updateMix:()=>{},currentStep:()=>rangeStart,updateNote:()=>{} };
+  }
+  const stepDuration=stepSeconds(project.bpm), sequenceDuration=span*stepDuration;
   const start=ctx.currentTime+.035;
   const compressor=ctx.createDynamicsCompressor();
   compressor.threshold.value=-8; compressor.ratio.value=7; compressor.connect(ctx.destination);
@@ -72,7 +82,10 @@ export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingS
   });
   updateMix();
   const slotStep=(ordinal:number)=>rangeStart+ordinal%span;
-  const currentStep=()=>slotStep( Math.max(0,Math.floor((ctx.currentTime-start)/stepDuration)) );
+  const currentStep=()=>{
+    const ordinal=Math.max(0,Math.floor((ctx.currentTime-start)/stepDuration));
+    return slotStep(loop?ordinal:Math.min(span-1,ordinal));
+  };
   const stop=()=>{
     if(stopped) return;
     stopped=true;
@@ -105,7 +118,10 @@ export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingS
     next=Math.max(next,Math.ceil((now-start-.018)/stepDuration));
     while((loop||next<span)&&start+next*stepDuration<=now+LOOKAHEAD) {
       const step=slotStep(next);
-      if(step%4===0&&metronome?.())scheduleMetronome(ctx,compressor,Math.max(now,start+next*stepDuration),step%16===0);
+      if(metronome?.()){
+        const location=locateMeterStep(timeline,step);
+        if(location?.stepInBeat===0)scheduleMetronome(ctx,compressor,Math.max(now,start+next*stepDuration),location.stepInBar===0);
+      }
       for(const track of audibleTracks(readProject().tracks)) if(track.instrument!=='recording') {
         for(const note of track.notes) if(note.step===step) schedule(track,note,next);
       }
