@@ -31,7 +31,8 @@ function press(code,down) {
  const event=new KeyboardEvent(down?'keydown':'keyup',{code:physical,key,bubbles:true,cancelable:true,repeat:false});
  Object.defineProperties(event,{keyCode:{value:codes[code]},which:{value:codes[code]}});
  if(down)running.add(code);else running.delete(code);
- canvas.dispatchEvent(event);
+ // The upstream Sokol Web runtime registers its key callbacks on the window.
+ window.dispatchEvent(event);
 }
 function releaseAll(){for(const code of [...running])press(code,false);}
 window.addEventListener('blur',releaseAll);

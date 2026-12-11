@@ -115,12 +115,14 @@ try{
  assert(bin.length>512&&bin.subarray(0,8).equals(Buffer.from('ARDUBOY\0')));
  assert(bin.subarray(0x39,0x43).equals(Buffer.from('Bootloader')));
  cases.push('real Prince of Arabia FX loads on desktop, full cart download');
+ await desktop.context.close();
 
  const mobile=await open({width:390,height:844},true), m=mobile.page;
  await showMenu(m,debug.href);await entry(m).tap();
  await m.locator('[data-arduboy-input]').setInputFiles({name:download.suggestedFilename(),mimeType:'application/octet-stream',buffer:bin});
  await state(m,'playing').waitFor({timeout:45000});
  await m.waitForTimeout(800);
+ await display(m).screenshot({path:join(output,'arduboy-phone-before-input.png')});
  const cdp=await mobile.context.newCDPSession(m);
  async function touchKey(key){
   const control=m.locator('[data-arduboy-key="'+key+'"]');
@@ -131,7 +133,8 @@ try{
   assert.equal(await control.getAttribute('data-held',{timeout:2500}),'true','A real touch reaches '+key);
   await m.waitForTimeout(210);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await m.waitForTimeout(180);
+  await m.waitForTimeout(200);
+  assert.equal(await control.getAttribute('data-held'),null,'A real touch releases '+key);
  }
  await touchKey('ArrowRight');
  await touchKey('ArrowDown');
@@ -140,6 +143,12 @@ try{
  await m.waitForTimeout(1700);
  await m.screenshot({path:join(output,'arduboy-phone-cart.png')});
  const playFrame=await actualFrame(m,'arduboy-phone-cart-touch-lcd.png');
+ if(titleFrame.equals(playFrame)){
+  const focused=m.frameLocator('.arduboy-display iframe').locator('canvas');
+  await focused.focus();await m.keyboard.down('z');await m.waitForTimeout(480);await m.keyboard.up('z');await m.waitForTimeout(2000);
+  const direct=await actualFrame(m,'arduboy-phone-physical-z-diagnostic.png');
+  console.error('Touch did not launch; actual keyboard Z changes the image:',!direct.equals(playFrame));
+ }
  assert(!titleFrame.equals(playFrame),'touch controls must switch from cart title to the game');
  assert(!mobile.requests.some(u=>/bloggingadeadhorse/.test(u)),'local cart was not uploaded or fetched from the catalog');
  cases.push('downloaded BIN opens locally and renders in mobile with touch controls');
