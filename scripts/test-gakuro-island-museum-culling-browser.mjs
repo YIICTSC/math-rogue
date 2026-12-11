@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
-import {armCivicStop} from './fixtures/island-civic-room-proof.mjs';
+import {armCivicStop,civicScreenshot} from './fixtures/island-civic-room-proof.mjs';
 
 const out=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'museum-cull-'));
 await mkdir(out,{recursive:true});
@@ -84,8 +84,8 @@ try{
     await p.locator('[data-island-museum][data-museum-room='+room+']').waitFor();
     if(!fallback)await p.waitForFunction(models=>Number(document.querySelector('[data-museum-renderer]')?.dataset.islandMuseumModels)===models,fixture[room].models);
    };
-   const move=async(x,z,dx,dz,key)=>{
-    const stop=await armCivicStop(p,{attr:'data-museum-position',x,z,dx,dz,key,tolerance:.14,axisTolerance:.27,touch:false});
+   const move=async(x,z,dx,dz,key,tolerance=.14)=>{
+    const stop=await armCivicStop(p,{attr:'data-museum-position',x,z,dx,dz,key,tolerance,axisTolerance:.07,touch:false});
     await p.keyboard.down(key);try{await stop();}finally{await p.keyboard.up(key);}
    };
    const sample=label=>p.evaluate(label=>new Promise((resolve,reject)=>{
@@ -121,8 +121,19 @@ try{
      assert(entry.cases&&!entry.cases.split(',').includes(closeId),'Far case must not be active at entry: '+room);
      assert(entry.cases.split(',').length<fixture[room].stations.length);
     }
-    await move(room==='fish'?3:2.25,6,-1,0,'KeyA');
-    await move(room==='fish'?3:2.25,room==='fish'?3:3.04,0,-1,'KeyW');
+    // Approach via today's public aisles. The old x=3 northbound route hits
+    // connected-river (x=3.15,z=4.30); x=4 is the unobstructed middle.
+    if(room==='fish'){
+     for(let i=0;i<3;i++)await p.keyboard.press('ArrowUp');
+     await p.keyboard.press('ArrowLeft');
+     assert.equal(await hall.getAttribute('data-museum-position'),'3.000,3.000');
+    }else{
+     // Go above the entrance displays, then walk the passage between
+     // the left wall displays and the center-left insect shelves.
+     await p.keyboard.press('ArrowUp');
+     await move(2.15,5,-1,0,'KeyA',.05);
+     await move(2.15,3.04,0,-1,'KeyW');
+    }
     if(!base)await p.waitForFunction(id=>(document.querySelector('[data-museum-renderer]')?.dataset.museumLiveCases??'').split(',').includes(id),closeId);
     stats[room].near=await sample(room+' walking near');
     if(!base)assert(stats[room].near.cases.split(',').length<fixture[room].stations.length,'Opposite cases stay reduced during a walk-up: '+room);
@@ -130,7 +141,23 @@ try{
      await hall.locator('[data-museum-watch-open]').press('Enter');
      await hall.locator('[data-museum-watch-exit]').waitFor();
      if(!base)await p.waitForFunction(n=>(document.querySelector('[data-museum-renderer]')?.dataset.museumLiveCases??'').split(',').length===n,fixture[room].stations.length);
-     await hall.locator('[data-museum-watch-exit]').press('Enter');
+     const watchExit=hall.locator('[data-museum-watch-exit]');
+     const watchOpen=hall.locator('[data-museum-watch-open]');
+     await p.waitForFunction(()=>document.activeElement?.hasAttribute('data-museum-watch-exit'));
+     if(quality==='low'){
+      for(const [orientation,width,height] of [['portrait',360,640],['landscape',640,360]]){
+       await p.setViewportSize({width,height});
+       const box=await watchExit.boundingBox();
+       assert(box&&box.x>=0&&box.y>=0&&box.x+box.width<=width+.5&&box.y+box.height<=height+.5,'Watch return remains on-screen: '+orientation);
+       await watchExit.click({trial:true});
+       if(process.env.MUSEUM_CULL_SCREENSHOTS==='1')await civicScreenshot(c,p,out,'aquarium-watch-'+orientation);
+      }
+      await p.setViewportSize({width:1000,height:720});
+     }
+     await p.keyboard.press('Escape');
+     await watchExit.waitFor({state:'detached'});
+     await p.waitForFunction(()=>document.activeElement?.hasAttribute('data-museum-watch-open'));
+     await watchOpen.waitFor();
      await hall.getByRole('button',{name:'展示を調べる',exact:true}).press('Enter');
      const specimen=hall.locator('[data-island-fossil-renderer=ready]');
      await specimen.locator('canvas').waitFor();
