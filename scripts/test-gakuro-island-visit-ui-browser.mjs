@@ -155,15 +155,15 @@ try{
  await guest.click(guest.button(/Revoke access for Guest [0-9]+/,guest.panel));await host.phase('ended');
  await guest.page.waitForFunction(()=>document.activeElement?.matches('[data-island-visit-panel] [role=status]'));
  assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
- await guest.click(guest.button('Back to bulletin board',guest.panel));
- await guest.panel.waitFor({state:'detached'});
- await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-entry'));
  await guest.click(guest.button('End invitation',guest.panel));await guest.phase('idle');
  const mobileScope=guest.panel.getByLabel('Terrain to share'),mobileConsent=guest.panel.getByRole('checkbox'),mobileOpen=guest.button('Open invitation',guest.panel);
  assert(await mobileScope.evaluate(el=>document.activeElement===el),'touch host should return to the area selector');
  assert.equal(await mobileScope.inputValue(),'');
  assert(await mobileConsent.isDisabled()&&!(await mobileConsent.isChecked())&&await mobileOpen.isDisabled());
  await guest.page.screenshot({path:join(output,'normal-island-visit-host-reinvite-en.png'),animations:'disabled'});
+ await guest.click(guest.button('Back to bulletin board',guest.panel));
+ await guest.panel.waitFor({state:'detached'});
+ await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-entry'));
  for(const {page,before,errors} of [host,guest,another]){
   const local=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;return {inventory:s.inventory,coins:s.coins,position:s.position};});
   assert.deepEqual(local,before);assert.deepEqual(errors,[]);
