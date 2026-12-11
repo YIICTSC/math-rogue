@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+
+const {outputFiles:[file]}=await build({entryPoints:['src/mini-games/gakuro-island/islandFieldWorkMotion.ts'],bundle:true,write:false,format:'esm',platform:'node'});
+const {createIslandFieldWorkClock}=await import('data:text/javascript;base64,'+Buffer.from(file.text).toString('base64'));
+const frame=createIslandFieldWorkClock();
+const event=(id,cue='wood')=>({id,cue});
+assert.equal(frame(undefined,0),undefined);
+assert.equal(frame(event(1),30),1);
+assert.equal(frame(event(1),679),1);
+assert.equal(frame(event(1),680),undefined);
+assert.equal(frame(event(1),681),undefined);
+assert.equal(frame(event(2,'stone'),700),2);
+assert.equal(frame(event(2,'stone'),760,true),undefined);
+assert.equal(frame(event(2,'stone'),770),undefined,'No replay after opening a menu or moving');
+assert.equal(frame(event(3,'dig'),800,true),undefined);
+assert.equal(frame(event(3,'dig'),810),undefined,'Disabled graphics/reduced motion consumes the same cue');
+assert.equal(frame(event(4,'pick'),830),undefined);
+assert.equal(frame(event(5,'fish'),840),undefined,'Non-work rewards have no unrelated gesture');
+assert.equal(frame(event(6,'dig'),860),6);
+assert.equal(frame(event(7,'wood'),870),7,'New work restarts the selected one-shot');
+assert.equal(frame(undefined,880),undefined);
+assert.equal(frame(event(7),890),undefined);
+assert.equal(frame(event(6),900),undefined,'Older reward never replays');
+console.log('PASS 650 ms one-shot, wood / stone / dig, blocked and resumed scenes, non-work cues, expiry and newer work');
