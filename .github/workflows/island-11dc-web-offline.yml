@@ -1,0 +1,66 @@
+name: Island 11dc web build and true offline continue
+on:
+  push:
+    branches: [codex/island-11dc-web-offline-qa]
+    paths: ['.github/workflows/island-11dc-web-offline.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 34
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+      QA_OUTPUT: /tmp/island-warm-offline
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Prove exact accepted development source and QA-only changes
+        run: |
+          test "$(git rev-parse HEAD^)" = "11dcfd14556bebc89f126f03fe733cf2ebff8677"
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" -eq 3
+          git diff --quiet HEAD^ HEAD -- src public server build-tools vite.config.ts index.html index.tsx package.json pnpm-lock.yaml
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm run server:build
+      - name: Verify no Island gift lab in normal server module graph
+        run: |
+          node --input-type=module <<'EOF'
+          import assert from 'node:assert/strict';
+          import { build } from 'esbuild';
+          const { metafile } = await build({entryPoints:['server/index.ts'],outfile:'server/dist/index.mjs',bundle:true,platform:'node',format:'esm',target:'node22',packages:'external',metafile:true,define:{'import.meta.env':'{}'},write:false});
+          const inputs=Object.keys(metafile.inputs);
+          assert(inputs.includes('server/index.ts'));
+          for(const suffix of ['/islandVisitGiftLab.ts','/islandVisitLoopback.ts','/islandVisitGiftProtocol.ts']) assert(!inputs.some(x=>x.endsWith(suffix)),suffix);
+          console.log(`Normal server: ${inputs.length} inputs; isolated visit and gift wire absent`);
+          EOF
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Pages backend-independent web production build
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+        run: pnpm run build
+      - name: Startup budget and retained logical Pages bytes (read only)
+        run: |
+          node scripts/verify-web-startup-budget.mjs
+          node scripts/island-qa-measure-pages-dist.mjs
+      - name: Actual Island learning on localhost with web server and connections physically stopped
+        run: node scripts/fixtures/island-warm-offline/verify-island-offline-learning.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-11dc-offline-qa-proof
+          path: |
+            /tmp/island-warm-offline/results.json
+          if-no-files-found: ignore
