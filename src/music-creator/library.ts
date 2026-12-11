@@ -1,4 +1,4 @@
-import {isScene, type Scene, type MusicProject} from './project';
+import {MAX_PROJECTS,isScene, type Scene, type MusicProject} from './project';
 
 const DB_NAME = 'learning-rogue-music-creator';
 interface Assignment { scene: Scene; projectName: string; wav: Blob; }
@@ -67,4 +67,28 @@ export async function clearMusicLibrary(): Promise<void> {
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error);
   });
+}
+
+/** Save the untouched source snapshot and replace the active draft atomically. */
+export async function startArrangementDraft(source:MusicProject|undefined,arranged:MusicProject):Promise<'created'|'full'> {
+ const db=await open();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(['projects','draft'],'readwrite');
+  const projects=tx.objectStore('projects'), drafts=tx.objectStore('draft');
+  const count=projects.count(), existing=source?projects.getKey(source.id):undefined;
+  let outcome:'created'|'full'='full';
+  const finish=()=>{
+   if(count.readyState!=='done'||(existing&&existing.readyState!=='done'))return;
+   // Reserve room to save the new arrangement. A full library never loses a song or draft.
+   const originalIsNew=source&&existing?.result===undefined;
+   if(count.result+(originalIsNew?1:0)>=MAX_PROJECTS)return;
+   if(source)projects.put(source);
+   drafts.put(arranged,'active');
+   outcome='created';
+  };
+  count.onsuccess=finish;if(existing)existing.onsuccess=finish;
+  tx.oncomplete=()=>resolve(outcome);
+  tx.onabort=()=>reject(tx.error??new Error('Could not start an arrangement'));
+  tx.onerror=()=>reject(tx.error??new Error('Could not start an arrangement'));
+ });
 }

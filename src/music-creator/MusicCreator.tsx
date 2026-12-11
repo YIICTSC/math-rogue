@@ -27,13 +27,15 @@ import {useHorizontalPinch} from './useHorizontalPinch';
 import NoteLengthOverlay, {lengthNoteKey, type LengthGesture} from './NoteLengthOverlay';
 import {CHROMATIC_PITCH_ORDER, MAX_NOTE_LENGTH, MIN_NOTE_LENGTH, quantizeNoteLength} from './project';
 import './musicCreator.css';
+import ArrangementPanel from './ArrangementPanel';
+import type {ArrangementPlan,ArrangementScale} from './arrangement';
 
 const pitchJa = ['ド','レ','ミ','ファ','ソ','ラ','シ','ド↑','ド♯','レ♯','ファ♯','ソ♯','ラ♯'];
 const MAX_CLIPS = 8;
 const MAX_TAKE_SECONDS = 60;
 interface Take { recorder: MediaRecorder; stream: MediaStream; timeout?: number; stopMonitor?: () => void; }
 type AudioCtxConstructor = new() => AudioContext;
-type Panel = 'tracks' | 'edit' | 'perform' | 'mix' | 'song' | 'export';
+type Panel = 'tracks' | 'edit' | 'perform' | 'mix' | 'song' | 'arrange' | 'export';
 
 export default function MusicCreator({languageMode, onClose}: {languageMode: LanguageMode; onClose: () => void}) {
   const language = languageMode === 'ENGLISH' ? 1 : languageMode === 'HIRAGANA' ? 2 : 0;
@@ -216,6 +218,26 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     setBusy(true); setMessage('');
     try { await fn(); } catch (error) { fail(error); }
     finally { if (alive.current) setBusy(false); }
+  };
+  // Root integration may feed the editor's explicit key into this interface. All notes selects auto-detection.
+  const arrangementScale:ArrangementScale|null=null;
+  const openArrangement=(plan:ArrangementPlan)=>{
+    if(working)return;
+    void run(async()=>{
+      const preserve=dirty||project.tracks.some(t=>t.notes.length>0||t.clips.length>0);
+      const original=preserve?{...project,name:project.name.trim()?project.name:L('名前のない曲','Untitled song','なまえの ない きょく')}:undefined;
+      const completed=await library.startArrangementDraft(original,plan.project);
+      if(!alive.current)return;
+      if(completed==='full'){
+        setMessage(L('元の曲と編曲を残すには、保存枠を空けてください。どちらの曲も変更していません。','Make room for the original and the arrangement. No songs have been changed.','もとの きょくと へんきょくを のこすため、ほぞんの あきを つくってね。きょくは かえていないよ。'));
+        return;
+      }
+      setPendingProject(undefined);setRecordPerformance(false);
+      history.reset(plan.project);setTrackId(plan.project.tracks[0].id);
+      setBar(0);setGridHalf(0);setPanel('tracks');setDirty(true);
+      setMessage(L('編曲を別の曲として開きました。再生・編集してから保存できます。','Opened the arrangement as a new song. Play, edit and then save it.','べつの きょくを ひらいたよ。きいたり なおしたり してから ほぞん できるよ。'));
+      void refresh().catch(()=>{});
+    });
   };
   const save = async () => {
     const name = project.name.trim();
@@ -527,6 +549,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
     ['perform', Keyboard, L('演奏','Play instruments','えんそう')],
     ['mix', SlidersHorizontal, L('ミックス','Mixer','ミックス')],
     ['song', FolderOpen, L('曲の管理','Song','きょく')],
+    ['arrange', AudioLines, L('編曲','Arrange','へんきょく')],
     ['export', Download, L('出力・BGM','Export','かきだし')],
   ] as const;
   const saveLabel=L('曲を保存','Save song','きょくを ほぞん');
@@ -578,7 +601,7 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
           <strong>{project.bpm}</strong><small>BPM</small></button>
       </div>
     </div>
-    <nav className="ms-nav" aria-label={L('スタジオのパネル','Studio panels','スタジオの パネル')}>
+    <nav className="ms-nav ms-nav-arrangement" aria-label={L('スタジオのパネル','Studio panels','スタジオの パネル')}>
       {tabs.map(([id,Icon,label])=><button type="button" key={id} aria-pressed={id===panel}
         data-gamepad-initial-choice={id==='tracks'||undefined} aria-controls={id==='tracks'?'ms-panel-tracks':'ms-control-pane'} onClick={()=>setPanel(id)}><Icon size={16} aria-hidden="true"/><span>{label}</span></button>)}
     </nav>
@@ -758,7 +781,8 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
       </div>
 
         </div>}
-        {panel==='export'&&<div className="ms-form ms-export">
+        {panel==='arrange'&&<ArrangementPanel project={project} language={language} trackId={trackId} scale={arrangementScale} working={working} onCreate={openArrangement}/>}
+      {panel==='export'&&<div className="ms-form ms-export">
       <h3>{L('書き出し・ゲームのBGM','Export and game BGM','かきだし・ゲームの BGM')}</h3>
       <div className="ms-tools"><button type="button" disabled={working || !hasSong} onClick={()=>void exportWav()}>{L('WAVを書き出す','Export WAV','WAVを かきだす')}</button>
         <button type="button" disabled={working||!hasMidiMaterial(project)} onClick={()=>void exportMidi()}>{L('MIDIを書き出す','Export MIDI','MIDI を かきだす')}</button>

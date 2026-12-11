@@ -1,0 +1,23 @@
+.music-studio .ms-nav.ms-nav-arrangement { grid-template-columns:repeat(7,minmax(0,1fr)); }
+.music-studio .ms-arrangement { max-width:100%; overflow-wrap:anywhere; }
+.music-studio .ms-arrangement header,.music-studio .ms-arrangement p { color:#c8d4e8; margin:0; }
+.music-studio .ms-arrangement h3 { color:#e9f8ff; margin:2px 0 6px; }
+.music-studio .ms-arrangement .ms-arrange-kicker { letter-spacing:.13em; font-size:10px; font-weight:800; color:#95d5d0; }
+.music-studio .ms-arrange-source,.music-studio .ms-arrange-roles { display:grid; gap:8px; }
+.music-studio .ms-arrange-source { grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr); }
+.music-studio .ms-arrange-source label:first-child:last-child { grid-column:1 / -1; }
+.music-studio .ms-arrange-roles { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.music-studio .ms-arrangement select { width:100%; max-width:100%; min-width:0; }
+.music-studio .ms-arrange-form { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); list-style:none; margin:0; padding:0; gap:5px; }
+.music-studio .ms-arrange-form li { display:grid; min-width:0; border:1px solid #385365; background:#1b2b3d; border-radius:6px; padding:6px 7px; color:#e9f8ff; }
+.music-studio .ms-arrange-form small { color:#b2c7dc; }
+.music-studio .ms-arrangement .ms-arrange-meta { color:#a8f8ea; font-weight:650; }
+.music-studio .ms-arrange-bottom { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-bottom:6px; }
+.music-studio .ms-arrange-bottom p { flex:1 1 220px; }
+.music-studio button.ms-arrange-create:not(:disabled) { background:#23574e; border-color:#549a87; color:#e6fff4; font-weight:700; }
+@media(max-width:510px){
+ .music-studio .ms-arrange-source,.music-studio .ms-arrange-roles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .music-studio .ms-arrange-source label:first-child { grid-column:1 / -1; }
+ .music-studio .ms-arrange-form li { padding:5px; font-size:11px; }
+ .music-studio .ms-nav.ms-nav-arrangement button { overflow:hidden; min-width:0; white-space:normal; overflow-wrap:anywhere; }
+}
