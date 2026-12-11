@@ -72,7 +72,17 @@ try{
   console.log('PASS real greenhouse entry on phone layout: chosen protagonist PNG in lightweight 2D, not a claim of 3D there.');
  }else{
   const selected=greenhouse.and(page.locator('[data-greenhouse-renderer="webgl"][data-island-room-avatar-style="model"][data-room-garment-render="model"][data-room-look="greenhouseSmock"][data-room-salon-render="model"][data-room-hair="clip-mint"][data-room-hair-style="bob"]'));
-  await selected.waitFor();
+  await greenhouse.waitFor();
+  try{await selected.waitFor({timeout:22000});}
+  catch(e){
+   const shown=await greenhouse.evaluate(el=>({
+    attrs:Object.fromEntries([...el.attributes].map(a=>[a.name,a.value])),
+    canvas:[...el.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height})),
+   }));
+   console.error('GREENHOUSE DIAGNOSTIC',JSON.stringify({shown,badModels,errors}));
+   if(shots)await greenhouse.screenshot({path:join(shots,'island-greenhouse-diagnostic-ja.png'),animations:'disabled'});
+   throw e;
+  }
   if(shots)await greenhouse.screenshot({path:join(shots,'island-greenhouse-minato-ja.png'),animations:'disabled'});
   console.log('PASS real greenhouse entry: same map protagonist, generated tailored mesh, semantic model hair, exact bob shape and mint tone, active WebGL.');
  }
