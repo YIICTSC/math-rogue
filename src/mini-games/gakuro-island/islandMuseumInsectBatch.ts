@@ -3,9 +3,9 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 type Part = T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
 
-// Only the museum insects' untextured, opaque MeshStandardMaterial palette
+// Only the museum specimens' untextured, opaque MeshStandardMaterial palette
 // participates. Freeze each rigid piece in its own group's coordinates, not in
-// world coordinates: every wing group retains its own live pivot and transform.
+// world coordinates: each tail and wing retains its own live pivot and transform.
 export function mergeMuseumInsectParts(
  root: T.Group,
  sourcePalette: ReadonlySet<T.Material>,
