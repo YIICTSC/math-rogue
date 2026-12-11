@@ -206,6 +206,7 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
  if(mode==='history')return withStudy(<IslandMuseumTimeline state={state} lang={lang} paused={study} lowQuality={lowQuality} onAction={onHistory} onBack={back}/>);
  if(mode==='geology')return withStudy(<IslandMuseumGeology state={state} lang={lang} paused={study} low={lowQuality} onDonate={onGeologyDonate} onBack={back}/>);
  return <div className="island-museum" data-island-museum data-museum-position={position.x.toFixed(3)+','+position.z.toFixed(3)} data-museum-mode={mode} data-museum-room={room} data-museum-watch={watch} data-museum-keeper={keeperVisible?'present':'away'} data-gamepad-live={mode==='walk'&&!study&&!watch?'gakuro-island-museum':undefined}>
+  <div className="island-museum-room-rail">
   <nav className="island-museum-rooms" aria-label={L('展示室を選ぶ','Choose a gallery','てんじしつを えらぶ')}>
    {MUSEUM_ROOMS.map(key=><button key={key} aria-pressed={room===key} onClick={()=>switchRoom(key)}>{MUSEUM_ROOM_NAMES[key][lang]}</button>)}
    <button type="button" ref={spaceButton} data-museum-space-open onClick={()=>{stop();setWatch(false);setMode('space');}}>{L('星めぐり展示室','Starlight Gallery','ほしめぐり てんじしつ')}</button>
@@ -220,6 +221,7 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
    onClick={()=>{stop();setWatch(false);setMode('plant-preview');}}>{L('植物の寄贈（試作）','Plant donations (preview)','しょくぶつの きぞう（しさく）')}</button>}
   {onPlantDonate&&<button type="button" ref={plantRoomButton} data-plant-room-open disabled={mode!=='walk'||study}
    onClick={()=>{stop();setWatch(false);setMode('plant-room');}}>{L('植物展示室','Plant gallery','しょくぶつ てんじしつ')}</button>}
+  </div>
   <div className="island-museum-toolbar"><strong><Landmark size={17}/>{MUSEUM_ROOM_NAMES[room][lang]}</strong>
    <span data-museum-count={donated.size}>{donated.size} / {exhibits.length}</span>
    {!insideInspection&&studyAction}
