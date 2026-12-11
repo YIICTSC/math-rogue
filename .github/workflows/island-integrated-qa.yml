@@ -14,11 +14,11 @@ jobs:
         suite: [logic, visit, museum, cinema, map]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
-      QA_OUTPUT: ${{ runner.temp }}/island-integrated
+      QA_OUTPUT: /tmp/island-integrated
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: df692bd7a63d23a2d835bf4505d9c7d0b747412c
+          ref: b5aad47dbfa592e30a4751d9abc624d7f9baa4db
           persist-credentials: false
           sparse-checkout: |
             src
@@ -28,7 +28,7 @@ jobs:
             public/models/gakuro-island
             public/models/protagonists
             public/models/sports-wardrobe
-      - run: test "$(git rev-parse HEAD)" = "df692bd7a63d23a2d835bf4505d9c7d0b747412c"
+      - run: test "$(git rev-parse HEAD)" = "b5aad47dbfa592e30a4751d9abc624d7f9baa4db"
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
