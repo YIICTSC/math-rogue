@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 8
+          fetch-depth: 12
           persist-credentials: false
           sparse-checkout: |
             src
@@ -40,7 +40,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: node scripts/test-gakuro-island-field-work-motion.mjs
       - run: pnpm exec playwright install --with-deps chromium
-      - run: QA_OUTPUT="$RUNNER_TEMP/island-gather" ISLAND_MOTION_CASE=${{ matrix.test }} ISLAND_FIELD_GESTURE=1 ISLAND_GESTURE_CAPTURE=1 node scripts/island-gather-entry-motion-qa.mjs
+      - run: QA_OUTPUT="$RUNNER_TEMP/island-gather" ISLAND_MOTION_CASE=${{ matrix.test }} ISLAND_FIELD_GESTURE=1 ISLAND_GESTURE_CAPTURE=0 node scripts/island-gather-entry-motion-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
