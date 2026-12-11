@@ -3,8 +3,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-b3JiaXQtYXJkdWJveS1wbGF5ZXI=' 'wasm-unsafe-eval' blob:; connect-src https://raw.githubusercontent.com/tiberiusbrown/Ardens/8c9613852ce503f6ddcc181a3c9f777faf275268/; style-src 'unsafe-inline'; img-src data: blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Ardens player</title><style>
 html,body{width:100%;height:100%;margin:0;background:#0d1718;color:#e5f5dd;overflow:hidden}
-#screen{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0;image-rendering:pixelated;touch-action:none}
-</style></head><body><canvas id="screen" tabindex="0" aria-label="Arduboy display"></canvas>
+#canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0;image-rendering:pixelated;touch-action:none}
+</style></head><body><canvas id="canvas" tabindex="0" aria-label="Arduboy display"></canvas>
 <script nonce="b3JiaXQtYXJkdWJveS1wbGF5ZXI=">
 'use strict';
 const prefix='https://raw.githubusercontent.com/tiberiusbrown/Ardens/8c9613852ce503f6ddcc181a3c9f777faf275268/';
@@ -13,7 +13,7 @@ const wasmHash='BJPCVhq6jlgAISwpwPVTUFLXVxu5yvFW2jzPBaOyA+qgEWNVnh4zUxpyslpumk9a
 const max=16*1024*1024;
 const codes={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,KeyA:65,KeyB:66,F8:119};
 const running=new Set();
-const canvas=document.getElementById('screen');
+const canvas=document.getElementById('canvas');
 let port, loaded=false;
 function status(type,message) {port?.postMessage({type,message});}
 async function pinned(file,hash,size) {
