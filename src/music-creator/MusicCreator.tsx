@@ -767,7 +767,10 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
                 </button>
               </div>
               <RecordingEffectsPanel effects={track.effects} monitor={monitor} disabled={busy||playing&&!recording} monitorLocked={recording} language={language}
-                onEffects={effects=>{take.current?.updateMonitor?.(effects);patchTrack(track.id,t=>({...t,effects}),'recording-effects');}} onMonitor={setMonitor}/>
+                onEffects={effects=>{take.current?.updateMonitor?.(effects);patchTrack(track.id,t=>({...t,effects}),'recording-effects');}} onMonitor={enabled=>{
+                  if(!enabled&&take.current){take.current.stopMonitor?.();take.current.stopMonitor=undefined;take.current.updateMonitor=undefined;}
+                  setMonitor(enabled);
+                }}/>
               {track.clips.map((clip,i)=><div className="ms-tools ms-clip" key={clip.id}>
                 <strong>{L('テイク','Take','テイク')} {i+1}</strong>
                 <label>{L('開始位置（拍）','Start (beats)','はじまり（はく）')}<input aria-label={L('開始位置（拍）','Start (beats)','はじまり（はく）')} type="range" min={0} max={timing.totalSteps/4-0.25} step={0.25} value={clip.start} disabled={working} onChange={e=>{const start=e.currentTarget.valueAsNumber;patchClip(clip.id,c=>({...c,start}),'start');}} /> {clip.start}</label>

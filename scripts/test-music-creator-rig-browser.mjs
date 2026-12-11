@@ -52,6 +52,7 @@ try {
   await button('＋ トラックを追加').click();
   const settings=page.locator('.ms-record-fx');
   const monitor=settings.getByRole('checkbox',{name:'ヘッドホンで録音中に聴く',exact:true});
+  await button('ギター・ベース').click();
   const preset=page.getByLabel('ギター・ベース音色',{exact:true});
   await preset.selectOption('stack-lead');
   await settings.locator('[data-rig-amp=stack]').waitFor();
@@ -68,12 +69,14 @@ try {
   await monitor.check();
   await button('● マイクで録音').click();
   await button('■ 録音を終了').waitFor();
-  assert(await monitor.isDisabled());
+  assert(await monitor.isEnabled());
   assert(await pedal.isEnabled());
   await pedal.click();
   assert.equal(await pedal.getAttribute('aria-pressed'),'true');
   await page.waitForFunction(()=>window.rigCounters.route===2);
   assert.deepEqual(await page.evaluate(()=>window.rigCounters),{capture:2,source:1,route:2,dry:2});
+  await monitor.uncheck();
+  assert(await monitor.isDisabled(),'The live monitor can be cut immediately but not re-enabled mid-take');
   await page.waitForTimeout(550);
   await button('■ 録音を終了').click();
   await page.locator('.ms-clip').nth(1).waitFor();

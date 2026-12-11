@@ -32,7 +32,7 @@ export default function RecordingEffectsPanel({effects,monitor,disabled,monitorL
     <h3><AudioLines size={16} aria-hidden="true"/>{L('録音エフェクト','Recording effects','ろくおん エフェクト')}</h3>
     <div className="ms-fx-top">
       {view==='voice'&&<label>{L('プリセット','Effect preset','エフェクトの くみあわせ')}
-        <select disabled={disabled} value={matching?.[0] ?? 'custom'} onChange={event => {
+        <select aria-label={L('プリセット','Effect preset','エフェクトの くみあわせ')} disabled={disabled} value={matching?.[0] ?? 'custom'} onChange={event => {
           const next = RECORDING_PRESETS.find(entry => entry[0] === event.currentTarget.value);
           if(next) onEffects({...normalizeRecordingEffects(next[4]),bypass:levels.bypass});
         }}>
@@ -45,7 +45,7 @@ export default function RecordingEffectsPanel({effects,monitor,disabled,monitorL
         {L('バイパス（原音）','Bypass (dry)','もとの おとで きく')}
       </label>
       <label className="ms-check">
-        <input type="checkbox" checked={monitor} disabled={disabled||monitorLocked} onChange={event=>onMonitor(event.currentTarget.checked)}/>
+        <input type="checkbox" checked={monitor} disabled={disabled||monitorLocked&&!monitor} onChange={event=>onMonitor(event.currentTarget.checked)}/>
         {L('ヘッドホンで録音中に聴く','Monitor during recording (headphones)','ヘッドホンで ろくおんを きく')}
       </label>
     </div>

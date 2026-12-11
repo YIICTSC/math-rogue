@@ -82,7 +82,7 @@ export default function InstrumentRigPanel({effects,disabled,language,onEffects}
   </div>
   <ul className="ms-stomps" aria-label={L(['エフェクトペダル','Effect pedals','エフェクト ペダル'])}>{pedals.map(renderPedal)}</ul>
   <label className="ms-rig-presets">{L(['ギター・ベース音色','Guitar & bass sounds','ギター・ベースの おと'])}
-   <select disabled={disabled} value={match?.[0]??'custom'} onChange={ev=>{
+   <select aria-label={L(['ギター・ベース音色','Guitar & bass sounds','ギター・ベースの おと'])} disabled={disabled} value={match?.[0]??'custom'} onChange={ev=>{
     const selected=presets.find(([id])=>id===ev.currentTarget.value);
     if(selected)onEffects({...normalizeRecordingEffects(selected[4]),bypass:levels.bypass});
    }}>
