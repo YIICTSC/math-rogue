@@ -1,4 +1,4 @@
-name: Gakuro Island normal graphics recovery proof
+name: Gakuro Island normal graphics 30-minute soak
 on:
   push:
     branches: ['codex/gakuro-island-phase-eight-webgl-proof']
@@ -9,7 +9,7 @@ permissions:
 jobs:
   normal-graphics:
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
+    timeout-minutes: 48
     steps:
       - uses: actions/checkout@v7
         with:
@@ -31,12 +31,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - name: Browser recovery and controls in normal graphics
-        run: QA_OUTPUT="$RUNNER_TEMP/island-webgl" ISLAND_SOAK_RENDER=webgl ISLAND_SOAK_MINUTES=0 node scripts/test-gakuro-island-phase8-session-browser.mjs
+      - name: Thirty minutes of browser recovery and active normal-graphics play
+        run: QA_OUTPUT="$RUNNER_TEMP/island-webgl" ISLAND_SOAK_RENDER=webgl ISLAND_SOAK_MINUTES=30 node scripts/test-gakuro-island-phase8-session-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: island-phase8-webgl-synthetic
+          name: island-phase8-webgl-soak-synthetic
           path: |
             ${{ runner.temp }}/island-webgl/*.png
             ${{ runner.temp }}/island-webgl/results.json
