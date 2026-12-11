@@ -18,6 +18,7 @@ globalThis.window={AudioContext:Context};
 const compiled=await build({stdin:{contents:[
  'export * from "./src/mini-games/gakuro-island/islandResidentVoice";',
  'export * from "./src/mini-games/gakuro-island/residentDailyScenes";',
+ 'export * from "./src/mini-games/gakuro-island/residentSeasonalLines";',
  'export * from "./src/mini-games/gakuro-island/islandResidentWaveOne";',
  'export * from "./src/mini-games/gakuro-island/islandResidentWaveTwo";',
  'export * from "./src/mini-games/gakuro-island/islandResidentWaveThree";',
@@ -207,4 +208,43 @@ for(const [id,scenes] of shore){
 }
 assert.equal(authored.size,16);
 console.log('PASS: 16 new scenes for eight neighbors from days 123–196, preserving profiles, early lines and fallback');
+}
+
+{
+const late=Object.entries(api.RESIDENT_LATE_NEIGHBOR_SCENES), authored=new Set();
+const ranges={season:['spring','summer','autumn','winter'],weather:['clear','cloudy','rain','snow'],
+ time:['morning','afternoon','evening','night'],mood:['bright','curious','quiet','tired']};
+assert.equal(late.length,12);
+for(const [id,scenes] of late){
+ assert(!Object.hasOwn(api.RESIDENT_DAILY_SCENES,id)&&!Object.hasOwn(api.RESIDENT_EARLY_NEIGHBOR_SCENES,id)&&!Object.hasOwn(api.RESIDENT_ESTABLISHED_NEIGHBOR_SCENES,id)&&!Object.hasOwn(api.RESIDENT_ROUTINE_NEIGHBOR_SCENES,id)&&!Object.hasOwn(api.RESIDENT_SHORE_NEIGHBOR_SCENES,id));
+ assert.equal(scenes.length,2);
+ for(const {when,line} of scenes){
+  const context={...baselineContext,...when},life={seed:'ribbon-river',context},speaker={id,dialogue:'',life};
+  assert.deepEqual(api.residentDailyScene(life.seed,id,context),line);
+  const voiced=api.islandResidentVoiceLine(speaker);
+  assert(voiced.ja.endsWith(line[0])&&voiced.kana.endsWith(line[1])&&voiced.english.endsWith(line[2])&&voiced.reading.endsWith(line[3]));
+  assert.equal(voiced.profile,api.ISLAND_RESIDENT_VOICES[id]);
+  assert.deepEqual(api.islandResidentVoiceLine(speaker),voiced);
+  const pcm=api.renderResidentVoice(api.residentVoiceMoras(voiced.reading),voiced.profile);
+  assert(pcm.some(v=>Math.abs(v)>.05)&&pcm.every(Number.isFinite));
+  for(const key of Object.keys(when)){
+   const mismatch={...context,[key]:ranges[key].find(value=>value!==when[key])};
+   assert.notDeepEqual(api.residentDailyScene(life.seed,id,mismatch),line);
+  }
+  assert(!authored.has(line[0])&&!allNewPhrases.has(line[0]));authored.add(line[0]);
+ }
+}
+assert.equal(authored.size,24);
+console.log('PASS: 24 new scenes for twelve neighbors from days 224–386, preserving profiles, early lines and fallback');
+}
+
+{
+ const states=[];
+ for(const season of ['spring','summer','autumn','winter'])
+  for(const weather of (season==='winter'?['clear','cloudy','snow']:['clear','cloudy','rain']))
+   for(const time of ['morning','afternoon','evening','night'])
+    for(const mood of ['bright','curious','quiet','tired'])states.push({day:470,season,weather,time,mood});
+ const covered=profiles.filter(([id])=>states.some(c=>api.residentDailyScene('ribbon-river',id,c)??api.residentSeasonalLine('ribbon-river',id,c)));
+ assert.equal(covered.length,60,'every current resident has at least one individualized contextual observation');
+ console.log('PASS: individualized contextual dialogue is available for all 60 current residents');
 }

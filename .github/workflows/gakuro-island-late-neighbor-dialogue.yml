@@ -1,0 +1,49 @@
+name: Island late neighbors dialogue checks
+on:
+  push:
+    branches: ['codex/gakuro-island-late-neighbor-dialogue']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [logic, late, tide]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite == 'logic'
+        run: |
+          node scripts/test-gakuro-island-resident-voice.mjs
+          pnpm run typecheck
+      - if: matrix.suite != 'logic'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          ISLAND_RESIDENT_SCENE_LANE=${{ matrix.suite }} QA_OUTPUT="$RUNNER_TEMP/island-late-neighbors" node scripts/test-gakuro-island-resident-early-neighbor-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.suite != 'logic'
+        with:
+          name: island-late-neighbor-dialogue-${{ matrix.suite }}
+          path: ${{ runner.temp }}/island-late-neighbors/*.png
+          if-no-files-found: ignore

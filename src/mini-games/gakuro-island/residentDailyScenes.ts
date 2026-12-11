@@ -182,12 +182,64 @@ export const RESIDENT_SHORE_NEIGHBOR_SCENES:Readonly<Partial<Record<ResidentId,r
   scene({"weather":"cloudy","time":"afternoon","mood":"quiet"},["潮のノートに線を二本引いたよ。曇りでも、濡れた砂の端を見れば朝と今を比べられる。","しおの のうとに せんを にほん ひいたよ。くもりでも、ぬれた すなの はしを みれば あさと いまを くらべられる。","I drew two lines in my tide notebook. Even under clouds, the edge of the damp sand lets me compare now with morning.","しおの のうとに せんお にほん ひいたよ。くもりでも、ぬれた すなの はしお みれば あさと いまお くらべられる。"]),
  ],
 };
+/** Daily observations for the twelve remaining residents (played days 224–386). */
+export const RESIDENT_LATE_NEIGHBOR_SCENES:Readonly<Partial<Record<ResidentId,readonly Scene[]>>>={
+ nagiha:[
+  scene({"season":"summer","weather":"cloudy","time":"morning"},["曇りの朝、商店でひもを二本つるしたよ。結び目を一つ作った方だけ、棚の下に届かなかった。","くもりの あさ、しょうてんで ひもを にほん つるしたよ。むすびめを ひとつ つくった ほうだけ、たなの したに とどかなかった。","I hung two lengths of cord at the shop on a cloudy morning. The one with a knot no longer reached the shelf below.","くもりの あさ、しょうてんで ひもお にほん つるしたよ。むすびめお ひとつ つくった ほうだけ、たなの したに とどかなかった。"]),
+  scene({"season":"autumn","weather":"rain","time":"afternoon"},["家のそばで結んだひもが雨でしまったよ。端を長く残しておいたから、ぬれていてもほどけた。","いえの そばで むすんだ ひもが あめで しまったよ。はしを ながく のこしておいたから、ぬれていても ほどけた。","The rain tightened the knot I tied near home. I left a long tail, so I could still untie it wet.","いえの そばで むすんだ ひもが あめで しまったよ。はしお ながく のこしておいたから、ぬれていても ほどけた。"]),
+ ],
+ hirune:[
+  scene({"season":"winter","weather":"clear","time":"morning"},["朝の日なたを見つけて座ったら、ちょうど木の影が足元から離れた。今日は急がなくて正解。","あさの ひなたを みつけて すわったら、ちょうど きの かげが あしもとから はなれた。きょうは いそがなくて せいかい。","I sat in a patch of morning sun just as the tree shadow crossed away from my feet. I’m glad I didn’t hurry.","あさの ひなたお みつけて すわったら、ちょうど きの かげが あしもとから はなれた。きょうわ いそがなくて せいかい。"]),
+  scene({"season":"summer","time":"afternoon","mood":"tired"},["商店の入口でひと休み。棚と棚のすき間を通る風が、顔に当たる場所を見つけたよ。","しょうてんの いりぐちで ひとやすみ。たなと たなの すきまを とおる かぜが、かおに あたる ばしょを みつけたよ。","I rested by the shop entrance and found a spot where the breeze between the shelves reached my face.","しょうてんの いりぐちで ひとやすみ。たなと たなの すきまお とおる かぜが、かおに あたる ばしょお みつけたよ。"]),
+ ],
+ asabo:[
+  scene({"season":"spring","weather":"rain","time":"morning"},["朝の土を指でつまんだら、雨が届いたところだけ小さなかたまりになったぞ。","あさの つちを ゆびで つまんだら、あめが とどいた ところだけ ちいさな かたまりに なったぞ。","I pinched the morning soil and found it clumped only where the rain had reached.","あさの つちお ゆびで つまんだら、あめが とどいた ところだけ ちいさな かたまりに なったぞ。"]),
+  scene({"season":"summer","weather":"clear","time":"afternoon"},["桟橋から砂をひとつまみずつ取ったよ。日の当たる方だけ、手のひらからさらさら落ちた。","さんばしから すなを ひとつまみずつ とったよ。ひの あたる ほうだけ、てのひらから さらさら おちた。","I took pinches of sand by the pier. Only the sunny patch ran straight through my fingers.","さんばしから すなお ひとつまみずつ とったよ。ひの あたる ほうだけ、てのひらから さらさら おちた。"]),
+ ],
+ tomoru:[
+  scene({"season":"winter","weather":"cloudy","time":"morning"},["案内所の看板の影を写したよ。雲でふちがぼやけても、脚の先だけは分かった。","あんないじょの かんばんの かげを うつしたよ。くもで ふちが ぼやけても、あしの さきだけは わかった。","I traced the hall sign’s shadow. Clouds blurred its edges, but I could still pick out the feet.","あんないじょの かんばんの かげお うつしたよ。くもで ふちが ぼやけても、あしの さきだけわ わかった。"]),
+  scene({"season":"autumn","weather":"clear","time":"evening"},["夕方の桟橋で影を測ったよ。板二枚ぶん伸びる間に、向きも海側へ少しずれた。","ゆうがたの さんばしで かげを はかったよ。いた にまいぶん のびる あいだに、むきも うみがわへ すこし ずれた。","At dusk I measured a shadow on the pier. It grew two boards longer and shifted a little toward the sea.","ゆうがたの さんばしで かげお はかったよ。いた にまいぶん のびる あいだに、むきも うみがわえ すこし ずれた。"]),
+ ],
+ chisato:[
+  scene({"season":"summer","weather":"clear","time":"morning"},["桟橋で光を数えたら、同じ場所で三つ続いたよ。波が来るたび別のところが光ると思ってた！","さんばしで ひかりを かぞえたら、おなじ ばしょで みっつ つづいたよ。なみが くるたび べつの ところが ひかると おもってた！","I counted three glints in one spot at the pier. I thought each wave would light up a different place!","さんばしで ひかりお かぞえたら、おなじ ばしょで みっつ つづいたよ。なみが くるたび べつの ところが ひかると おもってた！"]),
+  scene({"weather":"cloudy","time":"afternoon","mood":"quiet"},["商店で白と黒の貝を並べたよ。雲でつやが消えると、しまの細さまで見えた。","しょうてんで しろと くろの かいを ならべたよ。くもで つやが きえると、しまの ほそさまで みえた。","I lined up white and black shells at the shop. When the clouds dulled the shine, I could see the thinnest stripes.","しょうてんで しろと くろの かいお ならべたよ。くもで つやが きえると、しまの ほそさまで みえた。"]),
+ ],
+ fuuta:[
+  scene({"season":"winter","weather":"snow","time":"morning"},["案内所の囲いを見にいったぞ。雪が積もる向きで、どのすき間から風が通ったか分かった。","あんないじょの かこいを みに いったぞ。ゆきが つもる むきで、どの すきまから かぜが とおったか わかった。","I checked the hall’s windbreak. The way the snow piled up showed which gaps let the wind through.","あんないじょの かこいお みに いったぞ。ゆきが つもる むきで、どの すきまから かぜが とおったか わかった。"]),
+  scene({"season":"summer","weather":"clear","time":"afternoon"},["家のそばの日よけを少し広げたぞ。午後の影が階段の一段目まで届くようになった。","いえの そばの ひよけを すこし ひろげたぞ。ごごの かげが かいだんの いちだんめまで とどく ように なった。","I widened the awning beside the house. Its afternoon shadow reaches the first step now.","いえの そばの ひよけお すこし ひろげたぞ。ごごの かげが かいだんの いちだんめまで とどく ように なった。"]),
+ ],
+ itsuha:[
+  scene({"season":"autumn","weather":"cloudy","time":"morning"},["家の前に重なった葉を一枚めくったよ。下にあった葉だけ雨の跡が半分に切れてた。","いえの まえに かさなった はを いちまい めくったよ。したに あった はだけ あめの あとが はんぶんに きれてた。","I lifted one leaf from the pile by the house. The one underneath had a rain mark cut in half.","いえの まえに かさなった はお いちまい めくったよ。したに あった はだけ あめの あとが はんぶんに きれてた。"]),
+  scene({"weather":"rain","time":"afternoon","mood":"curious"},["案内所で葉の模様を写したよ。ぬれたところだけ色が濃くて、紙にも別の島みたいに見えた。","あんないじょで はの もようを うつしたよ。ぬれた ところだけ いろが こくて、かみにも べつの しまみたいに みえた。","I copied a leaf pattern at the hall. The wet patch looked darker, like a little island on my paper.","あんないじょで はの もようお うつしたよ。ぬれた ところだけ いろが こくて、かみにも べつの しまみたいに みえた。"]),
+ ],
+ kureha:[
+  scene({"season":"spring","weather":"clear","time":"morning"},["案内所の前に二つ目印を置いたよ。歩幅の小さな子も、自分の一歩でくらべられるように。","あんないじょの まえに ふたつ めじるしを おいたよ。ほはばの ちいさな こも、じぶんの いっぽで くらべられる ように。","I put two markers outside the hall so even kids with short strides can make the comparison in their own steps.","あんないじょの まえに ふたつ めじるしお おいたよ。ほはばの ちいさな こも、じぶんの いっぽで くらべられる ように。"]),
+  scene({"season":"autumn","time":"afternoon","mood":"bright"},["桟橋からの帰り道、上り坂だけ歩数が増えたよ。同じ長さの平らな道でもう一度数えてみよう。","さんばしからの かえりみち、のぼりざかだけ ほすうが ふえたよ。おなじ ながさの たいらな みちで もう いちど かぞえて みよう。","On the way back from the pier, only the uphill part took more steps. I’ll count again on a flat stretch of the same length.","さんばしからの かえりみち、のぼりざかだけ ほすうが ふえたよ。おなじ ながさの たいらな みちで もう いちど かぞえて みよう。"]),
+ ],
+ naoru:[
+  scene({"season":"winter","weather":"clear","time":"morning"},["商店の小箱を朝の光でのぞいたら、ふたの細いみぞにだけ細長い影ができてたよ。","しょうてんの こばこを あさの ひかりで のぞいたら、ふたの ほそい みぞにだけ ほそながい かげが できてたよ。","I peered into a little box in the shop. In the morning light, only the groove in the lid cast a long, thin shadow.","しょうてんの こばこお あさの ひかりで のぞいたら、ふたの ほそい みぞにだけ ほそながい かげが できてたよ。"]),
+  scene({"season":"summer","weather":"clear","time":"afternoon"},["木陰で小物の影を写したよ。枝の影がちょうど取っ手に重なって、絵の上で二重になった。","こかげで こものの かげを うつしたよ。えだの かげが ちょうど とってに かさなって、えの うえで にじゅうに なった。","I traced an object’s shadow beneath a tree. A branch shadow landed right on the handle and doubled its outline.","こかげで こものの かげお うつしたよ。えだの かげが ちょうど とってに かさなって、えの うえで にじゅうに なった。"]),
+ ],
+ makina:[
+  scene({"season":"spring","weather":"rain","time":"morning"},["家のそばで目を閉じたよ。葉のしずくと屋根のしずく、間をあけて聞くと区別できた。","いえの そばで めを とじたよ。はの しずくと やねの しずく、まを あけて きくと くべつできた。","I closed my eyes near home. Listening between drips, I could tell the leaves from the roof.","いえの そばで めお とじたよ。はの しずくと やねの しずく、まお あけて きくと くべつできた。"]),
+  scene({"weather":"cloudy","time":"afternoon","mood":"curious"},["商店で同じ木箱を二度たたいたよ。底に布を敷いたときだけ、音がすぐに消えた。","しょうてんで おなじ きばこを にど たたいたよ。そこに ぬのを しいた ときだけ、おとが すぐに きえた。","I tapped the same wooden box twice in the shop. The sound died out quickly only when I lined the bottom with cloth.","しょうてんで おなじ きばこお にど たたいたよ。そこに ぬのお しいた ときだけ、おとが すぐに きえた。"]),
+ ],
+ shigure:[
+  scene({"season":"summer","weather":"clear","time":"morning"},["朝、家の近くで木陰の端まで歩いたら、昨日と違う木のところで日なたになった。","あさ、いえの ちかくで こかげの はしまで あるいたら、きのうと ちがう きの ところで ひなたに なった。","This morning I walked to the edge of the shade near home. The sun began at a different tree than yesterday.","あさ、いえの ちかくで こかげの はしまで あるいたら、きのうと ちがう きの ところで ひなたに なった。"]),
+  scene({"season":"summer","time":"afternoon","mood":"tired"},["桟橋の暑さを記録したよ。板の上が熱くても、柵の影に足を移すだけで少し楽だった。","さんばしの あつさを きろくしたよ。いたの うえが あつくても、さくの かげに あしを うつすだけで すこし らくだった。","I recorded the heat at the pier. Even when the boards were hot, moving my feet into the railing’s shade helped.","さんばしの あつさお きろくしたよ。いたの うえが あつくても、さくの かげに あしお うつすだけで すこし らくだった。"]),
+ ],
+ chidori:[
+  scene({"season":"spring","weather":"cloudy","time":"morning"},["桟橋の泡が一つだけ岸と逆に流れたよ。柱の向こうで、小さな流れが折り返してたみたい。","さんばしの あわが ひとつだけ きしと ぎゃくに ながれたよ。はしらの むこうで、ちいさな ながれが おりかえしてたみたい。","One bubble at the pier drifted away from the shore. A tiny current seemed to curl back behind a post.","さんばしの あわが ひとつだけ きしと ぎゃくに ながれたよ。はしらの むこうで、ちいさな ながれが おりかえしてたみたい。"]),
+  scene({"weather":"rain","time":"afternoon","mood":"bright"},["案内所で雨粒の輪を二つ描いたら、重なったところだけ花びらみたいになったよ！","あんないじょで あまつぶの わを ふたつ かいたら、かさなった ところだけ はなびらみたいに なったよ！","I drew two raindrop rings at the hall. Their overlap looked just like a petal!","あんないじょで あまつぶの わお ふたつ かいたら、かさなった ところだけ はなびらみたいに なったよ！"]),
+ ],
+};
 export function residentDailyScene(seed:string,id:ResidentId,context:ResidentLifeContext):SceneLine|undefined{
  const lines=Object.hasOwn(RESIDENT_DAILY_SCENES,id)?RESIDENT_DAILY_SCENES[id]
   :Object.hasOwn(RESIDENT_EARLY_NEIGHBOR_SCENES,id)?RESIDENT_EARLY_NEIGHBOR_SCENES[id]
   :Object.hasOwn(RESIDENT_ESTABLISHED_NEIGHBOR_SCENES,id)?RESIDENT_ESTABLISHED_NEIGHBOR_SCENES[id]
   :Object.hasOwn(RESIDENT_ROUTINE_NEIGHBOR_SCENES,id)?RESIDENT_ROUTINE_NEIGHBOR_SCENES[id]
-  :Object.hasOwn(RESIDENT_SHORE_NEIGHBOR_SCENES,id)?RESIDENT_SHORE_NEIGHBOR_SCENES[id]:undefined;
+  :Object.hasOwn(RESIDENT_SHORE_NEIGHBOR_SCENES,id)?RESIDENT_SHORE_NEIGHBOR_SCENES[id]
+  :Object.hasOwn(RESIDENT_LATE_NEIGHBOR_SCENES,id)?RESIDENT_LATE_NEIGHBOR_SCENES[id]:undefined;
  const options=lines?.filter(({when})=>Object.entries(when).every(([k,v])=>context[k as keyof Conditions]===v));
  if(!options?.length)return;
  const i=residentLifeHash([seed,id,context.day,context.time,context.season,context.weather,context.mood].join('|'))%options.length;
