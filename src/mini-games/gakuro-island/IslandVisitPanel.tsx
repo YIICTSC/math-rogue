@@ -91,7 +91,11 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
   hosting:L('招待中です。承認した人だけが見学できます。','Invitation open. Only guests you approve can view.','しょうたいちゅう。ゆるした ひとだけが みられるよ。'),
   waiting:L('島の人が承認するまで地形は表示されません。','Terrain stays hidden until the host approves.','しまの ひとが ゆるすまで、ちけいは みえないよ。'),
   viewing:L('見学中です。地形の変更はできません。','Viewing only. You cannot edit the terrain.','けんがくちゅう。ちけいは かえられないよ。'),
-  paused:L('接続が止まったため地形を非表示にしました。','Connection paused. Terrain is hidden.','せつぞくが とまったので、ちけいは みえないよ。'),
+  paused:state.phase==='paused'&&state.reconnect==='connecting'
+   ?L('再接続しています。地形はまだ表示しません。','Reconnecting. Terrain is still hidden.','つなぎなおして います。まだ ちけいは みえないよ。')
+   :state.phase==='paused'&&state.reconnect==='retry'
+   ?L('まだ接続できませんでした。地形を隠したまま、再接続をもう一度試せます。','Could not reconnect yet. Terrain stays hidden. You can try again.','まだ つながらなかったよ。ちけいは かくしたまま、もういちど つなげるよ。')
+   :L('接続が止まったため地形を非表示にしました。','Connection paused. Terrain is hidden.','せつぞくが とまったので、ちけいは みえないよ。'),
   denied:L('見学は許可されませんでした。','The visit was not approved.','けんがくは ゆるされなかったよ。'),
   ended:L('招待・見学は終了しました。','The invitation or visit has ended.','しょうたい・けんがくは おわったよ。'),
   expired:L('有効時間が過ぎ、見学は終了しました。','The visit expired.','じかんが すぎて、けんがくは おわったよ。'),

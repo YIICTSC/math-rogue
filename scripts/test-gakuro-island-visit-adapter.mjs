@@ -37,7 +37,7 @@ assert.deepEqual(createIslandVisitHostPreview({...map,tiles:[
  {x:0,z:0,terrain:'grass'},{x:1,z:0,terrain:'sand'},{x:0,z:1,terrain:'sea'},{x:1,z:1,terrain:'path'},
 ],center:{x:0,z:0}},'near'),map);
 const code='90AB12345678CDEF', token='A'.repeat(43), rotated='B'.repeat(43), sockets=[];
-let now=1000;
+let now=1000,throwNextSocket=false;
 class TestSocket extends EventTarget{
  readyState=0;
  sent=[];
@@ -46,7 +46,7 @@ class TestSocket extends EventTarget{
  connect(){this.readyState=1;this.dispatchEvent(new Event('open'));}
  receive(obj){this.dispatchEvent(new MessageEvent('message',{data:JSON.stringify(obj)}));}
 }
-const adapter=createIslandVisitBrowserAdapter({now:()=>now,project:()=>map,createSocket:()=>{const s=new TestSocket();sockets.push(s);return s;}});
+const adapter=createIslandVisitBrowserAdapter({now:()=>now,project:()=>map,createSocket:()=>{if(throwNextSocket){throwNextSocket=false;throw Error('temporarily unavailable');}const s=new TestSocket();sockets.push(s);return s;}});
 const state=adapter.getSnapshot;
 const session=(role,newToken=token,expiresAt=2000)=>({type:'session',role,code,token:newToken,expiresAt,maxPlayers:4});
 let notices=0;const off=adapter.subscribe(()=>notices++);
@@ -71,7 +71,12 @@ guest.receive({type:'paused'});
 assert.deepEqual(state(),{phase:'paused',role:'guest',canResume:false,expiresAt:2000});
 guest.close();
 assert.deepEqual(state(),{phase:'paused',role:'guest',canResume:true,expiresAt:2000});
-adapter.resume();const rejoin=sockets[2];rejoin.connect();assert.deepEqual(rejoin.sent,[{type:'resume',code,token}]);
+throwNextSocket=true;adapter.resume();
+assert.deepEqual(state(),{phase:'paused',role:'guest',canResume:true,expiresAt:2000,reconnect:'retry'});
+assert.equal(sockets.length,2);
+adapter.resume();
+assert.deepEqual(state(),{phase:'paused',role:'guest',canResume:false,expiresAt:2000,reconnect:'connecting'});
+const rejoin=sockets[2];rejoin.connect();assert.deepEqual(rejoin.sent,[{type:'resume',code,token}]);
 rejoin.receive(session('guest',rotated));rejoin.receive({type:'view',map});rejoin.close();
 adapter.resume();const last=sockets[3];last.connect();assert.deepEqual(last.sent,[{type:'resume',code,token:rotated}]);
 last.receive(session('guest'));last.receive({type:'closed'});

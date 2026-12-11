@@ -34,9 +34,18 @@ try{
   const c=await browser.newContext({viewport:config.touch?{width:390,height:844}:{width:1120,height:740},hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP'});
   contexts.push(c);
   await c.addInitScript(()=>{
-   const Native=window.WebSocket, created=[];
+   const Native=window.WebSocket,created=[];
+   let nextFailure='';
+   window.failNextLocalVisitConnection=kind=>{nextFailure=kind;};
    window.WebSocket=new Proxy(Native,{construct(target,args,newTarget){
-    const s=Reflect.construct(target,args,newTarget);if(String(args[0]).endsWith('/island-visit-loopback'))created.push(s);return s;
+    if(!String(args[0]).endsWith('/island-visit-loopback'))return Reflect.construct(target,args,newTarget);
+    const attempt=nextFailure;nextFailure='';
+    if(attempt==='throw')throw new Error('Simulated local connection unavailable');
+    if(attempt==='stall')return new class extends EventTarget{
+     readyState=0;
+     close(){this.readyState=3;this.dispatchEvent(new Event('close'));}
+    }();
+    const s=Reflect.construct(target,args,newTarget);created.push(s);return s;
    }});
    window.endLocalVisitTransport=()=>created.at(-1)?.close();
   });
@@ -124,6 +133,29 @@ try{
  }
  assert(moved,'the approved guest can step from the spawn');
  await guest.page.screenshot({path:join(output,'normal-island-visit-walk-en.png'),animations:'disabled'});
+ // The guest's transport fails once before it can connect, then stalls without a response.
+ // Same-tab recovery must not ask the host to approve the visit again.
+ await guest.page.evaluate(()=>window.endLocalVisitTransport());
+ await guest.phase('paused');await walk.waitFor({state:'detached'});
+ await host.panel.getByText(/見学者 [0-9]+ · 一時停止/).waitFor();
+ const retry=guest.button('Reconnect in this tab',guest.panel);
+ await guest.page.evaluate(()=>window.failNextLocalVisitConnection('throw'));
+ await guest.click(retry);
+ const failed=guest.panel.getByRole('status').filter({hasText:'Could not reconnect yet'});
+ await failed.waitFor();await retry.waitFor();
+ assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
+ await guest.page.evaluate(()=>window.failNextLocalVisitConnection('stall'));
+ await guest.click(retry);
+ await guest.panel.getByRole('status').filter({hasText:'Reconnecting. Terrain is still hidden.'}).waitFor();
+ assert.equal(await retry.count(),0);
+ await guest.panel.getByText(/Invitation time left/).waitFor();
+ await failed.waitFor();await retry.waitFor();
+ assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
+ await guest.page.screenshot({path:join(output,'normal-island-visit-guest-retry-en.png'),animations:'disabled'});
+ await guest.click(retry);await guest.phase('viewing');
+ assert.equal(await walk.count(),0,'guest transport recovery must not resume walking');
+ assert.deepEqual(await guest.panel.locator('[data-island-visit-map] svg path').evaluateAll(paths=>paths.map(p=>[p.getAttribute('d'),p.getAttribute('fill')])),confirmedShape);
+ await guest.page.screenshot({path:join(output,'normal-island-visit-guest-recovered-en.png'),animations:'disabled'});
  await host.page.evaluate(()=>window.endLocalVisitTransport());
  await host.phase('paused');await guest.phase('paused');
  await walk.waitFor({state:'detached'});

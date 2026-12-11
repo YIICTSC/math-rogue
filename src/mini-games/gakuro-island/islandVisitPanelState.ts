@@ -12,7 +12,7 @@ export type IslandVisitPanelSnapshot=
  | (LiveSession&Readonly<{phase:'hosting';code:string;guests:readonly IslandVisitSeat[]}>)
  | (LiveSession&Readonly<{phase:'waiting'}>)
  | (LiveSession&Readonly<{phase:'viewing';map:VisitViewMap}>)
- | (LiveSession&Readonly<{phase:'paused';role:'host'|'guest';canResume:boolean}>);
+ | (LiveSession&Readonly<{phase:'paused';role:'host'|'guest';canResume:boolean;reconnect?:'connecting'|'retry'}>);
 
 export type IslandVisitPanelAdapter=Readonly<{
  /** Return the same immutable snapshot until it changes. No map while pending/paused/closed. */
