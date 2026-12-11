@@ -7,7 +7,7 @@ const removable=new Set(['hex','bin','arduboy']);
 const cartBase='https://www.bloggingadeadhorse.com';
 export type PlayerFile={name:string;param:'file'|'save';bytes:ArrayBuffer};
 export type CartCodec={
- buildArduboyCartBin: (game:{title:string;hexText:string;fxData?:Uint8Array;fxSave?:Uint8Array})=>Promise<Uint8Array<ArrayBuffer>>;
+ buildArduboyCartBin: (game:{title:string;hexText:string;fxData?:Uint8Array;fxSave?:Uint8Array;titleBitmap?:Uint8Array})=>Promise<Uint8Array<ArrayBuffer>>;
  parseArduboyCartBin: (bytes:Uint8Array)=>readonly unknown[];
 };
 const codecModules=import.meta.glob<CartCodec>('./arduboyCartBin.ts');
@@ -92,10 +92,27 @@ export async function getCatalogFiles(game:ArduboyCatalogGame,signal:AbortSignal
  if(save)files.push({name:'save.bin',param:'save',bytes:save});
  return files;
 }
+function cartTitleBitmap(title:string){
+ const canvas=document.createElement('canvas');canvas.width=128;canvas.height=64;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return undefined;
+ ctx.fillStyle='#000';ctx.fillRect(0,0,128,64);ctx.fillStyle='#fff';
+ ctx.strokeStyle='#fff';ctx.strokeRect(1.5,1.5,125,61);
+ ctx.textAlign='center';ctx.font='bold 9px system-ui';
+ ctx.fillText('ARDUBOY FX',64,15,112);
+ ctx.font='bold 11px system-ui';
+ const short=[...title].slice(0,38).join('');
+ const lineBreak=short.length>20?short.lastIndexOf(' ',20):-1;
+ if(lineBreak>5){ctx.fillText(short.slice(0,lineBreak),64,31,112);ctx.fillText(short.slice(lineBreak+1),64,44,112);}
+ else ctx.fillText(short,64,38,112);
+ ctx.font='8px system-ui';ctx.fillText('PRESS A',64,56,112);
+ const pixels=ctx.getImageData(0,0,128,64).data,result=new Uint8Array(1024);
+ for(let y=0;y<64;y++)for(let x=0;x<128;x++)if(pixels[4*(y*128+x)]>126)result[(y>>3)*128+x]|=1<<(y&7);
+ return result;
+}
 export async function buildCatalogCart(game:ArduboyCatalogGame,signal:AbortSignal){
  const [files,codec]=await Promise.all([getCatalogFiles(game,signal),getCartCodec()]);
  const data=files.find(x=>x.name==='fx.bin'), save=files.find(x=>x.name==='save.bin');
- const bytes=await codec.buildArduboyCartBin({title:game.title,hexText:checkedHex(files[0].bytes),fxData:data?view(data.bytes):undefined,fxSave:save?view(save.bytes):undefined});
+ const bytes=await codec.buildArduboyCartBin({title:game.title,hexText:checkedHex(files[0].bytes),fxData:data?view(data.bytes):undefined,fxSave:save?view(save.bytes):undefined,titleBitmap:cartTitleBitmap(game.title)});
  if(bytes.byteLength>CART_LIMIT)throw Error('size');
  return bytes;
 }
