@@ -58,6 +58,8 @@ async function isolatedRoot(dir){
 }
 export async function createIslandGiftLab(options){
  if(options?.enabled!==true)throw Error('Island gift lab is off unless explicitly enabled');
+ const offerTtlMs=options.offerTtlMs??ISLAND_GIFT_LAB_TTL_MS;
+ assert(Number.isInteger(offerTtlMs)&&offerTtlMs>=ISLAND_GIFT_LAB_TTL_MS&&offerTtlMs<=180_000,'Limit the test-only acceptance window');
  const root=await isolatedRoot(resolve(options.directory));
  const ledger=join(root,'ledger.json'),lock=join(root,'writer.lock');
  // Exactly one writer. A hard process crash may strand the fixture lock;
@@ -120,7 +122,7 @@ export async function createIslandGiftLab(options){
     if(next.owners[c.item]!==actor)return fail('not-owner');
     if(Object.values(next.offers).some(o=>o.item===c.item&&o.status==='offered'))return fail('already-offered');
     id='g-'+actor+'-'+c.request.slice(2);stage='offered';
-    next.offers[id]={from:actor,to:other(actor),item:c.item,until:next.at+ISLAND_GIFT_LAB_TTL_MS,status:stage};
+    next.offers[id]={from:actor,to:other(actor),item:c.item,until:next.at+offerTtlMs,status:stage};
    }else{
     id=c.offer;
     const o=Object.hasOwn(next.offers,id)?next.offers[id]:undefined;
