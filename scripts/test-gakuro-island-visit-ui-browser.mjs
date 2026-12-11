@@ -16,6 +16,7 @@ await new Promise((resolve,reject)=>probe.close(err=>err?reject(err):resolve()))
 const origin='http://127.0.0.1:'+port,at=new Date(2026,11,10,11).valueOf();
 const enableExercise=process.env.QA_ISLAND_VISIT_COOP==='1';
 const compactExercise=enableExercise&&process.env.QA_ISLAND_VISIT_COMPACT==='1';
+const stress=compactExercise&&process.env.QA_ISLAND_COMPACT_A11Y==='1';
 const treasureTest=enableExercise&&process.env.QA_ISLAND_VISIT_TREASURE==='1';
 const buildingTest=enableExercise&&process.env.QA_ISLAND_VISIT_BUILD==='1';
 const {outputFiles:[file]}=await build({entryPoints:['server/islandVisitLoopback.ts'],bundle:true,write:false,format:'cjs',platform:'node',external:['ws']});
@@ -36,7 +37,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1']});
 
  async function session(config){
-  const c=await browser.newContext({viewport:config.viewport??(config.touch?{width:390,height:844}:{width:1120,height:740}),hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP'});
+  const c=await browser.newContext({viewport:config.viewport??(config.touch?{width:390,height:844}:{width:1120,height:740}),hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP',...(stress&&config.touch?{forcedColors:'active'}:{})});
   contexts.push(c);
   await c.addInitScript(()=>{
    const Native=window.WebSocket,created=[];
@@ -58,6 +59,14 @@ try{
   const page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
   await page.clock.setFixedTime(at);
   await page.goto(origin+'/island-visit-test?lang='+config.lang,{waitUntil:'domcontentloaded'});
+  if(stress&&config.touch){
+   const typography=await page.evaluate(()=>{
+    document.documentElement.style.fontSize='110%';
+    return [getComputedStyle(document.documentElement).fontSize,matchMedia('(forced-colors: active)').matches];
+   });
+   assert.equal(typography[1],true);
+   console.log('COMPACT ACCESSIBILITY TYPOGRAPHY '+JSON.stringify(typography));
+  }
   const before=await page.evaluate(async({at,who})=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts');
    const f=await import('/src/mini-games/gakuro-island/islandFieldStations.ts');
@@ -85,7 +94,7 @@ try{
  }
 
  const host=await session({lang:'ja',who:'Local Host',touch:false});
- const guest=await session({lang:'en',who:'Local Guest',touch:true,viewport:compactExercise?{width:568,height:320}:undefined});
+ const guest=await session({lang:'en',who:'Local Guest',touch:true,viewport:compactExercise?{width:stress?480:568,height:320}:undefined});
  const open=host.button('招待を開く',host.panel);
  assert(await open.isDisabled());
  const checked=host.panel.getByRole('checkbox');
@@ -253,6 +262,11 @@ try{
   await guest.phase('viewing');await another.phase('viewing');
   await secondWalk.locator('[data-island-visit-guest-controls]').focus();
   await another.page.keyboard.press('Escape');await secondWalk.waitFor({state:'detached'});
+  if(stress){
+   assert.deepEqual(guest.errors,[]);assert.deepEqual(another.errors,[]);
+   console.log('PASS smaller high-contrast observation: 480x320 and 320x568, browser forced-colors, root font 110%, actual touch and keyboard');
+   await browser.close();await vite.close();await visit.close();process.exit(0);
+  }
   if(compactExercise){
    await guest.page.setViewportSize({width:390,height:844});
    await another.page.setViewportSize({width:390,height:844});
