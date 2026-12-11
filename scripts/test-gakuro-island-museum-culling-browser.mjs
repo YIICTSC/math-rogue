@@ -125,7 +125,8 @@ try{
     };
     requestAnimationFrame(next);
    }),label);
-   for(const [room,n,closeId] of [['fish',1,'freshwater'],['insect',2,'rocks']]){
+   const cases=performanceProof?[['insect',2,'rocks']]:[['fish',1,'freshwater'],['insect',2,'rocks']];
+   for(const [room,n,closeId] of cases){
     await switchRoom(n);
     if(fallback){
      await hall.locator('svg[role=img]').first().waitFor();
