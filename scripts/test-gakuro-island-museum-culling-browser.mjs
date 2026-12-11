@@ -143,7 +143,9 @@ try{
      await p.waitForFunction(()=>document.querySelector('[data-museum-renderer]')?.dataset.museumMotionState==='reduced');
      await civicScreenshot(c,p,out,'insects-entry-'+quality);
      await p.evaluate(()=>Reflect.set(window,'__islandMuseumProofPause',false));
-     await p.waitForFunction(()=>document.querySelector('[data-museum-renderer]')?.dataset.museumMotionState==='active');
+     // The entry may see only perched/hidden specimens. Both natural render
+     // states are valid; do not require a flyer before we walk further in.
+     await p.waitForFunction(()=>['active','still'].includes(document.querySelector('[data-museum-renderer]')?.dataset.museumMotionState??''));
     }
     if(!base){
      assert(entry.cases&&!entry.cases.split(',').includes(closeId),'Far case must not be active at entry: '+room);
