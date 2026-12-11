@@ -1,0 +1,58 @@
+name: Arduboy debug player checks
+on:
+  push:
+    branches: ['codex/arduboy-debug-player']
+    paths:
+      - 'src/**'
+      - 'scripts/test-arduboy-debug-player-browser.mjs'
+      - '.github/workflows/arduboy-debug-player.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/fonts
+            .agents/skills/pixelcore/assets
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Check real debug entry, external FX data and locally saved BIN
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+        shell: bash
+        run: |
+          pnpm exec vite --host 127.0.0.1 --port 4197 --strictPort >/tmp/arduboy-vite.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 45); do
+            curl -fsS http://127.0.0.1:4197/ > /dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4197/ >/dev/null || { tail -60 /tmp/arduboy-vite.log; exit 1; }
+          node scripts/test-arduboy-debug-player-browser.mjs || { tail -40 /tmp/arduboy-vite.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arduboy-player-real-browser
+          path: /tmp/arduboy-qa
+          if-no-files-found: ignore
