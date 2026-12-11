@@ -64,7 +64,9 @@ const labelText=(value:string|undefined)=>String(value??'').trim().slice(0,36);
 // A lease never contains a scene, per-scene listeners, or a running frame loop.
 type IdleIslandRenderer={renderer:T.WebGLRenderer;stopWatching:()=>void};
 const idleIslandRenderers=new Map<boolean,IdleIslandRenderer>();
-if(typeof window!=='undefined')window.addEventListener('pagehide',()=>{
+if(typeof window!=='undefined')window.addEventListener('pagehide',event=>{
+  // A BFCache page retains this document: reuse the same bounded leases on return.
+  if(event.persisted)return;
   for(const idle of idleIslandRenderers.values())idle.stopWatching();
   idleIslandRenderers.clear();
 });
