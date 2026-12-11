@@ -1,0 +1,67 @@
+name: Island home mail backdrop single-tab A/B
+on:
+  push:
+    branches: [codex/island-mail-backdrop-ab-qa]
+    paths: ['.github/workflows/island-mail-backdrop-ab-qa.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [control, mail]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-mail
+      ISLAND_MAIL_SCREENSHOTS: "0"
+      ISLAND_MAIL_NAV_METHOD: shortcut
+      ISLAND_MAIL_TEST_VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 8
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - name: Pin unchanged runtime and apply only the one-line QA treatment
+        run: |
+          git merge-base --is-ancestor 1a2c20775a16d571cb92efe4ad224397f3c912fe HEAD
+          git diff --quiet 1a2c20775a16d571cb92efe4ad224397f3c912fe HEAD -- src server public
+          test "$(git diff --name-only 1a2c20775a16d571cb92efe4ad224397f3c912fe HEAD | wc -l)" -eq 2
+          if [ "$ISLAND_MAIL_TEST_VARIANT" = "mail" ]; then
+            python - <<'PY'
+          from pathlib import Path
+          p = Path("src/mini-games/gakuro-island/GakuroIsland.tsx")
+          src = p.read_text()
+          before = "quietBackdrop={fullInterior||Boolean(study)||panel==='resident'"
+          after = before + "||panel==='mail'"
+          assert src.count(before) == 1, "Unexpected quietBackdrop source"
+          p.write_text(src.replace(before, after, 1))
+          PY
+            git diff --check
+            test "$(git diff --numstat | cut -f1,2)" = "$(printf '1\t1')"
+            git diff --stat
+          else
+            git diff --quiet
+          fi
+          node --check scripts/island-mail-backdrop-ab-qa.mjs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get install -y xdotool xvfb
+      - run: xvfb-run -a node scripts/island-mail-backdrop-ab-qa.mjs
