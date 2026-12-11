@@ -1,7 +1,7 @@
 name: Gakuro Island local visit
 on:
   push:
-    branches: ['codex/gakuro-island-local-visit', 'codex/gakuro-island-visit-host-scope', 'codex/gakuro-island-visit-integrated-proof', 'codex/gakuro-island-visit-main-coexist']
+    branches: ['codex/gakuro-island-local-visit', 'codex/gakuro-island-visit-host-scope', 'codex/gakuro-island-visit-integrated-proof', 'codex/gakuro-island-visit-main-coexist', 'codex/gakuro-island-visit-guest-touch']
     paths:
       - 'src/mini-games/gakuro-island/**'
       - 'server/islandVisitLoopback.ts'

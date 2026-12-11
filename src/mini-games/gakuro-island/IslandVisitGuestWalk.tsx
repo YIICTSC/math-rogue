@@ -1,4 +1,4 @@
-import {useId,useLayoutEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
+import {useCallback,useEffect,useId,useLayoutEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode,type PointerEvent} from 'react';
 
 const style={
  grass:['#8bc676','#528e58'],sand:['#f4dc9c','#ba914d'],sea:['#448fc2','#2f699b'],
@@ -59,6 +59,19 @@ export function islandVisitGuestStep(map:IslandVisitGuestMap,from:Point,directio
 const button:CSSProperties={minWidth:48,minHeight:48,fontSize:'1.15rem',fontWeight:700,cursor:'pointer'};
 const panel:CSSProperties={minWidth:0,display:'grid',gap:8,color:'#223e32',background:'#f0fbef',padding:12,border:'1px solid #9cbd9d',borderRadius:14};
 const typeNames=Object.keys(style) as Tag[];
+const walkCss=`
+[data-island-visit-guest-controls]:focus-visible{outline:2px solid #246656;outline-offset:2px}
+[data-island-visit-guest-pad]{display:grid;grid-template-columns:repeat(4,48px);justify-content:center;gap:6px;margin-top:6px;touch-action:none}
+[data-island-visit-guest-direction]{touch-action:none;user-select:none;-webkit-touch-callout:none}
+[data-island-visit-guest-controls] svg{width:100%;height:clamp(100px,37dvh,420px);display:block;background:#e6f1e5;border-radius:10px}
+[data-island-visit-guest-footer]{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+@media (orientation:landscape) and (max-height:480px){
+ [data-island-visit-guest-walk]{padding:7px!important;gap:4px!important}
+ [data-island-visit-guest-controls]{display:grid;grid-template-columns:minmax(0,1fr) 102px;align-items:center;gap:7px}
+ [data-island-visit-guest-controls] svg{height:clamp(104px,38dvh,178px)}
+ [data-island-visit-guest-pad]{grid-template-columns:repeat(2,48px);margin-top:0}
+}
+`;
 
 /** Render only while the parent has a live, approved view. Moving never saves or sends coordinates. */
 export function IslandVisitGuestWalk({lang,approvedMap,onLeave}:{
@@ -72,8 +85,58 @@ export function IslandVisitGuestWalk({lang,approvedMap,onLeave}:{
 function Walk({lang,map,onLeave}:{lang:Lang;map:IslandVisitGuestMap;onLeave:()=>void}){
  const title=useId(),help=useId(),focus=useRef<HTMLDivElement>(null);
  const [point,setPoint]=useState(()=>islandVisitGuestStart(map));
- useLayoutEffect(()=>focus.current?.focus({preventScroll:true}),[]);
- const nudge=(direction:Direction)=>setPoint(from=>from?islandVisitGuestStep(map,from,direction):null);
+ const held=useRef<{id:number;direction:Direction;timer:number|null}|null>(null);
+ const keys=useRef(new Set<string>());
+ const stop=useCallback(()=>{
+  const existing=held.current;held.current=null;
+  if(existing?.timer!=null)window.clearTimeout(existing.timer);
+  keys.current.clear();
+ },[]);
+ useLayoutEffect(()=>{
+  const region=focus.current;if(!region)return;
+  const dialog=region.closest('dialog'),prior=document.activeElement;
+  const fallback=dialog?.querySelector<HTMLElement>('[role="status"][tabindex="-1"]')??(prior instanceof HTMLElement?prior:null);
+  region.focus({preventScroll:true});
+  return ()=>{
+   const active=document.activeElement,section=region.closest('[data-island-visit-guest-walk]');
+   if(active!==document.body&&!(section??region).contains(active))return;
+   queueMicrotask(()=>{
+    if(!region.isConnected&&document.activeElement===document.body&&fallback?.isConnected&&(!dialog||dialog.open))
+     fallback.focus({preventScroll:true});
+   });
+  };
+ },[]);
+ useEffect(()=>{
+  window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);
+  return()=>{stop();window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',stop);};
+ },[stop]);
+ const nudge=(direction:Direction)=>{if(!document.hidden)setPoint(from=>from?islandVisitGuestStep(map,from,direction):null);};
+ const schedule=(record:NonNullable<typeof held.current>,delay:number)=>{
+  if(record.timer!=null)window.clearTimeout(record.timer);
+  record.timer=window.setTimeout(()=>{
+   if(held.current!==record||document.hidden)return stop();
+   nudge(record.direction);schedule(record,125);
+  },delay);
+ };
+ const startHold=(e:PointerEvent<HTMLButtonElement>,direction:Direction)=>{
+  if(!e.isPrimary||e.button!==0||held.current||document.hidden)return;
+  const pad=e.currentTarget.parentElement;if(!pad)return;
+  e.preventDefault();e.stopPropagation();
+  focus.current?.focus({preventScroll:true});
+  const record={id:e.pointerId,direction,timer:null};
+  pad.setPointerCapture(e.pointerId);
+  held.current=record;nudge(direction);schedule(record,280);
+ };
+ const slideHold=(e:PointerEvent<HTMLDivElement>)=>{
+  const record=held.current;if(!record||record.id!==e.pointerId)return;
+  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-island-visit-guest-direction]');
+  if(!target||!e.currentTarget.contains(target)){stop();return;}
+  const direction=target.getAttribute('data-island-visit-guest-direction') as Direction;
+  if(Object.hasOwn(move,direction)&&direction!==record.direction){
+   record.direction=direction;nudge(direction);schedule(record,280);
+  }
+ };
+ const endHold=(e:PointerEvent<HTMLDivElement>)=>{if(held.current?.id===e.pointerId)stop();};
  const width=Math.min(map.width,17),height=Math.min(map.height,13);
  const left=Math.max(0,Math.min(map.width-width,(point?.x??0)-Math.floor(width/2)));
  const top=Math.max(0,Math.min(map.height-height,(point?.z??0)-Math.floor(height/2)));
@@ -90,15 +153,20 @@ function Walk({lang,map,onLeave}:{lang:Lang;map:IslandVisitGuestMap;onLeave:()=>
  }
  const tag=point?at(map,point):undefined;
  return <section style={panel} aria-labelledby={title} data-island-visit-guest-walk>
+  <style>{walkCss}</style>
   <h4 id={title} style={{margin:0}}>{tr(lang,'地形を散策','Walk the terrain','ちけいを さんさく')}</h4>
   <p id={help} style={{margin:0}}>{tr(lang,'見るだけの散策です。WASD・矢印キー・画面の矢印で移動。島には何も保存しません。','Look around with WASD, arrow keys, or the on-screen arrows. No changes are saved.','みるだけの さんさくだよ。キーか がめんの やじるしで あるこう。しまには ほぞん しないよ。')}</p>
   <div tabIndex={0} ref={focus} role="group" aria-label={tr(lang,'散策の操作','Walking controls','さんさくの そうさ')} aria-describedby={help} data-island-visit-guest-controls
+    onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))stop();}}
+    onKeyUp={e=>{keys.current.delete(e.code);}}
     onKeyDown={e=>{
      const direction=Object.hasOwn(bindings,e.code)?bindings[e.code]:undefined;
      if(!direction||e.ctrlKey||e.metaKey||e.altKey||e.nativeEvent.isComposing)return;
-     e.preventDefault();e.stopPropagation();nudge(direction);
+     e.preventDefault();e.stopPropagation();
+     if(!e.repeat)keys.current.add(e.code);
+     if(keys.current.has(e.code))nudge(direction);
     }}>
-   <svg style={{width:'100%',height:'min(44dvh, 420px)',display:'block',background:'#e6f1e5',borderRadius:10}}
+   <svg
      viewBox={`${left} ${top} ${width} ${height}`} role="img" aria-label={tr(lang,'現在地を示した地形図','Terrain map with your position','いま いる ばしょの ちけいず')}>
     {shown}
     {point&&<g transform={`translate(${point.x+.5} ${point.z+.51})`} data-island-visit-guest-marker aria-hidden="true">
@@ -108,15 +176,17 @@ function Walk({lang,map,onLeave}:{lang:Lang;map:IslandVisitGuestMap;onLeave:()=>
      <path d="M-.19 -.23Q-.13 -.48 .12 -.37L.23 -.22Z" fill="#5946a3"/>
     </g>}
    </svg>
-   {point&&<div style={{display:'flex',justifyContent:'center',gap:6,flexWrap:'wrap',marginTop:8}}>
-    {directions.map(direction=><button type="button" key={direction} style={button} aria-label={labels[direction][lang]}
-     onClick={()=>nudge(direction)} aria-disabled={islandVisitGuestStep(map,point,direction)===point}>{arrow[direction]}</button>)}
+   {point&&<div data-island-visit-guest-pad onPointerMove={slideHold} onPointerUp={endHold} onPointerCancel={endHold} onLostPointerCapture={endHold} onContextMenu={e=>e.preventDefault()}>
+    {directions.map(direction=><button type="button" key={direction} style={button} aria-label={labels[direction][lang]} data-island-visit-guest-direction={direction}
+     onPointerDown={e=>startHold(e,direction)} onClick={e=>{if(e.detail===0)nudge(direction);}} aria-disabled={islandVisitGuestStep(map,point,direction)===point}>{arrow[direction]}</button>)}
    </div>}
   </div>
+  <div data-island-visit-guest-footer>
   <p role="status" aria-atomic="true" style={{margin:0}} data-island-visit-guest-position={point?`${point.x},${point.z}`:undefined}>
    {point&&tag?tr(lang,`現在地：${labels[tag][lang]}（${point.x+1}, ${point.z+1}）`,`You are here: ${labels[tag][lang]} (${point.x+1}, ${point.z+1})`,`いま いる ばしょ：${labels[tag][lang]}（${point.x+1}, ${point.z+1}）`)
     :tr(lang,'歩ける場所はありません。地形図は見ることができます。','There is no walkable land. You can still look at the map.','あるける ばしょは ないよ。ちけいずは みられるよ。')}
   </p>
   <button type="button" onClick={onLeave} style={{...button,justifySelf:'end',fontSize:'1rem'}}>{tr(lang,'散策を退出','Leave walk','さんさくを おわる')}</button>
+  </div>
  </section>;
 }
