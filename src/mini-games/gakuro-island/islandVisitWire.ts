@@ -1,3 +1,4 @@
+import {isIslandVisitBuildBlueprint,isIslandVisitBuildMaterial,islandVisitBuildBlueprint,type IslandVisitBuildBlueprint,type IslandVisitBuildMaterial} from './islandVisitBuildCatalog';
 import {ISLAND_VISIT_MAX_EDGE,isIslandVisitTerrain,validIslandVisitSize,type IslandVisitPreview,type IslandVisitTerrain} from './islandVisitPreview';
 
 export const VISIT_CODE=/^[A-F0-9]{16}$/;
@@ -27,20 +28,31 @@ export type IslandVisitTreasureView=
   clue:Readonly<{origin:IslandVisitTreasureTile;east:number;south:number}>;
   candidates:readonly Readonly<IslandVisitTreasureTile&{id:number}>[];action:'none'|'guess'|'wait'|'confirm'}>;
 
+export type IslandVisitBuildAction=
+ |Readonly<{type:'build-start';blueprint:IslandVisitBuildBlueprint}>
+ |Readonly<{type:'build-stop'}>
+ |Readonly<{type:'build-join'|'build-leave';round:number;attempt:number}>
+ |Readonly<{type:'build-place';round:number;attempt:number;cell:number;material:IslandVisitBuildMaterial}>;
+export type IslandVisitBuildView=
+ |Readonly<{type:'build-status';status:'off'}>
+ |Readonly<{type:'build-offer';round:number;attempt:number}>
+ |Readonly<{type:'build-board';phase:'building'|'complete';blueprint:IslandVisitBuildBlueprint;round:number;attempt:number;
+  board:readonly (IslandVisitBuildMaterial|null)[];builders:number;remaining:number}>;
+
 export type IslandVisitClientOpen=Readonly<{type:'open';confirmed:true;map:IslandVisitPreview}>;
 export type IslandVisitClientMessage=IslandVisitClientOpen
  |Readonly<{type:'request';code:string}>
  |Readonly<{type:'resume';code:string;token:string}>
  |Readonly<{type:'approve'|'decline'|'revoke';seat:number}>
  |Readonly<{type:'leave'|'close'}>
- |IslandVisitCoopAction|IslandVisitTreasureAction;
+ |IslandVisitCoopAction|IslandVisitTreasureAction|IslandVisitBuildAction;
 export type IslandVisitSeat=Readonly<{seat:number;approved:boolean;connected:boolean}>;
 export type IslandVisitServerMessage=
  |Readonly<{type:'session';role:'host'|'guest';code:string;token:string;expiresAt:number;maxPlayers:typeof VISIT_MAX_PLAYERS}>
  |Readonly<{type:'roster';guests:readonly IslandVisitSeat[]}>
  |Readonly<{type:'view';map:IslandVisitPreview}>
  |Readonly<{type:'waiting'|'paused'|'closed'|'denied'}>
- |IslandVisitCoopView|IslandVisitTreasureView;
+ |IslandVisitCoopView|IslandVisitTreasureView|IslandVisitBuildView;
 
 function record(value:unknown):Record<string,unknown>|null{
  return value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:null;
@@ -53,6 +65,7 @@ export function isIslandVisitToken(s:unknown):s is string{return typeof s==='str
 function isSeat(n:unknown):n is number{return typeof n==='number'&&Number.isSafeInteger(n)&&n>=1&&n<=VISIT_MAX_SEAT_ID;}
 const checkpointId=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=1&&n<=VISIT_COOP_MAX_CHECKPOINTS;
 const projectionCoordinate=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0&&n<ISLAND_VISIT_MAX_EDGE;
+const buildCell=(n:unknown):n is number=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<9;
 const roundId=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>0;
 function time(n:unknown):n is number{return typeof n==='number'&&Number.isSafeInteger(n)&&n>=0;}
 export function normalizeIslandVisitCode(s:string):string|null{
@@ -88,6 +101,14 @@ export function decodeIslandVisitClient(input:unknown):IslandVisitClientMessage|
  case 'treasure-guess':case 'treasure-confirm':
   return exact(v,'type','round','attempt','candidate')&&roundId(v.round)&&roundId(v.attempt)&&checkpointId(v.candidate)?
    {type:v.type,round:v.round,attempt:v.attempt,candidate:v.candidate}:null;
+ case 'build-start':
+  return exact(v,'type','blueprint')&&isIslandVisitBuildBlueprint(v.blueprint)?{type:v.type,blueprint:v.blueprint}:null;
+ case 'build-stop':return exact(v,'type')?{type:v.type}:null;
+ case 'build-join':case 'build-leave':
+  return exact(v,'type','round','attempt')&&roundId(v.round)&&roundId(v.attempt)?{type:v.type,round:v.round,attempt:v.attempt}:null;
+ case 'build-place':
+  return exact(v,'type','round','attempt','cell','material')&&roundId(v.round)&&roundId(v.attempt)&&buildCell(v.cell)&&isIslandVisitBuildMaterial(v.material)?
+   {type:v.type,round:v.round,attempt:v.attempt,cell:v.cell,material:v.material}:null;
  case 'leave':case 'close':return exact(v,'type')?{type:v.type}:null;
  }
  return null;
@@ -152,6 +173,26 @@ export function decodeIslandVisitServer(input:unknown):IslandVisitServerMessage|
   if(!candidates.some(other=>other.x===x+east&&other.z===z+south))return null;
   return Object.freeze({type:v.type,phase:v.phase,round:v.round,attempt:v.attempt,action:v.action,
    clue:Object.freeze({origin:Object.freeze({x,z}),east,south}),candidates:Object.freeze(candidates)});
+ }
+ case 'build-status':return exact(v,'type','status')&&v.status==='off'?{type:v.type,status:v.status}:null;
+ case 'build-offer':
+  return exact(v,'type','round','attempt')&&roundId(v.round)&&roundId(v.attempt)?{type:v.type,round:v.round,attempt:v.attempt}:null;
+ case 'build-board':{
+  if(!exact(v,'type','phase','blueprint','round','attempt','board','builders','remaining')||
+   (v.phase!=='building'&&v.phase!=='complete')||!isIslandVisitBuildBlueprint(v.blueprint)||!roundId(v.round)||!roundId(v.attempt)||
+   !Array.isArray(v.board)||v.board.length!==9||typeof v.builders!=='number'||!Number.isSafeInteger(v.builders)||v.builders<0||v.builders>=VISIT_MAX_PLAYERS||
+   typeof v.remaining!=='number'||!Number.isSafeInteger(v.remaining)||v.remaining<0)return null;
+  const target=islandVisitBuildBlueprint(v.blueprint),needed=target.filter(Boolean).length;
+  if(v.remaining>Math.ceil(needed/2))return null;
+  const board:Array<IslandVisitBuildMaterial|null>=[];
+  for(let i=0;i<v.board.length;i++){
+   const m=v.board[i];if(m!==null&&(!isIslandVisitBuildMaterial(m)||m!==target[i]))return null;
+   board.push(m);
+  }
+  const all=board.filter(Boolean).length===needed;
+  if((v.phase==='complete')!==all||all&&v.builders<2||v.builders===0&&board.some(Boolean))return null;
+  return Object.freeze({type:v.type,phase:v.phase,blueprint:v.blueprint,round:v.round,attempt:v.attempt,
+   board:Object.freeze(board),builders:v.builders,remaining:v.remaining});
  }
  case 'waiting':case 'paused':case 'closed':case 'denied':
   return exact(v,'type')?{type:v.type}:null;

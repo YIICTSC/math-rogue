@@ -1,4 +1,4 @@
-import {decodeIslandVisitServer, normalizeIslandVisitCode, readIslandVisitPacket, type IslandVisitClient, type IslandVisitServer,type IslandVisitTreasureAction} from './islandVisitWire';
+import {decodeIslandVisitServer, normalizeIslandVisitCode, readIslandVisitPacket, type IslandVisitClient, type IslandVisitServer,type IslandVisitTreasureAction,type IslandVisitBuildAction} from './islandVisitWire';
 import type {IslandVisitPreview} from './islandVisitPreview';
 import type {IslandVisitPanelAdapter, IslandVisitPanelSnapshot} from './islandVisitPanelState';
 
@@ -20,6 +20,7 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
  createSocket:()=>Socket;project:()=>IslandVisitPreview|null;now?:()=>number;cooperativeEnabled?:boolean;
 }):IslandVisitPanelAdapter {
  let snapshot:IslandVisitPanelSnapshot=idle, socket:Socket|null=null, credentials:Session|null=null;
+ let pendingBuildLeave:Readonly<{round:number;attempt:number}>|null=null;
  let pendingTreasureLeave:Readonly<{round:number;attempt:number}>|null=null;
  let guestWatch:ReturnType<typeof setTimeout>|null=null;
  const listeners=new Set<()=>void>();
@@ -37,7 +38,7 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
   try{old?.close();}catch{/* already disconnected */}
  }
  function reset(phase:'idle'|'denied'|'ended'|'expired'){
-  credentials=null;pendingTreasureLeave=null;disconnect();emit(phase==='idle'?idle:{phase});
+  credentials=null;pendingTreasureLeave=null;pendingBuildLeave=null;disconnect();emit(phase==='idle'?idle:{phase});
  }
  function paused(reconnect?:'connecting'|'retry'){
   if(!credentials){reset('denied');return;}
@@ -68,9 +69,9 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
   }
   if(!credentials||credentials.expiresAt<=now())return;
   if(msg.type==='roster'&&credentials.role==='host'){
-   const retained=snapshot.phase==='hosting'&&snapshot.cooperative,treasure=snapshot.phase==='hosting'&&snapshot.treasure;
+   const retained=snapshot.phase==='hosting'&&snapshot.cooperative,treasure=snapshot.phase==='hosting'&&snapshot.treasure,building=snapshot.phase==='hosting'&&snapshot.building;
    emit({phase:'hosting',code:credentials.code,expiresAt:credentials.expiresAt,guests:Object.freeze(msg.guests.map(x=>Object.freeze({...x}))),
-    ...(retained?{cooperative:retained}:{}),...(treasure?{treasure}:{})});
+    ...(retained?{cooperative:retained}:{}),...(treasure?{treasure}:{}),...(building?{building}:{})});
   }else if(msg.type==='view'&&credentials.role==='guest'){
    emit({phase:'viewing',map:msg.map,expiresAt:credentials.expiresAt});
   }else if(cooperativeEnabled&&(msg.type==='coop-status'||msg.type==='coop-progress')){
@@ -104,6 +105,21 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
      else if(msg.attempt>pending.attempt){
       pendingTreasureLeave={round:msg.round,attempt:msg.attempt};
       send({type:'treasure-leave',...pendingTreasureLeave});
+     }
+    }
+   }
+  }else if(cooperativeEnabled&&(msg.type==='build-status'||msg.type==='build-offer'||msg.type==='build-board')){
+   if(snapshot.phase==='hosting'){
+    if(msg.type==='build-offer'||msg.type==='build-board'&&msg.remaining!==0)return;
+    emit({...snapshot,building:msg});
+   }else if(snapshot.phase==='viewing'){
+    emit({...snapshot,building:msg});
+    const pending=pendingBuildLeave;
+    if(pending){
+     if(msg.type!=='build-board'||msg.round!==pending.round)pendingBuildLeave=null;
+     else if(msg.attempt>pending.attempt){
+      pendingBuildLeave={round:msg.round,attempt:msg.attempt};
+      send({type:'build-leave',...pendingBuildLeave});
      }
     }
    }
@@ -183,6 +199,22 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
    if((action.type==='treasure-join'&&game.type==='treasure-offer')||
      (game.type==='treasure-board'&&((action.type==='treasure-guess'&&game.action==='guess')||
       (action.type==='treasure-confirm'&&game.action==='confirm'))))send(action);
+  },
+  building(action:IslandVisitBuildAction){
+   if(!credentials||credentials.expiresAt<=now())return;
+   if(action.type==='build-start'||action.type==='build-stop'){
+    if(snapshot.phase==='hosting')send(action);
+    return;
+   }
+   if(snapshot.phase!=='viewing'||!snapshot.building||!('round' in action)||!('round' in snapshot.building))return;
+   const game=snapshot.building;
+   if(action.round!==game.round||action.attempt!==game.attempt)return;
+   if(action.type==='build-leave'&&game.type==='build-board'){
+    pendingBuildLeave={round:action.round,attempt:action.attempt};
+    send(action);return;
+   }
+   if(action.type==='build-join'&&game.type==='build-offer'||
+     action.type==='build-place'&&game.type==='build-board'&&game.phase==='building'&&game.builders>=2&&game.remaining>0)send(action);
   }}:{}),
   resume(){
    if(snapshot.phase!=='paused'||!snapshot.canResume||!credentials||socket!==null)return;

@@ -1,15 +1,8 @@
 import {VISIT_MAX_MS,VISIT_MAX_PLAYERS,VISIT_MAX_SEAT_ID} from './islandVisitWire';
 
-/** Tiny tabletop blueprints only. This rule never reads or writes island terrain, inventory or saves. */
-export const VISIT_BUILD_MATERIALS=['wood','stone','glass'] as const;
-export type IslandVisitBuildMaterial=typeof VISIT_BUILD_MATERIALS[number];
-const plans={
- footbridge:['stone',null,'stone','wood','wood','wood',null,null,null],
- lookout:[null,'glass',null,'wood','wood','wood','stone',null,'stone'],
- pavilion:['wood','glass','wood',null,'stone',null,'wood',null,'wood'],
-} as const satisfies Record<string,readonly (IslandVisitBuildMaterial|null)[]>;
-export type IslandVisitBuildBlueprint=keyof typeof plans;
-export const VISIT_BUILD_BLUEPRINTS=Object.freeze(Object.keys(plans) as IslandVisitBuildBlueprint[]);
+import {islandVisitBuildBlueprint as plan,isIslandVisitBuildBlueprint,type IslandVisitBuildMaterial,type IslandVisitBuildBlueprint} from './islandVisitBuildCatalog';
+export {VISIT_BUILD_BLUEPRINTS} from './islandVisitBuildCatalog';
+/** Tiny tabletop plans only. This rule never reads or writes terrain, inventory or saves. */
 type Material=IslandVisitBuildMaterial;
 type Blueprint=IslandVisitBuildBlueprint;
 type Phase='building'|'complete'|'expired'|'closed';
@@ -27,8 +20,7 @@ export type IslandVisitBuild=Readonly<{
 const EMPTY:readonly never[]=Object.freeze<never[]>([]);
 const validNumber=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const validSeat=(n:number)=>validNumber(n)&&n>0&&n<=VISIT_MAX_SEAT_ID;
-const validBlueprint=(input:unknown):input is Blueprint=>typeof input==='string'&&Object.hasOwn(plans,input);
-const targetCount=(blueprint:Blueprint)=>plans[blueprint].filter(Boolean).length;
+const targetCount=(blueprint:Blueprint)=>plan(blueprint).filter(Boolean).length;
 const quota=(blueprint:Blueprint)=>Math.ceil(targetCount(blueprint)/2);
 const contribution=(state:IslandVisitBuild,seat:number)=>state.board.filter(c=>c?.seat===seat).length;
 const completed=(blueprint:Blueprint,board:readonly Cell[])=>board.filter(Boolean).length===targetCount(blueprint)&&
@@ -36,10 +28,10 @@ const completed=(blueprint:Blueprint,board:readonly Cell[])=>board.filter(Boolea
 
 /** Host closes or starts one blueprint. Approval, player role, time, expiry, and round come from the room. */
 export function createIslandVisitBuild(blueprint:unknown,now:number,expiresAt:number,round:number):IslandVisitBuild|null{
- if(!validBlueprint(blueprint)||!validNumber(now)||!validNumber(expiresAt)||expiresAt<=now||
+ if(!isIslandVisitBuildBlueprint(blueprint)||!validNumber(now)||!validNumber(expiresAt)||expiresAt<=now||
   expiresAt-now>VISIT_MAX_MS||!validNumber(round)||round===0)return null;
  return Object.freeze({phase:'building',blueprint,now,expiresAt,round,attempt:1,approved:EMPTY,joined:EMPTY,
-  board:Object.freeze(plans[blueprint].map(()=>null))});
+  board:Object.freeze(plan(blueprint).map(()=>null))});
 }
 
 function revise(state:IslandVisitBuild,now:number,approved:readonly number[],joined:readonly number[]):IslandVisitBuild{
@@ -68,7 +60,7 @@ export function stepIslandVisitBuild(state:IslandVisitBuild,event:IslandVisitBui
  if(event.type==='leave')return joined?revise(state,now,state.approved,Object.freeze(state.joined.filter(s=>s!==seat))):state;
  if(event.type!=='place'||state.phase!=='building'||!joined||state.joined.length<2||contribution(state,seat)>=quota(state.blueprint)
   ||!Number.isInteger(event.cell)||event.cell<0||event.cell>=state.board.length||state.board[event.cell]||
-  !plans[state.blueprint][event.cell]||event.material!==plans[state.blueprint][event.cell])return state;
+  !plan(state.blueprint)[event.cell]||event.material!==plan(state.blueprint)[event.cell])return state;
  const board=Object.freeze(state.board.map((cell,i)=>i===event.cell?Object.freeze({material:event.material,seat}):cell));
  return Object.freeze({...state,now,board,phase:completed(state.blueprint,board)?'complete':'building'});
 }
@@ -81,6 +73,6 @@ export function islandVisitBuildView(state:IslandVisitBuild,recipient:Readonly<{
  }
  const remaining=recipient.role==='guest'?quota(state.blueprint)-contribution(state,recipient.seat):0;
  return Object.freeze({status:state.phase,blueprint:state.blueprint,round:state.round,attempt:state.attempt,
-  target:Object.freeze([...plans[state.blueprint]]),board:Object.freeze(state.board.map(c=>c?.material??null)),
+  target:Object.freeze([...plan(state.blueprint)]),board:Object.freeze(state.board.map(c=>c?.material??null)),
   builders:state.joined.length,remaining,canPlace:remaining>0&&state.joined.length>=2&&state.phase==='building'});
 }

@@ -73,3 +73,60 @@ for(const blueprint of blueprints){
 }
 assert.equal(layouts.size,3);
 console.log('PASS three bounded tabletop blueprints, independent opt-in, balanced two-player contributions, wrong/duplicate/stale commands, withdrawal and revocation, stale leave, and expiry');
+
+const importBundled=async path=>{
+ const {outputFiles:[file]}=await build({entryPoints:[path],bundle:true,write:false,platform:'node',format:'esm'});
+ return import('data:text/javascript;base64,'+Buffer.from(file.text).toString('base64'));
+};
+const {decodeIslandVisitClient:readInput,decodeIslandVisitServer:readOutput}=await importBundled('src/mini-games/gakuro-island/islandVisitWire.ts');
+const place={type:'build-place',cell:0,material:'stone',round:9,attempt:1};
+assert.deepEqual(readInput(place),place);
+for(const input of [{...place,seat:1},{...place,now:103},{...place,map:[]},{...place,save:{}},{...place,inventory:[]},{...place,name:'name'},{...place,cell:9},{...place,material:'water'}])assert.equal(readInput(input),null);
+const plan='footbridge',a=create(plan,100,900,9);
+const snap={type:'build-board',phase:'building',blueprint:plan,round:9,attempt:1,board:a.board,
+ builders:2,remaining:3};
+assert.deepEqual(readOutput(snap),snap);
+for(const forged of [{...snap,position:[1,2]},{...snap,phase:'complete'},{...snap,builders:4},{...snap,remaining:4},
+ {...snap,board:['glass',...snap.board.slice(1)]},{...snap,board:[...snap.board.slice(0,-1),'wood']}])assert.equal(readOutput(forged),null);
+const {createIslandVisitRoom,stepIslandVisitRoom}=await importBundled('src/mini-games/gakuro-island/islandVisitRoom.ts');
+const code='A1234567890BCDEF',token=c=>c.repeat(43);
+const map=Object.freeze({version:1,access:'view-only',width:7,height:7,terrain:Object.freeze(Array(49).fill('grass'))});
+let time=100,room=createIslandVisitRoom({connection:'host',code,token:token('A'),message:{type:'open',confirmed:true,map},
+ now:time,roomMs:800,rejoinMs:100,cooperativeEnabled:true}).room;
+const original=JSON.stringify(room.map),send=(connection,message,extra={})=>{
+ const result=stepIslandVisitRoom(room,{type:'packet',connection,message,now:++time,...extra});
+ room=result.room;return result.effects;
+};
+const only=(effects,who)=>effects.filter(e=>e.connection===who).at(-1)?.packet;
+send('a',{type:'request',code},{issuedToken:token('B')});
+send('b',{type:'request',code},{issuedToken:token('C')});
+send('c',{type:'request',code},{issuedToken:token('D')});
+send('host',{type:'approve',seat:1});send('host',{type:'approve',seat:2});
+const offer=send('host',{type:'build-start',blueprint:'footbridge'});
+assert.equal(only(offer,'a').type,'build-offer');assert.equal(only(offer,'c'),undefined);
+assert.equal(only(offer,'a').board,undefined);assert.equal(only(offer,'host').remaining,0);
+assert.equal(send('host',{type:'coop-start'}).length,0);
+assert.equal(send('host',{type:'treasure-start'},{treasureDraw:.5}).length,0);
+assert.equal(send('a',{type:'build-start',blueprint:'pavilion'}).length,0);
+const cmd=(type,attempt,rest={})=>({type:'build-'+type,round:1,attempt,...rest});
+send('a',cmd('join',1));send('b',cmd('join',1));
+assert.equal(only(send('a',cmd('place',1,{cell:0,material:'stone'})),'b').board[0],'stone');
+assert.equal(send('c',cmd('place',1,{cell:2,material:'stone'})).length,0);
+const leaves=send('a',cmd('leave',1));
+assert.equal(only(leaves,'b').board[0],null);assert.equal(only(leaves,'b').attempt,2);
+send('a',cmd('join',2));
+const replay=send('a',cmd('leave',1));
+assert.deepEqual(room.building.joined,[2,1]);
+assert.equal(only(replay,'a').type,'build-board');assert.equal(only(replay,'b'),undefined);
+assert.equal(send('a',cmd('place',1,{cell:0,material:'stone'})).length,0);
+const paused=stepIslandVisitRoom(room,{type:'disconnect',connection:'host',now:++time});
+room=paused.room;assert.equal(only(paused.effects,'a').type,'paused');
+assert.equal(send('b',cmd('place',2,{cell:0,material:'stone'})).length,0);
+const resume=send('host2',{type:'resume',code,token:token('A')},{issuedToken:token('E')});
+assert.equal(only(resume,'b').type,'build-board');assert.equal(only(resume,'b').builders,2);
+assert.equal(only(resume,'c'),undefined);
+assert.equal(JSON.stringify(room.map),original);
+const stopped=send('host2',{type:'build-stop'});
+assert.deepEqual(only(stopped,'a'),{type:'build-status',status:'off'});
+assert.equal(only(send('host2',{type:'coop-start'}),'a').type,'coop-status','ordinary observation remains usable after closing workshop');
+console.log('PASS exclusive visit activities, authoritative clock/seat, no board for unapproved visitor, withdrawal replay fence and host resume');

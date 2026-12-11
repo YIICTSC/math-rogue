@@ -1,3 +1,4 @@
+import {IslandVisitBuildExercise} from './IslandVisitBuildExercise';
 import {IslandVisitTreasureExercise} from './IslandVisitTreasureExercise';
 import {IslandVisitCooperativeExercise} from './IslandVisitCooperativeExercise';
 import {IslandVisitGuestWalk,type IslandVisitGuestPoint} from './IslandVisitGuestWalk';
@@ -15,7 +16,7 @@ type HostDraft=Readonly<{
  preview:(scope:IslandVisitHostScope)=>VisitViewMap|null;
  open:(preview:VisitViewMap)=>void;
 }>;
-type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'|'cooperate'|'treasure'>;
+type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'|'cooperate'|'treasure'|'building'>;
 const noActions:Actions={open:()=>{},request:()=>{},decide:()=>{},resume:()=>{},clear:()=>{}};
 function TerrainMap({map,lang,draft=false}:{map:VisitViewMap;lang:Lang;draft?:boolean}){
  const rendered=islandVisitTerrainPaths(map);
@@ -115,6 +116,10 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
  const reset=()=>{
   restartHost.current=Boolean(hostDraft&&(phase==='hosting'||state.phase==='paused'&&state.role==='host'||phase==='expired'&&lastRole.current==='host'));
   setConfirmed(false);setTyped('');setDraft(null);actions.clear();};
+ const buildingActive=(phase==='viewing'||phase==='hosting')&&!!state.building&&state.building.type!=='build-status';
+ const treasureActive=(phase==='viewing'||phase==='hosting')&&!!state.treasure&&state.treasure.type!=='treasure-status';
+ const observationActive=(phase==='viewing'||phase==='hosting')&&(state.cooperative?.type==='coop-progress'||
+   state.cooperative?.type==='coop-status'&&state.cooperative.status==='offered');
  const compactCoopWalk=phase==='viewing'&&walking&&state.cooperative?.type==='coop-progress';
  return <div className="island-visit-body" data-island-visit-phase={phase} data-island-visit-coop-walking={compactCoopWalk||undefined}>
   <p id={id+'-privacy'} data-island-visit-overview-note>{L('見せるのは地形だけです。名前、課題、持ち物、島の保存データは共有しません。','Only terrain is shared. Names, assignments, belongings and island saves are not shared.','みせるのは ちけいだけ。なまえ、かだい、もちもの、しまの ほぞんデータは みせないよ。')}</p>
@@ -173,7 +178,10 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    })}</ul>
    <button type="button" onClick={reset}>{L('招待を終了','End invitation','しょうたいを おわる')}</button>
   </>}
-  {actions.treasure&&(phase==='hosting'||phase==='viewing')&&state.cooperative?.type!=='coop-progress'&&
+  {actions.building&&(phase==='hosting'||phase==='viewing')&&!observationActive&&!treasureActive&&
+   <IslandVisitBuildExercise key={state.building&&'round' in state.building?state.building.round:'no-building'}
+    lang={lang} role={phase==='hosting'?'host':'guest'} game={state.building} act={actions.building}/>}
+  {actions.treasure&&(phase==='hosting'||phase==='viewing')&&!buildingActive&&state.cooperative?.type!=='coop-progress'&&
    <IslandVisitTreasureExercise key={state.treasure&&'round' in state.treasure?state.treasure.round:'no-treasure'}
     lang={lang} role={phase==='hosting'?'host':'guest'} game={state.treasure} map={phase==='viewing'?state.map:undefined} act={actions.treasure}/>}
   {phase==='viewing'&&(walking?<IslandVisitGuestWalk lang={lang} approvedMap={state.map} startAt={walkPosition.current} onLeave={reset}
@@ -183,7 +191,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    <TerrainMap map={state.map} lang={lang}/>
    <button type="button" data-island-visit-start-walk ref={walkButton} onClick={()=>setWalking(true)}>{L('地形を散策する','Walk around the terrain','ちけいを さんさくする')}</button>
   </>)}
-  {actions.cooperate&&(phase==='hosting'||phase==='viewing')&&state.treasure?.type!=='treasure-board'&&state.treasure?.type!=='treasure-offer'&&
+  {actions.cooperate&&(phase==='hosting'||phase==='viewing')&&!buildingActive&&!treasureActive&&
    <IslandVisitCooperativeExercise lang={lang} role={phase==='hosting'?'host':'guest'} exercise={state.cooperative} act={actions.cooperate}/>}
   {phase==='paused'&&state.canResume&&<button type="button" onClick={actions.resume}>{L('この画面で再接続','Reconnect in this tab','この がめんで つなぎなおす')}</button>}
   {(phase==='viewing'&&!walking||phase==='waiting'||phase==='paused'||phase==='requesting'||phase==='opening')&&<button type="button" onClick={reset}>

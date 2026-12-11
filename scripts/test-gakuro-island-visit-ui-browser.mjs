@@ -17,6 +17,7 @@ const origin='http://127.0.0.1:'+port,at=new Date(2026,11,10,11).valueOf();
 const enableExercise=process.env.QA_ISLAND_VISIT_COOP==='1';
 const compactExercise=enableExercise&&process.env.QA_ISLAND_VISIT_COMPACT==='1';
 const treasureTest=enableExercise&&process.env.QA_ISLAND_VISIT_TREASURE==='1';
+const buildingTest=enableExercise&&process.env.QA_ISLAND_VISIT_BUILD==='1';
 const {outputFiles:[file]}=await build({entryPoints:['server/islandVisitLoopback.ts'],bundle:true,write:false,format:'cjs',platform:'node',external:['ws']});
 const nodeModule={exports:{}};
 new Function('require','module','exports',file.text)(createRequire(import.meta.url),nodeModule,nodeModule.exports);
@@ -295,6 +296,62 @@ try{
   await guest.phase('viewing');await another.phase('viewing');
   await hostGame.getByRole('button',{name:'協力観察を始める',exact:true}).waitFor();
   console.log('PASS actual local treasure map and clue, wrong answer, separate opt-in, withdrawal resets without leaving, two different arrivals confirm and normal visit continues');
+ }
+
+ if(buildingTest){
+  const selector='[data-island-visit-building]',h=host.panel.locator(selector),a=guest.panel.locator(selector),b=another.panel.locator(selector);
+  await h.getByRole('combobox',{name:'設計図'}).selectOption('lookout');
+  await host.click(h.getByRole('button',{name:'協力工作を始める',exact:true}));
+  await a.getByRole('button',{name:'Join the building activity',exact:true}).waitFor();
+  await b.getByRole('button',{name:'Join the building activity',exact:true}).waitFor();
+  await host.panel.locator('[data-island-visit-treasure]').waitFor({state:'detached'});
+  await host.panel.locator(exercise).waitFor({state:'detached'});
+  assert.equal(await a.locator('[data-build-cell]').count(),0);
+  await guest.click(a.getByRole('button',{name:'Join the building activity',exact:true}));
+  await a.getByText('Waiting for at least two builders.',{exact:true}).waitFor();
+  assert.equal(await a.locator('[data-build-cell]:enabled').count(),0,'one guest cannot place blocks');
+  assert.equal(await b.locator('[data-build-cell]').count(),0,'other visitor needs separate assent before blueprint is sent');
+  await another.click(b.getByRole('button',{name:'Join the building activity',exact:true}));
+  await a.getByText('Lookout',{exact:true}).waitFor();
+  await a.locator('[data-build-cell]:enabled').first().waitFor();
+  const places=await a.locator('[data-build-cell]').evaluateAll(nodes=>nodes.map(el=>({
+   cell:el.getAttribute('data-build-cell'),material:el.getAttribute('data-build-target'),
+  })));
+  assert.equal(places.length,6);
+  const at=(p,n)=>p.locator('[data-build-cell="'+n+'"]');
+  const choose=(p,m)=>p.locator('[data-build-material="'+m+'"]');
+  const place=async(s,p,{cell,material})=>{
+   await s.click(choose(p,material));
+   await s.click(at(p,cell));
+   await p.locator('[data-build-cell="'+cell+'"][data-build-placed]').waitFor();
+  };
+  await guest.click(choose(a,'wood'));
+  await guest.click(at(a,places[0].cell));
+  await a.getByRole('alert').filter({hasText:'Choose the material shown in this square.'}).waitFor();
+  assert.equal(await a.locator('[data-build-placed]').count(),0);
+  await place(guest,a,places[0]);
+  await b.locator('[data-build-cell="'+places[0].cell+'"][data-build-placed]').waitFor();
+  await guest.click(a.getByRole('button',{name:'Leave building activity only',exact:true}));
+  await b.locator('[data-build-updated]').waitFor();
+  await b.getByText('Waiting for at least two builders.',{exact:true}).waitFor();
+  assert.equal(await b.locator('[data-build-placed]').count(),0,'withdrawn designer leaves no test pieces');
+  await a.getByRole('button',{name:'Join the building activity',exact:true}).waitFor();
+  await guest.click(a.getByRole('button',{name:'Join the building activity',exact:true}));
+  for(const p of places.slice(0,3))await place(guest,a,p);
+  await a.getByText(/You placed your share/i).waitFor();
+  assert.equal(await a.locator('[data-build-cell]:enabled').count(),0);
+  await b.locator('[data-build-cell]:enabled').first().waitFor();
+  assert((await b.locator('[data-build-cell]:enabled').first().boundingBox()).height>=44);
+  await another.page.screenshot({path:join(output,'island-build-blueprint-in-progress.png'),animations:'disabled'});
+  for(const p of places.slice(3))await place(another,b,p);
+  await a.getByText('You completed the blueprint together!',{exact:true}).waitFor();
+  await b.getByText('You completed the blueprint together!',{exact:true}).waitFor();
+  await h.getByText('みんなで設計図を完成させました！',{exact:true}).waitFor();
+  await another.page.screenshot({path:join(output,'island-build-blueprint-complete.png'),animations:'disabled'});
+  await host.click(h.getByRole('button',{name:'協力工作を終了',exact:true}));
+  await a.waitFor({state:'detached'});await b.waitFor({state:'detached'});
+  await guest.phase('viewing');await another.phase('viewing');
+  console.log('PASS actual tabletop construction: host picks plan, two visitors join independently, material match, share limits, withdrawal/rejoin, completion and return to normal visit');
  }
  const startWalk=guest.panel.locator('[data-island-visit-start-walk]');
  const backToMap=guest.button('Back to terrain map',walk);
