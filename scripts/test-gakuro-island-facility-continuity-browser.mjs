@@ -53,7 +53,9 @@ try{
     const door=e.islandFacilityDoor(w,'facility-cinema');if(!door)throw Error('Missing the cinema');
     const p=w.tiles.find(p=>Math.abs(p.x-door.x)+Math.abs(p.z-door.z)===1&&e.canStepIslandSurface(s,p,door)&&!e.islandFacilityAt(w,p));
     if(!p)throw Error('No sidewalk to cinema');
-    s.position={x:p.x,z:p.z};s.inventory.carrot=1;s.coins=103;s.energy=17;s.wardrobe={version:1,revision:1,owned:[wear],wear};
+    s.position={x:p.x,z:p.z};s.inventory.carrot=1;
+    const hab=await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts');
+    s.fishDonations=Object.fromEntries(hab.MUSEUM_ROOM_STATIONS.fish.map(x=>[x.ids[0],true]));s.coins=103;s.energy=17;s.wardrobe={version:1,revision:1,owned:[wear],wear};
     if(venueProof){s.clothesWardrobe={version:1,revision:1,owned:['satchel'],wear:'satchel'};s.salonStyle={version:1,revision:1,look:{shape:'clip',tone:'mint'}};}
     const legacy=JSON.parse(e.writeIslandSave(s));
     delete legacy.state.residentProgression;
@@ -99,9 +101,13 @@ try{
     await act(page.getByRole('button',{name:/^島へ出る$|^しまへ\s*でる$|^Leave museum$/}));
     await museum.waitFor({state:'detached'});await f.waitFor();
     await mdoor.waitFor();
+    const shown=await f.getAttribute('data-island-position');
+    await page.waitForFunction(({key,shown})=>{const p=JSON.parse(localStorage.getItem(key)).state.position;return p.x+','+p.z===shown;},{key,shown});
     const after=await aft();
-    for(const k of ['coins','energy','inventory','avatar','wardrobe','fishDonations','residentProgression','cinemaLog'])assert.deepEqual(after[k],before[k],k);
-    assert.equal(await f.getAttribute('data-island-position'),after.position.x+','+after.position.z);
+    for(const k of ['coins','energy','inventory','avatar','wardrobe','fishDonations','cinemaLog'])assert.deepEqual(after[k],before[k],k);
+    assert.deepEqual(after.residentProgression.residentIds,before.residentProgression.residentIds);
+    assert.equal(after.residentProgression.founding,'legacy');
+    assert.equal(after.residentProgression.playedDays,1,'first real movement records one and only one play day');
    }
    await enter();
    await page.waitForFunction(k=>{try{return JSON.parse(localStorage.getItem(k))?.state?.mode==='real';}catch{return false;}},key);
