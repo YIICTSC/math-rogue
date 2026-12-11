@@ -69,12 +69,12 @@ export const RESIDENT_EARLY_NEIGHBOR_SCENES:Readonly<Partial<Record<ResidentId,r
   scene({"weather":"rain","mood":"curious"},["雨の光で糸を二本合わせたら、晴れた日に合うと思った組み合わせと違ったよ。","あめの ひかりで いとを にほん あわせたら、はれた ひに あうと おもった くみあわせと ちがったよ。","Two threads I liked together in sunlight looked like an entirely different pair in the rain.","あめの ひかりで いとお にほん あわせたら、はれた ひに あうと おもった くみあわせと ちがったよ。"]),
  ],
  suzuna:[
-  scene({"season":"spring","time":"evening"},["夕風で花が揺れるたびに、閉じかけの花びらから香りがちょこんと出てきたよ。","ゆうかぜで はなが ゆれる たびに、とじかけの はなびらから かおりが ちょこんと でてきたよ。","Every time the evening breeze rocked the flowers, a tiny puff of scent escaped the closing petals.","ゆうかぜで はなが ゆれる たびに、とじかけの はなびらから かおりが ちょこんと でてきたよ。"]),
-  scene({"weather":"clear","mood":"bright"},["細い枝と丸い石で、花のそばに目印を作ったよ。明日も同じ花を見に来るんだ！","ほそい えだと まるい いしで、はなの そばに めじるしを つくったよ。あしたも おなじ はなを みに くるんだ！","I marked a flower with a twig and a round stone. I’m coming back to see that same flower tomorrow!","ほそい えだと まるい いしで、はなの そばに めじるしお つくったよ。あしたも おなじ はなお みに くるんだ！"]),
+  scene({"season":"spring","time":"evening"},["夕方、鳥が鳴きやんだあとに一拍待ったら、遠くの木から返事が聞こえたよ。","ゆうがた、とりが なきやんだ あとに いっぱく まったら、とおくの きから へんじが きこえたよ。","I waited a beat after a bird fell quiet at dusk. Then another tree answered.","ゆうがた、とりが なきやんだ あとに いっぱく まったら、とおくの きから へんじが きこえたよ。"]),
+  scene({"weather":"clear","mood":"bright"},["晴れた日の林で、鳥の声を一音だけまねしたよ。向こうの枝から、もっと高い音が返ってきた！","はれた ひの はやしで、とりの こえを いちおんだけ まねしたよ。むこうの えだから、もっと たかい おとが かえってきた！","I copied one note from a bird in the sunny woods. A higher note came back from a branch across the way!","はれた ひの はやしで、とりの こえお いちおんだけ まねしたよ。むこうの えだから、もっと たかい おとが かえってきた！"]),
  ],
  tsumugi:[
-  scene({"season":"winter","time":"morning"},["朝の光が低いと、結び目の影が長くのびるね。布の裏から見ても向きが分かったよ。","あさの ひかりが ひくいと、むすびめの かげが ながく のびるね。ぬのの うらから みても むきが わかったよ。","Low morning light stretches a knot’s shadow. I could tell which way it faced even from the back of the cloth.","あさの ひかりが ひくいと、むすびめの かげが ながく のびるね。ぬのの うらから みても むきが わかったよ。"]),
-  scene({"weather":"rain","mood":"tired"},["布の端を一段ずつ縫っていたよ。きりのいいところまで進んだら、今日はここまで。","ぬのの はしを いちだんずつ ぬっていたよ。きりの いい ところまで すすんだら、きょうは ここまで。","I’ve been stitching the hem one row at a time. I’ll reach a good stopping point and call it a day.","ぬのの はしお いちだんずつ ぬっていたよ。きりの いい ところまで すすんだら、きょうわ ここまで。"]),
+  scene({"season":"winter","time":"morning"},["朝の光が横から当たったら、きのう直した木箱の継ぎ目がすぐ見つかったよ。","あさの ひかりが よこから あたったら、きのう なおした きばこの つぎめが すぐ みつかったよ。","When the morning light slanted in, I could spot where I’d joined the repaired wooden box yesterday.","あさの ひかりが よこから あたったら、きのう なおした きばこの つぎめが すぐ みつかったよ。"]),
+  scene({"weather":"rain","mood":"tired"},["小箱のふたを直していたよ。ねじを大きい順に並べたら、続きは明日でも迷わないね。","こばこの ふたを なおして いたよ。ねじを おおきい じゅんに ならべたら、つづきは あしたでも まよわないね。","I was fixing a little box lid. With the screws sorted by size, I can pick it up again tomorrow.","こばこの ふたお なおして いたよ。ねじお おおきい じゅんに ならべたら、つづきわ あしたでも まよわないね。"]),
  ],
 };
 export function residentDailyScene(seed:string,id:ResidentId,context:ResidentLifeContext):SceneLine|undefined{
