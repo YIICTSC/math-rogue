@@ -141,19 +141,32 @@ try{
  const category=await actualFrame(m,'arduboy-phone-cart-category.png');
  await touchKey('ArrowDown');
  const titleFrame=await actualFrame(m,'arduboy-phone-cart-lcd.png');
- console.log('Touch visually moves through cart boot/category/title:',!boot.equals(category),!category.equals(titleFrame));
- assert(!boot.equals(category)&&!category.equals(titleFrame),'Right and Down must progress the cart menus');
+ const rightWorks=!boot.equals(category), downWorks=!category.equals(titleFrame);
+ console.log('Touch visually moves through cart boot/category/title:',rightWorks,downWorks);
  await touchKey('KeyA');
  await m.waitForTimeout(1700);
  await m.screenshot({path:join(output,'arduboy-phone-cart.png')});
  const playFrame=await actualFrame(m,'arduboy-phone-cart-touch-lcd.png');
- if(titleFrame.equals(playFrame)){
+ const actionWorks=!titleFrame.equals(playFrame);
+ if(!rightWorks||!downWorks||!actionWorks){
+  console.error('Touch paths Right/Down/A:',rightWorks,downWorks,actionWorks);
+  await m.locator('[data-arduboy-input]').setInputFiles({name:download.suggestedFilename(),mimeType:'application/octet-stream',buffer:bin});
+  await state(m,'playing').waitFor({timeout:45000});
   const focused=m.frameLocator('.arduboy-display iframe').locator('canvas');
-  await focused.focus();await m.keyboard.down('z');await m.waitForTimeout(480);await m.keyboard.up('z');await m.waitForTimeout(2000);
-  const direct=await actualFrame(m,'arduboy-phone-physical-z-diagnostic.png');
-  console.error('Touch did not launch; actual keyboard Z changes the image:',!direct.equals(playFrame));
+  await focused.focus();
+  async function native(key){
+   await m.keyboard.down(key);await m.waitForTimeout(350);await m.keyboard.up(key);await m.waitForTimeout(350);
+  }
+  const n0=await actualFrame(m,'arduboy-physical-boot.png');
+  await native('ArrowRight');
+  const n1=await actualFrame(m,'arduboy-physical-right.png');
+  await native('ArrowDown');
+  const n2=await actualFrame(m,'arduboy-physical-down.png');
+  await native('z');await m.waitForTimeout(1400);
+  const n3=await actualFrame(m,'arduboy-physical-z.png');
+  console.error('Same-frame physical Right/Down/Z paths:',!n0.equals(n1),!n1.equals(n2),!n2.equals(n3));
  }
- assert(!titleFrame.equals(playFrame),'touch controls must switch from cart title to the game');
+ assert(rightWorks&&downWorks&&actionWorks,'touch controls must move through the cart and into the game');
  assert(!mobile.requests.some(u=>/bloggingadeadhorse/.test(u)),'local cart was not uploaded or fetched from the catalog');
  cases.push('downloaded BIN opens locally and renders in mobile with touch controls');
 
