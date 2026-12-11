@@ -1,0 +1,43 @@
+name: Gakuro Island normal graphics recovery proof
+on:
+  push:
+    branches: ['codex/gakuro-island-phase-eight-webgl-proof']
+    paths: ['.github/workflows/gakuro-island-phase-eight-webgl-proof.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  normal-graphics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Browser recovery and controls in normal graphics
+        run: QA_OUTPUT="$RUNNER_TEMP/island-webgl" ISLAND_SOAK_RENDER=webgl ISLAND_SOAK_MINUTES=0 ISLAND_SOAK_SCREENSHOTS=1 node scripts/test-gakuro-island-phase8-session-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-phase8-webgl-synthetic
+          path: |
+            ${{ runner.temp }}/island-webgl/*.png
+            ${{ runner.temp }}/island-webgl/results.json
+          if-no-files-found: ignore
