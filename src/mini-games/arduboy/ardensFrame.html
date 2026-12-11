@@ -11,7 +11,7 @@ const prefix='https://raw.githubusercontent.com/tiberiusbrown/Ardens/8c9613852ce
 const jsHash='gNUsx9n2cnCpw1LbW+YsIvuDbKBqLsoZoRCLHbln8jRXxeZVJsCYyax3abJ4HhF4';
 const wasmHash='BJPCVhq6jlgAISwpwPVTUFLXVxu5yvFW2jzPBaOyA+qgEWNVnh4zUxpyslpumk9a';
 const max=16*1024*1024;
-const codes={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,KeyA:65,KeyB:66,F8:119};
+const codes={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,KeyA:90,KeyB:88,F8:119};
 const running=new Set();
 const canvas=document.getElementById('canvas');
 let port, loaded=false;
@@ -26,8 +26,9 @@ async function pinned(file,hash,size) {
 function press(code,down) {
  if(!Object.hasOwn(codes,code)||typeof down!=='boolean')return;
  if(down===running.has(code))return;
- const key=code.startsWith('Key')?code[3].toLowerCase():code;
- const event=new KeyboardEvent(down?'keydown':'keyup',{code,key,bubbles:true,cancelable:true,repeat:false});
+ const physical=code==='KeyA'?'KeyZ':code==='KeyB'?'KeyX':code;
+ const key=physical.startsWith('Key')?physical[3].toLowerCase():physical;
+ const event=new KeyboardEvent(down?'keydown':'keyup',{code:physical,key,bubbles:true,cancelable:true,repeat:false});
  Object.defineProperties(event,{keyCode:{value:codes[code]},which:{value:codes[code]}});
  if(down)running.add(code);else running.delete(code);
  canvas.dispatchEvent(event);

@@ -126,7 +126,9 @@ try{
   const control=m.locator('[data-arduboy-key="'+key+'"]');
   await control.scrollIntoViewIfNeeded();const point=await control.boundingBox();assert(point&&point.width>=44&&point.height>=44);
   const x=point.x+point.width/2,y=point.y+point.height/2;
+  assert.equal(await m.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('[data-arduboy-key]')?.getAttribute('data-arduboy-key'),{x,y}),key,'Touchable control is unobscured');
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  assert.equal(await control.getAttribute('data-held',{timeout:2500}),'true','A real touch reaches '+key);
   await m.waitForTimeout(210);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await m.waitForTimeout(180);
@@ -135,10 +137,10 @@ try{
  await touchKey('ArrowDown');
  const titleFrame=await actualFrame(m,'arduboy-phone-cart-lcd.png');
  await touchKey('KeyA');
- await m.waitForTimeout(900);
+ await m.waitForTimeout(1700);
+ await m.screenshot({path:join(output,'arduboy-phone-cart.png')});
  const playFrame=await actualFrame(m,'arduboy-phone-cart-touch-lcd.png');
  assert(!titleFrame.equals(playFrame),'touch controls must switch from cart title to the game');
- await m.screenshot({path:join(output,'arduboy-phone-cart.png')});
  assert(!mobile.requests.some(u=>/bloggingadeadhorse/.test(u)),'local cart was not uploaded or fetched from the catalog');
  cases.push('downloaded BIN opens locally and renders in mobile with touch controls');
 
