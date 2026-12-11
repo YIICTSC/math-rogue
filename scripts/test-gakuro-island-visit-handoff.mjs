@@ -5,6 +5,7 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {request as plainRequest} from 'node:http';
 import {request as tlsRequest} from 'node:https';
 import {tmpdir} from 'node:os';
+import {checkServerIdentity} from 'node:tls';
 import {join} from 'node:path';
 import {promisify} from 'node:util';
 import {chromium} from 'playwright';
@@ -36,7 +37,7 @@ try{
   const plain=target.protocol==='http:';
   requests.push({method,path:target.pathname,searchPresent:target.search!==''});
   return new Promise((resolve,reject)=>{
-   const r=(plain?plainRequest:tlsRequest)(target,{method,ca:cert,rejectUnauthorized:true,agent:false,timeout:4000,headers:{
+   const r=(plain?plainRequest:tlsRequest)(target,{method,ca:cert,rejectUnauthorized:true,checkServerIdentity:(_name,peer)=>checkServerIdentity('127.0.0.1',peer),agent:false,timeout:4000,headers:{
     ...(method==='POST'?{'Content-Type':'application/x-www-form-urlencoded','Content-Length':Buffer.byteLength(body)}:{}),...headers,
    }},res=>{res.resume();res.once('end',()=>resolve({status:res.statusCode,headers:res.headers}));});
    r.once('error',reject);r.once('timeout',()=>r.destroy(new Error('Loopback request timed out')));
@@ -51,6 +52,7 @@ try{
  noCookie(await entry('operator/admit',{headers:{Origin:edge.origin}}),403);
  noCookie(await entry('admit',{origin:edge.backendOrigin,headers:{Origin:edge.origin,Host:authority,'X-Island-Pilot-Edge':secret()}}),404);
  noCookie(await request(BASE+'?unsupported=1'),404);
+ console.log('PASS smoke: startup default off, wrong token configuration rejected, plaintext and wrong Host/Origin/edge key never receive a cookie.');
  // Use browser-visible paths without query/hash material. The operator login is out of the guest UI.
  const pin=createHash('sha256').update(new X509Certificate(cert).publicKey.export({type:'spki',format:'der'})).digest('base64');
  browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--ignore-certificate-errors-spki-list='+pin],
@@ -100,6 +102,7 @@ try{
  };
  const map={version:1,access:'view-only',width:3,height:3,terrain:Array(9).fill('grass')};
  assert.equal((await wire(guest.cookie,{type:'open',confirmed:true,map})).type,'denied','visitor cannot create an invitation even with a valid WSS cookie');
+ console.log('PASS role boundary: admitted visitor cannot manage or open a room through HTTP or WSS.');
  await host.panel.getByLabel('見学できる範囲').selectOption('near');
  await host.panel.getByRole('checkbox').check();await host.panel.getByRole('button',{name:'招待を開く'}).click();
  const invite=await host.panel.locator('.island-visit-code').innerText();
@@ -114,6 +117,7 @@ try{
  await guest.panel.locator('[data-island-visit-phase="paused"]').waitFor();assert.equal(await terrain.count(),0);
  assert.equal((await wire(guest.cookie,{type:'resume',code:lastHost.code,token:lastHost.token})).type,'denied');
  await host.panel.getByRole('button',{name:'この画面で再接続'}).click();await terrain.waitFor();
+ console.log('PASS live visit: authenticated WSS through the mock edge, scoped consent, pause and correctly-typed reconnect.');
  const stopped=await request(BASE+'operator/stop',{method:'POST',headers:{Origin:orig,Cookie:host.cookie}});
  assert.equal(stopped.status,200);assert.match(stopped.headers['set-cookie']?.[0]??'',/Max-Age=0/);
  await guest.panel.locator('[data-island-visit-phase="paused"]').waitFor();assert.equal(await terrain.count(),0);
