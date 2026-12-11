@@ -1,0 +1,66 @@
+name: Island sea and residents integration QA
+on:
+  push:
+    branches: ['codex/gakuro-island-phase-eight-sea-residents-proof']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [logic, sea, fish-insect-normal, fish-insect-low, residents, field]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.suite == 'logic'
+        run: |
+          pnpm run typecheck
+          node scripts/test-island-museum-insect-batches.mjs
+          node scripts/test-island-museum-fish-batches.mjs
+          node scripts/test-island-museum-sea-batches.mjs
+          node scripts/test-gakuro-island-resident-voice.mjs
+          node scripts/test-gakuro-island-field-work-motion.mjs
+      - if: matrix.suite == 'sea'
+        env:
+          MUSEUM_CULL_PROFILE: normal
+          MUSEUM_CULL_SEA_PERF: '1'
+        run: |
+          QA_OUTPUT="$RUNNER_TEMP/sea-before" MUSEUM_CULL_SEA_UNBATCHED=1 node scripts/test-gakuro-island-museum-culling-browser.mjs
+          QA_OUTPUT="$RUNNER_TEMP/sea-after" node scripts/test-gakuro-island-museum-culling-browser.mjs
+          node scripts/check-island-museum-sea-render-diff.mjs "$RUNNER_TEMP/sea-before" "$RUNNER_TEMP/sea-after" normal
+      - if: startsWith(matrix.suite, 'fish-insect-')
+        env:
+          MUSEUM_CULL_PROFILE: ${{ matrix.suite == 'fish-insect-low' && 'low' || 'normal' }}
+        run: QA_OUTPUT="$RUNNER_TEMP/fish-insect" node scripts/test-gakuro-island-museum-culling-browser.mjs
+      - if: matrix.suite == 'residents'
+        run: |
+          QA_OUTPUT="$RUNNER_TEMP/early-neighbor" node scripts/test-gakuro-island-resident-early-neighbor-browser.mjs
+          ISLAND_RESIDENT_SCENE_LANE=routine QA_OUTPUT="$RUNNER_TEMP/routine-neighbor" node scripts/test-gakuro-island-resident-early-neighbor-browser.mjs
+      - if: matrix.suite == 'field'
+        run: |
+          QA_OUTPUT="$RUNNER_TEMP/action-feedback" node scripts/test-gakuro-island-action-feedback-browser.mjs
+          QA_OUTPUT="$RUNNER_TEMP/fishing-motion" node scripts/test-gakuro-island-fishing-motion-browser.mjs
