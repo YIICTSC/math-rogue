@@ -19,7 +19,7 @@ try{
  await server.listen();
  const url='http://127.0.0.1:'+server.httpServer.address().port+'/island-test';
  const requested=process.env.ISLAND_MOTION_CASE||'webgl';
- const cases=requested==='webgl'?
+ const cases=requested==='visual'?[['webgl',720,540,false,'wood','no-preference']]:requested==='webgl'?
   ['wood','stone','dig'].map(k=>['webgl',920,680,false,k,'no-preference']):
   requested==='reduced'?[['webgl',740,570,false,'stone','reduce']]:
   ['wood','stone','dig'].map(k=>['2d',390,844,true,k,'no-preference']);
@@ -141,9 +141,10 @@ try{
    if(checkGesture){
     assert.equal((await motions()).length,shouldMove?1:0);
     if(process.env.ISLAND_GESTURE_CAPTURE==='1'){
-     await page.screenshot({path:join(output,'island-gather-'+mode+'-'+kind+'-'+reducedMotion+'.png'),timeout:5000}).catch(e=>console.warn('Optional screenshot: '+e.message));
+     await page.screenshot({path:join(output,'island-gather-'+mode+'-'+kind+'-'+reducedMotion+'.png'),timeout:12000}).catch(e=>console.warn('Optional screenshot: '+e.message));
     }
    }
+   if(requested==='visual')continue;
    await bubble.waitFor({state:'detached'});
    if(kind==='dig')await page.keyboard.press('KeyG');else await click(action);
    assert.deepEqual(await page.evaluate(()=>window.islandCues),[kind]);
