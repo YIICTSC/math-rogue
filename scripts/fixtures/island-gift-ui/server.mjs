@@ -40,7 +40,15 @@ const server=createServer(async(req,res)=>{
   for await(const b of req){raw+=b.toString();if(raw.length>1024){json(400,{status:'invalid-command'});return;}}
   let c;try{c=JSON.parse(raw);}catch{json(400,{status:'invalid-command'});return;}
   const result=await ledger.apply(actor,c);
-  if(lose&&c.type==='accept'&&result.status==='accepted'){lose=false;res.destroy();return;}
+  if(lose&&c.type==='accept'&&result.status==='accepted'){
+   // Start the response, then interrupt its body. A reset before headers can
+   // cause Chromium to transparently retry the first request.
+   lose=false;
+   res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store','Content-Length':64});
+   res.flushHeaders();res.write('{"');
+   setTimeout(()=>res.destroy(),60).unref();
+   return;
+  }
   json(200,result);
  }catch{json(503,{status:'storage-unavailable'});}
 });
