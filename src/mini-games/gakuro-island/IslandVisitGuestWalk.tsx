@@ -147,6 +147,10 @@ function Walk({lang,map,onLeave,onBackToMap,startAt,checkpoints,onObserve}:
  }
  const tag=point?at(map,point):undefined;
  const onCheckpoint=point&&checkpoints?.find(p=>p.x===point.x&&p.z===point.z);
+ const completed=checkpoints?.filter(p=>p.done).length??0;
+ const compactProgress=checkpoints&&(completed===checkpoints.length
+  ?tr(lang,'すべての観察が完了！','All observations complete!','ぜんぶ かんさつ できたよ！')
+  :tr(lang,`観察 ${completed}/${checkpoints.length}`,`Observations ${completed}/${checkpoints.length}`,`かんさつ ${completed}/${checkpoints.length}`));
  return <section style={panel} aria-labelledby={title} data-island-visit-guest-walk onKeyDown={e=>{
   if(!onBackToMap||e.key!=='Escape'||e.nativeEvent.isComposing)return;
   e.preventDefault();e.stopPropagation();
@@ -155,16 +159,20 @@ function Walk({lang,map,onLeave,onBackToMap,startAt,checkpoints,onObserve}:
   <style>{walkCss}</style>
   <div data-island-visit-guest-bar>
    <h4 id={title} style={{margin:0}}>{tr(lang,'地形を散策','Walk the terrain','ちけいを さんさく')}</h4>
+   {compactProgress&&<div data-island-visit-walk-progress>
+    <p role="status" aria-live="polite" aria-atomic="true">{compactProgress}</p>
+    <small>{tr(lang,'移動：矢印・WASD','Move: arrows / WASD','やじるし・WASDで いどう')}</small>
+   </div>}
    {onBackToMap&&<button type="button" onClick={()=>{stop();onBackToMap(point);}} style={{...button,fontSize:'1rem'}}>{tr(lang,'地形図に戻る','Back to terrain map','ちけいずに もどる')}</button>}
   </div>
-  {onCheckpoint&&onObserve&&<button type="button" data-island-visit-observe={onCheckpoint.id}
-   disabled={onCheckpoint.done} onClick={()=>onObserve(onCheckpoint.id)}
+  {checkpoints&&onObserve&&<button type="button" data-island-visit-observe={onCheckpoint?.id??''}
+   disabled={!onCheckpoint||onCheckpoint.done} onClick={()=>{if(onCheckpoint)onObserve(onCheckpoint.id);}}
    style={{...button,fontSize:'1rem'}}>
-   {onCheckpoint.done
-    ?tr(lang,'観察を記録済み','Observation marked','かんさつを つけたよ')
+   {!onCheckpoint?tr(lang,'観察地点まで歩く','Step onto a landmark','かんさつの ばしょへ あるこう')
+    :onCheckpoint.done?tr(lang,'観察を記録済み','Observation marked','かんさつを つけたよ')
     :tr(lang,`地点 ${onCheckpoint.id} を観察した`,`Observe landmark ${onCheckpoint.id}`,`ばしょ ${onCheckpoint.id} を かんさつした`)}
   </button>}
-  <p id={help} style={{margin:0}}>{tr(lang,'見るだけの散策です。WASD・矢印キー・画面の矢印で移動。島には何も保存しません。','Look around with WASD, arrow keys, or the on-screen arrows. No changes are saved.','みるだけの さんさくだよ。キーか がめんの やじるしで あるこう。しまには ほぞん しないよ。')}</p>
+  <p id={help} style={{margin:0}} data-island-visit-walk-help>{tr(lang,'見るだけの散策です。WASD・矢印キー・画面の矢印で移動。島には何も保存しません。','Look around with WASD, arrow keys, or the on-screen arrows. No changes are saved.','みるだけの さんさくだよ。キーか がめんの やじるしで あるこう。しまには ほぞん しないよ。')}</p>
   <div tabIndex={0} ref={focus} role="group" aria-label={tr(lang,'散策の操作','Walking controls','さんさくの そうさ')} aria-describedby={help} data-island-visit-guest-controls
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))stop();}}
     onKeyUp={e=>{keys.current.delete(e.code);}}
