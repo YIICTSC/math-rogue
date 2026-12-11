@@ -500,7 +500,8 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     if(x>=0&&z>=0&&x<world.width&&z<world.height)select(x,z);
   };
   const pointerCancel=()=>{down=undefined;};
-  const lost=(event:Event)=>{event.preventDefault();cancelAnimationFrame(frame);onLost();};
+  let contextLost=false;
+  const lost=(event:Event)=>{contextLost=true;event.preventDefault();cancelAnimationFrame(frame);onLost();};
   renderer.domElement.addEventListener('pointerdown',pointerDown);
   renderer.domElement.addEventListener('pointerup',pointerUp);
   renderer.domElement.addEventListener('pointercancel',pointerCancel);
@@ -865,7 +866,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     // can still block the input event that is returning to the title.
     const canvas=renderer.domElement,context=renderer.getContext();
     renderer.dispose();canvas.remove();labelHost.replaceChildren();
-    if(!idleIslandCanvases.has(low)&&!context.isContextLost())idleIslandCanvases.set(low,{canvas,context});
+    if(!contextLost&&!idleIslandCanvases.has(low)&&!context.isContextLost())idleIslandCanvases.set(low,{canvas,context});
     delete host.dataset.islandFrameMode;delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;
   };
 }
