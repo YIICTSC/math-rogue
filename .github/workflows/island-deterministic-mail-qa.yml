@@ -1,0 +1,48 @@
+name: Island deterministic resident mail
+on:
+  push:
+    branches: [codex/gakuro-island-mail-diagnostics]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        quality: [normal, refresh]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - run: |
+          test "$(git rev-parse HEAD^)" = "e04ef99b6d84027734e54bd2830ba0a8ac11fa32"
+          git diff --quiet HEAD^ HEAD -- src server public scripts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: QA_OUTPUT=/tmp/island-mail ISLAND_MAIL_SCREENSHOTS=0 ISLAND_MAIL_EXIT_TRACE=1 ISLAND_MAIL_VERIFY_BROWSER_RELOAD=${{ matrix.quality == 'refresh' && '1' || '0' }} node scripts/test-gakuro-island-mail-exit-diagnostics.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-resident-mail-${{ matrix.quality }}
+          path: /tmp/island-mail
+          if-no-files-found: ignore
