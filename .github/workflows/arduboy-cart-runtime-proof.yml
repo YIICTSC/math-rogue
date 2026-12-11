@@ -1,0 +1,42 @@
+name: Arduboy cart browser runtime proof
+on:
+  push:
+    branches: ['codex/arduboy-cart-runtime-proof']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/arduboy
+            scripts/test-arduboy-cart-runtime.mjs
+          sparse-checkout-cone-mode: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Fetch the pinned MIT player and one publisher-provided FX game into the temporary runner
+        shell: bash
+        run: |
+          set -e
+          fixture="$(mktemp -d)"
+          trap 'rm -rf "$fixture"' EXIT
+          player=https://raw.githubusercontent.com/tiberiusbrown/Ardens/8c9613852ce503f6ddcc181a3c9f777faf275268/staging/master
+          for f in player.html ArdensPlayer.js ArdensPlayer.wasm; do
+            curl -fsS --max-time 25 --max-filesize 16777216 "$player/$f" -o "$fixture/$f"
+          done
+          game=https://www.bloggingadeadhorse.com/cart/Action/PrinceOfArabiaFX
+          curl -fsS --max-time 25 --max-filesize 1048576 "$game.hex" -o "$fixture/game.hex"
+          curl -fsS --max-time 25 --max-filesize 1048576 "$game-data.bin" -o "$fixture/data.bin"
+          curl -fsS --max-time 25 --max-filesize 1048576 "$game-save.bin" -o "$fixture/save.bin"
+          ARDUBOY_RUNTIME_FIXTURE="$fixture" node --experimental-strip-types scripts/test-arduboy-cart-runtime.mjs
