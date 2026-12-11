@@ -1,0 +1,33 @@
+name: Island item and avatar geometry audit
+on:
+  push:
+    branches: ['codex/island-item-production-geometry']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: island-geometry-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-island-item-coverage-qa.mjs
