@@ -76,9 +76,10 @@ export async function startArrangementDraft(source:MusicProject|undefined,arrang
   const tx=db.transaction(['projects','draft'],'readwrite');
   const projects=tx.objectStore('projects'), drafts=tx.objectStore('draft');
   const count=projects.count(), existing=source?projects.getKey(source.id):undefined;
-  let outcome:'created'|'full'='full';
+  let outcome:'created'|'full'='full',ready=false;
   const finish=()=>{
-   if(count.readyState!=='done'||(existing&&existing.readyState!=='done'))return;
+   if(ready||count.readyState!=='done'||(existing&&existing.readyState!=='done'))return;
+   ready=true;
    // Reserve room to save the new arrangement. A full library never loses a song or draft.
    const originalIsNew=source&&existing?.result===undefined;
    if(count.result+(originalIsNew?1:0)>=MAX_PROJECTS)return;

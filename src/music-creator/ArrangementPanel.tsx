@@ -43,7 +43,7 @@ export default function ArrangementPanel({project,language,trackId,scale,working
    {song:subject.slice(0,Math.max(1,40-suffix.length))+suffix,melody:L('主旋律','Melody','メロディ'),roles:labels});
   if(plan)onCreate(plan,demo);
  };
- return <div className="ms-form ms-arrangement" data-music-arrangement>
+ return <div className="ms-form ms-auto-arrange" data-music-arrangement>
   <header><p className="ms-arrange-kicker">ARRANGEMENT STUDIO</p><h3>{L('メロディから自動編曲','Arrange a melody','メロディから きょくを つくる')}</h3>
    <p>{L('選んだメロディをもとに、伴奏と曲の流れを作ります。元の曲とは別に開くので、あとから自由に直せます。','Build an accompaniment and a song structure from a melody. The arrangement opens as a separate, editable song.','メロディに ばんそうを つけて、べつの きょくを つくるよ。あとから じゆうに なおせるよ。')}</p>
   </header>
