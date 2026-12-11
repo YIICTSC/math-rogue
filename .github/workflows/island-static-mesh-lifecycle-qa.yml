@@ -1,0 +1,54 @@
+name: Island static-mesh lifecycle proof
+on:
+  push:
+    branches: [codex/gakuro-island-field-mesh-lifecycle-qa]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        quality: [normal, native, low, channel]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - run: |
+          test "$(git rev-parse HEAD^)" = "51b06b80853f3147aa6a20b38a4cfe2d362f1131"
+          test "$(git rev-parse HEAD~3)" = "1a2c20775a16d571cb92efe4ad224397f3c912fe"
+          git diff --quiet HEAD~3 HEAD -- src server public
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.quality == 'low'
+        run: pnpm run typecheck
+      - if: matrix.quality != 'channel'
+        run: QA_OUTPUT=/tmp/island-mail ISLAND_MAIL_COMPACT=${{ matrix.quality == 'native' && '1' || '0' }} ISLAND_MAIL_SCREENSHOTS=${{ matrix.quality == 'low' && '1' || '0' }} ISLAND_MAIL_NATIVE_ONLY=${{ matrix.quality == 'native' && '1' || '0' }} ISLAND_MAIL_REMOUNT_PROOF=${{ matrix.quality == 'native' && '1' || '0' }} ISLAND_LOW_QUALITY=${{ matrix.quality == 'low' && '1' || '0' }} node scripts/test-gakuro-island-mail-renderer-cleanup-qa.mjs
+      - if: matrix.quality == 'channel'
+        run: ISLAND_CHANNEL_FALLS=1 node scripts/test-gakuro-island-channel-renderer-lease-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.quality == 'low'
+        with:
+          name: island-renderer-cleanup-mail-low
+          path: /tmp/island-mail
+          if-no-files-found: ignore
