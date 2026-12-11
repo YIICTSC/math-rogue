@@ -27,9 +27,9 @@ jobs:
             public/models/protagonists
             public/models/sports-wardrobe
       - run: |
-          test "$(git rev-parse HEAD~2)" = "b51eebe049a66bdfb0f0107459bcf78c6ce1a68a"
-          test "$(git diff --name-only HEAD~2 HEAD | wc -l)" -eq 2
-          git diff --quiet HEAD~2 HEAD -- src public server build-tools package.json pnpm-lock.yaml vite.config.ts
+          test "$(git rev-parse HEAD~4)" = "b51eebe049a66bdfb0f0107459bcf78c6ce1a68a"
+          test "$(git diff --name-only HEAD~4 HEAD | wc -l)" -eq 2
+          git diff --quiet HEAD~4 HEAD -- src public server build-tools package.json pnpm-lock.yaml vite.config.ts
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
@@ -40,7 +40,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: node scripts/test-gakuro-island-field-work-motion.mjs
       - run: pnpm exec playwright install --with-deps chromium
-      - run: QA_OUTPUT="$RUNNER_${{ runner.temp }}/island-gather" ISLAND_MOTION_CASE=${{ matrix.test }} ISLAND_FIELD_GESTURE=1 ISLAND_GESTURE_CAPTURE=1 node scripts/island-gather-entry-motion-qa.mjs
+      - run: QA_OUTPUT="$RUNNER_TEMP/island-gather" ISLAND_MOTION_CASE=${{ matrix.test }} ISLAND_FIELD_GESTURE=1 ISLAND_GESTURE_CAPTURE=1 node scripts/island-gather-entry-motion-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
