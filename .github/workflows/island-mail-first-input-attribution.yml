@@ -1,0 +1,50 @@
+name: Island mailbox first input attribution
+on:
+  push:
+    branches: [codex/island-mail-first-input-attribution]
+    paths: ['.github/workflows/island-mail-first-input-attribution.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        days: ['0', '37']
+        input: [os-mouse, cdp-touch]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      ISLAND_MAIL_DAYS: ${{ matrix.days }}
+      ISLAND_MAIL_INPUT: ${{ matrix.input }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - name: Prove exact unchanged game source and validate diagnostic syntax
+        run: |
+          git merge-base --is-ancestor cb60e394b2ddb31cebbfaf831b225081e755ba60 HEAD
+          test "$(git diff --name-only cb60e394b2ddb31cebbfaf831b225081e755ba60 HEAD | wc -l)" -eq 2
+          git diff --quiet cb60e394b2ddb31cebbfaf831b225081e755ba60 HEAD -- src public server build-tools package.json pnpm-lock.yaml vite.config.ts
+          node --check scripts/island-mail-first-input-attribution.mjs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get install -y xvfb xdotool
+      - run: xvfb-run -a --server-args="-screen 0 1600x1024x24" node scripts/island-mail-first-input-attribution.mjs
