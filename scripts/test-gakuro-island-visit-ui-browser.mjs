@@ -161,6 +161,23 @@ try{
  assert.equal(await mobileScope.inputValue(),'');
  assert(await mobileConsent.isDisabled()&&!(await mobileConsent.isChecked())&&await mobileOpen.isDisabled());
  await guest.page.screenshot({path:join(output,'normal-island-visit-host-reinvite-en.png'),animations:'disabled'});
+ // A fixed server clock simulates the expiry packet not reaching the host.
+ await mobileScope.selectOption('whole');await mobileConsent.check();
+ await guest.click(mobileOpen);await guest.phase('hosting');
+ const expiry=await guest.page.evaluate(async()=>{
+  const {VISIT_MAX_MS}=await import('/src/mini-games/gakuro-island/islandVisitWire.ts');
+  return Date.now()+VISIT_MAX_MS;
+ });
+ await guest.page.clock.setFixedTime(expiry);
+ await guest.phase('expired');
+ assert.equal(await guest.panel.locator('.island-visit-code').count(),0);
+ assert.equal(await guest.button('Reconnect in this tab',guest.panel).count(),0);
+ await guest.page.screenshot({path:join(output,'normal-island-visit-host-expired-en.png'),animations:'disabled'});
+ await guest.click(guest.button('Start over',guest.panel));await guest.phase('idle');
+ assert(await mobileScope.evaluate(el=>document.activeElement===el),'expired host returns to the terrain selector');
+ assert.equal(await mobileScope.inputValue(),'');
+ assert(await mobileConsent.isDisabled()&&!(await mobileConsent.isChecked())&&await mobileOpen.isDisabled());
+ await guest.page.screenshot({path:join(output,'normal-island-visit-host-expired-restart-en.png'),animations:'disabled'});
  await guest.click(guest.button('Back to bulletin board',guest.panel));
  await guest.panel.waitFor({state:'detached'});
  await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-entry'));

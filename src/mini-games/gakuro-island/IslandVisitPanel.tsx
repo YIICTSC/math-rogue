@@ -47,7 +47,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
  const [walking,setWalking]=useState(false);
  useLayoutEffect(()=>{if(phase!=='viewing')setWalking(false);},[phase]);
  const code=normalizeIslandVisitCode(typed);
- const scopeSelect=useRef<HTMLSelectElement>(null),restartHost=useRef(false);
+ const scopeSelect=useRef<HTMLSelectElement>(null),restartHost=useRef(false),lastRole=useRef<'host'|'guest'|null>(null);
  const decisionFocus=useRef<{seat:number;kind:'approve'|'decline'|'revoke';source:HTMLButtonElement;previous:Element|null}|null>(null);
  const guests=state.phase==='hosting'?state.guests:[];
  const pending=guests.filter(guest=>!guest.approved).length;
@@ -58,6 +58,10 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
  useLayoutEffect(()=>{
   const live=notice.current,modal=live?.closest('dialog');
   const decision=decisionFocus.current;
+  if(state.phase==='hosting'||state.phase==='opening')lastRole.current='host';
+  else if(state.phase==='paused')lastRole.current=state.role;
+  else if(state.phase==='waiting'||state.phase==='viewing'||state.phase==='requesting')lastRole.current='guest';
+  else if(state.phase==='idle')lastRole.current=null;
   if(phase!=='hosting')decisionFocus.current=null;
   if(phase==='idle'&&restartHost.current){
    restartHost.current=false;
@@ -93,7 +97,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
   expired:L('有効時間が過ぎ、見学は終了しました。','The visit expired.','じかんが すぎて、けんがくは おわったよ。'),
  };
  const reset=()=>{
-  restartHost.current=Boolean(hostDraft&&(phase==='hosting'||state.phase==='paused'&&state.role==='host'));
+  restartHost.current=Boolean(hostDraft&&(phase==='hosting'||state.phase==='paused'&&state.role==='host'||phase==='expired'&&lastRole.current==='host'));
   setConfirmed(false);setTyped('');setDraft(null);actions.clear();};
  return <div className="island-visit-body" data-island-visit-phase={phase}>
   <p id={id+'-privacy'}>{L('見せるのは地形だけです。名前、課題、持ち物、島の保存データは共有しません。','Only terrain is shared. Names, assignments, belongings and island saves are not shared.','みせるのは ちけいだけ。なまえ、かだい、もちもの、しまの ほぞんデータは みせないよ。')}</p>
