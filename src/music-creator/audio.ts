@@ -7,6 +7,17 @@ import {buildMeterTimeline} from './meter';
 import {connectRecordingEffects, hasRecordingEffects} from './recordingEffects';
 
 const SAMPLE_RATE = 32000;
+// Stereo PCM alone uses 8 bytes per frame; the render, crop, and WAV can
+// temporarily coexist. Bound both running time and the largest allocation.
+const MAX_OFFLINE_SECONDS=300, MAX_OFFLINE_FRAMES=9_600_000;
+export const maxStudioOfflineRenderSeconds=(sampleRate=SAMPLE_RATE)=>
+  Math.min(MAX_OFFLINE_SECONDS,MAX_OFFLINE_FRAMES/sampleRate);
+export class StudioOfflineRenderLimitError extends Error {
+  constructor(readonly seconds:number,readonly maxSeconds:number){
+    super('Studio offline audio render exceeds its bounded length.');
+    this.name='StudioOfflineRenderLimitError';
+  }
+}
 export function scheduleSequenceNote(ctx: BaseAudioContext, track: Track, out: AudioNode, note: Note, at: number, step: number, end: number) {
   if(isDrumInstrument(track.instrument)&&(!Number.isInteger(note.pitch)||note.pitch<0||note.pitch>=drumPitchCount(track.instrument)))return;
   const recorded=recordedVoice(track.instrument,note.pitch);
@@ -97,6 +108,8 @@ export async function renderProject(project: MusicProject, fromBar = 0, toBar = 
   // tails from earlier bars sound the same as they do in the full song.
   const start = skip ? 0 : selectedStart;
   const seconds = Math.max(0,end-start);
+  const maxSeconds=maxStudioOfflineRenderSeconds(sampleRate);
+  if(seconds>maxSeconds+1e-9)throw new StudioOfflineRenderLimitError(seconds,maxSeconds);
   const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(seconds * sampleRate)), sampleRate);
   await prepareRecordedProject(ctx,{...project,tracks:audibleTracks(project.tracks)});
   let master: AudioNode = ctx.destination;

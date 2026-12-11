@@ -19,7 +19,7 @@ try{
  const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:'+vite.httpServer.address().port+'/meter-test');
  const measured=await page.evaluate(async()=>{
-  const [{renderProject,toWav},{exportMidiData,hasMidiMaterial,barsForImportedAudio},{startLiveSequence}]=await Promise.all([
+  const [{renderProject,toWav,StudioOfflineRenderLimitError,maxStudioOfflineRenderSeconds},{exportMidiData,hasMidiMaterial,barsForImportedAudio},{startLiveSequence}]=await Promise.all([
    import('/src/music-creator/audio.ts'),import('/src/music-creator/dawFiles.ts'),import('/src/music-creator/liveSequencer.ts'),
   ]);
   const sr=16000;
@@ -31,6 +31,18 @@ try{
   const daw={...mixed,tracks:[{...track,notes:[note(0,0,2),note(14,2),note(25,4,10),note(26,5)]}]};
   const another={...daw,bars:4,barMeters:{1:three,2:three}};
   const opts={sampleRate:sr,masterCompression:false};
+  const starterRate=window.OfflineAudioContext;
+  let excessiveAllocations=0, limitError;
+  window.OfflineAudioContext=new Proxy(starterRate,{construct(target,args,newTarget){
+   excessiveAllocations++;return Reflect.construct(target,args,newTarget);
+  }});
+  try{
+   await renderProject({...legacy,bpm:60,bars:24,meter:{numerator:32,denominator:2}});
+  }catch(error){
+   if(!(error instanceof StudioOfflineRenderLimitError))throw error;
+   limitError={name:error.name,seconds:error.seconds,maxSeconds:error.maxSeconds};
+  }finally{window.OfflineAudioContext=starterRate;}
+  const safeLegacy=await renderProject({...legacy,bpm:60,bars:24},0,24,opts);
   const [original,wav,part]=await Promise.all([renderProject(legacy,0,2,opts),renderProject(daw,0,2,opts),renderProject(daw,1,2,opts)]);
   const firstSignal=(buf)=>buf.getChannelData(0).findIndex(x=>Math.abs(x)>.012);
   const peak=(buf,a,b)=>buf.getChannelData(0).subarray(a,b).reduce((m,x)=>Math.max(m,Math.abs(x)),0);
@@ -90,6 +102,7 @@ try{
    live.stop();
    return {
     lengths:[original.length,wav.length,part.length,recorded.length],wavBytes:wavHeader.getUint32(40,true),
+    limitError,excessiveAllocations,legacyCeiling:safeLegacy.duration, ceiling48:maxStudioOfflineRenderSeconds(48000),
     noteOffset:firstSignal(part), recordingLeadPeak:peak(recorded,0,3950),recordingOffset:firstSignal(recorded),
     midi:Array.from(exportMidiData(daw)),legacyMidi:Array.from(exportMidiData(legacy)),another:Array.from(exportMidiData(another)),
     limit:[hasMidiMaterial({...mixed,tracks:[{...track,notes:[note(29)]}]}),hasMidiMaterial({...legacy,tracks:[{...track,notes:[note(29)]}]})],
@@ -129,6 +142,10 @@ try{
  assert.deepEqual(midiNotes,[[0,144],[240,128],[1680,144],[1800,128],[3000,144],[3120,128]],'absolute notes retain their ticks and truncate at the mixed-meter end');
  assert.deepEqual(measured.lengths,[64000,52000,24000,24000]);
  assert.equal(measured.wavBytes,52000*2*2);
+ assert.deepEqual(measured.limitError,{name:'StudioOfflineRenderLimitError',seconds:1536,maxSeconds:300});
+ assert.equal(measured.excessiveAllocations,0,'oversized project is rejected before allocating a Web Audio buffer');
+ assert.equal(measured.legacyCeiling,96,'longest legacy common-time project still renders');
+ assert.equal(measured.ceiling48,200,'high sample rates honor the same memory limit');
  assert(measured.noteOffset>=0&&measured.noteOffset<250,'selected bar starts at its own first note');
  assert.equal(measured.recordingLeadPeak,0);
  assert(measured.recordingOffset>=4000&&measured.recordingOffset<4250,'absolute recording placement is still in quarter beats');
