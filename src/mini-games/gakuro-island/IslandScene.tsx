@@ -7,6 +7,7 @@ import {waveThreeBodyColor} from './islandResidentWaveThreeModels';
 import {waveTwoBodyColor} from './islandResidentWaveTwoModels';
 import {waveOneBodyColor} from './islandResidentWaveOneModels';
 import type {IslandReward} from './islandActionFeedback';
+import {createIslandFieldWorkClock} from './islandFieldWorkMotion';
 import {IslandRewardBubble} from './IslandRewardBubble';
 import {drawIslandFieldStation2d} from './islandFieldStationView';
 import {HAIR_TONES} from './islandSalonData';
@@ -280,15 +281,18 @@ export default function IslandScene({reward,...current}:IslandSceneProps&{reward
   const props={...(current.quietBackdrop?{...backdrop.current,quietBackdrop:true,onTileSelect:undefined}:current),wearableDesigns};
   const host=useRef<HTMLDivElement>(null), labels=useRef<HTMLDivElement>(null),live=useRef(props);
   const rewardPosition=useRef<HTMLDivElement>(null);
+  const liveReward=useRef(reward);liveReward.current=reward;
+  const fieldWorkClock=useMemo(createIslandFieldWorkClock,[]);
   const [fallback,setFallback]=useState(false);
   live.current=props;
   useEffect(()=>{
     if(fallback||!host.current||!labels.current)return;
-    try{return createIslandScene3d(host.current,labels.current,live.current,()=>live.current,()=>setFallback(true),()=>rewardPosition.current);}
+    try{return createIslandScene3d(host.current,labels.current,live.current,()=>live.current,()=>setFallback(true),
+      ()=>rewardPosition.current,(now,blocked)=>fieldWorkClock(liveReward.current,now,blocked));}
     catch{
       host.current.replaceChildren();labels.current.replaceChildren();setFallback(true);
     }
-  },[props.world,props.waterfall,props.lowQuality,props.conditions.season,fallback]);
+  },[props.world,props.waterfall,props.lowQuality,props.conditions.season,fallback,fieldWorkClock]);
   const station=(id:'board'|'mail')=>{const p=props.fieldStations?.find(item=>item.id===id);return p?p.x+','+p.z:undefined;};
   return <div className="gi-scene" data-island-scene data-island-umbrella={!props.oceanDive?.submerged&&wearableDesigns.umbrellaOpen?'open':'closed'} data-island-home-anchor={props.homeSite?props.homeSite.x+','+props.homeSite.z:undefined} data-island-home-level={props.homeSite?.level}
     data-island-board-location={station('board')} data-island-mail-location={station('mail')}

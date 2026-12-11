@@ -5,11 +5,12 @@ import {assetUrl} from '../utils/assetPaths';
 import {dressHero, avatarHero, type Sport} from './sportsWardrobe';
 import type {KartAvatar} from '../mini-games/gakuro-kart/avatar';
 import {isProtagonistId} from './protagonistCatalog';
+import {protagonistFishingClip} from './protagonistFishingAnimation';
 import {protagonistWorkClips} from './protagonistWorkAnimation';
 import {applyCourseWarmupPose} from './protagonistCourseWarmup';
 import {applyIslandGarment,disposeIslandGarment} from './islandGarmentParts';
 import {isIslandGarmentLook,type IslandGarmentLook} from '../mini-games/gakuro-island/islandGarmentLook';
-type ProtagonistMotion='Idle'|'Walk'|'Jump'|'Attack'|'Mine'|'Build';
+type ProtagonistMotion='Idle'|'Walk'|'Jump'|'Attack'|'Mine'|'Build'|'FishingCast';
 const cache=new Map<string,Promise<GLTF>>();
 const loadIsland=(id:string)=>load('wardrobe/'+id).catch(()=>load(id));
 function load(id:string){let promise=cache.get(id);if(!promise){promise=new GLTFLoader().loadAsync(assetUrl(id.startsWith('wardrobe/')?`models/sports-wardrobe/${id.slice(9)}.glb`:`models/protagonists/${id}.glb`));cache.set(id,promise);if(cache.size>8)cache.delete(cache.keys().next().value!);promise.catch(()=>cache.delete(id));}return promise;}
@@ -88,11 +89,14 @@ export class ProtagonistModel {
   if(!this.model||!this.mixer||this.courseWarmup!==undefined)return;
   const work=motion==='Mine'||motion==='Build';
   if(work&&!this.clips.some(c=>c.name===motion))this.clips.push(...protagonistWorkClips(this.rests));
+  const fishing=motion==='FishingCast';
+  if(fishing&&!this.clips.some(c=>c.name===motion))this.clips.push(protagonistFishingClip(this.rests));
+  const oneShot=work||fishing;
   const clip=this.clips.find(c=>c.name===(this.seated?'Idle':motion));
-  if(clip&&(this.action?.getClip()!==clip||work&&this.gestureAt!==gestureAt)){
+  if(clip&&(this.action?.getClip()!==clip||oneShot&&this.gestureAt!==gestureAt)){
    const next=this.mixer.clipAction(clip);
-   next.reset().setLoop(work?T.LoopOnce:T.LoopRepeat,work?1:Infinity);
-   next.clampWhenFinished=work;
+   next.reset().setLoop(oneShot?T.LoopOnce:T.LoopRepeat,oneShot?1:Infinity);
+   next.clampWhenFinished=oneShot;
    next.play();
    if(this.action&&this.action!==next)this.action.crossFadeTo(next,work?.06:.12,false);
    this.action=next;
@@ -126,6 +130,13 @@ export class ProtagonistModel {
  }
  pose(name:string,x:number,z=0,y=0){this.hair?.pose(name,x,z,y);this.poseOwnBone(name,x,z,y);}
  private poseOwnBone(name:string,x:number,z=0,y=0){const bone=this.model?.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));if(bone){const rest=this.rests.get(bone.name);if(rest)bone.quaternion.copy(rest).multiply(new T.Quaternion().setFromEuler(new T.Euler(x,y,z)));}}
+ fishingHandWorld(out:T.Vector3):number|undefined{
+  if(this.action?.getClip().name!=='FishingCast')return;
+  const forearm=this.model?.getObjectByName('forearmR');
+  if(!forearm)return;
+  forearm.localToWorld(out.set(0,.22,0));
+  return this.action.time;
+ }
  grip(target:T.Object3D){if(!this.model||!target.parent)return;const points=['forearmL','forearmR'].map(name=>{const bone=this.model!.getObjectByName(name);return bone?bone.localToWorld(new T.Vector3(0,.24,0)):undefined;});if(points[0]&&points[1]){target.parent.updateWorldMatrix(true,false);target.position.copy(target.parent.worldToLocal(points[0].add(points[1]).multiplyScalar(.5)));}}
  private clear(){if(this.model){disposeIslandGarment(this.model);this.mixer?.stopAllAction();this.mixer?.uncacheRoot(this.model);this.model.traverse(o=>{if(o instanceof T.SkinnedMesh)o.skeleton.dispose();if(o instanceof T.Mesh){o.geometry.dispose();for(const m of [o.material].flat())m.dispose();}});this.metricBody.remove(this.model);}this.restBounds=undefined;this.metricBody.scale.setScalar(1);this.metricBody.position.y=0;this.rests.clear();this.model=undefined;this.mixer=undefined;this.action=undefined;this.root.userData.ready=false;this.root.userData.failed=false;}
  dispose(){this.hair?.dispose();this.hair=undefined;this.disposed=true;this.courseWarmup=undefined;++this.request;this.clear();}

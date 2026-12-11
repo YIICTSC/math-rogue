@@ -28,9 +28,13 @@ try{
    workshop:'Open workshop',museum:'Enter museum',sea:'Sea life gallery',inspect:'Inspect exhibit',leave:'Leave museum',observed:'Observed',choice:'center',width:390,height:844,donated:true},
   {lang:'hi',math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,continued:/つづきから/,
    workshop:'こうさくだいを ひらく',museum:'はくぶつかんに はいる',sea:'うみの さち てんじしつ',inspect:'てんじを しらべる',leave:'しまへ でる',observed:'かんさつしたよ',choice:'gaps',width:844,height:390,donated:true},
+  {lang:'hi',math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,continued:/つづきから/,
+   workshop:'こうさくだいを ひらく',museum:'はくぶつかんに はいる',sea:'うみの さち てんじしつ',inspect:'てんじを しらべる',leave:'しまへ でる',observed:'かんさつしたよ',choice:'gaps',width:568,height:320,donated:true,compact:'landscape'},
+  {lang:'en',math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,continued:/Continue/,
+   workshop:'Open workshop',museum:'Enter museum',sea:'Sea life gallery',inspect:'Inspect exhibit',leave:'Leave museum',observed:'Observed',choice:'center',width:320,height:568,donated:true,compact:'portrait'},
  ];
  for(const spec of specs){
-  if(process.env.MUSEUM_CASE&&spec.lang!==process.env.MUSEUM_CASE)continue;
+  if(process.env.MUSEUM_CASE&&(spec.compact??spec.lang)!==process.env.MUSEUM_CASE)continue;
   const context=await browser.newContext({viewport:{width:spec.width,height:spec.height},hasTouch:spec.lang!=='ja',locale:spec.lang==='en'?'en-US':'ja-JP'});
   const errors=[];let page;
   try{
@@ -50,7 +54,7 @@ try{
     state.energy=13;state.coins=17;state.seaLog={seaStar:3};
     localStorage.setItem(saveKey,e.writeIslandSave(state));
     localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
-   },{donated:spec.donated,saveKey,low:spec.lang==='hi'});
+   },{donated:spec.donated,saveKey,low:spec.lang==='hi'||!!spec.compact});
    await open();
    const b=name=>page.getByRole('button',{name,exact:typeof name==='string'});
    const enter=async()=>{
@@ -123,7 +127,11 @@ try{
     assert.equal(await b(spec.inspect).count(),0,'walk beside the actual display first');
     assert.equal(await hall.getAttribute('data-museum-position'),'4.000,6.000');
     for(const key of ['ArrowLeft','ArrowUp','ArrowUp','ArrowUp'])await page.keyboard.press(key);
-    await b(spec.inspect).click();
+    if(spec.compact){
+     // Opening via keyboard does not implicitly scroll the touch control into view.
+     await hall.evaluate(el=>{el.closest('[data-island-interior=museum]').scrollTop=0;});
+     await page.keyboard.press('e');
+    }else await b(spec.inspect).click();
    };
    const save=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),saveKey);
    await enter();await inspect();
@@ -162,7 +170,26 @@ try{
    for(const name of ['coins','energy','inventory','seaLog','seaDonations'])assert.deepEqual(after.state[name],initial[name]);
    assert.deepEqual(await page.evaluate(items=>items.map(([k])=>[k,localStorage.getItem(k)]),logs),logs);
    if(process.env.QA_OUTPUT){await card().scrollIntoViewIfNeeded();await page.screenshot({path:join(output,'museum-observation-saved-'+spec.lang+'.png')});}
+   const galleryPosition=await page.locator('[data-island-museum]').getAttribute('data-museum-position');
    await page.locator('[data-facility-inspection][open] [data-island-service-close]').click();
+   if(spec.compact){
+    const button=b(spec.inspect);
+    await button.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const returnTarget=await button.evaluate(el=>{
+     const sheet=el.closest('[data-island-interior=museum]'),frame=sheet.getBoundingClientRect();
+     const header=sheet.querySelector(':scope > header').getBoundingClientRect(),r=el.getBoundingClientRect();
+     const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+     return {focused:el===document.activeElement,fullyVisible:r.top>=Math.max(frame.top,header.bottom)&&r.bottom<=frame.bottom,hit:el.contains(hit)};
+    });
+    assert.deepEqual(returnTarget,{focused:true,fullyVisible:true,hit:true},'Keyboard focus and the real touch target must both return on-screen');
+    assert.equal(await page.locator('[data-island-museum]').getAttribute('data-museum-position'),galleryPosition);
+    if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'museum-return-'+spec.compact+'.png')});
+    // Re-open immediately from the restored keyboard target without moving.
+    await page.keyboard.press('Enter');
+    await card().getByRole('status').getByText(spec.observed,{exact:true}).waitFor();
+    await page.keyboard.press('Escape');
+    await card().waitFor({state:'detached'});
+   }
    await b(spec.leave).click();await page.locator('[data-island-museum]').waitFor({state:'detached'});
    await open();await enter();await inspect();
    await card().getByRole('status').getByText(spec.observed,{exact:true}).waitFor();

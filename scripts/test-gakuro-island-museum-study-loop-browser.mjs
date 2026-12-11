@@ -14,6 +14,8 @@ const spec=[
  {lang:'en',w:390,h:844,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,resume:/Continue/,counter:'Donation desk',back:'Back to gallery',wings:['hometown','space']},
  {lang:'hi',w:844,h:390,math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,resume:/つづきから/,counter:'きぞう カウンター',back:'てんじしつに もどる',wings:['dinosaur','art']},
 ];
+const entryFocusModes=new Set(['space','hometown','dinosaur','art']);
+const wingEntryProof=process.env.MUSEUM_WING_ENTRY_PROOF==='1';
 const modes={
  history:['data-museum-history-open','data-island-history-gallery','data-history-position','data-history-back'],
  geology:['data-museum-geology-open','data-island-geology','data-geology-pos','data-geology-back'],
@@ -34,7 +36,8 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  for(const q of spec.filter(q=>!process.env.MUSEUM_LOOP_CASE||process.env.MUSEUM_LOOP_CASE===q.lang)){
   const touch=q.lang!=='ja',fallback=process.env.CIVIC_FALLBACK==='1';
-  const context=await browser.newContext({viewport:{width:q.w,height:q.h},hasTouch:touch,timezoneId:'Asia/Tokyo',locale:q.lang==='en'?'en-US':'ja-JP'});
+  const viewport=wingEntryProof&&q.lang==='hi'?{width:568,height:320}:{width:q.w,height:q.h};
+  const context=await browser.newContext({viewport,hasTouch:touch,timezoneId:'Asia/Tokyo',locale:q.lang==='en'?'en-US':'ja-JP'});
   try{
    await disableCivicWebgl(context);
    const page=await context.newPage(),errors=[];
@@ -50,6 +53,9 @@ try{
     const ids={fossil:['fossil-vertebra'],fish:h.MUSEUM_ROOM_STATIONS.fish.map(t=>t.ids[0]),insect:['butterfly'],sea:['seaStar']};
     for(const id of Object.values(ids).flat())s.inventory[id]=1;
     if(cardProof){ids.fish.push('medaka');ids.sea.push('octopus');s.inventory.medaka=1;s.inventory.octopus=1;}
+    // Keep this transactional test funded as the museum gains more display stations.
+    // Gameplay cost stays one energy per successful donation.
+    s.energy=Math.max(s.energy,Object.values(ids).flat().length+8);
     s.inventory.tomatoSeed=2;s.inventory.tomato=3;s.inventory.carrotSeed=0;
     if(showcase){
      const {CROP_IDS}=await import('/src/mini-games/gakuro-island/farmCatalog.ts');
@@ -134,7 +140,41 @@ try{
     await a(plantRoom.locator('[data-plant-room-action]'));
     await plantRoom.locator('[data-plant-room-record=tomato]').waitFor();
    };
+   const assertWingEntry=async wing=>{
+    const heading=wing.locator('[data-museum-wing-heading]');
+    await heading.evaluate(el=>new Promise((resolve,reject)=>requestAnimationFrame(()=>{
+     const dialog=el.closest('[data-island-interior=museum]');
+     const top=dialog.querySelector(':scope > header').getBoundingClientRect().bottom;
+     const rect=el.getBoundingClientRect();
+     if(document.activeElement!==el||rect.top<top||rect.bottom>innerHeight)
+      return reject(Error('The new wing should focus its visible heading: '+el.textContent));
+     resolve();
+    })));
+   };
    await enter();
+   if(wingEntryProof){
+    const before=await stable(),position=await hall.getAttribute('data-museum-position');
+    for(const mode of entryFocusModes){
+     const [entry,sceneAttr,,exit]=modes[mode],open=hall.locator('['+entry+']');
+     await open.focus();
+     await page.keyboard.press('Enter');
+     const wing=page.locator('[data-island-museum-wing='+mode+']');
+     await wing.locator('['+sceneAttr+']').waitFor();
+     await assertWingEntry(wing);
+     if(mode==='space')await civicScreenshot(context,page,output,'museum-wing-focus-'+q.lang);
+     await page.keyboard.press('Tab');
+     assert(await wing.evaluate(el=>el.contains(document.activeElement)),'Tab must not jump behind the museum');
+     await a(wing.locator('['+exit+']'));await hall.waitFor();
+     await open.evaluate(el=>new Promise((resolve,reject)=>requestAnimationFrame(()=>{
+      document.activeElement===el?resolve():reject(Error('The gallery shortcut did not regain focus'));
+     })));
+     assert.equal(await hall.getAttribute('data-museum-position'),position);
+    }
+    assert.deepEqual(await stable(),before);
+    assert.deepEqual(errors,[]);
+    console.log('PASS',q.lang,'four new wings focus their visible title, Tab enters the room, Back returns to the original shortcut, save unchanged');
+    continue;
+   }
    if(showcase){
     // Dedicated all-nine fixture, separate from the actual donation/save tests below.
     assert(!fallback&&process.env.ISLAND_HERO_ASSETS,'showcase requires WebGL and the selected protagonist model');
@@ -269,6 +309,7 @@ try{
     for(const id of ids){
      assert.equal(await hall.locator('[data-museum-exhibit='+id+']').getAttribute('data-placed'),'false');
      const before=await save(), beforeStable=await stable();
+     assert(before.energy>0,`Fixture ran out of energy before ${room}/${id}`);
      const donation=hall.locator('[data-museum-donate='+id+']'), flag=room+'Donations';
      await page.evaluate(({key,id,flag})=>{
       const set=Storage.prototype.setItem;
@@ -402,6 +443,7 @@ try{
     const [entry,sceneAttr,stayAttr,exit]=modes[mode];await a(hall.locator('['+entry+']'));
     const wing=page.locator('[data-island-museum-wing='+mode+']'),scene=wing.locator('['+sceneAttr+']');
     await scene.waitFor();
+    if(entryFocusModes.has(mode))await assertWingEntry(wing);
     if(mode==='history'||mode==='geology'){
      // 3D choice screens may use arrow keys themselves. The museum must
      // not walk behind the study overlay even while these keys are held.
