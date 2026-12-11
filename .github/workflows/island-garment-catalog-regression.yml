@@ -1,0 +1,35 @@
+name: Island garment catalog regression
+on:
+  push:
+    branches: ['codex/gakuro-island-garment-catalog-regression']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: QA_OUTPUT="$RUNNER_TEMP/island-garments" node scripts/test-gakuro-island-garment-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: island-garment-compare
+          path: ${{ runner.temp }}/island-garments/*.png
