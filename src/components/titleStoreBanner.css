@@ -1,0 +1,101 @@
+.title-store-promo {
+    container: title-store-promo / inline-size;
+    width: 100%;
+    margin-top: .5rem;
+}
+.title-store-promo__body {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #a9783f;
+    border-radius: .45rem;
+    background: #071123;
+    box-shadow: 0 0 18px #1687c735;
+}
+.title-store-promo__image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.title-store-promo__links {
+    position: absolute;
+    left: 65.8%;
+    width: 33%;
+    top: 58%;
+    transform: translateY(-50%);
+    height: max(44px, 11.5%);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 1%;
+}
+.title-store-promo__link {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border-radius: .375rem;
+    color: #fff;
+    text-decoration: none;
+}
+.title-store-promo__link:hover,
+.title-store-promo__link:focus-visible {
+    background: #60a5fa33;
+    outline: 2px solid #f9d77d;
+    outline-offset: -2px;
+}
+.title-store-promo__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.title-store-promo__fallback {
+    color: #fff3ba;
+    font-weight: 700;
+    text-align: center;
+    margin: .75rem .25rem;
+}
+@container title-store-promo (max-width: 465px) {
+    .title-store-promo__links {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none;
+        column-gap: .25rem;
+        padding: .25rem;
+    }
+    .title-store-promo__link {
+        border: 1px solid #6e5732;
+        background: #101e37;
+        text-align: center;
+        font-size: clamp(.625rem, 3cqi, .85rem);
+        font-weight: 700;
+    }
+    .title-store-promo__link[data-recommended] { border-color: #f2c967; }
+    .title-store-promo__label {
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+        white-space: normal;
+    }
+}
+.title-store-promo__body[data-image-unavailable] .title-store-promo__links {
+    position: static;
+    transform: none;
+    width: auto;
+    height: auto;
+    padding: .25rem;
+}
+.title-store-promo__body[data-image-unavailable] .title-store-promo__link {
+    border: 1px solid #6e5732;
+}
+.title-store-promo__body[data-image-unavailable] .title-store-promo__label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+}
