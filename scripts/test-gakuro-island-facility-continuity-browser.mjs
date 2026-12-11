@@ -118,6 +118,7 @@ try{
    await room.waitFor();
    await checkCivicView(room,'cinema',hero,wear);
    if(aisleProof){
+    await page.waitForFunction(({key,door})=>{const p=JSON.parse(localStorage.getItem(key)).state.position;return p.x===door.x&&p.z===door.z;},{key,door:baseline.door});
     const start=await aft();
     await steer(4,5,1,0);
     if(aisleProof==='baseline'){

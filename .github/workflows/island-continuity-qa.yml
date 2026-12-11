@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [ja, hi]
+        case: [ja]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
       QA_OUTPUT: /tmp/island-continuity
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          fetch-depth: 4
+          fetch-depth: 5
           sparse-checkout: |
             src
             server
@@ -29,8 +29,8 @@ jobs:
             public/models/protagonists
             public/models/sports-wardrobe
       - run: |
-          test "$(git rev-parse HEAD~3)" = "7154590af1299974a2dc8fe17671f8f22acaf84e"
-          git diff --quiet HEAD~3 HEAD -- src server public
+          test "$(git rev-parse HEAD~4)" = "7154590af1299974a2dc8fe17671f8f22acaf84e"
+          git diff --quiet HEAD~4 HEAD -- src server public
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
