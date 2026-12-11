@@ -28,6 +28,7 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm exec playwright install --with-deps chromium
       - run: MUSIC_CREATOR_SCREENSHOT_DIR="$RUNNER_TEMP/music-rig" node scripts/test-music-creator-rig-browser.mjs
+      - run: node scripts/test-music-creator-effects-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
