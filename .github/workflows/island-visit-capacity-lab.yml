@@ -1,0 +1,42 @@
+name: Island private loopback seat-count lab
+on:
+  push:
+    branches: [codex/island-visit-capacity-lab]
+    paths: ['.github/workflows/island-visit-capacity-lab.yml', 'scripts/island-visit-capacity-lab.mjs']
+permissions:
+  contents: read
+jobs:
+  real-loopback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        seats: ['4', '12']
+    env:
+      ISLAND_TEST_SEATS: ${{ matrix.seats }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/gakuro-island
+            server
+            scripts
+      - name: Require exact development source and two QA-only files
+        run: |
+          test "$(git rev-parse HEAD~2)" = "14f836d9534bdf0d44654fa94d07151e1a82c516"
+          test "$(git diff --name-only HEAD~2 HEAD | wc -l)" -eq 2
+          git diff --quiet HEAD~2 HEAD -- src public server package.json pnpm-lock.yaml vite.config.ts build-tools
+          node --check scripts/island-visit-capacity-lab.mjs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/island-visit-capacity-lab.mjs
+      - run: git diff --exit-code
