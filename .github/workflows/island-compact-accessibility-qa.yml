@@ -1,0 +1,40 @@
+name: Island narrow high-contrast observation proof
+on:
+  push:
+    branches: [codex/island-compact-accessibility-qa]
+    paths: ['.github/workflows/island-compact-accessibility-qa.yml']
+permissions:
+  contents: read
+jobs:
+  stress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+      - run: test "$(git rev-parse HEAD^)" = "b5b0ac75963dc6c3dc60b3bdee046b86b89f66ab" && git diff --quiet HEAD^ HEAD -- src server public
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_COMPACT=1 QA_ISLAND_COMPACT_A11Y=1 QA_OUTPUT="$RUNNER_TEMP/island-compact-stress" node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-compact-accessibility
+          path: | 
+            ${{ runner.temp }}/island-compact-stress/small-cooperative-*.png
+            ${{ runner.temp }}/island-compact-stress/compact-failed-*.png
+          if-no-files-found: ignore
