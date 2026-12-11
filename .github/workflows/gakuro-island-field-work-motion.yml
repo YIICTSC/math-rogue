@@ -1,7 +1,7 @@
 name: Gakuro Island field work motion
 on:
   push:
-    branches: ['agent/gakuro-island-field-work-motion']
+    branches: ['agent/gakuro-island-field-work-motion','agent/gakuro-island-field-work-capture']
 concurrency:
   group: island-field-work-motion-${{ github.ref }}
   cancel-in-progress: true
@@ -35,7 +35,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: node scripts/test-gakuro-island-field-work-motion.mjs && pnpm run typecheck
       - run: pnpm exec playwright install --with-deps chromium
-      - run: QA_OUTPUT="$RUNNER_TEMP/island-field-work" ISLAND_FIELD_GESTURE=1 ISLAND_GESTURE_CAPTURE=1 node scripts/test-gakuro-island-action-feedback-browser.mjs
+      - run: QA_OUTPUT="$RUNNER_TEMP/island-field-work" ISLAND_FIELD_GESTURE=1 ISLAND_GESTURE_CAPTURE=canvas node scripts/test-gakuro-island-action-feedback-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

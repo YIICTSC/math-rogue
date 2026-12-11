@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdir,mkdtemp} from 'node:fs/promises';
+import {mkdir,mkdtemp,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
@@ -15,6 +15,7 @@ const server=await createServer({configFile:false,appType:'custom',cacheDir:join
 const now=Date.UTC(2026,5,13,2);
 const errors=[];
 const checkGesture=process.env.ISLAND_FIELD_GESTURE==='1';
+const canvasCapture=process.env.ISLAND_GESTURE_CAPTURE==='canvas';
 try{
  await server.listen();
  const url='http://127.0.0.1:'+server.httpServer.address().port+'/island-test';
@@ -26,6 +27,12 @@ try{
   try{
    const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,locale:'ja-JP',timezoneId:'Asia/Tokyo',reducedMotion});
    page.setDefaultTimeout(35000);page.on('pageerror',e=>errors.push(e.message));
+   if(canvasCapture&&mode==='webgl'&&reducedMotion==='no-preference')await page.addInitScript(()=>{
+    const context=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(kind,settings){
+     return context.call(this,kind,/^(?:webgl2?|experimental-webgl)$/.test(kind)?{...settings,preserveDrawingBuffer:true}:settings);
+    };
+   });
    await page.clock.setFixedTime(now);await page.goto(url);
    await page.evaluate(async({kind,now})=>{
     const e=await import('/src/mini-games/gakuro-island/engine.ts');
@@ -63,16 +70,27 @@ try{
    if(mode==='webgl')await scene.locator('[data-island-hero-ready=magic-minato]').waitFor();
    const action=page.locator('.island-use'),bubble=scene.locator('[data-island-reward='+kind+']');
    const motionPoint='[data-island-hero-field-motion]';
-   if(checkGesture)await page.evaluate(()=>{
+   if(checkGesture)await page.evaluate(({capturePose})=>{
     window.islandFieldMotions=[];
     const observe=new MutationObserver(records=>{
      for(const entry of records)if(entry.attributeName==='data-island-hero-field-motion'){
       const id=entry.target.getAttribute(entry.attributeName);
       if(!window.islandFieldMotions.includes(id))window.islandFieldMotions.push(id);
+      if(capturePose&&id&&!window.islandPosingShot){
+       const started=performance.now(),host=entry.target;
+       const sample=()=>{
+        if(host.getAttribute('data-island-hero-field-motion')!==id||window.islandPosingShot)return;
+        if(performance.now()-started<165){requestAnimationFrame(sample);return;}
+        // Run after the renderer RAF that sampled the active skeletal pose.
+        const canvas=host.querySelector('canvas.gi-scene-canvas');
+        if(canvas)window.islandPosingShot=canvas.toDataURL('image/png');
+       };
+       requestAnimationFrame(sample);
+      }
      }
     });
     observe.observe(document.querySelector('[data-island-scene]'),{attributes:true,subtree:true,attributeFilter:['data-island-hero-field-motion']});
-   });
+   },{capturePose:canvasCapture&&mode==='webgl'&&reducedMotion==='no-preference'});
    const motions=()=>page.evaluate(()=>window.islandFieldMotions.filter(Number));
    const shouldMove=checkGesture&&mode==='webgl'&&reducedMotion==='no-preference';
    const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state);
@@ -131,7 +149,15 @@ try{
    if(shouldMove)await page.waitForFunction(()=>window.islandFieldMotions.some(Number));
    if(checkGesture){
     assert.equal((await motions()).length,shouldMove?1:0);
-    if(process.env.ISLAND_GESTURE_CAPTURE==='1'){
+    if(canvasCapture&&shouldMove){
+     await page.waitForFunction(()=>Boolean(window.islandPosingShot));
+     const frame=await page.evaluate(()=>window.islandPosingShot);
+     assert.match(frame,/^data:image\/png;base64,/);
+     const png=Buffer.from(frame.split(',')[1],'base64');
+     assert(png.length>10000,'Active rendered field frame must not be an empty canvas');
+     await writeFile(join(output,'island-gather-webgl-actual-work-pose.png'),png);
+    }
+    if(process.env.ISLAND_GESTURE_CAPTURE==='1'||canvasCapture&&mode==='2d'){
      await page.screenshot({path:join(output,'island-gather-'+mode+'-'+reducedMotion+'.png'),timeout:5000}).catch(e=>console.warn('Optional screenshot: '+e.message));
     }
    }
