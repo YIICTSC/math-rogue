@@ -1,0 +1,28 @@
+name: Island isolated synthetic gift durability lab
+on:
+  push:
+    branches: [codex/island-synthetic-gift-ledger-lab]
+    paths: ['.github/workflows/island-synthetic-gift-ledger-lab.yml', 'scripts/fixtures/island-gift-lab-ledger.mjs', 'scripts/test-island-gift-ledger-lab.mjs']
+permissions:
+  contents: read
+jobs:
+  synthetic-ledger:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 8
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: |
+          git merge-base --is-ancestor 14f836d9534bdf0d44654fa94d07151e1a82c516 HEAD
+          test "$(git diff --name-only 14f836d9534bdf0d44654fa94d07151e1a82c516 HEAD | wc -l)" -eq 3
+          git diff --quiet 14f836d9534bdf0d44654fa94d07151e1a82c516 HEAD -- src public server package.json pnpm-lock.yaml vite.config.ts build-tools
+          node --check scripts/fixtures/island-gift-lab-ledger.mjs
+          node --check scripts/test-island-gift-ledger-lab.mjs
+          node scripts/test-island-gift-ledger-lab.mjs
+          git diff --exit-code
