@@ -16,6 +16,7 @@ await new Promise((resolve,reject)=>probe.close(err=>err?reject(err):resolve()))
 const origin='http://127.0.0.1:'+port,at=new Date(2026,11,10,11).valueOf();
 const enableExercise=process.env.QA_ISLAND_VISIT_COOP==='1';
 const compactExercise=enableExercise&&process.env.QA_ISLAND_VISIT_COMPACT==='1';
+const stress=compactExercise&&process.env.QA_ISLAND_COMPACT_A11Y==='1';
 const treasureTest=enableExercise&&process.env.QA_ISLAND_VISIT_TREASURE==='1';
 const buildingTest=enableExercise&&process.env.QA_ISLAND_VISIT_BUILD==='1';
 const {outputFiles:[file]}=await build({entryPoints:['server/islandVisitLoopback.ts'],bundle:true,write:false,format:'cjs',platform:'node',external:['ws']});
@@ -36,7 +37,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1']});
 
  async function session(config){
-  const c=await browser.newContext({viewport:config.viewport??(config.touch?{width:390,height:844}:{width:1120,height:740}),hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP'});
+  const c=await browser.newContext({viewport:config.viewport??(config.touch?{width:390,height:844}:{width:1120,height:740}),hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP',...(stress&&config.touch?{forcedColors:'active'}:{})});
   contexts.push(c);
   await c.addInitScript(()=>{
    const Native=window.WebSocket,created=[];
@@ -58,6 +59,14 @@ try{
   const page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
   await page.clock.setFixedTime(at);
   await page.goto(origin+'/island-visit-test?lang='+config.lang,{waitUntil:'domcontentloaded'});
+  if(stress&&config.touch){
+   const typography=await page.evaluate(()=>{
+    document.documentElement.style.fontSize='110%';
+    return [getComputedStyle(document.documentElement).fontSize,matchMedia('(forced-colors: active)').matches];
+   });
+   assert.equal(typography[1],true);
+   console.log('COMPACT ACCESSIBILITY TYPOGRAPHY '+JSON.stringify(typography));
+  }
   const before=await page.evaluate(async({at,who})=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts');
    const f=await import('/src/mini-games/gakuro-island/islandFieldStations.ts');
@@ -85,7 +94,7 @@ try{
  }
 
  const host=await session({lang:'ja',who:'Local Host',touch:false});
- const guest=await session({lang:'en',who:'Local Guest',touch:true,viewport:compactExercise?{width:568,height:320}:undefined});
+ const guest=await session({lang:'en',who:'Local Guest',touch:true,viewport:compactExercise?{width:stress?480:568,height:320}:undefined});
  const open=host.button('招待を開く',host.panel);
  assert(await open.isDisabled());
  const checked=host.panel.getByRole('checkbox');
@@ -218,6 +227,15 @@ try{
    }
    const action=view.locator('[data-island-visit-observe="'+goal.id+'"]');
    if(compactExercise){
+    const exit=s.panel.getByRole('button',{name:'Back to bulletin board',exact:true});
+    if(goal.id===1){
+     await exit.waitFor();
+     const short=stress&&s===guest;
+     const fullText=exit.locator('[data-island-visit-full-exit]'),compactText=exit.locator('[data-island-visit-compact-exit]');
+     await (short?compactText:fullText).waitFor({state:'visible'});
+     await (short?fullText:compactText).waitFor({state:'hidden'});
+     assert((await exit.boundingBox()).height>=44,'board exit keeps a comfortable hit target');
+    }
     const progress=view.locator('[data-island-visit-walk-progress]');
     await progress.getByText('Move: arrows / WASD',{exact:true}).waitFor();
     const fit=await Promise.all([centered(progress),centered(action),...await Promise.all(['up','down','left','right'].map(key=>
@@ -246,13 +264,29 @@ try{
    await secondGame.getByText('All observations are complete!',{exact:true}).waitFor();
   }
   await hostGame.getByText('すべての観察が完了しました！',{exact:true}).waitFor();
+  if(stress){
+   const exit=guest.panel.getByRole('button',{name:'Back to bulletin board',exact:true});
+   await exit.locator('[data-island-visit-compact-exit]').waitFor();
+   await guest.click(exit);
+   await guest.panel.waitFor({state:'detached'});
+   await guest.page.locator('[data-island-festival-open]').waitFor({state:'visible'});
+   console.log('PASS shortened visible label, full accessible name, and actual back to bulletin board');
+  }
   await guest.page.screenshot({path:join(output,'normal-island-visit-cooperative-complete-en.png'),animations:'disabled'});
   await host.click(hostGame.getByRole('button',{name:'協力観察を終了',exact:true}));
   await firstGame.waitFor({state:'detached'});await secondGame.waitFor({state:'detached'});
-  assert.equal(await walk.locator('[data-island-visit-observation-marker]').count(),0,'stopping only closes the exercise, not the walk');
-  await guest.phase('viewing');await another.phase('viewing');
+  if(!stress){
+   assert.equal(await walk.locator('[data-island-visit-observation-marker]').count(),0,'stopping only closes the exercise, not the walk');
+   await guest.phase('viewing');
+  }
+  await another.phase('viewing');
   await secondWalk.locator('[data-island-visit-guest-controls]').focus();
   await another.page.keyboard.press('Escape');await secondWalk.waitFor({state:'detached'});
+  if(stress){
+   assert.deepEqual(guest.errors,[]);assert.deepEqual(another.errors,[]);
+   console.log('PASS smaller high-contrast observation: 480x320 and 320x568, browser forced-colors, root font 110%, actual touch and keyboard');
+   await browser.close();await vite.close();await visit.close();process.exit(0);
+  }
   if(compactExercise){
    await guest.page.setViewportSize({width:390,height:844});
    await another.page.setViewportSize({width:390,height:844});

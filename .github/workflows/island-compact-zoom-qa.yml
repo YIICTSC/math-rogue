@@ -1,0 +1,46 @@
+name: Verify condensed observation header and accessible exit
+on:
+  push:
+    branches: [codex/island-compact-zoom-qa]
+    paths: ['.github/workflows/island-compact-zoom-qa.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        stress: ['0','1']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+      - run: test "$(git rev-parse HEAD^)" = "59be8370526851a4d99cf1f50212bda4a18e6a26" && git diff --quiet HEAD^ HEAD -- src server public
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - env:
+          QA_ISLAND_COMPACT_A11Y: ${{ matrix.stress }}
+        run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_COMPACT=1 QA_OUTPUT="$RUNNER_TEMP/island-compact-zoom" node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-compact-zoom-${{ matrix.stress }}
+          path: |
+            ${{ runner.temp }}/island-compact-zoom/small-cooperative-*.png
+            ${{ runner.temp }}/island-compact-zoom/compact-failed-*.png
+          if-no-files-found: ignore
