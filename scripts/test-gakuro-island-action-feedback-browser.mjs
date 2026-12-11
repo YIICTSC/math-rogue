@@ -108,11 +108,24 @@ try{
    assert.equal(saved.inventory[kind],base.inventory[kind]+1);
    assert.equal(saved.energy,base.energy-1);
    assert.deepEqual(await page.evaluate(()=>window.islandCues),[kind]);
-   const box=await bubble.boundingBox();
+   if(checkGesture&&reducedMotion==='no-preference'){
+    // The existing CSS bounce starts 8px lower at opacity zero. Measure the
+    // readable, fully shown state, not an arbitrary point in its entrance.
+    await page.waitForFunction(kind=>{
+     const node=document.querySelector('[data-island-reward='+kind+']');
+     return node&&Number(getComputedStyle(node).opacity)>=.98;
+    },kind,{timeout:1500});
+   }
+   const {box,player}=await bubble.evaluate(node=>{
+    const get=element=>{
+     if(!element)return null;
+     const {x,y,width,height}=element.getBoundingClientRect();return {x,y,width,height};
+    };
+    return {box:get(node),player:get(node.closest('[data-island-scene]')?.querySelector('[data-actor=player]'))};
+   });
    assert(box&&box.y>25&&box.y<height*.56&&box.x>width*.2&&box.x<width*.7);
    if(mode==='webgl'){
-    const player=await scene.locator('[data-actor=player]').boundingBox();
-    assert(player&&box.y+box.height<=player.y+3,'bubble sits above the hero label');
+    assert(player&&box.y+box.height<=player.y+3,'bubble sits above the hero label: '+JSON.stringify({box,player}));
    }
    if(!checkGesture)await page.screenshot({path:join(output,'island-gather-'+mode+'.png')});
    if(shouldMove)await page.waitForFunction(()=>window.islandFieldMotions.some(Number));
