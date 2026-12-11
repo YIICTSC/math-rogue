@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 8
+          fetch-depth: 10
           persist-credentials: false
           sparse-checkout: |
             src
@@ -49,10 +49,21 @@ jobs:
           PY
             git diff --check
             test "$(git diff --numstat | cut -f1,2)" = "$(printf '1\t1')"
-            git diff --stat
           else
             git diff --quiet
           fi
+          # Shared instrumentation in both arms: log caught canvas setup failure before fallback.
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("src/mini-games/gakuro-island/IslandScene.tsx")
+          src = p.read_text()
+          before = "    catch{\n      host.current.replaceChildren();labels.current.replaceChildren();setFallback(true);"
+          after = "    catch(error){\n      console.warn('MAIL_WEBGL_INIT_CAUGHT',error?.stack??String(error));\n      host.current.replaceChildren();labels.current.replaceChildren();setFallback(true);"
+          assert src.count(before) == 1
+          p.write_text(src.replace(before, after, 1))
+          PY
+          git diff --check
+          git diff --stat
           node --check scripts/island-mail-backdrop-ab-qa.mjs
       - uses: pnpm/action-setup@v4
         with:
