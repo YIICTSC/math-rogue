@@ -20,7 +20,7 @@ try{
  await vite.listen();
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  const low=process.env.ISLAND_LOW_QUALITY==='1';
- const page=await browser.newPage({viewport:low||!process.env.QA_OUTPUT?{width:420,height:860}:{width:1280,height:810},hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
+ const page=await browser.newPage({viewport:low||!process.env.QA_OUTPUT||process.env.ISLAND_MAIL_COMPACT==='1'?{width:420,height:860}:{width:1280,height:810},hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
  await page.addInitScript(low=>localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal'),low);
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(40000);
@@ -126,6 +126,12 @@ try{
  assert.deepEqual(recipients,expectedRecipients,'Every island resident appears exactly once in the mailbox');
  assert.equal(await mailbox.locator('[data-mail-template]').count(),3);
  await snap('actual-island-postbox.png');
+ const exitIsland=async()=>{
+  await button('閉じる').tap();
+  await mailbox.waitFor({state:'detached'});
+  await button('島のタイトルへ').tap();
+  await page.getByRole('button',{name:/つづきから/}).waitFor();
+ };
  const recipient=low?'akane':'komugi';
  const selectRecipient=()=>mailbox.locator('[data-mail-resident='+recipient+']').tap();
  await selectRecipient();await mailbox.locator('[data-mail-template=islandNews]').tap();
@@ -135,8 +141,7 @@ try{
  assert.equal(await energy(),sent-1);
  assert.equal(await mailbox.locator('[data-mail-send]').isDisabled(),true);
  assert.equal(await mailbox.locator('[data-mail-open]').count(),0);
- await button('閉じる').tap();
- await button('島のタイトルへ').click();
+ await exitIsland();
  await date(lastOffset+1);
  await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();
  await entry.tap();await selectRecipient();
@@ -146,7 +151,7 @@ try{
  await mailbox.locator('[data-mail-status=read] [data-mail-reply]').waitFor();
  assert.equal(await energy(),sent-1);
  await snap('postal-reply-phone.png');
- await button('閉じる').tap();await button('島のタイトルへ').click();
+ await exitIsland();
  await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();
  await entry.tap();await selectRecipient();await mailbox.locator('[data-mail-status=read]').waitFor();
  assert.equal(await mailbox.locator('[data-mail-status=unread]').count(),0);
