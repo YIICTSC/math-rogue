@@ -11,4 +11,4 @@
 
 - 配布されているHEXは実行プログラム、FXのBINは外付けデータ（作品によって別途初期セーブBIN）で、単体のFXデータをゲームとして実行できない。シミュレータでは、HEXと対応する各BINを組で使う。
 - Cart Builderが生成するカート全体のBINは別形式。単体FXデータBINや作成元の .arduboy ZIP と混同しない。カタログ本体には、ゲームROM・BIN・PNG・文章のコピーを入れていない。各作品は作者ごとの条件に従う。外部ファイルは選んだときに、元の公開Cart BuilderアセットURLだけを使う。
-- 代表のPrince of Arabia FXの公開HEX、FXデータBIN、元サイトがリンクしたパッケージを一次ページで照合。外部Originを付けたHTTPSのFXデータBIN HEADは200かつCORS許可。すべての作品の操作や再配布許可を確認したという意味ではない。
+- 代表のHopperのHEXと、Prince of Arabia FXのHEX・データBIN・セーブBINで、外部Origin付きHTTPS HEAD 200・CORS許可を確認。元サイトのPrince of Arabia .fx.zipリンクは404だったためカタログに含めていない。全作品の外部ファイル取得・プレイ・再配布の許可を確認したという意味ではない。
