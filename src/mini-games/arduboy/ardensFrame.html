@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-b3JiaXQtYXJkdWJveS1wbGF5ZXI=' 'wasm-unsafe-eval' blob:; connect-src https://raw.githubusercontent.com/tiberiusbrown/Ardens/8c9613852ce503f6ddcc181a3c9f777faf275268/; style-src 'unsafe-inline'; img-src data: blob:; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Ardens player</title><style>
+html,body{width:100%;height:100%;margin:0;background:#0d1718;color:#e5f5dd;overflow:hidden}
+#screen{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0;image-rendering:pixelated;touch-action:none}
+</style></head><body><canvas id="screen" tabindex="0" aria-label="Arduboy display"></canvas>
+<script nonce="b3JiaXQtYXJkdWJveS1wbGF5ZXI=">
+'use strict';
+const prefix='https://raw.githubusercontent.com/tiberiusbrown/Ardens/8c9613852ce503f6ddcc181a3c9f777faf275268/';
+const jsHash='gNUsx9n2cnCpw1LbW+YsIvuDbKBqLsoZoRCLHbln8jRXxeZVJsCYyax3abJ4HhF4';
+const wasmHash='BJPCVhq6jlgAISwpwPVTUFLXVxu5yvFW2jzPBaOyA+qgEWNVnh4zUxpyslpumk9a';
+const max=16*1024*1024;
+const codes={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,KeyA:65,KeyB:66,F8:119};
+const running=new Set();
+const canvas=document.getElementById('screen');
+let port, loaded=false;
+function status(type,message) {port?.postMessage({type,message});}
+async function pinned(file,hash,size) {
+ const response=await fetch(prefix+file,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',integrity:'sha384-'+hash,signal:AbortSignal.timeout(20000)});
+ if(!response.ok)throw Error('engine unavailable');
+ const bytes=await response.arrayBuffer();
+ if(bytes.byteLength!==size)throw Error('engine size mismatch');
+ return bytes;
+}
+function press(code,down) {
+ if(!Object.hasOwn(codes,code)||typeof down!=='boolean')return;
+ if(down===running.has(code))return;
+ const key=code.startsWith('Key')?code[3].toLowerCase():code;
+ const event=new KeyboardEvent(down?'keydown':'keyup',{code,key,bubbles:true,cancelable:true,repeat:false});
+ Object.defineProperties(event,{keyCode:{value:codes[code]},which:{value:codes[code]}});
+ if(down)running.add(code);else running.delete(code);
+ canvas.dispatchEvent(event);
+}
+function releaseAll(){for(const code of [...running])press(code,false);}
+window.addEventListener('blur',releaseAll);
+canvas.addEventListener('pointerdown',()=>canvas.focus());
+canvas.addEventListener('contextmenu',event=>event.preventDefault());
+function load(files){
+ if(loaded||!Array.isArray(files)||!files.length||files.length>3||files.some(x=>
+  !x||!['file','save'].includes(x.param)||!['game.hex','game.arduboy','cart.bin','fx.bin','save.bin'].includes(x.name)||
+  !(x.bytes instanceof ArrayBuffer)||!x.bytes.byteLength||x.bytes.byteLength>max+(x.name==='game.arduboy'?1024*1024:0)
+ )||files.reduce((sum,x)=>sum+x.bytes.byteLength,0)>max+1024*1024)throw Error('invalid files');
+ loaded=true;
+ for(const x of files){
+  const data=new Uint8Array(x.bytes), ptr=Module._malloc(data.length);
+  if(!ptr)throw Error('memory unavailable');
+  try{
+   Module.HEAPU8.set(data,ptr);
+   const ok=Module.ccall('load_file','number',['string','string','number','number'],[x.param,x.name,ptr,data.length]);
+   if(ok===0)throw Error('unsupported game data');
+  }finally{Module._free(ptr);}
+ }
+ canvas.focus();
+ status('playing');
+}
+async function boot(){
+ try{
+  const [js,wasm]=await Promise.all([pinned('ArdensPlayer.js',jsHash,167628),pinned('ArdensPlayer.wasm',wasmHash,1174751)]);
+  window.Module={canvas,wasmBinary:new Uint8Array(wasm),
+   onRuntimeInitialized:()=>setTimeout(()=>status('ready'),0),
+   onAbort:()=>status('error','engine')};
+  const url=URL.createObjectURL(new Blob([js],{type:'text/javascript'}));
+  const script=document.createElement('script');script.src=url;
+  script.onload=()=>URL.revokeObjectURL(url);
+  script.onerror=()=>{URL.revokeObjectURL(url);status('error','engine');};
+  document.body.append(script);
+ }catch{status('error','engine');}
+}
+function connect(e){
+ if(e.source!==parent||e.data!=='learning-rogue-ardens-v1'||e.ports.length!==1||port)return;
+ window.removeEventListener('message',connect);
+ port=e.ports[0];
+ port.onmessage=({data})=>{
+  try{
+   if(data?.type==='load')load(data.files);
+   else if(data?.type==='input'&&loaded)press(data.code,data.down);
+   else if(data?.type==='release')releaseAll();
+  }catch{status('error','file');}
+ };
+ boot();
+}
+window.addEventListener('message',connect);
+</script></body></html>

@@ -9,6 +9,7 @@ const ReChronicle = deferredScreen(() => import('../mini-games/re-chronicle/ReCh
 const GakuroGear = deferredScreen(() => import('../mini-games/gakurogear/VrTitle'));
 const FlightSchool = deferredScreen(() => import('../mini-games/flight-school/FlightSchool'));
 const GakuroFantasia = deferredScreen(() => import('../mini-games/gakuro-fantasia/GakuroFantasia'));
+const ArduboySimulator = deferredScreen(() => import('../mini-games/arduboy/ArduboySimulator'));
 const GakuroIsland = deferredScreen(() => import('../mini-games/gakuro-island/GakuroIsland'));
 const KotobaLife = deferredScreen(() => import('../mini-games/kotoba-life/KotobaLife'));
 const PokerGameScreen = deferredScreen(() => import('./PokerGameScreen'));
@@ -114,6 +115,9 @@ const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinis
             <p>{en?'This prototype is only available in debug mode.':hi?'この しさくばんは デバッグモードだけで あそべます。':'この試作版はデバッグモードでのみ起動できます。'}</p>
             <button type="button" onClick={onBack}>{en?'Back to mini-games':hi?'ミニゲームに もどる':'ミニゲームに戻る'}</button>
         </section>;
+    }
+    if (screen === GameScreen.MINI_GAME_ARDUBOY) {
+        return <React.Suspense fallback={null}><ArduboySimulator onBack={onBack} languageMode={languageMode ?? 'JAPANESE'} /></React.Suspense>;
     }
     if (isFantasia) {
         return <React.Suspense fallback={null}><GakuroFantasia onBack={onBack} languageMode={languageMode ?? 'JAPANESE'} /></React.Suspense>;

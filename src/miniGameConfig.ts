@@ -73,7 +73,21 @@ export const RE_CHRONICLE_DEBUG_GAME: MiniGameConfig = {
   clearAction: clearChronicleSave,
 };
 
-export const DEBUG_MINI_GAMES = [FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME];
+export const ARDUBOY_DEBUG_GAME: MiniGameConfig = {
+  id: 'ARDUBOY',
+  name: 'Arduboy シミュレータ',
+  titleLines: ['Arduboy', 'シミュレータ'],
+  description: 'Arduboy FXのカートと手元のファイルで遊べる8ビットのゲーム機。',
+  screen: GameScreen.MINI_GAME_ARDUBOY,
+  threshold: 0,
+  typeLabel: 'DEBUG · 8-BIT',
+  typeColor: 'bg-emerald-950',
+  glowColor: 'rgba(156,205,135,0.48)',
+  icon: Grid3X3,
+  clearAction: () => {},
+};
+
+export const DEBUG_MINI_GAMES = [ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME];
 
 export function isDebugMiniGameScreen(screen: GameScreen): boolean {
   return DEBUG_MINI_GAMES.some(game => game.screen === screen);
