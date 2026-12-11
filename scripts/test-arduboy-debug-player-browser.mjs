@@ -120,19 +120,24 @@ try{
  await showMenu(m,debug.href);await entry(m).tap();
  await m.locator('[data-arduboy-input]').setInputFiles({name:download.suggestedFilename(),mimeType:'application/octet-stream',buffer:bin});
  await state(m,'playing').waitFor({timeout:45000});
- const control=m.locator('[data-arduboy-key="KeyA"]');
- await control.scrollIntoViewIfNeeded();const box=await control.boundingBox();assert(box&&box.width>=44&&box.height>=44);
  await m.waitForTimeout(800);
- await actualFrame(m,'arduboy-phone-cart-lcd.png');
- await control.scrollIntoViewIfNeeded();const point=await control.boundingBox();assert(point);
- // Use real touch down/up with a hold long enough to cross emulated frames.
  const cdp=await mobile.context.newCDPSession(m);
- const x=point.x+point.width/2,y=point.y+point.height/2;
- await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
- await m.waitForTimeout(320);
- await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
- await m.waitForTimeout(450);
- await actualFrame(m,'arduboy-phone-cart-touch-lcd.png');
+ async function touchKey(key){
+  const control=m.locator('[data-arduboy-key="'+key+'"]');
+  await control.scrollIntoViewIfNeeded();const point=await control.boundingBox();assert(point&&point.width>=44&&point.height>=44);
+  const x=point.x+point.width/2,y=point.y+point.height/2;
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  await m.waitForTimeout(210);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await m.waitForTimeout(180);
+ }
+ await touchKey('ArrowRight');
+ await touchKey('ArrowDown');
+ const titleFrame=await actualFrame(m,'arduboy-phone-cart-lcd.png');
+ await touchKey('KeyA');
+ await m.waitForTimeout(900);
+ const playFrame=await actualFrame(m,'arduboy-phone-cart-touch-lcd.png');
+ assert(!titleFrame.equals(playFrame),'touch controls must switch from cart title to the game');
  await m.screenshot({path:join(output,'arduboy-phone-cart.png')});
  assert(!mobile.requests.some(u=>/bloggingadeadhorse/.test(u)),'local cart was not uploaded or fetched from the catalog');
  cases.push('downloaded BIN opens locally and renders in mobile with touch controls');

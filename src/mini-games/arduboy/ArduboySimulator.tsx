@@ -5,7 +5,7 @@ import { buildCatalogCart, getCatalogFiles, localArduboyFiles, type PlayerFile }
 import playerShell from './ardensFrame.html?raw';
 import './arduboySimulator.css';
 
-type PlayerJob={id:number;title:string;files:PlayerFile[]};
+type PlayerJob={id:number;title:string;files:PlayerFile[];isCart:boolean};
 type KeyCode='ArrowUp'|'ArrowDown'|'ArrowLeft'|'ArrowRight'|'KeyA'|'KeyB'|'F8';
 const KEY_CODES=new Set<KeyCode>(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyA','KeyB','F8']);
 const alias=(code:string)=>code==='KeyZ'?'KeyA':code==='KeyX'||code==='KeyS'?'KeyB':code;
@@ -57,7 +57,7 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
  },[job]);
  function begin(files:PlayerFile[],title:string){
   releaseAll();channel.current?.close();channel.current=null;
-  setJob({id:++nextJob.current,title,files});setMessage('');setState('starting');
+  setJob({id:++nextJob.current,title,files,isCart:files[0]?.name==='cart.bin'});setMessage('');setState('starting');
  }
  function connectFrame(){
   if(!job||!frame.current?.contentWindow)return;
@@ -182,7 +182,7 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
      {job&&<iframe key={job.id} ref={frame} srcDoc={playerShell} sandbox="allow-scripts" referrerPolicy="no-referrer" title={t('Arduboy 実機画面','Arduboy game display')} onLoad={connectFrame}/>}
      {state!=='playing'&&<div className="arduboy-display-label" aria-hidden="true">{state==='fetching'||state==='starting'?'LOADING…':state==='error'?'CHECK FILE':'ARDUBOY READY'}</div>}
     </div>
-    <p className="arduboy-hint" role="status">{error||(state==='playing'?(job?.title??''):state==='starting'||state==='fetching'?t('読み込み中…','Loading…'):
+    <p className="arduboy-hint" role="status">{error||(state==='playing'?(job?.isCart?t('→ でカテゴリ、↓ でゲームを選び、A で始めます。','Press → for the category, ↓ for a game, then A to play.'):(job?.title??'')):state==='starting'||state==='fetching'?t('読み込み中…','Loading…'):
      t('フラッシュカート .bin、.arduboy、または .hex ＋ FX用 .bin を開けます。','Open a flashcart .bin, .arduboy, or .hex with FX .bin files.'))}</p>
     <div className="arduboy-controls-row"><div className="arduboy-dpad">
       {control('ArrowUp',t('上','Up'),'▲')}{control('ArrowLeft',t('左','Left'),'◀')}{control('ArrowDown',t('下','Down'),'▼')}{control('ArrowRight',t('右','Right'),'▶')}
