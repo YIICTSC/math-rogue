@@ -1,0 +1,59 @@
+name: Island Phase 8 candidate verification
+on:
+  push:
+    branches: [codex/island-phase8-usability-ci]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 27
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [logic, museum, fitting]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: ${{ runner.temp }}/island-proof
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 74e7711038a7ca16d60852ae64b4b74cfb740aee
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - run: test "$(git rev-parse HEAD)" = "74e7711038a7ca16d60852ae64b4b74cfb740aee"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite == 'logic'
+        run: |
+          pnpm run typecheck
+          node scripts/test-gakuro-island-resident-voice.mjs
+          node scripts/test-gakuro-island-field-work-motion.mjs
+          node scripts/test-island-museum-fish-batches.mjs
+          node scripts/test-island-museum-insect-batches.mjs
+          node scripts/test-island-museum-sea-batches.mjs
+      - if: matrix.suite != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.suite == 'museum'
+        run: node scripts/test-gakuro-island-museum-observation-browser.mjs
+      - if: matrix.suite == 'fitting'
+        run: node scripts/test-gakuro-island-garment-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.suite != 'logic'
+        with:
+          name: island-usability-${{ matrix.suite }}
+          path: ${{ env.QA_OUTPUT }}
+          if-no-files-found: ignore
