@@ -4,6 +4,7 @@ import { ARDUBOY_CATALOG, ARDUBOY_CART_BUILDER_URL, type ArduboyCatalogGame } fr
 import { buildCatalogCart, getCatalogFiles, localArduboyFiles, type PlayerFile } from './arduboyFiles';
 import playerShell from './ardensFrame.html?raw';
 import './arduboySimulator.css';
+import './arduboyDevice.css';
 
 type PlayerJob={id:number;title:string;files:PlayerFile[];isCart:boolean};
 type KeyCode='ArrowUp'|'ArrowDown'|'ArrowLeft'|'ArrowRight'|'KeyA'|'KeyB'|'F8';
@@ -167,7 +168,7 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
     </ol>
     <a href={ARDUBOY_CART_BUILDER_URL} target="_blank" rel="noreferrer noopener">Cart Builder ↗</a>
    </aside>
-   <section className="arduboy-player" aria-label={t('シミュレータ本体','Simulator')}>
+   <section className="arduboy-player arduboy-device" aria-label={t('シミュレータ本体','Simulator')}>
     <div className="arduboy-panel-head"><div><div className="arduboy-kicker">{selected.isFx?'ARDUBOY FX':'ARDUBOY'} / {t('選択中','SELECTED')}</div>
       <h2>{selected.title}</h2></div>
      {selected.sourceUrl&&<a href={selected.sourceUrl} target="_blank" rel="noreferrer noopener">{t('作品の出典 ↗','Source ↗')}</a>}
@@ -179,15 +180,17 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
      {busy&&pending.current&&<button type="button" onClick={cancelFetch}>{t('中止','Cancel')}</button>}
      <input ref={input} type="file" accept=".bin,.hex,.arduboy" multiple hidden onChange={e=>void openFiles(e)} data-arduboy-input/>
     </div>
+    <div className="arduboy-console">
     <div className="arduboy-display" data-arduboy-state={state}>
      {job&&<iframe key={job.id} ref={frame} srcDoc={playerShell} sandbox="allow-scripts" referrerPolicy="no-referrer" title={t('Arduboy 実機画面','Arduboy game display')} onLoad={connectFrame}/>}
      {state!=='playing'&&<div className="arduboy-display-label" aria-hidden="true">{state==='fetching'||state==='starting'?'LOADING…':state==='error'?'CHECK FILE':'ARDUBOY READY'}</div>}
     </div>
-    <p className="arduboy-hint" role="status">{error||(state==='playing'?(job?.isCart?t('→ でカテゴリ、↓ でゲームを選び、A で始めます。','Press → for the category, ↓ for a game, then A to play.'):(job?.title??'')):state==='starting'||state==='fetching'?t('読み込み中…','Loading…'):
-     t('フラッシュカート .bin、.arduboy、または .hex ＋ FX用 .bin を開けます。','Open a flashcart .bin, .arduboy, or .hex with FX .bin files.'))}</p>
     {!nativeTouch&&<div className="arduboy-controls-row"><div className="arduboy-dpad">
       {control('ArrowUp',t('上','Up'),'▲')}{control('ArrowLeft',t('左','Left'),'◀')}{control('ArrowDown',t('下','Down'),'▼')}{control('ArrowRight',t('右','Right'),'▶')}
      </div><div className="arduboy-ab">{control('KeyB','B','B')}{control('KeyA','A','A')}</div></div>}
+    </div>
+    <p className="arduboy-hint" role="status">{error||(state==='playing'?(job?.isCart?t('→ でカテゴリ、↓ でゲームを選び、A で始めます。','Press → for the category, ↓ for a game, then A to play.'):(job?.title??'')):state==='starting'||state==='fetching'?t('読み込み中…','Loading…'):
+     t('フラッシュカート .bin、.arduboy、または .hex ＋ FX用 .bin を開けます。','Open a flashcart .bin, .arduboy, or .hex with FX .bin files.'))}</p>
     <div className="arduboy-footer"><span>{nativeTouch?t('画面の下にある十字キー・A/Bで操作','Use the directions and A/B under the display'):t('方向キー ＋ A/Z・B/X','Arrows + A/Z and B/X')} · <a href="https://github.com/tiberiusbrown/Ardens" target="_blank" rel="noreferrer noopener">Ardens (MIT)</a></span>
      <button type="button" disabled={state!=='playing'} onClick={()=>{sendKey('F8',true);window.setTimeout(()=>sendKey('F8',false),90);}}>{t('リセット','Reset')}</button>
     </div>
