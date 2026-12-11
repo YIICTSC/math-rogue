@@ -40,13 +40,13 @@ export default function TitleStoreBanner({ languageMode }: { languageMode: Langu
     const tagline = message('時間制限なしで遊べる', 'Play without time limits', 'じかんせいげんなしで あそべる');
     const title = message('学習ローグ', 'Learning Rogue', 'がくしゅうローグ');
     const choose = message('ストアを選ぶ', 'Choose a store', 'ストアを えらぶ');
-    const links = (inDialog = false) => (Object.keys(TITLE_STORE_LINKS) as StorePlatform[]).map(platform => {
+    const links = () => (Object.keys(TITLE_STORE_LINKS) as StorePlatform[]).map(platform => {
         const store = TITLE_STORE_LINKS[platform];
         const label = message(`${store.name}で見る`, `View on ${store.name}`, `${store.name}で みる`);
         return <a key={platform} href={store.href} target="_blank" rel="noopener noreferrer"
             className="title-store-promo__link" aria-label={`${label} (${store.device})`}
             data-title-store={platform} data-recommended={platform === kind || undefined}
-            onClick={inDialog ? () => dialog.current?.close() : undefined}>
+            onClick={() => dialog.current?.close()}>
             <span>{store.name}</span>
         </a>;
     });
@@ -59,13 +59,17 @@ export default function TitleStoreBanner({ languageMode }: { languageMode: Langu
                     <img className="title-store-promo__image block h-auto w-full object-cover" src={assetUrl('banners/learning-rogue-store-banner.webp')}
                         width={2164} height={727} alt={`${title} · ${tagline}`} draggable={false} decoding="async" onError={() => setImageError(true)} />
                 )}
-                <div className="title-store-promo__links">{links()}</div>
-                <button type="button" className="title-store-promo__choose" aria-label={choose} aria-haspopup="dialog"
-                    onClick={() => dialog.current?.showModal()} />
+                {kind ? (
+                    <a className="title-store-promo__open" href={TITLE_STORE_LINKS[kind].href} target="_blank" rel="noopener noreferrer"
+                        data-title-store={kind} aria-label={message(`${TITLE_STORE_LINKS[kind].name}で見る`, `View on ${TITLE_STORE_LINKS[kind].name}`, `${TITLE_STORE_LINKS[kind].name}で みる`)} />
+                ) : (
+                    <button type="button" className="title-store-promo__open" aria-label={choose} aria-haspopup="dialog"
+                        onClick={() => dialog.current?.showModal()} />
+                )}
             </div>
             <dialog ref={dialog} className="title-store-promo__dialog" aria-labelledby={headingId}>
                 <h2 id={headingId}>{choose}</h2>
-                <div className="title-store-promo__choices">{links(true)}</div>
+                <div className="title-store-promo__choices">{links()}</div>
                 <button type="button" onClick={() => dialog.current?.close()}>{message('閉じる', 'Close', 'とじる')}</button>
             </dialog>
         </section>
