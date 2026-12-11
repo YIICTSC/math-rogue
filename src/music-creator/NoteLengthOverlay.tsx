@@ -1,10 +1,11 @@
 import type {CSSProperties, PointerEvent} from 'react';
+import {locateMeterStep,type MeterTimeline} from './meter';
 import {MAX_NOTE_LENGTH,MIN_NOTE_LENGTH,type Note} from './project';
 export type LengthGesture={pointerId:number;note:Note;x:number;stepWidth:number;layout:string};
 export const lengthNoteKey=(n:Note)=>n.step+':'+n.pitch;
 type Props={
   windowStart:number;count:number;layout:'full'|'half';notes:Note[];
-  rowByPitch:Map<number,number>;labelsByPitch:Map<number,string>;totalSteps:number;
+  rowByPitch:Map<number,number>;labelsByPitch:Map<number,string>;totalSteps:number;timing:MeterTimeline;
   draft:{key:string;length:number;layout:string}|null;locked:boolean;L:(ja:string,en:string,hi:string)=>string;
   onDown:(e:PointerEvent<HTMLSpanElement>,n:Note,layout:string)=>void;
   onMove:(e:PointerEvent<HTMLSpanElement>)=>void;
@@ -12,7 +13,7 @@ type Props={
   onCommit:(n:Note,length:number)=>void;
 };
 
-export default function NoteLengthOverlay({windowStart,count,layout,notes,rowByPitch,labelsByPitch,totalSteps,draft,locked,L,onDown,onMove,onEnd,onCommit}:Props) {
+export default function NoteLengthOverlay({windowStart,count,layout,notes,rowByPitch,labelsByPitch,totalSteps,timing,draft,locked,L,onDown,onMove,onEnd,onCommit}:Props) {
   return notes.map(note=>{
     const row=rowByPitch.get(note.pitch);
     if(row===undefined)return null;
@@ -25,7 +26,8 @@ export default function NoteLengthOverlay({windowStart,count,layout,notes,rowByP
     const span=Math.ceil(end)-start;
     const style={gridRow:`${row+2} / span 1`,gridColumn:`${start+2} / span ${span}`,'--ms-note-fill':(end-start)/span} as CSSProperties;
     const max=Math.min(MAX_NOTE_LENGTH,totalSteps-note.step);
-    const name=`${labelsByPitch.get(note.pitch)} ${Math.floor(note.step/16)+1}:${note.step%16+1}`;
+    const at=locateMeterStep(timing,note.step);
+    const name=`${labelsByPitch.get(note.pitch)} ${(at?.bar??0)+1}:${(at?.stepInBar??0)+1}`;
     return <div key={key} className="ms-note-block" data-length-layout={layout} data-note-key={key} data-note-length={length} data-resizing={resizing||undefined} style={style}>
       <i aria-hidden="true"/>
       {(resizing||note.step+length<=windowStart+count)&&<span className="ms-note-end" role="slider" tabIndex={locked?-1:0}

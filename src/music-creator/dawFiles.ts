@@ -3,6 +3,7 @@ import {recordedInstrumentProgram} from './recordedInstrumentSettings';
 import {drumMidiNote} from './recordedDrums';
 import {isDrumInstrument,instrumentFamily,instrumentRootMidi} from './instrumentVoices';
 import {audibleTracks, stepSeconds, MAX_BARS, type MusicProject, type Track} from './project';
+import {buildMeterTimeline} from './meter';
 
 const PPQ=480, TICKS_PER_STEP=PPQ/4;
 const safe=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
@@ -18,7 +19,8 @@ const chunk=(id:string,bytes:number[])=>[...str(id),...uint(bytes.length),...byt
 
 const programs={keys:0,mallets:11,strings:25,bass:33,winds:73,synth:81,drums:0,recording:0} as const;
 export function hasMidiMaterial(project:MusicProject){
-  return audibleTracks(project.tracks).some(t=>t.instrument!=='recording'&&t.notes.some(n=>n.step>=0&&n.step<project.bars*16));
+  const {totalSteps}=buildMeterTimeline(project);
+  return audibleTracks(project.tracks).some(t=>t.instrument!=='recording'&&t.notes.some(n=>Number.isInteger(n.step)&&n.step>=0&&n.step<totalSteps));
 }
 function noteNumber(track:Track,pitch:number,octave:number){
   if(isDrumInstrument(track.instrument))return drumMidiNote(track.instrument,pitch);
@@ -26,11 +28,24 @@ function noteNumber(track:Track,pitch:number,octave:number){
   return PITCH_SEMITONES[pitch]===undefined ? undefined : safe(base+PITCH_SEMITONES[pitch]+12*octave,0,127);
 }
 export function exportMidiData(project:MusicProject) {
-  const valid=audibleTracks(project.tracks).filter(t=>t.instrument!=='recording'&&t.notes.some(n=>n.step>=0&&n.step<project.bars*16));
+  const timeline=buildMeterTimeline(project);
+  const {totalSteps}=timeline;
+  const valid=audibleTracks(project.tracks).filter(t=>t.instrument!=='recording'&&t.notes.some(n=>Number.isInteger(n.step)&&n.step>=0&&n.step<totalSteps));
   const tempo=Math.round(60_000_000/safe(project.bpm,60,180));
   const songName=str(project.name.slice(0,80));
-  const parts=[chunk('MTrk',[0,255,3,...vlq(songName.length),...songName,
-    0,255,81,3,(tempo>>16)&255,(tempo>>8)&255,tempo&255,0,255,88,4,4,2,24,8,0,255,47,0])];
+  const conductor=[0,255,3,...vlq(songName.length),...songName,
+    0,255,81,3,(tempo>>16)&255,(tempo>>8)&255,tempo&255];
+  let lastMeterTick=0,previousNumerator=0,previousDenominator=0;
+  for(const {meter,startStep} of timeline.bars){
+    if(meter.numerator===previousNumerator&&meter.denominator===previousDenominator)continue;
+    const tick=startStep*TICKS_PER_STEP;
+    // SMF: nn, log2(dd), 24 clocks/quarter scaled to one denominator beat,
+    // and 8 notated 32nds in a MIDI quarter. Absolute note ticks stay fixed.
+    conductor.push(...vlq(tick-lastMeterTick),255,88,4,meter.numerator,Math.log2(meter.denominator),96/meter.denominator,8);
+    lastMeterTick=tick;previousNumerator=meter.numerator;previousDenominator=meter.denominator;
+  }
+  conductor.push(0,255,47,0);
+  const parts=[chunk('MTrk',conductor)];
   let next=0;
   for(const t of valid){
     const isDrums=isDrumInstrument(t.instrument);
@@ -40,11 +55,11 @@ export function exportMidiData(project:MusicProject) {
     const events:{tick:number;order:number;message:number[]}[]=[];
     const periods=new Map<number,{start:number;end:number;velocity:number}[]>();
     for(const note of t.notes){
-      if(!Number.isInteger(note.step)||note.step<0||note.step>=project.bars*16)continue;
+      if(!Number.isInteger(note.step)||note.step<0||note.step>=totalSteps)continue;
       const pitch=noteNumber(t,note.pitch,note.octave??0);
       if(pitch===undefined)continue;
       const velocity=safe(Math.round((note.velocity??1)*100),1,127);
-      const end=Math.min(project.bars*16,note.step+(isDrums?1:quantizeNoteLength(note.length??1)));
+      const end=Math.min(totalSteps,note.step+(isDrums?1:quantizeNoteLength(note.length??1)));
       const spans=periods.get(pitch)??[];
       spans.push({start:note.step,end,velocity});periods.set(pitch,spans);
     }
@@ -85,7 +100,19 @@ export async function inspectAudioFile(file:File,context:BaseAudioContext):Promi
     return buffer.duration>AUDIO_IMPORT_MAX_SECONDS+.01?{error:'duration'}:{duration};
   } catch { return {error:'invalid'}; }
 }
-export function barsForImportedAudio(bpm:number,startBar:number,duration:number) {
-  const bars=startBar+Math.ceil(duration/(16*stepSeconds(bpm)));
-  return bars<=MAX_BARS?bars:null;
+export function barsForImportedAudio(projectOrBpm:MusicProject|number,startBar:number,duration:number) {
+  if(!Number.isInteger(startBar)||startBar<0||startBar>=MAX_BARS||!Number.isFinite(duration)||duration<=0)return null;
+  const bpm=typeof projectOrBpm==='number'?projectOrBpm:projectOrBpm.bpm;
+  if(!Number.isFinite(bpm)||bpm<=0)return null;
+  const step=stepSeconds(bpm);
+  // Numeric callers retain the old 4/4 path; UI callers pass the project so
+  // the fit uses its selected meter and any existing per-bar changes.
+  if(typeof projectOrBpm==='number'){
+    const bars=startBar+Math.ceil(duration/(16*step));
+    return bars<=MAX_BARS?bars:null;
+  }
+  const timeline=buildMeterTimeline({...projectOrBpm,bars:MAX_BARS});
+  const start=timeline.bars[startBar].startStep, end=start+duration/step;
+  const fitting=timeline.bars.find(bar=>bar.index>=startBar&&bar.endStep>=end-1e-9);
+  return fitting?fitting.index+1:null;
 }

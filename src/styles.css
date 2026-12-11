@@ -19906,3 +19906,33 @@ textarea {
   overflow: visible;
   text-overflow: clip;
 }
+
+/* First launch: center the one main action at each aspect ratio. */
+.start-menu-root[data-first-adventure-title] .start-menu-content {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 12px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.start-menu-root[data-first-adventure-title] .start-menu-title,
+.start-menu-root[data-first-adventure-title] .start-menu-button-panel {
+  position: relative;
+  inset: auto;
+  transform: none;
+  margin: 0;
+  width: 100%;
+  flex: 0 0 auto;
+}
+.start-menu-root[data-first-adventure-title] .start-menu-button-panel {
+  max-width: 320px;
+  overflow: visible;
+}
+.start-menu-root[data-first-adventure-title] .start-menu-actions button[data-first-adventure-action] {
+  min-height: 52px;
+  font-size: 1.15rem;
+}

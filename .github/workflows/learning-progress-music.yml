@@ -48,6 +48,9 @@ jobs:
           pnpm run test:secret-mission
           node scripts/test-learning-progress.mjs
           node scripts/test-music-creator.mjs
+          node scripts/test-music-creator-editor-scale.mjs
+          node scripts/test-music-creator-arrangement.mjs
+          node scripts/test-music-creator-meter.mjs
           node scripts/test-studio-history.mjs
       - name: Unit selection and mixing in Chromium
         run: |
@@ -61,6 +64,11 @@ jobs:
           node scripts/test-music-creator-performance-browser.mjs
           node scripts/test-music-creator-editor-zoom-browser.mjs
           node scripts/test-music-creator-daw-browser.mjs
+          node scripts/test-music-creator-arrangement-browser.mjs
+          node scripts/test-music-creator-title-release-browser.mjs
+          node scripts/test-music-creator-mixed-meter-browser.mjs
+          node scripts/test-music-creator-meter-audio-browser.mjs
+          node scripts/test-initial-ranking-grade-browser.mjs
       - run: pnpm run typecheck
       - run: pnpm run server:build
       - run: pnpm run build

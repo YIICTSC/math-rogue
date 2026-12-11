@@ -2071,7 +2071,18 @@ const App: React.FC = () => {
     const studentGradeOptions: readonly string[] = useMemo(() => getStudentGradeOptions(studentGradeMode), [studentGradeMode]);
     const isStudentGradeUnset = !studentProfile.grade?.trim();
     const skipInitialRankingSetup = isLowerElementaryGrade(studentProfile.grade);
-    const [showStudentGradeSurvey, setShowStudentGradeSurvey] = useState<boolean>(() => !storageService.getStudentProfile().grade?.trim());
+    // Existing profiles and progress keep the full title, even without a resumable run.
+    const [firstAdventureTitlePending, setFirstAdventureTitlePending] = useState(() =>
+        !storageService.getStudentProfile().grade?.trim()
+        && !storageService.hasSaveFile()
+        && storageService.getTotalPlayTime() === 0
+        && storageService.getMathCorrectCount() === 0
+        && storageService.getClearCount() === 0
+    );
+    const [firstAdventureGradePending, setFirstAdventureGradePending] = useState(false);
+    const [showStudentGradeSurvey, setShowStudentGradeSurvey] = useState(() =>
+        !firstAdventureTitlePending && !storageService.getStudentProfile().grade?.trim()
+    );
     // 年齢そのものは収集しない。学習集計は管理者発行コードによる明示的な連携で制御する。
     const showAgePrivacySetup = false;
     const [showPrivacyControls, setShowPrivacyControls] = useState(false);
@@ -2093,6 +2104,8 @@ const App: React.FC = () => {
     const [managedAssignmentsRevision, setManagedAssignmentsRevision] = useState(0);
     const [showAssignmentInbox, setShowAssignmentInbox] = useState(false);
     const [currentAssignment, setCurrentAssignment] = useState<AssignmentPayload | null>(() => storageService.getCurrentAssignment());
+    const showFirstAdventureTitle = firstAdventureTitlePending && !hasSave
+        && !isUiPreviewMode && !managementProfile && !currentAssignment && !rpgInviteCode;
     const [assignmentProgressVersion, setAssignmentProgressVersion] = useState(0);
     const [assignmentProgressNotice, setAssignmentProgressNotice] = useState<{
         type: 'UNIT_COMPLETE' | 'ASSIGNMENT_COMPLETE';
@@ -2165,13 +2178,13 @@ const App: React.FC = () => {
     const [showParryTutorial, setShowParryTutorial] = useState(false);
 
     useEffect(() => {
-        if (!isUiPreviewMode && isStudentGradeUnset) {
+        if (!isUiPreviewMode && !showFirstAdventureTitle && isStudentGradeUnset) {
             setShowStudentGradeSurvey(true);
         }
-    }, [isStudentGradeUnset, isUiPreviewMode]);
+    }, [isStudentGradeUnset, isUiPreviewMode, showFirstAdventureTitle]);
 
     useEffect(() => {
-        if (isUiPreviewMode || gameState.screen !== GameScreen.START_MENU) return;
+        if (isUiPreviewMode || showFirstAdventureTitle || gameState.screen !== GameScreen.START_MENU) return;
         if (!showAgePrivacySetup
             && !showStudentGradeSurvey
             && !onlineRankingProfile
@@ -2181,7 +2194,7 @@ const App: React.FC = () => {
             && childSafetyService.canSubmitRanking()) {
             setShowOnlineNameSetup(true);
         }
-    }, [gameState.screen, isUiPreviewMode, onlineNamePromptDismissed, onlineRankingProfile, showAgePrivacySetup, showStudentGradeSurvey, skipInitialRankingSetup]);
+    }, [gameState.screen, isUiPreviewMode, onlineNamePromptDismissed, onlineRankingProfile, showAgePrivacySetup, showStudentGradeSurvey, skipInitialRankingSetup, showFirstAdventureTitle]);
 
     useEffect(() => {
         if (gameState.screen !== GameScreen.START_MENU) {
@@ -7064,6 +7077,7 @@ const App: React.FC = () => {
             setShowTimeLimitModal(true);
             return;
         }
+        if (!rpgOnline) setFirstAdventureTitlePending(false);
         if (rpgOnline && !stateRef.current.rpgOnline) rpgMainStateRef.current = structuredClone(stateRef.current);
         setRpgCodeLabAssignment(codeLabAssignment);
         unlockGameAudio();
@@ -7251,6 +7265,15 @@ const App: React.FC = () => {
             return;
         }
         launchNewAdventure(themeOverride);
+    };
+
+    const startFirstAdventure = () => {
+        if (isStudentGradeUnset && !isDailyLimitReached) {
+            setFirstAdventureGradePending(true);
+            setShowStudentGradeSurvey(true);
+            return;
+        }
+        startGame();
     };
 
     const startLegacySpriteElementaryGame = () => {
@@ -19275,7 +19298,7 @@ const App: React.FC = () => {
         if (!showStudentGradeSurvey || kartInviteOpen || craftInviteOpen) return null;
         return (
             <div data-gamepad-modal data-gamepad-navigation-root data-gamepad-initial-scope="student-grade" className="fixed inset-0 z-[10035] flex items-center justify-center bg-black/85 p-4">
-                <div className="w-full max-w-2xl rounded-2xl border-4 border-cyan-300 bg-slate-950 p-5 text-white shadow-[0_0_40px_rgba(34,211,238,0.32)]">
+                <div className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-2xl border-4 border-cyan-300 bg-slate-950 p-5 text-white shadow-[0_0_40px_rgba(34,211,238,0.32)]">
                     <div className="mb-2 text-center text-xs font-black tracking-[0.3em] text-cyan-300">PROFILE</div>
                     <h2 className="mb-3 text-center text-2xl font-black">{trans("現在の学年を選んでください", studentGradeMode)}</h2>
                     <div className="mb-4 flex justify-center">
@@ -19314,13 +19337,29 @@ const App: React.FC = () => {
                                 data-gamepad-order={studentGradeOptions.indexOf(grade)}
                                 data-gamepad-up-zone="student-grade-language"
                                 data-gamepad-initial-choice={studentGradeOptions.indexOf(grade) === 0 ? true : undefined}
-                                onClick={() => saveStudentGrade(grade)}
+                                onClick={() => {
+                                    saveStudentGrade(grade);
+                                    if (firstAdventureGradePending) {
+                                        setFirstAdventureGradePending(false);
+                                        startGame();
+                                    }
+                                }}
                                 className="rounded-xl border border-cyan-500/50 bg-slate-900 px-3 py-3 text-sm font-black text-cyan-50 hover:bg-cyan-900/70"
                             >
                                 {trans(grade, studentGradeMode)}
                             </button>
                         ))}
                     </div>
+                    {firstAdventureGradePending && (
+                        <button type="button" className="mx-auto mt-3 block rounded-lg px-4 py-2 text-sm font-bold text-cyan-100 hover:bg-slate-800"
+                            onClick={() => {
+                                setFirstAdventureGradePending(false);
+                                setShowStudentGradeSurvey(false);
+                            }}
+                        >
+                            {trans('戻る', studentGradeMode)}
+                        </button>
+                    )}
                 </div>
             </div>
         );
@@ -19614,8 +19653,8 @@ const App: React.FC = () => {
 
                 <QuestionExperience languageMode={languageMode}/>
                 {gameState.screen === GameScreen.START_MENU && (
-                    <div data-gamepad-initial-scope="start-menu" className={`start-menu-root ${recentMiniGame ? 'has-recent-mini-game' : ''} w-full h-full bg-gray-900 flex items-center justify-center relative overflow-hidden ${visualTheme === 'high-school' ? 'start-menu-high-school' : visualTheme === 'magic' ? 'start-menu-magic' : ''}`}>
-                        <div className="points-title-corner"><PointExchangeEntry languageMode={languageMode} disabled={isAssignmentChallengeOnlyLocked || isDailyLimitReached}/><button
+                    <div data-gamepad-initial-scope="start-menu" data-first-adventure-title={showFirstAdventureTitle || undefined} className={`start-menu-root ${!showFirstAdventureTitle && recentMiniGame ? 'has-recent-mini-game' : ''} w-full h-full bg-gray-900 flex items-center justify-center relative overflow-hidden ${visualTheme === 'high-school' ? 'start-menu-high-school' : visualTheme === 'magic' ? 'start-menu-magic' : ''}`}>
+                        {!showFirstAdventureTitle && <div className="points-title-corner"><PointExchangeEntry languageMode={languageMode} disabled={isAssignmentChallengeOnlyLocked || isDailyLimitReached}/><button
                             type="button"
                             onClick={() => setShowCreditsModal(true)}
                             className={`start-menu-credit-button points-title-credit flex items-center gap-1.5 rounded px-3 py-2 text-[11px] font-black tracking-[0.18em] shadow-lg transition-colors focus:outline-none focus:ring-2 ${
@@ -19628,7 +19667,7 @@ const App: React.FC = () => {
                                     aria-label={trans('クレジットロールを開く', languageMode)}
                         >
                             CREDIT
-                        </button></div>
+                        </button></div>}
                         <div
                             className={`absolute inset-0 bg-cover bg-[position:38%_center] md:bg-center transition-all duration-700 ease-out ${visualTheme !== 'elementary' ? 'opacity-0 scale-105 blur-sm' : 'opacity-100 scale-100 blur-0'}`}
                             style={{ backgroundImage: `url(${assetUrl('sprites/learning-rogue-title-background.webp')})` }}
@@ -19853,13 +19892,15 @@ const App: React.FC = () => {
                                 {languageMode === 'ENGLISH' ? 'English' : languageMode === 'HIRAGANA' ? 'ひらがな' : '日本語'}
                             </button>
                             <button
+                                type="button"
+                                aria-label={trans("セッティング", languageMode)}
                                 onClick={() => setShowSettingsModal(true)}
                                 className="flex h-9 w-9 items-center justify-center border-t-2 border-l-2 border-r-4 border-b-4 border-t-slate-200 border-l-slate-200 border-r-slate-700 border-b-slate-700 bg-slate-900/95 text-slate-100 shadow-[0_0_0_1px_rgba(0,0,0,0.45)] transition-all active:translate-x-[2px] active:translate-y-[2px] active:border-r-2 active:border-b-2"
                                 title={trans("セッティング", languageMode)}
                             >
-                                <Settings size={16} />
+                                <Settings size={16} aria-hidden="true" />
                             </button>
-                            {isElectronApp && (
+                            {!showFirstAdventureTitle && isElectronApp && (
                                 <button
                                     onClick={quitApp}
                                     className="flex h-9 w-9 items-center justify-center border-t-2 border-l-2 border-r-4 border-b-4 border-t-red-200 border-l-red-200 border-r-red-800 border-b-red-800 bg-red-950/95 text-red-100 shadow-[0_0_0_1px_rgba(0,0,0,0.45)] transition-all hover:bg-red-900 active:translate-x-[2px] active:translate-y-[2px] active:border-r-2 active:border-b-2"
@@ -19870,7 +19911,7 @@ const App: React.FC = () => {
                             )}
                         </div>
 
-                        <div className="start-menu-playtime absolute bottom-2 left-2 z-9999 text-gray-500 text-[10px] font-mono flex flex-col gap-0.5">
+                        {!showFirstAdventureTitle && <div className="start-menu-playtime absolute bottom-2 left-2 z-9999 text-gray-500 text-[10px] font-mono flex flex-col gap-0.5">
                             <div>TOTAL TIME: {formatTime(totalPlaySeconds)}</div>
                             {PAID_EDITION ? (
                                 <div className="font-bold text-emerald-400">FULL VERSION: UNLIMITED</div>
@@ -19879,10 +19920,10 @@ const App: React.FC = () => {
                                     DAILY: {formatTime(dailyPlaySeconds)} / {formatTime(PLAY_LIMIT_SECONDS)}
                                 </div>
                             )}
-                        </div>
+                        </div>}
 
 
-                        {recentMiniGame && (
+                        {!showFirstAdventureTitle && recentMiniGame && (
                             <button
                                 type="button"
                                 data-recent-mini-game-id={recentMiniGame.id}
@@ -19994,7 +20035,7 @@ const App: React.FC = () => {
                                 </div>
                             )}
 
-                            {isDebugModeActive && isDebugHpOne && (
+                            {!showFirstAdventureTitle && isDebugModeActive && isDebugHpOne && (
                                 <button
                                     type="button"
                                     onClick={disableDebugHpOne}
@@ -20003,7 +20044,7 @@ const App: React.FC = () => {
                                     {trans("(デバッグ: てきHP1 & ぜんかいほう ON)", languageMode)}
                                 </button>
                             )}
-                            {isDebugModeActive && isMiniGameDebugUnlocked && (
+                            {!showFirstAdventureTitle && isDebugModeActive && isMiniGameDebugUnlocked && (
                                 <button
                                     type="button"
                                     onClick={disableMiniGameDebugUnlock}
@@ -20016,6 +20057,7 @@ const App: React.FC = () => {
 
                             <div className="start-menu-button-panel flex w-full flex-col items-center">
                                 <div className="mb-4 flex flex-wrap items-stretch justify-center gap-2">
+                                    {!showFirstAdventureTitle && <>
                                     <button
                                         type="button"
                                         onClick={() => setShowAssignmentInbox(true)}
@@ -20044,7 +20086,8 @@ const App: React.FC = () => {
                                             {trans(isTeacherAssignmentActive ? '課題レター' : '今日の課題', languageMode)}
                                         </button>
                                     )}
-                                    <div className="start-menu-theme-switch inline-flex overflow-hidden border-2 border-slate-500 bg-black/55 shadow-lg">
+                                    </>}
+                                    <div role="group" aria-label={trans('開始する編', languageMode)} className="start-menu-theme-switch inline-flex overflow-hidden border-2 border-slate-500 bg-black/55 shadow-lg">
                                         {([
                                             { id: 'elementary', label: trans('小学生編', languageMode) },
                                             { id: 'high-school', label: trans('高校編', languageMode) },
@@ -20053,6 +20096,7 @@ const App: React.FC = () => {
                                         <button
                                             key={theme.id}
                                             type="button"
+                                            aria-pressed={visualTheme === theme.id}
                                             onClick={() => handleVisualThemeSelect(theme.id)}
                                             className={`px-4 py-2 text-sm font-black transition-colors ${
                                                 visualTheme === theme.id
@@ -20085,13 +20129,15 @@ const App: React.FC = () => {
                                 )}
                                 <button
                                     data-gamepad-initial-choice={!hasSave ? true : undefined}
-                                    onClick={() => startGame()}
+                                    onClick={showFirstAdventureTitle ? startFirstAdventure : () => startGame()}
+                                    data-first-adventure-action={showFirstAdventureTitle || undefined}
                                     disabled={isLoading || isAssignmentChallengeOnlyLocked}
                                     className={`w-full py-2 px-4 text-lg font-bold border-b-4 border-r-4 rounded-none transition-all shadow-lg flex items-center justify-center ${isDailyLimitReached || isAssignmentChallengeOnlyLocked ? 'bg-gray-800 border-gray-700 text-gray-500 grayscale opacity-70 cursor-not-allowed' : 'bg-gray-100 text-black border-gray-500 hover:bg-white hover:border-gray-400 hover:translate-x-[1px] hover:translate-y-[1px] active:border-0 active:translate-y-[4px] active:translate-x-[4px]'}`}
                                 >
                                     {isLoading ? trans("じゅんびちゅう...", languageMode) : trans("冒険を始める", languageMode)}
                                 </button>
 
+                                {!showFirstAdventureTitle && <>
                                 <div className={`grid w-full ${OFFLINE_DISTRIBUTABLE ? 'grid-cols-1 gap-2' : 'start-menu-mode-grid grid-cols-3 gap-2'}`}>
                                     <button
                                         disabled={isAssignmentChallengeOnlyLocked}
@@ -20268,13 +20314,14 @@ const App: React.FC = () => {
                                     <button onClick={() => setShowDebugLog(true)} className="start-menu-version text-white text-[10px] hover:text-white flex items-center justify-center gap-1 transition-opacity">
                                         <Terminal size={10} /> v1.1.1 YUSUKE ISHIGE
                                     </button>
+                                </>}
                                 </div>
 
                             </div>
 
-                            {DISTRIBUTION_PLATFORM === 'web' && <TitleStoreBanner languageMode={languageMode} />}
+                            {!showFirstAdventureTitle && DISTRIBUTION_PLATFORM === 'web' && <TitleStoreBanner languageMode={languageMode} />}
 
-                            {shouldShowCrowdfundingBanner && (
+                            {!showFirstAdventureTitle && shouldShowCrowdfundingBanner && (
                                 <a
                                     href={CROWDFUNDING_BANNER_URL}
                                     target="_blank"

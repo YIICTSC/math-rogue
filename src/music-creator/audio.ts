@@ -3,9 +3,21 @@ import {loadRecordedSample,playRecordedSample,recordedVoice} from './recordedSam
 import {drumPitchCount} from './recordedDrums';
 import {isDrumInstrument,renderBuiltInVoice} from './instrumentVoices';
 import {audibleTracks, stepSeconds, type MusicProject, type Note, type Track} from './project';
+import {buildMeterTimeline} from './meter';
 import {connectRecordingEffects, hasRecordingEffects} from './recordingEffects';
 
 const SAMPLE_RATE = 32000;
+// Stereo PCM alone uses 8 bytes per frame; the render, crop, and WAV can
+// temporarily coexist. Bound both running time and the largest allocation.
+const MAX_OFFLINE_SECONDS=300, MAX_OFFLINE_FRAMES=9_600_000;
+export const maxStudioOfflineRenderSeconds=(sampleRate=SAMPLE_RATE)=>
+  Math.min(MAX_OFFLINE_SECONDS,MAX_OFFLINE_FRAMES/sampleRate);
+export class StudioOfflineRenderLimitError extends Error {
+  constructor(readonly seconds:number,readonly maxSeconds:number){
+    super('Studio offline audio render exceeds its bounded length.');
+    this.name='StudioOfflineRenderLimitError';
+  }
+}
 export function scheduleSequenceNote(ctx: BaseAudioContext, track: Track, out: AudioNode, note: Note, at: number, step: number, end: number) {
   if(isDrumInstrument(track.instrument)&&(!Number.isInteger(note.pitch)||note.pitch<0||note.pitch>=drumPitchCount(track.instrument)))return;
   const recorded=recordedVoice(track.instrument,note.pitch);
@@ -86,14 +98,18 @@ export async function renderProject(project: MusicProject, fromBar = 0, toBar = 
   options: {masterCompression?: boolean; trackMix?: boolean; sampleRate?: number} = {}): Promise<AudioBuffer> {
   const step = stepSeconds(project.bpm);
   const sampleRate = options.sampleRate ?? SAMPLE_RATE;
+  const timeline=buildMeterTimeline(project);
+  const selectedStart=(timeline.bars[fromBar]?.startStep??timeline.totalSteps)*step;
+  const end=(timeline.bars[toBar]?.startStep??timeline.totalSteps)*step;
   const skip = fromBar > 0 && audibleTracks(project.tracks).some(track =>
     track.instrument === 'recording' && track.clips.length > 0 && hasRecordingEffects(track.effects))
-    ? fromBar * 16 * step : 0;
+    ? selectedStart : 0;
   // Render the effects' lead-in before cropping a bar, so echoes and room
   // tails from earlier bars sound the same as they do in the full song.
-  const start = skip ? 0 : fromBar * 16 * step;
-  const end = toBar * 16 * step;
-  const seconds = end - start;
+  const start = skip ? 0 : selectedStart;
+  const seconds = Math.max(0,end-start);
+  const maxSeconds=maxStudioOfflineRenderSeconds(sampleRate);
+  if(seconds>maxSeconds+1e-9)throw new StudioOfflineRenderLimitError(seconds,maxSeconds);
   const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(seconds * sampleRate)), sampleRate);
   await prepareRecordedProject(ctx,{...project,tracks:audibleTracks(project.tracks)});
   let master: AudioNode = ctx.destination;

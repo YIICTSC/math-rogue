@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {AudioWaveform, Bell, Drum, Guitar, Mic, Piano, Radio, VolumeX, Headphones, Plus} from 'lucide-react';
+import {buildMeterTimeline,locateMeterStep} from './meter';
 import {stepSeconds, type Instrument, type MusicProject} from './project';
 
 import TrackQuickMixer, {type MixControl,type TrackMixEdit} from './TrackQuickMixer';
@@ -27,8 +28,16 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
     if(!openMix) return;
     document.getElementById('ms-quick-mix-'+openMix.id)?.scrollIntoView({block:'nearest',inline:'nearest'});
   },[openMix]);
-  const playingBar = Math.min(project.bars-1, Math.floor(playStep / 16));
-  const cursor = Math.max(0, Math.min(project.bars * 16 - 1, playStep < 0 ? bar * 16 : playStep));
+  const timing=React.useMemo(()=>buildMeterTimeline(project),[project.bars,project.meter,project.barMeters]);
+  const percent=(step:number)=>{
+    if(step>=timing.totalSteps)return 100;
+    const at=locateMeterStep(timing,Math.max(0,step));
+    if(!at)return 0;
+    const measure=timing.bars[at.bar];
+    return 100*(at.bar+at.stepInBar/(measure.endStep-measure.startStep))/timing.bars.length;
+  };
+  const playingBar=locateMeterStep(timing,playStep)?.bar??-1;
+  const cursor=Math.max(0,Math.min(timing.totalSteps-1,playStep<0?(timing.bars[bar]?.startStep??0):playStep));
   const bars = Array.from({length: project.bars}, (_, i)=>i);
   useEffect(() => {
     if (playingBar < 0) return;
@@ -40,7 +49,7 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
     if (left < label.getBoundingClientRect().right) scroller.scrollLeft += left - label.getBoundingClientRect().right;
     else if (right > scroller.getBoundingClientRect().right) scroller.scrollLeft += right - scroller.getBoundingClientRect().right;
   }, [playingBar]);
-  const playhead = <span aria-hidden="true" className="ms-playhead" data-live={playStep >= 0} style={{left:`calc(${100*cursor/(project.bars*16)}% + 1px)`}}/>;
+  const playhead = <span aria-hidden="true" className="ms-playhead" data-live={playStep >= 0} style={{left:`calc(${percent(cursor)}% + 1px)`}}/>;
   return <div className="ms-lanes-scroll" role="group" aria-label={L('トラックと小節','Tracks and bars','トラックと しょうせつ')}>
     <div className="ms-ruler ms-lane-row" ref={ruler} style={{'--ms-bars':project.bars} as CSSProperties}>
       <span className="ms-lane-label ms-ruler-label">{L('トラック','Tracks','トラック')}</span>
@@ -54,8 +63,8 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
       const family=instrumentFamily(track.instrument), Icon=instrumentIcons[family];
       const scheduledNotes=new Map<number,typeof track.notes>();
       for(const note of track.notes) {
-        const index=Math.floor(note.step/16);
-        if(index>=project.bars) continue;
+        const index=locateMeterStep(timing,note.step)?.bar;
+        if(index===undefined)continue;
         const notes=scheduledNotes.get(index);
         if(notes) notes.push(note); else scheduledNotes.set(index,[note]);
       }
@@ -76,22 +85,23 @@ export default function StudioTimeline({project, trackId, bar, playStep, working
         <div className="ms-lane-strip">
           <div className="ms-measures ms-lane-cells">
             {bars.map(index=>{
-              const notes=scheduledNotes.get(index);
+              const notes=scheduledNotes.get(index), measure=timing.bars[index];
+              const size=measure.endStep-measure.startStep;
               return <button type="button" className={notes?'ms-note-region':undefined} key={index} disabled={working}
                 aria-label={L(`${track.name} · 小節 ${index+1}`,`${track.name} · bar ${index+1}`,`${track.name} · しょうせつ ${index+1}`)}
                 onClick={()=>chooseTrack(track.id,index)}>
                 {notes ? <span aria-hidden="true" className="ms-mini-notes">{notes.map(note=><i key={note.step+':'+note.pitch}
-                  style={{left:`${(note.step%16)*6}%`,bottom:`${(isDrumInstrument(track.instrument)?note.pitch*10:(PITCH_SEMITONES[note.pitch]??0)*5.83)}%`,width:`${Math.min(24,(note.length??1)*5)}%`}}/>)}</span>
+                  style={{left:`${100*(note.step-measure.startStep)/size}%`,bottom:`${(isDrumInstrument(track.instrument)?note.pitch*10:(PITCH_SEMITONES[note.pitch]??0)*5.83)}%`,width:`${Math.min(24,100*(note.length??1)/size)}%`}}/>)}</span>
                 : track.id===trackId&&index===bar ? <Plus size={12} aria-hidden="true"/>:null}
               </button>;
             })}
           </div>
           {track.clips.map((clip,index)=>{
-            const left=100*clip.start/(project.bars*4), width=100*(clip.trimEnd-clip.trimStart)/(4*stepSeconds(project.bpm)*project.bars*4);
+            const left=percent(clip.start*4), width=percent(clip.start*4+(clip.trimEnd-clip.trimStart)/stepSeconds(project.bpm))-left;
             if (left>=100 || width<=0) return null;
             return <button className="ms-audio-region" type="button" disabled={working} key={clip.id}
               aria-label={L(`${track.name} · テイク ${index+1}`,`${track.name} · take ${index+1}`,`${track.name} · テイク ${index+1}`)}
-              onClick={()=>chooseTrack(track.id,Math.floor(clip.start/4))}
+              onClick={()=>chooseTrack(track.id,locateMeterStep(timing,clip.start*4)?.bar??0)}
               style={{left:`calc(${left}% + 2px)`,width:`max(16px, calc(${Math.min(width,100-left)}% - 4px))`}}>
               <Mic size={12} aria-hidden="true"/><span aria-hidden="true"> {index+1}</span>
             </button>;
