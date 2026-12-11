@@ -503,24 +503,29 @@ try{
    await info.waitFor();
    await currentRoom.getByRole('button',{name:'展示室に戻る',exact:true}).tap();
    await currentRoom.locator('[data-museum-fixtures=glb][data-island-museum-models="1"]').waitFor();
-   const directions=await page.evaluate(async data=>{
-     const {MUSEUM_ENTRY,museumStep,museumDistance}=await import('/src/mini-games/gakuro-island/museumLayout.ts');
-     const {MUSEUM_ROOM_STATIONS}=await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts');
+   const route=await page.evaluate(async data=>{
+     const {MUSEUM_ENTRY,museumStep}=await import('/src/mini-games/gakuro-island/museumLayout.ts');
+     const {MUSEUM_ROOM_STATIONS,museumStationFacesPlayer,museumObservationDistance,museumSideFishBasinReach,isSideFishBasin}=await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts');
      const stations=MUSEUM_ROOM_STATIONS[data.habitat], target=stations.find(s=>s.ids.includes(data.id));
-     const queue=[[MUSEUM_ENTRY,[]]],seen=new Set();
-     for(const [p,history] of queue){
-       if(museumDistance(target,p)<=1.64)return history;
-       if(history.length>=10)continue;
+     if(!target)return null;
+     const side=isSideFishBasin(target);
+     const seen=new Set([MUSEUM_ENTRY.x.toFixed(3)+','+MUSEUM_ENTRY.z.toFixed(3)]),queue=[[MUSEUM_ENTRY,[]]];
+     for(const [p,directions] of queue){
+       const atTarget=side?museumSideFishBasinReach(target,p):museumStationFacesPlayer(target,p)&&museumObservationDistance(target,p)<=1.64;
+       if(atTarget)return {directions,side,id:target.id};
+       if(directions.length>=40)continue;
+       // The south exit intentionally returns to the island; never enter that exit lane in the search.
        for(const [x,z,key] of [[1,0,'ArrowRight'],[0,1,'ArrowDown'],[-1,0,'ArrowLeft'],[0,-1,'ArrowUp']]){
+         if(z>0&&p.z>=5.65&&Math.abs(p.x-MUSEUM_ENTRY.x)<=.52)continue;
          const next=museumStep(p,x,z,stations),coord=next.x.toFixed(3)+','+next.z.toFixed(3);
-         if(!seen.has(coord)){seen.add(coord);queue.push([next,[...history,key]]);}
+         if(!seen.has(coord)){seen.add(coord);queue.push([next,[...directions,key]]);}
        }
      }
      return null;
    },{habitat,id});
-   assert(directions?.length);
-   for(const key of directions)await page.keyboard.press(key);
-   const inspect=currentRoom.getByRole('button',{name:'展示を調べる',exact:true});
+   assert(route,`No walkable observation point for ${habitat}/${id}`);
+   for(const key of route.directions)await page.keyboard.press(key);
+   const inspect=route.side?currentRoom.locator('[data-museum-side-fish="'+route.id+'"]'):currentRoom.getByRole('button',{name:'展示を調べる',exact:true});
    await inspect.waitFor();
    await page.screenshot({path:join(output,'museum-'+habitat+'-phone.png')});
    await inspect.tap();await currentRoom.locator('[data-museum-inspected="'+id+'"]').waitFor();
