@@ -19,7 +19,7 @@ const canvasCapture=process.env.ISLAND_GESTURE_CAPTURE==='canvas';
 try{
  await server.listen();
  const url='http://127.0.0.1:'+server.httpServer.address().port+'/island-test';
- const cases=checkGesture?
+ const cases=canvasCapture?[['webgl',1200,780,false,'wood','no-preference']]:checkGesture?
   [['webgl',1200,780,false,'wood','no-preference'],['webgl',1200,780,false,'stone','reduce'],['2d',390,844,true,'stone','no-preference']]:
   [['webgl',1200,780,false,'wood','reduce'],['2d',390,844,true,'stone','reduce']];
  for(const [mode,width,height,touch,kind,reducedMotion] of cases){
@@ -118,6 +118,14 @@ try{
    }
    if(touch)await click(action);else await page.keyboard.press('KeyE');
    await bubble.waitFor();
+    if(canvasCapture&&shouldMove){
+     await page.waitForFunction(()=>Boolean(window.islandPosingShot));
+     const frame=await page.evaluate(()=>window.islandPosingShot);
+     assert.match(frame,/^data:image\/png;base64,/);
+     const png=Buffer.from(frame.split(',')[1],'base64');
+     assert(png.length>10000,'Active rendered field frame must not be an empty canvas');
+     await writeFile(join(output,'island-gather-webgl-actual-work-pose.png'),png);
+    }
    assert.match(await bubble.textContent(),kind==='wood'?/木材\+1/:/石\+1/);
    const sound=await page.evaluate(()=>({cues:window.islandCues,tones:window.islandTones.slice(-30)}));
    assert.deepEqual(sound.cues,[kind]);
@@ -126,7 +134,7 @@ try{
    assert.equal(saved.inventory[kind],base.inventory[kind]+1);
    assert.equal(saved.energy,base.energy-1);
    assert.deepEqual(await page.evaluate(()=>window.islandCues),[kind]);
-   if(checkGesture&&reducedMotion==='no-preference'){
+   if(checkGesture&&!canvasCapture&&reducedMotion==='no-preference'){
     // The existing CSS bounce starts 8px lower at opacity zero. Measure the
     // readable, fully shown state, not an arbitrary point in its entrance.
     await page.waitForFunction(kind=>{
@@ -134,6 +142,7 @@ try{
      return node&&Number(getComputedStyle(node).opacity)>=.98;
     },kind,{timeout:1500});
    }
+   if(!canvasCapture){
    const {box,player}=await bubble.evaluate(node=>{
     const get=element=>{
      if(!element)return null;
@@ -145,18 +154,11 @@ try{
    if(mode==='webgl'){
     assert(player&&box.y+box.height<=player.y+3,'bubble sits above the hero label: '+JSON.stringify({box,player}));
    }
+   }
    if(!checkGesture)await page.screenshot({path:join(output,'island-gather-'+mode+'.png')});
    if(shouldMove)await page.waitForFunction(()=>window.islandFieldMotions.some(Number));
    if(checkGesture){
     assert.equal((await motions()).length,shouldMove?1:0);
-    if(canvasCapture&&shouldMove){
-     await page.waitForFunction(()=>Boolean(window.islandPosingShot));
-     const frame=await page.evaluate(()=>window.islandPosingShot);
-     assert.match(frame,/^data:image\/png;base64,/);
-     const png=Buffer.from(frame.split(',')[1],'base64');
-     assert(png.length>10000,'Active rendered field frame must not be an empty canvas');
-     await writeFile(join(output,'island-gather-webgl-actual-work-pose.png'),png);
-    }
     if(process.env.ISLAND_GESTURE_CAPTURE==='1'||canvasCapture&&mode==='2d'){
      await page.screenshot({path:join(output,'island-gather-'+mode+'-'+reducedMotion+'.png'),timeout:5000}).catch(e=>console.warn('Optional screenshot: '+e.message));
     }
