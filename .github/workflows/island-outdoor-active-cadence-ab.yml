@@ -1,0 +1,67 @@
+name: Island active draw cadence native input A/B
+on:
+  push:
+    branches: [codex/island-outdoor-active-cadence-ab]
+    paths: ['.github/workflows/island-outdoor-active-cadence-ab.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [control, cadence]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-cadence
+      ISLAND_MAIL_SCREENSHOTS: "0"
+      ISLAND_MAIL_NAV_METHOD: shortcut
+      ISLAND_MAIL_COMPACT: "0"
+      ISLAND_CADENCE_CASE: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 5
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - name: Check only the runner treatment changes cadence
+        run: |
+          git merge-base --is-ancestor 8a0c330d11c56232938419e95a633579809be602 HEAD
+          test "$(git diff --name-only 8a0c330d11c56232938419e95a633579809be602 HEAD | wc -l)" -eq 2
+          git diff --quiet 8a0c330d11c56232938419e95a633579809be602 HEAD -- src public server build-tools package.json pnpm-lock.yaml vite.config.ts
+          if [ "$ISLAND_CADENCE_CASE" = "cadence" ]; then
+            python - <<'PY'
+          from pathlib import Path
+          p = Path("src/mini-games/gakuro-island/islandScene3d.ts")
+          src = p.read_text()
+          before = "now-lastDraw<(low?32:15)"
+          after = "now-lastDraw<(low?32:48)"
+          assert src.count(before) == 1
+          p.write_text(src.replace(before,after,1))
+          PY
+            test "$(git diff --numstat | cut -f1,2)" = "$(printf '1\t1')"
+          else
+            git diff --quiet
+          fi
+          git diff --check
+          node --check scripts/island-outdoor-active-cadence-ab.mjs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get install -y xvfb
+      - run: xvfb-run -a node scripts/island-outdoor-active-cadence-ab.mjs
