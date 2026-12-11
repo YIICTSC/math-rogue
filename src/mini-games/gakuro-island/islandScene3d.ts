@@ -67,7 +67,9 @@ const idleIslandRenderers=new Map<boolean,IdleIslandRenderer>();
 if(typeof window!=='undefined')window.addEventListener('pagehide',event=>{
   // A BFCache page retains this document: reuse the same bounded leases on return.
   if(event.persisted)return;
-  for(const idle of idleIslandRenderers.values())idle.stopWatching();
+  for(const idle of idleIslandRenderers.values()){
+    idle.stopWatching();idle.renderer.dispose();
+  }
   idleIslandRenderers.clear();
 });
 const parkIslandRenderer=(low:boolean,renderer:T.WebGLRenderer)=>{
