@@ -1,0 +1,49 @@
+name: Island established neighbors dialogue checks
+on:
+  push:
+    branches: ['codex/gakuro-island-established-neighbor-dialogue']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [logic, browser]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite == 'logic'
+        run: |
+          node scripts/test-gakuro-island-resident-voice.mjs
+          pnpm run typecheck
+      - if: matrix.suite == 'browser'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          ISLAND_RESIDENT_SCENE_LANE=established QA_OUTPUT="$RUNNER_TEMP/island-established-neighbors" node scripts/test-gakuro-island-resident-early-neighbor-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.suite == 'browser'
+        with:
+          name: island-established-neighbor-dialogue
+          path: ${{ runner.temp }}/island-established-neighbors/*.png
+          if-no-files-found: ignore
