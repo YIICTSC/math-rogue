@@ -22,3 +22,13 @@ jobs:
         with:
           node-version: 22
       - run: node --experimental-strip-types scripts/test-arduboy-cart-bin.mjs
+      - name: Verify a real public BigFX title without shipping the files
+        shell: bash
+        run: |
+          base=https://www.bloggingadeadhorse.com/cart/Action/PrinceOfArabiaFX
+          temp="$(mktemp -d)"
+          trap 'rm -rf "$temp"' EXIT
+          curl -fsS --max-time 25 --max-filesize 1048576 "$base.hex" -o "$temp/game.hex"
+          curl -fsS --max-time 25 --max-filesize 1048576 "$base-data.bin" -o "$temp/data.bin"
+          curl -fsS --max-time 25 --max-filesize 1048576 "$base-save.bin" -o "$temp/save.bin"
+          ARDUBOY_LEGAL_FIXTURE_HEX="$temp/game.hex" ARDUBOY_LEGAL_FIXTURE_DATA="$temp/data.bin" ARDUBOY_LEGAL_FIXTURE_SAVE="$temp/save.bin" node --experimental-strip-types scripts/test-arduboy-cart-bin.mjs
