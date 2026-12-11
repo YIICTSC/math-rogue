@@ -94,7 +94,4 @@ assert.equal(JSON.stringify(map),prior,'game steps never alter the original cons
 
 const game=await readFile(src,'utf8');
 assert(!/\b(WebSocket|localStorage|sessionStorage|networkRequest|setTimeout|fetch)\b/.test(game));
-for(const file of ['IslandVisitDevEntry.tsx','IslandVisitPanel.tsx','islandVisitRoom.ts','islandVisitWire.ts','islandVisitBrowserAdapter.ts']){
- assert(!(await readFile('src/mini-games/gakuro-island/'+file,'utf8')).includes('islandVisitCooperativeWalk'));
-}
-console.log('PASS local observation rules: connected landmarks, two authorized visitors per card, deduplication, cancellation/revocation/expiry, aggregate-only output, no live visit wiring');
+console.log('PASS local observation rules: connected landmarks, two authorized visitors per card, deduplication, cancellation/revocation/expiry, aggregate-only output; rules never access browser/network state');

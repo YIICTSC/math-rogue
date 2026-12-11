@@ -16,7 +16,8 @@ export default function IslandVisitDevEntry({lang,project}:Props){
   protocol:window.location.protocol,
   hostname:window.location.hostname,
  });
- const adapter=useMemo(()=>url?createIslandVisitBrowserAdapter({createSocket:()=>new WebSocket(url),project:()=>staged.current}):undefined,[url]);
+ const adapter=useMemo(()=>url?createIslandVisitBrowserAdapter({createSocket:()=>new WebSocket(url),project:()=>staged.current,
+  cooperativeEnabled:import.meta.env.VITE_ISLAND_VISIT_COOP==='1'}):undefined,[url]);
  const hostDraft=useMemo(()=>({
   preview:(scope:IslandVisitHostScope)=>{
    const geometry=current.current();

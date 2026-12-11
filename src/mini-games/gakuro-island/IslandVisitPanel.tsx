@@ -1,3 +1,4 @@
+import {IslandVisitCooperativeExercise} from './IslandVisitCooperativeExercise';
 import {IslandVisitGuestWalk,type IslandVisitGuestPoint} from './IslandVisitGuestWalk';
 import {useEffect,useId,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {
@@ -13,7 +14,7 @@ type HostDraft=Readonly<{
  preview:(scope:IslandVisitHostScope)=>VisitViewMap|null;
  open:(preview:VisitViewMap)=>void;
 }>;
-type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'>;
+type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'|'cooperate'>;
 const noActions:Actions={open:()=>{},request:()=>{},decide:()=>{},resume:()=>{},clear:()=>{}};
 function TerrainMap({map,lang,draft=false}:{map:VisitViewMap;lang:Lang;draft?:boolean}){
  const rendered=islandVisitTerrainPaths(map);
@@ -171,10 +172,14 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    <button type="button" onClick={reset}>{L('招待を終了','End invitation','しょうたいを おわる')}</button>
   </>}
   {phase==='viewing'&&(walking?<IslandVisitGuestWalk lang={lang} approvedMap={state.map} startAt={walkPosition.current} onLeave={reset}
+   checkpoints={state.cooperative?.type==='coop-progress'?state.cooperative.checkpoints:undefined}
+   onObserve={actions.cooperate?(checkpoint=>actions.cooperate?.({type:'coop-observe',checkpoint})):undefined}
    onBackToMap={point=>{walkPosition.current=point;returnToMapFocus.current=true;setWalking(false);}}/>:<>
    <TerrainMap map={state.map} lang={lang}/>
    <button type="button" data-island-visit-start-walk ref={walkButton} onClick={()=>setWalking(true)}>{L('地形を散策する','Walk around the terrain','ちけいを さんさくする')}</button>
   </>)}
+  {actions.cooperate&&(phase==='hosting'||phase==='viewing')&&
+   <IslandVisitCooperativeExercise lang={lang} role={phase==='hosting'?'host':'guest'} exercise={state.cooperative} act={actions.cooperate}/>}
   {phase==='paused'&&state.canResume&&<button type="button" onClick={actions.resume}>{L('この画面で再接続','Reconnect in this tab','この がめんで つなぎなおす')}</button>}
   {(phase==='viewing'&&!walking||phase==='waiting'||phase==='paused'||phase==='requesting'||phase==='opening')&&<button type="button" onClick={reset}>
    {phase==='viewing'||phase==='waiting'||phase==='paused'&&state.role==='guest'?L('見学をやめる','Leave visit','けんがくを やめる')

@@ -1,12 +1,12 @@
-import {readIslandVisitWire,VISIT_MAX_MS,VISIT_MAX_PLAYERS,VISIT_MAX_SEAT_ID} from './islandVisitWire';
+import {readIslandVisitWire,VISIT_COOP_MAX_CHECKPOINTS as MAX_CHECKPOINTS,VISIT_COOP_MIN_CHECKPOINTS as MIN_CHECKPOINTS,VISIT_COOP_REQUIRED_WALKERS as REQUIRED_WALKERS,VISIT_MAX_MS,VISIT_MAX_PLAYERS,VISIT_MAX_SEAT_ID} from './islandVisitWire';
 import type {IslandVisitPreview,IslandVisitTerrain} from './islandVisitPreview';
 
 /**
- * Local design prototype; deliberately not imported by the visit UI, room or transport.
+ * Isolated rules for the explicitly opted-in local exercise.
  * Uses only the host-approved terrain projection. No real island position, identity,
  * save, belongings, learning data, prizes, or network messages are part of this rule.
  */
-const RADIUS=12, MIN_CHECKPOINTS=2, MAX_CHECKPOINTS=4, REQUIRED_WALKERS=2;
+const RADIUS=12;
 type Tile=Readonly<{x:number;z:number}>;
 export type IslandVisitObservationPoint=Readonly<Tile&{id:number;terrain:IslandVisitTerrain}>;
 type Phase='open'|'closed'|'expired';
