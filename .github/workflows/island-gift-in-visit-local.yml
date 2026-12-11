@@ -22,6 +22,7 @@ jobs:
           fetch-depth: 30
           persist-credentials: false
           sparse-checkout: |
+            .agents
             src
             server
             scripts
