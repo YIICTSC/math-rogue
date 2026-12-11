@@ -1,3 +1,4 @@
+import type {IslandVisitPondCue} from './islandVisitPond';
 import {isIslandVisitBuildBlueprint,isIslandVisitBuildMaterial,islandVisitBuildBlueprint,type IslandVisitBuildBlueprint,type IslandVisitBuildMaterial} from './islandVisitBuildCatalog';
 import {ISLAND_VISIT_MAX_EDGE,isIslandVisitTerrain,validIslandVisitSize,type IslandVisitPreview,type IslandVisitTerrain} from './islandVisitPreview';
 
@@ -39,20 +40,31 @@ export type IslandVisitBuildView=
  |Readonly<{type:'build-board';phase:'building'|'complete';blueprint:IslandVisitBuildBlueprint;round:number;attempt:number;
   board:readonly (IslandVisitBuildMaterial|null)[];builders:number;remaining:number}>;
 
+export type IslandVisitPondAction=
+ |Readonly<{type:'pond-start'|'pond-stop'}>
+ |Readonly<{type:'pond-join'|'pond-leave';round:number;attempt:number}>
+ |Readonly<{type:'pond-cast'|'pond-reel';round:number;attempt:number;turn:number}>;
+export type IslandVisitPondView=
+ |Readonly<{type:'pond-status';status:'off'}>
+ |Readonly<{type:'pond-offer';round:number;attempt:number}>
+ |Readonly<{type:'pond-board';round:number;attempt:number;anglers:number;catches:number;cue:IslandVisitPondCue|null;turn:number}>;
+const isCue=(cue:unknown):cue is IslandVisitPondCue|null=>
+ cue===null||cue==='idle'||cue==='waiting'||cue==='bite'||cue==='missed'||cue==='caught';
+
 export type IslandVisitClientOpen=Readonly<{type:'open';confirmed:true;map:IslandVisitPreview}>;
 export type IslandVisitClientMessage=IslandVisitClientOpen
  |Readonly<{type:'request';code:string}>
  |Readonly<{type:'resume';code:string;token:string}>
  |Readonly<{type:'approve'|'decline'|'revoke';seat:number}>
  |Readonly<{type:'leave'|'close'}>
- |IslandVisitCoopAction|IslandVisitTreasureAction|IslandVisitBuildAction;
+ |IslandVisitCoopAction|IslandVisitTreasureAction|IslandVisitBuildAction|IslandVisitPondAction;
 export type IslandVisitSeat=Readonly<{seat:number;approved:boolean;connected:boolean}>;
 export type IslandVisitServerMessage=
  |Readonly<{type:'session';role:'host'|'guest';code:string;token:string;expiresAt:number;maxPlayers:typeof VISIT_MAX_PLAYERS}>
  |Readonly<{type:'roster';guests:readonly IslandVisitSeat[]}>
  |Readonly<{type:'view';map:IslandVisitPreview}>
  |Readonly<{type:'waiting'|'paused'|'closed'|'denied'}>
- |IslandVisitCoopView|IslandVisitTreasureView|IslandVisitBuildView;
+ |IslandVisitCoopView|IslandVisitTreasureView|IslandVisitBuildView|IslandVisitPondView;
 
 function record(value:unknown):Record<string,unknown>|null{
  return value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:null;
@@ -109,6 +121,12 @@ export function decodeIslandVisitClient(input:unknown):IslandVisitClientMessage|
  case 'build-place':
   return exact(v,'type','round','attempt','cell','material')&&roundId(v.round)&&roundId(v.attempt)&&buildCell(v.cell)&&isIslandVisitBuildMaterial(v.material)?
    {type:v.type,round:v.round,attempt:v.attempt,cell:v.cell,material:v.material}:null;
+ case 'pond-start':case 'pond-stop':return exact(v,'type')?{type:v.type}:null;
+ case 'pond-join':case 'pond-leave':
+  return exact(v,'type','round','attempt')&&roundId(v.round)&&roundId(v.attempt)?{type:v.type,round:v.round,attempt:v.attempt}:null;
+ case 'pond-cast':case 'pond-reel':
+  return exact(v,'type','round','attempt','turn')&&roundId(v.round)&&roundId(v.attempt)&&time(v.turn)?
+   {type:v.type,round:v.round,attempt:v.attempt,turn:v.turn}:null;
  case 'leave':case 'close':return exact(v,'type')?{type:v.type}:null;
  }
  return null;
@@ -194,6 +212,15 @@ export function decodeIslandVisitServer(input:unknown):IslandVisitServerMessage|
   return Object.freeze({type:v.type,phase:v.phase,blueprint:v.blueprint,round:v.round,attempt:v.attempt,
    board:Object.freeze(board),builders:v.builders,remaining:v.remaining});
  }
+ case 'pond-status':return exact(v,'type','status')&&v.status==='off'?{type:v.type,status:v.status}:null;
+ case 'pond-offer':
+  return exact(v,'type','round','attempt')&&roundId(v.round)&&roundId(v.attempt)?{type:v.type,round:v.round,attempt:v.attempt}:null;
+ case 'pond-board':
+  return exact(v,'type','round','attempt','anglers','catches','cue','turn')&&roundId(v.round)&&roundId(v.attempt)&&
+   time(v.anglers)&&v.anglers<VISIT_MAX_PLAYERS&&time(v.catches)&&v.catches<=2&&v.catches<=v.anglers&&
+   isCue(v.cue)&&time(v.turn)&&(v.cue===null||v.cue==='idle'?v.turn===0:v.turn>0)&&
+   (v.cue===null||v.anglers>0)&&(v.cue!=='caught'||v.catches>0)?
+   {type:v.type,round:v.round,attempt:v.attempt,anglers:v.anglers,catches:v.catches,cue:v.cue,turn:v.turn}:null;
  case 'waiting':case 'paused':case 'closed':case 'denied':
   return exact(v,'type')?{type:v.type}:null;
  }

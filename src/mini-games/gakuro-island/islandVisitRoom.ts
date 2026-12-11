@@ -1,3 +1,4 @@
+import {createIslandVisitPond,islandVisitPondView,stepIslandVisitPond,type IslandVisitPond} from './islandVisitPond';
 import {decodeIslandVisitClient,isIslandVisitCode,isIslandVisitToken,VISIT_MAX_MS,VISIT_MAX_PLAYERS,VISIT_MAX_SEAT_ID,VISIT_REJOIN_MS,type IslandVisitClientMessage,type IslandVisitClientOpen,type IslandVisitServerMessage,type IslandVisitTreasureView,type IslandVisitBuildView} from './islandVisitWire';
 import {islandVisitWalkStart,type IslandVisitPreview} from './islandVisitPreview';
 import {createIslandVisitCooperativeWalk,islandVisitCooperativeWalkSummary,stepIslandVisitCooperativeWalk,
@@ -12,6 +13,7 @@ export type IslandVisitRoom=Readonly<{
  cooperativeEnabled?:true;cooperative?:IslandVisitCooperativeWalk;
  treasure?:IslandVisitTreasure;treasureRound?:number;
  building?:IslandVisitBuild;buildRound?:number;
+ pond?:IslandVisitPond;pondRound?:number;
 }>;
 export type IslandVisitEffect=Readonly<{connection:string;packet:IslandVisitServerMessage;close?:true}>;
 export type IslandVisitRoomResult=Readonly<{room:IslandVisitRoom|null;effects:readonly IslandVisitEffect[]}>;
@@ -89,7 +91,7 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
  const guests=input.guests.filter(g=>g.until===null||now<g.until);
  let room:IslandVisitRoom={...input,now,guests};
  const changed=guests.length!==input.guests.length;
- const result=(updateRoster=false,refreshExercise=false,refreshTreasure=refreshExercise,refreshBuilding=refreshExercise):IslandVisitRoomResult=>{
+ const result=(updateRoster=false,refreshExercise=false,refreshTreasure=refreshExercise,refreshBuilding=refreshExercise,refreshPond=refreshExercise):IslandVisitRoomResult=>{
   if(changed||updateRoster)emit(effects,room.host.connection,roster(room));
   if(room.cooperative){
    const stillJoined=room.cooperative.approvedSeats.filter(seat=>room.guests.some(g=>g.seat===seat&&g.approved));
@@ -130,6 +132,18 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
    emit(effects,room.host.connection,buildPacket(room.building,{role:'host'}));
    for(const guest of room.guests)if(guest.approved)
     emit(effects,guest.connection,buildPacket(room.building,{role:'guest',seat:guest.seat}));
+  }
+  if(room.pond){
+   const approved=room.guests.filter(g=>g.approved).map(g=>g.seat);
+   const old=room.pond.approved;
+   const stepped=approved.length!==old.length||approved.some((seat,i)=>seat!==old[i])?
+    stepIslandVisitPond(room.pond,{type:'approvals',now,seats:approved}):stepIslandVisitPond(room.pond,{type:'tick',now});
+   if(stepped!==room.pond){room={...room,pond:stepped};refreshPond=true;}
+  }
+  if(refreshPond&&room.pond&&room.host.connection){
+   emit(effects,room.host.connection,islandVisitPondView(room.pond,{role:'host'}));
+   for(const guest of room.guests)if(guest.approved)
+    emit(effects,guest.connection,islandVisitPondView(room.pond,{role:'guest',seat:guest.seat}));
   }
   return {room,effects};
  };
@@ -191,7 +205,7 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   return result(true);
  }
  case 'coop-start':{
-  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building)return result();
+  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond)return result();
   const spawn=islandVisitWalkStart(room.map);
   const cooperative=spawn&&createIslandVisitCooperativeWalk(room.map,spawn,now,room.expiresAt);
   if(!cooperative){emit(effects,connection,{type:'coop-status',status:'too-small'});return result();}
@@ -224,7 +238,7 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   return result(false,true);
  }
  case 'treasure-start':{
-  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||event.treasureDraw===undefined)return result();
+  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond||event.treasureDraw===undefined)return result();
   const treasureRound=(room.treasureRound??0)+1;
   const treasure=createIslandVisitTreasure(room.map,now,room.expiresAt,treasureRound,event.treasureDraw);
   if(!treasure){emit(effects,connection,{type:'treasure-status',status:'too-small'});return result();}
@@ -258,7 +272,7 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   return result(false,false,true);
  }
  case 'build-start':{
-  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building)return result();
+  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond)return result();
   const buildRound=(room.buildRound??0)+1;
   const building=createIslandVisitBuild(message.blueprint,now,room.expiresAt,buildRound);
   if(!building)return result();
@@ -287,6 +301,36 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   if(next===game)return result();
   room={...room,building:next};
   return result(false,false,false,true);
+ }
+ case 'pond-start':{
+  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond)return result();
+  const pondRound=(room.pondRound??0)+1;
+  const pond=createIslandVisitPond(now,room.expiresAt,pondRound);
+  if(!pond)return result();
+  room={...room,pondRound,pond};
+  return result(false,false,false,false,true);
+ }
+ case 'pond-stop':{
+  if(actor?.seat!==0||!room.pond)return result();
+  const {pond:_closed,...ordinaryRoom}=room;
+  room=ordinaryRoom;
+  emit(effects,connection,{type:'pond-status',status:'off'});
+  for(const guest of room.guests)if(guest.approved)emit(effects,guest.connection,{type:'pond-status',status:'off'});
+  return result();
+ }
+ case 'pond-join':case 'pond-leave':case 'pond-cast':case 'pond-reel':{
+  const game=room.pond;
+  if(!game||!room.host.connection||!actor?.approved||actor.seat===0)return result();
+  if(message.type==='pond-leave'&&message.round===game.round&&message.attempt!==game.attempt){
+   emit(effects,connection,islandVisitPondView(game,{role:'guest',seat:actor.seat}));
+   return result();
+  }
+  const input={now,seat:actor.seat,round:message.round,attempt:message.attempt};
+  const next=stepIslandVisitPond(game,'turn' in message?{...input,turn:message.turn,type:message.type==='pond-cast'?'cast':'reel'}:
+   {...input,type:message.type==='pond-join'?'join':'leave'});
+  if(next===game)return result();
+  room={...room,pond:next};
+  return result(false,false,false,false,true);
  }
  case 'close':return actor?.seat===0?closeRoom(room,effects):deny();
  }

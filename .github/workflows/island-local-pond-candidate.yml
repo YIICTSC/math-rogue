@@ -1,0 +1,47 @@
+name: Island local pond candidate
+on:
+  push:
+    branches: ['codex/island-local-pond-candidate']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: island-pond-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  local-pond:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-local-pond
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          for suite in room adapter loopback composed panel cooperative-walk cooperative-loopback tls-loopback treasure build pond; do
+            node "scripts/test-gakuro-island-visit-$suite.mjs"
+          done
+          pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_ISLAND_VISIT_BUILD=1 QA_ISLAND_VISIT_POND=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-pond-synthetic
+          path: /tmp/island-local-pond/island-pond-*.png
+          if-no-files-found: ignore
