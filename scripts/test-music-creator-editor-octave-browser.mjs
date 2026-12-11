@@ -24,11 +24,11 @@ try{
  const page=await context.newPage(),errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  await context.addInitScript(()=>{
-  window.musicFrequencies=[];
+  window.musicFrequencies=[];window.musicAttacks=[];
   const original=AudioContext.prototype.createOscillator;
   AudioContext.prototype.createOscillator=function(){
    const osc=original.call(this),start=osc.start.bind(osc);
-   osc.start=(at)=>{window.musicFrequencies.push(osc.frequency.value);start(at);};
+   osc.start=(at)=>{window.musicFrequencies.push(osc.frequency.value);window.musicAttacks.push({at,hz:osc.frequency.value});start(at);};
    return osc;
   };
  });
@@ -84,6 +84,13 @@ try{
  await scale.selectOption('0-major');assert.equal(await grid.locator('[data-note-label]').count(),8);
  assert.equal(await key(1,3).getAttribute('aria-pressed'),'true');
  await scale.selectOption('all');
+ await page.evaluate(()=>window.musicAttacks=[]);
+ await button('▶ 曲を再生').click();
+ await page.waitForFunction(()=>{
+  const notes=[32.703,261.626,2093.004].map(hz=>window.musicAttacks.find(a=>Math.abs(a.hz-hz)<.15));
+  return notes.every(Boolean)&&notes.every(a=>Math.abs(a.at-notes[0].at)<.001);
+ });
+ await button('■ 停止').click();
  await page.setViewportSize({width:1200,height:980});
  await screenshot('music-octave-editor');
 
