@@ -41,9 +41,12 @@
  [data-island-visit-coop-walking] [data-island-visit-observe]{display:block;grid-row:3;min-height:44px}
 }
 @media (orientation:landscape) and (max-height:480px){
- .island-visit-dialog:has(.island-visit-body[data-island-visit-coop-walking])>header{padding:.3rem .6rem;gap:.35rem}
- .island-visit-dialog:has(.island-visit-body[data-island-visit-coop-walking])>header h3{font-size:1rem}
- .island-visit-dialog:has(.island-visit-body[data-island-visit-coop-walking])>header button{font-size:1rem}
+ /* Keep the outer title and exit in one row; flex wrapping clipped the top of the progress on 320px landscape. */
+ .island-visit-dialog:has(.island-visit-body[data-island-visit-coop-walking])>header{
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;padding:.3rem .6rem;gap:.35rem
+ }
+ .island-visit-dialog:has(.island-visit-body[data-island-visit-coop-walking])>header h3{font-size:1rem;line-height:1.2}
+ .island-visit-dialog:has(.island-visit-body[data-island-visit-coop-walking])>header button{font-size:1rem;white-space:nowrap;padding-inline:.7rem}
  .island-visit-body[data-island-visit-coop-walking]{padding:.25rem}
  [data-island-visit-coop-walking] [data-island-visit-guest-walk]{padding:.35rem!important;gap:.25rem!important}
  [data-island-visit-coop-walking] [data-island-visit-guest-controls] svg{height:clamp(104px,32dvh,146px)}

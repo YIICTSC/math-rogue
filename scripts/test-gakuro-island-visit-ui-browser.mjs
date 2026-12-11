@@ -200,7 +200,8 @@ try{
    const progress=section.querySelector('[data-island-visit-walk-progress]'),box=progress?.getBoundingClientRect();
    const covering=box&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
    return {viewport:[innerWidth,innerHeight],scrollTop:body.scrollTop,clientHeight:body.clientHeight,scrollHeight:body.scrollHeight,
-    body:collect(body),header:collect(dialog.querySelector('header')),bar:collect(section.querySelector('[data-island-visit-guest-bar]')),
+    body:collect(body),header:collect(dialog.querySelector('header')),headerDisplay:getComputedStyle(dialog.querySelector('header')).display,
+    headerTitleSize:getComputedStyle(dialog.querySelector('h3')).fontSize,headerButtonSize:getComputedStyle(dialog.querySelector('header button')).fontSize,bar:collect(section.querySelector('[data-island-visit-guest-bar]')),
     progress:collect(progress),controls:collect(section.querySelector('[data-island-visit-guest-controls]')),
     covering:covering?.outerHTML.split('>')[0].slice(0,240)};
   });
