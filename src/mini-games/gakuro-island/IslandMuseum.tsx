@@ -67,7 +67,7 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
  const [renderFallback,setRenderFallback]=useState(false);
  const live=setPosition,stick=useRef({x:0,z:0}),pad=useRef({x:0,z:0}),held=useRef(new Set<string>());
  const canvas=useRef<HTMLDivElement>(null),guideTitle=useRef<HTMLHeadingElement>(null),guideButton=useRef<HTMLButtonElement>(null),labHeading=useRef<HTMLHeadingElement>(null),labButton=useRef<HTMLButtonElement>(null);
- const spaceButton=useRef<HTMLButtonElement>(null);
+ const wingRoot=useRef<HTMLDivElement>(null),spaceButton=useRef<HTMLButtonElement>(null);
  const artButton=useRef<HTMLButtonElement>(null),dinoButton=useRef<HTMLButtonElement>(null),hometownButton=useRef<HTMLButtonElement>(null);
  const geologyButton=useRef<HTMLButtonElement>(null),historyButton=useRef<HTMLButtonElement>(null),deepButton=useRef<HTMLButtonElement>(null);
  const refMode=useRef(mode);refMode.current=mode;
@@ -88,7 +88,7 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
  const sideBasin=room==='fish'?stations.find(s=>museumSideFishBasinReach(s,position)&&s.ids.some(id=>donated.has(id))):undefined;
  watchFocus.current=watch&&!study&&!renderFallback&&mode==='walk'?nearby??null:null;
  useEffect(()=>{if(study||renderFallback)setWatch(false);},[study,renderFallback]);
- const revealGalleryControl=(button:HTMLButtonElement|null)=>{
+ const revealGalleryControl=(button:HTMLElement|null)=>{
   if(!button)return;
   button.focus({preventScroll:true});
   const sheet=button.closest<HTMLElement>('[data-island-interior="museum"]');
@@ -132,6 +132,13 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
  const showGuide=()=>{stop();setWatch(false);setMode('guide');};
  const exploreFromGuide=(next:MuseumRoom)=>{if(next===room){back();return;}switchRoom(next);requestAnimationFrame(()=>guideButton.current?.focus());};
  useEffect(()=>{if(mode==='guide')guideTitle.current?.focus();if(mode==='fish-lab')labHeading.current?.focus();},[mode]);
+ // In-place dedicated wings replace the control that opened them. Put focus on
+ // the wing's visible title instead of letting Tab restart behind the museum.
+ useEffect(()=>{
+  const heading=wingRoot.current?.querySelector<HTMLElement>('[data-museum-wing-heading]');
+  if(heading)revealGalleryControl(heading);
+ },[mode]);
+
  const standalone=mode==='geology'||mode==='history'||mode==='deep'||mode==='art'||mode==='dinosaur'||mode==='hometown'||mode==='space'||mode==='plant-room';
  const museumRenderer=useRef<ReturnType<typeof createIslandMuseumRenderer>|null>(null);
  // Declare the scene effect first so its cleanup runs before context teardown.
@@ -183,7 +190,7 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
  const inBag=exhibits.filter(r=>!r.donated&&(state.inventory[r.id]??0)>0);
  const studyAction=<button type="button" data-museum-study={mode} onClick={onStudy} disabled={study}><BookOpen size={15}/>{L('問題','Study','もんだい')}</button>;
  const insideInspection=mode==='inspect'||mode==='counter'||mode==='tour'||mode==='plant-preview';
- const withStudy=(content:ReactNode)=><div className="island-museum-wing" data-island-museum-wing={mode}>
+ const withStudy=(content:ReactNode)=><div className="island-museum-wing" data-island-museum-wing={mode} ref={wingRoot}>
   <div className="island-museum-wing-tools"><button type="button" data-museum-study={mode} onClick={onStudy} disabled={study}>
    <BookOpen size={17} aria-hidden="true"/>{L('問題を解く','Study','もんだいを とく')}
   </button><small>{L('学習を終えると、見ていた展示室に戻れます。','Return to this gallery when you finish studying.','べんきょうの あと、みていた てんじしつに もどれるよ。')}</small></div>

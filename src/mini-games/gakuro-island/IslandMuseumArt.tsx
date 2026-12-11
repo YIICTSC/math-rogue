@@ -85,7 +85,7 @@ export function IslandMuseumArt({state,lang,paused,lowQuality,onAction,onBack}:P
  return <section className="island-art-room" data-island-art-gallery data-art-position={current.x+','+current.z} data-art-pose={pos.x.toFixed(3)+','+pos.z.toFixed(3)}>
   <div className="island-art-stage">
    <div ref={originals} hidden aria-hidden="true">{ART_IDS.map(id=><Artwork key={id} id={id} lang={0}/>)}</div>
-   <strong>{L('島の美術展示室','Island art gallery','しまの びじゅつ てんじしつ')}</strong>
+   <strong role="heading" aria-level={3} tabIndex={-1} data-museum-wing-heading>{L('島の美術展示室','Island art gallery','しまの びじゅつ てんじしつ')}</strong>
    <IslandRetailRoom3d kind="artGallery" point={pos} owner={state} avatar={state.avatar} wear={state.wardrobe?.wear}
     look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} lowQuality={lowQuality} artwork={artSources}
     active={nearby?ART_IDS.indexOf(nearby.id):-1} progress={ART_IDS.reduce((mask,id,i)=>mounted.includes(id)?mask|(1<<i):mask,0)}
