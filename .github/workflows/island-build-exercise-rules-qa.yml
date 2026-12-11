@@ -1,0 +1,37 @@
+name: Island cooperative tabletop construction rule checks
+on:
+  push:
+    branches: [codex/island-build-exercise-rules-qa]
+    paths: ['.github/workflows/island-build-exercise-rules-qa.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+      - name: Pin the exact development source
+        run: test "$(git rev-parse HEAD^)" = "40144a65bcf7d060d3e64fc12276e8c5ace1a905" && git diff --quiet HEAD^ HEAD -- src scripts server
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check construction, existing treasure, and observations
+        run: |
+          node scripts/test-gakuro-island-visit-build.mjs
+          node scripts/test-gakuro-island-visit-treasure.mjs
+          node scripts/test-gakuro-island-visit-cooperative-loopback.mjs
+      - run: pnpm run typecheck
