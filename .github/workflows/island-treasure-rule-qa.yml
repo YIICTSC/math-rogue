@@ -1,0 +1,37 @@
+name: Island local treasure rule checks
+on:
+  push:
+    branches: [codex/island-treasure-rule-qa]
+    paths: ['.github/workflows/island-treasure-rule-qa.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+      - name: Pin the exact development source
+        run: test "$(git rev-parse HEAD^)" = "3c81035a224b12d4a5a3fd4e88ae70650f941c58" && git diff --quiet HEAD^ HEAD -- src scripts server
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check the treasure rule and existing observation
+        run: |
+          node scripts/test-gakuro-island-visit-treasure.mjs
+          node scripts/test-gakuro-island-visit-cooperative-walk.mjs
+          node scripts/test-gakuro-island-visit-cooperative-loopback.mjs
+      - run: pnpm run typecheck
