@@ -46,7 +46,10 @@ export function createIslandVisitTreasure(input:unknown,now:number,expiresAt:num
 
 function prune(state:IslandVisitTreasure,now:number,approved:readonly number[],joined:readonly number[]):IslandVisitTreasure{
  const reset=(state.finder!==null&&!joined.includes(state.finder))||(state.confirmer!==null&&!joined.includes(state.confirmer));
- return Object.freeze({...state,now,approved,joined,...(reset?{phase:'search' as const,attempt:state.attempt+1,finder:null,confirmer:null}:{})});
+ // Withdrawal or lost approval invalidates queued actions even when that guest was not the finder.
+ const retired=state.approved.some(seat=>!approved.includes(seat))||state.joined.some(seat=>!joined.includes(seat));
+ return Object.freeze({...state,now,approved,joined,attempt:state.attempt+(retired?1:0),
+  ...(reset?{phase:'search' as const,finder:null,confirmer:null}:{})});
 }
 
 export function stepIslandVisitTreasure(state:IslandVisitTreasure,event:IslandVisitTreasureEvent):IslandVisitTreasure{
