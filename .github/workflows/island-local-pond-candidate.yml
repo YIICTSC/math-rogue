@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: island-pond-${{ github.ref }}
+  group: island-pond-responsive-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   local-pond:
