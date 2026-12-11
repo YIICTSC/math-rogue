@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 3
+          fetch-depth: 8
           persist-credentials: false
           sparse-checkout: |
             src
@@ -27,9 +27,9 @@ jobs:
             public/models/protagonists
             public/models/sports-wardrobe
       - run: |
-          test "$(git rev-parse HEAD~4)" = "b51eebe049a66bdfb0f0107459bcf78c6ce1a68a"
-          test "$(git diff --name-only HEAD~4 HEAD | wc -l)" -eq 2
-          git diff --quiet HEAD~4 HEAD -- src public server build-tools package.json pnpm-lock.yaml vite.config.ts
+          git merge-base --is-ancestor b51eebe049a66bdfb0f0107459bcf78c6ce1a68a HEAD
+          test "$(git diff --name-only b51eebe049a66bdfb0f0107459bcf78c6ce1a68a HEAD | wc -l)" -eq 2
+          git diff --quiet b51eebe049a66bdfb0f0107459bcf78c6ce1a68a HEAD -- src public server build-tools package.json pnpm-lock.yaml vite.config.ts
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
