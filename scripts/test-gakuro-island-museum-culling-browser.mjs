@@ -25,10 +25,20 @@ try{
     res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/island-culling','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
    });
   },enforce:'pre',transform(source,id){
-   if(!previousInsects||!id.endsWith('/islandMuseum3d.ts'))return;
-   const guard='if(insectBatchMaterial&&ownedBySpecimen){';
-   assert.equal(source.split(guard).length,2,'A/B test bypasses exactly the new museum batching step');
-   return {code:source.replace(guard,'if(false&&insectBatchMaterial&&ownedBySpecimen){'),map:null};
+   if(!id.endsWith('/islandMuseum3d.ts')||!performanceProof)return;
+   const pose='const p=read(),station=focus(),quiet=reduced.matches;';
+   assert.equal(source.split(pose).length,2);
+   let code=source
+    .replace(' let prev=0;',' let prev=0,previousProofPause=false;')
+    .replace(pose,`const proofPause=Boolean(Reflect.get(window,'__islandMuseumProofPause'));
+      if(proofPause!==previousProofPause){previousProofPause=proofPause;dirty=true;}
+      const p=read(),station=focus(),quiet=proofPause||reduced.matches;`);
+   if(previousInsects){
+    const guard='if(insectBatchMaterial&&ownedBySpecimen){';
+    assert.equal(code.split(guard).length,2,'A/B test bypasses exactly the new museum batching step');
+    code=code.replace(guard,'if(false&&insectBatchMaterial&&ownedBySpecimen){');
+   }
+   return {code,map:null};
   }}]});
  await vite.listen();
  const origin='http://127.0.0.1:'+vite.httpServer.address().port;
@@ -128,10 +138,10 @@ try{
     if(performanceProof&&room==='insect'){
      // Capture equal entry position, camera and the same reduced-motion pose.
      assert.equal(await hall.getAttribute('data-museum-position'),'4.000,6.000');
-     await p.emulateMedia({reducedMotion:'reduce'});
+     await p.evaluate(()=>Reflect.set(window,'__islandMuseumProofPause',true));
      await p.waitForFunction(()=>document.querySelector('[data-museum-renderer]')?.dataset.museumMotionState==='reduced');
      await civicScreenshot(c,p,out,'insects-entry-'+quality);
-     await p.emulateMedia({reducedMotion:'no-preference'});
+     await p.evaluate(()=>Reflect.set(window,'__islandMuseumProofPause',false));
      await p.waitForFunction(()=>document.querySelector('[data-museum-renderer]')?.dataset.museumMotionState==='active');
     }
     if(!base){
@@ -155,6 +165,19 @@ try{
     if(!base)await p.waitForFunction(id=>(document.querySelector('[data-museum-renderer]')?.dataset.museumLiveCases??'').split(',').includes(id),closeId);
     stats[room].near=await sample(room+' walking near');
     if(!base)assert(stats[room].near.cases.split(',').length<fixture[room].stations.length,'Opposite cases stay reduced during a walk-up: '+room);
+    if(room==='insect'&&performanceProof){
+     await hall.locator('[data-museum-watch-open]').press('Enter');
+     await p.waitForFunction(()=>{const id=document.querySelector('[data-museum-renderer]')?.dataset.museumFocus;return id&&id!=='none';});
+     await p.keyboard.press('Escape');
+     await p.waitForFunction(()=>document.activeElement?.hasAttribute('data-museum-watch-open'));
+     await hall.getByRole('button',{name:'展示を調べる',exact:true}).press('Enter');
+     const insectPreview=hall.locator('[data-island-fossil-renderer=ready]');
+     await insectPreview.locator('canvas').waitFor();
+     await hall.locator('[data-museum-angle=side]').press('Enter');
+     assert.equal(await insectPreview.getAttribute('data-island-specimen-angle'),'side');
+     await hall.getByRole('button',{name:'展示室に戻る',exact:true}).press('Enter');
+     await insectPreview.waitFor({state:'detached'});
+    }
     if(room==='fish'){
      await hall.locator('[data-museum-watch-open]').press('Enter');
      await hall.locator('[data-museum-watch-exit]').waitFor();
