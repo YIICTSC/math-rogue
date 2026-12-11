@@ -59,7 +59,13 @@ async function boot(){
  try{
   const [js,wasm]=await Promise.all([pinned('ArdensPlayer.js',jsHash,167628),pinned('ArdensPlayer.wasm',wasmHash,1174751)]);
   window.Module={canvas,wasmBinary:new Uint8Array(wasm),
-   onRuntimeInitialized:()=>setTimeout(()=>status('ready'),0),
+   onRuntimeInitialized:()=>setTimeout(()=>{
+    if(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches){
+     Module.ccall('setparam','number',['string','string'],['touch','1']);
+     canvas.dataset.ardensNativeTouch='true';
+    }
+    status('ready');
+   },0),
    onAbort:()=>status('error','engine')};
   const url=URL.createObjectURL(new Blob([js],{type:'text/javascript'}));
   const script=document.createElement('script');script.src=url;

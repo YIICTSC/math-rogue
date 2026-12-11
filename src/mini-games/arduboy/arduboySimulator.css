@@ -52,3 +52,7 @@
  .arduboy-list{max-height:39dvh}.arduboy-player{gap:6px}
  .arduboy-display{max-height:46dvh;width:min(100%,92dvh);justify-self:center}
 }
+
+.arduboy-app[data-arduboy-touch] .arduboy-display{aspect-ratio:1;max-height:none;width:100%}
+@media (max-width:640px){.arduboy-app[data-arduboy-touch]{padding-inline:5px}.arduboy-app[data-arduboy-touch] .arduboy-player{padding-inline:6px}.arduboy-app[data-arduboy-touch] .arduboy-list{max-height:min(18dvh,125px)}}
+@media (orientation:landscape) and (max-height:530px){.arduboy-app[data-arduboy-touch] .arduboy-display{width:min(100%,65dvh);justify-self:center}}

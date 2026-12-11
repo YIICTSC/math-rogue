@@ -13,6 +13,7 @@ const DOWNLOAD_SAFE=/(?:[<>:"/\\|?*\p{Cc}])/gu;
 
 export default function ArduboySimulator({languageMode,onBack}:{languageMode:LanguageMode;onBack:()=>void}){
  const en=languageMode==='ENGLISH';
+ const nativeTouch=typeof navigator!=='undefined'&&(navigator.maxTouchPoints>0||window.matchMedia('(pointer:coarse)').matches);
  const t=(ja:string,us:string)=>en?us:ja;
  const [filter,setFilter]=useState('');
  const [selected,setSelected]=useState<ArduboyCatalogGame>(()=>ARDUBOY_CATALOG[0]);
@@ -142,7 +143,7 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
   :message==='cart'?t('この作品のBINを作成できませんでした。配布元・ファイル形式・FX容量を確認してください。','Could not build this title’s BIN. Check the source, format and FX capacity.')
   :message==='cancelled'?t('取得を中止しました。','Download cancelled.')
   :message==='download'?t('フラッシュカートを保存しました。「ファイルを開く」で読み込めます。','Flashcart saved. Choose Open files to load it again.'):'';
- return <main className="arduboy-app" ref={shell} data-arduboy-simulator onKeyDown={e=>{
+ return <main className="arduboy-app" ref={shell} data-arduboy-simulator data-arduboy-touch={nativeTouch||undefined} onKeyDown={e=>{
    if(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement||e.metaKey||e.ctrlKey||e.altKey)return;
    const code=alias(e.code) as KeyCode;
    if(state==='playing'&&KEY_CODES.has(code)){e.preventDefault();if(!e.repeat)sendKey(code,true);}
@@ -184,10 +185,10 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
     </div>
     <p className="arduboy-hint" role="status">{error||(state==='playing'?(job?.isCart?t('→ でカテゴリ、↓ でゲームを選び、A で始めます。','Press → for the category, ↓ for a game, then A to play.'):(job?.title??'')):state==='starting'||state==='fetching'?t('読み込み中…','Loading…'):
      t('フラッシュカート .bin、.arduboy、または .hex ＋ FX用 .bin を開けます。','Open a flashcart .bin, .arduboy, or .hex with FX .bin files.'))}</p>
-    <div className="arduboy-controls-row"><div className="arduboy-dpad">
+    {!nativeTouch&&<div className="arduboy-controls-row"><div className="arduboy-dpad">
       {control('ArrowUp',t('上','Up'),'▲')}{control('ArrowLeft',t('左','Left'),'◀')}{control('ArrowDown',t('下','Down'),'▼')}{control('ArrowRight',t('右','Right'),'▶')}
-     </div><div className="arduboy-ab">{control('KeyB','B','B')}{control('KeyA','A','A')}</div></div>
-    <div className="arduboy-footer"><span>{t('方向キー ＋ A/Z・B/X','Arrows + A/Z and B/X')} · <a href="https://github.com/tiberiusbrown/Ardens" target="_blank" rel="noreferrer noopener">Ardens (MIT)</a></span>
+     </div><div className="arduboy-ab">{control('KeyB','B','B')}{control('KeyA','A','A')}</div></div>}
+    <div className="arduboy-footer"><span>{nativeTouch?t('画面の下にある十字キー・A/Bで操作','Use the directions and A/B under the display'):t('方向キー ＋ A/Z・B/X','Arrows + A/Z and B/X')} · <a href="https://github.com/tiberiusbrown/Ardens" target="_blank" rel="noreferrer noopener">Ardens (MIT)</a></span>
      <button type="button" disabled={state!=='playing'} onClick={()=>{sendKey('F8',true);window.setTimeout(()=>sendKey('F8',false),90);}}>{t('リセット','Reset')}</button>
     </div>
    </section>
