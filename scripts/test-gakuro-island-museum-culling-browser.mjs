@@ -131,7 +131,8 @@ try{
      // Go above the entrance displays, then walk the passage between
      // the left wall displays and the center-left insect shelves.
      await p.keyboard.press('ArrowUp');
-     await move(2.15,5,-1,0,'KeyA',.05);
+     // The 0.12-wide target band is wider than one capped walking frame.
+     await move(2.15,5,-1,0,'KeyA',.06);
      await move(2.15,3.04,0,-1,'KeyW');
     }
     if(!base)await p.waitForFunction(id=>(document.querySelector('[data-museum-renderer]')?.dataset.museumLiveCases??'').split(',').includes(id),closeId);
