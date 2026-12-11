@@ -15,6 +15,7 @@ const port=await new Promise((resolve,reject)=>{probe.once('error',reject);probe
 await new Promise((resolve,reject)=>probe.close(err=>err?reject(err):resolve()));
 const origin='http://127.0.0.1:'+port,at=new Date(2026,11,10,11).valueOf();
 const enableExercise=process.env.QA_ISLAND_VISIT_COOP==='1';
+const compactExercise=enableExercise&&process.env.QA_ISLAND_VISIT_COMPACT==='1';
 const {outputFiles:[file]}=await build({entryPoints:['server/islandVisitLoopback.ts'],bundle:true,write:false,format:'cjs',platform:'node',external:['ws']});
 const nodeModule={exports:{}};
 new Function('require','module','exports',file.text)(createRequire(import.meta.url),nodeModule,nodeModule.exports);
@@ -33,7 +34,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1']});
 
  async function session(config){
-  const c=await browser.newContext({viewport:config.touch?{width:390,height:844}:{width:1120,height:740},hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP'});
+  const c=await browser.newContext({viewport:config.viewport??(config.touch?{width:390,height:844}:{width:1120,height:740}),hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP'});
   contexts.push(c);
   await c.addInitScript(()=>{
    const Native=window.WebSocket,created=[];
@@ -82,7 +83,7 @@ try{
  }
 
  const host=await session({lang:'ja',who:'Local Host',touch:false});
- const guest=await session({lang:'en',who:'Local Guest',touch:true});
+ const guest=await session({lang:'en',who:'Local Guest',touch:true,viewport:compactExercise?{width:568,height:320}:undefined});
  const open=host.button('招待を開く',host.panel);
  assert(await open.isDisabled());
  const checked=host.panel.getByRole('checkbox');
@@ -102,7 +103,7 @@ try{
  await guest.panel.getByLabel('Invitation code').fill(code);
  await guest.click(guest.button('Request a visit',guest.panel));await guest.phase('waiting');
  assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
- const another=await session({lang:'en',who:'Another Guest',touch:true});
+ const another=await session({lang:'en',who:'Another Guest',touch:true,viewport:compactExercise?{width:320,height:568}:undefined});
  await another.panel.getByLabel('Invitation code').fill(code);
  await another.click(another.button('Request a visit',another.panel));await another.phase('waiting');
  const status=host.panel.getByRole('status');
@@ -151,7 +152,8 @@ try{
   await secondGame.locator('button').filter({hasText:'Join cooperative observations'}).waitFor();
   assert.equal(await walk.locator('[data-island-visit-observation-marker]').count(),0);
   await guest.click(firstGame.getByRole('button',{name:'Join cooperative observations'}));
-  await firstGame.getByText(/Observations complete: 0/).waitFor();
+  if(compactExercise)await walk.locator('[data-island-visit-walk-progress]').getByText(/Observations 0\//).waitFor();
+  else await firstGame.getByText(/Observations complete: 0/).waitFor();
   assert.equal(await secondGame.locator('li').count(),0,'approved but not joined: do not expose landmark locations');
   assert.match(await secondGame.getAttribute('data-island-visit-cooperative'),/^offered$/);
   await another.click(secondGame.getByRole('button',{name:'Join cooperative observations'}));
@@ -179,19 +181,52 @@ try{
    }
    throw new Error('Cannot reach checkpoint '+goal.id);
   };
+  const centered=(locator,hit=true)=>locator.evaluate((element,check)=>{
+   const rect=element.getBoundingClientRect(),body=element.closest('.island-visit-body').getBoundingClientRect();
+   const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+   return {x,y,height:rect.height,visible:rect.top>=body.top&&rect.bottom<=body.bottom&&rect.left>=body.left&&rect.right<=body.right
+     &&(!check||element.contains(document.elementFromPoint(x,y)))};
+  },hit);
+  const directTap=async(session,locator)=>{
+   const target=await centered(locator);
+   assert(target.visible&&target.height>=44,JSON.stringify(target));
+   await session.page.touchscreen.tap(target.x,target.y);
+  };
   const observe=async(s,view,goal)=>{
    const here=await view.locator('[data-island-visit-guest-position]').getAttribute('data-island-visit-guest-position');
    assert.match(here,/^\d+,\d+$/);
    await view.locator('[data-island-visit-guest-controls]').focus();
-   for(const key of routeTo(here,goal))await s.page.keyboard.press(key);
-   await s.click(view.locator('[data-island-visit-observe="'+goal.id+'"]'));
+   const taps={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+   for(const key of routeTo(here,goal)){
+    if(compactExercise&&goal.id===1)await directTap(s,view.locator('[data-island-visit-guest-direction="'+taps[key]+'"]'));
+    else await s.page.keyboard.press(key);
+   }
+   const action=view.locator('[data-island-visit-observe="'+goal.id+'"]');
+   if(compactExercise){
+    const progress=view.locator('[data-island-visit-walk-progress]');
+    await progress.getByText('Move: arrows / WASD',{exact:true}).waitFor();
+    const fit=await Promise.all([centered(progress),centered(action),...await Promise.all(['up','down','left','right'].map(key=>
+      centered(view.locator('[data-island-visit-guest-direction="'+key+'"]'))))]);
+    assert(fit.every(x=>x.visible),'progress, observation, and all arrows must be hit-visible without scrolling: '+JSON.stringify(fit));
+    assert(fit.slice(1).every(x=>x.height>=44),'all compact actions must keep a 44px target');
+    if(goal.id===1)await s.page.screenshot({path:join(output,s===guest?'small-cooperative-landscape-mark.png':'small-cooperative-portrait-mark.png'),animations:'disabled'});
+    await directTap(s,action);
+   }else await s.click(action);
   };
   for(const goal of goals){
    await observe(guest,walk,goal);
    await observe(another,secondWalk,goal);
   }
-  await firstGame.getByText('All observations are complete!',{exact:true}).waitFor();
-  await secondGame.getByText('All observations are complete!',{exact:true}).waitFor();
+  if(compactExercise){
+   for(const view of [walk,secondWalk]){
+    const done=view.locator('[data-island-visit-walk-progress] [role=status]').getByText('All observations complete!',{exact:true});
+    await done.waitFor();assert((await centered(done,false)).visible,'completion caption stays in the viewport');
+    assert.equal(await done.getAttribute('aria-live'),'polite');
+   }
+  }else{
+   await firstGame.getByText('All observations are complete!',{exact:true}).waitFor();
+   await secondGame.getByText('All observations are complete!',{exact:true}).waitFor();
+  }
   await hostGame.getByText('すべての観察が完了しました！',{exact:true}).waitFor();
   await guest.page.screenshot({path:join(output,'normal-island-visit-cooperative-complete-en.png'),animations:'disabled'});
   await host.click(hostGame.getByRole('button',{name:'協力観察を終了',exact:true}));
@@ -200,6 +235,10 @@ try{
   await guest.phase('viewing');await another.phase('viewing');
   await secondWalk.locator('[data-island-visit-guest-controls]').focus();
   await another.page.keyboard.press('Escape');await secondWalk.waitFor({state:'detached'});
+  if(compactExercise){
+   await guest.page.setViewportSize({width:390,height:844});
+   await another.page.setViewportSize({width:390,height:844});
+  }
  }else assert.equal(await host.panel.locator(exercise).count(),0,'normal mode offers no exercise control');
  const startWalk=guest.panel.locator('[data-island-visit-start-walk]');
  const backToMap=guest.button('Back to terrain map',walk);
@@ -315,7 +354,7 @@ try{
   const local=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;return {inventory:s.inventory,coins:s.coins,position:s.position};});
   assert.deepEqual(local,before);assert.deepEqual(errors,[]);
  }
- console.log(enableExercise?'PASS actual noticeboard cooperative walk, host start, separate guest opt-in, all checkpoints completed by two visitors, terrain-only fallback and unchanged saves':
+ console.log(compactExercise?'PASS cooperative 568×320 and 320×568: no-scroll landmark touch targets, keyboard, visible completion, and terrain-only fallback with unchanged saves':enableExercise?'PASS actual noticeboard cooperative walk, host start, separate guest opt-in, all checkpoints completed by two visitors, terrain-only fallback and unchanged saves':
   'PASS ordinary noticeboard, opt-in only, actual 2-context consent, mobile terrain-only view, transport pause/resume/revoke, focus and private saves unchanged.');
 }finally{
  for(const c of contexts)await c.close();
