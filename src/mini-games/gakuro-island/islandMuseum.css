@@ -88,3 +88,5 @@
 .island-specimen-viewer-angles button{min-height:44px;flex:1 0 auto;padding:.34rem .65rem;border-radius:.64rem;}
 .island-specimen-viewer-angles button[aria-pressed="true"]{background:#d2e9dc;color:#21463b;}
 .island-specimen-viewer-angles button:focus-visible{outline:2px solid #368675;outline-offset:2px;}
+
+.island-museum-wing [data-museum-wing-heading]:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}

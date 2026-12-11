@@ -111,7 +111,7 @@ export function IslandMuseumDinosaur({state,lang,paused,lowQuality,onAction,onBa
  const act=(a:DinoAction)=>{const code=onAction(point.current,a);setMessage(code);return code;};
  return <section className="island-dino-wing" data-island-dino-wing data-dino-tile={cell.x+','+cell.z} data-dino-pose={p.x.toFixed(3)+','+p.z.toFixed(3)}>
   <div className="island-dino-stage">
-   <b>{L('化石復元ラボ','Fossil restoration lab','かせき ふくげんラボ')}</b>
+   <b role="heading" aria-level={3} tabIndex={-1} data-museum-wing-heading>{L('化石復元ラボ','Fossil restoration lab','かせき ふくげんラボ')}</b>
    <IslandDinosaurRoom3d point={p} state={state} active={nearby?.id} restored={restored} observed={observed} lowQuality={lowQuality}
     label={L('発掘資料の復元机と4つの展示台','Restoration bench and four display stands','ふくげんづくえと 4つの てんじだい')}
     fallback={<svg viewBox="0 0 360 240" role="img" aria-label={L('発掘資料の復元机と4つの展示台','Restoration bench and four display stands','ふくげんづくえと 4つの てんじだい')}>
