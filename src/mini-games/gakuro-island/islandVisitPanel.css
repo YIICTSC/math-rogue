@@ -15,3 +15,7 @@
 .island-visit-body figure svg{display:block;width:100%;max-height:48dvh;background:#d7ece6;border-radius:.45rem}
 .island-visit-legend li{display:flex;align-items:center;gap:.27rem}
 .island-visit-legend span{width:.86rem;height:.86rem;border:1px solid #6e8072;border-radius:.2rem}
+
+.island-visit-body select{box-sizing:border-box;width:100%;min-height:44px;padding:.25rem .55rem;font:inherit;color:inherit;background:#fffdf5;border:1px solid #8f9d77;border-radius:.35rem}
+.island-visit-body select:focus-visible{outline:2px solid #226b54;outline-offset:2px}
+.island-visit-body [data-island-visit-host-preview] svg{max-height:24dvh}

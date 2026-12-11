@@ -23,3 +23,23 @@ export function createIslandVisitPreview({width,height,tiles}:IslandVisitGeometr
  }
  return Object.freeze({version:1,access:'view-only',width,height,terrain:Object.freeze(terrain)});
 }
+
+/** This selection is local-only. Neither the selection nor the island's absolute coordinates travel. */
+export type IslandVisitHostScope='near'|'around'|'whole';
+export type IslandVisitHostGeometry=IslandVisitGeometry&Readonly<{center?:Readonly<{x:number;z:number}>}>;
+const scopeEdges={near:7,around:13} as const;
+export function createIslandVisitHostPreview(geometry:IslandVisitHostGeometry,scope:IslandVisitHostScope):IslandVisitPreview|null{
+ const source=createIslandVisitPreview(geometry);
+ if(!source)return null;
+ if(scope==='whole')return source;
+ if(scope!=='near'&&scope!=='around')return null;
+ const point=geometry.center;
+ const {width:fullWidth,height:fullHeight}=source;
+ if(!point||!Number.isSafeInteger(point.x)||!Number.isSafeInteger(point.z)||point.x<0||point.z<0||point.x>=fullWidth||point.z>=fullHeight)return null;
+ const edge=scopeEdges[scope];
+ const width=Math.min(edge,fullWidth),height=Math.min(edge,fullHeight);
+ const left=Math.min(fullWidth-width,Math.max(0,point.x-Math.floor(width/2)));
+ const top=Math.min(fullHeight-height,Math.max(0,point.z-Math.floor(height/2)));
+ const terrain=Array.from({length:height},(_,i)=>source.terrain.slice((top+i)*fullWidth+left,(top+i)*fullWidth+left+width)).flat();
+ return Object.freeze({version:1,access:'view-only',width,height,terrain:Object.freeze(terrain)});
+}

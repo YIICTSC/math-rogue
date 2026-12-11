@@ -3011,7 +3011,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        {IslandVisitDevEntry&&state.mode==='real'&&!assignment&&<React.Suspense fallback={null}>
         <IslandVisitDevEntry lang={lang} project={()=>{const active=current.current;if(!active||active.mode!=='real')return null;
          const terrain=islandFieldStationWorld(active);
-         return {width:terrain.width,height:terrain.height,tiles:terrain.tiles.map(({x,z,terrain})=>({x,z,terrain}))};
+         return {width:terrain.width,height:terrain.height,center:active.position,tiles:terrain.tiles.map(({x,z,terrain})=>({x,z,terrain}))};
         }}/>
        </React.Suspense>}
        <IslandLearningMissions lang={lang} ledger={state.learningMissions} enabled={!assignment} onSelect={showMissionPicker}/>

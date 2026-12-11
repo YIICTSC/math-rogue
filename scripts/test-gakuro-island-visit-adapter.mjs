@@ -6,7 +6,7 @@ const {outputFiles:[file]}=await build({stdin:{contents:`
  export * from './src/mini-games/gakuro-island/islandVisitBrowserAdapter';
  export * from './src/mini-games/gakuro-island/islandVisitPreview';
 `,resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
-const {createIslandVisitBrowserAdapter,createIslandVisitPreview,islandVisitLoopbackUrl}=await import('data:text/javascript;base64,'+Buffer.from(file.text).toString('base64'));
+const {createIslandVisitBrowserAdapter,createIslandVisitPreview,createIslandVisitHostPreview,islandVisitLoopbackUrl}=await import('data:text/javascript;base64,'+Buffer.from(file.text).toString('base64'));
 const local={dev:true,enabled:'1',port:'18900',hostname:'127.0.0.1',protocol:'http:'};
 assert.equal(islandVisitLoopbackUrl(local),'ws://127.0.0.1:18900/island-visit-loopback');
 for(const invalid of [{dev:false},{enabled:undefined},{enabled:'true'},{port:'0'},{port:'01'},{port:'65536'},{port:'9/anything'},{hostname:'localhost'},{hostname:'192.168.0.2'},{protocol:'https:'}]){
@@ -16,6 +16,26 @@ const map=createIslandVisitPreview({width:2,height:2,tiles:[
  {x:0,z:0,terrain:'grass'},{x:1,z:0,terrain:'sand'},{x:0,z:1,terrain:'sea'},{x:1,z:1,terrain:'path'},
 ]});
 assert(map);
+const geometry={width:20,height:15,center:{x:19,z:0},tiles:Array.from({length:300},(_,i)=>({
+ x:i%20,z:Math.floor(i/20),terrain:i%3===0?'path':i%5===0?'sea':'grass',privateNote:'NO_PRIVATE_TERRAIN_FIELD',
+})),privateName:'NO_PRIVATE_ISLAND_NAME'};
+for(const [scope,width,height] of [['near',7,7],['around',13,13],['whole',20,15]]){
+ const approved=createIslandVisitHostPreview(geometry,scope);
+ assert.deepEqual(Object.keys(approved),['version','access','width','height','terrain']);
+ assert.deepEqual([approved.width,approved.height],[width,height]);
+ assert.equal(approved.terrain.length,width*height);
+ assert.equal(approved.terrain[0],geometry.tiles[20-width].terrain,'crop at northeast boundary');
+ assert.equal(approved.terrain.at(-1),geometry.tiles[(height-1)*20+19].terrain);
+ assert(!JSON.stringify(approved).includes('NO_PRIVATE'));
+ assert(Object.isFrozen(approved)&&Object.isFrozen(approved.terrain));
+}
+assert.equal(createIslandVisitHostPreview({...geometry,center:{x:-1,z:0}},'near'),null);
+assert.equal(createIslandVisitHostPreview({...geometry,center:undefined},'near'),null);
+assert.equal(createIslandVisitHostPreview({...geometry,tiles:geometry.tiles.slice(1)},'near'),null);
+assert.equal(createIslandVisitHostPreview(geometry,'unexpected'),null);
+assert.deepEqual(createIslandVisitHostPreview({...map,tiles:[
+ {x:0,z:0,terrain:'grass'},{x:1,z:0,terrain:'sand'},{x:0,z:1,terrain:'sea'},{x:1,z:1,terrain:'path'},
+],center:{x:0,z:0}},'near'),map);
 const code='90AB12345678CDEF', token='A'.repeat(43), rotated='B'.repeat(43), sockets=[];
 let now=1000;
 class TestSocket extends EventTarget{
