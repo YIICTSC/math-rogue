@@ -38,14 +38,18 @@ async function glb(path){
  let positions=0;
  for(const m of meshes)for(const p of parsed.meshes[m].primitives){
   const a=parsed.accessors[p.attributes.POSITION],v=parsed.bufferViews[a.bufferView];
-  assert(a.count>=3&&a.type==='VEC3'&&a.componentType===5126);
+  const positionReaders={5120:['readInt8',1],5121:['readUInt8',1],5122:['readInt16LE',2],5123:['readUInt16LE',2],5126:['readFloatLE',4]};
+  const encoding=positionReaders[a.componentType];
+  assert(a.count>=3&&a.type==='VEC3'&&encoding);
+  if(a.componentType!==5126)assert(parsed.extensionsUsed?.includes('KHR_mesh_quantization'));
+  const [get,bytes]=encoding;
   assert(v?.buffer===0&&Array.isArray(a.min)&&a.min.length===3&&a.max.length===3);
   assert(a.min.every((x,i)=>Number.isFinite(x)&&Number.isFinite(a.max[i])&&a.max[i]>=x));
-  const off=(v.byteOffset??0)+(a.byteOffset??0),stride=v.byteStride??12,end=off+(a.count-1)*stride+12;
+  const off=(v.byteOffset??0)+(a.byteOffset??0),stride=v.byteStride??3*bytes,end=off+(a.count-1)*stride+3*bytes;
   assert(end<=(v.byteOffset??0)+v.byteLength&&end<=binLength);
   const binary=jsonEnd+8;let sample=0;
   for(let i=0;i<a.count;i++)for(let k=0;k<3;k++){
-   const n=data.readFloatLE(binary+off+i*stride+k*4);
+   const n=data[get](binary+off+i*stride+k*bytes);
    assert(Number.isFinite(n));sample+=Math.abs(n);
   }
   assert(sample>0);positions+=a.count;
