@@ -29,7 +29,8 @@ try{
   args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  for(const quality of settings){
   const fallback=quality==='fallback',stats=report.metrics[quality]={};
-  const c=await browser.newContext({locale:'ja-JP',viewport:quality==='low'?{width:360,height:640}:{width:1000,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
+  const viewport=quality==='low'?{width:360,height:640}:{width:1000,height:720};
+  const c=await browser.newContext({locale:'ja-JP',viewport,deviceScaleFactor:1,serviceWorkers:'block'});
   try{
    await c.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
    await c.addInitScript(fallback=>{
@@ -152,14 +153,14 @@ try{
        await watchExit.click({trial:true});
        if(process.env.MUSEUM_CULL_SCREENSHOTS==='1')await civicScreenshot(c,p,out,'aquarium-watch-'+orientation);
       }
-      await p.setViewportSize({width:1000,height:720});
+      await p.setViewportSize(viewport);
      }
      await p.keyboard.press('Escape');
      await watchExit.waitFor({state:'detached'});
      await p.waitForFunction(()=>document.activeElement?.hasAttribute('data-museum-watch-open'));
      await watchOpen.waitFor();
      const restored=await watchOpen.boundingBox();
-     assert(restored&&restored.y>=0&&restored.y+restored.height<=(quality==='low'?640:720)+.5,'Restored control stays on-screen: '+JSON.stringify(restored));
+     assert(restored&&restored.x>=0&&restored.y>=0&&restored.x+restored.width<=viewport.width+.5&&restored.y+restored.height<=viewport.height+.5,'Restored control stays on-screen: '+JSON.stringify(restored));
      await watchOpen.click({trial:true});
      await hall.getByRole('button',{name:'展示を調べる',exact:true}).press('Enter');
      const specimen=hall.locator('[data-island-fossil-renderer=ready]');
