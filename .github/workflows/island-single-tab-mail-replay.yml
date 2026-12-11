@@ -1,0 +1,50 @@
+name: Island b51 single-tab mail replay
+on:
+  push:
+    branches: [codex/gakuro-island-b51-single-tab-mail-replay]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        method: [shortcut]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-mail
+      ISLAND_MAIL_SCREENSHOTS: "0"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - run: |
+          test "$(git rev-parse HEAD^)" = "261c59ea4442787f09f61577ec2ada73f84fa409"
+          test "$(git rev-parse HEAD~2)" = "b51eebe049a66bdfb0f0107459bcf78c6ce1a68a"
+          git diff --quiet HEAD~2 HEAD -- src server public
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.method == 'shortcut'
+        run: sudo apt-get install -y xdotool xvfb
+      - if: matrix.method == 'shortcut'
+        run: ISLAND_MAIL_NAV_METHOD=shortcut xvfb-run -a node scripts/test-gakuro-island-single-tab-mail-replay.mjs
+      - if: matrix.method != 'shortcut'
+        run: ISLAND_MAIL_NAV_METHOD=${{ matrix.method }} node scripts/test-gakuro-island-single-tab-mail-replay.mjs
