@@ -1,3 +1,5 @@
+import {noteOctaveValue} from './noteGrid';
+import {isDrumInstrument} from './instrumentVoices';
 import {scheduleSequenceNote} from './audio';
 import {scheduleMetronome} from './studioTempo';
 import {buildMeterTimeline,locateMeterStep} from './meter';
@@ -19,11 +21,12 @@ export interface LiveSequence {
   stop:()=>void;
   updateMix:()=>void;
   currentStep:()=>number;
-  updateNote:(track:Track,step:number,pitch:number,note?:Note)=>void;
+  updateNote:(track:Track,step:number,pitch:number,note?:Note,octave?:number)=>void;
 }
 const LOOKAHEAD=.065;
 const INTERVAL_MS=18;
-const key=(id:string,step:number,pitch:number)=>JSON.stringify([id,step,pitch]);
+const key=(track:Track,step:number,pitch:number,octave?:number)=>
+  JSON.stringify([track.id,step,pitch,isDrumInstrument(track.instrument)?0:noteOctaveValue(octave)]);
 
 /**
  * The playhead, recording mix and generated notes share the AudioContext clock.
@@ -97,7 +100,7 @@ export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingS
     outputs.clear(); compressor.disconnect();
   };
   const schedule=(track:Track,note:Note,ordinal:number)=>{
-    const id=key(track.id,note.step,note.pitch), at=start+ordinal*stepDuration;
+    const id=key(track,note.step,note.pitch,note.octave), at=start+ordinal*stepDuration;
     if(stopped||pending.get(id)?.has(ordinal)) return;
     const output=getOutput(track);
     const gate=ctx.createGain();
@@ -138,11 +141,11 @@ export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingS
   };
   interval=window.setInterval(fill,INTERVAL_MS);
   fill(); tick();
-  return {stop,updateMix,currentStep,updateNote:(track,step,pitch,note)=>{
+  return {stop,updateMix,currentStep,updateNote:(track,step,pitch,note,octave=note?.octave)=>{
     if(stopped||step<rangeStart||step>=rangeStart+span) return;
     const now=ctx.currentTime;
     if(!note) {
-      const id=key(track.id,step,pitch);
+      const id=key(track,step,pitch,octave);
       const gates=pending.get(id);
       if(gates){
         for(const {at,gate} of gates.values()) {
@@ -157,7 +160,7 @@ export function startLiveSequence({ctx,readProject,fromBar,toBar,loop,recordingS
       return;
     }
     // Replace future attacks only; an already-triggered tail is not restarted.
-    const gates=pending.get(key(track.id,step,pitch));
+    const gates=pending.get(key(track,step,pitch,octave));
     if(gates)for(const [ordinal,{at,gate}] of gates)if(at>=now+.003){
       gate.disconnect();gates.delete(ordinal);
     }

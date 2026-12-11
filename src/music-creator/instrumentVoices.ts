@@ -1,6 +1,7 @@
-import {PITCH_SEMITONES} from './noteGrid';
+import {noteOctaveValue,PITCH_SEMITONES} from './noteGrid';
 import {ACOUSTIC_INSTRUMENT_SAMPLES,type AcousticInstrumentId} from './acousticInstrumentSamples';
 import {recordedInstrumentBase} from './recordedInstrumentSettings';
+import {EXTRA_INSTRUMENT_NAMES, EXTRA_INSTRUMENT_PRESETS} from './extraInstrumentPresets';
 // Built-in, original Web Audio voices. Stable IDs are part of the song format.
 const voices = {
   keys: ['keys', '鍵盤', 'Keys', 'けんばん'],
@@ -44,6 +45,7 @@ const voices = {
   'recorded-jazz-kit': ['drums', '生ドラム：ジャズ', 'Acoustic jazz drums', 'なまドラム：ジャズ'],
   'recorded-live-kit': ['drums', '生ドラム：ライブ', 'Acoustic live drums', 'なまドラム：ライブ'],
   'recorded-brush-kit': ['drums', '生ドラム：ブラシ', 'Acoustic brush drums', 'なまドラム：ブラシ'],
+  ...EXTRA_INSTRUMENT_NAMES,
   recording: ['recording', '録音', 'Recording', 'ろくおん'],
 } as const;
 type OriginalInstrument=keyof typeof voices;
@@ -66,6 +68,10 @@ const voiceInfo = (instrument: Instrument):readonly [InstrumentFamily,string,str
    const sample=ACOUSTIC_INSTRUMENT_SAMPLES[instrument as AcousticInstrumentId];
    return [sample.family,sample.ja+'（実録）',sample.en+' (recorded)',sample.hi+'（じつろく）'];
  }
+ if(Object.hasOwn(EXTRA_INSTRUMENT_NAMES,instrument)){
+   const [family,ja,en,hi]=EXTRA_INSTRUMENT_NAMES[instrument as keyof typeof EXTRA_INSTRUMENT_NAMES];
+   return [family,ja+'（合成）',en+' (synthesized)',hi+'（ごうせい）'];
+ }
  return voices[instrument as OriginalInstrument]??voices.keys;
 };
 export const instrumentFamily = (instrument: Instrument): InstrumentFamily => voiceInfo(instrument)[0];
@@ -81,6 +87,7 @@ type Voice = {
 };
 const layer = (ratio:number,gain:number,time:number,cents?:number):Layer => ({ratio,gain,time,cents});
 const presets = {
+  ...EXTRA_INSTRUMENT_PRESETS,
   'grand-piano': {harmonics:[1,.54,.29,.16,.098,.034,.018],attack:.004,decay:.27,sustain:.22,release:.21,level:.28,
     cutoff:[9,3.8],layers:[layer(1.998,.12,.09),layer(3.01,.08,.13)]},
   'electric-piano': {harmonics:[1,.06,.18,.032,.027],attack:.009,decay:.32,sustain:.36,release:.23,level:.34,
@@ -150,6 +157,12 @@ export function instrumentRootMidi(name: Instrument) {
   if(name==='bass')return 36;
   if(name==='bell')return 72;
   return 60+((presets as Partial<Record<Instrument,Voice>>)[name]?.transpose??0);
+}
+/** No folding or clamping to another pitch when the requested key is outside MIDI's address space. */
+export function editorNoteMidi(instrument:Instrument,pitch:number,octave?:number){
+  const semitone=PITCH_SEMITONES[pitch];if(semitone===undefined)return undefined;
+  const midi=instrumentRootMidi(instrument)+semitone+12*noteOctaveValue(octave);
+  return midi>=0&&midi<=127?midi:undefined;
 }
 const caches = new WeakMap<BaseAudioContext,{waves:Map<string,PeriodicWave>;noise:AudioBuffer}>();
 function wave(ctx:BaseAudioContext,name:string,partials:readonly number[]) {

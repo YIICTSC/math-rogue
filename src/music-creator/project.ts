@@ -1,4 +1,5 @@
 import {buildMeterTimeline, MAX_METER_BARS, STEPS_PER_QUARTER, type MeterProject} from './meter';
+import {noteMatches,noteOctaveValue} from './noteGrid';
 import type {RecordingEffects} from './recordingEffects';
 import type {Instrument} from './instrumentVoices';
 export {INSTRUMENTS, type Instrument} from './instrumentVoices';
@@ -31,9 +32,9 @@ export const makeProject = (name: string, firstTrack: string): MusicProject => (
   id: newId(), name, bpm: 110, bars: 4, tracks: [makeTrack('keys', firstTrack)], updatedAt: Date.now(),
 });
 export const toggleNote = (notes: Note[], step: number, pitch: number, length = 1, velocity = 1, octave = 0) =>
-  notes.some(note => note.step === step && note.pitch === pitch)
-    ? notes.filter(note => note.step !== step || note.pitch !== pitch)
-    : [...notes, {step, pitch, length, velocity, octave}];
+  notes.some(note => noteMatches(note,step,pitch,octave))
+    ? notes.filter(note => !noteMatches(note,step,pitch,octave))
+    : [...notes, {step, pitch, length, velocity, octave:noteOctaveValue(octave)}];
 export const audibleTracks = (tracks: Track[]) => {
   const hasSolo = tracks.some(track => track.solo && !track.muted);
   return tracks.filter(track => !track.muted && (!hasSolo || track.solo));

@@ -34,8 +34,9 @@ try {
   await open();
   await page.getByLabel('追加する楽器').selectOption('recording');
   await button('＋ トラックを追加').click();
+  await button('ボイス・そのほか').click();
   const preset=page.getByLabel('プリセット');
-  const monitor=page.getByLabel('録音中にエフェクトを聴く');
+  const monitor=page.getByLabel('ヘッドホンで録音中に聴く');
   assert.equal(await preset.inputValue(),'clean');
   assert.equal(await monitor.isChecked(),false);
   await preset.selectOption('space');
@@ -59,11 +60,11 @@ try {
   await delay.fill('0.8');
   assert.equal(await preset.inputValue(),'custom');
   await monitor.check();
-  await page.getByText('音が回り込まないよう、ヘッドホンを使ってください。',{exact:true}).waitFor();
+  await page.getByText('スピーカーを切り、ヘッドホンを使ってください。録音には原音だけを保存します。',{exact:true}).waitFor();
   await button('● マイクで録音').click();
   await button('■ 録音を終了').waitFor();
   assert.equal(await page.evaluate(()=>window.fxMonitorStarted),1);
-  assert(await delay.isDisabled());
+  assert(await delay.isEnabled(),'Effects can be adjusted without modifying the dry capture');
   await page.waitForTimeout(650);
   await button('■ 録音を終了').click();
   await page.locator('.ms-clip').waitFor();
@@ -141,10 +142,11 @@ try {
   await page.getByLabel('保存した曲').selectOption({label:'新しい曲'});
   await tab('トラック').click();
   await page.locator('.ms-track-label').getByText('録音 2',{exact:true}).click();
+  await button('ボイス・そのほか').click();
   assert.equal(await preset.inputValue(),'custom');
   assert.equal(await monitor.isChecked(),false,'Live monitoring requires fresh user opt-in');
   assert.deepEqual(errors,[]);
-  console.log('PASS twelve audible recording effects, presets/bypass, tempo/peak checks, tails across bars, monitor/cleanup, dry take retained, preset roundtrip, phone layout');
+  console.log('PASS all audible recording effects, presets/bypass, tempo/peak checks, tails across bars, monitor/cleanup, dry take retained, preset roundtrip, phone layout');
 } finally {
   await browser?.close();
   await vite?.close();

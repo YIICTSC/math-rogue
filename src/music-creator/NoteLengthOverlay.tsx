@@ -1,8 +1,9 @@
 import type {CSSProperties, PointerEvent} from 'react';
+import {noteSlotKey} from './noteGrid';
 import {locateMeterStep,type MeterTimeline} from './meter';
 import {MAX_NOTE_LENGTH,MIN_NOTE_LENGTH,type Note} from './project';
 export type LengthGesture={pointerId:number;note:Note;x:number;stepWidth:number;layout:string};
-export const lengthNoteKey=(n:Note)=>n.step+':'+n.pitch;
+export const lengthNoteKey=noteSlotKey;
 type Props={
   windowStart:number;count:number;layout:'full'|'half';notes:Note[];
   rowByPitch:Map<number,number>;labelsByPitch:Map<number,string>;totalSteps:number;timing:MeterTimeline;

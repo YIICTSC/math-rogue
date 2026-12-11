@@ -1,3 +1,4 @@
+import {connectAmpRig,normalizeAmpRig,type AmpRig} from './ampRig';
 export const RECORDING_EFFECTS = [
   ['compressor','コンプレッサー','Compressor','おとの つよさを そろえる'],
   ['chorus','コーラス','Chorus','コーラス'],
@@ -10,13 +11,14 @@ export const RECORDING_EFFECTS = [
   ['robot','ロボット声','Robot voice','ロボットの こえ'],
   ['synth','シンセ声','Synth voice','シンセの こえ'],
   ['arcade','8ビット風','8-bit tone','ゲームおん ふう'],
+  ['octave','オクターブ・ファズ','Octave fuzz','オクターブ ファズ'],
   ['tremolo','トレモロ','Tremolo','おとの ゆれ'],
 ] as const;
 
 type Effect = typeof RECORDING_EFFECTS[number][0];
 type LegacyEffect = 'compressor' | 'chorus' | 'delay' | 'reverb' | 'radio';
-export type RecordingEffects = Record<LegacyEffect, number> & Partial<Record<Exclude<Effect, LegacyEffect>, number>> & {bypass?: boolean};
-type NormalizedRecordingEffects = Record<Effect, number> & {bypass: boolean};
+export type RecordingEffects = Record<LegacyEffect, number> & Partial<Record<Exclude<Effect, LegacyEffect>, number>> & {bypass?: boolean; rig?:Partial<AmpRig>};
+type NormalizedRecordingEffects = Record<Effect, number> & {bypass: boolean; rig?:AmpRig};
 export const RECORDING_PRESETS = [
   ['clean','原音','Dry','そのまま', {}],
   ['vocal','ボーカル','Vocal','うたごえ', {compressor:.55,reverb:.24}],
@@ -38,12 +40,12 @@ export function normalizeRecordingEffects(value?: Partial<RecordingEffects>): No
     return typeof n === 'number' && Number.isFinite(n) ? Math.max(0,Math.min(1,n)) : 0;
   };
   const levels = Object.fromEntries(RECORDING_EFFECTS.map(([key]) => [key, level(key)])) as Record<Effect, number>;
-  return {...levels, bypass: value?.bypass === true};
+  return {...levels, bypass: value?.bypass === true, ...(value?.rig?{rig:normalizeAmpRig(value.rig)}:{})};
 }
 
 export function hasRecordingEffects(setting?: Partial<RecordingEffects>) {
   const fx = normalizeRecordingEffects(setting);
-  return !fx.bypass && RECORDING_EFFECTS.some(([key]) => fx[key] > 0);
+  return !fx.bypass && (Boolean(fx.rig&&fx.rig.model!=='off') || RECORDING_EFFECTS.some(([key]) => fx[key] > 0));
 }
 
 const impulses = new WeakMap<BaseAudioContext,AudioBuffer>();
@@ -69,7 +71,7 @@ function roomImpulse(ctx: BaseAudioContext) {
 export function connectRecordingEffects(ctx: BaseAudioContext, out: AudioNode,
   setting?: Partial<RecordingEffects>, bpm = 110) {
   const fx = normalizeRecordingEffects(setting);
-  if (fx.bypass || !RECORDING_EFFECTS.some(([key]) => fx[key] > 0)) return {input:out, dispose:()=>{}};
+  if (!hasRecordingEffects(fx)) return {input:out, dispose:()=>{}};
   const nodes: AudioNode[] = [];
   const oscillators: OscillatorNode[] = [];
   const own = <T extends AudioNode>(node:T):T => { nodes.push(node); return node; };
@@ -117,6 +119,15 @@ export function connectRecordingEffects(ctx: BaseAudioContext, out: AudioNode,
     stage.connect(fuzz).connect(smooth);
     mix(smooth,fx.fuzz,1);
   }
+  if (fx.octave) {
+    // Full-wave folding adds an octave-up harmonic, like an analog octave-fuzz pedal.
+    const fold=shape(x=>Math.tanh(Math.abs(x)*(1+5*fx.octave))*.63);
+    const removeDC=filter('highpass',fx.rig?.model==='bass'?34:58);
+    const smooth=filter('lowpass',3800);
+    stage.connect(fold).connect(removeDC).connect(smooth);
+    mix(smooth,fx.octave,1);
+  }
+  if(fx.rig)stage=connectAmpRig(ctx,stage,fx.rig,own);
   if (fx.cabinet) {
     const high = filter('highpass',125);
     const body = filter('peaking',930,.9);
@@ -204,7 +215,7 @@ export function connectRecordingEffects(ctx: BaseAudioContext, out: AudioNode,
     stage.connect(reverb);
     mix(reverb,fx.reverb*.68);
   }
-  if (fx.drive || fx.fuzz || fx.cabinet || fx.synth || fx.robot || fx.arcade || fx.tremolo) {
+  if ((fx.rig&&fx.rig.model!=='off') || fx.octave || fx.drive || fx.fuzz || fx.cabinet || fx.synth || fx.robot || fx.arcade || fx.tremolo) {
     const guard = shape(x=>{
       const a = Math.abs(x);
       return a <= .8 ? x : Math.sign(x)*(.8+.16*Math.tanh((a-.8)/.16));

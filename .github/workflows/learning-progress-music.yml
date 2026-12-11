@@ -50,6 +50,7 @@ jobs:
           node scripts/test-music-creator.mjs
           node scripts/test-music-creator-editor-scale.mjs
           node scripts/test-music-creator-arrangement.mjs
+          node scripts/test-music-creator-compose.mjs
           node scripts/test-music-creator-meter.mjs
           node scripts/test-studio-history.mjs
       - name: Unit selection and mixing in Chromium
@@ -65,6 +66,11 @@ jobs:
           node scripts/test-music-creator-editor-zoom-browser.mjs
           node scripts/test-music-creator-daw-browser.mjs
           node scripts/test-music-creator-arrangement-browser.mjs
+          node scripts/test-music-creator-compose-browser.mjs
+          node scripts/test-music-creator-editor-octave-browser.mjs
+          node scripts/test-music-creator-extra-instruments-browser.mjs
+          node scripts/test-music-creator-region-actions-browser.mjs
+          node scripts/test-music-creator-rig-browser.mjs
           node scripts/test-music-creator-title-release-browser.mjs
           node scripts/test-music-creator-mixed-meter-browser.mjs
           node scripts/test-music-creator-meter-audio-browser.mjs
