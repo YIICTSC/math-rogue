@@ -1,0 +1,134 @@
+import {decodeIslandVisitClient,isIslandVisitCode,isIslandVisitToken,VISIT_MAX_MS,VISIT_MAX_PLAYERS,VISIT_MAX_SEAT_ID,VISIT_REJOIN_MS,type IslandVisitClientMessage,type IslandVisitClientOpen,type IslandVisitServerMessage} from './islandVisitWire';
+import type {IslandVisitPreview} from './islandVisitPreview';
+
+type Member=Readonly<{seat:number;token:string;connection:string|null;until:number|null;approved:boolean}>;
+export type IslandVisitRoom=Readonly<{
+ code:string;map:IslandVisitPreview;host:Member;guests:readonly Member[];
+ expiresAt:number;rejoinMs:number;now:number;lastSeat:number;
+}>;
+export type IslandVisitEffect=Readonly<{connection:string;packet:IslandVisitServerMessage;close?:true}>;
+export type IslandVisitRoomResult=Readonly<{room:IslandVisitRoom|null;effects:readonly IslandVisitEffect[]}>;
+export type IslandVisitRoomEvent=
+ |Readonly<{type:'packet';connection:string;message:IslandVisitClientMessage;issuedToken?:string;now:number}>
+ |Readonly<{type:'disconnect';connection:string;now:number}>
+ |Readonly<{type:'tick';now:number}>;
+type Create=Readonly<{connection:string;code:string;token:string;message:IslandVisitClientOpen;now:number;roomMs?:number;rejoinMs?:number}>;
+const clock=(n:number)=>Number.isSafeInteger(n)&&n>=0;
+const duration=(d:number,limit:number)=>Number.isSafeInteger(d)&&d>0&&d<=limit;
+const validConnection=(s:string)=>typeof s==='string'&&s.length>0&&s.length<=128;
+const members=(room:IslandVisitRoom)=>[room.host,...room.guests];
+const fresh=(room:IslandVisitRoom,token:unknown):token is string=>isIslandVisitToken(token)&&members(room).every(p=>p.token!==token);
+const session=(room:IslandVisitRoom,member:Member):IslandVisitServerMessage=>({
+ type:'session',role:member.seat===0?'host':'guest',code:room.code,token:member.token,expiresAt:room.expiresAt,maxPlayers:VISIT_MAX_PLAYERS,
+});
+const roster=(room:IslandVisitRoom):IslandVisitServerMessage=>({
+ type:'roster',guests:room.guests.map(g=>({seat:g.seat,approved:g.approved,connected:g.connection!==null})),
+});
+const visitorView=(room:IslandVisitRoom,member:Member):IslandVisitServerMessage=>
+ !member.approved?{type:'waiting'}:room.host.connection?{type:'view',map:room.map}:{type:'paused'};
+function emit(effects:IslandVisitEffect[],connection:string|null,packet:IslandVisitServerMessage,close=false){
+ if(connection!==null)effects.push(close?{connection,packet,close:true}:{connection,packet});
+}
+function update(room:IslandVisitRoom,p:Member):IslandVisitRoom{
+ return p.seat===0?{...room,host:p}:{...room,guests:room.guests.map(g=>g.seat===p.seat?p:g)};
+}
+function closeRoom(room:IslandVisitRoom,effects:IslandVisitEffect[]):IslandVisitRoomResult{
+ for(const p of members(room))emit(effects,p.connection,{type:'closed'},true);
+ return {room:null,effects};
+}
+export function createIslandVisitRoom(options:Create):IslandVisitRoomResult{
+ const {connection,code,token,now,roomMs=VISIT_MAX_MS,rejoinMs=VISIT_REJOIN_MS}=options;
+ const effects:IslandVisitEffect[]=[];
+ const message=decodeIslandVisitClient(options.message);
+ if(!validConnection(connection)||!isIslandVisitCode(code)||!isIslandVisitToken(token)||!clock(now)
+  ||!duration(roomMs,VISIT_MAX_MS)||!duration(rejoinMs,VISIT_REJOIN_MS)||!clock(now+roomMs)||message?.type!=='open'){
+  if(validConnection(connection))emit(effects,connection,{type:'denied'},true);
+  return {room:null,effects};
+ }
+ const host={seat:0,token,connection,until:null,approved:true};
+ const room:IslandVisitRoom={code,map:message.map,host,guests:[],expiresAt:now+roomMs,rejoinMs,now,lastSeat:0};
+ emit(effects,connection,session(room,host));
+ emit(effects,connection,roster(room));
+ return {room,effects};
+}
+
+/** One deterministic room. The adapter supplies opaque connection keys, clock and fresh random tokens. */
+export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomEvent):IslandVisitRoomResult{
+ const effects:IslandVisitEffect[]=[];
+ const now=event.now;
+ if(!clock(now)||now<input.now)return {room:input,effects};
+ // Equal-to-deadline is expired, even if a queued resume reaches us before the sweep.
+ if(now>=input.expiresAt||(input.host.until!==null&&now>=input.host.until)){
+  const stopped=closeRoom(input,effects);
+  // A new socket trying to enter an expired room is not in the terminal fan-out.
+  if(event.type==='packet'&&validConnection(event.connection)&&!members(input).some(p=>p.connection===event.connection))
+   emit(effects,event.connection,{type:'denied'},true);
+  return stopped;
+ }
+ const guests=input.guests.filter(g=>g.until===null||now<g.until);
+ let room:IslandVisitRoom={...input,now,guests};
+ const changed=guests.length!==input.guests.length;
+ const result=(updateRoster=false):IslandVisitRoomResult=>{
+  if(changed||updateRoster)emit(effects,room.host.connection,roster(room));
+  return {room,effects};
+ };
+ if(event.type==='tick'||!validConnection(event.connection))return result();
+ const {connection}=event;
+ const actor=members(room).find(p=>p.connection===connection);
+ if(event.type==='disconnect'){
+  if(!actor)return result();
+  const until=now+Math.min(room.rejoinMs,room.expiresAt-now);
+  room=update(room,{...actor,connection:null,until});
+  if(actor.seat===0)for(const g of room.guests)if(g.approved)emit(effects,g.connection,{type:'paused'});
+  return result(actor.seat!==0);
+ }
+ const deny=(close=!actor):IslandVisitRoomResult=>{emit(effects,connection,{type:'denied'},close);return result();};
+ const message=decodeIslandVisitClient(event.message);
+ if(!message)return deny();
+ switch(message.type){
+ case 'open':return deny();
+ case 'request':{
+  if(actor||message.code!==room.code||room.host.connection===null||room.guests.length>=VISIT_MAX_PLAYERS-1
+   ||room.lastSeat>=VISIT_MAX_SEAT_ID||!fresh(room,event.issuedToken))return deny();
+  const guest:Member={seat:room.lastSeat+1,token:event.issuedToken,connection,until:null,approved:false};
+  room={...room,guests:[...room.guests,guest],lastSeat:guest.seat};
+  emit(effects,connection,session(room,guest));emit(effects,connection,{type:'waiting'});
+  return result(true);
+ }
+ case 'resume':{
+  if(actor||message.code!==room.code||!fresh(room,event.issuedToken))return deny();
+  const p=members(room).find(m=>m.connection===null&&m.until!==null&&now<m.until&&m.token===message.token);
+  if(!p)return deny();
+  const joined:Member={...p,connection,token:event.issuedToken,until:null};
+  room=update(room,joined);
+  emit(effects,connection,session(room,joined));
+  if(joined.seat===0){
+   for(const g of room.guests)if(g.approved)emit(effects,g.connection,visitorView(room,g));
+  }else emit(effects,connection,visitorView(room,joined));
+  return result(true);
+ }
+ case 'approve':case 'decline':case 'revoke':{
+  if(actor?.seat!==0)return deny();
+  const guest=room.guests.find(g=>g.seat===message.seat);
+  if(!guest||(message.type==='revoke'?!guest.approved:guest.approved))return deny();
+  if(message.type==='approve'){
+   // The host should actively approve a connected visitor, not a stale roster row.
+   if(guest.connection===null)return deny();
+   const approved={...guest,approved:true};
+   room=update(room,approved);
+   emit(effects,approved.connection,visitorView(room,approved));
+  }else{
+   room={...room,guests:room.guests.filter(g=>g!==guest)};
+   emit(effects,guest.connection,{type:'closed'},true);
+  }
+  return result(true);
+ }
+ case 'leave':{
+  if(!actor||actor.seat===0)return deny();
+  room={...room,guests:room.guests.filter(g=>g!==actor)};
+  emit(effects,connection,{type:'closed'},true);
+  return result(true);
+ }
+ case 'close':return actor?.seat===0?closeRoom(room,effects):deny();
+ }
+}

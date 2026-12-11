@@ -1,0 +1,261 @@
+import assert from 'node:assert/strict';
+import {createServer as reservePort} from 'node:net';
+import {createRequire} from 'node:module';
+import {mkdir,mkdtemp} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {build} from 'esbuild';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+
+const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-visit-local-ui-'));
+await mkdir(output,{recursive:true});
+const probe=reservePort();
+const port=await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(0,'127.0.0.1',()=>resolve(probe.address().port));});
+await new Promise((resolve,reject)=>probe.close(err=>err?reject(err):resolve()));
+const origin='http://127.0.0.1:'+port,at=new Date(2026,11,10,11).valueOf();
+const {outputFiles:[file]}=await build({entryPoints:['server/islandVisitLoopback.ts'],bundle:true,write:false,format:'cjs',platform:'node',external:['ws']});
+const nodeModule={exports:{}};
+new Function('require','module','exports',file.text)(createRequire(import.meta.url),nodeModule,nodeModule.exports);
+const visit=await nodeModule.exports.startIslandVisitLoopback({enabled:true,origin,now:()=>at});
+let vite,browser;
+const contexts=[];
+try{
+ vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
+  define:{'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK':JSON.stringify('1'),'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK_PORT':JSON.stringify(String(visit.port))},
+  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
+  server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'local-island-visit-ui',configureServer(v){
+   v.middlewares.use('/island-visit-test',async(_req,res)=>{res.setHeader('Content-Type','text/html');res.end(await v.transformIndexHtml('/island-visit-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));});
+  }}]});
+ await vite.listen();
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1']});
+
+ async function session(config){
+  const c=await browser.newContext({viewport:config.touch?{width:390,height:844}:{width:1120,height:740},hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP'});
+  contexts.push(c);
+  await c.addInitScript(()=>{
+   const Native=window.WebSocket,created=[];
+   let nextFailure='';
+   window.failNextLocalVisitConnection=kind=>{nextFailure=kind;};
+   window.WebSocket=new Proxy(Native,{construct(target,args,newTarget){
+    if(!String(args[0]).endsWith('/island-visit-loopback'))return Reflect.construct(target,args,newTarget);
+    const attempt=nextFailure;nextFailure='';
+    if(attempt==='throw')throw new Error('Simulated local connection unavailable');
+    if(attempt==='stall')return new class extends EventTarget{
+     readyState=0;
+     close(){this.readyState=3;this.dispatchEvent(new Event('close'));}
+    }();
+    const s=Reflect.construct(target,args,newTarget);created.push(s);return s;
+   }});
+   window.endLocalVisitTransport=()=>created.at(-1)?.close();
+   window.localVisitTransportCount=()=>created.length;
+  });
+  const page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+  await page.clock.setFixedTime(at);
+  await page.goto(origin+'/island-visit-test?lang='+config.lang,{waitUntil:'domcontentloaded'});
+  const before=await page.evaluate(async({at,who})=>{
+   const e=await import('/src/mini-games/gakuro-island/engine.ts');
+   const f=await import('/src/mini-games/gakuro-island/islandFieldStations.ts');
+   const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'Local island',playerName:who,avatar:'high-school-warrior'},at);
+   const world=f.islandFieldStationWorld(s),board=f.islandFieldStations(world).find(x=>x.id==='board');
+   const atBoard=world.tiles.find(p=>e.canWalk(world,p)&&Math.abs(p.x-board.x)+Math.abs(p.z-board.z)===1);
+   if(!atBoard)throw new Error('synthetic board route unavailable');
+   s.position={x:atBoard.x,z:atBoard.z};
+   localStorage.setItem('gakuro-island-save-v1',e.writeIslandSave(s));
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
+   return {inventory:s.inventory,coins:s.coins,position:s.position};
+  },{at,who:config.who});
+  const click=locator=>config.touch?locator.tap():locator.click();
+  const button=(name,root=page)=>root.getByRole('button',{name});
+  await click(page.locator('[data-mini-game-id=GAKURO_ISLAND]'));
+  const picker=page.locator('[data-island-problem-entry]');
+  await click(picker.getByRole('button',{name:config.touch?'Math':'計算',exact:true}));
+  await click(button(config.touch?/Math G1: Addition and Subtraction/:/1(?:けた|ケタ)のたし算/,picker).first());
+  await click(button(config.touch?/Start with These Settings/:/この条件で開始/,picker));
+  await click(button(config.touch?/Continue/:/つづきから/));
+  await click(page.locator('[data-island-learning-board-open]'));
+  await click(page.locator('[data-island-visit-entry]'));
+  const panel=page.locator('[data-island-visit-panel]'),phase=name=>panel.locator('[data-island-visit-phase="'+name+'"]').waitFor();
+  return {before,errors,page,panel,phase,click,button};
+ }
+
+ const host=await session({lang:'ja',who:'Local Host',touch:false});
+ const guest=await session({lang:'en',who:'Local Guest',touch:true});
+ const open=host.button('招待を開く',host.panel);
+ assert(await open.isDisabled());
+ const checked=host.panel.getByRole('checkbox');
+ const scope=host.panel.getByLabel('見学できる範囲');
+ const draft=host.panel.locator('[data-island-visit-host-preview] svg');
+ assert(await checked.isDisabled());
+ await scope.selectOption('whole');const wholeSize=await draft.getAttribute('viewBox');
+ assert.notEqual(wholeSize,'0 0 7 7');
+ await checked.check();assert(await open.isEnabled());
+ await scope.selectOption('near');assert(await open.isDisabled());assert(!(await checked.isChecked()));
+ assert.equal(await draft.getAttribute('viewBox'),'0 0 7 7');
+ const confirmedShape=await draft.locator('path').evaluateAll(paths=>paths.map(p=>[p.getAttribute('d'),p.getAttribute('fill')]));
+ await checked.check();
+ await host.page.screenshot({path:join(output,'normal-island-visit-host-preview-ja.png'),animations:'disabled'});
+ await host.click(open);await host.phase('hosting');
+ const code=await host.panel.locator('.island-visit-code').innerText();assert.match(code,/^[A-F0-9]{16}$/);
+ await guest.panel.getByLabel('Invitation code').fill(code);
+ await guest.click(guest.button('Request a visit',guest.panel));await guest.phase('waiting');
+ assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
+ const another=await session({lang:'en',who:'Another Guest',touch:true});
+ await another.panel.getByLabel('Invitation code').fill(code);
+ await another.click(another.button('Request a visit',another.panel));await another.phase('waiting');
+ const status=host.panel.getByRole('status');
+ await status.filter({hasText:'承認待ち：2人'}).waitFor();
+ const approve=host.button(/見学者 [0-9]+を承認/,host.panel).first();
+ await approve.focus();await host.page.keyboard.press('Enter');await guest.phase('viewing');
+ await host.page.waitForFunction(()=>document.activeElement?.matches('[data-island-visit-waiting-seat]'));
+ await host.page.screenshot({path:join(output,'normal-island-visit-host-next-request-ja.png'),animations:'disabled'});
+ await host.page.keyboard.press('Tab');
+ await host.page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')?.endsWith('を承認'));
+ await host.page.keyboard.press('Tab');
+ await host.page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')?.endsWith('の申請を断る'));
+ await host.page.keyboard.press('Space');await another.phase('ended');
+ await status.filter({hasText:'承認待ち：0人。承認済み：1人。'}).waitFor();
+ await host.page.waitForFunction(()=>document.activeElement?.matches('[data-island-visit-panel] [role=status]'));
+ await guest.panel.getByRole('img',{name:'Shared terrain-only map'}).waitFor();
+ const visible=await guest.panel.innerText();assert(!visible.includes('Local Host')&&!visible.includes(code));
+ const received=guest.panel.locator('[data-island-visit-map] svg');
+ assert.equal(await received.getAttribute('viewBox'),'0 0 7 7');
+ assert.deepEqual(await received.locator('path').evaluateAll(paths=>paths.map(p=>[p.getAttribute('d'),p.getAttribute('fill')])),confirmedShape);
+ await guest.page.screenshot({path:join(output,'normal-island-visit-approved-en.png'),animations:'disabled'});
+ assert.equal(await guest.panel.locator('[data-island-visit-guest-walk]').count(),0,'walking starts only on request');
+ await guest.click(guest.panel.locator('[data-island-visit-start-walk]'));
+ const walk=guest.panel.locator('[data-island-visit-guest-walk]');await walk.waitFor();
+ await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-guest-controls'));
+ const pos=walk.locator('[data-island-visit-guest-position]'),startPos=await pos.getAttribute('data-island-visit-guest-position');
+ assert.match(startPos,/^\d+,\d+$/);
+ let moved=false;for(const key of ['ArrowUp','ArrowRight','ArrowDown','ArrowLeft']){
+  await guest.page.keyboard.press(key);
+  if(await pos.getAttribute('data-island-visit-guest-position')!==startPos){moved=true;break;}
+ }
+ assert(moved,'the approved guest can step from the spawn');
+ await guest.page.screenshot({path:join(output,'normal-island-visit-walk-en.png'),animations:'disabled'});
+ // A second guest can be viewing when the first alternates between walking and the map.
+ await another.click(another.button('Start over',another.panel));await another.phase('idle');
+ await another.panel.getByLabel('Invitation code').fill(code);
+ await another.click(another.button('Request a visit',another.panel));await another.phase('waiting');
+ await host.click(host.button(/見学者 [0-9]+を承認/,host.panel));await another.phase('viewing');
+ await status.filter({hasText:'承認待ち：0人。承認済み：2人。'}).waitFor();
+ const startWalk=guest.panel.locator('[data-island-visit-start-walk]');
+ const backToMap=guest.button('Back to terrain map',walk);
+ assert.equal(await backToMap.count(),1,'the walking screen must offer a return to the map without leaving the visit');
+ assert(await backToMap.evaluate(el=>{
+  const r=el.getBoundingClientRect(),top=el.closest('dialog').getBoundingClientRect().top;
+  return r.height>=44&&r.top>=top&&r.bottom<=innerHeight&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;
+ }),'the map return is already visible and tappable without scrolling on a phone');
+ const visitedTile=await pos.getAttribute('data-island-visit-guest-position');
+ assert.notEqual(visitedTile,startPos);
+ const visitSocketCount=await guest.page.evaluate(()=>window.localVisitTransportCount());
+ await guest.click(backToMap);await walk.waitFor({state:'detached'});
+ await guest.phase('viewing');await startWalk.waitFor();
+ await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-start-walk'));
+ assert.deepEqual(await received.locator('path').evaluateAll(paths=>paths.map(p=>[p.getAttribute('d'),p.getAttribute('fill')])),confirmedShape);
+ await guest.page.screenshot({path:join(output,'normal-island-visit-back-to-map-en.png'),animations:'disabled'});
+ await guest.click(startWalk);await walk.waitFor();
+ await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-guest-controls'));
+ assert.equal(await pos.getAttribute('data-island-visit-guest-position'),visitedTile,'same-visit map navigation preserves the walking position');
+ await guest.page.screenshot({path:join(output,'normal-island-visit-walk-back-control-en.png'),animations:'disabled'});
+ await guest.page.keyboard.press('Escape');await walk.waitFor({state:'detached'});
+ await guest.phase('viewing');
+ await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-start-walk'));
+ await status.filter({hasText:'承認待ち：0人。承認済み：2人。'}).waitFor();
+ await another.phase('viewing');
+ assert.equal(await guest.page.evaluate(()=>window.localVisitTransportCount()),visitSocketCount,'map/walk navigation never creates another connection');
+ assert.deepEqual(await another.panel.locator('[data-island-visit-map] svg path').evaluateAll(paths=>paths.map(p=>[p.getAttribute('d'),p.getAttribute('fill')])),confirmedShape);
+ await another.click(another.button('Leave visit',another.panel));await another.phase('idle');
+ await status.filter({hasText:'承認待ち：0人。承認済み：1人。'}).waitFor();
+ await guest.click(startWalk);await walk.waitFor();
+ assert.equal(await pos.getAttribute('data-island-visit-guest-position'),visitedTile);
+ // The guest's transport fails once before it can connect, then stalls without a response.
+ // Same-tab recovery must not ask the host to approve the visit again.
+ await guest.page.evaluate(()=>window.endLocalVisitTransport());
+ await guest.phase('paused');await walk.waitFor({state:'detached'});
+ await host.panel.getByText(/見学者 [0-9]+ · 一時停止/).waitFor();
+ const retry=guest.button('Reconnect in this tab',guest.panel);
+ await guest.page.evaluate(()=>window.failNextLocalVisitConnection('throw'));
+ await guest.click(retry);
+ const failed=guest.panel.getByRole('status').filter({hasText:'Could not reconnect yet'});
+ await failed.waitFor();await retry.waitFor();
+ assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
+ await guest.page.evaluate(()=>window.failNextLocalVisitConnection('stall'));
+ await guest.click(retry);
+ await guest.panel.getByRole('status').filter({hasText:'Reconnecting. Terrain is still hidden.'}).waitFor();
+ assert.equal(await retry.count(),0);
+ await guest.panel.getByText(/Invitation time left/).waitFor();
+ await failed.waitFor();await retry.waitFor();
+ assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
+ await guest.page.screenshot({path:join(output,'normal-island-visit-guest-retry-en.png'),animations:'disabled'});
+ await guest.click(retry);await guest.phase('viewing');
+ assert.equal(await walk.count(),0,'guest transport recovery must not resume walking');
+ assert.deepEqual(await guest.panel.locator('[data-island-visit-map] svg path').evaluateAll(paths=>paths.map(p=>[p.getAttribute('d'),p.getAttribute('fill')])),confirmedShape);
+ await guest.page.screenshot({path:join(output,'normal-island-visit-guest-recovered-en.png'),animations:'disabled'});
+ await host.page.evaluate(()=>window.endLocalVisitTransport());
+ await host.phase('paused');await guest.phase('paused');
+ await walk.waitFor({state:'detached'});
+ assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
+ await host.click(host.button('この画面で再接続',host.panel));await host.phase('hosting');await guest.phase('viewing');
+ assert.equal(await walk.count(),0,'reconnection must not reopen the walking view');
+ await guest.click(guest.panel.locator('[data-island-visit-start-walk]'));await walk.waitFor();
+ await host.button(/見学者 [0-9]+の許可を取り消す/,host.panel).focus();
+ await host.page.keyboard.press('Enter');await guest.phase('ended');await walk.waitFor({state:'detached'});
+ await status.filter({hasText:'承認待ち：0人。承認済み：0人。'}).waitFor();
+ await host.page.waitForFunction(()=>document.activeElement?.matches('[data-island-visit-panel] [role=status]'));
+ await host.button('招待を終了',host.panel).focus();await host.page.keyboard.press('Enter');await host.phase('idle');
+ assert(await scope.evaluate(el=>document.activeElement===el),'keyboard host can choose an area directly after ending');
+ assert.equal(await scope.inputValue(),'');
+ assert(await checked.isDisabled()&&!(await checked.isChecked())&&await open.isDisabled());
+ await guest.click(guest.button('Start over',guest.panel));await guest.phase('idle');
+ await guest.page.setViewportSize({width:360,height:640});
+ await guest.panel.getByLabel('Terrain to share').selectOption('near');
+ await guest.panel.getByRole('checkbox').check();
+ await guest.click(guest.button('Open invitation',guest.panel));await guest.phase('hosting');
+ const mobileCode=await guest.panel.locator('.island-visit-code').innerText();
+ await host.panel.getByLabel('招待番号',{exact:true}).fill(mobileCode);
+ await host.click(host.button('見学を申し込む',host.panel));await host.phase('waiting');
+ const mobileApprove=guest.button(/Approve Guest [0-9]+/,guest.panel);
+ const touchBounds=await mobileApprove.boundingBox();assert(touchBounds.height>=44&&touchBounds.width>=44);
+ await guest.click(mobileApprove);await host.phase('viewing');
+ await guest.page.waitForFunction(()=>document.activeElement?.matches('[data-island-visit-panel] [role=status]'));
+ await guest.page.screenshot({path:join(output,'normal-island-visit-host-touch-en.png'),animations:'disabled'});
+ await guest.click(guest.button(/Revoke access for Guest [0-9]+/,guest.panel));await host.phase('ended');
+ await guest.page.waitForFunction(()=>document.activeElement?.matches('[data-island-visit-panel] [role=status]'));
+ assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
+ await guest.click(guest.button('End invitation',guest.panel));await guest.phase('idle');
+ const mobileScope=guest.panel.getByLabel('Terrain to share'),mobileConsent=guest.panel.getByRole('checkbox'),mobileOpen=guest.button('Open invitation',guest.panel);
+ assert(await mobileScope.evaluate(el=>document.activeElement===el),'touch host should return to the area selector');
+ assert.equal(await mobileScope.inputValue(),'');
+ assert(await mobileConsent.isDisabled()&&!(await mobileConsent.isChecked())&&await mobileOpen.isDisabled());
+ await guest.page.screenshot({path:join(output,'normal-island-visit-host-reinvite-en.png'),animations:'disabled'});
+ // A fixed server clock simulates the expiry packet not reaching the host.
+ await mobileScope.selectOption('whole');await mobileConsent.check();
+ await guest.click(mobileOpen);await guest.phase('hosting');
+ const expiry=await guest.page.evaluate(async()=>{
+  const {VISIT_MAX_MS}=await import('/src/mini-games/gakuro-island/islandVisitWire.ts');
+  return Date.now()+VISIT_MAX_MS;
+ });
+ await guest.page.clock.setFixedTime(expiry);
+ await guest.phase('expired');
+ assert.equal(await guest.panel.locator('.island-visit-code').count(),0);
+ assert.equal(await guest.button('Reconnect in this tab',guest.panel).count(),0);
+ await guest.page.screenshot({path:join(output,'normal-island-visit-host-expired-en.png'),animations:'disabled'});
+ await guest.click(guest.button('Start over',guest.panel));await guest.phase('idle');
+ assert(await mobileScope.evaluate(el=>document.activeElement===el),'expired host returns to the terrain selector');
+ assert.equal(await mobileScope.inputValue(),'');
+ assert(await mobileConsent.isDisabled()&&!(await mobileConsent.isChecked())&&await mobileOpen.isDisabled());
+ await guest.page.screenshot({path:join(output,'normal-island-visit-host-expired-restart-en.png'),animations:'disabled'});
+ await guest.click(guest.button('Back to bulletin board',guest.panel));
+ await guest.panel.waitFor({state:'detached'});
+ await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-entry'));
+ for(const {page,before,errors} of [host,guest,another]){
+  const local=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;return {inventory:s.inventory,coins:s.coins,position:s.position};});
+  assert.deepEqual(local,before);assert.deepEqual(errors,[]);
+ }
+ console.log('PASS ordinary noticeboard, opt-in only, actual 2-context consent, mobile terrain-only view, transport pause/resume/revoke, focus and private saves unchanged.');
+}finally{
+ for(const c of contexts)await c.close();
+ await browser?.close();await vite?.close();await visit.close();
+}

@@ -1,0 +1,134 @@
+import {decodeIslandVisitServer, normalizeIslandVisitCode, readIslandVisitPacket, type IslandVisitClient, type IslandVisitServer} from './islandVisitWire';
+import type {IslandVisitPreview} from './islandVisitPreview';
+import type {IslandVisitPanelAdapter, IslandVisitPanelSnapshot} from './islandVisitPanelState';
+
+type Socket = Pick<WebSocket, 'readyState'|'send'|'close'|'addEventListener'>;
+type Session = Extract<IslandVisitServer, {type:'session'}>;
+export const ISLAND_VISIT_GUEST_RECONNECT_MS=4000;
+const idle: IslandVisitPanelSnapshot = Object.freeze({phase:'idle'});
+
+export function islandVisitLoopbackUrl({dev,enabled,port,protocol,hostname}:{
+ dev:boolean;enabled:unknown;port:unknown;protocol:string;hostname:string;
+}): string|null {
+ if(!dev||enabled!=='1'||protocol!=='http:'||hostname!=='127.0.0.1'||
+   typeof port!=='string'||!/^[1-9][0-9]{0,4}$/.test(port)||Number(port)>65535)return null;
+ return 'ws://127.0.0.1:'+port+'/island-visit-loopback';
+}
+
+/** Page-lifetime only. Credentials never enter the view snapshot, browser storage or logs. */
+export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.now}:{
+ createSocket:()=>Socket;project:()=>IslandVisitPreview|null;now?:()=>number;
+}):IslandVisitPanelAdapter {
+ let snapshot:IslandVisitPanelSnapshot=idle, socket:Socket|null=null, credentials:Session|null=null;
+ let guestWatch:ReturnType<typeof setTimeout>|null=null;
+ const listeners=new Set<()=>void>();
+ const emit=(next:IslandVisitPanelSnapshot)=>{
+  if(snapshot.phase==='idle'&&next.phase==='idle')return;
+  snapshot=Object.freeze(next);
+  for(const listener of listeners)listener();
+ };
+ function stopGuestWatch(){
+  if(guestWatch!==null){clearTimeout(guestWatch);guestWatch=null;}
+ }
+ function disconnect(){
+  stopGuestWatch();
+  const old=socket;socket=null;
+  try{old?.close();}catch{/* already disconnected */}
+ }
+ function reset(phase:'idle'|'denied'|'ended'|'expired'){
+  credentials=null;disconnect();emit(phase==='idle'?idle:{phase});
+ }
+ function paused(reconnect?:'connecting'|'retry'){
+  if(!credentials){reset('denied');return;}
+  if(credentials.expiresAt<=now()){reset('expired');return;}
+  emit({phase:'paused',role:credentials.role,canResume:socket===null,expiresAt:credentials.expiresAt,...(reconnect&&credentials.role==='guest'?{reconnect}:{})});
+ }
+ function send(message:IslandVisitClient){
+  if(socket?.readyState!==1)return false;
+  try{socket.send(JSON.stringify(message));return true;}
+  catch{disconnect();paused();return false;}
+ }
+ function consume(msg:IslandVisitServer,initial:IslandVisitClient) {
+  if(msg.type==='session'){
+   if(msg.expiresAt<=now()){reset('expired');return;}
+   const expected=initial.type==='open'?'host':initial.type==='request'?'guest':credentials?.role;
+   if(msg.role!==expected||(initial.type!=='open'&&'code' in initial&&msg.code!==initial.code)){reset('denied');return;}
+   stopGuestWatch();
+   credentials=msg;
+   emit(msg.role==='host'?{phase:'hosting',code:msg.code,expiresAt:msg.expiresAt,guests:Object.freeze([])}:
+    {phase:'waiting',expiresAt:msg.expiresAt});
+   return;
+  }
+  if(msg.type==='closed'){reset('ended');return;}
+  if(msg.type==='denied'){
+   // A host with a valid session may have clicked a seat which just went away.
+   if(snapshot.phase!=='hosting')reset('denied');
+   return;
+  }
+  if(!credentials||credentials.expiresAt<=now())return;
+  if(msg.type==='roster'&&credentials.role==='host'){
+   emit({phase:'hosting',code:credentials.code,expiresAt:credentials.expiresAt,guests:Object.freeze(msg.guests.map(x=>Object.freeze({...x})))});
+  }else if(msg.type==='view'&&credentials.role==='guest'){
+   emit({phase:'viewing',map:msg.map,expiresAt:credentials.expiresAt});
+  }else if(msg.type==='waiting'&&credentials.role==='guest'){
+   emit({phase:'waiting',expiresAt:credentials.expiresAt});
+  }else if(msg.type==='paused')paused();
+ }
+ function connect(message:IslandVisitClient,phase:'opening'|'requesting'){
+  if(socket!==null)return;
+  const guestResume=message.type==='resume'&&credentials?.role==='guest';
+  let next:Socket;
+  try{next=createSocket();}catch{if(guestResume)paused('retry');else reset('denied');return;}
+  socket=next;
+  if(guestResume){
+   const until=Math.min(ISLAND_VISIT_GUEST_RECONNECT_MS,Math.max(0,(credentials?.expiresAt??0)-now()));
+   guestWatch=setTimeout(()=>{if(socket===next){disconnect();paused('retry');}},until);
+   paused('connecting');
+  }else emit({phase});
+  next.addEventListener('open',()=>{if(socket===next&&!send(message)){disconnect();paused(guestResume?'retry':undefined);}});
+  next.addEventListener('message',ev=>{
+   if(socket!==next)return;
+   const packet=decodeIslandVisitServer(readIslandVisitPacket((ev as MessageEvent).data));
+   if(!packet){reset('denied');return;}
+   consume(packet,message);
+  });
+  const closed=()=>{if(socket===next){
+   const failedGuestResume=guestResume&&guestWatch!==null;
+   disconnect();paused(failedGuestResume?'retry':undefined);
+  }};
+  next.addEventListener('close',closed);
+  next.addEventListener('error',closed);
+ }
+ function canStart(){
+  return socket===null&&!credentials&&['idle','denied','ended','expired'].includes(snapshot.phase);
+ }
+ return {
+  getSnapshot:()=>snapshot,
+  subscribe(listener){listeners.add(listener);return ()=>{listeners.delete(listener);};},
+  open(input){
+   if(input.confirmed!==true||!canStart())return;
+   const map=project();
+   if(!map){reset('denied');return;}
+   connect({type:'open',confirmed:true,map},'opening');
+  },
+  request(value){
+   if(!canStart())return;
+   const code=normalizeIslandVisitCode(value);
+   if(!code){reset('denied');return;}
+   connect({type:'request',code},'requesting');
+  },
+  decide(type,seat){
+   if(snapshot.phase!=='hosting'||!credentials||credentials.expiresAt<=now())return;
+   if(snapshot.guests.some(g=>g.seat===seat))send({type,seat});
+  },
+  resume(){
+   if(snapshot.phase!=='paused'||!snapshot.canResume||!credentials||socket!==null)return;
+   if(credentials.expiresAt<=now()){reset('expired');return;}
+   connect({type:'resume',code:credentials.code,token:credentials.token},credentials.role==='host'?'opening':'requesting');
+  },
+  clear(){
+   if(credentials)send({type:credentials.role==='host'?'close':'leave'});
+   reset('idle');
+  },
+ };
+}
