@@ -1,0 +1,57 @@
+name: Island museum aisle comparison
+on:
+  push:
+    branches: ['codex/gakuro-island-museum-aisles-proof']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [before-webgl, after-webgl, after-touch, types]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+            public/models/gakuro-island/museum
+            public/models/protagonists
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.profile == 'types'
+        run: |
+          pnpm run typecheck
+          node scripts/test-gakuro-island-museum-aisles.mjs
+          node scripts/test-gakuro-island-fish-wave12.mjs
+      - if: matrix.profile != 'types'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.profile == 'before-webgl'
+        env:
+          MUSEUM_AISLES_BEFORE_REF: cb39e0b318029845cb8ebd8cb1bc93edb04468c2
+        run: QA_OUTPUT="$RUNNER_TEMP/aisle-proof" ISLAND_HERO_ASSETS="$PWD/public/models/protagonists" node scripts/test-gakuro-island-museum-aisles-browser.mjs
+      - if: matrix.profile == 'after-webgl'
+        run: QA_OUTPUT="$RUNNER_TEMP/aisle-proof" ISLAND_HERO_ASSETS="$PWD/public/models/protagonists" node scripts/test-gakuro-island-museum-aisles-browser.mjs
+      - if: matrix.profile == 'after-touch'
+        run: QA_OUTPUT="$RUNNER_TEMP/aisle-proof" CIVIC_FALLBACK=1 MUSEUM_AISLES_TOUCH=1 node scripts/test-gakuro-island-museum-aisles-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.profile != 'types'
+        with:
+          name: aisle-proof-${{ matrix.profile }}
+          path: ${{ runner.temp }}/aisle-proof/*.png
+          if-no-files-found: ignore
