@@ -5,6 +5,9 @@ import { WebSocket, WebSocketServer } from 'ws';
 import { decodeIslandVisitClient, decodeIslandVisitServer, VISIT_PACKET_LIMIT } from '../src/mini-games/gakuro-island/islandVisitWire';
 import { createIslandVisitRoom, stepIslandVisitRoom } from '../src/mini-games/gakuro-island/islandVisitRoom';
 
+import {readVisitGiftAction,readVisitGiftPacket,type VisitGiftPacket} from '../src/mini-games/gakuro-island/islandVisitGiftProtocol';
+import {createVisitGiftLab,type IslandVisitGiftFactory} from './islandVisitGiftLab';
+
 export const ISLAND_VISIT_LOOPBACK_PATH = '/island-visit-loopback';
 const MAX_SOCKETS = 24, MAX_ROOMS = 4;
 const BACKLOG = 96 * 1024, IDLE_MS = 25_000, RATE_WINDOW_MS = 10_000, PACKETS_PER_WINDOW = 40;
@@ -15,6 +18,7 @@ interface Options {
   // Deliberately no environment-variable default and no production entry-point import.
   enabled: true;
   cooperativeEnabled?: true;
+  giftLab?: IslandVisitGiftFactory;
   origin: string;
   port?: number;
   now?: () => number;
@@ -44,19 +48,25 @@ export async function startIslandVisitLoopback(options: Options) {
   const peers = new Map<string, Socket>();
   const rooms = new Map<string, Room>();
   let ended = false;
+  let giftQueue:Promise<void>=Promise.resolve();
+  const run=(operation:()=>Promise<void>)=>{
+    if(!options.giftLab){void operation();return;}
+    giftQueue=giftQueue.then(async()=>{if(!ended)await operation();}).catch(()=>{});
+  };
   const stamp = () => { const now = clock(); return Number.isSafeInteger(now) && now >= 0 ? now : Date.now(); };
   const id = () => randomBytes(16).toString('hex');
   const token = () => randomBytes(32).toString('base64url');
 
-  const send = (peer: Socket, packet: Transition['effects'][number]['packet']) => {
+  const send = (peer: Socket, packet: Transition['effects'][number]['packet']|VisitGiftPacket) => {
     if (peer.ws.readyState !== WebSocket.OPEN) return;
-    const validated = decodeIslandVisitServer(packet);
+    const validated = decodeIslandVisitServer(packet)||(options.giftLab&&readVisitGiftPacket(packet));
     if (!validated) { peer.ws.terminate(); return; }
     const serialized = JSON.stringify(validated);
     const bytes = Buffer.byteLength(serialized);
     if (bytes > VISIT_PACKET_LIMIT || peer.ws.bufferedAmount + bytes > BACKLOG) { peer.ws.terminate(); return; }
     peer.ws.send(serialized, error => { if (error) peer.ws.terminate(); });
   };
+  const gifts=options.giftLab&&createVisitGiftLab(options.giftLab,code=>rooms.get(code),id=>peers.has(id),(id,packet)=>{const peer=peers.get(id);if(peer)send(peer,packet);});
   const apply = (code: string, transition: Transition) => {
     if (transition.room) rooms.set(code, transition.room);
     else rooms.delete(code);
@@ -94,12 +104,12 @@ export async function startIslandVisitLoopback(options: Options) {
     peers.set(connection, peer);
     ws.on('pong', () => { peer.alive = true; });
     ws.on('error', () => ws.terminate());
-    ws.on('close', () => {
+    ws.on('close', () => run(async()=>{
       peers.delete(connection);
       const code = peer.code, room = code && rooms.get(code);
-      if (code && room && !ended) apply(code, stepIslandVisitRoom(room, { type: 'disconnect', connection, now: stamp() }));
-    });
-    ws.on('message', (data, isBinary) => {
+      if (code && room && !ended) {apply(code, stepIslandVisitRoom(room, { type: 'disconnect', connection, now: stamp() }));if(gifts)await gifts.transition(code);}
+    }));
+    ws.on('message', (data, isBinary) => run(async()=>{
       if (ended || peer.ws.readyState !== WebSocket.OPEN) return;
       const realtime = Date.now();
       if (realtime - peer.windowAt >= RATE_WINDOW_MS) { peer.received = 0; peer.windowAt = realtime; }
@@ -107,6 +117,8 @@ export async function startIslandVisitLoopback(options: Options) {
       if (isBinary) { ws.close(1003); return; }
       let value: unknown;
       try { value = JSON.parse(data.toString()); } catch { reject(peer); return; }
+      const gift=gifts&&readVisitGiftAction(value);
+      if(gift){tick();if(peer.code)await gifts?.action(peer.code,connection,gift);return;}
       const message = decodeIslandVisitClient(value);
       if (!message) { reject(peer); return; }
       const now = stamp();
@@ -127,10 +139,11 @@ export async function startIslandVisitLoopback(options: Options) {
       apply(code, stepIslandVisitRoom(room, { type: 'packet', connection, message, now,
         ...(message.type === 'request' || message.type === 'resume' ? { issuedToken: token() } : {}),
         ...(options.cooperativeEnabled===true && message.type==='treasure-start' ? { treasureDraw: randomInt(1_000_000) / 1_000_000 } : {}) }));
-    });
+      if(gifts)await gifts.transition(code);
+    }));
   });
 
-  const sweep = setInterval(tick, 1_000);
+  const sweep = setInterval(()=>run(async()=>{tick();if(gifts)for(const code of gifts.codes())await gifts.transition(code);}), 1_000);
   const heartbeat = setInterval(() => {
     for (const peer of peers.values()) {
       if (peer.ws.readyState !== WebSocket.OPEN) continue;
@@ -165,6 +178,8 @@ export async function startIslandVisitLoopback(options: Options) {
       ended = true;
       clearInterval(sweep);
       clearInterval(heartbeat);
+      await giftQueue;
+      if(gifts)await gifts.close();
       rooms.clear();
       for (const peer of peers.values()) peer.ws.terminate();
       peers.clear();
