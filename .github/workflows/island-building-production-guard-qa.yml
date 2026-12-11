@@ -1,0 +1,40 @@
+name: Island workshop production-off proof
+on:
+  push:
+    branches: [codex/island-building-production-guard-qa]
+    paths: ['.github/workflows/island-building-production-guard-qa.yml']
+permissions:
+  contents: read
+jobs:
+  production-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            .agents/skills/pixelcore/assets
+      - name: Pin exact product source and no publication
+        run: |
+          test "$(git rev-parse HEAD^)" = "e799dfea6720eff36508025151f881993d938c00"
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" -eq 2
+          git diff --quiet HEAD^ HEAD -- src server build-tools vite.config.ts package.json pnpm-lock.yaml
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Build exact Vite production-mode fixture and test default-off while flags exist
+        run: node scripts/test-gakuro-island-production-guard-browser.mjs
