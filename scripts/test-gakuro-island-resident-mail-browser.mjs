@@ -19,13 +19,15 @@ try{
  await vite.listen();
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  const low=process.env.ISLAND_LOW_QUALITY==='1';
- const page=await browser.newPage({viewport:low||!process.env.QA_OUTPUT?{width:420,height:860}:{width:1280,height:810},hasTouch:true,locale:'ja-JP'});
+ const page=await browser.newPage({viewport:low||!process.env.QA_OUTPUT?{width:420,height:860}:{width:1280,height:810},hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
  await page.addInitScript(low=>localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal'),low);
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(40000);
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  const button=(name)=>page.getByRole('button',{name,exact:true});
- await page.addInitScript(()=>{const now=Date.now;Date.now=()=>now()+Number(sessionStorage.getItem('test-island-mail-day')||0)*86400000;});
+ // Monday morning in Japan. A real Friday visitor is exercised on day +4.
+ const firstMonday=Date.parse('2026-12-07T11:00:00+09:00');
+ await page.clock.setFixedTime(firstMonday);
  await page.goto(url);
  const card=page.locator('button[data-mini-game-id=GAKURO_ISLAND]');
  
@@ -47,14 +49,28 @@ try{
  const names=()=>actors.evaluateAll(list=>list.map(element=>element.dataset.islandResidentActor).sort());
  const starters=['komugi','yuzuha','mameta','shion','shizuku','natsume'];
  const played=day=>page.locator('[data-island-phase=field][data-island-played-days="'+day+'"]').waitFor();
- const date=offset=>page.evaluate(n=>sessionStorage.setItem('test-island-mail-day',String(n)),offset);
+ const date=offset=>page.clock.setFixedTime(firstMonday+offset*86400000);
  await actors.first().waitFor({state:'attached'});
  assert.deepEqual(await names(),[...starters].sort());
  if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'01-starter-island.png')});
  const visit=async day=>{if(low)await page.touchscreen.tap(94,442);else await page.keyboard.press('ArrowLeft');await played(day);};
  // Start with real field input, then skip ten calendar days without playing.
  await visit(1);
+ // Friday's wayfarer is present in the scene but never enters the permanent roster.
+ await date(4);
+ const wayfarer=actors.and(page.locator('[data-island-resident-actor=festival-wayfarer]'));
+ await wayfarer.waitFor({state:'attached'});
+ assert.deepEqual(await names(),[...starters,'festival-wayfarer'].sort());
+ const residentIds=()=>page.evaluate(async()=>{
+  const e=await import('/src/mini-games/gakuro-island/engine.ts');
+  const state=e.readIslandSave(localStorage.getItem(e.ISLAND_SAVE_KEY));
+  if(!state)throw Error('Missing valid island save');
+  return e.getResidents(state).map(resident=>resident.id).sort();
+ });
+ assert.deepEqual(await residentIds(),[...starters].sort());
+ assert.equal(await field.getAttribute('data-island-played-days'),'1');
  await date(10);
+ await wayfarer.waitFor({state:'detached'});
  await page.waitForTimeout(1250);
  assert.equal(await field.getAttribute('data-island-played-days'),'1');
  assert.deepEqual(await names(),[...starters].sort());
@@ -128,6 +144,6 @@ try{
  await entry.tap();await selectRecipient();await mailbox.locator('[data-mail-status=read]').waitFor();
  assert.equal(await mailbox.locator('[data-mail-status=unread]').count(),0);
  assert.deepEqual(errors,[]);
- console.log('PASS real Island progression: six starters, trusted active days, ignored ten idle days and clock rollback, two arrivals, complete 22-person mailbox, and reply/save/reload');
+ console.log('PASS real Island progression: six starters, trusted active days, ignored ten idle days and clock rollback, two arrivals, complete permanent roster in mailbox, Friday guest remains temporary, and reply/save/reload');
  console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}
