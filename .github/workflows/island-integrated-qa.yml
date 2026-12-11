@@ -1,0 +1,64 @@
+name: Island integrated candidate checks
+on:
+  push:
+    branches: [codex/gakuro-island-integrated-qa]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [logic, visit, museum, cinema, map]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: ${{ runner.temp }}/island-integrated
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: df692bd7a63d23a2d835bf4505d9c7d0b747412c
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - run: test "$(git rev-parse HEAD)" = "df692bd7a63d23a2d835bf4505d9c7d0b747412c"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite == 'logic'
+        run: |
+          pnpm run typecheck
+          node scripts/test-gakuro-island-visit-tls-loopback.mjs
+          node scripts/test-gakuro-island-visit-cooperative-loopback.mjs
+          node scripts/test-gakuro-island-museum-aisles.mjs
+          node scripts/test-gakuro-island-cinema.mjs
+      - if: matrix.suite != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.suite == 'visit'
+        run: QA_ISLAND_VISIT_COOP=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - if: matrix.suite == 'museum'
+        run: MUSEUM_AISLES_TOUCH=1 CIVIC_FALLBACK=1 node scripts/test-gakuro-island-museum-aisles-browser.mjs
+      - if: matrix.suite == 'cinema'
+        run: CINEMA_AISLE_PROOF=after CINEMA_CASE=hi CIVIC_FALLBACK=1 node scripts/test-gakuro-island-cinema-browser.mjs
+      - if: matrix.suite == 'map'
+        run: |
+          node scripts/test-gakuro-island-map-small-browser.mjs
+          node scripts/test-gakuro-island-resident-map-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.suite != 'logic'
+        with:
+          name: island-integrated-${{ matrix.suite }}
+          path: ${{ env.QA_OUTPUT }}
+          if-no-files-found: ignore
