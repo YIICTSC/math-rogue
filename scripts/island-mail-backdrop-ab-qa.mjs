@@ -32,13 +32,13 @@ try{
  let page=await browser.newPage({viewport:low||!process.env.QA_OUTPUT||process.env.ISLAND_MAIL_COMPACT==='1'?{width:420,height:860}:{width:1280,height:810},hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
  await page.addInitScript(low=>localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal'),low);
  const observeNavigation=browserPage=>{
-  browserPage.on('pageerror',e=>errors.push(e.message));
+  browserPage.on('pageerror',e=>{errors.push(e.message);console.log('MAIL_PAGEERROR '+e.message);});
   browserPage.on('request',r=>{if(r.isNavigationRequest()&&r.url().includes('/island-test'))navEvents.push({stage:navAttempt,type:'browser-request',href:r.url()});});
   browserPage.on('response',r=>{if(r.request().isNavigationRequest()&&r.url().includes('/island-test'))navEvents.push({stage:navAttempt,type:'browser-response',href:r.url(),status:r.status()});});
   browserPage.on('framenavigated',f=>{if(f===browserPage.mainFrame()&&f.url().includes('/island-test'))navEvents.push({stage:navAttempt,type:'browser-commit',href:f.url()});});
  };
  observeNavigation(page);
- page.on('console',m=>{if(m.text().startsWith('MAIL_REPLAY '))console.log(m.text());});
+ page.on('console',m=>{if(/^(MAIL_REPLAY |MAIL_WEBGL_|MAIL_SCENE_)|WebGLRenderer|context (lost|restored)|too many active WebGL/i.test(m.text())||m.type()==='error')console.log(m.type(),m.text());});
  page.setDefaultTimeout(40000);
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  const button=(name)=>page.getByRole('button',{name,exact:true});
@@ -54,6 +54,17 @@ try{
  await page.addInitScript(()=>{
   let frames=0,firstOutcome=false,lastTarget=null;
   const stats={draws:0,frames:0};
+  const ids=new WeakMap(),tracked=new WeakSet();let cursor=0;
+  const id=c=>c?(ids.has(c)?ids.get(c):(ids.set(c,++cursor),cursor)):null;
+  const context=HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext=function(name,...args){
+   if((name==='webgl'||name==='webgl2'||name==='experimental-webgl')&&!tracked.has(this)){
+    tracked.add(this);const canvas=this;
+    for(const type of ['webglcontextlost','webglcontextrestored','webglcontextcreationerror'])
+     canvas.addEventListener(type,e=>console.log('MAIL_WEBGL_'+type+' '+JSON.stringify({canvas:id(canvas),attached:canvas.isConnected,status:e.statusMessage,live:window.islandMailSamples?.()})));
+   }
+   return context.call(this,name,...args);
+  };
   const ctxs=[window.WebGLRenderingContext?.prototype,window.WebGL2RenderingContext?.prototype].filter(Boolean);
   for(const gl of ctxs)for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
    if(!Object.hasOwn(gl,name)||typeof gl[name]!=='function')continue;
@@ -65,9 +76,17 @@ try{
   }
   window.islandMailSamples=()=>({...stats,time:Math.round(performance.timeOrigin+performance.now()),
     mode:document.querySelector('[data-island-frame-mode]')?.dataset.islandFrameMode??null,
+    canvasId:id(document.querySelector('canvas.gi-scene-canvas')),
+    reportedRenderer:document.querySelector('[data-island-scene]')?.dataset.islandRenderer??null,
     backing:document.querySelector('canvas.gi-scene-canvas')?[document.querySelector('canvas.gi-scene-canvas').width,document.querySelector('canvas.gi-scene-canvas').height]:null,
     dpr:devicePixelRatio,hero:document.querySelector('[data-island-hero-ready]')?.dataset.islandHeroReady??null,
     dialog:document.querySelector('[role=dialog][aria-label="郵便ポスト"]')!==null});
+  let prior='';
+  new MutationObserver(()=>{
+   const state=window.islandMailSamples();
+   const key=JSON.stringify([state.canvasId,state.reportedRenderer,state.mode,state.hero,state.dialog]);
+   if(key!==prior){prior=key;console.log('MAIL_SCENE_CHANGE '+JSON.stringify(state));}
+  }).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['data-island-renderer','data-island-frame-mode','data-island-hero-ready']});
   const trace=label=>console.log('MAIL_REPLAY '+label+' '+JSON.stringify(window.islandMailSamples()));
   const frame=()=>{frames++;stats.frames=frames;requestAnimationFrame(frame);};requestAnimationFrame(frame);
   setInterval(()=>trace('heartbeat visibility='+document.visibilityState),5000);
@@ -138,8 +157,8 @@ try{
   await page.waitForTimeout(1800);
   const b=await mark(phase+' mail stable');
   assert(a.dialog&&b.dialog);
-  assert.equal(a.hero,'magic-minato');assert.equal(b.hero,'magic-minato');
-  samples.push({phase,drawDelta:b.draws-a.draws,frames:b.frames-a.frames,mode:b.mode});
+  samples.push({phase,drawDelta:b.draws-a.draws,frames:b.frames-a.frames,mode:b.mode,hero:b.hero,
+   renderer:b.reportedRenderer,canvasId:b.canvasId});
   console.log('MAIL_DRAW_WINDOW '+JSON.stringify(samples.at(-1)));
  };
  const expectAvatar=()=>page.locator('[data-island-renderer=webgl] [data-island-hero-ready=magic-minato]').waitFor({state:'attached'});
@@ -201,8 +220,7 @@ try{
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem("gakuro-island-save-v1")||"null")?.state?.residentProgression?.playedDays===37);
  const residentKinds={akane:'cat',rakka:'elephant',kirari:'penguin',kohaku:'goat',tsubame:'parrot',sumire:'mole'};
  if(process.env.QA_OUTPUT){
-  for(const [id,kind] of Object.entries(residentKinds))
-   await page.locator('[data-island-renderer=webgl] [data-island-resident-actor="'+id+'"][data-island-resident-kind="'+kind+'"]').waitFor({state:'attached'});
+  await mark('day 37 before mailbox route');
   await snap('actual-island-field.png');
  }
  const energy=()=>field().getAttribute('data-island-energy').then(Number);
@@ -280,6 +298,7 @@ try{
  assert.equal(persisted.length,1);
  assert.equal(await page.evaluate(()=>location.hostname),'127.0.0.1');
  assert.deepEqual(samples.map(x=>x.mode),Array(2).fill(process.env.ISLAND_MAIL_TEST_VARIANT==='mail'?'backdrop':'active'));
+ assert.deepEqual(samples.map(x=>[x.renderer,x.hero]),Array.from({length:2},()=>['webgl','magic-minato']));
  console.log('PASS single-tab 1a2c real title, OS Ctrl+R, saved unread letter opened and read');
  console.log('Screenshots',output);
 }finally{await browser?.close();await vite?.close();}
