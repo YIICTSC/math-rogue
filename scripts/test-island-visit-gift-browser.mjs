@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
+import WebSocket from 'ws';
 import {createServer} from 'vite';
 import {createIslandGiftLab} from './fixtures/island-gift-lab-ledger.mjs';
 
@@ -122,8 +123,19 @@ try{
   assert.equal(await gift(guest).count(),0);
   assert.equal(await guest.panel.locator('[data-island-visit-map]').count(),0);
  };
- await requestVisit();assert.equal(await gift(host).count(),0);
  const approve=()=>host.click(host.button(/見学者 [0-9]+を承認/,host.panel));
+ // An older client joins and is approved before the new browser. No gift
+ // frames can be sent to it, nor can it be assigned the lab ledger.
+ const legacy=new WebSocket(visit.url,{origin}),legacyPackets=[];
+ legacy.on('message',raw=>legacyPackets.push(JSON.parse(String(raw)).type));
+ const waitForLegacy=async type=>{
+  for(let i=0;i<150;i++){if(legacyPackets.includes(type))return;await new Promise(ok=>setTimeout(ok,20));}
+  throw Error('Missing legacy visit frame: '+type);
+ };
+ await new Promise((ok,no)=>{legacy.once('open',ok);legacy.once('error',no);});
+ legacy.send(JSON.stringify({type:'request',code}));await waitForLegacy('waiting');
+ await approve();await waitForLegacy('view');assert.equal(await gift(host).count(),0);
+ await requestVisit();assert.equal(await gift(host).count(),0);
  await approve();await guest.phase('viewing');
  for(const s of [host,guest]){await gift(s).waitFor();await s.click(gift(s).locator('summary'));}
  const shell='paper-shell',leaf='foam-leaf';
@@ -166,7 +178,7 @@ try{
  await mark(guest,leaf,'canceled').waitFor();
  assert.equal(await have(host,leaf).count(),1);
 
- await host.click(host.button(/見学者 [0-9]+の許可を取り消す/,host.panel));
+ await host.click(host.button('見学者 2の許可を取り消す',host.panel));
  await guest.phase('ended');assert.equal(await gift(guest).count(),0);await gift(host).waitFor({state:'detached'});
  await guest.click(guest.button('Start over',guest.panel));await guest.phase('idle');
  await requestVisit();await approve();await guest.phase('viewing');
@@ -175,6 +187,7 @@ try{
  await guest.panel.waitFor({state:'detached'});
  assert.deepEqual(await Promise.all([save(host),save(guest)]),assets);
  for(const s of [host,guest])assert.deepEqual(s.errors,[]);
+ assert(!legacyPackets.some(type=>type.startsWith('gift-')),'Older guest stays on unchanged visit transport');legacy.close();
  console.log('PASS actual game bulletin/visit gift: approved pair, confirmation/back, durable commit + failed reply, reconnection and exact retry, decline, withdrawal, revocation, no gifting to reapproved new seat, normal saves unchanged');
 }finally{
  await Promise.all(contexts.map(c=>c.close()));await browser?.close();await vite?.close();await visit.close();await rm(giftDir,{recursive:true,force:true});
