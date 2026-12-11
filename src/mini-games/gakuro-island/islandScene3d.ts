@@ -867,7 +867,12 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     // can still block the input event that is returning to the title.
     const canvas=renderer.domElement,context=renderer.getContext();
     renderer.dispose();canvas.remove();labelHost.replaceChildren();
-    if(!contextLost&&!idleIslandCanvases.has(low)&&!context.isContextLost())idleIslandCanvases.set(low,{canvas,context});
+    if(!contextLost&&!idleIslandCanvases.has(low)&&!context.isContextLost()){
+      // Keep a reusable native context, not its full-size inactive frame buffer.
+      // The next renderer resets its size from the new host before drawing.
+      canvas.width=1;canvas.height=1;
+      idleIslandCanvases.set(low,{canvas,context});
+    }
     delete host.dataset.islandFrameMode;delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;
   };
 }
