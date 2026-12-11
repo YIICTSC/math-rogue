@@ -15,12 +15,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 5
+          fetch-depth: 7
           persist-credentials: false
       - run: |
-          test "$(git rev-parse HEAD~4)" = "b51eebe049a66bdfb0f0107459bcf78c6ce1a68a"
-          test "$(git diff --name-only HEAD~4 HEAD | wc -l)" -eq 2
-          git diff --quiet HEAD~4 HEAD -- src public server vite.config.ts index.html index.tsx package.json pnpm-lock.yaml
+          test "$(git rev-parse HEAD~6)" = "b51eebe049a66bdfb0f0107459bcf78c6ce1a68a"
+          test "$(git diff --name-only HEAD~6 HEAD | wc -l)" -eq 2
+          git diff --quiet HEAD~6 HEAD -- src public server vite.config.ts index.html index.tsx package.json pnpm-lock.yaml
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
