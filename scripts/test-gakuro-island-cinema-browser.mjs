@@ -120,9 +120,9 @@ try{
     await staff(true).waitFor();
     if(!fallback)await room.locator('[data-room-look=satchel][data-room-hair=clip-mint]').waitFor();
     const logs=await aft(),seasonal=room.locator('[data-civic-season=cinema]');
-    await act(seasonal.locator('summary'));await act(seasonal.locator('[data-civic-answer="2"]'));await seasonal.locator('[data-civic-answer-result=retry]').waitFor();
+    await hit('[data-island-service=season]');await act(seasonal.locator('summary'));await act(seasonal.locator('[data-civic-answer="2"]'));await seasonal.locator('[data-civic-answer-result=retry]').waitFor();
     await act(seasonal.locator('[data-civic-answer="0"]'));await seasonal.locator('[data-civic-answer-result=correct]').waitFor();
-    await act(seasonal.locator('summary'));
+    await hit('[data-island-service-close]');
     const afterQuiz=await aft();
     for(const key of ['coins','energy','inventory','cinemaLog','weatherLabLog'])assert.deepEqual(afterQuiz[key],logs[key],key);
     if(q.lang==='ja'){
@@ -144,7 +144,7 @@ try{
    if(process.env.CINEMA_CLOSED==='1'){assert.equal(await room.getAttribute('data-cinema-open'),'false');assert.equal(await room.locator('[data-cinema-run]').count(),0);continue;}
    assert.equal(await room.locator('[data-cinema-run]').count(),0,'Approach required');await walk();
    await room.and(page.locator('[data-cinema-ready=true]')).waitFor();
-   await hit('[data-cinema-film=boat]');
+   await hit('[data-island-service=edit]');await hit('[data-cinema-film=boat]');
    const play=async order=>{for(const i of order)await hit('[data-cinema-frame="'+i+'"]');await hit('[data-cinema-run]');};
    await play([2,0,1]);await result('order').waitFor();assert.equal((await aft()).cinemaLog,undefined);
    await hit('[data-cinema-clear]');
@@ -156,8 +156,9 @@ try{
    await result('recorded').waitFor();assert.deepEqual((await aft()).cinemaLog.watched,['boat']);
    await room.locator('[data-cinema-projection="0"]').waitFor();
    await hit('[data-cinema-next]');await room.locator('[data-cinema-projection="1"]').waitFor();
+   await hit('[data-island-service-close]');
    await room.locator('[data-civic-room=cinema]').scrollIntoViewIfNeeded();await shot('cinema-interior-ja');
-   await act(page.locator('.island-sheet[data-island-interior=cinema] > header button').first());await enterDoor.waitFor();
+   await act(page.locator('.island-sheet[data-island-interior=cinema] > header button').last());await enterDoor.waitFor();
    await enter(true);await enterDoor.waitFor();await act(enterDoor);
    assert.equal(await room.getAttribute('data-cinema-records'),'1');assert.deepEqual((await aft()).position,baseline.door);
    for(const k of ['coins','energy','inventory'])assert.deepEqual((await aft())[k],baseline[k]);

@@ -35,7 +35,7 @@ export const museumStationFacesPlayer=(station:HallStation,position:{x:number;z:
  station.id==='platform-pier'?position.z>=5.94&&Math.abs(position.x-station.x)<=.18:true;
 // Plaques face the aisle rather than the far side of the display glass.
 const observationPlaqueOffset:Partial<Record<string,number>>={
- 'river-surface-and-depth':.12,'coastal-reef-and-tidal':-.12,
+ 'river-surface-and-depth':.27,'coastal-reef-and-tidal':-.27,
  'river-shapes':.32,'coastal-shapes':-.32,'flowers-flight':-.25,
 };
 export const museumObservationPlaqueX=(station:HallStation)=>station.x+(observationPlaqueOffset[station.id]??0);

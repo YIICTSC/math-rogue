@@ -14,14 +14,16 @@ const resolution=40,origin=[160,240];
 for(const [room,stations] of Object.entries(e.MUSEUM_ROOM_STATIONS)){
  const ids=stations.flatMap(s=>s.ids);
  assert(ids.length>=minimum[room]);assert.equal(new Set(ids).size,ids.length);
- const visited=new Set([origin.join(',')]),path=[origin],approached=new Set();
+ const visited=new Set([origin.join(',')]),path=[origin],approached=new Map();
  for(const [x,z] of path){
   const point={x:x/resolution,z:z/resolution};
-  const candidate=stations.map(s=>[s,e.museumObservationDistance(s,point)])
-   .filter(([s,d])=>e.museumStationFacesPlayer(s,point)&&d<=(room==='fossil'?1.27:1.64))
-   .sort((a,b)=>a[1]-b[1])[0];
-  if(candidate)approached.add(candidate[0].id);
-  for(const s of stations)if(e.museumSideFishBasinReach(s,point))approached.add(s.id);
+  const [candidate,next]=stations.map(s=>[s,e.museumObservationDistance(s,point)])
+   .filter(([s])=>e.museumStationFacesPlayer(s,point)).sort((a,b)=>a[1]-b[1]);
+  if(candidate&&candidate[1]<=(room==='fossil'?1.27:1.64)){
+   const id=candidate[0].id,margin=(next?.[1]??Infinity)-candidate[1];
+   approached.set(id,Math.max(approached.get(id)??0,margin));
+  }
+  for(const s of stations)if(e.museumSideFishBasinReach(s,point))approached.set(s.id,Infinity);
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const nx=x+dx,nz=z+dz,key=nx+','+nz;
    if(!visited.has(key)&&e.museumCanStand({x:nx/resolution,z:nz/resolution},stations)){
@@ -29,7 +31,10 @@ for(const [room,stations] of Object.entries(e.MUSEUM_ROOM_STATIONS)){
    }
   }
  }
- assert.deepEqual([...approached].sort(),stations.map(s=>s.id).sort(),room+' remains independently selectable with every exhibit donated');
+ assert.deepEqual([...approached.keys()].sort(),stations.map(s=>s.id).sort(),room+' remains independently selectable with every exhibit donated');
+ if(room==='fish')for(const id of ['river-surface-and-depth','coastal-reef-and-tidal']){
+  assert(approached.get(id)>.10,id+' has more than a single exact pointing spot');
+ }
  if(!relocated[room])continue;
  const [width,depth]=physical[room];
  for(const a of stations.filter(s=>relocated[room].includes(s.id)))for(const b of stations){
