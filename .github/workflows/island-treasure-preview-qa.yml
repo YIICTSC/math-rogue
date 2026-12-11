@@ -1,0 +1,52 @@
+name: Verify Island treasure preview locally
+on:
+  push:
+    branches: [codex/island-treasure-preview-qa]
+    paths: ['.github/workflows/island-treasure-preview-qa.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      QA_OUTPUT: /tmp/island-treasure-preview
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - name: Pin playtest to exact development source
+        run: test "$(git rev-parse HEAD^)" = "c75b566aa7c9450d51bd2686adc1792cb402b6e4" && git diff --quiet HEAD^ HEAD -- src scripts server public
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check exact wire, existing observation, and TypeScript
+        run: |
+          node scripts/test-gakuro-island-visit-treasure.mjs
+          node scripts/test-gakuro-island-visit-cooperative-loopback.mjs
+          pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Playtest existing observations and treasure with two real visitors
+        run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: island-treasure-local-preview
+          path: |
+            /tmp/island-treasure-preview/island-coop-treasure-map-en.png
+            /tmp/island-treasure-preview/island-coop-treasure-complete-en.png
+          if-no-files-found: error
