@@ -62,7 +62,8 @@ const labelText=(value:string|undefined)=>String(value??'').trim().slice(0,36);
 // canvas per quality, not a renderer or a scene, so returning to the field does
 // not allocate another native context while the browser retains old canvases.
 // Antialias is immutable for an existing context, so the qualities stay separate.
-const idleIslandCanvases=new Map<boolean,{canvas:HTMLCanvasElement;context:WebGL2RenderingContext}>();
+const idleIslandCanvases=new Map<boolean,{canvas:HTMLCanvasElement;context:ReturnType<T.WebGLRenderer['getContext']>}>();
+if(typeof window!=='undefined')window.addEventListener('pagehide',()=>idleIslandCanvases.clear());
 
 export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement, initial:IslandSceneProps,read:()=>IslandSceneProps,
   onLost:()=>void, rewardAnchor?:()=>HTMLElement|null, fieldWork?:(now:number,blocked:boolean)=>number|undefined) {
