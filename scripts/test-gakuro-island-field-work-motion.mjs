@@ -22,4 +22,10 @@ assert.equal(frame(event(7,'wood'),870),7,'New work restarts the selected one-sh
 assert.equal(frame(undefined,880),undefined);
 assert.equal(frame(event(7),890),undefined);
 assert.equal(frame(event(6),900),undefined,'Older reward never replays');
+const stillVisible=event(8);
+assert.equal(frame(stillVisible,910),8);
+assert.equal(createIslandFieldWorkClock()(stillVisible,920),undefined,'A quick scene remount cannot replay the same shown reward');
+const hiddenGift=event(9,'dig');
+assert.equal(frame(hiddenGift,930,true),undefined);
+assert.equal(createIslandFieldWorkClock()(hiddenGift,940),undefined,'A hidden scene cannot reveal an old action after remount');
 console.log('PASS 650 ms one-shot, wood / stone / dig, blocked and resumed scenes, non-work cues, expiry and newer work');

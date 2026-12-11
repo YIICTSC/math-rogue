@@ -2,6 +2,9 @@ name: Gakuro Island field work motion
 on:
   push:
     branches: ['agent/gakuro-island-field-work-motion']
+concurrency:
+  group: island-field-work-motion-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
