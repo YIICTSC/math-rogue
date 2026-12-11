@@ -87,7 +87,25 @@ try{
    await drive(0,-1,'KeyW',north);
    const arrived=await coords();assert(arrived[1]<3.70,'walked through the full bottleneck with real input');
    if(!fallback&&process.env.ISLAND_HERO_ASSETS)await gallery.and(hall.locator('[data-island-room-avatar-style=model]')).waitFor();
-   if(!previous&&fallback&&room==='insect')await hall.locator('[data-museum-station=flowers-flight]').waitFor();
+   if(fallback){
+    const marker=hall.locator('[data-museum-map-caption]');
+    assert.equal(await hall.locator('[data-museum-station]').count(),room==='fish'?22:23);
+    assert.equal(await hall.locator('.island-museum-map [data-museum-station] text').count(),0,'No overlapping text on display cases');
+    await marker.waitFor();assert.equal(await marker.count(),1);
+    const station=await marker.getAttribute('data-museum-map-caption');
+    assert.equal(await hall.locator('[data-museum-station="'+station+'"] rect').getAttribute('stroke-dasharray'),'.12 .05');
+    // Touch players have the same nearby exhibit as the keyboard shortcut uses.
+    const inspect=hall.locator('.island-museum-direction .island-primary');
+    await inspect.focus();await page.keyboard.press('KeyE');
+    await hall.and(page.locator('[data-museum-mode=inspect]')).waitFor();
+    assert.equal(await marker.count(),0);
+    await hall.getByRole('button',{name:'展示室に戻る',exact:true}).press('Enter');
+    await inspect.evaluate(el=>new Promise((resolve,reject)=>requestAnimationFrame(()=>{
+     document.activeElement===el?resolve():reject(Error('Keyboard focus did not return to the inspected case'));
+    })));
+    assert.equal(await marker.getAttribute('data-museum-map-caption'),station);
+    await civicScreenshot(context,page,output,room+'-aisle-after-caption-fallback');
+   }
   }finally{await c?.detach();}
  }
  const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).state,key);

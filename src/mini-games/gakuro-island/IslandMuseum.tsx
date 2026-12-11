@@ -22,7 +22,7 @@ import {BookOpen,Bug,Compass,Fish,Landmark,Search,Waves} from 'lucide-react';
 import type {FossilId} from './fossilCatalog';
 import {museumExhibits,museumHabitatExhibits} from './museum';
 import {MUSEUM_ENTRY,museumDistance,museumStep} from './museumLayout';
-import {EXHIBIT_INFO,INSECT_FLOWER_ANNEX,MUSEUM_ROOMS,MUSEUM_ROOM_NAMES,MUSEUM_ROOM_STATIONS,type ExhibitId,type HallStation,type MuseumRoom,museumStationFacesPlayer,museumObservationDistance,museumObservationPlaqueX,isSideFishBasin,museumSideFishBasinReach,museumSideFishGuide} from './museumHabitatLayouts';
+import {EXHIBIT_INFO,INSECT_FLOWER_ANNEX,MUSEUM_ROOMS,MUSEUM_ROOM_NAMES,MUSEUM_ROOM_STATIONS,type ExhibitId,type HallStation,type MuseumRoom,museumStationFacesPlayer,museumObservationDistance,isSideFishBasin,museumSideFishBasinReach,museumSideFishGuide} from './museumHabitatLayouts';
 import {IslandFossilPreview} from './IslandFossilPreview';
 import {createIslandMuseum3d,createIslandMuseumRenderer} from './islandMuseum3d';
 import {stickMoveVector,limitMoveVector} from './freeMovement';
@@ -83,9 +83,10 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
  const liveKeeper=useRef(false);liveKeeper.current=keeperVisible;
  const feature=museumFeaturedRoom(day,guide);
  const donated=useMemo(()=>new Set(exhibits.filter(e=>e.donated).map(e=>e.id)),[exhibits]);
- const findNearby=(pos:IslandPoint)=>stations.filter(s=>museumStationFacesPlayer(s,pos)&&s.ids.some(id=>donated.has(id))).slice().sort((a,b)=>museumObservationDistance(a,pos)-museumObservationDistance(b,pos)).find(s=>museumObservationDistance(s,pos)<=(room==='fossil'?1.27:1.64));
+ const findNearby=(pos:IslandPoint,onlyDonated=true)=>stations.filter(s=>museumStationFacesPlayer(s,pos)&&(!onlyDonated||s.ids.some(id=>donated.has(id)))).sort((a,b)=>museumObservationDistance(a,pos)-museumObservationDistance(b,pos)).find(s=>museumObservationDistance(s,pos)<=(room==='fossil'?1.27:1.64));
  const nearby=findNearby(position);
  const sideBasin=room==='fish'?stations.find(s=>museumSideFishBasinReach(s,position)&&s.ids.some(id=>donated.has(id))):undefined;
+ const mapStation=renderFallback&&mode==='walk'?(nearby??sideBasin??findNearby(position,false)):undefined;
  watchFocus.current=watch&&!study&&!renderFallback&&mode==='walk'?nearby??null:null;
  useEffect(()=>{if(study||renderFallback)setWatch(false);},[study,renderFallback]);
  const revealGalleryControl=(button:HTMLElement|null)=>{
@@ -235,12 +236,13 @@ export function IslandMuseum({state,lang,study,notice,onDonate,onPlantDonate,onO
     <rect x=".08" y=".08" width="7.84" height="6.84" rx=".38" fill="#e7c699"/>
     {room==='insect'&&<rect x={INSECT_FLOWER_ANNEX.x-INSECT_FLOWER_ANNEX.width/2} y={INSECT_FLOWER_ANNEX.z-INSECT_FLOWER_ANNEX.depth/2} width={INSECT_FLOWER_ANNEX.width} height={INSECT_FLOWER_ANNEX.depth} rx=".10" fill="#e7c699"/>}
     <rect x="3.1" y="1.25" width="1.8" height="5.4" rx=".25" fill="#739c82"/>
-    {stations.map(s=><g key={s.id} data-museum-station={s.id}><rect x={s.x-s.span} y={s.z-.32} width={s.span*2} height=".64" rx=".09" fill={s.ids.some(id=>donated.has(id))?'#32695b':'#ad856b'}/>
-    <text x={s.id==='flowers-flight'?s.x-.66:museumObservationPlaqueX(s)} y={s.z+.57} fontSize=".20" textAnchor="middle" fill="#24221c">{room==='fossil'&&!s.ids.some(id=>donated.has(id))?'—':s.label[lang]}</text>
+    {stations.map(s=><g key={s.id} data-museum-station={s.id}><title>{s.label[lang]}</title><rect x={s.x-s.span} y={s.z-.32} width={s.span*2} height=".64" rx=".09" fill={s.ids.some(id=>donated.has(id))?'#32695b':'#ad856b'}
+     stroke={mapStation===s?'#493719':undefined} strokeWidth={mapStation===s ? .045 : undefined} strokeDasharray={mapStation===s?'.12 .05':undefined}/>
     {isSideFishBasin(s)&&<circle cx={museumSideFishGuide(s).x} cy={museumSideFishGuide(s).z} r=".15" fill={s.x<0?'#78a68e':'#7194a8'}/>}</g>)}
     {keeperVisible&&<g transform={`translate(${MUSEUM_GUIDE_MARKER.x},${MUSEUM_GUIDE_MARKER.z-.18})`} aria-hidden="true"><ellipse rx=".23" ry=".12" fill="#397c83"/><circle cy="-.08" r=".13" fill="#e2ad85"/><path d="M-.13 -.10a.13.13 0 0 1 .26 0" fill="#443751"/></g>}
     <IslandIndoorMarker avatar={state.avatar} lang={lang} x={position.x} z={position.z} scale={.034}/>
    </svg>}
+   {mapStation&&<p className="island-museum-map-caption" data-museum-map-caption={mapStation.id}>{mapStation.label[lang]}</p>}
    {mode==='walk'&&watch&&!study&&nearby&&<div className="island-museum-watch">
     <strong>{nearby.label[lang]}</strong>
     <button ref={watchBack} type="button" data-museum-watch-exit onClick={stopWatch}>{L('視点を戻す','Return to walking','してんを もどす')}</button>
