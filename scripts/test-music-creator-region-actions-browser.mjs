@@ -52,6 +52,15 @@ try {
     const {loadDraft}=await import('/src/music-creator/library.ts');
     const p=await loadDraft();return Function('p','return '+fn)(p);
   },{fn,name},{timeout:12000});
+  await mkdir('test-artifacts/region-actions',{recursive:true});
+  await page.evaluate(()=>{
+    window.regionTrace=[];
+    for(const type of ['pointerdown','pointerup','pointercancel','contextmenu','click','scroll'])window.addEventListener(type,e=>{
+      const a=e.target;
+      window.regionTrace.push([type,e.pointerType,e.pointerId,e.isPrimary,a.tagName,a.closest?.('[data-region-track]')?.dataset?.regionBar,document.querySelector('.ms-region-dialog')?.open]);
+    },true);
+  });
+  await key1.click({button:'right'});await dialog.waitFor({timeout:5000});await page.keyboard.press('Escape');
   const cdp=await context.newCDPSession(page);
   const touch=async(loc,mode='hold')=>{
     await loc.scrollIntoViewIfNeeded();
@@ -66,12 +75,16 @@ try {
       await send('touchMove',[{x:x-5,y,id:1},{x:x+45,y,id:2}]);
     }
     await page.waitForTimeout(650);
+    if(mode==='hold') console.log('dialog during held touch',await dialog.count());
     await send('touchEnd',[]);
   };
   await touch(key1,'move');assert.equal(await dialog.count(),0,'Touch movement cancels hold');
   await touch(key1,'pinch');assert.equal(await dialog.count(),0,'Two touches cancel hold');
-  await touch(key1);await dialog.waitFor();
-  await mkdir('test-artifacts/region-actions',{recursive:true});
+  await touch(key1);
+  try { await dialog.waitFor({timeout:5000}); }catch(e){
+    console.log('touch diagnostic',JSON.stringify(await page.evaluate(()=>window.regionTrace)));
+    await page.screenshot({path:'test-artifacts/region-actions/touch-diagnostic.png'});throw e;
+  }
   await page.screenshot({path:'test-artifacts/region-actions/note-block-menu.png'});
   await dialog.getByRole('button',{name:'コピー',exact:true}).click();
   await key2.focus();await page.keyboard.press('Shift+F10');await dialog.waitFor();

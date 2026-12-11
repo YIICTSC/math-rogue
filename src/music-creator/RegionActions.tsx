@@ -25,20 +25,18 @@ export default function RegionActions({project,disabled,L,apply,children}:Props)
   const dialog=useRef<HTMLDialogElement>(null);
   const opener=useRef<HTMLButtonElement|null>(null);
   const hold=useRef<{id:number;x:number;y:number;timer:number}|null>(null);
-  const pointers=useRef(new Set<number>());
   const suppress=useRef<{button:HTMLButtonElement;until:number}|null>(null);
   const cancelHold=()=>{if(hold.current){window.clearTimeout(hold.current.timer);hold.current=null;}};
   useEffect(()=>{
     const down=(e:PointerEvent)=>{
-      pointers.current.add(e.pointerId);
-      if(pointers.current.size>1)cancelHold();
+      if(hold.current&&hold.current.id!==e.pointerId)cancelHold();
     };
     const move=(e:PointerEvent)=>{
       const h=hold.current;
       if(h?.id===e.pointerId&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>9)cancelHold();
     };
-    const release=(e:PointerEvent)=>{pointers.current.delete(e.pointerId);if(hold.current?.id===e.pointerId)cancelHold();};
-    const reset=()=>{pointers.current.clear();cancelHold();};
+    const release=(e:PointerEvent)=>{if(hold.current?.id===e.pointerId)cancelHold();};
+    const reset=()=>{cancelHold();};
     window.addEventListener('pointerdown',down,true);
     window.addEventListener('pointermove',move,true);
     window.addEventListener('pointerup',release,true);
@@ -107,11 +105,10 @@ export default function RegionActions({project,disabled,L,apply,children}:Props)
     if(element&&block?.button===element&&performance.now()<block.until&&e.detail>0){e.stopPropagation();e.preventDefault();suppress.current=null;}
   }} onPointerDown={e=>{
     const element=button(e);
-    if(!element||e.button!==0||!e.isPrimary||disabled||pointers.current.size>1)return;
+    if(!element||e.button!==0||!e.isPrimary||disabled)return;
     suppress.current=null;
     cancelHold();
     hold.current={id:e.pointerId,x:e.clientX,y:e.clientY,timer:window.setTimeout(()=>{
-      if(pointers.current.size!==1)return;
       suppress.current={button:element,until:performance.now()+3000};
       open(element);
       hold.current=null;
@@ -130,8 +127,7 @@ export default function RegionActions({project,disabled,L,apply,children}:Props)
     {children}
     <span className="ms-region-live" role="status" aria-atomic="true">{notice}</span>
     {target&&region&&createPortal(
-      <dialog className="ms-region-dialog" aria-labelledby="ms-region-dialog-title" ref={dialog} onCancel={e=>{e.preventDefault();close();}}
-        onClick={e=>{if(e.target===e.currentTarget)close();}}>
+      <dialog className="ms-region-dialog" aria-labelledby="ms-region-dialog-title" ref={dialog} onCancel={e=>{e.preventDefault();close();}}>
         <div className="ms-region-content">
           <header>
             <div><strong id="ms-region-dialog-title">{L('ブロック編集','Edit region','ブロックを へんしゅう')}</strong>
