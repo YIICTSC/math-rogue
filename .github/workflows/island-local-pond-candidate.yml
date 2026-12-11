@@ -12,6 +12,10 @@ jobs:
   local-pond:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [standard, compact]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
       QA_OUTPUT: /tmp/island-local-pond
@@ -38,11 +42,13 @@ jobs:
           done
           pnpm run typecheck
       - run: pnpm exec playwright install --with-deps chromium
-      - run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_ISLAND_VISIT_BUILD=1 QA_ISLAND_VISIT_POND=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
-      - run: QA_OUTPUT=/tmp/island-local-pond/compact QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_COMPACT=1 QA_ISLAND_VISIT_POND=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - if: matrix.view == 'standard'
+        run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_ISLAND_VISIT_BUILD=1 QA_ISLAND_VISIT_POND=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - if: matrix.view == 'compact'
+        run: QA_OUTPUT=/tmp/island-local-pond/compact QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_COMPACT=1 QA_ISLAND_VISIT_POND=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: local-pond-synthetic
+          name: local-pond-synthetic-${{ matrix.view }}
           path: /tmp/island-local-pond/**/island-pond-*.png
           if-no-files-found: ignore

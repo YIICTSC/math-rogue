@@ -380,7 +380,7 @@ try{
   const saved=async ({page})=>page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1'));
   const beforePond=await Promise.all([host,guest,another].map(saved));
   const guestWasWalking=await guest.panel.locator('[data-island-visit-guest-walk]').count()>0;
-  const join='Join the fishing activity',leave='Leave fishing activity only';
+  const joinLabel='Join the fishing activity',leave='Leave fishing activity only';
   const act=p=>p.locator('[data-pond-action]');
   const count=(p,n)=>p.locator('[data-pond-count="'+n+'"]').waitFor();
   const visibleRect=locator=>locator.evaluate(el=>{
@@ -394,17 +394,17 @@ try{
    await s.click(act(p));await waitBite(p);await s.click(act(p));
   };
   await host.click(h.getByRole('button',{name:'共同釣りを始める',exact:true}));
-  await a.getByRole('button',{name:join,exact:true}).waitFor();await b.getByRole('button',{name:join,exact:true}).waitFor();
+  await a.getByRole('button',{name:joinLabel,exact:true}).waitFor();await b.getByRole('button',{name:joinLabel,exact:true}).waitFor();
   if(compactExercise){
    assert(await visibleRect(a.getByText('Reel in at the signal. This does not change your island items or records.',{exact:true})), 'pond instructions visible in small landscape');
-   assert(await visibleRect(a.getByRole('button',{name:join,exact:true})), 'pond join control visible in small landscape');
+   assert(await visibleRect(a.getByRole('button',{name:joinLabel,exact:true})), 'pond join control visible in small landscape');
   }
   await host.panel.locator('[data-island-visit-building]').waitFor({state:'detached'});
-  await guest.click(a.getByRole('button',{name:join,exact:true}));
+  await guest.click(a.getByRole('button',{name:joinLabel,exact:true}));
   await a.getByText('Waiting for at least two anglers.',{exact:true}).waitFor();
   assert(await act(a).isDisabled());
   assert.equal(await b.locator('[data-pond-action]').count(),0);
-  await another.click(b.getByRole('button',{name:join,exact:true}));
+  await another.click(b.getByRole('button',{name:joinLabel,exact:true}));
   await guest.click(act(a));
   await a.locator('[data-pond-float="waiting"]').waitFor();
   await act(a).press('Enter');
@@ -427,7 +427,7 @@ try{
   await guest.click(a.getByRole('button',{name:leave,exact:true}));
   await count(h,0);await count(b,0);
   await b.getByText('Waiting for at least two anglers.',{exact:true}).waitFor();assert(await act(b).isDisabled());
-  await guest.click(a.getByRole('button',{name:join,exact:true}));
+  await guest.click(a.getByRole('button',{name:joinLabel,exact:true}));
   await playCatch(guest,a);await playCatch(another,b);
   await a.getByText('You caught two fish together!',{exact:true}).waitFor();
   await b.getByText('You caught two fish together!',{exact:true}).waitFor();
