@@ -24,13 +24,15 @@
 
 - 統合開発候補 `cb60e394`：[統合後の実ブラウザ検査](https://github.com/YIICTSC/math-rogue/actions/runs/48834650744/job/150157990633)でも、通常の散策、共同観察・宝探し・協力工作と小画面の操作に合格。描画終了と郵便の修正を含めた候補に対する検査であり、引き続きローカルのみ。
 
+- 統合開発候補 `da2d68b5`：[標準・小画面の実ブラウザ検査](https://github.com/YIICTSC/math-rogue/actions/runs/48864855284)で共同池釣りを追加。友だち2人が別々に参加して合図に合わせ各1匹を釣る。早引きから再挑戦、撤回では釣果を取り消し、再参加できる。合図は文字とウキの位置で伝え、568×320で引き上げを実タッチ検証。既存の観察・宝探し・卓上工作も再検査し、見学へ戻った後も通常セーブが変わらない。専用の一時的な池であり、通常島の魚や道具の共有、実回線、公開は対象外。
+
 ## 外部サービス不要の再現手順
 
 Phase 7 専用枝で依存を lockfile から入れ、同じコミット上で行う。Chromium は Playwright 同梱分、既に使える実行ファイルがある場合は `CHROMIUM_PATH` を指定する。通常の公開URLや実セーブは使わない。
 
 ```sh
 pnpm install --frozen-lockfile
-for suite in room adapter loopback composed panel cooperative-walk cooperative-loopback tls-loopback treasure build; do
+for suite in room adapter loopback composed panel cooperative-walk cooperative-loopback tls-loopback treasure build pond; do
   node "scripts/test-gakuro-island-visit-$suite.mjs"
 done
 pnpm run typecheck
@@ -39,7 +41,7 @@ QA_OUTPUT=/tmp/island-visit node scripts/test-gakuro-island-visit-guest-browser.
 QA_OUTPUT=/tmp/island-visit node scripts/test-gakuro-island-visit-ui-browser.mjs
 QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_COMPACT=1 QA_OUTPUT=/tmp/island-visit/coop node scripts/test-gakuro-island-visit-ui-browser.mjs
 QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_OUTPUT=/tmp/island-visit/treasure node scripts/test-gakuro-island-visit-ui-browser.mjs
-QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_ISLAND_VISIT_BUILD=1 QA_OUTPUT=/tmp/island-visit/workshop node scripts/test-gakuro-island-visit-ui-browser.mjs
+QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_ISLAND_VISIT_BUILD=1 QA_ISLAND_VISIT_POND=1 QA_OUTPUT=/tmp/island-visit/workshop-and-pond node scripts/test-gakuro-island-visit-ui-browser.mjs
 ```
 
 - 開始：隔離したホスト、ゲストA、ゲストBで合成の島を使う。ホストは盤面範囲を選びプレビュー。承認前のA/Bには地形を表示しない。Aだけ承認し、通信フレームでAへの盤面が `version/access/width/height/terrain` のみに限られ、Bへ盤面を送っていないことを照合。
@@ -48,6 +50,8 @@ QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_ISLAND_VISIT_BUILD=1 QA_OUT
 - 記録：候補SHA、環境、ブラウザ枠、合否と匿名の役割ごとの動作を記録。実ユーザーのデータを使わず、招待コード・再接続情報・受信した地形そのものを共有ログやスクリーンショットに載せない。画面写真は合成の島だけにする。
 
 **公開機能をオフにしたビルドの検査**：[ブラウザ検査](https://github.com/YIICTSC/math-rogue/actions/runs/48776717953/job/149954372706)では、アプリと同じVite設定を使う検査用ビルド（配信用ファイルのコピーと起動ローダーは省略）に開発フラグが残っても、通常の島・掲示板・再開が動き、訪問や宝探しの入口と通信が発生しないことを確認。[協力工作を加えた再検査](https://github.com/YIICTSC/math-rogue/actions/runs/48796779160/job/150023907641)でも、訪問・観察・宝探し・工作の入口と通信はすべて無効で、通常セーブを再開できた。別の[ローカル検査](https://github.com/YIICTSC/math-rogue/actions/runs/48772104033/job/149938597077)では、同一端末の同じポートで新しい訪問サービスを立てると古い招待コード・再接続情報が失効。配信ビルド全体や、本番サーバープロセスを再起動した検査ではない。
+
+[池釣り追加後の再検査](https://github.com/YIICTSC/math-rogue/actions/runs/48866087026/job/150269644686)ではフラグが残っていても、5つの入口（訪問・観察・宝探し・工作・池釣り）と通信が発生しない。通常の掲示板とセーブ再開は合格。検査用ビルドのみで、本番配信は未実施。
 
 ## 公開前に別途確認・承認が必要な境界
 
