@@ -20,6 +20,7 @@ const spec=[
 let vite,browser;
 try{
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
+  ...(process.env.ISLAND_VISIT_OFF_PROOF==='1'?{define:{'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK':JSON.stringify('')}}:{}),
   optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
   server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'island-tailor-district',configureServer(s){
   s.middlewares.use('/island-test',async(req,res)=>{res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/island-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));});
@@ -35,6 +36,13 @@ try{
    const hero=q.lang==='en'?'high-school-warrior':'magic-minato',wear='petal';
    const timeStart=process.env.CINEMA_CLOSED==='1'?new Date(2026,11,5,21).valueOf():time;
    await disableCivicWebgl(context);
+   if(process.env.ISLAND_VISIT_OFF_PROOF==='1')await context.addInitScript(()=>{
+    const Native=window.WebSocket;window.islandVisitAttempts=0;
+    window.WebSocket=new Proxy(Native,{construct(target,args,newTarget){
+     if(String(args[0]).includes('/island-visit-loopback'))window.islandVisitAttempts++;
+     return Reflect.construct(target,args,newTarget);
+    }});
+   });
    if(venueProof&&q.lang==='ja')await context.addInitScript(()=>{
     const Base=globalThis.AudioContext;if(!Base)return;
     window.civicVenueAudio=[];window.armCivicVenueAudio=false;
@@ -163,6 +171,12 @@ try{
    assert.equal(await room.getAttribute('data-cinema-records'),'1');assert.deepEqual((await aft()).position,baseline.door);
    for(const k of ['coins','energy','inventory'])assert.deepEqual((await aft())[k],baseline[k]);
    assert.deepEqual(errors,[]);
+   if(process.env.ISLAND_VISIT_OFF_PROOF==='1'){
+    assert.equal(await page.evaluate(()=>window.islandVisitAttempts),0);
+    assert.equal(await page.locator('[data-island-visit-entry],[data-island-visit-panel]').count(),0);
+    assert.deepEqual(errors,[]);
+    console.log('PASS default-off cinema: zero Island visit WebSocket attempts through both ordinary entry and saved replay');
+   }
    console.log('PASS',q.lang,q.w,q.h,process.env.CIVIC_FALLBACK?'2D floor':'real WebGL hero and cinema','real entrance, wrong order, save, and restart');
   }finally{await context.close();}
  }

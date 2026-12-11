@@ -14,17 +14,18 @@ const probe=reservePort();
 const port=await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(0,'127.0.0.1',()=>resolve(probe.address().port));});
 await new Promise((resolve,reject)=>probe.close(err=>err?reject(err):resolve()));
 const origin='http://127.0.0.1:'+port,at=new Date(2026,11,10,11).valueOf();
+const defaultOff=process.env.QA_ISLAND_VISIT_DEFAULT_OFF==='1';
 const enableExercise=process.env.QA_ISLAND_VISIT_COOP==='1';
 const compactExercise=enableExercise&&process.env.QA_ISLAND_VISIT_COMPACT==='1';
 const {outputFiles:[file]}=await build({entryPoints:['server/islandVisitLoopback.ts'],bundle:true,write:false,format:'cjs',platform:'node',external:['ws']});
 const nodeModule={exports:{}};
 new Function('require','module','exports',file.text)(createRequire(import.meta.url),nodeModule,nodeModule.exports);
-const visit=await nodeModule.exports.startIslandVisitLoopback({enabled:true,origin,now:()=>at,...(enableExercise?{cooperativeEnabled:true}:{})});
+const visit=defaultOff?null:await nodeModule.exports.startIslandVisitLoopback({enabled:true,origin,now:()=>at,...(enableExercise?{cooperativeEnabled:true}:{})});
 let vite,browser;
 const contexts=[];
 try{
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
-  define:{'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK':JSON.stringify('1'),'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK_PORT':JSON.stringify(String(visit.port)),
+  define:{'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK':JSON.stringify(defaultOff?'':'1'),'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK_PORT':JSON.stringify(visit?String(visit.port):''),
    'import.meta.env.VITE_ISLAND_VISIT_COOP':JSON.stringify(enableExercise?'1':'0')},
   optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
   server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'local-island-visit-ui',configureServer(v){
@@ -38,10 +39,12 @@ try{
   contexts.push(c);
   await c.addInitScript(()=>{
    const Native=window.WebSocket,created=[];
+   let attempts=0;
    let nextFailure='';
    window.failNextLocalVisitConnection=kind=>{nextFailure=kind;};
    window.WebSocket=new Proxy(Native,{construct(target,args,newTarget){
     if(!String(args[0]).endsWith('/island-visit-loopback'))return Reflect.construct(target,args,newTarget);
+    attempts++;
     const attempt=nextFailure;nextFailure='';
     if(attempt==='throw')throw new Error('Simulated local connection unavailable');
     if(attempt==='stall')return new class extends EventTarget{
@@ -52,6 +55,7 @@ try{
    }});
    window.endLocalVisitTransport=()=>created.at(-1)?.close();
    window.localVisitTransportCount=()=>created.length;
+   window.localVisitAttemptCount=()=>attempts;
   });
   const page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
   await page.clock.setFixedTime(at);
@@ -77,11 +81,27 @@ try{
   await click(button(config.touch?/Start with These Settings/:/この条件で開始/,picker));
   await click(button(config.touch?/Continue/:/つづきから/));
   await click(page.locator('[data-island-learning-board-open]'));
+  if(defaultOff)return {before,errors,page,click};
   await click(page.locator('[data-island-visit-entry]'));
   const panel=page.locator('[data-island-visit-panel]'),phase=name=>panel.locator('[data-island-visit-phase="'+name+'"]').waitFor();
   return {before,errors,page,panel,phase,click,button};
  }
 
+ if(defaultOff){
+  for(const config of [{lang:'ja',who:'Offline host proof',touch:false},{lang:'en',who:'Offline touch proof',touch:true}]){
+   const {before,errors,page}=await session(config);
+   const board=page.locator('.island-sheet').filter({has:page.locator('[data-island-learning-board]')});
+   await board.waitFor();
+   assert.equal(await page.locator('[data-island-visit-entry],[data-island-visit-panel]').count(),0);
+   await board.locator('header button').last()[config.touch?'tap':'click']();
+   await board.waitFor({state:'detached'});
+   await page.locator('[data-island-phase=field]').waitFor();
+   assert.equal(await page.evaluate(()=>window.localVisitAttemptCount()),0);
+   assert.deepEqual(await page.evaluate(()=>{const {inventory,coins,position}=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;return {inventory,coins,position};}),before);
+   assert.deepEqual(errors,[]);
+  }
+  console.log('PASS default-off field and ordinary bulletin board on keyboard and touch; no Island visit UI or WebSocket attempts, unchanged synthetic saves');
+ }else{
  const host=await session({lang:'ja',who:'Local Host',touch:false});
  const guest=await session({lang:'en',who:'Local Guest',touch:true,viewport:compactExercise?{width:568,height:320}:undefined});
  const open=host.button('招待を開く',host.panel);
@@ -356,7 +376,8 @@ try{
  }
  console.log(compactExercise?'PASS cooperative 568×320 and 320×568: no-scroll landmark touch targets, keyboard, visible completion, and terrain-only fallback with unchanged saves':enableExercise?'PASS actual noticeboard cooperative walk, host start, separate guest opt-in, all checkpoints completed by two visitors, terrain-only fallback and unchanged saves':
   'PASS ordinary noticeboard, opt-in only, actual 2-context consent, mobile terrain-only view, transport pause/resume/revoke, focus and private saves unchanged.');
+ }
 }finally{
  for(const c of contexts)await c.close();
- await browser?.close();await vite?.close();await visit.close();
+ await browser?.close();await vite?.close();await visit?.close();
 }

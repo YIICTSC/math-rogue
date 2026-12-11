@@ -1,0 +1,40 @@
+name: Island visit default-off and local restart acceptance
+on:
+  push:
+    branches: ['codex/island-visit-default-off-qa']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+      - run: |
+          test "$(git rev-parse HEAD^)" = "7154590af1299974a2dc8fe17671f8f22acaf84e"
+          test "$(git diff --name-only HEAD^ HEAD | grep -vcE '^scripts/test-gakuro-island-(visit-ui-browser|visit-loopback|cinema-browser)\.mjs$|^\.github/workflows/island-visit-default-off-qa\.yml$' || true)" = "0"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Local invitation and credential invalidation after service restart
+        run: node scripts/test-gakuro-island-visit-loopback.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Default-off bulletin board and field without visit sockets
+        run: QA_ISLAND_VISIT_DEFAULT_OFF=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - name: Default-off cinema, saved stamp, same position on exit
+        run: ISLAND_VISIT_OFF_PROOF=1 CINEMA_CASE=hi CIVIC_FALLBACK=1 node scripts/test-gakuro-island-cinema-browser.mjs

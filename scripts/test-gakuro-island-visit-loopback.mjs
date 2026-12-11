@@ -18,7 +18,7 @@ const map = { version: 1, access: 'view-only', width: 2, height: 2,
 let now = 1_800_000_000_000;
 await assert.rejects(startIslandVisitLoopback({ enabled: false, origin }));
 await assert.rejects(startIslandVisitLoopback({ enabled: true, origin: 'https://example.invalid' }));
-const adapter = await startIslandVisitLoopback({ enabled: true, origin, now: () => now });
+let adapter = await startIslandVisitLoopback({ enabled: true, origin, now: () => now });
 const sockets = [];
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function client() {
@@ -220,8 +220,32 @@ try {
   stale.send({ type: 'resume', code: room2.code, token: viewerSession.token });
   await stale.take('denied');
   assert(!stale.history.some(p => p.type === 'view'));
-  host2.send({ type: 'close' });
-  await host2.take('closed');
+  const restartGuest = await client();
+  restartGuest.send({ type: 'request', code: room2.code });
+  const restartGuestSession = await restartGuest.take('session');
+  await restartGuest.take('waiting');
+  let lastRoster;
+  do { lastRoster = await host2.take('roster'); } while (!lastRoster.guests.some(g=>!g.approved && g.connected));
+  host2.send({ type: 'approve', seat: lastRoster.guests.find(g=>!g.approved && g.connected).seat });
+  await restartGuest.take('view');
+  const liveSocketClosed = new Promise(resolve => restartGuest.socket.once('close', resolve));
+  const port = adapter.port;
+  await adapter.close();
+  await liveSocketClosed;
+  adapter = await startIslandVisitLoopback({ enabled: true, origin, port, now: () => now });
+  const checkInvalidated = async packet => {
+    const c = await client();
+    c.send(packet);
+    await c.take('denied');
+    assert(!c.history.some(p=>p.type==='view'||p.type==='session'||p.type==='coop-progress'));
+  };
+  await checkInvalidated({ type: 'request', code: room2.code });
+  await checkInvalidated({ type: 'resume', code: room2.code, token: room2.token });
+  await checkInvalidated({ type: 'resume', code: room2.code, token: restartGuestSession.token });
+  const nextHost = await client();
+  nextHost.send({ type: 'open', confirmed: true, map });
+  assert.notEqual((await nextHost.take('session')).code, room2.code);
+  console.log('PASS service stop and fresh start on same local port disconnects approved visitor and invalidates previous invitation and both resume tokens');
   console.log('PASS: localhost only; host and 3 approved visitors, individual consent, pending and approved resume, host pause/resume, revocation/replacement, exact guest and room deadlines');
 } finally {
   for (const socket of sockets) socket.terminate();
