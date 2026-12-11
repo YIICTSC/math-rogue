@@ -21,6 +21,8 @@ export interface ArduboyCartInput {
   fxSave?: Uint8Array;
   /** SSD1306 128×64, one byte per column of each eight-pixel-high band. */
   titleBitmap?: Uint8Array;
+  bootBitmap?: Uint8Array;
+  categoryBitmap?: Uint8Array;
 }
 
 export interface ArduboyCartEntry {
@@ -117,7 +119,7 @@ function writeSlot(bytes: Uint8Array, page: number, previous: number, next: numb
 }
 
 export async function buildArduboyCartBin(input: ArduboyCartInput): Promise<Uint8Array<ArrayBuffer>> {
-  if (input.titleBitmap && input.titleBitmap.length !== SCREEN) bad('The title screen must be 1,024 bytes.');
+  if ([input.titleBitmap, input.bootBitmap, input.categoryBitmap].some(bitmap => bitmap && bitmap.length !== SCREEN)) bad('Each title screen must be 1,024 bytes.');
   const program = readProgram(input.hexText);
   // Two title/category slots then one playable slot; the following erased page terminates the linked list.
   const gamePage = (SLOT_HEAD / PAGE) * 2;
@@ -135,8 +137,8 @@ export async function buildArduboyCartBin(input: ArduboyCartInput): Promise<Uint
   const identifier = new Uint8Array(await crypto.subtle.digest('SHA-256', digestBytes));
 
   // The conventional first slot name lets Ardens recognize this as a full cart, not FX data.
-  writeSlot(bin, 0, MISSING, 5, 0, 'Bootloader', input.titleBitmap);
-  writeSlot(bin, 5, 0, gamePage, 1, 'Games', input.titleBitmap);
+  writeSlot(bin, 0, MISSING, 5, 0, 'Bootloader', input.bootBitmap ?? input.titleBitmap);
+  writeSlot(bin, 5, 0, gamePage, 1, 'Games', input.categoryBitmap ?? input.titleBitmap);
   writeSlot(bin, gamePage, 5, end / PAGE, 1, input.title, input.titleBitmap);
 
   const offset = gamePage * PAGE;

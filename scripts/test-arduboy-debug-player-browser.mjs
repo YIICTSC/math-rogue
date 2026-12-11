@@ -136,9 +136,13 @@ try{
   await m.waitForTimeout(200);
   assert.equal(await control.getAttribute('data-held'),null,'A real touch releases '+key);
  }
+ const boot=await actualFrame(m,'arduboy-phone-cart-boot.png');
  await touchKey('ArrowRight');
+ const category=await actualFrame(m,'arduboy-phone-cart-category.png');
  await touchKey('ArrowDown');
  const titleFrame=await actualFrame(m,'arduboy-phone-cart-lcd.png');
+ console.log('Touch visually moves through cart boot/category/title:',!boot.equals(category),!category.equals(titleFrame));
+ assert(!boot.equals(category)&&!category.equals(titleFrame),'Right and Down must progress the cart menus');
  await touchKey('KeyA');
  await m.waitForTimeout(1700);
  await m.screenshot({path:join(output,'arduboy-phone-cart.png')});
