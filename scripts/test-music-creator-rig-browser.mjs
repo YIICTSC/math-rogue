@@ -59,7 +59,13 @@ try {
   const pedal=button('オクターブ・ファズ');
   assert.equal(await pedal.getAttribute('aria-pressed'),'false');
   const shots=process.env.MUSIC_CREATOR_SCREENSHOT_DIR;
-  if(shots){await fs.mkdir(shots,{recursive:true});await settings.screenshot({path:shots+'/music-rig-desktop.png'});}
+  if(shots){
+    await fs.mkdir(shots,{recursive:true});
+    await settings.locator('.ms-rig-amp').scrollIntoViewIfNeeded();
+    await page.screenshot({path:shots+'/music-rig-desktop.png'});
+    await settings.locator('.ms-stomps').scrollIntoViewIfNeeded();
+    await page.screenshot({path:shots+'/music-rig-desktop-pedals.png'});
+  }
   await button('● マイクで録音').click();
   await button('■ 録音を終了').waitFor();
   await page.waitForTimeout(400);
@@ -85,7 +91,12 @@ try {
   await preset.selectOption('bass-studio');
   await settings.locator('[data-rig-amp=bass]').waitFor();
   assert(await settings.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Mobile rig fits its panel');
-  if(shots)await settings.screenshot({path:shots+'/music-rig-phone.png'});
+  if(shots){
+    await settings.locator('.ms-rig-amp').scrollIntoViewIfNeeded();
+    await page.screenshot({path:shots+'/music-rig-phone.png'});
+    await settings.locator('[data-rig-pedal=chorus]').scrollIntoViewIfNeeded();
+    await page.screenshot({path:shots+'/music-rig-phone-pedals.png'});
+  }
   await button('ボイス・そのほか').tap();
   await page.getByLabel('プリセット',{exact:true}).selectOption('robot');
   await button('ギター・ベース').tap();
