@@ -1,0 +1,50 @@
+name: Island desktop browser navigation probe
+on:
+  push:
+    branches: [codex/gakuro-island-desktop-navigation-diagnostics]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        method: [shortcut, protocol, tab]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-mail
+      ISLAND_MAIL_SCREENSHOTS: "0"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - run: |
+          test "$(git rev-parse HEAD^)" = "8892edbd73c4258e1df6026194ccb9d6e5786926"
+          test "$(git rev-parse HEAD~2)" = "1a2c20775a16d571cb92efe4ad224397f3c912fe"
+          git diff --quiet HEAD~2 HEAD -- src server public
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.method == 'shortcut'
+        run: sudo apt-get install -y xdotool xvfb
+      - if: matrix.method == 'shortcut'
+        run: ISLAND_MAIL_NAV_METHOD=shortcut xvfb-run -a node scripts/test-gakuro-island-desktop-navigation-diagnostic.mjs
+      - if: matrix.method != 'shortcut'
+        run: ISLAND_MAIL_NAV_METHOD=${{ matrix.method }} node scripts/test-gakuro-island-desktop-navigation-diagnostic.mjs
