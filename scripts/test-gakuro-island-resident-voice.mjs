@@ -17,6 +17,7 @@ class Context {
 globalThis.window={AudioContext:Context};
 const compiled=await build({stdin:{contents:[
  'export * from "./src/mini-games/gakuro-island/islandResidentVoice";',
+ 'export * from "./src/mini-games/gakuro-island/residentDailyScenes";',
  'export * from "./src/mini-games/gakuro-island/islandResidentWaveOne";',
  'export * from "./src/mini-games/gakuro-island/islandResidentWaveTwo";',
  'export * from "./src/mini-games/gakuro-island/islandResidentWaveThree";',
@@ -90,3 +91,38 @@ assert.equal(await api.speakAuthoredConversation('unknown',profiles[0][1],new Ab
 const kotoba=api.speakConversation('こんにちは',api.KOTOBA_PROFILES.mugi,'JAPANESE');
 assert(traces[2].started);traces[2].onended();assert.equal(await kotoba,true);
 console.log('PASS: 125 authored kana lines, deterministic distinct profiles and PCM for sixty residents, overlap replacement, owner Abort, mute, no fallback, Kotoba original playback preserved');
+
+const contextual=Object.entries(api.RESIDENT_EARLY_NEIGHBOR_SCENES);
+assert.equal(contextual.length,8);
+assert.equal(Object.keys(api.RESIDENT_DAILY_SCENES).length,8);
+assert.equal(profiles.length,60);
+const baselineContext={day:8,season:'spring',weather:'clear',time:'morning',mood:'curious'};
+const allNewPhrases=new Set();
+for(const [id,scenes] of contextual){
+ assert.equal(scenes.length,2);
+ for(const {when,line} of scenes){
+  const context={...baselineContext,...when};
+  const life={seed:'ribbon-river',context};
+  const speaker={id,dialogue:'',life};
+  assert.deepEqual(api.residentDailyScene(life.seed,id,context),line);
+  const voiced=api.islandResidentVoiceLine(speaker);
+  assert(voiced.ja.endsWith(line[0]));
+  assert(voiced.kana.endsWith(line[1]));
+  assert(voiced.english.endsWith(line[2]));
+  assert(voiced.reading.endsWith(line[3]));
+  assert.equal(voiced.profile,api.ISLAND_RESIDENT_VOICES[id]);
+  assert.deepEqual(api.islandResidentVoiceLine(speaker),voiced);
+  const samples=api.renderResidentVoice(api.residentVoiceMoras(voiced.reading),voiced.profile);
+  assert(samples.some(v=>Math.abs(v)>.05)&&samples.every(Number.isFinite));
+  const alternate={season:'summer',weather:'snow',time:'afternoon',mood:'tired'};
+  for(const field of Object.keys(when)){
+   const fallback={...context,[field]:context[field]===alternate[field]?baselineContext[field]:alternate[field]};
+   assert.notDeepEqual(api.residentDailyScene(life.seed,id,fallback),line,'one unmatched condition must remove the special line');
+  }
+  assert(!allNewPhrases.has(line[0]));allNewPhrases.add(line[0]);
+ }
+}
+assert.equal(allNewPhrases.size,16);
+assert.equal(api.residentDailyScene('ribbon-river','unknown',baselineContext),undefined);
+assert.match(api.residentDailyScene('ribbon-river','komugi',baselineContext)[0],/朝露/);
+console.log('PASS: 16 distinct scenes for eight early neighbors, condition-level fallback, unchanged old morning scene/60 profiles, deterministic three captions and matching finite PCM');

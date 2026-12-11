@@ -1,0 +1,53 @@
+name: Island early neighbors dialogue checks
+on:
+  push:
+    branches: ['codex/gakuro-island-early-neighbor-dialogue']
+    paths:
+      - 'src/mini-games/gakuro-island/residentDailyScenes.ts'
+      - 'scripts/test-gakuro-island-resident-*.mjs'
+      - '.github/workflows/gakuro-island-early-neighbor-dialogue.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [logic, browser]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite == 'logic'
+        run: |
+          node scripts/test-gakuro-island-resident-voice.mjs
+          pnpm run typecheck
+      - if: matrix.suite == 'browser'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          QA_OUTPUT="$RUNNER_TEMP/island-early-neighbors" node scripts/test-gakuro-island-resident-early-neighbor-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.suite == 'browser'
+        with:
+          name: island-early-neighbor-dialogue
+          path: ${{ runner.temp }}/island-early-neighbors/*.png
+          if-no-files-found: ignore
