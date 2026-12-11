@@ -16,7 +16,8 @@
 
 - `main` の `7beb8f83`：通常島の読取専用訪問のコードはあるが、明示有効にしたループバック開発モードのみ。公開URLで利用可能とは判定しない。
 - 統合開発候補 `b5aad47d`：[5系統のデプロイを伴わない検査](https://github.com/YIICTSC/math-rogue/actions/runs/48767294078)で、合成データ・ローカル3ブラウザ（ホスト1＋ゲスト2）の参加承認と共同観察、選択された地形のみの共有、停止後の通常訪問復帰を確認。別の同一端末内のHTTPS/WSS試験では再接続を確認。どちらもインターネット経由の検収ではない。後続 `7154590a` は単元進捗のテストコードのみ変更。
-- 共同観察で記録されるのは一時的な達成状況。相手の位置、氏名、所持品、学習履歴、通常島セーブ、報酬はやり取りしない。共同観察の合格は、交換・贈答・共同建築・共同調理やそれらの保存／二重受取防止を保証しない。
+- 統合開発候補 `2c8e3f69`：[共同宝探しと既存観察の検査](https://github.com/YIICTSC/math-rogue/actions/runs/48774179545)で、合成の島を使い、ホストの種目選択、ゲスト2人の個別参加、誤答、参加取消、別の2人操作での答え合わせ、通常見学への復帰と通常セーブ不変を確認。古い参加取消が再参加を取り消さないこと、ホスト再接続で承認済みゲストの盤面が復帰することを個別のルール検査で確認。
+- 共同観察と宝探しで記録されるのは一時的な達成状況。相手の位置、氏名、所持品、学習履歴、通常島セーブ、報酬はやり取りしない。これらの合格は、交換・贈答・共同建築・共同調理やそれらの保存／二重受取防止を保証しない。
 
 ## 外部サービス不要の再現手順
 
@@ -24,7 +25,7 @@ Phase 7 専用枝で依存を lockfile から入れ、同じコミット上で�
 
 ```sh
 pnpm install --frozen-lockfile
-for suite in room adapter loopback composed panel cooperative-walk cooperative-loopback tls-loopback; do
+for suite in room adapter loopback composed panel cooperative-walk cooperative-loopback tls-loopback treasure; do
   node "scripts/test-gakuro-island-visit-$suite.mjs"
 done
 pnpm run typecheck
@@ -32,6 +33,7 @@ pnpm exec playwright install chromium
 QA_OUTPUT=/tmp/island-visit node scripts/test-gakuro-island-visit-guest-browser.mjs
 QA_OUTPUT=/tmp/island-visit node scripts/test-gakuro-island-visit-ui-browser.mjs
 QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_COMPACT=1 QA_OUTPUT=/tmp/island-visit/coop node scripts/test-gakuro-island-visit-ui-browser.mjs
+QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_OUTPUT=/tmp/island-visit/treasure node scripts/test-gakuro-island-visit-ui-browser.mjs
 ```
 
 - 開始：隔離したホスト、ゲストA、ゲストBで合成の島を使う。ホストは盤面範囲を選びプレビュー。承認前のA/Bには地形を表示しない。Aだけ承認し、通信フレームでAへの盤面が `version/access/width/height/terrain` のみに限られ、Bへ盤面を送っていないことを照合。
@@ -39,7 +41,7 @@ QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_COMPACT=1 QA_OUTPUT=/tmp/island-visit/coo
 - 保存：全ブラウザの通常島セーブ（位置、持ち物、通貨、学習正答数）は開始・終了前後で一致。テスト失敗時に本セーブを上書きしない。Dev無効でも通常島の掲示板・部屋に入り、訪問項目・訪問接続が出ないことを確認。
 - 記録：候補SHA、環境、ブラウザ枠、合否と匿名の役割ごとの動作を記録。実ユーザーのデータを使わず、招待コード・再接続情報・受信した地形そのものを共有ログやスクリーンショットに載せない。画面写真は合成の島だけにする。
 
-未収録の次のローカル判定は、**公開機能をオフにした通常ビルドの動作を、上記と同じゲートで固定すること**。別の試験用HTTPサーバーを使う場合もループバックのみ。設定オフで標準サーバーの既存オンライン入口・ゲーム・進捗が不変であることを比較し、ホストプロセス再起動後の閉室表示とコード失効を検収する。
+**公開機能をオフにしたビルドの検査**：[ブラウザ検査](https://github.com/YIICTSC/math-rogue/actions/runs/48776717953/job/149954372706)では、アプリと同じVite設定を使う検査用ビルド（配信用ファイルのコピーと起動ローダーは省略）に開発フラグが残っても、通常の島・掲示板・再開が動き、訪問や宝探しの入口と通信が発生しないことを確認。別の[ローカル検査](https://github.com/YIICTSC/math-rogue/actions/runs/48772104033/job/149938597077)では、同一端末の同じポートで新しい訪問サービスを立てると古い招待コード・再接続情報が失効。配信ビルド全体や、本番サーバープロセスを再起動した検査ではない。
 
 ## 公開前に別途確認・承認が必要な境界
 
