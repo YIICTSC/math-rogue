@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { assetUrl } from '../utils/assetPaths';
 import './titleStoreBanner.css';
 import type { LanguageMode } from '../types';
@@ -34,28 +34,40 @@ export function detectTitleStore(device?: BrowserDevice): StorePlatform | null {
 export default function TitleStoreBanner({ languageMode }: { languageMode: LanguageMode }) {
     const kind = detectTitleStore(typeof navigator === 'undefined' ? undefined : navigator);
     const [imageError, setImageError] = useState(false);
-    const promise = languageMode === 'ENGLISH' ? 'Play without time limits' : languageMode === 'HIRAGANA' ? 'じかんせいげんなしで あそべる' : '時間制限なしで遊べる';
-    const title = languageMode === 'ENGLISH' ? 'Learning Rogue' : languageMode === 'HIRAGANA' ? 'がくしゅうローグ' : '学習ローグ';
+    const dialog = useRef<HTMLDialogElement>(null);
+    const headingId = useId();
+    const message = (ja: string, en: string, hi: string) => languageMode === 'ENGLISH' ? en : languageMode === 'HIRAGANA' ? hi : ja;
+    const tagline = message('時間制限なしで遊べる', 'Play without time limits', 'じかんせいげんなしで あそべる');
+    const title = message('学習ローグ', 'Learning Rogue', 'がくしゅうローグ');
+    const choose = message('ストアを選ぶ', 'Choose a store', 'ストアを えらぶ');
+    const links = (inDialog = false) => (Object.keys(TITLE_STORE_LINKS) as StorePlatform[]).map(platform => {
+        const store = TITLE_STORE_LINKS[platform];
+        const label = message(`${store.name}で見る`, `View on ${store.name}`, `${store.name}で みる`);
+        return <a key={platform} href={store.href} target="_blank" rel="noopener noreferrer"
+            className="title-store-promo__link" aria-label={`${label} (${store.device})`}
+            data-title-store={platform} data-recommended={platform === kind || undefined}
+            onClick={inDialog ? () => dialog.current?.close() : undefined}>
+            <span>{store.name}</span>
+        </a>;
+    });
 
     return (
-        <section className="title-store-promo start-menu-ios-launch-banner" aria-label={`${title} · ${promise}`}>
+        <section className="title-store-promo start-menu-ios-launch-banner mt-2 block w-full overflow-hidden rounded border-2 border-cyan-200/80 bg-slate-950/80 p-1 shadow-[0_0_20px_rgba(34,211,238,0.3)]"
+            aria-label={`${title} · ${tagline}`}>
             <div className="title-store-promo__body" data-image-unavailable={imageError || undefined}>
-                {imageError ? <p className="title-store-promo__fallback">{promise}</p> : (
-                    <img className="title-store-promo__image" src={assetUrl('banners/learning-rogue-store-banner.webp')}
-                        width={2164} height={727} alt={`${title} · ${promise}`} decoding="async" onError={() => setImageError(true)} />
+                {imageError ? <p className="title-store-promo__fallback">{tagline}</p> : (
+                    <img className="title-store-promo__image block h-auto w-full object-cover" src={assetUrl('banners/learning-rogue-store-banner.webp')}
+                        width={2164} height={727} alt={`${title} · ${tagline}`} draggable={false} decoding="async" onError={() => setImageError(true)} />
                 )}
-                <div className="title-store-promo__links">
-                    {(Object.keys(TITLE_STORE_LINKS) as StorePlatform[]).map(platform => {
-                        const store = TITLE_STORE_LINKS[platform];
-                        const label = languageMode === 'ENGLISH' ? `View on ${store.name}` : `${store.name}${languageMode === 'HIRAGANA' ? 'で みる' : 'で見る'}`;
-                        return <a key={platform} href={store.href} target="_blank" rel="noopener noreferrer"
-                            className="title-store-promo__link" aria-label={`${label} (${store.device})`}
-                            data-title-store={platform} data-recommended={platform === kind || undefined}>
-                            <span className="title-store-promo__label">{store.name}</span>
-                        </a>;
-                    })}
-                </div>
+                <div className="title-store-promo__links">{links()}</div>
+                <button type="button" className="title-store-promo__choose" aria-label={choose} aria-haspopup="dialog"
+                    onClick={() => dialog.current?.showModal()} />
             </div>
+            <dialog ref={dialog} className="title-store-promo__dialog" aria-labelledby={headingId}>
+                <h2 id={headingId}>{choose}</h2>
+                <div className="title-store-promo__choices">{links(true)}</div>
+                <button type="button" onClick={() => dialog.current?.close()}>{message('閉じる', 'Close', 'とじる')}</button>
+            </dialog>
         </section>
     );
 }
