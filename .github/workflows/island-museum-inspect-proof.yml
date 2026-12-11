@@ -1,0 +1,51 @@
+name: Island museum inspection return
+on:
+  push:
+    branches: ['codex/gakuro-island-museum-inspect-proof']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [landscape, portrait, desktop, touch]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.suite == 'desktop'
+        run: |
+          pnpm run typecheck
+          MUSEUM_CASE=ja node scripts/test-gakuro-island-museum-observation-browser.mjs
+          node scripts/test-island-museum-specimen-announcements-browser.mjs
+      - if: matrix.suite == 'touch'
+        run: |
+          MUSEUM_CASE=en node scripts/test-gakuro-island-museum-observation-browser.mjs
+          MUSEUM_CASE=hi node scripts/test-gakuro-island-museum-observation-browser.mjs
+      - if: matrix.suite == 'landscape' || matrix.suite == 'portrait'
+        env:
+          MUSEUM_CASE: ${{ matrix.suite }}
+          QA_OUTPUT: ${{ runner.temp }}/museum
+        run: node scripts/test-gakuro-island-museum-observation-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.suite == 'landscape' || matrix.suite == 'portrait')
+        with:
+          name: island-museum-return-${{ matrix.suite }}
+          path: ${{ runner.temp }}/museum/museum-return-*.png
