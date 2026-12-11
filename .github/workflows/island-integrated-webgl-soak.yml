@@ -1,0 +1,57 @@
+name: Island integrated candidate normal 3D thirty-minute check
+on:
+  push:
+    branches: [codex/gakuro-island-integrated-webgl-soak]
+    paths: ['.github/workflows/island-integrated-webgl-soak.yml']
+permissions:
+  contents: read
+concurrency:
+  group: island-integrated-webgl-soak
+  cancel-in-progress: false
+jobs:
+  sustained:
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [webgl]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 58
+    env:
+      ISLAND_SOAK_RENDER: ${{ matrix.renderer }}
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - name: Assert exact product and only two QA changes
+        run: |
+          test "$(git rev-parse HEAD^)" = "7154590af1299974a2dc8fe17671f8f22acaf84e"
+          git diff --quiet HEAD^ HEAD -- src public server build-tools package.json pnpm-lock.yaml vite.config.ts
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" -eq 2
+          node --check scripts/test-gakuro-island-phase8-session-browser.mjs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Real fishing, museum donation, 30 minutes of active play, and reload
+        run: QA_OUTPUT="$RUNNER_TEMP/island-integrated-soak" ISLAND_SOAK_MINUTES=30 node scripts/test-gakuro-island-phase8-session-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-integrated-soak-${{ matrix.renderer }}
+          path: ${{ runner.temp }}/island-integrated-soak/
+          if-no-files-found: ignore

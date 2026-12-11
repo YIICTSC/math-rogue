@@ -16,11 +16,11 @@ assert(['map','webgl',undefined].includes(process.env.ISLAND_SOAK_RENDER));
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-phase8-session-'));
 await mkdir(output,{recursive:true});
 const KEY='gakuro-island-save-v1',BACKUP='gakuro-island-backup-v1',PRACTICE=KEY+':play', clock=Date.parse('2026-07-05T11:00:00+09:00');
-const hero='magic-minato', fish='islandRockpoolBlenny', purchased='streetTailorGussetCoatSelvedgeRoll', rival='satchel', stale='pouch';
+const hero='magic-minato', purchased='streetTailorGussetCoatSelvedgeRoll', rival='satchel', stale='pouch';
 const starting=wall.now();
 const results={run:duration===0?'brief-cross-feature':'active-browser-soak',requestedActiveMinutes:duration,
  rendererRequested:fallback?'map':'webgl',clock:'fixed island Date only; animation and elapsed wall time real',steps:[],measurements:[],errors:[],diagnostics:[]};
-let vite,browser,ctx,main,stageStarted,stageName='startup';
+let vite,browser,ctx,main,caughtFish,stageStarted,stageName='startup';
 const button=(p,name)=>p.getByRole('button',{name,exact:typeof name==='string'});
 const field=p=>p.locator('[data-island-phase=field]');
 const shop=p=>p.locator('[data-island-clothes]');
@@ -208,34 +208,103 @@ try{
  });
  await step('genuine coastal catch and museum donation',async()=>{
   const cast=main.locator('[data-island-waterline-fishing=waterline-rockpool]');
-  await cast.evaluate((button,roll)=>{
-   button.addEventListener('click',()=>{
-    const original=Math.random;let n=0;
-    const next=()=>{n++;if(n===2)Math.random=original;return n===1?.97:roll;};
-    Math.random=next;setTimeout(()=>{if(Math.random===next)Math.random=original;},0);
-   },{once:true,capture:true});
-  },fixture.roll);
-  // Same bite-window fixture as the focused Wave20 proof; the native button still runs production reel logic.
-  await main.evaluate(()=>{
-   const observer=new MutationObserver(()=>{
-    if(!document.querySelector('[data-island-fishing=bite]'))return;
-    const reel=[...document.querySelectorAll('button')].find(b=>b.textContent?.trim()==='ひきあげる');
-    if(reel){observer.disconnect();reel.click();}
+  const species=await main.evaluate(async key=>{
+   const [engine,fishing,catalog]=await Promise.all([
+    import('/src/mini-games/gakuro-island/engine.ts'),
+    import('/src/mini-games/gakuro-island/fishing.ts'),
+    import('/src/mini-games/gakuro-island/fishCatalog.ts'),
+   ]);
+   const state=engine.readIslandSave(localStorage.getItem(key));
+   if(!state||fishing.waterlineFishingSpot(state)?.habitat!=='waterline-rockpool')
+    throw Error('rocky-shore fishing fixture is not at the intended shore');
+   return Object.fromEntries(fishing.fishInWater('sea',engine.getConditions(state),'waterline-rockpool')
+    .map(id=>[id,catalog.FISH_CATALOG[id].names[0]]));
+  },KEY);
+  assert(Object.keys(species).length>0,'rocky-shore pool must contain a real catalog fish');
+  const attempts=[];
+  results.fishing={attempts,caught:null};
+  let caughtCount=0;
+  // Use the actual random species and bite clock. Slow software rendering can
+  // miss a short bite; allow bounded real retries, recording all failed turns.
+  for(let attempt=1;attempt<=3&&!caughtFish;attempt++){
+   const before=await saved(main);
+   await cast.evaluate(node=>{
+    const field=node.closest('[data-island-phase=field]');
+    if(!field)throw Error('fishing button outside the live game');
+    const trace={sawCast:false,sawBite:false,clickedReel:false,settled:false,timedOut:false,notice:'',events:[]};
+    window.phase8FishingTrace=trace;
+    const start=performance.now(),stamp=(name)=>trace.events.push([name,Math.round(performance.now()-start)]);
+    let timer;
+    const finish=(timeout)=>{
+     trace.notice=field.querySelector('.island-message')?.textContent?.trim()??'';
+     trace.timedOut=timeout;
+     trace.settled=!timeout;
+     stamp(timeout?'observer timeout':'cast settled');
+     observer.disconnect();
+     clearTimeout(timer);
+    };
+    const observer=new MutationObserver(()=>{
+     const signal=field.querySelector('[data-island-fishing]');
+     if(signal&&!trace.sawCast){trace.sawCast=true;stamp('cast visible');}
+     if(signal?.getAttribute('data-island-fishing')==='bite'&&!trace.sawBite){
+      trace.sawBite=true;stamp('bite visible');
+      const reel=field.querySelector('button.island-use');
+      if(reel?.textContent?.trim()==='ひきあげる'){
+       trace.clickedReel=true;stamp('native reel button clicked');reel.click();
+      }
+     }
+     if(!signal&&trace.sawCast)finish(false);
+    });
+    observer.observe(field,{subtree:true,childList:true,attributes:true,attributeFilter:['data-island-fishing']});
+    timer=setTimeout(()=>finish(true),12000);
    });
-   observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-island-fishing']});
-   setTimeout(()=>observer.disconnect(),12000);
-  });
-  await cast.click();
-  await main.getByText('つれた！ '+fixture.name,{exact:true}).first().waitFor();
-  assert.equal((await saved(main)).inventory[fish],1);
+   await cast.click();
+   const traceHandle=await main.waitForFunction(()=>{
+    const value=window.phase8FishingTrace;
+    return value&&(value.settled||value.timedOut)?value:false;
+   },undefined,{timeout:17000});
+   const trace=await traceHandle.jsonValue();
+   await traceHandle.dispose();
+   attempts.push({attempt,...trace});
+   console.log('ROCKY_SHORE '+JSON.stringify(attempts.at(-1)));
+   const next=await saved(main);
+   assert.deepEqual(next.position,before.position,'real shore cast and reel keep the same spot');
+   assert(trace.sawCast&&trace.settled,'cast must appear and settle; see the recorded fishing trace');
+   const changes=(oldValue,newValue)=>[...new Set([...Object.keys(oldValue??{}),...Object.keys(newValue??{})])]
+    .filter(id=>(oldValue?.[id]??0)!==(newValue?.[id]??0));
+   const newEntries=changes(before.fishLog,next.fishLog);
+   const newItems=changes(before.inventory,next.inventory);
+   if(!newEntries.length){
+    assert.deepEqual(newItems,[],'a missed bite does not add or remove items');
+    assert.match(trace.notice,/早すぎた|魚が逃げた/,'retry only a visible outcome of a genuine missed bite');
+    continue;
+   }
+   assert.equal(newEntries.length,1,'exactly one catalog fish was registered');
+   const id=newEntries[0];
+   assert(Object.hasOwn(species,id),'the fish must be in the genuine rocky-shore catalog pool');
+   assert.deepEqual(newItems,[id],'exactly the catalog fish was added to inventory');
+   assert(trace.sawBite&&trace.clickedReel,'catch must follow the visible bite and live Reel button');
+   assert(trace.notice.includes('つれた！')&&trace.notice.includes(species[id]),'the game confirms the actual catalog fish');
+   assert.equal(before.fishDonations[id],undefined,'fixture must not already have a donation for the caught species');
+   assert.equal(before.inventory[id]??0,0,'no preseeded inventory can satisfy the receipt');
+   assert.equal(before.fishLog[id]??0,0,'no preseeded discovery can satisfy the receipt');
+   assert.equal(next.inventory[id],1);
+   assert.equal(next.fishLog[id],1);
+   caughtFish=id;
+   caughtCount=next.fishLog[id];
+   results.fishing.caught={id,name:species[id],attempt};
+  }
+  assert(caughtFish,'three live rocky-shore attempts ended without a real catch');
   await walkToIslandFacility(main,'facility-museum',{avoidHarbor:true});
   const door=entry(main,'facility-museum'),museum=main.locator('[data-island-museum]');
   if(!await museum.isVisible())await door.click();
   await button(museum,'魚の水族館').click();await button(museum,'寄贈カウンター').press('Enter');
-  await museum.locator('[data-museum-donate="'+fish+'"]').press('Enter');
+  await museum.locator('[data-museum-donate="'+caughtFish+'"]').press('Enter');
   await button(museum,'展示室に戻る').press('Enter');
   const after=await saved(main);
-  assert.equal(after.inventory[fish],0);assert.equal(after.fishDonations[fish],true);assert.equal(after.fishLog[fish],1);
+  assert.equal(after.inventory[caughtFish],0);
+  assert.equal(after.fishDonations[caughtFish],true);
+  assert.equal(after.fishLog[caughtFish],caughtCount);
   await shot('caught-and-donated');
   await leavePanel(main,'島へ出る');
  });
@@ -276,7 +345,7 @@ try{
   await main.reload({waitUntil:'domcontentloaded'});await go(main);
   const after=await saved(main);
   assert.equal(after.clothesWardrobe.wear,rival);assert(after.clothesWardrobe.owned.includes(purchased));
-  assert(!after.clothesWardrobe.owned.includes(stale));assert(after.fishDonations[fish]);
+  assert(!after.clothesWardrobe.owned.includes(stale));assert.equal(after.fishDonations[caughtFish],true);assert.equal(after.fishLog[caughtFish],1);assert.equal(after.inventory[caughtFish],0);
   const practice=JSON.parse((await tabsBytes(main))[2]).state;assert.equal(practice.mode,'play');assert(!practice.clothesWardrobe);
  });
  await sample(main,'after concurrent save and reload');
@@ -294,6 +363,7 @@ try{
   results.active={cycles,actualElapsedMs:Math.round(wall.now()-soakBegin),noFastForward:true};
   await main.reload({waitUntil:'domcontentloaded'});await go(main);assert.deepEqual(money(await saved(main)),economy);
  });
+ assert(results.measurements.every(item=>item.renderer===(fallback?'2d':'webgl')),'every sampled outdoor frame must belong to the requested renderer');
  assert.deepEqual(results.errors,[],'unhandled browser exceptions');
  results.ok=true;
 }catch(error){
