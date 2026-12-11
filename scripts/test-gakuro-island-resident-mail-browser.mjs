@@ -7,6 +7,7 @@ import {createServer} from 'vite';
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'gakuro-island-browser-'));
 await mkdir(output,{recursive:true});
+const captureShots=Boolean(process.env.QA_OUTPUT)&&process.env.ISLAND_MAIL_SCREENSHOTS!=='0';
 let vite,browser;
 const errors=[];
 try{
@@ -25,6 +26,12 @@ try{
  page.setDefaultTimeout(40000);
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  const button=(name)=>page.getByRole('button',{name,exact:true});
+ const snap=async name=>{
+  if(!captureShots)return;
+  // A software-WebGL readback can stall without breaking the game interaction.
+  try{await page.screenshot({path:join(output,name),timeout:9000});}
+  catch(error){console.warn('Optional screenshot '+name+': '+error.message.split('\n')[0]);}
+ };
  // Monday morning in Japan. A real Friday visitor is exercised on day +4.
  const firstMonday=Date.parse('2026-12-07T11:00:00+09:00');
  await page.clock.setFixedTime(firstMonday);
@@ -35,7 +42,7 @@ try{
    await card.click();
    await page.locator('[data-island-problem-entry]').getByRole('heading',{name:'モード選択'}).waitFor();
    const entry=page.locator('[data-island-problem-entry]');
-   await page.screenshot({path:join(output,'island-problem-choice.png')});
+   await snap('island-problem-choice.png');
    await entry.getByRole('button',{name:'計算',exact:true}).click();
    await entry.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first().click();
    await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
@@ -52,7 +59,7 @@ try{
  const date=offset=>page.clock.setFixedTime(firstMonday+offset*86400000);
  await actors.first().waitFor({state:'attached'});
  assert.deepEqual(await names(),[...starters].sort());
- if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'01-starter-island.png')});
+ await snap('01-starter-island.png');
  const visit=async day=>{if(low)await page.touchscreen.tap(94,442);else await page.keyboard.press('ArrowLeft');await played(day);};
  // Start with real field input, then skip ten calendar days without playing.
  await visit(1);
@@ -78,7 +85,7 @@ try{
  await page.locator('[data-island-resident-arrival]').getByText(/こかげ.*あずき/).waitFor();
  await page.waitForFunction(()=>document.querySelectorAll('[data-island-renderer=webgl] [data-island-resident-actor]').length===8);
  assert.deepEqual(await names(),[...starters,'kokage','azuki'].sort());
- if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'02-neighbours-arrived.png')});
+ await snap('02-neighbours-arrived.png');
  await date(5);
  if(low)await page.touchscreen.tap(94,442);else await page.keyboard.press('ArrowLeft');
  assert.equal(await field.getAttribute('data-island-played-days'),'2');
@@ -89,7 +96,7 @@ try{
  if(process.env.QA_OUTPUT){
   for(const [id,kind] of Object.entries(residentKinds))
    await page.locator('[data-island-renderer=webgl] [data-island-resident-actor="'+id+'"][data-island-resident-kind="'+kind+'"]').waitFor({state:'attached'});
-  await page.screenshot({path:join(output,'actual-island-field.png')});
+  await snap('actual-island-field.png');
  }
  const energy=()=>field.getAttribute('data-island-energy').then(Number);
  const path=await page.evaluate(async()=>{
@@ -118,7 +125,7 @@ try{
  const recipients=await mailbox.locator('[data-mail-resident]').evaluateAll(elements=>elements.map(el=>el.dataset.mailResident).sort());
  assert.deepEqual(recipients,expectedRecipients,'Every island resident appears exactly once in the mailbox');
  assert.equal(await mailbox.locator('[data-mail-template]').count(),3);
- if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'actual-island-postbox.png')});
+ await snap('actual-island-postbox.png');
  const recipient=low?'akane':'komugi';
  const selectRecipient=()=>mailbox.locator('[data-mail-resident='+recipient+']').tap();
  await selectRecipient();await mailbox.locator('[data-mail-template=islandNews]').tap();
@@ -138,7 +145,7 @@ try{
  await mailbox.locator('[data-mail-open]').tap();
  await mailbox.locator('[data-mail-status=read] [data-mail-reply]').waitFor();
  assert.equal(await energy(),sent-1);
- await page.screenshot({path:join(output,'postal-reply-phone.png')});
+ await snap('postal-reply-phone.png');
  await button('閉じる').tap();await button('島のタイトルへ').click();
  await page.reload();await chooseIsland();await page.getByRole('button',{name:/つづきから/}).click();
  await entry.tap();await selectRecipient();await mailbox.locator('[data-mail-status=read]').waitFor();
