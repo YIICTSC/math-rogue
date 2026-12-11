@@ -1,3 +1,4 @@
+import {IslandVisitGiftPanel} from './IslandVisitGiftPanel';
 import {IslandVisitPondExercise} from './IslandVisitPondExercise';
 import {IslandVisitBuildExercise} from './IslandVisitBuildExercise';
 import {IslandVisitTreasureExercise} from './IslandVisitTreasureExercise';
@@ -17,7 +18,7 @@ type HostDraft=Readonly<{
  preview:(scope:IslandVisitHostScope)=>VisitViewMap|null;
  open:(preview:VisitViewMap)=>void;
 }>;
-type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'|'cooperate'|'treasure'|'building'|'pond'>;
+type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'|'cooperate'|'treasure'|'building'|'pond'|'gift'>;
 const noActions:Actions={open:()=>{},request:()=>{},decide:()=>{},resume:()=>{},clear:()=>{}};
 function TerrainMap({map,lang,draft=false}:{map:VisitViewMap;lang:Lang;draft?:boolean}){
  const rendered=islandVisitTerrainPaths(map);
@@ -182,6 +183,8 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    })}</ul>
    <button type="button" onClick={reset}>{L('招待を終了','End invitation','しょうたいを おわる')}</button>
   </>}
+  {actions.gift&&(phase==='hosting'||phase==='viewing')&&state.gift&&!observationActive&&!treasureActive&&!buildingActive&&!pondActive&&!walking&&
+   <IslandVisitGiftPanel lang={lang} state={state.gift} send={actions.gift}/>}
   {actions.pond&&(phase==='hosting'||phase==='viewing')&&!observationActive&&!treasureActive&&!buildingActive&&
    <IslandVisitPondExercise lang={lang} role={phase==='hosting'?'host':'guest'} game={state.pond} act={actions.pond}/>}
   {actions.building&&(phase==='hosting'||phase==='viewing')&&!observationActive&&!treasureActive&&!pondActive&&
