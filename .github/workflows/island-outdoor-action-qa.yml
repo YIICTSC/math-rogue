@@ -1,0 +1,45 @@
+name: Island standalone outdoor physical click
+on:
+  push:
+    branches: [codex/gakuro-island-outdoor-action-qa]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [original, diagnostic, fallback]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - run: |
+          test "$(git rev-parse HEAD^)" = "7154590af1299974a2dc8fe17671f8f22acaf84e"
+          git diff --quiet HEAD^ HEAD -- src server public scripts/test-gakuro-island-outdoor-furniture-browser.mjs
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.variant == 'original'
+        run: node scripts/test-gakuro-island-outdoor-furniture-browser.mjs
+      - if: matrix.variant == 'diagnostic'
+        run: node scripts/test-gakuro-island-outdoor-action-diagnostic.mjs
+      - if: matrix.variant == 'fallback'
+        run: ISLAND_FURNITURE_2D=1 node scripts/test-gakuro-island-outdoor-furniture-browser.mjs
