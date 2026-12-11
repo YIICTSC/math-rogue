@@ -1,7 +1,7 @@
 name: Gakuro Island local visit
 on:
   push:
-    branches: ['main', 'codex/gakuro-island-p7-main-ready', 'codex/gakuro-island-p7-cooperative-rules', 'codex/gakuro-island-p7-coop-playable', 'codex/gakuro-island-p7-tls-loopback-proof', 'codex/gakuro-island-p7-coop-small-screen']
+    branches: ['main', 'codex/gakuro-island-p7-main-ready', 'codex/gakuro-island-p7-cooperative-rules', 'codex/gakuro-island-p7-coop-playable', 'codex/gakuro-island-p7-tls-loopback-proof', 'codex/gakuro-island-p7-coop-small-screen', 'codex/island-workshop-integration-check']
     paths:
       - 'src/mini-games/gakuro-island/**'
       - 'server/islandVisitLoopback.ts'
@@ -37,7 +37,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: |
-          for suite in room adapter loopback composed panel cooperative-walk cooperative-loopback tls-loopback; do
+          for suite in room adapter loopback composed panel cooperative-walk cooperative-loopback tls-loopback treasure build; do
             node "scripts/test-gakuro-island-visit-$suite.mjs"
           done
           pnpm run typecheck
@@ -46,6 +46,7 @@ jobs:
       - run: QA_OUTPUT="$RUNNER_TEMP/island-local-visit" node scripts/test-gakuro-island-visit-ui-browser.mjs
       - run: QA_ISLAND_VISIT_COOP=1 QA_OUTPUT="$RUNNER_TEMP/island-local-visit/cooperative" node scripts/test-gakuro-island-visit-ui-browser.mjs
       - run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_COMPACT=1 QA_OUTPUT="$RUNNER_TEMP/island-local-visit/cooperative-compact" node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_ISLAND_VISIT_BUILD=1 QA_OUTPUT="$RUNNER_TEMP/island-local-visit/workshop" node scripts/test-gakuro-island-visit-ui-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
