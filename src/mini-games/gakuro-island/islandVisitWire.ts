@@ -15,20 +15,32 @@ export type IslandVisitCoopView=
  |Readonly<{type:'coop-status';status:'off'|'offered'|'too-small'}>
  |Readonly<{type:'coop-progress';checkpoints:readonly IslandVisitCoopCheckpoint[];complete:boolean}>;
 
+export type IslandVisitTreasureAction=
+ |Readonly<{type:'treasure-start'|'treasure-stop'}>
+ |Readonly<{type:'treasure-join'|'treasure-leave';round:number;attempt:number}>
+ |Readonly<{type:'treasure-guess'|'treasure-confirm';round:number;attempt:number;candidate:number}>;
+export type IslandVisitTreasureTile=Readonly<{x:number;z:number}>;
+export type IslandVisitTreasureView=
+ |Readonly<{type:'treasure-status';status:'off'|'too-small'}>
+ |Readonly<{type:'treasure-offer';round:number;attempt:number}>
+ |Readonly<{type:'treasure-board';phase:'search'|'confirm'|'complete';round:number;attempt:number;
+  clue:Readonly<{origin:IslandVisitTreasureTile;east:number;south:number}>;
+  candidates:readonly Readonly<IslandVisitTreasureTile&{id:number}>[];action:'none'|'guess'|'wait'|'confirm'}>;
+
 export type IslandVisitClientOpen=Readonly<{type:'open';confirmed:true;map:IslandVisitPreview}>;
 export type IslandVisitClientMessage=IslandVisitClientOpen
  |Readonly<{type:'request';code:string}>
  |Readonly<{type:'resume';code:string;token:string}>
  |Readonly<{type:'approve'|'decline'|'revoke';seat:number}>
  |Readonly<{type:'leave'|'close'}>
- |IslandVisitCoopAction;
+ |IslandVisitCoopAction|IslandVisitTreasureAction;
 export type IslandVisitSeat=Readonly<{seat:number;approved:boolean;connected:boolean}>;
 export type IslandVisitServerMessage=
  |Readonly<{type:'session';role:'host'|'guest';code:string;token:string;expiresAt:number;maxPlayers:typeof VISIT_MAX_PLAYERS}>
  |Readonly<{type:'roster';guests:readonly IslandVisitSeat[]}>
  |Readonly<{type:'view';map:IslandVisitPreview}>
  |Readonly<{type:'waiting'|'paused'|'closed'|'denied'}>
- |IslandVisitCoopView;
+ |IslandVisitCoopView|IslandVisitTreasureView;
 
 function record(value:unknown):Record<string,unknown>|null{
  return value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:null;
@@ -41,6 +53,7 @@ export function isIslandVisitToken(s:unknown):s is string{return typeof s==='str
 function isSeat(n:unknown):n is number{return typeof n==='number'&&Number.isSafeInteger(n)&&n>=1&&n<=VISIT_MAX_SEAT_ID;}
 const checkpointId=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=1&&n<=VISIT_COOP_MAX_CHECKPOINTS;
 const projectionCoordinate=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0&&n<ISLAND_VISIT_MAX_EDGE;
+const roundId=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>0;
 function time(n:unknown):n is number{return typeof n==='number'&&Number.isSafeInteger(n)&&n>=0;}
 export function normalizeIslandVisitCode(s:string):string|null{
  const normalized=s.trim().toUpperCase();return isIslandVisitCode(normalized)?normalized:null;
@@ -68,6 +81,13 @@ export function decodeIslandVisitClient(input:unknown):IslandVisitClientMessage|
  case 'coop-start':case 'coop-stop':case 'coop-join':case 'coop-leave':
   return exact(v,'type')?{type:v.type}:null;
  case 'coop-observe':return exact(v,'type','checkpoint')&&checkpointId(v.checkpoint)?{type:'coop-observe',checkpoint:v.checkpoint}:null;
+ case 'treasure-start':case 'treasure-stop':
+  return exact(v,'type')?{type:v.type}:null;
+ case 'treasure-join':case 'treasure-leave':
+  return exact(v,'type','round','attempt')&&roundId(v.round)&&roundId(v.attempt)?{type:v.type,round:v.round,attempt:v.attempt}:null;
+ case 'treasure-guess':case 'treasure-confirm':
+  return exact(v,'type','round','attempt','candidate')&&roundId(v.round)&&roundId(v.attempt)&&checkpointId(v.candidate)?
+   {type:v.type,round:v.round,attempt:v.attempt,candidate:v.candidate}:null;
  case 'leave':case 'close':return exact(v,'type')?{type:v.type}:null;
  }
  return null;
@@ -109,6 +129,29 @@ export function decodeIslandVisitServer(input:unknown):IslandVisitServerMessage|
    checkpoints.push(Object.freeze({id:p.id,x:p.x,z:p.z,terrain:p.terrain,observedCount:p.observedCount,done:p.done}));
   }
   return v.complete===checkpoints.every(p=>p.done)?Object.freeze({type:v.type,checkpoints:Object.freeze(checkpoints),complete:v.complete}):null;
+ }
+ case 'treasure-status':return exact(v,'type','status')&&(v.status==='off'||v.status==='too-small')?{type:v.type,status:v.status}:null;
+ case 'treasure-offer':
+  return exact(v,'type','round','attempt')&&roundId(v.round)&&roundId(v.attempt)?{type:v.type,round:v.round,attempt:v.attempt}:null;
+ case 'treasure-board':{
+  if(!exact(v,'type','phase','round','attempt','clue','candidates','action')||!roundId(v.round)||!roundId(v.attempt)||
+   (v.phase!=='search'&&v.phase!=='confirm'&&v.phase!=='complete')||
+   (v.action!=='none'&&!(v.phase==='search'&&v.action==='guess')&&!(v.phase==='confirm'&&(v.action==='confirm'||v.action==='wait')))||
+   !Array.isArray(v.candidates)||v.candidates.length<3||v.candidates.length>VISIT_COOP_MAX_CHECKPOINTS)return null;
+  const c=record(v.clue),o=record(c?.origin);
+  if(!c||!o||!exact(c,'origin','east','south')||!exact(o,'x','z')||!projectionCoordinate(o.x)||!projectionCoordinate(o.z)||
+   typeof c.east!=='number'||!Number.isInteger(c.east)||typeof c.south!=='number'||!Number.isInteger(c.south)||
+   Math.abs(c.east)+Math.abs(c.south)>12||c.east===0&&c.south===0)return null;
+  const x=o.x,z=o.z,east=c.east,south=c.south,candidates:Array<{id:number;x:number;z:number}>=[];
+  for(const value of v.candidates){
+   const p=record(value);
+   if(!p||!exact(p,'id','x','z')||p.id!==candidates.length+1||!projectionCoordinate(p.x)||!projectionCoordinate(p.z)||
+    p.x===x&&p.z===z||candidates.some(other=>other.x===p.x&&other.z===p.z))return null;
+   candidates.push(Object.freeze({id:candidates.length+1,x:p.x,z:p.z}));
+  }
+  if(!candidates.some(other=>other.x===x+east&&other.z===z+south))return null;
+  return Object.freeze({type:v.type,phase:v.phase,round:v.round,attempt:v.attempt,action:v.action,
+   clue:Object.freeze({origin:Object.freeze({x,z}),east,south}),candidates:Object.freeze(candidates)});
  }
  case 'waiting':case 'paused':case 'closed':case 'denied':
   return exact(v,'type')?{type:v.type}:null;

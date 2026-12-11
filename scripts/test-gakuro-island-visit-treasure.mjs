@@ -78,3 +78,17 @@ for(const end of [step(s,{type:'close',now:109}),step(s,{type:'tick',now:900})])
 }
 assert.equal(JSON.stringify(map),before,'never mutates or exports the source map or save');
 console.log('PASS treasure clue uniqueness, individual participation, two-guest confirmation, duplicate/stale/denial, cleanup and unchanged projection');
+
+const {outputFiles:[wireOut]}=await build({entryPoints:['src/mini-games/gakuro-island/islandVisitWire.ts'],bundle:true,write:false,platform:'node',format:'esm'});
+const {decodeIslandVisitClient:client,decodeIslandVisitServer:server}=await import('data:text/javascript;base64,'+Buffer.from(wireOut.text).toString('base64'));
+const guess={type:'treasure-guess',candidate:1,round:1,attempt:1};
+assert.deepEqual(client(guess),guess);
+for(const extra of [{seat:1},{now:100},{approved:[1]},{x:1,z:2},{save:{}},{name:'Guest'}])assert.equal(client({...guess,...extra}),null);
+assert.equal(client({...guess,round:0}),null);
+assert.equal(client({...guess,candidate:5}),null);
+const validated=server({type:'treasure-board',phase:'search',round:board.round,attempt:board.attempt,clue:board.clue,candidates:board.candidates,action:'guess'});
+assert.equal(validated.action,'guess');
+assert.equal(server({...validated,seat:1}),null);
+assert.equal(server({...validated,candidates:[...validated.candidates.slice(0,-1),{...validated.candidates[0],id:validated.candidates.length}]}),null);
+assert.equal(server({...validated,phase:'complete'}),null);
+console.log('PASS exact treasure visitor wire rejects identity, clocks, client approval, positions and save payloads');

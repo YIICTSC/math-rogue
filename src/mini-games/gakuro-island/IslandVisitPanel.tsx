@@ -1,3 +1,4 @@
+import {IslandVisitTreasureExercise} from './IslandVisitTreasureExercise';
 import {IslandVisitCooperativeExercise} from './IslandVisitCooperativeExercise';
 import {IslandVisitGuestWalk,type IslandVisitGuestPoint} from './IslandVisitGuestWalk';
 import {useEffect,useId,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
@@ -14,7 +15,7 @@ type HostDraft=Readonly<{
  preview:(scope:IslandVisitHostScope)=>VisitViewMap|null;
  open:(preview:VisitViewMap)=>void;
 }>;
-type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'|'cooperate'>;
+type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'|'cooperate'|'treasure'>;
 const noActions:Actions={open:()=>{},request:()=>{},decide:()=>{},resume:()=>{},clear:()=>{}};
 function TerrainMap({map,lang,draft=false}:{map:VisitViewMap;lang:Lang;draft?:boolean}){
  const rendered=islandVisitTerrainPaths(map);
@@ -172,6 +173,9 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    })}</ul>
    <button type="button" onClick={reset}>{L('招待を終了','End invitation','しょうたいを おわる')}</button>
   </>}
+  {actions.treasure&&(phase==='hosting'||phase==='viewing')&&state.cooperative?.type!=='coop-progress'&&
+   <IslandVisitTreasureExercise key={state.treasure&&'round' in state.treasure?state.treasure.round:'no-treasure'}
+    lang={lang} role={phase==='hosting'?'host':'guest'} game={state.treasure} map={phase==='viewing'?state.map:undefined} act={actions.treasure}/>}
   {phase==='viewing'&&(walking?<IslandVisitGuestWalk lang={lang} approvedMap={state.map} startAt={walkPosition.current} onLeave={reset}
    checkpoints={state.cooperative?.type==='coop-progress'?state.cooperative.checkpoints:undefined}
    onObserve={actions.cooperate?(checkpoint=>actions.cooperate?.({type:'coop-observe',checkpoint})):undefined}
@@ -179,7 +183,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    <TerrainMap map={state.map} lang={lang}/>
    <button type="button" data-island-visit-start-walk ref={walkButton} onClick={()=>setWalking(true)}>{L('地形を散策する','Walk around the terrain','ちけいを さんさくする')}</button>
   </>)}
-  {actions.cooperate&&(phase==='hosting'||phase==='viewing')&&
+  {actions.cooperate&&(phase==='hosting'||phase==='viewing')&&state.treasure?.type!=='treasure-board'&&state.treasure?.type!=='treasure-offer'&&
    <IslandVisitCooperativeExercise lang={lang} role={phase==='hosting'?'host':'guest'} exercise={state.cooperative} act={actions.cooperate}/>}
   {phase==='paused'&&state.canResume&&<button type="button" onClick={actions.resume}>{L('この画面で再接続','Reconnect in this tab','この がめんで つなぎなおす')}</button>}
   {(phase==='viewing'&&!walking||phase==='waiting'||phase==='paused'||phase==='requesting'||phase==='opening')&&<button type="button" onClick={reset}>

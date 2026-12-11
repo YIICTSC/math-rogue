@@ -45,3 +45,8 @@
  [data-island-visit-coop-walking] [data-island-visit-guest-walk]{padding:.35rem!important;gap:.25rem!important}
  [data-island-visit-coop-walking] [data-island-visit-guest-controls] svg{height:clamp(104px,32dvh,146px)}
 }
+
+.island-visit-treasure .island-visit-treasure-map {display:block;width:min(100%,25rem);height:min(32vh,12rem);margin:.2rem auto;}
+.island-visit-treasure .island-visit-treasure-note {font-size:.875rem;}
+.island-visit-treasure .island-visit-treasure-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem;}
+.island-visit-treasure button {min-block-size:44px;}

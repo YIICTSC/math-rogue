@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { WebSocket, WebSocketServer } from 'ws';
@@ -125,7 +125,8 @@ export async function startIslandVisitLoopback(options: Options) {
       const room = code && rooms.get(code);
       if (!code || !room) { reject(peer); return; }
       apply(code, stepIslandVisitRoom(room, { type: 'packet', connection, message, now,
-        ...(message.type === 'request' || message.type === 'resume' ? { issuedToken: token() } : {}) }));
+        ...(message.type === 'request' || message.type === 'resume' ? { issuedToken: token() } : {}),
+        ...(options.cooperativeEnabled===true && message.type==='treasure-start' ? { treasureDraw: randomInt(1_000_000) / 1_000_000 } : {}) }));
     });
   });
 

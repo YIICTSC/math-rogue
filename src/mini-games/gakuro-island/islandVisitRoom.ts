@@ -1,18 +1,20 @@
-import {decodeIslandVisitClient,isIslandVisitCode,isIslandVisitToken,VISIT_MAX_MS,VISIT_MAX_PLAYERS,VISIT_MAX_SEAT_ID,VISIT_REJOIN_MS,type IslandVisitClientMessage,type IslandVisitClientOpen,type IslandVisitServerMessage} from './islandVisitWire';
+import {decodeIslandVisitClient,isIslandVisitCode,isIslandVisitToken,VISIT_MAX_MS,VISIT_MAX_PLAYERS,VISIT_MAX_SEAT_ID,VISIT_REJOIN_MS,type IslandVisitClientMessage,type IslandVisitClientOpen,type IslandVisitServerMessage,type IslandVisitTreasureView} from './islandVisitWire';
 import {islandVisitWalkStart,type IslandVisitPreview} from './islandVisitPreview';
 import {createIslandVisitCooperativeWalk,islandVisitCooperativeWalkSummary,stepIslandVisitCooperativeWalk,
  type IslandVisitCooperativeWalk} from './islandVisitCooperativeWalk';
+import {createIslandVisitTreasure,islandVisitTreasureView,stepIslandVisitTreasure,type IslandVisitTreasure} from './islandVisitTreasure';
 
 type Member=Readonly<{seat:number;token:string;connection:string|null;until:number|null;approved:boolean}>;
 export type IslandVisitRoom=Readonly<{
  code:string;map:IslandVisitPreview;host:Member;guests:readonly Member[];
  expiresAt:number;rejoinMs:number;now:number;lastSeat:number;
  cooperativeEnabled?:true;cooperative?:IslandVisitCooperativeWalk;
+ treasure?:IslandVisitTreasure;treasureRound?:number;
 }>;
 export type IslandVisitEffect=Readonly<{connection:string;packet:IslandVisitServerMessage;close?:true}>;
 export type IslandVisitRoomResult=Readonly<{room:IslandVisitRoom|null;effects:readonly IslandVisitEffect[]}>;
 export type IslandVisitRoomEvent=
- |Readonly<{type:'packet';connection:string;message:IslandVisitClientMessage;issuedToken?:string;now:number}>
+ |Readonly<{type:'packet';connection:string;message:IslandVisitClientMessage;issuedToken?:string;treasureDraw?:number;now:number}>
  |Readonly<{type:'disconnect';connection:string;now:number}>
  |Readonly<{type:'tick';now:number}>;
 type Create=Readonly<{connection:string;code:string;token:string;message:IslandVisitClientOpen;now:number;roomMs?:number;rejoinMs?:number;cooperativeEnabled?:true}>;
@@ -34,6 +36,12 @@ function emit(effects:IslandVisitEffect[],connection:string|null,packet:IslandVi
 }
 function update(room:IslandVisitRoom,p:Member):IslandVisitRoom{
  return p.seat===0?{...room,host:p}:{...room,guests:room.guests.map(g=>g.seat===p.seat?p:g)};
+}
+function treasurePacket(game:IslandVisitTreasure,recipient:Parameters<typeof islandVisitTreasureView>[1]):IslandVisitTreasureView{
+ const state=islandVisitTreasureView(game,recipient);
+ if(!('round' in state))return {type:'treasure-status',status:'off'};
+ if(!('candidates' in state)||!state.clue)return {type:'treasure-offer',round:state.round,attempt:state.attempt};
+ return {type:'treasure-board',phase:state.status,round:state.round,attempt:state.attempt,clue:state.clue,candidates:state.candidates,action:state.action};
 }
 function closeRoom(room:IslandVisitRoom,effects:IslandVisitEffect[]):IslandVisitRoomResult{
  for(const p of members(room))emit(effects,p.connection,{type:'closed'},true);
@@ -72,7 +80,7 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
  const guests=input.guests.filter(g=>g.until===null||now<g.until);
  let room:IslandVisitRoom={...input,now,guests};
  const changed=guests.length!==input.guests.length;
- const result=(updateRoster=false,refreshExercise=false):IslandVisitRoomResult=>{
+ const result=(updateRoster=false,refreshExercise=false,refreshTreasure=refreshExercise):IslandVisitRoomResult=>{
   if(changed||updateRoster)emit(effects,room.host.connection,roster(room));
   if(room.cooperative){
    const stillJoined=room.cooperative.approvedSeats.filter(seat=>room.guests.some(g=>g.seat===seat&&g.approved));
@@ -87,6 +95,19 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
    emit(effects,room.host.connection,progress);
    for(const guest of room.guests)if(guest.approved)emit(effects,guest.connection,
     room.cooperative.approvedSeats.includes(guest.seat)?progress:{type:'coop-status',status:'offered'});
+  }
+  if(room.treasure){
+   const approved=room.guests.filter(g=>g.approved).map(g=>g.seat);
+   const old=room.treasure.approved;
+   if(approved.length!==old.length||approved.some((seat,i)=>seat!==old[i])){
+    room={...room,treasure:stepIslandVisitTreasure(room.treasure,{type:'approvals',now,seats:approved})};
+    refreshTreasure=true;
+   }
+  }
+  if(refreshTreasure&&room.treasure&&room.host.connection){
+   emit(effects,room.host.connection,treasurePacket(room.treasure,{role:'host'}));
+   for(const guest of room.guests)if(guest.approved)
+    emit(effects,guest.connection,treasurePacket(room.treasure,{role:'guest',seat:guest.seat}));
   }
   return {room,effects};
  };
@@ -148,7 +169,7 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   return result(true);
  }
  case 'coop-start':{
-  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative)return result();
+  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure)return result();
   const spawn=islandVisitWalkStart(room.map);
   const cooperative=spawn&&createIslandVisitCooperativeWalk(room.map,spawn,now,room.expiresAt);
   if(!cooperative){emit(effects,connection,{type:'coop-status',status:'too-small'});return result();}
@@ -179,6 +200,34 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   if(next===game)return result();
   room={...room,cooperative:next};
   return result(false,true);
+ }
+ case 'treasure-start':{
+  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||event.treasureDraw===undefined)return result();
+  const treasureRound=(room.treasureRound??0)+1;
+  const treasure=createIslandVisitTreasure(room.map,now,room.expiresAt,treasureRound,event.treasureDraw);
+  if(!treasure){emit(effects,connection,{type:'treasure-status',status:'too-small'});return result();}
+  room={...room,treasureRound,treasure};
+  return result(false,false,true);
+ }
+ case 'treasure-stop':{
+  if(actor?.seat!==0||!room.treasure)return result();
+  const {treasure:_removed,...ordinaryRoom}=room;
+  room=ordinaryRoom;
+  emit(effects,connection,{type:'treasure-status',status:'off'});
+  for(const guest of room.guests)if(guest.approved)emit(effects,guest.connection,{type:'treasure-status',status:'off'});
+  return result();
+ }
+ case 'treasure-join':case 'treasure-leave':case 'treasure-guess':case 'treasure-confirm':{
+  const game=room.treasure;
+  if(!game||!room.host.connection||!actor?.approved||actor.seat===0)return result();
+  const input={now,seat:actor.seat,round:message.round,attempt:message.attempt};
+  const next=stepIslandVisitTreasure(game,message.type==='treasure-join'?{...input,type:'join'}:
+   message.type==='treasure-leave'?{...input,type:'leave',attempt:game.attempt}:
+   'candidate' in message?{...input,type:message.type==='treasure-guess'?'guess':'confirm',candidate:message.candidate}:
+   {...input,type:'tick'});
+  if(next===game)return result();
+  room={...room,treasure:next};
+  return result(false,false,true);
  }
  case 'close':return actor?.seat===0?closeRoom(room,effects):deny();
  }

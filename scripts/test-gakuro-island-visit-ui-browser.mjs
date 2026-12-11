@@ -16,6 +16,7 @@ await new Promise((resolve,reject)=>probe.close(err=>err?reject(err):resolve()))
 const origin='http://127.0.0.1:'+port,at=new Date(2026,11,10,11).valueOf();
 const enableExercise=process.env.QA_ISLAND_VISIT_COOP==='1';
 const compactExercise=enableExercise&&process.env.QA_ISLAND_VISIT_COMPACT==='1';
+const treasureTest=enableExercise&&process.env.QA_ISLAND_VISIT_TREASURE==='1';
 const {outputFiles:[file]}=await build({entryPoints:['server/islandVisitLoopback.ts'],bundle:true,write:false,format:'cjs',platform:'node',external:['ws']});
 const nodeModule={exports:{}};
 new Function('require','module','exports',file.text)(createRequire(import.meta.url),nodeModule,nodeModule.exports);
@@ -240,6 +241,61 @@ try{
    await another.page.setViewportSize({width:390,height:844});
   }
  }else assert.equal(await host.panel.locator(exercise).count(),0,'normal mode offers no exercise control');
+ if(treasureTest){
+  const hunt='[data-island-visit-treasure]', h=host.panel.locator(hunt), a=guest.panel.locator(hunt), b=another.panel.locator(hunt);
+  const hostGame=host.panel.locator(exercise);
+  await host.click(h.getByRole('button',{name:'宝さがしを始める',exact:true}));
+  await a.getByRole('button',{name:'Join treasure hunt',exact:true}).waitFor();
+  await b.getByRole('button',{name:'Join treasure hunt',exact:true}).waitFor();
+  await hostGame.waitFor({state:'detached'});
+  assert.equal(await a.locator('[data-treasure-map-marker]').count(),0,'maps with clues require separate consent');
+  await guest.click(a.getByRole('button',{name:'Join treasure hunt',exact:true}));
+  await a.getByRole('img',{name:'Treasure map with chests and the start'}).waitFor();
+  assert.equal(await b.locator('[data-treasure-map-marker]').count(),0,'first guest consent does not join the second guest');
+  await another.click(b.getByRole('button',{name:'Join treasure hunt',exact:true}));
+  await b.getByRole('img',{name:'Treasure map with chests and the start'}).waitFor();
+  const readClue=async section=>{
+   const text=await section.locator('[data-treasure-clue]').textContent();
+   const marks=await section.locator('[data-treasure-map-marker]').evaluateAll(nodes=>nodes.map(el=>({
+    id:Number(el.getAttribute('data-treasure-map-marker')),x:Number(el.getAttribute('data-x')),z:Number(el.getAttribute('data-z')),
+   })));
+   const start=marks.find(x=>x.id===0),steps=[...text.matchAll(/(\d+) squares? (east|west|north|south)/g)];
+   assert(steps.length>0,'player-facing clue explains the answer');
+   const dx=steps.reduce((n,[,amount,direction])=>n+Number(amount)*(direction==='east'?1:direction==='west'?-1:0),0);
+   const dz=steps.reduce((n,[,amount,direction])=>n+Number(amount)*(direction==='south'?1:direction==='north'?-1:0),0);
+   const solutions=marks.filter(m=>m.id>0&&m.x===start.x+dx&&m.z===start.z+dz);
+   assert.equal(solutions.length,1);
+   return {guess:solutions[0].id,wrong:marks.find(m=>m.id>0&&m.id!==solutions[0].id).id};
+  };
+  const {guess,wrong}=await readClue(a);
+  assert.deepEqual(await readClue(b),{guess,wrong});
+  const choice=(p,id)=>p.locator('[data-treasure-choice="'+id+'"]');
+  await guest.click(choice(a,wrong));
+  await a.getByRole('alert').getByText(/does not match the clue/i).waitFor();
+  await guest.click(choice(a,guess));
+  await a.getByText(/Your answer is recorded/).waitFor();
+  await b.getByText(/choose a chest to confirm/i).waitFor();
+  assert.equal(await a.locator('[data-treasure-choice]').count(),0,'the first guest cannot also confirm');
+  await guest.click(a.getByRole('button',{name:'Leave treasure hunt only',exact:true}));
+  await b.locator('[data-treasure-updated]').waitFor();await b.getByText(/Pick one chest that matches the clue/).waitFor();
+  await a.getByRole('button',{name:'Join treasure hunt',exact:true}).waitFor();
+  await guest.click(a.getByRole('button',{name:'Join treasure hunt',exact:true}));
+  await another.click(choice(b,guess));
+  await a.getByText(/choose a chest to confirm/i).waitFor();
+  await guest.page.screenshot({path:join(output,'island-coop-treasure-map-en.png'),animations:'disabled'});
+  const confirm=choice(a,guess);
+  assert((await confirm.boundingBox()).height>=44,'treasure buttons have a comfortable touch target');
+  await guest.click(confirm);
+  await a.getByText('Two guests found the treasure chest!',{exact:true}).waitFor();
+  await b.getByText('Two guests found the treasure chest!',{exact:true}).waitFor();
+  await h.getByText('2人で宝箱を見つけました！',{exact:true}).waitFor();
+  await guest.page.screenshot({path:join(output,'island-coop-treasure-complete-en.png'),animations:'disabled'});
+  await host.click(h.getByRole('button',{name:'宝さがしを終了',exact:true}));
+  await a.waitFor({state:'detached'});await b.waitFor({state:'detached'});
+  await guest.phase('viewing');await another.phase('viewing');
+  await hostGame.getByRole('button',{name:'協力観察を始める',exact:true}).waitFor();
+  console.log('PASS actual local treasure map and clue, wrong answer, separate opt-in, withdrawal resets without leaving, two different arrivals confirm and normal visit continues');
+ }
  const startWalk=guest.panel.locator('[data-island-visit-start-walk]');
  const backToMap=guest.button('Back to terrain map',walk);
  assert.equal(await backToMap.count(),1,'the walking screen must offer a return to the map without leaving the visit');
