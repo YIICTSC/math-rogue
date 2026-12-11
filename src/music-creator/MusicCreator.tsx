@@ -21,7 +21,7 @@ import {studioHistoryShortcut,useStudioHistory} from './useStudioHistory';
 import PerformancePanel from './PerformancePanel';
 import RecordingEffectsPanel from './RecordingEffectsPanel';
 import type {TrackMixEdit} from './TrackQuickMixer';
-import {connectRecordingEffects} from './recordingEffects';
+import {connectRecordingEffects, type RecordingEffects} from './recordingEffects';
 import * as library from './library';
 import {INSTRUMENTS, MAX_BARS, MAX_PROJECTS, MAX_TRACKS, PITCHES, SCENES, hasMaterial, makeProject,
   makeTrack, newId, stepSeconds, toggleNote, type Note, type Clip, type Instrument, type MusicProject, type Scene, type Track} from './project';
@@ -38,7 +38,7 @@ const tonicJa=['ド','ド♯','レ','ミ♭','ミ','ファ','ファ♯','ソ','�
 const tonicEn=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'] as const;
 const MAX_CLIPS = 8;
 const MAX_TAKE_SECONDS = 60;
-interface Take { recorder: MediaRecorder; stream: MediaStream; timeout?: number; stopMonitor?: () => void; }
+interface Take { recorder: MediaRecorder; stream: MediaStream; timeout?: number; stopMonitor?: () => void; updateMonitor?: (effects:RecordingEffects) => void; }
 type AudioCtxConstructor = new() => AudioContext;
 type Panel = 'tracks' | 'edit' | 'perform' | 'mix' | 'song' | 'arrange' | 'export';
 
@@ -392,12 +392,25 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
       if (ctx && monitor) {
         const mic = ctx.createMediaStreamSource(stream);
         const output = ctx.createGain();
-        output.gain.value = 0.22;
-        // The dry microphone is recorded. Monitoring only routes to headphones.
-        const processed = connectRecordingEffects(ctx, output, track.effects, project.bpm);
-        current.stopMonitor = () => { mic.disconnect(); processed.dispose(); output.disconnect(); };
+        const limiter=ctx.createDynamicsCompressor();
+        limiter.threshold.value=-13;limiter.knee.value=0;limiter.ratio.value=20;
+        limiter.attack.value=.003;limiter.release.value=.09;
+        output.gain.value=.16;
+        // Audio routing is user-opt-in. A separate dry stream feeds MediaRecorder.
+        let processed=connectRecordingEffects(ctx, output, track.effects, project.bpm);
+        let frame=0;
+        current.updateMonitor=effects=>{
+          cancelAnimationFrame(frame);
+          frame=requestAnimationFrame(()=>{
+            const next=connectRecordingEffects(ctx,output,effects,project.bpm);
+            mic.disconnect();processed.dispose();processed=next;mic.connect(processed.input);
+          });
+        };
+        current.stopMonitor=()=>{
+          cancelAnimationFrame(frame);mic.disconnect();processed.dispose();output.disconnect();limiter.disconnect();
+        };
         mic.connect(processed.input);
-        output.connect(ctx.destination);
+        output.connect(limiter).connect(ctx.destination);
       }
       const maxMs = Math.min(MAX_TAKE_SECONDS, (timing.totalSteps-timing.bars[fromBar].startStep) * stepSeconds(project.bpm)) * 1000;
       let startedAt = performance.now();
@@ -753,8 +766,8 @@ export default function MusicCreator({languageMode, onClose}: {languageMode: Lan
                   <Upload size={14} aria-hidden="true"/> {L('音声を読み込む','Import audio','おとを よみこむ')}
                 </button>
               </div>
-              <RecordingEffectsPanel effects={track.effects} monitor={monitor} disabled={working} language={language}
-                onEffects={effects=>patchTrack(track.id,t=>({...t,effects}))} onMonitor={setMonitor}/>
+              <RecordingEffectsPanel effects={track.effects} monitor={monitor} disabled={busy||playing&&!recording} monitorLocked={recording} language={language}
+                onEffects={effects=>{take.current?.updateMonitor?.(effects);patchTrack(track.id,t=>({...t,effects}),'recording-effects');}} onMonitor={setMonitor}/>
               {track.clips.map((clip,i)=><div className="ms-tools ms-clip" key={clip.id}>
                 <strong>{L('テイク','Take','テイク')} {i+1}</strong>
                 <label>{L('開始位置（拍）','Start (beats)','はじまり（はく）')}<input aria-label={L('開始位置（拍）','Start (beats)','はじまり（はく）')} type="range" min={0} max={timing.totalSteps/4-0.25} step={0.25} value={clip.start} disabled={working} onChange={e=>{const start=e.currentTarget.valueAsNumber;patchClip(clip.id,c=>({...c,start}),'start');}} /> {clip.start}</label>

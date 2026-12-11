@@ -1,0 +1,36 @@
+name: Music Creator instrument rig
+on:
+  push:
+    branches: ['codex/music-creator-instrument-rig']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: MUSIC_CREATOR_SCREENSHOT_DIR="$RUNNER_TEMP/music-rig" node scripts/test-music-creator-rig-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: music-creator-instrument-rig
+          path: ${{ runner.temp }}/music-rig/*.png
+          if-no-files-found: ignore
