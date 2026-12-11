@@ -22,7 +22,11 @@ const buildingTest=enableExercise&&process.env.QA_ISLAND_VISIT_BUILD==='1';
 const {outputFiles:[file]}=await build({entryPoints:['server/islandVisitLoopback.ts'],bundle:true,write:false,format:'cjs',platform:'node',external:['ws']});
 const nodeModule={exports:{}};
 new Function('require','module','exports',file.text)(createRequire(import.meta.url),nodeModule,nodeModule.exports);
-const visit=await nodeModule.exports.startIslandVisitLoopback({enabled:true,origin,now:()=>at,...(enableExercise?{cooperativeEnabled:true}:{})});
+// Existing visit controls keep a fixed server fixture clock. The pond plays against
+// the real loopback timer so a cue can only appear from the actual server tick.
+let pondClockStart=null;
+const serverClock=()=>pondClockStart===null?at:at+Math.max(0,Math.floor(performance.now()-pondClockStart));
+const visit=await nodeModule.exports.startIslandVisitLoopback({enabled:true,origin,now:serverClock,...(enableExercise?{cooperativeEnabled:true}:{})});
 let vite,browser;
 const contexts=[];
 try{
@@ -371,6 +375,7 @@ try{
   console.log('PASS actual tabletop construction: host picks plan, two visitors join independently, material match, share limits, withdrawal/rejoin, completion and return to normal visit');
  }
  if(pondTest){
+  pondClockStart=performance.now();
   const selector='[data-island-visit-pond]',h=host.panel.locator(selector),a=guest.panel.locator(selector),b=another.panel.locator(selector);
   const saved=async ({page})=>page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1'));
   const beforePond=await Promise.all([host,guest,another].map(saved));
@@ -535,9 +540,9 @@ try{
  await guest.click(mobileOpen);await guest.phase('hosting');
  const expiry=await guest.page.evaluate(async()=>{
   const {VISIT_MAX_MS}=await import('/src/mini-games/gakuro-island/islandVisitWire.ts');
-  return Date.now()+VISIT_MAX_MS;
+  return VISIT_MAX_MS;
  });
- await guest.page.clock.setFixedTime(expiry);
+ await guest.page.clock.setFixedTime(serverClock()+expiry);
  await guest.phase('expired');
  assert.equal(await guest.panel.locator('.island-visit-code').count(),0);
  assert.equal(await guest.button('Reconnect in this tab',guest.panel).count(),0);
