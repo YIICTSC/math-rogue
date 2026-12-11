@@ -135,7 +135,10 @@ try{
  await host.page.keyboard.press('Enter');await guest.phase('ended');await walk.waitFor({state:'detached'});
  await status.filter({hasText:'承認待ち：0人。承認済み：0人。'}).waitFor();
  await host.page.waitForFunction(()=>document.activeElement?.matches('[data-island-visit-panel] [role=status]'));
- await host.click(host.button('招待を終了',host.panel));await host.phase('idle');
+ await host.button('招待を終了',host.panel).focus();await host.page.keyboard.press('Enter');await host.phase('idle');
+ assert(await scope.evaluate(el=>document.activeElement===el),'keyboard host can choose an area directly after ending');
+ assert.equal(await scope.inputValue(),'');
+ assert(await checked.isDisabled()&&!(await checked.isChecked())&&await open.isDisabled());
  await guest.click(guest.button('Start over',guest.panel));await guest.phase('idle');
  await guest.page.setViewportSize({width:360,height:640});
  await guest.panel.getByLabel('Terrain to share').selectOption('near');
@@ -155,6 +158,12 @@ try{
  await guest.click(guest.button('Back to bulletin board',guest.panel));
  await guest.panel.waitFor({state:'detached'});
  await guest.page.waitForFunction(()=>document.activeElement?.hasAttribute('data-island-visit-entry'));
+ await guest.click(guest.button('End invitation',guest.panel));await guest.phase('idle');
+ const mobileScope=guest.panel.getByLabel('Terrain to share'),mobileConsent=guest.panel.getByRole('checkbox'),mobileOpen=guest.button('Open invitation',guest.panel);
+ assert(await mobileScope.evaluate(el=>document.activeElement===el),'touch host should return to the area selector');
+ assert.equal(await mobileScope.inputValue(),'');
+ assert(await mobileConsent.isDisabled()&&!(await mobileConsent.isChecked())&&await mobileOpen.isDisabled());
+ await guest.page.screenshot({path:join(output,'normal-island-visit-host-reinvite-en.png'),animations:'disabled'});
  for(const {page,before,errors} of [host,guest,another]){
   const local=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;return {inventory:s.inventory,coins:s.coins,position:s.position};});
   assert.deepEqual(local,before);assert.deepEqual(errors,[]);

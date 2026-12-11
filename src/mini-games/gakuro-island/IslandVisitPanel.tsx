@@ -47,6 +47,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
  const [walking,setWalking]=useState(false);
  useLayoutEffect(()=>{if(phase!=='viewing')setWalking(false);},[phase]);
  const code=normalizeIslandVisitCode(typed);
+ const scopeSelect=useRef<HTMLSelectElement>(null),restartHost=useRef(false);
  const decisionFocus=useRef<{seat:number;kind:'approve'|'decline'|'revoke';source:HTMLButtonElement;previous:Element|null}|null>(null);
  const guests=state.phase==='hosting'?state.guests:[];
  const pending=guests.filter(guest=>!guest.approved).length;
@@ -58,6 +59,10 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
   const live=notice.current,modal=live?.closest('dialog');
   const decision=decisionFocus.current;
   if(phase!=='hosting')decisionFocus.current=null;
+  if(phase==='idle'&&restartHost.current){
+   restartHost.current=false;
+   if(modal?.open&&scopeSelect.current){scopeSelect.current.focus();return;}
+  }
   if(modal?.open&&phase==='hosting'&&decision){
    const changed=guests.find(guest=>guest.seat===decision.seat);
    const active=document.activeElement;
@@ -87,7 +92,9 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
   ended:L('招待・見学は終了しました。','The invitation or visit has ended.','しょうたい・けんがくは おわったよ。'),
   expired:L('有効時間が過ぎ、見学は終了しました。','The visit expired.','じかんが すぎて、けんがくは おわったよ。'),
  };
- const reset=()=>{setConfirmed(false);setTyped('');setDraft(null);actions.clear();};
+ const reset=()=>{
+  restartHost.current=Boolean(hostDraft&&(phase==='hosting'||state.phase==='paused'&&state.role==='host'));
+  setConfirmed(false);setTyped('');setDraft(null);actions.clear();};
  return <div className="island-visit-body" data-island-visit-phase={phase}>
   <p id={id+'-privacy'}>{L('見せるのは地形だけです。名前、課題、持ち物、島の保存データは共有しません。','Only terrain is shared. Names, assignments, belongings and island saves are not shared.','みせるのは ちけいだけ。なまえ、かだい、もちもの、しまの ほぞんデータは みせないよ。')}</p>
   <p ref={notice} tabIndex={-1} role="status" aria-live="polite" aria-atomic="true">{statuses[phase]}{phase==='hosting'&&
@@ -98,7 +105,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
     <legend>{L('自分の島に招待する','Invite someone to your island','じぶんの しまに しょうたいする')}</legend>
     {hostDraft&&<>
      <label htmlFor={id+'-scope'}>{L('見学できる範囲','Terrain to share','けんがく できる はんい')}</label>
-     <select id={id+'-scope'} value={draft?.scope??''} onChange={e=>{
+     <select ref={scopeSelect} id={id+'-scope'} value={draft?.scope??''} onChange={e=>{
       const scope=e.currentTarget.value;
       setConfirmed(false);
       setDraft(scope==='near'||scope==='around'||scope==='whole'?{scope,map:hostDraft.preview(scope)}:null);
