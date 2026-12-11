@@ -30,7 +30,16 @@ const server=createServer(async(req,res)=>{
   res.end(bytes);
  }catch{res.writeHead(404);res.end();}
 });
-const localPort=await new Promise((ok,no)=>{server.once('error',no);server.listen(0,'127.0.0.1',()=>ok(server.address().port));});
+const listen=port=>new Promise((ok,no)=>{
+ const failed=error=>no(error);
+ server.once('error',failed);
+ server.listen(port,'127.0.0.1',()=>{server.off('error',failed);ok(server.address().port);});
+});
+const stop=()=>server.listening?new Promise((ok,no)=>{
+ server.close(error=>error?no(error):ok());
+ server.closeAllConnections();
+}):Promise.resolve();
+const localPort=await listen(0);
 const url='http://127.0.0.1:'+localPort+prefix;
 const key='pixel_spire_mode_correct_counts_v1',mode='MATH_G1_U05';
 let browser,context,page;
@@ -160,6 +169,10 @@ const servedTotal=()=>[...served.values()].reduce((a,b)=>a+b,0);
  assert.equal(results.warmCaches.controller,url+'sw.js');
  assert(results.warmCaches.caches.some(([name,n])=>name.startsWith('learning-rogue-runtime-')&&n>0));
  console.log('Online answer and first real Island visit stored',results.onlineAnswer,results.warmCaches);
+ // Playwright browser offline alone need not stop Service Worker network traffic.
+ // Disconnect the loopback origin itself, without switching app URL or profile.
+ await stop();
+ await assert.rejects(fetch(url,{signal:AbortSignal.timeout(1500)}),'No server holds the app origin open during offline test');
  await context.setOffline(true);
  const before=servedTotal();
  const refreshed=await page.reload({waitUntil:'domcontentloaded',timeout:110000});
@@ -180,6 +193,7 @@ const servedTotal=()=>[...served.values()].reduce((a,b)=>a+b,0);
  assert.match(results.offlineProgressLabel,/2\/100/);
  assert.equal(servedTotal(),before,'Browser offline stage reached no network on the loopback static host');
  await page.screenshot({path:join(output,'offline-island-progress-2-of-100.png')}).catch(e=>console.warn('Optional screenshot skipped',String(e)));
+ await listen(localPort);
  await context.setOffline(false);
  await page.reload({waitUntil:'domcontentloaded',timeout:110000});
  assert.equal(await page.evaluate(()=>navigator.onLine),true);
@@ -199,5 +213,5 @@ const servedTotal=()=>[...served.values()].reduce((a,b)=>a+b,0);
 }finally{
  await writeFile(join(output,'results.json'),JSON.stringify({results,errors},null,2));
  await browser?.close();
- await new Promise(resolve=>server.close(resolve));
+ await stop();
 }
