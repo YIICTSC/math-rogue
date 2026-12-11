@@ -1,0 +1,50 @@
+name: Island exact web distribution audit
+on:
+  push:
+    branches: [codex/island-web-distribution-qa]
+    paths: ['.github/workflows/island-web-distribution-qa.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Verify identical production source; no deploy permissions
+        run: |
+          test "$(git rev-parse HEAD~2)" = "b51eebe049a66bdfb0f0107459bcf78c6ce1a68a"
+          test "$(git diff --name-only HEAD~2 HEAD | wc -l)" -eq 2
+          git diff --quiet HEAD~2 HEAD -- . ':(exclude)scripts/island-qa-measure-pages-dist.mjs' ':(exclude).github/workflows/island-web-distribution-qa.yml'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run server:build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Existing web pipeline startup, recovery and quiz checks
+        run: |
+          node scripts/test-startup-service-worker.mjs
+          node scripts/test-startup-recovery-browser.mjs
+          node scripts/test-golf-quiz-autoadvance.mjs
+      - name: Ordinary web production build with Pages configuration
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+          VITE_ONLINE_SERVER_URL: 'https://learning-rogue-online.onrender.com'
+        run: pnpm run build
+      - name: Validate shipped startup budget and measure Pages-ready file bytes
+        run: |
+          node scripts/verify-web-startup-budget.mjs
+          node scripts/island-qa-measure-pages-dist.mjs
