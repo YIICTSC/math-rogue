@@ -141,8 +141,8 @@ try{
    await inspectFish('aji',aji);
    if(!fishOnly){
     await choose(2,'insect');
-    // Use the unobstructed east path around the central shelves.
-    for(const direction of ['ArrowUp','ArrowRight','ArrowUp','ArrowRight','ArrowUp','ArrowUp','ArrowUp','ArrowLeft'])await page.keyboard.press(direction);
+    // The reopened center aisle goes directly to the flower display.
+    for(let i=0;i<3;i++)await page.keyboard.press('ArrowUp');
     await see('flowers',{flutter:2,perch:1},'museum-insect-detail-ja');
     await choose(3,'sea');await move(5,6,1,0,'KeyD');await move(5,3,0,-1,'KeyW');
     await see('sea-floor',{pulse:1,sway:1,still:4},'museum-sea-detail-ja');
