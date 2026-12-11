@@ -103,7 +103,7 @@ try{
  await host.page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')?.endsWith('を承認'));
  await host.page.keyboard.press('Tab');
  await host.page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')?.endsWith('の申請を断る'));
- await host.page.keyboard.press('Space');await another.phase('denied');
+ await host.page.keyboard.press('Space');await another.phase('ended');
  await status.filter({hasText:'承認待ち：0人。承認済み：1人。'}).waitFor();
  await host.page.waitForFunction(()=>document.activeElement?.matches('[data-island-visit-panel] [role=status]'));
  await guest.panel.getByRole('img',{name:'Shared terrain-only map'}).waitFor();
