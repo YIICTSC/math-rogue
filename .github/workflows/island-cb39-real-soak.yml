@@ -1,0 +1,53 @@
+name: Island exact-main two-renderer 30-minute soak
+on:
+  push:
+    branches: [codex/island-cb39-real-soak]
+    paths: ['.github/workflows/island-cb39-real-soak.yml']
+permissions:
+  contents: read
+concurrency:
+  group: island-cb39-real-soak
+  cancel-in-progress: false
+jobs:
+  active-play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      ISLAND_SOAK_MINUTES: 30
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: cb39e0b318029845cb8ebd8cb1bc93edb04468c2
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - run: test "$(git rev-parse HEAD)" = "cb39e0b318029845cb8ebd8cb1bc93edb04468c2"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Active normal 3D for thirty wall-clock minutes
+        run: QA_OUTPUT="$RUNNER_TEMP/normal-3d" ISLAND_SOAK_RENDER=webgl node scripts/test-gakuro-island-phase8-session-browser.mjs
+      - name: Active low graphics 2D for thirty wall-clock minutes
+        if: ${{ !cancelled() }}
+        run: QA_OUTPUT="$RUNNER_TEMP/lightweight-2d" ISLAND_SOAK_RENDER=map node scripts/test-gakuro-island-phase8-session-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-exact-cb39-soak-results
+          path: |
+            ${{ runner.temp }}/normal-3d/results.json
+            ${{ runner.temp }}/lightweight-2d/results.json
+          if-no-files-found: ignore
