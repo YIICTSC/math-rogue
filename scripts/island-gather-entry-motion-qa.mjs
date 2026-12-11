@@ -26,7 +26,8 @@ try{
  for(const [mode,width,height,touch,kind,reducedMotion] of cases){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1',...mode==='webgl'?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:['--disable-webgl']]});
   try{
-   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,locale:'ja-JP',timezoneId:'Asia/Tokyo',reducedMotion});
+   const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,locale:'ja-JP',timezoneId:'Asia/Tokyo',reducedMotion});
+   const page=await context.newPage();
    page.setDefaultTimeout(35000);page.on('pageerror',e=>errors.push(e.message));
    await page.clock.setFixedTime(now);await page.goto(url);
    await page.evaluate(async({kind,now})=>{
