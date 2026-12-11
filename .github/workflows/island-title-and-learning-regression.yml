@@ -72,5 +72,6 @@ jobs:
         if: matrix.suite == 'museum-touch'
         run: |
           node scripts/test-island-museum-insect-batches.mjs
+          node scripts/test-island-museum-fish-batches.mjs
           MUSEUM_CULL_PROFILE=low node scripts/test-gakuro-island-museum-culling-browser.mjs
           MUSEUM_CULL_PROFILE=fallback node scripts/test-gakuro-island-museum-culling-browser.mjs

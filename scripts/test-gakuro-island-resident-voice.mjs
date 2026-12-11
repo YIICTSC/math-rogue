@@ -126,3 +126,29 @@ assert.equal(allNewPhrases.size,16);
 assert.equal(api.residentDailyScene('ribbon-river','unknown',baselineContext),undefined);
 assert.match(api.residentDailyScene('ribbon-river','komugi',baselineContext)[0],/朝露/);
 console.log('PASS: 16 distinct scenes for eight early neighbors, condition-level fallback, unchanged old morning scene/60 profiles, deterministic three captions and matching finite PCM');
+
+const established=Object.entries(api.RESIDENT_ESTABLISHED_NEIGHBOR_SCENES), authored=new Set();
+const ranges={season:['spring','summer','autumn','winter'],weather:['clear','cloudy','rain','snow'],
+ time:['morning','afternoon','evening','night'],mood:['bright','curious','quiet','tired']};
+assert.equal(established.length,8);
+for(const [id,scenes] of established){
+ assert(!Object.hasOwn(api.RESIDENT_DAILY_SCENES,id)&&!Object.hasOwn(api.RESIDENT_EARLY_NEIGHBOR_SCENES,id));
+ assert.equal(scenes.length,2);
+ for(const {when,line} of scenes){
+  const context={...baselineContext,...when},life={seed:'ribbon-river',context},speaker={id,dialogue:'',life};
+  assert.deepEqual(api.residentDailyScene(life.seed,id,context),line);
+  const voiced=api.islandResidentVoiceLine(speaker);
+  assert(voiced.ja.endsWith(line[0])&&voiced.kana.endsWith(line[1])&&voiced.english.endsWith(line[2])&&voiced.reading.endsWith(line[3]));
+  assert.equal(voiced.profile,api.ISLAND_RESIDENT_VOICES[id]);
+  assert.deepEqual(api.islandResidentVoiceLine(speaker),voiced);
+  const pcm=api.renderResidentVoice(api.residentVoiceMoras(voiced.reading),voiced.profile);
+  assert(pcm.some(v=>Math.abs(v)>.05)&&pcm.every(Number.isFinite));
+  for(const key of Object.keys(when)){
+   const mismatch={...context,[key]:ranges[key].find(value=>value!==when[key])};
+   assert.notDeepEqual(api.residentDailyScene(life.seed,id,mismatch),line);
+  }
+  assert(!authored.has(line[0])&&!allNewPhrases.has(line[0]));authored.add(line[0]);
+ }
+}
+assert.equal(authored.size,16);
+console.log('PASS: 16 new scenes for eight neighbors from days 22–48, preserving profiles, early lines and fallback');

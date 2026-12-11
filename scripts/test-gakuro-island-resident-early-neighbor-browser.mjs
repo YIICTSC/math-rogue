@@ -51,7 +51,8 @@ try {
 
  const b=(name)=>page.getByRole('button',{name,exact:true});
  await page.goto('http://127.0.0.1:'+vite.httpServer.address().port+'/island-voice?fallback',{waitUntil:'domcontentloaded'});
- const fixture=await page.evaluate(async()=>{
+ const district=process.env.ISLAND_RESIDENT_SCENE_LANE==='established';
+ const fixture=await page.evaluate(async district=>{
   const e=await import('/src/mini-games/gakuro-island/engine.ts');
   const c=await import('/src/mini-games/gakuro-island/residentLifeContext.ts');
   const d=await import('/src/mini-games/gakuro-island/residentDailyScenes.ts');
@@ -59,12 +60,12 @@ try {
   const v=await import('/src/mini-games/gakuro-island/islandResidentVoice.ts');
   const r=await import('/src/mini-games/gakuro-island/residentErrands.ts');
   const synth=await import('/src/rpg/residentVoiceSynth.ts');
-  const id='takumi',seed='ribbon-river',start=Date.parse('2026-11-01T08:30:00+09:00');
+  const id=district?'akane':'takumi',days=district?22:4,seed='ribbon-river',start=Date.parse('2026-11-01T08:30:00+09:00');
   let progress=e.createIsland({seed,mode:'real',name:'こもれび島',playerName:'テスト',avatar:'magic-minato'},start);
   progress={...progress,residentProgression:p.newIslandResidentProgression()};
-  for(let day=1;day<=4;day++)progress=p.playIslandResidentDay(progress,day);
+  for(let day=1;day<=days;day++)progress=p.playIslandResidentDay(progress,day);
   const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z);
-  for(let offset=4;offset<120;offset++){
+  for(let offset=days;offset<120;offset++){
    const now=start+offset*86400000;
    const state=e.tickIsland(progress,now,0,true);
    const context=c.residentLifeContext(seed,id,e.getConditions(state)),scene=d.residentDailyScene(seed,id,context);
@@ -84,9 +85,9 @@ try {
    window.__islandSceneClock=now;
    return {id,context,scene:scene[0],caption:line.ja,signature};
   }
- });
+ },district);
  assert(fixture,'a new contextual scene must be naturally reachable');
- assert.match(fixture.scene,/軒下で板を合わせたら|静かな日は、仕上げた板/);
+ assert.match(fixture.scene,district?/晴れた朝、値札|曇り空の下で色見本/:/軒下で板を合わせたら|静かな日は、仕上げた板/);
  await page.locator('[data-mini-game-id=GAKURO_ISLAND]').click();
  const entry=page.locator('[data-island-problem-entry]');
  await entry.getByRole('button',{name:'計算',exact:true}).click();
@@ -102,9 +103,9 @@ try {
  const first=await page.evaluate(()=>window.__islandVoiceTraces[0]);
  assert.deepEqual(first.signature,fixture.signature);
  assert(first.peak>.03&&first.state==='running');
- await page.screenshot({path:join(output,'takumi-context-dialogue.png'),timeout:15000,animations:'disabled'});
+ await page.screenshot({path:join(output,fixture.id+'-context-dialogue.png'),timeout:15000,animations:'disabled'});
  await b('閉じる').tap();await dialog.waitFor({state:'hidden'});
  await page.waitForFunction(()=>window.__islandVoiceTraces[0].stopped);
  assert.deepEqual(errors,[]);
- console.log('PASS real Island entry and resume, Takumi contextual subtitle and exact native PCM, stop on close',fixture.id,fixture.context,output);
+ console.log('PASS real Island entry and resume, contextual subtitle and exact native PCM, stop on close',fixture.id,fixture.context,output);
 }finally{await browser?.close();await vite?.close();}

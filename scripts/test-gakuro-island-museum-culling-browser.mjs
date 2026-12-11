@@ -10,10 +10,12 @@ import {armCivicStop,civicScreenshot} from './fixtures/island-civic-room-proof.m
 
 const out=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'museum-cull-'));
 await mkdir(out,{recursive:true});
+const fishProof=process.env.MUSEUM_CULL_FISH_PERF==='1';
+const previousFish=process.env.MUSEUM_CULL_FISH_UNBATCHED==='1';
 const base=process.env.MUSEUM_CULL_BASELINE==='1',profile=process.env.MUSEUM_CULL_PROFILE;
 const settings=profile?[profile]:['normal','low','fallback'];
 assert(settings.every(p=>['normal','low','fallback'].includes(p)));
-const report={commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),base,metrics:{}};
+const report={commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),base,previousFish,metrics:{}};
 let browser,vite;
 try{
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(out,'vite'),logLevel:'error',
@@ -22,6 +24,20 @@ try{
    s.middlewares.use('/island-culling',async(_req,res)=>{
     res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/island-culling','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
    });
+  },enforce:'pre',transform(source,id){
+   if(!fishProof||!id.endsWith('/islandMuseum3d.ts'))return;
+   const pose='const p=read(),station=focus(),quiet=reduced.matches;';
+   assert.equal(source.split(pose).length,2);
+   let code=source.replace(' let prev=0;',' let prev=0,previousProofPause=false;')
+    .replace(pose,`const proofPause=Boolean(Reflect.get(window,'__islandMuseumProofPause'));
+     if(proofPause!==previousProofPause){previousProofPause=proofPause;dirty=true;}
+     const p=read(),station=focus(),quiet=proofPause||reduced.matches;`);
+   if(previousFish){
+    const guard="const aquariumSpecimenBatch=kind==='fish';";
+    assert.equal(code.split(guard).length,2);
+    code=code.replace(guard,'const aquariumSpecimenBatch=false;');
+   }
+   return {code,map:null};
   }}]});
  await vite.listen();
  const origin='http://127.0.0.1:'+vite.httpServer.address().port;
@@ -108,7 +124,8 @@ try{
     };
     requestAnimationFrame(next);
    }),label);
-   for(const [room,n,closeId] of [['fish',1,'freshwater'],['insect',2,'rocks']]){
+   const cases=fishProof?[['fish',1,'freshwater']]:[['fish',1,'freshwater'],['insect',2,'rocks']];
+   for(const [room,n,closeId] of cases){
     await switchRoom(n);
     if(fallback){
      await hall.locator('svg[role=img]').first().waitFor();
@@ -118,6 +135,14 @@ try{
     }
     await museumCanvas.waitFor();await p.waitForTimeout(180);
     const entry=await sample(room+' entry');stats[room]={entry};
+    if(fishProof){
+     assert.equal(await hall.getAttribute('data-museum-position'),'4.000,6.000');
+     await p.evaluate(()=>Reflect.set(window,'__islandMuseumProofPause',true));
+     await p.waitForFunction(()=>document.querySelector('[data-museum-renderer]')?.dataset.museumMotionState==='reduced');
+     await civicScreenshot(c,p,out,'fish-entry-'+quality);
+     await p.evaluate(()=>Reflect.set(window,'__islandMuseumProofPause',false));
+     await p.waitForFunction(()=>['active','still'].includes(document.querySelector('[data-museum-renderer]')?.dataset.museumMotionState??''));
+    }
     if(!base){
      assert(entry.cases&&!entry.cases.split(',').includes(closeId),'Far case must not be active at entry: '+room);
      assert(entry.cases.split(',').length<fixture[room].stations.length);
