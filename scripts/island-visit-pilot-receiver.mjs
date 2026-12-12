@@ -52,7 +52,7 @@ export async function startIslandVisitPilotReceiver({
  // UI is the same read-only visit component; no App, accounts, saves, or service worker.
  const {outputFiles}=await build({entryPoints:[url('./fixtures/island-visit-pilot-client.tsx').pathname],bundle:true,write:false,
   jsx:'automatic',format:'esm',platform:'browser',outdir:'island-visit-pilot-assets',entryNames:'client',
-  define:{'import.meta.env.DEV':'false','process.env.NODE_ENV':'"production"'}});
+  define:{'import.meta.env.DEV':'true','process.env.NODE_ENV':'"production"'}});
  const asset=name=>outputFiles.find(f=>f.path.endsWith('/'+name))?.text;
  const js=asset('client.js'),css=baseCss+(asset('client.css')??'');
  const walk=await readFile(url('../src/mini-games/gakuro-island/IslandVisitGuestWalk.tsx'),'utf8');
