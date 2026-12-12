@@ -121,8 +121,8 @@ try{
  await a.click(find(a,'Join the kitchen'));await section(a).getByText('Waiting for two cooks.').waitFor();
  assert.equal(await action(a,'chop').count(),0);
  await approve();await b.phase('viewing');
- const join=find(b,'Join the kitchen');const rect=await join.boundingBox();assert(rect.width>=44&&rect.height>=44);
- await b.click(join);await a.click(action(a,'chop'));await phase(b,'broth');
+ const joinB=find(b,'Join the kitchen');const rect=await joinB.boundingBox();assert(rect.width>=44&&rect.height>=44);
+ await b.click(joinB);await a.click(action(a,'chop'));await phase(b,'broth');
  const stale=await a.page.evaluate(()=>window.cookLast);assert(stale&&JSON.parse(stale).move==='chop');
  await b.click(find(b,'Leave only the kitchen'));await find(b,'Join the kitchen').waitFor();
  await phase(a,'prep');await a.page.evaluate(data=>window.resendCook(data),stale);
