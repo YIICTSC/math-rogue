@@ -1,6 +1,7 @@
 import {VISIT_MAX_MS,VISIT_MAX_PLAYERS,VISIT_MAX_SEAT_ID} from './islandVisitWire';
 
 export type IslandVisitPondCue='idle'|'waiting'|'bite'|'missed'|'caught';
+export type IslandVisitTimedActivity='fish'|'insects';
 type Line=Readonly<{seat:number;turn:number;cue:IslandVisitPondCue;biteAt:number;until:number}>;
 type Key=Readonly<{seat:number;round:number;attempt:number;now:number}>;
 export type IslandVisitPondEvent=
@@ -10,7 +11,7 @@ export type IslandVisitPondEvent=
  |(Key&Readonly<{type:'cast'|'reel';turn:number}>);
 export type IslandVisitPond=Readonly<{
  round:number;attempt:number;now:number;expiresAt:number;closed:boolean;
- approved:readonly number[];lines:readonly Line[];
+ activity:IslandVisitTimedActivity;approved:readonly number[];lines:readonly Line[];
 }>;
 const EMPTY:readonly never[]=Object.freeze<never[]>([]);
 const safe=(value:number)=>Number.isSafeInteger(value)&&value>=0;
@@ -25,10 +26,10 @@ const cueAt=(line:Line,now:number):Line=>{
  return cue===line.cue?line:Object.freeze({...line,cue});
 };
 
-/** Anonymous, short-lived tabletop pond. No ordinary terrain, item, reward or save is involved. */
-export function createIslandVisitPond(now:number,expiresAt:number,round:number):IslandVisitPond|null{
- if(!safe(now)||!safe(expiresAt)||expiresAt<=now||expiresAt-now>VISIT_MAX_MS||!safe(round)||round===0)return null;
- return Object.freeze({round,attempt:1,now,expiresAt,closed:false,approved:EMPTY,lines:EMPTY});
+/** Anonymous timed activity. No ordinary terrain, item, reward or save is involved. */
+export function createIslandVisitPond(now:number,expiresAt:number,round:number,activity:IslandVisitTimedActivity='fish'):IslandVisitPond|null{
+ if(!safe(now)||!safe(expiresAt)||expiresAt<=now||expiresAt-now>VISIT_MAX_MS||!safe(round)||round===0||(activity!=='fish'&&activity!=='insects'))return null;
+ return Object.freeze({round,attempt:1,now,expiresAt,closed:false,activity,approved:EMPTY,lines:EMPTY});
 }
 export function stepIslandVisitPond(state:IslandVisitPond,event:IslandVisitPondEvent):IslandVisitPond{
  const now=event.now;
@@ -52,8 +53,11 @@ export function stepIslandVisitPond(state:IslandVisitPond,event:IslandVisitPondE
  if(!line||active.lines.length<COUNT_GOAL||catchCount(active.lines)>=COUNT_GOAL||!('turn' in event)||event.turn!==line.turn)return active;
  let replacement:Line;
  if(event.type==='cast'&&(line.cue==='idle'||line.cue==='missed')){
-  const biteAt=now+2_300+((state.round%4+line.turn%4+line.seat%4)%4)*310;
-  const until=Math.min(biteAt+BITE_MS,state.expiresAt);
+  const pattern=(state.round%4+line.turn%4+line.seat%4)%4;
+  const insect=state.activity==='insects';
+  // Butterflies and dragonflies circle at different speeds before landing.
+  const biteAt=now+(insect?1_800+pattern*530:2_300+pattern*310);
+  const until=Math.min(biteAt+(insect?6_500:BITE_MS),state.expiresAt);
   if(!safe(biteAt)||until<=biteAt)return active;
   replacement=Object.freeze({...line,cue:'waiting',turn:line.turn+1,biteAt,until});
  }else if(event.type==='reel'&&(line.cue==='waiting'||line.cue==='bite')){
@@ -66,9 +70,9 @@ export function islandVisitPondView(state:IslandVisitPond,recipient:Readonly<{ro
  const mine=recipient.role==='guest'?state.lines.find(l=>l.seat===recipient.seat):undefined;
  if(recipient.role==='guest'){
   if(!state.approved.includes(recipient.seat))return {type:'pond-status',status:'off'} as const;
-  if(!mine)return {type:'pond-offer',round:state.round,attempt:state.attempt} as const;
+  if(!mine)return {type:'pond-offer',round:state.round,attempt:state.attempt,...(state.activity==='insects'?{activity:'insects' as const}:{})} as const;
  }
  const catches=catchCount(state.lines);
  return {type:'pond-board',round:state.round,attempt:state.attempt,anglers:state.lines.length,catches,
-  cue:mine?.cue??null,turn:mine?.turn??0} as const;
+  cue:mine?.cue??null,turn:mine?.turn??0,...(state.activity==='insects'?{activity:'insects' as const}:{})} as const;
 }

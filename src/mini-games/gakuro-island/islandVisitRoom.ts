@@ -328,10 +328,10 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   room={...room,building:next};
   return result(false,false,false,true);
  }
- case 'pond-start':{
+ case 'insect-start':case 'pond-start':{
   if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond||room.farm||room.cook)return result();
   const pondRound=(room.pondRound??0)+1;
-  const pond=createIslandVisitPond(now,room.expiresAt,pondRound);
+  const pond=createIslandVisitPond(now,room.expiresAt,pondRound,message.type==='insect-start'?'insects':'fish');
   if(!pond)return result();
   room={...room,pondRound,pond};
   return result(false,false,false,false,true);
