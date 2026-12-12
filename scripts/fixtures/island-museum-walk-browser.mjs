@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
+import {armCivicStop} from './island-civic-room-proof.mjs';
 
-// Plan with the current room geometry, then execute and verify every move
-// through the game's ordinary keyboard input. No injected avatar positions.
-export async function walkMuseumAisle(page,hall,{room,exhibit,stationId,donated}){
+// Plan with the current geometry, then execute every segment through the
+// real WASD controls. The player's save and coordinates are never written here.
+export async function walkMuseumAisle(page,hall,{room,exhibit,stationId,donated,requireMove=false}){
  const position=await hall.getAttribute('data-museum-position');
  assert.equal(await hall.getAttribute('data-museum-room'),room);
- const route=await page.evaluate(async({position,room,exhibit,stationId,donated})=>{
-  const [{MUSEUM_ROOM_STATIONS,museumStationFacesPlayer,museumObservationDistance},{museumStep},{museumExhibitFloor}]=await Promise.all([
+ const route=await page.evaluate(async({position,room,exhibit,stationId,donated,requireMove})=>{
+  const [{MUSEUM_ROOM_STATIONS,museumStationFacesPlayer,museumObservationDistance},{museumCanStand},{museumExhibitFloor}]=await Promise.all([
    import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts'),
    import('/src/mini-games/gakuro-island/museumLayout.ts'),
    import('/src/mini-games/gakuro-island/museumExhibitFloor.ts'),
@@ -16,34 +17,39 @@ export async function walkMuseumAisle(page,hall,{room,exhibit,stationId,donated}
   const target=stations.find(s=>stationId?s.id===stationId:s.ids.includes(exhibit));
   if(!target||exhibit&&!target.ids.includes(exhibit))throw Error('Incorrect archive shelf: '+room+'/'+stationId+'/'+exhibit);
   const [x,z]=position.split(',').map(Number);
-  const directions=[['ArrowUp',0,-1],['ArrowDown',0,1],['ArrowLeft',-1,0],['ArrowRight',1,0]];
-  const stable=p=>[p.x.toFixed(3),p.z.toFixed(3)].join(',');
-  const visited=new Set([position]),queue=[{point:{x,z},path:[]}];
-  for(let i=0;i<queue.length;i++){
-   const {point,path}=queue[i];
-   const nearest=stations.filter(s=>museumStationFacesPlayer(s,point)&&(!filter||s.ids.some(id=>filter.has(id))))
-    .map(s=>({s,dist:museumObservationDistance(s,point)})).sort((a,b)=>a.dist-b.dist)[0];
-   if(nearest?.s===target&&nearest.dist<=(room==='fossil'?1.19:1.56)){
-    return {steps:path,station:target.id,slot:target.x+','+target.z};
+  const directions=[['KeyW',0,-1],['KeyS',0,1],['KeyA',-1,0],['KeyD',1,0]];
+  const nearest=point=>stations.filter(s=>museumStationFacesPlayer(s,point)&&(!filter||s.ids.some(id=>filter.has(id))))
+   .map(s=>({s,dist:museumObservationDistance(s,point)})).sort((a,b)=>a.dist-b.dist);
+  const visit=(margin,spacing)=>{
+   const point=(i,j)=>({x:x+i*spacing,z:z+j*spacing});
+   const pass=p=>[-margin,0,margin].every(dx=>[-margin,0,margin].every(dz=>museumCanStand({x:p.x+dx,z:p.z+dz},stations,floor)));
+   const visited=new Set(['0,0']),queue=[{i:0,j:0,path:[]}];
+   for(let n=0;n<queue.length;n++){
+    const {i,j,path}=queue[n],here=point(i,j),[first,next]=nearest(here);
+    if(first?.s===target&&first.dist<=(room==='fossil'?1.13:1.50)&&(!next||next.dist-first.dist>.17)&&(!requireMove||path.length))return path;
+    for(const [key,dx,dz] of directions){
+     const ni=i+dx,nj=j+dz,encoded=ni+','+nj;if(visited.has(encoded))continue;
+     const end=point(ni,nj),mid={x:(here.x+end.x)/2,z:(here.z+end.z)/2};
+     if(!pass(end)||!pass(mid)||dz>0&&Math.abs(here.x-floor.entry.x)<1&&here.z>=floor.entry.z-.88)continue;
+     visited.add(encoded);
+     queue.push({i:ni,j:nj,path:[...path,{key,dx,dz,...end}]});
+    }
    }
-   for(const [key,dx,dz] of directions){
-    const to=museumStep(point,dx,dz,stations,floor);
-    // Keep to complete steps on the public arrow-key grid. Discard any
-    // partial stop against a wall/case and any motion south out of the door.
-    if(Math.abs(to.x-point.x-dx)>.001||Math.abs(to.z-point.z-dz)>.001||
-      key==='ArrowDown'&&Math.abs(point.x-floor.entry.x)<.9&&point.z>=floor.entry.z-.75)continue;
-    const pos=stable(to);if(visited.has(pos))continue;visited.add(pos);
-    queue.push({point:to,path:[...path,[key,pos]]});
-   }
+  };
+  const path=visit(.125,.2)??visit(.09,.15);
+  if(!path)throw Error('No reachable aisle observation: '+room+'/'+target.id+' from '+position);
+  const steps=[];
+  for(const step of path){
+   if(steps.at(-1)?.key===step.key)steps[steps.length-1]=step;
+   else steps.push(step);
   }
-  throw Error('No reachable aisle observation: '+room+'/'+target.id+' from '+position);
- },{position,room,exhibit,stationId,donated});
- for(const [key,point] of route.steps){
-  await page.keyboard.press(key);
-  await page.waitForFunction(pos=>document.querySelector('[data-island-museum]')?.getAttribute('data-museum-position')===pos,point,{timeout:2500});
+  return {steps,station:target.id,slot:target.x+','+target.z};
+ },{position,room,exhibit,stationId,donated,requireMove});
+ for(const step of route.steps){
+  const stop=await armCivicStop(page,{...step,attr:'data-museum-position',tolerance:.073,axisTolerance:.10,touch:false});
+  await page.keyboard.down(step.key);
+  try{await stop();}catch(error){throw Error('Could not walk to '+room+'/'+route.station+': at '+await hall.getAttribute('data-museum-position')+', wanted '+step.x+','+step.z,{cause:error});}finally{await page.keyboard.up(step.key);}
  }
- if(exhibit){
-  assert.equal(await hall.locator('[data-museum-exhibit="'+exhibit+'"]').getAttribute('data-museum-slot'),route.slot);
- }
+ if(exhibit)assert.equal(await hall.locator('[data-museum-exhibit="'+exhibit+'"]').getAttribute('data-museum-slot'),route.slot);
  return route;
 }
