@@ -1,0 +1,48 @@
+name: Island static exhibit release candidate audit
+on:
+  push:
+    branches: [codex/island-static-layout-ci-repair]
+permissions:
+  contents: read
+jobs:
+  catalogue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [catalogue, aisles, related]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            src
+            server
+          sparse-checkout-cone-mode: true
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.case == 'catalogue'
+        run: |
+          pnpm run typecheck
+          for s in engine next-catalog-integrated fish-wave1 insects-wave2 insects-wave6 insects-wave7 marine-wave3 indoor-furniture outdoor-themed; do
+            node "scripts/test-gakuro-island-$s.mjs"
+          done
+      - if: matrix.case == 'aisles'
+        run: node scripts/test-gakuro-island-museum-aisles.mjs
+      - if: matrix.case == 'related'
+        run: |
+          fail=0
+          for s in scripts/test-gakuro-island-{fish,insects,fossils,marine}-wave*.mjs; do
+            [[ "$s" != *-browser.mjs ]] || continue
+            echo "$s"
+            node "$s" || fail=1
+          done
+          exit "$fail"
