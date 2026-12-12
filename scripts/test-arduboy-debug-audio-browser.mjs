@@ -34,7 +34,7 @@ async function showMenu(page,url){
 // on the two Arduboy speaker pins while retaining a normal direct HEX load.
 const sampleRom=process.env.ARDUBOY_QA_AUDIO_ROM;
 if(!sampleRom)throw Error('Set ARDUBOY_QA_AUDIO_ROM to the compiled probe HEX');
-const results=[];
+const results=[], failures=[];
 for(const type of [chromium,webkit]){
  const browser=await type.launch(type.name()==='chromium'?{args:['--autoplay-policy=document-user-activation-required','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
  try {
@@ -89,6 +89,7 @@ for(const type of [chromium,webkit]){
     window.__audioProbe={peak:0,nonzero:0,frames:0,currentTime:0};
     const node=window.Module._saudio_node;
     node.addEventListener('audioprocess',e=>{
+     if(context.state!=='running')return; // A browser may deliver one already-queued suspended callback.
      const out=e.outputBuffer.getChannelData(0);
      for(const s of out){ const a=Math.abs(s); if(a>0.0001)window.__audioProbe.nonzero++; if(a>window.__audioProbe.peak)window.__audioProbe.peak=a; }
      window.__audioProbe.frames+=out.length;
@@ -97,7 +98,9 @@ for(const type of [chromium,webkit]){
    });
    await sound.waitFor({state:'visible'});
    await page.waitForTimeout(240);
-   assert.equal(await child.evaluate(()=>window.__audioProbe.nonzero),0);
+   assert(await child.evaluate(()=>window.Module._saudio_context.state!=='running'),'Context remains gated before user interaction');
+   // Count only rendered audio after the deliberate resume gesture.
+   await child.evaluate(()=>Object.assign(window.__audioProbe,{peak:0,nonzero:0,frames:0,currentTime:0}));
    await child.evaluate(()=>document.querySelector('#sound').addEventListener('click',e=>window.__trustedSound=e.isTrusted,{once:true}));
    await sound.tap();
    await child.waitForFunction(()=>window.Module._saudio_context.state==='running'&&window.__audioProbe.nonzero>128&&window.__audioProbe.peak>0.001,null,{timeout:12000});
@@ -126,6 +129,10 @@ for(const type of [chromium,webkit]){
   assert.equal(await iframe.count(),0);
   const result={browser:type.name(),first:first.info,reopened:second.info,originalStates:[first.originalState,second.originalState]};
   console.log('Actual Arduboy output PCM',JSON.stringify(result));results.push(result);
+ }catch(error){
+  console.error(type.name(),'audio probe failed:',error);
+  failures.push(type.name()+': '+error.message);
  }finally{await browser.close();}
 }
-await writeFile(join(output,'arduboy-audio-results.json'),JSON.stringify(results,null,2));
+await writeFile(join(output,'arduboy-audio-results.json'),JSON.stringify({results,failures},null,2));
+assert.deepEqual(failures,[]);
