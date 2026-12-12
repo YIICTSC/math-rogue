@@ -1,5 +1,6 @@
 import {walkToIslandFacility} from './fixtures/island-civic-walk.mjs';
 import assert from 'node:assert/strict';
+import {walkMuseumAisle} from './fixtures/island-museum-walk-browser.mjs';
 import {mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -449,26 +450,8 @@ try{
  await donatedSlot.waitFor();
  const roomPosition=()=>museum.locator('[data-island-museum]').getAttribute('data-museum-position');
  const from=await roomPosition();
- const sequence=await page.evaluate(async chosen=>{
-   const {MUSEUM_ENTRY,museumStep,museumDistance}=await import('/src/mini-games/gakuro-island/museumLayout.ts');
-   const {MUSEUM_ROOM_STATIONS}=await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts');
-   const stations=MUSEUM_ROOM_STATIONS.fossil,target=stations.find(station=>station.ids.includes(chosen));
-   if(!target)throw new Error('No fossil station contains '+chosen);
-   const key=p=>p.x.toFixed(3)+','+p.z.toFixed(3);
-   const q=[[MUSEUM_ENTRY,[]]],seen=new Set([key(MUSEUM_ENTRY)]);
-   for(const [p,history] of q){
-    // Both new trays are already in range on arrival; still require an actual step.
-    if(history.length&&museumDistance(target,p)<=1.27)return history;
-    if(history.length>=10)continue;
-    for(const [dx,dz,k] of [[1,0,'ArrowRight'],[-1,0,'ArrowLeft'],[0,1,'ArrowDown'],[0,-1,'ArrowUp']]){
-     const step=museumStep(p,dx,dz,stations),id=key(step);
-     if(!seen.has(id)){seen.add(id);q.push([step,[...history,k]]);}
-    }
-   }
-   return null;
- },fossil);
- assert(sequence&&sequence.length>0,'Exhibit is reached by walking');
- for(const key of sequence)await page.keyboard.press(key);
+ const {steps}=await walkMuseumAisle(page,museum.locator('[data-island-museum]'),{room:'fossil',exhibit:fossil,donated:[fossil],requireMove:true});
+ assert(steps.length>0,'Exhibit is reached by walking');
  assert.notEqual(await roomPosition(),from,'Real key input moves away from the museum entrance');
  await museum.getByRole('button',{name:'展示を調べる',exact:true}).waitFor();
  await page.screenshot({path:join(output,'museum-gallery-phone.png')});
