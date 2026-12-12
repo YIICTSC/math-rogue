@@ -2,7 +2,7 @@ name: Arduboy cabinet layout (isolated)
 on:
   push:
     branches: [codex/arduboy-debug-device-shell]
-    paths: ['.github/workflows/arduboy-device-layout-qa.yml']
+    paths: ['.github/workflows/arduboy-device-layout-qa.yml', 'src/mini-games/arduboy/arduboyDevice.css', 'scripts/test-arduboy-device-layout.mjs']
 permissions:
   contents: read
 jobs:
