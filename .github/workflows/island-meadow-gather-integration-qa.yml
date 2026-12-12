@@ -39,7 +39,9 @@ jobs:
           pnpm run typecheck
       - run: pnpm exec playwright install --with-deps chromium
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
-      - run: QA_OUTPUT="$RUNNER_TEMP/island-local-visit/meadow-ja" node scripts/test-island-meadow-ja-proof.mjs
+      - id: jp_capture
+        continue-on-error: true
+        run: QA_OUTPUT="$RUNNER_TEMP/island-local-visit/meadow-ja" node scripts/test-island-meadow-ja-proof.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -52,5 +54,9 @@ jobs:
         if: always()
         with:
           name: island-local-visit-synthetic
-          path: ${{ runner.temp }}/island-local-visit/{meadow-compact,pond}/**/*.png
+          path: |
+            ${{ runner.temp }}/island-local-visit/meadow-compact/**/*.png
+            ${{ runner.temp }}/island-local-visit/pond/**/*.png
           if-no-files-found: ignore
+      - if: steps.jp_capture.outcome != 'success'
+        run: exit 1

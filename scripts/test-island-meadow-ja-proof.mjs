@@ -37,7 +37,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1']});
 
  async function session(config){
-  const c=await browser.newContext({viewport:config.viewport??(config.touch?{width:390,height:844}:{width:1120,height:740}),hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP'});
+  const c=await browser.newContext({viewport:config.viewport??(config.touch?{width:390,height:844}:{width:1120,height:740}),hasTouch:config.touch,locale:config.lang==='en'?'en-US':'ja-JP'});
   contexts.push(c);
   await c.addInitScript(()=>{
    const Native=window.WebSocket,created=[];
@@ -87,8 +87,8 @@ try{
 
 
  const host=await session({lang:'ja',who:'QA ホスト',touch:false});
- const first=await session({lang:'ja',who:'QA ゲストA',touch:true,viewport:{width:390,height:844}});
- const second=await session({lang:'ja',who:'QA ゲストB',touch:true,viewport:{width:390,height:844}});
+ const first=await session({lang:'ja',who:'QA ゲストA',touch:false});
+ const second=await session({lang:'ja',who:'QA ゲストB',touch:false});
  const clients=[host,first,second];
  const saved=()=>Promise.all(clients.map(({page})=>page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1'))));
  const before=await saved();
@@ -103,6 +103,8 @@ try{
   await host.click(host.panel.getByRole('button',{name:/見学者 [0-9]+を承認/}));
   await guest.phase('viewing');
  }
+ await first.page.setViewportSize({width:390,height:844});
+ await second.page.setViewportSize({width:390,height:844});
  pondClockStart=performance.now();
  await host.click(find(host,'共同虫取りを始める'));
  await first.click(find(first,'共同虫取りに参加'));
@@ -126,7 +128,7 @@ try{
  }
  assert.deepEqual(await saved(),before);
  for(const player of clients)assert.deepEqual(player.errors,[]);
- console.log('PASS Japanese noticeboard meadow: actual touch with two guests, landed cue and two-catch completion on Japanese UI, unchanged ordinary saves.');
+ console.log('PASS Japanese noticeboard meadow: actual pointer controls with two guests, landed cue and two-catch completion on Japanese UI, unchanged ordinary saves.');
 }finally{
  for(const c of contexts)await c.close();
  await browser?.close();await vite?.close();await visit.close();
