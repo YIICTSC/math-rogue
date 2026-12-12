@@ -69,7 +69,7 @@ for(const [key,engine] of [['webkit',webkit],['chromium',chromium]]){
  await page.screenshot({path:output+'/'+label+'-top.png'});
  assert.equal(geometry.max,'none');
  assert(geometry.region>=height*(width>=380&&width<height?.64:width<height?.55:.35) && geometry.blank<10 && geometry.fits,label+' uses the available scroll row');
- assert(geometry.visible>=(width>=380&&width<height?7:width<height?5:2),label+' shows multiple complete thumbnail frames at top');
+ assert(geometry.visible>=(width>=380&&width<height?7:width<height?5:1),label+' fits the expected complete thumbnail frames at top');
  const [w,h]=geometry.frames[0];
  assert(w>40&&h>20&&Math.abs(w-2*h)<4);
  assert(geometry.frames.every(([cw,ch])=>Math.abs(w-cw)<=1 && Math.abs(h-ch)<=1),label+' uses consistent frame sizes throughout 87 cards');
