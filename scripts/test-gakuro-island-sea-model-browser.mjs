@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {walkMuseumAisle} from './fixtures/island-museum-walk-browser.mjs';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -87,7 +88,7 @@ try{
     assert.deepEqual([...requests].sort(),mode==='low'?[]:['manilaClam','scallop','seaStar']);
     await page.screenshot({path:join(output,'gakuro-sea-gallery-'+mode+'.png')});
     // Inspect works even if model loading was blocked.
-    for(const key of ['ArrowLeft','ArrowUp','ArrowUp','ArrowUp'])await page.keyboard.press(key);
+    await walkMuseumAisle(page,museum,{room:'sea',stationId:'shore',exhibit:'manilaClam',donated:['manilaClam','scallop','seaStar','abalone']});
     await button('展示を調べる').click();
     await museum.getByRole('heading',{name:'アサリ'}).waitFor();
     await button('ヒトデ').click();
