@@ -13,7 +13,8 @@ export type HistorySource=keyof typeof HISTORY_SOURCES;
 export const HISTORY_SOURCES_IDS=Object.keys(HISTORY_SOURCES) as HistorySource[];
 export const HISTORY_ENTRY={x:3,z:5};
 export const HISTORY_CASES={ferry:{x:1,z:1},bridge:{x:3,z:1},market:{x:5,z:1}} as const;
-export const HISTORY_TABLE={x:3,z:4};
+// Keep the entry-to-cases aisle clear; the timeline activity has its own right-side bay.
+export const HISTORY_TABLE={x:5,z:4};
 export const HISTORY_INITIAL_ORDER=['market','ferry','bridge'] as const satisfies readonly HistorySource[];
 export const isIslandHistorySource=(x:unknown):x is HistorySource=>typeof x==='string'&&Object.hasOwn(HISTORY_SOURCES,x);
 export type IslandHistoryLedger={version:1;read:readonly HistorySource[];timeline:boolean};
