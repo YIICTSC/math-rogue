@@ -23,6 +23,7 @@ jobs:
             scripts
             server
             build-tools
+            .agents/skills/pixelcore
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
