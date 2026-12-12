@@ -1,0 +1,35 @@
+name: Island habitat gallery coordinates
+on:
+  push:
+    branches: ['codex/island-museum-habitat-layouts']
+    paths:
+      - 'src/mini-games/gakuro-island/museumHabitatLayouts.ts'
+      - 'src/mini-games/gakuro-island/museumHabitatFloorPlans.ts'
+      - 'scripts/test-island-habitat-gallery-layouts.mjs'
+      - '.github/workflows/island-museum-habitat-layouts.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-island-habitat-gallery-layouts.mjs
+      - run: pnpm run typecheck
