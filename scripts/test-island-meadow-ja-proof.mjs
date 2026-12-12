@@ -91,7 +91,6 @@ try{
  const second=await session({lang:'ja',who:'QA ゲストB',touch:false});
  const clients=[host,first,second];
  const saved=()=>Promise.all(clients.map(({page})=>page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1'))));
- const before=await saved();
  const find=(s,name)=>s.panel.getByRole('button',{name,exact:true});
  await host.panel.getByLabel('見学できる範囲').selectOption('near');
  await host.panel.getByRole('checkbox').check();
@@ -105,6 +104,9 @@ try{
  }
  await first.page.setViewportSize({width:390,height:844});
  await second.page.setViewportSize({width:390,height:844});
+ // Let the app finish initial state normalization and its first scheduled save.
+ await Promise.all(clients.map(s=>s.page.waitForTimeout(3_800)));
+ const before=await saved();
  pondClockStart=performance.now();
  await host.click(find(host,'共同虫取りを始める'));
  await first.click(find(first,'共同虫取りに参加'));
@@ -126,7 +128,13 @@ try{
   await guest.panel.locator('[data-island-visit-pond]').waitFor({state:'detached'});
   await guest.panel.locator('[data-island-visit-map]').waitFor();
  }
- assert.deepEqual(await saved(),before);
+ const after=await saved();
+ for(let n=0;n<clients.length;n++){
+  if(after[n]===before[n])continue;
+  const a=JSON.parse(after[n]).state,b=JSON.parse(before[n]).state;
+  const keys=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(key=>JSON.stringify(a[key])!==JSON.stringify(b[key]));
+  assert.fail('Ordinary save changed while playing: client '+n+' keys='+keys.join(','));
+ }
  for(const player of clients)assert.deepEqual(player.errors,[]);
  console.log('PASS Japanese noticeboard meadow: actual pointer controls with two guests, landed cue and two-catch completion on Japanese UI, unchanged ordinary saves.');
 }finally{

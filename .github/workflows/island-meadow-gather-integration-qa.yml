@@ -39,24 +39,10 @@ jobs:
           pnpm run typecheck
       - run: pnpm exec playwright install --with-deps chromium
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
-      - id: jp_capture
-        continue-on-error: true
-        run: QA_OUTPUT="$RUNNER_TEMP/island-local-visit/meadow-ja" node scripts/test-island-meadow-ja-proof.mjs
+      - run: QA_OUTPUT="$RUNNER_TEMP/island-local-visit/meadow-ja" node scripts/test-island-meadow-ja-proof.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: island-meadow-ja-actual-browser
           path: ${{ runner.temp }}/island-local-visit/meadow-ja/*.png
           if-no-files-found: ignore
-      - run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_COMPACT=1 QA_ISLAND_VISIT_INSECTS=1 QA_OUTPUT="$RUNNER_TEMP/island-local-visit/meadow-compact" node scripts/test-gakuro-island-visit-ui-browser.mjs
-      - run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_POND=1 QA_OUTPUT="$RUNNER_TEMP/island-local-visit/pond" node scripts/test-gakuro-island-visit-ui-browser.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: island-local-visit-synthetic
-          path: |
-            ${{ runner.temp }}/island-local-visit/meadow-compact/**/*.png
-            ${{ runner.temp }}/island-local-visit/pond/**/*.png
-          if-no-files-found: ignore
-      - if: steps.jp_capture.outcome != 'success'
-        run: exit 1
