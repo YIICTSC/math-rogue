@@ -1,0 +1,42 @@
+name: History Gallery Aisle QA
+on:
+  push:
+    branches: [codex/island-history-entrance-aisle-qa]
+permissions:
+  contents: read
+jobs:
+  real-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      QA_OUTPUT: /tmp/qa-island-history
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 5
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            .agents/skills/pixelcore/assets
+            public/fonts
+            public/models/protagonists
+            public/models/sports-wardrobe
+            public/mini-game-launcher
+      - run: git diff --exit-code a548067aacff06feb97e32a79275fc5fdc602399 -- src public server
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: mkdir -p "$QA_OUTPUT" && node scripts/test-island-history-entrance-aisle-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: history-room-screenshots
+          path: /tmp/qa-island-history/*.png
+          if-no-files-found: ignore
