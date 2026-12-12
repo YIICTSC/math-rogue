@@ -1,3 +1,4 @@
+import {IslandVisitFarmExercise} from './IslandVisitFarmExercise';
 import {IslandVisitGiftPanel} from './IslandVisitGiftPanel';
 import {IslandVisitPondExercise} from './IslandVisitPondExercise';
 import {IslandVisitBuildExercise} from './IslandVisitBuildExercise';
@@ -18,7 +19,7 @@ type HostDraft=Readonly<{
  preview:(scope:IslandVisitHostScope)=>VisitViewMap|null;
  open:(preview:VisitViewMap)=>void;
 }>;
-type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'|'cooperate'|'treasure'|'building'|'pond'|'gift'>;
+type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'|'cooperate'|'treasure'|'building'|'pond'|'gift'|'farm'>;
 const noActions:Actions={open:()=>{},request:()=>{},decide:()=>{},resume:()=>{},clear:()=>{}};
 function TerrainMap({map,lang,draft=false}:{map:VisitViewMap;lang:Lang;draft?:boolean}){
  const rendered=islandVisitTerrainPaths(map);
@@ -118,6 +119,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
  const reset=()=>{
   restartHost.current=Boolean(hostDraft&&(phase==='hosting'||state.phase==='paused'&&state.role==='host'||phase==='expired'&&lastRole.current==='host'));
   setConfirmed(false);setTyped('');setDraft(null);actions.clear();};
+ const farmActive=(phase==='viewing'||phase==='hosting')&&!!state.farm&&state.farm.type!=='farm-status';
  const pondActive=(phase==='viewing'||phase==='hosting')&&!!state.pond&&state.pond.type!=='pond-status';
  const buildingActive=(phase==='viewing'||phase==='hosting')&&!!state.building&&state.building.type!=='build-status';
  const treasureActive=(phase==='viewing'||phase==='hosting')&&!!state.treasure&&state.treasure.type!=='treasure-status';
@@ -183,14 +185,16 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    })}</ul>
    <button type="button" onClick={reset}>{L('招待を終了','End invitation','しょうたいを おわる')}</button>
   </>}
-  {actions.gift&&(phase==='hosting'||phase==='viewing')&&state.gift&&!observationActive&&!treasureActive&&!buildingActive&&!pondActive&&!walking&&
+  {actions.farm&&(phase==='hosting'||phase==='viewing')&&!observationActive&&!treasureActive&&!buildingActive&&!pondActive&&!walking&&
+   <IslandVisitFarmExercise lang={lang} role={phase==='hosting'?'host':'guest'} game={state.farm} act={actions.farm}/>}
+  {actions.gift&&(phase==='hosting'||phase==='viewing')&&state.gift&&!farmActive&&!observationActive&&!treasureActive&&!buildingActive&&!pondActive&&!walking&&
    <IslandVisitGiftPanel lang={lang} state={state.gift} send={actions.gift}/>}
-  {actions.pond&&(phase==='hosting'||phase==='viewing')&&!observationActive&&!treasureActive&&!buildingActive&&
+  {actions.pond&&(phase==='hosting'||phase==='viewing')&&!farmActive&&!observationActive&&!treasureActive&&!buildingActive&&
    <IslandVisitPondExercise lang={lang} role={phase==='hosting'?'host':'guest'} game={state.pond} act={actions.pond}/>}
-  {actions.building&&(phase==='hosting'||phase==='viewing')&&!observationActive&&!treasureActive&&!pondActive&&
+  {actions.building&&(phase==='hosting'||phase==='viewing')&&!farmActive&&!observationActive&&!treasureActive&&!pondActive&&
    <IslandVisitBuildExercise key={state.building&&'round' in state.building?state.building.round:'no-building'}
     lang={lang} role={phase==='hosting'?'host':'guest'} game={state.building} act={actions.building}/>}
-  {actions.treasure&&(phase==='hosting'||phase==='viewing')&&!buildingActive&&!pondActive&&state.cooperative?.type!=='coop-progress'&&
+  {actions.treasure&&(phase==='hosting'||phase==='viewing')&&!farmActive&&!buildingActive&&!pondActive&&state.cooperative?.type!=='coop-progress'&&
    <IslandVisitTreasureExercise key={state.treasure&&'round' in state.treasure?state.treasure.round:'no-treasure'}
     lang={lang} role={phase==='hosting'?'host':'guest'} game={state.treasure} map={phase==='viewing'?state.map:undefined} act={actions.treasure}/>}
   {phase==='viewing'&&(walking?<IslandVisitGuestWalk lang={lang} approvedMap={state.map} startAt={walkPosition.current} onLeave={reset}
@@ -200,7 +204,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    <TerrainMap map={state.map} lang={lang}/>
    <button type="button" data-island-visit-start-walk ref={walkButton} onClick={()=>setWalking(true)}>{L('地形を散策する','Walk around the terrain','ちけいを さんさくする')}</button>
   </>)}
-  {actions.cooperate&&(phase==='hosting'||phase==='viewing')&&!buildingActive&&!treasureActive&&!pondActive&&
+  {actions.cooperate&&(phase==='hosting'||phase==='viewing')&&!farmActive&&!buildingActive&&!treasureActive&&!pondActive&&
    <IslandVisitCooperativeExercise lang={lang} role={phase==='hosting'?'host':'guest'} exercise={state.cooperative} act={actions.cooperate}/>}
   {phase==='paused'&&state.canResume&&<button type="button" onClick={actions.resume}>{L('この画面で再接続','Reconnect in this tab','この がめんで つなぎなおす')}</button>}
   {(phase==='viewing'&&!walking||phase==='waiting'||phase==='paused'||phase==='requesting'||phase==='opening')&&<button type="button" onClick={reset}>
