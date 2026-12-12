@@ -1,0 +1,68 @@
+name: Island distribution candidate full Web and warmed offline QA
+on:
+  push:
+    branches: [codex/island-pre-distribution-candidate]
+    paths: ['.github/workflows/island-final-web-qa.yml']
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+      QA_OUTPUT: /tmp/island-warm-offline
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check both normal merges and exact product identity
+        run: |
+          verify_merge() {
+            local m="$1"
+            local tree
+            tree=$(git merge-tree --write-tree "$m^1" "$m^2")
+            test "$tree" = "$(git rev-parse "$m^{tree}")"
+            echo "PASS standard merge tree: $m → $tree"
+          }
+          verify_merge 47c861dca90ed9f4db67fda3c94d237dfa607fa9
+          verify_merge 63551e5a9cd76b499c9d010f7293ea59634eb204
+          git merge-base --is-ancestor 1e4fc165e3e8f72a47105b711b87f8e588706697 HEAD
+          git merge-base --is-ancestor 0ce5902afd11464df19328c98f7b34c98eea9683 HEAD
+          git diff --quiet 63551e5a9cd76b499c9d010f7293ea59634eb204 HEAD -- src public server package.json pnpm-lock.yaml vite.config.ts index.html index.tsx build-tools
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - name: Build the normal server and verify visit routes are absent
+        run: |
+          pnpm run server:build
+          test -s server/dist/index.mjs
+          if grep -Eq '/island-visit-loopback|startIslandVisitLoopback|createVisitGiftLab' server/dist/index.mjs; then exit 1; fi
+          echo 'PASS routine server bundle contains no development Island visit server entry'
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Build the ordinary full Web distribution
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+        run: pnpm run build
+      - name: Measure normal startup and logical distribution after Pages rules, without editing outputs
+        run: |
+          node scripts/verify-web-startup-budget.mjs
+          node scripts/island-qa-measure-pages-dist.mjs
+      - name: Exercise the real full Web build entirely on loopback and prove strict offline restart
+        run: node scripts/fixtures/island-warm-offline/verify-island-offline-learning.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-final-offline-proof
+          path: /tmp/island-warm-offline/results.json
+          if-no-files-found: ignore
