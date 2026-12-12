@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {walkMuseumAisle} from './fixtures/island-museum-walk-browser.mjs';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -126,16 +127,8 @@ try{
     assert.deepEqual(await savedContent(),startSave);
     assert.equal(await b(spec.inspect).count(),0,'walk beside the actual display first');
     assert.equal(await hall.getAttribute('data-museum-position'),'4.000,6.000');
-    // The sea room's main aisle and branching strip are clear of cabinets.
-    const move=async(code,axis,threshold)=>{
-     await page.keyboard.down(code);
-     try{await page.waitForFunction(({axis,threshold})=>{
-      const value=document.querySelector('[data-island-museum]')?.dataset.museumPosition;
-      return value&&Number(value.split(',')[axis])<=threshold;
-     },{axis,threshold});}finally{await page.keyboard.up(code);}
-    };
-    await move('w',1,4.535);
-    await move('a',0,1.92);
+    const specimen=spec.donated?'seaStar':'manilaClam';
+    await walkMuseumAisle(page,hall,{room:'sea',stationId:'shore',exhibit:specimen,donated:[specimen]});
     if(spec.compact){
      // Opening via keyboard does not implicitly scroll the touch control into view.
      await hall.evaluate(el=>{el.closest('[data-island-interior=museum]').scrollTop=0;});
