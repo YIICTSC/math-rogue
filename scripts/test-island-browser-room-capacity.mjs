@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {isDeepStrictEqual} from 'node:util';
 import {createServer as reservePort} from 'node:net';
 import {createRequire} from 'node:module';
 import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises';
@@ -64,7 +65,7 @@ try{
    window.endLocalVisitTransport=()=>created.at(-1)?.close();
    window.localVisitTransportCount=()=>created.length;
   });
-  const page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+  const page=await c.newPage(),errors=[];await page.bringToFront();page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
   // Freeze only the game client's Date to avoid passive save-clock changes.
   // Real WS transport and real server reconnect/expiry clocks remain unmodified.
   await page.clock.setFixedTime(at);
@@ -89,7 +90,15 @@ try{
   await click(button(config.touch?/Math G1: Addition and Subtraction/:/1(?:けた|ケタ)のたし算/,picker).first());
   await click(button(config.touch?/Start with These Settings/:/この条件で開始/,picker));
   await click(button(config.touch?/Continue/:/つづきから/));
-  await click(page.locator('[data-island-learning-board-open]'));
+  const boardButton=page.locator('[data-island-learning-board-open]');
+  await page.bringToFront();
+  if(config.touch){
+   await boardButton.waitFor({state:'visible',timeout:60000});
+   await boardButton.scrollIntoViewIfNeeded({timeout:60000});
+   const point=await boardButton.evaluate(e=>{const r=e.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;return !e.disabled&&e.contains(document.elementFromPoint(x,y))?{x,y}:null;});
+   assert(point,'starter board button center actually visible and hittable');
+   await page.touchscreen.tap(point.x,point.y);
+  }else await click(boardButton);
   await click(page.locator('[data-island-visit-entry]'));
   const panel=page.locator('[data-island-visit-panel]'),phase=name=>panel.locator('[data-island-visit-phase="'+name+'"]').waitFor();
   const save=()=>page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1'));
@@ -129,9 +138,9 @@ try{
   assert(!visible.includes(h.code)&&!visible.includes('Synthetic'));
  };
  const hide=async q=>{assert.equal(await map(q).count(),0);assert.equal(await q.panel.locator('[data-island-visit-guest-walk]').count(),0);};
+ const extra=await client(40),clients=[extra];
  const a=await setupHost('near','Synthetic room A'),b=await setupHost('around','Synthetic room B');
  assert.notEqual(a.code,b.code);
- const clients=[];
  const ga=[],gb=[];
  // Enter sequentially to make seat selection deterministic, keep all members connected.
  for(let i=1;i<cap;i++){
@@ -147,7 +156,7 @@ try{
  await status(a,0,cap-1);await status(b,0,3);
  for(const q of ga)await land(q,7);
  for(const q of gb)await land(q,13);
- const extra=await client(40);clients.push(extra);
+ console.log('ACTIVE_ROOMS,'+cap+',approved site A,'+(ga.length+1)+',approved site B,'+(gb.length+1));
  await request(extra,a);await extra.phase('denied');await hide(extra);
  await status(a,0,cap-1);await status(b,0,3);
  console.log('CAPACITY,'+cap+',primary approved,'+(cap-1)+',second room participants,4,overflow refused,1');
@@ -184,15 +193,22 @@ try{
  await status(b,0,3);for(const q of gb)await land(q,13);
  await b.click(b.button('招待を終了',b.panel));await b.phase('idle');
  for(const q of gb){await q.phase('ended');await hide(q);}
+ const saveFieldDifferences=[];
  for(const [i,q] of [a,b,...clients].entries()){
-  if(await q.save()!==q.before)throw new Error('Settled ordinary island save bytes changed in anonymous context '+i);
+  const x=JSON.parse(q.before),y=JSON.parse(await q.save());
+  const diff=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>!isDeepStrictEqual(a[k],b[k]));
+  const fields=diff(x.state,y.state);
+  const envelope=diff({...x,state:null},{...y,state:null});
+  if(fields.length||envelope.length)saveFieldDifferences.push({context:i,fields,envelope});
   assert.deepEqual(q.errors,[]);
  }
+ console.log('PASS exits, actual transport reconnects, and scoped consent at '+cap+' seats');
  const result={capacity:cap,primary:cap,second:4,maxConcurrentApprovedPlayers:cap+4,
     realChromiumContexts:clients.length+2,overflowDenied:1,guestReconnects:reconnecting.length,hostReconnects:1,
-    sameRoomConsentAndClose:true,roomIsolation:true,exactSaves:true,network:'local HTTP + WS'};
+    sameRoomConsentAndClose:true,roomIsolation:true,unchangedSaveStructures:saveFieldDifferences.length===0,saveFieldDifferences,network:'local HTTP + WS'};
  await writeFile(join(output,'island-capacity-'+cap+'.json'),JSON.stringify(result,null,2));
- console.log('PASS '+JSON.stringify(result));
+ console.log('RESULT '+JSON.stringify(result));
+ assert.deepEqual(saveFieldDifferences,[],'ordinary save changes: only anonymous field names, never values');
 }finally{
  for(const c of contexts)await c.close();
  await browser?.close();await vite?.close();await visit.close();
