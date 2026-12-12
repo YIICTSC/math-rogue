@@ -1,30 +1,22 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
+import {assertSeaGalleryWalk} from './fixtures/assert-island-sea-gallery.mjs';
 
 const dir='./src/mini-games/gakuro-island/';
-const mods=['engine','seaCatalog','diving','museum','museumLayout','museumHabitatLayouts','islandSeaWave11Cards','museumHabitatMotion','museumHabitatModels','islandItemModel3d'];
+const mods=['engine','seaCatalog','diving','museum','museumLayout','museumExhibitFloor','museumHabitatLayouts','islandSeaWave11Cards','museumHabitatMotion','museumHabitatModels','islandItemModel3d'];
 const {outputFiles}=await build({stdin:{contents:"export * from 'three';\n"+mods.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
 const ids=e.SEA_WAVE11_IDS;
 assert.equal(e.SEA_IDS.length,50);assert.equal(ids.length,12);assert.equal(new Set(ids).size,12);
-const oldStations=e.MUSEUM_ROOM_STATIONS.sea.filter(s=>!s.ids.some(e.isSeaWave11)),stations=[...oldStations,...e.SEA_WAVE11_STATIONS];
+const stations=e.MUSEUM_ROOM_STATIONS.sea,oldStations=stations.filter(s=>!s.ids.some(e.isSeaWave11));
 assert.equal(oldStations.length,8);assert.equal(stations.length,12);
 assert.deepEqual(stations.flatMap(s=>s.ids).sort(),e.SEA_IDS.slice().sort());
 for(const [i,a] of stations.entries())for(const b of stations.slice(i+1)){
  assert(Math.abs(a.x-b.x)>=1.49||Math.abs(a.z-b.z)>=.72,'actual cabinet boxes remain disjoint');
 }
 const dirs=[[0,-1],[1,0],[0,1],[-1,0]],key=p=>p.x+','+p.z;
-const queue=[e.MUSEUM_ENTRY],seen=new Set([key(e.MUSEUM_ENTRY)]);
-for(const p of queue)for(const [dx,dz] of dirs){
- const n=e.museumStep(p,dx*.1,dz*.1,stations),signature=n.x.toFixed(2)+','+n.z.toFixed(2);
- if(!seen.has(signature)){seen.add(signature);queue.push(n);}
-}
-for(const s of stations)assert(queue.some(p=>{
- const d=e.museumDistance(p,s);
- return d<=1.64&&stations.every(b=>b===s||e.museumDistance(p,b)>d+.02);
-}),s.id+' is nearest from a reachable point with all exhibits donated');
-for(const x of [3,4,5])for(let z=2.86;z<6.01;z+=.05)assert(e.museumCanStand({x,z},stations),'existing central/side aisle');
+assertSeaGalleryWalk(e,stations);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'海の島',playerName:'テスト'},0),world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
 const hash=text=>{let h=2166136261;for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);
  h=Math.imul(h^(h>>>16),0x85ebca6b);return (h^(h>>>13))>>>0;};
