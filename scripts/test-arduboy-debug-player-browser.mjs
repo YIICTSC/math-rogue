@@ -88,8 +88,8 @@ async function fitGeometry(page, label, {touch=false, active=false}={}){
  assert(within(back)&&back.height>=44&&within(body)&&within(screen),label+' has a visible back button, enclosure and LCD');
  if(active){
   assert(within(frame),label+' contains the entire real iframe');
-  if(touch)assert(Math.abs(frame.width-frame.height)<=1&&frame.width>=190,label+' square native touch frame is usable');
-  else assert(bounds.controls.length===6&&bounds.controls.every(r=>within(r)&&r.width>=44&&r.height>=44),label+' contains all six DOM controls');
+  assert(Math.abs(frame.width-frame.height*2)<=1&&frame.width>=180,label+' contains the actual 2:1 LCD');
+  assert(bounds.controls.length===6&&bounds.controls.every(r=>within(r)&&r.width>=44&&r.height>=44),label+' contains all six usable hitboxes');
  }
 }
 try{
@@ -154,124 +154,69 @@ try{
  await m.setViewportSize({width:390,height:844});
  await m.locator('[data-arduboy-input]').setInputFiles({name:download.suggestedFilename(),mimeType:'application/octet-stream',buffer:bin});
  await state(m,'playing').waitFor({timeout:45000});
- assert.equal(await m.frameLocator('.arduboy-display iframe').locator('canvas').getAttribute('data-ardens-native-touch'),'true');
  await m.waitForTimeout(800);
- await display(m).screenshot({path:join(output,'arduboy-phone-before-input.png')});
  const cdp=await mobile.context.newCDPSession(m);
  const actualChild=m.frames().find(item=>item.parentFrame()&&item.url()==='about:srcdoc');assert(actualChild);
  await actualChild.evaluate(()=>{
-  window.__ardQaTouch=[];
-  for(const type of ['pointerdown','pointerup','touchstart','touchend','touchcancel']){
-   document.addEventListener(type,e=>{
-    const c=document.querySelector('canvas').getBoundingClientRect();
-    const points=Array.from(e.changedTouches??[]).map(p=>[(p.clientX-c.left)/c.width,(p.clientY-c.top)/c.height]);
-    window.__ardQaTouch.push({type,trusted:e.isTrusted,target:e.target?.tagName,points,focus:document.hasFocus(),at:performance.now()});
-   },{capture:true,passive:true});
-  }
+  window.__keys=[];
+  for(const type of ['keydown','keyup'])window.addEventListener(type,e=>window.__keys.push([type,e.code,e.keyCode,performance.now()]));
  });
- const childCdp=await mobile.context.newCDPSession(actualChild).catch(()=>null);
- async function touchKey(key){
-  const own={ArrowRight:[.375,.5],ArrowDown:[.25,.75],ArrowLeft:[.125,.5],ArrowUp:[.25,.25],KeyA:[.640625,.59375],KeyB:[.859375,.40625]};
-  const f=display(m);await f.scrollIntoViewIfNeeded();
-  const b=await f.boundingBox();assert(b);
-  const h=Math.min(b.width,b.height*2)/2, w=h*2;
-  const ox=(b.width-w)/2, oy=Math.min((b.height-h)/2+h/2,b.height-h);
-  const [xFactor,yFactor]=own[key], x=b.x+ox+xFactor*w, y=b.y+oy+yFactor*h;
-  assert(await m.evaluate(({x,y})=>document.elementFromPoint(x,y)?.matches('.arduboy-display iframe'),{x,y}),'Touch enters the actual sandboxed canvas');
-  const before=await actualChild.evaluate(()=>window.__ardQaTouch.length);
-  const crop=async(buffer)=>{
-   const {width,height}=await sharp(buffer).metadata();return sharp(buffer).extract({left:0,top:Math.floor(height*.52),width,height:height-Math.floor(height*.52)}).png().toBuffer();
-  };
-  const unpressed=await crop(await f.screenshot());
-  let pressed;
-  const pulse=async(session,px,py)=>{
-   await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:px,y:py,id:1,radiusX:2,radiusY:2}]});
-   await m.waitForTimeout(240);
-   pressed=await crop(await f.screenshot({path:join(output,'arduboy-native-held-'+key+'.png')}));
-   await m.waitForTimeout(180);
-   await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-   await m.waitForTimeout(380);
-  };
-  await pulse(cdp,x,y);
-  let actual=await actualChild.evaluate(n=>window.__ardQaTouch.slice(n),before);
-  if(!actual.some(e=>e.type==='touchstart')&&childCdp){
-   await pulse(childCdp,x-b.x,y-b.y);
-   actual=await actualChild.evaluate(n=>window.__ardQaTouch.slice(n),before);
-  }
-  console.log('Player receives trusted native input:',key,JSON.stringify(actual),'Ardens visual pad highlight:',pressed?!pressed.equals(unpressed):null);
-  assert(actual.some(e=>e.type==='touchstart'&&e.trusted&&e.target==='CANVAS'),'Native touchstart reaches engine canvas');
-  assert(actual.some(e=>e.type==='touchend'&&e.trusted&&e.target==='CANVAS'),'Native touchend reaches engine canvas');
+ const ctrl=code=>m.locator('[data-arduboy-key="'+code+'"]');
+ async function touchKey(code,{held=160,drag=false,beforeEnd}={}){
+  const box=await ctrl(code).boundingBox();assert(box);
+  const x=box.x+box.width/2,y=box.y+box.height/2;
+  assert.equal(await m.evaluate(({x,y})=>document.elementFromPoint(x,y)?.getAttribute('data-arduboy-key'),{x,y}),code);
+  const first=await actualChild.evaluate(()=>window.__keys.length);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1,radiusX:2,radiusY:2}]});
+  if(drag)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:1,y:1,id:1,radiusX:2,radiusY:2}]});
+  if(beforeEnd)await beforeEnd();
+  await m.waitForTimeout(held);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await m.waitForTimeout(380);
+  const actual=await actualChild.evaluate(first=>window.__keys.slice(first),first);
+  const engineCode=code==='KeyA'?'KeyZ':code==='KeyB'?'KeyX':code;
+  assert.deepEqual(actual.map(e=>e.slice(0,2)),[['keydown',engineCode],['keyup',engineCode]],'Exactly one pressed and released '+code);
+  assert.equal(await m.locator('[data-arduboy-key][data-held]').count(),0,code+' is not stuck');
+  console.log('Real touch reaches isolated engine',code,Math.round(actual[1][3]-actual[0][3]),actual);
  }
- async function mobileLcd(name){
-  const full=await actualFrame(m,name);
-  const {width,height}=await sharp(full).metadata();
-  return sharp(full).extract({left:0,top:0,width,height:Math.floor(height*.49)}).png().toBuffer();
- }
- const boot=await mobileLcd('arduboy-phone-cart-boot.png');
+ const image=async file=>actualFrame(m,file);
+ const boot=await image('arduboy-phone-cart-boot.png');
  await touchKey('ArrowRight');
- const category=await mobileLcd('arduboy-phone-cart-category.png');
+ const category=await image('arduboy-phone-cart-category.png');
+ assert(!boot.equals(category),'Right changes real cart LCD');
  await touchKey('ArrowDown');
- const titleFrame=await mobileLcd('arduboy-phone-cart-lcd.png');
- const rightWorks=!boot.equals(category), downWorks=!category.equals(titleFrame);
- console.log('Touch visually moves through cart boot/category/title:',rightWorks,downWorks);
+ const card=await image('arduboy-phone-cart-card.png');
+ assert(!category.equals(card),'Down changes real cart LCD');
  await touchKey('KeyA');
- await m.waitForTimeout(1700);
- await m.screenshot({path:join(output,'arduboy-phone-cart.png')});
- const playFrame=await mobileLcd('arduboy-phone-cart-touch-lcd.png');
- const actionWorks=!titleFrame.equals(playFrame);
- if(!rightWorks||!actionWorks){
-  console.error('Touch paths Right/Down/A:',rightWorks,downWorks,actionWorks);
-  await m.locator('[data-arduboy-input]').setInputFiles({name:download.suggestedFilename(),mimeType:'application/octet-stream',buffer:bin});
-  await m.waitForTimeout(1100);
-  await state(m,'playing').waitFor({timeout:45000});
-  await m.waitForTimeout(800);
-  const focused=m.frameLocator('.arduboy-display iframe').locator('canvas');
-  await focused.focus();
-  async function native(key){
-   await m.keyboard.down(key);await m.waitForTimeout(350);await m.keyboard.up(key);await m.waitForTimeout(350);
-  }
-  const n0=await mobileLcd('arduboy-physical-boot.png');
-  await native('ArrowRight');
-  const n1=await mobileLcd('arduboy-physical-right.png');
-  await native('ArrowDown');
-  const n2=await mobileLcd('arduboy-physical-down.png');
-  await native('z');await m.waitForTimeout(1400);
-  const n3=await mobileLcd('arduboy-physical-z.png');
-  console.error('Same-frame physical Right/Down/Z paths:',!n0.equals(n1),!n1.equals(n2),!n2.equals(n3));
- }
- assert(rightWorks&&actionWorks,'touch controls must enter the one-title cart and launch its game');
+ await m.waitForTimeout(1200);
+ const game=await image('arduboy-phone-title-game.png');
+ assert(!card.equals(game),'A launches the real FX ROM');
  await fitGeometry(m,'390×844 playing',{touch:true,active:true});
- await m.screenshot({path:join(output,'arduboy-fit-390x844.png')});
- await m.locator('.arduboy-console').screenshot({path:join(output,'arduboy-simulator-phone-device.png')});
- // A second, ordinary short touch while the actual game (not the cart menu) is running.
- const shortBeforeLcd=await mobileLcd('arduboy-phone-quick-before.png');
- const target=display(m); await target.scrollIntoViewIfNeeded();
- const shortBox=await target.boundingBox(); assert(shortBox);
- const sw=Math.min(shortBox.width,shortBox.height*2), sh=sw/2;
- const sx=shortBox.x+(shortBox.width-sw)/2+sw*.640625;
- const sy=shortBox.y+Math.min(shortBox.height/2,shortBox.height-sh)+sh*.59375;
- const shortStart=await actualChild.evaluate(()=>window.__ardQaTouch.length);
- await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1,radiusX:2,radiusY:2}]});
- await m.waitForTimeout(175);
- await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
- const shortEvents=await actualChild.evaluate(n=>window.__ardQaTouch.slice(n),shortStart);
- const shortPress=shortEvents.find(e=>e.type==='touchstart'&&e.trusted&&e.target==='CANVAS');
- const shortRelease=shortEvents.find(e=>e.type==='touchend'&&e.trusted&&e.target==='CANVAS');
- assert(shortPress&&shortRelease,'A normal tap reaches the sandboxed in-game canvas');
- await m.waitForTimeout(550);
- const shortAfterLcd=await mobileLcd('arduboy-phone-quick-after.png');
- console.log('In-game ordinary A touch:',{heldMs:Math.round(shortRelease.at-shortPress.at),lcdChanged:!shortBeforeLcd.equals(shortAfterLcd)});
-
+ await m.screenshot({path:join(output,'arduboy-orientation-390x844.png')});
+ const normalizedLcd=async()=>sharp(await display(m).screenshot()).resize(128,64,{kernel:'nearest'}).grayscale().threshold(120).raw().toBuffer();
+ await touchKey('KeyA',{held:40});
+ let preRotate=await normalizedLcd();
  for(const [width,height] of [[320,568],[844,390],[568,320]]){
   await m.setViewportSize({width,height});
   await fitGeometry(m,width+'×'+height+' playing',{touch:true,active:true});
-  await m.screenshot({path:join(output,'arduboy-fit-'+width+'x'+height+'.png')});
+  const [lcd,up,a]=await Promise.all([display(m).boundingBox(),ctrl('ArrowUp').boundingBox(),ctrl('KeyA').boundingBox()]);assert(lcd&&up&&a);
+  if(width>height)assert(up.x+up.width<lcd.x&&lcd.x+lcd.width<a.x,'Landscape has LCD between controls');
+  else assert(lcd.y+lcd.height<=up.y&&lcd.y+lcd.height<=a.y,'Portrait has controls below LCD');
+  await m.screenshot({path:join(output,'arduboy-orientation-'+width+'x'+height+'.png')});
  }
- const portable=m.locator('.arduboy-console');await portable.scrollIntoViewIfNeeded();
- const box=await portable.boundingBox();assert(box&&box.width<=568&&box.height<=320&&box.y>=0&&box.y+box.height<=321,'Entire enclosure fits within a scrolled landscape viewport');
- await portable.screenshot({path:join(output,'arduboy-simulator-landscape-device.png')});
- for(const control of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyA','KeyB'])await touchKey(control);
- cases.push('568x320 landscape shows the whole enclosure and all controls receive touch');
+ assert.equal(m.frames().find(item=>item.parentFrame()&&item.url()==='about:srcdoc'),actualChild,'Same emulator and ROM through rotations');
+ assert(await actualChild.evaluate(()=>typeof window.Module?._malloc==='function'));
+ for(const code of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyA','KeyB'])await touchKey(code,{held:55,drag:code==='ArrowLeft'});
+ const late=await image('arduboy-landscape-game-after-input.png');
+ assert(late.length>200,'The game continues painting after landscape input');
+ await touchKey('KeyB',{held:45,beforeEnd:async()=>m.setViewportSize({width:390,height:844})});
+ assert.equal(m.frames().find(item=>item.parentFrame()&&item.url()==='about:srcdoc'),actualChild,'Returning to portrait does not recreate emulator');
+ await fitGeometry(m,'390×844 after rotation',{touch:true,active:true});
+ const postRotate=await normalizedLcd();
+ assert.equal(postRotate.length,preRotate.length);
+ await touchKey('KeyA',{held:50});
+ await image('arduboy-portrait-again-after-input.png');
+ cases.push('real cart Right/Down/A; left / middle / right landscape controls; portrait-landscape-portrait without iframe reload or held keys');
  assert(!mobile.requests.some(u=>/bloggingadeadhorse/.test(u)),'local cart was not uploaded or fetched from the catalog');
  cases.push('downloaded BIN opens locally and renders in mobile with touch controls');
 

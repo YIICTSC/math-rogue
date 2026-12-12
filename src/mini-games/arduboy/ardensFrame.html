@@ -60,10 +60,7 @@ async function boot(){
   const [js,wasm]=await Promise.all([pinned('ArdensPlayer.js',jsHash,167628),pinned('ArdensPlayer.wasm',wasmHash,1174751)]);
   window.Module={canvas,wasmBinary:new Uint8Array(wasm),
    onRuntimeInitialized:()=>setTimeout(()=>{
-    if(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches){
-     Module.ccall('setparam','number',['string','string'],['touch','1']);
-     canvas.dataset.ardensNativeTouch='true';
-    }
+    Module.ccall('setparam','number',['string','string'],['touch','0']);
     status('ready');
    },0),
    onAbort:()=>status('error','engine')};

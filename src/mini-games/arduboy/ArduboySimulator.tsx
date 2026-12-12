@@ -30,14 +30,18 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
  const pending=useRef<AbortController|null>(null);
  const shell=useRef<HTMLElement>(null);
  const input=useRef<HTMLInputElement>(null);
- const pressed=useRef(new Map<number,KeyCode>());
+ const pressed=useRef(new Map<number,{code:KeyCode;since:number}>());
+ const releases=useRef(new Map<KeyCode,number>());
+ function clearPads(){
+  releases.current.forEach(timer=>window.clearTimeout(timer));releases.current.clear();
+  pressed.current.clear();setHeld([]);
+ }
  const [held,setHeld]=useState<readonly KeyCode[]>([]);
  const query=filter.trim().toLowerCase();
  const games=ARDUBOY_CATALOG.filter(g=>!query||g.title.toLowerCase().includes(query)||g.developer?.toLowerCase().includes(query)||g.isFx&&query==='fx');
  const releaseAll=()=>{
   channel.current?.postMessage({type:'release'});
-  pressed.current.clear();
-  setHeld([]);
+  clearPads();
  };
  useEffect(()=>{
   const viewport=window.visualViewport;
@@ -54,15 +58,19 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
   syncViewport();
   viewport?.addEventListener('resize',syncViewport);
   viewport?.addEventListener('scroll',syncViewport);
-  const losingFocus=()=>{channel.current?.postMessage({type:'release'});pressed.current.clear();setHeld([]);};
+  const losingFocus=()=>{channel.current?.postMessage({type:'release'});clearPads();};
   window.addEventListener('blur',losingFocus);
+  const orientation=window.matchMedia('(orientation: landscape)');
+  orientation.addEventListener('change',losingFocus);
   const hiding=()=>{if(document.hidden)losingFocus();};
   document.addEventListener('visibilitychange',hiding);
   return ()=>{
    pending.current?.abort();channel.current?.close();
+   releases.current.forEach(timer=>window.clearTimeout(timer));
    viewport?.removeEventListener('resize',syncViewport);
    viewport?.removeEventListener('scroll',syncViewport);
    window.removeEventListener('blur',losingFocus);
+   orientation.removeEventListener('change',losingFocus);
    document.removeEventListener('visibilitychange',hiding);
   };
  },[]);
@@ -138,17 +146,24 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
  }
  function sendKey(code:KeyCode,down:boolean){if(state==='playing')channel.current?.postMessage({type:'input',code,down});}
  function pointerDown(event:PointerEvent<HTMLButtonElement>,code:KeyCode){
-  if(state!=='playing')return;
+  if(state!=='playing'||event.button!==0)return;
   event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);
-  if(![...pressed.current.values()].includes(code))sendKey(code,true);
-  pressed.current.set(event.pointerId,code);setHeld([...pressed.current.values()]);
+  const scheduled=releases.current.get(code);
+  if(scheduled!==undefined){window.clearTimeout(scheduled);releases.current.delete(code);}
+  if(![...pressed.current.values()].some(p=>p.code===code)&&scheduled===undefined)sendKey(code,true);
+  pressed.current.set(event.pointerId,{code,since:performance.now()});setHeld([...pressed.current.values()].map(p=>p.code));
  }
  function pointerUp(event:PointerEvent<HTMLButtonElement>){
-  const code=pressed.current.get(event.pointerId);
-  if(!code)return;
+  const key=pressed.current.get(event.pointerId);
+  if(!key)return;
+  const {code,since}=key;
   pressed.current.delete(event.pointerId);
-  if(![...pressed.current.values()].includes(code))sendKey(code,false);
-  setHeld([...pressed.current.values()]);
+  if(![...pressed.current.values()].some(p=>p.code===code)){
+   // An ordinary short tap must span multiple emulator frames.
+   const timer=window.setTimeout(()=>{releases.current.delete(code);sendKey(code,false);},Math.max(0,115-(performance.now()-since)));
+   releases.current.set(code,timer);
+  }
+  setHeld([...pressed.current.values()].map(p=>p.code));
  }
  function control(code:KeyCode,label:string,visual:string){
   return <button type="button" className="arduboy-control" data-arduboy-key={code} data-held={held.includes(code)||undefined} disabled={state!=='playing'}
@@ -209,9 +224,9 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
      {job&&<iframe key={job.id} ref={frame} srcDoc={playerShell} sandbox="allow-scripts" referrerPolicy="no-referrer" title={t('Arduboy 実機画面','Arduboy game display')} onLoad={connectFrame}/>}
      {state!=='playing'&&<div className="arduboy-display-label" aria-hidden="true">{state==='fetching'||state==='starting'?'LOADING…':state==='error'?'CHECK FILE':'ARDUBOY READY'}</div>}
     </div>
-    {!nativeTouch&&<div className="arduboy-controls-row"><div className="arduboy-dpad">
+    <div className="arduboy-controls-row" aria-label={t('ゲーム操作','Game controls')}><div className="arduboy-dpad">
       {control('ArrowUp',t('上','Up'),'▲')}{control('ArrowLeft',t('左','Left'),'◀')}{control('ArrowDown',t('下','Down'),'▼')}{control('ArrowRight',t('右','Right'),'▶')}
-     </div><div className="arduboy-ab">{control('KeyB','B','B')}{control('KeyA','A','A')}</div></div>}
+     </div><div className="arduboy-ab">{control('KeyB','B','B')}{control('KeyA','A','A')}</div></div>
     </div>
     </div>
     <p className="arduboy-hint" role="status">{error||(state==='playing'?(job?.isCart?t('→ でカテゴリ、↓ でゲームを選び、A で始めます。','Press → for the category, ↓ for a game, then A to play.'):(job?.title??'')):state==='starting'||state==='fetching'?t('読み込み中…','Loading…'):
