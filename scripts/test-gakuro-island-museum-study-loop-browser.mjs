@@ -354,15 +354,15 @@ try{
       assert(item.choices.every(a=>a[lang].length>3));assert(item.detail[lang].length>10);
      }
     }
-    // The aquarium now requires the middle aisle before turning to a side tank.
-    // In the insect wing, wind between the east shelves to the flower display.
+    // Use the middle aisle before turning to a side tank, and walk straight
+    // to the flower display through the reopened insect gallery aisle.
     const U='ArrowUp',R='ArrowRight',L='ArrowLeft';
     const route=[
      ['fossil',fixture.ids.fossil[0],[U]],
      ['fish',fixture.ids.fish[0],[U,U,U,U,L]],
      ['fish',fixture.extra[0],[U,U,U,U,L]],
      ['fish',fixture.ids.fish[1],[U,U,U,U,R]],
-     ['insect',fixture.ids.insect[0],[U,R,U,R,U,U,U,L]],
+     ['insect',fixture.ids.insect[0],[U,U,U]],
      ['sea',fixture.ids.sea[1],[R,U,U,U]],
     ];
     for(const [room,id,directions] of route){

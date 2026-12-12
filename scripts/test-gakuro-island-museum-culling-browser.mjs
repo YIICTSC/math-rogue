@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
-import {armCivicStop,civicScreenshot} from './fixtures/island-civic-room-proof.mjs';
+import {civicScreenshot} from './fixtures/island-civic-room-proof.mjs';
 
 const out=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'museum-cull-'));
 await mkdir(out,{recursive:true});
@@ -109,10 +109,6 @@ try{
     await p.locator('[data-island-museum][data-museum-room='+room+']').waitFor();
     if(!fallback)await p.waitForFunction(models=>Number(document.querySelector('[data-museum-renderer]')?.dataset.islandMuseumModels)===models,fixture[room].models);
    };
-   const move=async(x,z,dx,dz,key,tolerance=.14)=>{
-    const stop=await armCivicStop(p,{attr:'data-museum-position',x,z,dx,dz,key,tolerance,axisTolerance:.07,touch:false});
-    await p.keyboard.down(key);try{await stop();}finally{await p.keyboard.up(key);}
-   };
    const sample=label=>p.evaluate(label=>new Promise((resolve,reject)=>{
     const host=document.querySelector('[data-museum-renderer]');
     const canvas=host?.querySelector('canvas');
@@ -132,7 +128,7 @@ try{
     };
     requestAnimationFrame(next);
    }),label);
-   const cases=seaProof?[['sea',3,null]]:fishProof?[['fish',1,'freshwater']]:[['fish',1,'freshwater'],['insect',2,'rocks']];
+   const cases=seaProof?[['sea',3,null]]:fishProof?[['fish',1,'freshwater']]:[['fish',1,'freshwater'],['insect',2,'flowers']];
    for(const [room,n,closeId] of cases){
     await switchRoom(n);
     if(fallback){
@@ -157,17 +153,15 @@ try{
      assert(entry.cases.split(',').length<fixture[room].stations.length);
     }
     // Approach via today's public aisles. The old x=3 northbound route hits
-    // connected-river (x=3.15,z=4.30); x=4 is the unobstructed middle.
+    // connected-river; x=4 is the unobstructed middle.
     if(room==='fish'||room==='sea'){
      for(let i=0;i<3;i++)await p.keyboard.press('ArrowUp');
      await p.keyboard.press('ArrowLeft');
      assert.equal(await hall.getAttribute('data-museum-position'),'3.000,3.000');
     }else{
-     // Go above the entrance displays, then walk the passage between
-     // the left wall displays and the center-left insect shelves.
-     await p.keyboard.press('ArrowUp');
-     await move(2.15,5,-1,0,'KeyA',.06);
-     await move(2.15,3.04,0,-1,'KeyW');
+     // The former center cabinet now lives in the east alcove.
+     for(let i=0;i<3;i++)await p.keyboard.press('ArrowUp');
+     assert.equal(await hall.getAttribute('data-museum-position'),'4.000,3.000');
     }
     if(!base&&closeId)await p.waitForFunction(id=>(document.querySelector('[data-museum-renderer]')?.dataset.museumLiveCases??'').split(',').includes(id),closeId);
     stats[room].near=await sample(room+' walking near');

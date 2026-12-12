@@ -58,10 +58,45 @@ export function islandViewExtent(aspect:number,low:boolean) {
 }
 const labelText=(value:string|undefined)=>String(value??'').trim().slice(0,36);
 
+// The outdoor field keeps at most one paused renderer per quality in this
+// document. Rebuilding Three on the same native context would recreate its
+// default textures and re-upload shared GLTF maps on every return to the island.
+// A lease never contains a scene, per-scene listeners, or a running frame loop.
+type IdleIslandRenderer={renderer:T.WebGLRenderer;stopWatching:()=>void};
+const idleIslandRenderers=new Map<boolean,IdleIslandRenderer>();
+if(typeof window!=='undefined')window.addEventListener('pagehide',event=>{
+  // A BFCache page retains this document: reuse the same bounded leases on return.
+  if(event.persisted)return;
+  for(const idle of idleIslandRenderers.values()){
+    idle.stopWatching();idle.renderer.dispose();
+  }
+  idleIslandRenderers.clear();
+});
+const parkIslandRenderer=(low:boolean,renderer:T.WebGLRenderer)=>{
+  const canvas=renderer.domElement;
+  const stopWatching=()=>canvas.removeEventListener('webglcontextlost',invalidate);
+  const invalidate=()=>{
+    stopWatching();
+    if(idleIslandRenderers.get(low)?.renderer===renderer)idleIslandRenderers.delete(low);
+    renderer.dispose();
+  };
+  canvas.addEventListener('webglcontextlost',invalidate,{once:true});
+  idleIslandRenderers.set(low,{renderer,stopWatching});
+};
+const clearCanvasSceneMarkers=(canvas:HTMLCanvasElement)=>{
+  delete canvas.dataset.islandChannelWebgl;delete canvas.dataset.islandWaterfallWebgl;
+};
+
 export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement, initial:IslandSceneProps,read:()=>IslandSceneProps,
   onLost:()=>void, rewardAnchor?:()=>HTMLElement|null, fieldWork?:(now:number,blocked:boolean)=>number|undefined) {
   const {world,conditions}=initial, low=Boolean(initial.lowQuality), get=tileLookup(world);
-  const renderer=new T.WebGLRenderer({antialias:!low,alpha:false,powerPreference:'low-power'});
+  const entry=idleIslandRenderers.get(low);idleIslandRenderers.delete(low);
+  entry?.stopWatching();const parked=entry?.renderer;
+  const reusable=parked&&!parked.getContext().isContextLost()?parked:undefined;
+  if(parked&&!reusable)parked.dispose();
+  const renderer=reusable??new T.WebGLRenderer({antialias:!low,alpha:false,powerPreference:'low-power'});
+  if(reusable)renderer.resetState();
+  clearCanvasSceneMarkers(renderer.domElement);
   renderer.domElement.className='gi-scene-canvas';
   renderer.domElement.setAttribute('aria-hidden','true');
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,low?1:1.55));
@@ -212,6 +247,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   const seaRingGeo=own(new T.RingGeometry(.19,.23,12).rotateX(-Math.PI/2));
   const seaFoamMat=paint(new T.MeshBasicMaterial({color:'#d3fff1',side:T.DoubleSide,transparent:true,depthWrite:false,opacity:.95}));
   const diveMarkers=new T.InstancedMesh(seaRingGeo,seaFoamMat,64);
+  const staticInstances:T.InstancedMesh[]=[diveMarkers];
   diveMarkers.frustumCulled=false;diveMarkers.count=0;scene.add(diveMarkers);
   const seaActive=new T.Mesh(seaRingGeo,seaFoamMat);seaActive.visible=false;scene.add(seaActive);
   const transform=new T.Object3D();
@@ -266,13 +302,13 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   }
   const collections:{mesh:T.InstancedMesh;points:Stamp[]}[]=[];
   for(const batch of stamps.values()){
-    const mesh=new T.InstancedMesh(batch.geometry,batch.material,batch.points.length);
+    const mesh=new T.InstancedMesh(batch.geometry,batch.material,batch.points.length);staticInstances.push(mesh);
     for(const [i,point] of batch.points.entries())write(mesh,i,point);
     mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();scene.add(mesh);
     if(batch.points.some(point=>point.id))collections.push({mesh,points:batch.points});
   }
   if(shadows.length){
-    const mesh=new T.InstancedMesh(shadowGeo,shadowMat,shadows.length);
+    const mesh=new T.InstancedMesh(shadowGeo,shadowMat,shadows.length);staticInstances.push(mesh);
     shadows.forEach((point,i)=>write(mesh,i,point));
     mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();scene.add(mesh);
   }
@@ -492,7 +528,8 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     if(x>=0&&z>=0&&x<world.width&&z<world.height)select(x,z);
   };
   const pointerCancel=()=>{down=undefined;};
-  const lost=(event:Event)=>{event.preventDefault();cancelAnimationFrame(frame);onLost();};
+  let contextLost=false;
+  const lost=(event:Event)=>{contextLost=true;event.preventDefault();cancelAnimationFrame(frame);onLost();};
   renderer.domElement.addEventListener('pointerdown',pointerDown);
   renderer.domElement.addEventListener('pointerup',pointerUp);
   renderer.domElement.addEventListener('pointercancel',pointerCancel);
@@ -849,9 +886,21 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     styling.dispose();hero.dispose();delete host.dataset.islandHeroReady;delete host.dataset.islandHeroHeight;
     if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
     dropFlag();dropVisitors();seasonalView.dispose();delete host.dataset.islandSeasonalDrawn;outdoorView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
+    // Instanced attributes are owned by the mesh, not by its shared geometry.
+    for(const mesh of staticInstances)mesh.dispose();
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();
     clearPaths();delete host.dataset.islandLaidPaths;delete host.dataset.islandPathCursor;delete host.dataset.islandPathInlays;
-    residentBodies.dispose();actorShadows.dispose();salon.dispose();delete host.dataset.islandHairMesh;outfit.dispose();delete host.dataset.islandLookMesh;delete host.dataset.islandUmbrellaMesh;scene.clear();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();labelHost.replaceChildren();
+    residentBodies.dispose();actorShadows.dispose();salon.dispose();delete host.dataset.islandHairMesh;outfit.dispose();delete host.dataset.islandLookMesh;delete host.dataset.islandUmbrellaMesh;scene.clear();
+    renderer.renderLists.dispose();
+    const canvas=renderer.domElement;
+    clearCanvasSceneMarkers(canvas);canvas.remove();labelHost.replaceChildren();
+    if(!contextLost&&!idleIslandRenderers.has(low)&&!renderer.getContext().isContextLost()){
+      // Only a 1×1 inactive drawing buffer is needed until the next scene sizes it.
+      renderer.setSize(1,1,false);
+      parkIslandRenderer(low,renderer);
+    }else renderer.dispose();
+    // Never force synchronous loss on a context here; that can block the input
+    // event while the browser's software renderer is draining old commands.
     delete host.dataset.islandFrameMode;delete host.dataset.islandDrawCalls;delete host.dataset.islandFarmPlots;delete host.dataset.islandFarmModels;
   };
 }

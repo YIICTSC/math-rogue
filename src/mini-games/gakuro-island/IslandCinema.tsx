@@ -8,7 +8,7 @@ import IslandStick from './IslandStick';
 import {limitMoveVector,sweepFreeMovement} from './freeMovement';
 import {getConditions,type IslandState,type IslandPoint} from './engine';
 import {CivicStaffMarker,IslandCivicSeason} from './IslandCivicSeason';
-import {atProjector,CINEMA_ENTRY,CINEMA_SEATS,cinemaOpen,cinemaWalkable,featuredFilm,type CinemaResult} from './islandCinemaActions';
+import {atProjector,CINEMA_ENTRY,CINEMA_PROJECTION_BOOTH,CINEMA_SEATS,cinemaOpen,cinemaWalkable,featuredFilm,type CinemaResult} from './islandCinemaActions';
 import {CINEMA_NAME,FILMS,FILM_IDS,type Film} from './islandCinemaData';
 import './islandMuseumDinosaur.css';
 import './islandCinema.css';
@@ -19,7 +19,7 @@ const notices:Record<CinemaResult,readonly[string,string,string]>={
  replay:['もう一度上映しました。スタンプは取得済みです。','Replay complete. Stamp already earned.','もういちど みたよ。スタンプは もっているよ。'],
  order:['お話の順に並べて、もう一度上映してみよう。','Put the scenes in story order, then screen it again.','おはなしの じゅんに ならべて もういちど みよう。'],
  closed:['ただいま上映時間外です。','Screenings are closed now.','いまは じょうえい じかんの そとだよ。'],
- far:['中央の映写機まで歩こう。','Walk to the projector in the center.','まんなかの えいしゃきへ あるこう。'],
+ far:['中央の上映マークまで歩こう。','Walk to the screening mark in the center.','まんなかの じょうえい マークへ あるこう。'],
  unavailable:['上映できません。','Screening unavailable.','いまは みられないよ。'],
  stale:['島の記録が変わりました。開き直してください。','The save changed. Reopen the island.','きろくが かわったよ。しまを ひらきなおそう。'],
  'save-failed':['保存できませんでした。並びはそのままなので、もう一度試せます。','Could not save. Your edit is kept for another try.','ほぞん できなかったよ。ならびは そのまま。もういちど ためせるよ。'],
@@ -75,9 +75,13 @@ export function IslandCinema({state,lang,paused,lowQuality,sound,onScreen}:{stat
    <div className="island-dino-stage"><b>{CINEMA_NAME[lang]}</b>
     <IslandRetailRoom3d kind="cinema" owner={state} avatar={state.avatar} point={point} wear={state.wardrobe?.wear} look={state.clothesWardrobe?.wear} hair={state.salonStyle?.look} staffVisible={open} active={ready?FILM_IDS.indexOf(film):-1} progress={ready?preview+1:0} lowQuality={lowQuality} label={L('客席とスクリーンのある3D映画館','3D cinema with seats and screen','きゃくせきと スクリーンのある 3Dえいがかん')}
      fallback={<svg viewBox="0 0 350 270" role="img" aria-label={L('映画館の平面図','Cinema floor plan','えいがかんの ちず')}><rect width="350" height="270" rx="13" fill="#53436b"/><rect x="22" y="16" width="306" height="28" rx="7" fill={preview>=0?movie.tone:'#cddde3'}/>
-       <rect x="154" y="51" width="42" height="205" fill="#992e62" opacity=".65"/>
+       <rect x="109" y="51" width="132" height="205" rx="5" fill="#992e62" opacity=".65"/>
        {CINEMA_SEATS.map(({x,z})=><rect key={x+':'+z} x={x*50+5} y={z*45+4} width="40" height="33" rx="8" fill="#c46583"/>)}
-       <rect x="153" y="146" width="44" height="29" rx="4" fill={ready?'#f3c979':'#b0a5b7'}/>
+       <g aria-hidden="true" transform={'translate('+(CINEMA_PROJECTION_BOOTH.x*50+25)+' '+(CINEMA_PROJECTION_BOOTH.z*45+20)+')'}>
+        <rect x="-14" y="-10" width="28" height="21" rx="4" fill="#95769f" stroke="#302736" strokeWidth="2"/>
+        <circle cx="-6" cy="-11" r="5" fill="#edc583"/><circle cx="6" cy="-11" r="5" fill="#edc583"/>
+       </g>
+       <rect x="157" y="140" width="36" height="30" rx="6" fill={ready?'#f3c979':'#a65478'} stroke="#f3d49b" strokeWidth="2" strokeDasharray={ready?undefined:'4 2'}/>
        {open&&<CivicStaffMarker kind="cinema" tile={50}/>}
        <IslandIndoorMarker avatar={state.avatar} lang={lang} x={point.x*50+25} z={point.z*45+20}/>
      </svg>}/>
