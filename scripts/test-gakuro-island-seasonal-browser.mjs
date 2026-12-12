@@ -70,6 +70,12 @@ try{
  const read=(p=page)=>p.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state);
  const selector='[data-island-seasonal-pickup="'+kind+'"]';
  const status=(p,label)=>p.getByRole('status').filter({hasText:label}).waitFor();
+ const waitHero=p=>p.waitForFunction(()=>{
+  const c=document.querySelector('.gi-scene-canvas');if(!c||c.width<100)return false;
+  const w=c.clientWidth,h=c.clientHeight,s=Math.min(w/13,h/12),r=c.width/w;
+  const [red,green,blue]=c.getContext('2d').getImageData(Math.round(r*(w/2-s*.43)),Math.round(r*(h/2-s*.47)),1,1).data;
+  return red<92&&green<115&&blue<130; // dim portrait background; neighboring tiles are light
+ });
  async function showCollectedReward(p){
   const reward=p.locator('[data-island-scene] [data-island-reward="pick"]');
   await reward.waitFor();
@@ -82,10 +88,6 @@ try{
     visible:getComputedStyle(el.parentElement).visibility==='visible',bubble:{top:bubble.top,bottom:bubble.bottom}};
   });
   if(!twoD){const data=await read();assert(data.visible);console.log('WebGL reward',mode,data);return;}
-  // Force fallback rendering while keeping the real, legally chosen hero asset.
-  const imageUrl='/models/protagonists/magic-akari.png';
-  await p.waitForFunction(path=>performance.getEntriesByType('resource').some(e=>e.name.endsWith(path)),imageUrl);
-  await p.waitForTimeout(65);
   const wide=await read();
   console.log('2D portrait reward',beforeAppearance?'baseline':'candidate',wide);
   assert(wide.visible&&Math.abs(wide.x-wide.width/2)<=1);
@@ -97,6 +99,7 @@ try{
    assert(Math.abs(wide.y-(wide.head-6))<1.5,'Desktop callout tip is positioned 6px above the rendered protagonist');
    await p.screenshot({path:join(output,'reward-fixed-desktop.png')});
    await p.setViewportSize({width:844,height:390});
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const mobile=await read();
    console.log('2D mobile viewport reward',mobile);
    assert(Math.abs(mobile.y-(mobile.head-6))<1.5,'Responsive callout follows the protagonist after resize');
@@ -108,7 +111,7 @@ try{
  await choose(page);console.log('entered island '+mode);
  await page.locator('[data-island-scene][data-island-renderer="'+(twoD?'2d':'webgl')+'"]').waitFor();
  await page.locator('[data-island-scene][data-island-seasonal-count="'+fixture.total+'"]').waitFor();
- if(twoD)await page.locator('canvas[data-island-seasonal-2d="'+fixture.total+'"]').waitFor();
+ if(twoD){await waitHero(page);await page.locator('canvas[data-island-seasonal-2d="'+fixture.total+'"]').waitFor();}
  else await page.locator('.gi-scene-host[data-island-seasonal-drawn="'+(low?'0,'+fixture.total:fixture.total+',0')+'"]').waitFor();
  assert.equal(await energy(),20);
  assert.equal(await page.locator(selector).textContent(),item+'を拾う');
@@ -137,7 +140,7 @@ try{
  if(twoD){
   stale=await pageFor();
   await stale.clock.setFixedTime(fixture.t);await stale.goto(url,{waitUntil:'commit'});
-  await choose(stale);await stale.locator(selector).waitFor();console.log('entered second tab');
+  await choose(stale);await stale.locator(selector).waitFor();await waitHero(stale);console.log('entered second tab');
   assert.equal(await page.evaluate(()=>Boolean(navigator.locks)),true);
   await Promise.all([
    page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE',key:'e',bubbles:true}))),
