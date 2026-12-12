@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [catalogue, aisles, related]
+        case: [catalogue, aisles, related, sea]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
@@ -22,6 +22,7 @@ jobs:
             scripts
             src
             server
+            build-tools
             public/models/gakuro-island
           sparse-checkout-cone-mode: true
       - uses: pnpm/action-setup@v6
@@ -38,6 +39,11 @@ jobs:
           done
       - if: matrix.case == 'aisles'
         run: node scripts/test-gakuro-island-museum-aisles.mjs
+      - if: matrix.case == 'sea'
+        run: |
+          for s in marine-wave3 marine-wave9 marine-wave10 marine-wave11; do
+            node "scripts/test-gakuro-island-$s.mjs"
+          done
       - if: matrix.case == 'related'
         run: |
           fail=0
