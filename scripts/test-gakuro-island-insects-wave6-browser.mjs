@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {walkMuseumAisle} from './fixtures/island-museum-walk-browser.mjs';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -65,12 +66,7 @@ try{
  await hall.locator('[data-museum-exhibit='+id+'][data-placed=true]').waitFor({state:'attached'});
  const donated=await save();assert.equal(donated.insectDonations[id],true);assert.equal(donated.inventory[id],0);
  const inspect=b('展示を調べる',hall);
- // Walk from the gallery door to the rock station using small real key presses.
- for(let n=0;n<55&&!await inspect.isVisible();n++){
-  const [x,z]=(await hall.getAttribute('data-museum-position')).split(',').map(Number);
-  const k=x>1.85?'KeyA':z>5.13?'KeyW':null;if(!k)break;
-  await page.keyboard.down(k);await page.waitForTimeout(90);await page.keyboard.up(k);await page.waitForTimeout(36);
- }
+ await walkMuseumAisle(page,hall,{room:'insect',exhibit:id,stationId:'rocks-shapes',donated:[id]});
  await inspect.click({timeout:10000});
  await hall.locator('[data-museum-inspected='+id+']').waitFor();
  const model=hall.locator('[data-island-fossil-model='+id+'][data-island-fossil-renderer=ready]');
