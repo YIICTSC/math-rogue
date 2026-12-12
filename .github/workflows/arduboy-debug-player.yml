@@ -1,10 +1,11 @@
 name: Arduboy debug player checks
 on:
   push:
-    branches: ['codex/arduboy-debug-player']
+    branches: ['codex/arduboy-debug-player','codex/arduboy-complete-catalog']
     paths:
       - 'src/**'
       - 'scripts/test-arduboy-debug-player-browser.mjs'
+      - 'scripts/test-arduboy-debug-catalog.mjs'
       - '.github/workflows/arduboy-debug-player.yml'
   workflow_dispatch:
 permissions:
@@ -33,6 +34,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: node --experimental-strip-types scripts/test-arduboy-debug-catalog.mjs
       - run: pnpm run typecheck
       - run: pnpm exec playwright install --with-deps chromium
       - name: Check real debug entry, external FX data and locally saved BIN
