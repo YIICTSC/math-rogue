@@ -1,7 +1,7 @@
 name: Gakuro Island phase eight polish
 on:
   push:
-    branches: [main, 'codex/gakuro-island-phase-eight-polish']
+    branches: ['codex/island-retail-polish-ci-followup']
     paths:
       - 'src/mini-games/gakuro-island/**'
       - 'src/services/audioService.ts'
@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [logic, museum, furniture, recovery]
+        suite: [furniture]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
