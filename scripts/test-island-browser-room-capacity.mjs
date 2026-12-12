@@ -4,10 +4,11 @@ import {createServer as reservePort} from 'node:net';
 import {createRequire} from 'node:module';
 import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
-import {createServer} from 'vite';
+import {build as buildBrowser,createServer} from 'vite';
+import react from '@vitejs/plugin-react';
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-visit-local-ui-'));
 await mkdir(output,{recursive:true});
@@ -34,15 +35,49 @@ const visit=await nodeModule.exports.startIslandVisitLoopback({enabled:true,orig
 let vite,browser;
 const contexts=[];
 try{
+ const bundleDir=join(output,'compiled',String(cap)), begin=performance.now();
+ const define={'import.meta.env.DEV':'true','import.meta.env.PROD':'false',
+  'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK':JSON.stringify('1'),
+  'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK_PORT':JSON.stringify(String(visit.port)),
+  'import.meta.env.VITE_ISLAND_VISIT_COOP':JSON.stringify('0')};
+ const input='\0prebuilt-island-capacity';
+ const core=(path)=>JSON.stringify(resolve(path));
+ await buildBrowser({configFile:false,publicDir:false,logLevel:'error',define,plugins:[react(),
+  {name:'isolated-island-capacity',enforce:'pre',resolveId(id){if(id==='prebuilt-island-capacity')return input;},
+   load(id){if(id===input)return `
+    import ${core('scripts/fixtures/gakuro-island.tsx')};
+    import {createIsland,canWalk,writeIslandSave} from ${core('src/mini-games/gakuro-island/engine.ts')};
+    import {islandFieldStationWorld,islandFieldStations} from ${core('src/mini-games/gakuro-island/islandFieldStations.ts')};
+    window.seedCapacityFixture=({at,who})=>{
+      const s=createIsland({seed:'ribbon-river',mode:'real',name:'Local island',playerName:who,avatar:'high-school-warrior'},at);
+      const world=islandFieldStationWorld(s),board=islandFieldStations(world).find(x=>x.id==='board');
+      const atBoard=world.tiles.find(p=>canWalk(world,p)&&Math.abs(p.x-board.x)+Math.abs(p.z-board.z)===1);
+      if(!atBoard)throw new Error('synthetic board route unavailable');
+      s.position={x:atBoard.x,z:atBoard.z};
+      localStorage.setItem('gakuro-island-save-v1',writeIslandSave(s));
+      localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
+    };
+   `;},
+   transform(code,id){if(wire.test(id))return seatTransform(code);}}],
+   build:{outDir:bundleDir,emptyOutDir:true,copyPublicDir:false,minify:false,cssCodeSplit:false,modulePreload:false,
+    rollupOptions:{input:'prebuilt-island-capacity',output:{entryFileNames:'capacity-assets/entry.mjs',chunkFileNames:'capacity-assets/[name]-[hash].mjs',assetFileNames:'capacity-assets/[name][extname]'}}}});
+ console.log('BUNDLED local fixture ms=',Math.round(performance.now()-begin));
  vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
-  define:{'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK':JSON.stringify('1'),'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK_PORT':JSON.stringify(String(visit.port)),
-   'import.meta.env.VITE_ISLAND_VISIT_COOP':JSON.stringify('0')},
-  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
-  server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'local-capacity-qa',enforce:'pre',transform(code,id){if(wire.test(id))return seatTransform(code);}},{name:'local-island-visit-ui',configureServer(v){
-   v.middlewares.use('/island-visit-test',async(_req,res)=>{res.setHeader('Content-Type','text/html');res.end(await v.transformIndexHtml('/island-visit-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));});
+  optimizeDeps:{noDiscovery:true,include:[]},
+  server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'prebuilt-capacity-fixture',configureServer(v){
+   v.middlewares.use((req,res,next)=>{
+    const path=new URL(req.url,origin).pathname;
+    if(path==='/island-visit-test'){
+     res.setHeader('Content-Type','text/html');
+     res.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><link rel="stylesheet" href="/capacity-assets/style.css"><div id="root"></div><script type="module" src="/capacity-assets/entry.mjs"></script>');
+     return;
+    }
+    if(!/^\\/capacity-assets\\/[\\w.-]+$/.test(path))return next();
+    readFile(join(bundleDir,path.slice(1))).then(data=>{res.setHeader('Content-Type',path.endsWith('.css')?'text/css':path.endsWith('.mjs')?'text/javascript':'application/octet-stream');res.end(data);},()=>{res.statusCode=404;res.end();});
+   });
   }}]});
  await vite.listen();
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1']});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1','--renderer-process-limit=6']});
 
  async function session(config){
   const c=await browser.newContext({viewport:config.viewport??(config.touch?{width:390,height:844}:{width:1120,height:740}),hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP'});
@@ -70,18 +105,8 @@ try{
   // Real WS transport and real server reconnect/expiry clocks remain unmodified.
   await page.clock.setFixedTime(at);
   await page.goto(origin+'/island-visit-test?lang='+config.lang,{waitUntil:'domcontentloaded'});
-  await page.evaluate(async({at,who})=>{
-   const e=await import('/src/mini-games/gakuro-island/engine.ts');
-   const f=await import('/src/mini-games/gakuro-island/islandFieldStations.ts');
-   const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'Local island',playerName:who,avatar:'high-school-warrior'},at);
-   const world=f.islandFieldStationWorld(s),board=f.islandFieldStations(world).find(x=>x.id==='board');
-   const atBoard=world.tiles.find(p=>e.canWalk(world,p)&&Math.abs(p.x-board.x)+Math.abs(p.z-board.z)===1);
-   if(!atBoard)throw new Error('synthetic board route unavailable');
-   s.position={x:atBoard.x,z:atBoard.z};
-   localStorage.setItem('gakuro-island-save-v1',e.writeIslandSave(s));
-   localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
-
-  },{at,who:config.who});
+  await page.waitForFunction(()=>typeof window.seedCapacityFixture==='function');
+  await page.evaluate(data=>window.seedCapacityFixture(data),{at,who:config.who});
   const click=locator=>config.touch?locator.tap():locator.click();
   const button=(name,root=page)=>root.getByRole('button',{name});
   await click(page.locator('[data-mini-game-id=GAKURO_ISLAND]'));
@@ -173,16 +198,20 @@ try{
  console.log('CAPACITY,'+cap+',primary approved,'+(cap-1)+',second room participants,4,overflow refused,1');
  
  // Room A fails in place and recovers; room B stays viewable throughout.
+ const hostDisruption=performance.now();
  await a.page.evaluate(()=>window.endLocalVisitTransport());await a.phase('paused');
  for(const q of ga){await q.phase('paused');await hide(q);}
  for(const q of gb)await land(q,13);
  await a.click(a.button('この画面で再接続',a.panel));await a.phase('hosting');
  for(const q of ga){await q.phase('viewing');await land(q,7);}
+ const hostResumeMs=Math.round(performance.now()-hostDisruption);
  const reconnecting=ga.slice(0,Math.min(6,ga.length));
+ const guestDisruption=performance.now();
  await Promise.all(reconnecting.map(q=>q.page.evaluate(()=>window.endLocalVisitTransport())));
  for(const q of reconnecting){await q.phase('paused');await hide(q);}
  await Promise.all(reconnecting.map(q=>q.click(q.button('Reconnect in this tab',q.panel))));
  for(const q of reconnecting){await q.phase('viewing');await land(q,7);}
+ const sixResumeMs=Math.round(performance.now()-guestDisruption);
  await status(a,0,cap-1);for(const q of gb)await land(q,13);
  
  const leaving=ga.at(-1);
@@ -216,7 +245,7 @@ try{
  console.log('PASS exits, actual transport reconnects, and scoped consent at '+cap+' seats');
  const result={capacity:cap,primary:cap,second:4,maxConcurrentApprovedPlayers:cap+4,
     realChromiumContexts:clients.length+2,overflowDenied:1,guestReconnects:reconnecting.length,hostReconnects:1,
-    sameRoomConsentAndClose:true,roomIsolation:true,unchangedSaveStructures:saveFieldDifferences.length===0,saveFieldDifferences,network:'local HTTP + WS'};
+    hostResumeMs,sixResumeMs,assembledFixture:true,sameRoomConsentAndClose:true,roomIsolation:true,unchangedSaveStructures:saveFieldDifferences.length===0,saveFieldDifferences,network:'local HTTP + WS'};
  await writeFile(join(output,'island-capacity-'+cap+'.json'),JSON.stringify(result,null,2));
  console.log('RESULT '+JSON.stringify(result));
  assert.deepEqual(saveFieldDifferences,[],'ordinary save changes: only anonymous field names, never values');
