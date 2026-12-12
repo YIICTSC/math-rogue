@@ -225,8 +225,8 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
      {state!=='playing'&&<div className="arduboy-display-label" aria-hidden="true">{state==='fetching'||state==='starting'?'LOADING…':state==='error'?'CHECK FILE':'ARDUBOY READY'}</div>}
     </div>
     <div className="arduboy-controls-row" aria-label={t('ゲーム操作','Game controls')}><div className="arduboy-dpad">
-      {control('ArrowUp',t('上','Up'),'▲')}{control('ArrowLeft',t('左','Left'),'◀')}{control('ArrowDown',t('下','Down'),'▼')}{control('ArrowRight',t('右','Right'),'▶')}
-     </div><div className="arduboy-ab">{control('KeyB','B','B')}{control('KeyA','A','A')}</div></div>
+      {control('ArrowUp',t('上','Up'), '')}{control('ArrowLeft',t('左','Left'), '')}{control('ArrowDown',t('下','Down'), '')}{control('ArrowRight',t('右','Right'), '')}
+     </div><div className="arduboy-ab">{control('KeyB','B','')}{control('KeyA','A','')}</div></div>
     </div>
     </div>
     <p className="arduboy-hint" role="status">{error||(state==='playing'?(job?.isCart?t('カート画面では、→でカテゴリ、↓で作品を選び、Aで始めます。','In the cart menu, press → for a category, ↓ for a game, then A to play.'):(job?.title??'')):state==='starting'||state==='fetching'?t('読み込み中…','Loading…'):

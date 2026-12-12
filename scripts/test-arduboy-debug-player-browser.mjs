@@ -90,6 +90,9 @@ async function fitGeometry(page, label, {touch=false, active=false}={}){
   assert(within(frame),label+' contains the entire real iframe');
   assert(Math.abs(frame.width-frame.height*2)<=1&&frame.width>=180,label+' contains the actual 2:1 LCD');
   assert(bounds.controls.length===6&&bounds.controls.every(r=>within(r)&&r.width>=44&&r.height>=44),label+' contains all six usable hitboxes');
+  assert(body.width>=v.width-40&&body.height>=v.height-90,label+' fills nearly the entire safe viewport');
+  const visual=await page.locator('.arduboy-app').evaluate(root=>[...root.querySelectorAll('.arduboy-control')].map(button=>[button.textContent.trim(),button.getAttribute('aria-label')]));
+  assert(visual.every(([text,label])=>!text&&label),'All six controls have accessibility labels without lettering');
  }
 }
 try{
@@ -134,6 +137,8 @@ try{
  await actualFrame(p,'arduboy-desktop-fx-after-a.png');
  await p.locator('.arduboy-console').screenshot({path:join(output,'arduboy-simulator-desktop-game-device.png')});
  assert(desktop.requests.some(u=>/\.hex$/i.test(u))&&desktop.requests.some(u=>/-data\.bin$/i.test(u))&&desktop.requests.some(u=>/-save\.bin$/i.test(u)));
+ await p.locator('.arduboy-tools-toggle').click();
+ assert(await p.getByRole('button',{name:'Reset',exact:true}).isVisible());
  const [download]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Save .bin'}).click()]);
  const downloadPath=await download.path();
  assert(download.suggestedFilename().endsWith('.bin')&&downloadPath);
@@ -225,6 +230,14 @@ try{
  assert.deepEqual([...desktop.failures,...mobile.failures],[]);
  assert.deepEqual(errors,[]);
  assert.equal(await m.locator('main[data-arduboy-simulator]').evaluate(el=>el.scrollWidth>el.clientWidth),false);
+ await m.locator('.arduboy-catalog-toggle').tap();
+ await m.locator('.arduboy-library').waitFor();
+ await m.locator('.arduboy-catalog-toggle').tap();
+ assert(!await m.locator('.arduboy-library').isVisible());
+ await m.locator('.arduboy-tools-toggle').tap();
+ assert(await m.getByRole('button',{name:'Reset',exact:true}).isVisible());
+ await m.locator('.arduboy-tools-toggle').tap();
+ assert.equal(m.frames().find(item=>item.parentFrame()&&item.url()==='about:srcdoc'),actualChild,'Leaving case focus for tools does not reload the game');
  await m.getByRole('button',{name:'← Mini-games'}).click();
  await m.locator('.mini-game-select-grid').waitFor();
  assert.equal(await display(m).count(),0);

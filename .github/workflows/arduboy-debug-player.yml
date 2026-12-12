@@ -1,7 +1,7 @@
 name: Arduboy debug player checks
 on:
   push:
-    branches: ['codex/arduboy-debug-player']
+    branches: ['codex/arduboy-debug-player', 'codex/arduboy-device-fullscreen']
     paths:
       - 'src/**'
       - 'scripts/test-arduboy-debug-player-browser.mjs'

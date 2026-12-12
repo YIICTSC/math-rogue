@@ -304,3 +304,97 @@
  .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab {gap:1px}
  .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab .arduboy-control {width:44px;height:44px;}
 }
+
+/* One physical cross; the four invisible, labelled buttons are still the same
+   independent 44px hitboxes. The cap and markings never intercept input. */
+.arduboy-device .arduboy-console .arduboy-dpad::before {
+ inset:0;
+ background:linear-gradient(150deg,#5b5c66 0%,#35363f 33%,#24252c 78%,#191a21 100%);
+ clip-path:polygon(33.3% 0,66.7% 0,66.7% 28.85%,100% 28.85%,100% 71.15%,66.7% 71.15%,66.7% 100%,33.3% 100%,33.3% 71.15%,0 71.15%,0 28.85%,33.3% 28.85%);
+ filter:drop-shadow(0 2px 1px #171820a0);
+}
+.arduboy-device .arduboy-console .arduboy-dpad::after {
+ content:'';
+ position:absolute;
+ inset:50% auto auto 50%;
+ width:20px;height:20px;
+ transform:translate(-50%,-50%);
+ border-radius:50%;
+ background:radial-gradient(circle at 60% 65%,#32333b 35%,#25262c 77%,#777980 100%);
+ box-shadow:1px 1px 1px #aaaab542;
+ pointer-events:none;
+}
+.arduboy-device .arduboy-console .arduboy-dpad .arduboy-control {
+ background:transparent;
+ border:0;
+ border-radius:3px;
+ box-shadow:none;
+}
+.arduboy-device .arduboy-console .arduboy-dpad .arduboy-control:is([data-held],:active) {
+ background:#9b9ba82f;
+ box-shadow:inset 0 2px 5px #0808106e;
+}
+.arduboy-device .arduboy-console .arduboy-dpad .arduboy-control:focus-visible {
+ outline:2px solid #fff;
+ outline-offset:-3px;
+ z-index:1;
+}
+
+.arduboy-app[data-arduboy-playing] .arduboy-header :is(.arduboy-catalog-toggle,.arduboy-tools-toggle) {display:inline-block}
+.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) {
+ --arduboy-outer-shell:#a9aab1;
+ background:var(--arduboy-outer-shell);
+ color:#171920;
+ row-gap:4px;
+}
+/* Fill the safe area without browser-specific fullscreen permission; the
+   navigation row stays reachable and tools reveal help/reset without ROM reload. */
+.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-header {width:100%; max-width:none}
+.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-header button {color:#f2f2f5}
+.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-heading p {color:#373942}
+.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-columns {
+ width:100%;max-width:none;grid-template-columns:minmax(0,1fr);
+}
+.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-library {
+ display:none;
+ position:absolute;inset:0;width:min(100%,420px);
+ color:#e9efdd;z-index:5;
+}
+.arduboy-app[data-arduboy-playing][data-arduboy-catalog]:not([data-arduboy-tools]) .arduboy-library {display:grid;}
+.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-columns .arduboy-player {
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:minmax(0,1fr);
+ grid-template-areas:'device';
+ padding:0;gap:0;border:0;
+ background:transparent;box-shadow:none;
+}
+.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) :is(.arduboy-toolbox,.arduboy-hint,.arduboy-footer) {display:none;}
+.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-case-well {grid-area:device;}
+.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-case-well .arduboy-console {
+ --case-head:38px; --case-tail:29px;
+ width:100%;height:100%;
+ padding-inline:clamp(12px,3vw,32px);
+ box-shadow:inset 0 0 0 1px #efeff6bf,inset 0 -5px 0 #282930b8,inset 0 3px 4px #ececf38f;
+}
+.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-console .arduboy-display {
+ width:min(100%,max(90px,calc((100cqh - 176px) * 2)),720px);
+}
+.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]):not([data-arduboy-touch]) .arduboy-console {
+ grid-template-rows:minmax(0,1fr) auto;
+}
+.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]):not([data-arduboy-touch]) .arduboy-controls-row {
+ width:min(100%,600px);margin-inline:auto;
+}
+@media (min-width:440px) and (orientation:landscape){
+ .arduboy-app[data-arduboy-touch][data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-console {
+  --case-head:31px;--case-tail:20px;
+ }
+ .arduboy-app[data-arduboy-touch][data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-console .arduboy-display {
+  width:min(100%,max(62px,calc((100cqh - var(--case-head) - var(--case-tail) - 12px) * 2 + 12px)));
+ }
+}
+@media (max-height:300px) and (orientation:landscape){
+ .arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-console {
+  --case-head:26px;--case-tail:14px;
+ }
+}
