@@ -1,4 +1,4 @@
-import {decodeIslandVisitServer, normalizeIslandVisitCode, readIslandVisitPacket, type IslandVisitClient, type IslandVisitServer,type IslandVisitTreasureAction,type IslandVisitBuildAction,type IslandVisitPondAction} from './islandVisitWire';
+import {decodeIslandVisitServer, normalizeIslandVisitCode, readIslandVisitPacket, type IslandVisitClient, type IslandVisitServer,type IslandVisitTreasureAction,type IslandVisitBuildAction,type IslandVisitPondAction,type IslandVisitFarmAction} from './islandVisitWire';
 import type {IslandVisitPreview} from './islandVisitPreview';
 import type {IslandVisitPanelAdapter, IslandVisitPanelSnapshot} from './islandVisitPanelState';
 
@@ -18,11 +18,12 @@ export function islandVisitLoopbackUrl({dev,enabled,port,protocol,hostname}:{
 }
 
 /** Page-lifetime only. Credentials never enter the view snapshot, browser storage or logs. */
-export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.now,cooperativeEnabled=false,giftEnabled=false}:{
- createSocket:()=>Socket;project:()=>IslandVisitPreview|null;now?:()=>number;cooperativeEnabled?:boolean;giftEnabled?:boolean;
+export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.now,cooperativeEnabled=false,giftEnabled=false,farmEnabled=false}:{
+ createSocket:()=>Socket;project:()=>IslandVisitPreview|null;now?:()=>number;cooperativeEnabled?:boolean;giftEnabled?:boolean;farmEnabled?:boolean;
 }):IslandVisitPanelAdapter {
  let snapshot:IslandVisitPanelSnapshot=idle, socket:Socket|null=null, credentials:Session|null=null;
  let pendingGift:VisitGiftAction|null=null, giftOutcome:VisitGiftResult|'sending'|undefined, giftTimer:ReturnType<typeof setTimeout>|null=null;
+ let pendingFarmLeave:Readonly<{round:number;attempt:number}>|null=null;
  let pendingBuildLeave:Readonly<{round:number;attempt:number}>|null=null;
  let pendingPondLeave:Readonly<{round:number;attempt:number}>|null=null;
  let pendingTreasureLeave:Readonly<{round:number;attempt:number}>|null=null;
@@ -45,7 +46,7 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
  }
  function reset(phase:'idle'|'denied'|'ended'|'expired'){
   pendingGift=null;giftOutcome=undefined;stopGiftTimer();
-  credentials=null;pendingTreasureLeave=null;pendingBuildLeave=null;pendingPondLeave=null;disconnect();emit(phase==='idle'?idle:{phase});
+  credentials=null;pendingTreasureLeave=null;pendingBuildLeave=null;pendingPondLeave=null;pendingFarmLeave=null;disconnect();emit(phase==='idle'?idle:{phase});
  }
  function paused(reconnect?:'connecting'|'retry'){
   if(!credentials){reset('denied');return;}
@@ -79,6 +80,7 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
    emit(msg.role==='host'?{phase:'hosting',code:msg.code,expiresAt:msg.expiresAt,guests:Object.freeze([])}:
     {phase:'waiting',expiresAt:msg.expiresAt});
    if(giftEnabled)send({type:'gift-enable'});
+   if(farmEnabled)send({type:'farm-enable'});
    return;
   }
   if(msg.type==='closed'){reset('ended');return;}
@@ -89,9 +91,9 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
   }
   if(!credentials||credentials.expiresAt<=now())return;
   if(msg.type==='roster'&&credentials.role==='host'){
-   const retained=snapshot.phase==='hosting'&&snapshot.cooperative,treasure=snapshot.phase==='hosting'&&snapshot.treasure,building=snapshot.phase==='hosting'&&snapshot.building,pond=snapshot.phase==='hosting'&&snapshot.pond,gift=snapshot.phase==='hosting'&&snapshot.gift;
+   const retained=snapshot.phase==='hosting'&&snapshot.cooperative,treasure=snapshot.phase==='hosting'&&snapshot.treasure,building=snapshot.phase==='hosting'&&snapshot.building,pond=snapshot.phase==='hosting'&&snapshot.pond,farm=snapshot.phase==='hosting'&&snapshot.farm,gift=snapshot.phase==='hosting'&&snapshot.gift;
    emit({phase:'hosting',code:credentials.code,expiresAt:credentials.expiresAt,guests:Object.freeze(msg.guests.map(x=>Object.freeze({...x}))),
-    ...(retained?{cooperative:retained}:{}),...(treasure?{treasure}:{}),...(building?{building}:{}),...(pond?{pond}:{}),...(gift?{gift}:{})});
+    ...(retained?{cooperative:retained}:{}),...(treasure?{treasure}:{}),...(building?{building}:{}),...(pond?{pond}:{}),...(farm?{farm}:{}),...(gift?{gift}:{})});
   }else if(msg.type==='view'&&credentials.role==='guest'){
    emit({phase:'viewing',map:msg.map,expiresAt:credentials.expiresAt});
   }else if(cooperativeEnabled&&(msg.type==='coop-status'||msg.type==='coop-progress')){
@@ -159,6 +161,20 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
      }
     }
    }
+  }else if(farmEnabled&&(msg.type==='farm-status'||msg.type==='farm-offer'||msg.type==='farm-board')){
+   if(snapshot.phase==='hosting'){
+    if(msg.type==='farm-offer'||msg.type==='farm-board'&&msg.beds.some(b=>b.move!==null))return;
+    emit({...snapshot,farm:msg});
+   }else if(snapshot.phase==='viewing'){
+    emit({...snapshot,farm:msg});
+    const pending=pendingFarmLeave;
+    if(pending){
+     if(msg.type!=='farm-board'||msg.round!==pending.round)pendingFarmLeave=null;
+     else if(msg.attempt>pending.attempt){
+      pendingFarmLeave={round:msg.round,attempt:msg.attempt};send({type:'farm-leave',...pendingFarmLeave});
+     }
+    }
+   }
   }else if(msg.type==='waiting'&&credentials.role==='guest'){
    emit({phase:'waiting',expiresAt:credentials.expiresAt});
   }else if(msg.type==='paused')paused();
@@ -213,6 +229,16 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
    if(snapshot.phase!=='hosting'||!credentials||credentials.expiresAt<=now())return;
    if(snapshot.guests.some(g=>g.seat===seat))send({type,seat});
   },
+  ...(farmEnabled?{farm(action:IslandVisitFarmAction){
+   if(!credentials||credentials.expiresAt<=now())return;
+   if(action.type==='farm-start'||action.type==='farm-stop'){if(snapshot.phase==='hosting')send(action);return;}
+   if(action.type==='farm-enable'||snapshot.phase!=='viewing'||!snapshot.farm||!('round' in action)||!('round' in snapshot.farm))return;
+   const farm=snapshot.farm;
+   if(action.round!==farm.round||action.attempt!==farm.attempt)return;
+   if(action.type==='farm-join'&&farm.type==='farm-offer'&&!farm.full)send(action);
+   if(action.type==='farm-leave'&&farm.type==='farm-board'){pendingFarmLeave={round:action.round,attempt:action.attempt};send(action);}
+   if(action.type==='farm-tend'&&farm.type==='farm-board'&&farm.beds[action.bed].turn===action.turn&&farm.beds[action.bed].move===action.move)send(action);
+  }}:{}),
   ...(giftEnabled?{gift(action:VisitGiftAction|'retry'){
    if(!credentials||credentials.expiresAt<=now()||(snapshot.phase!=='hosting'&&snapshot.phase!=='viewing')||!snapshot.gift)return;
    if(action==='retry'){if(!pendingGift||giftOutcome!=='unavailable')return;}
