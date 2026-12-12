@@ -1,0 +1,56 @@
+name: Island meadow and field integration QA
+on:
+  push:
+    branches: ['codex/island-meadow-gather-integration']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: island-meadow-gather-integration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            .agents/skills/pixelcore
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          for suite in room adapter loopback composed panel cooperative-walk cooperative-loopback tls-loopback treasure build pond; do
+            node "scripts/test-gakuro-island-visit-$suite.mjs"
+          done
+          pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+      - run: QA_OUTPUT="$RUNNER_TEMP/island-local-visit/meadow-ja" node scripts/test-island-meadow-ja-proof.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-meadow-ja-actual-browser
+          path: ${{ runner.temp }}/island-local-visit/meadow-ja/*.png
+          if-no-files-found: ignore
+      - run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_COMPACT=1 QA_ISLAND_VISIT_INSECTS=1 QA_OUTPUT="$RUNNER_TEMP/island-local-visit/meadow-compact" node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - run: QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_POND=1 QA_OUTPUT="$RUNNER_TEMP/island-local-visit/pond" node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-local-visit-synthetic
+          path: ${{ runner.temp }}/island-local-visit/{meadow-compact,pond}/**/*.png
+          if-no-files-found: ignore
