@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from 'react';
 import type { LanguageMode } from '../../types';
 import { ARDUBOY_CATALOG, ARDUBOY_CART_BUILDER_URL, type ArduboyCatalogGame } from './arduboyCatalog';
+import ArduboyCatalogBrowser from './ArduboyCatalogBrowser';
 import { buildCatalogCart, getCatalogFiles, localArduboyFiles, type PlayerFile } from './arduboyFiles';
 import playerShell from './ardensFrame.html?raw';
 import './arduboySimulator.css';
@@ -16,7 +17,6 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
  const en=languageMode==='ENGLISH';
  const nativeTouch=typeof navigator!=='undefined'&&(navigator.maxTouchPoints>0||window.matchMedia('(pointer:coarse)').matches);
  const t=(ja:string,us:string)=>en?us:ja;
- const [filter,setFilter]=useState('');
  const [catalogOpen,setCatalogOpen]=useState(false);
  const [toolsOpen,setToolsOpen]=useState(false);
  const [selected,setSelected]=useState<ArduboyCatalogGame>(()=>ARDUBOY_CATALOG[0]);
@@ -37,8 +37,6 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
   pressed.current.clear();setHeld([]);
  }
  const [held,setHeld]=useState<readonly KeyCode[]>([]);
- const query=filter.trim().toLowerCase();
- const games=ARDUBOY_CATALOG.filter(g=>!query||g.title.toLowerCase().includes(query)||g.developer?.toLowerCase().includes(query)||g.isFx&&query==='fx');
  const releaseAll=()=>{
   channel.current?.postMessage({type:'release'});
   clearPads();
@@ -180,7 +178,7 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
   :message==='download'?t('フラッシュカートを保存しました。「ファイルを開く」で読み込めます。','Flashcart saved. Choose Open files to load it again.'):'';
  return <main className="arduboy-app" ref={shell} data-arduboy-simulator data-arduboy-touch={nativeTouch||undefined} data-arduboy-catalog={catalogOpen||undefined} data-arduboy-playing={Boolean(job)&&state==='playing'||undefined} data-arduboy-tools={toolsOpen||undefined} onKeyDown={e=>{
    if(e.key==='Escape'&&catalogOpen){setCatalogOpen(false);return;}
-   if(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement||e.metaKey||e.ctrlKey||e.altKey)return;
+   if(e.target instanceof Element&&e.target.closest('#arduboy-catalog')||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement||e.metaKey||e.ctrlKey||e.altKey)return;
    const code=alias(e.code) as KeyCode;
    if(state==='playing'&&KEY_CODES.has(code)){e.preventDefault();if(!e.repeat)sendKey(code,true);}
   }} onKeyUp={e=>{
@@ -193,23 +191,13 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
    {job&&state==='playing'&&<button type="button" className="arduboy-tools-toggle" aria-expanded={toolsOpen} aria-controls="arduboy-tools" onClick={()=>setToolsOpen(p=>!p)}>{t('操作','Tools')}</button>}
   </header>
   <div className="arduboy-columns">
-   <aside id="arduboy-catalog" className="arduboy-library" aria-label={t('カートの先頭列','First cart column')}>
-    <div className="arduboy-panel-head"><div><div className="arduboy-kicker">CART 01 / ARDUBOY + FX</div>
-     <h2>{t('先頭列のゲーム','Games in the first column')} <span>{ARDUBOY_CATALOG.length}</span></h2></div></div>
-    <input className="arduboy-search" type="search" placeholder={t('作品名・作者で検索（FXも可）','Search titles, developers or FX')} aria-label={t('ゲームを検索','Search games')} value={filter} onChange={e=>setFilter(e.target.value)}/>
-    <ol className="arduboy-list" aria-label={t('ゲーム一覧','Game list')}>
-     {games.map(g=><li key={g.id}><button type="button" className="arduboy-game" data-arduboy-game={g.id} aria-pressed={selected.id===g.id} onClick={()=>{setSelected(g);setCatalogOpen(false);setToolsOpen(true);}}>
-      <span><strong>{g.title}</strong>{g.developer&&<small>{g.developer}</small>}</span><b>{g.isFx?'FX':'•'}</b>
-     </button></li>)}
-     {!games.length&&<li className="arduboy-empty">{t('該当するゲームはありません。','No matching games.')}</li>}
-    </ol>
-    <a href={ARDUBOY_CART_BUILDER_URL} target="_blank" rel="noreferrer noopener">Cart Builder ↗</a>
-   </aside>
+   <ArduboyCatalogBrowser open={catalogOpen} selectedId={selected.id} t={t}
+    onSelect={game=>{setSelected(game);setCatalogOpen(false);setToolsOpen(true);}}/>
    <section className="arduboy-player arduboy-device" aria-label={t('シミュレータ本体','Simulator')}>
     <div id="arduboy-tools" className="arduboy-toolbox">
     <div className="arduboy-panel-head"><div><div className="arduboy-kicker">{selected.isFx?'ARDUBOY FX':'ARDUBOY'} / {t('選択中','SELECTED')}</div>
       <h2>{selected.title}</h2></div>
-     {selected.sourceUrl&&<a href={selected.sourceUrl} target="_blank" rel="noreferrer noopener">{t('作品の出典 ↗','Source ↗')}</a>}
+     <a href={selected.sourceUrl??selected.websiteUrl??ARDUBOY_CART_BUILDER_URL} target="_blank" rel="noreferrer noopener">{t('作品の出典 ↗','Source ↗')}</a>
     </div>
     <div className="arduboy-actions">
      <button className="arduboy-primary" type="button" disabled={busy} onClick={()=>void runGame(selected)}>{t('▶ 遊ぶ','▶ Play')}</button>
