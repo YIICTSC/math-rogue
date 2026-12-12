@@ -243,6 +243,15 @@ try{
   assert.equal(await m.locator('[data-arduboy-key][data-held]').count(),0,code+' is not stuck');
   console.log('Real touch reaches isolated engine',code,Math.round(actual[1][3]-actual[0][3]),actual);
  }
+ const centerX=box=>box.x+box.width/2;
+ async function portraitControls(width){
+  const [left,up,a,b]=await Promise.all(['ArrowLeft','ArrowUp','KeyA','KeyB'].map(code=>ctrl(code).boundingBox()));
+  assert(left&&up&&a&&b,width+'px has visible portrait buttons');
+  assert(up.width>=(width===390?48:44)&&up.height>=(width===390?48:44),'Enlarged portrait directional keys keep at least 44px at width 320');
+  assert(centerX(left)>(width===390?44:42),width+'px D-pad moves toward center');
+  assert(centerX(a)<(width===390?341:274)&&centerX(b)<(width===390?284:217),width+'px A/B move inward');
+  console.log('Portrait key adjustments',width,JSON.stringify({dpad:[up.width,up.height],x:[centerX(left),centerX(b),centerX(a)]}));
+ }
  const image=async file=>actualFrame(m,file);
  const boot=await image('arduboy-phone-cart-boot.png');
  await touchKey('ArrowRight');
@@ -256,6 +265,7 @@ try{
  const game=await image('arduboy-phone-title-game.png');
  assert(!card.equals(game),'A launches the real FX ROM');
  await fitGeometry(m,'390×844 playing',{touch:true,active:true});
+ await portraitControls(390);
  await m.screenshot({path:join(output,'arduboy-orientation-390x844.png')});
  const normalizedLcd=async()=>sharp(await display(m).screenshot()).resize(128,64,{kernel:'nearest'}).grayscale().threshold(120).raw().toBuffer();
  await touchKey('KeyA',{held:40});
@@ -265,8 +275,15 @@ try{
   await m.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   await fitGeometry(m,width+'×'+height+' playing',{touch:true,active:true});
   const [lcd,up,a]=await Promise.all([display(m).boundingBox(),ctrl('ArrowUp').boundingBox(),ctrl('KeyA').boundingBox()]);assert(lcd&&up&&a);
-  if(width>height)assert(up.x+up.width<lcd.x&&lcd.x+lcd.width<a.x,'Landscape has LCD between controls');
-  else assert(lcd.y+lcd.height<=up.y&&lcd.y+lcd.height<=a.y,'Portrait has controls below LCD');
+  if(width>height){
+   assert(up.x+up.width<lcd.x&&lcd.x+lcd.width<a.x,'Landscape has LCD between controls');
+   assert.equal(up.width,44,'Portrait style does not enlarge landscape directional keys');
+  }else{
+   assert(lcd.y+lcd.height<=up.y&&lcd.y+lcd.height<=a.y,'Portrait has controls below LCD');
+   await portraitControls(320);
+   await touchKey('ArrowLeft',{held:45});
+   await touchKey('KeyB',{held:45});
+  }
   await m.screenshot({path:join(output,'arduboy-orientation-'+width+'x'+height+'.png')});
  }
  assert.equal(m.frames().find(item=>item.parentFrame()&&item.url()==='about:srcdoc'),actualChild,'Same emulator and ROM through rotations');
