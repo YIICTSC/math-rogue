@@ -1,0 +1,64 @@
+name: Island field reward browser proof
+on:
+  push:
+    branches: ['codex/island-field-reward-anchor']
+    paths:
+      - 'src/mini-games/gakuro-island/IslandScene.tsx'
+      - 'src/mini-games/gakuro-island/islandScene.css'
+      - 'scripts/test-gakuro-island-seasonal-browser.mjs'
+      - '.github/workflows/island-field-reward-anchor.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [baseline, 2d, normal, low]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-reward-qa
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/models/gakuro-island/winter-night
+            public/models/protagonists
+            public/fonts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.mode == '2d'
+        run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Real mini-game entry and pickup in the chosen rendering mode
+        shell: bash
+        env:
+          ISLAND_SEASONAL_MODE: ${{ matrix.mode }}
+        run: |
+          if [ "$ISLAND_SEASONAL_MODE" = baseline ]; then
+            for file in IslandScene.tsx islandScene.css; do
+              path=src/mini-games/gakuro-island/$file
+              git show 0ce5902afd11464df19328c98f7b34c98eea9683:"$path" > "$path"
+            done
+            export ISLAND_REWARD_BASELINE=1 ISLAND_SEASONAL_MODE=2d
+          fi
+          node scripts/test-gakuro-island-seasonal-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-field-reward-${{ matrix.mode }}
+          path: /tmp/island-reward-qa/*.png
+          if-no-files-found: ignore

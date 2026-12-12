@@ -7,6 +7,7 @@ import {createServer} from 'vite';
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'gakuro-seasonal-browser-'));
 const mode=process.env.ISLAND_SEASONAL_MODE||'normal', twoD=mode==='2d', low=mode==='low';
+const beforeAppearance=process.env.ISLAND_REWARD_BASELINE==='1';
 await mkdir(output,{recursive:true});
 let vite,browser;
 try{
@@ -20,7 +21,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1',...twoD?['--disable-webgl']:[]]});
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  const star=twoD||mode==='normal-night',kind=star?'star-fragment':'snowflake',item=star?'星のかけら':'雪の結晶';
- const context=await browser.newContext({viewport:twoD?{width:844,height:390}:{width:390,height:844},hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
+ const context=await browser.newContext({viewport:twoD?{width:1440,height:1120}:{width:390,height:844},reducedMotion:'reduce',hasTouch:true,locale:'ja-JP',timezoneId:'Asia/Tokyo'});
  await context.route('**/*',r=>r.request().url().startsWith(url.split('/island-test')[0])?r.continue():r.abort());
  const errors=[],assetResponses=[];
  async function pageFor(){
@@ -31,7 +32,7 @@ try{
  }
  let page=await pageFor();
  await page.goto(url);
- const fixture=await page.evaluate(async({kind,low})=>{
+ const fixture=await page.evaluate(async({kind,low,twoD})=>{
   const e=await import('/src/mini-games/gakuro-island/engine.ts');
   const s=await import('/src/mini-games/gakuro-island/islandSeasonalPickups.ts');
   // Supply genuine winter clock/weather cells and normal saved coordinates; no RNG mocking.
@@ -46,14 +47,14 @@ try{
     if(!e.canStepIslandSurface(state,foot,point)||!e.canWalk(e.getIsland(seed),foot))continue;
     const opposite={x:foot.x+dx,z:foot.z+dz};
     if(!e.canStepIslandSurface(state,opposite,foot)||s.nearbyIslandSeasonalPickup({...state,position:opposite}))continue;
-    const raw=e.writeIslandSave({...state,position:foot});
+    const raw=e.writeIslandSave({...state,position:foot,...(twoD?{avatar:'magic-akari'}:{})});
     localStorage.setItem(e.ISLAND_SAVE_KEY,raw);
     localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
     return {point,foot,opposite,key,outward:({ArrowLeft:'ArrowRight',ArrowRight:'ArrowLeft',ArrowUp:'ArrowDown',ArrowDown:'ArrowUp'})[key],t,total:picks.length,raw};
    }
   }
   return null;
- },{kind,low});
+ },{kind,low,twoD});
  assert(fixture);
  await page.clock.setFixedTime(fixture.t);await page.reload();
  const choose=async(p)=>{
@@ -69,6 +70,41 @@ try{
  const read=(p=page)=>p.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state);
  const selector='[data-island-seasonal-pickup="'+kind+'"]';
  const status=(p,label)=>p.getByRole('status').filter({hasText:label}).waitFor();
+ async function showCollectedReward(p){
+  const reward=p.locator('[data-island-scene] [data-island-reward="pick"]');
+  await reward.waitFor();
+  assert.match(await reward.textContent(),new RegExp(item+'\\s*\\+1'));
+  const read=async()=>reward.evaluate(el=>{
+   const scene=el.closest('.gi-scene'),canvas=scene.querySelector('.gi-scene-canvas');
+   const root=scene.getBoundingClientRect(),anchor=el.parentElement.getBoundingClientRect(),bubble=el.getBoundingClientRect();
+   const scale=canvas?Math.max(10,Math.min(canvas.clientWidth/13,canvas.clientHeight/12)):0;
+   return {width:root.width,height:root.height,scale,x:anchor.left-root.left,y:anchor.top-root.top,head:root.height/2-.59*scale,
+    visible:getComputedStyle(el.parentElement).visibility==='visible',bubble:{top:bubble.top,bottom:bubble.bottom}};
+  });
+  if(!twoD){const data=await read();assert(data.visible);console.log('WebGL reward',mode,data);return;}
+  // Force fallback rendering while keeping the real, legally chosen hero asset.
+  const imageUrl='/models/protagonists/magic-akari.png';
+  await p.waitForFunction(path=>performance.getEntriesByType('resource').some(e=>e.name.endsWith(path)),imageUrl);
+  await p.waitForTimeout(65);
+  const wide=await read();
+  console.log('2D portrait reward',beforeAppearance?'baseline':'candidate',wide);
+  assert(wide.visible&&Math.abs(wide.x-wide.width/2)<=1);
+  if(beforeAppearance){
+   assert(Math.abs(wide.y-(wide.height/2-42))<1,'The old fallback uses a fixed screen offset');
+   assert(wide.y>=wide.head-1,'Large portrait overlap is visible in the old version');
+   await p.screenshot({path:join(output,'reward-baseline-desktop.png')});
+  }else{
+   assert(Math.abs(wide.y-(wide.head-6))<1.5,'Desktop callout tip is positioned 6px above the rendered protagonist');
+   await p.screenshot({path:join(output,'reward-fixed-desktop.png')});
+   await p.setViewportSize({width:844,height:390});
+   const mobile=await read();
+   console.log('2D mobile viewport reward',mobile);
+   assert(Math.abs(mobile.y-(mobile.head-6))<1.5,'Responsive callout follows the protagonist after resize');
+   assert(wide.y!==mobile.y&&wide.scale!==mobile.scale);
+   await p.screenshot({path:join(output,'reward-fixed-mobile.png')});
+  }
+ }
+
  await choose(page);console.log('entered island '+mode);
  await page.locator('[data-island-scene][data-island-renderer="'+(twoD?'2d':'webgl')+'"]').waitFor();
  await page.locator('[data-island-scene][data-island-seasonal-count="'+fixture.total+'"]').waitFor();
@@ -115,7 +151,7 @@ try{
   assert.equal((await read()).inventory[kind],1);
   assert.deepEqual((await read()).seasonalPickups.collected,[fixture.point.x+','+fixture.point.z]);
   await winner.locator('[data-island-seasonal-count="'+(fixture.total-1)+'"]').waitFor();
-  await winner.screenshot({path:join(output,'seasonal-'+mode+'-collected.png')});
+  await showCollectedReward(winner);
   await loser.locator(selector).dispatchEvent('click');await status(loser,'拾っていません。');
   await loser.waitForTimeout(3800);
   assert.equal((await read(loser)).energy,19);assert.equal((await read(loser)).inventory[kind],1);
@@ -127,6 +163,7 @@ try{
   assert.equal(await energy(),19);assert.equal((await read()).inventory[kind],1);
   assert.deepEqual((await read()).seasonalPickups.collected,[fixture.point.x+','+fixture.point.z]);
   await page.locator('[data-island-seasonal-count="'+(fixture.total-1)+'"]').waitFor();
+  await showCollectedReward(page);
   await page.screenshot({path:join(output,'seasonal-'+mode+'-collected.png')});
  }
  console.log('verified collected '+mode);
