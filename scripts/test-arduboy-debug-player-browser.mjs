@@ -213,6 +213,25 @@ try{
  }
  assert(rightWorks&&actionWorks,'touch controls must enter the one-title cart and launch its game');
  await m.locator('.arduboy-console').screenshot({path:join(output,'arduboy-simulator-phone-device.png')});
+ // A second, ordinary short touch while the actual game (not the cart menu) is running.
+ const shortBeforeLcd=await mobileLcd('arduboy-phone-quick-before.png');
+ const target=display(m); await target.scrollIntoViewIfNeeded();
+ const shortBox=await target.boundingBox(); assert(shortBox);
+ const sw=Math.min(shortBox.width,shortBox.height*2), sh=sw/2;
+ const sx=shortBox.x+(shortBox.width-sw)/2+sw*.640625;
+ const sy=shortBox.y+Math.min(shortBox.height/2,shortBox.height-sh)+sh*.59375;
+ const shortStart=await actualChild.evaluate(()=>window.__ardQaTouch.length);
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1,radiusX:2,radiusY:2}]});
+ await m.waitForTimeout(175);
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ const shortEvents=await actualChild.evaluate(n=>window.__ardQaTouch.slice(n),shortStart);
+ const shortPress=shortEvents.find(e=>e.type==='touchstart'&&e.trusted&&e.target==='CANVAS');
+ const shortRelease=shortEvents.find(e=>e.type==='touchend'&&e.trusted&&e.target==='CANVAS');
+ assert(shortPress&&shortRelease,'A normal tap reaches the sandboxed in-game canvas');
+ await m.waitForTimeout(550);
+ const shortAfterLcd=await mobileLcd('arduboy-phone-quick-after.png');
+ console.log('In-game ordinary A touch:',{heldMs:Math.round(shortRelease.at-shortPress.at),lcdChanged:!shortBeforeLcd.equals(shortAfterLcd)});
+
  await m.setViewportSize({width:568,height:320});
  const portable=m.locator('.arduboy-console');await portable.scrollIntoViewIfNeeded();
  const box=await portable.boundingBox();assert(box&&box.width<=568&&box.height<=320&&box.y>=0&&box.y+box.height<=321,'Entire enclosure fits within a scrolled landscape viewport');
