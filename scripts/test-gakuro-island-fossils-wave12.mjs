@@ -17,9 +17,9 @@ assert.equal(Object.keys(e.FOSSIL_WAVE12_OBSERVATIONS).length,6);
 const stands=e.MUSEUM_ROOM_STATIONS.fossil;
 const positions=[
  [1,2],[3,2],[5,2],[7,2],[4,4],[.95,3.65],[7.05,3.65],[.95,5.15],[2.55,5.15],[5.45,5.15],[7.05,5.15],
- [1.8,6.22],[6.2,6.22],[1.6,1.1],[4,1.1],[6,1.5],[2.4,3.1],[5.2,3.1],[4,2.7],[3.06,6.4],[4.94,6.4],[4.7,5.6],[7.2,2.85],
+ [1.8,6.22],[6.2,6.22],[1.6,1.1],[4,1.1],[6,1.5],[2.4,3.1],[5.2,3.1],[4,2.7],[3.06,6.4],[4.94,6.4],[.75,2.82],[7.2,2.85],
 ];
-assert.deepEqual(stands.map(s=>[s.x,s.z]),positions,'none of the original 23 stand coordinates change');
+assert.deepEqual(stands.map(s=>[s.x,s.z]),positions,'22 original positions and the entrance-clearing west shelf coordinate are kept');
 assert.deepEqual(new Set(stands.flatMap(s=>s.ids)),new Set(e.FOSSIL_IDS));
 assert.equal(stands.flatMap(s=>s.ids).length,e.FOSSIL_IDS.length,'every specimen appears exactly once');
 const first=t=>t.ids.slice(0,3);
@@ -50,7 +50,7 @@ for(let ix=6;ix<9;ix++){
  assert(p.y>top&&p.y+.174<.64,'model stays low on the third tier');
 }
 
-// Every geometry coordinate/tag remains the old collision layout; explicitly
+// The single moved side shelf must not affect the old gastropod approach; explicitly
 // walk the previous gastropod corridor with each real step validity check.
 let walker=e.MUSEUM_ENTRY;
 const step=(dx,dz,n)=>{for(let i=0;i<n;i++){

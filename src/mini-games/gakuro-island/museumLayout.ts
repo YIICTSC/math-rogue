@@ -32,7 +32,7 @@ export const MUSEUM_FOSSIL_TRAYS=[
  {id:'fossil-imprint-tray',x:4.94,z:6.4,label:['地層に残る形の標本棚','Shapes preserved in rock','ちそうに のこる かたちの ひょうほんだな'],
   ids:['fossil-radiodont','fossil-cone-imprint','fossil-burrow-cast','fossil-maple-samara','fossil-beetle-elytra','fossil-arthropod-trackway','fossil-cooksonia','fossil-turtle-shell-seam','fossil-pterosaur-wing-digit']},
  // The side-wall shelf leaves the entrance approach open on both sides of the centerline.
- {id:'fossil-strata-stories-tray',x:.62,z:2.8,label:['地層の記録','Stories preserved in strata','ちそうの きろく'],
+ {id:'fossil-strata-stories-tray',x:.75,z:2.82,label:['地層の記録','Stories preserved in strata','ちそうの きろく'],
   ids:['fossil-stromatolite','fossil-scale-tree-bark','fossil-coprolite','fossil-horsetail-node','fossil-ant-amber','fossil-osteoderm','fossil-chiton-valves','fossil-horseshoe-crab','fossil-leaf-mine']},
  {id:'fossil-minute-shapes-tray',x:7.2,z:2.85,label:['小さな形と羽毛','Tiny shapes and feathers','ちいさな かたちと うもう'],
   ids:['fossil-conodont','fossil-blastoid','fossil-feather-imprint','fossil-brittle-star','fossil-fish-otolith','fossil-foraminifer','fossil-edrioasteroid','fossil-scolecodont','fossil-charophyte-gyrogonite']},
