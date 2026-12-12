@@ -1,3 +1,4 @@
+import { BELL_CORE, LAST_STAGE, bellColumns } from './lastBell';
 import {
   bakeOcclusion, bakeScene, formBevel, hexToLinear, keyLight, makeStyle, paintSurface, patternOf, shapePoly,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
@@ -190,6 +191,7 @@ export function drawClassroom(r,game,viewWidth,motion){
     r.batch.style(bright).rect(x-5,y-43,10,13,dusk&&!complete?wood[5]:glass[3]);
     r.addLight({x,y:y-34,color:dusk&&!complete?honeyLight:tideLight,intensity:.73,radius:75,kind:'point'});
   }
+  if(game.lastBell){drawLastBell(r,game.lastBell,tick,motion);return;}
   const {x,y}=CLASSROOM_NOTEBOOK;
   if(visible(x)){
     const b=r.batch.style(device);
@@ -197,4 +199,73 @@ export function drawClassroom(r,game,viewWidth,motion){
     b.tri(x-12,y-27,x,y-24,x,y-17,wood[6]);b.tri(x,y-24,x+12,y-27,x,y-17,wood[5]);
     if(!complete)fx.star(x+13,y-29,7,wood[6],.84,1);
   }
+}
+
+// Notebook leaves unfold around a stopped watch. The pendulum is fixed to
+// the vulnerable crystal, while the clock and each row of paper move freely.
+function drawLastBell(r,bell,tick,motion){
+  const {x,y:core}=BELL_CORE, floor=room.floor;
+  const fx=r.fx.style({blend:'add',lit:false,z:.33});
+  const time=motion?tick/60:0;
+  if(bell.mode==='cleared'){
+    for(let i=0;i<42;i++){
+      const a=i*2.4,age=86-bell.time;
+      fx.star(x+Math.cos(a)*age*1.9,core-age*(1.6+Math.sin(a)),i%4+1,wood[6],bell.time/86,1);
+    }
+    fx.ring(x,core,4+(86-bell.time)*2,2,glass[3],bell.time/100);
+    return;
+  }
+  const open=bell.mode==='open',live=bell.mode==='pulse';
+  const hue=bell.phase===1?0x74edff:0xffc560;
+  const y=core-85+Math.round(Math.sin(time*2)*3);
+  const b=r.batch.style(device);
+  for(const side of [-1,1]){
+    for(let i=0;i<10;i++){
+      const dx=side*(118-i*6),lift=44-i*9+Math.sin(time*3-i*.26)*11;
+      const u=x+side*22,v=y+i*2-9;
+      b.tri(u,v,x+dx,y-lift,x+dx-side*19,y-lift+22,stone[1]);
+      b.tri(u,v,x+dx,y-lift,x+dx-side*20,y-lift+18,i%2?wood[6]:clothColors[3]);
+      b.line(u,v,x+dx-side*8,y-lift+8,1,wood[3]);
+    }
+    for(let i=0;i<6;i++){
+      const q=(tick+i*41)%194;
+      if(motion)fx.rect(x+side*(47+i*18+Math.sin(q*.04)*9),floor-q,2,4,wood[6],.56);
+    }
+  }
+  const brass=r.batch.style(device);
+  for(let i=0;i<32;i++){
+    const a=i*Math.PI/16,c=a+Math.PI/16;
+    for(const [radius,color] of [[42,wood[1]],[39,wood[4]],[35,sky[1]],[31,sky[3]]]){
+      brass.tri(x,y,x+Math.cos(a)*radius,y+Math.sin(a)*radius,x+Math.cos(c)*radius,y+Math.sin(c)*radius,color);
+    }
+  }
+  fx.ring(x,y,49,1,wood[5],.66);
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    brass.line(x+Math.cos(a)*26,y+Math.sin(a)*26,x+Math.cos(a)*32,y+Math.sin(a)*32,2,wood[6]);
+    if(i%3===0)fx.star(x+Math.cos(a)*49,y+Math.sin(a)*49,5,wood[6],.95,1);
+  }
+  const a=-Math.PI/2+(8-bell.hp)*Math.PI/4;
+  brass.line(x,y,x+Math.cos(a)*24,y+Math.sin(a)*24,3,wood[5]);
+  brass.line(x,y,x,y+16,3,wood[6]);
+  brass.line(x,y+42,x,core-14,3,wood[4]);
+  for(const side of [-1,1]){
+    brass.tri(x,core-19,x+side*14,core,x,core+19,side===1?wood[6]:stone[2]);
+    brass.tri(x,core-15,x+side*11,core,x,core+15,side===1?hue:sky[2]);
+  }
+  fx.star(x,core,bell.hit?13:6,hue,.95,1);
+  fx.ring(x,core,open?21:26,open?1:4,open?hue:0xed7290,.85);
+  r.addLight({x,y:core,color:bell.phase===1?tideLight:honeyLight,intensity:open?1.14:.5,radius:82,kind:'point'});
+  if(open)return;
+  const color=live?0xffe5a3:0xff705a;
+  const stripe=(u,v,w,h)=>{
+    fx.rect(u,v,w,h,color,live?.87:.18);
+    for(let i=0;i<2;i++){
+      if(w>h)fx.rect(u,v+i*(h-2),w,2,color,.95);
+      else fx.rect(u+i*(w-2),v,2,h,color,.95);
+    }
+  };
+  if(bell.wave==='ground')stripe(LAST_STAGE[0]-12,floor-19,LAST_STAGE[1]-LAST_STAGE[0]+24,19);
+  else for(const at of bellColumns(bell))stripe(at-17,0,34,floor);
+  if(!live)fx.ring(x,y,6+bell.time*.33,2,color,.9);
 }

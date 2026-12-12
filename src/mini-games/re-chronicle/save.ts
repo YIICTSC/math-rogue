@@ -46,6 +46,7 @@ export type ChronicleProgress = {
   gateWardenDefeated: boolean;
   endEcho: boolean;
   classroomMemory: boolean;
+  daybreak: boolean;
   visited: RoomId[];
   discovered: RouteId[];
 };
@@ -55,7 +56,7 @@ export const newChronicleProgress = (): ChronicleProgress => ({
   akariJoined: false, hero: 'ronin', relays: 0, rootDefeated: false,
   prismDefeated: false, treeMemory: false, wallKick: false, archiveMemory: false, canopySeed: false,
   lanternDefeated: false, phaseDash: false, tideBreath: false, reefDefeated: false, bellDefeated: false,
-  forgeValves:0, kilnDefeated:false, forgeWardenDefeated:false, frostStep:false, starChart:false, gravitySeal:false, balanceLens:false, boundaryMirrors:0, boundaryMark:false, gateWardenDefeated:false, endEcho:false, classroomMemory:false, visited: ['hall'], discovered: [],
+  forgeValves:0, kilnDefeated:false, forgeWardenDefeated:false, frostStep:false, starChart:false, gravitySeal:false, balanceLens:false, boundaryMirrors:0, boundaryMark:false, gateWardenDefeated:false, endEcho:false, classroomMemory:false, daybreak:false, visited: ['hall'], discovered: [],
 });
 
 function validMask(value: unknown, count: number): value is number {
@@ -79,7 +80,7 @@ export function readChronicleSave(): ChronicleProgress | null {
     const raw = localStorage.getItem(CHRONICLE_SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
-    if (!Number.isInteger(save?.version) || save.version<1 || save.version>15 || !ROOM_IDS.includes(save.room)) return null;
+    if (!Number.isInteger(save?.version) || save.version<1 || save.version>16 || !ROOM_IDS.includes(save.room)) return null;
     if (['cleared', 'leap', 'recovered', 'studied'].some(flag => typeof save[flag] !== 'boolean')) return null;
     const { room, cleared, leap, recovered, studied } = save;
     if ((recovered && !leap) || (leap && !cleared) || (room === 'basement' && !leap)) return null;
@@ -195,14 +196,16 @@ export function readChronicleSave(): ChronicleProgress | null {
     const sawClassroom=visited.includes('rememberedClassroom');
     if(typeof classroomMemory!=='boolean'||(sawClassroom&&!endEcho)||(classroomMemory&&!sawClassroom))return null;
     if(discovered.includes('schoolReturn')&&!classroomMemory)return null;
+    const daybreak=save.version>=16?save.daybreak:false;
+    if(typeof daybreak!=='boolean'||(daybreak&&(!classroomMemory||!discovered.includes('schoolReturn'))))return null;
     return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
-      reefDefeated, bellDefeated, forgeValves, kilnDefeated, forgeWardenDefeated, frostStep, starChart, gravitySeal, balanceLens, boundaryMirrors, boundaryMark, gateWardenDefeated, endEcho, classroomMemory };
+      reefDefeated, bellDefeated, forgeValves, kilnDefeated, forgeWardenDefeated, frostStep, starChart, gravitySeal, balanceLens, boundaryMirrors, boundaryMark, gateWardenDefeated, endEcho, classroomMemory, daybreak };
   } catch { return null; }
 }
 
 export function writeChronicleSave(progress: ChronicleProgress): boolean {
   try {
-    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 15 }));
+    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 16 }));
     return true;
   } catch { return false; }
 }

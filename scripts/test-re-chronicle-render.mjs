@@ -32,7 +32,8 @@ try {
     ]);
     const canvas = document.querySelector('canvas');
     const start = performance.now();
-    const gallery = openSchool(canvas, null, false);
+    const {loadHeroSprites} = await import(folder + 'renderHeroes.js');
+    const gallery = openSchool(canvas, null, false, await loadHeroSprites());
     const library=room==='library',city=room==='elcion',tower=room==='clocktower',temple=room==='temple',vault=room==='tidalVault';
     const furnace=room==='furnace',kiln=room==='kiln',warden=room==='furnaceWarden',frost=room==='permafrost';
     const ridge=room==='frostSpire', observatory=room==='observatory';
@@ -257,7 +258,19 @@ try {
         gallery.draw(scene);
         const restored=gallery.captureFrame('final');
         images.push({name:'restored',data:restored});
-        bossRendered=ruin!==images[0].data&&restored!==east;
+        const {wakeBell}=await import(folder+'lastBell.ts');
+        scene.camera=900;
+        scene.player.x=1260;
+        scene.player.y=392;
+        scene.lastBell=wakeBell();
+        gallery.draw(scene);
+        const warning=gallery.captureFrame('final');
+        images.push({name:'last-bell',data:warning});
+        Object.assign(scene.lastBell,{phase:2,mode:'pulse',target:1250,wave:'ink',hp:4});
+        gallery.draw(scene);
+        const pulse=gallery.captureFrame('final');
+        images.push({name:'last-bell-ink',data:pulse});
+        bossRendered=ruin!==images[0].data&&restored!==east&&warning!==pulse;
       }
       return { images, renderedMs, bossRendered };
     } finally {

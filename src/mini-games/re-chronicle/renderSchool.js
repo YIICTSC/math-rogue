@@ -1,8 +1,9 @@
-// PixelCore renders the playfield, including geometry, normals, lighting and actors.
+// PixelCore renders the environment, enemies, contact shadows and local lights.
 import {
-  bakeScene, buildPalette, createBiped, createRenderer, formBevel, hexToLinear,
-  loopBlink, makeStyle, paintSurface, patternOf, rampFrom, registerPalette, shapeRect,
+  bakeScene, buildPalette, createRenderer, formBevel, hexToLinear,
+  makeStyle, paintSurface, patternOf, rampFrom, registerPalette, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
+import { heroLayer } from './renderHeroes';
 import { VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
 import { AKARI_MEETING, CANOPY_SEED, LIBRARY_ARCHIVE, PHASE_MEMORY, ROOMS, TIDE_MEMORY, WALL_KICK_MEMORY, canUsePassage } from './world';
 import { basementRamps, buildBasement, drawBasement } from './renderBasement';
@@ -41,7 +42,7 @@ const paletteNames={
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
-const sharedRamps=[stone,moss,bronze,ether,skin,coat,hair,trousers,redHair,starCoat,starBoots,sparks];
+const sharedRamps=[stone,moss,bronze,ether,skin,coat,hair,trousers,redHair,starCoat,starBoots,sparks,[0x263776,0x396bcb,0x669ae5,0xfff3db,0xe33948,0xff5148,0xffc458]];
 const regionRamps={school:[twilight],basement:basementRamps,deep:deepRamps,library:libraryRamps,elcion:elcionRamps,
   clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps,boundary:boundaryRamps,twin:twinRamps,classroom:classroomRamps};
 for(const [region,ramps] of Object.entries(regionRamps)){
@@ -357,82 +358,6 @@ function drawGuardian(r, enemy, t){
   for(let i=0;i<enemy.hp;i++)b.style(eyeStyle).rect(x-15+i*8,top-25,5,2,0xffbf85);
 }
 
-const swordHands=[12,20,3,15], restHands=[NaN,NaN,NaN,NaN];
-function drawActor(r, hero, p, t, motion){
-  const x=Math.round(p.x), y=Math.round(p.y), f=p.face;
-  const running=p.grounded && Math.abs(p.vx)>.35;
-  const attacking=p.attack>1;
-  hero.pose.legs=running||p.swimming?'walk':p.grounded?'stand':'kneel';
-  hero.pose.turn=f;
-  hero.pose.stride=(t*(p.swimming?1.69:p.dash?4:2.85))%1;
-  hero.pose.breath=Math.sin(t*3)*.7;
-  hero.pose.lean=attacking?.16:p.swimming?.31:p.dash?.24:running?.11:0;
-  hero.pose.blink=loopBlink(t,4,3,2);
-  hero.pose.hands.set(attacking?swordHands:restHands);
-  hero.build();
-  const b=r.batch.style(actorStyle);
-  const wind=running||p.dash?14:8;
-  const trail=Math.round(Math.sin(t*8)*2);
-  b.tri(x-f*2,y-25,x-f*(wind+5),y-21+trail,x-f*3,y-19,0x9d4356);
-  b.line(x-f*3,y-23,x-f*wind,y-22+trail,1,0xdd6470);
-  if(p.hurt<13 || !motion || p.hurt%3!==0)hero.draw(r,x,y,.351);
-  b.style(eyeStyle).line(x,y-23,x-f*5,y-24,2,p.hurt?0xefa498:0xd85867);
-  if(attacking){
-    const phase=1-p.attack/21;
-    const angle=-2+phase*3.9;
-    const tipX=x+f*(14+Math.cos(angle)*26), tipY=y-18+Math.sin(angle)*29;
-    b.line(x+f*7,y-18,tipX,tipY,3,0x89cab9);
-    b.line(x+f*9,y-19,tipX,tipY-1,1,0xe6f9d4);
-    if(p.attack<=16 && p.attack>=7){
-      const fx=r.fx, alpha=Math.sin((p.attack-6)/11*Math.PI);
-      fx.band(x+f*15, y-36, tipX, tipY, 3, 12, 0x84e7c6, alpha*.62);
-      fx.band(x+f*20, y-39, tipX, tipY-3, 1, 5, 0xe9ffd5, alpha*.88);
-      fx.star(tipX,tipY,3,0xfaf7d5,alpha,1);
-      r.addLight({x:tipX,y:tipY,color:flashLight,intensity:alpha*.8,radius:52,kind:'point'});
-    }
-  }
-  if(p.dash && motion){
-    r.fx.band(x,y-14,x-f*34,y-18,11,1,0x787bce,.45);
-    r.fx.band(x,y-23,x-f*24,y-26,4,1,0x9fe1cb,.52);
-  }
-}
-
-function drawAkari(r, hero, p, t, motion, waiting=false){
-  const x=Math.round(p.x), y=Math.round(p.y), f=p.face;
-  const running=!waiting && p.grounded && Math.abs(p.vx)>.35;
-  const casting=!waiting && p.attack>0;
-  const reach=casting?(p.attack>21?3:16):9;
-  const bob=motion?Math.round(Math.sin(t*7.5)*2):0;
-  hero.pose.legs=running||p.swimming?'walk':p.grounded?'stand':'kneel';
-  hero.pose.turn=f;
-  hero.pose.stride=(t*(p.swimming?1.5:p.dash?4.25:2.75))%1;
-  hero.pose.breath=Math.sin(t*3)*.7;
-  hero.pose.lean=p.swimming?.27:running?.085:casting?.10:0;
-  hero.pose.blink=loopBlink(t,4,3,2);
-  hero.pose.hands[0]=reach;
-  hero.pose.hands[1]=casting?21:16;
-  const b=r.batch.style(actorStyle);
-  const trail=running||p.dash?13:8;
-  // The side ponytail follows the change in momentum one pose behind her head.
-  b.line(x-f*5,y-31,x-f*(trail+3),y-25+bob,5,0x762338);
-  b.line(x-f*7,y-32,x-f*(trail+4),y-28+bob,3,0xd6584c);
-  b.tri(x-f*(trail+4),y-31+bob,x-f*(trail+9),y-19+bob,x-f*(trail-2),y-21,0xa7373f);
-  b.tri(x-f*2,y-26,x-f*(trail+4),y-13+bob,x+f*2,y-17,0x922e42);
-  b.line(x-f*1,y-24,x-f*(trail+1),y-15+bob,1,0xfcbe76);
-  hero.build();
-  if(waiting||p.hurt<13||!motion||p.hurt%3!==0)hero.draw(r,x,y,.35);
-  b.style(eyeStyle).rect(x-f*4,y-31,3,2,0xffd16e);
-  b.rect(x-f*3,y-32,1,4,0xfff0a2);
-  b.rect(x-f*2,y-16,4,2,0xeab273);
-  const tipX=x+(reach+7)*f, tipY=y-(casting?26:25);
-  b.style(actorStyle).line(x+(reach-4)*f,y-7,tipX,tipY,2,0xbc7755);
-  b.style(crystalStyle).line(x+(reach-1)*f,y-12,tipX,tipY,1,0xffce78);
-  const charging=casting && p.attack>21;
-  const fx=r.fx.style({blend:'add',lit:false,z:.32});
-  fx.star(tipX,tipY,charging?7:4,0xffe5a6,charging?.97:.72,1);
-  if(charging)fx.ring(tipX,tipY,7+(p.attack-21)*1.2,1,0xffcb76,.65,.8);
-}
-
 function drawRootGuardian(r, enemy, t){
   const {x,y,phase,face,hit,hp,timer}=enemy, top=y-31;
   const b=r.batch.style(actorStyle), waking=phase==='charge';
@@ -459,7 +384,6 @@ function drawProjectiles(r, star, wave, beam){
   if(star){
     const f=Math.sign(star.vx);
     fx.band(star.x,star.y,star.x-f*18,star.y,7,1,0xffb75e,.77);
-    fx.star(star.x,star.y,7,0xffffcb,1,2);
     fx.glow(star.x,star.y,18,0xffc869,.23);
     r.addLight({x:star.x,y:star.y,color:flashLight,intensity:.72,radius:48,kind:'point'});
   }
@@ -492,15 +416,13 @@ function drawPassages(r, game, room){
   }
 }
 
-export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
+export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) {
   const ceiling=viewWidth===VIEW_WIDTH?'high':'med';
   const renderer=createRenderer(canvas,{width:viewWidth,height:VIEW_HEIGHT,quality:motion?'med':'low',autoResize:false});
   if(motion)renderer.setAutoQuality({floor:'low',ceil:ceiling});
   renderer.preloadPalette(paletteNames.school);
   const baked=new Map(), mirror=upsideDownCharacterView(renderer);
-  const ronin=createBiped({H:34,skin,top:coat,legs:trousers,hair,outline:0x101022,belt:true,hem:.35,hairLen:.16,name:'ronin'});
-  const akari=createBiped({H:33,head:.31,build:.86,skin,top:starCoat,legs:starBoots,hair:redHair,
-    over:[0x614045,0xb3806c,0xeccfa4,0xffe8bd],overSpan:.23,outline:0x231422,belt:true,hem:.36,name:'akari'});
+  const heroes=heroLayer(canvas,art,viewWidth,VIEW_HEIGHT);
   let current;
   return {
     draw(game){
@@ -521,11 +443,12 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
       }
       const room=ROOMS[current], t=tick/60, hall=current==='hall', camera=Math.round(game.camera);
       renderer.begin({x:camera,y:Math.round(game.cameraY)},t);
+      heroes.begin(camera,Math.round(game.cameraY));
       const r=renderer, fx=r.fx;
       if(underground){
         drawBasement(r,game,viewWidth,motion);
         if(!progress.akariJoined && AKARI_MEETING.x>camera-40 && AKARI_MEETING.x<camera+viewWidth+40){
-          drawAkari(r,akari,{...AKARI_MEETING,face:-1,grounded:true},t,motion,true);
+          heroes.actor(r,{...AKARI_MEETING,face:-1,grounded:true},t,motion,true);
         }
       }else if(library){
         drawLibrary(r,game,viewWidth,VIEW_HEIGHT,motion);
@@ -597,18 +520,18 @@ export function openSchool(canvas, panorama, motion, viewWidth=VIEW_WIDTH) {
         }
       }
       const actorRenderer=player.gravity<0?mirror(player.y):r;
-      if(progress.hero==='akari')drawAkari(actorRenderer,akari,player,t,motion);
-      else drawActor(actorRenderer,ronin,player,t,motion);
+      heroes.actor(actorRenderer,player,t,motion,progress.hero==='akari');
       if(player.dash&&progress.phaseDash){
         fx.style({blend:'add',lit:false,z:.357});
         fx.band(player.x-3*player.face,player.y-16*player.gravity,player.x-38*player.face,player.y-13*player.gravity,8,1,0x8fe7ed,.57);
         if(motion)fx.band(player.x-6*player.face,player.y-22*player.gravity,player.x-48*player.face,player.y-18*player.gravity,3,1,0x9fbde5,.49);
       }
       drawProjectiles(r,star,wave,elcion||current==='gravityGallery');
+      if(star)heroes.bolt(star);
       if(burst)drawBurst(r,burst,motion);
       renderer.end();
     },
-    captureFrame(view, scale=1){return renderer.captureDataURL(view,scale);},
-    dispose(){renderer.dispose();baked.clear();},
+    captureFrame(view, scale=1){return view==='final'?heroes.capture(renderer,scale):renderer.captureDataURL(view,scale);},
+    dispose(){heroes.dispose();renderer.dispose();baked.clear();},
   };
 }

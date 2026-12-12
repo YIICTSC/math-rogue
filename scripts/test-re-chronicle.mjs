@@ -53,8 +53,9 @@ function trySecondJump() {
 }
 
 assert.equal(interactionAt(game), 'rest');
-studyMemory(game);
-assert.equal(game.progress.studied, true);
+const lessonGame=createChronicle(newChronicleProgress());
+studyMemory(lessonGame);
+assert.equal(lessonGame.progress.studied, true);
 climbLowerLedge();
 approachUpperLedge();
 trySecondJump();
@@ -1021,9 +1022,43 @@ assert(game.progress.classroomMemory);
 assert(game.progress.discovered.includes('schoolReturn'));
 const classroomSave=structuredClone(game.progress);
 walkTo(ROOMS.rememberedClassroom.passages[1].at.x);
-assert.equal(interactionAt(game),'schoolReturn');
+assert.equal(interactionAt(game),'ringBell');
 step({interact:true});
+assert.equal(game.lastBell.mode,'warning');
+assert.equal(interactionAt(game),null,'Cannot use the shortcut during the finale');
+const retryGame=createChronicle(structuredClone(classroomSave));
+assert.equal(retryGame.player.x,CLASSROOM_NOTEBOOK.x);
+assert.equal(retryGame.progress.daybreak,false);
+game.player.hearts=1;
+hold(85);
+assert.equal(game.lastBell,null);
+assert.equal(game.progress.daybreak,false);
+assert.equal(game.player.x,CLASSROOM_NOTEBOOK.x);
+walkTo(1460);
+step({interact:true});
+if(game.progress.hero==='akari')step({swap:true});
+walkTo(1300);
+hold(7);
+step({attack:true});hold(18);
+assert.equal(game.lastBell.hp,8,'The shield blocks an early strike');
+const modes=new Set();
+for(let i=0;i<1600&&game.lastBell;i++){
+  const b=game.lastBell;
+  modes.add(b.mode+'-'+b.wave);
+  const magic=b.phase===2;
+  const ink=b.wave==='ink'&&b.mode!=='open';
+  const target=ink?1200:1300;
+  const direction=game.player.x<target-4?1:game.player.x>target+4?-1:0;
+  step({direction,swap:magic&&game.progress.hero!=='akari'&&!game.swapQueued,
+    heldJump:true,jump:b.mode==='warning'&&b.wave==='ground'&&b.time===10,
+    attack:b.mode==='open'&&!game.player.attack&&game.player.face===1});
+}
+assert(modes.has('pulse-ground')&&modes.has('pulse-ink')&&(modes.has('cleared-ink')||modes.has('cleared-ground')));
 assert.equal(game.progress.room,'hall');
+assert.equal(game.progress.daybreak,true);
+assert.equal(game.progress.studied,false,'The ending is accessible without a lesson');
+assert.equal(game.progress.visited.length,Object.keys(ROOMS).length);
+const dawnSave=structuredClone(game.progress);
 walkTo(ROOMS.hall.passages.at(-1).at.x);
 step({interact:true});
 assert.equal(game.progress.room,'rememberedClassroom');
@@ -1230,6 +1265,12 @@ assert.equal(readChronicleSave()?.classroomMemory,false);
 assert(writeChronicleSave(beforeNotebook));
 assert.equal(readChronicleSave()?.room,'rememberedClassroom');
 assert.equal(createChronicle(readChronicleSave()).classroomPhase,'ruin');
+assert(writeChronicleSave(dawnSave));
+assert.equal(readChronicleSave()?.daybreak,true);
+storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...classroomSave,version:15,daybreak:undefined}));
+assert.equal(readChronicleSave()?.daybreak,false);
+storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...beforeNotebook,version:16,daybreak:true}));
+assert.equal(readChronicleSave(),null);
 assert(writeChronicleSave(classroomSave));
 assert.equal(readChronicleSave()?.classroomMemory,true);
 assert(readChronicleSave()?.discovered.includes('schoolReturn'));
@@ -1241,4 +1282,4 @@ storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...classroomSave,version:1}));
 assert.equal(readChronicleSave(),null);
 clearChronicleSave();
 assert.equal(storage.size, 0);
-console.log('PASS RE:CHRONICLE the Twin-Sky Warden, Echo Classroom phase changes, fall recovery, notebook, two-way school shortcut, and v1–v15 saves.');
+console.log('PASS RE:CHRONICLE Twin-Sky Warden, Echo Classroom, Last Bell retry and duo victory, school return, postgame and v1–v16 saves.');

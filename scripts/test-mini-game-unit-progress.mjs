@@ -32,7 +32,7 @@ record({mode:'MATH_A',correct:true,pointReceipt:'app-2'});assert.equal(counts.MA
 record({mode:'ENGLISH_C',correct:true});assert.equal(counts.ENGLISH_C,1);assert.equal(counts.MATH_A,101);
 record({mode:'MATH_A',correct:false});assert.equal(counts.MATH_A,101);
 for(const path of ['src/components/MiniGameProblemChallenge.tsx','src/mini-games/gakuro-kart/GakuroKart.tsx','src/mini-games/gakurogear/Quiz.tsx','src/mini-games/gakurogear/BombQuiz.tsx','src/mini-games/gakuro-craft/FurnitureLearningPanel.tsx','src/mini-games/gakuro-craft/GakuroCraft.tsx'])assert.match(await fs.readFile(path,'utf8'),/recordMiniGameUnitProgress\(/,path);
-assert.match(app,/SportsHub onAnswerResult=\{result=>.*handleModeCorrectProgress\(result.mode,1\)/);
+assert.match(app,/<SportsHub\b[^>]*\bonAnswerResult=\{result=>.*if\(result\.correct\)\{handleModeCorrectProgress\(result\.mode,1\)/);
 assert.equal(context.modeCorrectCounts.MATH_A,99,'Test keeps the original React render snapshot while delivering multiple answers');
 assert.equal(currentCounts.MATH_A,101);
 console.log('PASS mini-game unit attribution, mixed units, wrong/custom exclusion, duplicate receipt protection, standalone persistence, App single counting and 100-answer mastery reward.');

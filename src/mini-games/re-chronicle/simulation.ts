@@ -1,3 +1,5 @@
+import { BELL_CORE, LAST_STAGE, bellColumns, wakeBell, tickLastBell, strikeLastBell, type LastBell } from './lastBell.ts';
+import { CLASSROOM_FLOOR } from './classroomMemory.ts';
 import { ALL_RELAYS, type ChronicleProgress, type RoomId } from './save.ts';
 import { AKARI_MEETING, BASEMENT_GATE, CANOPY_SEED, CHRONICLE_BODY_HEIGHT, CHRONICLE_HALF_BODY as HALF_BODY,
   CITY_LANTERN, CLOCK_SHUTTER, LANTERN_HEIGHT, LANTERN_SHOT, LANTERN_SWEEP, LIBRARY_ARCHIVE, PHASE_GRATE, PHASE_MEMORY,
@@ -17,7 +19,7 @@ export { ROOMS } from './world.ts';
 
 export const VIEW_WIDTH = 640;
 export const VIEW_HEIGHT = 360;
-export const PORTRAIT_WIDTH = 420;
+export const PORTRAIT_WIDTH = 336;
 export const TICK_RATE = 60;
 const RUN_SPEED = 3.25;
 const JUMP_SPEED = -8.7;
@@ -45,6 +47,7 @@ export const neutralInput: Input = {
 
 type Actor = Point & {
   vx: number; vy: number; gravity: 1|-1; face: -1 | 1; grounded: boolean; hearts: number;
+  stride: number; landing: number;
   air: number;
   swimming: boolean;
   coyote: number; jumpBuffer: number; usedLeap: boolean; usedDash: boolean;
@@ -71,7 +74,7 @@ export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' |
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
   | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
   | 'wardenWheel' | 'wardenRemote' | 'wardenLocked' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'turnOrrery' | 'gravitySeal' | 'flipGravity' | 'lensLocked' | 'turnPrism' | 'boundaryMark' | 'boundaryLocked' | 'gateLocked' | 'gateSwitch' | 'endEcho'
-  | 'echoLocked' | 'classroomLocked' | 'turnClassroom' | 'classroomMemory' | 'schoolReturn';
+  | 'echoLocked' | 'classroomLocked' | 'turnClassroom' | 'classroomMemory' | 'schoolReturn' | 'ringBell';
 type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase' | 'bubble' | 'gravity'; age: number };
 export type Game = {
   progress: ChronicleProgress;
@@ -80,6 +83,7 @@ export type Game = {
   prism: Prism | null;
   bell: TidalBell | null;
   warden: FurnaceWarden | null;
+  lastBell: LastBell | null;
   gateWarden: GateWarden | null;
   classroomPhase: ClassroomPhase;
   starTide: StarTide;
@@ -138,7 +142,7 @@ function guardianAt(progress: ChronicleProgress): Guardian | null {
   return null;
 }
 const newActor = (at: Point, hearts: number): Actor => ({
-  ...at, vx: 0, vy: 0, gravity:1, face: 1, grounded: true, hearts, air: FULL_AIR, swimming: false, coyote: 7,
+  ...at, stride: 0, landing: 0, vx: 0, vy: 0, gravity:1, face: 1, grounded: true, hearts, air: FULL_AIR, swimming: false, coyote: 7,
   wallSide: 0, lastWall: 0, wallGrace: 0, kickLock: 0, jumpBuffer: 0, usedLeap: false, usedDash: false, dash: 0, attack: 0,
   swingConnected: false, invulnerable: 0, hurt: 0,
 });
@@ -148,20 +152,22 @@ const ease = (v: number, final: number, speed: number) => v + clamp(final-v, -sp
 
 export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDTH): Game {
   const room=ROOMS[progress.room];
+  const checkpoint=progress.room==='rememberedClassroom'&&progress.classroomMemory&&!progress.daybreak
+    ? CLASSROOM_NOTEBOOK : room.save;
   return {
     progress: {
       ...progress,
       visited: [...new Set([...progress.visited, progress.room])],
       discovered: [...progress.discovered],
     },
-    player: newActor(room.save, maxChronicleHealth(progress)),
+    player: newActor(checkpoint, maxChronicleHealth(progress)),
     guardian: guardianAt(progress), prism: progress.room === 'cavern' && !progress.prismDefeated ? makePrism() : null,
     bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null,
     warden: progress.room==='furnaceWarden'&&!progress.forgeWardenDefeated?makeFurnaceWarden():null,
     gateWarden:progress.room==='twinGate'&&!progress.gateWardenDefeated?makeGateWarden():null,
-    classroomPhase:'ruin',starTide:0, star: null, wave: null, swapQueued: false,
-    tick: 0, camera: clamp(room.save.x-viewWidth*.43,0,room.width-viewWidth),
-    cameraY: verticalCamera(progress.room, room.save.y), viewWidth,
+    lastBell:null, classroomPhase:'ruin',starTide:0, star: null, wave: null, swapQueued: false,
+    tick: 0, camera: clamp(checkpoint.x-viewWidth*.43,0,room.width-viewWidth),
+    cameraY: verticalCamera(progress.room, checkpoint.y), viewWidth,
     hitStop: 0, burst: null, notice: null, noticeTime: 0, saveNeeded: false,
   };
 }
@@ -188,6 +194,7 @@ function nearbyPassage(game: Game) {
 export function interactionAt(game: Game): Interaction | null {
   const { progress, player } = game;
   const room = ROOMS[progress.room];
+  if(game.lastBell)return null;
   if (near(player, room.save, 38)) return 'rest';
   const passage = nearbyPassage(game);
   if (passage) {
@@ -211,6 +218,7 @@ export function interactionAt(game: Game): Interaction | null {
     if(passage.requires==='boundaryMark'&&!canUsePassage(progress,passage))return 'boundaryLocked';
     if(passage.requires==='gateWarden'&&!canUsePassage(progress,passage))return 'gateLocked';
     if(passage.requires==='endEcho'&&!canUsePassage(progress,passage))return 'echoLocked';
+    if(passage.link==='schoolReturn'&&progress.room==='rememberedClassroom'&&progress.classroomMemory&&!progress.daybreak)return 'ringBell';
     if(passage.requires==='classroomMemory')return progress.classroomMemory?'schoolReturn':'classroomLocked';
     return 'passage';
   }
@@ -258,6 +266,12 @@ export function interactionAt(game: Game): Interaction | null {
 function interact(game: Game) {
   const action = interactionAt(game);
   switch (action) {
+    case 'ringBell':
+      game.lastBell=wakeBell();
+      game.player={...newActor({x:1214,y:CLASSROOM_FLOOR},maxChronicleHealth(game.progress)),face:1};
+      game.star=null;game.notice=null;game.swapQueued=false;
+      setChronicleView(game,game.viewWidth);
+      break;
     case 'rest':
       game.player.hearts = maxChronicleHealth(game.progress);
       game.saveNeeded = true;
@@ -670,6 +684,11 @@ function advanceStar(game: Game) {
     game.star = null;
     return;
   }
+  if(game.lastBell&&Math.abs(star.y-BELL_CORE.y)<21&&crosses(star.x,next,BELL_CORE.x,17)){
+    lastBellHit(game,true);
+    game.star=null;
+    return;
+  }
   if (game.prism && prismHit(game, strikePrism(game.prism, star.x, next, star.y))) {
     game.star = null;
     return;
@@ -947,6 +966,43 @@ function advanceSwim(game: Game, input: Input) {
   p.vy=ease(p.vy,vertical*2.65+(vertical===0?.42:0),.33);
 }
 
+function lastBellHit(game:Game,magic:boolean){
+  const b=game.lastBell!;
+  const hit=strikeLastBell(b,magic);
+  game.burst={...BELL_CORE,kind:hit?b.hp?'star':'shatter':'guard',age:0};
+  if(hit)game.hitStop=b.hp?3:8;
+}
+
+function fightLastBell(game:Game){
+  const b=game.lastBell;
+  if(!b)return;
+  const p=game.player;
+  p.x=clamp(p.x,...LAST_STAGE);
+  tickLastBell(b,p.x);
+  if(b.mode==='cleared'){
+    if(b.time<=0){
+      const exit=ROOMS.rememberedClassroom.passages.find(link=>link.link==='schoolReturn')!;
+      const next=createChronicle({...game.progress,daybreak:true,room:exit.to,
+        discovered:[...new Set([...game.progress.discovered,exit.link])]},game.viewWidth);
+      next.player={...next.player,...exit.spawn};
+      setChronicleView(next,game.viewWidth);
+      Object.assign(game,next,{tick:game.tick,saveNeeded:true});
+    }
+    return;
+  }
+  const dx=(BELL_CORE.x-p.x)*p.face;
+  if(game.progress.hero==='ronin'&&p.attack>=10&&p.attack<=15&&!p.swingConnected&&
+    dx>=-12&&dx<=49&&Math.abs(p.y-16-BELL_CORE.y)<26){
+    p.swingConnected=true;
+    lastBellHit(game,false);
+  }
+  if(b.mode==='pulse'&&!p.invulnerable){
+    const hit=b.wave==='ground'?p.y>CLASSROOM_FLOOR-19:
+      bellColumns(b).some(x=>Math.abs(x-p.x)<17+HALF_BODY);
+    if(hit)hurtPlayer(game,p.x<BELL_CORE.x?-1:1);
+  }
+}
+
 function advanceForgeHeat(game:Game){
   const p=game.player;
   if(p.invulnerable)return;
@@ -1003,7 +1059,14 @@ export function stepChronicle(game: Game, input: Input) {
     }
   }
   // Prevent repeated ground dashes with a single press; landing clears the air use.
+  const wasGrounded=p.grounded, fall=p.vy*p.gravity, previousX=p.x;
   moveActor(game,dashMoving);
+  // Animation follows travel, never the wall clock. A blocked run and hit stop freeze the stride.
+  if(p.grounded&&!dashMoving&&!swimming){
+    const travel=Math.min(Math.abs(p.vx),Math.abs(p.x-previousX));
+    p.stride=(p.stride+travel/54)%1;
+  }
+  p.landing=!p.grounded||swimming?0:!wasGrounded&&fall>3?8:Math.max(0,p.landing-1);
   if(game.progress.room==='rememberedClassroom'&&p.y>ROOMS.rememberedClassroom.height!){
     const anchor=CLASSROOM_SWITCHES[p.x<548?0:1];
     game.player={...newActor(anchor,p.hearts),face:p.face};
@@ -1027,6 +1090,10 @@ export function stepChronicle(game: Game, input: Input) {
   fightBell(game);
   fightWarden(game);
   fightGateWarden(game);
+  if(game.lastBell){
+    fightLastBell(game);
+    if(!game.lastBell)return;
+  }
   if(p.hearts<=0){
     Object.assign(game,createChronicle(game.progress,game.viewWidth),{tick:game.tick});
     tell(game,'defeat');

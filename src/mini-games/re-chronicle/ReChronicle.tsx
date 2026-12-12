@@ -5,6 +5,11 @@ import { PAD, useGameplayGamepad } from '../../hooks/useGameplayGamepad';
 import { audioService } from '../../services/audioService';
 import type { LanguageMode } from '../../types';
 import AdventureProblemSheet from '../shared/AdventureProblemSheet';
+import portraitArt from './art/resonance-portrait.webp';
+import resonanceArt from './art/resonance.webp';
+import lastBellArt from './art/last-bell.webp';
+import { LAST_BELL_HP } from './lastBell';
+import daybreakArt from './art/daybreak.webp';
 import titleArt from './art/title.webp';
 import twilightArt from './art/twilight.webp';
 import meetingArt from './art/akari-meeting.webp';
@@ -26,6 +31,7 @@ import rememberedClassroomArt from './art/remembered-classroom.webp';
 import classroomNotebookArt from './art/classroom-notebook.webp';
 import { GATE_WARDEN_HP } from './gateWarden';
 import { boundaryLightAt } from './boundaryLight';
+import { loadHeroSprites } from './renderHeroes';
 import { openSchool } from './renderSchool';
 import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, studyMemory,
   FULL_AIR, TICK_RATE, VIEW_HEIGHT, VIEW_WIDTH, PORTRAIT_WIDTH,
@@ -43,6 +49,31 @@ type Text = readonly [japanese: string, hiragana: string, english: string];
 const message = {
   back: ['戻る','もどる','Back'],
   subtitle: ['失われた世界の記憶','うしなわれた せかいの きおく','Memories of a Lost World'],
+  ringBell:['最後の鐘を鳴らす','さいごの かねを ならす','Ring the last bell'],
+  lastBell:['昨日の番人','きのうの ばんにん','Keeper of Yesterday'],
+  bellStory:['「明日になったら、今日を忘れてしまう」日誌から声がした。あの日、時計は誰かの願いを聞き届けた。大樹の葉を一枚ずつ、同じ夕暮れに閉じこめて。','「あしたに なったら、きょうを わすれてしまう」その ねがいを きいた とけいは、おおきな きの はを いちまいずつ、ゆうぐれに とじこめた。','“What if I forget today when tomorrow comes?” The clock heard a wish in the notebook. It trapped the leaves of the Memory Tree, one by one, in the same sunset.'],
+  freeClock:['時計の針を進める','とけいの はりを すすめる','Set the hands in motion'],
+  bellJump:['床が光ったらジャンプ','ゆかが ひかったら ジャンプ','Jump over the glowing floor'],
+  bellSidestep:['赤い柱から離れる','あかい はしらから はなれる','Move out of the red columns'],
+  bellSlash:['高校生の斬撃で青い結晶を割る','こうこうせいの ざんげきで あおい けっしょうを わる','Slash the blue crystal as the student'],
+  bellStar:['あかりの星弾で金の結晶を照らす','あかりの せいだんで きんの けっしょうを てらす','Use Akari’s Star Shot on the gold crystal'],
+  bellReady:['右の扉で最後の鐘を鳴らそう','みぎの とびらで さいごの かねを ならそう','Ring the last bell at the right door'],
+  firstWord:['日誌の続き','にっしの つづき','The Next Line'],
+  reply:['「俺、昨日の給食だって忘れたよ。でも、半分こしたやつの顔は覚えてる」あかりは笑った。「じゃあ、明日の分も書いとこっか」','「きのうの きゅうしょくは わすれても、はんぶんこした ともだちは おぼえてるよ」「じゃあ、あしたの ぶんも かこう」','“I forgot what we had for lunch yesterday. But I remember who shared it with me.” Akari laughed. “Then let’s write something for tomorrow, too.”'],
+  leavesReturn:['大樹に吹く風','たいじゅに ふく かぜ','A Breeze in the Branches'],
+  returned:['一枚、もう一枚。日誌を離れた葉が、遠い町の窓をたたく。忘れていた歌の続きを、誰かが口ずさんだ。今度は、次の一節まで聞こえた。','いちまい、もう いちまい。はっぱが とおい まちの まどを たたく。わすれていた うたの つづきが きこえた。','One leaf, then another, slipped out of the book and tapped on windows far away. Someone began to hum a half-forgotten tune. This time the song made it to the next verse.'],
+  nextPage:['次の頁へ','つぎの ぺーじへ','Next page'],
+  cast:['旅をしたふたり','たびを した ふたり','Travel companions'],
+  credits:['制作','せいさく','Production'],
+  thanks:['最後の頁をめくってくれた、あなたへ。ありがとう。','さいごの ぺーじを めくってくれた あなたへ。ありがとう。','Thank you for turning the last page.'],
+  practice:['主人公と練習','しゅじんこうと れんしゅう','Hero practice'],
+  practiceHint:['交代もできる自由練習。冒険の記録はそのままです。','こうたいも できる れんしゅう。ぼうけんの きろくは そのままです。','Try both heroes without changing your adventure save.'],
+  practiceRetry:['もう一度','もういちど','Retry'],
+  studentMove:['踏み込んで、光の弧で斬る。','ふみこんで、ひかりの わで きる。','Step in and cut a crescent of light.'],
+  mageMove:['離れた場所から星を放つ。','はなれた ばしょから ほしを はなつ。','Fire a star from a safe distance.'],
+  daybreak:['朝のチャイム','あさの チャイム','The Morning Bell'],
+  finale:['「また明日」の下に、あかりが「おはよう」と書いた。止まっていた時計がひと目盛り動く。窓の外で、大樹に新しい葉がひらいた。','「また あした」の したに、あかりが「おはよう」と かいた。とまっていた とけいが うごく。まどの そとで、おおきな きに あたらしい はが ひらいた。','Under “See you tomorrow,” Akari wrote “Good morning.” The clock ticked forward for the first time in years. Outside the window, a new leaf unfurled on the Memory Tree.'],
+  roam:['学園を探索する','がくえんを たんさくする','Explore the school'],
   new: ['はじめから','はじめから','New Game'],
   continue: ['つづきから','つづきから','Continue'],
   hall: ['黄昏の学園・渡り廊下','たそがれの がくえん・わたりろうか','Twilight Academy · Gallery'],
@@ -299,6 +330,8 @@ const message = {
 } satisfies Record<string, Text>;
 
 const stories={
+  keeper:{heading:'lastBell',body:'bellStory',confirm:'freeClock',art:lastBellArt,aria:'lastBell'},
+  daybreak:{heading:'daybreak',body:'finale',confirm:'roam',art:daybreakArt,aria:'daybreak'},
   akari:{heading:'akari',body:'meeting',confirm:'meetingConfirm',art:meetingArt,aria:'joined'},
   tree:{heading:'tree',body:'treeIntro',confirm:'treeEnter',art:treeArt,aria:'tree'},
   library:{heading:'library',body:'libraryIntro',confirm:'libraryEnter',art:libraryArt,aria:'library'},
@@ -319,7 +352,7 @@ const stories={
 } as const;
 type StoryId=keyof typeof stories;
 const hasStory=(room:ChronicleProgress['room']):room is Extract<StoryId,ChronicleProgress['room']>=>Object.prototype.hasOwnProperty.call(stories,room);
-const currentBoss=(game:Game)=>game.gateWarden??game.warden??game.bell??game.prism;
+const currentBoss=(game:Game)=>game.lastBell??game.gateWarden??game.warden??game.bell??game.prism;
 const label=(value:Text,language:LanguageMode)=>value[language==='ENGLISH'?2:language==='HIRAGANA'?1:0];
 const keyboard: Readonly<Partial<Record<string,Command>>> = {
   ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',
@@ -329,7 +362,7 @@ type Controls={ held: Map<string,Command>; taps: Set<Command> };
 const getHud=(game:Game)=>({
   ...game.progress, starTide:game.starTide, gravity:game.player.gravity, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
   classroomPhase:game.classroomPhase, classroomCenter:game.progress.room==='rememberedClassroom'&&game.player.x>=548,
-  bossType:game.gateWarden?'gateWarden':game.warden?'warden':game.bell?'bell':game.prism?'prism':undefined,
+  bossType:game.lastBell?'lastBell':game.gateWarden?'gateWarden':game.warden?'warden':game.bell?'bell':game.prism?'prism':undefined,
   bossMode:currentBoss(game)?.mode,bossHp:currentBoss(game)?.hp??0,
   bossWave:currentBoss(game)?.wave,bossPhase:currentBoss(game)?.phase,
   gateMirrors:game.gateWarden?.mirrors,
@@ -345,7 +378,7 @@ const getHud=(game:Game)=>({
   ventWarning:forgeHazards(game.progress.room).some(h=>h.type==='vent'&&Math.abs(game.player.x-h.area[0])<96&&
     heatState(h,game.tick,game.progress.forgeValves)==='warning'),
   kilnWarning:game.guardian?.kind==='kiln'&&game.guardian.phase==='charge',
-});
+} as const);
 
 async function loadPanorama():Promise<ImageData|null>{
   try{
@@ -378,7 +411,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const [showMap,setShowMap]=useState(false);
   const mapButton=useRef<HTMLButtonElement>(null);
   const toggleMap=()=>{
-    if(meetingOpen.current||lessonOpen.current)return;
+    if(practice.current||meetingOpen.current||lessonOpen.current)return;
     resetInput();
     mapOpen.current=!mapOpen.current;
     setShowMap(mapOpen.current);
@@ -388,7 +421,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     input.current.held.clear();input.current.taps.clear();meetingOpen.current=false;setMeeting(null);
   };
   const [hud,setHud]=useState<ReturnType<typeof getHud>>();
-  const majorBattle=(hud?.bossType==='bell'||hud?.bossType==='warden'||hud?.bossType==='gateWarden')&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
+  const majorBattle=(hud?.bossType==='lastBell'||hud?.bossType==='bell'||hud?.bossType==='warden'||hud?.bossType==='gateWarden')&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
   const forgeScene=hud?.room==='furnace'||hud?.room==='kiln'||hud?.room==='furnaceWarden';
   const frostScene=hud?.room==='permafrost'||hud?.room==='frostSpire';
   const boundaryScene=hud?.room==='boundaryCastle'||hud?.room==='twinGate';
@@ -402,7 +435,20 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     if(observatoryScene)return audioService.acquireBgmScene('star_tide_sky',{mode:'NEW',theme:'star-tide'},25);
     if(frostScene)return audioService.acquireBgmScene('dungeon_roof',{mode:'NEW'},25);
   },[majorBattle,forgeScene,frostScene,observatoryScene,boundaryScene,memoryEndScene]);
-  const [hasSave,setHasSave]=useState(()=>!!readChronicleSave());
+  const [titleSave,setTitleSave]=useState(readChronicleSave);
+  const hasSave=!!titleSave;
+  const [panel,setPanel]=useState<'practice'|'daybreak'|null>(null);
+  const practice=useRef(false);
+  const endingOpen=meeting==='daybreak'||panel==='daybreak';
+  useEffect(()=>{
+    if(endingOpen)return audioService.acquireBgmScene('victory',{mode:'NEW'},30);
+  },[endingOpen]);
+  useEffect(()=>{
+    if(!panel)return;
+    const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')setPanel(null);};
+    window.addEventListener('keydown',escape);
+    return ()=>window.removeEventListener('keydown',escape);
+  },[panel]);
   const [lesson,setLesson]=useState(false);
   const [error,setError]=useState(false);
   const [viewWidth,setViewWidth]=useState(()=>window.matchMedia('(orientation: portrait)').matches?PORTRAIT_WIDTH:VIEW_WIDTH);
@@ -424,18 +470,23 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const dismissLesson=()=>{ resetInput();lessonOpen.current=false;setLesson(false); };
   const beginLesson=()=>{
     const current=game.current;
-    if(!current||lessonOpen.current||mapOpen.current||meetingOpen.current||current.progress.studied||interactionAt(current)!=='rest')return;
+    if(practice.current||!current||lessonOpen.current||mapOpen.current||meetingOpen.current||current.progress.studied||interactionAt(current)!=='rest')return;
     resetInput();lessonOpen.current=true;setLesson(true);
   };
-  const start=(progress:ChronicleProgress)=>{
+  const start=(progress:ChronicleProgress,training=false)=>{
+    practice.current=training;
+    setPanel(null);
     const next=createChronicle(progress,viewWidth);
     game.current=next; resetInput();
     shown.current=getHud(next);
-    setHud(shown.current);setError(false);setSaveError(!syncSave(next));setHasSave(true);
+    setHud(shown.current);setError(false);setSaveError(!training&&!syncSave(next));
+  };
+  const train=(hero:ChronicleProgress['hero'])=>{
+    start({...newChronicleProgress(),room:'court',hero,akariJoined:true,leap:true},true);
   };
   const returnToTitle=()=>{
     resetInput();game.current=undefined;shown.current=undefined;
-    setHud(undefined);setError(false);setHasSave(!!readChronicleSave());
+    practice.current=false;setHud(undefined);setError(false);setTitleSave(readChronicleSave());
   };
 
   useGameplayGamepad('re-chronicle', pad=>{
@@ -475,19 +526,23 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const commands=[...held.values()];
             const direction=(Number(commands.includes('right'))-Number(commands.includes('left'))) as -1|0|1;
             const hp=current.player.hearts, enemy=current.guardian?.hp, attack=current.player.attack;
-            const joined=current.progress.akariJoined, hero=current.progress.hero;
+            const joined=current.progress.akariJoined, hero=current.progress.hero, dawn=current.progress.daybreak;
             const previouslyVisited=current.progress.visited, previousNotice=current.notice, bossHp=currentBoss(current)?.hp;
             const previousBellMode=current.bell?.mode, previousWardenMode=current.warden?.mode;
             const previousWardenValves=current.warden?.valves;
             const previousKick=current.player.kickLock, previousStarTide=current.starTide;
             const previousPhase=current.guardian?.phase, previousGravity=current.player.gravity;
             const previousMirrors=current.progress.boundaryMirrors, previousGateMirror=current.gateWarden?.mirrors;
+            const priorBell=current.lastBell?.mode;
             const previousGateMode=current.gateWarden?.mode;
             const previousClassroomPhase=current.classroomPhase, notebookRead=current.progress.classroomMemory;
             const previousBurst=current.burst;
             stepChronicle(current,{direction,heldJump:commands.includes('jump'),dive:commands.includes('dive')||taps.has('dive'),jump:taps.has('jump'),
-              attack:taps.has('attack'),dash:taps.has('dash'),interact:taps.has('interact'),swap:taps.has('swap')});
+              attack:taps.has('attack'),dash:taps.has('dash'),interact:!practice.current&&taps.has('interact'),swap:taps.has('swap')});
             taps.clear();
+            if(priorBell!==current.lastBell?.mode&&current.lastBell){
+              audioService.playAttackEffectSound(current.lastBell.mode==='pulse'?'shockwave':current.lastBell.mode==='open'?'flash':'wind');
+            }
             if(!attack&&current.player.attack&&current.progress.hero==='ronin')audioService.playAttackEffectSound('slash');
             if(attack===22&&current.star&&current.progress.hero==='akari')audioService.playAttackEffectSound('flash');
             if(!previousKick&&current.player.kickLock)audioService.playAttackEffectSound('wind');
@@ -513,6 +568,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(current.guardian?.kind==='reef'&&previousPhase!=='lunge'&&current.guardian.phase==='lunge')audioService.playAttackEffectSound('wind');
             if(hp>current.player.hearts || (current.notice==='defeat'&&shown.current?.notice!=='defeat'))audioService.playSound('damage');
             if(previousClassroomPhase!==current.classroomPhase&&current.progress.room==='rememberedClassroom')audioService.playAttackEffectSound('wind');
+            if(practice.current)current.saveNeeded=false;
             if(current.saveNeeded){
               setSaveError(!syncSave(current));
               if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep','starChart','gravitySeal','balanceLens','boundaryMark','gateDefeated','endEcho','notebookRestored'].includes(current.notice))audioService.playSound('correct');
@@ -520,7 +576,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             accumulator-=tickMs;
             const entered=current.progress.room;
             const firstVisit=!previouslyVisited.includes(entered);
-            const interlude=!joined&&current.progress.akariJoined?'akari':
+            const interlude=!priorBell&&current.lastBell?'keeper':!dawn&&current.progress.daybreak?'daybreak':
+              !joined&&current.progress.akariJoined?'akari':
               !notebookRead&&current.progress.classroomMemory?'notebook':
               firstVisit&&hasStory(entered)?entered:null;
             if(interlude){
@@ -546,17 +603,15 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         setError(true);
       }
     }
-    void loadPanorama().then(panorama=>{
+    void Promise.all([loadPanorama(),loadHeroSprites()]).then(([panorama,art])=>{
+      if(stopped||!game.current)return;
+      setChronicleView(game.current,viewWidth);
+      school=openSchool(activeCanvas,panorama,!reduceMotion,art,viewWidth);
+      frame=requestAnimationFrame(draw);
+    }).catch(error=>{
       if(stopped)return;
-      try{
-        if(!game.current)return;
-        setChronicleView(game.current,viewWidth);
-        school=openSchool(activeCanvas,panorama,!reduceMotion,viewWidth);
-        frame=requestAnimationFrame(draw);
-      }catch(error){
-        console.error('[RE:CHRONICLE]',error);
-        setError(true);
-      }
+      console.error('[RE:CHRONICLE]',error);
+      setError(true);
     });
     const down=(event:KeyboardEvent)=>{
       if(meetingOpen.current){if(event.code==='Escape')dismissMeeting();return;}
@@ -578,7 +633,9 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
       stopped=true;cancelAnimationFrame(frame);school?.dispose();
       window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);
       window.removeEventListener('blur',resetInput);document.removeEventListener('visibilitychange',resetInput);
-      resetInput();
+      // Rotation replaces the renderer, not the keyboard. Pointer captures and
+      // gamepad samples are refreshed independently on the new surface.
+      for(const id of input.current.held.keys())if(!keyboard[id])input.current.held.delete(id);
     };
   },[playing,viewWidth]);
 
@@ -634,27 +691,49 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     else goal=hud.wallKick&&!hud.canopySeed?'returnSeed':hud.treeMemory?'libraryEnter':hud.prismDefeated?'treeEnter':
       hud.relays===ALL_RELAYS?'caveGoal':hud.recovered||hud.akariJoined?'explore':'recover';
   }
+  if(hud?.room==='rememberedClassroom'&&hud.classroomMemory&&!hud.daybreak)
+    goal=hud.bossType==='lastBell'?hud.bossPhase===1?'bellSlash':'bellStar':'bellReady';
+  if(hud?.room==='hall'&&hud.daybreak)goal='roam';
   const maxHp=hud?maxChronicleHealth(hud):0;
   const story=meeting?stories[meeting]:null;
-  const bossName=hud?.bossType==='gateWarden'?'gateWarden':hud?.bossType==='warden'?'warden':hud?.bossType==='bell'?'bell':'prism';
-  const bossHint=hud?.bossMode==='open'?'prismOpen':hud?.bossMode==='fracture'?'prismShatter':
+  const bossName=hud?.bossType??'prism';
+  const bossHint=bossName==='lastBell'?
+    hud?.bossMode==='open'?hud.bossPhase===1?'bellSlash':'bellStar':hud?.bossWave==='ink'?'bellSidestep':'bellJump':
+    hud?.bossMode==='open'?'prismOpen':hud?.bossMode==='fracture'?'prismShatter':
     hud?.bossMode==='venting'?'wardenWait':
     bossName==='gateWarden'?hud?.bossMode==='reflect'?'gateReflect':hud?.bossWave==='catwalk'?'gateCatwalk':'gateFloor':
     bossName==='warden'?hud?.bossWave==='catwalk'?'wardenCatwalk':'wardenFloor':
     hud?.bossMode==='surge'?hud.bossWave==='surface'?'bellRising':'bellFalling':
     bossName==='bell'?hud?.bossWave==='surface'?'bellSurface':'bellBottom':hud?.bossWave==='high'?'prismHigh':'prismLow';
-  const bossMax=bossName==='gateWarden'?GATE_WARDEN_HP:bossName==='warden'?FORGE_WARDEN_HP:bossName==='bell'?BELL_HP:PRISM_HP;
+  const bossMax=bossName==='lastBell'?LAST_BELL_HP:bossName==='gateWarden'?GATE_WARDEN_HP:bossName==='warden'?FORGE_WARDEN_HP:bossName==='bell'?BELL_HP:PRISM_HP;
   const modal=!!meeting||lesson||showMap;
+  const galleryArt=viewWidth===PORTRAIT_WIDTH?portraitArt:resonanceArt;
   return <main className="re-chronicle" data-adventure-screen data-gamepad-navigation-root
     lang={languageMode==='ENGLISH'?'en':'ja'}>
-    {!hud ? <section className="rc-title" style={{backgroundImage:`linear-gradient(90deg,#10111ce8,#10111c35 68%,#10111c04),url("${titleArt}")`}}>
+    {endingOpen&&<Ending t={t} replay={panel==='daybreak'} onExit={panel==='daybreak'?()=>setPanel(null):dismissMeeting}/>}
+    {!hud&&panel==='daybreak'?null:!hud&&panel?<section className="rc-gallery rc-gallery-practice"  style={{backgroundImage:`url("${galleryArt}")`}}>
+      <img className="rc-practice-art" src={galleryArt} alt=""/>
+      <button className="rc-back" onClick={()=>setPanel(null)} data-gamepad-back><ArrowLeft size={18}/>{t('back')}</button>
+      <div className="rc-gallery-copy">
+        <h2>{t(panel)}</h2>
+        <p>{t('practiceHint')}</p>
+        <div className="rc-duo">
+          <button data-gamepad-autofocus onClick={()=>train('ronin')}><Sword/><span>{t('ronin')}<small>{t('studentMove')}</small></span></button>
+          <button onClick={()=>train('akari')}><Sparkles/><span>{t('akari')}<small>{t('mageMove')}</small></span></button>
+        </div>
+      </div>
+    </section>:!hud ? <section className="rc-title" style={{backgroundImage:`linear-gradient(90deg,#10111ce8,#10111c35 68%,#10111c04),url("${titleArt}")`}}>
       <button className="rc-back" onClick={onBack} data-gamepad-back><ArrowLeft size={18}/>{t('back')}</button>
+      <div className="rc-leaves" aria-hidden="true">{Array.from({length:13},(_,i)=>
+        <i key={i} style={{left:(i*37%97)+'%',animationDelay:-i*1.31+'s',animationDuration:(8+i%5)+'s'}}/>)}</div>
       <div className="rc-title-copy">
         <h1><span>GAKURO</span>RE:CHRONICLE</h1>
         <p>{t('subtitle')}</p>
         <div className="rc-title-actions">
           {hasSave&&<button className="rc-primary" data-gamepad-autofocus onClick={()=>start(readChronicleSave()??newChronicleProgress())}>{t('continue')}</button>}
           <button className={hasSave?undefined:'rc-primary'} onClick={()=>start(newChronicleProgress())} data-gamepad-autofocus={hasSave?undefined:true}>{t('new')}</button>
+          <button onClick={()=>setPanel('practice')}>{t('practice')}</button>
+          {titleSave?.daybreak&&<button onClick={()=>setPanel('daybreak')}>{t('daybreak')}</button>}
         </div>
       </div>
     </section> : <section className="rc-field" data-re-chronicle-room={hud.room} data-re-chronicle-hero={hud.hero}
@@ -663,11 +742,12 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
       data-gamepad-live={error||modal?undefined:'re-chronicle'}>
       <header className="rc-hud" inert={modal}>
         <button className="rc-back" onClick={returnToTitle} data-gamepad-back aria-label={t('back')}><ArrowLeft size={19}/></button>
-        <div className="rc-location"><h2>{t(hud.room)}</h2><p><Flag size={13}/>{t(goal)}</p></div>
+        <span key={hud.hero} className={'rc-face rc-face-'+hud.hero} style={{backgroundImage:`url("${resonanceArt}")`}} role="img" aria-label={t(hud.hero)}/>
+        <div className="rc-location"><h2>{t(practice.current?'practice':hud.room)}</h2><p><Flag size={13}/>{t(practice.current?hud.hero:goal)}</p></div>
         {hud.room==='basement'&&hud.akariJoined&&<div className="rc-relays" aria-label={`${t('relays')} ${Number(!!(hud.relays&1))+Number(!!(hud.relays&2))}/2`}>
           {[1,2].map(bit=><Sparkles key={bit} size={14} className={hud.relays&bit?'rc-lit':''}/>)}
         </div>}
-        <button ref={mapButton} className="rc-map-button" onClick={toggleMap} aria-label={t('map')} title={`${t('map')} (M)`}><MapIcon size={17}/></button>
+        {practice.current?<button onClick={()=>train(hud.hero)}>{t('practiceRetry')}</button>:<button ref={mapButton} className="rc-map-button" onClick={toggleMap} aria-label={t('map')} title={`${t('map')} (M)`}><MapIcon size={17}/></button>}
         <div className="rc-vitals" aria-label={`HP ${hud.hearts}/${maxHp}`}>
           {Array.from({length:maxHp},(_,i)=><Heart size={15} key={i} className={i<hud.hearts?'rc-full-heart':''}/>)}
           {hud.leap&&<Feather className="rc-leap-icon" aria-label={t('leap')} size={16}/>}
@@ -706,7 +786,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             <><span>{t('air')}</span><progress aria-label={t('air')} max={20} value={hud.air}/></>}
         </div>}
         {showMap&&<ChronicleMap progress={hud} language={languageMode} name={t} onClose={toggleMap}/>}
-        {story&&<section className="rc-meeting" role="dialog" aria-modal="true" aria-label={t(story.aria)} data-gamepad-modal
+        {story&&!endingOpen&&<section className="rc-meeting" role="dialog" aria-modal="true" aria-label={t(story.aria)} data-gamepad-modal
           style={{backgroundImage:`linear-gradient(90deg,#141222f5,#14122271 64%,#14122215),url("${story.art}")`}}>
           <div className="rc-meeting-copy">
             <h2>{t(story.heading)}</h2>
@@ -721,10 +801,10 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           <button aria-label="→" {...bind('right')} disabled={error}><ArrowRight/></button>
         </div>
         <div className="rc-context">
-          {hud.interaction&&<button className="rc-interact" onClick={()=>tap('interact')} disabled={error||!!meeting}>{t(interactionLabel)} <kbd>E</kbd></button>}
+          {!practice.current&&hud.interaction&&<button className="rc-interact" onClick={()=>tap('interact')} disabled={error||!!meeting}>{t(interactionLabel)} <kbd>E</kbd></button>}
           {hud.akariJoined&&<button className="rc-switch" onClick={()=>tap('swap')} disabled={error||!!meeting}
             aria-label={`${t('switchHero')} · ${t(hud.hero)}`}><Repeat2 size={16}/>{t(hud.hero)} <kbd>Q</kbd></button>}
-          {hud.interaction==='rest'&&!hud.studied&&<button onClick={beginLesson} disabled={error}><BookOpen size={16}/>{t('study')} <kbd>F</kbd></button>}
+          {!practice.current&&hud.interaction==='rest'&&!hud.studied&&<button onClick={beginLesson} disabled={error}><BookOpen size={16}/>{t('study')} <kbd>F</kbd></button>}
         </div>
         <div className="rc-actions">
           {hud.swimming?<button {...bind('dive')} disabled={error}><ArrowDown/>{t('dive')}</button>:
@@ -743,4 +823,34 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         }}/>}
     </section>}
   </main>;
+}
+
+const endingPages=[
+  {art:classroomNotebookArt,heading:'firstWord',body:'reply'},
+  {art:daybreakArt,heading:'daybreak',body:'finale'},
+  {art:treeArt,heading:'leavesReturn',body:'returned'},
+  {art:titleArt,heading:'credits',body:'thanks'},
+] as const;
+
+function Ending({t,replay,onExit}:{t:(key:keyof typeof message)=>string;replay:boolean;onExit:()=>void}){
+  const [index,setIndex]=useState(0);
+  const page=endingPages[index],last=index===endingPages.length-1;
+  return <section className="rc-ending" role="dialog" aria-modal="true" data-gamepad-modal aria-label={t('daybreak')}>
+    <img key={index} src={page.art} alt=""/>
+    <div className="rc-leaves" aria-hidden="true">{Array.from({length:10},(_,i)=>
+      <i key={i} style={{left:(i*37%97)+'%',animationDelay:-i*1.7+'s',animationDuration:(8+i%5)+'s'}}/>)}</div>
+    <div className="rc-finale-text" aria-live="polite">
+      <small>{last?'RE:CHRONICLE   /   FIN':(index+1)+'   /   '+endingPages.length}</small>
+      <h2>{t(page.heading)}</h2>
+      {last&&<div className="rc-credits">
+        <div>{t('cast')}　{t('ronin')}　·　{t('akari')}</div>
+        <div>GAKURO　·　YUSUKE ISHIGE</div>
+        <div>PixelCore　·　xikhar　 /　 ImageGen</div>
+      </div>}
+      <p>{t(page.body)}</p>
+      <button className="rc-primary" autoFocus data-gamepad-autofocus
+        onClick={()=>last?onExit():setIndex(index+1)}>{t(last?replay?'back':'roam':'nextPage')}</button>
+    </div>
+    {!last&&<button className="rc-back" onClick={onExit} data-gamepad-back>{t(replay?'back':'roam')}</button>}
+  </section>;
 }
