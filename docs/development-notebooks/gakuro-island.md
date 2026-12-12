@@ -2,6 +2,13 @@
 
 更新：2026-12-11 JST ｜ [開発手帳の一覧](README.md)
 
+## 2026-12-12：展示改善の統合と公開前の検収
+
+- **展示6室**：魚・昆虫・海の幸・化石の4室で、展示の種類と寄贈記録を保ったまま区画と主通路を整理。郷土展示は3区画と中央通路を設け、歴史展示の通路と案内を調整した。最終候補 [`47c6d199`](https://github.com/YIICTSC/math-rogue/commit/47c6d199825c37d599e00e1b88e0b2c57ca85e7f) でPC・狭い縦320×568・横568×320・軽量2Dを検査し、狭い縦でもスクロールせずに「展示を調べる」へ届くことを確認。[4室・画面別](https://github.com/YIICTSC/math-rogue/actions/runs/48960036074)・[郷土](https://github.com/YIICTSC/math-rogue/actions/runs/48957679427)・[歴史](https://github.com/YIICTSC/math-rogue/actions/runs/48958471500)
+- **Webと保存**：直前の統合候補 `828eb356`（最終との差は博物館CSSのみ）でWebビルドと起動予算、通常学習の正解1→島でサーバー停止中に別問題へ正解→再開・再接続後も2/100、温室で屋外と同じ主人公、通常版で訪問・共同虫取りの入口と通信が出ないことを検査。強制フラグ付きの別の本番相当試験でも訪問は無効。[全Web・保存](https://github.com/YIICTSC/math-rogue/actions/runs/48959551020/job/150585330023)・[本番相当の無効化](https://github.com/YIICTSC/math-rogue/actions/runs/48959801410/job/150586136098)
+- **フェーズ7のローカル試験（別検証）**：同一環境のHTTP/WSで試験設定（待機描画10Hz）の12人部屋と別の4人部屋を確認。満員時の拒否、ホストとゲスト6人の再接続、部屋の分離、通常セーブ一致を確認した。別の隔離HTTPS/WSS試験では7×7マスの地形共有・承認・再接続・終了を確認。日本語の共同虫取りでは実際の操作でゲスト2人が参加・完了し、通常セーブが前後で一致した。[12＋4人](https://github.com/YIICTSC/math-rogue/actions/runs/48957697924/job/150579451711)・[隔離7×7](https://github.com/YIICTSC/math-rogue/actions/runs/48957513540/job/150578864709)・[日本語の共同虫取り](https://github.com/YIICTSC/math-rogue/actions/runs/48959322742/job/150584606730)
+- **未検収・未公開**：フェーズ7は別端末・別回線での招待、切断復帰、実回線での人数試験が未検収。通常公開では無効のまま。ここまでの結果は開発候補で、GitHubの `main` への反映・Web公開は未実施。
+
 ## 2026-12-11：次の島アップデートの検収
 
 | 範囲 | 動作を確認したこと | まだ示さないこと |
