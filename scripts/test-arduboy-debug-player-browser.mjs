@@ -76,6 +76,25 @@ async function actualFrame(page,filename){
  assert(bright>=32,'Emulator must paint an LCD image with visible bright pixels: '+filename+'; samples='+JSON.stringify([...histogram].slice(0,12)));
  return png;
 }
+async function postLogo(page,prefix){
+ await page.waitForTimeout(550);
+ const boot=await actualFrame(page,prefix+'-boot.png');
+ const pixels=buffer=>sharp(buffer).resize(128,64,{kernel:'nearest'}).greyscale().threshold(150).raw().toBuffer();
+ const initial=await pixels(boot);
+ for(let i=0;i<8;i++){
+  await page.waitForTimeout(450);
+  const result=await display(page).screenshot();
+  const candidate=await pixels(result);
+  const diff=candidate.reduce((n,v,j)=>n+(v!==initial[j]),0);
+  const lit=candidate.reduce((n,v)=>n+(v>0),0);
+  if(i>=3&&diff>50&&lit>32){
+   await writeFile(join(output,prefix+'-actual-game.png'),result);
+   console.log('Past logo to title-specific LCD',prefix,JSON.stringify({diff,lit}));
+   return;
+  }
+ }
+ throw Error('Did not prove game-specific drawing past startup: '+prefix);
+}
 async function fitGeometry(page, label, {touch=false, active=false}={}){
  const bounds=await page.locator('.arduboy-app').evaluate(root=>{
   const v=window.visualViewport;
@@ -133,15 +152,13 @@ try{
  await p.locator('[data-arduboy-game]').filter({hasText:'FractalBernsly'}).click();
  await p.getByRole('button',{name:'▶ Play',exact:true}).click();
  await state(p,'playing').waitFor({timeout:45000});
- await p.waitForTimeout(550);
- await actualFrame(p,'arduboy-last-category-science-lcd.png');
+ await postLogo(p,'arduboy-last-category-science');
  assert(desktop.requests.some(u=>u.endsWith('/Application/FractalBernsly_v2.ino.hex')));
  await p.locator('[data-arduboy-category-select]').selectOption('');
  await p.locator('[data-arduboy-game]').filter({hasText:'Hopper'}).first().click();
  await p.getByRole('button',{name:'▶ Play',exact:true}).click();
  await state(p,'playing').waitFor({timeout:45000});
- await p.waitForTimeout(550);
- await actualFrame(p,'arduboy-always-first-hopper-lcd.png');
+ await postLogo(p,'arduboy-always-first-hopper');
  assert(desktop.requests.some(u=>u.endsWith('/Action/hopper.hex')));
  cases.push('complete 534-card catalog across 20 source sections; upper/lower real hit targets, ordinary first and last science ROMs');
  await p.getByRole('searchbox').fill('Prince of Arabia');
