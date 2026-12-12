@@ -1,0 +1,44 @@
+name: Isolated Island visit pilot receiver (no deploy)
+on:
+  push:
+    branches: [codex/island-wan-pilot-candidate]
+    paths:
+      - 'scripts/island-visit-pilot-*.mjs'
+      - 'scripts/fixtures/island-visit-pilot-client.tsx'
+      - 'scripts/test-island-visit-pilot-receiver.mjs'
+      - '.github/workflows/island-wan-pilot-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            docs
+      - name: Verify this branch touches only the isolated pilot
+        run: |
+          git diff --name-only 05c21081e1035c2b4d50b3ebfffd017648e45ed9 HEAD | while read -r file; do
+            case "$file" in
+              scripts/island-visit-pilot-receiver.mjs|scripts/island-visit-pilot-fixture.mjs|scripts/fixtures/island-visit-pilot-client.tsx|scripts/test-island-visit-pilot-receiver.mjs|.github/workflows/island-wan-pilot-candidate.yml|docs/gakuro-island-wan-pilot-candidate.md) ;;
+              *) exit 1 ;;
+            esac
+          done
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --check scripts/island-visit-pilot-receiver.mjs && node --check scripts/test-island-visit-pilot-receiver.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-island-visit-pilot-receiver.mjs
