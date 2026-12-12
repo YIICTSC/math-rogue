@@ -1,0 +1,32 @@
+name: Arduboy cabinet layout (isolated)
+on:
+  push:
+    branches: [codex/arduboy-debug-device-shell]
+    paths: ['.github/workflows/arduboy-device-layout-qa.yml']
+permissions:
+  contents: read
+jobs:
+  cabinet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/arduboy
+            scripts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: QA_OUTPUT=/tmp/arduboy-device-layout node scripts/test-arduboy-device-layout.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arduboy-cabinet-layout-fixture
+          path: /tmp/arduboy-device-layout/*.png
