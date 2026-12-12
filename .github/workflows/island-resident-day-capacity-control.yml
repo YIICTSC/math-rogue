@@ -1,0 +1,53 @@
+name: Island resident-day control (no rooms)
+on:
+  push:
+    branches: [codex/island-resident-day-capacity-control]
+    paths: ['.github/workflows/island-resident-day-capacity-control.yml']
+permissions:
+  contents: read
+jobs:
+  resident-control:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            scripts
+            src
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: git diff --quiet 05c21081e1035c2b4d50b3ebfffd017648e45ed9 HEAD -- src scripts public server
+      - run: node scripts/test-gakuro-island-resident-progression.mjs
+      - name: Same clock, first trusted-input engine path, no network or room
+        run: |
+          node --input-type=module <<'EOF'
+          import {build} from 'esbuild';
+          import assert from 'node:assert/strict';
+          import {isDeepStrictEqual} from 'node:util';
+          const r=await build({entryPoints:['src/mini-games/gakuro-island/engine.ts'],bundle:true,write:false,platform:'node',format:'esm'});
+          const e=await import('data:text/javascript;base64,'+Buffer.from(r.outputFiles[0].text).toString('base64'));
+          const at=new Date(2026,11,12,11).valueOf();
+          const seed=e.createIsland({seed:'ribbon-river',mode:'real',name:'synthetic',playerName:'synthetic',avatar:'high-school-warrior'},at);
+          const baseline=e.readIslandSave(e.writeIslandSave(seed));
+          const idle=e.tickIsland(baseline,at,0,false);
+          const first=e.tickIsland(idle,at,0,true);
+          const repeated=e.tickIsland(first,at,0,true);
+          const read=s=>JSON.parse(e.writeIslandSave(s)).state;
+          const a=read(idle), b=read(first);
+          const diff=Object.keys({...a,...b}).filter(k=>!isDeepStrictEqual(a[k],b[k]));
+          assert.equal(a.residentProgression.playedDays,0);
+          assert.equal(b.residentProgression.playedDays,1);
+          assert.deepEqual(diff,['residentProgression']);
+          assert.deepEqual(read(repeated),b);
+          console.log('PASS same clock: idle stays 0, first normal input path records day 1, only residentProgression changes, further input same day stable');
+          EOF
