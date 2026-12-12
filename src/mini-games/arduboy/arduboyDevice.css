@@ -403,10 +403,11 @@
    four labelled hit targets and the blank red A/B faces. */
 .arduboy-device .arduboy-console .arduboy-dpad::before {
  background: conic-gradient(from -45deg,
-  transparent 0deg 2deg,#24252b 2deg 88deg,transparent 88deg 92deg,
-  #17181e 92deg 178deg,transparent 178deg 182deg,
-  #25262d 182deg 268deg,transparent 268deg 272deg,
-  #1c1d23 272deg 358deg,transparent 358deg 360deg);
+    #303138 0deg 90deg,#26272d 90deg 180deg,
+  #2c2d35 180deg 270deg,#27282f 270deg 360deg);
+ mask:linear-gradient(45deg,#000 calc(50% - 4px),transparent calc(50% - 4px) calc(50% + 4px),#000 calc(50% + 4px)),
+      linear-gradient(-45deg,#000 calc(50% - 4px),transparent calc(50% - 4px) calc(50% + 4px),#000 calc(50% + 4px));
+ mask-composite:intersect;
 }
 .arduboy-device .arduboy-console .arduboy-dpad::after {content:none;}
 @media (orientation:portrait) {
@@ -416,7 +417,7 @@
   height:calc(var(--direction-key) * 3);
  }
  .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad::before {
-  clip-path:polygon(32% 0,68% 0,68% 32%,100% 32%,100% 68%,68% 68%,68% 100%,32% 100%,32% 68%,0 68%,0 32%,32% 32%);
+  clip-path:polygon(29% 0,71% 0,71% 29%,100% 29%,100% 71%,71% 71%,71% 100%,29% 100%,29% 71%,0 71%,0 29%,29% 29%);
  }
  .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad .arduboy-control {width:var(--direction-key);height:var(--direction-key);}
  .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(1) {left:var(--direction-key);top:0;}
@@ -429,6 +430,9 @@
   height:clamp(44px,18.3vw,80px);
  }
  .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab button:first-child {
+  order:1; margin-block-start:0;
+ }
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab button:last-child {
   margin-block-start:clamp(20px,8.45vw,36px);
  }
  .arduboy-app[data-arduboy-touch][data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-console {
@@ -436,6 +440,7 @@
  }
  .arduboy-app[data-arduboy-touch][data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-console .arduboy-controls-row {
   align-self:start;
+  padding-inline-start:clamp(0px,calc(17vw - 54px),13px);
   margin-block-start:clamp(0px,calc(7dvh - 42px),18px);
  }
 }
