@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {walkMuseumAisle} from './fixtures/island-museum-walk-browser.mjs';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -54,7 +55,7 @@ try{
    await activate(page.getByRole('button',{name:q.resume}));
    await activate(page.locator('[data-island-facility-entry=facility-museum]'));
    const hall=page.locator('[data-island-museum]');
-   await hall.waitFor();await page.keyboard.press('ArrowUp');
+   await hall.waitFor();await walkMuseumAisle(page,hall,{room:'fossil',exhibit:id,donated:[id]});
    const inspect=hall.locator('.island-museum-direction .island-primary');
    await activate(inspect);
    const dialog=hall.locator('[data-facility-inspection]'),card=dialog.locator(`[data-museum-specimen-card=${id}]`);
