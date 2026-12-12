@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
+import {armCivicStop} from './fixtures/island-civic-room-proof.mjs';
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-retail-district-'));
 await mkdir(output,{recursive:true});
@@ -53,13 +54,10 @@ try{
     await act(picker.getByRole('button',{name:q.start}));await act(page.getByRole('button',{name:q.resume}));await f.waitFor();
    }
    async function walk(x,z,dx,dz,k){
-    const audit=()=>room.evaluate(el=>({pose:el.dataset.retailPose,active:document.activeElement?.outerHTML.slice(0,200),paused:[...document.querySelectorAll('[role=dialog]')].map(el=>el.getAttribute('aria-label'))}));
-    console.log('WALK BEGIN',k,x,z,await audit());
-    const wait=()=>page.waitForFunction(({x,z})=>{
-     const p=document.querySelector('[data-retail-pose]')?.getAttribute('data-retail-pose')?.split(',').map(Number);
-     return p&&Math.abs(p[0]-x)<.35&&Math.abs(p[1]-z)<.35;
-    },{x,z},{timeout:8500});
-    if(!q.touch){await page.keyboard.down(k);try{await wait();}catch(err){console.error('WALK FAILED',k,await audit(),errors);throw err;}finally{await page.keyboard.up(k);}console.log('WALK END',await audit());return;}
+    // Stop on the scene's first matching mutation, even on a slow WebGL runner.
+    // Keep the turning point centered so the next leg does not inherit drift.
+    const wait=await armCivicStop(page,{attr:'data-retail-pose',x,z,dx,dz,key:k,tolerance:.17,axisTolerance:.24,touch:q.touch,timeout:12000});
+    if(!q.touch){await page.keyboard.down(k);try{await wait();}finally{await page.keyboard.up(k);}return;}
     const stick=room.locator('.island-stick');await stick.scrollIntoViewIfNeeded();
     const b=await stick.boundingBox();assert(b);const c=await context.newCDPSession(page),cx=b.x+b.width/2,cy=b.y+b.height/2;
     await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:1}]});
