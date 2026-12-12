@@ -206,8 +206,16 @@ try{
   await m.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   await fitGeometry(m,width+'×'+height+' playing',{touch:true,active:true});
   const [lcd,up,a]=await Promise.all([display(m).boundingBox(),ctrl('ArrowUp').boundingBox(),ctrl('KeyA').boundingBox()]);assert(lcd&&up&&a);
-  if(width>height)assert(up.x+up.width<lcd.x&&lcd.x+lcd.width<a.x,'Landscape has LCD between controls');
-  else assert(lcd.y+lcd.height<=up.y&&lcd.y+lcd.height<=a.y,'Portrait has controls below LCD');
+  const caseBox=await m.locator('.arduboy-console').boundingBox();assert(caseBox);
+  if(width>height){
+   assert(up.x+up.width<lcd.x&&lcd.x+lcd.width<a.x,'Landscape has LCD between controls');
+   assert.equal(up.width,44,'Landscape D-pad stays the existing size');
+  }else{
+   assert(lcd.y+lcd.height<=up.y&&lcd.y+lcd.height<=a.y,'Portrait has controls below LCD');
+   assert(Math.abs(up.width-44)<1,'320 portrait preserves the minimum 44px rather than overflowing');
+   await touchKey('ArrowRight',{held:55});await touchKey('KeyB',{held:55});
+  }
+  console.log('Control anchors',width,height,{direction:up.width,aRight:caseBox.x+caseBox.width-a.x-a.width});
   await m.screenshot({path:join(output,'arduboy-orientation-'+width+'x'+height+'.png')});
  }
  assert.equal(m.frames().find(item=>item.parentFrame()&&item.url()==='about:srcdoc'),actualChild,'Same emulator and ROM through rotations');
@@ -232,6 +240,12 @@ try{
  await touchKey('KeyB',{held:45,beforeEnd:async()=>m.setViewportSize({width:390,height:844})});
  assert.equal(m.frames().find(item=>item.parentFrame()&&item.url()==='about:srcdoc'),actualChild,'Returning to portrait does not recreate emulator');
  await fitGeometry(m,'390×844 after rotation',{touch:true,active:true});
+ const portraitUp=await ctrl('ArrowUp').boundingBox(), portraitA=await ctrl('KeyA').boundingBox(), portraitCase=await m.locator('.arduboy-console').boundingBox();
+ assert(portraitUp&&portraitA&&portraitCase);
+ assert(portraitUp.width>48&&portraitUp.width<50,'390 portrait gives each direction a larger hitbox');
+ const portraitEdge=portraitCase.x+portraitCase.width-portraitA.x-portraitA.width;
+ assert(portraitEdge>=25&&portraitEdge<=32,'Portrait A/B moves about 16px inward without overlap');
+ console.log('Control anchors',390,844,{direction:portraitUp.width,aRight:portraitEdge});
  const postRotate=await normalizedLcd();
  assert.equal(postRotate.length,preRotate.length);
  await touchKey('KeyA',{held:50});
