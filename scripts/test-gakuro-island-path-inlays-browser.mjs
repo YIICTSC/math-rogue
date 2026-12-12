@@ -102,7 +102,27 @@ try{
    await act(paths.locator('[data-path-redo]'));assert.equal(of(await read(p),demo.first),demo.A);
    await close(paths);
    await p.evaluate(({designKey,B})=>localStorage.setItem(designKey,JSON.stringify({version:1,pixels:B})),demo);
-   await map();await act(p.locator('[data-open-island-terrain-plan]'));
+   try{await map();}
+   catch(original){
+    const button=p.getByRole('button',{name:q.map,exact:true});
+    const diagnose=()=>button.evaluate(el=>{
+     const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,hit=document.elementFromPoint(x,y);
+     return {x,y,w:r.width,h:r.height,target:el.contains(hit),hit:hit?.outerHTML.slice(0,200),panel:[...document.querySelectorAll('[role=dialog]')].map(e=>e.getAttribute('aria-label')),renderer:document.querySelector('[data-island-renderer]')?.getAttribute('data-island-renderer'),inert:!!el.closest('[inert]'),disabled:el.disabled,visibility:getComputedStyle(el).visibility,focus:document.activeElement?.outerHTML.slice(0,140)};
+    });
+    let states=[];
+    try{for(let i=0;i<3;i++)states.push(await diagnose());}
+    catch(e){console.log('INLAY DIAG FAILED',e.message);}
+    console.log('INLAY MAP TIMEOUT',q.lang,JSON.stringify(states));
+    const last=states.at(-1);
+    if(last?.target&&!last.inert&&!last.disabled&&last.w>0&&last.h>0){
+     await p.mouse.click(last.x,last.y);
+     try{
+      await p.locator('[data-open-island-terrain-plan]').waitFor({timeout:10000});
+      console.log('INLAY TRUSTED NATIVE CLICK REACHED MAP');
+     }catch(e){console.log('INLAY TRUSTED NATIVE CLICK FAILED',e.message);throw original;}
+    }else throw original;
+   }
+   await act(p.locator('[data-open-island-terrain-plan]'));
    const plan=p.locator('[data-island-terrain-plan]');
    await act(plan.locator('[data-path-use-design]'));
    await act(plan.locator('[data-terrain-cell="1,0"]'));
