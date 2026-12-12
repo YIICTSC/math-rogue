@@ -1,0 +1,66 @@
+name: Island release fixture checkout correction
+on:
+  push:
+    branches: [codex/island-release-sparse-fixture-qa]
+permissions:
+  contents: read
+jobs:
+  experience:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        area: [museum-wide, production-disabled]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-experience-final
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            .agents/skills/pixelcore/assets
+            public/fonts
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.area == 'museum-wide'
+        run: |
+          node scripts/test-gakuro-island-gallery-station-reach.mjs
+          ISLAND_HERO_ASSETS=public/models/protagonists node scripts/test-gakuro-island-museum-aisles-browser.mjs
+      - if: matrix.area == 'hometown'
+        run: |
+          node scripts/test-gakuro-island-museum-hometown.mjs
+          HOME_CAPTURE=1 HOME_CASE=hi node scripts/test-gakuro-island-museum-hometown-browser.mjs
+      - if: matrix.area == 'production-disabled'
+        run: node scripts/test-island-visit-gift-production-off.mjs
+      - if: matrix.area == 'local-insects'
+        run: |
+          node scripts/test-gakuro-island-visit-pond.mjs
+          QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_INSECTS=1 QA_ISLAND_VISIT_COMPACT=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - if: matrix.area == 'existing-games'
+        run: |
+          node --experimental-strip-types scripts/test-arduboy-debug-catalog.mjs
+          node scripts/test-startup-service-worker.mjs
+          node scripts/test-startup-recovery-browser.mjs
+          node scripts/test-golf-quiz-autoadvance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-experience-final-${{ matrix.area }}
+          path: /tmp/island-experience-final/*.png
+          if-no-files-found: ignore
