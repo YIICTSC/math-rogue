@@ -46,9 +46,19 @@ export async function walkMuseumAisle(page,hall,{room,exhibit,stationId,donated,
   return {steps,station:target.id,slot:target.x+','+target.z};
  },{position,room,exhibit,stationId,donated,requireMove});
  for(const step of route.steps){
-  const stop=await armCivicStop(page,{...step,attr:'data-museum-position',tolerance:.073,axisTolerance:.10,touch:false});
-  await page.keyboard.down(step.key);
-  try{await stop();}catch(error){throw Error('Could not walk to '+room+'/'+route.station+': at '+await hall.getAttribute('data-museum-position')+', wanted '+step.x+','+step.z,{cause:error});}finally{await page.keyboard.up(step.key);}
+  let reached=false,cause;
+  for(let attempt=0;attempt<2&&!reached;attempt++){
+   const [x,z]=(await hall.getAttribute('data-museum-position')).split(',').map(Number);
+   // A rerender can release a held key; resume the same leg from the
+   // observed position rather than skipping it or writing coordinates.
+   const dx=step.dx?Math.sign(step.x-x):0,dz=step.dz?Math.sign(step.z-z):0;
+   const key=dx<0?'KeyA':dx>0?'KeyD':dz<0?'KeyW':dz>0?'KeyS':step.key;
+   if(Math.abs(x-step.x)<(step.dx?.073:.10)&&Math.abs(z-step.z)<(step.dz?.073:.10)){reached=true;break;}
+   const stop=await armCivicStop(page,{...step,dx,dz,key,attr:'data-museum-position',tolerance:.073,axisTolerance:.10,touch:false,timeout:5500});
+   await page.keyboard.down(key);
+   try{await stop();reached=true;}catch(error){cause=error;}finally{await page.keyboard.up(key);}
+  }
+  if(!reached)throw Error('Could not walk to '+room+'/'+route.station+': at '+await hall.getAttribute('data-museum-position')+', wanted '+step.x+','+step.z,{cause});
  }
  if(exhibit)assert.equal(await hall.locator('[data-museum-exhibit="'+exhibit+'"]').getAttribute('data-museum-slot'),route.slot);
  return route;
