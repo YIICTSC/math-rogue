@@ -9,6 +9,9 @@ on:
       - 'scripts/test-arduboy-host-bgm-browser.mjs'
       - '.github/workflows/arduboy-integration-proof.yml'
   workflow_dispatch:
+concurrency:
+  group: arduboy-integrated-proof
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
