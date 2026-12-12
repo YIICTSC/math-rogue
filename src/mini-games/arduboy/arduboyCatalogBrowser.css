@@ -56,7 +56,9 @@
 @media (orientation:landscape) and (max-height:410px){
  .arduboy-app .arduboy-catalog-browser {gap:4px;}
  .arduboy-catalog-browser .arduboy-kicker {display:none;}
- /* A full two-column portrait card was taller than the landscape scrollport. */
+}
+@media (max-width:340px), (orientation:landscape) and (max-height:410px){
+ /* A full photo card can otherwise exceed a compact catalog's scrollport. */
  .arduboy-catalog-group ul {grid-template-columns:minmax(0,1fr);}
  .arduboy-app .arduboy-catalog-browser .arduboy-catalog-card {
   grid-template-columns:72px minmax(0,1fr); grid-template-rows:auto; align-items:center; gap:7px;
