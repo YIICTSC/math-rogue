@@ -72,6 +72,26 @@ async function actualFrame(page,filename){
  assert(bright>=32,'Emulator must paint an LCD image with visible bright pixels: '+filename+'; samples='+JSON.stringify([...histogram].slice(0,12)));
  return png;
 }
+async function fitGeometry(page, label, {touch=false, active=false}={}){
+ const bounds=await page.locator('.arduboy-app').evaluate(root=>{
+  const v=window.visualViewport;
+  const rect=e=>{const r=e?.getBoundingClientRect();return r?{x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}:null;};
+  return {v:{width:v?.width??innerWidth,height:v?.height??innerHeight,x:v?.offsetLeft??0,y:v?.offsetTop??0},root:rect(root),rootScroll:[root.scrollLeft,root.scrollTop,root.scrollWidth-root.clientWidth,root.scrollHeight-root.clientHeight],
+   content:[root.querySelector('.arduboy-header button'),root.querySelector('.arduboy-console'),root.querySelector('.arduboy-display'),root.querySelector('.arduboy-display iframe')].map(rect),
+   controls:[...root.querySelectorAll('.arduboy-control')].map(rect)};
+ });
+ console.log('Viewport actual bounds',label,JSON.stringify(bounds));
+ const {v}=bounds;
+ const within=r=>r&&r.x>=v.x-.75&&r.y>=v.y-.75&&r.right<=v.x+v.width+.75&&r.bottom<=v.y+v.height+.75;
+ assert(within(bounds.root)&&bounds.rootScroll.every(n=>Math.abs(n)<=1),label+' has no page overflow or retained scrolling');
+ const [back,body,screen,frame]=bounds.content;
+ assert(within(back)&&back.height>=44&&within(body)&&within(screen),label+' has a visible back button, enclosure and LCD');
+ if(active){
+  assert(within(frame),label+' contains the entire real iframe');
+  if(touch)assert(Math.abs(frame.width-frame.height)<=1&&frame.width>=190,label+' square native touch frame is usable');
+  else assert(bounds.controls.length===6&&bounds.controls.every(r=>within(r)&&r.width>=44&&r.height>=44),label+' contains all six DOM controls');
+ }
+}
 try{
  const ordinary=await open({width:1280,height:800});
  await showMenu(ordinary.page,origin);
@@ -102,6 +122,7 @@ try{
  assert.equal(await display(p).getAttribute('sandbox'),'allow-scripts');
  const safe=p.frames().find(f=>f.parentFrame()&&f.url()==='about:srcdoc');assert(safe);
  assert(await safe.evaluate(()=>{try{void localStorage;return false;}catch{return true;}}),'Opaque frame cannot access application storage');
+ await fitGeometry(p,'desktop 1280×810',{active:true});
  await p.waitForTimeout(900);
  await actualFrame(p,'arduboy-desktop-fx-lcd.png');
  await p.screenshot({path:join(output,'arduboy-desktop-fx.png')});
@@ -124,6 +145,13 @@ try{
 
  const mobile=await open({width:390,height:844},true), m=mobile.page;
  await showMenu(m,debug.href);await entry(m).tap();
+ await m.locator('.arduboy-catalog-toggle').tap();
+ await m.getByRole('searchbox').fill('Prince of Arabia');
+ await m.locator('[data-arduboy-game]').filter({hasText:'Prince of Arabia'}).first().tap();
+ assert(!await m.locator('.arduboy-library').isVisible());
+ await m.setViewportSize({width:320,height:568});
+ await fitGeometry(m,'320×568 navigate without overflow',{touch:true});
+ await m.setViewportSize({width:390,height:844});
  await m.locator('[data-arduboy-input]').setInputFiles({name:download.suggestedFilename(),mimeType:'application/octet-stream',buffer:bin});
  await state(m,'playing').waitFor({timeout:45000});
  assert.equal(await m.frameLocator('.arduboy-display iframe').locator('canvas').getAttribute('data-ardens-native-touch'),'true');
@@ -212,6 +240,8 @@ try{
   console.error('Same-frame physical Right/Down/Z paths:',!n0.equals(n1),!n1.equals(n2),!n2.equals(n3));
  }
  assert(rightWorks&&actionWorks,'touch controls must enter the one-title cart and launch its game');
+ await fitGeometry(m,'390×844 playing',{touch:true,active:true});
+ await m.screenshot({path:join(output,'arduboy-fit-390x844.png')});
  await m.locator('.arduboy-console').screenshot({path:join(output,'arduboy-simulator-phone-device.png')});
  // A second, ordinary short touch while the actual game (not the cart menu) is running.
  const shortBeforeLcd=await mobileLcd('arduboy-phone-quick-before.png');
@@ -232,7 +262,11 @@ try{
  const shortAfterLcd=await mobileLcd('arduboy-phone-quick-after.png');
  console.log('In-game ordinary A touch:',{heldMs:Math.round(shortRelease.at-shortPress.at),lcdChanged:!shortBeforeLcd.equals(shortAfterLcd)});
 
- await m.setViewportSize({width:568,height:320});
+ for(const [width,height] of [[320,568],[844,390],[568,320]]){
+  await m.setViewportSize({width,height});
+  await fitGeometry(m,width+'×'+height+' playing',{touch:true,active:true});
+  await m.screenshot({path:join(output,'arduboy-fit-'+width+'x'+height+'.png')});
+ }
  const portable=m.locator('.arduboy-console');await portable.scrollIntoViewIfNeeded();
  const box=await portable.boundingBox();assert(box&&box.width<=568&&box.height<=320&&box.y>=0&&box.y+box.height<=321,'Entire enclosure fits within a scrolled landscape viewport');
  await portable.screenshot({path:join(output,'arduboy-simulator-landscape-device.png')});

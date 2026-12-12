@@ -1,10 +1,10 @@
 /* Original 学ロ POCKET enclosure. CSS only: the LCD and input surfaces
    remain the existing Ardens iframe/keyboard buttons. */
 .arduboy-device .arduboy-console {
-  --case-ink: #173c3b;
-  --case-teal: #0e5658;
-  --case-face: #f3ead4;
-  --case-amber: #edaa56;
+  --case-ink: #25272b;
+  --case-teal: #686a71;
+  --case-face: #c9c8ce;
+  --case-amber: #b82035;
   --case-head: 43px;
   --case-tail: 58px;
   --case-gap: 23px;
@@ -18,12 +18,12 @@
   gap: var(--case-gap);
   border-radius: 29px 29px 33px 33px;
   background:
-    linear-gradient(157deg, #a0e5d6a8 1%, transparent 29%, #001e248c 76%),
-    linear-gradient(145deg, #1d756d, var(--case-teal) 52%, #0a353e);
+    linear-gradient(157deg, #e1e1e8a8 1%, transparent 29%, #1a1b218c 76%),
+    linear-gradient(145deg, #73747c, var(--case-teal) 52%, #3b3d45);
   box-shadow:
-    inset 0 0 0 1px #8dd6cbb0,
-    inset 0 -5px 0 #082c37b8,
-    inset 0 3px 4px #c1fff38f,
+    inset 0 0 0 1px #bbbbc3b0,
+    inset 0 -5px 0 #282930b8,
+    inset 0 3px 4px #ececf38f,
     0 13px 22px #020a0d80;
 }
 .arduboy-device .arduboy-console::before {
@@ -33,17 +33,17 @@
   inset: 5px 5px 8px;
   border-radius: 24px 24px 27px 27px;
   background:
-    radial-gradient(circle at 3px 3px, #174748 1px, transparent 1.2px) right 11px bottom 7px / 7px 7px no-repeat,
-    radial-gradient(circle at 3px 3px, #174748 1px, transparent 1.2px) right 18px bottom 7px / 7px 7px no-repeat,
-    radial-gradient(circle at 3px 3px, #174748 1px, transparent 1.2px) right 25px bottom 7px / 7px 7px no-repeat,
-    radial-gradient(circle at 3px 3px, #174748 1px, transparent 1.2px) right 32px bottom 7px / 7px 7px no-repeat,
-    radial-gradient(circle at 3px 3px, #174748 1px, transparent 1.2px) right 39px bottom 7px / 7px 7px no-repeat,
+    radial-gradient(circle at 3px 3px, #42434d 1px, transparent 1.2px) right 11px bottom 7px / 7px 7px no-repeat,
+    radial-gradient(circle at 3px 3px, #42434d 1px, transparent 1.2px) right 18px bottom 7px / 7px 7px no-repeat,
+    radial-gradient(circle at 3px 3px, #42434d 1px, transparent 1.2px) right 25px bottom 7px / 7px 7px no-repeat,
+    radial-gradient(circle at 3px 3px, #42434d 1px, transparent 1.2px) right 32px bottom 7px / 7px 7px no-repeat,
+    radial-gradient(circle at 3px 3px, #42434d 1px, transparent 1.2px) right 39px bottom 7px / 7px 7px no-repeat,
     radial-gradient(circle, #ffd185 20%, #a05b29 27%, #522e23 36%, transparent 43%) right 13px top 8px / 12px 12px no-repeat,
-    repeating-linear-gradient(90deg, #4a857b19 0 1px, transparent 1px 9px) 92% 0 / 52px 27px no-repeat,
-    repeating-linear-gradient(0deg, #4a857b1b 0 1px, transparent 1px 7px) 92% 0 / 52px 27px no-repeat,
-    repeating-linear-gradient(90deg, #487e7140 0 1px, transparent 1px 5px) left 13px bottom 8px / 31px 4px no-repeat,
-    linear-gradient(165deg, #fff8e9, var(--case-face) 49%, #d9cbae);
-  box-shadow: inset 0 0 0 1px #f5fff0cc, 0 1px 3px #153b4299;
+    repeating-linear-gradient(90deg, #53535c19 0 1px, transparent 1px 9px) 92% 0 / 52px 27px no-repeat,
+    repeating-linear-gradient(0deg, #53535c1b 0 1px, transparent 1px 7px) 92% 0 / 52px 27px no-repeat,
+    repeating-linear-gradient(90deg, #57575f40 0 1px, transparent 1px 5px) left 13px bottom 8px / 31px 4px no-repeat,
+    linear-gradient(165deg, #e7e6ec, var(--case-face) 49%, #a2a2ac);
+  box-shadow: inset 0 0 0 1px #f5f5fccc, 0 1px 3px #36363e99;
   pointer-events: none;
 }
 .arduboy-device .arduboy-console::after {
@@ -58,9 +58,9 @@
   pointer-events: none;
 }
 .arduboy-device .arduboy-console .arduboy-display {
-  border-color: #142f30;
+  border-color: #303139;
   border-radius: 12px;
-  box-shadow: 0 0 0 1px #f7f2d8, 0 0 0 2px #6e7a66, inset 0 0 2px #000;
+  box-shadow: 0 0 0 1px #e1e1e9, 0 0 0 2px #74747c, inset 0 0 2px #000;
   justify-self: center;
 }
 /* Desktop-only physical buttons. Coordinates remain real DOM targets. */
@@ -78,7 +78,7 @@
   content: '';
   position: absolute;
   inset: 3px 3px 6px;
-  background: linear-gradient(#356064, #163638);
+  background: linear-gradient(#484a52, #25262c);
   clip-path: polygon(35% 0, 65% 0, 65% 29%, 100% 29%, 100% 71%, 65% 71%, 65% 100%, 35% 100%, 35% 71%, 0 71%, 0 29%, 35% 29%);
   pointer-events: none;
 }
@@ -90,11 +90,11 @@
   width: 44px;
   height: 44px;
   min-height: 44px;
-  color: #e8f8e5;
-  background: #244b4d;
-  border: 1px solid #729a89;
+  color: #f1f1f7;
+  background: #383942;
+  border: 1px solid #82838b;
   border-radius: 7px;
-  box-shadow: inset 0 1px 1px #afd1c366, 0 2px 0 #122528;
+  box-shadow: inset 0 1px 1px #b7b8c466, 0 2px 0 #22232b;
   font-size: 15px;
 }
 .arduboy-device .arduboy-dpad button:nth-child(1) {left: 44px; top: 0}
@@ -111,14 +111,14 @@
   height: 49px;
   min-height: 44px;
   border-radius: 50%;
-  border-color: #9f5031;
-  color: #371e18;
-  background: radial-gradient(circle at 35% 26%, #fff4a6 2%, #ffd875 26%, var(--case-amber) 73%, #d77b44 85%);
-  box-shadow: inset 0 1px 2px #fff7d9, 0 3px 0 #b2633d, 0 6px 8px #3c3e325c;
+  border-color: #741522;
+  color: #fff1f0;
+  background: radial-gradient(circle at 35% 26%, #ff8290 2%, #eb4b61 26%, var(--case-amber) 73%, #8b172a 85%);
+  box-shadow: inset 0 1px 2px #ffc0c5, 0 3px 0 #761728, 0 6px 8px #3c3e325c;
 }
 .arduboy-device .arduboy-ab button:first-child {
   margin-block-start: 15px;
-  background: radial-gradient(circle at 36% 25%, #ffdb8f 4%, #ffc16f 44%, #e6904b 73%, #c85d36 88%);
+  background: radial-gradient(circle at 36% 25%, #fa8290 4%, #df455a 44%, #b62035 73%, #861629 88%);
 }
 .arduboy-device .arduboy-console .arduboy-control:focus-visible {
   outline-color: #153e46;
@@ -150,3 +150,102 @@
   .arduboy-device .arduboy-console .arduboy-display { border-color: CanvasText }
   .arduboy-device .arduboy-console .arduboy-control { border-color: ButtonText }
 }
+
+/* The current visual viewport is the whole stage; only the catalog may scroll. */
+.arduboy-app {
+ position: fixed;
+ inset: var(--arduboy-viewport-top, 0px) 0 auto;
+ box-sizing: border-box;
+ height: 100dvh;
+ height: var(--arduboy-viewport-height, 100dvh);
+ padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+ display: grid;
+ grid-template-rows: auto minmax(0,1fr);
+ row-gap: 8px;
+ overflow: hidden;
+}
+.arduboy-app[data-arduboy-touch] {
+ padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
+}
+.arduboy-header,.arduboy-columns {width: min(100%,1096px);min-width:0;margin: 0 auto}
+.arduboy-header button {flex:0 0 auto;white-space:nowrap}
+.arduboy-heading {flex:1;min-width:0}
+.arduboy-columns {position:relative; min-height:0; align-items:stretch;}
+.arduboy-library {min-height:0; grid-template-rows: auto auto minmax(0,1fr) auto;}
+.arduboy-list {min-height:0;max-height:none;grid-auto-rows:max-content;align-content:start;}
+.arduboy-player {min-height:0; grid-template-rows:auto minmax(0,1fr) auto auto}
+.arduboy-toolbox {display:grid;gap:8px;min-width:0;align-content:start;}
+.arduboy-case-well {min-width:0;min-height:0;display:grid;align-items:center;container-type:size;}
+.arduboy-device .arduboy-case-well .arduboy-console {
+ --case-row: 104px;
+ --case-frame: 28px;
+ width:min(100%,332px,max(32px,calc((100cqh - var(--case-head) - var(--case-tail) - var(--case-gap) - var(--case-row)) * 2 + var(--case-frame))));
+}
+.arduboy-device .arduboy-display {box-sizing:border-box;max-height:none;width:100%;}
+.arduboy-app[data-arduboy-touch] .arduboy-case-well .arduboy-console {
+ width:min(100%,440px,max(32px,calc(100cqh - var(--case-head) - var(--case-tail))));
+}
+.arduboy-app[data-arduboy-touch] .arduboy-device .arduboy-display {width:100%;max-height:none;}
+.arduboy-catalog-toggle,.arduboy-tools-toggle {display:none;}
+@media (max-width:680px), (max-height:530px) {
+ .arduboy-header {gap:6px}
+ .arduboy-heading p {display:none}
+ .arduboy-heading h1 {font-size:clamp(13px,3.8vw,22px); overflow-wrap:anywhere}
+ .arduboy-header button {font-size:12px;padding-inline:8px}
+ .arduboy-columns {grid-template-columns:minmax(0,1fr)}
+ .arduboy-catalog-toggle,.arduboy-tools-toggle {display:inline-block}
+ .arduboy-library {display:none;position:absolute;z-index:5;inset:0;width:min(100%,420px);box-sizing:border-box}
+ .arduboy-app[data-arduboy-catalog] .arduboy-library {display:grid}
+ .arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-toolbox {display:none}
+ .arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-player {grid-template-rows:minmax(0,1fr) auto auto}
+ .arduboy-footer {line-height:1.2}
+ .arduboy-hint {min-height:0;}
+}
+@media (min-width:440px) and (max-height:530px) and (orientation:landscape) {
+ .arduboy-app {row-gap:5px}
+ .arduboy-library {width:min(65%,420px);}
+ .arduboy-player,.arduboy-app[data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-player {
+  grid-template-columns:minmax(130px,.7fr) minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"tools device" "hint device" "foot device";
+  gap:6px 8px;padding:6px 8px;
+ }
+ .arduboy-toolbox {grid-area:tools}
+ .arduboy-hint {grid-area:hint}
+ .arduboy-footer {grid-area:foot}
+ .arduboy-case-well {grid-area:device}
+ .arduboy-app[data-arduboy-touch] .arduboy-case-well .arduboy-console {--case-head:27px;--case-tail:12px}
+ .arduboy-device .arduboy-case-well .arduboy-console {--case-head:28px;--case-tail:15px;--case-gap:6px;}
+ .arduboy-device .arduboy-console::after {inset-block-start:9px;}
+}
+@media (max-width:680px) and (max-height:660px) and (orientation:portrait) {
+ .arduboy-device .arduboy-case-well .arduboy-console {--case-head:31px;--case-tail:20px;--case-gap:8px;}
+ .arduboy-device .arduboy-console::after {inset-block-start:10px;}
+}
+@media (max-width:350px) {
+ .arduboy-header {gap:4px}
+ .arduboy-header button {padding-inline:5px}
+ .arduboy-device:not(:where([data-arduboy-touch] *)) .arduboy-console {padding-inline:8px;}
+ .arduboy-device:not(:where([data-arduboy-touch] *)) .arduboy-ab {gap:4px}
+}
+
+/* These colored caps sit above, but never intercept, Ardens' actual native touch
+   buttons. Translucent color leaves the emulator's own pressed highlight visible. */
+.arduboy-app[data-arduboy-touch] .arduboy-display[data-arduboy-state=playing]::before,
+.arduboy-app[data-arduboy-touch] .arduboy-display[data-arduboy-state=playing]::after {
+ position:absolute;
+ width:20.3%;
+ aspect-ratio:1;
+ z-index:1;
+ display:grid;
+ place-items:center;
+ border-radius:50%;
+ transform:translate(-50%,-50%);
+ pointer-events:none;
+ background:radial-gradient(circle at 36% 25%,#f46a7fde,#c9223ae0 63%,#861629d7 92%);
+ box-shadow:inset 0 0 0 1px #ffb9c13f,inset 0 -3px 0 #69132484;
+ color:#fff8f9;
+ font:800 clamp(11px,2.8cqh,16px)/1 ui-monospace,monospace;
+}
+.arduboy-app[data-arduboy-touch] .arduboy-display[data-arduboy-state=playing]::before {content:'A';left:64.0625%;top:79.6875%;}
+.arduboy-app[data-arduboy-touch] .arduboy-display[data-arduboy-state=playing]::after {content:'B';left:85.9375%;top:70.3125%;}
