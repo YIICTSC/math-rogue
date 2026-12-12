@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {walkMuseumAisle} from './fixtures/island-museum-walk-browser.mjs';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -354,22 +355,19 @@ try{
       assert(item.choices.every(a=>a[lang].length>3));assert(item.detail[lang].length>10);
      }
     }
-    // Use the middle aisle before turning to a side tank, and walk straight
-    // to the flower display through the reopened insect gallery aisle.
-    const U='ArrowUp',R='ArrowRight',L='ArrowLeft';
     const route=[
-     ['fossil',fixture.ids.fossil[0],[U]],
-     ['fish',fixture.ids.fish[0],[U,U,U,U,L]],
-     ['fish',fixture.extra[0],[U,U,U,U,L]],
-     ['fish',fixture.ids.fish[1],[U,U,U,U,R]],
-     ['insect',fixture.ids.insect[0],[U,U,U]],
-     ['sea',fixture.ids.sea[1],[R,U,U,U]],
+     ['fossil',fixture.ids.fossil[0]],
+     ['fish',fixture.ids.fish[0]],
+     ['fish',fixture.extra[0]],
+     ['fish',fixture.ids.fish[1]],
+     ['insect',fixture.ids.insect[0]],
+     ['sea',fixture.ids.sea[1]],
     ];
-    for(const [room,id,directions] of route){
+    for(const [room,id] of route){
      // Re-enter each physical display from the gallery entrance, using the normal walking controls.
      if(await hall.getAttribute('data-museum-room')===room)await visit(room==='fossil'?'fish':'fossil');
      await visit(room);
-     for(const direction of directions)await page.keyboard.press(direction);
+     await walkMuseumAisle(page,hall,{room,exhibit:id,donated:fixture.ids[room]});
      await a(hall.locator('.island-museum-direction .island-primary'));
      if(room==='fish'&&id===fixture.extra[0]){
       const other=hall.locator('[data-museum-specimen-card='+fixture.ids.fish[0]+']');
@@ -419,7 +417,7 @@ try{
     await visit('fossil');await visit('sea');
     console.log('PASS',q.lang,fallback?'2D':'WebGL',data.length+' multilingual observation cards; six live exhibit paths; wrong/retry; correct; no charge; same opened card and location after learning');
    }
-   for(const arrow of ['ArrowLeft','ArrowUp','ArrowUp','ArrowUp'])await page.keyboard.press(arrow);
+   await walkMuseumAisle(page,hall,{room:'sea',exhibit:'seaStar',stationId:'shore',donated:fixture.ids.sea});
    const inspect=hall.locator('.island-museum-direction .island-primary');
    if(!fallback&&q.lang==='ja'){
     const watch=hall.locator('[data-museum-watch-open]');await a(watch);
