@@ -47,7 +47,7 @@
   pointer-events: none;
 }
 .arduboy-device .arduboy-console::after {
-  content: '学ロ POCKET';
+  content: 'GAKURO POCKET';
   position: absolute;
   z-index: 1;
   inset-block-start: 13px;
@@ -446,4 +446,44 @@
 }
 @media (forced-colors:active) {
  .arduboy-device .arduboy-console .arduboy-dpad .arduboy-control {border:1px solid ButtonText;}
+}
+
+/* A hardware-style reset at the upper edge. Landscape LCD begins in a
+   different column, and portrait leaves a full 44px clear of the frame. */
+.arduboy-device .arduboy-console .arduboy-case-reset {
+ position:absolute;
+ z-index:2;
+ inset-block-start:0;
+ inset-inline-end:6px;
+ box-sizing:border-box;
+ display:grid;
+ justify-items:center;
+ align-content:start;
+ padding:0;
+ padding-block-start:8px;
+ min-inline-size:44px;
+ min-block-size:44px;
+ background:transparent;
+ border:0;
+ box-shadow:none;
+ color:#272a30;
+ font:800 9px/1 ui-monospace,monospace;
+ text-transform:uppercase;
+}
+.arduboy-device .arduboy-console .arduboy-case-reset::before {
+ content:'';
+ inline-size:22px;
+ block-size:5px;
+ margin-block-end:3px;
+ border-radius:6px;
+ background:linear-gradient(#666972,#292c31);
+ box-shadow:0 1px 1px #292c31,inset 0 1px 0 #a6a8b3;
+}
+.arduboy-device .arduboy-console .arduboy-case-reset:focus-visible {
+ outline:2px solid currentColor;
+ outline-offset:-2px;
+}
+.arduboy-device .arduboy-console .arduboy-case-reset:disabled {opacity:.48;}
+@media (orientation:portrait), (min-height:531px) {
+ .arduboy-device .arduboy-console:has(>.arduboy-case-reset) .arduboy-display {margin-block-start:max(0px,calc(44px - var(--case-head)));}
 }
