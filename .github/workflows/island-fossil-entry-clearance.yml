@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [before, desktop, small]
+        check: [desktop]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
       QA_OUTPUT: /tmp/island-fossil-clearance

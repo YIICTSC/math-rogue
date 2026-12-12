@@ -34,7 +34,7 @@ try{
   }]});
  await vite.listen();
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
- const context=await browser.newContext({viewport:touch?{width:568,height:320}:{width:1200,height:760},hasTouch:touch,timezoneId:'Asia/Tokyo',locale:'ja-JP'});
+ const context=await browser.newContext({viewport:touch?{width:568,height:320}:{width:1200,height:760},hasTouch:!previous,timezoneId:'Asia/Tokyo',locale:'ja-JP'});
  await disableCivicWebgl(context);
  const page=await context.newPage(),errors=[];
  await routeCivicHero(page,hero);page.setDefaultTimeout(45000);page.on('pageerror',e=>errors.push(e.message));
@@ -78,10 +78,10 @@ try{
  const take=label=>civicScreenshot(context,page,output,'fossil-'+stage+'-'+(touch?'568x320':'1200x760')+'-'+label);
  await take('entry');
  const pad=hall.locator('.island-stick');
- const c=touch?await context.newCDPSession(page):null;
+ const c=!previous?await context.newCDPSession(page):null;
  const withMovement=async(dx,dz,check)=>{
   const keys=[...(dx?[dx<0?'KeyA':'KeyD']:[]),...(dz?[dz<0?'KeyW':'KeyS']:[])];
-  if(!c){for(const code of keys)await page.keyboard.down(code);try{await check();}finally{for(const code of keys)await page.keyboard.up(code);}return;}
+  if(!touch){for(const code of keys)await page.keyboard.down(code);try{await check();}finally{for(const code of keys)await page.keyboard.up(code);}return;}
   await pad.scrollIntoViewIfNeeded();const b=await pad.boundingBox();assert(b&&b.width>=40&&b.height>=40,'touch stick accessible');
   const x=b.x+b.width/2,y=b.y+b.height/2,m=Math.max(1,Math.hypot(dx,dz));
   await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
@@ -168,5 +168,5 @@ try{
  const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).state,key);
  for(const k of ['position','avatar','coins','energy','inventory','fossilDonations'])assert.deepEqual(saved[k],baseline[k],k);
  assert.deepEqual(errors,[]);
- console.log('PASS',stage,quality,touch?'touch 568x320':'keyboard 1200x760','80 fossils remain accessible across 23 stations; original avatar and ordinary save state unchanged');
+ console.log('PASS',stage,quality,touch?'touch 568x320':previous?'keyboard 1200x760':'WASD and analog touch 1200x760','80 fossils remain accessible across 23 stations; original avatar and ordinary save state unchanged');
 }finally{await browser?.close();await vite?.close();}
