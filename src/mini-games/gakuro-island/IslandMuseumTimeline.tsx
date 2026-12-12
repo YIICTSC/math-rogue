@@ -91,17 +91,17 @@ export function IslandMuseumTimeline({state,lang,paused,lowQuality,onAction,onBa
     label={L('三つの資料ケースと年表机がある立体展示室','3D gallery with three source cases and a timeline table','3つの しりょうと ねんぴょうの つくえが ある 3Dの へや')}
     fallback={<svg className="island-history-floor" viewBox="0 0 280 240" role="img" aria-label={L('三つの資料ケースと年表机がある展示室','Gallery with three source cases and a timeline table','3つの しりょうと ねんぴょうの つくえが ある へや')}>
     <rect width="280" height="240" fill="#c9b8a6" rx="13"/>
-    {Array.from({length:42},(_,i)=><rect key={i} x={i%7*40+1} y={Math.floor(i/7)*40+1} width="38" height="38" rx="4" fill={i%2?'#ded1b7':'#e9dec9'}/>)}
+    {Array.from({length:42},(_,i)=><rect key={i} x={i%7*40+1} y={Math.floor(i/7)*40+1} width="38" height="38" rx="4" fill={i%7===HISTORY_ENTRY.x?'#a9c1a8':i%2?'#ded1b7':'#e9dec9'}/>)}
     <path d="M14 12H266" stroke="#a18a78" strokeWidth="7" strokeLinecap="round"/>
     {HISTORY_SOURCES_IDS.map(id=>{const q=HISTORY_CASES[id],seen=read.includes(id);return <g key={id} transform={'translate('+(q.x*40)+' '+(q.z*40)+')'}>
      <rect x="2" y="1" width="36" height="37" rx="6" fill={seen?'#c4ae8a':'#afa28d'} stroke={id===neighbor?'#496c64':'#eee4ce'} strokeWidth={id===neighbor?2.5:1.2}/>
      <svg x="1" y="1" width="38" height="32" viewBox="0 0 60 48"><HistoryArtifact id={id}/></svg>
     </g>;})}
-    <g transform="translate(120 160)">
+    <g data-history-timeline-marker transform={'translate('+(HISTORY_TABLE.x*40)+' '+(HISTORY_TABLE.z*40)+')'}>
      <rect x="3" y="6" width="34" height="29" rx="5" fill="#9a735a"/><path d="M7 12h26v13H7z" fill="#f4dfb0"/>
      <path d="M9 19h21m-17-3v6m6-6v6m6-6v6" stroke="#9b8065" strokeWidth="1.4"/>
     </g>
-    <rect x="123" y="203" width="34" height="33" rx="6" fill="#8fa192"/>
+    <rect x={HISTORY_ENTRY.x*40+3} y={HISTORY_ENTRY.z*40+3} width="34" height="33" rx="6" fill="#8fa192"/>
     <g transform={'translate('+(p.x*40+20)+' '+(p.z*40+20)+')'} aria-hidden="true">
      <IslandIndoorMarker avatar={state.avatar} lang={lang} x={0} z={0}/>
     </g>
