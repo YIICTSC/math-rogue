@@ -13,6 +13,8 @@ const wasmHash='BJPCVhq6jlgAISwpwPVTUFLXVxu5yvFW2jzPBaOyA+qgEWNVnh4zUxpyslpumk9a
 const max=16*1024*1024;
 const codes={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,KeyA:90,KeyB:88,F8:119};
 const running=new Set();
+const touchKeys=new Map();
+const touchMode=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
 const canvas=document.getElementById('canvas');
 let port, loaded=false;
 function status(type,message) {port?.postMessage({type,message});}
@@ -34,10 +36,46 @@ function press(code,down) {
  // The upstream Sokol Web runtime registers its key callbacks on the window.
  window.dispatchEvent(event);
 }
-function releaseAll(){for(const code of [...running])press(code,false);}
+function releaseAll(){touchKeys.clear();for(const code of [...running])press(code,false);}
 window.addEventListener('blur',releaseAll);
 canvas.addEventListener('pointerdown',()=>canvas.focus());
 canvas.addEventListener('contextmenu',event=>event.preventDefault());
+// Use Ardens' own rendered positions. Forward pointer input within this same
+// focused frame as a fallback when the native touch adapter misses an event.
+const touchButtons=Object.freeze([
+ ['ArrowUp',6,2,4],['ArrowDown',6,10,4],['ArrowLeft',2,6,4],['ArrowRight',10,6,4],['KeyA',18,7,5],['KeyB',25,4,5]
+]);
+function buttonAt(event){
+ const bounds=canvas.getBoundingClientRect(),w=Math.min(bounds.width,bounds.height*2),h=w/2;
+ const ox=(bounds.width-w)/2,oy=Math.min(bounds.height/2,bounds.height-h);
+ const x=event.clientX-bounds.left,y=event.clientY-bounds.top;
+ let match=null, nearest=Infinity;
+ for(const [key,sx,sy,sz] of touchButtons){
+  const side=sz*w/32;
+  const u=(x-ox-sx*w/32)/side-.5,v=(y-oy-sy*h/16)/side-.5;
+  if(Math.abs(u)<=.72&&Math.abs(v)<=.72&&u*u+v*v<nearest){match=key;nearest=u*u+v*v;}
+ }
+ return match;
+}
+function setTouchKey(id,key){
+ const prev=touchKeys.get(id);
+ if(prev===key)return;
+ const others=[...touchKeys.entries()].filter(([active])=>active!==id).map(([,code])=>code);
+ if(prev&&!others.includes(prev))press(prev,false);
+ if(key){touchKeys.set(id,key);if(!others.includes(key))press(key,true);}
+ else touchKeys.delete(id);
+}
+if(touchMode){
+ canvas.addEventListener('pointerdown',event=>{
+  if(!loaded||event.pointerType==='mouse')return;
+  const key=buttonAt(event);
+  if(!key)return;
+  canvas.setPointerCapture(event.pointerId);
+  setTouchKey(event.pointerId,key);
+ });
+ canvas.addEventListener('pointermove',event=>{if(touchKeys.has(event.pointerId)){const key=buttonAt(event);if(key)setTouchKey(event.pointerId,key);}});
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,event=>setTouchKey(event.pointerId,null));
+}
 function load(files){
  if(loaded||!Array.isArray(files)||!files.length||files.length>3||files.some(x=>
   !x||!['file','save'].includes(x.param)||!['game.hex','game.arduboy','cart.bin','fx.bin','save.bin'].includes(x.name)||
@@ -60,7 +98,7 @@ async function boot(){
   const [js,wasm]=await Promise.all([pinned('ArdensPlayer.js',jsHash,167628),pinned('ArdensPlayer.wasm',wasmHash,1174751)]);
   window.Module={canvas,wasmBinary:new Uint8Array(wasm),
    onRuntimeInitialized:()=>setTimeout(()=>{
-    if(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches){
+    if(touchMode){
      Module.ccall('setparam','number',['string','string'],['touch','1']);
      canvas.dataset.ardensNativeTouch='true';
     }
