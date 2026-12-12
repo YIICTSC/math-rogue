@@ -31,9 +31,7 @@ async function showMenu(page,url){
 for(const [key,engine] of [['webkit',webkit],['chromium',chromium]]){
  const browser=await engine.launch();
  try {
- for(const [width,height] of [[390,844],[320,568],[568,320]]){
- const label=key+'-'+width+'x'+height;
- const context=await browser.newContext({...devices['iPhone 13'], viewport:{width,height},deviceScaleFactor:1,locale:'en-US'});
+ const context=await browser.newContext({...devices['iPhone 13'], viewport:{width:390,height:844},deviceScaleFactor:1,locale:'en-US'});
  await context.addInitScript(()=>{
   if(window!==window.top)return;
   localStorage.setItem('pixel_spire_language_mode_v1','ENGLISH');
@@ -48,7 +46,11 @@ for(const [key,engine] of [['webkit',webkit],['chromium',chromium]]){
  const page=await context.newPage();
  await showMenu(page,debug.href);
  await page.locator('[data-mini-game-id=ARDUBOY]').tap();
+ for(const [width,height] of [[390,844],[320,568],[568,320]]){
+ const label=key+'-'+width+'x'+height;
+ await page.setViewportSize({width,height});
  await page.locator('.arduboy-catalog-toggle').tap();
+ await page.getByRole('searchbox').clear();
  await page.locator('[data-arduboy-category-select]').selectOption('1');
  const games=page.locator('[data-arduboy-game]');
  assert.equal(await games.count(),87);
@@ -89,7 +91,7 @@ for(const [key,engine] of [['webkit',webkit],['chromium',chromium]]){
  assert(await games.count()>0&&await games.count()<87);
  await games.first().tap();
  await panel.waitFor({state:'hidden'});
- await context.close();
  }
+ await context.close();
  }finally{await browser.close();}
 }
