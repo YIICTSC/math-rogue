@@ -99,7 +99,7 @@ export async function startIslandVisitPilotReceiver({
     (state==='locked'?'<p>ホストの開始を待っています。</p>':r?'<a href="'+PILOT+'play">見学画面を開く</a>':prompt(false))+'</main>');
    if(p===PILOT+'operator')return page(res,'<main><h1>試験管理</h1>'+(r!=='operator'?prompt(true):
     state==='locked'?form('operator/arm',press('この試験を開始'))+'<p>開始するまで見学はできません。</p>':
-    '<a href="'+PILOT+'play">ホスト画面を開く</a><details><summary>参加者用の今回限りの入場鍵</summary><code data-visitor-key>'+visitorKey+'</code></details>'+
+    '<a href="'+PILOT+'play" target="_blank" rel="noopener">ホスト画面を開く</a><p>この管理タブは停止操作のため開いたままにしてください。</p><details><summary>参加者用の今回限りの入場鍵</summary><code data-visitor-key>'+visitorKey+'</code></details>'+
     form('operator/stop',press('試験のアクセスを停止')))+'</main>');
    if(p===PILOT+'client.css')return send(res,200,css,'text/css; charset=utf-8');
    if(p===PILOT+'play' && state==='armed' && r)return page(res,
