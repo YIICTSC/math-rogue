@@ -6,7 +6,7 @@ assert.equal(ARDUBOY_CATALOG.length,534);
 assert.equal(new Set(ARDUBOY_CATALOG.map(x=>x.hexUrl)).size,534);
 assert.ok(ARDUBOY_CATALOG.every(x=>x.title&&x.id&&x.hexUrl.endsWith('.hex')));
 assert.equal(ARDUBOY_CATALOG[0].title,'Hopper');
-assert.equal(ARDUBOY_CATALOG[86].title,"Chaos Pendulums World");
+assert.equal(ARDUBOY_CATALOG[86].title,"Peg-El");
 assert.equal(ARDUBOY_CATALOG[87].title,'Prince of Arabia');
 assert.equal(ARDUBOY_CATALOG[115].title,'Euchre');
 assert.equal(ARDUBOY_CATALOG.at(-1).title,'FractalBernsly');
