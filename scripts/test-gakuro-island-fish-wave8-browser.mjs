@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import {walkMuseumAisle} from './fixtures/island-museum-walk-browser.mjs';
 import {walkToIslandFacility} from './fixtures/island-civic-walk.mjs';
-import {armCivicStop,civicScreenshot,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
+import {civicScreenshot,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -54,10 +55,6 @@ try{
     await act(picker.getByRole('button',{name:'計算',exact:true}));await act(picker.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first());
     await act(picker.getByRole('button',{name:/この条件で開始/}));await act(page.getByRole('button',{name:/つづきから/}));await f.waitFor();
    }
-   async function move(x,z,dx,dz,key){
-    const stop=await armCivicStop(page,{attr:'data-museum-position',x,z,dx,dz,key,tolerance:.13,axisTolerance:.25,touch:false});
-    await page.keyboard.down(key);try{await stop();}finally{await page.keyboard.up(key);}
-   }
 
    await enter();
    await page.getByRole('button',{name:'つりをする',exact:true}).evaluate((button,roll)=>{
@@ -95,12 +92,11 @@ try{
     await button('展示室に戻る').press('Enter');
     assert.equal(await room.locator('[data-museum-exhibit='+id+']').getAttribute('data-placed'),'true');
    }
-   for(const [id,x,dx,label,angle,slot] of [
-    ['islandFreshwaterGoby',2.38,-1,'freshwater-goby-side','side','1,5.89'],
-    ['islandSawfish',5.62,1,'sawfish-above','above','7,5.89'],
+   for(const [id,label,angle,stationId] of [
+    ['islandFreshwaterGoby','freshwater-goby-side','side','river-fins'],
+    ['islandSawfish','sawfish-above','above','ocean-silhouettes'],
    ]){
-    assert.equal(await room.locator('[data-museum-exhibit='+id+']').getAttribute('data-museum-slot'),slot);
-    await move(x,6,dx,0,dx<0?'KeyA':'KeyD');
+    await walkMuseumAisle(page,room,{room:'fish',exhibit:id,stationId,donated:taxa});
     await button('展示を調べる').press('Enter');
     const preview=room.locator('[data-museum-inspected='+id+'] [data-island-fossil-model='+id+'][data-island-fossil-renderer=ready]');
     await preview.locator('canvas').waitFor();
