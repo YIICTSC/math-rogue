@@ -1,0 +1,38 @@
+name: Verify renovated museum study loops
+on:
+  push:
+    branches: [codex/island-renovation-study-ci-proof]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        config: ['ja,0,0','ja,1,0','en,1,0','hi,1,0','ja,0,1','en,1,1']
+    env:
+      QA_OUTPUT: /tmp/museum-study-check
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/models/gakuro-island/museum
+            public/models/protagonists
+            public/fonts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: |
+          IFS=, read -r MUSEUM_LOOP_CASE CIVIC_FALLBACK SPECIMEN_CARDS_PROOF <<< '${{ matrix.config }}'
+          export MUSEUM_LOOP_CASE CIVIC_FALLBACK SPECIMEN_CARDS_PROOF
+          node scripts/test-gakuro-island-museum-study-loop-browser.mjs
