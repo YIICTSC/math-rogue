@@ -6,6 +6,7 @@ on:
       - 'src/**'
       - 'scripts/test-arduboy-debug-player-browser.mjs'
       - 'scripts/test-arduboy-debug-audio-browser.mjs'
+      - 'scripts/test-arduboy-ios-catalog-qa.mjs'
       - 'scripts/fixtures/arduboy-audio-probe.c'
       - '.github/workflows/arduboy-debug-player.yml'
   workflow_dispatch:
