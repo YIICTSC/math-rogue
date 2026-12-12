@@ -52,8 +52,12 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:4197/ >/dev/null || { tail -60 /tmp/arduboy-vite.log; exit 1; }
-          export PULSE_SERVER=unix:/tmp/arduboy-qa-pulse
-          pulseaudio --start --exit-idle-time=-1 --load="module-native-protocol-unix socket=/tmp/arduboy-qa-pulse"
+          unset PULSE_SERVER
+          pulseaudio --start --exit-idle-time=-1
+          for i in $(seq 1 10); do
+            pactl info > /dev/null && break
+            sleep 0.25
+          done
           pactl load-module module-null-sink sink_name=arduboy_qa
           pactl set-default-sink arduboy_qa
           avr-gcc -mmcu=atmega32u4 -DF_CPU=16000000UL -Os scripts/fixtures/arduboy-audio-probe.c -o /tmp/arduboy-tone.elf
