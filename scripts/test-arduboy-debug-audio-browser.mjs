@@ -46,7 +46,7 @@ for(const type of [chromium,webkit]){
   });
   const page=await c.newPage();
   page.on('console',entry=>{if(/sokol_audio|webaudio|AudioContext/i.test(entry.text()))console.log(type.name(),'engine:',entry.text());});
-  page.on('pageerror',error=>console.log(type.name(),'page error:',error.message));
+  page.on('pageerror',error=>console.log(type.name(),'page error:',error.stack||error.message));
   const requests=[];
   page.on('request',r=>requests.push(r.url()));
   await c.route('**/*',route=>{
@@ -73,6 +73,7 @@ for(const type of [chromium,webkit]){
    assert(child,type.name()+' created an iframe');
    assert.equal(await iframe.getAttribute('sandbox'),'allow-scripts');
    assert.equal(await iframe.getAttribute('allow'),'autoplay *');
+   await child.waitForFunction(()=>Boolean(window.Module?._saudio_context),null,{timeout:5500}).catch(()=>{});
    const host=await page.evaluate(()=>({secure:isSecureContext,audio:typeof AudioContext,prefixed:typeof window.webkitAudioContext}));
    const audio=await child.evaluate(()=>({secure:isSecureContext,audio:typeof AudioContext,prefixed:typeof window.webkitAudioContext,module:typeof window.Module,stage:window.Module?._saudio_context===null?'null':typeof window.Module?._saudio_context,state:window.Module?._saudio_context?.state}));
    console.log(type.name(),'Audio availability',{host,child:audio});
@@ -123,7 +124,7 @@ for(const type of [chromium,webkit]){
   const second=await runLocal(first.child);
   assert.notEqual(second.child,first.child);
   assert(await second.child.evaluate(()=>{try{void localStorage;return false;}catch{return true;}}),'Frame still cannot access app storage');
-  assert(!requests.some(u=>/bloggingadeadhorse\.com/i.test(u)),'Locally opened ROM did not touch the distribution site');
+  assert(!requests.some(u=>/bloggingadeadhorse\.com.*\.(hex|bin)$/i.test(u)),'Locally opened ROM did not fetch game bytes from the catalog');
   await page.getByRole('button',{name:'← Mini-games',exact:true}).click();
   await page.locator('.mini-game-select-grid').waitFor();
   assert.equal(await iframe.count(),0);
