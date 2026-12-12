@@ -101,7 +101,7 @@ try{
  const find=(x,name)=>panel(x).getByRole('button',{name,exact:true});
  const save=async x=>x.page.evaluate(()=>{
   const v=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;
-  return {inventory:v.inventory,coins:v.coins,position:v.position,correct:v.progress,farms:v.farm,plants:v.farms};
+  return {inventory:v.inventory,coins:v.coins,position:v.position,correct:localStorage.getItem('pixel_spire_mode_correct_counts_v1'),farmPlants:v.farmPlants,flowerGarden:v.flowerGarden};
  });
  const saves=await Promise.all([pc,a,b].map(save));
  await pc.panel.getByLabel('見学できる範囲').selectOption('near');
