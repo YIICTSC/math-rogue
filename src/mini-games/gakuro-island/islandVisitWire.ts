@@ -239,9 +239,10 @@ export function decodeIslandVisitServer(input:unknown):IslandVisitServerMessage|
   const beds:VisitFarmBed[]=[];
   for(const raw of v.beds){
    const b=record(raw);
-   if(!b||!exact(b,'stage','turn','move')||!time(b.turn)||FARM_STAGES[b.turn]!==b.stage)return null;
-   if(b.move!==null&&(!farmMove(b.move)||v.people!==2||(b.stage==='empty'?'seed':b.stage==='seeded'?'water':b.stage==='ready'?'pick':null)!==b.move))return null;
-   beds.push({stage:FARM_STAGES[b.turn],turn:b.turn,move:b.move});
+   if(!b||!exact(b,'stage','turn','move')||!time(b.turn)||b.turn>=FARM_STAGES.length||FARM_STAGES[b.turn]!==b.stage)return null;
+   const move=farmMove(b.move)?b.move:null;
+   if(b.move!==null&&(move===null||v.people!==2||(b.stage==='empty'?'seed':b.stage==='seeded'?'water':b.stage==='ready'?'pick':null)!==move))return null;
+   beds.push({stage:FARM_STAGES[b.turn],turn:b.turn,move});
   }
   return {type:v.type,round:v.round,attempt:v.attempt,people:v.people,beds:[beds[0],beds[1]]};
  }
