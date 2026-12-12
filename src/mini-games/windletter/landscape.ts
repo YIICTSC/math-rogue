@@ -1,4 +1,4 @@
-import {relays,caches,berries,ruins,nests,night,rain} from './island';
+import {routes,stamps,relays,caches,berries,ruins,nests,night,rain} from './island';
 import {courier} from './courier';
 import * as T from 'three';
 import {height,ports,winds,type Pilot} from './island';
@@ -72,7 +72,9 @@ export function landscape(canvas:HTMLCanvasElement){
     }return g;
   });
   const fill=new T.DirectionalLight(0xffe3c9,1.32);fill.position.set(3,2,6);scene.add(fill);
+  const offset=scene.children.length;
   const pose=courier(scene);
+  const rider=scene.children.slice(offset);
   const fruit=berries.map(([x,z])=>{
     const g=new T.Group();scene.add(g);g.position.set(x,height(x,z),z);
     part(g,ball,'#347337',0,.56,0).scale.set(1,.81,1);
@@ -151,6 +153,81 @@ export function landscape(canvas:HTMLCanvasElement){
     burst.scale.setScalar((p.power?10:7)*Math.max(.01,(.55-p.cool)/.34));
   }
   const shadow=part(scene,new T.CircleGeometry(.66,16).rotateX(-Math.PI/2),'#314936',0,0,0);
+  const mainland=new T.Group();
+  for(const obj of [...scene.children]){
+    if(!rider.includes(obj)&&obj!==shadow&&!(obj instanceof T.Light))mainland.add(obj);
+  }
+  scene.add(mainland);
+  const decks=routes.map((pads,l)=>{
+    const group=new T.Group();scene.add(group);
+    const mail:T.Mesh[]=[];
+    const disc=new T.CylinderGeometry(1,1,1,24);
+    pads.forEach(([x,z,y,r],i)=>{
+      part(group,disc,l?'#43859d':'#aacf72',x,y-.35,z).scale.set(r,.7,r);
+      const rock=part(group,cone,l?'#33335e':'#99775e',x,y-4,z);
+      rock.scale.set(r,7,r);rock.rotation.z=Math.PI;
+      const ring=part(group,new T.TorusGeometry(r-.32,.07,5,32),l?'#71fcfd':'#ffeeaf',x,y+.06,z);
+      ring.rotation.x=Math.PI/2;
+      if(stamps[l].includes(i)){
+        const letter=part(group,box,'#fff2be',x,y+1.8,z);
+        letter.scale.set(2,1.25,.22);
+        part(letter,ball,'#da4844',0,0,.6).scale.set(.13,.21,.5);
+        part(letter,ball,'#da4844',0,0,-.6).scale.set(.13,.21,.5);
+        mail.push(letter);
+        const beacon=part(group,disc,'#ffcc60',x,y+6,z);
+        beacon.scale.set(.12,10,.12);letter.userData.beacon=beacon;
+      }
+    });
+    for(let n=0;n<64;n++){
+      const side=n%2?1:-1,x=side*(33+rand()*43),z=rand()*150-84;
+      if(l){
+        const spire=part(group,cone,n%3?'#34335b':'#526ab8',x,-8,z);
+        spire.scale.set(7,24+rand()*43,7);
+        part(group,new T.OctahedronGeometry(1),'#61eedd',x,rand()*10,z).scale.set(1,4,1);
+      }else part(group,ball,'#fff5da',x,rand()*22-15,z).scale.set(12,3,6);
+    }
+    part(group,new T.PlaneGeometry(400,400).rotateX(-Math.PI/2),l?'#162a54':'#d6efff',0,-14,0);
+    // Cluster detail around the rim so the launch and landing lines remain clear.
+    const rotors:T.Group[]=[];
+    const shards=new T.OctahedronGeometry(1);
+    for(const [i,color] of (l?['#60faff','#807cef','#4baddf']:['#88ae3b','#fff2a0','#f38e53']).entries()){
+      group.add(scatter(l?shards:cone,color,pads.length*18,(o,j)=>{
+        const [x,z,y,r]=pads[Math.floor(j/18)];
+        const a=(j%18+rand()*.6)*Math.PI/9;
+        const d=r*(.8+rand()*.18),h=(.2+rand()**3)*(l?1.5:.58);
+        o.position.set(x+d*Math.cos(a),y+h*.4,z+d*Math.sin(a));
+        o.scale.set(.1+h*.1,h,.1+h*.1);o.rotation.z=Math.cos(a)*-.38;
+        if(i===0&&!l)o.scale.x=.3;
+      }));
+    }
+    pads.forEach(([x,z,y,r],i)=>{
+      const side=i%2?-1:1;
+      const px=x+side*(r-.5);
+      if(l){
+        const gem=part(group,shards,'#44defa',px,y+1.2,z);
+        gem.scale.set(.55,2,.55);gem.rotation.z=-side*.21;
+        gem.material.emissive.set('#0d738f');
+      }else{
+        part(group,cone,'#f5e4af',px,y+1.35,z).scale.set(.72,4,.72);
+        const rotor=new T.Group();group.add(rotor);rotor.position.set(px,y+2.6,z+.35);
+        for(let j=0;j<4;j++){
+          const a=j*Math.PI/2;
+          const blade=part(rotor,box,j%2?'#fff2cd':'#e95433',Math.cos(a)*.75,Math.sin(a)*.75,0);
+          blade.scale.set(1.35,.36,.14);blade.rotation.z=a+.14;
+        }
+        part(rotor,ball,'#f0b542',0,0,.1).scale.setScalar(.29);
+        rotors.push(rotor);
+      }
+    });
+    const dust=scatter(shards,l?'#78fcff':'#fffbd4',380,o=>{
+      o.position.set(rand()*65-32,rand()*21-6,rand()*96-54);
+      o.scale.setScalar(.035+rand()*.065);
+    });
+    group.add(dust);
+    return {group,mail,rotors,dust};
+  });
+  const raft=part(scene,new T.CylinderGeometry(3,3,.25,24),'#46efdf',0,0,0);
+  const lantern=new T.PointLight(0x7deeff,55,20);scene.add(lantern);
   let w=0,h=0;
   function draw(p:Pilot,t:number,move:number,face:number,pitch:number,portrait:boolean){
     if(w!==canvas.clientWidth||h!==canvas.clientHeight){
@@ -164,7 +241,29 @@ export function landscape(canvas:HTMLCanvasElement){
       lamp.material.emissive.set(on?'#ffad24':'#20daba');
     });
     fill.visible=portrait;
-    weather(p,t,portrait);
+    const layer=portrait?0:p.layer;
+    mainland.visible=!layer;
+    raft.visible=!!layer&&p.bridge>0;
+    raft.position.set(p.bx,p.by-.13,p.bz);
+    lantern.visible=layer===2;
+    lantern.position.set(p.x,p.y+3,p.z);
+    decks.forEach(({group,mail,rotors,dust},l)=>{
+      group.visible=layer===l+1;
+      if(!group.visible)return;
+      rotors.forEach((rotor,i)=>rotor.rotation.z=t*1.3+i);
+      dust.position.set(2*Math.sin(t*.45),Math.sin(t*.8),0);
+      mail.forEach((m,n)=>{
+        m.visible=m.userData.beacon.visible=!(p.post&(1<<(l*3+n)));
+        m.rotation.y=t*1.8;
+      });
+    });
+    if(!layer)weather(p,t,portrait);
+    else{
+      (scene.background as T.Color).set(layer===1?'#87d9fd':'#151836');
+      scene.fog!.color.copy(scene.background as T.Color);
+      light.intensity=layer===1?2.4:.38;
+    }
+    shadow.visible=!layer||!p.air;
     if(portrait)p={...p,x:0,z:42,y:height(0,42)};
     pose(p,t,portrait?0:move,face,portrait);
     camera.clearViewOffset();
@@ -176,10 +275,10 @@ export function landscape(canvas:HTMLCanvasElement){
       renderer.render(scene,camera);
       return;
     }
-    shadow.position.set(p.x,height(p.x,p.z)+.1,p.z);
+    shadow.position.set(p.x,layer?p.y+.04:height(p.x,p.z)+.1,p.z);
     const dist=w<h?10:8;
     const x=p.x-Math.sin(p.yaw)*dist,z=p.z+Math.cos(p.yaw)*dist;
-    camera.position.set(x,Math.max(height(x,z)+2,p.y+pitch),z);
+    camera.position.set(x,layer?p.y+pitch:Math.max(height(x,z)+2,p.y+pitch),z);
     lamps.forEach(({g},i)=>{
       const [a,b]=ports[i],u=a-p.x,v=b-p.z;
       const behind=(-u*Math.sin(p.yaw)+v*Math.cos(p.yaw));

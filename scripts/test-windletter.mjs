@@ -68,3 +68,33 @@ courier.hurt=0;foe.timer=1.01;
 rush(courier);step(courier,0,0,false,false,.02);
 assert(courier.z<foe.z&&courier.hp===8);
 console.log('Parcels, contracts, ward tea and dash passed');
+import {depart,routes,device} from '../src/mini-games/windletter/island.ts';
+const pilot=start();
+for(const layer of [1,2]){
+  depart(pilot,layer);
+  for(const j of layer===1?[1,2,1,3,4,5,7,8]:[1,2,1,3,4,5,6,7,8,9]){
+    const [x,z]=routes[layer-1][j];
+    for(let f=0;f<170;f++){
+      const dist=Math.hypot(x-pilot.x,z-pilot.z);
+      if(f===28)device(pilot);
+      step(pilot,(x-pilot.x)/Math.max(1,dist),(pilot.z-z)/Math.max(1,dist),f===0,dist>2,1/60);
+      if(!pilot.air&&pilot.anchor===j&&dist<1.5)break;
+    }
+    assert.equal(pilot.anchor,j,'Route '+layer+' pad '+j);
+  }
+  const before=pilot.ore;
+  pilot.y=-11;pilot.air=true;
+  step(pilot,0,0,false,false,1/60);
+  assert(pilot.rescued);
+  step(pilot,0,0,false,false,1/60);
+  assert.equal(pilot.ore,before);
+}
+assert.equal(pilot.post,63);
+assert.equal(pilot.ore,12);
+pilot.rig=2;pilot.air=true;pilot.x=33;pilot.y=3;device(pilot);
+step(pilot,0,0,false,false,1/60);
+assert(!pilot.air);
+for(let i=0;i<260;i++)step(pilot,0,0,false,false,1/60);
+assert(pilot.air);
+travel(pilot,3);assert.equal(pilot.layer,0);
+console.log('Sky and depths traversal, lift, temporary raft, six letters and return passed');

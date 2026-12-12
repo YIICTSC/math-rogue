@@ -37,3 +37,4 @@
 .wl-game .wl-site{top:38%;left:50%;transform:translateX(-50%);background:#692887}
 @media(max-height:480px){.wl-state{top:19%}.wl-bag svg{width:33vw}}
 .wl-game .wl-rush{position:absolute;bottom:calc(var(--b) + 67px);right:calc(var(--r) + 103px);width:60px;height:46px;padding:0;font-size:13px;background:#206457}.wl-rush:disabled{opacity:.45}
+.wl-routes{background:#174057;border:1px solid #608997;border-radius:14px;padding:10px;margin:8px 0 14px}.wl-routes strong{color:#ffda83}.wl-routes button:disabled{opacity:1;background:#246c68}

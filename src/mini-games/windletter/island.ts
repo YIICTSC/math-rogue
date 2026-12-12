@@ -6,7 +6,7 @@ export function height(x:number,z:number){
     + 18*hill(0,42,16)+13*hill(-48,-28,13)+24*hill(43,-44,15)+11*hill(52,31,12)
     + 9*hill(-28,-52,10)-8*hill(4,1,15)-Math.max(0,Math.hypot(x,z)-68)*.78;
 }
-export const start = (mask=0)=>({x:-4,z:40,y:height(-4,40),vy:0,yaw:0,energy:100,mask,requests:0,found:0,dash:0,shield:0,clock:0,hp:6,fruit:0,meals:0,ore:0,picked:0,seals:0,lights:[0,0,0],
+export const start = (mask=0)=>({x:-4,z:40,y:height(-4,40),vy:0,yaw:0,energy:100,mask,requests:0,found:0,dash:0,shield:0,clock:0,layer:0,anchor:0,post:0,rig:1,boosted:false,bridge:0,bx:0,by:0,bz:0,hp:6,fruit:0,meals:0,ore:0,picked:0,seals:0,lights:[0,0,0],
   power:false,armor:false,cool:0,hurt:0,buff:0,notice:0,rescued:0,swim:false,
   enemies:nests.map(([x,z],i)=>({x,z,y:height(x,z),boss:i===6,hp:i===6?0:i>6?4:2,timer:0,hit:0})),
   air:false,fly:false,climb:false,wind:false,done:false});
@@ -17,6 +17,7 @@ export function nearest(p:Pilot){
 }
 export function step(p:Pilot,dx:number,dz:number,jump:boolean,hold:boolean,dt:number){
   if(p.done||dt<=0)return;
+  if(p.layer)return crossing(p,dx,dz,jump,hold,dt);
   wild(p,dt);
   const mag=Math.max(1,Math.hypot(dx,dz)), c=Math.cos(p.yaw), s=Math.sin(p.yaw);
   const u=(dx*c+dz*s)/mag,v=(dx*s-dz*c)/mag;
@@ -65,14 +66,15 @@ export const range=(p:Pilot,[x,z]:number[])=>Math.hypot(p.x-x,p.z-z);
 export function travel(p:Pilot,i:number){
   if(i!==3&&!(p.mask&(1<<i)))return;
   const [x,z]=ports[i];
-  Object.assign(p,{x:x-4,z:z-2,y:height(x-4,z-2),vy:0,air:false,fly:false,wind:false,swim:false,energy:100,dash:0});
+  Object.assign(p,{layer:0,bridge:0,x:x-4,z:z-2,y:height(x-4,z-2),vy:0,air:false,fly:false,wind:false,swim:false,energy:100,dash:0});
 }
 export function pulse(p:Pilot){
+  if(p.layer)return device(p);
   if(p.cool>0||p.energy<12||p.swim)return;
   p.energy-=12;p.cool=.55;
   for(const e of p.enemies){
     if(!e.hp||range(p,[e.x,e.z])> (p.power?10:7)||Math.abs(e.y-p.y)>5)continue;
-    e.hp=Math.max(0,e.hp-(p.power?2:1));
+    e.hp=Math.max(0,e.hp-(p.post===63?3:p.power?2:1));
     e.hit=.24;
     if(!e.hp){p.ore+=e.boss?5:1;p.hp=Math.min(full(p),p.hp+1);}
   }
@@ -148,4 +150,66 @@ export function rush(p:Pilot){
 export function brew(p:Pilot){
   if(!p.fruit||!p.ore||p.shield)return;
   p.fruit--;p.ore--;p.shield=60;
+}
+
+// Each post is [east, south, altitude, radius]. Branches rejoin at the sorting office.
+export const routes = [
+  [[0,30,0,6],[-4,18,1,5],[-16,11,2,5],[7,9,2,5],[0,-4,3,6],
+    [12,-12,4,5],[-11,-15,4,5],[0,-27,5,6],[0,-42,6,5]],
+  [[0,30,0,6],[6,18,-1,5],[17,13,-2,4],[-6,13,0,5],[-14,3,-1,5],
+    [-23,-6,-2,5],[-10,-11,0,5],[3,-15,1,5],[14,-23,2,5],[2,-32,3,6]]
+];
+export const stamps=[[2,5,8],[2,5,9]];
+export const stampCount=(bits:number)=>bits.toString(2).replace(/0/g,'').length;
+export function depart(p:Pilot,layer:number){
+  if(layer!==1&&layer!==2)return;
+  Object.assign(p,{layer,x:0,z:30,y:0,yaw:0,vy:0,air:false,swim:false,wind:false,
+    fly:false,climb:false,energy:100,anchor:0,dash:0,bridge:0,done:false,boosted:false});
+}
+export function surface(p:Pilot){
+  const pads=routes[p.layer-1];
+  return pads.findIndex(([x,z,,r])=>Math.hypot(x-p.x,z-p.z)<=r);
+}
+export function device(p:Pilot){
+  if(!p.layer||p.energy<25)return;
+  if(p.rig===1&&p.air&&!p.boosted){
+    p.vy=10;p.fly=false;p.boosted=true;
+  }else if(p.rig===2&&p.air&&p.y>-6&&!p.bridge){
+    p.bx=p.x;p.bz=p.z;p.by=p.y;p.bridge=4;p.air=false;p.vy=0;p.fly=false;
+  }else return;
+  p.energy-=25;
+}
+function crossing(p:Pilot,dx:number,dz:number,jump:boolean,hold:boolean,dt:number){
+  const pads=routes[p.layer-1],a=p.yaw;
+  p.dash=Math.max(0,p.dash-dt);p.bridge=Math.max(0,p.bridge-dt);
+  p.rescued=Math.max(0,p.rescued-dt);
+  if(!p.air&&jump){p.air=true;p.vy=11;}
+  const speed=(p.dash?23:10)*dt/Math.max(1,Math.hypot(dx,dz));
+  if(p.dash){dx=0;dz=1;}
+  p.x+=(dx*Math.cos(a)+dz*Math.sin(a))*speed;
+  p.z+=(dx*Math.sin(a)-dz*Math.cos(a))*speed;
+  const i=surface(p);
+  const raft=p.bridge>0&&Math.hypot(p.x-p.bx,p.z-p.bz)<3;
+  const ground=i>=0?pads[i][2]:raft?p.by:-Infinity;
+  const before=p.y;
+  p.fly=p.air&&hold&&p.vy<=0&&p.energy>0;
+  p.vy=p.fly?-2:p.vy-24*dt;
+  p.y+=p.vy*dt;
+  p.air=true;
+  if(before>=ground&&p.y<=ground){
+    p.y=ground;p.air=false;p.vy=0;p.fly=false;p.boosted=false;
+    if(i>=0){
+      p.anchor=i;
+      const n=stamps[p.layer-1].indexOf(i);
+      if(n>=0&&range(p,pads[i])<2){
+        const bit=1<<(n+3*(p.layer-1));
+        if(!(p.post&bit)){p.post|=bit;p.ore+=2;p.energy=100;}
+      }
+    }
+  }
+  p.energy=Math.max(0,Math.min(100,p.energy+dt*(p.fly?-10:p.air?0:28)));
+  if(p.y< -10){
+    [p.x,p.z,p.y]=pads[p.anchor];p.air=false;p.vy=0;p.fly=false;
+    p.energy=100;p.rescued=2;p.dash=0;p.boosted=false;
+  }
 }
