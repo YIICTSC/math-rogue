@@ -72,7 +72,8 @@ try{
      res.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><link rel="stylesheet" href="/capacity-assets/style.css"><div id="root"></div><script type="module" src="/capacity-assets/entry.mjs"></script>');
      return;
     }
-    if(!/^\\/capacity-assets\\/[\\w.-]+$/.test(path))return next();
+    const parts=path.split('/');
+    if(parts.length!==3||parts[1]!=='capacity-assets'||!(/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/).test(parts[2]))return next();
     readFile(join(bundleDir,path.slice(1))).then(data=>{res.setHeader('Content-Type',path.endsWith('.css')?'text/css':path.endsWith('.mjs')?'text/javascript':'application/octet-stream');res.end(data);},()=>{res.statusCode=404;res.end();});
    });
   }}]});
