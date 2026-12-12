@@ -61,7 +61,7 @@ try{
  page.on('request',request=>requests.push(request.url()));
  page.setDefaultTimeout(30000);
  await page.clock.setFixedTime(at);
- const forced='?lang=ja&visit=1&coop=1&treasure=1&build=1&pond=1&gift=1&farm=1&cook=1';
+ const forced='?lang=ja&visit=1&coop=1&treasure=1&build=1&pond=1&insects=1&gift=1&farm=1&cook=1';
  const url=origin+'/'+target+forced;
  const response=await page.goto(url,{waitUntil:'domcontentloaded'});
  assert(response.ok(), 'Browse a built static HTML document');
@@ -79,7 +79,7 @@ try{
   assert.equal(await page.locator('[data-island-phase=field]').getAttribute('data-island-position'),seed.position.x+','+seed.position.z);
  }
  const visitMarkup='[data-island-visit-entry],[data-island-visit-panel],[data-island-visit-phase],[data-island-visit-cooperative],[data-island-visit-treasure],[data-island-visit-building],[data-island-visit-pond],[data-island-visit-gift],[data-island-visit-farm],[data-island-visit-cook]';
- const visitButtons=/見学を試す|見学に参加|協力観察|協力工作|宝さがし|共同宝探し|共同観察|友だちの島|Treasure hunt|Request a visit|Build a blueprint|Start building|Join the building|Try an island visit/i;
+ const visitButtons=/見学を試す|見学に参加|協力観察|協力工作|宝さがし|共同宝探し|共同観察|共同虫取り|虫取りに参加|友だちの島|Treasure hunt|Request a visit|Build a blueprint|Start building|Join the building|Try an island visit|Start catching insects together|Join the insect-catching activity/i;
  async function assertVisitAbsent(p){
   assert.equal(await p.locator(visitMarkup).count(),0,'no regular visit or optional activity panels');
   assert.equal(await p.getByRole('button',{name:visitButtons}).count(),0,'no regular visit or optional activity buttons');
@@ -110,7 +110,7 @@ try{
  assert.equal(sockets.filter(s=>new URL(s).port===String(visit.port)||s.endsWith('/island-visit-loopback')).length,0);
  assert.equal(requests.filter(s=>new URL(s).port===String(visit.port)).length,0);
 
- console.log('PASS production-mode fixture: both experimental environment flags present, local server available, existing save/board/reload work; no normal visit, observations, treasure, construction, pond, synthetic gifts, garden, kitchen, visitor network requests or legacy HTTP route.');
+ console.log('PASS production-mode fixture: both experimental environment flags present, local server available, existing save/board/reload work; no normal visit, observations, treasure, construction, pond, cooperative insects, synthetic gifts, garden, kitchen, visitor network requests or legacy HTTP route.');
  console.log('Coverage: exact repository Vite production transform; synthetic Island entry; publicDir off and startup-progress HTML plugin omitted. No complete distribution, stores, CDN or hosted publishing tested.');
 }finally{
  await browser?.close();
