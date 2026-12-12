@@ -103,7 +103,7 @@ try{
   const panel=page.locator('[data-island-visit-panel]'),phase=name=>panel.locator('[data-island-visit-phase="'+name+'"]').waitFor();
   const save=()=>page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1'));
   // Let the real autosave finish the seeded save's normal boot-time migration before comparing.
-  await page.waitForFunction(()=>Object.hasOwn(JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state,'tailorSite'));
+  await page.waitForFunction(()=>{const save=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;return Object.hasOwn(save,'tailorSite')&&save.residentProgression?.lastPlayedDay===1;});
   return {before:await save(),save,errors,page,panel,phase,click,button};
  }
 
@@ -114,8 +114,7 @@ try{
   await map(q).waitFor();
   assert.equal(await map(q).getAttribute('viewBox'),`0 0 ${edge} ${edge}`);
  };
- const setupHost=async(scope,id)=>{
-  const h=await session({lang:'ja',who:id,touch:false});
+ const setupHost=async(h,scope)=>{
   const select=h.panel.getByLabel('見学できる範囲'), consent=h.panel.getByRole('checkbox'), open=h.button('招待を開く',h.panel);
   await select.selectOption('whole'); await consent.check();
   await select.selectOption(scope);
@@ -138,17 +137,25 @@ try{
   assert(!visible.includes(h.code)&&!visible.includes('Synthetic'));
  };
  const hide=async q=>{assert.equal(await map(q).count(),0);assert.equal(await q.panel.locator('[data-island-visit-guest-walk]').count(),0);};
- const extra=await client(40),clients=[extra];
- const a=await setupHost('near','Synthetic room A'),b=await setupHost('around','Synthetic room B');
- assert.notEqual(a.code,b.code);
+ // No invite exists during browser startup. A slow runner must not eat the real 15-minute room lifetime.
+ const extra=await client(40);
+ const hostA=await session({lang:'ja',who:'Synthetic room A',touch:false});
+ const hostB=await session({lang:'ja',who:'Synthetic room B',touch:false});
  const ga=[],gb=[];
+ for(let i=1;i<cap;i++){
+  ga.push(await client(i)); if(i<=3)gb.push(await client(20+i));
+  console.log('READY browser contexts:',3+ga.length+gb.length);
+ }
+ const clients=[extra,...ga,...gb];
+ const a=await setupHost(hostA,'near'),b=await setupHost(hostB,'around');
+ assert.notEqual(a.code,b.code);
  // Enter sequentially to make seat selection deterministic, keep all members connected.
  for(let i=1;i<cap;i++){
-  const q=await client(i);clients.push(q);ga.push(q);
+  const q=ga[i-1];
   await request(q,a);await q.phase('waiting');await status(a,1,i-1);
   await approve(a,q,i,7);
   if(i<=3){
-   const r=await client(20+i);clients.push(r);gb.push(r);
+   const r=gb[i-1];
    await request(r,b);await r.phase('waiting');await status(b,1,i-1);
    await status(a,0,i);await approve(b,r,i,13);
   }
@@ -157,6 +164,10 @@ try{
  for(const q of ga)await land(q,7);
  for(const q of gb)await land(q,13);
  console.log('ACTIVE_ROOMS,'+cap+',approved site A,'+(ga.length+1)+',approved site B,'+(gb.length+1));
+ if(cap===12){
+  await ga[0].page.screenshot({path:join(output,'island-capacity-active-room-a.png'),animations:'disabled'});
+  await gb[0].page.screenshot({path:join(output,'island-capacity-active-room-b.png'),animations:'disabled'});
+ }
  await request(extra,a);await extra.phase('denied');await hide(extra);
  await status(a,0,cap-1);await status(b,0,3);
  console.log('CAPACITY,'+cap+',primary approved,'+(cap-1)+',second room participants,4,overflow refused,1');
