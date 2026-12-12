@@ -25,7 +25,7 @@ import {resumeRpgState} from "./rpg/sessionState";
 import { enemyHeroDeck, applyEnemyHeroRelics, isEnemyHeroUnlocked, type EnemyHero } from "./rpg/enemyHeroes";
 import { biomeBattleBackground } from "./rpg/biomes";
 import { duelEnemy, resolveRivalDefense } from "./rpg/duels";
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import type { PluginListenerHandle } from '@capacitor/core';
 import {
@@ -4166,6 +4166,23 @@ const App: React.FC = () => {
             await audioService.playBGM(bgmType);
         })();
     }, [coopSession, gameState, getBgmForScreen, visualTheme]);
+
+    const returningFromArduboyRef = useRef(false);
+    useLayoutEffect(() => {
+        if (gameState.screen === GameScreen.MINI_GAME_ARDUBOY) {
+            returningFromArduboyRef.current = true;
+            // Ardens owns its own audio in the emulator frame. Keep only the
+            // learning game's music silent, including late/focus-based restarts.
+            const releaseBgmSilence = audioService.acquireBgmSilence();
+            audioService.stopBGM();
+            return releaseBgmSilence;
+        }
+        if (!returningFromArduboyRef.current) return;
+        returningFromArduboyRef.current = false;
+        if (gameState.screen === GameScreen.MINI_GAME_SELECT) {
+            void audioService.playBGM('menu');
+        }
+    }, [gameState.screen]);
 
     useEffect(() => {
         if (gameState.challengeMode === 'COOP') return;
