@@ -266,8 +266,17 @@ try{
   const [left,up,a,b]=await Promise.all(['ArrowLeft','ArrowUp','KeyA','KeyB'].map(code=>ctrl(code).boundingBox()));
   assert(left&&up&&a&&b,width+'px has visible portrait buttons');
   assert(up.width>=(width===390?48:44)&&up.height>=(width===390?48:44),'Enlarged portrait directional keys keep at least 44px at width 320');
-  assert(Math.abs(up.width-(width===390?48.36:44))<1,width+'px actual directional hitbox matches the portrait layout');
-  assert(centerX(a)<(width===390?341:274)&&centerX(b)<(width===390?284:217),width+'px A/B move inward');
+  assert(Math.abs(up.width-(width===390?51.29:44))<1,width+'px actual directional hitbox matches the portrait layout');
+  assert(b.x+b.width<=a.x&&(width!==390||Math.abs(centerX(a)-321)<20&&Math.abs(centerX(b)-245)<20),width+'px A/B move inward');
+  assert(a.width>=44&&b.width>=44&&Math.abs(a.width-b.width)<1&&Math.abs(a.width-a.height)<1);
+  assert(b.y-a.y>=20&&b.y-a.y<=37,'The left red cap is lower than the right one');
+  assert.equal(await ctrl('KeyA').textContent(),'');assert.equal(await ctrl('KeyB').textContent(),'');
+  const pad=await m.locator('.arduboy-dpad').boundingBox();
+  assert(pad&&Math.abs(pad.width-pad.height)<.05&&pad.x+pad.width<=b.x);
+  assert.match(await m.locator('.arduboy-dpad').evaluate(e=>getComputedStyle(e,'::before').backgroundImage),/conic-gradient/);
+  const lcdBox=await display(m).boundingBox();
+  assert(lcdBox&&Math.min(pad.y,a.y)>=lcdBox.y+lcdBox.height-1,'Controls are strictly beneath LCD');
+  console.log('Reference layout geometry',JSON.stringify({pad,a,b,lcdBox}));
   console.log('Portrait key adjustments',width,JSON.stringify({dpad:[up.width,up.height],x:[centerX(left),centerX(b),centerX(a)]}));
  }
  const image=async file=>actualFrame(m,file);
