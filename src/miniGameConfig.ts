@@ -87,7 +87,15 @@ export const ARDUBOY_DEBUG_GAME: MiniGameConfig = {
   clearAction: () => {},
 };
 
-export const DEBUG_MINI_GAMES = [ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME];
+export const WINDLETTER_DEBUG_GAME: MiniGameConfig = {
+  id: 'WINDLETTER', name: 'WINDLETTER', titleLines: ['WINDLETTER'],
+  description: '風渡りの郵便士', screen: GameScreen.MINI_GAME_WINDLETTER,
+  threshold: 0, typeLabel: 'DEBUG · 3D', typeColor: 'bg-teal-900',
+  glowColor: 'rgba(80,230,210,.5)', icon: Compass,
+  clearAction: () => localStorage.removeItem('windletter:v1'),
+};
+
+export const DEBUG_MINI_GAMES = [WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME];
 
 export function isDebugMiniGameScreen(screen: GameScreen): boolean {
   return DEBUG_MINI_GAMES.some(game => game.screen === screen);

@@ -1009,6 +1009,7 @@ const LAUNCH_LOCK_DEFERRED_SCREEN_SET = new Set<GameScreen>([
     GameScreen.MINI_GAME_GAKURO_ISLAND,
     GameScreen.MINI_GAME_GAKURO_FANTASIA,
     GameScreen.MINI_GAME_RE_CHRONICLE,
+        GameScreen.MINI_GAME_WINDLETTER,
     GameScreen.MINI_GAME_ARDUBOY,
     GameScreen.MINI_GAME_DUNGEON,
     GameScreen.MINI_GAME_DUNGEON_2,
@@ -7436,7 +7437,7 @@ const App: React.FC = () => {
             return;
         }
         // Story campaigns confirm problem selection before their dedicated titles.
-        const chooseBeforeAdventure = [GameScreen.MINI_GAME_STAR_TIDE, GameScreen.MINI_GAME_LANTERN_WAR, GameScreen.MINI_GAME_PIXEL_RPG, GameScreen.MINI_GAME_SCHOOL_TRPG, GameScreen.MINI_GAME_RE_CHRONICLE].includes(screen);
+        const chooseBeforeAdventure = [GameScreen.MINI_GAME_STAR_TIDE, GameScreen.MINI_GAME_LANTERN_WAR, GameScreen.MINI_GAME_PIXEL_RPG, GameScreen.MINI_GAME_SCHOOL_TRPG, GameScreen.MINI_GAME_RE_CHRONICLE, GameScreen.MINI_GAME_WINDLETTER].includes(screen);
         if (!chooseBeforeAdventure && activeAssignment?.gameMode === 'FREE' && isAssignmentWithinDeadline) {
             applyMiniGameAssignmentConfig(screen, activeAssignment);
             return;
@@ -7464,7 +7465,7 @@ const App: React.FC = () => {
         const assignmentHasCustomProblems = activeAssignment?.gameMode === 'FREE' && activeAssignment.customProblems.length > 0;
         setMiniGameProblemMode(assignmentHasCustomProblems ? GameMode.UPPER_TRIVIA : assignmentModePool ? getAssignmentRepresentativeMode(activeAssignment) : mode);
         setMiniGameProblemModePool(assignmentHasCustomProblems ? (assignmentModePool || []) : (assignmentModePool || modePool));
-        const usesSelectedAnswerMode = nextScreen === GameScreen.MINI_GAME_PIXEL_RPG || nextScreen === GameScreen.MINI_GAME_SCHOOL_TRPG || nextScreen === GameScreen.MINI_GAME_RE_CHRONICLE;
+        const usesSelectedAnswerMode = nextScreen === GameScreen.MINI_GAME_PIXEL_RPG || nextScreen === GameScreen.MINI_GAME_SCHOOL_TRPG || nextScreen === GameScreen.MINI_GAME_RE_CHRONICLE || nextScreen === GameScreen.MINI_GAME_WINDLETTER;
         setMiniGameAnswerMode(activeAssignment?.answerMode || (usesSelectedAnswerMode ? answerMode : 'CHOICE'));
         setPendingMiniGameScreen(null);
         setGameState(prev => ({ ...prev, screen: nextScreen }));
@@ -19410,6 +19411,7 @@ const App: React.FC = () => {
         GameScreen.MINI_GAME_GAKURO_ISLAND,
         GameScreen.MINI_GAME_GAKURO_FANTASIA,
         GameScreen.MINI_GAME_RE_CHRONICLE,
+        GameScreen.MINI_GAME_WINDLETTER,
         GameScreen.MINI_GAME_FLIGHT_SCHOOL,
     ].includes(gameState.screen);
 

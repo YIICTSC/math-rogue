@@ -5,6 +5,7 @@ import { deferredScreen } from '../utils/deferredScreen';
 import { isDebugMiniGameScreen } from '../miniGameConfig';
 import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, GameScreen, LanguageMode, MiniGameDebugPreview } from '../types';
 import type { CraneGameResult } from '../mini-games/crane-game/CraneGame';
+const Windletter = deferredScreen(() => import('../mini-games/windletter/Windletter'));
 const ReChronicle = deferredScreen(() => import('../mini-games/re-chronicle/ReChronicle'));
 const GakuroGear = deferredScreen(() => import('../mini-games/gakurogear/VrTitle'));
 const FlightSchool = deferredScreen(() => import('../mini-games/flight-school/FlightSchool'));
@@ -80,6 +81,7 @@ export interface MiniGameComponentProps {
  */
 const MINI_GAME_MAP: Partial<Record<GameScreen, React.ComponentType<MiniGameComponentProps>>> = {
     [GameScreen.MINI_GAME_FLIGHT_SCHOOL]: FlightSchool,
+    [GameScreen.MINI_GAME_WINDLETTER]: Windletter,
     [GameScreen.MINI_GAME_RE_CHRONICLE]: ReChronicle,
     [GameScreen.MINI_GAME_KOTOBA_LIFE]: KotobaLife,
     [GameScreen.MINI_GAME_GAKURO_ISLAND]: GakuroIsland,

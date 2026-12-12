@@ -143,11 +143,12 @@ const LAUNCHER_CAPTIONS: Record<string, readonly [string, string, string]> = {
   SCHOOL_TRPG: ['フロンティア', 'Frontier', 'ふろんてぃあ'],
   LEARNING_TCG: ['学習ローグ\nTCG', 'Learning TCG', 'がくしゅう\nろーぐTCG'],
   GAKURO_FANTASIA: ['Gakurodia', 'Gakurodia', 'Gakurodia'],
+  WINDLETTER: ['風渡りの郵便士', 'Windletter', 'かぜわたりの ゆうびんし'],
   RE_CHRONICLE: ['RE:CHRONICLE', 'RE:CHRONICLE', 'RE:CHRONICLE'],
 };
 
 const launchLanguage = (mode: LanguageMode) => mode === 'ENGLISH' ? 1 : mode === 'HIRAGANA' ? 2 : 0;
-const loadIcon = (id: string) => id === 'RE_CHRONICLE' ? chronicleIcon : MINI_GAME_LAUNCHER_ICONS[id as keyof typeof MINI_GAME_LAUNCHER_ICONS];
+const loadIcon = (id: string) => id === 'WINDLETTER' ? new URL('../mini-games/windletter/icon.svg', import.meta.url).href : id === 'RE_CHRONICLE' ? chronicleIcon : MINI_GAME_LAUNCHER_ICONS[id as keyof typeof MINI_GAME_LAUNCHER_ICONS];
 const LauncherTileArt: React.FC<{ id: string; game: MiniGameConfig | null; priority: boolean }> = ({ id, game, priority }) => {
   const [failedUrl, setFailedUrl] = useState<string>();
   const iconUrl = loadIcon(id);
