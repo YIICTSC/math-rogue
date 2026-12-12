@@ -1,14 +1,16 @@
 # Arduboy シミュレータ用の公開カタログ
 
-[指定された Cart Builder](https://www.bloggingadeadhorse.com/cart/CartBuilder.html?file=flashcart-index&list=BigFX) の表示と、Cart_DocReady.js V2.58 の公開 GET から一次データを照合した（2026-12-12 JST）。この機能のカタログは起動時に外部CSVをフェッチしない。
+[指定された Cart Builder](https://www.bloggingadeadhorse.com/cart/CartBuilder.html?file=flashcart-index&list=BigFX) の Cart_DocReady.js（V2.58）の公開 GET に対応する一次CSVを照合した（2026-12-12 JST）。カタログはデバッグ専用で、起動時に外部CSVをフェッチしない。
 
 | 一次データ | 採用内容 | SHA-256（取得時） |
 |---|---|---|
-| [先頭の元リスト](https://www.bloggingadeadhorse.com/cart/Cart_GetList.php?listId=1&filename=file) | カート列1の87本、元の順序 | `baae702791d1399f5cb037387ad1cf906ff18f1e43e6719d8345187ea5938b99` |
-| [BigFX全件](https://www.bloggingadeadhorse.com/cart/Cart_GetList.php?listId=8&filename=full) | FX29本（全件）、元の順位を保って同じ先頭列へ | `1a1f7d10c8b66274aaba5a5ba6b3774ff600d93381c1086bdbc2dde0e645808d` |
+| [元のカート全列](https://www.bloggingadeadhorse.com/cart/Cart_GetList.php?listId=1&filename=file) | 列1〜19の19カテゴリ、505本 | `e7aa78a4101bcdcadb95f41f0636a74f561f96ef739ef5745f31b9f0df1f68b2` |
+| [BigFX全件](https://www.bloggingadeadhorse.com/cart/Cart_GetList.php?listId=8&filename=full) | 29本（元の「Spare」、重複なし） | `4eadfdb8fa04d2ff0e1dff44967a9e9366c6f5f98bd9258d445818c78a1ea091` |
 
-公開 GET に公式ページと同様の `X-Requested-With: XMLHttpRequest` と `Accept: text/plain, */*; q=0.01` を用いる。区切り文字はセミコロン、列は Cart_GenerateHTML.js を参照。作者名・ゲーム名・相対ファイルパス・許可した作者リンクのみ保存。個別作品を区別するキーはHEXパス。タイトルが同じPokedex 2作も元の別HEXを維持。テスト: `node --experimental-strip-types scripts/test-arduboy-debug-catalog.mjs`。
+**全534本、20区分。** 元サイトの列1（Action 87本、以前の対象）の後にBigFX追加の29本を置き、続けて元の列2〜19を表示する。各カテゴリの内部順序を維持。カテゴリ見出し、ブートローダー、カート自体、別リンク先の作品はゲームに数えない。タイトルが同じ作品も、元のHEXパスが異なれば別作品として残す。FXデータBINを伴う49本のうち32本に別の初期セーブBINがある。
 
-- 配布されているHEXは実行プログラム、FXのBINは外付けデータ（作品によって別途初期セーブBIN）で、単体のFXデータをゲームとして実行できない。シミュレータでは、HEXと対応する各BINを組で使う。
-- Cart Builderが生成するカート全体のBINは別形式。単体FXデータBINや作成元の .arduboy ZIP と混同しない。カタログ本体には、ゲームROM・BIN・PNG・文章のコピーを入れていない。各作品は作者ごとの条件に従う。外部ファイルは選んだときに、元の公開Cart BuilderアセットURLだけを使う。
-- 代表のHopperのHEXと、Prince of Arabia FXのHEX・データBIN・セーブBINで、外部Origin付きHTTPS HEAD 200・CORS許可を確認。元サイトのPrince of Arabia .fx.zipリンクは404だったためカタログに含めていない。全作品の外部ファイル取得・プレイ・再配布の許可を確認したという意味ではない。
+公開 GET には、公式ページと同様の `X-Requested-With: XMLHttpRequest` と `Accept: text/plain, */*; q=0.01` を使った。区切り文字はセミコロン、列は Cart_GenerateHTML.js を参照。ゲーム名・作者名・相対ファイルパス・許可した作者リンクだけを保存し、各作者の配布条件に従う。ゲームROM、データBIN、タイトルPNG、説明文は同梱・再配布しない。タイトル画像は元の公開HTTPSアセットのうち表示範囲だけを遅延読込し、読めない場合はゲーム名と代替の表示にする。ゲーム・ROM本体は選んだ作品の再生または保存時だけ取得し、ブラウザに開いたファイルをアップロードしない。
+
+HEXは実行プログラム、FXのBINは外付けデータ（作品によって別途初期セーブBIN）で、単体のFXデータはゲームとして実行できない。カート全体のBINは別形式。個別アセットの欠損・遅延はメタデータ収録や作品別の再配布許可とは別。全作品のプレイを検証したという意味ではない。
+
+検証: `node --experimental-strip-types scripts/test-arduboy-debug-catalog.mjs`（全件のカテゴリ・ファイル形式・画像参照・URL境界）、Arduboy debug player checks（実ブラウザの代表作品・デバッグ入口・小画面の一覧）
