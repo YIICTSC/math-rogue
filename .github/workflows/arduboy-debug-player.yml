@@ -1,7 +1,7 @@
 name: Arduboy debug player checks
 on:
   push:
-    branches: ['codex/arduboy-debug-player','codex/arduboy-complete-catalog']
+    branches: ['codex/arduboy-debug-player','codex/arduboy-complete-catalog','codex/arduboy-catalog-rom-screens']
     paths:
       - 'src/**'
       - 'scripts/test-arduboy-debug-player-browser.mjs'
