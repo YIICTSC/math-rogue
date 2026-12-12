@@ -41,12 +41,12 @@ try{
    v.middlewares.use('/island-visit-test',async(_req,res)=>{res.setHeader('Content-Type','text/html');res.end(await v.transformIndexHtml('/island-visit-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));});
   }}]});
  await vite.listen();
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1']});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1','--host-resolver-rules=MAP * ~NOTFOUND']});
 
  async function session(config){
   const c=await browser.newContext({viewport:config.viewport??(config.touch?{width:390,height:844}:{width:1120,height:740}),hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP'});
   contexts.push(c);
-  await c.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  await c.route(url=>url.origin!==origin && /^https?:$/.test(url.protocol),r=>r.abort());
   await c.addInitScript(()=>{
    const Native=window.WebSocket,created=[];
    let nextFailure='';
@@ -65,8 +65,11 @@ try{
    window.localVisitTransportCount=()=>created.length;
   });
   const page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+  // Freeze only the game client's Date to avoid passive save-clock changes.
+  // Real WS transport and real server reconnect/expiry clocks remain unmodified.
+  await page.clock.setFixedTime(at);
   await page.goto(origin+'/island-visit-test?lang='+config.lang,{waitUntil:'domcontentloaded'});
-  const before=await page.evaluate(async({at,who})=>{
+  await page.evaluate(async({at,who})=>{
    const e=await import('/src/mini-games/gakuro-island/engine.ts');
    const f=await import('/src/mini-games/gakuro-island/islandFieldStations.ts');
    const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'Local island',playerName:who,avatar:'high-school-warrior'},at);
@@ -76,7 +79,7 @@ try{
    s.position={x:atBoard.x,z:atBoard.z};
    localStorage.setItem('gakuro-island-save-v1',e.writeIslandSave(s));
    localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
-   return {inventory:s.inventory,coins:s.coins,position:s.position};
+
   },{at,who:config.who});
   const click=locator=>config.touch?locator.tap():locator.click();
   const button=(name,root=page)=>root.getByRole('button',{name});
@@ -90,6 +93,8 @@ try{
   await click(page.locator('[data-island-visit-entry]'));
   const panel=page.locator('[data-island-visit-panel]'),phase=name=>panel.locator('[data-island-visit-phase="'+name+'"]').waitFor();
   const save=()=>page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1'));
+  // Let the real autosave finish the seeded save's normal boot-time migration before comparing.
+  await page.waitForFunction(()=>Object.hasOwn(JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state,'tailorSite'));
   return {before:await save(),save,errors,page,panel,phase,click,button};
  }
 
@@ -179,7 +184,10 @@ try{
  await status(b,0,3);for(const q of gb)await land(q,13);
  await b.click(b.button('招待を終了',b.panel));await b.phase('idle');
  for(const q of gb){await q.phase('ended');await hide(q);}
- for(const q of [a,b,...clients]){assert.equal(await q.save(),q.before,'ordinary island save must remain byte-identical');assert.deepEqual(q.errors,[]);}
+ for(const [i,q] of [a,b,...clients].entries()){
+  if(await q.save()!==q.before)throw new Error('Settled ordinary island save bytes changed in anonymous context '+i);
+  assert.deepEqual(q.errors,[]);
+ }
  const result={capacity:cap,primary:cap,second:4,maxConcurrentApprovedPlayers:cap+4,
     realChromiumContexts:clients.length+2,overflowDenied:1,guestReconnects:reconnecting.length,hostReconnects:1,
     sameRoomConsentAndClose:true,roomIsolation:true,exactSaves:true,network:'local HTTP + WS'};
