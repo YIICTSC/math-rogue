@@ -398,3 +398,22 @@
   --case-head:26px;--case-tail:14px;
  }
 }
+
+/* Give thumbs a little more room in portrait, without altering landscape. */
+@media (orientation:portrait) {
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad {
+  --portrait-direction-size:clamp(44px,12.4vw,49px);
+  width:calc(var(--portrait-direction-size) * 3);
+  height:calc(var(--portrait-direction-size) * 2.363636);
+ }
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad .arduboy-control {
+  width:var(--portrait-direction-size);height:var(--portrait-direction-size);
+ }
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(1) {left:var(--portrait-direction-size);top:0}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(2) {left:0;top:calc(var(--portrait-direction-size) * .681818)}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(3) {left:var(--portrait-direction-size);top:calc(var(--portrait-direction-size) * 1.363636)}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(4) {left:calc(var(--portrait-direction-size) * 2);top:calc(var(--portrait-direction-size) * .681818)}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab {
+  margin-inline-end:clamp(7px,calc(12vw - 31px),18px);
+ }
+}
