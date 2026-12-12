@@ -3,37 +3,36 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {build} from 'esbuild';
 const dir='./src/mini-games/gakuro-island/';
-const modules=['engine','fossils','fossilCatalog','museum','museumLayout','museumSpecimenCards','museumHabitatLayouts','islandItemModel3d'];
+const modules=['engine','fossils','fossilCatalog','museum','museumLayout','museumExhibitFloor','museumSpecimenCards','museumHabitatLayouts','islandItemModel3d'];
 const b=await build({stdin:{contents:modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].contents).toString('base64'));
 const originals=['fossil-ammonite','fossil-trilobite','fossil-shark-tooth','fossil-fern-imprint','fossil-vertebra','fossil-belemnite','fossil-crinoid','fossil-coral','fossil-mammoth-molar','fossil-dinosaur-track','fossil-bivalve','fossil-fish-imprint','fossil-ginkgo','fossil-petrified-wood','fossil-egg-fragment','fossil-echinoid','fossil-eurypterid','fossil-dragonfly-wing','fossil-gastropod'];
 const additions=e.FOSSIL_WAVE_SEVEN_IDS;
 assert.equal(additions.length,6);
 assert.deepEqual(e.FOSSIL_IDS.slice(0,25),[...originals,...additions]);
-const positions=[[1,2],[3,2],[5,2],[7,2],[4,4],[.95,3.65],[7.05,3.65],[.95,5.15],[2.55,5.15],[5.45,5.15],[7.05,5.15],[1.8,6.22],[6.2,6.22],[1.6,1.1],[4,1.1],[6,1.5],[2.4,3.1],[5.2,3.1],[4,2.7]];
-assert.deepEqual(e.MUSEUM_SLOTS,originals.map((id,i)=>({id,x:positions[i][0],z:positions[i][1]})));
-assert.deepEqual(e.MUSEUM_FOSSIL_TRAYS.slice(0,2).map(({id,x,z})=>({id,x,z})),[{id:"fossil-ocean-tray",x:3.06,z:6.4},{id:"fossil-imprint-tray",x:4.94,z:6.4}]);
+assert.deepEqual(e.MUSEUM_SLOTS,originals.map(id=>({id,...e.fossilExhibitPoint(id)})));
+assert.deepEqual(e.MUSEUM_FOSSIL_TRAYS.slice(0,2).map(({id,x,z})=>({id,x,z})),["fossil-ocean-tray","fossil-imprint-tray"].map(id=>({id,...e.fossilExhibitPoint(id)})));
 assert.deepEqual(new Set(e.MUSEUM_FOSSIL_TRAYS.slice(0,2).flatMap(t=>t.ids.slice(0,3))),new Set(additions));
-const queue=[e.MUSEUM_ENTRY],visited=new Set(),stations=e.MUSEUM_ROOM_STATIONS.fossil;
+const queue=[e.FOSSIL_FLOOR.entry],visited=new Set(),stations=e.MUSEUM_ROOM_STATIONS.fossil;
 assert.equal(stations.length,19+e.MUSEUM_FOSSIL_TRAYS.length);
 assert.deepEqual(new Set(stations.flatMap(s=>s.ids)),new Set(e.FOSSIL_IDS));
 const dirs=[[.15,0],[-.15,0],[0,.15],[0,-.15]];
 const pointKey=p=>p.x.toFixed(2)+','+p.z.toFixed(2);
-visited.add(pointKey(e.MUSEUM_ENTRY));
+visited.add(pointKey(e.FOSSIL_FLOOR.entry));
 for(const p of queue)for(const [dx,dz] of dirs){
- const next=e.museumStep(p,dx,dz,stations),k=pointKey(next);
+ const next=e.museumStep(p,dx,dz,stations,e.FOSSIL_FLOOR),k=pointKey(next);
  if(!visited.has(k)){visited.add(k);queue.push(next);}
 }
 for(const spot of stations)assert(queue.some(p=>{
  const d=e.museumDistance(p,spot);
- return d<=1.27&&e.museumCanStand(p,stations)&&stations.every(s=>s.id===spot.id||e.museumDistance(p,s)>d+.04);
+ return d<=1.27&&e.museumCanStand(p,stations,e.FOSSIL_FLOOR)&&stations.every(s=>s.id===spot.id||e.museumDistance(p,s)>d+.04);
 }),spot.id+' is selectable by walking even with all stations fully occupied');
 // The old hall supports a straight north approach even after adding trays.
-for(const x of [3.23,3.28,3.31]){
- let p={x,z:5.62};
- assert(e.museumCanStand(p,stations),'old aisle entrance remains open');
- for(let n=0;n<26;n++)p=e.museumStep(p,0,-.09,stations);
- assert(p.z<3.29,'keep the old gastropod corridor open at x='+x);
+for(const x of [6.35,7,7.65]){
+ let p={x,z:12.9};
+ assert(e.museumCanStand(p,stations,e.FOSSIL_FLOOR),'expanded aisle entrance remains open');
+ for(let n=0;n<26;n++)p=e.museumStep(p,0,-.09,stations,e.FOSSIL_FLOOR);
+ assert(p.z<10.6,'keep the broad central approach open at x='+x);
 }
 const avail=new Map(),base=e.createIsland({seed:'fossil-wave7',name:'石層島',playerName:'調査員',mode:'play'},0);
 const world=e.getIslandForState(base),hall=world.entities.find(p=>p.id==='hall'),door=e.islandFacilityDoor(world,'facility-museum');

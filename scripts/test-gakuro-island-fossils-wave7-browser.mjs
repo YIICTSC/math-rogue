@@ -69,15 +69,18 @@ try{
  // on the open aisle distinguish neighboring sets without moving fixtures.
  const choice=id=>hall.locator('[data-museum-fossil-choice='+id+']');
  const inspect=b('展示を調べる',hall);
- async function walkToX(key,accept){
-  for(let i=0;i<30;i++){
-   if(accept(Number((await hall.getAttribute('data-museum-position')).split(',')[0])))return;
-   await page.keyboard.down(key);try{await page.waitForTimeout(33);}finally{await page.keyboard.up(key);}
-   await page.waitForTimeout(24);
+ async function go(axis,target){
+  let reached=false;
+  for(let i=0;i<120;i++){
+   const p=(await hall.getAttribute('data-museum-position')).split(',').map(Number);
+   const diff=target-p[axis];if(Math.abs(diff)<=.09){reached=true;break;}
+   const key=axis?(diff<0?'KeyW':'KeyS'):(diff<0?'KeyA':'KeyD');
+   await page.keyboard.down(key);try{await page.waitForTimeout(38);}finally{await page.keyboard.up(key);}
+   await page.waitForTimeout(20);
   }
-  throw Error('Could not approach tray from the entrance');
+  assert(reached,'Could not walk to expanded tray aisle '+axis+':'+target);
  }
- await walkToX('KeyA',x=>x<3.85);
+ await go(1,6.85);await go(0,11.24);await go(1,5.34);
  await inspect.click({noWaitAfter:true});
  assert.equal(await hall.locator('[data-museum-fossil-choice]').count(),3);
  await choice(specimen).click({noWaitAfter:true});
@@ -89,7 +92,7 @@ try{
  await page.waitForFunction(({id,angle})=>document.querySelector('[data-island-fossil-model='+id+']')?.getAttribute('data-island-specimen-angle')!==angle,{id:specimen,angle});
  await page.screenshot({path:join(output,'island-fossils-wave7-museum.png')});
  await b('展示室に戻る',hall).click({noWaitAfter:true});
- await walkToX('KeyD',x=>x>4.13);await inspect.click({noWaitAfter:true});
+ await go(1,6.85);await go(0,7);await go(1,11.69);await go(0,8.8);await inspect.click({noWaitAfter:true});
  assert.equal(await hall.locator('[data-museum-fossil-choice]').count(),3);
  await choice('fossil-burrow-cast').click({noWaitAfter:true});
  await hall.locator('[data-museum-inspected=fossil-burrow-cast] [data-island-fossil-renderer=ready] canvas').waitFor();

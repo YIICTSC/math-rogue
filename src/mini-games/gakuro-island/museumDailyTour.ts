@@ -2,7 +2,7 @@ import type {IslandPoint} from './engine';
 import type {MuseumRoom} from './museumHabitatLayouts';
 
 export const MUSEUM_TOUR_HOURS=[9,17] as const;
-export const MUSEUM_GUIDE_MARKER={x:5.3,z:6.83} as const;
+export const MUSEUM_GUIDE_MARKER={x:8.33,z:13.28} as const;
 export function museumTourOpen(hour:number){
  return Number.isInteger(hour)&&hour>=MUSEUM_TOUR_HOURS[0]&&hour<MUSEUM_TOUR_HOURS[1];
 }

@@ -100,7 +100,7 @@ try{
     await use(tour.locator('[data-museum-tour-visit]'));
     await hall.and(page.locator('[data-museum-room=sea]')).waitFor();
     await tour.waitFor({state:'hidden'});
-    assert.equal(await hall.getAttribute('data-museum-position'),from);
+    assert.equal(await hall.getAttribute('data-museum-position'),'4.000,6.000');
     assert.deepEqual(await savedContent(),startSave);
     await use(hall.locator('.island-museum-rooms button').first());
     await hall.and(page.locator('[data-museum-room=fossil]')).waitFor();
@@ -126,7 +126,16 @@ try{
     assert.deepEqual(await savedContent(),startSave);
     assert.equal(await b(spec.inspect).count(),0,'walk beside the actual display first');
     assert.equal(await hall.getAttribute('data-museum-position'),'4.000,6.000');
-    for(const key of ['ArrowLeft','ArrowUp','ArrowUp','ArrowUp'])await page.keyboard.press(key);
+    // The sea room's main aisle and branching strip are clear of cabinets.
+    const move=async(code,axis,threshold)=>{
+     await page.keyboard.down(code);
+     try{await page.waitForFunction(({axis,threshold})=>{
+      const value=document.querySelector('[data-island-museum]')?.dataset.museumPosition;
+      return value&&Number(value.split(',')[axis])<=threshold;
+     },{axis,threshold});}finally{await page.keyboard.up(code);}
+    };
+    await move('w',1,4.535);
+    await move('a',0,1.92);
     if(spec.compact){
      // Opening via keyboard does not implicitly scroll the touch control into view.
      await hall.evaluate(el=>{el.closest('[data-island-interior=museum]').scrollTop=0;});

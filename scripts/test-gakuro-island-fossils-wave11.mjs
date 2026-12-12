@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {build} from 'esbuild';
 const dir='./src/mini-games/gakuro-island/';
-const modules=['engine','fossils','fossilCatalog','museum','islandFossilWave11Cards','islandItemModel3d','museumLayout','museumHabitatLayouts','museumSpecimenCards','islandFossilShelfTiers'];
+const modules=['engine','fossils','fossilCatalog','museum','islandFossilWave11Cards','islandItemModel3d','museumLayout','museumExhibitFloor','museumHabitatLayouts','museumSpecimenCards','islandFossilShelfTiers'];
 const b=await build({stdin:{contents:modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].contents).toString('base64'));
 const additions=e.FOSSIL_WAVE_ELEVEN_IDS;
@@ -15,11 +15,9 @@ assert.deepEqual(e.FOSSIL_IDS.slice(25,31),e.FOSSIL_WAVE_EIGHT_IDS);
 assert.equal(new Set(e.FOSSIL_IDS.slice(0,49)).size,49);
 assert.equal(Object.keys(e.FOSSIL_WAVE11_OBSERVATIONS).length,6);
 const stands=e.MUSEUM_ROOM_STATIONS.fossil;
-const positions=[
- [1,2],[3,2],[5,2],[7,2],[4,4],[.95,3.65],[7.05,3.65],[.95,5.15],[2.55,5.15],[5.45,5.15],[7.05,5.15],
- [1.8,6.22],[6.2,6.22],[1.6,1.1],[4,1.1],[6,1.5],[2.4,3.1],[5.2,3.1],[4,2.7],[3.06,6.4],[4.94,6.4],[4.7,5.6],[7.2,2.85],
-];
-assert.deepEqual(stands.map(s=>[s.x,s.z]),positions,'none of the original 23 stand coordinates change');
+assert.equal(stands.length,23);
+assert.equal(new Set(stands.map(s=>s.x+','+s.z)).size,23);
+assert.deepEqual(stands.map(s=>({x:s.x,z:s.z})),stands.map(s=>e.fossilExhibitPoint(s.id)),'all existing stands are placed exactly once in the four planned zones');
 assert.deepEqual(new Set(stands.flatMap(s=>s.ids)),new Set(e.FOSSIL_IDS));
 assert.equal(stands.flatMap(s=>s.ids).length,e.FOSSIL_IDS.length,'every specimen appears exactly once');
 const first=t=>t.ids.slice(0,3);
@@ -39,25 +37,24 @@ for(let ix=6;ix<9;ix++){
  assert(p.y>top&&p.y+.174<.64,'model stays low on the third tier');
 }
 
-// Every geometry coordinate/tag remains the old collision layout; explicitly
-// walk the previous gastropod corridor with each real step validity check.
-let walker=e.MUSEUM_ENTRY;
+// Use the expanded central aisle and its east branch to approach the same gastropod exhibit.
+let walker=e.FOSSIL_FLOOR.entry;
 const step=(dx,dz,n)=>{for(let i=0;i<n;i++){
- const before=walker;walker=e.museumStep(walker,dx,dz,stands);
- assert(Math.hypot(walker.x-before.x-dx,walker.z-before.z-dz)<1e-7,'original path open at '+JSON.stringify(before));
+ const before=walker;walker=e.museumStep(walker,dx,dz,stands,e.FOSSIL_FLOOR);
+ assert(Math.hypot(walker.x-before.x-dx,walker.z-before.z-dz)<1e-7,'new main aisle and branch open at '+JSON.stringify(before));
 }};
-step(0,-.05,6);step(-.05,0,14);step(0,-.05,49);step(.05,0,5);
+step(0,-.05,153);step(.05,0,36);
 const selected=stands.slice().sort((a,b)=>e.museumDistance(walker,a)-e.museumDistance(walker,b))[0];
-assert.equal(selected.id,'fossil-gastropod','original route to gastropod remains nearest with full room');
+assert.equal(selected.id,'fossil-gastropod','same gastropod remains the nearest after walking its new aisle');
 assert(e.museumDistance(walker,selected)<=1.27);
 // Condition names and active range exactly mirror the fossil station look-up in IslandMuseum.
 const key=p=>Math.round(p.x*10)+','+Math.round(p.z*10);
-const pending=[e.MUSEUM_ENTRY],seen=new Set(pending.map(key)),reachableNewTrays=new Set();
+const pending=[e.FOSSIL_FLOOR.entry],seen=new Set(pending.map(key)),reachableNewTrays=new Set();
 for(let i=0;i<pending.length;i++){
  const here=pending[i],nearest=stands.slice().sort((a,b)=>e.museumDistance(a,here)-e.museumDistance(b,here))[0];
  if(e.museumDistance(nearest,here)<=1.27&&nearest.ids.some(id=>additions.includes(id)))reachableNewTrays.add(nearest.id);
  for(const [x,z] of [[.1,0],[-.1,0],[0,.1],[0,-.1]]){
-  const p=e.museumStep(here,x,z,stands),k=key(p);
+  const p=e.museumStep(here,x,z,stands,e.FOSSIL_FLOOR),k=key(p);
   if(!seen.has(k)){seen.add(k);pending.push(p);}
  }
 }

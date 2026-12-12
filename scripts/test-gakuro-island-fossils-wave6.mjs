@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {build} from 'esbuild';
 const dir='./src/mini-games/gakuro-island/';
-const modules=['engine','fossils','fossilCatalog','museum','museumLayout','museumSpecimenCards','museumHabitatLayouts','islandItemModel3d'];
+const modules=['engine','fossils','fossilCatalog','museum','museumLayout','museumExhibitFloor','museumSpecimenCards','museumHabitatLayouts','islandItemModel3d'];
 const b=await build({stdin:{contents:modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].contents).toString('base64'));
 const originals=['fossil-ammonite','fossil-trilobite','fossil-shark-tooth','fossil-fern-imprint','fossil-vertebra'];
@@ -11,21 +11,20 @@ const previous=['fossil-belemnite','fossil-crinoid','fossil-coral','fossil-mammo
 const additions=['fossil-petrified-wood','fossil-egg-fragment','fossil-echinoid','fossil-eurypterid','fossil-dragonfly-wing','fossil-gastropod'];
 assert.deepEqual(e.FOSSIL_IDS.slice(0,13),[...originals,...previous]);
 assert.deepEqual(e.FOSSIL_IDS.slice(13,19),additions);
-const positions=[[1,2],[3,2],[5,2],[7,2],[4,4],[.95,3.65],[7.05,3.65],[.95,5.15],[2.55,5.15],[5.45,5.15],[7.05,5.15],[1.8,6.22],[6.2,6.22]];
-assert.deepEqual(e.MUSEUM_SLOTS.slice(0,13),[...originals,...previous].map((id,i)=>({id,x:positions[i][0],z:positions[i][1]})));
+assert.deepEqual(e.MUSEUM_SLOTS.slice(0,13),[...originals,...previous].map(id=>({id,...e.fossilExhibitPoint(id)})));
 assert.equal(new Set(e.MUSEUM_SLOTS.map(({x,z})=>x+','+z)).size,19);
-assert.deepEqual(e.MUSEUM_SLOTS.slice(0,5),originals.map((id,i)=>({id,x:[1,3,5,7,4][i],z:i===4?4:2})));
-const queue=[e.MUSEUM_ENTRY],visited=new Set(),stations=e.MUSEUM_ROOM_STATIONS.fossil;
+assert.deepEqual(e.MUSEUM_SLOTS.slice(0,5),originals.map(id=>({id,...e.fossilExhibitPoint(id)})));
+const queue=[e.FOSSIL_FLOOR.entry],visited=new Set(),stations=e.MUSEUM_ROOM_STATIONS.fossil;
 const dirs=[[.15,0],[-.15,0],[0,.15],[0,-.15]];
 const pointKey=p=>p.x.toFixed(2)+','+p.z.toFixed(2);
-visited.add(pointKey(e.MUSEUM_ENTRY));
+visited.add(pointKey(e.FOSSIL_FLOOR.entry));
 for(const p of queue)for(const [dx,dz] of dirs){
- const next=e.museumStep(p,dx,dz,stations),k=pointKey(next);
+ const next=e.museumStep(p,dx,dz,stations,e.FOSSIL_FLOOR),k=pointKey(next);
  if(!visited.has(k)){visited.add(k);queue.push(next);}
 }
 for(const spot of e.MUSEUM_SLOTS)assert(queue.some(p=>{
  const d=e.museumDistance(p,spot);
- return d<=1.27&&e.museumCanStand(p,stations)&&stations.every(s=>s.id===spot.id||e.museumDistance(p,s)>d+.04);
+ return d<=1.27&&e.museumCanStand(p,stations,e.FOSSIL_FLOOR)&&stations.every(s=>s.id===spot.id||e.museumDistance(p,s)>d+.04);
 }),spot.id+' is selectable by walking even with all stations fully occupied');
 const avail=new Map(),base=e.createIsland({seed:'fossil-wave6',name:'石層島',playerName:'調査員',mode:'play'},0);
 const world=e.getIslandForState(base),hall=world.entities.find(p=>p.id==='hall'),door=e.islandFacilityDoor(world,'facility-museum');
