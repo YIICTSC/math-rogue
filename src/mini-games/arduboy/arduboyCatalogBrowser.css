@@ -11,6 +11,12 @@
   width:100%; min-width:0; height:44px; box-sizing:border-box; padding-inline:7px;
   font:inherit; color:#eff5e6; border:1px solid #596f61; border-radius:8px; background:#202f2f;
 }
+.arduboy-app .arduboy-catalog-filters select {
+  -webkit-appearance:none; appearance:none; padding-inline-end:26px;
+  background-image:linear-gradient(45deg,transparent 48%,#d4e5cd 49%),linear-gradient(135deg,#d4e5cd 49%,transparent 50%);
+  background-repeat:no-repeat; background-size:5px 5px;
+  background-position:right 12px center,right 7px center;
+}
 .arduboy-catalog-filters select:focus-visible,.arduboy-catalog-scroll:focus-visible { outline:2px solid #e3bf73; outline-offset:-2px }
 /* Include the root state specificity so legacy touch list caps never win by load order. */
 .arduboy-app[data-arduboy-simulator] .arduboy-catalog-browser .arduboy-catalog-scroll {
