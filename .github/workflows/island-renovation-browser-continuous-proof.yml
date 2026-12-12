@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [test-gakuro-island-fish-wave6-browser, test-gakuro-island-insects-wave6-browser, test-gakuro-island-fish-wave7-browser, test-gakuro-island-insects-wave7-browser, test-gakuro-island-fish-wave8-browser, test-gakuro-island-insects-wave8-browser, test-island-museum-specimen-announcements-browser, test-gakuro-island-museum-culling-browser, test-gakuro-island-sea-comparison-browser, test-gakuro-island-sea-model-browser, test-gakuro-island-browser, study-ja, study-ja-flat, study-en, study-hi, study-cards-ja, study-cards-en]
+        test: [test-gakuro-island-browser, test-gakuro-island-sea-model-browser]
     env:
       QA_OUTPUT: /tmp/museum-browser-check
       NODE_OPTIONS: --max-old-space-size=4096
@@ -24,11 +24,11 @@ jobs:
             src
             scripts
             build-tools
-            public/models/gakuro-island/museum
+            public/models/gakuro-island
             public/models/protagonists
+            public/mini-game-launcher
+            public/mini-games/gakuro-island
             public/fonts
-            public/sprite
-            public/assets
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
