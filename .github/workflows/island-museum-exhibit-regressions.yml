@@ -1,0 +1,44 @@
+name: Island expanded gallery existing exhibit regressions
+on:
+  push:
+    branches: [codex/island-museum-exhibit-regressions]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [stations, 6, 7, 8, 9, 10, 15, 16]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            src
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: ${{ matrix.check != 'stations' }}
+        run: pnpm exec playwright install --with-deps chromium
+      - run: |
+          case "${{ matrix.check }}" in
+            stations) node scripts/test-gakuro-island-gallery-station-reach.mjs;;
+            10|15|16) FOSSIL_WAVE="${{ matrix.check }}" node scripts/test-gakuro-island-fossils-wave9-browser.mjs;;
+            *) node scripts/test-gakuro-island-fossils-wave${{ matrix.check }}-browser.mjs;;
+          esac

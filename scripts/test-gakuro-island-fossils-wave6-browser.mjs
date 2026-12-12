@@ -73,12 +73,8 @@ try{
   const stop=await armCivicStop(page,{attr:'data-museum-position',x,z,dx,dz,key,tolerance:.078,axisTolerance:.13,touch:false,timeout:12000});
   await page.keyboard.down(key);try{await stop();}finally{await page.keyboard.up(key);}
  }
- await waypoint(3.90,6.00,'KeyA',-1,0);
- await waypoint(3.90,5.75,'KeyW',0,-1);
- await waypoint(3.50,5.75,'KeyA',-1,0);
- await waypoint(3.50,4.60,'KeyW',0,-1);
- await waypoint(3.20,4.60,'KeyA',-1,0);
- await waypoint(3.20,2.90,'KeyW',0,-1);
+ await waypoint(7.00,5.35,'KeyW',0,-1);
+ await waypoint(8.80,5.35,'KeyD',1,0);
  await b('展示を調べる',hall).click({noWaitAfter:true});
  const inspected=hall.locator('[data-museum-inspected='+specimen+']');await inspected.waitFor();
  const model=inspected.locator('[data-island-fossil-model='+specimen+'][data-island-fossil-renderer=ready]');

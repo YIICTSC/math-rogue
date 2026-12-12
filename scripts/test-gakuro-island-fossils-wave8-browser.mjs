@@ -83,7 +83,7 @@ try{
    assert(reached,'Failed to steer to '+tx+','+tz+' from '+await hall.getAttribute('data-museum-position'));
   }
  }
- await walk([[3.92,5.26]]);
+ await walk([[7,6.85],[3.15,6.85],[3.15,11.69],[2.75,11.69]]);
  await inspect.click({noWaitAfter:true});
  assert.equal(await hall.locator('[data-museum-fossil-choice]').count(),3);
  await choice(specimen).click({noWaitAfter:true});
@@ -99,7 +99,7 @@ try{
  await b('魚の水族館',hall).click({noWaitAfter:true});
  await page.locator('[data-island-museum][data-museum-room=fish]').waitFor();
  await b('化石展示室',page.locator('[data-island-museum]')).click({noWaitAfter:true});await hall.waitFor();
- await walk([[3.9,5.25],[4.25,4.9],[4.75,4.43],[5.42,3.91],[5.8,3.65],[6.15,3.3]]);
+ await walk([[3.15,11.69],[3.15,6.85],[7,6.85],[7,11.69],[5.17,11.69]]);
  await inspect.click({noWaitAfter:true});
  assert.equal(await hall.locator('[data-museum-fossil-choice]').count(),3);
  await choice(second).click({noWaitAfter:true});
