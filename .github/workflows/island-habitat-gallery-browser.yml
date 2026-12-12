@@ -1,0 +1,52 @@
+name: Island habitat gallery walks
+on:
+  push:
+    branches: ['codex/island-museum-portrait-controls']
+    paths:
+      - 'src/mini-games/gakuro-island/**'
+      - 'scripts/test-island-habitat-gallery-walk-browser.mjs'
+      - 'scripts/test-gakuro-island-museum-observation-browser.mjs'
+      - '.github/workflows/island-habitat-gallery-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [portrait, desktop, landscape, 2d]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-habitat-gallery
+      HABITAT_BROWSER_LAYOUT: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/models/gakuro-island/museum
+            public/models/protagonists
+            public/fonts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-island-habitat-gallery-walk-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: habitat-gallery-${{ matrix.mode }}
+          path: |
+            /tmp/island-habitat-gallery/*.png
+            /tmp/island-habitat-gallery/*.json
+          if-no-files-found: ignore

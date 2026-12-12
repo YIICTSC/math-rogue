@@ -93,10 +93,11 @@
 
 .island-museum-map-caption{position:absolute;top:.6rem;left:.6rem;z-index:1;margin:0;max-width:calc(100% - 1.2rem);padding:.35rem .6rem;border:1px solid #365c50;border-radius:.55rem;background:#fff5df;color:#21372e;font-size:.86rem;font-weight:700;overflow-wrap:anywhere;pointer-events:none}
 
-/* A short landscape viewport needs room to walk before scrolling.
+/* Short phone viewports need room to walk before scrolling.
    Keep every gallery and plant control in the original keyboard order. */
 .island-museum-room-rail{display:contents}
-@media (orientation:landscape) and (max-height:400px) and (max-width:900px){
+@media (orientation:landscape) and (max-height:400px) and (max-width:900px),
+       (orientation:portrait) and (max-width:380px) and (max-height:640px){
  .gakuro-island .island-interior-sheet [data-island-museum][data-museum-mode="walk"]{gap:.28rem;min-width:0}
  .island-interior-sheet [data-island-museum] .island-museum-room-rail{
   display:flex;align-items:center;gap:.27rem;min-width:0;overflow-x:auto;
@@ -128,3 +129,12 @@
 }
 
 .island-museum-floor-caption{position:absolute;z-index:1;inset:.5rem .5rem auto auto;pointer-events:none;margin:0;padding:.26rem .48rem;background:#fffaec;color:#294936;border:1px solid #8fa68c;border-radius:.62rem;max-width:42%;font-weight:750;font-size:clamp(.66rem,2vw,.86rem);line-height:1.24;}
+
+@media (orientation:portrait) and (max-width:380px) and (max-height:640px){
+ .gakuro-island .island-interior-sheet [data-island-museum] .island-museum-room{
+  height:clamp(9rem,calc(100dvh - 14rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)),21rem);
+ }
+ .gakuro-island .island-interior-sheet [data-museum-mode="walk"] .island-museum-direction{
+  max-width:calc(100% - 6.25rem);
+ }
+}
