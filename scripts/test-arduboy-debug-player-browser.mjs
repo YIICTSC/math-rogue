@@ -187,6 +187,15 @@ try{
   const navLast=m.getByRole('button',{name:'Last games',exact:true});
   await navLast.tap();
   const tail=m.locator('[data-arduboy-game]').last();
+  if(!await visible(tail)){
+   const details=await tail.evaluate(el=>{
+    const pane=el.closest('.arduboy-catalog-scroll'),box=el.getBoundingClientRect(), sc=pane.getBoundingClientRect();
+    const hit=document.elementFromPoint(box.x+box.width/2,box.y+box.height/2);
+    return {id:el.getAttribute('data-arduboy-game'),card:box.toJSON(),region:sc.toJSON(),scrollTop:pane.scrollTop,scrollHeight:pane.scrollHeight,clientHeight:pane.clientHeight,hit:hit?.outerHTML.slice(0,400),vw:innerWidth,vh:innerHeight};
+   });
+   console.error('Final narrow catalog geometry',JSON.stringify(details));
+   await m.screenshot({path:join(output,'arduboy-catalog-last-failure-'+width+'x'+height+'.png')});
+  }
   assert(await visible(tail),width+'x'+height+' touch can tap the final game');
   await m.locator('[data-arduboy-category-select]').selectOption('20');
   assert.equal(await m.locator('[data-arduboy-game]').count(),29);
