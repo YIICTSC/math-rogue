@@ -83,8 +83,17 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
  },[job]);
  function begin(files:PlayerFile[],title:string){
   releaseAll();channel.current?.close();channel.current=null;
-  setCatalogOpen(false);setToolsOpen(false);
+  setCatalogOpen(false);setToolsOpen(false);setBusy(false);
   setJob({id:++nextJob.current,title,files,isCart:files[0]?.name==='cart.bin'});setMessage('');setState('starting');
+ }
+ function resetToCatalog(){
+  pending.current?.abort();pending.current=null;
+  // Retire all input/messages from the previous job, even if it was still loading.
+  ++nextJob.current;
+  releaseAll();
+  channel.current?.close();channel.current=null;
+  setJob(null);setState('idle');setBusy(false);setMessage('');
+  setToolsOpen(false);setCatalogOpen(true);
  }
  function connectFrame(){
   if(!job||!frame.current?.contentWindow)return;
@@ -131,11 +140,13 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
   event.currentTarget.value='';
   if(!files.length||busy)return;
   setBusy(true);setMessage('');
+  const openedInJob=nextJob.current;
+  const stillOpen=()=>Boolean(shell.current)&&nextJob.current===openedInJob;
   try{
    const payload=await localArduboyFiles(files);
-   if(shell.current)begin(payload,files.find(f=>/\.hex$/i.test(f.name))?.name??files[0].name);
-  }catch(error){if(shell.current){setMessage(error instanceof Error&&error.message==='fx-data-only'?'fx-data-only':'file');setState('error');}}
-  finally{if(shell.current)setBusy(false);}
+   if(stillOpen())begin(payload,files.find(f=>/\.hex$/i.test(f.name))?.name??files[0].name);
+  }catch(error){if(stillOpen()){setMessage(error instanceof Error&&error.message==='fx-data-only'?'fx-data-only':'file');setState('error');}}
+  finally{if(stillOpen())setBusy(false);}
  }
  function cancelFetch(){
   pending.current?.abort();pending.current=null;setBusy(false);
@@ -208,6 +219,7 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
     </div>
     </div>
     <div className="arduboy-case-well"><div className="arduboy-console">
+    <button type="button" className="arduboy-case-reset" aria-controls="arduboy-catalog" title={t('ゲームを終了して一覧へ','End game and return to the catalog')} onClick={resetToCatalog}>{t('リセット','Reset')}</button>
     <div className="arduboy-display" data-arduboy-state={state}>
      {job&&<iframe key={job.id} ref={frame} srcDoc={playerShell} sandbox="allow-scripts" allow="autoplay *" referrerPolicy="no-referrer" title={t('Arduboy 実機画面','Arduboy game display')} onLoad={connectFrame}/>}
      {state!=='playing'&&<div className="arduboy-display-label" aria-hidden="true">{state==='fetching'||state==='starting'?'LOADING…':state==='error'?'CHECK FILE':'ARDUBOY READY'}</div>}
@@ -220,7 +232,6 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
     <p className="arduboy-hint" role="status">{error||(state==='playing'?(job?.isCart?t('カート画面では、→でカテゴリ、↓で作品を選び、Aで始めます。','In the cart menu, press → for a category, ↓ for a game, then A to play.'):(job?.title??'')):state==='starting'||state==='fetching'?t('読み込み中…','Loading…'):
      t('フラッシュカート .bin、.arduboy、または .hex ＋ FX用 .bin を開けます。','Open a flashcart .bin, .arduboy, or .hex with FX .bin files.'))}</p>
     <div className="arduboy-footer"><span>{nativeTouch?t('十字キーとA/Bで操作','Use the D-pad and A/B to play'):t('方向キー ＋ A/Z・B/X','Arrows + A/Z and B/X')} · <a href="https://github.com/tiberiusbrown/Ardens" target="_blank" rel="noreferrer noopener">Ardens (MIT)</a></span>
-     <button type="button" disabled={state!=='playing'} onClick={()=>{sendKey('F8',true);window.setTimeout(()=>sendKey('F8',false),90);}}>{t('リセット','Reset')}</button>
     </div>
    </section>
   </div>
