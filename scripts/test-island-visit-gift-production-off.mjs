@@ -21,7 +21,7 @@ try{
  const lib={exports:{}};
  new Function('require','module','exports',socketBundle.text)(createRequire(import.meta.url),lib,lib.exports);
  visit=await lib.exports.startIslandVisitLoopback({enabled:true,origin,cooperativeEnabled:true,now:()=>at});
- Object.assign(process.env,{NODE_ENV:'production',VITE_ISLAND_VISIT_LOOPBACK:'1',VITE_ISLAND_VISIT_COOP:'1',VITE_ISLAND_VISIT_GIFT:'1',VITE_ISLAND_VISIT_LOOPBACK_PORT:String(visit.port)});
+ Object.assign(process.env,{NODE_ENV:'production',VITE_ISLAND_VISIT_LOOPBACK:'1',VITE_ISLAND_VISIT_COOP:'1',VITE_ISLAND_VISIT_GIFT:'1',VITE_ISLAND_VISIT_FARM:'1',VITE_ISLAND_VISIT_LOOPBACK_PORT:String(visit.port)});
  const config=await loadConfigFromFile({command:'build',mode:'production',isSsrBuild:false,isPreview:false},resolve('vite.config.ts'));
  assert(config,'Read exact repository Vite production configuration');
  const plugins=(await Promise.all([config.config.plugins].flat(Infinity))).flat(Infinity).filter(Boolean);
@@ -32,7 +32,7 @@ try{
   "import {createIsland,writeIslandSave,canWalk} from '../../src/mini-games/gakuro-island/engine';",
   "import {islandFieldStationWorld,islandFieldStations} from '../../src/mini-games/gakuro-island/islandFieldStations';",
   "const qa=window as Window&{testIslandProductionEnv:unknown;seedProductionIsland:(at:number)=>unknown};",
-  "qa.testIslandProductionEnv={dev:import.meta.env.DEV,prod:import.meta.env.PROD,mode:import.meta.env.MODE,visit:import.meta.env.VITE_ISLAND_VISIT_LOOPBACK,coop:import.meta.env.VITE_ISLAND_VISIT_COOP,gift:import.meta.env.VITE_ISLAND_VISIT_GIFT,port:import.meta.env.VITE_ISLAND_VISIT_LOOPBACK_PORT};",
+  "qa.testIslandProductionEnv={dev:import.meta.env.DEV,prod:import.meta.env.PROD,mode:import.meta.env.MODE,visit:import.meta.env.VITE_ISLAND_VISIT_LOOPBACK,coop:import.meta.env.VITE_ISLAND_VISIT_COOP,gift:import.meta.env.VITE_ISLAND_VISIT_GIFT,farm:import.meta.env.VITE_ISLAND_VISIT_FARM,port:import.meta.env.VITE_ISLAND_VISIT_LOOPBACK_PORT};",
   "qa.seedProductionIsland=(at)=>{const state=createIsland({seed:'ribbon-river',mode:'real',name:'QAの島',playerName:'QA Player',avatar:'high-school-warrior'},at); const world=islandFieldStationWorld(state),board=islandFieldStations(world).find(x=>x.id==='board'); const p=board&&world.tiles.find(q=>canWalk(world,q)&&Math.abs(q.x-board.x)+Math.abs(q.z-board.z)===1); if(!p)throw new Error('No synthetic bulletin-board approach'); state.position={x:p.x,z:p.z}; state.coins=321; localStorage.setItem('gakuro-island-save-v1',writeIslandSave(state)); localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low'); return {coins:state.coins,inventory:state.inventory,position:state.position,avatar:state.avatar};};",
  ].join('\n'));
  await build({...config.config,configFile:false,root,mode:'production',logLevel:'warn',publicDir:false,
@@ -61,11 +61,11 @@ try{
  page.on('request',request=>requests.push(request.url()));
  page.setDefaultTimeout(30000);
  await page.clock.setFixedTime(at);
- const forced='?lang=ja&visit=1&coop=1&treasure=1&build=1&pond=1&gift=1';
+ const forced='?lang=ja&visit=1&coop=1&treasure=1&build=1&pond=1&gift=1&farm=1';
  const url=origin+'/'+target+forced;
  const response=await page.goto(url,{waitUntil:'domcontentloaded'});
  assert(response.ok(), 'Browse a built static HTML document');
- const injected={dev:false,prod:true,mode:'production',visit:'1',coop:'1',gift:'1',port:String(visit.port)};
+ const injected={dev:false,prod:true,mode:'production',visit:'1',coop:'1',gift:'1',farm:'1',port:String(visit.port)};
  const seed=await page.evaluate(at=>window.seedProductionIsland(at),at);
  assert.deepEqual(await page.evaluate(()=>window.testIslandProductionEnv),injected);
  async function openIsland(){
@@ -78,7 +78,7 @@ try{
   await page.locator('[data-island-phase=field]').waitFor();
   assert.equal(await page.locator('[data-island-phase=field]').getAttribute('data-island-position'),seed.position.x+','+seed.position.z);
  }
- const visitMarkup='[data-island-visit-entry],[data-island-visit-panel],[data-island-visit-phase],[data-island-visit-cooperative],[data-island-visit-treasure],[data-island-visit-building],[data-island-visit-pond],[data-island-visit-gift]';
+ const visitMarkup='[data-island-visit-entry],[data-island-visit-panel],[data-island-visit-phase],[data-island-visit-cooperative],[data-island-visit-treasure],[data-island-visit-building],[data-island-visit-pond],[data-island-visit-gift],[data-island-visit-farm]';
  const visitButtons=/見学を試す|見学に参加|協力観察|協力工作|宝さがし|共同宝探し|共同観察|友だちの島|Treasure hunt|Request a visit|Build a blueprint|Start building|Join the building|Try an island visit/i;
  async function assertVisitAbsent(p){
   assert.equal(await p.locator(visitMarkup).count(),0,'no regular visit or optional activity panels');
@@ -110,7 +110,7 @@ try{
  assert.equal(sockets.filter(s=>new URL(s).port===String(visit.port)||s.endsWith('/island-visit-loopback')).length,0);
  assert.equal(requests.filter(s=>new URL(s).port===String(visit.port)).length,0);
 
- console.log('PASS production-mode fixture: both experimental environment flags present, local server available, existing save/board/reload work; no normal visit, observations, treasure, construction, pond, synthetic gifts, visitor network requests or legacy HTTP route.');
+ console.log('PASS production-mode fixture: both experimental environment flags present, local server available, existing save/board/reload work; no normal visit, observations, treasure, construction, pond, synthetic gifts, garden, visitor network requests or legacy HTTP route.');
  console.log('Coverage: exact repository Vite production transform; synthetic Island entry; publicDir off and startup-progress HTML plugin omitted. No complete distribution, stores, CDN or hosted publishing tested.');
 }finally{
  await browser?.close();
