@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {walkMuseumAisle} from './fixtures/island-museum-walk-browser.mjs';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -75,7 +76,7 @@ try{
     await hall.and(page.locator('[data-museum-room=sea]')).waitFor();
     assert.equal(await b(spec.inspect).count(),0,'walk beside the actual display first');
     assert.equal(await hall.getAttribute('data-museum-position'),'4.000,6.000');
-    for(const key of ['ArrowLeft','ArrowUp','ArrowUp','ArrowUp'])await page.keyboard.press(key);
+    await walkMuseumAisle(page,hall,{room:'sea',stationId:'shore',exhibit:'seaStar',donated:spec.donated==='star'?['seaStar']:['manilaClam','seaStar']});
     if(spec.donated==='none'){assert.equal(await b(spec.inspect).count(),0);return;}
     await press(b(spec.inspect));
    };
