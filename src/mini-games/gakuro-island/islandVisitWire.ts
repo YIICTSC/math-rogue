@@ -1,3 +1,4 @@
+import type {VisitFarmBed,VisitFarmBedIndex,VisitFarmPhase,VisitFarmMove} from './islandVisitFarm';
 import type {IslandVisitPondCue} from './islandVisitPond';
 import {isIslandVisitBuildBlueprint,isIslandVisitBuildMaterial,islandVisitBuildBlueprint,type IslandVisitBuildBlueprint,type IslandVisitBuildMaterial} from './islandVisitBuildCatalog';
 import {ISLAND_VISIT_MAX_EDGE,isIslandVisitTerrain,validIslandVisitSize,type IslandVisitPreview,type IslandVisitTerrain} from './islandVisitPreview';
@@ -51,20 +52,30 @@ export type IslandVisitPondView=
 const isCue=(cue:unknown):cue is IslandVisitPondCue|null=>
  cue===null||cue==='idle'||cue==='waiting'||cue==='bite'||cue==='missed'||cue==='caught';
 
+export type IslandVisitFarmAction=
+ |Readonly<{type:'farm-enable'|'farm-start'|'farm-stop'}>
+ |Readonly<{type:'farm-join'|'farm-leave';round:number;attempt:number}>
+ |Readonly<{type:'farm-tend';round:number;attempt:number;bed:VisitFarmBedIndex;turn:number;move:VisitFarmMove}>;
+export type IslandVisitFarmView=
+ |Readonly<{type:'farm-status';status:'off'}>
+ |Readonly<{type:'farm-offer';round:number;attempt:number;full:boolean}>
+ |Readonly<{type:'farm-board';round:number;attempt:number;people:number;beds:readonly [VisitFarmBed,VisitFarmBed]}>;
+const FARM_STAGES:readonly VisitFarmPhase[]=['empty','seeded','growing','ready','picked'];
+const farmMove=(v:unknown):v is VisitFarmMove=>v==='seed'||v==='water'||v==='pick';
 export type IslandVisitClientOpen=Readonly<{type:'open';confirmed:true;map:IslandVisitPreview}>;
 export type IslandVisitClientMessage=IslandVisitClientOpen
  |Readonly<{type:'request';code:string}>
  |Readonly<{type:'resume';code:string;token:string}>
  |Readonly<{type:'approve'|'decline'|'revoke';seat:number}>
  |Readonly<{type:'leave'|'close'}>
- |IslandVisitCoopAction|IslandVisitTreasureAction|IslandVisitBuildAction|IslandVisitPondAction;
+ |IslandVisitCoopAction|IslandVisitTreasureAction|IslandVisitBuildAction|IslandVisitPondAction|IslandVisitFarmAction;
 export type IslandVisitSeat=Readonly<{seat:number;approved:boolean;connected:boolean}>;
 export type IslandVisitServerMessage=
  |Readonly<{type:'session';role:'host'|'guest';code:string;token:string;expiresAt:number;maxPlayers:typeof VISIT_MAX_PLAYERS}>
  |Readonly<{type:'roster';guests:readonly IslandVisitSeat[]}>
  |Readonly<{type:'view';map:IslandVisitPreview}>
  |Readonly<{type:'waiting'|'paused'|'closed'|'denied'}>
- |IslandVisitCoopView|IslandVisitTreasureView|IslandVisitBuildView|IslandVisitPondView;
+ |IslandVisitCoopView|IslandVisitTreasureView|IslandVisitBuildView|IslandVisitPondView|IslandVisitFarmView;
 
 function record(value:unknown):Record<string,unknown>|null{
  return value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:null;
@@ -121,6 +132,12 @@ export function decodeIslandVisitClient(input:unknown):IslandVisitClientMessage|
  case 'build-place':
   return exact(v,'type','round','attempt','cell','material')&&roundId(v.round)&&roundId(v.attempt)&&buildCell(v.cell)&&isIslandVisitBuildMaterial(v.material)?
    {type:v.type,round:v.round,attempt:v.attempt,cell:v.cell,material:v.material}:null;
+ case 'farm-enable':case 'farm-start':case 'farm-stop':return exact(v,'type')?{type:v.type}:null;
+ case 'farm-join':case 'farm-leave':
+  return exact(v,'type','round','attempt')&&roundId(v.round)&&roundId(v.attempt)?{type:v.type,round:v.round,attempt:v.attempt}:null;
+ case 'farm-tend':
+  return exact(v,'type','round','attempt','bed','turn','move')&&roundId(v.round)&&roundId(v.attempt)&&(v.bed===0||v.bed===1)&&time(v.turn)&&v.turn<=4&&farmMove(v.move)?
+   {type:v.type,round:v.round,attempt:v.attempt,bed:v.bed,turn:v.turn,move:v.move}:null;
  case 'pond-start':case 'pond-stop':return exact(v,'type')?{type:v.type}:null;
  case 'pond-join':case 'pond-leave':
   return exact(v,'type','round','attempt')&&roundId(v.round)&&roundId(v.attempt)?{type:v.type,round:v.round,attempt:v.attempt}:null;
@@ -211,6 +228,22 @@ export function decodeIslandVisitServer(input:unknown):IslandVisitServerMessage|
   if((v.phase==='complete')!==all||all&&v.builders<2||v.builders===0&&board.some(Boolean))return null;
   return Object.freeze({type:v.type,phase:v.phase,blueprint:v.blueprint,round:v.round,attempt:v.attempt,
    board:Object.freeze(board),builders:v.builders,remaining:v.remaining});
+ }
+ case 'farm-status':return exact(v,'type','status')&&v.status==='off'?{type:v.type,status:v.status}:null;
+ case 'farm-offer':
+  return exact(v,'type','round','attempt','full')&&roundId(v.round)&&roundId(v.attempt)&&typeof v.full==='boolean'?
+   {type:v.type,round:v.round,attempt:v.attempt,full:v.full}:null;
+ case 'farm-board':{
+  if(!exact(v,'type','round','attempt','people','beds')||!roundId(v.round)||!roundId(v.attempt)||!time(v.people)||v.people>2||
+     !Array.isArray(v.beds)||v.beds.length!==2)return null;
+  const beds:VisitFarmBed[]=[];
+  for(const raw of v.beds){
+   const b=record(raw);
+   if(!b||!exact(b,'stage','turn','move')||!time(b.turn)||FARM_STAGES[b.turn]!==b.stage)return null;
+   if(b.move!==null&&(!farmMove(b.move)||v.people!==2||(b.stage==='empty'?'seed':b.stage==='seeded'?'water':b.stage==='ready'?'pick':null)!==b.move))return null;
+   beds.push({stage:FARM_STAGES[b.turn],turn:b.turn,move:b.move});
+  }
+  return {type:v.type,round:v.round,attempt:v.attempt,people:v.people,beds:[beds[0],beds[1]]};
  }
  case 'pond-status':return exact(v,'type','status')&&v.status==='off'?{type:v.type,status:v.status}:null;
  case 'pond-offer':
