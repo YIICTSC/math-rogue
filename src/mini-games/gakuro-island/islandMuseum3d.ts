@@ -1,4 +1,5 @@
 import {hasFossilShowcase} from './museumLayout';
+import {museumExhibitFloor,museumExhibitZone} from './museumExhibitFloor';
 import {fossilStandTiers,fossilShelfPose} from './islandFossilShelfTiers';
 import {insectCaseScale} from './islandOriginalInsectModels';
 import {mergeMuseumInsectParts} from './islandMuseumInsectBatch';
@@ -29,13 +30,15 @@ export function createIslandMuseumRenderer(host:HTMLDivElement,onFallback:()=>vo
   renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
  }};
 }
-export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRenderer,donations:ReadonlySet<ExhibitId>,read:()=>IslandPoint,kind:MuseumRoom='fossil',low=true,avatar:unknown='islander',focus:()=>HallStation|null=()=>null,showGuide:()=>boolean=()=>false,owner?:IndoorAppearanceOwner){
- const stations=MUSEUM_ROOM_STATIONS[kind];
+export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRenderer,donations:ReadonlySet<ExhibitId>,read:()=>IslandPoint,kind:MuseumRoom='fossil',low=true,avatar:unknown='islander',focus:()=>HallStation|null=()=>null,showGuide:()=>boolean=()=>false,owner?:IndoorAppearanceOwner,lang:0|1|2=0){
+ const stations=MUSEUM_ROOM_STATIONS[kind],floor=museumExhibitFloor(kind),expanded=Boolean(floor.zones?.length);
+ const left=floor.left??0,top=floor.top??0,w=floor.width,d=floor.depth,cx=left+w/2,cz=top+d/2+.15;
+ const sideEye=expanded?8:6,frontEye=expanded?16:12.35,heightEye=expanded?18:14;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const room=new T.Scene();room.background=new T.Color('#dcece7');
- const camera=new T.OrthographicCamera(-6,6,6,-6,.1,70);camera.position.set(10,14,16);camera.lookAt(4,0,3.65);
+ const camera=new T.OrthographicCamera(-6,6,6,-6,.1,70);camera.position.set(cx+sideEye,heightEye,cz+frontEye);camera.lookAt(cx,0,cz);
  const light=new T.DirectionalLight('#fff1df',2.2);light.position.set(-4,9,8);room.add(light,new T.HemisphereLight('#fffcf0','#8ba9a1',2));
- const geos=new Set<T.BufferGeometry>(),mats=new Map<string,T.MeshStandardMaterial>();
+ const textures=new Set<T.Texture>(),geos=new Set<T.BufferGeometry>(),mats=new Map<string,T.MeshStandardMaterial>();
  const aquariumSpecimenBatch=kind==='fish';
  const seaSpecimenBatch=kind==='sea';
  const specimenBatchMaterial=(kind==='insect'||aquariumSpecimenBatch||seaSpecimenBatch)?new T.MeshStandardMaterial({color:'#ffffff',roughness:.88,vertexColors:true}):null;
@@ -44,16 +47,35 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
   const g=new RoundedBoxGeometry(w,h,d,1,Math.min(r,w/3,h/3,d/3));geos.add(g);
   const mesh=new T.Mesh(g,materials(color));mesh.position.set(x,y,z);room.add(mesh);return mesh;
  };
- box('#b88662',8.6,.28,7.1,4,-.19,3.5,.1);
- for(let i=0;i<8;i++)box(i%2?'#efd2a6':'#edc89e',8.45,.10,.866,4,-.047,.45+i*.874,.02);
+ box('#b88662',w+.6,.28,d+.1,cx,-.19,top+d/2,.1);
+ const floorRows=Math.ceil(d/.875),rowDepth=d/floorRows;
+ for(let i=0;i<floorRows;i++)box(i%2?'#efd2a6':'#edc89e',w+.45,.10,rowDepth-.009,cx,-.047,top+(i+.5)*rowDepth,.02);
  if(kind==='insect'){
   const annex=INSECT_FLOWER_ANNEX;
   box('#b88662',annex.width,.28,annex.depth,annex.x,-.19,annex.z,.08);
   box('#efd2a6',annex.width,.10,annex.depth,annex.x,-.047,annex.z,.025);
  }
- box('#6ba38e',2.1,.033,4.65,4,.012,4,.016);
+ if(expanded){
+  for(const zone of floor.zones??[]){
+   box(zone.color,zone.width,.029,zone.depth,zone.x+zone.width/2,.015,zone.z+zone.depth/2,.014);
+   const sign=document.createElement('canvas');sign.width=512;sign.height=128;
+   const ctx=sign.getContext('2d');if(!ctx)continue;
+   ctx.fillStyle=zone.accent;ctx.fillRect(0,0,512,128);
+   ctx.strokeStyle='#ffffe9';ctx.lineWidth=4;ctx.strokeRect(9,9,494,110);
+   ctx.fillStyle='#fffdf1';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.font='bold 48px system-ui, sans-serif';ctx.fillText(zone.label[lang],256,64,470);
+   const label=new T.CanvasTexture(sign);label.colorSpace=T.SRGBColorSpace;textures.add(label);
+   const geo=new T.PlaneGeometry(Math.min(4.18,zone.width-.26),.78);geos.add(geo);
+   const mat=new T.MeshBasicMaterial({map:label});mats.set('zone-sign:'+zone.id,mat);
+   const plate=new T.Mesh(geo,mat);plate.rotation.x=-Math.PI/2;
+   plate.position.set(zone.x+zone.width/2,.040,zone.z+.43);room.add(plate);
+  }
+  box('#6ba38e',2.02,.033,d-1.2,floor.entry.x,.020,top+d/2,.016);
+  if(floor.crossAisle!==undefined)box('#88a78b',w-1.3,.034,.66,cx,.021,floor.crossAisle,.015);
+  box('#eef6d7',1.15,.036,.18,floor.entry.x,.024,floor.entry.z+.48,.010);
+ }else box('#6ba38e',2.1,.033,4.65,4,.012,4,.016);
  // The aquarium's rear cabinet ledge sits behind the existing walkable area.
- const rearLedge=kind==='fish'?1.03:0;
+ const rearLedge=kind==='fish'&&!expanded?1.03:0;
  if(rearLedge){
   box('#edc89e',8.45,.10,1.051,4,-.047,-.5015,.02);
   box('#edc89e',8.45,.10,.76,4,-.047,7.42,.02);
@@ -62,22 +84,22 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
    box('#efd2a6',1.38,.08,1.74,x,-.035,2.38,.04);
   }
  }
- box('#faf1d9',8.6,1.8,.18,4,.88,.02-rearLedge);
- box('#dfb686',8.62,.16,.23,4,.09,.13-rearLedge);
+ box('#faf1d9',w+.6,1.8,.18,cx,.88,top+.02-rearLedge);
+ box('#dfb686',w+.62,.16,.23,cx,.09,top+.13-rearLedge);
  if(rearLedge){
   // Leave a sight line from the west approach to the side display.
   box('#b1d7c9',.18,1.02,2.42,.02,.51,.16);
   box('#b1d7c9',.18,1.02,3.90,.02,.51,5.08);
- }else box('#b1d7c9',.18,1.02,7,.02,.51,3.52);
- for(const x of [1.18,2.42,5.58,6.82]){
-  box('#c59563',.91,.89,.12,x,1.03,.14-rearLedge);
-  box('#9ed0c5',.77,.74,.06,x,1.04,.225-rearLedge);
-  box('#d2e8db',.033,.74,.03,x,1.04,.27-rearLedge,.01);
+ }else box('#b1d7c9',.18,1.02,d,left+.02,.51,top+d/2+.02);
+ for(const x of [left+1.18,left+2.42,left+w-2.42,left+w-1.18]){
+  box('#c59563',.91,.89,.12,x,1.03,.14+top-rearLedge);
+  box('#9ed0c5',.77,.74,.06,x,1.04,.225+top-rearLedge);
+  box('#d2e8db',.033,.74,.03,x,1.04,.27+top-rearLedge,.01);
  }
- box('#426957',1.74,.38,.14,4,1.32,.18-rearLedge);
+ box('#426957',1.74,.38,.14,cx,1.32,.18+top-rearLedge);
  // With the expanded galleries, keep decorative planters clear of glass and cases.
- const planterZ=kind==='sea'||kind==='fish'||kind==='insect'?6.64:5.95;
- for(const x of [1.05,6.95]){box('#d39665',.47,.34,.46,x,.165,planterZ);box('#6d9c6c',.56,.55,.52,x,.53,planterZ,.18);}
+ const planterZ=expanded?top+d-.44:kind==='sea'||kind==='fish'||kind==='insect'?6.64:5.95;
+ for(const x of [left+1.05,left+w-1.05]){box('#d39665',.47,.34,.46,x,.165,planterZ);box('#6d9c6c',.56,.55,.52,x,.53,planterZ,.18);}
  for(const s of stations){
   // Entrance-edge aquariums face inward; keep mats and markers on the floor.
   const inward=kind==='fish'&&s.z>6.55,rear=kind==='fish'&&s.z<.7;
@@ -89,7 +111,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
    continue;
   }
   box('#f5e0ba',s.span*2+.4,.035,(inward||rear)?.76:1.42,s.x,.017,s.z-(inward?.05:rear?-.10:0),.014);
-  box(s.ids.some(id=>donations.has(id))?'#386d59':'#897b6b',.42,.057,.16,museumObservationPlaqueX(s),.063,s.z+(inward?-.62:.62));
+  box(s.ids.some(id=>donations.has(id))?(museumExhibitZone(floor,s.id)?.accent??'#386d59'):'#897b6b',.42,.057,.16,museumObservationPlaqueX(s),.063,s.z+(inward?-.62:.62));
  }
  let ended=false,frame=0,dirty=true;const loaded:T.Object3D[]=[];
  const fallbackPlinths=stations.map(s=>box(kind==='fossil'?'#a77c62':'#649b93',Math.max(.68,s.span*1.7),.30,.68,s.x,.186,s.z,.08));
@@ -158,7 +180,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
   walkingCases=walking;
  };
  const tally={swim:0,bottom:0,hover:0,flutter:0,perch:0,pulse:0,sway:0,still:0};
- const focusTarget=new T.Vector3();let focusAmount=0,focusX=4,focusZ=3.65,seconds=0;
+ const focusTarget=new T.Vector3();let focusAmount=0,focusX=cx,focusZ=cz,seconds=0;
  host.dataset.museumHabitatMotion='{}';
  const writeMotion=()=>{host.dataset.museumHabitatMotion=JSON.stringify(tally);dirty=true;};
  const poseAll=(fixed:boolean)=>{
@@ -293,7 +315,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  })();
  const resize=()=>{
    const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
-   const aspect=w/h,span=Math.max(5,(kind==='insect'?5.72:5.15)/aspect);
+   const aspect=w/h,span=expanded?Math.max((w*.42+d*.62)*.98,(w*.53+d*.32)/aspect):Math.max(5,(kind==='insect'?5.72:5.15)/aspect);
    camera.left=-span*aspect;camera.right=span*aspect;camera.top=span;camera.bottom=-span;camera.updateProjectionMatrix();
    renderer.setSize(w,h,false);dirty=true;
  };
@@ -306,7 +328,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
    const p=read(),station=focus(),quiet=reduced.matches;
    updateLiveCases(p,station);
    const animate=!quiet&&specimens.some(s=>s.root.parent?.visible!==false);
-   const targetZoom=station?1:0,following=focusAmount!==targetZoom||focusX!==(station?.x??4)||focusZ!==(station?station.z+.22:3.65);
+   const targetZoom=station?1:0,following=focusAmount!==targetZoom||focusX!==(station?.x??cx)||focusZ!==(station?station.z+.22:cz);
    const lerp=(a:number,b:number)=>quiet||Math.abs(a-b)<.003?b:T.MathUtils.lerp(a,b,Math.min(1,dt*11));
    const shown=showGuide();if(guide.visible!==shown){guide.visible=shown;dirty=true;}
    const moving=p.x!==player.position.x||p.z!==player.position.z;
@@ -316,10 +338,10 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
    if(animate)seconds+=dt;
    poseAll(quiet);
    if(following){
-    focusAmount=lerp(focusAmount,targetZoom);focusX=lerp(focusX,station?.x??4);focusZ=lerp(focusZ,station?station.z+.22:3.65);
-    const amount=focusAmount,tx=4+(focusX-4)*amount,tz=3.65+(focusZ-3.65)*amount;
+    focusAmount=lerp(focusAmount,targetZoom);focusX=lerp(focusX,station?.x??cx);focusZ=lerp(focusZ,station?station.z+.22:cz);
+    const amount=focusAmount,tx=cx+(focusX-cx)*amount,tz=cz+(focusZ-cz)*amount;
     focusTarget.set(tx,.48*amount,tz);
-    camera.position.set(tx+6*(1-.55*amount),14*(1-.52*amount),tz+12.35*(1-.4*amount));camera.lookAt(focusTarget);
+    camera.position.set(tx+sideEye*(1-.55*amount),heightEye*(1-.52*amount),tz+frontEye*(1-.4*amount));camera.lookAt(focusTarget);
     camera.zoom=1+amount*2;camera.updateProjectionMatrix();
     host.dataset.museumFocus=station?.id??'none';
    }
@@ -331,7 +353,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  return ()=>{
   ended=true;reduced.removeEventListener('change',changeMotion);hero.dispose();delete host.dataset.islandRoomAvatarStyle;delete host.dataset.islandRoomAvatar;seaRequests.abort();cancelAnimationFrame(frame);observer?.disconnect();
   for(const model of loaded)disposeFossilModel(model);
-  for(const g of geos)g.dispose();for(const m of mats.values())m.dispose();specimenBatchMaterial?.dispose();
+  for(const t of textures)t.dispose();for(const g of geos)g.dispose();for(const m of mats.values())m.dispose();specimenBatchMaterial?.dispose();
   delete host.dataset.museumFocus;delete host.dataset.museumLiveCases;delete host.dataset.museumMotionState;delete host.dataset.museumHabitatMotion;delete host.dataset.islandMuseumModels;delete host.dataset.islandSeaSpecimenModels;delete host.dataset.museumFixtures;room.clear();renderer.renderLists.dispose();
  };
 }

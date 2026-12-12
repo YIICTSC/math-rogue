@@ -126,3 +126,5 @@
   min-height:44px;font-size:.78rem;padding:.3rem .48rem;
  }
 }
+
+.island-museum-floor-caption{position:absolute;z-index:1;inset:.5rem .5rem auto auto;pointer-events:none;margin:0;padding:.26rem .48rem;background:#fffaec;color:#294936;border:1px solid #8fa68c;border-radius:.62rem;max-width:42%;font-weight:750;font-size:clamp(.66rem,2vw,.86rem);line-height:1.24;}
