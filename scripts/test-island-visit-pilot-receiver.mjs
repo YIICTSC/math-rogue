@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
 import { promisify } from 'node:util';
+import { checkServerIdentity } from 'node:tls';
 import { chromium } from 'playwright';
 import { WebSocket, WebSocketServer } from 'ws';
 import { startIslandVisitPilotReceiver, PILOT } from './island-visit-pilot-receiver.mjs';
@@ -74,7 +75,7 @@ try {
  receiver=await startIslandVisitPilotReceiver(options);
  const get=(path,options={})=>new Promise((resolve,reject)=>{
   const body=options.body??'';
-  const req=httpsRequest(origin+path,{method:options.method??'GET',ca:cert,rejectUnauthorized:true,agent:false,headers:{
+  const req=httpsRequest(origin+path,{method:options.method??'GET',ca:cert,rejectUnauthorized:true,checkServerIdentity:(_name,peer)=>checkServerIdentity('127.0.0.1',peer),agent:false,headers:{
    ...(options.method==='POST'?{Origin:origin,'Content-Type':'application/x-www-form-urlencoded','Content-Length':Buffer.byteLength(body)}:{}),
    ...options.headers,
   }},res=>{
