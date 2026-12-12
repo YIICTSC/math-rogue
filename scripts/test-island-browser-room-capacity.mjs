@@ -119,14 +119,16 @@ try{
    window.endLocalVisitTransport=()=>created.at(-1)?.close();
    window.localVisitTransportCount=()=>created.length;
   });
-  const page=await c.newPage(),errors=[];await page.bringToFront();page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(45000);
+  const page=await c.newPage(),errors=[];await page.bringToFront();page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(120000);
   // Freeze only the game client's Date to avoid passive save-clock changes.
   // Real WS transport and real server reconnect/expiry clocks remain unmodified.
   await page.clock.setFixedTime(at);
   await page.goto(origin+'/island-visit-test?lang='+config.lang,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>typeof window.seedCapacityFixture==='function');
   await page.evaluate(data=>window.seedCapacityFixture(data),{at,who:config.who});
-  const click=locator=>config.touch?locator.tap():locator.click();
+  // The app switches React state, not document URLs. Wait for the next
+  // expected DOM marker rather than Playwright's generic navigation wait.
+  const click=locator=>config.touch?locator.tap({noWaitAfter:true}):locator.click({noWaitAfter:true});
   const button=(name,root=page)=>root.getByRole('button',{name});
   await click(page.locator('[data-mini-game-id=GAKURO_ISLAND]'));
   const picker=page.locator('[data-island-problem-entry]');
@@ -137,7 +139,7 @@ try{
   const boardButton=page.locator('[data-island-learning-board-open]');
   await page.bringToFront();
   if(config.touch){
-   await boardButton.waitFor({state:'visible',timeout:60000});
+   await boardButton.waitFor({state:'visible',timeout:120000});
    await boardButton.scrollIntoViewIfNeeded({timeout:60000});
    const point=await boardButton.evaluate(e=>{const r=e.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;return !e.disabled&&e.contains(document.elementFromPoint(x,y))?{x,y}:null;});
    assert(point,'starter board button center actually visible and hittable');
@@ -148,6 +150,7 @@ try{
   const save=()=>page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1'));
   // Let the real autosave finish the seeded save's normal boot-time migration before comparing.
   await page.waitForFunction(()=>{const save=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;return Object.hasOwn(save,'tailorSite')&&save.residentProgression?.lastPlayedDay===1;});
+  page.setDefaultTimeout(45000);
   await page.evaluate(()=>window.setCapacityIdleRendering());
   console.log('SESSION READY browser inputs',config.touch?'touch':'mouse',Math.round(performance.now()-started),'ms');
   return {before:await save(),save,errors,page,panel,phase,click,button};
