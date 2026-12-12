@@ -78,6 +78,12 @@ try{
    await open();await openHall();await cell(3,5).waitFor();
    await checkCivicView(bakery,'bakery','magic-minato','petal');
    const stage=bakery.locator('[data-civic-room=bakery]');
+   // Entering through the actual field earns day 1. Drain that independent
+   // resident-progression write before taking the full showcase baseline.
+   await page.waitForFunction(k=>{
+    const entry=JSON.parse(localStorage.getItem(k))?.state?.residentProgression;
+    return entry?.playedDays===1&&entry.lastPlayedDay===1;
+   },key,{timeout:12000});
    const before=await payload();
    const dialog=bakery.locator('[data-island-service-dialog][open]');
    const service=id=>act(bakery.locator('[data-island-service='+id+']').filter({visible:true}));
