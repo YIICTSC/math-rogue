@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
+import {assertExpandedAquariumRoutes} from './lib/gakuro-island-aquarium-routes.mjs';
 
 const dir='./src/mini-games/gakuro-island/';
-const modules=['engine','fishCatalog','islandChannel','islandPondEdit','islandBridgePreview','islandBridgeTopology','fishing','museum','museumLayout','islandDoorway','museumHabitatLayouts','museumHabitatMotion','islandFishWave15Cards','museumHabitatModels','islandItemModel3d'];
+const modules=['engine','fishCatalog','islandChannel','islandPondEdit','islandBridgePreview','islandBridgeTopology','fishing','museum','museumLayout','museumExhibitFloor','islandDoorway','museumHabitatLayouts','museumHabitatMotion','islandFishWave15Cards','museumHabitatModels','islandItemModel3d'];
 const bundle=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
 const ids=e.WAVE15_FISH_IDS;
@@ -92,37 +93,7 @@ console.log('PASS 86 → 94: eight genuine 3D shapes, localized cards, actual in
 const stations=e.MUSEUM_ROOM_STATIONS.fish.filter(s=>!e.isSideFishBasin(s)),newStations=e.FISH_WAVE15_STATIONS,old=stations.filter(s=>!newStations.some(n=>n.id===s.id));
 assert.equal(old.length,18);assert.equal(stations.length,20);
 assert.deepEqual([...new Set(newStations.flatMap(s=>s.ids))].sort(),[...ids].sort());
-const nearest=(a,p)=>a.filter(s=>e.museumStationFacesPlayer(s,p)).sort((a,b)=>e.museumObservationDistance(a,p)-e.museumObservationDistance(b,p))[0]?.id;
-for(const [x,z] of [[2,6],[2.38,6],[5.62,6],[6,6],[2,5.17],[6,5.17],[3.23,5.1],[4.77,5.1],[1.98,5.05],[6.02,5.05],[2.36,1.1],[5.64,1.1],[2.67,5.84],[5.33,5.84],[3.10,1.35],[4.9,1.35]]){
- assert(e.museumCanStand({x,z},stations));assert.equal(nearest(stations,{x,z}),nearest(old,{x,z}),'previous display approach '+x+','+z);
-}
-for(let z=1.1;z<=6;z+=.025)assert(e.museumCanStand({x:4,z},stations),'center lane stays open');
-for(const [z,left,right] of [[1.1,2.36,5.64],[3.21,2.95,5.05],[5.05,2.16,5.84],[6,2,6]])for(let x=left;x<=right;x+=.025)
- assert(e.museumCanStand({x,z},stations),'old lateral lane '+x+','+z);
-const scan=(all)=>{
- const queue=[[80,120]],visited=new Set(['80,120']),selected=new Map();
- for(let i=0;i<queue.length;i++){
-  const [x,z]=queue[i],p={x:x/20,z:z/20};
-  const id=nearest(all,p),s=all.find(s=>s.id===id);
-  if(s&&e.museumObservationDistance(s,p)<1.64)selected.set(id,(selected.get(id)??0)+1);
-  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
-   const nx=x+dx,nz=z+dz,key=nx+','+nz;
-   const next={x:nx/20,z:nz/20};
-   if(!visited.has(key)&&!e.crossesIslandDoor(p,next,e.MUSEUM_ENTRY,1)&&e.museumCanStand(next,all)){visited.add(key);queue.push([nx,nz]);}
-  }
- }
- return {visited,selected};
-};
-const prior=scan(old),current=scan(stations);
-assert.equal(nearest(stations,e.MUSEUM_ENTRY),'platform-pier','pier plaque is usable from just inside the exit before automatic departure');
-assert.deepEqual(current.visited,prior.visited,'rear cabinets must not consume one old walkable cell');
-for(const station of old){
- const actual=current.selected.get(station.id);
- assert(actual>=4,station.id+' has a selectable approach');
- assert.equal(actual,prior.selected.get(station.id),station.id+' preserves the old all-donated selection area');
-}
-for(const station of newStations)assert(current.selected.get(station.id)>=28,station.id+' has clear inward approach');
-for(const [i,a] of stations.entries())for(const b of stations.slice(i+1))assert(Math.abs(a.x-b.x)>=1.49||Math.abs(a.z-b.z)>=.72,'tank glass must physically separate '+a.id+'/'+b.id);
+assertExpandedAquariumRoutes(e,Object.fromEntries(newStations.map(s=>[s.id,28])));
 for(const station of newStations)for(const [i,id] of station.ids.entries()){
  const sample=e.buildSmallSpecimen(id,'fish',e.FISH_CATALOG[id].color,g=>g,c=>new e.MeshBasicMaterial({color:c}));
  sample.root.scale.setScalar(e.AQUARIUM_FISH_SCALE);
@@ -140,7 +111,7 @@ for(const station of newStations)for(const [i,id] of station.ids.entries()){
  assert(Math.max(-sweep.min.z,sweep.max.z)<.265,'depth '+label);
  assert(sweep.min.y>=.344&&sweep.max.y<.834,'height '+label);
 }
-console.log('PASS all 20 displays accessible, all prior walkable cells and all 18 prior selection areas preserved; 2,896 transformed aquarium frames stay inside the glass.');
+console.log('PASS transformed wave-15 aquarium frames stay inside the glass.');
 
 const oldPool=(water,{season,hour,weather},habitat)=>e.FISH_IDS.filter(id=>{
  const f=e.FISH_CATALOG[id];
