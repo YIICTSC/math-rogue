@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {civicScreenshot} from './fixtures/island-civic-room-proof.mjs';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -69,11 +70,27 @@ try{
  const read=(p=page)=>p.evaluate(()=>JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state);
  const selector='[data-island-seasonal-pickup="'+kind+'"]';
  const status=(p,label)=>p.getByRole('status').filter({hasText:label}).waitFor();
+ const requireRendered=async(p,n)=>{
+  const scene=p.locator('[data-island-scene][data-island-renderer="'+(twoD?'2d':'webgl')+'"][data-island-seasonal-count="'+n+'"]');
+  await scene.waitFor();
+  if(twoD)await scene.locator('canvas[data-island-seasonal-2d="'+n+'"]').waitFor();
+  else await p.locator('.gi-scene-host[data-island-seasonal-drawn="'+(low?'0,'+n:n+',0')+'"] canvas').waitFor();
+ };
+ async function captureCollection(p){
+  // Evidence only: Chrome's screenshot/compositor can stall independently of
+  // the app. Keep the draw, notebook, resource and reload checks mandatory.
+  const captureTimeout=Symbol('post-collection screenshot timeout');
+  let timer;
+  try{
+   const result=await Promise.race([
+    civicScreenshot(context,p,output,'seasonal-'+mode+'-collected'),
+    new Promise(resolve=>{timer=setTimeout(()=>resolve(captureTimeout),12000);}),
+   ]);
+   if(result===captureTimeout)console.warn('Post-collection screenshot timed out in '+mode+'; continuing mandatory gameplay checks.');
+  }finally{clearTimeout(timer);}
+ }
  await choose(page);console.log('entered island '+mode);
- await page.locator('[data-island-scene][data-island-renderer="'+(twoD?'2d':'webgl')+'"]').waitFor();
- await page.locator('[data-island-scene][data-island-seasonal-count="'+fixture.total+'"]').waitFor();
- if(twoD)await page.locator('canvas[data-island-seasonal-2d="'+fixture.total+'"]').waitFor();
- else await page.locator('.gi-scene-host[data-island-seasonal-drawn="'+(low?'0,'+fixture.total:fixture.total+',0')+'"]').waitFor();
+ await requireRendered(page,fixture.total);
  assert.equal(await energy(),20);
  assert.equal(await page.locator(selector).textContent(),item+'を拾う');
  await page.screenshot({path:join(output,'seasonal-'+mode+'-before.png')});console.log('verified render '+mode);
@@ -114,8 +131,8 @@ try{
   await status(loser,'拾っていません。');
   assert.equal((await read()).inventory[kind],1);
   assert.deepEqual((await read()).seasonalPickups.collected,[fixture.point.x+','+fixture.point.z]);
-  await winner.locator('[data-island-seasonal-count="'+(fixture.total-1)+'"]').waitFor();
-  await winner.screenshot({path:join(output,'seasonal-'+mode+'-collected.png')});
+  await requireRendered(winner,fixture.total-1);
+  await captureCollection(winner);
   await loser.locator(selector).dispatchEvent('click');await status(loser,'拾っていません。');
   await loser.waitForTimeout(3800);
   assert.equal((await read(loser)).energy,19);assert.equal((await read(loser)).inventory[kind],1);
@@ -126,8 +143,8 @@ try{
   await status(page,item+'を拾いました！');
   assert.equal(await energy(),19);assert.equal((await read()).inventory[kind],1);
   assert.deepEqual((await read()).seasonalPickups.collected,[fixture.point.x+','+fixture.point.z]);
-  await page.locator('[data-island-seasonal-count="'+(fixture.total-1)+'"]').waitFor();
-  await page.screenshot({path:join(output,'seasonal-'+mode+'-collected.png')});
+  await requireRendered(page,fixture.total-1);
+  await captureCollection(page);
  }
  console.log('verified collected '+mode);
  if(twoD){
@@ -139,7 +156,7 @@ try{
  // A new document in the same context preserves saved storage but retires the live WebGL renderer.
  await page.close();page=await pageFor();
  await page.clock.setFixedTime(fixture.t);await page.goto(url,{waitUntil:'domcontentloaded'});await choose(page);assert.equal(await energy(),19);
- await page.locator('[data-island-seasonal-count="'+(fixture.total-1)+'"]').waitFor();
+ await requireRendered(page,fixture.total-1);
  assert.equal((await read()).inventory[kind],1);
  assert.deepEqual(errors,[]);
  if(!twoD&&!low)assert(assetResponses.some(([file,status])=>file===(star?'island-nature-star-fragment.glb':'island-nature-snowflake-crystal.glb')&&status===200),JSON.stringify(assetResponses));
