@@ -81,13 +81,14 @@ try{
     const x=p.x+p.width*.5,y=p.y+p.height*.5;
     const hit=await page.evaluate(({x,y})=>{
      const el=document.elementFromPoint(x,y);
-     return {right:Boolean(el?.closest('[data-island-stick]')),tag:el?.tagName,cls:typeof el?.className==='string'?el.className:'svg',viewport:[innerWidth,innerHeight]};
+     return {right:Boolean(el?.closest('[data-island-museum]') && !el?.closest('button,input,select,a')),tag:el?.tagName,cls:typeof el?.className==='string'?el.className:'svg',viewport:[innerWidth,innerHeight]};
     },{x,y});
     if(!hit.right)await page.screenshot({path:join(output,'habitat-'+mode+'-touch-target.png')});
     assert(hit.right,'The physical stick center can be hit '+JSON.stringify({p,hit}));
     const point={x,y,id:1,radiusX:2,radiusY:2};
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
     try{
+     assert.equal(await stick.getAttribute('data-active'),'true','Floating stick captured the actual touch start');
      const fraction=coarse?.33:.141;
      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...point,x:x+(axis===0?sign*p.width*fraction:0),y:y+(axis===1?sign*p.height*fraction:0)}]});
      await page.waitForTimeout(hold);
