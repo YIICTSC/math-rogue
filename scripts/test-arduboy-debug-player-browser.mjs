@@ -102,6 +102,7 @@ try{
  await p.waitForTimeout(900);
  await actualFrame(p,'arduboy-desktop-fx-lcd.png');
  await p.screenshot({path:join(output,'arduboy-desktop-fx.png')});
+ await p.locator('.arduboy-console').screenshot({path:join(output,'arduboy-simulator-desktop-device.png')});
  const keys=p.frameLocator('.arduboy-display iframe').locator('canvas');
  await keys.focus();
  await p.keyboard.down('a');await p.waitForTimeout(350);await p.keyboard.up('a');
@@ -131,14 +132,14 @@ try{
   for(const type of ['pointerdown','pointerup','touchstart','touchend','touchcancel']){
    document.addEventListener(type,e=>{
     const c=document.querySelector('canvas').getBoundingClientRect();
-    const points=[...(e.changedTouches??[])].map(p=>[(p.clientX-c.left)/c.width,(p.clientY-c.top)/c.height]);
+    const points=Array.from(e.changedTouches??[]).map(p=>[(p.clientX-c.left)/c.width,(p.clientY-c.top)/c.height]);
     window.__ardQaTouch.push({type,trusted:e.isTrusted,target:e.target?.tagName,points,focus:document.hasFocus(),at:performance.now()});
    },{capture:true,passive:true});
   }
  });
  const childCdp=await mobile.context.newCDPSession(actualChild).catch(()=>null);
  async function touchKey(key){
-  const own={ArrowRight:[.375,.5],ArrowDown:[.25,.75],KeyA:[.640625,.59375]};
+  const own={ArrowRight:[.375,.5],ArrowDown:[.25,.75],ArrowLeft:[.125,.5],ArrowUp:[.25,.25],KeyA:[.640625,.59375],KeyB:[.859375,.40625]};
   const f=display(m);await f.scrollIntoViewIfNeeded();
   const b=await f.boundingBox();assert(b);
   const h=Math.min(b.width,b.height*2)/2, w=h*2;
@@ -146,9 +147,16 @@ try{
   const [xFactor,yFactor]=own[key], x=b.x+ox+xFactor*w, y=b.y+oy+yFactor*h;
   assert(await m.evaluate(({x,y})=>document.elementFromPoint(x,y)?.matches('.arduboy-display iframe'),{x,y}),'Touch enters the actual sandboxed canvas');
   const before=await actualChild.evaluate(()=>window.__ardQaTouch.length);
+  const crop=async(buffer)=>{
+   const {width,height}=await sharp(buffer).metadata();return sharp(buffer).extract({left:0,top:Math.floor(height*.52),width,height:height-Math.floor(height*.52)}).png().toBuffer();
+  };
+  const unpressed=await crop(await f.screenshot());
+  let pressed;
   const pulse=async(session,px,py)=>{
    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:px,y:py,id:1,radiusX:2,radiusY:2}]});
-   await m.waitForTimeout(380);
+   await m.waitForTimeout(240);
+   pressed=await crop(await f.screenshot({path:join(output,'arduboy-native-held-'+key+'.png')}));
+   await m.waitForTimeout(180);
    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    await m.waitForTimeout(380);
   };
@@ -158,7 +166,7 @@ try{
    await pulse(childCdp,x-b.x,y-b.y);
    actual=await actualChild.evaluate(n=>window.__ardQaTouch.slice(n),before);
   }
-  console.log('Player receives trusted native input:',key,JSON.stringify(actual));
+  console.log('Player receives trusted native input:',key,JSON.stringify(actual),'Ardens visual pad highlight:',pressed?!pressed.equals(unpressed):null);
   assert(actual.some(e=>e.type==='touchstart'&&e.trusted&&e.target==='CANVAS'),'Native touchstart reaches engine canvas');
   assert(actual.some(e=>e.type==='touchend'&&e.trusted&&e.target==='CANVAS'),'Native touchend reaches engine canvas');
  }
@@ -200,6 +208,13 @@ try{
   console.error('Same-frame physical Right/Down/Z paths:',!n0.equals(n1),!n1.equals(n2),!n2.equals(n3));
  }
  assert(rightWorks&&actionWorks,'touch controls must enter the one-title cart and launch its game');
+ await m.locator('.arduboy-console').screenshot({path:join(output,'arduboy-simulator-phone-device.png')});
+ await m.setViewportSize({width:568,height:320});
+ const portable=m.locator('.arduboy-console');await portable.scrollIntoViewIfNeeded();
+ const box=await portable.boundingBox();assert(box&&box.width<=568&&box.height<=320&&box.y>=0&&box.y+box.height<=321,'Entire enclosure fits within a scrolled landscape viewport');
+ await portable.screenshot({path:join(output,'arduboy-simulator-landscape-device.png')});
+ for(const control of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyA','KeyB'])await touchKey(control);
+ cases.push('568x320 landscape shows the whole enclosure and all controls receive touch');
  assert(!mobile.requests.some(u=>/bloggingadeadhorse/.test(u)),'local cart was not uploaded or fetched from the catalog');
  cases.push('downloaded BIN opens locally and renders in mobile with touch controls');
 
