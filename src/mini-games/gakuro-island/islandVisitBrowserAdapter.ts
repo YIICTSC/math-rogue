@@ -323,7 +323,7 @@ export function createIslandVisitBrowserAdapter({createSocket,project,now=Date.n
   },
   pond(action:IslandVisitPondAction){
    if(!credentials||credentials.expiresAt<=now())return;
-   if(action.type==='pond-start'||action.type==='pond-stop'){
+   if(action.type==='insect-start'||action.type==='pond-start'||action.type==='pond-stop'){
     if(snapshot.phase==='hosting')send(action);
     return;
    }
