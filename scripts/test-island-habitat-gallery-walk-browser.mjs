@@ -149,7 +149,6 @@ try{
   await use(hall.getByRole('button',{name:'展示室に戻る',exact:true}));
   await specimen.waitFor({state:'detached'});
   assert.deepEqual(await position(),branch,'Returning from the specimen retains room position');
-  if(mode==='portrait'){await page.getByRole('button',{name:/外へ/}).first().scrollIntoViewIfNeeded();const pos=await hall.locator('[data-island-stick]').boundingBox();console.log('Portrait stick after close',JSON.stringify(pos));}
   await go(0,4);await go(1,kind==='sea'?-.72:-4.10);
   const far=await position();
   assert.equal(await hall.locator('[data-museum-zone-current]').getAttribute('data-museum-zone-current'),'main-aisle');
