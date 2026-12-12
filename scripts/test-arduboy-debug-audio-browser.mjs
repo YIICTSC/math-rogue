@@ -58,10 +58,16 @@ for(const type of [chromium,webkit]){
   await entry(page).click();
   const iframe=page.locator('.arduboy-display iframe'), controls=page.frameLocator('.arduboy-display iframe');
   const sound=controls.locator('#sound');
-  const runLocal=async()=>{
+  const runLocal=async(previous=null)=>{
    await page.locator('[data-arduboy-input]').setInputFiles(sampleRom);
+   // The asynchronous local read can leave the previous player marked
+   // playing for a moment. Wait for React to remove that exact old frame.
+   const start=Date.now();
+   while(previous&&!previous.isDetached()&&Date.now()-start<12000)await page.waitForTimeout(35);
+   if(previous)assert(previous.isDetached(),'replacing a ROM retires the original frame');
    await page.locator('[data-arduboy-state=playing]').waitFor({timeout:45000});
-   const child=page.frames().find(f=>f.parentFrame()&&f.url()==='about:srcdoc');
+   const handle=await iframe.elementHandle();
+   const child=await handle?.contentFrame();
    assert(child,type.name()+' created an iframe');
    assert.equal(await iframe.getAttribute('sandbox'),'allow-scripts');
    assert.equal(await iframe.getAttribute('allow'),'autoplay *');
@@ -94,13 +100,14 @@ for(const type of [chromium,webkit]){
    await sound.waitFor({state:'hidden'});
    const info=await child.evaluate(()=>({state:window.Module._saudio_context.state,...window.__audioProbe}));
    assert(info.currentTime>0,'The actual output AudioContext clock advanced');
+   console.log('PCM probe passed',type.name(),JSON.stringify(info));
    return {child,info,originalState};
   };
   const first=await runLocal();
   await page.setViewportSize({width:568,height:320});
   await first.child.waitForFunction(t=>window.__audioProbe.currentTime>t+.06,first.info.currentTime,{timeout:5000});
   await page.locator('.arduboy-tools-toggle').click();
-  const second=await runLocal();
+  const second=await runLocal(first.child);
   assert.notEqual(second.child,first.child);
   assert(await second.child.evaluate(()=>{try{void localStorage;return false;}catch{return true;}}),'Frame still cannot access app storage');
   assert(!requests.some(u=>/bloggingadeadhorse\.com/i.test(u)),'Locally opened ROM did not touch the distribution site');
