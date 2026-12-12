@@ -431,9 +431,12 @@
  .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab button:first-child {
   margin-block-start:clamp(20px,8.45vw,36px);
  }
+ .arduboy-app[data-arduboy-touch][data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-console {
+  grid-template-rows:minmax(0,clamp(170px,calc(50dvh - 122px),440px)) minmax(0,1fr);
+ }
  .arduboy-app[data-arduboy-touch][data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-console .arduboy-controls-row {
   align-self:start;
-  margin-block-start:clamp(0px,calc(12dvh - 72px),29px);
+  margin-block-start:clamp(0px,calc(7dvh - 42px),18px);
  }
 }
 @media (forced-colors:active) {
