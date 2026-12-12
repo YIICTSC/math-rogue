@@ -364,7 +364,7 @@ try{
  await m.getByRole('searchbox').fill('');
  await m.locator('[data-arduboy-category-select]').selectOption('1');
  await m.screenshot({path:join(output,'arduboy-reset-category-picker.png')});
- const nextCard=m.locator('[data-arduboy-category="1"] [data-arduboy-game]').filter({hasText:/^Hopper/}).first();
+ const nextCard=m.locator('[data-arduboy-category="1"] [data-arduboy-game="Action/hopper.hex"]');
  await nextCard.tap();
  await m.getByRole('button',{name:'▶ Play',exact:true}).tap();
  await state(m,'playing').waitFor({timeout:45000});

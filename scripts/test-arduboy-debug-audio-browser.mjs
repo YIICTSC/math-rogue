@@ -115,7 +115,7 @@ for(const type of [chromium,webkit]){
   assert.equal(await iframe.count(),0,'Reset detaches its old audio frame');
   await page.locator('#arduboy-catalog').waitFor();
   await page.locator('[data-arduboy-category-select]').selectOption('1');
-  await page.locator('[data-arduboy-category="1"] [data-arduboy-game]').filter({hasText:/^Hopper/}).first().tap();
+  await page.locator('[data-arduboy-category="1"] [data-arduboy-game="Action/hopper.hex"]').tap();
   assert.match(await page.locator('.arduboy-toolbox h2').innerText(),/Hopper/);
   const second=await runLocal(first.child);
   assert.notEqual(second.child,first.child);
