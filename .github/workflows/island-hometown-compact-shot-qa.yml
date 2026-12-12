@@ -1,0 +1,39 @@
+name: Island hometown entrance screenshot in compact Japanese layout
+on:
+  push:
+    branches: [codex/island-hometown-compact-initial-proof]
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      QA_OUTPUT: /tmp/island-hometown-shot
+      HOME_CAPTURE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+            public/fonts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-gakuro-island-hometown-compact-shot.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hometown-real-entrance-compact-ja
+          path: /tmp/island-hometown-shot/*.png
