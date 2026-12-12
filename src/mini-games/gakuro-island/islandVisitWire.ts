@@ -1,3 +1,4 @@
+import type {VisitCookMove,VisitCookPhase} from './islandVisitCook';
 import type {VisitFarmBed,VisitFarmBedIndex,VisitFarmPhase,VisitFarmMove} from './islandVisitFarm';
 import type {IslandVisitPondCue} from './islandVisitPond';
 import {isIslandVisitBuildBlueprint,isIslandVisitBuildMaterial,islandVisitBuildBlueprint,type IslandVisitBuildBlueprint,type IslandVisitBuildMaterial} from './islandVisitBuildCatalog';
@@ -62,20 +63,31 @@ export type IslandVisitFarmView=
  |Readonly<{type:'farm-board';round:number;attempt:number;people:number;beds:readonly [VisitFarmBed,VisitFarmBed]}>;
 const FARM_STAGES:readonly VisitFarmPhase[]=['empty','seeded','growing','ready','picked'];
 const farmMove=(v:unknown):v is VisitFarmMove=>v==='seed'||v==='water'||v==='pick';
+export type IslandVisitCookAction=
+ |Readonly<{type:'cook-enable'|'cook-start'|'cook-stop'}>
+ |Readonly<{type:'cook-join'|'cook-leave';round:number;attempt:number}>
+ |Readonly<{type:'cook-act';round:number;attempt:number;turn:number;move:VisitCookMove}>;
+export type IslandVisitCookView=
+ |Readonly<{type:'cook-status';status:'off'}>
+ |Readonly<{type:'cook-offer';round:number;attempt:number;full:boolean}>
+ |Readonly<{type:'cook-board';round:number;attempt:number;turn:number;people:number;phase:VisitCookPhase;role:'prep'|'stove'|null;move:VisitCookMove|null}>;
+const COOK_PHASES=['prep','broth','stir','season','simmer','serve','done'] as const;
+const COOK_MOVES=['chop','broth','stir','season',null,'serve',null] as const;
+const isCookMove=(x:unknown):x is VisitCookMove=>x==='chop'||x==='broth'||x==='stir'||x==='season'||x==='serve';
 export type IslandVisitClientOpen=Readonly<{type:'open';confirmed:true;map:IslandVisitPreview}>;
 export type IslandVisitClientMessage=IslandVisitClientOpen
  |Readonly<{type:'request';code:string}>
  |Readonly<{type:'resume';code:string;token:string}>
  |Readonly<{type:'approve'|'decline'|'revoke';seat:number}>
  |Readonly<{type:'leave'|'close'}>
- |IslandVisitCoopAction|IslandVisitTreasureAction|IslandVisitBuildAction|IslandVisitPondAction|IslandVisitFarmAction;
+ |IslandVisitCoopAction|IslandVisitTreasureAction|IslandVisitBuildAction|IslandVisitPondAction|IslandVisitFarmAction|IslandVisitCookAction;
 export type IslandVisitSeat=Readonly<{seat:number;approved:boolean;connected:boolean}>;
 export type IslandVisitServerMessage=
  |Readonly<{type:'session';role:'host'|'guest';code:string;token:string;expiresAt:number;maxPlayers:typeof VISIT_MAX_PLAYERS}>
  |Readonly<{type:'roster';guests:readonly IslandVisitSeat[]}>
  |Readonly<{type:'view';map:IslandVisitPreview}>
  |Readonly<{type:'waiting'|'paused'|'closed'|'denied'}>
- |IslandVisitCoopView|IslandVisitTreasureView|IslandVisitBuildView|IslandVisitPondView|IslandVisitFarmView;
+ |IslandVisitCoopView|IslandVisitTreasureView|IslandVisitBuildView|IslandVisitPondView|IslandVisitFarmView|IslandVisitCookView;
 
 function record(value:unknown):Record<string,unknown>|null{
  return value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:null;
@@ -132,6 +144,12 @@ export function decodeIslandVisitClient(input:unknown):IslandVisitClientMessage|
  case 'build-place':
   return exact(v,'type','round','attempt','cell','material')&&roundId(v.round)&&roundId(v.attempt)&&buildCell(v.cell)&&isIslandVisitBuildMaterial(v.material)?
    {type:v.type,round:v.round,attempt:v.attempt,cell:v.cell,material:v.material}:null;
+ case 'cook-enable':case 'cook-start':case 'cook-stop':return exact(v,'type')?{type:v.type}:null;
+ case 'cook-join':case 'cook-leave':
+  return exact(v,'type','round','attempt')&&roundId(v.round)&&roundId(v.attempt)?{type:v.type,round:v.round,attempt:v.attempt}:null;
+ case 'cook-act':
+  return exact(v,'type','round','attempt','turn','move')&&roundId(v.round)&&roundId(v.attempt)&&time(v.turn)&&v.turn<COOK_MOVES.length&&isCookMove(v.move)&&COOK_MOVES[v.turn]===v.move?
+   {type:v.type,round:v.round,attempt:v.attempt,turn:v.turn,move:v.move}:null;
  case 'farm-enable':case 'farm-start':case 'farm-stop':return exact(v,'type')?{type:v.type}:null;
  case 'farm-join':case 'farm-leave':
   return exact(v,'type','round','attempt')&&roundId(v.round)&&roundId(v.attempt)?{type:v.type,round:v.round,attempt:v.attempt}:null;
@@ -228,6 +246,17 @@ export function decodeIslandVisitServer(input:unknown):IslandVisitServerMessage|
   if((v.phase==='complete')!==all||all&&v.builders<2||v.builders===0&&board.some(Boolean))return null;
   return Object.freeze({type:v.type,phase:v.phase,blueprint:v.blueprint,round:v.round,attempt:v.attempt,
    board:Object.freeze(board),builders:v.builders,remaining:v.remaining});
+ }
+ case 'cook-status':return exact(v,'type','status')&&v.status==='off'?{type:v.type,status:v.status}:null;
+ case 'cook-offer':
+  return exact(v,'type','round','attempt','full')&&roundId(v.round)&&roundId(v.attempt)&&typeof v.full==='boolean'?
+   {type:v.type,round:v.round,attempt:v.attempt,full:v.full}:null;
+ case 'cook-board':{
+  if(!exact(v,'type','round','attempt','turn','people','phase','role','move')||!roundId(v.round)||!roundId(v.attempt)||!time(v.turn)||v.turn>=COOK_PHASES.length||
+     !time(v.people)||v.people>2||v.phase!==COOK_PHASES[v.turn]||(v.role!==null&&v.role!=='prep'&&v.role!=='stove'))return null;
+  const role=v.role,move=isCookMove(v.move)?v.move:null;
+  if(v.move!==null&&(move===null||v.people!==2||move!==COOK_MOVES[v.turn]||role!==(v.turn===0||v.turn===2?'prep':'stove')))return null;
+  return {type:v.type,round:v.round,attempt:v.attempt,turn:v.turn,people:v.people,phase:COOK_PHASES[v.turn],role,move};
  }
  case 'farm-status':return exact(v,'type','status')&&v.status==='off'?{type:v.type,status:v.status}:null;
  case 'farm-offer':
