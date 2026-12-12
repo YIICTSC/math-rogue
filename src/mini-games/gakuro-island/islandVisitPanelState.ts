@@ -1,5 +1,5 @@
 import type {IslandVisitPreview,IslandVisitTerrain} from './islandVisitPreview';
-import {readIslandVisitWire,type IslandVisitSeat,type IslandVisitCoopAction,type IslandVisitCoopView,type IslandVisitTreasureAction,type IslandVisitTreasureView,type IslandVisitBuildAction,type IslandVisitBuildView,type IslandVisitPondAction,type IslandVisitPondView,type IslandVisitFarmAction,type IslandVisitFarmView} from './islandVisitWire';
+import {readIslandVisitWire,type IslandVisitSeat,type IslandVisitCoopAction,type IslandVisitCoopView,type IslandVisitTreasureAction,type IslandVisitTreasureView,type IslandVisitBuildAction,type IslandVisitBuildView,type IslandVisitPondAction,type IslandVisitPondView,type IslandVisitFarmAction,type IslandVisitFarmView,type IslandVisitCookAction,type IslandVisitCookView} from './islandVisitWire';
 
 /** UI-facing adapter contract; no network transport, player save, names, or recovery secrets. */
 import type {VisitGiftAction,VisitGiftResult,VisitGiftSnapshot} from './islandVisitGiftProtocol';
@@ -8,7 +8,7 @@ export const VISIT_TERRAIN_COLORS={
 } as const satisfies Record<IslandVisitTerrain,string>;
 export type VisitViewMap=IslandVisitPreview;
 type LiveSession=Readonly<{expiresAt:number}>;
-type VisitCoop=Readonly<{cooperative?:IslandVisitCoopView;treasure?:IslandVisitTreasureView;building?:IslandVisitBuildView;pond?:IslandVisitPondView;farm?:IslandVisitFarmView;gift?:{snapshot:VisitGiftSnapshot;outcome?:VisitGiftResult|'sending'}}>;
+type VisitCoop=Readonly<{cooperative?:IslandVisitCoopView;treasure?:IslandVisitTreasureView;building?:IslandVisitBuildView;pond?:IslandVisitPondView;farm?:IslandVisitFarmView;cook?:IslandVisitCookView;gift?:{snapshot:VisitGiftSnapshot;outcome?:VisitGiftResult|'sending'}}>;
 export type IslandVisitPanelSnapshot=
  | Readonly<{phase:'idle'|'opening'|'requesting'|'denied'|'ended'|'expired'}>
  | (LiveSession&VisitCoop&Readonly<{phase:'hosting';code:string;guests:readonly IslandVisitSeat[]}>)
@@ -30,6 +30,7 @@ export type IslandVisitPanelAdapter=Readonly<{
  building?:(action:IslandVisitBuildAction)=>void;
  pond?:(action:IslandVisitPondAction)=>void;
  farm?:(action:IslandVisitFarmAction)=>void;
+ cook?:(action:IslandVisitCookAction)=>void;
  gift?:(action:VisitGiftAction|'retry')=>void;
  /** Restarts a session from an adapter-held same-page credential, not a code alone. */
  resume:()=>void;
