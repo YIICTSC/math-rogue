@@ -86,6 +86,23 @@ try{
   contexts.push(c);
   await c.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   await c.addInitScript(()=>{
+   // Shared CI hardware emulates many separate devices. Idle clients keep
+   // running real WebSockets, React, input and autosave, but cap RAF used by
+   // the decorative open Island scene to 10Hz after entry. WS clocks untouched.
+   const nativeRaf=window.requestAnimationFrame.bind(window),nativeCancel=window.cancelAnimationFrame.bind(window),scheduled=new Map();
+   let passive=false, ticket=0;
+   window.setCapacityIdleRendering=()=>{passive=true;};
+   window.requestAnimationFrame=cb=>{
+    if(!passive)return nativeRaf(cb);
+    const id=--ticket;
+    const timeout=setTimeout(()=>{scheduled.delete(id);cb(performance.now());},100);
+    scheduled.set(id,timeout);
+    return id;
+   };
+   window.cancelAnimationFrame=id=>{
+    if(id<0){clearTimeout(scheduled.get(id));scheduled.delete(id);}
+    else nativeCancel(id);
+   };
    const Native=window.WebSocket,created=[];
    let nextFailure='';
    window.failNextLocalVisitConnection=kind=>{nextFailure=kind;};
@@ -131,6 +148,7 @@ try{
   const save=()=>page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1'));
   // Let the real autosave finish the seeded save's normal boot-time migration before comparing.
   await page.waitForFunction(()=>{const save=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;return Object.hasOwn(save,'tailorSite')&&save.residentProgression?.lastPlayedDay===1;});
+  await page.evaluate(()=>window.setCapacityIdleRendering());
   console.log('SESSION READY browser inputs',config.touch?'touch':'mouse',Math.round(performance.now()-started),'ms');
   return {before:await save(),save,errors,page,panel,phase,click,button};
  }
@@ -248,7 +266,7 @@ try{
  console.log('PASS exits, actual transport reconnects, and scoped consent at '+cap+' seats');
  const result={capacity:cap,primary:cap,second:4,maxConcurrentApprovedPlayers:cap+4,
     realChromiumContexts:clients.length+2,overflowDenied:1,guestReconnects:reconnecting.length,hostReconnects:1,
-    hostResumeMs,sixResumeMs,assembledFixture:true,sameRoomConsentAndClose:true,roomIsolation:true,unchangedSaveStructures:saveFieldDifferences.length===0,saveFieldDifferences,network:'local HTTP + WS'};
+    hostResumeMs,sixResumeMs,assembledFixture:true,idleRenderingHz:10,sameRoomConsentAndClose:true,roomIsolation:true,unchangedSaveStructures:saveFieldDifferences.length===0,saveFieldDifferences,network:'local HTTP + WS'};
  await writeFile(join(output,'island-capacity-'+cap+'.json'),JSON.stringify(result,null,2));
  console.log('RESULT '+JSON.stringify(result));
  assert.deepEqual(saveFieldDifferences,[],'ordinary save changes: only anonymous field names, never values');
