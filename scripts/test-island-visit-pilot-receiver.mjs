@@ -99,7 +99,7 @@ try {
  const host=await browser.newContext({viewport:{width:1024,height:740}});
  const guest=await browser.newContext({viewport:{width:390,height:844}});
  await guest.addInitScript(()=>{const Base=window.WebSocket;window.WebSocket=class extends Base{constructor(...a){super(...a);window.pilotQASocket=this;}};});
- const hp=await host.newPage(),gp=await guest.newPage();hp.setDefaultTimeout(12000);gp.setDefaultTimeout(12000);
+ const manager=await host.newPage(),gp=await guest.newPage();let hp=manager;hp.setDefaultTimeout(12000);gp.setDefaultTimeout(12000);
  const errors=[];for(const page of [hp,gp])page.on('pageerror',e=>errors.push(e.name));
  const views=[];gp.on('websocket',ws=>{assert.equal(ws.url(),origin.replace('https:','wss:')+PILOT+'ws');ws.on('framereceived',frame=>{
   const m=JSON.parse(String(frame.payload));if(m.type==='view')views.push(m.map);
@@ -114,7 +114,8 @@ try {
  const visitorKey=await hp.locator('[data-visitor-key]').innerText();
  const hostCookie=(await host.cookies()).find(c=>c.name==='__Host-island-visit-pilot');
  assert(hostCookie?.secure&&hostCookie?.httpOnly&&hostCookie.sameSite==='Strict');
- await hp.getByRole('link',{name:'ホスト画面を開く'}).click();
+ const [play]=await Promise.all([host.waitForEvent('page'),manager.getByRole('link',{name:'ホスト画面を開く'}).click()]);
+ hp=play;hp.setDefaultTimeout(12000);hp.on('pageerror',e=>errors.push(e.name));await hp.waitForLoadState('domcontentloaded');
  await gp.goto(origin+PILOT);
  await gp.evaluate(({k,v})=>localStorage.setItem(k,v),{k:storageKey,v:fixture});
  await gp.getByLabel('試験の入場鍵').fill(visitorKey);
@@ -153,14 +154,15 @@ try {
  assert.equal(await gp.evaluate(k=>localStorage.getItem(k),storageKey),fixture);
  assert.equal(await hp.evaluate(k=>localStorage.getItem(k),storageKey),fixture);
  assert.equal(await gp.evaluate(()=>navigator.serviceWorker.getRegistrations().then(x=>x.length)),0);
- await hp.getByRole('button',{name:'試験のアクセスを停止'}).click();
- await hp.getByText('試験を停止しました。').waitFor();
+ console.log('PASS real host/guest browsers: approval, seven-square scope, socket disconnect and reconnect.');
+ await manager.getByRole('button',{name:'試験のアクセスを停止'}).click();
+ await manager.getByText('試験を停止しました。').waitFor();
  await terrain.waitFor({state:'hidden'});
  assert.equal((await get(PILOT)).status,410);
  assert.equal((await get(PILOT+'admit',{method:'POST',body:'key='+visitorKey})).status,410);
  assert.equal(await gp.evaluate(k=>localStorage.getItem(k),storageKey),fixture);
  assert.equal(errors.length,0);
- const noLeaks=[hp.url(),gp.url()].join(' ');
+ const noLeaks=[manager.url(),hp.url(),gp.url()].join(' ');
  assert(![operatorKey,edgeKey,visitorKey,invite,hostCookie.value,guestCookie.value].some(v=>noLeaks.includes(v)));
  console.log('PASS browser consent and guest reconnect, server-fixture-only scope, ordinary-save sentinel unchanged, stop removed terrain.');
  await receiver.close();
