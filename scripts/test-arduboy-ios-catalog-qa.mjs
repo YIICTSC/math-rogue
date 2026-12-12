@@ -60,6 +60,10 @@ for(const [key,engine] of [['webkit',webkit],['chromium',chromium]]){
    visible:sections.filter(e=>e.getBoundingClientRect().bottom<=g.bottom&&e.getBoundingClientRect().top>=g.top).length};
  });
  console.log(label,JSON.stringify({...geometry,frames:geometry.frames.slice(0,4)}));
+ if(width===390){
+  const loaded=await page.waitForFunction(()=>[...document.querySelectorAll('.arduboy-catalog-thumb img')].slice(0,6).filter(x=>x.complete&&x.naturalWidth>0).length>=2,undefined,{timeout:9000}).then(()=>true,()=>false);
+  console.log(label+' public title images ready',loaded);
+ }
  await page.screenshot({path:output+'/'+label+'-top.png'});
  assert.equal(geometry.max,'none');
  assert(geometry.region>=(width<height?height*.64:height*.35) && geometry.blank<10 && geometry.fits,label+' uses the available scroll row');
