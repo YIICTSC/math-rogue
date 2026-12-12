@@ -1,0 +1,89 @@
+name: Island distribution candidate returning-entry and mode safeguards
+on:
+  push:
+    branches: [codex/island-pre-distribution-candidate]
+    paths: ['.github/workflows/island-final-browser-qa.yml','scripts/test-island-distribution-progress-browser.mjs','scripts/test-arduboy-distribution-entry-local.mjs']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [progress, arduboy, ordinary, production-off]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-distribution-browser
+      QA_CASE: ${{ matrix.check }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 24
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            .agents/skills/pixelcore/assets
+            public/fonts
+            public/sprites/mini-game-launcher
+            public/sprites/mini-game-titles
+            public/sprites/after-school-rush
+            public/sprites/card-club
+            public/sprites/kotoba-life
+            public/sprites/paper-plane
+            public/sprites/traditional-games
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: |
+          git merge-base --is-ancestor 63551e5a9cd76b499c9d010f7293ea59634eb204 HEAD
+          git diff --quiet 63551e5a9cd76b499c9d010f7293ea59634eb204 HEAD -- src public server package.json pnpm-lock.yaml vite.config.ts index.html index.tsx build-tools
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      - if: ${{ matrix.check == 'production-off' }}
+        run: node scripts/test-island-visit-gift-production-off.mjs
+      - if: ${{ matrix.check != 'production-off' }}
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+          APP_URL: 'http://127.0.0.1:4197/'
+        run: |
+          pnpm exec vite --host 127.0.0.1 --port 4197 --strictPort >/tmp/island-final-vite.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 45); do
+            curl -fsS "$APP_URL" >/dev/null && break
+            sleep 1
+          done
+          curl -fsS "$APP_URL" >/dev/null || { tail -60 /tmp/island-final-vite.log; exit 1; }
+          case "$QA_CASE" in
+            progress) node scripts/test-island-distribution-progress-browser.mjs ;;
+            arduboy)
+              node scripts/test-arduboy-debug-catalog.mjs &&
+              node scripts/test-arduboy-distribution-entry-local.mjs ;;
+            ordinary)
+              # The exact old fixture is retained in Git. Adjust only a runner
+              # copy's debug count for the new, debug-only Arduboy entry.
+              grep -Fq 'debug?26:24' scripts/test-mini-game-launcher-browser.mjs
+              sed 's/debug?26:24/debug?27:24/' scripts/test-mini-game-launcher-browser.mjs > scripts/.island-final-launcher.mjs
+              node scripts/.island-final-launcher.mjs &&
+              node scripts/test-recent-mini-game-browser.mjs ;;
+            *) exit 1 ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && matrix.check == 'progress' }}
+        with:
+          name: island-final-title-progress-validation
+          path: /tmp/island-distribution-browser/results.json
+          if-no-files-found: ignore
