@@ -98,13 +98,14 @@ try {
  browser=await chromium.launch({args:['--ignore-certificate-errors-spki-list='+pin]});
  const host=await browser.newContext({viewport:{width:1024,height:740}});
  const guest=await browser.newContext({viewport:{width:390,height:844}});
- for(const ctx of [host,guest])await ctx.addInitScript(({k,v})=>{if(localStorage.getItem(k)===null)localStorage.setItem(k,v);},{k:storageKey,v:fixture});
+ await guest.addInitScript(()=>{const Base=window.WebSocket;window.WebSocket=class extends Base{constructor(...a){super(...a);window.pilotQASocket=this;}};});
  const hp=await host.newPage(),gp=await guest.newPage();hp.setDefaultTimeout(12000);gp.setDefaultTimeout(12000);
  const errors=[];for(const page of [hp,gp])page.on('pageerror',e=>errors.push(e.name));
  const views=[];gp.on('websocket',ws=>{assert.equal(ws.url(),origin.replace('https:','wss:')+PILOT+'ws');ws.on('framereceived',frame=>{
   const m=JSON.parse(String(frame.payload));if(m.type==='view')views.push(m.map);
  });});
  await hp.goto(origin+PILOT+'operator');
+ await hp.evaluate(({k,v})=>localStorage.setItem(k,v),{k:storageKey,v:fixture});
  await hp.getByLabel('試験の管理鍵').fill(operatorKey);
  const [operatorAdmission]=await Promise.all([hp.waitForResponse(r=>r.url()===origin+PILOT+'operator/admit'),hp.getByRole('button',{name:'試験に入る'}).click()]);
  assert.equal(operatorAdmission.status(),303,'Operator browser form must receive admission redirect');
@@ -114,7 +115,9 @@ try {
  const hostCookie=(await host.cookies()).find(c=>c.name==='__Host-island-visit-pilot');
  assert(hostCookie?.secure&&hostCookie?.httpOnly&&hostCookie.sameSite==='Strict');
  await hp.getByRole('link',{name:'ホスト画面を開く'}).click();
- await gp.goto(origin+PILOT);await gp.getByLabel('試験の入場鍵').fill(visitorKey);
+ await gp.goto(origin+PILOT);
+ await gp.evaluate(({k,v})=>localStorage.setItem(k,v),{k:storageKey,v:fixture});
+ await gp.getByLabel('試験の入場鍵').fill(visitorKey);
  const [visitorAdmission]=await Promise.all([gp.waitForResponse(r=>r.url()===origin+PILOT+'admit'),gp.getByRole('button',{name:'試験に入る'}).click()]);
  assert.equal(visitorAdmission.status(),303,'Visitor browser form must receive admission redirect');
  const guestCookie=(await guest.cookies()).find(c=>c.name==='__Host-island-visit-pilot');
@@ -142,6 +145,11 @@ try {
  const terrain=gpane.locator('[data-island-visit-map]');
  await terrain.waitFor();assert.equal(await terrain.locator('svg').getAttribute('viewBox'),'0 0 7 7');
  assert.deepEqual(Object.keys(views.at(-1)).sort(),['access','height','terrain','version','width']);
+ await gp.evaluate(()=>window.pilotQASocket.close());
+ await gpane.locator('[data-island-visit-phase="paused"]').waitFor();
+ await terrain.waitFor({state:'hidden'});
+ await gpane.getByRole('button',{name:'この画面で再接続'}).click();
+ await terrain.waitFor();assert.equal(await terrain.locator('svg').getAttribute('viewBox'),'0 0 7 7');
  assert.equal(await gp.evaluate(k=>localStorage.getItem(k),storageKey),fixture);
  assert.equal(await hp.evaluate(k=>localStorage.getItem(k),storageKey),fixture);
  assert.equal(await gp.evaluate(()=>navigator.serviceWorker.getRegistrations().then(x=>x.length)),0);
@@ -154,7 +162,7 @@ try {
  assert.equal(errors.length,0);
  const noLeaks=[hp.url(),gp.url()].join(' ');
  assert(![operatorKey,edgeKey,visitorKey,invite,hostCookie.value,guestCookie.value].some(v=>noLeaks.includes(v)));
- console.log('PASS authentic browser consent, server-fixture-only scope, ordinary-save sentinel unchanged, stop removed terrain.');
+ console.log('PASS browser consent and guest reconnect, server-fixture-only scope, ordinary-save sentinel unchanged, stop removed terrain.');
  await receiver.close();
  receiver=await startIslandVisitPilotReceiver({...options,until:Date.now()+15_000});
  assert.match((await get(PILOT,{headers:{Cookie:guestCookie.name+'='+guestCookie.value}})).data,/開始を待って/);
