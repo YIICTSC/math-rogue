@@ -112,6 +112,10 @@ try{
  assert.equal(await p.locator('[data-arduboy-game]').count(),534);
  assert.match(await p.locator('[data-arduboy-game]').first().innerText(),/Hopper/);
  assert(!desktop.requests.some(u=>/ArdensPlayer|bloggingadeadhorse.*\.(hex|bin)$/i.test(u)));
+ await p.locator('[data-arduboy-input]').setInputFiles({name:'data.bin',mimeType:'application/octet-stream',buffer:Buffer.from([1,2,3,4])});
+ await p.getByRole('status').filter({hasText:/FX data only/}).waitFor();
+ assert.equal(await display(p).count(),0);
+ cases.push('data-only BIN relays no file or runtime request');
  assert.equal(await p.locator('[data-arduboy-category]').count(),20);
  assert.equal(await p.locator('[data-arduboy-category-select] option').count(),21);
  await p.getByRole('button',{name:'Last games',exact:true}).click();
@@ -140,9 +144,6 @@ try{
  await actualFrame(p,'arduboy-always-first-hopper-lcd.png');
  assert(desktop.requests.some(u=>u.endsWith('/Action/hopper.hex')));
  cases.push('complete 534-card catalog across 20 source sections; upper/lower real hit targets, ordinary first and last science ROMs');
- await p.locator('[data-arduboy-input]').setInputFiles({name:'data.bin',mimeType:'application/octet-stream',buffer:Buffer.from([1,2,3,4])});
- await p.getByRole('status').filter({hasText:/FX data only/}).waitFor();
- cases.push('data-only BIN relays no file or runtime request');
  await p.getByRole('searchbox').fill('Prince of Arabia');
  const princeThumb=p.locator('[data-arduboy-thumb="Action/PrinceOfArabiaFX.hex"] img');
  await princeThumb.waitFor({timeout:12000});
