@@ -139,6 +139,8 @@ try{
  await p.waitForTimeout(550);
  await actualFrame(p,'arduboy-last-category-science-lcd.png');
  assert(desktop.requests.some(u=>u.endsWith('/Application/FractalBernsly_v2.ino.hex')));
+ await p.locator('.arduboy-catalog-toggle').click();
+ await p.locator('.arduboy-library').waitFor();
  await p.locator('[data-arduboy-category-select]').selectOption('');
  await p.locator('[data-arduboy-game]').filter({hasText:'Hopper'}).first().click();
  await p.getByRole('button',{name:'▶ Play',exact:true}).click();
@@ -147,6 +149,8 @@ try{
  await actualFrame(p,'arduboy-always-first-hopper-lcd.png');
  assert(desktop.requests.some(u=>u.endsWith('/Action/hopper.hex')));
  cases.push('complete 534-card catalog across 20 source sections; upper/lower real hit targets, ordinary first and last science ROMs');
+ await p.locator('.arduboy-catalog-toggle').click();
+ await p.locator('.arduboy-library').waitFor();
  await p.getByRole('searchbox').fill('Prince of Arabia');
  const princeThumb=p.locator('[data-arduboy-thumb="Action/PrinceOfArabiaFX.hex"] img');
  await princeThumb.waitFor({timeout:12000});
