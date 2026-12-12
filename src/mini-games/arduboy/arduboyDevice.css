@@ -399,21 +399,43 @@
  }
 }
 
-/* Give thumbs a little more room in portrait, without altering landscape. */
+/* Four separate direction caps with diagonal grooves. Keep the existing
+   four labelled hit targets and the blank red A/B faces. */
+.arduboy-device .arduboy-console .arduboy-dpad::before {
+ background: conic-gradient(from -45deg,
+  transparent 0deg 2deg,#24252b 2deg 88deg,transparent 88deg 92deg,
+  #17181e 92deg 178deg,transparent 178deg 182deg,
+  #25262d 182deg 268deg,transparent 268deg 272deg,
+  #1c1d23 272deg 358deg,transparent 358deg 360deg);
+}
+.arduboy-device .arduboy-console .arduboy-dpad::after {content:none;}
 @media (orientation:portrait) {
  .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad {
-  --portrait-direction-size:clamp(44px,12.4vw,49px);
-  width:calc(var(--portrait-direction-size) * 3);
-  height:calc(var(--portrait-direction-size) * 2.363636);
+  --direction-key:clamp(44px,13.15vw,58px);
+  width:calc(var(--direction-key) * 3);
+  height:calc(var(--direction-key) * 3);
  }
- .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad .arduboy-control {
-  width:var(--portrait-direction-size);height:var(--portrait-direction-size);
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad::before {
+  clip-path:polygon(32% 0,68% 0,68% 32%,100% 32%,100% 68%,68% 68%,68% 100%,32% 100%,32% 68%,0 68%,0 32%,32% 32%);
  }
- .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(1) {left:var(--portrait-direction-size);top:0}
- .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(2) {left:0;top:calc(var(--portrait-direction-size) * .681818)}
- .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(3) {left:var(--portrait-direction-size);top:calc(var(--portrait-direction-size) * 1.363636)}
- .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(4) {left:calc(var(--portrait-direction-size) * 2);top:calc(var(--portrait-direction-size) * .681818)}
- .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab {
-  margin-inline-end:clamp(7px,calc(12vw - 31px),18px);
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad .arduboy-control {width:var(--direction-key);height:var(--direction-key);}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(1) {left:var(--direction-key);top:0;}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(2) {left:0;top:var(--direction-key);}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(3) {left:var(--direction-key);top:calc(var(--direction-key) * 2);}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(4) {left:calc(var(--direction-key) * 2);top:var(--direction-key);}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab {gap:clamp(3px,1.28vw,6px);margin-inline-end:clamp(3px,3vw,13px);}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab .arduboy-control {
+  width:clamp(44px,18.3vw,80px);
+  height:clamp(44px,18.3vw,80px);
  }
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab button:first-child {
+  margin-block-start:clamp(20px,8.45vw,36px);
+ }
+ .arduboy-app[data-arduboy-touch][data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-console .arduboy-controls-row {
+  align-self:start;
+  margin-block-start:clamp(0px,calc(12dvh - 72px),29px);
+ }
+}
+@media (forced-colors:active) {
+ .arduboy-device .arduboy-console .arduboy-dpad .arduboy-control {border:1px solid ButtonText;}
 }
