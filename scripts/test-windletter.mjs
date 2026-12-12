@@ -98,3 +98,29 @@ for(let i=0;i<260;i++)step(pilot,0,0,false,false,1/60);
 assert(pilot.air);
 travel(pilot,3);assert.equal(pilot.layer,0);
 console.log('Sky and depths traversal, lift, temporary raft, six letters and return passed');
+import {celebrate,readyForFestival} from '../src/mini-games/windletter/island.ts';
+const mail=start();
+for(const [layer,sequence] of [[3,[1,2,3,4,5,6,7,8,9,10]],[4,[1,2,3,4,5,6,7,8,9,10,11,12]]]){
+  depart(mail,layer);
+  for(const j of sequence){
+    const [x,z]=routes[layer-1][j];
+    for(let f=0;f<185;f++){
+      const dist=Math.hypot(x-mail.x,z-mail.z);
+      if(f===28)device(mail);
+      step(mail,(x-mail.x)/Math.max(1,dist),(mail.z-z)/Math.max(1,dist),f===0,dist>2,1/60);
+      if(!mail.air&&mail.anchor===j&&dist<1.5)break;
+    }
+    assert.equal(mail.anchor,j,'Route '+layer+' pad '+j);
+  }
+}
+assert.equal(mail.post,4032);
+assert(!readyForFestival(mail));
+mail.post|=9;
+celebrate(mail,1);assert.equal(mail.festival,0);
+travel(mail,3);
+const runner=structuredClone(mail);
+celebrate(mail,1);celebrate(mail,2);
+assert.equal(mail.festival,1);
+assert.equal(mail.ore,17);assert.equal(full(mail),8);
+celebrate(runner,2);rush(runner);assert(runner.dash>.26);
+console.log('Coral and aurora paths, festival gating and exclusive rewards passed');

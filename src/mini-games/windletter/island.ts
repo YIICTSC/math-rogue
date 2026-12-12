@@ -6,7 +6,7 @@ export function height(x:number,z:number){
     + 18*hill(0,42,16)+13*hill(-48,-28,13)+24*hill(43,-44,15)+11*hill(52,31,12)
     + 9*hill(-28,-52,10)-8*hill(4,1,15)-Math.max(0,Math.hypot(x,z)-68)*.78;
 }
-export const start = (mask=0)=>({x:-4,z:40,y:height(-4,40),vy:0,yaw:0,energy:100,mask,requests:0,found:0,dash:0,shield:0,clock:0,layer:0,anchor:0,post:0,rig:1,boosted:false,bridge:0,bx:0,by:0,bz:0,hp:6,fruit:0,meals:0,ore:0,picked:0,seals:0,lights:[0,0,0],
+export const start = (mask=0)=>({x:-4,z:40,y:height(-4,40),vy:0,yaw:0,energy:100,mask,requests:0,found:0,dash:0,shield:0,clock:0,layer:0,anchor:0,post:0,festival:0,rig:1,boosted:false,bridge:0,bx:0,by:0,bz:0,hp:6,fruit:0,meals:0,ore:0,picked:0,seals:0,lights:[0,0,0],
   power:false,armor:false,cool:0,hurt:0,buff:0,notice:0,rescued:0,swim:false,
   enemies:nests.map(([x,z],i)=>({x,z,y:height(x,z),boss:i===6,hp:i===6?0:i>6?4:2,timer:0,hit:0})),
   air:false,fly:false,climb:false,wind:false,done:false});
@@ -59,7 +59,7 @@ export const ruins=[[-32,22],[5,-53],[55,0]];
 export const berries=[[-8,36],[-13,33],[-22,24],[-40,3],[-46,-17],[-16,-39],[15,-43],[35,-34],[45,-9],[48,14],[39,32],[15,41],[-50,27],[1,54]];
 export const nests=[[-31,13],[-41,-17],[10,-45],[33,-31],[48,3],[40,25],[0,-25],[-51,17],[-18,-50],[28,49],[57,-20]];
 export const puzzles=[[1,2,4],[3,6,4],[3,5,2]];
-export const full=(p:Pilot)=>(p.armor?8:6)+(p.requests&2?2:0);
+export const full=(p:Pilot)=>(p.armor?8:6)+(p.requests&2?2:0)+(p.festival===1?2:0);
 export const night=(p:Pilot)=>p.clock%180>=120;
 export const rain=(p:Pilot)=>p.clock%90>=67;
 export const range=(p:Pilot,[x,z]:number[])=>Math.hypot(p.x-x,p.z-z);
@@ -74,7 +74,7 @@ export function pulse(p:Pilot){
   p.energy-=12;p.cool=.55;
   for(const e of p.enemies){
     if(!e.hp||range(p,[e.x,e.z])> (p.power?10:7)||Math.abs(e.y-p.y)>5)continue;
-    e.hp=Math.max(0,e.hp-(p.post===63?3:p.power?2:1));
+    e.hp=Math.max(0,e.hp-((p.post&63)===63?3:p.power?2:1));
     e.hit=.24;
     if(!e.hp){p.ore+=e.boss?5:1;p.hp=Math.min(full(p),p.hp+1);}
   }
@@ -145,7 +145,7 @@ export function uncover(p:Pilot,i:number){
 }
 export function rush(p:Pilot){
   if(p.energy<28||p.swim||p.dash)return;
-  p.dash=.26;p.energy-=28;
+  p.dash=p.festival===2?.38:.26;p.energy-=28;
 }
 export function brew(p:Pilot){
   if(!p.fruit||!p.ore||p.shield)return;
@@ -157,12 +157,18 @@ export const routes = [
   [[0,30,0,6],[-4,18,1,5],[-16,11,2,5],[7,9,2,5],[0,-4,3,6],
     [12,-12,4,5],[-11,-15,4,5],[0,-27,5,6],[0,-42,6,5]],
   [[0,30,0,6],[6,18,-1,5],[17,13,-2,4],[-6,13,0,5],[-14,3,-1,5],
-    [-23,-6,-2,5],[-10,-11,0,5],[3,-15,1,5],[14,-23,2,5],[2,-32,3,6]]
+    [-23,-6,-2,5],[-10,-11,0,5],[3,-15,1,5],[14,-23,2,5],[2,-32,3,6]],
+  [[0,30,0,6],[-12,23,1,5],[-24,15,1,5],[-13,4,2,5],[1,2,3,6],
+    [12,13,2,5],[23,4,1,5],[13,-9,2,5],[0,-16,2,5],[-13,-24,3,5],
+    [-3,-35,4,6],[10,-29,3,5]],
+  [[0,30,0,6],[11,21,1,5],[21,10,2,5],[9,2,3,5],[-4,9,3,5],
+    [-17,17,2,5],[-23,3,3,5],[-12,-8,4,5],[1,-15,5,5],[15,-13,5,5],
+    [22,-26,6,5],[9,-34,6,5],[-5,-39,7,6]]
 ];
-export const stamps=[[2,5,8],[2,5,9]];
+export const stamps=[[2,5,8],[2,5,9],[2,6,10],[2,6,12]];
 export const stampCount=(bits:number)=>bits.toString(2).replace(/0/g,'').length;
 export function depart(p:Pilot,layer:number){
-  if(layer!==1&&layer!==2)return;
+  if(!Number.isInteger(layer)||layer<1||layer>routes.length)return;
   Object.assign(p,{layer,x:0,z:30,y:0,yaw:0,vy:0,air:false,swim:false,wind:false,
     fly:false,climb:false,energy:100,anchor:0,dash:0,bridge:0,done:false,boosted:false});
 }
@@ -183,7 +189,11 @@ function crossing(p:Pilot,dx:number,dz:number,jump:boolean,hold:boolean,dt:numbe
   const pads=routes[p.layer-1],a=p.yaw;
   p.dash=Math.max(0,p.dash-dt);p.bridge=Math.max(0,p.bridge-dt);
   p.rescued=Math.max(0,p.rescued-dt);
-  if(!p.air&&jump){p.air=true;p.vy=11;}
+  if(!p.air&&jump){
+    const spring=isSpring(p.layer,surface(p));
+    p.air=true;p.vy=spring?16:11;
+    if(spring)p.energy=100;
+  }
   const speed=(p.dash?23:10)*dt/Math.max(1,Math.hypot(dx,dz));
   if(p.dash){dx=0;dz=1;}
   p.x+=(dx*Math.cos(a)+dz*Math.sin(a))*speed;
@@ -212,4 +222,11 @@ function crossing(p:Pilot,dx:number,dz:number,jump:boolean,hold:boolean,dt:numbe
     [p.x,p.z,p.y]=pads[p.anchor];p.air=false;p.vy=0;p.fly=false;
     p.energy=100;p.rescued=2;p.dash=0;p.boosted=false;
   }
+}
+
+export const isSpring=(layer:number,i:number)=>layer===3?[1,4,8].includes(i):layer===4&&[3,7,10].includes(i);
+export const readyForFestival=(p:Pilot)=>!!(p.post&7)&&!!(p.post&56)&&(p.post&4032)===4032;
+export function celebrate(p:Pilot,choice:1|2){
+  if(!readyForFestival(p)||p.festival||p.layer||p.air||range(p,ports[3])>8)return;
+  p.festival=choice;p.hp=full(p);p.ore+=5;
 }

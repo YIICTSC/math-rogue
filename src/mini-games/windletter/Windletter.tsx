@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import type {MiniGameComponentProps} from '../../components/MiniGameRouter';
 import AdventureProblemSheet from '../shared/AdventureProblemSheet';
 import {landscape} from './landscape';
-import {depart,routes,stamps,stampCount,relays,caches,assist,uncover,rush,brew,start,step,ports,nearest,night,rain,range,ruins,winds,pulse,travel,eat,cook,toggle,full,type Pilot} from './island';
+import {isSpring,celebrate,readyForFestival,depart,routes,stamps,stampCount,relays,caches,assist,uncover,rush,brew,start,step,ports,nearest,night,rain,range,ruins,winds,pulse,travel,eat,cook,toggle,full,type Pilot} from './island';
 import './wind.css';
 
 const key='windletter:v1';
@@ -15,7 +15,7 @@ function saved(){
       &&Array.isArray(data.enemies)&&[7,p.enemies.length].includes(data.enemies.length)&&data.enemies.every((e:{hp:number})=>Number.isFinite(e.hp))){
       for(const k of ['mask','seals','picked','fruit','meals','ore','clock','hp','requests','found','shield','buff','post'] as const)
         if(Number.isFinite(data[k]))p[k]=Math.max(0,data[k]);
-      p.rig=data.rig===2?2:1;p.post&=63;
+      p.rig=data.rig===2?2:1;p.post&=4095;p.festival=data.festival===1||data.festival===2?data.festival:0;
       p.armor=!!data.armor;p.power=!!data.power;p.lights=data.lights;
       p.enemies.forEach((e,i)=>e.hp=data.enemies[i]?.hp??e.hp);
     }
@@ -26,7 +26,8 @@ export default function Windletter({onBack,languageMode='JAPANESE',...challenge}
   const t=(ja:string,en:string,kana:string)=>languageMode==='ENGLISH'?en:languageMode==='HIRAGANA'?kana:ja;
   const canvas=useRef<HTMLCanvasElement>(null);
   const pilot=useRef<Pilot>(React.useMemo(saved,[])),keys=useRef(new Set<string>()),jump=useRef(false);
-  const [mode,setMode]=useState<'title'|'bag'|'play'|'pause'|'quiz'|'end'|'error'>('title');
+  const [mode,setMode]=useState<'title'|'letter'|'bag'|'play'|'pause'|'quiz'|'end'|'error'>('title');
+  const [letter,setLetter]=useState(-1);
   const [hud,setHud]=useState({...pilot.current});
   const stick=useRef([0,0]),pitch=useRef(4.9),drag=useRef<number | undefined>(undefined);
   const reset=()=>{keys.current.clear();stick.current=[0,0];jump.current=false;drag.current=undefined;};
@@ -78,6 +79,9 @@ export default function Windletter({onBack,languageMode='JAPANESE',...challenge}
         step(p,dx,dz,jump.current,!!held('Space','glide'),dt);
         jump.current=false;
         if(p.mask!==mask||post!==p.post)save();
+        if(p.layer>=3&&post!==p.post){
+          setLetter(Math.log2(post^p.post)-6);setHud({...p});playing.current=false;setMode('letter');
+        }
         if(p.done)setMode('end');
         if(now-update>60||p.done){setHud({...p});update=now;}
       }
@@ -95,7 +99,17 @@ export default function Windletter({onBack,languageMode='JAPANESE',...challenge}
   };
   const layer=hud.layer-1;
   const letters=stampCount(hud.post);
-  const routeNames=[t('雲海速達便','Cloud express','そらのびん'),t('地底の夜行便','Crystal night mail','ちかのびん')];
+  const routeNames=[t('雲海速達便','Cloud express','そらのびん'),t('地底の夜行便','Crystal night mail','ちかのびん'),t('珊瑚の潮路','Coral tide','さんごのみち'),t('極光の雪原','Aurora ridge','ゆきのみち')];
+  const stories=[
+    t('潮守カイ「瓶に入った招待状を拾った。差出人は、雪の国にいる姉さんだ。」','Kai found an invitation in a bottle, signed by his sister in the snow.','カイ「びんのなかに ねえさんの てがみだ！」'),
+    t('カイ「姉さんの舟が迷わないように、浜じゅうの貝を磨いて灯りを入れよう。」','Kai: Let’s put lights in seashells to guide her boat.','カイ「かいがらに あかりをともそう」'),
+    t('カイ「波が高い。空の郵便士に、一晩だけ風を借りられないかな。」','Kai: The waves are high. Could the sky couriers lend us a breeze?','カイ「そらのかぜを かりたいな」'),
+    t('雪織りのユナ「弟と灯り祭を約束して、もう三度目の冬です。」','Yuna: Three winters ago I promised my brother a lantern festival.','ユナ「おとうとと おまつりの やくそくをしたの」'),
+    t('ユナ「氷に閉じ込められた鐘。地底の結晶の音なら、きっと届く。」','Yuna: A crystal note from below could wake the bell inside the ice.','ユナ「ちかのおとで こおりのかねを ならそう」'),
+    t('ユナ「青い灯台へ先に着いた方が、もう一人の灯りをともすの。覚えてる？」','Yuna: First to the blue tower lights the other’s lantern. Remember?','ユナ「あおいとうだいで まってるよ」')
+  ];
+  const atFestival=!hud.layer&&!hud.air&&range(hud,ports[3])<=8&&readyForFestival(hud)&&!hud.festival;
+  const star=(hud.post&63)===63;
   const target=nearest(hud),[x,z]=ports[target],bearing=Math.atan2(x-hud.x,hud.z-z)-hud.yaw;
   const count=[1,2,4].filter(b=>hud.mask&b).length;
   const begin=(fresh:boolean)=>{if(fresh)pilot.current=start();else if(mode==='pause')travel(pilot.current,3);save();setHud({...pilot.current});setMode('play');};
@@ -108,7 +122,7 @@ export default function Windletter({onBack,languageMode='JAPANESE',...challenge}
         <strong>{hud.layer?routeNames[layer]:t('配達','MAIL','おてがみ')} {hud.layer?stampCount((hud.post>>(3*layer))&7):count}/3</strong>
         {!hud.layer&&<b><span style={{display:'inline-block',transform:'rotate('+bearing+'rad)'}}>↑</span> {Math.round(Math.hypot(x-hud.x,z-hud.z))} m</b>}
         <button onClick={()=>setMode('quiz')}>{t('学習で回復','Study','べんきょう')}</button></div>
-      <div className="wl-state">{hud.rescued?t('救助されました','Rescued','たすかった'):hud.layer?(hud.bridge?Math.ceil(hud.bridge)+' s':((hud.post>>(layer*3))&7)===7?t('回収完了！手帳で帰還','Complete! Return via map','ちずでもどろう'):t('金色の光で手紙を拾おう','Collect letters at gold beams','ひかりでひろう')):hud.notice?t('木の実 +1','Fruit +1','きのみ +1'):hud.swim?t('泳ぐ','Swim','およぐ'):hud.wind?t('上昇気流','Updraft','じょうしょうきりゅう'):hud.fly?t('滑空','Glide','かっくう'):hud.climb?t('登攀','Climb','のぼる'):target===3?t('青い灯台へ帰ろう','Return to the blue tower','あおいとうだいへ'):t('金色の光を目指そう','Follow the golden lights','きんのひかりへ')}
+      <div className="wl-state">{hud.rescued?t('救助されました','Rescued','たすかった'):hud.layer?(!hud.air&&isSpring(hud.layer,hud.anchor)?t('光の輪で高く跳べる','Jump ring · high leap','たかく とべる'):hud.bridge?Math.ceil(hud.bridge)+' s':((hud.post>>(layer*3))&7)===7?t('回収完了！手帳で帰還','Complete! Return via map','ちずでもどろう'):t('金色の光で手紙を拾おう','Collect letters at gold beams','ひかりでひろう')):hud.notice?t('木の実 +1','Fruit +1','きのみ +1'):hud.swim?t('泳ぐ','Swim','およぐ'):hud.wind?t('上昇気流','Updraft','じょうしょうきりゅう'):hud.fly?t('滑空','Glide','かっくう'):hud.climb?t('登攀','Climb','のぼる'):target===3?t('青い灯台へ帰ろう','Return to the blue tower','あおいとうだいへ'):t('金色の光を目指そう','Follow the golden lights','きんのひかりへ')}
         <div><i style={{width:hud.energy+'%'}}/></div></div>
       <button className="wl-stick" aria-label="Move" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);steer(e);}}
         onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))steer(e);}}
@@ -120,29 +134,38 @@ export default function Windletter({onBack,languageMode='JAPANESE',...challenge}
       <button className="wl-pack" onClick={()=>setMode('bag')}>{t('地図・道具','Map & bag','ちず')}</button>
       <button className="wl-pulse" disabled={hud.layer?!hud.air||hud.energy<25||(hud.rig===1?hud.boosted:!!hud.bridge):hud.cool>0||hud.energy<12||hud.swim} onClick={()=>pulse(pilot.current)}>{hud.layer?(hud.rig===1?t('再上昇','Lift','うく'):t('足場','Raft','あしば')):t('風撃','Gust','かぜ')}</button>
       <button className="wl-rush" disabled={hud.energy<28||hud.swim} onClick={()=>rush(pilot.current)}>{t('疾走','Dash','はしる')}</button>
+      {atFestival&&<button className="wl-site" onClick={()=>setMode('bag')}>{t('灯り祭を始める','Light the lanterns','おまつり')}</button>}
       {cache>=0&&<button className="wl-site" onClick={()=>act(p=>uncover(p,cache))}>{t('荷物を拾う　木の実2・風石1','Collect 2 fruit + 1 stone','ひろう きのみ2 いし1')}</button>}
       {relay>=0&&<button className="wl-site" onClick={()=>setMode('bag')}>{orders[relay]}</button>}
       {site>=0&&<button className="wl-site" onClick={()=>setMode('bag')}>{t('遺跡を調べる','Inspect','しらべる')}</button>}
-    </>:mode==='bag'?<section className="wl-bag">
+    </>:mode==='letter'?<section><small>{routeNames[layer]}</small><h2>{t('潮と雪の便り','Letters of tide and snow','うみとゆきのてがみ')}</h2><p>{stories[letter]}</p>
+      <p>{t('風石 +2','Windstones +2','いし +2')}</p><button onClick={()=>setMode('play')}>{t('旅を続ける','Continue','つづける')}</button></section>:mode==='bag'?<section className="wl-bag">
       <button onClick={()=>setMode('play')}>× {t('戻る','Back','もどる')}</button>
       <h2>{t('風渡りの手帳','Field journal','てちょう')}</h2>
+      {atFestival&&<div className="wl-routes"><strong>{t('再会の灯り祭','Reunion festival','あかりまつり')}</strong>
+        <p>{t('空の風が雲を払い、地底の音で鐘が鳴った。浜辺に二つの影が並ぶ。どちらの灯りをともす？','A breeze parts the clouds. A crystal rings the bell. Two shadows meet on the beach. Choose a lantern.','かねがなり ふたりが あえたよ。どちらを ともす？')}</p>
+        <button onClick={()=>act(p=>celebrate(p,1))}>{t('貝殻の灯り　最大HP＋2','Shell · +2 max HP','かい HP+2')}</button>
+        <button onClick={()=>act(p=>celebrate(p,2))}>{t('雪の灯り　疾走延長','Snow · longer dash','ゆき ながくはしる')}</button></div>}
       {site>=0&&<div><h2>{t('三灯をともせ','Light all three','みっつ ともそう')}</h2>
         {[0,1,2].map(n=><button key={n} onClick={()=>act(p=>toggle(p,site,n))}>{hud.lights[site]&(1<<n)?'☀':'○'} {n+1}</button>)}</div>}
       {relay>=0&&<button disabled={!!(hud.requests&(1<<relay))||[hud.fruit<2,hud.meals<1,hud.ore<3][relay]} onClick={()=>act(p=>assist(p,relay))}>{orders[relay]} {hud.requests&(1<<relay)?'✓':t('渡す','Give','わたす')}</button>}
       <div className="wl-routes">
-        <strong>{t('星渡り郵便局','Star post','ほしのゆうびん')}　{letters}/6</strong>
+        <strong>{t('星渡り郵便局','Star post','ほしのゆうびん')}　{letters}/12</strong>
         {routeNames.map((name,i)=><button key={i} disabled={layer===i} onClick={()=>{act(p=>depart(p,i+1));setMode('play')}}>{name} {stampCount((hud.post>>(3*i))&7)}/3</button>)}
         {!!hud.layer&&<button onClick={()=>{act(p=>travel(p,3));setMode('play')}}>{t('島へ帰る','Return to island','しまへ')}</button>}
         <div>{t('空中で J','In air · J','そらで J')}
           <button disabled={hud.rig===1} onClick={()=>act(p=>p.rig=1)}>{hud.rig===1?'✓ ':''}{t('帆＋風車で再上昇','Sail + fan · lift','ほ＋かざぐるま')}</button>
           <button disabled={hud.rig===2} onClick={()=>act(p=>p.rig=2)}>{hud.rig===2?'✓ ':''}{t('板＋浮石で足場4秒','Plank + float · raft 4s','いた＋うきいし')}</button>
         </div>
-        <small>{letters===6?t('星風撃解放！ 威力3','Star gust unlocked · power 3','ほしかぜのちから 3'):t('全6通で星風撃を解放。落ちても直前の島から再開。','Find all six for Star Gust. Falls return you to the last pad.','6つでほしかぜ。おちても もどれるよ。')}</small>
+        <small>{star?t('星風撃解放！ 威力3','Star gust unlocked · power 3','ほしかぜのちから 3'):t('雲海と地底の6通で星風撃を解放。落ちても直前の島から再開。','Collect sky and cave mail for Star Gust. Falls return you to the last pad.','そらとちかの6つでほしかぜ。おちても もどれるよ。')}</small>
       </div>
+      <details open={!!hud.festival}><summary>{t('灯り祭の便り','Festival letters','おまつりのてがみ')} {stampCount(hud.post>>6)}/6</summary>
+        <p>{hud.festival?(hud.festival===1?t('貝殻の灯り　最大HP＋2','Shell · +2 HP','かい HP+2'):t('雪の灯り　疾走延長','Snow · longer dash','ゆき ながくはしる')):t('珊瑚・極光の全6通と、雲海・地底の各1通以上を集めて青い灯台へ。','Return to base with all coral and snow letters and one each from sky and cave.','さんごとゆきの6つ、そらとちかをひとつずつ あつめてきょてんへ。')}</p>
+        {stories.map((line,i)=>hud.post&(64<<i)?<p key={i}>{line}</p>:null)}</details>
       {hud.layer?<svg viewBox="-40 -52 80 95" aria-label="Route">
         {routes[layer].map(([x,z,,r],i)=>{
           const n=stamps[layer].indexOf(i);
-          return <circle key={i} cx={x} cy={z} r={r} fill={n>=0&&!(hud.post&(1<<(layer*3+n)))?'#ffd675':'#598c99'} stroke={i===hud.anchor?'white':'none'}/>;
+          return <circle key={i} cx={x} cy={z} r={r} fill={n>=0&&!(hud.post&(1<<(layer*3+n)))?'#ffd675':isSpring(hud.layer,i)?'#56ffde':'#598c99'} stroke={i===hud.anchor?'white':'none'}/>;
         })}
         <path d="M0 -4 L3 3 0 2 -3 3Z" fill="white" stroke="#162437" transform={`translate(${hud.x} ${hud.z}) rotate(${hud.yaw*180/Math.PI})`}/>
       </svg>:<><svg viewBox="-90 -90 180 180" aria-label="Map">
@@ -173,7 +196,7 @@ export default function Windletter({onBack,languageMode='JAPANESE',...challenge}
       onAnswerResult={challenge.onAnswerResult} onComplete={score=>{if(score>0)pilot.current.energy=100;setMode('play');}}/>:
       <section className={mode==='title'?'wl-title':undefined}><small>GAKURO　 /　 SKY POST</small><h1>WINDLETTER</h1>
         <h2>{mode==='error'?'WebGL unavailable':mode==='end'?t('三通の返事','Three replies','みっつのへんじ'):t('風渡りの郵便士','The island courier','かぜわたりの ゆうびんし')}</h2>
-        {mode==='end'?<p>{letters===6&&t('六通の消印を重ねると、空と地底を結ぶ星座が浮かんだ。','Six postmarks traced a constellation from sky to depths. ','むっつの てがみが せいざになった。')}{hud.seals===7&&!hud.enemies[6].hp&&t('嵐が晴れ、島じゅうの風鈴がいっせいに鳴った。','Every wind chime sang as the storm lifted. ','しまじゅうの すずが なった。')}{t('灯台から届いた三通の返事。どれも最後の一行は同じだった。「また、風の日に。」','The three replies all end the same way. “See you on the next wind.”','みっつのへんじの さいごは おなじ。「また、かぜのひに。」')}</p>:
+        {mode==='end'?<p>{!!hud.festival&&t('浜辺には今年も、カイとユナが並べた灯りが揺れている。','Kai and Yuna’s lanterns still sway along the shore.','ふたりの あかりが ゆれている。')}{star&&t('六通の消印を重ねると、空と地底を結ぶ星座が浮かんだ。','Six postmarks traced a constellation from sky to depths. ','むっつの てがみが せいざになった。')}{hud.seals===7&&!hud.enemies[6].hp&&t('嵐が晴れ、島じゅうの風鈴がいっせいに鳴った。','Every wind chime sang as the storm lifted. ','しまじゅうの すずが なった。')}{t('灯台から届いた三通の返事。どれも最後の一行は同じだった。「また、風の日に。」','The three replies all end the same way. “See you on the next wind.”','みっつのへんじの さいごは おなじ。「また、かぜのひに。」')}</p>:
         <p>{t('三つの灯台へ手紙を届け、青い灯台に帰ろう。白い風に乗れば高く舞い上がれる。','Deliver three letters and return to the blue tower. Ride white currents to gain height.','みっつの とうだいに とどけて あおいとうだいへ。しろいかぜで たかくとぼう。')}<br/>
         {t('風撃 J　疾走 K　地図 M　移動 WASD　視点 ドラッグ / ← →　滑空 空白長押し','J gust · K dash · M map · WASD move · drag or ← → turn · hold Space to glide','かぜ J　はしる K　ちず M　いどう WASD　みまわす ← →　とぶ Space')}</p>}
         {mode==='pause'&&<button onClick={()=>setMode('play')}>{t('再開','Resume','つづける')}</button>}
