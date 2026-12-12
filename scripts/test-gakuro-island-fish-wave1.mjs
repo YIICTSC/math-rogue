@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
 const dir='./src/mini-games/gakuro-island/';
-const modules=['engine','fishCatalog','fishing','museum','museumSpecimenCards','museumHabitatLayouts','museumLayout','museumHabitatMotion','museumHabitatModels','islandItemModel3d','farmCatalog'];
+const modules=['engine','fishCatalog','fishing','museum','museumSpecimenCards','museumHabitatLayouts','museumLayout','museumExhibitFloor','museumHabitatMotion','museumHabitatModels','islandItemModel3d','farmCatalog'];
 const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=['islandKoi','islandCatfish','islandEel','islandFlyingFish','islandRedSeaBream','islandSeahorse',...e.ORIGINAL_FISH_IDS.filter(id=>!e.isWave11Fish(id)&&!e.isWave12Fish(id)&&!e.isWave13Fish(id)&&!e.isWave14Fish(id)&&!e.isWave15Fish(id)&&!e.isWave20Fish(id))];
@@ -10,24 +10,42 @@ assert.equal(e.FISH_IDS.length,100);assert.equal(e.DISH_IDS.length,250);
 const start=e.createIsland({mode:'play',seed:'ribbon-river',name:'Sample',playerName:'Test'},0);
 const world=e.getIslandForState(start),door=e.islandFacilityDoor(world,'facility-museum');
 const stations=e.MUSEUM_ROOM_STATIONS.fish;
-const path=[e.MUSEUM_ENTRY],visited=new Set();
+const floor=e.museumExhibitFloor('fish');
+const pointKey=p=>[p.x,p.z].map(v=>v.toFixed(2)).join(',');
+const path=[floor.entry],visited=new Set([pointKey(floor.entry)]);
 for(let i=0;i<path.length;i++){
  for(const [dx,dz] of [[.2,0],[-.2,0],[0,.2],[0,-.2]]){
-  const candidate=e.museumStep(path[i],dx,dz,stations);
-  const key=[candidate.x,candidate.z].map(v=>v.toFixed(2)).join(',');
+  const candidate=e.museumStep(path[i],dx,dz,stations,floor);
+  const key=pointKey(candidate);
   if(!visited.has(key)){visited.add(key);path.push(candidate);}
  }
 }
-assert.deepEqual(stations.slice(0,4).map(s=>[s.id,s.x,s.z]),[['freshwater',2.05,2.2],['saltwater',5.95,2.2],['river-shapes',1.55,4.18],['coastal-shapes',6.45,4.18]]);
+const featured=stations.slice(0,4);
+assert.deepEqual(featured.map(s=>s.id),['freshwater','saltwater','river-shapes','coastal-shapes']);
+for(const s of featured){
+ const zone=e.museumExhibitZone(floor,s.id);
+ assert.equal(zone?.id,s.id==='freshwater'||s.id==='river-shapes'?'river-run':'coast-and-estuary');
+ assert(s.x>=zone.x&&s.x<=zone.x+zone.width&&s.z>=zone.z&&s.z<=zone.z+zone.depth,s.id+' stands inside its labelled habitat');
+}
 assert.equal(new Set(stations.flatMap(s=>s.ids)).size,100);
 assert.equal(stations.flatMap(s=>s.ids).length,100);
-assert(e.museumCanStand({x:2,z:6},stations),'Old western walk-up to river-shapes remains clear');
-assert(e.museumCanStand({x:6,z:6},stations),'Old eastern walk-up to coastal-shapes remains clear');
-for(const station of stations.filter(s=>!e.isSideFishBasin(s))){
- const atNewPlatformCase=e.FISH_WAVE15_STATIONS.some(s=>s.id===station.id);
- assert(path.some(p=>e.museumDistance(p,station)<=(atNewPlatformCase?1.64:1.27)&&
-  (!atNewPlatformCase||e.museumStationFacesPlayer(station,p))),'Tank is reachable: '+station.id);
+// Walk from the actual door and exercise the same nearest reachable station
+// selection as IslandMuseum. A point within the range of a different tank
+// does not prove a station is independently selectable.
+assert(e.museumCanStand(floor.entry,stations,floor),'Door opens on the central aisle');
+for(const x of [3.5,4,4.5]){
+ assert(e.museumCanStand({x,z:floor.crossAisle},stations,floor),'Aquarium crossroads retain a clear walking lane');
 }
+const reachable=new Set();
+for(const pos of path){
+ const first=stations.filter(s=>e.museumStationFacesPlayer(s,pos))
+  .sort((a,b)=>e.museumObservationDistance(a,pos)-e.museumObservationDistance(b,pos))
+  .find(s=>e.museumObservationDistance(s,pos)<=1.64);
+ if(first)reachable.add(first.id);
+ const basin=stations.find(s=>e.museumSideFishBasinReach(s,pos));
+ if(basin)reachable.add(basin.id);
+}
+assert.deepEqual([...reachable].sort(),stations.map(s=>s.id).sort(),'Every tank retains its own reachable observation point');
 const meshSigs=new Set();
 const signature=(root,id)=>{
  const box=new e.Box3().setFromObject(root);
