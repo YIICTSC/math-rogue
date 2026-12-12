@@ -12,7 +12,7 @@ const time=new Date(2026,11,5,11).valueOf(),key='gakuro-island-save-v1';
 const spec=[
  {lang:'ja',w:1200,h:760,touch:false,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,resume:/つづきから/},
  {lang:'en',w:390,h:844,touch:true,math:'Math',unit:/Math G1: Addition and Subtraction/,start:/Start with These Settings/,resume:/Continue/},
- {lang:'hi',w:844,h:390,touch:true,math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,resume:/つづきから/},
+ {lang:'hi',w:568,h:320,touch:true,math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,start:/この\s*じょうけんで\s*(?:はじめる|かいし)/,resume:/つづきから/},
 ];
 let vite,browser;
 try{
@@ -74,6 +74,8 @@ try{
    }
    await enter();
    const gallery=room.locator('[data-hometown-gallery-renderer='+(shot?'webgl':'map')+']');await gallery.waitFor();
+   assert.equal(await gallery.getAttribute('data-hometown-room-size'),'11x8');
+   assert.deepEqual(await room.locator('[data-hometown-zone]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-hometown-zone'))),['watermelon','bank','suehiro']);
    const model=gallery.locator('[data-hometown-hero=magic-minato][data-hometown-hero-render=model]');
    if(shot){
     await model.waitFor();
@@ -81,7 +83,7 @@ try{
     const canvas=await gallery.locator('canvas').boundingBox();assert(canvas&&canvas.width>130&&canvas.height>=130);
    }else await gallery.locator('svg[role=img]').waitFor();
    assert.equal(await room.locator('[data-hometown-donate]').count(),0);
-   await walk(3,2,0,-1,'KeyW');await walk(1,2,-1,0,'KeyA');
+   await walk(5,2,0,-1,'KeyW');await walk(1,2,-1,0,'KeyA');
    await hit('[data-hometown-donate]');await hit('[data-hometown-cancel]');
    assert.equal((await save()).inventory.tomisatoWatermelon,2);
    if(q.lang==='ja'&&!shot){
@@ -104,9 +106,9 @@ try{
    await hit('[data-hometown-question]');await hit('[data-hometown-answer="0"]');await notice('retry').waitFor();
    assert.deepEqual((await save()).hometown.observed,[]);
    await hit('[data-hometown-answer="1"]');await notice('observed').waitFor();
-   await hit('[data-hometown-close-model]');await walk(3,2,1,0,'KeyD');await hit('[data-hometown-inspect=bank]');
+   await hit('[data-hometown-close-model]');await walk(5,2,1,0,'KeyD');await hit('[data-hometown-inspect=bank]');
    await hit('[data-hometown-question]');await hit('[data-hometown-answer="0"]');await notice('observed').waitFor();
-   await hit('[data-hometown-close-model]');await walk(5,2,1,0,'KeyD');await hit('[data-hometown-inspect=suehiro]');
+   await hit('[data-hometown-close-model]');await walk(9,2,1,0,'KeyD');await hit('[data-hometown-inspect=suehiro]');
    await hit('[data-hometown-question]');await hit('[data-hometown-answer="2"]');await notice('observed').waitFor();
    await hit('[data-hometown-back]');await main.locator('[data-museum-hometown-open]').waitFor();
    await act(main.locator(':scope > header > button'));await door.waitFor();await enter(true);

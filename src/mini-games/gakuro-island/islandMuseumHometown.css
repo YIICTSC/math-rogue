@@ -15,3 +15,10 @@
 .island-hometown-gallery[data-hometown-gallery-renderer=map]>svg{height:auto;max-height:310px}
 @media(max-width:580px) and (orientation:portrait){.island-hometown-gallery[data-hometown-gallery-renderer=map]>svg{max-height:165px}}
 @media(max-height:480px) and (orientation:landscape){.island-hometown-gallery[data-hometown-gallery-renderer=map]>svg{max-height:138px}}
+
+.island-hometown-wing .island-hometown-zones{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;list-style:none}
+.island-hometown-wing .island-hometown-zones li{display:inline-flex;gap:4px;align-items:center;padding:3px 6px;border-radius:6px;font-size:.82rem;line-height:1.2;color:#2e382c;background:#cfe1bd}
+.island-hometown-wing .island-hometown-zones li:nth-child(2){background:#ead5ad}
+.island-hometown-wing .island-hometown-zones li:nth-child(3){background:#efcdbb}
+.island-hometown-wing .island-hometown-zones li[data-active=true]{outline:2px solid #45634c;outline-offset:-1px}
+.island-hometown-wing .island-hometown-zones b{display:grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;background:#354b38;color:#fff8dc;font-size:.78em}

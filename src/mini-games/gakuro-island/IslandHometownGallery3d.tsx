@@ -4,7 +4,7 @@ import type {IslandPoint} from './engine';
 import {createIslandIndoorAvatar,type IndoorAppearanceOwner} from './islandIndoorAvatar';
 import {islandAvatar} from './islandHeroes';
 import {makeHometownDiorama} from './museumHometown3d';
-import {HOMETOWN_DOOR,HOMETOWN_STANDS,type HometownId} from './museumHometownData';
+import {HOMETOWN_DOOR,HOMETOWN_ROOM,HOMETOWN_STANDS,type HometownId} from './museumHometownData';
 
 type Props={point:IslandPoint;avatar:unknown;owner?:IndoorAppearanceOwner;active?:HometownId;donated:boolean;recorded:readonly HometownId[];low:boolean;label:string;fallback:ReactNode};
 
@@ -28,19 +28,24 @@ export function IslandHometownGallery3d(props:Props){
    const m=new T.Mesh(g,paint(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);group.add(m);return m;
   };
   const block=(c:string,x:number,y:number,z:number,sx:number,sy:number,sz:number)=>mesh(room,box,c,x,y,z,sx,sy,sz);
-  block('#ad9270',3,-.15,2.5,7.23,.25,6.21);
-  for(let z=0;z<6;z++)for(let x=0;x<7;x++)block((x+z)%2?'#cdc6a3':'#e1d4ab',x,-.035,z,.99,.07,.99);
-  block('#acc3a6',3,.62,-.57,7.2,1.24,.17);block('#6d9779',3,.075,-.46,7.15,.15,.09);
-  block('#87a583',-.55,.26,1.92,.15,.52,5.11);block('#87a583',6.55,.26,1.92,.15,.52,5.11);
-  for(const x of [1,3,5]){
-   block('#4d7565',x,.88,-.465,1.52,.43,.08);block('#cbb98c',x,.88,-.416,1.42,.34,.037);
-  }
-  block('#729683',HOMETOWN_DOOR.x,.014,HOMETOWN_DOOR.z,.87,.023,.9);
-  block('#507e69',HOMETOWN_DOOR.x,.024,HOMETOWN_DOOR.z+.29,.69,.016,.065);
-  const colors={watermelon:'#669272',bank:'#a77951',suehiro:'#bf765d'};
-  const exhibits=HOMETOWN_STANDS.map(({id,x,z})=>{
+  const {width,depth,aisleZ}=HOMETOWN_ROOM,cx=(width-1)/2,cz=(depth-1)/2;
+  block('#ad9270',cx,-.15,cz,width+.23,.25,depth+.21);
+  block('#e0d0a9',cx,-.035,cz,width,.07,depth);
+  // Side-by-side exhibit zones and the open route along their fronts.
+  block('#e8dbba',cx,.004,aisleZ,width-.28,.015,1.19);
+  block('#e8dbba',HOMETOWN_DOOR.x,.005,(aisleZ+depth-1)/2,1.7,.016,depth-aisleZ);
+  for(let x=0;x<width;x++)block('#c2aa7d',x,.016,aisleZ+.66,.33,.016,.035);
+  block('#acc3a6',cx,.62,-.57,width+.2,1.24,.17);block('#6d9779',cx,.075,-.46,width+.15,.15,.09);
+  for(const x of [-.55,width-.45])block('#87a583',x,.26,cz-.4,.15,.52,depth-.85);
+  block('#729683',HOMETOWN_DOOR.x,.027,HOMETOWN_DOOR.z,.87,.026,.9);
+  block('#507e69',HOMETOWN_DOOR.x,.047,HOMETOWN_DOOR.z+.29,.69,.016,.065);
+  const exhibits=HOMETOWN_STANDS.map(({id,x,z,number,floor,accent})=>{
+   block(floor,x,.011,z-.02,2.62,.022,2.33);
+   block(accent,x,.027,z+1.14,2.62,.012,.045);
+   block(accent,x,.86,-.465,1.75,.43,.08);
+   for(let mark=0;mark<number;mark++)block('#fff1d1',x+(mark-(number-1)/2)*.21,.86,-.415,.09,.20,.025);
    const diorama=makeHometownDiorama(id);
-   block(colors[id],x,.275,z,.9,.54,.81);block('#e2ca90',x,.565,z,.99,.085,.9);
+   block(accent,x,.275,z,.9,.54,.81);block('#e2ca90',x,.565,z,.99,.085,.9);
    const tile=block('#c9bea0',x,.021,z+.51,.33,.026,.1),badge=block('#5c9274',x+.34,.63,z+.34,.085,.085,.085);
    diorama.root.scale.setScalar(.24);diorama.root.position.set(x,.606,z);room.add(diorama.root);
    return {id,diorama,tile,badge};
@@ -51,7 +56,7 @@ export function IslandHometownGallery3d(props:Props){
   mesh(fallback,sphere,'#edc69d',0,.69,0,.22,.23,.21);
   mesh(fallback,sphere,'#815840',0,.87,-.015,.25,.095,.23);
   const cam=new T.OrthographicCamera(-5,5,4,-4,.1,60);
-  cam.position.set(5.3,8.05,12.1);cam.lookAt(3,.15,2.45);
+  cam.position.set(cx+1.8,10.4,cz+13.3);cam.lookAt(cx,.15,cz-.06);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,low?1:1.6));
   renderer.domElement.setAttribute('aria-hidden','true');el.appendChild(renderer.domElement);
   let frame=0,valid=true,lost=false,w=0,h=0,last=0,movingUntil=0,heading=.42,previous:IslandPoint|undefined;
@@ -61,7 +66,7 @@ export function IslandHometownGallery3d(props:Props){
    frame=0;if(!valid||lost)return;
    const width=el!.clientWidth,height=el!.clientHeight;if(!width||!height)return;
    if(w!==width||h!==height){
-    w=width;h=height;const ratio=w/h,halfHeight=Math.max(2.94,4.3/ratio);
+    w=width;h=height;const ratio=w/h,halfHeight=Math.max(3.66,6.25/ratio);
     cam.top=halfHeight;cam.bottom=-halfHeight;cam.left=-halfHeight*ratio;cam.right=halfHeight*ratio;cam.updateProjectionMatrix();
     renderer.setSize(w,h,false);
    }
@@ -96,7 +101,7 @@ export function IslandHometownGallery3d(props:Props){
   };
  },[low]);
  useEffect(()=>redraw.current?.(),[props.point,props.avatar,props.active,props.donated,props.recorded,webgl]);
- return <div className="island-hometown-gallery" data-hometown-gallery-renderer={webgl?'webgl':'map'}>
+ return <div className="island-hometown-gallery" data-hometown-gallery-renderer={webgl?'webgl':'map'} data-hometown-room-size={HOMETOWN_ROOM.width+'x'+HOMETOWN_ROOM.depth}>
   <div ref={host} role={webgl?'img':undefined} aria-label={webgl?props.label:undefined} hidden={!webgl}/>
   {!webgl&&props.fallback}
  </div>;

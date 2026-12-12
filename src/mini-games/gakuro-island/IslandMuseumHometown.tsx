@@ -6,7 +6,7 @@ import {IslandIndoorMarker} from './IslandIndoorMarker';
 import {IslandHometownGallery3d} from './IslandHometownGallery3d';
 import IslandStick from './IslandStick';
 import {limitMoveVector,movementCell,sweepFreeMovement} from './freeMovement';
-import {HOMETOWN,HOMETOWN_DOOR,HOMETOWN_STANDS,hometownWalkable,nearHometown,type HometownId,type HometownAction,type HometownCode} from './museumHometownData';
+import {HOMETOWN,HOMETOWN_DOOR,HOMETOWN_ROOM,HOMETOWN_STANDS,hometownWalkable,nearHometown,type HometownId,type HometownAction,type HometownCode} from './museumHometownData';
 import './islandMuseumDinosaur.css';
 import './islandMuseumHometown.css';
 
@@ -108,14 +108,18 @@ export function IslandMuseumHometown({state,lang,low,paused,onAction,onBack}:{st
    <b role="heading" aria-level={3} tabIndex={-1} data-museum-wing-heading>{L('富里と島のくらし','Tomisato and island life','とみさとと しまの くらし')}</b>
    <IslandHometownGallery3d point={pose} avatar={state.avatar} owner={state} active={nearby?.id} donated={!!state.hometown?.donated} recorded={recorded} low={low}
     label={L('三つの立体展示がある郷土展示室','Local-history room with three 3D displays','みっつの りったい てんじが ある へや')}
-    fallback={<svg viewBox="0 0 350 270" aria-label={L('三つの展示がある郷土展示室','Local-history room with three exhibits','みっつの てんじが ある へや')} role="img">
-    <rect width="350" height="270" rx="15" fill="#577865"/>
-    {Array.from({length:42},(_,i)=><rect key={i} x={i%7*50+1} y={Math.floor(i/7)*45+1} width="48" height="43" rx="5" fill={(i+Math.floor(i/7))%2?'#c1bf9e':'#cdc8a9'}/>)}
-    <rect x="17" y="10" width="316" height="17" rx="8" fill="#47725d"/>
-    <rect x="150" y="224" width="50" height="44" rx="9" fill="#8ba98a"/>
-    {HOMETOWN_STANDS.map((tile,i)=><g key={tile.id} transform={`translate(${tile.x*50+25} ${tile.z*45+23})`}>
+    fallback={<svg viewBox={`0 0 ${HOMETOWN_ROOM.width*50} ${HOMETOWN_ROOM.depth*45}`} aria-label={L('三つの区画と中央通路がある郷土展示室','Local-history gallery with three zones and a main aisle','3つの くかくと つうろが ある きょうどてんじしつ')} role="img">
+    <rect width="100%" height="100%" rx="15" fill="#dfcda5"/>
+    <path d="M15 158H535 M275 158V340" fill="none" stroke="#f5e7c4" strokeWidth="48"/>
+    <path d="M15 185H535" stroke="#b19b75" strokeDasharray="12 10" strokeWidth="2"/>
+    <rect x={HOMETOWN_DOOR.x*50} y={HOMETOWN_DOOR.z*45+4} width="50" height="37" rx="9" fill="#8ba98a"/>
+    {HOMETOWN_STANDS.map(tile=><g key={tile.id} transform={`translate(${tile.x*50+25} ${tile.z*45+23})`}>
+     <rect x="-67" y="-46" width="134" height="99" rx="11" fill={tile.floor}/>
+     <rect x="-67" y="48" width="134" height="4" rx="2" fill={tile.accent}/>
+     <circle cy="-34" r="9" fill={tile.accent}/>
+     <text y="-31" textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff8dc">{tile.number}</text>
      <rect x="-30" y="-21" width="60" height="44" rx="9" fill={tile.id==='watermelon'&&!state.hometown?.donated?'#827f69':color[tile.id]}/>
-     {tile.id==='watermelon'&&!state.hometown?.donated?<text y="5" textAnchor="middle" fontSize="15" fill="#fff4cc">{i+1}</text>:
+     {tile.id==='watermelon'&&!state.hometown?.donated?<text y="5" textAnchor="middle" fontSize="15" fill="#fff4cc">{tile.number}</text>:
      <svg x="-24" y="-17" width="48" height="35" viewBox="0 0 220 108"><ExhibitArt id={tile.id}/></svg>}
      {recorded.includes(tile.id)&&<circle cx="22" cy="15" r="4" fill="#d4ffaf"/>}
     </g>)}
@@ -124,8 +128,11 @@ export function IslandMuseumHometown({state,lang,low,paused,onAction,onBack}:{st
    <IslandStick disabled={frozen} label={L('展示室を歩く','Walk in the gallery','てんじしつを あるく')} onVector={(x,z)=>{stick.current={x,z};}}/>
   </div>
   <div className="island-dino-content">
+   <ol className="island-hometown-zones" aria-label={L('展示の区画','Exhibit zones','てんじの くかく')}>
+    {HOMETOWN_STANDS.map(zone=><li key={zone.id} data-hometown-zone={zone.id} data-active={nearby?.id===zone.id}><b>{zone.number}</b>{zone.label[lang]}</li>)}
+   </ol>
    <p className="island-dino-count"><b>{L('観察カード','Observation cards','かんさつカード')} {recorded.length}/3</b></p>
-   <p>{L('展示台へ歩いて、富里の畑や牧の工夫を見てみよう。模型は学ぶために簡略化しています。','Walk to a stand to explore local farms and pastures. These are simplified educational models.','はたけや まきの くふうを みに いこう。もけいは べんきょうの ために かんたんに しているよ。')}</p>
+   <p>{L('中央通路から色分けされた展示台へ歩いて、富里の畑や牧の工夫を見てみよう。模型は学ぶために簡略化しています。','Follow the main aisle to the colour-coded exhibits on local farms and pastures. These are simplified educational models.','まんなかの つうろから いろで わかれた てんじに いこう。もけいは べんきょうの ために かんたんに しているよ。')}</p>
    {nearby&&!view&&!confirm&&(nearby.id==='watermelon'&&!state.hometown?.donated?
      <button type="button" data-hometown-donate onClick={()=>{stop();setConfirm(true);setNotice(undefined);}}>{L('富里スイカの展示台','Tomisato watermelon stand','とみさとスイカの てんじだい')}</button>:
      <button type="button" data-hometown-inspect={nearby.id} onClick={()=>stand(nearby.id)}><Search size={17}/>{HOMETOWN[nearby.id].title[lang]}</button>)}
