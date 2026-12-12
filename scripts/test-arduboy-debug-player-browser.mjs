@@ -112,8 +112,15 @@ try{
  const p=desktop.page;
  await showMenu(p,debug.href);await entry(p).click();
  await p.locator('[data-arduboy-simulator]').waitFor();
- assert.equal(await p.locator('[data-arduboy-game]').count(),534);
+ assert.equal(await p.locator('[data-arduboy-game]').count(),525);
  assert.match(await p.locator('[data-arduboy-game]').first().innerText(),/Hopper/);
+ for(const [title,path] of [["Dark and Under II","RPG/DarkAndUnderII.hex"],["Ether Echoes","Action/Ether_EchoesFX.hex"],["Midnight Wild","Misc/MidnightWild.hex"],["TiMiNoo","Puzzle/timinoo.hex"],["Circuit Dude","Puzzle/CircuitDude.hex"],["Minesweeper","Puzzle/Minesweeper.hex"],["Crazy Kart","Racing/CrazyKart.hex"],["Starduino","Shooter/Starduino.hex"],["Starduino Turbo","Shooter/starduino-turbo.hex"]]){
+  assert.equal(await p.locator(`[data-arduboy-game="${path}"]`).count(),0);
+  await p.getByRole('searchbox').fill(title);
+  assert.equal(await p.locator('[data-arduboy-game]').filter({hasText:title}).count(),0);
+ }
+ await p.getByRole('searchbox').fill('');
+ assert.equal(await p.locator('[data-arduboy-game]').count(),525);
  assert(!desktop.requests.some(u=>/ArdensPlayer|bloggingadeadhorse.*\.(hex|bin)$/i.test(u)));
  await p.locator('[data-arduboy-input]').setInputFiles({name:'data.bin',mimeType:'application/octet-stream',buffer:Buffer.from([1,2,3,4])});
  await p.getByRole('status').filter({hasText:/FX data only/}).waitFor();
@@ -148,7 +155,7 @@ try{
  await p.waitForTimeout(550);
  await actualFrame(p,'arduboy-always-first-hopper-lcd.png');
  assert(desktop.requests.some(u=>u.endsWith('/Action/hopper.hex')));
- cases.push('complete 534-card catalog across 20 source sections; upper/lower real hit targets, ordinary first and last science ROMs');
+ cases.push('curated 525-card catalog across 20 source sections; upper/lower real hit targets, ordinary first and last science ROMs');
  await p.locator('.arduboy-catalog-toggle').click();
  await p.locator('.arduboy-library').waitFor();
  await p.getByRole('searchbox').fill('Prince of Arabia');
@@ -212,7 +219,7 @@ try{
   assert.equal(await tail.getAttribute('aria-pressed'),'true');
   assert(await visible(tail),width+'x'+height+' preserves the scroll position of the selected final card');
   await m.locator('[data-arduboy-category-select]').selectOption('20');
-  assert.equal(await m.locator('[data-arduboy-game]').count(),29);
+  assert.equal(await m.locator('[data-arduboy-game]').count(),27);
   await m.getByRole('searchbox').fill('Prince of Arabia');
   assert.equal(await m.locator('[data-arduboy-game]').count(),1);
   await m.locator('[data-arduboy-game]').tap();
