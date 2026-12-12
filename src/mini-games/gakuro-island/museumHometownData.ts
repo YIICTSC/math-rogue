@@ -21,8 +21,15 @@ export const HOMETOWN={
 export type HometownId=keyof typeof HOMETOWN;
 export const HOMETOWN_IDS=Object.keys(HOMETOWN) as HometownId[];
 const isId=(x:unknown):x is HometownId=>typeof x==='string'&&Object.hasOwn(HOMETOWN,x);
-export const HOMETOWN_DOOR={x:3,z:5};
-export const HOMETOWN_STANDS=Object.freeze(HOMETOWN_IDS.map((id,i)=>({id,x:1+i*2,z:1})));
+export const HOMETOWN_ROOM=Object.freeze({width:11,depth:8,aisleZ:3});
+export const HOMETOWN_DOOR={x:5,z:7};
+// These are presentation coordinates only; persistent keys remain HometownId.
+const HOMETOWN_ZONE_STYLE={
+ watermelon:{label:['畑','Fields','はたけ'],floor:'#b9cda8',accent:'#5a875f'},
+ bank:{label:['牧と土手','Pastures','まきと どて'],floor:'#dbc49d',accent:'#a27848'},
+ suehiro:{label:['農場','Farm','のうじょう'],floor:'#e4bdab',accent:'#b5765b'},
+} as const;
+export const HOMETOWN_STANDS=Object.freeze(HOMETOWN_IDS.map((id,i)=>({id,x:1+i*4,z:1,number:i+1,...HOMETOWN_ZONE_STYLE[id]})));
 export type HometownLog=Readonly<{version:1;donated:boolean;observed:readonly HometownId[]}>;
 export function parseHometownLog(raw:unknown):HometownLog|undefined{
  if(!raw||typeof raw!=='object'||Array.isArray(raw))return;
@@ -33,7 +40,7 @@ export function parseHometownLog(raw:unknown):HometownLog|undefined{
  return Object.freeze({version:1,donated:r.donated,observed:Object.freeze(HOMETOWN_IDS.filter(id=>r.observed!.includes(id)))});
 }
 export const sameHometownLog=(a:HometownLog|undefined,b:HometownLog|undefined)=>a?.donated===b?.donated&&a?.observed.join()===b?.observed.join();
-export const hometownWalkable=({x,z}:IslandPoint)=>Number.isInteger(x)&&Number.isInteger(z)&&x>=0&&x<7&&z>=0&&z<6&&
+export const hometownWalkable=({x,z}:IslandPoint)=>Number.isInteger(x)&&Number.isInteger(z)&&x>=0&&x<HOMETOWN_ROOM.width&&z>=0&&z<HOMETOWN_ROOM.depth&&
  !HOMETOWN_STANDS.some(p=>p.x===x&&p.z===z);
 export const nearHometown=(p:IslandPoint,q:IslandPoint)=>{
  const c=movementCell(p);

@@ -16,6 +16,13 @@ try{
   assert(m.HOMETOWN[id].url.startsWith('https://www.city.tomisato.lg.jp/'));
  }
  assert.equal(new Set(faces).size,3);
+ const {width,depth,aisleZ}=m.HOMETOWN_ROOM;
+ assert.deepEqual([width,depth,aisleZ],[11,8,3]);
+ const open=p=>m.hometownWalkable(p);
+ for(let z=aisleZ;z<depth;z++)assert(open({x:m.HOMETOWN_DOOR.x,z}));
+ for(let x=0;x<width;x++)assert(open({x,z:aisleZ})&&open({x,z:aisleZ-1}));
+ for(const stand of m.HOMETOWN_STANDS)assert(!open(stand)&&m.nearHometown({x:stand.x,z:aisleZ-1},stand));
+ assert.deepEqual(m.HOMETOWN_STANDS.map(s=>[s.id,s.x,s.number]),[['watermelon',1,1],['bank',5,2],['suehiro',9,3]]);
  for(const mode of ['real','play'])for(let i=0;i<15;i++){
   const base=m.createIsland({seed:'tomisato-exhibit-'+i,mode,name:'Hometown',playerName:'Care'},new Date(2026,11,5,11).valueOf());
   base.coins=38;base.energy=11;
