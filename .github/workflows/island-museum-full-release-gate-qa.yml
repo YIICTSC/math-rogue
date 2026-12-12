@@ -1,0 +1,190 @@
+name: Island full merged museum non-deploy release checks
+on:
+  push:
+    branches: [codex/island-museum-full-release-gate-qa]
+    paths: ['.github/workflows/island-museum-full-release-gate-qa.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 34
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+      QA_OUTPUT: /tmp/island-warm-offline
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Prove exact accepted development source and QA-only changes
+        run: |
+          test "$(git rev-parse HEAD^)" = "828eb3561ed7724fd8c45d8624871b4b6825b0bc"
+          test "$(git diff --name-only HEAD^ HEAD | wc -l)" -eq 3
+          git diff --quiet b4018754b21147b7d5e7a4a8cd07c40364723123 HEAD -- src/App.tsx src/mini-games/arduboy && node -v
+          git diff --quiet HEAD^ HEAD -- src public server build-tools vite.config.ts index.html index.tsx package.json pnpm-lock.yaml
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node --experimental-strip-types scripts/test-arduboy-debug-catalog.mjs
+      - run: pnpm run server:build
+      - name: Verify no Island gift lab in normal server module graph
+        run: |
+          node --input-type=module <<'EOF'
+          import assert from 'node:assert/strict';
+          import { build } from 'esbuild';
+          const { metafile } = await build({entryPoints:['server/index.ts'],outfile:'server/dist/index.mjs',bundle:true,platform:'node',format:'esm',target:'node22',packages:'external',metafile:true,define:{'import.meta.env':'{}'},write:false});
+          const inputs=Object.keys(metafile.inputs);
+          assert(inputs.includes('server/index.ts'));
+          for(const suffix of ['/islandVisitGiftLab.ts','/islandVisitLoopback.ts','/islandVisitGiftProtocol.ts']) assert(!inputs.some(x=>x.endsWith(suffix)),suffix);
+          console.log(`Normal server: ${inputs.length} inputs; isolated visit and gift wire absent`);
+          EOF
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Pages backend-independent web production build
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+        run: pnpm run build
+      - name: Startup budget and retained logical Pages bytes (read only)
+        run: |
+          node scripts/verify-web-startup-budget.mjs
+          node scripts/island-qa-measure-pages-dist.mjs
+      - name: Actual Island learning on localhost with web server and connections physically stopped
+        run: node scripts/fixtures/island-warm-offline/verify-island-offline-learning.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-main-offline-qa-proof
+          path: |
+            /tmp/island-warm-offline/results.json
+            /tmp/island-warm-offline/*.png
+          if-no-files-found: ignore
+
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-island-item-coverage-qa.mjs
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        lightweight: [0, 1]
+    env:
+      QA_ISLAND_LIGHT: ${{ matrix.lightweight }}
+      QA_OUTPUT: /tmp/island-geometry-proof
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-island-geometry-rooms-browser-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-geometry-browser-${{ matrix.lightweight }}
+          path: /tmp/island-geometry-proof/*.png
+          if-no-files-found: ignore
+
+  experience:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        area: [museum-wide, hometown, production-disabled, local-insects, existing-games]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-experience-final
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/fonts
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.area == 'museum-wide'
+        run: |
+          node scripts/test-gakuro-island-gallery-station-reach.mjs
+          ISLAND_HERO_ASSETS=1 node scripts/test-gakuro-island-museum-aisles-browser.mjs
+      - if: matrix.area == 'hometown'
+        run: |
+          node scripts/test-gakuro-island-museum-hometown.mjs
+          HOME_CAPTURE=1 HOME_CASE=hi node scripts/test-gakuro-island-museum-hometown-browser.mjs
+      - if: matrix.area == 'production-disabled'
+        run: node scripts/test-island-visit-gift-production-off.mjs
+      - if: matrix.area == 'local-insects'
+        run: |
+          node scripts/test-gakuro-island-visit-pond.mjs
+          QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_INSECTS=1 QA_ISLAND_VISIT_COMPACT=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - if: matrix.area == 'existing-games'
+        run: |
+          node --experimental-strip-types scripts/test-arduboy-debug-catalog.mjs
+          node scripts/test-startup-service-worker.mjs
+          node scripts/test-startup-recovery-browser.mjs
+          node scripts/test-golf-quiz-autoadvance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-experience-final-${{ matrix.area }}
+          path: /tmp/island-experience-final/*.png
+          if-no-files-found: ignore
