@@ -1,0 +1,53 @@
+name: Island two-room browser capacity (loopback QA only)
+on:
+  push:
+    branches: [codex/island-browser-room-capacity-bundled]
+    paths: ['.github/workflows/island-browser-room-capacity-bundled.yml','scripts/test-island-browser-room-capacity.mjs']
+permissions:
+  contents: read
+jobs:
+  visit:
+    strategy:
+      fail-fast: false
+      matrix:
+        seats: [4, 12]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-browser-capacity
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: git diff --quiet 05c21081e1035c2b4d50b3ebfffd017648e45ed9 HEAD -- src public server package.json pnpm-lock.yaml vite.config.ts
+      - id: browsers
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Isolated browser capacity and second four-person room
+        run: ISLAND_QA_SEATS=${{ matrix.seats }} node scripts/test-island-browser-room-capacity.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: island-browser-room-capacity-${{ matrix.seats }}-anonymous
+          path: |
+            /tmp/island-browser-capacity/island-capacity-*.json
+            /tmp/island-browser-capacity/island-capacity-*.png
+          if-no-files-found: ignore
