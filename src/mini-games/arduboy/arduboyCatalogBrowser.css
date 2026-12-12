@@ -11,9 +11,16 @@
   width:100%; min-width:0; height:44px; box-sizing:border-box; padding-inline:7px;
   font:inherit; color:#eff5e6; border:1px solid #596f61; border-radius:8px; background:#202f2f;
 }
+.arduboy-app .arduboy-catalog-filters select {
+  -webkit-appearance:none; appearance:none; padding-inline-end:26px;
+  background-image:linear-gradient(45deg,transparent 48%,#d4e5cd 49%),linear-gradient(135deg,#d4e5cd 49%,transparent 50%);
+  background-repeat:no-repeat; background-size:5px 5px;
+  background-position:right 12px center,right 7px center;
+}
 .arduboy-catalog-filters select:focus-visible,.arduboy-catalog-scroll:focus-visible { outline:2px solid #e3bf73; outline-offset:-2px }
-.arduboy-app .arduboy-catalog-browser .arduboy-catalog-scroll {
-  display:block; min-width:0; min-height:0; max-height:none; padding:0 5px 5px 0;
+/* Include the root state specificity so legacy touch list caps never win by load order. */
+.arduboy-app[data-arduboy-simulator] .arduboy-catalog-browser .arduboy-catalog-scroll {
+  display:block; min-width:0; min-height:0; max-height:none; align-self:stretch; padding:0 5px 5px 0;
   overflow:auto; touch-action:pan-y; overscroll-behavior:contain; scrollbar-gutter:stable;
 }
 .arduboy-catalog-group + .arduboy-catalog-group { margin-block-start:12px; }
@@ -28,17 +35,22 @@
 }
 .arduboy-catalog-group li { min-width:0; display:flex; }
 .arduboy-app .arduboy-catalog-browser .arduboy-catalog-card {
-  display:grid; position:relative; grid-template-rows:auto 1fr; align-items:start; align-content:start;
+  display:grid; position:relative; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr;
+  align-items:start; align-content:start;
   gap:4px; width:100%; min-width:0; padding:5px; text-align:start; border-radius:8px;
 }
 .arduboy-catalog-thumb {
-  display:grid; position:relative; isolation:isolate; width:100%; aspect-ratio:2;
+  display:grid; position:relative; isolation:isolate; width:100%; min-width:0;
+  grid-template-columns:minmax(0,1fr);
   place-items:center; overflow:hidden; border-radius:4px; border:1px solid #527365;
   background:repeating-linear-gradient(0deg,#dbe3a40e 0 1px,transparent 1px 3px),#0b2322;
   color:#c2dcad; font:800 11px ui-monospace,monospace; letter-spacing:.1em; box-sizing:border-box;
 }
+/* Reserve a common 2:1 frame before any image loads, also on older WebKit. */
+.arduboy-catalog-thumb::before { content:''; display:block; width:100%; padding-block-start:50%; }
+.arduboy-catalog-thumb > span { position:absolute; inset:0; display:grid; place-items:center; }
 .arduboy-catalog-thumb img {
-  position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block;
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center; display:block;
   image-rendering:pixelated; background:#101212; pointer-events:none;
 }
 .arduboy-catalog-copy { display:block; width:100%; min-width:0; line-height:1.15; }

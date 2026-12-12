@@ -111,7 +111,12 @@ for(const type of [chromium,webkit]){
   const first=await runLocal();
   await page.setViewportSize({width:568,height:320});
   await first.child.waitForFunction(t=>window.__audioProbe.currentTime>t+.06,first.info.currentTime,{timeout:5000});
-  await page.locator('.arduboy-tools-toggle').click();
+  await page.getByRole('button',{name:'Reset',exact:true}).tap();
+  assert.equal(await iframe.count(),0,'Reset detaches its old audio frame');
+  await page.locator('#arduboy-catalog').waitFor();
+  await page.locator('[data-arduboy-category-select]').selectOption('1');
+  await page.locator('[data-arduboy-category="1"] [data-arduboy-game]').filter({hasText:/^Hopper/}).first().tap();
+  assert.match(await page.locator('.arduboy-toolbox h2').innerText(),/Hopper/);
   const second=await runLocal(first.child);
   assert.notEqual(second.child,first.child);
   assert(await second.child.evaluate(()=>{try{void localStorage;return false;}catch{return true;}}),'Frame still cannot access app storage');

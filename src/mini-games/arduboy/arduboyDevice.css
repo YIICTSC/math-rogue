@@ -47,7 +47,7 @@
   pointer-events: none;
 }
 .arduboy-device .arduboy-console::after {
-  content: '学ロ POCKET';
+  content: 'GAKURO POCKET';
   position: absolute;
   z-index: 1;
   inset-block-start: 13px;
@@ -399,21 +399,91 @@
  }
 }
 
-/* Give thumbs a little more room in portrait, without altering landscape. */
+/* Four separate direction caps with diagonal grooves. Keep the existing
+   four labelled hit targets and the blank red A/B faces. */
+.arduboy-device .arduboy-console .arduboy-dpad::before {
+ background: conic-gradient(from -45deg,
+    #303138 0deg 90deg,#26272d 90deg 180deg,
+  #2c2d35 180deg 270deg,#27282f 270deg 360deg);
+ mask:linear-gradient(45deg,#000 calc(50% - 4px),transparent calc(50% - 4px) calc(50% + 4px),#000 calc(50% + 4px)),
+      linear-gradient(-45deg,#000 calc(50% - 4px),transparent calc(50% - 4px) calc(50% + 4px),#000 calc(50% + 4px));
+ mask-composite:intersect;
+}
+.arduboy-device .arduboy-console .arduboy-dpad::after {content:none;}
 @media (orientation:portrait) {
  .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad {
-  --portrait-direction-size:clamp(44px,12.4vw,49px);
-  width:calc(var(--portrait-direction-size) * 3);
-  height:calc(var(--portrait-direction-size) * 2.363636);
+  --direction-key:clamp(44px,13.15vw,58px);
+  width:calc(var(--direction-key) * 3);
+  height:calc(var(--direction-key) * 3);
  }
- .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad .arduboy-control {
-  width:var(--portrait-direction-size);height:var(--portrait-direction-size);
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad::before {
+  clip-path:polygon(29% 0,71% 0,71% 29%,100% 29%,100% 71%,71% 71%,71% 100%,29% 100%,29% 71%,0 71%,0 29%,29% 29%);
  }
- .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(1) {left:var(--portrait-direction-size);top:0}
- .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(2) {left:0;top:calc(var(--portrait-direction-size) * .681818)}
- .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(3) {left:var(--portrait-direction-size);top:calc(var(--portrait-direction-size) * 1.363636)}
- .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(4) {left:calc(var(--portrait-direction-size) * 2);top:calc(var(--portrait-direction-size) * .681818)}
- .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab {
-  margin-inline-end:clamp(7px,calc(12vw - 31px),18px);
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad .arduboy-control {width:var(--direction-key);height:var(--direction-key);}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(1) {left:var(--direction-key);top:0;}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(2) {left:0;top:var(--direction-key);}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(3) {left:var(--direction-key);top:calc(var(--direction-key) * 2);}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-dpad button:nth-child(4) {left:calc(var(--direction-key) * 2);top:var(--direction-key);}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab {gap:clamp(3px,1.28vw,6px);margin-inline-end:clamp(3px,3vw,13px);}
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab .arduboy-control {
+  width:clamp(44px,18.3vw,80px);
+  height:clamp(44px,18.3vw,80px);
  }
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab button:first-child {
+  order:1; margin-block-start:0;
+ }
+ .arduboy-app[data-arduboy-touch] .arduboy-console .arduboy-ab button:last-child {
+  margin-block-start:clamp(20px,8.45vw,36px);
+ }
+ .arduboy-app[data-arduboy-touch][data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-console {
+  grid-template-rows:minmax(0,clamp(170px,calc(50dvh - 122px),440px)) minmax(0,1fr);
+ }
+ .arduboy-app[data-arduboy-touch][data-arduboy-playing]:not([data-arduboy-tools]) .arduboy-console .arduboy-controls-row {
+  align-self:start;
+  padding-inline-start:clamp(0px,calc(17vw - 54px),13px);
+  margin-block-start:clamp(0px,calc(7dvh - 42px),18px);
+ }
+}
+@media (forced-colors:active) {
+ .arduboy-device .arduboy-console .arduboy-dpad .arduboy-control {border:1px solid ButtonText;}
+}
+
+/* A hardware-style reset at the upper edge. Landscape LCD begins in a
+   different column, and portrait leaves a full 44px clear of the frame. */
+.arduboy-device .arduboy-console .arduboy-case-reset {
+ position:absolute;
+ z-index:2;
+ inset-block-start:0;
+ inset-inline-end:6px;
+ box-sizing:border-box;
+ display:grid;
+ justify-items:center;
+ align-content:start;
+ padding:0;
+ padding-block-start:8px;
+ min-inline-size:44px;
+ min-block-size:44px;
+ background:transparent;
+ border:0;
+ box-shadow:none;
+ color:#272a30;
+ font:800 9px/1 ui-monospace,monospace;
+ text-transform:uppercase;
+}
+.arduboy-device .arduboy-console .arduboy-case-reset::before {
+ content:'';
+ inline-size:22px;
+ block-size:5px;
+ margin-block-end:3px;
+ border-radius:6px;
+ background:linear-gradient(#666972,#292c31);
+ box-shadow:0 1px 1px #292c31,inset 0 1px 0 #a6a8b3;
+}
+.arduboy-device .arduboy-console .arduboy-case-reset:focus-visible {
+ outline:2px solid currentColor;
+ outline-offset:-2px;
+}
+.arduboy-device .arduboy-console .arduboy-case-reset:disabled {opacity:.48;}
+@media (orientation:portrait), (min-height:531px) {
+ .arduboy-device .arduboy-console:has(>.arduboy-case-reset) .arduboy-display {margin-block-start:max(0px,calc(44px - var(--case-head)));}
 }
