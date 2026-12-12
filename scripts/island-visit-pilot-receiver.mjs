@@ -30,7 +30,9 @@ const validOrigin = origin => {
   return origin===u.origin && u.protocol==='https:' && !!u.hostname && !u.username && !u.password;
  } catch { return false; }
 };
-const baseCss = 'body{margin:0;font:1rem system-ui,sans-serif;background:#eef4e1;color:#203a33}main{max-width:52rem;margin:1.25rem auto;padding:0 1rem}a,button,input{min-height:44px;font:inherit}form,details{margin:.75rem 0}code{overflow-wrap:anywhere}';
+// The shared panel has both roles in its idle layout; hide its host fieldset only here.
+// Socket-level role checks are independent of this presentation rule.
+const baseCss = 'body{margin:0;font:1rem system-ui,sans-serif;background:#eef4e1;color:#203a33}main{max-width:52rem;margin:1.25rem auto;padding:0 1rem}a,button,input{min-height:44px;font:inherit}form,details{margin:.75rem 0}code{overflow-wrap:anywhere}#root[data-role="visitor"] [data-island-visit-phase="idle"]>fieldset{display:none}';
 
 export async function startIslandVisitPilotReceiver({
  enabled=false, publicOrigin, operatorKey, edgeKey, until, port=0,
