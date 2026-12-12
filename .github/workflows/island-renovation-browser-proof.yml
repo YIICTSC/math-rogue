@@ -1,0 +1,41 @@
+name: Verify renovated museum browser suites
+on:
+  push:
+    branches: [codex/island-renovation-browser-ci-proof]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [test-gakuro-island-fish-wave6-browser, test-gakuro-island-insects-wave6-browser, test-gakuro-island-fish-wave7-browser, test-gakuro-island-insects-wave7-browser, test-gakuro-island-fish-wave8-browser, test-gakuro-island-insects-wave8-browser, test-island-museum-specimen-announcements-browser, test-gakuro-island-museum-culling-browser]
+    env:
+      QA_OUTPUT: /tmp/museum-browser-check
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/models/gakuro-island/museum
+            public/models/protagonists
+            public/fonts
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/${{ matrix.script }}.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.script }}
+          path: /tmp/museum-browser-check
+          if-no-files-found: ignore
