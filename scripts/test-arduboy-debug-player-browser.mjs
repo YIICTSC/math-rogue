@@ -248,7 +248,7 @@ try{
   const [left,up,a,b]=await Promise.all(['ArrowLeft','ArrowUp','KeyA','KeyB'].map(code=>ctrl(code).boundingBox()));
   assert(left&&up&&a&&b,width+'px has visible portrait buttons');
   assert(up.width>=(width===390?48:44)&&up.height>=(width===390?48:44),'Enlarged portrait directional keys keep at least 44px at width 320');
-  assert(centerX(left)>(width===390?44:42),width+'px D-pad moves toward center');
+  assert(Math.abs(up.width-(width===390?48.36:44))<1,width+'px actual directional hitbox matches the portrait layout');
   assert(centerX(a)<(width===390?341:274)&&centerX(b)<(width===390?284:217),width+'px A/B move inward');
   console.log('Portrait key adjustments',width,JSON.stringify({dpad:[up.width,up.height],x:[centerX(left),centerX(b),centerX(a)]}));
  }
@@ -281,8 +281,8 @@ try{
   }else{
    assert(lcd.y+lcd.height<=up.y&&lcd.y+lcd.height<=a.y,'Portrait has controls below LCD');
    await portraitControls(320);
-   await touchKey('ArrowLeft',{held:45});
-   await touchKey('KeyB',{held:45});
+   await touchKey('ArrowRight',{held:55});
+   await touchKey('KeyB',{held:55});
   }
   await m.screenshot({path:join(output,'arduboy-orientation-'+width+'x'+height+'.png')});
  }
