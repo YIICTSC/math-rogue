@@ -71,7 +71,7 @@ export async function startIslandVisitPilotReceiver({
   (req.headers.origin===undefined||req.headers.origin===publicOrigin);
  const send=(res,status,body,type='text/plain; charset=utf-8',ex={})=>{
   res.writeHead(status,{ 'Cache-Control':'no-store','Content-Type':type,'X-Content-Type-Options':'nosniff',
-   'Referrer-Policy':'no-referrer','Content-Security-Policy':policy,'Cross-Origin-Resource-Policy':'same-origin',...ex });
+   'Referrer-Policy':'same-origin','Content-Security-Policy':policy,'Cross-Origin-Resource-Policy':'same-origin',...ex });
   res.end(body);
  };
  const page=(res,s)=>send(res,200,header+s,'text/html; charset=utf-8');
