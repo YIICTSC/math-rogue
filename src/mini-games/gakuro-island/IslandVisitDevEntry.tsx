@@ -17,7 +17,7 @@ export default function IslandVisitDevEntry({lang,project}:Props){
   hostname:window.location.hostname,
  });
  const adapter=useMemo(()=>url?createIslandVisitBrowserAdapter({createSocket:()=>new WebSocket(url),project:()=>staged.current,
-  cooperativeEnabled:import.meta.env.VITE_ISLAND_VISIT_COOP==='1',giftEnabled:import.meta.env.VITE_ISLAND_VISIT_GIFT==='1',farmEnabled:import.meta.env.VITE_ISLAND_VISIT_FARM==='1'}):undefined,[url]);
+  cooperativeEnabled:import.meta.env.VITE_ISLAND_VISIT_COOP==='1',giftEnabled:import.meta.env.VITE_ISLAND_VISIT_GIFT==='1',farmEnabled:import.meta.env.VITE_ISLAND_VISIT_FARM==='1',cookEnabled:import.meta.env.VITE_ISLAND_VISIT_COOK==='1'}):undefined,[url]);
  const hostDraft=useMemo(()=>({
   preview:(scope:IslandVisitHostScope)=>{
    const geometry=current.current();
