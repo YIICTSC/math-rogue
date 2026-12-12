@@ -198,6 +198,7 @@ try{
  let preRotate=await normalizedLcd();
  for(const [width,height] of [[320,568],[844,390],[568,320]]){
   await m.setViewportSize({width,height});
+  await m.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   await fitGeometry(m,width+'×'+height+' playing',{touch:true,active:true});
   const [lcd,up,a]=await Promise.all([display(m).boundingBox(),ctrl('ArrowUp').boundingBox(),ctrl('KeyA').boundingBox()]);assert(lcd&&up&&a);
   if(width>height)assert(up.x+up.width<lcd.x&&lcd.x+lcd.width<a.x,'Landscape has LCD between controls');
