@@ -1,3 +1,10 @@
+import {IslandVisitKitchen} from './IslandVisitKitchen';
+import {IslandVisitFarmExercise} from './IslandVisitFarmExercise';
+import {IslandVisitGiftPanel} from './IslandVisitGiftPanel';
+import {IslandVisitPondExercise} from './IslandVisitPondExercise';
+import {IslandVisitBuildExercise} from './IslandVisitBuildExercise';
+import {IslandVisitTreasureExercise} from './IslandVisitTreasureExercise';
+import {IslandVisitCooperativeExercise} from './IslandVisitCooperativeExercise';
 import {IslandVisitGuestWalk,type IslandVisitGuestPoint} from './IslandVisitGuestWalk';
 import {useEffect,useId,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {
@@ -13,7 +20,7 @@ type HostDraft=Readonly<{
  preview:(scope:IslandVisitHostScope)=>VisitViewMap|null;
  open:(preview:VisitViewMap)=>void;
 }>;
-type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'>;
+type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'|'cooperate'|'treasure'|'building'|'pond'|'gift'|'farm'|'cook'>;
 const noActions:Actions={open:()=>{},request:()=>{},decide:()=>{},resume:()=>{},clear:()=>{}};
 function TerrainMap({map,lang,draft=false}:{map:VisitViewMap;lang:Lang;draft?:boolean}){
  const rendered=islandVisitTerrainPaths(map);
@@ -113,11 +120,21 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
  const reset=()=>{
   restartHost.current=Boolean(hostDraft&&(phase==='hosting'||state.phase==='paused'&&state.role==='host'||phase==='expired'&&lastRole.current==='host'));
   setConfirmed(false);setTyped('');setDraft(null);actions.clear();};
- return <div className="island-visit-body" data-island-visit-phase={phase}>
-  <p id={id+'-privacy'}>{L('見せるのは地形だけです。名前、課題、持ち物、島の保存データは共有しません。','Only terrain is shared. Names, assignments, belongings and island saves are not shared.','みせるのは ちけいだけ。なまえ、かだい、もちもの、しまの ほぞんデータは みせないよ。')}</p>
-  <p ref={notice} tabIndex={-1} role="status" aria-live="polite" aria-atomic="true">{statuses[phase]}{phase==='hosting'&&
+ const cookActive=(phase==='viewing'||phase==='hosting')&&!!state.cook&&state.cook.type!=='cook-status';
+ const farmActive=(phase==='viewing'||phase==='hosting')&&!!state.farm&&state.farm.type!=='farm-status';
+ const pondActive=(phase==='viewing'||phase==='hosting')&&!!state.pond&&state.pond.type!=='pond-status';
+ const buildingActive=(phase==='viewing'||phase==='hosting')&&!!state.building&&state.building.type!=='build-status';
+ const treasureActive=(phase==='viewing'||phase==='hosting')&&!!state.treasure&&state.treasure.type!=='treasure-status';
+ const observationActive=(phase==='viewing'||phase==='hosting')&&(state.cooperative?.type==='coop-progress'||
+   state.cooperative?.type==='coop-status'&&state.cooperative.status==='offered');
+ const guestPondLayout=phase==='viewing'&&state.pond?.type==='pond-board'?'board':
+  phase==='viewing'&&state.pond?.type==='pond-offer'?'offer':undefined;
+ const compactCoopWalk=phase==='viewing'&&walking&&state.cooperative?.type==='coop-progress';
+ return <div className="island-visit-body" data-island-visit-phase={phase} data-island-visit-coop-walking={compactCoopWalk||undefined} data-island-visit-pond-layout={guestPondLayout}>
+  <p id={id+'-privacy'} data-island-visit-overview-note>{L('見せるのは地形だけです。名前、課題、持ち物、島の保存データは共有しません。','Only terrain is shared. Names, assignments, belongings and island saves are not shared.','みせるのは ちけいだけ。なまえ、かだい、もちもの、しまの ほぞんデータは みせないよ。')}</p>
+  <p ref={notice} tabIndex={-1} data-island-visit-overview-note role="status" aria-live="polite" aria-atomic="true">{statuses[phase]}{phase==='hosting'&&
    <> {L(`承認待ち：${pending}人。承認済み：${guests.length-pending}人。`,`Pending requests: ${pending}. Approved guests: ${guests.length-pending}.`,`まっている ひと：${pending}にん。ゆるした ひと：${guests.length-pending}にん。`)}</>}</p>
-  {'expiresAt' in state&&<p>{L('招待の残り時間','Invitation time left','しょうたいの のこりじかん')}: {Math.ceil((state.expiresAt-now)/1000)} {L('秒','s','びょう')}</p>}
+  {'expiresAt' in state&&<p data-island-visit-overview-note>{L('招待の残り時間','Invitation time left','しょうたいの のこりじかん')}: {Math.ceil((state.expiresAt-now)/1000)} {L('秒','s','びょう')}</p>}
   {phase==='idle'&&<>
    <fieldset aria-describedby={id+'-privacy'}>
     <legend>{L('自分の島に招待する','Invite someone to your island','じぶんの しまに しょうたいする')}</legend>
@@ -170,11 +187,29 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    })}</ul>
    <button type="button" onClick={reset}>{L('招待を終了','End invitation','しょうたいを おわる')}</button>
   </>}
+  {actions.cook&&(phase==='hosting'||phase==='viewing')&&!farmActive&&!observationActive&&!treasureActive&&!buildingActive&&!pondActive&&!walking&&
+   <IslandVisitKitchen lang={lang} role={phase==='hosting'?'host':'guest'} game={state.cook} act={actions.cook}/>}
+  {actions.farm&&(phase==='hosting'||phase==='viewing')&&!cookActive&&!observationActive&&!treasureActive&&!buildingActive&&!pondActive&&!walking&&
+   <IslandVisitFarmExercise lang={lang} role={phase==='hosting'?'host':'guest'} game={state.farm} act={actions.farm}/>}
+  {actions.gift&&(phase==='hosting'||phase==='viewing')&&!cookActive&&state.gift&&!farmActive&&!observationActive&&!treasureActive&&!buildingActive&&!pondActive&&!walking&&
+   <IslandVisitGiftPanel lang={lang} state={state.gift} send={actions.gift}/>}
+  {actions.pond&&(phase==='hosting'||phase==='viewing')&&!cookActive&&!farmActive&&!observationActive&&!treasureActive&&!buildingActive&&
+   <IslandVisitPondExercise lang={lang} role={phase==='hosting'?'host':'guest'} game={state.pond} act={actions.pond}/>}
+  {actions.building&&(phase==='hosting'||phase==='viewing')&&!cookActive&&!farmActive&&!observationActive&&!treasureActive&&!pondActive&&
+   <IslandVisitBuildExercise key={state.building&&'round' in state.building?state.building.round:'no-building'}
+    lang={lang} role={phase==='hosting'?'host':'guest'} game={state.building} act={actions.building}/>}
+  {actions.treasure&&(phase==='hosting'||phase==='viewing')&&!cookActive&&!farmActive&&!buildingActive&&!pondActive&&state.cooperative?.type!=='coop-progress'&&
+   <IslandVisitTreasureExercise key={state.treasure&&'round' in state.treasure?state.treasure.round:'no-treasure'}
+    lang={lang} role={phase==='hosting'?'host':'guest'} game={state.treasure} map={phase==='viewing'?state.map:undefined} act={actions.treasure}/>}
   {phase==='viewing'&&(walking?<IslandVisitGuestWalk lang={lang} approvedMap={state.map} startAt={walkPosition.current} onLeave={reset}
+   checkpoints={state.cooperative?.type==='coop-progress'?state.cooperative.checkpoints:undefined}
+   onObserve={actions.cooperate?(checkpoint=>actions.cooperate?.({type:'coop-observe',checkpoint})):undefined}
    onBackToMap={point=>{walkPosition.current=point;returnToMapFocus.current=true;setWalking(false);}}/>:<>
    <TerrainMap map={state.map} lang={lang}/>
    <button type="button" data-island-visit-start-walk ref={walkButton} onClick={()=>setWalking(true)}>{L('地形を散策する','Walk around the terrain','ちけいを さんさくする')}</button>
   </>)}
+  {actions.cooperate&&(phase==='hosting'||phase==='viewing')&&!cookActive&&!farmActive&&!buildingActive&&!treasureActive&&!pondActive&&
+   <IslandVisitCooperativeExercise lang={lang} role={phase==='hosting'?'host':'guest'} exercise={state.cooperative} act={actions.cooperate}/>}
   {phase==='paused'&&state.canResume&&<button type="button" onClick={actions.resume}>{L('この画面で再接続','Reconnect in this tab','この がめんで つなぎなおす')}</button>}
   {(phase==='viewing'&&!walking||phase==='waiting'||phase==='paused'||phase==='requesting'||phase==='opening')&&<button type="button" onClick={reset}>
    {phase==='viewing'||phase==='waiting'||phase==='paused'&&state.role==='guest'?L('見学をやめる','Leave visit','けんがくを やめる')
@@ -209,7 +244,10 @@ function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft}:{lang:La
   onCancel={e=>{e.preventDefault();e.stopPropagation();close();}}
   onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();if(!e.repeat)close();}}}>
   <header><h3 id={heading}>{['島の見学（開発試験）','Island visit (development trial)','しまの けんがく（おためし）'][lang]}</h3>
-   <button type="button" autoFocus onClick={close}>{['掲示板に戻る','Back to bulletin board','けいじばんに もどる'][lang]}</button>
+   <button type="button" autoFocus onClick={close} aria-label={['掲示板に戻る','Back to bulletin board','けいじばんに もどる'][lang]}>
+    <span data-island-visit-full-exit aria-hidden="true">{['掲示板に戻る','Back to bulletin board','けいじばんに もどる'][lang]}</span>
+    <span data-island-visit-compact-exit aria-hidden="true">{['‹ 掲示板','‹ Board','‹ けいじばん'][lang]}</span>
+   </button>
   </header>
   <IslandVisitPanelView lang={lang} hostDraft={hostDraft} snapshot={locallyExpired?{phase:'expired'}:snapshot} now={Math.max(clock,now())}
    actions={{...adapter,clear:()=>{setLocallyExpired(false);adapter.clear();}}}/>

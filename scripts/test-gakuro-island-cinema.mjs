@@ -1,7 +1,44 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-const b=await build({stdin:{contents:['engine','islandBridgeTopology','islandCinemaData','islandCinemaActions'].map(f=>`export * from './src/mini-games/gakuro-island/${f}';`).join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+const b=await build({stdin:{contents:['engine','islandBridgeTopology','islandCinemaData','islandCinemaActions','freeMovement','islandCivicRoomMeshes'].map(f=>`export * from './src/mini-games/gakuro-island/${f}';`).join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const m=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].contents).toString('base64'));
+const oldSeats=[2,3].flatMap(z=>[1,2,4,5].map(x=>({x,z})));
+const oldFloor=p=>p.x>=0&&p.x<=6&&p.z>=1&&p.z<=5&&!oldSeats.some(s=>s.x===p.x&&s.z===p.z);
+const clearance=floor=>{
+ let l=3,r=3;
+ while(m.freePositionAllowed({x:l-.01,z:2.5},floor))l-=.01;
+ while(m.freePositionAllowed({x:r+.01,z:2.5},floor))r+=.01;
+ return +(r-l).toFixed(2);
+};
+assert.equal(m.CINEMA_SEATS.length,8);
+assert.equal(new Set(m.CINEMA_SEATS.map(p=>p.x+','+p.z)).size,8);
+for(const p of [...m.CINEMA_SEATS,m.CINEMA_PROJECTION_BOOTH])assert(!m.freePositionAllowed(p,m.cinemaWalkable),'seat/booth never clips playable floor');
+assert(clearance(oldFloor)>=.56&&clearance(oldFloor)<=.59);
+assert(clearance(m.cinemaWalkable)>=2.56&&clearance(m.cinemaWalkable)<=2.59);
+for(const x of [2,3,4]){
+ let p={x,z:5};
+ for(let i=0;i<40;i++)p=m.sweepFreeMovement(p,0,-.1,m.cinemaWalkable);
+ assert(Math.abs(p.x-x)<.001&&Math.abs(p.z-1)<.001,'each lane reaches the screen from the door');
+ for(let i=0;i<40;i++)p=m.sweepFreeMovement(p,0,.1,m.cinemaWalkable);
+ assert(Math.abs(p.x-x)<.001&&Math.abs(p.z-5)<.001,'each lane returns to the door');
+}
+assert(m.atProjector(m.CINEMA_PROJECTOR));
+assert(!m.atProjector({x:4,z:3}));
+assert(!m.atProjector(m.CINEMA_PROJECTION_BOOTH));
+// Check the real 3D builder rather than the grid alone. Tall solid geometry
+// must not overhang any of the three center lanes, and both rows stay inside.
+const shapes=[];
+const shape=(color,x,y,z,sx,sy,sz)=>{
+ const obj={position:{x,y,z},scale:{x:sx,y:sy,z:sz},rotation:{x:0,y:0,z:0},visible:true};
+ shapes.push(obj);return obj;
+};
+m.buildCivicRoom('cinema',{box:shape,orb:shape,roll:shape,tip:shape,retain(){},paint(){}});
+for(const {position:p,scale:s} of shapes){
+ if(p.y+s.y/2<=.15||p.z+s.z/2<=.50||p.z-s.z/2>=5.5)continue;
+ assert(p.x-s.x/2>=-.45&&p.x+s.x/2<=6.58,'furniture remains inside the floor/wall');
+ assert(p.x+s.x/2<=1.5||p.x-s.x/2>=4.5,'solid 3D geometry does not intrude on the aisle');
+}
+console.log('PASS cinema aisle effective width',clearance(oldFloor),'→',clearance(m.cinemaWalkable),'tiles; 8 seats retained; three swept routes, no furniture overlap');
 const time=new Date(2026,11,5,11).valueOf(),key=p=>p.x+','+p.z,read=s=>m.readIslandSave(m.writeIslandSave(s));
 let runs=0;
 for(const mode of ['real','play'])for(const seed of ['ribbon-river','asahi-bay','clover-shores',...Array.from({length:28},(_,i)=>'cinema-'+i)]){

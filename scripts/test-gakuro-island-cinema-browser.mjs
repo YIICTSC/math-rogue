@@ -9,6 +9,7 @@ import {createServer} from 'vite';
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-tailor-district-'));
 await mkdir(output,{recursive:true});
+const aisleProof=process.env.CINEMA_AISLE_PROOF;
 const venueProof=process.env.ENCLOSED_CIVIC_PROOF==='1';
 const time=new Date(2026,11,5,11).valueOf(),key='gakuro-island-save-v1';
 const spec=[
@@ -28,7 +29,8 @@ try{
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
  for(const q of spec){
   if(process.env.CINEMA_CASE&&process.env.CINEMA_CASE!==q.lang)continue;
-  const context=await browser.newContext({locale:q.lang==='en'?'en-US':'ja-JP',viewport:{width:q.w,height:q.h},hasTouch:q.touch});
+  const viewport=aisleProof&&q.touch?{width:568,height:320}:{width:q.w,height:q.h};
+  const context=await browser.newContext({locale:q.lang==='en'?'en-US':'ja-JP',viewport,hasTouch:q.touch});
   try{
    const hero=q.lang==='en'?'high-school-warrior':'magic-minato',wear='petal';
    const timeStart=process.env.CINEMA_CLOSED==='1'?new Date(2026,11,5,21).valueOf():time;
@@ -41,7 +43,7 @@ try{
      createOscillator(){const node=super.createOscillator();if(this.civicCaptured){const stop=node.stop.bind(node);node.stop=when=>stop(when+60);}return node;}
     };
    });
-   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(26000);
+   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(aisleProof?90000:26000);
    await routeCivicHero(page,hero);
    await page.clock.setFixedTime(timeStart);await page.goto(url+'?lang='+q.lang,{waitUntil:'domcontentloaded'});
    const baseline=await page.evaluate(async({key,time,hero,wear,low,venueProof})=>{
@@ -67,26 +69,60 @@ try{
     await act(picker.getByRole('button',{name:q.math,exact:true}));await act(picker.getByRole('button',{name:q.unit}).first());
     await act(picker.getByRole('button',{name:q.start}));await act(page.getByRole('button',{name:q.resume}));await f.waitFor();
    }
-   async function walk(){
-    const stop=await armCivicStop(page,{attr:'data-cinema-pose',x:3,z:3,dx:0,dz:-1,key:'KeyW',tolerance:.20,touch:q.touch});
-    if(!q.touch){await page.keyboard.down('KeyW');try{await stop();}finally{await page.keyboard.up('KeyW');}return;}
+   async function push(dx,dz,until){
+    const key=dx>0?'KeyD':dx<0?'KeyA':dz>0?'KeyS':'KeyW';
+    if(!q.touch){await page.keyboard.down(key);try{await until();}finally{await page.keyboard.up(key);}return;}
     const stick=room.locator('.island-stick');await stick.scrollIntoViewIfNeeded();
     const b=await stick.boundingBox();assert(b);const c=await context.newCDPSession(page),cx=b.x+b.width/2,cy=b.y+b.height/2;
     await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:1}]});
-    await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx,y:cy-26,id:1}]});
-    try{await stop();}finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
+    await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+dx*26,y:cy+dz*26,id:1}]});
+    try{await until();}finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
    }
+   async function steer(x,z,dx,dz){
+    const key=dx>0?'KeyD':dx<0?'KeyA':dz>0?'KeyS':'KeyW';
+    const stop=await armCivicStop(page,{attr:'data-cinema-pose',x,z,dx,dz,key,tolerance:.20,touch:q.touch});
+    await push(dx,dz,stop);
+   }
+   const walk=()=>steer(3,3,0,-1);
    await enter();await walkToIslandFacility(page,'facility-cinema');await enterDoor.waitFor();await shot('cinema-exterior-ja');await act(enterDoor);
    await checkCivicView(room,'cinema',hero,wear);
+   if(aisleProof){
+    const start=await aft();
+    await steer(4,5,1,0);
+    if(aisleProof==='baseline'){
+     await push(0,-1,async()=>{
+      await page.waitForFunction(()=>Number(document.querySelector('[data-cinema-pose]').dataset.cinemaPose.split(',')[1])<3.80);
+      await new Promise(r=>setTimeout(r,650));
+      const [x,z]=(await room.getAttribute('data-cinema-pose')).split(',').map(Number);
+      assert(x>=3.75&&x<=4.25&&z>=3.70&&z<=3.80,JSON.stringify({x,z}));
+      await civicScreenshot(context,page,output,'cinema-aisle-before');
+      console.log('REPRO baseline side route blocked',viewport,x,z);
+     });
+     continue;
+    }
+    await steer(4,3,0,-1);
+    assert.equal(await room.getAttribute('data-cinema-ready'),'false','stamps still require the central screening mark');
+    await civicScreenshot(context,page,output,'cinema-aisle-wide');
+    await steer(3,3,-1,0);
+    await room.and(page.locator('[data-cinema-ready=true]')).waitFor();
+    await steer(3,5,0,1);
+    await push(0,1,()=>room.waitFor({state:'detached'}));
+    await enterDoor.waitFor();
+    assert.deepEqual((await aft()).position,start.position);
+    assert.deepEqual((await aft()).inventory,start.inventory);
+    await act(enterDoor);
+    await room.waitFor();
+    console.log('PASS widened side approach, unchanged screening mark, real doorway exit and re-entry',viewport);
+   }
    if(venueProof){
     const fallback=process.env.CIVIC_FALLBACK==='1';
     const staff=open=>room.locator(fallback?'[data-civic-staff-map=cinema]':'[data-room-keeper='+(open?'present':'away')+']');
     await staff(true).waitFor();
     if(!fallback)await room.locator('[data-room-look=satchel][data-room-hair=clip-mint]').waitFor();
     const logs=await aft(),seasonal=room.locator('[data-civic-season=cinema]');
-    await act(seasonal.locator('summary'));await act(seasonal.locator('[data-civic-answer="2"]'));await seasonal.locator('[data-civic-answer-result=retry]').waitFor();
+    await hit('[data-island-service=season]');await act(seasonal.locator('summary'));await act(seasonal.locator('[data-civic-answer="2"]'));await seasonal.locator('[data-civic-answer-result=retry]').waitFor();
     await act(seasonal.locator('[data-civic-answer="0"]'));await seasonal.locator('[data-civic-answer-result=correct]').waitFor();
-    await act(seasonal.locator('summary'));
+    await hit('[data-island-service-close]');
     const afterQuiz=await aft();
     for(const key of ['coins','energy','inventory','cinemaLog','weatherLabLog'])assert.deepEqual(afterQuiz[key],logs[key],key);
     if(q.lang==='ja'){
@@ -108,7 +144,7 @@ try{
    if(process.env.CINEMA_CLOSED==='1'){assert.equal(await room.getAttribute('data-cinema-open'),'false');assert.equal(await room.locator('[data-cinema-run]').count(),0);continue;}
    assert.equal(await room.locator('[data-cinema-run]').count(),0,'Approach required');await walk();
    await room.and(page.locator('[data-cinema-ready=true]')).waitFor();
-   await hit('[data-cinema-film=boat]');
+   await hit('[data-island-service=edit]');await hit('[data-cinema-film=boat]');
    const play=async order=>{for(const i of order)await hit('[data-cinema-frame="'+i+'"]');await hit('[data-cinema-run]');};
    await play([2,0,1]);await result('order').waitFor();assert.equal((await aft()).cinemaLog,undefined);
    await hit('[data-cinema-clear]');
@@ -120,8 +156,9 @@ try{
    await result('recorded').waitFor();assert.deepEqual((await aft()).cinemaLog.watched,['boat']);
    await room.locator('[data-cinema-projection="0"]').waitFor();
    await hit('[data-cinema-next]');await room.locator('[data-cinema-projection="1"]').waitFor();
+   await hit('[data-island-service-close]');
    await room.locator('[data-civic-room=cinema]').scrollIntoViewIfNeeded();await shot('cinema-interior-ja');
-   await act(page.locator('.island-sheet[data-island-interior=cinema] > header button').first());await enterDoor.waitFor();
+   await act(page.locator('.island-sheet[data-island-interior=cinema] > header button').last());await enterDoor.waitFor();
    await enter(true);await enterDoor.waitFor();await act(enterDoor);
    assert.equal(await room.getAttribute('data-cinema-records'),'1');assert.deepEqual((await aft()).position,baseline.door);
    for(const k of ['coins','energy','inventory'])assert.deepEqual((await aft())[k],baseline[k]);

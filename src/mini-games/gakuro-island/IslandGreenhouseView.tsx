@@ -7,6 +7,7 @@ import type {Look} from './islandClothesData';
 import type {HairLook} from './islandSalonData';
 import {SCARVES,type Scarf} from './islandTailorData';
 import {islandAppearanceScale,islandScarfHeight} from './islandHeroes';
+import {isIslandGarmentLook} from './islandGarmentLook';
 import {createIslandIndoorAvatar} from './islandIndoorAvatar';
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
@@ -91,12 +92,19 @@ export function IslandGreenhouseView(props:Props){
    const {look,lookPattern,hair,wear,guideOpen}=current.current,usable=hero.style!=='portrait';
    keeper.visible=guideOpen;
    const height=hero.modelHeight,has=hero.style==='model';
-   outfit.show(usable?look:undefined,usable?lookPattern:undefined);outfit.root.scale.setScalar(has?islandAppearanceScale(height):1.01);
-   salon.show(usable?hair:undefined);salon.root.scale.setScalar(has?islandAppearanceScale(height):.86);
+   hero.setPreviewAppearance(look,hair,lookPattern);
+   // The regular hero uses the same garment mask and hair replacement as outdoors.
+   // Keep the existing accessories only for native / unloaded models or removable looks.
+   const shaped=has&&isIslandGarmentLook(look)?hero.root.getObjectByName('IslandOutfit:'+look):undefined;
+   outfit.show(usable&&!shaped?look:undefined,usable?lookPattern:undefined);outfit.root.scale.setScalar(has?islandAppearanceScale(height):1.01);
+   salon.show(usable&&!hero.salonApplied?hair:undefined);salon.root.scale.setScalar(has?islandAppearanceScale(height):.86);
    scarf.position.y=has?islandScarfHeight(height):.66;
    scarf.visible=usable&&Boolean(wear);if(wear)fabric.color.set(SCARVES[wear].tone);
-   el.dataset.roomLook=outfit.root.visible?(look??'none'):'none';
-   el.dataset.roomHair=salon.root.visible&&hair?hair.shape+'-'+hair.tone:'none';
+   el.dataset.roomLook=outfit.root.visible||shaped?(look??'none'):'none';
+   el.dataset.roomGarmentRender=shaped?'model':outfit.root.visible?'accessory':'none';
+   el.dataset.roomHair=(salon.root.visible||hero.salonApplied)&&hair?hair.shape+'-'+hair.tone:'none';
+   el.dataset.roomSalonRender=hero.salonApplied&&hair?'model':salon.root.visible?'accessory':'none';
+   el.dataset.roomHairStyle=hair&&(hero.salonApplied||salon.root.visible)?hair.style??'original':'original';
    el.dataset.roomWear=scarf.visible?(wear??'none'):'none';
    renderer.render(scene,camera);
    const bubble=rewardPosition.current;
@@ -132,7 +140,7 @@ export function IslandGreenhouseView(props:Props){
   renderer.domElement.addEventListener('webglcontextlost',lost);setReady(true);
   return()=>{
    resize?.disconnect();view.current=null;renderer.domElement.removeEventListener('webglcontextlost',lost);
-   hero.dispose();outfit.dispose();salon.dispose();delete el.dataset.islandRoomAvatarStyle;
+   hero.dispose();outfit.dispose();salon.dispose();delete el.dataset.islandRoomAvatarStyle;delete el.dataset.roomGarmentRender;delete el.dataset.roomSalonRender;delete el.dataset.roomHairStyle;
    crops.dispose();for(const g of geos)g.dispose();for(const m of mats)m.dispose();
    scene.clear();renderer.domElement.remove();renderer.dispose();setReady(false);
   };

@@ -174,8 +174,12 @@
 .gakuro-island .island-interior-sheet .island-museum-room{height:clamp(17rem,63dvh,52rem);}
 .gakuro-island .island-interior-sheet :is(.island-bakery-map,.island-lunch-map) svg[role=img]{width:min(100%,min(68dvh,40rem));}
 .island-facility-entry{background:#484177!important;color:#fff5db!important;border-color:#f0ddac!important;font-weight:850;}
+.island-main-map{margin:0 0 .6rem;}
+.island-main-map .island-map{max-height:min(220px,48dvh);}
+.island-main-map figcaption{margin:.32rem 0 0;color:#455c4c;font-size:.8rem;line-height:1.45;}
 .island-facility-legend{padding:.55rem .7rem;margin:.3rem 0 .6rem;border:1px solid #b2c7b3;border-radius:.7rem;background:#e7efe0;}
-.island-facility-legend h3,.island-facility-legend p{margin:.15rem 0;}
+.island-facility-legend summary{box-sizing:border-box;min-height:44px;padding:.6rem 0;font-weight:700;cursor:pointer;}
+.island-facility-legend p{margin:.15rem 0;}
 .island-facility-legend ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.25rem .5rem;list-style:none;margin:.35rem 0 0;padding:0;}
 .island-facility-legend li{display:flex;gap:.25rem;align-items:center;font-size:.85rem;}
 .island-facility-legend li span{color:white;border-radius:.3rem;text-align:center;min-width:1.35rem;}
