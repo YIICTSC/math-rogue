@@ -71,7 +71,7 @@ try{
  async function walk(points){
   for(const [tx,tz] of points){
    let reached=false;
-   for(let tries=0;tries<44;tries++){
+   for(let tries=0;tries<120;tries++){
     const [x,z]=(await hall.getAttribute('data-museum-position')).split(',').map(Number);
     const dx=tx-x,dz=tz-z;
     if(Math.abs(dx)<=.09&&Math.abs(dz)<=.09){reached=true;break;}
