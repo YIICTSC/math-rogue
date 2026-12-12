@@ -3,17 +3,17 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {build} from 'esbuild';
 const dir='./src/mini-games/gakuro-island/';
-const modules=['engine','fossils','fossilCatalog','museum','museumLayout','museumSpecimenCards','museumHabitatLayouts','islandItemModel3d'];
+const modules=['engine','fossils','fossilCatalog','museum','museumLayout','museumExhibitFloor','museumSpecimenCards','museumHabitatLayouts','islandItemModel3d'];
 const b=await build({stdin:{contents:modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].contents).toString('base64'));
 const originals=['fossil-ammonite','fossil-trilobite','fossil-shark-tooth','fossil-fern-imprint','fossil-vertebra'];
 const additions=['fossil-belemnite','fossil-crinoid','fossil-coral','fossil-mammoth-molar','fossil-dinosaur-track','fossil-bivalve','fossil-fish-imprint','fossil-ginkgo'];
 assert.deepEqual(e.FOSSIL_IDS.slice(0,13),[...originals,...additions]);
-assert.deepEqual(e.MUSEUM_SLOTS.slice(0,5),originals.map((id,i)=>({id,x:[1,3,5,7,4][i],z:i===4?4:2})));
-const queue=[e.MUSEUM_ENTRY],visited=new Set();
+assert.deepEqual(e.MUSEUM_SLOTS.slice(0,5),originals.map(id=>({id,...e.fossilExhibitPoint(id)})));
+const queue=[e.FOSSIL_FLOOR.entry],visited=new Set();
 const dirs=[[.15,0],[-.15,0],[0,.15],[0,-.15]];
 const pointKey=p=>p.x.toFixed(2)+','+p.z.toFixed(2);
-visited.add(pointKey(e.MUSEUM_ENTRY));
+visited.add(pointKey(e.FOSSIL_FLOOR.entry));
 for(const p of queue)for(const [dx,dz] of dirs){
  const next=e.museumStep(p,dx,dz),k=pointKey(next);
  if(!visited.has(k)){visited.add(k);queue.push(next);}

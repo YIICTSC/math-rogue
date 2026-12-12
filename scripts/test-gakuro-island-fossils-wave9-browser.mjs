@@ -75,7 +75,7 @@ try{
  async function walk(points){
   for(const [tx,tz] of points){
    let reached=false;
-   for(let tries=0;tries<44;tries++){
+   for(let tries=0;tries<120;tries++){
     const [x,z]=(await hall.getAttribute('data-museum-position')).split(',').map(Number);
     const dx=tx-x,dz=tz-z;
     if(Math.abs(dx)<=.09&&Math.abs(dz)<=.09){reached=true;break;}
@@ -88,7 +88,7 @@ try{
   }
  }
  async function openTray(capture=false){
-  await walk(wave==='16'?[[3.90,5.60],[3.30,5.60]]:wave==='15'?[[3.90,4.80],[4.70,4.80],[4.70,4.40],[6.60,4.40]]:wave==='10'?[[3.78,6.00]]:[[3.92,5.26]]);
+  await walk(wave==='16'?[[7,8.19],[8.8,8.19]]:wave==='15'?[[7,5.34],[5.17,5.34]]:wave==='10'?[[7,6.85],[11.24,6.85],[11.24,5.34]]:[[7,6.85],[3.15,6.85],[3.15,11.69],[2.75,11.69]]);
   if(capture)await page.screenshot({path:join(output,'wave'+wave+'-fossil-actual-two-tier-tray.png')});
   await inspect().click({noWaitAfter:true});
   const buttons=hall.locator('button[data-museum-fossil-choice]');
