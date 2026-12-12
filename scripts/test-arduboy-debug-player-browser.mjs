@@ -113,7 +113,9 @@ try{
  await showMenu(p,debug.href);await entry(p).click();
  await p.locator('[data-arduboy-simulator]').waitFor();
  assert.equal(await p.locator('[data-arduboy-game]').count(),525);
- assert.match(await p.locator('[data-arduboy-game]').first().innerText(),/Hopper/);
+ assert.equal(await p.locator('[data-arduboy-category]').first().getAttribute('data-arduboy-category'),'20');
+ assert.equal(await p.locator('[data-arduboy-category-select] option').nth(1).getAttribute('value'),'20');
+ assert.match(await p.locator('[data-arduboy-game]').first().innerText(),/Prince of Arabia/);
  for(const [title,path] of [["Dark and Under II","RPG/DarkAndUnderII.hex"],["Ether Echoes","Action/Ether_EchoesFX.hex"],["Midnight Wild","Misc/MidnightWild.hex"],["TiMiNoo","Puzzle/timinoo.hex"],["Circuit Dude","Puzzle/CircuitDude.hex"],["Minesweeper","Puzzle/Minesweeper.hex"],["Crazy Kart","Racing/CrazyKart.hex"],["Starduino","Shooter/Starduino.hex"],["Starduino Turbo","Shooter/starduino-turbo.hex"]]){
   assert.equal(await p.locator(`[data-arduboy-game="${path}"]`).count(),0);
   await p.getByRole('searchbox').fill(title);
@@ -155,7 +157,7 @@ try{
  await p.waitForTimeout(550);
  await actualFrame(p,'arduboy-always-first-hopper-lcd.png');
  assert(desktop.requests.some(u=>u.endsWith('/Action/hopper.hex')));
- cases.push('curated 525-card catalog across 20 source sections; upper/lower real hit targets, ordinary first and last science ROMs');
+ cases.push('curated 525-card catalog across 20 source sections with BigFX first; upper/lower real hit targets, ordinary first and last science ROMs');
  await p.locator('.arduboy-catalog-toggle').click();
  await p.locator('.arduboy-library').waitFor();
  await p.getByRole('searchbox').fill('Prince of Arabia');
