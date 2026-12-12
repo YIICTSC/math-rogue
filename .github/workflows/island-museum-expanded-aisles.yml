@@ -1,0 +1,56 @@
+name: Island expanded four-zone fossil gallery
+on:
+  push:
+    branches: [codex/island-museum-expanded-aisles]
+    paths: ['.github/workflows/island-museum-expanded-aisles.yml','scripts/test-island-museum-expanded-aisles-browser.mjs','src/mini-games/gakuro-island/museumLayout.ts']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [desktop, small, fallback]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-expanded-gallery
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 12
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            src
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: ${{ matrix.check == 'desktop' }}
+        run: |
+          pnpm run typecheck
+      - run: |
+          test -s public/models/protagonists/magic-minato.glb
+          export ISLAND_HERO_ASSETS="$PWD/public/models/protagonists"
+          case "${{ matrix.check }}" in
+            fallback) export CIVIC_FALLBACK=1 MUSEUM_AISLES_TOUCH=1;;
+            small) export MUSEUM_AISLES_TOUCH=1;;
+          esac
+          node scripts/test-island-museum-expanded-aisles-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: island-expanded-gallery-${{ matrix.check }}
+          path: /tmp/island-expanded-gallery/expanded-fossils-*.png
+          if-no-files-found: ignore
