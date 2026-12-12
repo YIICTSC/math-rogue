@@ -45,6 +45,8 @@ for(const type of [chromium,webkit]){
    localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
   });
   const page=await c.newPage();
+  page.on('console',entry=>{if(/sokol_audio|webaudio|AudioContext/i.test(entry.text()))console.log(type.name(),'engine:',entry.text());});
+  page.on('pageerror',error=>console.log(type.name(),'page error:',error.message));
   const requests=[];
   page.on('request',r=>requests.push(r.url()));
   await c.route('**/*',route=>{
@@ -71,7 +73,10 @@ for(const type of [chromium,webkit]){
    assert(child,type.name()+' created an iframe');
    assert.equal(await iframe.getAttribute('sandbox'),'allow-scripts');
    assert.equal(await iframe.getAttribute('allow'),'autoplay *');
-   const originalState=await child.evaluate(()=>window.Module?._saudio_context?.state);
+   const host=await page.evaluate(()=>({secure:isSecureContext,audio:typeof AudioContext,prefixed:typeof window.webkitAudioContext}));
+   const audio=await child.evaluate(()=>({secure:isSecureContext,audio:typeof AudioContext,prefixed:typeof window.webkitAudioContext,module:typeof window.Module,stage:window.Module?._saudio_context===null?'null':typeof window.Module?._saudio_context,state:window.Module?._saudio_context?.state}));
+   console.log(type.name(),'Audio availability',{host,child:audio});
+   const originalState=audio.state;
    console.log(type.name(),'natural context state',originalState);
    assert(['running','suspended','interrupted'].includes(originalState));
    await child.evaluate(async()=>{

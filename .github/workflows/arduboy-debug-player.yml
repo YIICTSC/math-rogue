@@ -52,6 +52,10 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:4197/ >/dev/null || { tail -60 /tmp/arduboy-vite.log; exit 1; }
+          export PULSE_SERVER=unix:/tmp/arduboy-qa-pulse
+          pulseaudio --start --exit-idle-time=-1 --load="module-native-protocol-unix socket=/tmp/arduboy-qa-pulse"
+          pactl load-module module-null-sink sink_name=arduboy_qa
+          pactl set-default-sink arduboy_qa
           avr-gcc -mmcu=atmega32u4 -DF_CPU=16000000UL -Os scripts/fixtures/arduboy-audio-probe.c -o /tmp/arduboy-tone.elf
           avr-objcopy -O ihex -R .eeprom /tmp/arduboy-tone.elf /tmp/arduboy-tone.hex
           ARDUBOY_QA_AUDIO_ROM=/tmp/arduboy-tone.hex node scripts/test-arduboy-debug-audio-browser.mjs || { tail -40 /tmp/arduboy-vite.log; exit 1; }
