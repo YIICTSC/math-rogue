@@ -217,6 +217,7 @@ try{
  assert.equal(postRotate.length,preRotate.length);
  await touchKey('KeyA',{held:50});
  await image('arduboy-portrait-again-after-input.png');
+ await m.screenshot({path:join(output,'arduboy-orientation-390x844-playing.png')});
  cases.push('real cart Right/Down/A; left / middle / right landscape controls; portrait-landscape-portrait without iframe reload or held keys');
  assert(!mobile.requests.some(u=>/bloggingadeadhorse/.test(u)),'local cart was not uploaded or fetched from the catalog');
  cases.push('downloaded BIN opens locally and renders in mobile with touch controls');

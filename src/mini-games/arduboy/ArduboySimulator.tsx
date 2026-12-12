@@ -229,9 +229,9 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
      </div><div className="arduboy-ab">{control('KeyB','B','B')}{control('KeyA','A','A')}</div></div>
     </div>
     </div>
-    <p className="arduboy-hint" role="status">{error||(state==='playing'?(job?.isCart?t('→ でカテゴリ、↓ でゲームを選び、A で始めます。','Press → for the category, ↓ for a game, then A to play.'):(job?.title??'')):state==='starting'||state==='fetching'?t('読み込み中…','Loading…'):
+    <p className="arduboy-hint" role="status">{error||(state==='playing'?(job?.isCart?t('カート画面では、→でカテゴリ、↓で作品を選び、Aで始めます。','In the cart menu, press → for a category, ↓ for a game, then A to play.'):(job?.title??'')):state==='starting'||state==='fetching'?t('読み込み中…','Loading…'):
      t('フラッシュカート .bin、.arduboy、または .hex ＋ FX用 .bin を開けます。','Open a flashcart .bin, .arduboy, or .hex with FX .bin files.'))}</p>
-    <div className="arduboy-footer"><span>{nativeTouch?t('画面の下にある十字キー・A/Bで操作','Use the directions and A/B under the display'):t('方向キー ＋ A/Z・B/X','Arrows + A/Z and B/X')} · <a href="https://github.com/tiberiusbrown/Ardens" target="_blank" rel="noreferrer noopener">Ardens (MIT)</a></span>
+    <div className="arduboy-footer"><span>{nativeTouch?t('十字キーとA/Bで操作','Use the D-pad and A/B to play'):t('方向キー ＋ A/Z・B/X','Arrows + A/Z and B/X')} · <a href="https://github.com/tiberiusbrown/Ardens" target="_blank" rel="noreferrer noopener">Ardens (MIT)</a></span>
      <button type="button" disabled={state!=='playing'} onClick={()=>{sendKey('F8',true);window.setTimeout(()=>sendKey('F8',false),90);}}>{t('リセット','Reset')}</button>
     </div>
    </section>
