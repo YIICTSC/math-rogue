@@ -1,3 +1,4 @@
+import {createIslandVisitCook,islandVisitCookView,stepIslandVisitCook,type IslandVisitCook} from './islandVisitCook';
 import {createIslandVisitFarm,islandVisitFarmView,stepIslandVisitFarm,type IslandVisitFarm} from './islandVisitFarm';
 import {createIslandVisitPond,islandVisitPondView,stepIslandVisitPond,type IslandVisitPond} from './islandVisitPond';
 import {decodeIslandVisitClient,isIslandVisitCode,isIslandVisitToken,VISIT_MAX_MS,VISIT_MAX_PLAYERS,VISIT_MAX_SEAT_ID,VISIT_REJOIN_MS,type IslandVisitClientMessage,type IslandVisitClientOpen,type IslandVisitServerMessage,type IslandVisitTreasureView,type IslandVisitBuildView} from './islandVisitWire';
@@ -16,6 +17,7 @@ export type IslandVisitRoom=Readonly<{
  building?:IslandVisitBuild;buildRound?:number;
  pond?:IslandVisitPond;pondRound?:number;
  farmEnabled?:true;farm?:IslandVisitFarm;farmRound?:number;
+ cookEnabled?:true;cook?:IslandVisitCook;cookRound?:number;
 }>;
 export type IslandVisitEffect=Readonly<{connection:string;packet:IslandVisitServerMessage;close?:true}>;
 export type IslandVisitRoomResult=Readonly<{room:IslandVisitRoom|null;effects:readonly IslandVisitEffect[]}>;
@@ -23,7 +25,7 @@ export type IslandVisitRoomEvent=
  |Readonly<{type:'packet';connection:string;message:IslandVisitClientMessage;issuedToken?:string;treasureDraw?:number;now:number}>
  |Readonly<{type:'disconnect';connection:string;now:number}>
  |Readonly<{type:'tick';now:number}>;
-type Create=Readonly<{connection:string;code:string;token:string;message:IslandVisitClientOpen;now:number;roomMs?:number;rejoinMs?:number;cooperativeEnabled?:true;farmEnabled?:true}>;
+type Create=Readonly<{connection:string;code:string;token:string;message:IslandVisitClientOpen;now:number;roomMs?:number;rejoinMs?:number;cooperativeEnabled?:true;farmEnabled?:true;cookEnabled?:true}>;
 const clock=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const duration=(d:number,limit:number)=>Number.isSafeInteger(d)&&d>0&&d<=limit;
 const validConnection=(s:string)=>typeof s==='string'&&s.length>0&&s.length<=128;
@@ -71,7 +73,7 @@ export function createIslandVisitRoom(options:Create):IslandVisitRoomResult{
  }
  const host={seat:0,token,connection,until:null,approved:true};
  const room:IslandVisitRoom={code,map:message.map,host,guests:[],expiresAt:now+roomMs,rejoinMs,now,lastSeat:0,
-  ...(options.cooperativeEnabled===true?{cooperativeEnabled:true}:{}),...(options.farmEnabled===true?{farmEnabled:true}:{})};
+  ...(options.cooperativeEnabled===true?{cooperativeEnabled:true}:{}),...(options.farmEnabled===true?{farmEnabled:true}:{}),...(options.cookEnabled===true?{cookEnabled:true}:{})};
  emit(effects,connection,session(room,host));
  emit(effects,connection,roster(room));
  return {room,effects};
@@ -93,7 +95,7 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
  const guests=input.guests.filter(g=>g.until===null||now<g.until);
  let room:IslandVisitRoom={...input,now,guests};
  const changed=guests.length!==input.guests.length;
- const result=(updateRoster=false,refreshExercise=false,refreshTreasure=refreshExercise,refreshBuilding=refreshExercise,refreshPond=refreshExercise,refreshFarm=refreshExercise):IslandVisitRoomResult=>{
+ const result=(updateRoster=false,refreshExercise=false,refreshTreasure=refreshExercise,refreshBuilding=refreshExercise,refreshPond=refreshExercise,refreshFarm=refreshExercise,refreshCook=refreshExercise):IslandVisitRoomResult=>{
   if(changed||updateRoster)emit(effects,room.host.connection,roster(room));
   if(room.cooperative){
    const stillJoined=room.cooperative.approvedSeats.filter(seat=>room.guests.some(g=>g.seat===seat&&g.approved));
@@ -158,6 +160,17 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
    for(const guest of room.guests)if(guest.approved)
     emit(effects,guest.connection,islandVisitFarmView(room.farm,{role:'guest',seat:guest.seat}));
   }
+  if(room.cook){
+   const approved=room.guests.filter(g=>g.approved).map(g=>g.seat);
+   const different=approved.length!==room.cook.approved.length||approved.some((seat,i)=>seat!==room.cook!.approved[i]);
+   const stepped=stepIslandVisitCook(room.cook,different?{type:'approvals',now,seats:approved}:{type:'tick',now});
+   if(stepped!==room.cook){room={...room,cook:stepped};refreshCook=true;}
+  }
+  if(refreshCook&&room.cook&&room.host.connection){
+   emit(effects,room.host.connection,islandVisitCookView(room.cook,{role:'host'}));
+   for(const guest of room.guests)if(guest.approved)
+    emit(effects,guest.connection,islandVisitCookView(room.cook,{role:'guest',seat:guest.seat}));
+  }
   return {room,effects};
  };
  if(event.type==='tick'||!validConnection(event.connection))return result();
@@ -218,7 +231,7 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   return result(true);
  }
  case 'coop-start':{
-  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond||room.farm)return result();
+  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond||room.farm||room.cook)return result();
   const spawn=islandVisitWalkStart(room.map);
   const cooperative=spawn&&createIslandVisitCooperativeWalk(room.map,spawn,now,room.expiresAt);
   if(!cooperative){emit(effects,connection,{type:'coop-status',status:'too-small'});return result();}
@@ -251,7 +264,7 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   return result(false,true);
  }
  case 'treasure-start':{
-  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond||room.farm||event.treasureDraw===undefined)return result();
+  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond||room.farm||room.cook||event.treasureDraw===undefined)return result();
   const treasureRound=(room.treasureRound??0)+1;
   const treasure=createIslandVisitTreasure(room.map,now,room.expiresAt,treasureRound,event.treasureDraw);
   if(!treasure){emit(effects,connection,{type:'treasure-status',status:'too-small'});return result();}
@@ -285,7 +298,7 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   return result(false,false,true);
  }
  case 'build-start':{
-  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond||room.farm)return result();
+  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond||room.farm||room.cook)return result();
   const buildRound=(room.buildRound??0)+1;
   const building=createIslandVisitBuild(message.blueprint,now,room.expiresAt,buildRound);
   if(!building)return result();
@@ -316,7 +329,7 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   return result(false,false,false,true);
  }
  case 'pond-start':{
-  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond||room.farm)return result();
+  if(room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond||room.farm||room.cook)return result();
   const pondRound=(room.pondRound??0)+1;
   const pond=createIslandVisitPond(now,room.expiresAt,pondRound);
   if(!pond)return result();
@@ -351,7 +364,7 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   return result();
  }
  case 'farm-start':{
-  if(room.farmEnabled!==true||room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond||room.farm)return result();
+  if(room.farmEnabled!==true||room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond||room.farm||room.cook)return result();
   const farmRound=(room.farmRound??0)+1,farm=createIslandVisitFarm(now,room.expiresAt,farmRound);
   if(!farm)return result();room={...room,farm,farmRound};
   return result(false,false,false,false,false,true);
@@ -376,6 +389,38 @@ export function stepIslandVisitRoom(input:IslandVisitRoom,event:IslandVisitRoomE
   const next=stepIslandVisitFarm(farm,event);
   if(next===farm)return result();
   room={...room,farm:next};return result(false,false,false,false,false,true);
+ }
+ case 'cook-enable':{
+  if(room.cookEnabled!==true||!room.cook||!room.host.connection||!actor?.approved)return result();
+  emit(effects,connection,islandVisitCookView(room.cook,actor.seat===0?{role:'host'}:{role:'guest',seat:actor.seat}));
+  return result();
+ }
+ case 'cook-start':{
+  if(room.cookEnabled!==true||room.cooperativeEnabled!==true||actor?.seat!==0||room.cooperative||room.treasure||room.building||room.pond||room.farm||room.cook)return result();
+  const cookRound=(room.cookRound??0)+1,cook=createIslandVisitCook(now,room.expiresAt,cookRound);
+  if(!cook)return result();room={...room,cook,cookRound};
+  return result(false,false,false,false,false,false,true);
+ }
+ case 'cook-stop':{
+  if(actor?.seat!==0||!room.cook)return result();
+  const {cook:_closed,...ordinaryRoom}=room;room=ordinaryRoom;
+  emit(effects,connection,{type:'cook-status',status:'off'});
+  for(const guest of room.guests)if(guest.approved)emit(effects,guest.connection,{type:'cook-status',status:'off'});
+  return result();
+ }
+ case 'cook-join':case 'cook-leave':case 'cook-act':{
+  const cook=room.cook;
+  if(!cook||!room.host.connection||!actor?.approved||actor.seat===0)return result();
+  if(message.type==='cook-leave'&&message.round===cook.round&&message.attempt!==cook.attempt){
+   emit(effects,connection,islandVisitCookView(cook,{role:'guest',seat:actor.seat}));
+   return result();
+  }
+  const key={now,seat:actor.seat,round:message.round,attempt:message.attempt};
+  const event=message.type==='cook-act'?{...key,type:'act' as const,turn:message.turn,move:message.move}:
+   {...key,type:message.type==='cook-join'?'join' as const:'leave' as const};
+  const next=stepIslandVisitCook(cook,event);
+  if(next===cook)return result();
+  room={...room,cook:next};return result(false,false,false,false,false,false,true);
  }
  case 'close':return actor?.seat===0?closeRoom(room,effects):deny();
  }
