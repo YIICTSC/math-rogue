@@ -4,7 +4,10 @@
 <title>Ardens player</title><style>
 html,body{width:100%;height:100%;margin:0;background:#0d1718;color:#e5f5dd;overflow:hidden}
 #canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0;image-rendering:pixelated;touch-action:none}
-</style></head><body><canvas id="canvas" tabindex="0" aria-label="Arduboy display"></canvas>
+#sound{position:absolute;z-index:2;right:4px;bottom:4px;min-height:44px;max-width:calc(100% - 8px);padding:3px 8px;border:1px solid #aaa990;border-radius:7px;color:#fff;background:#232522f5;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#sound[hidden]{display:none}
+#sound:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+</style></head><body><canvas id="canvas" tabindex="0" aria-label="Arduboy display"></canvas><button type="button" id="sound" hidden>🔊 音を有効にする</button>
 <script nonce="b3JiaXQtYXJkdWJveS1wbGF5ZXI=">
 'use strict';
 const prefix='https://raw.githubusercontent.com/tiberiusbrown/Ardens/8c9613852ce503f6ddcc181a3c9f777faf275268/';
@@ -15,6 +18,17 @@ const codes={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,KeyA:90,KeyB:88,
 const running=new Set();
 const canvas=document.getElementById('canvas');
 let port, loaded=false;
+const sound=document.getElementById('sound');
+let context;
+function syncSound(){sound.hidden=!loaded||!context||context.state==='running'||context.state==='closed';}
+// Sokol's own listener only sees gestures made in this frame. Do not rely on
+// the parent control's synthetic keyboard message to satisfy autoplay policy.
+sound.addEventListener('click',()=>{
+ if(!context||context.state==='closed')return;
+ const result=context.resume();
+ result?.then(syncSound,syncSound);
+ canvas.focus();
+});
 function status(type,message) {port?.postMessage({type,message});}
 async function pinned(file,hash,size) {
  const response=await fetch(prefix+file,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',integrity:'sha384-'+hash,signal:AbortSignal.timeout(20000)});
@@ -38,12 +52,13 @@ function releaseAll(){for(const code of [...running])press(code,false);}
 window.addEventListener('blur',releaseAll);
 canvas.addEventListener('pointerdown',()=>canvas.focus());
 canvas.addEventListener('contextmenu',event=>event.preventDefault());
-function load(files){
+function load(files,language){
  if(loaded||!Array.isArray(files)||!files.length||files.length>3||files.some(x=>
   !x||!['file','save'].includes(x.param)||!['game.hex','game.arduboy','cart.bin','fx.bin','save.bin'].includes(x.name)||
   !(x.bytes instanceof ArrayBuffer)||!x.bytes.byteLength||x.bytes.byteLength>max+(x.name==='game.arduboy'?1024*1024:0)
  )||files.reduce((sum,x)=>sum+x.bytes.byteLength,0)>max+1024*1024)throw Error('invalid files');
  loaded=true;
+ if(language==='en')sound.textContent='🔊 Enable game sound';
  for(const x of files){
   const data=new Uint8Array(x.bytes), ptr=Module._malloc(data.length);
   if(!ptr)throw Error('memory unavailable');
@@ -53,6 +68,7 @@ function load(files){
   }finally{Module._free(ptr);}
  }
  canvas.focus();
+ syncSound();
  status('playing');
 }
 async function boot(){
@@ -61,6 +77,9 @@ async function boot(){
   window.Module={canvas,wasmBinary:new Uint8Array(wasm),
    onRuntimeInitialized:()=>setTimeout(()=>{
     Module.ccall('setparam','number',['string','string'],['touch','0']);
+    context=Module._saudio_context;
+    context?.addEventListener('statechange',syncSound);
+    syncSound();
     status('ready');
    },0),
    onAbort:()=>status('error','engine')};
@@ -77,7 +96,7 @@ function connect(e){
  port=e.ports[0];
  port.onmessage=({data})=>{
   try{
-   if(data?.type==='load')load(data.files);
+   if(data?.type==='load')load(data.files,data.language);
    else if(data?.type==='input'&&loaded)press(data.code,data.down);
    else if(data?.type==='release')releaseAll();
   }catch{status('error','file');}

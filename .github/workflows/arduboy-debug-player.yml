@@ -1,10 +1,12 @@
 name: Arduboy debug player checks
 on:
   push:
-    branches: ['codex/arduboy-debug-player']
+    branches: ['codex/arduboy-debug-player','codex/arduboy-game-audio']
     paths:
       - 'src/**'
       - 'scripts/test-arduboy-debug-player-browser.mjs'
+      - 'scripts/test-arduboy-debug-audio-browser.mjs'
+      - 'scripts/fixtures/arduboy-audio-probe.c'
       - '.github/workflows/arduboy-debug-player.yml'
   workflow_dispatch:
 permissions:
@@ -34,7 +36,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: sudo apt-get install -y gcc-avr avr-libc binutils-avr
       - name: Check real debug entry, external FX data and locally saved BIN
         env:
           VITE_ENABLE_DEBUG_FEATURES: 'true'
@@ -49,6 +52,9 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:4197/ >/dev/null || { tail -60 /tmp/arduboy-vite.log; exit 1; }
+          avr-gcc -mmcu=atmega32u4 -DF_CPU=16000000UL -Os scripts/fixtures/arduboy-audio-probe.c -o /tmp/arduboy-tone.elf
+          avr-objcopy -O ihex -R .eeprom /tmp/arduboy-tone.elf /tmp/arduboy-tone.hex
+          ARDUBOY_QA_AUDIO_ROM=/tmp/arduboy-tone.hex node scripts/test-arduboy-debug-audio-browser.mjs || { tail -40 /tmp/arduboy-vite.log; exit 1; }
           node scripts/test-arduboy-debug-player-browser.mjs || { tail -40 /tmp/arduboy-vite.log; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()

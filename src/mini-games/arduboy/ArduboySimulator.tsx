@@ -94,7 +94,7 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
   local.port1.onmessage=({data})=>{
    if(!data||jobId!==nextJob.current)return;
    if(data.type==='ready'&&job.files.every(file=>file.bytes.byteLength>0)){
-    local.port1.postMessage({type:'load',files:job.files},job.files.map(file=>file.bytes));
+    local.port1.postMessage({type:'load',files:job.files,language:en?'en':'ja'},job.files.map(file=>file.bytes));
    }else if(data.type==='playing'){
     setState('playing');frame.current?.focus({preventScroll:true});
    }else if(data.type==='error'){
@@ -209,7 +209,7 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
     </div>
     <div className="arduboy-case-well"><div className="arduboy-console">
     <div className="arduboy-display" data-arduboy-state={state}>
-     {job&&<iframe key={job.id} ref={frame} srcDoc={playerShell} sandbox="allow-scripts" referrerPolicy="no-referrer" title={t('Arduboy 実機画面','Arduboy game display')} onLoad={connectFrame}/>}
+     {job&&<iframe key={job.id} ref={frame} srcDoc={playerShell} sandbox="allow-scripts" allow="autoplay *" referrerPolicy="no-referrer" title={t('Arduboy 実機画面','Arduboy game display')} onLoad={connectFrame}/>}
      {state!=='playing'&&<div className="arduboy-display-label" aria-hidden="true">{state==='fetching'||state==='starting'?'LOADING…':state==='error'?'CHECK FILE':'ARDUBOY READY'}</div>}
     </div>
     <div className="arduboy-controls-row" aria-label={t('ゲーム操作','Game controls')}><div className="arduboy-dpad">
