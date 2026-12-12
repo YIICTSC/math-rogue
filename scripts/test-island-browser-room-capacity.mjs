@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict';
+import {createServer as reservePort} from 'node:net';
+import {createRequire} from 'node:module';
+import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {build} from 'esbuild';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+
+const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-visit-local-ui-'));
+await mkdir(output,{recursive:true});
+const probe=reservePort();
+const port=await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(0,'127.0.0.1',()=>resolve(probe.address().port));});
+await new Promise((resolve,reject)=>probe.close(err=>err?reject(err):resolve()));
+const origin='http://127.0.0.1:'+port,at=Date.now();
+// Local QA-only, in memory. Never rewrite the tracked wire module or expand server bounds.
+const cap=Number(process.env.ISLAND_QA_SEATS||4);
+assert([4,12].includes(cap));
+const wire=/[/\\]islandVisitWire\.ts$/;
+const seatTransform=(code)=>{
+ const from='export const VISIT_MAX_PLAYERS=4 as const;';
+ assert.equal(code.split(from).length,2,'check normal product is exactly four seats');
+ return cap===4?code:code.replace(from,'export const VISIT_MAX_PLAYERS=12 as const;');
+};
+const swizzleWire={name:'local-capacity-qa',setup(b){
+ b.onLoad({filter:wire},async({path})=>({contents:seatTransform(await readFile(path,'utf8')),loader:'ts'}));
+}};
+const {outputFiles:[file]}=await build({entryPoints:['server/islandVisitLoopback.ts'],bundle:true,write:false,format:'cjs',platform:'node',external:['ws'],plugins:[swizzleWire]});
+const nodeModule={exports:{}};
+new Function('require','module','exports',file.text)(createRequire(import.meta.url),nodeModule,nodeModule.exports);
+const visit=await nodeModule.exports.startIslandVisitLoopback({enabled:true,origin});
+let vite,browser;
+const contexts=[];
+try{
+ vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
+  define:{'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK':JSON.stringify('1'),'import.meta.env.VITE_ISLAND_VISIT_LOOPBACK_PORT':JSON.stringify(String(visit.port)),
+   'import.meta.env.VITE_ISLAND_VISIT_COOP':JSON.stringify('0')},
+  optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
+  server:{host:'127.0.0.1',port,strictPort:true,hmr:false,watch:null},plugins:[{name:'local-capacity-qa',enforce:'pre',transform(code,id){if(wire.test(id))return seatTransform(code);}},{name:'local-island-visit-ui',configureServer(v){
+   v.middlewares.use('/island-visit-test',async(_req,res)=>{res.setHeader('Content-Type','text/html');res.end(await v.transformIndexHtml('/island-visit-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));});
+  }}]});
+ await vite.listen();
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1']});
+
+ async function session(config){
+  const c=await browser.newContext({viewport:config.viewport??(config.touch?{width:390,height:844}:{width:1120,height:740}),hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP'});
+  contexts.push(c);
+  await c.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  await c.addInitScript(()=>{
+   const Native=window.WebSocket,created=[];
+   let nextFailure='';
+   window.failNextLocalVisitConnection=kind=>{nextFailure=kind;};
+   window.WebSocket=new Proxy(Native,{construct(target,args,newTarget){
+    if(!String(args[0]).endsWith('/island-visit-loopback'))return Reflect.construct(target,args,newTarget);
+    const attempt=nextFailure;nextFailure='';
+    if(attempt==='throw')throw new Error('Simulated local connection unavailable');
+    if(attempt==='stall')return new class extends EventTarget{
+     readyState=0;
+     close(){this.readyState=3;this.dispatchEvent(new Event('close'));}
+    }();
+    const s=Reflect.construct(target,args,newTarget);created.push(s);return s;
+   }});
+   window.endLocalVisitTransport=()=>created.at(-1)?.close();
+   window.localVisitTransportCount=()=>created.length;
+  });
+  const page=await c.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+  await page.goto(origin+'/island-visit-test?lang='+config.lang,{waitUntil:'domcontentloaded'});
+  const before=await page.evaluate(async({at,who})=>{
+   const e=await import('/src/mini-games/gakuro-island/engine.ts');
+   const f=await import('/src/mini-games/gakuro-island/islandFieldStations.ts');
+   const s=e.createIsland({seed:'ribbon-river',mode:'real',name:'Local island',playerName:who,avatar:'high-school-warrior'},at);
+   const world=f.islandFieldStationWorld(s),board=f.islandFieldStations(world).find(x=>x.id==='board');
+   const atBoard=world.tiles.find(p=>e.canWalk(world,p)&&Math.abs(p.x-board.x)+Math.abs(p.z-board.z)===1);
+   if(!atBoard)throw new Error('synthetic board route unavailable');
+   s.position={x:atBoard.x,z:atBoard.z};
+   localStorage.setItem('gakuro-island-save-v1',e.writeIslandSave(s));
+   localStorage.setItem('learning-rogue:gakuro-island:quality:v2','low');
+   return {inventory:s.inventory,coins:s.coins,position:s.position};
+  },{at,who:config.who});
+  const click=locator=>config.touch?locator.tap():locator.click();
+  const button=(name,root=page)=>root.getByRole('button',{name});
+  await click(page.locator('[data-mini-game-id=GAKURO_ISLAND]'));
+  const picker=page.locator('[data-island-problem-entry]');
+  await click(picker.getByRole('button',{name:config.touch?'Math':'計算',exact:true}));
+  await click(button(config.touch?/Math G1: Addition and Subtraction/:/1(?:けた|ケタ)のたし算/,picker).first());
+  await click(button(config.touch?/Start with These Settings/:/この条件で開始/,picker));
+  await click(button(config.touch?/Continue/:/つづきから/));
+  await click(page.locator('[data-island-learning-board-open]'));
+  await click(page.locator('[data-island-visit-entry]'));
+  const panel=page.locator('[data-island-visit-panel]'),phase=name=>panel.locator('[data-island-visit-phase="'+name+'"]').waitFor();
+  const save=()=>page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1'));
+  return {before:await save(),save,errors,page,panel,phase,click,button};
+ }
+
+
+ const map=q=>q.panel.locator('[data-island-visit-map] svg');
+ const status=(host,pending,approved)=>host.panel.getByRole('status').filter({hasText:'承認待ち：'+pending+'人。承認済み：'+approved+'人。'}).waitFor();
+ const land=async(q,edge)=>{
+  await map(q).waitFor();
+  assert.equal(await map(q).getAttribute('viewBox'),`0 0 ${edge} ${edge}`);
+ };
+ const setupHost=async(scope,id)=>{
+  const h=await session({lang:'ja',who:id,touch:false});
+  const select=h.panel.getByLabel('見学できる範囲'), consent=h.panel.getByRole('checkbox'), open=h.button('招待を開く',h.panel);
+  await select.selectOption('whole'); await consent.check();
+  await select.selectOption(scope);
+  assert(!(await consent.isChecked()) && await open.isDisabled(),'changing map scope needs fresh consent');
+  await consent.check(); await h.click(open);await h.phase('hosting');
+  const code=await h.panel.locator('.island-visit-code').innerText();
+  assert.match(code,/^[A-F0-9]{16}$/);
+  return Object.assign(h,{code});
+ };
+ const client=i=>session({lang:'en',who:'Synthetic visitor '+i,touch:true,viewport:i%2?{width:390,height:844}:{width:568,height:320}});
+ const request=async(q,h)=>{
+  await q.panel.getByLabel('Invitation code').fill(h.code);
+  await q.click(q.button('Request a visit',q.panel));
+ };
+ const approve=async(h,q,seat,edge)=>{
+  assert.equal(await map(q).count(),0,'pending visitor must not see terrain');
+  await h.click(h.button('見学者 '+seat+'を承認',h.panel));
+  await q.phase('viewing');await land(q,edge);
+  const visible=await q.panel.innerText();
+  assert(!visible.includes(h.code)&&!visible.includes('Synthetic'));
+ };
+ const hide=async q=>{assert.equal(await map(q).count(),0);assert.equal(await q.panel.locator('[data-island-visit-guest-walk]').count(),0);};
+ const a=await setupHost('near','Synthetic room A'),b=await setupHost('around','Synthetic room B');
+ assert.notEqual(a.code,b.code);
+ const clients=[];
+ const ga=[],gb=[];
+ // Enter sequentially to make seat selection deterministic, keep all members connected.
+ for(let i=1;i<cap;i++){
+  const q=await client(i);clients.push(q);ga.push(q);
+  await request(q,a);await q.phase('waiting');await status(a,1,i-1);
+  await approve(a,q,i,7);
+  if(i<=3){
+   const r=await client(20+i);clients.push(r);gb.push(r);
+   await request(r,b);await r.phase('waiting');await status(b,1,i-1);
+   await status(a,0,i);await approve(b,r,i,13);
+  }
+ }
+ await status(a,0,cap-1);await status(b,0,3);
+ for(const q of ga)await land(q,7);
+ for(const q of gb)await land(q,13);
+ const extra=await client(40);clients.push(extra);
+ await request(extra,a);await extra.phase('denied');await hide(extra);
+ await status(a,0,cap-1);await status(b,0,3);
+ console.log('CAPACITY,'+cap+',primary approved,'+(cap-1)+',second room participants,4,overflow refused,1');
+ 
+ // Room A fails in place and recovers; room B stays viewable throughout.
+ await a.page.evaluate(()=>window.endLocalVisitTransport());await a.phase('paused');
+ for(const q of ga){await q.phase('paused');await hide(q);}
+ for(const q of gb)await land(q,13);
+ await a.click(a.button('この画面で再接続',a.panel));await a.phase('hosting');
+ for(const q of ga){await q.phase('viewing');await land(q,7);}
+ const reconnecting=ga.slice(0,Math.min(6,ga.length));
+ await Promise.all(reconnecting.map(q=>q.page.evaluate(()=>window.endLocalVisitTransport())));
+ for(const q of reconnecting){await q.phase('paused');await hide(q);}
+ await Promise.all(reconnecting.map(q=>q.click(q.button('Reconnect in this tab',q.panel))));
+ for(const q of reconnecting){await q.phase('viewing');await land(q,7);}
+ await status(a,0,cap-1);for(const q of gb)await land(q,13);
+ 
+ const leaving=ga.at(-1);
+ await leaving.click(leaving.button('Leave visit',leaving.panel));await leaving.phase('idle');await hide(leaving);
+ await status(a,0,cap-2);
+ await extra.click(extra.button('Start over',extra.panel));await extra.phase('idle');
+ await request(extra,a);await extra.phase('waiting');await status(a,1,cap-2);
+ await approve(a,extra,cap,7);
+ await status(a,0,cap-1);await status(b,0,3);
+ 
+ if(cap===12){
+  const walk=extra.panel.locator('[data-island-visit-guest-walk]');
+  await extra.click(extra.panel.locator('[data-island-visit-start-walk]'));await walk.waitFor();
+  await extra.page.screenshot({path:join(output,'island-capacity-room-a-visitor.png'),animations:'disabled'});
+  await gb[0].page.screenshot({path:join(output,'island-capacity-room-b-visitor.png'),animations:'disabled'});
+ }
+ await a.click(a.button('招待を終了',a.panel));await a.phase('idle');
+ for(const q of [...ga.slice(0,-1),extra]){await q.phase('ended');await hide(q);}
+ await status(b,0,3);for(const q of gb)await land(q,13);
+ await b.click(b.button('招待を終了',b.panel));await b.phase('idle');
+ for(const q of gb){await q.phase('ended');await hide(q);}
+ for(const q of [a,b,...clients]){assert.equal(await q.save(),q.before,'ordinary island save must remain byte-identical');assert.deepEqual(q.errors,[]);}
+ const result={capacity:cap,primary:cap,second:4,maxConcurrentApprovedPlayers:cap+4,
+    realChromiumContexts:clients.length+2,overflowDenied:1,guestReconnects:reconnecting.length,hostReconnects:1,
+    sameRoomConsentAndClose:true,roomIsolation:true,exactSaves:true,network:'local HTTP + WS'};
+ await writeFile(join(output,'island-capacity-'+cap+'.json'),JSON.stringify(result,null,2));
+ console.log('PASS '+JSON.stringify(result));
+}finally{
+ for(const c of contexts)await c.close();
+ await browser?.close();await vite?.close();await visit.close();
+}
