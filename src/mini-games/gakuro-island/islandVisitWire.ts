@@ -254,7 +254,7 @@ export function decodeIslandVisitServer(input:unknown):IslandVisitServerMessage|
  case 'cook-board':{
   if(!exact(v,'type','round','attempt','turn','people','phase','role','move')||!roundId(v.round)||!roundId(v.attempt)||!time(v.turn)||v.turn>=COOK_PHASES.length||
      !time(v.people)||v.people>2||v.phase!==COOK_PHASES[v.turn]||(v.role!==null&&v.role!=='prep'&&v.role!=='stove'))return null;
-  const role=v.role,move=isCookMove(v.move)?v.move:null;
+  const role=v.role==='prep'?'prep':v.role==='stove'?'stove':null,move=isCookMove(v.move)?v.move:null;
   if(v.move!==null&&(move===null||v.people!==2||move!==COOK_MOVES[v.turn]||role!==(v.turn===0||v.turn===2?'prep':'stove')))return null;
   return {type:v.type,round:v.round,attempt:v.attempt,turn:v.turn,people:v.people,phase:COOK_PHASES[v.turn],role,move};
  }
