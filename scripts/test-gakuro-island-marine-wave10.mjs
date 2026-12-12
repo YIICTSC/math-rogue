@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
+import {assertSeaGalleryWalk,assertFeaturedSeaStations} from './fixtures/assert-island-sea-gallery.mjs';
 
 const dir='./src/mini-games/gakuro-island/';
-const modules=['engine','seaCatalog','diving','museum','museumLayout','museumSpecimenCards','museumHabitatLayouts','museumHabitatMotion','museumHabitatModels','islandItemModel3d'];
+const modules=['engine','seaCatalog','diving','museum','museumLayout','museumExhibitFloor','museumSpecimenCards','museumHabitatLayouts','museumHabitatMotion','museumHabitatModels','islandItemModel3d'];
 const result=await build({stdin:{contents:"export * from 'three';\n"+modules.map(id=>"export * from '"+dir+id+"';").join('\n'),resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
 const ids=e.SEA_WAVE10_IDS, stations=e.MUSEUM_ROOM_STATIONS.sea;
 assert.equal(e.SEA_IDS.filter(id=>!e.isSeaWave11(id)).length,38);assert.equal(ids.length,8);assert.equal(new Set(ids).size,8);
 assert.deepEqual(stations.flatMap(s=>s.ids).sort(),e.SEA_IDS.slice().sort());
-assert.deepEqual(stations.slice(0,6).map(({id,x,z,span})=>[id,x,z,span]),[
- ['shore',2.05,2.2,.91],['sea-floor',5.95,2.2,.91],['tidal-margins',1.55,4.18,.91],['rocky-reef',6.45,4.18,.91],['inshore-shells',1,5.89,.68],['seabed-forms',7,5.89,.68]]);
+assertFeaturedSeaStations(e,stations,[["shore",0.91,"tide-pools"],["sea-floor",0.91,"seafloor-open-water"],["tidal-margins",0.91,"tide-pools"],["rocky-reef",0.91,"reef-meadow"],["inshore-shells",0.68,"tide-pools"],["seabed-forms",0.68,"reef-meadow"]]);
 assert(stations.slice(0,4).every(s=>s.ids.length===6&&!s.ids.some(e.isSeaWave9)));
 assert(stations.slice(4,6).every(s=>s.ids.length===3&&s.ids.every(e.isSeaWave9)));
 assert(stations.slice(6,8).every(s=>s.ids.length===4&&s.ids.every(e.isSeaWave10)));
@@ -18,21 +18,7 @@ for(const [i,a] of stations.entries())for(const b of stations.slice(i+1)){
  assert(Math.abs(a.x-b.x)>=1.49||Math.abs(a.z-b.z)>=.72,'actual cabinet boxes remain disjoint');
 }
 const directions=[[1,0],[-1,0],[0,1],[0,-1]], xy=p=>[p.x,p.z], key=p=>xy(p).join(',');
-const queue=[e.MUSEUM_ENTRY],seen=new Set([key(e.MUSEUM_ENTRY)]);
-for(const p of queue)for(const [dx,dz] of directions){
- const n=e.museumStep(p,dx,dz,stations),id=xy(n).map(v=>v.toFixed(3)).join(',');
- if(!seen.has(id)){seen.add(id);queue.push(n);}
-}
-for(const station of stations)assert(queue.some(p=>{
- const distance=e.museumDistance(p,station);
- return distance<=1.64&&stations.every(other=>other===station||e.museumDistance(p,other)>distance+.02);
-}),'Player can make '+station.id+' the nearest inspectable exhibit with all tanks donated');
-for(const [side,back] of [[-1,'shore'],[1,'sea-floor']]){
- let p=e.museumStep(e.MUSEUM_ENTRY,side,0,stations);
- assert(Math.abs(p.x-4-side)<1e-8&&Math.abs(p.z-6)<1e-8);
- for(let i=0;i<3;i++)p=e.museumStep(p,0,-1,stations);
- assert(e.museumDistance(p,stations.find(x=>x.id===back))<=1.64,'prior x3/x5 aisle preserved');
-}
+assertSeaGalleryWalk(e,stations);
 
 const expected={
  islandCowrie:warm=>warm,islandPeanutWorm:(warm,day)=>!warm&&!day,islandSlipperLobster:(warm,day)=>warm&&!day,
