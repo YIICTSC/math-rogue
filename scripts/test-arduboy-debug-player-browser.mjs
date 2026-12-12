@@ -16,8 +16,9 @@ const display=page=>page.locator('.arduboy-display iframe');
 const state=(page,status)=>page.locator('[data-arduboy-state="'+status+'"]');
 const menu=page=>page.getByRole('button',{name:/^(ミニゲーム|Mini-games)$/}).first();
 async function open(viewport,hasTouch=false){
- const context=await browser.newContext({viewport,hasTouch,locale:'en-US',serviceWorkers:'block'});
+ const context=await browser.newContext({viewport,hasTouch,locale:'en-US'});
  await context.addInitScript(()=>{
+  if(window!==window.top)return;
   localStorage.setItem('pixel_spire_language_mode_v1','ENGLISH');
   localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
  });
@@ -99,6 +100,8 @@ try{
   throw error;
  }
  assert.equal(await display(p).getAttribute('sandbox'),'allow-scripts');
+ const safe=p.frames().find(f=>f.parentFrame()&&f.url()==='about:srcdoc');assert(safe);
+ assert(await safe.evaluate(()=>{try{void localStorage;return false;}catch{return true;}}),'Opaque frame cannot access application storage');
  await p.waitForTimeout(900);
  await actualFrame(p,'arduboy-desktop-fx-lcd.png');
  await p.screenshot({path:join(output,'arduboy-desktop-fx.png')});
@@ -108,6 +111,7 @@ try{
  await p.keyboard.down('a');await p.waitForTimeout(350);await p.keyboard.up('a');
  await p.waitForTimeout(350);
  await actualFrame(p,'arduboy-desktop-fx-after-a.png');
+ await p.locator('.arduboy-console').screenshot({path:join(output,'arduboy-simulator-desktop-game-device.png')});
  assert(desktop.requests.some(u=>/\.hex$/i.test(u))&&desktop.requests.some(u=>/-data\.bin$/i.test(u))&&desktop.requests.some(u=>/-save\.bin$/i.test(u)));
  const [download]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Save .bin'}).click()]);
  const downloadPath=await download.path();

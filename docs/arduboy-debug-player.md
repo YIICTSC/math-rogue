@@ -15,8 +15,10 @@ existing debug-mode flag.
   program .hex plus its matching optional FX .bin (and optional -save.bin).
   An FX-data-only BIN is not a standalone game. In the flashcart menu, Right
   selects the category, Down selects a title, and A starts it.
-* Arrow keys and A/Z, B/X/S are keyboard controls; the same buttons are
-  available as touch controls. The engine does not use an Arduboy hardware
+* Arrow keys and A/Z, B/X/S are keyboard controls. On touch devices the
+  official Ardens controls are shown underneath the LCD inside the original
+  学ロ POCKET enclosure. For the flashcart menu, hold a direction or A
+  briefly if a quick tap does not register. The engine does not use an Arduboy hardware
   port, and does not write a cartridge or the user's device.
 * The application does not include game ROMs, games' FX binary data, or a
   persistent emulator save. Selecting a local file transfers it to the
