@@ -1,0 +1,51 @@
+name: Isolated first-title routing checks
+on:
+  push:
+    branches: [codex/island-first-title-regressions]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [mini-game-launcher, recent-mini-game, gakuro-island-unit-progress]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Test anonymous local browser entry
+        shell: bash
+        env:
+          SUITE: ${{ matrix.script }}
+        run: |
+          VITE_ENABLE_DEBUG_FEATURES=true pnpm exec vite --host 127.0.0.1 --port 4197 --strictPort > /tmp/first-title-vite.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for n in {1..40}; do
+            if curl -fsS http://127.0.0.1:4197/ >/dev/null; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then cat /tmp/first-title-vite.log; exit 1; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4197/ >/dev/null
+          QA_OUTPUT=/tmp/first-title-check APP_URL=http://127.0.0.1:4197/ node "scripts/test-${SUITE}-browser.mjs"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: evidence-${{ matrix.script }}
+          path: |
+            /tmp/first-title-check
+            /tmp/first-title-vite.log
+          if-no-files-found: ignore
+          retention-days: 3
