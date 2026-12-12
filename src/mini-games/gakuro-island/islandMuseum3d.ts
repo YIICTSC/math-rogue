@@ -47,7 +47,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
    fitHeight=Math.max(fitHeight,Math.abs(corner.y));
  }
  const light=new T.DirectionalLight('#fff1df',2.2);light.position.set(-4,9,8);room.add(light,new T.HemisphereLight('#fffcf0','#8ba9a1',2));
- const textures=new Set<T.Texture>(),geos=new Set<T.BufferGeometry>(),mats=new Map<string,T.MeshStandardMaterial>();
+ const signMaterials=new Set<T.MeshBasicMaterial>(),textures=new Set<T.Texture>(),geos=new Set<T.BufferGeometry>(),mats=new Map<string,T.MeshStandardMaterial>();
  const aquariumSpecimenBatch=kind==='fish';
  const seaSpecimenBatch=kind==='sea';
  const specimenBatchMaterial=(kind==='insect'||aquariumSpecimenBatch||seaSpecimenBatch)?new T.MeshStandardMaterial({color:'#ffffff',roughness:.88,vertexColors:true}):null;
@@ -75,7 +75,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
    ctx.font='bold 48px system-ui, sans-serif';ctx.fillText(zone.label[lang],256,64,470);
    const label=new T.CanvasTexture(sign);label.colorSpace=T.SRGBColorSpace;textures.add(label);
    const geo=new T.PlaneGeometry(Math.min(4.18,zone.width-.26),.78);geos.add(geo);
-   const mat=new T.MeshBasicMaterial({map:label});mats.set('zone-sign:'+zone.id,mat);
+   const mat=new T.MeshBasicMaterial({map:label});signMaterials.add(mat);
    const plate=new T.Mesh(geo,mat);plate.rotation.x=-Math.PI/2;
    plate.position.set(zone.x+zone.width/2,.040,zone.z+.43);room.add(plate);
   }
@@ -362,7 +362,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  return ()=>{
   ended=true;reduced.removeEventListener('change',changeMotion);hero.dispose();delete host.dataset.islandRoomAvatarStyle;delete host.dataset.islandRoomAvatar;seaRequests.abort();cancelAnimationFrame(frame);observer?.disconnect();
   for(const model of loaded)disposeFossilModel(model);
-  for(const t of textures)t.dispose();for(const g of geos)g.dispose();for(const m of mats.values())m.dispose();specimenBatchMaterial?.dispose();
+  for(const t of textures)t.dispose();for(const m of signMaterials)m.dispose();for(const g of geos)g.dispose();for(const m of mats.values())m.dispose();specimenBatchMaterial?.dispose();
   delete host.dataset.museumCameraSpan;delete host.dataset.museumFocus;delete host.dataset.museumLiveCases;delete host.dataset.museumMotionState;delete host.dataset.museumHabitatMotion;delete host.dataset.islandMuseumModels;delete host.dataset.islandSeaSpecimenModels;delete host.dataset.museumFixtures;room.clear();renderer.renderLists.dispose();
  };
 }
