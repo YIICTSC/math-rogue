@@ -28,12 +28,16 @@ async function open(viewport,hasTouch=false){
   if(u.origin===new URL(origin).origin||u.protocol==='blob:'||u.protocol==='data:')return r.continue();
   if(u.origin==='https://raw.githubusercontent.com'&&u.pathname.startsWith('/tiberiusbrown/Ardens/8c9613852ce503f6ddcc181a3c9f777faf275268/'))return r.continue();
   if(u.origin==='https://www.bloggingadeadhorse.com'&&u.pathname.startsWith('/cart/')&&/\.(hex|bin)$/i.test(u.pathname))return r.continue();
+  if(u.origin==='https://www.bloggingadeadhorse.com'&&u.pathname.startsWith('/cart/')&&/\.png$/i.test(u.pathname)){
+   if(u.pathname.endsWith('/PrinceOfArabiaFX.png'))return r.continue();
+   return r.fulfill({status:404,headers:{'access-control-allow-origin':'*'}});
+  }
   return r.abort();
  });
  const page=await context.newPage();
  page.setDefaultTimeout(30000);
  page.on('request',r=>requests.push(r.url()));
- page.on('requestfailed',r=>{if(/ardens|bloggingadeadhorse/i.test(r.url()))failures.push([r.url(),r.failure()?.errorText]);});
+ page.on('requestfailed',r=>{if(/ardens|bloggingadeadhorse.*\.(hex|bin)$/i.test(r.url()))failures.push([r.url(),r.failure()?.errorText]);});
  page.on('console',m=>{if(m.type()==='error'&&/content security policy|wasm|webassembly|access-control|ardens/i.test(m.text()))errors.push(m.text());});
  page.on('pageerror',e=>errors.push(e.message));
  return {context,page,requests,failures};
@@ -90,6 +94,9 @@ async function fitGeometry(page, label, {touch=false, active=false}={}){
   assert(within(frame),label+' contains the entire real iframe');
   assert(Math.abs(frame.width-frame.height*2)<=1&&frame.width>=180,label+' contains the actual 2:1 LCD');
   assert(bounds.controls.length===6&&bounds.controls.every(r=>within(r)&&r.width>=44&&r.height>=44),label+' contains all six usable hitboxes');
+  assert(body.width>=v.width-40&&body.height>=v.height-90,label+' fills nearly the entire safe viewport');
+  const visual=await page.locator('.arduboy-app').evaluate(root=>[...root.querySelectorAll('.arduboy-control')].map(button=>[button.textContent.trim(),button.getAttribute('aria-label')]));
+  assert(visual.every(([text,label])=>!text&&label),'All six controls have accessibility labels without lettering');
  }
 }
 try{
@@ -105,14 +112,46 @@ try{
  const p=desktop.page;
  await showMenu(p,debug.href);await entry(p).click();
  await p.locator('[data-arduboy-simulator]').waitFor();
- assert.equal(await p.locator('[data-arduboy-game]').count(),116);
+ assert.equal(await p.locator('[data-arduboy-game]').count(),534);
  assert.match(await p.locator('[data-arduboy-game]').first().innerText(),/Hopper/);
- assert(!desktop.requests.some(u=>/ArdensPlayer|bloggingadeadhorse/.test(u)));
+ assert(!desktop.requests.some(u=>/ArdensPlayer|bloggingadeadhorse.*\.(hex|bin)$/i.test(u)));
  await p.locator('[data-arduboy-input]').setInputFiles({name:'data.bin',mimeType:'application/octet-stream',buffer:Buffer.from([1,2,3,4])});
  await p.getByRole('status').filter({hasText:/FX data only/}).waitFor();
  assert.equal(await display(p).count(),0);
  cases.push('data-only BIN relays no file or runtime request');
+ assert.equal(await p.locator('[data-arduboy-category]').count(),20);
+ assert.equal(await p.locator('[data-arduboy-category-select] option').count(),21);
+ await p.getByRole('button',{name:'Last games',exact:true}).click();
+ const end=p.locator('[data-arduboy-game]').last();
+ assert.match(await end.innerText(),/FractalBernsly/);
+ const visible=loc=>loc.evaluate(el=>{
+  const box=el.getBoundingClientRect(), pane=el.closest('.arduboy-catalog-scroll').getBoundingClientRect();
+  return box.y>=pane.y-1&&box.bottom<=pane.bottom+1&&document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)?.closest('button')===el;
+ });
+ assert(await visible(end),'Last catalog card is fully visible and interactive');
+ await p.getByRole('button',{name:'First games',exact:true}).click();
+ assert(await visible(p.locator('[data-arduboy-game]').first()),'First catalog card is visible again');
+ await p.locator('[data-arduboy-category-select]').selectOption('19');
+ assert.equal(await p.locator('[data-arduboy-game]').count(),2);
+ await p.locator('[data-arduboy-game]').filter({hasText:'FractalBernsly'}).click();
+ await p.getByRole('button',{name:'▶ Play',exact:true}).click();
+ await state(p,'playing').waitFor({timeout:45000});
+ await p.waitForTimeout(550);
+ await actualFrame(p,'arduboy-last-category-science-lcd.png');
+ assert(desktop.requests.some(u=>u.endsWith('/Application/FractalBernsly_v2.ino.hex')));
+ await p.locator('[data-arduboy-category-select]').selectOption('');
+ await p.locator('[data-arduboy-game]').filter({hasText:'Hopper'}).first().click();
+ await p.getByRole('button',{name:'▶ Play',exact:true}).click();
+ await state(p,'playing').waitFor({timeout:45000});
+ await p.waitForTimeout(550);
+ await actualFrame(p,'arduboy-always-first-hopper-lcd.png');
+ assert(desktop.requests.some(u=>u.endsWith('/Action/hopper.hex')));
+ cases.push('complete 534-card catalog across 20 source sections; upper/lower real hit targets, ordinary first and last science ROMs');
  await p.getByRole('searchbox').fill('Prince of Arabia');
+ const princeThumb=p.locator('[data-arduboy-thumb="Action/PrinceOfArabiaFX.hex"] img');
+ await princeThumb.waitFor({timeout:12000});
+ await p.waitForFunction(()=>document.querySelector('[data-arduboy-thumb="Action/PrinceOfArabiaFX.hex"] img')?.naturalWidth>0);
+ await p.locator('#arduboy-catalog').screenshot({path:join(output,'arduboy-real-catalog-prince.png')});
  await p.locator('[data-arduboy-game]').filter({hasText:'Prince of Arabia'}).first().click();
  await p.getByRole('button',{name:'▶ Play',exact:true}).click();
  try{await state(p,'playing').waitFor({timeout:45000});}catch(error){
@@ -134,6 +173,8 @@ try{
  await actualFrame(p,'arduboy-desktop-fx-after-a.png');
  await p.locator('.arduboy-console').screenshot({path:join(output,'arduboy-simulator-desktop-game-device.png')});
  assert(desktop.requests.some(u=>/\.hex$/i.test(u))&&desktop.requests.some(u=>/-data\.bin$/i.test(u))&&desktop.requests.some(u=>/-save\.bin$/i.test(u)));
+ await p.locator('.arduboy-tools-toggle').click();
+ assert(await p.getByRole('button',{name:'Reset',exact:true}).isVisible());
  const [download]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Save .bin'}).click()]);
  const downloadPath=await download.path();
  assert(download.suggestedFilename().endsWith('.bin')&&downloadPath);
@@ -145,6 +186,29 @@ try{
 
  const mobile=await open({width:390,height:844},true), m=mobile.page;
  await showMenu(m,debug.href);await entry(m).tap();
+ for(const [width,height] of [[390,844],[568,320],[320,568]]){
+  await m.setViewportSize({width,height});
+  await m.locator('.arduboy-catalog-toggle').tap();
+  const navLast=m.getByRole('button',{name:'Last games',exact:true});
+  await navLast.tap();
+  const tail=m.locator('[data-arduboy-game]').last();
+  assert(await visible(tail),width+'x'+height+' touch can tap the final game');
+  await m.locator('[data-arduboy-category-select]').selectOption('20');
+  assert.equal(await m.locator('[data-arduboy-game]').count(),29);
+  await m.getByRole('searchbox').fill('Prince of Arabia');
+  assert.equal(await m.locator('[data-arduboy-game]').count(),1);
+  await m.locator('[data-arduboy-game]').tap();
+  assert(!await m.locator('.arduboy-library').isVisible());
+  await m.locator('.arduboy-catalog-toggle').tap();
+  assert.equal(await m.getByRole('searchbox').inputValue(),'Prince of Arabia');
+  assert.equal(await m.locator('[data-arduboy-category-select]').inputValue(),'20');
+  assert.equal(await m.locator('[data-arduboy-game]').getAttribute('aria-pressed'),'true');
+  if(width===390||width===568)await m.locator('#arduboy-catalog').screenshot({path:join(output,'arduboy-catalog-mobile-'+width+'x'+height+'.png')});
+  await m.getByRole('searchbox').clear();
+  await m.locator('[data-arduboy-category-select]').selectOption('');
+  await m.locator('.arduboy-catalog-toggle').tap();
+ }
+ await m.setViewportSize({width:390,height:844});
  await m.locator('.arduboy-catalog-toggle').tap();
  await m.getByRole('searchbox').fill('Prince of Arabia');
  await m.locator('[data-arduboy-game]').filter({hasText:'Prince of Arabia'}).first().tap();
@@ -208,6 +272,20 @@ try{
  assert.equal(m.frames().find(item=>item.parentFrame()&&item.url()==='about:srcdoc'),actualChild,'Same emulator and ROM through rotations');
  assert(await actualChild.evaluate(()=>typeof window.Module?._malloc==='function'));
  for(const code of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyA','KeyB'])await touchKey(code,{held:55,drag:code==='ArrowLeft'});
+ const landscapeBack=m.getByRole('button',{name:'← Mini-games'});
+ assert(await landscapeBack.isVisible());
+ await m.locator('.arduboy-catalog-toggle').tap();
+ const landscapeLibrary=m.locator('.arduboy-library');
+ await landscapeLibrary.waitFor();
+ const lib=await landscapeLibrary.boundingBox();assert(lib&&lib.x>=0&&lib.y>=0&&lib.x+lib.width<=568&&lib.y+lib.height<=320);
+ await m.locator('.arduboy-catalog-toggle').tap();
+ await landscapeLibrary.waitFor({state:'hidden'});
+ await m.locator('.arduboy-tools-toggle').tap();
+ const reset=m.getByRole('button',{name:'Reset',exact:true});
+ const resetBox=await reset.boundingBox();assert(resetBox&&resetBox.y>=0&&resetBox.y+resetBox.height<=320,'Reset is reachable in short landscape');
+ await m.locator('.arduboy-tools-toggle').tap();
+ assert.equal(m.frames().find(item=>item.parentFrame()&&item.url()==='about:srcdoc'),actualChild,'Landscape toolbox and catalog preserve current ROM');
+ await m.screenshot({path:join(output,'arduboy-full-frame-short-landscape.png')});
  const late=await image('arduboy-landscape-game-after-input.png');
  assert(late.length>200,'The game continues painting after landscape input');
  await touchKey('KeyB',{held:45,beforeEnd:async()=>m.setViewportSize({width:390,height:844})});
@@ -219,12 +297,20 @@ try{
  await image('arduboy-portrait-again-after-input.png');
  await m.screenshot({path:join(output,'arduboy-orientation-390x844-playing.png')});
  cases.push('real cart Right/Down/A; left / middle / right landscape controls; portrait-landscape-portrait without iframe reload or held keys');
- assert(!mobile.requests.some(u=>/bloggingadeadhorse/.test(u)),'local cart was not uploaded or fetched from the catalog');
+ assert(!mobile.requests.some(u=>/bloggingadeadhorse.*\.(hex|bin)$/i.test(u)),'local cart was not uploaded or fetched from the catalog');
  cases.push('downloaded BIN opens locally and renders in mobile with touch controls');
 
  assert.deepEqual([...desktop.failures,...mobile.failures],[]);
  assert.deepEqual(errors,[]);
  assert.equal(await m.locator('main[data-arduboy-simulator]').evaluate(el=>el.scrollWidth>el.clientWidth),false);
+ await m.locator('.arduboy-catalog-toggle').tap();
+ await m.locator('.arduboy-library').waitFor();
+ await m.locator('.arduboy-catalog-toggle').tap();
+ assert(!await m.locator('.arduboy-library').isVisible());
+ await m.locator('.arduboy-tools-toggle').tap();
+ assert(await m.getByRole('button',{name:'Reset',exact:true}).isVisible());
+ await m.locator('.arduboy-tools-toggle').tap();
+ assert.equal(m.frames().find(item=>item.parentFrame()&&item.url()==='about:srcdoc'),actualChild,'Leaving case focus for tools does not reload the game');
  await m.getByRole('button',{name:'← Mini-games'}).click();
  await m.locator('.mini-game-select-grid').waitFor();
  assert.equal(await display(m).count(),0);
