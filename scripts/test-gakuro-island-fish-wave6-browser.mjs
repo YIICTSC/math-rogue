@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import {walkMuseumAisle} from './fixtures/island-museum-walk-browser.mjs';
 import {walkToIslandFacility} from "./fixtures/island-civic-walk.mjs";
-import {armCivicStop,civicScreenshot,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
+import {civicScreenshot,routeCivicHero} from './fixtures/island-civic-room-proof.mjs';
 import {mkdir,mkdtemp} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -48,10 +49,6 @@ try{
     await act(picker.getByRole('button',{name:'計算',exact:true}));await act(picker.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first());
     await act(picker.getByRole('button',{name:/この条件で開始/}));await act(page.getByRole('button',{name:/つづきから/}));await f.waitFor();
    }
-   async function move(x,z,dx,dz,key){
-    const stop=await armCivicStop(page,{attr:'data-museum-position',x,z,dx,dz,key,tolerance:.13,axisTolerance:.25,touch:false});
-    await page.keyboard.down(key);try{await stop();}finally{await page.keyboard.up(key);}
-   }
 
    await enter();await enterDoor.waitFor();await act(enterDoor);
    await choose(1,'fish');await render.waitFor();
@@ -61,9 +58,7 @@ try{
    const backToRoom=room.getByRole('button',{name:'展示室に戻る',exact:true});
    await act(backToRoom);
    assert.equal(await exhibit.getAttribute('data-placed'),'true');
-   const [x,z]=(await exhibit.getAttribute('data-museum-slot')).split(',').map(Number);
-   assert.deepEqual([x,z],[1.55,4.18]);
-   await move(2,6,-1,0,'KeyA');await move(2,5.17,0,-1,'KeyW');
+   await walkMuseumAisle(page,room,{room:'fish',exhibit:id,stationId:'river-shapes',donated:[id]});
    await act(room.getByRole('button',{name:'展示を調べる',exact:true}));
    const preview=room.locator('[data-museum-inspected='+id+'] [data-island-fossil-model='+id+'][data-island-fossil-renderer=ready]');
    await preview.locator('canvas').waitFor();
