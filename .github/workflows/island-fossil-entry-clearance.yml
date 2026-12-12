@@ -38,7 +38,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - if: ${{ matrix.check == 'desktop' }}
-        run: pnpm run typecheck
+        run: |
+          pnpm run typecheck
+          for n in 9 10 11 12; do node "scripts/test-gakuro-island-fossils-wave$n.mjs"; done
       - run: |
           test -s public/models/protagonists/magic-minato.glb
           export ISLAND_HERO_ASSETS="$PWD/public/models/protagonists"

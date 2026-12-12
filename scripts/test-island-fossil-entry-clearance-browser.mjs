@@ -113,6 +113,27 @@ try{
   await withMovement(dx,dz,async()=>{assert(await page.evaluate(()=>window.fossilMovement),'could not walk towards '+JSON.stringify({init,dx,dz,target}));});
   console.log('WALK',stage,dx,dz,await coords());
  };
+ const steer=async(target)=>{
+  const init=await coords(),d=[target[0]-init[0],target[1]-init[1]],dist=Math.hypot(...d);
+  if(dist<.08)return;
+  await pad.scrollIntoViewIfNeeded();const b=await pad.boundingBox();assert(b);
+  const x=b.x+b.width/2,y=b.y+b.height/2, gain=Math.min(b.width,b.height)*.31*.56/dist;
+  const moved=()=>page.waitForFunction(target=>{
+   const raw=document.querySelector('[data-museum-position]')?.getAttribute('data-museum-position');
+   const p=raw?.split(',').map(Number);
+   return p&&Math.hypot(p[0]-target[0],p[1]-target[1])<.085;
+  },target,{timeout:16000});
+  if(c){
+   await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
+   try{await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+d[0]*gain,y:y+d[1]*gain,id:1}]});await moved();}
+   finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+  }else{
+   await page.mouse.move(x,y);await page.mouse.down();
+   try{await page.mouse.move(x+d[0]*gain,y+d[1]*gain);await moved();}
+   finally{await page.mouse.up();}
+  }
+  console.log('STEER',target,await coords());
+ };
  try{
   await go(1,0,0,4.10);
   const lateral=await coords();assert(lateral[0]>=4.08&&lateral[0]<4.21,'just right of center: '+lateral);
@@ -128,10 +149,7 @@ try{
    await go(0,-1,1,4.93);
    const clear=await coords();assert(clear[1]<=4.95,'real input reaches unblocked gallery: '+clear);
    await take('clear');
-   await go(-1,-1,0,2.93);
-   await go(-1,0,0,1.94);
-   await go(0,-1,1,3.25);
-   await go(-1,-1,0,1.46);
+   for(const point of [[1.90,3.70],[1.65,3.30],[1.50,2.82]])await steer(point);
    const inspect=hall.locator('.island-museum-direction .island-primary');
    await a(inspect);
    await hall.and(page.locator('[data-museum-mode=inspect]')).waitFor();
@@ -141,10 +159,7 @@ try{
    await a(choices.last());await take('relocated-shelf');
    await a(hall.getByRole('button',{name:'展示室に戻る',exact:true}));
    await hall.and(page.locator('[data-museum-mode=walk]')).waitFor();
-   await go(1,1,0,1.94);
-   await go(0,1,1,3.72);
-   await go(1,0,0,2.93);
-   await go(1,1,0,4.12);
+   for(const point of [[1.65,3.30],[1.90,3.70],[4.12,4.93]])await steer(point);
    await withMovement(0,1,()=>hall.waitFor({state:'detached'}));
    await page.locator('[data-island-phase=field]').waitFor();
    await take('returned');
