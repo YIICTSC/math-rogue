@@ -2,7 +2,7 @@ name: Island expanded four-zone fossil gallery
 on:
   push:
     branches: [codex/island-museum-expanded-aisles]
-    paths: ['.github/workflows/island-museum-expanded-aisles.yml','scripts/test-island-museum-expanded-aisles-browser.mjs','src/mini-games/gakuro-island/museumLayout.ts']
+    paths: ['.github/workflows/island-museum-expanded-aisles.yml','scripts/test-island-museum-expanded-aisles-browser.mjs','src/mini-games/gakuro-island/museumLayout.ts','src/mini-games/gakuro-island/islandMuseum3d.ts','src/mini-games/gakuro-island/museumExhibitFloor.ts']
 permissions:
   contents: read
 jobs:
@@ -40,6 +40,7 @@ jobs:
       - if: ${{ matrix.check == 'desktop' }}
         run: |
           pnpm run typecheck
+          for n in 4 6 7 9 10 11 12 13 14 15 16; do node "scripts/test-gakuro-island-fossils-wave$n.mjs"; done
       - run: |
           test -s public/models/protagonists/magic-minato.glb
           export ISLAND_HERO_ASSETS="$PWD/public/models/protagonists"

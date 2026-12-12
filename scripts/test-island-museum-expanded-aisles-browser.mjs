@@ -71,11 +71,12 @@ try{
  const picker=page.locator('[data-island-problem-entry]'),named=(host,name)=>host.getByRole('button',{name,exact:typeof name==='string'});
  await a(named(picker,'計算'));await a(named(picker,/1(?:けた|ケタ)のたし算/).first());await a(named(picker,/この条件で開始/));await a(named(page,/つづきから/));
  await a(page.locator('[data-island-facility-entry=facility-museum]'));
- const hall=page.locator('[data-island-museum]'),gallery=hall.locator('[data-museum-renderer='+ (fallback?'2d':'webgl')+']');
+ const hall=page.locator('[data-island-museum]'),gallery=hall.locator('[data-museum-renderer="'+ (fallback?'2d':'webgl')+'"]');
  const coords=async()=>(await hall.getAttribute('data-museum-position')).split(',').map(Number);
 
  await hall.and(page.locator('[data-museum-room=fossil]')).waitFor();
  await gallery.waitFor();
+ if(!fallback){await gallery.and(hall.locator('[data-museum-camera-span]')).waitFor();const span=Number(await gallery.getAttribute('data-museum-camera-span'));assert(span>=5&&span<=24,'world-space whole-room camera span: '+span);}
  if(!fallback&&process.env.ISLAND_HERO_ASSETS)await gallery.and(hall.locator('[data-island-room-avatar-style=model][data-island-room-avatar='+hero+']')).waitFor();
  await hall.locator('.island-museum-room').scrollIntoViewIfNeeded();
  const canvas=await gallery.boundingBox();
