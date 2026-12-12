@@ -197,6 +197,11 @@ try{
    await m.screenshot({path:join(output,'arduboy-catalog-last-failure-'+width+'x'+height+'.png')});
   }
   assert(await visible(tail),width+'x'+height+' touch can tap the final game');
+  await tail.tap();
+  assert(!await m.locator('.arduboy-library').isVisible());
+  await m.locator('.arduboy-catalog-toggle').tap();
+  assert.equal(await tail.getAttribute('aria-pressed'),'true');
+  assert(await visible(tail),width+'x'+height+' preserves the scroll position of the selected final card');
   await m.locator('[data-arduboy-category-select]').selectOption('20');
   assert.equal(await m.locator('[data-arduboy-game]').count(),29);
   await m.getByRole('searchbox').fill('Prince of Arabia');
