@@ -114,7 +114,8 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
       if(bubble){
         // Same tile-to-pixel projection as the player portrait/hat/canopy below.
         const swimming=Boolean(oceanDive?.submerged);
-        const lift=swimming ? .36 : wearableDesigns?.umbrellaOpen ? 1.01 : state.salonStyle?.look ? .86 : portrait?.naturalHeight ? .59 : .36;
+        const portraitLift=portrait?.naturalHeight ? 1.18+.5-.59 : .36;
+        const lift=swimming ? .36 : Math.max(portraitLift,wearableDesigns?.umbrellaOpen ? 1.01 : 0,state.salonStyle?.look ? .86 : 0);
         const headX=x+(state.position.x+.5)*unit;
         const headY=z+(state.position.z+.5-lift)*unit;
         bubble.style.transform='translate3d('+headX.toFixed(1)+'px,'+Math.max(14,headY-6).toFixed(1)+'px,0)';

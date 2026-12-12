@@ -84,7 +84,7 @@ try{
    const scene=el.closest('.gi-scene'),canvas=scene.querySelector('.gi-scene-canvas');
    const root=scene.getBoundingClientRect(),anchor=el.parentElement.getBoundingClientRect(),bubble=el.getBoundingClientRect();
    const scale=canvas?Math.max(10,Math.min(canvas.clientWidth/13,canvas.clientHeight/12)):0;
-   return {width:root.width,height:root.height,scale,x:anchor.left-root.left,y:anchor.top-root.top,head:root.height/2-.59*scale,
+   return {width:root.width,height:root.height,scale,x:anchor.left-root.left,y:anchor.top-root.top,head:root.height/2-(1.18+.5-.59)*scale,
     visible:getComputedStyle(el.parentElement).visibility==='visible',bubble:{top:bubble.top,bottom:bubble.bottom}};
   });
   if(!twoD){const data=await read();assert(data.visible);console.log('WebGL reward',mode,data);return;}
@@ -98,6 +98,7 @@ try{
   }else{
    assert(Math.abs(wide.y-(wide.head-6))<1.5,'Desktop callout tip is positioned 6px above the rendered protagonist');
    await p.screenshot({path:join(output,'reward-fixed-desktop.png')});
+   await p.bringToFront();
    await p.setViewportSize({width:844,height:390});
    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const mobile=await read();
