@@ -24,8 +24,10 @@ function projectUrl(value:string,host:string):string|undefined{
  }catch{return undefined;}
 }
 
-// Complete Cart Builder snapshot: cartridge columns 1–19 and the additional
-// BigFX shelf (source category "Spare"). Category titles and boot images are not games.
+// Curated Cart Builder snapshot: cartridge columns 1–19 and the additional
+// BigFX shelf (source category "Spare"). The nine excluded HEX paths are documented
+// in docs/arduboy-debug-catalog.md and covered by the catalog regression check.
+// Category titles and boot images are not games.
 export const ARDUBOY_CATEGORIES:readonly Readonly<{id:string;name:string;ja:string}>[]=Object.freeze([
  {"id":"1","name":"Action","ja":"アクション"},
  {"id":"20","name":"BigFX additions","ja":"BigFX 追加作品"},
@@ -140,7 +142,6 @@ const INDEX:readonly (readonly [string,string,string,string,string,string,string
  ["20","Prince of Arabia","Press Play On Tape","Action/PrinceOfArabiaFX.hex","Action/PrinceOfArabiaFX-data.bin","Action/PrinceOfArabiaFX-save.bin","Action/PrinceOfArabiaFX.png","https://github.com/Press-Play-On-Tape/PrinceOfArabia","https://community.arduboy.com/t/prince-of-arabia-fx/10926"],
  ["20","Dazzle Dash","brow1067","Action/DazzleDash.hex","Action/DazzleDash-data.bin","Action/DazzleDash-save.bin","Action/DazzleDash.png","https://github.com/tiberiusbrown/abc/tree/master/examples/platformer","https://community.arduboy.com/t/dazzle-dash-cute-speedrunning-platformer/11772/1"],
  ["20","Wolfenduino 3D FX","jhhoward","Action/Wolfenduino.hex","Action/Wolfenduino.bin","Action/Wolfenduino-save.bin","Action/Wolfenduino.png","https://github.com/jhhoward/WolfenduinoFX","https://community.arduboy.com/t/wolfenduino-3d-fx/11597"],
- ["20","Dark and Under II","Garage Collective","RPG/DarkAndUnderII.hex","RPG/DarkAndUnderII-data.bin","RPG/DarkAndUnderII-save.bin","category-screens/ppot/DarkAndUnderII.png","","http://bloggingadeadhorse.com/ppot/arduboy_darkund2.php"],
  ["20","Chakana Challenge","Press Play on Tape","Action/ChakanaChallenge.hex","Action/ChakanaChallenge-data.bin","Action/ChakanaChallenge-save.bin","Action/ChakanaChallenge.png","https://github.com/Press-Play-On-Tape/ChakanaChallenge","https://community.arduboy.com/t/wip-chakana-challenge/12291"],
  ["20","Small Theft Auto","JoelCoster","Racing/SmallTheftAuto.hex","Racing/SmallTheftAuto-data.bin","Racing/SmallTheftAuto-save.bin","Racing/SmallTheftAuto.png","https://github.com/JoelCoster/SmallTheftAuto","https://community.arduboy.com/t/small-theft-auto-demo-of-a-gta-like-game-on-arduboy-fx/13728"],
  ["20","ExolonFX","marggines","Arcade/ExolonFX.hex","Arcade/ExolonFX.bin","","Arcade/ExolonFX.png","https://github.com/marggines/ExolonFX","https://community.arduboy.com/t/exolonfx-shooter-platform-game/11308"],
@@ -160,7 +161,6 @@ const INDEX:readonly (readonly [string,string,string,string,string,string,string
  ["20","LaserTank","brow1067","Action/LaserTank-FX.hex","Action/LaserTank-data.bin","Action/LaserTank-save.bin","Action/LaserTank.png","https://github.com/tiberiusbrown/arduboy_lasertank","https://community.arduboy.com/t/lasertank-arduboy-fx-port/12802"],
  ["20","Buck Off","jaychugstein","Action/BuckOff.hex","Action/BuckOff-fxdata.bin","","Action/BuckOff.png","https://github.com/jaychugstein/Buck-Off/releases/latest","https://community.arduboy.com/t/buck-off/13921"],
  ["20","Bytes and Knights","Crait","Action/BytesAndKnights.hex","Action/BytesAndKnights.bin","","Action/BytesAndKnights.png","","http://www.crait.net/"],
- ["20","Ether Echoes","tonym128","Action/Ether_EchoesFX.hex","Action/Ether_EchoesFX-data.bin","","Action/Ether_EchoesFX.png","https://github.com/tonym128/EtherEchos","https://community.arduboy.com/t/ether-echos-2d-fighting-game-fx/13442/1"],
  ["20","Aus500","Press Play on Tape","Puzzle/Aus500.hex","Puzzle/Aus500-data.bin","Puzzle/Aus500-save.bin","Puzzle/Aus500.png","https://github.com/Press-Play-On-Tape/Aus500","https://community.arduboy.com/t/game-of-ards-australian-500/12823/20"],
  ["20","Puck the Duck","jaychugstein","Action/PuckTheDuck.hex","Action/PuckTheDuck-fxdata.bin","Action/PuckTheDuck-fxsave.bin","Action/PuckTheDuck.png","https://github.com/jaychugstein/Puck-The-Duck/releases/latest","https://community.arduboy.com/t/puck-the-duck/13920"],
  ["20","Pokedex","Anonymous","Application/PokedexFX.hex","Application/PokedexFX_data.bin","Application/PokedexFX_save.bin","Application/PokedexFX.png","",""],
@@ -247,7 +247,6 @@ const INDEX:readonly (readonly [string,string,string,string,string,string,string
  ["6","Castle Boy","jlauener","Platformer/CastleBoy.hex","","","Platformer/CastleBoy.png","https://github.com/jlauener/CastleBoy","https://community.arduboy.com/t/castleboy-castlevania-demake/3011"],
  ["6","SanSan","chame","Action/Sansan.hex","","","Action/Sansan.png","http://vxo.jp/arduboy/sansan/sansan.zip","https://community.arduboy.com/t/sansan-son-son-rygar-inspired-action-game/4621"],
  ["6","Mystic Balloon","Team ARG","arg/MysticBalloon.hex","","","arg/MysticBalloon.png","https://github.com/Gaveno/ID-34-Mystic-Balloon","https://community.arduboy.com/t/mystic-balloon-9th-team-a-r-g-game-39-levels/1983"],
- ["6","Midnight Wild","Crait","Misc/MidnightWild.hex","","","Misc/MidnightWild.png","http://crait.net/download.php?file=MidnightWild.zip","https://community.arduboy.com/t/midnight-wild-a-cowboy-themed-metroidvania/5623"],
  ["6","Omega Horizon","shdwwzrd","Platformer/OmegaHorizon.hex","","","Platformer/OmegaHorizon.png",",","https://community.arduboy.com/t/omega-horizon-a-neo-retro-game/3620"],
  ["6","Square Nose","JuiceLizard","Platformer/SquareNose.hex","","","Platformer/SquareNose.png","https://github.com/JuiceLizard/SquareNose","https://community.arduboy.com/t/square-nose-the-squarrel/6226"],
  ["6","Jetpac","TheArduinoGuy","Action/Jetpac.hex","","","Action/Jetpac.png","https://github.com/thearduinoguy/ArduBoyJetPack","https://community.arduboy.com/t/arduboy-jet-pac/2888"],
@@ -276,12 +275,10 @@ const INDEX:readonly (readonly [string,string,string,string,string,string,string
  ["7","HigherLower","nchpmn","Arcade/HigherLower-v2.0.1.hex","","","Arcade/HigherLower-v1.3.2.png","https://github.com/nchpmn/HigherLower/releases/latest","https://community.arduboy.com/t/higherlower-a-simple-number-guessing-game/11301"],
  ["7","Tiny Dash","Fven","Misc/Tiny-Dash.hex","","","Misc/Tiny-Dash.png","https://github.com/FrankVanDeVen/Tiny-Dash","https://community.arduboy.com/t/tiny-dash/11368"],
  ["7","Desolate","Mr.Blinky","Action/Desolate.hex","","","Action/Desolate.png","","https://community.arduboy.com/t/wip-desolate-a-remake-of-the-ti-83-plus-game/10213/1"],
- ["7","TiMiNoo","TME520","Puzzle/timinoo.hex","","","Puzzle/timinoo.png","https://github.com/TME520/TiMiNoo-Arduboy/tree/main","https://community.arduboy.com/t/timinoo-a-virtual-cat-for-arduboy/11859"],
  ["7","Rain or Shine","Madya121","Action/Rain-or-Shine.hex","","","Action/Rain-or-Shine.png","","https://community.arduboy.com/t/rain-or-shine/13386"],
  ["7","Cloudia","Devchew","Puzzle/Cloudia.hex","","","Puzzle/Cloudia.png","https://github.com/devchew/Claudia-arduboy-game","https://community.arduboy.com/t/cloudia-iddle-game/13387"],
  ["7","Stonk Simulator","Laconic","Action/StonkSimulator.hex","","","Action/StonkSimulator.png","https://github.com/laconic-code/arduboy-stonk-simulator","https://community.arduboy.com/t/stonk-simulator/11693"],
  ["7","Expanse","fezzik21","Puzzle/Expanse.hex","","","Puzzle/Expanse.png","","https://community.arduboy.com/t/expanse-inspired-by-star-control/12810"],
- ["8","Circuit Dude","Crait","Puzzle/CircuitDude.hex","","","Puzzle/CircuitDude.png","http://crait.net/download.php?file=CircuitDude.ino","https://community.arduboy.com/t/circuit-dude-3-2-update-75-levels-level-editor-sharing-tool/2490"],
  ["8","Hashi","snboot9000","Puzzle/hashi.v1.2.hex","","","Puzzle/hashi.png","https://gitlab.com/nowozin/hashiarduboy/-/tree/main","https://community.arduboy.com/t/hashi-japanese-bridge-building-number-puzzle-hashiwokakero-with-144-"],
  ["8","Waternet","joyrider3774","Puzzle/waternet.hex","","","Puzzle/waternet.png","https://github.com/joyrider3774/waternet_arduboy","https://community.arduboy.com/t/waternet-a-net-netslide-puzzle-game/10483"],
  ["8","Logix","Press Play on Tape","Puzzle/Logix.hex","","","Puzzle/Logix.png","https://github.com/Press-Play-On-Tape/Logix","https://community.arduboy.com/t/logix-game-jam-3/5691"],
@@ -355,7 +352,6 @@ const INDEX:readonly (readonly [string,string,string,string,string,string,string
  ["9","SameGame","Obono","Arcade/Samegame.hex","","","Arcade/Samegame.png","https://github.com/obono/ArduboyWorks","https://community.arduboy.com/t/samegame-a-famous-tile-matching-puzzle/8407"],
  ["9","Stairs Sweep","Obono","Puzzle/stairssweep.hex","","","Puzzle/stairssweep.png","https://github.com/obono/ArduboyWorks","https://community.arduboy.com/t/stairs-sweep-a-falling-block-puzzle-game/8259"],
  ["9","Psi Colo","Obono","Puzzle/psicolo.hex","","","Puzzle/psicolo.png","https://github.com/obono/ArduboyWorks","https://community.arduboy.com/t/psi-colo-a-puzzle-game-with-dice/6148"],
- ["9","Minesweeper","Pharap","Puzzle/Minesweeper.hex","","","Puzzle/Minesweeper.png","https://github.com/Pharap/Minesweeper","https://community.arduboy.com/t/minesweeper-v2-0-0-multiple-languages-available/5642"],
  ["9","Ardusweeper","Frrout","Puzzle/Ardusweeper.hex","","","Puzzle/Ardusweeper.png","https://github.com/jbellue/minesweeper","https://community.arduboy.com/t/ardusweeper-tiny-minesweeper/1029"],
  ["9","Cat Mines","Visual-mov","Puzzle/CatMines_v1.hex","","","Puzzle/CatMines_v1.png","","https://community.arduboy.com/t/catmines-a-minesweeper-clone-for-the-arduboy/10028"],
  ["9","Begemmed","Team ARG","arg/begemmed.hex","","","arg/begemmed.png","","https://community.arduboy.com/t/begemmed-fourth-team-a-r-g-game/515"],
@@ -410,7 +406,6 @@ const INDEX:readonly (readonly [string,string,string,string,string,string,string
  ["11","ArduRacer","TonyM128","Racing/ArduRacer.hex","","","Racing/ArduRacer.png","https://github.com/tonym128/ArduRacer","https://community.arduboy.com/t/arduracer-a-trackmania-type-time-trial-game/8850"],
  ["11","Road Trip","Press Play on Tape","Racing/RoadTrip.hex","","","Racing/RoadTrip.png","https://github.com/Press-Play-On-Tape/RoadTrip","https://community.arduboy.com/t/road-trip-v1-1/9716"],
  ["11","Bone Shakers","jhhoward","Racing/BoneShakers.hex","","","Racing/BoneShakers.png","https://github.com/jhhoward/BoneShakers/releases","https://community.arduboy.com/t/bone-shakers-unofficial-game-jam-4/6406"],
- ["11","Crazy Kart","Alberto","Racing/CrazyKart.hex","","","Racing/CrazyKart.png","https://github.com/Veilkrand/Arduboy-CrazyKart","https://community.arduboy.com/t/crazykart-my-first-game/856"],
  ["11","Randocity","Paul Wasson","Racing/Randocity.hex","","","Racing/Randocity.png","https://github.com/pmwasson/Randocity","https://community.arduboy.com/t/randocity-a-large-open-world-motorcycle-game/8375"],
  ["11","Tiny Bike","ElectroLIB","Racing/tinybike.hex","","","Racing/tinybike.png","https://drive.google.com/uc?export=download&id=1ZHb9w3hvMHKcLtnvLyi03RgNx2tVH_1r","https://sites.google.com/view/arduino-collection/arduboy"],
  ["11","UFO-Race","Aurelien Rodot","Racing/Ufo-Race.hex","","","Racing/Ufo-Race.png","","http://legacy.gamebuino.com/forum/viewtopic.php?f=17&t=972"],
@@ -450,8 +445,6 @@ const INDEX:readonly (readonly [string,string,string,string,string,string,string
  ["13","Do You Remember Love?","cobinee","Shooter/Do You Remember Love.hex","","","Shooter/Do You Remember Love.png","https://drive.google.com/open?id=0B-h3onC0rh-dQzNEZHFxYk9RaVU","http://blog.livedoor.jp/cobinee/archives/1906379.html"],
  ["13","Petit of the Dead","cobinee","Shooter/Petit of the dead.hex","","","Shooter/Petit of the dead.png","https://drive.google.com/open?id=0B-h3onC0rh-dZ1Y1TnJrYnNvbUE","http://blog.livedoor.jp/cobinee/archives/1908280.html"],
  ["13","Galaxian","tak02","Shooter/galaxian.hex","","","Shooter/galaxian.png","https://github.com/tako2/galaxion",""],
- ["13","Starduino","Stephane Hockenhull","Shooter/Starduino.hex","","","Shooter/Starduino.png","","https://community.arduboy.com/t/starduino-star-fox-inspired-3d-rail-shooter-for-arduboy/7059"],
- ["13","Starduino Turbo","Stephane Hockenhull","Shooter/starduino-turbo.hex","","","Shooter/starduino-turbo.png","","https://community.arduboy.com/t/starduino-turbo-star-fox-inspired-3d-rail-shooter-better-faster-stro"],
  ["13","MicroTank","hartmann1301","Arcade/microtank.hex","","","Arcade/microtank.png","","https://community.arduboy.com/t/microtank-a-shooter-game/7085,https://github.com/hartmann1301/MircoT"],
  ["13","1nvader","Press Play On Tape","Shooter/1nvader.hex","","","Shooter/1nvader.png","https://github.com/Press-Play-On-Tape/1nvader","https://community.arduboy.com/t/1nvader-v1-0/9665"],
  ["13","OBS (One Button Shooter)","Press Play On Tape","Shooter/OBS.hex","","","category-screens/ppot/OBS.png","https://github.com/Press-Play-On-Tape/OBS","https://community.arduboy.com/t/obs-one-button-shooter/10445"],
