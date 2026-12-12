@@ -106,7 +106,8 @@ try {
  });});
  await hp.goto(origin+PILOT+'operator');
  await hp.getByLabel('試験の管理鍵').fill(operatorKey);
- await hp.getByRole('button',{name:'試験に入る'}).click();
+ const [operatorAdmission]=await Promise.all([hp.waitForResponse(r=>r.url()===origin+PILOT+'operator/admit'),hp.getByRole('button',{name:'試験に入る'}).click()]);
+ assert.equal(operatorAdmission.status(),303,'Operator browser form must receive admission redirect');
  await hp.getByRole('button',{name:'この試験を開始'}).click();
  await hp.getByText('参加者用の今回限りの入場鍵',{exact:true}).click();
  const visitorKey=await hp.locator('[data-visitor-key]').innerText();
@@ -114,7 +115,8 @@ try {
  assert(hostCookie?.secure&&hostCookie?.httpOnly&&hostCookie.sameSite==='Strict');
  await hp.getByRole('link',{name:'ホスト画面を開く'}).click();
  await gp.goto(origin+PILOT);await gp.getByLabel('試験の入場鍵').fill(visitorKey);
- await gp.getByRole('button',{name:'試験に入る'}).click();
+ const [visitorAdmission]=await Promise.all([gp.waitForResponse(r=>r.url()===origin+PILOT+'admit'),gp.getByRole('button',{name:'試験に入る'}).click()]);
+ assert.equal(visitorAdmission.status(),303,'Visitor browser form must receive admission redirect');
  const guestCookie=(await guest.cookies()).find(c=>c.name==='__Host-island-visit-pilot');
  assert(guestCookie?.secure&&guestCookie?.httpOnly&&guestCookie.sameSite==='Strict');
  assert.equal((await get(PILOT+'operator/stop',{method:'POST',headers:{Cookie:guestCookie.name+'='+guestCookie.value}})).status,403);
