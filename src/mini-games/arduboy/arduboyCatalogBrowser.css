@@ -29,11 +29,13 @@
 }
 .arduboy-catalog-group li { min-width:0; display:flex; }
 .arduboy-app .arduboy-catalog-browser .arduboy-catalog-card {
-  display:grid; position:relative; grid-template-rows:auto 1fr; align-items:start; align-content:start;
+  display:grid; position:relative; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr;
+  align-items:start; align-content:start;
   gap:4px; width:100%; min-width:0; padding:5px; text-align:start; border-radius:8px;
 }
 .arduboy-catalog-thumb {
   display:grid; position:relative; isolation:isolate; width:100%; min-width:0;
+  grid-template-columns:minmax(0,1fr);
   place-items:center; overflow:hidden; border-radius:4px; border:1px solid #527365;
   background:repeating-linear-gradient(0deg,#dbe3a40e 0 1px,transparent 1px 3px),#0b2322;
   color:#c2dcad; font:800 11px ui-monospace,monospace; letter-spacing:.1em; box-sizing:border-box;
