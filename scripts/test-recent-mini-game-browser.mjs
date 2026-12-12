@@ -28,6 +28,7 @@ async function context(w,h,fixture={}){
     localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学5年生',name:'',schoolYear:2026}));
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
     localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+    localStorage.setItem('pixel_spire_first_adventure_started_v1', 'true');
     if(fixture.recent) localStorage.setItem(key,fixture.recent);
     if(fixture.denied){
       for(const method of ['getItem','setItem']){
