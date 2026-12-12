@@ -1,10 +1,11 @@
 name: Arduboy debug player checks
 on:
   push:
-    branches: ['codex/arduboy-debug-player','codex/arduboy-game-audio','codex/arduboy-verified-audio-catalog']
+    branches: ['codex/arduboy-debug-player','codex/arduboy-game-audio','codex/arduboy-verified-audio-catalog','codex/arduboy-catalog-rights-filter']
     paths:
       - 'src/**'
       - 'scripts/test-arduboy-debug-player-browser.mjs'
+      - 'scripts/test-arduboy-debug-catalog.mjs'
       - 'scripts/test-arduboy-debug-audio-browser.mjs'
       - 'scripts/test-arduboy-ios-catalog-qa.mjs'
       - 'scripts/fixtures/arduboy-audio-probe.c'
@@ -37,6 +38,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
+      - run: node --experimental-strip-types scripts/test-arduboy-debug-catalog.mjs
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: sudo apt-get install -y gcc-avr avr-libc binutils-avr pulseaudio pulseaudio-utils
       - name: Check real debug entry, external FX data and locally saved BIN
