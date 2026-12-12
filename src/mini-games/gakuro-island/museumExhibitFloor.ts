@@ -1,4 +1,5 @@
 import type {IslandPoint} from './engine';
+import {HABITAT_EXPANDED_FLOORS} from './museumHabitatFloorPlans';
 
 export type ExhibitRoomKey='fossil'|'fish'|'insect'|'sea';
 type ExhibitLabel=readonly [string,string,string];
@@ -20,7 +21,7 @@ export const FOSSIL_ZONES=[
 ] as const;
 export const FOSSIL_FLOOR={width:14,depth:14,entry:{x:7,z:13},crossAisle:6.85,zones:FOSSIL_ZONES} as const satisfies MuseumExhibitFloor;
 
-export const museumExhibitFloor=(room:ExhibitRoomKey):MuseumExhibitFloor=>room==='fossil'?FOSSIL_FLOOR:legacyFloor;
+export const museumExhibitFloor=(room:ExhibitRoomKey):MuseumExhibitFloor=>room==='fossil'?FOSSIL_FLOOR:(HABITAT_EXPANDED_FLOORS[room]??legacyFloor);
 export const museumExhibitViewBox=(room:ExhibitRoomKey,floor=museumExhibitFloor(room))=>floor.zones?.length?
  `${floor.left??0} ${floor.top??0} ${floor.width} ${floor.depth}`:room==='fish'?'-1.45 -1 10.9 8.9':room==='insect'?'0 0 9.35 7':'0 0 8 7';
 export const museumExhibitZone=(floor:MuseumExhibitFloor,id:string)=>floor.zones?.find(zone=>zone.stationIds.includes(id));

@@ -50,7 +50,7 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  box('#b88662',w+.6,.28,d+.1,cx,-.19,top+d/2,.1);
  const floorRows=Math.ceil(d/.875),rowDepth=d/floorRows;
  for(let i=0;i<floorRows;i++)box(i%2?'#efd2a6':'#edc89e',w+.45,.10,rowDepth-.009,cx,-.047,top+(i+.5)*rowDepth,.02);
- if(kind==='insect'){
+ if(kind==='insect'&&!expanded){
   const annex=INSECT_FLOWER_ANNEX;
   box('#b88662',annex.width,.28,annex.depth,annex.x,-.19,annex.z,.08);
   box('#efd2a6',annex.width,.10,annex.depth,annex.x,-.047,annex.z,.025);
