@@ -1,4 +1,4 @@
-import {isSpring,routes,stamps,relays,caches,berries,ruins,nests,night,rain} from './island';
+import {gates,detours,isSpring,routes,stamps,relays,caches,berries,ruins,nests,night,rain} from './island';
 import {courier} from './courier';
 import * as T from 'three';
 import {height,ports,winds,type Pilot} from './island';
@@ -170,8 +170,8 @@ export function landscape(canvas:HTMLCanvasElement){
     const springs:T.Mesh[]=[];
     const disc=new T.CylinderGeometry(1,1,1,24);
     pads.forEach(([x,z,y,r],i)=>{
-      part(group,disc,l===3?'#dcf5ff':l===2?'#ffd7a2':l?'#43859d':'#aacf72',x,y-.35,z).scale.set(r,.7,r);
-      const rock=part(group,cone,l===3?'#526eab':l===2?'#ce6557':l?'#33335e':'#99775e',x,y-4,z);
+      part(group,disc,l===4?'#8d629f':l===3?'#dcf5ff':l===2?'#ffd7a2':l?'#43859d':'#aacf72',x,y-.35,z).scale.set(r,.7,r);
+      const rock=part(group,cone,l===4?'#402e64':l===3?'#526eab':l===2?'#ce6557':l?'#33335e':'#99775e',x,y-4,z);
       rock.scale.set(r,7,r);rock.rotation.z=Math.PI;
       const ring=part(group,new T.TorusGeometry(r-.32,.07,5,32),l?'#71fcfd':'#ffeeaf',x,y+.06,z);
       ring.rotation.x=Math.PI/2;
@@ -249,8 +249,32 @@ export function landscape(canvas:HTMLCanvasElement){
       const arc=part(group,new T.TubeGeometry(path,90,1.6,5,false),['#54fbd5','#67b1ff','#c77aff'][j],0,0,0);
       arc.material=arc.material.clone();arc.material.transparent=true;arc.material.opacity=.52;arc.material.emissive.copy(arc.material.color);veil.push(arc);
     }
+    if(l===4){
+      for(let j=0;j<7;j++){
+        const arch=part(group,new T.TorusGeometry(33, .36, 6, 48,Math.PI),'#ffbc63',0,-6,35-j*14);
+        arch.material.emissive.set('#b95024');
+      }
+      for(let j=0;j<120;j++){
+        const star=part(group,shards,'#ffe6a1',rand()*140-70,rand()*54,-52-rand()*28);
+        star.material.emissive.set('#ffbd6e');star.scale.set(.17,.5,.17);
+      }
+    }
     return {group,mail,rotors,dust,springs,veil};
   });
+  const finish=new T.Group();scene.add(finish);
+  const gold=part(finish,new T.TorusGeometry(2.6,.15,6,48),'#ffcb30',0,.16,0);
+  gold.rotation.x=Math.PI/2;gold.material.emissive.set('#ff9d00');
+  for(const side of [-1,1]){
+    part(finish,box,'#ffcb30',side*2.6,1.5,0).scale.set(.12,3,.12);
+    part(finish,box,'#ff7825',side*3,2.8,0).scale.set(.9,.72,.14);
+  }
+  const marker=part(finish,new T.OctahedronGeometry(.55),'#ffcb30',0,3,0);
+  const feather=new T.Group();scene.add(feather);
+  for(let j=0;j<6;j++)for(const side of [-1,1]){
+    const quill=part(feather,ball,'#cd8bff',side*.23,j*.24,0);
+    quill.rotation.z=-side*.7;quill.scale.set(.15,.52-j*.04,.1);quill.material.emissive.set('#a240e5');
+  }
+  part(feather,box,'#fff1ff',0,.55,0).scale.set(.09,2.35,.09);
   const raft=part(scene,new T.CylinderGeometry(3,3,.25,24),'#46efdf',0,0,0);
   const lantern=new T.PointLight(0x7deeff,55,20);scene.add(lantern);
   let w=0,h=0;
@@ -268,6 +292,16 @@ export function landscape(canvas:HTMLCanvasElement){
     fill.visible=portrait;
     const layer=portrait?0:p.layer;
     mainland.visible=!layer;
+    finish.visible=!!layer&&p.racing;
+    if(finish.visible){
+      const [x,z,y]=routes[layer-1][gates[layer-1][p.checkpoint]];
+      finish.position.set(x,y,z);marker.position.y=3.1+.4*Math.sin(4*t);
+    }
+    feather.visible=!!layer&&!(p.feathers&(1<<(layer-1)));
+    if(feather.visible){
+      const [x,z,y]=routes[layer-1][detours[layer-1]];
+      feather.position.set(x,y+1.35+.25*Math.sin(t*3),z);feather.rotation.y=t*2;
+    }
     festival.visible=!!p.festival&&!portrait;
     festival.position.y=Math.sin(t)*.6;
     raft.visible=!!layer&&p.bridge>0;
@@ -282,13 +316,13 @@ export function landscape(canvas:HTMLCanvasElement){
       rotors.forEach((rotor,i)=>rotor.rotation.z=t*1.3+i);
       dust.position.set(2*Math.sin(t*.45),Math.sin(t*.8),0);
       mail.forEach((m,n)=>{
-        m.visible=m.userData.beacon.visible=!(p.post&(1<<(l*3+n)));
+        m.visible=m.userData.beacon.visible=!p.racing&&!(p.post&(1<<(l*3+n)));
         m.rotation.y=t*1.8;
       });
     });
     if(!layer)weather(p,t,portrait);
     else{
-      (scene.background as T.Color).set(['','#87d9fd','#151836','#ffbf91','#273260'][layer]);
+      (scene.background as T.Color).set(['','#87d9fd','#151836','#ffbf91','#273260','#2d154e'][layer]);
       scene.fog!.color.copy(scene.background as T.Color);
       light.intensity=layer===1||layer===3?2.4:.38;
     }

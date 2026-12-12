@@ -90,7 +90,7 @@ for(const layer of [1,2]){
   assert.equal(pilot.ore,before);
 }
 assert.equal(pilot.post,63);
-assert.equal(pilot.ore,12);
+assert.equal(pilot.feathers,2);assert.equal(pilot.ore,15);
 pilot.rig=2;pilot.air=true;pilot.x=33;pilot.y=3;device(pilot);
 step(pilot,0,0,false,false,1/60);
 assert(!pilot.air);
@@ -121,6 +121,49 @@ travel(mail,3);
 const runner=structuredClone(mail);
 celebrate(mail,1);celebrate(mail,2);
 assert.equal(mail.festival,1);
-assert.equal(mail.ore,17);assert.equal(full(mail),8);
+assert.equal(mail.ore,20);assert.equal(full(mail),8);
 celebrate(runner,2);rush(runner);assert(runner.dash>.26);
 console.log('Coral and aurora paths, festival gating and exclusive rewards passed');
+import {startRace,gates,detours} from '../src/mini-games/windletter/island.ts';
+const racer=start();
+startRace(racer,4);assert.equal(racer.layer,0);
+for(const [course,sequence] of gates.entries()){
+  startRace(racer,course);
+  assert(racer.racing);
+  racer.y=-12;racer.air=true;
+  step(racer,0,0,false,false,.02);assert(racer.elapsed>=3);
+  for(const j of sequence){
+    const [x,z]=routes[course][j];
+    for(let f=0;f<185;f++){
+      const dist=Math.hypot(x-racer.x,z-racer.z);
+      if(f===28)device(racer);
+      step(racer,(x-racer.x)/Math.max(1,dist),(racer.z-z)/Math.max(1,dist),f===0,dist>2,1/60);
+      if(!racer.air&&racer.anchor===j&&dist<1.5)break;
+    }
+    assert.equal(racer.anchor,j,'Race '+course+' gate '+j);
+  }
+  assert(!racer.racing&&racer.record&&racer.bests[course]>3);
+  assert.equal(racer.post,0);
+  [racer.x,racer.z,racer.y]=routes[course][detours[course]];
+  step(racer,0,0,false,false,.02);step(racer,0,0,false,false,.02);
+}
+assert.equal(racer.ore,40);assert.equal(racer.feathers,31);
+racer.rig=2;racer.air=true;device(racer);assert.equal(racer.bridge,7);
+console.log('Cup routes, falls, unlocks and silver plumes passed',racer.bests);
+const previous=racer.bests[0];
+for(const seconds of [previous+10,previous-2]){
+  startRace(racer,0);
+  racer.elapsed=seconds;
+  const land=i=>{
+    [racer.x,racer.z,racer.y]=routes[0][i];
+    step(racer,0,0,false,false,1/60);
+  };
+  land(gates[0][1]);assert.equal(racer.checkpoint,0);
+  gates[0].forEach(land);
+  assert.equal(racer.record,seconds<previous);
+  assert.equal(racer.ore,40);
+  if(!racer.record)assert.equal(racer.bests[0],previous);
+}
+assert(racer.bests[0]<previous);
+startRace(racer,1);travel(racer,3);assert(!racer.racing);
+console.log('Checkpoint order, best times, reward replay protection and withdrawal passed');

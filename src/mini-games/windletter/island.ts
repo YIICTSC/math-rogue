@@ -6,7 +6,7 @@ export function height(x:number,z:number){
     + 18*hill(0,42,16)+13*hill(-48,-28,13)+24*hill(43,-44,15)+11*hill(52,31,12)
     + 9*hill(-28,-52,10)-8*hill(4,1,15)-Math.max(0,Math.hypot(x,z)-68)*.78;
 }
-export const start = (mask=0)=>({x:-4,z:40,y:height(-4,40),vy:0,yaw:0,energy:100,mask,requests:0,found:0,dash:0,shield:0,clock:0,layer:0,anchor:0,post:0,festival:0,rig:1,boosted:false,bridge:0,bx:0,by:0,bz:0,hp:6,fruit:0,meals:0,ore:0,picked:0,seals:0,lights:[0,0,0],
+export const start = (mask=0)=>({x:-4,z:40,y:height(-4,40),vy:0,yaw:0,energy:100,mask,requests:0,found:0,dash:0,shield:0,clock:0,layer:0,anchor:0,post:0,festival:0,bests:[0,0,0,0,0],feathers:0,racing:false,elapsed:0,checkpoint:0,record:false,rig:1,boosted:false,bridge:0,bx:0,by:0,bz:0,hp:6,fruit:0,meals:0,ore:0,picked:0,seals:0,lights:[0,0,0],
   power:false,armor:false,cool:0,hurt:0,buff:0,notice:0,rescued:0,swim:false,
   enemies:nests.map(([x,z],i)=>({x,z,y:height(x,z),boss:i===6,hp:i===6?0:i>6?4:2,timer:0,hit:0})),
   air:false,fly:false,climb:false,wind:false,done:false});
@@ -66,7 +66,7 @@ export const range=(p:Pilot,[x,z]:number[])=>Math.hypot(p.x-x,p.z-z);
 export function travel(p:Pilot,i:number){
   if(i!==3&&!(p.mask&(1<<i)))return;
   const [x,z]=ports[i];
-  Object.assign(p,{layer:0,bridge:0,x:x-4,z:z-2,y:height(x-4,z-2),vy:0,air:false,fly:false,wind:false,swim:false,energy:100,dash:0});
+  Object.assign(p,{racing:false,layer:0,bridge:0,x:x-4,z:z-2,y:height(x-4,z-2),vy:0,air:false,fly:false,wind:false,swim:false,energy:100,dash:0});
 }
 export function pulse(p:Pilot){
   if(p.layer)return device(p);
@@ -163,13 +163,16 @@ export const routes = [
     [-3,-35,4,6],[10,-29,3,5]],
   [[0,30,0,6],[11,21,1,5],[21,10,2,5],[9,2,3,5],[-4,9,3,5],
     [-17,17,2,5],[-23,3,3,5],[-12,-8,4,5],[1,-15,5,5],[15,-13,5,5],
-    [22,-26,6,5],[9,-34,6,5],[-5,-39,7,6]]
+    [22,-26,6,5],[9,-34,6,5],[-5,-39,7,6]],
+  [[0,30,0,6],[-12,21,1,5],[-22,10,3,5],[-11,0,4,5],[1,8,5,5],
+    [14,15,6,5],[24,4,5,5],[15,-7,4,5],[3,-15,5,6],[-11,-13,6,5],
+    [-23,-22,7,5],[-10,-31,8,5],[4,-39,9,6],[17,-29,8,5]]
 ];
-export const stamps=[[2,5,8],[2,5,9],[2,6,10],[2,6,12]];
+export const stamps=[[2,5,8],[2,5,9],[2,6,10],[2,6,12],[]];
 export const stampCount=(bits:number)=>bits.toString(2).replace(/0/g,'').length;
 export function depart(p:Pilot,layer:number){
   if(!Number.isInteger(layer)||layer<1||layer>routes.length)return;
-  Object.assign(p,{layer,x:0,z:30,y:0,yaw:0,vy:0,air:false,swim:false,wind:false,
+  Object.assign(p,{racing:false,layer,x:0,z:30,y:0,yaw:0,vy:0,air:false,swim:false,wind:false,
     fly:false,climb:false,energy:100,anchor:0,dash:0,bridge:0,done:false,boosted:false});
 }
 export function surface(p:Pilot){
@@ -181,12 +184,13 @@ export function device(p:Pilot){
   if(p.rig===1&&p.air&&!p.boosted){
     p.vy=10;p.fly=false;p.boosted=true;
   }else if(p.rig===2&&p.air&&p.y>-6&&!p.bridge){
-    p.bx=p.x;p.bz=p.z;p.by=p.y;p.bridge=4;p.air=false;p.vy=0;p.fly=false;
+    p.bx=p.x;p.bz=p.z;p.by=p.y;p.bridge=p.feathers===31?7:4;p.air=false;p.vy=0;p.fly=false;
   }else return;
   p.energy-=25;
 }
 function crossing(p:Pilot,dx:number,dz:number,jump:boolean,hold:boolean,dt:number){
   const pads=routes[p.layer-1],a=p.yaw;
+  if(p.racing)p.elapsed+=dt;
   p.dash=Math.max(0,p.dash-dt);p.bridge=Math.max(0,p.bridge-dt);
   p.rescued=Math.max(0,p.rescued-dt);
   if(!p.air&&jump){
@@ -210,7 +214,24 @@ function crossing(p:Pilot,dx:number,dz:number,jump:boolean,hold:boolean,dt:numbe
     p.y=ground;p.air=false;p.vy=0;p.fly=false;p.boosted=false;
     if(i>=0){
       p.anchor=i;
-      const n=stamps[p.layer-1].indexOf(i);
+      const course=p.layer-1;
+      if(i===detours[course]&&range(p,pads[i])<2&&!(p.feathers&(1<<course))){
+        p.feathers|=1<<course;p.ore+=3;
+      }
+      if(p.racing){
+        if(i===gates[course][p.checkpoint]&&range(p,pads[i])<2.6){
+          p.energy=100;p.checkpoint++;
+          if(p.checkpoint===gates[course].length){
+            const old=p.bests[course];
+            p.record=!old||p.elapsed<old;
+            if(p.record)p.bests[course]=p.elapsed;
+            if(!old)p.ore+=5;
+            p.racing=false;
+          }
+        }
+        return;
+      }
+      const n=stamps[course].indexOf(i);
       if(n>=0&&range(p,pads[i])<2){
         const bit=1<<(n+3*(p.layer-1));
         if(!(p.post&bit)){p.post|=bit;p.ore+=2;p.energy=100;}
@@ -219,6 +240,7 @@ function crossing(p:Pilot,dx:number,dz:number,jump:boolean,hold:boolean,dt:numbe
   }
   p.energy=Math.max(0,Math.min(100,p.energy+dt*(p.fly?-10:p.air?0:28)));
   if(p.y< -10){
+    if(p.racing)p.elapsed+=3;
     [p.x,p.z,p.y]=pads[p.anchor];p.air=false;p.vy=0;p.fly=false;
     p.energy=100;p.rescued=2;p.dash=0;p.boosted=false;
   }
@@ -229,4 +251,13 @@ export const readyForFestival=(p:Pilot)=>!!(p.post&7)&&!!(p.post&56)&&(p.post&40
 export function celebrate(p:Pilot,choice:1|2){
   if(!readyForFestival(p)||p.festival||p.layer||p.air||range(p,ports[3])>8)return;
   p.festival=choice;p.hp=full(p);p.ore+=5;
+}
+
+export const gates=[[1,3,4,6,7,8],[1,3,4,6,7,8,9],[1,3,4,7,8,9,10],[1,3,4,7,8,9,11,12],[1,2,3,4,5,6,7,8,9,11,12]];
+export const detours=[6,8,11,5,10];
+export const parTimes=[17,19,21,24,29];
+export function startRace(p:Pilot,course:number){
+  if(!Number.isInteger(course)||!gates[course]||(course===4&&!p.bests.slice(0,4).every(Boolean)))return;
+  depart(p,course+1);
+  Object.assign(p,{racing:true,elapsed:0,checkpoint:0,record:false});
 }

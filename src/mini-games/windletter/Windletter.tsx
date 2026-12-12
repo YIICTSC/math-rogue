@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import type {MiniGameComponentProps} from '../../components/MiniGameRouter';
 import AdventureProblemSheet from '../shared/AdventureProblemSheet';
 import {landscape} from './landscape';
-import {isSpring,celebrate,readyForFestival,depart,routes,stamps,stampCount,relays,caches,assist,uncover,rush,brew,start,step,ports,nearest,night,rain,range,ruins,winds,pulse,travel,eat,cook,toggle,full,type Pilot} from './island';
+import {gates,detours,parTimes,startRace,isSpring,celebrate,readyForFestival,depart,routes,stamps,stampCount,relays,caches,assist,uncover,rush,brew,start,step,ports,nearest,night,rain,range,ruins,winds,pulse,travel,eat,cook,toggle,full,type Pilot} from './island';
 import './wind.css';
 
 const key='windletter:v1';
@@ -15,7 +15,10 @@ function saved(){
       &&Array.isArray(data.enemies)&&[7,p.enemies.length].includes(data.enemies.length)&&data.enemies.every((e:{hp:number})=>Number.isFinite(e.hp))){
       for(const k of ['mask','seals','picked','fruit','meals','ore','clock','hp','requests','found','shield','buff','post'] as const)
         if(Number.isFinite(data[k]))p[k]=Math.max(0,data[k]);
-      p.rig=data.rig===2?2:1;p.post&=4095;p.festival=data.festival===1||data.festival===2?data.festival:0;
+      p.rig=data.rig===2?2:1;p.post&=4095;
+      p.feathers=data.feathers&31;
+      p.bests=p.bests.map((_,i)=>Number.isFinite(data.bests?.[i])&&data.bests[i]>0?data.bests[i]:0);
+      p.festival=data.festival===1||data.festival===2?data.festival:0;
       p.armor=!!data.armor;p.power=!!data.power;p.lights=data.lights;
       p.enemies.forEach((e,i)=>e.hp=data.enemies[i]?.hp??e.hp);
     }
@@ -26,7 +29,7 @@ export default function Windletter({onBack,languageMode='JAPANESE',...challenge}
   const t=(ja:string,en:string,kana:string)=>languageMode==='ENGLISH'?en:languageMode==='HIRAGANA'?kana:ja;
   const canvas=useRef<HTMLCanvasElement>(null);
   const pilot=useRef<Pilot>(React.useMemo(saved,[])),keys=useRef(new Set<string>()),jump=useRef(false);
-  const [mode,setMode]=useState<'title'|'letter'|'bag'|'play'|'pause'|'quiz'|'end'|'error'>('title');
+  const [mode,setMode]=useState<'title'|'result'|'letter'|'bag'|'play'|'pause'|'quiz'|'end'|'error'>('title');
   const [letter,setLetter]=useState(-1);
   const [hud,setHud]=useState({...pilot.current});
   const stick=useRef([0,0]),pitch=useRef(4.9),drag=useRef<number | undefined>(undefined);
@@ -67,6 +70,7 @@ export default function Windletter({onBack,languageMode='JAPANESE',...challenge}
     let frame=0,last=performance.now(),time=0,face=0,update=0;
     const loop=(now:number)=>{
       const p=pilot.current,dt=Math.min(.06,(now-last)/1000);
+      if(playing.current&&p.racing)p.elapsed+=Math.max(0,(now-last)/1000-dt);
       last=now;time+=dt;
       const held=(...codes:string[])=>Number(codes.some(c=>keys.current.has(c)));
       const dx=stick.current[0]+held('KeyD')-held('KeyA');
@@ -75,10 +79,13 @@ export default function Windletter({onBack,languageMode='JAPANESE',...challenge}
       if(playing.current&&!p.done){
         p.yaw+=(held('ArrowRight','KeyE')-held('ArrowLeft','KeyQ'))*dt*2;
         if(move)face=p.yaw+Math.atan2(dx,dz);
-        const mask=p.mask,post=p.post;
+        const mask=p.mask,post=p.post,racing=p.racing,feathers=p.feathers;
         step(p,dx,dz,jump.current,!!held('Space','glide'),dt);
         jump.current=false;
-        if(p.mask!==mask||post!==p.post)save();
+        if(p.mask!==mask||post!==p.post||feathers!==p.feathers)save();
+        if(racing&&!p.racing){
+          playing.current=false;save();setHud({...p});setMode('result');
+        }
         if(p.layer>=3&&post!==p.post){
           setLetter(Math.log2(post^p.post)-6);setHud({...p});playing.current=false;setMode('letter');
         }
@@ -110,7 +117,9 @@ export default function Windletter({onBack,languageMode='JAPANESE',...challenge}
   ];
   const atFestival=!hud.layer&&!hud.air&&range(hud,ports[3])<=8&&readyForFestival(hud)&&!hud.festival;
   const star=(hud.post&63)===63;
-  const target=nearest(hud),[x,z]=ports[target],bearing=Math.atan2(x-hud.x,hud.z-z)-hud.yaw;
+  const courses=[...routeNames,t('星環の終着駅','Starfall terminal','ほしのえき')];
+  const race=(i:number)=>{act(p=>startRace(p,i));setMode('play')};
+  const target=nearest(hud),[x,z]=hud.racing?routes[layer][gates[layer][hud.checkpoint]]:ports[target],bearing=Math.atan2(x-hud.x,hud.z-z)-hud.yaw;
   const count=[1,2,4].filter(b=>hud.mask&b).length;
   const begin=(fresh:boolean)=>{if(fresh)pilot.current=start();else if(mode==='pause')travel(pilot.current,3);save();setHud({...pilot.current});setMode('play');};
   return <main className="wl-game" data-adventure-screen>
@@ -119,10 +128,10 @@ export default function Windletter({onBack,languageMode='JAPANESE',...challenge}
       onPointerMove={e=>{if(playing.current&&drag.current===e.pointerId){pilot.current.yaw-=e.movementX*.007;pitch.current=Math.max(2.6,Math.min(10,pitch.current+e.movementY*.035));}}}/>
     {mode==='play'?<>
       <div className="wl-top"><button onClick={()=>setMode('pause')}>Ⅱ</button>
-        <strong>{hud.layer?routeNames[layer]:t('配達','MAIL','おてがみ')} {hud.layer?stampCount((hud.post>>(3*layer))&7):count}/3</strong>
-        {!hud.layer&&<b><span style={{display:'inline-block',transform:'rotate('+bearing+'rad)'}}>↑</span> {Math.round(Math.hypot(x-hud.x,z-hud.z))} m</b>}
+        <strong>{hud.racing?hud.elapsed.toFixed(2)+' s':hud.layer?routeNames[layer]:t('配達','MAIL','おてがみ')} {hud.racing?hud.checkpoint:hud.layer?stampCount((hud.post>>(3*layer))&7):count}/{hud.racing?gates[layer].length:3}</strong>
+        {(!hud.layer||hud.racing)&&<b><span style={{display:'inline-block',transform:'rotate('+bearing+'rad)'}}>↑</span> {Math.round(Math.hypot(x-hud.x,z-hud.z))} m</b>}
         <button onClick={()=>setMode('quiz')}>{t('学習で回復','Study','べんきょう')}</button></div>
-      <div className="wl-state">{hud.rescued?t('救助されました','Rescued','たすかった'):hud.layer?(!hud.air&&isSpring(hud.layer,hud.anchor)?t('光の輪で高く跳べる','Jump ring · high leap','たかく とべる'):hud.bridge?Math.ceil(hud.bridge)+' s':((hud.post>>(layer*3))&7)===7?t('回収完了！手帳で帰還','Complete! Return via map','ちずでもどろう'):t('金色の光で手紙を拾おう','Collect letters at gold beams','ひかりでひろう')):hud.notice?t('木の実 +1','Fruit +1','きのみ +1'):hud.swim?t('泳ぐ','Swim','およぐ'):hud.wind?t('上昇気流','Updraft','じょうしょうきりゅう'):hud.fly?t('滑空','Glide','かっくう'):hud.climb?t('登攀','Climb','のぼる'):target===3?t('青い灯台へ帰ろう','Return to the blue tower','あおいとうだいへ'):t('金色の光を目指そう','Follow the golden lights','きんのひかりへ')}
+      <div className="wl-state">{hud.racing?(hud.rescued?'+3 s':t('金の輪の中心に着地','Land inside the gold ring','きんのわに おりよう')):hud.rescued?t('救助されました','Rescued','たすかった'):hud.layer?(!hud.air&&isSpring(hud.layer,hud.anchor)?t('光の輪で高く跳べる','Jump ring · high leap','たかく とべる'):hud.bridge?Math.ceil(hud.bridge)+' s':((hud.post>>(layer*3))&7)===7?t('回収完了！手帳で帰還','Complete! Return via map','ちずでもどろう'):t('金色の光で手紙を拾おう','Collect letters at gold beams','ひかりでひろう')):hud.notice?t('木の実 +1','Fruit +1','きのみ +1'):hud.swim?t('泳ぐ','Swim','およぐ'):hud.wind?t('上昇気流','Updraft','じょうしょうきりゅう'):hud.fly?t('滑空','Glide','かっくう'):hud.climb?t('登攀','Climb','のぼる'):target===3?t('青い灯台へ帰ろう','Return to the blue tower','あおいとうだいへ'):t('金色の光を目指そう','Follow the golden lights','きんのひかりへ')}
         <div><i style={{width:hud.energy+'%'}}/></div></div>
       <button className="wl-stick" aria-label="Move" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);steer(e);}}
         onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))steer(e);}}
@@ -138,7 +147,13 @@ export default function Windletter({onBack,languageMode='JAPANESE',...challenge}
       {cache>=0&&<button className="wl-site" onClick={()=>act(p=>uncover(p,cache))}>{t('荷物を拾う　木の実2・風石1','Collect 2 fruit + 1 stone','ひろう きのみ2 いし1')}</button>}
       {relay>=0&&<button className="wl-site" onClick={()=>setMode('bag')}>{orders[relay]}</button>}
       {site>=0&&<button className="wl-site" onClick={()=>setMode('bag')}>{t('遺跡を調べる','Inspect','しらべる')}</button>}
-    </>:mode==='letter'?<section><small>{routeNames[layer]}</small><h2>{t('潮と雪の便り','Letters of tide and snow','うみとゆきのてがみ')}</h2><p>{stories[letter]}</p>
+    </>:mode==='result'?<section>
+      <small>{courses[layer]}</small><h2>{hud.record?t('自己新記録！','New best!','しんきろく！'):t('配達完了','Delivered','とどけた')}</h2>
+      <p>{hud.elapsed.toFixed(2)} s · {hud.elapsed<=parTimes[layer]?'★':'☆'} {parTimes[layer]} s</p>
+      <p>{t('自己ベスト','Best','ベスト')} {hud.bests[layer].toFixed(2)} s</p>
+      <button onClick={()=>race(layer)}>{t('もう一度','Retry','もういちど')}</button>
+      <button onClick={()=>{act(p=>travel(p,3));setMode('bag')}}>{t('手帳へ','Journal','てちょう')}</button>
+    </section>:mode==='letter'?<section><small>{routeNames[layer]}</small><h2>{t('潮と雪の便り','Letters of tide and snow','うみとゆきのてがみ')}</h2><p>{stories[letter]}</p>
       <p>{t('風石 +2','Windstones +2','いし +2')}</p><button onClick={()=>setMode('play')}>{t('旅を続ける','Continue','つづける')}</button></section>:mode==='bag'?<section className="wl-bag">
       <button onClick={()=>setMode('play')}>× {t('戻る','Back','もどる')}</button>
       <h2>{t('風渡りの手帳','Field journal','てちょう')}</h2>
@@ -155,17 +170,22 @@ export default function Windletter({onBack,languageMode='JAPANESE',...challenge}
         {!!hud.layer&&<button onClick={()=>{act(p=>travel(p,3));setMode('play')}}>{t('島へ帰る','Return to island','しまへ')}</button>}
         <div>{t('空中で J','In air · J','そらで J')}
           <button disabled={hud.rig===1} onClick={()=>act(p=>p.rig=1)}>{hud.rig===1?'✓ ':''}{t('帆＋風車で再上昇','Sail + fan · lift','ほ＋かざぐるま')}</button>
-          <button disabled={hud.rig===2} onClick={()=>act(p=>p.rig=2)}>{hud.rig===2?'✓ ':''}{t('板＋浮石で足場4秒','Plank + float · raft 4s','いた＋うきいし')}</button>
+          <button disabled={hud.rig===2} onClick={()=>act(p=>p.rig=2)}>{hud.rig===2?'✓ ':''}{t('板＋浮石で足場','Plank + float · raft','いた＋うきいし')+' '+(hud.feathers===31?7:4)+'s'}</button>
         </div>
         <small>{star?t('星風撃解放！ 威力3','Star gust unlocked · power 3','ほしかぜのちから 3'):t('雲海と地底の6通で星風撃を解放。落ちても直前の島から再開。','Collect sky and cave mail for Star Gust. Falls return you to the last pad.','そらとちかの6つでほしかぜ。おちても もどれるよ。')}</small>
       </div>
+      <details open={hud.racing||!!hud.festival}><summary>{t('流星速達杯','Shooting Star Cup','ほしのレース')}　{hud.bests.filter(Boolean).length}/5</summary>
+        <p>{t('金の輪を順に踏もう。落下は＋3秒。各初回完走で風石5個。4コース完走で最終駅へ。','Land in each gold ring. Falls add 3s. Earn 5 stones per first finish. Finish four to unlock the terminal.','きんのわを じゅんにふもう。おちると＋3びょう。4つで さいごのえきへ。')}</p>
+        {courses.map((name,i)=><button key={i} disabled={i===4&&!hud.bests.slice(0,4).every(Boolean)} onClick={()=>race(i)}>{name}　{hud.bests[i]?hud.bests[i].toFixed(2)+' s':'—'} {hud.bests[i]&&hud.bests[i]<=parTimes[i]?'★':'☆'} {parTimes[i]} s</button>)}
+        <p>{t('銀羽','Silver plumes','ぎんのはね')} {stampCount(hud.feathers)}/5　{t('紫の印を探そう。全回収で足場が7秒持続。','Find violet markers. All five extend the raft to 7s.','むらさきを あつめて あしばを7びょうに。')}</p>
+      </details>
       <details open={!!hud.festival}><summary>{t('灯り祭の便り','Festival letters','おまつりのてがみ')} {stampCount(hud.post>>6)}/6</summary>
         <p>{hud.festival?(hud.festival===1?t('貝殻の灯り　最大HP＋2','Shell · +2 HP','かい HP+2'):t('雪の灯り　疾走延長','Snow · longer dash','ゆき ながくはしる')):t('珊瑚・極光の全6通と、雲海・地底の各1通以上を集めて青い灯台へ。','Return to base with all coral and snow letters and one each from sky and cave.','さんごとゆきの6つ、そらとちかをひとつずつ あつめてきょてんへ。')}</p>
         {stories.map((line,i)=>hud.post&(64<<i)?<p key={i}>{line}</p>:null)}</details>
       {hud.layer?<svg viewBox="-40 -52 80 95" aria-label="Route">
         {routes[layer].map(([x,z,,r],i)=>{
           const n=stamps[layer].indexOf(i);
-          return <circle key={i} cx={x} cy={z} r={r} fill={n>=0&&!(hud.post&(1<<(layer*3+n)))?'#ffd675':isSpring(hud.layer,i)?'#56ffde':'#598c99'} stroke={i===hud.anchor?'white':'none'}/>;
+          return <circle key={i} cx={x} cy={z} r={r} fill={hud.racing&&i===gates[layer][hud.checkpoint]?'#ffc445':i===detours[layer]&&!(hud.feathers&(1<<layer))?'#ed97ff':!hud.racing&&n>=0&&!(hud.post&(1<<(layer*3+n)))?'#ffd675':isSpring(hud.layer,i)?'#56ffde':'#598c99'} stroke={i===hud.anchor?'white':'none'}/>;
         })}
         <path d="M0 -4 L3 3 0 2 -3 3Z" fill="white" stroke="#162437" transform={`translate(${hud.x} ${hud.z}) rotate(${hud.yaw*180/Math.PI})`}/>
       </svg>:<><svg viewBox="-90 -90 180 180" aria-label="Map">
