@@ -43,3 +43,18 @@ export function createIslandVisitHostPreview(geometry:IslandVisitHostGeometry,sc
  const terrain=Array.from({length:height},(_,i)=>source.terrain.slice((top+i)*fullWidth+left,(top+i)*fullWidth+left+width)).flat();
  return Object.freeze({version:1,access:'view-only',width,height,terrain:Object.freeze(terrain)});
 }
+
+/** Projection-relative spawn used by the local walk and optional cooperative exercise. */
+export function islandVisitWalkStart(map:IslandVisitPreview):Readonly<{x:number;z:number}>|null{
+ let first:Readonly<{x:number;z:number}>|null=null,bestRank=Infinity,bestDistance=Infinity;
+ map.terrain.forEach((tag,i)=>{
+  if(tag==='sea'||tag==='river')return;
+  const x=i%map.width,z=Math.floor(i/map.width);
+  const rank=tag==='plaza'?0:tag==='path'?1:tag==='bridge'?3:2;
+  const distance=Math.abs(x-(map.width-1)/2)+Math.abs(z-(map.height-1)/2);
+  if(rank<bestRank||(rank===bestRank&&distance<bestDistance)){
+   bestRank=rank;bestDistance=distance;first={x,z};
+  }
+ });
+ return first;
+}

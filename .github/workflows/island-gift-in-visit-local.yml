@@ -1,0 +1,58 @@
+name: Island gifts within real local visit
+on:
+  push:
+    branches: [codex/island-gift-in-visit-local-candidate]
+    paths: ['.github/workflows/island-gift-in-visit-local.yml','src/mini-games/gakuro-island/**','server/islandVisit*','scripts/test-island-visit-gift-*.mjs']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [gift, ordinary, production]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-visit-gift
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 30
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: git merge-base --is-ancestor 0c11d51b38ddeac2359b158757c4ce8236326145 HEAD && git diff --quiet 0c11d51b38ddeac2359b158757c4ce8236326145 HEAD -- package.json pnpm-lock.yaml public vite.config.ts
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: ${{ matrix.check == 'gift' }}
+        run: pnpm run typecheck && node scripts/test-island-visit-gift-browser.mjs
+      - if: ${{ matrix.check == 'ordinary' }}
+        run: |
+          for suite in room adapter loopback composed panel cooperative-walk cooperative-loopback tls-loopback treasure build pond; do
+            node "scripts/test-gakuro-island-visit-$suite.mjs"
+          done
+          QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_ISLAND_VISIT_BUILD=1 QA_ISLAND_VISIT_POND=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - if: ${{ matrix.check == 'production' }}
+        run: node scripts/test-island-visit-gift-production-off.mjs
+      - if: ${{ success() && matrix.check == 'gift' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: island-visit-gift-anonymous
+          path: /tmp/island-visit-gift/island-visit-gift-receiv*.png
+          if-no-files-found: error

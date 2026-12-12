@@ -4,8 +4,12 @@ import {freePositionAllowed,movementCell} from './freeMovement';
 import {CINEMA,CINEMA_HOURS,FILM_IDS,isFilm,parseCinemaLog,type Film} from './islandCinemaData';
 export const CINEMA_ENTRY={x:3,z:5};
 export const CINEMA_PROJECTOR={x:3,z:3};
-export const CINEMA_SEATS=[{x:1,z:2},{x:2,z:2},{x:4,z:2},{x:5,z:2},{x:1,z:3},{x:2,z:3},{x:4,z:3},{x:5,z:3}];
-export const cinemaWalkable=(p:IslandPoint)=>Number.isInteger(p.x)&&Number.isInteger(p.z)&&p.x>=0&&p.x<=6&&p.z>=1&&p.z<=5&&!CINEMA_SEATS.some(q=>p.x===q.x&&p.z===q.z);
+// The screening mark stays in the center. The physical projector is to the side
+// so its mesh and collision do not narrow the three-tile center aisle.
+export const CINEMA_PROJECTION_BOOTH={x:5,z:4};
+export const CINEMA_SEATS=[2,3].flatMap(z=>[0,1,5,6].map(x=>({x,z})));
+const CINEMA_FURNITURE=[...CINEMA_SEATS,CINEMA_PROJECTION_BOOTH];
+export const cinemaWalkable=(p:IslandPoint)=>Number.isInteger(p.x)&&Number.isInteger(p.z)&&p.x>=0&&p.x<=6&&p.z>=1&&p.z<=5&&!CINEMA_FURNITURE.some(q=>p.x===q.x&&p.z===q.z);
 export const atProjector=(p:IslandPoint)=>freePositionAllowed(p,cinemaWalkable)&&movementCell(p).x===CINEMA_PROJECTOR.x&&movementCell(p).z===CINEMA_PROJECTOR.z;
 export const cinemaOpen=(s:IslandState)=>{const h=getConditions(s).hour;return h>=CINEMA_HOURS[0]&&h<CINEMA_HOURS[1];};
 export const featuredFilm=(s:IslandState)=>FILM_IDS[(getConditions(s).day-1)%FILM_IDS.length];

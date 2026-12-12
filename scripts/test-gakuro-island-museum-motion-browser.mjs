@@ -9,6 +9,7 @@ import {createServer} from 'vite';
 
 const output=process.env.QA_OUTPUT||await mkdtemp(join(tmpdir(),'island-museum-motion-'));
 await mkdir(output,{recursive:true});
+const fishOnly=process.env.MUSEUM_MOTION_FISH_ONLY==='1';
 const time=new Date(2026,11,5,11).valueOf(),key='gakuro-island-save-v1';
 const spec=[
  {lang:'ja',w:1200,h:760,touch:false,math:'計算',unit:/1(?:けた|ケタ)のたし算/,start:/この条件で開始/,resume:/つづきから/},
@@ -95,25 +96,70 @@ try{
    assert.equal(await room.locator('[data-museum-exhibit=medaka]').getAttribute('data-placed'),'true');
    const donated=await aft();assert.equal(donated.energy,entered.energy-1,'existing donation fee');
    if(!fallback&&process.env.ISLAND_HERO_ASSETS)await render.and(page.locator('[data-island-room-avatar-style=model][data-island-room-avatar='+hero+']')).waitFor();
-   await move(3,6,-1,0,'KeyA');await move(3,3,0,-1,'KeyW');
+   // Additional tanks now border the center aisle. Walk north first; the
+   // original x=3 northbound shortcut hits a tank added to the collection.
+   async function reachFish(side){
+    assert.equal(await room.getAttribute('data-museum-position'),'4.000,6.000');
+    if(q.touch){
+     await move(4,2,0,-1,'KeyW');
+     await move(side==='freshwater'?3.27:4.73,2,side==='freshwater'?-1:1,0,side==='freshwater'?'KeyA':'KeyD');
+    }else{
+     for(let i=0;i<4;i++)await page.keyboard.press('ArrowUp');
+     await page.keyboard.press(side==='freshwater'?'ArrowLeft':'ArrowRight');
+    }
+   }
+   await reachFish('freshwater');
    await shot('museum-freshwater-walk-ja');
    await see('freshwater',{swim:6,bottom:2},'museum-fish-detail-ja');
    if(!fallback&&q.lang==='en'){
     await page.emulateMedia({reducedMotion:'reduce'});await render.and(page.locator('[data-museum-motion-state=reduced]')).waitFor();
     await page.emulateMedia({reducedMotion:'no-preference'});await render.and(page.locator('[data-museum-motion-state=active]')).waitFor();
    }
-   await act(button(2));await room.locator('[data-museum-watch-card=swim]').waitFor();await act(button(1));
-   if(!q.touch){for(let i=0;i<2;i++)await page.keyboard.press('ArrowRight');await see('saltwater',{swim:6,bottom:2});}
-   await choose(2,'insect');await move(4,3,0,-1,'KeyW');await see('flowers',{flutter:2,perch:1},'museum-insect-detail-ja');
-   await choose(3,'sea');await move(5,6,1,0,'KeyD');await move(5,3,0,-1,'KeyW');
-   await see('sea-floor',{pulse:1,sway:1,still:4},'museum-sea-detail-ja');
-   await act(page.locator('.island-sheet[data-island-interior=museum] > header button').first());await enterDoor.waitFor();
+   const medaka=await page.evaluate(async lang=>(await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts')).EXHIBIT_INFO.medaka.names[lang],{ja:0,en:1,hi:2}[q.lang]);
+   async function inspectFish(id,name){
+    await act(button(2));
+    const choices=room.locator('.island-museum-habitat-choices');
+    await act(choices.getByRole('button',{name,exact:true}));
+    await room.locator('[data-museum-watch-card=swim]').waitFor();
+    const view=room.locator('[data-island-fossil-model='+id+']');
+    await view.and(room.locator('[data-island-fossil-renderer='+(fallback?'fallback':'ready')+']')).waitFor();
+    if(!fallback)await view.locator('canvas').waitFor();
+    const card=room.locator('[data-museum-specimen-card='+id+']');
+    await act(card.locator(':scope > summary'));
+    const answer=await page.evaluate(async id=>(await import('/src/mini-games/gakuro-island/museumSpecimenCards.ts')).specimenObservation(id).correct,id);
+    await act(card.locator('[data-museum-specimen-choice="'+answer+'"]'));
+    await card.locator('[data-museum-specimen-result=found]').waitFor();
+    await act(button(1));
+    await button(2).evaluate(el=>new Promise((resolve,reject)=>requestAnimationFrame(()=>{
+     document.activeElement===el?resolve():reject(Error('The inspected tank button did not regain focus'));
+    })));
+   }
+   await inspectFish('medaka',medaka);
+   await choose(0,'fossil');await choose(1,'fish');await reachFish('saltwater');
+   await see('saltwater',{swim:6,bottom:2},'museum-saltwater-detail-ja');
+   const aji=await page.evaluate(async lang=>(await import('/src/mini-games/gakuro-island/museumHabitatLayouts.ts')).EXHIBIT_INFO.aji.names[lang],{ja:0,en:1,hi:2}[q.lang]);
+   await inspectFish('aji',aji);
+   if(!fishOnly){
+    await choose(2,'insect');
+    // The reopened center aisle goes directly to the flower display.
+    for(let i=0;i<3;i++)await page.keyboard.press('ArrowUp');
+    await see('flowers',{flutter:2,perch:1},'museum-insect-detail-ja');
+    await choose(3,'sea');await move(5,6,1,0,'KeyD');await move(5,3,0,-1,'KeyW');
+    await see('sea-floor',{pulse:1,sway:1,still:4},'museum-sea-detail-ja');
+   }
+   const leave={ja:'島へ出る',en:'Leave museum',hi:'しまへ でる'}[q.lang];
+   await act(page.locator('[data-island-interior=museum] > header').getByRole('button',{name:leave,exact:true}));
+   await enterDoor.waitFor();
    await enter(true);await enterDoor.waitFor();await act(enterDoor);
    await choose(1,'fish');assert.equal(await room.locator('[data-museum-exhibit=medaka]').getAttribute('data-placed'),'true');
    const saved=await aft();assert.equal(saved.fishDonations.medaka,true);assert.equal(saved.inventory.medaka??0,0);assert.deepEqual(saved.position,baseline.door);
    for(const k of ['coins','energy','insectDonations','seaDonations'])assert.deepEqual(saved[k],donated[k]);
+   assert.equal(saved.avatar,hero);
+   if(!fallback&&process.env.ISLAND_HERO_ASSETS)await render.and(page.locator('[data-island-room-avatar-style=model][data-island-room-avatar='+hero+']')).waitFor();
+   await reachFish('freshwater');await inspectFish('medaka',medaka);
+   assert.deepEqual((await aft()).fishDonations,saved.fishDonations);
    assert.deepEqual(errors,[]);
-   console.log('PASS',q.lang,q.w,q.h,'donate, real gallery walk, watch switch or 2D, motion preference, close and reload');
+   console.log('PASS',q.lang,q.w,q.h,'donation, freshwater and saltwater central aisles, 3D or fallback observation cards, focus restore, saved fish/hero after reload');
   }finally{await context.close();}
  }
 }finally{await browser?.close();await vite?.close();}
