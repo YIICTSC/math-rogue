@@ -1,0 +1,59 @@
+name: Island hometown exhibit bays and hall circulation
+on:
+  push:
+    branches: [codex/island-hometown-gallery-zones-qa]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [rules, ja, hi, en]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-hometown-layout
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+            public/fonts
+      - run: |
+          test "$(git rev-parse HEAD^)" = "98a3343405586bd16202f10470c8b76c2e10cc5d"
+          git diff --quiet HEAD^ HEAD -- src public server scripts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite == 'rules'
+        run: |
+          pnpm run typecheck
+          node scripts/test-gakuro-island-museum-hometown.mjs
+      - if: matrix.suite != 'rules'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.suite != 'rules'
+        env:
+          HOME_CASE: ${{ matrix.suite }}
+        run: |
+          if [ "$HOME_CASE" != en ]; then export HOME_CAPTURE=1; fi
+          node scripts/test-gakuro-island-museum-hometown-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.suite != 'rules'
+        with:
+          name: island-hometown-proofs-${{ matrix.suite }}
+          path: /tmp/island-hometown-layout/*.png
+          if-no-files-found: ignore
