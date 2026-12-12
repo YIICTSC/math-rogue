@@ -37,6 +37,15 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const room=new T.Scene();room.background=new T.Color('#dcece7');
  const camera=new T.OrthographicCamera(-6,6,6,-6,.1,70);camera.position.set(cx+sideEye,heightEye,cz+frontEye);camera.lookAt(cx,0,cz);
+ // Fit the real floor corners in the unzoomed camera, never use the canvas pixel
+ // width as a world-space distance. Keep the calculation independent of focus.
+ camera.updateMatrixWorld();
+ const corner=new T.Vector3();let fitWidth=0,fitHeight=0;
+ if(expanded)for(const x of [left-.4,left+w+.4])for(const z of [top-.15,top+d+.2])for(const y of [0,1.8]){
+   corner.set(x,y,z).applyMatrix4(camera.matrixWorldInverse);
+   fitWidth=Math.max(fitWidth,Math.abs(corner.x));
+   fitHeight=Math.max(fitHeight,Math.abs(corner.y));
+ }
  const light=new T.DirectionalLight('#fff1df',2.2);light.position.set(-4,9,8);room.add(light,new T.HemisphereLight('#fffcf0','#8ba9a1',2));
  const textures=new Set<T.Texture>(),geos=new Set<T.BufferGeometry>(),mats=new Map<string,T.MeshStandardMaterial>();
  const aquariumSpecimenBatch=kind==='fish';
@@ -314,10 +323,10 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
   }
  })();
  const resize=()=>{
-   const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
-   const aspect=w/h,span=expanded?Math.max((w*.42+d*.62)*.98,(w*.53+d*.32)/aspect):Math.max(5,(kind==='insect'?5.72:5.15)/aspect);
+   const viewportWidth=Math.max(1,host.clientWidth),viewportHeight=Math.max(1,host.clientHeight);
+   const aspect=viewportWidth/viewportHeight,span=expanded?Math.max(fitHeight+.26,(fitWidth+.28)/aspect):Math.max(5,(kind==='insect'?5.72:5.15)/aspect);
    camera.left=-span*aspect;camera.right=span*aspect;camera.top=span;camera.bottom=-span;camera.updateProjectionMatrix();
-   renderer.setSize(w,h,false);dirty=true;
+   renderer.setSize(viewportWidth,viewportHeight,false);host.dataset.museumCameraSpan=span.toFixed(2);dirty=true;
  };
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;observer?.observe(host);resize();
  const changeMotion=()=>{dirty=true;};reduced.addEventListener('change',changeMotion);
@@ -354,6 +363,6 @@ export function createIslandMuseum3d(host:HTMLDivElement,renderer:T.WebGLRendere
   ended=true;reduced.removeEventListener('change',changeMotion);hero.dispose();delete host.dataset.islandRoomAvatarStyle;delete host.dataset.islandRoomAvatar;seaRequests.abort();cancelAnimationFrame(frame);observer?.disconnect();
   for(const model of loaded)disposeFossilModel(model);
   for(const t of textures)t.dispose();for(const g of geos)g.dispose();for(const m of mats.values())m.dispose();specimenBatchMaterial?.dispose();
-  delete host.dataset.museumFocus;delete host.dataset.museumLiveCases;delete host.dataset.museumMotionState;delete host.dataset.museumHabitatMotion;delete host.dataset.islandMuseumModels;delete host.dataset.islandSeaSpecimenModels;delete host.dataset.museumFixtures;room.clear();renderer.renderLists.dispose();
+  delete host.dataset.museumCameraSpan;delete host.dataset.museumFocus;delete host.dataset.museumLiveCases;delete host.dataset.museumMotionState;delete host.dataset.museumHabitatMotion;delete host.dataset.islandMuseumModels;delete host.dataset.islandSeaSpecimenModels;delete host.dataset.museumFixtures;room.clear();renderer.renderLists.dispose();
  };
 }
