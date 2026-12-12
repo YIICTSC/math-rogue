@@ -7,7 +7,7 @@
 | [元のカート全列](https://www.bloggingadeadhorse.com/cart/Cart_GetList.php?listId=1&filename=file) | 列1〜19の19カテゴリ、505本 | `e7aa78a4101bcdcadb95f41f0636a74f561f96ef739ef5745f31b9f0df1f68b2` |
 | [BigFX全件](https://www.bloggingadeadhorse.com/cart/Cart_GetList.php?listId=8&filename=full) | 29本（元の「Spare」、重複なし） | `4eadfdb8fa04d2ff0e1dff44967a9e9366c6f5f98bd9258d445818c78a1ea091` |
 
-**元一覧534本のうち、掲載は525本・20区分。** Action 87本の後にBigFX追加27本を置き、続けて元の列2〜19を表示する。各カテゴリの内部順序を維持。カテゴリ見出し、ブートローダー、カート自体、別リンク先の作品はゲームに数えない。タイトルが同じ作品も、元のHEXパスが異なれば別作品として残す。FXデータBINを伴う47本のうち31本に別の初期セーブBINがある。
+**元一覧534本のうち、掲載は525本・20区分。** 先頭にBigFX追加27本を置き、その後にAction 87本と元の列2〜19を表示する。各カテゴリの内部順序を維持。カテゴリ見出し、ブートローダー、カート自体、別リンク先の作品はゲームに数えない。タイトルが同じ作品も、元のHEXパスが異なれば別作品として残す。FXデータBINを伴う47本のうち31本に別の初期セーブBINがある。
 
 ### 作品固有の利用条件により一覧から除外
 
