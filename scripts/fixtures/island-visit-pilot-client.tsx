@@ -19,10 +19,10 @@ function Pilot(){
   <h1>合成島の見学試験</h1>
   <p>普段の島・学習・持ち物・名前は読み込みません。</p>
   {isHost&&<form method="post" action={entry+'operator/stop'}><button type="submit">試験のアクセスを停止</button></form>}
-  <IslandVisitPanel lang={0} enabled guestOnly={!isHost} adapter={adapter} hostDraft={{
+  <IslandVisitPanel lang={0} enabled adapter={adapter} hostDraft={isHost?{
    preview:scope=>createIslandVisitHostPreview(syntheticIsland as IslandVisitHostGeometry,scope),
    open:map=>{reviewed.current=map;try{adapter.open({confirmed:true});}finally{reviewed.current=null;}},
-  }}/>
+  }:undefined}/>
  </main>;
 }
 createRoot(root).render(<Pilot/>);
