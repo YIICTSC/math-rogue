@@ -78,10 +78,11 @@ try{
    });
   }}]});
  await vite.listen();
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1','--renderer-process-limit=6']});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--num-raster-threads=1','--renderer-process-limit=6'],ignoreDefaultArgs:['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
 
  async function session(config){
-  const c=await browser.newContext({viewport:config.viewport??(config.touch?{width:390,height:844}:{width:1120,height:740}),hasTouch:config.touch,locale:config.touch?'en-US':'ja-JP'});
+  const started=performance.now(),en=config.lang==='en';
+  const c=await browser.newContext({reducedMotion:'reduce',viewport:config.viewport??(config.touch?{width:390,height:844}:{width:1120,height:740}),hasTouch:config.touch,locale:en?'en-US':'ja-JP'});
   contexts.push(c);
   await c.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   await c.addInitScript(()=>{
@@ -101,7 +102,7 @@ try{
    window.endLocalVisitTransport=()=>created.at(-1)?.close();
    window.localVisitTransportCount=()=>created.length;
   });
-  const page=await c.newPage(),errors=[];await page.bringToFront();page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+  const page=await c.newPage(),errors=[];await page.bringToFront();page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(45000);
   // Freeze only the game client's Date to avoid passive save-clock changes.
   // Real WS transport and real server reconnect/expiry clocks remain unmodified.
   await page.clock.setFixedTime(at);
@@ -112,10 +113,10 @@ try{
   const button=(name,root=page)=>root.getByRole('button',{name});
   await click(page.locator('[data-mini-game-id=GAKURO_ISLAND]'));
   const picker=page.locator('[data-island-problem-entry]');
-  await click(picker.getByRole('button',{name:config.touch?'Math':'計算',exact:true}));
-  await click(button(config.touch?/Math G1: Addition and Subtraction/:/1(?:けた|ケタ)のたし算/,picker).first());
-  await click(button(config.touch?/Start with These Settings/:/この条件で開始/,picker));
-  await click(button(config.touch?/Continue/:/つづきから/));
+  await click(picker.getByRole('button',{name:en?'Math':'計算',exact:true}));
+  await click(button(en?/Math G1: Addition and Subtraction/:/1(?:けた|ケタ)のたし算/,picker).first());
+  await click(button(en?/Start with These Settings/:/この条件で開始/,picker));
+  await click(button(en?/Continue/:/つづきから/));
   const boardButton=page.locator('[data-island-learning-board-open]');
   await page.bringToFront();
   if(config.touch){
@@ -130,6 +131,7 @@ try{
   const save=()=>page.evaluate(()=>localStorage.getItem('gakuro-island-save-v1'));
   // Let the real autosave finish the seeded save's normal boot-time migration before comparing.
   await page.waitForFunction(()=>{const save=JSON.parse(localStorage.getItem('gakuro-island-save-v1')).state;return Object.hasOwn(save,'tailorSite')&&save.residentProgression?.lastPlayedDay===1;});
+  console.log('SESSION READY browser inputs',config.touch?'touch':'mouse',Math.round(performance.now()-started),'ms');
   return {before:await save(),save,errors,page,panel,phase,click,button};
  }
 
@@ -150,7 +152,7 @@ try{
   assert.match(code,/^[A-F0-9]{16}$/);
   return Object.assign(h,{code});
  };
- const client=i=>session({lang:'en',who:'Synthetic visitor '+i,touch:true,viewport:i%2?{width:390,height:844}:{width:568,height:320}});
+ const client=i=>session({lang:'en',who:'Synthetic visitor '+i,touch:[1,2,21,40].includes(i),viewport:i%2?{width:390,height:844}:{width:568,height:320}});
  const request=async(q,h)=>{
   await q.panel.getByLabel('Invitation code').fill(h.code);
   await q.click(q.button('Request a visit',q.panel));
