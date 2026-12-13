@@ -218,6 +218,16 @@ async function visit(width,height,requestDebug,lite=false) {
     await snap('report')
     await click(btn('露（水のしずく）'));assert.equal((await record()).dew,true)
     await click(btn('‹ 戻る'))
+    async function battleCards(cup=false){
+      for(let i=0;i<62;i++){
+        if(await screen('result').count())break
+        const available=page.locator('.gm-hand button:enabled')
+        const hits=page.locator('.gm-hand button:enabled:not([data-loss="0"])');
+        if(await hits.count())await click(hits.first());
+        else if(await available.count())await click(available.first());else await click(btn('ターン終了'))
+      }
+      if(cup)await screen('result').waitFor();else await next('result');
+    }
     async function duel(label,goal){
       await click(btn(label))
       await next('school')
@@ -227,14 +237,7 @@ async function visit(width,height,requestDebug,lite=false) {
       }
       await click(btn('交流戦を始める'));await next('battle')
       assert.equal(await btn('捕獲不可').isEnabled(),false)
-      for(let i=0;i<62;i++){
-        if(await screen('result').count())break
-        const available=page.locator('.gm-hand button:enabled')
-        const hits=page.locator('.gm-hand button:enabled:not([data-loss="0"])');
-        if(await hits.count())await click(hits.first());
-        else if(await available.count())await click(available.first());else await click(btn('ターン終了'))
-      }
-      await next('result')
+      await battleCards();
       assert.ok((await record()).wins.includes(goal))
       if(goal==='dragonCaptain')await page.locator('.gm-pass').filter({hasText:'8/8'}).waitFor();
       await snap(goal)
@@ -557,6 +560,55 @@ async function visit(width,height,requestDebug,lite=false) {
     await click(btn('手帳'));await snap('all-certificates');await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
     await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),eighth);
+    await click(btn('手帳'));await click(btn('全国生物研究選手権'));await next('cup');
+    await page.locator('.gm-cup-glass img').evaluate(i=>i.decode());
+    await page.locator('[data-stage="3d"] canvas').first().waitFor();
+    await page.waitForTimeout(450);await snap('nationals');
+    await click(btn('先頭のデッキ編集'));await next('deck');await click(btn('守り'));
+    await click(btn('このデッキを使う'));await next('cup');
+    const beforeCup=await record();
+    assert.equal(beforeCup.cup??0,0);
+    await click(btn('試合を始める'));await next('battle');
+    await click(btn('退く'));await next('cup');
+    assert.deepEqual(await record(),beforeCup);
+    for(let round=0;round<8;round++){
+      await click(btn('試合を始める'));await next('battle');
+      const legs=round===7?3:1;
+      for(let leg=0;leg<legs;leg++){
+        if(round===7)await snap('final-'+(leg+1));
+        assert.equal(await btn(/捕獲網/).count(),0);
+        await battleCards(true);
+        const state=await record();
+        const cleared=round+Number(leg===legs-1);
+        assert.equal(state.cup,cleared);
+        assert.equal(state.coins,beforeCup.coins+40*cleared);
+        if(leg<legs-1){
+          await snap('relay-'+leg);
+          await click(page.locator('button[data-relay="0"]'));await next('battle');
+        }
+      }
+      if(round===3){
+        const saved=await record();
+        await click(btn('フィールドへ'));await next('field');
+        await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+        await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+        assert.deepEqual(await record(),saved);
+        await click(btn('手帳'));await click(btn('全国生物研究選手権'));await next('cup');
+      }else if(round<7){await click(btn('次の試合へ'));await next('cup')}
+    }
+    await click(btn('表彰式へ'));await next('ending');
+    await page.locator('.gm-awards img').evaluate(i=>i.decode());
+    await snap('champion');
+    await click(btn('冒険を続ける'));await next('field');
+    const champion=await record();
+    assert.equal(champion.cup,8);
+    assert.deepEqual(champion.wins,beforeCup.wins);
+    await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    assert.deepEqual(await record(),champion);
+    await click(btn('手帳'));await click(btn('優勝の記録'));await next('ending');await click(btn('冒険を続ける'));await next('field');
+    assert.deepEqual(await record(),champion);
+    console.log('PASS nationals → seven matches → champion relay → awards → continue after reload');
     await click(btn('星詠みへ'));
     await btn('古代遺跡').waitFor();
     assert.equal((await record()).region,'stars');

@@ -126,7 +126,7 @@ export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','re
 export type Wild=typeof wildlife[number]
 export type Region='school'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
 export type Save={
- version:3; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:3; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
@@ -157,6 +157,7 @@ export function valid(s:Save):boolean{
  (!s.wins.includes('starsMember')||!!s.runes)&&(!s.wins.includes('starsCaptain')||s.wins.includes('starsMember'))&&
  (s.relic===undefined||s.relic===true&&dragonOpen(s)&&dragonNotes(s))&&
  (!s.wins.includes('dragonMember')||!!s.relic)&&(!s.wins.includes('dragonCaptain')||s.wins.includes('dragonMember'))&&
+ (s.cup===undefined||n(s.cup,8)&&(s.cup===0||eligible(s)))&&
  (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s)||s.region==='city'&&cityOpen(s)||s.region==='volcano'&&volcanoOpen(s)||s.region==='snow'&&snowOpen(s)||s.region==='stars'&&starsOpen(s)||s.region==='dragon'&&dragonOpen(s))
 }
 // Retain the original storage slot for launcher deletion. Never rewrite on read.
@@ -525,7 +526,7 @@ export function encounter(s:Save,id:Id,school?:School){
   // The two visible mana turns leave time to switch, defend or weaken.
   foe.hand=[2,3,1,4,0];foe.pile=[5,0,0,1,0]
  }
- return {id,school,foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
+ return {id,school,cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
  actualDeltas:undefined as Deltas|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
@@ -535,7 +536,7 @@ export const cost=(m:Move,b:Battle)=>getCardPlayCost(m,b.energy)+frostFee(m,ally
 export const ally=(b:Battle)=>b.allies[b.active]
 export const intent=(b:Battle)=>b.foe.cards[b.foe.hand[0]]
 export function captureRate(s:Save,b:Battle){
- return b.school?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
+ return b.school||b.cup?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
 function switchTo(b:Battle,index:number){
  b.active=index;b.serial++;b.action='swap';b.cardName='';b.cardEffect='normal';b.actualDeltas=undefined
@@ -569,7 +570,7 @@ function predict(b:Battle,s:Save,source:Side,target:Side,index:number){
  const type=species[p.id][1],other=species[b.id][1]
  const ratio=neutral(n)?1:player?affinity(m.element??type,other):affinity(m.element??other,type)
  const base=getCardDamage(m,{block:source.guard,cardsPlayedThisTurn:player?b.played:0,attacksPlayedThisTurn:player?b.attacks:0})
- const strength=player?Math.floor(level(p)/2)+Number(p.nature===0):b.school?3:1
+ const strength=player?Math.floor(level(p)/2)+Number(p.nature===0):b.cup?5+Math.floor(b.cup.round/2):b.school?3:1
  const flash=m.flash&&target.weak>0?4:0
  const discharge=m.discharge?source.charge:0
  const charge=Math.min(3,source.charge-discharge+(m.charge||0))
@@ -598,7 +599,14 @@ function predict(b:Battle,s:Save,source:Side,target:Side,index:number){
  const block=(m.block||0)+(player&&m.block&&p.nature===1?1:0)
  return {raw,loss,heal,block,mana,awakened,breath,summon,combo,mirage,dodged,freeze,frostCost,frostLoss,burn,recoil,charge,chain,discharge,generated,counter,ratio:base?ratio:1,attack:base>0}
 }
-export const enemyPreview=(s:Save,b:Battle)=>predict(b,s,b.foe,ally(b),0)
+export function enemyPreview(s:Save,b:Battle){
+ // The foe takes status damage and loses guard before acting. Preview the
+ // same pre-action state without mutating the board or rolling the draw pile.
+ const foe={...b.foe}
+ tick(foe,b.id)
+ const forecast=predict({...b,foe},s,foe,ally(b),0)
+ return {...forecast,cancelled:foe.hp===0,loss:foe.hp===0?0:forecast.loss}
+}
 export const preview=(s:Save,b:Battle,index:number)=>predict(b,s,ally(b),b.foe,index)
 // Reorder a real card instead of duplicating it. If a player holds nothing
 // offensive, retrieve one attack from the draw pile only. Never refill on a miss.
@@ -665,6 +673,11 @@ function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  if(breath)b.log='古竜の究極ブレス！ 覚醒終了'
 }
 function check(b:Battle){
+ if(b.cup&&ally(b).hp===0){
+  const next=b.allies.findIndex(u=>u.hp>0)
+  if(next===-1){b.outcome='defeat';return}
+  if(!b.foe.hp)switchTo(b,next)
+ }
  if(!b.foe.hp)b.outcome='victory'
  else if(!ally(b).hp){
   const i=b.allies.findIndex(a=>a.hp>0)
@@ -703,12 +716,68 @@ export function endTurn(s:Save,b:Battle){
  check(b)
 }
 export function castNet(s:Save,b:Battle,roll=Math.random()){
- if(b.outcome||b.school||b.energy<1)return
+ if(b.outcome||b.school||b.cup||b.energy<1)return
  b.energy--;b.serial++;b.actualDeltas=undefined;b.cardName='';b.cardEffect='normal'
  if(roll*100<captureRate(s,b))b.outcome='caught'
  else {b.log='網をすり抜けた！ もう少し弱らせよう。';b.action='idle'}
 }
+// The CPU shows exactly one upcoming action. Each competitor has a real
+// ten-card opening deck. From turn eleven onward normal shuffling applies.
+type CupLine={id:Id;hp:number;order:number[]}
+const lineUp=(id:Id,hp:number,...order:number[]):CupLine=>({id,hp,order})
+export const nationals:readonly (readonly CupLine[])[]=[
+ [lineUp('wing',113,0,1,5,4,2,3,0,0,4,1)],
+ [lineUp('miner',126,4,3,2,5,1,3,0,0,4,1)],
+ [lineUp('lantern',132,0,3,2,5,1,4,3,0,4,1)],
+ [lineUp('dynamo',167,4,3,2,5,0,1,3,0,4,1)],
+ [lineUp('chime',157,1,5,4,3,2,0,4,1,3,0)],
+ [lineUp('eclipse',184,2,3,1,4,5,2,0,3,0,1)],
+ [lineUp('shell',197,3,2,4,5,1,2,4,3,0,0)],
+ [lineUp('caldera',173,3,4,1,5,2,3,0,0,4,1),
+  lineUp('berg',168,3,4,2,5,1,0,2,4,3,0),
+  lineUp('wyrm',220,2,3,4,1,0,3,2,0,5,1)]
+]
+export const cupRound=(s:Save)=>s.cup??0
+function opponent(s:Save,round:number,leg:number){
+ const {id,hp,order}=nationals[round][leg]
+ const b=encounter(s,id)
+ b.cup={round,leg}
+ b.foe.hp=b.foe.max=hp
+ b.foe.hand=order.slice(0,5);b.foe.pile=order.slice(5).reverse()
+ b.log=round===7?'王者戦 '+(leg+1)+'/3':'全国 · 第'+(round+1)+'試合'
+ return b
+}
+export function startCup(s:Save){
+ const round=cupRound(s)
+ if(!eligible(s)||!nationals[round])return
+ return opponent(s,round,0)
+}
+function currentMatch(s:Save,b:Battle){
+ const c=b.cup
+ return !!c&&c.round===cupRound(s)&&eligible(s)&&nationals[c.round]?.[c.leg]?.id===b.id
+}
+export const nextOpponent=(b:Battle)=>b.cup&&!b.foe.hp&&b.outcome==='victory'?nationals[b.cup.round]?.[b.cup.leg+1]?.id:undefined
+export const restHp=(a:Side)=>a.hp>0?Math.min(a.max,a.hp+12):0
+export function relay(s:Save,b:Battle,index:number){
+ if(!b.cup||!currentMatch(s,b)||!nextOpponent(b)||!Number.isInteger(index)||!b.allies[index]?.hp||b.allies.length!==s.squad.length)return
+ const next=opponent(s,b.cup.round,b.cup.leg+1)
+ next.allies.forEach((a,i)=>{a.hp=restHp(b.allies[i])})
+ next.active=index
+ return next
+}
 export function settle(s:Save,b:Battle){
+ if(b.cup){
+  if(!currentMatch(s,b)||!b.outcome||b.outcome==='caught')return
+  record(s,b.id)
+  if(b.outcome==='victory'&&!b.foe.hp&&!nextOpponent(b)&&b.allies[b.active]?.hp>0){
+   // Save only a complete match. Never persist a partial final or allow
+   // a repeated result to grant a second reward.
+   s.cup=b.cup.round+1;s.coins+=40
+   const partner=s.roster[s.squad[b.active]]
+   partner.xp+=15;partner.bond++
+  }
+  return
+ }
  const lead=s.roster[s.squad[b.active]]
  record(s,b.id)
  if(b.outcome==='caught'){

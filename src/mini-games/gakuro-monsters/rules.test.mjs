@@ -588,3 +588,71 @@ test('Resonance reserves exactly one breath, announces it and clears its charge 
  const fresh=game.encounter(s,'wyrm','dragonCaptain')
  assert.equal(game.ally(fresh).spent,false);assert.equal(game.ally(fresh).cards[5].name,'流星の翼')
 })
+
+function qualified(){
+ const s=game.start('tide')
+ for(const id of game.wildlife)game.observe(s,id,true)
+ Object.assign(s,{dew:true,gates:true,cave:true,circuit:true,thermal:true,ice:true,runes:true,relic:true,region:'dragon',
+   wins:['member','captain','waterMember','waterCaptain','mineMember','mineCaptain','cityMember','cityCaptain','volcanoMember','volcanoCaptain','snowMember','snowCaptain','starsMember','starsCaptain','dragonMember','dragonCaptain']})
+ s.roster.push(game.friend('wing'));s.squad.push(1);s.caught.push('wing');game.record(s,'wing')
+ return s
+}
+test('Nationals require eight distinct certificates. One checkpoint per match, never a partial championship.',()=>{
+ const s=qualified()
+ assert.deepEqual(game.migrate(structuredClone(s)),s)
+ for(const k of game.certificates){
+  const invalid={...s,wins:s.wins.filter(w=>w!==k)}
+  assert.equal(game.startCup(invalid),undefined)
+  assert.equal(game.valid({...invalid,cup:1}),false)
+ }
+ for(const cup of [-1,10,.1,null,'1'])assert.equal(game.valid({...s,cup}),false)
+ for(let round=0;round<8;round++){
+  let b=game.startCup(s)
+  assert.equal(b.cup.round,round)
+  game.castNet(s,b,0);assert.equal(b.outcome,null);assert.equal(b.energy,3)
+  const loss=structuredClone(b)
+  loss.outcome='defeat';game.settle(s,loss)
+  assert.equal(game.cupRound(s),round)
+  const before=s.coins
+  for(let leg=0;leg<game.nationals[round].length;leg++){
+   b.outcome='victory';b.foe.hp=0;b.allies[0].hp=7;b.allies[1].hp=0
+   game.settle(s,b)
+   const once=structuredClone(s)
+   game.settle(s,b);assert.deepEqual(s,once)
+   if(game.nextOpponent(b)){
+    assert.equal(s.cup,7);assert.equal(s.coins,before)
+    assert.equal(game.startCup(game.migrate(structuredClone(s))).id,'caldera')
+    assert.equal(game.relay(s,b,1),undefined)
+    b=game.relay(s,b,0);assert.equal(b.cup.leg,leg+1)
+    assert.equal(b.allies[0].hp,19);assert.equal(b.allies[1].hp,0)
+   }
+  }
+  assert.equal(s.cup,round+1);assert.equal(s.coins,before+40)
+  assert.deepEqual(game.migrate(structuredClone(s)),s)
+ }
+ assert.equal(game.startCup(s),undefined)
+ assert.equal(s.wins.length,16)
+ game.travel(s,'stars');assert.equal(s.region,'stars')
+})
+test('Counter double knockouts: a survivor may advance, a wiped squad retries',()=>{
+ for(const survivor of [true,false]){
+  const s=qualified();s.cup=4
+  const b=game.startCup(s)
+  b.foe.hp=1;b.foe.counter=6;b.allies[0].hp=1;b.allies[0].hand=[0]
+  b.allies[1].hp=Number(survivor)
+  game.playCard(s,b,0);game.settle(s,b)
+  assert.equal(b.outcome,survivor?'victory':'defeat')
+  assert.equal(s.cup,survivor?5:4)
+ }
+})
+test('A telegraphed guard strike accounts for pre-action ticks and death without advancing the board',()=>{
+ const s=qualified();s.cup=4
+ for(const hp of [1,32]){
+  const b=game.startCup(s)
+  b.foe.guard=12;b.foe.hand=[3,0];b.foe.hp=hp;b.foe.venom=1
+  const state=structuredClone(b),forecast=game.enemyPreview(s,b)
+  assert.deepEqual(b,state);assert.equal(forecast.cancelled,hp===1)
+  game.endTurn(s,b)
+  assert.equal(forecast.loss,game.ally(state).hp-game.ally(b).hp)
+ }
+})

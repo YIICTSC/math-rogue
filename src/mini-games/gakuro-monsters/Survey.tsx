@@ -38,7 +38,8 @@ export function quest(s:Save,t:Tr){
   if(!s.relic)return t('星竜の遺跡を復旧','Repair the sluice')
   if(!s.wins.includes('dragonMember'))return t('竜星部員と対戦','Meet the member')
   if(!s.wins.includes('dragonCaptain'))return t('竜星部長に挑戦','Face the captain')
-  return t('全国大会出場資格 ✓','Nationals eligible ✓')
+  if(s.cup===8)return t('全国優勝 ✓','National champion ✓')
+  return t('手帳で全国大会へ','Journal → Nationals')+(' '+(s.cup??0)+'/8')
  }
  if(s.region==='stars'){
   if(!bio.starsNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('wisp')?'veil':'wisp')
