@@ -3,6 +3,7 @@ import type {LanguageMode} from '../../types'
 import {assetUrl} from '../../utils/assetPaths'
 import DeckLab,{Affinities,effectText} from './DeckLab'
 import StudyPanel from './StudyPanel'
+import {RivalBook,RivalIntro,RivalResult,rivalComment} from './Rivals'
 import Classroom,{ClassResult} from './Classroom'
 import {CupLobby,CupIntro,CupResult,Awards,commentary} from './Nationals'
 import Relic,{Resonance} from './Relic'
@@ -19,7 +20,7 @@ import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
 import './monsters.css'
 
-type Page='classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
+type Page='rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
 type Props={onExit:()=>void;languageMode?:LanguageMode}
 type Tr=(ja:string,en:string)=>string
 const art='sprites/mini-game-titles/gakuro-monsters.webp'
@@ -45,6 +46,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const [save,setSave]=useState<Save|null>(initial.s),current=useRef(save)
  const [page,to]=useState<Page>('title'),[selected,select]=useState<Id>('ember')
  const [idx,index]=useState(0),[school,choose]=useState<School>('rival')
+ const [peer,showRival]=useState<bio.Rival>('mio')
  const [wildId,watch]=useState<bio.Wild>('silk')
  const [battle,setBattle]=useState<Battle|null>(null)
  const [low,setLow]=useState(options),[study,setStudy]=useState(false)
@@ -69,6 +71,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  function visit(k:Place|undefined,net:boolean,observe=false){
   const s=current.current!
   if(!k){say(net?t('生き物のそばで網を振ろう。','Approach a creature first.'):t('地図の目印をタップして近づこう。','Tap a landmark to walk there.'));return}
+  if(k==='rival'){showRival('mio');to('rivals');return}
   if(k==='groveExit'){update(d=>bio.travel(d,'forest'));field();return}
   if(k==='waterExit'){update(d=>bio.travel(d,'water'));field();return}
   if(k==='mineExit'){update(d=>bio.travel(d,'mine'));field();return}
@@ -127,6 +130,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(!next)return
   update(d=>bio.record(d,next.id));setBattle(next);to('battle')
  }
+ if(page==='rivals')return box(<>{heading(t('共同研究ノート','Research partners'),()=>to('journal'))}
+  <RivalBook s={s} t={t} low={low} id={peer} choose={showRival}
+   submit={path=>update(d=>{bio.fileProject(d,peer,path)})} start={()=>round(bio.startRival(s,peer))}
+   edit={()=>{index(s.squad[0]);back('rivals');to('deck')}}/></>)
  if(page==='classroom')return box(<>{heading(t('夜の黒板','Night classroom'),()=>to('journal'))}
   <Classroom s={s} t={t} low={low} english={english} update={update} duel={()=>round(bio.practice(s))}
    deck={()=>{index(bio.chalkIndex(s));back('classroom');to('deck')}}
@@ -186,6 +193,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='journal'||page==='lab')return box(<>{heading(page==='lab'?t('生物室 · 保護センター','Biology lab'):t('研究ノート','Journal'))}
  <p>{goal} · {funds} · {t('正解','Correct')} {s.study} · {t('回復薬','Potions')} {s.potions}</p>
  {cupButton}
+ <button onClick={()=>to('rivals')}>{t('共同研究ノート','Research partners')}</button>
  <button onClick={()=>to('classroom')}>{t('夜の黒板','Night classroom')}</button>
  {page==='lab'&&guide}
  <div className="gm-actions"><Affinities t={t}/><button onClick={()=>book('dex',page)}>{t('生物図鑑','Field guide')} {s.seen.length}/{bio.ids.length}</button>
@@ -199,8 +207,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   const p=s.roster[i]
   return <button key={i} onClick={()=>{index(i);back(page);to('partner')}}>{s.squad.includes(i)?'★ '+(s.squad.indexOf(i)+1):'◇'} {bio.name(p.id)} Lv.{bio.level(p)} {bio.canEvolve(p)?t('進化可','Evolve'):''}</button>
  })}</div></>)
- if(page==='deck')return frame(<DeckLab p={partner} study={s.study} t={t} stat={stat} close={()=>to(origin==='classroom'||origin==='cup'||origin==='school'?origin:'partner')}
-  apply={list=>{update(d=>{bio.equip(d.roster[idx],d.study,list)});to(origin==='classroom'||origin==='cup'||origin==='school'?origin:'partner')}}/>)
+ if(page==='deck')return frame(<DeckLab p={partner} study={s.study} t={t} stat={stat} close={()=>to(origin==='rivals'||origin==='classroom'||origin==='cup'||origin==='school'?origin:'partner')}
+  apply={list=>{update(d=>{bio.equip(d.roster[idx],d.study,list)});to(origin==='rivals'||origin==='classroom'||origin==='cup'||origin==='school'?origin:'partner')}}/>)
  if(page==='partner'||page==='evolved'){
   const id=partner.id,team=s.squad.includes(idx),first=s.squad[0]===idx
   return box(<>{heading(page==='evolved'?t('進化成功！','Evolved!'):bio.name(id),()=>to(origin))}
@@ -263,6 +271,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <button className="gm-cta" disabled={locked} onClick={()=>launch(target,school)}>{t('交流戦を始める','Start duel')}</button></>)
  }
  const b=battle!,active=s.roster[s.squad[b.active]],a=bio.ally(b)
+ if(page==='result'&&b.rival)return box(<RivalResult b={b} t={t} low={low} back={()=>to('rivals')} field={()=>field()}/>)
  if(page==='result'&&b.lesson)return box(<ClassResult b={b} t={t} back={()=>to('classroom')} field={()=>field()}/>)
  if(page==='result'&&b.cup)return box(<CupResult s={s} t={t} battle={b} go={enterCup} leave={()=>field()} relay={j=>round(bio.relay(s,b,j))}/>)
  if(page==='result'){
@@ -285,9 +294,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const health=(id:Id,u:typeof a)=><div className="gm-unit"><strong>{bio.name(id)}</strong> {u.hp}/{u.max} <small>◆{u.guard} ☠{u.venom} ↓{u.weak}{u.counter>0&&' ↩'+u.counter}{u.charge>0&&' ϟ'+u.charge+'/3'}{u.burn>0&&' 🔥'+u.burn}{u.freeze>0&&(u===a?' ❄+1':' ❄−3')}{u.summon>0&&' ✦+5'}{u.mirage>0&&' ◇6'}{id==='wyrm'&&!u.spent&&(' ✦'+u.mana+'/2')}</small><progress max={u.max} value={u.hp}/></div>
  return frame(<div className="gm-battle"><div className="gm-strip">{health(active.id,a)}{health(b.id,b.foe)}<Affinities t={t} attacker={active.id} defender={b.id}/>{studyButton}</div>
  <div className="gm-view"><Stage english={english} monsterId={b.id} name={bio.name(b.id)} allyId={active.id} allyName={bio.name(active.id)} mode="battle" classroom={!!b.lesson} tournament={!!b.cup} intentLabel={b.cup?cue:undefined} awakened={b.foe.awake} allyAwakened={a.awake} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} cardName={b.cardName} cardEffect={b.cardEffect} actualDeltas={b.actualDeltas} action={b.action} actionKey={b.serial} lowPower={low}/>
+ {b.rival&&<RivalIntro b={b} t={t}/>}
  {b.cup&&<CupIntro t={t} b={b}/>}
  {b.actualDeltas?.awakened===1&&<Resonance key={b.serial} t={t} enemy={b.action==='hit'}/>}</div>
- <div className="gm-status"><b>{'T'+b.turn+' ⚡'+b.energy+'/3'}</b><span>{a.freeze?t('凍結 · 初撃⚡＋１','Frost · first hit ⚡+1'):b.cup?commentary(b,t):b.log}</span><span>{t('予告','Intent')} · {forecast.cancelled?t('行動前に決着','Status KO'):intent.breath?t('炎ブレス HP−','Fire HP−')+forecast.loss:intent.name}{b.foe.summon&&intent.damage?t('＋５','+5'):''} {intent.breath||forecast.cancelled?'':stat(intent)}</span></div>
+ <div className="gm-status"><b>{'T'+b.turn+' ⚡'+b.energy+'/3'}</b><span>{a.freeze?t('凍結 · 初撃⚡＋１','Frost · first hit ⚡+1'):b.cup?commentary(b,t):rivalComment(b,t)}</span><span>{t('予告','Intent')} · {forecast.cancelled?t('行動前に決着','Status KO'):intent.breath?t('炎ブレス HP−','Fire HP−')+forecast.loss:intent.name}{b.foe.summon&&intent.damage?t('＋５','+5'):''} {intent.breath||forecast.cancelled?'':stat(intent)}</span></div>
  <div className="gm-hand">{a.hand.map((n,i)=>{
   const m=a.cards[n],hit=bio.preview(s,b,i)
   const forecast=hit.attack?(hit.combo?'✦':hit.dodged?'◇':effectText(hit.ratio,t))+' HP−'+hit.loss+(hit.counter?' ↩'+hit.counter:''):''
@@ -296,8 +306,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  })}</div>
  <div className="gm-actions">
  <button className="gm-cta" onClick={()=>act(bio.endTurn)}>{t('ターン終了','End turn')}</button>
- {!b.cup&&!b.lesson&&<button disabled={!!b.school||b.energy<1} onClick={()=>act(bio.castNet)}>{b.school?t('捕獲不可','Duel'):t('捕獲網','Net')+' '+bio.captureRate(s,b)+'% ⚡1'}</button>}
+ {!b.cup&&!b.rival&&!b.lesson&&<button disabled={!!b.school||b.energy<1} onClick={()=>act(bio.castNet)}>{b.school?t('捕獲不可','Duel'):t('捕獲網','Net')+' '+bio.captureRate(s,b)+'% ⚡1'}</button>}
  <button disabled={!s.potions||a.hp>=a.max||b.energy<1} onClick={()=>act((d,r)=>{d.potions--;r.energy--;bio.ally(r).hp=Math.min(a.max,a.hp+15)})}>{t('薬','Heal')} ×{s.potions} ⚡1</button>
  {s.squad.map((i,j)=>j!==b.active&&<button key={i} disabled={!b.allies[j].hp||b.energy<1||b.swapped} onClick={()=>act((_,r)=>bio.swap(r,j))}>{t('交代','Swap')} · {bio.name(s.roster[i].id)} ⚡1</button>)}
- <button onClick={()=>b.lesson?to('classroom'):b.cup?enterCup():field()}>{t('退く','Leave')}</button></div></div>)
+ <button onClick={()=>b.rival?(update(d=>{bio.withdrawRival(d,b)}),to('rivals')):b.lesson?to('classroom'):b.cup?enterCup():field()}>{t('退く','Leave')}</button></div></div>)
 }

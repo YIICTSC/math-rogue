@@ -610,6 +610,40 @@ async function visit(width,height,requestDebug,lite=false) {
     assert.deepEqual(await record(),champion);
     console.log('PASS nationals → seven matches → champion relay → awards → continue after reload');
     assert(!models.some(p=>/\/(chalk|golem)\.glb$/.test(p)));
+    assert(!models.some(p=>p.includes('/gakuro-monsters/rival-')));
+    await click(btn('手帳'));await click(btn('共同研究ノート'));await next('rivals');
+    const rivalStage=()=>page.locator('[data-rival-stage="3d"] canvas').first().waitFor();
+    const startDuel=async()=>{await click(btn('対戦を始める'));await next('battle');assert.equal(await btn(/^捕獲網/).count(),0)};
+    for(const [id,answers] of Object.entries({mio:[0,2],saku:[1,2,2,0],ritsu:[2,0]})){
+      await click(page.locator('[data-rival="'+id+'"]'));await rivalStage();
+      assert(models.some(p=>p.endsWith('/gakuro-monsters/rival-'+id+'.glb')));
+      await page.waitForTimeout(350);await snap('rival-'+id);
+      await startDuel();await click(btn('退く'));await next('rivals');
+      const retreat=(await record()).rivals[id];
+      assert(retreat.left===1&&retreat.last==='left'&&!retreat.project);
+      for(let n=1;n<=(id==='mio'?3:2);n++){
+        await startDuel();await battleCards(true);await rivalStage();
+        const won=(await record()).rivals[id];
+        assert(won.wins===n&&won.last==='won'&&!!won.project===(n!==1));
+        await click(btn('共同研究ノートへ'));await next('rivals');
+        if(n===1){
+          await rivalStage();
+          const select=k=>click(page.locator('[data-choice="'+k+'"]'));
+          await select(answers[0]);await click(btn('１手戻る'));
+          for(const choice of answers)await select(choice);
+          await snap('project-'+id);
+          await click(btn('ふたりで記録する'));
+          assert((await record()).rivals[id].project);
+        }
+      }
+    }
+    const rivalsSave=await record();
+    assert.equal(rivalsSave.cup,8);
+    assert.equal(rivalsSave.coins,champion.coins+135);
+    await click(btn('‹ 戻る'));await next('journal');await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    assert.deepEqual(await record(),rivalsSave);
+    console.log('PASS three rivals → leave → duel → shared research → rematch → friendly → continue after reload');
     await click(btn('手帳'));await click(btn('夜の黒板'));await next('classroom');
     await page.locator('img[src*="classroom.webp"]').evaluate(i=>i.decode());
     const mark=pos=>click(page.locator('[data-chalk="'+pos+'"]'));
@@ -645,7 +679,7 @@ async function visit(width,height,requestDebug,lite=false) {
     await click(btn('‹ 戻る'));await next('classroom');
     await click(btn('‹ 戻る'));await next('journal');
     const finishedClass=await record();
-    assert.equal(finishedClass.coins,champion.coins+30);
+    assert.equal(finishedClass.coins,rivalsSave.coins+30);
     assert.equal(finishedClass.cup,8);
     await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
     await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');

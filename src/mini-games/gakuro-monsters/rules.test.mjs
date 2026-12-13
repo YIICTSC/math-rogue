@@ -710,3 +710,63 @@ test('Practice requires the chalk partner to take part. Evolution and completion
  assert.equal(game.valid({...s,roster:[...s.roster,p]}),false)
  assert.equal(game.valid({...s,classroom:1}),false)
 })
+
+test('Rival research: different starters, independent history, separate retreats and no reward replays',()=>{
+ const starters=game.starters.map(k=>game.start(k))
+ assert.equal(new Set(starters.map(s=>game.rivalPlan(s,'mio').id)).size,3)
+ for(const s of starters){
+  s.wins.push('rival')
+  assert.deepEqual(game.migrate(structuredClone(s)),s)
+  assert.equal(game.startRival(s,'saku'),undefined)
+  assert.equal(game.startRival(s,'ritsu'),undefined)
+  const b=game.startRival(s,'mio'),before=structuredClone(b)
+  game.castNet(s,b,0);assert.deepEqual(b,before)
+  assert.ok(game.withdrawRival(s,b));assert.equal(game.withdrawRival(s,b),false)
+  const lost=game.startRival(s,'mio')
+  lost.allies.forEach(a=>{a.hp=0});lost.outcome='defeat';game.settle(s,lost);game.settle(s,lost)
+  assert.deepEqual(game.rivalHistory(s,'mio'),{wins:0,losses:1,left:1,last:'lost'})
+  const won=game.startRival(s,'mio')
+  assert.notDeepEqual(won.foe.hand,lost.foe.hand)
+  won.foe.hp=0;won.outcome='victory';game.settle(s,won)
+  assert.equal(game.rivalPhase(s,'mio'),'wait')
+  assert.equal(game.fileProject(s,'mio',[0,2]),false)
+  assert.ok(game.valid(s));assert.equal(s.roster[0].bond,1)
+ }
+})
+test('Shared notebooks: three distinct tasks, one-time rewards, any number of postgame rematches',()=>{
+ const projects={mio:[2,0],saku:[1,2,2,0],ritsu:[2,0]}
+ let s=qualified()
+ const initial=s.coins
+ for(const key of game.rivals){
+  function win(){
+   const b=game.startRival(s,key)
+   assert.ok(b)
+   b.foe.hp=0;b.outcome='victory'
+   game.settle(s,b)
+   const once=structuredClone(s)
+   game.settle(s,b);assert.equal(game.withdrawRival(s,b),false)
+   assert.deepEqual(s,once);assert.ok(game.valid(s))
+   s=game.migrate(JSON.parse(JSON.stringify(s)))
+  }
+  win()
+  assert.equal(game.startRival(s,key),undefined)
+  for(const bad of [[],new Array(projects[key].length),[0,1],[0,2,1],null])assert.equal(game.fileProject(s,key,bad),false)
+  assert.ok(game.fileProject(s,key,projects[key]))
+  assert.equal(game.fileProject(s,key,projects[key]),false)
+  win();assert.equal(game.rivalPhase(s,key),'done')
+ }
+ assert.equal(s.coins,initial+135)
+ s.cup=8
+ for(const key of game.rivals){
+  for(let i=0;i<4;i++){
+   const b=game.startRival(s,key)
+   assert.equal(b.rival.phase,'post')
+   b.foe.hp=0;b.outcome='victory';game.settle(s,b)
+   game.settle(s,b)
+  }
+  assert.equal(game.rivalHistory(s,key).wins,6)
+  assert.equal(s.coins,initial+135)
+ }
+ for(const bad of [{mio:null},{saku:[]},{mio:{wins:2,losses:0,left:0,last:'won'}},{x:1},null])assert.equal(game.valid({...s,rivals:bad}),false)
+ assert.ok(game.valid(s))
+})

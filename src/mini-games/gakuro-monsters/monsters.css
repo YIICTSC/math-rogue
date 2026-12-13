@@ -397,3 +397,27 @@
  .gm-mirror:has(.gm-slate) .gm-cta{grid-column:1/3}
  .gm-row i,.gm-game .gm-row button{min-height:44px}
 }
+
+/* Research partners. Keep the miniature portraits separate from the
+   active renderer so only one animated character needs a GL context. */
+.gm-club,.gm-meet,.gm-project{display:grid;gap:12px;align-items:center;text-align:center}
+.gm-club{--mint:#a1f8dd}
+.gm-roll,.gm-vote,.gm-tracks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-width:0}
+.gm-days{grid-template-columns:1fr 1fr}
+.gm-game .gm-roll button{padding:4px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-size:.92em}
+.gm-roll img{width:38px;height:38px;object-fit:cover;border-radius:50%}
+.gm-game .gm-roll button[aria-pressed=true]{background:var(--sun);box-shadow:0 3px 0 #a96b28}
+.gm-portrait{position:relative;border-radius:25px;overflow:hidden;aspect-ratio:1;margin:auto;width:min(100%,30dvh,280px);background:radial-gradient(#c0fce2,#27886d)}
+.gm-portrait.gm-saku{background:radial-gradient(#a5edff,#185487)}
+.gm-portrait.gm-ritsu{background:radial-gradient(#eedbff,#7950ad)}
+.gm-club h2,.gm-project strong{color:#fff0a2}
+.gm-project{min-width:0;background:#142c3d;padding:clamp(8px,2vw,20px);border:1px solid #377061;border-radius:18px}
+.gm-project [role=status]{min-height:1.3em;color:#c0fce2}
+.gm-tracks{width:min(210px,90%);margin:auto;gap:3px}
+.gm-tracks i{background:#54836c;color:#fff7bd;font-style:normal;border-radius:4px}
+.gm-game .gm-vote button{font-size:.92em;padding:4px 2px}
+.gm-game .gm-vote button:disabled{opacity:.8}
+@media(min-width:720px),(orientation:landscape){.gm-meet{grid-template-columns:1fr 1.4fr}.gm-portrait{width:min(100%,40dvh,280px)}}
+@media(max-height:630px){.gm-club,.gm-meet,.gm-project{font-size:13px;gap:6px}.gm-game[data-gakuro-monsters=rivals] .gm-page{gap:7px}.gm-roll img{display:none}.gm-portrait{width:min(100%,24dvh)}.gm-club h2{font-size:16px}}
+@media(max-height:430px) and (orientation:landscape){.gm-game[data-gakuro-monsters=rivals] .gm-page{display:grid;grid-template-rows:55px auto;align-content:center;padding:4px}.gm-club{grid-template-columns:minmax(85px,16%) 1fr}.gm-roll{grid-template-columns:1fr}.gm-meet{grid-template-columns:1fr 1.8fr}.gm-game[data-gakuro-monsters=rivals] .gm-strip{position:relative}.gm-portrait{width:min(100%,36dvh)}.gm-project{font-size:12px;padding:6px;gap:3px}.gm-tracks i{line-height:1.2}}
+.gm-face{display:inline-block;vertical-align:middle;width:1.3em;height:1.3em;object-fit:cover;border:1px solid #fff4be;border-radius:50%}

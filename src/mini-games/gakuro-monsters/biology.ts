@@ -131,7 +131,7 @@ export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','re
 export type Wild=typeof wildlife[number]
 export type Region='school'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
 export type Save={
- version:3; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:3; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
@@ -162,7 +162,7 @@ export function valid(s:Save):boolean{
  (!s.wins.includes('starsMember')||!!s.runes)&&(!s.wins.includes('starsCaptain')||s.wins.includes('starsMember'))&&
  (s.relic===undefined||s.relic===true&&dragonOpen(s)&&dragonNotes(s))&&
  (!s.wins.includes('dragonMember')||!!s.relic)&&(!s.wins.includes('dragonCaptain')||s.wins.includes('dragonMember'))&&
- validClassroom(s)&&
+ validClassroom(s)&&validRivals(s)&&
  (s.cup===undefined||n(s.cup,8)&&(s.cup===0||eligible(s)))&&
  (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s)||s.region==='city'&&cityOpen(s)||s.region==='volcano'&&volcanoOpen(s)||s.region==='snow'&&snowOpen(s)||s.region==='stars'&&starsOpen(s)||s.region==='dragon'&&dragonOpen(s))
 }
@@ -532,7 +532,7 @@ export function encounter(s:Save,id:Id,school?:School){
   // The two visible mana turns leave time to switch, defend or weaken.
   foe.hand=[2,3,1,4,0];foe.pile=[5,0,0,1,0]
  }
- return {id,school,lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
+ return {id,school,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
  actualDeltas:undefined as Deltas|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
@@ -542,7 +542,7 @@ export const cost=(m:Move,b:Battle)=>getCardPlayCost(m,b.energy)+frostFee(m,ally
 export const ally=(b:Battle)=>b.allies[b.active]
 export const intent=(b:Battle)=>b.foe.cards[b.foe.hand[0]]
 export function captureRate(s:Save,b:Battle){
- return b.school||b.cup||b.lesson||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
+ return b.school||b.cup||b.rival||b.lesson||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
 function switchTo(b:Battle,index:number){
  b.active=index;b.serial++;b.action='swap';b.cardName='';b.cardEffect='normal';b.actualDeltas=undefined
@@ -723,7 +723,7 @@ export function endTurn(s:Save,b:Battle){
  check(b)
 }
 export function castNet(s:Save,b:Battle,roll=Math.random()){
- if(b.outcome||b.school||b.cup||b.lesson||isChalk(b.id)||b.energy<1)return
+ if(b.outcome||b.school||b.cup||b.rival||b.lesson||isChalk(b.id)||b.energy<1)return
  b.energy--;b.serial++;b.actualDeltas=undefined;b.cardName='';b.cardEffect='normal'
  if(roll*100<captureRate(s,b))b.outcome='caught'
  else {b.log='網をすり抜けた！ もう少し弱らせよう。';b.action='idle'}
@@ -816,6 +816,7 @@ export function practice(s:Save){
 }
 export const canPractice=(s:Save)=>s.classroom===2||s.classroom===3&&s.caught.includes('golem')
 export function settle(s:Save,b:Battle){
+ if(b.rival){fileDuel(s,b,false);return}
  if(b.lesson){
   const {index,species,played}=b.lesson
   const p=s.roster[index]
@@ -852,4 +853,93 @@ export function settle(s:Save,b:Battle){
   s.coins+=b.school?30:10;lead.xp+=b.school?15:10;lead.bond++
   if(b.school&&!s.wins.includes(b.school))s.wins.push(b.school)
  }
+}
+
+
+// Research partners keep independent records. The earlier anonymous school
+// sparring match ('rival' in wins) does not identify any of these people.
+export const rivals=['mio','saku','ritsu'] as const
+export type Rival=typeof rivals[number]
+type RivalHistory={wins:number;losses:number;left:number;last:'new'|'won'|'lost'|'left';project?:true}
+export const milestones={mio:[0,4],saku:[1,6],ritsu:[4,8]} as const
+export const badgeCount=(s:Save)=>certificates.filter(k=>s.wins.includes(k)).length
+export const rivalHistory=(s:Save,key:Rival):RivalHistory=>s.rivals?.[key]??{wins:0,losses:0,left:0,last:'new'}
+function validRivals(s:Save){
+ if(s.rivals===undefined)return true
+ if(!s.rivals||typeof s.rivals!=='object'||Array.isArray(s.rivals))return false
+ const count=badgeCount(s)
+ return Object.entries(s.rivals).every(([key,h])=>{
+  if(!rivals.includes(key as Rival)||!h||typeof h!=='object'||Array.isArray(h))return false
+  const [open,again]=milestones[key as Rival]
+  return [h.wins,h.losses,h.left].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1e8)&&
+   count>=open&&(h.project===undefined||h.project===true&&count>=again&&h.wins>=1)&&
+   (h.wins<2||h.project===true)&&(h.wins<3||s.cup===8)&&
+   (h.last==='won'&&h.wins>0||h.last==='lost'&&h.losses>0||h.last==='left'&&h.left>0)
+ })
+}
+export function rivalPhase(s:Save,key:Rival){
+ const h=rivalHistory(s,key),count=badgeCount(s),[open,again]=milestones[key]
+ return count<open?'locked':!h.wins?'first':count<again?'wait':!h.project?'project':h.wins===1?'second':s.cup===8?'post':'done'
+}
+type RivalPhase=ReturnType<typeof rivalPhase>
+export function fileProject(s:Save,key:Rival,choices:number[]){
+ if(!rivals.includes(key)||rivalPhase(s,key)!=='project'||!Array.isArray(choices))return false
+ const answer=key==='mio'?(choices[0]===0?[0,2]:[2,0]):key==='saku'?[1,2,2,0]:[2,0]
+ if(choices.length!==answer.length||!answer.every((v,i)=>choices[i]===v))return false
+ rivalHistory(s,key).project=true
+ return true
+}
+const starterIndex=(s:Save)=>line[s.roster[0].id]==='ember'?0:line[s.roster[0].id]==='leaf'?1:2
+const revision=(h:RivalHistory)=>h.wins+h.losses+h.left
+export function rivalPlan(s:Save,key:Rival){
+ const h=rivalHistory(s,key),post=h.wins>1
+ const seed=starterIndex(s),focus=key==='ritsu'?s.observed.includes('veil'):s.observed.length>=6
+ // Every rival studies a different line. The childhood friend raises a
+ // complementary starter; the other two recruit a second family in new areas.
+ const primary:Id=key==='mio'?(['aqua','ember','leaf'] as const)[seed]:
+  key==='saku'?(focus?'mole':'silk'):(focus?'veil':'wisp')
+ const evolved=h.wins>0
+ const reserve:Id=key==='mio'?'chime':key==='saku'?'basalt':'bloom'
+ const id:Id=post&&h.wins%2===0?reserve:evolved?nextForm(primary)||primary:primary
+ const hp=post?144:key==='mio'?evolved?76:26:key==='saku'?evolved?92:47:evolved?112:74
+ const intro=key==='mio'?[0,1,3]:key==='saku'?[1,0,2]:[1,2,3]
+ const order=[...intro,evolved?4:0,evolved?5:3,1,3,0,1,0]
+ order[6]=focus?3:2
+ order[7]=seed
+ // A rematch after defeat starts with a recovery window. A prior win
+ // showcases the new line's strongest move sooner, never a hidden action.
+ if(h.last==='lost')order.splice(0,3,1,2,0)
+ if(h.last==='won'&&evolved)order.splice(2,3,4,5,3)
+ return {id,hp,order}
+}
+export function startRival(s:Save,key:Rival){
+ if(!rivals.includes(key))return
+ const phase=rivalPhase(s,key)
+ if(phase!=='first'&&phase!=='second'&&phase!=='post')return
+ const {id,hp,order}=rivalPlan(s,key),b=encounter(s,id)
+ b.rival={key,phase,revision:revision(rivalHistory(s,key))}
+ b.foe.hp=b.foe.max=hp
+ b.foe.hand=order.slice(0,5);b.foe.pile=order.slice(5).reverse()
+ b.log='共同研究 · まずは相手の予告を見よう！'
+ return b
+}
+export function withdrawRival(s:Save,b:Battle){return fileDuel(s,b,true)}
+function fileDuel(s:Save,b:Battle,withdraw:boolean){
+ if(!b.rival)return false
+ const {key,phase,revision:serial}=b.rival
+ if(!rivals.includes(key)||phase!==rivalPhase(s,key)||rivalPlan(s,key).id!==b.id)return false
+ const old=rivalHistory(s,key)
+ if(revision(old)!==serial||b.school||b.cup||b.lesson)return false
+ const living=b.allies.some(u=>u.hp>0)
+ const won=b.outcome==='victory'&&!b.foe.hp&&living
+ if(withdraw?!!b.outcome:!won&&(b.outcome!=='defeat'||living))return false
+ const h={...old}
+ if(withdraw){h.left++;h.last='left'}
+ else if(won){
+  if(h.wins<2){s.coins+=h.wins?30:15;s.roster[s.squad[b.active]].bond++}
+  h.wins++;h.last='won'
+ }else{h.losses++;h.last='lost'}
+ record(s,b.id)
+ s.rivals={...s.rivals,[key]:h}
+ return true
 }
