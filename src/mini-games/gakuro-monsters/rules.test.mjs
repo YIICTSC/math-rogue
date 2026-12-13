@@ -485,3 +485,60 @@ test('Frost: first attack surcharge only, guard unaffected, cleanse, two sides e
  a.freeze=1;a.hand=[2];game.playCard(s,b,0);assert.equal(a.freeze,0)
  a.freeze=1;game.endTurn(s,b);assert.equal(a.freeze,0)
 })
+
+test('Hoshiyomi: read both inscriptions, trace the star and certify once without altering the team',()=>{
+ const s=game.start('leaf')
+ for(const id of ['leaf','silk','glint','spore','ripple','reed','mole','geode','spark','coil','spring','cinder','fluff','floe'])game.observe(s,id,true)
+ s.dew=true;s.gates=true;s.cave=true;s.circuit=true;s.thermal=true;s.ice=true;s.region='snow';s.wins=['member','captain','waterMember','waterCaptain','mineMember','mineCaptain','cityMember','cityCaptain','volcanoMember','volcanoCaptain','snowMember']
+ assert.deepEqual(game.migrate(structuredClone(s)),s)
+ game.travel(s,'stars');assert.equal(s.region,'snow')
+ s.wins.push('snowCaptain');game.travel(s,'stars');assert.equal(s.region,'stars')
+ const route=[1,3,5,2,4,1]
+ let prefix=[]
+ for(const n of route){
+  for(const wrong of [0,1,2,3,4,5,6])if(wrong!==n)assert.equal(game.traceRune(prefix,wrong),prefix)
+  prefix=game.traceRune(prefix,n)
+ }
+ assert.deepEqual(prefix,route)
+ assert.equal(game.traceRune(prefix,1),prefix)
+ ;[s.x,s.y]=game.runePoint
+ game.observe(s,'wisp',true);assert.equal(game.finishRunes(s,route),false)
+ game.observe(s,'veil',true)
+ const before=structuredClone(s)
+ for(const invalid of [[],new Array(6),[1,2,3,4,5,1],route.slice(0,-1),[...route,1]])assert.equal(game.finishRunes(s,invalid),false)
+ assert.deepEqual(s,before);assert.equal(game.canDuel(s,'starsMember'),false)
+ assert.equal(game.finishRunes(s,route),true)
+ assert.equal(game.finishRunes(s,route),false)
+ assert.deepEqual(s.roster,before.roster);assert.equal(game.canDuel(s,'starsCaptain'),false)
+ for(const [duel,id] of [['starsMember','wisp'],['starsCaptain','eclipse'],['starsCaptain','eclipse']]){
+  assert.ok(game.canDuel(s,duel))
+  const b=game.encounter(s,id,duel);b.outcome='victory';game.settle(s,b)
+ }
+ assert.equal(s.wins.filter(k=>k==='starsCaptain').length,1)
+ game.travel(s,'snow');assert.equal(s.region,'snow')
+ game.travel(s,'stars');assert.equal(game.migrate(structuredClone(s)).runes,true)
+})
+test('Spirits promote one real card and empower only the next attack; a mirage protects once before guard',()=>{
+ const s=game.start('wisp'),b=game.encounter(s,'eclipse','starsCaptain'),a=game.ally(b)
+ assert.equal(game.affinity('光','魔'),1.25);assert.equal(game.affinity('魔','岩'),1.25)
+ a.hand=[2,1,2];a.pile=[1,3,0]
+ game.playCard(s,b,0)
+ assert.deepEqual(a.hand,[3,1,2]);assert.deepEqual(a.pile,[1,0])
+ assert.equal(a.summon,1)
+ game.playCard(s,b,2);assert.equal(b.actualDeltas.summon,0)
+ assert.equal(game.intent(b).name,'幻影生成')
+ game.endTurn(s,b)
+ assert.equal(a.summon,1);assert.equal(b.foe.mirage,1)
+ a.hand=[0,0]
+ const hit=game.preview(s,b,0)
+ assert.equal(hit.combo,5);assert.equal(hit.dodged,6)
+ game.playCard(s,b,0)
+ assert.equal(b.actualDeltas.damage,hit.loss);assert.equal(a.summon,0);assert.equal(b.foe.mirage,0)
+ assert.equal(game.preview(s,b,0).combo,0);assert.equal(game.preview(s,b,0).dodged,0)
+ assert.equal(game.intent(b).name,'星よび')
+ game.endTurn(s,b)
+ assert.equal(game.intent(b).name,'幻惑');assert.equal(b.foe.summon,1)
+ assert.equal(b.foe.hand.length,5)
+ game.endTurn(s,b)
+ assert.equal(b.actualDeltas.combo,5);assert.equal(b.foe.summon,0)
+})

@@ -45,8 +45,17 @@ export default function IceCave({s,t,submit}:{s:Save;t:Tr;submit?:(path:Glide[])
  </section>
  const msg=full?t('１手戻るか、やり直そう。','Undo or restart.'):atBank?t('浅瀬に着いた！ 凍らせて渡ろう。','Freeze the shallows now!'):
   h.frozen?t('氷の橋ができた！ 奥の旗へ。','The bridge is ready. Reach the flag.'):t('浅瀬の左へ滑っていこう。','Slide to the left bank of the shallows.')
+ const position=(at:number)=>{
+  const row=Math.floor(at/7)+1,col=at%7+1
+  return t(`${row}行${col}列`,`row ${row}, column ${col}`)
+ }
+ const crossing=h.frozen?t('氷の橋','Ice bridge'):t('浅瀬','Shallows')
+ const guide=t(
+  `上から6行、左から7列。現在地は${position(h.at)}。${crossing}は${position(bio.bridgeCell)}、旗は${position(bio.iceGoal)}。`,
+  `6 rows from top, 7 columns from left. Position: ${position(h.at)}. ${crossing}: ${position(bio.bridgeCell)}. Flag: ${position(bio.iceGoal)}.`
+ )
  return <section className="gm-skate">
-  <div className="gm-rink" aria-hidden="true">
+  <div className="gm-rink" role="img" aria-label={guide}>
    {Array.from(bio.iceCells,(cell,i)=>{
     const kind=i===bio.bridgeCell?h.frozen?'bridge':'brook':cell
     return <span key={i} data-cell={kind}>{kind==='bridge'?'═':kind==='brook'?t('浅','≈'):cell==='G'?'⚑':cell==='S'?t('入','S'):symbols[cell]}</span>
@@ -58,7 +67,9 @@ export default function IceCave({s,t,submit}:{s:Save;t:Tr;submit?:(path:Glide[])
    <p role="status"><small>{t('現在地','Position')} {Math.floor(h.at/7)+1}–{h.at%7+1} · {path.length}/128</small><br/>{msg}</p>
    <div className="gm-skate-keys">{(Object.keys(directions) as (keyof typeof directions)[]).map(d=>{
     const next=bio.slide(h,d),[arrow,ja,en]=directions[d]
-    return <button data-slide={d} key={d} aria-label={t(ja,en)} disabled={full||next===h} onClick={()=>step(d)}>{arrow}
+    return <button data-slide={d} key={d} aria-label={t(ja,en)}
+     aria-description={full||next===h?undefined:t('移動先は','Slide to ')+position(next.at)}
+     disabled={full||next===h} onClick={()=>step(d)}>{arrow}
      <small>{next===h?'·':Math.floor(next.at/7)+1+'–'+(next.at%7+1)}</small>
     </button>
    })}</div>
