@@ -677,3 +677,31 @@
  .gm-game .gm-motion .gm-motion-strip button span{display:block}
 }
 @media(max-height:690px) and (orientation:portrait){.gm-lab-art{width:min(52px,15vw)}}
+
+.gm-machine{display:grid;width:min(100%,650px);text-align:center;align-self:center;gap:12px}
+.gm-machine .gm-visually-hidden{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.gm-machine-logs,.gm-machine-fix>div{display:grid;gap:9px;align-content:center}
+.gm-game .gm-machine p,.gm-game .gm-machine h2{margin:0}
+.gm-game .gm-machine-logs button{display:grid;gap:5px;line-height:1.3;padding:7px 3px;font-size:15px;place-items:center}
+.gm-machine-io,.gm-machine-cards{display:flex;align-items:center;justify-content:center;gap:6px}
+.gm-machine-cards{gap:3px}
+.gm-machine b{display:inline-grid;place-content:center;border-radius:8px;font-size:25px;background:#133737;color:#fffef4;border:1px solid #598775;line-height:1}
+.gm-machine b[data-shape="0"]{color:#7fe4ff}
+.gm-machine b[data-shape="1"]{color:#92f08b}
+.gm-machine b[data-shape="2"]{color:#ffda64}
+.gm-machine-cards b{width:min(12vw,46px);height:min(13vw,52px)}
+.gm-machine-pick,.gm-machine-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gm-machine-bottom{grid-template-columns:1fr 1fr}
+.gm-game .gm-machine-pick button{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 2px;font-size:14px}
+.gm-machine-pick b{width:32px;height:34px}
+@media(max-height:490px) and (orientation:landscape){
+ .gm-machine,.gm-machine-logs,.gm-machine-fix>div{gap:6px;font-size:13px}
+ .gm-machine-fix{grid-template-columns:1.12fr 1fr}
+ .gm-game .gm-machine-logs button{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);font-size:13px;padding:3px}
+ .gm-machine b{font-size:21px}
+ .gm-machine-cards b{width:min(5.6vw,36px);height:31px}
+ .gm-machine .gm-machine-io{gap:4px}
+ .gm-game .gm-machine-pick button{padding:3px;font-size:12px}
+}
+@media(max-height:355px) and (orientation:landscape){.gm-game[data-gakuro-monsters=workshop] .gm-page{padding-block:5px;gap:5px}}
+@media(orientation:portrait) and (max-width:530px){[data-gakuro-monsters=workshop] .gm-pair{flex-direction:column;align-items:stretch}[data-gakuro-monsters=workshop] .gm-pair .gm-view{width:100%;height:clamp(132px,100dvh - 335px,325px)}}

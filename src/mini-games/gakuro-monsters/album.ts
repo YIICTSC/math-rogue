@@ -2,7 +2,7 @@
 // decode image data, and a full album must not break the existing save.
 export const albumKey='learning_rogue.gakuro-monsters.album.v1'
 export const choices={
- subject:['senior','chalk','golem','schoolwyrm','stray','crow','hornet','goldfish'],
+ subject:['senior','chalk','golem','schoolwyrm','stray','crow','hornet','goldfish','gremlin'],
  backdrop:['room','mint','night'],
  pose:['stand','wave','study'],
  framing:['full','close'],

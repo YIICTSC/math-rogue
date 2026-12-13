@@ -17,6 +17,7 @@ type StageProps = {
   lowPower?: boolean
   className?: string
   english?: boolean
+  workshop?: boolean
   habitat?: 'glass'|'tank'
   motionFrame?: number
   yard?: boolean
@@ -44,6 +45,7 @@ type StageProps = {
 
 const silhouettes:Record<string,[string,string]> = {
   crab:['#4160b8',''], pincer:['#b93b48',''], bulwark:['#0670ad',''],
+  gremlin:['#66cc66',''],
   hornet:['#ffcc00',''], goldfish:['#ff7733',''],
   stray:['#cb8148',''], crow:['#e0b000',''],
   schoolwyrm:['#81d7ff','M13 39H92V74H13Z'],
@@ -168,6 +170,18 @@ function variantLabel(id:string|undefined,variant?:boolean,english?:boolean) {
   return ''
 }
 function Badge({id,awakened,variant,motionFrame}:{id:string;motionFrame?:number;awakened?:boolean;variant?:boolean}) {
+  // The original sprite, trimmed to the creature's silhouette. No image load
+  // or animation is needed when the viewer requests the light display.
+  if(id==='gremlin')return <svg aria-hidden data-gremlin viewBox="16 28 96 100" shapeRendering="crispEdges" style={{height:'96%',maxWidth:'58%',flex:1}}>
+    <path fill="#66cc66" d="M28 36H48V48H28ZM80 36H100V48H80Z"/>
+    <path fill="#99ff99" d="M32 40H44V44H32ZM84 40H96V44H84Z"/>
+    <path fill="#55aa55" d="M36 40H92V80H36Z"/>
+    <path fill="#449944" d="M44 80H84V108H44Z"/>
+    <path fill="#338833" d="M48 108H56V120H48ZM72 108H80V120H72Z"/>
+    <path fill="#ffff66" d="M52 56H60V64H52ZM68 56H76V64H68Z"/>
+    <path fill="#222" d="M56 60H60V64H56ZM72 60H76V64H72ZM56 72H72V76H56Z"/>
+    <path fill="#fff" d="M60 76H64V80H60ZM68 76H72V80H68Z"/>
+  </svg>
   if(id==='hornet')return <svg aria-hidden data-hornet viewBox="0 0 126 106" style={{height:'96%',maxWidth:motionFrame!=null?'96%':'58%',flex:1}}>
     <g transform={'translate('+([-9,-9,-3,9,0][motionFrame??4])+' 0)'} stroke="#4a2a00" strokeLinejoin="round" strokeLinecap="round" strokeWidth="2">
       {[1,-1].map(a=><g key={a} transform={a===1?undefined:'translate(126) scale(-1 1)'}>
@@ -1125,7 +1139,8 @@ export default function MonstersStage3D(props:StageProps){
   // or charge halo must never cross the text in a short landscape view.
   const arenaInset='clamp(17px,15%,30px)'
   const stageBox=tournamentView?{...fill,inset:arenaInset+' 0 0',height:'calc(100% - '+arenaInset+')'}:fill
-  const habitat=!tournamentView&&!inspect?props.habitat:undefined
+  const workshop=props.workshop&&mode==='partner'&&monsterId==='gremlin'&&!tournamentView
+  const habitat=workshop?undefined:!tournamentView&&!inspect?props.habitat:undefined
   const yard=!habitat&&!tournamentView&&!inspect&&!!props.yard
   const cellar=!habitat&&!yard&&!tournamentView&&!inspect&&!!props.cellar
   const coast=!habitat&&!yard&&!cellar&&!tournamentView&&!inspect&&!!props.coast
@@ -1202,6 +1217,24 @@ export default function MonstersStage3D(props:StageProps){
     forestView?'radial-gradient(ellipse at 48% 54%, #fff7b8 0%, #cfe2a5 42%, #68b59c 78%)':
     'linear-gradient(#75cbe8, #fff8c3 48%, #a5db74 50%, #deee8f 70%, #83c476)'
   return <div className={className} data-stage={ready?'3d':'2d'} style={{width:'100%',height:'100%',minHeight:0,position:'relative',overflow:'hidden',isolation:'isolate',background:bg,borderRadius:'inherit'}}>
+    {workshop&&<svg aria-hidden data-workshop viewBox="0 0 500 200" preserveAspectRatio="none"
+      style={{...fill,background:'radial-gradient(ellipse at 50% 63%,#75b2c0,#24455c 64%,#1d2d44)'}}>
+      <path d="M0 137H500V200H0Z" fill="#996043"/>
+      <path d="M0 140H500M0 166H500M0 196H500" stroke="#633c37" strokeWidth="3"/>
+      <path d="M0 143H500M0 169H500M0 199H500" stroke="#e5a162" strokeWidth="3"/>
+      <path d="M113 148H387L422 195H78Z" fill="#163f51" stroke="#75b8bd" strokeWidth="2"/>
+      <ellipse cx="250" cy="173" rx="106" ry="15" fill="#255f6d" stroke="#9cd2c9" strokeWidth="2"/>
+      {[0,1].map(i=><g key={i} transform={i?'translate(500) scale(-1 1)':undefined}>
+        <path d="M13 0V111Q13 122 27 122H101Q112 122 112 110V0" stroke="#c48653" strokeWidth="7" fill="none"/>
+        <rect x="25" y="24" width="75" height="88" rx="8" fill="#1e394e" stroke="#528998" strokeWidth="4"/>
+        <path d="M36 75V62A27 27 0 0 1 89 62V75Z" fill="#f5dfaf"/>
+        <path d="M44 63A19 19 0 0 1 81 62" stroke="#96624b" strokeWidth="5" strokeDasharray="2 5" fill="none"/>
+        <path d="M60 71L74 49L66 71Z" fill="#aa4332"/>
+        <path d="M35 93H60M35 100H60" stroke="#72a4ad" strokeWidth="3"/>
+        <circle cx="79" cy="95" r="8" fill={action==='win'?'#c2ff90':'#f3b14c'} stroke="#142839" strokeWidth="3"/>
+        <path d="M120 15H177L184 24M120 43H147L164 60H178" fill="none" stroke="#9ce7db" strokeWidth="2" opacity=".5"/>
+      </g>)}
+    </svg>}
     {habitat&&<svg aria-hidden data-habitat={habitat} viewBox="0 0 500 200" preserveAspectRatio="none" style={{...fill,background:habitat==='tank'?'linear-gradient(#92e5e3,#338ba9 84%,#5c9f91 86%)':'linear-gradient(#c3e9fd,#ecffc5 71%,#9ac474 76%)'}}>
       {habitat==='tank'?<>
         <path fill="#bcfefd" opacity=".54" d="M-21 31Q50 11 131 27T303 28T520 24V0H-21Z"/>
@@ -1543,7 +1576,7 @@ export default function MonstersStage3D(props:StageProps){
         </g>)}
       <path fill="#ffffc3" opacity=".19" d="M224 0L99 146L172 119L252 0ZM266 0L195 141L230 117L283 0Z"/>
     </svg>}
-    {!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!forestView&&!inspect&&mode!=='evolution'&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
+    {!workshop&&!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!forestView&&!inspect&&mode!=='evolution'&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
       <path fill="#fff9e6" d="M-20 42Q3 42 11 32Q43 0 65 30Q82 23 105 39L160 44H-20ZM343 22Q382 20 394 15Q420 2 430 20Q445 14 467 29H340Z"/>
       <path fill="#85c7bc" d="M0 58L45 62L103 40L141 49L169 70L208 60L258 92L314 68L337 73L420 38L490 59L512 50V113H0Z"/>
       <path fill="#63ae87" d="M0 93Q35 66 114 77T226 93Q303 78 369 75T500 44V112H0Z"/>

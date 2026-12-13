@@ -1241,3 +1241,51 @@ test('Motion lab: digital friends only, two orders, no game economy or full-team
   for(const lab of [null,[],{},'hornet',{hornet:1,goldfish:2},{...s.lab,extra:1},{...s.lab,hornet:3}])assert.ok(!game.valid({...s,lab}))
  }
 })
+test('Memory machine: diagnose a single swap from recorded transitions, not a downstream mismatch',()=>{
+ const expected=[[2,0,1],[1,0,2],[0,1,2]]
+ for(const [n,starter] of ['ember','leaf','aqua'].entries()){
+  const s=game.start(starter)
+  assert.equal(game.machineIndex(s),n)
+  for(const index of [null,NaN,-1,0,1,2,3,3.1,'0']){
+   const copy=structuredClone(s)
+   assert.equal(game.locateFault(copy,index),index===n)
+   if(index!==n)assert.deepEqual(s,copy)
+  }
+  const log=game.machineLog(n)
+  assert.equal(log.length,3)
+  assert.deepEqual(game.repairRow(n,n),expected[n])
+  for(const [i,{before,after,rule}] of log.entries()){
+   assert.deepEqual(before,i?log[i-1].after:[0,1,2])
+   assert.equal(i,rule)
+   const [a,b,c]=before
+   const correct=[[c,a,b],[c,b,a],[b,a,c]][i]
+   assert.equal(String(correct)===String(after),n!==i)
+  }
+  assert.ok(!game.restoreMachine(s,expected[n]))
+  assert.ok(game.locateFault(s,n))
+  assert.ok(!game.locateFault(s,n))
+  for(const order of [null,[],Array(3),[0,1,2,0],['0','1','2']])assert.ok(!game.restoreMachine(s,order))
+  for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++){
+   const save=game.migrate(structuredClone(s)),order=[a,b,c]
+   assert.equal(game.restoreMachine(save,order),String(order)===String(expected[n]))
+   assert.equal(game.restoreMachine(save,order),false)
+   assert.ok(game.valid(save))
+  }
+ }
+})
+test('Workshop has a single friend, retains the team and cannot be bypassed by a net or a rematch',()=>{
+ assert.equal(game.ids[51],'gremlin')
+ const s=game.start('aqua')
+ for(let i=1;i<6;i++){const b=game.encounter(s,'silk');game.castNet(s,b,0);game.settle(s,b)}
+ const team=s.squad.slice(),coins=s.coins
+ const duel=game.encounter(s,'gremlin')
+ game.castNet(s,duel,0);assert.equal(duel.outcome,null)
+ duel.outcome='caught';game.settle(s,duel);assert.equal(s.roster.length,6)
+ assert.ok(game.locateFault(s,2));assert.ok(game.restoreMachine(s,[0,1,2]))
+ assert.equal(s.roster.length,7);assert.deepEqual(s.squad,team)
+ assert.equal(s.coins,coins);assert.deepEqual(game.migrate(structuredClone(s)),s)
+ for(const machine of [undefined,1,3,0,'2',true])assert.ok(!game.valid({...s,machine}))
+ assert.ok(!game.valid({...s,roster:[...s.roster,s.roster.at(-1)]}))
+ assert.equal(game.moves(s.roster.at(-1)).length,6)
+ assert.deepEqual(game.machineLog(-1),[]);assert.deepEqual(game.machineLog(3),[])
+})

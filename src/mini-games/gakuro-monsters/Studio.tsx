@@ -12,7 +12,7 @@ type Tr=(ja:string,en:string)=>string
 type Mode='shoot'|'review'|'replace'|'album'|'detail'|'erase'
 type Props={s:Save;t:Tr;low:boolean;close:()=>void}
 const words:Record<string,[string,string]>={
- hornet:['スズメバチ','Hornet'],goldfish:['水槽の金魚','Aquarium Goldfish'],stray:['野良犬','Stray Dog'],crow:['意地悪なカラス','Mean Crow'],schoolwyrm:['校舎の古龍','Ancient Schoolhouse Dragon'],senior:['先輩','Senior'],chalk:['チョークの精','Chalk spirit'],golem:['チョーク・ゴーレム','Chalk golem'],
+ gremlin:['グレムリン','Mischief Gremlin'],hornet:['スズメバチ','Hornet'],goldfish:['水槽の金魚','Aquarium Goldfish'],stray:['野良犬','Stray Dog'],crow:['意地悪なカラス','Mean Crow'],schoolwyrm:['校舎の古龍','Ancient Schoolhouse Dragon'],senior:['先輩','Senior'],chalk:['チョークの精','Chalk spirit'],golem:['チョーク・ゴーレム','Chalk golem'],
  stand:['立つ','Stand'],wave:['手を振る','Wave'],study:['調査','Inspect'],
  front:['正面','Front'],three:['斜め','3/4'],side:['横','Side'],back:['背面','Back'],
  full:['全身','Full'],close:['アップ','Close'],
@@ -53,14 +53,14 @@ export default function Studio({s,t,low,close}:Props){
   change(prev=>({...prev,[k]:value}))
  }
  function menu(k:keyof Frame,title:string){
-  if(k==='subject'&&(s.caught.includes('stray')||s.caught.includes('crow')||s.caught.includes('hornet')||s.caught.includes('goldfish'))){
+  if(k==='subject'&&(s.caught.includes('stray')||s.caught.includes('crow')||s.caught.includes('hornet')||s.caught.includes('goldfish')||s.caught.includes('gremlin'))){
    return <select aria-label={title} value={settings.subject} onChange={e=>adjust(k,e.currentTarget.value)}>
     {choices.subject.map(v=>v==='senior'||s.caught.includes(v)?<option key={v} value={v}>{who(v)}</option>:null)}
    </select>
   }
   return <div className={'gm-choices gm-opt-'+k} role="group" aria-label={title}>
    {choices[k].map(v=>{
-    if(v==='stray'||v==='crow'||v==='hornet'||v==='goldfish')return null
+    if(v==='stray'||v==='crow'||v==='hornet'||v==='goldfish'||v==='gremlin')return null
     if(v==='schoolwyrm'){
      if(!s.caught.includes(v))return null
      return <button key={v} aria-label={label(v)} aria-pressed={v===settings[k]} onClick={()=>adjust(k,v)}>{t('古龍','Dragon')}</button>

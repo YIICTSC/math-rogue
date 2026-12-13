@@ -129,6 +129,7 @@ class Sculpt {
 export type Motion='idle'|'attack'|'hit'|'win'|'capture'|'evolve'|'guard'|'walk'|'special'|'swap'
 export const forms = {
   crab:['#87e5ff','crab'], pincer:['#ff663c','crab'], bulwark:['#69f1ed','crab'],
+  gremlin:['#66cc66','gremlin'],
   hornet:['#ffcc00','hornet'], goldfish:['#ff7733','goldfish'],
   stray:['#cb8148','stray'], crow:['#e0b000','crow'],
   schoolwyrm:['#81d7ff','schoolwyrm'],
@@ -271,7 +272,7 @@ function shoreCrab(id:'crab'|'pincer'|'bulwark'){
 
 export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
   if(id==='crab'||id==='pincer'||id==='bulwark')return shoreCrab(id)
-  if(id==='hornet'||id==='goldfish'||id==='stray'||id==='crow'||id==='schoolwyrm'||id==='oak'||id==='chalk'||id==='golem')return chalkActor(id,request?.()??(()=>{}),fail)
+  if(id==='gremlin'||id==='hornet'||id==='goldfish'||id==='stray'||id==='crow'||id==='schoolwyrm'||id==='oak'||id==='chalk'||id==='golem')return chalkActor(id,request?.()??(()=>{}),fail)
   const fire = id==='ember'||id==='blaze', forest=id==='leaf'||id==='grove'
   const water = id==='aqua'||id==='tide', flying=id==='wing'
   const glow=id==='glint'||id==='lantern',fungus=id==='spore'||id==='cap'

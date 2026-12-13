@@ -39,7 +39,10 @@ export async function compose(frame:Frame,render:string|null){
   ctx.imageSmoothingEnabled=false
   ctx.fillStyle='#50372835';ctx.beginPath();ctx.ellipse(x,576,101,14,0,0,2*Math.PI);ctx.fill()
   ctx.drawImage(await load(heroArt()),x-size/2,near?-44:4,size,size)
-  if(frame.subject==='goldfish'){
+  if(frame.subject==='gremlin'){
+   const w=near?446:339
+   ctx.drawImage(await load(companionArt('gremlin')),48,64,160,184,near?488:509,near?58:199,w,w*184/160)
+  }else if(frame.subject==='goldfish'){
    // Only 48×40 of the original 384×256 sheet contains artwork, including bubbles.
    const w=near?408:322
    ctx.drawImage(await load(companionArt('goldfish')),172,84,56,48,near?510:534,near?85:163,w,w*48/56)

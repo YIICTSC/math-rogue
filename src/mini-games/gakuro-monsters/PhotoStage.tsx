@@ -5,7 +5,7 @@ import { assetUrl } from '../../utils/assetPaths'
 import { HERO_ID } from './MonsterHero'
 
 type Photo = {
-  companion?: 'hornet' | 'goldfish' | 'stray' | 'crow' | 'chalk' | 'golem' | 'schoolwyrm'
+  companion?: 'gremlin' | 'hornet' | 'goldfish' | 'stray' | 'crow' | 'chalk' | 'golem' | 'schoolwyrm'
   pose: 'stand' | 'wave' | 'study'
   angle: 'front' | 'side' | 'back' | 'three'
   framing: 'full' | 'close'
@@ -144,9 +144,10 @@ function openStudio() {
       const chalk = photo.companion === 'chalk'
       const school = photo.companion === 'schoolwyrm'
       const bird = photo.companion === 'crow'
+      const gremlin = photo.companion === 'gremlin'
       const dog = photo.companion === 'stray'
       const hovering = photo.companion === 'goldfish' || photo.companion === 'hornet'
-      const other = subject(friend.scene, hovering ? .738 : bird ? .685 : dog ? (close ? .81 : .787) : school ? 1 : chalk ? .74 : close ? .78 : 1.06)
+      const other = subject(friend.scene, gremlin ? (close ? .834 : .684) : hovering ? .738 : bird ? .685 : dog ? (close ? .81 : .787) : school ? 1 : chalk ? .74 : close ? .78 : 1.06)
       other.slot.position.x = right + (close ? .052 : .16) - other.box.min.x
       other.slot.position.y = hovering ? (close ? 1.91 - other.box.max.y : .582) : chalk ? (close ? 1.64 : 1.26) - other.box.getCenter(new T.Vector3()).y
         : close ? 1.94 - other.box.max.y : 0
@@ -155,7 +156,7 @@ function openStudio() {
       right = other.slot.position.x + (school && close
         ? Math.min(other.box.max.x,other.box.min.x+1.57) : other.box.max.x)
       top = Math.max(top, other.slot.position.y + other.box.max.y)
-      footprint(other.slot.position.x, school ? Math.max(.8, (other.box.max.x-other.box.min.x)*.39) : hovering ? .415 : chalk ? .396 : bird ? .371 : dog ? .599 : .86, hovering ? .35 : chalk || bird ? .55 : 1)
+      footprint(other.slot.position.x, school ? Math.max(.8, (other.box.max.x-other.box.min.x)*.39) : gremlin ? .427 : hovering ? .415 : chalk ? .396 : bird ? .371 : dog ? .599 : .86, hovering ? .35 : chalk || bird ? .55 : 1)
     }
     const span = close ? Math.max(1.2,(right-left)*.71) : Math.max(top/.81,(right-left)/1.35)
     const camera = new T.OrthographicCamera(-.75*span,.75*span,.5*span,-.5*span,.01,20)
