@@ -19,14 +19,11 @@ export default function MonsterHero3D({ lowPower = false }: { lowPower?: boolean
     const fallback = () => { if (!stopped) { stop(); setShowModel(false) } }
     node.addEventListener('webglcontextlost', fallback)
     async function mount(surface: HTMLCanvasElement) {
-      const [T, { ProtagonistModel }, { equipSenior }] = await Promise.all([
-        import('three'), import('../../three/protagonistModel'), import('./seniorNet')
-      ])
+      const [T, { loadSenior }] = await Promise.all([import('three'), import('./seniorNet')])
       if (stopped) return
-      const model = new ProtagonistModel()
+      const model = await loadSenior(assetUrl(`models/gakuro-monsters/${HERO_ID}.glb`))
+      if (stopped) { model.dispose(); return }
       cleanup = () => model.dispose()
-      await model.set(HERO_ID)
-      if (stopped || !model.ready) return
       const context = surface.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })
       if (!context) { fallback(); return }
       const renderer = new T.WebGLRenderer({ canvas: surface, context, alpha: true })
@@ -37,9 +34,8 @@ export default function MonsterHero3D({ lowPower = false }: { lowPower?: boolean
       key.position.set(-3,5,4)
       rim.position.set(3,3,-4)
       scene.add(model.root, key, rim, new T.HemisphereLight(0xfff9ed,0xffdfd1,1.8))
-      const gear = equipSenior(model)
-      model.root.rotation.y = -.17
-      gear?.pose(0,false)
+      model.root.rotation.y = -.245
+      model.pose(0,false)
       const box = new T.Box3().setFromObject(model.root, true)
       const {x,y,z} = box.getCenter(new T.Vector3())
       const size = box.getSize(new T.Vector3())
@@ -53,9 +49,8 @@ export default function MonsterHero3D({ lowPower = false }: { lowPower?: boolean
           const step = motion.matches || !last ? 0 : Math.min((now-last)/1000,.08)
           last = now
           elapsed += step
-          model.update(step, 'Idle', motion.matches)
-          model.root.rotation.y = -.17 + (motion.matches ? 0 : .06 * Math.sin(elapsed*.85))
-          gear?.pose(elapsed,motion.matches)
+          model.root.rotation.y = -.245 + (motion.matches ? 0 : .06 * Math.sin(elapsed*.85))
+          model.pose(elapsed,motion.matches)
           renderer.render(scene, camera)
         }
         if (!motion.matches) frame = requestAnimationFrame(draw)
@@ -66,7 +61,7 @@ export default function MonsterHero3D({ lowPower = false }: { lowPower?: boolean
         const w = surface.clientWidth, h = surface.clientHeight
         visible = w > 0 && h > 0
         if (!visible || document.hidden) return
-        const aspect = w/h, half = Math.max(size.y*.56, size.x*.565/aspect)
+        const aspect = w/h, half = Math.max(size.y*.56, size.x*.59/aspect)
         camera.left = -half*aspect; camera.right = half*aspect
         camera.top = half; camera.bottom = -half
         camera.updateProjectionMatrix()
@@ -82,7 +77,6 @@ export default function MonsterHero3D({ lowPower = false }: { lowPower?: boolean
         observer.disconnect()
         document.removeEventListener('visibilitychange',resize)
         motion.removeEventListener('change',resize)
-        gear?.dispose()
         model.dispose()
         renderer.dispose()
         // Retire the detached canvas, not the app's other scenes. Defer the driver
