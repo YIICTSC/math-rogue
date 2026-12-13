@@ -53,7 +53,7 @@ export const ids=Object.keys(species) as Id[]
 export const starters:Id[]=['ember','leaf','aqua']
 export const name=(id:Id)=>species[id][0]
 export const nextForm=(id:Id)=>species[id][4]
-export type Friend={id:Id; xp:number; bond:number; pick:number; nature:number; slots?:Slots}
+export type Friend={id:Id;variant?:true; xp:number; bond:number; pick:number; nature:number; slots?:Slots}
 export const friend=(id:Id):Friend=>({id,xp:0,bond:0,pick:0,nature:Math.floor(Math.random()*3)})
 export const level=(p:Friend)=>Math.min(20,1+Math.floor(p.xp/10))
 export const life=(p:Friend)=>species[p.id][5]+2*(level(p)-1)+(p.nature===2?3:0)
@@ -135,7 +135,7 @@ export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','re
 export type Wild=typeof wildlife[number]
 export type Region='school'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
 export type Save={
- version:3; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:3; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
@@ -166,7 +166,7 @@ export function valid(s:Save):boolean{
  (!s.wins.includes('starsMember')||!!s.runes)&&(!s.wins.includes('starsCaptain')||s.wins.includes('starsMember'))&&
  (s.relic===undefined||s.relic===true&&dragonOpen(s)&&dragonNotes(s))&&
  (!s.wins.includes('dragonMember')||!!s.relic)&&(!s.wins.includes('dragonCaptain')||s.wins.includes('dragonMember'))&&
- validClassroom(s)&&validRivals(s)&&validGrove(s)&&validTower(s)&&
+ validClassroom(s)&&validRivals(s)&&validGrove(s)&&validSanctuary(s)&&validTower(s)&&
  (s.cup===undefined||n(s.cup,8)&&(s.cup===0||eligible(s)))&&
  (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s)||s.region==='city'&&cityOpen(s)||s.region==='volcano'&&volcanoOpen(s)||s.region==='snow'&&snowOpen(s)||s.region==='stars'&&starsOpen(s)||s.region==='dragon'&&dragonOpen(s))
 }
@@ -1038,7 +1038,10 @@ function validTower(s:Save){
  if(r===undefined)return true
  if(!r||!nat(r.floor,5)||r.floor<1||r.floor>t.best+1||typeof r.rested!=='boolean'||(r.rested&&r.floor<3))return false
  if(!Array.isArray(r.team)||!r.team.length||r.team.length>3||!Array.isArray(r.hp)||r.team.length!==r.hp.length||!r.hp.some(x=>x>0))return false
- return Array.from(r.team).every((p,i)=>p&&ids.includes(p.id)&&s.caught.includes(p.id)&&nat(p.xp)&&nat(p.bond)&&nat(p.nature,2)&&
+ for(const k of ['forest','water'] as const){
+  if(r.team.filter(p=>p?.variant&&speciesIn(k,p.id)).length>1)return false
+ }
+ return Array.from(r.team).every((p,i)=>p&&ids.includes(p.id)&&s.caught.includes(p.id)&&(p.variant===undefined||p.variant===true&&hasVariant(s,p.id))&&nat(p.xp)&&nat(p.bond)&&nat(p.nature,2)&&
   nat(p.pick,Math.min(4,moves(p).length-1))&&(p.slots===undefined||validSlots(p,s.study,p.slots))&&nat(r.hp[i],life(p)))
 }
 export function openTower(s:Save,indices:number[],revision:number){
@@ -1099,7 +1102,7 @@ function currentFloor(s:Save,b:Battle){
  return !!t&&!!r&&!!z&&t.revision===z.revision&&r.floor===z.floor&&towerFloors[r.floor-1]?.[z.door]?.id===b.id&&
   r.team.length===z.team.length&&r.team.every((p,i)=>{
    const q=z.team[i]
-   return q&&p.id===q.id&&p.nature===q.nature&&p.bond===q.bond&&p.xp===q.xp&&p.pick===q.pick&&slots(p).every((n,k)=>n===slots(q)[k])
+   return q&&p.id===q.id&&p.variant===q.variant&&p.nature===q.nature&&p.bond===q.bond&&p.xp===q.xp&&p.pick===q.pick&&slots(p).every((n,k)=>n===slots(q)[k])
   })
 }
 export function pauseTower(s:Save,b:Battle){
@@ -1116,4 +1119,59 @@ function fileFloor(s:Save,b:Battle){
  t.best=Math.max(t.best,r.floor);t.revision++
  if(r.floor===5)delete t.run
  else {r.hp=remaining;r.floor++}
+}
+
+// Rescued specimens have a unique appearance, not a different stat model.
+// A roster index stays stable even as party order, nicknames or forms change.
+export type Habitat='forest'|'water'
+type Nest={step:1|2;index?:undefined}|{step:3;index:number}
+export const wards={forest:'silk',water:'ripple'} as const
+const habitat=(key:Habitat)=>key==='forest'||key==='water'
+const speciesIn=(k:Habitat,id:Id)=>id===wards[k]||id===nextForm(wards[k])
+export function hasVariant(s:Save,id:Id){
+ const k=speciesIn('forest',id)?'forest':'water',n=s.nursery?.[k]
+ return n?.step===3&&(id===wards[k]||id===s.roster[n.index]?.id)
+}
+function validSanctuary(s:Save){
+ if(s.walk!==undefined&&(!Number.isInteger(s.walk)||s.walk<0||s.walk>=s.roster.length))return false
+ if(s.nursery!==undefined&&(!s.nursery||typeof s.nursery!=='object'||Array.isArray(s.nursery)||
+  Object.keys(s.nursery).some(k=>k!=='forest'&&k!=='water')))return false
+ const issued=new Set<number>()
+ for(const k of ['forest','water'] as const){
+  const n=s.nursery?.[k]
+  if(n===undefined)continue
+  if(!n||![1,2,3].includes(n.step))return false
+  if(n.step!==3){if(n.index!==undefined)return false;continue}
+  const p=s.roster[n.index]
+  if(!Number.isInteger(n.index)||!p?.variant||!speciesIn(k,p.id)||!s.caught.includes(wards[k]))return false
+  issued.add(n.index)
+ }
+ return s.roster.every((p,i)=>issued.has(i)?p.variant===true:p.variant===undefined)
+}
+export function inspectNest(s:Save,k:Habitat){
+ if(!habitat(k)||s.nursery?.[k])return false
+ ;(s.nursery??={})[k]={step:1}
+ return true
+}
+export function prepareNest(s:Save,k:Habitat,choice:'shade'|'sun'|'still'|'rush'){
+ if(!habitat(k)||s.nursery?.[k]?.step!==1||choice!==(k==='forest'?'shade':'still'))return false
+ s.nursery[k]={step:2}
+ return true
+}
+export function raiseNest(s:Save,k:Habitat,path:number[]){
+ if(!habitat(k)||s.nursery?.[k]?.step!==2||!Array.isArray(path))return false
+ const answer=k==='forest'?[2]:[0,1,1,0]
+ if(answer.length!==path.length||!answer.every((v,i)=>path[i]===v))return false
+ const id=wards[k],index=s.roster.length
+ s.nursery[k]={step:3,index}
+ own(s,id)
+ if(s.squad.length<6)s.squad.push(index)
+ s.roster.push({...friend(id),variant:true})
+ return true
+}
+export function chooseWalker(s:Save,index:number|undefined){
+ if(index===undefined){delete s.walk;return true}
+ if(!Number.isInteger(index)||index<0||index>=s.roster.length)return false
+ s.walk=index
+ return true
 }

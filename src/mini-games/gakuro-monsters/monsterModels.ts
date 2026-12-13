@@ -155,7 +155,7 @@ export function isSpecies(id:string):id is keyof typeof forms {
   return Object.prototype.hasOwnProperty.call(forms,id)
 }
 
-export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail:()=>void=()=>{}) {
+export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
   if(id==='oak'||id==='chalk'||id==='golem')return chalkActor(id,request?.()??(()=>{}),fail)
   const fire = id==='ember'||id==='blaze', forest=id==='leaf'||id==='grove'
   const water = id==='aqua'||id==='tide', flying=id==='wing'
@@ -753,24 +753,43 @@ export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail
     })
   } else if(jelly) {
     // Rain chimes: one drop grows into a crown of pearl-tipped bells.
-    const royal='#5748a8', lilac='#9d73ee', azure='#47b8f0', pearl='#defff9'
+    const royal=variant?'#5a3b91':'#5748a8', lilac=variant?'#f37cbf':'#9d73ee'
+    const azure=variant?'#5cf3c2':'#47b8f0', pearl='#defff9'
     const width=mature?.69:.553
     face.loft(lilac,[
       [0,-.374,0,0,0],[0,-.323,0,width*.79,.461],[0,-.256,0,width,.552],
       [0,-.15,0,.552,.525],[0,.025,0,.49,.487],[0,.218,0,.383,.404],
       [0,.389,0,.169,.231],[0,.472,0,.067,.106],[0,.489,0,0,0]
-    ],mature?'#71ffe5':azure,28)
+    ],variant?'#ffdb93':mature?'#71ffe5':azure,28)
+    // The bands follow the actual bell profile above the eyes; wrap the
+    // back too so rotating a dex specimen reveals the complete pattern.
+    const prism=['#5dd2ff','#68ffb5','#ffde59','#ff645c']
+    if(variant){
+      const rings=[[.156,.429,.442],[.200,.403,.419],[.241,.369,.394],[.279,.323,.359]]
+      rings.forEach(([y,rx,rz],i)=>{
+        face.wire(prism[i],Array.from({length:37},(_,k)=>{
+          const a=k*Math.PI/18
+          return [rx*Math.sin(a),y,rz*Math.cos(a)]
+        }),.028)
+      })
+      for(const s of sides)for(const [i,a] of [.97,1.42,1.87,2.32,2.77].entries()){
+        const r=i%2?.041:.062
+        face.oval(pearl,[s*.531*Math.sin(a),-.121,.518*Math.cos(a)],[r,r,r],prism[i%4],8)
+      }
+    }
     face.oval(royal,[0,-.302,0],[width*.941,.094,.532],lilac,26)
     face.oval(pearl,[0,.394,-.019],[.171,.071,.198],foam)
     face.oval(amber,[0,.493,0],[.089,.102,.089],'#fff1aa')
-    face.oval(pearl,[-.222,.203,.336],[.059,.04,.028])
-    face.oval(pearl,[-.144,.268,.308],[.031,.034,.032])
+    if(!variant){
+      face.oval(pearl,[-.222,.203,.336],[.059,.04,.028])
+      face.oval(pearl,[-.144,.268,.308],[.031,.034,.032])
+    }
     face.oval(ink,[0,-.109,.527],[.052,.062,.018])
     face.oval('#ff98ae',[0,-.129,.543],[.031,.025,.009])
     // Projecting scallops skirt the bell; a swinging metal tongue below.
     for(let i=0;i<12;i++) {
       const a=i*Math.PI/6
-      face.oval(i%2?azure:pearl,[width*.893*Math.cos(a),-.295,.47*Math.sin(a)],[.108,.092,.108],i%2?lilac:foam,10)
+      face.oval(variant?prism[i%4]:i%2?azure:pearl,[width*.893*Math.cos(a),-.295,.47*Math.sin(a)],[.108,.092,.108],i%2?lilac:foam,10)
     }
     body.loft(royal,[[0,.529,0,0,0],[0,.69,0,.048,.054],[0,.884,0,.133,.126],[0,1.03,0,0,0]],azure)
     const bell=new Sculpt()
@@ -927,13 +946,31 @@ export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail
   } else {
     // Larva has a quilted, wrapped body; after metamorphosis the eye spots
     // and silk gold carry into two independent pairs of moving petals.
-    body.loft(plum,[[0,.169,-.18,0,0],[0,.369,-.147,.23,.254],[0,.597,-.103,.29,.295],[0,.836,0,.211,.23],[0,1.219,.096,0,0]],'#b95491')
+    const indigo=variant?'#182561':plum
+    const moon='#ffcf42',drop='#fff599'
+    // A crescent is a bent gold inlay with a narrower inner arc. Build
+    // into the same moving mesh so no decals separate from the face.
+    function crescent(mesh:Sculpt,x:number,y:number,z:number,r:number,side:number,slope=0){
+      const rows:Row[]=[]
+      for(let i=0;i<=10;i++){
+        const a=(i/10-.5)*Math.PI
+        const h=Math.sin(a),w=Math.cos(a)
+        rows.push([x+side*r*(.5-.97*w),y+r*h,z+r*h*slope,r*.415*w,r*.34*w])
+      }
+      mesh.loft(moon,rows,drop,9,1)
+    }
+    body.loft(indigo,[[0,.169,-.18,0,0],[0,.369,-.147,.23,.254],[0,.597,-.103,.29,.295],[0,.836,0,.211,.23],[0,1.219,.096,0,0]],variant?'#667ce9':'#b95491')
     if(!flying)for(let j=0;j<4;j++) {
       const h=.221+j*.134
-      body.oval('#ffd181',[0,h,-.177+j*.05],[.38+.052*Math.sin(j),.228,.415],milk)
-      body.blade('#e2a353',[-.377,h+.099,0],[.017,h-.198,.444],[.371,h+.063,.073],.032,.028,milk,true)
+      body.oval(variant?'#3448af':'#ffd181',[0,h,-.177+j*.05],[.38+.052*Math.sin(j),.228,.415],variant?'#95bcff':milk)
+      if(variant&&j===2)for(const s of [-1,0,1]){
+        const x=.235*s,z=s?.275:.347
+        body.loft(moon,[[x,h-.085,z,0,0],[x,h-.022,z,.078,.049],[x,h+.14,z,0,0]],drop,10)
+      }
+      body.blade(variant?moon:'#e2a353',[-.377,h+.099,0],[.017,h-.198,.444],[.371,h+.063,.073],.032,.028,milk,true)
     }
-    face.loft(plum,[[0,-.34,.056,0,0],[0,-.223,.069,.379,.305],[0,0,.04,.437,.438],[0,.224,0,.348,.334],[0,.327,-.019,0,0]],flying?'#d373ba':'#9980ce',24)
+    face.loft(indigo,[[0,-.34,.056,0,0],[0,-.223,.069,.379,.305],[0,0,.04,.437,.438],[0,.224,0,.348,.334],[0,.327,-.019,0,0]],variant?'#5985ed':flying?'#d373ba':'#9980ce',24)
+    if(variant)crescent(face,0,.183,.389,.091,1,-.86)
     face.oval(ink,[0,-.15,.459],[.055,.041,.016])
     face.oval('#ff8898',[0,-.17,.473],[.032,.016,.009])
     sides.forEach((s,i)=>{
@@ -942,10 +979,18 @@ export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail
       if(flying){
         for(let j=0;j<2;j++) {
           const w=j?.737:1.041, y=j?-.708:.954
-          wing.blade(plum,[0,0,0],[s*w*.95,y*.21,-.3],[s*w,y,-.1],.386,.108,'#3f367f')
-          wing.blade('#d64585',[0,0,.056],[s*w*.884,y*.252,-.246],[s*w*.94,y*.901,-.053],.305,.079,j?amber:'#ffaaa4')
-          wing.oval(amber,[s*w*.755,y*.411,-.018],[.099,.112,.055],milk)
-          wing.oval(plum,[s*w*.755,y*.415,.026],[.058,.069,.029])
+          wing.blade(indigo,[0,0,0],[s*w*.95,y*.21,-.3],[s*w,y,-.1],.386,.108,'#3f367f')
+          wing.blade(variant?'#3455b6':'#d64585',[0,0,.056],[s*w*.884,y*.252,-.246],[s*w*.94,y*.901,-.053],.305,.079,variant?(j?'#5fe0f9':'#8986fc'):j?amber:'#ffaaa4')
+          if(variant){
+            if(!j)crescent(wing,s*w*.755,y*.453,-.017,.164,s)
+            else {
+              const x=s*w*.745,h=y*.45
+              wing.loft(moon,[[x,h-.132,-.022,0,0],[x,h-.047,-.022,.098,.066],[x,h+.121,-.022,0,0]],drop,10)
+            }
+          }else{
+            wing.oval(amber,[s*w*.755,y*.411,-.018],[.099,.112,.055],milk)
+            wing.oval(plum,[s*w*.755,y*.415,.026],[.058,.069,.029])
+          }
           for(let k=0;k<3;k++)wing.oval(milk,[s*w*(.956+.038*k),y*(.438+.095*k),-.014],[.032,.033,.023])
         }
       }

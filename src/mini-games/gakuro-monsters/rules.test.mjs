@@ -904,3 +904,72 @@ test('Keeper reserves a real card before the turn; switching never rerolls the i
    assert.equal(game.valid(copy),false)
  }
 })
+test('Sanctuary habitats recover after every step, support both orders and cannot issue duplicates',()=>{
+ for(const order of [['forest','water'],['water','forest']]){
+  let s=game.start('ember')
+  assert.equal(game.inspectNest(s,'__proto__'),false)
+  assert.equal(game.chooseWalker(s,null),false)
+  assert.equal(game.chooseWalker(s,1),false)
+  for(const k of order){
+   const forest=k==='forest',home=forest?'shade':'still',path=forest?[2]:[0,1,1,0]
+   assert.equal(game.prepareNest(s,k,home),false)
+   assert.equal(game.inspectNest(s,k),true)
+   assert.equal(game.inspectNest(s,k),false)
+   assert.equal(game.prepareNest(s,k,forest?'sun':'rush'),false)
+   s=game.migrate(JSON.parse(JSON.stringify(s)))
+   assert.equal(game.raiseNest(s,k,path),false)
+   assert.equal(game.prepareNest(s,k,home),true)
+   for(const bad of [[],new Array(path.length),null,[...path,0],['2'],[1,0,0,1]])assert.equal(game.raiseNest(s,k,bad),false)
+   s=game.migrate(JSON.parse(JSON.stringify(s)))
+   const i=s.roster.length
+   assert.equal(game.raiseNest(s,k,path),true)
+   const p=s.roster[i],id=p.id
+   assert.ok(p.variant&&s.caught.includes(id)&&game.hasVariant(s,id))
+   assert.equal(game.hasVariant(s,game.nextForm(id)),false)
+   assert.equal(game.chooseWalker(s,i),true)
+   const normal={...p};delete normal.variant
+   assert.equal(game.life(p),game.life(normal))
+   assert.deepEqual(game.catalog(p),game.catalog(normal))
+   assert.deepEqual(game.deck(p),game.deck(normal))
+   p.xp=20;p.bond=2;game.evolve(p,s)
+   s=game.migrate(JSON.parse(JSON.stringify(s)))
+   assert.equal(s.walk,i)
+   assert.equal(s.roster[s.walk].variant,true)
+   assert.ok(game.hasVariant(s,id)&&game.hasVariant(s,game.nextForm(id)))
+   assert.equal(game.raiseNest(s,k,path),false)
+   assert.equal(s.roster.length,i+1)
+   assert.equal(game.chooseWalker(s,undefined),true)
+  }
+  assert.equal(s.coins,30);assert.equal(s.study,0);assert.deepEqual(s.wins,[])
+  assert.equal(game.valid({...s,walk:s.roster.length}),false)
+  assert.equal(game.valid({...s,nursery:undefined}),false)
+  assert.equal(game.valid({...s,nursery:{...s.nursery,water:{step:3,index:s.nursery.forest.index}}}),false)
+ }
+})
+test('Full party keeps its normal siblings; tower copies retain the actual markings',()=>{
+ const s=qualified();s.cup=8
+ for(let i=0;i<4;i++){
+  game.record(s,'silk')
+  if(!s.caught.includes('silk'))s.caught.push('silk')
+  s.squad.push(s.roster.length);s.roster.push(game.friend('silk'))
+ }
+ const team=s.squad.slice()
+ game.inspectNest(s,'forest');game.prepareNest(s,'forest','shade');game.raiseNest(s,'forest',[2])
+ assert.deepEqual(s.squad,team)
+ assert.ok(game.chooseWalker(s,6));assert.equal(s.walk,6)
+ assert.ok(game.valid(s))
+ const rare=s.roster[6];s.roster[5]={...rare};delete s.roster[5].variant
+ s.squad=[6,5,0,1,2,3];assert.ok(game.openTower(s,[5,6],0))
+ rare.bond=4;rare.xp=20;game.evolve(rare,s)
+ assert.ok(game.valid(s))
+ const b=game.startFloor(s,0,0,1)
+ assert.equal(game.partyFor(s,b,0).variant,undefined)
+ game.swap(b,1)
+ assert.equal(game.partyFor(s,b,1).id,'silk')
+ assert.equal(game.partyFor(s,b,1).variant,true)
+ const duplicate=structuredClone(s);duplicate.tower.run.team[0].variant=true
+ assert.equal(game.valid(duplicate),false)
+ b.outcome='victory';b.foe.hp=0;delete b.tower.team[1].variant
+ game.settle(s,b)
+ assert.equal(s.tower.run.floor,1)
+})

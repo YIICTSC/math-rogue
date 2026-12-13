@@ -35,7 +35,7 @@ export function Tower({s,t,update,fight}:Controls){
    <div className="gm-roster">{s.squad.map(i=>{
     const p=s.roster[i],num=members.indexOf(i)
     return <button key={i} data-tower-member={i} aria-pressed={num>=0} disabled={num<0&&members.length===3}
-     onClick={()=>pick(num<0?[...members,i]:members.filter(j=>i!==j))}>{(num>=0?(num+1)+' · ':'')+bio.name(p.id)}<small>{'Lv.'+bio.level(p)+' · HP '+bio.life(p)}</small></button>
+     onClick={()=>pick(num<0?[...members,i]:members.filter(j=>i!==j))}>{(num>=0?(num+1)+' · ':'')+(p.variant?'✧ ':'')+bio.name(p.id)}<small>{'Lv.'+bio.level(p)+' · HP '+bio.life(p)}</small></button>
    })}</div>
    <p>{t('３階か５階の前に１回だけ休息できるよ。','Rest once, before floor 3 or 5.')}</p>
    <button className="gm-cta" disabled={!members.length} onClick={()=>update(d=>{bio.openTower(d,members,rev)})}>{t('挑戦を始める','Start challenge')}</button>
@@ -53,7 +53,7 @@ export function Tower({s,t,update,fight}:Controls){
    <div className="gm-steps">{[1,2,3,4,5].map(n=><span key={n} aria-current={r.floor===n?'step':undefined}>{n<r.floor?'✓':n+'F'}</span>)}</div>
    <strong>{t('先頭を選ぶ · HPは持ち越し','Choose lead · HP carries over')}</strong>
    <div className="gm-signs">{r.team.map((p,i)=><button key={i} disabled={!r.hp[i]} aria-pressed={lead===i}
-    onClick={()=>select(i)} data-tower-lead={i}>{bio.name(p.id)}<small>{'HP '+r.hp[i]+'/'+bio.life(p)}</small></button>)}</div>
+    onClick={()=>select(i)} data-tower-lead={i}>{p.variant?'✧ ':''}{bio.name(p.id)}<small>{'HP '+r.hp[i]+'/'+bio.life(p)}</small></button>)}</div>
    {r.rested?<p role="status">{t('休息は使用済み','Rest used')}</p>:r.floor===3||r.floor===5?
      <button disabled={!bio.canRest(s)} onClick={()=>update(d=>{bio.restTower(d,rev)})}>{t('休息する','Rest')}<small>{t('１回限り · HPがある分身全員＋18','Once · +18 HP for each survivor')}</small></button>
      :<p>{t('休息は３階か５階の前に１回。','Rest once before floor 3 or 5.')}</p>}

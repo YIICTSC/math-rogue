@@ -235,6 +235,13 @@ export default function Meadow(props:Props){
  const {s,english}=props,t=(ja:string,en:string)=>english?en:ja
  const latest=useRef(props);latest.current=props
  const pos=useRef<Pos>({x:s.x,y:s.y}),stick=useRef([0,0]),dash=useRef(false),keys=useRef(new Set<string>())
+ const walker=s.walk===undefined?undefined:s.roster[s.walk]
+ const [trail,follow]=useState(()=>{
+  // A new area has no previous footprints. Avoid starting the companion
+  // directly on an encounter or beyond the edge of the map.
+  const around=[[-1,0],[0,1],[1,0],[0,-1]].map(([dx,dy])=>({x:s.x+dx,y:s.y+dy}))
+  return around.find(p=>free(p.x,p.y,s.region)&&!regionPoints(s).some(k=>distance(p,k)===0))??around.find(p=>free(p.x,p.y,s.region))??{x:s.x,y:s.y}
+ })
  const [motion,setMotion]=useState({dx:0,dy:1,moving:false}),[knob,setKnob]=useState([0,0])
  const path=useRef<{steps:Pos[];goal?:Place}>({steps:[]})
  function interact(net=false,observe=false){
@@ -274,6 +281,7 @@ export default function Meadow(props:Props){
     setMotion(m=>m.moving?{...m,moving:false}:m);return
    }
    last=performance.now();setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:true});pos.current=next
+   if(latest.current.s.walk!==undefined)follow(p)
    latest.current.move(next)
    const goal=path.current.goal
    if(goal&&distance(next,goal)<=1.1){path.current={steps:[]};latest.current.visit(goal,false,true)}
@@ -298,6 +306,11 @@ export default function Meadow(props:Props){
     k==='member'||k==='waterMember'||k==='mineMember'||k==='cityMember'||k==='volcanoMember'||k==='snowMember'||k==='starsMember'||k==='dragonMember'||k==='rival'||k==='herbs'?<i>{k==='herbs'?'🌿':k!=='rival'?'🧑🏻‍🔬':'🧑🏻‍🎓'}</i>:null}
    <span>{t(ja,en)}{wild(k)?s.alert.includes(k)?' !':s.observed.includes(k)?' ✓':'':''}</span></button>
   })}
+  {walker&&<div className="gm-walk gm-wild" style={at(trail.x,trail.y)} data-walker={walker.id}
+   data-large={walker.id==='wing'||walker.id==='chime'||walker.id==='wyrm'||undefined}
+   data-moving={motion.moving||undefined} data-variant={walker.variant} aria-label={t('散歩中の仲間 · ','Walking partner · ')+name(walker.id)} role="img">
+   <MonstersStage3D lowPower mode="dex" variant={walker.variant} name={name(walker.id)} monsterId={walker.id}/>
+  </div>}
   <div className="gm-hero" style={at(s.x,s.y)}><MonsterHero {...motion}/></div>
  </div>
  <div className="gm-ctrl">
