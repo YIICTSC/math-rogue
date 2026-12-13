@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react'
 import type {Motion} from './monsterModels'
 import type * as Three from 'three'
+import {installTower, TowerArena, TowerIntent} from './towerArena'
 
 type StageProps = {
   monsterId: string
@@ -20,6 +21,7 @@ type StageProps = {
   grove?: boolean
   classroom?: boolean
   tournament?: boolean
+  tower?: number
   intentLabel?: string
   dragon?: boolean
   awakened?: boolean
@@ -425,6 +427,7 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
   if(!ctx)throw Error('No WebGL2')
   const renderer=new T.WebGLRenderer({canvas,context:ctx,alpha:true,antialias:true})
   const scene=new T.Scene()
+  const tower=props.tower?installTower(T,scene,props.tower):undefined
   const camera=new T.OrthographicCamera(-1,1,1,-1,.1,24)
   camera.position.set(0,1.66,7.8);camera.lookAt(0,0,0)
   const light=new T.DirectionalLight(0xfff2d9,2.2), rim=new T.DirectionalLight(0xb9ffff,2.65)
@@ -902,6 +905,7 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
     const density=Math.min(devicePixelRatio||1,1.75,1280/w,960/h)
     renderer.setSize(Math.round(w*density),Math.round(h*density),false)
     ratio=w/h
+    tower?.(Math.min(.94,ratio*.251))
     camera.left=-ratio;camera.right=ratio;camera.updateProjectionMatrix()
     wake()
   }
@@ -943,11 +947,12 @@ export default function MonstersStage3D(props:StageProps){
   const engine=useRef<ReturnType<typeof makeStage>|null>(null)
   const controls=useRef({zoom:1,yaw:0,foe:false,ally:false})
   const inspect=mode==='dex'
-  const tournamentView=!!props.tournament&&mode==='battle'
+  const floor=mode==='battle'&&props.tower&&Number.isInteger(props.tower)&&props.tower>0&&props.tower<=5?props.tower:0
+  const tournamentView=!!floor||!!props.tournament&&mode==='battle'
   // Give the score ribbon its own fixed strip on both renderers. A wingtip
   // or charge halo must never cross the text in a short landscape view.
   const arenaInset='clamp(17px,15%,30px)'
-  const stageBox=tournamentView?{...fill,top:arenaInset,height:'calc(100% - '+arenaInset+')'}:fill
+  const stageBox=tournamentView?{...fill,inset:arenaInset+' 0 0',height:'calc(100% - '+arenaInset+')'}:fill
   const groveView=!tournamentView&&!!props.grove
   const classroomView=!tournamentView&&!groveView&&!!props.classroom
   const dragonView=!tournamentView&&!groveView&&!classroomView&&!inspect&&mode!=='evolution'&&(props.dragon??['scale','shell','fang','wyrm'].includes(monsterId))
@@ -978,13 +983,13 @@ export default function MonstersStage3D(props:StageProps){
     void Promise.all([import('three'), import('./monsterModels')]).then(([T,models])=>{
       if(!active)return
       target.appendChild(canvas)
-      const stage=makeStage(T,models,canvas,{monsterId,name,allyId:current.current.allyId,mode,water:waterView,mine:mineView},controls,fail,visible=>{if(active)setReady(visible)})
+      const stage=makeStage(T,models,canvas,{monsterId,name,allyId:current.current.allyId,mode,water:waterView,mine:mineView,tower:floor},controls,fail,visible=>{if(active)setReady(visible)})
       engine.current=stage
       stage.play(current.current.motion,current.current.card,current.current.effect,current.current.changes)
       setReady(stage.ready)
     }).catch(fail)
     return stop
-  },[monsterId,hasAlly,mode,lowPower,waterView,mineView])
+  },[monsterId,hasAlly,mode,lowPower,waterView,mineView,floor])
   useEffect(()=>{
     current.current={motion:initial,card:props.cardName,effect:props.cardEffect,allyId,changes:props.actualDeltas}
     engine.current?.selectAlly(allyId)
@@ -997,7 +1002,7 @@ export default function MonstersStage3D(props:StageProps){
   },[props.awakened,props.allyAwakened])
   const pointer=useRef<{x:number,id:number}|null>(null)
   const activeLabel=english?' · Awakened':'・共鳴覚醒'
-  const label=(allyName?allyName+(props.allyAwakened?activeLabel:'')+' / ':'')+name+(props.awakened?activeLabel:'')+(tournamentView&&props.intentLabel?' · '+props.intentLabel:'')
+  const label=(allyName?allyName+(props.allyAwakened?activeLabel:'')+' / ':'')+name+(props.awakened?activeLabel:'')+(floor?' · '+(english?'Tower ':'研究塔 ')+floor+'F':'')+(tournamentView&&props.intentLabel?' · '+props.intentLabel:'')
   const text=english?['Rotate','Zoom in','Zoom out','Move','Strike','Reset']:['回す','拡大','縮小','歩く','攻撃','正面']
   const zoom=(delta:number)=>{
     controls.current.zoom=Math.max(.65,Math.min(1.75,controls.current.zoom+delta))
@@ -1074,7 +1079,7 @@ export default function MonstersStage3D(props:StageProps){
       <path d="M246 120L241 193" stroke="#fae1b4" strokeWidth="3"/>
       <rect width="500" height="200" fill="#142550" opacity=".28"/>
     </svg>}
-    {tournamentView&&<TournamentArena/>}
+    {floor?<TowerArena floor={floor} lite={!ready}/>:tournamentView&&<TournamentArena/>}
     {dragonView&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
       <path d="M0 45Q35 26 63 34Q91 8 128 34L206 44ZM292 37Q362 33 383 16Q392 11 404 16Q420 9 431 21L500 34Z" fill="#ffefc7"/>
       <path d="M0 81L73 44L178 65L218 46L267 66L363 29L441 58L500 48V106H0Z" fill="#9185a7"/>
@@ -1298,8 +1303,8 @@ export default function MonstersStage3D(props:StageProps){
     {!ready&&<div style={{...stageBox,paddingInline:allyId&&mode==='battle'?'14%':0,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none'}}>
       {allyId&&<Badge id={allyId} awakened={props.allyAwakened}/>}<Badge id={monsterId} awakened={props.awakened}/>
     </div>}
-    {tournamentView&&<TournamentIntent intentLabel={props.intentLabel} english={english}/>}
-    {mode==='battle'&&<BattleCue key={actionKey} {...props}/>}
+    {floor?<TowerIntent floor={floor} intentLabel={props.intentLabel} english={english}/>:tournamentView&&<TournamentIntent intentLabel={props.intentLabel} english={english}/>}
+    {floor?<div style={{...stageBox,pointerEvents:'none'}}><BattleCue key={actionKey} {...props} tournament/></div>:mode==='battle'&&<BattleCue key={actionKey} {...props}/>}
     {inspect&&ready&&<div style={{position:'absolute',display:'flex',bottom:0,left:0,right:0,justifyContent:'center',alignItems:'center',gap:3,background:'#244957b0',height:44}}>
       {['↻','+','−',text[3],text[4],'⌖'].map((s,i)=>
         <button key={s} type="button" title={text[i]} aria-label={text[i]}

@@ -832,3 +832,75 @@ test('Seeds belong to the acting guardian and only one use consumes them; previe
   assert.equal(b.actualDeltas.seed,p.seed)
  }
 })
+test('Tower checkpoints use selected copies, keep HP, and cannot pay twice or resume stale fights',()=>{
+ const s=qualified()
+ assert.equal(game.openTower(s,[0],0),false)
+ s.cup=8;s.roster[0].xp=80
+ assert.ok(game.equip(s.roster[0],0,[1,3,4]))
+ for(const indices of [[],[2],new Array(1),[0,1,1]])assert.equal(game.openTower(s,indices,0),false)
+ assert.ok(game.openTower(s,[1,0],0))
+ assert.equal(game.openTower(s,[0],0),false)
+ const rev=()=>game.towerRevision(s)
+ assert.equal(game.startFloor(s,2,0,rev()),undefined)
+ const stale=game.startFloor(s,0,1,rev())
+ assert.equal(game.pauseTower(s,stale),true)
+ assert.equal(game.pauseTower(s,stale),false)
+ assert.ok(game.retireTower(s,rev()))
+ assert.ok(game.openTower(s,[1,0],rev()))
+ stale.foe.hp=0;stale.outcome='victory';game.settle(s,stale)
+ assert.equal(s.tower.run.floor,1)
+ s.roster[0].xp=120;s.roster[0].slots[0]=2;s.squad=[1]
+ const real=structuredClone(s);delete real.tower
+ for(let floor=1;floor<=5;floor++){
+  const b=game.startFloor(s,0,1,rev())
+  assert.equal(b.tower.floor,floor)
+  assert.equal(game.partyFor(s,b,1).xp,80)
+  assert.deepEqual(game.partyFor(s,b,1).slots,[1,3,4])
+  assert.equal(game.captureRate(s,b),0)
+  game.castNet(s,b,0);assert.equal(b.energy,3)
+  assert.equal(b.allies[0].hp,floor===1?b.allies[0].max:0)
+  if(floor>1)assert.equal(b.allies[1].hp,floor===3?28:10)
+  b.foe.hp=0;b.outcome='victory';b.allies[0].hp=0;b.allies[1].hp=10
+  const fake=structuredClone(b)
+  fake.tower.team[0].xp++;game.settle(s,fake)
+  assert.equal(s.tower.run.floor,floor)
+  game.settle(s,b);const applied=structuredClone(s);game.settle(s,b)
+  assert.deepEqual(s,applied);assert.equal(s.tower.best,floor)
+  assert.deepEqual(game.migrate(JSON.parse(JSON.stringify(s))),s)
+  assert.equal(game.restTower(s,rev()),floor===2)
+  assert.equal(game.restTower(s,rev()),false)
+ }
+ assert.equal(s.tower.run,undefined)
+ const retry=rev();assert.ok(game.openTower(s,[1],retry))
+ assert.ok(!game.retireTower(s,retry))
+ const loss=game.startFloor(s,1,0,rev())
+ loss.allies[0].hp=0;loss.outcome='defeat';game.settle(s,loss)
+ assert.equal(s.tower.run,undefined);assert.equal(s.tower.best,5)
+ delete s.tower;assert.deepEqual(s,real)
+})
+test('Keeper reserves a real card before the turn; switching never rerolls the intent',()=>{
+ const s=qualified();s.cup=8
+ game.openTower(s,[0,1],0)
+ s.tower.best=4;s.tower.run.floor=5
+ const b=game.startFloor(s,0,0,game.towerRevision(s))
+ assert.equal(b.id,'shell')
+ const before=game.intent(b)
+ game.swap(b,1)
+ assert.equal(game.intent(b),before)
+ game.ally(b).counter=12
+ game.endTurn(s,b)
+ assert.ok(b.actualDeltas.retaliation>0)
+ assert.equal(b.foe.hand[0],1)
+ const attack=game.intent(b)
+ const projection=game.enemyPreview(s,b)
+ const hp=game.ally(b).hp
+ game.endTurn(s,b)
+ assert.equal(b.cardName,attack.name)
+ assert.equal(hp-game.ally(b).hp,projection.loss)
+ assert.equal(game.valid(s),true)
+ for(const bad of [{floor:6},{team:[]},{hp:[0,0]},{hp:[1,1.5]},{rested:'no'}]){
+   const copy=structuredClone(s)
+   Object.assign(copy.tower.run,bad)
+   assert.equal(game.valid(copy),false)
+ }
+})

@@ -135,7 +135,7 @@ export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','re
 export type Wild=typeof wildlife[number]
 export type Region='school'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
 export type Save={
- version:3; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:3; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
@@ -166,7 +166,7 @@ export function valid(s:Save):boolean{
  (!s.wins.includes('starsMember')||!!s.runes)&&(!s.wins.includes('starsCaptain')||s.wins.includes('starsMember'))&&
  (s.relic===undefined||s.relic===true&&dragonOpen(s)&&dragonNotes(s))&&
  (!s.wins.includes('dragonMember')||!!s.relic)&&(!s.wins.includes('dragonCaptain')||s.wins.includes('dragonMember'))&&
- validClassroom(s)&&validRivals(s)&&validGrove(s)&&
+ validClassroom(s)&&validRivals(s)&&validGrove(s)&&validTower(s)&&
  (s.cup===undefined||n(s.cup,8)&&(s.cup===0||eligible(s)))&&
  (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s)||s.region==='city'&&cityOpen(s)||s.region==='volcano'&&volcanoOpen(s)||s.region==='snow'&&snowOpen(s)||s.region==='stars'&&starsOpen(s)||s.region==='dragon'&&dragonOpen(s))
 }
@@ -536,7 +536,7 @@ export function encounter(s:Save,id:Id,school?:School){
   // The two visible mana turns leave time to switch, defend or weaken.
   foe.hand=[2,3,1,4,0];foe.pile=[5,0,0,1,0]
  }
- return {id,school,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
+ return {id,school,tower:undefined as undefined|TowerBattle,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
  actualDeltas:undefined as Deltas|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
@@ -546,7 +546,7 @@ export const cost=(m:Move,b:Battle)=>getCardPlayCost(m,b.energy)+frostFee(m,ally
 export const ally=(b:Battle)=>b.allies[b.active]
 export const intent=(b:Battle)=>b.foe.cards[b.foe.hand[0]]
 export function captureRate(s:Save,b:Battle){
- return b.school||b.cup||b.rival||b.lesson||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
+ return b.school||b.tower||b.cup||b.rival||b.lesson||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
 function switchTo(b:Battle,index:number){
  b.active=index;b.serial++;b.action='swap';b.cardName='';b.cardEffect='normal';b.actualDeltas=undefined
@@ -576,11 +576,11 @@ export function affinity(source:Element,target:Element){
 export const neutral=(n:number)=>n===0||n===6
 // Shared by UI and resolver: do not roll a draw, alter the deck or spend energy here.
 function predict(b:Battle,s:Save,source:Side,target:Side,index:number){
- const n=source.hand[index],m=source.cards[n],player=source!==b.foe,p=s.roster[s.squad[b.active]]
+ const n=source.hand[index],m=source.cards[n],player=source!==b.foe,p=partyFor(s,b,b.active)
  const type=species[p.id][1],other=species[b.id][1]
  const ratio=neutral(n)?1:player?affinity(m.element??type,other):affinity(m.element??other,type)
  const base=getCardDamage(m,{block:source.guard,cardsPlayedThisTurn:player?b.played:0,attacksPlayedThisTurn:player?b.attacks:0})
- const strength=player?Math.floor(level(p)/2)+Number(p.nature===0):b.cup?5+Math.floor(b.cup.round/2):b.school?3:1
+ const strength=player?Math.floor(level(p)/2)+Number(p.nature===0):b.tower?7:b.cup?5+Math.floor(b.cup.round/2):b.school?3:1
  const flash=m.flash&&target.weak>0?4:0
  const discharge=m.discharge?source.charge:0
  const charge=Math.min(3,source.charge-discharge+(m.charge||0))
@@ -686,7 +686,7 @@ function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  if(breath)b.log='古竜の究極ブレス！ 覚醒終了'
 }
 function check(b:Battle){
- if((b.cup||b.rival||b.trial||b.lesson)&&ally(b).hp===0){
+ if((b.tower||b.cup||b.rival||b.trial||b.lesson)&&ally(b).hp===0){
   const next=b.allies.findIndex(u=>u.hp>0)
   if(next===-1){b.outcome='defeat';return}
   if(!b.foe.hp)switchTo(b,next)
@@ -720,7 +720,7 @@ export function endTurn(s:Save,b:Battle){
  b.foe.freeze=0
  if(!b.actualDeltas?.generated&&b.foe.hand.length<5)draw(b.foe,1)
  b.foe.weak=Math.max(0,b.foe.weak-1)
- a.weak=Math.max(0,a.weak-1);tick(a,s.roster[s.squad[b.active]].id)
+ a.weak=Math.max(0,a.weak-1);tick(a,partyFor(s,b,b.active).id)
  // Particles also expire on an ally who swapped out during this turn.
  for(const unit of b.allies)unit.hand=unit.hand.filter(n=>n!==particle)
  b.generated=false
@@ -728,9 +728,10 @@ export function endTurn(s:Save,b:Battle){
  a.discard.push(...a.hand.filter(n=>!hold||n!==5));a.hand=hold?[5]:[];draw(a,5-a.hand.length)
  b.turn++;b.played=0;b.attacks=0;b.energy=3;b.swapped=false
  check(b)
+ if(!b.outcome&&b.tower?.floor===5)chooseTowerIntent(b,!!b.actualDeltas?.retaliation)
 }
 export function castNet(s:Save,b:Battle,roll=Math.random()){
- if(b.outcome||b.school||b.cup||b.rival||b.lesson||b.id==='oak'||isChalk(b.id)||b.energy<1)return
+ if(b.outcome||b.school||b.tower||b.cup||b.rival||b.lesson||b.id==='oak'||isChalk(b.id)||b.energy<1)return
  b.energy--;b.serial++;b.actualDeltas=undefined;b.cardName='';b.cardEffect='normal'
  if(roll*100<captureRate(s,b))b.outcome='caught'
  else {b.log='網をすり抜けた！ もう少し弱らせよう。';b.action='idle'}
@@ -823,6 +824,7 @@ export function practice(s:Save){
 }
 export const canPractice=(s:Save)=>s.classroom===2||s.classroom===3&&s.caught.includes('golem')
 export function settle(s:Save,b:Battle){
+ if(b.tower){fileFloor(s,b);return}
  if(b.trial||b.id==='oak'){
   const g=s.incident
   if(g&&g.phase==='found'&&b.trial===g.trail&&b.id==='oak'&&b.outcome==='victory'&&
@@ -1010,4 +1012,108 @@ export function befriend(s:Save,roll=Math.random()){
  if(s.squad.length<6)s.squad.push(s.roster.length)
  s.roster.push(friend('oak'))
  return true
+}
+
+// First Research Tower. Only the trip and the best floor survive a match.
+// Real partners can keep exploring and changing decks while their copies climb.
+type TowerRun={team:Friend[];hp:number[];floor:number;rested:boolean}
+type Tower={best:number;revision:number;run?:TowerRun}
+type TowerBattle={revision:number;floor:number;door:number;team:Friend[]}
+export const partyFor=(s:Save,b:Battle,i:number)=>b.tower?b.tower.team[i]:s.roster[s.squad[i]]
+export const towerOpen=(s:Save)=>s.cup===8&&eligible(s)
+export const towerRevision=(s:Save)=>s.tower?.revision??0
+export const towerFloors:readonly (readonly CupLine[])[]=[
+ [lineUp('wing',142,4,2,1,3,5,0,0,1,4,3),lineUp('miner',142,1,3,2,3,5,4,1,0,0,3)],
+ [lineUp('dynamo',142,2,3,4,5,1,2,0,0,3,1),lineUp('chime',142,1,3,5,0,4,2,3,1,0,4)],
+ [lineUp('eclipse',142,1,2,3,4,5,2,1,0,0,3),lineUp('caldera',142,3,2,4,1,5,0,3,1,0,4)],
+ [lineUp('basalt',142,1,4,2,3,5,1,2,3,0,0),lineUp('berg',142,3,1,4,5,2,0,3,4,1,0)],
+ [lineUp('shell',142,1,2,3,4,0,5,1,4,2,3)]
+]
+function validTower(s:Save){
+ const t=s.tower
+ if(t===undefined)return true
+ const nat=(v:number,max=1e8)=>Number.isSafeInteger(v)&&v>=0&&v<=max
+ if(!towerOpen(s)||!t||!nat(t.best,5)||!nat(t.revision,Number.MAX_SAFE_INTEGER)||!t.revision)return false
+ const r=t.run
+ if(r===undefined)return true
+ if(!r||!nat(r.floor,5)||r.floor<1||r.floor>t.best+1||typeof r.rested!=='boolean'||(r.rested&&r.floor<3))return false
+ if(!Array.isArray(r.team)||!r.team.length||r.team.length>3||!Array.isArray(r.hp)||r.team.length!==r.hp.length||!r.hp.some(x=>x>0))return false
+ return Array.from(r.team).every((p,i)=>p&&ids.includes(p.id)&&s.caught.includes(p.id)&&nat(p.xp)&&nat(p.bond)&&nat(p.nature,2)&&
+  nat(p.pick,Math.min(4,moves(p).length-1))&&(p.slots===undefined||validSlots(p,s.study,p.slots))&&nat(r.hp[i],life(p)))
+}
+export function openTower(s:Save,indices:number[],revision:number){
+ if(!towerOpen(s)||s.tower?.run||revision!==towerRevision(s)||!Array.isArray(indices)||!indices.length||indices.length>3||
+    new Set(indices).size!==indices.length||!Array.from(indices).every(i=>s.squad.includes(i)))return false
+ const team=indices.map(i=>structuredClone(s.roster[i]))
+ s.tower={best:s.tower?.best??0,revision:revision+1,run:{team,hp:team.map(life),floor:1,rested:false}}
+ return true
+}
+export function canRest(s:Save){
+ const r=s.tower?.run
+ return !!r&&!r.rested&&(r.floor===3||r.floor===5)&&r.team.some((p,i)=>r.hp[i]>0&&r.hp[i]<life(p))
+}
+export const recoverHp=(p:Friend,hp:number)=>hp?Math.min(life(p),hp+18):0
+export function restTower(s:Save,revision:number){
+ const t=s.tower,r=t?.run
+ if(!t||!r||revision!==t.revision||!canRest(s))return false
+ r.rested=true;r.hp=r.team.map((p,i)=>recoverHp(p,r.hp[i]));t.revision++
+ return true
+}
+export function retireTower(s:Save,revision:number){
+ const t=s.tower
+ if(!t?.run||revision!==t.revision)return false
+ delete t.run;t.revision++;return true
+}
+// The keeper only chooses between turns. Move one real card to the front
+// of its hand, never replace the announced card on a switch/heal/block.
+function chooseTowerIntent(b:Battle,tookCounter=false){
+ const foe=b.foe,a=ally(b),target=species[b.tower!.team[b.active].id][1]
+ const score=(n:number)=>{
+  const m=foe.cards[n],ratio=neutral(n)?1:affinity(m.element??'岩',target)
+  const forecast=m.damage?Math.ceil((m.damage+7)*ratio):0
+  if(forecast>=a.hp&&a.counter===0)return 100+forecast
+  if(tookCounter&&n===1)return 70
+  if(n===3&&!a.weak&&foe.hp>foe.max/2)return 40
+  return forecast+(m.block||0)*(foe.hp<=foe.max/2?1.5:.4)+(ratio>1?10:0)
+ }
+ const best=foe.hand.reduce((n,key)=>score(key)>score(n)?key:n)
+ foe.hand.unshift(...foe.hand.splice(foe.hand.indexOf(best),1))
+}
+export function startFloor(s:Save,door:number,lead:number,revision:number){
+ const t=s.tower,r=t?.run
+ if(!t||!r||revision!==t.revision||!towerOpen(s)||!Number.isInteger(door)||!Number.isInteger(lead)||!r.hp[lead])return
+ const rival=towerFloors[r.floor-1]?.[door]
+ if(!rival)return
+ const team=structuredClone(r.team)
+ const b=encounter({...s,roster:team,squad:team.map((_,i)=>i)},rival.id)
+ b.tower={revision:++t.revision,floor:r.floor,door,team}
+ b.active=lead;b.allies.forEach((a,i)=>{a.hp=r.hp[i]})
+ b.foe.hp=b.foe.max=rival.hp
+ b.foe.hand=rival.order.slice(0,5);b.foe.pile=rival.order.slice(5).reverse()
+ b.log='研究塔 '+r.floor+'F'
+ if(r.floor===5)chooseTowerIntent(b)
+ return b
+}
+function currentFloor(s:Save,b:Battle){
+ const t=s.tower,r=t?.run,z=b.tower
+ return !!t&&!!r&&!!z&&t.revision===z.revision&&r.floor===z.floor&&towerFloors[r.floor-1]?.[z.door]?.id===b.id&&
+  r.team.length===z.team.length&&r.team.every((p,i)=>{
+   const q=z.team[i]
+   return q&&p.id===q.id&&p.nature===q.nature&&p.bond===q.bond&&p.xp===q.xp&&p.pick===q.pick&&slots(p).every((n,k)=>n===slots(q)[k])
+  })
+}
+export function pauseTower(s:Save,b:Battle){
+ if(!currentFloor(s,b)||b.outcome)return false
+ s.tower!.revision++;return true
+}
+function fileFloor(s:Save,b:Battle){
+ if(!currentFloor(s,b))return
+ const t=s.tower!,r=t.run!
+ if(b.allies.length!==r.team.length||!r.team.every((p,i)=>Number.isInteger(b.allies[i]?.hp)&&b.allies[i].hp>=0&&b.allies[i].hp<=life(p)))return
+ const remaining=b.allies.map(a=>a.hp)
+ if(b.outcome==='defeat'&&!remaining.some(Boolean)){retireTower(s,t.revision);return}
+ if(b.outcome!=='victory'||b.foe.hp!==0||!remaining.some(Boolean))return
+ t.best=Math.max(t.best,r.floor);t.revision++
+ if(r.floor===5)delete t.run
+ else {r.hp=remaining;r.floor++}
 }

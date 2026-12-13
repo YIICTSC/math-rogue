@@ -442,3 +442,16 @@
 @media(min-width:730px),(orientation:landscape){.gm-body{grid-template-columns:1fr 1.12fr}.gm-note .gm-view{height:clamp(132px,47dvh,365px)}}
 @media(max-height:640px){.gm-body,.gm-note{gap:6px;font-size:13px}.gm-note h2{font-size:1.17em}.gm-game[data-gakuro-monsters=grove] .gm-page{gap:6px;padding:6px}.gm-note .gm-view{height:clamp(145px,37dvh,250px)}.gm-paper{padding:6px}}
 @media(max-height:425px) and (orientation:landscape){.gm-game[data-gakuro-monsters=grove] .gm-strip{min-height:48px;padding:2px 4px}.gm-body .gm-note{font-size:12px}.gm-game .gm-note button{padding:3px}.gm-note .gm-lamps strong{font-size:1.24em}}
+/* Research Tower · the roster, its copies and the chosen door are distinct. */
+.gm-tower button small{display:block;font-size:.84em}
+.gm-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.gm-game .gm-roster button[aria-pressed=true]{background:#95efd0}
+.gm-roster button:only-child{grid-column:1/-1}
+.gm-tower .gm-steps{display:flex;align-items:center;justify-content:space-evenly;gap:5px;background:#102b36;border-radius:24px;padding:4px;color:#9adfc9}
+.gm-tower .gm-steps span{flex:1;padding:.4em}
+.gm-tower .gm-steps [aria-current]{background:var(--sun);border-radius:24px;color:#122833}
+.gm-game .gm-tower .gm-actions{align-items:center;justify-content:space-around}
+.gm-game .gm-tower .gm-signs button,.gm-game .gm-roster button{padding:5px 3px;overflow-wrap:anywhere}
+@media(max-height:640px){.gm-game[data-gakuro-monsters=tower] .gm-page{padding:4px;gap:4px}.gm-tower .gm-ridge{max-height:105px;object-fit:contain}.gm-game .gm-tower button{min-height:44px;padding:3px}.gm-tower .gm-note,.gm-tower .gm-paper{gap:4px;font-size:12px}}
+@media(max-height:425px) and (orientation:landscape){.gm-tower{grid-template-columns:1fr 1.15fr}.gm-game[data-gakuro-monsters=tower] .gm-strip{min-height:48px;padding:2px 4px}.gm-game .gm-tower .gm-roster{gap:3px}}
+.gm-game .gm-tower .gm-signs button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #153b39,0 3px 0 #99875a}

@@ -687,6 +687,60 @@ async function visit(width,height,requestDebug,lite=false) {
     await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),joinedOak);
     console.log('PASS river route → lanterns → trial → join once → resume');
+    await click(btn('手帳'));await click(btn('研究塔・第一棟'));await next('tower');
+    await page.locator('.gm-ridge').evaluate(i=>i.decode());
+    const beforeTower=await record();
+    assert.equal(beforeTower.tower,undefined);
+    await click(btn('挑戦を始める'));
+    const challenge=await record();
+    assert.deepEqual(challenge.tower.run.team,challenge.squad.slice(0,3).map(i=>challenge.roster[i]));
+    assert.equal(challenge.tower.run.floor,1);
+    await snap('research-tower');
+    for(let floor=1;floor<=5;floor++){
+      assert.equal((await record()).tower.run.floor,floor);
+      if((floor===3||floor===5)&&await btn(/休息する/).count()&&await btn(/休息する/).isEnabled()){
+        const backup=(await record()).tower.run;
+        assert(!backup.rested);
+        await click(btn(/休息する/));
+        const rested=(await record()).tower.run;
+        assert(rested.rested&&rested.hp.some((hp,i)=>hp>backup.hp[i]));
+      }
+      await click(btn('この扉に進む'));await next('battle');
+      if(floor===5)await snap('tower-keeper');
+      for(let step=0;step<72;step++){
+        if(await screen('result').count())break;
+        const ready=page.locator('.gm-hand button:enabled');
+        const pick=await ready.evaluateAll(cards=>cards.map((c,i)=>({
+          i, score:Number(c.dataset.loss)+2*Number(c.textContent.match(/◆\s*(\d+)/)?.[1]??0)
+        })).sort((a,b)=>b.score-a.score)[0]?.i);
+        if(pick===undefined)await click(btn('ターン終了'));else await click(ready.nth(pick));
+      }
+      await screen('result').waitFor();
+      const towerSave=await record();
+      assert.equal(towerSave.tower.best,floor);
+      assert.deepEqual(towerSave.roster,beforeTower.roster);
+      if(floor<5){
+        await click(btn('次の階へ'));await next('tower');
+        if(floor===2){
+          await click(btn('‹ 戻る'));await next('journal');
+          await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+          await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+          assert.deepEqual(await record(),towerSave);
+          await click(btn('手帳'));await click(btn('研究塔・第一棟'));await next('tower');
+        }
+      }else{
+        assert.equal(towerSave.tower.run,undefined);
+        await snap('tower-cleared');
+        await click(btn('研究塔へ'));await next('tower');
+      }
+    }
+    await click(btn('‹ 戻る'));await next('journal');
+    const towerDone=await record();
+    assert.equal(towerDone.cup,8);
+    await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    assert.deepEqual(await record(),towerDone);
+    console.log('PASS research tower → saved party snapshots → five floors → best record → resume');
     await click(btn('手帳'));await click(btn('夜の黒板'));await next('classroom');
     await page.locator('img[src*="classroom.webp"]').evaluate(i=>i.decode());
     const mark=pos=>click(page.locator('[data-chalk="'+pos+'"]'));
@@ -722,7 +776,7 @@ async function visit(width,height,requestDebug,lite=false) {
     await click(btn('‹ 戻る'));await next('classroom');
     await click(btn('‹ 戻る'));await next('journal');
     const finishedClass=await record();
-    assert.equal(finishedClass.coins,joinedOak.coins+30);
+    assert.equal(finishedClass.coins,towerDone.coins+30);
     assert.equal(finishedClass.cup,8);
     await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
     await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
