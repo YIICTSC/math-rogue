@@ -121,6 +121,15 @@ def oval(x,y,z,w,h,d,ink,n=12,rows=7):
 def sweep(path,ink,n=9,normal=(0,0,1)):
     # Variable elliptical sections follow hand-drawn guide rails, with
     # orientation fixed at each control, so ribbon tips can bend and taper.
+    if joint in ('Head','Tail') and len(path)>=5 and len(path[0])==5 and path[0][3]>.014:
+        rail=path
+        path=[]
+        for k in range(len(rail)-1):
+            a,b,c,d=(rail[max(0,min(j,len(rail)-1))] for j in (k-1,k,k+1,k+2))
+            for t in (0,1/3,2/3):
+                path.append(tuple(.5*((2*y)+(-x+z)*t+(2*x-5*y+4*z-w)*t*t+
+                    (-x+3*y-3*z+w)*t*t*t) for x,y,z,w in zip(a,b,c,d)))
+        path.append(rail[-1])
     rings=[]
     for i,node in enumerate(path):
         p = V(node[:3])
@@ -191,7 +200,7 @@ for s in (-1,1):
                 t=k*tau/n
                 x=s*(cx+rx*sin(t)*radius)
                 y=cy+ry*cos(t)*radius
-                z=front(x,y)+depth+.002*(1-radius)
+                z=front(x,y)+.002+.55*depth+.001*(1-radius)
                 i=vertex((x,y,z),ink)
                 blink[i]=(x,1.445,front(x,y)-.046)
                 row.append(i)
@@ -247,8 +256,8 @@ for s in [-1,1]:
                (s*.097*sin(a),1.654,.105*cos(a),.042,.021),
                (s*.154*sin(a),1.605,.157*cos(a),.047,.023),
                (s*.168*sin(a),1.535,.171*cos(a),.041,.022),
-               (s*.161*sin(a)-.018,1.516-(i==0)*.025-.012*i,.184*cos(a),.023,.012),
-               (s*.156*sin(a)-.05,1.502-(i==0)*.018-.01*i,.189*cos(a),.001,.001)],
+               (s*.161*sin(a)-.018,1.53-(i==0)*.021-.012*i,.184*cos(a),.023,.012),
+               (s*.156*sin(a)-.036,1.516-(i==0)*.016-.01*i,.189*cos(a),.001,.001)],
               [0x84432d,0x8a4931,0x763521,0x713d2a][i],10,(s*sin(a),0,cos(a)))
     sweep([(s*.118,1.591,.09,.023,.018),(s*.137,1.516,.099,.034,.029),
            (s*.141,1.436,.088,.026,.021),(s*.145,1.369,.096,.019,.014),
@@ -257,9 +266,9 @@ for s in [-1,1]:
            (s*.145,1.407,.057,.003,.003)],shade,10)
     for i in range(3):
         angle=.28+i*.42
-        sweep([(s*.146*sin(angle),1.615,.166*cos(angle),.001),
-               (s*.151*sin(angle),1.609,.172*cos(angle),.004),
-               (s*.155*sin(angle),1.599,.177*cos(angle),.001)],glint,6)
+        sweep([(s*.154*sin(angle),1.624,.18*cos(angle),.001),
+               (s*.162*sin(angle),1.609,.184*cos(angle),.004),
+               (s*.168*sin(angle),1.594,.189*cos(angle),.001)],glint,6)
 oval(0,1.678,-.025,.044,.012,.05,hair)
 oval(0,1.602,-.177,.066,.055,.045,navy)
 for s in [-1,1]:
@@ -268,7 +277,7 @@ for s in [-1,1]:
 joint='Tail'
 for i in range(9):
     t=i*tau/9
-    sweep([(0,1.615,-.196,.029,.028),(.064*sin(t),1.625+.028*cos(t),-.258,.043,.045),
+    sweep([(0,1.608,-.196,.029,.028),(.064*sin(t),1.591+.028*cos(t),-.258,.043,.045),
            (.084*sin(t),1.542,-.268+.044*cos(t),.051,.039),
            (.069*sin(t)+.021,1.429,-.247+.041*cos(t),.041,.038),
            (.097*sin(t)+.051,1.329,-.269+.071*cos(t),.039,.032),
@@ -331,7 +340,7 @@ for s in (-1,1):
 joint='Pelvis'
 def fold(p,a):
     x,y,z=p
-    r=1+(.9-y)*.158*cos(a*18)
+    r=1+(.9-y)*.267*cos(a*18)
     return x*r,y,z*r
 surface([(0,.644,0,.202,.158,deep),(0,.656,0,.201,.157,navy),
          (0,.674,0,.197,.153,navy),(0,.68,0,.196,.152,0xa77e57),
@@ -440,7 +449,7 @@ rig.animation_data.action.name='FieldReady'
 scene.frame_set(1)
 scene.render.image_settings.file_format='PNG'
 scene.render.engine='CYCLES'
-scene.cycles.samples=10
+scene.cycles.samples=6
 scene.cycles.use_denoising=False
 scene.render.resolution_x=550
 scene.render.resolution_y=688
