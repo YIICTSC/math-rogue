@@ -1019,6 +1019,51 @@ async function visit(width,height,requestDebug,lite=false) {
     await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),yardDone);assert.deepEqual(await photoBook(),thirdBook);
     console.log('PASS schoolyard → track errors → correct care → both friends → three distinct photos → resume');
+    const beforeMotion=await record(),priorAlbum=await photoBook();
+    assert.equal(beforeMotion.lab,undefined);
+    await click(btn('手帳'));await click(btn('生物部の動きラボ'));await next('motion');
+    await page.locator('img[src*="motion.webp"]').evaluate(i=>i.decode());
+    for(const [id,name,pair,answer] of [
+      ['hornet','スズメバチ','3 → 4','同じ位置で羽を動かした'],
+      ['goldfish','水槽の金魚','2 → 3','尾がまっすぐでも進んだ']
+    ]){
+      await click(btn(name));
+      for(let f=0;f<4;f++){
+        const pose=page.locator('.gm-motion-strip button').nth(f);
+        await click(pose);assert.equal(await pose.getAttribute('aria-pressed'),'true');
+      }
+      await click(btn('1 → 2'));assert.equal((await record()).lab?.[id],undefined);
+      await page.locator('[data-stage="3d"] canvas').first().waitFor();await page.waitForTimeout(750);
+      await snap('compare-'+id);await click(btn(pair));
+      const noted=await record();
+      assert.equal(noted.lab[id],1);assert(noted.seen.includes(id)&&!noted.caught.includes(id));
+      await click(btn(id==='hornet'?'羽を止めて浮いていた':'尾がのびたら止まった'));
+      assert.equal((await record()).lab[id],1);
+      await click(btn(answer));await page.locator('[data-stage="3d"] canvas').first().waitFor();
+      await page.waitForTimeout(1250);await snap('motion-'+id);
+      const friend=await record();
+      assert(friend.lab[id]===2&&friend.roster.filter(p=>p.id===id).length===1);
+      assert.deepEqual(friend.squad,beforeMotion.squad);
+      if(id==='hornet')await click(btn('別の動きを見る'));
+    }
+    const motionDone=await record();
+    assert.equal(motionDone.coins,beforeMotion.coins);
+    assert.equal(motionDone.roster.length,beforeMotion.roster.length+2);
+    await click(btn('‹ 戻る'));await next('journal');
+    await click(btn('生物部の撮影室'));await next('studio');assert(await frameReady());
+    for(const value of ['hornet','goldfish']){
+      const portrait=await page.locator('.gm-frame img').first().getAttribute('src');
+      await screen('studio').locator('select').first().selectOption(value);assert(await frameReady());
+      assert.notEqual(await page.locator('.gm-frame img').first().getAttribute('src'),portrait);
+      await snap('studio-'+value);
+    }
+    await click(btn('写真を撮る'));await click(page.locator('.gm-slots-photo button').last());
+    await btn('上書きする').waitFor();await click(btn('取消'));await click(btn('撮り直す'));
+    await click(btn('‹ 戻る'));await next('journal');
+    await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    assert.deepEqual(await record(),motionDone);assert.deepEqual(await photoBook(),priorAlbum);
+    console.log('PASS motion lab → displacement and coasting → two new friends → studio cancel → resume');
     await click(btn('星詠みへ'));
     await btn('古代遺跡').waitFor();
     assert.equal((await record()).region,'stars');

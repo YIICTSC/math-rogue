@@ -1199,3 +1199,45 @@ test('Yard friends join once, never duplicate, and an existing full team stays i
   for(const yard of [null,[],{},'crow',{stray:1,crow:2},{...s.yard,extra:1},{...s.yard,stray:3}])assert.ok(!game.valid({...s,yard}))
  }
 })
+test('Motion lab: compare equal-time distances, then record the observed movement',()=>{
+ assert.deepEqual(game.ids.slice(49,51),['hornet','goldfish'])
+ for(const id of game.labIds){
+  const best=id==='hornet'?2:1
+  assert.equal(game.longest(id),best)
+  for(const n of [-1,0,1,2,3,1.5,null,NaN,'2','1']){
+   const s=game.start('aqua'),snapshot=structuredClone(s)
+   assert.equal(game.fileMotion(s,id,id==='hornet'?'stay':'glide'),false)
+   assert.equal(game.logMotion(s,id,n),n===best)
+   if(n===best){
+    assert.ok(s.seen.includes(id)&&!s.caught.includes(id))
+    assert.deepEqual(game.migrate(structuredClone(s)),s)
+    assert.equal(game.logMotion(s,id,n),false)
+   }else assert.deepEqual(s,snapshot)
+  }
+ }
+})
+test('Motion lab: digital friends only, two orders, no game economy or full-team replacement',()=>{
+ for(const order of [['hornet','goldfish'],['goldfish','hornet']])for(const count of [1,5,6]){
+  let s=game.start('ember')
+  for(let i=1;i<count;i++){const b=game.encounter(s,'silk');game.castNet(s,b,0);game.settle(s,b)}
+  const team=s.squad.slice(),coins=s.coins
+  for(const id of order){
+   const b=game.encounter(s,id)
+   game.castNet(s,b,0);assert.equal(b.outcome,null)
+   b.outcome='caught';game.settle(s,b);assert.equal(s.roster.length,count)
+   assert.ok(game.logMotion(s,id,game.longest(id)))
+  }
+  for(const id of order){
+   s=game.migrate(JSON.parse(JSON.stringify(s)))
+   const answer=id==='hornet'?'stay':'glide'
+   for(const bad of [undefined,'wrong',null,id==='hornet'?'glide':'stay'])assert.ok(!game.fileMotion(s,id,bad))
+   assert.ok(game.fileMotion(s,id,answer));assert.ok(!game.fileMotion(s,id,answer))
+   assert.ok(game.valid(s))
+   assert.ok(!game.valid({...s,roster:[...s.roster,s.roster.at(-1)]}))
+   assert.equal(game.moves(s.roster.at(-1)).length,6)
+  }
+  assert.deepEqual(s.squad.slice(0,count),team)
+  assert.equal(s.squad.length,Math.min(6,count+2));assert.equal(s.coins,coins)
+  for(const lab of [null,[],{},'hornet',{hornet:1,goldfish:2},{...s.lab,extra:1},{...s.lab,hornet:3}])assert.ok(!game.valid({...s,lab}))
+ }
+})

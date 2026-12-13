@@ -646,3 +646,34 @@
  .gm-yard>div{gap:6px;font-size:13px}
  .gm-yard-map{width:min(100%,50dvh);justify-self:center}
 }
+
+.gm-motion .gm-lens{height:min(32dvh,315px);position:relative;overflow:hidden;border-radius:15px;background:#103934}
+.gm-motion-scale,.gm-motion-strip,.gm-motion-pairs,.gm-motion-nav{display:grid;gap:4px}
+.gm-motion-scale{grid-template-columns:repeat(7,minmax(0,1fr));background:#0c292a;border-radius:8px;padding:3px 0}
+.gm-motion-scale span[data-mark=true]{border-radius:20px;background:#ffd368;color:#173e3a;box-shadow:0 0 0 2px #ffffef}
+.gm-motion-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gm-motion-pairs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gm-motion-nav{grid-template-columns:1fr 1.25fr}
+.gm-game .gm-motion .gm-motion-strip button{font-size:clamp(11px,2.9vw,14px);padding:3px 1px;border-radius:9px;line-height:1.15;overflow-wrap:anywhere}
+.gm-motion-strip b{display:block;font-size:14px}
+.gm-game .gm-motion .gm-motion-strip button[aria-pressed=true]{background:#ffca5a;box-shadow:inset 0 0 0 2px #153837,0 0 0 2px #ffffef}
+.gm-lab-art{display:grid;place-items:center;overflow:hidden;width:min(30%,15vw,140px);aspect-ratio:1}
+.gm-studio .gm-reference .gm-lab-art img{grid-area:1/1;width:100%;height:100%;max-width:100%;object-fit:contain;transform:scale(1.8)}
+.gm-studio .gm-reference .gm-lab-art[data-name=goldfish] img{transform:scale(6.1) translate(-2.083%,5.21%)}
+@media(max-height:610px) and (orientation:portrait){
+ .gm-motion .gm-lens{height:clamp(96px,25dvh,155px)}
+ .gm-motion>div{gap:4px}
+ .gm-lab-art{width:min(29%,13vw)}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .gm-motion .gm-lens{height:clamp(80px,100dvh - 208px,295px)}
+ .gm-motion>div{gap:4px}
+ .gm-motion{gap:8px}
+ .gm-game .gm-motion .gm-motion-strip button{font-size:11px}
+ .gm-lab-art{width:min(52px,15dvh)}
+}
+@media(orientation:landscape) and (max-height:355px){
+ .gm-motion .gm-lens{height:max(79px,100dvh - 225px)}
+ .gm-game .gm-motion .gm-motion-strip button span{display:block}
+}
+@media(max-height:690px) and (orientation:portrait){.gm-lab-art{width:min(52px,15vw)}}

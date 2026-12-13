@@ -39,7 +39,14 @@ export async function compose(frame:Frame,render:string|null){
   ctx.imageSmoothingEnabled=false
   ctx.fillStyle='#50372835';ctx.beginPath();ctx.ellipse(x,576,101,14,0,0,2*Math.PI);ctx.fill()
   ctx.drawImage(await load(heroArt()),x-size/2,near?-44:4,size,size)
-  if(frame.subject==='stray'){
+  if(frame.subject==='goldfish'){
+   // Only 48×40 of the original 384×256 sheet contains artwork, including bubbles.
+   const w=near?408:322
+   ctx.drawImage(await load(companionArt('goldfish')),172,84,56,48,near?510:534,near?85:163,w,w*48/56)
+  }else if(frame.subject==='hornet'){
+   const w=near?416:310
+   ctx.drawImage(await load(companionArt('hornet')),60,60,136,144,near?506:534,near?30:126,w,w*144/136)
+  }else if(frame.subject==='stray'){
    const w=near?1080:852
    ctx.drawImage(await load(companionArt('stray')),near?96:142,near?-2:159,w,w*2/3)
   }else if(frame.subject==='crow'){
