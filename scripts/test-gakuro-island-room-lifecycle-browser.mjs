@@ -97,7 +97,7 @@ try{
   const gpuSnapshot=i=>page.evaluate(i=>{
    const {gl,canvas}=window.islandHeld[i];
    const resources=window.islandGpuResources.get(gl);
-   return {connected:canvas.isConnected,lost:gl.isContextLost(),
+   return {connected:canvas.isConnected,lost:gl.isContextLost(),size:[gl.drawingBufferWidth,gl.drawingBufferHeight],
     resources:Object.fromEntries(Object.entries(resources).map(([k,v])=>[k,{created:v.created,deleted:v.deleted,live:v.live.size}]))};
   },i);
   async function requireOutdoorAllocation(i){
@@ -142,6 +142,7 @@ try{
   console.log('Outdoor native resource lifecycle',caseName,JSON.stringify(released));
   assert.equal(released.connected,false,'outdoor canvas detached on title');
   assert.equal(released.lost,false,'outdoor teardown must not force context loss');
+  assert.deepEqual(released.size,[1,1],'detached renderer parks only a 1×1 drawing buffer');
   const buffers=released.resources.Buffer;
   assert(buffers.created>0,'outdoor must allocate actual native buffers');
   assert.equal(buffers.deleted,buffers.created,'every allocated outdoor buffer is natively deleted');
@@ -150,11 +151,14 @@ try{
   const relaunched=await hold(field);await requireOutdoorAllocation(relaunched);
   assert(await page.evaluate(({outdoor,relaunched})=>{
    const prior=window.islandHeld[outdoor],current=window.islandHeld[relaunched];
-   return current.canvas.isConnected&&current.canvas!==prior.canvas&&current.gl!==prior.gl&&!current.gl.isContextLost();
-  },{outdoor,relaunched}),'relaunch creates a distinct live WebGL context');
+   return current.canvas.isConnected&&current.canvas===prior.canvas&&current.gl===prior.gl&&!current.gl.isContextLost()&&current.gl.drawingBufferWidth>1&&current.gl.drawingBufferHeight>1;
+  },{outdoor,relaunched}),'relaunch reacquires the same healthy lease and expands its drawing buffer');
+  const resumed=await gpuSnapshot(relaunched);
+  assert(resumed.resources.Buffer.created>buffers.created,'resumed scene allocates fresh buffers on the parked context');
+  assert(resumed.resources.Buffer.live>0,'resumed scene is not still parked');
   const after=await read();
   for(const field of ['position','energy','coins','inventory'])assert.deepEqual(after[field],initial[field]);
   assert.deepEqual(dialogs,[]);assert.deepEqual(errors,[]);
-  console.log('PASS',caseName,'five actual guide hall visits incl. orchard; rooms lose their retired contexts; outdoor buffers released before a fresh context; saved island resumes unchanged.');
+  console.log('PASS',caseName,'five actual guide hall visits incl. orchard; rooms lose their retired contexts; outdoor buffers released and a fresh scene draws on the bounded parked context; saved island resumes unchanged.');
  }finally{await context.close();}
 }finally{await browser?.close();await vite?.close();}
