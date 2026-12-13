@@ -8,9 +8,16 @@ import {observationNote} from './Survey'
 import {guideRows,guideZones,guideFilters,guideFile,guideDeck,type Filter,type Zone} from './guide'
 
 type Tr=(ja:string,en:string)=>string
-type Props={s:Save;t:Tr;selected:Id;choose:(id:Id)=>void;exit:()=>void;stat:(m:Move)=>string;children:React.ReactNode}
+type Props={s:Save;lowPower:boolean;t:Tr;selected:Id;choose:(id:Id)=>void;exit:()=>void;stat:(m:Move)=>string;children:React.ReactNode}
 type File=NonNullable<ReturnType<typeof guideFile>>
 type Topic='habitat'|'line'|'deck'
+// Keep the comparison and its stills off the ordinary guide route.
+const HeightStudy=React.lazy<typeof import("./HeightStudy").default>(()=>import('./HeightStudy').catch(()=>({
+ default:({t,onClose}:{t:Tr;onClose:()=>void})=><>
+  <p role="alert">{t('背くらべを読み込めませんでした。','Height lab could not load.')}</p>
+  <button autoFocus onClick={onClose}>{t('‹ 図鑑へ','‹ Guide')}</button>
+ </>
+})))
 const zones=(t:Tr)=>({
  all:t('全地域','All places'),school:t('若葉学園','Wakaba'),forest:t('翠緑の森','Jade Forest'),water:t('水鏡学園','Mikagami'),
  mine:t('岩峰工科学園','Iwamine'),city:t('雷明科学学園','Raimei'),volcano:t('紅蓮学園','Guren'),snow:t('白銀学園','Shirogane'),
@@ -105,10 +112,19 @@ function CardFile({s,id,file,t,stat}:{s:Save;id:Id;file:File;t:Tr;stat:Props['st
   })}</div>
  </>
 }
-export default function Guide({s,selected:id,t,choose,children,exit,stat}:Props){
+export default function Guide({s,selected:id,t,choose,children,exit,stat,lowPower}:Props){
  const [query,search]=useState(''),[filter,show]=useState<Filter>('all'),[zone,area]=useState<Zone|'all'>('all')
  const [topic,open]=useState<Topic|null>(null)
  const header=useRef<HTMLElement>(null)
+ const button=useRef<HTMLButtonElement>(null),restore=useRef(false)
+ const [compare,view]=useState(false)
+ useLayoutEffect(()=>{
+  if(compare||!restore.current)return
+  restore.current=false
+  button.current?.focus({preventScroll:true})
+  button.current?.scrollIntoView({block:'center',inline:'nearest'})
+ },[compare])
+ function closeHeight(){restore.current=true;view(false)}
  const rows=guideRows(s,query,filter,zone),file=guideFile(s,id)
  const jump=(next:Id)=>{choose(next);open(null)}
  useLayoutEffect(()=>{
@@ -116,6 +132,13 @@ export default function Guide({s,selected:id,t,choose,children,exit,stat}:Props)
   if(!document.activeElement?.closest('.gm-file-tabs'))header.current?.focus({preventScroll:true})
  },[topic,id])
  const labels={habitat:t('生息地','Habitat'),line:t('系統','Lineage'),deck:t('固有デッキ','Deck')}
+ if(compare)return <div className="gm-height-host" onKeyDown={e=>{
+  if(e.key==='Escape'&&!e.nativeEvent.isComposing){e.preventDefault();closeHeight()}
+ }}>
+  <React.Suspense fallback={<button autoFocus onClick={closeHeight}>{t('準備中 · 図鑑へ戻る','Loading · Back to guide')}</button>}>
+   <HeightStudy seen={s.seen} lowPower={lowPower} t={t} onClose={closeHeight}/>
+  </React.Suspense>
+ </div>
  if(topic&&file)return <section data-research-file={id} className="gm-research-file" onKeyDown={e=>{if(e.key==='Escape')open(null)}}>
   <header className="gm-strip" ref={header} tabIndex={-1}><button onClick={()=>open(null)}>{t('‹ 図鑑へ','‹ Guide')}</button><strong>{'#'+file.entry.number+' '+file.entry.name+' · '+bio.species[id][1]}</strong></header>
   <div className="gm-file-tabs">{(['habitat','line','deck'] as const).map(k=><button key={k} aria-pressed={topic===k} onClick={()=>open(k)}>{labels[k]}</button>)}</div>
@@ -133,6 +156,7 @@ export default function Guide({s,selected:id,t,choose,children,exit,stat}:Props)
    <select aria-label={t('生息地で絞る','Filter habitat')} value={zone} onChange={e=>area(e.target.value as Zone|'all')}>{(['all',...guideZones] as const).map(k=><option key={k} value={k}>{zones(t)[k]}</option>)}</select>
    <span role="status">{rows.length+' / '+bio.ids.length+(rows.length>0&&rows.length<bio.ids.length?t(' ↓ 選ぼう',' ↓ Pick'):'')}</span>
    <button onClick={()=>{search('');show('all');area('all')}}>{t('絞り込み解除','Clear filters')}</button>
+   <button ref={button} data-height-study-open="" onClick={()=>view(true)}>{t('生物室の背くらべ','Height lab')}</button>
   </div>
   {!rows.length&&<p>{t('一致する記録なし。未発見の姿は番号だけで探せるよ。','No matches. Unknown forms are only searchable by number.')}</p>}
   <div className="gm-grid">{rows.map(r=><button key={r.number} disabled={!r.id} className={r.id===id?'gm-cta':''} onClick={()=>{if(r.id){jump(r.id);header.current?.closest('.gm-game')?.scrollTo({top:0});header.current?.focus({preventScroll:true})}}}>{'#'+r.number+' '+r.name+(r.caught?' ★':'')+(r.observed?' ✓':'')+(r.variant?' ✧':'')}</button>)}</div>
