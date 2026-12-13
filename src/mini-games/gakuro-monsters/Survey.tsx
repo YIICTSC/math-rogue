@@ -13,12 +13,22 @@ const notes:Record<Wild,Study>={
  ember:{cue:'足踏みの音に合わせ、しっぽに火花が散る。',choices:['手拍子で音を消す','静かにリズムを数える'],safe:1,finding:'三度の足踏みのあと、遠くの岩場から火花の返事が届いた。'},
  glint:{cue:'お腹の光が、点いては消えている。',choices:['明かりを消して待つ','ライトで照らす'],safe:0,finding:'暗くすると、となりの木の下からも光が返った。'},
  spore:{cue:'落ち葉が鳴るたびに、脚を引っこめる。',choices:['落ち葉を踏んで近づく','足を止めて見守る'],safe:1,finding:'足元が静まると、小さな爪で葉をどけ、横歩きを始めた。'},
+ ripple:{cue:'二本のひもが、水の中でゆれている。',choices:['岸で波の数をかぞえる','手で水をかきまぜる'],safe:0,finding:'流れのゆるい所でだけ、水の輪に合わせてかさが鳴った。'},
+ reed:{cue:'白いしぶきのそばで、羽が笛のように鳴る。',choices:['大声で鳴きまねをする','草のかげで耳をすます'],safe:1,finding:'流れのはやい所で、長いあしをふんばってえさを待っていた。'},
 }
 export function observationNote(s:Save,id:bio.Id){
  const species=s.observed.find(k=>k===id)
  return species?notes[species].finding:null
 }
 export function quest(s:Save,t:Tr){
+ if(s.region==='water'){
+  if(!bio.waterNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('ripple')?'reed':'ripple')
+  if(!s.gates)return t('水門で水を流す','Set the gates')
+  if(!s.wins.includes('waterMember'))return t('水鏡部員と対戦','Meet the member')
+  if(!s.wins.includes('waterCaptain'))return t('水鏡部長に挑戦','Face the captain')
+  return t('水鏡の研究認定証 ✓','Mikagami certified ✓')
+ }
+ if(s.region==='forest'&&bio.waterOpen(s))return t('地図から水鏡学園へ','Map → Mikagami')
  if(s.region==='forest')return t('森の観察','Forest notes')+' '+Number(s.observed.includes('glint')&&s.observed.includes('spore')?2:s.observed.includes('glint')||s.observed.includes('spore'))+'/2'
  if(!s.dew){
   if(bio.surveyComplete(s))return t('生物室で報告','Report in lab')
@@ -37,7 +47,7 @@ export function Observer({s,id,t,low,onAction,onWatch,onClose}:{
  <header className="gm-strip"><button onClick={onClose}>{t('‹ 戻る','‹ Back')}</button><strong>{t('観察','Observe')} · {bio.name(id)}</strong>
  <span>{alert?t('警戒中','Alert'):s.observed.includes(id)?t('記録済み','Recorded'):t('未調査','New')}</span></header>
  <div className="gm-pair">
- <div className="gm-view"><Stage monsterId={id} name={bio.name(id)} mode="partner" action={success?'win':alert?'hit':'idle'} forest={s.region==='forest'} lowPower={low} english={t('','en')==='en'}/></div>
+ <div className="gm-view"><Stage monsterId={id} name={bio.name(id)} mode="partner" action={success?'win':alert?'hit':'idle'} forest={s.region==='forest'} water={s.region==='water'} lowPower={low} english={t('','en')==='en'}/></div>
  <div className="gm-copy" aria-live="polite">{success?<><small>{t('研究ノートに記録 ✓','Recorded ✓')}</small><h2>{finding}</h2></>:<>
  {alert&&<p>{t('びっくりしたみたい。落ち着ける方法を試そう。','Startled! Approach quietly.')}</p>}<h2>{cue}</h2></>}</div></div>
  {!success&&<div className="gm-actions">{choices.map((choice,i)=><button key={choice} onClick={()=>{onWatch(i===safe);show(i===safe)}}>{choice}</button>)}</div>}
@@ -58,5 +68,34 @@ export function SurveyCard({s,t,lab,submit}:{s:Save;t:Tr;lab:boolean;submit:()=>
  <div className="gm-actions"><button onClick={()=>wrong(true)}>{t('花粉','Pollen')}</button><button onClick={submit}>{t('露（水のしずく）','Dew')}</button><button onClick={()=>wrong(true)}>{t('砂','Sand')}</button></div>
  {miss&&<p role="status">{t('朝と夜の観察メモを読み返そう。','Read both observations again.')}</p>}</>:<p>{t('学園の生物室で調査を報告しよう！','Report in the school lab!')}</p>)}
  {s.dew&&<p role="status">{t('調査完了！ 露糸網を獲得・捕獲率＋10ポイント、研究資金＋25','Complete! Dew net +10 capture points, +25 coins.')}</p>}
+ </div></section>
+}
+
+export function WaterSurvey({s,t,submit}:{s:Save;t:Tr;submit?:(left:bio.Flow,right:bio.Flow)=>void}){
+ const [flow,set]=useState<Partial<Record<'ripple'|'reed',bio.Flow>>>({})
+ const [miss,hint]=useState(false)
+ const ready=bio.waterNotes(s)&&!s.gates&&!!submit
+ const left=flow.ripple,right=flow.reed
+ return <section className="gm-survey gm-water">
+ <img src={assetUrl('sprites/gakuro-monsters/water-gate.webp')} alt={t('左のツユオトは静かな波紋、右のアシブエは急流のしぶきのそばにいる。','Left: ripples around Tsuyuoto. Right: Ashibue by the rapids.')}/>
+ <div><small>FIELD STUDY · 02</small>
+ <h2>{t('ふたつの水そうに、川の水を','Feed two tanks with river water')}</h2>
+ <p>{s.gates?t('水門が開いた！ 同じ川でも、場所によって流れの速さが違うよ。','Open! The current varies along the same river.'):
+ !bio.waterNotes(s)?t('川辺の２種を観察してから、水門（すいもん）に来てね。','Observe both species before visiting the gates.'):
+ submit?t('それぞれが好む流れを選んで、水門を開こう。','Set each gate to match the habitat.'):t('川の中央にある水門で流れを変えよう。','Go to the gates in the river.')}</p>
+ <div className="gm-tanks">{(['ripple','reed'] as const).map((id,i)=><section key={id}>
+ <strong>{i===0?t('左','Left'):t('右','Right')} · {bio.name(id)}</strong>
+ <p>{observationNote(s,id)||t('未調査','New')}</p>
+ {ready&&<div role="group" aria-label={bio.name(id)}>{(['slow','fast'] as const).map(rate=><button key={rate}
+ aria-pressed={flow[id]===rate} onClick={()=>{set({...flow,[id]:rate});hint(false)}}>
+ {rate==='slow'?t('ゆるやか','Slow'):t('はやい','Fast')}</button>)}</div>}
+ </section>)}</div>
+ {ready&&<button className="gm-cta" disabled={!left||!right} onClick={()=>{
+  if(!left||!right)return
+  if(left==='slow'&&right==='fast')submit(left,right)
+  else hint(true)
+ }}>{t('水門を開く','Open the gates')}</button>}
+ {miss&&<p role="status">{t('水の輪と白いしぶき。どちらがどこにいたかな？','Ripples and spray. Which animal lived where?')}</p>}
+ {s.gates&&<p role="status">{quest(s,t)}</p>}
  </div></section>
 }

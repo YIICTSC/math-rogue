@@ -69,7 +69,7 @@ test('all species run through many deck cycles, with no damage or energy underfl
 test('V1 migration keeps base forms, not borrowed opponents, and cannot rewrite malformed records',()=>{
  const old=game.start('ember')
  old.version=1
- for(const key of ['region','caught','observed','alert','dew'])delete old[key]
+ for(const key of ['gates','region','caught','observed','alert','dew'])delete old[key]
  old.roster[0].id='blaze'
  old.seen=['ember','blaze','wing'];old.wins=['captain']
  const v2=game.migrate(old)
@@ -117,4 +117,73 @@ test('report requires evidence and lab, pays once, forest requires both awards',
   assert.ok(s.caught.includes(id)&&s.caught.includes(f.id))
  }
  game.travel(s,'school');assert.deepEqual([s.x,s.y],[4,5])
+})
+
+
+test('V2 import retains the forest team; a second field survey unlocks the waterside',()=>{
+ const s=game.start('aqua')
+ game.observe(s,'silk',true);game.observe(s,'leaf',true)
+ s.x=2;s.y=2;game.reportDew(s,'dew');s.wins.push('member','captain')
+ game.travel(s,'forest')
+ game.observe(s,'glint',true)
+ const old={...s,version:2};delete old.gates
+ const v3=game.migrate(structuredClone(old))
+ assert.deepEqual(v3,s)
+ assert.equal(v3.version,3);assert.equal(v3.gates,false)
+ game.travel(v3,'water');assert.equal(v3.region,'forest')
+ game.observe(v3,'spore',true);game.travel(v3,'water')
+ assert.equal(v3.region,'water')
+ assert.deepEqual([v3.x,v3.y],[2,5])
+ assert.equal(game.canDuel(v3,'waterMember'),false)
+ assert.equal(game.canDuel(v3,'waterCaptain'),false)
+ assert.equal(game.canDuel(v3,'captain'),false)
+ assert.equal(game.routeWater(v3,'slow','fast'),false)
+ game.observe(v3,'ripple',true);game.observe(v3,'reed',true)
+ assert.equal(game.routeWater(v3,'slow','fast'),false)
+ ;[v3.x,v3.y]=game.gatePoint
+ for(const [a,b] of [['fast','slow'],['fast','fast'],['slow','slow']]){
+  assert.equal(game.routeWater(v3,a,b),false);assert.equal(v3.gates,false)
+ }
+ assert.equal(game.routeWater(v3,'slow','fast'),true)
+ assert.equal(game.routeWater(v3,'slow','fast'),false)
+ assert.equal(game.canDuel(v3,'waterMember'),true)
+ assert.equal(game.canDuel(v3,'waterCaptain'),false)
+ for(const [id,school] of [['reed','waterMember'],['chime','waterCaptain'],['chime','waterCaptain']]){
+  assert.equal(game.canDuel(v3,school),true)
+  const b=game.encounter(v3,id,school)
+  game.castNet(v3,b,0);assert.equal(b.outcome,null)
+  b.foe.venom=b.foe.hp;game.endTurn(v3,b)
+  game.settle(v3,b)
+ }
+ assert.deepEqual(v3.wins,['member','captain','waterMember','waterCaptain'])
+ assert.throws(()=>game.migrate({...v3,gates:false}))
+ assert.deepEqual(game.migrate(structuredClone(v3)),v3)
+ game.travel(v3,'forest');game.travel(v3,'school')
+ assert.equal(v3.region,'school')
+ assert.deepEqual(v3.roster.map(p=>p.id),s.roster.map(p=>p.id))
+ assert.ok(game.valid(v3))
+})
+test('Mikagami cleanse and one counter per stance; both waterside species can be raised',()=>{
+ const s=game.start('leaf'),b=game.encounter(s,'chime','waterCaptain')
+ b.foe.hp-=8;b.foe.venom=2;b.foe.weak=1;b.foe.hand=[4,1]
+ game.endTurn(s,b)
+ assert.equal(b.foe.hp,b.foe.max-6);assert.equal(b.foe.venom,0)
+ assert.equal(b.foe.weak,0);assert.equal(b.cardEffect,'heal')
+ assert.ok(b.foe.guard>0)
+ game.endTurn(s,b)
+ assert.equal(b.foe.counter,4);assert.equal(b.cardEffect,'guard')
+ const a=game.ally(b),hp=a.hp
+ a.hand=[0,0]
+ game.playCard(s,b,0);assert.equal(a.hp,hp-4)
+ game.playCard(s,b,0);assert.equal(a.hp,hp-4)
+ for(const id of ['ripple','reed']){
+  const duel=game.encounter(s,id)
+  game.castNet(s,duel,0);game.settle(s,duel)
+  const f=s.roster.at(-1)
+  f.xp=20;f.bond=2;game.evolve(f,s)
+  assert.equal(f.id,game.nextForm(id))
+  const battle=game.encounter(s,'glint')
+  game.swap(battle,s.squad.length-1);game.ally(battle).hand=[5]
+  game.playCard(s,battle,0);assert.equal(battle.cardEffect,'burst')
+ }
 })

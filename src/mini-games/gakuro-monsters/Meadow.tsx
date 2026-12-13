@@ -1,22 +1,32 @@
 import React, {useEffect, useRef, useState} from 'react'
 import MonsterHero from './MonsterHero'
 import MonstersStage3D from './MonstersStage3D'
-import {name,type Id,type Save,type Region} from './biology'
+import {name,gatePoint,type Id,type Save,type Region} from './biology'
 
 export const places={
  lab:[2,2,'生物室','Lab'],shop:[6,2,'購買部','Store'],rival:[2,8,'ライバル','Rival'],
  member:[11,7,'若葉部員','Member'],captain:[12,2,'若葉部長','Captain'],herbs:[7,8,'薬草','Herbs'],
  silk:[5,5,'イトマユ','Silk'],aqua:[8,3,'アワヒレ','Aqua'],ember:[12,5,'ヒバナリ','Ember'],leaf:[5,8,'コノハネ','Leaf']
  ,trail:[1,5,'学園へ','School'],glint:[5,3,'コモレッコ','Glint'],spore:[11,6,'キノコモリ','Spore']
+ ,groveExit:[1,5,'森へ','Forest'],gate:[...gatePoint,'水門','Gates'],ripple:[4,2,'ツユオト','Ripple'],reed:[10,7,'アシブエ','Reed'],
+ waterMember:[12,5,'水鏡部員','Mikagami member'],waterCaptain:[12,2,'水鏡部長','Mikagami captain']
 } as const
 export type Place=keyof typeof places
-const points=Object.keys(places) as Place[]
-export const wild=(k:Place):k is Extract<Place,Id>=>['aqua','silk','ember','leaf','glint','spore'].includes(k)
+export const wild=(k:Place):k is Extract<Place,Id>=>['aqua','silk','ember','leaf','glint','spore','ripple','reed'].includes(k)
 type Pos={x:number;y:number}
 const trees=[[0,0],[1,0],[4,0],[7,0],[10,0],[14,0],[0,4],[1,4],[6,4],[13,3],[14,4],[13,7],[13,8],[14,8],[0,9],[4,9],[8,9],[10,9],[14,9]]
 const forestTrees=[...trees,[2,1],[3,2],[3,3],[3,4],[7,1],[8,1],[9,1],[8,2],[8,3],[5,6],[6,6],[6,7],[6,8],[9,7],[9,8],[11,2],[12,2],[13,2],[0,8],[1,8],[2,8],[3,8],[4,8],[11,9],[12,9]]
-export const regionPoints=(s:Save)=>points.filter(k=>s.region==='forest'?['trail','glint','spore'].includes(k):!['trail','glint','spore'].includes(k)&&(k!=='herbs'||!s.herbs))
-const free=(x:number,y:number,region:Region)=>x>=0&&x<15&&y>=0&&y<10&&(region==='forest'||!(x===9&&y!==5&&y!==6))&&!(region==='forest'?forestTrees:trees).some(([a,b])=>x===a&&y===b)
+const waterTrees=[[0,0],[1,0],[2,0],[8,0],[10,0],[14,0],[0,2],[1,2],[2,2],[14,4],[0,7],[1,7],[7,7],[12,8],[13,8],[14,8],[3,9],[4,9]]
+const regions:Record<Region,Place[]>={
+ school:['lab','shop','rival','member','captain','herbs','silk','aqua','ember','leaf'],
+ forest:['trail','glint','spore'],
+ water:['groveExit','gate','ripple','reed','waterMember','waterCaptain'],
+}
+export const regionPoints=(s:Save)=>regions[s.region].filter(k=>k!=='herbs'||!s.herbs)
+const treesFor=(region:Region)=>region==='water'?waterTrees:region==='forest'?forestTrees:trees
+const free=(x:number,y:number,region:Region)=>x>=0&&x<15&&y>=0&&y<10&&
+ !(region==='school'&&x===9&&y!==5&&y!==6)&&!(region==='water'&&(x===5||x===9)&&y!==5)&&
+ !treesFor(region).some(([a,b])=>x===a&&y===b)
 function distance(p:Pos,k:Place){return Math.hypot(p.x-places[k][0],p.y-places[k][1])}
 function nearby(p:Pos,net:boolean,s:Save){
  return regionPoints(s).filter(k=>(!net||wild(k))&&distance(p,k)<=1.5).sort((a,b)=>distance(p,a)-distance(p,b))[0]
@@ -34,7 +44,7 @@ function route(from:Pos,to:Pos,region:Region){
 }
 const at=(x:number,y:number)=>({left:(x+.5)/15*100+'%',top:(y+.5)/10*100+'%'})
 type Props={s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
-const Scenery=React.memo(function Scenery({forest}:{forest:boolean}){
+const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:boolean}){
  return <svg className="gm-land" viewBox="0 0 750 500" preserveAspectRatio="none" aria-hidden="true">
  <defs>
   <pattern id="gm-lawn" width="91" height="77" patternUnits="userSpaceOnUse">
@@ -49,7 +59,25 @@ const Scenery=React.memo(function Scenery({forest}:{forest:boolean}){
   <circle r="13" cy="-61" fill="#fff" stroke="#c89b69" strokeWidth="3"/><path d="M0 -69v8l5 3" stroke="#344754" strokeWidth="3" fill="none"/></g>
  </defs>
  <rect width="750" height="500" fill="url(#gm-lawn)"/>
- {forest?<><rect width="750" height="500" fill="#16574a" opacity=".5"/>
+ {region==='water'?<>
+ <rect width="750" height="500" fill="#489d9d" opacity=".36"/>
+ <path d="M75 275H625V125M225 275V125M525 275V375" fill="none" stroke="#ead7a3" strokeWidth="43" strokeLinecap="round"/>
+ {[275,475].map((cx,i)=><g key={cx}>
+  <path d={'M'+cx+' 0V500'} stroke="#efead7" strokeWidth="65" fill="none"/>
+  <path d={'M'+cx+' 0V500'} stroke={i?'#2784b9':'#46baba'} strokeWidth="51" fill="none"/>
+  {Array.from({length:12},(_,k)=>i?<path key={k} d={'M'+(cx-16)+' '+(k*42)+'l14 16 17-16m-31 10 14 16 17-16'} stroke="#8bd8ef" strokeWidth="4" fill="none"/>:
+   <ellipse key={k} cx={cx+7*(k%2?1:-1)} cy={k*42+10} rx="13" ry="6" fill="none" stroke="#9cf7e6" strokeWidth="3"/>)}
+  {Array.from({length:6},(_,k)=><rect key={k} x={cx-36+k*12} y={250} width="12" height="50" rx="3" fill="#d89a54" stroke="#86583e" strokeWidth="2"/>)}
+ </g>)}
+ <g transform="translate(375 238)">
+ <rect x="-45" y="-54" width="90" height="62" fill="#315a75" rx="6"/>
+ <rect x="-33" y="-48" width="66" height="56" fill={open?'#39bad1':'#8dabb3'}/>
+ <path d="M-35 -37h70m-70 11h70m-70 11h70" stroke={open?'#83f3f7':'#637a82'} strokeWidth="4"/>
+ <circle cy="-56" r="24" stroke="#ebc254" strokeWidth="8" fill="#375f6a"/>
+ <path d={open?'M-14 -56l9 9 19-20':'M0 -78v44m-21-22h42'} stroke="#ffe78f" strokeWidth="7" fill="none"/></g>
+ <use href="#gm-school" x="625" y="125"/>
+ <g transform="translate(75 245)"><path d="M0 0v38" stroke="#70442f" strokeWidth="9"/><path d="M-30 0l14-14H26V14H-16Z" fill="#ffe4a5" stroke="#82503b" strokeWidth="4"/></g>
+ </>:region==='forest'?<><rect width="750" height="500" fill="#16574a" opacity=".5"/>
  <path d="M60 270Q218 312 264 216T391 160Q423 219 508 217T580 311" fill="none" stroke="#b99862" strokeWidth="54" strokeLinecap="round"/>
  <path d="M60 270Q218 312 264 216T391 160Q423 219 508 217T580 311" fill="none" stroke="#ddbe83" strokeWidth="41" strokeLinecap="round"/>
  <g fill="#e1fc77">{Array.from({length:39},(_,i)=><circle key={i} cx={i*137%718+12} cy={i*47%470+14} r={1+i%3}/>)}</g>
@@ -64,7 +92,7 @@ const Scenery=React.memo(function Scenery({forest}:{forest:boolean}){
  <rect x="283" y="75" width="84" height="59" fill="#ffe9b6"/><rect x="294" y="90" width="60" height="39" fill="#534039"/>
  {Array.from({length:7},(_,i)=><rect key={i} x={277+14*i} y="62" width="14" height="35" rx="5" fill={i%2?'#fc7a52':'#fff6de'}/>)}
  </>}
- {(forest?forestTrees:trees).map(([x,y])=><use key={x+'-'+y} x={x*50+25} y={y*50+35} href="#gm-tree"/>)}
+ {treesFor(region).map(([x,y])=><use key={x+'-'+y} x={x*50+25} y={y*50+35} href="#gm-tree"/>)}
  </svg>
 })
 export default function Meadow(props:Props){
@@ -126,12 +154,12 @@ export default function Meadow(props:Props){
  }
  return <div className="gm-field">
  <div className="gm-map" onClick={e=>{const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
-  <Scenery forest={s.region==='forest'}/>
+  <Scenery region={s.region} open={s.gates}/>
   {regionPoints(s).map(k=>{
    const [x,y,ja,en]=places[k]
-   return <button className={'gm-poi '+(wild(k)?'gm-wild':'')} key={k} data-creature={wild(k)?k:undefined} data-alert={wild(k)&&s.alert.includes(k)||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)}>
+   return <button className={'gm-poi '+(wild(k)?'gm-wild':'')} key={k} data-landmark={k} data-creature={wild(k)?k:undefined} data-alert={wild(k)&&s.alert.includes(k)||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)}>
    {wild(k)?<MonstersStage3D monsterId={k} name={name(k)} lowPower mode="dex"/>:
-    k==='member'||k==='rival'||k==='herbs'?<i>{k==='herbs'?'🌿':k==='member'?'🧑🏻‍🔬':'🧑🏻‍🎓'}</i>:null}
+    k==='member'||k==='waterMember'||k==='rival'||k==='herbs'?<i>{k==='herbs'?'🌿':k!=='rival'?'🧑🏻‍🔬':'🧑🏻‍🎓'}</i>:null}
    <span>{t(ja,en)}{wild(k)?s.alert.includes(k)?' !':s.observed.includes(k)?' ✓':'':''}</span></button>
   })}
   <div className="gm-hero" style={at(s.x,s.y)}><MonsterHero {...motion}/></div>

@@ -159,3 +159,19 @@
 @keyframes gm-forage{from{transform:translateX(-9%)}to{transform:translateX(10%)}}
 @keyframes gm-flicker{from{filter:drop-shadow(0 0 2px #ffef71)}to{filter:drop-shadow(0 0 12px #fff084) brightness(1.18)}}
 @keyframes gm-bob{from{transform:translateY(-5%)}to{transform:translateY(1%)}}
+
+.gm-water img{background:#84d7e7}
+.gm-tanks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.gm-tanks section{display:flex;flex-direction:column;border-radius:14px;background:#cdebe8;padding:10px;line-height:1.45}
+.gm-tanks section+section{background:#c4e0f2}
+.gm-tanks section>p{flex:1;font-size:.92em;margin:6px 0 9px}
+.gm-tanks section>div{display:flex;flex-wrap:wrap;gap:7px}
+.gm-game .gm-tanks button{flex:1 1 76px;padding-inline:4px}
+.gm-game .gm-tanks button[aria-pressed=true]{background:#096c73;color:white;box-shadow:0 3px #073e45}
+.gm-game .gm-tanks button[aria-pressed=true]:before{content:"✓ "}
+.gm-water .gm-cta{width:100%}
+
+/* A tall landmark can be tapped on its roof as well as its label. */
+.gm-poi:is([data-landmark="gate"],[data-landmark="lab"],[data-landmark="shop"],[data-landmark="waterCaptain"],[data-landmark="captain"])::before{
+ content:"";position:absolute;inset:-88% 0 0;
+}
