@@ -29,9 +29,9 @@ const snap = async (name) => {
 const record = () => page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
 const unchanged = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)
   .filter(([k])=>/ranking|math_correct|gakuro-island|windletter|recent.mini|assignment|reward|_points|student_profile/i.test(k))));
-async function visit(width,height,requestDebug) {
+async function visit(width,height,requestDebug,lite=false) {
   touch = width<900;
-  prefix = width+'x'+height+'-'+(requestDebug?'debug':'standard');
+  prefix = width+'x'+height+'-'+(lite?'lite':requestDebug?'debug':'standard');
   const context = await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,locale:'ja-JP',serviceWorkers:'block'});
   await context.addInitScript(()=>{
     localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
@@ -41,6 +41,8 @@ async function visit(width,height,requestDebug) {
     localStorage.setItem('pixel_spire_math_correct_count_v1','41');
     localStorage.setItem('windletter:v1','{"mask":2}');
   });
+  const models=[];
+  context.on('request',req=>{const path=new URL(req.url()).pathname;if(/\.glb$|\/seniorNet[-.]/.test(path))models.push(path)});
   const requests = [];
   await context.route(/^https?:\/\//, (route) => {
     const req=route.request(), target=new URL(req.url());
@@ -95,9 +97,33 @@ async function visit(width,height,requestDebug) {
   assert(decoded,'title art did not decode');
   await snap('title');
   assert.equal(await btn('つづきから').count(),0);
+  if(lite) {
+    await click(btn('設定'));
+    await click(btn(/^生き物の軽量表示/));
+    await click(btn('‹ 戻る'));
+    await click(btn('はじめから'));
+    await screen('intro').waitFor();
+    await page.locator('[data-hero-view="fallback"]').waitFor();
+    await page.locator('[data-stage="2d"]').waitFor();
+    await page.waitForTimeout(600);
+    await snap('partner');
+    assert.deepEqual(models,[],'Lite mode must not download the senior model or its loader');
+    await click(btn('この子と出発'));
+    await next('field');
+    await click(btn('調べる'));
+    await screen('battle').waitFor();
+    await page.locator('[data-stage="2d"]').waitFor();
+    await snap('battle');
+    assert.deepEqual(models,[]);
+    assert.deepEqual(await unchanged(),before);
+    console.log('PASS lite route: partner and battle via fallback without senior request');
+    return context.close();
+  }
   await click(btn('はじめから'));
   await next('intro');
   await page.locator('[data-hero-view="model"]').waitFor();
+  assert.equal(models.filter(path=>path.endsWith('/models/gakuro-monsters/high-school-caretaker.glb')).length,1);
+  assert(!models.some(path=>path.includes('/models/protagonists/')));
   await click(btn('ヒバナリ'));
   await snap('partner');
   await click(btn('この子と出発'));
@@ -125,7 +151,13 @@ async function visit(width,height,requestDebug) {
   await snap('battle');
   await click(btn(/^交代.*イトマユ/));
   assert.match(await page.locator('.gm-unit').first().innerText(), /イトマユ/);
-  await click(page.locator('.gm-hand button:enabled').first());
+  const card=page.locator('.gm-hand button:enabled').first();
+  const foeHP=()=>page.locator('.gm-unit progress').last().evaluate(el=>el.value);
+  const beforeHP=await foeHP();
+  const expected=await card.getAttribute('data-loss');
+  assert.match(expected,/^\d+$/);
+  await click(card);
+  assert.equal(beforeHP-(await foeHP()),Number(expected),'Preview should equal HP change');
   await click(btn('ターン終了'));
   await page.locator('.gm-status').filter({hasText:'T2'}).waitFor();
   await click(btn('退く'));
@@ -145,6 +177,24 @@ async function visit(width,height,requestDebug) {
   await next('dex');
   assert.match(await page.locator('.gm-game').innerText(), /糸が夜露/);
   await snap('dex');
+  await click(btn('‹ 戻る'));
+  await click(btn(/★ 1 ヒバナリ/));
+  await click(btn('デッキ編集'));
+  await next('deck');
+  await click(btn('コンボ'));
+  await snap('deck');
+  await click(btn('相性表'));
+  const chart=page.getByRole('dialog',{name:'属性の相性'});
+  await chart.locator('img').evaluate(i=>i.decode());
+  await snap('chart');
+  await click(chart.getByRole('button',{name:'閉じる'}));
+  await click(btn('このデッキを使う'));
+  await next('partner');
+  assert.deepEqual((await record()).roster[0].slots,[2,7,3]);
+  await click(btn('デッキ編集'));
+  await click(btn('初期に戻す'));
+  await click(btn('取消'));
+  assert.deepEqual((await record()).roster[0].slots,[2,7,3]);
   await click(btn('‹ 戻る'));
   await click(btn('セーブ'));
   const saved=await record();
@@ -274,6 +324,7 @@ try {
   await visit(1280,800,false);
   await visit(1280,800,true);
   if(debugBuild){
+    await visit(390,844,true,true);
     await visit(390,844,true);
     await visit(844,390,true);
   }

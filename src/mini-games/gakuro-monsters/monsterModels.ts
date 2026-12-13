@@ -77,7 +77,7 @@ class Sculpt {
   }
 }
 
-export type Motion='idle'|'attack'|'hit'|'win'|'capture'|'evolve'|'guard'|'walk'|'special'
+export type Motion='idle'|'attack'|'hit'|'win'|'capture'|'evolve'|'guard'|'walk'|'special'|'swap'
 export const forms = {
   ripple: ['#669fff','chime'], chime: ['#996dea','ripple'],
   reed: ['#57d3bb','crane'], crane: ['#ffb950','reed'],
@@ -428,15 +428,16 @@ export function sculptMonster(id:keyof typeof forms) {
     const move=motion==='attack'||motion==='special'?q:0
     const hurt=motion==='hit'?q:0
     const cover=motion==='guard'?q:0
+    const arrival=motion==='swap'?Math.sin(Math.max(0,p-.3)/.7*Math.PI):0
     const pace=motion==='walk'?1:move
     const breathe=Math.sin(t*3.3+phase)
     const blink=Math.max(0,1-Math.abs(((t+.182*phase)%3.4)-1.5)*14)
     eyes.scale.y=1-.92*Math.max(blink,hurt)
     rig.rotation.x=.045*breathe+.22*move-.18*hurt+.18*cover
-    rig.scale.y=1+.019*breathe-.119*cover-.084*hurt
+    rig.scale.y=1+.019*breathe-.119*cover-.084*hurt-.082*arrival
     rig.position.y=-box.min.y+(water||flying||glow||jelly?.156+.064*Math.sin(t*4.7):0)+
       (motion==='win'?.224*Math.abs(Math.sin(2*p*Math.PI)):.069*move)+pace*Math.abs(.053*Math.sin(t*9))
-    head.rotation.set(.041*Math.sin(2*t)+.19*move+.16*cover,.144*Math.sin(t*1.5+phase),-.052*Math.sin(t*1.7))
+    head.rotation.set(.041*Math.sin(2*t)+.19*move+.16*cover-.122*arrival,.144*Math.sin(t*1.5+phase),-.052*Math.sin(t*1.7))
     legs.forEach((g,i)=>{g.rotation.x=(i%2?1:-1)*.436*Math.sin(t*9)*pace})
     tail.rotation.y=(water?.349:.214)*Math.sin(t*(water?5.4:3.9))
     tail.rotation.x=.154*Math.sin(t*3.2)+.22*move
@@ -458,6 +459,7 @@ export function sculptMonster(id:keyof typeof forms) {
         g.rotation.y=-s*(.131*breathe+.682*cover)
         return
       }
+      if(arrival>0){g.rotation.z=s*arrival*.558;return}
       if(fungus){
         g.rotation.y=-s*.148*breathe
         g.rotation.z=-s*(.285*Math.sin(3*t+i)+.912*move+.518*cover)
@@ -471,7 +473,7 @@ export function sculptMonster(id:keyof typeof forms) {
       g.rotation.y=s*(flying?.36+.372*Math.sin(10*t):fire?.18*breathe-.65*move:.062*breathe)
       g.rotation.z=s*(water?.244*Math.sin(4*t):fire?.121*breathe+.304*move:.053*breathe)
     })
-    material.emissive.set(motion==='hit'?'#ff3c23':forms[id][0]).multiplyScalar(hurt*.42+move*.152)
+    material.emissive.set(motion==='hit'?'#ff3c23':forms[id][0]).multiplyScalar(hurt*.42+move*.152+arrival*.233)
   }
   const source=fire?pivot(head,0,-.115,.649):forest?pivot(head,0,.337,.165):
     water?pivot(head,0,-.113,.53):glow?pivot(torso,0,.43,.285):

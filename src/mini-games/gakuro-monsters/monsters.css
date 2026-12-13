@@ -175,3 +175,36 @@
 .gm-poi:is([data-landmark="gate"],[data-landmark="lab"],[data-landmark="shop"],[data-landmark="waterCaptain"],[data-landmark="captain"])::before{
  content:"";position:absolute;inset:-88% 0 0;
 }
+
+.gm-deck {max-width:780px;gap:10px}
+.gm-deck-top{background:#104641;padding:10px;border-radius:18px}
+.gm-deck-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.gm-game .gm-deck-row button{font-size:.9em;padding:.3em .8em}
+.gm-builds,.gm-slots,.gm-techniques{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.gm-builds{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.gm-techniques{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gm-game .gm-deck :is(.gm-builds,.gm-slots,.gm-techniques) button{padding:6px 3px;overflow-wrap:anywhere}
+.gm-game .gm-deck .gm-techniques button{font-size:.91em;min-height:64px;background:#bbebcd}
+.gm-game .gm-deck .gm-techniques button:disabled{opacity:1;background:#bed3cc;color:#2a4b44}
+.gm-game .gm-deck [aria-pressed=true]{background:var(--sun);box-shadow:0 3px 0 #a46622}
+.gm-game .gm-deck [aria-pressed=true]::before{content:"✓ ";float:left}
+.gm-deck small{display:block;margin:2px 0}
+.gm-game .gm-deck>.gm-cta{position:sticky;bottom:6px;z-index:2}
+.gm-chart{max-height:90dvh;max-width:min(94vw,600px);padding:0 16px 16px;background:#fff5d9;color:var(--sea);border:0;border-radius:18px;margin:auto;font-size:min(3.9vw,16px)}
+.gm-chart::backdrop{background:#062026bf}
+.gm-chart header{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#164f47;color:white;padding:8px 12px;position:sticky;top:0;margin:0 -16px 12px}
+.gm-chart img{width:100%;aspect-ratio:3/1;height:auto;object-fit:contain;border-radius:12px}
+.gm-chart table{width:100%;text-align:center;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+.gm-chart td{border-radius:6px;padding-block:.5em;background:#e8ddc0}
+.gm-chart td[aria-current=true]{outline:3px solid #12382e}
+.gm-chart p,.gm-chart caption{margin:8px auto}
+.gm-predict{display:block;margin-top:4px;font-size:.87em;line-height:1.2;border-radius:4px}
+.gm-game :is(td,.gm-predict)[data-factor="1.25"]{background:#096c55;color:white}
+.gm-game :is(td,.gm-predict)[data-factor="0.8"]{background:#893b1b;color:white}
+.gm-game :is(td,.gm-predict)[data-factor="0"]{background:#4c4160;color:white}
+@media(max-width:650px){
+ .gm-game .gm-builds button{font-size:clamp(11px,3.25vw,14px)}
+ .gm-techniques{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gm-game .gm-battle .gm-strip button{font-size:.9em;padding:.3em .35em}
+ .gm-game .gm-deck{font-size:clamp(12px,3.6vw,14px);gap:8px}
+}

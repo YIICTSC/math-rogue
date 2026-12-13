@@ -24,7 +24,7 @@ export const ids=Object.keys(species) as Id[]
 export const starters:Id[]=['ember','leaf','aqua']
 export const name=(id:Id)=>species[id][0]
 export const nextForm=(id:Id)=>species[id][4]
-export type Friend={id:Id; xp:number; bond:number; pick:number; nature:number}
+export type Friend={id:Id; xp:number; bond:number; pick:number; nature:number; slots?:Slots}
 export const friend=(id:Id):Friend=>({id,xp:0,bond:0,pick:0,nature:Math.floor(Math.random()*3)})
 export const level=(p:Friend)=>Math.min(20,1+Math.floor(p.xp/10))
 export const life=(p:Friend)=>species[p.id][5]+2*(level(p)-1)+(p.nature===2?3:0)
@@ -32,7 +32,7 @@ export const nature=['勇敢','慎重','元気']
 export const canEvolve=(p:Friend)=>!!nextForm(p.id)&&level(p)>=3&&p.bond>=2
 
 type Effect='burst'|'heal'|'absorb'|'guard'|'normal'
-type Move={cleanse?:boolean;counter?:number;flash?:boolean;absorb?:boolean}&Pick<Card,'name'|'cost'|'damage'|'block'|'draw'|'poison'|'weak'|'heal'|'damageBasedOnBlock'|'damagePerCardPlayed'|'damagePerAttackPlayed'|'exhaust'|'description'|'type'>
+export type Move={cleanse?:boolean;counter?:number;flash?:boolean;absorb?:boolean}&Pick<Card,'name'|'cost'|'damage'|'block'|'draw'|'poison'|'weak'|'heal'|'damageBasedOnBlock'|'damagePerCardPlayed'|'damagePerAttackPlayed'|'exhaust'|'description'|'type'>
 function move(name:string,cost:number,damage:number,block=0,extra:Partial<Move>={},description=''):Move{
  return {name,cost,damage,block,type:damage?CardType.ATTACK:CardType.SKILL,...extra,description}
 }
@@ -48,7 +48,39 @@ const families={
 }
 const line={ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed'} as const
 export const moves=(p:Friend)=>families[line[p.id]].slice(0,!nextForm(p.id)?6:level(p)>=2?5:4)
-export const deck=(p:Friend)=>[0,1,0,2,3,0,1,p.pick,...(level(p)>=2?[4]:[]),...(!nextForm(p.id)?[5]:[])]
+// Slots are family-local indexes, not global card IDs. Slots 0–5 remain
+// stable across evolutions and old saves; 6–7 are earned common techniques.
+export type Slots=[number,number,number]
+const shared=[move('きずな突き',1,5,4,{},'無属性'),move('ひらめき',1,0,4,{cleanse:true,draw:2},'毒・弱体を浄化')]
+export const catalog=(p:Friend)=>[...families[line[p.id]],...shared]
+export const defaults=(p:Friend):Slots=>[0,1,p.pick]
+export const slots=(p:Friend):Slots=>p.slots??defaults(p)
+export function editable(p:Friend,study:number,index:number){
+ if(index===6)return p.bond>=2
+ if(index===7)return study>=1
+ return Number.isInteger(index)&&index>=0&&index<Math.min(moves(p).length,5)
+}
+export function validSlots(p:Friend,study:number,list:unknown):list is Slots{
+ return Array.isArray(list)&&list.length===3&&[0,1,2].every(i=>editable(p,study,list[i]))
+}
+export function equip(p:Friend,study:number,list:unknown){
+ if(!validSlots(p,study,list))return false
+ p.slots=[...list]
+ return true
+}
+export const styles=['balanced','rush','defense','element','combo'] as const
+export type Style=typeof styles[number]
+export function build(p:Friend,study:number,style:Style):Slots{
+ const mastered=level(p)>=2
+ switch(style){
+  case 'balanced':return [0,1,mastered?4:3]
+  case 'rush':return [0,0,3]
+  case 'defense':return [1,1,p.bond>=2?6:0]
+  case 'element':return [3,mastered?4:2,3]
+  case 'combo':return [2,study>=1?7:2,3]
+ }
+}
+export const deck=(p:Friend)=>[0,1,0,2,3,...slots(p),...(level(p)>=2?[4]:[]),...(!nextForm(p.id)?[5]:[])]
 export type School='rival'|'member'|'captain'|'waterMember'|'waterCaptain'
 export type Outcome='victory'|'caught'|'defeat'|'escape'
 export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','reed'] as const
@@ -66,7 +98,7 @@ export function valid(s:Save):boolean{
  const n=(x:number,limit=1e8)=>Number.isSafeInteger(x)&&x>=0&&x<=limit
  const subset=<T,>(list:T[],pool:readonly T[])=>Array.isArray(list)&&new Set(list).size===list.length&&list.every(item=>pool.includes(item))
  return s?.version===3&&n(s.x,14)&&n(s.y,9)&&[s.net,s.coins,s.potions,s.study].every(x=>n(x))&&s.net>=1&&s.net<=3&&
- Array.isArray(s.roster)&&s.roster.every(p=>p&&ids.includes(p.id)&&n(p.xp)&&n(p.bond)&&n(p.nature,2)&&n(p.pick,Math.min(4,moves(p).length-1)))&&
+ Array.isArray(s.roster)&&s.roster.every(p=>p&&ids.includes(p.id)&&n(p.xp)&&n(p.bond)&&n(p.nature,2)&&n(p.pick,Math.min(4,moves(p).length-1))&&(p.slots===undefined||validSlots(p,s.study,p.slots)))&&
  Array.isArray(s.squad)&&s.squad.length>0&&s.squad.length<=6&&new Set(s.squad).size===s.squad.length&&s.squad.every(i=>n(i,s.roster.length-1))&&
  subset(s.seen,ids)&&subset(s.caught,s.seen)&&s.roster.every(p=>s.caught.includes(p.id))&&
  subset(s.wins,['member','captain','rival','waterMember','waterCaptain'])&&typeof s.herbs==='boolean'&&
@@ -182,14 +214,15 @@ function draw(side:Side,count:number){
  }
 }
 function side(p:Friend,hp:number):Side{
- const result={counter:0,hp,max:hp,guard:0,venom:0,weak:0,cards:moves(p),pile:shuffled(deck(p)),discard:[],hand:[]}
+ const result={counter:0,hp,max:hp,guard:0,venom:0,weak:0,cards:catalog(p),pile:shuffled(deck(p)),discard:[],hand:[]}
  draw(result,5);return result
 }
+type Deltas={ratio:number;damage:number;heal:number;block:number;poison:number;weak:number;effective:boolean;damaging:boolean}
 export function encounter(s:Save,id:Id,school?:School){
  const challenger={...friend(id),xp:school==='waterCaptain'?40:school==='captain'||school==='waterMember'?20:school?10:0}
  const foesHP=school==='waterCaptain'?64:school==='waterMember'?48:school==='captain'?55:school?34:species[id][5]-6
  return {id,school,foe:side(challenger,foesHP),allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
- cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit',serial:0,
+ actualDeltas:undefined as Deltas|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
 export type Battle=ReturnType<typeof encounter>
@@ -199,21 +232,45 @@ export const intent=(b:Battle)=>b.foe.cards[b.foe.hand[0]]
 export function captureRate(s:Save,b:Battle){
  return b.school?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
+function switchTo(b:Battle,index:number){
+ b.active=index;b.serial++;b.action='swap';b.cardName='';b.cardEffect='normal';b.actualDeltas=undefined
+}
 export function swap(b:Battle,index:number){
  if(!b.outcome&&b.energy>=1&&!b.swapped&&index!==b.active&&b.allies[index]?.hp>0){
-  b.active=index;b.swapped=true;b.energy--;b.log='仲間交代。手札はそれぞれの仲間に残ります。'
+  switchTo(b,index);b.swapped=true;b.energy--;b.log='仲間交代。手札はそれぞれの仲間に残ります。'
  }
 }
 const power:Record<string,string>={水:'炎',炎:'草',草:'水',虫:'草',光:'虫',菌:'水'}
-function play(b:Battle,s:Save,source:Side,target:Side,index:number){
- const m=source.cards[source.hand[index]],player=source!==b.foe,p=s.roster[s.squad[b.active]]
+export const elements=['炎','水','草','虫','光','菌'] as const
+export type Element=typeof elements[number]
+export function affinity(source:Element,target:Element){
+ if(source==='光'&&target==='光')return 0
+ if(power[source]===target)return 1.25
+ if(power[target]===source)return .8
+ return 1
+}
+export const neutral=(n:number)=>n===0||n===6
+// Shared by UI and resolver: do not roll a draw, alter the deck or spend energy here.
+function predict(b:Battle,s:Save,source:Side,target:Side,index:number){
+ const n=source.hand[index],m=source.cards[n],player=source!==b.foe,p=s.roster[s.squad[b.active]]
  const type=species[p.id][1],other=species[b.id][1]
- const strong=player?power[type]===other:power[other]===type
+ const ratio=neutral(n)?1:player?affinity(type,other):affinity(other,type)
  const base=getCardDamage(m,{block:source.guard,cardsPlayedThisTurn:player?b.played:0,attacksPlayedThisTurn:player?b.attacks:0})
  const strength=player?Math.floor(level(p)/2)+Number(p.nature===0):b.school?3:1
  const flash=m.flash&&target.weak>0?4:0
- const absorb=m.absorb?target.venom:0
- const damage=base?Math.ceil((base+strength+flash)*(strong?1.25:1)*(source.weak ? .65 : 1)):0
+ const raw=base?Math.ceil((base+strength+flash)*ratio*(source.weak ? .65 : 1)):0
+ const loss=Math.min(target.hp,Math.max(0,raw-target.guard))
+ const counter=raw?Math.min(source.hp,Math.max(0,target.counter-source.guard)):0
+ const heal=counter===source.hp?0:Math.min(source.max-source.hp+counter,(m.absorb?target.venom:0)+(m.heal||0))
+ const block=(m.block||0)+(player&&m.block&&p.nature===1?1:0)
+ return {raw,loss,heal,block,counter,ratio:base?ratio:1,attack:base>0}
+}
+export const preview=(s:Save,b:Battle,index:number)=>predict(b,s,ally(b),b.foe,index)
+function play(b:Battle,s:Save,source:Side,target:Side,index:number){
+ const m=source.cards[source.hand[index]],player=source!==b.foe
+ const {raw:damage,loss,heal,block,ratio}=predict(b,s,source,target,index)
+ const strong=ratio>1
+ b.actualDeltas={ratio,damage:loss,heal,block,poison:m.poison||0,weak:m.weak||0,effective:strong,damaging:damage>0}
  target.hp=Math.max(0,target.hp-Math.max(0,damage-target.guard));target.guard=Math.max(0,target.guard-damage)
  if(damage&&target.counter){
   const retaliation=target.counter
@@ -223,8 +280,7 @@ function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  target.venom+=m.poison||0;target.weak+=m.weak||0
  if(m.cleanse){source.venom=0;source.weak=0}
  if(m.counter)source.counter=m.counter
- if(source.hp>0)source.hp=Math.min(source.max,source.hp+absorb+(m.heal||0))
- source.guard+=(m.block||0)+(player&&m.block&&p.nature===1?1:0)
+ source.hp+=heal;source.guard+=block
  const [played]=source.hand.splice(index,1)
  if(!m.exhaust)source.discard.push(played)
  draw(source,m.draw||0)
@@ -237,7 +293,7 @@ function check(b:Battle){
  else if(!ally(b).hp){
   const i=b.allies.findIndex(a=>a.hp>0)
   if(i<0)b.outcome='defeat'
-  else {b.active=i;b.log='交代してバトル続行！'}
+  else {switchTo(b,i);b.log='交代してバトル続行！'}
  }
 }
 export function playCard(s:Save,b:Battle,index:number){
@@ -264,7 +320,7 @@ export function endTurn(s:Save,b:Battle){
 }
 export function castNet(s:Save,b:Battle,roll=Math.random()){
  if(b.outcome||b.school||b.energy<1)return
- b.energy--;b.serial++
+ b.energy--;b.serial++;b.actualDeltas=undefined;b.cardName='';b.cardEffect='normal'
  if(roll*100<captureRate(s,b))b.outcome='caught'
  else {b.log='網をすり抜けた！ もう少し弱らせよう。';b.action='idle'}
 }

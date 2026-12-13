@@ -1,6 +1,7 @@
 import React,{useRef,useState} from 'react'
 import type {LanguageMode} from '../../types'
 import {assetUrl} from '../../utils/assetPaths'
+import DeckLab,{Affinities,effectText} from './DeckLab'
 import StudyPanel from './StudyPanel'
 import Meadow,{places,regionPoints,wild,type Place} from './Meadow'
 import MonsterHero3D from './MonsterHero3D'
@@ -10,7 +11,7 @@ import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
 import './monsters.css'
 
-type Page='title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'
+type Page='title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'
 type Props={onExit:()=>void;languageMode?:LanguageMode}
 type Tr=(ja:string,en:string)=>string
 const art='sprites/mini-game-titles/gakuro-monsters.webp'
@@ -126,7 +127,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='journal'||page==='lab')return box(<>{heading(page==='lab'?t('生物室 · 保護センター','Biology lab'):t('研究ノート','Journal'))}
  <p>{goal} · {funds} · {t('正解','Correct')} {s.study} · {t('回復薬','Potions')} {s.potions}</p>
  {page==='lab'&&guide}
- <div className="gm-actions"><button onClick={()=>book('dex',page)}>{t('生物図鑑','Field guide')} {s.seen.length}/{bio.ids.length}</button>
+ <div className="gm-actions"><Affinities t={t}/><button onClick={()=>book('dex',page)}>{t('生物図鑑','Field guide')} {s.seen.length}/{bio.ids.length}</button>
  <button onClick={()=>book('settings',page)}>{t('設定','Settings')}</button><button onClick={()=>{persist(s);say(t('保存を実行しました','Save requested'))}}>{t('セーブ','Save')}</button><button onClick={title}>{t('タイトルへ','Title')}</button></div>
  <p role="status">{toast}</p>
  {page==='journal'&&(water?<WaterSurvey s={s} t={t}/>:guide)}
@@ -137,6 +138,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   const p=s.roster[i]
   return <button key={i} onClick={()=>{index(i);back(page);to('partner')}}>{s.squad.includes(i)?'★ '+(s.squad.indexOf(i)+1):'◇'} {bio.name(p.id)} Lv.{bio.level(p)} {bio.canEvolve(p)?t('進化可','Evolve'):''}</button>
  })}</div></>)
+ if(page==='deck')return frame(<DeckLab p={partner} study={s.study} t={t} stat={stat} close={()=>to('partner')}
+  apply={list=>{update(d=>{bio.equip(d.roster[idx],d.study,list)});to('partner')}}/>)
  if(page==='partner'||page==='evolved'){
   const id=partner.id,team=s.squad.includes(idx),first=s.squad[0]===idx
   return box(<>{heading(page==='evolved'?t('進化成功！','Evolved!'):bio.name(id),()=>to(origin))}
@@ -147,8 +150,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   {team&&s.squad.length>1&&<button onClick={()=>update(d=>{d.squad=d.squad.filter(i=>i!==idx)})}>{t('預ける','Reserve')}</button>}
   <button onClick={()=>update(d=>d.roster[idx].bond++)}>{t('なでる','Pet')}</button>
   {bio.nextForm(id)&&<button className="gm-cta" disabled={!bio.canEvolve(partner)} onClick={()=>{update(d=>bio.evolve(d.roster[idx],d));to('evolved')}}>{t('進化 · Lv.3 ＆ ♥2','Evolve · Lv.3 & ♥2')}</button>}</div>
-  <p>{t('固有デッキ · 選んだカードを1枚追加（必殺技を除く）','Deck · add one extra copy except a finisher')} · {bio.deck(partner).length}</p>
-  <div className="gm-grid">{bio.moves(partner).map((m,i)=><button key={i} className={partner.pick===i?'gm-cta':''} disabled={m.exhaust} onClick={()=>update(d=>{d.roster[idx].pick=i})}>{m.cost} · {m.name} ×{bio.deck(partner).filter(n=>n===i).length}<small>{stat(m)}</small></button>)}</div></>)
+  <div className="gm-actions"><button className="gm-cta" onClick={()=>to('deck')}>{t('デッキ編集','Edit deck')}</button>
+  <Affinities t={t} attacker={id}/></div>
+  <p>{t('選択中の技','Chosen techniques')} · {bio.slots(partner).map(n=>bio.catalog(partner)[n].name).join(' / ')}</p>
+  <small>{t('なつき度♥2できずな突き、学習で1問正解するとひらめきを習得。','Bond ♥2 unlocks Bond Strike. Answer a question to learn Insight.')}</small></>)
  }
  if(page==='dex')return box(<>{heading(t('生物図鑑','Field guide'),()=>to(origin))}
  <div className="gm-view"><Stage english={english} monsterId={selected} name={bio.name(selected)} mode="dex" lowPower={low}/></div><Info id={selected} t={t}/>
@@ -183,12 +188,14 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  }
  const intent=bio.intent(b)
  const health=(id:Id,u:typeof a)=><div className="gm-unit"><strong>{bio.name(id)}</strong> {u.hp}/{u.max} <small>◆{u.guard} ☠{u.venom} ↓{u.weak}{u.counter>0&&' ↩'+u.counter}</small><progress max={u.max} value={u.hp}/></div>
- return frame(<div className="gm-battle"><div className="gm-strip">{health(active.id,a)}{health(b.id,b.foe)}{studyButton}</div>
- <div className="gm-view"><Stage english={english} monsterId={b.id} name={bio.name(b.id)} allyId={active.id} allyName={bio.name(active.id)} mode="battle" forest={forest} water={water} cardName={b.cardName} cardEffect={b.cardEffect} action={b.action} actionKey={b.serial} lowPower={low}/></div>
+ return frame(<div className="gm-battle"><div className="gm-strip">{health(active.id,a)}{health(b.id,b.foe)}<Affinities t={t} attacker={active.id} defender={b.id}/>{studyButton}</div>
+ <div className="gm-view"><Stage english={english} monsterId={b.id} name={bio.name(b.id)} allyId={active.id} allyName={bio.name(active.id)} mode="battle" forest={forest} water={water} cardName={b.cardName} cardEffect={b.cardEffect} actualDeltas={b.actualDeltas} action={b.action} actionKey={b.serial} lowPower={low}/></div>
  <div className="gm-status"><b>{'T'+b.turn+' ⚡'+b.energy+'/3'}</b><span>{b.log}</span><span>{t('予告','Intent')} · {intent.name} {stat(intent)}</span></div>
  <div className="gm-hand">{a.hand.map((n,i)=>{
-  const m=a.cards[n]
-  return <button key={i+'-'+n} disabled={bio.cost(m,b)>b.energy} onClick={()=>act((d,r)=>bio.playCard(d,r,i))}><b>{m.cost}</b>{m.name}<small>{stat(m)}</small></button>
+  const m=a.cards[n],hit=bio.preview(s,b,i)
+  const forecast=hit.attack?effectText(hit.ratio,t)+' HP−'+hit.loss+(hit.counter?' ↩'+hit.counter:''):''
+  return <button data-loss={hit.loss} key={i+'-'+n} disabled={bio.cost(m,b)>b.energy} onClick={()=>act((d,r)=>bio.playCard(d,r,i))}><b>{m.cost}</b>{m.name}{hit.attack&&<strong className="gm-predict" data-factor={hit.ratio}>{forecast}</strong>}
+  <small>{stat({...m,damage:0,block:hit.block,heal:hit.heal})}</small></button>
  })}</div>
  <div className="gm-actions">
  <button className="gm-cta" onClick={()=>act(bio.endTurn)}>{t('ターン終了','End turn')}</button>

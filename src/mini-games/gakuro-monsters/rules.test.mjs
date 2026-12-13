@@ -187,3 +187,63 @@ test('Mikagami cleanse and one counter per stance; both waterside species can be
   game.playCard(s,battle,0);assert.equal(battle.cardEffect,'burst')
  }
 })
+
+
+test('legacy deck order, learned techniques, per-individual editing and evolution',()=>{
+ const s=game.start('leaf'),p=s.roster[0]
+ p.pick=3
+ assert.deepEqual(game.deck(p),[0,1,0,2,3,0,1,3])
+ assert.deepEqual(game.slots(game.migrate(structuredClone(s)).roster[0]),[0,1,3])
+ for(const invalid of [[1,1],[5,1,1],[6,0,1],[7,0,2],[4,0,0],[1,0,2.2],['2',3,0],new Array(3)]){
+  assert.equal(game.equip(p,s.study,invalid),false)
+  assert.throws(()=>game.migrate({...s,roster:[{...p,slots:invalid}]}))
+ }
+ for(const id of game.ids){
+  const f=game.friend(id)
+  for(const style of game.styles){
+   const list=game.build(f,s.study,style)
+   assert.equal(game.equip(f,s.study,list),true)
+   assert.ok(game.deck(f).every(n=>game.catalog(f)[n]))
+  }
+ }
+ s.roster.push(game.friend('leaf'));s.squad.push(1)
+ p.bond=2;p.xp=20;game.learn(s)
+ const custom=[6,7,4]
+ assert.ok(game.equip(p,s.study,custom))
+ custom[0]=1
+ assert.deepEqual(game.slots(p),[6,7,4])
+ assert.deepEqual(game.slots(s.roster[1]),[0,1,0])
+ game.evolve(p,s);assert.deepEqual(game.slots(p),[6,7,4])
+ assert.equal(game.deck(p).filter(i=>i===5).length,1)
+ assert.equal(game.catalog(p)[6].name,'きずな突き')
+ assert.deepEqual(game.migrate(JSON.parse(JSON.stringify(s))),s)
+ const b=game.encounter(s,'glint')
+ const first=structuredClone(game.ally(b))
+ game.swap(b,1)
+ assert.equal(b.action,'swap');assert.equal(b.actualDeltas,undefined)
+ assert.deepEqual(b.allies[0],first)
+})
+test('preview is side-effect-free and HP loss matches resolution including guard, immunity and counter',()=>{
+ for(const id of game.ids){
+  const s=game.start(id),p=s.roster[0]
+  p.xp=20;p.bond=2;game.learn(s)
+  for(const foe of ['ember','leaf','aqua','silk','glint','spore']){
+   for(const n of [0,1,2,3,4,5,6,7]){
+    if(n===5&&game.nextForm(id))continue
+    const b=game.encounter(s,foe),a=game.ally(b)
+    b.foe.guard=2;b.foe.weak=1;b.foe.venom=3;b.foe.counter=4
+    a.hp-=4;a.guard=2;a.weak=1;a.hand=[n]
+    b.attacks=1;b.played=2
+    const snapshot=structuredClone(b)
+    const hit=game.preview(s,b,0)
+    assert.deepEqual(b,snapshot)
+    game.playCard(s,b,0)
+    assert.equal(snapshot.foe.hp-b.foe.hp,hit.loss)
+    assert.equal(a.hp,snapshot.allies[0].hp-hit.counter+hit.heal)
+    assert.equal(b.actualDeltas.damage,hit.loss);assert.equal(b.actualDeltas.ratio,hit.ratio)
+    if(!n||n===6)assert.equal(hit.ratio,1)
+    if(id==='glint'&&foe==='glint'&&n===3){assert.equal(hit.ratio,0);assert.equal(hit.loss,0)}
+   }
+  }
+ }
+})

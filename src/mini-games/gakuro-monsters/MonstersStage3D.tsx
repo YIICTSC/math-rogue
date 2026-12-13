@@ -17,6 +17,7 @@ type StageProps = {
   water?: boolean
   cardEffect?:'burst'|'heal'|'absorb'|'guard'|'normal'
   cardName?: string
+  actualDeltas?: {damage?:number;heal?:number;block?:number;poison?:number;weak?:number;effective?:boolean;damaging?:boolean;ratio?:number}
 }
 
 const silhouettes:Record<string,[string,string]> = {
@@ -78,6 +79,43 @@ function Badge({id}:{id:string}) {
   </svg>
 }
 
+// Battle chips describe resolved changes, never the card's printed base value.
+// They occupy opposing corners of the stage, not the hand or action row.
+function BattleCue({action,actualDeltas:d,allyName,english,cardName,cardEffect}:StageProps) {
+  const swap=action==='swap'
+  if(!swap&&(!d||!action||!['attack','hit','guard','special'].includes(action)))return null
+  const en=english??false
+  const labels=en?['Swap','Weak','Poison','Strong','Blocked']:
+    ['交代','弱体','毒','相性抜群','防いだ']
+  const sourceLeft=action!=='hit'
+  const source:[string,string][]=[],target:[string,string][]=[]
+  if(swap)source.push(['↻ '+labels[0],'#275465'],[allyName||'','#166859'])
+  else if(d) {
+    const burst=cardEffect==='burst'||action==='special'
+    if(cardName)source.push([(burst?'✦ ':'')+cardName,burst?'#613788':'#173d54'])
+    if(d.block)source.push(['◆ +'+d.block,'#1e578b'])
+    if(d.heal)source.push(['HP +'+d.heal,'#16704c'])
+    if(d.effective)target.push([labels[3],'#a04513'])
+    else if(d.ratio===0)target.push([en?'No effect':'無効','#4f5366'])
+    else if(d.ratio!==undefined&&d.ratio<1)target.push([en?'Resist':'耐性','#314e77'])
+    if(d.damage)target.push(['HP −'+d.damage,'#922e44'])
+    else if(d.damaging)target.push(['◆ '+labels[4],'#1e578b'])
+    const status=[d.poison?labels[2]+' '+d.poison:'',d.weak?labels[1]+' '+d.weak:''].filter(Boolean)
+    if(status.length)target.push([status.join(' · '),'#663977'])
+  }
+  function chips(rows:[string,string][],left:boolean){
+    if(!rows.length)return null
+    return <div data-cues={left?'ally':'foe'} style={{display:'flex',flexDirection:'column',alignItems:left?'flex-start':'flex-end',gap:2,
+      position:'absolute',maxWidth:'33%',...(left?{top:5,left:6}:{bottom:5,right:6})}}>
+      {rows.map(([label,bg],i)=>label&&<span key={i} style={{background:bg,color:'#fff',fontWeight:800,letterSpacing:0,whiteSpace:'nowrap',
+        borderRadius:'6px',boxShadow:'inset 0 0 0 1px #fff5,0 1px 3px #0a343b40',padding:'.22em .5em',
+        fontVariantNumeric:'tabular-nums',lineHeight:1.16,fontSize:'clamp(10px,min(3.9cqw,9.2cqh),16px)'}}>{label}</span>)}
+    </div>
+  }
+  return <div role="status" aria-atomic="true" style={{...fill,pointerEvents:'none',containerType:'size'}}>
+    {chips(source,sourceLeft)}{chips(target,!sourceLeft)}
+  </div>
+}
 type Engine=typeof import('three')
 function fieldNet(T:Engine) {
   const holder=new T.Group()
@@ -100,7 +138,8 @@ function fieldNet(T:Engine) {
 type ModelEngine=typeof import('./monsterModels')
 function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props:StageProps,
     controls:{current:{zoom:number; yaw:number}}, fail:()=>void) {
-  const {monsterId,allyId,mode}=props
+  const {monsterId,mode}=props
+  let allyId=props.allyId
   if(!models.isSpecies(monsterId))throw Error('No model')
   const ctx=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
   if(!ctx)throw Error('No WebGL2')
@@ -112,7 +151,7 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
   light.position.set(-3,5,4);rim.position.set(2,3,-3)
   scene.add(light,rim,new T.HemisphereLight(0xf5ffff,0xffe5d4,1.94))
   const foe=models.sculptMonster(monsterId)
-  const ally=allyId&&models.isSpecies(allyId)?models.sculptMonster(allyId):null
+  let ally=allyId&&models.isSpecies(allyId)?models.sculptMonster(allyId):null
   const origin=mode==='evolution'?models.sculptMonster(models.forms[monsterId][1]):null
   function install(m:typeof foe) {
     const shadow=new T.Group()
@@ -139,14 +178,55 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
   const barrier=new T.Mesh(new T.IcosahedronGeometry(.69,1),
     new T.MeshBasicMaterial({color:'#82fff6',transparent:true,opacity:.34,wireframe:true}))
   scene.add(barrier)
+  function release(node:Three.Object3D){
+    const mats=new Set<Three.Material>()
+    node.traverse(obj=>{
+      if(obj instanceof T.Mesh||obj instanceof T.LineSegments){
+        obj.geometry.dispose()
+        for(const m of [obj.material].flat())mats.add(m)
+      }
+    })
+    mats.forEach(m=>m.dispose())
+  }
+  // A party change is local to this model; keep the context, foe and camera.
+  let previous:typeof ally=null
+  function retire(){
+    if(!previous)return
+    scene.remove(previous.parent)
+    release(previous.parent)
+    previous=null
+  }
+  function selectAlly(next?:string){
+    if(next===allyId||!next||!models.isSpecies(next)||!ally)return
+    retire()
+    previous=ally
+    ally=models.sculptMonster(next)
+    allyId=next
+    scene.add(ally.parent)
+  }
+  const crest=new T.Group()
+  const gold=new T.MeshBasicMaterial({transparent:true,opacity:.84,color:'#ffef87',depthWrite:false})
+  crest.add(new T.Mesh(new T.RingGeometry(.781,.821,36),gold))
+  for(let i=0;i<8;i++){
+    const tooth=new T.Mesh(new T.OctahedronGeometry(.094),gold)
+    const angle=i*Math.PI/4
+    tooth.position.set(.87*Math.cos(angle),.87*Math.sin(angle),0)
+    tooth.rotation.z=angle;tooth.scale.set(1.56,.646,.54)
+    crest.add(tooth)
+  }
+  scene.add(crest)
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   let ratio=1, width=0, height=0, raf=0, last=-100, tick=0, since=0, alive=true, onScreen=true
   let action:Motion='idle',card='',previousZoom=1,effect:StageProps['cardEffect']
+  let deltas:StageProps['actualDeltas']
   const start=new T.Vector3(),end=new T.Vector3()
   function paint(){
-    const pair=!!ally, t=reduce.matches?0:tick, p=reduce.matches?1:Math.min(1,(tick-since)/(origin?1.43:action==='capture'?1.18:.794))
+    const pair=!!ally, t=reduce.matches?0:tick, p=reduce.matches?1:Math.min(1,(tick-since)/(origin?1.43:action==='capture'?1.18:action==='swap'?.717:.794))
     const gap=pair?Math.min(.94,ratio*.251):0
-    const attack=action==='attack'||action==='special', retaliate=action==='hit'
+    const opponent=action==='hit'
+    const defended=opponent&&deltas?.damaging===false
+    const attack=action==='attack'||action==='special', retaliate=opponent&&!defended
+    const blocked=!!deltas?.damaging&&!deltas.damage
     const strike=Math.sin(Math.PI*Math.min(1,p*1.5)), rebound=Math.sin(Math.PI*Math.max(0,(p-.48)/.52))
     function place(m:typeof foe,shadow:Three.Group|null,left:boolean){
       const active=(left?attack:retaliate)||(attack&&!pair), hurt=left?retaliate:attack&&pair
@@ -161,9 +241,32 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       if(shadow){
         shadow.position.copy(m.parent.position);shadow.scale.set(factor,1,factor*.639)
       }
-      m.pose(t,active?(action==='special'?'special':'attack'):hurt?'hit':left||!pair?action:'idle',active?Math.min(1,p*1.5):hurt?Math.max(0,(p-.48)/.52):p)
+      const response=active?(action==='special'?'special':'attack'):hurt?(blocked?'guard':'hit'):
+        defended?(left?'idle':'guard'):left||!pair?action:'idle'
+      m.pose(t,response,active?Math.min(1,p*1.5):hurt?Math.max(0,(p-.48)/.52):p)
     }
-    if(ally)place(ally,allyShadow,true)
+    const switching=pair&&action==='swap'
+    if(previous){
+      if(!switching||p>=.247)retire()
+      else{
+        const q=p/.247
+        place(previous,null,true)
+        previous.parent.scale.multiplyScalar(1-q*.98)
+        previous.parent.rotation.y-=q*1.74
+        previous.parent.position.y+=.254*q
+      }
+    }
+    if(ally){
+      place(ally,allyShadow,true)
+      if(switching&&p<1){
+        const step=Math.max(0,Math.min(1,(p-.225)/.547))
+        const enter=1-(1-step)**3
+        ally.parent.rotation.y-=1.82*(1-enter)
+        ally.parent.position.y+=.106*Math.sin(step*Math.PI)
+        ally.parent.scale.multiplyScalar(.001+.999*enter)
+        allyShadow?.scale.multiplyScalar(.01+.99*Math.abs(2*enter-1))
+      }
+    }
     place(foe,foeShadow,false)
     ripples.forEach((ring,i)=>{
       const who=i<2?foe:ally!
@@ -192,14 +295,14 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       net.rotation.set(-.39+.255*Math.sin(Math.PI*p),.281*Math.sin(6*p),-1.19+.422*arc)
     }
     const cast=pair&&(attack||retaliate)
-    const source=retaliate?foe:ally??foe, target=retaliate?ally??foe:foe
-    const family=retaliate?monsterId:allyId??monsterId
+    const source=opponent?foe:ally??foe, target=opponent?ally??foe:foe
+    const family=opponent?monsterId:allyId??monsterId
     const fire=family==='ember'||family==='blaze',water=family==='aqua'||family==='tide'
     const grass=family==='leaf'||family==='grove',bug=family==='silk'||family==='wing'
     const glow=family==='glint'||family==='lantern'
     const bell=family==='ripple'||family==='chime', reed=family==='reed'||family==='crane'
     const finisher=action==='special'||effect==='burst'||(!effect&&/爆ぜる|炎の翼|大潮|樹冠|虹色|星明かり|大樹の傘/.test(card))
-    const healing=effect==='heal'||effect==='absorb'||(!effect&&action==='guard'&&/葉の傘|光合成|湧き水/.test(card))
+    const healing=deltas?!!deltas.heal:effect==='heal'||effect==='absorb'||(!effect&&action==='guard'&&/葉の傘|光合成|湧き水/.test(card))
     const sourcePoint=source.source.getWorldPosition(start)
     const goal=target.target.getWorldPosition(end)
     if(cast&&p<1){
@@ -212,20 +315,45 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       camera.position.x=0
     }
     if(camera.zoom!==previousZoom){camera.updateProjectionMatrix();previousZoom=camera.zoom}
-    barrier.visible=action==='guard'&&p<1
+    const impact=cast&&p>.476&&p<.914
+    crest.visible=(switching&&p<.934)||impact
+    if(crest.visible){
+      const q=switching?p/.934:(p-.476)/.438
+      const scale=switching?.63+.173*Math.sin(q*Math.PI):(.1+.459*q)*(finisher?1.095:.749)
+      gold.color.set(switching?'#fffbb1':blocked?'#b6fcff':deltas?.effective?'#ffdf44':source.color)
+      gold.opacity=Math.sin(q*Math.PI)*(switching?.95:.82)
+      crest.scale.setScalar(scale*Math.min(1,ratio))
+      if(switching){
+        crest.position.set(-gap,-.546,.446)
+        crest.rotation.set(-1.39,0,q*1.745)
+      }else{
+        crest.position.copy(goal)
+        crest.position.z+=.165
+        crest.rotation.set(0,.28,-.46+q*1.208)
+      }
+    }
+    barrier.visible=(blocked||((action==='guard'||defended)&&(!deltas||!!deltas.block)))&&p<1
     if(barrier.visible){
-      barrier.position.set(-gap,.019,.466)
+      const coverLeft=blocked?opponent:!opponent
+      barrier.position.set(coverLeft?-gap:gap,.019,coverLeft?.466:-.446)
       barrier.rotation.y=t
-      barrier.material.color.set(healing?'#c9ff95':source.color)
+      barrier.material.color.set(blocked?'#96f4ff':healing?'#c9ff95':source.color)
       barrier.material.opacity=(healing?.187:.56)*Math.sin(p*Math.PI)
     }
-    const show=(!!origin||capture||attack||retaliate||healing||action==='win')&&p<1
+    const show=(!!origin||capture||switching||attack||retaliate||healing||action==='win')&&p<1
     sparks.forEach((s,i)=>{
       s.visible=show
       if(!show)return
       const k=i*Math.PI/7+t, r=(.17+.881*p)*(1-i%3*.16)
       const scale=Math.sin(p*Math.PI)
-      if(cast){
+      if(switching){
+        const theta=k+p*2.91
+        const radius=(.541+.067*Math.sin(7*p))*Math.min(1,ratio)
+        s.position.set(-gap+radius*Math.cos(theta),-.627+((p*1.284+i*.113)%1.293),.423+radius*Math.sin(theta))
+        s.rotation.z=theta
+        s.scale.set(.78,1.71,.63).multiplyScalar(scale)
+        s.material.color.set(i%2?'#fffabc':source.color)
+      }else if(cast){
         const a=Math.min(1,Math.max(0,(p-.128-i*.014)/.411))
         const restore=healing&&p>.611
         if(restore){
@@ -283,7 +411,7 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
         s.scale.multiplyScalar(scale*(finisher?1.55:1))
         s.material.color.set(i%3===0?'#fffee4':reed?(i%2?'#5dcdf4':'#ccffff'):bug?'#f4ccff':source.color)
       }else{
-        const dx=healing?-gap:gap
+        const dx=healing&&!opponent?-gap:gap
         s.position.set(dx+r*Math.cos(k),healing?-.466+p+i%4*.123:.11+r*Math.sin(k),.694+.152*Math.cos(3*k))
         s.rotation.z=k;s.scale.set(.781,1.924,.7).multiplyScalar(scale)
         s.material.color.set(i%3===0?'#fff5b9':healing?'#66e692':foe.color)
@@ -326,21 +454,18 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
   resize()
   return {
     wake,
-    play(a:Motion,name='',kind?:StageProps['cardEffect']){action=a;card=name;effect=kind;since=tick;wake()},
+    selectAlly,
+    play(a:Motion,name='',kind?:StageProps['cardEffect'],changes?:StageProps['actualDeltas']){
+      if(a!=='swap')retire()
+      action=a;card=name;effect=kind;deltas=changes;since=tick;wake()
+    },
     dispose(){
       alive=false;cancelAnimationFrame(raf)
       observer.disconnect();visibility?.disconnect()
       document.removeEventListener('visibilitychange',wake)
       reduce.removeEventListener('change',wake)
       canvas.removeEventListener('webglcontextlost',fail)
-      const mats=new Set<Three.Material>()
-      scene.traverse(obj=>{
-        if(obj instanceof T.Mesh||obj instanceof T.LineSegments){
-          obj.geometry.dispose()
-          for(const m of [obj.material].flat())mats.add(m)
-        }
-      })
-      mats.forEach(m=>m.dispose())
+      release(scene)
       renderer.dispose()
       if(!ctx.isContextLost())renderer.forceContextLoss()
     }
@@ -355,7 +480,8 @@ export default function MonstersStage3D(props:StageProps){
   const inspect=mode==='dex'
   const waterView=!inspect&&mode!=='evolution'&&(props.water??['ripple','chime','reed','crane'].includes(monsterId))
   const initial=action??(mode==='capture'?'capture':mode==='evolution'?'evolve':'idle')
-  const current=useRef({motion:initial,card:props.cardName,effect:props.cardEffect})
+  const current=useRef({motion:initial,card:props.cardName,effect:props.cardEffect,allyId,changes:props.actualDeltas})
+  const hasAlly=!!allyId
   const [ready,setReady]=useState(false)
   useEffect(()=>{
     const target=host.current
@@ -374,17 +500,18 @@ export default function MonstersStage3D(props:StageProps){
     void Promise.all([import('three'), import('./monsterModels')]).then(([T,models])=>{
       if(!active)return
       target.appendChild(canvas)
-      const stage=makeStage(T,models,canvas,{monsterId,name,allyId,mode,water:waterView},controls,fail)
+      const stage=makeStage(T,models,canvas,{monsterId,name,allyId:current.current.allyId,mode,water:waterView},controls,fail)
       engine.current=stage
-      stage.play(current.current.motion,current.current.card,current.current.effect)
+      stage.play(current.current.motion,current.current.card,current.current.effect,current.current.changes)
       setReady(true)
     }).catch(fail)
     return stop
-  },[monsterId,allyId,mode,lowPower,waterView])
+  },[monsterId,hasAlly,mode,lowPower,waterView])
   useEffect(()=>{
-    current.current={motion:initial,card:props.cardName,effect:props.cardEffect}
-    engine.current?.play(initial,props.cardName,props.cardEffect)
-  },[initial,actionKey,monsterId,mode,props.cardName,props.cardEffect])
+    current.current={motion:initial,card:props.cardName,effect:props.cardEffect,allyId,changes:props.actualDeltas}
+    engine.current?.selectAlly(allyId)
+    engine.current?.play(initial,props.cardName,props.cardEffect,props.actualDeltas)
+  },[initial,actionKey,monsterId,allyId,mode,props.cardName,props.cardEffect])
   const pointer=useRef<{x:number,id:number}|null>(null)
   const label=allyName?allyName+' / '+name:name
   const text=english?['Rotate','Zoom in','Zoom out','Move','Strike','Reset']:['回す','拡大','縮小','歩く','攻撃','正面']
@@ -462,6 +589,7 @@ export default function MonstersStage3D(props:StageProps){
     {!ready&&<div style={{...fill,display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none'}}>
       {allyId&&<Badge id={allyId}/>}<Badge id={monsterId}/>
     </div>}
+    {mode==='battle'&&<BattleCue key={actionKey} {...props}/>}
     {inspect&&ready&&<div style={{position:'absolute',display:'flex',bottom:0,left:0,right:0,justifyContent:'center',alignItems:'center',gap:3,background:'#244957b0',height:44}}>
       {['↻','+','−',text[3],text[4],'⌖'].map((s,i)=>
         <button key={s} type="button" title={text[i]} aria-label={text[i]}
