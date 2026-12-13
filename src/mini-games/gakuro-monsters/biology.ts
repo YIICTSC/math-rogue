@@ -113,6 +113,9 @@ const families={
  fang:[move('竜の爪',1,6),move('古代の鱗',1,0,8),move('魔力蓄積',1,0,6,{mana:1}),move('竜の咆哮',1,5,0,{mana:1,element:'雷'}),move('天空への飛翔',2,11,3,{element:'魔'}),move('流星の翼',2,13,3,{element:'炎'})],
 }
 const line={gremlin:'gremlin',hornet:'hornet',goldfish:'goldfish',stray:'stray',crow:'crow',schoolwyrm:'schoolwyrm',crab:"crab",pincer:"pincer",bulwark:"bulwark",oak:"oak",chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
+// Archived pre-evolution pages show the form's learnable skills, not the
+// current partner's evolved deck or an invented specimen.
+export const formMoves=(id:Id)=>families[line[id]].slice(0,id==='crab'?4:nextForm(id)?5:6)
 export const moves=(p:Friend)=>families[line[p.id]].slice(0,p.id==='crab'?4:!nextForm(p.id)?6:level(p)>=2?5:4)
 // Slots are family-local indexes, not global card IDs. Slots 0–5 remain
 // stable across evolutions and old saves; 6–7 are earned common techniques.

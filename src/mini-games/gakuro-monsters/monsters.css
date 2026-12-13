@@ -862,3 +862,32 @@
  .gm-almanac img{max-height:112px;object-fit:cover}
  .gm-diel-study .gm-view{max-height:225px}
 }
+
+/* The guide is read-only. Keep its controls scoped away from the battle hand. */
+.gm-guide-tools,.gm-research-file,.gm-sheet-note,.gm-card-file,.gm-file-tabs{display:grid;gap:9px;min-width:0}
+.gm-guide-tools{grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.45fr) auto auto;align-items:center}
+.gm-guide-tools :is(input,select),.gm-research-file select{width:100%;min-width:0;min-height:44px;padding:5px 8px;font:inherit;font-size:16px;color:var(--sea);background:var(--paper);border:1px solid #d4e5c6;border-radius:12px}
+.gm-guide-tools :is(input,select):focus-visible,.gm-research-file select:focus-visible{outline:3px solid #46b8ff}
+.gm-file-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gm-research-file .gm-file-tabs button{padding:4px;font-size:1em}
+.gm-game .gm-file-tabs button[aria-pressed=true]{background:var(--sun);border-color:#ffe7ac;box-shadow:inset 0 0 0 2px #163e37,0 3px 0 #a7661b}
+.gm-sheet-note,.gm-card-file article{background:var(--paper);color:var(--sea);border-radius:16px;padding:14px;overflow-wrap:anywhere;min-width:0}
+.gm-sheet-note .gm-diel-entry{background:#133e3b;color:var(--paper)}
+.gm-flags{display:flex;flex-wrap:wrap;gap:6px}
+.gm-flags span{border:1px solid #225b4d33;background:#daead3;padding:3px 8px;border-radius:9px}
+.gm-lineage{display:grid;grid-template-columns:20% minmax(0,1fr);align-items:center;gap:6px}
+.gm-game .gm-lineage button{border:1px solid #47735e}
+.gm-game .gm-lineage button:disabled{background:#d9ebda;color:#224e40;opacity:1;box-shadow:none}
+.gm-card-file{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gm-card-file article{padding:11px}
+.gm-card-file article p{color:#236048}
+@media(max-width:780px){
+ .gm-guide-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gm-guide-tools input{grid-column:1/-1}
+ .gm-game .gm-guide-tools button{padding:.3em}
+}
+@media(max-width:450px){
+ .gm-game[data-gakuro-monsters=dex] .gm-strip button{padding-inline:8px;min-width:44px}
+ .gm-card-file{grid-template-columns:minmax(0,1fr)}
+ .gm-sheet-note{padding:11px}
+}

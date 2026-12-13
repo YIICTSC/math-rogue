@@ -4,6 +4,8 @@ import {createServer} from 'vite'
 const server=await createServer({configFile:false,server:{middlewareMode:true,watch:null,hmr:false},appType:'custom',logLevel:'silent',optimizeDeps:{noDiscovery:true}})
 after(()=>server.close())
 const game=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/biology.ts')
+const guide=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/guide.ts')
+const meadow=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/Meadow.tsx')
 test('capture, six-member limit, reserves, study, learn, evolve, integrity guard',()=>{
  const save=game.start('ember')
  for(let i=0;i<7;i++){
@@ -1445,4 +1447,54 @@ test('In-game weather: 36 skies, proximity, evidence, repetition and optional ne
  for(const logs of [['wing','wing'],['wing','gremlin'],new Array(1),null]){
   assert.equal(game.valid({...s,diel:{...s.diel,logs}}),false)
  }
+})
+
+test('Guide: 52 stable numbers, nine wild routes, secret entries do not leak names or matches',()=>{
+ const s=game.start('leaf'),before=structuredClone(s)
+ assert.equal(game.ids.length,52)
+ assert.deepEqual(guide.guideRows(s).map(row=>row.number),game.ids.map((_,i)=>i+1))
+ assert.equal(guide.guideRows(s,'','hidden').length,51)
+ assert.equal(guide.guideRows(s,'＃２')[0].name,game.name('leaf'))
+ assert.equal(guide.guideRows(s,'このはね')[0].id,'leaf')
+ assert.equal(guide.guideRows(s,game.name('grove')).length,0)
+ assert.equal(guide.guideRows(s,'','all','event').length,0)
+ assert.equal(guide.guideFile(s,'grove'),undefined)
+ assert.deepEqual(guide.guideFile(s,'leaf').forms.map(r=>r.id),['leaf',null])
+ assert.deepEqual(s,before)
+ for(const zone of guide.guideZones.filter(z=>z!=='event')){
+  const points=meadow.regionPoints({...s,region:zone}).filter(meadow.wild).sort()
+  assert.deepEqual(game.wildlife.filter(k=>guide.wildHome[k]===zone).sort(),points)
+  assert.ok(points.length)
+ }
+ for(const id of game.ids){
+  const info=guide.family(id)
+  assert.ok(info.forms.includes(id))
+  assert.equal(info.zone==='event',!info.wild)
+  if(info.wild)assert.ok(meadow.regionPoints({...s,region:info.zone}).includes(info.wild))
+ }
+})
+test('Guide: card lists preserve real slots, reserves, branch rules and evolution history without writes',()=>{
+ for(const id of game.ids)for(const xp of [0,10,90])for(const bond of [0,2])for(const study of [0,2]){
+  const s=game.start(id);s.study=study
+  s.roster.push({...game.friend(id),xp,bond,slots:[0,0,3]})
+  const before=structuredClone(s)
+  const d=guide.guideDeck(s,id,1),p=s.roster[1]
+  assert.deepEqual(guide.guideFile(s,id).members,[0,1])
+  assert.deepEqual(d.order,game.deck(p))
+  assert.deepEqual(d.chosen,[0,0,3])
+  assert.equal(d.cards.reduce((n,c)=>n+c.copies,0),d.order.length)
+  for(const c of d.cards){
+   assert.equal(c.card.name,game.catalog(p)[c.slot].name)
+   assert.equal(c.editable,game.editable(p,study,c.slot))
+   assert.equal(c.learned,c.editable||d.order.includes(c.slot))
+   assert.equal(c.chosen,d.chosen.filter(k=>k===c.slot).length)
+  }
+  assert.deepEqual(s,before)
+ }
+ const s=game.start('silk')
+ Object.assign(s.roster[0],{xp:20,bond:2});game.evolve(s.roster[0],s)
+ assert.deepEqual(guide.guideFile(s,'silk').members,[])
+ assert.equal(guide.guideDeck(s,'silk',0),undefined)
+ assert.equal(guide.guideDeck(s,'wing',0).cards[5].editable,false)
+ assert.deepEqual(guide.family('bulwark').forms,['crab','pincer','bulwark'])
 })

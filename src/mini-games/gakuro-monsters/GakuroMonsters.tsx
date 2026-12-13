@@ -4,6 +4,7 @@ import {assetUrl} from '../../utils/assetPaths'
 import DeckLab,{Affinities,effectText} from './DeckLab'
 import {Tower,TowerResult} from './Tower'
 import {MeetNagi,NagiResult,nagiTip} from './MikagamiDuel'
+import Guide from './FieldGuide'
 import Workshop from './Workshop'
 import MotionLab from './MotionLab'
 import Yard from './Yard'
@@ -47,13 +48,13 @@ function options(){
 function stat(m:ReturnType<typeof bio.moves>[number]){
  return [m.damage&&'⚔ '+m.damage,m.block&&'◆ '+m.block,m.poison&&'☠ '+m.poison,m.weak&&'↓ '+m.weak,m.heal&&'♥ '+m.heal,m.draw&&'＋'+m.draw,m.element,m.mana&&'✦+1',m.summon&&'✦召喚＋５',m.mirage&&'◇幻影６',m.freeze&&'❄凍結',m.burn&&'🔥'+m.burn,m.recoil&&'反動−'+m.recoil,m.description,m.exhaust&&'1×'].filter(Boolean).join('  ')
 }
-function Info({id,t}:{id:Id;t:Tr}){
+function Info({id,t,dex}:{id:Id;t:Tr;dex?:Save}){
  const [,el,info,strategy,next]=bio.species[id]
  return <div className="gm-copy"><h2>{bio.name(id)} <small>{el}</small></h2><p>{info}</p>
- <p>{strategy} {next?' → '+bio.name(next):''}</p>
- {id==='crab'&&<p>{t('潮時計の干潟で、潮石を使おう。攻めのツキバサミ、守りのカサダテガニに分かれるよ。','Use a tide stone on the flats for an attacking claw or a defensive shell.')}</p>}
+ <p>{strategy} {next?' → '+(dex&&!dex.seen.includes(next)?'???':bio.name(next)):''}</p>
+ {id==='crab'&&<p>{dex&&(!dex.seen.includes('pincer')||!dex.seen.includes('bulwark'))?t('潮石で、攻めと守りの２つの道に分かれるよ。','A tide stone opens two paths: attack or defense.'):t('潮時計の干潟で、潮石を使おう。攻めのツキバサミ、守りのカサダテガニに分かれるよ。','Use a tide stone on the flats for an attacking claw or a defensive shell.')}</p>}
  {id==='oak'&&<p>{t('学ロモンスターズの伝説。学習ローグ本編の「カシの種」と「大樹のカシ」をヒントにした技を使うよ。','This legend is unique to Gakuro Monsters. Its skills draw on Oak Seed and Great Oak from Learning Rogue.')}</p>}
- {bio.isChalk(id)&&<p>{t('小学生編の２体。精がゴーレムに進化するのは、学ロモンスターズだけだよ。','Two elementary campaign foes. Only here does the spirit evolve into the golem.')}</p>}</div>
+ {bio.isChalk(id)&&<p>{dex&&!dex.seen.includes('golem')?t('小学生編で出会える仲間だよ。','From the elementary campaign.'):t('小学生編の２体。精がゴーレムに進化するのは、学ロモンスターズだけだよ。','Two elementary campaign foes. Only here does the spirit evolve into the golem.')}</p>}</div>
 }
 export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const english=languageMode==='ENGLISH'
@@ -338,15 +339,15 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <p>{t('選択中の技','Chosen techniques')} · {bio.slots(partner).map(n=>bio.catalog(partner)[n].name).join(' / ')}</p>
   <small>{t('なつき度♥2できずな突き、学習で1問正解するとひらめきを習得。','Bond ♥2 unlocks Bond Strike. Answer a question to learn Insight.')}</small></>)
  }
- if(page==='dex')return box(<>{heading(t('生物図鑑','Field guide'),()=>to(origin))}
- <div className="gm-view"><Stage english={english} variant={rare===selected&&bio.hasVariant(s,selected)} monsterId={selected} workshop={selected==='gremlin'} habitat={bio.labBackground(selected)} yard={bio.yardMate(selected)} cellar={selected==='schoolwyrm'} name={bio.name(selected)} mode="dex" lowPower={low}/></div><Info id={selected} t={t}/>
+ if(page==='dex')return box(<Guide s={s} t={t} selected={selected} choose={id=>{select(id);showRare(null)}} exit={()=>to(origin)} stat={stat}>
+ <div className="gm-view"><Stage english={english} variant={rare===selected&&bio.hasVariant(s,selected)} monsterId={selected} workshop={selected==='gremlin'} habitat={bio.labBackground(selected)} yard={bio.yardMate(selected)} cellar={selected==='schoolwyrm'} name={bio.name(selected)} mode="dex" lowPower={low}/></div><Info id={selected} t={t} dex={s}/>
  {bio.dielTarget(selected)&&<DielEntry id={selected} s={s} t={t}/>}
  {bio.isCrab(selected)&&bio.shoreComplete(s)&&<strong>{t('干潟の図鑑 3/3 · 称号「潮時計の観察者」','Flats guide 3/3 · Tidewatcher title')}</strong>}
- <p>{t('発見','Seen')} {s.seen.length}/{bio.ids.length} · ★ {t('仲間にした姿','Befriended')} {s.caught.length} · ✓ {t('観察','Observed')} {s.observed.length}</p>
+ <p>{t('発見','Seen')} {s.seen.length}/{bio.ids.length} · ★ {t('仲間にした姿','Befriended')} {s.caught.length} · ✓ {t('観察','Observed')} {s.observed.length+(s.diel?.logs.length??0)}</p>
  {bio.hasVariant(s,selected)&&<button aria-pressed={rare===selected} onClick={()=>showRare(rare===selected?null:selected)}>
   {rare===selected?t('通常の姿に戻す','Show normal'):markings(selected,t)+t('を見る',' · View pattern')}</button>}
  {observationNote(s,selected)&&<p>{observationNote(s,selected)}</p>}
- <div className="gm-grid">{bio.ids.map((id,i)=><button key={id} disabled={!s.seen.includes(id)} className={id===selected?'gm-cta':''} onClick={e=>{select(id);e.currentTarget.closest('.gm-game')?.scrollTo({top:0})}}>#{i+1} {s.seen.includes(id)?bio.name(id):'???'} {s.caught.includes(id)?'★':''}{observationNote(s,id)?' ✓':''}{bio.hasVariant(s,id)?' ✧':''}</button>)}</div></>)
+ </Guide>)
  if(page==='shop')return box(<>{heading(t('購買部','Store'))}<p>{funds}</p><button disabled={s.coins<10} onClick={()=>update(d=>{d.coins-=10;d.potions++})}>{t('回復薬','Potion')} ×{s.potions} · 10</button>
  <button disabled={s.coins<30||s.net>=3} onClick={()=>update(d=>{d.coins-=30;d.net++})}>{t('網を強化','Upgrade net')} Lv.{s.net}/3 · 30</button></>)
  if(page==='school'){
