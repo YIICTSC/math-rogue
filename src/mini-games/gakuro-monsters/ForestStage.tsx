@@ -1,0 +1,250 @@
+import {useEffect,useRef,useState} from 'react'
+import type * as Three from 'three'
+import type {loadForestSenior} from './forestSenior'
+
+type Actor={id:'glint'|'spore'|'lantern';x:number;y:number;near:boolean}
+type Props={x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+  trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
+  onReady:()=>void;onFailure:()=>void}
+type Senior=Awaited<ReturnType<typeof loadForestSenior>>
+type Engine=typeof Three
+const sin60=Math.sqrt(.75)
+// One unit is a board cell, not a second world. North stays up. Compensate
+// camera foreshortening so the signed error at either end is <0.03 cells.
+const xOf=(x:number)=>x-7
+const zOf=(y:number)=>(y-4.5)/sin60
+const hill=(y:number)=>(4.5-y)*.012
+
+// Draw all the brushwork once, including the shadows under the trees.
+// This trail is decorative: only Meadow may decide which steps are legal.
+function paintFloor(trees:number[][]){
+  const image=document.createElement('canvas')
+  image.width=1200;image.height=880
+  const ctx=image.getContext('2d')
+  if(!ctx)throw Error('No surface')
+  const c=ctx
+  c.scale(80,80);c.translate(.5,1.5)
+  c.fillStyle='#569456';c.fillRect(-.5,-1.5,15,11)
+  let n=943
+  const roll=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
+  function spot(x:number,y:number,w:number,h:number,color:string,a=0){
+    c.beginPath();c.ellipse(x,y,w,h,a,0,Math.PI*2);c.fillStyle=color;c.fill()
+  }
+  for(let i=0;i<165;i++){
+    const x=roll()*15-.5,y=roll()*11-1.5
+    spot(x,y,roll()*2+.2,roll()+.2,i%3?'#bcde563c':'#12645636',-.5)
+  }
+  for(const [x,y] of trees)spot(x,y,.94,.77,'#114f4528')
+  c.beginPath();c.moveTo(-1,5.08);c.bezierCurveTo(2.7,4.9,4,5.5,4.19,4.02)
+  c.bezierCurveTo(4.35,2.29,6.56,2.47,6.98,3.5)
+  c.bezierCurveTo(7.88,5.72,10.69,4.42,11.16,5.95)
+  c.lineCap='round'
+  for(const [w,color] of [[1.23,'#678940'],[1.06,'#b6915d'],[.92,'#ebc487'],[.65,'#f6d8a3']] as const){
+    c.strokeStyle=color;c.lineWidth=w;c.stroke()
+  }
+  for(let i=0;i<1290;i++){
+    const x=roll()*15-.5,y=roll()*11-1.5,a=roll()*6
+    if(c.isPointInStroke((x+.5)*80,(y+1.5)*80)){
+      spot(x,y,.02+roll()*.055,.023,'#b080555c',a*.1)
+    }else{
+      spot(x,y,.025,.072,i%2?'#fafb9552':'#074b3628',a)
+      if(i%23===0){
+        for(let j=0;j<5;j++)spot(x+Math.cos(1.257*j)*.052,y+Math.sin(1.257*j)*.05,.039,.039,i%3?'#fffbdd':'#fab1a0')
+        spot(x,y,.035,.035,'#f6b83c')
+      }
+    }
+  }
+  for(const [x,y] of trees){
+    spot(x+.17,y+.12,.72,.44,'#14453455',.25)
+    spot(x,y,.47,.31,'#1339316b')
+  }
+  return image
+}
+
+function landscape(T:Engine,scene:Three.Scene,trees:number[][]){
+  const map=new T.CanvasTexture(paintFloor(trees))
+  map.colorSpace=T.SRGBColorSpace
+  const ground=new T.PlaneGeometry(15,11/sin60).rotateX(-Math.PI/2).translate(0,0,-.5/sin60)
+  const v=ground.attributes.position
+  for(let i=0;i<v.count;i++)v.setY(i,-v.getZ(i)*sin60*.012)
+  scene.add(new T.Mesh(ground,new T.MeshLambertMaterial({map})))
+  const bark=new T.InstancedMesh(new T.CylinderGeometry(.12,.214,.69,6),new T.MeshLambertMaterial({color:0x773e27}),trees.length)
+  const canopy=new T.InstancedMesh(new T.DodecahedronGeometry(1),new T.MeshLambertMaterial({flatShading:true}),trees.length*4)
+  const dummy=new T.Object3D(),color=new T.Color()
+  scene.add(bark,canopy)
+  const palettes=[[0x075544,0x127352,0x32904d,0x7cc754],[0x0a6144,0x298145,0x539d41,0xa9cf56],[0x104944,0x12674a,0x2b9667,0x67b065]]
+  const offsets=[[0,.69,.07,.59,.42],[-.19,.88,-.04,.45,.45],[.19,.99,0,.4,.42],[-.05,1.24,-.09,.35,.35]]
+  for(let i=0;i<trees.length;i++){
+    const [x,y]=trees[i]
+    dummy.position.set(xOf(x),hill(y)+.33,zOf(y));dummy.updateMatrix();bark.setMatrixAt(i,dummy.matrix)
+    for(let k=0;k<4;k++)canopy.setColorAt(i*4+k,color.setHex(palettes[(x+2*y)%3][k]))
+  }
+  // Lower only a crown immediately south of a traveller, never its obstacle.
+  function clearView(px:number,py:number){
+    for(let i=0;i<trees.length;i++){
+      const [x,y]=trees[i]
+      const h=Math.abs(x-px)<.67&&y>py&&y-py<1.48?.53:1
+      const scale=.94+((x*17+y*7)%8)*.016
+      for(let k=0;k<4;k++){
+        const [dx,b,dz,w,r]=offsets[k]
+        dummy.position.set(xOf(x)+dx,hill(y)+b*h,zOf(y)+dz)
+        dummy.scale.set(w*scale,r*h,w*scale)
+        dummy.rotation.set(.13*i,.84*i+k,.17*k)
+        dummy.updateMatrix();canopy.setMatrixAt(i*4+k,dummy.matrix)
+      }
+    }
+    canopy.instanceMatrix.needsUpdate=true
+  }
+  const post=new T.Mesh(new T.BoxGeometry(.13,.84,.14),new T.MeshLambertMaterial({color:0x905333}))
+  post.position.set(xOf(1),hill(5)+.42,zOf(5));scene.add(post)
+  const arrow=new T.Shape()
+  arrow.moveTo(-.62,0);arrow.lineTo(-.22,.32);arrow.lineTo(-.22,.19);arrow.lineTo(.48,.19)
+  arrow.lineTo(.48,-.19);arrow.lineTo(-.22,-.19);arrow.lineTo(-.22,-.32);arrow.closePath()
+  const sign=new T.Mesh(new T.ExtrudeGeometry(arrow,{depth:.075,bevelSize:.028,bevelThickness:.025,bevelSegments:1}),new T.MeshLambertMaterial({color:0xffda77}))
+  sign.rotation.x=-.79;sign.position.set(xOf(1),.72,zOf(5)+.11);scene.add(sign)
+  return clearView
+}
+
+function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senior,
+                sculpt:typeof import('./monsterModels').sculptMonster,initial:Props){
+  const clearView=landscape(T,scene,initial.trees)
+  const camera=new T.OrthographicCamera(-7.5,7.5,5.75,-5,.2,40)
+  camera.position.set(0,20*sin60,10);camera.lookAt(0,0,0)
+  const dark=initial.time==='night',evening=initial.time==='dusk',morning=initial.time==='dawn'
+  const key=new T.DirectionalLight(dark?0x9eb4ff:evening?0xffae69:morning?0xffe0ab:0xfff4d8,dark?1.18:1.94)
+  key.position.set(evening?5:-5,8,4)
+  scene.add(key,new T.HemisphereLight(dark?0x92b7ef:0xf7ffff,dark?0x3b4167:0xe0cd95,dark?1.36:1.8))
+  const contact=new T.Mesh(new T.CircleGeometry(1,18),new T.MeshBasicMaterial({transparent:true,color:0x15352c,opacity:.43,depthWrite:false}))
+  contact.scale.set(.34,.24,1);contact.rotation.x=-Math.PI/2
+  scene.add(contact,senior.root)
+  const life=initial.actors.map(a=>{
+    const m=sculpt(a.id),root=new T.Group()
+    m.pose(.2,'idle',1)
+    const size=Math.max(m.size.x,m.size.y,m.size.z)
+    const ring=new T.Mesh(new T.RingGeometry(.468,.51,30),new T.MeshBasicMaterial({color:a.id==='lantern'?0xfffbb3:0xffefad}))
+    ring.rotation.x=-Math.PI/2;ring.position.set(xOf(a.x),hill(a.y)+.018,zOf(a.y))
+    const shadow=contact.clone();shadow.position.copy(ring.position)
+    root.add(m.parent);scene.add(root,shadow,ring)
+    return {a,m,root,ring,size}
+  })
+  function resize(){
+    const dpr=Math.min(1.75,devicePixelRatio||1,1344/Math.max(1,canvas.clientWidth))
+    return [Math.round(canvas.clientWidth*dpr),Math.round(canvas.clientHeight*dpr)] as const
+  }
+  function pose(p:Props,x:number,y:number,phase:number,moving:boolean,arc:number){
+    senior.pose(phase,moving?(p.stepMs===73?'run':'walk'):'idle')
+    senior.root.position.set(xOf(x),hill(y),zOf(y))
+    senior.root.rotation.y=Math.atan2(p.dx,p.dy)
+    contact.position.copy(senior.root.position);contact.position.y+=.018
+    clearView(x,y)
+    for(const {a,m,root,ring,size} of life){
+      const near=p.actors.find(k=>k.id===a.id)?.near
+      ring.visible=!!near
+      const same=Math.abs(a.x-x)<.7&&Math.abs(a.y-y)<.67
+      const toward=a.x>x?-1:1
+      root.position.set(xOf(a.x)+(same?-.42*toward:0),hill(a.y)+.04,zOf(a.y))
+      root.scale.setScalar((same?.72:a.id==='lantern'?1.25:1.08)/size)
+      root.rotation.y=toward*(near?.44:.19)
+      root.rotation.x=a.id==='spore'?-.32:-.52
+      m.pose(.22+arc*.18,'idle',1)
+      if('displayField' in m)m.displayField(near?.65:1,a.id==='lantern'?.97:.68)
+    }
+  }
+  return {camera,resize,pose}
+}
+
+// Read only accepted Meadow steps; no private navigation, save or game clock.
+export default function ForestStage(props:Props){
+ const node=useRef<HTMLCanvasElement>(null),live=useRef(props),update=useRef<((p:Props)=>void)|null>(null)
+ const [ready,show]=useState(false)
+ const key=props.actors.map(a=>a.id+':'+a.x+':'+a.y).join('/')
+ useEffect(()=>{live.current=props;update.current?.(props)})
+ useEffect(()=>{
+   const canvas=node.current
+   if(!canvas)return
+   let stopped=false,teardown=()=>{},hero:Senior|undefined,frame=0
+   show(false)
+   const timer=window.setTimeout(fail,12000)
+   function stop(){
+     if(stopped)return
+     stopped=true;update.current=null;cancelAnimationFrame(frame);clearTimeout(timer)
+     canvas?.removeEventListener('webglcontextlost',fail)
+     teardown()
+   }
+   function fail(){if(!stopped){stop();show(false);live.current.onFailure()}}
+   canvas.addEventListener('webglcontextlost',fail)
+   async function start(surface:HTMLCanvasElement){
+     const [T,{sculptMonster},{loadForestSenior}]=await Promise.all([import('three'),import('./monsterModels'),import('./forestSenior')])
+     if(stopped)return
+     const context=surface.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
+     if(!context)return fail()
+     const release=()=>{if(!context.isContextLost())context.getExtension('WEBGL_lose_context')?.loseContext()}
+     teardown=release
+     const renderer=new T.WebGLRenderer({canvas:surface,context,alpha:true,antialias:true})
+     const scene=new T.Scene()
+     let detach=()=>{}
+     teardown=()=>{
+       detach()
+       if(hero){scene.remove(hero.root);hero.dispose()}
+       const geos=new Set<Three.BufferGeometry>(),mats=new Set<Three.Material>()
+       scene.traverse(obj=>{
+         if(obj instanceof T.InstancedMesh)obj.dispose()
+         if(obj instanceof T.Mesh){
+           geos.add(obj.geometry)
+           for(const m of [obj.material].flat())mats.add(m)
+         }
+       })
+       geos.forEach(g=>g.dispose());mats.forEach(m=>{if('map' in m&&m.map instanceof T.Texture)m.map.dispose();m.dispose()})
+       renderer.dispose();release()
+     }
+     hero=await loadForestSenior()
+     if(stopped){hero.dispose();return}
+     let current=live.current,prev=current,start=-1,step=0,visible=true,first=true
+     const stage=forest(T,surface,scene,hero,sculptMonster,current)
+     const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+     function draw(now:number){
+       frame=0
+       if(stopped||document.hidden||!visible)return
+       try{
+         const [w,h]=stage.resize()
+         if(!w||!h)return
+         if(surface.width!==w||surface.height!==h)renderer.setSize(w,h,false)
+         const t=start<0||reduced.matches?1:Math.max(0,Math.min(1,(now-start)/(current.stepMs||136)))
+         const x=prev.x+(current.x-prev.x)*t,y=prev.y+(current.y-prev.y)*t
+         stage.pose(current,x,y,(1+step+(t-1)*.5)%1,t<1,Math.sin(Math.PI*t))
+         renderer.render(scene,stage.camera)
+         if(first&&!context!.isContextLost()){
+           first=false;clearTimeout(timer);show(true);live.current.onReady()
+         }
+         if(t<1)wake()
+       }catch{fail()}
+     }
+     function wake(){if(!frame&&!stopped)frame=requestAnimationFrame(draw)}
+     update.current=p=>{
+       const moved=p.x!==current.x||p.y!==current.y
+       const changed=moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||
+         p.actors.some((a,i)=>a.near!==current.actors[i]?.near)
+       if(moved){
+         prev=current;step=(step+.5)%1
+         start=p.moving&&Math.max(Math.abs(current.x-p.x),Math.abs(current.y-p.y))===1?performance.now():-1
+       }
+       current=p
+       if(changed)wake()
+     }
+     const size=new ResizeObserver(wake)
+     const viewport=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)wake()}):null
+     detach=()=>{size.disconnect();viewport?.disconnect();document.removeEventListener('visibilitychange',wake);reduced.removeEventListener('change',wake)}
+     size.observe(surface);viewport?.observe(surface);document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake)
+     wake()
+   }
+   start(canvas).catch(fail)
+   return stop
+ },[props.time,props.sky,key])
+ return <div aria-hidden="true" data-stage={ready?'3d':'loading'} style={{position:'absolute',inset:'-7.5% 0 0',opacity:ready?1:0,pointerEvents:'none'}}>
+   <canvas ref={node} style={{display:'block',width:'100%',height:'100%'}}/>
+   {props.sky==='fog'&&<div style={{position:'absolute',inset:0,background:'linear-gradient(168deg,#b1f4ff4d,transparent 22%,#b5f9ff27 40%,transparent 54%,#cafcff37 79%,transparent)'}}/>}
+   {props.sky==='rain'&&<svg viewBox="0 0 300 215" style={{position:'absolute',inset:0,width:'100%',height:'100%',background:'#17447828'}}>
+     {Array.from({length:81},(_,i)=><path key={i} d={'M'+(i*109%300)+' '+(i*37%209)+'l-1.6 4'} stroke="#e1f9ff" opacity=".62" strokeWidth=".9"/>)}
+   </svg>}
+ </div>
+}

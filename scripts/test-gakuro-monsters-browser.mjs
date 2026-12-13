@@ -1252,7 +1252,28 @@ async function visit(width,height,requestDebug,lite=false) {
     await btn('学園へ').waitFor();
     assert.equal((await record()).region,'forest');
     console.log('PASS waterside → habitat decisions → retry gate → certificate → save/reopen → forest');
+    const forestFrom=await record();
+    const forestView=page.locator('[data-forest-view="3d"] canvas');
+    const awaitForest=async()=>{
+      await forestView.waitFor();await page.waitForTimeout(620);
+      assert.equal(await screen('field').locator('canvas').count(),1);
+    };
+    await page.locator('[data-forest-view="2d"]').waitFor();
+    await click(btn('森を立体表示'));await awaitForest();await snap('forest-3d');
+    assert.deepEqual(await record(),forestFrom);
+    await page.keyboard.press('ArrowRight');await page.waitForTimeout(200);
+    const forestMoved=await record();assert.equal(forestMoved.x,forestFrom.x+1);
+    await page.keyboard.press('v');await page.locator('[data-forest-view="2d"]').waitFor();
+    assert.deepEqual(await record(),forestMoved);
+    await page.keyboard.press('v');await awaitForest();
+    await click(btn('地図'));await next('route');assert.equal(await forestView.count(),0);
+    await click(btn('‹ 戻る'));await next('field');await awaitForest();
+    assert.deepEqual(await record(),forestMoved);
     await traceDiel('lantern','夜','霧',['明かりを消す'],'点いたり消えたり',2);
+    await awaitForest();await snap('forest-night');
+    const nightSave=await record();await click(btn('森を平面表示'));await page.locator('[data-forest-view="2d"]').waitFor();
+    assert.equal(await forestView.count(),0);assert.deepEqual(await record(),nightSave);
+    console.log('PASS opt-in forest → step → 2D+3D → map suspension → night study → same save after 2D return');
     await click(btn('学園へ'));await btn('生物室').waitFor()
     assert.equal((await record()).region,'school')
     await page.keyboard.press('ArrowRight')

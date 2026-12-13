@@ -74,7 +74,23 @@ function route(from:Pos,to:Pos,region:Region){
  return []
 }
 const at=(x:number,y:number)=>({left:(x+.5)/15*100+'%',top:(y+.5)/10*100+'%'})
-type Props={s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
+// No render module is requested on the ordinary route. The board, route
+// finder, and interactions stay mounted even while the view is loading.
+const ForestStage=React.lazy(()=>import('./ForestStage'))
+class ViewBoundary extends React.Component<{fail:()=>void;children:React.ReactNode}>{
+ state={failed:false}
+ static getDerivedStateFromError(){return {failed:true}}
+ componentDidCatch(){this.props.fail()}
+ render(){return this.state.failed?null:this.props.children}
+}
+export function forestActors(s:Save){
+ if(s.region!=='forest')return []
+ return regionPoints(s).flatMap(k=>{
+  if(k!=='spore'&&k!=='glint'&&k!=='lantern')return []
+  return [{id:k,x:places[k][0],y:places[k][1],near:distance(s,k)<=2.5}]
+ })
+}
+type Props={forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
 const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:boolean}){
  return <svg className="gm-land" viewBox="0 0 750 500" preserveAspectRatio="none" aria-hidden="true">
  <defs>
@@ -242,6 +258,20 @@ export default function Meadow(props:Props){
  const {s,english}=props,t=(ja:string,en:string)=>english?en:ja
  const latest=useRef(props);latest.current=props
  const pos=useRef<Pos>({x:s.x,y:s.y}),stick=useRef([0,0]),dash=useRef(false),keys=useRef(new Set<string>())
+ const enabled=!!props.forestView&&s.region==='forest'
+ const [ready,setReady]=useState(false)
+ const onReady=React.useCallback(()=>setReady(true),[])
+ const onFailure=React.useCallback(()=>{
+  setReady(false)
+  latest.current.fallback?.()
+ },[])
+ useEffect(()=>{
+  if(!enabled){setReady(false);return}
+  if(ready)return
+  const timeout=window.setTimeout(onFailure,12000)
+  return ()=>window.clearTimeout(timeout)
+ },[enabled,ready,onFailure])
+ const walk3d=enabled&&ready
  const walker=s.walk===undefined?undefined:s.roster[s.walk]
  const [trail,follow]=useState(()=>{
   // A new area has no previous footprints. Avoid starting the companion
@@ -249,7 +279,7 @@ export default function Meadow(props:Props){
   const around=[[-1,0],[0,1],[1,0],[0,-1]].map(([dx,dy])=>({x:s.x+dx,y:s.y+dy}))
   return around.find(p=>free(p.x,p.y,s.region)&&!regionPoints(s).some(k=>distance(p,k)===0))??around.find(p=>free(p.x,p.y,s.region))??{x:s.x,y:s.y}
  })
- const [motion,setMotion]=useState({dx:0,dy:1,moving:false}),[knob,setKnob]=useState([0,0])
+ const [motion,setMotion]=useState({dx:0,dy:1,moving:false,stepMs:136}),[knob,setKnob]=useState([0,0])
  const path=useRef<{steps:Pos[];goal?:Place}>({steps:[]})
  function interact(net=false,observe=false){
   path.current={steps:[]}
@@ -267,6 +297,11 @@ export default function Meadow(props:Props){
   function down(e:KeyboardEvent){
    if(e.metaKey||e.ctrlKey||e.altKey)return
    const key=e.code
+   if(key==='KeyV'&&latest.current.toggleForest&&!e.isComposing){
+    e.preventDefault()
+    if(!e.repeat)latest.current.toggleForest()
+    return
+   }
    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyA','KeyS','KeyD','KeyW','ShiftLeft','ShiftRight','Space','KeyF','KeyE','KeyQ','KeyM','Tab'].includes(key))return
    e.preventDefault()
    if(e.repeat)return
@@ -285,12 +320,13 @@ export default function Meadow(props:Props){
    const dy=stick.current[1]||held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
    const go=dx||dy
    if(go)path.current={steps:[]}
-   if(!immediate&&performance.now()-last<(dash.current||held('ShiftLeft','ShiftRight')?73:go?136:83))return
+   const stepMs=dash.current||held('ShiftLeft','ShiftRight')?73:go?136:83
+   if(!immediate&&performance.now()-last<stepMs)return
    const p=pos.current, next=go?{x:p.x+dx,y:p.y+dy}:path.current.steps.shift()
    if(!next||!free(next.x,next.y,s.region)||go&&dx&&dy&&(!free(next.x,p.y,s.region)||!free(p.x,next.y,s.region))){
     setMotion(m=>m.moving?{...m,moving:false}:m);return
    }
-   last=performance.now();setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:true});pos.current=next
+   last=performance.now();setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:true,stepMs});pos.current=next
    if(latest.current.s.walk!==undefined)follow(p)
    latest.current.move(next)
    const goal=path.current.goal
@@ -307,17 +343,27 @@ export default function Meadow(props:Props){
   stick.current=[Math.round(dx/length),Math.round(dy/length)];setKnob([dx/length*24,dy/length*24])
  }
  return <div className="gm-field">
- <div className="gm-map" onClick={e=>{const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
+ <div className="gm-map" data-forest-view={s.region==='forest'?(walk3d?'3d':enabled?'loading':'2d'):undefined} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
   <Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>
   {s.diel&&(s.region==='school'||s.region==='forest'||s.region==='water')&&<div className="gm-diel-sky" aria-hidden data-hour={s.diel.time} data-weather={s.diel.sky}/>}
+  {enabled&&<div className="gm-forest-window" aria-hidden="true">
+   <ViewBoundary fail={onFailure}>
+    <React.Suspense fallback={null}>
+     <ForestStage x={s.x} y={s.y} {...motion} actors={forestActors(s)} trees={forestTrees}
+      time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
+    </React.Suspense>
+   </ViewBoundary>
+  </div>}
+  {enabled&&!ready&&<span className="gm-forest-loading" role="status">{t('立体の森を準備中…','Loading 3D forest…')}</span>}
   {regionPoints(s).map(k=>{
    const [x,y,ja,en]=places[k]
-   if(dielTarget(k))return <button className="gm-poi gm-wild gm-visitor" key={k} data-landmark={k} data-visitor={k}
+   const lift=enabled&&Math.abs(s.x-x)<=2&&s.y>=y&&s.y-y<=2||undefined
+   if(dielTarget(k))return <button className="gm-poi gm-wild gm-visitor" key={k} data-landmark={k} data-lift={lift} data-visitor={k}
     data-close={distance(s,k)<=2.5||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)+' · '+t('生態研究','Observe only')}>
      <MonstersStage3D monsterId={k} name={name(k)} lowPower mode="dex"/>
      <span>{(s.diel?.logs.includes(k)?'✓ ':'✧ ')+t(ja,en)}</span>
    </button>
-   return <button className={'gm-poi '+(wild(k)?'gm-wild':'')} key={k} data-landmark={k} data-creature={wild(k)?k:undefined} data-alert={wild(k)&&s.alert.includes(k)||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)}>
+   return <button className={'gm-poi '+(wild(k)?'gm-wild':'')} key={k} data-landmark={k} data-lift={lift} data-creature={wild(k)?k:undefined} data-alert={wild(k)&&s.alert.includes(k)||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)}>
    {wild(k)?<MonstersStage3D monsterId={k} name={name(k)} lowPower mode="dex"/>:
     k==='member'||k==='waterMember'||k==='mineMember'||k==='cityMember'||k==='volcanoMember'||k==='snowMember'||k==='starsMember'||k==='dragonMember'||k==='rival'||k==='herbs'?<i>{k==='herbs'?'🌿':k!=='rival'?'🧑🏻‍🔬':'🧑🏻‍🎓'}</i>:null}
    <span>{t(ja,en)}{wild(k)?s.alert.includes(k)?' !':s.observed.includes(k)?' ✓':'':''}</span></button>

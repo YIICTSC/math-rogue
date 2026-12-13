@@ -69,6 +69,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const [peer,showRival]=useState<bio.Rival>('mio')
  const [wildId,watch]=useState<bio.Wild>('silk')
  const [battle,setBattle]=useState<Battle|null>(null)
+ // A rendering preference for this visit, not a second game or a saved map.
+ const [natureView,showForest]=useState(false)
  const [low,setLow]=useState(options),[study,setStudy]=useState(false)
  const [toast,say]=useState(''),[issue,error]=useState(initial.error?t('記録を読めません。上書きはしません。','Save unreadable. Overwriting disabled.'):'')
  const [origin,back]=useState<Page>('title')
@@ -80,7 +82,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   const copy=structuredClone(current.current!)
   fn(copy);persist(copy)
  }
- function field(message=''){say(message);to('field')}
+ function field(message=''){
+  if(current.current?.region!=='forest'||low||page==='title')showForest(false)
+  say(message);to('field')
+ }
  function start(id:Id){
   const fresh=bio.start(id)
   if(current.current){
@@ -271,15 +276,21 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   }} result={()=>to('result')}/>)
  if(page==='observe')return frame(<Observer s={s} onAim={bio.netTarget(wildId)?()=>to('net'):undefined} t={t} id={wildId} low={low} onClose={()=>field()} onAction={net=>visit(wildId,net)} onWatch={ok=>update(d=>bio.observe(d,wildId,ok))}/>)
  const studyButton=<button onClick={()=>setStudy(true)}>{t('学習','Study')}</button>
+ const allow3d=forest&&!low
+ const swapForest=()=>{if(allow3d){showForest(v=>!v);say('')}}
+ const fallback=()=>{showForest(false);say(t('立体表示を使えないため、同じ場所で平面表示に戻ったよ。','3D unavailable. Continuing in 2D at the same spot.'))}
  if(page==='field')return frame(<div className="gm-field-screen">
- <div className="gm-strip"><strong>{goal}</strong>{studyButton}<button onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
- <Meadow key={s.region} s={s} move={p=>{say('');update(d=>Object.assign(d,p))}} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
+ <div className="gm-strip"><strong>{goal}</strong>
+ {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('森を平面表示','Show 2D forest'):t('森を立体表示','Show 3D forest')} title={t('森の表示を切り替える（V）','Change forest view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
+ {studyButton}<button onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
+ <Meadow key={s.region} s={s} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={p=>{say('');update(d=>Object.assign(d,p))}} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  <div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
    skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
    bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+t('目印をタップで移動','Tap to walk'))}</div></div>)
  if(page==='route')return box(<>{heading(dragon?t('竜星総合学園 · 地図','Ryusei'):stars?t('星詠み魔法学園 · 地図','Hoshiyomi'):snow?t('白銀学園 · 地図','Shirogane'):volcano?t('紅蓮学園 · 地図','Guren'):city?t('雷明科学学園 · 地図','Raimei'):mine?t('岩峰工科学園 · 地図','Iwamine'):water?t('水鏡学園 · 地図','Mikagami'):forest?t('翠緑の森 · 地図','Jade Forest'):t('学園地区 · 地図','School district'))}<p>{goal}</p>
  <div className="gm-grid">{regionPoints(s).map(k=><div className="gm-tile" key={k}>{places[k][english?3:2]} · {places[k][0]+1}, {places[k][1]+1}</div>)}</div>
  {travel}
+ {allow3d&&<p>{t('森では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','In the forest use V or the 3D / 2D button to switch views.')}</p>}
  {forest&&<p>{s.observed.includes('glint')?'✓':'○'} {bio.name('glint')} · {s.observed.includes('spore')?'✓':'○'} {bio.name('spore')}</p>}
  {!forest&&!water&&!mine&&!city&&!volcano&&!snow&&!stars&&!dragon&&<p>{s.dew?'✓':'○'} {t('露糸網','Dew net')} · {s.wins.includes('captain')?'✓':'○'} {t('若葉の研究認定証','Wakaba certificate')}</p>}
  <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査・対戦、F で観察、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','Tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect or battle. F: observe. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)

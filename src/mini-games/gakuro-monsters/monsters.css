@@ -891,3 +891,32 @@
  .gm-card-file{grid-template-columns:minmax(0,1fr)}
  .gm-sheet-note{padding:11px}
 }
+
+/* Reserve the northern treetops without changing the map's coordinate
+   system. Only the artwork is replaced; labels are still the real buttons. */
+.gm-forest-window{position:absolute;inset:0;pointer-events:none;visibility:hidden}
+.gm-forest-loading{position:absolute;top:5px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:3;background:#153b39f2;border-radius:10px;color:var(--paper);padding:3px 9px;font-size:.86em;pointer-events:none}
+.gm-map[data-forest-view='3d']{
+ aspect-ratio:1.5;height:auto;width:min(100%,calc((100cqh - 110px)*1.39));flex:none;overflow:visible;
+ margin-top:min(5cqw,calc((100cqh - 110px)*.0695))
+}
+.gm-map[data-forest-view='3d'] .gm-forest-window{visibility:visible;clip-path:inset(-7.5% 0 0 round 16px)}
+.gm-map[data-forest-view='3d'] :is(.gm-land,.gm-hero,.gm-diel-sky,.gm-poi>[data-stage]){display:none}
+.gm-game .gm-map[data-forest-view='3d'] .gm-visitor{background:transparent;box-shadow:none}
+.gm-game .gm-map[data-forest-view='3d'] .gm-poi{transform:translate(-50%,-50%);width:max(44px,9%)}
+.gm-game .gm-map[data-forest-view='3d'] .gm-poi>span:last-child{top:68%;bottom:auto}
+.gm-game .gm-map[data-forest-view='3d'] .gm-walk{width:8%}
+.gm-game .gm-strip [data-forest-toggle]{min-width:44px;background:#a7e2b2;border-color:#ecffed;color:#133e3b;font-weight:900}
+@media (max-width:420px){
+ .gm-game .gm-strip:has([data-forest-toggle]) button{min-width:44px;padding-inline:5px}
+ .gm-game .gm-strip:has([data-forest-toggle]) strong{font-size:12px;line-height:1.25}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .gm-map[data-forest-view='3d']{width:min(calc(100cqw - 123px),139cqh);margin-top:0;transform:translateY(3.75%)}
+}
+
+.gm-field-screen:has([data-forest-toggle])>.gm-strip{position:relative;z-index:4}
+.gm-game .gm-map[data-forest-view='3d'] .gm-poi[data-lift]>span:last-child{bottom:calc(50% + 8cqw);top:auto}
+@media(max-height:540px) and (orientation:landscape){
+ .gm-game .gm-map[data-forest-view='3d']+.gm-ctrl button{font-size:12px;padding-inline:1px}
+}
