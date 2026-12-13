@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import type { ProtagonistModel } from '../../three/protagonistModel'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
 /** Biology club field gear. The handle origin is the centre of the right palm. */
 function buildNet() {
@@ -60,72 +60,57 @@ function buildNet() {
   }}
 }
 
-/** Only the per-instance cloned caretaker mesh has these authored face parts.
- * Read bind-space coordinates rather than assuming the GLB isn't quantized.
- * Unknown geometry or authored morphs keep their original expression. */
-function prepareExpression(root: T.Object3D) {
-  const mesh = root.getObjectByName('HeroMesh')
-  if (!(mesh instanceof T.SkinnedMesh)) return
-  const {geometry, skeleton} = mesh
-  const {position, skinIndex, color} = geometry.attributes
-  const head = skeleton.bones.findIndex(b => b.name === 'head')
-  if (head < 0 || !skinIndex || !color || geometry.morphAttributes.position) return
-  const bind = skeleton.boneInverses[head].clone().multiply(mesh.bindMatrix)
-  const inverse = bind.clone().invert()
-  const point = new T.Vector3(), tint = new T.Color()
-  const blink = new T.Float32BufferAttribute(new Float32Array(position.count*3),3)
-  let eyeCount = 0
-  for (let i=0; i<position.count; i++) {
-    if (skinIndex.getX(i)!==head) continue
-    point.fromBufferAttribute(position,i).applyMatrix4(bind)
-    const ink = tint.fromBufferAttribute(color,i).getHex()
-    const x = Math.abs(point.x)
-    if (ink===0xa16e63 && x<.035 && point.z>.2 && point.y<.15) {
-      // Lift the mouth corners without adding an overlay or changing the palette.
-      point.x *= 1.35
-      point.y += .015 * (x/.0285)**2 - .006
-      point.applyMatrix4(inverse)
-      position.setXYZ(i,point.x,point.y,point.z)
-    } else if (x>.05 && x<.16 && point.y>.19 && point.y<.29 && point.z>.2 &&
-               (ink===0x35323b || ink===0x7d6d51 || ink===0xfff5df)) {
-      point.y = .23 + (point.y-.24)*.11 - .011*((x-.114)/.034)**2
-      if (ink!==0x35323b) point.z -= .055
-      point.applyMatrix4(inverse)
-      blink.setXYZ(i,point.x-position.getX(i),point.y-position.getY(i),point.z-position.getZ(i))
-      eyeCount++
+/** Standalone asset for partner selection. The rest of the game keeps the
+ * original senior, rig, sprites and shared material/animation cache. */
+export async function loadSenior(url: string) {
+  const {scene: root, animations} = await new GLTFLoader().loadAsync(url)
+  const materials = new Set<T.Material>()
+  const skins = new Set<T.Skeleton>()
+  root.traverse(node => {
+    if (node instanceof T.Mesh) {
+      for (const m of [node.material].flat()) materials.add(m)
+      if (node instanceof T.SkinnedMesh) skins.add(node.skeleton)
     }
+  })
+  function release() {
+    root.traverse(node=>{ if (node instanceof T.Mesh) node.geometry.dispose() })
+    skins.forEach(s=>s.dispose())
+    materials.forEach(m=>m.dispose())
+    root.removeFromParent()
   }
-  if (!eyeCount) return
-  position.needsUpdate = true
-  geometry.morphTargetsRelative = true
-  geometry.morphAttributes.position = [blink]
-  mesh.updateMorphTargets()
-  return mesh.morphTargetInfluences
-}
-
-export function equipSenior(model: ProtagonistModel) {
-  const arm = model.root.getObjectByName('forearmR')
-  if (!arm) return
-  const expression = prepareExpression(model.root)
+  const hand = root.getObjectByName('NetGrip')
+  const face = root.getObjectByName('SeniorExpression')
+  const idle = animations.find(clip=>clip.name==='FieldReady')
+  if (!hand || !idle || !(face instanceof T.SkinnedMesh)) {
+    release()
+    throw new Error('Incomplete biology club rig')
+  }
+  const mixer = new T.AnimationMixer(root)
+  mixer.clipAction(idle).play()
+  const expression = face.morphTargetInfluences
+  const blink = face.morphTargetDictionary?.Blink, smile = face.morphTargetDictionary?.Smile
   const net = buildNet()
-  model.root.add(net.root)
+  root.add(net.root)
+  net.root.scale.setScalar(.79)
   return {
+    root,
     pose(t: number, still: boolean) {
       const greet = still ? .55 : Math.sin(Math.PI*Math.min(t/1.55,1))**2
-      const breath = still ? 0 : Math.sin(t*2.1)
-      // Left arm cradles the original rabbit. Keep it level and tip the net forward.
-      model.pose('upper_arm.R',-.18,.18)
-      model.pose('forearm.R',-1.04-.32*greet+breath*.045,.12)
-      model.pose('head',.08*greet,-.045-.045*greet,-.09+.11*greet+.036*breath)
-      if (expression) {
+      mixer.setTime(still ? .35 : t)
+      if (expression && blink!==undefined && smile!==undefined) {
         const distance = Math.abs((t+2.3)%4.15-3.35)
-        expression[0] = still ? 0 : 1-T.MathUtils.smoothstep(distance,.036,.125)
+        expression[blink] = still ? 0 : 1-T.MathUtils.smoothstep(distance,.036,.125)
+        expression[smile] = .27+.68*greet
       }
-      const grip = net.root.position.set(0,.24,-.014)
-      model.root.worldToLocal(arm.localToWorld(grip))
-      net.root.rotation.set(.18+.06*greet, .25, .46-.14*greet+.018*breath)
+      root.worldToLocal(hand.getWorldPosition(net.root.position))
+      net.root.rotation.set(.07+.05*greet,.34,.39-.15*greet+.018*Math.sin(t*1.7))
       net.bag.rotation.x = .08 + (still ? 0 : .095*Math.sin(t*2.1-.62))
     },
-    dispose: net.dispose,
+    dispose() {
+      mixer.stopAllAction()
+      mixer.uncacheRoot(root)
+      net.dispose()
+      release()
+    },
   }
 }
