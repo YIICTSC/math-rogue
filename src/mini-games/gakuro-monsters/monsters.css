@@ -172,7 +172,7 @@
 .gm-water .gm-cta{width:100%}
 
 /* A tall landmark can be tapped on its roof as well as its label. */
-.gm-poi:is([data-landmark="gate"],[data-landmark="lab"],[data-landmark="shop"],[data-landmark="waterCaptain"],[data-landmark="cave"],[data-landmark="mineCaptain"],[data-landmark="cityCaptain"],[data-landmark="circuit"],[data-landmark="captain"])::before{
+.gm-poi:is([data-landmark="gate"],[data-landmark="lab"],[data-landmark="shop"],[data-landmark="waterCaptain"],[data-landmark="cave"],[data-landmark="mineCaptain"],[data-landmark="cityCaptain"],[data-landmark="volcanoCaptain"],[data-landmark="thermal"],[data-landmark="circuit"],[data-landmark="captain"])::before{
  content:"";position:absolute;inset:-88% 0 0;
 }
 
@@ -262,3 +262,27 @@
 }
 .gm-game .gm-hand [data-particle=true]{background:linear-gradient(#fff27e,#e3a73e);color:#25333b}
 .gm-game .gm-chart td{overflow-wrap:normal;white-space:nowrap;font-size:min(3.45vw,16px)}
+
+.gm-hike,.gm-pack{display:grid;align-items:center;gap:11px;text-align:center}
+.gm-trail{width:min(94%,53dvh,466px);aspect-ratio:1.14;position:relative;overflow:hidden;border-radius:20px;justify-self:center;border:3px solid #c9945d}
+.gm-trail svg{position:absolute;inset:0;width:100%;height:100%}
+.gm-game .gm-trail button{position:absolute;transform:translate(-50%,-50%);font-size:clamp(12px,3.3vmin,16px);width:29%;padding:3px 1px;border-radius:10px;line-height:1.2;min-height:44px}
+.gm-game .gm-trail button:disabled{opacity:1;background:#e5ddd1;color:#533f3e;box-shadow:none}
+.gm-game .gm-trail button[aria-current]{background:#12343f;color:#fff7ca;outline:3px solid #8deedd}
+.gm-game .gm-trail small{display:block;font-size:1em}
+.gm-meter{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.gm-meter span{background:#ffc083;color:#343246;padding:6px 1px;border-radius:9px}
+.gm-meter span:nth-child(-n+3){background:#89d4e4}
+.gm-meter span:nth-child(4){background:#fbef98}
+.gm-meter span[aria-current=true]{outline:3px solid white;outline-offset:1px;background:#101c29;color:#fff}
+.gm-checkpoints{display:flex;justify-content:space-evenly;gap:5px}
+.gm-pack p{min-height:2.9em}
+@media(min-aspect-ratio:6/5){
+ .gm-hike{grid-template-columns:1.15fr 1fr}
+ .gm-trail{width:min(100%,calc(114dvh - 110px))}
+ .gm-pack{font-size:clamp(12px,3.6dvh,17px)}
+}
+@media(max-height:610px) and (orientation:portrait){
+ .gm-hike,.gm-pack{gap:7px;font-size:13px}
+ .gm-trail{width:min(96%,52dvh)}
+}

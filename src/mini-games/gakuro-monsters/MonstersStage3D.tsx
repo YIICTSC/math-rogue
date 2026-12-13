@@ -17,12 +17,17 @@ type StageProps = {
   water?: boolean
   mine?: boolean
   city?: boolean
+  volcano?: boolean
   cardEffect?:'burst'|'heal'|'absorb'|'guard'|'normal'
   cardName?: string
-  actualDeltas?: {damage?:number;charge?:number;discharge?:number;generated?:number;chain?:number;counter?:number;retaliation?:number;heal?:number;block?:number;poison?:number;weak?:number;effective?:boolean;damaging?:boolean;ratio?:number}
+  actualDeltas?: {damage?:number;burn?:number;recoil?:number;charge?:number;discharge?:number;generated?:number;chain?:number;counter?:number;retaliation?:number;heal?:number;block?:number;poison?:number;weak?:number;effective?:boolean;damaging?:boolean;ratio?:number}
 }
 
 const silhouettes:Record<string,[string,string]> = {
+  spring:['#ffa7b4','M22 50Q20 24 46 24Q80 21 78 52L93 74L74 68L67 83Q82 88 87 70Q96 90 67 91Q30 99 25 69L7 76Z'],
+  geyser:['#ff7c9a','M21 52Q17 20 49 24Q81 20 79 52L96 77L77 74L72 80Q90 88 90 70Q99 88 71 91Q19 96 24 74L5 78Z'],
+  cinder:['#504a65','M21 54Q16 30 45 27Q67 24 76 46L83 35L92 33L91 67L78 70L83 82L65 78L58 89L36 86L27 78L10 85L18 69L9 63Z'],
+  caldera:['#513340','M18 50L33 24L35 11L65 11L74 33L80 46L88 35L94 34L91 68L78 70L85 88L68 80L57 88L33 85L23 80L8 86L15 69L8 60Z'],
   spark:['#323968','M18 47Q7 23 20 14Q33 8 40 25L58 25Q71 8 79 17L93 9L87 24L95 23L81 51L96 46L87 70L68 80L65 93L54 93L50 83L45 93H33L31 80L13 72L4 46Z'],
   volt:['#504598','M22 46L4 35L11 29L8 18L23 14L36 23L41 9L59 19L55 22Q70 8 78 16L94 6L89 24L98 22L78 51L96 45L88 72L69 80L65 93L54 93L50 83L45 93H33L31 80L13 72L4 46Z'],
   coil:['#73e8c4','M21 75Q5 39 29 33Q45 23 67 34Q93 37 93 64L94 84L19 88Q4 82 21 75Z'],
@@ -119,6 +124,25 @@ function Badge({id}:{id:string}) {
       {[25,66].map(x=><circle key={x} cx={x} cy="15" r="6" stroke="#924f3d" strokeWidth="2" fill="#ffda66"/>)}
       {id==='dynamo'&&<path fill="none" stroke="#ff9558" strokeWidth="4" d="M70 26L64 38M78 29L71 42M84 37L79 46M89 46L85 51"/>}
     </g>}
+    {(id==='spring'||id==='geyser')&&<g>
+      <path fill="#fff6d9" d="M44 27Q26 27 31 15Q41 15 46 21Q45 4 53 4Q60 11 54 21L70 14Q72 24 58 27Z"/>
+      <path fill="#ffae35" d="M45 20Q42 15 53 6Q65 15 55 22Z"/>
+      <ellipse cx="50" cy="54" rx="10" ry="7" fill="#fff4d6"/>
+      <path fill="#d33453" d="M45 51Q44 47 50 49Q57 46 55 51L50 54Z"/>
+      <path stroke="#fffafa" strokeWidth="1.5" d="M32 53L14 52M33 55L18 59M68 53L86 52M67 55L82 59"/>
+      {id==='geyser'&&<g fill="#f5f3ff">{[20,30,40,50,60,70,80].map(x=>
+        <circle key={x} cx={x} cy={64-(x-50)**2*.009} r="7.5"/>)}
+        <path d="M15 52Q23 46 10 42Q1 23 21 31Q15 35 24 38Q34 49 15 58ZM85 52Q77 46 90 42Q99 23 79 31Q85 35 76 38Q66 49 85 58Z"/>
+      </g>}
+    </g>}
+    {(id==='cinder'||id==='caldera')&&<g>
+      <path fill="#ff9637" d="M21 49Q51 58 78 48L68 64L33 64Z"/>
+      <path fill="#fff3ba" d="M25 47Q36 31 50 40Q66 31 75 47Q50 55 25 47Z"/>
+      <circle cx="85" cy="28" r="9" fill="#ffa62c" stroke="#332c43" strokeWidth="3"/>
+      <path fill="#342c47" d="M73 24L81 31L83 25L87 33L95 26L89 41H79Z"/>
+      {[35,50,65].map(x=><circle key={x} cx={x} cy={x===50?33:35} r="3" fill="#ff8a30"/>)}
+      {id==='caldera'&&<path fill="#ff602a" d="M29 28L36 19L34 12L45 16L39 3L50 11L58 4L56 15L68 11L64 19L73 28L63 25L50 19L36 25Z"/>}
+    </g>}
     {[39,61].map(x=><g key={x}><ellipse cx={x} cy="45" rx="4.2" ry="6.4" fill="#2e2644"/><circle cx={x-1} cy="43" r="1.5" fill="white"/></g>)}
     {id==='miner'&&<path fill="#8ceaff" stroke="#283459" strokeWidth="1.6" d="M27 29L47 37L39 37ZM73 29L53 37L61 37Z"/>}
     {id!=='reed'&&id!=='crane'&&<path d="M46 53Q50 58 54 53" fill="none" stroke="#34213c" strokeWidth="2"/>}
@@ -141,6 +165,7 @@ function BattleCue({action,actualDeltas:d,allyName,english,cardName,cardEffect}:
     if(cardName)source.push([(burst?'✦ ':'')+cardName,burst?'#613788':'#173d54'])
     if(d.block||d.counter)source.push([[d.block?'◆ +'+d.block:'',d.counter?'↩ '+d.counter:''].filter(Boolean).join('  '),'#1e578b'])
     if(d.retaliation)source.push([(en?'Counter ':'反撃 ')+'−'+d.retaliation,'#a1373b'])
+    if(d.recoil)source.push([(en?'Recoil ':'反動 ')+'−'+d.recoil,'#9f303c'])
     if(d.heal)source.push(['HP +'+d.heal,'#16704c'])
     const pulse=[d.discharge?(en?'Used ':'放電 ')+d.discharge:d.charge?(en?'⚡':'充電 ')+d.charge+'/3':'',
       d.generated?(en?'Orb +':'粒 +')+d.generated:''].filter(Boolean)
@@ -151,7 +176,7 @@ function BattleCue({action,actualDeltas:d,allyName,english,cardName,cardEffect}:
     else if(d.ratio!==undefined&&d.ratio<1)target.push([en?'Resist':'耐性','#314e77'])
     if(d.damage)target.push(['HP −'+d.damage,'#922e44'])
     else if(d.damaging)target.push(['◆ '+labels[4],'#1e578b'])
-    const status=[d.poison?labels[2]+' '+d.poison:'',d.weak?labels[1]+' '+d.weak:''].filter(Boolean)
+    const status=[d.burn?(en?'Burn +':'火傷 +')+d.burn+(en?'T':'ターン'):'',d.poison?labels[2]+' '+d.poison:'',d.weak?labels[1]+' '+d.weak:''].filter(Boolean)
     if(status.length)target.push([status.join(' · '),'#663977'])
   }
   function chips(rows:[string,string][],left:boolean){
@@ -425,7 +450,8 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
     const powering=electric&&!cast&&energy>0
     const bolts=1+Math.min(2,deltas?.chain??0)
     const released=deltas?.discharge??0
-    const show=(powering||!!origin||capture||switching||braces||attack||retaliate||healing||action==='win')&&p<1
+    const burning=pair&&!!deltas?.burn,backlash=pair&&!!deltas?.recoil
+    const show=(burning||backlash||powering||!!origin||capture||switching||braces||attack||retaliate||healing||action==='win')&&p<1
     sparks.forEach((s,i)=>{
       s.visible=show
       if(!show)return
@@ -445,6 +471,18 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
         s.rotation.z=k+p*3
         s.scale.set(1.43,1.11,.831).multiplyScalar(scale)
         s.material.color.set(i%2?'#fff7cd':'#aa633d')
+      }else if((burning&&(!cast||p>.543&&i<6))||(backlash&&i>=10&&p>.512)){
+        // Stacks arrive on the target. Recoil travels back as short red tracers.
+        const reverse=backlash&&i>=10&&p>.512
+        const side=opponent!==reverse?-1:1
+        const q=cast?Math.max(0,(p-.512)/.488):p
+        const theta=k+q*1.423
+        const base=side===-1?-.622:-.392
+        s.position.set(side*gap+Math.cos(theta)*Math.min(.481,gap*.617),
+          base+q*.456+.226*(i%3),side===-1?.929:.123)
+        s.rotation.z=reverse?theta:.32*Math.cos(theta)
+        s.scale.set(reverse?2.083:.846,reverse?.476:2.148,.612).multiplyScalar(Math.sin(q*Math.PI))
+        s.material.color.set(reverse?'#cd2735':i%2?'#ff7926':'#fff5a0')
       }else if(powering){
         // Opposing charges orbit a cell; let one steady ring settle with no strobe.
         const centre=opponent?gap:-gap
@@ -510,6 +548,13 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
           s.scale.set(2.971,.491,.74)
           s.rotation.z=Math.atan2(goal.y-sourcePoint.y,goal.x-sourcePoint.x)+.146*Math.sin(k)
           s.position.y-=arc*.188
+        }else if(family==='cinder'||family==='caldera'){
+          s.scale.set(.941,1.938,.726)
+          s.position.y+=arc*.221
+          s.rotation.z=k+.429*a
+        }else if(family==='spring'||family==='geyser'){
+          s.scale.setScalar(.75+.49*(i%3))
+          s.position.y+=arc*.148
         }else if(family==='mole'||family==='miner'){
           s.scale.set(2.698,.68,.553)
           s.position.y+=.112*Math.cos(k+a*5.663)
@@ -606,9 +651,10 @@ export default function MonstersStage3D(props:StageProps){
   const engine=useRef<ReturnType<typeof makeStage>|null>(null)
   const controls=useRef({zoom:1,yaw:0})
   const inspect=mode==='dex'
-  const cityView=!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo'].includes(monsterId))
-  const mineView=!cityView&&!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner'].includes(monsterId))
-  const waterView=!cityView&&!mineView&&!inspect&&mode!=='evolution'&&(props.water??['ripple','chime','reed','crane'].includes(monsterId))
+  const volcanoView=!inspect&&mode!=='evolution'&&(props.volcano??['spring','geyser','cinder','caldera'].includes(monsterId))
+  const cityView=!volcanoView&&!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo'].includes(monsterId))
+  const mineView=!volcanoView&&!cityView&&!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner'].includes(monsterId))
+  const waterView=!volcanoView&&!cityView&&!mineView&&!inspect&&mode!=='evolution'&&(props.water??['ripple','chime','reed','crane'].includes(monsterId))
   const initial=action??(mode==='capture'?'capture':mode==='evolution'?'evolve':'idle')
   const current=useRef({motion:initial,card:props.cardName,effect:props.cardEffect,allyId,changes:props.actualDeltas})
   const hasAlly=!!allyId
@@ -649,15 +695,38 @@ export default function MonstersStage3D(props:StageProps){
     controls.current.zoom=Math.max(.65,Math.min(1.75,controls.current.zoom+delta))
     engine.current?.wake()
   }
-  const forestView=!cityView&&!mineView&&!waterView&&!inspect&&mode!=='evolution'&&(props.forest??['glint','lantern','spore','cap'].includes(monsterId))
+  const forestView=!volcanoView&&!cityView&&!mineView&&!waterView&&!inspect&&mode!=='evolution'&&(props.forest??['glint','lantern','spore','cap'].includes(monsterId))
   const bg=mode==='evolution'?'radial-gradient(ellipse at 50% 74%, #fffbca 0%, #b8f6db 28%, #528dbe 64%, #29356c 100%)':
     inspect?'radial-gradient(ellipse at 49% 66%, #fff8d3 0%, #c3e9d0 50%, #78bcbb 100%)':
+    volcanoView?'linear-gradient(#ff967c, #ffda89 38%, #7ec9c7 56%)':
     cityView?'linear-gradient(#48afd0, #fffae7 46%, #437995 56%)':
     mineView?'radial-gradient(circle closest-side at 55% 19%, #fffac8 72%, transparent 75%), linear-gradient(#5eafc7, #fff3ba 38%, #d89271 46%, #dda75b)':
     waterView?'linear-gradient(#7ad7eb,#fff4bb 39%,#9ce5d7 40%,#55c6c7 71%,#3785b6)':
     forestView?'radial-gradient(ellipse at 48% 54%, #fff7b8 0%, #cfe2a5 42%, #68b59c 78%)':
     'linear-gradient(#75cbe8, #fff8c3 48%, #a5db74 50%, #deee8f 70%, #83c476)'
   return <div className={className} data-stage={ready?'3d':'2d'} style={{width:'100%',height:'100%',minHeight:0,position:'relative',overflow:'hidden',isolation:'isolate',background:bg,borderRadius:'inherit'}}>
+    {volcanoView&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
+      <path d="M0 29Q40 12 77 21Q84 10 102 20L132 26ZM352 30Q372 16 388 20Q406 5 432 8Q474 4 500 23L500 31Z" fill="#ffe9c2"/>
+      <path fill="#ba7286" d="M0 27L38 43L93 35L179 68L215 56L282 80L317 39L340 43L390 29L500 54V104H0Z"/>
+      <path fill="#875677" d="M18 89L83 65L147 59L209 14L232 15L253 13L302 53L359 66L413 95H0Z"/>
+      <path fill="#694263" d="M253 14L304 53L369 65L352 73L275 67L237 31Z"/>
+      <path fill="#f57243" d="M163 54L209 14L232 15L253 13L286 48L252 26L245 34L229 18L202 45L199 32Z"/>
+      <path fill="#ffe892" d="M202 20L209 14L233 15L253 13L259 21L236 18L229 24L224 18Z"/>
+      <path fill="#f5d1ce" d="M218 15Q208 10 219 4Q226-2 217-8H291Q274 1 259 3Q241 5 240 15Z"/>
+      <path fill="#4c435e" d="M0 30L51 39L72 64L99 70L143 92H0ZM500 50L477 43L451 61L424 64L388 82L352 91H500Z"/>
+      <path fill="#387478" d="M0 81L143 73L263 88L383 77L500 82V200H0Z"/>
+      <path fill="#78d5c8" d="M0 101Q111 65 241 90Q404 64 500 97V200H0Z"/>
+      <path stroke="#cdf4d9" strokeWidth="3" fill="none" d="M0 97L95 91L73 98L142 96M386 94H468L421 100H500M25 136H103M349 166H463M13 167H134"/>
+      <ellipse cx="253" cy="137" rx="206" ry="49" fill="#347b78" opacity=".7"/>
+      <path d="M33 144L74 125L97 116L155 104L218 102L311 100L373 108L412 118L455 135L436 153L385 171L307 181L199 188L85 169Z" fill="#735069"/>
+      <path d="M42 140L96 114L153 100L217 96L311 94L373 104L412 115L453 130L423 147L359 165L287 171L184 175L88 160Z" fill="#e2a183"/>
+      <path d="M66 139L124 116L194 105L273 103L364 115L420 133L377 147L288 162H189L122 154Z" fill="#ffd399"/>
+      {[0,1].map(i=><g key={i} transform={i?'translate(500 2) scale(-1 1)':''}>
+        <path fill="#614e6c" d="M-2 128L9 114L26 111L47 124L39 132H0ZM0 179L35 165L67 169L88 183L127 191L138 200H0Z"/>
+        <path fill="#f8fff2" opacity=".77" d="M34 118Q15 105 29 88Q42 76 22 54Q47 67 43 83Q35 100 34 118ZM71 172Q48 146 61 135Q71 123 61 111Q84 124 76 140Q63 149 71 172Z"/>
+        <path stroke="#b99a94" strokeWidth="4" d="M9 117L22 115L38 121M18 179L38 171L63 175" fill="none"/>
+      </g>)}
+    </svg>}
     {cityView&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
       <path fill="#fef6c6" d="M0 41Q9 27 22 36Q51 4 78 33Q92 30 103 42Q123 42 133 53H0ZM316 49Q329 36 358 38Q369 21 394 24Q411 4 432 18Q459 8 470 36Q480 33 500 25V56Z"/>
       <path fill="#74abbd" d="M0 86V36H41V52H56V62H98V45H125V57H148V76H170V61H198V52H219V73H239V62H261V71H307V55H329V61H337V51H350V66H389V57H412V63H436V50H465V62H481V38H500V96H0Z"/>
@@ -746,7 +815,7 @@ export default function MonstersStage3D(props:StageProps){
         </g>)}
       <path fill="#ffffc3" opacity=".19" d="M224 0L99 146L172 119L252 0ZM266 0L195 141L230 117L283 0Z"/>
     </svg>}
-    {!cityView&&!mineView&&!waterView&&!forestView&&!inspect&&mode!=='evolution'&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
+    {!volcanoView&&!cityView&&!mineView&&!waterView&&!forestView&&!inspect&&mode!=='evolution'&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
       <path fill="#fff9e6" d="M-20 42Q3 42 11 32Q43 0 65 30Q82 23 105 39L160 44H-20ZM343 22Q382 20 394 15Q420 2 430 20Q445 14 467 29H340Z"/>
       <path fill="#85c7bc" d="M0 58L45 62L103 40L141 49L169 70L208 60L258 92L314 68L337 73L420 38L490 59L512 50V113H0Z"/>
       <path fill="#63ae87" d="M0 93Q35 66 114 77T226 93Q303 78 369 75T500 44V112H0Z"/>

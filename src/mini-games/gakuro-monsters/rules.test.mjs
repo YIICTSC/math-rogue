@@ -239,7 +239,7 @@ test('preview is side-effect-free and HP loss matches resolution including guard
     assert.deepEqual(b,snapshot)
     game.playCard(s,b,0)
     assert.equal(snapshot.foe.hp-b.foe.hp,hit.loss)
-    assert.equal(a.hp,snapshot.allies[0].hp-hit.counter+hit.heal)
+    assert.equal(a.hp,snapshot.allies[0].hp-hit.counter-hit.recoil+hit.heal)
     assert.equal(b.actualDeltas.damage,hit.loss);assert.equal(b.actualDeltas.ratio,hit.ratio)
     if(!n||n===6)assert.equal(hit.ratio,1)
     if(id==='glint'&&foe==='glint'&&n===3){assert.equal(hit.ratio,0);assert.equal(hit.loss,0)}
@@ -370,4 +370,61 @@ test('electric techniques: one disposable card per squad per turn, queued enemy 
  assert.equal(c.actualDeltas.discharge,3)
  assert.equal(c.actualDeltas.chain,1)
  assert.ok(!c.foe.discard.includes(8))
+})
+
+test('Volcano: both field records, valid temperature, return to camp and certificate sequence',()=>{
+ const s=game.start('leaf')
+ for(const id of ['leaf','silk','glint','spore','ripple','reed','mole','geode','spark','coil'])game.observe(s,id,true)
+ s.dew=true;s.gates=true;s.cave=true;s.circuit=true;s.region='city';s.wins=['member','captain','waterMember','waterCaptain','mineMember','mineCaptain','cityMember']
+ assert.deepEqual(game.migrate(structuredClone(s)),s)
+ game.travel(s,'volcano');assert.equal(s.region,'city')
+ s.wins.push('cityCaptain');game.travel(s,'volcano');assert.equal(s.region,'volcano')
+ const cool=['shade','pond','spring','rim','sun','camp'],hot=['sun','rim','wind','pond','shade','camp']
+ const rescue=['shade','pond','wind']
+ assert.equal(rescue.reduce(game.hike,game.newHike()).rescued,true)
+ for(const route of [cool,hot])assert.ok(game.sampled(route.reduce(game.hike,game.newHike())))
+ assert.equal(game.finishHike(s,cool),false)
+ for(const id of ['spring','cinder']){
+  game.observe(s,id,true)
+  const b=game.encounter(s,id);game.castNet(s,b,0);game.settle(s,b)
+  const p=s.roster.at(-1);p.xp=20;p.bond=2;game.evolve(p,s)
+  assert.equal(game.nextForm(id),p.id)
+ }
+ assert.equal(game.finishHike(s,cool),false)
+ ;[s.x,s.y]=game.thermalPoint
+ for(const invalid of [[],['rim'],cool.slice(0,-1),[...rescue,...cool],[...hot,'shade'],new Array(129)])assert.equal(game.finishHike(s,invalid),false)
+ assert.equal(game.canDuel(s,'volcanoMember'),false)
+ assert.equal(game.finishHike(s,cool),true)
+ assert.equal(game.finishHike(s,hot),false)
+ assert.equal(game.canDuel(s,'volcanoCaptain'),false)
+ assert.equal(game.valid({...s,observed:s.observed.slice(0,-1)}),false)
+ for(const [duel,id] of [['volcanoMember','spring'],['volcanoCaptain','caldera'],['volcanoCaptain','caldera']]){
+  assert.ok(game.canDuel(s,duel))
+  const b=game.encounter(s,id,duel);b.outcome='victory';game.settle(s,b)
+ }
+ assert.equal(s.wins.filter(k=>k==='volcanoCaptain').length,1)
+ game.travel(s,'city');assert.equal(s.region,'city')
+ game.travel(s,'volcano');assert.equal(game.migrate(structuredClone(s)).thermal,true)
+})
+test('Burn caps at three, ticks through guard and is curable; recoil never floors a survivor',()=>{
+ const s=game.start('spring'), b=game.encounter(s,'caldera','volcanoCaptain'),a=game.ally(b)
+ a.hand=[3,3,3];b.foe.guard=100
+ for(const delta of [2,1,0]){
+  assert.equal(game.preview(s,b,0).burn,delta)
+  game.playCard(s,b,0);assert.equal(b.actualDeltas.burn,delta)
+ }
+ assert.equal(b.foe.burn,3)
+ const hp=b.foe.hp
+ game.endTurn(s,b);assert.equal(b.foe.burn,2);assert.equal(b.foe.hp,hp-2)
+ assert.equal(a.burn,1)
+ a.hand=[2];game.playCard(s,b,0);assert.equal(a.burn,0)
+ const c=game.start('cinder')
+ for(const [hp,counter,loss] of [[7,0,5],[4,0,3],[4,2,1],[4,4,0]]){
+  const m=game.encounter(c,'basalt'),u=game.ally(m)
+  u.hand=[4];u.hp=hp;m.foe.counter=counter
+  assert.equal(game.preview(c,m,0).recoil,loss)
+  game.playCard(c,m,0)
+  assert.equal(m.actualDeltas.recoil,loss)
+  assert.equal(u.hp,hp-counter-loss)
+ }
 })
