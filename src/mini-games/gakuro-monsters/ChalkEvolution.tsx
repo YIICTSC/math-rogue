@@ -1,34 +1,37 @@
 import {useEffect,useRef,useState} from 'react'
 import {assetUrl} from '../../utils/assetPaths'
 
-type Props={lowPower:boolean;skip:boolean;onReady?:()=>void}
+type Props={lowPower:boolean;skip:boolean;onReady?:()=>void;reel?:number;onLoading?:(pending:boolean)=>void}
 const art=['チョークの精','チョーク・ゴーレム']
 const fill={position:'absolute',inset:0,width:'100%',height:'100%',display:'block'} as const
 const ease=(t:number)=>{const x=Math.min(1,Math.max(0,t));return x*x*(3-2*x)}
 const lengthSec=3.1
 
 /** A one-shot presentation. The roster transaction belongs to the parent, never to this animation. */
-export default function ChalkEvolution({lowPower,skip,onReady}:Props){
+export default function ChalkEvolution({lowPower,skip,onReady,reel=0,onLoading}:Props){
  const canvas=useRef<HTMLCanvasElement>(null)
  const glow=useRef<HTMLDivElement>(null)
  // Re-entering the comparison is distinct from interrupting a load.
  const initialStill=useRef(skip)
+ const previous=useRef(reel)
+ const rewind=useRef<null|(()=>void)>(null)
+ const [attempt,retry]=useState(0)
  const ready=useRef(onReady)
  const done=useRef(false)
  const finish=useRef<null|(()=>void)>(null)
- const [phase,setPhase]=useState<'loading'|'orbit'|'light'|'reveal'|'compare'|'flat'>('loading')
+ const [phase,setPhase]=useState<'loading'|'orbit'|'light'|'reveal'|'compare'|'flat'|'waiting'>('loading')
  useEffect(()=>{ready.current=onReady},[onReady])
  useEffect(()=>{
    const surface=canvas.current
-   let stopped=false,teardown=()=>{},timer:number|undefined
+   let stopped=false,teardown=()=>{},timer:number|undefined,deadline:number|undefined
    function notify(){
      if(!done.current){done.current=true;ready.current?.()}
    }
    function stop(){
      if(stopped)return
      stopped=true
-     finish.current=null
-     window.clearTimeout(timer)
+     finish.current=null;rewind.current=null
+     window.clearTimeout(timer);window.clearTimeout(deadline)
      surface?.removeEventListener('webglcontextlost',fallback)
      teardown()
    }
@@ -36,13 +39,23 @@ export default function ChalkEvolution({lowPower,skip,onReady}:Props){
      if(stopped)return
      stop()
      if(glow.current)glow.current.style.opacity='0'
-     setPhase('flat');notify()
+     setPhase('flat');onLoading?.(false);notify()
    }
    if(lowPower||!surface||typeof ResizeObserver==='undefined'){fallback();return}
    setPhase('loading')
-   finish.current=fallback
+   // A slow network is not a failed model. Make the same controls available
+   // as in lightweight mode, then promote to the final pose, not a late cut-in.
+   function compareWhileLoading(){
+     if(stopped)return
+     window.clearTimeout(timer)
+     setPhase('waiting');notify()
+   }
+   deadline=window.setTimeout(fallback,60000)
+   onLoading?.(true)
+   finish.current=compareWhileLoading
    surface.addEventListener('webglcontextlost',fallback)
-   timer=window.setTimeout(fallback,7500)
+   if(initialStill.current)compareWhileLoading()
+   else timer=window.setTimeout(compareWhileLoading,3000)
    async function mount(node:HTMLCanvasElement){
      const [T,{chalkActor}]=await Promise.all([import('three'),import('./chalkActor')])
      if(stopped)return
@@ -54,8 +67,12 @@ export default function ChalkEvolution({lowPower,skip,onReady}:Props){
      let loaded=0
      function modelLoaded(){
        if(!stopped&&++loaded===2){
-         window.clearTimeout(timer)
+         window.clearTimeout(timer);window.clearTimeout(deadline)
          finish.current=compare
+         rewind.current=()=>{
+           end=false;start=-1;last=-1;phaseShown=''
+           wake()
+         }
          resize()
        }
      }
@@ -148,7 +165,7 @@ export default function ChalkEvolution({lowPower,skip,onReady}:Props){
        finally{saved.forEach((mat,mesh)=>{mesh.material=mat})}
        if(error){fallback();return}
        const phaseNow=end?'compare':shade?'light':show?'reveal':'orbit'
-       if(phaseNow!==phaseShown){phaseShown=phaseNow;setPhase(phaseNow)}
+       if(phaseNow!==phaseShown){if(!phaseShown)onLoading?.(false);phaseShown=phaseNow;setPhase(phaseNow)}
        if(end)notify()
        else wake()
      }
@@ -181,9 +198,18 @@ export default function ChalkEvolution({lowPower,skip,onReady}:Props){
    }
    void mount(surface).catch(fallback)
    return stop
- },[lowPower])
+ },[lowPower,attempt,onLoading])
+ // Keep a single renderer and both loaded rigs while this comparison is open.
+ // A true error gets a fresh mount on explicit retry; leaving frees everything.
+ useEffect(()=>{
+   if(previous.current===reel)return
+   previous.current=reel
+   initialStill.current=false;done.current=false
+   if(rewind.current)rewind.current()
+   else retry(n=>n+1)
+ },[reel])
  useEffect(()=>{if(skip&&!initialStill.current)finish.current?.()},[skip,lowPower])
- const lite=lowPower||phase==='flat'
+ const lite=lowPower||phase==='flat'||phase==='waiting'
  const rendered=!lite&&phase!=='loading'
  return <div aria-hidden data-stage={rendered?'3d':'2d'} data-evolution={phase}
    style={{position:'relative',width:'100%',height:'100%',borderRadius:'inherit',overflow:'hidden',pointerEvents:'none',
@@ -206,7 +232,7 @@ export default function ChalkEvolution({lowPower,skip,onReady}:Props){
          style={{display:'block',width:'100%',height:'100%',objectFit:'contain',transform:i?'scale(1.18) translateY(-6.25%)':'scale(1.74) translateY(-3.125%)'}}/>
      </div>)}
    </div>}
-   {!lowPower&&<canvas aria-hidden ref={canvas} style={{...fill,opacity:rendered?1:0}}/>}
+   {!lowPower&&<canvas key={attempt} aria-hidden ref={canvas} style={{...fill,opacity:rendered?1:0}}/>}
    {(lite||phase==='compare')&&<svg viewBox="0 0 32 32" style={{position:'absolute',left:'46%',top:'42%',height:'16%',width:'8%'}}>
      <path d="M3 16H26M17 6L27 16L17 26" stroke="#ffe997" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
    </svg>}

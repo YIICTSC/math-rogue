@@ -55,7 +55,7 @@ function Castle({demo,t,low,english,close}:{demo:Demo;t:Tr;low:boolean;english:b
 export default function ChalkStory({s,t,low,english,leave,confirm,duel}:Props){
  const [demo,trial]=useState<Demo>()
  const [reel,replay]=useState(0),[skip,finish]=useState(false)
- const [done,ready]=useState(false)
+ const [done,ready]=useState(false),[loading,load]=useState(true)
  const [reduced]=useState(()=>low||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
  const [first]=useState(!s.caught.includes('golem'))
  const member=s.roster[bio.chalkIndex(s)]
@@ -69,7 +69,7 @@ export default function ChalkStory({s,t,low,english,leave,confirm,duel}:Props){
  return <section className="gm-chalk-panes" data-chalk-phase={!evolved?'ask':complete?'compare':'playing'}>
   <div>
    <div className="gm-view">
-    {evolved?<ChalkEvolution key={reel} lowPower={low} skip={immediate} onReady={()=>ready(true)}/>:
+    {evolved?<ChalkEvolution reel={reel} onLoading={load} lowPower={low} skip={immediate} onReady={()=>ready(true)}/>:
      <Stage english={english} lowPower={low} name={bio.name('chalk')} monsterId="chalk" mode="partner" classroom/>}
    </div>
    <div className="gm-chalk-labels"><span>{bio.name('chalk')}<br/>{t('光 · HP ','Light · HP ')+before}</span>
@@ -85,7 +85,7 @@ export default function ChalkStory({s,t,low,english,leave,confirm,duel}:Props){
     {!complete?<button onClick={()=>finish(true)}>{t('スキップ','Skip')}</button>:
       <button className="gm-cta" onClick={()=>trial(bio.chalkDemo(s))}>{t('石灰の城を試す','Try Chalk Castle')}</button>}
     <div className="gm-actions">
-     {complete&&!reduced&&<button onClick={()=>{ready(false);finish(false);replay(n=>n+1)}}>{t('再生','Replay')}</button>}
+     {complete&&!reduced&&<button disabled={loading} onClick={()=>{ready(false);finish(false);replay(n=>n+1)}}>{loading?t('3Dを準備中…','Preparing 3D…'):t('再生','Replay')}</button>}
      {duel&&<button onClick={duel}>{t('絵を守る','Guard the drawing')}</button>}
     </div>
    </>}
