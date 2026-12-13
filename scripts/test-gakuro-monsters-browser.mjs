@@ -221,12 +221,18 @@ async function visit(width,height,requestDebug,lite=false) {
     async function duel(label,goal){
       await click(btn(label))
       await next('school')
+      if(goal.startsWith('mine')){
+        await click(btn('先頭のデッキ編集'));await next('deck');
+        await click(btn('属性'));await click(btn('このデッキを使う'));await next('school');
+      }
       await click(btn('交流戦を始める'));await next('battle')
       assert.equal(await btn('捕獲不可').isEnabled(),false)
       for(let i=0;i<62;i++){
         if(await screen('result').count())break
         const available=page.locator('.gm-hand button:enabled')
-        if(await available.count())await click(available.first());else await click(btn('ターン終了'))
+        const hits=page.locator('.gm-hand button:enabled:not([data-loss="0"])');
+        if(await hits.count())await click(hits.first());
+        else if(await available.count())await click(available.first());else await click(btn('ターン終了'))
       }
       await next('result')
       assert.ok((await record()).wins.includes(goal))
@@ -301,6 +307,51 @@ async function visit(width,height,requestDebug,lite=false) {
     await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
     await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),certified);
+    await click(btn('地図'));await click(btn('岩峰工科学園へ'));await next('field');
+    assert.equal((await record()).region,'mine');
+    await page.waitForTimeout(350);
+    await snap('mine');
+    await click(btn('岩峰部長'));await next('school');
+    assert.equal(await btn('交流戦を始める').isEnabled(),false);
+    await click(btn('‹ 戻る'));
+    await click(btn('洞窟'));await next('cave');
+    assert.equal(await btn('洞窟を探索').isEnabled(),false);
+    await click(btn('‹ 戻る'));
+    for(const [species,choice] of [['イシツブ','少し離れて光を追う'],['ホリヒゲ','足を止めて地面を見る']]) {
+      await click(btn(species));await next('observe');
+      await click(btn(choice));await page.locator('[data-stage="3d"] canvas').waitFor();
+      await page.waitForTimeout(400);await snap(species);
+      await click(btn('フィールドへ'));
+    }
+    await click(btn('洞窟'));await next('cave');
+    await page.locator('.gm-mine img').evaluate(i=>i.decode());
+    await click(btn('洞窟を探索'));
+    assert(!((await record()).cave));
+    const push=dir=>click(page.locator('.gm-cave-pad button[data-step="'+dir+'"]'));
+    await push('L');
+    assert.equal(await btn('１手戻す').isEnabled(),false);
+    await push('R');await click(btn('１手戻す'));
+    assert.equal(await btn('１手戻す').isEnabled(),false);
+    for (const step of 'RUUDRDRUUUL') {
+      await click(page.locator('.gm-cave-pad button[data-step="'+step+'"]'));
+    }
+    await snap('bridge');
+    await push('U');
+    assert.equal((await record()).cave,true);
+    await snap('cave');
+    await click(btn('‹ 戻る'));
+    await duel('岩峰部員','mineMember');
+    await duel('岩峰部長','mineCaptain');
+    const third=await record();
+    assert(third.wins.includes('mineCaptain'));
+    assert(third.observed.includes('geode')&&third.observed.includes('mole'));
+    await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    assert.deepEqual(await record(),third);
+    await click(btn('地図'));
+    await click(btn('水鏡学園へ戻る'));
+    assert.equal((await record()).region,'water');
+    console.log('PASS mine survey → cave → certificate → save/reopen → water');
     await click(btn('森へ'));
     await btn('学園へ').waitFor();
     assert.equal((await record()).region,'forest');

@@ -15,18 +15,27 @@ const notes:Record<Wild,Study>={
  spore:{cue:'落ち葉が鳴るたびに、脚を引っこめる。',choices:['落ち葉を踏んで近づく','足を止めて見守る'],safe:1,finding:'足元が静まると、小さな爪で葉をどけ、横歩きを始めた。'},
  ripple:{cue:'二本のひもが、水の中でゆれている。',choices:['岸で波の数をかぞえる','手で水をかきまぜる'],safe:0,finding:'流れのゆるい所でだけ、水の輪に合わせてかさが鳴った。'},
  reed:{cue:'白いしぶきのそばで、羽が笛のように鳴る。',choices:['大声で鳴きまねをする','草のかげで耳をすます'],safe:1,finding:'流れのはやい所で、長いあしをふんばってえさを待っていた。'},
+ geode:{cue:'石のしま模様の間で、つぶが光る。',choices:['少し離れて光を追う','石をたたいてみる'],safe:0,finding:'かべのしま模様をたどると、こはく色に光る浅い穴があった！'},
+ mole:{cue:'青いつめで土をかき、時々、鼻を動かす。',choices:['すぐ後ろを歩く','足を止めて地面を見る'],safe:1,finding:'土に残った三本のつめあとの下に、もう一つの穴を見つけた！'},
 }
 export function observationNote(s:Save,id:bio.Id){
  const species=s.observed.find(k=>k===id)
  return species?notes[species].finding:null
 }
 export function quest(s:Save,t:Tr){
+ if(s.region==='mine'){
+  if(!bio.mineNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('geode')?'mole':'geode')
+  if(!s.cave)return t('洞窟で岩を動かす','Move the rocks')
+  if(!s.wins.includes('mineMember'))return t('岩峰部員と対戦','Meet the member')
+  if(!s.wins.includes('mineCaptain'))return t('岩峰部長に挑戦','Face the captain')
+  return t('岩峰の研究認定証 ✓','Iwamine certified ✓')
+ }
  if(s.region==='water'){
   if(!bio.waterNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('ripple')?'reed':'ripple')
   if(!s.gates)return t('水門で水を流す','Set the gates')
   if(!s.wins.includes('waterMember'))return t('水鏡部員と対戦','Meet the member')
   if(!s.wins.includes('waterCaptain'))return t('水鏡部長に挑戦','Face the captain')
-  return t('水鏡の研究認定証 ✓','Mikagami certified ✓')
+  return t('地図から岩峰工科学園へ','Map → Iwamine')
  }
  if(s.region==='forest'&&bio.waterOpen(s))return t('地図から水鏡学園へ','Map → Mikagami')
  if(s.region==='forest')return t('森の観察','Forest notes')+' '+Number(s.observed.includes('glint')&&s.observed.includes('spore')?2:s.observed.includes('glint')||s.observed.includes('spore'))+'/2'
@@ -47,7 +56,7 @@ export function Observer({s,id,t,low,onAction,onWatch,onClose}:{
  <header className="gm-strip"><button onClick={onClose}>{t('‹ 戻る','‹ Back')}</button><strong>{t('観察','Observe')} · {bio.name(id)}</strong>
  <span>{alert?t('警戒中','Alert'):s.observed.includes(id)?t('記録済み','Recorded'):t('未調査','New')}</span></header>
  <div className="gm-pair">
- <div className="gm-view"><Stage monsterId={id} name={bio.name(id)} mode="partner" action={success?'win':alert?'hit':'idle'} forest={s.region==='forest'} water={s.region==='water'} lowPower={low} english={t('','en')==='en'}/></div>
+ <div className="gm-view"><Stage monsterId={id} name={bio.name(id)} mode="partner" action={success?'win':alert?'hit':'idle'} forest={s.region==='forest'} water={s.region==='water'} mine={s.region==='mine'} lowPower={low} english={t('','en')==='en'}/></div>
  <div className="gm-copy" aria-live="polite">{success?<><small>{t('研究ノートに記録 ✓','Recorded ✓')}</small><h2>{finding}</h2></>:<>
  {alert&&<p>{t('びっくりしたみたい。落ち着ける方法を試そう。','Startled! Approach quietly.')}</p>}<h2>{cue}</h2></>}</div></div>
  {!success&&<div className="gm-actions">{choices.map((choice,i)=><button key={choice} onClick={()=>{onWatch(i===safe);show(i===safe)}}>{choice}</button>)}</div>}

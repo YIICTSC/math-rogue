@@ -15,12 +15,17 @@ type StageProps = {
   english?: boolean
   forest?: boolean
   water?: boolean
+  mine?: boolean
   cardEffect?:'burst'|'heal'|'absorb'|'guard'|'normal'
   cardName?: string
-  actualDeltas?: {damage?:number;heal?:number;block?:number;poison?:number;weak?:number;effective?:boolean;damaging?:boolean;ratio?:number}
+  actualDeltas?: {damage?:number;counter?:number;retaliation?:number;heal?:number;block?:number;poison?:number;weak?:number;effective?:boolean;damaging?:boolean;ratio?:number}
 }
 
 const silhouettes:Record<string,[string,string]> = {
+  geode:['#7673a0','M21 33L42 18L64 17L82 36L88 60L79 74L73 90L56 90L49 80L43 91L25 89L21 77L8 68L16 45Z'],
+  basalt:['#575378','M31 22L67 20L74 38L92 45L95 72L84 79L73 69L77 93L56 93L51 80L44 93L24 92L27 70L17 80L4 74L9 47L27 38Z'],
+  mole:['#a85943','M18 68Q10 32 25 32Q18 16 33 21L42 17L46 8L52 17L59 12L63 19Q84 13 78 33Q92 46 79 72L69 90H54L49 83L43 91H24Z'],
+  miner:['#774343','M18 73L12 61L18 42Q8 18 27 22L38 19L45 5L51 17L63 12L67 19Q96 9 77 41L89 66L74 83L74 91H56L52 81L43 93H26Z'],
   ripple:['#7abcff','M15 49Q16 17 50 13Q84 17 85 49L90 62Q83 69 76 65Q71 71 64 65Q57 72 50 65Q43 72 36 65Q29 71 24 65Q17 69 10 62Z'],
   chime:['#a384ef','M9 60L18 42L6 24L26 32L22 9L40 23L50 13L60 23L78 9L74 32L94 24L82 42L91 60Q83 69 76 65Q71 71 64 65Q57 72 50 65Q43 72 36 65Q29 71 24 65Q17 69 9 60Z'],
   reed:['#5fc785','M33 57Q12 42 25 29L34 24L55 22L72 26Q90 41 67 57Q85 65 81 79L69 73Q53 90 31 73L19 79Q15 65 33 57Z'],
@@ -74,7 +79,24 @@ function Badge({id}:{id:string}) {
       {[31,50,69].map((x,i)=><circle key={x} fill="#ffefad" cx={x} cy={i===1?17:29} r={4} stroke="none"/>)}
       {[0,1].map(v=><path key={v} transform={v?'translate(100 0) scale(-1 1)':''} fill="#ff795a" d="M11 41L18 52L25 44Q34 62 18 67Q2 66 11 41Z"/>)}
     </g>}
+    {(id==='geode'||id==='basalt')&&<g>
+      <path d="M23 34L50 25L76 33L76 49L60 57L35 58L23 49Z" fill="#ffe4a7"/>
+      <path d="M28 36L51 32L72 35L66 29L49 26L29 30Z" fill="#df893e"/>
+      <path d="M28 29L23 13L37 15L43 23L45 11L54 3L62 14L61 22L73 12L77 23L68 33L47 30Z" fill="#ff9227" stroke="#6e4029" strokeWidth="2.5"/>
+      <path d="M45 11L54 3L62 14L53 16ZM27 17L34 20L34 28ZM51 17L47 28L52 30Z" fill="#fff992"/>
+      {id==='basalt'&&<path d="M7 63L15 34L26 54L16 69ZM93 63L85 34L74 54L84 69ZM48 82L40 66L50 58L60 66Z" stroke="#d86c34" strokeWidth="3" fill="#ffbd42"/>}
+    </g>}
+    {(id==='mole'||id==='miner')&&<g>
+      <ellipse cx="50" cy="56" rx="14" ry="8" fill="#ffe6bd"/>
+      <path fill="#ff8097" d="M42 48L47 49L49 46L52 49L57 47L56 51L59 54L52 54L49 57L47 53L41 54L45 51Z"/>
+      {[0,1].map(v=><g key={v} transform={v?'translate(100 0) scale(-1 1)':''}>
+        <path d="M41 53L17 52M40 55L21 58" stroke="#fff7cf" strokeWidth="2"/>
+        <path d={id==='mole'?'M10 70L16 61L30 64L35 72L29 84L26 73L20 86L18 73L9 79Z':'M6 70L12 53L33 67L28 81L4 91Z'} fill="#278ce1" stroke="#26374b" strokeWidth="3" strokeLinejoin="round"/>
+        {id==='miner'&&<path d="M10 64L28 79M7 72L19 83" stroke="#aaffff" strokeWidth="4"/>}
+      </g>)}
+    </g>}
     {[39,61].map(x=><g key={x}><ellipse cx={x} cy="45" rx="4.2" ry="6.4" fill="#2e2644"/><circle cx={x-1} cy="43" r="1.5" fill="white"/></g>)}
+    {id==='miner'&&<path fill="#8ceaff" stroke="#283459" strokeWidth="1.6" d="M27 29L47 37L39 37ZM73 29L53 37L61 37Z"/>}
     {id!=='reed'&&id!=='crane'&&<path d="M46 53Q50 58 54 53" fill="none" stroke="#34213c" strokeWidth="2"/>}
   </svg>
 }
@@ -93,7 +115,8 @@ function BattleCue({action,actualDeltas:d,allyName,english,cardName,cardEffect}:
   else if(d) {
     const burst=cardEffect==='burst'||action==='special'
     if(cardName)source.push([(burst?'✦ ':'')+cardName,burst?'#613788':'#173d54'])
-    if(d.block)source.push(['◆ +'+d.block,'#1e578b'])
+    if(d.block||d.counter)source.push([[d.block?'◆ +'+d.block:'',d.counter?'↩ '+d.counter:''].filter(Boolean).join('  '),'#1e578b'])
+    if(d.retaliation)source.push([(en?'Counter ':'反撃 ')+'−'+d.retaliation,'#a1373b'])
     if(d.heal)source.push(['HP +'+d.heal,'#16704c'])
     if(d.effective)target.push([labels[3],'#a04513'])
     else if(d.ratio===0)target.push([en?'No effect':'無効','#4f5366'])
@@ -178,6 +201,22 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
   const barrier=new T.Mesh(new T.IcosahedronGeometry(.69,1),
     new T.MeshBasicMaterial({color:'#82fff6',transparent:true,opacity:.34,wireframe:true}))
   scene.add(barrier)
+  // Three buttresses grow from the quarry floor. Shared shape and materials.
+  const walls=new T.Group()
+  if(props.mine){
+    const wall=new T.CylinderGeometry(.059,.127,.653,6)
+    const vein=new T.CylinderGeometry(.127,.138,.096,6)
+    const rock=new T.MeshStandardMaterial({color:'#69536c',flatShading:true})
+    const crystal=new T.MeshStandardMaterial({color:'#ffe692',emissive:'#a7451b'})
+    for(const i of [-1,0,1]){
+      const beam=new T.Group()
+      const stone=new T.Mesh(wall,rock), seam=new T.Mesh(vein,crystal)
+      beam.position.set(-.091*Math.abs(i),0,i*.253)
+      stone.position.y=.323;seam.position.y=.346
+      beam.add(stone,seam);walls.add(beam)
+    }
+    scene.add(walls)
+  }
   function release(node:Three.Object3D){
     const mats=new Set<Three.Material>()
     node.traverse(obj=>{
@@ -234,7 +273,7 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       const base=pair?(left?-.711:-.455):-.769
       const distance=gap*(1-.25*(active?strike:0)+.095*(hurt?rebound:0))
       const size=(m.mature?1:.88)*(pair?(left?1.31:monsterId==='chime'?1.048:1.17):(m===foe&&['wing','glint','lantern','ripple','chime'].includes(monsterId)?1.336:1.548))
-      const factor=Math.min(size/Math.max(m.size.y,1.35), (pair?Math.min(ratio*.86,1.53):ratio*1.66)/Math.max(m.size.x,m.size.z))
+      const factor=Math.min(size/Math.max(m.size.y,1.35), (pair?Math.min(ratio*.86,1.53):ratio*1.66)/(pair?Math.max(m.size.x,m.size.z):m.spinWidth))
       m.parent.position.set(-face*distance,base,left?.42:pair?-.472:0)
       m.parent.rotation.y=(pair?face*(left?1.164:.769):-.359)+controls.current.yaw
       m.parent.scale.setScalar(factor*(pair?1:controls.current.zoom))
@@ -333,14 +372,26 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       }
     }
     barrier.visible=(blocked||((action==='guard'||defended)&&(!deltas||!!deltas.block)))&&p<1
+    const coverLeft=blocked?opponent:!opponent
+    const braces=!!(props.mine&&pair&&p<1&&(blocked||deltas?.block))
+    walls.visible=braces
+    if(braces){
+      const facing=coverLeft?1:-1
+      walls.position.set(facing*(-gap+Math.min(.64,gap*.731)),coverLeft?-.714:-.451,coverLeft?.552:-.336)
+      walls.rotation.y=coverLeft?-.536:Math.PI-.536
+      walls.children.forEach((beam,i)=>{
+        const h=Math.max(0,Math.min(1,(p-.081*i)*3.69,(1-p)*6.24))
+        beam.scale.y=(i===1?1.307:.972)*(1-(1-h)**2)
+        beam.rotation.z=-.097-.073*Math.sin(Math.PI*p)
+      })
+    }
     if(barrier.visible){
-      const coverLeft=blocked?opponent:!opponent
       barrier.position.set(coverLeft?-gap:gap,.019,coverLeft?.466:-.446)
       barrier.rotation.y=t
       barrier.material.color.set(blocked?'#96f4ff':healing?'#c9ff95':source.color)
-      barrier.material.opacity=(healing?.187:.56)*Math.sin(p*Math.PI)
+      barrier.material.opacity=(braces?.185:healing?.187:.56)*Math.sin(p*Math.PI)
     }
-    const show=(!!origin||capture||switching||attack||retaliate||healing||action==='win')&&p<1
+    const show=(!!origin||capture||switching||braces||attack||retaliate||healing||action==='win')&&p<1
     sparks.forEach((s,i)=>{
       s.visible=show
       if(!show)return
@@ -353,6 +404,13 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
         s.rotation.z=theta
         s.scale.set(.78,1.71,.63).multiplyScalar(scale)
         s.material.color.set(i%2?'#fffabc':source.color)
+      }else if(braces&&(!cast||i<5)){
+        const x=walls.position.x+(i%3-1)*.083+Math.cos(k)*(.035+p*.241)
+        const y=walls.position.y+.057+Math.sin(p*Math.PI)*(.161+(i%5)*.062)
+        s.position.set(x,y,walls.position.z+.093+.169*Math.sin(k))
+        s.rotation.z=k+p*3
+        s.scale.set(1.43,1.11,.831).multiplyScalar(scale)
+        s.material.color.set(i%2?'#fff7cd':'#aa633d')
       }else if(cast){
         const a=Math.min(1,Math.max(0,(p-.128-i*.014)/.411))
         const restore=healing&&p>.611
@@ -390,6 +448,14 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
           s.scale.set(2.971,.491,.74)
           s.rotation.z=Math.atan2(goal.y-sourcePoint.y,goal.x-sourcePoint.x)+.146*Math.sin(k)
           s.position.y-=arc*.188
+        }else if(family==='mole'||family==='miner'){
+          s.scale.set(2.698,.68,.553)
+          s.position.y+=.112*Math.cos(k+a*5.663)
+          s.rotation.z=Math.atan2(goal.y-sourcePoint.y,goal.x-sourcePoint.x)+.381*Math.sin(k)
+        }else if(family==='basalt'||family==='geode'){
+          s.scale.set(1.362,2.126,.894)
+          s.rotation.z=k+Math.PI*p
+          s.position.y+=.223*arc
         }else if(fire){
           s.scale.set(2.81,1.029,.86)
           s.rotation.z=.317*Math.sin(k)
@@ -478,7 +544,8 @@ export default function MonstersStage3D(props:StageProps){
   const engine=useRef<ReturnType<typeof makeStage>|null>(null)
   const controls=useRef({zoom:1,yaw:0})
   const inspect=mode==='dex'
-  const waterView=!inspect&&mode!=='evolution'&&(props.water??['ripple','chime','reed','crane'].includes(monsterId))
+  const mineView=!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner'].includes(monsterId))
+  const waterView=!mineView&&!inspect&&mode!=='evolution'&&(props.water??['ripple','chime','reed','crane'].includes(monsterId))
   const initial=action??(mode==='capture'?'capture':mode==='evolution'?'evolve':'idle')
   const current=useRef({motion:initial,card:props.cardName,effect:props.cardEffect,allyId,changes:props.actualDeltas})
   const hasAlly=!!allyId
@@ -500,13 +567,13 @@ export default function MonstersStage3D(props:StageProps){
     void Promise.all([import('three'), import('./monsterModels')]).then(([T,models])=>{
       if(!active)return
       target.appendChild(canvas)
-      const stage=makeStage(T,models,canvas,{monsterId,name,allyId:current.current.allyId,mode,water:waterView},controls,fail)
+      const stage=makeStage(T,models,canvas,{monsterId,name,allyId:current.current.allyId,mode,water:waterView,mine:mineView},controls,fail)
       engine.current=stage
       stage.play(current.current.motion,current.current.card,current.current.effect,current.current.changes)
       setReady(true)
     }).catch(fail)
     return stop
-  },[monsterId,hasAlly,mode,lowPower,waterView])
+  },[monsterId,hasAlly,mode,lowPower,waterView,mineView])
   useEffect(()=>{
     current.current={motion:initial,card:props.cardName,effect:props.cardEffect,allyId,changes:props.actualDeltas}
     engine.current?.selectAlly(allyId)
@@ -519,13 +586,38 @@ export default function MonstersStage3D(props:StageProps){
     controls.current.zoom=Math.max(.65,Math.min(1.75,controls.current.zoom+delta))
     engine.current?.wake()
   }
-  const forestView=!waterView&&!inspect&&mode!=='evolution'&&(props.forest??['glint','lantern','spore','cap'].includes(monsterId))
+  const forestView=!mineView&&!waterView&&!inspect&&mode!=='evolution'&&(props.forest??['glint','lantern','spore','cap'].includes(monsterId))
   const bg=mode==='evolution'?'radial-gradient(ellipse at 50% 74%, #fffbca 0%, #b8f6db 28%, #528dbe 64%, #29356c 100%)':
     inspect?'radial-gradient(ellipse at 49% 66%, #fff8d3 0%, #c3e9d0 50%, #78bcbb 100%)':
+    mineView?'radial-gradient(circle closest-side at 55% 19%, #fffac8 72%, transparent 75%), linear-gradient(#5eafc7, #fff3ba 38%, #d89271 46%, #dda75b)':
     waterView?'linear-gradient(#7ad7eb,#fff4bb 39%,#9ce5d7 40%,#55c6c7 71%,#3785b6)':
     forestView?'radial-gradient(ellipse at 48% 54%, #fff7b8 0%, #cfe2a5 42%, #68b59c 78%)':
     'linear-gradient(#75cbe8, #fff8c3 48%, #a5db74 50%, #deee8f 70%, #83c476)'
   return <div className={className} data-stage={ready?'3d':'2d'} style={{width:'100%',height:'100%',minHeight:0,position:'relative',overflow:'hidden',isolation:'isolate',background:bg,borderRadius:'inherit'}}>
+    {mineView&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
+      <path d="M95 27Q100 21 114 22Q126 4 136 16Q143 9 155 23Q169 22 177 27ZM327 14Q338 7 355 11L381 14Z" fill="#fff4d5"/>
+      <path fill="#b68e91" d="M0 0H63L94 41H150L159 53H179L188 72L225 57L295 65L337 43H378L387 25L445 19L451 0H500V112H0Z"/>
+      <path fill="#d2a28c" d="M66 60H147L163 69L212 75L271 64H321L327 57H375L419 36H500V123H0Z"/>
+      <path fill="#785a69" d="M0 10H51L61 35H91L101 53H127L137 75H163L170 99L0 126ZM500 0H467L450 33L419 36L414 54L379 59L373 74L348 77L343 98L500 119Z"/>
+      <path fill="#bd6c50" d="M0 16L52 21L58 41L92 40L97 57L125 58L139 76H0ZM500 22L459 29L455 39L422 44L410 61L386 62L387 70L500 61Z"/>
+      <path fill="#fdb863" d="M0 25L52 28L57 33L0 32ZM0 48L93 46L95 50L0 53ZM41 65L125 61L132 68ZM187 99L301 92L406 85L500 71V80ZM500 30L460 35L500 38Z"/>
+      <g stroke="#594c60" fill="none" strokeWidth="2.3">
+        <path d="M367 57L376 10H390L399 54M367 53L392 23H374L398 52M375 13H391M373 17H393"/>
+        <path strokeWidth="1.4" d="M382 12L312 50M389 12L318 50"/>
+        <circle cx="383" cy="10" r="6" fill="#d18857"/>
+      </g>
+      <path fill="#ffce79" d="M0 98L122 91L201 95L327 90L448 95L500 89V200H0Z"/>
+      <path fill="#d28858" d="M0 96L72 99L99 108L162 112L126 122L6 132ZM500 99L392 105L384 112L422 122L500 125ZM0 149L66 153L107 164L158 190L0 200ZM500 140L360 162L322 183L420 200L500 195Z"/>
+      <path fill="#ffe5a0" d="M74 135L174 109L282 99L398 117L417 147L321 171L230 181L109 165Z"/>
+      <path fill="#a96a50" d="M0 178L33 171L68 183L156 197L269 188L426 184L500 173V200H0Z"/>
+      <path fill="#f4b764" d="M29 184L88 182L139 190L105 193ZM299 197L413 179L436 186L344 199Z"/>
+      {[6,54,82,419,453,479].map((x,i)=><g key={x} transform={'translate('+x+' '+(120+37*(i%2))+') scale('+(i%3===2?.57:1)+')'}>
+        <path fill="#614452" d="M-19 0L-18-12L-5-7L-4-23L4-31L9-20L10-8L21-10L17 2Z"/>
+        <path fill="#fff0a5" d="M-3-22L4-29L8-19L1-10Z"/>
+        <path fill="#f9923f" d="M-3-22L2-19L4-3L-4-5ZM-14-10L-7-6L-5-2L-11-3Z"/>
+      </g>)}
+      {[38,74,120,185,291,367,425,466].map((x,i)=><path key={x} d={'M'+x+' '+(141+(i*17)%53)+'l4-4 6 3 2 3h-12z'} fill="#9c5e58"/>)}
+    </svg>}
     {waterView&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
       <ellipse cx="286" cy="52" rx="29" ry="29" fill="#fffcc9"/>
       <path fill="#fffdea" d="M3 34Q17 24 50 30Q70 3 94 27Q120 22 127 34ZM337 26Q356 13 383 22Q405 7 428 25Z" opacity=".87"/>
@@ -564,7 +656,7 @@ export default function MonstersStage3D(props:StageProps){
         </g>)}
       <path fill="#ffffc3" opacity=".19" d="M224 0L99 146L172 119L252 0ZM266 0L195 141L230 117L283 0Z"/>
     </svg>}
-    {!waterView&&!forestView&&!inspect&&mode!=='evolution'&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
+    {!mineView&&!waterView&&!forestView&&!inspect&&mode!=='evolution'&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
       <path fill="#fff9e6" d="M-20 42Q3 42 11 32Q43 0 65 30Q82 23 105 39L160 44H-20ZM343 22Q382 20 394 15Q420 2 430 20Q445 14 467 29H340Z"/>
       <path fill="#85c7bc" d="M0 58L45 62L103 40L141 49L169 70L208 60L258 92L314 68L337 73L420 38L490 59L512 50V113H0Z"/>
       <path fill="#63ae87" d="M0 93Q35 66 114 77T226 93Q303 78 369 75T500 44V112H0Z"/>

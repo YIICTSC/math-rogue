@@ -18,6 +18,10 @@ export const species = {
   chime: ['ミナモベル','水','水面に浮かぶ鈴。澄んだ音で水のにごりを払い、仲間を癒やす。','防御・浄化・回復と反撃','',53],
   reed: ['アシブエ','水','長いあしで川底をつかみ、羽を鳴らして魚の群れを追う。','攻撃をつなぎ急流を作る','crane',32],
   crane: ['ヨシツル','水','川辺のアシにまぎれ、羽音で水路を飛ぶ仲間に合図する。','速攻と連続技','',49],
+  geode: ['イシツブ','岩','しまの間の結晶で光を返す。丸まると小石そっくり。','守って蓄え、反撃する','basalt',42],
+  basalt: ['ゴウガン','岩','両腕の結晶に光を蓄える。地鳴りで仲間に危険を伝える。','守りを持ち越す堅い岩の鎧','',61],
+  mole: ['ホリヒゲ','岩','鼻先で地面の変化を読み、青い爪でトンネルを掘る。','相手を弱らせ、手数で押す','miner',34],
+  miner: ['ドリモグ','岩','地層の模様が浮かんだ爪で小石をかき分ける。','弱体から掘り進む連撃','',50],
 } as const
 export type Id=keyof typeof species
 export const ids=Object.keys(species) as Id[]
@@ -45,8 +49,10 @@ const families={
  spore:[move('胞子まき',1,2,1,{poison:3}),move('根の盾',1,0,8,{poison:1}),move('落ち葉の罠',0,1,0,{poison:1}),move('菌糸の爪',1,7,0,{absorb:true},'毒の数だけ回復'),move('森の循環',2,11,3,{absorb:true},'毒の数だけ回復'),move('大樹の傘',2,10,10,{absorb:true,exhaust:true},'毒の数だけ回復')],
  ripple:[move('鈴の波',1,5,2),move('水鏡の構え',1,0,6,{counter:4},'次の攻撃に反撃4'),move('澄んだ音',0,0,2,{cleanse:true,draw:1},'毒・弱体を浄化'),move('波紋返し',1,4,0,{damageBasedOnBlock:true},'守りを加算'),move('清流の歌',2,6,4,{heal:4,cleanse:true},'毒・弱体を浄化'),move('水鏡の鐘',2,9,7,{heal:4,counter:6,exhaust:true},'次の攻撃に反撃6')],
  reed:[move('かわせみ突き',1,6),move('アシのしなり',1,2,6),move('早瀬',0,3,0,{draw:1}),move('流れ矢',1,5,0,{damagePerAttackPlayed:4},'攻撃ごと+4'),move('笛の合図',2,10,3,{draw:1,weak:1}),move('奔流の舞',2,14,5,{damagePerAttackPlayed:4,exhaust:true},'攻撃ごと+4')],
+ geode:[move('小石打ち',1,5,1),move('石の盾',1,0,7),move('結晶集め',0,0,3,{draw:1}),move('大地の力',1,3,0,{damageBasedOnBlock:true},'守りを加算'),move('岩石反撃',2,0,6,{counter:10},'次の攻撃に反撃10'),move('地殻振動',2,14,5,{counter:12,exhaust:true},'次の攻撃に反撃12')],
+ mole:[move('穴ほり',1,5),move('地層のかべ',1,0,6,{weak:1}),move('ひげ探知',0,2,0,{weak:1,draw:1}),move('青い爪',1,5,0,{flash:true},'弱体の相手に+4'),move('砂けむり',2,9,3,{weak:2}),move('岩盤ドリル',2,13,3,{damagePerAttackPlayed:4,exhaust:true},'攻撃ごと+4')],
 }
-const line={ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed'} as const
+const line={ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole'} as const
 export const moves=(p:Friend)=>families[line[p.id]].slice(0,!nextForm(p.id)?6:level(p)>=2?5:4)
 // Slots are family-local indexes, not global card IDs. Slots 0–5 remain
 // stable across evolutions and old saves; 6–7 are earned common techniques.
@@ -81,13 +87,13 @@ export function build(p:Friend,study:number,style:Style):Slots{
  }
 }
 export const deck=(p:Friend)=>[0,1,0,2,3,...slots(p),...(level(p)>=2?[4]:[]),...(!nextForm(p.id)?[5]:[])]
-export type School='rival'|'member'|'captain'|'waterMember'|'waterCaptain'
+export type School='rival'|'member'|'captain'|'waterMember'|'waterCaptain'|'mineMember'|'mineCaptain'
 export type Outcome='victory'|'caught'|'defeat'|'escape'
-export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','reed'] as const
+export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','reed','geode','mole'] as const
 export type Wild=typeof wildlife[number]
-export type Region='school'|'forest'|'water'
+export type Region='school'|'forest'|'water'|'mine'
 export type Save={
- version:3; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:3; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
@@ -101,12 +107,14 @@ export function valid(s:Save):boolean{
  Array.isArray(s.roster)&&s.roster.every(p=>p&&ids.includes(p.id)&&n(p.xp)&&n(p.bond)&&n(p.nature,2)&&n(p.pick,Math.min(4,moves(p).length-1))&&(p.slots===undefined||validSlots(p,s.study,p.slots)))&&
  Array.isArray(s.squad)&&s.squad.length>0&&s.squad.length<=6&&new Set(s.squad).size===s.squad.length&&s.squad.every(i=>n(i,s.roster.length-1))&&
  subset(s.seen,ids)&&subset(s.caught,s.seen)&&s.roster.every(p=>s.caught.includes(p.id))&&
- subset(s.wins,['member','captain','rival','waterMember','waterCaptain'])&&typeof s.herbs==='boolean'&&
+ subset(s.wins,['member','captain','rival','waterMember','waterCaptain','mineMember','mineCaptain'])&&typeof s.herbs==='boolean'&&
  subset(s.observed,wildlife)&&subset(s.alert,wildlife)&&[...s.observed,...s.alert].every(id=>s.seen.includes(id))&&
  typeof s.dew==='boolean'&&(!s.dew||surveyComplete(s))&&
  typeof s.gates==='boolean'&&(!s.gates||waterOpen(s)&&waterNotes(s))&&
  (!s.wins.includes('waterMember')||s.gates)&&(!s.wins.includes('waterCaptain')||s.wins.includes('waterMember'))&&
- (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s))
+ (s.cave===undefined||s.cave===true&&mineOpen(s)&&mineNotes(s))&&
+ (!s.wins.includes('mineMember')||!!s.cave)&&(!s.wins.includes('mineCaptain')||s.wins.includes('mineMember'))&&
+ (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s))
 }
 // Retain the original storage slot for launcher deletion. Never rewrite on read.
 export function migrate(input:unknown):Save{
@@ -167,8 +175,46 @@ export function routeWater(s:Save,left:Flow,right:Flow){
  s.gates=true
  return true
 }
+export const mineOpen=(s:Save)=>s.wins.includes('waterCaptain')
+export const mineNotes=(s:Save)=>s.observed.includes('geode')&&s.observed.includes('mole')
+export const cavePoint=[7,4] as const
+export const caveLayout=['###E###','##a.b##','##O#..#','#..O..#','#P....#','#######'] as const
+export const caveTiles=caveLayout.join('')
+export type Step='L'|'R'|'U'|'D'
+const offset:Record<Step,number>={L:-1,R:1,U:-7,D:7}
+export const caveGoal=caveTiles.indexOf('E')
+export const pits=[caveTiles.indexOf('a'),caveTiles.indexOf('b')]
+export const freshCave=()=>({player:caveTiles.indexOf('P'),rocks:[caveTiles.indexOf('O'),caveTiles.lastIndexOf('O')]})
+export type Cave=ReturnType<typeof freshCave>
+export const filled=(board:Cave)=>board.rocks.filter(i=>pits.includes(i)).length
+// Walls surround the playable interior. A stone seated in a pit becomes floor.
+export function caveStep(board:Cave,step:Step):Cave{
+ if(board.player===caveGoal||!Object.hasOwn(offset,step))return board
+ const d=offset[step],to=board.player+d
+ if(!caveTiles[to]||caveTiles[to]==='#'||to===caveGoal&&filled(board)<2)return board
+ const stone=board.rocks.indexOf(to)
+ if(pits.includes(to))return stone<0?board:{...board,player:to}
+ if(stone<0)return {...board,player:to}
+ const next=to+d
+ if(!caveTiles[next]||caveTiles[next]==='#'||next===caveGoal||board.rocks.includes(next))return board
+ return {player:to,rocks:board.rocks.map((r,i)=>i===stone?next:r)}
+}
+export function crossCave(s:Save,steps:Step[]){
+ if(s.region!=='mine'||!mineOpen(s)||s.cave||!mineNotes(s)||Math.hypot(s.x-cavePoint[0],s.y-cavePoint[1])>1.5)return false
+ if(!Array.isArray(steps)||!steps.length||steps.length>512)return false
+ let board=freshCave()
+ for(const step of steps){
+  const next=caveStep(board,step)
+  if(next===board)return false
+  board=next
+ }
+ if(board.player!==caveGoal||filled(board)!==2)return false
+ s.cave=true;return true
+}
 export function canDuel(s:Save,school:School){
  switch(school){
+  case 'mineMember':return s.region==='mine'&&!!s.cave
+  case 'mineCaptain':return s.region==='mine'&&s.wins.includes('mineMember')
   case 'waterMember':return s.region==='water'&&s.gates
   case 'waterCaptain':return s.region==='water'&&s.wins.includes('waterMember')
   case 'member':return s.region==='school'&&s.seen.includes('silk')
@@ -178,8 +224,10 @@ export function canDuel(s:Save,school:School){
 }
 export function travel(s:Save,where:Region){
  if(s.region===where||where==='forest'&&!forestOpen(s))return
- if(where==='water'&&(s.region!=='forest'||!waterOpen(s)))return
- if(s.region==='water'&&where!=='forest')return
+ if(where==='water'&&((s.region!=='forest'&&s.region!=='mine')||!waterOpen(s)))return
+ if(where==='mine'&&(s.region!=='water'||!mineOpen(s)))return
+ if(s.region==='mine'&&where!=='water')return
+ if(s.region==='water'&&where!=='forest'&&where!=='mine')return
  s.region=where;s.x=where==='school'?4:2;s.y=5
 }
 function bonus(s:Save,id:Id){
@@ -187,7 +235,7 @@ function bonus(s:Save,id:Id){
 }
 export function fieldRate(s:Save,id:Wild){
  if(id==='silk'&&!s.caught.includes(id)&&!s.alert.includes(id))return 100
- const base={silk:43,leaf:30,aqua:23,ember:20,glint:19,spore:16,ripple:18,reed:16}
+ const base={silk:43,leaf:30,aqua:23,ember:20,glint:19,spore:16,ripple:18,reed:16,geode:15,mole:18}
  return Math.max(5,Math.min(95,base[id]+s.net*10+Math.min(15,s.study)+bonus(s,id)))
 }
 export function learn(s:Save){
@@ -217,11 +265,17 @@ function side(p:Friend,hp:number):Side{
  const result={counter:0,hp,max:hp,guard:0,venom:0,weak:0,cards:catalog(p),pile:shuffled(deck(p)),discard:[],hand:[]}
  draw(result,5);return result
 }
-type Deltas={ratio:number;damage:number;heal:number;block:number;poison:number;weak:number;effective:boolean;damaging:boolean}
+type Deltas={counter?:number;retaliation?:number;ratio:number;damage:number;heal:number;block:number;poison:number;weak:number;effective:boolean;damaging:boolean}
 export function encounter(s:Save,id:Id,school?:School){
- const challenger={...friend(id),xp:school==='waterCaptain'?40:school==='captain'||school==='waterMember'?20:school?10:0}
- const foesHP=school==='waterCaptain'?64:school==='waterMember'?48:school==='captain'?55:school?34:species[id][5]-6
- return {id,school,foe:side(challenger,foesHP),allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
+ const challenger={...friend(id),xp:school==='mineCaptain'?60:school==='mineMember'?40:school==='waterCaptain'?40:school==='captain'||school==='waterMember'?20:school?10:0}
+ const foesHP=school==='mineCaptain'?79:school==='mineMember'?56:school==='waterCaptain'?64:school==='waterMember'?48:school==='captain'?55:school?34:species[id][5]-6
+ const foe=side(challenger,foesHP)
+ if(school==='mineCaptain'&&id==='basalt'){
+  // A readable opening: two turns of armour, a counter, then release.
+  // Use an actual ten-card opponent deck; subsequent turns shuffle normally.
+  foe.hand=[1,2,4,3,0];foe.pile=[5,0,0,1,0]
+ }
+ return {id,school,foe,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
  actualDeltas:undefined as Deltas|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
@@ -241,9 +295,11 @@ export function swap(b:Battle,index:number){
  }
 }
 const power:Record<string,string>={水:'炎',炎:'草',草:'水',虫:'草',光:'虫',菌:'水'}
-export const elements=['炎','水','草','虫','光','菌'] as const
+export const elements=['炎','水','草','虫','光','菌','岩'] as const
 export type Element=typeof elements[number]
 export function affinity(source:Element,target:Element){
+ if(target==='岩'&&source==='水'||source==='岩'&&target==='炎')return 1.25
+ if(target==='水'&&source==='岩'||source==='炎'&&target==='岩')return .8
  if(source==='光'&&target==='光')return 0
  if(power[source]===target)return 1.25
  if(power[target]===source)return .8
@@ -268,9 +324,9 @@ function predict(b:Battle,s:Save,source:Side,target:Side,index:number){
 export const preview=(s:Save,b:Battle,index:number)=>predict(b,s,ally(b),b.foe,index)
 function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  const m=source.cards[source.hand[index]],player=source!==b.foe
- const {raw:damage,loss,heal,block,ratio}=predict(b,s,source,target,index)
+ const {raw:damage,loss,heal,block,ratio,counter}=predict(b,s,source,target,index)
  const strong=ratio>1
- b.actualDeltas={ratio,damage:loss,heal,block,poison:m.poison||0,weak:m.weak||0,effective:strong,damaging:damage>0}
+ b.actualDeltas={counter:m.counter||0,retaliation:counter,ratio,damage:loss,heal,block,poison:m.poison||0,weak:m.weak||0,effective:strong,damaging:damage>0}
  target.hp=Math.max(0,target.hp-Math.max(0,damage-target.guard));target.guard=Math.max(0,target.guard-damage)
  if(damage&&target.counter){
   const retaliation=target.counter
@@ -303,17 +359,17 @@ export function playCard(s:Save,b:Battle,index:number){
  b.played++;if(m.type===CardType.ATTACK)b.attacks++
  check(b)
 }
-function tick(a:Side){
- a.hp=Math.max(0,a.hp-a.venom);a.venom=Math.max(0,a.venom-1);a.guard=0;a.counter=0
+function tick(a:Side,id:Id){
+ a.hp=Math.max(0,a.hp-a.venom);a.venom=Math.max(0,a.venom-1);a.guard=id==='basalt'?Math.min(16,a.guard):0;a.counter=0
 }
 export function endTurn(s:Save,b:Battle){
  if(b.outcome)return
  const a=ally(b)
- tick(b.foe);check(b)
+ tick(b.foe,b.id);check(b)
  if(b.outcome)return
  play(b,s,b.foe,a,0);draw(b.foe,1)
  b.foe.weak=Math.max(0,b.foe.weak-1)
- a.weak=Math.max(0,a.weak-1);tick(a)
+ a.weak=Math.max(0,a.weak-1);tick(a,s.roster[s.squad[b.active]].id)
  a.discard.push(...a.hand);a.hand=[];draw(a,5)
  b.turn++;b.played=0;b.attacks=0;b.energy=3;b.swapped=false
  check(b)

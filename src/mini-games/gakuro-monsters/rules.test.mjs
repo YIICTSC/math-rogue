@@ -247,3 +247,54 @@ test('preview is side-effect-free and HP loss matches resolution including guard
   }
  }
 })
+
+test('Iwamine route: import old journal, investigate, roll stones, leave, duel, revisit',()=>{
+ const s=game.start('leaf')
+ for(const id of ['leaf','silk','glint','spore','ripple','reed'])game.observe(s,id,true)
+ s.dew=true;s.gates=true;s.region='water';s.wins=['member','captain','waterMember']
+ assert.deepEqual(game.migrate(structuredClone(s)),s)
+ game.travel(s,'mine');assert.equal(s.region,'water')
+ s.wins.push('waterCaptain');game.travel(s,'mine');assert.equal(s.region,'mine')
+ const solution=Array.from('RUUDRDRUUULU')
+ assert.equal(game.crossCave(s,solution),false)
+ for(const id of ['geode','mole']){
+  game.observe(s,id,true)
+  const b=game.encounter(s,id)
+  game.castNet(s,b,0);game.settle(s,b)
+  const p=s.roster.at(-1);p.xp=20;p.bond=2;game.evolve(p,s)
+  assert.equal(p.id,game.nextForm(id));assert.ok(game.deck(p).includes(5))
+ }
+ assert.equal(game.crossCave(s,solution),false)
+ ;[s.x,s.y]=game.cavePoint
+ assert.equal(game.canDuel(s,'mineMember'),false)
+ for(const moves of [[],['R','X'],solution.slice(0,-1),['L',...solution],[...solution,'R']])assert.equal(game.crossCave(s,moves),false)
+ assert.equal(game.crossCave(s,solution),true)
+ assert.equal(game.crossCave(s,solution),false)
+ assert.equal(game.canDuel(s,'mineCaptain'),false)
+ assert.equal(game.valid({...s,observed:s.observed.slice(0,-1)}),false)
+ for(const [duel,id] of [['mineMember','mole'],['mineCaptain','basalt'],['mineCaptain','basalt']]){
+  assert.ok(game.canDuel(s,duel))
+  const b=game.encounter(s,id,duel)
+  game.castNet(s,b,0);assert.equal(b.outcome,null)
+  b.outcome='victory';game.settle(s,b)
+ }
+ assert.equal(s.wins.filter(k=>k==='mineCaptain').length,1)
+ game.travel(s,'school');assert.equal(s.region,'mine')
+ game.travel(s,'water');assert.equal(s.region,'water')
+ game.travel(s,'mine');assert.equal(game.migrate(structuredClone(s)).cave,true)
+})
+test('rock armour carries over up to 16; the prepared counter triggers only once',()=>{
+ const s=game.start('aqua')
+ assert.equal(game.affinity('水','岩'),1.25);assert.equal(game.affinity('炎','岩'),.8)
+ const b=game.encounter(s,'basalt','mineCaptain')
+ for(const [name,guard] of [['石の盾',7],['結晶集め',10],['岩石反撃',16]]){
+  assert.equal(game.intent(b).name,name)
+  game.endTurn(s,b);assert.equal(b.foe.guard,guard)
+ }
+ assert.equal(b.foe.counter,10);assert.equal(b.actualDeltas.counter,10)
+ const a=game.ally(b);a.hand=[0,0];const hp=a.hp
+ assert.equal(game.preview(s,b,0).counter,10)
+ game.playCard(s,b,0);assert.equal(a.hp,hp-10);assert.equal(b.actualDeltas.retaliation,10)
+ game.playCard(s,b,0);assert.equal(a.hp,hp-10);assert.equal(b.actualDeltas.retaliation,0)
+ b.foe.guard=21;b.foe.hand=[3];game.endTurn(s,b);assert.equal(b.foe.guard,16)
+})
