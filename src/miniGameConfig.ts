@@ -106,7 +106,10 @@ export const GAKURO_MONSTERS_DEBUG_GAME: MiniGameConfig = {
   typeColor: 'bg-emerald-900',
   glowColor: 'rgba(74,220,164,.48)',
   icon: Bug,
-  clearAction: () => localStorage.removeItem('learning_rogue.gakuro-monsters.v1'),
+  clearAction: () => {
+    localStorage.removeItem('learning_rogue.gakuro-monsters.v1');
+    localStorage.removeItem('learning_rogue.gakuro-monsters.album.v1');
+  },
 };
 
 export const DEBUG_MINI_GAMES = [WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME, GAKURO_MONSTERS_DEBUG_GAME];

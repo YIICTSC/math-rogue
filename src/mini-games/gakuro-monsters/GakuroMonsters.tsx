@@ -3,6 +3,8 @@ import type {LanguageMode} from '../../types'
 import {assetUrl} from '../../utils/assetPaths'
 import DeckLab,{Affinities,effectText} from './DeckLab'
 import {Tower,TowerResult} from './Tower'
+import Studio from './Studio'
+import {albumKey} from './album'
 import Shore,{ShoreResult} from './Shore'
 import Sanctuary,{markings} from './Sanctuary'
 import StudyPanel from './StudyPanel'
@@ -24,7 +26,7 @@ import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
 import './monsters.css'
 
-type Page='shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
+type Page='studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
 type Props={onExit:()=>void;languageMode?:LanguageMode}
 type Tr=(ja:string,en:string)=>string
 const art='sprites/mini-game-titles/gakuro-monsters.webp'
@@ -69,7 +71,15 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   fn(copy);persist(copy)
  }
  function field(message=''){say(message);to('field')}
- function start(id:Id){persist(bio.start(id));field(t('隣のイトマユを観察して網を使おう！','Watch Silk and use the net!'))}
+ function start(id:Id){
+  const fresh=bio.start(id)
+  if(current.current){
+   // Only the confirmed new-adventure path replaces an existing album.
+   try{bio.write(fresh)}catch{error(t('開始できません。空き容量を確認してください。前の記録は残っています。','Free up storage before starting over. Your old save remains.'));return}
+   current.current=fresh;setSave(fresh);error('')
+   try{localStorage.removeItem(albumKey)}catch{error(t('前のアルバムは端末に残っています。','The prior album remains on this device.'))}
+  }else persist(fresh)
+  field(t('隣のイトマユを観察して網を使おう！','Watch Silk and use the net!'))}
  function finish(b:Battle){
   update(s=>bio.settle(s,b));setBattle(b);to('result')
  }
@@ -121,7 +131,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {save&&<button onClick={()=>book('dex','title')}>{t('生物図鑑','Field guide')}</button>}
  <button onClick={()=>book('settings','title')}>{t('設定','Settings')}</button>
  <button onClick={onExit}>{t('学習ローグへ戻る','Exit')}</button></div></section>)
- if(page==='confirm')return box(<>{heading(t('新しい冒険','New adventure'),title)}<p>{t('相棒を決定すると、このミニゲームの以前の記録は消えます。','Choosing a partner will replace this game’s current save.')}</p><button onClick={()=>to('intro')}>{t('相棒選びへ','Choose partner')}</button></>)
+ if(page==='confirm')return box(<>{heading(t('新しい冒険','New adventure'),title)}<p>{t('相棒を決定すると、このミニゲームの記録と記念アルバムの写真が消えます。','Choosing a partner erases this game’s save and local album.')}</p><button onClick={()=>to('intro')}>{t('相棒選びへ','Choose partner')}</button></>)
  if(page==='settings')return box(<>{heading(t('表示設定','Display'),()=>to(origin))}<button aria-pressed={low} onClick={()=>{try{localStorage.setItem('learning_rogue.gakuro-monsters.options',low?'3d':'2d')}catch{say(t('設定は今回のみです。','Setting applies only in this session.'))}setLow(!low)}}>{t('生き物の軽量表示','Lite mode')+' · '+(low?'ON':'OFF')}</button><p>{toast}</p></>)
  if(page==='intro')return box(<>{heading(t('生物室 · はじまりの学園地区','School biology lab'),title)}
  <div className="gm-intro"><div className="gm-mentor"><MonsterHero3D lowPower={low}/></div><p>{t('生物部の先輩「顧問から捕獲網と図鑑、研究ノートに回復薬をもらったよ。まずは若葉学園の研究認定証を目指そう！ 相棒はだれにしようかな？」','Biology Club Senior: Choose a partner and take your net, journal and potions to Wakaba Academy. Earn a certificate for the national championship!')}</p></div>
@@ -138,6 +148,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(!next)return
   update(d=>bio.record(d,next.id));setBattle(next);to('battle')
  }
+ if(page==='studio')return frame(<Studio s={s} t={t} low={low} close={()=>to(origin)}/>)
  if(page==='shore'&&bio.towerOpen(s))return box(<>{heading(t('潮時計の干潟','Tidal flats'),()=>to('journal'))}
   <Shore s={s} t={t} low={low} english={english} update={update} fight={()=>round(bio.startCoast(s))}
    meet={i=>{index(i);back('shore');to('partner')}} show={i=>{index(i);back('shore');to('evolved')}}
@@ -220,6 +231,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='journal'||page==='lab')return box(<>{heading(page==='lab'?t('生物室 · 保護センター','Biology lab'):t('研究ノート','Journal'))}
  <p>{goal} · {funds} · {t('正解','Correct')} {s.study} · {t('回復薬','Potions')} {s.potions}</p>
  {cupButton}
+ <button onClick={()=>{back(page);to('studio')}}>{t('生物部の撮影室','Biology studio')}</button>
  <button onClick={()=>to('nursery')}>{t('小さな保護区','Sanctuary')}</button>
  {bio.towerOpen(s)&&<button onClick={()=>to('shore')}>{t('潮時計の干潟','Tidal flats')}</button>}
  {bio.towerOpen(s)&&<button onClick={()=>to('tower')}>{t('研究塔・第一棟','First Research Tower')}</button>}

@@ -1047,3 +1047,48 @@ test('Both tide branches preserve copies and skills. Challenge results, studies 
   game.returnCoast(s);assert.equal(s.shore.notes,3);assert.ok(game.shoreComplete(s))
  }
 })
+
+test('Studio rejects external URLs, non-JPEG data, unsupported angles and oversized frames',async()=>{
+ const lab=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/album.ts')
+ // Synthetic SOF header to exercise size checks; browser smoke renders a real JPEG.
+ const jpeg=(w,h)=>'data:image/jpeg;base64,'+Buffer.from([255,216,255,192,0,11,8,h>>8,h&255,w>>8,w&255,1,1,17,0,255,217]).toString('base64')
+ const frame={subject:'senior',backdrop:'room',pose:'stand',angle:'front',framing:'full',flat:false,image:jpeg(960,640)}
+ assert.ok(lab.goodPhoto(frame))
+ for(const image of ['https://example.invalid/p.png','data:image/svg+xml;base64,AAAA','data:image/jpeg;base64,/9j/aaaa',jpeg(3,2),jpeg(1200,800),jpeg(900,901),'X'.repeat(lab.limit+1)])assert.equal(lab.goodPhoto({...frame,image}),false)
+ for(const invalid of [{subject:'stranger'},{flat:true,angle:'back'},{pose:'bad'},{flat:1},{framing:'none'},{caption:'hi'},{backdrop:'link'}])assert.equal(lab.goodPhoto({...frame,...invalid}),false)
+})
+test('The three local photo slots survive a failed write, reject stale changes and never touch the game save',async()=>{
+ const lab=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/album.ts')
+ const old=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+ const memory=new Map([[game.storageKey,'unchanged']])
+ let quota=false
+ const storage={getItem:k=>memory.get(k)??null,removeItem:k=>memory.delete(k),setItem:(k,v)=>{if(quota)throw Error('quota');memory.set(k,v)}}
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:storage})
+ try{
+  const a=lab.readAlbum()
+  const frame={subject:'golem',backdrop:'mint',pose:'wave',angle:'three',framing:'close',flat:false,
+   image:'data:image/jpeg;base64,'+Buffer.from([255,216,255,192,0,11,8,2,128,3,192,1,1,17,0,255,217]).toString('base64')}
+  assert.equal(memory.size,1)
+  for(const i of [-1,3,0.1,NaN])assert.throws(()=>lab.savePhoto(a,i,frame))
+  const b=lab.savePhoto(a,0,frame)
+  assert.deepEqual(a.slots,[null,null,null])
+  assert.throws(()=>lab.savePhoto(a,1,frame))
+  const c=lab.savePhoto(lab.savePhoto(b,2,frame),1,frame)
+  assert.deepEqual(lab.readAlbum().slots,[frame,frame,frame])
+  quota=true
+  assert.throws(()=>lab.savePhoto(c,2,{...frame,subject:'senior'}))
+  assert.deepEqual(lab.readAlbum(),c)
+  quota=false
+  let d=lab.savePhoto(c,1,null)
+  assert.deepEqual(d.slots,[frame,null,frame])
+  d=lab.savePhoto(d,2,null)
+  d=lab.savePhoto(d,0,null)
+  assert.deepEqual(d,a)
+  assert.equal(memory.size,1)
+  for(const corrupt of ['{',JSON.stringify({version:1,slots:[]}),JSON.stringify({version:1,slots:[null,null,{...frame,image:'file://local'}]})]){
+   memory.set(lab.albumKey,corrupt);assert.throws(()=>lab.savePhoto(a,0,frame))
+   assert.equal(memory.get(lab.albumKey),corrupt)
+  }
+  assert.equal(memory.get(game.storageKey),'unchanged')
+ }finally{if(old)Object.defineProperty(globalThis,'localStorage',old);else delete globalThis.localStorage}
+})

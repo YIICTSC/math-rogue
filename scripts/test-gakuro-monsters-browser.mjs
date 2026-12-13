@@ -878,6 +878,54 @@ async function visit(width,height,requestDebug,lite=false) {
     await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),tideDone);
     console.log('PASS two tides → two rescues → branching evolution → full party → resume');
+    const studioAlbum='learning_rogue.gakuro-monsters.album.v1';
+    const photoBook=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),studioAlbum);
+    const frameReady=()=>page.locator('.gm-frame img').first().evaluate(async img=>{
+      await img.decode();
+      return img.naturalWidth>=300 && img.naturalWidth*2===img.naturalHeight*3;
+    });
+    const slotOne=page.locator('.gm-slots-photo button').first();
+    assert.equal(await photoBook(),null);
+    const beforeStudio=await record();
+    await click(btn('手帳'));await click(btn('生物部の撮影室'));await next('studio');
+    assert(await frameReady());
+    for(const option of ['チョーク・ゴーレム','手を振る','星空']){
+      const previousImage=await page.locator('.gm-frame img').first().getAttribute('src');
+      await click(btn(option));assert(await frameReady());
+      assert(previousImage!==await page.locator('.gm-frame img').first().getAttribute('src'),'portrait should change: '+option);
+    }
+    await snap('studio-duo');
+    await click(btn('原画と比較'));
+    const compareImages=page.locator('.gm-reference img');
+    assert.equal(await compareImages.count(),2);
+    await compareImages.evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+    await snap('studio-compare');await click(btn('比較を閉じる'));
+    await click(btn('写真を撮る'));await click(slotOne);
+    await page.locator('[data-studio="album"]').waitFor();
+    const book=await photoBook();
+    assert.equal(book.slots.length,3);
+    const photo=book.slots[0];
+    assert(photo.image.startsWith('data:image/jpeg;base64,')&&photo.flat===false&&photo.subject==='golem'&&photo.pose==='wave'&&photo.backdrop==='night');
+    assert(book.slots[1]===null&&book.slots[2]===null);
+    await click(slotOne);assert(await frameReady());
+    await snap('studio-album');
+    await click(btn('写真を削除'));await click(btn('取消'));
+    assert.deepEqual(await photoBook(),book);
+    await click(btn('一覧へ'));await click(btn('撮影に戻る'));assert(await frameReady());
+    await click(btn('チョークの精'));assert(await frameReady());
+    await click(btn('写真を撮る'));await click(slotOne);
+    await btn('上書きする').waitFor();
+    await click(btn('取消'));await click(btn('撮り直す'));assert(await frameReady());
+    assert.deepEqual(await photoBook(),book);
+    await click(btn('‹ 戻る'));await next('journal');
+    await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+    await launch().waitFor();await click(launch());await click(btn('はじめから'));await next('confirm');
+    assert.match(await screen('confirm').innerText(),/アルバム/);
+    await click(btn('‹ 戻る'));await next('title');
+    await click(btn('つづきから'));await next('field');
+    assert.deepEqual(await record(),beforeStudio);
+    assert.deepEqual(await photoBook(),book);
+    console.log('PASS studio → 3D senior and golem → compare → JPEG → cancel erase and replace → reopen');
     await click(btn('星詠みへ'));
     await btn('古代遺跡').waitFor();
     assert.equal((await record()).region,'stars');
@@ -918,6 +966,36 @@ async function visit(width,height,requestDebug,lite=false) {
   await click(btn('学習ローグへ戻る'));
   await launch().waitFor();
   assert.deepEqual(await unchanged(),before);
+  if(width===390){
+    // Only this disposable browser profile has saved progress and a studio photo.
+    const albumKey='learning_rogue.gakuro-monsters.album.v1';
+    const clockKey='pixel_spire_total_play_time_v1';
+    const elapsed=()=>page.evaluate(k=>Number(localStorage.getItem(k)||0),clockKey);
+    const seconds=await elapsed();
+    // The app's play-time clock can tick while the dialog is open; no other key should change.
+    const localSnapshot=()=>page.evaluate(k=>Object.fromEntries(Object.entries(localStorage).filter(([name])=>name!==k)),clockKey);
+    const baseline=await localSnapshot();
+    assert(baseline[key] && baseline[albumKey]);
+    const resetDialog=page.locator('[data-gamepad-initial-scope="mini-game-delete-confirm"] [role="dialog"]');
+    await tile('WINDLETTER').press('y');
+    assert.doesNotMatch(await resetDialog.innerText(),/撮影室|アルバム/);
+    await click(resetDialog.locator('[data-gamepad-back]'));
+    await resetDialog.waitFor({state:'detached'});
+    assert.deepEqual(await localSnapshot(),baseline);
+    await launch().press('y');
+    assert.match(await resetDialog.innerText(),/ゲームの進行と撮影室のアルバム/);
+    await snap('confirm-reset');
+    await click(resetDialog.locator('[data-gamepad-back]'));
+    await resetDialog.waitFor({state:'detached'});
+    assert.deepEqual(await localSnapshot(),baseline);
+    await launch().press('y');
+    await click(resetDialog.getByRole('button',{name:'削除する',exact:true}));
+    await resetDialog.waitFor({state:'detached'});
+    delete baseline[key];delete baseline[albumKey];
+    assert.deepEqual(await localSnapshot(),baseline);
+    assert((await elapsed())>=seconds);
+    console.log('PASS reset → other game unchanged → cancel keeps album → explicit confirmation removes only two dedicated keys');
+  }
   console.log('PASS '+prefix+': debug list → title → 3D partner → field → capture → swap → card → study → guide → save → exit → continue');
   await context.close();
 }

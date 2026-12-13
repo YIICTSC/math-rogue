@@ -300,7 +300,9 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
             <AlertTriangle size={48} className="text-red-500 mx-auto mb-4 animate-bounce" />
             <h3 id={`${localId}-delete-heading`} className="text-xl font-bold text-white mb-2">{trans('セーブデータを削除しますか？', languageMode)}</h3>
             <p className="text-sm text-gray-300 mb-6">
-              {languageMode === 'ENGLISH'
+              {deleteTarget.id === 'GAKURO_MONSTERS'
+                ? ['「学ロモンスターズ」のゲームの進行と撮影室のアルバムを削除します。', 'Your Gakuro Monsters progress and photo studio album will be deleted.', '「がくろもんすたーず」の きろくと さつえいしつの アルバムを けします。'][lang]
+                : languageMode === 'ENGLISH'
                 ? `"${trans(deleteTarget.name, languageMode)}" save data will be deleted and restarted from the beginning.`
                 : `「${trans(deleteTarget.name, languageMode)}」${trans('の中断データを削除して最初からやり直します。', languageMode)}`}
               <br/><span className="text-red-400 text-xs">{trans('(この操作は取り消せません)', languageMode)}</span>
