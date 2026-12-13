@@ -9,7 +9,7 @@ import {SCIENCE_G6_DATA} from '../../data/subjects/science_g6'
 // Pure question sources only: debug study does not read the active assignment
 // or emit grade, mastery, reward, session or shared ranking updates.
 type Problem={question:string;answer:string;options:string[]}
-type Props={t:(ja:string,en:string)=>string;onBack:()=>void;reward:()=>void;count:number}
+type Props={t:(ja:string,en:string)=>string;onBack:()=>void;reward:()=>void;feedback:(cue:'correct'|'incorrect')=>void;count:number}
 function randomize<T>(pool:T[]){
  const copy=pool.slice()
  for(let i=copy.length-1;i>0;i--){
@@ -23,7 +23,7 @@ function math(mode:GameMode):Problem[]{
 function science(pool:Problem[]):Problem[]{
  return pool.filter(p=>p.options.length===4&&new Set(p.options).size===4&&p.options.includes(p.answer))
 }
-export default function StudyPanel({t,onBack,reward,count}:Props){
+export default function StudyPanel({t,onBack,reward,feedback,count}:Props){
  const [pool,set]=useState<Problem[]>([]),[round,next]=useState(0)
  const [answer,pick]=useState<string|null>(null)
  const lock=useRef(false)
@@ -46,6 +46,7 @@ export default function StudyPanel({t,onBack,reward,count}:Props){
  <div className="gm-grid">{q.options.map(value=><button key={value} disabled={answer!==null} className={answer!==null&&q.answer===value?'gm-cta':''} onClick={()=>{
   if(lock.current)return
   lock.current=true;pick(value);if(value===q.answer)reward()
+  feedback(value===q.answer?'correct':'incorrect')
  }}>{value}</button>)}</div>
  {answer!==null&&<><p role="status">{answer===q.answer?t('正解！','Correct!'):t('答えは ','Answer: ')+q.answer}</p>
  <button className="gm-cta" onClick={()=>{lock.current=false;pick(null);next((round+1)%pool.length)}}>{t('次の問題','Next')}</button></>}
