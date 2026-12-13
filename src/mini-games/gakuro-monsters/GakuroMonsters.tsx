@@ -14,6 +14,7 @@ import {albumKey} from './album'
 import Shore,{ShoreResult} from './Shore'
 import Sanctuary,{markings} from './Sanctuary'
 import StudyPanel from './StudyPanel'
+import {useMonstersAudio} from './monstersAudio'
 import LostLights,{GroveOpening,GroveResult} from './LostLights'
 import {RivalBook,RivalIntro,RivalResult,rivalComment} from './Rivals'
 import EchoTrail,{EchoNote} from './EchoTrail'
@@ -75,6 +76,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const [low,setLow]=useState(options),[study,setStudy]=useState(false)
  const [toast,say]=useState(''),[issue,error]=useState(initial.error?t('記録を読めません。上書きはしません。','Save unreadable. Overwriting disabled.'):'')
  const [origin,back]=useState<Page>('title')
+ const feedback=useMonstersAudio({page,region:save?.region,time:save?.diel?.time,study,battle})
  function persist(s:Save){
   current.current=s;setSave(s)
   try{bio.write(s);error('')}catch{error(t('保存できません。この画面を閉じる前に空き容量をご確認ください。','Save failed. Please check available storage.'))}
@@ -140,7 +142,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const book=(dest:Page,from:Page)=>{select(current.current?.seen[0]||'ember');back(from);to(dest)}
  const frame=(children:React.ReactNode)=> <div className="gm-game" data-gakuro-monsters={page}>
  {issue&&<div role="alert" className="gm-error">{issue}</div>}
- {study?<StudyPanel t={t} onBack={()=>setStudy(false)} reward={()=>update(bio.learn)} count={save?.study||0}/>:children}</div>
+ {study?<StudyPanel t={t} feedback={feedback} onBack={()=>setStudy(false)} reward={()=>update(bio.learn)} count={save?.study||0}/>:children}</div>
  const heading=(label:string,go:()=>void=()=>field())=><header className="gm-strip"><button onClick={go}>{t('‹ 戻る','‹ Back')}</button><strong>{label}</strong></header>
  const box=(children:React.ReactNode)=>frame(<section className="gm-page">{children}</section>)
  if(page==='title')return frame(<section className="gm-title" style={{backgroundImage:'linear-gradient(0deg,#092f36 4%,#092f36aa 33%,transparent 66%),url("'+assetUrl(art)+'")'}}>
