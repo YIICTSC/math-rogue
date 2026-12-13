@@ -348,6 +348,44 @@ async function visit(width,height,requestDebug,lite=false) {
     await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
     await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),third);
+    await click(btn('地図'));await click(btn('雷明科学学園へ'));await next('field');
+    assert.equal((await record()).region,'city');
+    await page.waitForTimeout(350);await snap('city');
+    await click(btn('雷明部長'));await next('school');
+    assert.equal(await btn('交流戦を始める').isEnabled(),false);
+    await click(btn('‹ 戻る'));
+    await click(btn('回路室'));await next('circuit');
+    assert.equal(await btn('通電テスト').count(),0);
+    await click(btn('‹ 戻る'));
+    for(const [species,choice] of [['ピカリス','光の先を目で追う'],['コイラ','もどる先まで見守る']]){
+      await click(btn(species));await next('observe');
+      await click(btn(choice));await page.locator('[data-stage="3d"] canvas').waitFor();
+      await page.waitForTimeout(400);await snap(species);
+      await click(btn('フィールドへ'));
+    }
+    await click(btn('回路室'));await next('circuit');
+    await page.locator('.gm-circuit img').evaluate(i=>i.decode());
+    for(const fixed of [4,7])assert.equal(await page.locator('button[data-tile="'+fixed+'"]').isEnabled(),false);
+    for(const [moves,label] of [[[5],'short'],[[1],'open'],[[0,3,5,5,5],'lit']]){
+      for(const tile of moves)await click(page.locator('button[data-tile="'+tile+'"]'));
+      await click(btn('通電テスト'));
+      assert.equal(!!(await record()).circuit,label==='lit');
+      await page.locator('[data-connection="'+label+'"]').waitFor();
+      await snap('circuit-'+label);
+    }
+    await click(btn('‹ 戻る'));
+    await duel('雷明部員','cityMember');
+    await duel('雷明部長','cityCaptain');
+    const fourth=await record();
+    assert(fourth.wins.includes('cityCaptain')&&fourth.wins.includes('mineCaptain'));
+    assert(fourth.cave&&fourth.gates&&fourth.circuit);
+    await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    assert.deepEqual(await record(),fourth);
+    await click(btn('岩峰へ'));
+    await btn('洞窟').waitFor();
+    assert.equal((await record()).region,'mine');
+    console.log('PASS city → switchboard, bypass, broken line, lit → certificate → save/reopen → mine');
     await click(btn('地図'));
     await click(btn('水鏡学園へ戻る'));
     assert.equal((await record()).region,'water');

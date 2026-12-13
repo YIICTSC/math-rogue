@@ -298,3 +298,76 @@ test('rock armour carries over up to 16; the prepared counter triggers only once
  game.playCard(s,b,0);assert.equal(a.hp,hp-10);assert.equal(b.actualDeltas.retaliation,0)
  b.foe.guard=21;b.foe.hand=[3];game.endTurn(s,b);assert.equal(b.foe.guard,16)
 })
+
+test('Raimei: real connectivity, no bypass, both observations and prior certificate required',()=>{
+ const s=game.start('leaf')
+ for(const id of ['leaf','silk','glint','spore','ripple','reed','mole','geode'])game.observe(s,id,true)
+ s.dew=true;s.gates=true;s.cave=true;s.region='mine';s.wins=['member','captain','waterMember','waterCaptain','mineMember']
+ assert.deepEqual(game.migrate(structuredClone(s)),s)
+ game.travel(s,'city');assert.equal(s.region,'mine')
+ s.wins.push('mineCaptain');game.travel(s,'city');assert.equal(s.region,'city')
+ let turns=game.freshCircuit()
+ assert.equal(game.traceCircuit(turns).status,'open')
+ for(const tile of [4,7,-1,9])assert.equal(game.rotateWire(turns,tile),turns)
+ turns=game.rotateWire(turns,5)
+ assert.equal(game.traceCircuit(turns).status,'short')
+ assert.deepEqual(game.traceCircuit(turns).path,[4,1,2,5])
+ const problem=turns
+ for(const tile of [1,0,3,5,5,5])turns=game.rotateWire(turns,tile)
+ assert.equal(game.traceCircuit(turns).status,'lit')
+ assert.deepEqual(game.traceCircuit(turns).path,[4,1,0,3,6,7,8,5])
+ assert.equal(game.connectCircuit(s,turns),false)
+ for(const id of ['spark','coil']){
+  game.observe(s,id,true)
+  const b=game.encounter(s,id);game.castNet(s,b,0);game.settle(s,b)
+  const p=s.roster.at(-1);p.xp=20;p.bond=2;game.evolve(p,s)
+  assert.equal(game.nextForm(id),p.id);assert.equal(game.editable(p,100,8),false)
+ }
+ assert.equal(game.connectCircuit(s,turns),false)
+ ;[s.x,s.y]=game.circuitPoint
+ for(const invalid of [problem,[],new Array(9),turns.map((x,i)=>i===4?1:x)])assert.equal(game.connectCircuit(s,invalid),false)
+ assert.equal(game.canDuel(s,'cityMember'),false)
+ assert.equal(game.connectCircuit(s,turns),true)
+ assert.equal(game.connectCircuit(s,turns),false)
+ assert.equal(game.canDuel(s,'cityCaptain'),false)
+ assert.equal(game.valid({...s,observed:s.observed.slice(0,-1)}),false)
+ for(const [duel,id] of [['cityMember','spark'],['cityCaptain','dynamo'],['cityCaptain','dynamo']]){
+  assert.ok(game.canDuel(s,duel))
+  const b=game.encounter(s,id,duel)
+  game.castNet(s,b,0);assert.equal(b.outcome,null)
+  b.outcome='victory';game.settle(s,b)
+ }
+ assert.equal(s.wins.filter(k=>k==='cityCaptain').length,1)
+ game.travel(s,'water');assert.equal(s.region,'city')
+ game.travel(s,'mine');assert.equal(s.region,'mine')
+ game.travel(s,'city');assert.equal(game.migrate(structuredClone(s)).circuit,true)
+})
+test('electric techniques: one disposable card per squad per turn, queued enemy spark and bounded chain',()=>{
+ const s=game.start('coil');s.roster.push(game.friend('spark'));s.squad.push(1)
+ const b=game.encounter(s,'dynamo','cityCaptain'),a=game.ally(b)
+ assert.equal(game.affinity('雷','水'),1.25);assert.equal(game.affinity('雷','岩'),.8)
+ a.hand=[2,1,3,4,0,1,0,3]
+ game.playCard(s,b,0);assert.equal(a.charge,2)
+ game.playCard(s,b,0);assert.equal(b.actualDeltas.generated,1)
+ assert.equal(a.hand.at(-1),8);assert.equal(a.hand.length,7)
+ const energy=b.energy
+ game.playCard(s,b,a.hand.length-1);assert.equal(b.energy,energy)
+ assert.equal(a.charge,3)
+ const hit=game.preview(s,b,0)
+ assert.equal(hit.chain,1);assert.equal(hit.discharge,3)
+ game.playCard(s,b,0);assert.equal(a.charge,0);assert.equal(b.actualDeltas.damage,hit.loss)
+ game.playCard(s,b,0);assert.equal(b.actualDeltas.generated,0);assert.ok(!a.discard.includes(8))
+ const c=game.encounter(s,'dynamo','cityCaptain')
+ c.allies[0].hand=[1,1];c.allies[1].hand=[2]
+ game.playCard(s,c,0);game.swap(c,1);game.playCard(s,c,0)
+ assert.ok(c.allies[0].hand.includes(8));assert.ok(!game.ally(c).hand.includes(8))
+ for(const [intent,charge] of [['ぜんまい',2],['粒の盾',2],['電光の粒',3],['電光リレー',0]]){
+  assert.equal(game.intent(c).name,intent)
+  game.endTurn(s,c);assert.equal(c.foe.charge,charge)
+  assert.equal(c.foe.hand.length,5)
+  assert.ok(c.allies.every(a=>![...a.hand,...a.discard,...a.pile].includes(8)))
+ }
+ assert.equal(c.actualDeltas.discharge,3)
+ assert.equal(c.actualDeltas.chain,1)
+ assert.ok(!c.foe.discard.includes(8))
+})
