@@ -770,3 +770,65 @@ test('Shared notebooks: three distinct tasks, one-time rewards, any number of po
  for(const bad of [{mio:null},{saku:[]},{mio:{wins:2,losses:0,left:0,last:'won'}},{x:1},null])assert.equal(game.valid({...s,rivals:bad}),false)
  assert.ok(game.valid(s))
 })
+
+test('Linked lights: both trails from every dial position; observations, opponent and trophy never overwritten',()=>{
+ for(const trail of ['river','ridge']){
+  const s=qualified();s.cup=8
+  assert.equal(game.startTrial(s),undefined)
+  assert.equal(game.traceLight(s,trail,3),false)
+  assert.equal(game.traceLight(s,trail,trail==='river'?2:1),true)
+  assert.equal(game.openGrove(s,new Array(3)),false)
+  assert.equal(game.shiftLamp([0,0,0],3),false)
+  const target=game.trailMarks[trail]
+  for(let n=0;n<27;n++){
+   const sample=structuredClone(s)
+   const angles=[n%3,Math.floor(n/3)%3,Math.floor(n/9)]
+   for(let i=0;i<3;i++)for(let j=0;j<2&&angles[i]!==target[i];j++)game.shiftLamp(angles,i)
+   assert.deepEqual(angles,target)
+   assert.ok(game.openGrove(sample,angles))
+   assert.equal(game.openGrove(sample,angles),false)
+   assert.notEqual(game.startTrial(sample),undefined)
+   assert.deepEqual(sample.observed,s.observed);assert.equal(sample.cup,8)
+   assert.deepEqual(game.migrate(structuredClone(sample)),sample)
+  }
+ }
+})
+test('Forest guardian: 40/70/100, free retries after defeat, exactly one trusted friend even with full party',()=>{
+ const s=game.start('ember')
+ for(let i=0;i<6;i++){
+  const wild=game.encounter(s,'silk');game.castNet(s,wild,0);game.settle(s,wild)
+ }
+ assert.ok(game.traceLight(s,'river',2));assert.ok(game.openGrove(s,[2,1,0]))
+ const fail=game.startTrial(s);game.castNet(s,fail,0);assert.equal(fail.outcome,null)
+ fail.outcome='defeat';fail.allies.forEach(a=>{a.hp=0});game.settle(s,fail)
+ assert.equal(game.befriend(s,0),false)
+ const b=game.startTrial(s);b.foe.hp=0;b.outcome='victory';game.settle(s,b)
+ assert.equal(game.startTrial(s),undefined)
+ for(const rate of [40,70,100]){
+  assert.equal(game.trust(s),rate)
+  assert.equal(game.befriend(s,.999),rate===100)
+  assert.ok(game.valid(s))
+ }
+ const done=structuredClone(s)
+ game.settle(s,b)
+ assert.equal(game.befriend(s,0),false);assert.deepEqual(s,done)
+ assert.equal(s.roster.at(-1).id,'oak');assert.equal(s.squad.length,6)
+ assert.equal(game.valid({...s,incident:undefined}),false)
+ assert.equal(game.valid({...s,incident:{...s.incident,misses:3}}),false)
+})
+test('Seeds belong to the acting guardian and only one use consumes them; previews agree',()=>{
+ const s=game.start('oak')
+ for(let n=0;n<=3;n++)for(let card=0;card<6;card++){
+  const b=game.encounter(s,'oak'),a=game.ally(b)
+  a.hand=[card];a.seeds=n
+  const p=game.preview(s,b,0),hp=b.foe.hp
+  assert.equal(a.seeds,n)
+  game.playCard(s,b,0)
+  assert.equal(a.guard,p.block)
+  assert.equal(hp-b.foe.hp,p.loss)
+  assert.equal(a.seeds,card>=3?0:Math.min(3,n+(card===1?2:1)))
+  assert.equal(b.foe.seeds,0)
+  assert.equal(b.actualDeltas.fruit,card>=3?n:0)
+  assert.equal(b.actualDeltas.seed,p.seed)
+ }
+})

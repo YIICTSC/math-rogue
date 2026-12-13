@@ -4,11 +4,11 @@ import type {Motion} from './monsterModels'
 
 // Each instance owns its rig, texture and playback state. No global caches:
 // leaving a stage or switching the party must also release the bone texture.
-export function chalkActor(id:'chalk'|'golem', loaded:()=>void, fail:()=>void) {
-  const mature=id==='golem'
+export function chalkActor(id:'chalk'|'golem'|'oak', loaded:()=>void, fail:()=>void) {
+  const mature=id!=='chalk'
   const parent=new T.Group(), source=new T.Group(), target=new T.Group()
   parent.add(source,target)
-  const size=mature?new T.Vector3(1.85,1.66,.86):new T.Vector3(.98,1.39,.96)
+  const size=id==='oak'?new T.Vector3(2.49,3.34,2.688):mature?new T.Vector3(1.85,1.66,.86):new T.Vector3(.98,1.39,.96)
   const spinWidth=Math.hypot(size.x,size.z)
   let disposed=false
   let mixer:T.AnimationMixer|undefined, scene:T.Group|undefined, active:T.AnimationAction|undefined
@@ -45,7 +45,7 @@ export function chalkActor(id:'chalk'|'golem', loaded:()=>void, fail:()=>void) {
     scene=result.scene
     if(disposed){retire();return}
     const cast=scene.getObjectByName('FX_Action'), hit=scene.getObjectByName('FX_Hit')
-    if(!cast||!hit||!result.animations.some(a=>a.name==='idle'))throw Error('Invalid chalk rig')
+    if(!cast||!hit||!result.animations.some(a=>a.name==='idle'))throw Error('Invalid creature rig')
     cast.add(source)
     hit.add(target)
     // The character is small and intentionally animated outside its bind box.
@@ -71,5 +71,5 @@ export function chalkActor(id:'chalk'|'golem', loaded:()=>void, fail:()=>void) {
     mixer.update(0)
   }
   return {parent,pose,size,spinWidth,awaken:(_visible:boolean)=>{},coilBody:true,
-    mature,source,target,color:mature?'#4dffc3':'#b4fff1'}
+    mature,source,target,color:id==='oak'?'#ffbf29':mature?'#4dffc3':'#b4fff1'}
 }

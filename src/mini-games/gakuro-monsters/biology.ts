@@ -46,6 +46,7 @@ export const species = {
   // and conservation story are specific to this minigame, not the main RPG.
   chalk: ['チョークの精','光','夜の黒板に絵を描く小さな妖精。鏡のような模様を描くと、安心して近づいてくる。','守りの線から星よび','golem',38],
   golem: ['チョーク・ゴーレム','岩','黒板の精のまわりにたくさんのチョークが集まった姿。粉を固めて絵を守る。','白い壁で守って反撃','',63],
+  oak: ['トコヨジカ','草','消えた森の灯を見守る古代の鹿。カシの実をたくわえ、枝角に宿る光で道を照らす。','種を３つまでためて、光か守りに変える','',61],
 } as const
 export type Id=keyof typeof species
 export const ids=Object.keys(species) as Id[]
@@ -60,7 +61,7 @@ export const nature=['勇敢','慎重','元気']
 export const canEvolve=(p:Friend)=>!!nextForm(p.id)&&level(p)>=3&&p.bond>=2
 
 type Effect='burst'|'heal'|'absorb'|'guard'|'normal'
-export type Move={mana?:number;element?:Element;breath?:boolean;summon?:boolean;mirage?:boolean;freeze?:boolean;burn?:number;recoil?:number;charge?:number;discharge?:boolean;generate?:boolean;chain?:boolean;cleanse?:boolean;counter?:number;flash?:boolean;absorb?:boolean}&Pick<Card,'name'|'cost'|'damage'|'block'|'draw'|'poison'|'weak'|'heal'|'damageBasedOnBlock'|'damagePerCardPlayed'|'damagePerAttackPlayed'|'exhaust'|'description'|'type'>
+export type Move={seed?:number;sprout?:number;shelter?:number;mana?:number;element?:Element;breath?:boolean;summon?:boolean;mirage?:boolean;freeze?:boolean;burn?:number;recoil?:number;charge?:number;discharge?:boolean;generate?:boolean;chain?:boolean;cleanse?:boolean;counter?:number;flash?:boolean;absorb?:boolean}&Pick<Card,'name'|'cost'|'damage'|'block'|'draw'|'poison'|'weak'|'heal'|'damageBasedOnBlock'|'damagePerCardPlayed'|'damagePerAttackPlayed'|'exhaust'|'description'|'type'>
 function move(name:string,cost:number,damage:number,block=0,extra:Partial<Move>={},description=''):Move{
  return {name,cost,damage,block,type:damage?CardType.ATTACK:CardType.SKILL,...extra,description}
 }
@@ -84,10 +85,13 @@ const families={
  wisp:[move('芽の先',1,6),move('花のしずく',1,0,5,{heal:2}),move('花の精霊',1,0,4,{summon:true}),move('星あかり',1,6,2),move('光の花粉',1,0,3,{mirage:true}),move('花ひらく夜',2,15,0,{heal:6,exhaust:true})],
  veil:[move('羽打ち',1,6),move('幻影生成',1,0,3,{mirage:true}),move('星よび',1,0,4,{summon:true}),move('幻惑',1,5,0,{weak:1}),move('月の影',2,10,0,{mirage:true}),move('幻想領域',2,16,0,{mirage:true,exhaust:true})],
  scale:[move('石の足音',1,6),move('甲羅のかべ',1,0,8),move('地層の水',1,4,4,{element:'水'}),move('化石の渦',1,5,0,{weak:1}),move('岩のなだれ',2,10,5),move('うず潮の池',2,14,6,{element:'水',exhaust:true})],
+ // Based on the main game's OAK_SEED and GREAT_OAK, but uses seeds
+ // instead of the garden. The guardian is original to this investigation.
+ oak:[move('種まき',1,4,0,{seed:1},'種＋1'),move('カシの種',1,0,3,{seed:2},'種＋2'),move('葉のしずく',0,0,0,{draw:1,seed:1},'種＋1'),move('樹冠の光',1,4,0,{sprout:3},'種×3を加算'),move('根の道',2,7,2,{shelter:3},'種×3を防御に'),move('大樹のカシ',2,0,5,{shelter:10,exhaust:true},'種×10を防御に')],
  chalk:[move('白い線',1,5,2),move('粉の壁',1,0,6,{counter:3},'次の攻撃に反撃3'),move('下書き',0,0,2,{draw:1}),move('星の落書き',1,0,3,{summon:true}),move('一筆書き',2,7,3,{damageBasedOnBlock:true},'守りを加算'),move('石灰の城',2,12,9,{counter:8,exhaust:true},'次の攻撃に反撃8')],
  fang:[move('竜の爪',1,6),move('古代の鱗',1,0,8),move('魔力蓄積',1,0,6,{mana:1}),move('竜の咆哮',1,5,0,{mana:1,element:'雷'}),move('天空への飛翔',2,11,3,{element:'魔'}),move('流星の翼',2,13,3,{element:'炎'})],
 }
-const line={chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
+const line={oak:"oak",chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
 export const moves=(p:Friend)=>families[line[p.id]].slice(0,!nextForm(p.id)?6:level(p)>=2?5:4)
 // Slots are family-local indexes, not global card IDs. Slots 0–5 remain
 // stable across evolutions and old saves; 6–7 are earned common techniques.
@@ -131,7 +135,7 @@ export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','re
 export type Wild=typeof wildlife[number]
 export type Region='school'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
 export type Save={
- version:3; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:3; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
@@ -162,7 +166,7 @@ export function valid(s:Save):boolean{
  (!s.wins.includes('starsMember')||!!s.runes)&&(!s.wins.includes('starsCaptain')||s.wins.includes('starsMember'))&&
  (s.relic===undefined||s.relic===true&&dragonOpen(s)&&dragonNotes(s))&&
  (!s.wins.includes('dragonMember')||!!s.relic)&&(!s.wins.includes('dragonCaptain')||s.wins.includes('dragonMember'))&&
- validClassroom(s)&&validRivals(s)&&
+ validClassroom(s)&&validRivals(s)&&validGrove(s)&&
  (s.cup===undefined||n(s.cup,8)&&(s.cup===0||eligible(s)))&&
  (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s)||s.region==='city'&&cityOpen(s)||s.region==='volcano'&&volcanoOpen(s)||s.region==='snow'&&snowOpen(s)||s.region==='stars'&&starsOpen(s)||s.region==='dragon'&&dragonOpen(s))
 }
@@ -488,7 +492,7 @@ function shuffled<T>(items:T[]){
  }
  return arr
 }
-type Side={mana:number;awake:boolean;spent:boolean;summon:number;mirage:number;freeze:number;burn:number;charge:number;chain:number;counter:number;hp:number;max:number;guard:number;venom:number;weak:number;cards:Move[];pile:number[];discard:number[];hand:number[]}
+type Side={seeds:number;mana:number;awake:boolean;spent:boolean;summon:number;mirage:number;freeze:number;burn:number;charge:number;chain:number;counter:number;hp:number;max:number;guard:number;venom:number;weak:number;cards:Move[];pile:number[];discard:number[];hand:number[]}
 function draw(side:Side,count:number){
  while(count-->0&&side.hand.length<8){
   if(!side.pile.length){side.pile=shuffled(side.discard);side.discard=[]}
@@ -497,10 +501,10 @@ function draw(side:Side,count:number){
  }
 }
 function side(p:Friend,hp:number):Side{
- const result={mana:0,awake:false,spent:false,summon:0,mirage:0,freeze:0,burn:0,charge:0,chain:0,counter:0,hp,max:hp,guard:0,venom:0,weak:0,cards:species[p.id][1]==='雷'?[...catalog(p),sparkCard]:catalog(p),pile:shuffled(deck(p)),discard:[],hand:[]}
+ const result={seeds:0,mana:0,awake:false,spent:false,summon:0,mirage:0,freeze:0,burn:0,charge:0,chain:0,counter:0,hp,max:hp,guard:0,venom:0,weak:0,cards:species[p.id][1]==='雷'?[...catalog(p),sparkCard]:catalog(p),pile:shuffled(deck(p)),discard:[],hand:[]}
  draw(result,5);return result
 }
-type Deltas={awakened?:number;breath?:number;summon?:number;combo?:number;mirage?:number;dodged?:number;freeze?:number;frostCost?:number;frostLoss?:number;burn?:number;recoil?:number;chain?:number;charge?:number;discharge?:number;generated?:number;counter?:number;retaliation?:number;ratio:number;damage:number;heal:number;block:number;poison:number;weak:number;effective:boolean;damaging:boolean}
+type Deltas={seed?:number;fruit?:number;awakened?:number;breath?:number;summon?:number;combo?:number;mirage?:number;dodged?:number;freeze?:number;frostCost?:number;frostLoss?:number;burn?:number;recoil?:number;chain?:number;charge?:number;discharge?:number;generated?:number;counter?:number;retaliation?:number;ratio:number;damage:number;heal:number;block:number;poison:number;weak:number;effective:boolean;damaging:boolean}
 export function encounter(s:Save,id:Id,school?:School){
  const challenger={...friend(id),xp:school==='dragonCaptain'?170:school==='dragonMember'?140:school==='starsCaptain'?140:school==='starsMember'?120:school==='snowCaptain'?120:school==='snowMember'?100:school==='volcanoCaptain'?100:school==='volcanoMember'?80:school==='cityCaptain'?80:school==='cityMember'?60:school==='mineCaptain'?60:school==='mineMember'?40:school==='waterCaptain'?40:school==='captain'||school==='waterMember'?20:school?10:0}
  const foesHP=school==='dragonCaptain'?111:school==='dragonMember'?84:school==='starsCaptain'?98:school==='starsMember'?75:school==='snowCaptain'?94:school==='snowMember'?73:school==='volcanoCaptain'?91:school==='volcanoMember'?66:school==='cityCaptain'?83:school==='cityMember'?62:school==='mineCaptain'?79:school==='mineMember'?56:school==='waterCaptain'?64:school==='waterMember'?48:school==='captain'?55:school?34:species[id][5]-6
@@ -532,7 +536,7 @@ export function encounter(s:Save,id:Id,school?:School){
   // The two visible mana turns leave time to switch, defend or weaken.
   foe.hand=[2,3,1,4,0];foe.pile=[5,0,0,1,0]
  }
- return {id,school,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
+ return {id,school,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
  actualDeltas:undefined as Deltas|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
@@ -542,7 +546,7 @@ export const cost=(m:Move,b:Battle)=>getCardPlayCost(m,b.energy)+frostFee(m,ally
 export const ally=(b:Battle)=>b.allies[b.active]
 export const intent=(b:Battle)=>b.foe.cards[b.foe.hand[0]]
 export function captureRate(s:Save,b:Battle){
- return b.school||b.cup||b.rival||b.lesson||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
+ return b.school||b.cup||b.rival||b.lesson||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
 function switchTo(b:Battle,index:number){
  b.active=index;b.serial++;b.action='swap';b.cardName='';b.cardEffect='normal';b.actualDeltas=undefined
@@ -589,7 +593,9 @@ function predict(b:Battle,s:Save,source:Side,target:Side,index:number){
  const combo=base&&source.summon?5:0
  const summon=m.summon&&!source.summon?1:0
  const mirage=m.mirage&&!source.mirage?1:0
- const full=base?Math.ceil((base+strength+combo+flash+discharge*2+chain*2)*ratio*(source.weak ? .65 : 1)):0
+ const seed=Math.min(m.seed||0,3-source.seeds)
+ const fruit=m.sprout||m.shelter?source.seeds:0
+ const full=base?Math.ceil((base+fruit*(m.sprout||0)+strength+combo+flash+discharge*2+chain*2)*ratio*(source.weak ? .65 : 1)):0
  // Rivals act once per turn without energy. Frost on their next attack
  // takes up to three damage off before guard instead of skipping the whole turn.
  const frostCost=player?frostFee(m,source):0
@@ -602,8 +608,8 @@ function predict(b:Battle,s:Save,source:Side,target:Side,index:number){
  const recoil=Math.min(m.recoil||0,Math.max(0,source.hp-counter-1))
  const burn=Math.min(m.burn||0,3-target.burn)
  const heal=counter===source.hp?0:Math.min(source.max-source.hp+counter+recoil,(m.absorb?target.venom:0)+(m.heal||0))
- const block=(m.block||0)+(player&&m.block&&p.nature===1?1:0)
- return {raw,loss,heal,block,mana,awakened,breath,summon,combo,mirage,dodged,freeze,frostCost,frostLoss,burn,recoil,charge,chain,discharge,generated,counter,ratio:base?ratio:1,attack:base>0}
+ const block=(m.block||0)+fruit*(m.shelter||0)+(player&&m.block&&p.nature===1?1:0)
+ return {raw,loss,heal,block,seed,fruit,mana,awakened,breath,summon,combo,mirage,dodged,freeze,frostCost,frostLoss,burn,recoil,charge,chain,discharge,generated,counter,ratio:base?ratio:1,attack:base>0}
 }
 export function enemyPreview(s:Save,b:Battle){
  // The foe takes status damage and loses guard before acting. Preview the
@@ -638,9 +644,10 @@ function readyBreath(source:Side){
 }
 function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  const m=source.cards[source.hand[index]],player=source!==b.foe
- const {raw:damage,loss,heal,block,ratio,counter,charge,discharge,generated,chain,burn,recoil,freeze,frostCost,frostLoss,summon,combo,mirage,dodged,mana,awakened,breath}=predict(b,s,source,target,index)
+ const {raw:damage,loss,heal,block,seed,fruit,ratio,counter,charge,discharge,generated,chain,burn,recoil,freeze,frostCost,frostLoss,summon,combo,mirage,dodged,mana,awakened,breath}=predict(b,s,source,target,index)
  const strong=ratio>1
- b.actualDeltas={awakened,breath,summon,combo,mirage,dodged,freeze,frostCost,frostLoss,burn,recoil,chain,charge,discharge,generated,counter:m.counter||0,retaliation:counter,ratio,damage:loss,heal,block,poison:m.poison||0,weak:m.weak||0,effective:strong,damaging:damage>0}
+ source.seeds+=seed-fruit
+ b.actualDeltas={seed,fruit,awakened,breath,summon,combo,mirage,dodged,freeze,frostCost,frostLoss,burn,recoil,chain,charge,discharge,generated,counter:m.counter||0,retaliation:counter,ratio,damage:loss,heal,block,poison:m.poison||0,weak:m.weak||0,effective:strong,damaging:damage>0}
  target.hp=Math.max(0,target.hp-Math.max(0,damage-target.guard));target.guard=Math.max(0,target.guard-damage)
  if(damage&&target.counter){
   const retaliation=target.counter
@@ -679,7 +686,7 @@ function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  if(breath)b.log='古竜の究極ブレス！ 覚醒終了'
 }
 function check(b:Battle){
- if((b.cup||b.lesson)&&ally(b).hp===0){
+ if((b.cup||b.rival||b.trial||b.lesson)&&ally(b).hp===0){
   const next=b.allies.findIndex(u=>u.hp>0)
   if(next===-1){b.outcome='defeat';return}
   if(!b.foe.hp)switchTo(b,next)
@@ -723,7 +730,7 @@ export function endTurn(s:Save,b:Battle){
  check(b)
 }
 export function castNet(s:Save,b:Battle,roll=Math.random()){
- if(b.outcome||b.school||b.cup||b.rival||b.lesson||isChalk(b.id)||b.energy<1)return
+ if(b.outcome||b.school||b.cup||b.rival||b.lesson||b.id==='oak'||isChalk(b.id)||b.energy<1)return
  b.energy--;b.serial++;b.actualDeltas=undefined;b.cardName='';b.cardEffect='normal'
  if(roll*100<captureRate(s,b))b.outcome='caught'
  else {b.log='網をすり抜けた！ もう少し弱らせよう。';b.action='idle'}
@@ -816,6 +823,12 @@ export function practice(s:Save){
 }
 export const canPractice=(s:Save)=>s.classroom===2||s.classroom===3&&s.caught.includes('golem')
 export function settle(s:Save,b:Battle){
+ if(b.trial||b.id==='oak'){
+  const g=s.incident
+  if(g&&g.phase==='found'&&b.trial===g.trail&&b.id==='oak'&&b.outcome==='victory'&&
+     b.foe.hp===0&&b.allies.some(a=>a.hp>0))g.phase='tamed'
+  return
+ }
  if(b.rival){fileDuel(s,b,false);return}
  if(b.lesson){
   const {index,species,played}=b.lesson
@@ -941,5 +954,60 @@ function fileDuel(s:Save,b:Battle,withdraw:boolean){
  }else{h.losses++;h.last='lost'}
  record(s,b.id)
  s.rivals={...s.rivals,[key]:h}
+ return true
+}
+
+
+// A notebook investigation never awards unrelated observations, points,
+// league wins or items. Survivors may follow either independent trail.
+export type LightTrail='river'|'ridge'
+type Incident={trail:LightTrail;phase:'traced'|'found'|'tamed'|'joined';misses:number}
+function validGrove(s:Save){
+ const g=s.incident,members=s.roster.filter(p=>p.id==='oak').length
+ const seen=s.seen.includes('oak'),caught=s.caught.includes('oak')
+ if(g===undefined)return !seen&&!caught&&!members
+ return !!g&&(g.trail==='river'||g.trail==='ridge')&&
+  ['traced','found','tamed','joined'].includes(g.phase)&&Number.isInteger(g.misses)&&
+  g.misses>=0&&g.misses<=2&&
+  (g.phase==='joined'||g.phase==='tamed'||g.misses===0)&&
+  (g.phase!=='traced')===seen&&(g.phase==='joined')===caught&&members===Number(caught)
+}
+export function traceLight(s:Save,trail:LightTrail,choice:number){
+ if(s.incident!==undefined||!(trail==='river'&&choice===2||trail==='ridge'&&choice===1))return false
+ s.incident={trail,phase:'traced',misses:0};return true
+}
+const validLamps=(a:number[])=>Array.isArray(a)&&a.length===3&&[0,1,2].every(i=>[0,1,2].includes(a[i]))
+export function shiftLamp(angles:number[],i:number){
+ if(!validLamps(angles)||![0,1,2].includes(i))return false
+ angles[i]=(angles[i]+1)%3
+ if(i<2)angles[i+1]=(angles[i+1]+1)%3
+ return true
+}
+export const trailMarks={river:[2,1,0],ridge:[1,0,2]} as const
+export function openGrove(s:Save,angles:number[]){
+ const g=s.incident
+ if(!g||g.phase!=='traced'||!validLamps(angles)||!trailMarks[g.trail].every((n,i)=>n===angles[i]))return false
+ record(s,'oak');g.phase='found';return true
+}
+export function startTrial(s:Save){
+ if(s.incident?.phase!=='found')return
+ const b=encounter(s,'oak')
+ b.trial=s.incident.trail
+ b.foe.hp=b.foe.max=70+badgeCount(s)*9
+ b.foe.hand=b.trial==='river'?[1,0,3,2,4]:[0,2,4,1,3]
+ b.foe.pile=[0,3,0,5,1]
+ b.log='種が育つと樹冠の光が強くなる。防御の札を残そう！'
+ return b
+}
+export function trust(s:Save){
+ return s.incident?.phase==='tamed'?40+s.incident.misses*30:0
+}
+export function befriend(s:Save,roll=Math.random()){
+ const g=s.incident
+ if(!g||g.phase!=='tamed'||!Number.isFinite(roll)||roll<0||roll>=1||s.caught.includes('oak')||s.roster.some(p=>p.id==='oak'))return false
+ if(roll*100>=trust(s)){g.misses++;return false}
+ g.phase='joined';own(s,'oak')
+ if(s.squad.length<6)s.squad.push(s.roster.length)
+ s.roster.push(friend('oak'))
  return true
 }

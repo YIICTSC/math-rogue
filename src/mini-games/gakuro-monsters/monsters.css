@@ -421,3 +421,24 @@
 @media(max-height:630px){.gm-club,.gm-meet,.gm-project{font-size:13px;gap:6px}.gm-game[data-gakuro-monsters=rivals] .gm-page{gap:7px}.gm-roll img{display:none}.gm-portrait{width:min(100%,24dvh)}.gm-club h2{font-size:16px}}
 @media(max-height:430px) and (orientation:landscape){.gm-game[data-gakuro-monsters=rivals] .gm-page{display:grid;grid-template-rows:55px auto;align-content:center;padding:4px}.gm-club{grid-template-columns:minmax(85px,16%) 1fr}.gm-roll{grid-template-columns:1fr}.gm-meet{grid-template-columns:1fr 1.8fr}.gm-game[data-gakuro-monsters=rivals] .gm-strip{position:relative}.gm-portrait{width:min(100%,36dvh)}.gm-project{font-size:12px;padding:6px;gap:3px}.gm-tracks i{line-height:1.2}}
 .gm-face{display:inline-block;vertical-align:middle;width:1.3em;height:1.3em;object-fit:cover;border:1px solid #fff4be;border-radius:50%}
+
+@media(max-height:630px) and (orientation:portrait){.gm-club:has(.gm-vote) .gm-portrait{width:min(100%,16dvh)}}
+/* Lost lights is a case within the research journal, not a separate save. */
+.gm-body,.gm-note{display:grid;align-items:center;align-content:center;text-align:center;gap:14px;min-width:0}
+.gm-note h2,.gm-note>strong{color:#f8edac}
+.gm-ridge{display:block;aspect-ratio:3/1;width:100%;height:auto;border-radius:14px}
+.gm-note .gm-view{height:clamp(180px,37dvh,348px)}
+.gm-paper{padding:clamp(9px,2vw,18px);background:linear-gradient(140deg,#153548,#142332);border:1px solid #536756;border-radius:20px}
+.gm-paper p[role=status]{color:#a5fada}
+.gm-signs,.gm-code,.gm-lamps{display:flex;gap:6px;justify-content:center}
+.gm-signs button,.gm-lamps button,.gm-code span{flex:1;min-width:0}
+.gm-game .gm-signs button[aria-pressed=true]{background:var(--sun)}
+.gm-game .gm-lamps button{display:grid;padding:6px 0}
+.gm-lamps strong{font-size:1.6em;line-height:1.2}
+.gm-code{font-size:1.12em}
+.gm-oak-cut{padding:0;max-height:100%;overflow:hidden;transform:translateY(-50%);grid-template-rows:minmax(0,1fr) auto}
+.gm-oak-cut img{margin:auto;max-width:100%;max-height:100%;min-height:0;object-fit:contain;height:min(28dvh,100%);aspect-ratio:3/1;width:auto}
+.gm-oak-cut strong{font-size:1em}
+@media(min-width:730px),(orientation:landscape){.gm-body{grid-template-columns:1fr 1.12fr}.gm-note .gm-view{height:clamp(132px,47dvh,365px)}}
+@media(max-height:640px){.gm-body,.gm-note{gap:6px;font-size:13px}.gm-note h2{font-size:1.17em}.gm-game[data-gakuro-monsters=grove] .gm-page{gap:6px;padding:6px}.gm-note .gm-view{height:clamp(145px,37dvh,250px)}.gm-paper{padding:6px}}
+@media(max-height:425px) and (orientation:landscape){.gm-game[data-gakuro-monsters=grove] .gm-strip{min-height:48px;padding:2px 4px}.gm-body .gm-note{font-size:12px}.gm-game .gm-note button{padding:3px}.gm-note .gm-lamps strong{font-size:1.24em}}
