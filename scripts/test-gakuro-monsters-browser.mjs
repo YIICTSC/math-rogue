@@ -235,9 +235,13 @@ async function visit(width,height,requestDebug,lite=false) {
         await click(btn('先頭のデッキ編集'));await next('deck');
         await click(btn('属性'));await click(btn('このデッキを使う'));await next('school');
       }
-      await click(btn('交流戦を始める'));await next('battle')
+      if(goal==='waterCaptain')await page.locator('[data-mikagami="meet"]').first().waitFor();
+      await click(btn('交流戦を始める'));
+      if(goal==='waterCaptain')await page.locator('[data-mikagami="vs"]').first().waitFor();
+      await next('battle')
       assert.equal(await btn('捕獲不可').isEnabled(),false)
-      await battleCards();
+      await battleCards(goal==='waterCaptain');
+      if(goal==='waterCaptain')await page.locator('[data-mikagami="win"]').first().waitFor();
       assert.ok((await record()).wins.includes(goal))
       if(goal==='dragonCaptain')await page.locator('.gm-pass').filter({hasText:'8/8'}).waitFor();
       await snap(goal)
@@ -1124,6 +1128,24 @@ async function visit(width,height,requestDebug,lite=false) {
     await click(btn('水鏡学園へ戻る'));
     assert.equal((await record()).region,'water');
     console.log('PASS mine survey → cave → certificate → save/reopen → water');
+    const beforeRematch=await record();
+    await click(btn('水鏡部長'));await next('school');
+    const portrait=k=>page.locator('[data-mikagami="'+k+'"]').first();
+    await portrait('meet').locator('[data-stage="3d"] canvas').waitFor();await page.waitForTimeout(500);
+    await snap('meet-mikagami');
+    await click(btn('交流戦を始める'));
+    await portrait('vs').waitFor();
+    await portrait('summon').waitFor();await page.waitForTimeout(200);
+    await snap('summon-mikagami');
+    await next('battle');
+    assert.equal(await btn('捕獲不可').isEnabled(),false);
+    assert.match(await page.locator('.gm-status').innerText(),/水鏡の鐘/);
+    await battleCards(true);await portrait('win').locator('[data-stage="3d"] canvas').waitFor();await page.waitForTimeout(950);await snap('win-mikagami');
+    await click(btn('フィールドへ'));await next('field');
+    const afterRematch=await record();
+    assert.deepEqual(afterRematch.wins,beforeRematch.wins);assert.equal(afterRematch.coins,beforeRematch.coins+30);assert.equal(afterRematch.cup,8);
+    assert.equal(afterRematch.roster.length,beforeRematch.roster.length);
+    console.log('PASS Mikagami captain → introduction → VS → summon → rematch → victory → no duplicate certificate');
     await click(btn('森へ'));
     await btn('学園へ').waitFor();
     assert.equal((await record()).region,'forest');
@@ -1151,18 +1173,18 @@ async function visit(width,height,requestDebug,lite=false) {
     const baseline=await localSnapshot();
     assert(baseline[key] && baseline[albumKey]);
     const resetDialog=page.locator('[data-gamepad-initial-scope="mini-game-delete-confirm"] [role="dialog"]');
-    await tile('WINDLETTER').press('y');
+    await page.waitForTimeout(540);await tile('WINDLETTER').scrollIntoViewIfNeeded();await tile('WINDLETTER').focus();await page.waitForTimeout(125);assert(await tile('WINDLETTER').evaluate(e=>document.activeElement===e));await tile('WINDLETTER').press('y');assert.match(await resetDialog.innerText(),/「WINDLETTER」/);
     assert.doesNotMatch(await resetDialog.innerText(),/撮影室|アルバム/);
     await click(resetDialog.locator('[data-gamepad-back]'));
     await resetDialog.waitFor({state:'detached'});
     assert.deepEqual(await localSnapshot(),baseline);
-    await launch().press('y');
+    await page.waitForTimeout(540);await launch().scrollIntoViewIfNeeded();await launch().focus();await page.waitForTimeout(125);assert(await launch().evaluate(e=>document.activeElement===e));await launch().press('y');assert.match(await resetDialog.innerText(),/「学ロモンスターズ」のゲームの進行と撮影室のアルバム/);
     assert.match(await resetDialog.innerText(),/ゲームの進行と撮影室のアルバム/);
     await snap('confirm-reset');
     await click(resetDialog.locator('[data-gamepad-back]'));
     await resetDialog.waitFor({state:'detached'});
     assert.deepEqual(await localSnapshot(),baseline);
-    await launch().press('y');
+    await page.waitForTimeout(540);await launch().scrollIntoViewIfNeeded();await launch().focus();await page.waitForTimeout(125);assert(await launch().evaluate(e=>document.activeElement===e));await launch().press('y');assert.match(await resetDialog.innerText(),/「学ロモンスターズ」のゲームの進行と撮影室のアルバム/);
     await click(resetDialog.getByRole('button',{name:'削除する',exact:true}));
     await resetDialog.waitFor({state:'detached'});
     delete baseline[key];delete baseline[albumKey];

@@ -705,3 +705,50 @@
 }
 @media(max-height:355px) and (orientation:landscape){.gm-game[data-gakuro-monsters=workshop] .gm-page{padding-block:5px;gap:5px}}
 @media(orientation:portrait) and (max-width:530px){[data-gakuro-monsters=workshop] .gm-pair{flex-direction:column;align-items:stretch}[data-gakuro-monsters=workshop] .gm-pair .gm-view{width:100%;height:clamp(132px,100dvh - 335px,325px)}}
+
+/* Water captain — a single character viewport from the greeting to the ace call. */
+.gm-game .gm-tank{max-width:960px;gap:13px}
+.gm-game:has(.gm-tank){background:radial-gradient(ellipse at 22% 24%,#124464,transparent 60%),linear-gradient(#056986,#061e32)}
+.gm-pool{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(12px,3vw,30px)}
+.gm-nagi{position:relative;overflow:hidden;border-radius:24px;height:clamp(242px,67dvh,540px);background:#104655;box-shadow:0 0 0 2px #76cfe8,0 12px 38px #0004}
+.gm-tank-note{display:flex;flex-direction:column;gap:12px;min-width:0}
+.gm-tank-note small{letter-spacing:.1em;color:#9eeffe}
+.gm-tank-note h2{color:#ffeb94}
+.gm-tank-note strong{color:#b9f1e4}
+.gm-tank-note .gm-splash{font-size:clamp(21px,4vw,34px);font-weight:1000;color:#fff;font-style:italic;text-shadow:0 3px #07798f}
+.gm-tactic{border:1px solid #378696;border-radius:14px;padding:10px 12px;font-size:.92em;background:#002239aa;color:#bcecff}
+.gm-tank .gm-actions button{padding:.55em .6em}
+@media(prefers-reduced-motion:no-preference){
+ .gm-tank[data-mikagami=vs] .gm-splash,.gm-tank[data-mikagami=summon] .gm-splash{animation:gm-ripple-in .36s ease-out both}
+}
+@keyframes gm-ripple-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(orientation:portrait),(max-width:460px){
+ .gm-pool{grid-template-columns:1fr}
+ .gm-tank-note{gap:9px}
+ .gm-game .gm-tank .gm-nagi{height:clamp(154px,100dvh - 365px,46dvh)}
+ .gm-game .gm-tank .gm-strip button{min-width:44px}
+}
+@media(max-height:690px) and (orientation:portrait),(max-width:375px) and (orientation:portrait){
+ .gm-game .gm-tank{gap:8px}
+ .gm-game .gm-tank .gm-pool{gap:10px}
+ .gm-tank-note{gap:6px;font-size:14px}
+ .gm-tactic{padding:6px 9px}
+ .gm-game .gm-tank .gm-actions button{font-size:13px;padding:.3em .4em}
+}
+@media(orientation:landscape) and (max-height:560px) and (min-width:461px){
+ .gm-game .gm-tank{gap:7px;padding:6px 9px}
+ .gm-tank .gm-pool{gap:11px;grid-template-columns:.9fr 1.1fr}
+ .gm-tank .gm-strip{padding-block:1px;min-height:49px}
+ .gm-game .gm-tank .gm-strip button{min-width:44px}
+ .gm-tank .gm-nagi{height:min(78dvh,100dvh - 78px)}
+ .gm-tank-note{gap:5px;font-size:14px}
+ .gm-tank-note h2{font-size:1.15em}
+ .gm-game .gm-tank .gm-actions button{font-size:13px;padding:2px 4px}
+ .gm-tank .gm-actions{gap:4px}
+ .gm-tactic{padding:6px}
+}
+.gm-pool .gm-nagi{background:linear-gradient(163deg,#b7f9f9 0%,#3fb7cd 24%,#156097 68%,#17455c)}
+.gm-reef,.gm-nagi-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gm-nagi-art{object-fit:contain;background:#093046}
+.gm-game .gm-tank .gm-look{position:absolute;right:9px;top:9px;font-size:12px;background:#083849e8;color:#fff4cb;border-radius:18px;box-shadow:none;min-width:44px;padding:4px}
+.gm-nagi:has([data-stage="2d"]) .gm-look{display:none}

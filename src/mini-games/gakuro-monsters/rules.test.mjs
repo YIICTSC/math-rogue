@@ -1289,3 +1289,44 @@ test('Workshop has a single friend, retains the team and cannot be bypassed by a
  assert.equal(game.moves(s.roster.at(-1)).length,6)
  assert.deepEqual(game.machineLog(-1),[]);assert.deepEqual(game.machineLog(3),[])
 })
+
+test('Mikagami: first encounter, studied turn, rematch, stale receipts and unique certificate',()=>{
+ const s=game.start('leaf')
+ Object.assign(s,{region:'water',gates:true,dew:true,wins:['member','captain','waterMember'],observed:['silk','leaf','glint','spore','ripple','reed']})
+ s.observed.forEach(k=>game.record(s,k))
+ for(const rematch of [false,true]){
+  const b=game.encounter(s,'chime','waterCaptain')
+  assert.equal(b.mikagami.rematch,rematch)
+  assert.deepEqual(b.foe.hand,rematch?[5,4,1,0,3]:[1,0,4,5,3])
+  assert.equal(b.foe.hp,64)
+  const saved=structuredClone(s)
+  game.castNet(s,b,0);game.settle(s,b);assert.deepEqual(s,saved)
+  game.learn(s);const p=s.roster[0],before=[p.xp,p.bond,s.coins]
+  b.foe.venom=999;game.endTurn(s,b)
+  const previous=structuredClone(b)
+  game.settle(s,b);game.settle(s,b);game.settle(s,previous)
+  assert.deepEqual([p.xp,p.bond,s.coins],[before[0]+15,before[1]+1,before[2]+30])
+  assert.equal(s.wins.filter(n=>n==='waterCaptain').length,1)
+  assert.equal(game.valid(s),true)
+ }
+ assert.equal(game.encounter(s,'chime').mikagami,undefined)
+})
+test('Nagi tracks actual retaliations, healing and simultaneous knockouts, not predictions',()=>{
+ for(const reserve of [true,false]){
+  const s=game.start('ember')
+  if(reserve){s.squad.push(1);s.roster.push(game.friend('leaf'))}
+  const b=game.encounter(s,'chime','waterCaptain'),a=game.ally(b)
+  game.endTurn(s,b);assert.equal(b.foe.counter,4)
+  a.guard=3;a.hand=[0];game.preview(s,b,0)
+  assert.equal(b.mikagami.blocked,0)
+  game.playCard(s,b,0)
+  assert.deepEqual([b.mikagami.blocked,b.mikagami.returned],[3,1])
+  b.foe.hp=34;b.foe.hand=[4,0];b.foe.venom=2
+  game.endTurn(s,b);assert.equal(b.mikagami.cleared,true)
+  assert.equal(b.mikagami.restored,4)
+  b.foe.hp=1;b.foe.guard=0;b.foe.counter=4;a.hp=1;a.hand=[0];a.guard=0
+  game.playCard(s,b,0)
+  assert.equal(b.outcome,reserve?'victory':'defeat')
+  assert.equal(b.active,reserve?1:0)
+ }
+})

@@ -526,10 +526,24 @@ function side(p:Friend,hp:number):Side{
  draw(result,5);return result
 }
 type Deltas={seed?:number;fruit?:number;awakened?:number;breath?:number;summon?:number;combo?:number;mirage?:number;dodged?:number;freeze?:number;frostCost?:number;frostLoss?:number;burn?:number;recoil?:number;chain?:number;charge?:number;discharge?:number;generated?:number;counter?:number;retaliation?:number;ratio:number;damage:number;heal:number;block:number;poison:number;weak:number;effective:boolean;damaging:boolean}
+// Only the water captain's duel uses these notes. They live in memory,
+// not the field save. Study may change XP, coins and insight during a turn;
+// none of those is a safe receipt for a duel.
+function waterLineup(s:Save){
+ return s.squad.map(i=>i+':'+s.roster[i].id+':'+s.roster[i].bond).join('|')
+}
 export function encounter(s:Save,id:Id,school?:School){
  const challenger={...friend(id),xp:school==='dragonCaptain'?170:school==='dragonMember'?140:school==='starsCaptain'?140:school==='starsMember'?120:school==='snowCaptain'?120:school==='snowMember'?100:school==='volcanoCaptain'?100:school==='volcanoMember'?80:school==='cityCaptain'?80:school==='cityMember'?60:school==='mineCaptain'?60:school==='mineMember'?40:school==='waterCaptain'?40:school==='captain'||school==='waterMember'?20:school?10:0}
  const foesHP=school==='dragonCaptain'?111:school==='dragonMember'?84:school==='starsCaptain'?98:school==='starsMember'?75:school==='snowCaptain'?94:school==='snowMember'?73:school==='volcanoCaptain'?91:school==='volcanoMember'?66:school==='cityCaptain'?83:school==='cityMember'?62:school==='mineCaptain'?79:school==='mineMember'?56:school==='waterCaptain'?64:school==='waterMember'?48:school==='captain'?55:school?34:species[id][5]-6
  const foe=side(challenger,foesHP)
+ const mikagami=school==='waterCaptain'&&id==='chime'?
+  {rematch:s.wins.includes('waterCaptain'),lineup:waterLineup(s),blocked:0,returned:0,restored:0,cleared:false}:undefined
+ if(mikagami){
+  // Same ten cards and stats. A rematch previews the exhausting bell first.
+  // No free action: the whole opening is played from a regular draw pile.
+  foe.hand=mikagami.rematch?[5,4,1,0,3]:[1,0,4,5,3]
+  foe.pile=[0,1,0,0,2]
+ }
  if(school==='mineCaptain'&&id==='basalt'){
   // A readable opening: two turns of armour, a counter, then release.
   // Use an actual ten-card opponent deck; subsequent turns shuffle normally.
@@ -557,7 +571,7 @@ export function encounter(s:Save,id:Id,school?:School){
   // The two visible mana turns leave time to switch, defend or weaken.
   foe.hand=[2,3,1,4,0];foe.pile=[5,0,0,1,0]
  }
- return {id,school,cellar:false,shore:undefined as undefined|{lead:number;branch:Id;round:number;played:boolean},tower:undefined as undefined|TowerBattle,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
+ return {id,school,mikagami,cellar:false,shore:undefined as undefined|{lead:number;branch:Id;round:number;played:boolean},tower:undefined as undefined|TowerBattle,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
  actualDeltas:undefined as Deltas|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
@@ -672,6 +686,10 @@ function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  target.hp=Math.max(0,target.hp-Math.max(0,damage-target.guard));target.guard=Math.max(0,target.guard-damage)
  if(damage&&target.counter){
   const retaliation=target.counter
+  if(player&&b.mikagami){
+   b.mikagami.blocked+=Math.min(retaliation,source.guard)
+   b.mikagami.returned+=counter
+  }
   source.hp=Math.max(0,source.hp-Math.max(0,retaliation-source.guard))
   source.guard=Math.max(0,source.guard-retaliation);target.counter=0
  }
@@ -682,6 +700,10 @@ function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  target.freeze+=freeze
  target.burn+=burn;source.hp-=recoil
  target.venom+=m.poison||0;target.weak+=m.weak||0
+ if(!player&&b.mikagami){
+  b.mikagami.restored+=heal
+  if(m.cleanse&&(source.freeze||source.venom||source.weak||source.burn))b.mikagami.cleared=true
+ }
  if(m.cleanse){source.freeze=0;source.venom=0;source.weak=0;source.burn=0}
  if(m.counter)source.counter=m.counter
  source.hp+=heal;source.guard+=block
@@ -707,7 +729,7 @@ function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  if(breath)b.log='古竜の究極ブレス！ 覚醒終了'
 }
 function check(b:Battle){
- if((b.cellar||b.shore||b.tower||b.cup||b.rival||b.trial||b.lesson)&&ally(b).hp===0){
+ if((b.mikagami||b.cellar||b.shore||b.tower||b.cup||b.rival||b.trial||b.lesson)&&ally(b).hp===0){
   const next=b.allies.findIndex(u=>u.hp>0)
   if(next===-1){b.outcome='defeat';return}
   if(!b.foe.hp)switchTo(b,next)
@@ -878,6 +900,14 @@ export function holdSchool(s:Save){
 }
 export function settle(s:Save,b:Battle){
  if(b.tower){fileFloor(s,b);return}
+ if(b.school==='waterCaptain'){
+  // The existing +1 bond on each win invalidates its own receipt, including
+  // cloned results. No extra save fields and no second certificate.
+  const m=b.mikagami
+  if(!m||b.id!=='chime'||!canDuel(s,b.school)||m.lineup!==waterLineup(s)||
+     m.rematch!==s.wins.includes(b.school)||b.outcome!=='victory'||b.foe.hp!==0||
+     !b.allies[b.active]?.hp||s.squad[b.active]===undefined)return
+ }
  if(yardMate(b.id)||labMate(b.id)||b.id==='gremlin')return
  if(b.cellar||b.id==='schoolwyrm'){
   if(b.cellar&&b.id==='schoolwyrm'&&s.cellar===2&&validCellar(s)&&b.outcome==='victory'&&
