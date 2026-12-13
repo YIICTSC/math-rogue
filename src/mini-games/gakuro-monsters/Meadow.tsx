@@ -1,9 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react'
 import MonsterHero from './MonsterHero'
 import MonstersStage3D from './MonstersStage3D'
-import {name,sweepSpots,relicPoint,runePoint,icePoint,thermalPoint,circuitPoint,cavePoint,gatePoint,type Id,type Save,type Region} from './biology'
+import {dielOrders,dielTarget,dielVisitor,type Wild,name,sweepSpots,relicPoint,runePoint,icePoint,thermalPoint,circuitPoint,cavePoint,gatePoint,type Save,type Region} from './biology'
 
 export const places={
+ wing:[...dielOrders.wing.spot,'アヤバネ','Wing'],lantern:[...dielOrders.lantern.spot,'トウロウガ','Lantern'],chime:[...dielOrders.chime.spot,'ミナモベル','Chime'],
  lab:[2,2,'生物室','Lab'],shop:[6,2,'購買部','Store'],rival:[2,8,'ライバル','Rival'],
  member:[11,7,'若葉部員','Member'],captain:[12,2,'若葉部長','Captain'],herbs:[7,8,'薬草','Herbs'],
  silk:[...sweepSpots.silk,'イトマユ','Silk'],aqua:[8,3,'アワヒレ','Aqua'],ember:[12,5,'ヒバナリ','Ember'],leaf:[5,8,'コノハネ','Leaf']
@@ -24,7 +25,7 @@ export const places={
  relic:[...relicPoint,'星竜の遺跡','Star Ruins'],dragonMember:[11,7,'竜星部員','Member'],dragonCaptain:[12,2,'竜星部長','Captain']
 } as const
 export type Place=keyof typeof places
-export const wild=(k:Place):k is Extract<Place,Id>=>['aqua','silk','ember','leaf','glint','spore','ripple','reed','geode','mole','spark','coil','spring','cinder','fluff','floe','wisp','veil','scale','fang'].includes(k)
+export const wild=(k:Place):k is Wild=>['aqua','silk','ember','leaf','glint','spore','ripple','reed','geode','mole','spark','coil','spring','cinder','fluff','floe','wisp','veil','scale','fang'].includes(k)
 type Pos={x:number;y:number}
 const trees=[[0,0],[1,0],[4,0],[7,0],[10,0],[14,0],[0,4],[1,4],[6,4],[13,3],[14,4],[13,7],[13,8],[14,8],[0,9],[4,9],[8,9],[10,9],[14,9]]
 const forestTrees=[...trees,[2,1],[3,2],[3,3],[3,4],[7,1],[8,1],[9,1],[8,2],[8,3],[5,6],[6,6],[6,7],[6,8],[9,7],[9,8],[11,2],[12,2],[13,2],[0,8],[1,8],[2,8],[3,8],[4,8],[11,9],[12,9]]
@@ -46,14 +47,20 @@ const regions:Record<Region,Place[]>={
  mine:['waterExit','geode','mole','cave','mineMember','mineCaptain'],
  water:['groveExit','gate','ripple','reed','waterMember','waterCaptain'],
 }
-export const regionPoints=(s:Save)=>regions[s.region].filter(k=>k!=='herbs'||!s.herbs)
+export function regionPoints(s:Save){
+ const regular=regions[s.region].filter(k=>k!=='herbs'||!s.herbs)
+ const guest=dielVisitor(s)
+ if(guest)regular.push(guest)
+ return regular
+}
 const treesFor=(region:Region)=>region==='dragon'?spires:region==='stars'?moonTrees:region==='snow'?pines:region==='volcano'?basalt:region==='city'?towers:region==='mine'?ores:region==='water'?waterTrees:region==='forest'?forestTrees:trees
 const free=(x:number,y:number,region:Region)=>x>=0&&x<15&&y>=0&&y<10&&
  !(region==='school'&&x===9&&y!==5&&y!==6)&&!(region==='water'&&(x===5||x===9)&&y!==5)&&
  !treesFor(region).some(([a,b])=>x===a&&y===b)
 function distance(p:Pos,k:Place){return Math.hypot(p.x-places[k][0],p.y-places[k][1])}
 function nearby(p:Pos,net:boolean,s:Save){
- return regionPoints(s).filter(k=>(!net||wild(k))&&distance(p,k)<=1.5).sort((a,b)=>distance(p,a)-distance(p,b))[0]
+ // Research-only appearances never displace the original encounters.
+ return regionPoints(s).filter(k=>!dielTarget(k)&&(!net||wild(k))&&distance(p,k)<=1.5).sort((a,b)=>distance(p,a)-distance(p,b))[0]
 }
 function route(from:Pos,to:Pos,region:Region){
  const queue=[{x:from.x,y:from.y,path:[] as Pos[]}],seen=new Set([from.x+15*from.y])
@@ -245,7 +252,10 @@ export default function Meadow(props:Props){
  const [motion,setMotion]=useState({dx:0,dy:1,moving:false}),[knob,setKnob]=useState([0,0])
  const path=useRef<{steps:Pos[];goal?:Place}>({steps:[]})
  function interact(net=false,observe=false){
-  path.current={steps:[]};latest.current.visit(nearby(pos.current,net||observe,latest.current.s),net,observe)
+  path.current={steps:[]}
+  const live=latest.current.s,guest=dielVisitor(live)
+  const fallback=!net&&guest&&distance(pos.current,guest)<=1.5?guest:undefined
+  latest.current.visit(nearby(pos.current,net||observe,live)??fallback,net,observe)
  }
  function walk(x:number,y:number,goal?:Place){
   const steps=route(pos.current,{x,y},s.region)
@@ -299,8 +309,14 @@ export default function Meadow(props:Props){
  return <div className="gm-field">
  <div className="gm-map" onClick={e=>{const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
   <Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>
+  {s.diel&&(s.region==='school'||s.region==='forest'||s.region==='water')&&<div className="gm-diel-sky" aria-hidden data-hour={s.diel.time} data-weather={s.diel.sky}/>}
   {regionPoints(s).map(k=>{
    const [x,y,ja,en]=places[k]
+   if(dielTarget(k))return <button className="gm-poi gm-wild gm-visitor" key={k} data-landmark={k} data-visitor={k}
+    data-close={distance(s,k)<=2.5||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)+' · '+t('生態研究','Observe only')}>
+     <MonstersStage3D monsterId={k} name={name(k)} lowPower mode="dex"/>
+     <span>{(s.diel?.logs.includes(k)?'✓ ':'✧ ')+t(ja,en)}</span>
+   </button>
    return <button className={'gm-poi '+(wild(k)?'gm-wild':'')} key={k} data-landmark={k} data-creature={wild(k)?k:undefined} data-alert={wild(k)&&s.alert.includes(k)||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)}>
    {wild(k)?<MonstersStage3D monsterId={k} name={name(k)} lowPower mode="dex"/>:
     k==='member'||k==='waterMember'||k==='mineMember'||k==='cityMember'||k==='volcanoMember'||k==='snowMember'||k==='starsMember'||k==='dragonMember'||k==='rival'||k==='herbs'?<i>{k==='herbs'?'🌿':k!=='rival'?'🧑🏻‍🔬':'🧑🏻‍🎓'}</i>:null}

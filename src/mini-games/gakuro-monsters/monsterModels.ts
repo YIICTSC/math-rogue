@@ -1275,5 +1275,16 @@ export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail
     jelly?pivot(tail,0,-.183,.128):bird?pivot(head,0,-.051,.721):
     fungus?pivot(wings[1],.035,.164,.124):pivot(head,0,-.151,.459)
   const awaken=(visible:boolean)=>{for(const g of highlights)g.visible=visible}
-  return {parent, pose, size, spinWidth, awaken, coilBody:glider||snail||newt||otter||relic||drake, mature, source, target:head, color:forms[id][0]}
+  // The outdoor observation lens can close the wings and dim the abdomen
+  // independently, without changing normal idle, dex or combat clips.
+  function displayField(open:number,light:number){
+    if(flying||glow)wings.forEach((g,i)=>{
+      g.rotation.y=sides[i]*(1-open)*(flying?1.477:1.12)
+    })
+    if(lantern){
+      lantern.color.setScalar(.039+.961*light)
+      lantern.emissiveIntensity=light*1.42
+    }
+  }
+  return {parent, pose, displayField, size, spinWidth, awaken, coilBody:glider||snail||newt||otter||relic||drake, mature, source, target:head, color:forms[id][0]}
 }

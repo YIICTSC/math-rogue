@@ -1412,3 +1412,37 @@ test('Field net: measured reach, free retries, old tutorial, unlocked nets, rece
  assert.ok(game.sweepRate(s,'ripple','water')>game.sweepRate(s,'ripple','bug'))
  for(const args of [[3,0,1],[1,-1,1],[1,1,NaN],[1,2,1.1]])assert.equal(game.swingNet(s,'ripple',...args,'basic',0),undefined)
 })
+
+test('In-game weather: 36 skies, proximity, evidence, repetition and optional net only',()=>{
+ const s=game.start('aqua')
+ for(const id of ['silk','leaf','glint','spore','ripple'])game.observe(s,id,true)
+ s.wins.push('captain');s.dew=true
+ assert.ok(game.valid(s))
+ const base=game.fieldRate(s,'glint'),odds=game.sweepRate(s,'glint','bug')
+ assert.equal(game.rest(s,'night','ice'),false)
+ assert.equal(s.diel,undefined)
+ let combinations=0
+ for(const [region,id,time,sky,approach,evidence] of [['school','wing','dawn','clear',0,1],['forest','lantern','night','fog',1,0],['water','chime','dusk','rain',0,1]]){
+  s.region=region
+  for(const h of game.dielTimes)for(const w of game.dielSkies){
+   combinations++;assert.ok(game.rest(s,h,w))
+   assert.equal(game.dielVisitor(s),h===time&&w===sky?id:undefined)
+  }
+  game.rest(s,time,sky)
+  assert.equal(game.noteDiel(s,id,approach,evidence),false)
+  ;[s.x,s.y]=game.dielOrders[id].spot
+  assert.equal(game.noteDiel(s,id,1-approach,evidence),false)
+  assert.equal(game.noteDiel(s,id,approach,1-evidence),false)
+  assert.equal(game.noteDiel(s,id,approach,evidence),true)
+  const written=structuredClone(s)
+  assert.equal(game.noteDiel(s,id,approach,evidence),false)
+  assert.deepEqual(s,written);assert.deepEqual(game.migrate(structuredClone(s)),s)
+  assert.ok(s.seen.includes(id)&&!s.caught.includes(id))
+ }
+ assert.equal(combinations,36);assert.equal(game.dielBoost(s),5)
+ assert.equal(game.sweepRate(s,'glint','bug'),odds+5)
+ assert.equal(game.fieldRate(s,'glint'),base);assert.equal(s.coins,30);assert.equal(s.roster.length,1)
+ for(const logs of [['wing','wing'],['wing','gremlin'],new Array(1),null]){
+  assert.equal(game.valid({...s,diel:{...s.diel,logs}}),false)
+ }
+})

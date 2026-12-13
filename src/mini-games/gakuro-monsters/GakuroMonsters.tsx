@@ -15,6 +15,7 @@ import Sanctuary,{markings} from './Sanctuary'
 import StudyPanel from './StudyPanel'
 import LostLights,{GroveOpening,GroveResult} from './LostLights'
 import {RivalBook,RivalIntro,RivalResult,rivalComment} from './Rivals'
+import {DayPlan,DielVisit,DielEntry,skyText} from './Diel'
 import FieldNet from './FieldNet'
 import ChalkStory from './ChalkStory'
 import Classroom,{ClassResult} from './Classroom'
@@ -33,7 +34,7 @@ import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
 import './monsters.css'
 
-type Page='net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
+type Page='diel'|'watchlife'|'net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
 type Props={onExit:()=>void;languageMode?:LanguageMode}
 type Tr=(ja:string,en:string)=>string
 const art='sprites/mini-game-titles/gakuro-monsters.webp'
@@ -97,6 +98,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  function visit(k:Place|undefined,net:boolean,observe=false){
   const s=current.current!
   if(!k){say(net?t('生き物のそばで網を振ろう。','Approach a creature first.'):t('地図の目印をタップして近づこう。','Tap a landmark to walk there.'));return}
+  if(bio.dielTarget(k)){
+   if(!net&&bio.nearVisitor(s,k)){update(d=>bio.record(d,k));to('watchlife')}
+   return
+  }
   if(k==='rival'){showRival('mio');to('rivals');return}
   if(k==='groveExit'){update(d=>bio.travel(d,'forest'));field();return}
   if(k==='waterExit'){update(d=>bio.travel(d,'water'));field();return}
@@ -156,6 +161,15 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(!next)return
   update(d=>bio.record(d,next.id));setBattle(next);to('battle')
  }
+ const visitor=bio.dielVisitor(s)
+ if(page==='diel')return box(<>{heading(t('生き物の一日','Wildlife clock'),()=>to(origin))}
+  <DayPlan s={s} t={t} save={(time,sky)=>{
+   update(d=>{bio.rest(d,time,sky)})
+   field()
+  }}/></>)
+ if(page==='watchlife'&&visitor)return box(<>{heading(bio.name(visitor)+' · '+skyText(s,t))}
+  <DielVisit id={visitor} s={s} t={t} low={low} update={update} close={()=>field()}
+   guide={()=>{select(visitor);back('field');to('dex')}}/></>)
  if(page==='workshop')return box(<>{heading(t('きおく装置のなぞ','Memory mystery'),()=>to('journal'))}
   <Workshop s={s} t={t} english={english} low={low} update={update}
    guide={()=>{select('gremlin');back('workshop');to('dex')}} partner={i=>{index(i);back('workshop');to('partner')}}/></>)
@@ -259,7 +273,9 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='field')return frame(<div className="gm-field-screen">
  <div className="gm-strip"><strong>{goal}</strong>{studyButton}<button onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
  <Meadow key={s.region} s={s} move={p=>{say('');update(d=>Object.assign(d,p))}} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
- <div role="status" className="gm-foot">{toast||bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+t('目印をタップで移動','Tap to walk')}</div></div>)
+ <div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
+   skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
+   bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+t('目印をタップで移動','Tap to walk'))}</div></div>)
  if(page==='route')return box(<>{heading(dragon?t('竜星総合学園 · 地図','Ryusei'):stars?t('星詠み魔法学園 · 地図','Hoshiyomi'):snow?t('白銀学園 · 地図','Shirogane'):volcano?t('紅蓮学園 · 地図','Guren'):city?t('雷明科学学園 · 地図','Raimei'):mine?t('岩峰工科学園 · 地図','Iwamine'):water?t('水鏡学園 · 地図','Mikagami'):forest?t('翠緑の森 · 地図','Jade Forest'):t('学園地区 · 地図','School district'))}<p>{goal}</p>
  <div className="gm-grid">{regionPoints(s).map(k=><div className="gm-tile" key={k}>{places[k][english?3:2]} · {places[k][0]+1}, {places[k][1]+1}</div>)}</div>
  {travel}
@@ -269,6 +285,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='journal'||page==='lab')return box(<>{heading(page==='lab'?t('生物室 · 保護センター','Biology lab'):t('研究ノート','Journal'))}
  <p>{goal} · {funds} · {t('正解','Correct')} {s.study} · {t('回復薬','Potions')} {s.potions}</p>
  {cupButton}
+ <button onClick={()=>{back(page);to('diel')}}>{t('生き物の一日','Wildlife clock')}</button>
  <button onClick={()=>{back(page);to('studio')}}>{t('生物部の撮影室','Biology studio')}</button>
  <button onClick={()=>to('nursery')}>{t('小さな保護区','Sanctuary')}</button>
  {bio.towerOpen(s)&&<button onClick={()=>to('shore')}>{t('潮時計の干潟','Tidal flats')}</button>}
@@ -323,6 +340,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  }
  if(page==='dex')return box(<>{heading(t('生物図鑑','Field guide'),()=>to(origin))}
  <div className="gm-view"><Stage english={english} variant={rare===selected&&bio.hasVariant(s,selected)} monsterId={selected} workshop={selected==='gremlin'} habitat={bio.labBackground(selected)} yard={bio.yardMate(selected)} cellar={selected==='schoolwyrm'} name={bio.name(selected)} mode="dex" lowPower={low}/></div><Info id={selected} t={t}/>
+ {bio.dielTarget(selected)&&<DielEntry id={selected} s={s} t={t}/>}
  {bio.isCrab(selected)&&bio.shoreComplete(s)&&<strong>{t('干潟の図鑑 3/3 · 称号「潮時計の観察者」','Flats guide 3/3 · Tidewatcher title')}</strong>}
  <p>{t('発見','Seen')} {s.seen.length}/{bio.ids.length} · ★ {t('仲間にした姿','Befriended')} {s.caught.length} · ✓ {t('観察','Observed')} {s.observed.length}</p>
  {bio.hasVariant(s,selected)&&<button aria-pressed={rare===selected} onClick={()=>showRare(rare===selected?null:selected)}>

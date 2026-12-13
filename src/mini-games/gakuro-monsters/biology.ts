@@ -156,7 +156,7 @@ export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','re
 export type Wild=typeof wildlife[number]
 export type Region='school'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
 export type Save={
- version:3; machine?:1|2; lab?:Partial<Record<LabId,1|2>>; yard?:Partial<Record<YardId,1|2>>; cellar?:1|2|3|4; shore?:Shore; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:3; diel?:Diel; machine?:1|2; lab?:Partial<Record<LabId,1|2>>; yard?:Partial<Record<YardId,1|2>>; cellar?:1|2|3|4; shore?:Shore; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
@@ -187,7 +187,7 @@ export function valid(s:Save):boolean{
  (!s.wins.includes('starsMember')||!!s.runes)&&(!s.wins.includes('starsCaptain')||s.wins.includes('starsMember'))&&
  (s.relic===undefined||s.relic===true&&dragonOpen(s)&&dragonNotes(s))&&
  (!s.wins.includes('dragonMember')||!!s.relic)&&(!s.wins.includes('dragonCaptain')||s.wins.includes('dragonMember'))&&
- validClassroom(s)&&validCellar(s)&&validYard(s)&&validLab(s)&&validMachine(s)&&validRivals(s)&&validGrove(s)&&validSanctuary(s)&&validShore(s)&&validTower(s)&&
+ validDiel(s)&&validClassroom(s)&&validCellar(s)&&validYard(s)&&validLab(s)&&validMachine(s)&&validRivals(s)&&validGrove(s)&&validSanctuary(s)&&validShore(s)&&validTower(s)&&
  (s.cup===undefined||n(s.cup,8)&&(s.cup===0||eligible(s)))&&
  (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s)||s.region==='city'&&cityOpen(s)||s.region==='volcano'&&volcanoOpen(s)||s.region==='snow'&&snowOpen(s)||s.region==='stars'&&starsOpen(s)||s.region==='dragon'&&dragonOpen(s))
 }
@@ -518,13 +518,13 @@ export function sweepFrame(id:NetId,steps:number,tick:number,aim:number){
 export function sweepRate(s:Save,id:NetId,kind:NetKind){
  if(!netTarget(id))return 0
  const preferred=id==='ripple'?'water':'bug'
- const base=fieldRate(s,id)
- if(kind==='basic')return Math.min(100,base+8)
+ const base=fieldRate(s,id),insight=dielBoost(s)
+ if(kind==='basic')return Math.min(100,base+8+insight)
  if(kind==='bug'?!(s.observed.includes('silk')||s.observed.includes('glint')):kind!=='water'||!s.observed.includes('ripple'))return 0
- return base===100?100:Math.max(5,Math.min(100,base+(kind===preferred?26:-8)))
+ return base===100?100:Math.max(5,Math.min(100,base+(kind===preferred?26:-8)+insight))
 }
 type SweepReceipt={id:NetId;steps:number;tick:number;aim:number;kind:NetKind;roll:number;stamp:string}
-const sweepStamp=(s:Save)=>JSON.stringify([s.region,s.x,s.y,s.roster.length,s.squad.map(i=>[i,s.roster[i]]),s.net,s.study,s.dew,s.observed,s.alert])
+const sweepStamp=(s:Save)=>JSON.stringify([s.region,s.x,s.y,s.roster.length,s.squad.map(i=>[i,s.roster[i]]),s.net,s.study,s.dew,s.observed,s.alert,s.diel])
 function legalSwing(s:Save,q:SweepReceipt){
  const {id,steps,tick,aim,kind,roll}=q
  return netTarget(id)&&s.region===(id==='silk'?'school':id==='glint'?'forest':'water')&&s.seen.includes(id)&&
@@ -1529,3 +1529,55 @@ export function restoreMachine(s:Save,order:readonly number[]){
  if(s.squad.length<6)s.squad.push(s.roster.length)
  s.roster.push(friend('gremlin'));return true
 }
+
+
+// A small in-game weather clock. Its values are chosen, not fetched or
+// measured; all routes, wild populations and normal rewards stay available.
+export const dielTimes=['dawn','day','dusk','night'] as const
+export const dielSkies=['clear','rain','fog'] as const
+export const dielSpecies=['wing','lantern','chime'] as const
+export type DielId=typeof dielSpecies[number]
+export type DielTime=typeof dielTimes[number]
+export type DielSky=typeof dielSkies[number]
+type Diel={time:DielTime;sky:DielSky;logs:DielId[]}
+export const dielOrders={
+ wing:{region:'school',time:'dawn',sky:'clear',spot:[10,1],approach:0,evidence:1},
+ lantern:{region:'forest',time:'night',sky:'fog',spot:[8,4],approach:1,evidence:0},
+ chime:{region:'water',time:'dusk',sky:'rain',spot:[6,3],approach:0,evidence:1},
+} as const
+export const dielTarget=(id:string):id is DielId=>dielSpecies.some(v=>v===id)
+function allowedHere(s:Save,id:DielId){
+ return id==='wing'||(id==='lantern'?forestOpen(s):waterOpen(s))
+}
+function validDiel(s:Save){
+ const d=s.diel
+ return d===undefined||!!d&&dielTimes.includes(d.time)&&dielSkies.includes(d.sky)&&
+  Array.isArray(d.logs)&&d.logs.length<=3&&new Set(d.logs).size===d.logs.length&&
+  Array.from(d.logs).every(id=>dielTarget(id)&&s.seen.includes(id)&&allowedHere(s,id))
+}
+export function rest(s:Save,time:DielTime,sky:DielSky){
+ if(!dielTimes.includes(time)||!dielSkies.includes(sky)||!validDiel(s))return false
+ s.diel={time,sky,logs:s.diel?.logs.slice()??[]}
+ return true
+}
+export function dielVisitor(s:Save){
+ return dielSpecies.find(id=>{
+  const rule=dielOrders[id]
+  return s.region===rule.region&&s.diel?.time===rule.time&&s.diel.sky===rule.sky&&allowedHere(s,id)
+ })
+}
+export function nearVisitor(s:Save,id:DielId){
+ if(!dielTarget(id)||dielVisitor(s)!==id)return false
+ const [x,y]=dielOrders[id].spot
+ return Math.hypot(s.x-x,s.y-y)<=1.5
+}
+export function noteDiel(s:Save,id:DielId,approach:number,evidence:number){
+ if(!nearVisitor(s,id)||!validDiel(s)||!s.diel||s.diel.logs.includes(id))return false
+ const rule=dielOrders[id]
+ if(approach!==rule.approach||evidence!==rule.evidence)return false
+ record(s,id)
+ s.diel.logs.push(id)
+ return true
+}
+// Only the optional aimed net benefits, and each roll receives the bonus once.
+export const dielBoost=(s:Save)=>s.diel?.logs.length===dielSpecies.length&&validDiel(s)?5:0

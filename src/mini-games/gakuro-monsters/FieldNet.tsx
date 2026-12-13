@@ -72,7 +72,7 @@ export default function FieldNet({s,id,t,low,close,accept,result}:Props){
       <button disabled={steps>=2} onClick={()=>step(1)}>{t('静かに一歩','Step closer')}</button>
      </div>
      <div className="gm-net-row">{planes.map((label,n)=><button key={n} aria-pressed={aim===n} onClick={()=>point(n)}>{label}</button>)}</div>
-     <p role="status">{cue}</p>
+     <p role="status">{cue}{bio.dielBoost(s)>0&&t(' · 研究＋5',' · Study +5')}</p>
      <button className="gm-cta" aria-label={t('網を振る','Swing')} aria-describedby="gm-net-odds" onClick={swing}>{t('網を振る','Swing')+' · '}<span id="gm-net-odds">{(frame.matched?bio.sweepRate(s,id,net):0)+'%'}</span></button>
     </>}
    </div>

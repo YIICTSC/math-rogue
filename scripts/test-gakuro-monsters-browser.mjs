@@ -1200,14 +1200,38 @@ async function visit(width,height,requestDebug,lite=false) {
     assert.deepEqual(afterRematch.wins,beforeRematch.wins);assert.equal(afterRematch.coins,beforeRematch.coins+30);assert.equal(afterRematch.cup,8);
     assert.equal(afterRematch.roster.length,beforeRematch.roster.length);
     console.log('PASS Mikagami captain → introduction → VS → summon → rematch → victory → no duplicate certificate');
+    const traceDiel=async(id,time,weather,actions,answer,count)=>{
+      const start=await record();
+      await click(btn('手帳'));await click(btn('生き物の一日'));await next('diel');
+      await click(btn(time));await click(btn(weather));
+      await page.locator('.gm-almanac img').evaluate(i=>i.decode());if(count===1)await snap('diel-map');
+      await click(btn('この空で出発'));await next('field');
+      await click(page.locator('[data-landmark="'+id+'"]').first());await next('watchlife');
+      await screen('watchlife').locator('[data-stage="3d"] canvas').waitFor();
+      await click(btn('そっと近づく'));
+      const mistake={wing:'走って追う',lantern:'光を当てる',chime:'水面を揺らす'};
+      await click(btn(mistake[id]));assert.equal((await record()).diel.logs.length,count-1);
+      for(const label of actions)await click(btn(label));
+      await page.waitForTimeout(590);await snap('diel-'+id);
+      await click(btn(answer));await screen('watchlife').locator('[data-watch-step="done"]').waitFor();
+      if(count===3)assert.match(await screen('watchlife').innerText(),/網＋5/);
+      await click(btn('フィールドへ'));await next('field');
+      const end=await record();
+      assert.equal(end.diel.logs.length,count);assert(end.diel.logs.includes(id));
+      for(const k of ['coins','roster','squad','caught','cup','observed','wins'])assert.deepEqual(end[k],start[k]);
+    };
+    await traceDiel('chime','夕方','雨',['岸でじっと待つ'],'輪が２つ',1);
     await click(btn('森へ'));
     await btn('学園へ').waitFor();
     assert.equal((await record()).region,'forest');
     console.log('PASS waterside → habitat decisions → retry gate → certificate → save/reopen → forest');
+    await traceDiel('lantern','夜','霧',['明かりを消す'],'点いたり消えたり',2);
     await click(btn('学園へ'));await btn('生物室').waitFor()
     assert.equal((await record()).region,'school')
     await page.keyboard.press('ArrowRight')
     assert.equal((await record()).x,5)
+    await traceDiel('wing','朝','晴れ',['一歩下がる'],'目のような模様',3);
+    console.log('PASS three habitats → weather and time → behavior observations → field');
     assert.deepEqual(await unchanged(),before)
     console.log('PASS research report → member → evolution → captain → forest observation & battle → continue → return');
   }

@@ -819,3 +819,46 @@
  .gm-observer:has(.gm-ready-net){gap:6px;padding-block:5px}
  .gm-observer:has(.gm-ready-net) .gm-pair .gm-view{height:24dvh}
 }
+
+.gm-diel-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gm-diel-sky[data-hour=dawn]{background:linear-gradient(145deg,#ffe6a182,#fff4c130,transparent)}
+.gm-diel-sky[data-hour=dusk]{background:linear-gradient(150deg,#f77f286b,#6e435671)}
+.gm-diel-sky[data-hour=night]{background:linear-gradient(135deg,#161b5eb3,#142442aa)}
+.gm-diel-sky[data-weather=rain]::before,.gm-diel-sky[data-weather=fog]::before{content:'';position:absolute;inset:-28px}
+.gm-diel-sky[data-weather=rain]::before{background-image:repeating-linear-gradient(112deg,#c9f0ff8f 0 1px,transparent 1px 21px);mask-image:repeating-linear-gradient(0deg,#000b 0 9px,transparent 10px 26px);animation:gm-rain 2.5s linear infinite}
+.gm-diel-sky[data-weather=fog]::before{background:repeating-linear-gradient(165deg,#ecfbff03,#d4e7f14d 15%,#ecfbff03 30%);animation:gm-mist 8s ease-in-out infinite alternate}
+.gm-game .gm-map .gm-visitor{background:#ffec993f;box-shadow:0 0 0 2px #fff3b5,0 0 18px #ffe96b;border-radius:50%}
+.gm-game .gm-map .gm-visitor>span:last-child{background:#573559;color:white}
+.gm-visitor>[data-stage]{animation:gm-diel-bob 3.4s ease-in-out infinite alternate}
+.gm-visitor[data-visitor=lantern]>[data-stage]{animation-duration:1.7s}
+.gm-visitor[data-close]>[data-stage]{animation:none;transform:scale(.78) translateY(-8%)}
+@keyframes gm-rain{to{transform:translate(-10px,26px)}}
+@keyframes gm-mist{to{transform:translateX(22px)}}
+@keyframes gm-diel-bob{to{transform:translate(6%,-10%)}}
+@media(prefers-reduced-motion:reduce){.gm-visitor>[data-stage],.gm-diel-sky[data-weather]::before{animation:none}}
+.gm-diel-plan,.gm-diel-study{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:15px}
+.gm-almanac,.gm-diel-options{display:grid;gap:10px}
+.gm-almanac img{display:block;width:100%;height:auto;aspect-ratio:3;border-radius:14px}
+.gm-almanac p{display:flex;justify-content:space-between;gap:4px;padding:5px}
+.gm-almanac p[data-current]{background:#164648;border-radius:8px;color:var(--sun)}
+.gm-almanac small,.gm-diel-options small{color:var(--mint);font-size:.9em}
+.gm-diel-options>div{display:flex;gap:4px}
+.gm-game .gm-diel-options button{min-width:44px;flex:1;padding:.35em .15em;font-size:.96em}
+.gm-diel-options strong{color:var(--sun)}
+.gm-diel-options>div button[aria-pressed=true]{background:#ffcf67;box-shadow:inset 0 0 0 3px #c2782e,0 3px #965524}
+.gm-diel-options button[aria-pressed=true]::before{content:'✓ '}
+.gm-diel-study .gm-view{height:auto;aspect-ratio:1.68}
+.gm-diel-entry{background:#143e46;padding:10px 14px;border-radius:16px;color:var(--mint)}
+.gm-diel-entry strong{color:var(--sun)}
+@media(orientation:portrait),(max-width:510px){
+ .gm-diel-plan,.gm-diel-study{grid-template-columns:1fr}
+ .gm-game:is([data-gakuro-monsters=diel],[data-gakuro-monsters=watchlife]) .gm-page{max-width:540px}
+}
+@media(max-height:610px){
+ .gm-game:is([data-gakuro-monsters=diel],[data-gakuro-monsters=watchlife]) .gm-page{padding:5px 8px 8px;gap:6px}
+ .gm-diel-plan,.gm-diel-study{gap:8px;font-size:13px}
+ .gm-almanac,.gm-diel-options{gap:7px}
+ .gm-almanac p{padding:3px}
+ .gm-almanac img{max-height:112px;object-fit:cover}
+ .gm-diel-study .gm-view{max-height:225px}
+}
