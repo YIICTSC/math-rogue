@@ -236,6 +236,7 @@ async function visit(width,height,requestDebug,lite=false) {
       }
       await next('result')
       assert.ok((await record()).wins.includes(goal))
+      if(goal==='dragonCaptain')await page.locator('.gm-pass').filter({hasText:'8/8'}).waitFor();
       await snap(goal)
       await click(btn('フィールドへ'))
     }
@@ -507,6 +508,59 @@ async function visit(width,height,requestDebug,lite=false) {
     await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
     await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),seventh);
+    await click(btn('地図'));await click(btn('竜星総合学園へ'));await next('field');
+    assert.equal((await record()).region,'dragon');
+    await page.waitForTimeout(350);await snap('dragon');
+    await click(btn('竜星部長'));await next('school');
+    assert.equal(await btn('交流戦を始める').isEnabled(),false);
+    await click(btn('‹ 戻る'));
+    await click(btn('星竜の遺跡'));await next('relic');
+    assert.equal(await btn('遺跡を調べる').isEnabled(),false);
+    await click(btn('‹ 戻る'));
+    for(const [species,choice] of [['イワコロネ','石の跡を調べる'],['ソラキバ','星の光を追う']]){
+      await click(btn(species));await next('observe');
+      await click(btn(choice));await page.locator('[data-stage="3d"] canvas').waitFor();
+      await page.waitForTimeout(400);await snap(species);
+      await click(btn('フィールドへ'));
+    }
+    await click(btn('星竜の遺跡'));await next('relic');
+    await page.locator('.gm-mine img').evaluate(img=>img.decode());
+    await click(btn('遺跡を調べる'));
+    const relic=act=>click(page.locator('[data-relic="'+act+'"]'));
+    await relic('stone');
+    assert.match(await page.locator('.gm-aqueduct [role=status]').innerText(),/水/);
+    await relic('turn');await click(btn('１手戻る'));
+    for(const act of ['turn','turn','stone','freeze'])await relic(act);
+    await relic('turn');
+    assert.equal(await page.locator('[data-relic="stone"]').isEnabled(),true);
+    await click(btn('やり直す'));
+    for(const act of ['turn','turn','stone','freeze'])await relic(act);
+    assert(!(await record()).relic);
+    await snap('relic');
+    await relic('star');
+    assert.equal((await record()).relic,true);
+    await click(btn('‹ 戻る'));
+    await duel('竜星部員','dragonMember');
+    await click(btn('竜星部長'));await next('school');
+    await click(btn('交流戦を始める'));await next('battle');
+    await click(btn('ターン終了'));await click(btn('ターン終了'));
+    await page.locator('.gm-resonance img').evaluate(img=>img.decode());
+    await snap('dragon-awakening');
+    await page.locator('.gm-resonance').waitFor({state:'detached'});
+    await snap('dragon-breath');
+    await click(btn('退く'));await next('field');
+    assert(!(await record()).wins.includes('dragonCaptain'));
+    await duel('竜星部長','dragonCaptain');
+    const eighth=await record();
+    assert(['captain','waterCaptain','mineCaptain','cityCaptain','volcanoCaptain','snowCaptain','starsCaptain','dragonCaptain'].every(goal=>eighth.wins.includes(goal)));
+    assert(eighth.relic&&eighth.runes&&eighth.ice&&eighth.thermal&&eighth.cave&&eighth.gates&&eighth.circuit);
+    await click(btn('手帳'));await snap('all-certificates');await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    assert.deepEqual(await record(),eighth);
+    await click(btn('星詠みへ'));
+    await btn('古代遺跡').waitFor();
+    assert.equal((await record()).region,'stars');
+    console.log('PASS relic → dragon duel → eight certificates → save/reopen → stars');
     await click(btn('白銀へ'));
     await btn('氷の洞窟').waitFor();
     assert.equal((await record()).region,'snow');

@@ -70,7 +70,7 @@ export default function DeckLab({p,study,t,stat,close,apply}:Props){
   const count=pile.filter(i=>i===n).length
   return <button key={n} disabled={!unlocked(n)} onClick={()=>select(n)}>
    <strong>⚡{m.cost} {m.name} ×{count}</strong>
-   <small>{unlocked(n)?(bio.neutral(n)?t('無','N'):bio.species[p.id][1])+' · '+stat(m):condition(n)}</small>
+   <small>{unlocked(n)?(bio.neutral(n)?t('無','N'):m.element??bio.species[p.id][1])+' · '+stat(m):condition(n)}</small>
   </button>
  })}</div>
  <p>{t('基本の技と進化後の必殺技は残るよ。×は山札の合計枚数。','Core moves and finishers stay. × counts copies in the whole deck.')}</p>

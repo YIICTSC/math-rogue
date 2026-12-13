@@ -25,18 +25,27 @@ const notes:Record<Wild,Study>={
  floe:{cue:'川から拾った青い石を抱えている。',choices:['川に飛びこむ','岸から見守る'],safe:1,finding:'左岸から浅瀬に石をあてると、氷の橋ができた！'},
  wisp:{cue:'羽の光が古い石板に３つの形を描いている。',choices:['花びらを観察する','羽をつかむ'],safe:0,finding:'△は芽、◇は星、○は月のしるし。手帳に写したよ！'},
  veil:{cue:'羽を広げて川と石を指している。',choices:['石板をゆする','羽の模様を写す'],safe:1,finding:'□は石、▽は水。ホタルメの三角とは向きが逆だね。'},
+ scale:{cue:'水の引いた道に渦巻きの跡がある。',choices:['石の跡を調べる','目の前をふさぐ'],safe:0,finding:'□の道に水がないときだけ、岩を押していた。'},
+ fang:{cue:'額の星と遺跡の門が同時に光っている。',choices:['すぐに手をのばす','星の光を追う'],safe:1,finding:'◇の水車が急流で回ると、門の星が光るんだ。'},
 }
 export function observationNote(s:Save,id:bio.Id){
  const species=s.observed.find(k=>k===id)
  return species?notes[species].finding:null
 }
 export function quest(s:Save,t:Tr){
+ if(s.region==='dragon'){
+  if(!bio.dragonNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('scale')?'fang':'scale')
+  if(!s.relic)return t('星竜の遺跡を復旧','Repair the sluice')
+  if(!s.wins.includes('dragonMember'))return t('竜星部員と対戦','Meet the member')
+  if(!s.wins.includes('dragonCaptain'))return t('竜星部長に挑戦','Face the captain')
+  return t('全国大会出場資格 ✓','Nationals eligible ✓')
+ }
  if(s.region==='stars'){
   if(!bio.starsNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('wisp')?'veil':'wisp')
   if(!s.runes)return t('古代遺跡で魔法陣を解読','Read the circle')
   if(!s.wins.includes('starsMember'))return t('星詠み部員と対戦','Meet the member')
   if(!s.wins.includes('starsCaptain'))return t('星詠み部長に挑戦','Face the captain')
-  return t('星詠みの研究認定証 ✓','Hoshiyomi certified ✓')
+  return t('地図から竜星へ','Map → Ryusei')
  }
  if(s.region==='snow'){
   if(!bio.snowNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('fluff')?'floe':'fluff')
@@ -92,7 +101,7 @@ export function Observer({s,id,t,low,onAction,onWatch,onClose}:{
  <header className="gm-strip"><button onClick={onClose}>{t('‹ 戻る','‹ Back')}</button><strong>{t('観察','Observe')} · {bio.name(id)}</strong>
  <span>{alert?t('警戒中','Alert'):s.observed.includes(id)?t('記録済み','Recorded'):t('未調査','New')}</span></header>
  <div className="gm-pair">
- <div className="gm-view"><Stage monsterId={id} name={bio.name(id)} mode="partner" action={success?'win':alert?'hit':'idle'} forest={s.region==='forest'} water={s.region==='water'} mine={s.region==='mine'} city={s.region==='city'} volcano={s.region==='volcano'} snow={s.region==='snow'} stars={s.region==='stars'} lowPower={low} english={t('','en')==='en'}/></div>
+ <div className="gm-view"><Stage monsterId={id} name={bio.name(id)} mode="partner" action={success?'win':alert?'hit':'idle'} forest={s.region==='forest'} water={s.region==='water'} mine={s.region==='mine'} city={s.region==='city'} volcano={s.region==='volcano'} snow={s.region==='snow'} stars={s.region==='stars'} dragon={s.region==='dragon'} lowPower={low} english={t('','en')==='en'}/></div>
  <div className="gm-copy" aria-live="polite">{success?<><small>{t('研究ノートに記録 ✓','Recorded ✓')}</small><h2>{finding}</h2></>:<>
  {alert&&<p>{t('びっくりしたみたい。落ち着ける方法を試そう。','Startled! Approach quietly.')}</p>}<h2>{cue}</h2></>}</div></div>
  {!success&&<div className="gm-actions">{choices.map((choice,i)=><button key={choice} onClick={()=>{onWatch(i===safe);show(i===safe)}}>{choice}</button>)}</div>}

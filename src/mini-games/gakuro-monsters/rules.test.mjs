@@ -542,3 +542,49 @@ test('Spirits promote one real card and empower only the next attack; a mirage p
  game.endTurn(s,b)
  assert.equal(b.actualDeltas.combo,5);assert.equal(b.foe.summon,0)
 })
+
+test('Seven prior field discoveries restore the sky sluice; eight distinct captains confer qualification',()=>{
+ const s=game.start('leaf')
+ for(const id of ['leaf','silk','glint','spore','ripple','reed','mole','geode','spark','coil','spring','cinder','fluff','floe','wisp','veil'])game.observe(s,id,true)
+ Object.assign(s,{dew:true,gates:true,cave:true,circuit:true,thermal:true,ice:true,runes:true,region:'stars',
+   wins:['member','captain','waterMember','waterCaptain','mineMember','mineCaptain','cityMember','cityCaptain','volcanoMember','volcanoCaptain','snowMember','snowCaptain','starsMember']})
+ game.travel(s,'dragon');assert.equal(s.region,'stars')
+ s.wins.push('starsCaptain')
+ assert.deepEqual(game.migrate(structuredClone(s)),s)
+ game.travel(s,'dragon');assert.equal(s.region,'dragon')
+ const route=['turn','turn','stone','freeze','star']
+ ;[s.x,s.y]=game.relicPoint
+ game.observe(s,'scale',true);assert.equal(game.finishRelic(s,route),false)
+ game.observe(s,'fang',true)
+ const before=structuredClone(s)
+ for(const invalid of [[],new Array(5),['stone',...route],route.slice(0,-1),[...route,'turn'],[...Array(126).fill('turn'),...route]])assert.equal(game.finishRelic(s,invalid),false)
+ assert.deepEqual(s,before);assert.equal(game.canDuel(s,'dragonMember'),false)
+ assert.equal(game.finishRelic(s,route),true)
+ assert.equal(game.finishRelic(s,route),false)
+ assert.deepEqual(s.roster,before.roster);assert.equal(game.canDuel(s,'dragonCaptain'),false)
+ assert.equal(game.eligible(s),false)
+ for(const [duel,id] of [['dragonMember','shell'],['dragonCaptain','wyrm'],['dragonCaptain','wyrm']]){
+  assert.ok(game.canDuel(s,duel))
+  const b=game.encounter(s,id,duel);b.outcome='victory';game.settle(s,b)
+ }
+ assert.equal(s.wins.filter(k=>k==='dragonCaptain').length,1)
+ game.travel(s,'stars');assert.equal(s.region,'stars')
+ game.travel(s,'dragon')
+ const loaded=game.migrate(structuredClone(s))
+ assert.equal(loaded.relic,true);assert.equal(game.eligible(loaded),true)
+ for(const id of game.certificates)assert.equal(game.eligible({...s,wins:s.wins.filter(k=>k!==id).concat('member')}),false)
+})
+test('Resonance reserves exactly one breath, announces it and clears its charge as previewed',()=>{
+ const s=game.start('wyrm'),b=game.encounter(s,'wyrm','dragonCaptain'),a=game.ally(b)
+ a.hand=[2,3,1];a.pile=[5,0,0,1,0,4,0];a.discard=[]
+ game.playCard(s,b,0);assert.equal(a.mana,1)
+ game.playCard(s,b,0);assert.equal(a.awake,true)
+ assert.equal(a.hand[0],5);assert.equal(a.cards[5].breath,true);assert.equal(game.preview(s,b,0).mana,0)
+ game.endTurn(s,b);assert.equal(a.hand[0],5)
+ game.playCard(s,b,0);assert.equal(a.spent,true);assert.equal(a.awake,false);assert.equal(a.mana,0)
+ assert.equal(a.cards[5].breath,undefined)
+ game.endTurn(s,b);assert.equal(game.intent(b).breath,true);assert.equal(b.foe.awake,true)
+ game.endTurn(s,b);assert.equal(b.foe.spent,true)
+ const fresh=game.encounter(s,'wyrm','dragonCaptain')
+ assert.equal(game.ally(fresh).spent,false);assert.equal(game.ally(fresh).cards[5].name,'流星の翼')
+})

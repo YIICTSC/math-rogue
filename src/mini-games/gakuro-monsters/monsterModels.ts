@@ -127,6 +127,8 @@ class Sculpt {
 
 export type Motion='idle'|'attack'|'hit'|'win'|'capture'|'evolve'|'guard'|'walk'|'special'|'swap'
 export const forms = {
+  scale: ['#eabd59','shell'], shell: ['#ce905b','scale'],
+  fang: ['#51ccff','wyrm'], wyrm: ['#448cff','fang'],
   wisp: ['#79ffe2','bloom'], bloom: ['#50ffcc','wisp'],
   veil: ['#db98ff','eclipse'], eclipse: ['#a47aff','veil'],
   fluff: ['#69d4ea','drift'], drift: ['#41bcf4','fluff'],
@@ -161,17 +163,18 @@ export function sculptMonster(id:keyof typeof forms) {
   const seal=id==='spring'||id==='geyser',newt=id==='cinder'||id==='caldera'
   const hare=id==='fluff'||id==='drift',otter=id==='floe'||id==='berg'
   const sprite=id==='wisp'||id==='bloom',owl=id==='veil'||id==='eclipse'
-  const mature=['bloom','eclipse','drift','berg','caldera','geyser','volt','dynamo','basalt','miner','chime','crane','lantern','cap','blaze','grove','tide','wing'].includes(id)
+  const relic=id==='scale'||id==='shell',drake=id==='fang'||id==='wyrm'
+  const mature=['shell','wyrm','bloom','eclipse','drift','berg','caldera','geyser','volt','dynamo','basalt','miner','chime','crane','lantern','cap','blaze','grove','tide','wing'].includes(id)
   const parent=new T.Group(), material=new T.MeshStandardMaterial({vertexColors:true,roughness:.75})
   function pivot(base:T.Group,x=0,y=0,z=0) {
     const g=new T.Group(); g.position.set(x,y,z);base.add(g);return g
   }
   const rig=pivot(parent),torso=pivot(rig)
-  const head=pivot(torso,0,sprite?.941:owl?1.095:hare?1.035:otter?1.13:seal?(mature?1.039:.933):newt?.522:glider?1.103:snail?.67:stone?(mature?1.557:.66):burrow?(mature?1.208:.807):bird?(mature?1.99:1.184):jelly?1.189:fire?(mature?1.46:1.25):forest?(mature?1.56:1.22):water?.96:fungus?.678:flying?1.22:1,
-    sprite?.061:owl?.067:hare?.077:otter?.019:seal?.113:newt?.438:glider?.241:snail?.551:stone?.037:burrow?.224:bird?.226:jelly?0:fire?.2:forest?.58:water?.37:fungus?.197:.11)
-  const tail=pivot(torso,0,hare?.346:otter?.163:seal?.217:newt?.364:snail?(mature?.885:.804):jelly?.704:bird?(mature?1.051:.727):water?.94:.7,hare?-.512:otter?-.359:seal?-.516:newt?-.508:snail?-.365:jelly?0:water?-.51:-.38)
+  const head=pivot(torso,0,drake?(mature?1.452:1.154):relic?.58:sprite?.941:owl?1.095:hare?1.035:otter?1.13:seal?(mature?1.039:.933):newt?.522:glider?1.103:snail?.67:stone?(mature?1.557:.66):burrow?(mature?1.208:.807):bird?(mature?1.99:1.184):jelly?1.189:fire?(mature?1.46:1.25):forest?(mature?1.56:1.22):water?.96:fungus?.678:flying?1.22:1,
+    drake?.212:relic?(mature?.597:.453):sprite?.061:owl?.067:hare?.077:otter?.019:seal?.113:newt?.438:glider?.241:snail?.551:stone?.037:burrow?.224:bird?.226:jelly?0:fire?.2:forest?.58:water?.37:fungus?.197:.11)
+  const tail=pivot(torso,0,drake?.422:hare?.346:otter?.163:seal?.217:newt?.364:snail?(mature?.885:.804):jelly?.704:bird?(mature?1.051:.727):water?.94:.7,drake?-.297:hare?-.512:otter?-.359:seal?-.516:newt?-.508:snail?-.365:jelly?0:water?-.51:-.38)
   const eyes=pivot(head,0,.002,0)
-  const wings=sides.map(s=>sprite?pivot(torso,s*.201,.736,-.085):owl?pivot(torso,s*.374,.813,-.008):hare?pivot(torso,s*.411,.617,.137):otter?pivot(torso,s*.367,.663,.131):seal?pivot(torso,s*.398,.473,.044):newt?pivot(torso,s*.466,.226,.233):glider?pivot(torso,s*.25,.733,0):snail?pivot(torso,s*.46,mature?.885:.804,-.365):stone?pivot(torso,s*(mature?.74:.556),mature?1.21:.532,.027):burrow?pivot(torso,s*(mature?.536:.399),mature?.84:.564,.106):jelly?pivot(torso,s*.35,.919,.146):bird?pivot(torso,s*.279,mature?1.083:.717,-.089):fungus?pivot(torso,s*.706,.498,.361):pivot(torso,s*(fire?.29:water?.38:.18),flying?1.05:water?.87:1.02,water?.14:-.13))
+  const wings=sides.map(s=>drake?pivot(torso,s*.316,.919,-.089):relic?pivot(torso,s*.453,.333,.189):sprite?pivot(torso,s*.201,.736,-.085):owl?pivot(torso,s*.374,.813,-.008):hare?pivot(torso,s*.411,.617,.137):otter?pivot(torso,s*.367,.663,.131):seal?pivot(torso,s*.398,.473,.044):newt?pivot(torso,s*.466,.226,.233):glider?pivot(torso,s*.25,.733,0):snail?pivot(torso,s*.46,mature?.885:.804,-.365):stone?pivot(torso,s*(mature?.74:.556),mature?1.21:.532,.027):burrow?pivot(torso,s*(mature?.536:.399),mature?.84:.564,.106):jelly?pivot(torso,s*.35,.919,.146):bird?pivot(torso,s*.279,mature?1.083:.717,-.089):fungus?pivot(torso,s*.706,.498,.361):pivot(torso,s*(fire?.29:water?.38:.18),flying?1.05:water?.87:1.02,water?.14:-.13))
   const legs:T.Group[]=[]
   const body=new Sculpt(),face=new Sculpt(),gaze=new Sculpt(), plume=new Sculpt()
   const leafy='#2f9f53', pine='#195752', mint='#c2ef70', red='#d73146', peach='#ff8b30'
@@ -182,7 +185,121 @@ export function sculptMonster(id:keyof typeof forms) {
     if(fire)for(const s of sides)limb.blade(milk,[s*.048,-y+.105,.15],[s*.056,-y+.115,.226],[s*.061,-y+.028,.26],.036,.036)
     limb.finish(g,material);legs.push(g)
   }
-  if(sprite){
+  const resonance=drake&&mature?pivot(torso):null
+  const highlights:T.Group[]=resonance?[resonance]:[]
+  if(drake){
+    const sky=mature?'#1985ce':'#44b9f1',blue=mature?'#123f9f':'#1a70bc',white='#f6fff9'
+    const gold=mature?'#ffc130':'#ff751f',pearl='#fff5d7'
+    const halo=new Sculpt(),flare=resonance?new T.MeshBasicMaterial({vertexColors:true}):null
+    body.loft(blue,[[0,.213,-.123,0,0],[0,.354,-.093,.393,.422],[0,.61,-.077,.465,.492],
+      [0,.945,.019,.297,.307],[0,mature?1.367:1.107,.139,.189,.21],[0,mature?1.461:1.131,.146,0,0]],sky)
+    body.loft('#bee4ff',[[0,.234,.022,0,0],[0,.447,.268,.271,.165],[0,.651,.334,.256,.132],
+      [0,.897,.289,.192,.104],[0,mature?1.256:1.002,.277,.159,.104],[0,mature?1.298:1.053,.269,0,0]],white)
+    face.oval(blue,[0,.019,0],[.521,.424,.467],sky)
+    face.oval('#b7dcff',[0,-.147,.376],[.275,.157,.279],white)
+    face.blade(ink,[-.155,-.166,.566],[0,-.25,.71],[.155,-.166,.566],.014,.011)
+    plume.blade(blue,[0,.137,.198],[.079,-.43,-.497],[.24,.16,-.896],.183,.151,sky)
+    plume.blade(gold,[.159,-.059,-.721],[.284,.127,-.998],[.326,.401,-.939],.084,.058,pearl)
+    for(const s of sides){
+      face.oval(blue,[s*.085,-.068,.604],[.022,.017,.021])
+      face.strata([[s*.174,-.306,.583,0,0],[s*.16,-.154,.58,.043,.046]], [white],6)
+      face.blade(blue,[s*.332,.072,0],[s*.646,.19,-.151],[s*.711,.392,-.26],.139,.067,sky)
+      face.blade(sky,[s*.366,.015,0],[s*.601,-.006,-.097],[s*.656,.1,-.236],.087,.057,white)
+      if(mature){
+        face.blade(gold,[s*.217,.245,-.029],[s*.303,.44,-.12],[s*.378,.714,-.373],.085,.072,pearl)
+        face.blade(gold,[s*.048,.207,.417],[s*.226,.178,.37],[s*.462,.258,.127],.048,.031)
+      }
+      const arm=new Sculpt()
+      arm.blade(blue,[0,0,.07],[s*.19,-.244,.232],[s*.052,-.321,.381],.109,.116,sky)
+      arm.oval(sky,[s*.049,-.305,.361],[.103,.095,.137],white)
+      arm.finish(pivot(torso,s*.323,.869,.044),material)
+      foot(s*.242,.456,-.036,sky,blue)
+      const wing=new Sculpt(),mantle=new Sculpt(),span=mature?1.069:.527
+      for(let k=0;k<4;k++){
+        const h=(mature?.951:.441)-k*(mature?.323:.159)
+        const tip:V=[s*span*(1-.038*k),h,-.36-k*.047]
+        wing.blade(blue,[0,.038,-.071],[s*span*.501,h*.42+.219,-.283],tip,
+          mature?.199:.124,.068,k===0?sky:white)
+        if(resonance)mantle.blade('#ffbc2d',[s*span*.433,h*.273+.208,-.152],
+          [s*span*.753,h*.572+.163,-.343],tip,.06,.044,'#fffbe1')
+      }
+      wing.finish(wings[s===1?1:0],material)
+      if(flare){
+        const stripe=pivot(wings[s===1?1:0])
+        mantle.finish(stripe,flare);stripe.visible=false;highlights.push(stripe)
+      }
+      if(resonance)for(let i=0;i<4;i++){
+        const y=.459+i*.172
+        halo.strata([[s*.258,y,.204,0,0],[s*.316,y+.048,.203,.061,.069],
+          [s*.383,y+.192,.187,0,0]],['#ffad1a','#fff4b6'],6)
+      }
+    }
+    const starY=mature?.406:.359, r=mature?.237:.164
+    face.oval(gold,[0,starY,.301],[r*.512,r*.512,.056],pearl)
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*2/5,x=r*Math.sin(a),y=r*Math.cos(a)
+      face.blade(gold,[0,starY,.313],[x*.476,starY+y*.476,.33],[x,starY+y,.306],r*.294,.046,mature?pearl:'#ffa432')
+    }
+    const y=mature?1.021:.803
+    for(let i=0;i<16;i++){
+      const a=i*Math.PI/8
+      body.oval(mature?gold:pearl,[.3*Math.sin(a),y-.064*Math.cos(a),.052+.311*Math.cos(a)],
+        [.083,.08,.082],mature?'#ffdd77':white,8)
+    }
+    body.oval('#b6eaff',[0,y-.069,.443],[.113,.112,.097],white)
+    if(resonance&&flare){
+      halo.oval('#ffce45',[0,y-.069,.442],[.122,.124,.113],white)
+      const ring:V[]=Array.from({length:49},(_,i)=>[Math.sin(i*Math.PI/24)*.882,1.276+.886*Math.cos(i*Math.PI/24),-.487])
+      halo.wire('#fff6a1',ring,.021,'#fffdeb')
+      for(let i=0;i<12;i++){
+        const [x,z,d]=ring[i*4]
+        halo.strata([[x,z-.103,d,0,0],[x,z,d,.059,.059],[x,z+.103,d,0,0]],['#ffd044',white],5)
+      }
+      halo.finish(resonance,flare)
+      // These stripes move with their wings. The aura is switched at runtime
+      // without constructing new materials, resetting the camera or reloading.
+      resonance.visible=false
+    }
+  }else if(relic){
+    const sandstone=mature?'#b87b56':'#e4984e',umber=mature?'#694358':'#8f5031',amberstone='#ffa831'
+    const moss='#477878',beige='#ffe5b6'
+    body.oval(umber,[0,.407,-.103],[.544,.314,.64],sandstone)
+    if(mature){
+      for(let j=0;j<3;j++){
+        const y=.427+j*.212,r=.837-.139*j
+        body.strata([[0,y,-.181,r-.121,r-.115],[0,y+.07,-.181,r,r],
+          [0,y+.158,-.181,r*.97,r*.971],[0,y+.251,-.181,r-.13,r-.13]],
+          [umber,j===2?moss:sandstone,j===2?'#91ba78':'#ebbd76'],10)
+      }
+      body.strata([[0,1.099,-.181,.429,.429],[0,1.137,-.181,.395,.395],[0,1.146,-.181,0,0]],['#74aa74','#a7c66e'],10)
+      for(let i=0;i<3;i++){
+        const x=(i-1)*.189
+        body.strata([[x,1.12,-.181,.121,.114],[x,1.267,-.179,.073,.081],[x,1.361+.117*(i%2),-.18,0,0]],['#498483','#afe297'],6)
+      }
+    }else body.oval(umber,[0,.607,-.18],[.594,.569,.587],sandstone)
+    face.oval(sandstone,[0,.003,0],[.466,.375,.47],beige)
+    face.oval(beige,[0,-.107,.413],[.165,.124,mature?.114:.207])
+    face.oval(umber,[0,-.068,mature?.498:.606],[.071,.049,.059])
+    for(const s of sides){
+      if(!mature){
+        face.oval(umber,[s*.308,.324,-.048],[.114,.164,.074],sandstone)
+        face.oval('#f5b786',[s*.309,.326,.004],[.071,.105,.052])
+      }
+      const leg=new Sculpt()
+      leg.oval(sandstone,[0,-.108,.114],[.158,.195,.171],beige)
+      leg.finish(wings[s===1?1:0],material)
+      foot(s*.322,.328,-.432,umber,sandstone)
+      const spiral:V[]=[]
+      const d=mature?.73:.536
+      body.oval(umber,[s*d,.624,-.183],[.106,.333,.331],sandstone)
+      for(let n=0;n<=42;n++){
+        const r=.273-.0058*n,a=n*.297
+        spiral.push([s*(d+.118),.624+r*Math.sin(a),-.183+r*Math.cos(a)])
+      }
+      body.wire(amberstone,spiral,.033,beige)
+      face.blade(umber,[0,-.173,mature?.502:.584],[s*.061,-.196,mature?.515:.6],[s*.114,-.143,mature?.498:.56],.009,.008)
+    }
+  }else if(sprite){
     const teal=mature?'#135f7a':'#47b7c8', dew=mature?'#46eccb':'#baf8f2', gold='#ffda60'
     const petal=new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.82,depthWrite:false,
       roughness:.44,emissive:'#75ecf7',emissiveIntensity:.19})
@@ -836,7 +953,7 @@ export function sculptMonster(id:keyof typeof forms) {
   }
 
   sides.forEach(s=>{
-    const x=s*(water?.307:fire?.224:.204), z=sprite?.424:owl?.463:hare||otter?.419:seal?.442:newt?.479:glider?.429:snail?.419:stone?.449:burrow?.435:jelly?.451:bird?.403:fungus?.395:water?.457:forest?.381:fire?.417:.417
+    const x=s*(water?.307:fire?.224:.204), z=relic?.417:drake?.432:sprite?.424:owl?.463:hare||otter?.419:seal?.442:newt?.479:glider?.429:snail?.419:stone?.449:burrow?.435:jelly?.451:bird?.403:fungus?.395:water?.457:forest?.381:fire?.417:.417
     gaze.oval(ink,[x,0,z],[.089,.127,.061])
     gaze.oval(fire?'#a24e2f':forest?'#2d895d':water?'#2779b5':'#895681',[x,-.033,z+.035],[.073,.083,.032],ink)
     gaze.oval(ink,[x,.022,z+.043],[.066,.082,.028])
@@ -845,14 +962,14 @@ export function sculptMonster(id:keyof typeof forms) {
     if(!glider&&!newt)face.oval(fire?'#f78847':water?'#a9fbff':'#ff8890',[x+s*.101,-.104,z-.047],[.06,.026,.021])
   })
   body.finish(torso,material);face.finish(head,material);gaze.finish(eyes,material)
-  if(fire||forest||water||bird||snail||glider||seal||newt||hare||otter)plume.finish(tail,material)
+  if(fire||forest||water||bird||snail||glider||seal||newt||hare||otter||drake)plume.finish(tail,material)
   const box=new T.Box3().setFromObject(rig,true)
   const size=box.getSize(new T.Vector3())
   rig.position.y=-box.min.y
   if(water||flying||glow||jelly||sprite)rig.position.y+=.126
   // Reserve the full swept radius of the digging paws when turning in the dex.
   let spinWidth=Math.max(size.x,size.z)
-  if(burrow||glider||snail||newt||otter||hare) {
+  if(burrow||glider||snail||newt||otter||hare||relic||drake) {
     const point=new T.Vector3()
     rig.traverse(obj=>{
       if(!(obj instanceof T.Mesh))return
@@ -882,7 +999,15 @@ export function sculptMonster(id:keyof typeof forms) {
     legs.forEach((g,i)=>{g.rotation.x=(i%2?1:-1)*.436*Math.sin(t*9)*pace})
     tail.rotation.y=(water?.349:.214)*Math.sin(t*(water?5.4:3.9))
     tail.rotation.x=.154*Math.sin(t*3.2)+.22*move
-    if(sprite||owl){
+    if(drake||relic){
+      rig.rotation.x*=.654
+      head.rotation.x*=.661
+      if(drake){
+        tail.rotation.y=.237*breathe+.25*pace
+        tail.rotation.x=.124*breathe
+        if(mature)rig.position.y+=.068+.06*breathe
+      }else rig.rotation.z=.032*breathe
+    }else if(sprite||owl){
       rig.rotation.x*=.579
       if(sprite)rig.rotation.z=.086*breathe-.1*cover
       else head.rotation.y*=1.785
@@ -916,6 +1041,12 @@ export function sculptMonster(id:keyof typeof forms) {
     if(fungus)rig.position.x=.039*breathe+.091*pace*Math.sin(8*t)
     wings.forEach((g,i)=>{
       const s=sides[i]
+      if(drake||relic){
+        g.rotation.z=drake?s*(.092*breathe+.141*move-.266*cover):0
+        g.rotation.y=drake?s*(.193*Math.sin(t*4.3)+.372*move):0
+        g.rotation.x=relic?.33*s*pace*Math.sin(9*t):0
+        return
+      }
       if(sprite||owl){
         g.rotation.z=s*(sprite?.124*breathe-.45*cover+.213*move:.106*breathe+.679*move-.22*cover)
         g.rotation.y=s*(sprite?.289+.371*Math.sin(t*6.407):.058*breathe-.467*cover)
@@ -973,10 +1104,11 @@ export function sculptMonster(id:keyof typeof forms) {
     })
     material.emissive.set(motion==='hit'?'#ff3c23':forms[id][0]).multiplyScalar(hurt*.42+move*.152+arrival*.233)
   }
-  const source=sprite?pivot(head,0,.663,.108):owl?pivot(torso,0,.417,.47):otter?pivot(wings[1],-.367,-.143,.612):hare?pivot(head,0,.514,.037):seal?pivot(head,0,.613,.084):newt?(mature?pivot(torso,0,1.414,-.269):pivot(tail,0,.665,-.641)):
+  const source=drake?pivot(head,0,-.133,.67):relic?pivot(head,0,-.099,.586):sprite?pivot(head,0,.663,.108):owl?pivot(torso,0,.417,.47):otter?pivot(wings[1],-.367,-.143,.612):hare?pivot(head,0,.514,.037):seal?pivot(head,0,.613,.084):newt?(mature?pivot(torso,0,1.414,-.269):pivot(tail,0,.665,-.641)):
     glider?pivot(head,.377,-.136,.35):snail?pivot(head,.389,.55,.114):stone?pivot(head,0,.433,.118):burrow?pivot(wings[1],.081,-.231,mature?1.063:.631):fire?pivot(head,0,-.115,.649):forest?pivot(head,0,.337,.165):
     water?pivot(head,0,-.113,.53):glow?pivot(torso,0,.43,.285):
     jelly?pivot(tail,0,-.183,.128):bird?pivot(head,0,-.051,.721):
     fungus?pivot(wings[1],.035,.164,.124):pivot(head,0,-.151,.459)
-  return {parent, pose, size, spinWidth, coilBody:glider||snail||newt||otter, mature, source, target:head, color:forms[id][0]}
+  const awaken=(visible:boolean)=>{for(const g of highlights)g.visible=visible}
+  return {parent, pose, size, spinWidth, awaken, coilBody:glider||snail||newt||otter||relic||drake, mature, source, target:head, color:forms[id][0]}
 }

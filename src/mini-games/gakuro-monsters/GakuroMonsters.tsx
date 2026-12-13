@@ -3,6 +3,7 @@ import type {LanguageMode} from '../../types'
 import {assetUrl} from '../../utils/assetPaths'
 import DeckLab,{Affinities,effectText} from './DeckLab'
 import StudyPanel from './StudyPanel'
+import Relic,{Resonance} from './Relic'
 import RuneCircle from './RuneCircle'
 import IceCave from './IceCave'
 import Thermal from './Thermal'
@@ -16,7 +17,7 @@ import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
 import './monsters.css'
 
-type Page='title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'
+type Page='title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
 type Props={onExit:()=>void;languageMode?:LanguageMode}
 type Tr=(ja:string,en:string)=>string
 const art='sprites/mini-game-titles/gakuro-monsters.webp'
@@ -27,7 +28,7 @@ function options(){
  try{return localStorage.getItem('learning_rogue.gakuro-monsters.options')==='2d'}catch{return false}
 }
 function stat(m:ReturnType<typeof bio.moves>[number]){
- return [m.damage&&'⚔ '+m.damage,m.block&&'◆ '+m.block,m.poison&&'☠ '+m.poison,m.weak&&'↓ '+m.weak,m.heal&&'♥ '+m.heal,m.draw&&'＋'+m.draw,m.summon&&'✦召喚＋５',m.mirage&&'◇幻影６',m.freeze&&'❄凍結',m.burn&&'🔥'+m.burn,m.recoil&&'反動−'+m.recoil,m.description,m.exhaust&&'1×'].filter(Boolean).join('  ')
+ return [m.damage&&'⚔ '+m.damage,m.block&&'◆ '+m.block,m.poison&&'☠ '+m.poison,m.weak&&'↓ '+m.weak,m.heal&&'♥ '+m.heal,m.draw&&'＋'+m.draw,m.element,m.mana&&'✦+1',m.summon&&'✦召喚＋５',m.mirage&&'◇幻影６',m.freeze&&'❄凍結',m.burn&&'🔥'+m.burn,m.recoil&&'反動−'+m.recoil,m.description,m.exhaust&&'1×'].filter(Boolean).join('  ')
 }
 function Info({id,t}:{id:Id;t:Tr}){
  const [,el,info,strategy,next]=bio.species[id]
@@ -71,6 +72,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(k==='cityExit'){update(d=>bio.travel(d,'city'));field();return}
   if(k==='volcanoExit'){update(d=>bio.travel(d,'volcano'));field();return}
   if(k==='snowExit'){update(d=>bio.travel(d,'snow'));field();return}
+  if(k==='starsExit'){update(d=>bio.travel(d,'stars'));field();return}
+  if(k==='relic'){to('relic');return}
   if(k==='runes'){to('runes');return}
   if(k==='ice'){to('ice');return}
   if(k==='thermal'){to('thermal');return}
@@ -115,10 +118,12 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const funds=t('研究資金 ','Coins ')+s.coins
  const schoolGoal=!s.seen.includes('silk')?t('イトマユを発見','Find Silk'):!s.wins.includes('member')?t('若葉部員と対戦','Meet the member'):!s.wins.includes('captain')?t('若葉部長に挑戦','Challenge the captain'):t('若葉の研究認定証 ✓','Wakaba certified ✓')
  const goal=quest(s,t)
- const forest=s.region==='forest',water=s.region==='water',mine=s.region==='mine',city=s.region==='city',volcano=s.region==='volcano',snow=s.region==='snow',stars=s.region==='stars'
+ const forest=s.region==='forest',water=s.region==='water',mine=s.region==='mine',city=s.region==='city',volcano=s.region==='volcano',snow=s.region==='snow',stars=s.region==='stars',dragon=s.region==='dragon'
  const guide=<SurveyCard s={s} t={t} lab={page==='lab'} submit={()=>update(d=>{bio.reportDew(d,'dew')})}/>
  const travel=<div className="gm-actions">
- {stars&&<button className="gm-cta" onClick={()=>{update(d=>bio.travel(d,'snow'));field()}}>{t('白銀学園へ戻る','Back to Shirogane')}</button>}
+ {dragon&&<button className="gm-cta" onClick={()=>{update(d=>bio.travel(d,'stars'));field()}}>{t('星詠みへ戻る','Back to Hoshiyomi')}</button>}
+ {stars&&<button className="gm-cta" disabled={!bio.dragonOpen(s)} onClick={()=>{update(d=>bio.travel(d,'dragon'));field(t('竜星総合学園 · 天空の遺跡へ','Ryusei · Sky ruins'))}}>{t('竜星総合学園へ','To Ryusei')}</button>}
+ {stars&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'snow'));field()}}>{t('白銀学園へ戻る','Back to Shirogane')}</button>}
  {snow&&<button className="gm-cta" disabled={!bio.starsOpen(s)} onClick={()=>{update(d=>bio.travel(d,'stars'));field(t('星詠み魔法学園 · 月あかりの森へ','Hoshiyomi · Moonlit woods'))}}>{t('星詠み魔法学園へ','To Hoshiyomi')}</button>}
  {snow&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'volcano'));field()}}>{t('紅蓮学園へ戻る','Back to Guren')}</button>}
  {volcano&&<button className="gm-cta" disabled={!bio.snowOpen(s)} onClick={()=>{update(d=>bio.travel(d,'snow'));field(t('白銀学園 · 雪と氷の谷へ','Shirogane · Snow valley'))}}>{t('白銀学園へ','To Shirogane')}</button>}
@@ -131,10 +136,12 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {forest&&<button className="gm-cta"  disabled={!bio.waterOpen(s)} onClick={()=>{
   update(d=>bio.travel(d,'water'));field(t('水鏡学園 · 川の流れと生き物を調べよう','Mikagami · study currents and wildlife'))
  }}>{t('水鏡学園へ','To Mikagami')}</button>}
- {!stars&&!snow&&!volcano&&!city&&!mine&&<button className="gm-cta" disabled={!forest&&!bio.forestOpen(s)} onClick={()=>{
+ {!dragon&&!stars&&!snow&&!volcano&&!city&&!mine&&<button className="gm-cta" disabled={!forest&&!bio.forestOpen(s)} onClick={()=>{
   update(d=>bio.travel(d,forest?'school':'forest'));field(forest?t('学園地区','Campus'):t('翠緑の森 · 光と落ち葉を調べよう','Jade Forest · watch the lights and leaves'))
  }}>{forest?t('学園地区へ戻る','Back to campus'):water?t('翠緑の森へ戻る','Back to Jade Forest'):t('翠緑の森へ','To Jade Forest')}</button>}
  </div>
+ if(page==='relic')return box(<>{heading(t('竜星総合学園 · 星竜の遺跡','Ryusei · Star ruins'))}
+  <Relic s={s} t={t} submit={route=>update(d=>{bio.finishRelic(d,route)})}/></>)
  if(page==='runes')return box(<>{heading(t('星詠み魔法学園 · 古代遺跡','Hoshiyomi · Ruins'))}
   <RuneCircle s={s} t={t} submit={route=>update(d=>{bio.finishRunes(d,route)})}/></>)
  if(page==='ice')return box(<>{heading(t('白銀学園 · 氷の洞窟','Shirogane · Ice Cave'))}
@@ -153,11 +160,11 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  <div className="gm-strip"><strong>{goal}</strong>{studyButton}<button onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
  <Meadow key={s.region} s={s} move={p=>{say('');update(d=>Object.assign(d,p))}} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  <div role="status" className="gm-foot">{toast||bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+t('目印をタップで移動','Tap to walk')}</div></div>)
- if(page==='route')return box(<>{heading(stars?t('星詠み魔法学園 · 地図','Hoshiyomi'):snow?t('白銀学園 · 地図','Shirogane'):volcano?t('紅蓮学園 · 地図','Guren'):city?t('雷明科学学園 · 地図','Raimei'):mine?t('岩峰工科学園 · 地図','Iwamine'):water?t('水鏡学園 · 地図','Mikagami'):forest?t('翠緑の森 · 地図','Jade Forest'):t('学園地区 · 地図','School district'))}<p>{goal}</p>
+ if(page==='route')return box(<>{heading(dragon?t('竜星総合学園 · 地図','Ryusei'):stars?t('星詠み魔法学園 · 地図','Hoshiyomi'):snow?t('白銀学園 · 地図','Shirogane'):volcano?t('紅蓮学園 · 地図','Guren'):city?t('雷明科学学園 · 地図','Raimei'):mine?t('岩峰工科学園 · 地図','Iwamine'):water?t('水鏡学園 · 地図','Mikagami'):forest?t('翠緑の森 · 地図','Jade Forest'):t('学園地区 · 地図','School district'))}<p>{goal}</p>
  <div className="gm-grid">{regionPoints(s).map(k=><div className="gm-tile" key={k}>{places[k][english?3:2]} · {places[k][0]+1}, {places[k][1]+1}</div>)}</div>
  {travel}
  {forest&&<p>{s.observed.includes('glint')?'✓':'○'} {bio.name('glint')} · {s.observed.includes('spore')?'✓':'○'} {bio.name('spore')}</p>}
- {!forest&&!water&&!mine&&!city&&!volcano&&!snow&&!stars&&<p>{s.dew?'✓':'○'} {t('露糸網','Dew net')} · {s.wins.includes('captain')?'✓':'○'} {t('若葉の研究認定証','Wakaba certificate')}</p>}
+ {!forest&&!water&&!mine&&!city&&!volcano&&!snow&&!stars&&!dragon&&<p>{s.dew?'✓':'○'} {t('露糸網','Dew net')} · {s.wins.includes('captain')?'✓':'○'} {t('若葉の研究認定証','Wakaba certificate')}</p>}
  <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査・対戦、F で観察、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','Tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect or battle. F: observe. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)
  if(page==='journal'||page==='lab')return box(<>{heading(page==='lab'?t('生物室 · 保護センター','Biology lab'):t('研究ノート','Journal'))}
  <p>{goal} · {funds} · {t('正解','Correct')} {s.study} · {t('回復薬','Potions')} {s.potions}</p>
@@ -165,8 +172,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  <div className="gm-actions"><Affinities t={t}/><button onClick={()=>book('dex',page)}>{t('生物図鑑','Field guide')} {s.seen.length}/{bio.ids.length}</button>
  <button onClick={()=>book('settings',page)}>{t('設定','Settings')}</button><button onClick={()=>{persist(s);say(t('保存を実行しました','Save requested'))}}>{t('セーブ','Save')}</button><button onClick={title}>{t('タイトルへ','Title')}</button></div>
  <p role="status">{toast}</p>
- {page==='journal'&&(stars?<RuneCircle s={s} t={t}/>:snow?<IceCave s={s} t={t}/>:volcano?<Thermal s={s} t={t}/>:city?<Circuit s={s} t={t}/>:mine?<Mine s={s} t={t}/>:water?<WaterSurvey s={s} t={t}/>:guide)}
- {bio.forestOpen(s)&&<p>{t('研究認定証','Certificates')} · {t('若葉','Wakaba')} ✓ · {t('水鏡','Mikagami')} {s.wins.includes('waterCaptain')?'✓':'○'} · {t('岩峰','Iwamine')} {s.wins.includes('mineCaptain')?'✓':'○'} · {t('雷明','Raimei')} {s.wins.includes('cityCaptain')?'✓':'○'} · {t('紅蓮','Guren')} {s.wins.includes('volcanoCaptain')?'✓':'○'} · {t('白銀','Shirogane')} {s.wins.includes('snowCaptain')?'✓':'○'} · {t('星詠み','Hoshiyomi')} {s.wins.includes('starsCaptain')?'✓':'○'}</p>}
+ {page==='journal'&&(dragon?<Relic s={s} t={t}/>:stars?<RuneCircle s={s} t={t}/>:snow?<IceCave s={s} t={t}/>:volcano?<Thermal s={s} t={t}/>:city?<Circuit s={s} t={t}/>:mine?<Mine s={s} t={t}/>:water?<WaterSurvey s={s} t={t}/>:guide)}
+ {bio.forestOpen(s)&&<p>{t('研究認定証','Certificates')} · {t('若葉','Wakaba')} ✓ · {t('水鏡','Mikagami')} {s.wins.includes('waterCaptain')?'✓':'○'} · {t('岩峰','Iwamine')} {s.wins.includes('mineCaptain')?'✓':'○'} · {t('雷明','Raimei')} {s.wins.includes('cityCaptain')?'✓':'○'} · {t('紅蓮','Guren')} {s.wins.includes('volcanoCaptain')?'✓':'○'} · {t('白銀','Shirogane')} {s.wins.includes('snowCaptain')?'✓':'○'} · {t('星詠み','Hoshiyomi')} {s.wins.includes('starsCaptain')?'✓':'○'} · {t('竜星','Ryusei')} {s.wins.includes('dragonCaptain')?'✓':'○'}</p>}
  {bio.forestOpen(s)&&travel}
  <h2>{t('パーティーと保護センター','Team & reserve')} {s.squad.length}/6</h2>
  <div className="gm-grid">{[...s.squad,...s.roster.map((_,i)=>i).filter(i=>!s.squad.includes(i))].map(i=>{
@@ -187,7 +194,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   {bio.nextForm(id)&&<button className="gm-cta" disabled={!bio.canEvolve(partner)} onClick={()=>{update(d=>bio.evolve(d.roster[idx],d));to('evolved')}}>{t('進化 · Lv.3 ＆ ♥2','Evolve · Lv.3 & ♥2')}</button>}</div>
   <div className="gm-actions"><button className="gm-cta" onClick={()=>to('deck')}>{t('デッキ編集','Edit deck')}</button>
   <Affinities t={t} attacker={id}/></div>
-  {bio.species[id][1]==='魔'&&<p>{t('✦ 精霊は手札の攻撃を先頭へ。なければ山札から攻撃技を１枚探すよ。次の攻撃は威力＋５。◇ 幻影は一度だけ６まで防ぐ。どちらも重ならないよ。','A spirit moves an attack to the front, searching the draw pile if needed. Next attack: +5 power. A mirage absorbs up to 6 once. Neither stacks.')}</p>}
+  {(id==='fang'||id==='wyrm')&&<p>{t('魔力を使えるのは進化後。魔力蓄積と竜の咆哮で２までためると、対戦中に一度だけ共鳴覚醒。流星の翼が古竜の究極ブレスに変わり、使うまで手札に残るよ。','After evolution, two mana from Charge or Roar awaken the dragon once per battle. Wings becomes Ancient Breath and stays in hand until used.')}</p>}
+  {(id==='wisp'||id==='bloom'||id==='veil'||id==='eclipse')&&<p>{t('✦ 精霊は手札の攻撃を先頭へ。なければ山札から攻撃技を１枚探すよ。次の攻撃は威力＋５。◇ 幻影は一度だけ６まで防ぐ。どちらも重ならないよ。','A spirit moves an attack to the front, searching the draw pile if needed. Next attack: +5 power. A mirage absorbs up to 6 once. Neither stacks.')}</p>}
   {bio.species[id][1]==='氷'&&<p>{t('凍結させた相手は次の攻撃の威力が３下がるよ。味方の凍結は最初の攻撃だけ⚡＋１。効果は１ターン。','Frost weakens an opponent’s attack by 3. Your first attack costs one more. Frost expires after one turn.')}</p>}
   {['spring','geyser','cinder','caldera'].includes(id)&&<p>{t('火傷は毎ターンHP−２、最長３ターン。反動は自分の守りを無視してHPを減らすけど、反動だけなら必ず１残るよ。','Burn costs 2 HP for up to three turns. Recoil bypasses guard but leaves at least 1 HP.')}</p>}
   {bio.species[id][1]==='雷'&&<p>{t('電光の粒は１ターン１枚まで生成。使わないと消えるよ。充電は最大３、放電で１つにつき威力＋２。連鎖はこのターンの先の攻撃１回につき＋２、最大＋４。','One temporary spark per turn. Store 3 charges, then discharge for +2 each. Chain adds +2 per earlier attack this turn, up to +4.')}</p>}
@@ -206,11 +214,14 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   const opponents:Record<School,Id>={
    rival:'aqua',member:'silk',captain:'wing',waterMember:'reed',waterCaptain:'chime',
    mineMember:'mole',mineCaptain:'basalt',cityMember:'spark',cityCaptain:'dynamo',
-   volcanoMember:'spring',volcanoCaptain:'caldera',snowMember:'fluff',snowCaptain:'berg',starsMember:'wisp',starsCaptain:'eclipse'
+   volcanoMember:'spring',volcanoCaptain:'caldera',snowMember:'fluff',snowCaptain:'berg',starsMember:'wisp',starsCaptain:'eclipse',dragonMember:'shell',dragonCaptain:'wyrm'
   }
   const target=opponents[school]
-  return box(<>{heading(places[school][english?3:2])}<div className="gm-view"><Stage english={english} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} monsterId={target} name={bio.name(target)} mode="partner" lowPower={low}/></div>
-  <p>{locked?(s.region==='school'?schoolGoal:goal):school==='starsCaptain'?
+  return box(<>{heading(places[school][english?3:2])}<div className="gm-view"><Stage english={english} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} monsterId={target} name={bio.name(target)} mode="partner" lowPower={low}/></div>
+  <p>{locked?(s.region==='school'?schoolGoal:goal):school==='dragonCaptain'?
+   t('竜星部長「雷の咆哮で魔力２。共鳴覚醒した次は炎のブレスだよ。雷には岩、炎には水。予告を見て交代、弱体、守りでしのごう！」','Roar is Thunder. When mana reaches 2, prepare for Fire breath. Try Rock against Thunder, then Water against Fire. Guard or weaken me!'):
+   school==='dragonMember'?t('大きな甲羅は岩。水や魔法の技で攻めよう。チソウガメも水の技を覚えているよ。','Try Water or Magic against Rock. My giant tortoise also uses Water.'):
+   school==='starsCaptain'?
    t('星詠み部長「幻影があると最初の攻撃を６まで防ぐよ。小技で消してから、光の技で攻めてみて！ 召喚の次は強い攻撃が来るよ。」','A mirage blocks up to 6 once. Break it with a small hit, then try Light. Watch for the attack after a call!'):
    school==='starsMember'?t('精霊を呼ぶと、攻撃技が手札の先頭へ。次の攻撃は威力＋５。重ねがけはできないよ。','Call a spirit to bring an attack to the front. The next attack gains 5 power. Calls do not stack.'):
    school==='snowCaptain'?
@@ -229,14 +240,15 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    t('水鏡の研究認定証をかけて勝負！ ミナモベルは毒を浄化し、傷を癒やす。反撃の構えが見えたら、守りを固めよう。','Mikagami challenge! Chime purifies and heals. Guard before attacking a counter stance.'):
    school==='waterMember'?t('水路がつながったね！ アシブエの速さに、きみはついてこられるかな？','The gates are flowing! Can you keep up with Reed?'):
    school==='captain'?t('翅の模様は何のため？ アヤバネと一緒に、毒と糸の連携を見せよう。勝てば若葉の研究認定証だ！','Face my Wing to earn a certificate!'):school==='member'?t('イトマユを見つけたね。次は糸の使い方を観察して！','You found Silk. Watch its threads!'):t('先輩、勝負！ 水の盾で守りながら反撃しますよ。','A friendly match! Watch my counterattacks.')}</p>
-  {(mine||city||volcano||snow||stars)&&<div className="gm-actions"><Affinities t={t} attacker={lead.id} defender={target}/><button onClick={()=>{index(s.squad[0]);back('school');to('deck')}}>{t('先頭のデッキ編集','Edit lead deck')}</button></div>}
+  {(mine||city||volcano||snow||stars||dragon)&&<div className="gm-actions"><Affinities t={t} attacker={lead.id} defender={target}/><button onClick={()=>{index(s.squad[0]);back('school');to('deck')}}>{t('先頭のデッキ編集','Edit lead deck')}</button></div>}
   <button className="gm-cta" disabled={locked} onClick={()=>launch(target,school)}>{t('交流戦を始める','Start duel')}</button></>)
  }
  const b=battle!,active=s.roster[s.squad[b.active]],a=bio.ally(b)
  if(page==='result'){
   const caught=b.outcome==='caught',win=b.outcome==='victory'
-  return box(<><div className="gm-view"><Stage english={english} monsterId={caught?b.id:active.id} name={bio.name(caught?b.id:active.id)} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} mode={caught?'capture':'partner'} action={caught?'capture':win?'win':'idle'} lowPower={low}/></div>
-  <h2>{caught?bio.name(b.id)+t('が仲間になった！',' joined!'):win?b.school==='starsCaptain'?t('星詠みの研究認定証を獲得！','Hoshiyomi certificate!'):b.school==='snowCaptain'?t('白銀の研究認定証を獲得！','Shirogane certificate!'):b.school==='volcanoCaptain'?t('紅蓮の研究認定証を獲得！','Guren certificate!'):b.school==='cityCaptain'?t('雷明の研究認定証を獲得！','Raimei certificate!'):b.school==='mineCaptain'?t('岩峰の研究認定証を獲得！','Iwamine certificate!'):b.school==='waterCaptain'?t('水鏡の研究認定証を獲得！','Mikagami certificate!'):b.school==='captain'?t('若葉の研究認定証を獲得！','Wakaba certificate!'):t('勝利！','Victory!'):t('ひと休みしよう','Take a break')}</h2>
+  return box(<><div className="gm-view"><Stage english={english} monsterId={caught?b.id:active.id} name={bio.name(caught?b.id:active.id)} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} mode={caught?'capture':'partner'} action={caught?'capture':win?'win':'idle'} lowPower={low}/></div>
+  <h2>{caught?bio.name(b.id)+t('が仲間になった！',' joined!'):win?b.school==='dragonCaptain'?t('竜星の研究認定証を獲得！','Ryusei certificate!'):b.school==='starsCaptain'?t('星詠みの研究認定証を獲得！','Hoshiyomi certificate!'):b.school==='snowCaptain'?t('白銀の研究認定証を獲得！','Shirogane certificate!'):b.school==='volcanoCaptain'?t('紅蓮の研究認定証を獲得！','Guren certificate!'):b.school==='cityCaptain'?t('雷明の研究認定証を獲得！','Raimei certificate!'):b.school==='mineCaptain'?t('岩峰の研究認定証を獲得！','Iwamine certificate!'):b.school==='waterCaptain'?t('水鏡の研究認定証を獲得！','Mikagami certificate!'):b.school==='captain'?t('若葉の研究認定証を獲得！','Wakaba certificate!'):t('勝利！','Victory!'):t('ひと休みしよう','Take a break')}</h2>
+  {b.school==='dragonCaptain'&&win&&bio.eligible(s)&&<p className="gm-pass">{t('認定証 8/8 · 全国生物研究選手権への出場資格を獲得！','8/8 certificates · Eligible for the national championship!')}</p>}
   <p>{caught&&!s.squad.includes(s.roster.length-1)?t('保護センターに登録。','Sent to the reserve.'):''}{bio.name(active.id)} Lv.{bio.level(active)} · XP {active.xp} · {funds}</p>
   <button className="gm-cta" onClick={()=>field(goal)}>{t('フィールドへ','Back to field')}</button></>)
  }
@@ -247,15 +259,16 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   else {if(copy.potions!==current.current!.potions)persist(copy);setBattle(next)}
  }
  const intent=bio.intent(b)
- const health=(id:Id,u:typeof a)=><div className="gm-unit"><strong>{bio.name(id)}</strong> {u.hp}/{u.max} <small>◆{u.guard} ☠{u.venom} ↓{u.weak}{u.counter>0&&' ↩'+u.counter}{u.charge>0&&' ϟ'+u.charge+'/3'}{u.burn>0&&' 🔥'+u.burn}{u.freeze>0&&(u===a?' ❄+1':' ❄−3')}{u.summon>0&&' ✦+5'}{u.mirage>0&&' ◇6'}</small><progress max={u.max} value={u.hp}/></div>
+ const health=(id:Id,u:typeof a)=><div className="gm-unit"><strong>{bio.name(id)}</strong> {u.hp}/{u.max} <small>◆{u.guard} ☠{u.venom} ↓{u.weak}{u.counter>0&&' ↩'+u.counter}{u.charge>0&&' ϟ'+u.charge+'/3'}{u.burn>0&&' 🔥'+u.burn}{u.freeze>0&&(u===a?' ❄+1':' ❄−3')}{u.summon>0&&' ✦+5'}{u.mirage>0&&' ◇6'}{id==='wyrm'&&!u.spent&&(' ✦'+u.mana+'/2')}</small><progress max={u.max} value={u.hp}/></div>
  return frame(<div className="gm-battle"><div className="gm-strip">{health(active.id,a)}{health(b.id,b.foe)}<Affinities t={t} attacker={active.id} defender={b.id}/>{studyButton}</div>
- <div className="gm-view"><Stage english={english} monsterId={b.id} name={bio.name(b.id)} allyId={active.id} allyName={bio.name(active.id)} mode="battle" forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} cardName={b.cardName} cardEffect={b.cardEffect} actualDeltas={b.actualDeltas} action={b.action} actionKey={b.serial} lowPower={low}/></div>
- <div className="gm-status"><b>{'T'+b.turn+' ⚡'+b.energy+'/3'}</b><span>{a.freeze?t('凍結 · 初撃⚡＋１','Frost · first hit ⚡+1'):b.log}</span><span>{t('予告','Intent')} · {intent.name}{b.foe.summon&&intent.damage?t('＋５','+5'):''} {stat(intent)}</span></div>
+ <div className="gm-view"><Stage english={english} monsterId={b.id} name={bio.name(b.id)} allyId={active.id} allyName={bio.name(active.id)} mode="battle" awakened={b.foe.awake} allyAwakened={a.awake} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} cardName={b.cardName} cardEffect={b.cardEffect} actualDeltas={b.actualDeltas} action={b.action} actionKey={b.serial} lowPower={low}/>
+ {b.actualDeltas?.awakened===1&&<Resonance key={b.serial} t={t} enemy={b.action==='hit'}/>}</div>
+ <div className="gm-status"><b>{'T'+b.turn+' ⚡'+b.energy+'/3'}</b><span>{a.freeze?t('凍結 · 初撃⚡＋１','Frost · first hit ⚡+1'):b.log}</span><span>{t('予告','Intent')} · {intent.breath?t('炎ブレス HP−','Fire HP−')+bio.enemyPreview(s,b).loss:intent.name}{b.foe.summon&&intent.damage?t('＋５','+5'):''} {intent.breath?'':stat(intent)}</span></div>
  <div className="gm-hand">{a.hand.map((n,i)=>{
   const m=a.cards[n],hit=bio.preview(s,b,i)
   const forecast=hit.attack?(hit.combo?'✦':hit.dodged?'◇':effectText(hit.ratio,t))+' HP−'+hit.loss+(hit.counter?' ↩'+hit.counter:''):''
-  return <button data-particle={n===bio.particle||undefined} data-loss={hit.loss} key={i+'-'+n} disabled={bio.cost(m,b)>b.energy} onClick={()=>act((d,r)=>bio.playCard(d,r,i))}><b>{hit.frostCost?'❄':''}{bio.cost(m,b)}</b>{m.name}{hit.attack&&<strong className="gm-predict" data-factor={hit.ratio}>{forecast}</strong>}
-  <small>{stat({...m,damage:0,block:hit.block,heal:hit.heal,recoil:hit.recoil,burn:hit.burn,description:m.generate&&!hit.generated?t('粒は使用済み','No more sparks'):m.description})}</small></button>
+  return <button data-breath={m.breath||undefined} data-particle={n===bio.particle||undefined} data-loss={hit.loss} key={i+'-'+n} disabled={bio.cost(m,b)>b.energy} onClick={()=>act((d,r)=>bio.playCard(d,r,i))}><b>{hit.frostCost?'❄':''}{bio.cost(m,b)}</b>{m.name}{hit.attack&&<strong className="gm-predict" data-factor={hit.ratio}>{forecast}</strong>}
+  <small>{stat({...m,damage:0,mana:active.id==='wyrm'&&!a.spent&&!a.awake?m.mana:0,block:hit.block,heal:hit.heal,recoil:hit.recoil,burn:hit.burn,description:m.generate&&!hit.generated?t('粒は使用済み','No more sparks'):m.description})}</small></button>
  })}</div>
  <div className="gm-actions">
  <button className="gm-cta" onClick={()=>act(bio.endTurn)}>{t('ターン終了','End turn')}</button>
