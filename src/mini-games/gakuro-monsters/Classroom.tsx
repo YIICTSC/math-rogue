@@ -32,10 +32,10 @@ function Mirror({t,solve}:{t:Tr;solve:(rows:number[])=>void}){
   <button className="gm-cta" onClick={compare}>{t('鏡合わせを確かめる','Check the reflection')}</button>
  </div>
 }
-export default function Classroom({s,t,update,duel,low,english,guide,deck}:Props&{
- update:(fn:(d:Save)=>void)=>void;duel:()=>void;low:boolean;english:boolean;guide:()=>void;deck:()=>void
+export default function Classroom({s,t,update,duel,low,english,guide,deck,story}:Props&{
+ update:(fn:(d:Save)=>void)=>void;duel:()=>void;low:boolean;english:boolean;guide:()=>void;deck:()=>void;story:()=>void
 }){
- const [cue,show]=useState<'idle'|'capture'|'evolve'>('idle')
+ const [cue,show]=useState<'idle'|'capture'>('idle')
  useEffect(()=>{
   if(cue==='idle')return
   const timer=setTimeout(()=>show('idle'),2800)
@@ -55,14 +55,13 @@ export default function Classroom({s,t,update,duel,low,english,guide,deck}:Props
  return <section className="gm-night">
   <div className="gm-night-art">
    <div className="gm-view"><Stage english={english} lowPower={low} classroom
-    mode={cue==='capture'?'capture':cue==='evolve'?'evolution':p?'partner':'dex'} action={cue}
+    mode={cue==='capture'?'capture':p?'partner':'dex'} action={cue}
     monsterId={id} name={bio.name(id)}/></div>
    <h2>{bio.name(id)} · {bio.species[id][1]}</h2>
    {p&&<p>Lv.{bio.level(p)} · ♥ {p.bond} · {first?t('先頭','Lead'):s.squad.includes(idx)?t('仲間','Party'):t('保護センター','Reserve')}</p>}
   </div>
   <div className="gm-mirror">
    <p role="status">{cue==='capture'?t('捕獲成功！ 新しい仲間が加わった。','Caught! You made a friend.'):
-    cue==='evolve'?t('進化成功！ 白い粉が集まって、石灰の城を覚えた。','Evolved! Chalk dust gathers into a fortress.'):
     cleared?t('朝。羽を広げたちょうの下に、「ありがとう」の白い文字。','Morning. Under two wings, a chalk message: “Thank you.”'):
     !p?t('羽がそろうと、小さな精が姿を見せた。安心している今なら、網に入ってくれるよ。','The wings match! A spirit appears, ready to join you.'):
     id==='golem'?t('仕上げはアヤバネと腕くらべ。粉の壁で守って、風をはね返そう。','Face Wing. Counter its gusts with the chalk wall.'):
@@ -70,7 +69,8 @@ export default function Classroom({s,t,update,duel,low,english,guide,deck}:Props
     t('糸が黒板にかかりそう。イトマユと練習して、絵を守る力をつけよう。','Practice with Silk to keep its threads away from the drawing.')}</p>
    {!p?<button className="gm-cta" onClick={()=>{update(d=>{bio.netChalk(d)});show('capture')}}>{t('そっと捕獲網をかける','Gently lower the net')}</button>:<>
     {!first&&!cleared&&<button className="gm-cta" onClick={()=>update(d=>{bio.chalkLead(d)})}>{full?t('６番目と交代して先頭へ','Replace #6 and lead'):t('先頭にする','Make leader')}</button>}
-    {bio.canEvolve(p)&&<button className="gm-cta" onClick={()=>{update(d=>bio.evolve(d.roster[idx],d));show('evolve')}}>{t('進化させる','Evolve')}</button>}
+    {bio.canEvolve(p)&&<button className="gm-cta" onClick={story}>{t('進化を確かめる','Review evolution')}</button>}
+    {id==='golem'&&<button onClick={story}>{t('進化をもう一度','Replay evolution')}</button>}
     {bio.canPractice(s)&&first&&<><p>{bio.name(id)+t('の技を１枚以上使って勝とう。',' must play at least one card. Win to finish.')}</p>
      <button className="gm-cta" onClick={duel}>{t('絵を守る','Guard the drawing')}</button></>}
     <div className="gm-actions"><button onClick={guide}>{t('図鑑で見る','Field guide')}</button><button onClick={deck}>{t('デッキ編集','Edit deck')}</button></div>

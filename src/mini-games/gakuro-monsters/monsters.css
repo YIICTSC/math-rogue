@@ -752,3 +752,37 @@
 .gm-nagi-art{object-fit:contain;background:#093046}
 .gm-game .gm-tank .gm-look{position:absolute;right:9px;top:9px;font-size:12px;background:#083849e8;color:#fff4cb;border-radius:18px;box-shadow:none;min-width:44px;padding:4px}
 .gm-nagi:has([data-stage="2d"]) .gm-look{display:none}
+
+.gm-game[data-gakuro-monsters=chalk]{background:radial-gradient(ellipse at 45% 0,#285151,#101834)}
+.gm-chalk-panes{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:14px}
+.gm-chalk-panes .gm-view{height:clamp(154px,31dvh,344px);background:linear-gradient(150deg,#335c64,#102339)}
+.gm-chalk-labels{display:grid;grid-template-columns:1fr 1fr;font-size:.92em;gap:4px;padding-top:8px;text-align:center}
+.gm-chalk-labels span:nth-child(2){color:#ffdf82}
+.gm-chalk-body{display:grid;gap:11px;min-width:0}
+.gm-chalk-body h2{color:#ffecae}
+.gm-chalk-readout{border-left:4px solid #96ecd4;padding:7px 10px;background:#083d4c;border-radius:6px;color:#e6fbf5}
+.gm-chalk-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.gm-game .gm-chalk-body button{padding:6px 8px}
+.gm-chalk-cards small{display:block;margin-top:5px}
+.gm-game[data-gakuro-monsters=chalk] .gm-strip button{min-width:44px}
+@media(max-height:670px){
+ .gm-game[data-gakuro-monsters=chalk] .gm-page{padding:6px 8px 9px;gap:7px}
+ .gm-game[data-gakuro-monsters=chalk] .gm-strip{padding-block:1px;min-height:49px}
+ .gm-chalk-panes{gap:9px}
+ .gm-chalk-body{font-size:13px;gap:7px}
+ .gm-chalk-body h2{font-size:1.15em}
+ .gm-chalk-readout{padding:4px 8px}
+ .gm-game .gm-chalk-body button{padding:3px 4px}
+ .gm-chalk-labels{padding-top:4px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:740px) and (min-width:480px){
+ .gm-chalk-panes{grid-template-columns:1fr 1fr}
+ .gm-chalk-panes .gm-view{height:clamp(140px,100dvh - 130px,343px)}
+}
+@media(orientation:landscape) and (max-height:410px){
+ .gm-game[data-gakuro-monsters=classroom] .gm-page{padding:5px 9px 9px;gap:5px}
+ .gm-game[data-gakuro-monsters=classroom] .gm-strip{padding-block:1px;min-height:49px}
+ .gm-game .gm-night .gm-mirror button{padding:3px}
+ .gm-game .gm-chalk-cards button{font-size:12px;padding:2px}
+}
+@media(max-height:600px) and (orientation:portrait){.gm-night .gm-view{height:clamp(147px,37dvh,240px)}}

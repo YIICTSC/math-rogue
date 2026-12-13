@@ -571,7 +571,7 @@ export function encounter(s:Save,id:Id,school?:School){
   // The two visible mana turns leave time to switch, defend or weaken.
   foe.hand=[2,3,1,4,0];foe.pile=[5,0,0,1,0]
  }
- return {id,school,mikagami,cellar:false,shore:undefined as undefined|{lead:number;branch:Id;round:number;played:boolean},tower:undefined as undefined|TowerBattle,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
+ return {id,school,mikagami,demo:false,cellar:false,shore:undefined as undefined|{lead:number;branch:Id;round:number;played:boolean},tower:undefined as undefined|TowerBattle,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
  actualDeltas:undefined as Deltas|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
@@ -581,7 +581,7 @@ export const cost=(m:Move,b:Battle)=>getCardPlayCost(m,b.energy)+frostFee(m,ally
 export const ally=(b:Battle)=>b.allies[b.active]
 export const intent=(b:Battle)=>b.foe.cards[b.foe.hand[0]]
 export function captureRate(s:Save,b:Battle){
- return b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
+ return b.demo||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
 function switchTo(b:Battle,index:number){
  b.active=index;b.serial++;b.action='swap';b.cardName='';b.cardEffect='normal';b.actualDeltas=undefined
@@ -775,7 +775,7 @@ export function endTurn(s:Save,b:Battle){
  if(!b.outcome&&b.tower?.floor===5)chooseTowerIntent(b,!!b.actualDeltas?.retaliation)
 }
 export function castNet(s:Save,b:Battle,roll=Math.random()){
- if(b.outcome||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)||b.energy<1)return
+ if(b.outcome||b.demo||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)||b.energy<1)return
  b.energy--;b.serial++;b.actualDeltas=undefined;b.cardName='';b.cardEffect='normal'
  if(roll*100<captureRate(s,b))b.outcome='caught'
  else {b.log='網をすり抜けた！ もう少し弱らせよう。';b.action='idle'}
@@ -867,6 +867,29 @@ export function practice(s:Save){
  return b
 }
 export const canPractice=(s:Save)=>s.classroom===2||s.classroom===3&&s.caught.includes('golem')
+// An exhibit, not a second campaign battle. Use a detached copy of the
+// actual partner even when it is in reserve. Both demonstration cards
+// resolve via the normal cost, guard, retaliation and exhaust rules.
+export function chalkDemo(s:Save){
+ const index=chalkIndex(s)
+ if(index<0||s.roster[index].id!=='golem'||!validClassroom(s))return
+ const local=structuredClone(s)
+ local.squad=[index]
+ const b=encounter(local,'wing')
+ b.demo=true
+ b.foe.hp=b.foe.max=60
+ b.foe.hand=[3,0,1,2,4];b.foe.pile=[5,0,0,1,0]
+ const a=ally(b)
+ a.hand=[5,0]
+ const rest=deck(local.roster[index])
+ for(const n of a.hand){
+  const pos=rest.indexOf(n)
+  if(pos<0)return
+  rest.splice(pos,1)
+ }
+ a.pile=rest
+ return {local,b}
+}
 // A single local case. The same five windows are seen from opposite sides.
 // Validate both answers independently, including sparse arrays, before saving.
 export const cellarOpen=(s:Save)=>!!s.classroom&&s.classroom>=2&&s.caught.includes('chalk')
@@ -899,6 +922,7 @@ export function holdSchool(s:Save){
  return true
 }
 export function settle(s:Save,b:Battle){
+ if(b.demo)return
  if(b.tower){fileFloor(s,b);return}
  if(b.school==='waterCaptain'){
   // The existing +1 bond on each win invalidates its own receipt, including

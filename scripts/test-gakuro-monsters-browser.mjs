@@ -763,11 +763,17 @@ async function visit(width,height,requestDebug,lite=false) {
     assert(caughtChalk.classroom===2&&caughtChalk.roster[caughtChalk.squad[0]].id==='chalk');
     for(const progress of [3,4]){
       if(progress===4){
+        const beforeEvolve=await record();
+        await click(btn('進化を確かめる'));await next('chalk');
+        await click(btn('今はやめる'));await next('classroom');
+        assert.deepEqual(await record(),beforeEvolve);
+        await click(btn('進化を確かめる'));await next('chalk');
         await click(btn('進化させる'));
+        await screen('chalk').locator('[data-evolution="compare"][data-stage="3d"]').waitFor();
         const golem=await record();
         assert(golem.roster[golem.squad[0]].id==='golem'&&golem.caught.includes('chalk')&&golem.caught.includes('golem'));
         await page.locator('[data-stage="3d"] canvas').first().waitFor();
-        await page.waitForTimeout(1600);assert(models.some(p=>p.endsWith('/gakuro-monsters/golem.glb')));await snap('golem');
+        await page.waitForTimeout(1600);assert(models.some(p=>p.endsWith('/gakuro-monsters/golem.glb')));await snap('golem');await click(btn('‹ 戻る'));await next('classroom');
       }
       await click(btn('絵を守る'));await next('battle');await snap('chalk-duel-'+progress);
       await battleCards(true);assert.equal((await record()).classroom,progress);
@@ -1104,6 +1110,35 @@ async function visit(width,height,requestDebug,lite=false) {
     await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),repaired);assert.deepEqual(await photoBook(),priorWorkshopBook);
     console.log('PASS memory puzzle → misread → identify fault → repair → new partner → studio → resume');
+    const beforeReplay=await record();
+    assert.equal(beforeReplay.classroom,4);
+    await click(btn('手帳'));await click(btn('夜の黒板'));await next('classroom');
+    await click(btn('進化をもう一度'));await next('chalk');
+    await screen('chalk').locator('[data-evolution="compare"][data-stage="3d"]').waitFor();
+    await btn('石灰の城を試す').waitFor();
+    await page.waitForTimeout(850);await snap('chalk-recap');
+    await click(btn('石灰の城を試す'));await click(btn('石灰の城'));
+    await screen('chalk').locator('[data-castle="1"] [data-stage="3d"] canvas').waitFor();
+    const forecast=await page.locator('.gm-chalk-readout').innerText();
+    const parsedCastle=forecast.match(/受けるダメージ\s*(\d+)[\s\S]*反撃\s*(\d+)/);
+    assert(parsedCastle&&Number(parsedCastle[2])>0);
+    await page.waitForTimeout(520);await snap('chalk-castle');
+    await click(btn('相手の手番へ'));
+    await screen('chalk').locator('[data-castle="2"]').waitFor();
+    const actualCastle=(await page.locator('.gm-chalk-readout').innerText()).match(/受けたダメージ\s*(\d+)[\s\S]*反撃\s*(\d+)/);
+    assert.deepEqual(actualCastle?.slice(1),parsedCastle.slice(1));
+    await click(btn('もう一度試す'));await click(btn('白い線'));await click(btn('相手の手番へ'));
+    await screen('chalk').locator('[data-castle="2"]').waitFor();
+    const line=(await page.locator('.gm-chalk-readout').innerText()).match(/受けたダメージ\s*(\d+)[\s\S]*反撃\s*(\d+)/);
+    assert(line&&Number(line[1])>Number(actualCastle[1])&&Number(line[2])===0);
+    await click(btn('比較に戻る'));
+    await screen("chalk").locator('[data-evolution="compare"][data-stage="3d"]').waitFor();
+    await click(btn('‹ 戻る'));await next('classroom');
+    await click(btn('‹ 戻る'));await next('journal');
+    await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    assert.deepEqual(await record(),beforeReplay);
+    console.log('PASS classroom → replay comparison → castle trial → preserve champion save after reopen');
     await click(btn('星詠みへ'));
     await btn('古代遺跡').waitFor();
     assert.equal((await record()).region,'stars');

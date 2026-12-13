@@ -1330,3 +1330,46 @@ test('Nagi tracks actual retaliations, healing and simultaneous knockouts, not p
   assert.equal(b.active,reserve?1:0)
  }
 })
+
+test('Chalk family: evolution preserves learned slots and bond, rehearsal cannot mint progress',()=>{
+ for(const nature of [0,1,2])for(const reserve of [true,false])for(const xp of [20,190]){
+  const s=game.start('aqua')
+  game.traceChalk(s,[1,2,1]);game.netChalk(s)
+  const i=game.chalkIndex(s),p=s.roster[i]
+  Object.assign(p,{nature,xp,bond:4,slots:[0,1,4]})
+  if(reserve)s.squad=[0]
+  assert.equal(game.chalkDemo(s),undefined)
+  const prior=structuredClone(p)
+  game.evolve(p,s);game.evolve(p,s)
+  assert.deepEqual(p,{...prior,id:'golem'})
+  assert.equal(game.deck(p).filter(n=>n===5).length,1)
+  for(const progress of [2,3,4]){
+   s.classroom=progress
+   const before=structuredClone(game.migrate(s))
+   for(const index of [0,1,0]){
+    const {local,b}=game.chalkDemo(s)
+    assert.notEqual(local.roster[i],p)
+    assert.equal(local.squad[0],i);assert.equal(b.demo,true)
+    assert.equal(game.captureRate(local,b),0);game.castNet(local,b,0);assert.equal(b.outcome,null)
+    const a=game.ally(b),m=a.cards[a.hand[index]]
+    assert.equal(m.name,index?'白い線':'石灰の城')
+    const cast=game.preview(local,b,index)
+    game.playCard(local,b,index)
+    assert.equal(b.foe.max-b.foe.hp,cast.loss)
+    assert.equal(a.guard,cast.block);assert.equal(a.counter,index?0:8)
+    assert.equal(b.energy,index?2:1)
+    const forecast=game.enemyPreview(local,b)
+    assert.equal(forecast.counter,index?0:8)
+    assert.equal(forecast.loss,index?(nature===1?5:6):0)
+    const foeHP=b.foe.hp
+    game.endTurn(local,b)
+    assert.equal(a.max-a.hp,forecast.loss)
+    assert.equal(foeHP-b.foe.hp,forecast.counter)
+    if(!index)assert.equal([...a.hand,...a.pile,...a.discard].includes(5),false)
+    b.outcome='victory';b.foe.hp=0;game.settle(s,b)
+    b.outcome='caught';game.settle(s,b)
+    assert.deepEqual(s,before)
+   }
+  }
+ }
+})

@@ -15,6 +15,7 @@ import Sanctuary,{markings} from './Sanctuary'
 import StudyPanel from './StudyPanel'
 import LostLights,{GroveOpening,GroveResult} from './LostLights'
 import {RivalBook,RivalIntro,RivalResult,rivalComment} from './Rivals'
+import ChalkStory from './ChalkStory'
 import Classroom,{ClassResult} from './Classroom'
 import {CupLobby,CupIntro,CupResult,Awards,commentary} from './Nationals'
 import Relic,{Resonance} from './Relic'
@@ -31,7 +32,7 @@ import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
 import './monsters.css'
 
-type Page='workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
+type Page='chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
 type Props={onExit:()=>void;languageMode?:LanguageMode}
 type Tr=(ja:string,en:string)=>string
 const art='sprites/mini-game-titles/gakuro-monsters.webp'
@@ -58,6 +59,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const [initial]=useState(loaded)
  const [save,setSave]=useState<Save|null>(initial.s),current=useRef(save)
  const [page,to]=useState<Page>('title'),[selected,select]=useState<Id>('ember')
+ const [chalkFrom,returnTo]=useState<'partner'|'classroom'>('classroom')
  const [idx,index]=useState(0),[school,choose]=useState<School>('rival')
  const [area,habitat]=useState<bio.Habitat>('forest')
  const [rare,showRare]=useState<Id|null>(null)
@@ -189,8 +191,19 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <RivalBook s={s} t={t} low={low} id={peer} choose={showRival}
    submit={path=>update(d=>{bio.fileProject(d,peer,path)})} start={()=>round(bio.startRival(s,peer))}
    edit={()=>{index(s.squad[0]);back('rivals');to('deck')}}/></>)
+ const chalkStory=(from:'partner'|'classroom')=>{returnTo(from);to('chalk')}
+ if(page==='chalk'){
+  const leave=()=>to(chalkFrom)
+  const i=bio.chalkIndex(s)
+  return box(<>{heading(t('夜の黒板 · 進化','Chalk evolution'),leave)}
+   <ChalkStory s={s} t={t} low={low} english={english} leave={leave}
+    confirm={()=>update(d=>{
+     if(d.roster[i]?.id==='chalk'&&bio.chalkIndex(d)===i)bio.evolve(d.roster[i],d)
+    })}
+    duel={chalkFrom==='classroom'&&s.squad[0]===i&&bio.canPractice(s)?()=>round(bio.practice(s)):undefined}/></>)
+ }
  if(page==='classroom')return box(<>{heading(t('夜の黒板','Night classroom'),()=>to('journal'))}
-  <Classroom s={s} t={t} low={low} english={english} update={update} duel={()=>round(bio.practice(s))}
+  <Classroom story={()=>chalkStory('classroom')} s={s} t={t} low={low} english={english} update={update} duel={()=>round(bio.practice(s))}
    deck={()=>{index(bio.chalkIndex(s));back('classroom');to('deck')}}
    guide={()=>{select(s.roster[bio.chalkIndex(s)].id);back('classroom');to('dex')}}/></>)
  if(page==='cup')return box(<>{heading(t('全国生物研究選手権','National championship'))}
@@ -288,7 +301,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   {team&&s.squad.length>1&&<button onClick={()=>update(d=>{d.squad=d.squad.filter(i=>i!==idx)})}>{t('預ける','Reserve')}</button>}
   <button onClick={()=>update(d=>d.roster[idx].bond++)}>{t('なでる','Pet')}</button>
   {id==='crab'&&<button className="gm-cta" onClick={()=>to('shore')}>{t('干潟で進化','Evolve on the flats')}</button>}
-  {bio.nextForm(id)&&<button className="gm-cta" disabled={!bio.canEvolve(partner)} onClick={()=>{update(d=>bio.evolve(d.roster[idx],d));to('evolved')}}>{t('進化 · Lv.3 ＆ ♥2','Evolve · Lv.3 & ♥2')}</button>}</div>
+  {id==='golem'&&<button onClick={()=>chalkStory('partner')}>{t('進化をもう一度','Replay evolution')}</button>}
+  {bio.nextForm(id)&&<button className="gm-cta" disabled={!bio.canEvolve(partner)} onClick={()=>{if(id==='chalk')return chalkStory('partner');update(d=>bio.evolve(d.roster[idx],d));to('evolved')}}>{t('進化 · Lv.3 ＆ ♥2','Evolve · Lv.3 & ♥2')}</button>}</div>
   <div className="gm-actions"><button className="gm-cta" onClick={()=>to('deck')}>{t('デッキ編集','Edit deck')}</button>
   <Affinities t={t} attacker={id}/></div>
   {(id==='fang'||id==='wyrm')&&<p>{t('魔力を使えるのは進化後。魔力蓄積と竜の咆哮で２までためると、対戦中に一度だけ共鳴覚醒。流星の翼が古竜の究極ブレスに変わり、使うまで手札に残るよ。','After evolution, two mana from Charge or Roar awaken the dragon once per battle. Wings becomes Ancient Breath and stays in hand until used.')}</p>}
