@@ -125,3 +125,37 @@
  .gm-hand b{display:inline-block;margin:0 2px 0 0}
  .gm-game .gm-battle .gm-actions button{font-size:12px}
 }
+
+.gm-survey{display:grid;grid-template-columns:minmax(0,1fr);background:#f9f3df;color:var(--sea);overflow:hidden;border-radius:18px}
+.gm-survey img{display:block;aspect-ratio:3/1;width:100%;height:auto;object-fit:cover;background:#9fbd71}
+.gm-survey>div{padding:12px 16px}
+.gm-survey .gm-actions{margin-block:11px 4px}
+.gm-survey p{margin-top:6px}
+.gm-survey p[role=status]{background:#d7eec4;border-radius:10px;padding:10px}
+.gm-observer .gm-copy h2{font-size:1.1em;margin-top:5px}
+.gm-map .gm-wild[data-alert=true]>span:last-child{background:#ffe0bc;color:#812f17}
+.gm-game .gm-ctrl button{font-size:clamp(12px,2.5vw,16px)}
+@media (max-width:380px){
+ .gm-stick{width:68px;height:68px}
+ .gm-game .gm-ctrl button{min-width:42px;padding:3px}
+}
+@media (max-aspect-ratio:3/4){
+ .gm-title{background-size:100% min(64%,79vw),auto min(64%,79vw);background-position:center top,center top;justify-content:center;padding-block:min(31vh,69vw) 3vh}
+ .gm-title>div:first-child{padding:4px 8px;border-radius:19px;background:#092f3688}
+}
+@media (max-height:540px) and (orientation:landscape){
+ .gm-ctrl{width:115px;display:grid;grid-template-columns:1fr 1fr;gap:5px;justify-items:stretch}
+ .gm-stick{grid-column:span 2;justify-self:center}
+ .gm-game .gm-ctrl button{font-size:12px;padding:2px;min-height:42px}
+ .gm-map{width:min(calc(100cqw - 121px),165cqh)}
+ .gm-observer .gm-view{height:clamp(114px, calc(100dvh - 192px),255px)}
+}
+@media (prefers-reduced-motion:no-preference){
+ .gm-map [data-creature=aqua] [data-stage],.gm-map [data-creature=spore] [data-stage]{animation:gm-forage 5s ease-in-out infinite alternate}
+ .gm-map [data-creature=glint] [data-stage]{animation:gm-flicker 2s ease-in-out infinite alternate}
+ .gm-map [data-creature=leaf] [data-stage],.gm-map [data-creature=ember] [data-stage]{animation:gm-bob 1.65s ease-in-out infinite alternate}
+ .gm-map [data-alert=true] [data-stage]{animation:none;transform:scale(.79)}
+}
+@keyframes gm-forage{from{transform:translateX(-9%)}to{transform:translateX(10%)}}
+@keyframes gm-flicker{from{filter:drop-shadow(0 0 2px #ffef71)}to{filter:drop-shadow(0 0 12px #fff084) brightness(1.18)}}
+@keyframes gm-bob{from{transform:translateY(-5%)}to{transform:translateY(1%)}}

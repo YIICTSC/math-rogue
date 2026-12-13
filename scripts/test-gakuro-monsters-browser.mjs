@@ -112,6 +112,14 @@ async function visit(width,height,requestDebug) {
   assert.deepEqual(caught.roster.map(m=>m.id),['ember','silk']);
   assert.deepEqual(caught.squad,[0,1]);
   await click(btn('フィールドへ'));
+  await click(btn('地図'));assert.equal(await btn('翠緑の森へ').isEnabled(),false)
+  await click(btn('‹ 戻る'))
+  if(touch) await click(btn('観察')); else await page.keyboard.press('f');
+  await next('observe')
+  await click(btn('糸を引いてみる'));assert.deepEqual((await record()).alert,['silk'])
+  await click(btn('葉の下から見守る'));assert.deepEqual((await record()).observed,['silk'])
+  assert.deepEqual((await record()).alert,[]);
+  await click(btn('フィールドへ'));
   await click(btn('調べる'));
   await next('battle');
   await snap('battle');
@@ -134,6 +142,8 @@ async function visit(width,height,requestDebug) {
   await click(btn(/^生物図鑑/));
   await next('dex');
   await click(btn(/#4 .*イトマユ/));
+  await next('dex');
+  assert.match(await page.locator('.gm-game').innerText(), /糸が夜露/);
   await snap('dex');
   await click(btn('‹ 戻る'));
   await click(btn('セーブ'));
@@ -146,6 +156,66 @@ async function visit(width,height,requestDebug) {
   await click(btn('つづきから'));
   await next('field');
   assert.deepEqual(await record(),saved);
+  if(width===390){
+    await click(btn('コノハネ'));await next('observe')
+    await click(btn('風下に座って待つ'))
+    await page.waitForTimeout(750);await snap('wild')
+    assert.deepEqual((await record()).observed,['silk','leaf'])
+    await click(btn('フィールドへ'))
+    await click(btn('生物室'));await next('lab')
+    await click(btn('砂'));assert.equal((await record()).dew,false)
+    await page.locator('.gm-survey img').evaluate(i=>i.decode())
+    await snap('report')
+    await click(btn('露（水のしずく）'));assert.equal((await record()).dew,true)
+    await click(btn('‹ 戻る'))
+    async function duel(label,goal){
+      await click(btn(label))
+      await next('school')
+      await click(btn('交流戦を始める'));await next('battle')
+      assert.equal(await btn('捕獲不可').isEnabled(),false)
+      for(let i=0;i<28;i++){
+        if(await screen('result').count())break
+        const available=page.locator('.gm-hand button:enabled')
+        if(await available.count())await click(available.first());else await click(btn('ターン終了'))
+      }
+      await next('result')
+      assert.ok((await record()).wins.includes(goal))
+      await snap(goal)
+      await click(btn('フィールドへ'))
+    }
+    await duel('若葉部員','member')
+    await click(btn('手帳'));await click(btn(/★ 1 ヒバナリ/))
+    await click(btn(/^進化 ·/));await next('evolved')
+    assert.equal((await record()).roster[0].id,'blaze')
+    await page.waitForTimeout(1400);await snap('evolution')
+    await click(btn('‹ 戻る'));await click(btn('‹ 戻る'))
+    await duel('若葉部長','captain')
+    const afterCaptain = await record();
+    assert.equal(afterCaptain.dew,true);
+    assert(afterCaptain.caught.includes('ember')&&afterCaptain.caught.includes('blaze'));
+    assert(afterCaptain.seen.includes('wing')&&!afterCaptain.caught.includes('wing'));
+    await click(btn('地図'));await click(btn('翠緑の森へ'));await next('field')
+    await page.waitForTimeout(350);await snap('forest')
+    for(const [id,choice] of [['コモレッコ','明かりを消して待つ'],['キノコモリ','足を止めて見守る']]){
+      await click(btn(id));await next('observe')
+      await click(btn(choice));await page.locator('[data-stage="3d"] canvas').waitFor()
+      await page.waitForTimeout(400);await snap(id)
+      await click(btn('バトル'));await next('battle');await snap('battle-'+id)
+      await click(btn('退く'))
+    }
+    const forest=await record();
+    assert.equal(forest.region,'forest');
+    assert(forest.observed.includes('glint') && forest.observed.includes('spore'));
+    await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'))
+    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field')
+    assert.deepEqual(await record(),forest)
+    await click(btn('学園へ'));await btn('生物室').waitFor()
+    assert.equal((await record()).region,'school')
+    await page.keyboard.press('ArrowRight')
+    assert.equal((await record()).x,5)
+    assert.deepEqual(await unchanged(),before)
+    console.log('PASS research report → member → evolution → captain → forest observation & battle → continue → return');
+  }
   await click(btn('手帳'));
   await click(btn('タイトルへ'));
   await click(btn('学習ローグへ戻る'));

@@ -65,3 +65,56 @@ test('all species run through many deck cycles, with no damage or energy underfl
   assert.ok(b.outcome)
  }
 })
+
+test('V1 migration keeps base forms, not borrowed opponents, and cannot rewrite malformed records',()=>{
+ const old=game.start('ember')
+ old.version=1
+ for(const key of ['region','caught','observed','alert','dew'])delete old[key]
+ old.roster[0].id='blaze'
+ old.seen=['ember','blaze','wing'];old.wins=['captain']
+ const v2=game.migrate(old)
+ assert.deepEqual(v2.caught,['ember','blaze'])
+ assert.equal(v2.seen.includes('wing'),true)
+ assert.equal(old.version,1)
+ assert.throws(()=>game.migrate({...old,version:3}))
+ assert.throws(()=>game.migrate({...old,roster:[]}))
+ assert.throws(()=>game.migrate({...v2,dew:true}))
+ assert.throws(()=>game.migrate({...v2,region:'forest'}))
+})
+test('observing is distinct from ownership; alarm and calm affect field and combat',()=>{
+ const s=game.start('leaf'),b=game.encounter(s,'leaf')
+ const base=game.fieldRate(s,'leaf'),combat=game.captureRate(s,b)
+ assert.equal(s.observed.length,0)
+ game.observe(s,'leaf',false);game.observe(s,'leaf',false)
+ assert.deepEqual(s.alert,['leaf'])
+ assert.ok(game.fieldRate(s,'leaf')<base&&game.captureRate(s,b)<combat)
+ game.observe(s,'leaf',true);game.observe(s,'leaf',true)
+ assert.deepEqual(s.observed,['leaf']);assert.deepEqual(s.alert,[])
+ assert.ok(game.fieldRate(s,'leaf')>base&&game.captureRate(s,b)>combat)
+ game.observe(s,'silk',true);assert.equal(s.caught.includes('silk'),false)
+ assert.deepEqual(game.migrate(JSON.parse(JSON.stringify(s))),s)
+})
+test('report requires evidence and lab, pays once, forest requires both awards',()=>{
+ const s=game.start('aqua')
+ const coins=s.coins
+ assert.equal(game.reportDew(s,'dew'),false)
+ game.observe(s,'silk',true);game.observe(s,'leaf',true)
+ assert.equal(game.reportDew(s,'dew'),false)
+ s.x=2;s.y=3
+ assert.equal(game.reportDew(s,'sand'),false)
+ assert.equal(game.reportDew(s,'dew'),true)
+ assert.equal(game.reportDew(s,'dew'),false)
+ assert.equal(s.coins,coins+25)
+ game.travel(s,'forest');assert.equal(s.region,'school')
+ s.wins.push('captain');game.travel(s,'forest')
+ assert.equal(game.migrate(s).region,'forest')
+ for(const id of ['glint','spore']){
+  const b=game.encounter(s,id)
+  game.castNet(s,b,0);game.settle(s,b)
+  const f=s.roster.at(-1)
+  f.xp=20;f.bond=2;game.evolve(f,s)
+  assert.equal(f.id,game.nextForm(id))
+  assert.ok(s.caught.includes(id)&&s.caught.includes(f.id))
+ }
+ game.travel(s,'school');assert.deepEqual([s.x,s.y],[4,5])
+})
