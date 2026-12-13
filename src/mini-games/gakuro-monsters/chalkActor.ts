@@ -1,0 +1,75 @@
+import * as T from 'three'
+import {assetUrl} from '../../utils/assetPaths'
+import type {Motion} from './monsterModels'
+
+// Each instance owns its rig, texture and playback state. No global caches:
+// leaving a stage or switching the party must also release the bone texture.
+export function chalkActor(id:'chalk'|'golem', loaded:()=>void, fail:()=>void) {
+  const mature=id==='golem'
+  const parent=new T.Group(), source=new T.Group(), target=new T.Group()
+  parent.add(source,target)
+  const size=mature?new T.Vector3(1.85,1.66,.86):new T.Vector3(.98,1.39,.96)
+  const spinWidth=Math.hypot(size.x,size.z)
+  let disposed=false
+  let mixer:T.AnimationMixer|undefined, scene:T.Group|undefined, active:T.AnimationAction|undefined
+  const actions=new Map<string,T.AnimationAction>()
+  function retire(){
+    if(!scene)return
+    mixer?.stopAllAction()
+    mixer?.uncacheRoot(scene)
+    actions.clear()
+    const bones=new Set<T.Skeleton>()
+    scene.traverse(mesh=>{
+      if(mesh instanceof T.SkinnedMesh)bones.add(mesh.skeleton)
+      if(mesh instanceof T.Mesh) {
+        mesh.geometry.dispose()
+        for(const mat of [mesh.material].flat()){
+          if(mat.map){mat.map.dispose();mat.map.image?.close?.()}
+          mat.dispose()
+        }
+      }
+    })
+    bones.forEach(b=>b.dispose())
+    scene.removeFromParent()
+    scene=undefined
+    mixer=undefined
+  }
+  parent.userData.releaseChalk=()=>{
+    disposed=true
+    if(!scene)loaded()
+    retire()
+  }
+  void import('three/addons/loaders/GLTFLoader.js').then(async({GLTFLoader})=>{
+    if(disposed)return
+    const result=await new GLTFLoader().loadAsync(assetUrl('models/gakuro-monsters/'+id+'.glb'))
+    scene=result.scene
+    if(disposed){retire();return}
+    const cast=scene.getObjectByName('FX_Action'), hit=scene.getObjectByName('FX_Hit')
+    if(!cast||!hit||!result.animations.some(a=>a.name==='idle'))throw Error('Invalid chalk rig')
+    cast.add(source)
+    hit.add(target)
+    // The character is small and intentionally animated outside its bind box.
+    scene.traverse(obj=>{if(obj instanceof T.SkinnedMesh)obj.frustumCulled=false})
+    parent.add(scene)
+    mixer=new T.AnimationMixer(scene)
+    for(const clip of result.animations)actions.set(clip.name,mixer.clipAction(clip))
+    loaded()
+  }).catch(()=>{retire();if(!disposed)fail()})
+
+  function pose(t:number,motion:Motion,p:number) {
+    if(!mixer)return
+    const key=p>=1?'idle':motion
+    const next=actions.get(key)??actions.get('idle')!
+    if(active!==next){
+      active?.stop()
+      active=next.reset().play()
+      active.paused=true
+    }
+    // Driven by the shared stage clock, including the reduced-motion t=0 case.
+    const duration=active.getClip().duration
+    active.time=key==='idle'?(t%duration):duration*p
+    mixer.update(0)
+  }
+  return {parent,pose,size,spinWidth,awaken:(_visible:boolean)=>{},coilBody:true,
+    mature,source,target,color:mature?'#4dffc3':'#b4fff1'}
+}

@@ -656,3 +656,57 @@ test('A telegraphed guard strike accounts for pre-action ticks and death without
   assert.equal(forecast.loss,game.ally(state).hp-game.ally(b).hp)
  }
 })
+
+test('The night board is available even after nationals. Resolve the mirror, net once, and recover a full squad.',()=>{
+ const s=qualified()
+ s.cup=8
+ for(let i=0;i<4;i++){s.squad.push(s.roster.length);s.roster.push(game.friend('wing'))}
+ const old=structuredClone(s)
+ assert.deepEqual(game.migrate(structuredClone(s)),s)
+ assert.equal(game.netChalk(s),false)
+ for(const invalid of [new Array(3),[1,1,1],[2,1,2],[1,2,1,0],null])assert.equal(game.traceChalk(s,invalid),false)
+ assert.deepEqual(s,old);assert.equal(game.traceChalk(s,[1,2,1]),true)
+ const discovered=game.migrate(structuredClone(s))
+ assert.equal(game.netChalk(discovered),true)
+ assert.deepEqual(discovered.squad,old.squad);assert.equal(game.chalkIndex(discovered),6)
+ assert.equal(game.netChalk(discovered),false)
+ assert.equal(game.practice(discovered),undefined)
+ assert.equal(game.chalkLead(discovered),true)
+ assert.deepEqual(discovered.squad,[6,0,1,2,3,4])
+ assert.deepEqual(discovered.roster.slice(0,6),old.roster)
+ assert.deepEqual(game.migrate(structuredClone(discovered)),discovered)
+ assert.equal(discovered.cup,8);assert.deepEqual(discovered.wins,old.wins)
+})
+test('Practice requires the chalk partner to take part. Evolution and completion never grant duplicate rewards.',()=>{
+ const s=game.start('ember')
+ game.traceChalk(s,[1,2,1]);game.netChalk(s);game.chalkLead(s)
+ const p=s.roster[1]
+ let b=game.practice(s)
+ game.swap(b,1);b.foe.hp=1;game.ally(b).hand=[0];game.playCard(s,b,0);game.settle(s,b)
+ assert.equal(b.outcome,'victory');assert.equal(s.classroom,2);assert.equal(p.xp,0)
+ for(const expected of [3,4]){
+  b=game.practice(s)
+  assert.equal(game.captureRate(s,b),0);game.castNet(s,b,0)
+  assert.equal(b.outcome,null)
+  b.foe.hp=1;game.ally(b).hand=[0];game.playCard(s,b,0)
+  game.settle(s,b)
+  assert.equal(s.classroom,expected)
+  const once=structuredClone(s)
+  assert.deepEqual(game.migrate(once),s)
+  game.settle(s,b);assert.deepEqual(s,once)
+  assert.equal(game.practice(s),undefined)
+  if(expected===3){
+   assert.equal(p.xp,20);assert.equal(p.bond,2)
+   game.evolve(p,s);assert.equal(p.id,'golem')
+   assert.equal(game.moves(p)[5].name,'石灰の城')
+  }
+ }
+ assert.equal(s.coins,60)
+ assert.ok(s.caught.includes('chalk')&&s.caught.includes('golem'))
+ assert.equal(game.netChalk(s),false);assert.equal(game.traceChalk(s,[1,2,1]),false)
+ const stale=game.encounter(s,'chalk')
+ stale.outcome='caught';game.settle(s,stale)
+ assert.equal(s.roster.length,2)
+ assert.equal(game.valid({...s,roster:[...s.roster,p]}),false)
+ assert.equal(game.valid({...s,classroom:1}),false)
+})

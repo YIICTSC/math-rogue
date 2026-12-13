@@ -42,6 +42,10 @@ export const species = {
   shell: ['チソウガメ','岩','いくつもの地層が重なる大きな甲羅。背中の池には小さな生き物が暮らす。','地層の守りと水の技','',68],
   fang: ['ソラキバ','魔','強い流れが水車を回すと、額の星が石門といっしょに光る。','雷の一撃と古代の鱗','wyrm',40],
   wyrm: ['リュウセイリュウ','魔','かつて空の遺跡を守っていた大型竜。なかまと心を重ねると、翼は黄金に輝く。','魔力２で共鳴覚醒','',63],
+  // Original Learning Rogue elementary foes (constants.ts): the relationship
+  // and conservation story are specific to this minigame, not the main RPG.
+  chalk: ['チョークの精','光','夜の黒板に絵を描く小さな妖精。鏡のような模様を描くと、安心して近づいてくる。','守りの線から星よび','golem',38],
+  golem: ['チョーク・ゴーレム','岩','黒板の精のまわりにたくさんのチョークが集まった姿。粉を固めて絵を守る。','白い壁で守って反撃','',63],
 } as const
 export type Id=keyof typeof species
 export const ids=Object.keys(species) as Id[]
@@ -80,9 +84,10 @@ const families={
  wisp:[move('芽の先',1,6),move('花のしずく',1,0,5,{heal:2}),move('花の精霊',1,0,4,{summon:true}),move('星あかり',1,6,2),move('光の花粉',1,0,3,{mirage:true}),move('花ひらく夜',2,15,0,{heal:6,exhaust:true})],
  veil:[move('羽打ち',1,6),move('幻影生成',1,0,3,{mirage:true}),move('星よび',1,0,4,{summon:true}),move('幻惑',1,5,0,{weak:1}),move('月の影',2,10,0,{mirage:true}),move('幻想領域',2,16,0,{mirage:true,exhaust:true})],
  scale:[move('石の足音',1,6),move('甲羅のかべ',1,0,8),move('地層の水',1,4,4,{element:'水'}),move('化石の渦',1,5,0,{weak:1}),move('岩のなだれ',2,10,5),move('うず潮の池',2,14,6,{element:'水',exhaust:true})],
+ chalk:[move('白い線',1,5,2),move('粉の壁',1,0,6,{counter:3},'次の攻撃に反撃3'),move('下書き',0,0,2,{draw:1}),move('星の落書き',1,0,3,{summon:true}),move('一筆書き',2,7,3,{damageBasedOnBlock:true},'守りを加算'),move('石灰の城',2,12,9,{counter:8,exhaust:true},'次の攻撃に反撃8')],
  fang:[move('竜の爪',1,6),move('古代の鱗',1,0,8),move('魔力蓄積',1,0,6,{mana:1}),move('竜の咆哮',1,5,0,{mana:1,element:'雷'}),move('天空への飛翔',2,11,3,{element:'魔'}),move('流星の翼',2,13,3,{element:'炎'})],
 }
-const line={ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
+const line={chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
 export const moves=(p:Friend)=>families[line[p.id]].slice(0,!nextForm(p.id)?6:level(p)>=2?5:4)
 // Slots are family-local indexes, not global card IDs. Slots 0–5 remain
 // stable across evolutions and old saves; 6–7 are earned common techniques.
@@ -126,7 +131,7 @@ export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','re
 export type Wild=typeof wildlife[number]
 export type Region='school'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
 export type Save={
- version:3; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:3; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
@@ -157,6 +162,7 @@ export function valid(s:Save):boolean{
  (!s.wins.includes('starsMember')||!!s.runes)&&(!s.wins.includes('starsCaptain')||s.wins.includes('starsMember'))&&
  (s.relic===undefined||s.relic===true&&dragonOpen(s)&&dragonNotes(s))&&
  (!s.wins.includes('dragonMember')||!!s.relic)&&(!s.wins.includes('dragonCaptain')||s.wins.includes('dragonMember'))&&
+ validClassroom(s)&&
  (s.cup===undefined||n(s.cup,8)&&(s.cup===0||eligible(s)))&&
  (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s)||s.region==='city'&&cityOpen(s)||s.region==='volcano'&&volcanoOpen(s)||s.region==='snow'&&snowOpen(s)||s.region==='stars'&&starsOpen(s)||s.region==='dragon'&&dragonOpen(s))
 }
@@ -526,7 +532,7 @@ export function encounter(s:Save,id:Id,school?:School){
   // The two visible mana turns leave time to switch, defend or weaken.
   foe.hand=[2,3,1,4,0];foe.pile=[5,0,0,1,0]
  }
- return {id,school,cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
+ return {id,school,lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
  actualDeltas:undefined as Deltas|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
@@ -536,7 +542,7 @@ export const cost=(m:Move,b:Battle)=>getCardPlayCost(m,b.energy)+frostFee(m,ally
 export const ally=(b:Battle)=>b.allies[b.active]
 export const intent=(b:Battle)=>b.foe.cards[b.foe.hand[0]]
 export function captureRate(s:Save,b:Battle){
- return b.school||b.cup?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
+ return b.school||b.cup||b.lesson||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
 function switchTo(b:Battle,index:number){
  b.active=index;b.serial++;b.action='swap';b.cardName='';b.cardEffect='normal';b.actualDeltas=undefined
@@ -673,7 +679,7 @@ function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  if(breath)b.log='古竜の究極ブレス！ 覚醒終了'
 }
 function check(b:Battle){
- if(b.cup&&ally(b).hp===0){
+ if((b.cup||b.lesson)&&ally(b).hp===0){
   const next=b.allies.findIndex(u=>u.hp>0)
   if(next===-1){b.outcome='defeat';return}
   if(!b.foe.hp)switchTo(b,next)
@@ -688,6 +694,7 @@ function check(b:Battle){
 export function playCard(s:Save,b:Battle,index:number){
  const a=ally(b),m=a.cards[a.hand[index]]
  if(b.outcome||!m||cost(m,b)>b.energy)return
+ if(b.lesson&&b.lesson.index===s.squad[b.active])b.lesson.played=true
  b.energy-=cost(m,b);play(b,s,a,b.foe,index)
  b.played++;if(m.type===CardType.ATTACK)b.attacks++
  check(b)
@@ -716,7 +723,7 @@ export function endTurn(s:Save,b:Battle){
  check(b)
 }
 export function castNet(s:Save,b:Battle,roll=Math.random()){
- if(b.outcome||b.school||b.cup||b.energy<1)return
+ if(b.outcome||b.school||b.cup||b.lesson||isChalk(b.id)||b.energy<1)return
  b.energy--;b.serial++;b.actualDeltas=undefined;b.cardName='';b.cardEffect='normal'
  if(roll*100<captureRate(s,b))b.outcome='caught'
  else {b.log='網をすり抜けた！ もう少し弱らせよう。';b.action='idle'}
@@ -765,7 +772,63 @@ export function relay(s:Save,b:Battle,index:number){
  next.active=index
  return next
 }
+export const isChalk=(id:Id)=>id==='chalk'||id==='golem'
+export const chalkIndex=(s:Save)=>s.roster.findIndex(a=>isChalk(a.id))
+function validClassroom(s:Save){
+ const members=s.roster.filter(a=>isChalk(a.id))
+ if(!s.classroom||s.classroom===1){
+  return (s.classroom===undefined||s.classroom===1&&s.seen.includes('chalk'))&&!members.length&&!s.caught.some(isChalk)
+ }
+ if(![2,3,4].includes(s.classroom)||members.length!==1||!s.caught.includes('chalk'))return false
+ const mature=members[0].id==='golem'
+ return s.caught.includes('golem')===mature&&(s.classroom!==4||mature)
+}
+// Each row gives the chalk mark's distance from the mirror line on the left.
+// A missing row or more than one candidate on a row isn't a reflection.
+export const chalkMarks=[1,2,1] as const
+export function traceChalk(s:Save,right:number[]){
+ if(s.classroom!==undefined||!Array.isArray(right)||right.length!==chalkMarks.length||!chalkMarks.every((n,i)=>right[i]===n))return false
+ record(s,'chalk');s.classroom=1;return true
+}
+export function netChalk(s:Save){
+ if(s.classroom!==1||!s.seen.includes('chalk')||s.caught.some(isChalk)||chalkIndex(s)>=0)return false
+ own(s,'chalk')
+ if(s.squad.length<6)s.squad.push(s.roster.length)
+ s.roster.push(friend('chalk'));s.classroom=2
+ return true
+}
+export function chalkLead(s:Save){
+ const index=chalkIndex(s)
+ if(index<0||!s.classroom||s.classroom<2||s.squad[0]===index)return false
+ s.squad=[index,...s.squad.filter(i=>i!==index)].slice(0,6);return true
+}
+export function practice(s:Save){
+ const index=chalkIndex(s)
+ if(index<0||s.squad[0]!==index||!canPractice(s))return
+ const species=s.roster[index].id,mature=species==='golem'
+ const b=encounter(s,mature?'wing':'silk')
+ b.foe.max=b.foe.hp=mature?60:28
+ b.foe.hand=mature?[0,3,4,1,2]:[0,3,1,2,0]
+ b.foe.pile=mature?[5,0,0,1,0]:[3,1,0]
+ b.lesson={index,species,played:false}
+ b.log='絵を守ろう！ '+name(species)+'の技を１枚使おう。'
+ return b
+}
+export const canPractice=(s:Save)=>s.classroom===2||s.classroom===3&&s.caught.includes('golem')
 export function settle(s:Save,b:Battle){
+ if(b.lesson){
+  const {index,species,played}=b.lesson
+  const p=s.roster[index]
+  if(!p||!isChalk(species)||p.id!==species||index!==s.squad[0]||!canPractice(s)||b.id!==(species==='chalk'?'silk':'wing'))return
+  record(s,b.id)
+  if(played&&b.outcome==='victory'&&!b.foe.hp&&b.allies.some(a=>a.hp>0)){
+   if(species==='golem'){s.classroom=4;s.coins+=30}
+   else {s.classroom=3;p.xp+=20;p.bond+=2}
+  }
+  return
+ }
+ if(isChalk(b.id))return
+
  if(b.cup){
   if(!currentMatch(s,b)||!b.outcome||b.outcome==='caught')return
   record(s,b.id)

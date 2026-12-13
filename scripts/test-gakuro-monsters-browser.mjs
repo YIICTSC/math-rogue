@@ -609,6 +609,48 @@ async function visit(width,height,requestDebug,lite=false) {
     await click(btn('手帳'));await click(btn('優勝の記録'));await next('ending');await click(btn('冒険を続ける'));await next('field');
     assert.deepEqual(await record(),champion);
     console.log('PASS nationals → seven matches → champion relay → awards → continue after reload');
+    assert(!models.some(p=>/\/(chalk|golem)\.glb$/.test(p)));
+    await click(btn('手帳'));await click(btn('夜の黒板'));await next('classroom');
+    await page.locator('img[src*="classroom.webp"]').evaluate(i=>i.decode());
+    const mark=pos=>click(page.locator('[data-chalk="'+pos+'"]'));
+    await mark('1-2');await mark('2-2');await mark('3-1');
+    await click(btn('鏡合わせを確かめる'));
+    assert.equal((await record()).classroom,undefined);
+    assert.match(await page.locator('.gm-mirror [role=status]').innerText(),/1行目/);
+    await mark('1-1');await snap('classroom');
+    await click(btn('鏡合わせを確かめる'));
+    const firstLook=await record();
+    assert(firstLook.classroom===1&&firstLook.seen.includes('chalk')&&!firstLook.caught.includes('chalk'));
+    await page.locator('[data-stage="3d"] canvas').first().waitFor();
+    await page.waitForTimeout(1150);assert(models.some(p=>p.endsWith('/gakuro-monsters/chalk.glb')));await snap('chalk');
+    await click(btn('そっと捕獲網をかける'));await click(btn('先頭にする'));
+    const caughtChalk=await record();
+    assert(caughtChalk.classroom===2&&caughtChalk.roster[caughtChalk.squad[0]].id==='chalk');
+    for(const progress of [3,4]){
+      if(progress===4){
+        await click(btn('進化させる'));
+        const golem=await record();
+        assert(golem.roster[golem.squad[0]].id==='golem'&&golem.caught.includes('chalk')&&golem.caught.includes('golem'));
+        await page.locator('[data-stage="3d"] canvas').first().waitFor();
+        await page.waitForTimeout(1600);assert(models.some(p=>p.endsWith('/gakuro-monsters/golem.glb')));await snap('golem');
+      }
+      await click(btn('絵を守る'));await next('battle');await snap('chalk-duel-'+progress);
+      await battleCards(true);assert.equal((await record()).classroom,progress);
+      await click(btn('夜の黒板へ'));await next('classroom');
+    }
+    await click(btn('図鑑で見る'));await next('dex');
+    assert.equal(await btn(/^#41 .*チョークの精/).isEnabled(),true);
+    assert.equal(await btn(/^#42 .*チョーク・ゴーレム/).isEnabled(),true);
+    await snap('chalk-record');
+    await click(btn('‹ 戻る'));await next('classroom');
+    await click(btn('‹ 戻る'));await next('journal');
+    const finishedClass=await record();
+    assert.equal(finishedClass.coins,champion.coins+30);
+    assert.equal(finishedClass.cup,8);
+    await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    assert.deepEqual(await record(),finishedClass);
+    console.log('PASS night classroom → reflection → chalk capture → practice → golem → field guide → resume');
     await click(btn('星詠みへ'));
     await btn('古代遺跡').waitFor();
     assert.equal((await record()).region,'stars');

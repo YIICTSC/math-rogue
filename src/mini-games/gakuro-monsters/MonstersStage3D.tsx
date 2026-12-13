@@ -17,6 +17,7 @@ type StageProps = {
   water?: boolean
   mine?: boolean
   city?: boolean
+  classroom?: boolean
   tournament?: boolean
   intentLabel?: string
   dragon?: boolean
@@ -31,6 +32,7 @@ type StageProps = {
 }
 
 const silhouettes:Record<string,[string,string]> = {
+  chalk:['#f0f0f0','M22 13H78V69H22Z'],golem:['#f0f0f0','M30 10H70V35H79V75H21V35H30Z'],
   scale:['#ecaf77','M16 52Q12 24 40 20L78 28L88 63L81 75L82 90L63 88L51 76L31 89L15 87L22 70Z'],
   shell:['#c48e63','M10 57L16 25L36 12L73 20L93 46L89 69L81 72L84 89L63 87L50 77L31 88L15 85L20 69Z'],
   fang:['#4ebced','M25 41L20 19L40 24L57 24L82 19L76 43L92 34L83 67L67 69L72 89L51 83L30 90L33 70L15 65L7 34Z'],
@@ -144,6 +146,25 @@ function TournamentIntent({intentLabel,english}:Pick<StageProps,'intentLabel'|'e
 }
 
 function Badge({id,awakened}:{id:string;awakened?:boolean}) {
+  if(id==='chalk'||id==='golem'){
+    const large=id==='golem'
+    return <svg aria-hidden viewBox="0 0 100 100" style={{height:'90%',maxWidth:'48%',flex:1}}>
+      <ellipse cx="50" cy="92" rx="31" ry="5" fill="#234447" opacity=".27"/>
+      <g stroke="#253c50" strokeWidth="3" fill="#d6e1ed" strokeLinejoin="round">
+        {large?<><path d="M28 71V91H46V71M54 71V91H72V71M23 40H6V69H23M77 40H94V69H77"/>
+          <rect x="21" width="58" y="36" height="39" rx="5" fill="#eef1f2"/>
+          <path d="M33 58H46M61 51V67" stroke="#8293a3"/></>:
+          <><rect x="35" width="30" y="64" height="15" rx="4"/>
+            <path d="M48 85H52" stroke="#b7fff3" strokeWidth="5"/></>}
+        <g transform={large?'translate(30 10) scale(1 .73)':'translate(23 13) scale(1.35)'}>
+          <rect x="0" y="0" width="40" height="40" rx="4" fill="#f9f8f5"/>
+          <path d={large?'M15 9V20':'M17 4V21H6'} fill="none" stroke="#9cabbb"/>
+          <path d="M13 29H27" strokeWidth="2.4"/>
+          <path d="M7 14H13V21H7ZM27 14H33V21H27Z" fill="#66ffcc" strokeWidth="2"/>
+        </g>
+      </g>
+    </svg>
+  }
   const [color,d]=(Object.hasOwn(silhouettes,id)?silhouettes[id]:null)??['#d9ece5','M20 30Q50 0 80 30V68Q50 98 20 68Z']
   return <svg aria-hidden viewBox="0 0 100 100" style={{height:'90%',maxWidth:'48%',flex:1}}>
     <ellipse cx="50" cy="93" rx="26" ry="4" fill="#234447" opacity=".28"/>
@@ -376,7 +397,7 @@ function fieldNet(T:Engine) {
 
 type ModelEngine=typeof import('./monsterModels')
 function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props:StageProps,
-    controls:{current:{zoom:number; yaw:number; foe:boolean; ally:boolean}}, fail:()=>void) {
+    controls:{current:{zoom:number; yaw:number; foe:boolean; ally:boolean}}, fail:()=>void, show:(value:boolean)=>void) {
   const {monsterId,mode}=props
   let allyId=props.allyId
   if(!models.isSpecies(monsterId))throw Error('No model')
@@ -389,9 +410,20 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
   const light=new T.DirectionalLight(0xfff2d9,2.2), rim=new T.DirectionalLight(0xb9ffff,2.65)
   light.position.set(-3,5,4);rim.position.set(2,3,-3)
   scene.add(light,rim,new T.HemisphereLight(0xf5ffff,0xffe5d4,1.94))
-  const foe=models.sculptMonster(monsterId)
-  let ally=allyId&&models.isSpecies(allyId)?models.sculptMonster(allyId):null
-  const origin=mode==='evolution'?models.sculptMonster(models.forms[monsterId][1]):null
+  let pending=0
+  function request(){
+    pending++
+    show(false)
+    let done=false
+    return ()=>{
+      if(done)return
+      done=true
+      if(--pending===0&&alive){since=tick;show(true);wake()}
+    }
+  }
+  const foe=models.sculptMonster(monsterId,request,fail)
+  let ally=allyId&&models.isSpecies(allyId)?models.sculptMonster(allyId,request,fail):null
+  const origin=mode==='evolution'?models.sculptMonster(models.forms[monsterId][1],request,fail):null
   function install(m:typeof foe) {
     const shadow=new T.Group()
     for(let i=0;i<6;i++){
@@ -434,6 +466,9 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
     scene.add(walls)
   }
   function release(node:Three.Object3D){
+    const rigs:(()=>void)[]=[]
+    node.traverse(obj=>{if(obj.userData.releaseChalk)rigs.push(obj.userData.releaseChalk)})
+    rigs.forEach(dispose=>dispose())
     const mats=new Set<Three.Material>()
     node.traverse(obj=>{
       if(obj instanceof T.Mesh||obj instanceof T.LineSegments){
@@ -455,7 +490,7 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
     if(next===allyId||!next||!models.isSpecies(next)||!ally)return
     retire()
     previous=ally
-    ally=models.sculptMonster(next)
+    ally=models.sculptMonster(next,request,fail)
     allyId=next
     scene.add(ally.parent)
   }
@@ -813,6 +848,7 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
   function loop(now:number){
     raf=0
     if(!alive||!onScreen||document.hidden||!width||!height)return
+    if(pending)return
     if(now-last>32||reduce.matches){
       tick+=Math.min(.083,(now-last)/1000)
       last=now
@@ -846,6 +882,7 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
   return {
     wake,
     selectAlly,
+    get ready(){return !pending},
     play(a:Motion,name='',kind?:StageProps['cardEffect'],changes?:StageProps['actualDeltas']){
       if(a!=='swap')retire()
       action=a;card=name;effect=kind;deltas=changes;since=tick;wake()
@@ -874,13 +911,14 @@ export default function MonstersStage3D(props:StageProps){
   // or charge halo must never cross the text in a short landscape view.
   const arenaInset='clamp(17px,15%,30px)'
   const stageBox=tournamentView?{...fill,top:arenaInset,height:'calc(100% - '+arenaInset+')'}:fill
-  const dragonView=!tournamentView&&!inspect&&mode!=='evolution'&&(props.dragon??['scale','shell','fang','wyrm'].includes(monsterId))
-  const magicView=!tournamentView&&!dragonView&&!inspect&&mode!=='evolution'&&(props.stars??['wisp','bloom','veil','eclipse'].includes(monsterId))
-  const snowView=!tournamentView&&!dragonView&&!magicView&&!inspect&&mode!=='evolution'&&(props.snow??['fluff','drift','floe','berg'].includes(monsterId))
-  const volcanoView=!tournamentView&&!dragonView&&!magicView&&!snowView&&!inspect&&mode!=='evolution'&&(props.volcano??['spring','geyser','cinder','caldera'].includes(monsterId))
-  const cityView=!tournamentView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo'].includes(monsterId))
-  const mineView=!tournamentView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner'].includes(monsterId))
-  const waterView=!tournamentView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!inspect&&mode!=='evolution'&&(props.water??['ripple','chime','reed','crane'].includes(monsterId))
+  const classroomView=!tournamentView&&!!props.classroom
+  const dragonView=!tournamentView&&!classroomView&&!inspect&&mode!=='evolution'&&(props.dragon??['scale','shell','fang','wyrm'].includes(monsterId))
+  const magicView=!tournamentView&&!classroomView&&!dragonView&&!inspect&&mode!=='evolution'&&(props.stars??['wisp','bloom','veil','eclipse'].includes(monsterId))
+  const snowView=!tournamentView&&!classroomView&&!dragonView&&!magicView&&!inspect&&mode!=='evolution'&&(props.snow??['fluff','drift','floe','berg'].includes(monsterId))
+  const volcanoView=!tournamentView&&!classroomView&&!dragonView&&!magicView&&!snowView&&!inspect&&mode!=='evolution'&&(props.volcano??['spring','geyser','cinder','caldera'].includes(monsterId))
+  const cityView=!tournamentView&&!classroomView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo'].includes(monsterId))
+  const mineView=!tournamentView&&!classroomView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner'].includes(monsterId))
+  const waterView=!tournamentView&&!classroomView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!inspect&&mode!=='evolution'&&(props.water??['ripple','chime','reed','crane'].includes(monsterId))
   const initial=action??(mode==='capture'?'capture':mode==='evolution'?'evolve':'idle')
   const current=useRef({motion:initial,card:props.cardName,effect:props.cardEffect,allyId,changes:props.actualDeltas})
   const hasAlly=!!allyId
@@ -902,10 +940,10 @@ export default function MonstersStage3D(props:StageProps){
     void Promise.all([import('three'), import('./monsterModels')]).then(([T,models])=>{
       if(!active)return
       target.appendChild(canvas)
-      const stage=makeStage(T,models,canvas,{monsterId,name,allyId:current.current.allyId,mode,water:waterView,mine:mineView},controls,fail)
+      const stage=makeStage(T,models,canvas,{monsterId,name,allyId:current.current.allyId,mode,water:waterView,mine:mineView},controls,fail,visible=>{if(active)setReady(visible)})
       engine.current=stage
       stage.play(current.current.motion,current.current.card,current.current.effect,current.current.changes)
-      setReady(true)
+      setReady(stage.ready)
     }).catch(fail)
     return stop
   },[monsterId,hasAlly,mode,lowPower,waterView,mineView])
@@ -927,7 +965,7 @@ export default function MonstersStage3D(props:StageProps){
     controls.current.zoom=Math.max(.65,Math.min(1.75,controls.current.zoom+delta))
     engine.current?.wake()
   }
-  const forestView=!tournamentView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!inspect&&mode!=='evolution'&&(props.forest??['glint','lantern','spore','cap'].includes(monsterId))
+  const forestView=!tournamentView&&!classroomView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!inspect&&mode!=='evolution'&&(props.forest??['glint','lantern','spore','cap'].includes(monsterId))
   const bg=mode==='evolution'?'radial-gradient(ellipse at 50% 74%, #fffbca 0%, #b8f6db 28%, #528dbe 64%, #29356c 100%)':
     inspect?'radial-gradient(ellipse at 49% 66%, #fff8d3 0%, #c3e9d0 50%, #78bcbb 100%)':
     tournamentView?'linear-gradient(#5193c5,#c3fbfa 33%,#73cab3 66%)':
@@ -941,6 +979,32 @@ export default function MonstersStage3D(props:StageProps){
     forestView?'radial-gradient(ellipse at 48% 54%, #fff7b8 0%, #cfe2a5 42%, #68b59c 78%)':
     'linear-gradient(#75cbe8, #fff8c3 48%, #a5db74 50%, #deee8f 70%, #83c476)'
   return <div className={className} data-stage={ready?'3d':'2d'} style={{width:'100%',height:'100%',minHeight:0,position:'relative',overflow:'hidden',isolation:'isolate',background:bg,borderRadius:'inherit'}}>
+    {classroomView&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
+      <path d="M0 0H500V115H0Z" fill="#ecd1a0"/>
+      <path d="M0 0H500V8H0ZM0 99H500V114H0Z" fill="#9c6649"/>
+      <path d="M60 5H440V96H60Z" stroke="#90573f" strokeWidth="6" fill="#214f46"/>
+      <path d="M65 10H435V88H65Z" fill="#266359"/>
+      <path d="M52 89H448V95H52Z" fill="#d9a56a"/>
+      <path d="M96 85H113M124 86H132" stroke="#ffe8d8" strokeWidth="5"/>
+      <path d="M117 86H123" stroke="#ff91a2" strokeWidth="4"/>
+      <path d="M181 85H214" stroke="#3e4b87" strokeWidth="9"/>
+      <path d="M181 88H214" stroke="#e3a85f" strokeWidth="4"/>
+      <g fill="none" stroke="#c1f5d8" strokeWidth="1.4" opacity=".67">
+        <path d="M225 29Q250 46 273 28M224 63Q251 43 274 65M225 29C227 45 222 55 224 63M273 28L274 65M249 37V57"/>
+        <path d="M232 38L244 41M231 44L244 46M231 50H241M256 40L268 37M256 47L268 43M256 52L268 49"/>
+        <path d="M326 32Q347 6 371 23Q340 39 326 32ZM325 33Q356 32 369 52Q336 56 325 33ZM321 26L331 41"/>
+        <path d="M123 38L143 17L160 38ZM123 38L123 62L160 62L160 38M135 62V48H146V62"/>
+      </g>
+      <path d="M0 19H50V79H0M450 19H500V79H450Z" fill="#263364" stroke="#8499c8" strokeWidth="4"/>
+      <path d="M14 26a8 8 0 1 0 6 12a9 9 0 0 1-6-12M466 25l1.6 5L472 32l-4.4 1.4-1.6 5.6-1.8-5.6-4.2-1.4 4.2-2Z" fill="#fff1b8"/>
+      <circle cx="37" cy="39" r="1.6" fill="#fff"/><circle cx="489" cy="32" r="1.4" fill="#fff"/>
+      <path d="M25 18V80M475 18V80M0 48H50M450 48H500" stroke="#b1b8db" strokeWidth="3"/>
+      <path d="M0 112H500V200H0Z" fill="#dca879"/>
+      <path d="M0 131H500M0 155H500M0 186H500M54 112L0 160M134 112L67 200M206 112L185 200M294 112L315 200M366 112L433 200M446 112L500 160" stroke="#b9805a" strokeWidth="1.6" fill="none"/>
+      <ellipse cx="250" cy="157" rx="179" ry="37" stroke="#fae1b4" strokeWidth="3" fill="#e7b387"/>
+      <path d="M246 120L241 193" stroke="#fae1b4" strokeWidth="3"/>
+      <rect width="500" height="200" fill="#142550" opacity=".28"/>
+    </svg>}
     {tournamentView&&<TournamentArena/>}
     {dragonView&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
       <path d="M0 45Q35 26 63 34Q91 8 128 34L206 44ZM292 37Q362 33 383 16Q392 11 404 16Q420 9 431 21L500 34Z" fill="#ffefc7"/>
@@ -1140,7 +1204,7 @@ export default function MonstersStage3D(props:StageProps){
         </g>)}
       <path fill="#ffffc3" opacity=".19" d="M224 0L99 146L172 119L252 0ZM266 0L195 141L230 117L283 0Z"/>
     </svg>}
-    {!tournamentView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!forestView&&!inspect&&mode!=='evolution'&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
+    {!tournamentView&&!classroomView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!forestView&&!inspect&&mode!=='evolution'&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
       <path fill="#fff9e6" d="M-20 42Q3 42 11 32Q43 0 65 30Q82 23 105 39L160 44H-20ZM343 22Q382 20 394 15Q420 2 430 20Q445 14 467 29H340Z"/>
       <path fill="#85c7bc" d="M0 58L45 62L103 40L141 49L169 70L208 60L258 92L314 68L337 73L420 38L490 59L512 50V113H0Z"/>
       <path fill="#63ae87" d="M0 93Q35 66 114 77T226 93Q303 78 369 75T500 44V112H0Z"/>
@@ -1154,7 +1218,7 @@ export default function MonstersStage3D(props:StageProps){
       {[8,23,42,67,176,215,312,352,425,486,493].map((x,i)=><g key={x} transform={'translate('+x+' '+(164+i%4*10)+')'}><path fill="#69ad58" d="M0 5L-11-5L0 1L5-8L4 1L13-3L5 6Z"/><circle r="3" fill={i%2?'#fff6db':'#ffc748'}/></g>)}
     </svg>}
     <div role="img" aria-label={label} ref={host}
-      style={{...stageBox,height:inspect&&ready?'calc(100% - 44px)':stageBox.height,touchAction:inspect?'pan-y':'auto',cursor:inspect&&ready?'grab':'default'}}
+      style={{...stageBox,opacity:ready?1:0,height:inspect&&ready?'calc(100% - 44px)':stageBox.height,touchAction:inspect?'pan-y':'auto',cursor:inspect&&ready?'grab':'default'}}
       onPointerDown={e=>{if(inspect&&ready){pointer.current={x:e.clientX,id:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId)}}}
       onLostPointerCapture={()=>{pointer.current=null}}
       onPointerMove={e=>{
