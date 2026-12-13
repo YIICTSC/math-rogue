@@ -17,6 +17,7 @@ type StageProps = {
   lowPower?: boolean
   className?: string
   english?: boolean
+  yard?: boolean
   cellar?: boolean
   coast?: boolean
   forest?: boolean
@@ -41,6 +42,7 @@ type StageProps = {
 
 const silhouettes:Record<string,[string,string]> = {
   crab:['#4160b8',''], pincer:['#b93b48',''], bulwark:['#0670ad',''],
+  stray:['#cb8148',''], crow:['#e0b000',''],
   schoolwyrm:['#81d7ff','M13 39H92V74H13Z'],
   oak:['#fbc14b','M26 30H82V65H26Z'],
   chalk:['#f0f0f0','M22 13H78V69H22Z'],golem:['#f0f0f0','M30 10H70V35H79V75H21V35H30Z'],
@@ -163,6 +165,30 @@ function variantLabel(id:string|undefined,variant?:boolean,english?:boolean) {
   return ''
 }
 function Badge({id,awakened,variant}:{id:string;awakened?:boolean;variant?:boolean}) {
+  if(id==='stray')return <svg aria-hidden data-stray viewBox="0 0 116 104" style={{height:'96%',maxWidth:'56%',flex:1}}>
+    <ellipse cx="57" cy="86" rx="41" ry="6" fill="#533537" opacity=".24"/>
+    <g stroke="#482713" strokeWidth="2.2" strokeLinejoin="round">
+      <path d="M32 52L13 65L21 48L34 44Z M37 56V81H48V57 M70 50V81H81V53" fill="#553311"/>
+      <path d="M26 46L33 37H66L79 31L85 55L70 65H27Z" fill="#886633"/>
+      <path d="M25 56V85H37V60 M57 56V85H70V60" fill="#664422"/>
+      <path d="M67 34L62 16L78 28H87L99 16V36" fill="#553311"/>
+      <path d="M65 31L61 48L72 55H97L102 26H72Z" fill="#9a6e35"/>
+      <path d="M78 43H104V55H78Z" fill="#c78e4e"/>
+      <path stroke="#440000" d="M83 51H104"/><path d="M90 43H99L95 47Z" fill="#291918"/>
+      <circle cx="77" cy="38" r="4" fill="#ff2115"/><circle cx="95" cy="38" r="4" fill="#ff2115"/>
+    </g>
+  </svg>
+  if(id==='crow')return <svg aria-hidden data-crow viewBox="0 0 116 104" style={{height:'96%',maxWidth:'56%',flex:1}}>
+    <ellipse cx="58" cy="84" rx="24" ry="4" fill="#24243d" opacity=".24"/>
+    <g stroke="#101931" strokeLinejoin="round" strokeWidth="2">
+      <path d="M52 59V77H45V80H56V59M62 59V77H70V80H59V59" fill="#e0b000"/>
+      <path fill="#1b2230" d="M49 34H17L3 42L9 50H16L18 53H27L30 56H47L65 58L85 57L88 54H99L101 50H108L113 40L103 34H72Z"/>
+      <path d="M40 38L48 25L70 25L78 41L73 67H44Z" fill="#222a3a"/>
+      <path d="M48 39L46 22L51 17L72 17L76 36L70 45H53Z" fill="#26314b"/>
+      <path d="M51 26L60 30V35L51 33ZM64 30L73 26V33L64 35Z" fill="#e6f2ff"/>
+      <path d="M60 36L68 34L82 39L60 42Z" fill="#e0b000"/>
+    </g>
+  </svg>
   if(id==='schoolwyrm')return <svg aria-hidden data-schoolwyrm viewBox="0 0 146 108" style={{height:'96%',maxWidth:'60%',flex:1}}>
     <ellipse cx="69" cy="87" rx="60" ry="6" fill="#182041" opacity=".32"/>
     <g stroke="#1a2240" strokeWidth="2.3" strokeLinejoin="round">
@@ -617,15 +643,15 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       const face=left?1:-1
       const hall=pair&&monsterId==='schoolwyrm'
       const base=pair?(left?-.711:hall?-.51:-.455):-.769
-      const lane=hall?Math.min(left?1.29:1.19,ratio*(left?.411:.353)):gap
+      const lane=pair&&(monsterId==='crow'||monsterId==='stray')?Math.min(1.17,ratio*.382):hall?Math.min(left?1.29:1.19,ratio*(left?.411:.353)):gap
       const distance=lane*(1-.25*(active?strike:0)+(hall?.043:.095)*(hurt?rebound:0))
       const size=(m.mature?1:.88)*(pair?(left?1.31:hall?1.263:monsterId==='chime'?1.048:monsterId==='wyrm'?1.054:1.17):(m===foe&&['wing','glint','lantern','ripple','chime','bloom','wisp'].includes(monsterId)?1.336:1.548))
       const school=m.parent.userData.schoolHall===true
       const widthLimit=school?(left?.85:1.086):m.coilBody?.751:.86
       const factor=Math.min(size/Math.max(m.size.y,1.35), (pair?Math.min(ratio*widthLimit,school?(left?2.09:2.345):1.53):ratio*1.66)/(pair?Math.max(m.size.x,m.size.z):m.spinWidth))
-      const floor=school&&!pair?Math.max(base,-1.22*factor):base
+      const floor=school&&!pair?Math.max(base,-1.22*factor):m.parent.userData.schoolBird&&!pair?Math.max(base,-.807*factor):base
       m.parent.position.set(-face*distance,floor,left?.42:pair?-.472:0)
-      m.parent.rotation.y=(school?(pair?face*1.035:1.112):(pair?face*(left?1.164:.769):-.359))+controls.current.yaw
+      m.parent.rotation.y=(m.parent.userData.schoolBird?(pair?face*.483:-.236):!pair&&monsterId==='stray'?-.637:school?(pair?face*1.035:1.112):(pair?face*(left?1.164:.769):-.359))+controls.current.yaw
       m.parent.scale.setScalar(factor*(pair?1:controls.current.zoom))
       // The nursery is observational only. Keep walks inside the frame,
       // never move the game avatar or consume a turn for the animation.
@@ -1036,17 +1062,18 @@ export default function MonstersStage3D(props:StageProps){
   // or charge halo must never cross the text in a short landscape view.
   const arenaInset='clamp(17px,15%,30px)'
   const stageBox=tournamentView?{...fill,inset:arenaInset+' 0 0',height:'calc(100% - '+arenaInset+')'}:fill
-  const cellar=!tournamentView&&!inspect&&!!props.cellar
-  const coast=!cellar&&!tournamentView&&!inspect&&!!props.coast
-  const groveView=!tournamentView&&!coast&&!cellar&&!!props.grove
-  const classroomView=!tournamentView&&!groveView&&!coast&&!cellar&&!!props.classroom
-  const dragonView=!tournamentView&&!groveView&&!classroomView&&!coast&&!cellar&&!inspect&&mode!=='evolution'&&(props.dragon??['scale','shell','fang','wyrm'].includes(monsterId))
-  const magicView=!tournamentView&&!groveView&&!classroomView&&!coast&&!cellar&&!dragonView&&!inspect&&mode!=='evolution'&&(props.stars??['wisp','bloom','veil','eclipse'].includes(monsterId))
-  const snowView=!tournamentView&&!groveView&&!classroomView&&!coast&&!cellar&&!dragonView&&!magicView&&!inspect&&mode!=='evolution'&&(props.snow??['fluff','drift','floe','berg'].includes(monsterId))
-  const volcanoView=!tournamentView&&!groveView&&!classroomView&&!coast&&!cellar&&!dragonView&&!magicView&&!snowView&&!inspect&&mode!=='evolution'&&(props.volcano??['spring','geyser','cinder','caldera'].includes(monsterId))
-  const cityView=!tournamentView&&!groveView&&!classroomView&&!coast&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo'].includes(monsterId))
-  const mineView=!tournamentView&&!groveView&&!classroomView&&!coast&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner'].includes(monsterId))
-  const waterView=!tournamentView&&!groveView&&!classroomView&&!coast&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!inspect&&mode!=='evolution'&&(nursery?nursery==='water':props.water??['ripple','chime','reed','crane'].includes(monsterId))
+  const yard=!tournamentView&&!inspect&&!!props.yard
+  const cellar=!yard&&!tournamentView&&!inspect&&!!props.cellar
+  const coast=!yard&&!cellar&&!tournamentView&&!inspect&&!!props.coast
+  const groveView=!tournamentView&&!coast&&!yard&&!cellar&&!!props.grove
+  const classroomView=!tournamentView&&!groveView&&!coast&&!yard&&!cellar&&!!props.classroom
+  const dragonView=!tournamentView&&!groveView&&!classroomView&&!coast&&!yard&&!cellar&&!inspect&&mode!=='evolution'&&(props.dragon??['scale','shell','fang','wyrm'].includes(monsterId))
+  const magicView=!tournamentView&&!groveView&&!classroomView&&!coast&&!yard&&!cellar&&!dragonView&&!inspect&&mode!=='evolution'&&(props.stars??['wisp','bloom','veil','eclipse'].includes(monsterId))
+  const snowView=!tournamentView&&!groveView&&!classroomView&&!coast&&!yard&&!cellar&&!dragonView&&!magicView&&!inspect&&mode!=='evolution'&&(props.snow??['fluff','drift','floe','berg'].includes(monsterId))
+  const volcanoView=!tournamentView&&!groveView&&!classroomView&&!coast&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!inspect&&mode!=='evolution'&&(props.volcano??['spring','geyser','cinder','caldera'].includes(monsterId))
+  const cityView=!tournamentView&&!groveView&&!classroomView&&!coast&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo'].includes(monsterId))
+  const mineView=!tournamentView&&!groveView&&!classroomView&&!coast&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner'].includes(monsterId))
+  const waterView=!tournamentView&&!groveView&&!classroomView&&!coast&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!inspect&&mode!=='evolution'&&(nursery?nursery==='water':props.water??['ripple','chime','reed','crane'].includes(monsterId))
   const initial=action??(mode==='capture'?'capture':mode==='evolution'?'evolve':'idle')
   const current=useRef({motion:initial,card:props.cardName,effect:props.cardEffect,allyId,allyVariant:props.allyVariant,changes:props.actualDeltas})
   const hasAlly=!!allyId
@@ -1088,12 +1115,12 @@ export default function MonstersStage3D(props:StageProps){
   const pointer=useRef<{x:number,id:number}|null>(null)
   const activeLabel=english?' · Awakened':'・共鳴覚醒'
   const label=(allyName?allyName+variantLabel(allyId,props.allyVariant,english)+(props.allyAwakened?activeLabel:'')+' / ':'')+name+variantLabel(monsterId,props.variant,english)+(props.awakened?activeLabel:'')+(floor?' · '+(english?'Tower ':'研究塔 ')+floor+'F':'')+(tournamentView&&props.intentLabel?' · '+props.intentLabel:'')
-  const text=english?['Rotate','Zoom in','Zoom out','Move','Strike','Reset']:['回す','拡大','縮小','歩く','攻撃','正面']
+  const text=english?['Rotate','Zoom in','Zoom out',monsterId==='crow'?'Fly':'Move','Strike','Reset']:['回す','拡大','縮小',monsterId==='crow'?'飛ぶ':'歩く','攻撃','正面']
   const zoom=(delta:number)=>{
     controls.current.zoom=Math.max(.65,Math.min(1.75,controls.current.zoom+delta))
     engine.current?.wake()
   }
-  const forestView=!tournamentView&&!groveView&&!classroomView&&!coast&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!inspect&&mode!=='evolution'&&(nursery?nursery==='forest':props.forest??['glint','lantern','spore','cap'].includes(monsterId))
+  const forestView=!tournamentView&&!groveView&&!classroomView&&!coast&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!inspect&&mode!=='evolution'&&(nursery?nursery==='forest':props.forest??['glint','lantern','spore','cap'].includes(monsterId))
   const bg=groveView?'linear-gradient(#112b48,#528f93 46%,#183d36 57%)':mode==='evolution'?'radial-gradient(ellipse at 50% 74%, #fffbca 0%, #b8f6db 28%, #528dbe 64%, #29356c 100%)':
     inspect?'radial-gradient(ellipse at 49% 66%, #fff8d3 0%, #c3e9d0 50%, #78bcbb 100%)':
     tournamentView?'linear-gradient(#5193c5,#c3fbfa 33%,#73cab3 66%)':
@@ -1107,6 +1134,22 @@ export default function MonstersStage3D(props:StageProps){
     forestView?'radial-gradient(ellipse at 48% 54%, #fff7b8 0%, #cfe2a5 42%, #68b59c 78%)':
     'linear-gradient(#75cbe8, #fff8c3 48%, #a5db74 50%, #deee8f 70%, #83c476)'
   return <div className={className} data-stage={ready?'3d':'2d'} style={{width:'100%',height:'100%',minHeight:0,position:'relative',overflow:'hidden',isolation:'isolate',background:bg,borderRadius:'inherit'}}>
+    {yard&&<svg aria-hidden data-yard viewBox="0 0 500 200" preserveAspectRatio="none" style={{...fill,background:'linear-gradient(#68beda,#dff1ef 46%,#dcc291 48%,#efd8a7)'}}>
+      <path d="M0 74Q62 28 118 61Q212 27 278 74Q364 37 500 62V108H0Z" fill="#65a971"/>
+      <path d="M114 81V21H360V82" fill="#f5ebcd"/>
+      <path d="M107 21H369 M116 48H361" strokeWidth="5" stroke="#6d8899"/>
+      {[0,1,2,3,4,5,6,7,8,9].map(i=><path key={i} fill="#80b3be" d={'M'+(124+i*23)+' 30h17v12h-17ZM'+(124+i*23)+' 55h17v12h-17Z'}/>)}
+      <path d="M211 82V12H266V80" fill="#fffbde"/><circle cx="238" cy="31" r="13" stroke="#4d6786" strokeWidth="2.5" fill="white"/><path stroke="#4d6786" strokeWidth="2" d="M238 21V31L246 36"/>
+      {[14,55,88,383,424,469,502].map((x,i)=><g key={x} transform={'translate('+x+' '+(65-7*(i%3))+')'}>
+        <path d="M-3 39V-12H4V39Z" fill="#9a663d"/><circle r="26" fill="#39976c"/><circle r="23" cx="-4" cy="-9" fill="#76b867"/>
+      </g>)}
+      <path fill="#a3927e" d="M0 79H500V102H0Z"/><path d="M0 79H500M0 91H500" stroke="#e6d9c2" strokeWidth="2"/>
+      <path d="M0 132Q154 110 500 114M0 148Q161 124 500 127M0 166Q161 137 500 143" stroke="white" strokeWidth="2" opacity=".55" fill="none"/>
+      {[0,1,2,3].map((i)=><g key={i} transform={'translate('+(31+i*30)+' '+(191-i*9-6*(i%2))+') rotate(53)'} fill="#92613d" opacity=".63">
+        <ellipse rx="5.4" ry="4"/><circle cx="-5" cy="-5" r="1.8"/><circle cx="0" cy="-7" r="1.9"/><circle cx="5" cy="-5" r="1.8"/>
+      </g>)}
+      <path d="M387 184Q404 151 463 157Q440 176 387 184" fill="#364055"/><path d="M378 190L446 161M416 175L419 166M435 167L444 170" stroke="#9b9aac" fill="none" strokeWidth="2"/>
+    </svg>}
     {cellar&&<svg aria-hidden data-cellar viewBox="0 0 500 200" preserveAspectRatio="none" style={{...fill,background:'linear-gradient(#18233e,#4c6585 61%,#ac967b 62%,#dbba91 99%)'}}>
       <path fill="#253656" d="M0 0H500V115H451V40H49V115H0Z"/>
       <path fill="#6a4850" d="M0 0H500V12H0ZM0 20H500V27H0ZM22 0H47V135H22ZM453 0H478V135H453Z"/>
@@ -1411,7 +1454,7 @@ export default function MonstersStage3D(props:StageProps){
         </g>)}
       <path fill="#ffffc3" opacity=".19" d="M224 0L99 146L172 119L252 0ZM266 0L195 141L230 117L283 0Z"/>
     </svg>}
-    {!tournamentView&&!groveView&&!classroomView&&!coast&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!forestView&&!inspect&&mode!=='evolution'&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
+    {!tournamentView&&!groveView&&!classroomView&&!coast&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!forestView&&!inspect&&mode!=='evolution'&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
       <path fill="#fff9e6" d="M-20 42Q3 42 11 32Q43 0 65 30Q82 23 105 39L160 44H-20ZM343 22Q382 20 394 15Q420 2 430 20Q445 14 467 29H340Z"/>
       <path fill="#85c7bc" d="M0 58L45 62L103 40L141 49L169 70L208 60L258 92L314 68L337 73L420 38L490 59L512 50V113H0Z"/>
       <path fill="#63ae87" d="M0 93Q35 66 114 77T226 93Q303 78 369 75T500 44V112H0Z"/>
@@ -1460,7 +1503,7 @@ export default function MonstersStage3D(props:StageProps){
             if(i===0)c.yaw+=Math.PI/2
             else if(i<=2)zoom(i===1?.18:-.18)
             else if(i<=4)engine.current?.play(i===3?'walk':'attack')
-            else {c.yaw=monsterId==='schoolwyrm'?-1.112:.359;c.zoom=1;engine.current?.play('idle')}
+            else {c.yaw=monsterId==='schoolwyrm'?-1.112:monsterId==='crow'?.236:monsterId==='stray'?.637:.359;c.zoom=1;engine.current?.play('idle')}
             engine.current?.wake()
           }}>{s}</button>)}
     </div>}

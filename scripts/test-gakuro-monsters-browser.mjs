@@ -974,6 +974,51 @@ async function visit(width,height,requestDebug,lite=false) {
     assert.deepEqual(await photoBook(),secondBook);
     console.log('PASS cellar → day and reflected windows → ancient dragon trial → full reserve → studio → resume');
 
+    const beforeYard=await record();
+    assert.equal(beforeYard.yard,undefined);
+    const yardOpen=async()=>{await click(btn('手帳'));await click(btn('校庭の足あとと羽音'));await next('yard')};
+    await yardOpen();await page.locator('.gm-yard-art').evaluate(i=>i.decode());
+    await click(btn('足あとと羽音を追う'));
+    await click(btn('肉球のあとを記録'));assert.equal((await record()).yard,undefined);
+    for(let j=0;j<3;j++)await click(btn('次へ'));
+    await page.locator('.gm-yard-map img').evaluateAll(a=>Promise.all(a.map(i=>i.decode())));
+    await snap('yard-tracks');
+    for(const [which,mark,right,miss,help,wrong] of [
+      ['stray','肉球のあとを記録','塀の切れ目をぬけた','塀の上を飛び越えた','道をあけて先生に知らせる','後ろから追いかける'],
+      ['crow','羽音を記録','塀の上を飛び越えた','塀の切れ目をぬけた','名札をしまい、離れて見守る','名札をふって呼びよせる'],
+    ]){
+      await click(btn(mark));await click(btn(miss));assert.equal((await record()).yard?.[which],undefined);
+      await click(btn(right));await click(btn(wrong));
+      const marked=await record();assert.equal(marked.yard[which],1);
+      assert(marked.seen.includes(which)&&!marked.caught.includes(which));
+      await click(btn(help));await page.locator('[data-stage="3d"] canvas').first().waitFor();
+      await page.waitForTimeout(1200);await snap('yard-'+which);
+      const safe=await record();assert.equal(safe.yard[which],2);
+      assert.equal(safe.roster.filter(p=>p.id===which).length,1);
+      assert.equal(safe.coins,beforeYard.coins);assert.deepEqual(safe.squad,beforeYard.squad);
+      if(which==='stray')await click(btn('観察に戻る'));
+    }
+    const yardDone=await record(),oldPhotos=await photoBook();
+    assert.equal(yardDone.roster.length,beforeYard.roster.length+2);
+    await click(btn('‹ 戻る'));await next('journal');
+    await click(btn('生物部の撮影室'));await next('studio');assert(await frameReady());
+    const friendSelect=screen('studio').locator('select').first();
+    for(const value of ['stray','crow']){
+      const prior=await page.locator('.gm-frame img').first().getAttribute('src');
+      await friendSelect.selectOption(value);assert(await frameReady());
+      assert.notEqual(await page.locator('.gm-frame img').first().getAttribute('src'),prior);
+      await snap('yard-photo-'+value);
+    }
+    await click(btn('写真を撮る'));await click(page.locator('.gm-slots-photo button').nth(2));
+    await page.locator('[data-studio="album"]').waitFor();
+    const thirdBook=await photoBook();assert.deepEqual(thirdBook.slots.slice(0,2),oldPhotos.slots.slice(0,2));
+    assert(thirdBook.slots[2].subject==='crow'&&!thirdBook.slots[2].flat);
+    await snap('yard-album');
+    await click(btn('撮影に戻る'));await click(btn('‹ 戻る'));await next('journal');
+    await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    assert.deepEqual(await record(),yardDone);assert.deepEqual(await photoBook(),thirdBook);
+    console.log('PASS schoolyard → track errors → correct care → both friends → three distinct photos → resume');
     await click(btn('星詠みへ'));
     await btn('古代遺跡').waitFor();
     assert.equal((await record()).region,'stars');

@@ -3,7 +3,7 @@ import {HERO_ART} from './MonsterHero'
 import {name} from './biology'
 import {type Frame,limit,photoData} from './album'
 export const heroArt=()=>assetUrl(HERO_ART)
-export const companionArt=(subject:'chalk'|'golem'|'schoolwyrm')=>assetUrl('enemy-illustrations/'+name(subject).normalize('NFC')+'.svg')
+export const companionArt=(subject:Exclude<Frame['subject'],'senior'>)=>assetUrl('enemy-illustrations/'+name(subject).normalize('NFC')+'.svg')
 const load=(url:string)=>new Promise<HTMLImageElement>((ok,bad)=>{
  const img=new Image()
  img.crossOrigin='anonymous'
@@ -39,7 +39,13 @@ export async function compose(frame:Frame,render:string|null){
   ctx.imageSmoothingEnabled=false
   ctx.fillStyle='#50372835';ctx.beginPath();ctx.ellipse(x,576,101,14,0,0,2*Math.PI);ctx.fill()
   ctx.drawImage(await load(heroArt()),x-size/2,near?-44:4,size,size)
-  if(frame.subject==='schoolwyrm'){
+  if(frame.subject==='stray'){
+   const w=near?1080:852
+   ctx.drawImage(await load(companionArt('stray')),near?96:142,near?-2:159,w,w*2/3)
+  }else if(frame.subject==='crow'){
+   const w=near?630:464
+   ctx.drawImage(await load(companionArt('crow')),near?376:446,near?-13:36,w,w)
+  }else if(frame.subject==='schoolwyrm'){
    const span=near?740:560
    ctx.drawImage(await load(companionArt('schoolwyrm')),near?266:415,near?12:206,span,span*2/3)
   }else if(frame.subject!=='senior'){

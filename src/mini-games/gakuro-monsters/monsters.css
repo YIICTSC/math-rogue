@@ -618,3 +618,31 @@
 }
 .gm-game .gm-studio .gm-opt-subject:has(button:nth-child(4)) button{font-size:clamp(12px,1vw,14px);padding-inline:1px;text-wrap:balance}
 .gm-game .gm-studio .gm-opt-subject button:nth-child(4){flex:1.1}
+
+.gm-yard{display:grid;text-align:center;align-items:center;justify-items:center;gap:10px}
+.gm-yard-art{width:min(100%,650px,75dvh);aspect-ratio:3/1;border-radius:14px;object-fit:contain}
+.gm-yard>div{width:min(100%,570px);min-width:0;display:grid;gap:8px}
+.gm-game .gm-yard p{margin:0}
+.gm-yard-timeline{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px}
+.gm-yard-map{width:100%;aspect-ratio:2/1;position:relative;overflow:hidden;background:linear-gradient(#addff1,#f8f3d7 45%,#96c197 45%,#c7d799 61%,#e7c996 62%);border-radius:16px}
+.gm-yard-map img,.gm-yard-map i{position:absolute;transform:translate(-50%,-50%);height:auto;pointer-events:none}
+.gm-yard-map i{font-size:19px;color:#463931;text-shadow:1px 1px white}
+.gm-yard-map .gm-track-stray{width:42%;transform:translate(-59%,-50%)}
+.gm-yard-map .gm-track-crow{width:24%}
+.gm-yard-wall,.gm-yard-gap{position:absolute;display:grid;place-items:center;border-radius:4px;left:35%;width:30%;font-size:13px}
+.gm-yard-wall{top:36%;height:26%;background:repeating-linear-gradient(90deg,#9b563e 0,#9b563e 25px,#d99165 26px,#d99165 28px);color:white;box-shadow:0 4px #783a29}
+.gm-yard-gap{top:63%;height:14%;color:#502a16}
+.gm-studio select{width:100%;min-height:44px;font-size:16px;background:#fff6de;color:#163e40;border-radius:12px;padding:4px 10px;font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+ .gm-yard-map[data-playing=true] img{transition:top .5s ease-in-out,left .65s ease-in-out}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .gm-yard{grid-template-columns:minmax(0,1fr) minmax(245px,.9fr);gap:6px}
+ .gm-yard>div{gap:6px;font-size:13px}
+ .gm-yard-map{width:min(100%,65dvh + 85px);justify-self:center}
+ .gm-game .gm-yard button{font-size:13px;padding:3px}
+}
+@media(max-height:600px) and (orientation:portrait){
+ .gm-yard>div{gap:6px;font-size:13px}
+ .gm-yard-map{width:min(100%,50dvh);justify-self:center}
+}

@@ -1093,7 +1093,7 @@ test('The three local photo slots survive a failed write, reject stale changes a
  }finally{if(old)Object.defineProperty(globalThis,'localStorage',old);else delete globalThis.localStorage}
 })
 test('Breathing below: two photos, one mirrored answer each; no repeated or unearned dragon',()=>{
- assert.deepEqual(game.ids.slice(-4),['crab','pincer','bulwark','schoolwyrm'])
+ assert.deepEqual(game.ids.slice(43,47),['crab','pincer','bulwark','schoolwyrm'])
  const day=[true,false,true,true,false],night=day.slice().reverse()
  for(const full of [false,true]){
   const s=game.start('leaf')
@@ -1153,5 +1153,49 @@ test('Quake obeys the same four-guard line in forecasts and play, for both sides
   const hit=game.preview(p,b,0),hp=b.foe.hp
   assert.equal(hit.raw,guard>=4?6:19)
   game.playCard(p,b,0);assert.equal(hp-b.foe.hp,hit.loss)
+ }
+})
+test('Tracks and wings: both observations work independently; off-site frames or crossing the tracks fail',()=>{
+ assert.deepEqual(game.ids.slice(47,49),['stray','crow'])
+ for(const id of game.yardIds){
+  for(const frame of [-1,0,1,2,3,4,5,6,7,2.9,NaN,'2',null])for(const route of ['above','gate',null]){
+   const s=game.start('ember'),copy=structuredClone(s)
+   assert.equal(game.helpYard(s,id,id==='stray'?'shade':'tag'),false)
+   const ok=game.markTrack(s,id,frame,route)
+   assert.equal(ok,[2,3,4].includes(frame)&&route===(id==='stray'?'gate':'above'))
+   if(ok){
+    assert.ok(s.seen.includes(id)&&!s.caught.includes(id))
+    assert.equal(game.markTrack(s,id,3,route),false)
+    assert.deepEqual(game.migrate(structuredClone(s)),s)
+   }else assert.deepEqual(s,copy)
+  }
+ }
+})
+test('Yard friends join once, never duplicate, and an existing full team stays intact',()=>{
+ for(const order of [['stray','crow'],['crow','stray']])for(const count of [1,5,6]){
+  let s=game.start('aqua')
+  for(let i=1;i<count;i++){
+   const b=game.encounter(s,'silk');game.castNet(s,b,0);game.settle(s,b)
+  }
+  const cash=s.coins,team=s.squad.slice()
+  for(const id of order){
+   const b=game.encounter(s,id)
+   game.castNet(s,b,0);assert.equal(b.outcome,null)
+   b.outcome='caught';game.settle(s,b);assert.equal(s.roster.length,count)
+   assert.ok(game.markTrack(s,id,3,id==='stray'?'gate':'above'))
+  }
+  for(const id of order){
+   s=game.migrate(JSON.parse(JSON.stringify(s)))
+   for(const bad of ['lure','chase',null,id==='stray'?'tag':'shade'])assert.ok(!game.helpYard(s,id,bad))
+   assert.ok(game.helpYard(s,id,id==='stray'?'shade':'tag'))
+   assert.ok(!game.helpYard(s,id,id==='stray'?'shade':'tag'))
+   assert.ok(game.valid(s));assert.equal(s.roster.at(-1).id,id)
+   assert.ok(!game.valid({...s,roster:[...s.roster,s.roster.at(-1)]}))
+   assert.equal(game.moves(s.roster.at(-1)).length,6)
+  }
+  assert.deepEqual(s.squad.slice(0,count),team)
+  assert.equal(s.squad.length,Math.min(count+2,6))
+  assert.equal(s.coins,cash)
+  for(const yard of [null,[],{},'crow',{stray:1,crow:2},{...s.yard,extra:1},{...s.yard,stray:3}])assert.ok(!game.valid({...s,yard}))
  }
 })

@@ -51,6 +51,8 @@ export const species = {
   pincer:['ツキバサミ','水','引き潮で現れる貝を、三日月形の大きなはさみで割る。','弱体と連続攻撃','',62],
   bulwark:['カサダテガニ','岩','波に向けてかさのような甲羅を立て、小さな仲間を守る。','反撃と防御からの一撃','',69],
   schoolwyrm:['校舎の古龍','岩','開校以来、地下に眠っていたドラゴン。背びれは赤い屋根、うろこは光る五つの窓に似ている。','強振の前に防御４を用意すると揺れが弱まる','',57],
+  stray:['野良犬','草','腹をすかせて校庭を歩く犬。小さな耳を立て、塀の切れ目をぬけて木かげで休む。','身を守り、反撃のあとに駆け出す','',43],
+  crow:['意地悪なカラス','光','光るものにひかれるカラス。羽ばたいた後は翼を広げたまま塀を飛び越える。','手札を整えてから急降下','',38],
 } as const
 export type Id=keyof typeof species
 export const ids=Object.keys(species) as Id[]
@@ -95,6 +97,8 @@ const families={
  wisp:[move('芽の先',1,6),move('花のしずく',1,0,5,{heal:2}),move('花の精霊',1,0,4,{summon:true}),move('星あかり',1,6,2),move('光の花粉',1,0,3,{mirage:true}),move('花ひらく夜',2,15,0,{heal:6,exhaust:true})],
  veil:[move('羽打ち',1,6),move('幻影生成',1,0,3,{mirage:true}),move('星よび',1,0,4,{summon:true}),move('幻惑',1,5,0,{weak:1}),move('月の影',2,10,0,{mirage:true}),move('幻想領域',2,16,0,{mirage:true,exhaust:true})],
  scale:[move('石の足音',1,6),move('甲羅のかべ',1,0,8),move('地層の水',1,4,4,{element:'水'}),move('化石の渦',1,5,0,{weak:1}),move('岩のなだれ',2,10,5),move('うず潮の池',2,14,6,{element:'水',exhaust:true})],
+ stray:[move('かけっこ',1,5,2),move('立ち耳',1,0,5,{counter:3},'反撃３'),move('においを追う',0,0,2,{draw:1}),move('ひなたぼっこ',1,0,3,{heal:3}),move('草むらダッシュ',1,4,0,{damageBasedOnBlock:true},'守りを加算'),move('校庭一周',2,12,6,{counter:5,exhaust:true},'反撃５')],
+ crow:[move('羽ばたき',1,6),move('風を読む',1,0,5,{draw:1}),move('光る名札',0,0,0,{draw:2}),move('目くらまし',1,4,0,{weak:1},'弱体１'),move('急降下',1,4,0,{damagePerCardPlayed:3},'先に使った枚数×３を加算'),move('銀のつばさ',2,10,3,{damagePerCardPlayed:4,exhaust:true},'先に使った枚数×４を加算')],
  schoolwyrm:[move('しっぽ打ち',1,6),move('瓦のよろい',1,0,7),move('校内放送',0,0,2,{draw:1}),move('窓あかり',1,5,0,{element:'光',weak:1},'光・弱体１'),move('チャイム',2,8,5,{cleanse:true},'状態異常を浄化'),move('校舎の強振',2,19,0,{quake:true,exhaust:true},'相手の防御４以上で威力が６に下がる')],
  // Based on the main game's OAK_SEED and GREAT_OAK, but uses seeds
  // instead of the garden. The guardian is original to this investigation.
@@ -102,7 +106,7 @@ const families={
  chalk:[move('白い線',1,5,2),move('粉の壁',1,0,6,{counter:3},'次の攻撃に反撃3'),move('下書き',0,0,2,{draw:1}),move('星の落書き',1,0,3,{summon:true}),move('一筆書き',2,7,3,{damageBasedOnBlock:true},'守りを加算'),move('石灰の城',2,12,9,{counter:8,exhaust:true},'次の攻撃に反撃8')],
  fang:[move('竜の爪',1,6),move('古代の鱗',1,0,8),move('魔力蓄積',1,0,6,{mana:1}),move('竜の咆哮',1,5,0,{mana:1,element:'雷'}),move('天空への飛翔',2,11,3,{element:'魔'}),move('流星の翼',2,13,3,{element:'炎'})],
 }
-const line={schoolwyrm:'schoolwyrm',crab:"crab",pincer:"pincer",bulwark:"bulwark",oak:"oak",chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
+const line={stray:'stray',crow:'crow',schoolwyrm:'schoolwyrm',crab:"crab",pincer:"pincer",bulwark:"bulwark",oak:"oak",chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
 export const moves=(p:Friend)=>families[line[p.id]].slice(0,p.id==='crab'?4:!nextForm(p.id)?6:level(p)>=2?5:4)
 // Slots are family-local indexes, not global card IDs. Slots 0–5 remain
 // stable across evolutions and old saves; 6–7 are earned common techniques.
@@ -146,7 +150,7 @@ export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','re
 export type Wild=typeof wildlife[number]
 export type Region='school'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
 export type Save={
- version:3; cellar?:1|2|3|4; shore?:Shore; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:3; yard?:Partial<Record<YardId,1|2>>; cellar?:1|2|3|4; shore?:Shore; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
@@ -177,7 +181,7 @@ export function valid(s:Save):boolean{
  (!s.wins.includes('starsMember')||!!s.runes)&&(!s.wins.includes('starsCaptain')||s.wins.includes('starsMember'))&&
  (s.relic===undefined||s.relic===true&&dragonOpen(s)&&dragonNotes(s))&&
  (!s.wins.includes('dragonMember')||!!s.relic)&&(!s.wins.includes('dragonCaptain')||s.wins.includes('dragonMember'))&&
- validClassroom(s)&&validCellar(s)&&validRivals(s)&&validGrove(s)&&validSanctuary(s)&&validShore(s)&&validTower(s)&&
+ validClassroom(s)&&validCellar(s)&&validYard(s)&&validRivals(s)&&validGrove(s)&&validSanctuary(s)&&validShore(s)&&validTower(s)&&
  (s.cup===undefined||n(s.cup,8)&&(s.cup===0||eligible(s)))&&
  (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s)||s.region==='city'&&cityOpen(s)||s.region==='volcano'&&volcanoOpen(s)||s.region==='snow'&&snowOpen(s)||s.region==='stars'&&starsOpen(s)||s.region==='dragon'&&dragonOpen(s))
 }
@@ -557,7 +561,7 @@ export const cost=(m:Move,b:Battle)=>getCardPlayCost(m,b.energy)+frostFee(m,ally
 export const ally=(b:Battle)=>b.allies[b.active]
 export const intent=(b:Battle)=>b.foe.cards[b.foe.hand[0]]
 export function captureRate(s:Save,b:Battle){
- return b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
+ return b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
 function switchTo(b:Battle,index:number){
  b.active=index;b.serial++;b.action='swap';b.cardName='';b.cardEffect='normal';b.actualDeltas=undefined
@@ -743,7 +747,7 @@ export function endTurn(s:Save,b:Battle){
  if(!b.outcome&&b.tower?.floor===5)chooseTowerIntent(b,!!b.actualDeltas?.retaliation)
 }
 export function castNet(s:Save,b:Battle,roll=Math.random()){
- if(b.outcome||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)||b.energy<1)return
+ if(b.outcome||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)||b.energy<1)return
  b.energy--;b.serial++;b.actualDeltas=undefined;b.cardName='';b.cardEffect='normal'
  if(roll*100<captureRate(s,b))b.outcome='caught'
  else {b.log='網をすり抜けた！ もう少し弱らせよう。';b.action='idle'}
@@ -868,6 +872,7 @@ export function holdSchool(s:Save){
 }
 export function settle(s:Save,b:Battle){
  if(b.tower){fileFloor(s,b);return}
+ if(yardMate(b.id))return
  if(b.cellar||b.id==='schoolwyrm'){
   if(b.cellar&&b.id==='schoolwyrm'&&s.cellar===2&&validCellar(s)&&b.outcome==='victory'&&
      b.foe.hp===0&&b.allies[b.active]?.hp>0)s.cellar=3
@@ -1309,4 +1314,35 @@ function fileShore(s:Save,b:Battle){
  own(s,'crab')
  if(s.squad.length<6)s.squad.push(s.roster.length)
  s.roster.push({...friend('crab'),xp:20,bond:2})
+}
+
+// Both tracks are recorded from one fixed observation point. Coordinates
+// refer to the diagram; no time-of-day or clock value is stored in the save.
+export const yardIds=['stray','crow'] as const
+export type YardId=typeof yardIds[number]
+export const yardMate=(id:Id):id is YardId=>id==='stray'||id==='crow'
+export const tracks={
+ stray:[[9,65],[24,65],[32,80],[50,84],[68,80],[76,65],[91,65]],
+ crow:[[9,39],[24,35],[34,22],[50,14],[66,22],[76,35],[91,39]]
+} as const
+export function atFence(frame:number){return Number.isInteger(frame)&&frame>=2&&frame<=4}
+function validYard(s:Save){
+ if(s.yard!==undefined&&(!s.yard||typeof s.yard!=='object'||Array.isArray(s.yard)||
+    !Object.keys(s.yard).every(k=>yardMate(k as Id)&&(s.yard![k as YardId]===1||s.yard![k as YardId]===2))))return false
+ return yardIds.every(id=>{
+  const state=s.yard?.[id]
+  return !!state===s.seen.includes(id)&&(state===2)===s.caught.includes(id)&&s.roster.filter(p=>p.id===id).length===Number(state===2)
+ })
+}
+export function markTrack(s:Save,id:YardId,frame:number,route:'gate'|'above'){
+ if(!yardMate(id)||!validYard(s)||s.yard?.[id]||!atFence(frame))return false
+ const [,height]=tracks[id][frame]
+ if(route!==(height>65?'gate':'above'))return false
+ record(s,id);s.yard={...s.yard,[id]:1};return true
+}
+export function helpYard(s:Save,id:YardId,option:'shade'|'tag'|'chase'|'lure'){
+ if(!yardMate(id)||!validYard(s)||s.yard?.[id]!==1||option!==(id==='stray'?'shade':'tag'))return false
+ own(s,id);s.yard={...s.yard,[id]:2}
+ if(s.squad.length<6)s.squad.push(s.roster.length)
+ s.roster.push(friend(id));return true
 }

@@ -3,6 +3,7 @@ import type {LanguageMode} from '../../types'
 import {assetUrl} from '../../utils/assetPaths'
 import DeckLab,{Affinities,effectText} from './DeckLab'
 import {Tower,TowerResult} from './Tower'
+import Yard from './Yard'
 import Cellar from './Cellar'
 import Studio from './Studio'
 import {albumKey} from './album'
@@ -27,7 +28,7 @@ import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
 import './monsters.css'
 
-type Page='cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
+type Page='yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
 type Props={onExit:()=>void;languageMode?:LanguageMode}
 type Tr=(ja:string,en:string)=>string
 const art='sprites/mini-game-titles/gakuro-monsters.webp'
@@ -149,6 +150,9 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(!next)return
   update(d=>bio.record(d,next.id));setBattle(next);to('battle')
  }
+ if(page==='yard')return box(<>{heading(t('校庭の足あとと羽音','Tracks and wings'),()=>to('journal'))}
+  <Yard s={s} t={t} english={english} low={low} update={update}
+   guide={id=>{select(id);back('yard');to('dex')}} partner={i=>{index(i);back('yard');to('partner')}}/></>)
  if(page==='cellar')return box(<>{heading(t('校舎のねいき','Breathing below'),()=>to('journal'))}
   <Cellar s={s} t={t} english={english} low={low} update={update} chalk={()=>to('classroom')} fight={()=>round(bio.startCellar(s))}
    guide={()=>{select('schoolwyrm');back('cellar');to('dex')}} partner={i=>{index(i);back('cellar');to('partner')}}/></>)
@@ -242,6 +246,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  <button onClick={()=>to('grove')}>{t('消えた森の灯','Lost forest lights')}</button>
  <button onClick={()=>to('rivals')}>{t('共同研究ノート','Research partners')}</button>
  <button onClick={()=>to('classroom')}>{t('夜の黒板','Night classroom')}</button>
+ <button onClick={()=>to('yard')}>{t('校庭の足あとと羽音','Tracks and wings')}</button>
  <button onClick={()=>to('cellar')}>{t('校舎のねいき','Breathing below')}</button>
  {page==='lab'&&guide}
  <div className="gm-actions"><Affinities t={t}/><button onClick={()=>book('dex',page)}>{t('生物図鑑','Field guide')} {s.seen.length}/{bio.ids.length}</button>
@@ -260,7 +265,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='partner'||page==='evolved'){
   const id=partner.id,team=s.squad.includes(idx),first=s.squad[0]===idx
   return box(<>{heading(page==='evolved'?t('進化成功！','Evolved!'):bio.name(id),()=>to(origin))}
-  <div className="gm-pair"><div className="gm-view"><Stage english={english} monsterId={id} cellar={id==='schoolwyrm'} coast={bio.isCrab(id)} variant={partner.variant} name={bio.name(id)} mode={page==='evolved'?'evolution':'partner'} action={page==='evolved'?'evolve':'idle'} lowPower={low}/></div><Info id={id} t={t}/></div>
+  <div className="gm-pair"><div className="gm-view"><Stage english={english} monsterId={id} yard={bio.yardMate(id)} cellar={id==='schoolwyrm'} coast={bio.isCrab(id)} variant={partner.variant} name={bio.name(id)} mode={page==='evolved'?'evolution':'partner'} action={page==='evolved'?'evolve':'idle'} lowPower={low}/></div><Info id={id} t={t}/></div>
   {partner.variant&&<strong>{'✧ '+markings(id,t)+t(' · 強さは通常と同じ',' · Same stats as normal')}</strong>}
   <p>Lv.{bio.level(partner)} · XP {partner.xp} · ♥ {partner.bond} · HP {bio.life(partner)} · {bio.nature[partner.nature]}</p>
   <div className="gm-actions">
@@ -284,7 +289,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <small>{t('なつき度♥2できずな突き、学習で1問正解するとひらめきを習得。','Bond ♥2 unlocks Bond Strike. Answer a question to learn Insight.')}</small></>)
  }
  if(page==='dex')return box(<>{heading(t('生物図鑑','Field guide'),()=>to(origin))}
- <div className="gm-view"><Stage english={english} variant={rare===selected&&bio.hasVariant(s,selected)} monsterId={selected} cellar={selected==='schoolwyrm'} name={bio.name(selected)} mode="dex" lowPower={low}/></div><Info id={selected} t={t}/>
+ <div className="gm-view"><Stage english={english} variant={rare===selected&&bio.hasVariant(s,selected)} monsterId={selected} yard={bio.yardMate(selected)} cellar={selected==='schoolwyrm'} name={bio.name(selected)} mode="dex" lowPower={low}/></div><Info id={selected} t={t}/>
  {bio.isCrab(selected)&&bio.shoreComplete(s)&&<strong>{t('干潟の図鑑 3/3 · 称号「潮時計の観察者」','Flats guide 3/3 · Tidewatcher title')}</strong>}
  <p>{t('発見','Seen')} {s.seen.length}/{bio.ids.length} · ★ {t('仲間にした姿','Befriended')} {s.caught.length} · ✓ {t('観察','Observed')} {s.observed.length}</p>
  {bio.hasVariant(s,selected)&&<button aria-pressed={rare===selected} onClick={()=>showRare(rare===selected?null:selected)}>
