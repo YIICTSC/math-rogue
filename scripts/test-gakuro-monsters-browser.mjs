@@ -131,7 +131,24 @@ async function visit(width,height,requestDebug,lite=false) {
   await page.locator('[data-hero="high-school-caretaker"]').waitFor();
   await page.waitForTimeout(350);
   await snap('field');
-  if(touch) await click(btn('捕獲網')); else await page.keyboard.press('Space');
+  if(width===844){
+    await click(btn('観察'));await next('observe');
+    await click(btn('葉の下から見守る'));
+    await click(btn('網を構える'));await next('net');
+    await screen('net').locator('[data-stage="3d"] canvas').waitFor();
+    assert.equal(await btn('水生網').isEnabled(),false);
+    const netStart=await record();
+    await click(btn('網を振る'));await btn('やり直す').waitFor();
+    assert.deepEqual(await record(),netStart);
+    await click(btn('やり直す'));
+    await click(btn('昆虫網'));await click(btn('静かに一歩'));
+    assert.match(await btn('網を振る').innerText(),/100%/);
+    await page.waitForTimeout(400);await snap('net-approach');await click(btn('網を振る'));
+    await page.waitForTimeout(340);await snap('net-swing');
+    await btn('仲間を見る').waitFor();await page.waitForTimeout(400);await snap('net-caught');
+    assert.equal((await record()).coins,netStart.coins+10);
+    await click(btn('仲間を見る'));
+  }else if(touch) await click(btn('捕獲網')); else await page.keyboard.press('Space');
   await next('result');
   await snap('caught');
   const caught=await record();
@@ -140,12 +157,14 @@ async function visit(width,height,requestDebug,lite=false) {
   await click(btn('フィールドへ'));
   await click(btn('地図'));assert.equal(await btn('翠緑の森へ').isEnabled(),false)
   await click(btn('‹ 戻る'))
+  if(width!==844){
   if(touch) await click(btn('観察')); else await page.keyboard.press('f');
   await next('observe')
   await click(btn('糸を引いてみる'));assert.deepEqual((await record()).alert,['silk'])
   await click(btn('葉の下から見守る'));assert.deepEqual((await record()).observed,['silk'])
   assert.deepEqual((await record()).alert,[]);
   await click(btn('フィールドへ'));
+  }else{assert.deepEqual(caught.observed,['silk']);console.log('PASS staged net → correct approach → guaranteed first friend');}
   await click(btn('調べる'));
   await next('battle');
   await snap('battle');

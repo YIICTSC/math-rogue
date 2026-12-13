@@ -1,14 +1,14 @@
 import React, {useEffect, useRef, useState} from 'react'
 import MonsterHero from './MonsterHero'
 import MonstersStage3D from './MonstersStage3D'
-import {name,relicPoint,runePoint,icePoint,thermalPoint,circuitPoint,cavePoint,gatePoint,type Id,type Save,type Region} from './biology'
+import {name,sweepSpots,relicPoint,runePoint,icePoint,thermalPoint,circuitPoint,cavePoint,gatePoint,type Id,type Save,type Region} from './biology'
 
 export const places={
  lab:[2,2,'生物室','Lab'],shop:[6,2,'購買部','Store'],rival:[2,8,'ライバル','Rival'],
  member:[11,7,'若葉部員','Member'],captain:[12,2,'若葉部長','Captain'],herbs:[7,8,'薬草','Herbs'],
- silk:[5,5,'イトマユ','Silk'],aqua:[8,3,'アワヒレ','Aqua'],ember:[12,5,'ヒバナリ','Ember'],leaf:[5,8,'コノハネ','Leaf']
- ,trail:[1,5,'学園へ','School'],glint:[5,3,'コモレッコ','Glint'],spore:[11,6,'キノコモリ','Spore']
- ,groveExit:[1,5,'森へ','Forest'],gate:[...gatePoint,'水門','Gates'],ripple:[4,2,'ツユオト','Ripple'],reed:[10,7,'アシブエ','Reed'],
+ silk:[...sweepSpots.silk,'イトマユ','Silk'],aqua:[8,3,'アワヒレ','Aqua'],ember:[12,5,'ヒバナリ','Ember'],leaf:[5,8,'コノハネ','Leaf']
+ ,trail:[1,5,'学園へ','School'],glint:[...sweepSpots.glint,'コモレッコ','Glint'],spore:[11,6,'キノコモリ','Spore']
+ ,groveExit:[1,5,'森へ','Forest'],gate:[...gatePoint,'水門','Gates'],ripple:[...sweepSpots.ripple,'ツユオト','Ripple'],reed:[10,7,'アシブエ','Reed'],
  waterMember:[12,5,'水鏡部員','Mikagami member'],waterCaptain:[12,2,'水鏡部長','Mikagami captain'],
  waterExit:[1,5,'水鏡へ','River'],geode:[3,2,'イシツブ','Geode'],mole:[5,7,'ホリヒゲ','Mole'],
  cave:[...cavePoint,'洞窟','Cave'],mineMember:[11,7,'岩峰部員','Iwamine member'],mineCaptain:[12,2,'岩峰部長','Iwamine captain'],

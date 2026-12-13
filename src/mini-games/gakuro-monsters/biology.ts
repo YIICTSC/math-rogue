@@ -498,6 +498,57 @@ export function fieldRate(s:Save,id:Wild){
  const base={silk:43,leaf:30,aqua:23,ember:20,glint:19,spore:16,ripple:18,reed:16,geode:15,mole:18,spark:17,coil:14,spring:14,cinder:13,fluff:14,floe:13,wisp:13,veil:12,scale:13,fang:12}
  return Math.max(5,Math.min(95,base[id]+s.net*10+Math.min(15,s.study)+bonus(s,id)))
 }
+
+// Time here is a move count, not a browser clock. Motion, forecasts and
+// contact tests all use the same two coordinates (distance, elevation).
+export const sweepSpots={silk:[5,5],glint:[5,3],ripple:[4,2]} as const
+const sweeps={
+ silk:[[0,1],[0,0],[0,0],[0,1]],
+ glint:[[0,1],[1,2],[0,2],[0,1]],
+ ripple:[[1,0],[0,1],[1,0],[0,0]],
+} as const
+export type NetId=keyof typeof sweeps
+export const netTarget=(id:Id):id is NetId=>id==='silk'||id==='glint'||id==='ripple'
+export type NetKind='basic'|'bug'|'water'
+export function sweepFrame(id:NetId,steps:number,tick:number,aim:number){
+ const [move,height]=sweeps[id][tick]
+ const range=3-steps+move,reach=2
+ return {range,height,aim,reach,matched:range===reach&&height===aim}
+}
+export function sweepRate(s:Save,id:NetId,kind:NetKind){
+ if(!netTarget(id))return 0
+ const preferred=id==='ripple'?'water':'bug'
+ const base=fieldRate(s,id)
+ if(kind==='basic')return Math.min(100,base+8)
+ if(kind==='bug'?!(s.observed.includes('silk')||s.observed.includes('glint')):kind!=='water'||!s.observed.includes('ripple'))return 0
+ return base===100?100:Math.max(5,Math.min(100,base+(kind===preferred?26:-8)))
+}
+type SweepReceipt={id:NetId;steps:number;tick:number;aim:number;kind:NetKind;roll:number;stamp:string}
+const sweepStamp=(s:Save)=>JSON.stringify([s.region,s.x,s.y,s.roster.length,s.squad.map(i=>[i,s.roster[i]]),s.net,s.study,s.dew,s.observed,s.alert])
+function legalSwing(s:Save,q:SweepReceipt){
+ const {id,steps,tick,aim,kind,roll}=q
+ return netTarget(id)&&s.region===(id==='silk'?'school':id==='glint'?'forest':'water')&&s.seen.includes(id)&&
+  Math.hypot(s.x-sweepSpots[id][0],s.y-sweepSpots[id][1])<=1.5&&
+  [steps,tick,aim].every(n=>Number.isInteger(n)&&n>=0)&&steps<=2&&tick<=3&&aim<=2&&Number.isFinite(roll)&&roll>=0&&roll<1&&
+  sweepRate(s,id,kind)>0&&sweepStamp(s)===q.stamp
+}
+function touches(s:Save,q:SweepReceipt){
+ return sweepFrame(q.id,q.steps,q.tick,q.aim).matched&&q.roll<sweepRate(s,q.id,q.kind)/100
+}
+function validSwing(s:Save,b:Battle){
+ const q=b.sweep
+ return !!q&&b.id===q.id&&!b.school&&!b.demo&&!b.cup&&!b.lesson&&!b.rival&&!b.shore&&!b.tower&&!b.trial&&!b.cellar&&
+   !b.active&&b.turn===1&&legalSwing(s,q)&&touches(s,q)
+}
+export function swingNet(s:Save,id:NetId,steps:number,tick:number,aim:number,kind:NetKind,roll=Math.random()):Battle|undefined{
+ const q={id,steps,tick,aim,kind,roll,stamp:sweepStamp(s)}
+ if(!legalSwing(s,q))return
+ const b=encounter(s,id)
+ b.sweep=q
+ if(touches(s,q))b.outcome='caught'
+ return b
+}
+
 export function learn(s:Save){
  s.study++;s.coins+=5
  s.roster[s.squad[0]].xp+=3
@@ -571,7 +622,7 @@ export function encounter(s:Save,id:Id,school?:School){
   // The two visible mana turns leave time to switch, defend or weaken.
   foe.hand=[2,3,1,4,0];foe.pile=[5,0,0,1,0]
  }
- return {id,school,mikagami,demo:false,cellar:false,shore:undefined as undefined|{lead:number;branch:Id;round:number;played:boolean},tower:undefined as undefined|TowerBattle,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
+ return {id,school,mikagami,sweep:undefined as SweepReceipt|undefined,demo:false,cellar:false,shore:undefined as undefined|{lead:number;branch:Id;round:number;played:boolean},tower:undefined as undefined|TowerBattle,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
  actualDeltas:undefined as Deltas|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
@@ -581,7 +632,7 @@ export const cost=(m:Move,b:Battle)=>getCardPlayCost(m,b.energy)+frostFee(m,ally
 export const ally=(b:Battle)=>b.allies[b.active]
 export const intent=(b:Battle)=>b.foe.cards[b.foe.hand[0]]
 export function captureRate(s:Save,b:Battle){
- return b.demo||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
+ return b.sweep||b.demo||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
 function switchTo(b:Battle,index:number){
  b.active=index;b.serial++;b.action='swap';b.cardName='';b.cardEffect='normal';b.actualDeltas=undefined
@@ -775,7 +826,7 @@ export function endTurn(s:Save,b:Battle){
  if(!b.outcome&&b.tower?.floor===5)chooseTowerIntent(b,!!b.actualDeltas?.retaliation)
 }
 export function castNet(s:Save,b:Battle,roll=Math.random()){
- if(b.outcome||b.demo||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)||b.energy<1)return
+ if(b.outcome||b.sweep||b.demo||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)||b.energy<1)return
  b.energy--;b.serial++;b.actualDeltas=undefined;b.cardName='';b.cardEffect='normal'
  if(roll*100<captureRate(s,b))b.outcome='caught'
  else {b.log='網をすり抜けた！ もう少し弱らせよう。';b.action='idle'}
@@ -922,6 +973,7 @@ export function holdSchool(s:Save){
  return true
 }
 export function settle(s:Save,b:Battle){
+ if(b.sweep&&(!validSwing(s,b)||b.outcome!=='caught'))return
  if(b.demo)return
  if(b.tower){fileFloor(s,b);return}
  if(b.school==='waterCaptain'){

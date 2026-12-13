@@ -92,8 +92,8 @@ export function quest(s:Save,t:Tr){
  if(!s.wins.includes('member'))return t('若葉部員と対戦','Meet the member')
  return !s.wins.includes('captain')?t('若葉部長に挑戦','Challenge the captain'):t('地図から翠緑の森へ','Map → Forest')
 }
-export function Observer({s,id,t,low,onAction,onWatch,onClose}:{
- s:Save;id:Wild;t:Tr;low:boolean;onAction:(net:boolean)=>void;onWatch:(ok:boolean)=>void;onClose:()=>void
+export function Observer({s,id,t,low,onAction,onWatch,onClose,onAim}:{
+ s:Save;id:Wild;t:Tr;low:boolean;onAim?:()=>void;onAction:(net:boolean)=>void;onWatch:(ok:boolean)=>void;onClose:()=>void
 }){
  const {cue,choices,safe,finding}=notes[id]
  const [success,show]=useState(false)
@@ -106,6 +106,7 @@ export function Observer({s,id,t,low,onAction,onWatch,onClose}:{
  <div className="gm-copy" aria-live="polite">{success?<><small>{t('研究ノートに記録 ✓','Recorded ✓')}</small><h2>{finding}</h2></>:<>
  {alert&&<p>{t('びっくりしたみたい。落ち着ける方法を試そう。','Startled! Approach quietly.')}</p>}<h2>{cue}</h2></>}</div></div>
  {!success&&<div className="gm-actions">{choices.map((choice,i)=><button key={choice} onClick={()=>{onWatch(i===safe);show(i===safe)}}>{choice}</button>)}</div>}
+ {onAim&&<button className="gm-ready-net" onClick={onAim}>{t('網を構える','Aim the net')}</button>}
  <div className="gm-actions"><button onClick={()=>onAction(true)}>{t('捕獲網','Net')} · {bio.fieldRate(s,id)}%</button>
  <button onClick={()=>onAction(false)}>{t('バトル','Battle')}</button>
  <button className="gm-cta" onClick={onClose}>{t('フィールドへ','Back to field')}</button></div>

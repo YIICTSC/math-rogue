@@ -15,6 +15,7 @@ import Sanctuary,{markings} from './Sanctuary'
 import StudyPanel from './StudyPanel'
 import LostLights,{GroveOpening,GroveResult} from './LostLights'
 import {RivalBook,RivalIntro,RivalResult,rivalComment} from './Rivals'
+import FieldNet from './FieldNet'
 import ChalkStory from './ChalkStory'
 import Classroom,{ClassResult} from './Classroom'
 import {CupLobby,CupIntro,CupResult,Awards,commentary} from './Nationals'
@@ -32,7 +33,7 @@ import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
 import './monsters.css'
 
-type Page='chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
+type Page='net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
 type Props={onExit:()=>void;languageMode?:LanguageMode}
 type Tr=(ja:string,en:string)=>string
 const art='sprites/mini-game-titles/gakuro-monsters.webp'
@@ -246,7 +247,14 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <Mine s={s} t={t} submit={path=>update(d=>{bio.crossCave(d,path)})}/></>)
  if(page==='gate')return box(<>{heading(t('水鏡学園 · 水門','Mikagami gates'))}
   <WaterSurvey s={s} t={t} submit={(a,b)=>update(d=>{bio.routeWater(d,a,b)})}/></>)
- if(page==='observe')return frame(<Observer s={s} t={t} id={wildId} low={low} onClose={()=>field()} onAction={net=>visit(wildId,net)} onWatch={ok=>update(d=>bio.observe(d,wildId,ok))}/>)
+ if(page==='net'&&bio.netTarget(wildId))return frame(<FieldNet s={s} t={t} low={low} id={wildId} close={()=>to('observe')}
+  accept={result=>{
+   const live=current.current!,copy=structuredClone(live)
+   bio.settle(copy,result)
+   if(copy.roster.length!==live.roster.length+1)return false
+   persist(copy);setBattle(result);return true
+  }} result={()=>to('result')}/>)
+ if(page==='observe')return frame(<Observer s={s} onAim={bio.netTarget(wildId)?()=>to('net'):undefined} t={t} id={wildId} low={low} onClose={()=>field()} onAction={net=>visit(wildId,net)} onWatch={ok=>update(d=>bio.observe(d,wildId,ok))}/>)
  const studyButton=<button onClick={()=>setStudy(true)}>{t('学習','Study')}</button>
  if(page==='field')return frame(<div className="gm-field-screen">
  <div className="gm-strip"><strong>{goal}</strong>{studyButton}<button onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>

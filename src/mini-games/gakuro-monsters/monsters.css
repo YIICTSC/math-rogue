@@ -786,3 +786,36 @@
  .gm-game .gm-chalk-cards button{font-size:12px;padding:2px}
 }
 @media(max-height:600px) and (orientation:portrait){.gm-night .gm-view{height:clamp(147px,37dvh,240px)}}
+
+.gm-game .gm-page.gm-sweep{max-width:960px}
+.gm-game .gm-observer button.gm-ready-net{background:#b9f0d6;border-color:#eaffde;box-shadow:0 3px #559585}
+.gm-net-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:center}
+.gm-net-picture .gm-view{height:auto;aspect-ratio:1.68}
+.gm-net-info{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:6px;font-size:.93em;text-align:center}
+.gm-net-info span{background:#10403e;padding:4px 0;border-radius:10px}
+.gm-net-info span:nth-child(2){color:var(--sun)}
+.gm-net-info small{grid-column:1/-1}
+.gm-net-tools{display:grid;gap:10px;text-align:center;align-content:center;min-height:calc(216px + 1.45em)}
+.gm-net-tools p{color:#ffdf93}
+.gm-net-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gm-game .gm-net-tools button{padding:3px 1px;min-width:44px}
+.gm-net-row small{display:block;font-size:.83em}
+.gm-game .gm-net-tools button[aria-pressed=true]{background:#baf5cd;box-shadow:inset 0 0 0 3px #2b886a,0 3px #195545}
+.gm-net-tools button[aria-pressed=true]::before{content:'✓ '}
+@media(orientation:portrait),(max-width:489px){
+ .gm-net-grid{grid-template-columns:1fr;gap:9px}
+ .gm-game .gm-page.gm-sweep{max-width:560px}
+}
+@media(max-height:610px){
+ .gm-game .gm-page.gm-sweep{padding:5px 8px 8px;gap:6px}
+ .gm-sweep .gm-strip{min-height:50px;padding:1px 5px 4px}
+ .gm-net-grid{gap:7px;font-size:13px}
+ .gm-net-tools{gap:7px;min-height:calc(204px + 1.45em)}
+ .gm-net-info{margin-top:4px}
+ .gm-net-picture .gm-view{max-width:calc((100dvh - 124px)*1.68);margin:auto}
+}
+@media(max-height:440px) and (orientation:landscape){
+ .gm-net-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .gm-observer:has(.gm-ready-net){gap:6px;padding-block:5px}
+ .gm-observer:has(.gm-ready-net) .gm-pair .gm-view{height:24dvh}
+}

@@ -1373,3 +1373,42 @@ test('Chalk family: evolution preserves learned slots and bond, rehearsal cannot
   }
  }
 })
+
+test('Field net: measured reach, free retries, old tutorial, unlocked nets, receipt only once',()=>{
+ const s=game.start('leaf')
+ assert.equal(game.swingNet(s,'silk',1,1,0,'basic',0),undefined)
+ for(const [id,region] of [['silk','school'],['glint','forest'],['ripple','water']]){
+  s.region=region;game.record(s,id)
+  s.x=14;assert.equal(game.swingNet(s,id,1,1,0,'basic',0),undefined)
+  ;[s.x,s.y]=game.sweepSpots[id]
+  const kind=id==='ripple'?'water':'bug'
+  if(id!=='glint')assert.equal(game.sweepRate(s,id,kind),0)
+  game.observe(s,id,true)
+  assert.ok(game.sweepRate(s,id,'basic')<=game.sweepRate(s,id,kind))
+  for(let tick=0;tick<4;tick++)for(let step=0;step<3;step++)for(let aim=0;aim<3;aim++){
+   const frame=game.sweepFrame(id,step,tick,aim),r=game.swingNet(s,id,step,tick,aim,kind,0)
+   assert.equal(r.outcome==='caught',frame.height===aim&&frame.range===2)
+   if(!r.outcome){
+    const saved=structuredClone(s)
+    assert.equal(game.captureRate(s,r),0)
+    game.castNet(s,r,0);assert.equal(r.outcome,null);assert.equal(r.energy,3)
+    r.outcome='caught';game.settle(s,r)
+    assert.deepEqual(s,saved)
+   }
+  }
+  const [tick,aim]=id==='silk'?[1,0]:id==='glint'?[2,2]:[1,1]
+  const b=game.swingNet(s,id,1,tick,aim,kind,id==='silk'?.9999:0)
+  assert.equal(b.outcome,'caught')
+  const before=structuredClone(s)
+  const invalid=structuredClone(b);invalid.id='leaf';game.settle(s,invalid);assert.deepEqual(s,before)
+  game.settle(s,b)
+  assert.equal(s.coins,before.coins+10)
+  assert.equal(s.roster.at(-1).id,id)
+  assert.equal(s.roster.length,before.roster.length+1)
+  const after=structuredClone(s)
+  game.settle(s,structuredClone(b));assert.deepEqual(s,after)
+ }
+ assert.ok(game.sweepRate(s,'glint','bug')>game.sweepRate(s,'glint','water'))
+ assert.ok(game.sweepRate(s,'ripple','water')>game.sweepRate(s,'ripple','bug'))
+ for(const args of [[3,0,1],[1,-1,1],[1,1,NaN],[1,2,1.1]])assert.equal(game.swingNet(s,'ripple',...args,'basic',0),undefined)
+})
