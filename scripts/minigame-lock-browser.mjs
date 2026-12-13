@@ -21,6 +21,7 @@ async function openApp(viewport, language, debug = false) {
   await context.route(/^https?:\/\//, route => new URL(route.request().url()).origin===new URL(origin).origin ? route.continue() : route.abort());
   await context.addInitScript(language => {
     localStorage.setItem('pixel_spire_language_mode_v1',language);
+    localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
     localStorage.setItem('pixel_spire_student_profile_v1', JSON.stringify({ grade:'小学5年生',name:'',schoolYear:2026 }));
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
     // Stand-in for a physical controller, consumed by the production navigation hook.

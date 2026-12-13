@@ -1,0 +1,171 @@
+/**
+ * Exercise the real App route on a local Vite server. The browser profile is disposable.
+ * VITE_ENABLE_DEBUG_FEATURES=true VITE_WEB_PRELOAD_ENABLED=false pnpm exec vite --host 127.0.0.1 --port 4197
+ * node scripts/test-gakuro-monsters-browser.mjs
+ * To check a non-debug build too: APP_URL=http://127.0.0.1:4198/ EXPECT_DEBUG=0 node scripts/test-gakuro-monsters-browser.mjs
+ */
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {chromium} from 'playwright';
+
+const url = new URL(process.env.APP_URL ?? 'http://127.0.0.1:4197/');
+assert(['127.0.0.1','localhost'].includes(url.hostname), 'Use a local server and disposable data');
+const output = process.env.QA_OUTPUT ?? 'tmp/gakuro-monsters-qa';
+const key = 'learning_rogue.gakuro-monsters.v1';
+const debugBuild = process.env.EXPECT_DEBUG !== '0';
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,
+  args:['--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+await mkdir(output, {recursive:true});
+let page, touch, prefix;
+const errors = [];
+const btn = (name) => page.getByRole('button',{name,exact:typeof name==='string'}).first();
+const click = (el) => touch ? el.tap() : el.click();
+const tile = (id) => page.locator('[data-mini-game-id="'+id+'"]');
+const launch = () => tile('GAKURO_MONSTERS');
+const snap = async (name) => {
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1 && document.documentElement.scrollHeight<=innerHeight+1), 'viewport overflow: '+name);
+  await page.screenshot({path:output+'/'+prefix+'-'+name+'.png'});
+};
+const record = () => page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+const unchanged = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)
+  .filter(([k])=>/ranking|math_correct|gakuro-island|windletter|recent.mini|assignment|reward|_points|student_profile/i.test(k))));
+async function visit(width,height,requestDebug) {
+  touch = width<900;
+  prefix = width+'x'+height+'-'+(requestDebug?'debug':'standard');
+  const context = await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,locale:'ja-JP',serviceWorkers:'block'});
+  await context.addInitScript(()=>{
+    localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+    localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
+    localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学3年生',name:'',schoolYear:2026}));
+    localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
+    localStorage.setItem('pixel_spire_math_correct_count_v1','41');
+    localStorage.setItem('windletter:v1','{"mask":2}');
+  });
+  const requests = [];
+  await context.route(/^https?:\/\//, (route) => {
+    const req=route.request(), target=new URL(req.url());
+    if (/gakuro-monsters|GakuroMonsters/i.test(target.pathname)) requests.push(target.pathname);
+    return target.origin===url.origin ? route.continue() : route.abort();
+  });
+  page=await context.newPage();
+  page.setDefaultTimeout(18000);
+  page.on('pageerror',e=>errors.push(e.message));
+  const open = new URL(url);
+  if(requestDebug) open.searchParams.set('adminDebug','1');
+  await page.goto(open.href,{waitUntil:'domcontentloaded',timeout:90000});
+  await btn('ミニゲーム').waitFor({timeout:80000});
+  for(const label of [/^あとで$/, /^あとで決める$/, /^後で$/]){
+    if(await btn(label).isVisible()) await click(btn(label));
+  }
+  await click(btn('ミニゲーム'));
+  await tile('GAKURO_ISLAND').waitFor();
+  assert.equal(await tile('MUSIC_CREATOR').count(),1);
+  const active=requestDebug&&debugBuild;
+  for(const id of ['GAKURO_MONSTERS','WINDLETTER','ARDUBOY','GAKURO_FANTASIA','RE_CHRONICLE']) {
+    assert.equal(await tile(id).count(),Number(active),prefix+' '+id);
+  }
+  if(!active){
+    assert.deepEqual(requests,[]);
+    assert.equal(await record(),null);
+    console.log('PASS '+prefix+': normal list, no loaded prototype');
+    return context.close();
+  }
+  const before=await unchanged();
+  const screen = (name) => page.locator('[data-gakuro-monsters="'+name+'"]');
+  const next = async(name) => {
+    await screen(name).waitFor();
+    if(['intro','result','battle','dex'].includes(name)) {
+      await screen(name).locator('[data-stage="3d"] canvas').first().waitFor();
+      await page.waitForTimeout(350);
+    }
+  };
+  await launch().scrollIntoViewIfNeeded();
+  await launch().locator('img').evaluate(el=>el.decode());
+  await snap('launcher');
+  await click(launch());
+  await next('title');
+  const decoded = await page.locator('.gm-title').evaluate(async el=>{
+    const src = getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+    if (!src) return false;
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    return img.naturalWidth>900;
+  });
+  assert(decoded,'title art did not decode');
+  await snap('title');
+  assert.equal(await btn('つづきから').count(),0);
+  await click(btn('はじめから'));
+  await next('intro');
+  await page.locator('[data-hero-view="model"]').waitFor();
+  await click(btn('ヒバナリ'));
+  await snap('partner');
+  await click(btn('この子と出発'));
+  await next('field');
+  await page.locator('[data-hero="high-school-caretaker"]').waitFor();
+  await page.waitForTimeout(350);
+  await snap('field');
+  if(touch) await click(btn('捕獲網')); else await page.keyboard.press('Space');
+  await next('result');
+  await snap('caught');
+  const caught=await record();
+  assert.deepEqual(caught.roster.map(m=>m.id),['ember','silk']);
+  assert.deepEqual(caught.squad,[0,1]);
+  await click(btn('フィールドへ'));
+  await click(btn('調べる'));
+  await next('battle');
+  await snap('battle');
+  await click(btn(/^交代.*イトマユ/));
+  assert.match(await page.locator('.gm-unit').first().innerText(), /イトマユ/);
+  await click(page.locator('.gm-hand button:enabled').first());
+  await click(btn('ターン終了'));
+  await page.locator('.gm-status').filter({hasText:'T2'}).waitFor();
+  await click(btn('退く'));
+  await click(btn('学習'));
+  await click(btn(/たしざん/));
+  const expression = await page.locator('.gm-study h2').innerText();
+  const [,a,b] = expression.match(/(\d+)\s*\+\s*(\d+)/);
+  await click(btn(String(Number(a)+Number(b))));
+  await btn('次の問題').waitFor();
+  assert.equal((await record()).study,1);
+  await snap('study');
+  await click(btn('冒険に戻る'));
+  await click(btn('手帳'));
+  await click(btn(/^生物図鑑/));
+  await next('dex');
+  await click(btn(/#4 .*イトマユ/));
+  await snap('dex');
+  await click(btn('‹ 戻る'));
+  await click(btn('セーブ'));
+  const saved=await record();
+  await click(btn('タイトルへ'));
+  await click(btn('学習ローグへ戻る'));
+  await launch().waitFor();
+  assert.deepEqual(await unchanged(),before);
+  await click(launch());
+  await click(btn('つづきから'));
+  await next('field');
+  assert.deepEqual(await record(),saved);
+  await click(btn('手帳'));
+  await click(btn('タイトルへ'));
+  await click(btn('学習ローグへ戻る'));
+  await launch().waitFor();
+  assert.deepEqual(await unchanged(),before);
+  console.log('PASS '+prefix+': debug list → title → 3D partner → field → capture → swap → card → study → guide → save → exit → continue');
+  await context.close();
+}
+try {
+  await visit(1280,800,false);
+  await visit(1280,800,true);
+  if(debugBuild){
+    await visit(390,844,true);
+    await visit(844,390,true);
+  }
+  assert.deepEqual(errors,[]);
+} catch(e) {
+  if(page&&!page.isClosed()){
+    console.error((await page.locator('body').innerText()).slice(0,950),errors);
+    await page.screenshot({path:output+'/'+prefix+'-failure.png'});
+  }
+  throw e;
+} finally { await browser.close(); }

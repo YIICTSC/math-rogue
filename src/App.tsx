@@ -1011,6 +1011,7 @@ const LAUNCH_LOCK_DEFERRED_SCREEN_SET = new Set<GameScreen>([
     GameScreen.MINI_GAME_RE_CHRONICLE,
         GameScreen.MINI_GAME_WINDLETTER,
     GameScreen.MINI_GAME_ARDUBOY,
+    GameScreen.MINI_GAME_GAKURO_MONSTERS,
     GameScreen.MINI_GAME_DUNGEON,
     GameScreen.MINI_GAME_DUNGEON_2,
     GameScreen.MINI_GAME_KOCHO,
@@ -7420,7 +7421,7 @@ const App: React.FC = () => {
         }
         audioService.playSound('select');
         setPendingMiniGameScreen(screen);
-        if (screen === GameScreen.MINI_GAME_GAKUROGEAR || screen === GameScreen.MINI_GAME_CARD_CLUB || screen === GameScreen.MINI_GAME_TRADITIONAL || screen === GameScreen.MINI_GAME_GAKURO_ISLAND || screen === GameScreen.MINI_GAME_GAKURO_FANTASIA || screen === GameScreen.MINI_GAME_ARDUBOY) {
+        if (screen === GameScreen.MINI_GAME_GAKUROGEAR || screen === GameScreen.MINI_GAME_CARD_CLUB || screen === GameScreen.MINI_GAME_TRADITIONAL || screen === GameScreen.MINI_GAME_GAKURO_ISLAND || screen === GameScreen.MINI_GAME_GAKURO_FANTASIA || screen === GameScreen.MINI_GAME_ARDUBOY || screen === GameScreen.MINI_GAME_GAKURO_MONSTERS) {
             setPendingMiniGameScreen(null);
             setGameState(prev => ({ ...prev, screen }));
             return;
@@ -19412,6 +19413,7 @@ const App: React.FC = () => {
         GameScreen.MINI_GAME_GAKURO_FANTASIA,
         GameScreen.MINI_GAME_RE_CHRONICLE,
         GameScreen.MINI_GAME_WINDLETTER,
+        GameScreen.MINI_GAME_GAKURO_MONSTERS,
         GameScreen.MINI_GAME_FLIGHT_SCHOOL,
     ].includes(gameState.screen);
 

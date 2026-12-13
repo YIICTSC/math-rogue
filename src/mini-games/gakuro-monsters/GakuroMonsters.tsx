@@ -1,0 +1,167 @@
+import React,{useRef,useState} from 'react'
+import type {LanguageMode} from '../../types'
+import {assetUrl} from '../../utils/assetPaths'
+import StudyPanel from './StudyPanel'
+import Meadow,{places,wild,type Place} from './Meadow'
+import MonsterHero3D from './MonsterHero3D'
+import Stage from './MonstersStage3D'
+import * as bio from './biology'
+import type {Save,Id,Battle,School} from './biology'
+import './monsters.css'
+
+type Page='title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'
+type Props={onExit:()=>void;languageMode?:LanguageMode}
+type Tr=(ja:string,en:string)=>string
+const art='sprites/mini-game-titles/gakuro-monsters.webp'
+function loaded(){
+ try{return {s:bio.read(),error:false}}catch{return {s:null,error:true}}
+}
+function options(){
+ try{return localStorage.getItem('learning_rogue.gakuro-monsters.options')==='2d'}catch{return false}
+}
+function stat(m:ReturnType<typeof bio.moves>[number]){
+ return [m.damage&&'⚔ '+m.damage,m.block&&'◆ '+m.block,m.poison&&'☠ '+m.poison,m.weak&&'↓ '+m.weak,m.heal&&'♥ '+m.heal,m.draw&&'＋'+m.draw,m.description,m.exhaust&&'1×'].filter(Boolean).join('  ')
+}
+function Info({id,t}:{id:Id;t:Tr}){
+ const [,el,info,strategy,next]=bio.species[id]
+ return <div className="gm-copy"><h2>{bio.name(id)} <small>{el}</small></h2><p>{info}</p>
+ <p>{strategy} {next?' → '+bio.name(next):''}</p></div>
+}
+export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
+ const english=languageMode==='ENGLISH'
+ const t:Tr=(ja,en)=>english?en:ja
+ const [initial]=useState(loaded)
+ const [save,setSave]=useState<Save|null>(initial.s),current=useRef(save)
+ const [page,to]=useState<Page>('title'),[selected,select]=useState<Id>('ember')
+ const [idx,index]=useState(0),[school,choose]=useState<School>('rival')
+ const [battle,setBattle]=useState<Battle|null>(null)
+ const [low,setLow]=useState(options),[study,setStudy]=useState(false)
+ const [toast,say]=useState(''),[issue,error]=useState(initial.error?t('記録を読めません。上書きはしません。','Save unreadable. Overwriting disabled.'):'')
+ const [origin,back]=useState<Page>('title')
+ function persist(s:Save){
+  current.current=s;setSave(s)
+  try{bio.write(s);error('')}catch{error(t('保存できません。この画面を閉じる前に空き容量をご確認ください。','Save failed. Please check available storage.'))}
+ }
+ function update(fn:(s:Save)=>void){
+  const copy=structuredClone(current.current!)
+  fn(copy);persist(copy)
+ }
+ function field(message=''){say(message);to('field')}
+ function start(id:Id){persist(bio.start(id));field(t('隣のイトマユに捕獲網を使おう！','Use the net on nearby Silk!'))}
+ function finish(b:Battle){
+  update(s=>bio.settle(s,b));setBattle(b);to('result')
+ }
+ function launch(id:Id,school?:School){
+  update(s=>bio.record(s,id));setBattle(bio.encounter(current.current!,id,school));to('battle')
+ }
+ function visit(k:Place|undefined,net:boolean){
+  const s=current.current!
+  if(!k){say(net?t('生き物のそばで網を振ろう。','Approach a creature first.'):t('地図の目印をタップして近づこう。','Tap a landmark to walk there.'));return}
+  if(wild(k)){
+   if(!net){launch(k);return}
+   const b=bio.encounter(s,k)
+   const chance=k==='silk'&&!s.seen.includes('silk')?100:25+s.net*10+Math.min(15,s.study)
+   if(Math.random()*100<chance){b.outcome='caught';finish(b)}
+   else{b.log=t('網をよけた！ 弱らせて再挑戦しよう。','It dodged! Weaken it first.');update(s=>bio.record(s,k));setBattle(b);to('battle')}
+  }else if(k==='herbs'){update(s=>{s.potions+=2;s.herbs=true});say(t('薬草を発見！ 回復薬を2個入手。','Found herbs! +2 potions.'))}
+  else if(k==='shop'||k==='lab'){say('');to(k)}
+  else {choose(k);to('school')}
+ }
+ const title=()=>{say('');to('title')}
+ const book=(dest:Page,from:Page)=>{select(current.current?.seen[0]||'ember');back(from);to(dest)}
+ const frame=(children:React.ReactNode)=> <div className="gm-game" data-gakuro-monsters={page}>
+ {issue&&<div role="alert" className="gm-error">{issue}</div>}
+ {study?<StudyPanel t={t} onBack={()=>setStudy(false)} reward={()=>update(bio.learn)} count={save?.study||0}/>:children}</div>
+ const heading=(label:string,go:()=>void=()=>field())=><header className="gm-strip"><button onClick={go}>{t('‹ 戻る','‹ Back')}</button><strong>{label}</strong></header>
+ const box=(children:React.ReactNode)=>frame(<section className="gm-page">{children}</section>)
+ if(page==='title')return frame(<section className="gm-title" style={{backgroundImage:'linear-gradient(0deg,#092f36 4%,#092f36aa 33%,transparent 66%),url("'+assetUrl(art)+'")'}}>
+ <div><small>BIOLOGY CLUB · FIELD JOURNAL</small><h1>{t('学ロモンスターズ','GAKURO MONSTERS')}</h1><h2>{t('生物部の大冒険','The Biology Club Expedition')}</h2></div>
+ <div className="gm-actions">
+ {save&&<button className="gm-cta" onClick={()=>field()}>{t('つづきから','Continue')}</button>}
+ <button className={!save?'gm-cta':''} disabled={initial.error} onClick={()=>{select('ember');to(save?'confirm':'intro')}}>{t('はじめから','New game')}</button>
+ {save&&<button onClick={()=>book('dex','title')}>{t('生物図鑑','Field guide')}</button>}
+ <button onClick={()=>book('settings','title')}>{t('設定','Settings')}</button>
+ <button onClick={onExit}>{t('学習ローグへ戻る','Exit')}</button></div></section>)
+ if(page==='confirm')return box(<>{heading(t('新しい冒険','New adventure'),title)}<p>{t('相棒を決定すると、このミニゲームの以前の記録は消えます。','Choosing a partner will replace this game’s current save.')}</p><button onClick={()=>to('intro')}>{t('相棒選びへ','Choose partner')}</button></>)
+ if(page==='settings')return box(<>{heading(t('表示設定','Display'),()=>to(origin))}<button aria-pressed={low} onClick={()=>{try{localStorage.setItem('learning_rogue.gakuro-monsters.options',low?'3d':'2d')}catch{say(t('設定は今回のみです。','Setting applies only in this session.'))}setLow(!low)}}>{t('生き物の軽量表示','Lite mode')+' · '+(low?'ON':'OFF')}</button><p>{toast}</p></>)
+ if(page==='intro')return box(<>{heading(t('生物室 · はじまりの学園地区','School biology lab'),title)}
+ <div className="gm-intro"><div className="gm-mentor"><MonsterHero3D lowPower={low}/></div><p>{t('生物部の先輩「顧問から捕獲網と図鑑、研究ノートに回復薬をもらったよ。まずは若葉学園の研究認定証を目指そう！ 相棒はだれにしようかな？」','Biology Club Senior: Choose a partner and take your net, journal and potions to Wakaba Academy. Earn a certificate for the national championship!')}</p></div>
+ <div className="gm-actions">{bio.starters.map(id=><button className={id===selected?'gm-cta':''} key={id} onClick={()=>select(id)}>{bio.name(id)}</button>)}</div>
+ <div className="gm-pair"><div className="gm-view"><Stage english={english} mode="partner" monsterId={selected} name={bio.name(selected)} lowPower={low}/></div><Info t={t} id={selected}/></div>
+ <button className="gm-cta" onClick={()=>start(selected)}>{t('この子と出発','Set off together')}</button></>)
+ const s=save!,lead=s.roster[s.squad[0]],partner=s.roster[idx]??lead
+ const funds=t('研究資金 ','Coins ')+s.coins
+ const goal=!s.seen.includes('silk')?t('イトマユを発見','Find Silk'):!s.wins.includes('member')?t('若葉部員と対戦','Meet the member'):!s.wins.includes('captain')?t('若葉部長に挑戦','Challenge the captain'):t('若葉の研究認定証 ✓','Wakaba certified ✓')
+ const studyButton=<button onClick={()=>setStudy(true)}>{t('学習','Study')}</button>
+ if(page==='field')return frame(<div className="gm-field-screen">
+ <div className="gm-strip"><strong>{goal}</strong>{studyButton}<button onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
+ <Meadow s={s} move={p=>{say('');update(d=>Object.assign(d,p))}} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
+ <div role="status" className="gm-foot">{toast||bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+t('目印をタップで移動','Tap to walk')}</div></div>)
+ if(page==='route')return box(<>{heading(t('学園地区 · 地図','School district'))}<p>{goal}</p>
+ <div className="gm-grid">{(Object.keys(places) as Place[]).filter(k=>k!=='herbs'||!s.herbs).map(k=><div className="gm-tile" key={k}>{places[k][english?3:2]} · {places[k][0]+1}, {places[k][1]+1}</div>)}</div>
+ <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','Tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)
+ if(page==='journal'||page==='lab')return box(<>{heading(page==='lab'?t('生物室 · 保護センター','Biology lab'):t('研究ノート','Journal'))}
+ <p>{goal} · {funds} · {t('正解','Correct')} {s.study} · {t('回復薬','Potions')} {s.potions}</p>
+ <div className="gm-actions"><button onClick={()=>book('dex',page)}>{t('生物図鑑','Field guide')} {s.seen.length}/{bio.ids.length}</button>
+ <button onClick={()=>book('settings',page)}>{t('設定','Settings')}</button><button onClick={()=>{persist(s);say(t('保存を実行しました','Save requested'))}}>{t('セーブ','Save')}</button><button onClick={title}>{t('タイトルへ','Title')}</button></div>
+ <p role="status">{toast}</p>
+ <h2>{t('パーティーと保護センター','Team & reserve')} {s.squad.length}/6</h2>
+ <div className="gm-grid">{[...s.squad,...s.roster.map((_,i)=>i).filter(i=>!s.squad.includes(i))].map(i=>{
+  const p=s.roster[i]
+  return <button key={i} onClick={()=>{index(i);back(page);to('partner')}}>{s.squad.includes(i)?'★ '+(s.squad.indexOf(i)+1):'◇'} {bio.name(p.id)} Lv.{bio.level(p)} {bio.canEvolve(p)?t('進化可','Evolve'):''}</button>
+ })}</div></>)
+ if(page==='partner'||page==='evolved'){
+  const id=partner.id,team=s.squad.includes(idx),first=s.squad[0]===idx
+  return box(<>{heading(page==='evolved'?t('進化成功！','Evolved!'):bio.name(id),()=>to(origin))}
+  <div className="gm-pair"><div className="gm-view"><Stage english={english} monsterId={id} name={bio.name(id)} mode={page==='evolved'?'evolution':'partner'} action={page==='evolved'?'evolve':'idle'} lowPower={low}/></div><Info id={id} t={t}/></div>
+  <p>Lv.{bio.level(partner)} · XP {partner.xp} · ♥ {partner.bond} · HP {bio.life(partner)} · {bio.nature[partner.nature]}</p>
+  <div className="gm-actions">
+  {!first&&<button onClick={()=>update(d=>{d.squad=[idx,...d.squad.filter(i=>i!==idx)].slice(0,6)})}>{team?t('先頭にする','Lead'):s.squad.length===6?t('6番目と交代し先頭へ','Replace #6 and lead'):t('パーティーに加える','Join team')}</button>}
+  {team&&s.squad.length>1&&<button onClick={()=>update(d=>{d.squad=d.squad.filter(i=>i!==idx)})}>{t('預ける','Reserve')}</button>}
+  <button onClick={()=>update(d=>d.roster[idx].bond++)}>{t('なでる','Pet')}</button>
+  {bio.nextForm(id)&&<button className="gm-cta" disabled={!bio.canEvolve(partner)} onClick={()=>{update(d=>bio.evolve(d.roster[idx],d));to('evolved')}}>{t('進化 · Lv.3 ＆ ♥2','Evolve · Lv.3 & ♥2')}</button>}</div>
+  <p>{t('固有デッキ · 選んだカードを1枚追加（必殺技を除く）','Deck · add one extra copy except a finisher')} · {bio.deck(partner).length}</p>
+  <div className="gm-grid">{bio.moves(partner).map((m,i)=><button key={i} className={partner.pick===i?'gm-cta':''} disabled={m.exhaust} onClick={()=>update(d=>{d.roster[idx].pick=i})}>{m.cost} · {m.name} ×{bio.deck(partner).filter(n=>n===i).length}<small>{stat(m)}</small></button>)}</div></>)
+ }
+ if(page==='dex')return box(<>{heading(t('生物図鑑','Field guide'),()=>to(origin))}
+ <div className="gm-view"><Stage english={english} monsterId={selected} name={bio.name(selected)} mode="dex" lowPower={low}/></div><Info id={selected} t={t}/>
+ <div className="gm-grid">{bio.ids.map((id,i)=><button key={id} disabled={!s.seen.includes(id)} className={id===selected?'gm-cta':''} onClick={()=>select(id)}>#{i+1} {s.seen.includes(id)?bio.name(id):'???'} {s.roster.some(p=>p.id===id)?'★':''}</button>)}</div></>)
+ if(page==='shop')return box(<>{heading(t('購買部','Store'))}<p>{funds}</p><button disabled={s.coins<10} onClick={()=>update(d=>{d.coins-=10;d.potions++})}>{t('回復薬','Potion')} ×{s.potions} · 10</button>
+ <button disabled={s.coins<30||s.net>=3} onClick={()=>update(d=>{d.coins-=30;d.net++})}>{t('網を強化','Upgrade net')} Lv.{s.net}/3 · 30</button></>)
+ if(page==='school'){
+  const locked=school==='captain'?!s.wins.includes('member'):school==='member'&&!s.seen.includes('silk')
+  const target=school==='member'?'silk':school==='captain'?'wing':'aqua'
+  return box(<>{heading(places[school][english?3:2])}<div className="gm-view"><Stage english={english} monsterId={target} name={bio.name(target)} mode="partner" lowPower={low}/></div>
+  <p>{locked?goal:school==='captain'?t('翅の模様は何のため？ アヤバネと一緒に、毒と糸の連携を見せよう。勝てば若葉の研究認定証だ！','Face my Wing to earn a certificate!'):school==='member'?t('イトマユを見つけたね。次は糸の使い方を観察して！','You found Silk. Watch its threads!'):t('先輩、勝負！ 水の盾で守りながら反撃しますよ。','A friendly match! Watch my counterattacks.')}</p>
+  <button className="gm-cta" disabled={locked} onClick={()=>launch(target,school)}>{t('交流戦を始める','Start duel')}</button></>)
+ }
+ const b=battle!,active=s.roster[s.squad[b.active]],a=bio.ally(b)
+ if(page==='result'){
+  const caught=b.outcome==='caught',win=b.outcome==='victory'
+  return box(<><div className="gm-view"><Stage english={english} monsterId={caught?b.id:active.id} name={bio.name(caught?b.id:active.id)} mode={caught?'capture':'partner'} action={caught?'capture':win?'win':'idle'} lowPower={low}/></div>
+  <h2>{caught?bio.name(b.id)+t('が仲間になった！',' joined!'):win?b.school==='captain'?t('若葉の研究認定証を獲得！','Wakaba certificate!'):t('勝利！','Victory!'):t('ひと休みしよう','Take a break')}</h2>
+  <p>{caught&&!s.squad.includes(s.roster.length-1)?t('保護センターに登録。','Sent to the reserve.'):''}{bio.name(active.id)} Lv.{bio.level(active)} · XP {active.xp} · {funds}</p>
+  <button className="gm-cta" onClick={()=>field(goal)}>{t('フィールドへ','Back to field')}</button></>)
+ }
+ const act=(fn:(d:Save,b:Battle)=>void)=>{
+  const next=structuredClone(b),copy=structuredClone(current.current!)
+  fn(copy,next)
+  if(next.outcome)finish(next)
+  else {if(copy.potions!==current.current!.potions)persist(copy);setBattle(next)}
+ }
+ const intent=bio.intent(b)
+ const health=(id:Id,u:typeof a)=><div className="gm-unit"><strong>{bio.name(id)}</strong> {u.hp}/{u.max} <small>◆{u.guard} ☠{u.venom} ↓{u.weak}</small><progress max={u.max} value={u.hp}/></div>
+ return frame(<div className="gm-battle"><div className="gm-strip">{health(active.id,a)}{health(b.id,b.foe)}{studyButton}</div>
+ <div className="gm-view"><Stage english={english} monsterId={b.id} name={bio.name(b.id)} allyId={active.id} allyName={bio.name(active.id)} mode="battle" action={b.action} actionKey={b.serial} lowPower={low}/></div>
+ <div className="gm-status"><b>{'T'+b.turn+' ⚡'+b.energy+'/3'}</b><span>{b.log}</span><span>{t('予告','Intent')} · {intent.name} {stat(intent)}</span></div>
+ <div className="gm-hand">{a.hand.map((n,i)=>{
+  const m=a.cards[n]
+  return <button key={i+'-'+n} disabled={bio.cost(m,b)>b.energy} onClick={()=>act((d,r)=>bio.playCard(d,r,i))}><b>{m.cost}</b>{m.name}<small>{stat(m)}</small></button>
+ })}</div>
+ <div className="gm-actions">
+ <button className="gm-cta" onClick={()=>act(bio.endTurn)}>{t('ターン終了','End turn')}</button>
+ <button disabled={!!b.school||b.energy<1} onClick={()=>act(bio.castNet)}>{b.school?t('捕獲不可','Duel'):t('捕獲網','Net')+' '+bio.captureRate(s,b)+'% ⚡1'}</button>
+ <button disabled={!s.potions||a.hp>=a.max||b.energy<1} onClick={()=>act((d,r)=>{d.potions--;r.energy--;bio.ally(r).hp=Math.min(a.max,a.hp+15)})}>{t('薬','Heal')} ×{s.potions} ⚡1</button>
+ {s.squad.map((i,j)=>j!==b.active&&<button key={i} disabled={!b.allies[j].hp||b.energy<1||b.swapped} onClick={()=>act((_,r)=>bio.swap(r,j))}>{t('交代','Swap')} · {bio.name(s.roster[i].id)} ⚡1</button>)}
+ <button onClick={()=>field()}>{t('退く','Leave')}</button></div></div>)
+}

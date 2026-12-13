@@ -23,6 +23,7 @@ async function openApp(viewport, language, debug = false) {
   await context.route(/^https?:\/\//, route => new URL(route.request().url()).origin===new URL(origin).origin ? route.continue() : route.abort());
   await context.addInitScript(language => {
     localStorage.setItem('pixel_spire_language_mode_v1',language);
+    localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
     localStorage.setItem('pixel_spire_student_profile_v1', JSON.stringify({ grade:'小学5年生',name:'',schoolYear:2026 }));
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
     // Stand-in for a physical controller, consumed by the production navigation hook.
@@ -102,7 +103,7 @@ try {
   const ids = await p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.map(x=>x.dataset.miniGameId));
   assert.equal(ids.length,24);
   assert.deepEqual(ids.slice(0,6),['MUSIC_CREATOR','CARD_CLUB','TRADITIONAL','KOTOBA_LIFE','GAKURO_ISLAND','AFTER_SCHOOL_RUSH']);
-  assert(!ids.includes('GAKURO') && !ids.includes('GAKURO_FANTASIA') && !ids.includes('RE_CHRONICLE'));
+  assert(!ids.includes('GAKURO') && !ids.includes('GAKURO_FANTASIA') && !ids.includes('RE_CHRONICLE') && !ids.includes('GAKURO_MONSTERS'));
   assert.equal(new Set(ids).size,24);
   assert.equal(await p.locator(list+' '+tiles+' img').count(),24);
   for (const [id, basename] of [['PAPER_PLANE','paper-plane-captain-v2'], ['SHOGI','shogi-learning-koma-v2']]) {
@@ -196,11 +197,11 @@ try {
     const studio = f.p.getByRole('button',{name:label,exact:true});
     await studio.waitFor();
     assert.equal(await studio.getAttribute('aria-haspopup'),'dialog');
-    assert.equal(await f.p.locator(list+' '+tiles).count(),debug?26:24);
+    assert.equal(await f.p.locator(list+' '+tiles).count(),debug?29:24);
     if (debug) {
       const secret = f.p.getByRole('button',{name:'Gakurodia',exact:true});
       assert.equal(await secret.count(),1);
-      assert.deepEqual(await f.p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.slice(-2).map(n=>n.dataset.miniGameId)),['GAKURO_FANTASIA','RE_CHRONICLE']);
+      assert.deepEqual(await f.p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.slice(-5).map(n=>n.dataset.miniGameId)),['WINDLETTER','ARDUBOY','GAKURO_FANTASIA','RE_CHRONICLE','GAKURO_MONSTERS']);
       await secret.locator('img').evaluate(img=>img.decode());
       await f.p.screenshot({path:join(output,'debug-pc.png')});
       await secret.click();

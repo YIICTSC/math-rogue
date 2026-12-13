@@ -1,7 +1,7 @@
 
 import { GameScreen } from './types';
 import { storageService } from './services/storageService';
-import { Plane, Club, Skull, Compass, Mountain, Crown, Send, LucideIcon, Rocket, Gem, Dice5, Sparkles, CircleDot, Grid3X3, Layers3, Heart } from 'lucide-react';
+import { Plane, Club, Skull, Compass, Mountain, Crown, Send, LucideIcon, Rocket, Gem, Dice5, Sparkles, CircleDot, Grid3X3, Layers3, Heart, Bug } from 'lucide-react';
 import { FLIGHT_COMBAT_LOG_KEY, FLIGHT_LOG_KEY, FLIGHT_ROUTE_LOG_KEY } from './mini-games/flight-school/logbook';
 import { clearAllSchoolTrpgSaves } from './mini-games/school-trpg/schoolTrpgSave';
 import { FRONTIER_TITLE } from './mini-games/school-trpg/frontierTitle';
@@ -95,7 +95,21 @@ export const WINDLETTER_DEBUG_GAME: MiniGameConfig = {
   clearAction: () => localStorage.removeItem('windletter:v1'),
 };
 
-export const DEBUG_MINI_GAMES = [WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME];
+export const GAKURO_MONSTERS_DEBUG_GAME: MiniGameConfig = {
+  id: 'GAKURO_MONSTERS',
+  name: '学ロモンスターズ',
+  titleLines: ['学ロモンスターズ', '生物部の大冒険'],
+  description: '生物部の先輩と、ふしぎな生き物を探すカードバトルRPG。',
+  screen: GameScreen.MINI_GAME_GAKURO_MONSTERS,
+  threshold: 0,
+  typeLabel: 'DEBUG · RPG',
+  typeColor: 'bg-emerald-900',
+  glowColor: 'rgba(74,220,164,.48)',
+  icon: Bug,
+  clearAction: () => localStorage.removeItem('learning_rogue.gakuro-monsters.v1'),
+};
+
+export const DEBUG_MINI_GAMES = [WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME, GAKURO_MONSTERS_DEBUG_GAME];
 
 export function isDebugMiniGameScreen(screen: GameScreen): boolean {
   return DEBUG_MINI_GAMES.some(game => game.screen === screen);

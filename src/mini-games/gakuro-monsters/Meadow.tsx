@@ -1,0 +1,133 @@
+import React, {useEffect, useRef, useState} from 'react'
+import MonsterHero from './MonsterHero'
+import MonstersStage3D from './MonstersStage3D'
+import {name,type Id,type Save} from './biology'
+
+export const places={
+ lab:[2,2,'生物室','Lab'],shop:[6,2,'購買部','Store'],rival:[2,8,'ライバル','Rival'],
+ member:[11,7,'若葉部員','Member'],captain:[12,2,'若葉部長','Captain'],herbs:[7,8,'薬草','Herbs'],
+ silk:[5,5,'イトマユ','Silk'],aqua:[8,3,'アワヒレ','Aqua'],ember:[12,5,'ヒバナリ','Ember'],leaf:[5,8,'コノハネ','Leaf']
+} as const
+export type Place=keyof typeof places
+const points=Object.keys(places) as Place[]
+export const wild=(k:Place):k is Extract<Place,Id>=>['aqua','silk','ember','leaf'].includes(k)
+type Pos={x:number;y:number}
+const trees=[[0,0],[1,0],[4,0],[7,0],[10,0],[14,0],[0,4],[1,4],[6,4],[13,3],[14,4],[13,7],[13,8],[14,8],[0,9],[4,9],[8,9],[10,9],[14,9]]
+const free=(x:number,y:number)=>x>=0&&x<15&&y>=0&&y<10&&!(x===9&&y!==5&&y!==6)&&!trees.some(([a,b])=>x===a&&y===b)
+function distance(p:Pos,k:Place){return Math.hypot(p.x-places[k][0],p.y-places[k][1])}
+function nearby(p:Pos,net:boolean,used:boolean){
+ return points.filter(k=>(!net||wild(k))&&!(used&&k==='herbs')&&distance(p,k)<=1.5).sort((a,b)=>distance(p,a)-distance(p,b))[0]
+}
+function route(from:Pos,to:Pos){
+ const queue=[{x:from.x,y:from.y,path:[] as Pos[]}],seen=new Set([from.x+15*from.y])
+ for(const p of queue){
+  if(p.x===to.x&&p.y===to.y)return p.path
+  for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){
+   const x=p.x+dx,y=p.y+dy,key=x+y*15
+   if(free(x,y)&&!seen.has(key)){seen.add(key);queue.push({x,y,path:[...p.path,{x,y}]})}
+  }
+ }
+ return []
+}
+const at=(x:number,y:number)=>({left:(x+.5)/15*100+'%',top:(y+.5)/10*100+'%'})
+type Props={s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
+const Scenery=React.memo(function Scenery(){
+ return <svg className="gm-land" viewBox="0 0 750 500" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+  <pattern id="gm-lawn" width="91" height="77" patternUnits="userSpaceOnUse">
+   <rect width="91" height="77" fill="#a6d774"/><path d="M9 24l6 6 5-11m47 46 3 4 5-8" fill="none" stroke="#7eb95d" strokeWidth="3"/>
+   <circle cx="41" cy="58" r="3" fill="#fff7bb"/><circle cx="46" cy="50" r="2" fill="#fff"/>
+  </pattern>
+  <g id="gm-tree"><ellipse cy="9" rx="29" ry="14" fill="#52753b" opacity=".4"/><rect x="-7" y="-34" width="14" height="47" rx="5" fill="#83533e"/>
+  <circle cy="-20" r="31" fill="#216954"/><circle cy="-28" r="30" fill="#328962"/><circle cx="-6" cy="-35" r="20" fill="#56ac60"/><ellipse cx="-11" cy="-44" rx="9" ry="5" fill="#93d968"/></g>
+  <g id="gm-school"><rect x="-54" y="-47" width="108" height="64" rx="6" fill="#9e7850"/><rect x="-54" y="-56" width="108" height="66" rx="5" fill="#fff1cf"/>
+  <path d="M-63 -42h126l-16-33h-94z" fill="#be5d41"/><path d="M-63 -42h126M-51 -18h102" strokeWidth="5" stroke="#773d3e"/>
+  {[-44,-25,12,31].map(x=><rect key={x} x={x} y="-35" width="13" height="14" rx="2" fill="#658f9d"/>)}<rect x="-12" y="-13" width="24" height="23" fill="#50434c"/>
+  <circle r="13" cy="-61" fill="#fff" stroke="#c89b69" strokeWidth="3"/><path d="M0 -69v8l5 3" stroke="#344754" strokeWidth="3" fill="none"/></g>
+ </defs>
+ <rect width="750" height="500" fill="url(#gm-lawn)"/>
+ <path d="M471 -30C462 115 492 161 474 244S471 439 489 539" stroke="#f2dd9b" strokeWidth="70" fill="none"/>
+ <path d="M471 -30C462 115 492 161 474 244S471 439 489 539" stroke="#48b9ce" strokeWidth="54" fill="none"/>
+ {Array.from({length:12},(_,i)=><path key={i} d={'M'+(459+i%3*7)+' '+i*43+'q9 5 19 0'} stroke="#8edfe5" strokeWidth="3" fill="none"/>)}
+ <path d="M125 125v300M125 275H625V125M325 125v150M625 275l-50 100" stroke="#e9c987" strokeWidth="42" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+ <g stroke="#734f3e" strokeWidth="3">{Array.from({length:7},(_,i)=><rect key={i} x={423+i*15} y="251" width="15" height="97" fill="#da9959" rx="3"/>)}</g>
+ <use href="#gm-school" x="125" y="125"/><use href="#gm-school" x="625" y="125"/>
+ <rect x="283" y="75" width="84" height="59" fill="#ffe9b6"/><rect x="294" y="90" width="60" height="39" fill="#534039"/>
+ {Array.from({length:7},(_,i)=><rect key={i} x={277+14*i} y="62" width="14" height="35" rx="5" fill={i%2?'#fc7a52':'#fff6de'}/>)}
+ {trees.map(([x,y])=><use key={x+'-'+y} x={x*50+25} y={y*50+35} href="#gm-tree"/>)}
+ </svg>
+})
+export default function Meadow(props:Props){
+ const {s,english}=props,t=(ja:string,en:string)=>english?en:ja
+ const latest=useRef(props);latest.current=props
+ const pos=useRef<Pos>({x:s.x,y:s.y}),stick=useRef([0,0]),dash=useRef(false),keys=useRef(new Set<string>())
+ const [motion,setMotion]=useState({dx:0,dy:1,moving:false}),[knob,setKnob]=useState([0,0])
+ const path=useRef<{steps:Pos[];goal?:Place}>({steps:[]})
+ function interact(net=false){
+  path.current={steps:[]};latest.current.visit(nearby(pos.current,net,latest.current.s.herbs),net)
+ }
+ function walk(x:number,y:number,goal?:Place){
+  const steps=route(pos.current,{x,y})
+  if(goal&&distance(pos.current,goal)<1.5){path.current={steps:[]};latest.current.visit(goal,false);return}
+  if(steps.length)path.current={steps,goal}
+ }
+ useEffect(()=>{
+  const reset=()=>{keys.current.clear();dash.current=false;stick.current=[0,0];setKnob([0,0]);path.current={steps:[]}}
+  function down(e:KeyboardEvent){
+   if(e.metaKey||e.ctrlKey||e.altKey)return
+   const key=e.code
+   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyA','KeyS','KeyD','KeyW','ShiftLeft','ShiftRight','Space','KeyE','KeyQ','KeyM','Tab'].includes(key))return
+   e.preventDefault()
+   if(e.repeat)return
+   keys.current.add(key)
+   if(key==='Space'||key==='KeyE')interact(key==='Space')
+   if(key==='Tab')latest.current.menu()
+   if(key==='KeyQ')latest.current.rotate()
+   if(key==='KeyM')latest.current.map()
+  }
+  function up(e:KeyboardEvent){keys.current.delete(e.code)}
+  let last=0
+  const id=setInterval(()=>{
+   const held=(...codes:string[])=>Number(codes.some(c=>keys.current.has(c)))
+   const dx=stick.current[0]||held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
+   const dy=stick.current[1]||held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
+   const go=dx||dy
+   if(go)path.current={steps:[]}
+   if(performance.now()-last<(dash.current||held('ShiftLeft','ShiftRight')?73:go?136:83))return
+   const p=pos.current, next=go?{x:p.x+dx,y:p.y+dy}:path.current.steps.shift()
+   if(!next||!free(next.x,next.y)||go&&dx&&dy&&(!free(next.x,p.y)||!free(p.x,next.y))){
+    setMotion(m=>m.moving?{...m,moving:false}:m);return
+   }
+   last=performance.now();setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:true});pos.current=next
+   latest.current.move(next)
+   const goal=path.current.goal
+   if(goal&&distance(next,goal)<=1.1){path.current={steps:[]};latest.current.visit(goal,false)}
+  },24)
+  window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',reset)
+  return ()=>{clearInterval(id);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',reset)}
+ },[])
+ function joystick(e:React.PointerEvent<HTMLDivElement>){
+  if(!e.currentTarget.hasPointerCapture(e.pointerId))return
+  const r=e.currentTarget.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2
+  const length=Math.max(18,Math.hypot(dx,dy))
+  stick.current=[Math.round(dx/length),Math.round(dy/length)];setKnob([dx/length*24,dy/length*24])
+ }
+ return <div className="gm-field">
+ <div className="gm-map" onClick={e=>{const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
+  <Scenery/>
+  {points.filter(k=>k!=='herbs'||!s.herbs).map(k=>{
+   const [x,y,ja,en]=places[k]
+   return <button className={'gm-poi '+(wild(k)?'gm-wild':'')} key={k} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)}>
+   {wild(k)?<MonstersStage3D monsterId={k} name={name(k)} lowPower mode="dex"/>:
+    k==='member'||k==='rival'||k==='herbs'?<i>{k==='herbs'?'🌿':k==='member'?'🧑🏻‍🔬':'🧑🏻‍🎓'}</i>:null}
+   <span>{t(ja,en)}</span></button>
+  })}
+  <div className="gm-hero" style={at(s.x,s.y)}><MonsterHero {...motion}/></div>
+ </div>
+ <div className="gm-ctrl">
+ <div className="gm-stick" role="group" aria-label={t('移動','Move')} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);joystick(e)}} onPointerMove={joystick} onLostPointerCapture={()=>{stick.current=[0,0];setKnob([0,0])}}><i style={{transform:'translate('+knob[0]+'px,'+knob[1]+'px)'}}/></div>
+ <button onPointerDown={e=>{dash.current=true;e.currentTarget.setPointerCapture(e.pointerId)}} onLostPointerCapture={()=>dash.current=false}>{t('ダッシュ','Dash')}</button>
+ <button onClick={()=>interact(true)}>{t('捕獲網','Net')}</button>
+ <button className="gm-cta" onClick={()=>interact()}>{t('調べる','Inspect')}</button>
+ </div></div>
+}

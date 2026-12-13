@@ -5,6 +5,7 @@ import { deferredScreen } from '../utils/deferredScreen';
 import { isDebugMiniGameScreen } from '../miniGameConfig';
 import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, GameScreen, LanguageMode, MiniGameDebugPreview } from '../types';
 import type { CraneGameResult } from '../mini-games/crane-game/CraneGame';
+const GakuroMonsters = deferredScreen(() => import('../mini-games/gakuro-monsters/GakuroMonsters'));
 const Windletter = deferredScreen(() => import('../mini-games/windletter/Windletter'));
 const ReChronicle = deferredScreen(() => import('../mini-games/re-chronicle/ReChronicle'));
 const GakuroGear = deferredScreen(() => import('../mini-games/gakurogear/VrTitle'));
@@ -117,6 +118,10 @@ const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinis
             <p>{en?'This prototype is only available in debug mode.':hi?'この しさくばんは デバッグモードだけで あそべます。':'この試作版はデバッグモードでのみ起動できます。'}</p>
             <button type="button" onClick={onBack}>{en?'Back to mini-games':hi?'ミニゲームに もどる':'ミニゲームに戻る'}</button>
         </section>;
+    }
+    if (screen === GameScreen.MINI_GAME_GAKURO_MONSTERS) {
+        // The research log is local to this prototype. No assignment, ranking or reward callbacks.
+        return <React.Suspense fallback={null}><GakuroMonsters onExit={onBack} languageMode={languageMode ?? 'JAPANESE'} /></React.Suspense>;
     }
     if (screen === GameScreen.MINI_GAME_ARDUBOY) {
         return <React.Suspense fallback={null}><ArduboySimulator onBack={onBack} languageMode={languageMode ?? 'JAPANESE'} /></React.Suspense>;

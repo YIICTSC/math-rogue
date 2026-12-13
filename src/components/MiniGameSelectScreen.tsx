@@ -143,12 +143,18 @@ const LAUNCHER_CAPTIONS: Record<string, readonly [string, string, string]> = {
   SCHOOL_TRPG: ['フロンティア', 'Frontier', 'ふろんてぃあ'],
   LEARNING_TCG: ['学習ローグ\nTCG', 'Learning TCG', 'がくしゅう\nろーぐTCG'],
   GAKURO_FANTASIA: ['Gakurodia', 'Gakurodia', 'Gakurodia'],
+  GAKURO_MONSTERS: ['学ロ\nモンスターズ', 'Gakuro\nMonsters', 'がくろ\nもんすたーず'],
   WINDLETTER: ['風渡りの郵便士', 'Windletter', 'かぜわたりの ゆうびんし'],
   RE_CHRONICLE: ['RE:CHRONICLE', 'RE:CHRONICLE', 'RE:CHRONICLE'],
 };
 
 const launchLanguage = (mode: LanguageMode) => mode === 'ENGLISH' ? 1 : mode === 'HIRAGANA' ? 2 : 0;
-const loadIcon = (id: string) => id === 'WINDLETTER' ? new URL('../mini-games/windletter/icon.svg', import.meta.url).href : id === 'RE_CHRONICLE' ? chronicleIcon : MINI_GAME_LAUNCHER_ICONS[id as keyof typeof MINI_GAME_LAUNCHER_ICONS];
+const loadIcon = (id: string) => {
+  if (id === 'WINDLETTER') return new URL('../mini-games/windletter/icon.svg', import.meta.url).href;
+  if (id === 'GAKURO_MONSTERS') return assetUrl('sprites/mini-game-launcher/gakuro-monsters.webp');
+  if (id === 'RE_CHRONICLE') return chronicleIcon;
+  return MINI_GAME_LAUNCHER_ICONS[id as keyof typeof MINI_GAME_LAUNCHER_ICONS];
+};
 const LauncherTileArt: React.FC<{ id: string; game: MiniGameConfig | null; priority: boolean }> = ({ id, game, priority }) => {
   const [failedUrl, setFailedUrl] = useState<string>();
   const iconUrl = loadIcon(id);
@@ -370,13 +376,17 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
               const fantasia = id === FANTASIA_DEBUG_GAME.id;
               const island = id === 'GAKURO_ISLAND';
               const chronicle = id === 'RE_CHRONICLE';
-              const title = fantasia ? 'Gakurodia' : game ? island
+              const monsters = id === 'GAKURO_MONSTERS';
+              const title = monsters ? ['学ロモンスターズ', 'Gakuro Monsters', 'がくろもんすたーず'][lang]
+                : fantasia ? 'Gakurodia' : game ? island
                 ? ['ひろがれ学ロアイランド', 'Gakuro Island', 'ひろがれ がくロアイランド'][lang]
                 : trans(game.name, languageMode)
                 : studio.title;
               const caption = LAUNCHER_CAPTIONS[id]?.[lang] || title;
               const genre = game ? trans(game.typeLabel, languageMode) : studio.badge;
-              const summary = fantasia
+              const summary = monsters
+                ? ['生物部の大冒険', 'The Biology Club Adventure', 'せいぶつぶの だいぼうけん'][lang]
+                : fantasia
                 ? ['古竜と忘れられた大陸', 'Ancient Dragon and the Forgotten Continent', 'こりゅうと わすれられた たいりく'][lang]
                 : chronicle ? ['失われた世界の記憶', 'Memories of the Lost World', 'うしなわれた せかいの きおく'][lang]
                 : island && game ? [game.description, 'A little island to learn and grow.', 'まなびが そだつ、ぼくだけの しま。'][lang]
@@ -404,7 +414,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
                 >
                   <span className="mini-game-select-card-icon mini-launch-tile" aria-hidden="true">
                     <LauncherTileArt id={id} game={game} priority={index < 8} />
-                    {(fantasia || chronicle) && <span className="mini-launch-debug">DEV</span>}
+                    {(fantasia || chronicle || monsters) && <span className="mini-launch-debug">DEV</span>}
                     {!unlocked && <span className="mini-launch-lock"><Lock size={10} strokeWidth={2.6} /><span>{lockCopy.badge}</span></span>}
                   </span>
                   <span className="mini-game-title mini-launch-caption" aria-hidden="true" aria-label={title}>{caption}</span>
