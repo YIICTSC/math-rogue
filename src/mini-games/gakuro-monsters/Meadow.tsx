@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react'
 import MonsterHero from './MonsterHero'
 import MonstersStage3D from './MonstersStage3D'
-import {name,thermalPoint,circuitPoint,cavePoint,gatePoint,type Id,type Save,type Region} from './biology'
+import {name,icePoint,thermalPoint,circuitPoint,cavePoint,gatePoint,type Id,type Save,type Region} from './biology'
 
 export const places={
  lab:[2,2,'生物室','Lab'],shop:[6,2,'購買部','Store'],rival:[2,8,'ライバル','Rival'],
@@ -15,10 +15,12 @@ export const places={
  mineExit:[1,5,'岩峰へ','Mine'],spark:[4,2,'ピカリス','Spark'],coil:[11,7,'コイラ','Coil'],
  circuit:[...circuitPoint,'回路室','Circuit lab'],cityMember:[4,8,'雷明部員','Raimei member'],cityCaptain:[12,2,'雷明部長','Raimei captain'],
  cityExit:[1,5,'雷明へ','City'],spring:[4,3,'ユノユラ','Spring'],cinder:[10,4,'スミイモリ','Cinder'],
- thermal:[...thermalPoint,'観測所','Station'],volcanoMember:[11,8,'紅蓮部員','Guren member'],volcanoCaptain:[12,1,'紅蓮部長','Guren captain']
+ thermal:[...thermalPoint,'観測所','Station'],volcanoMember:[11,8,'紅蓮部員','Guren member'],volcanoCaptain:[12,1,'紅蓮部長','Guren captain'],
+ volcanoExit:[1,5,'紅蓮へ','Guren'],fluff:[3,2,'ユキマリ','Fluff'],floe:[8,7,'コオラッコ','Floe'],
+ ice:[...icePoint,'氷の洞窟','Ice Cave'],snowMember:[11,6,'白銀部員','Shirogane member'],snowCaptain:[12,1,'白銀部長','Shirogane captain']
 } as const
 export type Place=keyof typeof places
-export const wild=(k:Place):k is Extract<Place,Id>=>['aqua','silk','ember','leaf','glint','spore','ripple','reed','geode','mole','spark','coil','spring','cinder'].includes(k)
+export const wild=(k:Place):k is Extract<Place,Id>=>['aqua','silk','ember','leaf','glint','spore','ripple','reed','geode','mole','spark','coil','spring','cinder','fluff','floe'].includes(k)
 type Pos={x:number;y:number}
 const trees=[[0,0],[1,0],[4,0],[7,0],[10,0],[14,0],[0,4],[1,4],[6,4],[13,3],[14,4],[13,7],[13,8],[14,8],[0,9],[4,9],[8,9],[10,9],[14,9]]
 const forestTrees=[...trees,[2,1],[3,2],[3,3],[3,4],[7,1],[8,1],[9,1],[8,2],[8,3],[5,6],[6,6],[6,7],[6,8],[9,7],[9,8],[11,2],[12,2],[13,2],[0,8],[1,8],[2,8],[3,8],[4,8],[11,9],[12,9]]
@@ -26,16 +28,18 @@ const waterTrees=[[0,0],[1,0],[2,0],[8,0],[10,0],[14,0],[0,2],[1,2],[2,2],[14,4]
 const ores=[[0,0],[1,0],[2,0],[3,0],[6,0],[7,0],[8,0],[9,0],[12,0],[14,1],[0,2],[1,2],[6,2],[7,2],[8,2],[10,3],[3,4],[4,4],[0,7],[1,7],[8,6],[9,6],[8,7],[9,7],[4,9],[5,9],[8,9],[12,9],[13,9],[14,9]]
 const towers=[[0,1],[1,1],[2,1],[7,1],[8,1],[9,1],[14,1],[14,2],[0,3],[1,3],[7,3],[8,3],[9,3],[14,4],[0,7],[1,7],[6,7],[7,7],[8,7],[13,8],[14,8],[0,9],[1,9],[8,9],[9,9],[10,9]]
 const basalt=[[0,0],[1,0],[3,0],[6,1],[7,1],[8,1],[6,2],[7,2],[8,2],[14,2],[0,3],[1,3],[8,4],[14,4],[2,7],[3,7],[4,7],[6,8],[7,8],[8,8],[0,9],[1,9],[8,9],[9,9],[14,9]]
+const pines=[[0,0],[1,0],[3,0],[6,1],[7,1],[8,1],[14,2],[0,3],[1,3],[4,4],[5,4],[14,4],[2,7],[3,7],[4,7],[6,8],[7,8],[0,9],[1,9],[12,8],[13,8],[14,9]]
 const regions:Record<Region,Place[]>={
  school:['lab','shop','rival','member','captain','herbs','silk','aqua','ember','leaf'],
  forest:['trail','glint','spore'],
+ snow:['volcanoExit','fluff','floe','ice','snowMember','snowCaptain'],
  volcano:['cityExit','spring','cinder','thermal','volcanoMember','volcanoCaptain'],
  city:['mineExit','spark','coil','circuit','cityMember','cityCaptain'],
  mine:['waterExit','geode','mole','cave','mineMember','mineCaptain'],
  water:['groveExit','gate','ripple','reed','waterMember','waterCaptain'],
 }
 export const regionPoints=(s:Save)=>regions[s.region].filter(k=>k!=='herbs'||!s.herbs)
-const treesFor=(region:Region)=>region==='volcano'?basalt:region==='city'?towers:region==='mine'?ores:region==='water'?waterTrees:region==='forest'?forestTrees:trees
+const treesFor=(region:Region)=>region==='snow'?pines:region==='volcano'?basalt:region==='city'?towers:region==='mine'?ores:region==='water'?waterTrees:region==='forest'?forestTrees:trees
 const free=(x:number,y:number,region:Region)=>x>=0&&x<15&&y>=0&&y<10&&
  !(region==='school'&&x===9&&y!==5&&y!==6)&&!(region==='water'&&(x===5||x===9)&&y!==5)&&
  !treesFor(region).some(([a,b])=>x===a&&y===b)
@@ -63,7 +67,12 @@ const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:bool
    <rect width="91" height="77" fill="#a6d774"/><path d="M9 24l6 6 5-11m47 46 3 4 5-8" fill="none" stroke="#7eb95d" strokeWidth="3"/>
    <circle cx="41" cy="58" r="3" fill="#fff7bb"/><circle cx="46" cy="50" r="2" fill="#fff"/>
   </pattern>
-  <g id="gm-scorched">
+  <g id="gm-pine">
+  <path d="M-5 6V-11H5V6Z" fill="#3d5c71"/>
+  <path d="M0 -49L23 -4H-23Z" fill="#2c737c"/>
+  <path d="M0 -49L17 -19L4 -21L0 -17L-6 -23L-17 -20Z" fill="#fffdf6"/>
+ </g>
+ <g id="gm-scorched">
   <path d="M-24 7L-27 -14L-12 -37L13 -27L22 -8L19 7Z" fill="#402f43"/>
   <path d="M-27 -14L-12 -37L13 -27L2 -12Z" fill="#77505b"/>
   <path d="M-16 -32L-3 -20L-8 -10L11 2" stroke="#ef7c47" strokeWidth="4" fill="none"/>
@@ -89,7 +98,20 @@ const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:bool
   <circle r="13" cy="-61" fill="#fff" stroke="#c89b69" strokeWidth="3"/><path d="M0 -69v8l5 3" stroke="#344754" strokeWidth="3" fill="none"/></g>
  </defs>
  <rect width="750" height="500" fill="url(#gm-lawn)"/>
- {region==='volcano'?<>
+ {region==='snow'?<>
+  <rect width="750" height="500" fill="#bddeee"/>
+  <path d="M0 0H750V197L585 131L491 182L373 103L208 141L154 100L0 207Z" fill="#9cbdd8"/>
+  <path d="M199 129L323 4L346 26L386 4L524 145L466 126L390 146L361 121L307 152Z" fill="#779cbc"/>
+  <path d="M257 74L323 4L346 26L386 4L453 72L375 45L329 68L327 47Z" fill="#f7feff"/>
+  <path d="M-9 305Q107 333 231 329T398 407Q467 461 556 373T780 357" fill="none" stroke="#3488ad" strokeWidth="44"/>
+  <path d="M-9 305Q107 333 231 329T398 407Q467 461 556 373T780 357" fill="none" stroke="#83d5de" strokeWidth="6" strokeDasharray="26 16"/>
+  <path d="M75 275H625V75M175 275V125M375 275V175M575 275V325M425 275V375" fill="none" stroke="white" strokeWidth="41" strokeLinecap="round"/>
+  <path d="M284 180L304 117L333 95L394 90L447 133L464 180Z" fill="#72b4dc" stroke="#dffbff" strokeWidth="9"/>
+  <path d="M334 181Q375 53 418 181" fill={open?'#2f8986':'#274971'}/>
+  <path d="M327 102L336 139L353 98L365 132L378 96L389 146L408 106" fill="#dffbff"/>
+  <path d="M46 280v-48h54l12 10-12 10H46" fill="#ef9249" stroke="#90452c" strokeWidth="4"/>
+  <use href="#gm-school" x="625" y="75"/>
+ </>:region==='volcano'?<>
   <rect width="750" height="500" fill="#a95546"/>
   <path d="M0 0H310L240 81L277 277L197 398L0 488Z" fill="#cc8a63"/>
   <path d="M243 150L320 10H422L515 150Z" fill="#5c3b50"/>
@@ -163,7 +185,7 @@ const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:bool
  <rect x="283" y="75" width="84" height="59" fill="#ffe9b6"/><rect x="294" y="90" width="60" height="39" fill="#534039"/>
  {Array.from({length:7},(_,i)=><rect key={i} x={277+14*i} y="62" width="14" height="35" rx="5" fill={i%2?'#fc7a52':'#fff6de'}/>)}
  </>}
- {treesFor(region).map(([x,y])=><use key={x+'-'+y} x={x*50+25} y={y*50+35} href={region==='volcano'?'#gm-scorched':region==='city'?'#gm-tower':region==='mine'?'#gm-ore':'#gm-tree'}/>)}
+ {treesFor(region).map(([x,y])=><use key={x+'-'+y} x={x*50+25} y={y*50+35} href={region==='snow'?'#gm-pine':region==='volcano'?'#gm-scorched':region==='city'?'#gm-tower':region==='mine'?'#gm-ore':'#gm-tree'}/>)}
  </svg>
 })
 export default function Meadow(props:Props){
@@ -225,12 +247,12 @@ export default function Meadow(props:Props){
  }
  return <div className="gm-field">
  <div className="gm-map" onClick={e=>{const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
-  <Scenery region={s.region} open={s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>
+  <Scenery region={s.region} open={s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>
   {regionPoints(s).map(k=>{
    const [x,y,ja,en]=places[k]
    return <button className={'gm-poi '+(wild(k)?'gm-wild':'')} key={k} data-landmark={k} data-creature={wild(k)?k:undefined} data-alert={wild(k)&&s.alert.includes(k)||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)}>
    {wild(k)?<MonstersStage3D monsterId={k} name={name(k)} lowPower mode="dex"/>:
-    k==='member'||k==='waterMember'||k==='mineMember'||k==='cityMember'||k==='volcanoMember'||k==='rival'||k==='herbs'?<i>{k==='herbs'?'🌿':k!=='rival'?'🧑🏻‍🔬':'🧑🏻‍🎓'}</i>:null}
+    k==='member'||k==='waterMember'||k==='mineMember'||k==='cityMember'||k==='volcanoMember'||k==='snowMember'||k==='rival'||k==='herbs'?<i>{k==='herbs'?'🌿':k!=='rival'?'🧑🏻‍🔬':'🧑🏻‍🎓'}</i>:null}
    <span>{t(ja,en)}{wild(k)?s.alert.includes(k)?' !':s.observed.includes(k)?' ✓':'':''}</span></button>
   })}
   <div className="gm-hero" style={at(s.x,s.y)}><MonsterHero {...motion}/></div>

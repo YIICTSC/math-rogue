@@ -21,18 +21,27 @@ const notes:Record<Wild,Study>={
  coil:{cue:'丸いからを回しながら、線の上をゆっくり進む。',choices:['手で進む道をふさぐ','もどる先まで見守る'],safe:1,finding:'電池の反対がわまで、切れ目のない道を通ってもどった。'},
  spring:{cue:'湯けむりから出て、ひんやりした岩でひと休み。',choices:['岩のかげから待つ','すぐそばで声を出す'],safe:0,finding:'保温箱の目盛りが２か３になると、ひれを振った！'},
  cinder:{cue:'しっぽの灯りが岩にゆれている。',choices:['大声で呼ぶ','灯りを遠くから追う'],safe:1,finding:'保温箱の目盛りが５か６のとき、足あとが光った！'},
+ fluff:{cue:'ふわふわの足で氷をすべっている。',choices:['足あとをたどる','前に飛び出す'],safe:0,finding:'雪だまりの上でぴたり！ 岩の前でも止まれるね。'},
+ floe:{cue:'川から拾った青い石を抱えている。',choices:['川に飛びこむ','岸から見守る'],safe:1,finding:'左岸から浅瀬に石をあてると、氷の橋ができた！'},
 }
 export function observationNote(s:Save,id:bio.Id){
  const species=s.observed.find(k=>k===id)
  return species?notes[species].finding:null
 }
 export function quest(s:Save,t:Tr){
+ if(s.region==='snow'){
+  if(!bio.snowNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('fluff')?'floe':'fluff')
+  if(!s.ice)return t('氷の洞窟で橋を架けよう','Freeze an ice bridge')
+  if(!s.wins.includes('snowMember'))return t('白銀部員と対戦','Meet the member')
+  if(!s.wins.includes('snowCaptain'))return t('白銀部長に挑戦','Face the captain')
+  return t('白銀の研究認定証 ✓','Shirogane certified ✓')
+ }
  if(s.region==='volcano'){
   if(!bio.volcanoNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('spring')?'cinder':'spring')
   if(!s.thermal)return t('観測所で温度調査','Take a thermal survey')
   if(!s.wins.includes('volcanoMember'))return t('紅蓮部員と対戦','Meet the member')
   if(!s.wins.includes('volcanoCaptain'))return t('紅蓮部長に挑戦','Face the captain')
-  return t('紅蓮の研究認定証 ✓','Guren certified ✓')
+  return t('地図から白銀学園へ','Map → Shirogane')
  }
  if(s.region==='city'){
   if(!bio.cityNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('spark')?'coil':'spark')
@@ -74,7 +83,7 @@ export function Observer({s,id,t,low,onAction,onWatch,onClose}:{
  <header className="gm-strip"><button onClick={onClose}>{t('‹ 戻る','‹ Back')}</button><strong>{t('観察','Observe')} · {bio.name(id)}</strong>
  <span>{alert?t('警戒中','Alert'):s.observed.includes(id)?t('記録済み','Recorded'):t('未調査','New')}</span></header>
  <div className="gm-pair">
- <div className="gm-view"><Stage monsterId={id} name={bio.name(id)} mode="partner" action={success?'win':alert?'hit':'idle'} forest={s.region==='forest'} water={s.region==='water'} mine={s.region==='mine'} city={s.region==='city'} volcano={s.region==='volcano'} lowPower={low} english={t('','en')==='en'}/></div>
+ <div className="gm-view"><Stage monsterId={id} name={bio.name(id)} mode="partner" action={success?'win':alert?'hit':'idle'} forest={s.region==='forest'} water={s.region==='water'} mine={s.region==='mine'} city={s.region==='city'} volcano={s.region==='volcano'} snow={s.region==='snow'} lowPower={low} english={t('','en')==='en'}/></div>
  <div className="gm-copy" aria-live="polite">{success?<><small>{t('研究ノートに記録 ✓','Recorded ✓')}</small><h2>{finding}</h2></>:<>
  {alert&&<p>{t('びっくりしたみたい。落ち着ける方法を試そう。','Startled! Approach quietly.')}</p>}<h2>{cue}</h2></>}</div></div>
  {!success&&<div className="gm-actions">{choices.map((choice,i)=><button key={choice} onClick={()=>{onWatch(i===safe);show(i===safe)}}>{choice}</button>)}</div>}

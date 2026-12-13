@@ -172,7 +172,7 @@
 .gm-water .gm-cta{width:100%}
 
 /* A tall landmark can be tapped on its roof as well as its label. */
-.gm-poi:is([data-landmark="gate"],[data-landmark="lab"],[data-landmark="shop"],[data-landmark="waterCaptain"],[data-landmark="cave"],[data-landmark="mineCaptain"],[data-landmark="cityCaptain"],[data-landmark="volcanoCaptain"],[data-landmark="thermal"],[data-landmark="circuit"],[data-landmark="captain"])::before{
+.gm-poi:is([data-landmark="gate"],[data-landmark="lab"],[data-landmark="shop"],[data-landmark="waterCaptain"],[data-landmark="cave"],[data-landmark="mineCaptain"],[data-landmark="cityCaptain"],[data-landmark="volcanoCaptain"],[data-landmark="snowCaptain"],[data-landmark="ice"],[data-landmark="thermal"],[data-landmark="circuit"],[data-landmark="captain"])::before{
  content:"";position:absolute;inset:-88% 0 0;
 }
 
@@ -286,3 +286,19 @@
  .gm-hike,.gm-pack{gap:7px;font-size:13px}
  .gm-trail{width:min(96%,52dvh)}
 }
+
+.gm-skate,.gm-ice-tools{display:grid;align-items:center;text-align:center;gap:9px}
+.gm-rink{width:min(100%,490px);aspect-ratio:7/6;margin:auto;position:relative;border-radius:15px;overflow:hidden;box-shadow:0 0 0 3px #7fdbe4;display:grid;grid-template:repeat(6,1fr)/repeat(7,1fr);font-size:clamp(17px,6vmin,31px);background:#c6faff}
+.gm-rink span{display:grid;place-items:center;border:1px solid #a7dfed;color:#194162;background:linear-gradient(145deg,#97d9ee 25%,#bbeff8 26% 38%,#98dbef 39% 58%,#aee7f4 60%)}
+.gm-rink [data-cell="~"]{background:#246596;color:#e8ffff;border-color:#367faa}
+.gm-rink [data-cell="#"]{background:#406785;color:white;border-color:#184162}
+.gm-rink [data-cell="*"]{background:#f9feff;color:#4369a3}
+.gm-rink [data-cell="G"],.gm-rink [data-cell="brook"]{background:#ffda76;color:#543316;font-weight:1000}
+.gm-rink [data-cell="bridge"]{background:#3bb4ca;color:white}
+.gm-rink i{position:absolute;transform:translate(-50%,-50%);transition:top .2s ease-out,left .2s ease-out;width:10%;aspect-ratio:1;display:grid;place-items:center;border-radius:100%;font-style:normal;color:#fff4ae;background:#ae2f42;box-shadow:0 0 0 2px white,0 3px 6px #16495e}
+.gm-skate-keys{display:grid;gap:5px;grid-template-columns:repeat(4,1fr)}
+.gm-game .gm-skate-keys button{display:grid;font-size:1.3em;line-height:1.1;padding:5px}
+.gm-skate-keys small{font-size:.7em}
+@media(prefers-reduced-motion:reduce){.gm-rink i{transition:none}}
+@media(min-aspect-ratio:6/5){.gm-skate{grid-template-columns:1.05fr 1fr}.gm-rink{width:min(100%,116dvh - 110px)}.gm-ice-tools{font-size:clamp(12px,3.6dvh,17px)}}
+@media(max-height:580px){.gm-skate,.gm-ice-tools{gap:5px;font-size:13px}.gm-game .gm-skate-keys button{padding:3px}.gm-ice-tools p{margin:0}}

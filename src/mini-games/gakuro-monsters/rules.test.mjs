@@ -428,3 +428,60 @@ test('Burn caps at three, ticks through guard and is curable; recoil never floor
   assert.equal(u.hp,hp-counter-loss)
  }
 })
+
+test('Snow: solved via observations, not required partners or loadouts; all reachable cave states recover',()=>{
+ const s=game.start('leaf')
+ for(const id of ['leaf','silk','glint','spore','ripple','reed','mole','geode','spark','coil','spring','cinder'])game.observe(s,id,true)
+ s.dew=true;s.gates=true;s.cave=true;s.circuit=true;s.thermal=true;s.region='volcano';s.wins=['member','captain','waterMember','waterCaptain','mineMember','mineCaptain','cityMember','cityCaptain','volcanoMember']
+ assert.deepEqual(game.migrate(structuredClone(s)),s)
+ game.travel(s,'snow');assert.equal(s.region,'volcano')
+ s.wins.push('volcanoCaptain');game.travel(s,'snow');assert.equal(s.region,'snow')
+ const code=state=>state.at+42*Number(state.frozen),start=game.newSlide()
+ const states=new Map([[code(start),start]]),edges=new Map()
+ for(const [n,h] of states){
+  const next=[...'UDLRF'].map(d=>game.slide(h,d))
+  for(const q of next)states.set(code(q),q)
+  edges.set(n,next.map(code))
+ }
+ const recoverable=new Set([game.iceGoal+42])
+ for(let i=0;i<states.size;i++)for(const [n,next] of edges)if(next.some(m=>recoverable.has(m)))recoverable.add(n)
+ assert.equal(states.size,34);assert.deepEqual(recoverable,new Set(states.keys()))
+ const route=[...'UURFRULUR']
+ ;[s.x,s.y]=game.icePoint
+ assert.equal(game.finishSlide(s,route),false)
+ for(const id of ['fluff','floe'])game.observe(s,id,true)
+ const party=structuredClone(s.roster)
+ for(const invalid of [[],['F',...route],route.slice(0,-1),route.filter(d=>d!=='F'),[...route,'L'],new Array(129)])assert.equal(game.finishSlide(s,invalid),false)
+ assert.equal(game.canDuel(s,'snowMember'),false)
+ assert.equal(game.finishSlide(s,route),true)
+ assert.equal(game.finishSlide(s,route),false)
+ assert.deepEqual(s.roster,party)
+ assert.equal(game.canDuel(s,'snowCaptain'),false)
+ assert.equal(game.valid({...s,observed:s.observed.slice(0,-1)}),false)
+ for(const [duel,id] of [['snowMember','fluff'],['snowCaptain','berg'],['snowCaptain','berg']]){
+  assert.ok(game.canDuel(s,duel))
+  const b=game.encounter(s,id,duel);b.outcome='victory';game.settle(s,b)
+ }
+ assert.equal(s.wins.filter(k=>k==='snowCaptain').length,1)
+ game.travel(s,'volcano');assert.equal(s.region,'volcano')
+ game.travel(s,'snow');assert.equal(game.migrate(structuredClone(s)).ice,true)
+})
+test('Frost: first attack surcharge only, guard unaffected, cleanse, two sides expire independently',()=>{
+ const s=game.start('fluff'),b=game.encounter(s,'berg','snowCaptain'),a=game.ally(b)
+ assert.equal(game.affinity('炎','氷'),1.25);assert.equal(game.affinity('氷','草'),1.25)
+ a.hand=[3];game.playCard(s,b,0);assert.equal(b.foe.freeze,1)
+ const hp=a.hp;game.endTurn(s,b)
+ assert.equal(b.actualDeltas.frostLoss,3);assert.equal(a.hp,hp-5)
+ assert.equal(b.foe.freeze,0);assert.equal(a.freeze,1)
+ a.hand=[1,3,0]
+ game.playCard(s,b,0);assert.equal(b.energy,2);assert.equal(a.freeze,1)
+ assert.equal(game.preview(s,b,0).frostCost,1);assert.equal(game.cost(a.cards[3],b),2)
+ b.energy=1;const before=structuredClone(b)
+ game.playCard(s,b,0);assert.deepEqual(b,before)
+ b.energy=3;game.playCard(s,b,0)
+ assert.equal(b.energy,1);assert.equal(b.actualDeltas.frostCost,1)
+ assert.equal(game.cost(a.cards[0],b),1);assert.equal(a.freeze,0)
+ game.endTurn(s,b);assert.equal(b.foe.freeze,0)
+ a.freeze=1;a.hand=[2];game.playCard(s,b,0);assert.equal(a.freeze,0)
+ a.freeze=1;game.endTurn(s,b);assert.equal(a.freeze,0)
+})
