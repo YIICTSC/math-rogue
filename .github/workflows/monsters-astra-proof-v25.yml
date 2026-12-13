@@ -1,0 +1,64 @@
+name: Gakuro Monsters checkpoint proof (no deploy)
+on:
+  push:
+    branches: [codex/monsters-astra-proof-v25]
+    paths: [.github/workflows/monsters-astra-proof-v25.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    env:
+      NODE_OPTIONS: --max-old-space-size=5200
+      VITE_ENABLE_DEBUG_FEATURES: 'true'
+      VITE_WEB_PERFORMANCE_MODE: 'true'
+      VITE_WEB_PRELOAD_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: b0f745c08cba92e499cba26caa99f88d3acf0885
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            docs/gakuro-monsters
+            server
+            build-tools
+            public/fonts
+            public/enemy-illustrations
+            public/sprites/gakuro-monsters
+            public/sprites/mini-game-launcher
+            public/sprites/mini-game-titles
+            public/sprites/after-school-rush
+            public/sprites/high-school/characters
+            public/sprites/dungeons1/actions
+            public/sprites/wandering-student
+            public/models/gakuro-monsters
+            public/models/protagonists
+            .agents/skills/pixelcore/assets
+      - run: test "$(git rev-parse HEAD)" = 'b0f745c08cba92e499cba26caa99f88d3acf0885' && test "$(git rev-parse HEAD^{tree})" = 'f2257caf0dbdf635f5a2da5538bb360415f651e6'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm run typecheck
+          node scripts/audit-english-ui.mjs
+          node --test src/mini-games/gakuro-monsters/rules.test.mjs
+          node scripts/test-recent-mini-game.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: |
+          node scripts/gakuro-monsters/verify-baseline-models.mjs --browser
+          pnpm exec vite build
+          node scripts/verify-web-startup-budget.mjs
+      - run: |
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4197 --strictPort &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for n in {1..60}; do if curl -fs http://127.0.0.1:4197/ >/dev/null; then break; fi; sleep .5; done
+          node scripts/test-gakuro-monsters-browser.mjs
