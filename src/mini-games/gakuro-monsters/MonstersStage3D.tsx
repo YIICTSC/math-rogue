@@ -17,6 +17,7 @@ type StageProps = {
   lowPower?: boolean
   className?: string
   english?: boolean
+  coast?: boolean
   forest?: boolean
   water?: boolean
   mine?: boolean
@@ -38,6 +39,7 @@ type StageProps = {
 }
 
 const silhouettes:Record<string,[string,string]> = {
+  crab:['#4160b8',''], pincer:['#b93b48',''], bulwark:['#0670ad',''],
   oak:['#fbc14b','M26 30H82V65H26Z'],
   chalk:['#f0f0f0','M22 13H78V69H22Z'],golem:['#f0f0f0','M30 10H70V35H79V75H21V35H30Z'],
   scale:['#ecaf77','M16 52Q12 24 40 20L78 28L88 63L81 75L82 90L63 88L51 76L31 89L15 87L22 70Z'],
@@ -159,6 +161,33 @@ function variantLabel(id:string|undefined,variant?:boolean,english?:boolean) {
   return ''
 }
 function Badge({id,awakened,variant}:{id:string;awakened?:boolean;variant?:boolean}) {
+  if(id==='crab'||id==='pincer'||id==='bulwark')return <svg aria-hidden viewBox="0 0 108 108" style={{height:'94%',maxWidth:'48%',flex:1}}>
+    <ellipse cx="54" cy="89" rx="41" ry="5" fill="#234447" opacity=".29"/>
+    <g stroke="#19274e" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+      {[0,1].map(i=><g key={i} transform={i?'translate(108 0) scale(-1 1)':undefined}>
+        <path fill="#4d63ae" d="M31 58Q12 63 8 81L25 72L17 87L35 75L30 89L43 78L43 65Z"/>
+        <path fill="none" strokeWidth="8" d="M34 65Q13 69 16 52"/>
+        {(i===0||id!=='pincer')&&<path fill="#ffc675" d="M19 58Q-1 52 9 33L16 45L23 32Q35 45 19 58Z"/>}
+      </g>)}
+      <path fill="#4454a3" d="M26 64Q21 36 54 34Q87 36 82 64Q80 81 54 81Q28 81 26 64Z"/>
+      <path fill="#fff4cd" d="M32 69Q54 62 76 69Q54 88 32 69Z"/>
+      {id==='pincer'&&<g>
+        <path fill="#d4313d" d="M87 58Q65 48 79 27L86 40Q99 30 81 9Q121 32 94 57Z"/>
+        <path fill="none" stroke="#ffbb49" d="M94 49Q106 39 94 24"/>
+      </g>}
+      {id==='bulwark'?<g>
+        <path fill="#149695" d="M14 37Q54-6 94 37L90 44H18Z"/>
+        <path fill="none" stroke="#ffffea" strokeWidth="4" d="M23 35Q28 26 35 32T47 29T59 29T71 32T85 35"/>
+        <path stroke="#ffd35e" d="M20 40H88"/>
+      </g>:<path fill="none" stroke="#fff5dc" strokeWidth="4" d="M39 44Q54 32 69 44"/>}
+      <circle cx="54" cy="45" r="5.9" fill="#46dbff" stroke="#fff4cc"/>
+      {[42,66].map(x=><g key={x}>
+        <ellipse cx={x} cy="56" rx="5.4" ry="7" fill="#20213d" stroke="#fff8d8" strokeWidth="2"/>
+        <circle cx={x-1} cy="54" r="1.8" fill="#fff" stroke="none"/>
+      </g>)}
+      <path d="M49 65Q54 70 59 65" fill="none"/>
+    </g>
+  </svg>
   if(id==='oak')return <svg aria-hidden viewBox="0 0 108 108" style={{height:'92%',maxWidth:'48%',flex:1}}>
     <ellipse cx="54" cy="100" rx="33" ry="4" fill="#102e35" opacity=".37"/>
     <g stroke="#402525" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
@@ -988,15 +1017,16 @@ export default function MonstersStage3D(props:StageProps){
   // or charge halo must never cross the text in a short landscape view.
   const arenaInset='clamp(17px,15%,30px)'
   const stageBox=tournamentView?{...fill,inset:arenaInset+' 0 0',height:'calc(100% - '+arenaInset+')'}:fill
-  const groveView=!tournamentView&&!!props.grove
-  const classroomView=!tournamentView&&!groveView&&!!props.classroom
-  const dragonView=!tournamentView&&!groveView&&!classroomView&&!inspect&&mode!=='evolution'&&(props.dragon??['scale','shell','fang','wyrm'].includes(monsterId))
-  const magicView=!tournamentView&&!groveView&&!classroomView&&!dragonView&&!inspect&&mode!=='evolution'&&(props.stars??['wisp','bloom','veil','eclipse'].includes(monsterId))
-  const snowView=!tournamentView&&!groveView&&!classroomView&&!dragonView&&!magicView&&!inspect&&mode!=='evolution'&&(props.snow??['fluff','drift','floe','berg'].includes(monsterId))
-  const volcanoView=!tournamentView&&!groveView&&!classroomView&&!dragonView&&!magicView&&!snowView&&!inspect&&mode!=='evolution'&&(props.volcano??['spring','geyser','cinder','caldera'].includes(monsterId))
-  const cityView=!tournamentView&&!groveView&&!classroomView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo'].includes(monsterId))
-  const mineView=!tournamentView&&!groveView&&!classroomView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner'].includes(monsterId))
-  const waterView=!tournamentView&&!groveView&&!classroomView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!inspect&&mode!=='evolution'&&(nursery?nursery==='water':props.water??['ripple','chime','reed','crane'].includes(monsterId))
+  const coast=!tournamentView&&!inspect&&!!props.coast
+  const groveView=!tournamentView&&!coast&&!!props.grove
+  const classroomView=!tournamentView&&!groveView&&!coast&&!!props.classroom
+  const dragonView=!tournamentView&&!groveView&&!classroomView&&!coast&&!inspect&&mode!=='evolution'&&(props.dragon??['scale','shell','fang','wyrm'].includes(monsterId))
+  const magicView=!tournamentView&&!groveView&&!classroomView&&!coast&&!dragonView&&!inspect&&mode!=='evolution'&&(props.stars??['wisp','bloom','veil','eclipse'].includes(monsterId))
+  const snowView=!tournamentView&&!groveView&&!classroomView&&!coast&&!dragonView&&!magicView&&!inspect&&mode!=='evolution'&&(props.snow??['fluff','drift','floe','berg'].includes(monsterId))
+  const volcanoView=!tournamentView&&!groveView&&!classroomView&&!coast&&!dragonView&&!magicView&&!snowView&&!inspect&&mode!=='evolution'&&(props.volcano??['spring','geyser','cinder','caldera'].includes(monsterId))
+  const cityView=!tournamentView&&!groveView&&!classroomView&&!coast&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo'].includes(monsterId))
+  const mineView=!tournamentView&&!groveView&&!classroomView&&!coast&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner'].includes(monsterId))
+  const waterView=!tournamentView&&!groveView&&!classroomView&&!coast&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!inspect&&mode!=='evolution'&&(nursery?nursery==='water':props.water??['ripple','chime','reed','crane'].includes(monsterId))
   const initial=action??(mode==='capture'?'capture':mode==='evolution'?'evolve':'idle')
   const current=useRef({motion:initial,card:props.cardName,effect:props.cardEffect,allyId,allyVariant:props.allyVariant,changes:props.actualDeltas})
   const hasAlly=!!allyId
@@ -1043,7 +1073,7 @@ export default function MonstersStage3D(props:StageProps){
     controls.current.zoom=Math.max(.65,Math.min(1.75,controls.current.zoom+delta))
     engine.current?.wake()
   }
-  const forestView=!tournamentView&&!groveView&&!classroomView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!inspect&&mode!=='evolution'&&(nursery?nursery==='forest':props.forest??['glint','lantern','spore','cap'].includes(monsterId))
+  const forestView=!tournamentView&&!groveView&&!classroomView&&!coast&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!inspect&&mode!=='evolution'&&(nursery?nursery==='forest':props.forest??['glint','lantern','spore','cap'].includes(monsterId))
   const bg=groveView?'linear-gradient(#112b48,#528f93 46%,#183d36 57%)':mode==='evolution'?'radial-gradient(ellipse at 50% 74%, #fffbca 0%, #b8f6db 28%, #528dbe 64%, #29356c 100%)':
     inspect?'radial-gradient(ellipse at 49% 66%, #fff8d3 0%, #c3e9d0 50%, #78bcbb 100%)':
     tournamentView?'linear-gradient(#5193c5,#c3fbfa 33%,#73cab3 66%)':
@@ -1057,6 +1087,33 @@ export default function MonstersStage3D(props:StageProps){
     forestView?'radial-gradient(ellipse at 48% 54%, #fff7b8 0%, #cfe2a5 42%, #68b59c 78%)':
     'linear-gradient(#75cbe8, #fff8c3 48%, #a5db74 50%, #deee8f 70%, #83c476)'
   return <div className={className} data-stage={ready?'3d':'2d'} style={{width:'100%',height:'100%',minHeight:0,position:'relative',overflow:'hidden',isolation:'isolate',background:bg,borderRadius:'inherit'}}>
+    {coast&&<svg aria-hidden data-coast viewBox="0 0 500 200" preserveAspectRatio="none" style={{...fill,background:'linear-gradient(#3a86bf,#ffdeb7 42%,#379ea9 43%,#86d9ce 70%)'}}>
+      <path d="M0 31Q14 15 50 25Q73 0 97 27Q128 16 146 36M319 54Q340 34 360 42Q365 16 394 32Q415 2 434 28L500 30V54Z" fill="#ffeecf"/>
+      <circle cx="273" cy="62" r="22" fill="#fff9ba"/>
+      <path fill="#326477" d="M0 16L39 31L54 53L88 58L100 72L140 81H0ZM500 31L488 41L473 45L449 64L420 71L366 86H500Z"/>
+      <path fill="#265766" d="M0 67H44L63 76L97 77L117 95H0ZM500 54L455 68L438 82L399 101H500Z"/>
+      <path fill="#fffbcd" d="M222 88L327 86L253 91ZM247 95L302 94L318 98H262ZM229 102L310 103L272 109Z"/>
+      <path fill="#fff8db" d="M0 128L76 120L131 128Q218 93 282 117L377 103L465 117L500 110V200H0Z"/>
+      <path fill="#e3ac74" d="M0 133L74 124L126 133Q213 99 280 122L374 107L465 121L500 116V200H0Z"/>
+      <path fill="#ffe1ac" d="M0 149L93 137L122 146L212 118L276 130L370 116L500 135V200H0Z"/>
+      <path fill="#42a4a6" stroke="#fffde0" strokeWidth="3" d="M-8 154Q34 139 83 153T196 151Q148 167 70 165Q27 164-8 181ZM503 147Q455 141 414 155Q385 164 312 178Q440 170 503 183Z"/>
+      {/* The playable tide puzzle lives in the map. This is a fixed
+          low-tide setting, with exposed steps and a notched gauge. */}
+      <path fill="#756060" d="M30 129L42 109H108L118 123L156 134H69ZM406 124L419 110H490L506 125Z"/>
+      <path fill="#b48362" d="M38 116L42 109H108L115 116ZM88 122H118L148 130H113Z"/>
+      <path fill="#d17b44" stroke="#784f43" strokeWidth="3" d="M65 110V46H82V110ZM433 114V37H445V114Z"/>
+      <path fill="none" stroke="#fff4d9" strokeWidth="4" d="M434 51H444M434 65H441M434 79H444M434 93H441M434 107H444"/>
+      <g transform="translate(73 51)" stroke="#55374d" strokeWidth="3">
+        <circle r="28" fill="#ffcc73"/>
+        <circle r="22" fill="#fff9c8"/>
+        <path fill="#1fadd1" d="M-21 2Q-17-5-6 2T8 1T21 2Q17 22 0 22Q-17 22-21 2Z"/>
+        <path d="M0 0L12 12M-15-5H-12M0-18V-13M15-5H12" fill="none" strokeLinecap="round"/>
+      </g>
+      {[27,78,185,329,386,458].map((x,i)=><g key={x} transform={'translate('+x+' '+(184-i%3*16)+')'}>
+        <path fill="#d88466" d="M-9 0Q-2-10 8-4L14 1L9 4Z"/>
+        <path fill="#fffbdb" d="M-8 0Q-3-12 6-5L9 1Z"/>
+      </g>)}
+    </svg>}
     {groveView&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
       <path fill="#123840" d="M0 0H93L75 56L100 91L117 0H135L129 61L156 80L176 0H188L171 82H329L312 0H324L344 80L371 61L365 0H383L400 91L425 56L407 0H500V200H0Z"/>
       <circle cx="250" cy="28" r="24" fill="#ace9c2" opacity=".53"/>
@@ -1313,7 +1370,7 @@ export default function MonstersStage3D(props:StageProps){
         </g>)}
       <path fill="#ffffc3" opacity=".19" d="M224 0L99 146L172 119L252 0ZM266 0L195 141L230 117L283 0Z"/>
     </svg>}
-    {!tournamentView&&!groveView&&!classroomView&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!forestView&&!inspect&&mode!=='evolution'&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
+    {!tournamentView&&!groveView&&!classroomView&&!coast&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!waterView&&!forestView&&!inspect&&mode!=='evolution'&&<svg aria-hidden viewBox="0 0 500 200" preserveAspectRatio="none" style={fill}>
       <path fill="#fff9e6" d="M-20 42Q3 42 11 32Q43 0 65 30Q82 23 105 39L160 44H-20ZM343 22Q382 20 394 15Q420 2 430 20Q445 14 467 29H340Z"/>
       <path fill="#85c7bc" d="M0 58L45 62L103 40L141 49L169 70L208 60L258 92L314 68L337 73L420 38L490 59L512 50V113H0Z"/>
       <path fill="#63ae87" d="M0 93Q35 66 114 77T226 93Q303 78 369 75T500 44V112H0Z"/>

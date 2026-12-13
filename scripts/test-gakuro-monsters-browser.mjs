@@ -830,6 +830,54 @@ async function visit(width,height,requestDebug,lite=false) {
     await page.waitForTimeout(650);await snap('ripple-record');
     await click(btn('通常の姿に戻す'));await click(btn('‹ 戻る'));await click(btn('‹ 戻る'));await next('field');
     console.log('PASS two nursery variants → companion follows previous tile → saved and reopened');
+    await click(btn('手帳'));await click(btn('潮時計の干潟'));await next('shore');
+    const beforeCoast=await record();
+    assert.equal(beforeCoast.shore,undefined);
+    await page.locator('img[src*="shore.webp"]').evaluate(i=>i.decode());
+    await click(btn('調査を始める'));
+    const shoreMove=async path=>{
+      for(const step of path)await page.keyboard.press({U:'ArrowUp',D:'ArrowDown',L:'ArrowLeft',R:'ArrowRight',W:'Space'}[step]);
+    };
+    await shoreMove('LLUUWWRUULWW');
+    await click(btn('観察する'));assert.deepEqual((await record()).shore,{pos:0,phase:0,notes:1});
+    await snap('low-tide');
+    const lowTide=await record();
+    await click(btn('‹ 戻る'));await next('journal');await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    assert.deepEqual(await record(),lowTide);await click(btn('手帳'));await click(btn('潮時計の干潟'));await next('shore');
+    await shoreMove('RWRRRW');
+    await click(btn('観察する'));assert.deepEqual((await record()).shore,{pos:4,phase:2,notes:3});
+    await snap('high-tide');
+    await shoreMove('LDDL');
+    assert.equal((await record()).shore.pos,12);
+    for(const [n,id,label] of [[0,'pincer','ツキバサミ'],[1,'bulwark','カサダテガニ']]){
+      if(n===1)await click(btn('6番目と交代し先頭へ'));
+      await click(btn('保護に挑戦'));await next('battle');
+      if(n===1){
+        await snap('crescent');
+        await click(page.locator('.gm-hand button:enabled').filter({hasText:/貝割り|波よけ/}).first());
+      }
+      await battleCards(true);
+      const rescued=await record();
+      assert.equal(rescued.roster.length,beforeCoast.roster.length+n+1);
+      assert.equal(rescued.roster.at(-1).id,'crab');
+      await click(btn('干潟に戻る'));await next('shore');
+      await click(btn('分岐進化'));await click(btn(label));await page.locator('[data-stage="3d"] canvas').first().waitFor();await page.waitForTimeout(600);await snap('evolve-'+id);
+      await click(btn('この姿に進化'));await next('evolved');await page.locator('[data-stage="3d"] canvas').first().waitFor();await page.waitForTimeout(950);
+      await snap(id);
+      assert.equal((await record()).roster.at(-1).id,id);
+      await click(btn('‹ 戻る'));await next('shore');
+    }
+    const tideDone=await record();
+    assert(tideDone.caught.includes('pincer')&&tideDone.caught.includes('bulwark'));
+    assert.equal(tideDone.cup,8);assert.equal(tideDone.coins,beforeCoast.coins);
+    assert.equal(tideDone.squad.length,6);
+    await page.getByText(/潮時計の観察者/).first().waitFor();await page.waitForTimeout(550);await snap('shore-title');
+    await click(btn('‹ 戻る'));await next('journal');
+    await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
+    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    assert.deepEqual(await record(),tideDone);
+    console.log('PASS two tides → two rescues → branching evolution → full party → resume');
     await click(btn('星詠みへ'));
     await btn('古代遺跡').waitFor();
     assert.equal((await record()).region,'stars');

@@ -973,3 +973,77 @@ test('Full party keeps its normal siblings; tower copies retain the actual marki
  game.settle(s,b)
  assert.equal(s.tower.run.floor,1)
 })
+
+test('Tide clock: location, tide and specimen must agree; every cell has a visible way home',()=>{
+ const s=qualified()
+ assert.equal(game.returnCoast(s),false);assert.equal(game.stepCoast(s,'W'),false)
+ assert.equal(game.startCoast(s),undefined)
+ s.cup=8
+ assert.equal(game.returnCoast(s),true)
+ assert.equal(game.studyCoast(s),false)
+ assert.equal(game.stepCoast(s,'U'),false)
+ const open=[s.shore],visited=new Set(),edges=[]
+ const key=q=>q.pos*4+q.phase
+ for(const q of open){
+  if(visited.has(key(q)))continue
+  visited.add(key(q))
+  const exits=[...'UDLRW'].map(k=>game.shoreStep(q,k)).filter(next=>next!==q)
+  assert.ok(exits.length>0)
+  for(const next of exits){
+   assert.equal(next.phase,(q.phase+1)%4)
+   assert.ok(game.coastOpen(next.pos,next.phase))
+   assert.equal(next.notes,q.notes)
+   assert.ok(Math.abs(next.pos%5-q.pos%5)+Math.abs(Math.floor(next.pos/5)-Math.floor(q.pos/5))<=1)
+  }
+  edges.push([key(q),exits.map(key)]);open.push(...exits)
+ }
+ assert.equal(visited.size,73)
+ for(const target of [key(s.shore),0,4*4+2,12*4]){
+  const safe=new Set([target])
+  for(let i=0;i<visited.size;i++)for(const [pos,next] of edges)if(next.some(n=>safe.has(n)))safe.add(pos)
+  assert.equal(safe.size,visited.size)
+ }
+ for(const bad of [{phase:4},{phase:NaN},{pos:17,phase:1},{pos:5},{notes:3},{pos:-1},{pos:25}]){
+  assert.equal(game.valid({...s,shore:{...s.shore,...bad}}),false)
+ }
+})
+test('Both tide branches preserve copies and skills. Challenge results, studies and materials are single-use',()=>{
+ for(const chosen of ['pincer','bulwark']){
+  const second=chosen==='pincer'?'bulwark':'pincer'
+  const s=qualified();s.cup=8
+  assert.ok(game.valid(s));assert.deepEqual(game.migrate(structuredClone(s)),s)
+  const go=path=>{for(const a of path)assert.equal(game.stepCoast(s,a),true)}
+  go('LLUUWWRUULWW');assert.ok(game.studyCoast(s));assert.equal(game.studyCoast(s),false)
+  go('RWRRRW');assert.ok(game.studyCoast(s));go('LDDL')
+  const preserved=structuredClone(s)
+  const first=game.startCoast(s)
+  game.castNet(s,first,0);assert.equal(first.outcome,null);assert.equal(first.energy,3)
+  first.outcome='defeat';game.settle(s,first);assert.deepEqual(s,preserved)
+  const win=b=>{b.outcome='victory';b.foe.hp=0;game.settle(s,b);assert.ok(game.valid(s))}
+  win(first);win(first)
+  const i=game.specimens(s)[0],crab=s.roster[i]
+  assert.equal(s.roster.length,preserved.roster.length+1)
+  game.evolve(crab,s);assert.equal(crab.id,'crab')
+  assert.equal(game.startCoast(s),undefined)
+  assert.ok(game.equip(crab,0,[1,1,2]));assert.equal(game.recommendedBranch(crab),'bulwark')
+  assert.ok(game.equip(crab,0,[0,0,2]));assert.equal(game.recommendedBranch(crab),'pincer')
+  const old={...crab}
+  assert.ok(game.openTower(s,[i],0))
+  assert.ok(game.molt(s,i,chosen));assert.equal(game.molt(s,i,second),false)
+  assert.deepEqual(crab,{...old,id:chosen})
+  assert.ok(game.valid(s));assert.equal(s.tower.run.team[0].id,'crab')
+  assert.equal(game.startCoast(s),undefined)
+  s.squad=[i,0,1];const repeat=game.startCoast(s)
+  assert.ok(game.ally(repeat).hand.includes(4))
+  win(structuredClone(repeat));assert.deepEqual(game.specimens(s),[i])
+  game.playCard(s,repeat,game.ally(repeat).hand.indexOf(4));assert.ok(repeat.shore.played)
+  game.swap(repeat,1)
+  win(repeat);win(first);win(repeat)
+  assert.deepEqual(game.specimens(s),[i,i+1])
+  assert.equal(game.molt(s,i+1,chosen),false);assert.ok(game.molt(s,i+1,second))
+  assert.ok(game.shoreComplete(s));assert.equal(game.startCoast(s),undefined)
+  assert.equal(s.coins,preserved.coins)
+  assert.equal(game.molt(s,i+1,second),false);assert.deepEqual(game.migrate(structuredClone(s)),s)
+  game.returnCoast(s);assert.equal(s.shore.notes,3);assert.ok(game.shoreComplete(s))
+ }
+})

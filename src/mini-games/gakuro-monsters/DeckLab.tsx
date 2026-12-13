@@ -50,6 +50,7 @@ export default function DeckLab({p,study,t,stat,close,apply}:Props){
   change(next);mode(null);focus((active+1)%3)
  }
  function condition(n:number){
+  if(p.id==='crab'&&(n===4||n===5))return n===4?t('はさみに進化','Pincer branch'):t('盾に進化','Shield branch')
   if(n===6)return t('なつき度 ♥2','Bond ♥2')
   if(n===7)return t('学習で1問正解','Solve 1 question')
   if(n===5)return bio.nextForm(p.id)?t('進化で習得','Evolve'):t('必殺技 · 固定','Fixed finisher')

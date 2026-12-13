@@ -128,6 +128,7 @@ class Sculpt {
 
 export type Motion='idle'|'attack'|'hit'|'win'|'capture'|'evolve'|'guard'|'walk'|'special'|'swap'
 export const forms = {
+  crab:['#87e5ff','crab'], pincer:['#ff663c','crab'], bulwark:['#69f1ed','crab'],
   oak:['#ffbf29','oak'],
   chalk: ['#b4fff1','golem'], golem: ['#4dffc3','chalk'],
   scale: ['#eabd59','shell'], shell: ['#ce905b','scale'],
@@ -155,7 +156,118 @@ export function isSpecies(id:string):id is keyof typeof forms {
   return Object.prototype.hasOwnProperty.call(forms,id)
 }
 
+// Tide-clock lineage: a small beach scavenger, a crescent-claw striker,
+// and a mobile breakwater. Their joint anchors also drive the hit effects.
+function shoreCrab(id:'crab'|'pincer'|'bulwark'){
+  const striking=id==='pincer', sheltered=id==='bulwark'
+  const parent=new T.Group(), material=new T.MeshStandardMaterial({vertexColors:true,roughness:.62})
+  function pivot(base:T.Group,x=0,y=0,z=0){
+    const child=new T.Group()
+    base.add(child);child.position.set(x,y,z)
+    return child
+  }
+  const rig=pivot(parent,0,.495),gaze=pivot(rig,0,.18,.396)
+  const shell=new Sculpt(), eyes=new Sculpt(), ivory='#fff8d8', indigo='#293675', sand='#ffb74d'
+  const cyan='#46e6fc', sea='#0670ad'
+  shell.loft('#172959',[[0,-.246,0,0,0],[0,-.195,0,.361,.311],[0,-.11,0,.528,.432],
+    [0,.105,0,.597,.486],[0,.286,0,.453,.397],[0,.383,0,.214,.195],[0,.402,0,0,0]],'#525798',24)
+  shell.oval('#ffd891',[0,-.103,.294],[.387,.129,.168],ivory)
+  shell.oval(ivory,[0,.308,.329],[.121,.126,.071])
+  shell.oval('#136add',[0,.31,.367],[.097,.098,.061],cyan)
+  shell.oval('#fff',[-.029,.342,.421],[.027,.028,.018],ivory,8)
+  // Continue the lunar mark down the curved back of the carapace.
+  shell.wire(ivory,Array.from({length:23},(_,i)=>{
+    const a=i*Math.PI/22,h=Math.sin(a)
+    return [.43*Math.cos(a),.073+.354*h,-.329+.266*h*h]
+  }),.032)
+  shell.blade(ink,[-.086,.012,.479],[0,-.071,.495],[.086,.012,.479],.012,.018)
+  for(const s of sides){
+    shell.blade(indigo,[s*.264,.136,.143],[s*.342,.191,.321],[s*.267,.188,.422],.154,.119,'#445dac')
+    shell.oval(ivory,[s*.271,.176,.394],[.133,.151,.083])
+    eyes.oval(ink,[s*.264,0,.051],[.087,.116,.052])
+    eyes.oval('#3b78bd',[s*.264,-.05,.077],[.068,.052,.024],ink)
+    eyes.oval('#fcfffe',[s*.264-.029,.039,.096],[.031,.032,.011])
+    shell.oval('#f78a8c',[s*.355,.026,.399],[.062,.025,.019])
+    shell.blade(indigo,[s*.385,.032,-.018],[s*.573,.141,-.107],[s*.659,.247,-.11],.103,.09,cyan)
+    for(let i=0;i<3;i++)shell.oval(ivory,[s*(.295-.086*i),.151-.037*i,-.397-.033*i],[.033,.031,.028],ivory,7)
+  }
+  shell.finish(rig,material);eyes.finish(gaze,material)
+  // The six walking legs move in opposite tripods. Only two rigid batches.
+  const legs=sides.map(s=>{
+    const base=pivot(parent,0,.411,0),step=new Sculpt()
+    for(const j of [-1,0,1]){
+      const sign=j?s:-s, x=sign*(j?.71:.793), z=j*.35
+      step.blade(indigo,[sign*.271,-.036,j*.175],[x,.273,z],[x,-.052,z],.083,.086,'#5a69b1')
+      step.oval('#3657a0',[x,.031,z],[.081,.089,.085],cyan,8)
+      step.blade('#263a77',[x,.095,z],[x*1.21,-.167,z*1.33],[x*1.095,-.407,z*1.416],.066,.079,sand)
+    }
+    step.finish(base,material)
+    return base
+  })
+  const claws=sides.map(s=>{
+    const hand=pivot(rig,s*.461,-.042,.178), arm=new Sculpt()
+    arm.blade(indigo,[0,0,0],[s*.32,-.091,.172],[s*.254,.171,.392],.105,.091,sea)
+    if(striking&&s===1){
+      arm.oval('#b21532',[.294,.192,.358],[.22,.186,.169],'#ef493c')
+      // Strong asymmetry and a long hooked outer jaw are visible in profile.
+      arm.blade('#941c36',[.207,.13,.371],[.968,.432,.37],[.285,1.007,.407],.193,.142,'#ff5c3a')
+      arm.blade('#e73935',[.293,.105,.402],[.019,.438,.346],[.183,.734,.41],.128,.121,'#ffc153')
+      arm.blade('#ff9943',[.389,.196,.47],[.766,.461,.538],[.367,.918,.445],.036,.034,ivory)
+      arm.oval(ivory,[.287,.215,.514],[.066,.065,.031],sand,9)
+    }else{
+      arm.oval('#d96942',[s*.282,.121,.353],[.182,.152,.146],sand)
+      arm.blade(sand,[s*.289,.117,.357],[s*.555,.27,.42],[s*.262,.444,.455],.093,.101,ivory)
+      arm.blade('#e98b47',[s*.293,.064,.347],[s*.096,.191,.404],[s*.165,.386,.445],.077,.089,ivory)
+    }
+    arm.finish(hand,material);return hand
+  })
+  const plate=pivot(rig,0,.287,-.099)
+  if(sheltered){
+    const cap=new Sculpt()
+    cap.loft('#073862',[[0,-.051,0,0,0],[0,-.017,0,.676,.641],[0,.011,0,.854,.785],
+      [0,.089,0,.855,.797],[0,.246,0,.596,.578],[0,.351,0,.283,.258],[0,.362,0,0,0]],'#1fc7bc',32,2)
+    cap.oval('#107894',[0,.349,0],[.196,.109,.193],cyan)
+    for(const k of [0,1]){
+      cap.wire(k?ivory:'#ffd45b',Array.from({length:65},(_,j)=>{
+        const a=j*Math.PI/32,y=k?.157+.046*Math.cos(a*8):.053
+        return [(.867-1.52*Math.max(0,y-.09))*Math.sin(a),y,(.803-1.33*Math.max(0,y-.09))*Math.cos(a)]
+      }),k?.028:.027)
+    }
+    cap.finish(plate,material)
+  }
+  const size=new T.Box3().setFromObject(parent,true).getSize(new T.Vector3())
+  const source=striking?pivot(claws[1],.381,.638,.452):sheltered?pivot(plate,0,.256,.641):pivot(claws[1],.289,.236,.442)
+  function pose(t:number,motion:Motion,p:number){
+    const ease=Math.sin(p*Math.PI)
+    const jab=motion==='attack'||motion==='special'?ease:0
+    const cover=motion==='guard'?ease:0
+    const hurt=motion==='hit'?ease:0
+    const breathe=Math.sin(t*3.5),pace=motion==='walk'?1:jab
+    rig.position.y=.495+.023*breathe+.066*jab-.051*cover+(motion==='win'?.147*ease:0)
+    rig.rotation.x=.115*jab-.113*hurt
+    rig.rotation.z=.026*breathe-.096*hurt
+    gaze.scale.y=1-.915*Math.max(hurt,Math.max(0,1-Math.abs((t%3.8)-1.3)*14))
+    plate.position.z=-.099+.344*cover
+    plate.position.y=.313+.121*cover
+    plate.rotation.x=-.245+.833*cover
+    legs.forEach((g,i)=>{
+      g.rotation.y=(i?1:-1)*.197*pace*Math.cos(8*t)
+      g.position.y=.411+.081*pace*Math.max(0,(i?1:-1)*Math.sin(8*t))
+    })
+    claws.forEach((g,i)=>{
+      const s=i?1:-1
+      g.rotation.z=s*(.119*Math.sin(t*3+i)+(sheltered?-.53:.56)*cover+.23*jab)
+      g.rotation.y=-s*(i&&striking?1.274:.79)*jab
+      g.position.z=.178+.211*jab
+    })
+    material.emissive.set('#ff6845').multiplyScalar(.415*hurt)
+  }
+  return {parent,pose,size,spinWidth:striking?2.83:2.33,awaken:(_v:boolean)=>{},coilBody:true,mature:id!=='crab',
+    source,target:rig,color:forms[id][0]}
+}
+
 export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
+  if(id==='crab'||id==='pincer'||id==='bulwark')return shoreCrab(id)
   if(id==='oak'||id==='chalk'||id==='golem')return chalkActor(id,request?.()??(()=>{}),fail)
   const fire = id==='ember'||id==='blaze', forest=id==='leaf'||id==='grove'
   const water = id==='aqua'||id==='tide', flying=id==='wing'

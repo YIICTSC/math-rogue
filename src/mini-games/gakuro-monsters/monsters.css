@@ -489,3 +489,40 @@
  .gm-game .gm-battle:has(.gm-actions>button:nth-child(6)) .gm-view{flex-basis:64px}
  .gm-game .gm-battle .gm-actions:has(>button:nth-child(6)){padding-bottom:2px}
 }
+
+.gm-coast{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:14px}
+.gm-coast-board{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:5px;aspect-ratio:1;width:100%;border-radius:16px;background:#143952}
+.gm-coast-board>div{position:relative;display:grid;place-items:center;font-weight:900;border-radius:15%;font-size:clamp(14px,3vw,22px)}
+.gm-coast-board .sand{background:linear-gradient(#fff0ba,#e6bd6f);color:#26365e;box-shadow:inset 0 -4px #b98054}
+.gm-coast-board .wave{background:repeating-linear-gradient(-22deg,#65cfde 0 7px,#82dfe9 7px 10px);color:#175366}
+.gm-coast-board .rock{background:#506c80;color:#a2c8ce;box-shadow:inset 0 -5px #3a526a}
+.gm-coast-board [data-here=true]{outline:3px solid #fff;outline-offset:-4px;background:#ffbf51;color:#0f493b}
+.gm-coast-board b{display:grid;place-items:center;width:55%;aspect-ratio:1;background:#086658;color:#fff;border-radius:50%;font-size:1.2em;line-height:1}
+.gm-coast-board small{position:absolute;top:0;right:0;display:grid;place-items:center;width:1.25em;height:1.25em;color:#fff;background:#872a39;border-radius:50%;font-size:14px}
+.gm-coast-log{display:flex;flex-direction:column;gap:1px;color:#ffeda1}
+.gm-coast-keys{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:5px}
+.gm-game .gm-coast button{padding:4px;min-height:44px}
+.gm-game .gm-coast-keys button{padding:0;font-weight:900}
+.gm-game .gm-coast-keys button:disabled{opacity:.48;text-decoration:line-through}
+@media(max-width:680px) and (orientation:portrait){
+ .gm-coast{grid-template-columns:1fr;gap:8px}
+ .gm-coast-board{width:min(100%,47dvh);justify-self:center}
+}
+@media(max-height:650px){
+ .gm-game[data-gakuro-monsters=shore] .gm-page{padding:5px;gap:5px}
+ .gm-game[data-gakuro-monsters=shore] .gm-note{font-size:13px;gap:6px}
+ .gm-game[data-gakuro-monsters=shore] .gm-view{height:clamp(115px,30dvh,210px)}
+ .gm-coast{gap:7px}
+ .gm-game .gm-coast .gm-note{font-size:12px;gap:5px}
+ .gm-coast-board{width:min(100%,43dvh);justify-self:center}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .gm-coast{grid-template-columns:minmax(180px,.9fr) minmax(253px,1.1fr)}
+ .gm-coast-board{width:min(100%,74dvh)}
+ .gm-game[data-gakuro-monsters=shore] .gm-body{display:grid;grid-template-columns:.82fr 1.18fr;align-items:center;gap:8px}
+ .gm-game[data-gakuro-monsters=shore] .gm-body .gm-view{height:60dvh}
+ .gm-game[data-gakuro-monsters=shore] .gm-body button{font-size:12px;padding:3px}
+ .gm-game[data-gakuro-monsters=shore] .gm-body .gm-note{gap:4px;font-size:12px}
+}
+.gm-game .gm-coast-keys button:not(:nth-child(3)){font-size:22px;line-height:1}
+.gm-game[data-gakuro-monsters=shore] .gm-signs button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #153b39,0 3px 0 #99875a}
