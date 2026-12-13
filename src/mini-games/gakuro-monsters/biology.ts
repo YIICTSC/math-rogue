@@ -10,6 +10,10 @@ export const species = {
   grove: ['モリツノ','草','巨木のような角に、小さな鳥たちが巣をつくる。','森を育む長期戦','',50],
   tide: ['シオナギ','水','満潮に歌う。大きな波さえ鎮める低い声。','潮をためて反撃','',47],
   wing: ['アヤバネ','虫','翅の鮮やかな眼状紋で天敵を驚かす。','毒と一撃離脱','',39],
+  glint: ['コモレッコ','光','木の根もとで光って仲間の返事を待つ。強い光に弱い。','弱体を光の力に','lantern',31],
+  lantern: ['トウロウガ','光','金の灯りを翅で包み、迷った仲間を森の奥へ導く。','弱体と光の連鎖','',45],
+  spore: ['キノコモリ','菌','落ち葉を横歩きで進み、振動を感じると赤い傘の下に隠れる。','胞子を育てて吸収','cap',37],
+  cap: ['タケトリデ','菌','木の皮のよろいで仲間を守る。大きな傘は雨の日の休み場。','毒を育てる重装甲','',54],
 } as const
 export type Id=keyof typeof species
 export const ids=Object.keys(species) as Id[]
@@ -23,7 +27,7 @@ export const life=(p:Friend)=>species[p.id][5]+2*(level(p)-1)+(p.nature===2?3:0)
 export const nature=['勇敢','慎重','元気']
 export const canEvolve=(p:Friend)=>!!nextForm(p.id)&&level(p)>=3&&p.bond>=2
 
-type Move=Pick<Card,'name'|'cost'|'damage'|'block'|'draw'|'poison'|'weak'|'heal'|'damageBasedOnBlock'|'damagePerCardPlayed'|'damagePerAttackPlayed'|'exhaust'|'description'|'type'>
+type Move={flash?:boolean;absorb?:boolean}&Pick<Card,'name'|'cost'|'damage'|'block'|'draw'|'poison'|'weak'|'heal'|'damageBasedOnBlock'|'damagePerCardPlayed'|'damagePerAttackPlayed'|'exhaust'|'description'|'type'>
 function move(name:string,cost:number,damage:number,block=0,extra:Partial<Move>={},description=''):Move{
  return {name,cost,damage,block,type:damage?CardType.ATTACK:CardType.SKILL,...extra,description}
 }
@@ -32,33 +36,54 @@ const families={
  leaf:[move('若葉斬り',1,6),move('葉の傘',1,0,7,{heal:2}),move('新芽',0,1,2,{draw:1}),move('つる伸ばし',1,4,0,{damagePerCardPlayed:3},'使用ごと+3'),move('光合成',2,9,4,{heal:6}),move('樹冠の角',2,15,6,{heal:4,exhaust:true})],
  aqua:[move('水流',1,6,2),move('泡の鎧',1,0,8),move('潜水',0,0,3,{draw:1}),move('波返し',1,3,0,{damageBasedOnBlock:true},'守りを加算'),move('湧き水',2,7,6,{heal:6}),move('大潮',2,12,5,{damageBasedOnBlock:true,exhaust:true},'守りを加算')],
  silk:[move('毒針',1,3,0,{poison:4}),move('糸の壁',1,0,6,{weak:1}),move('しびれ糸',0,1,0,{weak:1,draw:1}),move('森の奇襲',1,7),move('まゆの罠',2,6,3,{poison:6}),move('虹色の風',2,11,6,{poison:5,exhaust:true})],
+ glint:[move('点滅',1,4,0,{weak:1}),move('木陰の灯',1,0,6,{draw:1}),move('ひとすじの光',0,2,0,{flash:true},'弱体に+4'),move('明滅の輪',1,5,0,{flash:true},'弱体に+4'),move('こだまの灯',2,9,2,{weak:2,draw:1}),move('星明かり',2,14,4,{flash:true,exhaust:true},'弱体に+4')],
+ spore:[move('胞子まき',1,2,1,{poison:3}),move('根の盾',1,0,8,{poison:1}),move('落ち葉の罠',0,1,0,{poison:1}),move('菌糸の爪',1,7,0,{absorb:true},'毒の数だけ回復'),move('森の循環',2,11,3,{absorb:true},'毒の数だけ回復'),move('大樹の傘',2,10,10,{absorb:true,exhaust:true},'毒の数だけ回復')],
 }
-const line={ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk'} as const
+const line={ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore'} as const
 export const moves=(p:Friend)=>families[line[p.id]].slice(0,!nextForm(p.id)?6:level(p)>=2?5:4)
 export const deck=(p:Friend)=>[0,1,0,2,3,0,1,p.pick,...(level(p)>=2?[4]:[]),...(!nextForm(p.id)?[5]:[])]
 export type School='rival'|'member'|'captain'
 export type Outcome='victory'|'caught'|'defeat'|'escape'
+export const wildlife=['silk','leaf','aqua','ember','glint','spore'] as const
+export type Wild=typeof wildlife[number]
+export type Region='school'|'forest'
 export type Save={
- version:1; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:2; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
- return {version:1,x:4,y:5,roster:[friend(id)],squad:[0],seen:[id],coins:30,potions:3,net:1,study:0,wins:[],herbs:false}
+ return {version:2,region:'school',observed:[],alert:[],dew:false,caught:[id],x:4,y:5,roster:[friend(id)],squad:[0],seen:[id],coins:30,potions:3,net:1,study:0,wins:[],herbs:false}
 }
 export const storageKey='learning_rogue.gakuro-monsters.v1'
 export function valid(s:Save):boolean{
  const n=(x:number,limit=1e8)=>Number.isSafeInteger(x)&&x>=0&&x<=limit
- return s?.version===1&&n(s.x,14)&&n(s.y,9)&&[s.net,s.coins,s.potions,s.study].every(x=>n(x))&&s.net>=1&&s.net<=3&&
+ const subset=<T,>(list:T[],pool:readonly T[])=>Array.isArray(list)&&new Set(list).size===list.length&&list.every(item=>pool.includes(item))
+ return s?.version===2&&n(s.x,14)&&n(s.y,9)&&[s.net,s.coins,s.potions,s.study].every(x=>n(x))&&s.net>=1&&s.net<=3&&
  Array.isArray(s.roster)&&s.roster.every(p=>p&&ids.includes(p.id)&&n(p.xp)&&n(p.bond)&&n(p.nature,2)&&n(p.pick,Math.min(4,moves(p).length-1)))&&
  Array.isArray(s.squad)&&s.squad.length>0&&s.squad.length<=6&&new Set(s.squad).size===s.squad.length&&s.squad.every(i=>n(i,s.roster.length-1))&&
- Array.isArray(s.seen)&&s.seen.every(id=>ids.includes(id))&&Array.isArray(s.wins)&&s.wins.every(w=>['member','captain','rival'].includes(w))&&typeof s.herbs==='boolean'
+ subset(s.seen,ids)&&subset(s.caught,s.seen)&&s.roster.every(p=>s.caught.includes(p.id))&&
+ subset(s.wins,['member','captain','rival'])&&typeof s.herbs==='boolean'&&
+ subset(s.observed,wildlife)&&subset(s.alert,wildlife)&&[...s.observed,...s.alert].every(id=>s.seen.includes(id))&&
+ typeof s.dew==='boolean'&&(!s.dew||surveyComplete(s))&&(s.region==='school'||s.region==='forest'&&forestOpen(s))
+}
+// Retain the original storage slot for launcher deletion. Never rewrite on read.
+export function migrate(input:unknown):Save{
+ if(!input||typeof input!=='object'||!('version' in input))throw new Error('Invalid journal')
+ if(input.version===1){
+  const legacy=input as Omit<Save,'version'|'region'|'caught'|'observed'|'alert'|'dew'>&{version:1}
+  if(!Array.isArray(legacy.roster)||!Array.isArray(legacy.seen))throw new Error('Invalid team')
+  // V1 had neither trades nor releases. A current evolved form proves prior
+  // ownership of the base form. A rival sighting never proves ownership.
+  const caught=Array.from(new Set(legacy.roster.flatMap(p=>[...ids.filter(i=>nextForm(i)===p.id),p.id])))
+  const converted:Save={...legacy,version:2,region:'school',caught,seen:Array.from(new Set([...legacy.seen,...caught])),observed:[],alert:[],dew:false}
+  if(valid(converted))return converted
+ }else if(input.version===2&&valid(input as Save))return input as Save
+ throw new Error('Invalid journal')
 }
 export function read(): Save|null{
  const raw=localStorage.getItem(storageKey)
  if(!raw)return null
- const save=JSON.parse(raw)
- if(!valid(save))throw new Error('この記録の形式は読み込めません')
- return save
+ return migrate(JSON.parse(raw))
 }
 export function write(s:Save){
  if(!valid(s))throw new Error('記録の形式が違います')
@@ -67,13 +92,44 @@ export function write(s:Save){
 export function record(s:Save,id:Id){
  if(!s.seen.includes(id))s.seen.push(id)
 }
+function own(s:Save,id:Id){
+ record(s,id);if(!s.caught.includes(id))s.caught.push(id)
+}
+export function observe(s:Save,id:Wild,gentle:boolean){
+ record(s,id)
+ if(!gentle){
+  if(!s.alert.includes(id))s.alert.push(id)
+  return
+ }
+ s.alert=s.alert.filter(k=>k!==id)
+ if(!s.observed.includes(id))s.observed.push(id)
+}
+export const surveyComplete=(s:Save)=>s.observed.includes('silk')&&s.observed.includes('leaf')
+export function reportDew(s:Save,answer:string){
+ if(s.dew||!surveyComplete(s)||s.region!=='school'||Math.hypot(s.x-2,s.y-2)>1.5||answer!=='dew')return false
+ s.dew=true;s.coins+=25
+ return true
+}
+export const forestOpen=(s:Save)=>s.dew&&s.wins.includes('captain')
+export function travel(s:Save,where:Region){
+ if(s.region===where||where==='forest'&&!forestOpen(s))return
+ s.region=where;s.x=where==='forest'?2:4;s.y=5
+}
+function bonus(s:Save,id:Id){
+ return (s.dew?10:0)+(s.observed.some(k=>k===id)?12:0)-(s.alert.some(k=>k===id)?24:0)
+}
+export function fieldRate(s:Save,id:Wild){
+ if(id==='silk'&&!s.caught.includes(id)&&!s.alert.includes(id))return 100
+ const base={silk:43,leaf:30,aqua:23,ember:20,glint:19,spore:16}
+ return Math.max(5,Math.min(95,base[id]+s.net*10+Math.min(15,s.study)+bonus(s,id)))
+}
 export function learn(s:Save){
  s.study++;s.coins+=5
  s.roster[s.squad[0]].xp+=3
 }
 export function evolve(p:Friend,s:Save){
  const next=nextForm(p.id)
- if(next&&canEvolve(p)){p.id=next;record(s,next)}
+ if(next&&canEvolve(p)){p.id=next;own(s,next)}
 }
 function shuffled<T>(items:T[]){
  const arr=items.slice()
@@ -98,7 +154,7 @@ export function encounter(s:Save,id:Id,school?:School){
  const challenger={...friend(id),xp:school==='captain'?20:school?10:0}
  const foesHP=school==='captain'?55:school?34:species[id][5]-6
  return {id,school,foe:side(challenger,foesHP),allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
- turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit',serial:0,
+ cardName:'',turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
 export type Battle=ReturnType<typeof encounter>
@@ -106,28 +162,30 @@ export const cost=(m:Move,b:Battle)=>getCardPlayCost(m,b.energy)
 export const ally=(b:Battle)=>b.allies[b.active]
 export const intent=(b:Battle)=>b.foe.cards[b.foe.hand[0]]
 export function captureRate(s:Save,b:Battle){
- return b.school?0:Math.min(100,Math.floor(22+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5))
+ return b.school?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
 export function swap(b:Battle,index:number){
  if(!b.outcome&&b.energy>=1&&!b.swapped&&index!==b.active&&b.allies[index]?.hp>0){
   b.active=index;b.swapped=true;b.energy--;b.log='仲間交代。手札はそれぞれの仲間に残ります。'
  }
 }
-const power:Record<string,string>={水:'炎',炎:'草',草:'水',虫:'草'}
+const power:Record<string,string>={水:'炎',炎:'草',草:'水',虫:'草',光:'虫',菌:'水'}
 function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  const m=source.cards[source.hand[index]],player=source!==b.foe,p=s.roster[s.squad[b.active]]
  const type=species[p.id][1],other=species[b.id][1]
  const strong=player?power[type]===other:power[other]===type
  const base=getCardDamage(m,{block:source.guard,cardsPlayedThisTurn:player?b.played:0,attacksPlayedThisTurn:player?b.attacks:0})
  const strength=player?Math.floor(level(p)/2)+Number(p.nature===0):b.school?3:1
- const damage=base?Math.ceil((base+strength)*(strong?1.25:1)*(source.weak ? .65 : 1)):0
+ const flash=m.flash&&target.weak>0?4:0
+ const absorb=m.absorb?target.venom:0
+ const damage=base?Math.ceil((base+strength+flash)*(strong?1.25:1)*(source.weak ? .65 : 1)):0
  target.hp=Math.max(0,target.hp-Math.max(0,damage-target.guard));target.guard=Math.max(0,target.guard-damage)
  target.venom+=m.poison||0;target.weak+=m.weak||0
- source.hp=Math.min(source.max,source.hp+(m.heal||0));source.guard+=(m.block||0)+(player&&m.block&&p.nature===1?1:0)
+ source.hp=Math.min(source.max,source.hp+absorb+(m.heal||0));source.guard+=(m.block||0)+(player&&m.block&&p.nature===1?1:0)
  const [played]=source.hand.splice(index,1)
  if(!m.exhaust)source.discard.push(played)
  draw(source,m.draw||0)
- b.serial++;b.action=player?(damage?'attack':'guard'):'hit'
+ b.cardName=m.name;b.serial++;b.action=player?(damage?'attack':'guard'):'hit'
  b.log=(player?'':name(b.id)+'の')+m.name+(strong&&damage?'！ 相性抜群':'！')
 }
 function check(b:Battle){
@@ -170,6 +228,7 @@ export function settle(s:Save,b:Battle){
  const lead=s.roster[s.squad[b.active]]
  record(s,b.id)
  if(b.outcome==='caught'){
+  own(s,b.id);s.alert=s.alert.filter(id=>id!==b.id)
   if(s.squad.length<6)s.squad.push(s.roster.length)
   s.roster.push(friend(b.id))
  }
