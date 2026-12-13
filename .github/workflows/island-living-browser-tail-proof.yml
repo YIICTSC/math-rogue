@@ -1,0 +1,89 @@
+name: Island living browser tail proof
+on:
+  push:
+    branches: ['codex/island-living-browser-tail-proof']
+    paths: ['.github/workflows/island-living-browser-tail-proof.yml']
+permissions:
+  contents: read
+jobs:
+  browser-tail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify repeated facility transitions retire old WebGL contexts
+        run: |
+          ISLAND_ROOM_DETECT_CASE=touch QA_OUTPUT="$RUNNER_TEMP/island-room-lifecycle/touch" node scripts/test-gakuro-island-room-lifecycle-browser.mjs
+          ISLAND_ROOM_DETECT_CASE=mouse QA_OUTPUT="$RUNNER_TEMP/island-room-lifecycle/mouse" node scripts/test-gakuro-island-room-lifecycle-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-room-lifecycle-proof
+          path: ${{ runner.temp }}/island-room-lifecycle/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Verify shared winter, villa and lodge progression
+        run: node scripts/test-gakuro-island-p5-combined-browser.mjs
+      - name: Verify indoor study desk
+        run: node scripts/test-gakuro-island-study-desk-browser.mjs
+      - name: Verify the five-subject learning board
+        run: node scripts/test-gakuro-island-learning-board-browser.mjs
+        env:
+          ISLAND_BOARD_CASE: en
+      - name: Verify produce shipping and receipts
+        run: node scripts/test-gakuro-island-produce-shipping-browser.mjs
+        env:
+          ISLAND_SHIPPING_CASE: ja
+      - name: Verify explicit flag posting and removal
+        run: node scripts/test-gakuro-island-design-flag-browser.mjs
+        env:
+          ISLAND_FLAG_CASE: hi
+      - name: Verify live lodge visitor and nearby conversation
+        run: node scripts/test-gakuro-island-lodge-greeting-browser.mjs
+      - name: Verify playable villa garden and non-WebGL fallback
+        run: node scripts/test-gakuro-island-villa-garden-browser.mjs
+        env:
+          VILLA_NO_WEBGL: '1'
+
+      - name: Verify the walkable lodge lobby and original saved stay
+        run: |
+          LODGE_SEASON_PROOF=1 LODGE_LOBBY_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-lodge-lobby/ja" node scripts/test-gakuro-island-lodge-lobby-browser.mjs
+          LODGE_SEASON_PROOF=1 LODGE_LOBBY_CASE=en CIVIC_FALLBACK=1 QA_OUTPUT="$RUNNER_TEMP/island-lodge-lobby/en" node scripts/test-gakuro-island-lodge-lobby-browser.mjs
+          LODGE_SEASON_PROOF=1 LODGE_LOBBY_CASE=hi CIVIC_FALLBACK=1 QA_OUTPUT="$RUNNER_TEMP/island-lodge-lobby/hi" node scripts/test-gakuro-island-lodge-lobby-browser.mjs
+        env:
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-lodge-lobby-proof
+          path: ${{ runner.temp }}/island-lodge-lobby/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Verify the seasonal market board and original shipping counter
+        run: |
+          MARKET_BOARD_CASE=ja QA_OUTPUT="$RUNNER_TEMP/island-market-board/ja" node scripts/test-gakuro-island-market-harvest-browser.mjs
+          MARKET_BOARD_CASE=en CIVIC_FALLBACK=1 QA_OUTPUT="$RUNNER_TEMP/island-market-board/en" node scripts/test-gakuro-island-market-harvest-browser.mjs
+          MARKET_BOARD_CASE=hi CIVIC_FALLBACK=1 QA_OUTPUT="$RUNNER_TEMP/island-market-board/hi" node scripts/test-gakuro-island-market-harvest-browser.mjs
+        env:
+          ISLAND_HERO_ASSETS: ${{ github.workspace }}/public/models/protagonists
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-market-board-proof
+          path: ${{ runner.temp }}/island-market-board/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
