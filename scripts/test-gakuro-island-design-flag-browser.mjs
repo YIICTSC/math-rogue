@@ -95,6 +95,14 @@ try{
    return {...x,clockMinutes:null};
   },key);
   await enter();
+  // Opening the ordinary notebook is trusted field input and records day 1.
+  // Let that independent save finish before asserting the editor never
+  // changes any of the normal saved fields.
+  await hit(page.getByRole('button',{name:/アイランドノート|Island notebook/}).first());
+  await page.waitForFunction(k=>{
+   const entry=JSON.parse(localStorage.getItem(k))?.state?.residentProgression;
+   return entry?.playedDays===1&&entry.lastPlayedDay===1;
+  },key,{timeout:12000});
   const original=await snapshot();
   assert.equal(await flag.count(),0);
   await open();
