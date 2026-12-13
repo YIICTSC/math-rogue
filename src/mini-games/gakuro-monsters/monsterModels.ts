@@ -129,6 +129,7 @@ class Sculpt {
 export type Motion='idle'|'attack'|'hit'|'win'|'capture'|'evolve'|'guard'|'walk'|'special'|'swap'
 export const forms = {
   crab:['#87e5ff','crab'], pincer:['#ff663c','crab'], bulwark:['#69f1ed','crab'],
+  schoolwyrm:['#81d7ff','schoolwyrm'],
   oak:['#ffbf29','oak'],
   chalk: ['#b4fff1','golem'], golem: ['#4dffc3','chalk'],
   scale: ['#eabd59','shell'], shell: ['#ce905b','scale'],
@@ -268,7 +269,7 @@ function shoreCrab(id:'crab'|'pincer'|'bulwark'){
 
 export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
   if(id==='crab'||id==='pincer'||id==='bulwark')return shoreCrab(id)
-  if(id==='oak'||id==='chalk'||id==='golem')return chalkActor(id,request?.()??(()=>{}),fail)
+  if(id==='schoolwyrm'||id==='oak'||id==='chalk'||id==='golem')return chalkActor(id,request?.()??(()=>{}),fail)
   const fire = id==='ember'||id==='blaze', forest=id==='leaf'||id==='grove'
   const water = id==='aqua'||id==='tide', flying=id==='wing'
   const glow=id==='glint'||id==='lantern',fungus=id==='spore'||id==='cap'

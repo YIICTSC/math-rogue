@@ -50,6 +50,7 @@ export const species = {
   crab:['ナミコガニ','水','満ち引きに合わせて砂と岩の間を歩く。背中に白い月が浮かぶ。','干潟で潮石を使うと２つの道へ','',48],
   pincer:['ツキバサミ','水','引き潮で現れる貝を、三日月形の大きなはさみで割る。','弱体と連続攻撃','',62],
   bulwark:['カサダテガニ','岩','波に向けてかさのような甲羅を立て、小さな仲間を守る。','反撃と防御からの一撃','',69],
+  schoolwyrm:['校舎の古龍','岩','開校以来、地下に眠っていたドラゴン。背びれは赤い屋根、うろこは光る五つの窓に似ている。','強振の前に防御４を用意すると揺れが弱まる','',57],
 } as const
 export type Id=keyof typeof species
 export const ids=Object.keys(species) as Id[]
@@ -64,7 +65,7 @@ export const nature=['勇敢','慎重','元気']
 export const canEvolve=(p:Friend)=>!!nextForm(p.id)&&level(p)>=3&&p.bond>=2
 
 type Effect='burst'|'heal'|'absorb'|'guard'|'normal'
-export type Move={seed?:number;sprout?:number;shelter?:number;mana?:number;element?:Element;breath?:boolean;summon?:boolean;mirage?:boolean;freeze?:boolean;burn?:number;recoil?:number;charge?:number;discharge?:boolean;generate?:boolean;chain?:boolean;cleanse?:boolean;counter?:number;flash?:boolean;absorb?:boolean}&Pick<Card,'name'|'cost'|'damage'|'block'|'draw'|'poison'|'weak'|'heal'|'damageBasedOnBlock'|'damagePerCardPlayed'|'damagePerAttackPlayed'|'exhaust'|'description'|'type'>
+export type Move={quake?:boolean;seed?:number;sprout?:number;shelter?:number;mana?:number;element?:Element;breath?:boolean;summon?:boolean;mirage?:boolean;freeze?:boolean;burn?:number;recoil?:number;charge?:number;discharge?:boolean;generate?:boolean;chain?:boolean;cleanse?:boolean;counter?:number;flash?:boolean;absorb?:boolean}&Pick<Card,'name'|'cost'|'damage'|'block'|'draw'|'poison'|'weak'|'heal'|'damageBasedOnBlock'|'damagePerCardPlayed'|'damagePerAttackPlayed'|'exhaust'|'description'|'type'>
 function move(name:string,cost:number,damage:number,block=0,extra:Partial<Move>={},description=''):Move{
  return {name,cost,damage,block,type:damage?CardType.ATTACK:CardType.SKILL,...extra,description}
 }
@@ -94,13 +95,14 @@ const families={
  wisp:[move('芽の先',1,6),move('花のしずく',1,0,5,{heal:2}),move('花の精霊',1,0,4,{summon:true}),move('星あかり',1,6,2),move('光の花粉',1,0,3,{mirage:true}),move('花ひらく夜',2,15,0,{heal:6,exhaust:true})],
  veil:[move('羽打ち',1,6),move('幻影生成',1,0,3,{mirage:true}),move('星よび',1,0,4,{summon:true}),move('幻惑',1,5,0,{weak:1}),move('月の影',2,10,0,{mirage:true}),move('幻想領域',2,16,0,{mirage:true,exhaust:true})],
  scale:[move('石の足音',1,6),move('甲羅のかべ',1,0,8),move('地層の水',1,4,4,{element:'水'}),move('化石の渦',1,5,0,{weak:1}),move('岩のなだれ',2,10,5),move('うず潮の池',2,14,6,{element:'水',exhaust:true})],
+ schoolwyrm:[move('しっぽ打ち',1,6),move('瓦のよろい',1,0,7),move('校内放送',0,0,2,{draw:1}),move('窓あかり',1,5,0,{element:'光',weak:1},'光・弱体１'),move('チャイム',2,8,5,{cleanse:true},'状態異常を浄化'),move('校舎の強振',2,19,0,{quake:true,exhaust:true},'相手の防御４以上で威力が６に下がる')],
  // Based on the main game's OAK_SEED and GREAT_OAK, but uses seeds
  // instead of the garden. The guardian is original to this investigation.
  oak:[move('種まき',1,4,0,{seed:1},'種＋1'),move('カシの種',1,0,3,{seed:2},'種＋2'),move('葉のしずく',0,0,0,{draw:1,seed:1},'種＋1'),move('樹冠の光',1,4,0,{sprout:3},'種×3を加算'),move('根の道',2,7,2,{shelter:3},'種×3を防御に'),move('大樹のカシ',2,0,5,{shelter:10,exhaust:true},'種×10を防御に')],
  chalk:[move('白い線',1,5,2),move('粉の壁',1,0,6,{counter:3},'次の攻撃に反撃3'),move('下書き',0,0,2,{draw:1}),move('星の落書き',1,0,3,{summon:true}),move('一筆書き',2,7,3,{damageBasedOnBlock:true},'守りを加算'),move('石灰の城',2,12,9,{counter:8,exhaust:true},'次の攻撃に反撃8')],
  fang:[move('竜の爪',1,6),move('古代の鱗',1,0,8),move('魔力蓄積',1,0,6,{mana:1}),move('竜の咆哮',1,5,0,{mana:1,element:'雷'}),move('天空への飛翔',2,11,3,{element:'魔'}),move('流星の翼',2,13,3,{element:'炎'})],
 }
-const line={crab:"crab",pincer:"pincer",bulwark:"bulwark",oak:"oak",chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
+const line={schoolwyrm:'schoolwyrm',crab:"crab",pincer:"pincer",bulwark:"bulwark",oak:"oak",chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
 export const moves=(p:Friend)=>families[line[p.id]].slice(0,p.id==='crab'?4:!nextForm(p.id)?6:level(p)>=2?5:4)
 // Slots are family-local indexes, not global card IDs. Slots 0–5 remain
 // stable across evolutions and old saves; 6–7 are earned common techniques.
@@ -144,7 +146,7 @@ export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','re
 export type Wild=typeof wildlife[number]
 export type Region='school'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
 export type Save={
- version:3; shore?:Shore; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:3; cellar?:1|2|3|4; shore?:Shore; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
@@ -175,7 +177,7 @@ export function valid(s:Save):boolean{
  (!s.wins.includes('starsMember')||!!s.runes)&&(!s.wins.includes('starsCaptain')||s.wins.includes('starsMember'))&&
  (s.relic===undefined||s.relic===true&&dragonOpen(s)&&dragonNotes(s))&&
  (!s.wins.includes('dragonMember')||!!s.relic)&&(!s.wins.includes('dragonCaptain')||s.wins.includes('dragonMember'))&&
- validClassroom(s)&&validRivals(s)&&validGrove(s)&&validSanctuary(s)&&validShore(s)&&validTower(s)&&
+ validClassroom(s)&&validCellar(s)&&validRivals(s)&&validGrove(s)&&validSanctuary(s)&&validShore(s)&&validTower(s)&&
  (s.cup===undefined||n(s.cup,8)&&(s.cup===0||eligible(s)))&&
  (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s)||s.region==='city'&&cityOpen(s)||s.region==='volcano'&&volcanoOpen(s)||s.region==='snow'&&snowOpen(s)||s.region==='stars'&&starsOpen(s)||s.region==='dragon'&&dragonOpen(s))
 }
@@ -545,7 +547,7 @@ export function encounter(s:Save,id:Id,school?:School){
   // The two visible mana turns leave time to switch, defend or weaken.
   foe.hand=[2,3,1,4,0];foe.pile=[5,0,0,1,0]
  }
- return {id,school,shore:undefined as undefined|{lead:number;branch:Id;round:number;played:boolean},tower:undefined as undefined|TowerBattle,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
+ return {id,school,cellar:false,shore:undefined as undefined|{lead:number;branch:Id;round:number;played:boolean},tower:undefined as undefined|TowerBattle,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
  actualDeltas:undefined as Deltas|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
@@ -555,7 +557,7 @@ export const cost=(m:Move,b:Battle)=>getCardPlayCost(m,b.energy)+frostFee(m,ally
 export const ally=(b:Battle)=>b.allies[b.active]
 export const intent=(b:Battle)=>b.foe.cards[b.foe.hand[0]]
 export function captureRate(s:Save,b:Battle){
- return b.school||b.tower||b.cup||b.rival||b.lesson||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
+ return b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
 function switchTo(b:Battle,index:number){
  b.active=index;b.serial++;b.action='swap';b.cardName='';b.cardEffect='normal';b.actualDeltas=undefined
@@ -588,7 +590,7 @@ function predict(b:Battle,s:Save,source:Side,target:Side,index:number){
  const n=source.hand[index],m=source.cards[n],player=source!==b.foe,p=partyFor(s,b,b.active)
  const type=species[p.id][1],other=species[b.id][1]
  const ratio=neutral(n)?1:player?affinity(m.element??type,other):affinity(m.element??other,type)
- const base=getCardDamage(m,{block:source.guard,cardsPlayedThisTurn:player?b.played:0,attacksPlayedThisTurn:player?b.attacks:0})
+ const base=m.quake&&target.guard>=4?6:getCardDamage(m,{block:source.guard,cardsPlayedThisTurn:player?b.played:0,attacksPlayedThisTurn:player?b.attacks:0})
  const strength=player?Math.floor(level(p)/2)+Number(p.nature===0):b.tower?7:b.cup?5+Math.floor(b.cup.round/2):b.school?3:1
  const flash=m.flash&&target.weak>0?4:0
  const discharge=m.discharge?source.charge:0
@@ -695,7 +697,7 @@ function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  if(breath)b.log='古竜の究極ブレス！ 覚醒終了'
 }
 function check(b:Battle){
- if((b.shore||b.tower||b.cup||b.rival||b.trial||b.lesson)&&ally(b).hp===0){
+ if((b.cellar||b.shore||b.tower||b.cup||b.rival||b.trial||b.lesson)&&ally(b).hp===0){
   const next=b.allies.findIndex(u=>u.hp>0)
   if(next===-1){b.outcome='defeat';return}
   if(!b.foe.hp)switchTo(b,next)
@@ -741,7 +743,7 @@ export function endTurn(s:Save,b:Battle){
  if(!b.outcome&&b.tower?.floor===5)chooseTowerIntent(b,!!b.actualDeltas?.retaliation)
 }
 export function castNet(s:Save,b:Battle,roll=Math.random()){
- if(b.outcome||b.school||b.tower||b.cup||b.rival||b.lesson||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)||b.energy<1)return
+ if(b.outcome||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)||b.energy<1)return
  b.energy--;b.serial++;b.actualDeltas=undefined;b.cardName='';b.cardEffect='normal'
  if(roll*100<captureRate(s,b))b.outcome='caught'
  else {b.log='網をすり抜けた！ もう少し弱らせよう。';b.action='idle'}
@@ -833,8 +835,44 @@ export function practice(s:Save){
  return b
 }
 export const canPractice=(s:Save)=>s.classroom===2||s.classroom===3&&s.caught.includes('golem')
+// A single local case. The same five windows are seen from opposite sides.
+// Validate both answers independently, including sparse arrays, before saving.
+export const cellarOpen=(s:Save)=>!!s.classroom&&s.classroom>=2&&s.caught.includes('chalk')
+function validCellar(s:Save){
+ const count=s.roster.filter(p=>p.id==='schoolwyrm').length
+ const caught=s.caught.includes('schoolwyrm'),seen=s.seen.includes('schoolwyrm')
+ if(s.cellar===undefined)return !seen&&!caught&&!count
+ return cellarOpen(s)&&[1,2,3,4].includes(s.cellar)&&seen===(s.cellar>=2)&&caught===(s.cellar===4)&&count===Number(caught)
+}
+export const oldPhoto=[true,false,true,true,false] as const
+export function lightSchool(s:Save,lamps:boolean[]){
+ if(!cellarOpen(s)||!validCellar(s)||s.cellar!==undefined&&s.cellar!==1||!Array.isArray(lamps)||
+   lamps.length!==5||!oldPhoto.every((on,i)=>on===lamps[s.cellar===1?4-i:i]))return false
+ if(s.cellar===1){record(s,'schoolwyrm');s.cellar=2}else s.cellar=1
+ return true
+}
+export function startCellar(s:Save){
+ if(s.cellar!==2||!validCellar(s))return
+ const b=encounter(s,'schoolwyrm')
+ b.cellar=true;b.foe.max=b.foe.hp=74
+ b.foe.hand=[2,5,0,1,3];b.foe.pile=[0,4,0,3,1]
+ b.log='強振の予告が見えたら、防御を４以上ためよう！'
+ return b
+}
+export function holdSchool(s:Save){
+ if(s.cellar!==3||!validCellar(s))return false
+ own(s,'schoolwyrm');s.cellar=4
+ if(s.squad.length<6)s.squad.push(s.roster.length)
+ s.roster.push(friend('schoolwyrm'))
+ return true
+}
 export function settle(s:Save,b:Battle){
  if(b.tower){fileFloor(s,b);return}
+ if(b.cellar||b.id==='schoolwyrm'){
+  if(b.cellar&&b.id==='schoolwyrm'&&s.cellar===2&&validCellar(s)&&b.outcome==='victory'&&
+     b.foe.hp===0&&b.allies[b.active]?.hp>0)s.cellar=3
+  return
+ }
  if(b.shore||isCrab(b.id)){fileShore(s,b);return}
  if(b.trial||b.id==='oak'){
   const g=s.incident

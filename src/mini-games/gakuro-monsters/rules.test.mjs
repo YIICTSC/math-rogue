@@ -1092,3 +1092,66 @@ test('The three local photo slots survive a failed write, reject stale changes a
   assert.equal(memory.get(game.storageKey),'unchanged')
  }finally{if(old)Object.defineProperty(globalThis,'localStorage',old);else delete globalThis.localStorage}
 })
+test('Breathing below: two photos, one mirrored answer each; no repeated or unearned dragon',()=>{
+ assert.deepEqual(game.ids.slice(-4),['crab','pincer','bulwark','schoolwyrm'])
+ const day=[true,false,true,true,false],night=day.slice().reverse()
+ for(const full of [false,true]){
+  const s=game.start('leaf')
+  assert.ok(!game.lightSchool(s,day));assert.ok(!game.holdSchool(s))
+  game.traceChalk(s,[1,2,1]);game.netChalk(s)
+  if(full)for(let i=2;i<6;i++){
+   const b=game.encounter(s,'silk');game.castNet(s,b,0);game.settle(s,b)
+  }
+  for(const answer of [day,night]){
+   for(let n=0;n<32;n++){
+    const lights=Array.from({length:5},(_,i)=>!!(n&(1<<i))),d=structuredClone(s)
+    assert.equal(game.lightSchool(d,lights),String(lights)===String(answer))
+    assert.ok(game.valid(d))
+   }
+   for(const bad of [null,[],Array(5),[1,0,1,1,0]])assert.equal(game.lightSchool(s,bad),false)
+   assert.ok(game.lightSchool(s,answer))
+   assert.deepEqual(game.migrate(structuredClone(s)),s)
+  }
+  const raw=game.encounter(s,'schoolwyrm')
+  game.castNet(s,raw,0);assert.equal(raw.outcome,null)
+  raw.outcome='victory';raw.foe.hp=0;game.settle(s,raw);assert.equal(s.cellar,2)
+  assert.ok(!game.holdSchool(s))
+  const before=structuredClone(s)
+  const loss=game.startCellar(s)
+  for(const a of loss.allies)a.hp=0
+  game.endTurn(s,loss);game.settle(s,loss);assert.deepEqual(s,before)
+  const b=game.startCellar(s)
+  b.foe.hp=1;b.foe.venom=1;game.endTurn(s,b);game.settle(s,b)
+  assert.equal(s.cellar,3);assert.equal(game.startCellar(s),undefined)
+  assert.ok(game.holdSchool(s))
+  const complete=structuredClone(s)
+  assert.ok(!game.holdSchool(s));game.settle(s,b);assert.deepEqual(s,complete)
+  assert.equal(s.coins,before.coins);assert.equal(s.roster.length,before.roster.length+1)
+  assert.equal(s.squad.length,full?6:3);assert.equal(s.roster.at(-1).id,'schoolwyrm')
+  assert.ok(!game.valid({...s,cellar:3}))
+  assert.ok(!game.valid({...s,roster:s.roster.concat(s.roster.at(-1))}))
+  assert.deepEqual(game.migrate(complete),s)
+ }
+})
+test('Quake obeys the same four-guard line in forecasts and play, for both sides',()=>{
+ const s=game.start('leaf')
+ game.traceChalk(s,[1,2,1]);game.netChalk(s)
+ game.lightSchool(s,[true,false,true,true,false]);game.lightSchool(s,[false,true,true,false,true])
+ const base=game.startCellar(s);game.endTurn(s,base)
+ assert.ok(game.intent(base).quake)
+ for(const guard of [0,3,4,9,21]){
+  const b=structuredClone(base),a=game.ally(b),hp=a.hp
+  a.guard=guard
+  const hit=game.enemyPreview(s,b)
+  assert.equal(hit.raw,guard>=4?7:20)
+  game.endTurn(s,b);assert.equal(hp-a.hp,hit.loss)
+ }
+ const p=game.start('schoolwyrm');p.roster[0].nature=1
+ for(const guard of [0,3,4,9]){
+  const b=game.encounter(p,'silk'),a=game.ally(b)
+  a.hand=[5];b.foe.guard=guard
+  const hit=game.preview(p,b,0),hp=b.foe.hp
+  assert.equal(hit.raw,guard>=4?6:19)
+  game.playCard(p,b,0);assert.equal(hp-b.foe.hp,hit.loss)
+ }
+})

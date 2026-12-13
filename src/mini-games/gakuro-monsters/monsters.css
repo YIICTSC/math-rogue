@@ -599,3 +599,22 @@
  .gm-opt-subject button:nth-child(3){flex:2.2}
  .gm-game .gm-studio .gm-opt-subject button{font-size:clamp(12px,1.34vw,15px);text-wrap:balance}
 }
+
+.gm-cellar{display:grid;justify-items:center;text-align:center;gap:10px}
+.gm-cellar>img{width:min(100%,630px,68dvh);aspect-ratio:3/1;object-fit:contain;border-radius:14px}
+.gm-cellar>div{display:grid;gap:10px;width:min(100%,550px);min-width:0}
+.gm-game .gm-cellar :is(p,h2){margin:0}
+.gm-cellar-trace,.gm-cellar-lamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.gm-cellar-trace{padding-block:7px;background:#30414d;color:#fff0c0;border-radius:8px}
+.gm-game .gm-cellar-lamps button{padding:4px 0;font-size:14px;color:white;background:#143041}
+.gm-game .gm-cellar-lamps button[aria-pressed=true]{color:#163a49;background:#ffe49b;outline:2px solid currentColor;outline-offset:-4px}
+.gm-game .gm-cellar-lamps button:focus-visible{outline:3px dashed white;outline-offset:2px}
+.gm-game .gm-copy details summary{min-height:44px;display:list-item;cursor:pointer;line-height:44px}
+@media(orientation:landscape) and (max-height:540px){
+ .gm-cellar{grid-template-columns:minmax(0,1fr) minmax(325px,1.25fr);align-items:center;gap:4px}
+ .gm-cellar>div{font-size:13px;gap:4px}
+ .gm-game .gm-cellar h2{font-size:16px}
+ .gm-cellar-trace{padding-block:3px}
+}
+.gm-game .gm-studio .gm-opt-subject:has(button:nth-child(4)) button{font-size:clamp(12px,1vw,14px);padding-inline:1px;text-wrap:balance}
+.gm-game .gm-studio .gm-opt-subject button:nth-child(4){flex:1.1}

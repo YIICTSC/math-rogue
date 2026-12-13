@@ -12,7 +12,7 @@ type Tr=(ja:string,en:string)=>string
 type Mode='shoot'|'review'|'replace'|'album'|'detail'|'erase'
 type Props={s:Save;t:Tr;low:boolean;close:()=>void}
 const words:Record<string,[string,string]>={
- senior:['先輩','Senior'],chalk:['チョークの精','Chalk spirit'],golem:['チョーク・ゴーレム','Chalk golem'],
+ schoolwyrm:['校舎の古龍','Ancient Schoolhouse Dragon'],senior:['先輩','Senior'],chalk:['チョークの精','Chalk spirit'],golem:['チョーク・ゴーレム','Chalk golem'],
  stand:['立つ','Stand'],wave:['手を振る','Wave'],study:['調査','Inspect'],
  front:['正面','Front'],three:['斜め','3/4'],side:['横','Side'],back:['背面','Back'],
  full:['全身','Full'],close:['アップ','Close'],
@@ -55,6 +55,10 @@ export default function Studio({s,t,low,close}:Props){
  function menu(k:keyof Frame,title:string){
   return <div className={'gm-choices gm-opt-'+k} role="group" aria-label={title}>
    {choices[k].map(v=>{
+    if(v==='schoolwyrm'){
+     if(!s.caught.includes(v))return null
+     return <button key={v} aria-label={label(v)} aria-pressed={v===settings[k]} onClick={()=>adjust(k,v)}>{t('古龍','Dragon')}</button>
+    }
     const disabled=(v==='golem'||v==='chalk')&&!s.caught.includes(v)
     return <button key={v} disabled={disabled} aria-pressed={v===settings[k]} onClick={()=>adjust(k,v)}>{disabled?'◇ ':''}{label(v)}</button>
    })}
