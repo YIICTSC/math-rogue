@@ -16,6 +16,7 @@ import Sanctuary,{markings} from './Sanctuary'
 import StudyPanel from './StudyPanel'
 import LostLights,{GroveOpening,GroveResult} from './LostLights'
 import {RivalBook,RivalIntro,RivalResult,rivalComment} from './Rivals'
+import EchoTrail,{EchoNote} from './EchoTrail'
 import {DayPlan,DielVisit,DielEntry,skyText} from './Diel'
 import FieldNet from './FieldNet'
 import ChalkStory from './ChalkStory'
@@ -35,7 +36,7 @@ import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
 import './monsters.css'
 
-type Page='diel'|'watchlife'|'net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
+type Page='echo'|'diel'|'watchlife'|'net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
 type Props={onExit:()=>void;languageMode?:LanguageMode}
 type Tr=(ja:string,en:string)=>string
 const art='sprites/mini-game-titles/gakuro-monsters.webp'
@@ -173,8 +174,15 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    update(d=>{bio.rest(d,time,sky)})
    field()
   }}/></>)
+ if(page==='echo')return box(<>{heading(t('森の光を追う','Forest signals'))}
+  {bio.echoOpen(s)||s.echo===6?<EchoTrail s={s} t={t} low={low} english={english} update={update} close={()=>field()}
+   guide={id=>{select(id);showRare(null);back('echo');to('dex')}}/>:
+   <><p>{t('翠緑の森で、手帳「生き物の一日」を夜と霧にしよう。✧の光を観察すると、隠れ道の調査ができるよ。','In Jade Forest choose Night and Fog in Wildlife clock, then observe ✧ to investigate the hidden path.')}</p>
+   {s.region==='forest'&&<button onClick={()=>{back('echo');to('diel')}}>{t('生き物の一日','Wildlife clock')}</button>}
+   <button onClick={()=>field()}>{t('フィールドへ','Back to field')}</button></>}
+ </>)
  if(page==='watchlife'&&visitor)return box(<>{heading(bio.name(visitor)+' · '+skyText(s,t))}
-  <DielVisit id={visitor} s={s} t={t} low={low} update={update} close={()=>field()}
+  <DielVisit id={visitor} echo={()=>to('echo')} s={s} t={t} low={low} update={update} close={()=>field()}
    guide={()=>{select(visitor);back('field');to('dex')}}/></>)
  if(page==='workshop')return box(<>{heading(t('きおく装置のなぞ','Memory mystery'),()=>to('journal'))}
   <Workshop s={s} t={t} english={english} low={low} update={update}
@@ -298,6 +306,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  <p>{goal} · {funds} · {t('正解','Correct')} {s.study} · {t('回復薬','Potions')} {s.potions}</p>
  {cupButton}
  <button onClick={()=>{back(page);to('diel')}}>{t('生き物の一日','Wildlife clock')}</button>
+ {(forest||s.echo!==undefined)&&<button onClick={()=>to('echo')}>{t('森の光を追う','Forest signals')}</button>}
  <button onClick={()=>{back(page);to('studio')}}>{t('生物部の撮影室','Biology studio')}</button>
  <button onClick={()=>to('nursery')}>{t('小さな保護区','Sanctuary')}</button>
  {bio.towerOpen(s)&&<button onClick={()=>to('shore')}>{t('潮時計の干潟','Tidal flats')}</button>}
@@ -352,6 +361,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  }
  if(page==='dex')return box(<Guide s={s} t={t} selected={selected} choose={id=>{select(id);showRare(null)}} exit={()=>to(origin)} stat={stat}>
  <div className="gm-view"><Stage english={english} variant={rare===selected&&bio.hasVariant(s,selected)} monsterId={selected} workshop={selected==='gremlin'} habitat={bio.labBackground(selected)} yard={bio.yardMate(selected)} cellar={selected==='schoolwyrm'} name={bio.name(selected)} mode="dex" lowPower={low}/></div><Info id={selected} t={t} dex={s}/>
+ <EchoNote id={selected} s={s} t={t}/>
  {bio.dielTarget(selected)&&<DielEntry id={selected} s={s} t={t}/>}
  {bio.isCrab(selected)&&bio.shoreComplete(s)&&<strong>{t('干潟の図鑑 3/3 · 称号「潮時計の観察者」','Flats guide 3/3 · Tidewatcher title')}</strong>}
  <p>{t('発見','Seen')} {s.seen.length}/{bio.ids.length} · ★ {t('仲間にした姿','Befriended')} {s.caught.length} · ✓ {t('観察','Observed')} {s.observed.length+(s.diel?.logs.length??0)}</p>

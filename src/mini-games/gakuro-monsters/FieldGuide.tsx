@@ -1,3 +1,4 @@
+import {EchoNote} from './EchoTrail'
 import React,{useLayoutEffect,useRef,useState} from 'react'
 import * as bio from './biology'
 import type {Id,Save,Move} from './biology'
@@ -55,6 +56,7 @@ function Habitat({s,id,file,t}:{s:Save;id:Id;file:File;t:Tr}){
    {wild&&<small>{routeHint(s,zone,t)}</small>}
    {wild&&id===wild&&<p>{note||t('目印をタップするか、そばで F キーを押して観察しよう。','Tap the mark or press F nearby to observe.')}</p>}
    {wild&&id!==wild&&<p>{t('仲間にするには進化が必要。条件は「系統」へ。','Evolve a partner to obtain this form. See Lineage.')}</p>}
+   <EchoNote id={id} s={s} t={t}/>
    {bio.dielTarget(id)&&<div><DielEntry id={id} s={s} t={t}/><small>{t('✧ 観察のみ','✧ Study only')+' · '+(places[id][0]+1)+', '+(places[id][1]+1)}</small></div>}
    {'variant' in checks&&<p>{t('特別な模様は「小さな保護区」で育てた系統に。強さは同じだよ。','Raise the line in the Sanctuary for a special pattern. Strength is unchanged.')}</p>}
   </div>

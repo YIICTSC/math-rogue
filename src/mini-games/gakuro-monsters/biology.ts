@@ -159,7 +159,7 @@ export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','re
 export type Wild=typeof wildlife[number]
 export type Region='school'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
 export type Save={
- version:3; diel?:Diel; machine?:1|2; lab?:Partial<Record<LabId,1|2>>; yard?:Partial<Record<YardId,1|2>>; cellar?:1|2|3|4; shore?:Shore; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:3; echo?:EchoStep; diel?:Diel; machine?:1|2; lab?:Partial<Record<LabId,1|2>>; yard?:Partial<Record<YardId,1|2>>; cellar?:1|2|3|4; shore?:Shore; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
@@ -190,7 +190,7 @@ export function valid(s:Save):boolean{
  (!s.wins.includes('starsMember')||!!s.runes)&&(!s.wins.includes('starsCaptain')||s.wins.includes('starsMember'))&&
  (s.relic===undefined||s.relic===true&&dragonOpen(s)&&dragonNotes(s))&&
  (!s.wins.includes('dragonMember')||!!s.relic)&&(!s.wins.includes('dragonCaptain')||s.wins.includes('dragonMember'))&&
- validDiel(s)&&validClassroom(s)&&validCellar(s)&&validYard(s)&&validLab(s)&&validMachine(s)&&validRivals(s)&&validGrove(s)&&validSanctuary(s)&&validShore(s)&&validTower(s)&&
+ validDiel(s)&&validEcho(s)&&validClassroom(s)&&validCellar(s)&&validYard(s)&&validLab(s)&&validMachine(s)&&validRivals(s)&&validGrove(s)&&validSanctuary(s)&&validShore(s)&&validTower(s)&&
  (s.cup===undefined||n(s.cup,8)&&(s.cup===0||eligible(s)))&&
  (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s)||s.region==='city'&&cityOpen(s)||s.region==='volcano'&&volcanoOpen(s)||s.region==='snow'&&snowOpen(s)||s.region==='stars'&&starsOpen(s)||s.region==='dragon'&&dragonOpen(s))
 }
@@ -1584,3 +1584,30 @@ export function noteDiel(s:Save,id:DielId,approach:number,evidence:number){
 }
 // Only the optional aimed net benefits, and each roll receives the bonus once.
 export const dielBoost=(s:Save)=>s.diel?.logs.length===dielSpecies.length&&validDiel(s)?5:0
+
+// A field-note inset, not an extra walkable cell or a replacement encounter.
+// Each successful step is a checkpoint. No clock, party or award is involved.
+export type EchoStep=1|2|3|4|5|6
+export const echoCall=['big','small','big'] as const
+export const echoForks=[['small','big'],['small','big'],['big','small']] as const
+function validEcho(s:Save){
+ return s.echo===undefined||Number.isInteger(s.echo)&&s.echo>=1&&s.echo<=6&&
+  !!s.diel?.logs.includes('lantern')&&(s.echo!==6||s.seen.includes('glint'))
+}
+export function echoOpen(s:Save){
+ return !!s.diel?.logs.includes('lantern')&&validDiel(s)&&validEcho(s)&&dielVisitor(s)==='lantern'
+}
+export function echoAccepts(step:number,choice:string){
+ if(step===0)return choice===echoCall.join('-')
+ if(step===1)return choice==='off'
+ if(step===2)return choice==='wait'
+ const fork=step-3
+ return Number.isInteger(step)&&fork>=0&&fork<echoForks.length&&
+  (choice==='left'||choice==='right')&&echoForks[fork][choice==='left'?0:1]===echoCall[fork]
+}
+export function noteEcho(s:Save,step:number,choice:string){
+ if((s.echo??0)!==step||!echoOpen(s)||!echoAccepts(step,choice))return false
+ s.echo=(step+1) as EchoStep
+ if(s.echo===6)record(s,'glint')
+ return true
+}

@@ -357,7 +357,7 @@ export default function Meadow(props:Props){
   {enabled&&!ready&&<span className="gm-forest-loading" role="status">{t('立体の森を準備中…','Loading 3D forest…')}</span>}
   {regionPoints(s).map(k=>{
    const [x,y,ja,en]=places[k]
-   const lift=enabled&&Math.abs(s.x-x)<=2&&s.y>=y&&s.y-y<=2||undefined
+   const lift=s.region==='forest'&&Math.abs(s.x-x)<=2&&s.y>=y&&s.y-y<=2||undefined
    if(dielTarget(k))return <button className="gm-poi gm-wild gm-visitor" key={k} data-landmark={k} data-lift={lift} data-visitor={k}
     data-close={distance(s,k)<=2.5||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)+' · '+t('生態研究','Observe only')}>
      <MonstersStage3D monsterId={k} name={name(k)} lowPower mode="dex"/>

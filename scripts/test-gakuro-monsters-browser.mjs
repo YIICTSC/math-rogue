@@ -1271,6 +1271,27 @@ async function visit(width,height,requestDebug,lite=false) {
     assert.deepEqual(await record(),forestMoved);
     await traceDiel('lantern','夜','霧',['明かりを消す'],'点いたり消えたり',2);
     await awaitForest();await snap('forest-night');
+    const echoBook=await photoBook(),echoTeam=await record();
+    await click(btn('手帳'));await click(btn('森の光を追う'));await next('echo');
+    assert.equal(await forestView.count(),0);
+    await click(btn('次の光'));await click(btn('次の光'));await page.locator('.gm-echo-box img').evaluate(i=>i.decode());await snap('echo-pattern');
+    await click(btn('小・大・小'));assert.deepEqual(await record(),echoTeam);
+    await click(btn('大・小・大'));await click(btn('明かりを消す'));await click(btn('じっと待つ'));
+    assert.equal((await record()).echo,3);
+    await click(btn('‹ 戻る'));await next('field');await awaitForest();
+    await click(btn('手帳'));await click(btn('森の光を追う'));await next('echo');
+    await page.locator('.gm-echo[data-echo-step="3"]').waitFor();
+    await click(btn('右の道'));await click(btn('左の道'));await click(btn('左の道'));
+    await page.locator('.gm-echo[data-echo-step="6"]').waitFor();await screen('echo').locator('[data-stage="3d"] canvas').waitFor();await page.waitForTimeout(880);await snap('echo-path');
+    const echoDone=await record();assert.equal(echoDone.echo,6);
+    for(const field of ['coins','squad','roster','wins','cup','classroom','caught'])assert.deepEqual(echoDone[field],echoTeam[field]);
+    for(const pageName of ['コモレッコの図鑑','トウロウガの図鑑']){
+      await click(btn(pageName));await next('dex');await page.locator('.gm-echo-note').first().waitFor();
+      await click(btn('‹ 戻る'));await next('echo');
+    }
+    await click(btn('フィールドへ'));await next('field');await awaitForest();
+    assert.deepEqual(await record(),echoDone);assert.deepEqual(await photoBook(),echoBook);
+    console.log('PASS forest pulses → night trail → both field notes → return, no duplicate rewards');
     const nightSave=await record();await click(btn('森を平面表示'));await page.locator('[data-forest-view="2d"]').waitFor();
     assert.equal(await forestView.count(),0);assert.deepEqual(await record(),nightSave);
     console.log('PASS opt-in forest → step → 2D+3D → map suspension → night study → same save after 2D return');

@@ -1517,3 +1517,41 @@ test('The optional forest mirrors the map, including the visiting moth, without 
   }
  }
 })
+
+test('Fog signals: evidence and three forks, one note, no changes to normal observations or routes',()=>{
+ const actions=['big-small-big','off','wait','right','left','left']
+ for(const id of game.starters){
+  let s=game.start(id)
+  for(const k of ['silk','leaf'])game.observe(s,k,true)
+  Object.assign(s,{wins:['captain'],dew:true,region:'forest',x:8,y:4})
+  const before=structuredClone(s)
+  assert.deepEqual(game.migrate(structuredClone(s)),before)
+  assert.ok(game.rest(s,'night','fog'))
+  assert.equal(game.noteEcho(s,0,actions[0]),false)
+  assert.ok(game.noteDiel(s,'lantern',1,0))
+  assert.equal(game.valid({...s,echo:6}),false) // missing juvenile sighting
+  for(const echo of [0,-1,null,2.5,7,'2'])assert.equal(game.valid({...s,echo}),false)
+  const originals=structuredClone(s),marks=meadow.regionPoints(s)
+  for(const [step,correct] of actions.entries()){
+   const snapshot=structuredClone(s)
+   for(const time of game.dielTimes)for(const sky of game.dielSkies){
+    assert.ok(game.rest(s,time,sky))
+    if(time!=='night'||sky!=='fog')assert.equal(game.noteEcho(s,step,correct),false)
+    assert.ok(game.valid(s))
+   }
+   assert.ok(game.rest(s,'night','fog'))
+   for(const choice of ['small-big-small','on','run','wait','left','right','',null,[],{}]){
+    if(choice!==correct)assert.equal(game.noteEcho(s,step,choice),false)
+   }
+   assert.deepEqual(s,snapshot)
+   assert.ok(game.noteEcho(s,step,correct))
+   assert.equal(game.noteEcho(s,step,correct),false)
+   s=game.migrate(JSON.parse(JSON.stringify(s)))
+   assert.equal(s.echo,step+1)
+   assert.deepEqual(meadow.regionPoints(s),marks)
+  }
+  actions.forEach((choice,i)=>assert.equal(game.noteEcho(s,i,choice),false))
+  assert.deepEqual(s,{...originals,seen:[...originals.seen,'glint'],echo:6})
+  assert.equal(game.dielBoost(s),0)
+ }
+})

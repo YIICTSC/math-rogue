@@ -83,7 +83,7 @@ export function DielEntry({id,s,t}:Page&{id:DielId}){
   <p>{s.diel?.logs.includes(id)?'✓ '+details(t)[id].finding:t('手帳で空を変え、✧の行動を調べよう。','Set the sky in your journal, then examine ✧.')}</p>
  </aside>
 }
-export function DielVisit({id,s,t,low,update,close,guide}:Page&{id:DielId;low:boolean;update:(fn:(d:Save)=>void)=>void;close:()=>void;guide:()=>void}){
+export function DielVisit({id,s,t,low,update,close,guide,echo}:Page&{echo:()=>void;id:DielId;low:boolean;update:(fn:(d:Save)=>void)=>void;close:()=>void;guide:()=>void}){
  const [step,set]=useState<0|1|2>(0)
  const [miss,wrong]=useState(false)
  const [report,show]=useState(false)
@@ -105,6 +105,7 @@ export function DielVisit({id,s,t,low,update,close,guide}:Page&{id:DielId;low:bo
   <div className="gm-diel-options">
    {report?<><strong>{t('行動記録 ','Notes ')+(s.diel?.logs.length??0)+'/3'+(bio.dielBoost(s)?t(' · 網＋5',' · Net +5'):'')}</strong>
     <p role="status">{q.finding}</p>
+    {id==='lantern'&&bio.echoOpen(s)&&<button onClick={echo}>{t('森の光を追う','Forest signals')}</button>}
     <button onClick={guide}>{t('図鑑で見る','Field guide')}</button>
     <button className="gm-cta" onClick={close}>{t('フィールドへ','Back to field')}</button></>:
     <><small>{t('特別観察 · 捕獲なし','Research only · No capture')}</small>
