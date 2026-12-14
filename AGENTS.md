@@ -19,6 +19,11 @@
 
 # iOS IPA作成メモ
 
+学習ローグの今後の IPA 生成は GitHub Actions の **Build iOS IPA** を使用する。GitHub の Actions 画面で `main` を選択して **Run workflow** を実行する。バージョンと Build 番号は `main` の Xcode プロジェクト設定を使用する。署名済み IPA は Actions の Artifacts からダウンロードでき、保持期間は7日間。以下のローカル手順は過去の作業記録として参照できる。
+
+リポジトリの Actions secrets に `IOS_CERTIFICATE_BASE64`（Apple Distribution の PKCS#12 を Base64 化した値）、`IOS_CERTIFICATE_PASSWORD`（PKCS#12 のパスワード）、`IOS_PROVISIONING_PROFILE_BASE64`（App Store 用プロファイルを Base64 化した値）を設定する。
+
+
 ## GitHub Actions・英語UI監査の再発防止
 
 - `TranslatedUiTree` 内に日本語のデバッグUIを追加・変更した場合は、`src/data/debugUiExact.ts` の `ENGLISH_DEBUG_UI_EXACT` と `HIRAGANA_DEBUG_UI_EXACT` に同じ文言の翻訳を追加する。短いラベル（例: 「確定」「聞く」）も省略しない。
