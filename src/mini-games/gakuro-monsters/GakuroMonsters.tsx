@@ -11,6 +11,7 @@ import DeckLab,{Affinities,effectText} from './DeckLab'
 import {Tower,TowerResult} from './Tower'
 import {MeetNagi,NagiResult,nagiTip} from './MikagamiDuel'
 import Guide from './FieldGuide'
+import StrategyDesk from './StrategyDesk'
 import {Profile,Reserve} from './ReserveCenter'
 import {editProfile,initialReserve,movePartner,type ProfileChange} from './reserve'
 import Workshop from './Workshop'
@@ -419,7 +420,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   {id==='golem'&&<button onClick={()=>chalkStory('partner')}>{t('進化をもう一度','Replay evolution')}</button>}
   {bio.nextForm(id)&&<button className="gm-cta" disabled={!bio.canEvolve(partner)} onClick={()=>{if(id==='chalk')return chalkStory('partner');update(d=>bio.evolve(d.roster[idx],d));to('evolved')}}>{t('進化 · Lv.3 ＆ ♥2','Evolve · Lv.3 & ♥2')}</button>}</div>
   <div className="gm-actions"><button className="gm-cta" onClick={()=>to('deck')}>{t('デッキ編集','Edit deck')}</button>
-  <Affinities t={t} attacker={id}/></div>
+  <Affinities t={t} attacker={id}/><StrategyDesk key={idx} s={s} index={idx} t={t}/></div>
   <Profile key={idx} p={partner} index={idx} t={t} apply={saveProfile}/>
   {(id==='fang'||id==='wyrm')&&<p>{t('魔力を使えるのは進化後。魔力蓄積と竜の咆哮で２までためると、対戦中に一度だけ共鳴覚醒。流星の翼が古竜の究極ブレスに変わり、使うまで手札に残るよ。','After evolution, two mana from Charge or Roar awaken the dragon once per battle. Wings becomes Ancient Breath and stays in hand until used.')}</p>}
   {(id==='wisp'||id==='bloom'||id==='veil'||id==='eclipse')&&<p>{t('✦ 精霊は手札の攻撃を先頭へ。なければ山札から攻撃技を１枚探すよ。次の攻撃は威力＋５。◇ 幻影は一度だけ６まで防ぐ。どちらも重ならないよ。','A spirit moves an attack to the front, searching the draw pile if needed. Next attack: +5 power. A mirage absorbs up to 6 once. Neither stacks.')}</p>}

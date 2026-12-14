@@ -711,23 +711,29 @@ export function evolve(p:Friend,s:Save){
  const next=nextForm(p.id)
  if(next&&canEvolve(p)){p.id=next;own(s,next)}
 }
-function shuffled<T>(items:T[]){
+// The paper desk alone keeps a serializable draw stream per side. Ordinary
+// fights still take one ambient roll per swap, including on discard refills.
+type DrawStream={seed?:number}
+function shuffled<T>(items:T[],source?:DrawStream){
  const arr=items.slice()
  for(let i=arr.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]
+  const roll=source?.seed===undefined?Math.random():
+   (source.seed=(Math.imul(1664525,source.seed)+1013904223)>>>0)/4294967296
+  const j=Math.floor(roll*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]
  }
  return arr
 }
-type Side={seeds:number;mana:number;awake:boolean;spent:boolean;summon:number;mirage:number;freeze:number;burn:number;charge:number;chain:number;counter:number;hp:number;max:number;guard:number;venom:number;weak:number;cards:Move[];pile:number[];discard:number[];hand:number[]}
+type Side=DrawStream&{seeds:number;mana:number;awake:boolean;spent:boolean;summon:number;mirage:number;freeze:number;burn:number;charge:number;chain:number;counter:number;hp:number;max:number;guard:number;venom:number;weak:number;cards:Move[];pile:number[];discard:number[];hand:number[]}
 function draw(side:Side,count:number){
  while(count-->0&&side.hand.length<8){
-  if(!side.pile.length){side.pile=shuffled(side.discard);side.discard=[]}
+  if(!side.pile.length){side.pile=shuffled(side.discard,side);side.discard=[]}
   if(!side.pile.length)break
   side.hand.push(side.pile.pop()!)
  }
 }
-function side(p:Friend,hp:number):Side{
- const result={seeds:0,mana:0,awake:false,spent:false,summon:0,mirage:0,freeze:0,burn:0,charge:0,chain:0,counter:0,hp,max:hp,guard:0,venom:0,weak:0,cards:species[p.id][1]==='雷'&&!sensorForm(p.id)?[...catalog(p),sparkCard]:catalog(p),pile:shuffled(deck(p)),discard:[],hand:[]}
+function side(p:Friend,hp:number,seed?:number):Side{
+ const stream:DrawStream=seed===undefined?{}:{seed}
+ const result={seeds:0,mana:0,awake:false,spent:false,summon:0,mirage:0,freeze:0,burn:0,charge:0,chain:0,counter:0,hp,max:hp,guard:0,venom:0,weak:0,cards:species[p.id][1]==='雷'&&!sensorForm(p.id)?[...catalog(p),sparkCard]:catalog(p),pile:shuffled(deck(p),stream),...stream,discard:[],hand:[]}
  draw(result,5);return result
 }
 type Deltas={cargo?:{packed:number;extra:number;bonus:number;remaining:number};signal?:{index:number;bonus:number;spent:number};guardSpent?:number;seed?:number;fruit?:number;awakened?:number;breath?:number;summon?:number;combo?:number;mirage?:number;dodged?:number;freeze?:number;frostCost?:number;frostLoss?:number;burn?:number;recoil?:number;chain?:number;charge?:number;discharge?:number;generated?:number;counter?:number;retaliation?:number;ratio:number;damage:number;heal:number;block:number;poison:number;weak:number;effective:boolean;damaging:boolean}
@@ -738,9 +744,16 @@ function waterLineup(s:Save){
  return s.squad.map(i=>i+':'+s.roster[i].id+':'+s.roster[i].bond).join('|')
 }
 export function encounter(s:Save,id:Id,school?:School){
- const challenger={...friend(id),xp:school==='dragonCaptain'?170:school==='dragonMember'?140:school==='starsCaptain'?140:school==='starsMember'?120:school==='snowCaptain'?120:school==='snowMember'?100:school==='volcanoCaptain'?100:school==='volcanoMember'?80:school==='cityCaptain'?80:school==='cityMember'?60:school==='mineCaptain'?60:school==='mineMember'?40:school==='waterCaptain'?40:school==='captain'||school==='waterMember'?20:school?10:0}
+ return deal(s,id,school)
+}
+export function paperEncounter(s:Save,seed:number){
+ return deal(s,s.roster[s.squad[0]].id,undefined,seed)
+}
+function deal(s:Save,id:Id,school?:School,seed?:number){
+ const paper=seed===undefined?undefined:s.roster[s.squad[0]]
+ const challenger=paper??{...friend(id),xp:school==='dragonCaptain'?170:school==='dragonMember'?140:school==='starsCaptain'?140:school==='starsMember'?120:school==='snowCaptain'?120:school==='snowMember'?100:school==='volcanoCaptain'?100:school==='volcanoMember'?80:school==='cityCaptain'?80:school==='cityMember'?60:school==='mineCaptain'?60:school==='mineMember'?40:school==='waterCaptain'?40:school==='captain'||school==='waterMember'?20:school?10:0}
  const foesHP=school==='dragonCaptain'?111:school==='dragonMember'?84:school==='starsCaptain'?98:school==='starsMember'?75:school==='snowCaptain'?94:school==='snowMember'?73:school==='volcanoCaptain'?91:school==='volcanoMember'?66:school==='cityCaptain'?83:school==='cityMember'?62:school==='mineCaptain'?79:school==='mineMember'?56:school==='waterCaptain'?64:school==='waterMember'?48:school==='captain'?55:school?34:species[id][5]-6
- const foe=side(challenger,foesHP)
+ const foe=side(challenger,paper?life(paper):foesHP,seed===undefined?undefined:seed^0x9e3779b9)
  const mikagami=school==='waterCaptain'&&id==='chime'?
   {rematch:s.wins.includes('waterCaptain'),lineup:waterLineup(s),blocked:0,returned:0,restored:0,cleared:false}:undefined
  if(mikagami){
@@ -776,7 +789,7 @@ export function encounter(s:Save,id:Id,school?:School){
   // The two visible mana turns leave time to switch, defend or weaken.
   foe.hand=[2,3,1,4,0];foe.pile=[5,0,0,1,0]
  }
- return {id,school,mikagami,sweep:undefined as SweepReceipt|undefined,demo:false,cellar:false,shore:undefined as undefined|{lead:number;branch:Id;round:number;played:boolean},tower:undefined as undefined|TowerBattle,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]))),active:0,
+ return {id,school,mikagami,sweep:undefined as SweepReceipt|undefined,demo:!!paper,cellar:false,shore:undefined as undefined|{lead:number;branch:Id;round:number;played:boolean},tower:undefined as undefined|TowerBattle,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]),seed)),active:0,
  actualDeltas:undefined as Deltas|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }

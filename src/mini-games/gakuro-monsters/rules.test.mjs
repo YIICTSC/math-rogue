@@ -10,6 +10,7 @@ const meadow=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/Meadow.
 const lab=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/riverExperiment.ts')
 const canopy=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/silkTrail.ts')
 const reports=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/clubReports.ts')
+const desk=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/strategyBoard.ts')
 test('capture, six-member limit, reserves, study, learn, evolve, integrity guard',()=>{
  const save=game.start('ember')
  for(let i=0;i<7;i++){
@@ -2226,4 +2227,81 @@ test('Snow delivery: the enemy loses guard at tick; one preloaded bundle still w
   if(state==='cancel')assert.equal(b.outcome,'victory')
   else assert.deepEqual(b.actualDeltas.cargo,hit.cargo)
  }
+})
+
+test('Partner practice: copies the registered reserve, not a same-name teammate; never settles',()=>{
+ const s=game.start('ember')
+ s.study=1
+ for(let i=0;i<7;i++){
+  const b=game.encounter(s,'silk')
+  b.foe.hp=1;game.castNet(s,b,0);game.settle(s,b)
+ }
+ for(const i of [1,7])Object.assign(s.roster[i],{nickname:'わたげ',nature:2,bond:5,xp:i===1?10:90})
+ s.roster[7].slots=[7,4,6]
+ assert.ok(game.valid(s))
+ const before=structuredClone(s)
+ for(const i of [-1,0.5,8])assert.equal(desk.openBoard(s,i),undefined)
+ const board=desk.openBoard(s,7)
+ const {local,b}=board
+ assert.deepEqual(local.squad,[7]);assert.equal(b.id,'silk')
+ assert.notEqual(local.roster[7],s.roster[7]);assert.equal(game.ally(b).max,game.life(s.roster[7]))
+ for(const unit of [game.ally(b),b.foe]){
+  assert.deepEqual([...unit.pile,...unit.hand].sort(),game.deck(s.roster[7]).sort())
+ }
+ assert.equal(game.captureRate(local,b),0)
+ game.castNet(local,b,0);assert.equal(b.outcome,null)
+ b.outcome='victory'
+ const copy=structuredClone(local)
+ game.settle(local,b)
+ assert.deepEqual(local,copy);assert.deepEqual(s,before)
+})
+
+test('Partner practice: repeated seeds, costs, forecasts and discard draws use one isolated stream per side',()=>{
+ for(const id of game.ids){
+  const s=game.start(id),p=s.roster[0]
+  Object.assign(p,{xp:100,nature:1,bond:3,slots:[7,0,6]});s.study=1
+  const ticket=structuredClone(s)
+  for(const seed of [1,2,173]){
+   const board=desk.openBoard(s,0,seed),before=structuredClone(board)
+   assert.deepEqual(board,desk.openBoard(s,0,seed))
+   const hand=game.ally(board.b).hand
+   assert.ok(new Set(hand).size>1)
+   if(seed===1){assert.deepEqual(hand.slice(0,2),[0,1]);assert.equal(board.b.foe.hand[0],0)}
+   for(const at of [4,1,3,0,2]){
+    const trial=desk.tryMove(board,at)
+    const {local,b}=structuredClone(board)
+    const expected=game.preview(local,b,at)
+    game.playCard(local,b,at)
+    assert.equal(trial.spent,board.b.energy-b.energy)
+    assert.deepEqual(trial.forecast,expected)
+    assert.equal(trial.move.damage,expected.loss)
+    assert.deepEqual(trial.reply,game.enemyPreview(local,b))
+    game.endTurn(local,b)
+    assert.deepEqual(trial.b,b)
+    assert.equal(trial.selfChange,game.ally(b).hp-game.ally(before.b).hp)
+    assert.equal(trial.foeChange,b.foe.hp-before.b.foe.hp)
+    assert.equal(trial.actual.damage,trial.reply.loss)
+   }
+   assert.deepEqual(desk.tryMove(board,0),desk.tryMove(board,0))
+   assert.deepEqual(board,before)
+  }
+  assert.deepEqual(s,ticket)
+ }
+})
+
+test('Partner practice: no invented reply on KO, status KO or mutual KO; reject invalid plays',()=>{
+ const board=desk.openBoard(game.start('ember'),0)
+ game.ally(board.b).hp=1
+ board.b.foe.hp=1
+ for(const index of [-1,.2,5])assert.equal(desk.tryMove(board,index),undefined)
+ board.b.energy=0;assert.equal(desk.tryMove(board,0),undefined)
+ board.b.energy=3
+ assert.equal(desk.tryMove(board,0).actual,undefined)
+ board.b.foe.counter=1
+ const draw=desk.tryMove(board,0)
+ assert.ok(draw.draw);assert.equal(draw.actual,undefined)
+ board.b.foe.counter=0;board.b.foe.guard=100;board.b.foe.venom=2
+ const tick=desk.tryMove(board,1)
+ assert.ok(tick.reply.cancelled);assert.equal(tick.actual,undefined)
+ assert.equal(tick.selfChange,0);assert.equal(tick.foeChange,-1)
 })
