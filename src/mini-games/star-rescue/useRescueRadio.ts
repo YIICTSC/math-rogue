@@ -17,6 +17,7 @@ function makeRadio(show:(s:Line|undefined)=>void,initialSound:boolean) {
   let enabled=initialSound
   let lastRelay=-Infinity, warnedAt=-1, reloadAt=-1
   let level = .65, serial = 0, playing:RescueCue|undefined, lastFire = -Infinity
+  let call=0, impacts=0
   let timer:number|undefined
   const cache = new Map<string,AudioBuffer>()
   const volume = () => level && audioService.canPlayConversationVoice() ? clamp(audioService.getVoiceVolume()) * level : 0
@@ -61,8 +62,13 @@ function makeRadio(show:(s:Line|undefined)=>void,initialSound:boolean) {
     if(event==='correct')play('correct')
     if(event===playing)return
     const stage=Math.floor(step/3)
+    if(event==='damage'){
+      if(playing||now-lastRelay<4300)return
+      lastRelay=now
+      impacts++
+    }
     if(event==='danger'||event==='down'){
-      if((playing&&playing!=='fire')||now-lastRelay<6400)return
+      if(playing||now-lastRelay<6400)return
       if(event==='danger'){
         if(warnedAt===stage)return
         warnedAt=stage
@@ -77,8 +83,9 @@ function makeRadio(show:(s:Line|undefined)=>void,initialSound:boolean) {
     if(event==='fire'||event==='answer'){
       if(playing||now-lastFire<4800)return
       lastFire=now
+      if(event==='fire')call++
     }
-    if(event==='intro')lastRelay=lastFire=warnedAt=reloadAt=-1e6
+    if(event==='intro'){call=impacts=0;lastRelay=lastFire=warnedAt=reloadAt=-1e6}
     clearTimeout(timer);hush();playing=event
     const token=++serial
     function next(){
@@ -127,7 +134,9 @@ function makeRadio(show:(s:Line|undefined)=>void,initialSound:boolean) {
     next()
   }
   return {
-    cue,stop,
+    say(event:RescueCue,pilot:string,language:LanguageMode|undefined,seed:number,step:number){
+      cue(event,rescueTranscript(pilot,event,language,seed,step,call),step)
+    },stop,
     quiet(){
       hush()
       if(!soundLevel())synth.stop()
@@ -138,7 +147,7 @@ function makeRadio(show:(s:Line|undefined)=>void,initialSound:boolean) {
       else unlock()
     },
     lesson(){
-      if(playing==='danger'||playing==='down'||playing==='fire')cancel()
+      if(playing==='danger'||playing==='damage'||playing==='down'||playing==='fire')cancel()
       synth.stop()
     },
     frame(prev:Orbit,next:Orbit,step:number,pilot:string,language:LanguageMode|undefined,seed:number){
@@ -148,7 +157,15 @@ function makeRadio(show:(s:Line|undefined)=>void,initialSound:boolean) {
       if(events.down)play(events.boss?'finish':'pop')
       if(events.danger||events.down){
         const event=events.danger?'danger':'down'
-        cue(event,rescueTranscript(pilot,event,language,seed,step),step)
+        if(events.danger&&next.total===1200){
+          cue('damage',rescueTranscript(pilot,'damage',language,seed,step,impacts),step)
+        }else{
+          cue(event,rescueTranscript(pilot,event,language,seed,step),step)
+        }
+      }else if(events.shot&&!playing&&performance.now()-lastFire>=4800&&next.total-next.tick>180){
+        // A pilot can answer after the opening exchange even if the button
+        // stays down. No queue of calls is allowed to spill into a lesson.
+        cue('fire',rescueTranscript(pilot,'fire',language,seed,step,call),step)
       }
     },
     setVolume(v:number){
@@ -175,7 +192,7 @@ export function useRescueRadio(id:string, languageMode?:LanguageMode,seed=1,step
   if(!radio.current)radio.current=makeRadio(setLine,sound)
   const engine=radio.current
   useEffect(()=>{engine.stop()},[engine,id])
-  const cue=useCallback((event:RescueCue)=>engine.cue(event,rescueTranscript(id,event,languageMode,seed,step),step),[engine,id,languageMode,seed,step])
+  const cue=useCallback((event:RescueCue)=>engine.say(event,id,languageMode,seed,step),[engine,id,languageMode,seed,step])
   const frame=useCallback((a:Orbit,b:Orbit,n:number)=>engine.frame(a,b,n,id,languageMode,seed),[engine,id,languageMode,seed])
   const toggleSound=useCallback(()=>{
     engine.setSound(!sound);setSound(!sound)

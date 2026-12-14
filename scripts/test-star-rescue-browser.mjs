@@ -34,7 +34,7 @@ async function run(width,height,debug,touch){
     localStorage.setItem('learning_rogue.gakuro-monsters.v1','untouched')
   })
   const p=await c.newPage()
-  p.setDefaultTimeout(20000)
+  p.setDefaultTimeout(45000)
   p.on('pageerror',e=>errors.push(e.message))
   const el=name=>p.locator('[data-'+name+']')
   const stage=name=>el('star-rescue="'+name+'"').waitFor()
@@ -126,7 +126,7 @@ async function run(width,height,debug,touch){
       return {width,height,z:Number(el.dataset.z),kind:el.dataset.orb}
     }))
     assert.ok(positions.some(a=>a.z>0))
-    assert.ok(positions.every(a=>a.kind==='bolt'||(a.width>0&&Math.abs(a.width-a.height)<.1)))
+    assert.ok(positions.every(a=>a.kind==='tower'||a.kind==='bolt'||(a.width>0&&Math.abs(a.width-a.height)<.1)))
     await snap('flight')
     await p.keyboard.down('Space')
     await p.waitForFunction(()=>Number(document.querySelector('[data-tick]')?.dataset.tick)>85)
@@ -210,7 +210,7 @@ async function run(width,height,debug,touch){
     await stage('play');await el('ready=true').waitFor();assert.deepEqual(await state(),paused);assert.equal(await equation(),initial)
     if(width===390){assert.equal(await el('aurora="2d"').count(),1)}
     for(let i=0;i<24;i++){
-      if(i&&i%6<3){
+      if(i){
         if(i%6===0)await choose(i/6)
         await stage('flight')
         if(i===18)await snap('bossFlight')
@@ -278,7 +278,7 @@ async function run(width,height,debug,touch){
     assert.notEqual(await el('ending').getAttribute('data-ending'),firstPrint)
     const won=(await state()).book.pages
     assert.ok(won.includes('dawn')&&won.includes('trail'))
-    assert.ok(!won.includes('ice')&&!won.includes('storm'))
+    assert.ok(won.includes('ice')&&won.includes('storm'))
     await press(el('gallery'));await stage('album')
     await p.locator('[data-page] img').evaluateAll(list=>Promise.all(list.map(i=>i.decode())))
     assert.equal(await p.locator('[data-page] img').count(),won.length)
@@ -288,7 +288,8 @@ async function run(width,height,debug,touch){
     await snap('print')
     await press(el('book-back'));await stage('album')
     await press(el('book-back'));await stage('clear')
-    assert.ok(!assets.some(x=>/ending-(ice|storm)/.test(x)))
+    for(const e of ['dawn','trail','ice','storm'])assert.ok(assets.some(x=>x.includes('/ending-'+e+'.webp')))
+    for(const e of ['escort','stars'])if(!won.includes(e))assert.ok(!assets.some(x=>x.includes('/ending-'+e+'.webp')))
 
     assert.equal((await state()).kit.length,3)
     await press(el('again'))

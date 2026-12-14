@@ -5,20 +5,20 @@ import type {Ending,Flight,Replay} from './flight'
 
 type Say=(ja:string,en:string)=>string
 const image=(id:Ending)=>assetUrl('images/star-rescue/ending-'+id+'.webp')
-function cards(t:Say):Record<Ending,[string,string]>{
+function cards(t:Say,exploring=false):Record<Ending,[string,string]>{
   return {
     dawn:[t('あさやけの きかん','Home at dawn'),t('さいごまで とぶ','Finish a flight')],
     escort:[t('いっしょに とぼう','Wingmates'),t('ごほうびで おともか バリアを とり クリア','Finish with Scout or Barrier from a reward')],
     trail:[t('ほしの ちず','Star chart'),t('３つの ちがうみちを とんで クリア','Use 3 different routes in one run')],
     stars:[t('ながれぼしの よる','Meteor shower'),t('ほしを 32こ あつめて クリア','Finish with at least 32 stars')],
-    storm:[t('いなずまの むこう','After the storm'),t('いなずまを ２かい とんで クリア','Use Storm twice in one run')],
-    ice:[t('こおりの ひかり','Crystal lights'),t('すいしょうを ２かい とんで クリア','Use Crystal twice in one run')]
+    storm:[t('いなずまの むこう','After the storm'),exploring?t('いなずまを とんで クリア','Finish a trip via Storm'):t('いなずまを ２かい とんで クリア','Use Storm twice in one run')],
+    ice:[t('こおりの ひかり','Crystal lights'),exploring?t('すいしょうを とんで クリア','Finish a trip via Crystal'):t('すいしょうを ２かい とんで クリア','Use Crystal twice in one run')]
   }
 }
 
 type BookProps={t:Say;pages:Ending[];close:()=>void;show:(id:Ending)=>void;detail:Ending|null}
 export function Gallery({t,pages,close,show,detail}:BookProps){
-  const labels=cards(t)
+  const labels=cards(t,true)
   if(detail&&pages.includes(detail)){
     const i=pages.indexOf(detail)
     return <section className="sr-print">
@@ -48,7 +48,7 @@ export function Gallery({t,pages,close,show,detail}:BookProps){
 type FinishProps={t:Say;flight:Flight;restart:(mode:Replay)=>void;back:()=>void;view:()=>void;radio:string}
 export function Finish({t,flight:r,restart,back,view,radio}:FinishProps){
   const [index,select]=useState(0)
-  const labels=cards(t)
+  const labels=cards(t,r.voyage===6)
   // Lead with a picture from this route, even when the album is already full.
   const list=(r.book.fresh.length?[...r.book.fresh]:qualify(r).filter(k=>r.book.pages.includes(k))).reverse()
   const id=list[index]??'dawn'

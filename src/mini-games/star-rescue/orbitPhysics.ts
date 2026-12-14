@@ -1,3 +1,4 @@
+import {survey} from './skyCourse'
 import type {Kit,Pace,Route,Difficulty} from './flight'
 
 // x/y are cross-section coordinates in the ship's plane. z is distance
@@ -8,18 +9,18 @@ import type {Kit,Pace,Route,Difficulty} from './flight'
 export const wings=['moth','shell','dart','turret','satellite','kite','diver','porter'] as const
 export type Wing=typeof wings[number]
 export type Orb={
-  wing?:Wing
-  id:number;kind:'drone'|'rock'|'star'|'bolt'|'pulse'|'boss'|'spark'
+  wing?:Wing; style?:'gate'|'stack'|'spire'
+  id:number;kind:'drone'|'rock'|'star'|'bolt'|'pulse'|'boss'|'spark'|'tower'|'relay'
   x:number;y:number;rx:number;ry:number;hp:number;vx:number;vy:number;z?:number;vz?:number
 }
 export type Orbit={
   tick:number; total:number; next:number; rng:number; cooldown:number; shield:number
-  salvo?:number; stars:number; hits:number; down:number; breaks:number; signal?:true; picked?:true; objects:Orb[]
+  surveyed?:true;salvo?:number; stars:number; hits:number; down:number; breaks:number; signal?:true; picked?:true; objects:Orb[]
 }
-type Config={difficulty?:Difficulty;pool?:5;seed:number;step:number;pace:Pace;kit:Kit[];route:Route}
+type Config={voyage?:6;difficulty?:Difficulty;pool?:5;seed:number;step:number;pace:Pace;kit:Kit[];route:Route}
 type Helm={x:number;y:number;held:boolean}
 const sizes={
-  drone:[.065,.06],rock:[.055,.055],star:[.036,.04],bolt:[.008,.03],
+  tower:[.1,.2],relay:[.072,.072],drone:[.065,.06],rock:[.055,.055],star:[.036,.04],bolt:[.008,.03],
   pulse:[.02,.02],boss:[.15,.105],spark:[.045,.045]
 }
 const routes={calm:1331,storm:3911,vein:1789,ice:6121,mist:9091,flare:15307,garden:269,ruins:18713,rings:23457,forge:32999}
@@ -44,7 +45,7 @@ const RETICLE_RISE=.2
 const MUZZLE=.055
 
 // The probe is not a shootable obstacle. It slows as it reaches the hero
-// and stays available until the leg ends. No timer or progress requirement.
+// On survey flights it fades before the gate; relays also reveal the mist.
 export function signalRing(tick:number,step:number){
   const x=step%2===0?.26:.74,y=.72,z=Math.max(0,.8-tick/165)
   const scale=1/(1+2.2*z)
@@ -67,8 +68,8 @@ function spawn(o:Orbit,kind:Orb['kind'],x:number,y:number,vx:number,vy:number,hp
 }
 
 export function startOrbit(c:Config):Orbit{
-  const boss=c.pool!==5&&c.step>=9
-  const o:Orbit={tick:0,total:(c.pace==='calm'?6:9)*60+(boss?60:0),next:1,
+  const boss=c.voyage===6?c.step%6>=3:c.pool!==5&&c.step>=9
+  const o:Orbit={tick:0,total:c.voyage===6?1200:(c.pace==='calm'?6:9)*60+(boss?60:0),next:1,
     rng:(c.seed^Math.imul(c.step+1,routes[c.route]))>>>0,cooldown:0,
     shield:loadout(c.kit,c.route).active.has('shield')?180:0,stars:0,hits:0,down:0,breaks:0,objects:[]}
   spawn(o,boss?'boss':'drone',.5,boss?.605:.58,0,0,boss?12:1,boss?.5:.8,boss?0:-.24)
@@ -108,6 +109,7 @@ export function startOrbit(c:Config):Orbit{
 function touches(a:{x:number;y:number;rx:number;ry:number;z?:number},b:Orb){
   const tolerance=b.kind==='boss'?.145:b.kind==='star'?.084:.068
   if(Math.abs((a.z??0)-depth(b))>tolerance)return false
+  if(b.kind==='tower')return Math.abs(a.x-b.x)<=a.rx+b.rx&&Math.abs(a.y-b.y)<=a.ry+b.ry
   return ((a.x-b.x)/(a.rx+b.rx))**2+((a.y-b.y)/(a.ry+b.ry))**2<=1
 }
 
@@ -214,14 +216,18 @@ export function fly(o:Orbit,c:Config,player:Helm):Orbit{
   }
   const t=s.tick
   const ring=signalRing(t,c.step)
-  if(!s.signal&&ring.z<=.084&&Math.hypot(player.x-ring.x,player.y-ring.y)<=(active.has('beacon')?.3:.12)){
+  if((c.voyage!==6||t<270)&&!s.signal&&ring.z<=.084&&Math.hypot(player.x-ring.x,player.y-ring.y)<=(active.has('beacon')?.3:.12)){
     s.signal=true
     if(active.has('beacon'))s.stars+=3
   }
   // Let the last group drift past before the lesson boundary. Never prolong
   // this phase for a missed foe. A teacher can still skip ahead with Math.
   const settling=c.pool===5&&s.total-t<=84
-  if(!settling){
+  const touring=c.voyage===6
+  if(touring)survey(s,c.route,c.step)
+  // Leave a clear approach and an open skyline at the end of the sector.
+  const passage=touring&&((t>=230&&t<490)||(t>=535&&t<737)||t>=846)
+  if(!settling&&!passage){
     formations(s,c,speed,random)
     // These warning arcs originate at a distance and never track after launch.
     if(c.difficulty==='extreme'||c.difficulty==='hard'){
@@ -300,7 +306,7 @@ export function fly(o:Orbit,c:Config,player:Helm):Orbit{
   const ship={x:player.x,y:player.y,rx:.042,ry:.04}
   const enemies=s.objects.filter(a=>a.kind==='drone'||a.kind==='boss'||a.kind==='rock')
   for(const a of [...s.objects]){
-    if(a.wing&&!settling)steer(a,s,speed,player)
+    if(a.wing&&!settling&&!passage)steer(a,s,speed,player)
     if(a.kind==='bolt'&&active.has('seeker')){
       const nearest=enemies.filter(b=>depth(b)>depth(a)&&Math.hypot(b.x-a.x,b.y-a.y)<.32)
         .sort((b,d)=>depth(b)-depth(d))[0]
@@ -314,16 +320,17 @@ export function fly(o:Orbit,c:Config,player:Helm):Orbit{
       a.x=.5+sweep*Math.sin(t*(hard?.027:.019)*(active.has('frost')?.74:1))
     }
     if(a.kind==='spark'){a.hp--;continue}
-    if(a.kind==='boss'&&t%(hard?54:83)===0){
+    if(!passage&&!settling&&a.kind==='boss'&&t%(hard?54:83)===0){
       const directions=c.route==='calm'?[0]:c.route==='ice'?[-1,1]:[-1,0,1]
       for(const direction of directions)spawn(s,'pulse',a.x,a.y,direction*.22,.19*speed,1,depth(a),-1.16*speed)
     }
-    if(!settling&&a.kind==='drone'&&!a.wing&&(hard||c.route==='storm')&&t%103===0&&depth(a)>.32)
+    if(!settling&&!passage&&a.kind==='drone'&&!a.wing&&(hard||c.route==='storm')&&t%103===0&&depth(a)>.32)
       spawn(s,'pulse',a.x,a.y,(player.x-a.x)*.5,(player.y-a.y)*.5,1,depth(a),-.75*speed)
     if(a.kind==='star'&&active.has('magnet')&&depth(a)<.38&&Math.hypot(a.x-player.x,a.y-player.y)<.34){
       a.x+=(player.x-a.x)*.085
       a.y+=(player.y-a.y)*.085
     }
+    if(passage&&(a.kind==='drone'||a.kind==='pulse'||a.kind==='rock'))a.vz=Math.min(a.vz??0,-.82)
     if(settling&&a.kind!=='bolt'&&a.kind!=='star')a.vz=Math.min(a.vz??0,-.92)
     a.x+=a.vx/60;a.y+=a.vy/60;a.z=depth(a)+(a.vz??0)/60
     if(a.kind==='bolt'&&active.has('ricochet')&&(a.x<=.035||a.x>=.965)){
@@ -333,6 +340,13 @@ export function fly(o:Orbit,c:Config,player:Helm):Orbit{
   }
   function damage(target:Orb,n:number){
     if(target.hp<=0)return
+    // A boss flight can break its outer guard. The core and the clear
+    // belong exclusively to the third correctly answered boss problem.
+    if(touring&&target.kind==='boss'&&target.hp<=n){
+      target.hp=0
+      spawn(s,'spark',target.x,target.y,0,0,15,depth(target),0)
+      return
+    }
     target.hp-=n
     if(target.hp>0)return
     s.down++
@@ -357,6 +371,10 @@ export function fly(o:Orbit,c:Config,player:Helm):Orbit{
     }
     const contact=a.kind==='star'&&active.has('net')?{...ship,rx:.19,ry:.19}:ship
     if(!touches(contact,a))continue
+    if(a.kind==='relay'){
+      a.hp=0;s.surveyed=true;s.signal=true
+      continue
+    }
     if(a.kind==='star'){a.hp=0;s.picked=true;s.stars+=bonus?2:1
       if(active.has('medic'))s.shield=Math.max(s.shield,88)
       continue}
@@ -373,24 +391,26 @@ export function fly(o:Orbit,c:Config,player:Helm):Orbit{
       }
       continue
     }
-    s.hits++;s.shield=active.has('shield')?145:c.difficulty==='extreme'?45:66
+    s.hits++;s.shield=touring&&c.difficulty==='safe'?(active.has('shield')?330:264):active.has('shield')?145:c.difficulty==='extreme'?45:66
     if(hard)s.cooldown=Math.max(s.cooldown,23)
   }
   s.objects=s.objects.filter(a=>a.hp>0&&depth(a)>-.09&&depth(a)<1.08&&a.y>-.1&&a.y<1.1&&a.x>-.12&&a.x<1.12)
   return s
 }
 
-const hpMax={drone:1,star:1,rock:2,spark:15,bolt:3,boss:12,pulse:1}
+const hpMax={tower:1,relay:1,drone:1,star:1,rock:2,spark:15,bolt:3,boss:12,pulse:1}
 const valid=(n:number,min:number,max:number)=>Number.isInteger(n)&&n>=min&&n<=max
 export function validOrbit(o:Orbit):boolean{
-  if(!o||(o.salvo!==undefined&&!valid(o.salvo,1,6))||[o.picked,o.signal].some(v=>v!==undefined&&v!==true)||![360,420,540,600].includes(o.total)||!valid(o.tick,0,o.total-1)||
-    !valid(o.next,1,2400)||!valid(o.rng,0,0xffffffff)||!valid(o.cooldown,0,23)||
-    !valid(o.shield,0,180)||![o.hits,o.down,o.breaks,o.stars].every(n=>valid(n,0,300))||
+  if(!o||(o.salvo!==undefined&&!valid(o.salvo,1,6))||[o.picked,o.signal,o.surveyed].some(v=>v!==undefined&&v!==true)||![360,420,540,600,1200].includes(o.total)||!valid(o.tick,0,o.total-1)||
+    !valid(o.next,1,o.total===1200?6000:2400)||!valid(o.rng,0,0xffffffff)||!valid(o.cooldown,0,23)||
+    !valid(o.shield,0,o.total===1200?330:180)||![o.hits,o.down,o.breaks,o.stars].every(n=>valid(n,0,300))||
     (o.signal&&o.tick<119)||(o.picked&&!o.stars)||o.down>o.stars||o.down+o.hits+o.breaks>=o.next||
     !Array.isArray(o.objects)||o.objects.length>150)return false
   const ids=new Set<number>()
   return o.objects.every(a=>{
     if(!a||typeof a.kind!=='string'||!Object.prototype.hasOwnProperty.call(sizes,a.kind)||!valid(a.id,1,o.next-1)||ids.has(a.id))return false
+    if(a.kind==='tower'&&(!a.style||!['gate','stack','spire'].includes(a.style)))return false
+    if((a.kind==='tower'||a.kind==='relay')&&(o.total!==1200||a.z===undefined||a.vx!==0||a.vy!==0||a.vz!==-.28))return false
     if(a.wing!==undefined&&(a.kind!=='drone'||!wings.includes(a.wing)||a.z===undefined))return false
     ids.add(a.id)
     const [rx,ry]=sizes[a.kind]
