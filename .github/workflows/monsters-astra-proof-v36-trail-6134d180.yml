@@ -1,0 +1,105 @@
+name: Gakuro Monsters checkpoint proof (no deploy)
+on:
+  push:
+    branches: [codex/monsters-astra-proof-v36-trail-6134d180]
+    paths: [.github/workflows/monsters-astra-proof-v36-trail-6134d180.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    env:
+      NODE_OPTIONS: --max-old-space-size=5200
+      VITE_ENABLE_DEBUG_FEATURES: 'true'
+      VITE_WEB_PERFORMANCE_MODE: 'true'
+      VITE_WEB_PRELOAD_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 6134d180070039d0afb8f456a6e413169e462ab7
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            docs/gakuro-monsters
+            server
+            build-tools
+            public/fonts
+            public/sfx/quiz-show
+            public/enemy-illustrations
+            public/sprites/gakuro-monsters
+            public/sprites/mini-game-launcher
+            public/sprites/mini-game-titles
+            public/sprites/after-school-rush
+            public/sprites/high-school/characters
+            public/sprites/dungeons1/actions
+            public/sprites/wandering-student
+            public/models/gakuro-monsters
+            public/models/protagonists
+            .agents/skills/pixelcore/assets
+      - run: test "$(git rev-parse HEAD)" = '6134d180070039d0afb8f456a6e413169e462ab7' && test "$(git rev-parse HEAD^{tree})" = '7e2126acfd8be39a546cfa1fb9770d9fabff21c7'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm run typecheck
+          node scripts/audit-english-ui.mjs
+          node --test src/mini-games/gakuro-monsters/rules.test.mjs
+          node --test src/mini-games/gakuro-monsters/monstersAudio.test.mjs
+          node scripts/test-recent-mini-game.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: |
+          node scripts/gakuro-monsters/verify-baseline-models.mjs --browser
+          pnpm exec vite build
+          node scripts/verify-web-startup-budget.mjs
+      - run: |
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4197 --strictPort &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for n in {1..60}; do if curl -fs http://127.0.0.1:4197/ >/dev/null; then break; fi; sleep .5; done
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const file='scripts/test-gakuro-monsters-browser.mjs';
+          const anchor="  await click(btn(/★ 1 ヒバナリ/));";
+          const text=readFileSync(file,'utf8');
+          if(text.split(anchor).length!==2)throw Error('Unrecognized test script');
+          const gate="    assert.equal((await record()).gates,true);";
+          if(text.split(gate).length!==2)throw Error('Unrecognized gate path');
+          const extended=text.replace(gate,gate+"\n    {\n      const gateBefore=await record();\n      const openRiver=async()=>{await click(btn(/^川底の小さな建築家/));await next('river');};\n      await openRiver();\n      assert.equal((await record()).river,undefined);\n      await click(btn('ネツナギ'));\n      await click(btn('ネツナギと戦う'));await next('battle');\n      assert(await btn(/^捕獲網/).isEnabled());\n      assert.equal((await record()).river,undefined);\n      const rankedCard=page.locator('.gm-hand button:enabled').first();\n      const expectedHit=Number(await rankedCard.getAttribute('data-loss'));\n      const hpBefore=await foeHP();\n      await click(rankedCard);\n      assert.equal(hpBefore-(await foeHP()),expectedHit);\n      await click(btn('退く'));await next('field');\n      await click(btn('水門'));await next('gate');await openRiver();\n      await click(btn('ようすを見る'));await click(btn('流れが速いところ'));\n      assert.equal((await record()).river,undefined);\n      await click(btn('根のかげ'));assert.equal((await record()).river,1);\n      await click(btn('‹ 戻る'));await next('gate');await click(btn('‹ 戻る'));await next('field');\n      await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));\n      await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');\n      await click(btn('水門'));await next('gate');await openRiver();\n      await click(btn('観察を続ける'));await click(btn('根もとに石の巣を作る'));\n      await btn('もう一度見比べる').waitFor();assert.equal((await record()).river,2);\n      assert.deepEqual((await record()).roster,gateBefore.roster);\n      assert.deepEqual((await record()).squad,gateBefore.squad);\n      assert.equal((await record()).gates,true);\n      await click(btn('‹ 戻る'));await next('gate');\n      console.log('PASS V32 integrated river optional battle + net available + predicted loss; observation retry → resume → complete');\n    }");
+          writeFileSync('scripts/monsters-v32-check.mjs',extended.replace(anchor,"  {\n    const originalCare=await record();\n    const friend=page.locator('[data-care-index=\"1\"]');\n    await click(friend);await next('partner');\n    await page.locator('.gm-profile input').fill('ほたる');\n    await click(btn('名前を保存'));\n    await click(page.locator('.gm-profile button[aria-pressed]'));\n    assert.equal((await record()).roster[1].nickname,'ほたる');\n    assert.equal((await record()).roster[1].favorite,true);\n    await click(btn('‹ 戻る'));\n    await page.locator('.gm-reserve select').nth(2).selectOption('highest');\n    await click(page.locator('.gm-reserve button[aria-pressed]'));\n    assert.equal(await page.locator('[data-care-index]').count(),1);\n    assert.match(await friend.innerText(),/ほたる/);\n    await click(friend);await next('partner');\n    await page.locator('.gm-profile input').fill('');\n    await click(btn('名前を保存'));\n    await click(page.locator('.gm-profile button[aria-pressed]'));\n    await click(btn('‹ 戻る'));\n    await click(page.locator('[data-care-reset]'));\n    assert.deepEqual((await record()).roster,originalCare.roster);\n    assert.deepEqual((await record()).squad,originalCare.squad);\n    console.log('PASS V31 care app: register, favorite, level order, filter, reset; roster/squad unchanged');\n  }\n"+anchor));
+          const checkPath='scripts/monsters-v32-check.mjs';
+          const app=readFileSync(checkPath,'utf8');
+          const beforeAnswer="  const expression = await page.locator('.gm-study h2').innerText();";
+          const afterAnswer="  await snap('study');";
+          if(app.split(beforeAnswer).length!==2||app.split(afterAnswer).length!==2)throw Error("Unknown study flow");
+          writeFileSync(checkPath,app.replace(beforeAnswer,()=>"  const audioPhase=width===390?'offline':width===844?'slow':'normal';\n  const attempted=[], responded=[];\n  const probe=/\\/sfx\\/quiz-show\\/(?:correct|incorrect)\\.(?:ogg|mp3)(?:[?#]|$)/;\n  await page.route(probe,async route=>{\n    assert.equal(new URL(route.request().url()).origin,url.origin);\n    attempted.push([new URL(route.request().url()).pathname,route.request().resourceType()]);\n    if(audioPhase==='offline')return route.fulfill({status:503,contentType:'text/plain',body:'Offline'});\n    if(audioPhase==='slow')await new Promise(resolve=>setTimeout(resolve,520));\n    return route.continue();\n  });\n  page.on('response',res=>{if(probe.test(res.url()))responded.push([new URL(res.url()).pathname,res.status()])});\n  await page.evaluate(()=>{\n    window.__began=[];\n    const play=HTMLMediaElement.prototype.play;\n    HTMLMediaElement.prototype.play=function(...args){\n      if(this.src.includes('/sfx/quiz-show/'))this.addEventListener('playing',()=>{\n        window.__began.push([new URL(this.src).pathname,this.muted,this.volume]);},{once:true});\n      return play.apply(this,args);\n    };\n  });\n  const checkSound=async cue=>{\n    const target='/sfx/quiz-show/'+cue+'.mp3';\n    for(let backoff=0;backoff<60;backoff++){\n      if(responded.some(([p,s])=>p.endsWith(target)) && (audioPhase==='offline'||await page.evaluate(t=>window.__began.some(([p,m,v])=>p.endsWith(t)&&!m&&v>0),target)))break;\n      await page.waitForTimeout(100);\n    }\n    await page.waitForTimeout(150);\n    const playing=await page.evaluate(()=>window.__began);\n    console.log('Audio '+audioPhase+' '+cue,JSON.stringify({attempted,responded,playing}));\n    assert(attempted.some(([p])=>p.endsWith(target)));\n    assert(!attempted.some(([p])=>p.endsWith('.ogg')));\n    assert(responded.some(([p,s])=>p.endsWith(target)&&(audioPhase==='offline'?s===503:[200,206].includes(s))));\n    assert.equal(playing.filter(([p,m,v])=>p.endsWith(target)&&!m&&v>0).length,audioPhase==='offline'?0:1);\n  };\n"+beforeAnswer).replace(afterAnswer,()=>afterAnswer+'\n'+"  await checkSound('correct');\n  await click(btn('次の問題'));\n  const [,nextA,nextB]=(await page.locator('.gm-study h2').innerText()).match(/(\\d+)\\s*\\+\\s*(\\d+)/);\n  const options=page.locator('.gm-study .gm-grid button');\n  const miss=(await options.allInnerTexts()).findIndex(v=>Number(v)!==Number(nextA)+Number(nextB));\n  assert(miss>=0);\n  await click(options.nth(miss));\n  await btn('次の問題').waitFor();\n  await checkSound('incorrect');\n  assert.equal((await record()).study,1);\n  console.log('PASS full app study audio routing and answer count: '+audioPhase);"));
+          {
+          let validation=readFileSync(checkPath,'utf8');
+          { const mark="async function visit(width,height,requestDebug,lite=false) {";if(validation.split(mark).length!==2)throw Error('Missing exact checkpoint: '+mark);validation=validation.replace(mark,()=>""+mark+"\n  const netCase=arguments[4]||'';"); }
+          { const mark="  const open = new URL(url);";if(validation.split(mark).length!==2)throw Error('Missing exact checkpoint: '+mark);validation=validation.replace(mark,()=>"  const heard=[], clips=[];\n  const revealPattern=/\\/sfx\\/quiz-show\\/reveal\\.(?:mp3|ogg)(?:[?#]|$)/;\n  let releaseAudio;\n  const closed=new Promise(resolve=>{releaseAudio=resolve});\n  if(netCase==='mute')await context.addInitScript(()=>{\n    localStorage.setItem('pixel_spire_bgm_mode_v1','STUDY');\n    localStorage.setItem('pixel_spire_app_settings_v1',JSON.stringify({bgmMode:'STUDY',seVolume:0}));\n  });\n  await page.route(revealPattern,async route=>{\n    const u=new URL(route.request().url());\n    if(u.origin!==url.origin)return route.abort();\n    clips.push(u.pathname);\n    if(netCase==='late')await Promise.all([closed,new Promise(r=>setTimeout(r,520))]);\n    await route.continue().catch(()=>{});\n  });\n  await page.addInitScript(()=>{\n    window.__captureStarts=[];\n    const orig=HTMLMediaElement.prototype.play;\n    HTMLMediaElement.prototype.play=function(...args){\n      if(this.src.includes('/sfx/quiz-show/reveal.'))this.addEventListener('playing',()=>{\n        window.__captureStarts.push([new URL(this.src).pathname,this.muted,this.volume]);\n      },{once:true});\n      return orig.apply(this,args);\n    };\n  });\n  const countReveal=async n=>{\n    await page.waitForTimeout(200);\n    if(n)await page.waitForFunction(()=>window.__captureStarts.length>0,null,{timeout:4500});\n    const hits=await page.evaluate(()=>window.__captureStarts);heard.push(hits);\n    assert.equal(hits.length,n,'capture playback '+prefix+' '+netCase);\n    if(n){assert(hits[0][0].endsWith('reveal.mp3'));assert(!hits[0][1]&&hits[0][2]>0)}\n    assert(!clips.some(p=>p.endsWith('.ogg')));\n  };\n"+mark+""); }
+          { const mark="    await click(btn('この子と出発'));\n    await next('field');";if(validation.split(mark).length!==2)throw Error('Missing exact checkpoint: '+mark);validation=validation.replace(mark,()=>""+mark+"\n    if(netCase){\n      if(netCase==='quota')await page.evaluate(k=>{\n        const write=Storage.prototype.setItem;\n        Storage.prototype.setItem=function(key,value){\n          if(key===k)throw new DOMException(\"Synthetic full storage\",\"QuotaExceededError\");\n          return write.call(this,key,value);\n        };\n      },key);\n      const original=await record();\n      await click(btn('捕獲網'));await screen('result').waitFor();\n      if(netCase==='quota'){assert.deepEqual(await record(),original);assert.match(await screen('result').innerText(),/保存できません/);}\n      else assert.deepEqual((await record()).roster.map(m=>m.id),['ember','silk']);\n      if(netCase==='late'){\n        for(let t=0;t<20&&!clips.length;t++)await page.waitForTimeout(50);\n        assert(clips.length>0);await click(btn('フィールドへ'));await next('field');\n        releaseAudio();await page.waitForTimeout(1100);\n      }else if(netCase==='mute')assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('pixel_spire_app_settings_v1')).seVolume),0);\n      await countReveal(0);\n      if(netCase!=='late')assert.equal(clips.length,0);\n      assert.deepEqual(await unchanged(),before);\n      console.log('PASS V34 silence '+netCase,JSON.stringify({clips,heard}));\n      return context.close();\n    }"); }
+          { const mark="    assert.deepEqual(await record(),netStart);";if(validation.split(mark).length!==2)throw Error('Missing exact checkpoint: '+mark);validation=validation.replace(mark,()=>""+mark+"\n    await countReveal(0);assert.equal(clips.length,0);"); }
+          { const mark="    await click(btn('仲間を見る'));";if(validation.split(mark).length!==2)throw Error('Missing exact checkpoint: '+mark);validation=validation.replace(mark,()=>"    await countReveal(1);\n"+mark+""); }
+          { const mark="  await snap('caught');";if(validation.split(mark).length!==2)throw Error('Missing exact checkpoint: '+mark);validation=validation.replace(mark,()=>""+mark+"\n  await countReveal(1);\n  console.log('PASS V34 single reveal '+prefix,JSON.stringify({clips,heard}));"); }
+          { const mark="    await visit(390,844,true,true);";if(validation.split(mark).length!==2)throw Error('Missing exact checkpoint: '+mark);validation=validation.replace(mark,()=>""+mark+"\n    for(const testCase of ['mute','quota','late'])await visit(390,844,true,true,testCase);"); }
+          writeFileSync(checkPath,validation);
+          }
+          {
+          let validation=readFileSync(checkPath,'utf8');
+          { const mark="      await click(btn('ネツナギ'));";if(validation.split(mark).length!==2)throw Error('Missing exact checkpoint: '+mark);validation=validation.replace(mark,()=>"      {\n        const entry=page.locator('[data-river-lab]');\n        const beforeLab=await record();\n        const album=()=>page.evaluate(()=>localStorage.getItem('learning_rogue.gakuro-monsters.album.v1'));\n        const originalAlbum=await album();\n        const checkLab=async bits=>{\n          const now=await record();\n          assert.deepEqual(now,bits?{...beforeLab,riverTrials:bits}:beforeLab);\n          assert.equal(await album(),originalAlbum);\n        };\n        const resultNote=()=>page.locator('.gm-bench-quiz [role=status]').innerText();\n        const solve=async answer=>{await click(btn(answer));await click(btn('実験する'))};\n        assert.equal(beforeLab.river,undefined);\n        assert.equal(beforeLab.riverTrials,undefined);\n        assert(!beforeLab.caught.includes('rootlet')&&!beforeLab.caught.includes('caddis'));\n        await click(entry);\n        await page.evaluate(k=>{\n          const orig=Storage.prototype.setItem;\n          Storage.prototype.setItem=function(n,v){\n            if(n===k){Storage.prototype.setItem=orig;throw new DOMException('Simulated full quota','QuotaExceededError')}\n            return orig.call(this,n,v);\n          };\n        },key);\n        await solve('1');assert.match(await resultNote(),/記録できませんでした/);\n        await checkLab(0);\n        assert.equal(await page.locator('.gm-bench-tabs').getByText(/✓/).count(),0);\n        await click(btn('保存を再試行'));await checkLab(1);\n        assert.match(await resultNote(),/正解！.*守り7から6.*残りは1/);\n        await click(btn('次の課題へ'));await solve('5');await checkLab(3);\n        assert.match(await resultNote(),/正解！.*種2個.*実際の回復は5/);\n        await click(btn('次の課題へ'));await solve('根の絡み → 砂受け');await checkLab(3);\n        assert.match(await resultNote(),/もう一歩！.*弱体は3.*HP減少は0/);\n        await click(btn('やり直す'));await solve('砂受け → 根の絡み');await checkLab(7);\n        assert.match(await resultNote(),/正解！.*弱体は4.*HP減少は0/);\n        await click(btn('２種のところへ戻る'));\n        assert.match(await entry.innerText(),/3\\/3/);await checkLab(7);\n        console.log('PASS V35 integrated river lab: no capture/observation required, storage refusal and retry, guard 7-6=1, HP +5, weak 3/4 vs HP 0, only trial bits');\n      }\n"+mark+""); }
+          { const mark="      await click(btn('観察を続ける'));";if(validation.split(mark).length!==2)throw Error('Missing exact checkpoint: '+mark);validation=validation.replace(mark,()=>"      assert.equal((await record()).riverTrials,7);\n      assert.match(await page.locator('[data-river-lab]').innerText(),/3\\/3/);\n      console.log('PASS V35 integrated return preserves 3/3 in the old save');\n"+mark+""); }
+          writeFileSync(checkPath,validation);
+          }
+          {
+          let validation=readFileSync(checkPath,'utf8');
+          { const mark="    const forestFrom=await record();";if(validation.split(mark).length!==2)throw Error('Missing exact checkpoint: '+mark);validation=validation.replace(mark,()=>"    {\n      const original=await record();\n      const snapshot=structuredClone(original);\n      const twin=()=>({id:'silk',nickname:'コト',xp:0,bond:0,pick:0,nature:1});\n      assert(snapshot.caught.includes('silk') && snapshot.dew && snapshot.wins.includes('captain'));\n      snapshot.roster.push(twin(),twin());\n      const index=snapshot.roster.length-1;\n      const album=()=>page.evaluate(()=>localStorage.getItem('learning_rogue.gakuro-monsters.album.v1'));\n      const photos=await album();assert(photos);\n      const exit=async()=>{\n        await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));await launch().waitFor();\n      };\n      const enter=async fixture=>{\n        if(fixture)await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,fixture]);\n        await click(launch());await click(btn('つづきから'));await next('field');\n      };\n      const hike=async()=>{\n        await click(btn('手帳'));await click(page.locator('[data-silk-trail]'));await next('silkTrail');\n      };\n      const verify=async(cell,bridges,done=false)=>{\n        const now=await record();\n        assert.deepEqual(now,{...snapshot,silkTrail:{cell,bridges,index,done}});\n        assert.equal(await album(),photos);\n      };\n      await exit();await enter(snapshot);await hike();\n      const sel=page.locator('.gm-silk-pick select');\n      assert.equal(await sel.locator('option').filter({hasText:'コト'}).count(),2);\n      await sel.selectOption(String(index));\n      assert.match(await sel.locator('option:checked').innerText(),/コト.*控え/);\n      await click(btn('出発'));await verify(28,0);\n      const go=async d=>click(page.locator('[data-silk-dir=\"'+d+'\"]'));\n      await go('right');await go('up');await verify(22,0);\n      assert(await page.locator('[data-silk-dir=\"right\"]').isDisabled());\n      await page.evaluate(k=>{\n        const prev=Storage.prototype.setItem;\n        Storage.prototype.setItem=function(name,value){if(name===k){Storage.prototype.setItem=prev;throw new DOMException('Test failed bridge write','QuotaExceededError')}return prev.call(this,name,value)};\n      },key);\n      await click(btn('糸を張る'));await page.locator('.gm-silk-failed').waitFor();\n      await verify(22,0);assert.equal(await page.locator('[data-thread]').count(),0);\n      await click(btn('糸を張る'));await go('right');await verify(23,1);\n      await click(btn('‹ 森へ戻る'));await next('field');await verify(23,1);\n      await exit();await enter();await hike();await verify(23,1);\n      assert.equal(await page.locator('[data-thread]').count(),1);\n      await page.locator('.gm-silk-board').focus();\n      for(const k of ['ArrowRight','ArrowUp','ArrowRight'])await page.keyboard.press(k);\n      await verify(18,1);await page.keyboard.press('Enter');await verify(18,2);\n      for(const k of ['ArrowRight','ArrowRight','ArrowUp','ArrowUp','Enter'])await page.keyboard.press(k);\n      await verify(6,2,true);\n      assert.equal(await page.locator('[data-thread]').count(),2);\n      assert(await btn('記録済み').isDisabled());\n      await click(btn('‹ 森へ戻る'));await next('field');await verify(6,2,true);\n      await exit();await enter(original);\n      assert.deepEqual(await record(),original);assert.equal(await album(),photos);\n      console.log('PASS V36 integrated forest: same-name reserve, quota refusal, both bridges, cross-session resume, unaltered photo, roster and expedition, 2D return');\n    }\n"+mark+""); }
+          writeFileSync(checkPath,validation);
+          }
+          JS
+          node scripts/monsters-v32-check.mjs
