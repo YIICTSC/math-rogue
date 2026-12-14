@@ -1453,11 +1453,11 @@ test('In-game weather: 36 skies, proximity, evidence, repetition and optional ne
  }
 })
 
-test('Guide: 56 stable numbers, nine wild routes, secret entries do not leak names or matches',()=>{
+test('Guide: 60 stable numbers, nine wild routes, secret entries do not leak names or matches',()=>{
  const s=game.start('leaf'),before=structuredClone(s)
- assert.equal(game.ids.length,56)
+ assert.equal(game.ids.length,60)
  assert.deepEqual(guide.guideRows(s).map(row=>row.number),game.ids.map((_,i)=>i+1))
- assert.equal(guide.guideRows(s,'','hidden').length,55)
+ assert.equal(guide.guideRows(s,'','hidden').length,59)
  assert.equal(guide.guideRows(s,'＃２')[0].name,game.name('leaf'))
  assert.equal(guide.guideRows(s,'このはね')[0].id,'leaf')
  assert.equal(guide.guideRows(s,game.name('grove')).length,0)
@@ -1473,7 +1473,8 @@ test('Guide: 56 stable numbers, nine wild routes, secret entries do not leak nam
  for(const id of game.ids){
   const info=guide.family(id)
   assert.ok(info.forms.includes(id))
-  if(game.riverForm(id)){assert.equal(info.zone,'water');assert.equal(info.wild,undefined)}
+  if(game.sensorForm(id)){assert.equal(info.zone,'city');assert.equal(info.wild,undefined)}
+  else if(game.riverForm(id)){assert.equal(info.zone,'water');assert.equal(info.wild,undefined)}
   else assert.equal(info.zone==='event',!info.wild)
   if(info.wild)assert.ok(meadow.regionPoints({...s,region:info.zone}).includes(info.wild))
  }
@@ -1651,7 +1652,7 @@ test('River: additions at the same gate, reversible exploration, one paired note
  assert.deepEqual(game.gatePoint,[7,5])
  assert.equal(game.wildlife.length,20)
  assert.deepEqual(game.ids.slice(0,52),'ember leaf aqua silk blaze grove tide wing glint lantern spore cap ripple chime reed crane geode basalt mole miner spark volt coil dynamo spring geyser cinder caldera fluff drift floe berg wisp bloom veil eclipse scale shell fang wyrm chalk golem oak crab pincer bulwark schoolwyrm stray crow hornet goldfish gremlin'.split(' '))
- assert.deepEqual(game.ids.slice(52),['caddis','weaver','rootlet','reedveil'])
+ assert.deepEqual(game.ids.slice(52,56),['caddis','weaver','rootlet','reedveil'])
  const s=riverSave()
  assert.deepEqual(game.migrate(structuredClone(s)),s)
  assert.equal(game.visitRiver(s),false)
@@ -1970,4 +1971,130 @@ test('Red pencil: never reveal pending work; discard only invalid or stale pages
  assert.deepEqual(game.migrate({...s,redPen:{forest:'shade',river:'unknown',motion:'hover'}}),
   {...s,redPen:{forest:'shade',motion:'hover'}})
  assert.throws(()=>game.migrate({...s,squad:[],redPen:{forest:'unknown'}}))
+})
+
+function senseSave(){
+ const s=game.start('leaf')
+ for(const id of ['leaf','silk','glint','spore','ripple','reed','mole','geode','spark','coil'])game.observe(s,id,true)
+ Object.assign(s,{dew:true,gates:true,cave:true,region:'city',x:7,y:5,
+  wins:['member','captain','waterMember','waterCaptain','mineMember','mineCaptain']})
+ assert.ok(game.valid(s))
+ return s
+}
+
+test('Two senses: optional controls do not change the 20 field marks, circuit, certificates or thresholds',()=>{
+ assert.deepEqual(game.ids.slice(56),['twinfin','layerbee','pendhorn','tiltguard'])
+ assert.equal(game.wildlife.length,20)
+ assert.deepEqual(game.circuitPoint,[7,5])
+ const s=senseSave()
+ assert.equal(game.visitSensors(s),false)
+ assert.equal(game.noteSensors(s,0),false)
+ assert.ok(game.connectCircuit(s,[1,1,0,1,0,0,0,0,0]))
+ assert.equal(game.noteSensors(s,0),false)
+ const base=structuredClone(s)
+ assert.deepEqual(game.migrate(base),base)
+ for(const id of game.ids.slice(56)){
+  assert.equal(guide.guideFile(s,id),undefined)
+  assert.equal(guide.guideRows(s,game.name(id)).length,0)
+ }
+ for(const patch of [{region:'forest'},{x:5},{circuit:undefined}]){
+  const away={...structuredClone(s),...patch},before=structuredClone(away)
+  assert.equal(game.visitSensors(away),false)
+  for(const id of game.sensorPair){
+   const b=game.encounter(away,id)
+   assert.equal(game.captureRate(away,b),0);game.castNet(away,b,0)
+   assert.equal(b.outcome,null);b.outcome='caught';game.settle(away,b)
+  }
+  assert.deepEqual(away,before)
+ }
+ assert.ok(game.visitSensors(s))
+ const open={...base,seen:[...base.seen,...game.sensorPair]}
+ assert.deepEqual(s,open)
+ assert.ok(game.canDuel(s,'cityMember'))
+ for(const v of [-1,4,256,false,null,1.5,'1',NaN])assert.equal(game.noteSensors(s,v),false)
+ let mask=0
+ for(const index of [0,3,2,1]){
+  assert.equal(game.sensorIndex(!!(index&1),!!(index&2)),index)
+  assert.equal(game.reacts('both',index),index===3)
+  assert.equal(game.reacts('one',index),index===1||index===2)
+  assert.ok(game.noteSensors(s,index))
+  mask|=1<<index
+  assert.equal(game.noteSensors(s,index),false)
+  assert.deepEqual(game.migrate(structuredClone(s)),{...open,senses:mask})
+  assert.deepEqual(guide.guideRows(s,'','observed','city').map(r=>r.id),mask===15?['spark','coil',...game.sensorPair]:['spark','coil'])
+ }
+ for(const senses of [0,-1,16,'15',null,true,1.5,{}]){
+  assert.equal(game.valid({...s,senses}),false)
+  assert.deepEqual(game.migrate({...s,senses}),open)
+ }
+ assert.deepEqual(game.migrate({...base,senses:15}),base)
+ assert.throws(()=>game.migrate({...s,circuit:undefined}))
+ assert.throws(()=>game.migrate({...s,seen:[...s.seen,'layerbee']}))
+ assert.throws(()=>game.migrate({...s,senses:0,squad:[]}))
+ game.travel(s,'mine');assert.equal(game.atSensors(s),false)
+ assert.equal(game.migrate(s).senses,15)
+})
+test('Two senses: net and evolve before any experiment, preserve slots on return',()=>{
+ const s=senseSave();s.circuit=true
+ assert.ok(game.visitSensors(s))
+ for(const id of game.sensorPair){
+  const b=game.encounter(s,id)
+  assert.ok(game.captureRate(s,b)>0);game.castNet(s,b,0);game.settle(s,b)
+  const p=s.roster.at(-1)
+  assert.equal(p.id,id);assert.equal(game.moves(p).length,4)
+  p.xp=10;p.bond=2
+  assert.equal(game.moves(p).length,5);assert.ok(game.equip(p,0,[1,3,4]))
+  assert.equal(game.canEvolve(p),false)
+  p.xp=20;game.evolve(p,s)
+  assert.equal(game.nextForm(id),p.id)
+  assert.equal(game.moves(p).length,6);assert.deepEqual(game.slots(p),[1,3,4])
+  assert.equal(game.captureRate(s,game.encounter(s,p.id)),0)
+  assert.deepEqual(guide.guideFile(s,p.id).members,[s.roster.length-1])
+  assert.equal(s.senses,undefined)
+ }
+ assert.deepEqual(game.migrate(structuredClone(s)),s)
+})
+test('Two senses: charge and guard read before the card; pulse never blocks retaliation or doubles damage',()=>{
+ for(const id of game.ids.slice(56))for(const charge of [0,1,3])for(const guard of [0,2,10])for(const n of [0,1,2,3,4,5]){
+  if(n===5&&game.nextForm(id))continue
+  const s=game.start(id),p=s.roster[0]
+  p.xp=10;p.nature=2
+  const both=game.species[id][1]==='雷'
+  const foe=both?'aqua':'leaf'
+  const b=game.encounter(s,foe),a=game.ally(b)
+  Object.assign(a,{charge,guard,hand:[n]});b.foe.counter=4
+  const before=structuredClone(b),hit=game.preview(s,b,0)
+  assert.deepEqual(b,before)
+  const reaction=both?n>=3:n===2||n===3||n===5
+  const mark=both?n===3||n===5:n===2
+  const vib=guard>0||mark
+  const bonus=reaction&&(both?charge>0&&vib:(charge>0)!==vib)?4:0
+  const power=(both?[5,0,0,4,7,12]:[5,0,4,6,0,13])[n]
+  const expected=power?Math.ceil((power+1+bonus)*(n===0?1:1.25)):0
+  assert.equal(hit.raw,expected)
+  assert.equal(hit.discharge,0);assert.equal(hit.generated,0)
+  assert.deepEqual(hit.signal,reaction?{index:Number(charge>0)+2*Number(vib),spent:charge,bonus}:undefined)
+  game.playCard(s,b,0)
+  assert.deepEqual(b.actualDeltas.signal,hit.signal)
+  assert.equal(a.charge,reaction?0:n===1?charge:Math.min(3,charge+1))
+  assert.equal(a.hp,before.allies[0].hp-(power?Math.max(0,4-guard):0))
+  assert.equal(a.guard,Math.max(0,guard-(power?4:0))+hit.block)
+  assert.equal(b.foe.hp,before.foe.hp-hit.loss)
+  assert.equal(a.discard.includes(n),n!==5)
+ }
+})
+test('Two senses: enemy uses the same rules after guard resets, including pulse mark and charge loss',()=>{
+ for(const id of game.sensorPair)for(const opening of [0,1]){
+  const s=game.start('ember'),b=game.encounter(s,id)
+  b.foe.hand=[opening,3]
+  game.endTurn(s,b)
+  const before=structuredClone(b),hit=game.enemyPreview(s,b)
+  assert.deepEqual(b,before)
+  const expected={index:(id==='twinfin'?2:0)+Number(opening===0),spent:Number(opening===0),bonus:opening===0?4:0}
+  assert.deepEqual(hit.signal,expected)
+  const hp=game.ally(b).hp
+  game.endTurn(s,b)
+  assert.deepEqual(b.actualDeltas.signal,expected)
+  assert.equal(b.foe.charge,0);assert.equal(hp-game.ally(b).hp,hit.loss)
+ }
 })

@@ -4,14 +4,18 @@ import type {Motion} from './monsterModels'
 
 // Each instance owns its rig, texture and playback state. No global caches:
 // leaving a stage or switching the party must also release the bone texture.
-export function chalkActor(id:'caddis'|'weaver'|'rootlet'|'reedveil'|'gremlin'|'hornet'|'goldfish'|'stray'|'crow'|'chalk'|'golem'|'oak'|'schoolwyrm', loaded:()=>void, fail:()=>void) {
-  const mature=id!=='chalk'&&id!=='caddis'&&id!=='rootlet'
+export function chalkActor(id:'twinfin'|'layerbee'|'pendhorn'|'tiltguard'|'caddis'|'weaver'|'rootlet'|'reedveil'|'gremlin'|'hornet'|'goldfish'|'stray'|'crow'|'chalk'|'golem'|'oak'|'schoolwyrm', loaded:()=>void, fail:()=>void) {
+  const mature=id!=='twinfin'&&id!=='pendhorn'&&id!=='chalk'&&id!=='caddis'&&id!=='rootlet'
   const parent=new T.Group(), source=new T.Group(), target=new T.Group()
   parent.add(source,target)
   if(id==='schoolwyrm')parent.userData.schoolHall=true
   if(id==='crow')parent.userData.schoolBird=true
   // Rounded bind-pose bounds with clearance for the turning wings and leaf crests.
-  const size=id==='caddis'?new T.Vector3(1.23,1.14,2.66):
+  const size=id==='twinfin'?new T.Vector3(2.53,1.03,.59):
+    id==='layerbee'?new T.Vector3(2.75,2.14,.71):
+    id==='pendhorn'?new T.Vector3(1.86,2.03,.65):
+    id==='tiltguard'?new T.Vector3(2.43,1.39,1.46):
+    id==='caddis'?new T.Vector3(1.23,1.14,2.66):
     id==='weaver'?new T.Vector3(1.81,2.41,2.27):
     id==='rootlet'?new T.Vector3(1,1.79,.78):
     id==='reedveil'?new T.Vector3(2.64,2.47,.93):
@@ -79,6 +83,7 @@ export function chalkActor(id:'caddis'|'weaver'|'rootlet'|'reedveil'|'gremlin'|'
     mixer.update(0)
   }
   return {parent,pose,size,spinWidth,awaken:(_visible:boolean)=>{},coilBody:true,
-    mature,source,target,color:id==='caddis'?'#ffcd82':id==='weaver'?'#67efe2':
+    mature,source,target,color:id==='twinfin'?'#ff8e93':id==='layerbee'?'#e472a3':
+      id==='pendhorn'?'#92e9e3':id==='tiltguard'?'#ec975b':id==='caddis'?'#ffcd82':id==='weaver'?'#67efe2':
       id==='rootlet'?'#d9ed63':id==='reedveil'?'#57dcad':id==='gremlin'?'#66cc66':id==='hornet'?'#ffcc00':id==='goldfish'?'#ff7733':id==='stray'?'#cb8148':id==='crow'?'#e0b000':id==='schoolwyrm'?'#81d7ff':id==='oak'?'#ffbf29':mature?'#4dffc3':'#b4fff1'}
 }

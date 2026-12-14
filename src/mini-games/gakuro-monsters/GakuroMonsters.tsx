@@ -1,3 +1,4 @@
+import SensorStudy from './SensorStudy'
 import RedPencil from './RedPencil'
 import React,{useRef,useState} from 'react'
 import type {LanguageMode} from '../../types'
@@ -43,7 +44,7 @@ import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
 import './monsters.css'
 
-type Page='redPen'|'silkTrail'|'river'|'echo'|'diel'|'watchlife'|'net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
+type Page='sensors'|'redPen'|'silkTrail'|'river'|'echo'|'diel'|'watchlife'|'net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
 type Props={onExit:()=>void;languageMode?:LanguageMode}
 type Tr=(ja:string,en:string)=>string
 const art='sprites/mini-game-titles/gakuro-monsters.webp'
@@ -315,7 +316,13 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <IceCave s={s} t={t} submit={route=>update(d=>{bio.finishSlide(d,route)})}/></>)
  if(page==='thermal')return box(<>{heading(t('紅蓮学園 · 観測所','Guren · Observatory'))}
   <Thermal s={s} t={t} submit={route=>update(d=>{bio.finishHike(d,route)})}/></>)
+ if(page==='sensors'&&bio.atSensors(s)&&bio.sensorKnown(s))return box(<>{heading(t('雷明 · ふたつの感覚器','Raimei · Two senses'),()=>to('circuit'))}
+  <SensorStudy s={s} t={t} low={low} english={english} save={trySave} fight={id=>launch(id)}/></>)
  if(page==='circuit')return box(<>{heading(t('雷明科学学園 · 回路室','Raimei · Circuits'))}
+  {bio.atSensors(s)&&<button data-sensors="" className="gm-cta" onClick={()=>{
+   if(bio.sensorKnown(s)||trySave(bio.visitSensors))to('sensors')
+   else error(t('発見を保存できません。空き容量を確認してください。','Discovery not saved. Check available storage.'))
+  }}>{t('ふたつの感覚器 · 任意調査','Two senses · Optional')}{s.senses===15?' ✓':''}</button>}
   <Circuit s={s} t={t} submit={turns=>update(d=>{bio.connectCircuit(d,turns)})}/></>)
  if(page==='cave')return box(<>{heading(t('岩峰工科学園 · 洞窟','Iwamine · Cave'))}
   <Mine s={s} t={t} submit={path=>update(d=>{bio.crossCave(d,path)})}/></>)
@@ -374,6 +381,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  <button onClick={()=>book('settings',page)}>{t('設定','Settings')}</button><button onClick={()=>{persist(s);say(t('保存を実行しました','Save requested'))}}>{t('セーブ','Save')}</button><button onClick={title}>{t('タイトルへ','Title')}</button></div>
  <p role="status">{toast}</p>
  {page==='journal'&&(dragon?<Relic s={s} t={t}/>:stars?<RuneCircle s={s} t={t}/>:snow?<IceCave s={s} t={t}/>:volcano?<Thermal s={s} t={t}/>:city?<Circuit s={s} t={t}/>:mine?<Mine s={s} t={t}/>:water?<WaterSurvey s={s} t={t}/>:guide)}
+ {city&&s.circuit&&<p>{t('回路室で任意調査「ふたつの感覚器」','Optional: Two senses at the circuit lab')}{s.senses===15?' ✓':''}</p>}
  {water&&s.gates&&<p>{t('水門で任意調査「川底の小さな建築家」','Optional: Little river architects at the gates')}{s.river===2?' ✓':''}</p>}
  {bio.forestOpen(s)&&<p>{t('研究認定証','Certificates')} · {t('若葉','Wakaba')} ✓ · {t('水鏡','Mikagami')} {s.wins.includes('waterCaptain')?'✓':'○'} · {t('岩峰','Iwamine')} {s.wins.includes('mineCaptain')?'✓':'○'} · {t('雷明','Raimei')} {s.wins.includes('cityCaptain')?'✓':'○'} · {t('紅蓮','Guren')} {s.wins.includes('volcanoCaptain')?'✓':'○'} · {t('白銀','Shirogane')} {s.wins.includes('snowCaptain')?'✓':'○'} · {t('星詠み','Hoshiyomi')} {s.wins.includes('starsCaptain')?'✓':'○'} · {t('竜星','Ryusei')} {s.wins.includes('dragonCaptain')?'✓':'○'}</p>}
  {bio.forestOpen(s)&&travel}
@@ -409,7 +417,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   {(id==='wisp'||id==='bloom'||id==='veil'||id==='eclipse')&&<p>{t('✦ 精霊は手札の攻撃を先頭へ。なければ山札から攻撃技を１枚探すよ。次の攻撃は威力＋５。◇ 幻影は一度だけ６まで防ぐ。どちらも重ならないよ。','A spirit moves an attack to the front, searching the draw pile if needed. Next attack: +5 power. A mirage absorbs up to 6 once. Neither stacks.')}</p>}
   {bio.species[id][1]==='氷'&&<p>{t('凍結させた相手は次の攻撃の威力が３下がるよ。味方の凍結は最初の攻撃だけ⚡＋１。効果は１ターン。','Frost weakens an opponent’s attack by 3. Your first attack costs one more. Frost expires after one turn.')}</p>}
   {['spring','geyser','cinder','caldera'].includes(id)&&<p>{t('火傷は毎ターンHP−２、最長３ターン。反動は自分の守りを無視してHPを減らすけど、反動だけなら必ず１残るよ。','Burn costs 2 HP for up to three turns. Recoil bypasses guard but leaves at least 1 HP.')}</p>}
-  {bio.species[id][1]==='雷'&&<p>{t('電光の粒は１ターン１枚まで生成。使わないと消えるよ。充電は最大３、放電で１つにつき威力＋２。連鎖はこのターンの先の攻撃１回につき＋２、最大＋４。','One temporary spark per turn. Store 3 charges, then discharge for +2 each. Chain adds +2 per earlier attack this turn, up to +4.')}</p>}
+  {bio.sensorForm(id)&&<p>{t('光は充電１以上、振動は防御１以上か技の振動印。','Light means charge. Vibration means guard or a pulse mark on this card. ')}
+   {bio.species[id][1]==='雷'?t('両方がそろえば威力＋４。','Both give +4 power. '):t('片方だけで威力＋４。','Exactly one gives +4 power. ')}
+   {t('反応する技は、条件が合わなくても充電を全部使うよ。','Reaction moves spend all charge even without a match.')}</p>}
+  {!bio.sensorForm(id)&&bio.species[id][1]==='雷'&&<p>{t('電光の粒は１ターン１枚まで生成。使わないと消えるよ。充電は最大３、放電で１つにつき威力＋２。連鎖はこのターンの先の攻撃１回につき＋２、最大＋４。','One temporary spark per turn. Store 3 charges, then discharge for +2 each. Chain adds +2 per earlier attack this turn, up to +4.')}</p>}
   <p>{t('選択中の技','Chosen techniques')} · {bio.slots(partner).map(n=>bio.catalog(partner)[n].name).join(' / ')}</p>
   <small>{t('なつき度♥2できずな突き、学習で1問正解するとひらめきを習得。','Bond ♥2 unlocks Bond Strike. Answer a question to learn Insight.')}</small></>)
  }
@@ -486,7 +497,9 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   else {if(copy.potions!==current.current!.potions)persist(copy);setBattle(next)}
  }
  const intent=bio.intent(b),forecast=bio.enemyPreview(s,b)
- const resource=(m:bio.Move,hit:ReturnType<typeof bio.preview>)=>m.spendGuard?'◆−'+hit.guardSpent:
+ const resource=(m:bio.Move,hit:ReturnType<typeof bio.preview>)=>hit.signal?
+  (m.sense==='both'?t('両方','Both'):t('片方','One'))+(m.pulse?t('・印','·Pulse'):'')+' +'+hit.signal.bonus+t(' 消灯',' Off'):
+  m.spendGuard?'◆−'+hit.guardSpent:
   m.seed!==undefined?t('種＋','Seed +')+hit.seed:m.sprout||m.shelter||m.seedHeal||m.seedWeak?t('種−','Seed −')+hit.fruit+(m.cleanse?t(' 浄化',' Cleanse'):''):
   m.generate&&!hit.generated?t('粒は使用済み','No more sparks'):m.description
  const cue=forecast.cancelled?t('行動前に決着','Status KO'):forecast.attack?t('予告 HP−','Hit −')+forecast.loss:t('予告 · 補助','Support')
@@ -497,7 +510,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {b.rival&&<RivalIntro b={b} t={t}/>}
  {b.cup&&<CupIntro t={t} b={b}/>}
  {b.actualDeltas?.awakened===1&&<Resonance key={b.serial} t={t} enemy={b.action==='hit'}/>}</div>
- <div className="gm-status"><b>{'T'+b.turn+' ⚡'+b.energy+'/3'}</b><span>{a.freeze?t('凍結 · 初撃⚡＋１','Frost · first hit ⚡+1'):b.mikagami?forecast.cancelled?'':nagiTip(b,t):b.cellar?(intent.quake?(a.guard>=4?t('✓ 揺れを軽減','✓ Quake reduced'):t('防御４で軽減','Guard 4 now')):t('古龍の試練','Dragon trial')):b.shore?(b.shore.round===0?t('勝利で保護','Win to rescue'):b.shore.played?t('✓ 専用技を記録','✓ Skill recorded'):t('使おう：','Play ')+bio.catalog(s.roster[b.shore.lead])[4].name):b.tower?t('研究塔 ','Tower ')+b.tower.floor+t('F · HP持ち越し','F · HP carries'):b.cup?commentary(b,t):rivalComment(b,t)}</span><span>{t('予告','Intent')} · {forecast.cancelled?t('行動前に決着','Status KO'):intent.breath?t('炎ブレス HP−','Fire HP−')+forecast.loss:intent.name}{!b.tower&&b.foe.summon&&intent.damage?t('＋５','+5'):''} {intent.breath||forecast.cancelled?'':b.mikagami?(forecast.attack?'HP−'+forecast.loss+' ':'')+(forecast.block?'◆'+forecast.block+' ':'')+(forecast.heal?'♥'+forecast.heal:''):b.cellar||b.tower?(forecast.attack?'HP−'+forecast.loss+' ':'')+stat({...intent,damage:0,heal:forecast.heal,block:forecast.block,burn:forecast.burn,recoil:forecast.recoil}):bio.riverForm(b.id)?(forecast.attack?'HP−'+forecast.loss+' ':'')+stat({...intent,damage:0,heal:forecast.heal,block:forecast.block,weak:forecast.weak,description:resource(intent,forecast)}):b.id==='oak'?(forecast.loss?'HP−'+forecast.loss+' ':'')+'◆'+forecast.block+(forecast.seed?t(' 種＋',' Seed +')+forecast.seed:''):stat(intent)}</span></div>
+ <div className="gm-status"><b>{'T'+b.turn+' ⚡'+b.energy+'/3'}</b><span>{a.freeze?t('凍結 · 初撃⚡＋１','Frost · first hit ⚡+1'):b.mikagami?forecast.cancelled?'':nagiTip(b,t):b.cellar?(intent.quake?(a.guard>=4?t('✓ 揺れを軽減','✓ Quake reduced'):t('防御４で軽減','Guard 4 now')):t('古龍の試練','Dragon trial')):b.shore?(b.shore.round===0?t('勝利で保護','Win to rescue'):b.shore.played?t('✓ 専用技を記録','✓ Skill recorded'):t('使おう：','Play ')+bio.catalog(s.roster[b.shore.lead])[4].name):b.tower?t('研究塔 ','Tower ')+b.tower.floor+t('F · HP持ち越し','F · HP carries'):b.cup?commentary(b,t):rivalComment(b,t)}</span><span>{t('予告','Intent')} · {forecast.cancelled?t('行動前に決着','Status KO'):intent.breath?t('炎ブレス HP−','Fire HP−')+forecast.loss:intent.name}{!b.tower&&b.foe.summon&&intent.damage?t('＋５','+5'):''} {intent.breath||forecast.cancelled?'':b.mikagami?(forecast.attack?'HP−'+forecast.loss+' ':'')+(forecast.block?'◆'+forecast.block+' ':'')+(forecast.heal?'♥'+forecast.heal:''):b.cellar||b.tower?(forecast.attack?'HP−'+forecast.loss+' ':'')+stat({...intent,damage:0,heal:forecast.heal,block:forecast.block,burn:forecast.burn,recoil:forecast.recoil}):bio.riverForm(b.id)||bio.sensorForm(b.id)?(forecast.attack?'HP−'+forecast.loss+' ':'')+stat({...intent,damage:0,heal:forecast.heal,block:forecast.block,weak:forecast.weak,description:resource(intent,forecast)}):b.id==='oak'?(forecast.loss?'HP−'+forecast.loss+' ':'')+'◆'+forecast.block+(forecast.seed?t(' 種＋',' Seed +')+forecast.seed:''):stat(intent)}</span></div>
  <div className="gm-hand">{a.hand.map((n,i)=>{
   const m=a.cards[n],hit=bio.preview(s,b,i)
   const forecast=hit.attack?(hit.combo?'✦':hit.dodged?'◇':effectText(hit.ratio,t))+' HP−'+hit.loss+(hit.counter?' ↩'+hit.counter:''):''

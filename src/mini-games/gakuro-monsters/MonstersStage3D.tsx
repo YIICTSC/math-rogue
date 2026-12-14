@@ -68,6 +68,8 @@ const silhouettes:Record<string,[string,string]> = {
   geyser:['#ff7c9a','M21 52Q17 20 49 24Q81 20 79 52L96 77L77 74L72 80Q90 88 90 70Q99 88 71 91Q19 96 24 74L5 78Z'],
   cinder:['#504a65','M21 54Q16 30 45 27Q67 24 76 46L83 35L92 33L91 67L78 70L83 82L65 78L58 89L36 86L27 78L10 85L18 69L9 63Z'],
   caldera:['#513340','M18 50L33 24L35 11L65 11L74 33L80 46L88 35L94 34L91 68L78 70L85 88L68 80L57 88L33 85L23 80L8 86L15 69L8 60Z'],
+  twinfin:['#ff8e93',''], layerbee:['#e472a3',''],
+  pendhorn:['#92e9e3',''], tiltguard:['#ec975b',''],
   spark:['#323968','M18 47Q7 23 20 14Q33 8 40 25L58 25Q71 8 79 17L93 9L87 24L95 23L81 51L96 46L87 70L68 80L65 93L54 93L50 83L45 93H33L31 80L13 72L4 46Z'],
   volt:['#504598','M22 46L4 35L11 29L8 18L23 14L36 23L41 9L59 19L55 22Q70 8 78 16L94 6L89 24L98 22L78 51L96 45L88 72L69 80L65 93L54 93L50 83L45 93H33L31 80L13 72L4 46Z'],
   coil:['#73e8c4','M21 75Q5 39 29 33Q45 23 67 34Q93 37 93 64L94 84L19 88Q4 82 21 75Z'],
@@ -174,8 +176,56 @@ function variantLabel(id:string|undefined,variant?:boolean,english?:boolean) {
   if(id==='ripple'||id==='chime')return english?' · Rainbow Ripple':'・虹の波紋'
   return ''
 }
+const isFan=(id:string)=>id==='twinfin'||id==='layerbee'
+const isSensor=(id:string)=>isFan(id)||id==='pendhorn'||id==='tiltguard'
+
+// The two sides are always screen-relative. No colour or animation cue is
+// required: a static front view also serves as the offline study diagram.
+function SenseBadge({id,frame}:{id:string;frame?:number}){
+  const fan=isFan(id), adult=id==='layerbee'||id==='tiltguard'
+  const overlap=fan&&frame===3, y=fan?(adult?70:85):(adult?71:91)
+  const sides=[-1,1]
+  return <svg aria-hidden data-sense-badge={id} data-sense-frame={frame} viewBox={fan?'-3 -3 166 134':adult?'-12 0 184 122':'-6 0 172 122'}
+    style={{height:'98%',maxWidth:'98%',minWidth:0,flex:1}} stroke="#332240" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">
+    {fan?<g>
+      {sides.map(s=><g key={s} transform={'translate('+(80+13*s)+' '+(y-2)+') scale('+s+' 1) rotate('+(overlap?-97:adult?-46:-4)+')'}>
+        {(adult?[0,1,2]:[0]).map(i=><g key={i} transform={'scale('+(1-i*.19)+')'}>
+          <path fill={adult?['#ffdfd2','#fc988e','#b94570'][i]:'#ed828a'} d="M0 0L36-25Q44-30 49-21Q59-20 58-11Q66-5 61 2Q64 12 57 15Q54 24 46 22Q41 28 35 23Z"/>
+          <path stroke="#a74965" fill="none" d="M4 0L46-16M4 0L54 0M4 0L44 15"/>
+        </g>)}
+      </g>)}
+      {adult&&sides.map(s=><path key={s} transform={'translate(80 85) scale('+s+' 1)'} fill="none" strokeWidth="4.8" d="M9 1Q23-4 23 8M8 11Q21 4 22 19M6 20Q17 14 17 27"/>)}
+      <path fill="#98365b" transform={'translate(80 '+y+') scale(1 '+(adult?1:.63)+')'} d="M-16 0Q-16 29 0 50Q16 29 16 0ZM-12 20L0 27L12 20M-8 32L0 37L8 32"/>
+    </g>:<g>
+      {adult?<path fill="#413155" d="M35 102Q34 46 80 46Q126 46 125 102L114 99V109H96V92H64V109H46V99Z"/>:
+        <path fill="#44355c" d="M63 112Q66 79 80 77Q94 79 97 112L86 115L80 109L74 115Z"/>}
+      {sides.map(s=>{
+        const move=frame===(s<0?1:2)
+        return <g key={s} transform={'translate(80 0) scale('+s+' 1)'}>
+          <path fill="none" strokeWidth="7" stroke="#b75d3c" d={adult?'M18 63Q47 18 51 47':'M6 87Q5 13 23 10Q43 5 41 28'}/>
+          <g transform={'translate('+(adult?'51 47':'41 28')+') rotate('+(move?-49:0)+')'}>
+            <path d="M0 0V15" stroke="#ffd481" strokeWidth="4"/>
+            <path d="M0 10Q-19 41 0 41Q19 41 0 10Z" fill="#91ede4"/>
+            <circle r="4" fill="#ef9257"/>
+          </g>
+          {adult&&<path transform={'rotate('+(move?-55:0)+' 10 54)'} fill="#d87854" d="M6 53Q31 49 45 73L22 69L27 77L6 71Z"/>}
+        </g>
+      })}
+    </g>}
+    <g transform={'translate(80 '+y+')'}>
+      <path fill={fan?'#fff1d8':'#484070'} stroke={fan?'#6c2445':'#df8154'} d="M0-17Q31 9 0 15Q-31 9 0-17Z"/>
+      {sides.map(s=><ellipse key={s} cx={6*s} cy="1" rx="2.4" ry="3.6" stroke="none" fill={fan?'#641135':'#fff5dc'}/>)}
+      <path d="M-3 7Q0 10 3 7" stroke={fan?'#651434':'#fff4c2'} fill="none" strokeWidth="1.3"/>
+    </g>
+  </svg>
+}
 function Badge({id,awakened,variant,motionFrame}:{id:string;motionFrame?:number;awakened?:boolean;variant?:boolean}) {
   const [failed,setFailed]=useState('')
+  if(isSensor(id)){
+    if(motionFrame!==undefined||failed===id)return <SenseBadge id={id} frame={motionFrame}/>
+    return <img alt="" aria-hidden data-raimei-badge={id} src={assetUrl('sprites/gakuro-monsters/raimei/'+id+'.webp')}
+      onError={()=>setFailed(id)} draggable={false} style={{height:'98%',maxWidth:'98%',minWidth:0,flex:1,objectFit:'contain'}}/>
+  }
   if((id==='caddis'||id==='weaver'||id==='rootlet'||id==='reedveil')&&failed!==id){
     return <img alt="" aria-hidden data-river-badge={id} src={assetUrl('sprites/gakuro-monsters/river/'+id+'.webp')}
       onError={()=>setFailed(id)} draggable={false}
@@ -723,6 +773,19 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       // Freeze the exact bones of the study clip. Keep the same canvas and
       // mixer for all four steps. Nose points up so screen left is fish left.
       const frame=controls.current.frame
+      if(!pair&&isSensor(monsterId)){
+        m.parent.userData.studyFrame=frame
+        if(frame!==undefined){
+          // Fit all positions, including raised fins and the extended weights.
+          const h=monsterId==='twinfin'?1.59:monsterId==='layerbee'?2.31:monsterId==='pendhorn'?2.04:1.43
+          const w=monsterId==='tiltguard'?3.28:monsterId==='pendhorn'?2.65:m.size.x
+          const fit=Math.min(1.72/h,1.86*ratio/w)
+          m.parent.position.set(0,-.5*h*fit,0)
+          m.parent.rotation.set(0,0,0)
+          m.parent.scale.setScalar(fit)
+        }
+        if(shadow)shadow.visible=frame===undefined
+      }
       if(!pair&&(monsterId==='goldfish'||monsterId==='hornet')){
         m.parent.userData.studyFrame=frame
         if(frame!==undefined){
@@ -1139,7 +1202,7 @@ export default function MonstersStage3D(props:StageProps){
   const {monsterId,name,allyId,allyName,action,actionKey,mode='partner',className,lowPower,english}=props
   const host=useRef<HTMLDivElement>(null)
   const engine=useRef<ReturnType<typeof makeStage>|null>(null)
-  const frame=mode==='partner'&&!allyId&&(monsterId==='hornet'||monsterId==='goldfish')&&Number.isInteger(props.motionFrame)
+  const frame=mode==='partner'&&!allyId&&(monsterId==='hornet'||monsterId==='goldfish'||isSensor(monsterId))&&Number.isInteger(props.motionFrame)
     ? Math.max(0,Math.min(3,props.motionFrame!)) : undefined
   const controls=useRef({zoom:1,yaw:0,foe:false,ally:false,frame})
   const inspect=mode==='dex'
@@ -1161,7 +1224,7 @@ export default function MonstersStage3D(props:StageProps){
   const magicView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!inspect&&mode!=='evolution'&&(props.stars??['wisp','bloom','veil','eclipse'].includes(monsterId))
   const snowView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!inspect&&mode!=='evolution'&&(props.snow??['fluff','drift','floe','berg'].includes(monsterId))
   const volcanoView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!inspect&&mode!=='evolution'&&(props.volcano??['spring','geyser','cinder','caldera'].includes(monsterId))
-  const cityView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo'].includes(monsterId))
+  const cityView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo','twinfin','layerbee','pendhorn','tiltguard'].includes(monsterId))
   const mineView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner'].includes(monsterId))
   const waterView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!inspect&&mode!=='evolution'&&(nursery?nursery==='water':props.water??['ripple','chime','reed','crane','caddis','weaver','rootlet','reedveil'].includes(monsterId))
   const initial=action??(mode==='capture'?'capture':mode==='evolution'?'evolve':'idle')
@@ -1205,11 +1268,15 @@ export default function MonstersStage3D(props:StageProps){
   },[props.awakened,props.allyAwakened,frame])
   const pointer=useRef<{x:number,id:number}|null>(null)
   const activeLabel=english?' · Awakened':'・共鳴覚醒'
-  const observation=frame===undefined?'':monsterId==='hornet'
+  const observation=frame===undefined?'':isSensor(monsterId)
+    ? (isFan(monsterId)
+      ? (frame===3?(english?'Fins overlap':'羽が重なる'):(english?'Fins apart':'羽は離れたまま'))
+      : (frame===1?(english?'Left opens':'左が開く'):frame===2?(english?'Right opens':'右が開く'):(english?'Both at rest':'左右とも動かない')))
+    : monsterId==='hornet'
     ? (english?['Wings up','Wings down','Turn','Forward']:['羽を上げる','羽を下げる','横へ旋回','前進'])[frame]
     : (english?['Tail left','Tail right','Straight tail','Glide']:['尾を左に振る','尾を右に振る','尾をのばす','そのまま進む'])[frame]
   const label=(allyName?allyName+variantLabel(allyId,props.allyVariant,english)+(props.allyAwakened?activeLabel:'')+' / ':'')+name+variantLabel(monsterId,props.variant,english)+(props.awakened?activeLabel:'')+(floor?' · '+(english?'Tower ':'研究塔 ')+floor+'F':'')+(tournamentView&&props.intentLabel?' · '+props.intentLabel:'')+(observation?' · '+observation:'')
-  const text=english?['Rotate','Zoom in','Zoom out',monsterId==='crow'||monsterId==='hornet'||monsterId==='weaver'?'Fly':monsterId==='goldfish'?'Swim':'Move','Strike','Reset']:['回す','拡大','縮小',monsterId==='crow'||monsterId==='hornet'||monsterId==='weaver'?'飛ぶ':monsterId==='goldfish'?'泳ぐ':'歩く','攻撃','正面']
+  const text=english?['Rotate','Zoom in','Zoom out',monsterId==='crow'||monsterId==='hornet'||monsterId==='weaver'||isFan(monsterId)?'Fly':monsterId==='goldfish'?'Swim':'Move','Strike','Reset']:['回す','拡大','縮小',monsterId==='crow'||monsterId==='hornet'||monsterId==='weaver'||isFan(monsterId)?'飛ぶ':monsterId==='goldfish'?'泳ぐ':'歩く','攻撃','正面']
   const zoom=(delta:number)=>{
     controls.current.zoom=Math.max(.65,Math.min(1.75,controls.current.zoom+delta))
     engine.current?.wake()
