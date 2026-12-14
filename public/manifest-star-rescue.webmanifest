@@ -1,0 +1,26 @@
+{
+  "id": "./?play=star-rescue",
+  "name": "星のレスキュー隊",
+  "short_name": "星のレスキュー隊",
+  "description": "星を探索する計算シューティング",
+  "lang": "ja",
+  "start_url": "./?play=star-rescue",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07152e",
+  "theme_color": "#07152e",
+  "icons": [
+    {
+      "src": "./shortcut-icons/star-rescue-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./shortcut-icons/star-rescue-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

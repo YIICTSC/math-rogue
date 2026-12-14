@@ -25,6 +25,19 @@ function standaloneGame(): 'star-rescue' | 'arduboy' | null {
   return 'star-rescue';
 }
 const standalone = standaloneGame();
+if (standalone) {
+  // Preserve the ordinary Learning Rogue metadata on native, store and
+  // disabled builds. The same strict entry check controls the shortcut.
+  const manifest = document.querySelector<HTMLLinkElement>('#shortcut-manifest');
+  const favicon = document.querySelector<HTMLLinkElement>('#shortcut-favicon');
+  const touchIcon = document.querySelector<HTMLLinkElement>('#shortcut-touch-icon');
+  const appleTitle = document.querySelector<HTMLMetaElement>('#shortcut-apple-title');
+  const asset = (relative:string) => new URL(relative, location.href).href;
+  if (manifest) manifest.href = asset('manifest-' + standalone + '.webmanifest');
+  if (favicon) favicon.href = asset('shortcut-icons/' + standalone + '-192.png');
+  if (touchIcon) touchIcon.href = asset('shortcut-icons/' + standalone + '-180.png');
+  if (appleTitle) appleTitle.content = standalone === 'arduboy' ? 'GAKURO POCKET' : document.title;
+}
 
 // Render a small, usable loading shell before fetching the game and question
 // banks. The worker can start protecting downloads on the first visit, too.
