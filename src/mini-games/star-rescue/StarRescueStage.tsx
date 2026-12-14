@@ -56,11 +56,11 @@ const fragmentShader=`
 export default function StarRescueStage(props:Pose){
   const {x,y=.82,aimX=x,aimY=.2,showpiece,shot,lowPower}=props
   const canvas=useRef<HTMLCanvasElement>(null)
-  const {bank,reducedMotion}=props
-  const latest=useRef({bank,y,showpiece,reducedMotion}), redraw=useRef<(()=>void)|null>(null)
+  const {bank,reducedMotion,flight}=props
+  const latest=useRef({bank,y,showpiece,reducedMotion,flight}), redraw=useRef<(()=>void)|null>(null)
   const [ready,setReady]=useState(false)
   // Physics rerenders on every tick. Only a changed pose should force a draw.
-  useLayoutEffect(()=>{latest.current={bank,y,showpiece,reducedMotion};redraw.current?.()},[bank,y,showpiece,reducedMotion])
+  useLayoutEffect(()=>{latest.current={bank,y,showpiece,reducedMotion,flight};redraw.current?.()},[bank,y,showpiece,reducedMotion,flight])
   useEffect(()=>{
     setReady(false)
     const node=canvas.current
@@ -165,7 +165,7 @@ export default function StarRescueStage(props:Pose){
           const t=still?0:now*.001
           const bank=p.showpiece ? .54*Math.cos(t*.82):Math.max(-1,Math.min(1,p.bank??0))
           const roll=bank*(still ? .18:.53)
-          ship.rotation.set(-.56+(p.showpiece?-.24:((p.y??.82)-.72)*.61),roll,-bank*.18,'ZXY')
+          ship.rotation.set(p.flight?-1.15+((p.y??.76)-.66)*.42:-.56+(p.showpiece?-.24:((p.y??.82)-.72)*.61),roll,-bank*.18,'ZXY')
           phase.value=t*3.1+roll*3.8
           try{renderer.render(scene,camera)}catch{fail();return}
           if(!painted){painted=true;setReady(true)}
@@ -202,9 +202,9 @@ export default function StarRescueStage(props:Pose){
     return stop
   },[lowPower])
 
-  const size=showpiece?'100%':props.flight?'24%':'32%'
+  const size=showpiece?'100%':props.flight?'28%':'32%'
   const is3D=ready&&!lowPower
-  return <div aria-hidden="true" data-aurora={is3D?'3d':'2d'} style={{...fill,pointerEvents:'none',overflow:'hidden'}}>
+  return <div aria-hidden="true" data-aurora={is3D?'3d':'2d'} style={{...fill,pointerEvents:'none',overflow:'hidden',zIndex:props.flight?117:undefined}}>
     {!showpiece&&!props.flight&&<svg style={fill} viewBox="0 0 100 100" preserveAspectRatio="none">
       <line x1={x*100} y1={y*100} x2={aimX*100} y2={aimY*100} vectorEffect="non-scaling-stroke"
         stroke={shot?'#abfaff':'#7edbff'} strokeOpacity={shot ? .95:.58} strokeWidth={shot?4:1.5}

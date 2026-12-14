@@ -307,6 +307,7 @@ import { TypingLessonId } from './data/typingLessonConfig';
 import { getRandomRaceTrickCard, getRaceTrickCard } from './raceTricks';
 import { COOP_SUPPORT_LIBRARY, getRandomCoopSupportCard } from './coopSupportCards';
 import { chooseBattleBackgroundScene, getBattleBackgroundFlavor, getRpgCoopDungeonBattleBackgroundScene } from './data/battleBackgrounds';
+import { isAssignmentDeadlineActive, isTypingMasteryMode, webPlayLimitSeconds } from './utils/webPlayRules';
 import { DAILY_PLAY_LIMIT_ENABLED, DEBUG_FEATURES_ENABLED, DISTRIBUTION_PLATFORM, OFFLINE_DISTRIBUTABLE, OFFLINE_NETWORK_FEATURE_MESSAGE, PAID_EDITION, WEB_PERFORMANCE_MODE, WEB_PRELOAD_ENABLED } from './config/runtime';
 import { getAttackEffectKeyForCard, getMultihitFrameSequence } from './data/attackEffects';
 import { getThemedCharacterSpritePath, getThemedCharacters, getThemedEnemyDisplayName, getThemedHumanoidEnemySpritePath, getThemedMajorBossEnemySpritePath, getThemedMonsterEnemySpritePath, MAGIC_HERO_ID_BY_CHARACTER_ID, type VisualThemeId } from './data/visualThemes';
@@ -406,42 +407,12 @@ const DEFAULT_DAILY_ASSIGNMENT_PROFILE: StudentProfile = {
     schoolYear: getCurrentSchoolYear(),
 };
 
-// This is a single Web QA shortcut, not a general screen router.
-const hasStarRescueLink = () => {
-    if (!DEBUG_FEATURES_ENABLED || DISTRIBUTION_PLATFORM !== 'web' || OFFLINE_DISTRIBUTABLE || PAID_EDITION
-        || typeof window === 'undefined' || !/^https?:$/.test(window.location.protocol)
-        || Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'web') return false;
-    const query = new URLSearchParams(window.location.search);
-    return query.getAll('adminDebug').length === 1 && query.get('adminDebug') === '1'
-        && query.getAll('miniGame').length === 1 && query.get('miniGame') === 'star-rescue'
-        && !query.has('coopPin') && !query.has('racePin') && !query.has('assignment')
-        && !query.has('gamepadTestScreen') && !query.has('battleModalPreview') && !query.has('assignmentRewardPreview');
-};
-
-const clearStarRescueLink = () => {
-    // Keep hash, base path, browser state and unrelated signed query bytes intact.
-    const { pathname, search, hash } = window.location;
-    const parts = search.slice(1).split('&').filter(part => new URLSearchParams(part).get('miniGame') !== 'star-rescue');
-    try {
-        window.history.replaceState(window.history.state, '', pathname + (parts.length ? '?' + parts.join('&') : '') + hash);
-    } catch {
-        // Embedded WebViews can deny replaceState. The in-memory exit still works.
-    }
-};
-
 const HIRAGANA_LANGUAGE_ENABLED = DISTRIBUTION_PLATFORM === 'web';
 
 const getDefaultDailyAssignmentProfile = (languageMode: LanguageMode): StudentProfile => ({
     ...DEFAULT_DAILY_ASSIGNMENT_PROFILE,
     grade: languageMode === 'ENGLISH' ? 'Grade 1' : DEFAULT_DAILY_ASSIGNMENT_PROFILE.grade,
 });
-
-const isAssignmentDeadlineActive = (assignment: AssignmentPayload | null | undefined) => {
-    if (!assignment) return false;
-    if (!assignment.dueAt) return true;
-    const dueTime = new Date(assignment.dueAt).getTime();
-    return Number.isNaN(dueTime) ? true : Date.now() <= dueTime;
-};
 
 const getInitialStudentGradeMode = (languageMode: LanguageMode): LanguageMode => {
     // 初回モーダルも、タイトル画面で選ばれている表示言語に揃える。
@@ -2132,13 +2103,7 @@ const App: React.FC = () => {
     const [managedAssignmentsRevision, setManagedAssignmentsRevision] = useState(0);
     const [showAssignmentInbox, setShowAssignmentInbox] = useState(false);
     const [currentAssignment, setCurrentAssignment] = useState<AssignmentPayload | null>(() => storageService.getCurrentAssignment());
-    // Read the request once. Invitations and managed/assigned work keep priority.
-    const [directStarRescue, setDirectStarRescue] = useState(() => isAdminDebugLaunch && !isElectronApp && !isLegacyVercelHost
-        && !managementProfile && !learnerInvitationToken && !currentAssignment && !rpgInviteCode
-        && !vrCode && !cardClubCode && !traditionalCode && !kartCode && !golfCode && !basketballCode
-        && !dodgeballCode && !academyInvite && !tennisCode && !craftCode && hasStarRescueLink());
-    const firstRescueTrial = directStarRescue && firstAdventureTitlePending;
-    const showFirstAdventureTitle = !directStarRescue && firstAdventureTitlePending && !hasSave
+    const showFirstAdventureTitle = firstAdventureTitlePending && !hasSave
         && !isUiPreviewMode && !managementProfile && !currentAssignment && !rpgInviteCode;
     const [assignmentProgressVersion, setAssignmentProgressVersion] = useState(0);
     const [assignmentProgressNotice, setAssignmentProgressNotice] = useState<{
@@ -4456,10 +4421,7 @@ const App: React.FC = () => {
     const [masteredModes, setMasteredModes] = useState<string[]>(() => storageService.getMasteredModes());
     const [masteryRewardModal, setMasteryRewardModal] = useState<{ mode: string; rewardCard?: ICard } | null>(null);
     const [showTimeLimitModal, setShowTimeLimitModal] = useState(false);
-    const BASE_PLAY_LIMIT_SECONDS = 3600; // 1 Hour
-    const isTypingMasteryMode = (modeKey: string) => modeKey.startsWith('TYPING_') || modeKey.startsWith('typing:');
-    const masteryBonusSeconds = masteredModes.filter(modeKey => !isTypingMasteryMode(modeKey)).length * 300;
-    const PLAY_LIMIT_SECONDS = BASE_PLAY_LIMIT_SECONDS + masteryBonusSeconds;
+    const PLAY_LIMIT_SECONDS = webPlayLimitSeconds(masteredModes);
 
     const formatTime = (total: number) => {
         const h = Math.floor(total / 3600);
@@ -4516,9 +4478,7 @@ const App: React.FC = () => {
 
     useEffect(() => {
         const interval = setInterval(() => {
-            // Total time is a legacy first-adventure marker. An initial QA flight
-            // and its required setup must not promote a brand-new main profile.
-            if (isUiPreviewMode || firstRescueTrial) return;
+            if (isUiPreviewMode) return;
             setTotalPlaySeconds(prev => {
                 const next = prev + 1;
                 storageService.saveTotalPlayTime(next);
@@ -4572,7 +4532,7 @@ const App: React.FC = () => {
             }
         }, 1000);
         return () => clearInterval(interval);
-    }, [gameState.screen, PLAY_LIMIT_SECONDS, gameState.challengeMode, isDebugHpOne, isUiPreviewMode, firstRescueTrial]);
+    }, [gameState.screen, PLAY_LIMIT_SECONDS, gameState.challengeMode, isDebugHpOne, isUiPreviewMode]);
 
     useEffect(() => {
         if (isUiPreviewMode) return;
@@ -7472,27 +7432,6 @@ const App: React.FC = () => {
             return;
         }
         setGameState(prev => ({ ...prev, screen: GameScreen.MINI_GAME_MODE_SELECTION }));
-    };
-
-    const starRescueOpened = useRef(false);
-    useEffect(() => {
-        if (!directStarRescue || starRescueOpened.current || gameState.screen !== GameScreen.START_MENU) return;
-        if (!isDebugModeActive || !hasStarRescueLink() || isUiPreviewMode || isAssignmentChallengeOnlyLocked || isDailyLimitReached) {
-            setDirectStarRescue(false);
-            return;
-        }
-        if (showAgePrivacySetup || isStudentGradeUnset || showStudentGradeSurvey || initialRankingPending || showOnlineNameSetup) return;
-        starRescueOpened.current = true;
-        handleMiniGameSelect(GameScreen.MINI_GAME_STAR_RESCUE);
-    }, [directStarRescue, gameState.screen, isDebugModeActive, isUiPreviewMode, isAssignmentChallengeOnlyLocked,
-        isDailyLimitReached, showAgePrivacySetup, isStudentGradeUnset, showStudentGradeSurvey, initialRankingPending, showOnlineNameSetup]);
-
-    const exitDirectStarRescue = () => {
-        setDirectStarRescue(false);
-        clearStarRescueLink();
-        // A debug trial must not mark a first adventure as started.
-        const screen = firstAdventureTitlePending && !hasSave ? GameScreen.START_MENU : GameScreen.MINI_GAME_SELECT;
-        setGameState(prev => ({ ...prev, screen }));
     };
 
     const openRecentMiniGame = () => {
@@ -19727,7 +19666,7 @@ const App: React.FC = () => {
                 )}
 
                 <QuestionExperience languageMode={languageMode}/>
-                {gameState.screen === GameScreen.START_MENU && !directStarRescue && (
+                {gameState.screen === GameScreen.START_MENU && (
                     <div data-gamepad-initial-scope="start-menu" data-first-adventure-title={showFirstAdventureTitle || undefined} className={`start-menu-root ${!showFirstAdventureTitle && recentMiniGame ? 'has-recent-mini-game' : ''} w-full h-full bg-gray-900 flex items-center justify-center relative overflow-hidden ${visualTheme === 'high-school' ? 'start-menu-high-school' : visualTheme === 'magic' ? 'start-menu-magic' : ''}`}>
                         {!showFirstAdventureTitle && <div className="points-title-corner"><PointExchangeEntry languageMode={languageMode} disabled={isAssignmentChallengeOnlyLocked || isDailyLimitReached}/><button
                             type="button"
@@ -21572,7 +21511,7 @@ const App: React.FC = () => {
                             key={`${gameState.screen}:${uiPreviewMiniGameOutcome ?? 'DEFAULT'}`}
                             screen={gameState.screen}
                             debugMode={isDebugModeActive}
-                            onBack={gameState.screen === GameScreen.MINI_GAME_STAR_RESCUE && directStarRescue ? exitDirectStarRescue : gameState.screen === GameScreen.MINI_GAME_TRADITIONAL ? () => {
+                            onBack={gameState.screen === GameScreen.MINI_GAME_TRADITIONAL ? () => {
                                 if (traditionalInviteOpen) {
                                     setTraditionalInviteOpen(false);
                                     const url = new URL(window.location.href);
