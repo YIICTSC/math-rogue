@@ -1,0 +1,73 @@
+name: Gakuro Monsters checkpoint proof (no deploy)
+on:
+  push:
+    branches: [codex/monsters-astra-proof-v31-care-08204797]
+    paths: [.github/workflows/monsters-astra-proof-v31-care-08204797.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    env:
+      NODE_OPTIONS: --max-old-space-size=5200
+      VITE_ENABLE_DEBUG_FEATURES: 'true'
+      VITE_WEB_PERFORMANCE_MODE: 'true'
+      VITE_WEB_PRELOAD_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 082047975e2188ef0cfb9cc75f2b3ae410c2d3e1
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            docs/gakuro-monsters
+            server
+            build-tools
+            public/fonts
+            public/enemy-illustrations
+            public/sprites/gakuro-monsters
+            public/sprites/mini-game-launcher
+            public/sprites/mini-game-titles
+            public/sprites/after-school-rush
+            public/sprites/high-school/characters
+            public/sprites/dungeons1/actions
+            public/sprites/wandering-student
+            public/models/gakuro-monsters
+            public/models/protagonists
+            .agents/skills/pixelcore/assets
+      - run: test "$(git rev-parse HEAD)" = '082047975e2188ef0cfb9cc75f2b3ae410c2d3e1' && test "$(git rev-parse HEAD^{tree})" = 'a774baa9944ddfa9ff0d39c7733cc754435caf46'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm run typecheck
+          node scripts/audit-english-ui.mjs
+          node --test src/mini-games/gakuro-monsters/rules.test.mjs
+          node --test src/mini-games/gakuro-monsters/monstersAudio.test.mjs
+          node scripts/test-recent-mini-game.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: |
+          node scripts/gakuro-monsters/verify-baseline-models.mjs --browser
+          pnpm exec vite build
+          node scripts/verify-web-startup-budget.mjs
+      - run: |
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4197 --strictPort &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for n in {1..60}; do if curl -fs http://127.0.0.1:4197/ >/dev/null; then break; fi; sleep .5; done
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const file='scripts/test-gakuro-monsters-browser.mjs';
+          const anchor="  await click(btn(/★ 1 ヒバナリ/));";
+          const text=readFileSync(file,'utf8');
+          if(text.split(anchor).length!==2)throw Error('Unrecognized test script');
+          writeFileSync('scripts/monsters-v31-check.mjs',text.replace(anchor,"  {\n    const originalCare=await record();\n    const friend=page.locator('[data-care-index=\"1\"]');\n    await click(friend);await next('partner');\n    await page.locator('.gm-profile input').fill('ほたる');\n    await click(btn('名前を保存'));\n    await click(page.locator('.gm-profile button[aria-pressed]'));\n    assert.equal((await record()).roster[1].nickname,'ほたる');\n    assert.equal((await record()).roster[1].favorite,true);\n    await click(btn('‹ 戻る'));\n    await page.locator('.gm-reserve select').nth(2).selectOption('highest');\n    await click(page.locator('.gm-reserve button[aria-pressed]'));\n    assert.equal(await page.locator('[data-care-index]').count(),1);\n    assert.match(await friend.innerText(),/ほたる/);\n    await click(friend);await next('partner');\n    await page.locator('.gm-profile input').fill('');\n    await click(btn('名前を保存'));\n    await click(page.locator('.gm-profile button[aria-pressed]'));\n    await click(btn('‹ 戻る'));\n    await click(page.locator('[data-care-reset]'));\n    assert.deepEqual((await record()).roster,originalCare.roster);\n    assert.deepEqual((await record()).squad,originalCare.squad);\n    console.log('PASS V31 care app: register, favorite, level order, filter, reset; roster/squad unchanged');\n  }\n"+anchor));
+          JS
+          node scripts/monsters-v31-check.mjs
