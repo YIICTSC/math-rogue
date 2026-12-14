@@ -114,7 +114,12 @@ async function run(width,height,debug,touch){
     assert.equal(await el('crew').getAttribute('data-crew'),crew)
     assert.equal(await el('fast').count(),0)
     await el('sub-fire').waitFor()
-    await stage('play')
+    // Slow software WebGL can take longer than 30s to finish the real flight.
+    // Keep the same visible stage assertion and capture the actual state on failure.
+    await el('star-rescue="play"').waitFor({timeout:65000}).catch(async error=>{
+      console.error('World flight did not reach its lesson',JSON.stringify({width,route:pick,saved:await state(),visible:(await p.locator('body').innerText()).slice(0,500)}))
+      throw error
+    })
     await snap('mission')
     assert.equal(await el('tick').count(),0)
     assert.equal((await state()).route,pick)

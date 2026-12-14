@@ -44,7 +44,9 @@ export function useCockpit(initial:Position,pace:Pace,enabled:boolean,trigger:()
   function tick(now:number){
     frame.current=0
     if(!moving.current||(!keys.current.size&&pointer.current===null))return
-    slide(Math.max(0,Math.min(.04,(now-last.current)/1000)))
+    // Preserve steering speed on slow 3D frames; bound long stalls so a
+    // backgrounded or overloaded frame cannot jump across the cockpit.
+    slide(Math.max(0,Math.min(.12,(now-last.current)/1000)))
     last.current=now;frame.current=requestAnimationFrame(tick)
   }
   function begin(){
