@@ -2,9 +2,11 @@ import React,{useState} from 'react'
 import {name,riverPair,type RiverId,type Save} from './biology'
 import Stage from './MonstersStage3D'
 import './river.css'
+import RiverBench from './RiverBench'
+import {completed,experiments,labOpen} from './riverExperiment'
 
 type Tr=(ja:string,en:string)=>string
-type Props={s:Save;t:Tr;low:boolean;english:boolean;fight:(id:RiverId)=>void;submit:(choice:'roots'|'nest')=>boolean}
+type Props={saveTrial:(edit:(copy:Save)=>boolean)=>boolean;s:Save;t:Tr;low:boolean;english:boolean;fight:(id:RiverId)=>void;submit:(choice:'roots'|'nest')=>boolean}
 
 // Three hand-stepped plates. No timer, sound cue, colour test or moving target.
 function Plate({frame,t}:{frame:number;t:Tr}){
@@ -37,7 +39,8 @@ function Plate({frame,t}:{frame:number;t:Tr}){
   <figcaption>{frame+1} / 3 · {label}</figcaption>
  </figure>
 }
-export default function RiverStudy({s,t,low,english,fight,submit}:Props){
+export default function RiverStudy({s,t,low,english,fight,submit,saveTrial}:Props){
+ const [lab,open]=useState(false)
  const [id,select]=useState<RiverId>('caddis')
  const [watch,show]=useState(false)
  const [hint,say]=useState('')
@@ -48,6 +51,7 @@ export default function RiverStudy({s,t,low,english,fight,submit}:Props){
   if(replay!==null)step(frame+1)
   say('')
  }
+ if(lab&&labOpen(s))return <RiverBench s={s} t={t} save={saveTrial} close={()=>open(false)}/>
  return <section className="gm-river">
   <h2>{t('川底の小さな建築家','Little river architects')}</h2>
   {!watch?<><div className="gm-actions">
@@ -59,6 +63,7 @@ export default function RiverStudy({s,t,low,english,fight,submit}:Props){
    <button onClick={()=>{say('');step(null);show(true)}}>{s.river===2?t('✓ 共生の記録','✓ Shared field note'):s.river===1?t('観察を続ける','Resume study'):t('ようすを見る','Observe together')}</button>
    <button className="gm-cta" onClick={()=>fight(id)}>{name(id)+t('と戦う',' · Battle')}</button>
   </div>
+  {labOpen(s)&&<button data-river-lab="" onClick={()=>open(true)}>{t('実験対戦 · 貸出の２匹','Practice · Loan pair')} {experiments.filter(k=>completed(s,k)).length}/3</button>}
   <small>{t('観察は自由。戦闘中に捕獲網を使えるよ。','Observation is optional. Use your net in battle.')}</small></>:<>
    <Plate frame={frame} t={t}/>
    <p>{frame===0?t('小石のつぶは、どこにたまりそう？','Where will the grains collect?'):frame===1?t('石を集めたイシツヅリは、根をどう守れる？','How can the stone collector shelter the roots?'):t('ネツナギの根が小石を集め、イシツヅリの石の巣が根を守る。おたがいに助かる「共生」だね。','The roots collect stones for the insect. Its stone nest protects the roots. Both benefit!')}</p>

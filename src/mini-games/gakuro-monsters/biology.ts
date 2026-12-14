@@ -181,7 +181,7 @@ export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','re
 export type Wild=typeof wildlife[number]
 export type Region='school'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
 export type Save={
- version:3; river?:1|2; echo?:EchoStep; diel?:Diel; machine?:1|2; lab?:Partial<Record<LabId,1|2>>; yard?:Partial<Record<YardId,1|2>>; cellar?:1|2|3|4; shore?:Shore; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:3; river?:1|2; riverTrials?:number; echo?:EchoStep; diel?:Diel; machine?:1|2; lab?:Partial<Record<LabId,1|2>>; yard?:Partial<Record<YardId,1|2>>; cellar?:1|2|3|4; shore?:Shore; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
@@ -286,6 +286,8 @@ export const riverBase=(id:Id):id is RiverId=>id==='caddis'||id==='rootlet'
 export const riverForm=(id:Id)=>riverBase(id)||id==='weaver'||id==='reedveil'
 export const atRiver=(s:Save)=>s.region==='water'&&s.gates&&waterOpen(s)&&waterNotes(s)&&Math.hypot(s.x-gatePoint[0],s.y-gatePoint[1])<=1.5
 function validRiver(s:Save){
+ if(s.riverTrials!==undefined&&(!Number.isInteger(s.riverTrials)||s.riverTrials<1||s.riverTrials>7||
+    !s.gates||!riverPair.every(id=>s.seen.includes(id))))return false
  if(s.river!==undefined&&((s.river!==1&&s.river!==2)||!riverPair.every(id=>s.seen.includes(id))))return false
  if(!s.gates&&s.seen.some(riverForm))return false
  return riverPair.every(id=>{

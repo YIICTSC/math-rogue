@@ -7,6 +7,7 @@ const game=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/biology.t
 const guide=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/guide.ts')
 const reserve=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/reserve.ts')
 const meadow=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/Meadow.tsx')
+const lab=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/riverExperiment.ts')
 test('capture, six-member limit, reserves, study, learn, evolve, integrity guard',()=>{
  const save=game.start('ember')
  for(let i=0;i<7;i++){
@@ -1764,4 +1765,54 @@ test('River: enemy intent accounts for start-of-turn guard reset and seed use',(
    assert.equal(a.weak,Math.max(0,hit.weak-1))
   }
  }
+})
+
+test('River lab: real guard, HP cap and order with fixed initial cards and two different timestamps',()=>{
+ assert.equal(lab.problem('guard').guard,7)
+ assert.equal(lab.problem('guard').energy,2)
+ assert.deepEqual(lab.problem('guard').choices,[0,1,6])
+ assert.deepEqual(lab.evaluate('guard',1),{task:'guard',answer:1,before:7,spent:6,left:1,damage:15,correct:true})
+ assert.deepEqual(lab.evaluate('heal',5),{task:'heal',answer:5,before:37,used:2,hp:42,healed:5,correct:true})
+ assert.equal(lab.problem('order').incomingDamage,7)
+ assert.deepEqual(lab.evaluate('order',1),{task:'order',answer:1,weak:4,loss:0,seeds:0,guard:6,remaining:3,raw:5,correct:true})
+ assert.deepEqual(lab.evaluate('order',4),{task:'order',answer:4,weak:3,loss:0,seeds:1,guard:6,remaining:2,raw:5,correct:false})
+ for(const task of lab.experiments){
+  const q=lab.problem(task)
+  assert.equal(q.level,2)
+  assert.equal(Object.hasOwn(q,'correct'),false)
+  assert.equal(q.choices.filter(n=>lab.evaluate(task,n).correct).length,1)
+  assert.deepEqual(lab.problem(task),q)
+  assert.equal(lab.evaluate(task,999),undefined)
+ }
+})
+test('River lab: no encounter, ownership, growth, money, study, or optional observation needed to record',()=>{
+ const s=riverSave()
+ assert.equal(lab.labOpen(s),false)
+ assert.ok(game.routeWater(s,'slow','fast'))
+ assert.equal(lab.labOpen(s),false)
+ assert.equal(lab.recordTrial(s,'guard',1),false)
+ assert.ok(game.visitRiver(s))
+ assert.ok(lab.labOpen(s))
+ const before=structuredClone(s)
+ assert.deepEqual(game.migrate(structuredClone(s)),s)
+ assert.equal(lab.recordTrial({...s,x:1},'guard',1),false)
+ for(const [task,answer] of [['guard',6],['heal',6],['order',4],['order','1'],['evil',1]]){
+  assert.equal(lab.recordTrial(s,task,answer),false)
+ }
+ assert.deepEqual(s,before)
+ for(const [task,answer,mask] of [['order',1,4],['guard',1,5],['heal',5,7]]){
+  assert.ok(lab.recordTrial(s,task,answer))
+  assert.ok(lab.completed(s,task))
+  assert.equal(lab.recordTrial(s,task,answer),false)
+  assert.deepEqual(s,{...before,riverTrials:mask})
+  assert.deepEqual(game.migrate(JSON.parse(JSON.stringify(s))),s)
+ }
+ for(const riverTrials of [0,8,2.5,true,'3',null])assert.equal(game.valid({...s,riverTrials}),false)
+ assert.equal(game.valid({...s,seen:s.seen.filter(id=>id!=='rootlet')}),false)
+ game.travel(s,'forest')
+ assert.equal(lab.labOpen(s),false)
+ assert.ok(game.valid(s))
+ game.travel(s,'water');[s.x,s.y]=game.gatePoint
+ assert.ok(lab.labOpen(s))
+ assert.ok(lab.experiments.every(k=>lab.completed(s,k)))
 })
