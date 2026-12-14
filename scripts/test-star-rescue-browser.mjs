@@ -1,0 +1,234 @@
+// Real launcher + game test. Run on local Vite (VITE_ENABLE_DEBUG_FEATURES=true)
+// or pass STORE=1 for a non-debug build. No existing browser profile is touched.
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import {mkdir} from 'node:fs/promises'
+const origin=new URL(process.env.APP_URL||'http://127.0.0.1:4795/')
+assert(['127.0.0.1','localhost'].includes(origin.hostname))
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--no-sandbox','--mute-audio']})
+const output=process.env.QA_OUTPUT||'tmp/rescue'
+await mkdir(output,{recursive:true})
+const errors=[]
+const key='learning_rogue.star-rescue.v1'
+async function run(width,height,debug,touch){
+  const c=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce',serviceWorkers:'block'})
+  const assets=[]
+  const app=new URL(origin)
+  if(debug)app.searchParams.set('adminDebug','1')
+  if(width===390)await c.addInitScript(()=>{
+    const get=HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext=function(type,...args){return type.startsWith('webgl')?null:get.call(this,type,...args)}
+  })
+  await c.route(/^https?:\/\//,route=>{
+    const u=new URL(route.request().url())
+    if(/star-rescue|StarRescue/i.test(u.pathname))assets.push(u.pathname)
+    return u.origin===app.origin?route.continue():route.abort()
+  })
+  await c.addInitScript(()=>{
+    localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE')
+    localStorage.setItem('pixel_spire_first_adventure_started_v1','true')
+    localStorage.setItem('pixel_spire_student_profile_v1', JSON.stringify({grade:'小学3年生',name:'',schoolYear:2026}))
+    localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1')
+    localStorage.setItem('pixel_spire_math_correct_count_v1','41')
+    localStorage.setItem('learning_rogue.gakuro-monsters.v1','untouched')
+  })
+  const p=await c.newPage()
+  p.setDefaultTimeout(20000)
+  p.on('pageerror',e=>errors.push(e.message))
+  const el=name=>p.locator('[data-'+name+']')
+  const stage=name=>el('star-rescue="'+name+'"').waitFor()
+  const press=async b=>touch?b.tap():b.press('Enter')
+  const state=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
+  const watched=()=>p.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>/student_profile|reward|assignment|ranking|math_correct|gakuro-|recent.mini|_points/i.test(k))))
+  const snap=async name=>{
+    await p.screenshot({path:output+'/'+width+'-'+name+'.png'})
+    const wh=await el('star-rescue').evaluate(r=>[r.scrollWidth-r.clientWidth,r.scrollHeight-r.clientHeight])
+    assert.ok(wh[0]<=1&&wh[1]<=1,name+' overflow '+wh)
+  }
+  try{
+    await p.goto(app.href,{waitUntil:'domcontentloaded',timeout:90000})
+    const menu=p.getByRole('button',{name:'ミニゲーム',exact:true}).first()
+    await menu.waitFor({timeout:85000})
+    for(const name of ['あとで','後で','あとで決める']){
+      const b=p.getByRole('button',{name,exact:true}).first()
+      if(await b.isVisible())await b.click()
+    }
+    // The host may display the store promotion across the centre at 320px.
+    // Open via the launcher's keyboard path there; play using real taps.
+    if(width===320)await menu.press('Enter')
+    else await menu.click()
+    const tile=el('mini-game-id=STAR_RESCUE')
+    await el('mini-game-id=GAKURO_ISLAND').waitFor()
+    assert.equal(await el('mini-game-id=MUSIC_CREATOR').count(),1)
+    if(!debug||process.env.STORE==='1'){
+      assert.equal(await tile.count(),0)
+      assert.deepEqual(assets,[])
+      assert.equal(await state(),null)
+      console.log('PASS hidden and unloaded',width,debug)
+      return
+    }
+    const before=await watched()
+    await tile.scrollIntoViewIfNeeded()
+    assert.ok(!assets.some(x=>/StarRescue|flight\.ts|orbit\.css/.test(x)))
+    await press(tile)
+    await stage('title');await snap('title')
+    await press(el('launch'));await stage('captain')
+    assert.equal(await el('pilot').count(),9)
+    await press(el('chapter=magic'))
+    assert.equal(await el('pilot').count(),17)
+    const pilot=el('pilot').nth(1)
+    await press(pilot)
+    const id=await pilot.getAttribute('data-pilot')
+    assert.equal(await p.locator('.sr-pilots').evaluate(e=>Array.from(e.querySelectorAll('button')).every(b=>b.scrollHeight<=b.clientHeight+1)),true)
+    await snap('pilot')
+    if(touch)await press(el('deploy'))
+    else {
+      await el('deploy').focus()
+      await p.keyboard.down('Space')
+      await p.keyboard.down('Space')
+      await p.keyboard.up('Space')
+    }
+    const sky=p.locator('.sr-sky')
+    async function choose(i){
+      await stage('brief')
+      const op=['add','sub','mul','div'][i]
+      await press(el('op='+op))
+      const limit=[5,20,9,9][i]
+      await press(el('limit="'+limit+'"'))
+      const route=['calm','vein','storm','calm'][i]
+      await press(el('route='+route))
+      if(i===0)await snap('route')
+      await press(el('go'))
+      await stage('flight')
+      assert.equal((await state()).op,op);assert.equal((await state()).limit,limit)
+      assert.equal((await state()).route,route)
+    }
+    await choose(0)
+    if(width===390)await el('aurora="2d"').waitFor()
+    else if(process.env.REQUIRE_GL==='1')await el('aurora="3d"').waitFor()
+    await snap('flight')
+    await p.keyboard.down('Space')
+    await p.waitForFunction(()=>Number(document.querySelector('[data-tick]')?.dataset.tick)>85)
+    await snap('firing')
+    await p.keyboard.up('Space')
+    await press(el('pause'));await stage('pause')
+    const stopped=await state()
+    assert.equal(stopped.phase,'flight');assert.ok(stopped.orbit.down>0)
+    await p.waitForTimeout(200)
+    assert.deepEqual(await state(),stopped)
+    await press(el('resume'));await stage('flight')
+    if(width!==320)await press(el('fast'))
+    await stage('play')
+    assert.ok(await el('shoot').evaluate(e=>document.activeElement===e))
+    const start=await state()
+    assert.equal(start.pilot,id)
+    assert.equal(start.step,0)
+    const shot=()=>touch?el('shoot').tap():p.keyboard.press('Space')
+    const cdp=await p.context().newCDPSession(p)
+    const send=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points})
+    const at=async control=>{const b=await control.boundingBox();return {x:b.x+b.width/2,y:b.y+b.height/2}}
+    const lock=async (target,both=false)=>{
+      const index=Number(await target.getAttribute('data-star')??await target.evaluate(e=>Array.from(e.parentElement.querySelectorAll('[data-option]')).indexOf(e)))
+      const t=await at(target)
+      if(await sky.getAttribute('data-lock')!==String(index)){
+        const box=await sky.boundingBox()
+        const left=t.x<box.x+Number(await sky.getAttribute('data-x'))*box.width
+        const key=left?'ArrowLeft':'ArrowRight'
+        const center=await at(el('stick'))
+        const hand={x:center.x+(left?-24:24),y:center.y,id:1}
+        if(touch)await send('touchStart',[hand])
+        else await p.keyboard.down(key)
+        try{
+          await p.waitForFunction(i=>Number(document.querySelector('.sr-sky')?.getAttribute('data-lock'))===i,index,{timeout:5000})
+          if(touch&&both){
+            await send('touchMove',[{...center,id:1}])
+            await send('touchStart',[{...center,id:1},{...await at(el('shoot')),id:2}])
+          }
+        }finally{
+          if(touch)await send('touchEnd',[])
+          else await p.keyboard.up(key)
+        }
+      }
+      const diff=await sky.evaluate(e=>{
+        const line=e.querySelector('line')
+        const target=e.querySelector('[data-targeted]')?.getBoundingClientRect()
+        const box=e.getBoundingClientRect()
+        const x=box.left+box.width*(Number(line.getAttribute('x2'))/100)
+        const y=box.top+box.height*(Number(line.getAttribute('y2'))/100)
+        return target&&x>=target.left-.1&&x<=target.right+.1&&y>=target.top&&y<=target.bottom
+      })
+      assert.ok(diff,'guide and target overlap')
+    }
+    const equation=()=>el('problem').innerText()
+    const initial=await equation()
+    const solve=async()=>{
+      const [a,b]=(await equation()).match(/\d+/g).map(Number)
+      const line=await equation()
+      return line.includes('＋')?a+b:line.includes('−')?a-b:line.includes('×')?a*b:a/b
+    }
+    if(width===390)await el('aurora="2d"').waitFor()
+    else if(process.env.REQUIRE_GL==='1')await el('aurora="3d"').waitFor()
+    await p.locator('.sr-radio img').evaluate(e=>e.decode())
+    await snap('launch');assert.equal(await el('tick').count(),0);assert.equal((await state()).orbit,null)
+    if(width===320)await p.waitForTimeout(30000)
+    assert.deepEqual(await state(),start);assert.equal(await equation(),initial)
+    const correct=await solve()
+    const wrong=p.locator('[data-option]:not([data-option="'+correct+'"])').first()
+    await wrong.click()
+    assert.deepEqual(await state(),start)
+    await lock(wrong,touch)
+    if(!touch)await shot()
+    await p.locator('.sr-count').waitFor()
+    assert.deepEqual(await state(),start);assert.equal(await equation(),initial)
+    await snap('hint')
+    if(touch)await press(el('pause'));else await p.keyboard.press('Escape')
+    await stage('pause')
+    assert.ok(await el('resume').evaluate(e=>document.activeElement===e))
+    const paused=await state()
+    await press(el('exit'));await press(tile);await press(el('resume'))
+    await stage('play');assert.deepEqual(await state(),paused);assert.equal(await equation(),initial)
+    if(width===390){assert.equal(await el('aurora="2d"').count(),1)}
+    for(let i=0;i<12;i++){
+      if(i){
+        if(i%3===0)await choose(i/3)
+        await stage('flight')
+        if(i===9)await snap('bossFlight')
+        await press(el('fast'))
+      }
+      await stage('play')
+      const target=el('option="'+await solve()+'"')
+      await lock(target)
+      if(i===9){await press(el('hint'));await snap('boss');await lock(target);await el('shoot').focus()}
+      await shot()
+      await stage('shot')
+      assert.equal((await state()).step,i+1)
+      if(i%3===2&&i!==11){
+        await stage('gear')
+        assert.equal(await el('gear').count(),3)
+        if(i===2)await snap('gear')
+        await press(el('gear').nth(i%3))
+      }
+    }
+    await stage('clear');await snap('clear')
+
+    assert.equal((await state()).kit.length,3)
+    await press(el('again'))
+    await stage('brief')
+    await press(el('op=mix'));await press(el('mix=div'));await snap('mix');await press(el('go'));await stage('flight')
+    assert.deepEqual((await state()).mix,['add','sub','div'])
+    assert.notEqual((await state()).seed,start.seed)
+    await press(el('pause'));await press(el('exit'));await tile.waitFor()
+    assert.deepEqual(await watched(),before)
+    console.log('PASS full mission',width,touch)
+  }catch(e){
+    await p.screenshot({path:output+'/'+width+'-error.png'}).catch(()=>{})
+    console.log('failure',errors.slice(0,3), (await p.locator('body').innerText()).slice(0,300))
+    throw e
+  }finally{await c.close()}
+}
+try{
+  await run(980,740,false,false)
+  if(process.env.STORE==='1')await run(390,844,true,true)
+  else for(const [w,h,touch] of [[320,568,true],[568,320,false],[1200,800,false],[390,844,true]])await run(w,h,true,touch)
+  assert.deepEqual(errors,[])
+}finally{await browser.close()}

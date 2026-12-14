@@ -3,8 +3,10 @@ import IllustratedMiniGameEntry from '../mini-games/shared/IllustratedMiniGameEn
 import React from 'react';
 import { deferredScreen } from '../utils/deferredScreen';
 import { isDebugMiniGameScreen } from '../miniGameConfig';
+import { DEBUG_FEATURES_ENABLED, DISTRIBUTION_PLATFORM } from '../config/runtime';
 import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, GameScreen, LanguageMode, MiniGameDebugPreview } from '../types';
 import type { CraneGameResult } from '../mini-games/crane-game/CraneGame';
+const StarRescue = deferredScreen(() => import('../mini-games/star-rescue/StarRescue'));
 const GakuroMonsters = deferredScreen(() => import('../mini-games/gakuro-monsters/GakuroMonsters'));
 const Windletter = deferredScreen(() => import('../mini-games/windletter/Windletter'));
 const ReChronicle = deferredScreen(() => import('../mini-games/re-chronicle/ReChronicle'));
@@ -112,12 +114,16 @@ const MINI_GAME_MAP: Partial<Record<GameScreen, React.ComponentType<MiniGameComp
 
 const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinish, problemMode, problemModePool, answerMode, modeCorrectCounts, modeMasteryMap, assignment, onAnswerResult, languageMode, inviteCode, debugPreview, isUiPreview, debugMode, onCraneComplete, onCraneReplay, craneGold, craneEventMode }) => {
     const isFantasia = screen === GameScreen.MINI_GAME_GAKURO_FANTASIA;
-    if (isDebugMiniGameScreen(screen) && debugMode !== true) {
+    const rescue = screen === GameScreen.MINI_GAME_STAR_RESCUE;
+    if (isDebugMiniGameScreen(screen) && (debugMode !== true || (rescue && (!DEBUG_FEATURES_ENABLED || DISTRIBUTION_PLATFORM !== 'web')))) {
         const en = languageMode === 'ENGLISH', hi = languageMode === 'HIRAGANA';
         return <section className="h-full grid place-content-center gap-4 text-center text-white bg-slate-950" data-fantasia-unavailable>
             <p>{en?'This prototype is only available in debug mode.':hi?'この しさくばんは デバッグモードだけで あそべます。':'この試作版はデバッグモードでのみ起動できます。'}</p>
             <button type="button" onClick={onBack}>{en?'Back to mini-games':hi?'ミニゲームに もどる':'ミニゲームに戻る'}</button>
         </section>;
+    }
+    if (rescue) {
+        return <React.Suspense fallback={null}><StarRescue onExit={onBack} languageMode={languageMode} /></React.Suspense>;
     }
     if (screen === GameScreen.MINI_GAME_GAKURO_MONSTERS) {
         // The research log is local to this prototype. No assignment, ranking or reward callbacks.

@@ -1,0 +1,108 @@
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
+import type {PointerEvent} from 'react'
+import {MIN_X,MAX_X,MIN_Y,MAX_Y} from './flight'
+import type {Pace} from './flight'
+
+export type Position={x:number;y:number}
+const zero={x:0,y:0}
+const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
+
+export function useCockpit(initial:Position,pace:Pace,enabled:boolean,trigger:()=>void,free=false,releaseFire?:()=>void){
+  const [stick,moveStick]=useState(zero)
+  const [location,move]=useState({x:initial.x,y:initial.y})
+  const pos=useRef(location)
+  const keys=useRef(new Set<string>())
+  const pointer=useRef<number|null>(null)
+  const analog=useRef(zero)
+  const frame=useRef(0)
+  const last=useRef(0)
+  const shoot=useRef(trigger)
+  const openSky=useRef(free)
+  const releaseShot=useRef(releaseFire)
+  const moving=useRef(enabled)
+  const speed=useRef(pace)
+  useLayoutEffect(()=>{openSky.current=free;releaseShot.current=releaseFire;shoot.current=trigger;moving.current=enabled;speed.current=pace})
+  function clear(){
+    if(frame.current)cancelAnimationFrame(frame.current)
+    frame.current=0
+    keys.current.clear();pointer.current=null;analog.current=zero
+    releaseShot.current?.();moveStick(zero)
+  }
+  function slide(elapsed:number){
+    const k=keys.current
+    const dx=Number(k.has('ArrowRight'))-Number(k.has('ArrowLeft'))
+    const dy=Number(k.has('ArrowDown'))-Number(k.has('ArrowUp'))
+    const {x,y}=k.size?{x:dx,y:dy}:analog.current
+    if(k.size)moveStick({x,y})
+    const velocity=(speed.current==='calm'?.42:.68)/Math.max(1,Math.hypot(x,y))
+    const sky=openSky.current
+    pos.current={x:clamp(pos.current.x+x*elapsed*velocity,sky?.13:MIN_X,sky?.87:MAX_X),
+      y:clamp(pos.current.y+y*elapsed*velocity,sky?.18:MIN_Y,sky?.84:MAX_Y)}
+    move(pos.current)
+  }
+  function tick(now:number){
+    frame.current=0
+    if(!moving.current||(!keys.current.size&&pointer.current===null))return
+    slide(Math.max(0,Math.min(.04,(now-last.current)/1000)))
+    last.current=now;frame.current=requestAnimationFrame(tick)
+  }
+  function begin(){
+    if(!frame.current){last.current=performance.now();frame.current=requestAnimationFrame(tick)}
+  }
+  useLayoutEffect(()=>{
+    if(!enabled){clear();return}
+    function key(e:KeyboardEvent){
+      if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return
+      if(e.key===' '){
+        // Leave a focused secondary control accessible by keyboard.
+        if(e.target instanceof HTMLButtonElement&&!e.target.hasAttribute('data-shoot'))return
+        e.preventDefault();e.stopPropagation()
+        if(!e.repeat)shoot.current()
+      }else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+        e.preventDefault();e.stopPropagation()
+        if(e.repeat||keys.current.has(e.key))return
+        keys.current.add(e.key)
+        if(e.target instanceof HTMLElement)e.target.closest('.sr-root')?.querySelector<HTMLButtonElement>('[data-shoot]')?.focus({preventScroll:true})
+        slide(.08);begin()
+      }
+    }
+    function release(e:KeyboardEvent){if(e.key===' ')releaseShot.current?.();if(keys.current.delete(e.key)&&!keys.current.size)moveStick(analog.current)}
+    window.addEventListener('keydown',key,true)
+    window.addEventListener('keyup',release,true)
+    window.addEventListener('resize',clear)
+    window.addEventListener('blur',clear)
+    document.addEventListener('visibilitychange',clear)
+    return ()=>{
+      window.removeEventListener('keydown',key,true)
+      window.removeEventListener('keyup',release,true)
+      window.removeEventListener('resize',clear)
+      window.removeEventListener('blur',clear)
+      document.removeEventListener('visibilitychange',clear)
+      clear()
+    }
+  },[enabled])
+
+  function steer(e:PointerEvent<HTMLDivElement>){
+    if(pointer.current!==e.pointerId)return
+    const box=e.currentTarget.getBoundingClientRect()
+    const x=(e.clientX-box.left-box.width/2)/(box.width*.34)
+    const y=(e.clientY-box.top-box.height/2)/(box.height*.34)
+    const norm=Math.hypot(x,y)
+    const scalar=norm<.12?0:1/Math.max(1,norm)
+    analog.current={x:x*scalar,y:y*scalar}
+    moveStick(analog.current);begin()
+  }
+  function down(e:PointerEvent<HTMLDivElement>){
+    if(!enabled||e.button!==0||pointer.current!==null)return
+    e.currentTarget.setPointerCapture(e.pointerId);pointer.current=e.pointerId
+    steer(e)
+    slide(.08)
+  }
+  function up(e:PointerEvent<HTMLDivElement>){
+    if(pointer.current!==e.pointerId)return
+    pointer.current=null;analog.current=zero;moveStick(zero)
+  }
+  function reset(p:Position){clear();pos.current={x:p.x,y:p.y};move(pos.current)}
+  return {stick,location,pos,clear,reset,stickProps:{onPointerDown:down,onPointerMove:steer,
+    onPointerUp:up,onPointerCancel:up,onLostPointerCapture:up}}
+}

@@ -1,0 +1,459 @@
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react'
+import type {LanguageMode} from '../../types'
+import {assetUrl} from '../../utils/assetPaths'
+import {bridgePortrait,PAPER_CAPTAINS} from '../../components/PaperPlaneBridge'
+import {trans} from '../../utils/textUtils'
+import StarRescueStage from './StarRescueStage'
+import {useCockpit} from './useCockpit'
+import {useRescueRadio} from './useRescueRadio'
+import {decode, depart, engage, equip, KEY, lane, launch, modes, offer, question, radius, routes, shoot, targetAt, wave} from './flight'
+import type {Flight, Kit, Limit, MathOp, Op, Pace, Route} from './flight'
+import {fly} from './orbitPhysics'
+import OrbitLayer from './OrbitLayer'
+import './orbit.css'
+
+const art=(id:string)=>assetUrl('images/star-rescue/'+id+'.webp')
+const symbols:Record<Kit,string>={wing:'⋔',magnet:'∩',prism:'◆',scout:'✦',pierce:'⇑',cool:'»',shield:'⬡',frost:'❄'}
+const signs:Record<MathOp,string>={add:'＋',sub:'−',mul:'×',div:'÷'}
+const restore=()=>{try{return decode(localStorage.getItem(KEY))}catch{return null}}
+const seed=()=>Math.floor(Math.random()*0xffffffff)+1
+
+// Rows wrap in groups of five, so the child can check each addend or count
+// what is left. Removed objects are crossed out, not just recolored.
+function Counters({op,a,b}:{op:Op;a:number;b:number}){
+  if(op==='mul'||op==='div'){
+    const dots=op==='mul'?a:a/b
+    return <div className="sr-count sr-table" aria-hidden="true">
+      {Array.from({length:b},(_,i)=><span key={i}>{'●'.repeat(dots)}</span>)}
+    </div>
+  }
+  const row=(n:number,tail=0)=><span className="sr-beads">
+    {Array.from({length:n},(_,i)=><i key={i} data-off={i>=n-tail||undefined}>{i>=n-tail?'×':''}</i>)}
+    {!n&&<b>0</b>}
+  </span>
+  return <div className="sr-count" aria-hidden="true">
+    {row(a,op==='sub'?b:0)}
+    {op==='add'&&<><b>＋</b>{row(b)}</>}
+  </div>
+}
+
+export default function StarRescue({onExit,languageMode}:{onExit:()=>void;languageMode?:LanguageMode}){
+  const t=(ja:string,en:string)=>languageMode==='ENGLISH'?en:ja
+  const [run,setRun]=useState<Flight|null>(restore)
+  const [home,setHome]=useState(true)
+  const [fresh,setFresh]=useState(false)
+  const [picking,setPicking]=useState(false)
+  const [pilot,setPilot]=useState(run?.pilot??PAPER_CAPTAINS[0].id)
+  const [chapter,setChapter]=useState(pilot.startsWith('magic-')?'magic':'high-school')
+  const [assist,setAssist]=useState(run?.assist??false)
+  const [trail,light]=useState(false)
+  const [missedSky,setMissedSky]=useState(false)
+  const [lightMode,setLightMode]=useState(false)
+  const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const radio=useRescueRadio(pilot,languageMode)
+  const captain=PAPER_CAPTAINS.find(h=>h.id===pilot)!
+  const captainName=trans(captain.name,languageMode??'JAPANESE')
+  const voice=<button data-voice="" aria-pressed={radio.volume>0} onClick={()=>radio.setVolume(radio.volume?0:.65)}>
+    {t('こえ','Voice')} {radio.volume?'ON':'OFF'}
+  </button>
+  const [op,setOp]=useState<Op>(run?.op??'add')
+  const [limit,setLimit]=useState<Limit>(run?.limit??5)
+  const [mix,setMix]=useState<MathOp[]>(run?.mix??['add','sub'])
+  const [route,setRoute]=useState<Route>(run?.route??'calm')
+  const [pace,setPace]=useState<Pace>(run?.pace??'calm')
+  const [offline,setOffline]=useState(false)
+  const [paused,pause]=useState(false)
+  const [hint,setHint]=useState(false)
+  const [miss,setMiss]=useState<number>()
+  const [beam,fire]=useState<number>()
+  const root=useRef<HTMLDivElement>(null)
+  const page=picking?'captain':home||!run?'title':paused?'pause':run.phase
+  const busy=beam!==undefined
+  const current=useRef(run)
+  const held=useRef(false)
+  const pending=useRef(false)
+  const release=()=>{held.current=false;pending.current=false}
+  const open=page==='flight'&&!busy
+  const flying=page==='play'||open
+  const cockpit=useCockpit(run??{x:.5,y:.76},pace,flying&&!busy,trigger,open,release)
+  const {location,stick}=cockpit
+  const locked=useRef(false)
+  useLayoutEffect(()=>{locked.current=busy},[busy,run])
+  useEffect(()=>{
+    const media=window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update=()=>setReduced(media.matches)
+    media.addEventListener('change',update)
+    return ()=>media.removeEventListener('change',update)
+  },[])
+  const kitNames:Record<Kit,[string,string]>={
+    wing:[t('ひろがる','Spread'),t('３ほうこうに うつ','Fire in 3 directions')],
+    magnet:[t('じしゃく','Magnet'),t('ほしを ひきよせる','Pull stars closer')],
+    prism:[t('プリズム','Prism'),t('たおすと ほし２ばい','Double drone stars')],
+    scout:[t('おとも','Scout'),t('みぎからも うつ','A buddy fires too')],
+    shield:[t('バリア','Barrier'),t('ながく まもる','Longer shield')],
+    pierce:[t('パワー','Power'),t('つよさ２ばい','Double power')],
+    cool:[t('れんしゃ','Rapid'),t('２ばい はやく うつ','Twice as fast')],
+    frost:[t('こおり','Ice'),t('てきが おそい','Slower enemies')],
+  }
+  const labels:Record<Op,string>={add:t('たしざん','Addition'),sub:t('ひきざん','Subtraction'),mul:t('かけざん','Multiply'),div:t('わりざん','Divide'),mix:t('ミックス','Mix')}
+  const routeNames:Record<Route,[string,string]>={
+    calm:[t('月のうみ','Moon bay'),t('のんびり よけよう','Quiet, few rocks')],
+    storm:[t('いなずま','Storm'),t('ドローンが いっぱい','Drone rush')],
+    vein:[t('ほしの川','Star stream'),t('たくさん ひろおう','More stars')],
+  }
+  function remember(next:Flight){
+    current.current=next;setRun(next)
+    try{localStorage.setItem(KEY,JSON.stringify(next));setOffline(false)}
+    catch{setOffline(true)}
+  }
+  function start(){
+    const key=seed()
+    const next={...launch(key===run?.seed?key%0xffffffff+1:key,op,limit,pace,pilot,assist),mix:mix.length>1?mix:[...modes],route}
+    cockpit.reset(next)
+    remember(next)
+    setHome(false);setPicking(false);setFresh(false);pause(false)
+    setHint(false);setMiss(undefined);setMissedSky(false)
+  }
+  function leave(){radio.stop();onExit()}
+  function rest(){
+    if(home||!run||run.phase==='clear'||paused)return
+    radio.stop();cockpit.clear()
+    remember({...(current.current??run),...cockpit.pos.current})
+    pause(true)
+  }
+  function togglePause(){if(paused)pause(false);else rest()}
+  function cancelSetup(){
+    if(run){
+      setPilot(run.pilot);setChapter(run.pilot.startsWith('magic-')?'magic':'high-school')
+      setMix(run.mix);setRoute(run.route)
+      setPace(run.pace);setOp(run.op);setLimit(run.limit);setAssist(run.assist)
+    }
+    setFresh(false)
+  }
+  useEffect(()=>{
+    if(home||run?.phase==='clear'||paused)return
+    function hidden(){if(document.hidden)rest()}
+    window.addEventListener('blur',rest)
+    document.addEventListener('visibilitychange',hidden)
+    return ()=>{window.removeEventListener('blur',rest);document.removeEventListener('visibilitychange',hidden)}
+  },[home,run?.phase,paused])
+  // The free-flight interval and the lesson never run concurrently. Carry
+  // fractional render time between frames, but not across a pause or a new sky.
+  function challenge(){
+    const r=current.current
+    if(!open||!r?.orbit)return
+    const next=engage({...r,...cockpit.pos.current})
+    cockpit.reset(next);remember(next)
+    setMissedSky(false)
+  }
+  useLayoutEffect(()=>{
+    if(!open)return
+    let frame=0,previous=performance.now(),elapsed=0
+    function tick(now:number){
+      if(document.hidden)return
+      const r=current.current
+      if(!r?.orbit)return
+      elapsed+=Math.min(6,Math.max(0,(now-previous)*.06));previous=now
+      let o=r.orbit
+      while(elapsed>=1&&o.tick<o.total){
+        o=fly(o,r,{...cockpit.pos.current,held:held.current||pending.current})
+        pending.current=false;elapsed--
+      }
+      if(o!==r.orbit){
+        const next={...r,...cockpit.pos.current,orbit:o}
+        current.current=next
+        if(o.tick>=o.total){challenge();return}
+        if(Math.floor(o.tick/60)!==Math.floor(r.orbit.tick/60))remember(next)
+        else setRun(next)
+      }
+      frame=requestAnimationFrame(tick)
+    }
+    frame=requestAnimationFrame(tick)
+    return ()=>cancelAnimationFrame(frame)
+  },[open])
+  useEffect(()=>{
+    if(!trail)return
+    const id=window.setTimeout(()=>light(false),250)
+    return ()=>clearTimeout(id)
+  },[trail])
+  function trigger(){
+    if(!run||!flying||busy||locked.current)return
+    if(open){
+      if(!held.current)radio.cue('fire')
+      held.current=true;pending.current=true
+      return
+    }
+    const r={...run,...cockpit.pos.current}
+    const q=question(r.seed,r.step,r.op,r.limit,r.mix)
+    const {index}=targetAt(r.x,q.options.length,r.assist)
+    light(true)
+    if(index<0){setMissedSky(true);return}
+    setMissedSky(false)
+    const n=q.options[index]
+    if(n!==q.answer){setMiss(n);setHint(true);return}
+    locked.current=true
+    cockpit.clear();radio.cue('fire')
+    fire(n);setHint(false);setMiss(undefined)
+    remember(shoot(r,n))
+  }
+  // Correct shots are saved before the visual feedback. Pause never advances a question.
+  useEffect(()=>{
+    if(!busy||paused)return
+    const sound=window.setTimeout(()=>radio.cue(run?.phase==='clear'?'clear':'correct'),370)
+    const id=window.setTimeout(()=>fire(undefined),pace==='calm'?1450:850)
+    return ()=>{clearTimeout(id);clearTimeout(sound)}
+  },[busy,paused,pace])
+  useLayoutEffect(()=>{
+    if(!root.current||busy&&!paused)return
+    const next=root.current.querySelector<HTMLButtonElement>('[data-aim]:not(:disabled),[data-first]')
+    next?.focus({preventScroll:true})
+    root.current.scrollTop=0
+    // Mobile browsers can clear focus when the tapped start button unmounts.
+    const frame=requestAnimationFrame(()=>{
+      if(document.activeElement===document.body&&next?.isConnected)next.focus({preventScroll:true})
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[page,busy,fresh,run?.step])
+
+  useEffect(()=>{
+    function key(e:KeyboardEvent){
+      if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return
+      if(e.key==='Escape'){
+        e.preventDefault();e.stopPropagation()
+        if(!e.repeat){
+          if(picking)setPicking(false)
+          else if(page==='title'||page==='clear')leave()
+          else togglePause()
+        }
+        return
+      }
+      if(e.repeat&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();return}
+      if(flying&&e.key==='Tab'&&e.target instanceof HTMLButtonElement){
+        const edge=e.shiftKey?'data-pause':'data-shoot'
+        if(e.target.hasAttribute(edge)){
+          const other=root.current?.querySelector<HTMLButtonElement>(e.shiftKey?'[data-shoot]':'[data-pause]')
+          if(other){e.preventDefault();other.focus();return}
+        }
+      }
+      if(flying)return
+      if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+      const nodes=Array.from(root.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')??[])
+      const targets=nodes.filter(el=>el.hasAttribute('data-aim'))
+      const buttons=targets.length?targets:nodes
+      if(!buttons.length)return
+      e.preventDefault();e.stopPropagation()
+      const pos=buttons.indexOf(document.activeElement as HTMLButtonElement)
+      const delta=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1
+      buttons[pos<0?0:(pos+delta+buttons.length)%buttons.length].focus()
+    }
+    window.addEventListener('keydown',key,true)
+    return ()=>window.removeEventListener('keydown',key,true)
+  })
+
+  const back=<button data-exit="" onClick={leave}>‹ {t('もどる','Exit')}</button>
+  const speed=(k:Pace)=>t(k==='calm'?'ゆっくり':'ふつう',k==='calm'?'Calm':'Cruise')
+  const paceButtons=<div className="sr-row">
+    {(['calm','cruise'] as const).map(k=><button key={k} aria-pressed={pace===k}
+      onClick={()=>{setPace(k);if(paused&&run)remember({...run,pace:k})}}>{speed(k)}</button>)}
+  </div>
+  const launchPanel=<div className="sr-settings">
+    <h2>{t('とぶ はやさ','Flight speed')}</h2>
+    <small>{t('あたっても つづけられるよ','You can always keep playing.')}</small>
+    {paceButtons}
+    {run&&run.phase!=='clear'&&<p>{t('はじめると まえの きろくは きえるよ','Starting replaces the last run.')}</p>}
+    <button className="sr-go" data-launch="" data-first="" onClick={()=>setPicking(true)}>▶ {t('ひとを えらぶ','Choose a pilot')}</button>
+    {fresh&&<button onClick={cancelSetup}>{t('やめる','Cancel')}</button>}
+  </div>
+  const title=<div className="sr-title">
+    <div className="sr-logo">
+      <div>{back}<button data-light="" aria-pressed={lightMode} onClick={()=>setLightMode(!lightMode)}>{lightMode?t('かるい 2D','Lite 2D'):'3D'}</button></div>
+      <h1><span>{t('けいさん シューティング','MATH SHOOTER')}</span>{t('ほしのレスキューたい','Star Rescue')}</h1>
+      <div className="sr-model"><StarRescueStage x={.5} y={.5} showpiece lowPower={lightMode} reducedMotion={reduced}/></div>
+      <p>{t('ねらって シュート！ ほしを たすけよう','Shoot the answer to rescue the stars!')}</p>
+    </div>
+    {run&&run.phase!=='clear'&&!fresh?<div className="sr-settings">
+      <h2>{t('とちゅうの ぼうけん','Saved flight')}</h2>
+      <strong>{captainName}</strong>
+      <p>{wave(run)===3?'BOSS':'STAGE 0'+(wave(run)+1)}　★ {run.stars}</p>
+      <button className="sr-go" data-first="" data-resume="" onClick={()=>{cockpit.reset(run);setHome(false)}}>▶ {t('つづきから','Continue')}</button>
+      <button onClick={()=>setFresh(true)}>{t('はじめから','New flight')}</button>
+    </div>:launchPanel}
+  </div>
+
+  const pilotPicker=<section className="sr-picker">
+    <div className="sr-hud">
+      <button onClick={()=>setPicking(false)}>‹ {t('もどる','Back')}</button>
+      {(['high-school','magic'] as const).map(k=><button key={k} data-chapter={k} aria-pressed={chapter===k}
+        onClick={()=>{setChapter(k);if(!pilot.startsWith(k+'-'))setPilot(PAPER_CAPTAINS.find(h=>h.id.startsWith(k+'-'))!.id)}}>{k==='magic'?t('まほう','Magic'):t('こうこう','School')}</button>)}
+      {voice}
+    </div>
+    <div className="sr-pilots">
+      {PAPER_CAPTAINS.filter(h=>h.id.startsWith(chapter+'-')).map(h=>
+        <button key={h.id} data-pilot={h.id} aria-pressed={pilot===h.id} onClick={()=>setPilot(h.id)}>
+          <img src={bridgePortrait(h.id)} alt=""/>
+          <span>{trans(h.name,languageMode??'JAPANESE')}</span>
+        </button>)}
+    </div>
+    <div className="sr-pilot-go">
+      <span>{captainName}</span>
+      <button className="sr-go" data-first="" data-deploy="" onClick={start}>▶ {t('しゅっぱつ','Take off')}</button>
+    </div>
+  </section>
+  const assistButton=<button data-assist="" aria-pressed={assist} onClick={()=>{
+    setAssist(!assist)
+    if(paused&&run)remember({...run,assist:!assist})
+  }}>{t('ねらいを おてつだい','Aim assist')} {assist?'ON':'OFF'}</button>
+  function message(text:string){
+    return <div className="sr-radio">
+      <img src={bridgePortrait(pilot,busy?'command':run?.phase==='clear'?'win':'normal')} alt=""/>
+      <div><small>{/^(かんせい：|Base: )/.test(text)?t('かんせい','Base'):captainName} · RADIO</small><span role="status">{text||t('じぶんの ペースで いこう！','Fly at your own pace!')}</span></div>
+    </div>
+  }
+  function mission(r:Flight){
+    if(paused)return <div className="sr-settings">
+      <h2>Ⅱ　{t('ひとやすみ','Paused')}</h2>
+      {paceButtons}
+      <div className="sr-row">{voice}{assistButton}</div>
+      <button data-first="" data-resume="" className="sr-go" onClick={togglePause}>▶ {t('つづける','Resume')}</button>
+      <button data-exit="" onClick={leave}>{offline?t('ほぞんせず おわる','Exit unsaved'):t('ほぞんして おわる','Save and exit')}</button>
+    </div>
+    // While showing a shot, retain the old equation and the old shield positions.
+    const step=r.step-Number(busy)
+    const stage=busy?Math.floor(step/3):wave(r)
+    const boss=stage===3
+    const summary=<span className="sr-score">★ {r.stars+(r.orbit?.stars??0)}</span>
+    const hud=<div className="sr-hud">
+      <strong>{boss?'BOSS':'STAGE 0'+(stage+1)}</strong>
+      {summary}
+      <span className="sr-kit">{r.kit.map(k=><b key={k} title={kitNames[k][0]}>{symbols[k]}</b>)}</span>
+      <button data-pause="" onClick={togglePause}>❚❚ {t('やすむ','Pause')}</button>
+    </div>
+    if(!busy&&r.phase==='clear')return <div className="sr-settings">
+      <small>MISSION COMPLETE</small>
+      <h1>{t('だいせいこう！','Mission clear!')}</h1>
+      {message(radio.caption)}
+      <strong>{t('たすけた ほし','Stars rescued')}　{summary}</strong>
+      <button className="sr-go" data-first="" data-again="" onClick={start}>▶ {t('もう いっかい','Fly again')}</button>
+      <div className="sr-row"><button onClick={()=>{radio.stop();setHome(true)}}>{t('えらびなおす','Settings')}</button>{back}</div>
+    </div>
+    if(!busy&&r.phase==='brief'){
+      const tables=op==='mul'||op==='div'||(op==='mix'&&mix.some(m=>m==='mul'||m==='div'))
+      const onlyTables=tables&&(op!=='mix'||mix.every(m=>m==='mul'||m==='div'))
+      const range:Limit[]=onlyTables?[5,9]:[5,9,10,20]
+      return <section className="sr-brief">
+        {hud}
+        <div className="sr-order">
+          <div>
+            <h2>{t('けいさんを えらぶ','Math for this stage')}</h2>
+            <div className="sr-row">{([...modes,'mix'] as const).map(k=><button key={k} data-op={k} aria-label={labels[k]} aria-pressed={op===k} onClick={()=>setOp(k)}>
+              {k==='mix'?t('ミックス','Mix'):signs[k]}</button>)}</div>
+            {op==='mix'&&<div className="sr-row">{modes.map(m=><button key={m} data-mix={m} aria-label={labels[m]} aria-pressed={mix.includes(m)}
+              onClick={()=>setMix(v=>v.includes(m)?v.filter(x=>x!==m):[...v,m])}>{signs[m]}</button>)}</div>}
+            <small>{op==='mix'?mix.length<2?t('２つ いじょう えらんでね','Choose at least two'):
+              t('えらんだ中から ３もん','3 problems from your choices'):labels[op]+' × 3'}</small>
+            <div className="sr-row">{range.map(n=><button key={n} data-limit={n} aria-pressed={n===(onlyTables&&limit!==5?9:limit)} onClick={()=>setLimit(n)}>
+              {onlyTables?n+t('のだんまで','× table'):n===9?t('１けた','1 digit'):n+t('まで',' max')}</button>)}</div>
+            {tables&&<small>{t('× ÷ は ','× ÷: ')}{limit===5?5:9}{t('のだんまで・あまりなし','× tables, no remainder')}</small>}
+          </div>
+          <div>
+            <h2>{t('みちを えらぶ','Pick a route')}</h2>
+            {routes.map(k=><button key={k} data-route={k} aria-pressed={route===k} onClick={()=>setRoute(k)}>
+              {routeNames[k][0]}<small>{routeNames[k][1]}</small>
+            </button>)}
+          </div>
+        </div>
+        <button className="sr-go" data-go="" data-first="" disabled={op==='mix'&&mix.length<2}
+          onClick={()=>{
+            const next=depart(r,op,onlyTables&&limit!==5?9:limit,mix.length<2?['add','sub']:mix,route)
+            setLimit(next.limit);setMix(next.mix)
+            cockpit.reset(next);remember(next)
+            radio.cue(boss?'boss':stage===0?'intro':'wave')
+          }}>▶ {t('しゅっぱつ','Launch')}</button>
+      </section>
+    }
+    if(!busy&&r.phase==='gear')return <>{hud}<div className="sr-pick">
+      {message(radio.caption)}
+      <h2>{t('ひとつ えらんで パワーアップ！','Choose an upgrade')}</h2>
+      <div>{offer(r).map(k=><button key={k} data-aim="" data-gear={k} onClick={()=>remember(equip(r,k))}>
+        <b aria-hidden="true">{symbols[k]}</b>{kitNames[k][0]}<small>{kitNames[k][1]}</small>
+      </button>)}</div>
+    </div></>
+    const q=question(r.seed,step,r.op,r.limit,r.mix)
+    const count=q.options.length
+    const {aim,index}=targetAt(location.x,count,r.assist)
+    const aligned=index>=0
+    const hintText:Record<MathOp,string>={
+      add:t('まるを かぞえよう','Count the circles'),sub:t('× を のぞいて かぞえよう','Count circles without a cross'),
+      mul:t('ぜんぶで いくつ？','Count all dots'),div:t('１れつに いくつ？','Dots in one row?')
+    }
+    const controls=<div className="sr-controls">
+      <div data-stick="" className="sr-stick" {...cockpit.stickProps} aria-hidden="true">
+        <span style={{left:(50+stick.x*29)+'%',top:(50+stick.y*29)+'%'}}/>
+      </div>
+      <div className="sr-middle">
+        {open?<><b>★ +{r.orbit?.stars}</b><button data-fast="" onClick={challenge}>{t('けいさん','Math')} ›</button></>:<>
+          <b data-aim-status="" aria-live="polite">{!aligned?'←　→':busy?'✓ '+beam:t('◎ ねらい中 ','◎ Aim ')+q.options[index]}</b>
+          <button data-hint="" disabled={busy} aria-pressed={hint} onClick={()=>{setHint(v=>!v);setMiss(undefined)}}>? {t('ヒント','Hint')}</button>
+        </>}
+      </div>
+      <button data-shoot="" data-first="" aria-disabled={busy}
+        onPointerDown={e=>{
+          if(e.button===0&&!held.current){e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);trigger()}
+        }}
+        onPointerUp={()=>{held.current=false}} onLostPointerCapture={()=>{held.current=false}} onPointerCancel={release}
+        onClick={e=>{if(e.detail===0){trigger();held.current=false}}}>
+        <span>◎</span>{t('シュート','Shoot')}
+      </button>
+    </div>
+    if(open&&r.orbit){
+      const o=r.orbit
+      return <div className="sr-flight sr-free">
+        {hud}
+        <div className="sr-crown"><h2>{boss?'BOSS':routeNames[r.route][0]} · {1+r.step%3}/3</h2></div>
+        <div className="sr-clue">
+          <p>{o.shield?t('バリアで あんしん','Shield on'):o.tick<100?t('① スティックで うごく','① Move with the stick'):
+            o.tick<235?t('② おしつづけて うつ','② Hold shoot'):t('★ を とろう','Fly into stars')}</p>
+          <progress max={o.total} value={o.tick} aria-label={t('けいさん まで','Until math')}/>
+          <small>{t('たおした','Cleared')} × {o.down}</small>
+        </div>
+        <div className="sr-sky" data-x={location.x} data-y={location.y} data-tick={o.tick}>
+          <StarRescueStage x={location.x} y={location.y} bank={stick.x} flight lowPower={lightMode} reducedMotion={reduced}/>
+          <OrbitLayer x={location.x} y={location.y} shield={o.shield>0} companion={r.kit.includes('scout')} reduced={reduced} objects={o.objects}/>
+        </div>
+        {message(radio.caption||t('←↑↓→ で うごく　スペースで うつ','Arrows to steer · Space to fire'))}
+        {controls}
+      </div>
+    }
+    return <div className="sr-flight">
+      {hud}
+      <div className="sr-crown">
+        <img src={art(boss?'boss':'drone')} alt={boss?t('ボス','Boss'):t('ドローン','Drone')}/>
+        <div>
+          <div className="sr-shields" aria-hidden="true">{[0,1,2].map(n=><i key={n} data-open={n<(step%3+Number(busy))||undefined}/>)}</div>
+          <h2 data-problem="">{q.a} {signs[q.op]} {q.b} ＝ {busy?q.answer:'?'}</h2>
+        </div>
+      </div>
+      <div className="sr-clue" role="status">
+        {busy?<b>✓ {t('せいかい！','Correct!')}</b>:hint?
+          <><p>{miss!==undefined?t('× おしい！ ','× Try again! '):''}{hintText[q.op]}</p>
+          <Counters op={q.op} a={q.a} b={q.b}/></>:
+          <p>{!aligned?(missedSky?t('もうすこし よこに うごこう','Move a little to the side'):t('① スティックで ねらおう','① Move the stick to aim')):t('こたえに あわせて シュート','Aim at your answer, then shoot')}</p>}
+      </div>
+      <div className="sr-sky" data-x={location.x} data-y={location.y} data-aim-x={aim} data-lock={index}>
+        <StarRescueStage x={location.x} y={location.y} bank={stick.x} aimX={aim}
+          aimY={.20} shot={trail||busy} lowPower={lightMode} reducedMotion={reduced}/>
+        {q.options.map((n,i)=><span key={i} className="sr-shield" data-option={n} data-targeted={index===i||undefined}
+          data-hit={n===beam||undefined} style={{left:lane(i,count)*100+'%',top:'20%',width:radius(count)*200+'%'}}>{n}</span>)}
+      </div>
+      {message(radio.caption||t('じかんは たっぷり あるよ','Take your time.'))}
+      {controls}
+    </div>
+  }
+
+  return <div ref={root} className="sr-root" data-offline={offline||undefined}
+    data-star-rescue={busy&&!paused?'shot':page} data-pace={pace}
+    style={{backgroundImage:'linear-gradient(0deg,#050d2266,#07153344),url("'+art('space')+'")'}}>
+    <div className="sr-shell">{picking?pilotPicker:home||!run?title:mission(run)}</div>
+    {offline&&<div role="alert" className="sr-alert">{t('ほぞん できません。このまま あそべます','Save unavailable. Play can continue.')}</div>}
+  </div>
+}

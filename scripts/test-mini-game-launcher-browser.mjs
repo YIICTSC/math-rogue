@@ -103,7 +103,7 @@ try {
   const ids = await p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.map(x=>x.dataset.miniGameId));
   assert.equal(ids.length,24);
   assert.deepEqual(ids.slice(0,6),['MUSIC_CREATOR','CARD_CLUB','TRADITIONAL','KOTOBA_LIFE','GAKURO_ISLAND','AFTER_SCHOOL_RUSH']);
-  assert(!ids.includes('GAKURO') && !ids.includes('GAKURO_FANTASIA') && !ids.includes('RE_CHRONICLE') && !ids.includes('GAKURO_MONSTERS'));
+  assert(!ids.includes('GAKURO') && !ids.includes('GAKURO_FANTASIA') && !ids.includes('RE_CHRONICLE') && !ids.includes('GAKURO_MONSTERS') && !ids.includes('STAR_RESCUE'));
   assert.equal(new Set(ids).size,24);
   assert.equal(await p.locator(list+' '+tiles+' img').count(),24);
   for (const [id, basename] of [['PAPER_PLANE','paper-plane-captain-v2'], ['SHOGI','shogi-learning-koma-v2']]) {
@@ -197,11 +197,11 @@ try {
     const studio = f.p.getByRole('button',{name:label,exact:true});
     await studio.waitFor();
     assert.equal(await studio.getAttribute('aria-haspopup'),'dialog');
-    assert.equal(await f.p.locator(list+' '+tiles).count(),debug?29:24);
+    assert.equal(await f.p.locator(list+' '+tiles).count(),debug?30:24);
     if (debug) {
       const secret = f.p.getByRole('button',{name:'Gakurodia',exact:true});
       assert.equal(await secret.count(),1);
-      assert.deepEqual(await f.p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.slice(-5).map(n=>n.dataset.miniGameId)),['WINDLETTER','ARDUBOY','GAKURO_FANTASIA','RE_CHRONICLE','GAKURO_MONSTERS']);
+      assert.deepEqual(await f.p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.slice(-6).map(n=>n.dataset.miniGameId)),['WINDLETTER','ARDUBOY','GAKURO_FANTASIA','RE_CHRONICLE','GAKURO_MONSTERS','STAR_RESCUE']);
       await secret.locator('img').evaluate(img=>img.decode());
       await f.p.screenshot({path:join(output,'debug-pc.png')});
       await secret.click();

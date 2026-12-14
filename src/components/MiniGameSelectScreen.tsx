@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect, useId } from 'react';
 import { ArrowLeft, Gamepad2, AlertTriangle, Trash2, Lock, SlidersHorizontal } from 'lucide-react';
 import { audioService } from '../services/audioService';
 import { isMiniGameUnlocked, MINI_GAMES, DEBUG_MINI_GAMES, FANTASIA_DEBUG_GAME, isDebugMiniGameScreen, MiniGameConfig } from '../miniGameConfig';
+import { DEBUG_FEATURES_ENABLED, DISTRIBUTION_PLATFORM } from '../config/runtime';
 import { GameScreen, LanguageMode } from '../types';
 import { assetUrl } from '../utils/assetPaths';
 import MusicCreatorDialog, { musicCreatorCopy } from '../music-creator/MusicCreatorDialog';
@@ -143,6 +144,7 @@ const LAUNCHER_CAPTIONS: Record<string, readonly [string, string, string]> = {
   SCHOOL_TRPG: ['フロンティア', 'Frontier', 'ふろんてぃあ'],
   LEARNING_TCG: ['学習ローグ\nTCG', 'Learning TCG', 'がくしゅう\nろーぐTCG'],
   GAKURO_FANTASIA: ['Gakurodia', 'Gakurodia', 'Gakurodia'],
+  STAR_RESCUE: ['計算\nシューティング', 'Star\nRescue', 'けいさん\nシューティング'],
   GAKURO_MONSTERS: ['学ロ\nモンスターズ', 'Gakuro\nMonsters', 'がくろ\nもんすたーず'],
   WINDLETTER: ['風渡りの郵便士', 'Windletter', 'かぜわたりの ゆうびんし'],
   RE_CHRONICLE: ['RE:CHRONICLE', 'RE:CHRONICLE', 'RE:CHRONICLE'],
@@ -151,6 +153,7 @@ const LAUNCHER_CAPTIONS: Record<string, readonly [string, string, string]> = {
 const launchLanguage = (mode: LanguageMode) => mode === 'ENGLISH' ? 1 : mode === 'HIRAGANA' ? 2 : 0;
 const loadIcon = (id: string) => {
   if (id === 'WINDLETTER') return new URL('../mini-games/windletter/icon.svg', import.meta.url).href;
+  if (id === 'STAR_RESCUE') return assetUrl('images/star-rescue/icon.webp');
   if (id === 'GAKURO_MONSTERS') return assetUrl('sprites/mini-game-launcher/gakuro-monsters.webp');
   if (id === 'RE_CHRONICLE') return chronicleIcon;
   return MINI_GAME_LAUNCHER_ICONS[id as keyof typeof MINI_GAME_LAUNCHER_ICONS];
@@ -187,7 +190,8 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
     return isMiniGameUnlocked(game, { totalMathCorrect, mainClearCount });
   };
   const visibleGames = MINI_GAMES.filter(game => !game.categoryOnly);
-  if (debugMode === true) visibleGames.push(...DEBUG_MINI_GAMES);
+  if (debugMode === true) visibleGames.push(...DEBUG_MINI_GAMES.filter(game =>
+    game.id !== 'STAR_RESCUE' || (DEBUG_FEATURES_ENABLED && DISTRIBUTION_PLATFORM === 'web')));
   const studio = musicCreatorCopy(languageMode);
 
   const clearPress = () => { if (timer.current !== null) { clearTimeout(timer.current); timer.current = null; } };
@@ -300,7 +304,9 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
             <AlertTriangle size={48} className="text-red-500 mx-auto mb-4 animate-bounce" />
             <h3 id={`${localId}-delete-heading`} className="text-xl font-bold text-white mb-2">{trans('セーブデータを削除しますか？', languageMode)}</h3>
             <p className="text-sm text-gray-300 mb-6">
-              {deleteTarget.id === 'GAKURO_MONSTERS'
+              {deleteTarget.id === 'STAR_RESCUE'
+                ? ['「星のレスキュー隊」の記録を消します。', 'Your Star Rescue progress will be deleted.', 'ほしのレスキューたいの きろくを けします。'][lang]
+                : deleteTarget.id === 'GAKURO_MONSTERS'
                 ? ['「学ロモンスターズ」のゲームの進行と撮影室のアルバムを削除します。', 'Your Gakuro Monsters progress and photo studio album will be deleted.', '「がくろもんすたーず」の きろくと さつえいしつの アルバムを けします。'][lang]
                 : languageMode === 'ENGLISH'
                 ? `"${trans(deleteTarget.name, languageMode)}" save data will be deleted and restarted from the beginning.`
@@ -379,14 +385,17 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
               const island = id === 'GAKURO_ISLAND';
               const chronicle = id === 'RE_CHRONICLE';
               const monsters = id === 'GAKURO_MONSTERS';
-              const title = monsters ? ['学ロモンスターズ', 'Gakuro Monsters', 'がくろもんすたーず'][lang]
+              const rescue = id === 'STAR_RESCUE';
+              const title = rescue ? ['計算シューティング 星のレスキュー隊', 'Math Shooter: Star Rescue', 'けいさんシューティング ほしのレスキューたい'][lang]
+                : monsters ? ['学ロモンスターズ', 'Gakuro Monsters', 'がくろもんすたーず'][lang]
                 : fantasia ? 'Gakurodia' : game ? island
                 ? ['ひろがれ学ロアイランド', 'Gakuro Island', 'ひろがれ がくロアイランド'][lang]
                 : trans(game.name, languageMode)
                 : studio.title;
               const caption = LAUNCHER_CAPTIONS[id]?.[lang] || title;
               const genre = game ? trans(game.typeLabel, languageMode) : studio.badge;
-              const summary = monsters
+              const summary = rescue ? ['こたえを うって、ほしを たすけよう。', 'Shoot the answer to rescue stars.', 'こたえを うって、ほしを たすけよう。'][lang]
+                : monsters
                 ? ['生物部の大冒険', 'The Biology Club Adventure', 'せいぶつぶの だいぼうけん'][lang]
                 : fantasia
                 ? ['古竜と忘れられた大陸', 'Ancient Dragon and the Forgotten Continent', 'こりゅうと わすれられた たいりく'][lang]
@@ -416,7 +425,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
                 >
                   <span className="mini-game-select-card-icon mini-launch-tile" aria-hidden="true">
                     <LauncherTileArt id={id} game={game} priority={index < 8} />
-                    {(fantasia || chronicle || monsters) && <span className="mini-launch-debug">DEV</span>}
+                    {(fantasia || chronicle || monsters || rescue) && <span className="mini-launch-debug">DEV</span>}
                     {!unlocked && <span className="mini-launch-lock"><Lock size={10} strokeWidth={2.6} /><span>{lockCopy.badge}</span></span>}
                   </span>
                   <span className="mini-game-title mini-launch-caption" aria-hidden="true" aria-label={title}>{caption}</span>

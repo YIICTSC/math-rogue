@@ -112,7 +112,21 @@ export const GAKURO_MONSTERS_DEBUG_GAME: MiniGameConfig = {
   },
 };
 
-export const DEBUG_MINI_GAMES = [WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME, GAKURO_MONSTERS_DEBUG_GAME];
+export const STAR_RESCUE_DEBUG_GAME: MiniGameConfig = {
+  id: 'STAR_RESCUE',
+  name: '計算シューティング 星のレスキュー隊',
+  titleLines: ['計算シューティング', '星のレスキュー隊'],
+  description: 'こたえを うって、ほしを たすけよう。',
+  screen: GameScreen.MINI_GAME_STAR_RESCUE,
+  threshold: 0,
+  typeLabel: 'DEBUG · MATH',
+  typeColor: 'bg-indigo-900',
+  glowColor: 'rgba(80,210,255,.5)',
+  icon: Rocket,
+  clearAction: () => localStorage.removeItem('learning_rogue.star-rescue.v1'),
+};
+
+export const DEBUG_MINI_GAMES = [WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME, GAKURO_MONSTERS_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
 
 export function isDebugMiniGameScreen(screen: GameScreen): boolean {
   return DEBUG_MINI_GAMES.some(game => game.screen === screen);

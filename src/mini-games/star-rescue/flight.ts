@@ -1,0 +1,84 @@
+import {PROTAGONISTS} from '../../three/protagonistCatalog'
+import {question,shuffled} from './lesson'
+import type {MathOp,Limit,Op} from './lesson'
+import {startOrbit,validOrbit} from './orbitPhysics'
+import type {Orbit} from './orbitPhysics'
+export {question}
+export type {MathOp,Limit,Op}
+
+// Each checkpoint contains the deterministic question key, learned operations
+// and (only while flying) a bounded snapshot of the current sky.
+export const KEY = 'learning_rogue.star-rescue.v1'
+export type Kit = 'wing'|'magnet'|'prism'|'scout'|'shield'|'pierce'|'cool'|'frost'
+export type Pace = 'calm'|'cruise'
+export type Route = 'calm'|'storm'|'vein'
+export type Flight = {
+  pilot:string; assist:boolean; x:number; y:number
+  seed:number; op:Op; mix:MathOp[]; limit:Limit; pace:Pace; step:number; kit:Kit[]
+  phase:'brief'|'flight'|'play'|'gear'|'clear'; stars:number; down:number
+  orbit:Orbit|null; route:Route
+}
+export const kits:Kit[] = ['wing','magnet','prism','scout','shield','pierce','cool','frost']
+export const modes:MathOp[]=['add','sub','mul','div']
+export const routes:Route[]=['calm','storm','vein']
+export const offer=(r:Flight)=>shuffled(kits.filter(k=>!r.kit.includes(k)),r.seed^Math.imul(r.step,971)).slice(0,3)
+export const wave=(r:Flight)=>r.kit.length
+export const launch=(seed:number,op:Op,limit:Limit,pace:Pace,pilot='high-school-warrior',assist=false):Flight=>
+  ({pilot,assist,x:.5,y:.76,seed,op,mix:['add','sub'],limit,pace,step:0,kit:[],phase:'brief',stars:0,down:0,route:'calm',orbit:null})
+function validSettings(op:Op,limit:Limit,mix:MathOp[],route:Route){
+  return [...modes,'mix'].includes(op)&&[5,9,10,20].includes(limit)&&routes.includes(route)&&
+    Array.isArray(mix)&&mix.length>=2&&mix.length<=4&&new Set(mix).size===mix.length&&mix.every(k=>modes.includes(k))
+}
+export function depart(r:Flight,op:Op,limit:Limit,mix:MathOp[],route:Route):Flight{
+  if(r.phase!=='brief'||!validSettings(op,limit,mix,route))return r
+  const next={...r,op,limit,mix:[...mix],route,x:.5,y:.76}
+  return {...next,phase:'flight',orbit:startOrbit(next)}
+}
+export function engage(r:Flight):Flight{
+  if(r.phase!=='flight'||!r.orbit)return r
+  return {...r,phase:'play',x:Math.max(MIN_X,Math.min(MAX_X,r.x)),y:.76,orbit:null,
+    stars:r.stars+r.orbit.stars,down:r.down+r.orbit.down}
+}
+export function shoot(r:Flight,n:number):Flight{
+  if(r.phase!=='play'||question(r.seed,r.step,r.op,r.limit,r.mix).answer!==n)return r
+  const step=r.step+1
+  const next={...r,step,stars:r.stars+1}
+  if(step%3===0)return {...next,phase:step===12?'clear':'gear'}
+  return {...next,phase:'flight',orbit:startOrbit(next)}
+}
+export function equip(r:Flight,k:Kit):Flight{
+  if(r.phase!=='gear'||!offer(r).includes(k))return r
+  return {...r,phase:'brief',kit:[...r.kit,k]}
+}
+export function decode(raw:string|null):Flight|null{
+  if(!raw||raw.length>25000)return null
+  try{
+    const {pilot,assist,x,y,seed,op,mix,limit,pace,step,kit,phase,stars,down,orbit,route}=JSON.parse(raw)
+    const free=phase==='flight'
+    if(typeof pilot!=='string'||!PROTAGONISTS.some(h=>h.id===pilot&&/^(high-school|magic)-/.test(h.id))||
+      typeof assist!=='boolean'||!Number.isFinite(x)||!Number.isFinite(y)||
+      x<(free?.13:MIN_X)||x>(free?.87:MAX_X)||y<(free?.18:MIN_Y)||y>(free?.84:MAX_Y))return null
+    if(!Number.isInteger(seed)||seed<1||seed>0xffffffff||!validSettings(op,limit,mix,route)||
+      !['calm','cruise'].includes(pace)||!Number.isInteger(step)||step<0||step>12||
+      !['brief','flight','play','gear','clear'].includes(phase)||!Number.isInteger(stars)||stars<step||
+      !Number.isInteger(down)||down<0||down>stars||!Array.isArray(kit)||kit.length>3)return null
+    const stage=Math.floor((step-Number(phase==='gear'||phase==='clear'))/3)
+    if(stage!==kit.length||(phase==='clear')!==(step===12)||((phase==='gear'||phase==='brief')&&step%3)||
+      stars>step+300*(step+Number(phase==='play'))||(free?!validOrbit(orbit):orbit!==null))return null
+    const r:Flight={pilot,assist,x,y,seed,op,mix,limit,pace,step,kit,phase,stars,down,orbit,route}
+    if(kit.some((k:Kit,i:number)=>!offer({...r,step:3*(i+1),kit:kit.slice(0,i)}).includes(k)))return null
+    return r
+  }catch{return null}
+}
+
+export const MIN_X=.165, MAX_X=.835, MIN_Y=.54, MAX_Y=.82
+export const radius=(count:number)=>count===2?.144:.117
+export const lane=(i:number,count:number)=>(i+.5)/count
+// The guide and hit test both use this normalized coordinate space. Assistance
+// only aligns to the nearest shield, without looking at its answer.
+export function targetAt(x:number,count:number,assist:boolean) {
+  const i=Math.min(count-1,Math.max(0,Math.floor(count*x)))
+  const center=lane(i,count)
+  const aim=assist?center:x
+  return {aim,index:Math.abs(aim-center)<=radius(count)?i:-1}
+}
