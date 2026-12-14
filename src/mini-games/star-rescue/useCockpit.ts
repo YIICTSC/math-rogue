@@ -44,7 +44,9 @@ export function useCockpit(initial:Position,pace:Pace,enabled:boolean,trigger:()
   function tick(now:number){
     frame.current=0
     if(!moving.current||(!keys.current.size&&pointer.current===null))return
-    slide(Math.max(0,Math.min(.04,(now-last.current)/1000)))
+    // Preserve steering speed on slow 3D frames; bound long stalls so a
+    // backgrounded or overloaded frame cannot jump across the cockpit.
+    slide(Math.max(0,Math.min(.12,(now-last.current)/1000)))
     last.current=now;frame.current=requestAnimationFrame(tick)
   }
   function begin(){
@@ -52,6 +54,8 @@ export function useCockpit(initial:Position,pace:Pace,enabled:boolean,trigger:()
   }
   useLayoutEffect(()=>{
     if(!enabled){clear();return}
+    const map:Record<string,string>={w:'ArrowUp',a:'ArrowLeft',s:'ArrowDown',d:'ArrowRight'}
+    const direction=(e:KeyboardEvent)=>map[e.key.toLowerCase()]??e.key
     function key(e:KeyboardEvent){
       if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return
       if(e.key===' '){
@@ -59,15 +63,15 @@ export function useCockpit(initial:Position,pace:Pace,enabled:boolean,trigger:()
         if(e.target instanceof HTMLButtonElement&&!e.target.hasAttribute('data-shoot'))return
         e.preventDefault();e.stopPropagation()
         if(!e.repeat)shoot.current()
-      }else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+      }else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(direction(e))){
         e.preventDefault();e.stopPropagation()
-        if(e.repeat||keys.current.has(e.key))return
-        keys.current.add(e.key)
+        if(e.repeat||keys.current.has(direction(e)))return
+        keys.current.add(direction(e))
         if(e.target instanceof HTMLElement)e.target.closest('.sr-root')?.querySelector<HTMLButtonElement>('[data-shoot]')?.focus({preventScroll:true})
         slide(.08);begin()
       }
     }
-    function release(e:KeyboardEvent){if(e.key===' ')releaseShot.current?.();if(keys.current.delete(e.key)&&!keys.current.size)moveStick(analog.current)}
+    function release(e:KeyboardEvent){if(e.key===' ')releaseShot.current?.();if(keys.current.delete(direction(e))&&!keys.current.size)moveStick(analog.current)}
     window.addEventListener('keydown',key,true)
     window.addEventListener('keyup',release,true)
     window.addEventListener('resize',clear)
@@ -104,13 +108,14 @@ export function useCockpit(initial:Position,pace:Pace,enabled:boolean,trigger:()
       if(before&&live?.dataset.gamepadLive==='star-rescue'&&moving.current){
         const {buttons,pressed,x,y,dt}=state
         if(pressed[PAD.B]||pressed[PAD.MENU])live.querySelector<HTMLButtonElement>('[data-pause]')?.click()
-        else if(pressed[PAD.X])live.querySelector<HTMLButtonElement>('[data-fast],[data-hint]')?.click()
+        else if(pressed[PAD.X]&&!free)live.querySelector<HTMLButtonElement>('[data-hint]')?.click()
         else {
           if(pointer.current===null&&!keys.current.size){
             if(x||y){
               steering=true;analog.current={x,y};moveStick(analog.current);slide(dt)
             }else if(steering){steering=false;analog.current=zero;moveStick(zero)}
           }
+          if(pressed[PAD.Y]&&free)live.querySelector<HTMLButtonElement>('[data-sub-fire]')?.click()
           if(pressed[PAD.A]){pressing=true;shoot.current()}
           if(pressing&&!buttons[PAD.A]){pressing=false;releaseShot.current?.()}
         }

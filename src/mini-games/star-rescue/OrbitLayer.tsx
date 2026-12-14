@@ -1,3 +1,5 @@
+import {SurfacePillar} from './SurfacePillar'
+import TowerObstacle from './TowerObstacle'
 import WingDrone from './WingDrone'
 import {memo} from 'react'
 import {assetUrl} from '../../utils/assetPaths'
@@ -5,7 +7,7 @@ import {projectAim,projectOrb,signalRing,type Orb} from './orbitPhysics'
 import type {Route} from './flight'
 
 type Props={
-  wide?:boolean;large?:boolean;tick:number;probe?:number;route:Route;objects:readonly Orb[]; x:number; y:number; shield:boolean; companion:boolean; reduced:boolean
+  lowPower?:boolean;wide?:boolean;large?:boolean;tick:number;probe?:number;route:Route;objects:readonly Orb[]; x:number; y:number; shield:boolean; companion:boolean; reduced:boolean
 }
 const fill={position:'absolute',inset:0,width:'100%',height:'100%',display:'block'} as const
 // One physical diameter in both axes: the perspective foreshortens a
@@ -134,12 +136,24 @@ function Corridor({tick,route,reduced}:Pick<Props,'tick'|'route'|'reduced'>){
   </svg>
 }
 
-export default function OrbitLayer({wide,large,objects,x,y,shield,companion,reduced,tick,route,probe}:Props){
+export default function OrbitLayer({lowPower=false,wide,large,objects,x,y,shield,companion,reduced,tick,route,probe}:Props){
   const aim=projectAim(x,y)
   const ring=probe!==undefined?signalRing(tick,probe):null
   return <div aria-hidden="true" data-orbit-layer="" style={{...fill,pointerEvents:'none'}}>
-    <Corridor tick={tick} route={route} reduced={reduced}/>
+    {route!=='calm'&&route!=='ruins'&&<Corridor tick={tick} route={route} reduced={reduced}/>}
     {objects.map(projectOrb).map(o=>{
+      if(o.kind==='tower')return <div data-orb="tower" key={o.id} data-tower={o.style} data-z={o.z}
+        style={{position:'absolute',top:(o.y-o.ry)*100+'%',left:(o.x-o.rx)*100+'%',
+          width:o.rx*200+'%',height:o.ry*200+'%',zIndex:Math.round(120-o.z*100)}}>
+        {o.surface?<SurfacePillar kind={o.surface} side={o.x} altitude={o.y} z={o.z} keySeed={o.id} lite={lowPower} reduced={reduced}/>:
+          <TowerObstacle route={route} style={o.style??'spire'} z={Math.max(0,o.z)} lowPower={lowPower||reduced}/>}
+      </div>
+      if(o.kind==='relay')return <svg data-orb="relay" key={o.id} data-z={o.z}
+        viewBox="0 0 100 100" style={{...bounds(o.x,o.y,o.rx,o.ry,22),zIndex:Math.round(122-o.z*100)}}>
+        <path d="M50 4 96 50 50 96 4 50Z" stroke="#fff" fill="#0c3554" strokeWidth="6"/>
+        <path d="M50 18 82 50 50 82 18 50Z" stroke="#53ffde" fill="#28c5b9" fillOpacity=".35" strokeWidth="6"/>
+        <circle cx="50" cy="50" r="12" fill="#fffde0"/>
+      </svg>
       const tilt=reduced?0:Math.max(-16,Math.min(16,Math.round(o.vx*75)))
       const beam=o.kind==='bolt'
       const box=beam&&large?bounds(o.x,o.y,.045*o.scale,.045*o.scale,8):beam?{...bounds(o.x,o.y,.025*o.scale,.025*o.scale,8),width:'max(3px,'+(o.scale*1.2)+'cqmin)',boxShadow:'0 0 8px #20ebff',borderRadius:'50%'}:
@@ -161,7 +175,7 @@ export default function OrbitLayer({wide,large,objects,x,y,shield,companion,redu
       <circle cx="50" cy="50" r="40" fill="none" stroke="#ff83e6" strokeWidth="6" strokeDasharray="20 5"/>
       <path d="M33 38a17 14 0 1 1 28 12q-11 6-11 12M50 73v1" fill="none" stroke="#fff" strokeLinecap="round" strokeWidth="9"/>
     </svg>}
-    <svg data-aim-reticle="" viewBox="0 0 100 100" style={{...bounds(aim.x,aim.y,.028,.028,22),zIndex:135}}>
+    <svg data-aim-reticle="" data-aim-x={aim.x} data-aim-y={aim.y} viewBox="0 0 100 100" style={{...bounds(aim.x,aim.y,.028,.028,22),zIndex:135}}>
       <path d="M9 37V9H37M63 9H91V37M91 63V91H63M37 91H9V63" fill="none"
        strokeWidth="6" stroke="#baffec" style={{filter:'drop-shadow(0 1px 2px #10224f)'}}/>
       <circle cx="50" cy="50" r="5" fill="#ddfff2"/>
