@@ -1,0 +1,254 @@
+// node --test src/mini-games/gakuro-monsters/monstersAudio.test.mjs
+import assert from 'node:assert/strict'
+import { after, afterEach, test } from 'node:test'
+import { createServer } from 'vite'
+
+// Real shared service; only the device, file transport and decoder are simulated.
+// Keep the exercise independent of the app router, speakers and a user's save.
+const server = await createServer({
+  configFile: false, appType: 'custom', logLevel: 'silent',
+  server: { middlewareMode: true, watch: null, hmr: false },
+  optimizeDeps: { noDiscovery: true },
+  define: { 'import.meta.env.VITE_WEB_PERFORMANCE_MODE': '"false"', 'import.meta.env.VITE_APP_PLATFORM': '"web"' },
+})
+const { audioService: audio } = await server.ssrLoadModule('/src/services/audioService.ts')
+const { monstersTrack: track, openMonstersAudio: open } =
+  await server.ssrLoadModule('/src/mini-games/gakuro-monsters/monstersAudio.ts')
+
+const running = new Set()
+const requests = []
+const tick = () => new Promise(resolve => setImmediate(resolve))
+let decoding
+const bus = () => ({ connect() {}, gain: { cancelScheduledValues() {}, setTargetAtTime() {} } })
+class Context {
+  state = 'running'
+  currentTime = 0
+  sampleRate = 8000
+  addEventListener() {}
+  createGain = bus
+  createDelay() { return { ...bus(), delayTime: {} } }
+  createBiquadFilter() { return { ...bus(), frequency: {} } }
+  createBuffer(_channels, length) { return { length, getChannelData: () => [] } }
+  async decodeAudioData(path) { if (decoding) await decoding; return { path, duration: 60 } }
+  createBufferSource() {
+    return {
+      connect() {}, disconnect() {},
+      start() {
+        // resumeGameAudio primes a suspended device with a one-sample silent buffer.
+        running.add(this)
+        if (this.buffer.length === 1) queueMicrotask(() => { running.delete(this); this.onended?.() })
+      },
+      stop(at) { if (!at) running.delete(this) },
+    }
+  }
+  async suspend() { this.state = 'suspended' }
+  async resume() { this.state = 'running' }
+}
+const originalFetch = globalThis.fetch
+globalThis.window = { AudioContext: Context }
+globalThis.fetch = async path => {
+  requests.push(path)
+  return { ok: true, arrayBuffer: async () => path }
+}
+after(async () => {
+  delete globalThis.window
+  globalThis.fetch = originalFetch
+  await server.close()
+})
+
+function idle() {
+  assert.equal(audio.getCurrentBgmPlayback(), null)
+  assert.equal(running.size, 0)
+  assert.equal(audio.bgmScenes.size, 0)
+  assert.equal(audio.timerID, null)
+  assert.equal(audio.activeBgmHtmlAudios.size + audio.activeHtmlSfx.size + audio.activeSfxSources.size, 0)
+}
+function music(type) {
+  assert.equal(audio.getCurrentBgmType(), type)
+  assert.equal(audio.bgmScenes.size, 1)
+  assert.equal([...running].filter(s => s.loop).length, 1)
+  assert.ok([...running].some(s => s.loop && s.buffer.path.includes('/high-school/' + type + '.mp3')))
+}
+function settings() {
+  return [audio.getBgmMode(), audio.getBgmTheme(), audio.getBgmVolume(), audio.getSfxVolume(), audio.getVoiceVolume()]
+}
+afterEach(async () => {
+  await tick()
+  idle()
+  audio.setBgmMode('NEW')
+})
+
+test('resolve screens including study over a duel and a night field', () => {
+  const scene = { page: 'field', region: 'forest', time: 'night' }
+  for (const page of ['field', 'diel', 'watchlife', 'net', 'journal', 'dex', 'observe', 'route']) {
+    assert.equal(track({ ...scene, page }), 'rest')
+  }
+  assert.equal(track({ ...scene, time: 'day' }), 'map')
+  assert.equal(track({ page: 'battle', battle: { school: 'waterCaptain' } }), 'boss')
+  assert.equal(track({ page: 'battle', battle: { school: 'captain' } }), 'boss')
+  assert.equal(track({ page: 'battle', battle: { school: 'member' } }), 'battle')
+  assert.equal(track({ page: 'battle', battle: { cup: { round: 7 } } }), 'final_boss')
+  assert.equal(track({ page: 'battle', battle: { tower: { floor: 5 } }, study: true }), 'math')
+  assert.equal(track({ page: 'result', battle: { outcome: 'caught' } }), 'reward')
+  assert.equal(track({ ...scene, page: 'result', battle: { outcome: 'escape' } }), 'rest')
+})
+
+test('StrictMode probe, overlapping owners, back and late callbacks never reacquire a stale scene', async () => {
+  const count = requests.length
+  const probe = open('menu')
+  probe.close()
+  await tick()
+  assert.equal(requests.length, count)
+  idle()
+  const a = open('map')
+  const b = open('rest')
+  await tick()
+  music('rest')
+  a.update('boss')
+  b.update('rest')
+  await tick()
+  assert.equal(requests.length, count + 1)
+  b.close()
+  await tick()
+  music('boss')
+  const c = open('math')
+  a.close()
+  await tick()
+  music('math')
+  c.close()
+  c.update('menu')
+  a.cue('correct')
+  c.close()
+  idle()
+})
+
+test('late decode cannot restart a scene after returning to the silent game list', async () => {
+  let resume
+  decoding = new Promise(resolve => { resume = resolve })
+  const count = requests.length
+  const visit = open('battle')
+  await tick()
+  visit.update('shop')
+  await tick()
+  assert.equal(requests.length, count + 2)
+  assert.equal(running.size, 0)
+  visit.close()
+  idle()
+  resume()
+  decoding = undefined
+  await tick()
+  idle()
+})
+
+test('study round trip restores previous game and host tracks; channels are not reset', async () => {
+  audio.setBgmMode('OLD')
+  await audio.setBgmTheme('magic')
+  audio.setBgmVolume(.43)
+  audio.setSfxVolume(.26)
+  audio.setVoiceVolume(.78)
+  const before = settings()
+  await audio.playBGM('event', false, { theme: 'elementary' })
+  const host = audio.getCurrentBgmPlayback()
+  const visit = open('battle')
+  await tick()
+  music('battle')
+  assert.ok(audio.currentSource.buffer.path.includes('bgm/high-school/battle.mp3'))
+  visit.update('math')
+  await tick()
+  music('math')
+  assert.deepEqual(settings(), before)
+  visit.update('battle')
+  await tick()
+  music('battle')
+  visit.close()
+  await tick()
+  assert.deepEqual(audio.getCurrentBgmPlayback(), host)
+  assert.deepEqual(settings(), before)
+  assert.equal(running.size, 1)
+  audio.stopBGM() // the test host, not the game, owns the restored track
+})
+
+test('BGM none still permits scoped answer feedback; SFX off leaves BGM alone', async () => {
+  audio.setBgmMode('STUDY')
+  const before = settings()
+  const visit = open('math')
+  await tick()
+  assert.equal(running.size, 0)
+  await audio.preloadSfx(['quiz-show/correct', 'quiz-show/incorrect', 'quiz-show/reveal'])
+  visit.cue('correct')
+  visit.cue('incorrect')
+  assert.equal(running.size, 1)
+  assert.deepEqual(settings(), before)
+  visit.update('map')
+  assert.equal(running.size, 0)
+  audio.setBgmMode('NEW')
+  audio.setSfxVolume(0)
+  visit.update('reward')
+  await tick()
+  visit.cue('captured')
+  music('reward')
+  assert.equal(running.size, 1)
+  audio.setSfxVolume(.33)
+  visit.cue('captured')
+  assert.equal(running.size, 2)
+  visit.close()
+  idle()
+  assert.equal(audio.getSfxVolume(), .33)
+})
+
+test('higher priority silence and a muted host remain owned by the host', async () => {
+  const silence = audio.acquireBgmScene('menu', { mode: 'STUDY' }, 100)
+  const visit = open('map')
+  await tick()
+  assert.equal(audio.getCurrentBgmType(), 'menu')
+  assert.equal(running.size, 0)
+  visit.close()
+  assert.equal(audio.bgmScenes.size, 1)
+  silence()
+  idle()
+  audio.setBgmMode('STUDY')
+  const muted = open('math')
+  await tick()
+  assert.equal(running.size, 0)
+  muted.close()
+  assert.equal(audio.getBgmMode(), 'STUDY')
+})
+
+test('preserve the host pause state and restore only the last visible owner', async () => {
+  await audio.playBGM('map', true, { theme: 'elementary' })
+  await audio.pauseBGM()
+  const host = audio.getCurrentBgmPlayback()
+  assert.equal(host.paused, true)
+  const a = open('map')
+  await tick()
+  const b = open('battle')
+  await tick()
+  music('battle')
+  a.close()
+  b.close()
+  await tick()
+  assert.deepEqual(audio.getCurrentBgmPlayback(), host)
+  audio.stopBGM()
+})
+
+test('repeated entry and late handles leave no scenes or feedback behind', async () => {
+  const before = settings()
+  for (let i = 0; i < 24; i++) {
+    const visit = open('map')
+    await tick()
+    visit.update('math')
+    await tick()
+    visit.cue('correct')
+    const other = open('math')
+    assert.equal(running.size, 1)
+    visit.cue('incorrect')
+    assert.equal(running.size, 1)
+    visit.close()
+    other.close()
+    other.cue('incorrect')
+    other.update('reward')
+    await tick()
+    idle()
+  }
+  assert.deepEqual(settings(), before)
+})
