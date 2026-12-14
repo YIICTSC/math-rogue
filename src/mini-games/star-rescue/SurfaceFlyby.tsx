@@ -1,5 +1,6 @@
 import {memo,useLayoutEffect,useRef,useState} from 'react'
 import {renderSurface} from './renderSurface'
+import BiomeSkyline from './BiomeSkyline'
 import './surface.css'
 
 type Props={returning:boolean;route:'calm'|'ruins';tick:number;x:number;y:number;lowPower:boolean;reduced:boolean;backdrop:string}
@@ -51,6 +52,9 @@ function Flyby({returning,route,tick,x,y,lowPower,reduced,backdrop}:Props){
         <path d={land} transform={'translate('+(-3+shift*176)+' 1.7) scale(1 .55)'}
           fill={coast?'#326594':'#2e8053'} opacity=".51"/>
       </g>
+    </svg>
+    <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style={{position:'absolute',inset:0,width:'100%',height:'100%'}}>
+      <BiomeSkyline route={route} t={frame/60} x={cx} lite={lowPower}/>
     </svg>
     <canvas ref={canvas} data-water={coast||undefined} data-causeway={!coast||undefined}/>
   </div>
