@@ -317,7 +317,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='cave')return box(<>{heading(t('岩峰工科学園 · 洞窟','Iwamine · Cave'))}
   <Mine s={s} t={t} submit={path=>update(d=>{bio.crossCave(d,path)})}/></>)
  if(page==='river'&&bio.atRiver(s))return box(<>{heading(t('水門 · 川底','Riverbed'),()=>to('gate'))}
-  <RiverStudy t={t} s={s} low={low} english={english} submit={choice=>trySave(d=>bio.noteRiver(d,choice))} fight={id=>launch(id)}/></>)
+  <RiverStudy t={t} s={s} low={low} english={english} saveTrial={trySave} submit={choice=>trySave(d=>bio.noteRiver(d,choice))} fight={id=>launch(id)}/></>)
  if(page==='gate')return box(<>{heading(t('水鏡学園 · 水門','Mikagami gates'))}
   {bio.atRiver(s)&&<button className="gm-cta" onClick={()=>{
    if(trySave(bio.visitRiver))to('river')
