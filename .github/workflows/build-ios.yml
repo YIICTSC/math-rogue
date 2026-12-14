@@ -108,6 +108,7 @@ jobs:
           options = {
               'method': 'app-store-connect',
               'destination': 'export',
+              'generateAppStoreInformation': True,
               'teamID': os.environ['APP_TEAM_ID'],
               'signingStyle': 'manual',
               'signingCertificate': 'Apple Distribution',
@@ -119,6 +120,7 @@ jobs:
           PY
           xcodebuild -exportArchive -archivePath "$archive" -exportPath "$export_path" \
             -exportOptionsPlist "$RUNNER_TEMP/ios-export-options.plist"
+          plutil -lint "$export_path/AppStoreInfo.plist"
           python3 - <<'PY'
           import os, pathlib, plistlib, zipfile
 
@@ -147,11 +149,13 @@ jobs:
               print('path=' + str(output), file=file)
           PY
 
-      - name: Upload IPA to GitHub Actions
+      - name: Upload IPA and App Store information to GitHub Actions
         uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.export.outputs.name }}-${{ github.sha }}
-          path: ${{ steps.export.outputs.path }}
+          path: |
+            ${{ steps.export.outputs.path }}
+            ${{ runner.temp }}/ios-export/AppStoreInfo.plist
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
