@@ -1,0 +1,10 @@
+.sr-surface,.sr-surface canvas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.sr-surface{background:linear-gradient(#68baf6,#9bf2fa 34%,#268cae 68%);z-index:0}
+.sr-surface::after{content:'';position:absolute;inset:0;background:linear-gradient(#0a2b5169,transparent 16%,transparent 76%,#00143891)}
+.sr-root .sr-free:is([data-route-sky=calm],[data-route-sky=ruins])>.sr-sky::before{display:none}
+.sr-surface+.sr-shell :is(.sr-sector,.sr-clue,.sr-hud,.sr-middle>b){text-shadow:0 1px 3px #051a35}
+.sr-surface+.sr-shell [data-aim-reticle]{filter:drop-shadow(0 0 2px #14354d)}
+.sr-surface+.sr-shell .sr-sector{background:#0a2547ca;border-radius:9px}
+.sr-surface+.sr-shell .sr-clue{background:#072340db;border-radius:9px}
+.sr-surface+.sr-shell .sr-hud{background:#071d39c7}
+.sr-surface+.sr-shell [data-orb=tower]{pointer-events:none}

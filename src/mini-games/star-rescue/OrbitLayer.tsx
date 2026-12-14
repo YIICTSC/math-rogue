@@ -1,3 +1,4 @@
+import {SurfacePillar} from './SurfacePillar'
 import TowerObstacle from './TowerObstacle'
 import WingDrone from './WingDrone'
 import {memo} from 'react'
@@ -139,12 +140,13 @@ export default function OrbitLayer({lowPower=false,wide,large,objects,x,y,shield
   const aim=projectAim(x,y)
   const ring=probe!==undefined?signalRing(tick,probe):null
   return <div aria-hidden="true" data-orbit-layer="" style={{...fill,pointerEvents:'none'}}>
-    <Corridor tick={tick} route={route} reduced={reduced}/>
+    {route!=='calm'&&route!=='ruins'&&<Corridor tick={tick} route={route} reduced={reduced}/>}
     {objects.map(projectOrb).map(o=>{
       if(o.kind==='tower')return <div data-orb="tower" key={o.id} data-tower={o.style} data-z={o.z}
         style={{position:'absolute',top:(o.y-o.ry)*100+'%',left:(o.x-o.rx)*100+'%',
           width:o.rx*200+'%',height:o.ry*200+'%',zIndex:Math.round(120-o.z*100)}}>
-        <TowerObstacle route={route} style={o.style??'spire'} z={Math.max(0,o.z)} lowPower={lowPower||reduced}/>
+        {o.surface?<SurfacePillar kind={o.surface} side={o.x} altitude={o.y} z={o.z} keySeed={o.id} lite={lowPower} reduced={reduced}/>:
+          <TowerObstacle route={route} style={o.style??'spire'} z={Math.max(0,o.z)} lowPower={lowPower||reduced}/>}
       </div>
       if(o.kind==='relay')return <svg data-orb="relay" key={o.id} data-z={o.z}
         viewBox="0 0 100 100" style={{...bounds(o.x,o.y,o.rx,o.ry,22),zIndex:Math.round(122-o.z*100)}}>

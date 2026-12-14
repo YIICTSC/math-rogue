@@ -44,6 +44,81 @@ function slit(p:Plate[],x:number,y:number,w:number,h:number,z:number,c:string) {
 }
 function construct([base,trim,light,id]:Skin,form:Form):Plate[]{
   const p:Plate[]=[]
+  // Cut the same hull differently in each biome; retain the collision
+  // aperture instead of placing a decorative lintel across a safe gap.
+  const plate=(y:number,w:number,h:number,c:string)=>hull(p,0,y,w,.38,h,c)
+  const diamond=(x:number,y:number,r:number,col:string)=>facade(p,[[x-r,y],[x,y-r*.58],[x+r,y],[x,y+r*.58]],-.205,col)
+  const offset=form==='gate'?0:form==='stack'?.085:.045
+  if(id===1){ // Split lightning rake, insulated copper coils, hazard glyph.
+    plate(.41,.71,.47,base)
+    for(const x of [-.27,0,.27])hull(p,x,.095+Math.abs(x)*.3,.15,.18,.34,trim,1,.38)
+    for(const y of [.37,.73,.84])plate(y,.84,.058,trim)
+    facade(p,[[-.07,.43],[.16,.43],[.02,.54],[.16,.54],[-.14,.72],[-.04,.59],[-.19,.59]],-.21,light)
+    return p
+  }
+  if(id===2){ // Laminated floating islets with streams down the near face.
+    hull(p,0,.35,.90,.41,.49,base,.45,1)
+    for(const y of [.29,.45,.58])plate(y,.87-(y-.29)*.77,.07,trim)
+    for(const x of [-.14,.13])slit(p,x,.3,.065,.48+x*.56,-.235,light)
+    for(const x of [-.25,.14])hull(p,x,.12+Math.abs(x)*.26,.20,.22,.19,base,1,.55)
+    return p
+  }
+  if(id===3){ // A clustered crystal vein with a faceted central spine.
+    hull(p,0,.65,.84,.41,.24,base,1,.84)
+    for(const [x,top,width] of [[-.24,.25,.30],[.25,.35,.27],[offset,.07,.36]]){
+      hull(p,x,top+.18,width,.28,.69-top,trim,.63,1)
+      hull(p,x,top,width,.28,.19,light,1,.05)
+      facade(p,[[x,top],[x+width*.46,top+.18],[x,.796]],-.162,'#629bcc')
+      slit(p,x-.035,top+.2,.025,.50-top,-.174,'#ecffff')
+    }
+    return p
+  }
+  if(id===4){ // Beacon in the fog: lit chamber with a broad gallery.
+    hull(p,0,.34,.81,.4,.56,'#f1eedf',1,.66)
+    for(const y of [.49,.72])plate(y,.69,.083,'#a55379')
+    plate(.32,.86,.07,base);plate(.15,.56,.18,'#fff4ba')
+    hull(p,0,.064,.71,.32,.105,trim,1,.34)
+    for(const x of [-.22,0,.22])slit(p,x,.16,.036,.16,-.20,base)
+    return p
+  }
+  if(id===5){ // An ochre sun collector in a ledge of broken rock.
+    hull(p,0,.36,.85,.41,.53,base,.63,1)
+    for(const x of [-.29,.26])hull(p,x,.18,.24,.32,.36,trim,1,.55)
+    plate(.36,.82,.078,'#f7be70')
+    diamond(0,.32,.32,'#813933');diamond(0,.32,.225,'#ffd278')
+    diamond(0,.32,.133,'#ffffd6')
+    for(const x of [-.14,.13])slit(p,x,.52,.04,.23,-.22,trim)
+    return p
+  }
+  if(id===6){ // A trunk with broad roots and tiered leaf fans.
+    hull(p,0,.22,.52,.39,.61,'#825741',1,.58)
+    for(const x of [-.22,.23])hull(p,x,.57,.41,.26,.31,'#a67855',1,.31)
+    for(const [x,y] of [[-.20,.28],[.18,.17],[0,.094]]){
+      hull(p,x,y,.54,.28,.22,'#4b9b5c',1,.19)
+      hull(p,x,y+.17,.54,.28,.105,'#297052',.46,1)
+      diamond(x,y+.13,.174,'#b0e973')
+    }
+    diamond(0,.58,.13,light)
+    return p
+  }
+  if(id===8){ // Tilted orbital fragments with a bisecting luminous band.
+    hull(p,0,.19,.62,.38,.65,base,.69,.95)
+    for(const y of [.16,.74])plate(y,.74,.07,trim)
+    for(const y of [.43,.52])facade(p,[[-.45,y+.12],[.435,y-.15],[.435,y-.09],[-.45,y+.18]],-.236,y===.43?light:trim)
+    diamond(-.14,.22,.105,light);diamond(.13,.70,.075,light)
+    return p
+  }
+  if(id===9){ // Thermal exchangers with staggered stacks and cooling fins.
+    for(const x of [-.21,.19]){
+      const y=x<0?.09+offset:.215
+      hull(p,x,y,.22,.25,.38,trim,1,.71)
+      hull(p,x,y,.26,.28,.052,base)
+      slit(p,x,y+.076,.21,.027,-.151,light)
+    }
+    plate(.445,.83,.44,base);plate(.39,.91,.09,trim)
+    for(let j=0;j<4;j++)slit(p,0,.51+j*.083,.59,.038,-.219,j%2?'#ff974c':'#ffdb76')
+    return p
+  }
   if(form==='gate'){
     hull(p,0,.79,.86,.45,.13,trim,1,.88)
     hull(p,0,.15,.72,.38,.65,base,1,.88)

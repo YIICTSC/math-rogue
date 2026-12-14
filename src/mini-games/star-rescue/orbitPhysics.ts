@@ -10,7 +10,7 @@ import type {Kit,Pace,Route,Difficulty} from './flight'
 export const wings=['moth','shell','dart','turret','satellite','kite','diver','porter'] as const
 export type Wing=typeof wings[number]
 export type Orb={
-  wing?:Wing; style?:'gate'|'stack'|'spire'
+  wing?:Wing; surface?:'basalt'|'ivory'|'beam'; style?:'gate'|'stack'|'spire'
   id:number;kind:'drone'|'rock'|'star'|'bolt'|'pulse'|'boss'|'spark'|'tower'|'relay'
   x:number;y:number;rx:number;ry:number;hp:number;vx:number;vy:number;z?:number;vz?:number
 }
@@ -436,7 +436,19 @@ export function validOrbit(o:Orbit):boolean{
     if((a.kind==='tower'||a.kind==='relay')&&(o.total!==1200||a.z===undefined||a.vx!==0||a.vy!==0||a.vz!==-.28))return false
     if(a.wing!==undefined&&(a.kind!=='drone'||!wings.includes(a.wing)||a.z===undefined))return false
     ids.add(a.id)
-    const [rx,ry]=sizes[a.kind]
+    let [rx,ry]=sizes[a.kind]
+    // Older flights have no surface tag. Do not silently grow a saved tower.
+    if(a.surface!==undefined){
+      if(a.kind!=='tower')return false
+      if(a.surface==='beam'){
+        if(a.y!==.14||a.style!=='stack')return false
+        rx=.347;ry=.08
+      }else{
+        if(a.surface!=='ivory'&&a.surface!=='basalt')return false
+        if(a.y!==1-a.ry||a.ry<.2||a.ry>.47)return false
+        ry=a.ry
+      }
+    }
     const lane=a.z===undefined&&a.vz===undefined||
       Number.isFinite(a.z)&&a.z!>-.09&&a.z!<1.08&&Number.isFinite(a.vz)&&Math.abs(a.vz!)<=2.6
     return lane&&a.rx===rx&&a.ry===ry&&valid(a.hp,1,a.wing==='shell'?3:hpMax[a.kind])&&

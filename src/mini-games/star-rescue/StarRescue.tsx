@@ -1,3 +1,4 @@
+import {SurfaceFlyby} from './SurfaceFlyby'
 import SubFx from './SubFx'
 import {SubButton,SubRack,DropLabel} from './SubRack'
 import {charge,setSub} from './auxiliary'
@@ -643,7 +644,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
         <div className="sr-sector"><h2>{boss?'BOSS':routeNames[r.route][0]}<span>{1+r.step%3}/3</span></h2></div>
         <div className="sr-clue">
           <p data-survey={o.surveyed||undefined} data-found={discovery||undefined}>{r.voyage===6&&o.tick>=180?
-            o.surveyed&&o.tick<824?t('◇ たんさ かんりょう！','◇ Scan complete!'):courseHint(o.tick,t)
+            o.surveyed&&o.tick<824?t('◇ たんさ かんりょう！','◇ Scan complete!'):courseHint(o.tick,t,r.route)
             :discovery?t('みちを はっけん！','New path!'):signal&&o.tick>=100?t('？の わに はいろう','Fly into ?'):o.shield?t('バリアで あんしん','Shield on'):o.tick<100?t('① スティックで うごく','① Move with the stick'):
             o.tick<235?t('② おしつづけて うつ','② Hold shoot'):t('★ を とろう','Fly into stars')}</p>
           <progress max={o.total} value={o.tick} aria-label={t('けいさん まで','Until math')}/>
@@ -690,8 +691,11 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
   return <div data-gamepad-live={flying||busy&&!paused?'star-rescue':undefined} data-world={world||undefined} ref={root} className="sr-root" data-wide={flying||busy||undefined} data-offline={offline||undefined}
     data-star-rescue={busy&&!paused?'shot':page} data-pace={pace}
     style={{backgroundImage:'linear-gradient(0deg,#050d2244,#07153326),url("'+art(world?'world/'+world:'space')+'")'}}>
-    {open&&run?.orbit&&<PlanetHorizon route={run.route} tick={run.orbit.tick} x={location.x} y={location.y}
-      lowPower={lightMode} reduced={reduced} boss={bossRound(run)} backdrop={art('world/'+run.route)}/>}
+    {open&&run?.orbit&&((run.route==='calm'||run.route==='ruins')?
+      <SurfaceFlyby returning={bossRound(run)} route={run.route} tick={run.orbit.tick} x={location.x} y={location.y}
+        lowPower={lightMode} reduced={reduced} backdrop={art(run.route==='calm'?'world/coast':'world/valley')}/>
+      :<PlanetHorizon route={run.route} tick={run.orbit.tick} x={location.x} y={location.y}
+      lowPower={lightMode} reduced={reduced} boss={bossRound(run)} backdrop={art('world/'+run.route)}/>)}
     <div className="sr-shell">
       {rack&&run?<SubRack r={run} t={t} art={art} back={()=>showRack(false)} choose={k=>{
         const next=setSub(run,k);if(next!==run)remember(next)

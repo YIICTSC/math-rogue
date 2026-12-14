@@ -1,3 +1,4 @@
+import BiomeSky from './BiomeSky'
 import React,{memo,useId} from 'react'
 import type {Route} from './flight'
 type Props={route:Route;tick:number;x:number;y:number;lowPower:boolean;reduced:boolean;boss:boolean;backdrop?:string}
@@ -113,6 +114,10 @@ function Horizon({route,tick,x,y,lowPower,reduced,boss,backdrop}:Props){
       </g>
       <g data-distance="terrain">{atlas.map((a,n)=><polygon key={n} fill={a.color} points={a.points} opacity={a.alpha}/>)}</g>
       <g data-distance="dust">{dust}</g>
+    </svg>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none"
+      style={{position:'absolute',width:'100%',height:'100%',inset:0}}>
+      <BiomeSky route={route} t={t} x={cx} lite={lowPower}/>
     </svg>
     <div aria-hidden="true" style={{position:'absolute',inset:0,background:'linear-gradient(180deg,#07112842 0%,transparent 31%,#0711280a 61%,#060f2459 100%)'}}/>
   </div>
