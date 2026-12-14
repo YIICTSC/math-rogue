@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 13160b43a462797fd0b64087edde9b222cff169d
+          ref: bfc353b7e397f7a029fa8ce6b4089e213b0aec24
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -93,7 +93,7 @@ jobs:
             /public/web-audio/bgm-new/paper_plane_battle.ogg
             /public/bgm-new/victory.mp3
             /public/web-audio/bgm-new/victory.ogg
-      - run: test "$(git rev-parse HEAD)" = '13160b43a462797fd0b64087edde9b222cff169d' && test "$(git rev-parse HEAD^{tree})" = 'a9e25e4af0c6853305c1d3dfd2183e8e997d512e'
+      - run: test "$(git rev-parse HEAD)" = 'bfc353b7e397f7a029fa8ce6b4089e213b0aec24' && test "$(git rev-parse HEAD^{tree})" = '74b8f6bb70e2ad234bb8553f9dd1e08dbd88da3c'
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
