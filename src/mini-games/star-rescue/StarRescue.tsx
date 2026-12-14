@@ -1,3 +1,6 @@
+import SubFx from './SubFx'
+import {SubButton,SubRack,DropLabel} from './SubRack'
+import {charge,setSub} from './auxiliary'
 import PlanetHorizon from './PlanetHorizon'
 import Hull from './Hull'
 import {courseHint} from './skyCourse'
@@ -98,7 +101,8 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
     else if(!document.fullscreenElement)void root.current.requestFullscreen().catch(()=>hideRequest(true))
   }
   const [levels,showLevels]=useState(false)
-  const page=levels?'difficulty':gallery?(detail?'print':'album'):chart?'combos':picking?'captain':home||!run?'title':paused?'pause':run.phase
+  const [rack,showRack]=useState(false)
+  const page=rack?'specials':levels?'difficulty':gallery?(detail?'print':'album'):chart?'combos':picking?'captain':home||!run?'title':paused?'pause':run.phase
   const playing=!home&&!paused&&run?.phase!=='clear'
   useEffect(()=>{
     onPlayingChange?.(playing)
@@ -128,9 +132,14 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
   const soundButton=<button data-music="" aria-pressed={music.enabled} aria-label={music.enabled?t('BGMを とめる','Music off'):t('BGMを つける','Music on')}
     disabled={!music.available} onClick={music.toggle}>♫ {music.available?music.enabled?'ON':'OFF':t('なし','Off')}</button>
   const current=useRef(run)
+  const subRequest=useRef(false)
+  function requestSub(){
+    const r=current.current
+    if(open&&r?.orbit?.aux&&!r.orbit.fx&&!charge(r.orbit.aux,r.step))subRequest.current=true
+  }
   const held=useRef(false)
   const pending=useRef(false)
-  const release=()=>{held.current=false;pending.current=false}
+  const release=()=>{held.current=false;pending.current=false;subRequest.current=false}
   const open=page==='flight'&&!busy
   const flying=page==='play'||open
   const cockpit=useCockpit(run??{x:.5,y:.76},pace,open||ready,trigger,open,release)
@@ -217,13 +226,14 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
     t('ふせいだ たまが ほしに','Blocked shots become stars'),
     t('はやくて つよさ３の ひかり','Fast shots with 3 power')
   ]
+  const extras=run?.voyage===6&&<button data-sub-open="" onClick={()=>showRack(true)}>{t('サブ','Specials')} · {(run.orbit?.aux??run.aux)?.owned.length??0}</button>
   function combinations(r:Flight){
     const active=activePairs(r.kit,route)
     const borrowed=loan(route)
     return <section className="sr-armory" data-armory="">
       <div className="sr-hud">
         <button data-first="" data-chart-back="" data-armory-back="" onClick={()=>setChart(false)}>‹ {t('もどる','Back')}</button>
-        <h2>{t('いまの そうび','Your equipment')} · {r.kit.length}/3</h2>
+        <h2>{t('いまの そうび','Your equipment')} · {r.kit.length}/3</h2>{extras}
       </div>
       <div className="sr-owned">
         {!r.kit.length&&<p data-empty-kit="">{t('まだ そうびは ないよ。ステージを クリアして １つ えらぼう！','Clear a stage to choose your first upgrade.')}</p>}
@@ -252,7 +262,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
     setMissedSky(false);setMiss(undefined);setHint(false)
   }
   function leave(){
-    radio.stop()
+    showRack(false);radio.stop()
     if(onExit){onExit();return}
     // The standalone link has no parent menu. Reuse the live save, even
     // where storage is unavailable, and hand music back to this title.
@@ -302,7 +312,8 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
       let o=r.orbit
       while(elapsed>=1&&o.tick<o.total){
         const before=o
-        o=fly(o,r,{...cockpit.pos.current,held:held.current||pending.current})
+        o=fly(o,r,{...cockpit.pos.current,held:held.current||pending.current,sub:subRequest.current})
+        subRequest.current=false
         radio.frame(before,o,radioStep(r))
         pending.current=false;elapsed--
         if(durability(r.difficulty,r.voyage)&&o.hits){
@@ -317,7 +328,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
         const next={...r,...cockpit.pos.current,orbit:o}
         current.current=next
         if(o.tick>=o.total){challenge();return}
-        if(o.hits!==r.orbit.hits||o.surveyed!==r.orbit.surveyed||o.signal!==r.orbit.signal||o.picked!==r.orbit.picked||Math.floor(o.tick/60)!==Math.floor(r.orbit.tick/60))remember(next)
+        if(o.aux?.owned.length!==r.orbit.aux?.owned.length||(o.fx&&(!r.orbit.fx||r.orbit.fx.age>o.fx.age))||o.hits!==r.orbit.hits||o.surveyed!==r.orbit.surveyed||o.signal!==r.orbit.signal||o.picked!==r.orbit.picked||Math.floor(o.tick/60)!==Math.floor(r.orbit.tick/60))remember(next)
         else setRun(next)
       }
       frame=requestAnimationFrame(tick)
@@ -389,13 +400,19 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
         e.preventDefault();e.stopPropagation()
         if(!e.repeat){
           if(document.fullscreenElement===root.current){expand();return}
-          if(levels)showLevels(false)
+          if(rack)showRack(false)
+          else if(levels)showLevels(false)
           else if(gallery){if(detail)setDetail(null);else setGallery(false)}
           else if(chart)setChart(false)
           else if(picking)setPicking(false)
           else if(page==='title'||page==='clear')leave()
           else togglePause()
         }
+        return
+      }
+      if(open&&(e.code==='KeyX'||e.key.toLowerCase()==='x')){
+        e.preventDefault();e.stopPropagation()
+        if(!e.repeat)requestSub()
         return
       }
       if(e.repeat&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();return}
@@ -483,7 +500,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
       {r.stats&&<Hull run={r}/>}
       {paceButtons}
       <div className="sr-row">{voice}{sfx}{soundButton}</div>
-      {assistButton}
+      <div className="sr-row">{assistButton}{extras}</div>
       <button data-first="" data-resume="" className="sr-go" onClick={togglePause}>▶ {t('つづける','Resume')}</button>
       <button data-exit="" onClick={leave}>{onExit
           ?offline?t('ほぞんせず おわる','Exit unsaved'):t('ほぞんして おわる','Save and exit')
@@ -603,7 +620,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
         <span style={{left:(50+stick.x*29)+'%',top:(50+stick.y*29)+'%'}}/>
       </div>
       <div className="sr-middle">
-        {open?<><b>★ +{r.orbit?.stars}</b><button data-fast="" onClick={challenge}>{t('けいさん','Math')} ›</button></>:<>
+        {open?<><DropLabel r={r} t={t}/><SubButton r={r} t={t} art={art} launch={requestSub}/></>:<>
           <b data-aim-status="" aria-live="polite">{waiting?t('よんでね','Read first'):!aligned?'←　→':busy?'✓ '+beam:t('◎ ねらい中 ','◎ Aim ')+q.options[index]}</b>
           <button data-hint="" disabled={!ready} aria-pressed={hint} onClick={()=>{setHint(v=>!v);setMiss(undefined)}}>? {t('ヒント','Hint')}</button>
         </>}
@@ -634,6 +651,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
         </div>
         <div className="sr-sky" data-x={location.x} data-y={location.y} data-tick={o.tick} data-total={o.total}>
           <StarRescueStage x={location.x} y={location.y} bank={stick.x} flight lowPower={lightMode} reducedMotion={reduced}/>
+          {o.fx&&<SubFx {...o.fx} lowPower={lightMode} reduced={reduced}/>}
           <OrbitLayer lowPower={lightMode} large={r.kit.includes('orb')} wide={r.kit.includes('beacon')} probe={signal&&!o.signal&&(r.voyage!==6||o.tick<270)?r.step:undefined} tick={o.tick} route={r.route} x={location.x} y={location.y} shield={o.shield>0} companion={r.kit.includes('scout')} reduced={reduced} objects={o.objects}/>
         </div>
         {message(radio.caption||t('WASD・矢印で うごく　スペースで うつ','WASD or arrows · Space to fire'))}
@@ -675,7 +693,9 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
     {open&&run?.orbit&&<PlanetHorizon route={run.route} tick={run.orbit.tick} x={location.x} y={location.y}
       lowPower={lightMode} reduced={reduced} boss={bossRound(run)} backdrop={art('world/'+run.route)}/>}
     <div className="sr-shell">
-      {gallery?<Gallery t={t} pages={run?.book.pages??[]} detail={detail} show={setDetail}
+      {rack&&run?<SubRack r={run} t={t} art={art} back={()=>showRack(false)} choose={k=>{
+        const next=setSub(run,k);if(next!==run)remember(next)
+      }}/>:gallery?<Gallery t={t} pages={run?.book.pages??[]} detail={detail} show={setDetail}
         close={()=>{if(detail)setDetail(null);else setGallery(false)}}/>:
         chart&&run?combinations(run):picking?pilotPicker:home||!run?title:mission(run)}
     </div>

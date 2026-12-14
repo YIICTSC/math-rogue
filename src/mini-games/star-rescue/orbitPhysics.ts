@@ -1,3 +1,4 @@
+import {auxiliaries,salvage,validAux,validFlash,type Flash,type Aux} from './auxiliary'
 import {survey} from './skyCourse'
 import type {Kit,Pace,Route,Difficulty} from './flight'
 
@@ -14,11 +15,12 @@ export type Orb={
   x:number;y:number;rx:number;ry:number;hp:number;vx:number;vy:number;z?:number;vz?:number
 }
 export type Orbit={
+  aux?:Aux;fx?:Flash;slow?:number;drop?:number
   tick:number; total:number; next:number; rng:number; cooldown:number; shield:number
   surveyed?:true;salvo?:number; stars:number; hits:number; down:number; breaks:number; signal?:true; picked?:true; objects:Orb[]
 }
-type Config={voyage?:6;difficulty?:Difficulty;pool?:5;seed:number;step:number;pace:Pace;kit:Kit[];route:Route}
-type Helm={x:number;y:number;held:boolean}
+type Config={aux?:Aux;voyage?:6;difficulty?:Difficulty;pool?:5;seed:number;step:number;pace:Pace;kit:Kit[];route:Route}
+type Helm={x:number;y:number;held:boolean;sub?:boolean}
 const sizes={
   tower:[.1,.2],relay:[.072,.072],drone:[.065,.06],rock:[.055,.055],star:[.036,.04],bolt:[.008,.03],
   pulse:[.02,.02],boss:[.15,.105],spark:[.045,.045]
@@ -72,6 +74,7 @@ export function startOrbit(c:Config):Orbit{
   const o:Orbit={tick:0,total:c.voyage===6?1200:(c.pace==='calm'?6:9)*60+(boss?60:0),next:1,
     rng:(c.seed^Math.imul(c.step+1,routes[c.route]))>>>0,cooldown:0,
     shield:loadout(c.kit,c.route).active.has('shield')?180:0,stars:0,hits:0,down:0,breaks:0,objects:[]}
+  if(c.voyage===6&&c.aux)o.aux=c.aux
   spawn(o,boss?'boss':'drone',.5,boss?.605:.58,0,0,boss?12:1,boss?.5:.8,boss?0:-.24)
   if(c.route==='garden'){
     for(const side of [-1,1]){
@@ -164,7 +167,7 @@ function formations(s:Orbit,c:Config,speed:number,random:()=>number){
   }
 }
 
-function steer(a:Orb,s:Orbit,speed:number,player:Helm) {
+function steer(a:Orb,s:Orbit,speed:number,player:Helm,touring:boolean) {
   const z=depth(a),t=s.tick
   switch(a.wing){
     case 'moth': // A broad floating figure eight
@@ -186,14 +189,14 @@ function steer(a:Orb,s:Orbit,speed:number,player:Helm) {
     }
     case 'kite':
       a.vy=z>.56?.21*speed:-.21*speed
-      if(z<.51&&z+(Math.abs(a.vz!)/60)>=.51)
+      if(!touring&&z<.51&&z+Math.abs(a.vz!)/60>=.51)
         spawn(s,'pulse',a.x,a.y,0,.05,1,z,-.8*speed)
       break
     case 'diver':
       a.vx=Math.max(-.16,Math.min(.16,player.x-a.x))*speed
       a.vy=(z>.65?.09:z>.24?.44:-.07)*speed;break
     case 'porter':
-      if(z<=.59&&z+Math.abs(a.vz!)/60>.59)
+      if(!touring&&z<=.59&&z+Math.abs(a.vz!)/60>.59)
         for(const sign of [-1,1])spawn(s,'star',a.x,a.y,.08*sign,.1,1,z,-.37)
       break
   }
@@ -221,7 +224,7 @@ export function fly(o:Orbit,c:Config,player:Helm):Orbit{
     if(active.has('beacon'))s.stars+=3
   }
   // Let the last group drift past before the lesson boundary. Never prolong
-  // this phase for a missed foe. A teacher can still skip ahead with Math.
+  // this phase for a missed foe. No manual skip.
   const settling=c.pool===5&&s.total-t<=84
   const touring=c.voyage===6
   if(touring)survey(s,c.route,c.step)
@@ -306,7 +309,7 @@ export function fly(o:Orbit,c:Config,player:Helm):Orbit{
   const ship={x:player.x,y:player.y,rx:.042,ry:.04}
   const enemies=s.objects.filter(a=>a.kind==='drone'||a.kind==='boss'||a.kind==='rock')
   for(const a of [...s.objects]){
-    if(a.wing&&!settling&&!passage)steer(a,s,speed,player)
+    if(a.wing&&!settling&&!passage)steer(a,s,speed,player,touring)
     if(a.kind==='bolt'&&active.has('seeker')){
       const nearest=enemies.filter(b=>depth(b)>depth(a)&&Math.hypot(b.x-a.x,b.y-a.y)<.32)
         .sort((b,d)=>depth(b)-depth(d))[0]
@@ -332,7 +335,17 @@ export function fly(o:Orbit,c:Config,player:Helm):Orbit{
     }
     if(passage&&(a.kind==='drone'||a.kind==='pulse'||a.kind==='rock'))a.vz=Math.min(a.vz??0,-.82)
     if(settling&&a.kind!=='bolt'&&a.kind!=='star')a.vz=Math.min(a.vz??0,-.92)
-    a.x+=a.vx/60;a.y+=a.vy/60;a.z=depth(a)+(a.vz??0)/60
+    const oldZ=depth(a)
+    const dt=s.slow&&(a.kind==='drone'||a.kind==='pulse')&&!settling&&!passage?.3/60:1/60
+    if(dt<1/60){a.x+=a.vx*dt;a.y+=a.vy*dt;a.z=depth(a)+(a.vz??0)*dt}
+    else {a.x+=a.vx/60;a.y+=a.vy/60;a.z=depth(a)+(a.vz??0)/60}
+    // Use the actual swept interval. A speed change at either edge of the
+    // slow field must not award cargo (or launch a pulse) more than once.
+    if(touring&&!settling&&!passage){
+      if(a.wing==='porter'&&oldZ>.59&&a.z<=.59)
+        for(const sign of [-1,1])spawn(s,'star',a.x,a.y,.08*sign,.1,1,a.z,-.37)
+      if(a.wing==='kite'&&oldZ>=.51&&a.z<.51)spawn(s,'pulse',a.x,a.y,0,.05,1,a.z,-.8*speed)
+    }
     if(a.kind==='bolt'&&active.has('ricochet')&&(a.x<=.035||a.x>=.965)){
       a.vx=a.x<.5?Math.abs(a.vx):-Math.abs(a.vx)
     }
@@ -354,6 +367,7 @@ export function fly(o:Orbit,c:Config,player:Helm):Orbit{
     spawn(s,'spark',target.x,target.y,0,0,15,depth(target),0)
     spawn(s,'star',target.x,target.y,0,0,1,depth(target),-.5)
   }
+  if(touring)auxiliaries(s,c.step,player,enemies,damage,projectOrb)
   for(const bolt of s.objects.filter(i=>i.kind==='bolt')){
     const hit=active.has('orb')?{...bolt,rx:.045,ry:.045}:bolt
     const target=enemies.filter(i=>i.hp>0&&touches(hit,i)).sort((a,b)=>depth(a)-depth(b))[0]
@@ -394,6 +408,11 @@ export function fly(o:Orbit,c:Config,player:Helm):Orbit{
     s.hits++;s.shield=touring&&c.difficulty==='safe'?(active.has('shield')?330:264):active.has('shield')?145:c.difficulty==='extreme'?45:66
     if(hard)s.cooldown=Math.max(s.cooldown,23)
   }
+  if(touring&&(s.down>o.down||s.stars>o.stars||(s.signal&&!o.signal)||(s.surveyed&&!o.surveyed))){
+    const count=s.aux?.owned.length??0
+    s.aux=salvage(s.aux,c.seed,c.step)
+    if(s.aux&&s.aux.owned.length>count)s.drop=s.tick
+  }
   s.objects=s.objects.filter(a=>a.hp>0&&depth(a)>-.09&&depth(a)<1.08&&a.y>-.1&&a.y<1.1&&a.x>-.12&&a.x<1.12)
   return s
 }
@@ -406,6 +425,10 @@ export function validOrbit(o:Orbit):boolean{
     !valid(o.shield,0,o.total===1200?330:180)||![o.hits,o.down,o.breaks,o.stars].every(n=>valid(n,0,300))||
     (o.signal&&o.tick<119)||(o.picked&&!o.stars)||o.down>o.stars||o.down+o.hits+o.breaks>=o.next||
     !Array.isArray(o.objects)||o.objects.length>150)return false
+  if((o.aux!==undefined&&(o.total!==1200||!validAux(o.aux)))||
+    (o.drop!==undefined&&(!o.aux||!valid(o.drop,1,o.tick)))||
+    (o.fx!==undefined&&!validFlash(o.fx,o.aux))||
+    (o.slow!==undefined&&(!o.aux?.owned.includes('stasis')||!valid(o.slow,1,300))))return false
   const ids=new Set<number>()
   return o.objects.every(a=>{
     if(!a||typeof a.kind!=='string'||!Object.prototype.hasOwnProperty.call(sizes,a.kind)||!valid(a.id,1,o.next-1)||ids.has(a.id))return false

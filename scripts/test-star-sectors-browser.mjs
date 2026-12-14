@@ -111,7 +111,8 @@ async function run(width,height,route,touch){
     // Keep the fire key pressed across a real transition. It cannot
     // answer even when the sight happens to rest on the right result.
     await p.keyboard.down('Space')
-    if(width!==568)await el('fast').click()
+    assert.equal(await el('fast').count(),0)
+    await el('sub-fire').waitFor()
     await stage('play')
     await observed(1,'lane',0)
     assert.equal(await el('tick').count(),0)
@@ -158,7 +159,9 @@ async function run(width,height,route,touch){
     await press(el('level'));await press(el('level-set=hard'))
     await press(el('go'));await stage('flight')
     assert.equal(await el('hull').getAttribute('data-hull'),'5')
-    await press(el('fast'));await stage('play')
+    assert.equal(await el('fast').count(),0)
+    await el('sub-fire').waitFor()
+    await stage('play')
     const safe=await state()
     await el('ready=true').waitFor()
     assert.deepEqual(await state(),safe)

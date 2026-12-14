@@ -106,13 +106,14 @@ export function useCockpit(initial:Position,pace:Pace,enabled:boolean,trigger:()
       if(before&&live?.dataset.gamepadLive==='star-rescue'&&moving.current){
         const {buttons,pressed,x,y,dt}=state
         if(pressed[PAD.B]||pressed[PAD.MENU])live.querySelector<HTMLButtonElement>('[data-pause]')?.click()
-        else if(pressed[PAD.X])live.querySelector<HTMLButtonElement>('[data-fast],[data-hint]')?.click()
+        else if(pressed[PAD.X]&&!free)live.querySelector<HTMLButtonElement>('[data-hint]')?.click()
         else {
           if(pointer.current===null&&!keys.current.size){
             if(x||y){
               steering=true;analog.current={x,y};moveStick(analog.current);slide(dt)
             }else if(steering){steering=false;analog.current=zero;moveStick(zero)}
           }
+          if(pressed[PAD.Y]&&free)live.querySelector<HTMLButtonElement>('[data-sub-fire]')?.click()
           if(pressed[PAD.A]){pressing=true;shoot.current()}
           if(pressing&&!buttons[PAD.A]){pressing=false;releaseShot.current?.()}
         }

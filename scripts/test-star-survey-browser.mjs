@@ -43,7 +43,8 @@ async function run(width,height,route,touch){
   const press=async b=>touch?b.tap():b.press('Enter')
   const state=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
   const snap=async name=>{
-    await p.screenshot({path:output+'/'+width+'-'+name+'.png'})
+    // Capture moving scenes separately: screenshots must not stall the measured flight.
+    if(name!=='passage')await p.screenshot({path:output+'/'+width+'-'+name+'.png'})
     const metrics=await el('star-rescue').evaluate(r=>[r.scrollWidth-r.clientWidth,r.scrollHeight-r.clientHeight])
     assert.ok(metrics[0]<=1&&metrics[1]<=1,name+' overflow: '+metrics)
   }
@@ -159,7 +160,9 @@ async function run(width,height,route,touch){
     await press(el('armory-back'))
     assert.deepEqual(await state(),save)
     await press(el('go'));await stage('flight')
-    await press(el('fast'));await stage('play')
+    assert.equal(await el('fast').count(),0)
+    await el('sub-fire').waitFor()
+    await stage('play')
     const last=game.depart(save,save.op,save.limit,save.mix,save.route)
     last.stats.damage=9
     last.orbit.shield=0

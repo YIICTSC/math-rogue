@@ -1,3 +1,4 @@
+import {validAux,type Aux} from './auxiliary'
 import {PROTAGONISTS} from '../../three/protagonistCatalog'
 import {question,shuffled} from './lesson'
 import type {MathOp,Limit,Op} from './lesson'
@@ -89,6 +90,7 @@ export type Difficulty='safe'|'hard'|'extreme'
 export const durability=(d?:Difficulty,v?:6)=>d==='extreme'?2:d==='hard'?5:d==='safe'&&v===6?10:0
 type StageRecord={stars:number;down:number;damage:number;misses:number}
 export type Flight = {
+  aux?:Aux
   difficulty?:Difficulty;stats?:StageRecord
   book:Journal; pool?:5; voyage?:6
   pilot:string; assist:boolean; x:number; y:number
@@ -142,7 +144,7 @@ export function hull(r:Flight){
 }
 export function checkHull(r:Flight):Flight{
   if(r.phase!=='flight'||!r.stats||!durability(r.difficulty,r.voyage)||hull(r)>0)return r
-  return {...r,phase:'crash',orbit:null,stats:{...r.stats,damage:durability(r.difficulty,r.voyage)},x:.5,y:.76}
+  return {...r,...(r.orbit?.aux?{aux:r.orbit.aux}:{}),phase:'crash',orbit:null,stats:{...r.stats,damage:durability(r.difficulty,r.voyage)},x:.5,y:.76}
 }
 export function retryStage(r:Flight):Flight{
   if(r.phase!=='crash'||!r.stats)return r
@@ -170,7 +172,7 @@ export function engage(r:Flight):Flight{
   const secrets=hidden.filter(k=>r.book.secrets.includes(k)||(k==='mist'?signal:picked))
   const finds=r.orbit.surveyed?{finds:[...new Set([...(r.book.finds??[]),r.route])]}:{}
   const tally=r.stats?{stats:{...r.stats,damage:r.stats.damage+r.orbit.hits}}:{}
-  return {...r,...tally,book:{...r.book,secrets,...finds},phase:'play',x:Math.max(MIN_X,Math.min(MAX_X,r.x)),y:.76,orbit:null,
+  return {...r,...tally,...(r.orbit.aux?{aux:r.orbit.aux}:{}),book:{...r.book,secrets,...finds},phase:'play',x:Math.max(MIN_X,Math.min(MAX_X,r.x)),y:.76,orbit:null,
     stars:r.stars+r.orbit.stars,down:r.down+r.orbit.down}
 }
 export function shoot(r:Flight,n:number):Flight{
@@ -192,7 +194,7 @@ export function equip(r:Flight,k:Kit):Flight{
 export function decode(raw:string|null):Flight|null{
   if(!raw||raw.length>48000)return null
   try{
-    const {pilot,assist,x,y,seed,op,mix,limit,pace,step,kit,phase,stars,down,orbit,route,book,pool,difficulty,stats,voyage}=JSON.parse(raw)
+    const {pilot,assist,x,y,seed,op,mix,limit,pace,step,kit,phase,stars,down,orbit,route,book,pool,difficulty,stats,voyage,aux}=JSON.parse(raw)
     if(voyage!==undefined&&(pool!==5||voyage!==6))return null
     if(pool!==undefined&&pool!==5)return null
     const stride=span({pool})
@@ -212,6 +214,13 @@ export function decode(raw:string|null):Flight|null{
     if(stage!==kit.length||(phase==='clear')!==(step===4*stride&&!result)||((phase==='gear'||phase==='brief'||result)&&step%stride)||
       stars>step+300*(step+Number(phase==='play'))||(free?!validOrbit(orbit):orbit!==null))return null
     const r:Flight={book:readBook(book,phase,stage),pilot,assist,x,y,seed,op,mix,limit,pace,step,kit,phase,stars,down,orbit,route}
+    if(aux!==undefined){
+      if(voyage!==6||!validAux(aux,seed)||aux.bombStage>stage||aux.legs.some((n:number)=>n>=6*(stage+1)))return null
+      r.aux=aux
+    }
+    if(orbit?.aux!==undefined&&(!validAux(orbit.aux,seed)||orbit.aux.bombStage>stage||
+      orbit.aux.legs.some((n:number)=>n>=6*(stage+1))))return null
+    if(free&&aux&&!orbit.aux)return null
     if(pool===5){
       r.pool=5;r.difficulty=difficulty
       if(voyage===6){

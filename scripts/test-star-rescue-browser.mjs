@@ -138,7 +138,37 @@ async function run(width,height,debug,touch){
     await p.waitForTimeout(200)
     assert.deepEqual(await state(),stopped)
     await press(el('resume'));await stage('flight')
-    if(width!==320)await press(el('fast'))
+    // Play every leg in real time. The upper outside lane avoids the early
+    // tower; reverse that steering in the mirrored boss approaches.
+    let completedFlights=0
+    async function flyToLesson(i){
+      assert.equal(await el('fast').count(),0)
+      await el('sub-fire').waitFor()
+      assert.equal(await el('tick').getAttribute('data-total'),'1200')
+      if(i===0){
+        // Keep a neutral sight for the first two-finger wrong-answer test.
+        await el('star-rescue="play"').waitFor({timeout:65000})
+        completedFlights++
+        return
+      }
+      const bank=i%6<3?'ArrowLeft':'ArrowRight'
+      await p.keyboard.down(bank)
+      await p.keyboard.down('ArrowUp')
+      try{
+        await p.waitForFunction(right=>{
+          const d=document.querySelector('[data-tick]')?.dataset
+          return d&&Number(d.y)<.21&&(right?Number(d.x)>.84:Number(d.x)<.16)
+        },bank==='ArrowRight',{timeout:15000})
+      }finally{
+        await p.keyboard.up('ArrowUp')
+        await p.keyboard.up(bank)
+      }
+      await el('star-rescue="play"').waitFor({timeout:65000})
+      assert.equal(await el('sub-fire').count(),0)
+      assert.equal((await state()).step,i)
+      completedFlights++
+    }
+    await flyToLesson(0)
     await stage('play');await el('ready=true').waitFor()
     assert.ok(await el('shoot').evaluate(e=>document.activeElement===e))
     const start=await state()
@@ -214,7 +244,7 @@ async function run(width,height,debug,touch){
         if(i%6===0)await choose(i/6)
         await stage('flight')
         if(i===18)await snap('bossFlight')
-        await press(el('fast'))
+        await flyToLesson(i)
       }
       await stage('play');await el('ready=true').waitFor()
       assert.equal(await el('round').getAttribute('data-round'),i%6>=3?'boss':'lane')
@@ -268,6 +298,8 @@ async function run(width,height,debug,touch){
         assert.deepEqual((await state()).kit,[...before.kit,cards[Math.floor(i/6)]])
       }
     }
+    assert.equal(completedFlights,24)
+    console.log('PASS 24 live flights into math, no fast-forward',width)
     await stage('clear')
     await el('ending').evaluate(i=>i.decode())
     await snap('clear')
@@ -310,6 +342,13 @@ async function run(width,height,debug,touch){
 try{
   await run(980,740,false,false)
   if(process.env.STORE==='1')await run(390,844,true,true)
-  else for(const [w,h,touch] of [[320,568,true],[568,320,false],[1200,800,false],[390,844,true]])await run(w,h,true,touch)
+  else {
+    // The CI matrix splits four full real-time voyages. The default runs them all.
+    const widths=[[320,568,true],[568,320,false],[1200,800,false],[390,844,true]]
+    const requested=process.env.STAR_VIEWPORT_WIDTH
+    const profiles=requested===undefined?widths:widths.filter(([w])=>String(w)===requested)
+    assert.ok(profiles.length,'Unknown STAR_VIEWPORT_WIDTH: '+requested)
+    for(const [w,h,touch] of profiles)await run(w,h,true,touch)
+  }
   assert.deepEqual(errors,[])
 }finally{await browser.close()}
