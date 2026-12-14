@@ -168,6 +168,49 @@ test('study round trip restores previous game and host tracks; channels are not 
   audio.stopBGM() // the test host, not the game, owns the restored track
 })
 
+test('only Monsters study opts in to bundled MP3 on both cold playback paths', async () => {
+  audio.setBgmMode('STUDY')
+  const origOpus = audio.supportsWebOpusAudio
+  const html = audio.playHtmlSfx
+  const origPaths = audio.getSfxPlaybackPaths
+  const paths = []
+  // Model an Opus browser while the surrounding suite runs in native mode.
+  audio.supportsWebOpusAudio = () => true
+  audio.getSfxPlaybackPaths = name => [`/web-audio/sfx/${name}.ogg`, `/sfx/${name}.mp3`]
+  audio.playHtmlSfx = async (_, urls) => { paths.push(urls); return true }
+  const visit = open('math')
+  try {
+    await tick()
+    const start = requests.length
+    for (const cue of ['correct', 'incorrect']) {
+      visit.cue(cue)
+      await tick()
+      assert.equal(paths.at(-1).length, 1)
+      assert.ok(paths.at(-1)[0].endsWith('/sfx/quiz-show/' + cue + '.mp3'))
+      assert.equal(requests.at(-1), paths.at(-1)[0])
+    }
+    assert.equal(paths.length, 2)
+    assert.equal(requests.length - start, 2)
+    visit.close()
+    visit.cue('correct')
+    // The shared non-opt-in API must still use its original path order.
+    delete audio.sfxBuffers['quiz-show/correct']
+    audio.playQuizShowSound('correct')
+    await tick()
+    assert.equal(paths.length, 3)
+    assert.equal(paths[2][0], '/web-audio/sfx/quiz-show/correct.ogg')
+    assert.equal(requests.at(-1), paths[2][0])
+    audio.stopQuizShowSound('correct')
+    delete audio.sfxBuffers['quiz-show/correct']
+    delete audio.sfxBuffers['quiz-show/incorrect']
+  } finally {
+    visit.close()
+    audio.supportsWebOpusAudio = origOpus
+    audio.getSfxPlaybackPaths = origPaths
+    audio.playHtmlSfx = html
+  }
+})
+
 test('BGM none still permits scoped answer feedback; SFX off leaves BGM alone', async () => {
   audio.setBgmMode('STUDY')
   const before = settings()

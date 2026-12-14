@@ -879,10 +879,10 @@ class AudioService {
   }
 
   public async preloadQuizShowSounds() { await this.preloadSfx(Object.keys(QUIZ_SHOW_CUES).map(cue => `quiz-show/${cue}`)); }
-  public playQuizShowSound(cue: QuizShowCue) {
+  public playQuizShowSound(cue: QuizShowCue, source: 'auto' | 'mp3' = 'auto') {
       if (!this.appIsActive || this.isMuted || this.sfxVolume <= 0 || (typeof document !== 'undefined' && document.hidden)) return;
       this.init();
-      this.playSfxMp3(`quiz-show/${cue}`, () => this.playSound(cue === 'incorrect' ? 'wrong' : cue === 'correct' || cue === 'results' ? 'correct' : 'select'), { maxDurationMs: QUIZ_SHOW_CUES[cue], overlap: false });
+      this.playSfxMp3(`quiz-show/${cue}`, () => this.playSound(cue === 'incorrect' ? 'wrong' : cue === 'correct' || cue === 'results' ? 'correct' : 'select'), { maxDurationMs: QUIZ_SHOW_CUES[cue], overlap: false, source });
   }
   public stopQuizShowSounds() {
       for (const cue of Object.keys(QUIZ_SHOW_CUES)) this.stopQuizShowSound(cue as QuizShowCue);
@@ -2025,12 +2025,12 @@ class AudioService {
       ];
   }
 
-  private async loadSfxBuffer(name: string) {
+  private async loadSfxBuffer(name: string, selectedPaths?: string[]) {
       if (this.sfxBuffers[name]) return this.sfxBuffers[name];
       if (this.sfxLoadPromises[name]) return this.sfxLoadPromises[name];
 
       const promise = (async () => {
-          const paths = this.getSfxPlaybackPaths(name);
+          const paths = selectedPaths ?? this.getSfxPlaybackPaths(name);
           for (const path of paths) {
               try {
                   const response = await fetch(path);
@@ -2394,7 +2394,7 @@ class AudioService {
       this.playSfxMp3(`rpg-life/${kind}`, () => this.playSound('select'), {maxDurationMs:kind==='reel'?1600:900,overlap:false});
   }
 
-  private playSfxMp3(name: string, fallback: () => void, options?: { maxDurationMs?: number; overlap?: boolean; volume?: number; maxDelayMs?: number; stillActive?: () => boolean }) {
+  private playSfxMp3(name: string, fallback: () => void, options?: { source?: 'auto' | 'mp3'; maxDurationMs?: number; overlap?: boolean; volume?: number; maxDelayMs?: number; stillActive?: () => boolean }) {
       this.init();
       if (!this.ctx || !this.sfxGain) {
           fallback();
@@ -2420,7 +2420,10 @@ class AudioService {
 
           // Native media can start while the context recovers if it can apply
           // the requested volume. Otherwise use the controlled SFX bus.
-          void this.playHtmlSfx(name, this.getSfxPlaybackPaths(name), maxDurationMs, overlap, generation, deadline, volume, options?.stillActive)
+          // Use the same opt-in source for both paths on a cold Web playback.
+          const paths = options?.source === 'mp3' && this.supportsWebOpusAudio()
+              ? [assetUrl(`sfx/${name}.mp3`)] : this.getSfxPlaybackPaths(name);
+          void this.playHtmlSfx(name, paths, maxDurationMs, overlap, generation, deadline, volume, options?.stillActive)
               .then(played => {
                   if (!played && canPlay()) this.runSfxWhenReady(() => {
                       if (!canPlay()) return;
@@ -2428,7 +2431,7 @@ class AudioService {
                       if (!decoded || !this.startSfxSource(name, decoded, maxDurationMs, overlap, volume)) fallback();
                   });
               });
-          void this.loadSfxBuffer(name);
+          void this.loadSfxBuffer(name, paths);
       };
       startPlayback();
   }

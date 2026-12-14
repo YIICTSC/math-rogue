@@ -90,7 +90,7 @@ export function openMonstersAudio(track: Track) {
       const channel = audioService.getRhythmAudioState()
       if (!channel.active || !channel.sfxVolume) return
       activeCue = cue
-      audioService.playQuizShowSound(sounds[cue])
+      audioService.playQuizShowSound(sounds[cue], cue === 'captured' ? 'auto' : 'mp3')
     },
     close() {
       if (visible()) silenceCue()
