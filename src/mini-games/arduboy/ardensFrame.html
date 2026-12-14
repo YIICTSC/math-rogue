@@ -24,7 +24,8 @@ const max=16*1024*1024;
 const codes={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,KeyA:90,KeyB:88,F8:119};
 const running=new Set();
 const canvas=document.getElementById('canvas');
-let port, loaded=false;
+let port, loaded=false, started=false;
+let initialSaves=[];
 const sound=document.getElementById('sound');
 let context;
 function syncSound(){sound.hidden=!loaded||!context||context.state==='running'||context.state==='closed';}
@@ -90,15 +91,50 @@ function load(files,language){
  syncSound();
  status('playing');
 }
+function bridgeSaveFilesystem(){
+ const fs=globalThis.FS;
+ if(!fs)return;
+ const known=new Map();
+ // The pinned engine calls syncfs on startup and after writing absim_HASH.save.
+ // Use its in-memory filesystem but never open storage in the opaque iframe.
+ fs.syncfs=(populate,callback)=>{
+  if(typeof populate==='function'){callback=populate;populate=false;}
+  try{
+   if(populate){
+    for(const save of initialSaves){
+     const bytes=new Uint8Array(save.bytes);
+     fs.writeFile('/offline/'+save.name,bytes);
+     known.set(save.name,bytes);
+    }
+    initialSaves=[];
+   }else{
+    for(const name of fs.readdir('/offline')){
+     if(!/^absim_[a-f0-9]{1,16}\.save$/.test(name))continue;
+     const bytes=fs.readFile('/offline/'+name);
+     if(!bytes.length||bytes.length>max+1024*1024)continue;
+     const old=known.get(name);
+     if(old?.length===bytes.length&&bytes.every((v,i)=>v===old[i]))continue;
+     known.set(name,bytes);
+     const buffer=bytes.slice().buffer;
+     port.postMessage({type:'pocket-save',save:{name,bytes:buffer}},[buffer]);
+    }
+   }
+  }catch(error){callback?.(error);return;}
+  callback?.(null);
+ };
+}
 async function boot(){
  try{
   const [js,wasm]=await Promise.all([pinned('ArdensPlayer.js',jsHash,167628),pinned('ArdensPlayer.wasm',wasmHash,1174751)]);
   window.Module={canvas,wasmBinary:new Uint8Array(wasm),
-   onRuntimeInitialized:()=>setTimeout(()=>{
+   onRuntimeInitialized:()=>{
+    bridgeSaveFilesystem();
+    setTimeout(()=>{
     Module.ccall('setparam','number',['string','string'],['touch','0']);
     trackSound();
     status('ready');
-   },0),
+    },0);
+   },
    onAbort:()=>status('error','engine')};
   const url=URL.createObjectURL(new Blob([js],{type:'text/javascript'}));
   const script=document.createElement('script');script.src=url;
@@ -113,12 +149,15 @@ function connect(e){
  port=e.ports[0];
  port.onmessage=({data})=>{
   try{
-   if(data?.type==='load')load(data.files,data.language);
+   if(data?.type==='pocket-bootstrap'&&!started){
+    started=true;
+    if(Array.isArray(data.saves))initialSaves=data.saves.filter(x=>x&&typeof x.name==='string'&&/^absim_[a-f0-9]{1,16}\.save$/.test(x.name)&&x.bytes instanceof ArrayBuffer&&x.bytes.byteLength<=max+1024*1024);
+    void boot();
+   }else if(data?.type==='load')load(data.files,data.language);
    else if(data?.type==='input'&&loaded)press(data.code,data.down);
    else if(data?.type==='release')releaseAll();
   }catch{status('error','file');}
  };
- boot();
 }
 window.addEventListener('message',connect);
 </script></body></html>
