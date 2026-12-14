@@ -413,6 +413,3 @@
  .sr-root .sr-free .sr-middle{grid-area:3/3}
  .sr-root .sr-free [data-shoot]{grid-area:3/4}
 }
-@media(orientation:landscape) and (max-height:440px){
- .sr-root .sr-free [data-fast]{padding-inline:3px;font-size:13px;white-space:nowrap}
-}
