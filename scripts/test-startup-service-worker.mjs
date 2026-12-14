@@ -55,11 +55,11 @@ await new Promise((resolve, reject) => retained.handlers.activate({ waitUntil: p
 assert(retained.stores.has('learning-rogue-runtime-v7'));
 assert(retained.stores.has('learning-rogue-theme-magic-v3'));
 assert(!retained.stores.has('learning-rogue-runtime-v6'));
-assert(!retained.stores.has('learning-rogue-shell-v8'), 'activation must not wait for shell or icon downloads');
+assert(!retained.stores.has('learning-rogue-shell-v9'), 'activation must not wait for shell or icon downloads');
 let warmup;
 retained.handlers.message({ data: { type: 'WARM_SHELL' }, waitUntil: p => warmup = p });
 await warmup;
-assert(retained.stores.has('learning-rogue-shell-v8'), 'the boot shell requests warming after protection is active');
+assert(retained.stores.has('learning-rogue-shell-v9'), 'the boot shell requests warming after protection is active');
 
 let calls = 0;
 const retry = worker(async () => ++calls < 3 ? new Response('Busy', { status: 503 }) : new Response('READY'));
@@ -90,9 +90,16 @@ await shared.flush();
 
 let completeNetwork;
 const offlineFirst = worker(() => new Promise(resolve => completeNetwork = resolve));
-await offlineFirst.cache('learning-rogue-shell-v8').put(`${origin}/math-rogue/index.html`, new Response('SAVED'));
+await offlineFirst.cache('learning-rogue-shell-v9').put(`${origin}/math-rogue/index.html`, new Response('SAVED'));
 assert.equal(await (await offlineFirst.request('/math-rogue/?invite=123', 'navigate')).text(), 'SAVED');
 assert(offlineFirst.delays.includes(3000));
 completeNetwork(new Response('UPDATED')); await offlineFirst.flush();
-assert.equal(await (await offlineFirst.cache('learning-rogue-shell-v8').match(`${origin}/math-rogue/?invite=123`)).text(), 'UPDATED');
+assert.equal(await (await offlineFirst.cache('learning-rogue-shell-v9').match(`${origin}/math-rogue/?invite=123`)).text(), 'UPDATED');
 console.log('PASS: cache failures, retained packs, bounded module retries, 30 in-flight requests, and saved-shell fallback.');
+
+const pocketOffline = worker(async () => { throw Error('Offline'); });
+await pocketOffline.cache('learning-rogue-shell-v9').put(`${origin}/math-rogue/index.html`, new Response('MAIN'));
+assert.equal((await pocketOffline.request('/math-rogue/gakuro-pocket.html','navigate')).status,503);
+await pocketOffline.cache('learning-rogue-shell-v9').put(`${origin}/math-rogue/gakuro-pocket.html`, new Response('POCKET'));
+assert.equal(await (await pocketOffline.request('/math-rogue/gakuro-pocket.html','navigate')).text(),'POCKET');
+console.log('PASS: dedicated Pocket navigation does not fall back to the host shell.');

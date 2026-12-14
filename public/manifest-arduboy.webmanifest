@@ -4,7 +4,7 @@
   "short_name": "GAKURO POCKET",
   "description": "Arduboy シミュレーターの専用入口",
   "lang": "ja",
-  "start_url": "./?play=arduboy",
+  "start_url": "./gakuro-pocket.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#15121f",

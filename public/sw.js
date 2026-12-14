@@ -1,6 +1,6 @@
 // Bump the shell/runtime generation when the deployed app contains UI fixes.
 // This prevents an older Pages service worker from re-serving the pre-fix bundle.
-const SHELL_CACHE = 'learning-rogue-shell-v8';
+const SHELL_CACHE = 'learning-rogue-shell-v9';
 const RUNTIME_CACHE = 'learning-rogue-runtime-v8';
 const PREVIOUS_RUNTIME_CACHE = 'learning-rogue-runtime-v7';
 const THEME_CACHE_PREFIX = 'learning-rogue-theme-';
@@ -131,9 +131,11 @@ self.addEventListener('fetch', (event) => {
   if (isNavigationRequest(request)) {
     event.respondWith((async () => {
       const scope = new URL(self.registration.scope);
-      const saved = (await cachedResponse(request))
-        || (await cachedResponse(new URL('index.html', scope).href))
-        || (await cachedResponse(new URL('./', scope).href));
+      const dedicatedPocket = url.pathname === new URL('gakuro-pocket.html', scope).pathname;
+      // Never substitute the main app document for the dedicated install.
+      const saved = (await cachedResponse(request)) || (dedicatedPocket ? undefined :
+        (await cachedResponse(new URL('index.html', scope).href))
+        || (await cachedResponse(new URL('./', scope).href)));
       const network = (async () => {
         try {
           const response = await fetch(request, { cache: 'no-store' });

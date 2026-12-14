@@ -50,6 +50,16 @@ export function startupProgressPlugin(): Plugin {
         source = source.replace(/<script\b[^>]*\btype="module"[^>]*\bsrc="[^"]+"[^>]*><\/script>/g, '');
         source = source.replace(/<link\b[^>]*\brel="(?:modulepreload|stylesheet)"[^>]*>/g, '');
         html.source = source.replace('</head>', `<script type="application/json" id="startup-config">${config}</script>\n</head>`);
+        if (standalone) {
+          // iOS may capture install metadata before JavaScript executes.
+          const pocket = String(html.source)
+            .replace('<title>学習ローグ</title>', '<title>GAKURO POCKET</title>')
+            .replace('id="shortcut-apple-title" name="apple-mobile-web-app-title" content="学習ローグ"', 'id="shortcut-apple-title" name="apple-mobile-web-app-title" content="GAKURO POCKET"')
+            .replace(/(id="shortcut-manifest"[^>]*href=")[^"]+/, '$1./manifest-arduboy.webmanifest')
+            .replace(/(id="shortcut-favicon"[^>]*href=")[^"]+/, '$1./shortcut-icons/arduboy-192.png')
+            .replace(/(id="shortcut-touch-icon"[^>]*href=")[^"]+/, '$1./shortcut-icons/arduboy-180.png');
+          this.emitFile({ type: 'asset', fileName: 'gakuro-pocket.html', source: pocket });
+        }
       },
     },
   };
