@@ -2,6 +2,10 @@
 import {RELEASE_110_HIRAGANA} from './release110';
 import {RELEASE_111_HIRAGANA} from './release111';
 export const HIRAGANA_UI_EXACT: Record<string, string> = {
+  "Web版の冒険時間が変わりました": "Webばんの ぼうけんじかんが かわりました",
+  "Web版の冒険は1日1時間までです。単元で100問正解すると、レアカードがもらえます。": "Webばんの ぼうけんは 1にち1じかんまでです。たんげんで100もん せいかいすると、レアカードが もらえます。",
+  "これまでに達成した単元につき1枚、カードアルバムにレアカードをお届けしました。": "これまでに クリアした たんげんごとに、カードアルバムに レアカードを1まい おとどけしました。",
+
   ...RELEASE_110_HIRAGANA,
   ...RELEASE_111_HIRAGANA,
   "星潮の航路": "ほししおのこうろ",

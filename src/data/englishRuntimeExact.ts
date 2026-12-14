@@ -2,6 +2,10 @@ import { RPG_ENGLISH } from './rpgEnglish';
 import {RELEASE_110_ENGLISH} from './release110';
 import {RELEASE_111_ENGLISH} from './release111';
 export const ENGLISH_RUNTIME_EXACT: Record<string, string> = {
+  "Web版の冒険時間が変わりました": "Web adventure time has changed",
+  "Web版の冒険は1日1時間までです。単元で100問正解すると、レアカードがもらえます。": "Web adventures are limited to one hour per day. Get 100 answers right in a unit to earn a rare card.",
+  "これまでに達成した単元につき1枚、カードアルバムにレアカードをお届けしました。": "We added one rare card to your card album for each unit you previously mastered.",
+
   "障害物をかわし、教科を育てて帰宅を目指そう。": "Dodge obstacles and race home. Upgrade your skills.",
   "行動を予約し、連携で敵を倒す戦略バトル。": "Queue actions and outsmart your enemies.",
   "牌と遺物を集め、麻雀の冒険へ出かけよう。": "Learn mahjong. Explore with tiles and relics.",

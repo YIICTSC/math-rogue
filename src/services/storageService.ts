@@ -134,6 +134,9 @@ const STORAGE_KEY_SOLVED_PROBLEM_CYCLES = 'pixel_spire_solved_problem_cycles_v1'
 const STORAGE_KEY_CURRENT_ASSIGNMENT = 'pixel_spire_current_assignment_v1';
 const STORAGE_KEY_ASSIGNMENT_ANSWERS = 'pixel_spire_assignment_answers_v1';
 const STORAGE_KEY_STUDENT_PROFILE = 'pixel_spire_student_profile_v1';
+const STORAGE_KEY_RETIRED_WEB_MASTERY_CARDS = 'learning-rogue:web-mastery-retired-cards-v1';
+const WEB_MASTERY_CARD_PREFIX = 'web-mastery-reward-';
+const STORAGE_KEY_WEB_MASTERY_NOTICE = 'learning-rogue:web-mastery-rewards-v1';
 const STORAGE_KEY_REWARD_CARD_ALBUM = 'pixel_spire_reward_card_album_v1';
 const STORAGE_KEY_REWARD_CARD_CLAIMED_ASSIGNMENTS = 'pixel_spire_reward_card_claimed_assignments_v1';
 const STORAGE_KEY_COMPLETED_DAILY_ASSIGNMENTS = 'pixel_spire_completed_daily_assignments_v1';
@@ -558,9 +561,67 @@ export const storageService = {
     }
   },
 
+  getWebMasteryRewardNames: (album: Card[] = storageService.getRewardCardAlbum()): Set<string> => {
+    const names = new Set(album.filter(card => card.id.startsWith(WEB_MASTERY_CARD_PREFIX)).map(card => card.name));
+    try {
+      const retired: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY_RETIRED_WEB_MASTERY_CARDS) ?? '[]');
+      if (Array.isArray(retired)) {
+        for (const name of retired) if (typeof name === 'string') names.add(name);
+      }
+    } catch {
+      // The album still supplies the names of cards that are present.
+    }
+    return names;
+  },
+
+  migrateWebMasteryRewards: (
+    modes: string[],
+    createCard: (id: string, excludedNames: ReadonlySet<string>) => Card | null,
+  ): number | null => {
+    try {
+      const notice = localStorage.getItem(STORAGE_KEY_WEB_MASTERY_NOTICE);
+      if (notice !== null) return notice === 'dismissed' ? null : Number(notice);
+      const album = storageService.getRewardCardAlbum();
+      const ids = new Set(album.map(card => card.id));
+      const excludedNames = storageService.getWebMasteryRewardNames(album);
+      const units = [...new Set(modes)];
+      const rewards: Card[] = [];
+      for (const unit of units) {
+        const id = WEB_MASTERY_CARD_PREFIX + unit;
+        if (ids.has(id)) continue;
+        const card = createCard(id, excludedNames);
+        if (!card) return null;
+        rewards.push(card);
+        excludedNames.add(card.name);
+      }
+      if (rewards.length) {
+        localStorage.setItem(STORAGE_KEY_REWARD_CARD_ALBUM, JSON.stringify([...album, ...rewards]));
+      }
+      localStorage.setItem(STORAGE_KEY_WEB_MASTERY_NOTICE, String(units.length));
+      if (rewards.length) notifyOnlineRankingDataChanged('reward-card');
+      return units.length;
+    } catch (error) {
+      console.warn('Failed to migrate web mastery rewards', error);
+      return null;
+    }
+  },
+
+  dismissWebMasteryRewardNotice: () => {
+    try {
+      localStorage.setItem(STORAGE_KEY_WEB_MASTERY_NOTICE, 'dismissed');
+    } catch (error) {
+      console.warn('Failed to save web mastery notice acknowledgement', error);
+    }
+  },
+
   deleteRewardCardFromAlbum: (cardId: string) => {
     try {
-      const next = storageService.getRewardCardAlbum().filter(card => card.id !== cardId);
+      const album = storageService.getRewardCardAlbum();
+      if (cardId.startsWith(WEB_MASTERY_CARD_PREFIX) && album.some(card => card.id === cardId)) {
+        const names = storageService.getWebMasteryRewardNames(album);
+        localStorage.setItem(STORAGE_KEY_RETIRED_WEB_MASTERY_CARDS, JSON.stringify([...names]));
+      }
+      const next = album.filter(card => card.id !== cardId);
       localStorage.setItem(STORAGE_KEY_REWARD_CARD_ALBUM, JSON.stringify(next));
       notifyOnlineRankingDataChanged('reward-card');
     } catch (e) {

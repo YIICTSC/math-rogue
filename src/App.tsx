@@ -2708,19 +2708,20 @@ const App: React.FC = () => {
         setShowStudentGradeSurvey(true);
     }, [languageMode, studentProfile.dailyAssignmentLanguageMode]);
 
-    const createRewardCardForAssignment = useCallback((): ICard | null => {
+    const createRewardCardForAssignment = useCallback((id?: string, excludedNames?: ReadonlySet<string>): ICard | null => {
         const pool = Object.values(CARDS_LIBRARY).filter(card =>
             card.type !== CardType.STATUS &&
             card.type !== CardType.CURSE &&
             card.rarity !== 'SPECIAL' &&
-            !card.eraserOnly
+            !card.eraserOnly &&
+            !excludedNames?.has(card.name)
         );
         const template = pool[Math.floor(Math.random() * pool.length)];
         if (!template) return null;
         return createAssignmentRewardCard({
             ...template,
             id: `assignment-reward-base-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        });
+        }, { id });
     }, []);
 
     const redirectToAssignmentChallengeIfLocked = useCallback(() => {
@@ -4456,10 +4457,19 @@ const App: React.FC = () => {
     const [masteredModes, setMasteredModes] = useState<string[]>(() => storageService.getMasteredModes());
     const [masteryRewardModal, setMasteryRewardModal] = useState<{ mode: string; rewardCard?: ICard } | null>(null);
     const [showTimeLimitModal, setShowTimeLimitModal] = useState(false);
-    const BASE_PLAY_LIMIT_SECONDS = 3600; // 1 Hour
+    const PLAY_LIMIT_SECONDS = 3600;
     const isTypingMasteryMode = (modeKey: string) => modeKey.startsWith('TYPING_') || modeKey.startsWith('typing:');
-    const masteryBonusSeconds = masteredModes.filter(modeKey => !isTypingMasteryMode(modeKey)).length * 300;
-    const PLAY_LIMIT_SECONDS = BASE_PLAY_LIMIT_SECONDS + masteryBonusSeconds;
+    const isLimitedWebEdition = DISTRIBUTION_PLATFORM === 'web' && DAILY_PLAY_LIMIT_ENABLED;
+    const [webMasteryNotice, setWebMasteryNotice] = useState<number | null>(null);
+
+    useEffect(() => {
+        if (!isLimitedWebEdition || isUiPreviewMode || gameState.screen !== GameScreen.START_MENU) return;
+        const modes = storageService.getMasteredModes().filter(mode => typeof mode === 'string' && !isTypingMasteryMode(mode));
+        const count = storageService.migrateWebMasteryRewards(modes, createRewardCardForAssignment);
+        if (count === null) return;
+        setRewardCardAlbumVersion(version => version + 1);
+        setWebMasteryNotice(count);
+    }, [isLimitedWebEdition, isUiPreviewMode, gameState.screen, createRewardCardForAssignment]);
 
     const formatTime = (total: number) => {
         const h = Math.floor(total / 3600);
@@ -16436,8 +16446,10 @@ const App: React.FC = () => {
             setMasteredModes(nextMastered);
             storageService.saveMasteredModes(nextMastered);
             let rewardCard: ICard | undefined;
-            if (PAID_EDITION && !gameState.rpgOnline) {
-                const createdRewardCard = createRewardCardForAssignment();
+            if ((PAID_EDITION || isLimitedWebEdition) && !gameState.rpgOnline) {
+                const createdRewardCard = isLimitedWebEdition
+                    ? createRewardCardForAssignment(`web-mastery-reward-${modeKey}`, storageService.getWebMasteryRewardNames())
+                    : createRewardCardForAssignment();
                 if (createdRewardCard) {
                     storageService.saveRewardCardToAlbum(createdRewardCard);
                     setRewardCardAlbumVersion(prev => prev + 1);
@@ -19668,6 +19680,20 @@ const App: React.FC = () => {
                     </div>
                 )}
 
+                {gameState.screen === GameScreen.START_MENU && webMasteryNotice !== null && (
+                    <div className="app-modal-overlay fixed inset-0 z-[2147483647] bg-black/80 flex items-center justify-center p-4">
+                        <div role="dialog" aria-modal="true" aria-labelledby="web-play-limit-title" className="app-modal-panel w-full max-w-md rounded-xl border-2 border-yellow-400 bg-slate-900 p-6 text-white">
+                            <h2 id="web-play-limit-title" className="text-xl font-black text-yellow-300">{trans('Web版の冒険時間が変わりました', languageMode)}</h2>
+                            <p className="my-4">{trans('Web版の冒険は1日1時間までです。単元で100問正解すると、レアカードがもらえます。', languageMode)}</p>
+                            {webMasteryNotice > 0 && <p className="my-4">{trans('これまでに達成した単元につき1枚、カードアルバムにレアカードをお届けしました。', languageMode)} <strong>×{webMasteryNotice}</strong></p>}
+                            <button className="w-full rounded-lg bg-yellow-400 py-3 font-black text-black" onClick={() => {
+                                storageService.dismissWebMasteryRewardNotice();
+                                setWebMasteryNotice(null);
+                            }}>{trans('わかった！', languageMode)}</button>
+                        </div>
+                    </div>
+                )}
+
                 {DAILY_PLAY_LIMIT_ENABLED && showTimeLimitModal && (
                     <div className="app-modal-overlay app-time-limit-modal-overlay fixed inset-0 z-[10000] bg-black/90 flex items-center justify-center p-4 animate-in fade-in duration-300">
                         <div className="app-modal-panel app-time-limit-modal bg-gray-900 border-4 border-red-600 p-8 rounded-2xl max-sm w-full shadow-[0_0_50px_rgba(220,38,38,0.5)] text-center transform scale-110">
@@ -22345,7 +22371,6 @@ const App: React.FC = () => {
                             <div className="text-2xl font-black text-yellow-300 mb-3">◎ {trans('マスター達成', languageMode)}</div>
                             <div className="text-white font-bold leading-relaxed mb-5">
                                 {trans('この種類の問題のマスターおめでとう！', languageMode)}
-                                {DAILY_PLAY_LIMIT_ENABLED && <><br />{trans('ゲームの制限時間が5分延長されました！', languageMode)}</>}
                             </div>
                             {masteryRewardModal.rewardCard && (
                                 <div className="mb-5 rounded-xl border border-cyan-300/50 bg-cyan-950/25 p-3">
