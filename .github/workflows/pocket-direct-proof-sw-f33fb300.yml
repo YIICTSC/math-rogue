@@ -1,0 +1,177 @@
+name: Gakuro Pocket checkpoint proof (no deploy)
+on:
+  push:
+    branches: [codex/pocket-direct-proof-sw-f33fb300]
+    paths: [.github/workflows/pocket-direct-proof-sw-f33fb300.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [web]
+    timeout-minutes: 40
+    runs-on: ubuntu-24.04
+    env:
+      SUITE: ${{ matrix.build }}
+      NODE_OPTIONS: --max-old-space-size=5200
+      VITE_ENABLE_DEBUG_FEATURES: ${{ matrix.build != 'store' && matrix.build != 'off' && 'true' || 'false' }}
+      VITE_WEB_PERFORMANCE_MODE: ${{ matrix.build != 'store' && 'true' || 'false' }}
+      VITE_WEB_PRELOAD_ENABLED: ${{ matrix.build != 'store' && 'false' || 'true' }}
+      VITE_PAID_EDITION: ${{ matrix.build != 'store' && 'false' || 'true' }}
+      VITE_APP_PLATFORM: ${{ matrix.build != 'store' && 'web' || 'ios' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: f33fb300685828b0a568464e17f9c2476cd8dbd0
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /docs/*
+            !/docs/*/
+            /public/*
+            !/public/*/
+            /.agents/*
+            !/.agents/*/
+            /public/sfx/*
+            !/public/sfx/*/
+            /public/models/*
+            !/public/models/*/
+            /public/images/*
+            !/public/images/*/
+            /public/sprites/*
+            !/public/sprites/*/
+            /.agents/skills/*
+            !/.agents/skills/*/
+            /public/sprites/dungeons1/*
+            !/public/sprites/dungeons1/*/
+            /.agents/skills/pixelcore/*
+            !/.agents/skills/pixelcore/*/
+            /public/sprites/high-school/*
+            !/public/sprites/high-school/*/
+            /public/sprites/paper-plane/*
+            !/public/sprites/paper-plane/*/
+            /src/
+            /scripts/
+            /docs/gakuro-monsters/
+            /server/
+            /build-tools/
+            /public/fonts/
+            /public/sfx/quiz-show/
+            /public/enemy-illustrations/
+            /public/sprites/gakuro-monsters/
+            /public/sprites/mini-game-launcher/
+            /public/sprites/mini-game-titles/
+            /public/sprites/after-school-rush/
+            /public/sprites/high-school/characters/
+            /public/sprites/dungeons1/actions/
+            /public/sprites/wandering-student/
+            /public/models/gakuro-monsters/
+            /public/models/protagonists/
+            /public/images/star-rescue/
+            /public/models/star-rescue/
+            /public/sprites/paper-plane/bridge/
+            /public/sprites/paper-plane/pilots/
+            /public/sfx/paper-plane-voices/
+            /public/banners/
+            /public/sfx/dungeons-chronicles/
+            /.agents/skills/pixelcore/assets/
+            /public/bgm-new/paper_plane_setup.mp3
+            /public/web-audio/bgm-new/paper_plane_setup.ogg
+            /public/bgm-new/star-tide/star_tide_sky.mp3
+            /public/web-audio/bgm-new/star-tide/star_tide_sky.ogg
+            /public/bgm-new/paper_plane_battle.mp3
+            /public/web-audio/bgm-new/paper_plane_battle.ogg
+            /public/bgm-new/victory.mp3
+            /public/web-audio/bgm-new/victory.ogg
+      - run: test "$(git rev-parse HEAD)" = 'f33fb300685828b0a568464e17f9c2476cd8dbd0' && test "$(git rev-parse HEAD^{tree})" = '38d23460ef4548c1d97e1542896933a81f8549f5'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.build == 'web'
+        run: |
+          pnpm run typecheck
+          node scripts/audit-english-ui.mjs
+          node scripts/test-recent-mini-game.mjs
+      - run: pnpm exec playwright install chromium
+      - run: pnpm exec vite build
+      - if: matrix.build == 'web'
+        run: node scripts/verify-web-startup-budget.mjs
+      - run: |
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4197 --strictPort &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for n in {1..60}; do if curl -fs http://127.0.0.1:4197/ >/dev/null; then break; fi; sleep .5; done
+          export APP_URL=http://127.0.0.1:4197/
+          if [ "$VITE_ENABLE_DEBUG_FEATURES" != "true" ]; then export STORE=1 EXPECT_DEBUG=0; else export REQUIRE_GL=1; fi
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync, writeFileSync} from 'node:fs';
+          const mf=JSON.parse(readFileSync('dist/.vite/manifest.json','utf8'));
+          const page=readFileSync('dist/index.html','utf8');
+          const cfg=JSON.parse(page.match(/<script type="application\/json" id="startup-config">([\s\S]*?)<\/script>/)[1]);
+          const expectedShell=new Set();
+          const collectShell=k=>{const o=mf[k];if(!o||expectedShell.has('./'+o.file))return;expectedShell.add('./'+o.file);for(const css of o.css??[]) expectedShell.add('./'+css);(o.imports??[]).forEach(collectShell)};
+          for(const k of Object.keys(mf))if(mf[k].isEntry&&k.endsWith('index.html'))collectShell(k);
+          assert(expectedShell.size>0 && expectedShell.has(cfg.entry));
+          assert(Array.isArray(cfg.quizResources));
+          assert(cfg.resources.some(x=>/\/App-[^/]+\.js$/.test(x.url)));
+          for(const r of [...cfg.resources,...cfg.quizResources])assert(!/StarRescue|star-rescue|ArduboySimulator|arduboy\//i.test(r.url),r.url+' unrequested');
+          if(process.env.STORE==='1'){
+            assert(!cfg.entryResources,'disabled and paid builds may not use the dedicated startup plan');
+            console.log('PASS disabled configuration: no standalone downloads');
+          }else{
+            assert(Array.isArray(cfg.entryResources));
+            assert.deepEqual(new Set(cfg.entryResources.map(x=>x.url)),expectedShell,'standalone plan has only entry, its static dependencies and styles');
+            for(const r of cfg.entryResources){
+              assert(!/App-|game-audio|StarRescue|star-rescue|quiz-show-core/i.test(r.url),r.url);
+              assert.equal(r.bytes,readFileSync('dist/'+r.url.slice(2)).length)
+            }
+            console.log('PASS standalone configuration: entry before legal gate only',cfg.entryResources.length);
+          }
+          const src=Object.keys(mf).find(k=>k.endsWith('/star-rescue/StarRescue.tsx'));
+          if(src){
+            assert(mf[src].isDynamicEntry, 'Star Rescue should be lazy');
+            const stat=new Set(),add=k=>{if(!stat.has(k)){stat.add(k);(mf[k].imports??[]).forEach(add)}};
+            for (const k of Object.keys(mf)) if(mf[k].isEntry||k.endsWith('/App.tsx')||k.endsWith('/MiniGameRouter.tsx'))add(k);
+            assert(!stat.has(src),'Star Rescue unexpectedly appears in static closure');
+            console.log('PASS lazy:',mf[src].file);
+          }else{assert.equal(process.env.STORE,'1');console.log('PASS no entry in store manifest')}
+          const pocket=Object.keys(mf).find(k=>k.endsWith('/arduboy/ArduboySimulator.tsx'));
+          if(pocket){
+            assert(mf[pocket].isDynamicEntry,'Pocket must be dynamically loaded');
+            const reach=new Set(),walk=k=>{if(!reach.has(k)){reach.add(k);(mf[k]?.imports??[]).forEach(walk)}};
+            for(const k of Object.keys(mf))if(mf[k].isEntry||/\/(App|MiniGameRouter|RescueOnly)\.tsx$/.test(k))walk(k);
+            assert(!reach.has(pocket),'Pocket loaded eagerly');
+            console.log('PASS isolated pocket manifest:',mf[pocket].file);
+          }else assert.equal(process.env.STORE,'1');
+          JS
+          test -z "${NO_ROM:-}"
+          node scripts/test-star-direct.mjs
+          node --input-type=module <<'PROBE'
+          import { chromium } from 'playwright'
+          import { writeFileSync } from 'node:fs'
+          const browser=await chromium.launch()
+          try{
+            for(const serviceWorkers of ['block','allow']){
+              const c=await browser.newContext({serviceWorkers})
+              const p=await c.newPage()
+              const failures=[]
+              p.on('pageerror',e=>failures.push([e.message,e.stack]))
+              await p.setContent('<iframe sandbox="allow-scripts" srcdoc="<b>isolated</b>"></iframe>')
+              await p.waitForTimeout(180)
+              console.log('Control: Playwright shim only, no app or emulator',serviceWorkers,failures)
+              await c.close()
+            }
+          }finally{await browser.close()}
+          writeFileSync('scripts/check-arduboy-direct.mjs',"// Standalone link smoke, with an original AVR loop and no commercial ROM downloads.\nimport assert from 'node:assert/strict'\nimport { mkdir } from 'node:fs/promises'\nimport { chromium } from 'playwright'\nconst origin = new URL(process.env.APP_URL || 'http://127.0.0.1:4197/')\nconst testPublic = process.env.PUBLIC_SMOKE === '1'\nassert(testPublic ? origin.hostname === 'yiictsc.github.io' : ['localhost','127.0.0.1'].includes(origin.hostname))\nconst forStore = process.env.STORE === '1'\nconst output = process.env.QA_OUTPUT || 'tmp/arduboy-direct'\nawait mkdir(output,{recursive:true})\nconst browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader','--mute-audio']})\nconst probe = Buffer.from(':02000000FFCF30\\n:00000001FF\\n','ascii')\nconst pocket = '[data-arduboy-only]'\nconst daily = 'pixel_spire_daily_play_time_v1'\nconst falseKeys = ['?play=arduboy&adminDebug=1','?play=arduboy&play=arduboy','?play=Arduboy']\nasync function check(query,act,{width=1200,height=760,touch=false,seed={},wrap=false}={}){\n // The simulator's opaque sandbox may not read navigator.serviceWorker.\n // Do not inject Playwright's registration shim into standalone frames.\n const direct=!forStore&&!wrap&&(query==='?play=arduboy'||query==='?play=star-rescue')\n const ctx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,locale:'ja-JP',timezoneId:'UTC',serviceWorkers:direct?'allow':'block'})\n const requests=[],errors=[],offsite=[],workers=[]\n ctx.on('serviceworker',worker=>workers.push(worker.url()))\n ctx.on('request',req=>{if(/\\/sw\\.js(?:\\?|$)/.test(req.url()))workers.push(req.url())})\n await ctx.exposeBinding('reportPocketError',({frame},message,stack)=>{\n   errors.push({source:frame===frame.page().mainFrame()?'top':'child',url:frame.url(),message,stack})\n })\n await ctx.addInitScript(()=>{\n   window.addEventListener('error',e=>void window.reportPocketError(e.message,e.error?.stack))\n })\n await ctx.route('**/*',r=>{\n   const u=new URL(r.request().url())\n   if(u.origin===origin.origin){requests.push(u.pathname);return r.request().method()==='GET'?r.continue():r.abort()}\n   if(u.origin==='https://raw.githubusercontent.com'&&u.pathname.startsWith('/tiberiusbrown/Ardens/8c9613852ce503f6ddcc181a3c9f777faf275268/')){offsite.push(u.pathname);return r.continue()}\n   return r.abort()\n })\n await ctx.addInitScript(({seed,wrap,daily})=>{\n   if(window!==top)return\n   if(wrap)window.learningRogue={isElectron:true,getWindowState:async()=>({isFullScreen:false})}\n   for(const [k,v] of Object.entries(seed))if(localStorage.getItem(k)===null)localStorage.setItem(k,v)\n   const snap=()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>k!==daily).sort())\n   const before=snap();window.sameHost=()=>before===snap()\n },{seed,wrap,daily})\n const p=await ctx.newPage();p.setDefaultTimeout(35000);p.on('pageerror',e=>errors.push({message:e.message,stack:e.stack}))\n try {\n  await p.goto(new URL(query,origin).href,{waitUntil:'domcontentloaded'})\n  await p.locator('#startup-status').waitFor({state:'detached',timeout:90000})\n  await act(p,{requests,offsite})\n  if(direct){\n   assert(!hostRoute(requests),'Unexpected host route')\n   assert.deepEqual(workers,[])\n   assert.deepEqual(ctx.serviceWorkers().map(w=>w.url()),[])\n   const registrations=await p.evaluate(async()=>({\n    active:!!navigator.serviceWorker.controller,\n    scopes:(await navigator.serviceWorker.getRegistrations()).map(r=>r.scope)\n   }))\n   assert.deepEqual(registrations,{active:false,scopes:[]})\n  }\n  assert.deepEqual(errors,[])\n } finally {await ctx.close()}\n}\nconst usedPocket=req=>req.some(u=>/\\/(?:ArduboySimulator(?:-|\\.)|arduboy\\/ArduboySimulator)/i.test(u))\nconst hostRoute=req=>req.some(u=>/\\/(?:App|MiniGameRouter)(?:\\.tsx|-[\\w-]+\\.js)$/.test(u))\nconst checkStandalone=async(p,q)=>{\n await p.locator(pocket+' [data-arduboy-simulator]').waitFor()\n assert.equal(await p.title(),'GAKURO POCKET')\n assert.equal(await p.getByRole('heading',{name:'GAKURO POCKET'}).count(),1)\n assert.equal(await p.getByRole('button',{name:/←.*(ミニゲーム|Mini-games)/}).count(),0)\n assert.equal(await p.locator('.start-menu-root,[data-first-adventure-title],[data-gamepad-initial-scope=\"student-grade\"]').count(),0)\n assert(usedPocket(q.requests));assert(!hostRoute(q.requests));assert.deepEqual(q.offsite,[])\n assert(await p.evaluate(()=>window.sameHost()))\n}\ntry{\n if(forStore){\n  await check('?play=arduboy',async(p,q)=>{assert.equal(await p.locator(pocket).count(),0);assert(!usedPocket(q.requests));assert.deepEqual(q.offsite,[])})\n  console.log('PASS debug-disabled/store cannot open the Pocket route')\n }else{\n  await check('?play=arduboy',async(p,q)=>{\n   await checkStandalone(p,q);assert.equal(await p.locator('iframe').count(),0)\n   await p.getByRole('button',{name:'ゲーム一覧'}).click()\n   assert(await p.locator('#arduboy-catalog').isVisible())\n   assert(await p.locator('[aria-label=\"Arduboy FX\"]').count()>0)\n   await p.keyboard.press('Escape');assert.equal(await p.locator('[data-arduboy-catalog]').count(),0)\n   await p.screenshot({path:output+'/pocket-title.png'})\n  },{width:390,height:844,touch:true})\n  await check('?play=arduboy',async(p,q)=>{\n   await checkStandalone(p,q)\n   if(process.env.NO_ROM==='1')return\n   await p.locator('[data-arduboy-input]').setInputFiles({name:'original-probe.hex',mimeType:'text/plain',buffer:probe})\n   await p.locator('[data-arduboy-state=\"playing\"]').waitFor({timeout:45000})\n   await p.waitForFunction(key=>Number(JSON.parse(localStorage.getItem(key)||'{}').seconds)>=1,daily)\n   await p.getByRole('button',{name:'リセット'}).click()\n   await p.locator('[data-arduboy-catalog]').waitFor()\n   assert.equal(await p.locator('iframe').count(),0)\n   assert.equal(new URL(p.url()).search,'?play=arduboy')\n   assert(!hostRoute(q.requests));assert(await p.evaluate(()=>window.sameHost()))\n   await p.reload({waitUntil:'domcontentloaded'}); await p.locator('#startup-status').waitFor({state:'detached',timeout:90000})\n   await p.locator(pocket+' [data-arduboy-simulator]').waitFor()\n  },{width:844,height:390})\n  for(const seed of [\n    {'learning_rogue_management_profile_v1':'{\"organizationId\":\"example\"}'},\n    {'pixel_spire_current_assignment_v1':'{\"id\":\"active\"}'},\n    {[daily]:JSON.stringify({date:new Date().toISOString().slice(0,10),seconds:3600})}\n  ]) await check('?play=arduboy',async(p,q)=>{\n    await p.locator('[data-arduboy-restricted]').waitFor()\n    assert(!usedPocket(q.requests));assert(!hostRoute(q.requests));assert.deepEqual(q.offsite,[]);assert(await p.evaluate(()=>window.sameHost()))\n  },{seed})\n  for(const query of falseKeys)await check(query,async(p,q)=>{assert.equal(await p.locator(pocket).count(),0);assert(!usedPocket(q.requests))})\n  await check('?play=arduboy',async(p,q)=>{assert.equal(await p.locator(pocket).count(),0);assert(!usedPocket(q.requests))},{wrap:true})\n  await check('?play=star-rescue',async(p,q)=>{await p.locator('[data-star-rescue=\"title\"]').waitFor();assert(!usedPocket(q.requests));assert(!hostRoute(q.requests))})\n  console.log('PASS only exact link, touch and desktop, catalogue reset, host isolation, access gates, Star Rescue regression')\n }\n} finally {await browser.close()}\n");
+          PROBE
+          node scripts/check-arduboy-direct.mjs
