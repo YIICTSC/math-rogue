@@ -13,7 +13,8 @@ const KEY_CODES=new Set<KeyCode>(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'
 const alias=(code:string)=>code==='KeyZ'?'KeyA':code==='KeyX'||code==='KeyS'?'KeyB':code;
 const DOWNLOAD_SAFE=/(?:[<>:"/\\|?*\p{Cc}])/gu;
 
-export default function ArduboySimulator({languageMode,onBack}:{languageMode:LanguageMode;onBack:()=>void}){
+type Props = {languageMode:LanguageMode;onBack?:()=>void;standalone?:boolean;onPlayingChange?:(playing:boolean)=>void};
+export default function ArduboySimulator({languageMode,onBack,standalone=false,onPlayingChange}:Props){
  const en=languageMode==='ENGLISH';
  const nativeTouch=typeof navigator!=='undefined'&&(navigator.maxTouchPoints>0||window.matchMedia('(pointer:coarse)').matches);
  const t=(ja:string,us:string)=>en?us:ja;
@@ -23,6 +24,10 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
  const [job,setJob]=useState<PlayerJob|null>(null);
  const [state,setState]=useState<'idle'|'fetching'|'starting'|'playing'|'error'>('idle');
  const [busy,setBusy]=useState(false);
+ useEffect(()=>{
+  onPlayingChange?.(state==='playing');
+  return ()=>onPlayingChange?.(false);
+ },[onPlayingChange,state]);
  const [message,setMessage]=useState('');
  const frame=useRef<HTMLIFrameElement>(null);
  const channel=useRef<MessagePort|null>(null);
@@ -196,8 +201,8 @@ export default function ArduboySimulator({languageMode,onBack}:{languageMode:Lan
    const code=alias(e.code) as KeyCode;
    if(state==='playing'&&KEY_CODES.has(code))sendKey(code,false);
   }}>
-  <header className="arduboy-header"><button type="button" onClick={onBack}>{t('← ミニゲーム','← Mini-games')}</button>
-   <div className="arduboy-heading"><p>DEBUG / 8-BIT LAB</p><h1>{t('Arduboy シミュレータ','Arduboy Simulator')}</h1></div>
+  <header className="arduboy-header">{!standalone&&<button type="button" onClick={onBack}>{t('← ミニゲーム','← Mini-games')}</button>}
+   <div className="arduboy-heading"><p>{standalone?'8-BIT LAB':'DEBUG / 8-BIT LAB'}</p><h1>{standalone?'GAKURO POCKET':t('Arduboy シミュレータ','Arduboy Simulator')}</h1></div>
    <button className="arduboy-catalog-toggle" type="button" onClick={()=>setCatalogOpen(p=>!p)} aria-controls="arduboy-catalog" aria-expanded={catalogOpen}>{catalogOpen?t('一覧を閉じる','Close list'):t('ゲーム一覧','Games')}</button>
    {job&&state==='playing'&&<button type="button" className="arduboy-tools-toggle" aria-expanded={toolsOpen} aria-controls="arduboy-tools" onClick={()=>setToolsOpen(p=>!p)}>{t('操作','Tools')}</button>}
   </header>
