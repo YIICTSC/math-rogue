@@ -1,10 +1,10 @@
 import {memo} from 'react'
 import {assetUrl} from '../../utils/assetPaths'
-import {projectAim,projectOrb,type Orb} from './orbitPhysics'
+import {projectAim,projectOrb,signalRing,type Orb} from './orbitPhysics'
 import type {Route} from './flight'
 
 type Props={
-  tick:number;route:Route;objects:readonly Orb[]; x:number; y:number; shield:boolean; companion:boolean; reduced:boolean
+  tick:number;probe?:number;route:Route;objects:readonly Orb[]; x:number; y:number; shield:boolean; companion:boolean; reduced:boolean
 }
 const fill={position:'absolute',inset:0,width:'100%',height:'100%',display:'block'} as const
 // One physical diameter in both axes: the perspective foreshortens a
@@ -64,6 +64,19 @@ const Sign=memo(function Sign({kind}:{kind:keyof typeof signs}){
   return <svg style={fill} viewBox="0 0 100 100" preserveAspectRatio={kind==='bolt'?'none':'xMidYMid meet'}>{signs[kind]}</svg>
 })
 
+// The physics layer emits ONE short-lived spark only when a real target
+// reaches zero HP. Derive its size from that lifetime, not from CSS clocks.
+function Burst({life,reduced}:{life:number;reduced:boolean}){
+  const t=reduced?.4:1-life/15
+  return <svg data-burst="" viewBox="0 0 100 100"
+    style={{...fill,overflow:'visible',opacity:reduced?1:Math.min(1,2*(1-t)),transform:'scale('+(1.15+t*1.35)+')'}}>
+    <circle cx="50" cy="50" r="26" fill="#ffaa2b26" stroke="#ffcd6a" strokeWidth="3"/>
+    <path d="M50 22 56 43 79 50 56 56 50 77 44 56 22 50 44 43Z" fill="#fff6ae"/>
+    {signs.spark}
+    {[0,72,144,216,288].map(a=><path key={a} d="M50 4 54 12 50 18 46 12Z" transform={'rotate('+a+' 50 50)'} fill="#8deaff"/>)}
+  </svg>
+}
+
 const art={boss:assetUrl('images/star-rescue/boss.webp'),drone:assetUrl('images/star-rescue/drone.webp')}
 const Carrier=memo(function Carrier({kind,hp,tilt}:{kind:'boss'|'drone';hp:number;tilt:number}){
   const boss=kind==='boss'
@@ -90,7 +103,7 @@ const Carrier=memo(function Carrier({kind,hp,tilt}:{kind:'boss'|'drone';hp:numbe
   </>
 })
 
-const tint={ice:'#84e5fb',calm:'#70d6fc',vein:'#ffbb64',storm:'#d3a0ff'}
+const tint={mist:'#a6ffd3',flare:'#ffad54',ice:'#84e5fb',calm:'#70d6fc',vein:'#ffbb64',storm:'#d3a0ff'}
 
 // A runway disappearing into the same vanishing point as the projected
 // flight. Use the simulation clock only; reduced motion still shows depth.
@@ -120,8 +133,9 @@ function Corridor({tick,route,reduced}:Pick<Props,'tick'|'route'|'reduced'>){
   </svg>
 }
 
-export default function OrbitLayer({objects,x,y,shield,companion,reduced,tick,route}:Props){
+export default function OrbitLayer({objects,x,y,shield,companion,reduced,tick,route,probe}:Props){
   const aim=projectAim(x,y)
+  const ring=probe!==undefined?signalRing(tick,probe):null
   return <div aria-hidden="true" data-orbit-layer="" style={{...fill,pointerEvents:'none'}}>
     <Corridor tick={tick} route={route} reduced={reduced}/>
     {objects.map(projectOrb).map(o=>{
@@ -137,9 +151,15 @@ export default function OrbitLayer({objects,x,y,shield,companion,reduced,tick,ro
           background:'#ff994922',boxShadow:'0 0 7px #ff944f65',
           border:'1px solid #ffcf928c'
         }}/>}
-        {o.kind==='drone'||o.kind==='boss'?<Carrier kind={o.kind} hp={o.hp} tilt={tilt}/>:<Sign kind={o.kind}/>}
+        {o.kind==='spark'?<Burst life={o.hp} reduced={reduced}/>:o.kind==='drone'||o.kind==='boss'?<Carrier kind={o.kind} hp={o.hp} tilt={tilt}/>:<Sign kind={o.kind}/>}
       </div>
     })}
+    {ring&&<svg data-signal="" data-z={ring.z} viewBox="0 0 100 100"
+      style={{...bounds(ring.cx,ring.cy,.083*ring.scale,.083*ring.scale,26),zIndex:126}}>
+      <ellipse cx="50" cy="50" rx="45" ry="45" fill="#40185177" stroke="#fff" strokeWidth="3"/>
+      <circle cx="50" cy="50" r="40" fill="none" stroke="#ff83e6" strokeWidth="6" strokeDasharray="20 5"/>
+      <path d="M33 38a17 14 0 1 1 28 12q-11 6-11 12M50 73v1" fill="none" stroke="#fff" strokeLinecap="round" strokeWidth="9"/>
+    </svg>}
     <svg data-aim-reticle="" viewBox="0 0 100 100" style={{...bounds(aim.x,aim.y,.028,.028,22),zIndex:135}}>
       <path d="M9 37V9H37M63 9H91V37M91 63V91H63M37 91H9V63" fill="none"
        strokeWidth="6" stroke="#baffec" style={{filter:'drop-shadow(0 1px 2px #10224f)'}}/>

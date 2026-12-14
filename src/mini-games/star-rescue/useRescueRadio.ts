@@ -2,64 +2,20 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LanguageMode } from '../../types'
 import { assetUrl } from '../../utils/assetPaths'
 import { audioService } from '../../services/audioService'
-import { PAPER_BRIDGE_LINES, PAPER_VOICE_MS, paperBridgeVoice } from '../../data/paperPlaneBridge'
-import { PAPER_BRIDGE_TEXT } from '../../data/paperPlaneBridgeText'
-import { DUNGEON_CHRONICLE_VOICE_ACTORS as actors } from '../../data/dungeonChronicleVoiceActors'
+import {crewFor,rescueTranscript,type Line,type RescueCue} from './crewRelay'
+import {flightSounds,makeStarSounds,type FlightFX} from './starSounds'
+import type {Orbit} from './orbitPhysics'
 
-export type RescueCue = 'intro' | 'fire' | 'correct' | 'wave' | 'boss' | 'clear'
-type Line = { text:string; url?:string; duration:number }
-type Brief = 'shoot' | 'equip' | 'ultimate'
-// Match the original cast and line rotation in scripts/dungeons-chronicles/prepare-voices.py.
-// These shorter calls are preferable to interrupting a bridge line on rapid fire.
-const calls: Record<Brief, string[][]> = {
-  shoot: [
-    ['ねらいは ここ！','Right here!'], ['しゃせん よし！','All clear!'],
-    ['そこを とおす！','Through there!'], ['まっすぐに！','Straight ahead!']
-  ],
-  equip: [
-    ['これで いこう。','Ready to go.'], ['にあうかな。','How do I look?'],
-    ['たよりにする。','Counting on it.'], ['そなえは できた。','All set.']
-  ],
-  ultimate: [
-    ['この やくそくに！','For our promise!'], ['ここを きりひらく！','Make a way!'],
-    ['みんなの あしたへ！','For our future!'], ['いま、ちからを あわせて！','Together, now!']
-  ]
-}
-
-export function rescueTranscript(id:string, event:RescueCue, language?:LanguageMode): Line[] {
-  const en = language === 'ENGLISH'
-  const name = (control:boolean) => en ? control ? 'Base: ' : 'Pilot: ' : control ? 'かんせい：' : 'きちょう：'
-  const index = actors.findIndex(actor=>actor === id && /^(high-school|magic)-/.test(actor))
-  if (event === 'correct') return [{text:name(true)+(en?'Correct!':'せいかい！'), duration:390}]
-  if (index < 0) return [] // Never substitute another speaker for an unknown pilot.
-  const bridge = (who:string, key:string):Line => {
-    const k = who+'/'+key, clip = paperBridgeVoice(who,key)
-    const translation = PAPER_BRIDGE_TEXT[k]
-    const line = en ? translation?.en : translation?.hira
-    return {text:name(who!==id)+(line||PAPER_BRIDGE_LINES[who][key]),url:clip?.path,duration:PAPER_VOICE_MS[k]}
-  }
-  const pilot = (action:Brief):Line => ({
-    text:name(false)+calls[action][index%4][en?1:0],
-    url:'sfx/dungeons-chronicles/'+id+'/'+action+'.ogg',duration:2100
-  })
-  switch(event){
-    case 'intro': {
-      const key = PAPER_VOICE_MS[id+'/launch'] < PAPER_VOICE_MS[id+'/launch2'] ? 'launch' : 'launch2'
-      return [bridge('PL_BROADCAST','launch'),bridge(id,key)]
-    }
-    case 'fire': return [pilot('shoot')]
-    case 'wave': return [bridge('PL_HEALTH','win'),pilot('equip')]
-    case 'boss': return [bridge('PL_BROADCAST','ready3'),pilot('ultimate')]
-    case 'clear': return [bridge(id,'win2')]
-  }
-}
-
+export {rescueTranscript,type RescueCue} from './crewRelay'
 const clamp = (n:number) => Number.isFinite(n) ? Math.min(1,Math.max(0,n)) : 0
 // Local Web Audio graph only. No speechSynthesis, changes to global volume,
 // interruption of other games' audio, or document-wide media controls.
-function makeRadio(show:(s:string)=>void) {
+function makeRadio(show:(s:Line|undefined)=>void,initialSound:boolean) {
   let ctx:AudioContext|undefined, gain:GainNode|undefined
   let source: AudioBufferSourceNode|OscillatorNode|undefined, request:AbortController|undefined
+  const synth=makeStarSounds()
+  let enabled=initialSound
+  let lastRelay=-Infinity, warnedAt=-1, reloadAt=-1
   let level = .65, serial = 0, playing:RescueCue|undefined, lastFire = -Infinity
   let timer:number|undefined
   const cache = new Map<string,AudioBuffer>()
@@ -68,11 +24,22 @@ function makeRadio(show:(s:string)=>void) {
     request?.abort();request=undefined
     if(source){source.onended=null;try{source.stop()}catch{/* Already ended. */}source.disconnect();source=undefined}
   }
+  const soundLevel=()=>{
+    if(!enabled||document.hidden)return 0
+    const audio=audioService.getRhythmAudioState()
+    return audio.active?clamp(audio.sfxVolume):0
+  }
+  function play(kind:FlightFX){
+    try{synth.play(ctx,kind,soundLevel()*(source ? .65:1))}catch{/* Silent fallback. */}
+  }
+  function cancel(){
+    serial++;clearTimeout(timer);hush();playing=undefined;show(undefined)
+  }
   function stop(){
-    serial++;clearTimeout(timer);hush();playing=undefined;lastFire=-Infinity;show('')
+    cancel();synth.stop()
   }
   function unlock(){
-    if(!volume())return
+    if(!volume()&&!soundLevel())return
     try{
       if(!ctx||ctx.state==='closed'){
         ctx=new AudioContext()
@@ -86,38 +53,46 @@ function makeRadio(show:(s:string)=>void) {
       if(ctx.state!=='running')void ctx.resume().catch(()=>{})
     }catch{/* Captions remain usable without an audio device. */}
   }
-  function cue(event:RescueCue, lines:Line[]){
+  function cue(event:RescueCue, lines:Line[],step:number){
     if(!lines.length||document.hidden)return
     const now=performance.now()
-    if(event==='fire'&&(playing||now-lastFire<4200))return
-    // Success is already visible in the HUD. Never cut a line or announce a stale success.
-    if(event==='correct'&&playing)return
+    unlock()
+    if(event==='answer')play('launch')
+    if(event==='correct')play('correct')
     if(event===playing)return
-    if(event==='fire')lastFire=now
+    const stage=Math.floor(step/3)
+    if(event==='danger'||event==='down'){
+      if((playing&&playing!=='fire')||now-lastRelay<6400)return
+      if(event==='danger'){
+        if(warnedAt===stage)return
+        warnedAt=stage
+      }else{
+        if(reloadAt===stage)return
+        reloadAt=stage
+      }
+      lastRelay=now
+    }
+    // Never cut into the reply or announce a stale call on every key repeat.
+    if(event==='correct'&&playing)return
+    if(event==='fire'||event==='answer'){
+      if(playing||now-lastFire<4800)return
+      lastFire=now
+    }
+    if(event==='intro')lastRelay=lastFire=warnedAt=reloadAt=-1e6
     clearTimeout(timer);hush();playing=event
     const token=++serial
-    unlock()
     function next(){
       if(token!==serial)return
       const line=lines.shift()
-      if(!line){playing=undefined;show('');return}
-      show(line.text)
+      if(!line){playing=undefined;show(undefined);return}
+      show(line)
       const start=performance.now()
       const finish=()=>{if(token!==serial)return;hush();next()}
       timer=window.setTimeout(finish,line.duration)
       const c=ctx, out=gain
       if(!c||!out||!volume())return
       out.gain.value=volume()
-      if(!line.url){
-        // Two-note rescue confirmation. Keep the on-screen line if sound is off.
-        try{
-          const ping=c.createOscillator(),env=c.createGain(),t=c.currentTime
-          ping.frequency.value=660;ping.frequency.setValueAtTime(880,t+.095)
-          env.gain.value=0;env.gain.linearRampToValueAtTime(.12,t+.012);env.gain.linearRampToValueAtTime(0,t+.235)
-          ping.connect(env).connect(out);source=ping;ping.start(t);ping.stop(t+.24)
-        }catch{/* Captions only. */}
-        return
-      }
+      if(!line.url)return
       const controller=new AbortController()
       request=controller
       const url=line.url
@@ -150,42 +125,77 @@ function makeRadio(show:(s:string)=>void) {
     next()
   }
   return {
-    cue,stop,hush,
+    cue,stop,
+    quiet(){
+      hush()
+      if(!soundLevel())synth.stop()
+    },
+    setSound(value:boolean){
+      enabled=value
+      if(!enabled)synth.stop()
+      else unlock()
+    },
+    lesson(){
+      if(playing==='danger'||playing==='down'||playing==='fire')cancel()
+      synth.stop()
+    },
+    frame(prev:Orbit,next:Orbit,step:number,pilot:string,language:LanguageMode|undefined,seed:number){
+      const events=flightSounds(prev,next)
+      if(!events||document.hidden)return
+      if(events.shot)play('launch')
+      if(events.down)play(events.boss?'finish':'pop')
+      if(events.danger||events.down){
+        const event=events.danger?'danger':'down'
+        cue(event,rescueTranscript(pilot,event,language,seed,step),step)
+      }
+    },
     setVolume(v:number){
       level=clamp(v)
       if(!level)hush()
       else {unlock();if(gain)gain.gain.value=volume()}
     },
     dispose(){
-      serial++;clearTimeout(timer);hush();cache.clear()
+      serial++;clearTimeout(timer);hush();synth.stop();cache.clear()
       if(ctx&&ctx.state!=='closed')void ctx.close().catch(()=>{})
       ctx=undefined;gain=undefined;playing=undefined
     }
   }
 }
 
-export function useRescueRadio(id:string, languageMode?:LanguageMode){
-  const [caption,setCaption]=useState('')
+const setting='learning_rogue.star-rescue.sfx.v1'
+const readSound=()=>{try{return localStorage.getItem(setting)!=='off'}catch{return true}}
+
+export function useRescueRadio(id:string, languageMode?:LanguageMode,seed=1,step=0){
+  const [line,setLine]=useState<Line>()
+  const [sound,setSound]=useState(readSound)
   const [volume,setLevel]=useState(.65)
   const radio=useRef<ReturnType<typeof makeRadio>|null>(null)
-  if(!radio.current)radio.current=makeRadio(setCaption)
+  if(!radio.current)radio.current=makeRadio(setLine,sound)
   const engine=radio.current
   useEffect(()=>{engine.stop()},[engine,id])
-  const cue=useCallback((event:RescueCue)=>engine.cue(event,rescueTranscript(id,event,languageMode)),[engine,id,languageMode])
+  const cue=useCallback((event:RescueCue)=>engine.cue(event,rescueTranscript(id,event,languageMode,seed,step),step),[engine,id,languageMode,seed,step])
+  const frame=useCallback((a:Orbit,b:Orbit,n:number)=>engine.frame(a,b,n,id,languageMode,seed),[engine,id,languageMode,seed])
+  const toggleSound=useCallback(()=>{
+    engine.setSound(!sound);setSound(!sound)
+    try{localStorage.setItem(setting,sound?'off':'on')}catch{/* This launch only. */}
+  },[engine,sound])
   const setVolume=useCallback((v:number)=>{engine.setVolume(v);setLevel(clamp(v))},[engine])
   useEffect(()=>{
     const hide=()=>{if(document.hidden)engine.stop()}
     window.addEventListener('blur',engine.stop)
     window.addEventListener('pagehide',engine.stop)
-    window.addEventListener('learning-rogue:sports-voice-muted',engine.hush)
+    window.addEventListener('learning-rogue:sports-voice-muted',engine.quiet)
     document.addEventListener('visibilitychange',hide)
     return ()=>{
       window.removeEventListener('blur',engine.stop)
       window.removeEventListener('pagehide',engine.stop)
-      window.removeEventListener('learning-rogue:sports-voice-muted',engine.hush)
+      window.removeEventListener('learning-rogue:sports-voice-muted',engine.quiet)
       document.removeEventListener('visibilitychange',hide)
       engine.dispose()
     }
   },[engine])
-  return {cue,stop:engine.stop,volume,setVolume,caption}
+  const speaker=line?.speaker?.startsWith('PL_')?line.speaker:undefined
+  const portrait=speaker?assetUrl('sprites/paper-plane/pilots/'+speaker+'.webp'):undefined
+  return {cue,stop:engine.stop,volume,setVolume,caption:line?.text??'',sound,toggleSound,frame,
+    lesson:engine.lesson,crew:crewFor(seed,step),speaker,portrait,name:line?.name}
 }

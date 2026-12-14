@@ -6,13 +6,14 @@ import {trans} from '../../utils/textUtils'
 import StarRescueStage from './StarRescueStage'
 import {useCockpit} from './useCockpit'
 import {useRescueRadio} from './useRescueRadio'
-import {decode, replay, depart, engage, equip, KEY, lane, launch, modes, question, radius, routes, shoot, targetAt, wave} from './flight'
+import {decode, replay, depart, engage, equip, KEY, lane, launch, modes, question, radius, shoot, targetAt, wave} from './flight'
 import type {Flight, Replay, Ending, Kit, Limit, MathOp, Op, Pace, Route} from './flight'
 import {useRescueMusic} from './useRescueMusic'
 import {Gallery,Finish} from './VoyageBook'
 import {activePairs,fly,loan,pairs} from './orbitPhysics'
 import OrbitLayer from './OrbitLayer'
 import './orbit.css'
+import WorldAtlas from './WorldAtlas'
 import GearDock from './GearDock'
 
 const art=(id:string)=>assetUrl('images/star-rescue/'+id+'.webp')
@@ -56,9 +57,10 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
   const [missedSky,setMissedSky]=useState(false)
   const [lightMode,setLightMode]=useState(false)
   const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const radio=useRescueRadio(pilot,languageMode)
+  const radio=useRescueRadio(pilot,languageMode,run?.seed,run?.step)
   const captain=PAPER_CAPTAINS.find(h=>h.id===pilot)!
   const captainName=trans(captain.name,languageMode??'JAPANESE')
+  const sfx=<button data-sfx="" aria-pressed={radio.sound} onClick={radio.toggleSound}>SE {radio.sound?'ON':'OFF'}</button>
   const voice=<button data-voice="" aria-pressed={radio.volume>0} onClick={()=>radio.setVolume(radio.volume?0:.65)}>
     {t('こえ','Voice')} {radio.volume?'ON':'OFF'}
   </button>
@@ -97,7 +99,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
   },[playing,onPlayingChange])
   const busy=beam!==undefined
   const scene=paused?'pause':home?'title':busy||page==='play'?'study':run?.phase==='clear'?'ending':
-    run&&wave(run)===3?'boss':run?.route==='ice'?'calm':run?.route??'title'
+    run&&wave(run)===3?'boss':run?.route==='ice'||run?.route==='mist'?'calm':run?.route==='flare'?'storm':run?.route??'title'
   const music=useRescueMusic(scene,Boolean(radio.caption))
   const soundButton=<button data-music="" aria-pressed={music.enabled} aria-label={music.enabled?t('BGMを とめる','Music off'):t('BGMを つける','Music on')}
     disabled={!music.available} onClick={music.toggle}>♫ {music.available?music.enabled?'ON':'OFF':t('なし','Off')}</button>
@@ -132,6 +134,8 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
     calm:[t('月のうみ','Moon bay'),t('いわ すくなめ','Few rocks')],
     storm:[t('いなずま','Storm'),t('２き ずつ','Drone pairs')],
     vein:[t('ほしの川','Star stream'),t('ほしの れつ','Star trail')],
+    mist:[t('にじのきり','Iris mist'),t('ふたごの ほし','Twin stars')],
+    flare:[t('たいようの庭','Sun garden'),t('よこぎる いわ','Crossing rocks')],
     ice:[t('すいしょう','Crystal'),t('こおりと ほし','Ice & stars')],
   }
   // A finger which accepted an upgrade must not also launch the new stage.
@@ -158,6 +162,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
   function start(){
     const key=seed()
     const next={...launch(key===run?.seed?key%0xffffffff+1:key,op,limit,pace,pilot,assist),mix:mix.length>1?mix:[...modes],route}
+    next.book.secrets=[...(run?.book.secrets??[])]
     next.book.pages=[...(run?.book.pages??[])]
     cockpit.reset(next)
     remember(next)
@@ -233,6 +238,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
   function challenge(){
     const r=current.current
     if(!open||!r?.orbit)return
+    radio.lesson()
     const next=engage({...r,...cockpit.pos.current})
     cockpit.reset(next);remember(next)
     setMissedSky(false)
@@ -247,14 +253,16 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
       elapsed+=Math.min(6,Math.max(0,(now-previous)*.06));previous=now
       let o=r.orbit
       while(elapsed>=1&&o.tick<o.total){
+        const before=o
         o=fly(o,r,{...cockpit.pos.current,held:held.current||pending.current})
+        radio.frame(before,o,r.step)
         pending.current=false;elapsed--
       }
       if(o!==r.orbit){
         const next={...r,...cockpit.pos.current,orbit:o}
         current.current=next
         if(o.tick>=o.total){challenge();return}
-        if(Math.floor(o.tick/60)!==Math.floor(r.orbit.tick/60))remember(next)
+        if(o.signal!==r.orbit.signal||o.picked!==r.orbit.picked||Math.floor(o.tick/60)!==Math.floor(r.orbit.tick/60))remember(next)
         else setRun(next)
       }
       frame=requestAnimationFrame(tick)
@@ -281,9 +289,9 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
     if(index<0){setMissedSky(true);return}
     setMissedSky(false)
     const n=q.options[index]
-    if(n!==q.answer){setMiss(n);setHint(true);return}
+    if(n!==q.answer){radio.stop();setMiss(n);setHint(true);return}
     locked.current=true
-    cockpit.clear();radio.cue('fire')
+    cockpit.clear();radio.cue('answer')
     fire(n);setHint(false);setMiss(undefined)
     remember(shoot(r,n))
   }
@@ -360,7 +368,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
   </div>
   const title=<div className="sr-title">
     <div className="sr-logo">
-      <div>{back}{soundButton}<button data-light="" aria-pressed={lightMode} onClick={()=>setLightMode(!lightMode)}>{lightMode?t('かるい 2D','Lite 2D'):'3D'}</button></div>
+      <div>{back}{sfx}{soundButton}<button data-light="" aria-pressed={lightMode} onClick={()=>setLightMode(!lightMode)}>{lightMode?t('かるい 2D','Lite 2D'):'3D'}</button></div>
       <h1><span>{t('けいさん シューティング','MATH SHOOTER')}</span>{t('ほしのレスキューたい','Star Rescue')}</h1>
       <img className="sr-cover" data-title-card="" src={art('title')} alt=""/>
       <button data-gallery="" onClick={()=>setGallery(true)}>❖ {t('アルバム','Album')}　{run?.book.pages.length??0} / 6</button>
@@ -398,16 +406,16 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
     if(paused&&run)remember({...run,assist:!assist})
   }}>{t('ねらいを おてつだい','Aim assist')} {assist?'ON':'OFF'}</button>
   function message(text:string){
-    return <div className="sr-radio">
-      <img src={bridgePortrait(pilot,busy?'command':run?.phase==='clear'?'win':'normal')} alt=""/>
-      <div><small>{/^(かんせい：|Base: )/.test(text)?t('かんせい','Base'):captainName} · RADIO</small><span role="status">{text||t('じぶんの ペースで いこう！','Fly at your own pace!')}</span></div>
+    return <div className="sr-radio" data-crew={radio.crew}>
+      <img src={radio.portrait || bridgePortrait(pilot,busy?'command':run?.phase==='clear'?'win':'normal')} alt=""/>
+      <div><small>{radio.name||captainName} · RADIO</small><span role="status">{text||t('じぶんの ペースで いこう！','Fly at your own pace!')}</span></div>
     </div>
   }
   function mission(r:Flight){
     if(paused)return <div className="sr-settings">
       <h2>Ⅱ　{t('ひとやすみ','Paused')}</h2>
       {paceButtons}
-      <div className="sr-row">{voice}{soundButton}</div>
+      <div className="sr-row">{voice}{sfx}{soundButton}</div>
       {assistButton}
       <button data-first="" data-resume="" className="sr-go" onClick={togglePause}>▶ {t('つづける','Resume')}</button>
       <button data-exit="" onClick={leave}>{onExit
@@ -452,16 +460,8 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
               {onlyTables?n+t('のだんまで','× table'):n===9?t('１けた','1 digit'):n+t('まで',' max')}</button>)}</div>
             {tables&&<small>{t('× ÷ は ','× ÷: ')}{limit===5?5:9}{t('のだんまで・あまりなし','× tables, no remainder')}</small>}
           </div>
-          <div className="sr-routes">
-            <h2>{t('みちと かしだし','Route & loan')}</h2>
-            <div>{routes.map(k=><button key={k} data-route={k} aria-pressed={route===k} onClick={()=>setRoute(k)}>
-              {routeNames[k][0]}<small>{symbols[loan(k)]} {kitNames[loan(k)][0]}</small>
-            </button>)}</div>
-            <small>{routeNames[route][1]} · {kitNames[loan(route)][1]}</small>
-            <button className="sr-guide-link" data-recipes="" onClick={()=>setChart(true)}>
-              {activePairs(r.kit,route).length?t('★ コンボあり','★ Combo'):t('そうびの くみあわせ','Gear pairs')} ›
-            </button>
-          </div>
+          <WorldAtlas pilot={r} route={route} worlds={routeNames} names={kitNames} combo={!!activePairs(r.kit,route).length}
+            select={k=>{setRoute(k);remember({...r,route:k})}} pair={()=>setChart(true)} t={t}/>
         </div>
         <button className="sr-go" data-go="" data-first="" disabled={op==='mix'&&mix.length<2}
           onClick={()=>{
@@ -508,18 +508,20 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
     </div>
     if(open&&r.orbit){
       const o=r.orbit
+      const signal=!r.book.secrets.includes('mist')
+      const discovery=(o.signal&&signal)||(o.picked&&!r.book.secrets.includes('flare'))
       return <div className="sr-flight sr-free" data-route-sky={r.route}>
         {hud}
         <div className="sr-sector"><h2>{boss?'BOSS':routeNames[r.route][0]}<span>{1+r.step%3}/3</span></h2></div>
         <div className="sr-clue">
-          <p>{o.shield?t('バリアで あんしん','Shield on'):o.tick<100?t('① スティックで うごく','① Move with the stick'):
+          <p data-found={discovery||undefined}>{discovery?t('みちを はっけん！','New path!'):signal&&o.tick>=100?t('？の わに はいろう','Fly into ?'):o.shield?t('バリアで あんしん','Shield on'):o.tick<100?t('① スティックで うごく','① Move with the stick'):
             o.tick<235?t('② おしつづけて うつ','② Hold shoot'):t('★ を とろう','Fly into stars')}</p>
           <progress max={o.total} value={o.tick} aria-label={t('けいさん まで','Until math')}/>
           <small>{t('たおした','Cleared')} × {o.down}</small>
         </div>
         <div className="sr-sky" data-x={location.x} data-y={location.y} data-tick={o.tick}>
           <StarRescueStage x={location.x} y={location.y} bank={stick.x} flight lowPower={lightMode} reducedMotion={reduced}/>
-          <OrbitLayer tick={o.tick} route={r.route} x={location.x} y={location.y} shield={o.shield>0} companion={r.kit.includes('scout')} reduced={reduced} objects={o.objects}/>
+          <OrbitLayer probe={signal&&!o.signal?r.step:undefined} tick={o.tick} route={r.route} x={location.x} y={location.y} shield={o.shield>0} companion={r.kit.includes('scout')} reduced={reduced} objects={o.objects}/>
         </div>
         {message(radio.caption||t('←↑↓→ で うごく　スペースで うつ','Arrows to steer · Space to fire'))}
         {controls}
@@ -551,9 +553,11 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
     </div>
   }
 
-  return <div ref={root} className="sr-root" data-wide={flying||busy||undefined} data-offline={offline||undefined}
+  // Hidden art is never resolved from the save, only from accepted routes.
+  const world=page==='brief'?'chart':run&&(flying||busy)?run.route:null
+  return <div data-world={world||undefined} ref={root} className="sr-root" data-wide={flying||busy||undefined} data-offline={offline||undefined}
     data-star-rescue={busy&&!paused?'shot':page} data-pace={pace}
-    style={{backgroundImage:'linear-gradient(0deg,#050d2266,#07153344),url("'+art('space')+'")'}}>
+    style={{backgroundImage:'linear-gradient(0deg,#050d2244,#07153326),url("'+art(world?'world/'+world:'space')+'")'}}>
     <div className="sr-shell">
       {gallery?<Gallery t={t} pages={run?.book.pages??[]} detail={detail} show={setDetail}
         close={()=>{if(detail)setDetail(null);else setGallery(false)}}/>:
