@@ -9,6 +9,7 @@ const reserve=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/reserv
 const meadow=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/Meadow.tsx')
 const lab=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/riverExperiment.ts')
 const canopy=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/silkTrail.ts')
+const reports=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/clubReports.ts')
 test('capture, six-member limit, reserves, study, learn, evolve, integrity guard',()=>{
  const save=game.start('ember')
  for(let i=0;i<7;i++){
@@ -1894,4 +1895,79 @@ test('Dew-silk: recover bad steps, retain old journals, follow partner identity 
  assert.equal(loaded.roster[loaded.silkTrail.index].nickname,'モモ')
  assert.equal(loaded.roster[loaded.silkTrail.index].id,'wing')
  assert.ok(canopy.moveTrail(loaded,'right'))
+})
+
+function redPenSave(){
+ const s=riverSave()
+ Object.assign(s,{x:8,y:4,region:'forest'})
+ assert.ok(game.rest(s,'night','fog'))
+ assert.ok(game.noteDiel(s,'lantern',1,0))
+ for(const [i,choice] of ['big-small-big','off','wait','right','left','left'].entries())assert.ok(game.noteEcho(s,i,choice))
+ game.travel(s,'water')
+ ;[s.x,s.y]=game.gatePoint
+ assert.ok(game.routeWater(s,'slow','fast'))
+ assert.ok(game.visitRiver(s))
+ assert.ok(game.noteRiver(s,'roots'));assert.ok(game.noteRiver(s,'nest'))
+ for(const id of game.labIds){
+  assert.ok(game.logMotion(s,id,game.longest(id)))
+  assert.ok(game.fileMotion(s,id,id==='hornet'?'stay':'glide'))
+ }
+ assert.ok(game.valid(s))
+ return s
+}
+
+test('Red pencil: four completed sources, two supported drafts each, one shared simulation page',()=>{
+ const old=redPenSave()
+ const keys=['forest','river','hornet','goldfish']
+ assert.deepEqual(reports.topics(old),keys)
+ assert.deepEqual(game.migrate(old),old)
+ for(const key of keys){
+  let matches=0
+  for(const f of ['a','b','wish'])for(const i of ['a','b','all']){
+   const s=structuredClone(old)
+   const reason=reports.judge(s,key,f,i)
+   assert.equal(reason,f==='wish'?'wish':i==='all'?'all':f===i?'fits':f+i)
+   assert.equal(reports.publish(s,key,f,i),reason==='fits')
+   if(reason==='fits'){
+    matches++
+    assert.equal(reports.published(s,key),f)
+    assert.deepEqual(game.migrate(JSON.parse(JSON.stringify(s))),s)
+    assert.ok(!reports.publish(s,key,f,i))
+    delete s.redPen
+   }
+   assert.deepEqual(s,old)
+  }
+  assert.equal(matches,2)
+ }
+ const s=structuredClone(old)
+ for(const k of keys)assert.ok(reports.publish(s,k,'a','a'))
+ assert.deepEqual(s,{...old,redPen:{forest:'signal',river:'stones',motion:'fin'}})
+ assert.ok(!reports.publish(s,'hornet','a','b'))
+ assert.equal(s.redPen.motion,'fin')
+ assert.ok(reports.publish(s,'hornet','b','b'))
+ assert.deepEqual(s,{...old,redPen:{forest:'signal',river:'stones',motion:'wingSpeed'}})
+ assert.ok(reports.publish(s,'forest','b','b'))
+ assert.ok(!reports.publish(s,'forest','wish','b'))
+ assert.equal(s.redPen.forest,'shade')
+})
+
+test('Red pencil: never reveal pending work; discard only invalid or stale pages on load',()=>{
+ const fresh=game.start('ember')
+ assert.ok(game.logMotion(fresh,'goldfish',game.longest('goldfish')))
+ assert.deepEqual(reports.topics(fresh),[])
+ for(const k of ['hornet','goldfish','river','forest','toString'])assert.ok(!reports.publish(fresh,k,'a','a'))
+ const s=redPenSave()
+ for(const bad of [null,true,'a',1,{},[],{motion:'shade'},{forest:'a'},{motion:'unknown'},{unknown:'fin'}]){
+  const record={...s,redPen:bad}
+  assert.equal(game.valid(record),false)
+  assert.deepEqual(game.migrate(record),s)
+ }
+ const incomplete={...s,river:1,echo:5}
+ assert.ok(game.valid(incomplete))
+ assert.deepEqual(reports.topics(incomplete),['hornet','goldfish'])
+ assert.deepEqual(game.migrate({...incomplete,redPen:{river:'stones',forest:'signal',motion:'swimSpeed'}}),
+  {...incomplete,redPen:{motion:'swimSpeed'}})
+ assert.deepEqual(game.migrate({...s,redPen:{forest:'shade',river:'unknown',motion:'hover'}}),
+  {...s,redPen:{forest:'shade',motion:'hover'}})
+ assert.throws(()=>game.migrate({...s,squad:[],redPen:{forest:'unknown'}}))
 })
