@@ -5,6 +5,8 @@ import DeckLab,{Affinities,effectText} from './DeckLab'
 import {Tower,TowerResult} from './Tower'
 import {MeetNagi,NagiResult,nagiTip} from './MikagamiDuel'
 import Guide from './FieldGuide'
+import {Profile,Reserve} from './ReserveCenter'
+import {editProfile,initialReserve,movePartner,type ProfileChange} from './reserve'
 import Workshop from './Workshop'
 import MotionLab from './MotionLab'
 import Yard from './Yard'
@@ -65,6 +67,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const [save,setSave]=useState<Save|null>(initial.s),current=useRef(save)
  const [page,to]=useState<Page>('title'),[selected,select]=useState<Id>('ember')
  const [chalkFrom,returnTo]=useState<'partner'|'classroom'>('classroom')
+ const [filters,changeFilters]=useState(initialReserve)
+ const restoreMember=useRef<number|null>(null)
  const [idx,index]=useState(0),[school,choose]=useState<School>('rival')
  const [area,habitat]=useState<bio.Habitat>('forest')
  const [rare,showRare]=useState<Id|null>(null)
@@ -85,6 +89,19 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   const copy=structuredClone(current.current!)
   fn(copy);persist(copy)
  }
+ function saveReserve(edit:(d:Save)=>boolean){
+  const copy=structuredClone(current.current!)
+  if(!edit(copy))return false
+  // Don't leak an unsuccessful rename or transfer into the next unrelated autosave.
+  try{bio.write(copy)}catch{return false}
+  current.current=copy;setSave(copy);error('');return true
+ }
+ function saveProfile(change:ProfileChange){
+  return saveReserve(d=>editProfile(d,idx,change))
+ }
+ function transfer(destination:'lead'|'reserve'){
+  if(!saveReserve(d=>movePartner(d,idx,destination)))error(t('編成を保存できません。変更前の編成を残しました。','Unable to save. The previous team was kept.'))
+ }
  function field(message=''){
   if(current.current?.region!=='forest'||low||page==='title')showForest(false)
   say(message);to('field')
@@ -97,6 +114,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    current.current=fresh;setSave(fresh);error('')
    try{localStorage.removeItem(albumKey)}catch{error(t('前のアルバムは端末に残っています。','The prior album remains on this device.'))}
   }else persist(fresh)
+  changeFilters(initialReserve);restoreMember.current=null
   field(t('隣のイトマユを観察して網を使おう！','Watch Silk and use the net!'))}
  function finish(b:Battle){
   update(s=>bio.settle(s,b));setBattle(b);to('result')
@@ -327,16 +345,16 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {page==='journal'&&(dragon?<Relic s={s} t={t}/>:stars?<RuneCircle s={s} t={t}/>:snow?<IceCave s={s} t={t}/>:volcano?<Thermal s={s} t={t}/>:city?<Circuit s={s} t={t}/>:mine?<Mine s={s} t={t}/>:water?<WaterSurvey s={s} t={t}/>:guide)}
  {bio.forestOpen(s)&&<p>{t('研究認定証','Certificates')} · {t('若葉','Wakaba')} ✓ · {t('水鏡','Mikagami')} {s.wins.includes('waterCaptain')?'✓':'○'} · {t('岩峰','Iwamine')} {s.wins.includes('mineCaptain')?'✓':'○'} · {t('雷明','Raimei')} {s.wins.includes('cityCaptain')?'✓':'○'} · {t('紅蓮','Guren')} {s.wins.includes('volcanoCaptain')?'✓':'○'} · {t('白銀','Shirogane')} {s.wins.includes('snowCaptain')?'✓':'○'} · {t('星詠み','Hoshiyomi')} {s.wins.includes('starsCaptain')?'✓':'○'} · {t('竜星','Ryusei')} {s.wins.includes('dragonCaptain')?'✓':'○'}</p>}
  {bio.forestOpen(s)&&travel}
- <h2>{t('パーティーと保護センター','Team & reserve')} {s.squad.length}/6</h2>
- <div className="gm-grid">{[...s.squad,...s.roster.map((_,i)=>i).filter(i=>!s.squad.includes(i))].map(i=>{
-  const p=s.roster[i]
-  return <button key={i} onClick={()=>{index(i);back(page);to('partner')}}>{s.squad.includes(i)?'★ '+(s.squad.indexOf(i)+1):'◇'} {p.variant?'✧ ':''}{bio.name(p.id)} Lv.{bio.level(p)} {bio.canEvolve(p)?t('進化可','Evolve'):''}</button>
- })}</div></>)
+ <Reserve s={s} t={t} filters={filters} change={changeFilters} restore={restoreMember}
+  choose={i=>{index(i);back(page);to('partner')}}/></>)
  if(page==='deck')return frame(<DeckLab p={partner} study={s.study} t={t} stat={stat} close={()=>to(origin==='rivals'||origin==='classroom'||origin==='cup'||origin==='school'?origin:'partner')}
   apply={list=>{update(d=>{bio.equip(d.roster[idx],d.study,list)});to(origin==='rivals'||origin==='classroom'||origin==='cup'||origin==='school'?origin:'partner')}}/>)
  if(page==='partner'||page==='evolved'){
   const id=partner.id,team=s.squad.includes(idx),first=s.squad[0]===idx
-  return box(<>{heading(page==='evolved'?t('進化成功！','Evolved!'):bio.name(id),()=>to(origin))}
+  return box(<>{heading(page==='evolved'?t('進化成功！','Evolved!'):bio.name(id),()=>{
+   if(origin==='journal'||origin==='lab')restoreMember.current=idx
+   to(origin)
+  })}
   <div className="gm-pair"><div className="gm-view"><Stage english={english} monsterId={id} workshop={id==='gremlin'} habitat={bio.labBackground(id)} yard={bio.yardMate(id)} cellar={id==='schoolwyrm'} coast={bio.isCrab(id)} variant={partner.variant} name={bio.name(id)} mode={page==='evolved'?'evolution':'partner'} action={page==='evolved'?'evolve':'idle'} lowPower={low}/></div><Info id={id} t={t}/></div>
   {partner.variant&&<strong>{'✧ '+markings(id,t)+t(' · 強さは通常と同じ',' · Same stats as normal')}</strong>}
   <p>Lv.{bio.level(partner)} · XP {partner.xp} · ♥ {partner.bond} · HP {bio.life(partner)} · {bio.nature[partner.nature]}</p>
@@ -345,14 +363,15 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    if(s.walk===idx)update(d=>{bio.chooseWalker(d,undefined)})
    else {update(d=>{bio.chooseWalker(d,idx)});field(bio.name(id)+t('と散歩中',' is following'))}
   }}>{s.walk===idx?t('散歩を終える','Stop walking'):t('いっしょに歩く','Walk together')}</button>
-  {!first&&<button onClick={()=>update(d=>{d.squad=[idx,...d.squad.filter(i=>i!==idx)].slice(0,6)})}>{team?t('先頭にする','Lead'):s.squad.length===6?t('6番目と交代し先頭へ','Replace #6 and lead'):t('パーティーに加える','Join team')}</button>}
-  {team&&s.squad.length>1&&<button onClick={()=>update(d=>{d.squad=d.squad.filter(i=>i!==idx)})}>{t('預ける','Reserve')}</button>}
+  {!first&&<button onClick={()=>transfer('lead')}>{team?t('先頭にする','Lead'):s.squad.length===6?t('6番目と交代し先頭へ','Replace #6 and lead'):t('パーティーに加える','Join team')}</button>}
+  {team&&s.squad.length>1&&<button onClick={()=>transfer('reserve')}>{t('預ける','Reserve')}</button>}
   <button onClick={()=>update(d=>d.roster[idx].bond++)}>{t('なでる','Pet')}</button>
   {id==='crab'&&<button className="gm-cta" onClick={()=>to('shore')}>{t('干潟で進化','Evolve on the flats')}</button>}
   {id==='golem'&&<button onClick={()=>chalkStory('partner')}>{t('進化をもう一度','Replay evolution')}</button>}
   {bio.nextForm(id)&&<button className="gm-cta" disabled={!bio.canEvolve(partner)} onClick={()=>{if(id==='chalk')return chalkStory('partner');update(d=>bio.evolve(d.roster[idx],d));to('evolved')}}>{t('進化 · Lv.3 ＆ ♥2','Evolve · Lv.3 & ♥2')}</button>}</div>
   <div className="gm-actions"><button className="gm-cta" onClick={()=>to('deck')}>{t('デッキ編集','Edit deck')}</button>
   <Affinities t={t} attacker={id}/></div>
+  <Profile key={idx} p={partner} index={idx} t={t} apply={saveProfile}/>
   {(id==='fang'||id==='wyrm')&&<p>{t('魔力を使えるのは進化後。魔力蓄積と竜の咆哮で２までためると、対戦中に一度だけ共鳴覚醒。流星の翼が古竜の究極ブレスに変わり、使うまで手札に残るよ。','After evolution, two mana from Charge or Roar awaken the dragon once per battle. Wings becomes Ancient Breath and stays in hand until used.')}</p>}
   {(id==='wisp'||id==='bloom'||id==='veil'||id==='eclipse')&&<p>{t('✦ 精霊は手札の攻撃を先頭へ。なければ山札から攻撃技を１枚探すよ。次の攻撃は威力＋５。◇ 幻影は一度だけ６まで防ぐ。どちらも重ならないよ。','A spirit moves an attack to the front, searching the draw pile if needed. Next attack: +5 power. A mirage absorbs up to 6 once. Neither stacks.')}</p>}
   {bio.species[id][1]==='氷'&&<p>{t('凍結させた相手は次の攻撃の威力が３下がるよ。味方の凍結は最初の攻撃だけ⚡＋１。効果は１ターン。','Frost weakens an opponent’s attack by 3. Your first attack costs one more. Frost expires after one turn.')}</p>}

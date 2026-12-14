@@ -62,7 +62,14 @@ export const ids=Object.keys(species) as Id[]
 export const starters:Id[]=['ember','leaf','aqua']
 export const name=(id:Id)=>species[id][0]
 export const nextForm=(id:Id)=>species[id][4]
-export type Friend={id:Id;variant?:true; xp:number; bond:number; pick:number; nature:number; slots?:Slots}
+export const nicknameLimit=12
+/** Normalize display text, never turn it into a key. Count code points, not UTF-16 units. */
+export function normalizeNickname(value:string) {
+ const clean=value.replace(/\s+/gu,' ').replace(/[\p{Cc}\p{Cf}\p{Cs}]/gu,'').trim().replace(/ +/g,' ').normalize('NFC')
+ return Array.from(clean).slice(0,nicknameLimit).join('').trim()
+}
+
+export type Friend={id:Id;variant?:true;nickname?:string;favorite?:true; xp:number; bond:number; pick:number; nature:number; slots?:Slots}
 export const friend=(id:Id):Friend=>({id,xp:0,bond:0,pick:0,nature:Math.floor(Math.random()*3)})
 export const level=(p:Friend)=>Math.min(20,1+Math.floor(p.xp/10))
 export const life=(p:Friend)=>species[p.id][5]+2*(level(p)-1)+(p.nature===2?3:0)
@@ -170,7 +177,10 @@ export function valid(s:Save):boolean{
  const n=(x:number,limit=1e8)=>Number.isSafeInteger(x)&&x>=0&&x<=limit
  const subset=<T,>(list:T[],pool:readonly T[])=>Array.isArray(list)&&new Set(list).size===list.length&&list.every(item=>pool.includes(item))
  return s?.version===3&&n(s.x,14)&&n(s.y,9)&&[s.net,s.coins,s.potions,s.study].every(x=>n(x))&&s.net>=1&&s.net<=3&&
- Array.isArray(s.roster)&&s.roster.every(p=>p&&ids.includes(p.id)&&n(p.xp)&&n(p.bond)&&n(p.nature,2)&&n(p.pick,Math.min(4,moves(p).length-1))&&(p.slots===undefined||validSlots(p,s.study,p.slots)))&&
+ Array.isArray(s.roster)&&s.roster.every(p=>p&&ids.includes(p.id)&&
+ (p.favorite===undefined||p.favorite===true)&&
+ (p.nickname===undefined||typeof p.nickname==="string"&&p.nickname.length>0&&normalizeNickname(p.nickname)===p.nickname)&&
+ n(p.xp)&&n(p.bond)&&n(p.nature,2)&&n(p.pick,Math.min(4,moves(p).length-1))&&(p.slots===undefined||validSlots(p,s.study,p.slots)))&&
  Array.isArray(s.squad)&&s.squad.length>0&&s.squad.length<=6&&new Set(s.squad).size===s.squad.length&&s.squad.every(i=>n(i,s.roster.length-1))&&
  subset(s.seen,ids)&&subset(s.caught,s.seen)&&s.roster.every(p=>s.caught.includes(p.id))&&
  subset(s.wins,['member','captain','rival','waterMember','waterCaptain','mineMember','mineCaptain','cityMember','cityCaptain','volcanoMember','volcanoCaptain','snowMember','snowCaptain','starsMember','starsCaptain','dragonMember','dragonCaptain'])&&typeof s.herbs==='boolean'&&

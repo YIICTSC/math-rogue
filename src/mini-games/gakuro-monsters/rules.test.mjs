@@ -5,6 +5,7 @@ const server=await createServer({configFile:false,server:{middlewareMode:true,wa
 after(()=>server.close())
 const game=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/biology.ts')
 const guide=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/guide.ts')
+const reserve=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/reserve.ts')
 const meadow=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/Meadow.tsx')
 test('capture, six-member limit, reserves, study, learn, evolve, integrity guard',()=>{
  const save=game.start('ember')
@@ -1553,5 +1554,84 @@ test('Fog signals: evidence and three forks, one note, no changes to normal obse
   actions.forEach((choice,i)=>assert.equal(game.noteEcho(s,i,choice),false))
   assert.deepEqual(s,{...originals,seen:[...originals.seen,'glint'],echo:6})
   assert.equal(game.dielBoost(s),0)
+ }
+})
+
+test('reserve: stable individual number survives filters, team moves, evolution and save',()=>{
+ const s=game.start('ember')
+ for(let i=0;i<7;i++){
+  const b=game.encounter(s,'silk')
+  b.foe.hp=1;game.castNet(s,b,0);game.settle(s,b)
+ }
+ const old=structuredClone(s)
+ assert.deepEqual(game.migrate(structuredClone(old)),old)
+ const p=s.roster[7]
+ p.xp=80;p.bond=2
+ game.equip(p,s.study,[0,1,3])
+ game.chooseWalker(s,7)
+ const untouched=structuredClone(s.roster[1])
+ assert.equal(reserve.editProfile(s,7,{nickname:'  なつ　 の  風  '}),true)
+ assert.equal(reserve.editProfile(s,7,{favorite:true}),true)
+ assert.deepEqual(s.roster[1],untouched)
+ assert.equal(p.nickname,'なつ の 風')
+ assert.equal(p.favorite,true)
+ const shown=patch=>reserve.reserveView(s,{...reserve.initialReserve,...patch}).indices
+ const before=JSON.stringify(s)
+ assert.deepEqual(shown({favorites:true,root:'silk',element:game.species.silk[1]}),[7])
+ assert.deepEqual(shown({favorites:true,root:'ember'}),[])
+ assert.deepEqual(shown({order:'highest'}),[7,0,1,2,3,4,5,6])
+ assert.deepEqual(shown({order:'lowest'}),[1,2,3,4,5,6,0,7])
+ assert.equal(JSON.stringify(s),before)
+ assert.ok(reserve.movePartner(s,7,'lead'))
+ assert.deepEqual(s.squad,[7,0,1,2,3,4])
+ assert.deepEqual(shown({}),[7,0,1,2,3,4,5,6])
+ assert.deepEqual(shown({order:'registered'}),[0,1,2,3,4,5,6,7])
+ assert.ok(reserve.movePartner(s,7,'reserve'))
+ assert.ok(reserve.movePartner(s,7,'lead'))
+ assert.equal(s.roster[s.squad[0]],p)
+ assert.deepEqual(game.slots(p),[0,1,3])
+ assert.equal(s.walk,7)
+ game.evolve(p,s)
+ assert.equal(p.id,'wing')
+ assert.deepEqual(shown({favorites:true,root:'silk'}),[7])
+ assert.deepEqual(s.roster[1],untouched)
+ const restored=game.migrate(JSON.parse(JSON.stringify(s)))
+ assert.equal(restored.roster[7].nickname,'なつ の 風')
+ assert.equal(restored.roster[7].favorite,true)
+ assert.equal(restored.walk,7)
+ assert.deepEqual(restored,s)
+})
+test('reserve: safe normalized nicknames, optional fields, no removal or invalid selection',()=>{
+ const s=game.start('leaf')
+ const before=structuredClone(s)
+ const p=s.roster[0]
+ assert.equal(reserve.movePartner(s,0,'reserve'),false)
+ for(const i of [-1,0.2,1,NaN,Infinity]){
+  assert.equal(reserve.movePartner(s,i,'lead'),false)
+  assert.equal(reserve.editProfile(s,i,{favorite:true}),false)
+ }
+ assert.deepEqual(s,before)
+ assert.equal(game.normalizeNickname('　か\u3099\t くろ\u202e\u200b　'),'が くろ')
+ for(const raw of ['か\u200b\u3099','コ\u202e\u3099','か\u0001\u3099']){
+  reserve.editProfile(s,0,{nickname:raw})
+  assert.equal(game.normalizeNickname(p.nickname),p.nickname)
+  assert.equal(game.valid(s),true)
+ }
+ assert.equal(game.normalizeNickname('🐛'.repeat(13)),'🐛'.repeat(12))
+ reserve.editProfile(s,0,{nickname:'<b>あ</b>'})
+ assert.equal(p.nickname,'<b>あ</b>')
+ reserve.editProfile(s,0,{favorite:true})
+ reserve.editProfile(s,0,{nickname:' \n　'})
+ reserve.editProfile(s,0,{favorite:false})
+ assert.deepEqual(s,before)
+ for(const bad of [{nickname:' '},{nickname:10},{nickname:'x'.repeat(13)},{nickname:'\u202e'},{favorite:'true'},{favorite:1}]){
+  assert.throws(()=>game.migrate({...s,roster:[{...p,...bad}]}))
+ }
+ // Branch evolutions have one biological family, not three distinct move sets.
+ for(const id of ['crab','pincer','bulwark']){
+  const figure={...s,roster:[game.friend(id)],seen:[id]}
+  const result=reserve.reserveView(figure,{...reserve.initialReserve,root:'crab'})
+  assert.deepEqual(result.indices,[0])
+  assert.equal(result.families[0].label,game.name(id))
  }
 })
