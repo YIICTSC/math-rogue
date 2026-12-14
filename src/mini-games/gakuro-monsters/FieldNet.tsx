@@ -4,12 +4,12 @@ import type {Save,NetKind,NetId,Battle} from './biology'
 import FieldNetStage from './FieldNetStage'
 
 type Tr=(ja:string,en:string)=>string
-type Props={s:Save;id:NetId;t:Tr;low:boolean;close:()=>void;accept:(result:Battle)=>boolean;result:()=>void}
+type Props={s:Save;id:NetId;t:Tr;low:boolean;close:()=>void;accept:(result:Battle)=>boolean;reveal:()=>void;result:()=>void}
 const nets=['basic','bug','water'] as const
 
 // The animal only changes position on a deliberate step or wait. A swing is
 // resolved once, before animation. The clock below reveals, never awards.
-export default function FieldNet({s,id,t,low,close,accept,result}:Props){
+export default function FieldNet({s,id,t,low,close,accept,reveal,result}:Props){
  const [steps,move]=useState(0),[tick,watch]=useState(0),[aim,point]=useState(0)
  const [net,equip]=useState<NetKind>('basic')
  const [shot,resolve]=useState<'catch'|'dodge'|null>(null),[playing,play]=useState(false)
@@ -28,6 +28,9 @@ export default function FieldNet({s,id,t,low,close,accept,result}:Props){
  const cue=frame.matched?t('◎ 今なら網が届くよ。','◎ In reach!'):frame.range>frame.reach?
   t('遠いね。静かに近づこう。','Too far. Step closer.'):frame.range<frame.reach?
   t('近すぎるよ。一歩下がろう。','Too close. Step back.'):t('距離はぴったり。高さを合わせよう。','In range. Match the height.')
+ React.useLayoutEffect(()=>{
+  if(phase==='catch')reveal()
+ },[phase,reveal])
  useEffect(()=>{
   if(!playing)return
   const timer=window.setTimeout(()=>play(false),700)

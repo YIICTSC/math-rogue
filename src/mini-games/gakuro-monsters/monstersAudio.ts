@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { audioService } from '../../services/audioService'
-import type { Battle, DielTime, Region } from './biology'
+import type { Battle, DielTime, Region, Save } from './biology'
 
 type Screen = {
   page: string
@@ -32,8 +32,21 @@ export function monstersTrack({ page, region, time, study, battle }: Screen) {
 
 type Track = ReturnType<typeof monstersTrack>
 const options = { theme: 'high-school' } as const
-const sounds = { captured: 'reveal', correct: 'correct', incorrect: 'incorrect' } as const
+const sounds = { captured: 'reveal', netCaught: 'reveal', correct: 'correct', incorrect: 'incorrect' } as const
 type Cue = keyof typeof sounds
+
+// A transient receipt, never rebuilt from a save or from seeing the result page.
+// Count the whole roster: the seventh friend goes to the reserve, not the squad.
+export function captureReceipt(before: Save, after: Save, battle: Battle, saved: boolean) {
+  if (!saved || battle.outcome !== 'caught' || after.roster.length !== before.roster.length + 1 ||
+      after.roster.at(-1)?.id !== battle.id) return null
+  let claimed = false
+  return (shown: Battle | null, snapshot: Save | null, page: 'net' | 'result') => {
+    if (claimed || shown !== battle || snapshot !== after || page !== (battle.sweep ? 'net' : 'result')) return
+    claimed = true
+    return page === 'net' ? 'netCaught' as const : 'captured' as const
+  }
+}
 
 // One service scope even if React overlaps two instances. Multiple scopes could
 // snapshot one another and restore a game track instead of the original host.
@@ -85,12 +98,14 @@ export function openMonstersAudio(track: Track) {
     },
     cue(cue: Cue) {
       if (!visible()) return
-      if (cue === 'captured' ? current !== 'reward' : current !== 'math') return
+      const inScene = cue === 'netCaught' ? current === 'map' || current === 'rest'
+        : cue === 'captured' ? current === 'reward' : current === 'math'
+      if (!inScene) return
       silenceCue()
       const channel = audioService.getRhythmAudioState()
       if (!channel.active || !channel.sfxVolume) return
       activeCue = cue
-      audioService.playQuizShowSound(sounds[cue], cue === 'captured' ? 'auto' : 'mp3')
+      audioService.playQuizShowSound(sounds[cue], 'mp3')
     },
     close() {
       if (visible()) silenceCue()

@@ -12,7 +12,7 @@ const server = await createServer({
   define: { 'import.meta.env.VITE_WEB_PERFORMANCE_MODE': '"false"', 'import.meta.env.VITE_APP_PLATFORM': '"web"' },
 })
 const { audioService: audio } = await server.ssrLoadModule('/src/services/audioService.ts')
-const { monstersTrack: track, openMonstersAudio: open } =
+const { monstersTrack: track, openMonstersAudio: open, captureReceipt } =
   await server.ssrLoadModule('/src/mini-games/gakuro-monsters/monstersAudio.ts')
 
 const running = new Set()
@@ -168,7 +168,7 @@ test('study round trip restores previous game and host tracks; channels are not 
   audio.stopBGM() // the test host, not the game, owns the restored track
 })
 
-test('only Monsters study opts in to bundled MP3 on both cold playback paths', async () => {
+test('Monsters study opts in to bundled MP3 on both cold playback paths', async () => {
   audio.setBgmMode('STUDY')
   const origOpus = audio.supportsWebOpusAudio
   const html = audio.playHtmlSfx
@@ -207,6 +207,88 @@ test('only Monsters study opts in to bundled MP3 on both cold playback paths', a
     visit.close()
     audio.supportsWebOpusAudio = origOpus
     audio.getSfxPlaybackPaths = origPaths
+    audio.playHtmlSfx = html
+  }
+})
+
+test('a saved catch can be announced once at its own reveal, including a full squad', async () => {
+  const bio = await server.ssrLoadModule('/src/mini-games/gakuro-monsters/biology.ts')
+  const before = bio.start('ember')
+  bio.record(before, 'silk')
+  for (let i = 0; i < 6; i++) {
+    const battle = i === 2 ? bio.swingNet(before, 'silk', 1, 1, 0, 'basic', 0) : bio.encounter(before, 'silk')
+    if (!i) battle.outcome = 'caught' // quick net
+    else if (!battle.sweep) bio.castNet(before, battle, 0)
+    const after = structuredClone(before)
+    bio.settle(after, battle)
+    const where = battle.sweep ? 'net' : 'result'
+    const receipt = captureReceipt(before, after, battle, true)
+    assert.ok(receipt)
+    assert.equal(receipt(structuredClone(battle), after, where), undefined)
+    assert.equal(receipt(battle, structuredClone(after), where), undefined)
+    assert.equal(receipt(battle, after, battle.sweep ? 'result' : 'net'), undefined)
+    assert.equal(receipt(battle, after, where), battle.sweep ? 'netCaught' : 'captured')
+    assert.equal(receipt(battle, after, where), undefined)
+    assert.equal(receipt(battle, after, 'result'), undefined)
+    assert.equal(captureReceipt(before, after, battle, false), null)
+    assert.equal(captureReceipt(before, before, battle, true), null)
+    assert.equal(captureReceipt(before, after, { ...battle, id: 'leaf' }, true), null)
+    for (const outcome of [undefined, 'escape', 'defeat', 'victory']) {
+      assert.equal(captureReceipt(before, after, { ...battle, outcome }, true), null)
+    }
+    Object.assign(before, after)
+  }
+  assert.equal(before.squad.length, 6)
+  assert.equal(before.roster.length, 7)
+  assert.equal(before.squad.includes(6), false)
+})
+
+test('capture uses the same MP3 channel; superseding a reveal cancels delayed playback', async () => {
+  audio.setBgmMode('STUDY')
+  const origOpus = audio.supportsWebOpusAudio
+  const html = audio.playHtmlSfx
+  const sources = []
+  let resolve
+  audio.supportsWebOpusAudio = () => true
+  audio.playHtmlSfx = (_, paths) => new Promise(done => {
+    sources.push(paths)
+    resolve = done
+  })
+  try {
+    for (const scene of ['map', 'rest', 'reward']) {
+      delete audio.sfxBuffers['quiz-show/reveal']
+      const visit = open(scene)
+      const aimed = scene !== 'reward'
+      const cue = aimed ? 'netCaught' : 'captured'
+      const n = sources.length
+      visit.cue(aimed ? 'captured' : 'netCaught')
+      audio.isMuted = true
+      visit.cue(cue)
+      audio.isMuted = false
+      assert.equal(sources.length, n)
+      visit.cue(cue)
+      await tick()
+      assert.equal(sources.length, n + 1)
+      assert.equal(sources[n].length, 1)
+      assert.ok(sources[n][0].endsWith('/sfx/quiz-show/reveal.mp3'))
+      assert.equal(requests.at(-1), sources[n][0])
+      if (scene === 'map') visit.update('reward')
+      else visit.close()
+      resolve(false)
+      await tick()
+      assert.equal(running.size, 0)
+      visit.close()
+      visit.cue(cue)
+      const fresh = open(scene)
+      assert.equal(running.size, 0)
+      fresh.cue(cue)
+      assert.equal(running.size, 1)
+      fresh.close()
+      idle()
+    }
+  } finally {
+    audio.isMuted = false
+    audio.supportsWebOpusAudio = origOpus
     audio.playHtmlSfx = html
   }
 })

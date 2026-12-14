@@ -17,7 +17,7 @@ import {albumKey} from './album'
 import Shore,{ShoreResult} from './Shore'
 import Sanctuary,{markings} from './Sanctuary'
 import StudyPanel from './StudyPanel'
-import {useMonstersAudio} from './monstersAudio'
+import {captureReceipt,useMonstersAudio} from './monstersAudio'
 import LostLights,{GroveOpening,GroveResult} from './LostLights'
 import {RivalBook,RivalIntro,RivalResult,rivalComment} from './Rivals'
 import EchoTrail,{EchoNote} from './EchoTrail'
@@ -82,9 +82,24 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const [toast,say]=useState(''),[issue,error]=useState(initial.error?t('記録を読めません。上書きはしません。','Save unreadable. Overwriting disabled.'):'')
  const [origin,back]=useState<Page>('title')
  const feedback=useMonstersAudio({page,region:save?.region,time:save?.diel?.time,study,battle})
+ const capture=useRef<ReturnType<typeof captureReceipt>>(null)
+ const revealNet=React.useCallback(()=>{
+  const cue=capture.current?.(battle,save,'net')
+  if(cue)feedback(cue)
+ },[battle,save,feedback])
+ React.useLayoutEffect(()=>{
+  // Aimed swings reveal automatically in FieldNet, before its optional Next.
+  if(page==='net'&&!study)return
+  const receipt=capture.current
+  capture.current=null
+  if(page==='result'&&!study){
+   const cue=receipt?.(battle,save,'result')
+   if(cue)feedback(cue)
+  }
+ },[page,battle,save,study,feedback])
  function persist(s:Save){
   current.current=s;setSave(s)
-  try{bio.write(s);error('')}catch{error(t('保存できません。この画面を閉じる前に空き容量をご確認ください。','Save failed. Please check available storage.'))}
+  try{bio.write(s);error('');return true}catch{error(t('保存できません。この画面を閉じる前に空き容量をご確認ください。','Save failed. Please check available storage.'));return false}
  }
  function update(fn:(s:Save)=>void){
   const copy=structuredClone(current.current!)
@@ -117,8 +132,15 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   }else persist(fresh)
   changeFilters(initialReserve);restoreMember.current=null
   field(t('隣のイトマユを観察して網を使おう！','Watch Silk and use the net!'))}
- function finish(b:Battle){
-  update(s=>bio.settle(s,b));setBattle(b);to('result')
+ function finish(b:Battle,aimed=false){
+  const live=current.current!,copy=structuredClone(live)
+  bio.settle(copy,b)
+  if(aimed&&copy.roster.length!==live.roster.length+1)return false
+  const saved=persist(copy)
+  capture.current=captureReceipt(live,copy,b,saved)
+  setBattle(b)
+  if(!aimed)to('result')
+  return true
  }
  function launch(id:Id,school?:School){
   update(s=>bio.record(s,id));setBattle(bio.encounter(current.current!,id,school));to('battle')
@@ -303,12 +325,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   }}>{t('川底の小さな建築家 · 任意調査','Little river architects · Optional')}{s.river===2?' ✓':''}</button>}
   <WaterSurvey s={s} t={t} submit={(a,b)=>update(d=>{bio.routeWater(d,a,b)})}/></>)
  if(page==='net'&&bio.netTarget(wildId))return frame(<FieldNet s={s} t={t} low={low} id={wildId} close={()=>to('observe')}
-  accept={result=>{
-   const live=current.current!,copy=structuredClone(live)
-   bio.settle(copy,result)
-   if(copy.roster.length!==live.roster.length+1)return false
-   persist(copy);setBattle(result);return true
-  }} result={()=>to('result')}/>)
+  accept={result=>finish(result,true)} reveal={revealNet} result={()=>to('result')}/>)
  if(page==='observe')return frame(<Observer s={s} onAim={bio.netTarget(wildId)?()=>to('net'):undefined} t={t} id={wildId} low={low} onClose={()=>field()} onAction={net=>visit(wildId,net)} onWatch={ok=>update(d=>bio.observe(d,wildId,ok))}/>)
  const studyButton=<button onClick={()=>setStudy(true)}>{t('学習','Study')}</button>
  const allow3d=forest&&!low
