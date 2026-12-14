@@ -359,7 +359,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <p>{t('選択中の技','Chosen techniques')} · {bio.slots(partner).map(n=>bio.catalog(partner)[n].name).join(' / ')}</p>
   <small>{t('なつき度♥2できずな突き、学習で1問正解するとひらめきを習得。','Bond ♥2 unlocks Bond Strike. Answer a question to learn Insight.')}</small></>)
  }
- if(page==='dex')return box(<Guide s={s} t={t} selected={selected} choose={id=>{select(id);showRare(null)}} exit={()=>to(origin)} stat={stat}>
+ if(page==='dex')return box(<Guide s={s} lowPower={low} t={t} selected={selected} choose={id=>{select(id);showRare(null)}} exit={()=>to(origin)} stat={stat}>
  <div className="gm-view"><Stage english={english} variant={rare===selected&&bio.hasVariant(s,selected)} monsterId={selected} workshop={selected==='gremlin'} habitat={bio.labBackground(selected)} yard={bio.yardMate(selected)} cellar={selected==='schoolwyrm'} name={bio.name(selected)} mode="dex" lowPower={low}/></div><Info id={selected} t={t} dex={s}/>
  <EchoNote id={selected} s={s} t={t}/>
  {bio.dielTarget(selected)&&<DielEntry id={selected} s={s} t={t}/>}

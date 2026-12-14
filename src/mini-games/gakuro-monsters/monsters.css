@@ -957,3 +957,7 @@
 .gm-echo-box>[data-stage]{background:linear-gradient(#04143442,#0420442e)!important}
 .gm-echo-box>[data-stage]>svg{display:none!important}
 .gm-echo-box>[data-stage] canvas,.gm-echo-box>[data-stage]>div>svg{filter:drop-shadow(0 0 6px #d9ff9690)}
+
+.gm-game .gm-guide-tools [data-height-study-open]{grid-column:1/-1;background:#d5f4dc;color:#124238;border-color:#f2fff0}
+.gm-game .gm-page:has(.gm-height-host){padding:6px}
+.gm-height-host{min-width:0}
