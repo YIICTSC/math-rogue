@@ -3,6 +3,7 @@ import type { LanguageMode } from '../../types';
 import { ARDUBOY_CATALOG, ARDUBOY_CART_BUILDER_URL, type ArduboyCatalogGame } from './arduboyCatalog';
 import ArduboyCatalogBrowser from './ArduboyCatalogBrowser';
 import { buildCatalogCart, getCatalogFiles, localArduboyFiles, type PlayerFile } from './arduboyFiles';
+import {isPocketSave,readPocketSaves,writePocketSave} from './pocketSaves';
 import playerShell from './ardensFrame.html?raw';
 import './arduboySimulator.css';
 import './arduboyDevice.css';
@@ -21,6 +22,7 @@ export default function ArduboySimulator({languageMode,onBack,standalone=false,o
  const [catalogOpen,setCatalogOpen]=useState(false);
  const [toolsOpen,setToolsOpen]=useState(false);
  const [selected,setSelected]=useState<ArduboyCatalogGame>(()=>ARDUBOY_CATALOG[0]);
+ const [saveUnavailable,setSaveUnavailable]=useState(false);
  const [job,setJob]=useState<PlayerJob|null>(null);
  const [state,setState]=useState<'idle'|'fetching'|'starting'|'playing'|'error'>('idle');
  const [busy,setBusy]=useState(false);
@@ -105,9 +107,12 @@ export default function ArduboySimulator({languageMode,onBack,standalone=false,o
   channel.current?.close();
   const local=new MessageChannel(), jobId=job.id;
   channel.current=local.port1;
+  let hydrated=false;
   local.port1.onmessage=({data})=>{
    if(!data||jobId!==nextJob.current)return;
-   if(data.type==='ready'&&job.files.every(file=>file.bytes.byteLength>0)){
+   if(data.type==='pocket-save'&&hydrated&&isPocketSave(data.save)){
+    void writePocketSave(data.save).catch(()=>{if(jobId===nextJob.current)setSaveUnavailable(true);});
+   }else if(data.type==='ready'&&job.files.every(file=>file.bytes.byteLength>0)){
     local.port1.postMessage({type:'load',files:job.files,language:en?'en':'ja'},job.files.map(file=>file.bytes));
    }else if(data.type==='playing'){
     setState('playing');frame.current?.focus({preventScroll:true});
@@ -117,6 +122,16 @@ export default function ArduboySimulator({languageMode,onBack,standalone=false,o
   };
   // The sandbox has an opaque origin; only the precise iframe window receives a newly scoped MessagePort.
   frame.current.contentWindow.postMessage('learning-rogue-ardens-v1','*',[local.port2]);
+  setSaveUnavailable(false);
+  void readPocketSaves().then(saves=>{
+   if(jobId!==nextJob.current||channel.current!==local.port1)return;
+   hydrated=true;
+   local.port1.postMessage({type:'pocket-bootstrap',saves},saves.map(save=>save.bytes));
+  },()=>{
+   if(jobId!==nextJob.current||channel.current!==local.port1)return;
+   setSaveUnavailable(true);
+   local.port1.postMessage({type:'pocket-bootstrap',saves:[]});
+  });
  }
  async function runGame(game:ArduboyCatalogGame){
   if(busy)return;
@@ -234,6 +249,7 @@ export default function ArduboySimulator({languageMode,onBack,standalone=false,o
      </div><div className="arduboy-ab">{control('KeyB','B','')}{control('KeyA','A','')}</div></div>
     </div>
     </div>
+    {saveUnavailable&&<p className="arduboy-save-status" role="status">{t('このブラウザではセーブを保存できません。','This browser could not save game progress.')}</p>}
     <p className="arduboy-hint" role="status">{error||(state==='playing'?(job?.isCart?t('カート画面では、→でカテゴリ、↓で作品を選び、Aで始めます。','In the cart menu, press → for a category, ↓ for a game, then A to play.'):(job?.title??'')):state==='starting'||state==='fetching'?t('読み込み中…','Loading…'):
      t('フラッシュカート .bin、.arduboy、または .hex ＋ FX用 .bin を開けます。','Open a flashcart .bin, .arduboy, or .hex with FX .bin files.'))}</p>
     <div className="arduboy-footer"><span>{nativeTouch?t('十字キーとA/Bで操作','Use the D-pad and A/B to play'):t('方向キー ＋ A/Z・B/X','Arrows + A/Z and B/X')} · <a href="https://github.com/tiberiusbrown/Ardens" target="_blank" rel="noreferrer noopener">Ardens (MIT)</a></span>
