@@ -1453,11 +1453,11 @@ test('In-game weather: 36 skies, proximity, evidence, repetition and optional ne
  }
 })
 
-test('Guide: 60 stable numbers, nine wild routes, secret entries do not leak names or matches',()=>{
+test('Guide: 62 stable numbers, nine wild routes, secret entries do not leak names or matches',()=>{
  const s=game.start('leaf'),before=structuredClone(s)
- assert.equal(game.ids.length,60)
+ assert.equal(game.ids.length,62)
  assert.deepEqual(guide.guideRows(s).map(row=>row.number),game.ids.map((_,i)=>i+1))
- assert.equal(guide.guideRows(s,'','hidden').length,59)
+ assert.equal(guide.guideRows(s,'','hidden').length,61)
  assert.equal(guide.guideRows(s,'＃２')[0].name,game.name('leaf'))
  assert.equal(guide.guideRows(s,'このはね')[0].id,'leaf')
  assert.equal(guide.guideRows(s,game.name('grove')).length,0)
@@ -1473,7 +1473,8 @@ test('Guide: 60 stable numbers, nine wild routes, secret entries do not leak nam
  for(const id of game.ids){
   const info=guide.family(id)
   assert.ok(info.forms.includes(id))
-  if(game.sensorForm(id)){assert.equal(info.zone,'city');assert.equal(info.wild,undefined)}
+  if(game.haulerForm(id)){assert.equal(info.zone,'snow');assert.equal(info.wild,undefined)}
+  else if(game.sensorForm(id)){assert.equal(info.zone,'city');assert.equal(info.wild,undefined)}
   else if(game.riverForm(id)){assert.equal(info.zone,'water');assert.equal(info.wild,undefined)}
   else assert.equal(info.zone==='event',!info.wild)
   if(info.wild)assert.ok(meadow.regionPoints({...s,region:info.zone}).includes(info.wild))
@@ -1983,7 +1984,7 @@ function senseSave(){
 }
 
 test('Two senses: optional controls do not change the 20 field marks, circuit, certificates or thresholds',()=>{
- assert.deepEqual(game.ids.slice(56),['twinfin','layerbee','pendhorn','tiltguard'])
+ assert.deepEqual(game.ids.slice(56,60),['twinfin','layerbee','pendhorn','tiltguard'])
  assert.equal(game.wildlife.length,20)
  assert.deepEqual(game.circuitPoint,[7,5])
  const s=senseSave()
@@ -1993,7 +1994,7 @@ test('Two senses: optional controls do not change the 20 field marks, circuit, c
  assert.equal(game.noteSensors(s,0),false)
  const base=structuredClone(s)
  assert.deepEqual(game.migrate(base),base)
- for(const id of game.ids.slice(56)){
+ for(const id of game.ids.slice(56,60)){
   assert.equal(guide.guideFile(s,id),undefined)
   assert.equal(guide.guideRows(s,game.name(id)).length,0)
  }
@@ -2055,7 +2056,7 @@ test('Two senses: net and evolve before any experiment, preserve slots on return
  assert.deepEqual(game.migrate(structuredClone(s)),s)
 })
 test('Two senses: charge and guard read before the card; pulse never blocks retaliation or doubles damage',()=>{
- for(const id of game.ids.slice(56))for(const charge of [0,1,3])for(const guard of [0,2,10])for(const n of [0,1,2,3,4,5]){
+ for(const id of game.ids.slice(56,60))for(const charge of [0,1,3])for(const guard of [0,2,10])for(const n of [0,1,2,3,4,5]){
   if(n===5&&game.nextForm(id))continue
   const s=game.start(id),p=s.roster[0]
   p.xp=10;p.nature=2
@@ -2096,5 +2097,133 @@ test('Two senses: enemy uses the same rules after guard resets, including pulse 
   game.endTurn(s,b)
   assert.deepEqual(b.actualDeltas.signal,expected)
   assert.equal(b.foe.charge,0);assert.equal(hp-game.ally(b).hp,hit.loss)
+ }
+})
+
+function snowDeskSave(){
+ const s=game.start('leaf')
+ for(const id of ['leaf','silk','glint','spore','ripple','reed','mole','geode','spark','coil','spring','cinder','fluff','floe'])game.observe(s,id,true)
+ Object.assign(s,{dew:true,gates:true,cave:true,circuit:true,thermal:true,region:'snow',x:7,y:3,
+  wins:['member','captain','waterMember','waterCaptain','mineMember','mineCaptain','cityMember','cityCaptain','volcanoMember','volcanoCaptain']})
+ assert.ok(game.valid(s))
+ return s
+}
+
+test('Snow delivery: one cave, two extra forms, three measured footprints and a separate equal-share record',()=>{
+ assert.deepEqual(game.ids.slice(60),['sledbug','fanfoot'])
+ assert.equal(game.wildlife.length,20)
+ assert.deepEqual(game.icePoint,[7,3])
+ const s=snowDeskSave()
+ assert.equal(game.visitSnowDesk(s),false)
+ assert.ok(game.finishSlide(s,[...'UURFRULUR']))
+ const base=structuredClone(s)
+ assert.deepEqual(game.migrate(structuredClone(s)),base)
+ assert.equal(game.comparePads(s,[2,3,6]),false)
+ assert.equal(guide.guideRows(s,'セオイムシ').length,0)
+ assert.equal(guide.guideFile(s,'fanfoot'),undefined)
+ for(const patch of [{region:'volcano'},{ice:undefined},{x:5}]){
+  const away={...structuredClone(s),...patch},before=structuredClone(away)
+  assert.equal(game.visitSnowDesk(away),false)
+  const b=game.encounter(away,'sledbug')
+  assert.equal(game.captureRate(away,b),0)
+  game.castNet(away,b,0);assert.equal(b.outcome,null)
+  b.outcome='caught';game.settle(away,b);assert.deepEqual(away,before)
+ }
+ assert.ok(game.visitSnowDesk(s))
+ const seen={...base,seen:[...base.seen,'sledbug']}
+ assert.ok(game.canDuel(s,'snowMember'))
+ assert.equal(game.matchLoad(s,8,4),false)
+ for(const invalid of [null,[],[2,3],[2,3,3],[2,3,'6'],[2,3,6,6],new Array(3)])assert.equal(game.comparePads(s,invalid),false)
+ assert.deepEqual(s,seen)
+ for(const [w,p,per,pose] of [[6,2,3,0],[6,3,2,1],[6,6,1,2],[8,2,4,0],[8,4,2,3],[3,3,1,1]]){
+  assert.deepEqual(game.averageLoad(w,p),{weight:w,pads:p,per,pose})
+ }
+ for(const [w,p] of [[2,1],[0,0],[9,4],['8',4],[8,'4'],[6,4],[8,0]])assert.equal(game.averageLoad(w,p),undefined)
+ assert.ok(game.comparePads(s,[6,2,3]))
+ assert.equal(game.comparePads(s,[2,3,6]),false)
+ for(const [w,p] of [[8,2],[3,3],[6,3],[4,2],[8,'4']])assert.equal(game.matchLoad(s,w,p),false)
+ assert.deepEqual(game.migrate(structuredClone(s)),{...seen,snowLoad:1})
+ assert.equal(guide.guideFile(s,'sledbug').checks.observed,false)
+ assert.ok(game.matchLoad(s,8,4));assert.equal(game.matchLoad(s,8,4),false)
+ assert.deepEqual(game.migrate(structuredClone(s)),{...seen,snowLoad:2})
+ assert.deepEqual(guide.guideRows(s,'','observed','snow').map(r=>r.id),['fluff','floe','sledbug'])
+ for(const snowLoad of [0,-1,3,2.5,'2',null,false,{}]){
+  assert.equal(game.valid({...s,snowLoad}),false)
+  assert.deepEqual(game.migrate({...s,snowLoad}),seen)
+ }
+ assert.deepEqual(game.migrate({...base,snowLoad:2}),base)
+ assert.throws(()=>game.migrate({...s,ice:undefined}))
+ assert.throws(()=>game.migrate({...s,seen:[...s.seen,'fanfoot']}))
+ assert.throws(()=>game.migrate({...s,squad:[],snowLoad:5}))
+ game.travel(s,'volcano');assert.equal(game.atSnowDesk(s),false)
+ assert.equal(game.migrate(s).snowLoad,2)
+})
+test('Snow delivery: study does not gate the net, ordinary growth, decks or evolution',()=>{
+ const s=snowDeskSave();s.ice=true
+ assert.ok(game.visitSnowDesk(s))
+ const b=game.encounter(s,'sledbug')
+ assert.ok(game.captureRate(s,b)>0);game.castNet(s,b,0);game.settle(s,b)
+ const p=s.roster.at(-1)
+ assert.equal(p.id,'sledbug');assert.equal(game.moves(p).length,4)
+ p.xp=10;p.bond=2
+ assert.equal(game.moves(p).length,5);assert.ok(game.equip(p,0,[1,3,4]))
+ assert.equal(game.canEvolve(p),false)
+ p.xp=20;game.evolve(p,s)
+ assert.equal(p.id,'fanfoot')
+ assert.equal(game.moves(p).length,6);assert.deepEqual(game.slots(p),[1,3,4])
+ assert.equal(game.captureRate(s,game.encounter(s,p.id)),0)
+ assert.equal('observed' in guide.guideFile(s,p.id).checks,false)
+ assert.deepEqual(guide.guideFile(s,p.id).members,[s.roster.length-1])
+ assert.equal(s.snowLoad,undefined)
+ assert.deepEqual(game.migrate(structuredClone(s)),s)
+})
+test('Snow delivery: full groups of three spend before a counter; never add guard twice',()=>{
+ for(const guard of [0,1,2,3,5,6,8,9,12])for(const n of [3,5])for(const counter of [0,5])for(const status of [false,true]){
+  const s=game.start('fanfoot'),p=s.roster[0]
+  p.xp=20;p.nature=1
+  const b=game.encounter(s,'leaf'),a=game.ally(b)
+  Object.assign(a,{guard,hand:[n],weak:+status,freeze:+status})
+  Object.assign(b.foe,{hp:100,max:100,counter,mirage:+status,guard:1})
+  const packed=n===3?1:0,extra=Math.min(2-packed,Math.floor(guard/3))
+  const bonus=4*(packed+extra),remaining=guard-3*extra
+  const before=structuredClone(b),hit=game.preview(s,b,0)
+  assert.deepEqual(b,before)
+  const full=Math.ceil(((n===3?3:10)+bonus+1)*1.25*(status?.65:1))
+  assert.deepEqual(hit.cargo,{packed,extra,bonus,remaining})
+  assert.equal(hit.guardSpent,extra*3);assert.equal(hit.raw,full-(status?Math.min(6,full):0))
+  assert.equal(hit.loss,Math.max(0,hit.raw-1))
+  const taken=hit.raw?counter:0
+  assert.equal(hit.counter,Math.max(0,taken-remaining))
+  game.playCard(s,b,0)
+  assert.deepEqual(b.actualDeltas.cargo,hit.cargo);assert.equal(b.actualDeltas.guardSpent,hit.guardSpent)
+  assert.equal(a.guard,Math.max(0,remaining-taken));assert.equal(a.hp,a.max-hit.counter)
+  assert.equal(b.foe.hp,100-hit.loss);assert.equal(b.energy,3-(n===3?1:2)-Number(status))
+  assert.equal(a.discard.includes(n),n===3)
+ }
+ const s=game.start('fanfoot');s.roster[0].nature=1;s.roster.push(game.friend('ember'));s.squad.push(1)
+ const b=game.encounter(s,'aqua'),a=game.ally(b);a.hand=[1,3]
+ game.playCard(s,b,0);assert.equal(a.guard,9)
+ game.swap(b,1);assert.equal(a.guard,9);assert.equal(game.ally(b).guard,0)
+ game.endTurn(s,b);game.swap(b,0)
+ const hit=game.preview(s,b,0)
+ assert.equal(hit.cargo.remaining,6);game.playCard(s,b,0);assert.equal(a.guard,6)
+})
+test('Snow delivery: the enemy loses guard at tick; one preloaded bundle still works',()=>{
+ for(const state of ['ready','frost','cancel']){
+  const s=game.start('ember'),b=game.encounter(s,'sledbug')
+  b.foe.hand=[1,3]
+  game.endTurn(s,b);assert.equal(b.foe.guard,8)
+  if(state==='frost')b.foe.freeze=1
+  if(state==='cancel'){b.foe.hp=1;b.foe.venom=1}
+  const before=structuredClone(b),hit=game.enemyPreview(s,b)
+  assert.deepEqual(b,before)
+  assert.deepEqual(hit.cargo,{packed:1,extra:0,bonus:4,remaining:0})
+  assert.equal(hit.cancelled,state==='cancel')
+  assert.equal(hit.loss,state==='cancel'?0:state==='frost'?5:8)
+  const hp=game.ally(b).hp
+  game.endTurn(s,b)
+  assert.equal(hp-game.ally(b).hp,hit.loss)
+  if(state==='cancel')assert.equal(b.outcome,'victory')
+  else assert.deepEqual(b.actualDeltas.cargo,hit.cargo)
  }
 })

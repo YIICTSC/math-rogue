@@ -143,6 +143,7 @@ export const forms = {
   floe: ['#78ffe6','berg'], berg: ['#1bd3eb','floe'],
   spring: ['#ff8cab','geyser'], geyser: ['#ff6d9a','spring'],
   cinder: ['#ff8c26','caldera'], caldera: ['#ff4e26','cinder'],
+  sledbug: ['#ffc144','fanfoot'], fanfoot: ['#63daca','sledbug'],
   twinfin: ['#ff8e93','layerbee'], layerbee: ['#e472a3','twinfin'],
   pendhorn: ['#92e9e3','tiltguard'], tiltguard: ['#ec975b','pendhorn'],
   spark: ['#ffd441','volt'], volt: ['#61eeff','spark'],
@@ -276,7 +277,7 @@ function shoreCrab(id:'crab'|'pincer'|'bulwark'){
 
 export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
   if(id==='crab'||id==='pincer'||id==='bulwark')return shoreCrab(id)
-  if(id==='twinfin'||id==='layerbee'||id==='pendhorn'||id==='tiltguard'||
+  if(id==='sledbug'||id==='fanfoot'||id==='twinfin'||id==='layerbee'||id==='pendhorn'||id==='tiltguard'||
      id==='caddis'||id==='weaver'||id==='rootlet'||id==='reedveil'||
      id==='gremlin'||id==='hornet'||id==='goldfish'||id==='stray'||id==='crow'||id==='schoolwyrm'||id==='oak'||id==='chalk'||id==='golem')return chalkActor(id,request?.()??(()=>{}),fail)
   const fire = id==='ember'||id==='blaze', forest=id==='leaf'||id==='grove'

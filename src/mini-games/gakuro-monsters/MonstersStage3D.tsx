@@ -68,6 +68,7 @@ const silhouettes:Record<string,[string,string]> = {
   geyser:['#ff7c9a','M21 52Q17 20 49 24Q81 20 79 52L96 77L77 74L72 80Q90 88 90 70Q99 88 71 91Q19 96 24 74L5 78Z'],
   cinder:['#504a65','M21 54Q16 30 45 27Q67 24 76 46L83 35L92 33L91 67L78 70L83 82L65 78L58 89L36 86L27 78L10 85L18 69L9 63Z'],
   caldera:['#513340','M18 50L33 24L35 11L65 11L74 33L80 46L88 35L94 34L91 68L78 70L85 88L68 80L57 88L33 85L23 80L8 86L15 69L8 60Z'],
+  sledbug:['#ffc144',''], fanfoot:['#63daca',''],
   twinfin:['#ff8e93',''], layerbee:['#e472a3',''],
   pendhorn:['#92e9e3',''], tiltguard:['#ec975b',''],
   spark:['#323968','M18 47Q7 23 20 14Q33 8 40 25L58 25Q71 8 79 17L93 9L87 24L95 23L81 51L96 46L87 70L68 80L65 93L54 93L50 83L45 93H33L31 80L13 72L4 46Z'],
@@ -219,8 +220,44 @@ function SenseBadge({id,frame}:{id:string;frame?:number}){
     </g>
   </svg>
 }
+function SnowBadge({id,frame}:{id:string;frame?:number}){
+  const adult=id==='fanfoot'
+  const spread=frame===undefined?(adult?1:.24):[2,3,6,4][frame]/6
+  // Same six pivots and width ratios as the GLB study clip.
+  return <svg aria-hidden data-snow-badge={id} data-snow-frame={frame} viewBox="0 0 192 150"
+    style={{height:'98%',maxWidth:'98%',minWidth:0,flex:1}} stroke="#522738" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round">
+    {[-1,1].map(s=><g key={s} transform={'translate(96 0) scale('+s+' 1)'}>
+      {[[55,71,-145],[67,99,-86],[41,121,-27]].map(([x,y,angle],i)=><g key={i}>
+        <path d={'M22 76 Q'+x+' '+(y-21)+' '+x+' '+y} fill="none" strokeWidth="7"/>
+        <path d={'M22 76 Q'+x+' '+(y-21)+' '+x+' '+y} fill="none" stroke="#bc6035" strokeWidth="3.5"/>
+        <g transform={'translate('+x+' '+y+') rotate('+angle+') scale('+spread+' 1)'}>
+          <path fill={adult?'#208781':'#eca035'} strokeWidth="2" d="M0 0L-22 14Q-22 21-15 20Q-12 26-5 23Q0 28 5 23Q15 25 16 20Q22 20 22 14Z"/>
+          <path stroke={adult?'#fff0b6':'#98462b'} strokeWidth="1.9" fill="none" d="M0 2L-12 18M0 2V21M0 2L12 18"/>
+        </g>
+      </g>)}
+    </g>)}
+    <ellipse cx="96" cy="73" rx="33" ry="27" fill="#b96a32"/>
+    <path fill="#9a4329" d="M21 11C30 43 162 43 171 11Q164 75 96 73Q28 75 21 11Z"/>
+    <path fill="#265957" stroke="#fdbf43" strokeWidth="4" d="M21 11Q57 32 96 29Q135 32 171 11Q155 53 96 52Q37 53 21 11Z"/>
+    <path fill="none" d="M21 11Q57 32 96 29Q135 32 171 11Q155 53 96 52Q37 53 21 11Z"/>
+    <ellipse cx="96" cy="83" rx="24" ry="20" fill="#823025"/>
+    <path fill="#fff1b8" d="M96 81Q77 59 74 87Q88 115 118 90Q118 60 96 81Z"/>
+    {[-1,1].map(s=><g key={s} transform={'translate(96 0) scale('+s+' 1)'}>
+      <path strokeWidth="4" fill="none" d="M7 68Q12 42 23 54Q27 63 18 61"/>
+      <ellipse fill="#452037" cx="11" cy="85" rx="3.2" ry="4.6"/>
+      <circle fill="white" stroke="none" cx="10" cy="83" r="1.6"/>
+    </g>)}
+    <path fill="none" strokeWidth="1.6" d="M92 92Q96 96 100 92"/>
+  </svg>
+}
+
 function Badge({id,awakened,variant,motionFrame}:{id:string;motionFrame?:number;awakened?:boolean;variant?:boolean}) {
   const [failed,setFailed]=useState('')
+  if(id==='sledbug'||id==='fanfoot'){
+    if(motionFrame!==undefined||failed===id)return <SnowBadge id={id} frame={motionFrame}/>
+    return <img alt="" aria-hidden data-snow-portrait={id} src={assetUrl('sprites/gakuro-monsters/snow/'+id+'.webp')}
+      onError={()=>setFailed(id)} draggable={false} style={{height:'98%',maxWidth:'98%',minWidth:0,flex:1,objectFit:'contain'}}/>
+  }
   if(isSensor(id)){
     if(motionFrame!==undefined||failed===id)return <SenseBadge id={id} frame={motionFrame}/>
     return <img alt="" aria-hidden data-raimei-badge={id} src={assetUrl('sprites/gakuro-monsters/raimei/'+id+'.webp')}
@@ -773,6 +810,27 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       // Freeze the exact bones of the study clip. Keep the same canvas and
       // mixer for all four steps. Nose points up so screen left is fish left.
       const frame=controls.current.frame
+      if(!pair&&(monsterId==='sledbug'||monsterId==='fanfoot')){
+        // Look down slightly into the boat and show the six shoes, especially
+        // in the guide. Their radial layout fits a tighter orbit than a box.
+        if(frame===undefined){
+          const adult=monsterId==='fanfoot'
+          const fit=Math.min(adult?.71:.643,(adult?1.78:1.66)*ratio/m.size.x)
+          m.parent.position.y=-.436*fit
+          m.parent.rotation.x=adult?.337:.228
+          m.parent.scale.setScalar(fit*controls.current.zoom)
+        }
+        m.parent.userData.studyFrame=frame
+        if(frame!==undefined){
+          // A fixed, higher vantage makes all six feet visible; do not zoom
+          // when the footprint changes, so their width stays comparable.
+          const fit=Math.min(.71,ratio*.615)
+          m.parent.position.set(0,-.395*fit,0)
+          m.parent.rotation.set(.555,0,0)
+          m.parent.scale.setScalar(fit)
+        }
+        if(shadow)shadow.visible=frame===undefined
+      }
       if(!pair&&isSensor(monsterId)){
         m.parent.userData.studyFrame=frame
         if(frame!==undefined){
@@ -1202,7 +1260,7 @@ export default function MonstersStage3D(props:StageProps){
   const {monsterId,name,allyId,allyName,action,actionKey,mode='partner',className,lowPower,english}=props
   const host=useRef<HTMLDivElement>(null)
   const engine=useRef<ReturnType<typeof makeStage>|null>(null)
-  const frame=mode==='partner'&&!allyId&&(monsterId==='hornet'||monsterId==='goldfish'||isSensor(monsterId))&&Number.isInteger(props.motionFrame)
+  const frame=mode==='partner'&&!allyId&&(monsterId==='hornet'||monsterId==='goldfish'||monsterId==='sledbug'||isSensor(monsterId))&&Number.isInteger(props.motionFrame)
     ? Math.max(0,Math.min(3,props.motionFrame!)) : undefined
   const controls=useRef({zoom:1,yaw:0,foe:false,ally:false,frame})
   const inspect=mode==='dex'
@@ -1222,7 +1280,7 @@ export default function MonstersStage3D(props:StageProps){
   const classroomView=!tournamentView&&!groveView&&!coast&&!habitat&&!yard&&!cellar&&!!props.classroom
   const dragonView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!inspect&&mode!=='evolution'&&(props.dragon??['scale','shell','fang','wyrm'].includes(monsterId))
   const magicView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!inspect&&mode!=='evolution'&&(props.stars??['wisp','bloom','veil','eclipse'].includes(monsterId))
-  const snowView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!inspect&&mode!=='evolution'&&(props.snow??['fluff','drift','floe','berg'].includes(monsterId))
+  const snowView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!inspect&&mode!=='evolution'&&(props.snow??['fluff','drift','floe','berg','sledbug','fanfoot'].includes(monsterId))
   const volcanoView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!inspect&&mode!=='evolution'&&(props.volcano??['spring','geyser','cinder','caldera'].includes(monsterId))
   const cityView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo','twinfin','layerbee','pendhorn','tiltguard'].includes(monsterId))
   const mineView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner'].includes(monsterId))
@@ -1268,7 +1326,9 @@ export default function MonstersStage3D(props:StageProps){
   },[props.awakened,props.allyAwakened,frame])
   const pointer=useRef<{x:number,id:number}|null>(null)
   const activeLabel=english?' · Awakened':'・共鳴覚醒'
-  const observation=frame===undefined?'':isSensor(monsterId)
+  const observation=frame===undefined?'':monsterId==='sledbug'
+    ? (english?'Footprint: '+[2,3,6,4][frame]+' squares':'足の広さ：'+[2,3,6,4][frame]+'マス')
+    :isSensor(monsterId)
     ? (isFan(monsterId)
       ? (frame===3?(english?'Fins overlap':'羽が重なる'):(english?'Fins apart':'羽は離れたまま'))
       : (frame===1?(english?'Left opens':'左が開く'):frame===2?(english?'Right opens':'右が開く'):(english?'Both at rest':'左右とも動かない')))
