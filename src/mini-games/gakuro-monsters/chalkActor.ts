@@ -4,13 +4,18 @@ import type {Motion} from './monsterModels'
 
 // Each instance owns its rig, texture and playback state. No global caches:
 // leaving a stage or switching the party must also release the bone texture.
-export function chalkActor(id:'gremlin'|'hornet'|'goldfish'|'stray'|'crow'|'chalk'|'golem'|'oak'|'schoolwyrm', loaded:()=>void, fail:()=>void) {
-  const mature=id!=='chalk'
+export function chalkActor(id:'caddis'|'weaver'|'rootlet'|'reedveil'|'gremlin'|'hornet'|'goldfish'|'stray'|'crow'|'chalk'|'golem'|'oak'|'schoolwyrm', loaded:()=>void, fail:()=>void) {
+  const mature=id!=='chalk'&&id!=='caddis'&&id!=='rootlet'
   const parent=new T.Group(), source=new T.Group(), target=new T.Group()
   parent.add(source,target)
   if(id==='schoolwyrm')parent.userData.schoolHall=true
   if(id==='crow')parent.userData.schoolBird=true
-  const size=id==='gremlin'?new T.Vector3(1.504,1.78,.923):id==='goldfish'?new T.Vector3(1.58,1.51,2.031):id==='hornet'?new T.Vector3(2.63,2.11,1.116):id==='crow'?new T.Vector3(2.94,1.855,1.85):id==='stray'?new T.Vector3(.857,1.79,2.14):id==='schoolwyrm'?new T.Vector3(1.63,2.57,4.65):id==='oak'?new T.Vector3(2.49,3.34,2.688):mature?new T.Vector3(1.85,1.66,.86):new T.Vector3(.98,1.39,.96)
+  // Rounded bind-pose bounds with clearance for the turning wings and leaf crests.
+  const size=id==='caddis'?new T.Vector3(1.23,1.14,2.66):
+    id==='weaver'?new T.Vector3(1.81,2.41,2.27):
+    id==='rootlet'?new T.Vector3(1,1.79,.78):
+    id==='reedveil'?new T.Vector3(2.64,2.47,.93):
+    id==='gremlin'?new T.Vector3(1.504,1.78,.923):id==='goldfish'?new T.Vector3(1.58,1.51,2.031):id==='hornet'?new T.Vector3(2.63,2.11,1.116):id==='crow'?new T.Vector3(2.94,1.855,1.85):id==='stray'?new T.Vector3(.857,1.79,2.14):id==='schoolwyrm'?new T.Vector3(1.63,2.57,4.65):id==='oak'?new T.Vector3(2.49,3.34,2.688):mature?new T.Vector3(1.85,1.66,.86):new T.Vector3(.98,1.39,.96)
   const spinWidth=Math.hypot(size.x,size.z)
   let disposed=false
   let mixer:T.AnimationMixer|undefined, scene:T.Group|undefined, active:T.AnimationAction|undefined
@@ -74,5 +79,6 @@ export function chalkActor(id:'gremlin'|'hornet'|'goldfish'|'stray'|'crow'|'chal
     mixer.update(0)
   }
   return {parent,pose,size,spinWidth,awaken:(_visible:boolean)=>{},coilBody:true,
-    mature,source,target,color:id==='gremlin'?'#66cc66':id==='hornet'?'#ffcc00':id==='goldfish'?'#ff7733':id==='stray'?'#cb8148':id==='crow'?'#e0b000':id==='schoolwyrm'?'#81d7ff':id==='oak'?'#ffbf29':mature?'#4dffc3':'#b4fff1'}
+    mature,source,target,color:id==='caddis'?'#ffcd82':id==='weaver'?'#67efe2':
+      id==='rootlet'?'#d9ed63':id==='reedveil'?'#57dcad':id==='gremlin'?'#66cc66':id==='hornet'?'#ffcc00':id==='goldfish'?'#ff7733':id==='stray'?'#cb8148':id==='crow'?'#e0b000':id==='schoolwyrm'?'#81d7ff':id==='oak'?'#ffbf29':mature?'#4dffc3':'#b4fff1'}
 }

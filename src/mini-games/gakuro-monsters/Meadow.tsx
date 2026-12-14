@@ -369,7 +369,7 @@ export default function Meadow(props:Props){
    <span>{t(ja,en)}{wild(k)?s.alert.includes(k)?' !':s.observed.includes(k)?' ✓':'':''}</span></button>
   })}
   {walker&&<div className="gm-walk gm-wild" style={at(trail.x,trail.y)} data-walker={walker.id}
-   data-large={walker.id==='wing'||walker.id==='chime'||walker.id==='wyrm'||undefined}
+   data-large={walker.id==='wing'||walker.id==='chime'||walker.id==='wyrm'||walker.id==='weaver'||walker.id==='reedveil'||undefined}
    data-moving={motion.moving||undefined} data-variant={walker.variant} aria-label={t('散歩中の仲間 · ','Walking partner · ')+name(walker.id)} role="img">
    <MonstersStage3D lowPower mode="dex" variant={walker.variant} name={name(walker.id)} monsterId={walker.id}/>
   </div>}

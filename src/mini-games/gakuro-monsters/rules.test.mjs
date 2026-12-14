@@ -1450,11 +1450,11 @@ test('In-game weather: 36 skies, proximity, evidence, repetition and optional ne
  }
 })
 
-test('Guide: 52 stable numbers, nine wild routes, secret entries do not leak names or matches',()=>{
+test('Guide: 56 stable numbers, nine wild routes, secret entries do not leak names or matches',()=>{
  const s=game.start('leaf'),before=structuredClone(s)
- assert.equal(game.ids.length,52)
+ assert.equal(game.ids.length,56)
  assert.deepEqual(guide.guideRows(s).map(row=>row.number),game.ids.map((_,i)=>i+1))
- assert.equal(guide.guideRows(s,'','hidden').length,51)
+ assert.equal(guide.guideRows(s,'','hidden').length,55)
  assert.equal(guide.guideRows(s,'＃２')[0].name,game.name('leaf'))
  assert.equal(guide.guideRows(s,'このはね')[0].id,'leaf')
  assert.equal(guide.guideRows(s,game.name('grove')).length,0)
@@ -1470,7 +1470,8 @@ test('Guide: 52 stable numbers, nine wild routes, secret entries do not leak nam
  for(const id of game.ids){
   const info=guide.family(id)
   assert.ok(info.forms.includes(id))
-  assert.equal(info.zone==='event',!info.wild)
+  if(game.riverForm(id)){assert.equal(info.zone,'water');assert.equal(info.wild,undefined)}
+  else assert.equal(info.zone==='event',!info.wild)
   if(info.wild)assert.ok(meadow.regionPoints({...s,region:info.zone}).includes(info.wild))
  }
 })
@@ -1633,5 +1634,134 @@ test('reserve: safe normalized nicknames, optional fields, no removal or invalid
   const result=reserve.reserveView(figure,{...reserve.initialReserve,root:'crab'})
   assert.deepEqual(result.indices,[0])
   assert.equal(result.families[0].label,game.name(id))
+ }
+})
+
+function riverSave(){
+ const s=game.start('aqua')
+ for(const id of ['leaf','silk','glint','spore','ripple','reed'])game.observe(s,id,true)
+ s.dew=true;s.region='water';s.wins=['member','captain']
+ ;[s.x,s.y]=game.gatePoint
+ return s
+}
+test('River: additions at the same gate, reversible exploration, one paired note outside field/rival counts',()=>{
+ assert.deepEqual(game.gatePoint,[7,5])
+ assert.equal(game.wildlife.length,20)
+ assert.deepEqual(game.ids.slice(0,52),'ember leaf aqua silk blaze grove tide wing glint lantern spore cap ripple chime reed crane geode basalt mole miner spark volt coil dynamo spring geyser cinder caldera fluff drift floe berg wisp bloom veil eclipse scale shell fang wyrm chalk golem oak crab pincer bulwark schoolwyrm stray crow hornet goldfish gremlin'.split(' '))
+ assert.deepEqual(game.ids.slice(52),['caddis','weaver','rootlet','reedveil'])
+ const s=riverSave()
+ assert.deepEqual(game.migrate(structuredClone(s)),s)
+ assert.equal(game.visitRiver(s),false)
+ assert.ok(game.routeWater(s,'slow','fast'))
+ const baseline=structuredClone(s)
+ assert.equal(guide.guideRows(s,'イシツヅリ').length,0)
+ assert.equal(guide.guideRows(s,'#53')[0].id,null)
+ for(const patch of [{region:'forest'},{x:5},{gates:false}]){
+  const away={...structuredClone(s),...patch},before=structuredClone(away)
+  assert.equal(game.visitRiver(away),false)
+  for(const id of game.riverPair){
+   const b=game.encounter(away,id)
+   assert.equal(game.captureRate(away,b),0)
+   game.castNet(away,b,0);assert.equal(b.outcome,null)
+   b.outcome='caught';game.settle(away,b)
+  }
+  assert.deepEqual(away,before)
+ }
+ assert.ok(game.visitRiver(s))
+ assert.deepEqual(guide.guideRows(s,'','seen','water').map(r=>r.number),[13,15,53,55])
+ assert.equal(guide.guideRows(s,'#54')[0].id,null)
+ assert.equal(game.noteRiver(s,'nest'),false)
+ assert.ok(game.noteRiver(s,'roots'))
+ const saved=game.migrate(JSON.parse(JSON.stringify(s)))
+ assert.equal(saved.river,1)
+ assert.equal(game.noteRiver(saved,'roots'),false)
+ assert.equal(game.noteRiver({...saved,x:0},'nest'),false)
+ assert.ok(game.noteRiver(saved,'nest'))
+ assert.equal(game.noteRiver(saved,'nest'),false)
+ assert.equal(game.noteRiver(saved,'roots'),false)
+ assert.deepEqual(guide.guideRows(saved,'','observed','water').map(r=>r.number),[13,15,53,55])
+ assert.deepEqual(saved,{...baseline,river:2,seen:[...baseline.seen,'caddis','rootlet']})
+ for(const invalid of [{river:3},{river:true},{gates:false},{seen:baseline.seen},{seen:[...saved.seen,'weaver']}]){
+  assert.throws(()=>game.migrate({...saved,...invalid}))
+ }
+ game.travel(saved,'forest')
+ assert.deepEqual(game.migrate(structuredClone(saved)),saved)
+})
+test('River: optional study never gates capture, retained slots, reserve identity or evolution',()=>{
+ const s=riverSave()
+ assert.ok(game.routeWater(s,'slow','fast'))
+ assert.ok(game.canDuel(s,'waterMember'))
+ assert.ok(game.visitRiver(s))
+ for(const id of game.riverPair){
+  const evolved=game.nextForm(id)
+  const blocked=game.encounter(s,evolved)
+  assert.equal(game.captureRate(s,blocked),0)
+  game.castNet(s,blocked,0);assert.equal(blocked.outcome,null)
+  const b=game.encounter(s,id)
+  game.castNet(s,b,0);game.settle(s,b)
+  const p=s.roster.at(-1)
+  assert.equal(p.id,id);assert.equal(game.moves(p).length,4)
+  Object.assign(p,{xp:10,bond:2,nickname:'みずべ',favorite:true})
+  assert.equal(game.moves(p).length,5)
+  assert.ok(game.equip(p,0,[0,3,4]))
+  assert.equal(game.canEvolve(p),false)
+  p.xp=20;game.evolve(p,s)
+  assert.equal(p.id,evolved);assert.equal(game.moves(p).length,6)
+  assert.equal(p.nickname,'みずべ');assert.equal(p.favorite,true)
+  assert.deepEqual(game.slots(p),[0,3,4])
+  assert.equal(guide.family(evolved).root,id)
+  assert.deepEqual(guide.guideFile(s,evolved).members,[s.roster.length-1])
+  assert.equal(s.river,undefined)
+  assert.deepEqual(game.migrate(JSON.parse(JSON.stringify(s))),s)
+ }
+ assert.ok(game.canDuel(s,'waterMember'))
+ assert.deepEqual(s.observed,riverSave().observed)
+})
+test('River: bounded guard converts before counter; seeds heal, weaken or shield once, preview equals play',()=>{
+ for(const id of ['caddis','weaver','rootlet','reedveil'])for(const guard of [0,2,6,9,20])for(const seeds of [0,1,2,3]){
+  const s=game.start(id)
+  s.roster[0].nature=0
+  for(let n=0;n<game.formMoves(id).length;n++){
+   const b=game.encounter(s,'basalt'),a=game.ally(b)
+   Object.assign(a,{guard,seeds,hp:a.max-12,hand:[n],burn:1})
+   b.foe.counter=8
+   const before=structuredClone(b),hit=game.preview(s,b,0)
+   assert.deepEqual(b,before)
+   const bug=id==='caddis'||id==='weaver'
+   const spent=bug&&(n===3||n===5)?Math.min(6,guard):0
+   const used=!bug&&n>=3?seeds:0
+   assert.equal(hit.guardSpent,spent)
+   if(spent)assert.equal(hit.raw,(n===3?5:11)+spent+1)
+   assert.equal(hit.fruit,used)
+   assert.equal(hit.counter,hit.raw?Math.max(0,8-(guard-spent)):0)
+   if(!bug&&n===3)assert.equal(hit.heal,3*seeds)
+   if(!bug&&n===4)assert.equal(hit.weak,1+seeds)
+   if(!bug&&n===5)assert.equal(hit.block,5+3*seeds)
+   game.playCard(s,b,0)
+   assert.equal(a.guard,Math.max(0,guard-spent-(hit.raw?8:0))+hit.block)
+   assert.equal(a.seeds,seeds+hit.seed-used)
+   assert.equal(a.hp,before.allies[0].hp-hit.counter+hit.heal)
+   assert.equal(b.foe.weak,hit.weak)
+   assert.equal(before.foe.hp-b.foe.hp,hit.loss)
+   assert.equal(b.actualDeltas.guardSpent,spent)
+   if(!bug&&n===5)assert.equal(a.burn,0)
+   if(bug&&n===5)assert.equal(a.mirage,1)
+  }
+ }
+})
+test('River: enemy intent accounts for start-of-turn guard reset and seed use',()=>{
+ for(const id of ['caddis','weaver','rootlet','reedveil'])for(const seeds of [0,1,2,3]){
+  const s=game.start('leaf')
+  for(let n=0;n<game.formMoves(id).length;n++){
+   const b=game.encounter(s,id),a=game.ally(b),hp=a.hp
+   Object.assign(b.foe,{hand:[n],guard:12,seeds,hp:b.foe.max-10})
+   const before=structuredClone(b),hit=game.enemyPreview(s,b)
+   assert.deepEqual(b,before);assert.equal(hit.guardSpent,0)
+   game.endTurn(s,b)
+   assert.equal(hp-a.hp,hit.loss)
+   assert.equal(b.foe.hp,before.foe.hp+hit.heal)
+   assert.equal(b.foe.seeds,seeds+hit.seed-hit.fruit)
+   assert.equal(a.weak,Math.max(0,hit.weak-1))
+  }
  }
 })

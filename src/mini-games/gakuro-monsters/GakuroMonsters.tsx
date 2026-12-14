@@ -1,6 +1,7 @@
 import React,{useRef,useState} from 'react'
 import type {LanguageMode} from '../../types'
 import {assetUrl} from '../../utils/assetPaths'
+import RiverStudy from './RiverStudy'
 import DeckLab,{Affinities,effectText} from './DeckLab'
 import {Tower,TowerResult} from './Tower'
 import {MeetNagi,NagiResult,nagiTip} from './MikagamiDuel'
@@ -39,7 +40,7 @@ import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
 import './monsters.css'
 
-type Page='echo'|'diel'|'watchlife'|'net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
+type Page='river'|'echo'|'diel'|'watchlife'|'net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
 type Props={onExit:()=>void;languageMode?:LanguageMode}
 type Tr=(ja:string,en:string)=>string
 const art='sprites/mini-game-titles/gakuro-monsters.webp'
@@ -89,7 +90,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   const copy=structuredClone(current.current!)
   fn(copy);persist(copy)
  }
- function saveReserve(edit:(d:Save)=>boolean){
+ function trySave(edit:(d:Save)=>boolean){
   const copy=structuredClone(current.current!)
   if(!edit(copy))return false
   // Don't leak an unsuccessful rename or transfer into the next unrelated autosave.
@@ -97,10 +98,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   current.current=copy;setSave(copy);error('');return true
  }
  function saveProfile(change:ProfileChange){
-  return saveReserve(d=>editProfile(d,idx,change))
+  return trySave(d=>editProfile(d,idx,change))
  }
  function transfer(destination:'lead'|'reserve'){
-  if(!saveReserve(d=>movePartner(d,idx,destination)))error(t('編成を保存できません。変更前の編成を残しました。','Unable to save. The previous team was kept.'))
+  if(!trySave(d=>movePartner(d,idx,destination)))error(t('編成を保存できません。変更前の編成を残しました。','Unable to save. The previous team was kept.'))
  }
  function field(message=''){
   if(current.current?.region!=='forest'||low||page==='title')showForest(false)
@@ -293,7 +294,13 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <Circuit s={s} t={t} submit={turns=>update(d=>{bio.connectCircuit(d,turns)})}/></>)
  if(page==='cave')return box(<>{heading(t('岩峰工科学園 · 洞窟','Iwamine · Cave'))}
   <Mine s={s} t={t} submit={path=>update(d=>{bio.crossCave(d,path)})}/></>)
+ if(page==='river'&&bio.atRiver(s))return box(<>{heading(t('水門 · 川底','Riverbed'),()=>to('gate'))}
+  <RiverStudy t={t} s={s} low={low} english={english} submit={choice=>trySave(d=>bio.noteRiver(d,choice))} fight={id=>launch(id)}/></>)
  if(page==='gate')return box(<>{heading(t('水鏡学園 · 水門','Mikagami gates'))}
+  {bio.atRiver(s)&&<button className="gm-cta" onClick={()=>{
+   if(trySave(bio.visitRiver))to('river')
+   else error(t('川底の記録を保存できません。空き容量を確認してください。','River study could not be saved. Check available storage.'))
+  }}>{t('川底の小さな建築家 · 任意調査','Little river architects · Optional')}{s.river===2?' ✓':''}</button>}
   <WaterSurvey s={s} t={t} submit={(a,b)=>update(d=>{bio.routeWater(d,a,b)})}/></>)
  if(page==='net'&&bio.netTarget(wildId))return frame(<FieldNet s={s} t={t} low={low} id={wildId} close={()=>to('observe')}
   accept={result=>{
@@ -343,6 +350,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  <button onClick={()=>book('settings',page)}>{t('設定','Settings')}</button><button onClick={()=>{persist(s);say(t('保存を実行しました','Save requested'))}}>{t('セーブ','Save')}</button><button onClick={title}>{t('タイトルへ','Title')}</button></div>
  <p role="status">{toast}</p>
  {page==='journal'&&(dragon?<Relic s={s} t={t}/>:stars?<RuneCircle s={s} t={t}/>:snow?<IceCave s={s} t={t}/>:volcano?<Thermal s={s} t={t}/>:city?<Circuit s={s} t={t}/>:mine?<Mine s={s} t={t}/>:water?<WaterSurvey s={s} t={t}/>:guide)}
+ {water&&s.gates&&<p>{t('水門で任意調査「川底の小さな建築家」','Optional: Little river architects at the gates')}{s.river===2?' ✓':''}</p>}
  {bio.forestOpen(s)&&<p>{t('研究認定証','Certificates')} · {t('若葉','Wakaba')} ✓ · {t('水鏡','Mikagami')} {s.wins.includes('waterCaptain')?'✓':'○'} · {t('岩峰','Iwamine')} {s.wins.includes('mineCaptain')?'✓':'○'} · {t('雷明','Raimei')} {s.wins.includes('cityCaptain')?'✓':'○'} · {t('紅蓮','Guren')} {s.wins.includes('volcanoCaptain')?'✓':'○'} · {t('白銀','Shirogane')} {s.wins.includes('snowCaptain')?'✓':'○'} · {t('星詠み','Hoshiyomi')} {s.wins.includes('starsCaptain')?'✓':'○'} · {t('竜星','Ryusei')} {s.wins.includes('dragonCaptain')?'✓':'○'}</p>}
  {bio.forestOpen(s)&&travel}
  <Reserve s={s} t={t} filters={filters} change={changeFilters} restore={restoreMember}
@@ -356,6 +364,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    to(origin)
   })}
   <div className="gm-pair"><div className="gm-view"><Stage english={english} monsterId={id} workshop={id==='gremlin'} habitat={bio.labBackground(id)} yard={bio.yardMate(id)} cellar={id==='schoolwyrm'} coast={bio.isCrab(id)} variant={partner.variant} name={bio.name(id)} mode={page==='evolved'?'evolution':'partner'} action={page==='evolved'?'evolve':'idle'} lowPower={low}/></div><Info id={id} t={t}/></div>
+  {bio.riverForm(id)&&<p>{bio.species[id][1]==='虫'?t('守りを最大６使って攻撃。反撃を受ける前に、守りが減るよ。','Spend up to 6 guard for attack before any counter.'):t('種は３つまで。こし水で回復、根の絡みで弱体。どちらも種を全部使うよ。','Store up to three seeds. Spend all to heal or extend weakness.')}</p>}
   {partner.variant&&<strong>{'✧ '+markings(id,t)+t(' · 強さは通常と同じ',' · Same stats as normal')}</strong>}
   <p>Lv.{bio.level(partner)} · XP {partner.xp} · ♥ {partner.bond} · HP {bio.life(partner)} · {bio.nature[partner.nature]}</p>
   <div className="gm-actions">
@@ -453,20 +462,23 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   else {if(copy.potions!==current.current!.potions)persist(copy);setBattle(next)}
  }
  const intent=bio.intent(b),forecast=bio.enemyPreview(s,b)
+ const resource=(m:bio.Move,hit:ReturnType<typeof bio.preview>)=>m.spendGuard?'◆−'+hit.guardSpent:
+  m.seed!==undefined?t('種＋','Seed +')+hit.seed:m.sprout||m.shelter||m.seedHeal||m.seedWeak?t('種−','Seed −')+hit.fruit+(m.cleanse?t(' 浄化',' Cleanse'):''):
+  m.generate&&!hit.generated?t('粒は使用済み','No more sparks'):m.description
  const cue=forecast.cancelled?t('行動前に決着','Status KO'):forecast.attack?t('予告 HP−','Hit −')+forecast.loss:t('予告 · 補助','Support')
- const health=(id:Id,u:typeof a)=><div className="gm-unit"><strong>{bio.name(id)}</strong> {u.hp}/{u.max} <small>◆{u.guard} {id==='oak'&&t('種','Seed')+u.seeds+'/3'} ☠{u.venom} ↓{u.weak}{u.counter>0&&' ↩'+u.counter}{u.charge>0&&' ϟ'+u.charge+'/3'}{u.burn>0&&' 🔥'+u.burn}{u.freeze>0&&(u===a?' ❄+1':' ❄−3')}{u.summon>0&&' ✦+5'}{u.mirage>0&&' ◇6'}{id==='wyrm'&&!u.spent&&(' ✦'+u.mana+'/2')}</small><progress max={u.max} value={u.hp}/></div>
+ const health=(id:Id,u:typeof a)=><div className="gm-unit"><strong>{bio.name(id)}</strong> {u.hp}/{u.max} <small>◆{u.guard} {(id==='oak'||id==='rootlet'||id==='reedveil')&&t('種','Seed')+u.seeds+'/3'} ☠{u.venom} ↓{u.weak}{u.counter>0&&' ↩'+u.counter}{u.charge>0&&' ϟ'+u.charge+'/3'}{u.burn>0&&' 🔥'+u.burn}{u.freeze>0&&(u===a?' ❄+1':' ❄−3')}{u.summon>0&&' ✦+5'}{u.mirage>0&&' ◇6'}{id==='wyrm'&&!u.spent&&(' ✦'+u.mana+'/2')}</small><progress max={u.max} value={u.hp}/></div>
  return frame(<div className="gm-battle"><div className="gm-strip">{health(active.id,a)}{health(b.id,b.foe)}<Affinities t={t} attacker={active.id} defender={b.id}/>{studyButton}</div>
  <div className="gm-view"><Stage english={english} monsterId={b.id} name={bio.name(b.id)} allyVariant={active.variant} allyId={active.id} allyName={bio.name(active.id)} mode="battle" cellar={b.cellar} coast={!!b.shore} grove={!!b.trial} classroom={!!b.lesson} tower={b.tower?.floor} tournament={!!b.cup} intentLabel={b.cellar||b.cup||b.tower?cue:undefined} awakened={b.foe.awake} allyAwakened={a.awake} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} cardName={b.cardName} cardEffect={b.cardEffect} actualDeltas={b.actualDeltas} action={b.action} actionKey={b.serial} lowPower={low}/>
  {b.trial&&<GroveOpening t={t}/>}
  {b.rival&&<RivalIntro b={b} t={t}/>}
  {b.cup&&<CupIntro t={t} b={b}/>}
  {b.actualDeltas?.awakened===1&&<Resonance key={b.serial} t={t} enemy={b.action==='hit'}/>}</div>
- <div className="gm-status"><b>{'T'+b.turn+' ⚡'+b.energy+'/3'}</b><span>{a.freeze?t('凍結 · 初撃⚡＋１','Frost · first hit ⚡+1'):b.mikagami?forecast.cancelled?'':nagiTip(b,t):b.cellar?(intent.quake?(a.guard>=4?t('✓ 揺れを軽減','✓ Quake reduced'):t('防御４で軽減','Guard 4 now')):t('古龍の試練','Dragon trial')):b.shore?(b.shore.round===0?t('勝利で保護','Win to rescue'):b.shore.played?t('✓ 専用技を記録','✓ Skill recorded'):t('使おう：','Play ')+bio.catalog(s.roster[b.shore.lead])[4].name):b.tower?t('研究塔 ','Tower ')+b.tower.floor+t('F · HP持ち越し','F · HP carries'):b.cup?commentary(b,t):rivalComment(b,t)}</span><span>{t('予告','Intent')} · {forecast.cancelled?t('行動前に決着','Status KO'):intent.breath?t('炎ブレス HP−','Fire HP−')+forecast.loss:intent.name}{!b.tower&&b.foe.summon&&intent.damage?t('＋５','+5'):''} {intent.breath||forecast.cancelled?'':b.mikagami?(forecast.attack?'HP−'+forecast.loss+' ':'')+(forecast.block?'◆'+forecast.block+' ':'')+(forecast.heal?'♥'+forecast.heal:''):b.cellar||b.tower?(forecast.attack?'HP−'+forecast.loss+' ':'')+stat({...intent,damage:0,heal:forecast.heal,block:forecast.block,burn:forecast.burn,recoil:forecast.recoil}):b.id==='oak'?(forecast.loss?'HP−'+forecast.loss+' ':'')+'◆'+forecast.block+(forecast.seed?t(' 種＋',' Seed +')+forecast.seed:''):stat(intent)}</span></div>
+ <div className="gm-status"><b>{'T'+b.turn+' ⚡'+b.energy+'/3'}</b><span>{a.freeze?t('凍結 · 初撃⚡＋１','Frost · first hit ⚡+1'):b.mikagami?forecast.cancelled?'':nagiTip(b,t):b.cellar?(intent.quake?(a.guard>=4?t('✓ 揺れを軽減','✓ Quake reduced'):t('防御４で軽減','Guard 4 now')):t('古龍の試練','Dragon trial')):b.shore?(b.shore.round===0?t('勝利で保護','Win to rescue'):b.shore.played?t('✓ 専用技を記録','✓ Skill recorded'):t('使おう：','Play ')+bio.catalog(s.roster[b.shore.lead])[4].name):b.tower?t('研究塔 ','Tower ')+b.tower.floor+t('F · HP持ち越し','F · HP carries'):b.cup?commentary(b,t):rivalComment(b,t)}</span><span>{t('予告','Intent')} · {forecast.cancelled?t('行動前に決着','Status KO'):intent.breath?t('炎ブレス HP−','Fire HP−')+forecast.loss:intent.name}{!b.tower&&b.foe.summon&&intent.damage?t('＋５','+5'):''} {intent.breath||forecast.cancelled?'':b.mikagami?(forecast.attack?'HP−'+forecast.loss+' ':'')+(forecast.block?'◆'+forecast.block+' ':'')+(forecast.heal?'♥'+forecast.heal:''):b.cellar||b.tower?(forecast.attack?'HP−'+forecast.loss+' ':'')+stat({...intent,damage:0,heal:forecast.heal,block:forecast.block,burn:forecast.burn,recoil:forecast.recoil}):bio.riverForm(b.id)?(forecast.attack?'HP−'+forecast.loss+' ':'')+stat({...intent,damage:0,heal:forecast.heal,block:forecast.block,weak:forecast.weak,description:resource(intent,forecast)}):b.id==='oak'?(forecast.loss?'HP−'+forecast.loss+' ':'')+'◆'+forecast.block+(forecast.seed?t(' 種＋',' Seed +')+forecast.seed:''):stat(intent)}</span></div>
  <div className="gm-hand">{a.hand.map((n,i)=>{
   const m=a.cards[n],hit=bio.preview(s,b,i)
   const forecast=hit.attack?(hit.combo?'✦':hit.dodged?'◇':effectText(hit.ratio,t))+' HP−'+hit.loss+(hit.counter?' ↩'+hit.counter:''):''
   return <button data-breath={m.breath||undefined} data-particle={n===bio.particle||undefined} data-loss={hit.loss} key={i+'-'+n} disabled={bio.cost(m,b)>b.energy} onClick={()=>act((d,r)=>bio.playCard(d,r,i))}><b>{hit.frostCost?'❄':''}{bio.cost(m,b)}</b>{m.name}{hit.attack&&<strong className="gm-predict" data-factor={hit.ratio}>{forecast}</strong>}
-  <small>{stat({...m,damage:0,mana:active.id==='wyrm'&&!a.spent&&!a.awake?m.mana:0,block:hit.block,heal:hit.heal,recoil:hit.recoil,burn:hit.burn,description:m.seed!==undefined?t('種＋','Seed +')+hit.seed:m.sprout||m.shelter?t('種−','Seed −')+hit.fruit:m.generate&&!hit.generated?t('粒は使用済み','No more sparks'):m.description})}</small></button>
+  <small>{stat({...m,damage:0,mana:active.id==='wyrm'&&!a.spent&&!a.awake?m.mana:0,block:hit.block,heal:hit.heal,recoil:hit.recoil,burn:hit.burn,weak:hit.weak,description:resource(m,hit)})}</small></button>
  })}</div>
  <div className="gm-actions">
  <button className="gm-cta" onClick={()=>act(bio.endTurn)}>{t('ターン終了','End turn')}</button>

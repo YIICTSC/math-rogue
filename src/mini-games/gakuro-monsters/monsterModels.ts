@@ -147,6 +147,8 @@ export const forms = {
   coil: ['#ffc548','dynamo'], dynamo: ['#f98339','coil'],
   geode: ['#ffbe43','basalt'], basalt: ['#ff9c25','geode'],
   mole: ['#2598ce','miner'], miner: ['#1676c9','mole'],
+  caddis: ['#ffcd82','weaver'], weaver: ['#67efe2','caddis'],
+  rootlet: ['#d9ed63','reedveil'], reedveil: ['#57dcad','rootlet'],
   ripple: ['#669fff','chime'], chime: ['#996dea','ripple'],
   reed: ['#57d3bb','crane'], crane: ['#ffb950','reed'],
   ember: ['#ff8b30', 'blaze'], blaze: ['#ff5151','ember'],
@@ -272,7 +274,8 @@ function shoreCrab(id:'crab'|'pincer'|'bulwark'){
 
 export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
   if(id==='crab'||id==='pincer'||id==='bulwark')return shoreCrab(id)
-  if(id==='gremlin'||id==='hornet'||id==='goldfish'||id==='stray'||id==='crow'||id==='schoolwyrm'||id==='oak'||id==='chalk'||id==='golem')return chalkActor(id,request?.()??(()=>{}),fail)
+  if(id==='caddis'||id==='weaver'||id==='rootlet'||id==='reedveil'||
+     id==='gremlin'||id==='hornet'||id==='goldfish'||id==='stray'||id==='crow'||id==='schoolwyrm'||id==='oak'||id==='chalk'||id==='golem')return chalkActor(id,request?.()??(()=>{}),fail)
   const fire = id==='ember'||id==='blaze', forest=id==='leaf'||id==='grove'
   const water = id==='aqua'||id==='tide', flying=id==='wing'
   const glow=id==='glint'||id==='lantern',fungus=id==='spore'||id==='cap'

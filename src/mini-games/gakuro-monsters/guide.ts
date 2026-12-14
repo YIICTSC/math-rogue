@@ -17,11 +17,11 @@ export function family(id:Id){
  const next=bio.nextForm(root)
  const forms:Id[]=root==='crab'?['crab','pincer','bulwark']:next?[root,next]:[root]
  const wild=bio.wildlife.find(k=>k===root)
- const zone:Zone=wild?wildHome[wild]:'event'
+ const zone:Zone=wild?wildHome[wild]:bio.riverForm(root)?'water':'event'
  return {root,forms,wild,zone}
 }
 const fold=(q:string)=>q.normalize('NFKC').trim().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
-const fieldNote=(s:Save,id:Id)=>s.observed.some(k=>k===id)||!!s.diel?.logs.some(k=>k===id)
+const fieldNote=(s:Save,id:Id)=>s.river===2&&bio.riverBase(id)||s.observed.some(k=>k===id)||!!s.diel?.logs.some(k=>k===id)
 function entry(s:Save,id:Id){
  const number=bio.ids.indexOf(id)+1
  return s.seen.includes(id)?{number,id,name:bio.name(id),caught:s.caught.includes(id),observed:fieldNote(s,id),variant:bio.hasVariant(s,id)}
@@ -41,7 +41,7 @@ export function guideFile(s:Save,id:Id){
  const route=family(id)
  const members=s.roster.flatMap((p,i)=>p.id===id?[i]:[])
  const checks={seen:true,caught:s.caught.includes(id),
-  ...((bio.wildlife.some(k=>k===id)||bio.dielTarget(id))?{observed:fieldNote(s,id)}:{}),
+  ...((bio.wildlife.some(k=>k===id)||bio.dielTarget(id)||bio.riverBase(id))?{observed:fieldNote(s,id)}:{}),
   ...(['silk','wing','ripple','chime'].includes(id)?{variant:bio.hasVariant(s,id)}:{})}
  return {entry:entry(s,id),zone:route.zone,wild:route.wild,forms:route.forms.map(k=>entry(s,k)),members,checks}
 }

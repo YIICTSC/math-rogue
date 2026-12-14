@@ -59,8 +59,11 @@ function Habitat({s,id,file,t}:{s:Save;id:Id;file:File;t:Tr}){
    <small>{t('この姿の記録','Records for this form')+' '+score.filter(Boolean).length+'/'+score.length}</small>
    <div className="gm-flags">{Object.entries(checks).map(([key,v])=><span key={key}>{(v?'✓ ':'○ ')+flags[key]}</span>)}</div>
    <h2>{zones(t)[zone]}</h2>
-   {wild?<p>{(wild===id?t('野生の目印','Wild mark'):t('進化前の目印','Base form mark'))+' · '+(places[wild][0]+1)+', '+(places[wild][1]+1)+' · '+t('いつでも','Any time')}</p>:<p>{t('手帳 → ','Journal → ')+investigation(id,t)}</p>}
-   {wild&&<small>{routeHint(s,zone,t)}</small>}
+   {bio.riverForm(id)?<>
+    <p>{t('水門を開き、「川底の小さな建築家」へ。基本の姿を戦闘で捕獲できるよ。','Open the water gates and visit Little river architects. Net base forms in battle.')}</p>
+    {s.river===2&&<p>{t('✓ 共生 · 根のかげに小石がたまり、石の巣は根もとを守っていた。','✓ Symbiosis · Stones collect behind roots. A stone nest shields them.')}</p>}
+   </>:wild?<p>{(wild===id?t('野生の目印','Wild mark'):t('進化前の目印','Base form mark'))+' · '+(places[wild][0]+1)+', '+(places[wild][1]+1)+' · '+t('いつでも','Any time')}</p>:<p>{t('手帳 → ','Journal → ')+investigation(id,t)}</p>}
+   {(wild||bio.riverForm(id))&&<small>{routeHint(s,zone,t)}</small>}
    {wild&&id===wild&&<p>{note||t('目印をタップするか、そばで F キーを押して観察しよう。','Tap the mark or press F nearby to observe.')}</p>}
    {wild&&id!==wild&&<p>{t('仲間にするには進化が必要。条件は「系統」へ。','Evolve a partner to obtain this form. See Lineage.')}</p>}
    <EchoNote id={id} s={s} t={t}/>

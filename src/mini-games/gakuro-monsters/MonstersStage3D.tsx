@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react'
+import {assetUrl} from '../../utils/assetPaths'
 import type {Motion} from './monsterModels'
 import type * as Three from 'three'
 import {installTower, TowerArena, TowerIntent} from './towerArena'
@@ -75,6 +76,10 @@ const silhouettes:Record<string,[string,string]> = {
   basalt:['#575378','M31 22L67 20L74 38L92 45L95 72L84 79L73 69L77 93L56 93L51 80L44 93L24 92L27 70L17 80L4 74L9 47L27 38Z'],
   mole:['#a85943','M18 68Q10 32 25 32Q18 16 33 21L42 17L46 8L52 17L59 12L63 19Q84 13 78 33Q92 46 79 72L69 90H54L49 83L43 91H24Z'],
   miner:['#774343','M18 73L12 61L18 42Q8 18 27 22L38 19L45 5L51 17L63 12L67 19Q96 9 77 41L89 66L74 83L74 91H56L52 81L43 93H26Z'],
+  caddis:['#ffc155','M6 51Q6 24 38 22L87 39Q99 44 89 58L29 73Q6 73 6 51Z'],
+  weaver:['#69d9ce','M20 42L45 29L78 3L70 28L96 12L76 48L94 79L56 68L28 76L9 57Z'],
+  rootlet:['#c0db48','M40 63Q7 37 76 6Q62 22 73 39Q84 58 55 65L68 84L54 83L46 70L28 82L23 72Z'],
+  reedveil:['#5fb785','M36 62L4 37L18 34L9 12L33 21L50 3L66 22L91 12L83 36L96 41L62 61L80 83L65 80L55 66L51 89L43 83L42 67L22 81Z'],
   ripple:['#7abcff','M15 49Q16 17 50 13Q84 17 85 49L90 62Q83 69 76 65Q71 71 64 65Q57 72 50 65Q43 72 36 65Q29 71 24 65Q17 69 10 62Z'],
   chime:['#a384ef','M9 60L18 42L6 24L26 32L22 9L40 23L50 13L60 23L78 9L74 32L94 24L82 42L91 60Q83 69 76 65Q71 71 64 65Q57 72 50 65Q43 72 36 65Q29 71 24 65Q17 69 9 60Z'],
   reed:['#5fc785','M33 57Q12 42 25 29L34 24L55 22L72 26Q90 41 67 57Q85 65 81 79L69 73Q53 90 31 73L19 79Q15 65 33 57Z'],
@@ -170,6 +175,12 @@ function variantLabel(id:string|undefined,variant?:boolean,english?:boolean) {
   return ''
 }
 function Badge({id,awakened,variant,motionFrame}:{id:string;motionFrame?:number;awakened?:boolean;variant?:boolean}) {
+  const [failed,setFailed]=useState('')
+  if((id==='caddis'||id==='weaver'||id==='rootlet'||id==='reedveil')&&failed!==id){
+    return <img alt="" aria-hidden data-river-badge={id} src={assetUrl('sprites/gakuro-monsters/river/'+id+'.webp')}
+      onError={()=>setFailed(id)} draggable={false}
+      style={{height:'98%',maxWidth:'98%',minWidth:0,flex:1,objectFit:'contain'}}/>
+  }
   // The original sprite, trimmed to the creature's silhouette. No image load
   // or animation is needed when the viewer requests the light display.
   if(id==='gremlin')return <svg aria-hidden data-gremlin viewBox="16 28 96 100" shapeRendering="crispEdges" style={{height:'96%',maxWidth:'58%',flex:1}}>
@@ -707,7 +718,7 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       const factor=Math.min(size/Math.max(m.size.y,1.35), (pair?Math.min(ratio*widthLimit,school?(left?2.09:2.345):1.53):ratio*1.66)/(pair?Math.max(m.size.x,m.size.z):m.spinWidth))
       const floor=school&&!pair?Math.max(base,-1.22*factor):m.parent.userData.schoolBird&&!pair?Math.max(base,-.807*factor):base
       m.parent.position.set(-face*distance,floor,left?.42:pair?-.472:0)
-      m.parent.rotation.y=(!pair&&monsterId==='goldfish'?-1.134:!pair&&monsterId==='hornet'?-.159:m.parent.userData.schoolBird?(pair?face*.483:-.236):!pair&&monsterId==='stray'?-.637:school?(pair?face*1.035:1.112):(pair?face*(left?1.164:.769):-.359))+controls.current.yaw
+      m.parent.rotation.y=(!pair&&(monsterId==='caddis'||monsterId==='weaver')?-.89:!pair&&monsterId==='goldfish'?-1.134:!pair&&monsterId==='hornet'?-.159:m.parent.userData.schoolBird?(pair?face*.483:-.236):!pair&&monsterId==='stray'?-.637:school?(pair?face*1.035:1.112):(pair?face*(left?1.164:.769):-.359))+controls.current.yaw
       m.parent.scale.setScalar(factor*(pair?1:controls.current.zoom))
       // Freeze the exact bones of the study clip. Keep the same canvas and
       // mixer for all four steps. Nose points up so screen left is fish left.
@@ -1152,7 +1163,7 @@ export default function MonstersStage3D(props:StageProps){
   const volcanoView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!inspect&&mode!=='evolution'&&(props.volcano??['spring','geyser','cinder','caldera'].includes(monsterId))
   const cityView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo'].includes(monsterId))
   const mineView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner'].includes(monsterId))
-  const waterView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!inspect&&mode!=='evolution'&&(nursery?nursery==='water':props.water??['ripple','chime','reed','crane'].includes(monsterId))
+  const waterView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!inspect&&mode!=='evolution'&&(nursery?nursery==='water':props.water??['ripple','chime','reed','crane','caddis','weaver','rootlet','reedveil'].includes(monsterId))
   const initial=action??(mode==='capture'?'capture':mode==='evolution'?'evolve':'idle')
   const current=useRef({motion:initial,card:props.cardName,effect:props.cardEffect,allyId,allyVariant:props.allyVariant,changes:props.actualDeltas})
   const hasAlly=!!allyId
@@ -1198,7 +1209,7 @@ export default function MonstersStage3D(props:StageProps){
     ? (english?['Wings up','Wings down','Turn','Forward']:['羽を上げる','羽を下げる','横へ旋回','前進'])[frame]
     : (english?['Tail left','Tail right','Straight tail','Glide']:['尾を左に振る','尾を右に振る','尾をのばす','そのまま進む'])[frame]
   const label=(allyName?allyName+variantLabel(allyId,props.allyVariant,english)+(props.allyAwakened?activeLabel:'')+' / ':'')+name+variantLabel(monsterId,props.variant,english)+(props.awakened?activeLabel:'')+(floor?' · '+(english?'Tower ':'研究塔 ')+floor+'F':'')+(tournamentView&&props.intentLabel?' · '+props.intentLabel:'')+(observation?' · '+observation:'')
-  const text=english?['Rotate','Zoom in','Zoom out',monsterId==='crow'||monsterId==='hornet'?'Fly':monsterId==='goldfish'?'Swim':'Move','Strike','Reset']:['回す','拡大','縮小',monsterId==='crow'||monsterId==='hornet'?'飛ぶ':monsterId==='goldfish'?'泳ぐ':'歩く','攻撃','正面']
+  const text=english?['Rotate','Zoom in','Zoom out',monsterId==='crow'||monsterId==='hornet'||monsterId==='weaver'?'Fly':monsterId==='goldfish'?'Swim':'Move','Strike','Reset']:['回す','拡大','縮小',monsterId==='crow'||monsterId==='hornet'||monsterId==='weaver'?'飛ぶ':monsterId==='goldfish'?'泳ぐ':'歩く','攻撃','正面']
   const zoom=(delta:number)=>{
     controls.current.zoom=Math.max(.65,Math.min(1.75,controls.current.zoom+delta))
     engine.current?.wake()
@@ -1625,7 +1636,7 @@ export default function MonstersStage3D(props:StageProps){
             if(i===0)c.yaw+=Math.PI/2
             else if(i<=2)zoom(i===1?.18:-.18)
             else if(i<=4)engine.current?.play(i===3?'walk':'attack')
-            else {c.yaw=monsterId==='schoolwyrm'?-1.112:monsterId==='crow'?.236:monsterId==='stray'?.637:.359;c.zoom=1;engine.current?.play('idle')}
+            else {c.yaw=monsterId==='caddis'||monsterId==='weaver'?.89:monsterId==='schoolwyrm'?-1.112:monsterId==='crow'?.236:monsterId==='stray'?.637:.359;c.zoom=1;engine.current?.play('idle')}
             engine.current?.wake()
           }}>{s}</button>)}
     </div>}
