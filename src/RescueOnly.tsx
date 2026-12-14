@@ -28,9 +28,10 @@ function useReady() {
     return () => cancelAnimationFrame(frame);
   }, []);
 }
-function Notice({message}: {message: string}) {
+type StandaloneMode = 'star-rescue' | 'arduboy';
+function Notice({message,mode}: {message: string;mode:StandaloneMode}) {
   useReady();
-  return <div role="status" data-rescue-restricted="" style={{padding:'2rem',textAlign:'center'}}>
+  return <div role="status" data-rescue-restricted={mode==='star-rescue'?'':undefined} data-arduboy-restricted={mode==='arduboy'?'':undefined} style={{padding:'2rem',textAlign:'center'}}>
     <h1>{document.title}</h1><p>{message}</p>
   </div>;
 }
@@ -69,7 +70,16 @@ const Flight = deferredScreen<{onPlayingChange:(playing:boolean)=>void}>(async (
   return { default: Game };
 }, { startup:true });
 
-export default function RescueOnly() {
+const Pocket = deferredScreen<{onPlayingChange:(playing:boolean)=>void}>(async () => {
+  const {default: ArduboySimulator} = await import('./mini-games/arduboy/ArduboySimulator');
+  function Game({onPlayingChange}: {onPlayingChange:(playing:boolean)=>void}) {
+    useReady();
+    return <ArduboySimulator languageMode={language} standalone onPlayingChange={onPlayingChange}/>;
+  }
+  return {default:Game};
+}, {startup:true});
+
+export default function RescueOnly({mode='star-rescue'}:{mode?:StandaloneMode}) {
   const [message, setMessage] = useState(() => restriction());
   const [playing, setPlaying] = useState(false);
   const clock = useRef({date:getLocalDateString(), seconds:Number(getDailyPlayTime()) || 0});
@@ -109,7 +119,9 @@ export default function RescueOnly() {
       document.removeEventListener('visibilitychange', refresh);
     };
   }, [playing]);
-  return <main data-rescue-only="" style={{height:'100dvh',width:'100%',overflow:'hidden',background:'#07152e',color:'white'}}>
-    {message ? <Notice message={message}/> : <Flight onPlayingChange={setPlaying}/>}
-  </main>;
+  const pocket = mode === 'arduboy';
+  const Root = pocket ? 'div' : 'main';
+  return <Root data-rescue-only={!pocket?'':undefined} data-arduboy-only={pocket?'':undefined} style={{height:'100dvh',width:'100%',overflow:'hidden',background:'#07152e',color:'white'}}>
+    {message ? <Notice message={message} mode={mode}/> : pocket ? <Pocket onPlayingChange={setPlaying}/> : <Flight onPlayingChange={setPlaying}/>}
+  </Root>;
 }
