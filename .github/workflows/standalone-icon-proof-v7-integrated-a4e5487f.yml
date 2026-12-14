@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: a4e5487f921abc7bd11a2a14b2d1a76427044525
+          ref: 11641fcfdd4b2f34653765b5d38fb0a2f6d1ccbe
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -93,7 +93,7 @@ jobs:
             /public/web-audio/bgm-new/paper_plane_battle.ogg
             /public/bgm-new/victory.mp3
             /public/web-audio/bgm-new/victory.ogg
-      - run: test "$(git rev-parse HEAD)" = 'a4e5487f921abc7bd11a2a14b2d1a76427044525' && test "$(git rev-parse HEAD^{tree})" = 'e094be01b4dbd5fabfbf5a112971c7eae1196e4d'
+      - run: test "$(git rev-parse HEAD)" = '11641fcfdd4b2f34653765b5d38fb0a2f6d1ccbe' && test "$(git rev-parse HEAD^{tree})" = '4572ce0fb18240fa4dd927971390f302e53a3760'
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
@@ -164,4 +164,4 @@ jobs:
           node scripts/test-standalone-shortcut-icons.mjs
           node scripts/test-star-direct.mjs
           node scripts/test-arduboy-direct.mjs
-          if [ "$SUITE" = "web" ]; then node scripts/test-star-sub-browser.mjs; fi
+          if [ "$SUITE" = "web" ]; then node scripts/test-startup-service-worker.mjs; fi
