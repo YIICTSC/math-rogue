@@ -82,12 +82,18 @@ try {
     await close.click();
     await dialog.waitFor({state:'detached'});
     assert(await p.locator('.mini-launcher').isVisible());
+    const answerLocked=game(p,'GO_HOME');
+    if(viewport.width<900) await answerLocked.tap(); else await answerLocked.press('Enter');
+    await dialog.waitFor();
+    assert.match(await dialog.innerText(),{
+      JAPANESE: /どの単元.*合計500問.*問題の正解数.*0 \/ 500.*あと 500 問/s,
+      ENGLISH: /500 correct answers.*any unit.*Correct answers.*0 \/ 500.*500 more answers/s,
+      HIRAGANA: /どの たんげん.*500もん.*もんだいの せいかいすう.*0 \/ 500.*あと 500 もん/s,
+    }[language]);
+    await p.screenshot({path:join(output,`locked-answers-${language}.png`)});
+    await close.click();
+    await dialog.waitFor({state:'detached'});
     if(language==='JAPANESE') {
-      const answerLocked=game(p,'GO_HOME');
-      await answerLocked.tap();
-      await dialog.waitFor();
-      assert.match(await dialog.innerText(),/算数の正解数.*0 \/ 500.*あと 500 問/s);
-      await close.tap();
       await game(p,'GAKURO_ISLAND').tap();
       await p.locator('.mini-launcher').waitFor({state:'detached'});
     }

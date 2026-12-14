@@ -272,9 +272,9 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
   };
 
   const lockCopy = [
-    { badge: '未解放', heading: '解放条件', action: '未解放・解放条件を表示', all: 'すべての条件を満たすと遊べます。', one: '条件を満たすと遊べます。', clears: '本編クリア', answers: '算数の正解数', progress: '現在 / 必要', done: '達成', remaining: (n: number, unit: string) => `あと ${n} ${unit}`, times: '回', questions: '問', close: '閉じる' },
-    { badge: 'Locked', heading: 'Unlock requirements', action: 'Locked; show unlock requirements', all: 'Meet all the requirements to play.', one: 'Meet the requirement to play.', clears: 'Main adventure clears', answers: 'Correct math answers', progress: 'Current / Required', done: 'Complete', remaining: (n: number, unit: string) => `${n} more ${n === 1 ? unit : unit + 's'}`, times: 'clear', questions: 'answer', close: 'Close' },
-    { badge: 'ロック', heading: 'あそべる じょうけん', action: 'ロック。あそべる じょうけんを みる', all: 'すべての じょうけんを みたすと あそべます。', one: 'じょうけんを みたすと あそべます。', clears: 'ほんぺん クリア', answers: 'さんすうの せいかいすう', progress: 'いま / ひつよう', done: 'できました', remaining: (n: number, unit: string) => `あと ${n} ${unit}`, times: 'かい', questions: 'もん', close: 'とじる' },
+    { badge: '未解放', heading: '解放条件', action: '未解放・解放条件を表示', all: 'すべての条件を満たすと遊べます。', one: '条件を満たすと遊べます。', clears: '本編クリア', answers: '問題の正解数', anyUnit: (n: number) => `どの単元でも、合計${n}問正解すると遊べます。`, progress: '現在 / 必要', done: '達成', remaining: (n: number, unit: string) => `あと ${n} ${unit}`, times: '回', questions: '問', close: '閉じる' },
+    { badge: 'Locked', heading: 'Unlock requirements', action: 'Locked; show unlock requirements', all: 'Meet all the requirements to play.', one: 'Meet the requirement to play.', clears: 'Main adventure clears', answers: 'Correct answers', anyUnit: (n: number) => `Get ${n} correct answers in total across any units to play.`, progress: 'Current / Required', done: 'Complete', remaining: (n: number, unit: string) => `${n} more ${n === 1 ? unit : unit + 's'}`, times: 'clear', questions: 'answer', close: 'Close' },
+    { badge: 'ロック', heading: 'あそべる じょうけん', action: 'ロック。あそべる じょうけんを みる', all: 'すべての じょうけんを みたすと あそべます。', one: 'じょうけんを みたすと あそべます。', clears: 'ほんぺん クリア', answers: 'もんだいの せいかいすう', anyUnit: (n: number) => `どの たんげんでも、あわせて ${n}もん せいかいすると あそべるよ。`, progress: 'いま / ひつよう', done: 'できました', remaining: (n: number, unit: string) => `あと ${n} ${unit}`, times: 'かい', questions: 'もん', close: 'とじる' },
   ][lang];
   // The normal unlock predicate requires both progression counters. Zero
   // thresholds impose no requirement and need not be listed.
@@ -348,7 +348,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
             <Lock size={18} aria-hidden="true" />
             <div id={`${localId}-lock-heading`}><p>{lockCopy.heading}</p><h3>{lockTarget.title}</h3></div>
           </div>
-          <p id={`${localId}-lock-info`}>{conditions.length > 1 ? lockCopy.all : lockCopy.one}</p>
+          <p id={`${localId}-lock-info`}>{conditions.length > 1 ? lockCopy.all : lockTarget.game.threshold > 0 ? lockCopy.anyUnit(lockTarget.game.threshold) : lockCopy.one}</p>
           <ul className="minigame-lock-progress">
             {conditions.map(row => (
               <li key={row.label}>
