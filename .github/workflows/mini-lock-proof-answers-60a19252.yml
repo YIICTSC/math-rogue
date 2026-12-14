@@ -1,0 +1,63 @@
+name: Mini-game requirements checkpoint proof (no deploy)
+on:
+  push:
+    branches: [codex/mini-lock-proof-answers-60a19252]
+    paths: [.github/workflows/mini-lock-proof-answers-60a19252.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    env:
+      NODE_OPTIONS: --max-old-space-size=5200
+      VITE_ENABLE_DEBUG_FEATURES: 'true'
+      VITE_WEB_PERFORMANCE_MODE: 'true'
+      VITE_WEB_PRELOAD_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 60a192524bc5c998521777d1c854fba165785d5d
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            docs/gakuro-monsters
+            server
+            build-tools
+            public/fonts
+            public/sfx/quiz-show
+            public/enemy-illustrations
+            public/sprites/gakuro-monsters
+            public/sprites/mini-game-launcher
+            public/sprites/mini-game-titles
+            public/sprites/after-school-rush
+            public/sprites/high-school/characters
+            public/sprites/dungeons1/actions
+            public/sprites/wandering-student
+            public/models/gakuro-monsters
+            public/models/protagonists
+            .agents/skills/pixelcore/assets
+      - run: test "$(git rev-parse HEAD)" = '60a192524bc5c998521777d1c854fba165785d5d' && test "$(git rev-parse HEAD^{tree})" = 'fdebbc715e4a992a8a7976f669f9930218776949'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm run typecheck
+          node scripts/audit-english-ui.mjs
+          node scripts/test-recent-mini-game.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec vite build
+      - run: node scripts/verify-web-startup-budget.mjs
+      - run: |
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4197 --strictPort &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for n in {1..60}; do if curl -fs http://127.0.0.1:4197/ >/dev/null; then break; fi; sleep .5; done
+          export APP_URL=http://127.0.0.1:4197/
+          node scripts/minigame-lock-browser.mjs
