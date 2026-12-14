@@ -80,15 +80,36 @@ async function run(width,height,route,touch){
     await press(el('resume'));await stage('flight')
     assert.equal(await el('fast').count(),0)
     const sub=el('sub-fire')
+    const icon=async id=>{
+      const img=sub.locator('img')
+      const result=await img.evaluate(async node=>{
+        await node.decode()
+        const b=node.getBoundingClientRect(),pad=node.closest('button').getBoundingClientRect()
+        const ok=sel=>{const p=document.querySelector(sel).getBoundingClientRect()
+          return pad.right<=p.left||pad.left>=p.right||pad.bottom<=p.top||pad.top>=p.bottom}
+        return {w:b.width,h:b.height,inside:Math.abs(b.left+b.width/2-pad.left-pad.width/2)<1,
+          pad:[pad.width,pad.height],fit:pad.top>=0&&pad.left>=0&&pad.bottom<=innerHeight+1&&pad.right<=innerWidth,
+          clear:ok('[data-shoot]')&&ok('[data-hull]'),src:node.currentSrc,opacity:getComputedStyle(node).opacity}
+      })
+      assert.ok(result.src.endsWith('/sub/'+id+'.webp'))
+      assert.equal(result.w,result.h)
+      assert.ok(result.w>=40&&result.inside&&result.clear&&result.fit&&result.pad.every(n=>n>=44),JSON.stringify(result))
+      assert.equal(result.opacity,'1')
+      assert.ok((await sub.getAttribute('aria-label')).includes(await sub.locator('strong').innerText()))
+    }
+    assert.equal(await sub.locator('img').count(),0)
+    assert.equal(assets.filter(u=>u.includes('/star-rescue/sub/')).length,0)
     assert.equal(await sub.isDisabled(),true)
     if(touch)await el('shoot').tap()
     else await p.keyboard.down('Space')
     await p.waitForFunction(()=>document.querySelector('[data-sub="novaBomb"]:enabled'))
     if(!touch)await p.keyboard.up('Space')
-    await sub.locator('img').evaluate(i=>i.decode())
+    await icon('novaBomb')
+    assert.ok(assets.filter(u=>u.includes('/star-rescue/sub/')).every(u=>u.endsWith('/novaBomb.webp')))
     if(touch)await sub.tap()
     else await p.keyboard.press('x')
     await p.waitForFunction(()=>document.querySelector('[data-charge="-1"]'))
+    await icon('novaBomb')
     assert.equal((await state()).orbit.aux.bombStage,0)
     await press(el('pause'));await stage('pause')
     await press(el('sub-open'));await stage('specials')
@@ -112,17 +133,19 @@ async function run(width,height,route,touch){
     await press(el('sub-back'));await press(el('resume'))
     await stage('flight')
     assert.equal(await sub.getAttribute('data-sub'),'waveRay')
+    await icon('waveRay')
     if(touch){
       // Secondary touch pointers do not generate native click events.
       const dev=await c.newCDPSession(p),box=await el('stick').boundingBox(),btn=await sub.boundingBox()
       const stick={x:box.x+box.width*.78,y:box.y+box.height/2,id:1}
       const fire={x:btn.x+btn.width/2,y:btn.y+btn.height/2,id:2}
-      for(const [type,touchPoints] of [['touchStart',[stick]],['touchStart',[stick,fire]],['touchEnd',[stick]],['touchEnd',[]]]){
+      for(const [type,touchPoints] of [['touchStart',[stick]],['touchStart',[stick,fire]],['touchEnd',[]]]){
         await dev.send('Input.dispatchTouchEvent',{type,touchPoints})
       }
       await dev.detach()
     }else await p.keyboard.down('x')
     await p.waitForFunction(()=>+document.querySelector('[data-sub-fire]')?.dataset.charge>0)
+    await icon('waveRay')
     await press(el('pause'));const paused=(await state()).orbit.aux
     await stage('pause');await p.waitForTimeout(300)
     assert.deepEqual((await state()).orbit.aux,paused)

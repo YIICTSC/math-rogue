@@ -29,7 +29,7 @@ export function SubButton({r,t,art,launch}:Props&{launch:()=>void}){
   return <button data-sub-fire="" data-sub={k??''} data-charge={n} disabled={!k||!!n||!!r.orbit?.fx}
     onPointerDown={e=>{if(!e.button){e.preventDefault();launch()}}}
     onClick={e=>{if(!e.detail)launch()}} aria-keyshortcuts="X" aria-label={k?label+' · '+ready+' · X / Y':label}>
-    {k?<><span><img src={art('sub/'+k)} alt=""/>{ready}</span><strong>{label}</strong></>:
+    {k?<><strong>{label}</strong><img key={k} src={art('sub/'+k)} alt="" draggable={false}/><span>{ready}</span></>:
       <><span>＋ {label}</span><strong>{r.voyage===6?t('★を とろう','Find stars'):t('つぎの たび','Next run')}</strong></>}
   </button>
 }
