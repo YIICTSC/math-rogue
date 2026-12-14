@@ -1,10 +1,11 @@
+import WingDrone from './WingDrone'
 import {memo} from 'react'
 import {assetUrl} from '../../utils/assetPaths'
 import {projectAim,projectOrb,signalRing,type Orb} from './orbitPhysics'
 import type {Route} from './flight'
 
 type Props={
-  tick:number;probe?:number;route:Route;objects:readonly Orb[]; x:number; y:number; shield:boolean; companion:boolean; reduced:boolean
+  wide?:boolean;large?:boolean;tick:number;probe?:number;route:Route;objects:readonly Orb[]; x:number; y:number; shield:boolean; companion:boolean; reduced:boolean
 }
 const fill={position:'absolute',inset:0,width:'100%',height:'100%',display:'block'} as const
 // One physical diameter in both axes: the perspective foreshortens a
@@ -103,7 +104,7 @@ const Carrier=memo(function Carrier({kind,hp,tilt}:{kind:'boss'|'drone';hp:numbe
   </>
 })
 
-const tint={mist:'#a6ffd3',flare:'#ffad54',ice:'#84e5fb',calm:'#70d6fc',vein:'#ffbb64',storm:'#d3a0ff'}
+const tint={mist:'#a6ffd3',garden:'#87fadb',ruins:'#ffd791',rings:'#f597ff',forge:'#ff8657',flare:'#ffad54',ice:'#84e5fb',calm:'#70d6fc',vein:'#ffbb64',storm:'#d3a0ff'}
 
 // A runway disappearing into the same vanishing point as the projected
 // flight. Use the simulation clock only; reduced motion still shows depth.
@@ -133,7 +134,7 @@ function Corridor({tick,route,reduced}:Pick<Props,'tick'|'route'|'reduced'>){
   </svg>
 }
 
-export default function OrbitLayer({objects,x,y,shield,companion,reduced,tick,route,probe}:Props){
+export default function OrbitLayer({wide,large,objects,x,y,shield,companion,reduced,tick,route,probe}:Props){
   const aim=projectAim(x,y)
   const ring=probe!==undefined?signalRing(tick,probe):null
   return <div aria-hidden="true" data-orbit-layer="" style={{...fill,pointerEvents:'none'}}>
@@ -141,7 +142,7 @@ export default function OrbitLayer({objects,x,y,shield,companion,reduced,tick,ro
     {objects.map(projectOrb).map(o=>{
       const tilt=reduced?0:Math.max(-16,Math.min(16,Math.round(o.vx*75)))
       const beam=o.kind==='bolt'
-      const box=beam?{...bounds(o.x,o.y,.025*o.scale,.025*o.scale,8),width:'max(3px,'+(o.scale*1.2)+'cqmin)',boxShadow:'0 0 8px #20ebff',borderRadius:'50%'}:
+      const box=beam&&large?bounds(o.x,o.y,.045*o.scale,.045*o.scale,8):beam?{...bounds(o.x,o.y,.025*o.scale,.025*o.scale,8),width:'max(3px,'+(o.scale*1.2)+'cqmin)',boxShadow:'0 0 8px #20ebff',borderRadius:'50%'}:
         bounds(o.x,o.y,o.rx,o.ry,o.kind==='pulse'?8:12)
       const contact=o.kind==='rock'||o.kind==='boss'||o.kind==='drone'
       return <div key={o.id} data-orb={o.kind} data-z={o.z} style={{...box,zIndex:Math.round(120-o.z*100)}}>
@@ -151,11 +152,11 @@ export default function OrbitLayer({objects,x,y,shield,companion,reduced,tick,ro
           background:'#ff994922',boxShadow:'0 0 7px #ff944f65',
           border:'1px solid #ffcf928c'
         }}/>}
-        {o.kind==='spark'?<Burst life={o.hp} reduced={reduced}/>:o.kind==='drone'||o.kind==='boss'?<Carrier kind={o.kind} hp={o.hp} tilt={tilt}/>:<Sign kind={o.kind}/>}
+        {o.wing?<WingDrone wing={o.wing} hp={o.hp}/>:beam&&large?<svg viewBox="0 0 100 100" style={fill}><circle cx="50" cy="50" r="43" fill="#9cf7ff" stroke="white" strokeWidth="8"/></svg>:o.kind==='spark'?<Burst life={o.hp} reduced={reduced}/>:o.kind==='drone'||o.kind==='boss'?<Carrier kind={o.kind} hp={o.hp} tilt={tilt}/>:<Sign kind={o.kind}/>}
       </div>
     })}
     {ring&&<svg data-signal="" data-z={ring.z} viewBox="0 0 100 100"
-      style={{...bounds(ring.cx,ring.cy,.083*ring.scale,.083*ring.scale,26),zIndex:126}}>
+      style={{...bounds(ring.cx,ring.cy,(wide?.198:.083)*ring.scale,(wide?.198:.083)*ring.scale,26),zIndex:126}}>
       <ellipse cx="50" cy="50" rx="45" ry="45" fill="#40185177" stroke="#fff" strokeWidth="3"/>
       <circle cx="50" cy="50" r="40" fill="none" stroke="#ff83e6" strokeWidth="6" strokeDasharray="20 5"/>
       <path d="M33 38a17 14 0 1 1 28 12q-11 6-11 12M50 73v1" fill="none" stroke="#fff" strokeLinecap="round" strokeWidth="9"/>

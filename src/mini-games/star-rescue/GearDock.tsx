@@ -11,7 +11,8 @@ type Props={
   caption:string
 }
 
-const hue:Record<Kit,number>={wing:199,magnet:336,prism:266,scout:169,shield:207,pierce:19,cool:48,frost:181}
+const hue:Record<Kit,number>={wing:199,magnet:336,prism:266,scout:169,shield:207,pierce:19,cool:48,frost:181,
+  seeker:143,burst:15,orb:229,ricochet:204,nova:44,drill:34,medic:134,net:165,veil:213,beacon:292,turbo:45,twin:188}
 
 // An offer is derived from the saved wave. Highlighting a card is local to
 // this sheet: pause, cancel and reload never grant or re-roll an upgrade.

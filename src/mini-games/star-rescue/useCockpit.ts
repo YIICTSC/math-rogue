@@ -1,3 +1,4 @@
+import {liveGamepadSurface,readGameplayPad,PAD} from '../../hooks/useGameplayGamepad'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import type {PointerEvent} from 'react'
 import {MIN_X,MAX_X,MIN_Y,MAX_Y} from './flight'
@@ -81,6 +82,50 @@ export function useCockpit(initial:Position,pace:Pace,enabled:boolean,trigger:()
       clear()
     }
   },[enabled])
+
+  // A pad already held during the change of scene cannot start a shot.
+  // Poll only when a controller is connected, never during a locked lesson.
+  useEffect(()=>{
+    if(!enabled||typeof navigator.getGamepads!=='function')return
+    let timer=0,previous=performance.now(),before:boolean[]|undefined
+    let pressing=false,steering=false
+    const release=()=>{
+      if(pressing)releaseShot.current?.()
+      if(steering&&pointer.current===null){analog.current=zero;moveStick(zero)}
+      pressing=false;steering=false
+    }
+    function read(){
+      timer=0
+      let pad:Gamepad|undefined
+      try{pad=Array.from(navigator.getGamepads()).find(p=>p?.connected&&p.mapping==='standard')??undefined}catch{release();return}
+      if(!pad){release();before=undefined;return}
+      const now=performance.now(),live=liveGamepadSurface()
+      const state=readGameplayPad(pad,before??[],(now-previous)/1000)
+      if(before&&live?.dataset.gamepadLive==='star-rescue'&&moving.current){
+        const {buttons,pressed,x,y,dt}=state
+        if(pressed[PAD.B]||pressed[PAD.MENU])live.querySelector<HTMLButtonElement>('[data-pause]')?.click()
+        else if(pressed[PAD.X])live.querySelector<HTMLButtonElement>('[data-fast],[data-hint]')?.click()
+        else {
+          if(pointer.current===null&&!keys.current.size){
+            if(x||y){
+              steering=true;analog.current={x,y};moveStick(analog.current);slide(dt)
+            }else if(steering){steering=false;analog.current=zero;moveStick(zero)}
+          }
+          if(pressed[PAD.A]){pressing=true;shoot.current()}
+          if(pressing&&!buttons[PAD.A]){pressing=false;releaseShot.current?.()}
+        }
+      }else release()
+      before=state.buttons;previous=now;timer=requestAnimationFrame(read)
+    }
+    const connect=()=>{if(!timer)read()}
+    window.addEventListener('gamepadconnected',connect)
+    read()
+    return ()=>{
+      if(timer)cancelAnimationFrame(timer)
+      release()
+      window.removeEventListener('gamepadconnected',connect)
+    }
+  },[enabled,free])
 
   function steer(e:PointerEvent<HTMLDivElement>){
     if(pointer.current!==e.pointerId)return

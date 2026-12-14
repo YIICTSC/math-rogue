@@ -44,6 +44,20 @@ for(const seed of examples.values())for(const pilot of pilots)for(const [evt,ste
   pairs++
 }
 assert.deepEqual(rescueTranscript('not-a-pilot','intro'),[])
+assert.deepEqual(rescueTranscript('not-a-pilot','result'),[])
+for(const id of pilots)for(const step of [3,6,9,12])for(const seed of [41,42]){
+  const lines=rescueTranscript(id,'result','JAPANESE',seed,step)
+  assert.equal(lines.length,1)
+  const [line]=lines
+  assert.equal(line.speaker,id)
+  assert(line.url.startsWith('sfx/paper-plane-voices/'+id+'/win'))
+  const key=line.url.slice('sfx/paper-plane-voices/'.length,-4)
+  assert(PAPER_VOICE_MS[key]>0)
+  assert.equal(line.duration,Math.max(4000,PAPER_VOICE_MS[key]))
+  assert(line.text.endsWith(PAPER_BRIDGE_TEXT[key].hira))
+  assert(rescueTranscript(id,'result','ENGLISH',seed,step)[0].text.endsWith(PAPER_BRIDGE_TEXT[key].en))
+  if(step!==12)assert(!line.text.includes('かえろう'))
+}
 const zero={tick:2,objects:[],next:3,hits:0,down:0}
 assert.equal(flightSounds(zero,zero),undefined)
 assert.equal(flightSounds(zero,{...zero,tick:3,objects:[{kind:'bolt',id:2}]}),undefined)

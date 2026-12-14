@@ -3,7 +3,7 @@ import { PAPER_BRIDGE_LINES, PAPER_DEPUTY_NAMES, PAPER_DEPUTY_ENGLISH, PAPER_VOI
 import { PAPER_BRIDGE_TEXT } from '../../data/paperPlaneBridgeText'
 import { DUNGEON_CHRONICLE_VOICE_ACTORS as actors } from '../../data/dungeonChronicleVoiceActors'
 
-export type RescueCue = 'intro' | 'fire' | 'answer' | 'correct' | 'wave' | 'boss' | 'clear' | 'danger' | 'down'
+export type RescueCue = 'intro' | 'fire' | 'answer' | 'correct' | 'wave' | 'boss' | 'clear' | 'danger' | 'down' | 'result'
 export type Line = { text:string; url?:string; duration:number; speaker?:string; name?:string }
 const deputies=Object.keys(PAPER_DEPUTY_NAMES)
 // The launch seed is already saved. Use an independent stream, never consume
@@ -50,6 +50,19 @@ export function rescueTranscript(id:string,event:RescueCue,language?:LanguageMod
     // A single drone is not the end of a whole mission. Confirm the next shot instead.
     case 'down':return answer('load','ready4')
     case 'boss':return answer('encounter2','ready3')
+    case 'result': {
+      // V5's completed legs arrive as radio steps 3, 6, 9 and 12. Keep
+      // homecoming lines for the end and avoid the next-route variant
+      // on the last leg when the same actor has a neutral victory line.
+      const last=step>=12
+      const alternate=(Math.floor(step/3)+seed)%2===0
+      const first=PAPER_BRIDGE_LINES[id].win
+      const second=PAPER_BRIDGE_LINES[id].win2
+      const usable=(text:string)=>!text.includes(last?'次の航路':'帰ろう')
+      const key=usable(second)&&(!usable(first)||alternate)?'win2':'win'
+      const line=bridge(id,key)
+      return [{...line,duration:Math.max(4000,line.duration)}]
+    }
     case 'clear':return answer('win2',(seed&2)?'win':'win2')
     case 'answer':
     case 'fire':return [{speaker:id,text:pilotTag+calls[index%4][en?1:0],

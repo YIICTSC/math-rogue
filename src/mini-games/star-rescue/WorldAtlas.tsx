@@ -1,5 +1,5 @@
 import React from 'react'
-import {destinations,hidden,wave,type Flight,type Route,type Kit} from './flight'
+import {outer,destinations,hidden,wave,type Flight,type Route,type Kit} from './flight'
 import {loan} from './orbitPhysics'
 import {assetUrl} from '../../utils/assetPaths'
 import './atlas.css'
@@ -10,14 +10,15 @@ type Props={
   worlds:Names<Route>;names:Names<Kit>;combo:boolean;pair:()=>void
   t:(ja:string,en:string)=>string
 }
-const color={calm:'#75bdff',storm:'#c384ff',vein:'#ffc348',ice:'#8af3ff',mist:'#60faba',flare:'#ff7452'}
+const color={calm:'#75bdff',storm:'#c384ff',vein:'#ffc348',ice:'#8af3ff',mist:'#60faba',flare:'#ff7452',garden:'#93ff87',ruins:'#e3b77b',rings:'#ffd586',forge:'#ff5b23'}
 function planet(k:Route,unknown=false){
   return <i aria-hidden="true" className="sr-planet" style={{color:unknown?'#ffcefe':color[k]}}>{unknown?'?':''}</i>
 }
 
 export default function WorldAtlas({pilot,route,select,worlds,names,combo,pair,t}:Props){
   const {book}=pilot
-  const stations=destinations(book)
+  const deep=outer.some(k=>k===route)
+  const stations:readonly Route[]=deep?outer:destinations(book)
   const count=Math.ceil(stations.length/2)
   const leg=wave(pilot)
   const previous=book.path.at(-1)?.route
@@ -25,7 +26,9 @@ export default function WorldAtlas({pilot,route,select,worlds,names,combo,pair,t
     !book.secrets.includes('flare')?t('★に ふれる','Pick up a star'):t('ひみつの みち 2/2','Hidden paths 2/2')
   return <div className="sr-atlas" data-atlas="">
     <div className="sr-bearings">
-      <h2>{t('ほしの ちず','Star map')}</h2>
+      <button className="sr-atlas-turn" data-sector={deep?'outer':'inner'}
+        aria-label={deep?t('ちかくの ちずへ','View near map'):t('とおくの ちずへ','View deep map')}
+        onClick={()=>select(deep?'calm':'garden')}>{deep?t('‹ ちかくへ','‹ Near'):t('とおくへ ›','Deep ›')}</button>
       <small>{message}</small>
     </div>
     <div className="sr-log" data-itinerary="" aria-label={t('たどった みち','Journey')}>

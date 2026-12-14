@@ -110,7 +110,9 @@ function makeRadio(show:(s:Line|undefined)=>void,initialSound:boolean) {
           if(token!==serial||controller.signal.aborted||!volume()||document.hidden||c.state!=='running')return
           const voice=c.createBufferSource()
           voice.buffer=buffer;voice.connect(out);source=voice
-          const wait=Math.max(0,1150-(performance.now()-start))
+          // Leave a full readable beat for the pilot's result subtitle even
+          // when the original recording is shorter than four seconds.
+          const wait=Math.max(0,(event==='result'?4000:1150)-(performance.now()-start))
           voice.onended=()=>{
             if(token!==serial||source!==voice)return
             clearTimeout(timer)

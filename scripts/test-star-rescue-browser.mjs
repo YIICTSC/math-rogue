@@ -139,7 +139,7 @@ async function run(width,height,debug,touch){
     assert.deepEqual(await state(),stopped)
     await press(el('resume'));await stage('flight')
     if(width!==320)await press(el('fast'))
-    await stage('play')
+    await stage('play');await el('ready=true').waitFor()
     assert.ok(await el('shoot').evaluate(e=>document.activeElement===e))
     const start=await state()
     assert.equal(start.pilot,id)
@@ -200,30 +200,40 @@ async function run(width,height,debug,touch){
     await lock(wrong,touch)
     if(!touch)await shot()
     await p.locator('.sr-count').waitFor()
-    assert.deepEqual(await state(),start);assert.equal(await equation(),initial)
+    assert.deepEqual(await state(),{...start,stats:{...start.stats,misses:1}});assert.equal(await equation(),initial)
     await snap('hint')
     if(touch)await press(el('pause'));else await p.keyboard.press('Escape')
     await stage('pause')
     assert.ok(await el('resume').evaluate(e=>document.activeElement===e))
     const paused=await state()
     await press(el('exit'));await press(tile);await press(el('resume'))
-    await stage('play');assert.deepEqual(await state(),paused);assert.equal(await equation(),initial)
+    await stage('play');await el('ready=true').waitFor();assert.deepEqual(await state(),paused);assert.equal(await equation(),initial)
     if(width===390){assert.equal(await el('aurora="2d"').count(),1)}
-    for(let i=0;i<12;i++){
-      if(i){
-        if(i%3===0)await choose(i/3)
+    for(let i=0;i<24;i++){
+      if(i&&i%6<3){
+        if(i%6===0)await choose(i/6)
         await stage('flight')
-        if(i===9)await snap('bossFlight')
+        if(i===18)await snap('bossFlight')
         await press(el('fast'))
       }
-      await stage('play')
+      await stage('play');await el('ready=true').waitFor()
+      assert.equal(await el('round').getAttribute('data-round'),i%6>=3?'boss':'lane')
+      assert.equal(await el('tick').count(),0)
       const target=el('option="'+await solve()+'"')
       await lock(target)
-      if(i===9){await press(el('hint'));await snap('boss');await lock(target);await el('shoot').focus()}
+      if(i===21){await press(el('hint'));await snap('boss');await lock(target);await el('shoot').focus()}
       await shot()
       await stage('shot')
       assert.equal((await state()).step,i+1)
-      if(i%3===2&&i!==11){
+      if(i%6===5){
+        await stage('result')
+        assert.equal((await state()).phase,'result')
+        assert.equal(await el('solved').getAttribute('data-solved'),'6')
+        assert.equal(await el('first-try').getAttribute('data-first-try'),i===5?'5':'6')
+        if(i===5)await snap('result')
+        await press(el('next'))
+      }
+      if(i%6===5&&i!==23){
         await stage('gear')
         assert.equal(await el('gear').count(),3)
         const before=await state()
@@ -234,28 +244,28 @@ async function run(width,height,debug,touch){
         })))
         assert.equal(new Set(cards).size,3)
         assert.ok(cards.every(k=>!before.kit.includes(k)))
-        await press(el('gear').nth(i%3))
-        assert.equal(await el('gear').nth(i%3).getAttribute('aria-pressed'),'true')
-        if(i===2){
+        await press(el('gear').nth(Math.floor(i/6)))
+        assert.equal(await el('gear').nth(Math.floor(i/6)).getAttribute('aria-pressed'),'true')
+        if(i===5){
           await snap('gear')
           await press(el('gear-cancel'))
           assert.deepEqual(await state(),before)
           assert.ok(await el('gear-apply').isDisabled())
-          await press(el('gear').nth(i%3))
+          await press(el('gear').nth(Math.floor(i/6)))
           await press(el('pause'));await stage('pause')
           await press(el('resume'));await stage('gear')
           assert.ok(await el('gear-apply').isDisabled())
           assert.deepEqual((await state()).kit,before.kit)
-          await press(el('gear').nth(i%3))
+          await press(el('gear').nth(Math.floor(i/6)))
         }
-        if(i===2&&touch){
+        if(i===5&&touch){
           const pt=await at(el('gear-apply'))
           await p.touchscreen.tap(pt.x,pt.y)
           await p.touchscreen.tap(pt.x,pt.y)
         }else await press(el('gear-apply'))
         await stage('brief')
         assert.equal((await state()).phase,'brief')
-        assert.deepEqual((await state()).kit,[...before.kit,cards[i%3]])
+        assert.deepEqual((await state()).kit,[...before.kit,cards[Math.floor(i/6)]])
       }
     }
     await stage('clear')
