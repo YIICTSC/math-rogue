@@ -35,8 +35,9 @@ async function check(query, expected, {wrapper=false, managed=false}={}){
   const res=await ctx.request.get(manifest)
   assert(res.ok())
   const m=await res.json()
-  assert.equal(new URL(m.id,manifest).href,new URL('?play='+expected,base).href)
-  assert.equal(new URL(m.start_url,manifest).href,new URL('?play='+expected,base).href)
+  const launch=new URL(expected==='arduboy'?'gakuro-pocket.html':'?play='+expected,base).href
+  assert.equal(new URL(m.id,manifest).href,launch)
+  assert.equal(new URL(m.start_url,manifest).href,launch)
   assert.equal(new URL(m.scope,manifest).href,base.href)
   assert.equal(m.display,'standalone')
   for(const n of [180,192,512]){
@@ -58,6 +59,7 @@ try {
  }else{
   await check('?play=star-rescue','star-rescue')
   await check('?play=arduboy','arduboy')
+  await check('gakuro-pocket.html','arduboy')
   await check('?adminDebug=1&miniGame=star-rescue#test','star-rescue')
   await check('?play=arduboy&play=arduboy',null)
   await check('?play=arduboy&adminDebug=1',null)

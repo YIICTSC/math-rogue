@@ -142,13 +142,21 @@
         const standaloneEligible = (!build || build.textContent.includes('"entryResources"'))
           && !window.learningRogue?.isElectron && !window.Capacitor?.isNativePlatform?.()
           && /^https?:$/.test(location.protocol) && location.hostname !== 'math-rogue.vercel.app';
-        const pocket = standaloneEligible && paramsCount === 1 && params.get('play') === 'arduboy';
+        const pocket = standaloneEligible && ((paramsCount === 0 && /\/gakuro-pocket\.html$/.test(location.pathname)) || (paramsCount === 1 && params.get('play') === 'arduboy'));
         const rescue = standaloneEligible && ((paramsCount === 1 && params.get('play') === 'star-rescue')
             || (paramsCount === 2 && params.get('adminDebug') === '1' && params.get('miniGame') === 'star-rescue'));
         const rescueTitle = language === 'ENGLISH' ? 'Star Rescue' : 'ほしのレスキューたい';
         const standalone = pocket || rescue;
         const standaloneTitle = pocket ? 'GAKURO POCKET' : rescueTitle;
-        if (standalone) document.title = standaloneTitle;
+        if (standalone) {
+          document.title = standaloneTitle;
+          if (pocket) {
+            document.getElementById('shortcut-manifest').href = './manifest-arduboy.webmanifest';
+            document.getElementById('shortcut-favicon').href = './shortcut-icons/arduboy-192.png';
+            document.getElementById('shortcut-touch-icon').href = './shortcut-icons/arduboy-180.png';
+            document.getElementById('shortcut-apple-title').content = 'GAKURO POCKET';
+          }
+        }
         document.getElementById('startup-title').textContent = standalone ? standaloneTitle : language === 'ENGLISH' ? 'Learning Rogue' : language === 'HIRAGANA' ? 'がくしゅうローグ' : '学習ローグ';
         progress.setAttribute('aria-label', language === 'ENGLISH' ? 'Loading progress' : language === 'HIRAGANA' ? 'よみこみの しんちょく' : '読み込みの進捗');
         show(0, copy.loading);

@@ -17,6 +17,7 @@ function standaloneGame(): 'star-rescue' | 'arduboy' | null {
   // Invites, authentication, preview switches and ambiguous keys belong to the host.
   const q = new URLSearchParams(location.search);
   const count = [...q].length;
+  if (count === 0 && /\/gakuro-pocket\.html$/.test(location.pathname)) return 'arduboy';
   if (count === 1 && q.get('play') === 'arduboy') return 'arduboy';
   if (count === 1 && q.get('play') === 'star-rescue') return 'star-rescue';
   if (count !== 2 || q.get('adminDebug') !== '1' || q.get('miniGame') !== 'star-rescue') return null;

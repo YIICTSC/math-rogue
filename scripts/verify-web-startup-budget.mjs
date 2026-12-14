@@ -45,3 +45,15 @@ assert.equal(bootConfig.entry, `./${manifest[entry].file}`);
 assert(!/<script[^>]*type="module"[^>]*src=/.test(html), 'module evaluation waits for complete startup downloads');
 assert(!/startup-retry|location.reload\(/.test(html), 'startup never prompts or reloads the document');
 console.log('PASS: startup plan covers actual JS/CSS byte sizes and waits for complete downloads.');
+
+if (Array.isArray(bootConfig.entryResources)) {
+  const pocket = await readFile(path.join(root, 'gakuro-pocket.html'), 'utf8');
+  assert.match(pocket, /<title>GAKURO POCKET<\/title>/);
+  assert.match(pocket, /name="apple-mobile-web-app-title" content="GAKURO POCKET"/);
+  assert.match(pocket, /id="shortcut-manifest"[^>]*href="\.\/manifest-arduboy\.webmanifest"/);
+  assert.match(pocket, /id="shortcut-touch-icon"[^>]*href="\.\/shortcut-icons\/arduboy-180\.png"/);
+  const pm = JSON.parse(await readFile(path.join(root, 'manifest-arduboy.webmanifest'), 'utf8'));
+  assert.equal(pm.start_url, './gakuro-pocket.html');
+  assert.equal(pm.id, './gakuro-pocket.html');
+  console.log('PASS: iOS Pocket static install document and query-free manifest launch.');
+}
