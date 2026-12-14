@@ -241,3 +241,79 @@
  .sr-brief .sr-order>div{gap:2px}
  .sr-brief .sr-order [data-op=mix]{font-size:11px}
 }
+
+/* Flight journal, route loans and mission art. Only collected pictures are
+   inserted into the document. These grids are usable without transitions. */
+.sr-logo>div:first-child{gap:4px}
+.sr-logo>div:first-child button{font-size:.88em;padding-inline:6px}
+.sr-logo .sr-cover{width:100%;height:min(43dvh,42vw,380px);object-fit:contain;border-radius:18px}
+.sr-logo [data-gallery]{width:100%;color:var(--gold)}
+.sr-logo h1{line-height:1.05}
+.sr-root [data-music]:disabled{opacity:.72;cursor:default}
+.sr-root [data-music][aria-pressed]::before{content:none}
+.sr-routes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sr-routes button{min-width:0;padding-inline:2px}
+.sr-routes>small{color:var(--mint)}
+.sr-routes .sr-guide-link{font-size:.9em}
+.sr-routes [data-route][aria-pressed=true]::before{content:'✓'}
+.sr-free[data-route-sky=ice] .sr-sky{border-color:#8ad9ff;background-color:#296c8840}
+.sr-free[data-route-sky=vein] .sr-sky{border-color:#f2da88;background-color:#77703628}
+.sr-free[data-route-sky=storm] .sr-sky{border-color:#c380fc;background-color:#63209c38}
+.sr-root .sr-book,.sr-print,.sr-finale{display:grid;gap:10px;width:100%;height:100%;min-height:0}
+.sr-book{grid-template-rows:auto minmax(0,1fr)}
+.sr-book:has(.sr-recipes){grid-template-rows:auto auto minmax(0,1fr)}
+.sr-book .sr-hud{padding:3px 10px 3px 3px}
+.sr-book h2{font-size:1em}
+.sr-photos,.sr-recipes{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));padding:6px;overflow:auto}
+.sr-photos button,.sr-recipes>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;padding:4px}
+.sr-photos button:disabled{cursor:default;background:#0a2240;border-style:dashed}
+.sr-photos button img{width:100%;height:0;min-height:0;object-fit:contain;flex:1}
+.sr-photos b{display:block;font:700 1.55em/1 system-ui;color:var(--blue)}
+.sr-photos span{font-size:.87em;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.sr-print{grid-template-rows:minmax(0,1fr) auto}
+.sr-print img{width:100%;height:100%;min-height:0;object-fit:contain}
+.sr-print .sr-row{align-items:center}
+.sr-recipes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sr-recipes>div{word-break:keep-all;text-wrap:balance;overflow-wrap:anywhere;border:1px solid #4784b6;background:#031631da}
+.sr-recipes>div[data-active]{border:2px solid var(--mint);color:var(--mint)}
+.sr-finale{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
+.sr-finale figure{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%;min-height:0;gap:6px}
+.sr-finale img{width:100%;height:100%;min-height:0;object-fit:contain;align-self:end}
+.sr-finale figcaption{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--gold)}
+.sr-finale>div{display:grid;gap:10px}
+.sr-finale .sr-row button{font-size:.85em}
+@media(orientation:portrait){
+ .sr-photos{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+ .sr-finale{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .sr-finale figure{max-height:min(62dvh,66vw + 54px)}
+ .sr-logo .sr-cover{height:min(32dvh,56vw)}
+}
+@media(max-height:650px){
+ .sr-root .sr-book,.sr-finale,.sr-finale>div,.sr-photos,.sr-recipes{gap:5px}
+ .sr-finale>div{font-size:14px}
+ .sr-finale button{padding-block:3px}
+ .sr-finale .sr-row{gap:4px}
+ .sr-order .sr-routes>div{gap:4px}
+ .sr-order .sr-routes [data-route]{display:grid;gap:1px;width:100%;font-size:14px;justify-content:stretch;position:relative}
+ .sr-routes [data-route][aria-pressed=true]::before{position:absolute;left:2px;top:3px}
+ .sr-routes .sr-guide-link{font-size:13px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .sr-logo .sr-cover{height:23dvh}
+ .sr-title:has(button[data-launch]+button) .sr-logo .sr-cover{height:15dvh}
+ .sr-order .sr-routes{gap:2px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .sr-logo>div:first-child button{padding-inline:4px;font-size:13px}
+ .sr-logo .sr-cover{height:37dvh}
+ .sr-logo{gap:5px}
+ .sr-photos{padding:5px}
+ .sr-photos button{padding:2px;line-height:1.18}
+ .sr-photos span{font-size:12px}
+ .sr-finale>div>small{font-size:12px}
+ .sr-finale .sr-row button{letter-spacing:-.04em}
+ .sr-order .sr-routes [data-route]{font-size:13px}
+ .sr-brief .sr-routes [data-route] small{font-size:12px}
+}
+
+.sr-free[data-route-sky=ice] [data-orb=rock]{filter:hue-rotate(180deg)}

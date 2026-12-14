@@ -71,7 +71,14 @@ async function run(width,height,debug,touch){
     await tile.scrollIntoViewIfNeeded()
     assert.ok(!assets.some(x=>/StarRescue|flight\.ts|orbit\.css/.test(x)))
     await press(tile)
-    await stage('title');await snap('title')
+    await stage('title')
+    await el('title-card').evaluate(i=>i.decode())
+    await snap('title')
+    await press(el('gallery'));await stage('album')
+    assert.equal(await el('page').count(),6)
+    assert.equal(await p.locator('[data-page] img').count(),0)
+    assert.ok(!assets.some(x=>x.includes('/ending-')))
+    await press(el('book-back'));await stage('title')
     await press(el('launch'));await stage('captain')
     assert.equal(await el('pilot').count(),9)
     await press(el('chapter=magic'))
@@ -95,9 +102,13 @@ async function run(width,height,debug,touch){
       await press(el('op='+op))
       const limit=[5,20,9,9][i]
       await press(el('limit="'+limit+'"'))
-      const route=['calm','vein','storm','calm'][i]
+      const route=['calm','vein','storm','ice'][i]
       await press(el('route='+route))
-      if(i===0)await snap('route')
+      if(i===0){
+        await snap('route')
+        await press(el('recipes'));await stage('combos');await snap('combos')
+        await press(el('chart-back'));await stage('brief')
+      }
       await press(el('go'))
       await stage('flight')
       assert.equal((await state()).op,op);assert.equal((await state()).limit,limit)
@@ -209,7 +220,27 @@ async function run(width,height,debug,touch){
         await press(el('gear').nth(i%3))
       }
     }
-    await stage('clear');await snap('clear')
+    await stage('clear')
+    await el('ending').evaluate(i=>i.decode())
+    await snap('clear')
+    const firstPrint=await el('ending').getAttribute('data-ending')
+    assert.notEqual(firstPrint,'dawn')
+    await press(el('next-print'))
+    await el('ending').evaluate(i=>i.decode())
+    assert.notEqual(await el('ending').getAttribute('data-ending'),firstPrint)
+    const won=(await state()).book.pages
+    assert.ok(won.includes('dawn')&&won.includes('trail'))
+    assert.ok(!won.includes('ice')&&!won.includes('storm'))
+    await press(el('gallery'));await stage('album')
+    await p.locator('[data-page] img').evaluateAll(list=>Promise.all(list.map(i=>i.decode())))
+    assert.equal(await p.locator('[data-page] img').count(),won.length)
+    await snap('album')
+    await press(el('page=dawn'));await stage('print')
+    await el('picture=dawn').evaluate(i=>i.decode())
+    await snap('print')
+    await press(el('book-back'));await stage('album')
+    await press(el('book-back'));await stage('clear')
+    assert.ok(!assets.some(x=>/ending-(ice|storm)/.test(x)))
 
     assert.equal((await state()).kit.length,3)
     await press(el('again'))
@@ -217,6 +248,7 @@ async function run(width,height,debug,touch){
     await press(el('op=mix'));await press(el('mix=div'));await snap('mix');await press(el('go'));await stage('flight')
     assert.deepEqual((await state()).mix,['add','sub','div'])
     assert.notEqual((await state()).seed,start.seed)
+    assert.deepEqual((await state()).book.pages,won)
     await press(el('pause'));await press(el('exit'));await tile.waitFor()
     assert.deepEqual(await watched(),before)
     console.log('PASS full mission',width,touch)

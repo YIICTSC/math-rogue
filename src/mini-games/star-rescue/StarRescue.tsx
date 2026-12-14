@@ -6,9 +6,11 @@ import {trans} from '../../utils/textUtils'
 import StarRescueStage from './StarRescueStage'
 import {useCockpit} from './useCockpit'
 import {useRescueRadio} from './useRescueRadio'
-import {decode, depart, engage, equip, KEY, lane, launch, modes, offer, question, radius, routes, shoot, targetAt, wave} from './flight'
-import type {Flight, Kit, Limit, MathOp, Op, Pace, Route} from './flight'
-import {fly} from './orbitPhysics'
+import {decode, replay, depart, engage, equip, KEY, lane, launch, modes, offer, question, radius, routes, shoot, targetAt, wave} from './flight'
+import type {Flight, Replay, Ending, Kit, Limit, MathOp, Op, Pace, Route} from './flight'
+import {useRescueMusic} from './useRescueMusic'
+import {Gallery,Finish} from './VoyageBook'
+import {activePairs,fly,loan,pairs} from './orbitPhysics'
 import OrbitLayer from './OrbitLayer'
 import './orbit.css'
 
@@ -40,6 +42,9 @@ function Counters({op,a,b}:{op:Op;a:number;b:number}){
 export default function StarRescue({onExit,languageMode}:{onExit:()=>void;languageMode?:LanguageMode}){
   const t=(ja:string,en:string)=>languageMode==='ENGLISH'?en:ja
   const [run,setRun]=useState<Flight|null>(restore)
+  const [gallery,setGallery]=useState(false)
+  const [detail,setDetail]=useState<Ending|null>(null)
+  const [chart,setChart]=useState(false)
   const [home,setHome]=useState(true)
   const [fresh,setFresh]=useState(false)
   const [picking,setPicking]=useState(false)
@@ -67,8 +72,13 @@ export default function StarRescue({onExit,languageMode}:{onExit:()=>void;langua
   const [miss,setMiss]=useState<number>()
   const [beam,fire]=useState<number>()
   const root=useRef<HTMLDivElement>(null)
-  const page=picking?'captain':home||!run?'title':paused?'pause':run.phase
+  const page=gallery?(detail?'print':'album'):chart?'combos':picking?'captain':home||!run?'title':paused?'pause':run.phase
   const busy=beam!==undefined
+  const scene=paused?'pause':home?'title':busy||page==='play'?'study':run?.phase==='clear'?'ending':
+    run&&wave(run)===3?'boss':run?.route==='ice'?'calm':run?.route??'title'
+  const music=useRescueMusic(scene,Boolean(radio.caption))
+  const soundButton=<button data-music="" aria-pressed={music.enabled} aria-label={music.enabled?t('BGMを とめる','Music off'):t('BGMを つける','Music on')}
+    disabled={!music.available} onClick={music.toggle}>♫ {music.available?music.enabled?'ON':'OFF':t('なし','Off')}</button>
   const current=useRef(run)
   const held=useRef(false)
   const pending=useRef(false)
@@ -88,7 +98,7 @@ export default function StarRescue({onExit,languageMode}:{onExit:()=>void;langua
   const kitNames:Record<Kit,[string,string]>={
     wing:[t('ひろがる','Spread'),t('３ほうこうに うつ','Fire in 3 directions')],
     magnet:[t('じしゃく','Magnet'),t('ほしを ひきよせる','Pull stars closer')],
-    prism:[t('プリズム','Prism'),t('たおすと ほし２ばい','Double drone stars')],
+    prism:[t('プリズム','Prism'),t('たおすと ほし２ばい','Double defeat stars')],
     scout:[t('おとも','Scout'),t('みぎからも うつ','A buddy fires too')],
     shield:[t('バリア','Barrier'),t('ながく まもる','Longer shield')],
     pierce:[t('パワー','Power'),t('つよさ２ばい','Double power')],
@@ -97,9 +107,10 @@ export default function StarRescue({onExit,languageMode}:{onExit:()=>void;langua
   }
   const labels:Record<Op,string>={add:t('たしざん','Addition'),sub:t('ひきざん','Subtraction'),mul:t('かけざん','Multiply'),div:t('わりざん','Divide'),mix:t('ミックス','Mix')}
   const routeNames:Record<Route,[string,string]>={
-    calm:[t('月のうみ','Moon bay'),t('のんびり よけよう','Quiet, few rocks')],
-    storm:[t('いなずま','Storm'),t('ドローンが いっぱい','Drone rush')],
-    vein:[t('ほしの川','Star stream'),t('たくさん ひろおう','More stars')],
+    calm:[t('月のうみ','Moon bay'),t('いわ すくなめ','Few rocks')],
+    storm:[t('いなずま','Storm'),t('２き ずつ','Drone pairs')],
+    vein:[t('ほしの川','Star stream'),t('ほしの れつ','Star trail')],
+    ice:[t('すいしょう','Crystal'),t('こおりと ほし','Ice & stars')],
   }
   function remember(next:Flight){
     current.current=next;setRun(next)
@@ -109,10 +120,45 @@ export default function StarRescue({onExit,languageMode}:{onExit:()=>void;langua
   function start(){
     const key=seed()
     const next={...launch(key===run?.seed?key%0xffffffff+1:key,op,limit,pace,pilot,assist),mix:mix.length>1?mix:[...modes],route}
+    next.book.pages=[...(run?.book.pages??[])]
     cockpit.reset(next)
     remember(next)
     setHome(false);setPicking(false);setFresh(false);pause(false)
     setHint(false);setMiss(undefined);setMissedSky(false)
+  }
+  const effects=[
+    t('ひだりからも うつ','Fire on both sides'),
+    t('ひろった ほしも ２ばい','Picked-up stars double too'),
+    t('ふせいだ たまが ほしに','Blocked shots become stars'),
+    t('はやくて つよさ３の ひかり','Fast shots with 3 power')
+  ]
+  function combinations(r:Flight){
+    const active=activePairs(r.kit,route)
+    return <section className="sr-book">
+      <div className="sr-hud">
+        <button data-first="" data-chart-back="" onClick={()=>setChart(false)}>‹ {t('もどる','Back')}</button>
+        <h2>{t('そうびの くみあわせ','Gear pairs')}</h2>
+      </div>
+      <small>{t('みちの そうびも つかえるよ。おなじものは １つぶん。','Route loans count once, even if owned.')}</small>
+      <div className="sr-recipes">{pairs.map(([a,b],i)=>
+        <div key={a} data-active={active.includes(i)||undefined}>
+          <b>{active.includes(i)?'✓ ':''}{kitNames[a][0]} ＋ {kitNames[b][0]}</b>
+          <small>{effects[i]}</small>
+        </div>)}
+      </div>
+    </section>
+  }
+  function prepare(next:Flight){
+    setMix(next.mix);setOp(next.op);setRoute(next.route);setLimit(next.limit)
+    remember(next)
+  }
+  function restart(mode:Replay){
+    if(!run)return
+    radio.stop()
+    const next=replay(run,mode,seed())
+    cockpit.reset(next)
+    prepare(next)
+    setMissedSky(false);setMiss(undefined);setHint(false)
   }
   function leave(){radio.stop();onExit()}
   function rest(){
@@ -213,7 +259,7 @@ export default function StarRescue({onExit,languageMode}:{onExit:()=>void;langua
       if(document.activeElement===document.body&&next?.isConnected)next.focus({preventScroll:true})
     })
     return ()=>cancelAnimationFrame(frame)
-  },[page,busy,fresh,run?.step])
+  },[page,busy,fresh,run?.step,detail])
 
   useEffect(()=>{
     function key(e:KeyboardEvent){
@@ -221,7 +267,9 @@ export default function StarRescue({onExit,languageMode}:{onExit:()=>void;langua
       if(e.key==='Escape'){
         e.preventDefault();e.stopPropagation()
         if(!e.repeat){
-          if(picking)setPicking(false)
+          if(gallery){if(detail)setDetail(null);else setGallery(false)}
+          else if(chart)setChart(false)
+          else if(picking)setPicking(false)
           else if(page==='title'||page==='clear')leave()
           else togglePause()
         }
@@ -266,10 +314,10 @@ export default function StarRescue({onExit,languageMode}:{onExit:()=>void;langua
   </div>
   const title=<div className="sr-title">
     <div className="sr-logo">
-      <div>{back}<button data-light="" aria-pressed={lightMode} onClick={()=>setLightMode(!lightMode)}>{lightMode?t('かるい 2D','Lite 2D'):'3D'}</button></div>
+      <div>{back}{soundButton}<button data-light="" aria-pressed={lightMode} onClick={()=>setLightMode(!lightMode)}>{lightMode?t('かるい 2D','Lite 2D'):'3D'}</button></div>
       <h1><span>{t('けいさん シューティング','MATH SHOOTER')}</span>{t('ほしのレスキューたい','Star Rescue')}</h1>
-      <div className="sr-model"><StarRescueStage x={.5} y={.5} showpiece lowPower={lightMode} reducedMotion={reduced}/></div>
-      <p>{t('ねらって シュート！ ほしを たすけよう','Shoot the answer to rescue the stars!')}</p>
+      <img className="sr-cover" data-title-card="" src={art('title')} alt=""/>
+      <button data-gallery="" onClick={()=>setGallery(true)}>❖ {t('アルバム','Album')}　{run?.book.pages.length??0} / 6</button>
     </div>
     {run&&run.phase!=='clear'&&!fresh?<div className="sr-settings">
       <h2>{t('とちゅうの ぼうけん','Saved flight')}</h2>
@@ -313,7 +361,8 @@ export default function StarRescue({onExit,languageMode}:{onExit:()=>void;langua
     if(paused)return <div className="sr-settings">
       <h2>Ⅱ　{t('ひとやすみ','Paused')}</h2>
       {paceButtons}
-      <div className="sr-row">{voice}{assistButton}</div>
+      <div className="sr-row">{voice}{soundButton}</div>
+      {assistButton}
       <button data-first="" data-resume="" className="sr-go" onClick={togglePause}>▶ {t('つづける','Resume')}</button>
       <button data-exit="" onClick={leave}>{offline?t('ほぞんせず おわる','Exit unsaved'):t('ほぞんして おわる','Save and exit')}</button>
     </div>
@@ -328,14 +377,8 @@ export default function StarRescue({onExit,languageMode}:{onExit:()=>void;langua
       <span className="sr-kit">{r.kit.map(k=><b key={k} title={kitNames[k][0]}>{symbols[k]}</b>)}</span>
       <button data-pause="" onClick={togglePause}>❚❚ {t('やすむ','Pause')}</button>
     </div>
-    if(!busy&&r.phase==='clear')return <div className="sr-settings">
-      <small>MISSION COMPLETE</small>
-      <h1>{t('だいせいこう！','Mission clear!')}</h1>
-      {message(radio.caption)}
-      <strong>{t('たすけた ほし','Stars rescued')}　{summary}</strong>
-      <button className="sr-go" data-first="" data-again="" onClick={start}>▶ {t('もう いっかい','Fly again')}</button>
-      <div className="sr-row"><button onClick={()=>{radio.stop();setHome(true)}}>{t('えらびなおす','Settings')}</button>{back}</div>
-    </div>
+    if(!busy&&r.phase==='clear')return <Finish t={t} flight={r} restart={restart} radio={radio.caption}
+      view={()=>setGallery(true)} back={()=>{radio.stop();setHome(true)}}/>
     if(!busy&&r.phase==='brief'){
       const tables=op==='mul'||op==='div'||(op==='mix'&&mix.some(m=>m==='mul'||m==='div'))
       const onlyTables=tables&&(op!=='mix'||mix.every(m=>m==='mul'||m==='div'))
@@ -355,11 +398,15 @@ export default function StarRescue({onExit,languageMode}:{onExit:()=>void;langua
               {onlyTables?n+t('のだんまで','× table'):n===9?t('１けた','1 digit'):n+t('まで',' max')}</button>)}</div>
             {tables&&<small>{t('× ÷ は ','× ÷: ')}{limit===5?5:9}{t('のだんまで・あまりなし','× tables, no remainder')}</small>}
           </div>
-          <div>
-            <h2>{t('みちを えらぶ','Pick a route')}</h2>
-            {routes.map(k=><button key={k} data-route={k} aria-pressed={route===k} onClick={()=>setRoute(k)}>
-              {routeNames[k][0]}<small>{routeNames[k][1]}</small>
-            </button>)}
+          <div className="sr-routes">
+            <h2>{t('みちと かしだし','Route & loan')}</h2>
+            <div>{routes.map(k=><button key={k} data-route={k} aria-pressed={route===k} onClick={()=>setRoute(k)}>
+              {routeNames[k][0]}<small>{symbols[loan(k)]} {kitNames[loan(k)][0]}</small>
+            </button>)}</div>
+            <small>{routeNames[route][1]} · {kitNames[loan(route)][1]}</small>
+            <button className="sr-guide-link" data-recipes="" onClick={()=>setChart(true)}>
+              {activePairs(r.kit,route).length?t('★ コンボあり','★ Combo'):t('そうびの くみあわせ','Gear pairs')} ›
+            </button>
           </div>
         </div>
         <button className="sr-go" data-go="" data-first="" disabled={op==='mix'&&mix.length<2}
@@ -374,8 +421,9 @@ export default function StarRescue({onExit,languageMode}:{onExit:()=>void;langua
     if(!busy&&r.phase==='gear')return <>{hud}<div className="sr-pick">
       {message(radio.caption)}
       <h2>{t('ひとつ えらんで パワーアップ！','Choose an upgrade')}</h2>
-      <div>{offer(r).map(k=><button key={k} data-aim="" data-gear={k} onClick={()=>remember(equip(r,k))}>
+      <div>{offer(r).map(k=><button key={k} data-aim="" data-gear={k} onClick={()=>prepare(equip(r,k))}>
         <b aria-hidden="true">{symbols[k]}</b>{kitNames[k][0]}<small>{kitNames[k][1]}</small>
+        {r.book.picks[stage]===k&&<small>{t('まえの そうび','Previous')}</small>}
       </button>)}</div>
     </div></>
     const q=question(r.seed,step,r.op,r.limit,r.mix)
@@ -407,7 +455,7 @@ export default function StarRescue({onExit,languageMode}:{onExit:()=>void;langua
     </div>
     if(open&&r.orbit){
       const o=r.orbit
-      return <div className="sr-flight sr-free">
+      return <div className="sr-flight sr-free" data-route-sky={r.route}>
         {hud}
         <div className="sr-crown"><h2>{boss?'BOSS':routeNames[r.route][0]} · {1+r.step%3}/3</h2></div>
         <div className="sr-clue">
@@ -453,7 +501,11 @@ export default function StarRescue({onExit,languageMode}:{onExit:()=>void;langua
   return <div ref={root} className="sr-root" data-offline={offline||undefined}
     data-star-rescue={busy&&!paused?'shot':page} data-pace={pace}
     style={{backgroundImage:'linear-gradient(0deg,#050d2266,#07153344),url("'+art('space')+'")'}}>
-    <div className="sr-shell">{picking?pilotPicker:home||!run?title:mission(run)}</div>
+    <div className="sr-shell">
+      {gallery?<Gallery t={t} pages={run?.book.pages??[]} detail={detail} show={setDetail}
+        close={()=>{if(detail)setDetail(null);else setGallery(false)}}/>:
+        chart&&run?combinations(run):picking?pilotPicker:home||!run?title:mission(run)}
+    </div>
     {offline&&<div role="alert" className="sr-alert">{t('ほぞん できません。このまま あそべます','Save unavailable. Play can continue.')}</div>}
   </div>
 }

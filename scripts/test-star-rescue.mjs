@@ -5,7 +5,7 @@ const result=await build({
   stdin:{contents:"export * from './flight';export * from './orbitPhysics'",resolveDir:'src/mini-games/star-rescue'},
   bundle:true,write:false,platform:'node',format:'esm'
 })
-const {targetAt,lane,radius,launch,question,wave,shoot,depart,engage,equip,offer,decode,fly,kits,routes,modes} =
+const {targetAt,lane,radius,launch,question,wave,shoot,depart,engage,equip,offer,decode,fly,kits,routes,modes,endings,replay} =
   await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'))
 const roundtrip=r=>assert.deepEqual(decode(JSON.stringify(r)),r)
 const combinations=new Set(),fields=new Set()
@@ -87,3 +87,61 @@ for(const seed of [1,25,2147483647,4294967295])for(const route of routes)for(con
   }
 }
 console.log('PASS 1,296 full runs / '+combinations.size+' kits; 20,002 exact targeting coordinates; collision, boss, resume and invalid-save checks')
+
+// Old checkpoints lack the journal, including on a partially played stage.
+// Re-opening or practising a route cannot grant duplicate progress.
+const prizes=new Set()
+for(let entry=0;entry<256;entry++){
+  let r=launch(1+entry,'add',5,'calm')
+  for(let i=0;i<4;i++){
+    const route=routes[(entry>>(i*2))&3]
+    r=depart(r,['add','sub','mix','div'][i],[5,9,10,20][i],['add','sub','div'],route)
+    for(let j=0;j<3;j++){
+      const {book,...legacy}=r
+      const old=decode(JSON.stringify(legacy))
+      assert.equal(old.pilot,r.pilot)
+      assert.deepEqual(old.orbit,r.orbit)
+      assert.equal(old.step,r.step)
+      roundtrip(old)
+      if(entry%2===1)for(let t=0;t<200;t++)r={...r,orbit:fly(r.orbit,r,{x:.5,y:.76,held:true})}
+      r=engage(r)
+      const q=question(r.seed,r.step,r.op,r.limit,r.mix)
+      r=shoot(r,q.answer)
+    }
+    if(i<3)r=equip(r,offer(r)[i])
+  }
+  assert.equal(r.phase,'clear');roundtrip(r)
+  assert.ok(r.book.pages.includes('dawn'))
+  assert.equal(r.book.pages.includes('trail'),new Set(r.book.path.map(p=>p.route)).size>=3)
+  for(const id of r.book.pages)prizes.add(id)
+  assert.deepEqual(r.book.pages,r.book.fresh)
+  assert.equal(shoot(r,0),r)
+  const surprise=replay(r,'surprise',r.seed)
+  assert.notEqual(surprise.seed,r.seed)
+  assert.deepEqual(surprise.book.pages,r.book.pages)
+  assert.equal(new Set(surprise.book.guide.map(p=>p.route)).size,4)
+  const loop=replay(r,'again',r.seed);assert.notEqual(loop.seed,r.seed)
+  assert.deepEqual(loop.book.pages,r.book.pages)
+  let practice=replay(r,'practice',999)
+  assert.equal(practice.seed,r.seed)
+  for(let i=0;i<4;i++){
+    const plan=r.book.path[i]
+    for(const key of ['op','limit','mix','route'])assert.deepEqual(practice[key],plan[key])
+    practice=depart(practice,practice.op,practice.limit,practice.mix,practice.route)
+    for(let j=0;j<3;j++){
+      practice=engage(practice)
+      const q=question(practice.seed,practice.step,practice.op,practice.limit,practice.mix)
+      practice=shoot(practice,q.answer)
+    }
+    if(i<3){
+      assert.ok(offer(practice).includes(practice.book.picks[i]))
+      practice=equip(practice,practice.book.picks[i])
+    }
+    roundtrip(practice)
+  }
+  assert.equal(practice.phase,'clear')
+  assert.deepEqual(practice.book.pages,r.book.pages)
+  assert.deepEqual(practice.book.fresh,[])
+}
+assert.deepEqual(prizes,new Set(endings))
+console.log('PASS: 256 itineraries, all 6 ending cards, no duplicates on practice and v1 run restoration')
