@@ -8,6 +8,7 @@ const guide=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/guide.ts
 const reserve=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/reserve.ts')
 const meadow=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/Meadow.tsx')
 const lab=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/riverExperiment.ts')
+const canopy=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/silkTrail.ts')
 test('capture, six-member limit, reserves, study, learn, evolve, integrity guard',()=>{
  const save=game.start('ember')
  for(let i=0;i<7;i++){
@@ -1815,4 +1816,82 @@ test('River lab: no encounter, ownership, growth, money, study, or optional obse
  game.travel(s,'water');[s.x,s.y]=game.gatePoint
  assert.ok(lab.labOpen(s))
  assert.ok(lab.experiments.every(k=>lab.completed(s,k)))
+})
+
+function silkTrip(){
+ const s=game.start('ember')
+ game.observe(s,'silk',true)
+ game.observe(s,'leaf',true)
+ Object.assign(s,{dew:true,region:'forest',x:5,y:4,wins:['member','captain']})
+ assert.equal(canopy.trailOpen(s),false)
+ for(let i=0;i<7;i++){
+  const b=game.encounter(s,'silk')
+  game.castNet(s,b,0)
+  game.settle(s,b)
+  s.roster[i+1].nickname='コト'
+ }
+ assert.ok(game.valid(s))
+ return s
+}
+
+test('Dew-silk: a specific reserve partner bridges both gaps; the journal never moves the expedition',()=>{
+ const s=silkTrip()
+ const before=structuredClone(s)
+ assert.ok(canopy.trailOpen(s))
+ assert.ok(!canopy.startTrail(s,0))
+ assert.ok(!canopy.startTrail(s,8))
+ assert.ok(!canopy.startTrail({...s,region:'school'},7))
+ assert.ok(!s.squad.includes(7))
+ assert.ok(canopy.startTrail(s,7))
+ assert.ok(!canopy.startTrail(s,6))
+ function step(cmd,cell,bridges){
+  assert.ok(canopy.moveTrail(s,cmd))
+  assert.deepEqual(s,{...before,silkTrail:{index:7,cell,bridges,done:cmd==='inspect'}})
+  assert.deepEqual(game.migrate(JSON.parse(JSON.stringify(s))),s)
+ }
+ assert.ok(!canopy.moveTrail(s,'spin'))
+ assert.ok(!canopy.moveTrail(s,'inspect'))
+ step('right',29,0);step('up',22,0)
+ assert.ok(!canopy.moveTrail(s,'right'))
+ step('spin',22,1)
+ assert.ok(!canopy.moveTrail(s,'spin'))
+ step('right',23,1);step('right',24,1);step('up',17,1);step('right',18,1)
+ assert.ok(!canopy.moveTrail(s,'right'))
+ step('spin',18,2)
+ step('right',19,2);step('right',20,2);step('up',13,2);step('up',6,2)
+ assert.ok(!canopy.moveTrail(s,'right')) // cannot wrap to the next row
+ step('inspect',6,2)
+ assert.ok(!canopy.moveTrail(s,'inspect'))
+ for(const d of ['down','down','left','left','left','down','left','left','down','left'])assert.ok(canopy.moveTrail(s,d))
+ assert.deepEqual(s.silkTrail,{index:7,cell:28,bridges:2,done:true})
+})
+
+test('Dew-silk: recover bad steps, retain old journals, follow partner identity through evolution and travel',()=>{
+ const old=silkTrip()
+ assert.deepEqual(game.migrate(old),old)
+ const s=structuredClone(old)
+ canopy.startTrail(s,7)
+ const r=s.silkTrail
+ for(const cell of [null,1.5,-1,35,6,23,19,18,20,30,'28']){
+  const broken={...old,silkTrail:{...r,cell}}
+  assert.equal(game.valid(broken),false)
+  assert.deepEqual(game.migrate(broken),s)
+  assert.equal(broken.silkTrail.cell,cell)
+ }
+ for(const patch of [{index:0},{index:8},{bridges:3},{done:true},{done:1}]){
+  assert.deepEqual(game.migrate({...old,silkTrail:{...r,...patch}}),old)
+ }
+ assert.throws(()=>game.migrate({...s,squad:[],silkTrail:{...r,cell:99}}))
+ assert.ok(reserve.movePartner(s,7,'lead'))
+ assert.ok(reserve.editProfile(s,7,{nickname:'モモ'}))
+ const p=s.roster[7]
+ p.xp=20;p.bond=2;game.evolve(p,s)
+ assert.ok(reserve.movePartner(s,7,'reserve'))
+ game.travel(s,'school')
+ assert.equal(canopy.moveTrail(s,'right'),false)
+ game.travel(s,'forest')
+ const loaded=game.migrate(structuredClone(s))
+ assert.equal(loaded.roster[loaded.silkTrail.index].nickname,'モモ')
+ assert.equal(loaded.roster[loaded.silkTrail.index].id,'wing')
+ assert.ok(canopy.moveTrail(loaded,'right'))
 })
