@@ -82,12 +82,43 @@ try {
     await close.click();
     await dialog.waitFor({state:'detached'});
     assert(await p.locator('.mini-launcher').isVisible());
+    const launcherReady=async id=>{
+      await p.waitForFunction(id=>{
+        const button=document.activeElement;
+        return button?.getAttribute('data-mini-game-id')===id &&
+          !button.closest('[inert]') && !document.querySelector('dialog[open]');
+      },id);
+      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      assert.equal(await p.evaluate(()=>document.activeElement?.getAttribute('data-mini-game-id')),id);
+      console.log('Focus returned to',id,language);
+    };
+    await launcherReady('LEARNING_TCG');
+    const answerLocked=game(p,'GO_HOME');
+    assert.equal(await answerLocked.getAttribute('data-mini-game-locked'),'true');
+    await answerLocked.scrollIntoViewIfNeeded();
+    await answerLocked.evaluate(b=>b.scrollIntoView({block:'center',behavior:'instant'}));
+    await p.waitForFunction(()=>{
+      const btn=document.querySelector('button[data-mini-game-id="GO_HOME"]');
+      if(!btn||btn.closest('[inert]')) return false;
+      const rect=btn.getBoundingClientRect();
+      return btn.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+    });
+    if(viewport.width<900) await answerLocked.tap(); else {
+      await answerLocked.focus();
+      assert(await answerLocked.evaluate(b=>b===document.activeElement));
+      await answerLocked.press('Enter');
+    }
+    await dialog.waitFor();
+    assert.match(await dialog.innerText(),{
+      JAPANESE: /どの単元.*合計500問.*問題の正解数.*0 \/ 500.*あと 500 問/s,
+      ENGLISH: /500 correct answers.*any unit.*Correct answers.*0 \/ 500.*500 more answers/s,
+      HIRAGANA: /どの たんげん.*500もん.*もんだいの せいかいすう.*0 \/ 500.*あと 500 もん/s,
+    }[language]);
+    await p.screenshot({path:join(output,`locked-answers-${language}.png`)});
+    await close.click();
+    await dialog.waitFor({state:'detached'});
+    await launcherReady('GO_HOME');
     if(language==='JAPANESE') {
-      const answerLocked=game(p,'GO_HOME');
-      await answerLocked.tap();
-      await dialog.waitFor();
-      assert.match(await dialog.innerText(),/算数の正解数.*0 \/ 500.*あと 500 問/s);
-      await close.tap();
       await game(p,'GAKURO_ISLAND').tap();
       await p.locator('.mini-launcher').waitFor({state:'detached'});
     }
