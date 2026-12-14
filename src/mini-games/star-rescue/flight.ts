@@ -1,3 +1,4 @@
+import {validAux,type Aux} from './auxiliary'
 import {PROTAGONISTS} from '../../three/protagonistCatalog'
 import {question,shuffled} from './lesson'
 import type {MathOp,Limit,Op} from './lesson'
@@ -24,7 +25,7 @@ export type Ending=typeof endings[number]
 type Plan={op:Op;limit:Limit;mix:MathOp[];route:Route}
 type Journal={
   pages:Ending[]; fresh:Ending[]; path:Plan[]
-  guide:Plan[]; picks:Kit[]; secrets:Secret[]
+  guide:Plan[]; picks:Kit[]; secrets:Secret[]; finds?:Route[]
 }
 export const emptyBook=():Journal=>({pages:[],fresh:[],path:[],guide:[],picks:[],secrets:[]})
 export function qualify(r:Flight):Ending[]{
@@ -33,8 +34,8 @@ export function qualify(r:Flight):Ending[]{
   if(r.kit.includes('scout')||r.kit.includes('shield'))results.push('escort')
   if(new Set(visits).size>=3)results.push('trail')
   if(r.stars>=32)results.push('stars')
-  if(visits.filter(x=>x==='storm').length>=2)results.push('storm')
-  if(visits.filter(x=>x==='ice').length>=2)results.push('ice')
+  if(visits.filter(x=>x==='storm').length>=(r.voyage===6?1:2))results.push('storm')
+  if(visits.filter(x=>x==='ice').length>=(r.voyage===6?1:2))results.push('ice')
   return results
 }
 function finish(r:Flight):Flight{
@@ -47,6 +48,7 @@ export function replay(r:Flight,kind:Replay,nextSeed:number):Flight{
   if(r.phase!=='clear')return r
   const key=kind==='practice'?r.seed:nextSeed===r.seed?nextSeed%0xffffffff+1:nextSeed
   const base=voyage(key,r.op,r.limit,r.pace,r.pilot,r.assist)
+  if(r.voyage===6||kind!=='practice')base.voyage=6
   const turns=shuffled(allDestinations(r.book),key)
   const plans=Array.from({length:4},(_,i)=>{
     // Surprise varies the sky, not the school subjects that were enabled.
@@ -55,6 +57,7 @@ export function replay(r:Flight,kind:Replay,nextSeed:number):Flight{
   })
   const book={...emptyBook(),pages:[...r.book.pages],secrets:[...r.book.secrets],
     guide:kind==='again'?[]:plans,picks:kind==='practice'?[...r.kit]:[]}
+  if(r.book.finds)Object.assign(book,{finds:[...r.book.finds]})
   // Practising an interrupted V4 trip preserves its original draws.
   if(kind==='practice'&&r.pool!==5){delete base.pool;delete base.difficulty}
   else base.difficulty=r.difficulty??'safe'
@@ -67,6 +70,7 @@ function readBook(book:Journal|undefined,phase:Flight['phase'],stage:number):Jou
     return clean
   }
   if(Array.isArray(book.secrets))clean.secrets=hidden.filter(k=>book.secrets.includes(k))
+  if(Array.isArray(book.finds))clean.finds=[...new Set(book.finds.filter(k=>allDestinations(clean).includes(k)))]
   function plans(list:Plan[],max:number){
     if(!Array.isArray(list)||list.length>max||!list.every(p=>p&&allDestinations(clean).includes(p.route)&&validSettings(p.op,p.limit,p.mix,p.route)))return []
     return list.map(({op,limit,mix,route})=>({op,limit,mix,route}))
@@ -83,11 +87,12 @@ function readBook(book:Journal|undefined,phase:Flight['phase'],stage:number):Jou
 }
 
 export type Difficulty='safe'|'hard'|'extreme'
-export const durability=(d?:Difficulty)=>d==='extreme'?2:d==='hard'?5:0
+export const durability=(d?:Difficulty,v?:6)=>d==='extreme'?2:d==='hard'?5:d==='safe'&&v===6?10:0
 type StageRecord={stars:number;down:number;damage:number;misses:number}
 export type Flight = {
+  aux?:Aux
   difficulty?:Difficulty;stats?:StageRecord
-  book:Journal; pool?:5
+  book:Journal; pool?:5; voyage?:6
   pilot:string; assist:boolean; x:number; y:number
   seed:number; op:Op; mix:MathOp[]; limit:Limit; pace:Pace; step:number; kit:Kit[]
   phase:'brief'|'flight'|'play'|'gear'|'clear'|'result'|'crash'; stars:number; down:number
@@ -110,6 +115,14 @@ export const launch=(seed:number,op:Op,limit:Limit,pace:Pace,pilot='high-school-
 // V1–V4 can finish and rehearse the exact old 12-question course. Only a
 // fresh expedition starts the 24-question format with the expanded draft.
 export const voyage=(...args:Parameters<typeof launch>):Flight=>({...launch(...args),pool:5,difficulty:'safe'})
+export const expedition=(...args:Parameters<typeof launch>):Flight=>({...voyage(...args),voyage:6})
+export const visited=(r:Flight,k:Route)=>r.voyage===6&&r.book.path.some(p=>p.route===k)
+export function nextRoute(r:Flight,preferred?:Route):Route{
+  const choices=allDestinations(r.book)
+  if(preferred&&choices.includes(preferred)&&!visited(r,preferred))return preferred
+  const i=choices.indexOf(r.route)
+  return [...choices.slice(i+1),...choices.slice(0,i+1)].find(k=>!visited(r,k))??'calm'
+}
 export const span=(r:{pool?:5})=>r.pool===5?6:3
 export const radioStep=(r:Flight)=>r.pool===5?Math.floor(r.step/2):r.step
 export const bossRound=(r:Flight,step=r.step)=>r.pool===5?step%6>=3:Math.floor(step/3)===3
@@ -118,7 +131,7 @@ function validSettings(op:Op,limit:Limit,mix:MathOp[],route:Route){
     Array.isArray(mix)&&mix.length>=2&&mix.length<=4&&new Set(mix).size===mix.length&&mix.every(k=>modes.includes(k))
 }
 export function depart(r:Flight,op:Op,limit:Limit,mix:MathOp[],route:Route):Flight{
-  if(r.phase!=='brief'||!allDestinations(r.book).includes(route)||!validSettings(op,limit,mix,route))return r
+  if(r.phase!=='brief'||visited(r,route)||!allDestinations(r.book).includes(route)||!validSettings(op,limit,mix,route))return r
   const plan={op,limit,mix:[...mix],route}
   const next={...r,...plan,book:{...r.book,path:[...r.book.path,plan]},x:.5,y:.76}
   if(r.pool===5)next.stats={stars:r.stars,down:r.down,damage:0,misses:0}
@@ -127,11 +140,11 @@ export function depart(r:Flight,op:Op,limit:Limit,mix:MathOp[],route:Route):Flig
 // Contact damage only exists during flight. A collision invulnerability
 // window belongs to the orbit and persists in its mid-leg checkpoint.
 export function hull(r:Flight){
-  return Math.max(0,durability(r.difficulty)-(r.stats?.damage??0)-(r.orbit?.hits??0))
+  return Math.max(0,durability(r.difficulty,r.voyage)-(r.stats?.damage??0)-(r.orbit?.hits??0))
 }
 export function checkHull(r:Flight):Flight{
-  if(r.phase!=='flight'||!r.stats||!durability(r.difficulty)||hull(r)>0)return r
-  return {...r,phase:'crash',orbit:null,stats:{...r.stats,damage:durability(r.difficulty)},x:.5,y:.76}
+  if(r.phase!=='flight'||!r.stats||!durability(r.difficulty,r.voyage)||hull(r)>0)return r
+  return {...r,...(r.orbit?.aux?{aux:r.orbit.aux}:{}),phase:'crash',orbit:null,stats:{...r.stats,damage:durability(r.difficulty,r.voyage)},x:.5,y:.76}
 }
 export function retryStage(r:Flight):Flight{
   if(r.phase!=='crash'||!r.stats)return r
@@ -157,8 +170,9 @@ export function engage(r:Flight):Flight{
   if(end!==r)return end
   const {signal,picked}=r.orbit
   const secrets=hidden.filter(k=>r.book.secrets.includes(k)||(k==='mist'?signal:picked))
+  const finds=r.orbit.surveyed?{finds:[...new Set([...(r.book.finds??[]),r.route])]}:{}
   const tally=r.stats?{stats:{...r.stats,damage:r.stats.damage+r.orbit.hits}}:{}
-  return {...r,...tally,book:{...r.book,secrets},phase:'play',x:Math.max(MIN_X,Math.min(MAX_X,r.x)),y:.76,orbit:null,
+  return {...r,...tally,...(r.orbit.aux?{aux:r.orbit.aux}:{}),book:{...r.book,secrets,...finds},phase:'play',x:Math.max(MIN_X,Math.min(MAX_X,r.x)),y:.76,orbit:null,
     stars:r.stars+r.orbit.stars,down:r.down+r.orbit.down}
 }
 export function shoot(r:Flight,n:number):Flight{
@@ -168,21 +182,24 @@ export function shoot(r:Flight,n:number):Flight{
   if(r.pool===5&&step%6===0)return {...next,phase:'result'}
   if(step===4*span(r))return finish(next)
   if(step%span(r)===0)return {...next,phase:'gear'}
-  if(r.pool===5&&step%6>=3)return {...next,phase:'play',orbit:null,x:.5,y:.76}
+  if(r.voyage!==6&&r.pool===5&&step%6>=3)return {...next,phase:'play',orbit:null,x:.5,y:.76}
   return {...next,phase:'flight',orbit:startOrbit(next)}
 }
 export function equip(r:Flight,k:Kit):Flight{
   if(r.phase!=='gear'||!offer(r).includes(k))return r
-  return {...r,...r.book.guide[wave(r)+1],phase:'brief',kit:[...r.kit,k]}
+  const guide=r.book.guide[wave(r)+1]
+  const route=r.voyage===6?nextRoute(r,guide?.route):guide?.route??r.route
+  return {...r,...guide,route,phase:'brief',kit:[...r.kit,k]}
 }
 export function decode(raw:string|null):Flight|null{
   if(!raw||raw.length>48000)return null
   try{
-    const {pilot,assist,x,y,seed,op,mix,limit,pace,step,kit,phase,stars,down,orbit,route,book,pool,difficulty,stats}=JSON.parse(raw)
+    const {pilot,assist,x,y,seed,op,mix,limit,pace,step,kit,phase,stars,down,orbit,route,book,pool,difficulty,stats,voyage,aux}=JSON.parse(raw)
+    if(voyage!==undefined&&(pool!==5||voyage!==6))return null
     if(pool!==undefined&&pool!==5)return null
     const stride=span({pool})
     const free=phase==='flight'
-    if(pool===5&&(free||phase==='crash')&&step%stride>=3)return null
+    if(voyage!==6&&pool===5&&(free||phase==='crash')&&step%stride>=3)return null
     if(typeof pilot!=='string'||!PROTAGONISTS.some(h=>h.id===pilot&&/^(high-school|magic)-/.test(h.id))||
       typeof assist!=='boolean'||!Number.isFinite(x)||!Number.isFinite(y)||
       x<(free?.13:MIN_X)||x>(free?.87:MAX_X)||y<(free?.18:MIN_Y)||y>(free?.84:MAX_Y))return null
@@ -197,10 +214,24 @@ export function decode(raw:string|null):Flight|null{
     if(stage!==kit.length||(phase==='clear')!==(step===4*stride&&!result)||((phase==='gear'||phase==='brief'||result)&&step%stride)||
       stars>step+300*(step+Number(phase==='play'))||(free?!validOrbit(orbit):orbit!==null))return null
     const r:Flight={book:readBook(book,phase,stage),pilot,assist,x,y,seed,op,mix,limit,pace,step,kit,phase,stars,down,orbit,route}
+    if(aux!==undefined){
+      if(voyage!==6||!validAux(aux,seed)||aux.bombStage>stage||aux.legs.some((n:number)=>n>=6*(stage+1)))return null
+      r.aux=aux
+    }
+    if(orbit?.aux!==undefined&&(!validAux(orbit.aux,seed)||orbit.aux.bombStage>stage||
+      orbit.aux.legs.some((n:number)=>n>=6*(stage+1))))return null
+    if(free&&aux&&!orbit.aux)return null
     if(pool===5){
       r.pool=5;r.difficulty=difficulty
+      if(voyage===6){
+        r.voyage=6
+        const visits=r.book.path.map(p=>p.route)
+        if(visits.length!==stage+Number(phase!=='brief')||new Set(visits).size!==visits.length||
+          (phase==='brief'?visits.includes(route):visits.at(-1)!==route)||
+          (free&&orbit.total!==1200))return null
+      }else if(free&&orbit.total===1200)return null
       if(result||phase==='crash'||free||phase==='play'){
-        const max=durability(difficulty)
+        const max=durability(difficulty,voyage)
         const through=result?6:step%6+Number(phase==='play')
         if(!stats||![stats.stars,stats.down,stats.misses,stats.damage].every(n=>Number.isInteger(n)&&n>=0)||
           stats.down>down||stats.down>stats.stars||stats.stars<stage*6||stats.stars>stars-step+stage*6||

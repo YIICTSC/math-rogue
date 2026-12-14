@@ -46,7 +46,29 @@ async function run(width,height,route,touch){
     localStorage.setItem('pixel_spire_math_correct_count_v1','41')
     localStorage.setItem('learning_rogue.gakuro-monsters.v1','untouched')
   })
+  // Capture the real, visible preparation frame before Playwright can miss
+  // it on a slow GPU. The observer records but never changes the UI or clock.
+  await c.addInitScript(()=>{
+    const gate=window.__gate={events:[],current:null}
+    new MutationObserver(()=>{
+      const el=document.querySelector('[data-ready]')
+      if(!el){gate.current=null;return}
+      const box=el.getBoundingClientRect()
+      if(!box.width||!box.height||getComputedStyle(el).visibility==='hidden')return
+      if(el.dataset.ready==='false'&&gate.current!==el){
+        gate.current=el
+        const s=JSON.parse(localStorage.getItem('learning_rogue.star-rescue.v1'))
+        gate.events.push({round:el.dataset.round,step:s?.step,phase:s?.phase,
+          seen:el.dataset.ready,orbit:s?.orbit,tick:!!document.querySelector('[data-tick]')})
+      }
+    }).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ready','data-star-rescue']})
+  })
   const p=await c.newPage()
+  const observed=async(n,round,step)=>{
+    await p.waitForFunction(n=>window.__gate?.events.length>=n,n,{timeout:12000})
+    assert.deepEqual(await p.evaluate(n=>window.__gate.events[n-1],n),
+      {seen:'false',round,step,phase:'play',tick:false,orbit:null})
+  }
   p.setDefaultTimeout(80000)
   p.on('pageerror',e=>errors.push(e.message))
   const el=name=>p.locator('[data-'+name+']')
@@ -89,9 +111,10 @@ async function run(width,height,route,touch){
     // Keep the fire key pressed across a real transition. It cannot
     // answer even when the sight happens to rest on the right result.
     await p.keyboard.down('Space')
-    if(width!==568)await el('fast').click()
+    assert.equal(await el('fast').count(),0)
+    await el('sub-fire').waitFor()
     await stage('play')
-    await el('ready=false').waitFor()
+    await observed(1,'lane',0)
     assert.equal(await el('tick').count(),0)
     assert.equal((await state()).orbit,null)
     assert.equal((await state()).step,0)
@@ -106,13 +129,13 @@ async function run(width,height,route,touch){
     assert.equal(boss.step,4)
     await load(boss);await stage('play')
     assert.equal(await el('round').getAttribute('data-round'),'boss')
-    await el('ready=false').waitFor()
+    await observed(1,'boss',4)
     await p.keyboard.press('Space')
     await el('ready=true').waitFor()
     assert.deepEqual(await state(),boss)
     assert.equal(await p.locator('.sr-count').count(),0)
     await snap('core')
-    await press(el('pause'));await press(el('resume'));await el('ready=false').waitFor()
+    await press(el('pause'));await press(el('resume'));await observed(2,'boss',4)
     assert.deepEqual(await state(),boss)
     const older=fixture(1,true)
     await load(older);await stage('gear')
@@ -136,7 +159,9 @@ async function run(width,height,route,touch){
     await press(el('level'));await press(el('level-set=hard'))
     await press(el('go'));await stage('flight')
     assert.equal(await el('hull').getAttribute('data-hull'),'5')
-    await press(el('fast'));await stage('play')
+    assert.equal(await el('fast').count(),0)
+    await el('sub-fire').waitFor()
+    await stage('play')
     const safe=await state()
     await el('ready=true').waitFor()
     assert.deepEqual(await state(),safe)

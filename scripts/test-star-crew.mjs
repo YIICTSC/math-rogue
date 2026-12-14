@@ -3,12 +3,13 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {build} from 'esbuild'
 const entry=await build({stdin:{contents:`
+export * from './battleCalls'
 export * from './crewRelay'
 export * from './starSounds'
 export * from '../../data/paperPlaneBridge'
 export * from '../../data/paperPlaneBridgeText'`,resolveDir:'src/mini-games/star-rescue'},
   platform:'node',format:'esm',bundle:true,write:false})
-const {crewFor,rescueTranscript,makeStarSounds,flightSounds,PAPER_DEPUTY_NAMES,PAPER_BRIDGE_LINES,PAPER_VOICE_MS,PAPER_BRIDGE_TEXT}=
+const {battleCalls,crewFor,rescueTranscript,makeStarSounds,flightSounds,PAPER_DEPUTY_NAMES,PAPER_BRIDGE_LINES,PAPER_VOICE_MS,PAPER_BRIDGE_TEXT}=
   await import('data:text/javascript;base64,'+Buffer.from(entry.outputFiles[0].contents).toString('base64'))
 const names=Object.keys(PAPER_DEPUTY_NAMES)
 const pilots=Object.keys(PAPER_BRIDGE_LINES).filter(id=>/^(high-school|magic)-/.test(id))
@@ -58,6 +59,30 @@ for(const id of pilots)for(const step of [3,6,9,12])for(const seed of [41,42]){
   assert(rescueTranscript(id,'result','ENGLISH',seed,step)[0].text.endsWith(PAPER_BRIDGE_TEXT[key].en))
   if(step!==12)assert(!line.text.includes('かえろう'))
 }
+assert.deepEqual(Object.keys(battleCalls).sort(),[...pilots].sort())
+const assets=new Set()
+for(const [id,lines] of Object.entries(battleCalls)){
+  for(const event of ['fire','damage']){
+    const choices=lines.filter(x=>x.event===event)
+    assert.equal(choices.length,2)
+    for(const [i,line] of choices.entries()){
+      assets.add(line.url)
+      assert.ok(!line.url.startsWith('sfx/paper-plane-voices/'))
+      for(const [language,key] of [['JAPANESE','ja'],['HIRAGANA','hira'],['ENGLISH','en']]){
+        const [picked]=rescueTranscript(id,event,language,7,2,i)
+        assert.equal(picked.speaker,id)
+        assert.equal(picked.url,line.url)
+        assert.ok(picked.text.endsWith(line[key])&&line[key].length)
+        assert.ok(picked.duration===line.duration&&line.duration>0&&line.duration<=3000)
+        assert.equal(rescueTranscript(id,event,language,7,2,i+choices.length)[0].url,line.url)
+      }
+    }
+  }
+  assert.equal(rescueTranscript(id,'answer','JAPANESE',7,2)[0].url,'sfx/dungeons-chronicles/'+id+'/shoot.ogg')
+}
+assert.equal(assets.size,104)
+assert.equal(rescueTranscript('high-school-warrior','fire','JAPANESE')[0].text,'きちょう：ぶち抜く！')
+assert.deepEqual(rescueTranscript('bad-id','damage'),[])
 const zero={tick:2,objects:[],next:3,hits:0,down:0}
 assert.equal(flightSounds(zero,zero),undefined)
 assert.equal(flightSounds(zero,{...zero,tick:3,objects:[{kind:'bolt',id:2}]}),undefined)

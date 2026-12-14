@@ -1,5 +1,5 @@
 import React from 'react'
-import {outer,destinations,hidden,wave,type Flight,type Route,type Kit} from './flight'
+import {visited,outer,destinations,hidden,wave,type Flight,type Route,type Kit} from './flight'
 import {loan} from './orbitPhysics'
 import {assetUrl} from '../../utils/assetPaths'
 import './atlas.css'
@@ -19,6 +19,7 @@ export default function WorldAtlas({pilot,route,select,worlds,names,combo,pair,t
   const {book}=pilot
   const deep=outer.some(k=>k===route)
   const stations:readonly Route[]=deep?outer:destinations(book)
+  const target=(deep?destinations(book):outer).find(k=>!visited(pilot,k))
   const count=Math.ceil(stations.length/2)
   const leg=wave(pilot)
   const previous=book.path.at(-1)?.route
@@ -28,7 +29,7 @@ export default function WorldAtlas({pilot,route,select,worlds,names,combo,pair,t
     <div className="sr-bearings">
       <button className="sr-atlas-turn" data-sector={deep?'outer':'inner'}
         aria-label={deep?t('ちかくの ちずへ','View near map'):t('とおくの ちずへ','View deep map')}
-        onClick={()=>select(deep?'calm':'garden')}>{deep?t('‹ ちかくへ','‹ Near'):t('とおくへ ›','Deep ›')}</button>
+        disabled={!target} onClick={()=>target&&select(target)}>{deep?t('‹ ちかくへ','‹ Near'):t('とおくへ ›','Deep ›')}</button>
       <small>{message}</small>
     </div>
     <div className="sr-log" data-itinerary="" aria-label={t('たどった みち','Journey')}>
@@ -56,16 +57,16 @@ export default function WorldAtlas({pilot,route,select,worlds,names,combo,pair,t
       </span>
       {stations.map((k,i)=>{
         const unknown=route!==k&&hidden.some(s=>s===k)&&!book.path.some(p=>p.route===k)
-        return <button key={k} data-route={k} aria-pressed={route===k}
+        return <button key={k} data-route={k} disabled={visited(pilot,k)} aria-pressed={route===k}
           style={{gridColumn:i%2===0?1:3,gridRow:Math.floor(i/2)+1}} onClick={()=>select(k)}>
           {planet(k,unknown)}
-          <span>{unknown?'？？？':worlds[k][0]}<small>{unknown?t('あたらしい','NEW'):names[loan(k)][0]}</small></span>
+          <span>{unknown?'？？？':(book.finds?.includes(k)?'◇':'')+worlds[k][0]}<small>{visited(pilot,k)?t('クリア済','Cleared'):unknown?t('あたらしい','NEW'):names[loan(k)][0]}</small></span>
         </button>
       })}
     </div>
     <div className="sr-map-footer"><small className="sr-path-detail" role="status">{worlds[route][1]} · {names[loan(route)][1]}</small>
-    <button className="sr-guide-link" data-recipes="" onClick={pair}>
-      {combo?t('★ コンボ','★ Combo'):t('くみあわせ','Gear pairs')} ›
+    <button className="sr-guide-link" data-recipes="" data-armory-open="" onClick={pair}>
+      {t('そうび','Gear')} {pilot.kit.length} ›
     </button></div>
   </div>
 }
