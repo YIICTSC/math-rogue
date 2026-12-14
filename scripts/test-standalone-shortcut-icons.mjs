@@ -36,7 +36,7 @@ async function check(query, expected, {wrapper=false, managed=false}={}){
   assert(res.ok())
   const m=await res.json()
   const launch=new URL(expected==='arduboy'?'gakuro-pocket.html':'?play='+expected,base).href
-  assert.equal(new URL(m.id,manifest).href,launch)
+  assert.equal(new URL(m.id,manifest).href,new URL('?play='+expected,base).href)
   assert.equal(new URL(m.start_url,manifest).href,launch)
   assert.equal(new URL(m.scope,manifest).href,base.href)
   assert.equal(m.display,'standalone')

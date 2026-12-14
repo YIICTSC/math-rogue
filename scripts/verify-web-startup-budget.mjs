@@ -54,6 +54,6 @@ if (Array.isArray(bootConfig.entryResources)) {
   assert.match(pocket, /id="shortcut-touch-icon"[^>]*href="\.\/shortcut-icons\/arduboy-180\.png"/);
   const pm = JSON.parse(await readFile(path.join(root, 'manifest-arduboy.webmanifest'), 'utf8'));
   assert.equal(pm.start_url, './gakuro-pocket.html');
-  assert.equal(pm.id, './gakuro-pocket.html');
+  assert.equal(pm.id, './?play=arduboy');
   console.log('PASS: iOS Pocket static install document and query-free manifest launch.');
 }
