@@ -1,3 +1,4 @@
+import { getDailyPlayTime, saveDailyPlayTime, STORAGE_KEY_DAILY_PLAY_TIME } from '../utils/webPlayRules';
 import {awardAnswer} from '../point-exchange/store';
 
 import { AssignmentAnswerRecord, AssignmentPayload, GameState, GameScreen, RankingEntry, Card, PokerScoreEntry, SurvivorScoreEntry, DungeonScoreEntry, PokerRunState, KochoScoreEntry, PaperPlaneScoreEntry, LanguageMode, GoHomeScoreEntry, StudentProfile } from '../types';
@@ -125,7 +126,6 @@ const STORAGE_KEY_KANJI_TRACE_GUIDE = 'pixel_spire_kanji_trace_guide_v1';
 // --- PLAY TIME ---
 const STORAGE_KEY_FIRST_ADVENTURE_STARTED = 'pixel_spire_first_adventure_started_v1';
 const STORAGE_KEY_TOTAL_PLAY_TIME = 'pixel_spire_total_play_time_v1';
-const STORAGE_KEY_DAILY_PLAY_TIME = 'pixel_spire_daily_play_time_v1';
 const STORAGE_KEY_MODE_CORRECT_COUNTS = 'pixel_spire_mode_correct_counts_v1';
 const STORAGE_KEY_MASTERED_MODES = 'pixel_spire_mastered_modes_v1';
 const STORAGE_KEY_TYPING_WEAK_KEYS = 'pixel_spire_typing_weak_keys_v1';
@@ -256,18 +256,6 @@ export const parseTransferData = async (payloadText: string): Promise<unknown> =
     return JSON.parse(await gunzipText(trimmed));
   }
   return JSON.parse(trimmed);
-};
-
-/**
- * ローカルの現在日付を取得する（YYYY-MM-DD）
- * toISOString() は UTC になるため使用しない
- */
-const getLocalDateString = () => {
-  const d = new Date();
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
 };
 
 const collectTransferEntries = (): Record<string, string> => {
@@ -1567,25 +1555,8 @@ export const storageService = {
     }
   },
 
-  getDailyPlayTime: (): number => {
-    try {
-        const today = getLocalDateString();
-        const stored = localStorage.getItem(STORAGE_KEY_DAILY_PLAY_TIME);
-        if (!stored) return 0;
-        const data = JSON.parse(stored);
-        if (data.date !== today) return 0;
-        return data.seconds || 0;
-    } catch { return 0; }
-  },
-
-  saveDailyPlayTime: (seconds: number) => {
-    try {
-      const today = getLocalDateString();
-      localStorage.setItem(STORAGE_KEY_DAILY_PLAY_TIME, JSON.stringify({ date: today, seconds }));
-    } catch {
-      // Play-time persistence is optional and must not break the running app.
-    }
-  },
+  getDailyPlayTime,
+  saveDailyPlayTime,
 
   getHintStreaks: (): Record<string, number> => {
     try {

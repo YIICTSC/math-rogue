@@ -3,12 +3,14 @@ import type { Plugin } from 'vite';
 /** Keep the loader independent of the module graph it is downloading. */
 export function startupProgressPlugin(): Plugin {
   let worker = true;
+  let standalone = false;
   return {
     name: 'startup-progress',
     enforce: 'post',
     apply: 'build',
     configResolved(config) {
       worker = !['android', 'ios', 'steam'].includes(config.env.VITE_APP_PLATFORM || '') && config.env.VITE_OFFLINE_DISTRIBUTABLE !== 'true';
+      standalone = worker && config.env.VITE_ENABLE_DEBUG_FEATURES === 'true' && config.env.VITE_PAID_EDITION !== 'true';
     },
     generateBundle: {
       order: 'post',
@@ -35,11 +37,14 @@ export function startupProgressPlugin(): Plugin {
             });
           }
         };
-        visit(entry.fileName); visit(app.fileName);
+        visit(entry.fileName);
+        // Only the loader and its CSS precede the read-only standalone checks.
+        const entryResources = standalone ? [...resources.values()] : undefined;
+        visit(app.fileName);
         const mainResources = [...resources.values()];
         resources.clear();
         visit(entry.fileName); if (quiz) visit(quiz.fileName);
-        const config = JSON.stringify({ worker, entry: `./${entry.fileName}`, resources: mainResources,
+        const config = JSON.stringify({ worker, entry: `./${entry.fileName}`, resources: mainResources, entryResources,
           ...(quiz ? { quizResources: [...resources.values()] } : {}) }).replaceAll('<', '\\u003c');
         let source = String(html.source);
         source = source.replace(/<script\b[^>]*\btype="module"[^>]*\bsrc="[^"]+"[^>]*><\/script>/g, '');

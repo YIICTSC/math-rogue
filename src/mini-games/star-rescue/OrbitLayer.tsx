@@ -1,14 +1,18 @@
 import {memo} from 'react'
 import {assetUrl} from '../../utils/assetPaths'
-import type {Orb} from './orbitPhysics'
+import {projectAim,projectOrb,type Orb} from './orbitPhysics'
+import type {Route} from './flight'
 
 type Props={
-  objects:readonly Orb[]; x:number; y:number; shield:boolean; companion:boolean; reduced:boolean
+  tick:number;route:Route;objects:readonly Orb[]; x:number; y:number; shield:boolean; companion:boolean; reduced:boolean
 }
 const fill={position:'absolute',inset:0,width:'100%',height:'100%',display:'block'} as const
-function bounds(x:number,y:number,rx:number,ry:number){
-  return {position:'absolute',left:(x-rx)*100+'%',top:(y-ry)*100+'%',
-    width:rx*200+'%',height:ry*200+'%'} as const
+// One physical diameter in both axes: the perspective foreshortens a
+// drone without stretching it into an oval on a wide or tall viewport.
+function bounds(x:number,y:number,rx:number,ry:number,min=0){
+  const size='max('+min+'px,'+rx*100+'cqw + '+ry*100+'cqh)'
+  return {position:'absolute',left:x*100+'%',top:y*100+'%',transform:'translate(-50%,-50%)',
+    width:size,height:size} as const
 }
 
 // Ivory-outlined five-point pickups and mint capsules can't be mistaken for
@@ -57,14 +61,14 @@ const signs={
   </>,
 }
 const Sign=memo(function Sign({kind}:{kind:keyof typeof signs}){
-  return <svg style={fill} viewBox="0 0 100 100" preserveAspectRatio="none">{signs[kind]}</svg>
+  return <svg style={fill} viewBox="0 0 100 100" preserveAspectRatio={kind==='bolt'?'none':'xMidYMid meet'}>{signs[kind]}</svg>
 })
 
 const art={boss:assetUrl('images/star-rescue/boss.webp'),drone:assetUrl('images/star-rescue/drone.webp')}
 const Carrier=memo(function Carrier({kind,hp,tilt}:{kind:'boss'|'drone';hp:number;tilt:number}){
   const boss=kind==='boss'
   return <>
-    <svg style={fill} viewBox="0 0 100 100" preserveAspectRatio="none">
+    <svg style={fill} viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
       {boss?<g>
         <path d="M1 44 15 19 39 13H61L85 19 99 44 86 82 63 75H37L14 82Z"
           stroke="#f098f2" strokeWidth="2" fill="#411d57"/>
@@ -79,24 +83,69 @@ const Carrier=memo(function Carrier({kind,hp,tilt}:{kind:'boss'|'drone';hp:numbe
     </svg>
     <img alt="" draggable={false} src={art[kind]} style={{...fill,objectFit:'contain',
       transform:'perspective(240px) rotateY('+tilt+'deg)',maxWidth:'none',maxHeight:'none'}}/>
-    {boss&&<svg style={{...fill,zIndex:1}} viewBox="0 0 100 100" preserveAspectRatio="none">
+    {boss&&<svg style={{...fill,zIndex:1}} viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
         {Array.from({length:12},(_,i)=><rect key={i} x={14.5+i*6} y="2" width="5" height="7" rx="1"
           fill={i<hp?'#ffcee3':'#441248'} stroke="#46143c" strokeWidth="1"/>)}
     </svg>}
   </>
 })
 
-// No independent clock, extrapolation or hit detection. The display freezes
-// on the exact simulation snapshot, including in paused and reduced-motion play.
-export default function OrbitLayer({objects,x,y,shield,companion,reduced}:Props){
-  return <div aria-hidden="true" data-orbit-layer="" style={{...fill,pointerEvents:'none',overflow:'hidden',isolation:'isolate'}}>
-    {objects.map(o=>{
+const tint={ice:'#84e5fb',calm:'#70d6fc',vein:'#ffbb64',storm:'#d3a0ff'}
+
+// A runway disappearing into the same vanishing point as the projected
+// flight. Use the simulation clock only; reduced motion still shows depth.
+function Corridor({tick,route,reduced}:Pick<Props,'tick'|'route'|'reduced'>){
+  const offset=reduced?0:(tick%48)/48
+  return <svg style={{...fill,overflow:'visible',color:tint[route]}} viewBox="0 0 1000 1000"
+      preserveAspectRatio="none" fill="none" stroke="currentColor">
+    <path d="M-900 1650 500 310 1900 1650Z" fill="currentColor" fillOpacity=".05" strokeOpacity=".45" strokeWidth="4"/>
+    <path d="M-1350 -580 500 310 2350 -580M-1600 660 500 310 2600 660M-400 1800 500 310 1400 1800"
+      strokeOpacity=".23" strokeWidth="2"/>
+    {Array.from({length:12},(_,i)=>{
+      const t=(i+offset)/12,k=t*t*2
+      return <g key={i} transform={'translate(500 310) scale('+k+')'} opacity={Math.min(1,t*2)}>
+        <path d="M-710 680H710M-1280 -615 -1280 214 -710 680M1280 -615 1280 214 710 680" strokeWidth="2" strokeOpacity=".38"/>
+        <path d="M-878 546 -802 621 M-771 630 -708 680H-627M878 546 802 621M771 630 708 680H627" strokeWidth="12"/>
+        <path d="M-596 678H-550M550 678H596" stroke="#fffbe8" strokeWidth="7"/>
+      </g>
+    })}
+    {Array.from({length:42},(_,i)=>{
+      const angle=i*2.39996,d=((i*137+(reduced?0:tick))%182)/182
+      const a=850*d*d,b=a*(1.025+.04*d)
+      if(d<.08)return null
+      return <line key={i} x1={500+Math.cos(angle)*a} y1={310+Math.sin(angle)*a}
+        x2={500+Math.cos(angle)*b} y2={310+Math.sin(angle)*b}
+        strokeWidth={1+2*d} opacity={Math.sin(d*Math.PI)*.67}/>
+    })}
+  </svg>
+}
+
+export default function OrbitLayer({objects,x,y,shield,companion,reduced,tick,route}:Props){
+  const aim=projectAim(x,y)
+  return <div aria-hidden="true" data-orbit-layer="" style={{...fill,pointerEvents:'none'}}>
+    <Corridor tick={tick} route={route} reduced={reduced}/>
+    {objects.map(projectOrb).map(o=>{
       const tilt=reduced?0:Math.max(-16,Math.min(16,Math.round(o.vx*75)))
-      return <div key={o.id} data-orb={o.kind} style={{...bounds(o.x,o.y,o.rx,o.ry),zIndex:o.kind==='pulse'?2:undefined}}>
+      const beam=o.kind==='bolt'
+      const box=beam?{...bounds(o.x,o.y,.025*o.scale,.025*o.scale,8),width:'max(3px,'+(o.scale*1.2)+'cqmin)',boxShadow:'0 0 8px #20ebff',borderRadius:'50%'}:
+        bounds(o.x,o.y,o.rx,o.ry,o.kind==='pulse'?8:12)
+      const contact=o.kind==='rock'||o.kind==='boss'||o.kind==='drone'
+      return <div key={o.id} data-orb={o.kind} data-z={o.z} style={{...box,zIndex:Math.round(120-o.z*100)}}>
+        {contact&&<div data-halo="" style={{
+          position:'absolute',top:'50%',left:'50%',transform:'translate(-50%,-50%)',
+          width:o.rx*200+'cqw',height:o.ry*200+'cqh',borderRadius:'100%',
+          background:'#ff994922',boxShadow:'0 0 7px #ff944f65',
+          border:'1px solid #ffcf928c'
+        }}/>}
         {o.kind==='drone'||o.kind==='boss'?<Carrier kind={o.kind} hp={o.hp} tilt={tilt}/>:<Sign kind={o.kind}/>}
       </div>
     })}
-    {shield&&<div data-barrier="" style={bounds(x,y,.105,.105)}><Sign kind="shield"/></div>}
-    {companion&&<div data-tender="" style={bounds(x+.083,y+.016,.029,.035)}><Sign kind="tender"/></div>}
+    <svg data-aim-reticle="" viewBox="0 0 100 100" style={{...bounds(aim.x,aim.y,.028,.028,22),zIndex:135}}>
+      <path d="M9 37V9H37M63 9H91V37M91 63V91H63M37 91H9V63" fill="none"
+       strokeWidth="6" stroke="#baffec" style={{filter:'drop-shadow(0 1px 2px #10224f)'}}/>
+      <circle cx="50" cy="50" r="5" fill="#ddfff2"/>
+    </svg>
+    {shield&&<div data-barrier="" style={{...bounds(x,y,.108,.108),zIndex:130}}><Sign kind="shield"/></div>}
+    {companion&&<div data-tender="" style={{...bounds(x+.083,y+.016,.029,.035),zIndex:130}}><Sign kind="tender"/></div>}
   </div>
 }

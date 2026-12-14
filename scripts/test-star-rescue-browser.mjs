@@ -26,6 +26,7 @@ async function run(width,height,debug,touch){
   })
   await c.addInitScript(()=>{
     localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE')
+    localStorage.setItem('learning-rogue:web-mastery-rewards-v1','dismissed')
     localStorage.setItem('pixel_spire_first_adventure_started_v1','true')
     localStorage.setItem('pixel_spire_student_profile_v1', JSON.stringify({grade:'小学3年生',name:'',schoolYear:2026}))
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1')
@@ -41,7 +42,9 @@ async function run(width,height,debug,touch){
   const state=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
   const watched=()=>p.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>/student_profile|reward|assignment|ranking|math_correct|gakuro-|recent.mini|_points/i.test(k))))
   const snap=async name=>{
-    await p.screenshot({path:output+'/'+width+'-'+name+'.png'})
+    // Capture free flight separately: a slow screenshot can advance the stage before the pause assertion.
+    if(!['flight','firing','bossFlight'].includes(name))await p.screenshot({path:output+'/'+width+'-'+name+'.png'})
+    else assert.ok(await el('aim-reticle').isVisible())
     const wh=await el('star-rescue').evaluate(r=>[r.scrollWidth-r.clientWidth,r.scrollHeight-r.clientHeight])
     assert.ok(wh[0]<=1&&wh[1]<=1,name+' overflow '+wh)
   }
@@ -117,6 +120,13 @@ async function run(width,height,debug,touch){
     await choose(0)
     if(width===390)await el('aurora="2d"').waitFor()
     else if(process.env.REQUIRE_GL==='1')await el('aurora="3d"').waitFor()
+    assert.ok(await p.locator('[data-aim-reticle]').isVisible())
+    const positions=await p.locator('[data-orb]').evaluateAll(items=>items.map(el=>{
+      const {width,height}=el.getBoundingClientRect()
+      return {width,height,z:Number(el.dataset.z),kind:el.dataset.orb}
+    }))
+    assert.ok(positions.some(a=>a.z>0))
+    assert.ok(positions.every(a=>a.kind==='bolt'||(a.width>0&&Math.abs(a.width-a.height)<.1)))
     await snap('flight')
     await p.keyboard.down('Space')
     await p.waitForFunction(()=>Number(document.querySelector('[data-tick]')?.dataset.tick)>85)
@@ -216,8 +226,36 @@ async function run(width,height,debug,touch){
       if(i%3===2&&i!==11){
         await stage('gear')
         assert.equal(await el('gear').count(),3)
-        if(i===2)await snap('gear')
+        const before=await state()
+        const cards=await el('gear').evaluateAll(items=>Promise.all(items.map(async x=>{
+          const img=x.querySelector('img');await img.decode()
+          if(!img.src.includes('/gear/'+x.dataset.gear+'.webp'))throw Error('wrong upgrade art')
+          return x.dataset.gear
+        })))
+        assert.equal(new Set(cards).size,3)
+        assert.ok(cards.every(k=>!before.kit.includes(k)))
         await press(el('gear').nth(i%3))
+        assert.equal(await el('gear').nth(i%3).getAttribute('aria-pressed'),'true')
+        if(i===2){
+          await snap('gear')
+          await press(el('gear-cancel'))
+          assert.deepEqual(await state(),before)
+          assert.ok(await el('gear-apply').isDisabled())
+          await press(el('gear').nth(i%3))
+          await press(el('pause'));await stage('pause')
+          await press(el('resume'));await stage('gear')
+          assert.ok(await el('gear-apply').isDisabled())
+          assert.deepEqual((await state()).kit,before.kit)
+          await press(el('gear').nth(i%3))
+        }
+        if(i===2&&touch){
+          const pt=await at(el('gear-apply'))
+          await p.touchscreen.tap(pt.x,pt.y)
+          await p.touchscreen.tap(pt.x,pt.y)
+        }else await press(el('gear-apply'))
+        await stage('brief')
+        assert.equal((await state()).phase,'brief')
+        assert.deepEqual((await state()).kit,[...before.kit,cards[i%3]])
       }
     }
     await stage('clear')
