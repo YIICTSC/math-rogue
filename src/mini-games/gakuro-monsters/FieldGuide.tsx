@@ -63,7 +63,11 @@ function Habitat({s,id,file,t}:{s:Save;id:Id;file:File;t:Tr}){
    <small>{t('この姿の記録','Records for this form')+' '+score.filter(Boolean).length+'/'+score.length}</small>
    <div className="gm-flags">{Object.entries(checks).map(([key,v])=><span key={key}>{(v?'✓ ':'○ ')+flags[key]}</span>)}</div>
    <h2>{zones(t)[zone]}</h2>
-   {bio.skyTraceForm(id)?<>
+   {bio.glideStudyForm(id)?<>
+    <p>{t('星竜の遺跡の水門を解いたら、「風をつかむ前あし」へ。すべるように飛ぶときと着地するときの前あしを比べ、隣の崖でも確かめよう。','After solving the Star Ruins water gate, compare the forelegs during gliding and landing, then check the next cliff.')}</p>
+    <p>{id==='glidlet'?t('調査のあと、網で迎えられるよ。','Use the net after the study.'):t('この姿には進化が必要。条件は「系統」へ。','Evolve a partner to obtain this form. See Lineage.')}</p>
+    <small>{t('この生き物は架空です。実際に調べられたトビトカゲの一種は、滑空中に前あしを飛膜の前ぶちに添えます。','This creature is fictional. In the study, Draco dussumieri held the leading edges of its gliding membranes with its forelimbs while gliding.')} <cite>Dehling (2017), doi:10.1371/journal.pone.0189573</cite></small>
+   </>:bio.skyTraceForm(id)?<>
     <p>{t('星詠みの石板を解き、「星空の道しるべ」で、こけ玉が転がったあとを比べよう。基本の姿は網で迎えられるよ。','Solve the Hoshiyomi tablet and compare moss-ball tracks in the sky study. Net the base form there.')}</p>
     {id==='skybeetle'&&<p>{t('この姿には進化が必要。条件は「系統」へ。','Evolve a partner to obtain this form. See Lineage.')}</p>}
    </>:bio.batForm(id)?<p>{t('岩峰の洞窟を抜け、「ひびきの洞窟」で音が戻るまでの時間を比べよう。基本の姿は網で迎えられるよ。','Clear the Iwamine cave and compare sound travel times in Echo Cave. Net the base form there.')}</p>:bio.coneForm(id)?<p>{t('紅蓮の温度計ルートを終え、「松かさの飛行調査」へ。ぬれた松かさと乾いた松かさを比べ、乾いた条件で出会った基本の姿を網で迎えよう。','Finish the Guren thermometer route and compare wet and dry cones in the flight study. Use the net to befriend the base form in dry conditions.')}</p>:bio.haulerForm(id)?<>
@@ -76,7 +80,7 @@ function Habitat({s,id,file,t}:{s:Save;id:Id;file:File;t:Tr}){
     <p>{t('水門を開き、「川底の小さな建築家」へ。基本の姿を戦闘で捕獲できるよ。','Open the water gates and visit Little river architects. Net base forms in battle.')}</p>
     {s.river===2&&<p>{t('✓ 共生 · 根のかげに小石がたまり、石の巣は根もとを守っていた。','✓ Symbiosis · Stones collect behind roots. A stone nest shields them.')}</p>}
    </>:wild?<p>{(wild===id?t('野生の目印','Wild mark'):t('進化前の目印','Base form mark'))+' · '+(places[wild][0]+1)+', '+(places[wild][1]+1)+' · '+t('いつでも','Any time')}</p>:<p>{t('手帳 → ','Journal → ')+investigation(id,t)}</p>}
-   {(wild||bio.skyTraceForm(id)||bio.batForm(id)||bio.coneForm(id)||bio.haulerForm(id)||bio.sensorForm(id)||bio.riverForm(id))&&<small>{routeHint(s,zone,t)}</small>}
+   {(wild||bio.glideStudyForm(id)||bio.skyTraceForm(id)||bio.batForm(id)||bio.coneForm(id)||bio.haulerForm(id)||bio.sensorForm(id)||bio.riverForm(id))&&<small>{routeHint(s,zone,t)}</small>}
    {wild&&id===wild&&<p>{note||t('目印をタップするか、そばで F キーを押して観察しよう。','Tap the mark or press F nearby to observe.')}</p>}
    {wild&&id!==wild&&<p>{t('仲間にするには進化が必要。条件は「系統」へ。','Evolve a partner to obtain this form. See Lineage.')}</p>}
    <EchoNote id={id} s={s} t={t}/>

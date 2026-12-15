@@ -24,6 +24,7 @@ import CounterCoach from './CounterCoach'
 import {iwamineEvidence} from './iwamineEvidence'
 import ChampionNext,{towerLabel} from './ChampionNext'
 import SkyTrace from './SkyTrace'
+import GlideStudy from './GlideStudy'
 import StrategyDesk from './StrategyDesk'
 import {Profile,Reserve} from './ReserveCenter'
 import {editProfile,initialReserve,movePartner,type ProfileChange} from './reserve'
@@ -332,6 +333,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  }}>{forest?t('学園地区へ戻る','Back to campus'):water?t('翠緑の森へ戻る','Back to Jade Forest'):t('翠緑の森へ','To Jade Forest')}</button>}
  </div>
  if(page==='relic')return box(<>{heading(t('竜星総合学園 · 星竜の遺跡','Ryusei · Star ruins'))}
+  {bio.atGlideStudy(s)&&<GlideStudy s={s} t={t} save={trySave} fight={id=>{const live=current.current;if(id==='glidlet'&&live&&bio.atGlideStudy(live)&&live.seen.includes(id))launch(id)}}/>}
   <Relic s={s} t={t} submit={route=>update(d=>{bio.finishRelic(d,route)})}/></>)
  if(page==='runes')return box(<>{heading(t('星詠み魔法学園 · 古代遺跡','Hoshiyomi · Ruins'))}
   {bio.atSkyTrace(s)&&<SkyTrace s={s} t={t} save={trySave} fight={id=>{const live=current.current;if(id==='starroller'&&live&&bio.atSkyTrace(live)&&live.seen.includes(id))launch(id)}}/>}
