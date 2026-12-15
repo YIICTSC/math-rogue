@@ -47,3 +47,14 @@
   padding-inline:2px;font-size:clamp(10px,1.46vw,13px);letter-spacing:-.02em;white-space:nowrap;overflow-wrap:normal
  }
 }
+
+/* Keep nearby exits and study markers distinguishable on a small 2D board. */
+.gm-game .gm-map .gm-ridge-flat-link{
+ box-sizing:border-box;width:44px;height:44px;min-width:44px;min-height:44px;
+ padding:2px;white-space:nowrap;font-size:11px;line-height:1;transform:translate(-50%,-50%)
+}
+@media(max-height:320px) and (orientation:landscape){
+ .gm-game .gm-field:has(.gm-map .gm-ridge-flat-link) .gm-ctrl-actions button{
+  padding-inline:2px;font-size:10px;letter-spacing:-.02em;white-space:nowrap;overflow-wrap:normal
+ }
+}

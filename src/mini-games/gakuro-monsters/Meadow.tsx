@@ -533,7 +533,8 @@ export default function Meadow(props:Props){
   </aside>}
   {!openExplore&&ridgeRoutes.map(link=>{
    const cell=ridge?link.ridgeExit:link.mainExit
-   return <button type="button" className="gm-open-flat-exit" data-ridge-link={link.id} style={{...at(cell.x,cell.y),transform:cell.x>=12?'translate(-85%,-50%)':cell.x<=1?'translate(-10%,-50%)':undefined,maxWidth:'42%',whiteSpace:'normal',lineHeight:1.12}} key={link.id} onClick={e=>{e.stopPropagation();walk(cell.x,cell.y)}}>{ridge?t('森に戻る：','Return: '):''}{t(link.ja,link.en)}</button>
+   const label=(ridge?t('森に戻る：','Return: '):'')+t(link.ja,link.en)
+   return <button type="button" className="gm-open-flat-exit gm-ridge-flat-link" data-ridge-link={link.id} style={at(cell.x,cell.y)} title={label} aria-label={label} key={link.id} onClick={e=>{e.stopPropagation();walk(cell.x,cell.y)}}>{link.id==='lookout'?t('尾根口','Ridge'):t('沢口','Brook')}</button>
   })}
   {ridge&&!openExplore&&ridgeObservations.map(o=><button type="button" key={o.id} className="gm-open-flat-exit" data-ridge-observation={o.id} aria-label={t(o.ja,o.en)} title={t(o.ja,o.en)} style={at(o.cell.x,o.cell.y)} onClick={e=>{e.stopPropagation();walk(o.cell.x,o.cell.y,undefined,o.id)}}>{s.ridgeNotes?.includes(o.id)?'✓':'✧'}</button>)}
   {!immersive&&links.map(link=><button className="gm-open-flat-exit" type="button" style={at(link.exit.x,link.exit.y)} key={link.id} onClick={e=>{e.stopPropagation();walk(link.exit.x,link.exit.y)}}>{t(link.ja,link.en)}</button>)}
