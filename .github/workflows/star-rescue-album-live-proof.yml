@@ -1,0 +1,29 @@
+name: Star Rescue album public deployment smoke
+on:
+  push:
+    branches: [codex/star-rescue-album-live-proof]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          set -euo pipefail
+          base='https://yiictsc.github.io/math-rogue'
+          curl -fLsS --retry 2 "$base/?play=star-rescue" -o index.html
+          url="$(grep -Eo 'src="[^"]*assets/index-[^"]+\.js"' index.html | sed -E 's/^src="(\.\/|\/math-rogue\/|\/)?([^"]+)"$/\2/' | head -1)"
+          test -n "$url"
+          curl -fLsS "$base/$url" -o launcher.js
+          rescue="$(grep -Eo 'RescueOnly-[a-zA-Z0-9_-]+\.js' launcher.js | sed -n '1p')"
+          test -n "$rescue"
+          curl -fLsS "$base/assets/$rescue" -o wrapper.js
+          star="$(grep -Eo 'StarRescue-[a-zA-Z0-9_-]+\.js' wrapper.js | sed -n '1p')"
+          test -n "$star"
+          curl -fLsS "$base/assets/$star" -o star.js
+          grep -q 'images/star-rescue/album/' star.js
+          grep -q 'Pilot holidays' star.js
+          curl -fLsS "$base/images/star-rescue/album/magic-akari.webp" -o hero.webp
+          test "$(git hash-object hero.webp)" = 'da72a072f17007fbeb2581ba7ba78ac12f3a609a'
+          printf 'PASS deployed strict entry index=%s wrapper=%s game=%s; public image git blob=%s\n' "$url" "$rescue" "$star" "$(git hash-object hero.webp)"
