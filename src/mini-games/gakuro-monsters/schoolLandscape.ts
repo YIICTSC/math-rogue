@@ -5,7 +5,7 @@ type Engine=typeof Three
 type Prop=[number,number,number,number,number,number,number,number]
 /** Walkability remains the original Meadow grid; none of the decorations are colliders. */
 export function installSchoolLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,trees:readonly(readonly number[])[],sites:{
-  lab:FieldSite;shop:FieldSite;silk:FieldSite;herbs:FieldSite;leaf:FieldSite
+  lab:FieldSite;school:FieldSite;shop:FieldSite;silk:FieldSite;herbs:FieldSite;leaf:FieldSite
 }){
   const campus=new T.Group(),dummy=new T.Object3D(),color=new T.Color()
   scene.add(campus)
@@ -29,7 +29,7 @@ export function installSchoolLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,tr
     part(x,y,.91,.95,.68,.79,0x267052,.42,crowns)
     part(x-.17,y+.13,1.08,.63,.52,.6,0x559951,-.74,crowns)
   }
-  for(const [x,y,w,wall,roof] of [[...sites.lab,2.39,0xeddbb6,0x677c9a],[...sites.shop,1.47,0xf3c799,0x9b685b]] as const){
+  for(const [x,y,w,wall,roof] of [[...sites.lab,2.39,0xeddbb6,0x677c9a],[...sites.shop,1.47,0xf3c799,0x9b685b],[...sites.school,2.5,0xe8d9aa,0x488485]] as const){
     // Front is set behind the map marker so interaction remains on its doorstep.
     part(x,y-.67,.53,w,1.07,.98,wall)
     part(x,y-.67,1.14,w+.19,.16,1.12,roof)
