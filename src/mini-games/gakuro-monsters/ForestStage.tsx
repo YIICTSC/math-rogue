@@ -205,13 +205,20 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     camera.updateProjectionMatrix()
   }
   function pose(p:Props,x:number,y:number,phase:number,moving:boolean,arc:number,cameraBlend:number,clock:number,battleAge:number,wake:()=>void,safe?:readonly [number,number]){
-    senior.pose(phase,moving?(p.stepMs===73?'run':'walk'):'idle')
+    senior.pose(phase,moving&&cameraBlend===0?(p.stepMs===73?'run':'walk'):'idle')
     senior.root.position.set(xOf(x),hill(y),zOf(y))
     senior.root.rotation.y=Math.atan2(p.dx,p.dy)
-    contact.position.copy(senior.root.position);contact.position.y+=.018
     clearView(x,y,cameraBlend)
     prepare(p.battleView,wake)
     focus.set(xOf(Math.max(2,Math.min(12,x))),hill(y),zOf(Math.max(1,Math.min(8,y))))
+    // Models face +Z locally (field convention). The trainer uses the same
+    // line as their creature but stays outside the two opposing positions.
+    const rightSideX=1.01,rightSideZ=-.28
+    const facing=Math.atan2(rightSideX,rightSideZ)
+    senior.root.position.x+=(focus.x-1.81-senior.root.position.x)*cameraBlend
+    senior.root.position.z+=(focus.z+.56-senior.root.position.z)*cameraBlend
+    senior.root.rotation.y+=Math.atan2(Math.sin(facing-senior.root.rotation.y),Math.cos(facing-senior.root.rotation.y))*cameraBlend
+    contact.position.copy(senior.root.position);contact.position.y+=.018
     target.copy(focus).multiplyScalar(cameraBlend)
     camera.position.copy(elevation).lerp(combatElevation,cameraBlend).add(target)
     camera.lookAt(target)
@@ -234,8 +241,8 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     const battleProgress=Math.min(1,battleAge/.69)
     for(const {m,root} of combatants){
       const side=root.userData.isFoe?1:-1
-      root.position.set(focus.x+side*.96,focus.y+.04,focus.z+side*-.35)
-      root.rotation.y=-side*.78
+      root.position.set(focus.x+side*rightSideX,focus.y+.04,focus.z+side*rightSideZ)
+      root.rotation.y=facing+(side>0?Math.PI:0)
       m.pose(clock,side<0?p.battleView?.action??'idle':'idle',battleProgress)
     }
     if(fit){camera.updateMatrixWorld(true);secureProjection(safe,halfHeight,1.95,cameraBlend)}
