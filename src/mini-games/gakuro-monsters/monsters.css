@@ -1133,3 +1133,93 @@
  .gm-field-screen:not([data-scene-battle]) .gm-field .gm-map{max-width:max(1px,calc(150cqh - 2.6rem))}
  .gm-field-screen:not([data-scene-battle]) .gm-field .gm-map[data-forest-view='3d']{max-width:max(1px,min(139cqh,calc(150cqh - 2.6rem)))}
 }
+
+/* The live 3D exploration view runs edge to edge; 2D and battle keep their
+   own layouts. Interactive HUD elements use the safe area, not the canvas. */
+.gm-game[data-gakuro-monsters=field]:has(.gm-field-screen:not([hidden]) .gm-map[data-open-field]){
+ overflow:hidden;
+}
+.gm-game[data-gakuro-monsters=field] .gm-field-screen:not([hidden]):has(.gm-map[data-open-field]){
+ --gm-top:max(8px,env(safe-area-inset-top));
+ --gm-left:max(8px,env(safe-area-inset-left));
+ --gm-right:max(8px,env(safe-area-inset-right));
+ --gm-bottom:max(8px,env(safe-area-inset-bottom));
+ --gm-controls-bottom:calc(var(--gm-bottom) + 26px);
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;min-height:0;
+ margin:0;padding:0;display:block;
+}
+.gm-game[data-gakuro-monsters=field] .gm-field-screen:not([hidden]):has(.gm-map[data-open-field]) .gm-field{
+ position:absolute;inset:0;display:block;container-type:normal;
+}
+.gm-game[data-gakuro-monsters=field] .gm-field-screen:not([hidden]) .gm-field .gm-map[data-open-field]{
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;min-height:0;
+ margin:0;aspect-ratio:auto;transform:none;border-radius:0;overflow:hidden;
+}
+.gm-game[data-gakuro-monsters=field] .gm-map[data-open-field] .gm-forest-window{clip-path:none}
+/* The framed 3D view uses an inline overscan. The full-screen canvas
+   must instead match the gesture surface edge for edge. */
+.gm-game[data-gakuro-monsters=field] .gm-map[data-open-field] [data-forest-presentation]{inset:0!important}
+.gm-game[data-gakuro-monsters=field]>.gm-error{z-index:12}
+.gm-game[data-gakuro-monsters=field] .gm-field-screen:has(.gm-map[data-open-field])>.gm-story-strip{
+ position:absolute;z-index:10;top:var(--gm-top);left:var(--gm-left);
+ width:min(620px,calc(100% - var(--gm-left) - var(--gm-right) - 114px));
+ min-height:0;box-sizing:border-box;gap:4px;padding:5px 6px 7px 9px;
+ border:1px solid #d2edc75c;border-radius:12px;background:#102f2ae8;
+}
+.gm-game[data-gakuro-monsters=field] .gm-field-screen:has(.gm-map[data-open-field])>.gm-story-strip button{
+ min-width:44px;padding:3px 6px;white-space:nowrap;font-size:12px;border-radius:10px;
+}
+.gm-game[data-gakuro-monsters=field] .gm-map[data-open-field] .gm-open-camera{
+ top:var(--gm-top);right:var(--gm-right);
+}
+.gm-game[data-gakuro-monsters=field] .gm-map[data-open-field] .gm-open-minimap{
+ bottom:calc(var(--gm-controls-bottom) + 104px);right:var(--gm-right);
+ max-height:max(76px,calc(100% - var(--gm-top) - var(--gm-controls-bottom) - 166px));
+}
+.gm-game[data-gakuro-monsters=field] .gm-field:has(.gm-map[data-open-field]) .gm-ctrl{display:contents}
+.gm-game[data-gakuro-monsters=field] .gm-field:has(.gm-map[data-open-field]) .gm-stick{
+ position:absolute;z-index:7;left:var(--gm-left);bottom:var(--gm-controls-bottom);
+}
+.gm-game[data-gakuro-monsters=field] .gm-field:has(.gm-map[data-open-field]) .gm-ctrl-actions{
+ position:absolute;z-index:7;right:var(--gm-right);bottom:var(--gm-controls-bottom);
+ display:grid;grid-template-columns:repeat(2,minmax(48px,auto));gap:5px;
+}
+.gm-game[data-gakuro-monsters=field] .gm-field:has(.gm-map[data-open-field]) .gm-ctrl-actions button{
+ min-height:44px;width:100%;white-space:nowrap;padding:3px 7px;font-size:clamp(11px,2.8vw,14px);
+}
+.gm-game[data-gakuro-monsters=field] .gm-map[data-open-field] .gm-habitat-marker{
+ left:var(--gm-left);bottom:calc(var(--gm-controls-bottom) + 98px);
+}
+.gm-game[data-gakuro-monsters=field] .gm-field-screen:has(.gm-map[data-open-field])>.gm-foot,
+.gm-game[data-gakuro-monsters=field] .gm-field:has(.gm-map[data-open-field])>.gm-field-behavior{
+ position:absolute;z-index:7;left:50%;transform:translateX(-50%);width:max-content;
+ max-width:calc(100% - var(--gm-left) - var(--gm-right));min-height:0;box-sizing:border-box;
+ padding:2px 7px;text-align:center;font-size:clamp(10px,2.6vw,13px);
+ line-height:1.3;border-radius:8px;background:#102f2ae8;pointer-events:none;
+}
+.gm-game[data-gakuro-monsters=field] .gm-field-screen:has(.gm-map[data-open-field])>.gm-foot{
+ bottom:var(--gm-bottom);
+}
+.gm-game[data-gakuro-monsters=field] .gm-field:has(.gm-map[data-open-field])>.gm-field-behavior{
+ bottom:calc(var(--gm-controls-bottom) + 102px);
+}
+.gm-game[data-gakuro-monsters=field] .gm-field:has(.gm-map[data-open-field])>.gm-field-behavior:empty{display:none}
+@media(max-width:450px){
+ .gm-game[data-gakuro-monsters=field] .gm-field-screen:has(.gm-map[data-open-field])>.gm-story-strip{
+  width:calc(100% - var(--gm-left) - var(--gm-right));
+ }
+ .gm-game[data-gakuro-monsters=field] .gm-map[data-open-field] .gm-open-camera{
+  top:auto;bottom:calc(var(--gm-controls-bottom) + 104px);
+ }
+ .gm-game[data-gakuro-monsters=field] .gm-map[data-open-field] .gm-open-minimap{
+  bottom:calc(var(--gm-controls-bottom) + 152px);max-height:max(76px,calc(100% - var(--gm-top) - var(--gm-controls-bottom) - 218px));
+ }
+}
+@media(max-height:340px) and (orientation:landscape){
+ .gm-game[data-gakuro-monsters=field] .gm-field-screen:has(.gm-map[data-open-field]){
+  --gm-controls-bottom:calc(var(--gm-bottom) + 18px);
+ }
+ .gm-game[data-gakuro-monsters=field] .gm-map[data-open-field] .gm-open-minimap{
+  bottom:calc(var(--gm-controls-bottom) + 100px);
+ }
+}

@@ -1,4 +1,5 @@
 import type * as Three from 'three'
+import {installOpenFieldWetlands,openFieldWetlandDepth,wetlandSedges,WETLAND_LEVEL} from './openFieldWetlands'
 
 type Engine=typeof Three
 export type OpenFieldLandscapeKind='campus'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
@@ -29,6 +30,8 @@ export function openFieldHeight(x:number,z:number,kind:OpenFieldLandscapeKind):n
   return -.34-2.25*basin+outer*(mesas+.26*Math.sin(x*.42+z*.25))
  }
  const y=-.27+blend*(rise*ridges+folds-.13)
+ const hollow=openFieldWetlandDepth(kind,x,z)
+ if(hollow>0)return y+(WETLAND_LEVEL-.32-y)*hollow
  if(kind!=='water'||Math.abs(z)<5.75)return y
  const d=Math.min(Math.abs(x-channelX(z,-1)),Math.abs(x-channelX(z,1)))
  return -.27+smooth((d-.7)/4)*(y+.27)
@@ -42,13 +45,15 @@ export function installOpenFieldLandscape(T:Engine,scene:Three.Scene,kind:OpenFi
  const ground=new T.PlaneGeometry(112,112,64,64)
  ground.rotateX(-Math.PI/2)
  const xyz=ground.attributes.position,colours=new Float32Array(xyz.count*3)
- const low=new T.Color(palette[0]),sun=new T.Color(palette[1]),ridge=new T.Color(palette[2]),stone=new T.Color(palette[3]),c=new T.Color()
+ const low=new T.Color(palette[0]),sun=new T.Color(palette[1]),ridge=new T.Color(palette[2]),stone=new T.Color(palette[3]),c=new T.Color(),bank=new T.Color(kind==='forest'?0x89966b:0xbbbb88)
  for(let i=0;i<xyz.count;i++){
    const x=xyz.getX(i),z=xyz.getZ(i),y=openFieldHeight(x,z,kind)
    xyz.setY(i,y)
    const width=Math.max(Math.abs(x),Math.abs(z))
    c.copy(low).lerp(sun,clamp(.51+.23*Math.sin(x*.35)+.16*Math.sin(z*.47)))
    c.lerp(ridge,smooth((width-13)/34)*.75).lerp(stone,smooth((y-3.2)/4.2)*.67)
+   const shore=openFieldWetlandDepth(kind,x,z)
+   if(shore>0)c.lerp(bank,4*shore*(1-shore))
    colours.set([c.r,c.g,c.b],i*3)
  }
  ground.setAttribute('color',new T.BufferAttribute(colours,3))
@@ -85,6 +90,7 @@ export function installOpenFieldLandscape(T:Engine,scene:Three.Scene,kind:OpenFi
    const a=random()*Math.PI*2, r=11+random()*34, x=Math.cos(a)*r,z=Math.sin(a)*r
    if(Math.abs(x)<9.9&&Math.abs(z)<8.9)continue
    if(Math.abs(z)<2&&Math.abs(x)<19)continue // clear view across the route edges
+   if(openFieldWetlandDepth(kind,x,z)>.27)continue
    if(kind==='water'&&Math.min(Math.abs(x-channelX(z,-1)),Math.abs(x-channelX(z,1)))<1.4)continue
    const y=openFieldHeight(x,z,kind),scale=.55+random()*.9, turn=random()*Math.PI
    const tint=(kind==='stars'?[0x42476b,0x555784,0x555880,0x6e6a94]:[0x356648,0x3e7754,0x51834f,0x5e8657])[i%4]
@@ -119,6 +125,13 @@ export function installOpenFieldLandscape(T:Engine,scene:Three.Scene,kind:OpenFi
   const gridY=z*Math.sqrt(.75)+4.5, y=(4.5-gridY)*.012+.007
   put(grass,x,y,z,s,s,s,random()*6.283,(kind==='mine'?[0x8d8154,0x9c8a59,0xa1955f,0x7c754c]:[0x537e49,0x71984f,0x779b58,0x538451])[i%4])
  }
+ // Reuse the grass batch for upright sedges at the shore. The playable board is untouched.
+ for(const [cx,cz] of wetlandSedges(kind))for(let i=0;i<2;i++){
+  const x=cx+i*.19,z=cz+(i-.5)*.14
+  const y=openFieldHeight(x,z,kind)
+  if(Math.abs(z)<=6.3||y<WETLAND_LEVEL+.02)continue
+  put(grass,x,y-.05,z,.69,1.82+i*.43,.75,i*2.4,i===0?0x4c7953:0x779953)
+ }
  function batch(parts:readonly Part[],geo:Three.BufferGeometry,double=false){
   if(!parts.length){geo.dispose();return}
   const material=new T.MeshLambertMaterial({flatShading:true,side:double?T.DoubleSide:T.FrontSide})
@@ -144,4 +157,5 @@ export function installOpenFieldLandscape(T:Engine,scene:Three.Scene,kind:OpenFi
  ],3))
  blades.computeVertexNormals()
  batch(grass,blades,true)
+ installOpenFieldWetlands(T,layer,kind)
 }
