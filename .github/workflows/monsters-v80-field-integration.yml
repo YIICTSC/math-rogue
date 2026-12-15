@@ -279,6 +279,7 @@ jobs:
             }
           
           
+            const screen=name=>page.locator('[data-gakuro-monsters="'+name+'"]');
             const field=screen('field'), map=page.locator('.gm-map[data-open-field]');
             const canvas=map.locator('.gm-forest-window canvas');
             await launch().scrollIntoViewIfNeeded();await click(launch());
