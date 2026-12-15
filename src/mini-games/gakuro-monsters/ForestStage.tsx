@@ -205,7 +205,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     senior.root.position.set(xOf(x),hill(y),zOf(y))
     senior.root.rotation.y=Math.atan2(p.dx,p.dy)
     contact.position.copy(senior.root.position);contact.position.y+=.018
-    clearView(x,y)
+    clearView(x,y,cameraBlend)
     prepare(p.battleView,wake)
     focus.set(xOf(Math.max(2,Math.min(12,x))),hill(y),zOf(Math.max(1,Math.min(8,y))))
     target.copy(focus).multiplyScalar(cameraBlend)
