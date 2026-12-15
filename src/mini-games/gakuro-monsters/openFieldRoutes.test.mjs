@@ -41,8 +41,7 @@ test('physical entrances use the original story gates and require the exact acce
 })
 
 test('all portals are reciprocal, within existing bounds, and have adjacent non-bouncing arrival tiles',()=>{
- assert.deepEqual(openFieldRoutes('dragon'),[])
- for(const region of ['school','forest','water','mine','city','volcano','snow','stars'])for(const link of openFieldRoutes(region)){
+ for(const region of ['school','forest','water','mine','city','volcano','snow','stars','dragon'])for(const link of openFieldRoutes(region)){
   const reciprocal=openFieldRoutes(link.to).find(r=>r.to===region)
   assert.ok(reciprocal)
   for(const {x,y} of [link.exit,link.arrival])assert.ok(x>=0&&x<15&&y>=0&&y<10)
@@ -196,7 +195,7 @@ test('Shirogane stays hidden through the thermal study and member battle, then o
  assert.ok(bio.valid(s))
 })
 
-test('Hoshiyomi stays hidden through the ice trial and member battle, then opens in both directions',()=>{
+function snowAfterIce(){
  const s=volcanoAfterHike()
  s.wins.push('volcanoMember','volcanoCaptain')
  bio.travel(s,'snow')
@@ -204,6 +203,11 @@ test('Hoshiyomi stays hidden through the ice trial and member battle, then opens
  s.x=bio.icePoint[0];s.y=bio.icePoint[1]
  assert.ok(bio.finishSlide(s,['U','U','R','F','R','U','L','U','R']))
  assert.ok(bio.valid(s))
+ return s
+}
+
+test('Hoshiyomi stays hidden through the ice trial and member battle, then opens in both directions',()=>{
+ const s=snowAfterIce()
  s.x=14;s.y=5
  assert.equal(openFieldRouteAt(s,14,5),undefined)
  s.wins.push('snowMember')
@@ -218,6 +222,38 @@ test('Hoshiyomi stays hidden through the ice trial and member battle, then opens
  s.x=1;s.y=5
  assert.ok(followOpenFieldRoute(s,'stars-to-snow'))
  assert.deepEqual([s.region,s.x,s.y],['snow',13,5])
+ assert.equal(openFieldRouteAt(s,s.x,s.y),undefined)
+ assert.ok(bio.valid(s))
+})
+
+test('Ryusei travel requires the Hoshiyomi captain and does not skip relic, club challenge, or Nationals gates',()=>{
+ const s=snowAfterIce()
+ s.wins.push('snowMember','snowCaptain')
+ bio.travel(s,'stars')
+ for(const id of ['wisp','veil'])bio.observe(s,id,true)
+ s.x=bio.runePoint[0];s.y=bio.runePoint[1]
+ const runes=[1,3,5,2,4,1]
+ assert.deepEqual(runes.reduce((path,value)=>bio.traceRune(path,value),[]),runes)
+ assert.ok(bio.finishRunes(s,runes))
+ assert.ok(bio.valid(s))
+ s.x=14;s.y=5
+ assert.equal(openFieldRouteAt(s,14,5),undefined)
+ s.wins.push('starsMember')
+ assert.deepEqual(openFieldRoutes('stars').filter(r=>fieldRouteOpen(s,r)).map(r=>r.id),['stars-to-snow'])
+ assert.equal(followOpenFieldRoute(s,'stars-to-dragon'),false)
+ s.wins.push('starsCaptain')
+ assert.equal(openFieldRouteAt(s,14,5)?.id,'stars-to-dragon')
+ assert.ok(followOpenFieldRoute(s,'stars-to-dragon'))
+ assert.deepEqual([s.region,s.x,s.y],['dragon',2,5])
+ assert.equal(openFieldRouteAt(s,s.x,s.y),undefined)
+ assert.ok(bio.valid(s))
+ assert.equal(s.relic,undefined)
+ assert.equal(bio.canDuel(s,'dragonMember'),false)
+ assert.equal(bio.canDuel(s,'dragonCaptain'),false)
+ assert.equal(bio.eligible(s),false)
+ s.x=1;s.y=5
+ assert.ok(followOpenFieldRoute(s,'dragon-to-stars'))
+ assert.deepEqual([s.region,s.x,s.y],['stars',13,5])
  assert.equal(openFieldRouteAt(s,s.x,s.y),undefined)
  assert.ok(bio.valid(s))
 })

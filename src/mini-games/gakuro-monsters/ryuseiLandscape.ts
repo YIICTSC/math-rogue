@@ -70,6 +70,26 @@ export function installRyuseiLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,sp
  put(tx,ty-.51,.838,1.65,.116,1.02,0x687f92)
  for(const a of [-1,1])put(tx+a*.49,ty-.101,.48,.284,.252,.08,0x688d9d)
  put(tx,ty-.092,.229,.319,.46,.074,0x505b70)
+ // Worn low marker stones border the existing east/west path. Leave the
+ // water crossing itself unobstructed and keep the usable y=5 corridor.
+ for(const x of [1.8,3.25,4.7,8.8,10.25,11.8])for(const side of [-1,1]){
+  put(x,5+side*.418,.048,.209,.104,.143,0x9c8e79,.38,rocks)
+  put(x,5+side*.434,.095,.129,.043,.101,0xc1ad87,.26,rocks)
+ }
+ // A damaged sentinel and broken amphitheatre read as distant backdrop,
+ // not as extra navigation. Their bases sit behind the open chasm.
+ const depthRow=-12.7,reliefX=9.1
+ for(let i=0;i<13;i++){
+  const a=Math.PI*(.19+i*.051),x=5.8+6.5*Math.cos(a),y=depthRow-2.9*Math.sin(a)
+  const h=1.05+(i%4)*.32
+  put(x,y,.58+h*.4,.66,h,.63,i%3?0x8c9d9f:0xa3aeaa)
+  if(i!==4&&i!==5&&i!==10)put(x,y,.65+h*.9,.80,.20,.72,0xb6bcb0)
+ }
+ put(reliefX,depthRow-.48,1.29,2.18,1.82,2.09,0x829a9d,.47,rocks)
+ put(reliefX-.45,depthRow-.62,2.57,.91,1.87,.76,0x9ba9a3,.27,rocks)
+ put(reliefX+.08,depthRow-.47,3.50,1.34,1.07,.87,0xabb6ab,-.44,rocks)
+ put(reliefX+.42,depthRow-.30,3.46,.40,.13,.47,0x667f87,.13,rocks)
+ put(reliefX-.84,depthRow-.52,3.79,.32,.98,.37,0x99aaa7,.25,rocks)
  const [ex,ey]=sites.exit
  put(ex,ey-.32,.25,.076,.5,.08,0x615575)
  put(ex,ey-.29,.50,.61,.15,.11,0x9b9bd2)
