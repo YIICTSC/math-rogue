@@ -19,8 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: fd558749a0f6e2a1f722b33d2b0e716fc3dcab8e
-      - run: test "$(git rev-parse HEAD)" = fd558749a0f6e2a1f722b33d2b0e716fc3dcab8e && test "$(git rev-parse HEAD^{tree})" = a631ec07b830c6181f1b2fa15023defa2f44a414
+          ref: 34e681a243c88f851ebcde98fa9004af5f13c1c5
+      - run: test "$(git rev-parse HEAD)" = 34e681a243c88f851ebcde98fa9004af5f13c1c5 && test "$(git rev-parse HEAD^{tree})" = 87db9167e87fa4543a0e5a67f4d4d8c6d15f7295
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
