@@ -454,7 +454,7 @@ export default function Meadow(props:Props){
   </aside>}
   <div className="gm-hero" style={at(s.x,s.y)}><MonsterHero {...motion}/></div>
  </div>
- <div style={{margin:'0 .3rem',minHeight:'1.05rem',lineHeight:'1.05rem',fontSize:'.72rem'}}>
+ <div className="gm-field-behavior">
   {nearestReaction&&reactionCaption&&<p data-field-behavior={dashStep?'dash':'quiet'} style={{margin:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
    <strong>{t(places[nearestReaction][2],places[nearestReaction][3])}</strong>{' · '+reactionCaption}
   </p>}

@@ -1123,3 +1123,10 @@
  .gm-game .gm-battle[data-seamless-battle]>.gm-actions:has(>button:nth-child(8)) .gm-swap-detail{display:none}
  .gm-game .gm-battle[data-seamless-battle]>.gm-actions:has(>button:nth-child(8)) .gm-swap-compact{display:block;font-size:10px;line-height:1.05}
 }
+
+/* Reserve the observation line below the whole exploration grid, not in the stick lane. */
+.gm-field-behavior{box-sizing:border-box;min-width:0;width:100%;min-height:1.05rem;padding-inline:.3rem;line-height:1.05rem;font-size:.72rem;text-align:center}
+[data-scene-battle] .gm-field-behavior{display:none}
+@media(orientation:landscape){
+ .gm-field-behavior{grid-column:1/-1;grid-row:2}
+}
