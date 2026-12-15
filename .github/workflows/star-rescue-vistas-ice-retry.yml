@@ -43,6 +43,36 @@ jobs:
           cp scripts/test-star-outer-flyby-browser.mjs scripts/test-star-outer-flyby-serial-proof.mjs
           sed -i 's/await Promise.all(requested.map(r=>run(r,false)))/for (const route of requested) await run(route,false)/' scripts/test-star-outer-flyby-serial-proof.mjs
           grep -F 'for (const route of requested) await run(route,false)' scripts/test-star-outer-flyby-serial-proof.mjs
+          node --input-type=module <<'NODE'
+          import {readFileSync, writeFileSync} from 'node:fs'
+          const path='scripts/test-star-outer-flyby-serial-proof.mjs'
+          let s=readFileSync(path,'utf8')
+          s=s.replace("  await page.goto(origin.href", `  await page.addInitScript(()=>{
+              let last = -1;
+              const trace={flight:null,play:null,maxTick:0,milestones:{}};
+              new MutationObserver(()=>{
+                const phase=document.querySelector('[data-star-rescue]')?.dataset.starRescue;
+                const tick=Number(document.querySelector('[data-tick]')?.dataset.tick??0);
+                if(phase==='flight'){
+                  trace.flight??=performance.now();trace.maxTick=Math.max(trace.maxTick,tick);
+                  for(const k of [90,415,850,1100])if(tick>=k&&last<k)trace.milestones[k]=Math.round(performance.now()-trace.flight);
+                  last=tick;
+                }
+                if(phase==='play'&&trace.flight!==null)trace.play??=performance.now();
+              }).observe(document,{attributes:true,childList:true,subtree:true,attributeFilter:['data-star-rescue','data-tick']});
+              Object.defineProperty(window,'__flybyProof',{value:trace});
+            })
+            await page.goto(origin.href`)
+          s=s.replace("  assert.deepEqual(errors,[])", `  const trace=await page.evaluate(()=>window.__flybyProof)
+            assert(trace.flight!==null&&trace.play!==null&&trace.maxTick>=1190,JSON.stringify(trace))
+            const elapsed=Math.round(trace.play-trace.flight)
+            assert(elapsed>=19800,JSON.stringify({elapsed,trace}))
+            assert.deepEqual(Object.keys(trace.milestones),['90','415','850','1100'])
+            console.log('Flight timeline',route,lite?'reduced':'moving',JSON.stringify({elapsed,lastTick:trace.maxTick,milestones:trace.milestones}))
+            assert.deepEqual(errors,[])`)
+          if(!s.includes('Flight timeline'))throw Error('missing audit injection')
+          writeFileSync(path,s)
+          NODE
           STAR_FLYBY_ROUTES="$routes" STAR_FLYBY_SHOTS="$RUNNER_TEMP/flyby" node scripts/test-star-outer-flyby-serial-proof.mjs
       - uses: actions/upload-artifact@v7
         if: always() && matrix.group != 'mist'
