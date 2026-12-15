@@ -74,6 +74,8 @@ export const species = {
   ...batSpecies,
   starroller:['ホシコロ','虫','苔の玉を後ろ脚で転がす。ときどき玉の上で回り、夜空の光の帯を確かめる。','身を丸めて反撃し、連撃で勢いをつける','skybeetle',39],
   skybeetle:['テンキュウコガネ','虫','大きな苔玉を押して進む。道が曲がると、夜空の光の帯を見て向きを直す。','守りを残したまま、連撃の最後に大回転','',56],
+  glidlet:['マクヒラ','草','石門の木立にすむ。ろっ骨で広げた膜の前のふちに、前あしをつけて滑空する。','攻撃予告には着地で守り、補助予告には滑空で攻める','skysail',40],
+  skysail:['ソラオウギ','草','扇形の膜で谷を渡る。木に着く直前、膜から前あしを離して幹へ伸ばす。','予告を読み、大滑空で攻守を切り替える','',57],
 } as const
 export type Id=keyof typeof species
 export const ids=Object.keys(species) as Id[]
@@ -95,7 +97,7 @@ export const nature=['勇敢','慎重','元気']
 export const canEvolve=(p:Friend)=>!!nextForm(p.id)&&level(p)>=3&&p.bond>=2
 
 type Effect='burst'|'heal'|'absorb'|'guard'|'normal'
-export type Move={packed?:0|1;sense?:'both'|'one';pulse?:boolean;spendGuard?:number;seedHeal?:number;seedWeak?:boolean;quake?:boolean;seed?:number;sprout?:number;shelter?:number;mana?:number;element?:Element;breath?:boolean;summon?:boolean;mirage?:boolean;freeze?:boolean;burn?:number;recoil?:number;charge?:number;discharge?:boolean;generate?:boolean;chain?:boolean;cleanse?:boolean;counter?:number;flash?:boolean;absorb?:boolean}&Pick<Card,'name'|'cost'|'damage'|'block'|'draw'|'poison'|'weak'|'heal'|'damageBasedOnBlock'|'damagePerCardPlayed'|'damagePerAttackPlayed'|'exhaust'|'description'|'type'>
+export type Move={glide?:'grip'|'reach'|'both';packed?:0|1;sense?:'both'|'one';pulse?:boolean;spendGuard?:number;seedHeal?:number;seedWeak?:boolean;quake?:boolean;seed?:number;sprout?:number;shelter?:number;mana?:number;element?:Element;breath?:boolean;summon?:boolean;mirage?:boolean;freeze?:boolean;burn?:number;recoil?:number;charge?:number;discharge?:boolean;generate?:boolean;chain?:boolean;cleanse?:boolean;counter?:number;flash?:boolean;absorb?:boolean}&Pick<Card,'name'|'cost'|'damage'|'block'|'draw'|'poison'|'weak'|'heal'|'damageBasedOnBlock'|'damagePerCardPlayed'|'damagePerAttackPlayed'|'exhaust'|'description'|'type'>
 function move(name:string,cost:number,damage:number,block=0,extra:Partial<Move>={},description=''):Move{
  return {name,cost,damage,block,type:damage?CardType.ATTACK:CardType.SKILL,...extra,description}
 }
@@ -103,6 +105,14 @@ function move(name:string,cost:number,damage:number,block=0,extra:Partial<Move>=
 const crabMoves=[move('ちびばさみ',1,6),move('砂のかべ',1,0,7),move('砂にもぐる',0,0,2,{draw:1}),move('波に乗る',1,5,3,{element:'水'})]
 const crescent=move('貝割り',1,8,0,{weak:1}),canopy=move('波よけ',1,0,8,{counter:5},'反撃５')
 const families={
+ glidlet:[
+  move('枝けり',1,5,1),
+  move('幹に着地',1,0,5,{glide:'grip'},'相手の攻撃予告で守り＋４'),
+  move('風を読む',0,0,2,{draw:1},'１枚引く'),
+  move('すきま滑空',1,5,0,{glide:'reach'},'相手の補助予告で威力＋４'),
+  move('木立の旋回',1,4,2,{glide:'grip'},'相手の攻撃予告で守り＋４'),
+  move('扇の大滑空',2,11,3,{glide:'both',exhaust:true},'攻撃予告なら守り＋４、補助予告なら威力＋４。一戦に１回')
+ ],
  starroller:[
   move('苔玉押し',1,5,1),
   move('まるまり返し',1,0,5,{counter:4},'次の攻撃に反撃４'),
@@ -175,7 +185,7 @@ const families={
  chalk:[move('白い線',1,5,2),move('粉の壁',1,0,6,{counter:3},'次の攻撃に反撃3'),move('下書き',0,0,2,{draw:1}),move('星の落書き',1,0,3,{summon:true}),move('一筆書き',2,7,3,{damageBasedOnBlock:true},'守りを加算'),move('石灰の城',2,12,9,{counter:8,exhaust:true},'次の攻撃に反撃8')],
  fang:[move('竜の爪',1,6),move('古代の鱗',1,0,8),move('魔力蓄積',1,0,6,{mana:1}),move('竜の咆哮',1,5,0,{mana:1,element:'雷'}),move('天空への飛翔',2,11,3,{element:'魔'}),move('流星の翼',2,13,3,{element:'炎'})],
 }
-const line={starroller:'starroller',skybeetle:'starroller',earbat:'earbat',sonarwing:'earbat',conelet:'conelet',skycone:'conelet',sledbug:'sledbug',fanfoot:'sledbug',twinfin:'twinfin',layerbee:'twinfin',pendhorn:'pendhorn',tiltguard:'pendhorn',caddis:'caddis',weaver:'caddis',rootlet:'rootlet',reedveil:'rootlet',gremlin:'gremlin',hornet:'hornet',goldfish:'goldfish',stray:'stray',crow:'crow',schoolwyrm:'schoolwyrm',crab:"crab",pincer:"pincer",bulwark:"bulwark",oak:"oak",chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
+const line={glidlet:'glidlet',skysail:'glidlet',starroller:'starroller',skybeetle:'starroller',earbat:'earbat',sonarwing:'earbat',conelet:'conelet',skycone:'conelet',sledbug:'sledbug',fanfoot:'sledbug',twinfin:'twinfin',layerbee:'twinfin',pendhorn:'pendhorn',tiltguard:'pendhorn',caddis:'caddis',weaver:'caddis',rootlet:'rootlet',reedveil:'rootlet',gremlin:'gremlin',hornet:'hornet',goldfish:'goldfish',stray:'stray',crow:'crow',schoolwyrm:'schoolwyrm',crab:"crab",pincer:"pincer",bulwark:"bulwark",oak:"oak",chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
 // Archived pre-evolution pages show the form's learnable skills, not the
 // current partner's evolved deck or an invented specimen.
 export const formMoves=(id:Id)=>families[line[id]].slice(0,id==='crab'?4:nextForm(id)?5:6)
@@ -256,7 +266,7 @@ export function valid(s:Save):boolean{
  (!s.wins.includes('starsMember')||!!s.runes)&&(!s.wins.includes('starsCaptain')||s.wins.includes('starsMember'))&&
  (s.relic===undefined||s.relic===true&&dragonOpen(s)&&dragonNotes(s))&&
  (!s.wins.includes('dragonMember')||!!s.relic)&&(!s.wins.includes('dragonCaptain')||s.wins.includes('dragonMember'))&&
- validSkyTrace(s)&&validBatStudy(s)&&validCones(s)&&validSnowLoad(s)&&validSensors(s)&&validReports(s)&&validSilkTrail(s)&&validRiver(s)&&validDiel(s)&&validEcho(s)&&validClassroom(s)&&validCellar(s)&&validYard(s)&&validLab(s)&&validMachine(s)&&validRivals(s)&&validGrove(s)&&validSanctuary(s)&&validShore(s)&&validTower(s)&&
+ validGlideStudy(s)&&validSkyTrace(s)&&validBatStudy(s)&&validCones(s)&&validSnowLoad(s)&&validSensors(s)&&validReports(s)&&validSilkTrail(s)&&validRiver(s)&&validDiel(s)&&validEcho(s)&&validClassroom(s)&&validCellar(s)&&validYard(s)&&validLab(s)&&validMachine(s)&&validRivals(s)&&validGrove(s)&&validSanctuary(s)&&validShore(s)&&validTower(s)&&
  (s.cup===undefined||n(s.cup,8)&&(s.cup===0||eligible(s)))&&
  (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s)||s.region==='city'&&cityOpen(s)||s.region==='volcano'&&volcanoOpen(s)||s.region==='snow'&&snowOpen(s)||s.region==='stars'&&starsOpen(s)||s.region==='dragon'&&dragonOpen(s))
 }
@@ -637,6 +647,20 @@ export const eligible=(s:Save)=>certificates.every(id=>s.wins.includes(id))
 export const dragonOpen=(s:Save)=>s.wins.includes('starsCaptain')
 export const dragonNotes=(s:Save)=>s.observed.includes('scale')&&s.observed.includes('fang')
 export const relicPoint=[7,5] as const
+export const glideStudyForm=(id:Id)=>id==='glidlet'||id==='skysail'
+export const atGlideStudy=(s:Save)=>s.region==='dragon'&&s.relic===true&&dragonOpen(s)&&dragonNotes(s)&&
+ Math.hypot(s.x-relicPoint[0],s.y-relicPoint[1])<=1.5
+function validGlideStudy(s:Save){
+ if(!s.relic&&s.seen.some(glideStudyForm))return false
+ return !s.seen.includes('skysail')||s.caught.includes('glidlet')&&s.caught.includes('skysail')
+}
+export function markGlideStudy(s:Save,samples:readonly ('glide'|'land')[],answers:readonly ('grip'|'reach')[]){
+ if(!atGlideStudy(s)||s.seen.includes('glidlet')||!Array.isArray(samples)||samples.length!==2||
+    !samples.includes('glide')||!samples.includes('land')||!Array.isArray(answers)||answers.length!==2||
+    answers[0]!=='grip'||answers[1]!=='reach')return false
+ record(s,'glidlet')
+ return true
+}
 export type RelicAction='turn'|'stone'|'freeze'|'star'
 export const relicFlows=[['fast','dry','slow'],['slow','fast','dry'],['dry','slow','fast']] as const
 export const newRelic=()=>({turn:0,stone:false,freeze:false,star:false})
@@ -856,7 +880,8 @@ export const cost=(m:Move,b:Battle)=>getCardPlayCost(m,b.energy)+frostFee(m,ally
 export const ally=(b:Battle)=>b.allies[b.active]
 export const intent=(b:Battle)=>b.foe.cards[b.foe.hand[0]]
 function inaccessibleStudy(s:Save,id:Id){
- return skyTraceForm(id)&&(id!=='starroller'||!atSkyTrace(s)||!s.seen.includes('starroller'))||
+ return glideStudyForm(id)&&(id!=='glidlet'||!atGlideStudy(s)||!s.seen.includes('glidlet'))||
+  skyTraceForm(id)&&(id!=='starroller'||!atSkyTrace(s)||!s.seen.includes('starroller'))||
   batForm(id)&&(id!=='earbat'||!atBatDesk(s)||!s.seen.includes('earbat'))||
   coneForm(id)&&(id!=='conelet'||!atConeDesk(s)||!s.seen.includes('conelet'))||
   riverForm(id)&&(!riverBase(id)||!atRiver(s))||sensorForm(id)&&(!sensorBase(id)||!atSensors(s))||
@@ -893,12 +918,21 @@ export function affinity(source:Element,target:Element){
 }
 export const neutral=(n:number)=>n===0||n===6
 // Shared by UI and resolver: do not roll a draw, alter the deck or spend energy here.
+function glideCue(s:Save,b:Battle):'attack'|'support'|null{
+ const cue=enemyPreview(s,b)
+ return cue.cancelled?null:cue.attack?'attack':'support'
+}
 function predict(b:Battle,s:Save,source:Side,target:Side,index:number){
  const n=source.hand[index],m=source.cards[n],player=source!==b.foe,p=partyFor(s,b,b.active)
  const type=species[p.id][1],other=species[b.id][1]
  const ratio=neutral(n)?1:player?affinity(m.element??type,other):affinity(m.element??other,type)
  const base=m.quake&&target.guard>=4?6:getCardDamage(m,{block:source.guard,cardsPlayedThisTurn:player?b.played:0,attacksPlayedThisTurn:player?b.attacks:0})
  const strength=player?Math.floor(level(p)/2)+Number(p.nature===0):b.tower?7:b.cup?5+Math.floor(b.cup.round/2):b.school?3:1
+ // Read exactly the cue the player sees, even when guard absorbs the hit.
+ // Enemy-side prediction never reads another cue, including mirror matches.
+ const cue=player&&m.glide?glideCue(s,b):null
+ const glidePower=cue==='support'&&m.glide!=='grip'?4:0
+ const glideBlock=cue==='attack'&&m.glide!=='reach'?4:0
  const flash=m.flash&&target.weak>0?4:0
  const discharge=m.discharge?source.charge:0
  const indexBits=sensorIndex(source.charge>0,source.guard>0||!!m.pulse)
@@ -922,7 +956,7 @@ function predict(b:Battle,s:Save,source:Side,target:Side,index:number){
  const extra=m.packed===undefined?0:Math.min(2-m.packed,Math.floor(source.guard/3))
  const guardSpent=m.packed===undefined?Math.min(source.guard,m.spendGuard||0):extra*3
  const cargo=m.packed===undefined?undefined:{packed:m.packed,extra,bonus:4*(m.packed+extra),remaining:source.guard-guardSpent}
- const full=base?Math.ceil((base+(cargo?.bonus??guardSpent)+fruit*(m.sprout||0)+strength+combo+flash+(signal?.bonus??0)+discharge*2+chain*2)*ratio*(source.weak ? .65 : 1)):0
+ const full=base?Math.ceil((base+(cargo?.bonus??guardSpent)+fruit*(m.sprout||0)+strength+combo+flash+glidePower+(signal?.bonus??0)+discharge*2+chain*2)*ratio*(source.weak ? .65 : 1)):0
  // Rivals act once per turn without energy. Frost on their next attack
  // takes up to three damage off before guard instead of skipping the whole turn.
  const frostCost=player?frostFee(m,source):0
@@ -935,7 +969,7 @@ function predict(b:Battle,s:Save,source:Side,target:Side,index:number){
  const recoil=Math.min(m.recoil||0,Math.max(0,source.hp-counter-1))
  const burn=Math.min(m.burn||0,3-target.burn)
  const heal=counter===source.hp?0:Math.min(source.max-source.hp+counter+recoil,(m.absorb?target.venom:0)+(m.heal||0)+fruit*(m.seedHeal||0))
- const block=(m.block||0)+fruit*(m.shelter||0)+(player&&m.block&&p.nature===1?1:0)
+ const block=(m.block||0)+glideBlock+fruit*(m.shelter||0)+(player&&m.block&&p.nature===1?1:0)
  return {...(cargo&&{cargo}),...(signal&&{signal}),raw,loss,heal,block,seed,fruit,guardSpent,weak,mana,awakened,breath,summon,combo,mirage,dodged,freeze,frostCost,frostLoss,burn,recoil,charge,chain,discharge,generated,counter,ratio:base?ratio:1,attack:base>0}
 }
 export function enemyPreview(s:Save,b:Battle){

@@ -17,11 +17,11 @@ export function family(id:Id){
  const next=bio.nextForm(root)
  const forms:Id[]=root==='crab'?['crab','pincer','bulwark']:next?[root,next]:[root]
  const wild=bio.wildlife.find(k=>k===root)
- const zone:Zone=wild?wildHome[wild]:bio.riverForm(root)?'water':bio.sensorForm(root)?'city':bio.batForm(root)?'mine':bio.coneForm(root)?'volcano':bio.haulerForm(root)?'snow':bio.skyTraceForm(root)?'stars':'event'
+ const zone:Zone=wild?wildHome[wild]:bio.riverForm(root)?'water':bio.sensorForm(root)?'city':bio.batForm(root)?'mine':bio.coneForm(root)?'volcano':bio.haulerForm(root)?'snow':bio.skyTraceForm(root)?'stars':bio.glideStudyForm(root)?'dragon':'event'
  return {root,forms,wild,zone}
 }
 const fold=(q:string)=>q.normalize('NFKC').trim().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
-const fieldNote=(s:Save,id:Id)=>(id==='starroller'||id==='earbat'||id==='conelet')&&s.seen.includes(id)||s.snowLoad===2&&id==='sledbug'||s.senses===15&&bio.sensorBase(id)||s.river===2&&bio.riverBase(id)||s.observed.some(k=>k===id)||!!s.diel?.logs.some(k=>k===id)
+const fieldNote=(s:Save,id:Id)=>(id==='glidlet'||id==='starroller'||id==='earbat'||id==='conelet')&&s.seen.includes(id)||s.snowLoad===2&&id==='sledbug'||s.senses===15&&bio.sensorBase(id)||s.river===2&&bio.riverBase(id)||s.observed.some(k=>k===id)||!!s.diel?.logs.some(k=>k===id)
 function entry(s:Save,id:Id){
  const number=bio.ids.indexOf(id)+1
  return s.seen.includes(id)?{number,id,name:bio.name(id),caught:s.caught.includes(id),observed:fieldNote(s,id),variant:bio.hasVariant(s,id)}
@@ -41,7 +41,7 @@ export function guideFile(s:Save,id:Id){
  const route=family(id)
  const members=s.roster.flatMap((p,i)=>p.id===id?[i]:[])
  const checks={seen:true,caught:s.caught.includes(id),
-  ...((bio.wildlife.some(k=>k===id)||bio.dielTarget(id)||bio.riverBase(id)||bio.sensorBase(id)||id==='sledbug'||id==='conelet'||id==='earbat'||id==='starroller')?{observed:fieldNote(s,id)}:{}),
+  ...((bio.wildlife.some(k=>k===id)||bio.dielTarget(id)||bio.riverBase(id)||bio.sensorBase(id)||id==='sledbug'||id==='conelet'||id==='earbat'||id==='starroller'||id==='glidlet')?{observed:fieldNote(s,id)}:{}),
   ...(['silk','wing','ripple','chime'].includes(id)?{variant:bio.hasVariant(s,id)}:{})}
  return {entry:entry(s,id),zone:route.zone,wild:route.wild,forms:route.forms.map(k=>entry(s,k)),members,checks}
 }

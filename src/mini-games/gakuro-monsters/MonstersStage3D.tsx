@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react'
 import {assetUrl} from '../../utils/assetPaths'
 import SkyBeetleLite from './SkyBeetleLite'
+import GliderLite from './GliderLite'
 import type {Motion} from './monsterModels'
 import type * as Three from 'three'
 import {installTower, TowerArena, TowerIntent} from './towerArena'
@@ -69,6 +70,7 @@ const silhouettes:Record<string,[string,string]> = {
   geyser:['#ff7c9a','M21 52Q17 20 49 24Q81 20 79 52L96 77L77 74L72 80Q90 88 90 70Q99 88 71 91Q19 96 24 74L5 78Z'],
   cinder:['#504a65','M21 54Q16 30 45 27Q67 24 76 46L83 35L92 33L91 67L78 70L83 82L65 78L58 89L36 86L27 78L10 85L18 69L9 63Z'],
   caldera:['#513340','M18 50L33 24L35 11L65 11L74 33L80 46L88 35L94 34L91 68L78 70L85 88L68 80L57 88L33 85L23 80L8 86L15 69L8 60Z'],
+  glidlet:['#80dfd0',''], skysail:['#f4c978',''],
   starroller:['#8ce6dd',''], skybeetle:['#f8bf72',''],
   earbat:['#77f1ec',''], sonarwing:['#ffcf68',''],
   conelet:['#b9eb49',''], skycone:['#50edb2',''],
@@ -257,6 +259,7 @@ function SnowBadge({id,frame}:{id:string;frame?:number}){
 
 function Badge({id,awakened,variant,motionFrame}:{id:string;motionFrame?:number;awakened?:boolean;variant?:boolean}) {
   const [failed,setFailed]=useState('')
+  if(id==='glidlet'||id==='skysail')return <GliderLite id={id} variant={variant}/>
   if(id==='starroller'||id==='skybeetle')return <SkyBeetleLite id={id} variant={variant}/>
   if(id==='earbat'||id==='sonarwing'){
     const adult=id==='sonarwing'

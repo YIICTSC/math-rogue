@@ -24,7 +24,7 @@ function discover(){
 }
 test('two observations after the tablet, no new save keys or direct adult catch',()=>{
  const s=stars()
- assert.deepEqual(game.ids.slice(64),['earbat','sonarwing','starroller','skybeetle'])
+ assert.deepEqual(game.ids.slice(64,68),['earbat','sonarwing','starroller','skybeetle'])
  assert.equal(game.markSkyTrace(s,samples,'band'),false)
  assert.equal(game.valid({...s,seen:[...s.seen,'starroller']}),false)
  assert.ok(game.finishRunes(s,[1,3,5,2,4,1]))

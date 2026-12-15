@@ -136,6 +136,7 @@ class Sculpt {
 
 export type Motion='idle'|'attack'|'hit'|'win'|'capture'|'evolve'|'guard'|'walk'|'special'|'swap'
 export const forms = {
+  glidlet: ['#80dfd0','skysail'], skysail: ['#f4c978','glidlet'],
   starroller: ['#8ce6dd','skybeetle'], skybeetle: ['#f8bf72','starroller'],
   earbat: ['#5ff8ee','sonarwing'], sonarwing: ['#ffe573','earbat'],
   conelet: ['#b9eb49','skycone'], skycone: ['#50edb2','conelet'],
@@ -589,7 +590,142 @@ function skyRoller(id:'starroller'|'skybeetle',variant=false){
     mature,coilBody:false,source:joint(face,0,-.022,.205),target:face,color:forms[id][0]}
 }
 
+
+/** Rib-supported gliding lizards: four legs, two thoracic membranes, no back wings. */
+function cliffGlider(id:'glidlet'|'skysail',variant=false){
+  const adult=id==='skysail',parent=new T.Group(),sz=adult?1.15:1
+  const back=variant?'#673f6d':adult?'#306350':'#b88a57'
+  const chest=variant?'#f8cfaa':adult?'#efd698':'#ffe4aa'
+  const deep=variant?'#412952':adult?'#1d4b52':'#4c777e'
+  const highlight=adult?'#fbd985':'#bdf3de'
+  const gold='#deae65', bodyM=new T.MeshStandardMaterial({vertexColors:true,roughness:.63})
+  const skinM=new T.MeshStandardMaterial({vertexColors:true,roughness:.66,side:T.DoubleSide})
+  function link(to:T.Group,x=0,y=0,z=0){
+    const node=new T.Group();node.position.set(x,y,z);to.add(node);return node
+  }
+  const mount=link(parent,0,.576),rig=link(mount)
+  rig.scale.setScalar(sz)
+  const torso=new Sculpt(),headG=link(rig,0,adult?.218:.141,.667),eye=new Sculpt(),tail=link(rig,0,-.024,-.525),tailPart=new Sculpt()
+  torso.oval(back,[0,-.025,-.057],[.369,.373,.684],adult?'#629071':'#eed191')
+  torso.oval(chest,[0,-.145,.064],[.289,.277,.578],'#ffe8be')
+  torso.blade(back,[0,-.065,.343],[0,adult?.112:.054,.552],[0,adult?.242:.15,.764],.268,.252,adult?'#699e73':'#c2ae7e')
+  torso.oval(chest,[0,adult?-.029:-.074,.482],[.187,adult?.234:.198,.338],'#ffebb7')
+  for(const s of sides){
+    for(let k=0;k<5;k++){
+      const z=.325-k*.19,y=.29-(k===4?.072:0)
+      torso.blade(k%2?highlight:chest,[s*.063,y+.035,z+.035],[s*.195,y+.063,z-.042],
+        [s*.303,y-.142,z-.077],.039+(adult?.011:0),.015,adult?'#a5b67e':'#85e2cb',true)
+    }
+  }
+  torso.finish(rig,bodyM)
+  eye.oval(back,[0,.079,.003],[adult?.295:.312,adult?.24:.282,.365],adult?'#7aa280':'#eacb89')
+  eye.oval(back,[0,.027,.198],[.25,.173,.297],gold)
+  eye.oval(chest,[0,-.041,.204],[.241,.099,.274],'#fff0cb')
+  eye.blade(deep,[-.184,-.031,.315],[0,-.045,.474],[.184,-.031,.315],.013,.009,'#495d57')
+  for(const s of sides){
+    eye.oval('#192d45',[s*.2,.11,.204],[.109,.121,.069])
+    eye.oval(adult?'#b58c34':'#36a4ac',[s*.234,.105,.232],[.077,.096,.058],adult?'#f5de74':'#80f4e7')
+    eye.oval('#101f35',[s*.246,.112,.258],[.045,.071,.027])
+    eye.oval('#fff8d8',[s*.243-.019,.145,.278],[.022,.022,.014])
+    eye.oval(deep,[s*.09,.03,.455],[.019,.016,.016],back,7)
+    eye.blade(chest,[s*.085,.237,.234],[s*.173,.276,.07],[s*.273,.141,-.13],.035,.015,highlight,true)
+    if(adult)eye.blade(deep,[s*.089,.226,.152],[s*.228,.251,-.104],[s*.309,.152,-.345],.081,.026,highlight,true)
+  }
+  eye.finish(headG,bodyM)
+  const tailRoot:V=[0,.016,0],tailCurve:V=[.20,.073,-.70],tailTip:V=[.41,.198,adult?-1.64:-1.28]
+  tailPart.blade(back,tailRoot,tailCurve,tailTip,.125,.132,deep)
+  const curve=new T.QuadraticBezierCurve3(...[tailRoot,tailCurve,tailTip].map(v=>new T.Vector3(...v)))
+  for(let k=0;k<7;k++){
+    const t=.095+k*.112,c=curve.getPoint(t)
+    const r=.107*Math.sin(Math.PI*t)**.68
+    tailPart.oval(k%2?highlight:chest,[c.x,c.y+r*.62,c.z],[r*.82,r*.42,.053-k*.003],gold,9)
+  }
+  tailPart.finish(tail,bodyM)
+
+  const fins=sides.map(side=>{
+    const wing=link(rig,side*.201,-.005,.061)
+    // Different rib roots along the flank. Ends scallop between ribs rather than
+    // forming a separate wing blade. The first forefoot reaches the leading rib.
+    const roots:V[]=[ [0,.015,.418],[0,.013,.291],[0,-.008,.163],[0,-.019,-.014],
+      [0,-.035,-.174],[0,-.073,-.357],[0,-.112,-.498] ]
+    const ends:V[]=[ [side*.44,.097,.443],[side*.98,.019,.312],[side*1.177,-.063,.083],
+      [side*1.074,-.106,-.272],[side*.872,-.142,-.535],[side*.634,-.134,-.7],[side*.342,-.129,-.735] ]
+    if(!adult){roots.splice(2,1);ends.splice(2,1);roots.splice(3,1);ends.splice(3,1)}
+    const pos:number[]=[],rgb:number[]=[],faces:number[]=[],span=12,around=8,ribs=new Sculpt()
+    const base=new T.Color(variant?'#a079c0':adult?'#f0bd66':'#7bcfc6')
+    const rim=new T.Color(variant?'#f7c087':adult?'#49b6ad':'#3daba8')
+    for(let k=0;k<ends.length-1;k++){
+      const offset=pos.length/3
+      for(let j=0;j<=around;j++){
+        const h=j/around, scallop=Math.sin(Math.PI*h)*(.109+(adult?.018:0))
+        for(let i=0;i<=span;i++){
+          const n=i/span,mid=Math.sin(Math.PI*n),a=roots[k],b=roots[k+1],c=ends[k],d=ends[k+1]
+          const e=adult?1:.84
+          const rootZ=a[2]+(b[2]-a[2])*h,outZ=c[2]+(d[2]-c[2])*h+.21*scallop
+          const x=e*n*(c[0]+(d[0]-c[0])*h-side*scallop),z=rootZ+(outZ-rootZ)*n
+          const y=(a[1]+(b[1]-a[1])*h)*(1-n)+(c[1]+(d[1]-c[1])*h)*n+.079*mid-.023*scallop*n
+          pos.push(x,y,z)
+          const stripe=Math.sin(3.3*Math.PI*n+k*.16)*.045
+          const color=base.clone().lerp(rim,Math.min(1,Math.pow(n,2)*.93+stripe)).multiplyScalar(.82+.18*Math.sin(Math.PI*n))
+          rgb.push(color.r,color.g,color.b)
+          const point=offset+j*(span+1)+i
+          if(i>0&&j>0){const u=point-1,v=point-span-1,w=v-1;if(side>0)faces.push(w,v,point,w,point,u);else faces.push(w,point,v,w,u,point)}
+        }
+      }
+    }
+    const geom=new T.BufferGeometry()
+    geom.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+    geom.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geom.setIndex(faces);geom.computeVertexNormals()
+    wing.add(new T.Mesh(geom,skinM))
+    for(let k=0;k<ends.length;k++){
+      const [x,y,z]=ends[k],x0=roots[k][0],z0=roots[k][2],e=adult?1:.84
+      ribs.blade(chest,[x0,roots[k][1]+.028,z0],[x*e*.55,y*.4+.141,(z+z0)*.5],
+        [x*e*.984,y+.006,z],k===0?.03:.019,.013,adult?'#fee8a6':'#c7efce',true)
+    }
+    ribs.finish(wing,bodyM)
+    return {wing,side}
+  })
+
+  const legs=sides.flatMap(side=>[0,1].map(front=>{
+    const limb=link(rig,side*(front?.237:.249),front?-.068:-.131,front?.441:-.432)
+    const calf=new Sculpt()
+    const knee:V=front?[side*.24,.013,.038]:[side*.245,-.209,-.116]
+    const toe:V=front?[side*(adult?.43:.384),.095,.050]:[side*.337,-.409,.091]
+    calf.oval(back,[0,0,0],[.133,.128,.141],deep)
+    calf.blade(back,[0,.003,0],knee,toe,front?.080:.105,.086,chest)
+    calf.oval(chest,toe,[front?.093:.106,.048,.077],gold)
+    for(let j=0;j<3;j++){
+      const p0:V=[toe[0]+side*(j-1)*.048,toe[1]+.010,toe[2]+.024]
+      const p1:V=[p0[0]+side*.045,p0[1]+.018,p0[2]+.06]
+      const p2:V=[p1[0]+side*.022,p1[1]-.034,p1[2]+.052]
+      calf.blade(chest,p0,p1,p2,.021,.020,highlight)
+    }
+    calf.finish(limb,bodyM)
+    return {limb,side,front:!!front}
+  }))
+  function pose(t:number,motion:Motion,p:number){
+    const q=Math.sin(Math.PI*p),step=Math.sin(t*4.2),walk=motion==='walk'
+    const glide=motion==='special'||motion==='attack'?q:0,guard=motion==='guard'?q:0
+    const joy=motion==='win'||motion==='evolve'?q:0,hurt=motion==='hit'?q:0
+    rig.rotation.set(.04*step-.16*glide+.13*guard,.09*Math.sin(t*2.1),.14*hurt)
+    rig.position.set(0,.025*step+.17*glide+.114*joy,.162*glide-.05*hurt)
+    headG.rotation.set(.052*step+.071*guard-.22*joy,.116*Math.sin(1.84*t),-.066*hurt)
+    tail.rotation.y=.20*Math.sin(t*2.67)+.223*glide
+    for(const {wing,side} of fins)wing.rotation.set(.03*step,side*(.084*guard-.035*glide),
+      side*(-.041*step+.18*guard-.082*glide))
+    for(const {limb,side,front} of legs){
+      limb.rotation.x=front?-.052*step-.1*glide+.11*joy:.078*step+.183*glide+(walk?.34*step:0)
+      limb.rotation.y=side*(front?.056*glide:.067*step)
+    }
+  }
+  pose(0,'idle',0)
+  const size=new T.Box3().setFromObject(parent,true).getSize(new T.Vector3())
+  return {parent,pose,size,spinWidth:Math.hypot(size.x,size.z),mature:adult,coilBody:false,
+    awaken:(_v:boolean)=>{},source:link(headG,0,-.028,.466),target:headG,color:forms[id][0]}
+}
+
 export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
+  if(id==='glidlet'||id==='skysail')return cliffGlider(id,variant)
   if(id==='starroller'||id==='skybeetle')return skyRoller(id,variant)
   if(id==='earbat'||id==='sonarwing')return mountainVisitor(id)
   if(id==='conelet'||id==='skycone')return mountainPine(id)
