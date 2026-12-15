@@ -18,21 +18,25 @@ function captured(t){
 test('captured partner retains its real hand, earns two wins and evolves',t=>{
  const s=captured(t)
  for(let round=1;round<=2;round++){
-  const b=game.encounter(s,'silk'),before=structuredClone({s,b})
-  const view=switchPreview(s,b,1)
+  const b=game.encounter(s,'silk')
+  b.foe.hand=[0,1,2,3,4]
+  const before=structuredClone({s,b}),view=switchPreview(s,b,1)
   assert.deepEqual({s,b},before)
   assert.equal(view.name,game.name('silk'))
   assert.ok(!JSON.stringify(view).includes(game.name('wing')))
-  assert.ok(view.enabled&&view.first)
+  assert.equal(view.enabled,true)
   assert.equal(view.reason,null)
-  game.swap(b,1)
-  assert.equal(b.energy,view.remaining)
-  assert.equal(b.energy,2)
-  assert.deepEqual(b.allies,before.b.allies)
-  assert.equal(switchPreview(s,b,0).reason,'used')
-  game.playCard(s,b,view.first.at)
-  assert.equal(b.cardName,view.first.name)
-  assert.equal(b.energy,view.remaining-view.first.cost)
+  assert.equal(view.cost,1)
+  assert.equal(view.forecast.attack,true)
+  assert.equal(view.forecast.loss,game.enemyPreview(s,{...b,active:1}).loss)
+  assert.equal(game.swapAndEndTurn(s,b,1),true)
+  assert.equal(b.active,1)
+  assert.equal(b.turn,before.b.turn+1)
+  assert.equal(b.energy,3)
+  assert.equal(b.swapped,false)
+  assert.deepEqual(b.allies[0],before.b.allies[0])
+  assert.ok(b.allies[1].hp<before.b.allies[1].hp)
+  assert.equal(switchPreview(s,b,0).enabled,true) // the next player turn has begun
   for(let action=0;action<100&&!b.outcome;action++){
    const a=game.ally(b)
    const options=a.hand.map((n,i)=>({i,cost:game.cost(a.cards[n],b),loss:game.preview(s,b,i).loss}))
@@ -54,29 +58,34 @@ test('captured partner retains its real hand, earns two wins and evolves',t=>{
  assert.equal(switchPreview(s,game.encounter(s,'silk'),1).name,game.name('wing'))
  assert.ok(game.valid(s))
 })
-test('synthetic frost and blocked states: cost uses incoming active; free cards stay playable',t=>{
+test('preview targets the incoming ally with enemy attack/support and guards invalid swaps',t=>{
  const s=captured(t),b=game.encounter(s,'leaf')
  assert.equal(switchPreview(s,b,-1),undefined)
  assert.equal(switchPreview(s,b,0).reason,'active')
  b.energy=1
- b.allies[1].hand=[0,2]
- for(const frozen of [0,1]){
-  b.allies[0].freeze=1-frozen
-  b.allies[1].freeze=frozen
-  const before=structuredClone(b),v=switchPreview(s,b,1)
-  assert.deepEqual(b,before)
-  assert.equal(v.enabled,true)
-  assert.equal(v.remaining,0)
-  assert.deepEqual(v.hand.map(c=>c.cost),[1+frozen,frozen])
-  assert.equal(v.first?.at,frozen?undefined:1)
- }
+ b.allies[1].guard=5
+ b.foe.hand=[0,1]
+ const before=structuredClone(b),v=switchPreview(s,b,1)
+ assert.deepEqual(b,before)
+ assert.equal(v.enabled,true)
+ assert.equal(v.cost,1)
+ assert.equal(v.forecast.attack,true)
+ assert.equal(v.forecast.loss,game.enemyPreview(s,{...b,active:1}).loss)
+ assert.ok(v.forecast.loss<game.enemyPreview(s,b).loss)
+ b.foe.hand=[1,0]
+ const support=switchPreview(s,b,1)
+ assert.equal(support.enabled,true)
+ assert.equal(support.forecast.attack,false)
  b.energy=0
  assert.equal(switchPreview(s,b,1).reason,'energy')
- b.energy=3;b.allies[1].hp=0
+ b.energy=3;b.swapped=true
+ assert.equal(switchPreview(s,b,1).reason,'used')
+ b.swapped=false;b.allies[1].hp=0
  assert.equal(switchPreview(s,b,1).reason,'down')
  b.outcome='victory'
- assert.equal(switchPreview(s,b,1).reason,'ended')
- assert.equal(switchPreview(s,b,1).first,undefined)
+ const ended=switchPreview(s,b,1)
+ assert.equal(ended.reason,'ended')
+ assert.equal(ended.forecast,undefined)
 })
 test('forced replacement preserves reserve hand without marking a manual swap',t=>{
  const s=captured(t),b=game.encounter(s,'silk')
