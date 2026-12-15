@@ -219,13 +219,13 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     senior.root.position.z+=(focus.z+.56-senior.root.position.z)*cameraBlend
     senior.root.rotation.y+=Math.atan2(Math.sin(facing-senior.root.rotation.y),Math.cos(facing-senior.root.rotation.y))*cameraBlend
     contact.position.copy(senior.root.position);contact.position.y+=.018
-    target.copy(focus).multiplyScalar(cameraBlend)
+    target.copy(focus);target.x-=.25;target.multiplyScalar(cameraBlend)
     camera.position.copy(elevation).lerp(combatElevation,cameraBlend).add(target)
     camera.lookAt(target)
     // Keep the exact board projection during exploration (pointer-to-cell math).
     // The battle shot instead uses isotropic projection for its real canvas ratio.
     const aspect=Math.max(1,canvas.width)/Math.max(1,canvas.height)
-    const halfHeight=Math.max(2.07,2.72/aspect)
+    const halfHeight=Math.max(2.07,4.3/aspect)
     const halfWidth=halfHeight*aspect
     camera.left=-7.5+(7.5-halfWidth)*cameraBlend
     camera.right=7.5+(halfWidth-7.5)*cameraBlend
