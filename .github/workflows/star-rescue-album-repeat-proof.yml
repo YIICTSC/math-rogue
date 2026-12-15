@@ -1,0 +1,110 @@
+name: Star Rescue repeated ending proof
+on:
+  push:
+    branches: [codex/star-rescue-album-repeat-proof]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      VITE_ENABLE_DEBUG_FEATURES: true
+      VITE_WEB_PERFORMANCE_MODE: true
+      VITE_WEB_PRELOAD_ENABLED: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 069eb008371f7aa8ce799df6574b8a94a43aa9f5
+      - run: test "$(git rev-parse HEAD)" = "069eb008371f7aa8ce799df6574b8a94a43aa9f5" && test "$(git rev-parse HEAD^{tree})" = "c70c71e1d78280383d71db136228da0a079f0e6e"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-star-ending-album.mjs && node scripts/test-star-surface.mjs && pnpm typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec vite build && node scripts/verify-web-startup-budget.mjs
+      - run: |
+          pnpm exec vite preview --host 127.0.0.1 --port 4795 --strictPort &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4795/ > /dev/null && break || sleep 1; done
+          cat > scripts/album-repeat-proof.mjs <<'NODE'
+          import assert from 'node:assert/strict'
+          import {build} from 'esbuild'
+          import {chromium} from 'playwright'
+          import {mkdir} from 'node:fs/promises'
+          const base=new URL(process.env.APP_URL||'http://127.0.0.1:4795/')
+          assert(['127.0.0.1','localhost'].includes(base.hostname))
+          const url=new URL(base);url.searchParams.set('play','star-rescue')
+          const bundle=await build({stdin:{contents:"export * from './flight';export * from './endingAlbum'",resolveDir:'src/mini-games/star-rescue'},bundle:true,platform:'node',format:'esm',write:false})
+          const g=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
+          const start=g.expedition(4361,'add',9,'calm','magic-akari')
+          const kit=[]
+          for(let step=6;step<=18;step+=6)kit.push(g.offer({...start,step,kit})[0])
+          const path=['calm','ice','garden','ruins'].map(route=>({route,op:'add',mix:['add','sub'],limit:9}))
+          const fixture={...start,...path[3],step:24,phase:'result',stars:40,difficulty:'hard',kit,stats:{stars:26,down:0,misses:0,damage:0},book:{...start.book,path,finds:path.map(x=>x.route),pages:['escort']}}
+          assert(g.decode(JSON.stringify(fixture)))
+          
+          const browser=await chromium.launch({args:['--disable-dev-shm-usage','--no-sandbox','--mute-audio']})
+          try{
+           const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'})
+           const page=await context.newPage()
+           const requested=[],bad=[]
+           page.on('response',res=>{if(res.url().includes('/images/star-rescue/album/'))requested.push([res.url().split('/').at(-1),res.status()])})
+           page.on('pageerror',err=>bad.push(err.message))
+           await context.addInitScript(({fixture,key})=>{
+             localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE')
+             localStorage.setItem('pixel_spire_first_adventure_started_v1','true')
+             localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1')
+             localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学3年生',name:'',schoolYear:2026}))
+             if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(fixture))
+           },{fixture,key:g.KEY})
+           const image=async id=>{const img=page.locator('[data-ending="'+id+'"]');await img.waitFor();assert.equal(await img.evaluate(async x=>{await x.decode();return x.naturalWidth+'x'+x.naturalHeight}),'960x540')}
+           async function clear(pilot){
+             await page.locator('[data-star-rescue="title"] [data-resume]').click()
+             await page.locator('[data-star-rescue="result"] [data-next]').click()
+             await image('pilot:'+pilot)
+             return page.evaluate(k=>JSON.parse(localStorage.getItem(k)).book,g.KEY)
+           }
+           async function loadResult(pilot,book,hard=true){
+             const next={...fixture,pilot,...(hard?{}:{difficulty:'safe',stars:24,stats:{...fixture.stats,stars:18}}),book:{...book,path:fixture.book.path,finds:hard?fixture.book.finds:[],albumFresh:[]}}
+             assert(g.decode(JSON.stringify(next)))
+             await page.evaluate(({key,next})=>localStorage.setItem(key,JSON.stringify(next)),{key:g.KEY,next})
+             await page.reload()
+           }
+           await page.goto(url.href)
+           const earned=await clear('magic-akari')
+           assert.deepEqual(earned.albumFresh,['pilot:magic-akari','feat:starlight','feat:cartographer','feat:ace'])
+           assert.deepEqual(requested,[['magic-akari.webp',200]])
+           await page.locator('[data-next-print]').click()
+           await image('feat:starlight')
+           assert.deepEqual(requested,[['magic-akari.webp',200],['feat-starlight.webp',200]])
+           let live=await page.locator('[data-star-rescue="clear"] [data-gallery]').isVisible()
+           assert(live)
+           await loadResult('magic-akari',earned)
+           const repeat=await clear('magic-akari')
+           assert.equal(repeat.albumFresh?.length??0,0)
+           assert.deepEqual(repeat.album,earned.album)
+           await loadResult('magic-rei',repeat,false)
+           const another=await clear('magic-rei')
+           assert.deepEqual(another.albumFresh,['pilot:magic-rei'])
+           assert.deepEqual(another.album,[...earned.album,'pilot:magic-rei'])
+           assert.equal(another.album.includes('feat:extreme'),false)
+           assert.equal(another.album.includes('feat:mixed'),false)
+           assert.equal(another.album.includes('feat:secret'),false)
+           assert(requested.some(x=>x[0]==='magic-rei.webp'&&x[1]===200))
+           assert(requested.every(x=>['magic-akari.webp','magic-rei.webp','feat-starlight.webp'].includes(x[0])&&x[1]===200))
+           assert.deepEqual(bad,[])
+           console.log('PASS same captain repeated clear does not re-award, other captain adds one, optional conditions do not unlock early')
+           await context.close()
+          }finally{await browser.close()}
+          
+          NODE
+          node scripts/album-repeat-proof.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: star-rescue-album
+          path: ${{ runner.temp }}/album
+          if-no-files-found: ignore
