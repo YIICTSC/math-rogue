@@ -59,3 +59,41 @@ test('existing saves, resumed hiding and corrupt optional metadata migration',()
   assert.deepEqual(bio.migrate(journal),legacy)
  }
 })
+
+test('aimed nets follow all three live habitat sites and reject stale catch receipts',()=>{
+ for(const [id,region,tick,aim] of [['silk','school',1,0],['glint','forest',2,2],['ripple','water',1,1]]){
+  const s=bio.start('leaf')
+  s.region=region // Isolate the three already-accessible habitats from story requirements.
+  bio.record(s,id)
+  const time=Date.now(),first=f.fieldSpawn(s,id,time)
+  ;[s.x,s.y]=[first.x,first.y]
+  const original=bio.swingNet(s,id,1,tick,aim,'basic',0)
+  assert.equal(original?.outcome,'caught',id+' · original')
+  f.markFieldCapture(s,id,time,0)
+  assert.equal(bio.swingNet(s,id,1,tick,aim,'basic',0),undefined,id+' · no spawn during respite')
+  bio.settle(s,original)
+  assert.equal(s.roster.length,1,id+' · stale original rejected')
+  for(const site of [1,2,0]){
+   const former=f.fieldSpawn({region},id,time)
+   s.fieldCaptures[id]={at:time-f.fieldRespiteMs*2,site:(site+2)%3}
+   const current=f.fieldSpawn(s,id,time)
+   assert.equal(current.site,site)
+   ;[s.x,s.y]=[former.x,former.y]
+   if(site!==0)assert.equal(bio.swingNet(s,id,1,tick,aim,'basic',0),undefined,id+' · empty former coordinate')
+   ;[s.x,s.y]=[current.x,current.y]
+   const aimed=bio.swingNet(s,id,1,tick,aim,'basic',0)
+   assert.equal(aimed?.outcome,'caught',id+' · current site '+site)
+   // The receipt must also become invalid if another generation shares the tile.
+   const duplicate=structuredClone(s)
+   duplicate.fieldCaptures[id].at-=1
+   bio.settle(duplicate,aimed)
+   assert.equal(duplicate.roster.length,s.roster.length)
+   const n=s.roster.length
+   bio.settle(s,aimed)
+   assert.equal(s.roster.length,n+1)
+   assert.equal(s.roster[n].id,id)
+   bio.settle(s,aimed)
+   assert.equal(s.roster.length,n+1,id+' · replay rejected')
+  }
+ }
+})

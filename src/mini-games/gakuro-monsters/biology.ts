@@ -1,4 +1,4 @@
-import {validFieldCaptures,type FieldCaptures} from './fieldSpawns'
+import {fieldIsVisible,validFieldCaptures,type FieldCaptures} from './fieldSpawns'
 import {batFamily,batSolution,batSpecies} from './batSpecies'
 import {coneFamily,coneSpecies} from './coneSpecies'
 import {validReports,restoreReports,type Reports} from './clubReports'
@@ -761,13 +761,13 @@ export function sweepRate(s:Save,id:NetId,kind:NetKind){
  return base===100?100:Math.max(5,Math.min(100,base+(kind===preferred?26:-8)+insight))
 }
 type SweepReceipt={id:NetId;steps:number;tick:number;aim:number;kind:NetKind;roll:number;stamp:string}
-const sweepStamp=(s:Save)=>JSON.stringify([s.region,s.x,s.y,s.roster.length,s.squad.map(i=>[i,s.roster[i]]),s.net,s.study,s.dew,s.observed,s.alert,s.diel])
+const sweepStamp=(s:Save,id:NetId)=>JSON.stringify([s.region,s.x,s.y,s.roster.length,s.squad.map(i=>[i,s.roster[i]]),s.net,s.study,s.dew,s.observed,s.alert,s.diel,s.fieldCaptures?.[id]])
 function legalSwing(s:Save,q:SweepReceipt){
  const {id,steps,tick,aim,kind,roll}=q
- return netTarget(id)&&s.region===(id==='silk'?'school':id==='glint'?'forest':'water')&&s.seen.includes(id)&&
-  Math.hypot(s.x-sweepSpots[id][0],s.y-sweepSpots[id][1])<=1.5&&
+ // The map and the aimed swing use the same live spawn, not the first sighting.
+ return netTarget(id)&&s.seen.includes(id)&&fieldIsVisible(s,id,Date.now())&&
   [steps,tick,aim].every(n=>Number.isInteger(n)&&n>=0)&&steps<=2&&tick<=3&&aim<=2&&Number.isFinite(roll)&&roll>=0&&roll<1&&
-  sweepRate(s,id,kind)>0&&sweepStamp(s)===q.stamp
+  sweepRate(s,id,kind)>0&&sweepStamp(s,id)===q.stamp
 }
 function touches(s:Save,q:SweepReceipt){
  return sweepFrame(q.id,q.steps,q.tick,q.aim).matched&&q.roll<sweepRate(s,q.id,q.kind)/100
@@ -778,7 +778,7 @@ function validSwing(s:Save,b:Battle){
    !b.active&&b.turn===1&&legalSwing(s,q)&&touches(s,q)
 }
 export function swingNet(s:Save,id:NetId,steps:number,tick:number,aim:number,kind:NetKind,roll=Math.random()):Battle|undefined{
- const q={id,steps,tick,aim,kind,roll,stamp:sweepStamp(s)}
+ const q={id,steps,tick,aim,kind,roll,stamp:sweepStamp(s,id)}
  if(!legalSwing(s,q))return
  const b=encounter(s,id)
  b.sweep=q
