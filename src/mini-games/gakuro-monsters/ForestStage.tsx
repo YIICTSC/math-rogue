@@ -2,6 +2,8 @@ import {fieldReaction} from './fieldBehavior'
 import {useEffect,useRef,useState} from 'react'
 import type * as Three from 'three'
 import {installRidgeLandscape,ridgeHeight} from './ridgeLandscape'
+import {installCraterLandscape} from './craterLandscape'
+import {craterHeight,type CraterCell} from './craterAnnex'
 import {installOpenFieldLandscape} from './openFieldLandscape'
 import {installRyuseiLandscape} from './ryuseiLandscape'
 import {installHoshiyomiLandscape} from './hoshiyomiLandscape'
@@ -17,7 +19,7 @@ type Actor={id:'glint'|'spore'|'lantern'|'ripple'|'reed'|'chime'|'silk'|'wing'|'
 export type ForestBattleView={foeId:string;allyId:string;action?:import('./monsterModels').Motion;actionKey?:number|string}
 export type OpenFieldLook={yaw:number;pitch:number}
 export type OpenFieldPicker=(clientX:number,clientY:number)=>{x:number;y:number}|null
-type Props={ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+type Props={crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -129,13 +131,23 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
                 models:typeof import('./monsterModels'),initial:Props){
   const {sculptMonster:sculpt,isSpecies}=models
   const ridge=initial.ridge?installRidgeLandscape(T,scene,{xOf,zOf,hill},initial.trees):undefined
-  const yAt=(x:number,y:number)=>ridge?ridgeHeight(x,y):hill(y)
+  const crater=initial.crater?installCraterLandscape(T,scene,{xOf,zOf,hill}):undefined
+  const annex=ridge??crater
+  const yAt=(x:number,y:number)=>crater?craterHeight(x,y):ridge?ridgeHeight(x,y):hill(y)
   const worldHeight=(wx:number,wz:number)=>yAt(wx+7,wz*sin60+4.5)
-  const clearView=ridge?ridge.clearView:initial.dragon?installRyuseiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.dragon):initial.stars?installHoshiyomiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.stars):initial.snow?installShiroganeLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.snow):initial.volcano?installGurenLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.volcano):initial.city?installRaimeiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.city):initial.mine?installIwamineLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.mine):initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
+  const clearView=annex?annex.clearView:initial.dragon?installRyuseiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.dragon):initial.stars?installHoshiyomiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.stars):initial.snow?installShiroganeLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.snow):initial.volcano?installGurenLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.volcano):initial.city?installRaimeiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.city):initial.mine?installIwamineLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.mine):initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
   // Both cameras share the same renderer and field scene. Battle framing and
   // the legacy overhead board keep their existing world projection.
   const hasOpenField=!!initial.immersive
   if(hasOpenField)installOpenFieldLandscape(T,scene,initial.dragon?'dragon':initial.stars?'stars':initial.snow?'snow':initial.volcano?'volcano':initial.city?'city':initial.mine?'mine':initial.river?'water':initial.campus?'campus':'forest')
+  if(!crater&&initial.volcano&&initial.craterLinks?.length){
+   const post=new T.BoxGeometry(.10,.50,.095),plate=new T.BoxGeometry(.64,.14,.09)
+   const wood=new T.MeshLambertMaterial({color:0x665956}),orange=new T.MeshLambertMaterial({color:0xffc774}),blue=new T.MeshLambertMaterial({color:0x9bd7d1})
+   initial.craterLinks.forEach(({x,y},i)=>{
+    const z=zOf(y)-.34,base=hill(y),a=new T.Mesh(post,wood),b=new T.Mesh(plate,i?blue:orange)
+    a.position.set(xOf(x),base+.25,z);b.position.set(xOf(x),base+.47,z);scene.add(a,b)
+   })
+  }
   const follow=new T.PerspectiveCamera(50,1,.07,95)
   const lookAt=new T.Vector3(),ray=new T.Raycaster(),ndc=new T.Vector2(),intersection=new T.Vector3()
   const ground=new T.Plane(new T.Vector3(0,1,.012*sin60).normalize(),0)
@@ -148,8 +160,8 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     if(!rect.width||!rect.height||cx<rect.left||cx>=rect.right||cy<rect.top||cy>=rect.bottom)return null
     ndc.set(2*(cx-rect.left)/rect.width-1,1-2*(cy-rect.top)/rect.height)
     ray.setFromCamera(ndc,follow)
-    if(ridge){
-      const hit=ray.intersectObject(ridge.terrain,false)[0]
+    if(annex){
+      const hit=ray.intersectObject(annex.terrain,false)[0]
       if(!hit)return null
       intersection.copy(hit.point)
     }else if(!ray.ray.intersectPlane(ground,intersection))return null
@@ -266,7 +278,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       const sx=Math.sin(yaw),sz=Math.cos(yaw)
       const distance=3.78
       follow.position.set(cx+sx*distance,cy+1.68+3*pitch,cz+sz*distance)
-      if(ridge)follow.position.y=Math.max(follow.position.y,worldHeight(follow.position.x,follow.position.z)+1.31)
+      if(annex)follow.position.y=Math.max(follow.position.y,worldHeight(follow.position.x,follow.position.z)+1.31)
       if(!walked)senior.root.rotation.y=Math.atan2(-sx,-sz)
       lookAt.set(cx-sx*2.42,cy+.76-pitch*.32,cz-sz*2.42)
       follow.lookAt(lookAt)
@@ -277,14 +289,14 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     }
     clearView(x,y,cameraBlend,panorama?follow.position:undefined)
     focus.set(xOf(Math.max(2,Math.min(12,x))),0,zOf(Math.max(1,Math.min(8,y))))
-    focus.y=ridge?worldHeight(focus.x,focus.z):hill(y)
+    focus.y=annex?worldHeight(focus.x,focus.z):hill(y)
     // Models face +Z locally (field convention). The trainer uses the same
     // line as their creature but stays outside the two opposing positions.
     const rightSideX=1.01,rightSideZ=-.28
     const facing=Math.atan2(rightSideX,rightSideZ)
     senior.root.position.x+=(focus.x-1.81-senior.root.position.x)*cameraBlend
     senior.root.position.z+=(focus.z+.56-senior.root.position.z)*cameraBlend
-    if(ridge)senior.root.position.y=worldHeight(senior.root.position.x,senior.root.position.z)
+    if(annex)senior.root.position.y=worldHeight(senior.root.position.x,senior.root.position.z)
     senior.root.rotation.y+=Math.atan2(Math.sin(facing-senior.root.rotation.y),Math.cos(facing-senior.root.rotation.y))*cameraBlend
     contact.position.copy(senior.root.position);contact.position.y+=.018
     target.copy(focus);target.x-=.25;target.multiplyScalar(cameraBlend)
@@ -310,7 +322,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     for(const {m,root} of combatants){
       const side=root.userData.isFoe?1:-1
       root.position.set(focus.x+side*rightSideX,focus.y+.04,focus.z+side*rightSideZ)
-      if(ridge)root.position.y=worldHeight(root.position.x,root.position.z)+.04
+      if(annex)root.position.y=worldHeight(root.position.x,root.position.z)+.04
       root.rotation.y=facing+(side>0?Math.PI:0)
       m.pose(clock,side<0?p.battleView?.action??'idle':'idle',battleProgress)
     }
@@ -456,7 +468,7 @@ export default function ForestStage(props:Props){
    }
    start(canvas).catch(fail)
    return stop
- },[props.time,props.sky,props.ridge,props.immersive,props.mine?.open,props.city?.open,props.volcano?.open,props.snow?.open,props.stars?.open,props.dragon?.open])
+ },[props.time,props.sky,props.crater,props.craterLinks?.length,props.ridge,props.immersive,props.mine?.open,props.city?.open,props.volcano?.open,props.snow?.open,props.stars?.open,props.dragon?.open])
  return <div aria-hidden="true" data-forest-presentation={props.battleView?'battle':'explore'} data-stage={ready?'3d':'loading'} style={{position:'absolute',inset:'-7.5% 0 0',opacity:ready?1:0,pointerEvents:'none'}}>
    <canvas ref={node} style={{display:'block',width:'100%',height:'100%'}}/>
    {props.sky==='fog'&&<div style={{position:'absolute',inset:0,background:'linear-gradient(168deg,#b1f4ff4d,transparent 22%,#b5f9ff27 40%,transparent 54%,#cafcff37 79%,transparent)'}}/>}
