@@ -131,9 +131,9 @@ self.addEventListener('fetch', (event) => {
   if (isNavigationRequest(request)) {
     event.respondWith((async () => {
       const scope = new URL(self.registration.scope);
-      const dedicatedPocket = url.pathname === new URL('gakuro-pocket.html', scope).pathname;
+      const dedicatedEntry = ['gakuro-pocket.html', 'island-visit.html'].some(entry => url.pathname === new URL(entry, scope).pathname);
       // Never substitute the main app document for the dedicated install.
-      const saved = (await cachedResponse(request)) || (dedicatedPocket ? undefined :
+      const saved = (await cachedResponse(request)) || (dedicatedEntry ? undefined :
         (await cachedResponse(new URL('index.html', scope).href))
         || (await cachedResponse(new URL('./', scope).href)));
       const network = (async () => {
