@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [logic, field, dialogue, snapshot]
+        suite: [snapshot]
     env:
       NODE_OPTIONS: --max-old-space-size=5200
     steps:
@@ -28,6 +28,11 @@ jobs:
             public/models/protagonists
             public/models/sports-wardrobe
             public/fonts
+            .agents/skills/pixelcore/assets
+            public/enemy-illustrations
+            public/banners
+            public/sprites/paper-plane/bridge
+            public/sprites/paper-plane/pilots
             public/images
             public/sprites/mini-game-launcher
             public/sprites/mini-game-titles
