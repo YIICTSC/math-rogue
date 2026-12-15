@@ -1,28 +1,35 @@
 import assert from 'node:assert/strict'
 import {test,after} from 'node:test'
-import React from 'react'
-import {renderToStaticMarkup} from 'react-dom/server'
 import {createServer} from 'vite'
 const server=await createServer({configFile:false,server:{middlewareMode:true,watch:null,hmr:false},appType:'custom',logLevel:'silent',optimizeDeps:{noDiscovery:true}})
 after(()=>server.close())
-const path='/src/mini-games/gakuro-monsters/'
-const {default:Signal,habitatAppearance}=await server.ssrLoadModule(path+'HabitatSignal.tsx')
-const {habitatSites}=await server.ssrLoadModule(path+'habitats.ts')
-test('six different silhouettes stay visible across times, with localized labels and optional discovery status',()=>{
- const shapes=new Set()
- for(const region of ['school','forest','water']){
-  for(const site of habitatSites(region)){
-   const times=['dawn','day','dusk','night']
-   assert.equal(times.filter(time=>habitatAppearance(site.kind,time).highlight).length,1)
-   for(const time of times){
-    const html=renderToStaticMarkup(React.createElement(Signal,{site,time,observed:true}))
-    assert.match(html,/記録済み/)
-    assert.match(html,/<svg[^>]*aria-hidden="true"/)
-    assert.ok(html.includes('data-highlight="'+(time===habitatAppearance(site.kind,time).peak)+'"'))
-    shapes.add(html.match(/<svg.*?<\/svg>/)[0])
-   }
-   assert.match(renderToStaticMarkup(React.createElement(Signal,{site,time:'day',observed:true,english:true})),/Recorded/)
+const base='/src/mini-games/gakuro-monsters/'
+const {habitatSites,nearestHabitatClue,habitatClue}=await server.ssrLoadModule(base+'habitats.ts')
+const {sweepSpots}=await server.ssrLoadModule(base+'biology.ts')
+test('each sign belongs to a local ecology and is localized',()=>{
+ const expected={silk:sweepSpots.silk,leaf:[5,8],glint:sweepSpots.glint,spore:[11,6],ripple:sweepSpots.ripple,reed:[10,7],geode:[3,2],mole:[5,7]}
+ for(const region of ['school','forest','water','mine']){
+  const sites=habitatSites(region)
+  assert.equal(sites.length,2)
+  for(const site of sites){
+   const {x,y}=site.site
+   assert.deepEqual([x,y],expected[site.id])
+   assert.deepEqual(nearestHabitatClue({region,x,y},0),site)
+   assert.equal(nearestHabitatClue({region,x:-5,y:-5}),undefined)
+   const ja=habitatClue(site.id,j=>j),en=habitatClue(site.id,(_,e)=>e)
+   for(const key of ['label','notice','hint'])assert.notEqual(ja[key],en[key])
   }
  }
- assert.equal(shapes.size,6)
+ assert.deepEqual(habitatSites('city'),[])
+ assert.equal(habitatClue('ember',j=>j),undefined)
+ assert.match(habitatClue('ripple',j=>j).hint,/ゆるい流れ/)
+ assert.match(habitatClue('reed',j=>j).hint,/速い流れ/)
+})
+test('range and region prevent remote discovery; snapshots are never mutated',()=>{
+ const actor=Object.freeze({region:'school',x:5,y:6.9})
+ assert.equal(nearestHabitatClue(actor).id,'leaf')
+ assert.equal(nearestHabitatClue(actor,1),undefined)
+ assert.equal(nearestHabitatClue(actor,-1),undefined)
+ assert.equal(nearestHabitatClue(actor,Infinity),undefined)
+ assert.equal(nearestHabitatClue({...actor,region:'city'},30),undefined)
 })

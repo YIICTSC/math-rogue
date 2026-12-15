@@ -339,17 +339,18 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   }))field(t('調査先に到着しました','Arrived at the research site'))
   else error(t('遠征を保存できません。出発地点に残りました。','Trip was not saved. You stayed at your starting point.'))
  }
+ const primaryMapDestination=page==='route'?nextRegion(s):undefined
  const travel=<div className="gm-actions">
  {dragon&&<button className="gm-cta" onClick={()=>{update(d=>bio.travel(d,'stars'));field()}}>{t('星詠みへ戻る','Back to Hoshiyomi')}</button>}
  {stars&&<button className="gm-cta" disabled={!bio.dragonOpen(s)} onClick={()=>{update(d=>bio.travel(d,'dragon'));field(t('竜星総合学園 · 天空の遺跡へ','Ryusei · Sky ruins'))}}>{t('竜星総合学園へ','To Ryusei')}</button>}
  {stars&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'snow'));field()}}>{t('白銀学園へ戻る','Back to Shirogane')}</button>}
  {snow&&<button className="gm-cta" disabled={!bio.starsOpen(s)} onClick={()=>{update(d=>bio.travel(d,'stars'));field(t('星詠み魔法学園 · 月あかりの森へ','Hoshiyomi · Moonlit woods'))}}>{t('星詠み魔法学園へ','To Hoshiyomi')}</button>}
  {snow&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'volcano'));field()}}>{t('紅蓮学園へ戻る','Back to Guren')}</button>}
- {volcano&&<button className="gm-cta" disabled={!bio.snowOpen(s)} onClick={()=>{update(d=>bio.travel(d,'snow'));field()}}>{t('白銀学園へ','To Shirogane')}</button>}
+ {volcano&&primaryMapDestination!=='snow'&&<button className="gm-cta" disabled={!bio.snowOpen(s)} onClick={()=>{update(d=>bio.travel(d,'snow'));field()}}>{t('白銀学園へ','To Shirogane')}</button>}
  {volcano&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'city'));field()}}>{t('雷明科学学園へ戻る','Back to Raimei')}</button>}
- {city&&<button className="gm-cta" disabled={!bio.volcanoOpen(s)} onClick={()=>{update(d=>bio.travel(d,'volcano'));field()}}>{t('紅蓮学園へ','To Guren')}</button>}
+ {city&&primaryMapDestination!=='volcano'&&<button className="gm-cta" disabled={!bio.volcanoOpen(s)} onClick={()=>{update(d=>bio.travel(d,'volcano'));field()}}>{t('紅蓮学園へ','To Guren')}</button>}
  {city&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'mine'));field()}}>{t('岩峰工科学園へ戻る','Back to Iwamine')}</button>}
- {mine&&<button className="gm-cta" disabled={!bio.cityOpen(s)} onClick={()=>{update(d=>bio.travel(d,'city'));field()}}>{t('雷明科学学園へ','To Raimei')}</button>}
+ {mine&&primaryMapDestination!=='city'&&<button className="gm-cta" disabled={!bio.cityOpen(s)} onClick={()=>{update(d=>bio.travel(d,'city'));field()}}>{t('雷明科学学園へ','To Raimei')}</button>}
  {mine&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'water'));field()}}>{t('水鏡学園へ戻る','Back to Mikagami')}</button>}
  {water&&<button className="gm-cta" disabled={!bio.mineOpen(s)} onClick={()=>{update(d=>bio.travel(d,'mine'));field(t('岩峰工科学園 · しま模様とつめあとを探そう','Iwamine · look for stripes and tracks'))}}>{t('岩峰工科学園へ','To Iwamine')}</button>}
  {forest&&<button className="gm-cta"  disabled={!bio.waterOpen(s)} onClick={()=>{

@@ -1,6 +1,6 @@
 import {sweepSpots,type Region,type Save,type Wild} from './biology'
 
-export type HabitatKind='dew'|'leaf-shade'|'shade-glow'|'leaf-litter'|'slow-water'|'rapids'
+export type HabitatKind='dew'|'leaf-shade'|'shade-glow'|'leaf-litter'|'slow-water'|'rapids'|'mineral-seam'|'burrow-tracks'
 export type HabitatSite={readonly id:Wild;readonly region:Region;readonly site:{readonly x:number;readonly y:number};readonly kind:HabitatKind}
 type Tr=(ja:string,en:string)=>string
 const at=(id:Wild,region:Region,[x,y]:readonly[number,number],kind:HabitatKind):HabitatSite=>({id,region,site:{x,y},kind})
@@ -8,6 +8,7 @@ const sites:readonly HabitatSite[]=[
  at('silk','school',sweepSpots.silk,'dew'),at('leaf','school',[5,8],'leaf-shade'),
  at('glint','forest',sweepSpots.glint,'shade-glow'),at('spore','forest',[11,6],'leaf-litter'),
  at('ripple','water',sweepSpots.ripple,'slow-water'),at('reed','water',[10,7],'rapids'),
+ at('geode','mine',[3,2],'mineral-seam'),at('mole','mine',[5,7],'burrow-tracks'),
 ]
 export function habitatSites(region:Region):readonly HabitatSite[]{
  return sites.filter(site=>site.region===region)
@@ -29,6 +30,8 @@ const clues={
  spore:{ja:['音がする落ち葉','カサッと鳴るたび、落ち葉の下の影が止まる。','足音を止めて、次に何をするか待ってみよう。'],en:['Rustling leaves','When a leaf rustles, the shadow underneath stops moving.','Stop making footsteps and wait to see what happens next.']},
  ripple:{ja:['ゆるい流れの波紋','岸のそばに、水の輪がゆっくり広がっている。','水をかき混ぜずに数えよう。水門では、この生き物にゆるい流れを。'],en:['Ripples in slow water','Rings spread slowly from the bank.','Count without stirring the water. At the gates, give this creature a slow current.']},
  reed:{ja:['急流の白いしぶき','白いしぶきのそばから、笛のような音がする。','草のかげなら音をじゃましない。水門では、この生き物に速い流れを。'],en:['White spray at the rapids','A whistle carries over the white spray.','Listen from cover. At the gates, give this creature a fast current.']},
+ geode:{ja:['しま模様と鉱石の光','岩壁の斜めのしまが、こはく色に光る浅いくぼみまで続いている。','少し離れると光の続きが見えるよ。洞窟では、こんなくぼみに岩を入れると足場になる。'],en:['Striped rock and amber light','Diagonal bands in the rock lead to a shallow hollow glowing amber.','Step back for a better view. In the cave, a rock set in a hollow becomes a stepping stone.']},
+ mole:{ja:['やわらかい土に三本の跡','もり上がった土が小さく動いた。手前の地面には三本のつめあと。','追いかけず、足を止めて地面を見よう。洞窟では、岩で埋めるくぼみは一つだけじゃないよ。'],en:['Three tracks in soft soil','A little mound shifts. Three claw marks cross the soil in front.','Stop and watch the ground instead of following. In the cave, look for more than one hollow to fill.']},
 } as const
 export function habitatClue(id:Wild,t:Tr):HabitatSite&{label:string;notice:string;hint:string}|undefined{
  if(!Object.hasOwn(clues,id))return undefined

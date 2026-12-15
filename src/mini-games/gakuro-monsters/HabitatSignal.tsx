@@ -7,6 +7,7 @@ const details:Record<HabitatKind,readonly[string,string,HabitatTime]> = {
  'dew':['朝露','Dew','dawn'], 'leaf-shade':['葉陰','Leaf shade','day'],
  'shade-glow':['木陰の光','Shade glow','night'], 'leaf-litter':['落ち葉','Leaf litter','dusk'],
  'slow-water':['ゆるい波紋','Slow ripples','day'], 'rapids':['白いしぶき','White spray','day'],
+ 'mineral-seam':['しま模様と鉱石','Striped rock','dusk'], 'burrow-tracks':['三本のつめあと','Three claw marks','day'],
 }
 
 export function habitatAppearance(kind:HabitatKind,time:HabitatTime){
@@ -20,6 +21,8 @@ const shapes:Record<HabitatKind,React.ReactNode>={
  'leaf-litter':<><path d="M-16 6Q-15-8-2-5Q-1 5-16 6ZM1 7Q-3-4 11-7Q19 4 1 7Z" fill="#a46a45"/><path className="gm-habitat-motion" d="M-12 4L-6-2M3 5L10-3M12 8L16 9"/></>,
  'slow-water':<><ellipse cx="0" cy="3" rx="17" ry="8"/><ellipse className="gm-habitat-motion" cx="0" cy="2" rx="9" ry="4"/><circle cy="-5" r="2" fill="currentColor"/></>,
  'rapids':<><path d="M-18 8L-10 1L-3 6L5-3L12 1L18-6M-15 13L-7 8L1 11L7 5L14 6"/><path className="gm-habitat-motion" d="M-8-4L-10-8M0-5L1-10M9-8L13-12"/></>,
+ 'mineral-seam':<><path d="M-20 11L-17-9L-5-14L6-9L12 7L5 12Z" fill="#594351"/><path d="M-17 1L-4-8M-17 7L2-5M-9 9L5-1"/><ellipse cx="14" cy="10" rx="6" ry="2.4"/><path className="gm-habitat-motion" d="M14-6L17-1L14 4L11-1Z" fill="#ffc264"/></>,
+ 'burrow-tracks':<><path d="M-19 8C-14 8-11-1-5-4C1-7 6-6 11-1L17 8Z" fill="#62432f"/><path d="M-13 12L-5 5M-5 13L3 6M3 14L11 7"/><path className="gm-habitat-motion" d="M-6-7L-8-10M2-9V-13M9-7L12-10"/></>,
 }
 
 export default function HabitatSignal({site,time,observed=false,english=false,compact=false}:{
