@@ -8,6 +8,7 @@ import {craterLinks,craterLinkAt,craterObservations,craterWalkable,craterMask,ty
 import {ridgeWalkable,ridgeTrees,ridgeObservations,ridgeLinks,ridgeLinkAt,type AnnexEntranceId} from './forestAnnex'
 import {openFieldRoutes,fieldRouteOpen,openFieldRouteAt} from './openFieldRoutes'
 import './openFieldControls.css'
+import {schoolDoorwayOnStep,schoolDoorwaySites} from './schoolDoorways'
 import {nearestHabitatClue,habitatClue} from './habitats'
 import HabitatSignal from './HabitatSignal'
 import MonstersStage3D from './MonstersStage3D'
@@ -18,7 +19,7 @@ const ridgeTreePositions=ridgeTrees.map(([x,y])=>[x,y])
 
 export const places={
  wing:[...dielOrders.wing.spot,'アヤバネ','Wing'],lantern:[...dielOrders.lantern.spot,'トウロウガ','Lantern'],chime:[...dielOrders.chime.spot,'ミナモベル','Chime'],
- lab:[2,2,'生物室','Lab'],shop:[6,2,'購買部','Store'],rival:[2,8,'ライバル','Rival'],
+ lab:[...schoolDoorwaySites.lab,'生物室','Lab'],shop:[...schoolDoorwaySites.shop,'購買部','Store'],rival:[2,8,'ライバル','Rival'],
  member:[11,7,'若葉部員','Member'],captain:[12,2,'若葉部長','Captain'],herbs:[7,8,'薬草','Herbs'],
  silk:[...sweepSpots.silk,'イトマユ','Silk'],aqua:[8,3,'アワヒレ','Aqua'],ember:[12,5,'ヒバナリ','Ember'],leaf:[5,8,'コノハネ','Leaf']
  ,trail:[1,5,'学園へ','School'],glint:[...sweepSpots.glint,'コモレッコ','Glint'],spore:[11,6,'キノコモリ','Spore']
@@ -321,6 +322,13 @@ export default function Meadow(props:Props){
  const adjustLook=(x:number,y:number)=>setLook(old=>({yaw:(old.yaw+x)%(2*Math.PI),pitch:Math.max(-.16,Math.min(.4,old.pitch+y))}))
  const links=routeExplore&&!annex?openFieldRoutes(s.region).filter(link=>fieldRouteOpen(s,link)):[]
 
+ const doorwayStep=useRef<Parameters<typeof schoolDoorwayOnStep>[0]>(undefined)
+ React.useLayoutEffect(()=>{
+  const here={x:s.x,y:s.y,active:openExplore&&s.region==='school'&&!annex}
+  const entrance=schoolDoorwayOnStep(doorwayStep.current,here)
+  doorwayStep.current=here
+  if(entrance)latest.current.visit(entrance,false)
+ },[s.x,s.y,s.region,openExplore,annex])
  const [openClue,setOpenClue]=useState<Wild|undefined>()
  const nearbyClue=props.suspended||annex?undefined:nearestHabitatClue(s)
  const clue=nearbyClue?habitatClue(nearbyClue.id,t):undefined
