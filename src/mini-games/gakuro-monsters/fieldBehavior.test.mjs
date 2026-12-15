@@ -4,10 +4,11 @@ import {createServer} from 'vite'
 const server=await createServer({configFile:false,server:{middlewareMode:true,watch:null,hmr:false},appType:'custom',logLevel:'silent',optimizeDeps:{noDiscovery:true}})
 after(()=>server.close())
 const base='/src/mini-games/gakuro-monsters/'
-const {fieldReaction}=await server.ssrLoadModule(base+'fieldBehavior.ts')
+const {fieldReaction,fieldDashReactionMs}=await server.ssrLoadModule(base+'fieldBehavior.ts')
 const {fieldBehaviorCopy}=await server.ssrLoadModule(base+'fieldBehaviorCopy.ts')
 
 test('six field species react differently to walking/standing and an accepted dash',()=>{
+ assert.ok(fieldDashReactionMs>=800&&fieldDashReactionMs<=1000)
  const calm=new Set(), dashed=new Set()
  for(const id of ['silk','leaf','aqua','ember','glint','spore']){
   const quiet=fieldReaction(id,true,false), dash=fieldReaction(id,true,true)

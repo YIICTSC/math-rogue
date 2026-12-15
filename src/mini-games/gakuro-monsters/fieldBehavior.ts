@@ -1,5 +1,7 @@
 import type {Wild} from './biology'
 
+export const fieldDashReactionMs=900
+
 type Pose='idle'|'walk'|'guard'
 type Body=readonly [pose:Pose,lift:number,lean:number,turn:number,scale:number]
 const motion={

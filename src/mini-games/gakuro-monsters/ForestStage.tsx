@@ -13,7 +13,7 @@ import type {loadForestSenior} from './forestSenior'
 
 type Actor={id:'glint'|'spore'|'lantern'|'ripple'|'reed'|'chime'|'silk'|'wing'|'ember'|'leaf'|'aqua'|'geode'|'mole'|'spark'|'coil'|'spring'|'cinder'|'fluff'|'floe'|'wisp'|'veil'|'scale'|'fang';x:number;y:number;near:boolean}
 export type ForestBattleView={foeId:string;allyId:string;action?:import('./monsterModels').Motion;actionKey?:number|string}
-type Props={dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+type Props={dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -268,7 +268,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       shadow.position.copy(ring.position);shadow.visible=root.visible
       const same=Math.abs(a.x-x)<.7&&Math.abs(a.y-y)<.67
       const toward=a.x>x?-1:1
-      const response=!p.battleView?fieldReaction(a.id,near,p.moving&&p.stepMs===73):undefined
+      const response=!p.battleView?fieldReaction(a.id,near,!!p.dashReaction):undefined
       root.position.set(xOf(a.x)+(same?-.42*toward:0),hill(a.y)+.04+(response?.lift??0),zOf(a.y))
       root.scale.setScalar((same?.72:a.id==='lantern'?1.25:1.08)*(response?.scale??1)/size)
       root.rotation.y=toward*((near?.44:.19)+(response?.turn??0))
