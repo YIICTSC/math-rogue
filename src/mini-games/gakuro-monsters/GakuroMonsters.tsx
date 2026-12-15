@@ -16,6 +16,7 @@ import DeckLab,{Affinities,effectText} from './DeckLab'
 import {Tower,TowerResult} from './Tower'
 import {MeetNagi,NagiResult,nagiTip} from './MikagamiDuel'
 import Guide from './FieldGuide'
+import {guideRows} from './guide'
 import StrategyDesk from './StrategyDesk'
 import {Profile,Reserve} from './ReserveCenter'
 import {editProfile,initialReserve,movePartner,type ProfileChange} from './reserve'
@@ -450,10 +451,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  <EchoNote id={selected} s={s} t={t}/>
  {bio.dielTarget(selected)&&<DielEntry id={selected} s={s} t={t}/>}
  {bio.isCrab(selected)&&bio.shoreComplete(s)&&<strong>{t('干潟の図鑑 3/3 · 称号「潮時計の観察者」','Flats guide 3/3 · Tidewatcher title')}</strong>}
- <p>{t('発見','Seen')} {s.seen.length}/{bio.ids.length} · ★ {t('仲間にした姿','Befriended')} {s.caught.length} · ✓ {t('観察','Observed')} {s.observed.length+(s.diel?.logs.length??0)}</p>
+ <p>{t('発見','Seen')} {s.seen.length}/{bio.ids.length} · ★ {t('仲間にした姿','Befriended')} {s.caught.length} · ✓ {t('観察','Observed')} {guideRows(s,'','observed').length}</p>
  {bio.hasVariant(s,selected)&&<button aria-pressed={rare===selected} onClick={()=>showRare(rare===selected?null:selected)}>
   {rare===selected?t('通常の姿に戻す','Show normal'):markings(selected,t)+t('を見る',' · View pattern')}</button>}
- {observationNote(s,selected)&&<p>{observationNote(s,selected)}</p>}
+ {observationNote(s,selected,t)&&<p>{observationNote(s,selected,t)}</p>}
  </Guide>)
  if(page==='shop')return box(<>{heading(t('購買部','Store'))}<p>{funds}</p><button disabled={s.coins<10} onClick={()=>update(d=>{d.coins-=10;d.potions++})}>{t('回復薬','Potion')} ×{s.potions} · 10</button>
  <button disabled={s.coins<30||s.net>=3} onClick={()=>update(d=>{d.coins-=30;d.net++})}>{t('網を強化','Upgrade net')} Lv.{s.net}/3 · 30</button></>)
@@ -504,12 +505,22 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='result'&&b.cup)return box(<CupResult s={s} t={t} battle={b} go={enterCup} leave={()=>field()} relay={j=>round(bio.relay(s,b,j))}/>)
  if(page==='result'){
   const caught=b.outcome==='caught',win=b.outcome==='victory'
+  // settle appends this individual even when the same species was caught before.
+  const newest=s.roster.length-1
+  const recruit=caught&&s.roster[newest]?.id===b.id?s.roster[newest]:undefined
   return box(<><div className="gm-view"><Stage english={english} variant={!caught&&active.variant} monsterId={caught?b.id:active.id} name={bio.name(caught?b.id:active.id)} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} mode={caught?'capture':'partner'} action={caught?'capture':win?'win':'idle'} lowPower={low}/></div>
   <h2>{caught?bio.name(b.id)+t('が仲間になった！',' joined!'):win?b.school==='dragonCaptain'?t('竜星の研究認定証を獲得！','Ryusei certificate!'):b.school==='starsCaptain'?t('星詠みの研究認定証を獲得！','Hoshiyomi certificate!'):b.school==='snowCaptain'?t('白銀の研究認定証を獲得！','Shirogane certificate!'):b.school==='volcanoCaptain'?t('紅蓮の研究認定証を獲得！','Guren certificate!'):b.school==='cityCaptain'?t('雷明の研究認定証を獲得！','Raimei certificate!'):b.school==='mineCaptain'?t('岩峰の研究認定証を獲得！','Iwamine certificate!'):b.school==='captain'?t('若葉の研究認定証を獲得！','Wakaba certificate!'):t('勝利！','Victory!'):t('ひと休みしよう','Take a break')}</h2>
   {b.school==='dragonCaptain'&&win&&bio.eligible(s)&&<p className="gm-pass">{t('認定証 8/8 · 全国生物研究選手権への出場資格を獲得！','8/8 certificates · Eligible for the national championship!')}</p>}
   {b.school==='dragonCaptain'&&win&&cupButton}
-  <p>{caught&&!s.squad.includes(s.roster.length-1)?t('保護センターに登録。','Sent to the reserve.'):''}{bio.name(active.id)} Lv.{bio.level(active)} · XP {active.xp} · {funds}</p>
-  <button className="gm-cta" onClick={()=>field(goal)}>{t('フィールドへ','Back to field')}</button></>)
+  {recruit&&<div data-new-partner="">
+   <strong>{s.squad.includes(newest)?t('手持ち','Team'):t('保護センター','Reserve')} · {bio.name(recruit.id)} Lv.{bio.level(recruit)} · XP {recruit.xp} · ♥ {recruit.bond}</strong>
+   {bio.nextForm(recruit.id)&&<p>{t('進化には Lv.3 と絆 ♥2 が必要。先頭で勝利や捕獲を重ねよう。','Evolves at Lv.3 and bond ♥2. Lead the team to win battles or catch creatures.')}</p>}
+  </div>}
+  <p>{recruit?t('経験値を得た仲間：','Earned XP: '):''}{bio.name(active.id)} Lv.{bio.level(active)} · XP {active.xp}{recruit?<br/>:' · '}{funds}</p>
+  <div className="gm-actions">
+   {recruit&&<button data-meet-new-partner="" onClick={()=>{index(newest);back('field');to('partner')}}>{t('仲間を見る','View new partner')}</button>}
+   <button className="gm-cta" onClick={()=>field(goal)}>{t('フィールドへ','Back to field')}</button>
+  </div></>)
  }
  const act=(fn:(d:Save,b:Battle)=>void)=>{
   const next=structuredClone(b),copy=structuredClone(current.current!)

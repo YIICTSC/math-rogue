@@ -56,7 +56,7 @@ function routeHint(s:Save,zone:Zone,t:Tr){
 function Habitat({s,id,file,t}:{s:Save;id:Id;file:File;t:Tr}){
  const {zone,wild,checks}=file
  const score=Object.values(checks)
- const note=observationNote(s,id)
+ const note=observationNote(s,id,t)
  const flags:Record<string,string>={seen:t('発見','Seen'),caught:t('仲間','Befriended'),observed:t('観察','Observed'),variant:t('模様違い','Pattern')}
  return <>
   <div className="gm-sheet-note">

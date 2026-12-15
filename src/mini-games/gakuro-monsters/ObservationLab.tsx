@@ -17,7 +17,7 @@ function Trial({s,t,pair,onDone}:{s:Save;t:Tr;pair:Pair;onDone:()=>void}){
   <strong>{t(...pair.title)}</strong>
   {([pair.a,pair.b] as const).map((id,i)=><div key={id}>
    <strong>{(i?'B':'A')+' · '+name(id)}</strong>
-   <p lang="ja">{observationNote(s,id)}</p>
+   <p>{observationNote(s,id,t)}</p>
   </div>)}
   <strong>{'① '+t(...pair.clue)}</strong>
   <div className="gm-file-tabs">{(['A','B','AB'] as const).map(v=>

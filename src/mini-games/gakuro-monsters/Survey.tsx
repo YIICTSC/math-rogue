@@ -28,9 +28,32 @@ const notes:Record<Wild,Study>={
  scale:{cue:'水の引いた道に渦巻きの跡がある。',choices:['石の跡を調べる','目の前をふさぐ'],safe:0,finding:'□の道に水がないときだけ、岩を押していた。'},
  fang:{cue:'額の星と遺跡の門が同時に光っている。',choices:['すぐに手をのばす','星の光を追う'],safe:1,finding:'◇の水車が急流で回ると、門の星が光るんだ。'},
 }
-export function observationNote(s:Save,id:bio.Id){
+const findingsEn:Record<Wild,string>={
+ silk:'Fine silk caught the night dew. Round droplets shimmered in rainbow colors.',
+ leaf:'It carried morning dew on its horns and dripped it onto dry sprouts, one drop at a time.',
+ aqua:'It slept inside a round bubble, drifting with the current.',
+ ember:'After three footfalls, sparks flashed back from distant rocks.',
+ glint:'When the light went out, a glow answered from beneath the next tree.',
+ spore:'When the footsteps stopped, it brushed leaves aside with tiny claws and walked sideways.',
+ ripple:'Its cap chimed in time with the ripples only in slow water.',
+ reed:'It braced its long legs in fast water and waited for food.',
+ geode:'Following stripes in the wall led to a shallow hole glowing amber.',
+ mole:'Under three claw marks in the soil, I found another hole.',
+ spark:'Light passed through the bulb. The bulb stayed dark on a shortcut that bypassed it.',
+ coil:'It followed an unbroken path back to the other end of the battery.',
+ spring:'It flicked its fins when the warmth dial read 2 or 3.',
+ cinder:'Its footprints glowed when the warmth dial read 5 or 6.',
+ fluff:'It stopped on a snowdrift. It could stop in front of rocks, too.',
+ floe:'A stone thrown from the left bank into the shallows formed an ice bridge.',
+ wisp:'I copied the symbols: △ for a sprout, ◇ for a star and ○ for the moon.',
+ veil:'□ means stone and ▽ means water. The triangle points the opposite way from △.',
+ scale:'It pushed rocks only when the path marked □ was dry.',
+ fang:'The star on the gate lit up when fast water turned the wheel marked ◇.'
+}
+export function observationNote(s:Save,id:bio.Id,t?:Tr){
  const species=s.observed.find(k=>k===id)
- return species?notes[species].finding:null
+ if(!species)return null
+ return t?t(notes[species].finding,findingsEn[species]):notes[species].finding
 }
 export function quest(s:Save,t:Tr){
  if(s.region==='dragon'){
@@ -103,7 +126,7 @@ export function Observer({s,id,t,low,onAction,onWatch,onClose,onAim}:{
  <span>{alert?t('警戒中','Alert'):s.observed.includes(id)?t('記録済み','Recorded'):t('未調査','New')}</span></header>
  <div className="gm-pair">
  <div className="gm-view"><Stage monsterId={id} name={bio.name(id)} mode="partner" action={success?'win':alert?'hit':'idle'} forest={s.region==='forest'} water={s.region==='water'} mine={s.region==='mine'} city={s.region==='city'} volcano={s.region==='volcano'} snow={s.region==='snow'} stars={s.region==='stars'} dragon={s.region==='dragon'} lowPower={low} english={t('','en')==='en'}/></div>
- <div className="gm-copy" aria-live="polite">{success?<><small>{t('研究ノートに記録 ✓','Recorded ✓')}</small><h2>{finding}</h2></>:<>
+ <div className="gm-copy" aria-live="polite">{success?<><small>{t('研究ノートに記録 ✓','Recorded ✓')}</small><h2>{t(finding,findingsEn[id])}</h2></>:<>
  {alert&&<p>{t('びっくりしたみたい。落ち着ける方法を試そう。','Startled! Approach quietly.')}</p>}<h2>{cue}</h2></>}</div></div>
  {!success&&<div className="gm-actions">{choices.map((choice,i)=><button key={choice} onClick={()=>{onWatch(i===safe);show(i===safe)}}>{choice}</button>)}</div>}
  {onAim&&<button className="gm-ready-net" onClick={onAim}>{t('網を構える','Aim the net')}</button>}
@@ -119,7 +142,7 @@ export function SurveyCard({s,t,lab,submit}:{s:Save;t:Tr;lab:boolean;submit:()=>
  <div><small>FIELD STUDY · 01</small>
  <h2>{t('小さな粒のひみつ','Tiny droplets')}</h2>
  {!bio.surveyComplete(s)&&<p>{t('野生の仲間をタップするか、近くで「観察」。相手を驚かせずに、様子を記録しよう。','Tap a creature or choose Watch nearby. Observe quietly.')}</p>}
- {(['silk','leaf'] as const).map(k=><p key={k}>{s.observed.includes(k)?'✓':'○'} {bio.name(k)} · {observationNote(s,k)||t('未調査','New')}</p>)}
+ {(['silk','leaf'] as const).map(k=><p key={k}>{s.observed.includes(k)?'✓':'○'} {bio.name(k)} · {observationNote(s,k,t)||t('未調査','New')}</p>)}
  {bio.surveyComplete(s)&&!s.dew&&(lab?<><p>{t('イトマユの糸とコノハネの角。どちらにも集まるのは？','What gathers on both the silk and the horns?')}</p>
  <div className="gm-actions"><button onClick={()=>wrong(true)}>{t('花粉','Pollen')}</button><button onClick={submit}>{t('露（水のしずく）','Dew')}</button><button onClick={()=>wrong(true)}>{t('砂','Sand')}</button></div>
  {miss&&<p role="status">{t('朝と夜の観察メモを読み返そう。','Read both observations again.')}</p>}</>:<p>{t('学園の生物室で調査を報告しよう！','Report in the school lab!')}</p>)}
@@ -141,7 +164,7 @@ export function WaterSurvey({s,t,submit}:{s:Save;t:Tr;submit?:(left:bio.Flow,rig
  submit?t('それぞれが好む流れを選んで、水門を開こう。','Set each gate to match the habitat.'):t('川の中央にある水門で流れを変えよう。','Go to the gates in the river.')}</p>
  <div className="gm-tanks">{(['ripple','reed'] as const).map((id,i)=><section key={id}>
  <strong>{i===0?t('左','Left'):t('右','Right')} · {bio.name(id)}</strong>
- <p>{observationNote(s,id)||t('未調査','New')}</p>
+ <p>{observationNote(s,id,t)||t('未調査','New')}</p>
  {ready&&<div role="group" aria-label={bio.name(id)}>{(['slow','fast'] as const).map(rate=><button key={rate}
  aria-pressed={flow[id]===rate} onClick={()=>{set({...flow,[id]:rate});hint(false)}}>
  {rate==='slow'?t('ゆるやか','Slow'):t('はやい','Fast')}</button>)}</div>}
