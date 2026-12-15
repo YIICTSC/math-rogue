@@ -41,8 +41,8 @@ test('physical entrances use the original story gates and require the exact acce
 })
 
 test('all portals are reciprocal, within existing bounds, and have adjacent non-bouncing arrival tiles',()=>{
- assert.deepEqual(openFieldRoutes('volcano'),[])
- for(const region of ['school','forest','water','mine','city'])for(const link of openFieldRoutes(region)){
+ assert.deepEqual(openFieldRoutes('snow'),[])
+ for(const region of ['school','forest','water','mine','city','volcano'])for(const link of openFieldRoutes(region)){
   const reciprocal=openFieldRoutes(link.to).find(r=>r.to===region)
   assert.ok(reciprocal)
   for(const {x,y} of [link.exit,link.arrival])assert.ok(x>=0&&x<15&&y>=0&&y<10)
@@ -81,7 +81,7 @@ test('Iwamine stays hidden until the normal Mikagami captain unlock and returns 
  assert.equal(bio.valid(s),true)
 })
 
-test('Raimei is hidden through the member battle and opens only after the Iwamine captain win',()=>{
+function mineAfterCave(){
  const s=bio.start('leaf')
  for(const id of ['silk','leaf'])bio.observe(s,id,true)
  s.x=2;s.y=2
@@ -109,6 +109,11 @@ test('Raimei is hidden through the member battle and opens only after the Iwamin
  }
  assert.ok(solved)
  assert.ok(bio.crossCave(s,solved))
+ return s
+}
+
+test('Raimei is hidden through the member battle and opens only after the Iwamine captain win',()=>{
+ const s=mineAfterCave()
  s.wins.push('mineMember')
  s.x=14;s.y=5
  assert.deepEqual(openFieldRoutes('mine').filter(r=>fieldRouteOpen(s,r)).map(r=>r.id),['mine-to-water'])
@@ -123,6 +128,34 @@ test('Raimei is hidden through the member battle and opens only after the Iwamin
  s.x=1;s.y=5
  assert.ok(followOpenFieldRoute(s,'city-to-mine'))
  assert.deepEqual([s.region,s.x,s.y],['mine',13,5])
+ assert.equal(openFieldRouteAt(s,s.x,s.y),undefined)
+ assert.ok(bio.valid(s))
+})
+
+test('Guren opens after Raimei captain, not after repairing the circuit or defeating only the member',()=>{
+ const s=mineAfterCave()
+ s.wins.push('mineMember','mineCaptain')
+ bio.travel(s,'city')
+ for(const id of ['spark','coil'])bio.observe(s,id,true)
+ s.x=bio.circuitPoint[0];s.y=bio.circuitPoint[1]
+ const turns=[1,1,0,1,0,0,0,0,0]
+ assert.equal(bio.traceCircuit(turns).status,'lit')
+ assert.ok(bio.connectCircuit(s,turns))
+ assert.ok(bio.valid(s))
+ s.x=14;s.y=5
+ assert.equal(openFieldRouteAt(s,14,5),undefined)
+ s.wins.push('cityMember')
+ assert.deepEqual(openFieldRoutes('city').filter(r=>fieldRouteOpen(s,r)).map(r=>r.id),['city-to-mine'])
+ assert.equal(followOpenFieldRoute(s,'city-to-volcano'),false)
+ s.wins.push('cityCaptain')
+ assert.equal(openFieldRouteAt(s,14,5)?.id,'city-to-volcano')
+ assert.ok(followOpenFieldRoute(s,'city-to-volcano'))
+ assert.deepEqual([s.region,s.x,s.y],['volcano',2,5])
+ assert.equal(openFieldRouteAt(s,s.x,s.y),undefined)
+ assert.ok(bio.valid(s))
+ s.x=1;s.y=5
+ assert.ok(followOpenFieldRoute(s,'volcano-to-city'))
+ assert.deepEqual([s.region,s.x,s.y],['city',13,5])
  assert.equal(openFieldRouteAt(s,s.x,s.y),undefined)
  assert.ok(bio.valid(s))
 })

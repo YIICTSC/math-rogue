@@ -1,7 +1,7 @@
-import {cityOpen,forestOpen,mineOpen,travel,waterOpen,type Region,type Save} from './biology'
+import {cityOpen,forestOpen,mineOpen,travel,volcanoOpen,waterOpen,type Region,type Save} from './biology'
 
 type Cell=Readonly<{x:number;y:number}>
-export type OpenFieldRouteId='school-to-forest'|'forest-to-school'|'forest-to-water'|'water-to-forest'|'water-to-mine'|'mine-to-water'|'mine-to-city'|'city-to-mine'
+export type OpenFieldRouteId='school-to-forest'|'forest-to-school'|'forest-to-water'|'water-to-forest'|'water-to-mine'|'mine-to-water'|'mine-to-city'|'city-to-mine'|'city-to-volcano'|'volcano-to-city'
 export type OpenFieldRoute=Readonly<{
  id:OpenFieldRouteId;from:Region;to:Region;exit:Cell;arrival:Cell;ja:string;en:string
 }>
@@ -14,13 +14,16 @@ const routes:readonly OpenFieldRoute[]=[
  {id:'mine-to-water',from:'mine',to:'water',exit:{x:1,y:5},arrival:{x:13,y:5},ja:'水鏡学園へ戻る道',en:'Path back to Mikagami'},
  {id:'mine-to-city',from:'mine',to:'city',exit:{x:14,y:5},arrival:{x:2,y:5},ja:'雷明科学学園へ続く道',en:'Path to Raimei'},
  {id:'city-to-mine',from:'city',to:'mine',exit:{x:1,y:5},arrival:{x:13,y:5},ja:'岩峰工科学園へ戻る道',en:'Path back to Iwamine'},
+ {id:'city-to-volcano',from:'city',to:'volcano',exit:{x:14,y:5},arrival:{x:2,y:5},ja:'紅蓮学園へ続く道',en:'Path to Guren'},
+ {id:'volcano-to-city',from:'volcano',to:'city',exit:{x:1,y:5},arrival:{x:13,y:5},ja:'雷明科学学園へ戻る道',en:'Path back to Raimei'},
 ]
 export function openFieldRoutes(region:Region):readonly OpenFieldRoute[]{
  return routes.filter(r=>r.from===region)
 }
 export function fieldRouteOpen(s:Save,link:OpenFieldRoute):boolean{
  if(s.region!==link.from)return false
- if(link.id==='mine-to-city')return cityOpen(s)
+ if(link.to==='volcano')return volcanoOpen(s)
+ if(link.to==='city')return cityOpen(s)
  if(link.to==='mine')return mineOpen(s)
  if(link.from==='water'||link.to==='water')return waterOpen(s)
  return forestOpen(s)
