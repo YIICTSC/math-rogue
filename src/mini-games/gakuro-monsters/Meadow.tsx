@@ -85,7 +85,7 @@ class ViewBoundary extends React.Component<{fail:()=>void;children:React.ReactNo
  render(){return this.state.failed?null:this.props.children}
 }
 const riverSites={gate:[places.gate[0],places.gate[1]],school:[places.waterCaptain[0],places.waterCaptain[1]],slow:[places.ripple[0],places.ripple[1]],rapid:[places.reed[0],places.reed[1]],exit:[places.groveExit[0],places.groveExit[1]]} as const
-const campusSites={lab:[places.lab[0],places.lab[1]],shop:[places.shop[0],places.shop[1]],silk:[places.silk[0],places.silk[1]],herbs:[places.herbs[0],places.herbs[1]],leaf:[places.leaf[0],places.leaf[1]]} as const
+const campusSites={school:[places.captain[0],places.captain[1]],lab:[places.lab[0],places.lab[1]],shop:[places.shop[0],places.shop[1]],silk:[places.silk[0],places.silk[1]],herbs:[places.herbs[0],places.herbs[1]],leaf:[places.leaf[0],places.leaf[1]]} as const
 export function forestActors(s:Save){
  if(s.region!=='forest'&&s.region!=='water'&&s.region!=='school')return []
  return regionPoints(s).flatMap(k=>{
