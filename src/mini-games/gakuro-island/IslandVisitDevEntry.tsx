@@ -48,5 +48,5 @@ export default function IslandVisitDevEntry({lang,project,publicVisit=false}:Pro
    try{adapter?.open({confirmed:true});}finally{staged.current=null;}
   },
  }),[adapter]);
- return adapter?<IslandVisitPanel lang={lang} enabled={true} adapter={adapter} hostDraft={hostDraft}/>:null;
+ return adapter?<IslandVisitPanel lang={lang} publicVisit={publicVisit} enabled={true} adapter={adapter} hostDraft={hostDraft}/>:null;
 }

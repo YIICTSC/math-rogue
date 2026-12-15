@@ -219,7 +219,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
 }
 
 const timeNow=()=>Date.now();
-function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft}:{lang:Lang;adapter:IslandVisitPanelAdapter;now:()=>number;onClose:()=>void;hostDraft?:HostDraft}){
+function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft,publicVisit}:{lang:Lang;publicVisit:boolean;adapter:IslandVisitPanelAdapter;now:()=>number;onClose:()=>void;hostDraft?:HostDraft}){
  const dialog=useRef<HTMLDialogElement>(null),heading=useId();
  const snapshot=useSyncExternalStore(adapter.subscribe,adapter.getSnapshot,()=>ISLAND_VISIT_IDLE);
  const [clock,refresh]=useState(now);
@@ -243,7 +243,7 @@ function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft}:{lang:La
  return <dialog ref={dialog} aria-labelledby={heading} className="island-visit-dialog" data-island-visit-panel
   onCancel={e=>{e.preventDefault();e.stopPropagation();close();}}
   onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();if(!e.repeat)close();}}}>
-  <header><h3 id={heading}>{['島の見学（開発試験）','Island visit (development trial)','しまの けんがく（おためし）'][lang]}</h3>
+  <header><h3 id={heading}>{(publicVisit?['島の見学','Island visit','しまの けんがく']:['島の見学（開発試験）','Island visit (development trial)','しまの けんがく（おためし）'])[lang]}</h3>
    <button type="button" autoFocus onClick={close} aria-label={['掲示板に戻る','Back to bulletin board','けいじばんに もどる'][lang]}>
     <span data-island-visit-full-exit aria-hidden="true">{['掲示板に戻る','Back to bulletin board','けいじばんに もどる'][lang]}</span>
     <span data-island-visit-compact-exit aria-hidden="true">{['‹ 掲示板','‹ Board','‹ けいじばん'][lang]}</span>
@@ -255,18 +255,18 @@ function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft}:{lang:La
 }
 
 /** Mount inside the regular bulletin board, not creative workshops or account/school flows. */
-export function IslandVisitPanel({lang,enabled,adapter,now=timeNow,hostDraft}:{lang:Lang;enabled?:boolean;adapter?:IslandVisitPanelAdapter;now?:()=>number;hostDraft?:HostDraft}){
- if(!import.meta.env.DEV||enabled!==true||!adapter)return null;
- return <IslandVisitPanelEntry lang={lang} adapter={adapter} now={now} hostDraft={hostDraft}/>;
+export function IslandVisitPanel({lang,enabled,adapter,now=timeNow,hostDraft,publicVisit=false}:{lang:Lang;publicVisit?:boolean;enabled?:boolean;adapter?:IslandVisitPanelAdapter;now?:()=>number;hostDraft?:HostDraft}){
+ if(!(import.meta.env.DEV||publicVisit&&import.meta.env.VITE_ISLAND_VISIT_PUBLIC==='1')||enabled!==true||!adapter)return null;
+ return <IslandVisitPanelEntry lang={lang} adapter={adapter} now={now} hostDraft={hostDraft} publicVisit={publicVisit}/>;
 }
-function IslandVisitPanelEntry({lang,adapter,now,hostDraft}:{lang:Lang;adapter:IslandVisitPanelAdapter;now:()=>number;hostDraft?:HostDraft}){
+function IslandVisitPanelEntry({lang,adapter,now,hostDraft,publicVisit}:{lang:Lang;publicVisit:boolean;adapter:IslandVisitPanelAdapter;now:()=>number;hostDraft?:HostDraft}){
  const [open,setOpen]=useState(false),opener=useRef<HTMLButtonElement>(null);
  useEffect(()=>()=>adapter.clear(),[adapter]);
  return <>
   <button type="button" className="island-visit-entry" aria-haspopup="dialog" ref={opener} data-island-visit-entry onClick={()=>setOpen(true)}>
-   {['島の見学を試す','Try an island visit','しまの けんがくを ためす'][lang]}
+   {(publicVisit?['友だちと島を見学','Visit an island with friends','ともだちと しまを けんがく']:['島の見学を試す','Try an island visit','しまの けんがくを ためす'])[lang]}
   </button>
-  {open&&<ConnectedIslandVisitPanel lang={lang} adapter={adapter} now={now} hostDraft={hostDraft} onClose={()=>{
+  {open&&<ConnectedIslandVisitPanel lang={lang} publicVisit={publicVisit} adapter={adapter} now={now} hostDraft={hostDraft} onClose={()=>{
    setOpen(false);requestAnimationFrame(()=>opener.current?.focus({preventScroll:true}));
   }}/>}
  </>;
