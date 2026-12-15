@@ -123,7 +123,9 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     const m=sculpt(a.id),root=new T.Group()
     m.pose(.2,'idle',1)
     const size=Math.max(m.size.x,m.size.y,m.size.z)
-    const ring=new T.Mesh(new T.RingGeometry(.468,.51,30),new T.MeshBasicMaterial({color:a.id==='lantern'?0xfffbb3:0xffefad}))
+    const ring=new T.Mesh(new T.RingGeometry(.435,.455,30),new T.MeshBasicMaterial({
+      color:a.id==='lantern'?0xfffbb3:0xffefad,transparent:true,opacity:.44,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1
+    }))
     ring.rotation.x=-Math.PI/2;ring.position.set(xOf(a.x),hill(a.y)+.018,zOf(a.y))
     const shadow=contact.clone();shadow.position.copy(ring.position)
     root.add(m.parent);scene.add(root,shadow,ring)
@@ -182,7 +184,15 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     target.copy(focus).multiplyScalar(cameraBlend)
     camera.position.copy(elevation).lerp(combatElevation,cameraBlend).add(target)
     camera.lookAt(target)
-    camera.zoom=1+cameraBlend*.95
+    // Keep the exact board projection during exploration (pointer-to-cell math).
+    // The battle shot instead uses isotropic projection for its real canvas ratio.
+    const aspect=Math.max(1,canvas.width)/Math.max(1,canvas.height)
+    const halfHeight=Math.max(2.07,2.72/aspect)
+    const halfWidth=halfHeight*aspect
+    camera.left=-7.5+(7.5-halfWidth)*cameraBlend
+    camera.right=7.5+(halfWidth-7.5)*cameraBlend
+    camera.top=5.75+(halfHeight-5.75)*cameraBlend
+    camera.bottom=-5+(-halfHeight+5)*cameraBlend
     camera.updateProjectionMatrix()
     const battleProgress=Math.min(1,battleAge/.69)
     for(const {m,root} of combatants){
