@@ -1,0 +1,82 @@
+name: Star Rescue vista request isolation
+on:
+  push:
+    branches: [codex/star-rescue-vistas-proof]
+permissions:
+  contents: read
+jobs:
+  vistas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    env:
+      VITE_ENABLE_DEBUG_FEATURES: 'true'
+      VITE_WEB_PERFORMANCE_MODE: 'true'
+      VITE_WEB_PRELOAD_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 7e3f72c96de6b052f4f9314f002750c31209596d
+      - run: test "$(git rev-parse HEAD)" = 7e3f72c96de6b052f4f9314f002750c31209596d && test "$(git rev-parse HEAD^{tree})" = 049366ba9aec2ed4c569d74c152d0366a735e6b4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium
+      - run: pnpm exec vite build
+      - run: |
+          pnpm exec vite preview --host 127.0.0.1 --port 4795 --strictPort &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4795/ >/dev/null && break; sleep 1; done
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          import {chromium} from 'playwright'
+          const key='learning_rogue.star-rescue.v1'
+          const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']})
+          const origin='http://127.0.0.1:4795'
+          const secret=['mist','flare']
+          const keep=['calm','ruins']
+          const match=/\/world\/(?:[a-z]+-vista|coast|valley)\.webp$/
+          try{
+            for(const route of ['storm','vein','ice','garden','rings','forge','mist','flare','calm','ruins']){
+              const name=route==='calm'?'coast.webp':route==='ruins'?'valley.webp':route+'-vista.webp'
+              const c=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'})
+              await c.addInitScript(({route,secret,key})=>{
+                localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE')
+                localStorage.setItem('pixel_spire_first_adventure_started_v1','true')
+                localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学3年生',name:'',schoolYear:2026}))
+                localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1')
+                localStorage.setItem(key,JSON.stringify({
+                  book:{pages:[],fresh:[],path:[],guide:[],picks:[],secrets:secret.includes(route)?[route]:[]},
+                  pilot:'high-school-warrior',assist:false,x:.5,y:.76,seed:4361,op:'add',limit:9,mix:['add','sub'],pace:'calm',
+                  step:0,kit:[],phase:'brief',stars:0,down:0,route,orbit:null,pool:5,difficulty:'safe',voyage:6
+                }))
+              },{route,key,secret})
+              const page=await c.newPage()
+              page.setDefaultTimeout(45000)
+              const fetched=new Set()
+              page.on('request',r=>{const url=new URL(r.url());if(match.test(url.pathname))fetched.add(url.pathname.split('/').pop())})
+              await page.goto(origin+'/?play=star-rescue',{waitUntil:'domcontentloaded'})
+              await page.locator('[data-star-rescue=title] [data-resume]').click()
+              await page.locator('[data-star-rescue=brief]').waitFor()
+              assert.equal(fetched.size,0)
+              const pending=page.waitForResponse(resp=>new URL(resp.url()).pathname.endsWith('/world/'+name))
+              await page.locator('[data-star-rescue=brief] [data-go]').click()
+              const response=await pending
+              assert.equal(response.status(),200)
+              const selected=page.locator('[data-planet-horizon="'+route+'"] [data-drift-sky]')
+              const bg=await selected.evaluate(e=>getComputedStyle(e).backgroundImage)
+              assert(bg.includes('/world/'+name))
+              const dims=await selected.evaluate(async e=>{
+                const s=getComputedStyle(e).backgroundImage
+                const image=new Image();image.src=s.slice(5,-2);await image.decode()
+                return [image.naturalWidth,image.naturalHeight]
+              })
+              assert(!keep.includes(route)?dims[0]===832&&dims[1]===468:dims[0]>=832&&dims[1]>=468)
+              assert.deepEqual([...fetched],[name])
+              assert.equal(await page.locator('[data-flyby-terrain]').count(),keep.includes(route)?0:1)
+              await c.close()
+              console.log('PASS HTTP 200 / computed CSS / isolation',secret.includes(route)?'secret':name,dims.join('x'))
+            }
+          }finally{await browser.close()}
+          NODE
