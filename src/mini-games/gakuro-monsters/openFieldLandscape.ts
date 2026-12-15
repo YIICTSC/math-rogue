@@ -1,7 +1,7 @@
 import type * as Three from 'three'
 
 type Engine=typeof Three
-export type OpenFieldLandscapeKind='campus'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'
+export type OpenFieldLandscapeKind='campus'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'
 
 const clamp=(v:number,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v))
 const smooth=(v:number)=>{const t=clamp(v);return t*t*(3-2*t)}
@@ -14,7 +14,7 @@ const channelX=(z:number,side:number)=>side*2+side*.74*Math.sin(Math.max(0,Math.
 export function openFieldHeight(x:number,z:number,kind:OpenFieldLandscapeKind):number{
  const edge=Math.max(Math.abs(x)-7.8,Math.abs(z)-6.3)
  const blend=smooth(edge/5.2)
- const rise=kind==='forest'?1.12:kind==='water'?.72:kind==='mine'?1.29:kind==='city'?1.12:kind==='volcano'?1.39:kind==='snow'?1.51:1
+ const rise=kind==='forest'?1.12:kind==='water'?.72:kind==='mine'?1.29:kind==='city'?1.12:kind==='volcano'?1.39:kind==='snow'?1.51:kind==='stars'?1.28:1
  const ridges=
     3.9*hill(x,z,-13,-13,8,7)+3.1*hill(x,z,12,-15,8,7)+
     7.2*hill(x,z,-23,-28,15,11)+8.8*hill(x,z,14,-33,13,11)+
@@ -31,7 +31,7 @@ export function installOpenFieldLandscape(T:Engine,scene:Three.Scene,kind:OpenFi
  const layer=new T.Group()
  layer.name='open-field-landscape'
  scene.add(layer)
- const palette=kind==='forest'?[0x39624a,0x55946e,0x72946f,0x75886e]:kind==='water'?[0x5e9f84,0x74ac8d,0x6b9d96,0x648994]:kind==='snow'?[0xafc7d9,0xc6dbe7,0xb9d0df,0x9bafc8]:kind==='volcano'?[0x744d4e,0x9c6656,0xa17565,0x938380]:kind==='city'?[0x607e88,0x758c92,0x879e9e,0x8290a1]:kind==='mine'?[0x7b7561,0xb1a080,0x9d9484,0x87878c]:[0x65a571,0x86b97b,0xa3ad79,0x879278]
+ const palette=kind==='forest'?[0x39624a,0x55946e,0x72946f,0x75886e]:kind==='water'?[0x5e9f84,0x74ac8d,0x6b9d96,0x648994]:kind==='stars'?[0x485476,0x5c6083,0x666b90,0x8385a8]:kind==='snow'?[0xafc7d9,0xc6dbe7,0xb9d0df,0x9bafc8]:kind==='volcano'?[0x744d4e,0x9c6656,0xa17565,0x938380]:kind==='city'?[0x607e88,0x758c92,0x879e9e,0x8290a1]:kind==='mine'?[0x7b7561,0xb1a080,0x9d9484,0x87878c]:[0x65a571,0x86b97b,0xa3ad79,0x879278]
  const ground=new T.PlaneGeometry(112,112,64,64)
  ground.rotateX(-Math.PI/2)
  const xyz=ground.attributes.position,colours=new Float32Array(xyz.count*3)
@@ -74,14 +74,15 @@ export function installOpenFieldLandscape(T:Engine,scene:Three.Scene,kind:OpenFi
  const put=(items:Part[],x:number,y:number,z:number,w:number,h:number,d:number,turn:number,hex:number)=>items.push({x,y,z,w,h,d,turn,hex})
  let seed=kind==='forest'?76193:54129
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
- for(let i=0;i<(kind==='mine'||kind==='volcano'?62:kind==='city'?38:kind==='snow'?49:145);i++){
+ for(let i=0;i<(kind==='mine'||kind==='volcano'?62:kind==='city'?38:kind==='snow'?49:kind==='stars'?73:145);i++){
    const a=random()*Math.PI*2, r=11+random()*34, x=Math.cos(a)*r,z=Math.sin(a)*r
    if(Math.abs(x)<9.9&&Math.abs(z)<8.9)continue
    if(Math.abs(z)<2&&Math.abs(x)<19)continue // clear view across the route edges
    if(kind==='water'&&Math.min(Math.abs(x-channelX(z,-1)),Math.abs(x-channelX(z,1)))<1.4)continue
    const y=openFieldHeight(x,z,kind),scale=.55+random()*.9, turn=random()*Math.PI
-   const tint=[0x356648,0x3e7754,0x51834f,0x5e8657][i%4]
+   const tint=(kind==='stars'?[0x42476b,0x555784,0x555880,0x6e6a94]:[0x356648,0x3e7754,0x51834f,0x5e8657])[i%4]
    if(kind==='city'&&z<-7&&x>-4&&x<9)continue // preserve the science beacon skyline
+   if(kind==='stars'&&z<-7&&x>-6.2&&x<2.5)continue
    if(kind==='snow'){
     if(z<-7&&Math.abs(x)<2.8)continue
     put(firs,x,y+.93*scale,z,1.22*scale,1.72*scale,1.20*scale,turn,0x41677e)
@@ -97,7 +98,7 @@ export function installOpenFieldLandscape(T:Engine,scene:Three.Scene,kind:OpenFi
  }
  // Short grass at genuine ground height, concentrated in groups and off the
  // crossing; ordinary 2D boards do not render these foreground silhouettes.
- const patches=kind==='snow'?[]:kind==='volcano'?[[-5.25,2.2],[-.2,3.45],[4.8,-2.6]]:kind==='city'?[[-5.25,2.2],[-.2,3.45],[4.8,-2.6]]:kind==='forest'?[[-4,-2],[1.4,-2.9],[3.8,3.1],[-3.3,3.4]]:kind==='water'?[[-5.3,2.6],[-4.7,-2.1],[.1,3.8],[4.9,1.9]]:kind==='mine'?[[-5.2,-.6],[-.6,3.5],[2.4,-1.9],[4.6,2.8]]:[[-5.25,-.6],[-2.8,-2.2],[.25,3.5],[4.8,-1.12]]
+ const patches=kind==='snow'||kind==='stars'?[]:kind==='volcano'?[[-5.25,2.2],[-.2,3.45],[4.8,-2.6]]:kind==='city'?[[-5.25,2.2],[-.2,3.45],[4.8,-2.6]]:kind==='forest'?[[-4,-2],[1.4,-2.9],[3.8,3.1],[-3.3,3.4]]:kind==='water'?[[-5.3,2.6],[-4.7,-2.1],[.1,3.8],[4.9,1.9]]:kind==='mine'?[[-5.2,-.6],[-.6,3.5],[2.4,-1.9],[4.6,2.8]]:[[-5.25,-.6],[-2.8,-2.2],[.25,3.5],[4.8,-1.12]]
  for(const [cx,cz] of patches)for(let i=0;i<37;i++){
   const x=cx+(random()-.5)*2.1,z=cz+(random()-.5)*1.4,s=.56+random()*.8
   const gridY=z*Math.sqrt(.75)+4.5, y=(4.5-gridY)*.012+.007

@@ -22,7 +22,7 @@ export function installHoshiyomiLandscape(T:Engine,scene:Three.Scene,g:FieldGrid
   const path=y===5&&x>=1&&x<=12||x===4&&y>=2&&y<=5||x===11&&y>=1&&y<=5||
     x===9&&y>=5&&y<=7||x===7&&y>=4&&y<=5
   const blue=y>7.4+.49*Math.sin(x*.53)
-  at(x,y,-.088,1.003,.168,dz+.005,path?0x655c83:blue?0x3e6d80:[0x393c62,0x3d4167,0x424169][(x+2*y)%3])
+  at(x,y,-.088,1.003,.168,dz+.005,path?0x7a759b:blue?0x3e6d80:[0x393c62,0x3d4167,0x424169][(x+2*y)%3])
  }
  for(const [x,y] of trees){
   const h=.60+((x*7+y)%4)*.09
@@ -30,6 +30,30 @@ export function installHoshiyomiLandscape(T:Engine,scene:Three.Scene,g:FieldGrid
   at(x-.09,y,h*.65,.7,h*.95,.62,0x344a67,(x+y)*.67,leaves)
   at(x+.12,y+.08,h*.82,.55,h*.73,.54,0x585382,x*.81,leaves)
  }
+ // Low chamfered stones make the main pedestrian path readable under dusk.
+ for(let x=1;x<=12;x++)for(const side of [-1,1]){
+  at(x,5+side*.42,.008,.82,.013,.043,0x8b85a6)
+  if(x%2===1)at(x+.28,5+side*.42,.045,.13,.093,.105,0xc0b8b4,x*.67,stones)
+ }
+ // Far academy silhouette split from the playable map. Keep the horizon
+ // visible on the central approach and use small static lights only.
+ const ox=2.30,oy=-6.52
+ at(ox,oy,2.25,1.54,3.53,1.56,0x514969)
+ at(ox,oy,4.19,1.63,.32,1.59,0x73759c)
+ at(ox,oy,4.50,.91,.75,.92,0xa5a3b2,.37,stones)
+ at(ox,oy-.078,5.17,.097,.77,.111,0x7e83a8)
+ at(ox,oy-.078,5.55,.21,.22,.214,0xe3d0ad,.12,stones)
+ for(const side of [-1,1]){
+  at(ox+side*.54,oy+.72,2.32,.15,.42,.055,0xc1bca8,0,lights)
+  at(ox+side*1.43,oy+.32,1.12,1.51,1.68,1.34,0x635c7c)
+ }
+ for(let i=0;i<8;i++){
+  const x=-3+i*2.61,y=-3.2-(i*3%4)*.43,h=.69+(i%3)*.28
+  at(x,y,.21+h*.43,2.19,h,1.76,0x565a81,i*.83,stones)
+ }
+ // The paired horizon points echo the carved triangles without flashing.
+ for(const [x,y,h] of [[-5,-13.3,8.2],[-4.2,-13.2,9],[-3.6,-13.1,8.48],[12,-15.1,9.8],[13.4,-15.1,10.4],[14.3,-15.1,9.54]])
+  at(x,y,h,.123,.143,.123,0xc8becf,.44,stones)
  const [rx,ry]=sites.runes
  for(let i=0;i<24;i++){
   const a=i*Math.PI/12,b=(i+1)*Math.PI/12
