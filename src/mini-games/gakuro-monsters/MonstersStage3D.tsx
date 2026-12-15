@@ -740,7 +740,7 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
   const scene=new T.Scene()
   const tower=props.tower?installTower(T,scene,props.tower):undefined
   const camera=new T.OrthographicCamera(-1,1,1,-1,.1,24)
-  camera.position.set(0,1.66,7.8);camera.lookAt(0,0,0)
+  camera.position.set(0,props.mode==='battle'&&props.allyId?2.23:1.66,7.8);camera.lookAt(0,0,0)
   const light=new T.DirectionalLight(0xfff2d9,2.2), rim=new T.DirectionalLight(0xb9ffff,2.65)
   light.position.set(-3,5,4);rim.position.set(2,3,-3)
   scene.add(light,rim,new T.HemisphereLight(0xf5ffff,0xffe5d4,1.94))
@@ -1008,14 +1008,15 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       const arrival=switching&&p<1?(1-Math.max(0,Math.min(1,(p-.225)/.547)))**3:0
       ally.parent.rotation.y=heading-1.82*arrival
       foe.parent.rotation.y=heading+Math.PI
-      const setback=Math.min(.51,Math.max(.35,ratio*.21))
+      const setback=Math.min(1.07,Math.max(.64,ratio*.43))
+      const shoulder=Math.min(.24,ratio*.12)
       if(playerWatch){
-        playerWatch.root.position.set(at.x-dx*setback/length,-.68,at.z-dz*setback/length)
+        playerWatch.root.position.set(at.x-dx*setback/length,-.60,at.z-dz*setback/length-shoulder)
         playerWatch.root.rotation.y=heading
         playerWatch.root.scale.setScalar(Math.min(.94,ratio*.51))
       }
       if(otherWatch){
-        otherWatch.root.position.set(to.x+dx*setback/length,-.65,to.z+dz*setback/length)
+        otherWatch.root.position.set(to.x+dx*setback/length,-.58,to.z+dz*setback/length-shoulder)
         otherWatch.root.rotation.y=heading+Math.PI
         otherWatch.root.scale.setScalar(Math.min(.94,ratio*.51))
       }
@@ -1342,7 +1343,8 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
     renderer.setSize(Math.round(w*density),Math.round(h*density),false)
     ratio=w/h
     tower?.(Math.min(.94,ratio*.251))
-    camera.left=-ratio;camera.right=ratio;camera.updateProjectionMatrix()
+    const side=ratio*(mode==='battle'&&allyId&&ratio<2.4?1.10:1)
+    camera.left=-side;camera.right=side;camera.updateProjectionMatrix()
     wake()
   }
   const observer=new ResizeObserver(resize)

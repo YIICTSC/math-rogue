@@ -1040,3 +1040,40 @@
  .gm-game .gm-battle[data-seamless-battle] .gm-actions{padding-bottom:2px}
  .gm-game .gm-battle[data-seamless-battle] .gm-actions button{min-height:44px}
 }
+
+/* Short landscape, dedicated arena only: fit the full command surface
+   without shrinking touch targets or changing seamless field battles. */
+@media(max-height:320px) and (orientation:landscape){
+ .gm-game .gm-battle:not([data-seamless-battle]){
+  display:grid;grid-template-columns:minmax(0,1.88fr) minmax(0,1fr);
+  grid-template-rows:auto minmax(48px,1fr) auto auto auto;
+  gap:3px;padding:3px;align-items:stretch
+ }
+ .gm-game .gm-battle:not([data-seamless-battle])>.gm-strip{
+  grid-area:1/1/2/3;min-height:46px;padding:1px 4px;line-height:1.1
+ }
+ .gm-game .gm-battle:not([data-seamless-battle])>.gm-view{
+  grid-area:2/1/4/2;width:100%;height:100%;min-height:0
+ }
+ .gm-game .gm-battle:not([data-seamless-battle])>.gm-status{
+  grid-area:2/2/3/3;gap:2px;font-size:11px;line-height:1.18;align-content:center
+ }
+ .gm-game .gm-battle:not([data-seamless-battle])>[data-counter-coach]{
+  grid-area:3/2/4/3;font-size:10px;line-height:1.12;align-self:end
+ }
+ .gm-game .gm-battle:not([data-seamless-battle])>.gm-hand{
+  grid-area:4/1/5/3;padding:1px 0 2px;gap:3px
+ }
+ .gm-game .gm-battle:not([data-seamless-battle])>.gm-hand button{
+  min-height:48px;padding:1px 3px;font-size:11px;line-height:1.12
+ }
+ .gm-game .gm-battle:not([data-seamless-battle])>.gm-hand b{
+  display:inline-block;margin:0 2px 0 0
+ }
+ .gm-game .gm-battle:not([data-seamless-battle])>.gm-actions{
+  grid-area:5/1/6/3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:0
+ }
+ .gm-game .gm-battle:not([data-seamless-battle])>.gm-actions button{
+  min-height:44px;padding:1px 3px;font-size:11px;line-height:1.12;overflow-wrap:anywhere
+ }
+}
