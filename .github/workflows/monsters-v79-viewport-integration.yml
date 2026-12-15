@@ -187,6 +187,7 @@ jobs:
             await launch().scrollIntoViewIfNeeded();await click(launch());
             await btn('はじめから').waitFor();await click(btn('はじめから'));
             await btn('この子と出発').waitFor();await click(btn('この子と出発'));
+            await click(btn('フィールドを立体表示'));
             const map=page.locator('.gm-map[data-open-field]');
             const canvas=map.locator('.gm-forest-window canvas');
             await map.waitFor({timeout:30000});
@@ -215,7 +216,7 @@ jobs:
               await page.reload({waitUntil:'domcontentloaded'});
               await btn('ミニゲーム').waitFor({timeout:80000});
               await click(btn('ミニゲーム'));await launch().scrollIntoViewIfNeeded();await click(launch());
-              await click(btn('つづきから'));await map.waitFor();
+              await click(btn('つづきから'));await click(btn('フィールドを立体表示'));await map.waitFor();
               await page.waitForTimeout(600);
             }
             await reopen();
