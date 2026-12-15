@@ -6,7 +6,7 @@ const {outputFiles}=await build({stdin:{contents:`
  export * from './src/mini-games/gakuro-island/islandVisitCottageProposal';
  export {islandCottageSaveId} from './src/mini-games/gakuro-island/islandVisitCottageStore';
 `,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'esm',write:false});
-const {islandCottageSaveId,createIsland,readIslandSave,writeIslandSave,islandOutdoorContext,createIslandVisitHostPreview,
+const {islandCottageSaveId,newIslandCottageSaveGeneration,createIsland,readIslandSave,writeIslandSave,islandOutdoorContext,createIslandVisitHostPreview,
  captureIslandCottageLayout,reviewIslandCottageMarker,prepareApprovedIslandCottageMarker,
 }=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
 const state=Object.freeze(createIsland({seed:'ribbon-river',name:'Private island',playerName:'Private host',mode:'real'},100));
