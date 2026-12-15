@@ -374,7 +374,7 @@ export default function ForestStage(props:Props){
        if(!!p.battleView!==!!current.battleView){viewFrom=blend;viewStart=performance.now()}
        if(battleChanged){battleStart=performance.now();layoutDirty=true}
        if(!p.battleView){safe=undefined;layoutDirty=true;if(slot){battleLayout.unobserve(slot);slot=null}}
-       const changed=battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||
+       const changed=battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||p.dashReaction!==current.dashReaction||
          p.actors.length!==current.actors.length||p.actors.some((a,i)=>{
            const old=current.actors[i]
            return !old||a.id!==old.id||a.x!==old.x||a.y!==old.y||a.near!==old.near
