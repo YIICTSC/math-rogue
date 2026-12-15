@@ -417,6 +417,10 @@ export default function Meadow(props:Props){
    if(!next||!free(next.x,next.y,s.region,ridge)||go&&dx&&dy&&(!free(next.x,p.y,s.region,ridge)||!free(p.x,next.y,s.region,ridge))){
     setMotion(m=>m.moving?{...m,moving:false}:m);return
    }
+   if(s.region==='forest'&&latest.current.followRidge){
+    const link=ridgeLinkAt(ridge?'ridge':'main',next)
+    if(link){latest.current.followRidge(link.id);reset();return}
+   }
    if(stepMs===73){
     if(reactionTimer!==undefined)clearTimeout(reactionTimer)
     setDashReaction(true)
@@ -424,10 +428,6 @@ export default function Meadow(props:Props){
    }
    last=performance.now();setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:true,stepMs});pos.current=next
    if(latest.current.s.walk!==undefined)follow(p)
-   if(s.region==='forest'&&latest.current.followRidge){
-    const link=ridgeLinkAt(ridge?'ridge':'main',next)
-    if(link&&latest.current.followRidge(link.id)){reset();return}
-   }
    if(!ridge&&camera.current.routes&&latest.current.followRoute){
     const link=openFieldRouteAt(latest.current.s,next.x,next.y)
     if(link&&latest.current.followRoute(link.id)){reset();return}

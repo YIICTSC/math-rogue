@@ -246,7 +246,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    else delete d.forestArea
    Object.assign(d,outbound?link.ridgeArrival:link.mainArrival)
    return true
-  }))return false
+  })){error(t('場所を保存できません。入口の手前にとどまりました。空き容量を確認してください。','Unable to save your location. You stayed at the entrance. Check available storage.'));return false}
   field(outbound?t(link.ja,link.en):t('翠緑の森へ戻った','Back in Jade Forest'))
   return true
  }
@@ -254,7 +254,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   const live=current.current,point=ridgeObservations.find(note=>note.id===id)
   if(!live||live.forestArea!=='ridge'||study||page!=='field'||!point||
     Math.hypot(live.x-point.cell.x,live.y-point.cell.y)>1.5)return false
-  return live.ridgeNotes?.includes(id)||trySave(d=>{d.ridgeNotes=[...(d.ridgeNotes??[]),id];return true})
+  if(live.ridgeNotes?.includes(id))return true
+  if(trySave(d=>{d.ridgeNotes=[...(d.ridgeNotes??[]),id];return true}))return true
+  error(t('観察メモを保存できません。空き容量を確認してください。','Unable to save the observation. Check available storage.'))
+  return false
  }
  function visit(k:Place|undefined,net:boolean,observe=false){
   const s=current.current!
