@@ -4,7 +4,7 @@ import {createServer} from 'vite'
 const server=await createServer({configFile:false,server:{middlewareMode:true,watch:null,hmr:false},appType:'custom',logLevel:'silent',optimizeDeps:{noDiscovery:true}})
 after(()=>server.close())
 const base='/src/mini-games/gakuro-monsters/'
-const {openFieldRoutes,openFieldRouteAt,fieldRouteOpen,followOpenFieldRoute}=await server.ssrLoadModule(base+'openFieldRoutes.ts')
+const {openFieldRoutes,openFieldRouteAt,fieldRouteOpen,followOpenFieldRoute,fieldBoundary,fieldBoundaryBlocks}=await server.ssrLoadModule(base+'openFieldRoutes.ts')
 const bio=await server.ssrLoadModule(base+'biology.ts')
 
 test('physical entrances use the original story gates and require the exact accepted map tile',()=>{
@@ -256,4 +256,30 @@ test('Ryusei travel requires the Hoshiyomi captain and does not skip relic, club
  assert.deepEqual([s.region,s.x,s.y],['stars',13,5])
  assert.equal(openFieldRouteAt(s,s.x,s.y),undefined)
  assert.ok(bio.valid(s))
+})
+
+test('each forward checkpoint announces and blocks its existing regional requirement',()=>{
+ const stages=[
+  ['school','school-to-forest',d=>{for(const id of ['silk','leaf'])bio.observe(d,id,true);d.x=2;d.y=2;bio.reportDew(d,'dew');d.wins.push('member','captain')}],
+  ['forest','forest-to-water',d=>{for(const id of ['silk','leaf'])bio.observe(d,id,true);d.x=2;d.y=2;bio.reportDew(d,'dew');d.wins.push('member','captain');for(const id of ['glint','spore'])bio.observe(d,id,true)}],
+  ['water','water-to-mine',d=>d.wins.push('waterCaptain')],['mine','mine-to-city',d=>d.wins.push('mineCaptain')],
+  ['city','city-to-volcano',d=>d.wins.push('cityCaptain')],['volcano','volcano-to-snow',d=>d.wins.push('volcanoCaptain')],
+  ['snow','snow-to-stars',d=>d.wins.push('snowCaptain')],['stars','stars-to-dragon',d=>d.wins.push('starsCaptain')],
+ ]
+ for(const [region,id,finish] of stages){
+  const s=bio.start('leaf');s.region=region
+  const gate=fieldBoundary(s)
+  assert.equal(gate.route.id,id)
+  assert.equal(gate.locked,true)
+  assert.ok(gate.task.ja&&gate.task.en)
+  assert.equal(fieldBoundaryBlocks(s,14,5),true)
+  for(const [x,y] of [[13,5],[14,4],[14,6],[1,5]])assert.equal(fieldBoundaryBlocks(s,x,y),false)
+  if(region==='school'||region==='forest')s.region='school'
+  finish(s);s.region=region
+  assert.equal(fieldBoundary(s).locked,false)
+  assert.equal(fieldBoundaryBlocks(s,14,5),false)
+ }
+ for(const patch of [{region:'dragon'},{region:'forest',forestArea:'ridge'},{region:'volcano',volcanoArea:'crater'}]){
+  assert.equal(fieldBoundary(Object.assign(bio.start('ember'),patch)),undefined)
+ }
 })
