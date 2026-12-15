@@ -1026,3 +1026,7 @@
 @media (max-height:540px) and (orientation:landscape){
  .gm-field-screen:not([data-scene-battle]) .gm-field .gm-map[data-forest-view='3d']{max-width:139cqh}
 }
+
+@media (max-height:320px) and (orientation:landscape){
+ .gm-field-screen:not([data-scene-battle]):has(.gm-map[data-forest-view='3d']){min-height:0}
+}
