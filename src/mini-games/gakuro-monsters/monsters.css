@@ -1030,3 +1030,13 @@
 @media (max-height:320px) and (orientation:landscape){
  .gm-field-screen:not([data-scene-battle]):has(.gm-map[data-forest-view='3d']){min-height:0}
 }
+
+/* The whole turn toolbar must fit even with a two-line card title. */
+@media (max-height:320px) and (orientation:landscape){
+ .gm-game .gm-battle[data-seamless-battle]{padding-block:4px;gap:3px}
+ .gm-game .gm-battle[data-seamless-battle] .gm-hand{padding-block:2px 3px}
+ .gm-game .gm-battle[data-seamless-battle] .gm-hand button{min-height:66px;padding:2px;font-size:12px;line-height:1.16}
+ .gm-game .gm-battle[data-seamless-battle] .gm-hand b{display:inline-block;margin:0 3px 0 0}
+ .gm-game .gm-battle[data-seamless-battle] .gm-actions{padding-bottom:2px}
+ .gm-game .gm-battle[data-seamless-battle] .gm-actions button{min-height:44px}
+}
