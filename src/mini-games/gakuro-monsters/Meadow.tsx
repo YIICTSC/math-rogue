@@ -283,6 +283,8 @@ const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:bool
  {treesFor(region).map(([x,y])=><use key={x+'-'+y} x={x*50+25} y={y*50+35} href={region==='dragon'?'#gm-spire':region==='stars'?'#gm-twilight':region==='snow'?'#gm-pine':region==='volcano'?'#gm-scorched':region==='city'?'#gm-tower':region==='mine'?'#gm-ore':'#gm-tree'}/>)}
  </svg>
 })
+const fieldAreaKey=(s:Save)=>s.region+':'+(s.forestArea??s.volcanoArea??'main')
+
 export default function Meadow(props:Props){
  const {s,english}=props
  const ridge=s.region==='forest'&&s.forestArea==='ridge'
@@ -324,12 +326,15 @@ export default function Meadow(props:Props){
  const clue=nearbyClue?habitatClue(nearbyClue.id,t):undefined
  useEffect(()=>{if(openClue&&openClue!==nearbyClue?.id)setOpenClue(undefined)},[openClue,nearbyClue?.id])
  const walker=s.walk===undefined?undefined:s.roster[s.walk]
- const [trail,follow]=useState(()=>{
+ const arrival=useRef<string|null>(null)
+ const areaKey=fieldAreaKey(s)
+ function startTrail(){
   // A new area has no previous footprints. Avoid starting the companion
   // directly on an encounter or beyond the edge of the map.
   const around=[[-1,0],[0,1],[1,0],[0,-1]].map(([dx,dy])=>({x:s.x+dx,y:s.y+dy}))
   return around.find(p=>free(p.x,p.y,s.region,ridge,crater)&&!localPoints.some(k=>distance(p,k,props.wildSites)===0))??around.find(p=>free(p.x,p.y,s.region,ridge,crater))??{x:s.x,y:s.y}
- })
+ }
+ const [trail,follow]=useState(startTrail)
  const [motion,setMotion]=useState({dx:0,dy:1,moving:false,stepMs:136}),[knob,setKnob]=useState([0,0])
  const [dashReaction,setDashReaction]=useState(false)
  const path=useRef<{steps:Pos[];goal?:Place;ridgeGoal?:RidgeObservationId;craterGoal?:CraterObservationId}>({steps:[]})
@@ -345,10 +350,19 @@ export default function Meadow(props:Props){
  useEffect(()=>{
   if(currentCraterNote&&Math.hypot(s.x-currentCraterNote.cell.x,s.y-currentCraterNote.cell.y)>1.5)showCraterNote(undefined)
  },[currentCraterNote,s.x,s.y])
+ React.useLayoutEffect(()=>{
+  // Sync the new area's local coordinates before the next input tick; keep
+  // stick/keys and camera bearing live across the handoff.
+  arrival.current=null
+  pos.current={x:s.x,y:s.y}
+  path.current={steps:[]}
+  follow(startTrail());showMini(false);setOpenClue(undefined);showCraterNote(undefined);showRidgeNote(undefined)
+ },[areaKey])
  function interact(net=false,observe=false){
-  if(latest.current.suspended)return
+  if(latest.current.suspended||arrival.current!==null)return
   path.current={steps:[]}
   const live=latest.current.s
+  const crater=live.volcanoArea==='crater',ridge=live.forestArea==='ridge'
   if(crater){
    if(!net){const here=pos.current,site=craterObservations.find(({cell})=>Math.hypot(here.x-cell.x,here.y-cell.y)<=1.5);if(site)inspectCrater(site.id)}
    return
@@ -394,7 +408,7 @@ export default function Meadow(props:Props){
    if(camera.current.active&&['BracketLeft','BracketRight','Backslash'].includes(key)){
     e.preventDefault();if(key==='Backslash')setLook({yaw:0,pitch:0});else adjustLook(key==='BracketLeft'?.17:-.17,0);return
    }
-   if(key==='KeyH'&&!annex&&!e.isComposing){
+   if(key==='KeyH'&&!latest.current.s.forestArea&&!latest.current.s.volcanoArea&&!e.isComposing){
     const site=nearestHabitatClue(latest.current.s)
     if(site){e.preventDefault();if(!e.repeat)setOpenClue(current=>current===site.id?undefined:site.id)}
     return
@@ -418,6 +432,9 @@ export default function Meadow(props:Props){
   let last=0
   function step(immediate=false){
    if(latest.current.suspended){if(keys.current.size||stick.current.some(Boolean)||dash.current||path.current.steps.length)reset();else if(reactionTimer!==undefined)stopReaction();return}
+   if(arrival.current!==null)return
+   const {s,followRidge,followCrater,followRoute}=latest.current
+   const ridge=s.forestArea==='ridge',crater=s.volcanoArea==='crater',annex=ridge||crater
    const held=(...codes:string[])=>Number(codes.some(c=>keys.current.has(c)))
    const sx=stick.current[0]||held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
    const sy=stick.current[1]||held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
@@ -433,13 +450,25 @@ export default function Meadow(props:Props){
    if(!next||!free(next.x,next.y,s.region,ridge,crater)||go&&dx&&dy&&(!free(next.x,p.y,s.region,ridge,crater)||!free(p.x,next.y,s.region,ridge,crater))){
     setMotion(m=>m.moving?{...m,moving:false}:m);return
    }
-   if(s.region==='forest'&&latest.current.followRidge){
-    const link=ridgeLinkAt(ridge?'ridge':'main',next)
-    if(link){latest.current.followRidge(link.id);reset();return}
+   const cross=(accepted:boolean)=>{
+    path.current={steps:[]}
+    last=performance.now()
+    if(!accepted){setMotion(m=>m.moving?{...m,moving:false}:m);return}
+    arrival.current=fieldAreaKey(s)
+    stopReaction()
+    setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:!!go,stepMs})
    }
-   if(s.region==='volcano'&&latest.current.followCrater&&volcanoOpen(latest.current.s)){
+   if(s.region==='forest'&&followRidge){
+    const link=ridgeLinkAt(ridge?'ridge':'main',next)
+    if(link){cross(followRidge(link.id));return}
+   }
+   if(s.region==='volcano'&&followCrater&&volcanoOpen(s)){
     const link=craterLinkAt(crater?'crater':'main',next)
-    if(link){latest.current.followCrater(link.id);reset();return}
+    if(link){cross(followCrater(link.id));return}
+   }
+   if(!annex&&camera.current.routes&&followRoute){
+    const link=openFieldRouteAt(s,next.x,next.y)
+    if(link){cross(followRoute(link.id));return}
    }
    if(stepMs===73){
     if(reactionTimer!==undefined)clearTimeout(reactionTimer)
@@ -448,10 +477,6 @@ export default function Meadow(props:Props){
    }
    last=performance.now();setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:true,stepMs});pos.current=next
    if(latest.current.s.walk!==undefined)follow(p)
-   if(!annex&&camera.current.routes&&latest.current.followRoute){
-    const link=openFieldRouteAt(latest.current.s,next.x,next.y)
-    if(link&&latest.current.followRoute(link.id)){reset();return}
-   }
    latest.current.move(next)
    const craterGoal=path.current.craterGoal
    const craterSite=craterGoal&&craterObservations.find(obs=>obs.id===craterGoal)
@@ -486,7 +511,7 @@ export default function Meadow(props:Props){
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} actors={annex?[]:forestActors(s,props.wildSites)} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
+     <ForestStage areaKey={areaKey} crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} actors={annex?[]:forestActors(s,props.wildSites)} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
