@@ -2,6 +2,8 @@ import {fieldDashReactionMs,fieldReaction} from './fieldBehavior'
 import {fieldBehaviorCopy} from './fieldBehaviorCopy'
 import React, {useEffect, useRef, useState} from 'react'
 import MonsterHero from './MonsterHero'
+import {openFieldRoutes,fieldRouteOpen,openFieldRouteAt} from './openFieldRoutes'
+import './openFieldControls.css'
 import {nearestHabitatClue,habitatClue} from './habitats'
 import HabitatSignal from './HabitatSignal'
 import MonstersStage3D from './MonstersStage3D'
@@ -110,7 +112,7 @@ export function forestActors(s:Save,sites?:MeadowWildSites){
  })
 }
 type BattleView={foeId:string;allyId:string;action?:'idle'|'attack'|'hit'|'win'|'capture'|'guard'|'special'|'swap'|'walk'|'evolve';actionKey?:number|string}
-type Props={wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
+type Props={followRoute?:(id:ReturnType<typeof openFieldRoutes>[number]['id'])=>boolean;wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
 const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:boolean}){
  return <svg className="gm-land" viewBox="0 0 750 500" preserveAspectRatio="none" aria-hidden="true">
  <defs>
@@ -293,6 +295,16 @@ export default function Meadow(props:Props){
   return ()=>window.clearTimeout(timeout)
  },[enabled,ready,onFailure])
  const walk3d=enabled&&ready
+ const immersive=enabled&&(s.region==='school'||s.region==='forest')
+ const openExplore=immersive&&ready&&!props.suspended&&!props.battleView
+ const routeExplore=walk3d&&!props.suspended&&!props.battleView
+ const [look,setLook]=useState({yaw:0,pitch:0}),[miniOpen,showMini]=useState(false)
+ const camera=useRef({active:false,routes:false,look});camera.current={active:openExplore,routes:routeExplore,look}
+ const pickRef=useRef<((clientX:number,clientY:number)=>Pos|null)|null>(null)
+ const drag=useRef<{id:number;x:number;y:number;ax:number;ay:number;moved:boolean}|null>(null)
+ const adjustLook=(x:number,y:number)=>setLook(old=>({yaw:(old.yaw+x)%(2*Math.PI),pitch:Math.max(-.16,Math.min(.4,old.pitch+y))}))
+ const links=routeExplore?openFieldRoutes(s.region).filter(link=>fieldRouteOpen(s,link)):[]
+
  const [openClue,setOpenClue]=useState<Wild|undefined>()
  const nearbyClue=props.suspended?undefined:nearestHabitatClue(s)
  const clue=nearbyClue?habitatClue(nearbyClue.id,t):undefined
@@ -339,6 +351,9 @@ export default function Meadow(props:Props){
    if(latest.current.suspended)return
    if(e.metaKey||e.ctrlKey||e.altKey)return
    const key=e.code
+   if(camera.current.active&&['BracketLeft','BracketRight','Backslash'].includes(key)){
+    e.preventDefault();if(key==='Backslash')setLook({yaw:0,pitch:0});else adjustLook(key==='BracketLeft'?.17:-.17,0);return
+   }
    if(key==='KeyH'&&!e.isComposing){
     const site=nearestHabitatClue(latest.current.s)
     if(site){e.preventDefault();if(!e.repeat)setOpenClue(current=>current===site.id?undefined:site.id)}
@@ -364,8 +379,12 @@ export default function Meadow(props:Props){
   function step(immediate=false){
    if(latest.current.suspended){if(keys.current.size||stick.current.some(Boolean)||dash.current||path.current.steps.length)reset();else if(reactionTimer!==undefined)stopReaction();return}
    const held=(...codes:string[])=>Number(codes.some(c=>keys.current.has(c)))
-   const dx=stick.current[0]||held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
-   const dy=stick.current[1]||held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
+   const sx=stick.current[0]||held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
+   const sy=stick.current[1]||held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
+   const yaw=camera.current.active?camera.current.look.yaw:0
+   const wx=sx*Math.cos(yaw)+sy*Math.sin(yaw), wy=-sx*Math.sin(yaw)+sy*Math.cos(yaw)
+   const bearing=Math.round(Math.atan2(wy,wx)/(Math.PI/4))*(Math.PI/4)
+   const dx=sx||sy?Math.round(Math.cos(bearing)):0, dy=sx||sy?Math.round(Math.sin(bearing)):0
    const go=dx||dy
    if(go)path.current={steps:[]}
    const stepMs=dash.current||held('ShiftLeft','ShiftRight')?73:go?136:83
@@ -381,6 +400,10 @@ export default function Meadow(props:Props){
    }
    last=performance.now();setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:true,stepMs});pos.current=next
    if(latest.current.s.walk!==undefined)follow(p)
+   if(camera.current.routes&&latest.current.followRoute){
+    const link=openFieldRouteAt(latest.current.s,next.x,next.y)
+    if(link&&latest.current.followRoute(link.id)){reset();return}
+   }
    latest.current.move(next)
    const goal=path.current.goal
    if(goal&&distance(next,goal,latest.current.wildSites)<=1.1){path.current={steps:[]};actOnGoal(goal)}
@@ -402,19 +425,40 @@ export default function Meadow(props:Props){
   .sort((a,b)=>distance(s,a,props.wildSites)-distance(s,b,props.wildSites))[0]:undefined
  const reactionCaption=nearestReaction?fieldBehaviorCopy(nearestReaction,dashStep,english):undefined
  return <div className="gm-field">
- <div className="gm-map" data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
+ <div className="gm-map" data-open-field={openExplore||undefined}
+  onPointerDown={e=>{
+   if(!openExplore||e.button!==0||(e.target as Element).closest('button,aside,[data-open-minimap]'))return
+   drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,ax:e.clientX,ay:e.clientY,moved:false}
+   e.currentTarget.setPointerCapture(e.pointerId)
+  }}
+  onPointerMove={e=>{
+   const p=drag.current;if(!openExplore||!p||p.id!==e.pointerId)return
+   if(!p.moved&&Math.hypot(e.clientX-p.ax,e.clientY-p.ay)<6)return
+   adjustLook((e.clientX-p.x)*.009,(p.y-e.clientY)*.003)
+   p.moved=true;p.x=e.clientX;p.y=e.clientY
+  }}
+  onPointerUp={e=>{
+   const p=drag.current;if(!p||p.id!==e.pointerId)return
+   drag.current=null
+   if(!openExplore||p.moved)return
+   const target=pickRef.current?.(e.clientX,e.clientY)
+   if(target)walk(target.x,target.y)
+  }}
+  onLostPointerCapture={()=>{drag.current=null}}
+  data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} onClick={e=>{if(openExplore)return;const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
   <Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>
   {s.diel&&(s.region==='school'||s.region==='forest'||s.region==='water')&&<div className="gm-diel-sky" aria-hidden data-hour={s.diel.time} data-weather={s.diel.sky}/>}
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} actors={forestActors(s,props.wildSites)} trees={treesFor(s.region)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
+     <ForestStage immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} actors={forestActors(s,props.wildSites)} trees={treesFor(s.region)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
   </div>}
   {enabled&&!ready&&<span className="gm-forest-loading" role="status">{t('立体のフィールドを準備中…','Loading 3D field…')}</span>}
-  {regionPoints(s).map(k=>{
+  {!openExplore&&regionPoints(s).map(k=>{
+   if(routeExplore&&links.some(link=>link.exit.x===places[k][0]&&link.exit.y===places[k][1])&&(k==='trail'||k==='groveExit'))return null
    const q=siteFor(k,props.wildSites)
    if(!q)return null
    const {x,y,revealed}=q,[,,ja,en]=places[k]
@@ -433,15 +477,33 @@ export default function Meadow(props:Props){
     k==='member'||k==='waterMember'||k==='mineMember'||k==='cityMember'||k==='volcanoMember'||k==='snowMember'||k==='starsMember'||k==='dragonMember'||k==='rival'||k==='herbs'?<i>{k==='herbs'?'🌿':k!=='rival'?'🧑🏻‍🔬':'🧑🏻‍🎓'}</i>:null}
    <span>{t(ja,en)}{wild(k)?s.alert.includes(k)?' !':s.observed.includes(k)?' ✓':'':''}</span></button>
   })}
+  {openExplore&&<div className="gm-open-camera" onClick={e=>e.stopPropagation()}>
+   <button type="button" title={t('視点を北向きに戻す','Face north')} aria-label={t('視点を北向きに戻す','Face north')} aria-keyshortcuts="Backslash" onClick={()=>setLook({yaw:0,pitch:0})}>↟</button>
+   <button type="button" aria-expanded={miniOpen} aria-label={t('現在地と目印の地図','Map of position and landmarks')} onClick={()=>showMini(v=>!v)}>{t('案内','Map')}</button>
+  </div>}
+  {openExplore&&miniOpen&&<aside className="gm-open-minimap" data-open-minimap="" aria-label={t('北を上にした案内図','North-up minimap')} onClick={e=>e.stopPropagation()}>
+   <svg viewBox="0 0 150 100" role="img" aria-label={t('白い点が現在地、黄色が目標','White dot: you. Yellow: objective.')}>
+    <rect width="150" height="100" rx="7" fill="#294b3d"/><path d="M0 55h150M75 0v100" stroke="#5d8464" strokeWidth="2"/>
+    <text x="5" y="12" fill="#fff8df" fontSize="10">N</text>
+    {regionPoints(s).filter(k=>k!=='trail'&&k!=='groveExit').map(k=>{
+     const q=siteFor(k,props.wildSites);if(!q)return null
+     return <circle key={k} cx={q.x*10+5} cy={q.y*10+5} r={k===props.storyTarget?4:2.7} fill={k===props.storyTarget?'#ffd360':q.revealed?'#abcda5':'#899fa4'}><title>{q.revealed?t(places[k][2],places[k][3]):t('痕跡','Trace')}</title></circle>
+    })}
+    {links.map(link=><circle key={link.id} cx={link.exit.x*10+5} cy={link.exit.y*10+5} r="4" fill="#7ddad5"><title>{t(link.ja,link.en)}</title></circle>)}
+    <circle cx={s.x*10+5} cy={s.y*10+5} r="4.5" fill="#fff" stroke="#213b36" strokeWidth="1.4"/>
+   </svg>
+   {links.map(link=><button key={link.id} type="button" onClick={()=>{showMini(false);walk(link.exit.x,link.exit.y)}}>{t(link.ja,link.en)}</button>)}
+  </aside>}
+  {!immersive&&links.map(link=><button className="gm-open-flat-exit" type="button" style={at(link.exit.x,link.exit.y)} key={link.id} onClick={e=>{e.stopPropagation();walk(link.exit.x,link.exit.y)}}>{t(link.ja,link.en)}</button>)}
   {walker&&<div className="gm-walk gm-wild" style={at(trail.x,trail.y)} data-walker={walker.id}
    data-large={walker.id==='wing'||walker.id==='chime'||walker.id==='wyrm'||walker.id==='weaver'||walker.id==='reedveil'||undefined}
    data-moving={motion.moving||undefined} data-variant={walker.variant} aria-label={t('散歩中の仲間 · ','Walking partner · ')+name(walker.id)} role="img">
    <MonstersStage3D lowPower mode="dex" variant={walker.variant} name={name(walker.id)} monsterId={walker.id}/>
   </div>}
   {clue&&<>
-   <span className="gm-habitat-site" data-habitat-site={clue.kind} style={at(clue.site.x+.33,clue.site.y-.3)} aria-hidden="true">
+   {!openExplore&&<span className="gm-habitat-site" data-habitat-site={clue.kind} style={at(clue.site.x+.33,clue.site.y-.3)} aria-hidden="true">
     <HabitatSignal site={clue} time={s.diel?.time??'day'} observed={s.observed.includes(clue.id)} english={english} compact/>
-   </span>
+   </span>}
    <button type="button" className="gm-habitat-marker" data-habitat={clue.kind}
     title={clue.label} aria-label={t('生態の手がかり：','Habitat clue: ')+clue.label} aria-keyshortcuts="h"
     aria-expanded={openClue===clue.id} onClick={e=>{e.stopPropagation();setOpenClue(current=>current===clue.id?undefined:clue.id)}}>

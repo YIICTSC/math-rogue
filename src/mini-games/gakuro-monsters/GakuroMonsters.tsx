@@ -60,6 +60,7 @@ import Circuit from './Circuit'
 import Mine from './Mine'
 import Meadow,{places,regionPoints,wild,type Place} from './Meadow'
 import {fieldWilds,fieldSpawn,fieldIsVisible,markFieldCapture,nextFieldRespawn} from './fieldSpawns'
+import {followOpenFieldRoute,openFieldRoutes,type OpenFieldRouteId} from './openFieldRoutes'
 import MonsterHero3D from './MonsterHero3D'
 import Stage from './MonstersStage3D'
 import * as bio from './biology'
@@ -218,6 +219,17 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(sensed.length)setFoundSites(previous=>sensed.every(([id,key])=>previous[id]===key)?
    previous:{...previous,...Object.fromEntries(sensed)})
   say('');update(d=>Object.assign(d,p))
+ }
+ function followRoute(id:OpenFieldRouteId){
+  const live=current.current
+  if(!live||!natureView||low||study||page!=='field')return false
+  const route=openFieldRoutes(live.region).find(link=>link.id===id)
+  if(!route||Math.max(Math.abs(route.exit.x-live.x),Math.abs(route.exit.y-live.y))!==1)return false
+  // Meadow has accepted the step. Save one transaction at the destination,
+  // never a transient position on the crossing tile or a second autosave.
+  if(!trySave(d=>{d.x=route.exit.x;d.y=route.exit.y;return followOpenFieldRoute(d,id)}))return false
+  field(t(route.ja,route.en))
+  return true
  }
  function visit(k:Place|undefined,net:boolean,observe=false){
   const s=current.current!
@@ -471,7 +483,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('フィールドを平面表示','Show 2D field'):t('フィールドを立体表示','Show 3D field')} title={t('フィールドの表示を切り替える（V）','Change field view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
  {studyButton}<button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
  </>}
- <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial}:undefined} key={s.region} s={s} storyTarget={storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
+ <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial}:undefined} key={s.region} s={s} storyTarget={storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} followRoute={followRoute} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  {!seamless&&<div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
    skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
    bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+t('目印をタップで移動','Tap to walk'))}</div>}</div>

@@ -1,0 +1,34 @@
+/* Immersive controls stay inside the live arena; no extra HUD row. */
+.gm-game .gm-map[data-open-field]{touch-action:none;cursor:grab}
+.gm-game .gm-map[data-open-field]:active{cursor:grabbing}
+.gm-open-camera{
+ position:absolute;z-index:8;inset:5px 5px auto auto;
+ display:flex;gap:4px;pointer-events:auto
+}
+.gm-game .gm-map .gm-open-camera button,.gm-game .gm-map .gm-open-minimap button,.gm-game .gm-map .gm-open-flat-exit{
+ min-width:44px;min-height:44px;padding:3px 6px;border-radius:11px;
+ background:#183b36eb;color:#fff7da;border:1px solid #e7cf87;box-shadow:none;font-size:12px
+}
+.gm-open-minimap{
+ position:absolute;z-index:8;right:5px;bottom:5px;display:flex;flex-wrap:wrap;gap:3px;
+ width:min(154px,55%);max-height:calc(100% - 56px);overflow:auto;padding:4px;box-sizing:border-box;
+ border:1px solid #a3c3ac;background:#163e35;border-radius:9px;touch-action:pan-y
+}
+.gm-open-minimap svg{width:100%;display:block}
+.gm-game .gm-map .gm-open-minimap button{width:100%;text-align:left}
+.gm-open-flat-exit{position:absolute;z-index:6;transform:translate(-50%,-50%)}
+.gm-map[data-open-field] .gm-habitat-marker{bottom:5px;left:5px;right:auto}
+@media (max-height:320px) and (orientation:landscape){
+ .gm-open-minimap{width:min(124px,50%)}
+}
+
+@media (max-height:540px) and (orientation:landscape){
+ .gm-game .gm-field-screen .gm-field:has(.gm-map[data-open-field]) .gm-map[data-open-field]{
+  grid-area:1/1/2/4;align-self:stretch;justify-self:stretch;
+  width:100%;height:100%;max-width:none;aspect-ratio:auto;transform:none
+ }
+ .gm-field:has(.gm-map[data-open-field]) :is(.gm-stick,.gm-ctrl-actions){position:relative;z-index:7}
+ .gm-field:has(.gm-map[data-open-field]) .gm-open-camera,.gm-field:has(.gm-map[data-open-field]) .gm-open-minimap{
+  right:calc(max(102px,17%) + 6px)
+ }
+}

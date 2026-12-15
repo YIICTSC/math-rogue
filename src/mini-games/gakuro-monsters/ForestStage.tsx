@@ -1,6 +1,7 @@
 import {fieldReaction} from './fieldBehavior'
 import {useEffect,useRef,useState} from 'react'
 import type * as Three from 'three'
+import {installOpenFieldLandscape} from './openFieldLandscape'
 import {installRyuseiLandscape} from './ryuseiLandscape'
 import {installHoshiyomiLandscape} from './hoshiyomiLandscape'
 import {installShiroganeLandscape} from './shiroganeLandscape'
@@ -13,7 +14,9 @@ import type {loadForestSenior} from './forestSenior'
 
 type Actor={id:'glint'|'spore'|'lantern'|'ripple'|'reed'|'chime'|'silk'|'wing'|'ember'|'leaf'|'aqua'|'geode'|'mole'|'spark'|'coil'|'spring'|'cinder'|'fluff'|'floe'|'wisp'|'veil'|'scale'|'fang';x:number;y:number;near:boolean}
 export type ForestBattleView={foeId:string;allyId:string;action?:import('./monsterModels').Motion;actionKey?:number|string}
-type Props={dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+export type OpenFieldLook={yaw:number;pitch:number}
+export type OpenFieldPicker=(clientX:number,clientY:number)=>{x:number;y:number}|null
+type Props={immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -119,6 +122,26 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
                 models:typeof import('./monsterModels'),initial:Props){
   const {sculptMonster:sculpt,isSpecies}=models
   const clearView=initial.dragon?installRyuseiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.dragon):initial.stars?installHoshiyomiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.stars):initial.snow?installShiroganeLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.snow):initial.volcano?installGurenLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.volcano):initial.city?installRaimeiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.city):initial.mine?installIwamineLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.mine):initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
+  // Both cameras share the same renderer and field scene. Battle framing and
+  // the legacy overhead board keep their existing world projection.
+  const hasOpenField=!!initial.immersive&&!(initial.dragon||initial.stars||initial.snow||initial.volcano||initial.city||initial.mine||initial.river)
+  if(hasOpenField)installOpenFieldLandscape(T,scene,initial.campus?'campus':'forest')
+  const follow=new T.PerspectiveCamera(50,1,.07,95)
+  const lookAt=new T.Vector3(),ray=new T.Raycaster(),ndc=new T.Vector2(),intersection=new T.Vector3()
+  const ground=new T.Plane(new T.Vector3(0,1,.012*sin60).normalize(),0)
+  const skyColor=initial.sky==='fog'?0xb4cdd3:initial.sky==='rain'?0x879ea9:initial.time==='night'?0x3c577b:initial.time==='dusk'?0xd6b6bd:initial.time==='dawn'?0xd6d7c1:0xb8d9e5
+  const openFog=new T.Fog(skyColor,initial.sky==='fog'?9:16,initial.sky==='fog'?38:56),openSky=new T.Color(skyColor)
+  let panorama=false
+  const picker:OpenFieldPicker=(cx,cy)=>{
+    if(!panorama)return null
+    const rect=canvas.getBoundingClientRect()
+    if(!rect.width||!rect.height||cx<rect.left||cx>=rect.right||cy<rect.top||cy>=rect.bottom)return null
+    ndc.set(2*(cx-rect.left)/rect.width-1,1-2*(cy-rect.top)/rect.height)
+    ray.setFromCamera(ndc,follow)
+    if(!ray.ray.intersectPlane(ground,intersection))return null
+    const x=Math.round(intersection.x+7),y=Math.round(intersection.z*sin60+4.5)
+    return x>=0&&x<15&&y>=0&&y<10?{x,y}:null
+  }
   const camera=new T.OrthographicCamera(-7.5,7.5,5.75,-5,.2,40)
   camera.position.set(0,20*sin60,10);camera.lookAt(0,0,0)
   const dark=!!initial.stars||initial.time==='night',evening=initial.time==='dusk',morning=initial.time==='dawn'
@@ -220,6 +243,22 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     senior.root.rotation.y=Math.atan2(p.dx,p.dy)
     clearView(x,y,cameraBlend)
     prepare(p.battleView,wake)
+    panorama=hasOpenField&&!!p.immersive&&!p.battleView&&cameraBlend===0
+    scene.fog=panorama?openFog:null
+    scene.background=panorama?openSky:null
+    if(panorama){
+      const yaw=p.look?.yaw??0,pitch=Math.max(-.16,Math.min(.40,p.look?.pitch??0))
+      const cx=senior.root.position.x,cz=senior.root.position.z,cy=senior.root.position.y
+      const sx=Math.sin(yaw),sz=Math.cos(yaw)
+      const distance=3.78
+      follow.position.set(cx+sx*distance,cy+1.68+3*pitch,cz+sz*distance)
+      lookAt.set(cx-sx*2.42,cy+.76-pitch*.32,cz-sz*2.42)
+      follow.lookAt(lookAt)
+      follow.aspect=Math.max(1,canvas.width)/Math.max(1,canvas.height)
+      follow.fov=follow.aspect<1?56:50
+      follow.updateProjectionMatrix()
+      follow.updateMatrixWorld(true)
+    }
     focus.set(xOf(Math.max(2,Math.min(12,x))),hill(y),zOf(Math.max(1,Math.min(8,y))))
     // Models face +Z locally (field convention). The trainer uses the same
     // line as their creature but stays outside the two opposing positions.
@@ -277,7 +316,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       if('displayField' in m)m.displayField(near?.65:1,a.id==='lantern'?.97:.68)
     }
   }
-  return {camera,resize,pose,clearTeam}
+  return {get camera(){return panorama?follow:camera},resize,pose,clearTeam,picker,get immersive(){return panorama}}
 }
 
 // Read only accepted Meadow steps; no private navigation, save or game clock.
@@ -327,6 +366,7 @@ export default function ForestStage(props:Props){
      if(stopped){hero.dispose();return}
      let current=live.current,prev=current,start=-1,step=0,visible=true,first=true
      const stage=forest(T,surface,scene,hero,models,current)
+     if(current.pickRef)current.pickRef.current=stage.picker
      let blend=current.battleView?1:0,viewFrom=blend,viewStart=-1,battleStart=-1
      const reduced=matchMedia('(prefers-reduced-motion: reduce)')
      let safe:readonly [number,number]|undefined,slot:HTMLElement|null=null,layoutDirty=true
@@ -360,6 +400,7 @@ export default function ForestStage(props:Props){
          if(current.battleView)measureSafeArea()
          const age=reduced.matches||battleStart<0?1:Math.max(0,(now-battleStart)/1000)
          stage.pose(current,x,y,(1+step+(t-1)*.5)%1,t<1,Math.sin(Math.PI*t),blend,reduced.matches?0:age,age,wake,safe)
+         surface.dataset.projection=stage.immersive?'perspective':'board'
          renderer.render(scene,stage.camera)
          if(first&&!context!.isContextLost()){
            first=false;clearTimeout(timer);show(true);live.current.onReady()
@@ -374,7 +415,8 @@ export default function ForestStage(props:Props){
        if(!!p.battleView!==!!current.battleView){viewFrom=blend;viewStart=performance.now()}
        if(battleChanged){battleStart=performance.now();layoutDirty=true}
        if(!p.battleView){safe=undefined;layoutDirty=true;if(slot){battleLayout.unobserve(slot);slot=null}}
-       const changed=battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||
+       const lookChanged=p.look?.yaw!==current.look?.yaw||p.look?.pitch!==current.look?.pitch
+       const changed=lookChanged||battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||p.dashReaction!==current.dashReaction||
          p.actors.length!==current.actors.length||p.actors.some((a,i)=>{
            const old=current.actors[i]
            return !old||a.id!==old.id||a.x!==old.x||a.y!==old.y||a.near!==old.near
@@ -388,13 +430,13 @@ export default function ForestStage(props:Props){
      }
      const size=new ResizeObserver(invalidateLayout)
      const viewport=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)wake()}):null
-     detach=()=>{battleLayout.disconnect();stage.clearTeam();size.disconnect();viewport?.disconnect();document.removeEventListener('visibilitychange',wake);reduced.removeEventListener('change',wake)}
+     detach=()=>{if(current.pickRef?.current===stage.picker)current.pickRef.current=null;battleLayout.disconnect();stage.clearTeam();size.disconnect();viewport?.disconnect();document.removeEventListener('visibilitychange',wake);reduced.removeEventListener('change',wake)}
      size.observe(surface);viewport?.observe(surface);document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake)
      wake()
    }
    start(canvas).catch(fail)
    return stop
- },[props.time,props.sky,props.mine?.open,props.city?.open,props.volcano?.open,props.snow?.open,props.stars?.open,props.dragon?.open])
+ },[props.time,props.sky,props.immersive,props.mine?.open,props.city?.open,props.volcano?.open,props.snow?.open,props.stars?.open,props.dragon?.open])
  return <div aria-hidden="true" data-forest-presentation={props.battleView?'battle':'explore'} data-stage={ready?'3d':'loading'} style={{position:'absolute',inset:'-7.5% 0 0',opacity:ready?1:0,pointerEvents:'none'}}>
    <canvas ref={node} style={{display:'block',width:'100%',height:'100%'}}/>
    {props.sky==='fog'&&<div style={{position:'absolute',inset:0,background:'linear-gradient(168deg,#b1f4ff4d,transparent 22%,#b5f9ff27 40%,transparent 54%,#cafcff37 79%,transparent)'}}/>}

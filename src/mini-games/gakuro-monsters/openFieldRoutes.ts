@@ -1,0 +1,34 @@
+import {forestOpen,travel,waterOpen,type Region,type Save} from './biology'
+
+type Cell=Readonly<{x:number;y:number}>
+export type OpenFieldRouteId='school-to-forest'|'forest-to-school'|'forest-to-water'|'water-to-forest'
+export type OpenFieldRoute=Readonly<{
+ id:OpenFieldRouteId;from:Region;to:Region;exit:Cell;arrival:Cell;ja:string;en:string
+}>
+const routes:readonly OpenFieldRoute[]=[
+ {id:'school-to-forest',from:'school',to:'forest',exit:{x:14,y:5},arrival:{x:2,y:5},ja:'森へ続く道',en:'Path to Jade Forest'},
+ {id:'forest-to-school',from:'forest',to:'school',exit:{x:1,y:5},arrival:{x:13,y:5},ja:'学園へ戻る道',en:'Path back to school'},
+ {id:'forest-to-water',from:'forest',to:'water',exit:{x:14,y:5},arrival:{x:2,y:5},ja:'水鏡学園へ続く道',en:'Path to Mikagami'},
+ {id:'water-to-forest',from:'water',to:'forest',exit:{x:1,y:5},arrival:{x:13,y:5},ja:'森へ戻る道',en:'Path back to Jade Forest'},
+]
+export function openFieldRoutes(region:Region):readonly OpenFieldRoute[]{
+ return routes.filter(r=>r.from===region)
+}
+export function fieldRouteOpen(s:Save,link:OpenFieldRoute):boolean{
+ return s.region===link.from&&(link.from==='water'||link.to==='water'?waterOpen(s):forestOpen(s))
+}
+export function openFieldRouteAt(s:Save,x:number,y:number):OpenFieldRoute|undefined{
+ return openFieldRoutes(s.region).find(r=>r.exit.x===x&&r.exit.y===y&&fieldRouteOpen(s,r))
+}
+
+// Call on an accepted step; recheck exact current tile and story state.
+// Arrival never coincides with the reciprocal exit so crossing cannot bounce.
+export function followOpenFieldRoute(s:Save,id:OpenFieldRouteId):boolean{
+ const route=openFieldRouteAt(s,s.x,s.y)
+ if(!route||route.id!==id)return false
+ travel(s,route.to)
+ if(s.region!==route.to)return false
+ s.x=route.arrival.x
+ s.y=route.arrival.y
+ return true
+}
