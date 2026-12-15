@@ -128,6 +128,7 @@ class Sculpt {
 
 export type Motion='idle'|'attack'|'hit'|'win'|'capture'|'evolve'|'guard'|'walk'|'special'|'swap'
 export const forms = {
+  conelet: ['#b9eb49','skycone'], skycone: ['#50edb2','conelet'],
   crab:['#87e5ff','crab'], pincer:['#ff663c','crab'], bulwark:['#69f1ed','crab'],
   gremlin:['#66cc66','gremlin'],
   hornet:['#ffcc00','hornet'], goldfish:['#ff7733','goldfish'],
@@ -275,7 +276,103 @@ function shoreCrab(id:'crab'|'pincer'|'bulwark'){
     source,target:rig,color:forms[id][0]}
 }
 
+// Guren's winged pine seed. Scales share one expandable mantle rather than
+// allocating a joint per scale. Pose time comes exclusively from the stage.
+function mountainPine(id:'conelet'|'skycone'){
+  const mature=id==='skycone',parent=new T.Group()
+  const bark='#783527',honey='#ffbd53',jade='#00775e',leaf='#8ee441'
+  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.59})
+  function joint(base:T.Group,x=0,y=0,z=0){
+    const g=new T.Group()
+    base.add(g);g.position.set(x,y,z)
+    return g
+  }
+  const rig=joint(parent,0,.79),mantle=joint(rig),gaze=joint(rig,0,.1,.421)
+  const crown=joint(rig,0,.444),seeds=joint(rig,0,-.28)
+  const core=new Sculpt(),eyes=new Sculpt(),scales=new Sculpt(),tuft=new Sculpt()
+  core.oval(bark,[0,-.058,0],[.448,.528,.4],'#bc6633')
+  core.oval('#db7845',[0,.112,.1],[.454,.37,.367],honey)
+  for(const s of sides){
+    core.oval('#ffe59a',[s*.127,.084,.336],[.222,.187,.125],milk)
+    core.oval('#ef8055',[s*.254,.024,.443],[.053,.025,.018])
+    eyes.oval(ink,[s*.163,0,.04],[.068,.09,.028])
+    eyes.oval(jade,[s*.163,-.006,.054],[.055,.074,.026],'#62ffe0')
+    eyes.oval('#103448',[s*.163,.012,.071],[.037,.05,.017])
+    eyes.oval('#ffffff',[s*.163-.016,.043,.086],[.021,.022,.009],milk,8)
+    core.blade(bark,[0,.018,.472],[s*.043,-.023,.486],[s*.074,.02,.466],.01,.012)
+    core.oval('#432033',[s*.157,-.511,.054],[.121,.089,.155],'#9e532f')
+    core.blade(jade,[s*.245,.281,.221],[s*.612,.35,.053],[s*.479,.521,-.03],.114,.096,leaf)
+  }
+  core.finish(rig,material)
+  eyes.finish(gaze,material)
+  for(let row=0;row<3;row++){
+    const count=8+row*2,radius=[.274,.387,.41][row]
+    for(let i=0;i<count;i++){
+      const a=(i+(row%2)*.5)*2*Math.PI/count,x=radius*Math.sin(a),z=radius*Math.cos(a),y=-.404+row*.126
+      scales.loft(row===1?'#91411b':'#66233a',[
+        [x*.73,y-.131,z*.73,0,0],[x,y-.037,z,.156,.154],
+        [x*1.11,y+.043,z*1.11,.133,.12],[x*1.23,y+.148,z*1.23,0,0]
+      ],row===1?'#ffe68e':'#ffae47',9,2)
+    }
+  }
+  scales.finish(mantle,material)
+  if(mature){
+    tuft.loft(bark,[[0,-.103,0,.111,.111],[0,.11,0,.085,.085],[0,.236,0,.12,.12]],honey)
+    // Wind-shaped umbrella canopy, with a stepped second tier.
+    for(let i=0;i<9;i++){
+      const a=i*2*Math.PI/9,x=Math.sin(a),z=Math.cos(a)
+      tuft.blade('#00514e',[0,.282,0],[x*.41,.286,z*.41],[x*.811,.038,z*.811],.216,.143,'#58db69')
+      tuft.blade('#028a69',[0,.434,0],[x*.275,.416,z*.275],[x*.544,.237,z*.544],.144,.103,'#c6f549')
+    }
+    const fruit=new Sculpt()
+    for(const s of sides){
+      fruit.oval(bark,[s*.796,0,0],[.062,.089,.057],honey,10)
+      fruit.blade(honey,[s*.796,.064,0],[s*.974,.134,.04],[s*.956,.304,.138],.063,.027,milk)
+      fruit.blade(leaf,[s*.796,.064,0],[s*.737,.151,-.043],[s*.843,.223,-.15],.049,.019,milk)
+    }
+    fruit.finish(seeds,material)
+  }
+  const h=mature?.395:0
+  tuft.blade(jade,[0,h-.061,0],[-.011,h+.201,.048],[.15,h+.341,.02],.087,.074,leaf)
+  tuft.blade('#69bc40',[0,h,0],[-.127,h+.196,0],[-.24,h+.16,-.057],.082,.051,'#fbf669')
+  tuft.finish(crown,material)
+  const wings=sides.map(s=>{
+    const g=joint(rig,s*.383,.021,-.055),wing=new Sculpt()
+    for(let i=0;i<3;i++){
+      const w=(mature?.739:.486)-i*.08,y=(mature?.369:.293)-i*.229
+      wing.blade(jade,[0,0,0],[s*w*.637,y*.19-.078,-.172],[s*w,y,-.209],.122,.094,i===0?'#dfff51':leaf)
+      wing.blade('#dfff8c',[0,0,.078],[s*w*.537,y*.21-.06,-.029],[s*w*.899,y*.8,-.126],.013,.016)
+    }
+    wing.finish(g,material)
+    return g
+  })
+  function pose(t:number,motion:Motion,p:number){
+    const q=Math.sin(Math.PI*p),strike=motion==='attack'||motion==='special'?q:0
+    const hurt=motion==='hit'?q:0,close=motion==='guard'||motion==='capture'?q:0
+    const lift=motion==='win'||motion==='evolve'?q:0
+    const sway=Math.sin(2.4*t),beat=Math.sin((motion==='walk'?9:5)*t)
+    rig.position.y=.79+.048*sway+.104*lift-.051*close+.037*strike
+    rig.rotation.set(.193*strike-.089*hurt,.108*Math.sin(t*1.2),.051*sway-.092*hurt)
+    gaze.scale.y=1-.918*Math.max(hurt,Math.max(0,1-15*Math.abs(t%3.7-1.54)))
+    const spread=1+.038*sway+.127*strike-.18*close
+    mantle.scale.set(spread,1-.114*close,spread)
+    crown.rotation.z=-.053*sway-.084*hurt
+    seeds.rotation.y=t*.91+.68*strike
+    seeds.position.y=-.28+.045*beat+.213*lift
+    wings.forEach((g,i)=>{
+      const side=i?1:-1
+      g.rotation.z=side*(.168*beat+.325*lift-.713*close)
+      g.rotation.y=side*(.09*sway-.566*strike-.94*close)
+    })
+  }
+  pose(0,'idle',0)
+  const size=new T.Box3().setFromObject(parent,true).getSize(new T.Vector3())
+  return {parent,pose,size,spinWidth:mature?2.56:2.10,awaken:(_v:boolean)=>{},
+    mature,coilBody:false,source:joint(crown,0,h+.251,.038),target:gaze,color:forms[id][0]}
+}
+
 export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
+  if(id==='conelet'||id==='skycone')return mountainPine(id)
   if(id==='crab'||id==='pincer'||id==='bulwark')return shoreCrab(id)
   if(id==='sledbug'||id==='fanfoot'||id==='twinfin'||id==='layerbee'||id==='pendhorn'||id==='tiltguard'||
      id==='caddis'||id==='weaver'||id==='rootlet'||id==='reedveil'||
