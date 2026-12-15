@@ -22,6 +22,7 @@ import {switchPreview} from './switchPreview'
 import NextRegion,{nextRegion} from './NextRegion'
 import CounterCoach from './CounterCoach'
 import {iwamineEvidence} from './iwamineEvidence'
+import ChampionNext,{towerLabel} from './ChampionNext'
 import StrategyDesk from './StrategyDesk'
 import {Profile,Reserve} from './ReserveCenter'
 import {editProfile,initialReserve,movePartner,type ProfileChange} from './reserve'
@@ -299,7 +300,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='cup')return box(<>{heading(t('全国生物研究選手権','National championship'))}
   <CupLobby s={s} t={t} low={low} english={english} start={()=>round(bio.startCup(s))}
    edit={()=>{index(s.squad[0]);back('cup');to('deck')}} journal={()=>to('journal')}/></>)
- if(page==='ending')return box(<Awards s={s} t={t} leave={()=>field(t('全国王者 · 冒険は続く！','Champion · the journey continues!'))}/>)
+ if(page==='ending')return box(<Awards s={s} t={t} leave={()=>field(t('全国王者 · 冒険は続く！','Champion · the journey continues!'))}
+  next={<ChampionNext s={s} t={t} onTower={()=>to('tower')} relay={<TowerRelay s={s} t={t}/>}/>}/>)
  const forest=s.region==='forest',water=s.region==='water',mine=s.region==='mine',city=s.region==='city',volcano=s.region==='volcano',snow=s.region==='snow',stars=s.region==='stars',dragon=s.region==='dragon'
  const guide=<SurveyCard s={s} t={t} lab={page==='lab'} submit={()=>update(d=>{bio.reportDew(d,'dew')})}/>
  function goNext(dest:bio.Region){
@@ -394,6 +396,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='journal'||page==='lab')return box(<>{heading(page==='lab'?t('生物室 · 保護センター','Biology lab'):t('研究ノート','Journal'))}
  <p>{goal} · {funds} · {t('正解','Correct')} {s.study} · {t('回復薬','Potions')} {s.potions}</p>
  {cupButton}
+ {bio.towerOpen(s)&&<div className="gm-actions">
+  <button data-journal-tower="" onClick={()=>to('tower')}>{towerLabel(s,t)}</button>
+  <TowerRelay s={s} t={t}/>
+ </div>}
  <button onClick={()=>{back(page);to('diel')}}>{t('生き物の一日','Wildlife clock')}</button>
  {page==='journal'&&<button data-red-pen="" onClick={()=>to('redPen')}>{t('先輩の赤ペン · ２行の研究発表','Senior review · Two-line report')}</button>}
  {page==='journal'&&trailOpen(s)&&<button data-silk-trail="" onClick={()=>to('silkTrail')}>{t('露糸の吊り橋','Dew-silk bridges')}{s.silkTrail?.done?' ✓':s.silkTrail?t(' · 続き',' · Resume'):''}</button>}
@@ -401,8 +407,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  <button onClick={()=>{back(page);to('studio')}}>{t('生物部の撮影室','Biology studio')}</button>
  <button onClick={()=>to('nursery')}>{t('小さな保護区','Sanctuary')}</button>
  {bio.towerOpen(s)&&<button onClick={()=>to('shore')}>{t('潮時計の干潟','Tidal flats')}</button>}
- {bio.towerOpen(s)&&<button onClick={()=>to('tower')}>{t('研究塔・第一棟','First Research Tower')}</button>}
- {bio.towerOpen(s)&&<TowerRelay s={s} t={t}/>}
+
  <button onClick={()=>to('grove')}>{t('消えた森の灯','Lost forest lights')}</button>
  <button onClick={()=>to('rivals')}>{t('共同研究ノート','Research partners')}</button>
  <button onClick={()=>to('classroom')}>{t('夜の黒板','Night classroom')}</button>

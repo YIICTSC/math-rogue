@@ -63,7 +63,7 @@ export function CupResult({s,t,battle:b,go,leave,relay}:Props&{battle:Battle;go:
   <button onClick={leave}>{t('フィールドへ','Back to field')}</button>
  </section>
 }
-export function Awards({s,t,leave}:Props&{leave:()=>void}){
+export function Awards({s,t,leave,next}:Props&{leave:()=>void;next?:React.ReactNode}){
  if(s.cup!==8)return null
  return <section className="gm-review gm-awards">
   <img src={assetUrl('sprites/gakuro-monsters/champion.webp')} alt={t('仲間と優勝を祝う生物部の先輩','The Biology Club Senior celebrates with the team')}/>
@@ -71,6 +71,7 @@ export function Awards({s,t,leave}:Props&{leave:()=>void}){
   <p>{t('「最初の１匹と出会ったときは、ここまで来るなんて思わなかったね。」','“When I met my first partner, I never thought we would get this far.”')}</p>
   <p>{t('手帳の最後に、もう１行。次は、まだ知らない生き物を探しに。','One last note: tomorrow, we set off to discover more.')}</p>
   <small>{t('認定証 8/8 · 図鑑 ','8 certificates · Field guide ')}{s.seen.length}/{bio.ids.length}</small>
+  {next}
   <button className="gm-cta" onClick={leave}>{t('冒険を続ける','Continue exploring')}</button>
  </section>
 }

@@ -73,7 +73,7 @@ export function quest(s:Save,t:Tr){
  }
  if(s.region==='snow'){
   if(!bio.snowNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('fluff')?'floe':'fluff')
-  if(!s.ice)return t('氷の洞窟で橋を架けよう','Freeze an ice bridge')
+  if(!s.ice)return t('氷の洞窟：橋を作って旗へ','Ice cave: make a bridge, reach the flag')
   if(!s.wins.includes('snowMember'))return t('白銀部員と対戦','Meet the member')
   if(!s.wins.includes('snowCaptain'))return t('白銀部長に挑戦','Face the captain')
   return t('地図から星詠みへ','Map → Hoshiyomi')

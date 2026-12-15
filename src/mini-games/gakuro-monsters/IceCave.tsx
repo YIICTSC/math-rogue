@@ -35,7 +35,7 @@ export default function IceCave({s,t,submit}:{s:Save;t:Tr;submit?:(path:Glide[])
  if(!playing)return <section className="gm-survey gm-mine">
   <img src={assetUrl('sprites/gakuro-monsters/ice-cave.webp')} alt={t('雪だまりで止まるユキマリと、小川を凍らせるコオラッコ。','A snowshoe hare stops in snow and an otter freezes a brook.')}/>
   <div><h2>{t('雪山の小さな橋','Bridge of ice')}</h2>
-   <p>{s.ice?t('氷の洞窟を抜けた！ 白銀学園生物部に挑もう。','Through the cave! Meet the Shirogane club.'):
+   <p>{s.ice?t('旗に到着！ 氷の洞窟を抜けたよ。白銀学園生物部に挑もう。','You reached the flag and cleared the ice cave! Meet the Shirogane club.'):
     !available?t('雪山のユキマリと、川辺のコオラッコを観察しよう。','Watch Fluff on the mountain and Floe at the river.'):
     t('「凍らせる」を習得！ 雪だまりで止まり、小川の浅瀬を凍らせて奥の旗へ。仲間やデッキはそのままでOK。','Freeze learned! Stop in snow, freeze the shallows and reach the flag. No team or deck changes needed.')}</p>
    {!s.ice&&<p>{s.observed.includes('fluff')?'✓ ':'○ '}{bio.name('fluff')} · {s.observed.includes('floe')?'✓ ':'○ '}{bio.name('floe')}</p>}
@@ -43,8 +43,8 @@ export default function IceCave({s,t,submit}:{s:Save;t:Tr;submit?:(path:Glide[])
    {submit&&!s.ice&&<button className="gm-cta" disabled={!available} onClick={()=>start(true)}>{t('雪洞に入る','Enter cave')}</button>}
   </div>
  </section>
- const msg=full?t('１手戻るか、やり直そう。','Undo or restart.'):atBank?t('浅瀬に着いた！ 凍らせて渡ろう。','Freeze the shallows now!'):
-  h.frozen?t('氷の橋ができた！ 奥の旗へ。','The bridge is ready. Reach the flag.'):t('浅瀬の左へ滑っていこう。','Slide to the left bank of the shallows.')
+ const msg=full?t('１手戻るか、やり直そう。','Undo or restart.'):atBank?t('「凍らせる」で橋を作ろう。','Press Freeze to make a bridge.'):
+  h.frozen?t('橋ができた！ 右上の旗がゴールだよ。','Bridge ready! Reach the top-right flag.'):t('浅瀬の左へ滑っていこう。','Slide to the left bank of the shallows.')
  const position=(at:number)=>{
   const row=Math.floor(at/7)+1,col=at%7+1
   return t(`${row}行${col}列`,`row ${row}, column ${col}`)
@@ -74,7 +74,7 @@ export default function IceCave({s,t,submit}:{s:Save;t:Tr;submit?:(path:Glide[])
     </button>
    })}</div>
    <button className="gm-cta" data-slide="F" disabled={full||!atBank} onClick={()=>step('F')}>
-    {h.frozen?t('氷の橋 ✓','Ice bridge ✓'):t('浅瀬を凍らせる · F','Freeze · F')}</button>
+    {h.frozen?t('凍らせたよ','Frozen'):t('浅瀬を凍らせる · F','Freeze · F')}</button>
    <div className="gm-actions"><button disabled={!path.length} onClick={()=>setPath(path.slice(0,-1))}>{t('１手戻る','Undo')}</button><button onClick={()=>setPath([])}>{t('やり直す','Reset')}</button></div>
   </div>
  </section>
