@@ -14,11 +14,13 @@ jobs:
     timeout-minutes: 29
     env:
       VITE_ENABLE_DEBUG_FEATURES: 'true'
+      VITE_WEB_PERFORMANCE_MODE: 'true'
+      VITE_WEB_PRELOAD_ENABLED: 'false'
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: cbd098400dc2212e16a6490604c5aa855f603b22
-      - run: test "$(git rev-parse HEAD)" = cbd098400dc2212e16a6490604c5aa855f603b22
+          ref: 7e3f72c96de6b052f4f9314f002750c31209596d
+      - run: test "$(git rev-parse HEAD)" = 7e3f72c96de6b052f4f9314f002750c31209596d && test "$(git rev-parse HEAD^{tree})" = 049366ba9aec2ed4c569d74c152d0366a735e6b4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
