@@ -1454,11 +1454,11 @@ test('In-game weather: 36 skies, proximity, evidence, repetition and optional ne
  }
 })
 
-test('Guide: 64 stable numbers, nine wild routes, secret entries do not leak names or matches',()=>{
+test('Guide: 66 stable numbers, nine wild routes, secret entries do not leak names or matches',()=>{
  const s=game.start('leaf'),before=structuredClone(s)
- assert.equal(game.ids.length,64)
+ assert.equal(game.ids.length,66)
  assert.deepEqual(guide.guideRows(s).map(row=>row.number),game.ids.map((_,i)=>i+1))
- assert.equal(guide.guideRows(s,'','hidden').length,63)
+ assert.equal(guide.guideRows(s,'','hidden').length,65)
  assert.equal(guide.guideRows(s,'＃２')[0].name,game.name('leaf'))
  assert.equal(guide.guideRows(s,'このはね')[0].id,'leaf')
  assert.equal(guide.guideRows(s,game.name('grove')).length,0)
@@ -1474,7 +1474,8 @@ test('Guide: 64 stable numbers, nine wild routes, secret entries do not leak nam
  for(const id of game.ids){
   const info=guide.family(id)
   assert.ok(info.forms.includes(id))
-  if(game.coneForm(id)){assert.equal(info.zone,'volcano');assert.equal(info.wild,undefined)}
+  if(game.batForm(id)){assert.equal(info.zone,'mine');assert.equal(info.wild,undefined)}
+  else if(game.coneForm(id)){assert.equal(info.zone,'volcano');assert.equal(info.wild,undefined)}
   else if(game.haulerForm(id)){assert.equal(info.zone,'snow');assert.equal(info.wild,undefined)}
   else if(game.sensorForm(id)){assert.equal(info.zone,'city');assert.equal(info.wild,undefined)}
   else if(game.riverForm(id)){assert.equal(info.zone,'water');assert.equal(info.wild,undefined)}
@@ -2326,4 +2327,24 @@ test('Guide: Guren flight evidence reveals only the observed base form',()=>{
  s.caught.push('conelet','skycone')
  assert.equal(guide.guideFile(s,'skycone').entry.number,64)
  assert.deepEqual(guide.guideRows(s,'','observed','volcano').map(row=>row.id),['conelet'])
+})
+
+test('Guide: mine echo study hides the evolved form and does not turn it into a field note',()=>{
+ const s=game.start('leaf')
+ assert.deepEqual(game.ids.slice(64,66),['earbat','sonarwing'])
+ assert.deepEqual(guide.guideRows(s,'','all','mine'),[])
+ assert.deepEqual(guide.guideRows(s,'イシミミ'),[])
+ assert.equal(guide.guideFile(s,'earbat'),undefined)
+ s.seen.push('earbat')
+ const file=guide.guideFile(s,'earbat')
+ assert.equal(file.entry.number,65)
+ assert.equal(file.checks.observed,true)
+ assert.equal(file.checks.caught,false)
+ assert.deepEqual(file.forms.map(row=>row.id),['earbat',null])
+ assert.deepEqual(guide.guideRows(s,'ヒビキコウ'),[])
+ assert.equal(guide.guideFile(s,'sonarwing'),undefined)
+ s.seen.push('sonarwing')
+ s.caught.push('earbat','sonarwing')
+ assert.equal(guide.guideFile(s,'sonarwing').entry.number,66)
+ assert.deepEqual(guide.guideRows(s,'','observed','mine').map(row=>row.id),['earbat'])
 })

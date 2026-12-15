@@ -1,3 +1,6 @@
+import BatStudy from './BatStudy'
+import ResearchDesk from './ResearchDesk'
+import TowerRelay from './TowerRelay'
 import ConeStudy from './ConeStudy'
 import ProgressAtlas from './ProgressAtlas'
 import SnowDesk from './SnowDesk'
@@ -338,6 +341,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   }}>{t('ふたつの感覚器 · 任意調査','Two senses · Optional')}{s.senses===15?' ✓':''}</button>}
   <Circuit s={s} t={t} submit={turns=>update(d=>{bio.connectCircuit(d,turns)})}/></>)
  if(page==='cave')return box(<>{heading(t('岩峰工科学園 · 洞窟','Iwamine · Cave'))}
+  {bio.atBatDesk(s)&&<BatStudy s={s} t={t} low={low} english={english} save={trySave} fight={()=>launch('earbat')}/>}
   <Mine s={s} t={t} submit={path=>update(d=>{bio.crossCave(d,path)})}/></>)
  if(page==='river'&&bio.atRiver(s))return box(<>{heading(t('水門 · 川底','Riverbed'),()=>to('gate'))}
   <RiverStudy t={t} s={s} low={low} english={english} saveTrial={trySave} submit={choice=>trySave(d=>bio.noteRiver(d,choice))} fight={id=>launch(id)}/></>)
@@ -382,6 +386,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  <button onClick={()=>to('nursery')}>{t('小さな保護区','Sanctuary')}</button>
  {bio.towerOpen(s)&&<button onClick={()=>to('shore')}>{t('潮時計の干潟','Tidal flats')}</button>}
  {bio.towerOpen(s)&&<button onClick={()=>to('tower')}>{t('研究塔・第一棟','First Research Tower')}</button>}
+ {bio.towerOpen(s)&&<TowerRelay s={s} t={t}/>}
  <button onClick={()=>to('grove')}>{t('消えた森の灯','Lost forest lights')}</button>
  <button onClick={()=>to('rivals')}>{t('共同研究ノート','Research partners')}</button>
  <button onClick={()=>to('classroom')}>{t('夜の黒板','Night classroom')}</button>
@@ -389,6 +394,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  <button onClick={()=>to('motion')}>{t('生物部の動きラボ','Motion lab')}</button>
  <button onClick={()=>to('yard')}>{t('校庭の足あとと羽音','Tracks and wings')}</button>
  <button onClick={()=>to('cellar')}>{t('校舎のねいき','Breathing below')}</button>
+ <ResearchDesk s={s} t={t} onAction={a=>{if(a==='field'){field();return}if((a==='gate'&&!bio.atRiver(s))||(a==='echo'&&!bio.echoOpen(s)))return;if(a==='diel')back(page);to(a)}}/>
  {page==='lab'&&guide}
  <div className="gm-actions"><Affinities t={t}/><button onClick={()=>book('dex',page)}>{t('生物図鑑','Field guide')} {s.seen.length}/{bio.ids.length}</button>
  <button onClick={()=>book('settings',page)}>{t('設定','Settings')}</button><button onClick={()=>{persist(s);say(t('保存を実行しました','Save requested'))}}>{t('セーブ','Save')}</button><button onClick={title}>{t('タイトルへ','Title')}</button></div>

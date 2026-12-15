@@ -63,7 +63,7 @@ function Habitat({s,id,file,t}:{s:Save;id:Id;file:File;t:Tr}){
    <small>{t('この姿の記録','Records for this form')+' '+score.filter(Boolean).length+'/'+score.length}</small>
    <div className="gm-flags">{Object.entries(checks).map(([key,v])=><span key={key}>{(v?'✓ ':'○ ')+flags[key]}</span>)}</div>
    <h2>{zones(t)[zone]}</h2>
-   {bio.coneForm(id)?<p>{t('紅蓮の温度計ルートを終え、「松かさの飛行調査」へ。ぬれた松かさと乾いた松かさを比べ、乾いた条件で出会った基本の姿を網で迎えよう。','Finish the Guren thermometer route and compare wet and dry cones in the flight study. Use the net to befriend the base form in dry conditions.')}</p>:bio.haulerForm(id)?<>
+   {bio.batForm(id)?<p>{t('岩峰の洞窟を抜け、「ひびきの洞窟」で音が戻るまでの時間を比べよう。基本の姿は網で迎えられるよ。','Clear the Iwamine cave and compare sound travel times in Echo Cave. Net the base form there.')}</p>:bio.coneForm(id)?<p>{t('紅蓮の温度計ルートを終え、「松かさの飛行調査」へ。ぬれた松かさと乾いた松かさを比べ、乾いた条件で出会った基本の姿を網で迎えよう。','Finish the Guren thermometer route and compare wet and dry cones in the flight study. Use the net to befriend the base form in dry conditions.')}</p>:bio.haulerForm(id)?<>
     <p>{t('氷の洞窟を抜けて「雪の上の荷運び」へ。調査の前でもセオイムシを捕獲できるよ。','Clear the ice cave to open Snow delivery. You can net the base form before the study.')}</p>
     {s.snowLoad===2&&<p>{t('✓ ゲーム内模型 · ６個を３マス、８個を４マス。どちらも１マス２個。','✓ In-game model: six over three and eight over four both give two per square.')}</p>}
    </>:bio.sensorForm(id)?<>
@@ -73,7 +73,7 @@ function Habitat({s,id,file,t}:{s:Save;id:Id;file:File;t:Tr}){
     <p>{t('水門を開き、「川底の小さな建築家」へ。基本の姿を戦闘で捕獲できるよ。','Open the water gates and visit Little river architects. Net base forms in battle.')}</p>
     {s.river===2&&<p>{t('✓ 共生 · 根のかげに小石がたまり、石の巣は根もとを守っていた。','✓ Symbiosis · Stones collect behind roots. A stone nest shields them.')}</p>}
    </>:wild?<p>{(wild===id?t('野生の目印','Wild mark'):t('進化前の目印','Base form mark'))+' · '+(places[wild][0]+1)+', '+(places[wild][1]+1)+' · '+t('いつでも','Any time')}</p>:<p>{t('手帳 → ','Journal → ')+investigation(id,t)}</p>}
-   {(wild||bio.coneForm(id)||bio.haulerForm(id)||bio.sensorForm(id)||bio.riverForm(id))&&<small>{routeHint(s,zone,t)}</small>}
+   {(wild||bio.batForm(id)||bio.coneForm(id)||bio.haulerForm(id)||bio.sensorForm(id)||bio.riverForm(id))&&<small>{routeHint(s,zone,t)}</small>}
    {wild&&id===wild&&<p>{note||t('目印をタップするか、そばで F キーを押して観察しよう。','Tap the mark or press F nearby to observe.')}</p>}
    {wild&&id!==wild&&<p>{t('仲間にするには進化が必要。条件は「系統」へ。','Evolve a partner to obtain this form. See Lineage.')}</p>}
    <EchoNote id={id} s={s} t={t}/>

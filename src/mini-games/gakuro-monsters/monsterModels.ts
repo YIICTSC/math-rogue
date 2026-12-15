@@ -128,6 +128,7 @@ class Sculpt {
 
 export type Motion='idle'|'attack'|'hit'|'win'|'capture'|'evolve'|'guard'|'walk'|'special'|'swap'
 export const forms = {
+  earbat: ['#5ff8ee','sonarwing'], sonarwing: ['#ffe573','earbat'],
   conelet: ['#b9eb49','skycone'], skycone: ['#50edb2','conelet'],
   crab:['#87e5ff','crab'], pincer:['#ff663c','crab'], bulwark:['#69f1ed','crab'],
   gremlin:['#66cc66','gremlin'],
@@ -371,7 +372,100 @@ function mountainPine(id:'conelet'|'skycone'){
     mature,coilBody:false,source:joint(crown,0,h+.251,.038),target:gaze,color:forms[id][0]}
 }
 
+// Crystalline echo bats of the Mine. A single indexed membrane per side
+// stretches between finger rays; the jewel ears listen on independent pivots.
+function mountainVisitor(id:'earbat'|'sonarwing'){
+  const mature=id==='sonarwing',parent=new T.Group()
+  const navy='#152144',blue='#45559e',cyan='#52ffff',gold='#ffb436'
+  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.65})
+  const jewel=new T.MeshStandardMaterial({vertexColors:true,roughness:.21,
+    transparent:true,opacity:.84,depthWrite:false})
+  function joint(base:T.Group,x=0,y=0,z=0){
+    const g=new T.Group()
+    base.add(g);g.position.set(x,y,z)
+    return g
+  }
+  const rig=joint(parent,0,.819),gaze=joint(rig,0,.014,.396)
+  const fur=new Sculpt(),eyes=new Sculpt()
+  fur.oval(navy,[0,-.144,-.051],[.374,.422,.319],blue)
+  fur.oval('#5177ac',[0,-.317,.132],[.236,.202,.193],'#90f2ff')
+  fur.oval(navy,[0,.059,0],[.474,.393,.407],blue)
+  for(const s of sides){
+    fur.oval('#907dc5',[s*.146,-.094,.333],[.159,.079,.072],'#eadcff')
+    fur.oval('#87577a',[s*.14,-.537,.025],[.081,.081,.092],'#fe9a5e')
+    fur.strata([[s*.092,-.208,.392,0,0],[s*.098,-.112,.413,.038,.029],[s*.101,-.1,.391,0,0]],['#b5ebff',milk],7)
+    for(let j=0;j<2;j++)fur.blade(navy,[s*.265,-.124-j*.081,.146],
+      [s*.428,-.121-j*.091,.198],[s*(.512-.058*j),-.064-j*.124,.17],.074,.047,blue)
+    eyes.oval('#0d0f2a',[s*.191,0,-.027],[.088,.111,.049])
+    eyes.oval('#29648d',[s*.192,-.009,-.011],[.067,.086,.046],cyan)
+    eyes.oval('#121335',[s*.186,.011,.006],[.047,.063,.04])
+    eyes.oval('#ffffff',[s*.185-.019,.047,.038],[.023,.026,.013],milk,9)
+    eyes.oval(cyan,[s*.191+.025,-.042,.029],[.014,.011,.009],cyan,8)
+    fur.blade(mature?gold:'#6cccea',[s*.099,.123,.371],[s*.228,.23,.321],
+      [s*.312,.207,.19],.026,.027,milk)
+    fur.blade(ink,[0,-.113,.422],[s*.026,-.146,.424],[s*.103,-.099,.418],.01,.012)
+  }
+  fur.oval('#f54d26',[0,-.075,.424],[.071,.049,.043],'#ffc431')
+  if(mature)fur.blade(gold,[-.149,.35,.292],[0,.084,.504],[.149,.35,.292],.045,.03,milk)
+  fur.finish(rig,material)
+  eyes.finish(gaze,material)
+  const ears=sides.map(s=>{
+    const ear=joint(rig,s*.222,.271,-.06),crystal=new Sculpt(),rim=new Sculpt()
+    const h=mature?.702:.598
+    crystal.strata([[0,-.076,0,0,0],[s*.109,.121,0,.19,.111],
+      [s*.243,h*.661,0,.155,.079],[s*.292,h,0,0,0]],['#124f97','#00c3cd','#c2ffff'],7)
+    crystal.strata([[s*.073,.018,.079,0,0],[s*.139,.176,.089,.081,.05],
+      [s*.255,h*.81,.042,0,0]],['#633acf',cyan],5)
+    rim.blade(mature?gold:blue,[0,-.048,.013],[s*.405,.128,.014],[s*.292,h,.001],.058,.049,mature?'#ffdf83':cyan)
+    if(mature){
+      crystal.strata([[s*.166,.018,-.057,0,0],[s*.343,.165,-.063,.083,.076],
+        [s*.545,.405,-.074,0,0]],['#a281ff','#ffc3fc'],5)
+      rim.oval(gold,[s*.287,.166,.043],[.051,.069,.042],milk,9)
+    }
+    rim.finish(ear,material)
+    crystal.finish(ear,jewel)
+    return ear
+  })
+  const wings=sides.map(s=>{
+    const g=joint(rig,s*.313,-.154,-.083),wing=new Sculpt()
+    const w=mature?.767:.412,h=mature?.473:.277
+    const bands=mature?['#658eff','#ef82e0','#71f4e4']:['#6638b4','#9f4bdd','#9b69e8']
+    const wrist:V=[s*w*.54,h,-.071]
+    for(let i=0;i<3;i++){
+      const x=w*(.264+.368*i),y=h*(-.57+.374*i)
+      const tip:V=[s*x,y,-.134+.039*i]
+      wing.blade(bands[i],wrist,[s*x*.91,y*.38,-.091],tip,w*.233,.041,mature?'#83d9ff':'#ae99ff')
+      wing.blade(navy,wrist,[s*x*.91,y*.38,-.031],[s*x,y,.002],.019,.022,mature?gold:blue)
+    }
+    wing.blade(blue,[0,0,0],[s*w*.337,h*.97,.033],wrist,.059,.046,mature?gold:'#9475e2')
+    wing.blade(mature?gold:blue,wrist,[s*w,h*.923,.062],[s*w,h*.178,.011],.036,.041,mature?milk:'#a896ff')
+    wing.finish(g,material)
+    return g
+  })
+  function pose(t:number,motion:Motion,p:number){
+    const q=Math.sin(Math.PI*p),call=motion==='attack'||motion==='special'?q:0
+    const hurt=motion==='hit'?q:0,fold=motion==='guard'||motion==='capture'?q:0
+    const lift=motion==='win'||motion==='evolve'?q:0
+    const sway=Math.sin(2.42*t),beat=Math.sin((motion==='walk'?9:6)*t)
+    rig.position.y=.819+.054*sway+.104*lift-.063*fold+.037*call
+    rig.rotation.set(.16*call-.12*hurt,.105*sway,.061*sway-.109*hurt)
+    gaze.scale.y=1-.918*Math.max(hurt,Math.max(0,1-15*Math.abs(t%3.7-1.54)))
+    wings.forEach((g,i)=>{
+      const side=i?1:-1
+      g.rotation.z=side*(.256*beat+.096*lift-.645*fold-.177*call)
+      g.rotation.y=side*(.135*sway-.478*call-1.22*fold)
+      ears[i].rotation.z=side*(.084*side*sway-.271*hurt+.163*call-.179*fold)
+      ears[i].rotation.x=.087*beat+.277*call
+    })
+  }
+  pose(0,'idle',0)
+  const size=new T.Box3().setFromObject(parent,true).getSize(new T.Vector3())
+  return {parent,pose,size,spinWidth:mature?2.42:1.96,awaken:(_v:boolean)=>{},
+    mature,coilBody:false,source:joint(rig,0,-.115,.483),target:gaze,color:forms[id][0]}
+}
+
 export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
+  if(id==='earbat'||id==='sonarwing')return mountainVisitor(id)
   if(id==='conelet'||id==='skycone')return mountainPine(id)
   if(id==='crab'||id==='pincer'||id==='bulwark')return shoreCrab(id)
   if(id==='sledbug'||id==='fanfoot'||id==='twinfin'||id==='layerbee'||id==='pendhorn'||id==='tiltguard'||
