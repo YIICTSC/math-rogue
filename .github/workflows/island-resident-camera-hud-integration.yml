@@ -1,4 +1,4 @@
-name: Island V81 resident camera and compact HUD proof (no deploy)
+name: Island V81 HUD, dialogue, and visitor links release proof (no deploy)
 on:
   push:
     branches: [codex/island-resident-camera-hud-integration]
@@ -11,13 +11,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [logic, field, dialogue]
+        suite: [logic, field, dialogue, snapshot]
     env:
       NODE_OPTIONS: --max-old-space-size=5200
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: f5a0f169171acb36fc797ec7e3ebcdb542bb3b9c
+          ref: 0f94ae277f6f20184b0a61d6b70079c671c5bb6e
           persist-credentials: false
           sparse-checkout: |
             src
@@ -28,9 +28,10 @@ jobs:
             public/models/protagonists
             public/models/sports-wardrobe
             public/fonts
+            public/images
             public/sprites/mini-game-launcher
             public/sprites/mini-game-titles
-      - run: test "$(git rev-parse HEAD)" = f5a0f169171acb36fc797ec7e3ebcdb542bb3b9c && test "$(git rev-parse HEAD^{tree})" = ce0677e58f1897d649680d727e8c83583d2c4899
+      - run: test "$(git rev-parse HEAD)" = 0f94ae277f6f20184b0a61d6b70079c671c5bb6e && test "$(git rev-parse HEAD^{tree})" = 1d301faa9fe27ce31ae40ace663714ebfe6232f5
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
@@ -394,6 +395,19 @@ jobs:
           ISLAND_RESIDENT_A11Y_LANG=ja QA_OUTPUT="$RUNNER_TEMP/island-desktop" node scripts/qa-island-conversation.mjs
           ISLAND_RESIDENT_A11Y_LANG=ja QA_OUTPUT="$RUNNER_TEMP/island-mobile" node scripts/qa-island-conversation-mobile.mjs
           QA_OUTPUT="$RUNNER_TEMP/island-accessibility" node scripts/test-gakuro-island-resident-a11y-browser.mjs
+      - if: matrix.suite == 'snapshot'
+        env:
+          VITE_APP_PLATFORM: web
+          VITE_ENABLE_DEBUG_FEATURES: "true"
+          VITE_WEB_PERFORMANCE_MODE: "true"
+          VITE_WEB_PRELOAD_ENABLED: "false"
+        run: |
+          node scripts/test-gakuro-island-visit-snapshot.mjs
+          node scripts/test-gakuro-island-visit-snapshot-browser.mjs
+          node scripts/test-startup-service-worker.mjs
+          pnpm exec vite build
+          test -s dist/island-visit.html
+          node -e 'const m=require("./dist/.vite/manifest.json");if(!m["island-visit.html"]?.isEntry)process.exit(1)'
       - uses: actions/upload-artifact@v7
         if: always() && matrix.suite != 'logic'
         with:

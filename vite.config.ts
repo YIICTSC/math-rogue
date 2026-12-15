@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { startupProgressPlugin } from './build-tools/startupProgressPlugin'
 
+const buildIslandVisit = !process.env.VITE_APP_PLATFORM || process.env.VITE_APP_PLATFORM === 'web'
 const assetVersion = process.env.VITE_ASSET_VERSION || new Date().toISOString().replace(/\D/g, '').slice(0, 14)
 
 // A shared icon or audio helper must not pull the entire main game into a name-only invite.
@@ -47,7 +49,10 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     manifest: true,
-    rollupOptions: {output: {manualChunks: quizChunks(), onlyExplicitManualChunks: true}},
+    rollupOptions: {
+      input: {index:fileURLToPath(new URL('./index.html',import.meta.url)),...(buildIslandVisit?{islandVisit:fileURLToPath(new URL('./island-visit.html',import.meta.url))}:{})},
+      output: {manualChunks: quizChunks(), onlyExplicitManualChunks: true},
+    },
   },
   base: './', // Ensure relative paths for assets to work on GitHub Pages / Vercel
 })
