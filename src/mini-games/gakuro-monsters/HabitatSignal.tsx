@@ -4,6 +4,7 @@ import './habitatSignal.css'
 
 export type HabitatTime='dawn'|'day'|'dusk'|'night'
 const details:Record<HabitatKind,readonly[string,string,HabitatTime]> = {
+ 'dry-fossil':["水が引いた石の道","Dry stone track",'night'], 'sluice-star':["水車と門の星","Wheel and the gate’s star",'dusk'],
  'petal-rune':["花びらの光と石板","Petal light on stone",'night'], 'wing-rune':["羽と水面の逆さ模様","Inverted wing patterns",'dusk'],
  'dew':['朝露','Dew','dawn'], 'leaf-shade':['葉陰','Leaf shade','day'],
  'shade-glow':['木陰の光','Shade glow','night'], 'leaf-litter':['落ち葉','Leaf litter','dusk'],
@@ -21,6 +22,8 @@ export function habitatAppearance(kind:HabitatKind,time:HabitatTime){
  return {ja,en,peak,highlight:peak===time}
 }
 const shapes:Record<HabitatKind,React.ReactNode>={
+ 'dry-fossil':<><path d="M-20 10L-12 7H-3L4 11M-18 4L-12 1H-4"/><rect x="8" y="-2" width="9" height="9"/><path className="gm-habitat-motion" d="M-11-4Q-15-12-6-13Q0-13 2-8Q3-3-2-2Q-7-1-8-5Q-9-9-5-9Q-2-9-3-6"/></>,
+ 'sluice-star':<><path d="M-20 7L-15 4L-11 8M-19 12L-14 8L-10 12M7 12V-6L17-6V12"/><circle cx="-3" cy="3" r="7"/><path d="M-10 3H4M-3-4V10M-8-2L2 8M2-2L-8 8"/><path className="gm-habitat-motion" d="M12-5L16 0L12 5L8 0Z" fill="#f8dc92"/></>,
  'petal-rune':<><path d="M-18 10L-12 1H12L18 10Z" fill="#52446b"/><path d="M-9-3Q-19-8-11-13Q-4-13-2-5M9-3Q19-8 11-13Q4-13 2-5"/><path className="gm-habitat-motion" d="M-4 8L0 2L4 8Z"/></>,
  'wing-rune':<><path d="M-16 0Q-19-9-9-10L1-3L10-10Q19-8 17 0M-20 2H20"/><rect x="-13" y="6" width="5" height="5"/><path className="gm-habitat-motion" d="M2 6H12L7 12Z"/></>,
  'dew':<><path d="M-18 5Q0 0 18 5M-10 10L0 2L10 10"/><path className="gm-habitat-motion" d="M0-14C-4-9-7-5-5-2A5.5 5.5 0 0 0 5-2C7-5 4-9 0-14Z" fill="#a7efff"/></>,

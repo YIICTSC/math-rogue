@@ -1,6 +1,6 @@
 import {sweepSpots,type Region,type Save,type Wild} from './biology'
 
-export type HabitatKind='dew'|'leaf-shade'|'shade-glow'|'leaf-litter'|'slow-water'|'rapids'|'mineral-seam'|'burrow-tracks'|'lamp-path'|'return-loop'|'cool-pool'|'warm-tracks'|'snow-stop'|'frost-bridge'|"petal-rune"|"wing-rune"
+export type HabitatKind='dew'|'leaf-shade'|'shade-glow'|'leaf-litter'|'slow-water'|'rapids'|'mineral-seam'|'burrow-tracks'|'lamp-path'|'return-loop'|'cool-pool'|'warm-tracks'|'snow-stop'|'frost-bridge'|"petal-rune"|"wing-rune"|"dry-fossil"|"sluice-star"
 export type HabitatSite={readonly id:Wild;readonly region:Region;readonly site:{readonly x:number;readonly y:number};readonly kind:HabitatKind}
 type Tr=(ja:string,en:string)=>string
 const at=(id:Wild,region:Region,[x,y]:readonly[number,number],kind:HabitatKind):HabitatSite=>({id,region,site:{x,y},kind})
@@ -13,6 +13,7 @@ const sites:readonly HabitatSite[]=[
  at('spring','volcano',[4,3],'cool-pool'),at('cinder','volcano',[10,4],'warm-tracks'),
  at('fluff','snow',[3,2],'snow-stop'),at('floe','snow',[8,7],'frost-bridge'),
  at('wisp','stars',[4,2],'petal-rune'),at('veil','stars',[9,7],'wing-rune'),
+ at('scale','dragon',[3,7],'dry-fossil'),at('fang','dragon',[7,1],'sluice-star'),
 ]
 export function habitatSites(region:Region):readonly HabitatSite[]{
  return sites.filter(site=>site.region===region)
@@ -44,6 +45,8 @@ const clues={
  floe:{ja:['川岸の青い石','コオラッコは岸で立ち止まる。青い石の先に、水底が見える浅い場所がある。','岸から見守って、青い石と浅瀬の関係を見つけよう。ゲームの洞窟でだけ、その石が氷の橋を作るよ。'],en:['Blue stone by the bank','Floe stops at the bank. Beyond the blue stone, the riverbed is visible in a shallow spot.','Watch from the bank and look for a link between the blue stone and the shallows. Only in the game’s cave can the stone make an ice bridge.']},
  wisp:{"ja":["花びらの光と石板","花びらの羽から落ちた光が、石板の上に違う形を描いている。","羽にさわらず、花びらと光の形を見比べよう。遺跡では、形が何を表すかが手がかりになる。"],"en":["Petal light on stone","Light from the petal-shaped wings draws different outlines on a stone tablet.","Watch the petals without touching the wings. At the ruins, what each shape stands for is a clue."]},
  veil:{"ja":["羽と水面の逆さ模様","岸の四角い石のそばで、羽の模様が水に映り、三角の先が下を向いて見える。","羽の模様を写して、ホタルメの形と比べよう。同じ三角でも向きがちがうよ。"],"en":["Inverted wing patterns","Near a square bank stone, the wing pattern appears on the water with the triangle pointing down.","Copy the wing pattern and compare it with Wisp’s. Triangles can point in different directions."]},
+ scale:{"ja":["水が引いた石の道","四角いしるしのある道では、水が引いた部分にだけ、渦巻きと岩を引きずった跡が続く。","イワコロネの前をふさがず、石の跡を見比べよう。遺跡で岩を動かすなら、どんな道を選ぶ？"],"en":["Dry stone track","On the square-marked path, a spiral and drag marks only cross the part where water has drained away.","Compare the tracks without blocking Scale. What kind of lane would make it easier to move a rock in the ruins?"]},
+ fang:{"ja":["水車と門の星","水の勢いが変わると星形の水車の回り方も変わる。よく回るとき、ソラキバの額と門が同時に光る。","手をのばさず、星の光を目で追おう。門を動かす力がどこから来るか考えてみよう。"],"en":["Wheel and the gate’s star","The star-shaped wheel changes speed with the current. When it spins well, Fang’s forehead and the gate glow together.","Follow the light with your eyes rather than reaching. What gives the gate the power to move?"]},
 } as const
 export function habitatClue(id:Wild,t:Tr):HabitatSite&{label:string;notice:string;hint:string}|undefined{
  if(!Object.hasOwn(clues,id))return undefined
