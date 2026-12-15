@@ -48,8 +48,8 @@ function TerrainMap({map,lang,draft=false}:{map:VisitViewMap;lang:Lang;draft?:bo
 }
 
 /** View unit can render from synthetic snapshots without creating a session or contacting anything. */
-export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDraft,cottages}:{
- lang:Lang;snapshot:IslandVisitPanelSnapshot;now:number;actions?:Actions;hostDraft?:HostDraft;cottages?:React.ReactNode;
+export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDraft,cottages,cottagePersistence}:{
+ lang:Lang;snapshot:IslandVisitPanelSnapshot;now:number;actions?:Actions;hostDraft?:HostDraft;cottages?:React.ReactNode;cottagePersistence?:React.ReactNode;
 }){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const id=useId(),notice=useRef<HTMLParagraphElement>(null),[confirmed,setConfirmed]=useState(false),[typed,setTyped]=useState('');
@@ -215,6 +215,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
   {actions.cooperate&&(phase==='hosting'||phase==='viewing')&&!cookActive&&!farmActive&&!buildingActive&&!treasureActive&&!pondActive&&
    <IslandVisitCooperativeExercise lang={lang} role={phase==='hosting'?'host':'guest'} exercise={state.cooperative} act={actions.cooperate}/>}
   {!walking&&cottages}
+  {!walking&&cottagePersistence}
   {phase==='paused'&&state.canResume&&<button type="button" onClick={actions.resume}>{L('この画面で再接続','Reconnect in this tab','この がめんで つなぎなおす')}</button>}
   {(phase==='viewing'&&!walking||phase==='waiting'||phase==='paused'||phase==='requesting'||phase==='opening')&&<button type="button" onClick={reset}>
    {phase==='viewing'||phase==='waiting'||phase==='paused'&&state.role==='guest'?L('見学をやめる','Leave visit','けんがくを やめる')
@@ -259,10 +260,9 @@ function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft,publicVis
    cottages={!locallyExpired&&!expired&&adapter.cottages&&(snapshot.phase==='hosting'||snapshot.phase==='viewing')&&snapshot.cottages&&
     (snapshot.phase==='hosting'?hostDraft?.opened?.():snapshot.map)&&
     <IslandVisitCottagesPanel lang={lang} map={(snapshot.phase==='hosting'?hostDraft?.opened?.():snapshot.map)!}
-     state={snapshot.cottages} command={adapter.cottages}/>}/>
-
-  {hostDraft?.persistence&&<IslandVisitCottagePersistence lang={lang} {...hostDraft.persistence} now={now}
-   snapshot={locallyExpired?{phase:'expired'}:snapshot} fresh={adapter.getSnapshot}/>}
+     state={snapshot.cottages} command={adapter.cottages}/>}
+   cottagePersistence={hostDraft?.persistence&&<IslandVisitCottagePersistence lang={lang} {...hostDraft.persistence} now={now}
+   snapshot={locallyExpired?{phase:'expired'}:snapshot} fresh={adapter.getSnapshot}/>}/>
  </dialog>;
 }
 
