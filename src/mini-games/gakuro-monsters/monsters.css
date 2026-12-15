@@ -1107,3 +1107,13 @@
   font-size:11px;line-height:1.13;padding:2px 5px
  }
 }
+
+.gm-swap-detail{display:block}
+.gm-swap-compact{display:none}
+@media(max-height:320px) and (orientation:landscape){
+ .gm-game .gm-battle[data-seamless-battle]>.gm-actions:has(>button:nth-child(8)){
+  grid-template-columns:repeat(5,minmax(0,1fr))
+ }
+ .gm-game .gm-battle[data-seamless-battle]>.gm-actions:has(>button:nth-child(8)) .gm-swap-detail{display:none}
+ .gm-game .gm-battle[data-seamless-battle]>.gm-actions:has(>button:nth-child(8)) .gm-swap-compact{display:block;font-size:10px;line-height:1.05}
+}

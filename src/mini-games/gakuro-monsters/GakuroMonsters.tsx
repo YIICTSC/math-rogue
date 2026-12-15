@@ -665,7 +665,9 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    t('相手は防御・補助','Foe defends or uses support')+(f.forecast?.statusLoss?' · '+t('交代先 HP−','Incoming ally HP−')+f.forecast.statusLoss:'')
   const hint=f.enabled?t('交代するとターン終了','Ends your turn')+' · '+prediction:
    f.reason==='down'?t('戦闘不能','Fainted'):f.reason==='used'?t('今のターンは交代済み','Already switched this turn'):f.reason==='energy'?t('エネルギー不足','Not enough energy'):''
-  return <button key={j} data-switch-preview={j} disabled={!f.enabled} onClick={()=>act((d,r)=>{
+  const compact=f.forecast?.cancelled?t('敵は行動なし','Foe skips'):
+   t('敵の番','Foe turn')+' · '+(f.forecast?.totalLoss?'HP−'+f.forecast.totalLoss+(f.forecast.statusLoss?t(' 状態込',' incl. status'):''):t('防御など','Support'))
+  return <button key={j} data-switch-preview={j} title={hint||undefined} aria-label={t('交代：','Swap: ')+f.name+(hint?' · '+hint:'')} disabled={!f.enabled} onClick={()=>act((d,r)=>{
    const strike=monsterStrike(d,{...r,active:j},'enemy')
    if(!bio.swapAndEndTurn(d,r,j))return
    // The resolver executes synchronously; reject accidental double taps as it animates.
@@ -673,7 +675,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    if(r.actualDeltas?.damaging)creatureAudio.strike(strike)
   })}>
    {t('交代','Swap')} · {f.variant?'✧ ':''}{f.name} ⚡{f.cost}
-   {hint&&<small style={{display:'block'}}>{hint}</small>}
+   {hint&&<small className="gm-swap-detail">{hint}</small>}
+   {f.enabled&&<small className="gm-swap-compact" aria-hidden="true">{compact}</small>}
   </button>
  })}
  <button onClick={()=>b.cellar?to('cellar'):b.shore?to('shore'):b.tower?(update(d=>{bio.pauseTower(d,b)}),to('tower')):b.trial?to('grove'):b.rival?(update(d=>{bio.withdrawRival(d,b)}),to('rivals')):b.lesson?to('classroom'):b.cup?enterCup():field()}>{b.tower?t('階の初めに戻る','Retry floor'):t('退く','Leave')}</button></div></div>)
