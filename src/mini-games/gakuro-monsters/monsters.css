@@ -1129,4 +1129,7 @@
 [data-scene-battle] .gm-field-behavior{display:none}
 @media(orientation:landscape){
  .gm-field-behavior{grid-column:1/-1;grid-row:2}
+ .gm-field-screen:not([data-scene-battle]) .gm-field{grid-template-rows:minmax(0,1fr) auto}
+ .gm-field-screen:not([data-scene-battle]) .gm-field .gm-map{max-width:max(1px,calc(150cqh - 2.6rem))}
+ .gm-field-screen:not([data-scene-battle]) .gm-field .gm-map[data-forest-view='3d']{max-width:max(1px,min(139cqh,calc(150cqh - 2.6rem)))}
 }
