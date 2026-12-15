@@ -192,7 +192,7 @@ jobs:
               console.log('PASS '+prefix+': normal list, no loaded prototype');
               return context.close();
             }
-if(mode!=='crater')throw Error('Unexpected active case');
+            if(mode!=='crater')throw Error('Unexpected active case');
             if(mode==='crater'){
               const tap=n=>click(btn(n)),saved=qualified();Object.assign(saved,{region:'volcano',x:11,y:4});delete saved.volcanoArea;delete saved.craterNotes;assert(game.valid(saved));
               await page.evaluate(([k,s,l])=>{localStorage.setItem(k,JSON.stringify(s));if(l)localStorage.setItem('learning_rogue.gakuro-monsters.options','2d')},[key,saved,lite])
