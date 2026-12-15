@@ -19,7 +19,7 @@ type Actor={id:'glint'|'spore'|'lantern'|'ripple'|'reed'|'chime'|'silk'|'wing'|'
 export type ForestBattleView={foeId:string;allyId:string;action?:import('./monsterModels').Motion;actionKey?:number|string}
 export type OpenFieldLook={yaw:number;pitch:number}
 export type OpenFieldPicker=(clientX:number,clientY:number)=>{x:number;y:number}|null
-type Props={crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+type Props={areaKey:string;crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -355,6 +355,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
 export default function ForestStage(props:Props){
  const node=useRef<HTMLCanvasElement>(null),live=useRef(props),update=useRef<((p:Props)=>void)|null>(null)
  const [ready,show]=useState(false)
+ const layoutKey=(p:Props)=>[p.areaKey,p.time,p.sky,p.craterLinks?.length,p.immersive,p.mine?.open,p.city?.open,p.volcano?.open,p.snow?.open,p.stars?.open,p.dragon?.open].join(':')
  useEffect(()=>{live.current=props;update.current?.(props)})
  useEffect(()=>{
    const canvas=node.current
@@ -378,11 +379,10 @@ export default function ForestStage(props:Props){
      const release=()=>{if(!context.isContextLost())context.getExtension('WEBGL_lose_context')?.loseContext()}
      teardown=release
      const renderer=new T.WebGLRenderer({canvas:surface,context,alpha:true,antialias:true})
-     const scene=new T.Scene()
+     let scene=new T.Scene()
      let detach=()=>{}
-     teardown=()=>{
-       detach()
-       if(hero){scene.remove(hero.root);hero.dispose()}
+     function disposeScene(){
+       if(hero)scene.remove(hero.root)
        const geos=new Set<Three.BufferGeometry>(),mats=new Set<Three.Material>()
        scene.traverse(obj=>{
          if(obj instanceof T.InstancedMesh)obj.dispose()
@@ -392,12 +392,13 @@ export default function ForestStage(props:Props){
          }
        })
        geos.forEach(g=>g.dispose());mats.forEach(m=>{if('map' in m&&m.map instanceof T.Texture)m.map.dispose();m.dispose()})
-       renderer.dispose();release()
      }
+     teardown=()=>{detach();disposeScene();hero?.dispose();renderer.dispose();release()}
      hero=await loadForestSenior()
      if(stopped){hero.dispose();return}
      let current=live.current,prev=current,start=-1,step=0,visible=true,first=true
-     const stage=forest(T,surface,scene,hero,models,current)
+     const senior=hero
+     let stage=forest(T,surface,scene,senior,models,current)
      if(current.pickRef)current.pickRef.current=stage.picker
      let blend=current.battleView?1:0,viewFrom=blend,viewStart=-1,battleStart=-1
      const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -442,6 +443,19 @@ export default function ForestStage(props:Props){
      }
      function wake(){if(!frame&&!stopped)frame=requestAnimationFrame(draw)}
      update.current=p=>{
+       const areaChanged=p.areaKey!==current.areaKey
+       if(layoutKey(p)!==layoutKey(current)){
+         try{
+           // Swap terrain inside the same renderer/canvas; the previous frame
+           // stays visible until the new terrain is ready to render.
+           stage.clearTeam();disposeScene()
+           scene=new T.Scene()
+           stage=forest(T,surface,scene,senior,models,p)
+           if(p.pickRef)p.pickRef.current=stage.picker
+         }catch{fail();return}
+         layoutDirty=true
+         wake()
+       }
        const moved=p.x!==current.x||p.y!==current.y
        const battleChanged=p.battleView?.actionKey!==current.battleView?.actionKey||p.battleView?.action!==current.battleView?.action||p.battleView?.allyId!==current.battleView?.allyId||p.battleView?.foeId!==current.battleView?.foeId
        if(!!p.battleView!==!!current.battleView){viewFrom=blend;viewStart=performance.now()}
@@ -453,7 +467,15 @@ export default function ForestStage(props:Props){
            const old=current.actors[i]
            return !old||a.id!==old.id||a.x!==old.x||a.y!==old.y||a.near!==old.near
          })
-       if(moved){
+       if(areaChanged){
+         // Neighboring main fields share east/west road at y=5. Finish the
+         // stride from the incoming side, never tween across two local grids.
+         const adjacent=!reduced.matches&&p.areaKey.endsWith(':main')&&
+           current.areaKey.endsWith(':main')&&p.y===5&&(p.x===2||p.x===13)
+         prev=adjacent?{...p,x:p.x+(p.x===2?-.65:.65)}:p
+         start=adjacent?performance.now():-1;viewStart=-1
+         blend=p.battleView?1:0;viewFrom=blend
+       }else if(moved){
          prev=current;step=(step+.5)%1
          start=p.moving&&Math.max(Math.abs(current.x-p.x),Math.abs(current.y-p.y))===1?performance.now():-1
        }
@@ -468,7 +490,7 @@ export default function ForestStage(props:Props){
    }
    start(canvas).catch(fail)
    return stop
- },[props.time,props.sky,props.crater,props.craterLinks?.length,props.ridge,props.immersive,props.mine?.open,props.city?.open,props.volcano?.open,props.snow?.open,props.stars?.open,props.dragon?.open])
+ },[])
  return <div aria-hidden="true" data-forest-presentation={props.battleView?'battle':'explore'} data-stage={ready?'3d':'loading'} style={{position:'absolute',inset:'-7.5% 0 0',opacity:ready?1:0,pointerEvents:'none'}}>
    <canvas ref={node} style={{display:'block',width:'100%',height:'100%'}}/>
    {props.sky==='fog'&&<div style={{position:'absolute',inset:0,background:'linear-gradient(168deg,#b1f4ff4d,transparent 22%,#b5f9ff27 40%,transparent 54%,#cafcff37 79%,transparent)'}}/>}
