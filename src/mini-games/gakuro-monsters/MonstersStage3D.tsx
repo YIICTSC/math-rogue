@@ -1001,8 +1001,25 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       }
     }
     place(foe,foeShadow,false)
-    if(playerWatch){playerWatch.root.position.set(-ratio*.78,-.68,-.88);playerWatch.root.scale.setScalar(Math.min(.94,ratio*.51))}
-    if(otherWatch){otherWatch.root.position.set(ratio*.78,-.65,-1);otherWatch.root.scale.setScalar(Math.min(.94,ratio*.51))}
+    if(mode==='battle'&&ally){
+      const at=ally.parent.position, to=foe.parent.position
+      const dx=to.x-at.x,dz=to.z-at.z,length=Math.max(.01,Math.hypot(dx,dz))
+      const heading=Math.atan2(dx,dz)
+      const arrival=switching&&p<1?(1-Math.max(0,Math.min(1,(p-.225)/.547)))**3:0
+      ally.parent.rotation.y=heading-1.82*arrival
+      foe.parent.rotation.y=heading+Math.PI
+      const setback=Math.min(.51,Math.max(.35,ratio*.21))
+      if(playerWatch){
+        playerWatch.root.position.set(at.x-dx*setback/length,-.68,at.z-dz*setback/length)
+        playerWatch.root.rotation.y=heading
+        playerWatch.root.scale.setScalar(Math.min(.94,ratio*.51))
+      }
+      if(otherWatch){
+        otherWatch.root.position.set(to.x+dx*setback/length,-.65,to.z+dz*setback/length)
+        otherWatch.root.rotation.y=heading+Math.PI
+        otherWatch.root.scale.setScalar(Math.min(.94,ratio*.51))
+      }
+    }
     ripples.forEach((ring,i)=>{
       const who=i<2?foe:ally!
       const rippleId=i<2?monsterId:allyId
