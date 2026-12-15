@@ -87,6 +87,8 @@ function Info({id,t,dex}:{id:Id;t:Tr;dex?:Save}){
  {id==='oak'&&<p>{t('学ロモンスターズの伝説。学習ローグ本編の「カシの種」と「大樹のカシ」をヒントにした技を使うよ。','This legend is unique to Gakuro Monsters. Its skills draw on Oak Seed and Great Oak from Learning Rogue.')}</p>}
  {bio.isChalk(id)&&<p>{dex&&!dex.seen.includes('golem')?t('小学生編で出会える仲間だよ。','From the elementary campaign.'):t('小学生編の２体。精がゴーレムに進化するのは、学ロモンスターズだけだよ。','Two elementary campaign foes. Only here does the spirit evolve into the golem.')}</p>}</div>
 }
+const fieldSupports3D=(region:Save['region']|undefined)=>region==='forest'||region==='water'
+
 export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const english=languageMode==='ENGLISH'
  const t:Tr=(ja,en)=>english?en:ja
@@ -148,7 +150,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(!trySave(d=>movePartner(d,idx,destination)))error(t('編成を保存できません。変更前の編成を残しました。','Unable to save. The previous team was kept.'))
  }
  function field(message=''){
-  if(current.current?.region!=='forest'||low||page==='title')showForest(false)
+  if(!fieldSupports3D(current.current?.region)||low||page==='title')showForest(false)
   say(message);to('field')
  }
  function start(id:Id){
@@ -172,7 +174,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   return true
  }
  function launch(id:Id,school?:School){
-  fieldBattle.current=page==='field'&&natureView&&!low&&current.current?.region==='forest'
+  fieldBattle.current=page==='field'&&natureView&&!low&&fieldSupports3D(current.current?.region)
   update(s=>bio.record(s,id));setBattle(bio.encounter(current.current!,id,school));creatureAudio.cry(id);to('battle')
  }
  function visit(k:Place|undefined,net:boolean,observe=false){
@@ -201,7 +203,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(wild(k)){
    if(observe){update(d=>bio.record(d,k));watch(k);creatureAudio.cry(k);to('observe');return}
    if(!net){launch(k);return}
-   fieldBattle.current=page==='field'&&natureView&&!low&&s.region==='forest'
+   fieldBattle.current=page==='field'&&natureView&&!low&&fieldSupports3D(s.region)
    const b=bio.encounter(s,k)
    const chance=bio.fieldRate(s,k)
    if(Math.random()*100<chance){b.outcome='caught';finish(b)}
@@ -401,14 +403,14 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   accept={result=>finish(result,true)} reveal={revealNet} result={()=>to('result')}/>)
  if(page==='observe')return frame(<Observer s={s} onAim={bio.netTarget(wildId)?()=>to('net'):undefined} t={t} id={wildId} low={low} onClose={()=>field()} onAction={net=>visit(wildId,net)} onWatch={ok=>update(d=>bio.observe(d,wildId,ok))}/>)
  const studyButton=<button onClick={()=>setStudy(true)}>{t('学習','Study')}</button>
- const allow3d=forest&&!low
+ const allow3d=fieldSupports3D(s.region)&&!low
  const swapForest=()=>{if(allow3d){showForest(v=>!v);say('')}}
  const fallback=()=>{showForest(false);say(t('立体表示を使えないため、同じ場所で平面表示に戻ったよ。','3D unavailable. Continuing in 2D at the same spot.'))}
  const seamless=!!(fieldBattle.current&&allow3d&&natureView&&battle&&(page==='battle'||page==='result'))
  if(page==='field'||seamless)fieldScene=<div data-gm-live-field="" className="gm-field-screen" data-scene-battle={seamless||undefined} hidden={study} inert={seamless||study}>
  {!seamless&&<>
  <div className="gm-strip gm-story-strip"><strong data-story-field=""><small>{t('次にやること','Next objective')}</small>{goal}</strong>
- {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('森を平面表示','Show 2D forest'):t('森を立体表示','Show 3D forest')} title={t('森の表示を切り替える（V）','Change forest view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
+ {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('フィールドを平面表示','Show 2D field'):t('フィールドを立体表示','Show 3D field')} title={t('フィールドの表示を切り替える（V）','Change field view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
  {studyButton}<button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
  </>}
  <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial}:undefined} key={s.region} s={s} storyTarget={storyPlace} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={p=>{say('');update(d=>Object.assign(d,p))}} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
@@ -424,7 +426,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {bio.towerOpen(s)&&<ResearchExpedition s={s} t={t} onTravel={goExpedition}/>}
  <div className="gm-grid">{regionPoints(s).map(k=><div className="gm-tile" key={k} data-story-tile={storyPlace===k?true:undefined}>{places[k][english?3:2]} · {places[k][0]+1}, {places[k][1]+1}</div>)}</div>
  {!storyTravel&&travel}
- {allow3d&&<p>{t('森では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','In the forest use V or the 3D / 2D button to switch views.')}</p>}
+ {allow3d&&<p>{t('森と水鏡では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','In the forest and Mikagami use V or the 3D / 2D button to switch views.')}</p>}
  {forest&&<p>{s.observed.includes('glint')?'✓':'○'} {bio.name('glint')} · {s.observed.includes('spore')?'✓':'○'} {bio.name('spore')}</p>}
  {!forest&&!water&&!mine&&!city&&!volcano&&!snow&&!stars&&!dragon&&<p>{s.dew?'✓':'○'} {t('露糸網','Dew net')} · {s.wins.includes('captain')?'✓':'○'} {t('若葉の研究認定証','Wakaba certificate')}</p>}
  <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('フィールドでは目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査・対戦、F で観察、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','In the field, tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect or battle. F: observe. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)

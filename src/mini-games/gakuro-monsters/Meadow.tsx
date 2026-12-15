@@ -84,10 +84,11 @@ class ViewBoundary extends React.Component<{fail:()=>void;children:React.ReactNo
  componentDidCatch(){this.props.fail()}
  render(){return this.state.failed?null:this.props.children}
 }
+const riverSites={gate:[places.gate[0],places.gate[1]],school:[places.waterCaptain[0],places.waterCaptain[1]],slow:[places.ripple[0],places.ripple[1]],rapid:[places.reed[0],places.reed[1]],exit:[places.groveExit[0],places.groveExit[1]]} as const
 export function forestActors(s:Save){
- if(s.region!=='forest')return []
+ if(s.region!=='forest'&&s.region!=='water')return []
  return regionPoints(s).flatMap(k=>{
-  if(k!=='spore'&&k!=='glint'&&k!=='lantern')return []
+  if(k!=='spore'&&k!=='glint'&&k!=='lantern'&&k!=='ripple'&&k!=='reed'&&k!=='chime')return []
   return [{id:k,x:places[k][0],y:places[k][1],near:distance(s,k)<=2.5}]
  })
 }
@@ -260,7 +261,7 @@ export default function Meadow(props:Props){
  const {s,english}=props,t=(ja:string,en:string)=>english?en:ja
  const latest=useRef(props);latest.current=props
  const pos=useRef<Pos>({x:s.x,y:s.y}),stick=useRef([0,0]),dash=useRef(false),keys=useRef(new Set<string>())
- const enabled=!!props.forestView&&s.region==='forest'
+ const enabled=!!props.forestView&&(s.region==='forest'||s.region==='water')
  const [ready,setReady]=useState(false)
  const onReady=React.useCallback(()=>setReady(true),[])
  const onFailure=React.useCallback(()=>{
@@ -358,18 +359,18 @@ export default function Meadow(props:Props){
   stick.current=[Math.round(dx/length),Math.round(dy/length)];setKnob([dx/length*24,dy/length*24])
  }
  return <div className="gm-field">
- <div className="gm-map" data-forest-view={s.region==='forest'?(walk3d?'3d':enabled?'loading':'2d'):undefined} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
+ <div className="gm-map" data-forest-view={s.region==='forest'||s.region==='water'?(walk3d?'3d':enabled?'loading':'2d'):undefined} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
   <Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>
   {s.diel&&(s.region==='school'||s.region==='forest'||s.region==='water')&&<div className="gm-diel-sky" aria-hidden data-hour={s.diel.time} data-weather={s.diel.sky}/>}
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage battleView={props.battleView} x={s.x} y={s.y} {...motion} actors={forestActors(s)} trees={forestTrees}
+     <ForestStage battleView={props.battleView} x={s.x} y={s.y} {...motion} actors={forestActors(s)} trees={treesFor(s.region)} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
   </div>}
-  {enabled&&!ready&&<span className="gm-forest-loading" role="status">{t('立体の森を準備中…','Loading 3D forest…')}</span>}
+  {enabled&&!ready&&<span className="gm-forest-loading" role="status">{t('立体のフィールドを準備中…','Loading 3D field…')}</span>}
   {regionPoints(s).map(k=>{
    const [x,y,ja,en]=places[k]
    const lift=s.region==='forest'&&Math.abs(s.x-x)<=2&&s.y>=y&&s.y-y<=2||undefined
