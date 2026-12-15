@@ -12,7 +12,11 @@ walk(source);
 const nav=nodes.find(n=>n.openingElement.tagName.getText(source)==='nav'&&(attributes(n.openingElement,'aria-label')?.getText(source)||'').includes('Island notebook'));
 const header=nodes.find(n=>n.openingElement.tagName.getText(source)==='header'&&attributes(n.openingElement,'data-facility-header'));
 assert(nav&&header);
-const eyebrow=header.children.find(n=>ts.isJsxElement(n)&&attributes(n.openingElement,'className')?.initializer.text==='island-eyebrow');
+const belongsToHeader=node=>{for(let at=node.parent;at;at=at.parent){if(at===header)return true;}return false;};
+const eyebrow=nodes.find(n=>belongsToHeader(n)&&attributes(n.openingElement,'className')?.initializer.text==='island-eyebrow');
+assert(eyebrow,'ordinary facility pages retain their localized eyebrow');
+assert(ts.isBinaryExpression(eyebrow.parent)&&eyebrow.parent.left.getText(source)==='!residentModal',
+ 'resident close-up intentionally omits the generic facility eyebrow');
 const close=header.children.find(n=>ts.isJsxElement(n)&&(attributes(n.openingElement,'aria-label')?.getText(source)||'').includes('Leave museum'));
 const attrExpression=(n,name)=>attributes(n.openingElement,name)?.initializer.expression;
 const eyebrowExpression=eyebrow.children.find(ts.isJsxExpression)?.expression;

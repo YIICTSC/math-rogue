@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 5fa9e2c40b65175c664f582756513735847b7902
+          ref: 541ccc897870eb720ce69c67b6e6ee6d0a46faa4
           persist-credentials: false
           sparse-checkout: |
             src
@@ -30,7 +30,7 @@ jobs:
             public/fonts
             public/sprites/mini-game-launcher
             public/sprites/mini-game-titles
-      - run: test "$(git rev-parse HEAD)" = 5fa9e2c40b65175c664f582756513735847b7902 && test "$(git rev-parse HEAD^{tree})" = 3008b54f0a1393e4892981783db57870ace75999
+      - run: test "$(git rev-parse HEAD)" = 541ccc897870eb720ce69c67b6e6ee6d0a46faa4 && test "$(git rev-parse HEAD^{tree})" = 1016ed0851bc4eefd75d6e44ac5f03548793c279
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
