@@ -88,7 +88,7 @@ export function installRaimeiLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,to
    if(to>from)mesh.instanceMatrix.needsUpdate=true
   }
   for(const t of landmarks){
-   const inSight=Math.abs(t.x-cx)<1.68&&t.y>=cy-.36&&t.y<=cy+4.2
+   const inSight=Math.abs(t.x-cx)<2.06&&t.y>=cy-.36&&t.y<=cy+4.2
    const factor=inSight?1-.86*blend:1
    if(t.factor===factor)continue
    t.factor=factor
