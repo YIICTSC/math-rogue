@@ -134,8 +134,8 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
   const clearView=ridge?ridge.clearView:initial.dragon?installRyuseiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.dragon):initial.stars?installHoshiyomiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.stars):initial.snow?installShiroganeLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.snow):initial.volcano?installGurenLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.volcano):initial.city?installRaimeiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.city):initial.mine?installIwamineLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.mine):initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
   // Both cameras share the same renderer and field scene. Battle framing and
   // the legacy overhead board keep their existing world projection.
-  const hasOpenField=!!initial.immersive&&!(initial.dragon||initial.stars||initial.snow||initial.volcano||initial.city)
-  if(hasOpenField)installOpenFieldLandscape(T,scene,initial.mine?'mine':initial.river?'water':initial.campus?'campus':'forest')
+  const hasOpenField=!!initial.immersive&&!(initial.dragon||initial.stars||initial.snow||initial.volcano)
+  if(hasOpenField)installOpenFieldLandscape(T,scene,initial.city?'city':initial.mine?'mine':initial.river?'water':initial.campus?'campus':'forest')
   const follow=new T.PerspectiveCamera(50,1,.07,95)
   const lookAt=new T.Vector3(),ray=new T.Raycaster(),ndc=new T.Vector2(),intersection=new T.Vector3()
   const ground=new T.Plane(new T.Vector3(0,1,.012*sin60).normalize(),0)
