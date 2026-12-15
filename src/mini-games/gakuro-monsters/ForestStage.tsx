@@ -193,10 +193,13 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     const halfWidth=halfHeight*aspect
     camera.left=-7.5+(7.5-halfWidth)*cameraBlend
     camera.right=7.5+(halfWidth-7.5)*cameraBlend
-    camera.top=5.75+(halfHeight-5.75)*cameraBlend
-    camera.bottom=-5+(-halfHeight+5)*cameraBlend
-    camera.updateProjectionMatrix()
-    camera.zoom=1+cameraBlend*.95
+    // On a short landscape display, frame the full party between HP and cards.
+    // A vertical lens shift and a wider shot keep the same view ratio and terrain.
+    const shortLandscape=aspect>1.2?Math.max(0,Math.min(1,(420-canvas.clientHeight)/150)):0
+    const verticalShift=-.12*shortLandscape*cameraBlend
+    camera.top=5.75+(halfHeight-5.75)*cameraBlend+verticalShift
+    camera.bottom=-5+(-halfHeight+5)*cameraBlend+verticalShift
+    camera.zoom=1+cameraBlend*(.95-.87*shortLandscape)
     camera.updateProjectionMatrix()
     const battleProgress=Math.min(1,battleAge/.69)
     for(const {m,root} of combatants){
