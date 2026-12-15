@@ -1,12 +1,13 @@
 import {fieldDashReactionMs,fieldReaction} from './fieldBehavior'
 import {fieldBehaviorCopy} from './fieldBehaviorCopy'
+import {advanceFieldMotion,fieldMotionPose,type ManualFieldMotion} from './continuousFieldMovement'
 import React, {useEffect, useRef, useState} from 'react'
 import MonsterHero from './MonsterHero'
 import ForestRidgeSketch from './ForestRidgeSketch'
 import CraterSketch from './CraterSketch'
 import {craterLinks,craterLinkAt,craterObservations,craterWalkable,craterMask,type CraterEntranceId,type CraterObservationId} from './craterAnnex'
 import {ridgeWalkable,ridgeTrees,ridgeObservations,ridgeLinks,ridgeLinkAt,type AnnexEntranceId} from './forestAnnex'
-import {openFieldRoutes,fieldRouteOpen,openFieldRouteAt} from './openFieldRoutes'
+import {openFieldRoutes,fieldRouteOpen,openFieldRouteAt,fieldBoundaryBlocks} from './openFieldRoutes'
 import './openFieldControls.css'
 import {nearestHabitatClue,habitatClue} from './habitats'
 import HabitatSignal from './HabitatSignal'
@@ -81,13 +82,13 @@ function nearby(p:Pos,net:boolean,s:Save,sites?:MeadowWildSites){
  // Research-only appearances never displace the original encounters.
  return regionPoints(s).filter(k=>!dielTarget(k)&&(!net||wild(k))&&distance(p,k,sites)<=1.5).sort((a,b)=>distance(p,a,sites)-distance(p,b,sites))[0]
 }
-function route(from:Pos,to:Pos,region:Region,ridge=false,crater=false){
+function route(from:Pos,to:Pos,region:Region,ridge=false,crater=false,blocked?:(x:number,y:number)=>boolean){
  const queue=[{x:from.x,y:from.y,path:[] as Pos[]}],seen=new Set([from.x+15*from.y])
  for(const p of queue){
   if(p.x===to.x&&p.y===to.y)return p.path
   for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){
    const x=p.x+dx,y=p.y+dy,key=x+y*15
-   if(free(x,y,region,ridge,crater)&&!seen.has(key)){seen.add(key);queue.push({x,y,path:[...p.path,{x,y}]})}
+   if(free(x,y,region,ridge,crater)&&!blocked?.(x,y)&&!seen.has(key)){seen.add(key);queue.push({x,y,path:[...p.path,{x,y}]})}
   }
  }
  return []
@@ -327,6 +328,8 @@ export default function Meadow(props:Props){
  useEffect(()=>{if(openClue&&openClue!==nearbyClue?.id)setOpenClue(undefined)},[openClue,nearbyClue?.id])
  const walker=s.walk===undefined?undefined:s.roster[s.walk]
  const arrival=useRef<string|null>(null)
+ const manual=useRef<ManualFieldMotion|null>(null),wakeField=useRef<(()=>void)|null>(null)
+ const syncInput=useRef<(()=>void)|null>(null),gateDeparture=useRef<Pos|null>(null)
  const areaKey=fieldAreaKey(s)
  function startTrail(){
   // A new area has no previous footprints. Avoid starting the companion
@@ -354,6 +357,8 @@ export default function Meadow(props:Props){
   // Sync the new area's local coordinates before the next input tick; keep
   // stick/keys and camera bearing live across the handoff.
   arrival.current=null
+  manual.current=null
+  gateDeparture.current=null
   pos.current={x:s.x,y:s.y}
   path.current={steps:[]}
   follow(startTrail());showMini(false);setOpenClue(undefined);showCraterNote(undefined);showRidgeNote(undefined)
@@ -391,16 +396,17 @@ export default function Meadow(props:Props){
  }
  function walk(x:number,y:number,goal?:Place,ridgeGoal?:RidgeObservationId,craterGoal?:CraterObservationId){
   if(latest.current.suspended)return
-  const steps=route(pos.current,{x,y},s.region,ridge,crater)
+  const steps=route(pos.current,{x,y},s.region,ridge,crater,openExplore?(a,b)=>fieldBoundaryBlocks(s,a,b):undefined)
   if(craterGoal&&Math.hypot(pos.current.x-x,pos.current.y-y)<=1.5){path.current={steps:[]};inspectCrater(craterGoal);return}
   if(ridgeGoal&&Math.hypot(pos.current.x-x,pos.current.y-y)<=1.5){path.current={steps:[]};inspectRidge(ridgeGoal);return}
   if(goal&&distance(pos.current,goal,latest.current.wildSites)<1.5){path.current={steps:[]};actOnGoal(goal);return}
-  if(steps.length)path.current={steps,goal,ridgeGoal,craterGoal}
+  if(steps.length){manual.current=null;wakeField.current?.();path.current={steps,goal,ridgeGoal,craterGoal}}
  }
  useEffect(()=>{
   let reactionTimer:ReturnType<typeof setTimeout>|undefined
   const stopReaction=()=>{if(reactionTimer!==undefined)clearTimeout(reactionTimer);reactionTimer=undefined;setDashReaction(false)}
-  const reset=()=>{stopReaction();keys.current.clear();dash.current=false;stick.current=[0,0];setKnob([0,0]);path.current={steps:[]}}
+  const stopMoving=()=>{if(manual.current?.moving){manual.current={...manual.current,moving:false};wakeField.current?.()}}
+  const reset=()=>{stopReaction();stopMoving();keys.current.clear();dash.current=false;stick.current=[0,0];setKnob([0,0]);path.current={steps:[]}}
   function down(e:KeyboardEvent){
    if(latest.current.suspended)return
    if(e.metaKey||e.ctrlKey||e.altKey)return
@@ -421,63 +427,114 @@ export default function Meadow(props:Props){
    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyA','KeyS','KeyD','KeyW','ShiftLeft','ShiftRight','Space','KeyF','KeyE','KeyQ','KeyM','Tab'].includes(key))return
    e.preventDefault()
    if(e.repeat)return
+   advanceUntil(performance.now())
    keys.current.add(key)
    if(key==='Space'||key==='KeyE'||key==='KeyF')interact(key==='Space',key==='KeyF')
-   if(key.startsWith('Arrow')||['KeyA','KeyS','KeyW','KeyD'].includes(key))step(true)
+   if(!camera.current.active&&(key.startsWith('Arrow')||['KeyA','KeyS','KeyW','KeyD'].includes(key)))step(true)
    if(key==='Tab')latest.current.menu()
    if(key==='KeyQ')latest.current.rotate()
    if(key==='KeyM')latest.current.map()
   }
-  function up(e:KeyboardEvent){keys.current.delete(e.code)}
+  function up(e:KeyboardEvent){
+   if(keys.current.has(e.code))advanceUntil(performance.now())
+   keys.current.delete(e.code)
+   if(!direction().some(Boolean))stopMoving()
+  }
   let last=0
+  const held=(...codes:string[])=>Number(codes.some(c=>keys.current.has(c)))
+  function direction(){
+   return stick.current.some(Boolean)?stick.current:[held('ArrowRight','KeyD')-held('ArrowLeft','KeyA'),held('ArrowDown','KeyS')-held('ArrowUp','KeyW')]
+  }
+  function reactToDash(){
+   if(reactionTimer!==undefined)clearTimeout(reactionTimer)
+   setDashReaction(true)
+   reactionTimer=setTimeout(stopReaction,fieldDashReactionMs)
+  }
+  function tryCross(next:Pos,p:Pos,stepMs:number,go:boolean){
+   const {s,followRidge,followCrater,followRoute}=latest.current
+   const ridge=s.forestArea==='ridge',crater=s.volcanoArea==='crater'
+   let accepted:boolean|undefined
+   if(s.region==='forest'&&followRidge){
+    const link=ridgeLinkAt(ridge?'ridge':'main',next)
+    if(link)accepted=followRidge(link.id)
+   }
+   if(s.region==='volcano'&&followCrater&&volcanoOpen(s)){
+    const link=craterLinkAt(crater?'crater':'main',next)
+    if(link)accepted=followCrater(link.id)
+   }
+   if(!ridge&&!crater&&camera.current.routes&&followRoute){
+    const link=openFieldRouteAt(s,next.x,next.y)
+    if(link)accepted=followRoute(link.id)
+   }
+   if(accepted===undefined)return false
+   path.current={steps:[]};last=performance.now()
+   if(accepted){
+    arrival.current=fieldAreaKey(s);stopReaction()
+    setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:go,stepMs})
+   }else{
+    stopMoving()
+    setMotion(m=>m.moving?{...m,moving:false}:m)
+   }
+   return true
+  }
+  function saveStep(next:Pos,p:Pos,running:boolean){
+   if(running)reactToDash()
+   pos.current=next
+   if(latest.current.s.walk!==undefined)follow(p)
+   latest.current.move(next)
+  }
+  let frame=0,lastFrame=performance.now()
+  function advanceUntil(now:number){
+   const elapsed=now-lastFrame
+   lastFrame=now
+   if(!camera.current.active||latest.current.suspended){
+    if(manual.current){manual.current=null;wakeField.current?.()}
+    return
+   }
+   if(arrival.current!==null)return
+   const [sx,sy]=direction()
+   if(!sx&&!sy){stopMoving();return}
+   path.current={steps:[]}
+   const {s}=latest.current,yaw=camera.current.look.yaw
+   const running=dash.current||!!held('ShiftLeft','ShiftRight')
+   const p=pos.current,old=manual.current??fieldMotionPose(p)
+   // A V79 save may be standing on a formerly walkable locked boundary.
+   // Allow leaving it, not re-entering once the player's footprint clears it.
+   if(fieldBoundaryBlocks(s,p.x,p.y))gateDeparture.current=p
+   const escape=gateDeparture.current
+   const at=advanceFieldMotion(old,{x:sx*Math.cos(yaw)+sy*Math.sin(yaw),y:-sx*Math.sin(yaw)+sy*Math.cos(yaw)},elapsed,running,
+     (x,y)=>free(x,y,s.region,s.forestArea==='ridge',s.volcanoArea==='crater')&&
+       (!fieldBoundaryBlocks(s,x,y)||escape?.x===x&&escape.y===y))
+   if(escape&&(Math.abs(at.x-escape.x)>=.65||Math.abs(at.y-escape.y)>=.65))gateDeparture.current=null
+   if(!at.moving){stopMoving();return}
+   const next={x:Math.round(at.x),y:Math.round(at.y)}
+   if((next.x!==p.x||next.y!==p.y)&&tryCross(next,p,running?73:136,true))return
+   manual.current=at;wakeField.current?.()
+   if(next.x!==p.x||next.y!==p.y)saveStep(next,p,running)
+  }
+  function moveFrame(now:number){
+   advanceUntil(now);frame=requestAnimationFrame(moveFrame)
+  }
+  syncInput.current=()=>advanceUntil(performance.now())
   function step(immediate=false){
    if(latest.current.suspended){if(keys.current.size||stick.current.some(Boolean)||dash.current||path.current.steps.length)reset();else if(reactionTimer!==undefined)stopReaction();return}
    if(arrival.current!==null)return
-   const {s,followRidge,followCrater,followRoute}=latest.current
-   const ridge=s.forestArea==='ridge',crater=s.volcanoArea==='crater',annex=ridge||crater
-   const held=(...codes:string[])=>Number(codes.some(c=>keys.current.has(c)))
-   const sx=stick.current[0]||held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
-   const sy=stick.current[1]||held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
-   const yaw=camera.current.active?camera.current.look.yaw:0
-   const wx=sx*Math.cos(yaw)+sy*Math.sin(yaw), wy=-sx*Math.sin(yaw)+sy*Math.cos(yaw)
-   const bearing=Math.round(Math.atan2(wy,wx)/(Math.PI/4))*(Math.PI/4)
+   const {s}=latest.current
+   const ridge=s.forestArea==='ridge',crater=s.volcanoArea==='crater'
+   const [sx,sy]=camera.current.active?[0,0]:direction()
+   const bearing=Math.round(Math.atan2(sy,sx)/(Math.PI/4))*(Math.PI/4)
    const dx=sx||sy?Math.round(Math.cos(bearing)):0, dy=sx||sy?Math.round(Math.sin(bearing)):0
    const go=dx||dy
    if(go)path.current={steps:[]}
    const stepMs=dash.current||held('ShiftLeft','ShiftRight')?73:go?136:83
    if(!immediate&&performance.now()-last<stepMs)return
    const p=pos.current, next=go?{x:p.x+dx,y:p.y+dy}:path.current.steps.shift()
-   if(!next||!free(next.x,next.y,s.region,ridge,crater)||go&&dx&&dy&&(!free(next.x,p.y,s.region,ridge,crater)||!free(p.x,next.y,s.region,ridge,crater))){
+   if(!next||!free(next.x,next.y,s.region,ridge,crater)||camera.current.active&&fieldBoundaryBlocks(s,next.x,next.y)||go&&dx&&dy&&(!free(next.x,p.y,s.region,ridge,crater)||!free(p.x,next.y,s.region,ridge,crater))){
     setMotion(m=>m.moving?{...m,moving:false}:m);return
    }
-   const cross=(accepted:boolean)=>{
-    path.current={steps:[]}
-    last=performance.now()
-    if(!accepted){setMotion(m=>m.moving?{...m,moving:false}:m);return}
-    arrival.current=fieldAreaKey(s)
-    stopReaction()
-    setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:!!go,stepMs})
-   }
-   if(s.region==='forest'&&followRidge){
-    const link=ridgeLinkAt(ridge?'ridge':'main',next)
-    if(link){cross(followRidge(link.id));return}
-   }
-   if(s.region==='volcano'&&followCrater&&volcanoOpen(s)){
-    const link=craterLinkAt(crater?'crater':'main',next)
-    if(link){cross(followCrater(link.id));return}
-   }
-   if(!annex&&camera.current.routes&&followRoute){
-    const link=openFieldRouteAt(s,next.x,next.y)
-    if(link){cross(followRoute(link.id));return}
-   }
-   if(stepMs===73){
-    if(reactionTimer!==undefined)clearTimeout(reactionTimer)
-    setDashReaction(true)
-    reactionTimer=setTimeout(stopReaction,fieldDashReactionMs)
-   }
-   last=performance.now();setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:true,stepMs});pos.current=next
-   if(latest.current.s.walk!==undefined)follow(p)
-   latest.current.move(next)
+   if(tryCross(next,p,stepMs,!!go))return
+   last=performance.now();setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:true,stepMs})
+   saveStep(next,p,stepMs===73)
    const craterGoal=path.current.craterGoal
    const craterSite=craterGoal&&craterObservations.find(obs=>obs.id===craterGoal)
    if(craterSite&&Math.hypot(next.x-craterSite.cell.x,next.y-craterSite.cell.y)<=1.5){path.current={steps:[]};inspectCrater(craterSite.id);return}
@@ -488,14 +545,18 @@ export default function Meadow(props:Props){
    if(goal&&distance(next,goal,latest.current.wildSites)<=1.1){path.current={steps:[]};actOnGoal(goal)}
   }
   const id=setInterval(()=>step(),24)
+  frame=requestAnimationFrame(moveFrame)
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',reset)
-  return ()=>{clearInterval(id);if(reactionTimer!==undefined)clearTimeout(reactionTimer);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',reset)}
+  return ()=>{syncInput.current=null;clearInterval(id);cancelAnimationFrame(frame);if(reactionTimer!==undefined)clearTimeout(reactionTimer);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',reset)}
  },[])
  function joystick(e:React.PointerEvent<HTMLDivElement>){
   if(!e.currentTarget.hasPointerCapture(e.pointerId))return
   const r=e.currentTarget.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2
-  const length=Math.max(18,Math.hypot(dx,dy))
-  stick.current=[Math.round(dx/length),Math.round(dy/length)];setKnob([dx/length*24,dy/length*24])
+  syncInput.current?.()
+  const range=Math.hypot(dx,dy),radius=Math.max(18,Math.min(r.width,r.height)*.4)
+  const strength=range>3?Math.min(1,(range-3)/Math.max(1,radius-3)):0
+  stick.current=range?[dx/range*strength,dy/range*strength]:[0,0]
+  setKnob([stick.current[0]*24,stick.current[1]*24])
  }
  const dashStep=dashReaction&&!props.suspended&&!props.battleView
  const nearestReaction=!props.battleView&&!props.suspended?localPoints
@@ -511,7 +572,7 @@ export default function Meadow(props:Props){
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage areaKey={areaKey} crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} actors={annex?[]:forestActors(s,props.wildSites)} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
+     <ForestStage areaKey={areaKey} manualMotionRef={manual} wakeFieldRef={wakeField} crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} actors={annex?[]:forestActors(s,props.wildSites)} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
@@ -642,7 +703,7 @@ export default function Meadow(props:Props){
   </p>}
  </div>
  <div className="gm-ctrl" inert={!!currentCraterNote}>
- <div className="gm-stick" role="group" aria-label={t('移動','Move')} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);joystick(e)}} onPointerMove={joystick} onLostPointerCapture={()=>{stick.current=[0,0];setKnob([0,0])}}><i style={{transform:'translate('+knob[0]+'px,'+knob[1]+'px)'}}/></div>
+ <div className="gm-stick" role="group" aria-label={t('移動','Move')} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);joystick(e)}} onPointerMove={joystick} onLostPointerCapture={()=>{syncInput.current?.();stick.current=[0,0];setKnob([0,0])}}><i style={{transform:'translate('+knob[0]+'px,'+knob[1]+'px)'}}/></div>
  <div className="gm-ctrl-actions">
  <button onPointerDown={e=>{dash.current=true;e.currentTarget.setPointerCapture(e.pointerId)}} onLostPointerCapture={()=>dash.current=false}>{t('ダッシュ','Dash')}</button>
  <button onClick={()=>interact(false,true)}>{t('観察','Watch')}</button>

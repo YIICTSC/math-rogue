@@ -1,4 +1,5 @@
 import {fieldReaction} from './fieldBehavior'
+import type {ManualFieldMotion} from './continuousFieldMovement'
 import {useEffect,useRef,useState} from 'react'
 import type * as Three from 'three'
 import {installRidgeLandscape,ridgeHeight} from './ridgeLandscape'
@@ -19,7 +20,7 @@ type Actor={id:'glint'|'spore'|'lantern'|'ripple'|'reed'|'chime'|'silk'|'wing'|'
 export type ForestBattleView={foeId:string;allyId:string;action?:import('./monsterModels').Motion;actionKey?:number|string}
 export type OpenFieldLook={yaw:number;pitch:number}
 export type OpenFieldPicker=(clientX:number,clientY:number)=>{x:number;y:number}|null
-type Props={areaKey:string;crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+type Props={areaKey:string;manualMotionRef?:React.MutableRefObject<ManualFieldMotion|null>;wakeFieldRef?:React.MutableRefObject<(()=>void)|null>;crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -426,13 +427,15 @@ export default function ForestStage(props:Props){
          if(!w||!h)return
          if(surface.width!==w||surface.height!==h)renderer.setSize(w,h,false)
          const t=start<0||reduced.matches?1:Math.max(0,Math.min(1,(now-start)/(current.stepMs||136)))
-         const x=prev.x+(current.x-prev.x)*t,y=prev.y+(current.y-prev.y)*t
+         const manual=current.battleView?null:current.manualMotionRef?.current
+         const x=manual?.x??prev.x+(current.x-prev.x)*t,y=manual?.y??prev.y+(current.y-prev.y)*t
          const transition=reduced.matches||viewStart<0?1:Math.min(1,Math.max(0,(now-viewStart)/420))
          const eased=transition*transition*(3-2*transition)
          blend=viewFrom+((current.battleView?1:0)-viewFrom)*eased
          if(current.battleView)measureSafeArea()
          const age=reduced.matches||battleStart<0?1:Math.max(0,(now-battleStart)/1000)
-         stage.pose(current,x,y,(1+step+(t-1)*.5)%1,t<1,Math.sin(Math.PI*t),blend,reduced.matches?0:age,age,wake,safe)
+         const pose=manual?{...current,dx:manual.dx,dy:manual.dy,stepMs:manual.running?73:136}:current
+         stage.pose(pose,x,y,manual?.phase??(1+step+(t-1)*.5)%1,manual?.moving??t<1,manual?Math.sin(Math.PI*manual.phase):Math.sin(Math.PI*t),blend,reduced.matches?0:age,age,wake,safe)
          surface.dataset.projection=stage.immersive?'perspective':'board'
          renderer.render(scene,stage.camera)
          if(first&&!context!.isContextLost()){
@@ -442,6 +445,7 @@ export default function ForestStage(props:Props){
        }catch{fail()}
      }
      function wake(){if(!frame&&!stopped)frame=requestAnimationFrame(draw)}
+     if(current.wakeFieldRef)current.wakeFieldRef.current=wake
      update.current=p=>{
        const areaChanged=p.areaKey!==current.areaKey
        if(layoutKey(p)!==layoutKey(current)){
@@ -484,7 +488,7 @@ export default function ForestStage(props:Props){
      }
      const size=new ResizeObserver(invalidateLayout)
      const viewport=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)wake()}):null
-     detach=()=>{if(current.pickRef?.current===stage.picker)current.pickRef.current=null;battleLayout.disconnect();stage.clearTeam();size.disconnect();viewport?.disconnect();document.removeEventListener('visibilitychange',wake);reduced.removeEventListener('change',wake)}
+     detach=()=>{if(current.pickRef?.current===stage.picker)current.pickRef.current=null;if(current.wakeFieldRef?.current===wake)current.wakeFieldRef.current=null;battleLayout.disconnect();stage.clearTeam();size.disconnect();viewport?.disconnect();document.removeEventListener('visibilitychange',wake);reduced.removeEventListener('change',wake)}
      size.observe(surface);viewport?.observe(surface);document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake)
      wake()
    }
