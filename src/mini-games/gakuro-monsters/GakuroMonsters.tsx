@@ -87,7 +87,7 @@ function Info({id,t,dex}:{id:Id;t:Tr;dex?:Save}){
  {id==='oak'&&<p>{t('学ロモンスターズの伝説。学習ローグ本編の「カシの種」と「大樹のカシ」をヒントにした技を使うよ。','This legend is unique to Gakuro Monsters. Its skills draw on Oak Seed and Great Oak from Learning Rogue.')}</p>}
  {bio.isChalk(id)&&<p>{dex&&!dex.seen.includes('golem')?t('小学生編で出会える仲間だよ。','From the elementary campaign.'):t('小学生編の２体。精がゴーレムに進化するのは、学ロモンスターズだけだよ。','Two elementary campaign foes. Only here does the spirit evolve into the golem.')}</p>}</div>
 }
-const fieldSupports3D=(region:Save['region']|undefined)=>region==='forest'||region==='water'||region==='school'||region==='mine'||region==='city'||region==='volcano'||region==='snow'||region==='stars'
+const fieldSupports3D=(region:Save['region']|undefined)=>region==='forest'||region==='water'||region==='school'||region==='mine'||region==='city'||region==='volcano'||region==='snow'||region==='stars'||region==='dragon'
 
 export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const english=languageMode==='ENGLISH'
@@ -427,7 +427,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {bio.towerOpen(s)&&<ResearchExpedition s={s} t={t} onTravel={goExpedition}/>}
  <div className="gm-grid">{regionPoints(s).map(k=><div className="gm-tile" key={k} data-story-tile={storyPlace===k?true:undefined}>{places[k][english?3:2]} · {places[k][0]+1}, {places[k][1]+1}</div>)}</div>
  {!storyTravel&&travel}
- {allow3d&&<p>{t('校庭・森・水鏡・岩峰・雷明・紅蓮・白銀・星詠みでは V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','At Wakaba, the forest, Mikagami, Iwamine, Raimei, Guren, Shirogane and Hoshiyomi use V or the 3D / 2D button to switch views.')}</p>}
+ {allow3d&&<p>{t('校庭・森・水鏡・岩峰・雷明・紅蓮・白銀・星詠み・竜星では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','At Wakaba, the forest, Mikagami, Iwamine, Raimei, Guren, Shirogane, Hoshiyomi and Ryusei use V or the 3D / 2D button to switch views.')}</p>}
  {forest&&<p>{s.observed.includes('glint')?'✓':'○'} {bio.name('glint')} · {s.observed.includes('spore')?'✓':'○'} {bio.name('spore')}</p>}
  {!forest&&!water&&!mine&&!city&&!volcano&&!snow&&!stars&&!dragon&&<p>{s.dew?'✓':'○'} {t('露糸網','Dew net')} · {s.wins.includes('captain')?'✓':'○'} {t('若葉の研究認定証','Wakaba certificate')}</p>}
  <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('フィールドでは目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査・対戦、F で観察、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','In the field, tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect or battle. F: observe. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)
