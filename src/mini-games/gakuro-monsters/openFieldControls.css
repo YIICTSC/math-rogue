@@ -58,3 +58,7 @@
   padding-inline:2px;font-size:10px;letter-spacing:-.02em;white-space:nowrap;overflow-wrap:normal
  }
 }
+
+/* In the original forest the lower eastern exit must not share a touch target
+   with the ecology hint. The western corner stays free of the new exits. */
+.gm-game .gm-map:has(.gm-ridge-flat-link) .gm-habitat-marker{right:auto;left:5px;bottom:5px}
