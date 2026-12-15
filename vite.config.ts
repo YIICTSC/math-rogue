@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { startupProgressPlugin } from './build-tools/startupProgressPlugin'
 
@@ -47,7 +48,10 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     manifest: true,
-    rollupOptions: {output: {manualChunks: quizChunks(), onlyExplicitManualChunks: true}},
+    rollupOptions: {
+      input: {index:fileURLToPath(new URL('./index.html',import.meta.url)),islandVisit:fileURLToPath(new URL('./island-visit.html',import.meta.url))},
+      output: {manualChunks: quizChunks(), onlyExplicitManualChunks: true},
+    },
   },
   base: './', // Ensure relative paths for assets to work on GitHub Pages / Vercel
 })
