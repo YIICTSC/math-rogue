@@ -1,4 +1,5 @@
 import {validAux,type Aux} from './auxiliary'
+import {cleanPostcards,postcardsFor,type Postcard} from './endingAlbum'
 import {PROTAGONISTS} from '../../three/protagonistCatalog'
 import {question,shuffled} from './lesson'
 import type {MathOp,Limit,Op} from './lesson'
@@ -26,6 +27,7 @@ type Plan={op:Op;limit:Limit;mix:MathOp[];route:Route}
 type Journal={
   pages:Ending[]; fresh:Ending[]; path:Plan[]
   guide:Plan[]; picks:Kit[]; secrets:Secret[]; finds?:Route[]
+  album?:Postcard[]; albumFresh?:Postcard[]
 }
 export const emptyBook=():Journal=>({pages:[],fresh:[],path:[],guide:[],picks:[],secrets:[]})
 export function qualify(r:Flight):Ending[]{
@@ -41,7 +43,9 @@ export function qualify(r:Flight):Ending[]{
 function finish(r:Flight):Flight{
   const earned=qualify(r)
   const fresh=earned.filter(k=>!r.book.pages.includes(k))
-  return {...r,phase:'clear',book:{...r.book,fresh,pages:[...r.book.pages,...fresh]}}
+  const album=cleanPostcards(r.book.album)
+  const albumFresh=postcardsFor(r).filter(id=>!album.includes(id))
+  return {...r,phase:'clear',book:{...r.book,fresh,pages:[...r.book.pages,...fresh],album:[...album,...albumFresh],albumFresh}}
 }
 export type Replay='again'|'practice'|'surprise'
 export function replay(r:Flight,kind:Replay,nextSeed:number):Flight{
@@ -58,6 +62,7 @@ export function replay(r:Flight,kind:Replay,nextSeed:number):Flight{
   const book={...emptyBook(),pages:[...r.book.pages],secrets:[...r.book.secrets],
     guide:kind==='again'?[]:plans,picks:kind==='practice'?[...r.kit]:[]}
   if(r.book.finds)Object.assign(book,{finds:[...r.book.finds]})
+  if(r.book.album?.length)Object.assign(book,{album:[...r.book.album]})
   // Practising an interrupted V4 trip preserves its original draws.
   if(kind==='practice'&&r.pool!==5){delete base.pool;delete base.difficulty}
   else base.difficulty=r.difficulty??'safe'
@@ -78,9 +83,13 @@ function readBook(book:Journal|undefined,phase:Flight['phase'],stage:number):Jou
   clean.path=plans(book.path,phase==='brief'?stage:stage+1)
   clean.guide=plans(book.guide,4)
   if(Array.isArray(book.picks)&&book.picks.length===3&&book.picks.every(k=>kits.includes(k)))clean.picks=book.picks
+  const album=cleanPostcards(book.album)
+  if(album.length)clean.album=album
   if(Array.isArray(book.pages))clean.pages=[...new Set(book.pages.filter(k=>endings.includes(k)))]
   if(phase==='clear'){
     if(!clean.pages.includes('dawn'))clean.pages.unshift('dawn')
+    const albumFresh=cleanPostcards(book.albumFresh).filter(k=>album.includes(k))
+    if(albumFresh.length)clean.albumFresh=albumFresh
     if(Array.isArray(book.fresh))clean.fresh=[...new Set(book.fresh.filter(k=>clean.pages.includes(k)))]
   }
   return clean
@@ -244,6 +253,12 @@ export function decode(raw:string|null):Flight|null{
     if(!allDestinations(r.book).includes(route))return null
     if(r.book.picks.some((k,i)=>!offer({...r,step:stride*(i+1),kit:r.book.picks.slice(0,i)}).includes(k)))r.book.picks=[]
     if(kit.some((k:Kit,i:number)=>!offer({...r,step:stride*(i+1),kit:kit.slice(0,i)}).includes(k)))return null
+    // Only a validated, already-completed save can earn the new migration cards.
+    if(r.phase==='clear'){
+      const earned=postcardsFor(r), stored=r.book.album??[]
+      r.book.album=[...new Set([...stored,...earned])]
+      if(r.book.albumFresh)r.book.albumFresh=r.book.albumFresh.filter(k=>earned.includes(k))
+    }
     return r
   }catch{return null}
 }

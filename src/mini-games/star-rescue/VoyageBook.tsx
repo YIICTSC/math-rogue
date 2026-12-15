@@ -1,4 +1,8 @@
 import {useState} from 'react'
+import {bridgePortrait} from '../../components/PaperPlaneBridge'
+import {albumFeats,albumPilots,allPostcards,featPostcard,pilotPostcard,postcardsFor,type AlbumFeat,type Postcard} from './endingAlbum'
+import {albumArtwork} from './albumArtwork'
+import './album.css'
 import {assetUrl} from '../../utils/assetPaths'
 import {endings,qualify} from './flight'
 import type {Ending,Flight,Replay} from './flight'
@@ -16,55 +20,110 @@ function cards(t:Say,exploring=false):Record<Ending,[string,string]>{
   }
 }
 
-type BookProps={t:Say;pages:Ending[];close:()=>void;show:(id:Ending)=>void;detail:Ending|null}
-export function Gallery({t,pages,close,show,detail}:BookProps){
-  const labels=cards(t,true)
-  if(detail&&pages.includes(detail)){
-    const i=pages.indexOf(detail)
+
+export type AlbumPhoto=Ending|Postcard
+type Tab='legacy'|'pilots'|'feats'
+type PilotName=(id:string)=>string
+const isLegacy=(id:AlbumPhoto):id is Ending=>endings.some(k=>k===id)
+const allPhotoCount=endings.length+allPostcards.length
+function featCards(t:Say):Record<AlbumFeat,[string,string]>{
+  return {
+    starlight:[t('ほしあかりの パーティー','Starlight party'),t('ほしを 40こ あつめて クリア','Collect 40 stars and clear')],
+    cartographer:[t('ほしずカフェ','Star-map café'),t('たんさを きろくした ４つの みちを とおって クリア','Clear via 4 routes with recorded surveys')],
+    ace:[t('せいびしつの きゅうじつ','Hangar holiday'),t('むずかしいで クリア','Clear on Hard')],
+    extreme:[t('さいこうの かんぱい','Celebration among the stars'),t('エクストリームで クリア','Clear on Extreme')],
+    mixed:[t('うちゅうの ゲームかい','Orbital game night'),t('４つの けいさんを いれた ミックスの みちを ふくめて クリア','Clear with a Mix route including all 4 operations')],
+    secret:[t('ひみつの てんぼうだい','The secret observatory'),t('ひみつの みちを １つ とおって クリア','Clear via a secret route')]
+  }
+}
+function photoTitle(id:AlbumPhoto,t:Say,name:PilotName,locked=false){
+  if(isLegacy(id))return cards(t,true)[id][locked?1:0]
+  if(id.startsWith('pilot:')){
+    const pilot=name(id.slice(6))
+    return locked?t(pilot+'で クリア','Clear with '+pilot):t(pilot+'の うちゅうきゅうじつ',pilot+'’s space holiday')
+  }
+  return featCards(t)[id.slice(5) as AlbumFeat][locked?1:0]
+}
+function Photo({id,t,pilotName,ending=false,thumb=false}:{id:AlbumPhoto;t:Say;pilotName:PilotName;ending?:boolean;thumb?:boolean}){
+  const [broken,setBroken]=useState(false)
+  const legacy=isLegacy(id)
+  const key=legacy?id:id.replace(/^pilot:/,'').replace(/^feat:/,'feat-')
+  const pilot=!legacy&&id.startsWith('pilot:')
+  const native=legacy||(!broken&&albumArtwork.has(id as Postcard))
+  const src=legacy?image(id):native?assetUrl('images/star-rescue/album/'+key+'.webp'):
+    pilot?bridgePortrait(id.slice(6),'win'):image('dawn')
+  return <img data-picture={ending?undefined:id} data-ending={ending?id:undefined}
+    data-postcard-fallback={!native&&pilot||undefined}
+    src={src} alt={thumb?'':photoTitle(id,t,pilotName)} loading={thumb?'lazy':'eager'} decoding="async"
+    onError={legacy?undefined:()=>setBroken(true)}/>
+}
+type BookProps={t:Say;pilotName:PilotName;pages:Ending[];postcards:Postcard[];initial:Tab;initialPilot:string;close:()=>void;show:(id:AlbumPhoto)=>void;detail:AlbumPhoto|null}
+export function Gallery({t,pilotName,pages,postcards,initial,initialPilot,close,show,detail}:BookProps){
+  const [tab,setTab]=useState<Tab>(initial)
+  const [chapter,setChapter]=useState<'high-school'|'magic'>(initialPilot.startsWith('magic-')?'magic':'high-school')
+  const owned=[...pages,...postcards]
+  const got=new Set<AlbumPhoto>(owned)
+  if(detail&&got.has(detail)){
+    const i=owned.indexOf(detail)
     return <section className="sr-print">
-      <img data-picture={detail} src={image(detail)} alt={labels[detail][0]}/>
+      <Photo key={detail} id={detail} t={t} pilotName={pilotName}/>
       <div className="sr-row">
         <button data-first="" data-book-back="" onClick={close}>‹ {t('もどる','Back')}</button>
-        <span>{labels[detail][0]}<small>{i+1} / {pages.length}</small></span>
-        {pages.length>1&&<button onClick={()=>show(pages[(i+1)%pages.length])}>{t('つぎ','Next')} ›</button>}
+        <span>{photoTitle(detail,t,pilotName)}<small>{i+1} / {owned.length}</small></span>
+        {owned.length>1&&<button onClick={()=>show(owned[(i+1)%owned.length])}>{t('つぎ','Next')} ›</button>}
       </div>
     </section>
   }
-  return <section className="sr-book">
+  const tabs:[Tab,string,string][]=[['pilots','うちゅうきゅうじつ','Pilot holidays'],['feats','とくべつな しゃしん','Milestones'],['legacy','こうかいの きろく','Flight memories']]
+  const pool:readonly AlbumPhoto[]=tab==='legacy'?endings:tab==='feats'?albumFeats.map(featPostcard):albumPilots.filter(h=>h.id.startsWith(chapter+'-')).map(h=>pilotPostcard(h.id))
+  return <section className="sr-book" data-sr-album="" data-album-category={tab}>
     <div className="sr-hud">
       <button data-first="" data-book-back="" onClick={close}>‹ {t('もどる','Back')}</button>
-      <h2>{t('ほしの アルバム','Star album')}　{pages.length} / {endings.length}</h2>
+      <h2>{t('ほしの アルバム','Star album')}　{owned.length} / {allPhotoCount}</h2>
     </div>
-    <div className="sr-photos">{endings.map(id=>{
-      const owned=pages.includes(id)
-      return <button data-page={id} key={id} disabled={!owned} onClick={()=>show(id)}>
-        {owned?<img src={image(id)} alt=""/>:<b aria-hidden="true">?</b>}
-        <span>{labels[id][owned?0:1]}</span>
-      </button>
-    })}</div>
+    <div className="sr-album-tabs" aria-label={t('しゃしんの しゅるい','Photo categories')}>
+      {tabs.map(([k,ja,en])=><button key={k} data-album-tab={k} aria-pressed={tab===k} onClick={()=>setTab(k)}>{t(ja,en)}</button>)}
+    </div>
+    {tab==='pilots'&&<div className="sr-album-tabs" aria-label={t('しゅじんこうの へん','Pilot chapters')}>
+      <button aria-pressed={chapter==='high-school'} onClick={()=>setChapter('high-school')}>{t('こうこう','School')}</button>
+      <button aria-pressed={chapter==='magic'} onClick={()=>setChapter('magic')}>{t('まほう','Magic')}</button>
+    </div>}
+    <p className="sr-album-count">{pool.filter(id=>got.has(id)).length} / {pool.length}</p>
+    <div className="sr-photos">
+      {pool.map(id=>{
+        const available=got.has(id)
+        return <button data-page={isLegacy(id)?id:undefined} data-postcard={isLegacy(id)?undefined:id} key={id} disabled={!available} onClick={()=>show(id)}>
+          {available?<Photo key={id} id={id} t={t} pilotName={pilotName} thumb/>:<b aria-hidden="true">?</b>}
+          <span>{photoTitle(id,t,pilotName,!available)}</span>
+        </button>
+      })}
+    </div>
   </section>
 }
 
-type FinishProps={t:Say;flight:Flight;restart:(mode:Replay)=>void;back:()=>void;view:()=>void;radio:string}
-export function Finish({t,flight:r,restart,back,view,radio}:FinishProps){
+type FinishProps={t:Say;pilotName:PilotName;flight:Flight;restart:(mode:Replay)=>void;back:()=>void;view:()=>void;switchPilot:()=>void;radio:string}
+export function Finish({t,pilotName,flight:r,restart,back,view,switchPilot,radio}:FinishProps){
   const [index,select]=useState(0)
-  const labels=cards(t,r.voyage===6)
-  // Lead with a picture from this route, even when the album is already full.
-  const list=(r.book.fresh.length?[...r.book.fresh]:qualify(r).filter(k=>r.book.pages.includes(k))).reverse()
+  const owned=r.book.album??[]
+  const fresh=new Set<AlbumPhoto>([...r.book.fresh,...(r.book.albumFresh??[])])
+  const pilot=pilotPostcard(r.pilot)
+  const list=[...new Set<AlbumPhoto>([...(owned.includes(pilot)?[pilot]:[]),...(r.book.albumFresh??[]),
+    ...postcardsFor(r).filter(id=>owned.includes(id)),...(r.book.fresh.length?[...r.book.fresh]:qualify(r).filter(k=>r.book.pages.includes(k))).reverse()])]
   const id=list[index]??'dawn'
   return <section className="sr-finale">
     <figure>
-      <img data-ending={id} src={image(id)} alt={labels[id][0]}/>
+      <Photo key={id} id={id} t={t} pilotName={pilotName} ending/>
       <figcaption>
-        <span>{r.book.fresh.length>0?'NEW · ':''}{labels[id][0]}</span>
+        <span>{fresh.has(id)?'NEW · ':''}{photoTitle(id,t,pilotName)}</span>
         {list.length>1&&<button data-next-print="" onClick={()=>select((index+1)%list.length)}>{index+1}/{list.length} ›</button>}
       </figcaption>
     </figure>
     <div>
       <h2>{t('だいせいこう！','Mission clear!')}　★ {r.stars}</h2>
       <small role="status">{radio||t('たおした かず ','Cleared ')+r.down}</small>
-      <button data-gallery="" onClick={view}>{t('アルバム','Album')} {r.book.pages.length}/6</button>
+      <button data-gallery="" onClick={view}>{t('アルバム','Album')} {r.book.pages.length+owned.length}/{allPhotoCount}</button>
       <button data-first="" data-again="" className="sr-go" onClick={()=>restart('again')}>▶ {t('もう いっかい','Fly again')}</button>
+      <button data-switch-pilot="" onClick={switchPilot}>{t('べつの ひとで とぶ','Try another pilot')}</button>
       <div className="sr-row">
         <button data-practice="" onClick={()=>restart('practice')}>{t('おなじ もんだい','Same course')}</button>
         <button data-random="" onClick={()=>restart('surprise')}>{t('みち おまかせ','Shuffle routes')}</button>

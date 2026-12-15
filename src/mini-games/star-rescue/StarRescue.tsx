@@ -15,7 +15,9 @@ import StarRescueStage from './StarRescueStage'
 import {useCockpit} from './useCockpit'
 import {useRescueRadio} from './useRescueRadio'
 import {checkHull,durability,hull,nextStage,retryStage,tried,decode, replay, depart, engage, equip, KEY, lane, expedition, span, bossRound, radioStep, modes, question, radius, shoot, targetAt, wave} from './flight'
-import type {Flight, Replay, Ending, Kit, Limit, MathOp, Op, Pace, Route} from './flight'
+import type {Flight, Replay, Kit, Limit, MathOp, Op, Pace, Route} from './flight'
+import {allPostcards} from './endingAlbum'
+import type {AlbumPhoto} from './VoyageBook'
 import {useRescueMusic} from './useRescueMusic'
 import {Gallery,Finish} from './VoyageBook'
 import {activePairs,fly,loan,pairs} from './orbitPhysics'
@@ -55,7 +57,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
   const t=(ja:string,en:string)=>languageMode==='ENGLISH'?en:ja
   const [run,setRun]=useState<Flight|null>(restore)
   const [gallery,setGallery]=useState(false)
-  const [detail,setDetail]=useState<Ending|null>(null)
+  const [detail,setDetail]=useState<AlbumPhoto|null>(null)
   const [chart,setChart]=useState(false)
   const [home,setHome]=useState(true)
   const [fresh,setFresh]=useState(false)
@@ -70,6 +72,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
   const radio=useRescueRadio(pilot,languageMode,run?.seed,run?radioStep(run):0)
   const captain=PAPER_CAPTAINS.find(h=>h.id===pilot)!
   const captainName=trans(captain.name,languageMode??'JAPANESE')
+  const photoName=(id:string)=>trans(PAPER_CAPTAINS.find(h=>h.id===id)?.name??'',languageMode??'JAPANESE')
   const sfx=<button data-sfx="" aria-pressed={radio.sound} onClick={radio.toggleSound}>SE {radio.sound?'ON':'OFF'}</button>
   const voice=<button data-voice="" aria-pressed={radio.volume>0} onClick={()=>radio.setVolume(radio.volume?0:.65)}>
     {t('こえ','Voice')} {radio.volume?'ON':'OFF'}
@@ -216,6 +219,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
     next.book.secrets=[...(run?.book.secrets??[])]
     if(run?.book.finds)next.book.finds=[...run.book.finds]
     next.book.pages=[...(run?.book.pages??[])]
+    if(run?.book.album?.length)next.book.album=[...run.book.album]
     cockpit.reset(next)
     remember(next)
     setHome(false);setPicking(false);setFresh(false);pause(false)
@@ -452,7 +456,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
       <div>{back}{sfx}{soundButton}</div>
       <h1><span>{t('けいさん シューティング','MATH SHOOTER')}</span>{t('ほしのレスキューたい','Star Rescue')}</h1>
       <div><button data-light="" aria-pressed={lightMode} onClick={()=>setLightMode(!lightMode)}>{lightMode?'2D':'3D'}</button>
-        <button data-gallery="" onClick={()=>setGallery(true)}>{t('アルバム','Album')} {run?.book.pages.length??0}/6</button></div>
+        <button data-gallery="" onClick={()=>setGallery(true)}>{t('アルバム','Album')} {(run?.book.pages.length??0)+(run?.book.album?.length??0)}/{6+allPostcards.length}</button></div>
     </nav>
     {saved?<section>
       <div>{captainName}　<span>STAGE 0{wave(run)+1} · ★ {run.stars}</span></div>
@@ -567,8 +571,8 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
           </svg>
         </button>}
     </div>
-    if(!busy&&r.phase==='clear')return <Finish t={t} flight={r} restart={restart} radio={radio.caption}
-      view={()=>setGallery(true)} back={()=>{radio.stop();setHome(true)}}/>
+    if(!busy&&r.phase==='clear')return <Finish t={t} pilotName={photoName} flight={r} restart={restart} radio={radio.caption}
+      view={()=>setGallery(true)} switchPilot={()=>{radio.stop();setHome(true);setPicking(true)}} back={()=>{radio.stop();setHome(true)}}/>
     if(!busy&&r.phase==='brief'){
       const tables=op==='mul'||op==='div'||(op==='mix'&&mix.some(m=>m==='mul'||m==='div'))
       const onlyTables=tables&&(op!=='mix'||mix.every(m=>m==='mul'||m==='div'))
@@ -699,7 +703,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
     <div className="sr-shell">
       {rack&&run?<SubRack r={run} t={t} art={art} back={()=>showRack(false)} choose={k=>{
         const next=setSub(run,k);if(next!==run)remember(next)
-      }}/>:gallery?<Gallery t={t} pages={run?.book.pages??[]} detail={detail} show={setDetail}
+      }}/>:gallery?<Gallery t={t} pilotName={photoName} pages={run?.book.pages??[]} postcards={run?.book.album??[]} initial={run?.phase==='clear'?'pilots':'legacy'} initialPilot={pilot} detail={detail} show={setDetail}
         close={()=>{if(detail)setDetail(null);else setGallery(false)}}/>:
         chart&&run?combinations(run):picking?pilotPicker:home||!run?title:mission(run)}
     </div>
