@@ -1,6 +1,6 @@
 import {sweepSpots,type Region,type Save,type Wild} from './biology'
 
-export type HabitatKind='dew'|'leaf-shade'|'shade-glow'|'leaf-litter'|'slow-water'|'rapids'|'mineral-seam'|'burrow-tracks'|'lamp-path'|'return-loop'|'cool-pool'|'warm-tracks'|'snow-stop'|'frost-bridge'
+export type HabitatKind='dew'|'leaf-shade'|'shade-glow'|'leaf-litter'|'slow-water'|'rapids'|'mineral-seam'|'burrow-tracks'|'lamp-path'|'return-loop'|'cool-pool'|'warm-tracks'|'snow-stop'|'frost-bridge'|"petal-rune"|"wing-rune"
 export type HabitatSite={readonly id:Wild;readonly region:Region;readonly site:{readonly x:number;readonly y:number};readonly kind:HabitatKind}
 type Tr=(ja:string,en:string)=>string
 const at=(id:Wild,region:Region,[x,y]:readonly[number,number],kind:HabitatKind):HabitatSite=>({id,region,site:{x,y},kind})
@@ -12,6 +12,7 @@ const sites:readonly HabitatSite[]=[
  at('spark','city',[4,2],'lamp-path'),at('coil','city',[11,7],'return-loop'),
  at('spring','volcano',[4,3],'cool-pool'),at('cinder','volcano',[10,4],'warm-tracks'),
  at('fluff','snow',[3,2],'snow-stop'),at('floe','snow',[8,7],'frost-bridge'),
+ at('wisp','stars',[4,2],'petal-rune'),at('veil','stars',[9,7],'wing-rune'),
 ]
 export function habitatSites(region:Region):readonly HabitatSite[]{
  return sites.filter(site=>site.region===region)
@@ -41,6 +42,8 @@ const clues={
  cinder:{ja:['暖かい岩に残る足あと','冷えた岩では足あとが暗い。熱の残る岩の上に来ると、足あとが明るく浮かぶ。','はなれた所から灯りを目で追おう。観測所で火口台の様子を記録するとき、目盛りはどちらに動かすとよさそう？'],en:['Tracks on warm rock','Footprints look dark on cool rock. They glow on rock that still holds heat.','Watch the glow from a distance. For the crater platform reading, which direction would you turn the dial?']},
  fluff:{ja:['雪だまりの止まり跡','つるつるした面には長いすべり跡。雪だまりと岩の手前には、足あとがまとまっている。','雪道に残った跡を目でたどろう。ゲームの洞窟では、どこならすべりが止まりそう？'],en:['Tracks ending in snow','Long slide marks cross the smooth surface. Footprints cluster at the snowdrift and just before a rock.','Follow the tracks with your eyes. In the game’s cave, where might a slide come to a stop?']},
  floe:{ja:['川岸の青い石','コオラッコは岸で立ち止まる。青い石の先に、水底が見える浅い場所がある。','岸から見守って、青い石と浅瀬の関係を見つけよう。ゲームの洞窟でだけ、その石が氷の橋を作るよ。'],en:['Blue stone by the bank','Floe stops at the bank. Beyond the blue stone, the riverbed is visible in a shallow spot.','Watch from the bank and look for a link between the blue stone and the shallows. Only in the game’s cave can the stone make an ice bridge.']},
+ wisp:{"ja":["花びらの光と石板","花びらの羽から落ちた光が、石板の上に違う形を描いている。","羽にさわらず、花びらと光の形を見比べよう。遺跡では、形が何を表すかが手がかりになる。"],"en":["Petal light on stone","Light from the petal-shaped wings draws different outlines on a stone tablet.","Watch the petals without touching the wings. At the ruins, what each shape stands for is a clue."]},
+ veil:{"ja":["羽と水面の逆さ模様","岸の四角い石のそばで、羽の模様が水に映り、三角の先が下を向いて見える。","羽の模様を写して、ホタルメの形と比べよう。同じ三角でも向きがちがうよ。"],"en":["Inverted wing patterns","Near a square bank stone, the wing pattern appears on the water with the triangle pointing down.","Copy the wing pattern and compare it with Wisp’s. Triangles can point in different directions."]},
 } as const
 export function habitatClue(id:Wild,t:Tr):HabitatSite&{label:string;notice:string;hint:string}|undefined{
  if(!Object.hasOwn(clues,id))return undefined

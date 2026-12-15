@@ -8,9 +8,9 @@ after(()=>server.close())
 const path='/src/mini-games/gakuro-monsters/'
 const {default:Signal,habitatAppearance}=await server.ssrLoadModule(path+'HabitatSignal.tsx')
 const {habitatSites}=await server.ssrLoadModule(path+'habitats.ts')
-test('fourteen different silhouettes stay visible across times, with localized labels and optional discovery status',()=>{
+test('sixteen different silhouettes stay visible across times, with localized labels and optional discovery status',()=>{
  const shapes=new Set()
- for(const region of ['school','forest','water','mine','city','volcano','snow']){
+ for(const region of ['school','forest','water','mine','city','volcano','snow','stars']){
   for(const site of habitatSites(region)){
    const times=['dawn','day','dusk','night']
    assert.equal(times.filter(time=>habitatAppearance(site.kind,time).highlight).length,1)
@@ -24,5 +24,5 @@ test('fourteen different silhouettes stay visible across times, with localized l
    assert.match(renderToStaticMarkup(React.createElement(Signal,{site,time:'day',observed:true,english:true})),/Recorded/)
   }
  }
- assert.equal(shapes.size,14)
+ assert.equal(shapes.size,16)
 })

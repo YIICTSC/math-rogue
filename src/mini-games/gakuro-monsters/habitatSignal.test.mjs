@@ -7,8 +7,8 @@ const base='/src/mini-games/gakuro-monsters/'
 const {habitatSites,nearestHabitatClue,habitatClue}=await server.ssrLoadModule(base+'habitats.ts')
 const {sweepSpots}=await server.ssrLoadModule(base+'biology.ts')
 test('each sign belongs to a local ecology and is localized',()=>{
- const expected={silk:sweepSpots.silk,leaf:[5,8],glint:sweepSpots.glint,spore:[11,6],ripple:sweepSpots.ripple,reed:[10,7],geode:[3,2],mole:[5,7],spark:[4,2],coil:[11,7],spring:[4,3],cinder:[10,4],fluff:[3,2],floe:[8,7]}
- for(const region of ['school','forest','water','mine','city','volcano','snow']){
+ const expected={silk:sweepSpots.silk,leaf:[5,8],glint:sweepSpots.glint,spore:[11,6],ripple:sweepSpots.ripple,reed:[10,7],geode:[3,2],mole:[5,7],spark:[4,2],coil:[11,7],spring:[4,3],cinder:[10,4],fluff:[3,2],floe:[8,7],wisp:[4,2],veil:[9,7]}
+ for(const region of ['school','forest','water','mine','city','volcano','snow','stars']){
   const sites=habitatSites(region)
   assert.equal(sites.length,2)
   for(const site of sites){
@@ -20,7 +20,7 @@ test('each sign belongs to a local ecology and is localized',()=>{
    for(const key of ['label','notice','hint'])assert.notEqual(ja[key],en[key])
   }
  }
- assert.deepEqual(habitatSites('stars'),[])
+ assert.deepEqual(habitatSites('dragon'),[])
  assert.equal(habitatClue('ember',j=>j),undefined)
  assert.match(habitatClue('ripple',j=>j).hint,/ゆるい流れ/)
  assert.match(habitatClue('reed',j=>j).hint,/速い流れ/)
@@ -37,5 +37,5 @@ test('range and region prevent remote discovery; snapshots are never mutated',()
  assert.equal(nearestHabitatClue(actor,1),undefined)
  assert.equal(nearestHabitatClue(actor,-1),undefined)
  assert.equal(nearestHabitatClue(actor,Infinity),undefined)
- assert.equal(nearestHabitatClue({...actor,region:'stars'},30),undefined)
+ assert.equal(nearestHabitatClue({...actor,region:'dragon'},30),undefined)
 })

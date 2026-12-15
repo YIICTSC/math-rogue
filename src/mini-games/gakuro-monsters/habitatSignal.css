@@ -11,6 +11,8 @@
 .gm-habitat-signal[data-kind=warm-tracks]{color:#ffe0a0}
 .gm-habitat-signal[data-kind=snow-stop]{color:#e0f1ff}
 .gm-habitat-signal[data-kind=frost-bridge]{color:#b8ecff}
+.gm-habitat-signal[data-kind=petal-rune]{color:#ead6ff}
+.gm-habitat-signal[data-kind=wing-rune]{color:#b8efff}
 .gm-habitat-caption{white-space:nowrap;padding:.05rem .25rem;border-radius:.3rem;background:#102031;color:#fff;font-size:.64rem;line-height:1.25}
 .gm-habitat-signal[data-highlight=true] svg{filter:drop-shadow(0 0 4px currentColor)}
 .gm-habitat-signal[data-highlight=true] .gm-habitat-motion{transform-origin:center;animation:gm-habitat-breathe 2.6s ease-in-out infinite}

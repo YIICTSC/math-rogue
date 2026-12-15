@@ -1513,7 +1513,7 @@ test('Guide: card lists preserve real slots, reserves, branch rules and evolutio
 
 test('The optional 3D fields mirror the map and wildlife visitors without a second save',()=>{
  const s=game.start('aqua')
- for(const [region,basic] of [['school',['silk','aqua','ember','leaf']],['water',['ripple','reed']],['mine',['geode','mole']],['city',['spark','coil']],['volcano',['spring','cinder']],['snow',['fluff','floe']]]){
+ for(const [region,basic] of [['school',['silk','aqua','ember','leaf']],['water',['ripple','reed']],['mine',['geode','mole']],['city',['spark','coil']],['volcano',['spring','cinder']],['snow',['fluff','floe']],['stars',['wisp','veil']]]){
   Object.assign(s,{region})
   for(const sky of game.dielSkies)for(const time of game.dielTimes){
    game.rest(s,time,sky)
@@ -1526,7 +1526,7 @@ test('The optional 3D fields mirror the map and wildlife visitors without a seco
    assert.equal(JSON.stringify(s),before)
   }
  }
- assert.deepEqual(meadow.forestActors({...s,region:'stars'}),[])
+ assert.deepEqual(meadow.forestActors({...s,region:'dragon'}),[])
  Object.assign(s,{region:'forest',dew:true,wins:['captain']})
  for(const sky of game.dielSkies)for(const time of game.dielTimes){
   game.rest(s,time,sky)
