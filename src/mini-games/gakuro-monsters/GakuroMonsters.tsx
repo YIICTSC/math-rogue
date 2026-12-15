@@ -41,7 +41,7 @@ import Sanctuary,{markings} from './Sanctuary'
 import StudyPanel from './StudyPanel'
 import {captureReceipt,useMonstersAudio} from './monstersAudio'
 import {monsterStrike,useMonstersCreatureAudio} from './monstersCreatureAudio'
-import {storyGuidance} from './storyGuidance'
+import {fieldObservationHint,storyGuidance} from './storyGuidance'
 import {LabIntroduction} from './LabIntroduction'
 import LostLights,{GroveOpening,GroveResult} from './LostLights'
 import {RivalBook,RivalIntro,RivalResult,rivalComment,battleRivalName} from './Rivals'
@@ -371,7 +371,9 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   const spot=fieldSpawn(s,id,fieldNow)
   wildSites[id]=spot?{x:spot.x,y:spot.y,revealed:foundSites[id]===fieldSiteKey(s,id,spot.site)}:null
  }
- const targetResting=storyPlace&&wild(storyPlace)&&wildSites[storyPlace]===null
+ const targetSite=story?.target?wildSites[story.target]:undefined
+ const targetResting=targetSite===null
+ const objectiveHint=fieldObservationHint(story,targetSite,t)
  const enterCup=()=>{if(bio.eligible(s))to(s.cup===8?'ending':'cup')}
  const cupButton=bio.eligible(s)&&<button className="gm-cta" onClick={enterCup}>{s.cup===8?t('優勝の記録','Champion record'):t('全国生物研究選手権','National championship')}</button>
  function round(next:Battle|undefined){
@@ -551,7 +553,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='field')return frame(null)
  if(page==='redPen')return box(<>{heading(t('先輩の赤ペン','Senior review'),()=>to('journal'))}<RedPencil s={s} t={t} save={trySave} motion={()=>to('motion')}/></>)
  if(page==='silkTrail')return box(<SilkTrail s={s} t={t} save={trySave} leave={()=>field()}/>)
- if(page==='route')return box(<>{heading(dragon?t('竜星総合学園 · 地図','Ryusei'):stars?t('星詠み魔法学園 · 地図','Hoshiyomi'):snow?t('白銀学園 · 地図','Shirogane'):volcano?t('紅蓮学園 · 地図','Guren'):city?t('雷明科学学園 · 地図','Raimei'):mine?t('岩峰工科学園 · 地図','Iwamine'):water?t('水鏡学園 · 地図','Mikagami'):forest?t('翠緑の森 · 地図','Jade Forest'):t('学園地区 · 地図','School district'))}<div className="gm-story-map-note" data-story-map=""><small>{t('次にやること','Next objective')}</small><strong>{goal}</strong>{story?.detail&&<p>{story.detail}</p>}</div>
+ if(page==='route')return box(<>{heading(dragon?t('竜星総合学園 · 地図','Ryusei'):stars?t('星詠み魔法学園 · 地図','Hoshiyomi'):snow?t('白銀学園 · 地図','Shirogane'):volcano?t('紅蓮学園 · 地図','Guren'):city?t('雷明科学学園 · 地図','Raimei'):mine?t('岩峰工科学園 · 地図','Iwamine'):water?t('水鏡学園 · 地図','Mikagami'):forest?t('翠緑の森 · 地図','Jade Forest'):t('学園地区 · 地図','School district'))}<div className="gm-story-map-note" data-story-map=""><small>{t('次にやること','Next objective')}</small><strong>{goal}</strong>{objectiveHint&&<p>{objectiveHint}</p>}</div>
  {forward}
  {storyTravel&&travel}
  {bio.towerOpen(s)&&<ResearchExpedition s={s} t={t} onTravel={goExpedition}/>}
@@ -576,7 +578,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <button type="button" className="gm-cta" onClick={()=>to('route')}>{t('地図で行き先を確認','Check the map')}</button>:
   <button type="button" className="gm-cta" onClick={()=>field()}>{t('フィールドへ','Back to field')}</button>
  return box(<>{heading(lab?t('生物室','Biology lab'):t('研究ノート','Journal'))}
- <LabIntroduction t={t} objective={goal} hint={story?.detail} action={mainAction}
+ <LabIntroduction t={t} objective={goal} hint={objectiveHint} action={mainAction}
   report={!s.dew&&lab?guide:null}
   essentials={!lab?<div className="gm-actions">
    <button onClick={()=>book('dex',page)}>{t('生物図鑑','Field guide')} {s.seen.length}/{bio.ids.length}</button>

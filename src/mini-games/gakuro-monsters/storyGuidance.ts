@@ -18,13 +18,8 @@ export function storyGuidance(s:Save,t:Tr):StoryGuidance|null {
     stage:s.region==='forest'?'forest':s.region==='school'?'survey':'open',step:'observe',target,
     label:t('観察：','Observe: ')+name(target),
     detail:s.alert.includes(target)
-      ? t('もう一度タップして、驚かせない方法を選ぼう。','Tap again and try a gentler approach.')
-      : ({
-          silk:t('校庭の中央より少し左。イトマユをタップしよう。','Tap Silk just left of center in the schoolyard.'),
-          leaf:t('校庭の左下でコノハネをタップしよう。','Tap Leaf at the lower left of the schoolyard.'),
-          glint:t('森の左上でコモレッコをタップしよう。','Tap Glint at the upper left of the forest.'),
-          spore:t('森の右側でキノコモリをタップしよう。','Tap Spore on the right side of the forest.'),
-        } as Partial<Record<Wild,string>>)[target] ?? t('地図の目印を見つけてタップしよう。','Find the marked creature on the map and tap it.'),
+      ? t('見つけたら近くで「観察」。驚かせない方法を選ぼう。','Once found, get close and choose Watch. Try a gentler approach.')
+      : t('フィールドで痕跡を探し、見つけたら近くで「観察」しよう。','Look for a trace in the field, then get close and choose Watch.'),
   })
  if(s.region==='dragon'){
   if(!bio.dragonNotes(s))return observe(s.observed.includes('scale')?'fang':'scale')
@@ -94,4 +89,14 @@ export function storyGuidance(s:Save,t:Tr):StoryGuidance|null {
   return {stage:waterOpen(s)?'open':'forest',step:'forest',label:t('地図から翠緑の森へ','Map → Forest'),
     detail:waterOpen(s)?t('森の地図から水鏡学園へ進めるよ。','Use the forest map to reach Mikagami.'):
       t('森でくらす２種の仲間を探そう。','Look for two species in the forest.')}
+}
+
+
+// Discovery is session-local and a captured encounter can leave its original tile.
+export function fieldObservationHint(story:StoryGuidance|null,site:{revealed:boolean}|null|undefined,t:Tr):string|undefined{
+ if(story?.step!=='observe')return story?.detail
+ if(site===null)return t('足あとが途切れたよ。少し待ってから、近くの別の場所を探そう。','The trail ends here. Wait a little, then look elsewhere nearby.')
+ if(site?.revealed===false)return t('フィールドで痕跡に近づくか「調べる」で見つけよう。見つけたら近くで「観察」。','Approach the trace or choose Inspect in the field. Once found, get close and choose Watch.')
+ if(site?.revealed===true)return t('見つけた生きものに近づいて「観察」しよう。','Get close to the creature you found and choose Watch.')
+ return story.detail
 }

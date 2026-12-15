@@ -6,7 +6,7 @@ const server=await createServer({configFile:false,server:{middlewareMode:true,wa
 after(()=>server.close())
 const base='/src/mini-games/gakuro-monsters/'
 const bio=await server.ssrLoadModule(base+'biology.ts')
-const {storyGuidance}=await server.ssrLoadModule(base+'storyGuidance.ts')
+const {fieldObservationHint,storyGuidance}=await server.ssrLoadModule(base+'storyGuidance.ts')
 function check(s,stage,step,target){
   const before=JSON.stringify(s)
   const ja=storyGuidance(s,j=>j)
@@ -94,4 +94,24 @@ test('every later school recommends only the next core activity',()=>{
  }
  s.cup=8
  assert.equal(storyGuidance(s,t).step,'complete')
+})
+
+test('discovery help matches the current trace, revealed creature and resting state',()=>{
+ const s=bio.start('leaf')
+ for(const tr of [j=>j,(_,e)=>e]){
+  const story=storyGuidance(s,tr),label=story.label
+  const hidden=fieldObservationHint(story,{revealed:false},tr)
+  const revealed=fieldObservationHint(story,{revealed:true},tr)
+  const waiting=fieldObservationHint(story,null,tr)
+  assert.match(hidden,/痕跡|trace/i)
+  assert.match(hidden,/調べる|Inspect/)
+  assert.match(revealed,/観察|Watch/)
+  assert.doesNotMatch(revealed,/痕跡|trace|調べる|Inspect/)
+  assert.match(waiting,/少し待って|Wait a little/)
+  assert.doesNotMatch([hidden,revealed,waiting].join(' '),/左|右|center|left|right|イトマユ|Silk/i)
+  assert.equal(story.label,label)
+ }
+ bio.observe(s,'silk',true);bio.observe(s,'leaf',true)
+ const report=storyGuidance(s,j=>j)
+ assert.equal(fieldObservationHint(report,null,j=>j),report.detail)
 })
