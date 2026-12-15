@@ -15,8 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 27c4ceb61c1b533e945cf0f26a7d9ce95a6c46f9
-      - run: test "$(git rev-parse HEAD)" = "27c4ceb61c1b533e945cf0f26a7d9ce95a6c46f9" && test "$(git rev-parse HEAD^{tree})" = "7bcf43c5416ad8d767b67ddfec43232eef239692"
+          ref: 069eb008371f7aa8ce799df6574b8a94a43aa9f5
+      - run: test "$(git rev-parse HEAD)" = "069eb008371f7aa8ce799df6574b8a94a43aa9f5" && test "$(git rev-parse HEAD^{tree})" = "c70c71e1d78280383d71db136228da0a079f0e6e"
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
@@ -29,7 +29,31 @@ jobs:
       - run: |
           pnpm exec vite preview --host 127.0.0.1 --port 4795 --strictPort &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4795/ > /dev/null && break || sleep 1; done
-          STAR_ALBUM_SHOTS="$RUNNER_TEMP/album" node scripts/test-star-ending-album-browser.mjs
+          node --input-type=module <<'NODE'
+          import {build} from 'esbuild'
+          import {chromium} from 'playwright'
+          import assert from 'node:assert/strict'
+          const bundle=await build({stdin:{contents:"export * from './endingAlbum';export * from './albumArtwork'",resolveDir:'src/mini-games/star-rescue'},bundle:true,platform:'node',format:'esm',write:false})
+          const {albumArtwork,allPostcards}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64'))
+          assert.deepEqual([...albumArtwork],allPostcards)
+          const ids=[...albumArtwork].map(x=>x.replace(/^pilot:/,'').replace(/^feat:/,'feat-'))
+          const b=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage']})
+          try{
+            const page=await b.newPage()
+            await page.route('**/*',r=>new URL(r.request().url()).origin==='http://127.0.0.1:4795'?r.continue():r.abort())
+            await page.goto('http://127.0.0.1:4795/')
+            const assets=await page.evaluate(async ids=>Promise.all(ids.map(async id=>{
+              const res=await fetch('/images/star-rescue/album/'+id+'.webp')
+              const data=await res.blob(),decoded=await createImageBitmap(data)
+              const size=[decoded.width,decoded.height];decoded.close()
+              return [res.status,data.type,...size]
+            })),ids)
+            assert.equal(assets.length,32)
+            for(const x of assets)assert.deepEqual(x,[200,'image/webp',960,540])
+            console.log('PASS all 32 artwork assets HTTP200/dimensions 960x540, no missing manifest entries')
+          }finally{await b.close()}
+          NODE
+          EXPECT_ALBUM_ART=1 STAR_ALBUM_SHOTS="$RUNNER_TEMP/album" node scripts/test-star-ending-album-browser.mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with:
