@@ -1,12 +1,13 @@
 import {useEffect,useRef,useState} from 'react'
 import type * as Three from 'three'
+import {installIwamineLandscape} from './iwamineLandscape'
 import {installSchoolLandscape} from './schoolLandscape'
 import {installMikagamiLandscape} from './mikagamiLandscape'
 import type {loadForestSenior} from './forestSenior'
 
-type Actor={id:'glint'|'spore'|'lantern'|'ripple'|'reed'|'chime'|'silk'|'wing'|'ember'|'leaf'|'aqua';x:number;y:number;near:boolean}
+type Actor={id:'glint'|'spore'|'lantern'|'ripple'|'reed'|'chime'|'silk'|'wing'|'ember'|'leaf'|'aqua'|'geode'|'mole';x:number;y:number;near:boolean}
 export type ForestBattleView={foeId:string;allyId:string;action?:import('./monsterModels').Motion;actionKey?:number|string}
-type Props={campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+type Props={mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -111,7 +112,7 @@ function landscape(T:Engine,scene:Three.Scene,trees:number[][]){
 function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senior,
                 models:typeof import('./monsterModels'),initial:Props){
   const {sculptMonster:sculpt,isSpecies}=models
-  const clearView=initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
+  const clearView=initial.mine?installIwamineLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.mine):initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
   const camera=new T.OrthographicCamera(-7.5,7.5,5.75,-5,.2,40)
   camera.position.set(0,20*sin60,10);camera.lookAt(0,0,0)
   const dark=initial.time==='night',evening=initial.time==='dusk',morning=initial.time==='dawn'
@@ -362,7 +363,7 @@ export default function ForestStage(props:Props){
    }
    start(canvas).catch(fail)
    return stop
- },[props.time,props.sky,key])
+ },[props.time,props.sky,props.mine?.open,key])
  return <div aria-hidden="true" data-forest-presentation={props.battleView?'battle':'explore'} data-stage={ready?'3d':'loading'} style={{position:'absolute',inset:'-7.5% 0 0',opacity:ready?1:0,pointerEvents:'none'}}>
    <canvas ref={node} style={{display:'block',width:'100%',height:'100%'}}/>
    {props.sky==='fog'&&<div style={{position:'absolute',inset:0,background:'linear-gradient(168deg,#b1f4ff4d,transparent 22%,#b5f9ff27 40%,transparent 54%,#cafcff37 79%,transparent)'}}/>}
