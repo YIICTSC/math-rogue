@@ -829,6 +829,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       updateActor(actor,resident,resident.name,dt,clock,.48);
       if(speaker?.id===resident.id)actor.mesh.rotation.y=Math.atan2(camera.position.x-actor.x,camera.position.z-actor.z);
       if(resident.id!==nearSpeaker||speaker)actor.label.hidden=true;
+      actor.mesh.visible=!speaker||speaker.id===resident.id;
     }
     for(const [id,actor] of residents)if(!active.has(id)){actor.label.remove();residents.delete(id);residentBodies.invalidate();}
     for(const id of ['board','mail'] as const){
@@ -880,7 +881,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const visibleResidents=speaker?Array.from(residents.entries()).filter(([id])=>id===speaker.id).map(([,actor])=>actor):Array.from(residents.values());
     for(const actor of visibleResidents)actorShadows.add(actor.shade);
     actorShadows.finish();
-    residentBodies.update(camera,()=>visibleResidents.map(actor=>actor.mesh));
+    residentBodies.update(camera,()=>Array.from(residents.values(),actor=>actor.mesh));
     renderer.render(scene,camera);
     if(!bakedStats){host.dataset.islandDrawCalls=String(renderer.info.render.calls);bakedStats=true;}
   }
