@@ -1078,3 +1078,32 @@
   min-height:44px;padding:1px 3px;font-size:11px;line-height:1.12;overflow-wrap:anywhere
  }
 }
+
+/* A party adds switch buttons. Keep every command tappable without overlapping
+   the field camera's own flexible battle opening. */
+@media(max-height:320px) and (orientation:landscape){
+ .gm-game[data-gakuro-monsters=battle] .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5)){
+  padding:3px;gap:2px
+ }
+ .gm-game[data-gakuro-monsters=battle] .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-strip{
+  padding-block:1px;min-height:46px
+ }
+ .gm-game[data-gakuro-monsters=battle] .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-view{
+  flex-basis:38px;min-height:38px
+ }
+ .gm-game .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-hand{
+  padding:1px 0 2px;gap:3px
+ }
+ .gm-game .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-hand button{
+  min-height:48px;padding:1px 3px;font-size:11px;line-height:1.12
+ }
+ .gm-game .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-actions{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(63px,1fr));gap:3px;padding:0
+ }
+ .gm-game .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-actions button{
+  min-height:44px;padding:1px 2px;font-size:11px;line-height:1.12;overflow-wrap:anywhere
+ }
+ .gm-game .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-status{
+  font-size:11px;line-height:1.13;padding:2px 5px
+ }
+}
