@@ -1223,3 +1223,23 @@
   bottom:calc(var(--gm-controls-bottom) + 100px);
  }
 }
+
+/* Give notes the HUD corner temporarily, so the close control is never
+   underneath a wrapped objective label. */
+.gm-game[data-gakuro-monsters=field] .gm-field-screen:has(.gm-map[data-open-field] .gm-habitat-note)>.gm-story-strip{
+ visibility:hidden;
+}
+.gm-game[data-gakuro-monsters=field] .gm-map[data-open-field] .gm-habitat-note{
+ top:var(--gm-top);left:var(--gm-left);
+ max-height:calc(100% - var(--gm-top) - var(--gm-bottom) - 8px);
+ overflow-y:auto;touch-action:pan-y;
+}
+.gm-game[data-gakuro-monsters=field] .gm-field-screen:has(.gm-map[data-open-field])>.gm-story-strip [data-story-field]{
+ line-height:1.2;
+}
+@media(max-width:350px){
+ .gm-game[data-gakuro-monsters=field] .gm-field-screen:has(.gm-map[data-open-field])>.gm-story-strip{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ }
+ .gm-game[data-gakuro-monsters=field] .gm-field-screen:has(.gm-map[data-open-field])>.gm-story-strip strong{grid-column:1/-1}
+}

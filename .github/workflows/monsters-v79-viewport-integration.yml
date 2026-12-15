@@ -1,4 +1,4 @@
-name: Monsters V79 field and shoreline proof (no deploy)
+name: Monsters V79 full field and travel proof (no deploy)
 on:
   push:
     branches: [codex/monsters-v79-viewport-integration]
@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ceb4afa1224ef70259f897f0ab2dded015a760d4
+          ref: d233e389a3158dc3d8a4e4402a60f7a3c0f77bc1
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -88,8 +88,8 @@ jobs:
             /public/web-audio/bgm-new/paper_plane_battle.ogg
             /public/bgm-new/victory.mp3
             /public/web-audio/bgm-new/victory.ogg
-      - run: test "$(git rev-parse HEAD)" = ceb4afa1224ef70259f897f0ab2dded015a760d4
-      - run: test "$(git rev-parse HEAD^{tree})" = d48449ba62dd67ff70c9578140553f15d6d156f0
+      - run: test "$(git rev-parse HEAD)" = d233e389a3158dc3d8a4e4402a60f7a3c0f77bc1
+      - run: test "$(git rev-parse HEAD^{tree})" = 1c7d2f029eed7da68cac6f4282e74608514efe86
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
@@ -250,6 +250,7 @@ jobs:
           try {
            await visit(1440,900,false);
            await visit(1440,900,true,false,'cross');
+           await visit(328,640,true);
            await visit(390,844,true);
            await visit(844,390,true);
            await visit(480,270,true);
