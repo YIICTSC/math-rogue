@@ -297,7 +297,8 @@ import './island.css';
 import './islandResidentMap.css';
 
 type Mode='real'|'play';
-const IslandVisitDevEntry=import.meta.env.DEV&&import.meta.env.VITE_ISLAND_VISIT_LOOPBACK==='1'
+const IslandVisitPublic=import.meta.env.VITE_ISLAND_VISIT_PUBLIC==='1';
+const IslandVisitDevEntry=IslandVisitPublic||import.meta.env.DEV&&import.meta.env.VITE_ISLAND_VISIT_LOOPBACK==='1'
  ?React.lazy(()=>import('./IslandVisitDevEntry')):null;
 
 type Panel='villaYuzuha'|'villaMameta'|'villaShion'|'creativeStudio'|'festival'|'clinic'|'neighborHome'|'harbor'|'salon'|'clothes'|'resort'|'supermarket'|'fair'|'airport'|'townHall'|'hotSpring'|'camp'|'seedShop'|'construction'|'terrainPlan'|'weatherLab'|'cinema'|'tailor'|'retailFurniture'|'retailGrocery'|'windHall'|'park'|'school'|'gym'|'district'|'sky'|'library'|'design'|'learningBoard'|'villa'|'settings'|'records'|'inventory'|'map'|'residents'|'workshop'|'lodge'|'visitor'|'market'|'fish'|'insects'|'sea'|'fossils'|'appraisal'|'museum'|'farm'|'kitchen'|'greenhouse'|'bank'|'post'|'cafe'|'orchard'|'flowerGarden'|'lodgeMove'|'consultation'|'bakery'|'lunch'|'resident'|'home'|'mail'|'paths'|'bridges'|'ponds'|'channel'|'outdoor'|'highlands';
@@ -3045,7 +3046,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        onClick={()=>{clearControls();setMessage('');setFestivalStart(undefined);setPanel('festival');}}>{panelTitle('festival')}</button>
        <IslandLearningBoard identity={state} lang={lang} visual={<IslandLearningBoardVisual lowQuality={lowQuality} lang={lang}/>}/>
        {IslandVisitDevEntry&&state.mode==='real'&&!assignment&&<React.Suspense fallback={null}>
-        <IslandVisitDevEntry lang={lang} project={()=>{const active=current.current;if(!active||active.mode!=='real')return null;
+        <IslandVisitDevEntry lang={lang} publicVisit={IslandVisitPublic} project={()=>{const active=current.current;if(!active||active.mode!=='real')return null;
          const terrain=islandFieldStationWorld(active);
          return {width:terrain.width,height:terrain.height,center:active.position,tiles:terrain.tiles.map(({x,z,terrain})=>({x,z,terrain}))};
         }}/>
