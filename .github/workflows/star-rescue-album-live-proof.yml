@@ -19,11 +19,10 @@ jobs:
           grep -m1 -E 'assets/index[^"]+\.js' index.html
           echo 'PASS public dedicated index and artwork exact hash'
       - name: Observe JS asset names
-        continue-on-error: true
         run: |
           set -euxo pipefail
           base='https://yiictsc.github.io/math-rogue'
-          url="$(grep -m1 -Eo 'src="[^"]*assets/index[^"]+\.js"' index.html | sed -E 's/^src="(\.\/|\/math-rogue\/|\/)?([^"]+)"$/\2/')"
+          url="$(python -c 'import html,re,json; s=open("index.html").read(); print(json.loads(html.unescape(re.search(r"""id="startup-config">(.+?)</script>""",s).group(1)))["entry"])')"
           curl -fLsS "$base/$url" -o launcher.js
           rescue="$(grep -Eo 'RescueOnly-[a-zA-Z0-9_-]+\.js' launcher.js | sed -n '1p')"
           curl -fLsS "$base/assets/$rescue" -o wrapper.js
