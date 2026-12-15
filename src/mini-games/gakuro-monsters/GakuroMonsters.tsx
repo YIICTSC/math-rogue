@@ -661,8 +661,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   const f=switchPreview(s,b,j)
   if(!f)return null
   const prediction=f.forecast?.cancelled?t('相手は行動できない','Foe cannot act'):
-   f.forecast?.attack?t('交代先 HP−','Incoming ally HP−')+f.forecast.loss:
-   t('相手は防御・補助','Foe defends or uses support')
+   f.forecast?.attack?t('交代先 HP−','Incoming ally HP−')+f.forecast.totalLoss+(f.forecast.statusLoss?t('（状態分込み）',' incl. status'):''):
+   t('相手は防御・補助','Foe defends or uses support')+(f.forecast?.statusLoss?' · '+t('交代先 HP−','Incoming ally HP−')+f.forecast.statusLoss:'')
   const hint=f.enabled?t('交代するとターン終了','Ends your turn')+' · '+prediction:
    f.reason==='down'?t('戦闘不能','Fainted'):f.reason==='used'?t('今のターンは交代済み','Already switched this turn'):f.reason==='energy'?t('エネルギー不足','Not enough energy'):''
   return <button key={j} data-switch-preview={j} disabled={!f.enabled} onClick={()=>act((d,r)=>{

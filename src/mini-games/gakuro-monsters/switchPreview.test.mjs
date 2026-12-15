@@ -29,13 +29,15 @@ test('captured partner retains its real hand, earns two wins and evolves',t=>{
   assert.equal(view.cost,1)
   assert.equal(view.forecast.attack,true)
   assert.equal(view.forecast.loss,game.enemyPreview(s,{...b,active:1}).loss)
+  assert.equal(view.forecast.statusLoss,Math.min(b.allies[1].hp-view.forecast.loss,4))
+  assert.equal(view.forecast.totalLoss,view.forecast.loss+view.forecast.statusLoss)
   assert.equal(game.swapAndEndTurn(s,b,1),true)
   assert.equal(b.active,1)
   assert.equal(b.turn,before.b.turn+1)
   assert.equal(b.energy,3)
   assert.equal(b.swapped,false)
   assert.deepEqual(b.allies[0],before.b.allies[0])
-  assert.ok(b.allies[1].hp<before.b.allies[1].hp)
+  assert.equal(before.b.allies[1].hp-b.allies[1].hp,view.forecast.totalLoss)
   assert.equal(switchPreview(s,b,0).enabled,true) // the next player turn has begun
   for(let action=0;action<100&&!b.outcome;action++){
    const a=game.ally(b)
