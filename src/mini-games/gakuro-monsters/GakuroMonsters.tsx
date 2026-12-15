@@ -334,9 +334,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const goal=story?.label??quest(s,t)
  const storyPlace:Place|undefined=story?.place??(story?.step==='report'?'lab':story?.step==='member'?'member':story?.step==='captain'?'captain':story?.target)
  const storyTravel=story?.step==='forest'||story?.step==='water'||story?.step==='travel'
- const immersiveField=natureView&&!low&&(s.region==='school'||s.region==='forest'||s.region==='water')
+ const immersiveField=natureView&&!low&&(s.region==='school'||s.region==='forest'||s.region==='water'||s.region==='mine')
  const fieldGoal=s.forestArea?t('高い道と沢沿いを見比べよう','Compare the high trail and the streamside'):immersiveField&&story?.step==='forest'&&s.region==='school'?t('森へ続く道を歩こう','Walk the path to the forest'):
- immersiveField&&story?.step==='water'&&s.region==='forest'?t('水鏡学園へ続く道を歩こう','Walk the path to Mikagami'):goal
+ immersiveField&&story?.step==='water'&&s.region==='forest'?t('水鏡学園へ続く道を歩こう','Walk the path to Mikagami'):
+ immersiveField&&story?.step==='travel'&&s.region==='water'&&bio.mineOpen(s)?t('岩峰工科学園へ続く道を歩こう','Walk the path to Iwamine'):goal
  const fieldNow=Date.now(),wildSites:Partial<Record<bio.Wild,{x:number;y:number;revealed:boolean}|null>>={}
  for(const id of s.forestArea?[]:fieldWilds(s.region)){
   const spot=fieldSpawn(s,id,fieldNow)

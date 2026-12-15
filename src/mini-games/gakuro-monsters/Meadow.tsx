@@ -304,7 +304,7 @@ export default function Meadow(props:Props){
   return ()=>window.clearTimeout(timeout)
  },[enabled,ready,onFailure])
  const walk3d=enabled&&ready
- const immersive=enabled&&(s.region==='school'||s.region==='forest'||s.region==='water')
+ const immersive=enabled&&(s.region==='school'||s.region==='forest'||s.region==='water'||s.region==='mine')
  const openExplore=immersive&&ready&&!props.suspended&&!props.battleView
  const routeExplore=walk3d&&!props.suspended&&!props.battleView
  const [look,setLook]=useState({yaw:0,pitch:0}),[miniOpen,showMini]=useState(false)
@@ -491,7 +491,7 @@ export default function Meadow(props:Props){
   onLostPointerCapture={e=>{if(drag.current?.id===e.pointerId)drag.current=null}}/>}
   {enabled&&!ready&&<span className="gm-forest-loading" role="status">{t('立体のフィールドを準備中…','Loading 3D field…')}</span>}
   {!openExplore&&localPoints.map(k=>{
-   if(routeExplore&&links.some(link=>link.exit.x===places[k][0]&&link.exit.y===places[k][1])&&(k==='trail'||k==='groveExit'))return null
+   if(routeExplore&&links.some(link=>link.exit.x===places[k][0]&&link.exit.y===places[k][1])&&(k==='trail'||k==='groveExit'||k==='waterExit'))return null
    const q=siteFor(k,props.wildSites)
    if(!q)return null
    const {x,y,revealed}=q,[,,ja,en]=places[k]
@@ -518,7 +518,7 @@ export default function Meadow(props:Props){
    <svg viewBox="0 0 150 100" role="img" aria-label={t('白い点が現在地、黄色が目標','White dot: you. Yellow: objective.')}>
     <rect width="150" height="100" rx="7" fill="#294b3d"/><path d="M0 55h150M75 0v100" stroke="#5d8464" strokeWidth="2"/>
     <text x="5" y="12" fill="#fff8df" fontSize="10">N</text>
-    {localPoints.filter(k=>k!=='trail'&&k!=='groveExit').map(k=>{
+    {localPoints.filter(k=>k!=='trail'&&k!=='groveExit'&&k!=='waterExit').map(k=>{
      const q=siteFor(k,props.wildSites);if(!q)return null
      return <circle key={k} cx={q.x*10+5} cy={q.y*10+5} r={k===props.storyTarget?4:2.7} fill={k===props.storyTarget?'#ffd360':q.revealed?'#abcda5':'#899fa4'}><title>{q.revealed?t(places[k][2],places[k][3]):t('痕跡','Trace')}</title></circle>
     })}
