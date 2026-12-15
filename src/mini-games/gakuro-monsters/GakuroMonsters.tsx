@@ -44,13 +44,13 @@ import {monsterStrike,useMonstersCreatureAudio} from './monstersCreatureAudio'
 import {storyGuidance} from './storyGuidance'
 import {LabIntroduction} from './LabIntroduction'
 import LostLights,{GroveOpening,GroveResult} from './LostLights'
-import {RivalBook,RivalIntro,RivalResult,rivalComment} from './Rivals'
+import {RivalBook,RivalIntro,RivalResult,rivalComment,battleRivalName} from './Rivals'
 import EchoTrail,{EchoNote} from './EchoTrail'
 import {DayPlan,DielVisit,DielEntry,skyText} from './Diel'
 import FieldNet from './FieldNet'
 import ChalkStory from './ChalkStory'
 import Classroom,{ClassResult} from './Classroom'
-import {CupLobby,CupIntro,CupResult,Awards,commentary} from './Nationals'
+import {CupLobby,CupIntro,CupResult,Awards,commentary,battleCupName} from './Nationals'
 import Relic,{Resonance} from './Relic'
 import RuneCircle from './RuneCircle'
 import IceCave from './IceCave'
@@ -631,10 +631,13 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   m.spendGuard?'◆−'+hit.guardSpent:
   m.seed!==undefined?t('種＋','Seed +')+hit.seed:m.sprout||m.shelter||m.seedHeal||m.seedWeak?t('種−','Seed −')+hit.fruit+(m.cleanse?t(' 浄化',' Cleanse'):''):
   m.generate&&!hit.generated?t('粒は使用済み','No more sparks'):m.description
+ const opponentWatch=b.rival?{id:b.rival.key,label:battleRivalName(b.rival.key,t)}:
+  b.cup?{id:'nationals-'+b.cup.round,label:battleCupName(b.cup.round,t)||t('対戦相手','Opponent')}:
+  b.school?{id:b.school,label:places[b.school][english?3:2]}:undefined
  const cue=forecast.cancelled?t('行動前に決着','Status KO'):forecast.attack?t('予告 HP−','Hit −')+forecast.loss:t('予告 · 補助','Support')
  const health=(id:Id,u:typeof a)=><div className="gm-unit"><strong>{bio.name(id)}</strong> {u.hp}/{u.max} <small>◆{u.guard} {(id==='oak'||id==='rootlet'||id==='reedveil')&&t('種','Seed')+u.seeds+'/3'} ☠{u.venom} ↓{u.weak}{u.counter>0&&' ↩'+u.counter}{u.charge>0&&' ϟ'+u.charge+'/3'}{u.burn>0&&' 🔥'+u.burn}{u.freeze>0&&(u===a?' ❄+1':' ❄−3')}{u.summon>0&&' ✦+5'}{u.mirage>0&&' ◇6'}{id==='wyrm'&&!u.spent&&(' ✦'+u.mana+'/2')}</small><progress max={u.max} value={u.hp}/></div>
  return frame(<div className="gm-battle" data-seamless-battle={seamless||undefined}><div className="gm-strip">{health(active.id,a)}{health(b.id,b.foe)}<Affinities t={t} attacker={active.id} defender={b.id}/>{studyButton}</div>
- <div className="gm-view">{!seamless&&<Stage english={english} monsterId={b.id} name={bio.name(b.id)} allyVariant={active.variant} allyId={active.id} allyName={bio.name(active.id)} mode="battle" cellar={b.cellar} coast={!!b.shore} grove={!!b.trial} classroom={!!b.lesson} tower={b.tower?.floor} tournament={!!b.cup} intentLabel={b.cellar||b.cup||b.tower?cue:undefined} awakened={b.foe.awake} allyAwakened={a.awake} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} cardName={b.cardName} cardEffect={b.cardEffect} actualDeltas={b.actualDeltas} action={b.action} actionKey={b.serial} lowPower={low}/>}
+ <div className="gm-view">{!seamless&&<Stage english={english} monsterId={b.id} name={bio.name(b.id)} allyVariant={active.variant} allyId={active.id} allyName={bio.name(active.id)} opponentWatch={opponentWatch} mode="battle" cellar={b.cellar} coast={!!b.shore} grove={!!b.trial} classroom={!!b.lesson} tower={b.tower?.floor} tournament={!!b.cup} intentLabel={b.cellar||b.cup||b.tower?cue:undefined} awakened={b.foe.awake} allyAwakened={a.awake} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} cardName={b.cardName} cardEffect={b.cardEffect} actualDeltas={b.actualDeltas} action={b.action} actionKey={b.serial} lowPower={low}/>}
  {b.trial&&<GroveOpening t={t}/>}
  {b.rival&&<RivalIntro b={b} t={t}/>}
  {b.cup&&<CupIntro t={t} b={b}/>}

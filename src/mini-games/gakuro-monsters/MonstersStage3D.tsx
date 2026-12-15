@@ -12,6 +12,7 @@ type StageProps = {
   mode?: 'battle'|'capture'|'evolution'|'dex'|'partner'
   allyId?: string
   allyName?: string
+  opponentWatch?: {id:string;label:string}
   variant?: boolean
   allyVariant?: boolean
   nursery?: 'forest'|'water'
@@ -841,6 +842,47 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
   scene.add(crest)
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   let ratio=1, width=0, height=0, raf=0, last=-100, tick=0, since=0, alive=true, onScreen=true
+  function watcher(id:string,left:boolean){
+    const root=new T.Group(), proxy=new T.Group()
+    const seed=Array.from(id).reduce((n,c)=>n+c.charCodeAt(0),0)
+    const coat=new T.MeshStandardMaterial({color:left?0x315f59:new T.Color().setHSL(seed*.382%1,.49,.36)})
+    const dark=new T.MeshStandardMaterial({color:0x243047}),skin=new T.MeshStandardMaterial({color:0xe0aa87})
+    function part(w:number,h:number,d:number,x:number,y:number,z:number,mat:Three.Material){
+      const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat);mesh.position.set(x,y,z);proxy.add(mesh)
+    }
+    part(.34,.44,.22,0,.53,0,coat);part(.23,.25,.22,0,.89,0,skin)
+    part(.25,.16+seed%3*.028,.25,0,1,0,dark)
+    for(const side of [-1,1]){
+      part(.115,.3,.14,.088*side,.17,0,dark)
+      part(.091,.31,.13,.205*side,.52,.035,coat)
+    }
+    part(.23,.042,.239,0,.65,.006,dark)
+    root.add(proxy);scene.add(root)
+    let onDispose:(()=>void)|undefined
+    const replace=(model:Three.Object3D, dispose:()=>void)=>{
+      if(!alive){dispose();return}
+      proxy.removeFromParent();release(proxy);root.add(model);onDispose=dispose;wake()
+    }
+    if(left){
+      void import('./forestSenior').then(({loadForestSenior})=>alive?loadForestSenior():undefined).then(hero=>{
+        if(hero){hero.pose(0,'idle');hero.root.scale.setScalar(.73);replace(hero.root,hero.dispose)}
+      }).catch(()=>{})
+    }else if(['mio','saku','ritsu'].includes(id)){
+      void import('three/addons/loaders/GLTFLoader.js').then(async({GLTFLoader})=>{
+        if(!alive)return
+        const {scene:model}=await new GLTFLoader().loadAsync(assetUrl('models/gakuro-monsters/rival-'+id+'.glb'))
+        const box=new T.Box3().setFromObject(model),size=box.getSize(new T.Vector3()),centre=box.getCenter(new T.Vector3())
+        if(!(size.y>0)){release(model);return}
+        const k=1.15/size.y
+        model.scale.multiplyScalar(k);model.position.set(-centre.x*k,-box.min.y*k,-centre.z*k)
+        replace(model,()=>{model.removeFromParent();release(model)})
+      }).catch(()=>{})
+    }
+    root.rotation.y=left?.91:-.91
+    return {root,dispose:()=>onDispose?.()}
+  }
+  const playerWatch=mode==='battle'&&ally?watcher('senior',true):undefined
+  const otherWatch=mode==='battle'&&ally&&props.opponentWatch?watcher(props.opponentWatch.id,false):undefined
   let action:Motion='idle',card='',previousZoom=1,effect:StageProps['cardEffect']
   let deltas:StageProps['actualDeltas']
   const start=new T.Vector3(),end=new T.Vector3()
@@ -959,6 +1001,8 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       }
     }
     place(foe,foeShadow,false)
+    if(playerWatch){playerWatch.root.position.set(-ratio*.78,-.68,-.88);playerWatch.root.scale.setScalar(Math.min(.94,ratio*.51))}
+    if(otherWatch){otherWatch.root.position.set(ratio*.78,-.65,-1);otherWatch.root.scale.setScalar(Math.min(.94,ratio*.51))}
     ripples.forEach((ring,i)=>{
       const who=i<2?foe:ally!
       const rippleId=i<2?monsterId:allyId
@@ -1309,6 +1353,7 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       document.removeEventListener('visibilitychange',wake)
       reduce.removeEventListener('change',wake)
       canvas.removeEventListener('webglcontextlost',fail)
+      playerWatch?.dispose();otherWatch?.dispose()
       release(scene)
       renderer.dispose()
       if(!ctx.isContextLost())renderer.forceContextLoss()
@@ -1366,13 +1411,13 @@ export default function MonstersStage3D(props:StageProps){
     void Promise.all([import('three'), import('./monsterModels')]).then(([T,models])=>{
       if(!active)return
       target.appendChild(canvas)
-      const stage=makeStage(T,models,canvas,{monsterId,name,allyId:current.current.allyId,variant:props.variant,allyVariant:current.current.allyVariant,nursery,mode,water:waterView,mine:mineView,tower:floor},controls,fail,visible=>{if(active)setReady(visible)})
+      const stage=makeStage(T,models,canvas,{monsterId,name,allyId:current.current.allyId,variant:props.variant,allyVariant:current.current.allyVariant,nursery,mode,water:waterView,mine:mineView,tower:floor,opponentWatch:props.opponentWatch},controls,fail,visible=>{if(active)setReady(visible)})
       engine.current=stage
       stage.play(current.current.motion,current.current.card,current.current.effect,current.current.changes)
       setReady(stage.ready)
     }).catch(fail)
     return stop
-  },[monsterId,hasAlly,mode,lowPower,waterView,mineView,floor,props.variant,nursery])
+  },[monsterId,hasAlly,mode,lowPower,waterView,mineView,floor,props.variant,nursery,props.opponentWatch?.id])
   useEffect(()=>{
     current.current={motion:initial,card:props.cardName,effect:props.cardEffect,allyId,allyVariant:props.allyVariant,changes:props.actualDeltas}
     engine.current?.selectAlly(allyId,props.allyVariant)
@@ -1809,6 +1854,14 @@ export default function MonstersStage3D(props:StageProps){
         if(!p||p.id!==e.pointerId)return
         controls.current.yaw+=(e.clientX-p.x)*.021;p.x=e.clientX;engine.current?.wake()
       }}/>
+    {mode==='battle'&&allyId&&([['ally',english?'Biology Club Senior':'生物部の先輩'], ...(props.opponentWatch?[['foe',props.opponentWatch.label]]:[])]).map(([side,label])=><div key={side} data-battle-watcher={side} style={{position:'absolute',top:tournamentView?arenaInset:'5%',[side==='ally'?'left':'right']:'3%',zIndex:2,pointerEvents:'none',fontSize:'clamp(9px,2vmin,13px)',textAlign:'center',color:'#fff8dc',textShadow:'0 1px 2px #143338,0 0 3px #143338',maxWidth:'23%'}}>
+      {!ready&&<svg aria-hidden="true" viewBox="0 0 36 48" style={{display:'block',margin:'0 auto',width:'clamp(16px,6vmin,38px)',transform:side==='foe'?'scaleX(-1)':undefined}}>
+        <path d={side==='ally'?'M9 22Q4 23 2 34l7-1 3-11M12 16h12l5 20h-6l1 10h-6l-1-10h-2l-1 10H8l2-17z':'M10 18h17l6 19H5z M10 34h16l-1 12h-5l-2-9-2 9h-6z'} fill={side==='ally'?'#378c78':'#765d98'} stroke="#203854" strokeWidth="1.4"/>
+        <path d="M10 12q0-8 8-8t8 8l4 2-4 3-2 5H13l-3-5z" fill="#e7b493" stroke="#203854" strokeWidth="1.4"/>
+        <path d="M9 13V9q1-8 10-8l7 4 1 7-5-3-3 3z" fill="#25354a"/>
+      </svg>}
+      <span>{label}</span>
+    </div>)}
     {!ready&&<div style={{...stageBox,paddingInline:allyId&&mode==='battle'?'14%':0,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none'}}>
       {allyId&&<Badge id={allyId} variant={props.allyVariant} awakened={props.allyAwakened}/>}<Badge id={monsterId} motionFrame={frame} variant={props.variant} awakened={props.awakened}/>
     </div>}

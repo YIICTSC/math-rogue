@@ -123,3 +123,5 @@ export function rivalComment(b:Battle,t:Tr){
   case 'ritsu':return t('律「残りの札で勝負だ！」','Ritsu: My last cards count!')
  }
 }
+
+export const battleRivalName=(id:Rival,t:Tr)=>names(t)[id][0]

@@ -90,3 +90,5 @@ export function commentary(b:Battle,t:Tr){
  if(b.actualDeltas?.effective)return t('弱点をついた！','A weakness hit!')
  return b.log
 }
+
+export const battleCupName=(round:number,t:Tr)=>profiles(t)[round]?.[1]
