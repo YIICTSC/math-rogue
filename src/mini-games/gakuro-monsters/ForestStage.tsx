@@ -1,11 +1,12 @@
 import {useEffect,useRef,useState} from 'react'
 import type * as Three from 'three'
+import {installSchoolLandscape} from './schoolLandscape'
 import {installMikagamiLandscape} from './mikagamiLandscape'
 import type {loadForestSenior} from './forestSenior'
 
-type Actor={id:'glint'|'spore'|'lantern'|'ripple'|'reed'|'chime';x:number;y:number;near:boolean}
+type Actor={id:'glint'|'spore'|'lantern'|'ripple'|'reed'|'chime'|'silk'|'wing'|'ember'|'leaf'|'aqua';x:number;y:number;near:boolean}
 export type ForestBattleView={foeId:string;allyId:string;action?:import('./monsterModels').Motion;actionKey?:number|string}
-type Props={river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+type Props={campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -110,7 +111,7 @@ function landscape(T:Engine,scene:Three.Scene,trees:number[][]){
 function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senior,
                 models:typeof import('./monsterModels'),initial:Props){
   const {sculptMonster:sculpt,isSpecies}=models
-  const clearView=initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):landscape(T,scene,initial.trees)
+  const clearView=initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
   const camera=new T.OrthographicCamera(-7.5,7.5,5.75,-5,.2,40)
   camera.position.set(0,20*sin60,10);camera.lookAt(0,0,0)
   const dark=initial.time==='night',evening=initial.time==='dusk',morning=initial.time==='dawn'

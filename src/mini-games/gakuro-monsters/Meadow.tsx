@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react'
 import MonsterHero from './MonsterHero'
 import {nearestHabitatClue,habitatClue} from './habitats'
+import HabitatSignal from './HabitatSignal'
 import MonstersStage3D from './MonstersStage3D'
 import {dielOrders,dielTarget,dielVisitor,type Wild,name,sweepSpots,relicPoint,runePoint,icePoint,thermalPoint,circuitPoint,cavePoint,gatePoint,type Save,type Region} from './biology'
 
@@ -85,10 +86,11 @@ class ViewBoundary extends React.Component<{fail:()=>void;children:React.ReactNo
  render(){return this.state.failed?null:this.props.children}
 }
 const riverSites={gate:[places.gate[0],places.gate[1]],school:[places.waterCaptain[0],places.waterCaptain[1]],slow:[places.ripple[0],places.ripple[1]],rapid:[places.reed[0],places.reed[1]],exit:[places.groveExit[0],places.groveExit[1]]} as const
+const campusSites={school:[places.captain[0],places.captain[1]],lab:[places.lab[0],places.lab[1]],shop:[places.shop[0],places.shop[1]],silk:[places.silk[0],places.silk[1]],herbs:[places.herbs[0],places.herbs[1]],leaf:[places.leaf[0],places.leaf[1]]} as const
 export function forestActors(s:Save){
- if(s.region!=='forest'&&s.region!=='water')return []
+ if(s.region!=='forest'&&s.region!=='water'&&s.region!=='school')return []
  return regionPoints(s).flatMap(k=>{
-  if(k!=='spore'&&k!=='glint'&&k!=='lantern'&&k!=='ripple'&&k!=='reed'&&k!=='chime')return []
+  if(k!=='spore'&&k!=='glint'&&k!=='lantern'&&k!=='ripple'&&k!=='reed'&&k!=='chime'&&k!=='silk'&&k!=='wing'&&k!=='ember'&&k!=='leaf'&&k!=='aqua')return []
   return [{id:k,x:places[k][0],y:places[k][1],near:distance(s,k)<=2.5}]
  })
 }
@@ -261,7 +263,8 @@ export default function Meadow(props:Props){
  const {s,english}=props,t=(ja:string,en:string)=>english?en:ja
  const latest=useRef(props);latest.current=props
  const pos=useRef<Pos>({x:s.x,y:s.y}),stick=useRef([0,0]),dash=useRef(false),keys=useRef(new Set<string>())
- const enabled=!!props.forestView&&(s.region==='forest'||s.region==='water')
+ const supports3d=s.region==='forest'||s.region==='water'||s.region==='school'
+ const enabled=!!props.forestView&&supports3d
  const [ready,setReady]=useState(false)
  const onReady=React.useCallback(()=>setReady(true),[])
  const onFailure=React.useCallback(()=>{
@@ -359,13 +362,13 @@ export default function Meadow(props:Props){
   stick.current=[Math.round(dx/length),Math.round(dy/length)];setKnob([dx/length*24,dy/length*24])
  }
  return <div className="gm-field">
- <div className="gm-map" data-forest-view={s.region==='forest'||s.region==='water'?(walk3d?'3d':enabled?'loading':'2d'):undefined} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
+ <div className="gm-map" data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
   <Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>
   {s.diel&&(s.region==='school'||s.region==='forest'||s.region==='water')&&<div className="gm-diel-sky" aria-hidden data-hour={s.diel.time} data-weather={s.diel.sky}/>}
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage battleView={props.battleView} x={s.x} y={s.y} {...motion} actors={forestActors(s)} trees={treesFor(s.region)} river={s.region==='water'?riverSites:undefined}
+     <ForestStage battleView={props.battleView} x={s.x} y={s.y} {...motion} actors={forestActors(s)} trees={treesFor(s.region)} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
@@ -391,7 +394,7 @@ export default function Meadow(props:Props){
   </div>}
   {clue&&<button type="button" className="gm-habitat-marker" data-habitat={clue.kind}
    style={at(clue.site.x+.56,clue.site.y-.32)} aria-label={t('生態の手がかり：','Habitat clue: ')+clue.label}
-   aria-expanded={openClue===clue.id} onClick={e=>{e.stopPropagation();setOpenClue(current=>current===clue.id?undefined:clue.id)}}><span aria-hidden="true">✧</span></button>}
+   aria-expanded={openClue===clue.id} onClick={e=>{e.stopPropagation();setOpenClue(current=>current===clue.id?undefined:clue.id)}}><HabitatSignal site={clue} time={s.diel?.time??'day'} observed={s.observed.includes(clue.id)} english={english} compact/></button>}
   {clue&&openClue===clue.id&&<aside className="gm-habitat-note" aria-label={t('生態の手がかり','Habitat clue')} onClick={e=>e.stopPropagation()}>
    <button type="button" aria-label={t('手がかりを閉じる','Close clue')} onClick={()=>setOpenClue(undefined)}>×</button>
    <div role="status"><strong>{clue.label}</strong><p>{clue.notice}</p><p>{clue.hint}</p></div>

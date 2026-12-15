@@ -1,0 +1,70 @@
+import type * as Three from 'three'
+import type {FieldGrid,FieldSite} from './mikagamiLandscape'
+
+type Engine=typeof Three
+type Prop=[number,number,number,number,number,number,number,number]
+/** Walkability remains the original Meadow grid; none of the decorations are colliders. */
+export function installSchoolLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,trees:readonly(readonly number[])[],sites:{
+  lab:FieldSite;school:FieldSite;shop:FieldSite;silk:FieldSite;herbs:FieldSite;leaf:FieldSite
+}){
+  const campus=new T.Group(),dummy=new T.Object3D(),color=new T.Color()
+  scene.add(campus)
+  const cubes:Prop[]=[],crowns:Prop[]=[],threads:Prop[]=[]
+  const pitch=g.zOf(1)-g.zOf(0)
+  const part=(x:number,y:number,e:number,w:number,h:number,l:number,hex:number,angle=0,batch=cubes)=>{
+    batch.push([g.xOf(x),g.hill(y)+e,g.zOf(y),w,h,l,hex,angle])
+  }
+  for(let x=0;x<15;x++)for(let y=0;y<10;y++){
+    const path=(y===5||y===6)&&x>=2&&x<=12||
+      (x===2||x===6)&&y>=2&&y<=5||x===2&&y>=6&&y<=8
+    part(x,y,-.085,1.003,.16,pitch+.004,path?0xd5bc96:[0x65a571,0x66a673,0x61a171][(x+2*y)%3])
+  }
+  for(let y=0;y<10;y++)if(y!==5&&y!==6){
+    part(9,y,.49,.14,.99,.15,0x735749)
+    for(const h of [.32,.65])part(9,y,h,.073,.098,pitch+.049,0xc4aa82)
+  }
+  for(const y of [4.49,6.51])part(9,y,.58,.192,1.16,.192,0x735749)
+  for(const [x,y] of trees){
+    part(x,y,.34,.156,.7,.156,0x684a32)
+    part(x,y,.91,.95,.68,.79,0x267052,.42,crowns)
+    part(x-.17,y+.13,1.08,.63,.52,.6,0x559951,-.74,crowns)
+  }
+  for(const [x,y,w,wall,roof] of [[...sites.lab,2.39,0xeddbb6,0x677c9a],[...sites.shop,1.47,0xf3c799,0x9b685b],[...sites.school,2.5,0xe8d9aa,0x488485]] as const){
+    // Front is set behind the map marker so interaction remains on its doorstep.
+    part(x,y-.67,.53,w,1.07,.98,wall)
+    part(x,y-.67,1.14,w+.19,.16,1.12,roof)
+    part(x,y-.67,1.25,w-.09,.08,.87,roof)
+    part(x,y-.23,.27,.33,.54,.10,0x345b68)
+    for(const s of [-1,1]){
+      part(x+s*w*.324,y-.227,.6,.33,.30,.08,0xf7efd5)
+      part(x+s*w*.324,y-.187,.6,.267,.231,.045,0x6cabbf)
+    }
+    part(x,y-.148,.74,.51,.14,.06,0x41857a)
+  }
+  const [hx,hy]=sites.herbs,[lx,ly]=sites.leaf
+  for(const [x,y] of [[hx,hy],[lx,ly]]){
+    part(x,y-.45,.045,1.28,.12,.39,0x927055)
+    for(let i=0;i<7;i++){
+      part(x+(i-3)*.158,y-.46,.14,.128,.19,.127,0x508746,i,crowns)
+      part(x+(i-3)*.158,y-.46,.26,.115,.119,.119,[0xf2dd78,0xeeb68c,0xe999a0][i%3],i,crowns)
+    }
+  }
+  const [sx,sy]=sites.silk
+  // Filaments/dew are small habitat cues, not an extra collectible.
+  for(let i=0;i<7;i++){
+    part(sx+.26*Math.cos(i*.93),sy-.32+.11*Math.sin(i*.93),.24,.258,.015,.021,0xb7e9db,i*.79,threads)
+    part(sx+.24*Math.cos(i*.91),sy-.32+.11*Math.sin(i*.91),.25,.075,.063,.068,0x9deada,i,crowns)
+  }
+  function mesh(p:Prop[],geo:Three.BufferGeometry){
+    const m=new T.InstancedMesh(geo,new T.MeshLambertMaterial({flatShading:true}),p.length)
+    for(let i=0;i<p.length;i++){
+      const [x,y,z,w,h,l,c,a]=p[i]
+      dummy.position.set(x,y,z);dummy.rotation.set(0,a,0);dummy.scale.set(w,h,l);dummy.updateMatrix()
+      m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,color.setHex(c))
+    }
+    campus.add(m)
+  }
+  mesh([...cubes,...threads],new T.BoxGeometry())
+  mesh(crowns,new T.DodecahedronGeometry(.73))
+  return ()=>{}
+}

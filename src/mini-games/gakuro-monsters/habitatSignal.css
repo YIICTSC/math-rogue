@@ -1,0 +1,11 @@
+.gm-habitat-signal{display:inline-grid;justify-items:center;pointer-events:none;color:#d0f5ff;gap:0;isolation:isolate}
+.gm-habitat-signal svg{height:1.65rem;width:2rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #071020)}
+.gm-habitat-signal[data-kind=leaf-shade]{color:#c9ffb9}
+.gm-habitat-signal[data-kind=leaf-litter]{color:#ffdfa6}
+.gm-habitat-signal[data-kind=shade-glow]{color:#fff1b5}
+.gm-habitat-caption{white-space:nowrap;padding:.05rem .25rem;border-radius:.3rem;background:#102031;color:#fff;font-size:.64rem;line-height:1.25}
+.gm-habitat-signal[data-highlight=true] svg{filter:drop-shadow(0 0 4px currentColor)}
+.gm-habitat-signal[data-highlight=true] .gm-habitat-motion{transform-origin:center;animation:gm-habitat-breathe 2.6s ease-in-out infinite}
+.gm-habitat-signal[data-compact=true] .gm-habitat-caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes gm-habitat-breathe{50%{opacity:.68;transform:translateY(-1.5px)}}
+@media(prefers-reduced-motion:reduce){.gm-habitat-signal .gm-habitat-motion{animation:none!important}}
