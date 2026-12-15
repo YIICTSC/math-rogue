@@ -1021,3 +1021,8 @@
 .gm-habitat-note{position:absolute;z-index:9;top:8px;left:8px;max-width:min(18rem,calc(100% - 16px));box-sizing:border-box;background:#142f2bf5;color:#fff4d7;border:1px solid #d6af63;border-radius:12px;padding:9px 48px 9px 11px;font-size:clamp(.66rem,2.8vw,.8rem);line-height:1.32;box-shadow:0 4px 15px #13292370}
 .gm-habitat-note strong{color:#ffe5a4}.gm-habitat-note p{margin:.28em 0 0}
 .gm-habitat-note button{position:absolute;top:0;right:0;width:44px;height:44px;background:transparent;border:0;color:#fff4d7;font-size:1.25rem}
+
+/* Reserve the lower HUD line while keeping room for the 3D scene's upper overscan. */
+@media (max-height:540px) and (orientation:landscape){
+ .gm-field-screen:not([data-scene-battle]) .gm-field .gm-map[data-forest-view='3d']{max-width:139cqh}
+}
