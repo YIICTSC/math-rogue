@@ -392,9 +392,16 @@ export default function Meadow(props:Props){
    data-moving={motion.moving||undefined} data-variant={walker.variant} aria-label={t('散歩中の仲間 · ','Walking partner · ')+name(walker.id)} role="img">
    <MonstersStage3D lowPower mode="dex" variant={walker.variant} name={name(walker.id)} monsterId={walker.id}/>
   </div>}
-  {clue&&<button type="button" className="gm-habitat-marker" data-habitat={clue.kind}
-   style={at(clue.site.x+.56,clue.site.y-.32)} aria-label={t('生態の手がかり：','Habitat clue: ')+clue.label}
-   aria-expanded={openClue===clue.id} onClick={e=>{e.stopPropagation();setOpenClue(current=>current===clue.id?undefined:clue.id)}}><HabitatSignal site={clue} time={s.diel?.time??'day'} observed={s.observed.includes(clue.id)} english={english} compact/></button>}
+  {clue&&<>
+   <span className="gm-habitat-site" data-habitat-site={clue.kind} style={at(clue.site.x+.33,clue.site.y-.3)} aria-hidden="true">
+    <HabitatSignal site={clue} time={s.diel?.time??'day'} observed={s.observed.includes(clue.id)} english={english} compact/>
+   </span>
+   <button type="button" className="gm-habitat-marker" data-habitat={clue.kind}
+    title={clue.label} aria-label={t('生態の手がかり：','Habitat clue: ')+clue.label} aria-keyshortcuts="h"
+    aria-expanded={openClue===clue.id} onClick={e=>{e.stopPropagation();setOpenClue(current=>current===clue.id?undefined:clue.id)}}>
+    <span aria-hidden="true">✧</span>
+   </button>
+  </>}
   {clue&&openClue===clue.id&&<aside className="gm-habitat-note" aria-label={t('生態の手がかり','Habitat clue')} onClick={e=>e.stopPropagation()}>
    <button type="button" aria-label={t('手がかりを閉じる','Close clue')} onClick={()=>setOpenClue(undefined)}>×</button>
    <div role="status"><strong>{clue.label}</strong><p>{clue.notice}</p><p>{clue.hint}</p></div>

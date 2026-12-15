@@ -1015,8 +1015,8 @@
 }
 
 /* Optional in-world observations; do not compete with the story objective. */
-.gm-map .gm-habitat-marker{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;z-index:7;width:44px;height:44px;padding:0;border:0;background:transparent;border-radius:50%;color:#fff4cb}
-.gm-habitat-marker>.gm-habitat-signal{display:grid;place-items:center;width:34px;height:34px;border:1px solid #f6d37c;background:#183b36ef;border-radius:50%;box-shadow:0 2px 9px #10231dcc}
+.gm-habitat-site{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:4;filter:drop-shadow(0 2px 2px #10231d)}
+.gm-map .gm-habitat-marker{position:absolute;right:6px;bottom:6px;display:grid;place-items:center;z-index:7;width:44px;height:44px;padding:0;border:1px solid #f6d37c;background:#183b36f2;border-radius:12px;color:#fff4cb;box-shadow:0 2px 8px #10231d90;font-size:1.25rem}
 .gm-map .gm-habitat-marker:focus-visible,.gm-map .gm-habitat-marker[aria-expanded=true]{outline:2px solid #ffdc87;outline-offset:-6px}
 .gm-habitat-note{position:absolute;z-index:9;top:8px;left:8px;max-width:min(18rem,calc(100% - 16px));box-sizing:border-box;background:#142f2bf5;color:#fff4d7;border:1px solid #d6af63;border-radius:12px;padding:9px 48px 9px 11px;font-size:clamp(.66rem,2.8vw,.8rem);line-height:1.32;box-shadow:0 4px 15px #13292370}
 .gm-habitat-note strong{color:#ffe5a4}.gm-habitat-note p{margin:.28em 0 0}
