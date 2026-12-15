@@ -2,12 +2,17 @@ import {fieldDashReactionMs,fieldReaction} from './fieldBehavior'
 import {fieldBehaviorCopy} from './fieldBehaviorCopy'
 import React, {useEffect, useRef, useState} from 'react'
 import MonsterHero from './MonsterHero'
+import ForestRidgeSketch from './ForestRidgeSketch'
+import {ridgeWalkable,ridgeTrees,ridgeObservations,ridgeLinks,ridgeLinkAt,type AnnexEntranceId} from './forestAnnex'
 import {openFieldRoutes,fieldRouteOpen,openFieldRouteAt} from './openFieldRoutes'
 import './openFieldControls.css'
 import {nearestHabitatClue,habitatClue} from './habitats'
 import HabitatSignal from './HabitatSignal'
 import MonstersStage3D from './MonstersStage3D'
 import {dielOrders,dielTarget,dielVisitor,type Wild,name,sweepSpots,relicPoint,runePoint,icePoint,thermalPoint,circuitPoint,cavePoint,gatePoint,type Save,type Region} from './biology'
+
+type RidgeObservationId=(typeof ridgeObservations)[number]['id']
+const ridgeTreePositions=ridgeTrees.map(([x,y])=>[x,y])
 
 export const places={
  wing:[...dielOrders.wing.spot,'アヤバネ','Wing'],lantern:[...dielOrders.lantern.spot,'トウロウガ','Lantern'],chime:[...dielOrders.chime.spot,'ミナモベル','Chime'],
@@ -60,7 +65,7 @@ export function regionPoints(s:Save){
  return regular
 }
 const treesFor=(region:Region)=>region==='dragon'?spires:region==='stars'?moonTrees:region==='snow'?pines:region==='volcano'?basalt:region==='city'?towers:region==='mine'?ores:region==='water'?waterTrees:region==='forest'?forestTrees:trees
-const free=(x:number,y:number,region:Region)=>x>=0&&x<15&&y>=0&&y<10&&
+const free=(x:number,y:number,region:Region,ridge=false)=>ridge?ridgeWalkable({x,y}):x>=0&&x<15&&y>=0&&y<10&&
  !(region==='school'&&x===9&&y!==5&&y!==6)&&!(region==='water'&&(x===5||x===9)&&y!==5)&&
  !treesFor(region).some(([a,b])=>x===a&&y===b)
 export type MeadowWildSites=Readonly<Partial<Record<Wild,{x:number;y:number;revealed:boolean}|null>>>
@@ -74,13 +79,13 @@ function nearby(p:Pos,net:boolean,s:Save,sites?:MeadowWildSites){
  // Research-only appearances never displace the original encounters.
  return regionPoints(s).filter(k=>!dielTarget(k)&&(!net||wild(k))&&distance(p,k,sites)<=1.5).sort((a,b)=>distance(p,a,sites)-distance(p,b,sites))[0]
 }
-function route(from:Pos,to:Pos,region:Region){
+function route(from:Pos,to:Pos,region:Region,ridge=false){
  const queue=[{x:from.x,y:from.y,path:[] as Pos[]}],seen=new Set([from.x+15*from.y])
  for(const p of queue){
   if(p.x===to.x&&p.y===to.y)return p.path
   for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){
    const x=p.x+dx,y=p.y+dy,key=x+y*15
-   if(free(x,y,region)&&!seen.has(key)){seen.add(key);queue.push({x,y,path:[...p.path,{x,y}]})}
+   if(free(x,y,region,ridge)&&!seen.has(key)){seen.add(key);queue.push({x,y,path:[...p.path,{x,y}]})}
   }
  }
  return []
@@ -112,7 +117,7 @@ export function forestActors(s:Save,sites?:MeadowWildSites){
  })
 }
 type BattleView={foeId:string;allyId:string;action?:'idle'|'attack'|'hit'|'win'|'capture'|'guard'|'special'|'swap'|'walk'|'evolve';actionKey?:number|string}
-type Props={followRoute?:(id:ReturnType<typeof openFieldRoutes>[number]['id'])=>boolean;wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
+type Props={followRidge?:(id:AnnexEntranceId)=>boolean;inspectRidge?:(id:RidgeObservationId)=>boolean;followRoute?:(id:ReturnType<typeof openFieldRoutes>[number]['id'])=>boolean;wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
 const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:boolean}){
  return <svg className="gm-land" viewBox="0 0 750 500" preserveAspectRatio="none" aria-hidden="true">
  <defs>
@@ -277,7 +282,11 @@ const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:bool
  </svg>
 })
 export default function Meadow(props:Props){
- const {s,english}=props,t=(ja:string,en:string)=>english?en:ja
+ const {s,english}=props
+ const ridge=s.region==='forest'&&s.forestArea==='ridge'
+ const localPoints=ridge?[]:regionPoints(s)
+ const ridgeRoutes=s.region==='forest'?ridgeLinks:[]
+ const t=(ja:string,en:string)=>english?en:ja
  const latest=useRef(props);latest.current=props
  const pos=useRef<Pos>({x:s.x,y:s.y}),stick=useRef([0,0]),dash=useRef(false),keys=useRef(new Set<string>())
  const supports3d=s.region==='forest'||s.region==='water'||s.region==='school'||s.region==='mine'||s.region==='city'||s.region==='volcano'||s.region==='snow'||s.region==='stars'||s.region==='dragon'
@@ -303,10 +312,10 @@ export default function Meadow(props:Props){
  const pickRef=useRef<((clientX:number,clientY:number)=>Pos|null)|null>(null)
  const drag=useRef<{id:number;x:number;y:number;ax:number;ay:number;moved:boolean}|null>(null)
  const adjustLook=(x:number,y:number)=>setLook(old=>({yaw:(old.yaw+x)%(2*Math.PI),pitch:Math.max(-.16,Math.min(.4,old.pitch+y))}))
- const links=routeExplore?openFieldRoutes(s.region).filter(link=>fieldRouteOpen(s,link)):[]
+ const links=routeExplore&&!ridge?openFieldRoutes(s.region).filter(link=>fieldRouteOpen(s,link)):[]
 
  const [openClue,setOpenClue]=useState<Wild|undefined>()
- const nearbyClue=props.suspended?undefined:nearestHabitatClue(s)
+ const nearbyClue=props.suspended||ridge?undefined:nearestHabitatClue(s)
  const clue=nearbyClue?habitatClue(nearbyClue.id,t):undefined
  useEffect(()=>{if(openClue&&openClue!==nearbyClue?.id)setOpenClue(undefined)},[openClue,nearbyClue?.id])
  const walker=s.walk===undefined?undefined:s.roster[s.walk]
@@ -314,15 +323,29 @@ export default function Meadow(props:Props){
   // A new area has no previous footprints. Avoid starting the companion
   // directly on an encounter or beyond the edge of the map.
   const around=[[-1,0],[0,1],[1,0],[0,-1]].map(([dx,dy])=>({x:s.x+dx,y:s.y+dy}))
-  return around.find(p=>free(p.x,p.y,s.region)&&!regionPoints(s).some(k=>distance(p,k,props.wildSites)===0))??around.find(p=>free(p.x,p.y,s.region))??{x:s.x,y:s.y}
+  return around.find(p=>free(p.x,p.y,s.region,ridge)&&!localPoints.some(k=>distance(p,k,props.wildSites)===0))??around.find(p=>free(p.x,p.y,s.region))??{x:s.x,y:s.y}
  })
  const [motion,setMotion]=useState({dx:0,dy:1,moving:false,stepMs:136}),[knob,setKnob]=useState([0,0])
  const [dashReaction,setDashReaction]=useState(false)
- const path=useRef<{steps:Pos[];goal?:Place}>({steps:[]})
+ const path=useRef<{steps:Pos[];goal?:Place;ridgeGoal?:RidgeObservationId}>({steps:[]})
+ const [ridgeNote,showRidgeNote]=useState<RidgeObservationId>()
+ const currentRidgeNote=ridge&&!props.suspended&&ridgeObservations.find(o=>o.id===ridgeNote)
+ function inspectRidge(id:RidgeObservationId){if(latest.current.inspectRidge?.(id))showRidgeNote(id)}
+ useEffect(()=>{
+  if(currentRidgeNote&&Math.hypot(s.x-currentRidgeNote.cell.x,s.y-currentRidgeNote.cell.y)>1.5)showRidgeNote(undefined)
+ },[currentRidgeNote,s.x,s.y])
  function interact(net=false,observe=false){
   if(latest.current.suspended)return
   path.current={steps:[]}
-  const live=latest.current.s,guest=dielVisitor(live)
+  const live=latest.current.s
+  if(ridge){
+   if(!net){
+    const here=pos.current,site=ridgeObservations.find(({cell})=>Math.hypot(here.x-cell.x,here.y-cell.y)<=1.5)
+    if(site)inspectRidge(site.id)
+   }
+   return
+  }
+  const guest=dielVisitor(live)
   const fallback=!net&&guest&&distance(pos.current,guest)<=1.5?guest:undefined
   const sites=latest.current.wildSites
   const found=nearby(pos.current,net||observe,live,sites)??fallback
@@ -337,11 +360,12 @@ export default function Meadow(props:Props){
   if(wild(goal)&&siteFor(goal,latest.current.wildSites)?.revealed===false){latest.current.discoverWild?.(goal);return}
   latest.current.visit(goal,false,true)
  }
- function walk(x:number,y:number,goal?:Place){
+ function walk(x:number,y:number,goal?:Place,ridgeGoal?:RidgeObservationId){
   if(latest.current.suspended)return
-  const steps=route(pos.current,{x,y},s.region)
+  const steps=route(pos.current,{x,y},s.region,ridge)
+  if(ridgeGoal&&Math.hypot(pos.current.x-x,pos.current.y-y)<=1.5){path.current={steps:[]};inspectRidge(ridgeGoal);return}
   if(goal&&distance(pos.current,goal,latest.current.wildSites)<1.5){path.current={steps:[]};actOnGoal(goal);return}
-  if(steps.length)path.current={steps,goal}
+  if(steps.length)path.current={steps,goal,ridgeGoal}
  }
  useEffect(()=>{
   let reactionTimer:ReturnType<typeof setTimeout>|undefined
@@ -354,7 +378,7 @@ export default function Meadow(props:Props){
    if(camera.current.active&&['BracketLeft','BracketRight','Backslash'].includes(key)){
     e.preventDefault();if(key==='Backslash')setLook({yaw:0,pitch:0});else adjustLook(key==='BracketLeft'?.17:-.17,0);return
    }
-   if(key==='KeyH'&&!e.isComposing){
+   if(key==='KeyH'&&!ridge&&!e.isComposing){
     const site=nearestHabitatClue(latest.current.s)
     if(site){e.preventDefault();if(!e.repeat)setOpenClue(current=>current===site.id?undefined:site.id)}
     return
@@ -390,7 +414,7 @@ export default function Meadow(props:Props){
    const stepMs=dash.current||held('ShiftLeft','ShiftRight')?73:go?136:83
    if(!immediate&&performance.now()-last<stepMs)return
    const p=pos.current, next=go?{x:p.x+dx,y:p.y+dy}:path.current.steps.shift()
-   if(!next||!free(next.x,next.y,s.region)||go&&dx&&dy&&(!free(next.x,p.y,s.region)||!free(p.x,next.y,s.region))){
+   if(!next||!free(next.x,next.y,s.region,ridge)||go&&dx&&dy&&(!free(next.x,p.y,s.region,ridge)||!free(p.x,next.y,s.region,ridge))){
     setMotion(m=>m.moving?{...m,moving:false}:m);return
    }
    if(stepMs===73){
@@ -400,11 +424,18 @@ export default function Meadow(props:Props){
    }
    last=performance.now();setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:true,stepMs});pos.current=next
    if(latest.current.s.walk!==undefined)follow(p)
-   if(camera.current.routes&&latest.current.followRoute){
+   if(s.region==='forest'&&latest.current.followRidge){
+    const link=ridgeLinkAt(ridge?'ridge':'main',next)
+    if(link&&latest.current.followRidge(link.id)){reset();return}
+   }
+   if(!ridge&&camera.current.routes&&latest.current.followRoute){
     const link=openFieldRouteAt(latest.current.s,next.x,next.y)
     if(link&&latest.current.followRoute(link.id)){reset();return}
    }
    latest.current.move(next)
+   const ridgeGoal=path.current.ridgeGoal
+   const site=ridgeGoal&&ridgeObservations.find(obs=>obs.id===ridgeGoal)
+   if(site&&Math.hypot(next.x-site.cell.x,next.y-site.cell.y)<=1.5){path.current={steps:[]};inspectRidge(site.id);return}
    const goal=path.current.goal
    if(goal&&distance(next,goal,latest.current.wildSites)<=1.1){path.current={steps:[]};actOnGoal(goal)}
   }
@@ -419,7 +450,7 @@ export default function Meadow(props:Props){
   stick.current=[Math.round(dx/length),Math.round(dy/length)];setKnob([dx/length*24,dy/length*24])
  }
  const dashStep=dashReaction&&!props.suspended&&!props.battleView
- const nearestReaction=!props.battleView&&!props.suspended?regionPoints(s)
+ const nearestReaction=!props.battleView&&!props.suspended?localPoints
   .filter(wild).filter(k=>siteFor(k,props.wildSites)?.revealed===true&&
    fieldReaction(k,distance(s,k,props.wildSites)<=2.5,dashStep))
   .sort((a,b)=>distance(s,a,props.wildSites)-distance(s,b,props.wildSites))[0]:undefined
@@ -446,18 +477,18 @@ export default function Meadow(props:Props){
   }}
   onLostPointerCapture={()=>{drag.current=null}}
   data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} onClick={e=>{if(openExplore)return;const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
-  <Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>
+  {ridge?<ForestRidgeSketch idPrefix="gm" walkable={(x,y)=>ridgeWalkable({x,y})}/>:<Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>}
   {s.diel&&(s.region==='school'||s.region==='forest'||s.region==='water')&&<div className="gm-diel-sky" aria-hidden data-hour={s.diel.time} data-weather={s.diel.sky}/>}
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} actors={forestActors(s,props.wildSites)} trees={treesFor(s.region)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
+     <ForestStage ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} actors={ridge?[]:forestActors(s,props.wildSites)} trees={ridge?ridgeTreePositions:treesFor(s.region)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
   </div>}
   {enabled&&!ready&&<span className="gm-forest-loading" role="status">{t('立体のフィールドを準備中…','Loading 3D field…')}</span>}
-  {!openExplore&&regionPoints(s).map(k=>{
+  {!openExplore&&localPoints.map(k=>{
    if(routeExplore&&links.some(link=>link.exit.x===places[k][0]&&link.exit.y===places[k][1])&&(k==='trail'||k==='groveExit'))return null
    const q=siteFor(k,props.wildSites)
    if(!q)return null
@@ -485,15 +516,24 @@ export default function Meadow(props:Props){
    <svg viewBox="0 0 150 100" role="img" aria-label={t('白い点が現在地、黄色が目標','White dot: you. Yellow: objective.')}>
     <rect width="150" height="100" rx="7" fill="#294b3d"/><path d="M0 55h150M75 0v100" stroke="#5d8464" strokeWidth="2"/>
     <text x="5" y="12" fill="#fff8df" fontSize="10">N</text>
-    {regionPoints(s).filter(k=>k!=='trail'&&k!=='groveExit').map(k=>{
+    {localPoints.filter(k=>k!=='trail'&&k!=='groveExit').map(k=>{
      const q=siteFor(k,props.wildSites);if(!q)return null
      return <circle key={k} cx={q.x*10+5} cy={q.y*10+5} r={k===props.storyTarget?4:2.7} fill={k===props.storyTarget?'#ffd360':q.revealed?'#abcda5':'#899fa4'}><title>{q.revealed?t(places[k][2],places[k][3]):t('痕跡','Trace')}</title></circle>
     })}
     {links.map(link=><circle key={link.id} cx={link.exit.x*10+5} cy={link.exit.y*10+5} r="4" fill="#7ddad5"><title>{t(link.ja,link.en)}</title></circle>)}
+    {ridgeRoutes.map(link=>{const cell=ridge?link.ridgeExit:link.mainExit;return <circle key={link.id} cx={cell.x*10+5} cy={cell.y*10+5} r="4.2" fill="#d2ef85"><title>{t(link.ja,link.en)}</title></circle>})}
+    {ridge&&ridgeObservations.map(o=><circle key={o.id} cx={o.cell.x*10+5} cy={o.cell.y*10+5} r="4.2" fill="#fdd371"><title>{t(o.ja,o.en)}</title></circle>)}
     <circle cx={s.x*10+5} cy={s.y*10+5} r="4.5" fill="#fff" stroke="#213b36" strokeWidth="1.4"/>
    </svg>
    {links.map(link=><button key={link.id} type="button" onClick={()=>{showMini(false);walk(link.exit.x,link.exit.y)}}>{t(link.ja,link.en)}</button>)}
+   {ridge&&ridgeObservations.map(o=><button key={o.id} type="button" data-ridge-observation={o.id} onClick={()=>{showMini(false);walk(o.cell.x,o.cell.y,undefined,o.id)}}>{s.ridgeNotes?.includes(o.id)?'✓ ':'✧ '}{t(o.ja,o.en)}</button>)}
+   {ridgeRoutes.map(link=>{const cell=ridge?link.ridgeExit:link.mainExit;return <button data-ridge-link={link.id} key={link.id} type="button" onClick={()=>{showMini(false);walk(cell.x,cell.y)}}>{ridge?t('森に戻る：','Return to forest: '):''}{t(link.ja,link.en)}</button>})}
   </aside>}
+  {!openExplore&&ridgeRoutes.map(link=>{
+   const cell=ridge?link.ridgeExit:link.mainExit
+   return <button type="button" className="gm-open-flat-exit" data-ridge-link={link.id} style={{...at(cell.x,cell.y),transform:cell.x>=12?'translate(-85%,-50%)':cell.x<=1?'translate(-10%,-50%)':undefined,maxWidth:'42%',whiteSpace:'normal',lineHeight:1.12}} key={link.id} onClick={e=>{e.stopPropagation();walk(cell.x,cell.y)}}>{ridge?t('森に戻る：','Return: '):''}{t(link.ja,link.en)}</button>
+  })}
+  {ridge&&!openExplore&&ridgeObservations.map(o=><button type="button" key={o.id} className="gm-open-flat-exit" data-ridge-observation={o.id} aria-label={t(o.ja,o.en)} title={t(o.ja,o.en)} style={at(o.cell.x,o.cell.y)} onClick={e=>{e.stopPropagation();walk(o.cell.x,o.cell.y,undefined,o.id)}}>{s.ridgeNotes?.includes(o.id)?'✓':'✧'}</button>)}
   {!immersive&&links.map(link=><button className="gm-open-flat-exit" type="button" style={at(link.exit.x,link.exit.y)} key={link.id} onClick={e=>{e.stopPropagation();walk(link.exit.x,link.exit.y)}}>{t(link.ja,link.en)}</button>)}
   {walker&&<div className="gm-walk gm-wild" style={at(trail.x,trail.y)} data-walker={walker.id}
    data-large={walker.id==='wing'||walker.id==='chime'||walker.id==='wyrm'||walker.id==='weaver'||walker.id==='reedveil'||undefined}
@@ -514,6 +554,13 @@ export default function Meadow(props:Props){
    <button type="button" aria-label={t('手がかりを閉じる','Close clue')} onClick={()=>setOpenClue(undefined)}>×</button>
    <div role="status"><strong>{clue.label}</strong><p>{clue.notice}</p><p>{clue.hint}</p></div>
   </aside>}
+  {currentRidgeNote&&<aside className="gm-habitat-note" data-ridge-note={currentRidgeNote.id} aria-label={t('観察メモ','Observation note')} onClick={e=>e.stopPropagation()}>
+   <button type="button" aria-label={t('観察メモを閉じる','Close observation note')} onClick={()=>showRidgeNote(undefined)}>×</button>
+   <div role="status"><strong>{t(currentRidgeNote.ja,currentRidgeNote.en)}</strong>
+    <p>{t(currentRidgeNote.noticeJa,currentRidgeNote.noticeEn)}</p>
+    <p>{t(currentRidgeNote.promptJa,currentRidgeNote.promptEn)}</p>
+   </div>
+  </aside>}
   <div className="gm-hero" style={at(s.x,s.y)}><MonsterHero {...motion}/></div>
  </div>
  <div className="gm-field-behavior">
@@ -526,7 +573,7 @@ export default function Meadow(props:Props){
  <div className="gm-ctrl-actions">
  <button onPointerDown={e=>{dash.current=true;e.currentTarget.setPointerCapture(e.pointerId)}} onLostPointerCapture={()=>dash.current=false}>{t('ダッシュ','Dash')}</button>
  <button onClick={()=>interact(false,true)}>{t('観察','Watch')}</button>
- <button onClick={()=>interact(true)}>{t('捕獲網','Net')}</button>
+ {!ridge&&<button onClick={()=>interact(true)}>{t('捕獲網','Net')}</button>}
  <button className="gm-cta" onClick={()=>interact()}>{t('調べる','Inspect')}</button>
  </div>
  </div></div>

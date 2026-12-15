@@ -1,4 +1,5 @@
 import {fieldIsVisible,validFieldCaptures,type FieldCaptures} from './fieldSpawns'
+import {ridgeObservations,ridgeWalkable} from './forestAnnex'
 import {batFamily,batSolution,batSpecies} from './batSpecies'
 import {coneFamily,coneSpecies} from './coneSpecies'
 import {validReports,restoreReports,type Reports} from './clubReports'
@@ -233,7 +234,7 @@ export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','re
 export type Wild=typeof wildlife[number]
 export type Region='school'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
 export type Save={
- version:3; fieldCaptures?:FieldCaptures; snowLoad?:1|2; senses?:number; redPen?:Reports; silkTrail?:SilkTrail; river?:1|2; riverTrials?:number; echo?:EchoStep; diel?:Diel; machine?:1|2; lab?:Partial<Record<LabId,1|2>>; yard?:Partial<Record<YardId,1|2>>; cellar?:1|2|3|4; shore?:Shore; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
+ version:3; forestArea?:'ridge'; ridgeNotes?:Array<(typeof ridgeObservations)[number]['id']>; fieldCaptures?:FieldCaptures; snowLoad?:1|2; senses?:number; redPen?:Reports; silkTrail?:SilkTrail; river?:1|2; riverTrials?:number; echo?:EchoStep; diel?:Diel; machine?:1|2; lab?:Partial<Record<LabId,1|2>>; yard?:Partial<Record<YardId,1|2>>; cellar?:1|2|3|4; shore?:Shore; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
 export function start(id:Id):Save{
@@ -243,7 +244,7 @@ export const storageKey='learning_rogue.gakuro-monsters.v1'
 export function valid(s:Save):boolean{
  const n=(x:number,limit=1e8)=>Number.isSafeInteger(x)&&x>=0&&x<=limit
  const subset=<T,>(list:T[],pool:readonly T[])=>Array.isArray(list)&&new Set(list).size===list.length&&list.every(item=>pool.includes(item))
- return s?.version===3&&validFieldCaptures(s.fieldCaptures)&&n(s.x,14)&&n(s.y,9)&&[s.net,s.coins,s.potions,s.study].every(x=>n(x))&&s.net>=1&&s.net<=3&&
+ return s?.version===3&&validFieldCaptures(s.fieldCaptures)&&validForestArea(s)&&validRidgeNotes(s)&&n(s.x,14)&&n(s.y,9)&&[s.net,s.coins,s.potions,s.study].every(x=>n(x))&&s.net>=1&&s.net<=3&&
  Array.isArray(s.roster)&&s.roster.every(p=>p&&ids.includes(p.id)&&
  (p.favorite===undefined||p.favorite===true)&&
  (p.nickname===undefined||typeof p.nickname==="string"&&p.nickname.length>0&&normalizeNickname(p.nickname)===p.nickname)&&
@@ -271,6 +272,9 @@ export function valid(s:Save):boolean{
  (s.cup===undefined||n(s.cup,8)&&(s.cup===0||eligible(s)))&&
  (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s)||s.region==='city'&&cityOpen(s)||s.region==='volcano'&&volcanoOpen(s)||s.region==='snow'&&snowOpen(s)||s.region==='stars'&&starsOpen(s)||s.region==='dragon'&&dragonOpen(s))
 }
+const validForestArea=(s:Save)=>s.forestArea===undefined||s.forestArea==='ridge'&&s.region==='forest'&&ridgeWalkable(s)
+const validRidgeNotes=(s:Save)=>s.ridgeNotes===undefined||Array.isArray(s.ridgeNotes)&&s.ridgeNotes.length<=ridgeObservations.length&&
+ new Set(s.ridgeNotes).size===s.ridgeNotes.length&&s.ridgeNotes.every(id=>ridgeObservations.some(note=>note.id===id))&&Array.isArray(s.wins)&&forestOpen(s)
 // Retain the original storage slot for launcher deletion. Never rewrite on read.
 export function migrate(input:unknown):Save{
  if(!input||typeof input!=='object'||!('version' in input))throw new Error('Invalid journal')
@@ -287,9 +291,14 @@ export function migrate(input:unknown):Save{
   const converted:Save={...legacy,version:3,gates:false}
   if(valid(converted)&&(legacy.region==='school'||legacy.region==='forest'))return converted
  }else if(input.version===3){
-  const {silkTrail,redPen,senses,snowLoad,fieldCaptures,...base}=input as Save
-  if(valid(base)){
-   const ecology=fieldCaptures!==undefined&&validFieldCaptures(fieldCaptures)?{...base,fieldCaptures}:base
+  const {silkTrail,redPen,senses,snowLoad,fieldCaptures,forestArea,ridgeNotes,...base}=input as Save
+  // Legacy records still refer to the original forest. Damaged coordinates
+  // belonging to the optional annex can instead return to its base trail.
+  const terrain=forestArea==='ridge'&&validForestArea({...base,forestArea})?{...base,forestArea}:
+   forestArea!==undefined&&base.region==='forest'?{...base,x:2,y:5}:base
+  if(valid(terrain)){
+   const journal=ridgeNotes!==undefined&&validRidgeNotes({...terrain,ridgeNotes})?{...terrain,ridgeNotes}:terrain
+   const ecology=fieldCaptures!==undefined&&validFieldCaptures(fieldCaptures)?{...journal,fieldCaptures}:journal
    const clean=senses!==undefined&&validSensors({...ecology,senses})?{...ecology,senses}:ecology
    const rest=snowLoad!==undefined&&validSnowLoad({...clean,snowLoad})?{...clean,snowLoad}:clean
    return restoreReports(silkTrail===undefined?rest:restoreTrail(rest,silkTrail),redPen)
@@ -725,6 +734,7 @@ export function travel(s:Save,where:Region){
  if(s.region==='city'&&where!=='mine'&&where!=='volcano')return
  if(s.region==='mine'&&where!=='water'&&where!=='city')return
  if(s.region==='water'&&where!=='forest'&&where!=='mine')return
+ delete s.forestArea
  s.region=where;s.x=where==='school'?4:2;s.y=5
 }
 function bonus(s:Save,id:Id){
@@ -1851,6 +1861,7 @@ export function rest(s:Save,time:DielTime,sky:DielSky){
  return true
 }
 export function dielVisitor(s:Save){
+ if(s.forestArea)return undefined
  return dielSpecies.find(id=>{
   const rule=dielOrders[id]
   return s.region===rule.region&&s.diel?.time===rule.time&&s.diel.sky===rule.sky&&allowedHere(s,id)

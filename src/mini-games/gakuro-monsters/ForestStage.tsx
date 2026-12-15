@@ -1,6 +1,7 @@
 import {fieldReaction} from './fieldBehavior'
 import {useEffect,useRef,useState} from 'react'
 import type * as Three from 'three'
+import {installRidgeLandscape,ridgeHeight} from './ridgeLandscape'
 import {installOpenFieldLandscape} from './openFieldLandscape'
 import {installRyuseiLandscape} from './ryuseiLandscape'
 import {installHoshiyomiLandscape} from './hoshiyomiLandscape'
@@ -16,7 +17,7 @@ type Actor={id:'glint'|'spore'|'lantern'|'ripple'|'reed'|'chime'|'silk'|'wing'|'
 export type ForestBattleView={foeId:string;allyId:string;action?:import('./monsterModels').Motion;actionKey?:number|string}
 export type OpenFieldLook={yaw:number;pitch:number}
 export type OpenFieldPicker=(clientX:number,clientY:number)=>{x:number;y:number}|null
-type Props={immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+type Props={ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -127,7 +128,10 @@ function landscape(T:Engine,scene:Three.Scene,trees:number[][]){
 function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senior,
                 models:typeof import('./monsterModels'),initial:Props){
   const {sculptMonster:sculpt,isSpecies}=models
-  const clearView=initial.dragon?installRyuseiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.dragon):initial.stars?installHoshiyomiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.stars):initial.snow?installShiroganeLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.snow):initial.volcano?installGurenLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.volcano):initial.city?installRaimeiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.city):initial.mine?installIwamineLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.mine):initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
+  const ridge=initial.ridge?installRidgeLandscape(T,scene,{xOf,zOf,hill},initial.trees):undefined
+  const yAt=(x:number,y:number)=>ridge?ridgeHeight(x,y):hill(y)
+  const worldHeight=(wx:number,wz:number)=>yAt(wx+7,wz*sin60+4.5)
+  const clearView=ridge?ridge.clearView:initial.dragon?installRyuseiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.dragon):initial.stars?installHoshiyomiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.stars):initial.snow?installShiroganeLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.snow):initial.volcano?installGurenLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.volcano):initial.city?installRaimeiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.city):initial.mine?installIwamineLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.mine):initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
   // Both cameras share the same renderer and field scene. Battle framing and
   // the legacy overhead board keep their existing world projection.
   const hasOpenField=!!initial.immersive&&!(initial.dragon||initial.stars||initial.snow||initial.volcano||initial.city||initial.mine||initial.river)
@@ -144,7 +148,11 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     if(!rect.width||!rect.height||cx<rect.left||cx>=rect.right||cy<rect.top||cy>=rect.bottom)return null
     ndc.set(2*(cx-rect.left)/rect.width-1,1-2*(cy-rect.top)/rect.height)
     ray.setFromCamera(ndc,follow)
-    if(!ray.ray.intersectPlane(ground,intersection))return null
+    if(ridge){
+      const hit=ray.intersectObject(ridge.terrain,false)[0]
+      if(!hit)return null
+      intersection.copy(hit.point)
+    }else if(!ray.ray.intersectPlane(ground,intersection))return null
     const x=Math.round(intersection.x+7),y=Math.round(intersection.z*sin60+4.5)
     return x>=0&&x<15&&y>=0&&y<10?{x,y}:null
   }
@@ -164,7 +172,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     const ring=new T.Mesh(new T.RingGeometry(.435,.455,30),new T.MeshBasicMaterial({
       color:a.id==='lantern'?0xfffbb3:0xffefad,transparent:true,opacity:.44,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1
     }))
-    ring.rotation.x=-Math.PI/2;ring.position.set(xOf(a.x),hill(a.y)+.018,zOf(a.y))
+    ring.rotation.x=-Math.PI/2;ring.position.set(xOf(a.x),yAt(a.x,a.y)+.018,zOf(a.y))
     const shadow=contact.clone();shadow.position.copy(ring.position)
     root.add(m.parent);scene.add(root,shadow,ring)
     return {m,root,ring,shadow,size}
@@ -245,7 +253,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
   }
   function pose(p:Props,x:number,y:number,phase:number,moving:boolean,arc:number,cameraBlend:number,clock:number,battleAge:number,wake:()=>void,safe?:readonly [number,number]){
     senior.pose(phase,moving&&cameraBlend===0?(p.stepMs===73?'run':'walk'):'idle')
-    senior.root.position.set(xOf(x),hill(y),zOf(y))
+    senior.root.position.set(xOf(x),yAt(x,y),zOf(y))
     senior.root.rotation.y=Math.atan2(p.dx,p.dy)
     if(p.x!==initial.x||p.y!==initial.y||moving)walked=true
     prepare(p.battleView,wake)
@@ -258,6 +266,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       const sx=Math.sin(yaw),sz=Math.cos(yaw)
       const distance=3.78
       follow.position.set(cx+sx*distance,cy+1.68+3*pitch,cz+sz*distance)
+      if(ridge)follow.position.y=Math.max(follow.position.y,worldHeight(follow.position.x,follow.position.z)+1.31)
       if(!walked)senior.root.rotation.y=Math.atan2(-sx,-sz)
       lookAt.set(cx-sx*2.42,cy+.76-pitch*.32,cz-sz*2.42)
       follow.lookAt(lookAt)
@@ -267,13 +276,15 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       follow.updateMatrixWorld(true)
     }
     clearView(x,y,cameraBlend,panorama?follow.position:undefined)
-    focus.set(xOf(Math.max(2,Math.min(12,x))),hill(y),zOf(Math.max(1,Math.min(8,y))))
+    focus.set(xOf(Math.max(2,Math.min(12,x))),0,zOf(Math.max(1,Math.min(8,y))))
+    focus.y=ridge?worldHeight(focus.x,focus.z):hill(y)
     // Models face +Z locally (field convention). The trainer uses the same
     // line as their creature but stays outside the two opposing positions.
     const rightSideX=1.01,rightSideZ=-.28
     const facing=Math.atan2(rightSideX,rightSideZ)
     senior.root.position.x+=(focus.x-1.81-senior.root.position.x)*cameraBlend
     senior.root.position.z+=(focus.z+.56-senior.root.position.z)*cameraBlend
+    if(ridge)senior.root.position.y=worldHeight(senior.root.position.x,senior.root.position.z)
     senior.root.rotation.y+=Math.atan2(Math.sin(facing-senior.root.rotation.y),Math.cos(facing-senior.root.rotation.y))*cameraBlend
     contact.position.copy(senior.root.position);contact.position.y+=.018
     target.copy(focus);target.x-=.25;target.multiplyScalar(cameraBlend)
@@ -299,6 +310,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     for(const {m,root} of combatants){
       const side=root.userData.isFoe?1:-1
       root.position.set(focus.x+side*rightSideX,focus.y+.04,focus.z+side*rightSideZ)
+      if(ridge)root.position.y=worldHeight(root.position.x,root.position.z)+.04
       root.rotation.y=facing+(side>0?Math.PI:0)
       m.pose(clock,side<0?p.battleView?.action??'idle':'idle',battleProgress)
     }
@@ -311,12 +323,12 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       const near=a.near
       root.visible=!p.battleView||a.id!==p.battleView.foeId
       ring.visible=!p.battleView&&!!near
-      ring.position.set(xOf(a.x),hill(a.y)+.018,zOf(a.y))
+      ring.position.set(xOf(a.x),yAt(a.x,a.y)+.018,zOf(a.y))
       shadow.position.copy(ring.position);shadow.visible=root.visible
       const same=Math.abs(a.x-x)<.7&&Math.abs(a.y-y)<.67
       const toward=a.x>x?-1:1
       const response=!p.battleView?fieldReaction(a.id,near,!!p.dashReaction):undefined
-      root.position.set(xOf(a.x)+(same?-.42*toward:0),hill(a.y)+.04+(response?.lift??0),zOf(a.y))
+      root.position.set(xOf(a.x)+(same?-.42*toward:0),yAt(a.x,a.y)+.04+(response?.lift??0),zOf(a.y))
       root.scale.setScalar((same?.72:a.id==='lantern'?1.25:1.08)*(response?.scale??1)/size)
       root.rotation.y=toward*((near?.44:.19)+(response?.turn??0))
       root.rotation.x=(a.id==='spore'?-.32:-.52)+(response?.lean??0)
@@ -444,7 +456,7 @@ export default function ForestStage(props:Props){
    }
    start(canvas).catch(fail)
    return stop
- },[props.time,props.sky,props.immersive,props.mine?.open,props.city?.open,props.volcano?.open,props.snow?.open,props.stars?.open,props.dragon?.open])
+ },[props.time,props.sky,props.ridge,props.immersive,props.mine?.open,props.city?.open,props.volcano?.open,props.snow?.open,props.stars?.open,props.dragon?.open])
  return <div aria-hidden="true" data-forest-presentation={props.battleView?'battle':'explore'} data-stage={ready?'3d':'loading'} style={{position:'absolute',inset:'-7.5% 0 0',opacity:ready?1:0,pointerEvents:'none'}}>
    <canvas ref={node} style={{display:'block',width:'100%',height:'100%'}}/>
    {props.sky==='fog'&&<div style={{position:'absolute',inset:0,background:'linear-gradient(168deg,#b1f4ff4d,transparent 22%,#b5f9ff27 40%,transparent 54%,#cafcff37 79%,transparent)'}}/>}

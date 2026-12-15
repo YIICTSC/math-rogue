@@ -41,7 +41,7 @@ export function validFieldCaptures(value:unknown):value is FieldCaptures|undefin
    Number.isInteger(rec.site)&&rec.site>=0&&rec.site<3)
 }
 
-type FieldContext=Pick<Save,'region'|'fieldCaptures'>
+type FieldContext=Pick<Save,'region'|'fieldCaptures'|'forestArea'>
 const readyAt=(s:FieldContext,id:Wild,now:number)=>{
  const rec=s.fieldCaptures?.[id]
  // A clock corrected backwards must not leave a required encounter gone indefinitely.
@@ -50,7 +50,7 @@ const readyAt=(s:FieldContext,id:Wild,now:number)=>{
 export function fieldSpawn(s:FieldContext,id:Wild,now:number):{x:number;y:number;site:number}|undefined{
  if(!timestamp(now)||!known(id))return
  const [region,...slots]=catalog[id]
- if(s.region!==region||readyAt(s,id,now)!==undefined)return
+ if(s.region!==region||s.forestArea||readyAt(s,id,now)!==undefined)return
  const rec=s.fieldCaptures?.[id]
  const site=rec?(rec.site+1)%slots.length:0
  const [x,y]=slots[site]
@@ -63,7 +63,7 @@ export function fieldIsVisible(s:FieldContext&Pick<Save,'x'|'y'>,id:Wild,now:num
 }
 
 export function nextFieldRespawn(s:FieldContext,now:number):number|undefined{
- if(!timestamp(now))return
+ if(!timestamp(now)||s.forestArea)return
  let next:number|undefined
  for(const id of ids)if(catalog[id][0]===s.region){
   const at=readyAt(s,id,now)
