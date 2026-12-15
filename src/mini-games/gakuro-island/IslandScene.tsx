@@ -83,7 +83,7 @@ function IslandVisitorCanvas({source,projection,world,ponds,paused,presented}:{
 }
 
 const ground={grass:'#95c382',sand:'#efd09d',sea:'#78bac6',river:'#7fc6c7',bridge:'#c08f61',plaza:'#dbb994',path:'#d1ae80'} as const;
-function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite,fieldStations,builtLodgeOrigin,laidPaths,pathCursor,ponds,channel,waterfall,outdoorFixtures,highlands,highlandRamp,seasonalPickups,getVisitorPoses,onVisitorPresented,paused,islandFlagPixels,wearableDesigns,reward}:IslandSceneProps&{reward?:IslandReward}){
+function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite,fieldStations,builtLodgeOrigin,laidPaths,pathCursor,ponds,channel,waterfall,outdoorFixtures,highlands,highlandRamp,seasonalPickups,getVisitorPoses,onVisitorPresented,paused,islandFlagPixels,wearableDesigns,conversationResident,reward}:IslandSceneProps&{reward?:IslandReward}){
   const rewardPosition=useRef<HTMLDivElement>(null);
   const canvas=useRef<HTMLCanvasElement>(null), size=useRef<VisitorProjection>({unit:1,x:0,z:0,width:1,height:1,ratio:1});
   const pondTiles=useMemo(()=>ponds?.length?new Map(islandPondVisualCells(world,ponds).map(p=>[p.x+','+p.z,p.sandy])):undefined,[world,ponds]);
@@ -108,7 +108,10 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
     const draw=()=>{
       const width=Math.max(1,el.clientWidth),height=Math.max(1,el.clientHeight),ratio=Math.min(window.devicePixelRatio||1,1.5);
       el.width=Math.round(width*ratio);el.height=Math.round(height*ratio);ctx.scale(ratio,ratio);
-      const unit=Math.max(10,Math.min(width/13,height/12)), x=width/2-(state.position.x+.5)*unit,z=height/2-(state.position.z+.5)*unit;
+      const speaker=residents.find(person=>person.id===conversationResident);
+      const view=speaker??state.position;
+      const unit=Math.max(10,Math.min(width/13,height/12))*(speaker?2.9:1);
+      const x=width/2-(view.x+.5)*unit,z=(speaker?height*.38:height/2)-(view.z+.5)*unit;
       size.current={unit,x,z,width,height,ratio};
       const bubble=rewardPosition.current;
       if(bubble){
@@ -271,7 +274,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
     return()=>observer?.disconnect();
-  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,fieldStations,builtLodgeOrigin,laidPaths,pathCursor,pondTiles,channel,waterfall,fixtures,heights,ramp,seasonalPickups,flagAnchor,islandFlagPixels,wearableDesigns,reward?.id]);
+  },[world,state,residents,conversationResident,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,fieldStations,builtLodgeOrigin,laidPaths,pathCursor,pondTiles,channel,waterfall,fixtures,heights,ramp,seasonalPickups,flagAnchor,islandFlagPixels,wearableDesigns,reward?.id]);
   return <><canvas className="gi-scene-canvas" data-island-path-inlays-2d={laidPaths?.filter(p=>p.design).length||undefined} data-island-design-flag-2d={flagAnchor&&islandFlagPixels?'posted':undefined} data-island-seasonal-2d={seasonalPickups?.length??0} data-island-lodge-2d={lodge&&[lodge.x,lodge.z].join(',')} data-island-pond-discs={pondTiles?.size||undefined} data-island-channel-2d={channel?.length||undefined} data-island-waterfall-2d={waterfall&&[waterfall.x,waterfall.z,waterfall.dx,waterfall.dz].join(",")} data-island-outdoor-2d={fixtures?.length||undefined} data-island-highland-access-style={ramp&&(ramp.style??"slope")} data-island-highland-ramp-2d={ramp&&[ramp.x,ramp.z,ramp.dx,ramp.dz].join(',')} data-island-highland-2d={heights?.size||undefined} ref={canvas} aria-hidden="true" onClick={event=>{
     if(!onTileSelect)return;
     const box=event.currentTarget.getBoundingClientRect(),{unit,x,z}=size.current;
@@ -307,7 +310,7 @@ export default function IslandScene({reward,...current}:IslandSceneProps&{reward
     }
   },[props.world,props.waterfall,props.lowQuality,props.conditions.season,fallback,fieldWorkClock]);
   const station=(id:'board'|'mail')=>{const p=props.fieldStations?.find(item=>item.id===id);return p?p.x+','+p.z:undefined;};
-  return <div className="gi-scene" data-island-scene data-island-umbrella={!props.oceanDive?.submerged&&wearableDesigns.umbrellaOpen?'open':'closed'} data-island-home-anchor={props.homeSite?props.homeSite.x+','+props.homeSite.z:undefined} data-island-home-level={props.homeSite?.level}
+  return <div className="gi-scene" data-island-scene data-island-scene-conversation={props.conversationResident} data-island-umbrella={!props.oceanDive?.submerged&&wearableDesigns.umbrellaOpen?'open':'closed'} data-island-home-anchor={props.homeSite?props.homeSite.x+','+props.homeSite.z:undefined} data-island-home-level={props.homeSite?.level}
     data-island-board-location={station('board')} data-island-mail-location={station('mail')}
     data-island-seasonal-count={props.seasonalPickups?.length??0} data-island-hair={props.state.salonStyle?.look?props.state.salonStyle.look.shape+"-"+props.state.salonStyle.look.tone:"none"} data-island-look={props.state.clothesWardrobe?.wear??'none'} data-island-wear={props.state.wardrobe?.wear??'none'} data-island-renderer={fallback?'2d':'webgl'} aria-label={props.label??'Island scenery'}>
     {fallback?<IslandFallback {...props} reward={reward}/>:<>

@@ -17,3 +17,36 @@
 .island-errand button{justify-self:start}
 .island-errand-actions{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
 .island-errand-actions button{display:inline-flex;gap:.3rem;align-items:center}
+
+/* Keep the resident and the original world visible; reveal journal details only on demand. */
+.gakuro-island:has(.island-resident-overlay) :is(.island-hud,.island-bottom,.gi-scene-labels){visibility:hidden}
+.gakuro-island .island-resident-overlay{
+ align-items:end;background:linear-gradient(0deg,#152f367a 0%,transparent 53%);
+ padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))
+}
+.gakuro-island .island-resident-sheet{
+ width:min(520px,100%);max-height:min(48dvh,100%);padding:.44rem .68rem .48rem;border-radius:17px;
+ border:1px solid #fff7e7;background:#fff8e9;box-sizing:border-box
+}
+.gakuro-island .island-resident-sheet:has(.island-resident-details[open]){max-height:min(76dvh,100%)}
+.gakuro-island .island-resident-sheet header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0}
+.gakuro-island .island-resident-sheet header h2{font-size:clamp(.98rem,2.5vh,1.22rem);margin:.18rem 0}
+.gakuro-island .island-resident-sheet header button,.island-resident-voice-tools button{min-width:44px;min-height:44px;padding:0;display:grid;place-items:center}
+.island-resident-sheet .island-friendship{gap:.25rem}
+.island-resident-speech{display:flex;align-items:center;gap:.48rem}
+.island-resident-speech blockquote{flex:1;padding:.2rem 0;border:0;background:none;font-size:clamp(.9rem,3.1vw,1.03rem);line-height:1.43}
+.island-resident-voice-tools{display:flex;gap:.3rem;flex-shrink:0}
+.island-resident-voice-tools button[aria-pressed=true]{background:#e5decf}
+.island-resident-details summary{display:list-item;width:fit-content;box-sizing:border-box;min-height:44px;align-content:center;font-size:.84rem;color:#305951;padding:.04rem .32rem;cursor:pointer}
+.island-resident-details-body{display:grid;gap:.55rem;padding:.26rem 0 .2rem}
+.island-resident-details .island-friendship-card{grid-template-columns:1fr auto}
+.island-resident-sheet .island-friendship-notice{font-size:.82rem}
+@media(max-width:360px){.island-resident-sheet .island-resident-speech{gap:.28rem}.island-resident-voice-tools{gap:.18rem}}
+@media(max-height:410px) and (orientation:landscape){
+ .gakuro-island .island-resident-sheet{padding:.15rem .62rem .25rem}
+ .island-resident-details summary{min-height:44px}
+}
+.island-resident-details:not([open])>.island-resident-details-body{display:none}
+.island-resident-full-line{font-size:.84rem;margin-top:.25rem}
+.island-resident-full-line summary{width:fit-content;min-height:36px;align-content:center;padding:.03rem .2rem;cursor:pointer;color:#305951}
+.island-resident-full-line:not([open])>span{display:none}
