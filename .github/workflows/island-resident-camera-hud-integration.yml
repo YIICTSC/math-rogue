@@ -91,7 +91,7 @@ jobs:
             const page=await browser.newPage({viewport:{width,height},hasTouch:touch,locale:'ja-JP'}),errors=[];
             page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(35000);
             const requests={glb:0,png:0};
-            await page.route(url=>['/models/protagonists/','/models/protagonists/wardrobe/'].some(folder=>['glb','png'].some(ext=>url.pathname.endsWith(folder+id+'.'+ext))),async route=>{
+            await page.route(url=>['/models/protagonists/','/models/sports-wardrobe/'].some(folder=>['glb','png'].some(ext=>url.pathname.endsWith(folder+id+'.'+ext))),async route=>{
              const ext=new URL(route.request().url()).pathname.split('.').at(-1);
              if(ext!=='glb'&&ext!=='png')return route.continue();
              requests[ext]++;
