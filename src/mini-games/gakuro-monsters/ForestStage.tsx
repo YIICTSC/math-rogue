@@ -175,7 +175,30 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     const dpr=Math.min(1.75,devicePixelRatio||1,1344/Math.max(1,canvas.clientWidth))
     return [Math.round(canvas.clientWidth*dpr),Math.round(canvas.clientHeight*dpr)] as const
   }
-  function pose(p:Props,x:number,y:number,phase:number,moving:boolean,arc:number,cameraBlend:number,clock:number,battleAge:number,wake:()=>void){
+  const landscapeScreen=matchMedia('(orientation: landscape)')
+  const bounds=new T.Box3(), measureBox=new T.Box3(), point=new T.Vector3()
+  function secureProjection(safe:readonly [number,number],halfHeight:number,baseZoom:number,blend:number){
+    // Include the senior and the two models, never background decoration.
+    bounds.makeEmpty()
+    for(const root of [senior.root,...combatants.map(c=>c.root)]){
+      if(!root.visible)continue
+      measureBox.setFromObject(root)
+      if(measureBox.isEmpty())continue
+      for(let i=0;i<8;i++){
+        point.set(i&1?measureBox.max.x:measureBox.min.x,i&2?measureBox.max.y:measureBox.min.y,i&4?measureBox.max.z:measureBox.min.z)
+        bounds.expandByPoint(point.applyMatrix4(camera.matrixWorldInverse))
+      }
+    }
+    if(bounds.isEmpty())return
+    const fraction=safe[1]-safe[0],span=Math.max(.001,bounds.max.y-bounds.min.y)
+    const zoom=Math.min(baseZoom,(2*halfHeight*fraction)/span)
+    const viewCenter=(bounds.max.y+bounds.min.y)*.5+(safe[0]+safe[1]-1)*halfHeight/zoom
+    camera.zoom=1+(zoom-1)*blend
+    camera.top+=viewCenter*blend
+    camera.bottom+=viewCenter*blend
+    camera.updateProjectionMatrix()
+  }
+  function pose(p:Props,x:number,y:number,phase:number,moving:boolean,arc:number,cameraBlend:number,clock:number,battleAge:number,wake:()=>void,safe?:readonly [number,number]){
     senior.pose(phase,moving?(p.stepMs===73?'run':'walk'):'idle')
     senior.root.position.set(xOf(x),hill(y),zOf(y))
     senior.root.rotation.y=Math.atan2(p.dx,p.dy)
@@ -195,8 +218,9 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     camera.right=7.5+(halfWidth-7.5)*cameraBlend
     // On a short landscape display, frame the full party between HP and cards.
     // A vertical lens shift and a wider shot keep the same view ratio and terrain.
-    const shortLandscape=aspect>1.2?Math.max(0,Math.min(1,(420-canvas.clientHeight)/150)):0
-    const verticalShift=-.12*shortLandscape*cameraBlend
+    const shortLandscape=aspect>1.2&&landscapeScreen.matches?Math.max(0,Math.min(1,(420-canvas.clientHeight)/150)):0
+    const fit=shortLandscape>0&&safe&&p.battleView
+    const verticalShift=fit?0:-.12*shortLandscape*cameraBlend
     camera.top=5.75+(halfHeight-5.75)*cameraBlend+verticalShift
     camera.bottom=-5+(-halfHeight+5)*cameraBlend+verticalShift
     camera.zoom=1+cameraBlend*(.95-.87*shortLandscape)
@@ -208,6 +232,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       root.rotation.y=-side*.78
       m.pose(clock,side<0?p.battleView?.action??'idle':'idle',battleProgress)
     }
+    if(fit){camera.updateMatrixWorld(true);secureProjection(safe,halfHeight,1.95,cameraBlend)}
     for(const {a,m,root,ring,size} of life){
       const near=p.actors.find(k=>k.id===a.id)?.near
       root.visible=!p.battleView||a.id!==p.battleView.foeId
@@ -275,6 +300,22 @@ export default function ForestStage(props:Props){
      const stage=forest(T,surface,scene,hero,models,current)
      let blend=current.battleView?1:0,viewFrom=blend,viewStart=-1,battleStart=-1
      const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+     let safe:readonly [number,number]|undefined,slot:HTMLElement|null=null,layoutDirty=true
+     const invalidateLayout=()=>{layoutDirty=true;wake()}
+     const battleLayout=new ResizeObserver(invalidateLayout)
+     const game=surface.closest('.gm-game')
+     if(game)battleLayout.observe(game)
+     function measureSafeArea(){
+       if(!layoutDirty)return
+       layoutDirty=false
+       const next=game?.querySelector<HTMLElement>('.gm-battle[data-seamless-battle] .gm-view')??null
+       if(next!==slot){if(slot)battleLayout.unobserve(slot);slot=next;if(slot)battleLayout.observe(slot)}
+       if(!slot)return // Results retain the last valid shot.
+       const rect=surface.getBoundingClientRect(),opening=slot.getBoundingClientRect()
+       if(rect.height<=0)return
+       const inTop=Math.max(rect.top,opening.top)+6,inBottom=Math.min(rect.bottom,opening.bottom)-6
+       if(inBottom>inTop+20)safe=[(inTop-rect.top)/rect.height,(inBottom-rect.top)/rect.height]
+     }
      function draw(now:number){
        frame=0
        if(stopped||document.hidden||!visible)return
@@ -287,8 +328,9 @@ export default function ForestStage(props:Props){
          const transition=reduced.matches||viewStart<0?1:Math.min(1,Math.max(0,(now-viewStart)/420))
          const eased=transition*transition*(3-2*transition)
          blend=viewFrom+((current.battleView?1:0)-viewFrom)*eased
+         if(current.battleView)measureSafeArea()
          const age=reduced.matches||battleStart<0?1:Math.max(0,(now-battleStart)/1000)
-         stage.pose(current,x,y,(1+step+(t-1)*.5)%1,t<1,Math.sin(Math.PI*t),blend,reduced.matches?0:age,age,wake)
+         stage.pose(current,x,y,(1+step+(t-1)*.5)%1,t<1,Math.sin(Math.PI*t),blend,reduced.matches?0:age,age,wake,safe)
          renderer.render(scene,stage.camera)
          if(first&&!context!.isContextLost()){
            first=false;clearTimeout(timer);show(true);live.current.onReady()
@@ -301,7 +343,8 @@ export default function ForestStage(props:Props){
        const moved=p.x!==current.x||p.y!==current.y
        const battleChanged=p.battleView?.actionKey!==current.battleView?.actionKey||p.battleView?.action!==current.battleView?.action||p.battleView?.allyId!==current.battleView?.allyId||p.battleView?.foeId!==current.battleView?.foeId
        if(!!p.battleView!==!!current.battleView){viewFrom=blend;viewStart=performance.now()}
-       if(battleChanged)battleStart=performance.now()
+       if(battleChanged){battleStart=performance.now();layoutDirty=true}
+       if(!p.battleView){safe=undefined;layoutDirty=true;if(slot){battleLayout.unobserve(slot);slot=null}}
        const changed=battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||
          p.actors.some((a,i)=>a.near!==current.actors[i]?.near)
        if(moved){
@@ -311,9 +354,9 @@ export default function ForestStage(props:Props){
        current=p
        if(changed)wake()
      }
-     const size=new ResizeObserver(wake)
+     const size=new ResizeObserver(invalidateLayout)
      const viewport=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)wake()}):null
-     detach=()=>{stage.clearTeam();size.disconnect();viewport?.disconnect();document.removeEventListener('visibilitychange',wake);reduced.removeEventListener('change',wake)}
+     detach=()=>{battleLayout.disconnect();stage.clearTeam();size.disconnect();viewport?.disconnect();document.removeEventListener('visibilitychange',wake);reduced.removeEventListener('change',wake)}
      size.observe(surface);viewport?.observe(surface);document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake)
      wake()
    }
