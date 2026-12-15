@@ -304,7 +304,7 @@ export default function Meadow(props:Props){
   return ()=>window.clearTimeout(timeout)
  },[enabled,ready,onFailure])
  const walk3d=enabled&&ready
- const immersive=enabled&&(s.region==='school'||s.region==='forest')
+ const immersive=enabled&&(s.region==='school'||s.region==='forest'||s.region==='water')
  const openExplore=immersive&&ready&&!props.suspended&&!props.battleView
  const routeExplore=walk3d&&!props.suspended&&!props.battleView
  const [look,setLook]=useState({yaw:0,pitch:0}),[miniOpen,showMini]=useState(false)

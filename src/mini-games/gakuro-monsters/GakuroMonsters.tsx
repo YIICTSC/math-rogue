@@ -334,7 +334,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const goal=story?.label??quest(s,t)
  const storyPlace:Place|undefined=story?.place??(story?.step==='report'?'lab':story?.step==='member'?'member':story?.step==='captain'?'captain':story?.target)
  const storyTravel=story?.step==='forest'||story?.step==='water'||story?.step==='travel'
- const immersiveField=natureView&&!low&&(s.region==='school'||s.region==='forest')
+ const immersiveField=natureView&&!low&&(s.region==='school'||s.region==='forest'||s.region==='water')
  const fieldGoal=s.forestArea?t('高い道と沢沿いを見比べよう','Compare the high trail and the streamside'):immersiveField&&story?.step==='forest'&&s.region==='school'?t('森へ続く道を歩こう','Walk the path to the forest'):
  immersiveField&&story?.step==='water'&&s.region==='forest'?t('水鏡学園へ続く道を歩こう','Walk the path to Mikagami'):goal
  const fieldNow=Date.now(),wildSites:Partial<Record<bio.Wild,{x:number;y:number;revealed:boolean}|null>>={}
@@ -518,7 +518,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial}:undefined} key={s.region+':'+(s.forestArea??'main')} s={s} storyTarget={s.forestArea?undefined:storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} followRoute={followRoute} followRidge={followRidge} inspectRidge={inspectRidge} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  {!seamless&&<div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
    skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
-   bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+(immersiveField?t('地面をタップで移動 · ドラッグで見回す','Tap ground to walk · Drag to look'):t('目印をタップで移動','Tap to walk')))}</div>}</div>
+   bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+(immersiveField?s.region==='water'?t('川は橋で渡る · ドラッグで見回す','Use bridges to cross · Drag to look'):t('地面をタップで移動 · ドラッグで見回す','Tap ground to walk · Drag to look'):t('目印をタップで移動','Tap to walk')))}</div>}</div>
  if(page==='field')return frame(null)
  if(page==='redPen')return box(<>{heading(t('先輩の赤ペン','Senior review'),()=>to('journal'))}<RedPencil s={s} t={t} save={trySave} motion={()=>to('motion')}/></>)
  if(page==='silkTrail')return box(<SilkTrail s={s} t={t} save={trySave} leave={()=>field()}/>)
