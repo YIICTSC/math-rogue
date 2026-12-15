@@ -1,6 +1,7 @@
 import React,{useLayoutEffect,useRef,useState} from 'react'
 import * as bio from './biology'
 import {openBoard,tryMove,type Board,type Plan} from './strategyBoard'
+import AffinityLessonView from './AffinityLessonView'
 import ChainPractice from './ChainPracticeView'
 import './strategy.css'
 
@@ -10,6 +11,7 @@ const delta=(n:number)=>n>0?'+'+n:n<0?'−'+(-n):'±0'
 export default function StrategyDesk({s,index,t}:{s:bio.Save;index:number;t:Tr}){
  const opener=useRef<HTMLButtonElement>(null)
  const modal=useRef<HTMLDialogElement>(null)
+ const [lesson,setLesson]=useState(false)
  const [chain,setChain]=useState(false)
  const [board,setBoard]=useState<Board>()
  const [plans,setPlans]=useState<Plan[]>([])
@@ -21,7 +23,7 @@ export default function StrategyDesk({s,index,t}:{s:bio.Save;index:number;t:Tr})
   node.scrollTop=0
   // Leave the detail and any unfinished nickname in place behind the desk.
   node.querySelector<HTMLElement>(b?'[data-plan-summary]':'[data-plan-card]:not(:disabled)')?.focus({preventScroll:true})
- },[board,plans,chain])
+ },[board,plans,chain,lesson])
  function deal(seed:number){
   setBoard(openBoard(s,index,seed))
   setPlans([])
@@ -39,13 +41,13 @@ export default function StrategyDesk({s,index,t}:{s:bio.Save;index:number;t:Tr})
  return <>
   <button ref={opener} data-strategy-open="" aria-haspopup="dialog" onClick={()=>deal(1)}>{title}</button>
   <dialog ref={modal} className="gm-desk" data-plan="" data-plan-index={index} data-plan-seed={board?.seed} aria-label={title}
-   onClose={()=>{setChain(false);setBoard(undefined);setPlans([]);opener.current?.focus({preventScroll:true})}}
+   onClose={()=>{setLesson(false);setChain(false);setBoard(undefined);setPlans([]);opener.current?.focus({preventScroll:true})}}
    onKeyDown={e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()}}>
    {board&&me&&foe&&reply&&<>
-    <header><strong>{title}</strong>{!chain&&<small>{note}</small>}
+    <header><strong>{title}</strong>{!lesson&&!chain&&<small>{note}</small>}
      <button data-plan-close="" onClick={()=>modal.current?.close()}>{t('閉じる','Close')}</button>
     </header>
-    {chain?<ChainPractice start={board} t={t} back={()=>setChain(false)}/>:<div className="gm-desk-sheet" data-plans={plans.length}>
+    {lesson?<AffinityLessonView partner={bio.species[p.id][1]} seed={board.seed} t={t} back={()=>setLesson(false)}/>:chain?<ChainPractice start={board} t={t} back={()=>setChain(false)}/>:<div className="gm-desk-sheet" data-plans={plans.length}>
      <div className="gm-desk-id">
       <strong>#{String(index+1).padStart(3,'0')} {p.nickname||bio.name(p.id)}</strong>
       <span>Lv.{bio.level(p)} · {bio.nature[p.nature]} · HP {me.hp}</span>
@@ -74,6 +76,7 @@ export default function StrategyDesk({s,index,t}:{s:bio.Save;index:number;t:Tr})
       {plans.map((plan,i)=><Result key={i} label={i?'B':'A'} plan={plan} t={t}/>)}
      </div>}
      <div className="gm-desk-tools">
+      <button type="button" data-affinity-open="" onClick={()=>setLesson(true)}>{t('属性よみ練習','Matchup drills')}</button>
       <button type="button" data-chain-open="" onClick={()=>setChain(true)}>{t('３ターン連携演習','3-turn trial')}</button>
       {a&&<button data-plan-reset="" onClick={()=>setPlans([])}>{t('同じ手札で再挑戦','Same hand')}</button>}
       <button data-plan-deal="" onClick={()=>deal(board.seed===0xffffffff?1:board.seed+1)}>{t('配り直す','New hand')}</button>

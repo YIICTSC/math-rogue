@@ -1,3 +1,4 @@
+import {coneFamily,coneSpecies} from './coneSpecies'
 import {validReports,restoreReports,type Reports} from './clubReports'
 import {validSilkTrail, restoreTrail, type SilkTrail} from './silkTrail'
 import {CardType, type Card} from '../../types'
@@ -68,6 +69,7 @@ export const species = {
   tiltguard:['カタヨロイ','虫','振り子の傾きに合わせ、片側のよろいだけを開いて飛び出す。','片方だけを選んで一撃','',55],
   sledbug:['セオイムシ','虫','木の実をそりに積む。雪の上で足先を開いて、仲間の歩いたあとをたどる。','１組積んだ小そりに防御で１組追加','fanfoot',38],
   fanfoot:['オウギグツ','虫','足先が扇のように広がる。小さな足あとを見つけると、荷を積んだそりを止める。','防御３で１組ずつ積む大運搬','',56],
+  ...coneSpecies,
 } as const
 export type Id=keyof typeof species
 export const ids=Object.keys(species) as Id[]
@@ -97,6 +99,7 @@ function move(name:string,cost:number,damage:number,block=0,extra:Partial<Move>=
 const crabMoves=[move('ちびばさみ',1,6),move('砂のかべ',1,0,7),move('砂にもぐる',0,0,2,{draw:1}),move('波に乗る',1,5,3,{element:'水'})]
 const crescent=move('貝割り',1,8,0,{weak:1}),canopy=move('波よけ',1,0,8,{counter:5},'反撃５')
 const families={
+ conelet:coneFamily(move),
  sledbug:[
   move('雪押し',1,5),move('広足がまえ',1,0,8),move('荷ならし',0,0,2,{draw:1}),
   move('小そり便',1,3,0,{packed:1},'積載１組。防御３で１組追加。１組＋４'),
@@ -159,7 +162,7 @@ const families={
  chalk:[move('白い線',1,5,2),move('粉の壁',1,0,6,{counter:3},'次の攻撃に反撃3'),move('下書き',0,0,2,{draw:1}),move('星の落書き',1,0,3,{summon:true}),move('一筆書き',2,7,3,{damageBasedOnBlock:true},'守りを加算'),move('石灰の城',2,12,9,{counter:8,exhaust:true},'次の攻撃に反撃8')],
  fang:[move('竜の爪',1,6),move('古代の鱗',1,0,8),move('魔力蓄積',1,0,6,{mana:1}),move('竜の咆哮',1,5,0,{mana:1,element:'雷'}),move('天空への飛翔',2,11,3,{element:'魔'}),move('流星の翼',2,13,3,{element:'炎'})],
 }
-const line={sledbug:'sledbug',fanfoot:'sledbug',twinfin:'twinfin',layerbee:'twinfin',pendhorn:'pendhorn',tiltguard:'pendhorn',caddis:'caddis',weaver:'caddis',rootlet:'rootlet',reedveil:'rootlet',gremlin:'gremlin',hornet:'hornet',goldfish:'goldfish',stray:'stray',crow:'crow',schoolwyrm:'schoolwyrm',crab:"crab",pincer:"pincer",bulwark:"bulwark",oak:"oak",chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
+const line={conelet:'conelet',skycone:'conelet',sledbug:'sledbug',fanfoot:'sledbug',twinfin:'twinfin',layerbee:'twinfin',pendhorn:'pendhorn',tiltguard:'pendhorn',caddis:'caddis',weaver:'caddis',rootlet:'rootlet',reedveil:'rootlet',gremlin:'gremlin',hornet:'hornet',goldfish:'goldfish',stray:'stray',crow:'crow',schoolwyrm:'schoolwyrm',crab:"crab",pincer:"pincer",bulwark:"bulwark",oak:"oak",chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
 // Archived pre-evolution pages show the form's learnable skills, not the
 // current partner's evolved deck or an invented specimen.
 export const formMoves=(id:Id)=>families[line[id]].slice(0,id==='crab'?4:nextForm(id)?5:6)
@@ -240,7 +243,7 @@ export function valid(s:Save):boolean{
  (!s.wins.includes('starsMember')||!!s.runes)&&(!s.wins.includes('starsCaptain')||s.wins.includes('starsMember'))&&
  (s.relic===undefined||s.relic===true&&dragonOpen(s)&&dragonNotes(s))&&
  (!s.wins.includes('dragonMember')||!!s.relic)&&(!s.wins.includes('dragonCaptain')||s.wins.includes('dragonMember'))&&
- validSnowLoad(s)&&validSensors(s)&&validReports(s)&&validSilkTrail(s)&&validRiver(s)&&validDiel(s)&&validEcho(s)&&validClassroom(s)&&validCellar(s)&&validYard(s)&&validLab(s)&&validMachine(s)&&validRivals(s)&&validGrove(s)&&validSanctuary(s)&&validShore(s)&&validTower(s)&&
+ validCones(s)&&validSnowLoad(s)&&validSensors(s)&&validReports(s)&&validSilkTrail(s)&&validRiver(s)&&validDiel(s)&&validEcho(s)&&validClassroom(s)&&validCellar(s)&&validYard(s)&&validLab(s)&&validMachine(s)&&validRivals(s)&&validGrove(s)&&validSanctuary(s)&&validShore(s)&&validTower(s)&&
  (s.cup===undefined||n(s.cup,8)&&(s.cup===0||eligible(s)))&&
  (s.region==='school'||s.region==='forest'&&forestOpen(s)||s.region==='water'&&waterOpen(s)||s.region==='mine'&&mineOpen(s)||s.region==='city'&&cityOpen(s)||s.region==='volcano'&&volcanoOpen(s)||s.region==='snow'&&snowOpen(s)||s.region==='stars'&&starsOpen(s)||s.region==='dragon'&&dragonOpen(s))
 }
@@ -442,6 +445,21 @@ export function connectCircuit(s:Save,turns:number[]){
 export const volcanoOpen=(s:Save)=>s.wins.includes('cityCaptain')
 export const volcanoNotes=(s:Save)=>s.observed.includes('spring')&&s.observed.includes('cinder')
 export const thermalPoint=[7,6] as const
+// No new wild mark or save field. A completed observation earns the first
+// sighting; revisits cannot farm research points or skip the encounter.
+export const coneForm=(id:Id)=>id==='conelet'||id==='skycone'
+export const atConeDesk=(s:Save)=>s.region==='volcano'&&!!s.thermal&&volcanoOpen(s)&&volcanoNotes(s)&&
+ Math.hypot(s.x-thermalPoint[0],s.y-thermalPoint[1])<=1.5
+function validCones(s:Save){
+ if(!s.thermal&&s.seen.some(coneForm))return false
+ return !s.seen.includes('skycone')||s.caught.includes('conelet')&&s.caught.includes('skycone')
+}
+export function noteCone(s:Save,samples:readonly string[],weather:string){
+ if(!atConeDesk(s)||s.seen.includes('conelet')||weather!=='dry'||samples.length!==2||
+    !samples.includes('dry')||!samples.includes('wet'))return false
+ record(s,'conelet')
+ return true
+}
 // The box uses an imaginary seven-step dial, not a real temperature scale.
 export const terrain={
  camp:['拠点','Camp',0,50,87],
@@ -799,7 +817,8 @@ export const cost=(m:Move,b:Battle)=>getCardPlayCost(m,b.energy)+frostFee(m,ally
 export const ally=(b:Battle)=>b.allies[b.active]
 export const intent=(b:Battle)=>b.foe.cards[b.foe.hand[0]]
 function inaccessibleStudy(s:Save,id:Id){
- return riverForm(id)&&(!riverBase(id)||!atRiver(s))||sensorForm(id)&&(!sensorBase(id)||!atSensors(s))||
+ return coneForm(id)&&(id!=='conelet'||!atConeDesk(s)||!s.seen.includes('conelet'))||
+  riverForm(id)&&(!riverBase(id)||!atRiver(s))||sensorForm(id)&&(!sensorBase(id)||!atSensors(s))||
   haulerForm(id)&&(id!=='sledbug'||!atSnowDesk(s))
 }
 export function captureRate(s:Save,b:Battle){

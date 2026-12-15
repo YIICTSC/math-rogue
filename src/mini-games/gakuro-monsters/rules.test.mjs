@@ -1454,11 +1454,11 @@ test('In-game weather: 36 skies, proximity, evidence, repetition and optional ne
  }
 })
 
-test('Guide: 62 stable numbers, nine wild routes, secret entries do not leak names or matches',()=>{
+test('Guide: 64 stable numbers, nine wild routes, secret entries do not leak names or matches',()=>{
  const s=game.start('leaf'),before=structuredClone(s)
- assert.equal(game.ids.length,62)
+ assert.equal(game.ids.length,64)
  assert.deepEqual(guide.guideRows(s).map(row=>row.number),game.ids.map((_,i)=>i+1))
- assert.equal(guide.guideRows(s,'','hidden').length,61)
+ assert.equal(guide.guideRows(s,'','hidden').length,63)
  assert.equal(guide.guideRows(s,'＃２')[0].name,game.name('leaf'))
  assert.equal(guide.guideRows(s,'このはね')[0].id,'leaf')
  assert.equal(guide.guideRows(s,game.name('grove')).length,0)
@@ -1474,7 +1474,8 @@ test('Guide: 62 stable numbers, nine wild routes, secret entries do not leak nam
  for(const id of game.ids){
   const info=guide.family(id)
   assert.ok(info.forms.includes(id))
-  if(game.haulerForm(id)){assert.equal(info.zone,'snow');assert.equal(info.wild,undefined)}
+  if(game.coneForm(id)){assert.equal(info.zone,'volcano');assert.equal(info.wild,undefined)}
+  else if(game.haulerForm(id)){assert.equal(info.zone,'snow');assert.equal(info.wild,undefined)}
   else if(game.sensorForm(id)){assert.equal(info.zone,'city');assert.equal(info.wild,undefined)}
   else if(game.riverForm(id)){assert.equal(info.zone,'water');assert.equal(info.wild,undefined)}
   else assert.equal(info.zone==='event',!info.wild)
@@ -2111,7 +2112,7 @@ function snowDeskSave(){
 }
 
 test('Snow delivery: one cave, two extra forms, three measured footprints and a separate equal-share record',()=>{
- assert.deepEqual(game.ids.slice(60),['sledbug','fanfoot'])
+ assert.deepEqual(game.ids.slice(60,62),['sledbug','fanfoot'])
  assert.equal(game.wildlife.length,20)
  assert.deepEqual(game.icePoint,[7,3])
  const s=snowDeskSave()
@@ -2304,4 +2305,25 @@ test('Partner practice: no invented reply on KO, status KO or mutual KO; reject 
  const tick=desk.tryMove(board,1)
  assert.ok(tick.reply.cancelled);assert.equal(tick.actual,undefined)
  assert.equal(tick.selfChange,0);assert.equal(tick.foeChange,-1)
+})
+
+test('Guide: Guren flight evidence reveals only the observed base form',()=>{
+ const s=game.start('leaf')
+ assert.deepEqual(game.ids.slice(62,64),['conelet','skycone'])
+ assert.deepEqual(guide.guideRows(s,'','all','volcano'),[])
+ assert.deepEqual(guide.guideRows(s,'ハネボックリ'),[])
+ assert.equal(guide.guideFile(s,'conelet'),undefined)
+ s.seen.push('conelet')
+ assert.deepEqual(guide.guideRows(s,'','observed','volcano').map(row=>row.id),['conelet'])
+ const f=guide.guideFile(s,'conelet')
+ assert.equal(f.entry.number,63)
+ assert.equal(f.checks.observed,true)
+ assert.equal(f.checks.caught,false)
+ assert.deepEqual(f.forms.map(row=>row.id),['conelet',null])
+ assert.deepEqual(guide.guideRows(s,'ソラカサマツ'),[])
+ assert.equal(guide.guideFile(s,'skycone'),undefined)
+ s.seen.push('skycone')
+ s.caught.push('conelet','skycone')
+ assert.equal(guide.guideFile(s,'skycone').entry.number,64)
+ assert.deepEqual(guide.guideRows(s,'','observed','volcano').map(row=>row.id),['conelet'])
 })

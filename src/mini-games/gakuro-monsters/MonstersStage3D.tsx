@@ -68,6 +68,7 @@ const silhouettes:Record<string,[string,string]> = {
   geyser:['#ff7c9a','M21 52Q17 20 49 24Q81 20 79 52L96 77L77 74L72 80Q90 88 90 70Q99 88 71 91Q19 96 24 74L5 78Z'],
   cinder:['#504a65','M21 54Q16 30 45 27Q67 24 76 46L83 35L92 33L91 67L78 70L83 82L65 78L58 89L36 86L27 78L10 85L18 69L9 63Z'],
   caldera:['#513340','M18 50L33 24L35 11L65 11L74 33L80 46L88 35L94 34L91 68L78 70L85 88L68 80L57 88L33 85L23 80L8 86L15 69L8 60Z'],
+  conelet:['#b9eb49',''], skycone:['#50edb2',''],
   sledbug:['#ffc144',''], fanfoot:['#63daca',''],
   twinfin:['#ff8e93',''], layerbee:['#e472a3',''],
   pendhorn:['#92e9e3',''], tiltguard:['#ec975b',''],
@@ -253,6 +254,32 @@ function SnowBadge({id,frame}:{id:string;frame?:number}){
 
 function Badge({id,awakened,variant,motionFrame}:{id:string;motionFrame?:number;awakened?:boolean;variant?:boolean}) {
   const [failed,setFailed]=useState('')
+  if(id==='conelet'||id==='skycone'){
+    const mature=id==='skycone'
+    return <svg aria-hidden="true" data-cone-badge={id} viewBox="0 0 160 150"
+      style={{height:'98%',maxWidth:'98%',minWidth:0,flex:1}} stroke="#4a2532" strokeWidth="3" strokeLinejoin="round">
+      <ellipse cx="80" cy="136" rx="43" ry="7" fill="#132a3540" stroke="none"/>
+      {[-1,1].map(sign=><g key={sign} transform={'translate(80 0) scale('+sign+' 1)'}>
+        <ellipse fill="#70382e" cx="16" cy="128" rx="13" ry="9"/>
+        <path d="M28 80Q40 57 64 46Q65 72 28 87Z" fill="#8ee441"/>
+        {mature&&<g><path d="M30 89Q48 72 77 77Q64 99 30 96Z" fill="#5beabe"/>
+          <path d="M55 120Q58 95 77 99Q75 112 55 120Z" fill="#fff2c3"/><ellipse cx="55" cy="120" rx="5" ry="7" fill="#e9a545"/></g>}
+      </g>)}
+      <ellipse cx="80" cy="85" rx="42" ry="43" fill="#994a2b"/>
+      {[0,1,2].map(i=><g key={i} transform={'translate(80 '+(116-i*12)+')'}>
+        {[-1,0,1].map(j=><path key={j} transform={'translate('+j*(20+3*i)+' 0) rotate('+j*24+')'} d="M0 11Q-19 4 -10 -13L0 -19L10 -13Q19 4 0 11Z" fill={i%2?'#ce6e35':'#ec9744'}/>)}
+      </g>)}
+      <path d="M41 78Q45 43 80 46Q115 43 119 78Q108 98 80 95Q52 98 41 78Z" fill="#ffe59a"/>
+      {[-1,1].map(sign=><g key={sign} transform={'translate('+(80+sign*15)+' 0)'}>
+        <ellipse fill="#00775e" cy="74" rx="7" ry="10"/><circle fill="white" stroke="none" cx="-2" cy="70" r="3"/>
+        <ellipse fill="#fa8861" stroke="none" cx={sign*10} cy="84" rx="6" ry="3"/>
+      </g>)}
+      <path d="M75 84Q80 90 85 84" fill="none"/>
+      {mature?<><path fill="#00845f" d="M11 51L40 27L66 25L80 7L96 25L120 27L149 51L110 45L114 55L80 45L46 55L50 45Z"/>
+        <path fill="#5af1ab" d="M37 34L60 16L70 16L80 4L90 16L100 16L123 34L87 28L80 37L73 28Z"/></>:
+        <path fill="#abeb49" d="M80 51Q47 45 46 19Q71 20 80 37Q86 17 111 13Q111 40 80 51Z"/>}
+    </svg>
+  }
   if(id==='sledbug'||id==='fanfoot'){
     if(motionFrame!==undefined||failed===id)return <SnowBadge id={id} frame={motionFrame}/>
     return <img alt="" aria-hidden data-snow-portrait={id} src={assetUrl('sprites/gakuro-monsters/snow/'+id+'.webp')}
@@ -1281,7 +1308,7 @@ export default function MonstersStage3D(props:StageProps){
   const dragonView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!inspect&&mode!=='evolution'&&(props.dragon??['scale','shell','fang','wyrm'].includes(monsterId))
   const magicView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!inspect&&mode!=='evolution'&&(props.stars??['wisp','bloom','veil','eclipse'].includes(monsterId))
   const snowView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!inspect&&mode!=='evolution'&&(props.snow??['fluff','drift','floe','berg','sledbug','fanfoot'].includes(monsterId))
-  const volcanoView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!inspect&&mode!=='evolution'&&(props.volcano??['spring','geyser','cinder','caldera'].includes(monsterId))
+  const volcanoView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!inspect&&mode!=='evolution'&&(props.volcano??['spring','geyser','cinder','caldera','conelet','skycone'].includes(monsterId))
   const cityView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo','twinfin','layerbee','pendhorn','tiltguard'].includes(monsterId))
   const mineView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner'].includes(monsterId))
   const waterView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!inspect&&mode!=='evolution'&&(nursery?nursery==='water':props.water??['ripple','chime','reed','crane','caddis','weaver','rootlet','reedveil'].includes(monsterId))

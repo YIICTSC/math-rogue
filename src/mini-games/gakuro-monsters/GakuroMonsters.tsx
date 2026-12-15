@@ -1,3 +1,5 @@
+import ConeStudy from './ConeStudy'
+import ProgressAtlas from './ProgressAtlas'
 import SnowDesk from './SnowDesk'
 import SensorStudy from './SensorStudy'
 import RedPencil from './RedPencil'
@@ -325,6 +327,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <IceCave s={s} t={t} submit={route=>update(d=>{bio.finishSlide(d,route)})}/></>)
  if(page==='thermal')return box(<>{heading(t('紅蓮学園 · 観測所','Guren · Observatory'))}
   {s.thermal&&<MigrationWatch t={t}/>}
+  {bio.atConeDesk(s)&&<ConeStudy s={s} t={t} low={low} english={english} save={trySave} fight={()=>launch('conelet')}/>}
   <Thermal s={s} t={t} submit={route=>update(d=>{bio.finishHike(d,route)})}/></>)
  if(page==='sensors'&&bio.atSensors(s)&&bio.sensorKnown(s))return box(<>{heading(t('雷明 · ふたつの感覚器','Raimei · Two senses'),()=>to('circuit'))}
   <SensorStudy s={s} t={t} low={low} english={english} save={trySave} fight={id=>launch(id)}/></>)
@@ -394,7 +397,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {snow&&s.ice&&<p>{t('氷の洞窟で任意調査「雪の上の荷運び」','Optional: Snow delivery at the ice cave')}{s.snowLoad===2?' ✓':''}</p>}
  {city&&s.circuit&&<p>{t('回路室で任意調査「ふたつの感覚器」','Optional: Two senses at the circuit lab')}{s.senses===15?' ✓':''}</p>}
  {water&&s.gates&&<p>{t('水門で任意調査「川底の小さな建築家」','Optional: Little river architects at the gates')}{s.river===2?' ✓':''}</p>}
- {bio.forestOpen(s)&&<p>{t('研究認定証','Certificates')} · {t('若葉','Wakaba')} ✓ · {t('水鏡','Mikagami')} {s.wins.includes('waterCaptain')?'✓':'○'} · {t('岩峰','Iwamine')} {s.wins.includes('mineCaptain')?'✓':'○'} · {t('雷明','Raimei')} {s.wins.includes('cityCaptain')?'✓':'○'} · {t('紅蓮','Guren')} {s.wins.includes('volcanoCaptain')?'✓':'○'} · {t('白銀','Shirogane')} {s.wins.includes('snowCaptain')?'✓':'○'} · {t('星詠み','Hoshiyomi')} {s.wins.includes('starsCaptain')?'✓':'○'} · {t('竜星','Ryusei')} {s.wins.includes('dragonCaptain')?'✓':'○'}</p>}
+ <ProgressAtlas s={s} t={t} quest={quest}/>
  {bio.forestOpen(s)&&travel}
  <Reserve s={s} t={t} filters={filters} change={changeFilters} restore={restoreMember}
   choose={i=>{index(i);back(page);to('partner')}}/></>)
