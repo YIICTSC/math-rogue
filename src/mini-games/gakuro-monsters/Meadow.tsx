@@ -92,10 +92,11 @@ const citySites={circuit:[places.circuit[0],places.circuit[1]],school:[places.ci
 const volcanoSites={thermal:[places.thermal[0],places.thermal[1]],school:[places.volcanoCaptain[0],places.volcanoCaptain[1]],spring:[places.spring[0],places.spring[1]],cinder:[places.cinder[0],places.cinder[1]],exit:[places.cityExit[0],places.cityExit[1]]} as const
 const snowSites={cave:[places.ice[0],places.ice[1]],school:[places.snowCaptain[0],places.snowCaptain[1]],fluff:[places.fluff[0],places.fluff[1]],floe:[places.floe[0],places.floe[1]],exit:[places.volcanoExit[0],places.volcanoExit[1]]} as const
 const starSites={runes:[places.runes[0],places.runes[1]],school:[places.starsCaptain[0],places.starsCaptain[1]],wisp:[places.wisp[0],places.wisp[1]],veil:[places.veil[0],places.veil[1]],exit:[places.snowExit[0],places.snowExit[1]]} as const
+const dragonSites={relic:[places.relic[0],places.relic[1]],school:[places.dragonCaptain[0],places.dragonCaptain[1]],scale:[places.scale[0],places.scale[1]],fang:[places.fang[0],places.fang[1]],exit:[places.starsExit[0],places.starsExit[1]]} as const
 export function forestActors(s:Save){
- if(s.region!=='forest'&&s.region!=='water'&&s.region!=='school'&&s.region!=='mine'&&s.region!=='city'&&s.region!=='volcano'&&s.region!=='snow'&&s.region!=='stars')return []
+ if(s.region!=='forest'&&s.region!=='water'&&s.region!=='school'&&s.region!=='mine'&&s.region!=='city'&&s.region!=='volcano'&&s.region!=='snow'&&s.region!=='stars'&&s.region!=='dragon')return []
  return regionPoints(s).flatMap(k=>{
-  if(k!=='spore'&&k!=='glint'&&k!=='lantern'&&k!=='ripple'&&k!=='reed'&&k!=='chime'&&k!=='silk'&&k!=='wing'&&k!=='ember'&&k!=='leaf'&&k!=='aqua'&&k!=='geode'&&k!=='mole'&&k!=='spark'&&k!=='coil'&&k!=='spring'&&k!=='cinder'&&k!=='fluff'&&k!=='floe'&&k!=='wisp'&&k!=='veil')return []
+  if(k!=='spore'&&k!=='glint'&&k!=='lantern'&&k!=='ripple'&&k!=='reed'&&k!=='chime'&&k!=='silk'&&k!=='wing'&&k!=='ember'&&k!=='leaf'&&k!=='aqua'&&k!=='geode'&&k!=='mole'&&k!=='spark'&&k!=='coil'&&k!=='spring'&&k!=='cinder'&&k!=='fluff'&&k!=='floe'&&k!=='wisp'&&k!=='veil'&&k!=='scale'&&k!=='fang')return []
   return [{id:k,x:places[k][0],y:places[k][1],near:distance(s,k)<=2.5}]
  })
 }
@@ -268,7 +269,7 @@ export default function Meadow(props:Props){
  const {s,english}=props,t=(ja:string,en:string)=>english?en:ja
  const latest=useRef(props);latest.current=props
  const pos=useRef<Pos>({x:s.x,y:s.y}),stick=useRef([0,0]),dash=useRef(false),keys=useRef(new Set<string>())
- const supports3d=s.region==='forest'||s.region==='water'||s.region==='school'||s.region==='mine'||s.region==='city'||s.region==='volcano'||s.region==='snow'||s.region==='stars'
+ const supports3d=s.region==='forest'||s.region==='water'||s.region==='school'||s.region==='mine'||s.region==='city'||s.region==='volcano'||s.region==='snow'||s.region==='stars'||s.region==='dragon'
  const enabled=!!props.forestView&&supports3d
  const [ready,setReady]=useState(false)
  const onReady=React.useCallback(()=>setReady(true),[])
@@ -373,7 +374,7 @@ export default function Meadow(props:Props){
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage battleView={props.battleView} x={s.x} y={s.y} {...motion} actors={forestActors(s)} trees={treesFor(s.region)} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
+     <ForestStage battleView={props.battleView} x={s.x} y={s.y} {...motion} actors={forestActors(s)} trees={treesFor(s.region)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
