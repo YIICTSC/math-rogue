@@ -695,7 +695,7 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
       <SurfaceFlyby returning={bossRound(run)} route={run.route} tick={run.orbit.tick} x={location.x} y={location.y}
         lowPower={lightMode} reduced={reduced} backdrop={art(run.route==='calm'?'world/coast':'world/valley')}/>
       :<PlanetHorizon route={run.route} tick={run.orbit.tick} x={location.x} y={location.y}
-      lowPower={lightMode} reduced={reduced} boss={bossRound(run)} backdrop={art('world/'+run.route)}/>)}
+      lowPower={lightMode} reduced={reduced} boss={bossRound(run)} backdrop={art('world/'+run.route+'-vista')}/>)}
     <div className="sr-shell">
       {rack&&run?<SubRack r={run} t={t} art={art} back={()=>showRack(false)} choose={k=>{
         const next=setSub(run,k);if(next!==run)remember(next)
