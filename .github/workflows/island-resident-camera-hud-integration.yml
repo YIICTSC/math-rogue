@@ -1,0 +1,393 @@
+name: Island V81 resident camera and compact HUD proof (no deploy)
+on:
+  push:
+    branches: [codex/island-resident-camera-hud-integration]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [logic, field, dialogue]
+    env:
+      NODE_OPTIONS: --max-old-space-size=5200
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 5fa9e2c40b65175c664f582756513735847b7902
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+            public/fonts
+            public/sprites/mini-game-launcher
+            public/sprites/mini-game-titles
+      - run: test "$(git rev-parse HEAD)" = 5fa9e2c40b65175c664f582756513735847b7902 && test "$(git rev-parse HEAD^{tree})" = 3008b54f0a1393e4892981783db57870ace75999
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite == 'logic'
+        run: |
+          pnpm run typecheck
+          node scripts/test-gakuro-island-friendship.mjs
+          node scripts/test-gakuro-island-visit-panel.mjs
+          node scripts/test-gakuro-island-panel-language.mjs
+      - if: matrix.suite != 'logic'
+        run: |
+          pnpm exec playwright install chromium
+          mkdir -p ~/.local/share/fonts
+          cp public/fonts/DotGothic16-Regular.ttf ~/.local/share/fonts/
+          fc-cache -f
+      - if: matrix.suite == 'field'
+        run: |
+          cat >scripts/qa-island-field.mjs <<'SCRIPT'
+          import assert from 'node:assert/strict';
+          import {mkdir,mkdtemp,readFile} from 'node:fs/promises';
+          import {join,resolve} from 'node:path';
+          import {tmpdir} from 'node:os';
+          import {chromium} from 'playwright';
+          import {createServer} from 'vite';
+          
+          const output=process.env.QA_OUTPUT?resolve(process.env.QA_OUTPUT):await mkdtemp(join(tmpdir(),'island-home-protagonist-'));
+          await mkdir(output,{recursive:true});
+          const id='magic-minato',name='白石 湊';
+          const assets=process.env.ISLAND_HOME_HERO_ASSETS;
+          const getAsset=async ext=>readFile(join(assets??'public/models/protagonists',id+'.'+ext));
+          const [glb,png]=await Promise.all(['glb','png'].map(getAsset));
+          assert.equal(glb.toString('ascii',0,4),'glTF');
+          assert.equal(png.toString('hex',0,8),'89504e470d0a1a0a');
+          let vite,browser;
+          try{
+           vite=await createServer({configFile:false,appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
+            optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
+            server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
+            plugins:[{name:'gakuro-island-home-protagonist-test',configureServer(s){s.middlewares.use('/island-test',async(req,res)=>{
+             res.setHeader('Content-Type','text/html');
+             res.end(await s.transformIndexHtml('/island-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
+            });}}]});
+           await vite.listen();
+           browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
+           const url='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
+           for(const {label,width,height,touch,level,low,blocked} of [
+             {label:'model',width:1280,height:800,touch:false,level:0,low:false,blocked:false},
+             {label:'portrait',width:390,height:844,touch:true,level:0,low:false,blocked:true},
+             {label:'light',width:390,height:844,touch:true,level:1,low:true,blocked:false},
+           ]){
+            if(process.env.ISLAND_HOME_HERO_CASE&&process.env.ISLAND_HOME_HERO_CASE!==label)continue;
+            const page=await browser.newPage({viewport:{width,height},hasTouch:touch,locale:'ja-JP'}),errors=[];
+            page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(35000);
+            const requests={glb:0,png:0};
+            await page.route('**/models/protagonists/'+id+'.*',async route=>{
+             const ext=route.request().url().split('.').at(-1);
+             if(ext!=='glb'&&ext!=='png')return route.continue();
+             requests[ext]++;
+             if(ext==='glb'&&blocked)return route.fulfill({status:404,body:'unavailable in test'});
+             return route.fulfill({contentType:ext==='glb'?'model/gltf-binary':'image/png',body:ext==='glb'?glb:png});
+            });
+            try{
+             await page.goto(url,{waitUntil:'domcontentloaded'});
+             const before=await page.evaluate(async ({low,level,id})=>{
+              const e=await import('/src/mini-games/gakuro-island/engine.ts'),h=await import('/src/mini-games/gakuro-island/home.ts');
+              const state=e.createIsland({mode:'real',name:'こもれび島',playerName:'ひなた',seed:'ribbon-river',avatar:id});
+              state.position=h.homeEntrance(state);state.homeLevel=level;
+              state.homeFurnishings=[{item:'bench',x:2,z:3,rotation:0}];
+              localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(state));
+              localStorage.setItem('learning-rogue:gakuro-island:quality:v2',low?'low':'normal');
+              return {energy:state.energy,position:state.position.x+','+state.position.z,id:state.avatar,saveKey:e.ISLAND_SAVE_KEY};
+             },{low,level,id});
+             assert.equal(before.id,id);
+             const choose=async()=>{
+              await page.locator('button[data-mini-game-id=GAKURO_ISLAND]').click();
+              const entry=page.locator('[data-island-problem-entry]');
+              await entry.getByRole('button',{name:'計算',exact:true}).click();
+              await entry.getByRole('button',{name:/1(?:けた|ケタ)のたし算/}).first().click();
+              await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
+              await page.getByRole('button',{name:/つづきから/}).click();
+             };
+             await choose();
+             const hud=page.locator('.island-hud');
+             assert.equal(await hud.locator('.island-energy b').innerText(),String(before.energy));
+             assert.equal(await hud.locator('.island-hud-card').innerText(),'こもれび島');
+             assert.equal(await page.locator('.island-message').count(),0);
+             const occupied=await hud.boundingBox();
+             assert(occupied&&occupied.x>=0&&occupied.width<=width&&occupied.height<=50,'HUD remains a single row');
+             await page.screenshot({path:join(output,'island-compact-field-'+label+'.png'),timeout:20000});
+             await hud.getByRole('button',{name:'アイランドノート',exact:true}).click();
+             const notes=page.locator('[data-island-notebook-now]');
+             await notes.locator('summary').click();
+             assert.match(await notes.innerText(),/矢印・WASD/);
+             assert.match(await notes.innerText(),/\d{2}:\d{2}/);
+             await page.getByRole('button',{name:'閉じる',exact:true}).click();
+             await hud.getByRole('button',{name:'島の地図',exact:true}).click();
+             assert.equal(await page.getByRole('dialog',{name:'島の地図'}).count(),1);
+             await page.getByRole('button',{name:'閉じる',exact:true}).click();
+          
+             const homeEntry=page.locator('[data-island-enter-home]');
+             if(!await homeEntry.isVisible())await page.getByRole('button',{name:'ほかの操作',exact:true}).click();
+             await homeEntry.click();
+             const home=page.getByRole('dialog',{name:level?'マイハウス':'マイテント'});
+             const room=home.locator('.island-home');
+             const pose=async()=>(await room.getAttribute('data-island-home-pose')).split(',').map(Number);
+             assert.equal(await room.getAttribute('data-island-home-character'),id);
+             assert.equal(await room.locator('[data-island-home-character-name]').innerText(),name);
+             const hero=low?room.locator('[data-island-home-map-character='+id+'] [data-island-indoor-portrait='+id+'] img'):room.locator('[data-island-home-avatar='+id+'][data-island-home-avatar-render='+label+'] canvas');
+             await hero.waitFor({state:'visible'});
+             if(low){
+              await page.waitForFunction(id=>document.querySelector('[data-island-home-map-character='+id+'] img')?.naturalWidth>0,id);
+              assert.equal(await room.locator('canvas').count(),0,'the lightweight interior never starts a WebGL renderer');
+             }else assert(requests.glb>0,'normal quality attempted the real protagonist GLB');
+             if(blocked)assert(requests.png>0,'model failure requested the real protagonist portrait');
+             const initial=await pose(),stick=home.getByRole('group',{name:'室内の移動'});
+             if(touch){
+              const bounds=await stick.boundingBox();
+              assert(bounds&&bounds.y>=0&&bounds.y+bounds.height<=height,'touch stick remains on screen');
+              const cdp=await page.context().newCDPSession(page);
+              const x=bounds.x+bounds.width*.68,y=bounds.y+bounds.height*.29;
+              await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
+              await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+20,y:y-20,id:1}]});
+              try{await page.waitForFunction(initial=>{
+                const [x,z]=document.querySelector('.island-home').dataset.islandHomePose.split(',').map(Number);
+                return x>initial[0]+.22&&z<initial[1]-.22;
+               },initial,{timeout:7000});}finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+             }else{
+              await page.keyboard.down('KeyW');
+              try{await page.waitForFunction(initial=>Number(document.querySelector('.island-home').dataset.islandHomePose.split(',')[1])<initial[1]-.35,initial,{timeout:7000});}
+              finally{await page.keyboard.up('KeyW');}
+             }
+             await home.getByRole('button',{name:'ビルド',exact:true}).click();
+             const inBuild=home.locator('[data-home-tile-kind=player]');
+             await inBuild.getByRole('img',{name,exact:true}).waitFor();
+             await page.screenshot({path:join(output,'island-compact-build-'+label+'.png'),timeout:20000});
+             await home.getByRole('button',{name:'室内を歩く',exact:true}).click();
+             await hero.waitFor({state:'visible'});
+             const current=await page.evaluate(saveKey=>JSON.parse(localStorage.getItem(saveKey)).state,before.saveKey);
+             assert.equal(current.avatar,id);assert.equal(current.energy,before.energy);
+             assert.equal(current.position.x+','+current.position.z,before.position);
+             if(process.env.ISLAND_HOME_HERO_REQUIRE_FULLSCREEN){
+              const box=await home.boundingBox();
+              assert(box&&box.width>=width-4&&box.height>=height-4,'room fills viewport without a small modal');
+             }
+             assert.deepEqual(errors,[]);
+             console.log('PASS '+label+' '+width+'×'+height+': selected protagonist, walking, build avatar, unchanged save');
+             await page.screenshot({path:join(output,'island-home-protagonist-'+label+'.png'),timeout:18000});
+            }finally{await page.close();}
+           }
+          }finally{await browser?.close();await vite?.close();}
+          SCRIPT
+          QA_OUTPUT="$RUNNER_TEMP/island-field" node scripts/qa-island-field.mjs
+          QA_OUTPUT="$RUNNER_TEMP/island-facility" node scripts/test-gakuro-island-facility-menu-browser.mjs
+      - if: matrix.suite == 'dialogue'
+        run: |
+          cat >scripts/qa-island-conversation.mjs <<'SCRIPT'
+          import assert from 'node:assert/strict';
+          import {mkdir,mkdtemp} from 'node:fs/promises';
+          import {join} from 'node:path';
+          import {tmpdir} from 'node:os';
+          import {chromium} from 'playwright';
+          import {createServer} from 'vite';
+          
+          const output=process.env.QA_OUTPUT??await mkdtemp(join(tmpdir(),'island-resident-a11y-'));
+          await mkdir(output,{recursive:true});
+          const specs=[
+           {lang:'ja',math:'計算',unit:/1(?:けた|ケタ)のたし算/,ready:/この条件で開始/,resume:/つづきから/,
+            dialog:'住民と話す',close:'閉じる',replay:'もう一度聞く',gift:/を渡す$/,notice:/贈り物を渡しました|大好物だったみたい/},
+           {lang:'en',math:'Math',unit:/Math G1: Addition and Subtraction/,ready:/Start with These Settings/,resume:/Continue/,
+            dialog:'Talk to a resident',close:'Close',replay:'Replay voice (Japanese)',gift:/^Give /,notice:/Gift given|A favorite/},
+           {lang:'hi',math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,ready:/この\s*じょうけんで\s*(?:はじめる|かいし)/,resume:/つづきから/,
+            dialog:'じゅうみんと はなす',close:'とじる',replay:'もういちど きく',gift:/を わたす$/,notice:/おくりものを わたしたよ|だいすきな ものだったよ/},
+          ];
+          const failed=[];
+          let server,browser;
+          try{
+           server=await createServer({configFile:false,resolve:{dedupe:['react','react-dom','three']},appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
+            optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
+            server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
+            plugins:[{name:'island-resident-a11y',configureServer(s){s.middlewares.use('/island-test',async(_req,res)=>{
+             res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/island-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
+            });}}]});
+           await server.listen();
+           browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
+            args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--renderer-process-limit=1']});
+           for(const q of specs){
+            if(process.env.ISLAND_RESIDENT_A11Y_LANG&&q.lang!==process.env.ISLAND_RESIDENT_A11Y_LANG)continue;
+            const page=await browser.newPage({viewport:{width:1200,height:770},locale:q.lang==='en'?'en-US':'ja-JP',timezoneId:'Asia/Tokyo'});
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+            try{
+             const t=Date.parse('2026-06-03T13:00:00+09:00');
+             await page.clock.setFixedTime(t);
+             await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/island-test?lang='+q.lang,{waitUntil:'domcontentloaded'});
+             await page.evaluate(async t=>{
+              const e=await import('/src/mini-games/gakuro-island/engine.ts');
+              const state=e.createIsland({seed:'ribbon-river',name:'こもれび島',playerName:'ひなた',mode:'real'},t);
+              const world=e.getIslandForState(state);
+              const point=world.tiles.find(tile=>e.canWalk(world,tile)&&e.getResidents({...state,position:tile}).some(r=>Math.abs(r.x-tile.x)+Math.abs(r.z-tile.z)<=1));
+              if(!point)throw Error('Could not reach a starting resident');
+              state.position={x:point.x,z:point.z};state.inventory.wood=3;
+              localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(state));
+              localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
+             },t);
+             const b=(name,scope=page)=>scope.getByRole('button',{name,exact:typeof name==='string'}).first();
+             await page.locator('button[data-mini-game-id=GAKURO_ISLAND]').click();
+             const entry=page.locator('[data-island-problem-entry]');
+             await b(q.math,entry).click();await b(q.unit,entry).click();await b(q.ready,entry).click();await b(q.resume).click();
+             const field=page.locator('[data-island-phase=field]');await field.waitFor();
+             const opener=field.locator('[data-island-talk]');await opener.waitFor();
+             // Start from the real reachable Talk button; the remainder uses only the keyboard.
+             await opener.focus();await page.keyboard.press('Enter');
+             const dialog=page.getByRole('dialog',{name:q.dialog,exact:true});await dialog.waitFor();
+             await b(q.close,dialog).waitFor();
+             const dialogue=dialog.locator('blockquote');assert((await dialogue.textContent()).trim().length>6,'caption available without audio');
+             await field.locator("[data-island-conversation-zoom]").waitFor();await page.screenshot({path:join(output,"conversation-3d.png")});
+             const pos=await field.getAttribute('data-island-pose');
+             const contained=()=>dialog.evaluate(el=>el.contains(document.activeElement));
+             const record=(okay,when)=>{if(!okay)failed.push(q.lang+': '+when);};
+             record(await contained(),'focus did not enter resident conversation');
+             record(await field.locator('.island-hud').evaluate(el=>!!el.closest('[inert]')),'field HUD was not inert while the conversation was open');
+             for(const key of ['Tab','Tab','Tab','Tab','Tab','Tab','Tab','Tab','Shift+Tab','Shift+Tab','Shift+Tab','Shift+Tab']){
+              await page.keyboard.press(key);record(await contained(),'focus escaped on '+key);
+             }
+             const replay=b(q.replay,dialog);await replay.waitFor();await replay.focus();await page.keyboard.press('Space');
+             assert(await contained(),'keyboard replay keeps focus in dialog');
+             assert.equal(await dialog.locator('.island-resident-details').getAttribute('open'),null);
+             await dialog.locator('.island-resident-details:not([open]) > summary').focus();await page.keyboard.press('Enter');
+             const gift=dialog.locator('[data-resident-gift=wood]');
+             assert(await b(q.gift,dialog).count(),'gift has localized name');
+             assert(await gift.evaluate(btn=>btn.matches('button')&&btn.getAttribute('aria-label').length>4));
+             await gift.focus();await page.keyboard.press('Enter');
+             const status=dialog.getByRole('status').filter({hasText:q.notice});await status.waitFor();
+             assert.equal(await page.getByRole('status').filter({hasText:q.notice}).count(),1,'localized result has just one accessible status');
+             assert(await dialog.locator('[data-resident-gifted]').isVisible(),'gift status is visible as text');
+             record(await contained(),'focus fell outside the dialog after giving a gift');
+             assert.equal(await field.getAttribute('data-island-pose'),pos,'no movement while using conversation controls');
+             if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'resident-a11y-'+q.lang+'.png')});
+             await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+             record(await opener.evaluate(el=>document.activeElement===el),'Escape did not restore focus to the Talk button');
+             // Reenter and activate the localized Close button as a second keyboard exit.
+             await opener.focus();await page.keyboard.press('Enter');await dialog.waitFor();
+             await b(q.close,dialog).focus();await page.keyboard.press('Space');await dialog.waitFor({state:'hidden'});
+             record(await opener.evaluate(el=>document.activeElement===el),'Close did not restore focus to the Talk button');
+             assert.deepEqual(errors,[]);
+             console.log('PASS',q.lang,'caption, keyboard replay/gift, localized status, Escape closes');
+            }finally{await page.close();}
+           }
+           assert.deepEqual([...new Set(failed)],[],'Resident accessibility requirements not met');
+          }finally{await browser?.close();await server?.close();}
+          SCRIPT
+          cat >scripts/qa-island-conversation-mobile.mjs <<'SCRIPT'
+          import assert from 'node:assert/strict';
+          import {mkdir,mkdtemp} from 'node:fs/promises';
+          import {join} from 'node:path';
+          import {tmpdir} from 'node:os';
+          import {chromium} from 'playwright';
+          import {createServer} from 'vite';
+          
+          const output=process.env.QA_OUTPUT??await mkdtemp(join(tmpdir(),'island-resident-a11y-'));
+          await mkdir(output,{recursive:true});
+          const specs=[
+           {lang:'ja',math:'計算',unit:/1(?:けた|ケタ)のたし算/,ready:/この条件で開始/,resume:/つづきから/,
+            dialog:'住民と話す',close:'閉じる',replay:'もう一度聞く',gift:/を渡す$/,notice:/贈り物を渡しました|大好物だったみたい/},
+           {lang:'en',math:'Math',unit:/Math G1: Addition and Subtraction/,ready:/Start with These Settings/,resume:/Continue/,
+            dialog:'Talk to a resident',close:'Close',replay:'Replay voice (Japanese)',gift:/^Give /,notice:/Gift given|A favorite/},
+           {lang:'hi',math:'けいさん',unit:/1(?:けた|ケタ)のたし算/,ready:/この\s*じょうけんで\s*(?:はじめる|かいし)/,resume:/つづきから/,
+            dialog:'じゅうみんと はなす',close:'とじる',replay:'もういちど きく',gift:/を わたす$/,notice:/おくりものを わたしたよ|だいすきな ものだったよ/},
+          ];
+          const failed=[];
+          let server,browser;
+          try{
+           server=await createServer({configFile:false,resolve:{dedupe:['react','react-dom','three']},appType:'custom',cacheDir:join(output,'vite'),logLevel:'error',
+            optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react','three']},
+            server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
+            plugins:[{name:'island-resident-a11y',configureServer(s){s.middlewares.use('/island-test',async(_req,res)=>{
+             res.setHeader('Content-Type','text/html');res.end(await s.transformIndexHtml('/island-test','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/gakuro-island.tsx"></script>'));
+            });}}]});
+           await server.listen();
+           browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
+            args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--renderer-process-limit=1']});
+           for(const q of specs){
+            if(process.env.ISLAND_RESIDENT_A11Y_LANG&&q.lang!==process.env.ISLAND_RESIDENT_A11Y_LANG)continue;
+            const page=await browser.newPage({viewport:{width:390,height:844},locale:q.lang==='en'?'en-US':'ja-JP',timezoneId:'Asia/Tokyo'});
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+            try{
+             const t=Date.parse('2026-06-03T13:00:00+09:00');
+             await page.clock.setFixedTime(t);
+             await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/island-test?lang='+q.lang,{waitUntil:'domcontentloaded'});
+             await page.evaluate(async t=>{
+              const e=await import('/src/mini-games/gakuro-island/engine.ts');
+              const state=e.createIsland({seed:'ribbon-river',name:'こもれび島',playerName:'ひなた',mode:'real'},t);
+              const world=e.getIslandForState(state);
+              const point=world.tiles.find(tile=>e.canWalk(world,tile)&&e.getResidents({...state,position:tile}).some(r=>Math.abs(r.x-tile.x)+Math.abs(r.z-tile.z)<=1));
+              if(!point)throw Error('Could not reach a starting resident');
+              state.position={x:point.x,z:point.z};state.inventory.wood=3;
+              localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(state));
+              localStorage.setItem('learning-rogue:gakuro-island:quality:v2','normal');
+             },t);
+             const b=(name,scope=page)=>scope.getByRole('button',{name,exact:typeof name==='string'}).first();
+             await page.locator('button[data-mini-game-id=GAKURO_ISLAND]').click();
+             const entry=page.locator('[data-island-problem-entry]');
+             await b(q.math,entry).click();await b(q.unit,entry).click();await b(q.ready,entry).click();await b(q.resume).click();
+             const field=page.locator('[data-island-phase=field]');await field.waitFor();
+             const opener=field.locator('[data-island-talk]');await opener.waitFor();
+             // Start from the real reachable Talk button; the remainder uses only the keyboard.
+             await opener.focus();await page.keyboard.press('Enter');
+             const dialog=page.getByRole('dialog',{name:q.dialog,exact:true});await dialog.waitFor();
+             await b(q.close,dialog).waitFor();
+             const dialogue=dialog.locator('blockquote');assert((await dialogue.textContent()).trim().length>6,'caption available without audio');
+             await field.locator("[data-island-conversation-zoom]").waitFor();await page.screenshot({path:join(output,"conversation-3d-mobile.png")});
+             const pos=await field.getAttribute('data-island-pose');
+             const contained=()=>dialog.evaluate(el=>el.contains(document.activeElement));
+             const record=(okay,when)=>{if(!okay)failed.push(q.lang+': '+when);};
+             record(await contained(),'focus did not enter resident conversation');
+             record(await field.locator('.island-hud').evaluate(el=>!!el.closest('[inert]')),'field HUD was not inert while the conversation was open');
+             for(const key of ['Tab','Tab','Tab','Tab','Tab','Tab','Tab','Tab','Shift+Tab','Shift+Tab','Shift+Tab','Shift+Tab']){
+              await page.keyboard.press(key);record(await contained(),'focus escaped on '+key);
+             }
+             const replay=b(q.replay,dialog);await replay.waitFor();await replay.focus();await page.keyboard.press('Space');
+             assert(await contained(),'keyboard replay keeps focus in dialog');
+             assert.equal(await dialog.locator('.island-resident-details').getAttribute('open'),null);
+             await dialog.locator('.island-resident-details:not([open]) > summary').focus();await page.keyboard.press('Enter');
+             const gift=dialog.locator('[data-resident-gift=wood]');
+             assert(await b(q.gift,dialog).count(),'gift has localized name');
+             assert(await gift.evaluate(btn=>btn.matches('button')&&btn.getAttribute('aria-label').length>4));
+             await gift.focus();await page.keyboard.press('Enter');
+             const status=dialog.getByRole('status').filter({hasText:q.notice});await status.waitFor();
+             assert.equal(await page.getByRole('status').filter({hasText:q.notice}).count(),1,'localized result has just one accessible status');
+             assert(await dialog.locator('[data-resident-gifted]').isVisible(),'gift status is visible as text');
+             record(await contained(),'focus fell outside the dialog after giving a gift');
+             assert.equal(await field.getAttribute('data-island-pose'),pos,'no movement while using conversation controls');
+             if(process.env.QA_OUTPUT)await page.screenshot({path:join(output,'resident-a11y-'+q.lang+'.png')});
+             await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+             record(await opener.evaluate(el=>document.activeElement===el),'Escape did not restore focus to the Talk button');
+             // Reenter and activate the localized Close button as a second keyboard exit.
+             await opener.focus();await page.keyboard.press('Enter');await dialog.waitFor();
+             await b(q.close,dialog).focus();await page.keyboard.press('Space');await dialog.waitFor({state:'hidden'});
+             record(await opener.evaluate(el=>document.activeElement===el),'Close did not restore focus to the Talk button');
+             assert.deepEqual(errors,[]);
+             console.log('PASS',q.lang,'caption, keyboard replay/gift, localized status, Escape closes');
+            }finally{await page.close();}
+           }
+           assert.deepEqual([...new Set(failed)],[],'Resident accessibility requirements not met');
+          }finally{await browser?.close();await server?.close();}
+          SCRIPT
+          ISLAND_RESIDENT_A11Y_LANG=ja QA_OUTPUT="$RUNNER_TEMP/island-desktop" node scripts/qa-island-conversation.mjs
+          ISLAND_RESIDENT_A11Y_LANG=ja QA_OUTPUT="$RUNNER_TEMP/island-mobile" node scripts/qa-island-conversation-mobile.mjs
+          QA_OUTPUT="$RUNNER_TEMP/island-accessibility" node scripts/test-gakuro-island-resident-a11y-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.suite != 'logic'
+        with:
+          name: island-v81-${{ matrix.suite }}-screens
+          path: ${{ runner.temp }}/island-*/*.png
+          if-no-files-found: warn
+          retention-days: 7
