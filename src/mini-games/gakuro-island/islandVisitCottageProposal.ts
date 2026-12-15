@@ -18,7 +18,7 @@ const key=(p:Readonly<IslandPoint>)=>p.x+','+p.z;
 const same=(a:Readonly<IslandPoint>,b:Readonly<IslandPoint>)=>a.x===b.x&&a.z===b.z;
 const revision=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const validStyle=(s:unknown):s is Style=>styles.some(style=>style===s);
-const owner=(s:IslandState)=>JSON.stringify([s.mode,s.createdAt,s.seed]);
+const owner=(s:IslandState)=>JSON.stringify([s.mode,s.createdAt,s.seed,s.cottageSaveGeneration]);
 const sameMap=(a:IslandVisitPreview,b:IslandVisitPreview)=>a.width===b.width&&a.height===b.height&&
  a.terrain.length===b.terrain.length&&a.terrain.every((value,i)=>value===b.terrain[i]);
 const context=(s:IslandState)=>s.bambooExpedition.active?null:islandOutdoorContext(s);

@@ -6,9 +6,11 @@ const TABLE='private-markers';
 const EMPTY:LocalCottageDraft=Object.freeze({revision:0,markers:Object.freeze([])});
 const failed={code:'storage-error'} as const;
 
-export function islandCottageSaveId(state:IslandState):string {
- // Stable only for the existing local slot, not an account, portable save or room ID.
- return JSON.stringify([1,state.mode,state.createdAt,state.seed]);
+export function islandCottageSaveId(state:IslandState):string|null {
+ // A legacy minute stamp is not unique. Reject legacy/invalid IDs rather than
+ // inherit another island's markers by accident.
+ const id=state.cottageSaveGeneration;
+ return state.mode==='real'&&typeof id==='string'&&/^[0-9a-f]{32}$/.test(id)?JSON.stringify([2,state.mode,id]):null;
 }
 function parse(raw:unknown):LocalCottageDraft|null {
  if(raw===undefined)return EMPTY;

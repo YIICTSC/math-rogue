@@ -291,7 +291,7 @@ import {IslandItemModelPreview} from './IslandItemModelPreview';
 import {IslandMuseum} from './IslandMuseum';
 import {donateFossil,donateHabitatSpecimen,recordSeaStarObservation} from './museum';
 import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
-import {wouldPreserveIslandHighlands,wouldPreserveIslandOutdoorFixtures,canWalk,createIslandWithFacilityPlan,getIslandForState,islandInitialHomeSites,getConditions,getResidents,interact,movePlayer,tickIsland,readIslandSave,writeIslandSave,ISLAND_SAVE_KEY,ISLAND_BACKUP_KEY,ISLAND_ITEMS,ISLAND_RECIPES,sellItem,craftItem,type IslandPoint,type IslandState,type Item} from './engine';
+import {wouldPreserveIslandHighlands,wouldPreserveIslandOutdoorFixtures,canWalk,createIslandWithFacilityPlan,newIslandCottageSaveGeneration,getIslandForState,islandInitialHomeSites,getConditions,getResidents,interact,movePlayer,tickIsland,readIslandSave,writeIslandSave,ISLAND_SAVE_KEY,ISLAND_BACKUP_KEY,ISLAND_ITEMS,ISLAND_RECIPES,sellItem,craftItem,type IslandPoint,type IslandState,type Item} from './engine';
 import IslandTentSitePicker from './IslandTentSitePicker';
 import './island.css';
 import './islandResidentMap.css';
@@ -395,6 +395,8 @@ function persistSlot(state:IslandState,expected?:IslandState,resetFrom?:IslandSt
     // recovering a broken primary, its valid backup is the remaining authority.
     const errandBasis=resetFrom??expected??state;
     const errandAuthority=existing??readIslandSave(localStorage.getItem(backup));
+    if(errandAuthority&&(errandAuthority.cottageSaveGeneration!==errandBasis.cottageSaveGeneration)&&
+       (errandAuthority.cottageSaveGeneration!==undefined||errandBasis.cottageSaveGeneration!==undefined))return false;
     if(errandAuthority&&errandAuthority.mode===errandBasis.mode&&errandAuthority.seed===errandBasis.seed&&
        errandAuthority.createdAt===errandBasis.createdAt&&!sameResidentErrandLedger(errandAuthority,errandBasis))return false;
     const basisForHome=resetFrom??expected??state;
@@ -2614,7 +2616,9 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const begin=()=>{
    const occupied=mode==='play'?sandbox:saved;
    if(occupied&&!confirmReset){setConfirmReset(true);return;}
-   const next=createIslandWithFacilityPlan({name:islandName.trim()||L('こもれび島','Sunbeam Isle','こもれびしま'),playerName:playerName.trim()||L('旅人','Traveler','たびびと'),seed:NEW_ISLAND_SEED,mode,avatar,homeSite:selectedTent,guidedConstruction:true});
+   const planned=createIslandWithFacilityPlan({name:islandName.trim()||L('こもれび島','Sunbeam Isle','こもれびしま'),playerName:playerName.trim()||L('旅人','Traveler','たびびと'),seed:NEW_ISLAND_SEED,mode,avatar,homeSite:selectedTent,guidedConstruction:true});
+   const generation=mode==='real'?newIslandCottageSaveGeneration():undefined;
+   const next=generation?{...planned,cottageSaveGeneration:generation}:planned;
    const resetFrom=occupied&&confirmReset?occupied:undefined;
    if(!persistActiveSlot(next,undefined,resetFrom)){
      setSaveFailure(true);
@@ -3051,7 +3055,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
          if(active?.mode!=='real')return null;
          if(!recheck)return active;
          const committed=loadSlot('real');
-         const terrainKey=(s:IslandState)=>JSON.stringify([lodgeTravelKey(s),s.homeSite,s.shopLayout]);
+         const terrainKey=(s:IslandState)=>JSON.stringify([lodgeTravelKey(s),s.homeSite,s.shopLayout,s.cottageSaveGeneration]);
          return committed&&terrainKey(active)===terrainKey(committed)?active:null;
         }} project={()=>{const active=current.current;if(!active||active.mode!=='real')return null;
          const terrain=islandFieldStationWorld(active);

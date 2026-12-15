@@ -32,7 +32,8 @@ export function IslandVisitCottagePersistence({lang,island,snapshot,fresh,layout
   })().catch(()=>{if(active)note('storage-error');});
   return()=>{active=false;};
  },[identity,canView]);
- if(!canView)return null;
+ if(!canView)return active?.mode==='real'&&!identity&&(snapshot.phase==='hosting'||snapshot.phase==='idle')?
+  <p>{L('このセーブでは通信中の家で遊べますが、目印の保存には対応していません。','You can use cottages during visits. This older save does not support keeping cottage markers.','つうしんで いえを つかえます。この セーブは めじるしを ほぞんできません。')}</p>:null;
  const showReview=(tile:number)=>{
   if(!identity||!active||!projection||!room?.cottages||!draft||busy)return;
   const handle=session();

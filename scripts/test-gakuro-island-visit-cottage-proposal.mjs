@@ -1,14 +1,24 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 const {outputFiles}=await build({stdin:{contents:`
- export {createIsland,readIslandSave,writeIslandSave,islandOutdoorContext} from './src/mini-games/gakuro-island/engine';
+ export {createIsland,readIslandSave,writeIslandSave,islandOutdoorContext,newIslandCottageSaveGeneration} from './src/mini-games/gakuro-island/engine';
  export {createIslandVisitHostPreview} from './src/mini-games/gakuro-island/islandVisitPreview';
  export * from './src/mini-games/gakuro-island/islandVisitCottageProposal';
+ export {islandCottageSaveId} from './src/mini-games/gakuro-island/islandVisitCottageStore';
 `,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'esm',write:false});
-const {createIsland,readIslandSave,writeIslandSave,islandOutdoorContext,createIslandVisitHostPreview,
+const {islandCottageSaveId,createIsland,readIslandSave,writeIslandSave,islandOutdoorContext,createIslandVisitHostPreview,
  captureIslandCottageLayout,reviewIslandCottageMarker,prepareApprovedIslandCottageMarker,
 }=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].text).toString('base64'));
 const state=Object.freeze(createIsland({seed:'ribbon-river',name:'Private island',playerName:'Private host',mode:'real'},100));
+const genA=newIslandCottageSaveGeneration(),genB=newIslandCottageSaveGeneration();
+assert.match(genA,/^[0-9a-f]{32}$/);assert.match(genB,/^[0-9a-f]{32}$/);assert.notEqual(genA,genB);
+const sameMinute=createIsland({seed:state.seed,name:'Fixture',playerName:'Fixture',mode:'real'},101);
+assert.equal(state.createdAt,sameMinute.createdAt);
+const stateA={...state,cottageSaveGeneration:genA},stateB={...sameMinute,cottageSaveGeneration:genB};
+assert.notEqual(islandCottageSaveId(stateA),islandCottageSaveId(stateB));
+assert.equal(islandCottageSaveId(state),null,'legacy save fails closed');
+assert.equal(islandCottageSaveId({...stateA,mode:'play'}),null);
+assert.equal(islandCottageSaveId(readIslandSave(writeIslandSave(stateA))),islandCottageSaveId(stateA));
 const world=islandOutdoorContext(state).walk,preview=createIslandVisitHostPreview(world,'whole'),session={};
 const layout=captureIslandCottageLayout(state,'whole',preview,session);
 assert(layout);
