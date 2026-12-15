@@ -172,7 +172,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   return true
  }
  function launch(id:Id,school?:School){
-  fieldBattle.current=page==='field'&&natureView&&!low&&(current.current?.region==='forest'||current.current?.region==='water')
+  fieldBattle.current=page==='field'&&natureView&&!low&&(current.current?.region==='forest'||current.current?.region==='water'||current.current?.region==='school')
   update(s=>bio.record(s,id));setBattle(bio.encounter(current.current!,id,school));creatureAudio.cry(id);to('battle')
  }
  function visit(k:Place|undefined,net:boolean,observe=false){
@@ -201,7 +201,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(wild(k)){
    if(observe){update(d=>bio.record(d,k));watch(k);creatureAudio.cry(k);to('observe');return}
    if(!net){launch(k);return}
-   fieldBattle.current=page==='field'&&natureView&&!low&&(s.region==='forest'||s.region==='water')
+   fieldBattle.current=page==='field'&&natureView&&!low&&(s.region==='forest'||s.region==='water'||s.region==='school')
    const b=bio.encounter(s,k)
    const chance=bio.fieldRate(s,k)
    if(Math.random()*100<chance){b.outcome='caught';finish(b)}
@@ -401,7 +401,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   accept={result=>finish(result,true)} reveal={revealNet} result={()=>to('result')}/>)
  if(page==='observe')return frame(<Observer s={s} onAim={bio.netTarget(wildId)?()=>to('net'):undefined} t={t} id={wildId} low={low} onClose={()=>field()} onAction={net=>visit(wildId,net)} onWatch={ok=>update(d=>bio.observe(d,wildId,ok))}/>)
  const studyButton=<button onClick={()=>setStudy(true)}>{t('学習','Study')}</button>
- const allow3d=(forest||water)&&!low
+ const allow3d=(forest||water||s.region==='school')&&!low
  const swapForest=()=>{if(allow3d){showForest(v=>!v);say('')}}
  const fallback=()=>{showForest(false);say(t('立体表示を使えないため、同じ場所で平面表示に戻ったよ。','3D unavailable. Continuing in 2D at the same spot.'))}
  const seamless=!!(fieldBattle.current&&allow3d&&natureView&&battle&&(page==='battle'||page==='result'))
@@ -424,7 +424,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {bio.towerOpen(s)&&<ResearchExpedition s={s} t={t} onTravel={goExpedition}/>}
  <div className="gm-grid">{regionPoints(s).map(k=><div className="gm-tile" key={k} data-story-tile={storyPlace===k?true:undefined}>{places[k][english?3:2]} · {places[k][0]+1}, {places[k][1]+1}</div>)}</div>
  {!storyTravel&&travel}
- {allow3d&&<p>{t('森と水鏡では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','In the forest and Mikagami use V or the 3D / 2D button to switch views.')}</p>}
+ {allow3d&&<p>{t('校庭・森・水鏡では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','At Wakaba, the forest and Mikagami use V or the 3D / 2D button to switch views.')}</p>}
  {forest&&<p>{s.observed.includes('glint')?'✓':'○'} {bio.name('glint')} · {s.observed.includes('spore')?'✓':'○'} {bio.name('spore')}</p>}
  {!forest&&!water&&!mine&&!city&&!volcano&&!snow&&!stars&&!dragon&&<p>{s.dew?'✓':'○'} {t('露糸網','Dew net')} · {s.wins.includes('captain')?'✓':'○'} {t('若葉の研究認定証','Wakaba certificate')}</p>}
  <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('フィールドでは目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査・対戦、F で観察、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','In the field, tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect or battle. F: observe. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)
