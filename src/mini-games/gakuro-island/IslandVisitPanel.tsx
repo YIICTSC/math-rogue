@@ -1,5 +1,6 @@
 import type {IslandVisitPreview} from './islandVisitPreview';
 import {IslandVisitCottagesPanel} from './IslandVisitCottagesPanel';
+import {IslandVisitCottagePersistence,type IslandVisitCottagePersistenceProps} from './IslandVisitCottagePersistence';
 import {IslandVisitKitchen} from './IslandVisitKitchen';
 import {IslandVisitFarmExercise} from './IslandVisitFarmExercise';
 import {IslandVisitGiftPanel} from './IslandVisitGiftPanel';
@@ -20,7 +21,8 @@ import './islandVisitPanel.css';
 type Lang=0|1|2;
 type HostDraft=Readonly<{
  preview:(scope:IslandVisitHostScope)=>VisitViewMap|null;
- open:(preview:VisitViewMap)=>void;
+ open:(preview:VisitViewMap,scope:IslandVisitHostScope)=>void;
+ persistence?:Pick<IslandVisitCottagePersistenceProps,'island'|'layout'|'session'>;
 }>;
 type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'|'cooperate'|'treasure'|'building'|'pond'|'gift'|'farm'|'cook'>;
 const noActions:Actions={open:()=>{},request:()=>{},decide:()=>{},resume:()=>{},clear:()=>{}};
@@ -159,7 +161,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
     <button type="button" disabled={!confirmed||Boolean(hostDraft&&!draft?.map)} onClick={()=>{
      if(!confirmed||(hostDraft&&!draft?.map))return;
      setConfirmed(false);setTyped('');
-     if(hostDraft&&draft?.map){hostDraft.open(draft.map);setDraft(null);}
+     if(hostDraft&&draft?.map){hostDraft.open(draft.map,draft.scope);setDraft(null);}
      else actions.open({confirmed:true});
     }}>{L('招待を開く','Open invitation','しょうたいを ひらく')}</button>
    </fieldset>
@@ -259,6 +261,8 @@ function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft,publicVis
     <IslandVisitCottagesPanel lang={lang} map={(snapshot.phase==='hosting'?hostDraft?.opened?.():snapshot.map)!}
      state={snapshot.cottages} command={adapter.cottages}/>}/>
 
+  {hostDraft?.persistence&&<IslandVisitCottagePersistence lang={lang} {...hostDraft.persistence} now={now}
+   snapshot={locallyExpired?{phase:'expired'}:snapshot} fresh={adapter.getSnapshot}/>}
  </dialog>;
 }
 

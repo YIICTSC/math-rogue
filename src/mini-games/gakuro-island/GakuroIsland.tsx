@@ -3046,7 +3046,14 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        onClick={()=>{clearControls();setMessage('');setFestivalStart(undefined);setPanel('festival');}}>{panelTitle('festival')}</button>
        <IslandLearningBoard identity={state} lang={lang} visual={<IslandLearningBoardVisual lowQuality={lowQuality} lang={lang}/>}/>
        {IslandVisitDevEntry&&state.mode==='real'&&!assignment&&<React.Suspense fallback={null}>
-        <IslandVisitDevEntry lang={lang} publicVisit={IslandVisitPublic} project={()=>{const active=current.current;if(!active||active.mode!=='real')return null;
+        <IslandVisitDevEntry lang={lang} publicVisit={IslandVisitPublic} cottageIsland={recheck=>{
+         const active=current.current;
+         if(active?.mode!=='real')return null;
+         if(!recheck)return active;
+         const committed=loadSlot('real');
+         const terrainKey=(s:IslandState)=>JSON.stringify([lodgeTravelKey(s),s.homeSite,s.shopLayout]);
+         return committed&&terrainKey(active)===terrainKey(committed)?active:null;
+        }} project={()=>{const active=current.current;if(!active||active.mode!=='real')return null;
          const terrain=islandFieldStationWorld(active);
          return {width:terrain.width,height:terrain.height,center:active.position,tiles:terrain.tiles.map(({x,z,terrain})=>({x,z,terrain}))};
         }}/>
