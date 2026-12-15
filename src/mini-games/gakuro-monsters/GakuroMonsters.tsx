@@ -101,6 +101,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const [rare,showRare]=useState<Id|null>(null)
  const [peer,showRival]=useState<bio.Rival>('mio')
  const [wildId,watch]=useState<bio.Wild>('silk')
+ const fieldBattle=useRef(false)
  const [battle,setBattle]=useState<Battle|null>(null)
  // A rendering preference for this visit, not a second game or a saved map.
  const [natureView,showForest]=useState(false)
@@ -171,6 +172,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   return true
  }
  function launch(id:Id,school?:School){
+  fieldBattle.current=page==='field'&&natureView&&!low&&current.current?.region==='forest'
   update(s=>bio.record(s,id));setBattle(bio.encounter(current.current!,id,school));creatureAudio.cry(id);to('battle')
  }
  function visit(k:Place|undefined,net:boolean,observe=false){
@@ -199,6 +201,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(wild(k)){
    if(observe){update(d=>bio.record(d,k));watch(k);creatureAudio.cry(k);to('observe');return}
    if(!net){launch(k);return}
+   fieldBattle.current=page==='field'&&natureView&&!low&&s.region==='forest'
    const b=bio.encounter(s,k)
    const chance=bio.fieldRate(s,k)
    if(Math.random()*100<chance){b.outcome='caught';finish(b)}
@@ -209,8 +212,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  }
  const title=()=>{say('');to('title')}
  const book=(dest:Page,from:Page)=>{select(current.current?.seen[0]||'ember');back(from);to(dest)}
+ let fieldScene:React.ReactNode=null
  const frame=(children:React.ReactNode)=> <div className="gm-game" data-gakuro-monsters={page}>
  {issue&&<div role="alert" className="gm-error">{issue}</div>}
+ {fieldScene}
  {study?<StudyPanel t={t} feedback={feedback} onBack={()=>setStudy(false)} reward={()=>update(bio.learn)} count={save?.study||0}/>:children}</div>
  const heading=(label:string,go:()=>void=()=>field())=><header className="gm-strip"><button onClick={go}>{t('‹ 戻る','‹ Back')}</button><strong>{label}</strong></header>
  const box=(children:React.ReactNode)=>frame(<section className="gm-page">{children}</section>)
@@ -240,6 +245,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const cupButton=bio.eligible(s)&&<button className="gm-cta" onClick={enterCup}>{s.cup===8?t('優勝の記録','Champion record'):t('全国生物研究選手権','National championship')}</button>
  function round(next:Battle|undefined){
   if(!next)return
+  fieldBattle.current=false
   update(d=>bio.record(d,next.id));setBattle(next);creatureAudio.cry(next.id);to('battle')
  }
  const visitor=bio.dielVisitor(s)
@@ -398,14 +404,18 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const allow3d=forest&&!low
  const swapForest=()=>{if(allow3d){showForest(v=>!v);say('')}}
  const fallback=()=>{showForest(false);say(t('立体表示を使えないため、同じ場所で平面表示に戻ったよ。','3D unavailable. Continuing in 2D at the same spot.'))}
- if(page==='field')return frame(<div className="gm-field-screen">
+ const seamless=!!(fieldBattle.current&&allow3d&&natureView&&battle&&(page==='battle'||page==='result'))
+ if(page==='field'||seamless)fieldScene=<div data-gm-live-field="" className="gm-field-screen" data-scene-battle={seamless||undefined} hidden={study} inert={seamless||study}>
+ {!seamless&&<>
  <div className="gm-strip gm-story-strip"><strong data-story-field=""><small>{t('次にやること','Next objective')}</small>{goal}</strong>
  {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('森を平面表示','Show 2D forest'):t('森を立体表示','Show 3D forest')} title={t('森の表示を切り替える（V）','Change forest view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
  {studyButton}<button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
- <Meadow key={s.region} s={s} storyTarget={storyPlace} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={p=>{say('');update(d=>Object.assign(d,p))}} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
- <div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
+ </>}
+ <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial}:undefined} key={s.region} s={s} storyTarget={storyPlace} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={p=>{say('');update(d=>Object.assign(d,p))}} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
+ {!seamless&&<div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
    skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
-   bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+t('目印をタップで移動','Tap to walk'))}</div></div>)
+   bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+t('目印をタップで移動','Tap to walk'))}</div>}</div>
+ if(page==='field')return frame(null)
  if(page==='redPen')return box(<>{heading(t('先輩の赤ペン','Senior review'),()=>to('journal'))}<RedPencil s={s} t={t} save={trySave} motion={()=>to('motion')}/></>)
  if(page==='silkTrail')return box(<SilkTrail s={s} t={t} save={trySave} leave={()=>field()}/>)
  if(page==='route')return box(<>{heading(dragon?t('竜星総合学園 · 地図','Ryusei'):stars?t('星詠み魔法学園 · 地図','Hoshiyomi'):snow?t('白銀学園 · 地図','Shirogane'):volcano?t('紅蓮学園 · 地図','Guren'):city?t('雷明科学学園 · 地図','Raimei'):mine?t('岩峰工科学園 · 地図','Iwamine'):water?t('水鏡学園 · 地図','Mikagami'):forest?t('翠緑の森 · 地図','Jade Forest'):t('学園地区 · 地図','School district'))}<div className="gm-story-map-note" data-story-map=""><small>{t('次にやること','Next objective')}</small><strong>{goal}</strong>{story?.detail&&<p>{story.detail}</p>}</div>
@@ -589,7 +599,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   const newest=s.roster.length-1
   const recruit=caught&&s.roster[newest]?.id===b.id?s.roster[newest]:undefined
   const ready=win&&bio.canEvolve(active)?s.squad[b.active]:undefined
-  return box(<><div className="gm-view"><Stage english={english} variant={!caught&&active.variant} monsterId={caught?b.id:active.id} name={bio.name(caught?b.id:active.id)} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} mode={caught?'capture':'partner'} action={caught?'capture':win?'win':'idle'} lowPower={low}/></div>
+  return box(<>{!seamless&&<div className="gm-view"><Stage english={english} variant={!caught&&active.variant} monsterId={caught?b.id:active.id} name={bio.name(caught?b.id:active.id)} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} mode={caught?'capture':'partner'} action={caught?'capture':win?'win':'idle'} lowPower={low}/></div>}
   <h2>{caught?bio.name(b.id)+t('が仲間になった！',' joined!'):win?b.school==='dragonCaptain'?t('竜星の研究認定証を獲得！','Ryusei certificate!'):b.school==='starsCaptain'?t('星詠みの研究認定証を獲得！','Hoshiyomi certificate!'):b.school==='snowCaptain'?t('白銀の研究認定証を獲得！','Shirogane certificate!'):b.school==='volcanoCaptain'?t('紅蓮の研究認定証を獲得！','Guren certificate!'):b.school==='cityCaptain'?t('雷明の研究認定証を獲得！','Raimei certificate!'):b.school==='mineCaptain'?t('岩峰の研究認定証を獲得！','Iwamine certificate!'):b.school==='captain'?t('若葉の研究認定証を獲得！','Wakaba certificate!'):t('勝利！','Victory!'):t('ひと休みしよう','Take a break')}</h2>
   {b.school==='dragonCaptain'&&win&&bio.eligible(s)&&<p className="gm-pass">{t('認定証 8/8 · 全国生物研究選手権への出場資格を獲得！','8/8 certificates · Eligible for the national championship!')}</p>}
   {b.school==='dragonCaptain'&&win&&cupButton}
@@ -620,8 +630,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   m.generate&&!hit.generated?t('粒は使用済み','No more sparks'):m.description
  const cue=forecast.cancelled?t('行動前に決着','Status KO'):forecast.attack?t('予告 HP−','Hit −')+forecast.loss:t('予告 · 補助','Support')
  const health=(id:Id,u:typeof a)=><div className="gm-unit"><strong>{bio.name(id)}</strong> {u.hp}/{u.max} <small>◆{u.guard} {(id==='oak'||id==='rootlet'||id==='reedveil')&&t('種','Seed')+u.seeds+'/3'} ☠{u.venom} ↓{u.weak}{u.counter>0&&' ↩'+u.counter}{u.charge>0&&' ϟ'+u.charge+'/3'}{u.burn>0&&' 🔥'+u.burn}{u.freeze>0&&(u===a?' ❄+1':' ❄−3')}{u.summon>0&&' ✦+5'}{u.mirage>0&&' ◇6'}{id==='wyrm'&&!u.spent&&(' ✦'+u.mana+'/2')}</small><progress max={u.max} value={u.hp}/></div>
- return frame(<div className="gm-battle"><div className="gm-strip">{health(active.id,a)}{health(b.id,b.foe)}<Affinities t={t} attacker={active.id} defender={b.id}/>{studyButton}</div>
- <div className="gm-view"><Stage english={english} monsterId={b.id} name={bio.name(b.id)} allyVariant={active.variant} allyId={active.id} allyName={bio.name(active.id)} mode="battle" cellar={b.cellar} coast={!!b.shore} grove={!!b.trial} classroom={!!b.lesson} tower={b.tower?.floor} tournament={!!b.cup} intentLabel={b.cellar||b.cup||b.tower?cue:undefined} awakened={b.foe.awake} allyAwakened={a.awake} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} cardName={b.cardName} cardEffect={b.cardEffect} actualDeltas={b.actualDeltas} action={b.action} actionKey={b.serial} lowPower={low}/>
+ return frame(<div className="gm-battle" data-seamless-battle={seamless||undefined}><div className="gm-strip">{health(active.id,a)}{health(b.id,b.foe)}<Affinities t={t} attacker={active.id} defender={b.id}/>{studyButton}</div>
+ <div className="gm-view">{!seamless&&<Stage english={english} monsterId={b.id} name={bio.name(b.id)} allyVariant={active.variant} allyId={active.id} allyName={bio.name(active.id)} mode="battle" cellar={b.cellar} coast={!!b.shore} grove={!!b.trial} classroom={!!b.lesson} tower={b.tower?.floor} tournament={!!b.cup} intentLabel={b.cellar||b.cup||b.tower?cue:undefined} awakened={b.foe.awake} allyAwakened={a.awake} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} cardName={b.cardName} cardEffect={b.cardEffect} actualDeltas={b.actualDeltas} action={b.action} actionKey={b.serial} lowPower={low}/>}
  {b.trial&&<GroveOpening t={t}/>}
  {b.rival&&<RivalIntro b={b} t={t}/>}
  {b.cup&&<CupIntro t={t} b={b}/>}

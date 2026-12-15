@@ -1,0 +1,39 @@
+import {sweepSpots,type Region,type Save,type Wild} from './biology'
+
+export type HabitatKind='dew'|'leaf-shade'|'shade-glow'|'leaf-litter'|'slow-water'|'rapids'
+export type HabitatSite={readonly id:Wild;readonly region:Region;readonly site:{readonly x:number;readonly y:number};readonly kind:HabitatKind}
+type Tr=(ja:string,en:string)=>string
+const at=(id:Wild,region:Region,[x,y]:readonly[number,number],kind:HabitatKind):HabitatSite=>({id,region,site:{x,y},kind})
+const sites:readonly HabitatSite[]=[
+ at('silk','school',sweepSpots.silk,'dew'),at('leaf','school',[5,8],'leaf-shade'),
+ at('glint','forest',sweepSpots.glint,'shade-glow'),at('spore','forest',[11,6],'leaf-litter'),
+ at('ripple','water',sweepSpots.ripple,'slow-water'),at('reed','water',[10,7],'rapids'),
+]
+export function habitatSites(region:Region):readonly HabitatSite[]{
+ return sites.filter(site=>site.region===region)
+}
+export function nearestHabitatClue(s:Pick<Save,'region'|'x'|'y'>,radius=2.2):HabitatSite|undefined{
+ if(!Number.isFinite(radius)||radius<0)return undefined
+ let best:HabitatSite|undefined, limit=radius
+ for(const site of habitatSites(s.region)){
+  const d=Math.hypot(s.x-site.site.x,s.y-site.site.y)
+  if(d<=limit&&(!best||d<limit)){best=site;limit=d}
+ }
+ return best
+}
+
+const clues={
+ silk:{ja:['葉裏の朝露','葉の下だけ、糸にしずくが残っている。','糸をゆらさない場所なら、集まるしずくをじっくり見られそう。'],en:['Dew beneath the leaf','Droplets cling to the silk under the leaf.','Look for a place where you can watch without shaking the thread.']},
+ leaf:{ja:['葉陰と風向き','葉の先が同じ方にゆれている。角のそばには小さな芽。','風が通りすぎる側で待てば、コノハネをおどろかせずにすみそう。'],en:['Leaf shade and wind','The leaves all bend the same way. A bud sits by Leaf’s horns.','Wait downwind so you don’t surprise Leaf.']},
+ glint:{ja:['木陰の小さな光','木陰でだけ、弱い光が交互に見える。','こちらの明かりが消えると、光の返事まで見えるかも。'],en:['A light in the shade','Faint lights blink in turn, visible only in the shade.','With your light off, you might see the answering flash.']},
+ spore:{ja:['音がする落ち葉','カサッと鳴るたび、落ち葉の下の影が止まる。','足音を止めて、次に何をするか待ってみよう。'],en:['Rustling leaves','When a leaf rustles, the shadow underneath stops moving.','Stop making footsteps and wait to see what happens next.']},
+ ripple:{ja:['ゆるい流れの波紋','岸のそばに、水の輪がゆっくり広がっている。','水をかき混ぜずに数えよう。水門では、この生き物にゆるい流れを。'],en:['Ripples in slow water','Rings spread slowly from the bank.','Count without stirring the water. At the gates, give this creature a slow current.']},
+ reed:{ja:['急流の白いしぶき','白いしぶきのそばから、笛のような音がする。','草のかげなら音をじゃましない。水門では、この生き物に速い流れを。'],en:['White spray at the rapids','A whistle carries over the white spray.','Listen from cover. At the gates, give this creature a fast current.']},
+} as const
+export function habitatClue(id:Wild,t:Tr):HabitatSite&{label:string;notice:string;hint:string}|undefined{
+ if(!Object.hasOwn(clues,id))return undefined
+ const site=sites.find(site=>site.id===id)
+ if(!site)return undefined
+ const {ja,en}=clues[id as keyof typeof clues]
+ return {...site,label:t(ja[0],en[0]),notice:t(ja[1],en[1]),hint:t(ja[2],en[2])}
+}

@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react'
 import MonsterHero from './MonsterHero'
+import {nearestHabitatClue,habitatClue} from './habitats'
 import MonstersStage3D from './MonstersStage3D'
 import {dielOrders,dielTarget,dielVisitor,type Wild,name,sweepSpots,relicPoint,runePoint,icePoint,thermalPoint,circuitPoint,cavePoint,gatePoint,type Save,type Region} from './biology'
 
@@ -90,7 +91,8 @@ export function forestActors(s:Save){
   return [{id:k,x:places[k][0],y:places[k][1],near:distance(s,k)<=2.5}]
  })
 }
-type Props={storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
+type BattleView={foeId:string;allyId:string;action?:'idle'|'attack'|'hit'|'win'|'capture'|'guard'|'special'|'swap'|'walk'|'evolve';actionKey?:number|string}
+type Props={suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
 const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:boolean}){
  return <svg className="gm-land" viewBox="0 0 750 500" preserveAspectRatio="none" aria-hidden="true">
  <defs>
@@ -272,6 +274,10 @@ export default function Meadow(props:Props){
   return ()=>window.clearTimeout(timeout)
  },[enabled,ready,onFailure])
  const walk3d=enabled&&ready
+ const [openClue,setOpenClue]=useState<Wild|undefined>()
+ const nearbyClue=props.suspended?undefined:nearestHabitatClue(s)
+ const clue=nearbyClue?habitatClue(nearbyClue.id,t):undefined
+ useEffect(()=>{if(openClue&&openClue!==nearbyClue?.id)setOpenClue(undefined)},[openClue,nearbyClue?.id])
  const walker=s.walk===undefined?undefined:s.roster[s.walk]
  const [trail,follow]=useState(()=>{
   // A new area has no previous footprints. Avoid starting the companion
@@ -282,12 +288,14 @@ export default function Meadow(props:Props){
  const [motion,setMotion]=useState({dx:0,dy:1,moving:false,stepMs:136}),[knob,setKnob]=useState([0,0])
  const path=useRef<{steps:Pos[];goal?:Place}>({steps:[]})
  function interact(net=false,observe=false){
+  if(latest.current.suspended)return
   path.current={steps:[]}
   const live=latest.current.s,guest=dielVisitor(live)
   const fallback=!net&&guest&&distance(pos.current,guest)<=1.5?guest:undefined
   latest.current.visit(nearby(pos.current,net||observe,live)??fallback,net,observe)
  }
  function walk(x:number,y:number,goal?:Place){
+  if(latest.current.suspended)return
   const steps=route(pos.current,{x,y},s.region)
   if(goal&&distance(pos.current,goal)<1.5){path.current={steps:[]};latest.current.visit(goal,false,true);return}
   if(steps.length)path.current={steps,goal}
@@ -295,8 +303,14 @@ export default function Meadow(props:Props){
  useEffect(()=>{
   const reset=()=>{keys.current.clear();dash.current=false;stick.current=[0,0];setKnob([0,0]);path.current={steps:[]}}
   function down(e:KeyboardEvent){
+   if(latest.current.suspended)return
    if(e.metaKey||e.ctrlKey||e.altKey)return
    const key=e.code
+   if(key==='KeyH'&&!e.isComposing){
+    const site=nearestHabitatClue(latest.current.s)
+    if(site){e.preventDefault();if(!e.repeat)setOpenClue(current=>current===site.id?undefined:site.id)}
+    return
+   }
    if(key==='KeyV'&&latest.current.toggleForest&&!e.isComposing){
     e.preventDefault()
     if(!e.repeat)latest.current.toggleForest()
@@ -315,6 +329,7 @@ export default function Meadow(props:Props){
   function up(e:KeyboardEvent){keys.current.delete(e.code)}
   let last=0
   function step(immediate=false){
+   if(latest.current.suspended){if(keys.current.size||stick.current.some(Boolean)||dash.current||path.current.steps.length)reset();return}
    const held=(...codes:string[])=>Number(codes.some(c=>keys.current.has(c)))
    const dx=stick.current[0]||held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
    const dy=stick.current[1]||held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
@@ -349,7 +364,7 @@ export default function Meadow(props:Props){
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage x={s.x} y={s.y} {...motion} actors={forestActors(s)} trees={forestTrees}
+     <ForestStage battleView={props.battleView} x={s.x} y={s.y} {...motion} actors={forestActors(s)} trees={forestTrees}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
@@ -373,6 +388,13 @@ export default function Meadow(props:Props){
    data-moving={motion.moving||undefined} data-variant={walker.variant} aria-label={t('散歩中の仲間 · ','Walking partner · ')+name(walker.id)} role="img">
    <MonstersStage3D lowPower mode="dex" variant={walker.variant} name={name(walker.id)} monsterId={walker.id}/>
   </div>}
+  {clue&&<button type="button" className="gm-habitat-marker" data-habitat={clue.kind}
+   style={at(clue.site.x+.56,clue.site.y-.32)} aria-label={t('生態の手がかり：','Habitat clue: ')+clue.label}
+   aria-expanded={openClue===clue.id} onClick={e=>{e.stopPropagation();setOpenClue(current=>current===clue.id?undefined:clue.id)}}><span aria-hidden="true">✧</span></button>}
+  {clue&&openClue===clue.id&&<aside className="gm-habitat-note" aria-label={t('生態の手がかり','Habitat clue')} onClick={e=>e.stopPropagation()}>
+   <button type="button" aria-label={t('手がかりを閉じる','Close clue')} onClick={()=>setOpenClue(undefined)}>×</button>
+   <div role="status"><strong>{clue.label}</strong><p>{clue.notice}</p><p>{clue.hint}</p></div>
+  </aside>}
   <div className="gm-hero" style={at(s.x,s.y)}><MonsterHero {...motion}/></div>
  </div>
  <div className="gm-ctrl">
