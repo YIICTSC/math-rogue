@@ -1,6 +1,6 @@
 import {sweepSpots,type Region,type Save,type Wild} from './biology'
 
-export type HabitatKind='dew'|'leaf-shade'|'shade-glow'|'leaf-litter'|'slow-water'|'rapids'|'mineral-seam'|'burrow-tracks'|'lamp-path'|'return-loop'|'cool-pool'|'warm-tracks'
+export type HabitatKind='dew'|'leaf-shade'|'shade-glow'|'leaf-litter'|'slow-water'|'rapids'|'mineral-seam'|'burrow-tracks'|'lamp-path'|'return-loop'|'cool-pool'|'warm-tracks'|'snow-stop'|'frost-bridge'
 export type HabitatSite={readonly id:Wild;readonly region:Region;readonly site:{readonly x:number;readonly y:number};readonly kind:HabitatKind}
 type Tr=(ja:string,en:string)=>string
 const at=(id:Wild,region:Region,[x,y]:readonly[number,number],kind:HabitatKind):HabitatSite=>({id,region,site:{x,y},kind})
@@ -11,6 +11,7 @@ const sites:readonly HabitatSite[]=[
  at('geode','mine',[3,2],'mineral-seam'),at('mole','mine',[5,7],'burrow-tracks'),
  at('spark','city',[4,2],'lamp-path'),at('coil','city',[11,7],'return-loop'),
  at('spring','volcano',[4,3],'cool-pool'),at('cinder','volcano',[10,4],'warm-tracks'),
+ at('fluff','snow',[3,2],'snow-stop'),at('floe','snow',[8,7],'frost-bridge'),
 ]
 export function habitatSites(region:Region):readonly HabitatSite[]{
  return sites.filter(site=>site.region===region)
@@ -38,6 +39,8 @@ const clues={
  coil:{ja:['鉄粉が描く帰り道','鉄粉の跡が線に沿って並ぶ。途切れた線のそばに、電池の反対側まで続く線がある。','コイラの道をふさがず、どこへもどるか見守ろう。回路室でも帰り道までつながっているかな？'],en:['A return path in iron filings','Iron filings trace the floor lines. One line breaks; the other runs back to the far terminal of the battery.','Let Coil pass and see where it returns. Does the circuit room have a complete path back too?']},
  spring:{ja:['池のそばの冷たい岩','池の上には湯けむり。ユノユラはそこを離れ、日陰のひんやりした岩でひと休みしている。','岩のかげから静かに待とう。観測所で池の様子を記録するとき、目盛りは高めと低めのどちらがよさそう？'],en:['Cool rocks by the pool','Steam drifts over the pool. Spring leaves it to rest on a cool rock in the shade.','Wait quietly in the rock’s shade. For the pool reading at the station, would you try a higher or a lower setting?']},
  cinder:{ja:['暖かい岩に残る足あと','冷えた岩では足あとが暗い。熱の残る岩の上に来ると、足あとが明るく浮かぶ。','はなれた所から灯りを目で追おう。観測所で火口台の様子を記録するとき、目盛りはどちらに動かすとよさそう？'],en:['Tracks on warm rock','Footprints look dark on cool rock. They glow on rock that still holds heat.','Watch the glow from a distance. For the crater platform reading, which direction would you turn the dial?']},
+ fluff:{ja:['雪だまりの止まり跡','つるつるした面には長いすべり跡。雪だまりと岩の手前には、足あとがまとまっている。','雪道に残った跡を目でたどろう。ゲームの洞窟では、どこならすべりが止まりそう？'],en:['Tracks ending in snow','Long slide marks cross the smooth surface. Footprints cluster at the snowdrift and just before a rock.','Follow the tracks with your eyes. In the game’s cave, where might a slide come to a stop?']},
+ floe:{ja:['川岸の青い石','コオラッコは岸で立ち止まる。青い石の先に、水底が見える浅い場所がある。','岸から見守って、青い石と浅瀬の関係を見つけよう。ゲームの洞窟でだけ、その石が氷の橋を作るよ。'],en:['Blue stone by the bank','Floe stops at the bank. Beyond the blue stone, the riverbed is visible in a shallow spot.','Watch from the bank and look for a link between the blue stone and the shallows. Only in the game’s cave can the stone make an ice bridge.']},
 } as const
 export function habitatClue(id:Wild,t:Tr):HabitatSite&{label:string;notice:string;hint:string}|undefined{
  if(!Object.hasOwn(clues,id))return undefined
