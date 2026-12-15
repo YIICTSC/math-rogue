@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react'
 import {assetUrl} from '../../utils/assetPaths'
+import SkyBeetleLite from './SkyBeetleLite'
 import type {Motion} from './monsterModels'
 import type * as Three from 'three'
 import {installTower, TowerArena, TowerIntent} from './towerArena'
@@ -255,6 +256,7 @@ function SnowBadge({id,frame}:{id:string;frame?:number}){
 
 function Badge({id,awakened,variant,motionFrame}:{id:string;motionFrame?:number;awakened?:boolean;variant?:boolean}) {
   const [failed,setFailed]=useState('')
+  if(id==='starroller'||id==='skybeetle')return <SkyBeetleLite id={id} variant={variant}/>
   if(id==='earbat'||id==='sonarwing'){
     const adult=id==='sonarwing'
     return <svg data-bat-badge={id} aria-hidden="true" viewBox="0 0 200 150" style={{height:'98%',maxWidth:'98%',minWidth:0,flex:1}} stroke="#181735" strokeWidth="3" strokeLinejoin="round">

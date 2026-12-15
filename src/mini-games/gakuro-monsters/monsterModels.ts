@@ -128,6 +128,7 @@ class Sculpt {
 
 export type Motion='idle'|'attack'|'hit'|'win'|'capture'|'evolve'|'guard'|'walk'|'special'|'swap'
 export const forms = {
+  starroller: ['#8ce6dd','skybeetle'], skybeetle: ['#f8bf72','starroller'],
   earbat: ['#5ff8ee','sonarwing'], sonarwing: ['#ffe573','earbat'],
   conelet: ['#b9eb49','skycone'], skycone: ['#50edb2','conelet'],
   crab:['#87e5ff','crab'], pincer:['#ff663c','crab'], bulwark:['#69f1ed','crab'],
@@ -464,7 +465,86 @@ function mountainVisitor(id:'earbat'|'sonarwing'){
     mature,coilBody:false,source:joint(rig,0,-.115,.483),target:gaze,color:forms[id][0]}
 }
 
+
+/** Two moss rollers, their limbs, shell and cargo built from original vertex-coloured shapes. */
+function skyRoller(id:'starroller'|'skybeetle',variant=false){
+  const mature=id==='skybeetle',parent=new T.Group()
+  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.58})
+  const shell=variant?'#512968':mature?'#173563':'#264772'
+  const edge=variant?'#ec9d89':mature?'#71bbd4':'#7faecc'
+  const accent=mature?'#f8bf72':'#8ce6dd'
+  const dark='#14263f'
+  function joint(base:T.Group,x=0,y=0,z=0){
+    const g=new T.Group();base.add(g);g.position.set(x,y,z);return g
+  }
+  const rig=joint(parent,0,.52), face=joint(rig,0,-.02,.48)
+  const body=new Sculpt(),width=mature?.59:.43,dome=mature?.44:.34,depth=mature?.63:.45
+  body.oval(dark,[0,-.133,-.045],[width*.86,.244,depth*.91],'#294463')
+  for(const side of sides){
+    const x=width*.4*side
+    body.oval(shell,[x,.109,-.1],[width*.666,dome,depth],edge)
+    for(let i=0;i<3;i++){
+      const v=i-1,z=(v*.238-.09)*(mature?1.2:1),y=dome-(Math.abs(v)*.045)
+      body.blade(mature?'#af804e':'#4d938f',[side*.021,y+.032,z+.027],
+        [side*width*.51,y+.065,z-.083],[side*width*.94,y-.094,z-.143],.044,.013,accent,true)
+      if(mature)body.oval(accent,[side*(width*.51),y+.038,z-.038],[.029,.019,.029],'#fff0bb',7)
+    }
+  }
+  body.blade(dark,[0,dome+.08,depth*.68],[0,dome+.147,-.067],[0,dome*.86,-depth*.99],.031,.012,shell)
+  body.finish(rig,material)
+  const eyes=new Sculpt()
+  eyes.oval(shell,[0,-.011,0],[mature?.327:.25,mature?.224:.198,.236],edge)
+  for(const s of sides){
+    eyes.oval('#061624',[s*.122,.037,.165],[.074,.077,.055],'#294464')
+    eyes.oval(accent,[s*.124,.041,.202],[.043,.051,.027],'#e1f4c8')
+    eyes.oval('#15254c',[s*.121,.046,.222],[.029,.034,.013])
+    eyes.oval('#fff9df',[s*.11,.062,.227],[.013,.015,.009])
+    const tip:V=[s*(mature?.315:.204),mature?.338:.251,.214]
+    eyes.blade(mature?'#b58b56':dark,[s*.1,.125,.109],[s*.25,.268,.16],tip,.03,.026,accent)
+    if(!mature)eyes.oval(accent,tip,[.051,.043,.04],'#c9fff2')
+    else eyes.blade(accent,[s*.056,.143,.173],[s*.104,.269,.216],[s*.181,.333,.268],.041,.015,'#fff3bd',true)
+  }
+  if(mature)eyes.blade('#d2a05a',[0,.135,.178],[0,.255,.358],[0,.453,.346],.061,.022,'#ffe2a0')
+  eyes.finish(face,material)
+  const legs=sides.flatMap(side=>[0,1,2].map(i=>{
+    const g=joint(rig,side*(width*.75),-.20,.29-i*.309),leg=new Sculpt()
+    const tip:V=[side*(i===2?.158:.388),i===2?-.049:-.297,i===2?-.482:.084-i*.035]
+    leg.blade(dark,[0,0,0],[side*.271,-.018,i===2?-.287:.012],tip,.048,.044,edge)
+    leg.oval(accent,tip,[.05,.038,.047],shell)
+    leg.finish(g,material)
+    return {g,i,side}
+  }))
+  const radius=mature?.42:.335
+  const roll=joint(parent,0,radius+.015,mature?-1.08:-.91)
+  const moss=new Sculpt()
+  moss.oval('#234a3e',[0,0,0],[radius,radius,radius],'#719747',18)
+  for(let i=0;i<12;i++){
+    const y=(i+.5)/6-1,p=i*2.39996,r=Math.sqrt(1-y*y),dot:V=[r*Math.cos(p)*radius,y*radius,r*Math.sin(p)*radius]
+    moss.oval(i%2?'#628e49':'#87a858',dot,[radius*.24,radius*.15,radius*.21],i%3?'#bed76e':'#5e8859',9)
+  }
+  moss.finish(roll,material)
+  function pose(t:number,motion:Motion,p:number){
+    const pulse=Math.sin(Math.PI*p),walk=motion==='walk',attack=motion==='attack'||motion==='special'?pulse:0
+    const hurt=motion==='hit'?pulse:0,guard=motion==='guard'?pulse:0,celebrate=motion==='win'||motion==='evolve'?pulse:0
+    const swing=Math.sin(t*(walk?9:3))
+    rig.position.set(.026*swing,.52+.027*swing-.076*guard+.119*celebrate,.18*attack-.055*hurt)
+    rig.rotation.set(.037*swing+.14*guard,.085*swing,-.157*hurt)
+    face.rotation.x=.085*swing-.23*guard+.152*celebrate
+    roll.rotation.x=t*(walk?1.65:.32)+.87*attack
+    roll.position.z=(mature?-1.08:-.91)-.071*(walk?swing:0)-.19*attack
+    for(const {g,i,side} of legs){
+      g.rotation.x=.15*Math.sin(t*(walk?10:4)+i*1.87+side)+.19*guard
+      g.rotation.z=side*(.035*swing+.1*attack)
+    }
+  }
+  pose(0,'idle',0)
+  const size=new T.Box3().setFromObject(parent,true).getSize(new T.Vector3())
+  return {parent,pose,size,spinWidth:Math.hypot(size.x,size.z),awaken:(_v:boolean)=>{},
+    mature,coilBody:false,source:joint(face,0,-.022,.205),target:face,color:forms[id][0]}
+}
+
 export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
+  if(id==='starroller'||id==='skybeetle')return skyRoller(id,variant)
   if(id==='earbat'||id==='sonarwing')return mountainVisitor(id)
   if(id==='conelet'||id==='skycone')return mountainPine(id)
   if(id==='crab'||id==='pincer'||id==='bulwark')return shoreCrab(id)
