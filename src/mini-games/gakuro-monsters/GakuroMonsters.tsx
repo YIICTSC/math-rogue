@@ -234,8 +234,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const schoolGoal=!s.seen.includes('silk')?t('イトマユを発見','Find Silk'):!s.wins.includes('member')?t('若葉部員と対戦','Meet the member'):!s.wins.includes('captain')?t('若葉部長に挑戦','Challenge the captain'):t('若葉の研究認定証 ✓','Wakaba certified ✓')
  const story=storyGuidance(s,t)
  const goal=story?.label??quest(s,t)
- const storyPlace:Place|undefined=story?.step==='report'?'lab':story?.step==='member'?'member':story?.step==='captain'?'captain':story?.target
- const storyTravel=story?.step==='forest'||story?.step==='water'
+ const storyPlace:Place|undefined=story?.place??(story?.step==='report'?'lab':story?.step==='member'?'member':story?.step==='captain'?'captain':story?.target)
+ const storyTravel=story?.step==='forest'||story?.step==='water'||story?.step==='travel'
  const enterCup=()=>{if(bio.eligible(s))to(s.cup===8?'ending':'cup')}
  const cupButton=bio.eligible(s)&&<button className="gm-cta" onClick={enterCup}>{s.cup===8?t('優勝の記録','Champion record'):t('全国生物研究選手権','National championship')}</button>
  function round(next:Battle|undefined){
@@ -337,11 +337,11 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {stars&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'snow'));field()}}>{t('白銀学園へ戻る','Back to Shirogane')}</button>}
  {snow&&<button className="gm-cta" disabled={!bio.starsOpen(s)} onClick={()=>{update(d=>bio.travel(d,'stars'));field(t('星詠み魔法学園 · 月あかりの森へ','Hoshiyomi · Moonlit woods'))}}>{t('星詠み魔法学園へ','To Hoshiyomi')}</button>}
  {snow&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'volcano'));field()}}>{t('紅蓮学園へ戻る','Back to Guren')}</button>}
- {volcano&&!bio.snowOpen(s)&&<button className="gm-cta" disabled>{t('白銀学園へ','To Shirogane')}</button>}
+ {volcano&&<button className="gm-cta" disabled={!bio.snowOpen(s)} onClick={()=>{update(d=>bio.travel(d,'snow'));field()}}>{t('白銀学園へ','To Shirogane')}</button>}
  {volcano&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'city'));field()}}>{t('雷明科学学園へ戻る','Back to Raimei')}</button>}
- {city&&!bio.volcanoOpen(s)&&<button className="gm-cta" disabled>{t('紅蓮学園へ','To Guren')}</button>}
+ {city&&<button className="gm-cta" disabled={!bio.volcanoOpen(s)} onClick={()=>{update(d=>bio.travel(d,'volcano'));field()}}>{t('紅蓮学園へ','To Guren')}</button>}
  {city&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'mine'));field()}}>{t('岩峰工科学園へ戻る','Back to Iwamine')}</button>}
- {mine&&!bio.cityOpen(s)&&<button className="gm-cta" disabled>{t('雷明科学学園へ','To Raimei')}</button>}
+ {mine&&<button className="gm-cta" disabled={!bio.cityOpen(s)} onClick={()=>{update(d=>bio.travel(d,'city'));field()}}>{t('雷明科学学園へ','To Raimei')}</button>}
  {mine&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'water'));field()}}>{t('水鏡学園へ戻る','Back to Mikagami')}</button>}
  {water&&<button className="gm-cta" disabled={!bio.mineOpen(s)} onClick={()=>{update(d=>bio.travel(d,'mine'));field(t('岩峰工科学園 · しま模様とつめあとを探そう','Iwamine · look for stripes and tracks'))}}>{t('岩峰工科学園へ','To Iwamine')}</button>}
  {forest&&<button className="gm-cta"  disabled={!bio.waterOpen(s)} onClick={()=>{
@@ -424,7 +424,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const showPhotos=firstTrip||readAlbum().slots.some(Boolean)
  const showResearch=firstTrip||wider||localReports||showPhotos||!!(s.diel||s.echo||s.silkTrail||s.nursery)
  const reportNow=lab&&story?.step==='report'
- const mainAction=reportNow?null:storyTravel?
+ const mainAction=reportNow?null:story?.step==='nationals'?cupButton:storyTravel?
   <button type="button" className="gm-cta" onClick={()=>to('route')}>{t('地図で行き先を確認','Check the map')}</button>:
   <button type="button" className="gm-cta" onClick={()=>field()}>{t('フィールドへ','Back to field')}</button>
  return box(<>{heading(lab?t('生物室','Biology lab'):t('研究ノート','Journal'))}
@@ -452,7 +452,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    {(wider||s.redPen)&&<ResearchDesk s={s} t={t} onAction={a=>{if(a==='field'){field();return}if((a==='gate'&&!bio.atRiver(s))||(a==='echo'&&!bio.echoOpen(s)))return;if(a==='diel')back(page);to(a)}}/>}
   </div>}
  </LabIntroduction>
- {cupButton}
+ {story?.step!=='nationals'&&cupButton}
  {bio.towerOpen(s)&&<div className="gm-actions">
   <button data-journal-tower="" onClick={()=>to('tower')}>{towerLabel(s,t)}</button>
   <TowerRelay s={s} t={t} creatureAudio={creatureAudio}/>

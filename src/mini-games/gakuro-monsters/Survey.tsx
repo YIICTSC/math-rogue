@@ -1,5 +1,6 @@
 import React,{useState} from 'react'
 import {assetUrl} from '../../utils/assetPaths'
+import {storyGuidance} from './storyGuidance'
 import * as bio from './biology'
 import Stage from './MonstersStage3D'
 import type {Save,Wild} from './biology'
@@ -56,64 +57,7 @@ export function observationNote(s:Save,id:bio.Id,t?:Tr){
  return t?t(notes[species].finding,findingsEn[species]):notes[species].finding
 }
 export function quest(s:Save,t:Tr){
- if(s.region==='dragon'){
-  if(!bio.dragonNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('scale')?'fang':'scale')
-  if(!s.relic)return t('星竜の遺跡を復旧','Repair the sluice')
-  if(!s.wins.includes('dragonMember'))return t('竜星部員と対戦','Meet the member')
-  if(!s.wins.includes('dragonCaptain'))return t('竜星部長に挑戦','Face the captain')
-  if(s.cup===8)return t('全国優勝 ✓','National champion ✓')
-  return t('手帳で全国大会へ','Journal → Nationals')+(' '+(s.cup??0)+'/8')
- }
- if(s.region==='stars'){
-  if(!bio.starsNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('wisp')?'veil':'wisp')
-  if(!s.runes)return t('古代遺跡で魔法陣を解読','Read the circle')
-  if(!s.wins.includes('starsMember'))return t('星詠み部員と対戦','Meet the member')
-  if(!s.wins.includes('starsCaptain'))return t('星詠み部長に挑戦','Face the captain')
-  return t('地図から竜星へ','Map → Ryusei')
- }
- if(s.region==='snow'){
-  if(!bio.snowNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('fluff')?'floe':'fluff')
-  if(!s.ice)return t('氷の洞窟：橋を作って旗へ','Ice cave: make a bridge, reach the flag')
-  if(!s.wins.includes('snowMember'))return t('白銀部員と対戦','Meet the member')
-  if(!s.wins.includes('snowCaptain'))return t('白銀部長に挑戦','Face the captain')
-  return t('地図から星詠みへ','Map → Hoshiyomi')
- }
- if(s.region==='volcano'){
-  if(!bio.volcanoNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('spring')?'cinder':'spring')
-  if(!s.thermal)return t('観測所で温度調査','Take a thermal survey')
-  if(!s.wins.includes('volcanoMember'))return t('紅蓮部員と対戦','Meet the member')
-  if(!s.wins.includes('volcanoCaptain'))return t('紅蓮部長に挑戦','Face the captain')
-  return t('地図から白銀学園へ','Map → Shirogane')
- }
- if(s.region==='city'){
-  if(!bio.cityNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('spark')?'coil':'spark')
-  if(!s.circuit)return t('回路室で電球を灯す','Light the lamp')
-  if(!s.wins.includes('cityMember'))return t('雷明部員と対戦','Meet the member')
-  if(!s.wins.includes('cityCaptain'))return t('雷明部長に挑戦','Face the captain')
-  return t('地図から紅蓮学園へ','Map → Guren')
- }
- if(s.region==='mine'){
-  if(!bio.mineNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('geode')?'mole':'geode')
-  if(!s.cave)return t('洞窟で岩を動かす','Move the rocks')
-  if(!s.wins.includes('mineMember'))return t('岩峰部員と対戦','Meet the member')
-  if(!s.wins.includes('mineCaptain'))return t('岩峰部長に挑戦','Face the captain')
-  return t('地図から雷明科学学園へ','Map → Raimei')
- }
- if(s.region==='water'){
-  if(!bio.waterNotes(s))return t('観察：','Observe: ')+bio.name(s.observed.includes('ripple')?'reed':'ripple')
-  if(!s.gates)return t('水門で水を流す','Set the gates')
-  if(!s.wins.includes('waterMember'))return t('水鏡部員と対戦','Meet the member')
-  if(!s.wins.includes('waterCaptain'))return t('水鏡部長に挑戦','Face the captain')
-  return t('地図から岩峰工科学園へ','Map → Iwamine')
- }
- if(s.region==='forest'&&bio.waterOpen(s))return t('地図から水鏡学園へ','Map → Mikagami')
- if(s.region==='forest')return t('森の観察','Forest notes')+' '+Number(s.observed.includes('glint')&&s.observed.includes('spore')?2:s.observed.includes('glint')||s.observed.includes('spore'))+'/2'
- if(!s.dew){
-  if(bio.surveyComplete(s))return t('生物室で報告','Report in lab')
-  return t('観察：','Observe: ')+bio.name(s.observed.includes('silk')?'leaf':'silk')
- }
- if(!s.wins.includes('member'))return t('若葉部員と対戦','Meet the member')
- return !s.wins.includes('captain')?t('若葉部長に挑戦','Challenge the captain'):t('地図から翠緑の森へ','Map → Forest')
+ return storyGuidance(s,t)?.label??''
 }
 export function Observer({s,id,t,low,onAction,onWatch,onClose,onAim}:{
  s:Save;id:Wild;t:Tr;low:boolean;onAim?:()=>void;onAction:(net:boolean)=>void;onWatch:(ok:boolean)=>void;onClose:()=>void

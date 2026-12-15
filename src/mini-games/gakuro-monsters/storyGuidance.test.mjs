@@ -47,7 +47,7 @@ test('one objective at a time, including retry, return visits and handoff',()=>{
     bio.travel(s,'forest')
     bio.travel(s,'water')
     assert.equal(s.region,'water')
-    assert.equal(storyGuidance(s,j=>j),null)
+    check(s,'open','observe','ripple')
   }
 })
 test('leaf and spore first; member or both wins before reporting',()=>{
@@ -67,4 +67,31 @@ test('leaf and spore first; member or both wins before reporting',()=>{
     bio.observe(s,'spore',true)
     check(s,'forest','observe','glint')
   }
+})
+
+test('every later school recommends only the next core activity',()=>{
+ const s=bio.start('leaf'), t=j=>j
+ for(const [region,a,b,flag,place] of [
+  ['water','ripple','reed','gates','gate'],['mine','geode','mole','cave','cave'],
+  ['city','spark','coil','circuit','circuit'],['volcano','spring','cinder','thermal','thermal'],
+  ['snow','fluff','floe','ice','ice'],['stars','wisp','veil','runes','runes'],
+  ['dragon','scale','fang','relic','relic'],
+ ]){
+  s.region=region
+  check(s,'open','observe',a)
+  bio.observe(s,b,true)
+  check(s,'open','observe',a)
+  bio.observe(s,a,true)
+  assert.equal(storyGuidance(s,t).place,place)
+  s[flag]=true
+  assert.equal(storyGuidance(s,t).place,region+'Member')
+  assert.equal(bio.canDuel(s,region+'Member'),true)
+  s.wins.push(region+'Member')
+  assert.equal(storyGuidance(s,t).place,region+'Captain')
+  assert.equal(bio.canDuel(s,region+'Captain'),true)
+  s.wins.push(region+'Captain')
+  assert.equal(storyGuidance(s,t).step,region==='dragon'?'nationals':'travel')
+ }
+ s.cup=8
+ assert.equal(storyGuidance(s,t).step,'complete')
 })
