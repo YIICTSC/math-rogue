@@ -1,0 +1,310 @@
+name: Monsters V78 observation hints pinned public proof (no deploy)
+on:
+  push:
+    branches: [codex/monsters-v78-touch-timing]
+    paths: [.github/workflows/monsters-v78-touch-timing.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [web]
+    timeout-minutes: 40
+    runs-on: ubuntu-24.04
+    env:
+      SUITE: ${{ matrix.build }}
+      NODE_OPTIONS: --max-old-space-size=5200
+      VITE_ENABLE_DEBUG_FEATURES: ${{ matrix.build != 'store' && matrix.build != 'off' && 'true' || 'false' }}
+      VITE_WEB_PERFORMANCE_MODE: ${{ matrix.build != 'store' && 'true' || 'false' }}
+      VITE_WEB_PRELOAD_ENABLED: ${{ matrix.build != 'store' && 'false' || 'true' }}
+      VITE_PAID_EDITION: ${{ matrix.build != 'store' && 'false' || 'true' }}
+      VITE_APP_PLATFORM: ${{ matrix.build != 'store' && 'web' || 'ios' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 8ee2c63f35318cf8c906045650bbb1b6ba8bb782
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /docs/*
+            !/docs/*/
+            /public/*
+            !/public/*/
+            /.agents/*
+            !/.agents/*/
+            /public/sfx/*
+            !/public/sfx/*/
+            /public/models/*
+            !/public/models/*/
+            /public/images/*
+            !/public/images/*/
+            /public/sprites/*
+            !/public/sprites/*/
+            /.agents/skills/*
+            !/.agents/skills/*/
+            /public/sprites/dungeons1/*
+            !/public/sprites/dungeons1/*/
+            /.agents/skills/pixelcore/*
+            !/.agents/skills/pixelcore/*/
+            /public/sprites/high-school/*
+            !/public/sprites/high-school/*/
+            /public/sprites/paper-plane/*
+            !/public/sprites/paper-plane/*/
+            /src/
+            /scripts/
+            /docs/gakuro-monsters/
+            /public/sfx/gakuro-monsters/
+            /server/
+            /build-tools/
+            /public/fonts/
+            /public/sfx/quiz-show/
+            /public/enemy-illustrations/
+            /public/sprites/gakuro-monsters/
+            /public/sprites/mini-game-launcher/
+            /public/sprites/mini-game-titles/
+            /public/sprites/after-school-rush/
+            /public/sprites/high-school/characters/
+            /public/sprites/dungeons1/actions/
+            /public/sprites/wandering-student/
+            /public/models/gakuro-monsters/
+            /public/models/protagonists/
+            /public/images/star-rescue/
+            /public/models/star-rescue/
+            /public/sprites/paper-plane/bridge/
+            /public/sprites/paper-plane/pilots/
+            /public/sfx/paper-plane-voices/
+            /public/banners/
+            /public/sfx/dungeons-chronicles/
+            /.agents/skills/pixelcore/assets/
+            /public/bgm-new/paper_plane_setup.mp3
+            /public/web-audio/bgm-new/paper_plane_setup.ogg
+            /public/bgm-new/star-tide/star_tide_sky.mp3
+            /public/web-audio/bgm-new/star-tide/star_tide_sky.ogg
+            /public/bgm-new/paper_plane_battle.mp3
+            /public/web-audio/bgm-new/paper_plane_battle.ogg
+            /public/bgm-new/victory.mp3
+            /public/web-audio/bgm-new/victory.ogg
+      - run: test "$(git rev-parse HEAD)" = 8ee2c63f35318cf8c906045650bbb1b6ba8bb782
+      - run: test "$(git rev-parse HEAD^{tree})" = 162ae5733136519412051b2c5120a446ae8948d4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: mkdir -p ~/.local/share/fonts && cp public/fonts/DotGothic16-Regular.ttf ~/.local/share/fonts/ && fc-cache -f && fc-match :lang=ja
+      - run: pnpm exec playwright install chromium
+      - run: node --test src/mini-games/gakuro-monsters/*.test.mjs
+      - run: pnpm run typecheck
+      - run: |
+          export APP_URL=https://yiictsc.github.io/math-rogue/
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for n in {1..60}; do if curl -fs -H "Cache-Control: no-cache" "$APP_URL" | grep -qF "App-Bjby_kFS.js"; then break; fi; sleep .5; done
+          cat >scripts/prove-resume.mjs <<'PROOF'
+          /**
+           * Exercise the real App route on a local Vite server. The browser profile is disposable.
+           * VITE_ENABLE_DEBUG_FEATURES=true VITE_WEB_PRELOAD_ENABLED=false pnpm exec vite --host 127.0.0.1 --port 4197
+           * node scripts/test-gakuro-monsters-browser.mjs
+           * To check a non-debug build too: APP_URL=http://127.0.0.1:4198/ EXPECT_DEBUG=0 node scripts/test-gakuro-monsters-browser.mjs
+           */
+          import assert from 'node:assert/strict';
+          import {mkdir} from 'node:fs/promises';
+          import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('playwright');
+          
+          const url = new URL(process.env.APP_URL);
+          assert.equal(url.href,'https://yiictsc.github.io/math-rogue/')
+          const output = process.env.QA_OUTPUT ?? 'tmp/gakuro-monsters-qa';
+          const key = 'learning_rogue.gakuro-monsters.v1';
+          const debugBuild = process.env.EXPECT_DEBUG !== '0';
+          const browser = await chromium.launch({executablePath:undefined,
+            args:['--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          await mkdir(output, {recursive:true});
+          let page, touch, prefix;
+          const errors = [];
+          const btn = (name) => page.getByRole('button',{name,exact:typeof name==='string'}).first();
+          const click = (el) => touch ? el.tap() : el.click();
+          const tile = (id) => page.locator('[data-mini-game-id="'+id+'"]');
+          const launch = () => tile('GAKURO_MONSTERS');
+          const snap = async (name) => {
+            assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1 && document.documentElement.scrollHeight<=innerHeight+1), 'viewport overflow: '+name);
+            if(['battle480','battle3d','silk-duel','water-duel','water3d','battle568','battle844'].includes(name))console.log('MEASURE',name,JSON.stringify(await page.evaluate(()=>({viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,boxes:Object.fromEntries(['.gm-game','.gm-map','.gm-forest-window canvas','.gm-view','.gm-strip','.gm-status','.gm-hand','.gm-battle'].map(s=>{const e=document.querySelector(s);if(!e)return[s,null];const {x,y,width,height}=e.getBoundingClientRect();return[s,[x,y,width,height,e.clientWidth,e.clientHeight,e.width,e.height]]}))}))))
+            await page.screenshot({path:output+'/'+prefix+'-'+name+'.png'});
+          };
+          const record = () => page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+          const unchanged = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)
+            .filter(([k])=>/ranking|math_correct|gakuro-island|windletter|recent.mini|assignment|reward|_points|student_profile/i.test(k))));
+          async function visit(width,height,requestDebug,lite=false,mode='') {
+            touch = width<900;
+            prefix = width+'x'+height+'-'+(lite?'lite':requestDebug?'debug':'standard');
+            const context = await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,locale:'ja-JP',serviceWorkers:'block',extraHTTPHeaders:{'Cache-Control':'no-cache'}});
+            await context.addInitScript(()=>{
+              localStorage.setItem('learning-rogue:web-mastery-rewards-v1','dismissed');
+              localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+              localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
+              localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学3年生',name:'',schoolYear:2026}));
+              localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
+              localStorage.setItem('pixel_spire_math_correct_count_v1','41');
+              localStorage.setItem('windletter:v1','{"mask":2}');
+            });
+            const models=[];
+            context.on('request',req=>{const path=new URL(req.url()).pathname;if(/\.glb$|\/seniorNet[-.]/.test(path))models.push(path)});
+            const requests = [],sound=[]
+            context.on('response',r=>{if(r.ok()&&r.url().includes('/sfx/gakuro-monsters/'))sound.push(r.url().split('/sfx/gakuro-monsters/')[1].split('?')[0])})
+            await context.route(/^https?:\/\//, (route) => {
+              const req=route.request(), target=new URL(req.url());
+              if (/\/App-[^/]+\.js/.test(target.pathname)) console.log('APP',target.pathname)
+              if (/gakuro-monsters|GakuroMonsters/i.test(target.pathname)) requests.push(target.pathname);
+              return target.origin===url.origin ? route.continue() : route.abort();
+            });
+            let appSeen=false;context.on('request',r=>{if(new URL(r.url()).pathname.endsWith('App-Bjby_kFS.js'))appSeen=true});
+            page=await context.newPage();
+            page.setDefaultTimeout(35000);page.on('requestfailed',req=>{if(req.url().includes('/assets/'))console.log('failed',req.url().slice(-50),req.failure())});
+            page.on('pageerror',e=>errors.push(e.message));
+            const open = new URL(url);
+            if(requestDebug) open.searchParams.set('adminDebug','1');
+            await page.goto(open.href,{waitUntil:'domcontentloaded',timeout:90000});
+            await btn('ミニゲーム').waitFor({timeout:80000});assert(appSeen,'published app chunk mismatch');
+            for(const label of [/^あとで$/, /^あとで決める$/, /^後で$/]){
+              if(await btn(label).isVisible()) await click(btn(label));
+            }
+            await page.waitForFunction(()=>!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#startup-status'))
+            await btn('ミニゲーム').scrollIntoViewIfNeeded();await click(btn('ミニゲーム'));
+            await tile('GAKURO_ISLAND').waitFor();
+            assert.equal(await tile('MUSIC_CREATOR').count(),1);
+            const active=requestDebug&&debugBuild;
+            for(const id of ['GAKURO_MONSTERS','WINDLETTER','ARDUBOY','GAKURO_FANTASIA','RE_CHRONICLE']) {
+              assert.equal(await tile(id).count(),Number(active),prefix+' '+id);
+            }
+            if(!active){
+              await page.waitForTimeout(1200);assert.deepEqual(requests,[]);
+              assert.equal(await record(),null);
+              console.log('PASS '+prefix+': normal list, no loaded prototype');
+              return context.close();
+            }
+          
+            const trace=page.locator('[data-wild-trace]'),discoverTap=async id=>{
+              const wild=page.locator('[data-landmark="'+id+'"]')
+              if(!(await wild.count())){
+                const target=page.locator('[data-wild-trace][data-story-target]')
+                await click(await target.count()?target:trace.first());await page.waitForTimeout(500);if(await btn(id==='leaf'?'風下に座って待つ':'葉の下から見守る').isVisible())return;await wild.waitFor()
+              }
+              if(!await btn(id==='leaf'?'風下に座って待つ':'葉の下から見守る').isVisible())await click(wild)
+            }
+            const checkSwitch=async()=>{
+              const c=page.locator('[data-switch-preview="1"]');await c.waitFor();await c.scrollIntoViewIfNeeded();
+              const status=page.locator('.gm-status b').first(),active=page.locator('.gm-unit strong').first();
+              assert.match(await status.innerText(),/T1 ⚡3\/3/);assert.equal(await active.innerText(),'ヒバナリ')
+              await page.evaluate(()=>{window.swapLog=[];for(const type of ['pointerdown','click'])document.addEventListener(type,e=>window.swapLog.push({type,t:e.timeStamp,now:performance.now(),which:e.target.closest('button')?.getAttribute('data-switch-preview'),trust:e.isTrusted}),true)})
+              const {x,y,width:w,height:h}=await c.boundingBox(),cd=await context.newCDPSession(page),pt={x:x+w/2,y:y+h/2}
+              const hit=async()=>{await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[pt]});await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+              const pause=globalThis.spacing;await hit();if(pause!==0){await page.waitForTimeout(pause);await hit()}
+              await page.waitForTimeout(580);const clicks=(await page.evaluate(()=>window.swapLog)).filter(e=>e.type==='click')
+              const turn=await status.innerText(),who=await active.innerText(),delta=clicks.length===2?clicks[1].now-clicks[0].now:null;console.log('TAP EVIDENCE',JSON.stringify({pause,delta,clicks,turn,who}))
+              assert(clicks[0]?.trust&&clicks[0]?.which==='1')
+              if(!pause){assert.match(turn,/T2/);assert.equal(who,'イトマユ')}
+              else {assert.equal(clicks.length,2);assert(clicks[1].trust);if(clicks[1].which!==null&&delta<310){assert.match(turn,/T2/);assert.equal(who,'イトマユ')}if(clicks[1].which!==null&&delta>420){assert.match(turn,/T3/);assert.equal(who,'ヒバナリ')}}
+            }
+            if(mode==='natural'){
+              assert.equal(await record(),null)
+              await click(launch());await btn('はじめから').waitFor();assert(requests.some(x=>x.endsWith('GakuroMonsters-DBWfN9T2.js')),JSON.stringify(requests));await click(btn('はじめから'));await click(btn('ヒバナリ'));await click(btn('この子と出発'))
+              const objective=page.locator('[data-story-field]'),target=page.locator('[data-story-target]')
+              await objective.waitFor();assert.equal(await objective.count(),1);assert.match(await objective.innerText(),/イトマユ/);assert(await target.evaluate(n=>n.hasAttribute('data-wild-trace'))||['silk','leaf'].includes(await target.getAttribute('data-landmark')));await snap('first-goal')
+              await click(btn('地図'));const mapGoal=page.locator('[data-story-map]');await mapGoal.waitFor();
+              assert.match(await mapGoal.innerText(),/痕跡に近づくか「調べる」/);assert.doesNotMatch(await page.locator('.gm-grid').innerText(),/コノハネ|イトマユ/);await snap('map-hidden-trace');
+              await click(btn('‹ 戻る'));await objective.waitFor();
+              await click(page.locator('[data-landmark=lab]'));await page.locator('[data-story-objective]').waitFor()
+              assert.equal(await page.locator('[data-story-action] button').count(),1);assert.equal(await page.locator('[data-story-research],[data-progress-atlas],[data-research-desk]').count(),0)
+              await page.locator('[data-story-report]').waitFor();assert.match(await page.locator('[data-story-objective]').innerText(),/見つけた生きものに近づいて「観察」/);await snap('first-lab');await click(btn('フィールドへ'))
+              await discoverTap('silk');await click(btn('葉の下から見守る'));await click(btn(/捕獲網.*100/))
+              const result=page.locator('[data-gakuro-monsters="result"]')
+              await result.waitFor();await page.waitForTimeout(500)
+              const captured=await record()
+              assert.deepEqual(captured.roster.map(m=>m.id),['ember','silk'])
+              assert.equal(captured.roster[1].xp,0)
+              assert(captured.roster[0].xp>0)
+              const report=await result.innerText()
+              console.log('Natural catch',prefix,report)
+              assert.match(report,/イトマユ[\s\S]*Lv\.?\s*1\s*[·・]?\s*XP\s*0/)
+              assert.match(report,new RegExp('ヒバナリ[\\s\\S]*XP\\s*'+captured.roster[0].xp))
+              assert.doesNotMatch(report,/アヤバネ/);await page.locator('[data-new-partner] [data-evolution-goal="raising"]').waitFor()
+              await snap('first-catch')
+              assert.match(report,/イトマユ Lv\.1 · XP 0 · ♥ 0/)
+              assert.match(report,/ヒバナリ Lv\.2 · XP 10/)
+              await click(page.locator('[data-meet-new-partner]'))
+              const buddy=page.locator('[data-gakuro-monsters="partner"]')
+              await buddy.waitFor()
+              assert.match(await buddy.innerText(),/イトマユ[\s\S]*XP\s*0/)
+              assert.doesNotMatch(await buddy.innerText(),/アヤバネ/);await buddy.locator('[data-evolution-goal="raising"]').waitFor()
+              await snap('first-buddy')
+              assert.deepEqual(await record(),captured)
+              await click(btn('‹ 戻る'));await page.locator('[data-gakuro-monsters="field"]').waitFor()
+              assert.deepEqual(await record(),captured)
+              await btn('手帳').waitFor()
+              assert.deepEqual(await record(),captured)
+              console.log('PASS natural capture, buddy, return and no repeat rewards',prefix)
+              const tap=label=>click(btn(label))
+              const mark=async id=>click(page.locator('[data-landmark="'+id+'"]'))
+              const body=()=>page.locator('body').innerText()
+              const battle=async(id,swap=false,checkReady=false)=>{
+                await mark(id);await tap('交流戦を始める')
+                if(swap){
+                  const control=page.locator('[data-switch-preview="1"]')
+                  const line=await control.innerText()
+                  await checkSwitch('natural')
+                  if(width!==390)return true
+                }
+                for(let step=0;step<95;step++){
+                  if(!(await page.locator('.gm-hand').count()))break
+                  const all=page.locator('.gm-hand button:enabled')
+                  const m=await all.evaluateAll(nodes=>nodes.map(a=>({text:a.innerText,loss:Number(a.dataset.loss)})))
+                  m.forEach((c,i)=>{c.i=i;c.rank=c.loss+(/毒針|まゆの罠/.test(c.text)?7:0)+(/しびれ糸|火走り/.test(c.text)?5:0)+(/糸の壁/.test(c.text)?2:0)})
+                  m.sort((a,b)=>b.rank-a.rank)
+                  if(m.length)await click(all.nth(m[0].i));else await tap('ターン終了')
+                  await page.waitForTimeout(40)
+                }
+                await result.waitFor()
+                const won=!(await body()).includes('ひと休み')
+                if(won&&checkReady){
+                  await snap('ready');await click(page.locator('[data-evolution-ready]'))
+                  await page.locator('[data-evolution-goal="ready"]').waitFor()
+                }else await tap('フィールドへ')
+                return won
+              }
+              assert(await target.evaluate(n=>n.hasAttribute('data-wild-trace'))||['silk','leaf'].includes(await target.getAttribute('data-landmark')))
+              await discoverTap('leaf');await tap('風下に座って待つ');await tap('フィールドへ')
+              assert.equal(await target.getAttribute('data-landmark'),'lab');await mark('lab')
+              await btn('露（水のしずく）').waitFor();await snap('report-now')
+              await tap('露（水のしずく）');await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).dew,key)
+              await tap('‹ 戻る');assert.equal(await target.getAttribute('data-landmark'),'member')
+              await mark('member');await tap('交流戦を始める');await checkSwitch();return context.close()
+            }
+            function qualified(){
+           const s=game.start('tide')
+           for(const id of game.wildlife)game.observe(s,id,true)
+           Object.assign(s,{dew:true,gates:true,cave:true,circuit:true,thermal:true,ice:true,runes:true,relic:true,region:'dragon',
+             wins:['member','captain','waterMember','waterCaptain','mineMember','mineCaptain','cityMember','cityCaptain','volcanoMember','volcanoCaptain','snowMember','snowCaptain','starsMember','starsCaptain','dragonMember','dragonCaptain']})
+           s.roster.push(game.friend('wing'));s.squad.push(1);s.caught.push('wing');game.record(s,'wing')
+           return s
+          }
+            await context.close()
+          }
+          import {createServer} from 'vite'
+          const server=await createServer({configFile:false,server:{middlewareMode:true,watch:null,hmr:false},appType:'custom',logLevel:'silent',optimizeDeps:{noDiscovery:true}})
+          const game=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/biology.ts')
+          try{
+            for(const gap of [0,100,180,250,550,100,180,250,550]){globalThis.spacing=gap;await visit(390,844,true,false,'natural')};await visit(390,844,false);assert.deepEqual(errors,[])}catch(e){console.error(errors);if(page&&!page.isClosed())console.error((await page.locator('body').innerText()).slice(0,400));throw e}finally{await server.close();await browser.close()}
+          PROOF
+          node scripts/prove-resume.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monsters-resume
+          path: tmp/gakuro-monsters-qa/
+          retention-days: 3
