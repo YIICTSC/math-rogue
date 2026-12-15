@@ -1,4 +1,4 @@
-name: Monsters V80 boundary, movement and doors proof (no deploy)
+name: Monsters V80 field and audio release proof (no deploy)
 on:
   push:
     branches: [codex/monsters-v80-field-integration]
@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 5adabdac673308026a61310863744dacc7a086a9
+          ref: 75548103ac0e31390b43b2df6d91c968ef401eba
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -88,8 +88,54 @@ jobs:
             /public/web-audio/bgm-new/paper_plane_battle.ogg
             /public/bgm-new/victory.mp3
             /public/web-audio/bgm-new/victory.ogg
-      - run: test "$(git rev-parse HEAD)" = 5adabdac673308026a61310863744dacc7a086a9
-      - run: test "$(git rev-parse HEAD^{tree})" = 0078828e5e4ce7d7ba8c4df5a58df074e081fde7
+            /public/bgm/menu.mp3
+            /public/web-audio/bgm/menu.ogg
+            /public/bgm/shop.mp3
+            /public/web-audio/bgm/shop.ogg
+            /public/bgm/dungeon_science.mp3
+            /public/web-audio/bgm/dungeon_science.ogg
+            /public/bgm/dungeon_library.mp3
+            /public/web-audio/bgm/dungeon_library.ogg
+            /public/bgm/event.mp3
+            /public/web-audio/bgm/event.ogg
+            /public/bgm/math.mp3
+            /public/web-audio/bgm/math.ogg
+            /public/bgm/battle.mp3
+            /public/web-audio/bgm/battle.ogg
+            /public/bgm/mid_boss.mp3
+            /public/web-audio/bgm/mid_boss.ogg
+            /public/bgm/boss.mp3
+            /public/web-audio/bgm/boss.ogg
+            /public/bgm/final_boss.mp3
+            /public/web-audio/bgm/final_boss.ogg
+            /public/bgm/reward.mp3
+            /public/web-audio/bgm/reward.ogg
+            /public/bgm/victory.mp3
+            /public/web-audio/bgm/victory.ogg
+            /public/bgm/game_over.mp3
+            /public/web-audio/bgm/game_over.ogg
+            /public/bgm/school_psyche.mp3
+            /public/web-audio/bgm/school_psyche.ogg
+            /public/bgm/dungeon_music.mp3
+            /public/web-audio/bgm/dungeon_music.ogg
+            /public/bgm/magic-male/map.mp3
+            /public/web-audio/bgm/magic-male/map.ogg
+            /public/bgm/magic-female/rest.mp3
+            /public/web-audio/bgm/magic-female/rest.ogg
+            /public/bgm/dungeon_roof.mp3
+            /public/web-audio/bgm/dungeon_roof.ogg
+            /public/bgm/rest.mp3
+            /public/web-audio/bgm/rest.ogg
+            /public/bgm-new/high-school/map.mp3
+            /public/web-audio/bgm-new/high-school/map.ogg
+            /public/bgm-new/magic-female/map.mp3
+            /public/web-audio/bgm-new/magic-female/map.ogg
+            /public/bgm-new/star-tide/map.mp3
+            /public/web-audio/bgm-new/star-tide/map.ogg
+            /public/bgm-new/star-tide/star_tide_sky.mp3
+            /public/web-audio/bgm-new/star-tide/star_tide_sky.ogg
+      - run: test "$(git rev-parse HEAD)" = 75548103ac0e31390b43b2df6d91c968ef401eba
+      - run: test "$(git rev-parse HEAD^{tree})" = 769fbe177f30a4202ea0cc181a7057e46ba605a7
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
@@ -101,6 +147,54 @@ jobs:
       - run: mkdir -p ~/.local/share/fonts && cp public/fonts/DotGothic16-Regular.ttf ~/.local/share/fonts/ && fc-cache -f && fc-match :lang=ja
       - run: pnpm exec playwright install chromium
       - run: node --test src/mini-games/gakuro-monsters/*.test.mjs
+      - name: Verify selected regional audio files
+        run: |
+          test -s public/bgm/menu.mp3
+          test -s public/web-audio/bgm/menu.ogg
+          test -s public/bgm/shop.mp3
+          test -s public/web-audio/bgm/shop.ogg
+          test -s public/bgm/dungeon_science.mp3
+          test -s public/web-audio/bgm/dungeon_science.ogg
+          test -s public/bgm/dungeon_library.mp3
+          test -s public/web-audio/bgm/dungeon_library.ogg
+          test -s public/bgm/event.mp3
+          test -s public/web-audio/bgm/event.ogg
+          test -s public/bgm/math.mp3
+          test -s public/web-audio/bgm/math.ogg
+          test -s public/bgm/battle.mp3
+          test -s public/web-audio/bgm/battle.ogg
+          test -s public/bgm/mid_boss.mp3
+          test -s public/web-audio/bgm/mid_boss.ogg
+          test -s public/bgm/boss.mp3
+          test -s public/web-audio/bgm/boss.ogg
+          test -s public/bgm/final_boss.mp3
+          test -s public/web-audio/bgm/final_boss.ogg
+          test -s public/bgm/reward.mp3
+          test -s public/web-audio/bgm/reward.ogg
+          test -s public/bgm/victory.mp3
+          test -s public/web-audio/bgm/victory.ogg
+          test -s public/bgm/game_over.mp3
+          test -s public/web-audio/bgm/game_over.ogg
+          test -s public/bgm/school_psyche.mp3
+          test -s public/web-audio/bgm/school_psyche.ogg
+          test -s public/bgm/dungeon_music.mp3
+          test -s public/web-audio/bgm/dungeon_music.ogg
+          test -s public/bgm/magic-male/map.mp3
+          test -s public/web-audio/bgm/magic-male/map.ogg
+          test -s public/bgm/magic-female/rest.mp3
+          test -s public/web-audio/bgm/magic-female/rest.ogg
+          test -s public/bgm/dungeon_roof.mp3
+          test -s public/web-audio/bgm/dungeon_roof.ogg
+          test -s public/bgm/rest.mp3
+          test -s public/web-audio/bgm/rest.ogg
+          test -s public/bgm-new/high-school/map.mp3
+          test -s public/web-audio/bgm-new/high-school/map.ogg
+          test -s public/bgm-new/magic-female/map.mp3
+          test -s public/web-audio/bgm-new/magic-female/map.ogg
+          test -s public/bgm-new/star-tide/map.mp3
+          test -s public/web-audio/bgm-new/star-tide/map.ogg
+          test -s public/bgm-new/star-tide/star_tide_sky.mp3
+          test -s public/web-audio/bgm-new/star-tide/star_tide_sky.ogg
       - run: pnpm run typecheck
       - run: pnpm exec vite build
       - run: |
@@ -214,7 +308,7 @@ jobs:
               try{await page.waitForTimeout(ms)}finally{await page.keyboard.up(code)}
             }
             if(mode==='gate'){
-              await fixture({x:12,y:5});
+              await fixture({x:13,y:5});
               await hold('KeyD',800);
               await field.locator('[data-field-boundary-locked]').waitFor();
               assert.match(await field.locator('[data-field-boundary-locked]').innerText(),/朝露.*若葉部長/);
