@@ -19,6 +19,11 @@ export function installRaimeiLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,to
  for(let x=0;x<15;x++)for(let y=0;y<10;y++){
   const road=y===5||x===4||(x===12&&y<=5)||(x===10&&y>=5)||((y===2||y===7)&&x>=4&&x<=12)
   put(x,y,-.083,1.002,.158,dz+.005,road?0x374c68:[0x628398,0x64879c,0x688b9f][(x+y*4)%3])
+  if(y===5){
+   put(x,y-.35,.011,.95,.018,.04,0x84aeac)
+   put(x,y+.35,.011,.95,.018,.04,0x84aeac)
+   if(x%2===0)for(const side of [-1,1])put(x+.20,y+side*.43,.049,.077,.081,.075,0xd5d2a0,lamps)
+  }
   if(road)put(x,y,.003,y===5||y===2||y===7?.48:.044,.012,y===5||y===2||y===7?.04:.43,0xacbfcb)
  }
  const lines=[[1,4.59,3.56,4.59],[3.56,4.59,3.56,1.52],[3.56,1.52,4.5,1.52],
@@ -26,13 +31,19 @@ export function installRaimeiLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,to
  for(const [x,y,xx,yy] of lines)segment(x,y,xx,yy,current,lamps)
  for(const [x,y] of towers){
   const boxA=boxes.length,lightA=lamps.length
-  const h=.64+((x*11+y*7)%5)*.19
+  const h=.48+((x*11+y*7)%5)*.138
   put(x,y,h/2,.69,h,.65,0x244361)
   put(x,y,h+.067,.79,.13,.76,0x536b90)
   put(x-.18,y,h+.173,.12,.222,.16,0x879eae)
   for(const side of [-1,1])for(let row=1;row<Math.round(h/.30);row++)
    put(x+side*.157,y+.287,row*.27,.078,.103,.051,row%2?0x9ce5e6:0x5e91ba,lamps)
   landmarks.push({x,y,boxA,boxB:boxes.length,lightA,lightB:lamps.length,factor:1})
+ }
+ // Lit pedestals set low along the existing thoroughfare. Keep the view
+ // clear and reserve the tallest forms for the distant science campus.
+ for(const x of [2.55,5.25,8.65,10.75,12.75]){
+  put(x,4.54,.07,.231,.13,.191,0x476970)
+  put(x,4.54,.145,.184,.041,.152,0x84b6aa,lamps)
  }
  const [cx,cy]=sites.circuit
  put(cx,cy-.61,.43,1.52,.89,1.07,0x142e51)
@@ -61,6 +72,21 @@ export function installRaimeiLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,to
    put(x+.35*Math.cos(a),y+.29*Math.sin(a),.035,.09,.069,.12,current,lamps)
   }
  }
+ // The arrival foreground ends in long low terraces. A distinct
+ // three-pronged survey beacon occupies a distant hill, not a walkable tile.
+ for(let i=0;i<7;i++){
+  const x=-.9+i*2.65,y=-3.8-((i*3)%4)*.46,h=.3+(i%3)*.3
+  put(x,y,h/2-.09,1.85,h,1.1,[0x658294,0x7992a0,0x6c8a97][i%3])
+  put(x,y,h-.06,1.93,.06,1.16,0x9dafb1)
+ }
+ const towerX=10.75,towerY=-7.6
+ put(towerX,towerY,1.82,1.54,2.92,1.24,0x536b82)
+ put(towerX,towerY,3.28,1.81,.28,1.51,0x779aa4)
+ put(towerX,towerY,3.62,.66,.42,.69,0xa0bbaf)
+ for(const side of [-1,0,1]){
+  put(towerX+side*.47,towerY,3.67+(side===0?.31:0),.12,side===0?1.08:.63,.13,0x506f8a)
+  put(towerX+side*.47,towerY,4.05+(side===0?.56:0),.17,.18,.16,0xb2e0d0,lamps)
+ }
  const [ex,ey]=sites.exit
  put(ex,ey-.35,.37,.083,.75,.09,0x796055)
  put(ex,ey-.35,.68,.66,.17,.11,0xf6a76c)
@@ -75,7 +101,7 @@ export function installRaimeiLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,to
   return m
  }
  const blocks=batch(boxes,false),lights=batch(lamps,true)
- return (x:number,y:number,blend=0)=>{
+ return (x:number,y:number,blend=0,eye?:Three.Vector3)=>{
   // Lower only the columns between the camera and the three combatants.
   // Keep their footprints (and associated windows) and restore normal height.
   const cx=Math.max(2,Math.min(12,x)),cy=Math.max(1,Math.min(8,y))
@@ -87,9 +113,14 @@ export function installRaimeiLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,to
    }
    if(to>from)mesh.instanceMatrix.needsUpdate=true
   }
+  const ax=g.xOf(x),az=g.zOf(y),ay=g.hill(y)+.47
+  const vx=(eye?.x??ax)-ax,vz=(eye?.z??az)-az,distance=vx*vx+vz*vz
   for(const t of landmarks){
    const inSight=Math.abs(t.x-cx)<2.06&&t.y>=cy-.36&&t.y<=cy+4.2
-   const factor=inSight?1-.86*blend:1
+   const tx=g.xOf(t.x)-ax,tz=g.zOf(t.y)-az,along=distance?(vx*tx+vz*tz)/distance:0
+   const blocked=eye&&along>.06&&along<1.17&&Math.hypot(tx-along*vx,tz-along*vz)<.82&&
+    ay+(eye.y-ay)*Math.min(along,1)<g.hill(t.y)+1.32
+   const factor=eye?(blocked?.39:1):inSight?1-.86*blend:1
    if(t.factor===factor)continue
    t.factor=factor
    const base=g.hill(t.y)

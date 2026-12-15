@@ -304,7 +304,7 @@ export default function Meadow(props:Props){
   return ()=>window.clearTimeout(timeout)
  },[enabled,ready,onFailure])
  const walk3d=enabled&&ready
- const immersive=enabled&&(s.region==='school'||s.region==='forest'||s.region==='water'||s.region==='mine')
+ const immersive=enabled&&(s.region==='school'||s.region==='forest'||s.region==='water'||s.region==='mine'||s.region==='city')
  const openExplore=immersive&&ready&&!props.suspended&&!props.battleView
  const routeExplore=walk3d&&!props.suspended&&!props.battleView
  const [look,setLook]=useState({yaw:0,pitch:0}),[miniOpen,showMini]=useState(false)
@@ -491,7 +491,7 @@ export default function Meadow(props:Props){
   onLostPointerCapture={e=>{if(drag.current?.id===e.pointerId)drag.current=null}}/>}
   {enabled&&!ready&&<span className="gm-forest-loading" role="status">{t('立体のフィールドを準備中…','Loading 3D field…')}</span>}
   {!openExplore&&localPoints.map(k=>{
-   if(routeExplore&&links.some(link=>link.exit.x===places[k][0]&&link.exit.y===places[k][1])&&(k==='trail'||k==='groveExit'||k==='waterExit'))return null
+   if(routeExplore&&links.some(link=>link.exit.x===places[k][0]&&link.exit.y===places[k][1])&&(k==='trail'||k==='groveExit'||k==='waterExit'||k==='mineExit'))return null
    const q=siteFor(k,props.wildSites)
    if(!q)return null
    const {x,y,revealed}=q,[,,ja,en]=places[k]
@@ -515,7 +515,7 @@ export default function Meadow(props:Props){
    <button type="button" aria-expanded={miniOpen} aria-label={t('現在地と目印の地図','Map of position and landmarks')} onClick={()=>showMini(v=>!v)}>{t('案内','Map')}</button>
   </div>}
   {openExplore&&miniOpen&&<aside className="gm-open-minimap" data-open-minimap="" aria-label={t('北を上にした案内図','North-up minimap')} onClick={e=>e.stopPropagation()}>
-   <svg viewBox="0 0 150 100" role="img" aria-label={t('白い点が現在地、黄色が目標','White dot: you. Yellow: objective.')}>
+   <svg viewBox="0 0 150 100" role="img" aria-label={t('白い点が現在地。矢印は今見ている向き。黄色は目標。','White dot: you. Arrow: view direction. Yellow: objective.')}>
     <rect width="150" height="100" rx="7" fill="#294b3d"/><path d="M0 55h150M75 0v100" stroke="#5d8464" strokeWidth="2"/>
     <text x="5" y="12" fill="#fff8df" fontSize="10">N</text>
     {localPoints.filter(k=>k!=='trail'&&k!=='groveExit'&&k!=='waterExit').map(k=>{
@@ -525,7 +525,11 @@ export default function Meadow(props:Props){
     {links.map(link=><circle key={link.id} cx={link.exit.x*10+5} cy={link.exit.y*10+5} r="4" fill="#7ddad5"><title>{t(link.ja,link.en)}</title></circle>)}
     {ridgeRoutes.map(link=>{const cell=ridge?link.ridgeExit:link.mainExit;return <circle key={link.id} cx={cell.x*10+5} cy={cell.y*10+5} r="4.2" fill="#d2ef85"><title>{t(link.ja,link.en)}</title></circle>})}
     {ridge&&ridgeObservations.map(o=><circle key={o.id} cx={o.cell.x*10+5} cy={o.cell.y*10+5} r="4.2" fill="#fdd371"><title>{t(o.ja,o.en)}</title></circle>)}
-    <circle cx={s.x*10+5} cy={s.y*10+5} r="4.5" fill="#fff" stroke="#213b36" strokeWidth="1.4"/>
+    {/* This map stays north-up. Chase yaw turns the view west when positive. */}
+    <g data-minimap-heading="" transform={`translate(${s.x*10+5} ${s.y*10+5}) rotate(${-look.yaw*180/Math.PI})`}>
+     <path d="M0-9 4.6-3 0-4.5-4.6-3Z" fill="#fff" stroke="#213b36" strokeWidth="1.1" strokeLinejoin="round"/>
+     <circle r="3.4" fill="#fff" stroke="#213b36" strokeWidth="1.15"/>
+    </g>
    </svg>
    {links.map(link=><button key={link.id} type="button" onClick={()=>{showMini(false);walk(link.exit.x,link.exit.y)}}>{t(link.ja,link.en)}</button>)}
    {ridge&&ridgeObservations.map(o=><button key={o.id} type="button" data-ridge-observation={o.id} onClick={()=>{showMini(false);walk(o.cell.x,o.cell.y,undefined,o.id)}}>{s.ridgeNotes?.includes(o.id)?'✓ ':'✧ '}{t(o.ja,o.en)}</button>)}
