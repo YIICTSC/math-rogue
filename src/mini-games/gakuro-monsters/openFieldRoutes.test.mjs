@@ -41,8 +41,8 @@ test('physical entrances use the original story gates and require the exact acce
 })
 
 test('all portals are reciprocal, within existing bounds, and have adjacent non-bouncing arrival tiles',()=>{
- assert.deepEqual(openFieldRoutes('city'),[])
- for(const region of ['school','forest','water','mine'])for(const link of openFieldRoutes(region)){
+ assert.deepEqual(openFieldRoutes('volcano'),[])
+ for(const region of ['school','forest','water','mine','city'])for(const link of openFieldRoutes(region)){
   const reciprocal=openFieldRoutes(link.to).find(r=>r.to===region)
   assert.ok(reciprocal)
   for(const {x,y} of [link.exit,link.arrival])assert.ok(x>=0&&x<15&&y>=0&&y<10)
@@ -79,4 +79,50 @@ test('Iwamine stays hidden until the normal Mikagami captain unlock and returns 
  assert.deepEqual([s.region,s.x,s.y],['water',13,5])
  assert.equal(openFieldRouteAt(s,s.x,s.y),undefined)
  assert.equal(bio.valid(s),true)
+})
+
+test('Raimei is hidden through the member battle and opens only after the Iwamine captain win',()=>{
+ const s=bio.start('leaf')
+ for(const id of ['silk','leaf'])bio.observe(s,id,true)
+ s.x=2;s.y=2
+ assert.ok(bio.reportDew(s,'dew'))
+ s.wins.push('member','captain')
+ bio.travel(s,'forest')
+ for(const id of ['glint','spore'])bio.observe(s,id,true)
+ bio.travel(s,'water')
+ for(const id of ['ripple','reed'])bio.observe(s,id,true)
+ s.x=bio.gatePoint[0];s.y=bio.gatePoint[1]
+ assert.ok(bio.routeWater(s,'slow','fast'))
+ s.wins.push('waterMember','waterCaptain')
+ bio.travel(s,'mine')
+ for(const id of ['geode','mole'])bio.observe(s,id,true)
+ s.x=bio.cavePoint[0];s.y=bio.cavePoint[1]
+ const q=[{board:bio.freshCave(),steps:[]}],seen=new Set()
+ let solved
+ for(const {board,steps} of q){
+  if(board.player===bio.caveGoal){solved=steps;break}
+  for(const move of ['U','R','D','L']){
+   const n=bio.caveStep(board,move)
+   const key=JSON.stringify(n)
+   if(n!==board&&!seen.has(key)){seen.add(key);q.push({board:n,steps:[...steps,move]})}
+  }
+ }
+ assert.ok(solved)
+ assert.ok(bio.crossCave(s,solved))
+ s.wins.push('mineMember')
+ s.x=14;s.y=5
+ assert.deepEqual(openFieldRoutes('mine').filter(r=>fieldRouteOpen(s,r)).map(r=>r.id),['mine-to-water'])
+ assert.equal(openFieldRouteAt(s,14,5),undefined)
+ assert.equal(followOpenFieldRoute(s,'mine-to-city'),false)
+ s.wins.push('mineCaptain')
+ assert.equal(openFieldRouteAt(s,14,5)?.id,'mine-to-city')
+ assert.equal(followOpenFieldRoute(s,'mine-to-city'),true)
+ assert.deepEqual([s.region,s.x,s.y],['city',2,5])
+ assert.equal(openFieldRouteAt(s,s.x,s.y),undefined)
+ assert.ok(bio.valid(s))
+ s.x=1;s.y=5
+ assert.ok(followOpenFieldRoute(s,'city-to-mine'))
+ assert.deepEqual([s.region,s.x,s.y],['mine',13,5])
+ assert.equal(openFieldRouteAt(s,s.x,s.y),undefined)
+ assert.ok(bio.valid(s))
 })
