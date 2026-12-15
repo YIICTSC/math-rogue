@@ -23,6 +23,7 @@ import NextRegion,{nextRegion} from './NextRegion'
 import CounterCoach from './CounterCoach'
 import {iwamineEvidence} from './iwamineEvidence'
 import ChampionNext,{towerLabel} from './ChampionNext'
+import SkyTrace from './SkyTrace'
 import StrategyDesk from './StrategyDesk'
 import {Profile,Reserve} from './ReserveCenter'
 import {editProfile,initialReserve,movePartner,type ProfileChange} from './reserve'
@@ -333,6 +334,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='relic')return box(<>{heading(t('竜星総合学園 · 星竜の遺跡','Ryusei · Star ruins'))}
   <Relic s={s} t={t} submit={route=>update(d=>{bio.finishRelic(d,route)})}/></>)
  if(page==='runes')return box(<>{heading(t('星詠み魔法学園 · 古代遺跡','Hoshiyomi · Ruins'))}
+  {bio.atSkyTrace(s)&&<SkyTrace s={s} t={t} save={trySave} fight={id=>{const live=current.current;if(id==='starroller'&&live&&bio.atSkyTrace(live)&&live.seen.includes(id))launch(id)}}/>}
   <RuneCircle s={s} t={t} submit={route=>update(d=>{bio.finishRunes(d,route)})}/></>)
  if(page==='snowLoad'&&bio.atSnowDesk(s)&&s.seen.includes('sledbug'))return box(<>{heading(t('白銀 · 雪の上の荷運び','Shirogane · Snow delivery'),()=>to('ice'))}
   <SnowDesk s={s} t={t} low={low} english={english} save={trySave} fight={()=>launch('sledbug')}/></>)

@@ -1454,11 +1454,11 @@ test('In-game weather: 36 skies, proximity, evidence, repetition and optional ne
  }
 })
 
-test('Guide: 66 stable numbers, nine wild routes, secret entries do not leak names or matches',()=>{
+test('Guide: 68 stable numbers, nine wild routes, secret entries do not leak names or matches',()=>{
  const s=game.start('leaf'),before=structuredClone(s)
- assert.equal(game.ids.length,66)
+ assert.equal(game.ids.length,68)
  assert.deepEqual(guide.guideRows(s).map(row=>row.number),game.ids.map((_,i)=>i+1))
- assert.equal(guide.guideRows(s,'','hidden').length,65)
+ assert.equal(guide.guideRows(s,'','hidden').length,67)
  assert.equal(guide.guideRows(s,'＃２')[0].name,game.name('leaf'))
  assert.equal(guide.guideRows(s,'このはね')[0].id,'leaf')
  assert.equal(guide.guideRows(s,game.name('grove')).length,0)
@@ -1475,6 +1475,7 @@ test('Guide: 66 stable numbers, nine wild routes, secret entries do not leak nam
   const info=guide.family(id)
   assert.ok(info.forms.includes(id))
   if(game.batForm(id)){assert.equal(info.zone,'mine');assert.equal(info.wild,undefined)}
+  else if(game.skyTraceForm(id)){assert.equal(info.zone,'stars');assert.equal(info.wild,undefined)}
   else if(game.coneForm(id)){assert.equal(info.zone,'volcano');assert.equal(info.wild,undefined)}
   else if(game.haulerForm(id)){assert.equal(info.zone,'snow');assert.equal(info.wild,undefined)}
   else if(game.sensorForm(id)){assert.equal(info.zone,'city');assert.equal(info.wild,undefined)}

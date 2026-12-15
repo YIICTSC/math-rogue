@@ -116,6 +116,14 @@ class Sculpt {
     }
   }
 
+  // Flat facets for inlaid shell markings, packed in the body's one mesh.
+  inlay(a:V,b:V,c:V,tint:string) {
+    const index=this.pos.length/3, color=new T.Color(tint)
+    this.pos.push(...a,...b,...c)
+    for(let i=0;i<3;i++)this.rgb.push(color.r,color.g,color.b)
+    this.indices.push(index,index+1,index+2)
+  }
+
   finish(parent:T.Group, material:T.Material) {
     const geo=new T.BufferGeometry()
     geo.setAttribute('position',new T.Float32BufferAttribute(this.pos,3))
@@ -128,6 +136,7 @@ class Sculpt {
 
 export type Motion='idle'|'attack'|'hit'|'win'|'capture'|'evolve'|'guard'|'walk'|'special'|'swap'
 export const forms = {
+  starroller: ['#8ce6dd','skybeetle'], skybeetle: ['#f8bf72','starroller'],
   earbat: ['#5ff8ee','sonarwing'], sonarwing: ['#ffe573','earbat'],
   conelet: ['#b9eb49','skycone'], skycone: ['#50edb2','conelet'],
   crab:['#87e5ff','crab'], pincer:['#ff663c','crab'], bulwark:['#69f1ed','crab'],
@@ -464,7 +473,124 @@ function mountainVisitor(id:'earbat'|'sonarwing'){
     mature,coilBody:false,source:joint(rig,0,-.115,.483),target:gaze,color:forms[id][0]}
 }
 
+
+/** Two moss rollers, their limbs, shell and cargo built from original vertex-coloured shapes. */
+function skyRoller(id:'starroller'|'skybeetle',variant=false){
+  const mature=id==='skybeetle',parent=new T.Group()
+  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.58})
+  const shell=variant?'#512968':mature?'#24244f':'#2c325e'
+  const edge=variant?'#ec9d89':mature?'#464578':'#555c91'
+  const accent=mature?'#f8bf72':'#8ce6dd'
+  const dark='#191a39'
+  function joint(base:T.Group,x=0,y=0,z=0){
+    const g=new T.Group();base.add(g);g.position.set(x,y,z);return g
+  }
+  const rig=joint(parent,0,.52), face=joint(rig,0,-.02,.48)
+  const body=new Sculpt(),width=mature?.59:.43,dome=mature?.44:.34,depth=mature?.63:.45
+  body.oval(dark,[0,-.133,-.045],[width*.86,.244,depth*.91],'#294463')
+  for(const side of sides){
+    const x=width*.4*side
+    body.oval(shell,[x,.109,-.1],[width*.666,dome,depth],edge,28)
+    // Trace each curved half-shell, rather than cutting through it with a straight chord.
+    // a: angle from the outer flank toward the seam, z: normalized longitudinal offset.
+    function point(a:number,z:number,lift=.006):V{
+      const r=Math.sqrt(Math.max(0,1-z*z))
+      return [x+side*(width*.666+lift)*Math.cos(a)*r,.109+(dome+lift)*Math.sin(a)*r,depth*z-.1]
+    }
+    function facet(a:V,b:V,c:V,color:string){
+      if(side>0)body.inlay(a,b,c,color)
+      else body.inlay(a,c,b,color)
+    }
+    const gold=mature?'#faa65a':'#54dcd9'
+    // Bands taper at the front and back; both are curved around the same shell.
+    for(const offset of (mature?[0]:[.03,.31])){
+      const stripe=(z:number,d:number)=>point(.52+offset-.43*z*z+.14*z+d,z)
+      for(let i=0;i<36;i++){
+        const a=-.9+i*.05,b=a+.05
+        const span=(z:number)=>(mature?.134:.084)*Math.sqrt(Math.max(0,1-(z/.91)**2))
+        const p=stripe(a,-span(a)),q=stripe(b,-span(b)),r=stripe(b,span(b)),u=stripe(a,span(a))
+        facet(p,u,r,gold);facet(p,r,q,gold)
+      }
+    }
+    if(mature){
+      const tip=(i:number,height:number)=>{
+        const angle=Math.PI*i/4,radius=i%2?.17:.41
+        return point(.54+Math.cos(angle)*radius,Math.sin(angle)*radius*dome/depth,height)
+      }
+      for(let i=0;i<8;i++){
+        const a=tip(i,.016),b=tip(i+1,.016),c=tip(i,-.028),d=tip(i+1,-.028)
+        facet(point(.54,0,.066),a,b,i%2?'#ffb65f':'#ffdd96')
+        facet(c,d,b,gold);facet(c,b,a,gold)
+      }
+      for(const z of [-.48,-.32,.29,.47]){
+        body.oval(gold,point(z>0?.84:.14,z,.004),[.021,.021,.021],'#ffdd96',7)
+      }
+    }
+  }
+  body.blade(dark,[0,dome+.08,depth*.68],[0,dome+.147,-.067],[0,dome*.86,-depth*.99],.031,.012,shell)
+  body.finish(rig,material)
+  const eyes=new Sculpt()
+  eyes.oval(shell,[0,-.011,0],[mature?.327:.25,mature?.224:.198,.236],edge)
+  for(const s of sides){
+    eyes.oval(dark,[s*.127,.03,.184],[.068,.088,.053])
+    eyes.oval('#32c5cc',[s*.127,.03,.192],[.058,.078,.059],'#98fff6',12)
+    eyes.oval('#f8fff9',[s*.127-.011,.065,.244],[.014,.018,.009])
+    if(!mature){
+      const tip:V=[s*.212,.307,.215]
+      eyes.blade('#248e9c',[s*.09,.06,.084],[s*.144,.236,.14],tip,.028,.026,accent,true)
+      eyes.oval(accent,tip,[.063,.078,.059],'#c9fff2')
+    }else{
+      eyes.blade('#be7036',[0,.143,.21],[s*.279,.148,.266],[s*.194,.331,.292],.044,.042,'#ffbe70',true)
+    }
+    eyes.blade(dark,[0,-.094,.221],[s*.068,-.093,.212],[s*.122,-.068,.195],.01,.01,dark,true)
+  }
+  if(mature)eyes.blade('#c67939',[0,.03,.202],[0,.264,.298],[0,.452,.315],.079,.052,'#ffbf74')
+  eyes.finish(face,material)
+  const legs=sides.flatMap(side=>[0,1,2].map(i=>{
+    const g=joint(rig,side*(width*.74),-.20,.29-i*.309),leg=new Sculpt()
+    const rear=i===2
+    // Tuck the back feet inward around the equator of the rolling moss.
+    const knee:V=[side*(rear?.044:.198),-.086,rear?-.274:.045-i*.064]
+    const tip:V=[side*(rear?-.122:.281),rear?-.157:-.263,rear?-.53:.123-i*.16]
+    leg.oval(dark,[-side*.047,.032,rear?.046:0],[.128,.102,.117],edge,10)
+    leg.blade(shell,[-side*.024,.01,.018],[side*.152,.035,rear?-.107:.017],knee,.092,.087,edge,true)
+    leg.oval(dark,knee,[.078,.076,.074],edge,9)
+    leg.blade(shell,knee,[knee[0]+side*.046,-.125,(tip[2]+knee[2])*.5],tip,.087,.085,edge,true)
+    leg.oval(dark,tip,[.064,.058,.069],shell,10)
+    leg.finish(g,material)
+    return {g,i,side}
+  }))
+  const radius=mature?.317:.225
+  const roll=joint(parent,0,radius+.015,mature?-.995:-.854)
+  const moss=new Sculpt()
+  moss.oval('#355422',[0,0,0],[radius,radius,radius],'#9ebe3c',18)
+  for(let i=0;i<42;i++){
+    const y=(i+.5)/21-1,p=i*2.39996,r=Math.sqrt(1-y*y),dot:V=[r*Math.cos(p)*radius,y*radius,r*Math.sin(p)*radius]
+    moss.oval(i%2?'#526d22':'#638325',dot,[radius*.15,radius*.12,radius*.14],i%3?'#95b935':'#85ad35',6)
+  }
+  moss.finish(roll,material)
+  function pose(t:number,motion:Motion,p:number){
+    const pulse=Math.sin(Math.PI*p),walk=motion==='walk',attack=motion==='attack'||motion==='special'?pulse:0
+    const hurt=motion==='hit'?pulse:0,guard=motion==='guard'?pulse:0,celebrate=motion==='win'||motion==='evolve'?pulse:0
+    const swing=Math.sin(t*(walk?9:3))
+    rig.position.set(.026*swing,.52+.027*swing-.076*guard+.119*celebrate,.18*attack-.055*hurt)
+    rig.rotation.set(.037*swing+.14*guard,.085*swing,-.157*hurt)
+    face.rotation.x=.085*swing-.23*guard+.152*celebrate
+    roll.rotation.x=t*(walk?1.65:.32)+.87*attack
+    roll.position.z=(mature?-.995:-.854)-.071*(walk?swing:0)-.19*attack
+    for(const {g,i,side} of legs){
+      g.rotation.x=.15*Math.sin(t*(walk?10:4)+i*1.87+side)+.19*guard
+      g.rotation.z=side*(.035*swing+.1*attack)
+    }
+  }
+  pose(0,'idle',0)
+  const size=new T.Box3().setFromObject(parent,true).getSize(new T.Vector3())
+  return {parent,pose,size,spinWidth:Math.hypot(size.x,size.z),awaken:(_v:boolean)=>{},
+    mature,coilBody:false,source:joint(face,0,-.022,.205),target:face,color:forms[id][0]}
+}
+
 export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
+  if(id==='starroller'||id==='skybeetle')return skyRoller(id,variant)
   if(id==='earbat'||id==='sonarwing')return mountainVisitor(id)
   if(id==='conelet'||id==='skycone')return mountainPine(id)
   if(id==='crab'||id==='pincer'||id==='bulwark')return shoreCrab(id)
