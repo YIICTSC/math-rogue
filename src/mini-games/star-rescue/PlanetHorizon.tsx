@@ -1,3 +1,4 @@
+import OuterBiomeSetpieces from './OuterBiomeSetpieces'
 import BiomeSky from './BiomeSky'
 import React,{memo,useId} from 'react'
 import type {Route} from './flight'
@@ -117,6 +118,7 @@ function Horizon({route,tick,x,y,lowPower,reduced,boss,backdrop}:Props){
     </svg>
     <svg aria-hidden="true" focusable="false" viewBox="0 0 100 100" preserveAspectRatio="none"
       style={{position:'absolute',width:'100%',height:'100%',inset:0}}>
+      {route!=='calm'&&route!=='ruins'&&<OuterBiomeSetpieces route={route} t={t} x={cx} y={cy} lite={lowPower} returning={boss}/>}
       <BiomeSky route={route} t={t} x={cx} lite={lowPower}/>
     </svg>
     <div aria-hidden="true" style={{position:'absolute',inset:0,background:'linear-gradient(180deg,#07112842 0%,transparent 31%,#0711280a 61%,#060f2459 100%)'}}/>
