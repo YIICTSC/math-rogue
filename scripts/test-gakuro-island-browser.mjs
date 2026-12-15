@@ -579,14 +579,16 @@ try{
  const beforeTalk=await energy();
  await talkButton.tap();
  const friendDialog=page.getByRole('dialog',{name:'住民と話す'});
- await sceneFrame('backdrop').waitFor();
- assert.equal(await countFrames(),0,'Resident dialogue also reuses a static backdrop');
+ await sceneFrame('conversation').waitFor();
+ await page.locator('[data-island-conversation-zoom]').waitFor();
+ assert.equal(await countFrames(),0,'Resident dialogue stops drawing after its establishing zoom');
  const bond=friendDialog.locator('[data-island-resident="'+person+'"]');
  await friendDialog.locator('[data-resident-friendship="1"]').waitFor();
  assert.equal(await energy(),beforeTalk,'Talking does not spend energy');
  if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
    await button('閉じる').tap();await talkButton.tap();
  assert.equal(await bond.getAttribute('data-resident-friendship'),'1','A second same-day conversation never increases friendship');
+ await bond.locator('.island-resident-details:not([open]) > summary').tap();
  const gift=bond.locator('[data-resident-gift=watermelonSorbet]');
  await gift.tap();await bond.locator('[data-resident-gifted]').waitFor();
  const points=person==='shion'?'4':'3';

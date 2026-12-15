@@ -85,7 +85,7 @@ try{
  };
  await walk('resident');
  const talk=page.locator('[data-island-talk]'),id=await talk.getAttribute('data-island-talk');
- await talk.tap();
+ await talk.tap();await page.locator('.island-resident-details:not([open]) > summary').tap();
  const resident=page.getByRole('dialog',{name:'住民と話す'});
  const section=resident.locator('[data-resident-errand]');
  if(contextual)assert.equal(await section.getAttribute('data-resident-errand-activity'),'blossomWelcome');

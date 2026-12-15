@@ -121,7 +121,7 @@ export function IslandFacilityMenu({lang,rows,nearby,closed,children,preview,ini
    return <button key={key??i} type="button" data-island-service={key??i} aria-expanded={active}
     aria-haspopup={inside?undefined:'dialog'} aria-controls={id+'-details'} onClick={e=>select(i,e.currentTarget)}>
     <span className="island-service-icon" aria-hidden="true">{icon??(nearby!==undefined?i+1:<Leaf size={15}/>)}</span>
-    <span className="island-service-label">{label}{here&&<small><Check size={13}/>{translate(lang,'目の前','Nearby','めのまえ')}</small>}</span>
+    <span className="island-service-label">{label}{here&&<small><Check size={13} aria-hidden="true"/><span className="island-hud-a11y">{translate(lang,'目の前','Nearby','めのまえ')}</span></small>}</span>
     {active?<Check size={16} aria-hidden="true"/>:<ArrowRight size={16} aria-hidden="true"/>}
    </button>;
   })}</div>;
@@ -132,7 +132,7 @@ export function IslandFacilityMenu({lang,rows,nearby,closed,children,preview,ini
     data-island-service={only===undefined?undefined:typeof only==='string'?0:only.id??0} aria-expanded={false}
     onClick={e=>select(defaultChoice,e.currentTarget)}>
     <span><Leaf size={17} aria-hidden="true"/></span>
-    {only!==undefined?choiceName(only):nearby!==undefined&&nearbyChoice>=0?choiceName(rows[nearbyChoice])+' · '+translate(lang,'調べる','Interact','しらべる'):translate(lang,'何をしますか？','What would you like to do?','なにを する？')}
+    {only!==undefined?choiceName(only):nearby!==undefined&&nearbyChoice>=0?choiceName(rows[nearbyChoice]):translate(lang,'操作を開く','Actions','そうさを ひらく')}
     {nearbyChoice>=0&&!closed&&<kbd>E</kbd>}
    </button>
    {rows.length>1&&choices(false)}
@@ -145,7 +145,7 @@ export function IslandFacilityMenu({lang,rows,nearby,closed,children,preview,ini
     if(e.key==='Escape'&&!e.defaultPrevented&&!e.currentTarget.querySelector('dialog[open]')){e.preventDefault();close();}
    }}>
    <header className="island-service-header">
-    <div><small>{location}</small><h3 id={id+'-heading'}>{title}</h3></div>
+    <h3 id={id+'-heading'}>{title}</h3>
     <button type="button" className="island-service-close" data-island-service-close autoFocus onClick={close}>
      <X size={19} aria-hidden="true"/><span>{translate(lang,'施設に戻る','Back to room','しせつに もどる')}</span>
     </button>
@@ -186,7 +186,7 @@ export function IslandFacilityInspection({lang,title,back,onClose,action,childre
   onCancel={e=>{e.preventDefault();onClose();}}
   onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();onClose();}}}>
   <header className="island-service-header">
-   <div><small>{translate(lang,'施設でできること','Facility actions','しせつで できること')}</small><h3 id={id}>{title}</h3></div>
+   <h3 id={id}>{title}</h3>
    <button type="button" className="island-service-close" data-island-service-close autoFocus onClick={onClose}>
     <X size={19} aria-hidden="true"/>{back??translate(lang,'施設に戻る','Back to room','しせつに もどる')}
    </button>

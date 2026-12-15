@@ -66,6 +66,8 @@ try{
    }
    const replay=b(q.replay,dialog);await replay.waitFor();await replay.focus();await page.keyboard.press('Space');
    assert(await contained(),'keyboard replay keeps focus in dialog');
+   assert.equal(await dialog.locator('.island-resident-details').getAttribute('open'),null);
+   await dialog.locator('.island-resident-details:not([open]) > summary').focus();await page.keyboard.press('Enter');
    const gift=dialog.locator('[data-resident-gift=wood]');
    assert(await b(q.gift,dialog).count(),'gift has localized name');
    assert(await gift.evaluate(btn=>btn.matches('button')&&btn.getAttribute('aria-label').length>4));

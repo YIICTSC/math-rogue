@@ -500,7 +500,8 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
   hero.root.visible=false;
   const residents=new Map<string,VisualActor>();
   const residentBodies=createIslandResidentBodyBatch(scene,surface);
-  const aim=new T.Vector3(5.8,9.8,10.8);
+  const aim=new T.Vector3(5.8,9.8,10.8), conversationAim=new T.Vector3(5.8,4.2,10.8);
+  let conversationBlend=0, conversationId:string|undefined, speechX=spawn.x,speechZ=spawn.z,speechY=0;
   function resize(){
     if(disposed)return;
     const width=Math.max(1,host.clientWidth),height=Math.max(1,host.clientHeight);
@@ -649,11 +650,14 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       fieldWork?.(now,true);delete host.dataset.islandHeroFieldMotion;
     }
     if(document.hidden||props.paused){if(lodgeVisual?.root.visible)hideLodge();return;}
-    const mode=props.quietBackdrop?'backdrop':'active';
+    const speaker=props.conversationResident&&props.residents.find(p=>p.id===props.conversationResident)||undefined;
+    const mode=speaker?'conversation':props.quietBackdrop?'backdrop':'active';
+    const speechChanged=conversationId!==speaker?.id||Boolean(speaker&&(speaker.x!==speechX||speaker.z!==speechZ));
     const switched=host.dataset.islandFrameMode!==mode;
     // A static rendered backdrop is sufficient here. Redraw once if the
     // canvas changes size, and immediately when active play resumes.
-    if(!switched&&!sizeDirty&&(mode==='backdrop'||now-lastDraw<(low?32:15)))return;
+    if(!switched&&!sizeDirty&&!speechChanged&&(mode==='backdrop'||mode==='conversation'&&conversationBlend>=1||now-lastDraw<(low?32:15)))return;
+    conversationId=speaker?.id;
     if(switched)host.dataset.islandFrameMode=mode;
     resize();sizeDirty=false;
     const dt=Math.min(.07,Math.max(.001,(now-(lastDraw||now-16))/1000)),clock=(now-origin)/1000;
@@ -669,8 +673,19 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     target.set(pos.x,.10,pos.z);
     if(target.distanceTo(tracking)>8)tracking.copy(target);
     else tracking.lerp(target,Math.min(1,dt*7.4));
-    focus.set(tracking.x,.42,tracking.z);
-    camera.position.copy(focus).add(aim);
+    const speechGoal=speaker?1:0;
+    conversationBlend=reducedMotion?.matches?speechGoal:Math.max(0,Math.min(1,conversationBlend+(speaker?1:-1)*dt*4.2));
+    if(speaker){
+      speechX=speaker.x;speechZ=speaker.z;
+      speechY=tileHeight(get(speechX,speechZ))+islandSurfaceElevation({raisedTerrain:props.highlands??[],highlandRamp:props.highlandRamp},speaker);
+    }
+    const amount=conversationBlend*conversationBlend*(3-2*conversationBlend);
+    const zoom=1+amount*((viewW/viewH<1?3.6:3.3)-1);
+    if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}
+    if(conversationBlend===1&&speaker)host.dataset.islandConversationZoom=zoom.toFixed(1);
+    else if(!speaker)delete host.dataset.islandConversationZoom;
+    focus.set(tracking.x+(speechX-tracking.x)*amount,.42+(speechY+.18-.42)*amount,tracking.z+(speechZ-tracking.z)*amount);
+    camera.position.copy(aim).lerp(conversationAim,amount).add(focus);
     camera.lookAt(focus);camera.updateMatrixWorld();
     if(props.builtLodgeOrigin||lodgeVisual?.root.visible)syncLodge(props);
     const selected=islandAvatar(props.state.avatar);
@@ -797,6 +812,11 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       if(host.dataset.islandHeroFishingPose!==fishingPoseLabel)host.dataset.islandHeroFishingPose=fishingPoseLabel;
     }else if(host.dataset.islandHeroFishingPose)delete host.dataset.islandHeroFishingPose;
     const active=new Set<string>();
+    let nearSpeaker:string|undefined, nearDistance=1.72;
+    for(const resident of props.residents){
+      const distance=Math.hypot(resident.x-pos.x,resident.z-pos.z);
+      if(distance<nearDistance){nearDistance=distance;nearSpeaker=resident.id;}
+    }
     for(const resident of props.residents){
       active.add(resident.id);
       let actor=residents.get(resident.id);
@@ -807,6 +827,9 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
         residents.set(resident.id,actor);
       }
       updateActor(actor,resident,resident.name,dt,clock,.48);
+      if(speaker?.id===resident.id)actor.mesh.rotation.y=Math.atan2(camera.position.x-actor.x,camera.position.z-actor.z);
+      if(resident.id!==nearSpeaker||speaker)actor.label.hidden=true;
+      actor.mesh.visible=!speaker||speaker.id===resident.id;
     }
     for(const [id,actor] of residents)if(!active.has(id)){actor.label.remove();residents.delete(id);residentBodies.invalidate();}
     for(const id of ['board','mail'] as const){
@@ -855,7 +878,8 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     }
     actorShadows.begin(camera,residents.size+1);
     actorShadows.add(player.shade);
-    for(const actor of residents.values())actorShadows.add(actor.shade);
+    const visibleResidents=speaker?Array.from(residents.entries()).filter(([id])=>id===speaker.id).map(([,actor])=>actor):Array.from(residents.values());
+    for(const actor of visibleResidents)actorShadows.add(actor.shade);
     actorShadows.finish();
     residentBodies.update(camera,()=>Array.from(residents.values(),actor=>actor.mesh));
     renderer.render(scene,camera);
