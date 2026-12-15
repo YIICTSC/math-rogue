@@ -1,0 +1,38 @@
+name: Star Rescue ending album proof
+on:
+  push:
+    branches: [codex/star-rescue-ending-album-proof]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      VITE_ENABLE_DEBUG_FEATURES: true
+      VITE_WEB_PERFORMANCE_MODE: true
+      VITE_WEB_PRELOAD_ENABLED: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 27c4ceb61c1b533e945cf0f26a7d9ce95a6c46f9
+      - run: test "$(git rev-parse HEAD)" = "27c4ceb61c1b533e945cf0f26a7d9ce95a6c46f9" && test "$(git rev-parse HEAD^{tree})" = "7bcf43c5416ad8d767b67ddfec43232eef239692"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-star-ending-album.mjs && node scripts/test-star-surface.mjs && pnpm typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec vite build && node scripts/verify-web-startup-budget.mjs
+      - run: |
+          pnpm exec vite preview --host 127.0.0.1 --port 4795 --strictPort &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4795/ > /dev/null && break || sleep 1; done
+          STAR_ALBUM_SHOTS="$RUNNER_TEMP/album" node scripts/test-star-ending-album-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: star-rescue-album
+          path: ${{ runner.temp }}/album
+          if-no-files-found: ignore
