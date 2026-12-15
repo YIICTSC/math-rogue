@@ -7,7 +7,7 @@ type Piece=[number,number,number,number,number,number,number,number]
 export function installGurenLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,rocks:readonly(readonly number[])[],sites:{
  thermal:FieldSite;school:FieldSite;spring:FieldSite;cinder:FieldSite;exit:FieldSite;open:boolean
 }){
- const d=new T.Object3D(),c=new T.Color(),root=new T.Group(),ground:Piece[]=[],stones:Piece[]=[],drops:Piece[]=[]
+ const d=new T.Object3D(),c=new T.Color(),root=new T.Group(),ground:Piece[]=[],stones:Piece[]=[],drops:Piece[]=[],vents:Piece[]=[]
  scene.add(root)
  const dz=g.zOf(1)-g.zOf(0)
  function piece(x:number,y:number,h:number,w:number,v:number,l:number,tint:number,a=0,out=ground){
@@ -16,9 +16,15 @@ export function installGurenLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,roc
  for(let x=0;x<15;x++)for(let y=0;y<10;y++){
   const trail=y===5&&x>=1&&x<=12||x===12&&y>=1&&y<=5||x===11&&y>=5&&y<=8||
    x===7&&y>=5&&y<=6||x===4&&y>=3&&y<=5||x===10&&y>=4&&y<=5
-  piece(x,y,-.10,1.003,.191,dz+.004,trail?0xd4a274:(x<5?[0xcb8969,0xc7886b,0xc18669]:[0xa55b57,0xa65d58,0xa96156])[(x+y*2)%3])
+  piece(x,y,-.10,1.003,.191,dz+.004,trail?0xe0b37c:(x<5?[0xcb8969,0xc7886b,0xc18669]:[0xa55b57,0xa65d58,0xa96156])[(x+y*2)%3])
  }
  // Relate the northern warm cone to existing impassable basalt columns, not the path.
+ for(let x=1;x<=12;x++){
+  for(const side of [-1,1]){
+   piece(x,5+side*.42,.006,.92,.014,.064,0xeac693)
+   if(x%2===0)piece(x+.28,5+side*.46,.056,.101,.095,.081,0xbac6b1,.23,stones)
+  }
+ }
  for(const [x,y] of rocks){
   const cone=x>=6&&x<=8&&y<=2
   const h=cone?.88+.27*(2-y):.30+((x+y*5)%3)*.074
@@ -37,6 +43,9 @@ export function installGurenLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,roc
   const a=i*6.283/7
   piece(px-.83+Math.sin(a)*.83,py-.03+Math.cos(a)*.385,.084,.184,.15,.161,0x84646f,a,stones)
  }
+ // Steam stays small, static and behind the spring cue, not across the path.
+ for(let vent=0;vent<3;vent++)for(let k=0;k<3;k++)
+  piece(px-1.35+vent*.32+k*.061,py-.36-vent*.08,.20+k*.15,.18+k*.045,.158+k*.039,.20+k*.046,0xece0cf,.43*k,vents)
  const [rx,ry]=sites.cinder
  for(let i=0;i<5;i++){
   const x=rx-.39+i*.16,y=ry-.32+(i%2)*.115
@@ -55,11 +64,19 @@ export function installGurenLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,roc
  piece(sx,sy-.5,.38,1.54,.78,.81,0xe0b37e)
  piece(sx,sy-.49,.823,1.66,.107,.89,0x855666)
  piece(sx,sy-.115,.221,.28,.43,.07,0x664856)
+ // Layered basalt shelves outside the playable board. Black and rust
+ // read as the valley walls, warm muted streaks show cooling flows from a distance.
+ for(let i=0;i<13;i++){
+  const x=-4+i*1.9,y=-3.4-(i*3%5)*.32,h=.81+(i*7%5)*.17
+  piece(x,y,-.19+h*.41,2.55,h,1.61,i%3?0x594956:0x6f4b53,i*.23,stones)
+  piece(x+.43,y-.22,.19+h*.57,1.72,h*.54,1.36,0x8b5e57,.15*i,stones)
+  if(i%3===1)piece(x+.41,y+.30,.20+h*.17,.75,.12,.96,0xc78361,.19,stones)
+ }
  const [ex,ey]=sites.exit
  piece(ex,ey-.35,.28,.08,.57,.1,0x674951)
  piece(ex,ey-.34,.51,.61,.17,.11,0x91c7c4)
- function mesh(items:Piece[],geo:Three.BufferGeometry){
-  const m=new T.InstancedMesh(geo,new T.MeshLambertMaterial({flatShading:true}),items.length)
+ function mesh(items:Piece[],geo:Three.BufferGeometry,mist=false){
+  const m=new T.InstancedMesh(geo,new T.MeshLambertMaterial(mist?{transparent:true,opacity:.31,depthWrite:false,flatShading:true}:{flatShading:true}),items.length)
   for(let i=0;i<items.length;i++){
    const [x,y,z,w,h,l,t,a]=items[i]
    d.position.set(x,y,z);d.scale.set(w,h,l);d.rotation.set(0,a,0);d.updateMatrix()
@@ -68,5 +85,6 @@ export function installGurenLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,roc
   root.add(m)
  }
  mesh(ground,new T.BoxGeometry());mesh(stones,new T.DodecahedronGeometry(.63));mesh(drops,new T.CylinderGeometry(.62,.62,1,15))
+ mesh(vents,new T.IcosahedronGeometry(.65),true)
  return ()=>{}
 }
