@@ -40,6 +40,7 @@ import Shore,{ShoreResult} from './Shore'
 import Sanctuary,{markings} from './Sanctuary'
 import StudyPanel from './StudyPanel'
 import {captureReceipt,useMonstersAudio} from './monstersAudio'
+import {monsterStrike,useMonstersCreatureAudio} from './monstersCreatureAudio'
 import LostLights,{GroveOpening,GroveResult} from './LostLights'
 import {RivalBook,RivalIntro,RivalResult,rivalComment} from './Rivals'
 import EchoTrail,{EchoNote} from './EchoTrail'
@@ -105,11 +106,13 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const [toast,say]=useState(''),[issue,error]=useState(initial.error?t('記録を読めません。上書きはしません。','Save unreadable. Overwriting disabled.'):'')
  const [origin,back]=useState<Page>('title')
  const feedback=useMonstersAudio({page,region:save?.region,time:save?.diel?.time,study,battle})
+ const creatureAudio=useMonstersCreatureAudio(study||!['battle','result','observe','net','dex','partner','evolved','watchlife','journal','ending','lab'].includes(page))
+ const playCry=creatureAudio.cry
  const capture=useRef<ReturnType<typeof captureReceipt>>(null)
  const revealNet=React.useCallback(()=>{
   const cue=capture.current?.(battle,save,'net')
-  if(cue)feedback(cue)
- },[battle,save,feedback])
+  if(cue){feedback(cue);if(battle)playCry(battle.id)}
+ },[battle,save,feedback,playCry])
  React.useLayoutEffect(()=>{
   // Aimed swings reveal automatically in FieldNet, before its optional Next.
   if(page==='net'&&!study)return
@@ -117,9 +120,9 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   capture.current=null
   if(page==='result'&&!study){
    const cue=receipt?.(battle,save,'result')
-   if(cue)feedback(cue)
+   if(cue){feedback(cue);if(battle)playCry(battle.id)}
   }
- },[page,battle,save,study,feedback])
+ },[page,battle,save,study,feedback,playCry])
  function persist(s:Save){
   current.current=s;setSave(s)
   try{bio.write(s);error('');return true}catch{error(t('保存できません。この画面を閉じる前に空き容量をご確認ください。','Save failed. Please check available storage.'));return false}
@@ -166,13 +169,13 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   return true
  }
  function launch(id:Id,school?:School){
-  update(s=>bio.record(s,id));setBattle(bio.encounter(current.current!,id,school));to('battle')
+  update(s=>bio.record(s,id));setBattle(bio.encounter(current.current!,id,school));creatureAudio.cry(id);to('battle')
  }
  function visit(k:Place|undefined,net:boolean,observe=false){
   const s=current.current!
   if(!k){say(net?t('生き物のそばで網を振ろう。','Approach a creature first.'):t('地図の目印をタップして近づこう。','Tap a landmark to walk there.'));return}
   if(bio.dielTarget(k)){
-   if(!net&&bio.nearVisitor(s,k)){update(d=>bio.record(d,k));to('watchlife')}
+   if(!net&&bio.nearVisitor(s,k)){update(d=>bio.record(d,k));creatureAudio.cry(k);to('watchlife')}
    return
   }
   if(k==='rival'){showRival('mio');to('rivals');return}
@@ -192,12 +195,12 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(k==='gate'){to('gate');return}
   if(k==='trail'){update(d=>bio.travel(d,'school'));field();return}
   if(wild(k)){
-   if(observe){update(d=>bio.record(d,k));watch(k);to('observe');return}
+   if(observe){update(d=>bio.record(d,k));watch(k);creatureAudio.cry(k);to('observe');return}
    if(!net){launch(k);return}
    const b=bio.encounter(s,k)
    const chance=bio.fieldRate(s,k)
    if(Math.random()*100<chance){b.outcome='caught';finish(b)}
-   else{b.log=t('網をよけた！ 弱らせて再挑戦しよう。','It dodged! Weaken it first.');update(s=>bio.record(s,k));setBattle(b);to('battle')}
+   else{b.log=t('網をよけた！ 弱らせて再挑戦しよう。','It dodged! Weaken it first.');update(s=>bio.record(s,k));setBattle(b);creatureAudio.cry(k);to('battle')}
   }else if(k==='herbs'){update(s=>{s.potions+=2;s.herbs=true});say(t('薬草を発見！ 回復薬を2個入手。','Found herbs! +2 potions.'))}
   else if(k==='shop'||k==='lab'){say('');to(k)}
   else {choose(k);to('school')}
@@ -232,7 +235,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const cupButton=bio.eligible(s)&&<button className="gm-cta" onClick={enterCup}>{s.cup===8?t('優勝の記録','Champion record'):t('全国生物研究選手権','National championship')}</button>
  function round(next:Battle|undefined){
   if(!next)return
-  update(d=>bio.record(d,next.id));setBattle(next);to('battle')
+  update(d=>bio.record(d,next.id));setBattle(next);creatureAudio.cry(next.id);to('battle')
  }
  const visitor=bio.dielVisitor(s)
  if(page==='diel')return box(<>{heading(t('生き物の一日','Wildlife clock'),()=>to(origin))}
@@ -276,7 +279,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    fight={(door,lead,rev)=>{
     let match:Battle|undefined
     update(d=>{match=bio.startFloor(d,door,lead,rev)})
-    if(match){setBattle(match);to('battle')}
+    if(match){setBattle(match);creatureAudio.cry((match as Battle).id);to('battle')}
    }}/></>)
  if(page==='grove')return box(<>{heading(t('消えた森の灯','Lost forest lights'),()=>to('journal'))}
   <LostLights s={s} t={t} low={low} english={english} update={update} start={()=>round(bio.startTrial(s))}
@@ -305,7 +308,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <CupLobby s={s} t={t} low={low} english={english} start={()=>round(bio.startCup(s))}
    edit={()=>{index(s.squad[0]);back('cup');to('deck')}} journal={()=>to('journal')}/></>)
  if(page==='ending')return box(<Awards s={s} t={t} leave={()=>field(t('全国王者 · 冒険は続く！','Champion · the journey continues!'))}
-  next={<ChampionNext s={s} t={t} onTower={()=>to('tower')} relay={<TowerRelay s={s} t={t}/>}/>}/>)
+  next={<ChampionNext s={s} t={t} onTower={()=>to('tower')} relay={<TowerRelay s={s} t={t} creatureAudio={creatureAudio}/>}/>}/>)
  const forest=s.region==='forest',water=s.region==='water',mine=s.region==='mine',city=s.region==='city',volcano=s.region==='volcano',snow=s.region==='snow',stars=s.region==='stars',dragon=s.region==='dragon'
  const guide=<SurveyCard s={s} t={t} lab={page==='lab'} submit={()=>update(d=>{bio.reportDew(d,'dew')})}/>
  function goNext(dest:bio.Region){
@@ -414,7 +417,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {cupButton}
  {bio.towerOpen(s)&&<div className="gm-actions">
   <button data-journal-tower="" onClick={()=>to('tower')}>{towerLabel(s,t)}</button>
-  <TowerRelay s={s} t={t}/>
+  <TowerRelay s={s} t={t} creatureAudio={creatureAudio}/>
  </div>}
  <button onClick={()=>{back(page);to('diel')}}>{t('生き物の一日','Wildlife clock')}</button>
  {page==='journal'&&<button data-red-pen="" onClick={()=>to('redPen')}>{t('先輩の赤ペン · ２行の研究発表','Senior review · Two-line report')}</button>}
@@ -458,6 +461,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <p>Lv.{bio.level(partner)} · XP {partner.xp} · ♥ {partner.bond} · HP {bio.life(partner)} · {bio.nature[partner.nature]}</p>
   <EvolutionGoal s={s} index={idx} t={t}/>
   <div className="gm-actions">
+  <button data-creature-cry={id} onClick={()=>creatureAudio.cry(id)}>{t('鳴き声を聞く','Hear call')}</button>
   <button aria-pressed={s.walk===idx} onClick={()=>{
    if(s.walk===idx)update(d=>{bio.chooseWalker(d,undefined)})
    else {update(d=>{bio.chooseWalker(d,idx)});field(bio.name(id)+t('と散歩中',' is following'))}
@@ -485,6 +489,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  }
  if(page==='dex')return box(<Guide s={s} lowPower={low} t={t} selected={selected} choose={id=>{select(id);showRare(null)}} exit={()=>to(origin)} stat={stat}>
  <div className="gm-view"><Stage english={english} variant={rare===selected&&bio.hasVariant(s,selected)} monsterId={selected} workshop={selected==='gremlin'} habitat={bio.labBackground(selected)} yard={bio.yardMate(selected)} cellar={selected==='schoolwyrm'} name={bio.name(selected)} mode="dex" lowPower={low}/></div><Info id={selected} t={t} dex={s}/>
+ {s.seen.includes(selected)&&<button data-creature-cry={selected} onClick={()=>creatureAudio.cry(selected)}>{t('鳴き声を聞く','Hear call')}</button>}
  <EchoNote id={selected} s={s} t={t}/>
  {bio.dielTarget(selected)&&<DielEntry id={selected} s={s} t={t}/>}
  {bio.isCrab(selected)&&bio.shoreComplete(s)&&<strong>{t('干潟の図鑑 3/3 · 称号「潮時計の観察者」','Flats guide 3/3 · Tidewatcher title')}</strong>}
@@ -598,11 +603,11 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  <div className="gm-hand">{a.hand.map((n,i)=>{
   const m=a.cards[n],hit=bio.preview(s,b,i)
   const forecast=hit.attack?(hit.combo?'✦':hit.dodged?'◇':effectText(hit.ratio,t))+' HP−'+hit.loss+(hit.counter?' ↩'+hit.counter:''):''
-  return <button data-breath={m.breath||undefined} data-particle={n===bio.particle||undefined} data-loss={hit.loss} key={i+'-'+n} disabled={bio.cost(m,b)>b.energy} onClick={()=>act((d,r)=>bio.playCard(d,r,i))}><b>{hit.frostCost?'❄':''}{bio.cost(m,b)}</b>{m.name}{hit.attack&&<strong className="gm-predict" data-factor={hit.ratio}>{forecast}</strong>}
+  return <button data-breath={m.breath||undefined} data-particle={n===bio.particle||undefined} data-loss={hit.loss} key={i+'-'+n} disabled={bio.cost(m,b)>b.energy} onClick={()=>act((d,r)=>{const cue=monsterStrike(d,r,'ally',i);bio.playCard(d,r,i);if(r.played>b.played)creatureAudio.strike(cue)})}><b>{hit.frostCost?'❄':''}{bio.cost(m,b)}</b>{m.name}{hit.attack&&<strong className="gm-predict" data-factor={hit.ratio}>{forecast}</strong>}
   <small>{stat({...m,damage:0,mana:active.id==='wyrm'&&!a.spent&&!a.awake?m.mana:0,block:hit.block,heal:hit.heal,recoil:hit.recoil,burn:hit.burn,weak:hit.weak,description:resource(m,hit)})}</small></button>
  })}</div>
  <div className="gm-actions">
- <button className="gm-cta" onClick={()=>act(bio.endTurn)}>{t('ターン終了','End turn')}</button>
+ <button className="gm-cta" onClick={()=>act((d,r)=>{const cue=monsterStrike(d,r,'enemy');bio.endTurn(d,r);if(r.turn>b.turn)creatureAudio.strike(cue)})}>{t('ターン終了','End turn')}</button>
  {!b.cellar&&!b.shore&&!b.tower&&!b.cup&&!b.trial&&!b.rival&&!b.lesson&&<button disabled={!!b.school||b.energy<1} onClick={()=>act(bio.castNet)}>{b.school?t('捕獲不可','Duel'):t('捕獲網','Net')+' '+bio.captureRate(s,b)+'% ⚡1'}</button>}
  {!b.tower&&<button disabled={!s.potions||a.hp>=a.max||b.energy<1} onClick={()=>act((d,r)=>{d.potions--;r.energy--;bio.ally(r).hp=Math.min(a.max,a.hp+15)})}>{t('薬','Heal')} ×{s.potions} ⚡1</button>}
  {b.allies.map((_,j)=>{

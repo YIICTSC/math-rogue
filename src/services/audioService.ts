@@ -2341,8 +2341,33 @@ class AudioService {
       return false;
   }
 
+  /** Short, optional Study Monsters cues; these use existing independent buses. */
+  public playGakuroMonstersHit(cue: string, stillActive: () => boolean) {
+      if (!/^(flame|tide|leaf|wing|light|spore|stone|spark|frost|arcane|plain)-(normal|burst)$/.test(cue)
+          || !this.canPlaySfx() || !stillActive()) return;
+      this.playSfxMp3(`gakuro-monsters/hit/${cue}`, () => {}, {
+          source: 'mp3', maxDurationMs: 650, maxDelayMs: 500, volume: .82, overlap: false, stillActive,
+      });
+  }
+
+  public playGakuroMonstersCry(id: string) {
+      if (!/^[a-z][a-z0-9]{1,20}$/.test(id) || !this.canPlayConversationVoice()) return;
+      const name = 'gakuro-monsters-voice-' + id;
+      const generation = (this.sfxPlaybackGenerations.get(name) ?? 0) + 1;
+      this.sfxPlaybackGenerations.set(name, generation);
+      void this.playVoiceFile(name, [versionBgmPath(assetUrl(`sfx/gakuro-monsters/cry/${id}.mp3`))], 720, false,
+          generation, false, performance.now() + 600);
+  }
+
+  public stopGakuroMonstersOneShot(kind: 'hit' | 'cry', id: string) {
+      if (!/^[a-z][a-z0-9-]{1,31}$/.test(id)) return;
+      const name = kind === 'hit' ? 'gakuro-monsters/hit/' + id : 'gakuro-monsters-voice-' + id;
+      this.sfxPlaybackGenerations.set(name, (this.sfxPlaybackGenerations.get(name) ?? 0) + 1);
+      this.stopActiveSfx(name);
+  }
+
   private isVoiceSfxName(name: string) {
-      return name === MAHJONG_DECLARATION_VOICE || name === MINI_RUSH_VOICE || name.startsWith('flight-radio-voice-') || name.startsWith('lantern-war-voice-') || name.startsWith('sports-voice-') || name.startsWith('star-tide-voice-') || name.startsWith('dungeon-chronicle-voice-') || name.startsWith('paper-plane-voice-') || name.startsWith('card-club-voice-') || name.startsWith('kocho-voice-') || name.startsWith('home-dash-voice-') || name.startsWith('poker-rival-voice-') || name.startsWith('dungeons2-voice-') || name.startsWith('magic-voice-') || name.startsWith('magic-event-voice-') || name.startsWith('high-school-voice-') || name.startsWith('enemy-voice-') || name.startsWith('protagonist-audition-');
+      return name === MAHJONG_DECLARATION_VOICE || name === MINI_RUSH_VOICE || name.startsWith('flight-radio-voice-') || name.startsWith('gakuro-monsters-voice-') || name.startsWith('lantern-war-voice-') || name.startsWith('sports-voice-') || name.startsWith('star-tide-voice-') || name.startsWith('dungeon-chronicle-voice-') || name.startsWith('paper-plane-voice-') || name.startsWith('card-club-voice-') || name.startsWith('kocho-voice-') || name.startsWith('home-dash-voice-') || name.startsWith('poker-rival-voice-') || name.startsWith('dungeons2-voice-') || name.startsWith('magic-voice-') || name.startsWith('magic-event-voice-') || name.startsWith('high-school-voice-') || name.startsWith('enemy-voice-') || name.startsWith('protagonist-audition-');
   }
 
   private getHtmlSfxVolume(name: string) {

@@ -1,11 +1,12 @@
 import React,{useLayoutEffect,useRef,useState} from 'react'
 import * as bio from './biology'
 import {available,circuit,enterLeg,openRelay,playRelay,rival,score,type Relay} from './towerRelayRules'
+import {monsterStrike,useMonstersCreatureAudio} from './monstersCreatureAudio'
 import './strategy.css'
 
-type Props={s:bio.Save;t:(ja:string,en:string)=>string}
+type Props={s:bio.Save;t:(ja:string,en:string)=>string;creatureAudio?:ReturnType<typeof useMonstersCreatureAudio>}
 
-export default function TowerRelay({s,t}:Props){
+export default function TowerRelay({s,t,creatureAudio}:Props){
  const dialog=useRef<HTMLDialogElement>(null)
  const opener=useRef<HTMLButtonElement>(null)
  const [r,set]=useState<Relay>()
@@ -22,12 +23,17 @@ export default function TowerRelay({s,t}:Props){
  if(!allowed)return null
  const title=t('研究塔・リレー棟','Research tower relay')
  const name=(i:number)=>s.roster[i].nickname||bio.name(s.roster[i].id)
- const action=(at:number|'pass')=>{if(r)set(playRelay(r,at)??r)}
+ const action=(at:number|'pass')=>{
+  if(!r?.stage)return
+  const action=monsterStrike(r.stage.local,r.stage.b,at==='pass'?'enemy':'ally',at==='pass'?0:at)
+  const next=playRelay(r,at)
+  if(next){creatureAudio?.strike(action);set(next)}
+ }
  const b=stage?.b,me=b&&bio.ally(b)
  return <>
   <button ref={opener} type="button" data-relay-open="" aria-haspopup="dialog" onClick={()=>set(openRelay(s))}>{title}</button>
   <dialog className="gm-desk" ref={dialog} aria-label={title} data-relay=""
-   onClose={()=>{set(undefined);opener.current?.focus({preventScroll:true})}}
+   onClose={()=>{creatureAudio?.stop();set(undefined);opener.current?.focus({preventScroll:true})}}
    onKeyDown={e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()}}>
    {r&&<>
     <header><strong>{title}</strong>
@@ -57,7 +63,7 @@ export default function TowerRelay({s,t}:Props){
        <div className="gm-desk-foe">{t('第一棟とは別の練習。２ターンずつ３連戦。負けても次へ！ 全員が走れば再出場できるよ。','Separate practice: three two-turn bouts. Keep going even after a loss. Reuse runners once all have played.')}</div>
        <strong>{t('走者を選ぶ','Pick a runner')} · {t('相手の属性','Opponent type')} {bio.species[rival(leg)][1]}</strong>
        <div className="gm-desk-hand">
-        {available(s,r).map(i=><button type="button" key={i} data-runner={i} onClick={()=>set(enterLeg(s,r,i)??r)}>
+        {available(s,r).map(i=><button type="button" key={i} data-runner={i} onClick={()=>{const next=enterLeg(s,r,i);if(next?.stage){creatureAudio?.cry(next.stage.b.id);set(next)}}}>
          <span>{name(i)}</span><small>{bio.species[s.roster[i].id][1]} · HP {bio.life(s.roster[i])}</small>
         </button>)}
        </div>
