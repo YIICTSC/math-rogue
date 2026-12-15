@@ -52,3 +52,29 @@ export function followOpenFieldRoute(s:Save,id:OpenFieldRouteId):boolean{
  s.y=route.arrival.y
  return true
 }
+
+/** Display the tasks already enforced by the progression checks. Returning
+ * through a route remains governed by the existing route and save rules. */
+const boundaryTask:Partial<Record<OpenFieldRouteId,Readonly<{ja:string;en:string}>>>={
+ 'school-to-forest':{ja:'朝露の調査を報告し、若葉部長に勝つ',en:'Report the dew study and defeat the Wakaba captain'},
+ 'forest-to-water':{ja:'コモレッコとキノコモリを観察する',en:'Observe Glint and Spore'},
+ 'water-to-mine':{ja:'水鏡学園の課題を進め、水鏡部長に勝つ',en:'Complete Mikagami’s fieldwork and defeat its captain'},
+ 'mine-to-city':{ja:'岩峰工科学園の課題を進め、岩峰部長に勝つ',en:'Complete Iwamine’s fieldwork and defeat its captain'},
+ 'city-to-volcano':{ja:'雷明科学学園の課題を進め、雷明部長に勝つ',en:'Complete Raimei’s fieldwork and defeat its captain'},
+ 'volcano-to-snow':{ja:'紅蓮学園の課題を進め、紅蓮部長に勝つ',en:'Complete Guren’s fieldwork and defeat its captain'},
+ 'snow-to-stars':{ja:'白銀学園の課題を進め、白銀部長に勝つ',en:'Complete Shirogane’s fieldwork and defeat its captain'},
+ 'stars-to-dragon':{ja:'星詠み魔法学園の課題を進め、星詠み部長に勝つ',en:'Complete Hoshiyomi’s fieldwork and defeat its captain'},
+}
+export type FieldBoundary=Readonly<{route:OpenFieldRoute;locked:boolean;task:Readonly<{ja:string;en:string}>}>
+export function fieldBoundary(s:Save):FieldBoundary|undefined{
+ if(s.forestArea||s.volcanoArea)return undefined
+ for(const route of openFieldRoutes(s.region)){
+  const task=boundaryTask[route.id]
+  if(task)return {route,locked:!fieldRouteOpen(s,route),task}
+ }
+ return undefined
+}
+export function fieldBoundaryBlocks(s:Save,x:number,y:number){
+ const gate=fieldBoundary(s)
+ return !!gate?.locked&&gate.route.exit.x===x&&gate.route.exit.y===y
+}

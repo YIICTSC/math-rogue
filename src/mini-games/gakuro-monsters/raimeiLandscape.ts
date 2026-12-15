@@ -1,4 +1,5 @@
 import type * as Three from 'three'
+import {circuitDoorOffsetY} from './schoolDoorways'
 import type {FieldGrid,FieldSite} from './mikagamiLandscape'
 type Engine=typeof Three
 type Piece=[number,number,number,number,number,number,number]
@@ -49,7 +50,8 @@ export function installRaimeiLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,to
  put(cx,cy-.61,.43,1.52,.89,1.07,0x142e51)
  put(cx,cy-.61,.914,1.65,.115,1.12,0x326085)
  put(cx,cy-.61,.985,.73,.086,.62,current,lamps)
- put(cx,cy-.101,.425,.58,.71,.08,0x466f84)
+ put(cx,cy+circuitDoorOffsetY,.425,.58,.71,.08,0x466f84)
+ put(cx,cy+circuitDoorOffsetY+.14,.022,.71,.07,.34,0xa4c9bc)
  for(const a of [-1,1])put(cx+a*.56,cy-.124,.42,.133,.557,.09,current,lamps)
  const [sx,sy]=sites.school
  put(sx,sy-.65,.558,1.84,1.12,1.11,0x91a9bd)

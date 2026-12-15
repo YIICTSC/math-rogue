@@ -1,5 +1,6 @@
 import type * as Three from 'three'
 import type {FieldGrid,FieldSite} from './mikagamiLandscape'
+import {schoolDoorOffsetY} from './schoolDoorways'
 
 type Engine=typeof Three
 type Prop=[number,number,number,number,number,number,number,number]
@@ -34,7 +35,12 @@ export function installSchoolLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,tr
     part(x,y-.67,.53,w,1.07,.98,wall)
     part(x,y-.67,1.14,w+.19,.16,1.12,roof)
     part(x,y-.67,1.25,w-.09,.08,.87,roof)
-    part(x,y-.23,.27,.33,.54,.10,0x345b68)
+    part(x,y+schoolDoorOffsetY,.27,.33,.54,.10,0x345b68)
+    if(x===sites.lab[0]||x===sites.shop[0]){
+      // A clear south-facing threshold doubles as the physical entry cue.
+      part(x,y+schoolDoorOffsetY+.074,.021,.63,.05,.31,0xe5c889)
+      part(x,y+schoolDoorOffsetY+.183,.027,.48,.051,.18,0x658b71)
+    }
     for(const s of [-1,1]){
       part(x+s*w*.324,y-.227,.6,.33,.30,.08,0xf7efd5)
       part(x+s*w*.324,y-.187,.6,.267,.231,.045,0x6cabbf)
