@@ -1,4 +1,3 @@
-import type {Postcard} from './endingAlbum'
-// Only shipped artwork is listed here. Other earned cards use existing art;
-// the browser never probes missing images or reads an image path from a save.
-export const albumArtwork:ReadonlySet<Postcard>=new Set<Postcard>([])
+import {allPostcards,type Postcard} from './endingAlbum'
+// Every postcard listed here has an optimized WebP; locked cards do not load it.
+export const albumArtwork:ReadonlySet<Postcard>=new Set<Postcard>(allPostcards)
