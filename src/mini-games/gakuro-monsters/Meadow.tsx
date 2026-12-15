@@ -88,10 +88,11 @@ class ViewBoundary extends React.Component<{fail:()=>void;children:React.ReactNo
 const riverSites={gate:[places.gate[0],places.gate[1]],school:[places.waterCaptain[0],places.waterCaptain[1]],slow:[places.ripple[0],places.ripple[1]],rapid:[places.reed[0],places.reed[1]],exit:[places.groveExit[0],places.groveExit[1]]} as const
 const campusSites={school:[places.captain[0],places.captain[1]],lab:[places.lab[0],places.lab[1]],shop:[places.shop[0],places.shop[1]],silk:[places.silk[0],places.silk[1]],herbs:[places.herbs[0],places.herbs[1]],leaf:[places.leaf[0],places.leaf[1]]} as const
 const mineSites={cave:[places.cave[0],places.cave[1]],school:[places.mineCaptain[0],places.mineCaptain[1]],geode:[places.geode[0],places.geode[1]],mole:[places.mole[0],places.mole[1]],exit:[places.waterExit[0],places.waterExit[1]]} as const
+const citySites={circuit:[places.circuit[0],places.circuit[1]],school:[places.cityCaptain[0],places.cityCaptain[1]],spark:[places.spark[0],places.spark[1]],coil:[places.coil[0],places.coil[1]],exit:[places.mineExit[0],places.mineExit[1]]} as const
 export function forestActors(s:Save){
- if(s.region!=='forest'&&s.region!=='water'&&s.region!=='school'&&s.region!=='mine')return []
+ if(s.region!=='forest'&&s.region!=='water'&&s.region!=='school'&&s.region!=='mine'&&s.region!=='city')return []
  return regionPoints(s).flatMap(k=>{
-  if(k!=='spore'&&k!=='glint'&&k!=='lantern'&&k!=='ripple'&&k!=='reed'&&k!=='chime'&&k!=='silk'&&k!=='wing'&&k!=='ember'&&k!=='leaf'&&k!=='aqua'&&k!=='geode'&&k!=='mole')return []
+  if(k!=='spore'&&k!=='glint'&&k!=='lantern'&&k!=='ripple'&&k!=='reed'&&k!=='chime'&&k!=='silk'&&k!=='wing'&&k!=='ember'&&k!=='leaf'&&k!=='aqua'&&k!=='geode'&&k!=='mole'&&k!=='spark'&&k!=='coil')return []
   return [{id:k,x:places[k][0],y:places[k][1],near:distance(s,k)<=2.5}]
  })
 }
@@ -264,7 +265,7 @@ export default function Meadow(props:Props){
  const {s,english}=props,t=(ja:string,en:string)=>english?en:ja
  const latest=useRef(props);latest.current=props
  const pos=useRef<Pos>({x:s.x,y:s.y}),stick=useRef([0,0]),dash=useRef(false),keys=useRef(new Set<string>())
- const supports3d=s.region==='forest'||s.region==='water'||s.region==='school'||s.region==='mine'
+ const supports3d=s.region==='forest'||s.region==='water'||s.region==='school'||s.region==='mine'||s.region==='city'
  const enabled=!!props.forestView&&supports3d
  const [ready,setReady]=useState(false)
  const onReady=React.useCallback(()=>setReady(true),[])
@@ -369,7 +370,7 @@ export default function Meadow(props:Props){
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage battleView={props.battleView} x={s.x} y={s.y} {...motion} actors={forestActors(s)} trees={treesFor(s.region)} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
+     <ForestStage battleView={props.battleView} x={s.x} y={s.y} {...motion} actors={forestActors(s)} trees={treesFor(s.region)} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
