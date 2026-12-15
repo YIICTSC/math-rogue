@@ -73,7 +73,7 @@ try{
    await page.keyboard.press('Escape');
    const resident=page.locator('[data-island-talk=mameta]');
    await resident.waitFor();assert.equal(await resident.getAttribute('data-resident-building-request'),'true');
-   await act(resident);await act(page.locator('.island-resident-details:not([open]) > summary'));
+   await act(resident);await act(page.locator('[data-resident-command=request]'));
    await page.locator('[data-construction-lesson=offered][data-construction-requester=mameta]').waitFor();
    await page.screenshot({path:join(out,'resident-request-'+q.lang+'.png')});
    await act(page.locator('[data-construction-lesson-accept]'));

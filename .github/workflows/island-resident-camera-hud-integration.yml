@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 541ccc897870eb720ce69c67b6e6ee6d0a46faa4
+          ref: f5a0f169171acb36fc797ec7e3ebcdb542bb3b9c
           persist-credentials: false
           sparse-checkout: |
             src
@@ -30,7 +30,7 @@ jobs:
             public/fonts
             public/sprites/mini-game-launcher
             public/sprites/mini-game-titles
-      - run: test "$(git rev-parse HEAD)" = 541ccc897870eb720ce69c67b6e6ee6d0a46faa4 && test "$(git rev-parse HEAD^{tree})" = 1016ed0851bc4eefd75d6e44ac5f03548793c279
+      - run: test "$(git rev-parse HEAD)" = f5a0f169171acb36fc797ec7e3ebcdb542bb3b9c && test "$(git rev-parse HEAD^{tree})" = ce0677e58f1897d649680d727e8c83583d2c4899
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
@@ -90,8 +90,8 @@ jobs:
             const page=await browser.newPage({viewport:{width,height},hasTouch:touch,locale:'ja-JP'}),errors=[];
             page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(35000);
             const requests={glb:0,png:0};
-            await page.route('**/models/protagonists/'+id+'.*',async route=>{
-             const ext=route.request().url().split('.').at(-1);
+            await page.route(url=>['/models/protagonists/','/models/protagonists/wardrobe/'].some(folder=>['glb','png'].some(ext=>url.pathname.endsWith(folder+id+'.'+ext))),async route=>{
+             const ext=new URL(route.request().url()).pathname.split('.').at(-1);
              if(ext!=='glb'&&ext!=='png')return route.continue();
              requests[ext]++;
              if(ext==='glb'&&blocked)return route.fulfill({status:404,body:'unavailable in test'});
@@ -267,8 +267,9 @@ jobs:
              }
              const replay=b(q.replay,dialog);await replay.waitFor();await replay.focus();await page.keyboard.press('Space');
              assert(await contained(),'keyboard replay keeps focus in dialog');
-             assert.equal(await dialog.locator('.island-resident-details').getAttribute('open'),null);
-             await dialog.locator('.island-resident-details:not([open]) > summary').focus();await page.keyboard.press('Enter');
+             for(const topic of ['talk','request','gift']) assert(await dialog.locator('[data-resident-command='+topic+']').isVisible(),'choice visible from greeting');
+             await dialog.locator('[data-resident-command=gift]').focus();await page.keyboard.press('Enter');
+             await dialog.locator('[data-resident-topic=gift]').waitFor();
              const gift=dialog.locator('[data-resident-gift=wood]');
              assert(await b(q.gift,dialog).count(),'gift has localized name');
              assert(await gift.evaluate(btn=>btn.matches('button')&&btn.getAttribute('aria-label').length>4));
@@ -352,6 +353,8 @@ jobs:
              await b(q.close,dialog).waitFor();
              const dialogue=dialog.locator('blockquote');assert((await dialogue.textContent()).trim().length>6,'caption available without audio');
              await field.locator("[data-island-conversation-zoom]").waitFor();await page.screenshot({path:join(output,"conversation-3d-mobile.png")});
+             await dialog.locator("[data-resident-command=request]").click();await dialog.locator("[data-resident-topic=request]").waitFor();await page.screenshot({path:join(output,"resident-request-mobile.png")});
+             await dialog.locator("[data-resident-command=talk]").click();await dialog.locator("[data-resident-topic=talk]").waitFor();
              const pos=await field.getAttribute('data-island-pose');
              const contained=()=>dialog.evaluate(el=>el.contains(document.activeElement));
              const record=(okay,when)=>{if(!okay)failed.push(q.lang+': '+when);};
@@ -362,8 +365,9 @@ jobs:
              }
              const replay=b(q.replay,dialog);await replay.waitFor();await replay.focus();await page.keyboard.press('Space');
              assert(await contained(),'keyboard replay keeps focus in dialog');
-             assert.equal(await dialog.locator('.island-resident-details').getAttribute('open'),null);
-             await dialog.locator('.island-resident-details:not([open]) > summary').focus();await page.keyboard.press('Enter');
+             for(const topic of ['talk','request','gift']) assert(await dialog.locator('[data-resident-command='+topic+']').isVisible(),'choice visible from greeting');
+             await dialog.locator('[data-resident-command=gift]').focus();await page.keyboard.press('Enter');
+             await dialog.locator('[data-resident-topic=gift]').waitFor();
              const gift=dialog.locator('[data-resident-gift=wood]');
              assert(await b(q.gift,dialog).count(),'gift has localized name');
              assert(await gift.evaluate(btn=>btn.matches('button')&&btn.getAttribute('aria-label').length>4));
