@@ -106,6 +106,7 @@ class ViewBoundary extends React.Component<{fail:()=>void;children:React.ReactNo
 const riverSites={gate:[places.gate[0],places.gate[1]],school:[places.waterCaptain[0],places.waterCaptain[1]],slow:[places.ripple[0],places.ripple[1]],rapid:[places.reed[0],places.reed[1]],exit:[places.groveExit[0],places.groveExit[1]]} as const
 const campusSites={school:[places.captain[0],places.captain[1]],lab:[places.lab[0],places.lab[1]],shop:[places.shop[0],places.shop[1]],silk:[places.silk[0],places.silk[1]],herbs:[places.herbs[0],places.herbs[1]],leaf:[places.leaf[0],places.leaf[1]]} as const
 const mineSites={cave:[places.cave[0],places.cave[1]],school:[places.mineCaptain[0],places.mineCaptain[1]],geode:[places.geode[0],places.geode[1]],mole:[places.mole[0],places.mole[1]],exit:[places.waterExit[0],places.waterExit[1]]} as const
+const fieldResearchDoorways={circuit:circuitPoint,thermal:thermalPoint}
 const citySites={circuit:[places.circuit[0],places.circuit[1]],school:[places.cityCaptain[0],places.cityCaptain[1]],spark:[places.spark[0],places.spark[1]],coil:[places.coil[0],places.coil[1]],exit:[places.mineExit[0],places.mineExit[1]]} as const
 const volcanoSites={thermal:[places.thermal[0],places.thermal[1]],school:[places.volcanoCaptain[0],places.volcanoCaptain[1]],spring:[places.spring[0],places.spring[1]],cinder:[places.cinder[0],places.cinder[1]],exit:[places.cityExit[0],places.cityExit[1]]} as const
 const snowSites={cave:[places.ice[0],places.ice[1]],school:[places.snowCaptain[0],places.snowCaptain[1]],fluff:[places.fluff[0],places.fluff[1]],floe:[places.floe[0],places.floe[1]],exit:[places.volcanoExit[0],places.volcanoExit[1]]} as const
@@ -324,8 +325,8 @@ export default function Meadow(props:Props){
 
  const doorwayStep=useRef<Parameters<typeof schoolDoorwayOnStep>[0]>(undefined)
  React.useLayoutEffect(()=>{
-  const here={x:s.x,y:s.y,active:openExplore&&s.region==='school'&&!annex}
-  const entrance=schoolDoorwayOnStep(doorwayStep.current,here)
+  const here={x:s.x,y:s.y,region:s.region,active:openExplore&&!annex}
+  const entrance=schoolDoorwayOnStep(doorwayStep.current,here,fieldResearchDoorways)
   doorwayStep.current=here
   if(entrance)latest.current.visit(entrance,false)
  },[s.x,s.y,s.region,openExplore,annex])

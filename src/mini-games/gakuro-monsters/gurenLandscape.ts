@@ -1,4 +1,5 @@
 import type * as Three from 'three'
+import {thermalDoorOffsetY} from './schoolDoorways'
 import type {FieldGrid,FieldSite} from './mikagamiLandscape'
 
 type Engine=typeof Three
@@ -56,7 +57,8 @@ export function installGurenLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,roc
  const [tx,ty]=sites.thermal
  piece(tx,ty+.49,.286,1.39,.58,.88,0xd2b3a0)
  piece(tx,ty+.48,.641,1.52,.15,.97,0x674754)
- piece(tx,ty+.093,.245,.36,.49,.08,0x65505b)
+ piece(tx,ty+thermalDoorOffsetY,.245,.36,.49,.08,0x65505b)
+ piece(tx,ty+thermalDoorOffsetY-.14,.028,.58,.075,.29,0xd3a77a)
  piece(tx,ty+.099,.535,.3,.074,.085,sites.open?0x86b98b:0xc87a54)
  for(const a of [-1,1])piece(tx+a*.42,ty+.10,.37,.33,.241,.08,0x6a8893)
  piece(tx+.53,ty+.624,.738,.14,.46,.15,0x775153)
