@@ -106,7 +106,6 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const [wildId,watch]=useState<bio.Wild>('silk')
  const fieldBattle=useRef(false)
  const fieldOrigin=useRef<{id:bio.Wild;site:number}|null>(null)
- const [searchRegion,setSearchRegion]=useState<Save['region']|null>(null)
  const [foundSites,setFoundSites]=useState<Partial<Record<bio.Wild,string>>>({})
  const [fieldClock,tickFieldClock]=useState(0)
  const switchInputUntil=useRef(0)
@@ -169,7 +168,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  }
  function start(id:Id){
   const fresh=bio.start(id)
-  fieldOrigin.current=null;setSearchRegion(null);setFoundSites({})
+  fieldOrigin.current=null;setFoundSites({})
   if(current.current){
    // Only the confirmed new-adventure path replaces an existing album.
    try{bio.write(fresh)}catch{error(t('開始できません。空き容量を確認してください。前の記録は残っています。','Free up storage before starting over. Your old save remains.'));return}
@@ -205,9 +204,20 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(!live)return
   const spot=fieldSpawn(live,k,Date.now())
   if(!spot)return
-  setSearchRegion(live.region)
   const key=fieldSiteKey(live,k,spot.site)
   setFoundSites(previous=>previous[k]===key?previous:{...previous,[k]:key})
+ }
+ function walkField(p:{x:number;y:number}){
+  const live=current.current
+  if(!live)return
+  const at={...live,...p},now=Date.now()
+  const sensed=fieldWilds(live.region).flatMap(id=>{
+   const spot=fieldIsVisible(at,id,now)?fieldSpawn(at,id,now):undefined
+   return spot?[[id,fieldSiteKey(at,id,spot.site)] as const]:[]
+  })
+  if(sensed.length)setFoundSites(previous=>sensed.every(([id,key])=>previous[id]===key)?
+   previous:{...previous,...Object.fromEntries(sensed)})
+  say('');update(d=>Object.assign(d,p))
  }
  function visit(k:Place|undefined,net:boolean,observe=false){
   const s=current.current!
@@ -286,8 +296,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const fieldNow=Date.now(),wildSites:Partial<Record<bio.Wild,{x:number;y:number;revealed:boolean}|null>>={}
  for(const id of fieldWilds(s.region)){
   const spot=fieldSpawn(s,id,fieldNow)
-  wildSites[id]=spot?{x:spot.x,y:spot.y,revealed:foundSites[id]===fieldSiteKey(s,id,spot.site)||
-   (searchRegion===s.region&&fieldIsVisible(s,id,fieldNow))}:null
+  wildSites[id]=spot?{x:spot.x,y:spot.y,revealed:foundSites[id]===fieldSiteKey(s,id,spot.site)}:null
  }
  const targetResting=storyPlace&&wild(storyPlace)&&wildSites[storyPlace]===null
  const enterCup=()=>{if(bio.eligible(s))to(s.cup===8?'ending':'cup')}
@@ -462,7 +471,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('フィールドを平面表示','Show 2D field'):t('フィールドを立体表示','Show 3D field')} title={t('フィールドの表示を切り替える（V）','Change field view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
  {studyButton}<button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
  </>}
- <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial}:undefined} key={s.region} s={s} storyTarget={storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={p=>{say('');setSearchRegion(s.region);update(d=>Object.assign(d,p))}} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
+ <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial}:undefined} key={s.region} s={s} storyTarget={storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  {!seamless&&<div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
    skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
    bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+t('目印をタップで移動','Tap to walk'))}</div>}</div>
