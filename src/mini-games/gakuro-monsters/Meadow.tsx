@@ -1,3 +1,5 @@
+import {fieldDashReactionMs,fieldReaction} from './fieldBehavior'
+import {fieldBehaviorCopy} from './fieldBehaviorCopy'
 import React, {useEffect, useRef, useState} from 'react'
 import MonsterHero from './MonsterHero'
 import {nearestHabitatClue,habitatClue} from './habitats'
@@ -303,6 +305,7 @@ export default function Meadow(props:Props){
   return around.find(p=>free(p.x,p.y,s.region)&&!regionPoints(s).some(k=>distance(p,k,props.wildSites)===0))??around.find(p=>free(p.x,p.y,s.region))??{x:s.x,y:s.y}
  })
  const [motion,setMotion]=useState({dx:0,dy:1,moving:false,stepMs:136}),[knob,setKnob]=useState([0,0])
+ const [dashReaction,setDashReaction]=useState(false)
  const path=useRef<{steps:Pos[];goal?:Place}>({steps:[]})
  function interact(net=false,observe=false){
   if(latest.current.suspended)return
@@ -329,7 +332,9 @@ export default function Meadow(props:Props){
   if(steps.length)path.current={steps,goal}
  }
  useEffect(()=>{
-  const reset=()=>{keys.current.clear();dash.current=false;stick.current=[0,0];setKnob([0,0]);path.current={steps:[]}}
+  let reactionTimer:ReturnType<typeof setTimeout>|undefined
+  const stopReaction=()=>{if(reactionTimer!==undefined)clearTimeout(reactionTimer);reactionTimer=undefined;setDashReaction(false)}
+  const reset=()=>{stopReaction();keys.current.clear();dash.current=false;stick.current=[0,0];setKnob([0,0]);path.current={steps:[]}}
   function down(e:KeyboardEvent){
    if(latest.current.suspended)return
    if(e.metaKey||e.ctrlKey||e.altKey)return
@@ -357,7 +362,7 @@ export default function Meadow(props:Props){
   function up(e:KeyboardEvent){keys.current.delete(e.code)}
   let last=0
   function step(immediate=false){
-   if(latest.current.suspended){if(keys.current.size||stick.current.some(Boolean)||dash.current||path.current.steps.length)reset();return}
+   if(latest.current.suspended){if(keys.current.size||stick.current.some(Boolean)||dash.current||path.current.steps.length)reset();else if(reactionTimer!==undefined)stopReaction();return}
    const held=(...codes:string[])=>Number(codes.some(c=>keys.current.has(c)))
    const dx=stick.current[0]||held('ArrowRight','KeyD')-held('ArrowLeft','KeyA')
    const dy=stick.current[1]||held('ArrowDown','KeyS')-held('ArrowUp','KeyW')
@@ -369,6 +374,11 @@ export default function Meadow(props:Props){
    if(!next||!free(next.x,next.y,s.region)||go&&dx&&dy&&(!free(next.x,p.y,s.region)||!free(p.x,next.y,s.region))){
     setMotion(m=>m.moving?{...m,moving:false}:m);return
    }
+   if(stepMs===73){
+    if(reactionTimer!==undefined)clearTimeout(reactionTimer)
+    setDashReaction(true)
+    reactionTimer=setTimeout(stopReaction,fieldDashReactionMs)
+   }
    last=performance.now();setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:true,stepMs});pos.current=next
    if(latest.current.s.walk!==undefined)follow(p)
    latest.current.move(next)
@@ -377,7 +387,7 @@ export default function Meadow(props:Props){
   }
   const id=setInterval(()=>step(),24)
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',reset)
-  return ()=>{clearInterval(id);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',reset)}
+  return ()=>{clearInterval(id);if(reactionTimer!==undefined)clearTimeout(reactionTimer);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',reset)}
  },[])
  function joystick(e:React.PointerEvent<HTMLDivElement>){
   if(!e.currentTarget.hasPointerCapture(e.pointerId))return
@@ -385,6 +395,12 @@ export default function Meadow(props:Props){
   const length=Math.max(18,Math.hypot(dx,dy))
   stick.current=[Math.round(dx/length),Math.round(dy/length)];setKnob([dx/length*24,dy/length*24])
  }
+ const dashStep=dashReaction&&!props.suspended&&!props.battleView
+ const nearestReaction=!props.battleView&&!props.suspended?regionPoints(s)
+  .filter(wild).filter(k=>siteFor(k,props.wildSites)?.revealed===true&&
+   fieldReaction(k,distance(s,k,props.wildSites)<=2.5,dashStep))
+  .sort((a,b)=>distance(s,a,props.wildSites)-distance(s,b,props.wildSites))[0]:undefined
+ const reactionCaption=nearestReaction?fieldBehaviorCopy(nearestReaction,dashStep,english):undefined
  return <div className="gm-field">
  <div className="gm-map" data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
   <Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>
@@ -392,7 +408,7 @@ export default function Meadow(props:Props){
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage battleView={props.battleView} x={s.x} y={s.y} {...motion} actors={forestActors(s,props.wildSites)} trees={treesFor(s.region)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
+     <ForestStage battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} actors={forestActors(s,props.wildSites)} trees={treesFor(s.region)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
@@ -409,7 +425,10 @@ export default function Meadow(props:Props){
      <MonstersStage3D monsterId={k} name={name(k)} lowPower mode="dex"/>
      <span>{(s.diel?.logs.includes(k)?'✓ ':'✧ ')+t(ja,en)}</span>
    </button>
-   return <button className={'gm-poi '+(wild(k)?'gm-wild':'')} key={k} data-landmark={k} data-story-target={props.storyTarget===k?true:undefined} data-lift={lift} data-creature={wild(k)?k:undefined} data-alert={wild(k)&&s.alert.includes(k)||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)}>
+   const reactionNear=distance(s,k,props.wildSites)<=2.5&&!props.battleView&&!props.suspended
+   const reaction=wild(k)?fieldReaction(k,reactionNear,dashStep):undefined
+   const clueText=reaction&&wild(k)?fieldBehaviorCopy(k,reaction.kind==='dash',english):undefined
+   return <button type="button" className={'gm-poi '+(wild(k)?'gm-wild':'')} data-field-reaction={reaction?.kind} key={k} data-landmark={k} data-story-target={props.storyTarget===k?true:undefined} data-lift={lift} data-creature={wild(k)?k:undefined} data-alert={wild(k)&&s.alert.includes(k)||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={clueText?t(ja,en)+' · '+clueText:t(ja,en)}>
    {wild(k)?<MonstersStage3D monsterId={k} name={name(k)} lowPower mode="dex"/>:
     k==='member'||k==='waterMember'||k==='mineMember'||k==='cityMember'||k==='volcanoMember'||k==='snowMember'||k==='starsMember'||k==='dragonMember'||k==='rival'||k==='herbs'?<i>{k==='herbs'?'🌿':k!=='rival'?'🧑🏻‍🔬':'🧑🏻‍🎓'}</i>:null}
    <span>{t(ja,en)}{wild(k)?s.alert.includes(k)?' !':s.observed.includes(k)?' ✓':'':''}</span></button>
@@ -434,6 +453,11 @@ export default function Meadow(props:Props){
    <div role="status"><strong>{clue.label}</strong><p>{clue.notice}</p><p>{clue.hint}</p></div>
   </aside>}
   <div className="gm-hero" style={at(s.x,s.y)}><MonsterHero {...motion}/></div>
+ </div>
+ <div style={{margin:'0 .3rem',minHeight:'1.05rem',lineHeight:'1.05rem',fontSize:'.72rem'}}>
+  {nearestReaction&&reactionCaption&&<p data-field-behavior={dashStep?'dash':'quiet'} style={{margin:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
+   <strong>{t(places[nearestReaction][2],places[nearestReaction][3])}</strong>{' · '+reactionCaption}
+  </p>}
  </div>
  <div className="gm-ctrl">
  <div className="gm-stick" role="group" aria-label={t('移動','Move')} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);joystick(e)}} onPointerMove={joystick} onLostPointerCapture={()=>{stick.current=[0,0];setKnob([0,0])}}><i style={{transform:'translate('+knob[0]+'px,'+knob[1]+'px)'}}/></div>
