@@ -104,6 +104,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const [peer,showRival]=useState<bio.Rival>('mio')
  const [wildId,watch]=useState<bio.Wild>('silk')
  const fieldBattle=useRef(false)
+ const switchInputUntil=useRef(0)
  const [battle,setBattle]=useState<Battle|null>(null)
  // A rendering preference for this visit, not a second game or a saved map.
  const [natureView,showForest]=useState(false)
@@ -619,6 +620,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   </div></>)
  }
  const act=(fn:(d:Save,b:Battle)=>void)=>{
+  if(performance.now()<switchInputUntil.current)return
   const next=structuredClone(b),copy=structuredClone(current.current!)
   fn(copy,next)
   if(next.outcome)finish(next)
@@ -658,10 +660,18 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(j===b.active)return null
   const f=switchPreview(s,b,j)
   if(!f)return null
-  const hint=f.enabled?
-   (f.first?t('次に使える手札：','Playable next: ')+f.first.name+' ⚡'+f.first.cost:t('今すぐ使える手札なし','No playable cards this turn'))+' · '+t('残り','Left')+' ⚡'+f.remaining:
+  const prediction=f.forecast?.cancelled?t('相手は行動できない','Foe cannot act'):
+   f.forecast?.attack?t('交代先 HP−','Incoming ally HP−')+f.forecast.loss:
+   t('相手は防御・補助','Foe defends or uses support')
+  const hint=f.enabled?t('交代するとターン終了','Ends your turn')+' · '+prediction:
    f.reason==='down'?t('戦闘不能','Fainted'):f.reason==='used'?t('今のターンは交代済み','Already switched this turn'):f.reason==='energy'?t('エネルギー不足','Not enough energy'):''
-  return <button key={j} data-switch-preview={j} disabled={!f.enabled} onClick={()=>act((_,r)=>bio.swap(r,j))}>
+  return <button key={j} data-switch-preview={j} disabled={!f.enabled} onClick={()=>act((d,r)=>{
+   const strike=monsterStrike(d,{...r,active:j},'enemy')
+   if(!bio.swapAndEndTurn(d,r,j))return
+   // The resolver executes synchronously; reject accidental double taps as it animates.
+   switchInputUntil.current=performance.now()+320
+   if(r.actualDeltas?.damaging)creatureAudio.strike(strike)
+  })}>
    {t('交代','Swap')} · {f.variant?'✧ ':''}{f.name} ⚡{f.cost}
    {hint&&<small style={{display:'block'}}>{hint}</small>}
   </button>
