@@ -19,6 +19,9 @@ import Guide from './FieldGuide'
 import {guideRows} from './guide'
 import EvolutionGoal from './EvolutionGoal'
 import {switchPreview} from './switchPreview'
+import NextRegion,{nextRegion} from './NextRegion'
+import CounterCoach from './CounterCoach'
+import {iwamineEvidence} from './iwamineEvidence'
 import StrategyDesk from './StrategyDesk'
 import {Profile,Reserve} from './ReserveCenter'
 import {editProfile,initialReserve,movePartner,type ProfileChange} from './reserve'
@@ -299,17 +302,23 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='ending')return box(<Awards s={s} t={t} leave={()=>field(t('全国王者 · 冒険は続く！','Champion · the journey continues!'))}/>)
  const forest=s.region==='forest',water=s.region==='water',mine=s.region==='mine',city=s.region==='city',volcano=s.region==='volcano',snow=s.region==='snow',stars=s.region==='stars',dragon=s.region==='dragon'
  const guide=<SurveyCard s={s} t={t} lab={page==='lab'} submit={()=>update(d=>{bio.reportDew(d,'dew')})}/>
+ function goNext(dest:bio.Region){
+  if(nextRegion(current.current!)!==dest)return
+  if(trySave(d=>{bio.travel(d,dest);return d.region===dest}))field()
+  else error(t('移動を保存できません。現在地に残りました。','Travel was not saved. You stayed here.'))
+ }
+ const forward=<NextRegion s={s} t={t} onTravel={goNext}/>
  const travel=<div className="gm-actions">
  {dragon&&<button className="gm-cta" onClick={()=>{update(d=>bio.travel(d,'stars'));field()}}>{t('星詠みへ戻る','Back to Hoshiyomi')}</button>}
  {stars&&<button className="gm-cta" disabled={!bio.dragonOpen(s)} onClick={()=>{update(d=>bio.travel(d,'dragon'));field(t('竜星総合学園 · 天空の遺跡へ','Ryusei · Sky ruins'))}}>{t('竜星総合学園へ','To Ryusei')}</button>}
  {stars&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'snow'));field()}}>{t('白銀学園へ戻る','Back to Shirogane')}</button>}
  {snow&&<button className="gm-cta" disabled={!bio.starsOpen(s)} onClick={()=>{update(d=>bio.travel(d,'stars'));field(t('星詠み魔法学園 · 月あかりの森へ','Hoshiyomi · Moonlit woods'))}}>{t('星詠み魔法学園へ','To Hoshiyomi')}</button>}
  {snow&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'volcano'));field()}}>{t('紅蓮学園へ戻る','Back to Guren')}</button>}
- {volcano&&<button className="gm-cta" disabled={!bio.snowOpen(s)} onClick={()=>{update(d=>bio.travel(d,'snow'));field(t('白銀学園 · 雪と氷の谷へ','Shirogane · Snow valley'))}}>{t('白銀学園へ','To Shirogane')}</button>}
+ {volcano&&!bio.snowOpen(s)&&<button className="gm-cta" disabled>{t('白銀学園へ','To Shirogane')}</button>}
  {volcano&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'city'));field()}}>{t('雷明科学学園へ戻る','Back to Raimei')}</button>}
- {city&&<button className="gm-cta" disabled={!bio.volcanoOpen(s)} onClick={()=>{update(d=>bio.travel(d,'volcano'));field(t('紅蓮学園 · 湯けむりと火山のふもとへ','Guren · volcano springs'))}}>{t('紅蓮学園へ','To Guren')}</button>}
+ {city&&!bio.volcanoOpen(s)&&<button className="gm-cta" disabled>{t('紅蓮学園へ','To Guren')}</button>}
  {city&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'mine'));field()}}>{t('岩峰工科学園へ戻る','Back to Iwamine')}</button>}
- {mine&&<button className="gm-cta" disabled={!bio.cityOpen(s)} onClick={()=>{update(d=>bio.travel(d,'city'));field(t('雷明科学学園 · 光の道をたどろう','Raimei · follow the lights'))}}>{t('雷明科学学園へ','To Raimei')}</button>}
+ {mine&&!bio.cityOpen(s)&&<button className="gm-cta" disabled>{t('雷明科学学園へ','To Raimei')}</button>}
  {mine&&<button className="gm-cta"  onClick={()=>{update(d=>bio.travel(d,'water'));field()}}>{t('水鏡学園へ戻る','Back to Mikagami')}</button>}
  {water&&<button className="gm-cta" disabled={!bio.mineOpen(s)} onClick={()=>{update(d=>bio.travel(d,'mine'));field(t('岩峰工科学園 · しま模様とつめあとを探そう','Iwamine · look for stripes and tracks'))}}>{t('岩峰工科学園へ','To Iwamine')}</button>}
  {forest&&<button className="gm-cta"  disabled={!bio.waterOpen(s)} onClick={()=>{
@@ -332,18 +341,21 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   }}>{t('雪の上の荷運び · 任意調査','Snow delivery · Optional')}{s.snowLoad===2?' ✓':''}</button>}
   <IceCave s={s} t={t} submit={route=>update(d=>{bio.finishSlide(d,route)})}/></>)
  if(page==='thermal')return box(<>{heading(t('紅蓮学園 · 観測所','Guren · Observatory'))}
+  {forward}
   {s.thermal&&<MigrationWatch t={t}/>}
   {bio.atConeDesk(s)&&<ConeStudy s={s} t={t} low={low} english={english} save={trySave} fight={()=>launch('conelet')}/>}
   <Thermal s={s} t={t} submit={route=>update(d=>{bio.finishHike(d,route)})}/></>)
  if(page==='sensors'&&bio.atSensors(s)&&bio.sensorKnown(s))return box(<>{heading(t('雷明 · ふたつの感覚器','Raimei · Two senses'),()=>to('circuit'))}
   <SensorStudy s={s} t={t} low={low} english={english} save={trySave} fight={id=>launch(id)}/></>)
  if(page==='circuit')return box(<>{heading(t('雷明科学学園 · 回路室','Raimei · Circuits'))}
+  {forward}
   {bio.atSensors(s)&&<button data-sensors="" className="gm-cta" onClick={()=>{
    if(bio.sensorKnown(s)||trySave(bio.visitSensors))to('sensors')
    else error(t('発見を保存できません。空き容量を確認してください。','Discovery not saved. Check available storage.'))
   }}>{t('ふたつの感覚器 · 任意調査','Two senses · Optional')}{s.senses===15?' ✓':''}</button>}
   <Circuit s={s} t={t} submit={turns=>update(d=>{bio.connectCircuit(d,turns)})}/></>)
  if(page==='cave')return box(<>{heading(t('岩峰工科学園 · 洞窟','Iwamine · Cave'))}
+  {forward}
   {bio.atBatDesk(s)&&<BatStudy s={s} t={t} low={low} english={english} save={trySave} fight={()=>launch('earbat')}/>}
   <Mine s={s} t={t} submit={path=>update(d=>{bio.crossCave(d,path)})}/></>)
  if(page==='river'&&bio.atRiver(s))return box(<>{heading(t('水門 · 川底','Riverbed'),()=>to('gate'))}
@@ -372,12 +384,13 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='redPen')return box(<>{heading(t('先輩の赤ペン','Senior review'),()=>to('journal'))}<RedPencil s={s} t={t} save={trySave} motion={()=>to('motion')}/></>)
  if(page==='silkTrail')return box(<SilkTrail s={s} t={t} save={trySave} leave={()=>field()}/>)
  if(page==='route')return box(<>{heading(dragon?t('竜星総合学園 · 地図','Ryusei'):stars?t('星詠み魔法学園 · 地図','Hoshiyomi'):snow?t('白銀学園 · 地図','Shirogane'):volcano?t('紅蓮学園 · 地図','Guren'):city?t('雷明科学学園 · 地図','Raimei'):mine?t('岩峰工科学園 · 地図','Iwamine'):water?t('水鏡学園 · 地図','Mikagami'):forest?t('翠緑の森 · 地図','Jade Forest'):t('学園地区 · 地図','School district'))}<p>{goal}</p>
+ {forward}
  <div className="gm-grid">{regionPoints(s).map(k=><div className="gm-tile" key={k}>{places[k][english?3:2]} · {places[k][0]+1}, {places[k][1]+1}</div>)}</div>
  {travel}
  {allow3d&&<p>{t('森では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','In the forest use V or the 3D / 2D button to switch views.')}</p>}
  {forest&&<p>{s.observed.includes('glint')?'✓':'○'} {bio.name('glint')} · {s.observed.includes('spore')?'✓':'○'} {bio.name('spore')}</p>}
  {!forest&&!water&&!mine&&!city&&!volcano&&!snow&&!stars&&!dragon&&<p>{s.dew?'✓':'○'} {t('露糸網','Dew net')} · {s.wins.includes('captain')?'✓':'○'} {t('若葉の研究認定証','Wakaba certificate')}</p>}
- <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査・対戦、F で観察、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','Tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect or battle. F: observe. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)
+ <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('フィールドでは目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査・対戦、F で観察、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','In the field, tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect or battle. F: observe. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)
  if(page==='journal'||page==='lab')return box(<>{heading(page==='lab'?t('生物室 · 保護センター','Biology lab'):t('研究ノート','Journal'))}
  <p>{goal} · {funds} · {t('正解','Correct')} {s.study} · {t('回復薬','Potions')} {s.potions}</p>
  {cupButton}
@@ -464,6 +477,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='school'){
   if(school==='waterCaptain')return frame(<MeetNagi s={s} low={low} t={t} field={()=>field()} start={()=>launch('chime','waterCaptain')} edit={()=>{index(s.squad[0]);back('school');to('deck')}}/>)
   const locked=!bio.canDuel(s,school)
+  const evidence=iwamineEvidence(s,school,t)
+  const knownRock=evidence?.fallback
   const opponents:Record<School,Id>={
    rival:'aqua',member:'silk',captain:'wing',waterMember:'reed',waterCaptain:'chime',
    mineMember:'mole',mineCaptain:'basalt',cityMember:'spark',cityCaptain:'dynamo',
@@ -492,6 +507,14 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    school==='waterMember'?t('水路がつながったね！ アシブエの速さに、きみはついてこられるかな？','The gates are flowing! Can you keep up with Reed?'):
    school==='captain'?t('翅の模様は何のため？ アヤバネと一緒に、毒と糸の連携を見せよう。勝てば若葉の研究認定証だ！','Face my Wing to earn a certificate!'):school==='member'?t('イトマユを見つけたね。次は糸の使い方を観察して！','You found Silk. Watch its threads!'):t('先輩、勝負！ 水の盾で守りながら反撃しますよ。','A friendly match! Watch my counterattacks.')}</p>
   {(mine||city||volcano||snow||stars||dragon)&&<div className="gm-actions"><Affinities t={t} attacker={lead.id} defender={target}/><button onClick={()=>{index(s.squad[0]);back('school');to('deck')}}>{t('先頭のデッキ編集','Edit lead deck')}</button></div>}
+  {evidence&&<section className="gm-sheet-note" data-iwamine-evidence="">
+   <strong>{t('岩峰の観察メモ','Notes from Iwamine')}</strong>
+   <p>{t('岩の技は雷に有利。無属性の技は等倍だよ。','Rock moves are strong against Thunder. Neutral moves do normal damage.')}</p>
+   {evidence.picks.length>0&&<ul>{evidence.picks.map(p=><li key={p.index}>
+    {p.name}（{p.partyIndex<0?t('保護センター','Reserve'):t('手持ち','Team')}） · {p.card} · {t('与える','Deals')} ×{p.attack} / {t('雷から受ける','Takes from Thunder')} ×{p.incoming}
+   </li>)}</ul>}
+   {knownRock&&<button onClick={()=>{select(knownRock.id);back('school');to('dex')}}>{knownRock.label}</button>}
+  </section>}
   <button className="gm-cta" disabled={locked} onClick={()=>launch(target,school)}>{t('交流戦を始める','Start duel')}</button></>)
  }
  const b=battle!,active=bio.partyFor(s,b,b.active),a=bio.ally(b)
@@ -516,6 +539,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <h2>{caught?bio.name(b.id)+t('が仲間になった！',' joined!'):win?b.school==='dragonCaptain'?t('竜星の研究認定証を獲得！','Ryusei certificate!'):b.school==='starsCaptain'?t('星詠みの研究認定証を獲得！','Hoshiyomi certificate!'):b.school==='snowCaptain'?t('白銀の研究認定証を獲得！','Shirogane certificate!'):b.school==='volcanoCaptain'?t('紅蓮の研究認定証を獲得！','Guren certificate!'):b.school==='cityCaptain'?t('雷明の研究認定証を獲得！','Raimei certificate!'):b.school==='mineCaptain'?t('岩峰の研究認定証を獲得！','Iwamine certificate!'):b.school==='captain'?t('若葉の研究認定証を獲得！','Wakaba certificate!'):t('勝利！','Victory!'):t('ひと休みしよう','Take a break')}</h2>
   {b.school==='dragonCaptain'&&win&&bio.eligible(s)&&<p className="gm-pass">{t('認定証 8/8 · 全国生物研究選手権への出場資格を獲得！','8/8 certificates · Eligible for the national championship!')}</p>}
   {b.school==='dragonCaptain'&&win&&cupButton}
+  {win&&(b.school==='mineCaptain'||b.school==='cityCaptain'||b.school==='volcanoCaptain')&&forward}
   {recruit&&<div data-new-partner="">
    <strong>{s.squad.includes(newest)?t('手持ち','Team'):t('保護センター','Reserve')} · {bio.name(recruit.id)} Lv.{bio.level(recruit)} · XP {recruit.xp} · ♥ {recruit.bond}</strong>
    <EvolutionGoal s={s} index={newest} t={t} compact/>
@@ -549,6 +573,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {b.cup&&<CupIntro t={t} b={b}/>}
  {b.actualDeltas?.awakened===1&&<Resonance key={b.serial} t={t} enemy={b.action==='hit'}/>}</div>
  <div className="gm-status"><b>{'T'+b.turn+' ⚡'+b.energy+'/3'}</b><span>{a.freeze?t('凍結 · 初撃⚡＋１','Frost · first hit ⚡+1'):b.mikagami?forecast.cancelled?'':nagiTip(b,t):b.cellar?(intent.quake?(a.guard>=4?t('✓ 揺れを軽減','✓ Quake reduced'):t('防御４で軽減','Guard 4 now')):t('古龍の試練','Dragon trial')):b.shore?(b.shore.round===0?t('勝利で保護','Win to rescue'):b.shore.played?t('✓ 専用技を記録','✓ Skill recorded'):t('使おう：','Play ')+bio.catalog(s.roster[b.shore.lead])[4].name):b.tower?t('研究塔 ','Tower ')+b.tower.floor+t('F · HP持ち越し','F · HP carries'):b.cup?commentary(b,t):rivalComment(b,t)}</span><span>{t('予告','Intent')} · {forecast.cancelled?t('行動前に決着','Status KO'):intent.breath?t('炎ブレス HP−','Fire HP−')+forecast.loss:intent.name}{!b.tower&&b.foe.summon&&intent.damage?t('＋５','+5'):''} {intent.breath||forecast.cancelled?'':b.mikagami?(forecast.attack?'HP−'+forecast.loss+' ':'')+(forecast.block?'◆'+forecast.block+' ':'')+(forecast.heal?'♥'+forecast.heal:''):b.cellar||b.tower?(forecast.attack?'HP−'+forecast.loss+' ':'')+stat({...intent,damage:0,heal:forecast.heal,block:forecast.block,burn:forecast.burn,recoil:forecast.recoil}):bio.riverForm(b.id)||bio.sensorForm(b.id)||bio.haulerForm(b.id)?(forecast.attack?'HP−'+forecast.loss+' ':'')+stat({...intent,damage:0,heal:forecast.heal,block:forecast.block,weak:forecast.weak,description:resource(intent,forecast)}):b.id==='oak'?(forecast.loss?'HP−'+forecast.loss+' ':'')+'◆'+forecast.block+(forecast.seed?t(' 種＋',' Seed +')+forecast.seed:''):stat(intent)}</span></div>
+ <CounterCoach s={s} b={b} t={t}/>
  <div className="gm-hand">{a.hand.map((n,i)=>{
   const m=a.cards[n],hit=bio.preview(s,b,i)
   const forecast=hit.attack?(hit.combo?'✦':hit.dodged?'◇':effectText(hit.ratio,t))+' HP−'+hit.loss+(hit.counter?' ↩'+hit.counter:''):''
