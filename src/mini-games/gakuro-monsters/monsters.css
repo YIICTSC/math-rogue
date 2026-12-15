@@ -961,3 +961,16 @@
 .gm-game .gm-guide-tools [data-height-study-open]{grid-column:1/-1;background:#d5f4dc;color:#124238;border-color:#f2fff0}
 .gm-game .gm-page:has(.gm-height-host){padding:6px}
 .gm-height-host{min-width:0}
+
+/* Keep the portrait controls unchanged. In landscape the stick and actions get
+   separate thumb lanes, never sharing the map's tap area. */
+.gm-ctrl-actions{display:contents}
+@media (orientation:landscape){
+ .gm-field-screen{padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right))}
+ .gm-field{display:grid;grid-template-columns:minmax(72px,.17fr) minmax(0,1fr) minmax(102px,.235fr);grid-template-areas:"stick map actions";gap:clamp(3px,.8vw,9px);align-items:center}
+ .gm-field .gm-map{grid-area:map;width:100%;max-width:150cqh;height:auto;aspect-ratio:1.5;justify-self:center}
+ .gm-field .gm-ctrl{display:contents}
+ .gm-field .gm-stick{grid-area:stick;justify-self:center}
+ .gm-field .gm-ctrl-actions{grid-area:actions;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0}
+ .gm-game .gm-field .gm-ctrl-actions button{padding:3px;min-width:0;min-height:44px;width:100%;font-size:clamp(11px,1.8vw,15px);overflow-wrap:anywhere}
+}

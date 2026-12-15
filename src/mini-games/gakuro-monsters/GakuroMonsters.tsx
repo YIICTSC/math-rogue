@@ -25,6 +25,8 @@ import {iwamineEvidence} from './iwamineEvidence'
 import ChampionNext,{towerLabel} from './ChampionNext'
 import SkyTrace from './SkyTrace'
 import GlideStudy from './GlideStudy'
+import ResearchExpedition from './ResearchExpedition'
+import {planResearchExpedition} from './researchExpedition'
 import StrategyDesk from './StrategyDesk'
 import {Profile,Reserve} from './ReserveCenter'
 import {editProfile,initialReserve,movePartner,type ProfileChange} from './reserve'
@@ -312,6 +314,15 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   else error(t('移動を保存できません。現在地に残りました。','Travel was not saved. You stayed here.'))
  }
  const forward=<NextRegion s={s} t={t} onTravel={goNext}/>
+ function goExpedition(destination:bio.Region){
+  if(!current.current||!planResearchExpedition(current.current,destination))return
+  if(trySave(d=>{
+   const trip=planResearchExpedition(d,destination)
+   if(!trip)return false
+   Object.assign(d,trip.arrival);return true
+  }))field(t('調査先に到着しました','Arrived at the research site'))
+  else error(t('遠征を保存できません。出発地点に残りました。','Trip was not saved. You stayed at your starting point.'))
+ }
  const travel=<div className="gm-actions">
  {dragon&&<button className="gm-cta" onClick={()=>{update(d=>bio.travel(d,'stars'));field()}}>{t('星詠みへ戻る','Back to Hoshiyomi')}</button>}
  {stars&&<button className="gm-cta" disabled={!bio.dragonOpen(s)} onClick={()=>{update(d=>bio.travel(d,'dragon'));field(t('竜星総合学園 · 天空の遺跡へ','Ryusei · Sky ruins'))}}>{t('竜星総合学園へ','To Ryusei')}</button>}
@@ -391,6 +402,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  if(page==='silkTrail')return box(<SilkTrail s={s} t={t} save={trySave} leave={()=>field()}/>)
  if(page==='route')return box(<>{heading(dragon?t('竜星総合学園 · 地図','Ryusei'):stars?t('星詠み魔法学園 · 地図','Hoshiyomi'):snow?t('白銀学園 · 地図','Shirogane'):volcano?t('紅蓮学園 · 地図','Guren'):city?t('雷明科学学園 · 地図','Raimei'):mine?t('岩峰工科学園 · 地図','Iwamine'):water?t('水鏡学園 · 地図','Mikagami'):forest?t('翠緑の森 · 地図','Jade Forest'):t('学園地区 · 地図','School district'))}<p>{goal}</p>
  {forward}
+ {bio.towerOpen(s)&&<ResearchExpedition s={s} t={t} onTravel={goExpedition}/>}
  <div className="gm-grid">{regionPoints(s).map(k=><div className="gm-tile" key={k}>{places[k][english?3:2]} · {places[k][0]+1}, {places[k][1]+1}</div>)}</div>
  {travel}
  {allow3d&&<p>{t('森では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','In the forest use V or the 3D / 2D button to switch views.')}</p>}

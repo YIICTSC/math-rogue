@@ -377,9 +377,11 @@ export default function Meadow(props:Props){
  </div>
  <div className="gm-ctrl">
  <div className="gm-stick" role="group" aria-label={t('移動','Move')} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);joystick(e)}} onPointerMove={joystick} onLostPointerCapture={()=>{stick.current=[0,0];setKnob([0,0])}}><i style={{transform:'translate('+knob[0]+'px,'+knob[1]+'px)'}}/></div>
+ <div className="gm-ctrl-actions">
  <button onPointerDown={e=>{dash.current=true;e.currentTarget.setPointerCapture(e.pointerId)}} onLostPointerCapture={()=>dash.current=false}>{t('ダッシュ','Dash')}</button>
  <button onClick={()=>interact(false,true)}>{t('観察','Watch')}</button>
  <button onClick={()=>interact(true)}>{t('捕獲網','Net')}</button>
  <button className="gm-cta" onClick={()=>interact()}>{t('調べる','Inspect')}</button>
+ </div>
  </div></div>
 }
