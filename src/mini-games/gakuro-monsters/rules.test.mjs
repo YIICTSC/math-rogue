@@ -1511,9 +1511,22 @@ test('Guide: card lists preserve real slots, reserves, branch rules and evolutio
  assert.deepEqual(guide.family('bulwark').forms,['crab','pincer','bulwark'])
 })
 
-test('The optional forest mirrors the map, including the visiting moth, without a second save',()=>{
+test('The optional 3D fields mirror the map and wildlife visitors without a second save',()=>{
  const s=game.start('aqua')
- assert.deepEqual(meadow.forestActors(s),[])
+ for(const [region,basic] of [['school',['silk','aqua','ember','leaf']],['water',['ripple','reed']]]){
+  Object.assign(s,{region})
+  for(const sky of game.dielSkies)for(const time of game.dielTimes){
+   game.rest(s,time,sky)
+   const before=JSON.stringify(s),visitor=game.dielVisitor(s),actors=meadow.forestActors(s)
+   assert.deepEqual(actors.map(a=>a.id),visitor?[...basic,visitor]:basic)
+   for(const a of actors){
+    assert.deepEqual([a.x,a.y],meadow.places[a.id].slice(0,2))
+    assert.equal(a.near,Math.hypot(s.x-a.x,s.y-a.y)<=2.5)
+   }
+   assert.equal(JSON.stringify(s),before)
+  }
+ }
+ assert.deepEqual(meadow.forestActors({...s,region:'mine'}),[])
  Object.assign(s,{region:'forest',dew:true,wins:['captain']})
  for(const sky of game.dielSkies)for(const time of game.dielTimes){
   game.rest(s,time,sky)
