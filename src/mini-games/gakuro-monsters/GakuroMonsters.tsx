@@ -36,6 +36,7 @@ import Relic,{Resonance} from './Relic'
 import RuneCircle from './RuneCircle'
 import IceCave from './IceCave'
 import Thermal from './Thermal'
+import MigrationWatch from './MigrationWatch'
 import Circuit from './Circuit'
 import Mine from './Mine'
 import Meadow,{places,regionPoints,wild,type Place} from './Meadow'
@@ -323,6 +324,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   }}>{t('雪の上の荷運び · 任意調査','Snow delivery · Optional')}{s.snowLoad===2?' ✓':''}</button>}
   <IceCave s={s} t={t} submit={route=>update(d=>{bio.finishSlide(d,route)})}/></>)
  if(page==='thermal')return box(<>{heading(t('紅蓮学園 · 観測所','Guren · Observatory'))}
+  {s.thermal&&<MigrationWatch t={t}/>}
   <Thermal s={s} t={t} submit={route=>update(d=>{bio.finishHike(d,route)})}/></>)
  if(page==='sensors'&&bio.atSensors(s)&&bio.sensorKnown(s))return box(<>{heading(t('雷明 · ふたつの感覚器','Raimei · Two senses'),()=>to('circuit'))}
   <SensorStudy s={s} t={t} low={low} english={english} save={trySave} fight={id=>launch(id)}/></>)

@@ -303,6 +303,7 @@ export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail
   const eyes=pivot(head,0,.002,0)
   const wings=sides.map(s=>drake?pivot(torso,s*.316,.919,-.089):relic?pivot(torso,s*.453,.333,.189):sprite?pivot(torso,s*.201,.736,-.085):owl?pivot(torso,s*.374,.813,-.008):hare?pivot(torso,s*.411,.617,.137):otter?pivot(torso,s*.367,.663,.131):seal?pivot(torso,s*.398,.473,.044):newt?pivot(torso,s*.466,.226,.233):glider?pivot(torso,s*.25,.733,0):snail?pivot(torso,s*.46,mature?.885:.804,-.365):stone?pivot(torso,s*(mature?.74:.556),mature?1.21:.532,.027):burrow?pivot(torso,s*(mature?.536:.399),mature?.84:.564,.106):jelly?pivot(torso,s*.35,.919,.146):bird?pivot(torso,s*.279,mature?1.083:.717,-.089):fungus?pivot(torso,s*.706,.498,.361):pivot(torso,s*(fire?.29:water?.38:.18),flying?1.05:water?.87:1.02,water?.14:-.13))
   const legs:T.Group[]=[]
+  const moonOrbit=id==='eclipse'?pivot(head,0,.785,-.07):null
   const body=new Sculpt(),face=new Sculpt(),gaze=new Sculpt(), plume=new Sculpt()
   const leafy='#2f9f53', pine='#195752', mint='#c2ef70', red='#d73146', peach='#ff8b30'
   const lake='#1764af', foam='#89ffff', sea='#2bcad4', plum='#482466'
@@ -484,6 +485,10 @@ export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail
       }
       wing.blade(lilac,[s*.057,-.019,.035],[s*(mature?.429:.209),-.253,-.022],
         [s*(mature?.517:.266),mature?-.487:-.372,-.096],.033,.032)
+      // Waxing crescents ride the outer coverts, clear of the facial discs.
+      const cx=mature?.438:.278, cy=mature?-.255:-.202, r=mature?.135:.093
+      wing.blade(gold,[s*(cx-.057),cy+r,.006],[s*(cx+2*r),cy,.029],
+        [s*(cx-.057),cy-r,.007],r*.34,.02,'#fff6ad')
       wing.finish(wings[s===1?1:0],material)
       foot(s*.185,.201,.079,top,amber)
       for(let j=0;j<2;j++)body.blade(purple,[s*.072,.401,-.121],[s*.156,.37,-.481],[s*(.31-j*.199),.225,-.624],.153,.082,top)
@@ -495,7 +500,17 @@ export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail
       const halo=new Sculpt()
       halo.blade(gold,[-.396,.909,-.042],[0,.221,-.081],[.396,.909,-.042],.099,.042,'#fff9ba')
       halo.strata([[0,.701,-.081,0,0],[0,.85,-.052,.075,.073],[0,1,-.061,0,0]],['#90ecff','#ffffff'],5)
-      halo.finish(head,new T.MeshBasicMaterial({vertexColors:true}))
+      const moonlight=new T.MeshBasicMaterial({vertexColors:true})
+      halo.finish(head,moonlight)
+      if(moonOrbit){
+        const stars=new Sculpt()
+        for(let i=0;i<4;i++){
+          const a=i*Math.PI/2,x=.57*Math.cos(a),z=.57*Math.sin(a),h=i%2?.053:.092
+          stars.strata([[x,-h,z,0,0],[x,0,z,.04,.04],[x,h,z,0,0]],['#8ee2ff','#fff8ce'],5)
+          stars.blade('#fff8ce',[x-.066,0,z],[x,0,z],[x+.066,0,z],.017,.019)
+        }
+        stars.finish(moonOrbit,moonlight)
+      }
     }
   }else if(hare||otter){
     const snow='#fbfdff',ice='#74daff',denim='#405983',cave='#183968',deep='#2e79bb'
@@ -1182,7 +1197,11 @@ export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail
     }else if(sprite||owl){
       rig.rotation.x*=.579
       if(sprite)rig.rotation.z=.086*breathe-.1*cover
-      else head.rotation.y*=1.785
+      else {
+        head.rotation.y*=1.785
+        // Stage feeds t=0 for reduced motion. Never accumulate frame deltas.
+        if(moonOrbit)moonOrbit.rotation.y=.42+t*.52
+      }
     }else if(hare||otter){
       rig.rotation.x*=.47
       if(hare)rig.position.y+=.137*Math.abs(Math.sin(t*8))*pace+.038*Math.max(0,breathe)
