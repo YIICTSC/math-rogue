@@ -41,8 +41,8 @@ test('physical entrances use the original story gates and require the exact acce
 })
 
 test('all portals are reciprocal, within existing bounds, and have adjacent non-bouncing arrival tiles',()=>{
- assert.deepEqual(openFieldRoutes('snow'),[])
- for(const region of ['school','forest','water','mine','city','volcano'])for(const link of openFieldRoutes(region)){
+ assert.deepEqual(openFieldRoutes('stars'),[])
+ for(const region of ['school','forest','water','mine','city','volcano','snow'])for(const link of openFieldRoutes(region)){
   const reciprocal=openFieldRoutes(link.to).find(r=>r.to===region)
   assert.ok(reciprocal)
   for(const {x,y} of [link.exit,link.arrival])assert.ok(x>=0&&x<15&&y>=0&&y<10)
@@ -132,7 +132,7 @@ test('Raimei is hidden through the member battle and opens only after the Iwamin
  assert.ok(bio.valid(s))
 })
 
-test('Guren opens after Raimei captain, not after repairing the circuit or defeating only the member',()=>{
+function cityAfterCircuit(){
  const s=mineAfterCave()
  s.wins.push('mineMember','mineCaptain')
  bio.travel(s,'city')
@@ -142,6 +142,11 @@ test('Guren opens after Raimei captain, not after repairing the circuit or defea
  assert.equal(bio.traceCircuit(turns).status,'lit')
  assert.ok(bio.connectCircuit(s,turns))
  assert.ok(bio.valid(s))
+ return s
+}
+
+test('Guren opens after Raimei captain, not after repairing the circuit or defeating only the member',()=>{
+ const s=cityAfterCircuit()
  s.x=14;s.y=5
  assert.equal(openFieldRouteAt(s,14,5),undefined)
  s.wins.push('cityMember')
@@ -156,6 +161,32 @@ test('Guren opens after Raimei captain, not after repairing the circuit or defea
  s.x=1;s.y=5
  assert.ok(followOpenFieldRoute(s,'volcano-to-city'))
  assert.deepEqual([s.region,s.x,s.y],['city',13,5])
+ assert.equal(openFieldRouteAt(s,s.x,s.y),undefined)
+ assert.ok(bio.valid(s))
+})
+
+test('Shirogane stays hidden through the thermal study and member battle, then opens both directions',()=>{
+ const s=cityAfterCircuit()
+ s.wins.push('cityMember','cityCaptain')
+ bio.travel(s,'volcano')
+ for(const id of ['spring','cinder'])bio.observe(s,id,true)
+ s.x=bio.thermalPoint[0];s.y=bio.thermalPoint[1]
+ assert.ok(bio.finishHike(s,['shade','pond','spring','rim','sun','camp']))
+ assert.ok(bio.valid(s))
+ s.x=14;s.y=5
+ assert.equal(openFieldRouteAt(s,14,5),undefined)
+ s.wins.push('volcanoMember')
+ assert.deepEqual(openFieldRoutes('volcano').filter(r=>fieldRouteOpen(s,r)).map(r=>r.id),['volcano-to-city'])
+ assert.equal(followOpenFieldRoute(s,'volcano-to-snow'),false)
+ s.wins.push('volcanoCaptain')
+ assert.equal(openFieldRouteAt(s,14,5)?.id,'volcano-to-snow')
+ assert.ok(followOpenFieldRoute(s,'volcano-to-snow'))
+ assert.deepEqual([s.region,s.x,s.y],['snow',2,5])
+ assert.equal(openFieldRouteAt(s,s.x,s.y),undefined)
+ assert.ok(bio.valid(s))
+ s.x=1;s.y=5
+ assert.ok(followOpenFieldRoute(s,'snow-to-volcano'))
+ assert.deepEqual([s.region,s.x,s.y],['volcano',13,5])
  assert.equal(openFieldRouteAt(s,s.x,s.y),undefined)
  assert.ok(bio.valid(s))
 })
