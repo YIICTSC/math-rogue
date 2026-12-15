@@ -3,7 +3,8 @@ import type * as Three from 'three'
 import type {loadForestSenior} from './forestSenior'
 
 type Actor={id:'glint'|'spore'|'lantern';x:number;y:number;near:boolean}
-type Props={x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+export type ForestBattleView={foeId:string;allyId:string;action?:import('./monsterModels').Motion;actionKey?:number|string}
+type Props={battleView?:ForestBattleView;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -106,7 +107,8 @@ function landscape(T:Engine,scene:Three.Scene,trees:number[][]){
 }
 
 function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senior,
-                sculpt:typeof import('./monsterModels').sculptMonster,initial:Props){
+                models:typeof import('./monsterModels'),initial:Props){
+  const {sculptMonster:sculpt,isSpecies}=models
   const clearView=landscape(T,scene,initial.trees)
   const camera=new T.OrthographicCamera(-7.5,7.5,5.75,-5,.2,40)
   camera.position.set(0,20*sin60,10);camera.lookAt(0,0,0)
@@ -127,19 +129,72 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     root.add(m.parent);scene.add(root,shadow,ring)
     return {a,m,root,ring,size}
   })
+  // Combat is a presentation change inside this scene, not a second stage.
+  const elevation=new T.Vector3(0,20*sin60,10), target=new T.Vector3(), focus=new T.Vector3(), combatElevation=new T.Vector3(0,9,18)
+  const team=new T.Group()
+  scene.add(team)
+  type Member={m:ReturnType<typeof sculpt>;root:Three.Group}
+  let combatants:Member[]=[],signature='',generation=0
+  function clearTeam(){
+    generation++
+    const releases:(()=>void)[]=[]
+    team.traverse(o=>{if(o.userData.releaseChalk)releases.push(o.userData.releaseChalk)})
+    releases.forEach(dispose=>dispose())
+    const geometries=new Set<Three.BufferGeometry>(),materials=new Set<Three.Material>()
+    team.traverse(o=>{if(o instanceof T.Mesh){geometries.add(o.geometry);[o.material].flat().forEach(m=>materials.add(m))}})
+    geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose())
+    team.clear()
+    combatants=[]
+  }
+  function prepare(b:ForestBattleView|undefined,wake:()=>void){
+    const key=b?b.foeId+'/'+b.allyId:''
+    if(signature===key)return
+    signature=key
+    clearTeam()
+    if(!b)return
+    const ticket=generation
+    combatants=[b.allyId,b.foeId].flatMap((id,i)=>{
+      if(!isSpecies(id))return []
+      const root=new T.Group()
+      team.add(root)
+      const m=sculpt(id,()=>()=>{
+        if(ticket===generation)wake()
+      },()=>{if(ticket===generation){root.visible=false;wake()}})
+      const bounds=Math.max(m.size.x,m.size.y,m.size.z)
+      root.scale.setScalar((i?1.2:1.03)/bounds)
+      root.userData.isFoe=!!i
+      root.add(m.parent)
+      return [{m,root}]
+    })
+  }
   function resize(){
     const dpr=Math.min(1.75,devicePixelRatio||1,1344/Math.max(1,canvas.clientWidth))
     return [Math.round(canvas.clientWidth*dpr),Math.round(canvas.clientHeight*dpr)] as const
   }
-  function pose(p:Props,x:number,y:number,phase:number,moving:boolean,arc:number){
+  function pose(p:Props,x:number,y:number,phase:number,moving:boolean,arc:number,cameraBlend:number,clock:number,battleAge:number,wake:()=>void){
     senior.pose(phase,moving?(p.stepMs===73?'run':'walk'):'idle')
     senior.root.position.set(xOf(x),hill(y),zOf(y))
     senior.root.rotation.y=Math.atan2(p.dx,p.dy)
     contact.position.copy(senior.root.position);contact.position.y+=.018
     clearView(x,y)
+    prepare(p.battleView,wake)
+    focus.set(xOf(Math.max(2,Math.min(12,x))),hill(y),zOf(Math.max(1,Math.min(8,y))))
+    target.copy(focus).multiplyScalar(cameraBlend)
+    camera.position.copy(elevation).lerp(combatElevation,cameraBlend).add(target)
+    camera.lookAt(target)
+    camera.zoom=1+cameraBlend*.95
+    camera.updateProjectionMatrix()
+    const battleProgress=Math.min(1,battleAge/.69)
+    for(const {m,root} of combatants){
+      const side=root.userData.isFoe?1:-1
+      root.position.set(focus.x+side*.96,focus.y+.04,focus.z+side*-.35)
+      root.rotation.y=-side*.78
+      m.pose(clock,side<0?p.battleView?.action??'idle':'idle',battleProgress)
+    }
     for(const {a,m,root,ring,size} of life){
       const near=p.actors.find(k=>k.id===a.id)?.near
-      ring.visible=!!near
+      root.visible=!p.battleView||a.id!==p.battleView.foeId
+      ring.visible=!p.battleView&&!!near
       const same=Math.abs(a.x-x)<.7&&Math.abs(a.y-y)<.67
       const toward=a.x>x?-1:1
       root.position.set(xOf(a.x)+(same?-.42*toward:0),hill(a.y)+.04,zOf(a.y))
@@ -150,7 +205,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       if('displayField' in m)m.displayField(near?.65:1,a.id==='lantern'?.97:.68)
     }
   }
-  return {camera,resize,pose}
+  return {camera,resize,pose,clearTeam}
 }
 
 // Read only accepted Meadow steps; no private navigation, save or game clock.
@@ -174,7 +229,7 @@ export default function ForestStage(props:Props){
    function fail(){if(!stopped){stop();show(false);live.current.onFailure()}}
    canvas.addEventListener('webglcontextlost',fail)
    async function start(surface:HTMLCanvasElement){
-     const [T,{sculptMonster},{loadForestSenior}]=await Promise.all([import('three'),import('./monsterModels'),import('./forestSenior')])
+     const [T,models,{loadForestSenior}]=await Promise.all([import('three'),import('./monsterModels'),import('./forestSenior')])
      if(stopped)return
      const context=surface.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
      if(!context)return fail()
@@ -200,7 +255,8 @@ export default function ForestStage(props:Props){
      hero=await loadForestSenior()
      if(stopped){hero.dispose();return}
      let current=live.current,prev=current,start=-1,step=0,visible=true,first=true
-     const stage=forest(T,surface,scene,hero,sculptMonster,current)
+     const stage=forest(T,surface,scene,hero,models,current)
+     let blend=current.battleView?1:0,viewFrom=blend,viewStart=-1,battleStart=-1
      const reduced=matchMedia('(prefers-reduced-motion: reduce)')
      function draw(now:number){
        frame=0
@@ -211,18 +267,25 @@ export default function ForestStage(props:Props){
          if(surface.width!==w||surface.height!==h)renderer.setSize(w,h,false)
          const t=start<0||reduced.matches?1:Math.max(0,Math.min(1,(now-start)/(current.stepMs||136)))
          const x=prev.x+(current.x-prev.x)*t,y=prev.y+(current.y-prev.y)*t
-         stage.pose(current,x,y,(1+step+(t-1)*.5)%1,t<1,Math.sin(Math.PI*t))
+         const transition=reduced.matches||viewStart<0?1:Math.min(1,Math.max(0,(now-viewStart)/420))
+         const eased=transition*transition*(3-2*transition)
+         blend=viewFrom+((current.battleView?1:0)-viewFrom)*eased
+         const age=reduced.matches||battleStart<0?1:Math.max(0,(now-battleStart)/1000)
+         stage.pose(current,x,y,(1+step+(t-1)*.5)%1,t<1,Math.sin(Math.PI*t),blend,reduced.matches?0:age,age,wake)
          renderer.render(scene,stage.camera)
          if(first&&!context!.isContextLost()){
            first=false;clearTimeout(timer);show(true);live.current.onReady()
          }
-         if(t<1)wake()
+         if(t<1||transition<1||(!!current.battleView&&age<.69))wake()
        }catch{fail()}
      }
      function wake(){if(!frame&&!stopped)frame=requestAnimationFrame(draw)}
      update.current=p=>{
        const moved=p.x!==current.x||p.y!==current.y
-       const changed=moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||
+       const battleChanged=p.battleView?.actionKey!==current.battleView?.actionKey||p.battleView?.action!==current.battleView?.action||p.battleView?.allyId!==current.battleView?.allyId||p.battleView?.foeId!==current.battleView?.foeId
+       if(!!p.battleView!==!!current.battleView){viewFrom=blend;viewStart=performance.now()}
+       if(battleChanged)battleStart=performance.now()
+       const changed=battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||
          p.actors.some((a,i)=>a.near!==current.actors[i]?.near)
        if(moved){
          prev=current;step=(step+.5)%1
@@ -233,14 +296,14 @@ export default function ForestStage(props:Props){
      }
      const size=new ResizeObserver(wake)
      const viewport=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)wake()}):null
-     detach=()=>{size.disconnect();viewport?.disconnect();document.removeEventListener('visibilitychange',wake);reduced.removeEventListener('change',wake)}
+     detach=()=>{stage.clearTeam();size.disconnect();viewport?.disconnect();document.removeEventListener('visibilitychange',wake);reduced.removeEventListener('change',wake)}
      size.observe(surface);viewport?.observe(surface);document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake)
      wake()
    }
    start(canvas).catch(fail)
    return stop
  },[props.time,props.sky,key])
- return <div aria-hidden="true" data-stage={ready?'3d':'loading'} style={{position:'absolute',inset:'-7.5% 0 0',opacity:ready?1:0,pointerEvents:'none'}}>
+ return <div aria-hidden="true" data-forest-presentation={props.battleView?'battle':'explore'} data-stage={ready?'3d':'loading'} style={{position:'absolute',inset:'-7.5% 0 0',opacity:ready?1:0,pointerEvents:'none'}}>
    <canvas ref={node} style={{display:'block',width:'100%',height:'100%'}}/>
    {props.sky==='fog'&&<div style={{position:'absolute',inset:0,background:'linear-gradient(168deg,#b1f4ff4d,transparent 22%,#b5f9ff27 40%,transparent 54%,#cafcff37 79%,transparent)'}}/>}
    {props.sky==='rain'&&<svg viewBox="0 0 300 215" style={{position:'absolute',inset:0,width:'100%',height:'100%',background:'#17447828'}}>
