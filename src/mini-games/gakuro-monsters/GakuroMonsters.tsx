@@ -59,6 +59,7 @@ import MigrationWatch from './MigrationWatch'
 import Circuit from './Circuit'
 import Mine from './Mine'
 import Meadow,{places,regionPoints,wild,type Place} from './Meadow'
+import {fieldWilds,fieldSpawn,fieldIsVisible,markFieldCapture,nextFieldRespawn} from './fieldSpawns'
 import MonsterHero3D from './MonsterHero3D'
 import Stage from './MonstersStage3D'
 import * as bio from './biology'
@@ -104,11 +105,22 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const [peer,showRival]=useState<bio.Rival>('mio')
  const [wildId,watch]=useState<bio.Wild>('silk')
  const fieldBattle=useRef(false)
+ const fieldOrigin=useRef<{id:bio.Wild;site:number}|null>(null)
+ const [searchRegion,setSearchRegion]=useState<Save['region']|null>(null)
+ const [foundSites,setFoundSites]=useState<Partial<Record<bio.Wild,string>>>({})
+ const [fieldClock,tickFieldClock]=useState(0)
  const switchInputUntil=useRef(0)
  const [battle,setBattle]=useState<Battle|null>(null)
  // A rendering preference for this visit, not a second game or a saved map.
  const [natureView,showForest]=useState(false)
  const [low,setLow]=useState(options),[study,setStudy]=useState(false)
+ React.useEffect(()=>{
+  if(page!=='field'||study||!save)return
+  const now=Date.now(),next=nextFieldRespawn(save,now)
+  if(next===undefined)return
+  const timer=window.setTimeout(()=>tickFieldClock(v=>v+1),Math.max(1,next-now+8))
+  return ()=>window.clearTimeout(timer)
+ },[page,study,save,fieldClock])
  const [toast,say]=useState(''),[issue,error]=useState(initial.error?t('記録を読めません。上書きはしません。','Save unreadable. Overwriting disabled.'):'')
  const [origin,back]=useState<Page>('title')
  const feedback=useMonstersAudio({page,region:save?.region,time:save?.diel?.time,study,battle})
@@ -151,11 +163,13 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(!trySave(d=>movePartner(d,idx,destination)))error(t('編成を保存できません。変更前の編成を残しました。','Unable to save. The previous team was kept.'))
  }
  function field(message=''){
+  fieldOrigin.current=null
   if(!fieldSupports3D(current.current?.region)||low||page==='title')showForest(false)
   say(message);to('field')
  }
  function start(id:Id){
   const fresh=bio.start(id)
+  fieldOrigin.current=null;setSearchRegion(null);setFoundSites({})
   if(current.current){
    // Only the confirmed new-adventure path replaces an existing album.
    try{bio.write(fresh)}catch{error(t('開始できません。空き容量を確認してください。前の記録は残っています。','Free up storage before starting over. Your old save remains.'));return}
@@ -163,11 +177,16 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    try{localStorage.removeItem(albumKey)}catch{error(t('前のアルバムは端末に残っています。','The prior album remains on this device.'))}
   }else persist(fresh)
   changeFilters(initialReserve);restoreMember.current=null
-  field(t('最初の調査だよ。イトマユの目印へ進もう。','Your first survey: head for the Silk marker.'))}
+  field(t('最初の調査だよ。痕跡に近づいて、イトマユを見つけよう。','Your first survey: approach the trail and look for Silk.'))}
  function finish(b:Battle,aimed=false){
   const live=current.current!,copy=structuredClone(live)
   bio.settle(copy,b)
   if(aimed&&copy.roster.length!==live.roster.length+1)return false
+  const site=fieldOrigin.current
+  if(b.outcome==='caught'&&copy.roster.length===live.roster.length+1&&site?.id===b.id){
+   markFieldCapture(copy,site.id,Date.now(),site.site)
+   fieldOrigin.current=null
+  }
   const saved=persist(copy)
   capture.current=captureReceipt(live,copy,b,saved)
   setBattle(b)
@@ -177,6 +196,18 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  function launch(id:Id,school?:School){
   fieldBattle.current=page==='field'&&natureView&&!low&&fieldSupports3D(current.current?.region)
   update(s=>bio.record(s,id));setBattle(bio.encounter(current.current!,id,school));creatureAudio.cry(id);to('battle')
+ }
+ function fieldSiteKey(s:Save,k:bio.Wild,site:number){
+  return site+':'+(s.fieldCaptures?.[k]?.at??'first')
+ }
+ function discoverWild(k:bio.Wild){
+  const live=current.current
+  if(!live)return
+  const spot=fieldSpawn(live,k,Date.now())
+  if(!spot)return
+  setSearchRegion(live.region)
+  const key=fieldSiteKey(live,k,spot.site)
+  setFoundSites(previous=>previous[k]===key?previous:{...previous,[k]:key})
  }
  function visit(k:Place|undefined,net:boolean,observe=false){
   const s=current.current!
@@ -202,6 +233,14 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   if(k==='gate'){to('gate');return}
   if(k==='trail'){update(d=>bio.travel(d,'school'));field();return}
   if(wild(k)){
+   const spot=fieldSpawn(s,k,Date.now())
+   if(!spot||Math.hypot(s.x-spot.x,s.y-spot.y)>1.55){
+    say(t('あたりを歩いて、新しい痕跡を探そう。','Walk nearby and look for fresh signs.'))
+    if(page==='observe')field()
+    return
+   }
+   discoverWild(k)
+   fieldOrigin.current={id:k,site:spot.site}
    if(observe){update(d=>bio.record(d,k));watch(k);creatureAudio.cry(k);to('observe');return}
    if(!net){launch(k);return}
    fieldBattle.current=page==='field'&&natureView&&!low&&fieldSupports3D(s.region)
@@ -244,11 +283,19 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const goal=story?.label??quest(s,t)
  const storyPlace:Place|undefined=story?.place??(story?.step==='report'?'lab':story?.step==='member'?'member':story?.step==='captain'?'captain':story?.target)
  const storyTravel=story?.step==='forest'||story?.step==='water'||story?.step==='travel'
+ const fieldNow=Date.now(),wildSites:Partial<Record<bio.Wild,{x:number;y:number;revealed:boolean}|null>>={}
+ for(const id of fieldWilds(s.region)){
+  const spot=fieldSpawn(s,id,fieldNow)
+  wildSites[id]=spot?{x:spot.x,y:spot.y,revealed:foundSites[id]===fieldSiteKey(s,id,spot.site)||
+   (searchRegion===s.region&&fieldIsVisible(s,id,fieldNow))}:null
+ }
+ const targetResting=storyPlace&&wild(storyPlace)&&wildSites[storyPlace]===null
  const enterCup=()=>{if(bio.eligible(s))to(s.cup===8?'ending':'cup')}
  const cupButton=bio.eligible(s)&&<button className="gm-cta" onClick={enterCup}>{s.cup===8?t('優勝の記録','Champion record'):t('全国生物研究選手権','National championship')}</button>
  function round(next:Battle|undefined){
   if(!next)return
   fieldBattle.current=false
+  fieldOrigin.current=null
   update(d=>bio.record(d,next.id));setBattle(next);creatureAudio.cry(next.id);to('battle')
  }
  const visitor=bio.dielVisitor(s)
@@ -411,11 +458,11 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const seamless=!!(fieldBattle.current&&allow3d&&natureView&&battle&&(page==='battle'||page==='result'))
  if(page==='field'||seamless)fieldScene=<div data-gm-live-field="" className="gm-field-screen" data-scene-battle={seamless||undefined} hidden={study} inert={seamless||study}>
  {!seamless&&<>
- <div className="gm-strip gm-story-strip"><strong data-story-field=""><small>{t('次にやること','Next objective')}</small>{goal}</strong>
+ <div className="gm-strip gm-story-strip"><strong data-story-field=""><small>{t('次にやること','Next objective')}</small>{targetResting?t('足あとが途切れた。少ししてから周りを探そう。','The trail ends here. Check nearby again in a moment.'):goal}</strong>
  {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('フィールドを平面表示','Show 2D field'):t('フィールドを立体表示','Show 3D field')} title={t('フィールドの表示を切り替える（V）','Change field view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
  {studyButton}<button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
  </>}
- <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial}:undefined} key={s.region} s={s} storyTarget={storyPlace} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={p=>{say('');update(d=>Object.assign(d,p))}} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
+ <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial}:undefined} key={s.region} s={s} storyTarget={storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={p=>{say('');setSearchRegion(s.region);update(d=>Object.assign(d,p))}} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  {!seamless&&<div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
    skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
    bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+t('目印をタップで移動','Tap to walk'))}</div>}</div>
@@ -426,7 +473,12 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  {forward}
  {storyTravel&&travel}
  {bio.towerOpen(s)&&<ResearchExpedition s={s} t={t} onTravel={goExpedition}/>}
- <div className="gm-grid">{regionPoints(s).map(k=><div className="gm-tile" key={k} data-story-tile={storyPlace===k?true:undefined}>{places[k][english?3:2]} · {places[k][0]+1}, {places[k][1]+1}</div>)}</div>
+ <div className="gm-grid">{regionPoints(s).flatMap(k=>{
+  const spot=wild(k)?wildSites[k]:undefined
+  if(spot===null||spot&&!spot.revealed)return []
+  const [x,y]=spot?[spot.x,spot.y]:places[k]
+  return [<div className="gm-tile" key={k} data-story-tile={storyPlace===k?true:undefined}>{places[k][english?3:2]} · {x+1}, {y+1}</div>]
+ })}</div>
  {!storyTravel&&travel}
  {allow3d&&<p>{t('校庭・森・水鏡・岩峰・雷明・紅蓮・白銀・星詠み・竜星では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','At Wakaba, the forest, Mikagami, Iwamine, Raimei, Guren, Shirogane, Hoshiyomi and Ryusei use V or the 3D / 2D button to switch views.')}</p>}
  {forest&&<p>{s.observed.includes('glint')?'✓':'○'} {bio.name('glint')} · {s.observed.includes('spore')?'✓':'○'} {bio.name('spore')}</p>}
