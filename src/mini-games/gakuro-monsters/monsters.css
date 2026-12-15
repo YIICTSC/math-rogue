@@ -974,3 +974,16 @@
  .gm-field .gm-ctrl-actions{grid-area:actions;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0}
  .gm-game .gm-field .gm-ctrl-actions button{padding:3px;min-width:0;min-height:44px;width:100%;font-size:clamp(11px,1.8vw,15px);overflow-wrap:anywhere}
 }
+
+/* Lesson-like goal strip without adding a modal or blocking the field. */
+.gm-story-strip [data-story-field]{display:flex;flex-direction:column;gap:1px;text-align:left;min-width:0}
+.gm-story-strip [data-story-field]>small,.gm-story-map-note>small{color:#f4de8a;font-size:.75em;line-height:1}
+.gm-story-map-note{display:grid;gap:5px;border-inline-start:3px solid #ecd984;padding:.5rem .7rem;background:#143e3c;border-radius:8px}
+.gm-story-map-note p{margin:0}
+.gm-tile[data-story-tile=true]{outline:2px solid #f4d66d;outline-offset:-2px}
+.gm-game .gm-map .gm-poi[data-story-target=true]{isolation:isolate}
+.gm-game .gm-map .gm-poi[data-story-target=true]::before{content:'◆';position:absolute;z-index:3;line-height:1;top:-.5em;left:50%;transform:translateX(-50%);color:#ffe47c;text-shadow:0 1px 3px #152f2c,0 0 2px #152f2c;font-size:clamp(11px,2.7cqw,19px);pointer-events:none}
+.gm-notebook-tools>summary{cursor:pointer;padding:10px 8px}
+@media(orientation:landscape) and (max-height:430px){
+ .gm-story-strip [data-story-field]{line-height:1.1;font-size:clamp(12px,2.05vw,16px)}
+}

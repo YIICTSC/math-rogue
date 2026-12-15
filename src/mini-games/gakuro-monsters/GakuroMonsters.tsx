@@ -35,12 +35,14 @@ import MotionLab from './MotionLab'
 import Yard from './Yard'
 import Cellar from './Cellar'
 import Studio from './Studio'
-import {albumKey} from './album'
+import {albumKey,readAlbum} from './album'
 import Shore,{ShoreResult} from './Shore'
 import Sanctuary,{markings} from './Sanctuary'
 import StudyPanel from './StudyPanel'
 import {captureReceipt,useMonstersAudio} from './monstersAudio'
 import {monsterStrike,useMonstersCreatureAudio} from './monstersCreatureAudio'
+import {storyGuidance} from './storyGuidance'
+import {LabIntroduction} from './LabIntroduction'
 import LostLights,{GroveOpening,GroveResult} from './LostLights'
 import {RivalBook,RivalIntro,RivalResult,rivalComment} from './Rivals'
 import EchoTrail,{EchoNote} from './EchoTrail'
@@ -157,7 +159,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    try{localStorage.removeItem(albumKey)}catch{error(t('前のアルバムは端末に残っています。','The prior album remains on this device.'))}
   }else persist(fresh)
   changeFilters(initialReserve);restoreMember.current=null
-  field(t('隣のイトマユを観察して網を使おう！','Watch Silk and use the net!'))}
+  field(t('最初の調査だよ。イトマユの目印へ進もう。','Your first survey: head for the Silk marker.'))}
  function finish(b:Battle,aimed=false){
   const live=current.current!,copy=structuredClone(live)
   bio.settle(copy,b)
@@ -230,7 +232,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const s=save!,lead=s.roster[s.squad[0]],partner=s.roster[idx]??lead
  const funds=t('研究資金 ','Coins ')+s.coins
  const schoolGoal=!s.seen.includes('silk')?t('イトマユを発見','Find Silk'):!s.wins.includes('member')?t('若葉部員と対戦','Meet the member'):!s.wins.includes('captain')?t('若葉部長に挑戦','Challenge the captain'):t('若葉の研究認定証 ✓','Wakaba certified ✓')
- const goal=quest(s,t)
+ const story=storyGuidance(s,t)
+ const goal=story?.label??quest(s,t)
+ const storyPlace:Place|undefined=story?.step==='report'?'lab':story?.step==='member'?'member':story?.step==='captain'?'captain':story?.target
+ const storyTravel=story?.step==='forest'||story?.step==='water'
  const enterCup=()=>{if(bio.eligible(s))to(s.cup===8?'ending':'cup')}
  const cupButton=bio.eligible(s)&&<button className="gm-cta" onClick={enterCup}>{s.cup===8?t('優勝の記録','Champion record'):t('全国生物研究選手権','National championship')}</button>
  function round(next:Battle|undefined){
@@ -394,59 +399,82 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const swapForest=()=>{if(allow3d){showForest(v=>!v);say('')}}
  const fallback=()=>{showForest(false);say(t('立体表示を使えないため、同じ場所で平面表示に戻ったよ。','3D unavailable. Continuing in 2D at the same spot.'))}
  if(page==='field')return frame(<div className="gm-field-screen">
- <div className="gm-strip"><strong>{goal}</strong>
+ <div className="gm-strip gm-story-strip"><strong data-story-field=""><small>{t('次にやること','Next objective')}</small>{goal}</strong>
  {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('森を平面表示','Show 2D forest'):t('森を立体表示','Show 3D forest')} title={t('森の表示を切り替える（V）','Change forest view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
- {studyButton}<button onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
- <Meadow key={s.region} s={s} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={p=>{say('');update(d=>Object.assign(d,p))}} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
+ {studyButton}<button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
+ <Meadow key={s.region} s={s} storyTarget={storyPlace} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={p=>{say('');update(d=>Object.assign(d,p))}} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  <div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
    skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
    bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+t('目印をタップで移動','Tap to walk'))}</div></div>)
  if(page==='redPen')return box(<>{heading(t('先輩の赤ペン','Senior review'),()=>to('journal'))}<RedPencil s={s} t={t} save={trySave} motion={()=>to('motion')}/></>)
  if(page==='silkTrail')return box(<SilkTrail s={s} t={t} save={trySave} leave={()=>field()}/>)
- if(page==='route')return box(<>{heading(dragon?t('竜星総合学園 · 地図','Ryusei'):stars?t('星詠み魔法学園 · 地図','Hoshiyomi'):snow?t('白銀学園 · 地図','Shirogane'):volcano?t('紅蓮学園 · 地図','Guren'):city?t('雷明科学学園 · 地図','Raimei'):mine?t('岩峰工科学園 · 地図','Iwamine'):water?t('水鏡学園 · 地図','Mikagami'):forest?t('翠緑の森 · 地図','Jade Forest'):t('学園地区 · 地図','School district'))}<p>{goal}</p>
+ if(page==='route')return box(<>{heading(dragon?t('竜星総合学園 · 地図','Ryusei'):stars?t('星詠み魔法学園 · 地図','Hoshiyomi'):snow?t('白銀学園 · 地図','Shirogane'):volcano?t('紅蓮学園 · 地図','Guren'):city?t('雷明科学学園 · 地図','Raimei'):mine?t('岩峰工科学園 · 地図','Iwamine'):water?t('水鏡学園 · 地図','Mikagami'):forest?t('翠緑の森 · 地図','Jade Forest'):t('学園地区 · 地図','School district'))}<div className="gm-story-map-note" data-story-map=""><small>{t('次にやること','Next objective')}</small><strong>{goal}</strong>{story?.detail&&<p>{story.detail}</p>}</div>
  {forward}
+ {storyTravel&&travel}
  {bio.towerOpen(s)&&<ResearchExpedition s={s} t={t} onTravel={goExpedition}/>}
- <div className="gm-grid">{regionPoints(s).map(k=><div className="gm-tile" key={k}>{places[k][english?3:2]} · {places[k][0]+1}, {places[k][1]+1}</div>)}</div>
- {travel}
+ <div className="gm-grid">{regionPoints(s).map(k=><div className="gm-tile" key={k} data-story-tile={storyPlace===k?true:undefined}>{places[k][english?3:2]} · {places[k][0]+1}, {places[k][1]+1}</div>)}</div>
+ {!storyTravel&&travel}
  {allow3d&&<p>{t('森では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','In the forest use V or the 3D / 2D button to switch views.')}</p>}
  {forest&&<p>{s.observed.includes('glint')?'✓':'○'} {bio.name('glint')} · {s.observed.includes('spore')?'✓':'○'} {bio.name('spore')}</p>}
  {!forest&&!water&&!mine&&!city&&!volcano&&!snow&&!stars&&!dragon&&<p>{s.dew?'✓':'○'} {t('露糸網','Dew net')} · {s.wins.includes('captain')?'✓':'○'} {t('若葉の研究認定証','Wakaba certificate')}</p>}
  <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('フィールドでは目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査・対戦、F で観察、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','In the field, tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect or battle. F: observe. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)
- if(page==='journal'||page==='lab')return box(<>{heading(page==='lab'?t('生物室 · 保護センター','Biology lab'):t('研究ノート','Journal'))}
- <p>{goal} · {funds} · {t('正解','Correct')} {s.study} · {t('回復薬','Potions')} {s.potions}</p>
+ if(page==='journal'||page==='lab'){
+ const lab=page==='lab',firstTrip=bio.forestOpen(s),wider=bio.waterOpen(s)
+ const localReports=!!(s.redPen||s.lab||s.yard||s.cellar||s.classroom||s.machine||s.rivals||s.incident)
+ const showPhotos=firstTrip||readAlbum().slots.some(Boolean)
+ const showResearch=firstTrip||wider||localReports||showPhotos||!!(s.diel||s.echo||s.silkTrail||s.nursery)
+ const reportNow=lab&&story?.step==='report'
+ const mainAction=reportNow?null:storyTravel?
+  <button type="button" className="gm-cta" onClick={()=>to('route')}>{t('地図で行き先を確認','Check the map')}</button>:
+  <button type="button" className="gm-cta" onClick={()=>field()}>{t('フィールドへ','Back to field')}</button>
+ return box(<>{heading(lab?t('生物室','Biology lab'):t('研究ノート','Journal'))}
+ <LabIntroduction t={t} objective={goal} hint={story?.detail} action={mainAction}
+  report={!s.dew&&lab?guide:null}
+  essentials={!lab?<div className="gm-actions">
+   <button onClick={()=>book('dex',page)}>{t('生物図鑑','Field guide')} {s.seen.length}/{bio.ids.length}</button>
+   {studyButton}
+  </div>:null}>
+  {showResearch&&<div className="gm-actions" data-research-menu="">
+   {(firstTrip||s.diel)&&<button onClick={()=>{back(page);to('diel')}}>{t('生き物の一日','Wildlife clock')}</button>}
+   {(!lab&&(wider||s.redPen))&&<button data-red-pen="" onClick={()=>to('redPen')}>{t('先輩の赤ペン · ２行の研究発表','Senior review · Two-line report')}</button>}
+   {(!lab&&trailOpen(s))&&<button data-silk-trail="" onClick={()=>to('silkTrail')}>{t('露糸の吊り橋','Dew-silk bridges')}{s.silkTrail?.done?' ✓':s.silkTrail?t(' · 続き',' · Resume'):''}</button>}
+   {(forest||s.echo!==undefined)&&<button onClick={()=>to('echo')}>{t('森の光を追う','Forest signals')}</button>}
+   {showPhotos&&<button onClick={()=>{back(page);to('studio')}}>{t('生物部の撮影室','Biology studio')}</button>}
+   {(firstTrip||s.nursery)&&<button onClick={()=>to('nursery')}>{t('小さな保護区','Sanctuary')}</button>}
+   {bio.towerOpen(s)&&<button onClick={()=>to('shore')}>{t('潮時計の干潟','Tidal flats')}</button>}
+   {(wider||s.incident)&&<button onClick={()=>to('grove')}>{t('消えた森の灯','Lost forest lights')}</button>}
+   {(wider||s.rivals)&&<button onClick={()=>to('rivals')}>{t('共同研究ノート','Research partners')}</button>}
+   {(wider||s.classroom)&&<button onClick={()=>to('classroom')}>{t('夜の黒板','Night classroom')}</button>}
+   {(wider||s.machine)&&<button onClick={()=>to('workshop')}>{t('きおく装置のなぞ','Memory mystery')}</button>}
+   {(wider||s.lab)&&<button onClick={()=>to('motion')}>{t('生物部の動きラボ','Motion lab')}</button>}
+   {(wider||s.yard)&&<button onClick={()=>to('yard')}>{t('校庭の足あとと羽音','Tracks and wings')}</button>}
+   {(wider||s.cellar)&&<button onClick={()=>to('cellar')}>{t('校舎のねいき','Breathing below')}</button>}
+   {(wider||s.redPen)&&<ResearchDesk s={s} t={t} onAction={a=>{if(a==='field'){field();return}if((a==='gate'&&!bio.atRiver(s))||(a==='echo'&&!bio.echoOpen(s)))return;if(a==='diel')back(page);to(a)}}/>}
+  </div>}
+ </LabIntroduction>
  {cupButton}
  {bio.towerOpen(s)&&<div className="gm-actions">
   <button data-journal-tower="" onClick={()=>to('tower')}>{towerLabel(s,t)}</button>
   <TowerRelay s={s} t={t} creatureAudio={creatureAudio}/>
  </div>}
- <button onClick={()=>{back(page);to('diel')}}>{t('生き物の一日','Wildlife clock')}</button>
- {page==='journal'&&<button data-red-pen="" onClick={()=>to('redPen')}>{t('先輩の赤ペン · ２行の研究発表','Senior review · Two-line report')}</button>}
- {page==='journal'&&trailOpen(s)&&<button data-silk-trail="" onClick={()=>to('silkTrail')}>{t('露糸の吊り橋','Dew-silk bridges')}{s.silkTrail?.done?' ✓':s.silkTrail?t(' · 続き',' · Resume'):''}</button>}
- {(forest||s.echo!==undefined)&&<button onClick={()=>to('echo')}>{t('森の光を追う','Forest signals')}</button>}
- <button onClick={()=>{back(page);to('studio')}}>{t('生物部の撮影室','Biology studio')}</button>
- <button onClick={()=>to('nursery')}>{t('小さな保護区','Sanctuary')}</button>
- {bio.towerOpen(s)&&<button onClick={()=>to('shore')}>{t('潮時計の干潟','Tidal flats')}</button>}
-
- <button onClick={()=>to('grove')}>{t('消えた森の灯','Lost forest lights')}</button>
- <button onClick={()=>to('rivals')}>{t('共同研究ノート','Research partners')}</button>
- <button onClick={()=>to('classroom')}>{t('夜の黒板','Night classroom')}</button>
- <button onClick={()=>to('workshop')}>{t('きおく装置のなぞ','Memory mystery')}</button>
- <button onClick={()=>to('motion')}>{t('生物部の動きラボ','Motion lab')}</button>
- <button onClick={()=>to('yard')}>{t('校庭の足あとと羽音','Tracks and wings')}</button>
- <button onClick={()=>to('cellar')}>{t('校舎のねいき','Breathing below')}</button>
- <ResearchDesk s={s} t={t} onAction={a=>{if(a==='field'){field();return}if((a==='gate'&&!bio.atRiver(s))||(a==='echo'&&!bio.echoOpen(s)))return;if(a==='diel')back(page);to(a)}}/>
- {page==='lab'&&guide}
- <div className="gm-actions"><Affinities t={t}/><button onClick={()=>book('dex',page)}>{t('生物図鑑','Field guide')} {s.seen.length}/{bio.ids.length}</button>
- <button onClick={()=>book('settings',page)}>{t('設定','Settings')}</button><button onClick={()=>{persist(s);say(t('保存を実行しました','Save requested'))}}>{t('セーブ','Save')}</button><button onClick={title}>{t('タイトルへ','Title')}</button></div>
+ {!lab&&<Reserve s={s} t={t} filters={filters} change={changeFilters} restore={restoreMember}
+  choose={i=>{index(i);back(page);to('partner')}}/>}
+ {lab&&(s.roster.length>1||firstTrip)&&<details className="gm-notebook-tools"><summary>{t('仲間を確認','Check your partners')}</summary>
+  <Reserve s={s} t={t} filters={filters} change={changeFilters} restore={restoreMember} choose={i=>{index(i);back(page);to('partner')}}/>
+ </details>}
+ {!lab&&<details className="gm-notebook-tools"><summary>{t('設定・保存','Settings and save')}</summary>
+  <p>{funds} · {t('正解','Correct')} {s.study} · {t('回復薬','Potions')} {s.potions}</p>
+  <div className="gm-actions"><Affinities t={t}/><button onClick={()=>book('settings',page)}>{t('設定','Settings')}</button>
+   <button onClick={()=>{persist(s);say(t('保存を実行しました','Save requested'))}}>{t('セーブ','Save')}</button><button onClick={title}>{t('タイトルへ','Title')}</button></div>
+ </details>}
  <p role="status">{toast}</p>
- {page==='journal'&&(dragon?<Relic s={s} t={t}/>:stars?<RuneCircle s={s} t={t}/>:snow?<IceCave s={s} t={t}/>:volcano?<Thermal s={s} t={t}/>:city?<Circuit s={s} t={t}/>:mine?<Mine s={s} t={t}/>:water?<WaterSurvey s={s} t={t}/>:guide)}
- {snow&&s.ice&&<p>{t('氷の洞窟で任意調査「雪の上の荷運び」','Optional: Snow delivery at the ice cave')}{s.snowLoad===2?' ✓':''}</p>}
- {city&&s.circuit&&<p>{t('回路室で任意調査「ふたつの感覚器」','Optional: Two senses at the circuit lab')}{s.senses===15?' ✓':''}</p>}
- {water&&s.gates&&<p>{t('水門で任意調査「川底の小さな建築家」','Optional: Little river architects at the gates')}{s.river===2?' ✓':''}</p>}
- <ProgressAtlas s={s} t={t} quest={quest}/>
- {bio.forestOpen(s)&&travel}
- <Reserve s={s} t={t} filters={filters} change={changeFilters} restore={restoreMember}
-  choose={i=>{index(i);back(page);to('partner')}}/></>)
+ {!lab&&(dragon?<Relic s={s} t={t}/>:stars?<RuneCircle s={s} t={t}/>:snow?<IceCave s={s} t={t}/>:volcano?<Thermal s={s} t={t}/>:city?<Circuit s={s} t={t}/>:mine?<Mine s={s} t={t}/>:water?<WaterSurvey s={s} t={t}/>:s.dew?null:guide)}
+ {!lab&&snow&&s.ice&&<p>{t('氷の洞窟で任意調査「雪の上の荷運び」','Optional: Snow delivery at the ice cave')}{s.snowLoad===2?' ✓':''}</p>}
+ {!lab&&city&&s.circuit&&<p>{t('回路室で任意調査「ふたつの感覚器」','Optional: Two senses at the circuit lab')}{s.senses===15?' ✓':''}</p>}
+ {!lab&&water&&s.gates&&<p>{t('水門で任意調査「川底の小さな建築家」','Optional: Little river architects at the gates')}{s.river===2?' ✓':''}</p>}
+ {!lab&&firstTrip&&<ProgressAtlas s={s} t={t} quest={quest}/>}
+ </>)
+ }
  if(page==='deck')return frame(<DeckLab p={partner} study={s.study} t={t} stat={stat} close={()=>to(origin==='rivals'||origin==='classroom'||origin==='cup'||origin==='school'?origin:'partner')}
   apply={list=>{update(d=>{bio.equip(d.roster[idx],d.study,list)});to(origin==='rivals'||origin==='classroom'||origin==='cup'||origin==='school'?origin:'partner')}}/>)
  if(page==='partner'||page==='evolved'){
