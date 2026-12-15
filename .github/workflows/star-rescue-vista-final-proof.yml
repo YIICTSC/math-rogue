@@ -1,0 +1,43 @@
+name: Star Rescue integrated vista final verification
+on:
+  push:
+    branches: [codex/star-rescue-vista-final-proof]
+permissions:
+  contents: read
+jobs:
+  flyby:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [storm, ice, garden, mist]
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    env:
+      VITE_ENABLE_DEBUG_FEATURES: 'true'
+      VITE_WEB_PERFORMANCE_MODE: 'true'
+      VITE_WEB_PRELOAD_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: fd558749a0f6e2a1f722b33d2b0e716fc3dcab8e
+      - run: test "$(git rev-parse HEAD)" = fd558749a0f6e2a1f722b33d2b0e716fc3dcab8e && test "$(git rev-parse HEAD^{tree})" = a631ec07b830c6181f1b2fa15023defa2f44a414
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.group == 'storm'
+        run: pnpm typecheck && node scripts/test-star-surface.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec vite build
+      - run: |
+          pnpm exec vite preview --host 127.0.0.1 --port 4795 --strictPort &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4795/ >/dev/null && break; sleep 1; done
+          case "${{ matrix.group }}" in
+            storm) routes=storm,vein ;;
+            ice) routes=ice,rings ;;
+            garden) routes=garden,forge ;;
+            mist) routes=mist,flare ;;
+          esac
+          STAR_FLYBY_ROUTES="$routes" node scripts/test-star-outer-flyby-browser.mjs
