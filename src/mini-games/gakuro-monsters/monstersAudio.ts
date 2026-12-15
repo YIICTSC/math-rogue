@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
-import { audioService } from '../../services/audioService'
+import { audioService, type BgmPlaybackOptions } from '../../services/audioService'
 import type { Battle, DielTime, Region, Save } from './biology'
 
 type Screen = {
@@ -7,31 +7,58 @@ type Screen = {
   region?: Region
   time?: DielTime
   study?: boolean
-  battle?: Partial<Pick<Battle, 'school' | 'cup' | 'tower' | 'outcome'>> | null
+  battle?: Partial<Pick<Battle, 'school' | 'cup' | 'tower' | 'outcome' | 'rival' | 'trial'>> | null
 }
 
-// Study is an overlay, not a page. The same regional bed continues under the
-// notebook, observation, net and route screens. Never use sound as a clue.
-export function monstersTrack({ page, region, time, study, battle }: Screen) {
+const classicElementary = { mode: 'OLD', theme: 'elementary' } as const
+type MusicType = Parameters<typeof audioService.playBGM>[0]
+type Selection = { type: MusicType; options: BgmPlaybackOptions }
+const fieldMusic = {
+  school: { type: 'school_psyche', options: classicElementary },
+  forest: { type: 'map', options: { mode: 'NEW', theme: 'magic-female' } },
+  water: { type: 'map', options: { mode: 'NEW', theme: 'star-tide' } },
+  mine: { type: 'dungeon_music', options: classicElementary },
+  city: { type: 'map', options: { mode: 'NEW', theme: 'high-school' } },
+  volcano: { type: 'map', options: { mode: 'OLD', theme: 'magic-male' } },
+  snow: { type: 'rest', options: { mode: 'OLD', theme: 'magic-female' } },
+  stars: { type: 'star_tide_sky', options: { mode: 'NEW', theme: 'star-tide' } },
+  dragon: { type: 'dungeon_roof', options: classicElementary },
+} as const satisfies Record<Region, Selection>
+type FieldTrack = `field:${Region}`
+type ClassicTrack = 'menu' | 'map' | 'rest' | 'shop' | 'dungeon_science' | 'dungeon_library' | 'event' |
+  'math' | 'battle' | 'mid_boss' | 'boss' | 'final_boss' | 'reward' | 'victory' | 'game_over'
+type Track = ClassicTrack | FieldTrack
+
+function playback(track: Track): Selection {
+  if (track.startsWith('field:')) return fieldMusic[track.slice(6) as Region]
+  return { type: track as ClassicTrack, options: classicElementary }
+}
+
+// Study is an overlay, not a page. Each regional bed persists in its
+// notebook, observation, capture and route screens. No sound-only clues.
+export function monstersTrack({ page, region, time, study, battle }: Screen): Track {
   if (study) return 'math'
   switch (page) {
     case 'title': case 'intro': case 'confirm': return 'menu'
     case 'shop': return 'shop'
+    case 'lab': case 'workshop': return 'dungeon_science'
+    case 'classroom': return 'dungeon_library'
+    case 'school': case 'cup': return 'event'
     case 'ending': return 'victory'
     case 'battle':
       if (battle?.cup?.round === 7) return 'final_boss'
-      if (battle?.tower?.floor === 5 || battle?.school?.toLowerCase().endsWith('captain')) return 'boss'
+      if (battle?.tower?.floor === 5 || battle?.trial || battle?.school?.toLowerCase().endsWith('captain')) return 'boss'
+      if (battle?.rival || battle?.school === 'rival' || battle?.cup) return 'mid_boss'
       return 'battle'
     case 'result':
       if (battle?.outcome === 'victory' || battle?.outcome === 'caught') return 'reward'
+      if (battle?.outcome === 'defeat') return 'game_over'
       break
   }
   if (!region) return 'menu'
-  return region === 'forest' && time === 'night' ? 'rest' : 'map'
+  return region === 'forest' && time === 'night' ? 'rest' : `field:${region}`
 }
 
-type Track = ReturnType<typeof monstersTrack>
-const options = { theme: 'high-school' } as const
 const sounds = { captured: 'reveal', netCaught: 'reveal', correct: 'correct', incorrect: 'incorrect' } as const
 type Cue = keyof typeof sounds
 
@@ -70,14 +97,18 @@ function sync() {
     scope?.()
     scope = undefined
   } else if (scope) {
-    scope.update(track, options)
+    const next = playback(track)
+    scope.update(next.type, next.options)
   } else if (!queued) {
     // Coalesce the StrictMode setup/cleanup probe. An immediate exit cancels
     // the request, while an already playing scope is always released inline.
     queued = true
     queueMicrotask(() => {
       queued = false
-      if (current) scope = audioService.acquireBgmScene(current, options, 25)
+      if (current) {
+        const next = playback(current)
+        scope = audioService.acquireBgmScene(next.type, next.options, 25)
+      }
     })
   }
 }
@@ -98,7 +129,7 @@ export function openMonstersAudio(track: Track) {
     },
     cue(cue: Cue) {
       if (!visible()) return
-      const inScene = cue === 'netCaught' ? current === 'map' || current === 'rest'
+      const inScene = cue === 'netCaught' ? current === 'map' || current === 'rest' || !!current?.startsWith('field:')
         : cue === 'captured' ? current === 'reward' : current === 'math'
       if (!inScene) return
       silenceCue()

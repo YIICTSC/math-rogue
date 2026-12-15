@@ -63,11 +63,11 @@ function idle() {
   assert.equal(audio.timerID, null)
   assert.equal(audio.activeBgmHtmlAudios.size + audio.activeHtmlSfx.size + audio.activeSfxSources.size, 0)
 }
-function music(type) {
+function music(type, filename = '/bgm/' + type + '.mp3') {
   assert.equal(audio.getCurrentBgmType(), type)
   assert.equal(audio.bgmScenes.size, 1)
   assert.equal([...running].filter(s => s.loop).length, 1)
-  assert.ok([...running].some(s => s.loop && s.buffer.path.includes('/high-school/' + type + '.mp3')))
+  assert.ok([...running].some(s => s.loop && new URL(s.buffer.path, 'https://local.test/').pathname.endsWith(filename)))
 }
 function settings() {
   return [audio.getBgmMode(), audio.getBgmTheme(), audio.getBgmVolume(), audio.getSfxVolume(), audio.getVoiceVolume()]
@@ -83,7 +83,7 @@ test('resolve screens including study over a duel and a night field', () => {
   for (const page of ['field', 'diel', 'watchlife', 'net', 'journal', 'dex', 'observe', 'route']) {
     assert.equal(track({ ...scene, page }), 'rest')
   }
-  assert.equal(track({ ...scene, time: 'day' }), 'map')
+  assert.equal(track({ ...scene, time: 'day' }), 'field:forest')
   assert.equal(track({ page: 'battle', battle: { school: 'waterCaptain' } }), 'boss')
   assert.equal(track({ page: 'battle', battle: { school: 'captain' } }), 'boss')
   assert.equal(track({ page: 'battle', battle: { school: 'member' } }), 'battle')
@@ -152,7 +152,7 @@ test('study round trip restores previous game and host tracks; channels are not 
   const visit = open('battle')
   await tick()
   music('battle')
-  assert.ok(audio.currentSource.buffer.path.includes('bgm/high-school/battle.mp3'))
+  assert.ok(audio.currentSource.buffer.path.includes('bgm/battle.mp3'))
   visit.update('math')
   await tick()
   music('math')
@@ -376,4 +376,70 @@ test('repeated entry and late handles leave no scenes or feedback behind', async
     idle()
   }
   assert.deepEqual(settings(), before)
+})
+
+test('old elementary is scoped for title, labs, battles, rewards and defeat', async () => {
+  const cases = [
+    [{ page: 'title' }, 'menu'], [{ page: 'shop' }, 'shop'],
+    [{ page: 'lab' }, 'dungeon_science'], [{ page: 'classroom' }, 'dungeon_library'],
+    [{ page: 'school' }, 'event'], [{ page: 'battle', battle: { school: 'rival' } }, 'mid_boss'],
+    [{ page: 'battle', battle: { cup: { round: 4 } } }, 'mid_boss'],
+    [{ page: 'battle', battle: { tower: { floor: 5 } } }, 'boss'],
+    [{ page: 'battle', battle: { cup: { round: 7 } } }, 'final_boss'],
+    [{ page: 'result', battle: { outcome: 'defeat' } }, 'game_over'],
+    [{ page: 'ending' }, 'victory'],
+  ]
+  const before = settings()
+  const visit = open(track(cases[0][0]))
+  for (const [screen, type] of cases) {
+    const selected = track(screen)
+    assert.equal(selected, type)
+    visit.update(selected)
+    await tick()
+    music(type)
+  }
+  assert.deepEqual(settings(), before)
+  visit.close()
+})
+
+test('nine geographic soundtracks span the library, keep overlays continuous and respect BGM off', async () => {
+  const fields = [
+    ['school', 'school_psyche', '/bgm/school_psyche.mp3'],
+    ['forest', 'map', '/bgm-new/magic-female/map.mp3'],
+    ['water', 'map', '/bgm-new/star-tide/map.mp3'],
+    ['mine', 'dungeon_music', '/bgm/dungeon_music.mp3'],
+    ['city', 'map', '/bgm-new/high-school/map.mp3'],
+    ['volcano', 'map', '/bgm/magic-male/map.mp3'],
+    ['snow', 'rest', '/bgm/magic-female/rest.mp3'],
+    ['stars', 'star_tide_sky', '/bgm-new/star-tide/star_tide_sky.mp3'],
+    ['dragon', 'dungeon_roof', '/bgm/dungeon_roof.mp3'],
+  ]
+  audio.setBgmMode('OLD')
+  const preferences = settings()
+  const visit = open(track({ page: 'field', region: 'school' }))
+  for (const [region, type, path] of fields) {
+    const field = track({ page: 'field', region })
+    visit.update(field)
+    await tick()
+    music(type, path)
+    const source = audio.currentSource
+    for (const page of ['journal', 'observe', 'net', 'route']) {
+      visit.update(track({ page, region }))
+      await tick()
+      assert.equal(audio.currentSource, source)
+    }
+  }
+  await audio.preloadSfx(['quiz-show/reveal'])
+  visit.update(track({ page: 'net', region: 'water' }))
+  await tick()
+  visit.cue('netCaught')
+  assert.equal(running.size, 2)
+  assert.deepEqual(settings(), preferences)
+  audio.setBgmMode('STUDY')
+  await tick()
+  assert.equal([...running].filter(source => source.loop).length, 0)
+  visit.update(track({ page: 'field', region: 'stars' }))
+  await tick()
+  assert.equal([...running].filter(source => source.loop).length, 0)
+  visit.close()
 })
