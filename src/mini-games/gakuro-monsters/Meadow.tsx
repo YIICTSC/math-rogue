@@ -1,3 +1,5 @@
+import {fieldReaction} from './fieldBehavior'
+import {fieldBehaviorCopy} from './fieldBehaviorCopy'
 import React, {useEffect, useRef, useState} from 'react'
 import MonsterHero from './MonsterHero'
 import {nearestHabitatClue,habitatClue} from './habitats'
@@ -385,6 +387,12 @@ export default function Meadow(props:Props){
   const length=Math.max(18,Math.hypot(dx,dy))
   stick.current=[Math.round(dx/length),Math.round(dy/length)];setKnob([dx/length*24,dy/length*24])
  }
+ const dashStep=motion.moving&&motion.stepMs===73
+ const nearestReaction=!props.battleView&&!props.suspended?regionPoints(s)
+  .filter(wild).filter(k=>siteFor(k,props.wildSites)?.revealed===true&&
+   fieldReaction(k,distance(s,k,props.wildSites)<=2.5,dashStep))
+  .sort((a,b)=>distance(s,a,props.wildSites)-distance(s,b,props.wildSites))[0]:undefined
+ const reactionCaption=nearestReaction?fieldBehaviorCopy(nearestReaction,dashStep,english):undefined
  return <div className="gm-field">
  <div className="gm-map" data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} onClick={e=>{const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
   <Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>
@@ -409,7 +417,10 @@ export default function Meadow(props:Props){
      <MonstersStage3D monsterId={k} name={name(k)} lowPower mode="dex"/>
      <span>{(s.diel?.logs.includes(k)?'✓ ':'✧ ')+t(ja,en)}</span>
    </button>
-   return <button className={'gm-poi '+(wild(k)?'gm-wild':'')} key={k} data-landmark={k} data-story-target={props.storyTarget===k?true:undefined} data-lift={lift} data-creature={wild(k)?k:undefined} data-alert={wild(k)&&s.alert.includes(k)||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)}>
+   const reactionNear=distance(s,k,props.wildSites)<=2.5&&!props.battleView&&!props.suspended
+   const reaction=wild(k)?fieldReaction(k,reactionNear,motion.moving&&motion.stepMs===73):undefined
+   const clueText=reaction&&wild(k)?fieldBehaviorCopy(k,reaction.kind==='dash',english):undefined
+   return <button type="button" className={'gm-poi '+(wild(k)?'gm-wild':'')} data-field-reaction={reaction?.kind} key={k} data-landmark={k} data-story-target={props.storyTarget===k?true:undefined} data-lift={lift} data-creature={wild(k)?k:undefined} data-alert={wild(k)&&s.alert.includes(k)||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={clueText?t(ja,en)+' · '+clueText:t(ja,en)}>
    {wild(k)?<MonstersStage3D monsterId={k} name={name(k)} lowPower mode="dex"/>:
     k==='member'||k==='waterMember'||k==='mineMember'||k==='cityMember'||k==='volcanoMember'||k==='snowMember'||k==='starsMember'||k==='dragonMember'||k==='rival'||k==='herbs'?<i>{k==='herbs'?'🌿':k!=='rival'?'🧑🏻‍🔬':'🧑🏻‍🎓'}</i>:null}
    <span>{t(ja,en)}{wild(k)?s.alert.includes(k)?' !':s.observed.includes(k)?' ✓':'':''}</span></button>
@@ -435,6 +446,9 @@ export default function Meadow(props:Props){
   </aside>}
   <div className="gm-hero" style={at(s.x,s.y)}><MonsterHero {...motion}/></div>
  </div>
+ {nearestReaction&&reactionCaption&&<p data-field-behavior={dashStep?'dash':'quiet'} style={{margin:'.2rem .3rem',fontSize:'.76rem'}}>
+  <strong>{t(places[nearestReaction][2],places[nearestReaction][3])}</strong>{' · '+reactionCaption}
+ </p>}
  <div className="gm-ctrl">
  <div className="gm-stick" role="group" aria-label={t('移動','Move')} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);joystick(e)}} onPointerMove={joystick} onLostPointerCapture={()=>{stick.current=[0,0];setKnob([0,0])}}><i style={{transform:'translate('+knob[0]+'px,'+knob[1]+'px)'}}/></div>
  <div className="gm-ctrl-actions">

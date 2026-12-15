@@ -1,3 +1,4 @@
+import {fieldReaction} from './fieldBehavior'
 import {useEffect,useRef,useState} from 'react'
 import type * as Three from 'three'
 import {installRyuseiLandscape} from './ryuseiLandscape'
@@ -267,11 +268,12 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       shadow.position.copy(ring.position);shadow.visible=root.visible
       const same=Math.abs(a.x-x)<.7&&Math.abs(a.y-y)<.67
       const toward=a.x>x?-1:1
-      root.position.set(xOf(a.x)+(same?-.42*toward:0),hill(a.y)+.04,zOf(a.y))
-      root.scale.setScalar((same?.72:a.id==='lantern'?1.25:1.08)/size)
-      root.rotation.y=toward*(near?.44:.19)
-      root.rotation.x=a.id==='spore'?-.32:-.52
-      m.pose(.22+arc*.18,'idle',1)
+      const response=!p.battleView?fieldReaction(a.id,near,p.moving&&p.stepMs===73):undefined
+      root.position.set(xOf(a.x)+(same?-.42*toward:0),hill(a.y)+.04+(response?.lift??0),zOf(a.y))
+      root.scale.setScalar((same?.72:a.id==='lantern'?1.25:1.08)*(response?.scale??1)/size)
+      root.rotation.y=toward*((near?.44:.19)+(response?.turn??0))
+      root.rotation.x=(a.id==='spore'?-.32:-.52)+(response?.lean??0)
+      m.pose(.22+arc*.18,response?.pose??'idle',1)
       if('displayField' in m)m.displayField(near?.65:1,a.id==='lantern'?.97:.68)
     }
   }
