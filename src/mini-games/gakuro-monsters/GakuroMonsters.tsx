@@ -17,6 +17,8 @@ import {Tower,TowerResult} from './Tower'
 import {MeetNagi,NagiResult,nagiTip} from './MikagamiDuel'
 import Guide from './FieldGuide'
 import {guideRows} from './guide'
+import EvolutionGoal from './EvolutionGoal'
+import {switchPreview} from './switchPreview'
 import StrategyDesk from './StrategyDesk'
 import {Profile,Reserve} from './ReserveCenter'
 import {editProfile,initialReserve,movePartner,type ProfileChange} from './reserve'
@@ -416,10 +418,11 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    if(origin==='journal'||origin==='lab')restoreMember.current=idx
    to(origin)
   })}
-  <div className="gm-pair"><div className="gm-view"><Stage english={english} monsterId={id} workshop={id==='gremlin'} habitat={bio.labBackground(id)} yard={bio.yardMate(id)} cellar={id==='schoolwyrm'} coast={bio.isCrab(id)} variant={partner.variant} name={bio.name(id)} mode={page==='evolved'?'evolution':'partner'} action={page==='evolved'?'evolve':'idle'} lowPower={low}/></div><Info id={id} t={t}/></div>
+  <div className="gm-pair"><div className="gm-view"><Stage english={english} monsterId={id} workshop={id==='gremlin'} habitat={bio.labBackground(id)} yard={bio.yardMate(id)} cellar={id==='schoolwyrm'} coast={bio.isCrab(id)} variant={partner.variant} name={bio.name(id)} mode={page==='evolved'?'evolution':'partner'} action={page==='evolved'?'evolve':'idle'} lowPower={low}/></div><Info id={id} t={t} dex={s}/></div>
   {bio.riverForm(id)&&<p>{bio.species[id][1]==='虫'?t('守りを最大６使って攻撃。反撃を受ける前に、守りが減るよ。','Spend up to 6 guard for attack before any counter.'):t('種は３つまで。こし水で回復、根の絡みで弱体。どちらも種を全部使うよ。','Store up to three seeds. Spend all to heal or extend weakness.')}</p>}
   {partner.variant&&<strong>{'✧ '+markings(id,t)+t(' · 強さは通常と同じ',' · Same stats as normal')}</strong>}
   <p>Lv.{bio.level(partner)} · XP {partner.xp} · ♥ {partner.bond} · HP {bio.life(partner)} · {bio.nature[partner.nature]}</p>
+  <EvolutionGoal s={s} index={idx} t={t}/>
   <div className="gm-actions">
   <button aria-pressed={s.walk===idx} onClick={()=>{
    if(s.walk===idx)update(d=>{bio.chooseWalker(d,undefined)})
@@ -508,17 +511,19 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   // settle appends this individual even when the same species was caught before.
   const newest=s.roster.length-1
   const recruit=caught&&s.roster[newest]?.id===b.id?s.roster[newest]:undefined
+  const ready=win&&bio.canEvolve(active)?s.squad[b.active]:undefined
   return box(<><div className="gm-view"><Stage english={english} variant={!caught&&active.variant} monsterId={caught?b.id:active.id} name={bio.name(caught?b.id:active.id)} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} mode={caught?'capture':'partner'} action={caught?'capture':win?'win':'idle'} lowPower={low}/></div>
   <h2>{caught?bio.name(b.id)+t('が仲間になった！',' joined!'):win?b.school==='dragonCaptain'?t('竜星の研究認定証を獲得！','Ryusei certificate!'):b.school==='starsCaptain'?t('星詠みの研究認定証を獲得！','Hoshiyomi certificate!'):b.school==='snowCaptain'?t('白銀の研究認定証を獲得！','Shirogane certificate!'):b.school==='volcanoCaptain'?t('紅蓮の研究認定証を獲得！','Guren certificate!'):b.school==='cityCaptain'?t('雷明の研究認定証を獲得！','Raimei certificate!'):b.school==='mineCaptain'?t('岩峰の研究認定証を獲得！','Iwamine certificate!'):b.school==='captain'?t('若葉の研究認定証を獲得！','Wakaba certificate!'):t('勝利！','Victory!'):t('ひと休みしよう','Take a break')}</h2>
   {b.school==='dragonCaptain'&&win&&bio.eligible(s)&&<p className="gm-pass">{t('認定証 8/8 · 全国生物研究選手権への出場資格を獲得！','8/8 certificates · Eligible for the national championship!')}</p>}
   {b.school==='dragonCaptain'&&win&&cupButton}
   {recruit&&<div data-new-partner="">
    <strong>{s.squad.includes(newest)?t('手持ち','Team'):t('保護センター','Reserve')} · {bio.name(recruit.id)} Lv.{bio.level(recruit)} · XP {recruit.xp} · ♥ {recruit.bond}</strong>
-   {bio.nextForm(recruit.id)&&<p>{t('進化には Lv.3 と絆 ♥2 が必要。先頭で勝利や捕獲を重ねよう。','Evolves at Lv.3 and bond ♥2. Lead the team to win battles or catch creatures.')}</p>}
+   <EvolutionGoal s={s} index={newest} t={t} compact/>
   </div>}
   <p>{recruit?t('経験値を得た仲間：','Earned XP: '):''}{bio.name(active.id)} Lv.{bio.level(active)} · XP {active.xp}{recruit?<br/>:' · '}{funds}</p>
   <div className="gm-actions">
    {recruit&&<button data-meet-new-partner="" onClick={()=>{index(newest);back('field');to('partner')}}>{t('仲間を見る','View new partner')}</button>}
+   {ready!==undefined&&<button data-evolution-ready="" onClick={()=>{index(ready);back('field');to('partner')}}>{t('進化できる仲間を見る','View partner ready to evolve')}</button>}
    <button className="gm-cta" onClick={()=>field(goal)}>{t('フィールドへ','Back to field')}</button>
   </div></>)
  }
@@ -554,6 +559,17 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  <button className="gm-cta" onClick={()=>act(bio.endTurn)}>{t('ターン終了','End turn')}</button>
  {!b.cellar&&!b.shore&&!b.tower&&!b.cup&&!b.trial&&!b.rival&&!b.lesson&&<button disabled={!!b.school||b.energy<1} onClick={()=>act(bio.castNet)}>{b.school?t('捕獲不可','Duel'):t('捕獲網','Net')+' '+bio.captureRate(s,b)+'% ⚡1'}</button>}
  {!b.tower&&<button disabled={!s.potions||a.hp>=a.max||b.energy<1} onClick={()=>act((d,r)=>{d.potions--;r.energy--;bio.ally(r).hp=Math.min(a.max,a.hp+15)})}>{t('薬','Heal')} ×{s.potions} ⚡1</button>}
- {b.allies.map((_,j)=>j!==b.active&&<button key={j} disabled={!b.allies[j].hp||b.energy<1||b.swapped} onClick={()=>act((_,r)=>bio.swap(r,j))}>{t('交代','Swap')} · {bio.partyFor(s,b,j).variant?"✧ ":""}{bio.name(bio.partyFor(s,b,j).id)} ⚡1</button>)}
+ {b.allies.map((_,j)=>{
+  if(j===b.active)return null
+  const f=switchPreview(s,b,j)
+  if(!f)return null
+  const hint=f.enabled?
+   (f.first?t('次に使える手札：','Playable next: ')+f.first.name+' ⚡'+f.first.cost:t('今すぐ使える手札なし','No playable cards this turn'))+' · '+t('残り','Left')+' ⚡'+f.remaining:
+   f.reason==='down'?t('戦闘不能','Fainted'):f.reason==='used'?t('今のターンは交代済み','Already switched this turn'):f.reason==='energy'?t('エネルギー不足','Not enough energy'):''
+  return <button key={j} data-switch-preview={j} disabled={!f.enabled} onClick={()=>act((_,r)=>bio.swap(r,j))}>
+   {t('交代','Swap')} · {f.variant?'✧ ':''}{f.name} ⚡{f.cost}
+   {hint&&<small style={{display:'block'}}>{hint}</small>}
+  </button>
+ })}
  <button onClick={()=>b.cellar?to('cellar'):b.shore?to('shore'):b.tower?(update(d=>{bio.pauseTower(d,b)}),to('tower')):b.trial?to('grove'):b.rival?(update(d=>{bio.withdrawRival(d,b)}),to('rivals')):b.lesson?to('classroom'):b.cup?enterCup():field()}>{b.tower?t('階の初めに戻る','Retry floor'):t('退く','Leave')}</button></div></div>)
 }
