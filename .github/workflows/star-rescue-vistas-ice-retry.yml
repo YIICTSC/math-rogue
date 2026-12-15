@@ -1,0 +1,52 @@
+name: Star Rescue serial ice and rings verification
+on:
+  push:
+    branches: [codex/star-rescue-vistas-ice-retry]
+permissions:
+  contents: read
+jobs:
+  flyby:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [ice]
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    env:
+      VITE_ENABLE_DEBUG_FEATURES: 'true'
+      VITE_WEB_PERFORMANCE_MODE: 'true'
+      VITE_WEB_PRELOAD_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 7e3f72c96de6b052f4f9314f002750c31209596d
+      - run: test "$(git rev-parse HEAD)" = 7e3f72c96de6b052f4f9314f002750c31209596d && test "$(git rev-parse HEAD^{tree})" = 049366ba9aec2ed4c569d74c152d0366a735e6b4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.group == 'storm'
+        run: pnpm typecheck && node scripts/test-star-surface.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec vite build
+      - run: |
+          pnpm exec vite preview --host 127.0.0.1 --port 4795 --strictPort &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4795/ >/dev/null && break; sleep 1; done
+          case "${{ matrix.group }}" in
+            storm) routes=storm,vein ;;
+            ice) routes=ice,rings ;;
+            garden) routes=garden,forge ;;
+            mist) routes=mist,flare ;;
+          esac
+          cp scripts/test-star-outer-flyby-browser.mjs scripts/test-star-outer-flyby-serial-proof.mjs
+          sed -i 's/await Promise.all(requested.map(r=>run(r,false)))/for (const route of requested) await run(route,false)/' scripts/test-star-outer-flyby-serial-proof.mjs
+          grep -F 'for (const route of requested) await run(route,false)' scripts/test-star-outer-flyby-serial-proof.mjs
+          STAR_FLYBY_ROUTES="$routes" STAR_FLYBY_SHOTS="$RUNNER_TEMP/flyby" node scripts/test-star-outer-flyby-serial-proof.mjs
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.group != 'mist'
+        with:
+          name: route-visuals-${{ matrix.group }}
+          path: ${{ runner.temp }}/flyby
+          if-no-files-found: ignore
