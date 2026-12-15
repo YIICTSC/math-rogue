@@ -127,7 +127,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
   const contact=new T.Mesh(new T.CircleGeometry(1,18),new T.MeshBasicMaterial({transparent:true,color:0x15352c,opacity:.43,depthWrite:false}))
   contact.scale.set(.34,.24,1);contact.rotation.x=-Math.PI/2
   scene.add(contact,senior.root)
-  const life=initial.actors.map(a=>{
+  function spawn(a:Actor){
     const m=sculpt(a.id),root=new T.Group()
     m.pose(.2,'idle',1)
     const size=Math.max(m.size.x,m.size.y,m.size.z)
@@ -137,8 +137,17 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     ring.rotation.x=-Math.PI/2;ring.position.set(xOf(a.x),hill(a.y)+.018,zOf(a.y))
     const shadow=contact.clone();shadow.position.copy(ring.position)
     root.add(m.parent);scene.add(root,shadow,ring)
-    return {a,m,root,ring,size}
-  })
+    return {m,root,ring,shadow,size}
+  }
+  const life=new Map<Actor['id'],ReturnType<typeof spawn>>()
+  function removeActor(id:Actor['id']){
+    const actor=life.get(id)
+    if(!actor)return
+    actor.root.traverse(obj=>{if(obj instanceof T.Mesh){obj.geometry.dispose();[obj.material].flat().forEach(m=>m.dispose())}})
+    actor.ring.geometry.dispose();actor.ring.material.dispose()
+    scene.remove(actor.root,actor.shadow,actor.ring)
+    life.delete(id)
+  }
   // Combat is a presentation change inside this scene, not a second stage.
   const elevation=new T.Vector3(0,20*sin60,10), target=new T.Vector3(), focus=new T.Vector3(), combatElevation=new T.Vector3(0,9,18)
   const team=new T.Group()
@@ -246,10 +255,16 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       m.pose(clock,side<0?p.battleView?.action??'idle':'idle',battleProgress)
     }
     if(fit){camera.updateMatrixWorld(true);secureProjection(safe,halfHeight,1.95,cameraBlend)}
-    for(const {a,m,root,ring,size} of life){
-      const near=p.actors.find(k=>k.id===a.id)?.near
+    for(const id of life.keys())if(!p.actors.some(a=>a.id===id))removeActor(id)
+    for(const a of p.actors){
+      let item=life.get(a.id)
+      if(!item){item=spawn(a);life.set(a.id,item)}
+      const {m,root,ring,shadow,size}=item
+      const near=a.near
       root.visible=!p.battleView||a.id!==p.battleView.foeId
       ring.visible=!p.battleView&&!!near
+      ring.position.set(xOf(a.x),hill(a.y)+.018,zOf(a.y))
+      shadow.position.copy(ring.position);shadow.visible=root.visible
       const same=Math.abs(a.x-x)<.7&&Math.abs(a.y-y)<.67
       const toward=a.x>x?-1:1
       root.position.set(xOf(a.x)+(same?-.42*toward:0),hill(a.y)+.04,zOf(a.y))
@@ -267,7 +282,6 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
 export default function ForestStage(props:Props){
  const node=useRef<HTMLCanvasElement>(null),live=useRef(props),update=useRef<((p:Props)=>void)|null>(null)
  const [ready,show]=useState(false)
- const key=props.actors.map(a=>a.id+':'+a.x+':'+a.y).join('/')
  useEffect(()=>{live.current=props;update.current?.(props)})
  useEffect(()=>{
    const canvas=node.current
@@ -359,7 +373,10 @@ export default function ForestStage(props:Props){
        if(battleChanged){battleStart=performance.now();layoutDirty=true}
        if(!p.battleView){safe=undefined;layoutDirty=true;if(slot){battleLayout.unobserve(slot);slot=null}}
        const changed=battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||
-         p.actors.some((a,i)=>a.near!==current.actors[i]?.near)
+         p.actors.length!==current.actors.length||p.actors.some((a,i)=>{
+           const old=current.actors[i]
+           return !old||a.id!==old.id||a.x!==old.x||a.y!==old.y||a.near!==old.near
+         })
        if(moved){
          prev=current;step=(step+.5)%1
          start=p.moving&&Math.max(Math.abs(current.x-p.x),Math.abs(current.y-p.y))===1?performance.now():-1
@@ -375,7 +392,7 @@ export default function ForestStage(props:Props){
    }
    start(canvas).catch(fail)
    return stop
- },[props.time,props.sky,props.mine?.open,props.city?.open,props.volcano?.open,props.snow?.open,props.stars?.open,props.dragon?.open,key])
+ },[props.time,props.sky,props.mine?.open,props.city?.open,props.volcano?.open,props.snow?.open,props.stars?.open,props.dragon?.open])
  return <div aria-hidden="true" data-forest-presentation={props.battleView?'battle':'explore'} data-stage={ready?'3d':'loading'} style={{position:'absolute',inset:'-7.5% 0 0',opacity:ready?1:0,pointerEvents:'none'}}>
    <canvas ref={node} style={{display:'block',width:'100%',height:'100%'}}/>
    {props.sky==='fog'&&<div style={{position:'absolute',inset:0,background:'linear-gradient(168deg,#b1f4ff4d,transparent 22%,#b5f9ff27 40%,transparent 54%,#cafcff37 79%,transparent)'}}/>}
