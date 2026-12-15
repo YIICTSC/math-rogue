@@ -99,7 +99,7 @@ export function installOpenFieldLandscape(T:Engine,scene:Three.Scene,kind:OpenFi
     if(z<-7&&Math.abs(x)<2.8)continue
     // The procedural terrain mesh is coarse outside the board. Embed the
     // stem below nearby relief so low-angle views never show a floating fir.
-    put(barks,x,y+.31*scale-.19,z,.23*scale,1.42*scale+.48,.21*scale,turn,0x536073)
+    put(firs,x,y+.31*scale-.19,z,.13*scale,1.42*scale+.48,.12*scale,turn,0x536073)
     put(firs,x,y+1.02*scale,z,1.22*scale,1.58*scale,1.20*scale,turn,0x41677e)
     put(firs,x+.06,y+1.53*scale,z,.94*scale,1.37*scale,.91*scale,turn,0xb5cadb)
     continue
