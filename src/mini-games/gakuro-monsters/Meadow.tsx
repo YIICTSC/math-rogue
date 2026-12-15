@@ -304,7 +304,7 @@ export default function Meadow(props:Props){
   return ()=>window.clearTimeout(timeout)
  },[enabled,ready,onFailure])
  const walk3d=enabled&&ready
- const immersive=enabled&&(s.region==='school'||s.region==='forest'||s.region==='water'||s.region==='mine'||s.region==='city'||s.region==='volcano')
+ const immersive=enabled&&(s.region==='school'||s.region==='forest'||s.region==='water'||s.region==='mine'||s.region==='city'||s.region==='volcano'||s.region==='snow')
  const openExplore=immersive&&ready&&!props.suspended&&!props.battleView
  const routeExplore=walk3d&&!props.suspended&&!props.battleView
  const [look,setLook]=useState({yaw:0,pitch:0}),[miniOpen,showMini]=useState(false)
@@ -491,7 +491,7 @@ export default function Meadow(props:Props){
   onLostPointerCapture={e=>{if(drag.current?.id===e.pointerId)drag.current=null}}/>}
   {enabled&&!ready&&<span className="gm-forest-loading" role="status">{t('立体のフィールドを準備中…','Loading 3D field…')}</span>}
   {!openExplore&&localPoints.map(k=>{
-   if(routeExplore&&links.some(link=>link.exit.x===places[k][0]&&link.exit.y===places[k][1])&&(k==='trail'||k==='groveExit'||k==='waterExit'||k==='mineExit'||k==='cityExit'))return null
+   if(routeExplore&&links.some(link=>link.exit.x===places[k][0]&&link.exit.y===places[k][1])&&(k==='trail'||k==='groveExit'||k==='waterExit'||k==='mineExit'||k==='cityExit'||k==='volcanoExit'))return null
    const q=siteFor(k,props.wildSites)
    if(!q)return null
    const {x,y,revealed}=q,[,,ja,en]=places[k]

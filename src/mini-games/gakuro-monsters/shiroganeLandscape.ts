@@ -17,11 +17,12 @@ export function installShiroganeLandscape(T:Engine,scene:Three.Scene,g:FieldGrid
  for(let x=0;x<15;x++)for(let y=0;y<10;y++){
   const path=y===5&&x>=1&&x<=12||(x===3&&y>=2&&y<=5)||(x===7&&y>=3&&y<=5)||
     (x===8&&y>=5&&y<=7)||(x===11&&y>=5&&y<=6)||(x===12&&y>=1&&y<=5)
-  part(x,y,-.088,1.003,.169,depth+.004,path?0xeef6fa:[0xb2ccd9,0xbad4e0,0xc0d7e3][(x+y*2)%3])
+  part(x,y,-.088,1.003,.169,depth+.004,path?0xdce9ee:[0xb2ccd9,0xbad4e0,0xc0d7e3][(x+y*2)%3])
  }
  for(let x=0;x<15;x++){
   const row=stream[x]
-  part(x,row,.001,1.13,.014,.77,0x4b95b5,0)
+  part(x,row,.001,1.13,.014,.77,0x457c9b,0)
+  if(x%3===1)part(x,row-.14,.013,.61,.007,.24,0x68a6bc,.15,ice)
   if(x%2===0)part(x,row-.12,.012,.62,.01,.045,0x99dbdc,.17)
  }
  for(const [x,y] of pines){
@@ -31,12 +32,26 @@ export function installShiroganeLandscape(T:Engine,scene:Three.Scene,g:FieldGrid
   part(x,y,h*.71,.74,h*.58,.74,0xbde0eb,x*.51+.52,needles)
   part(x,y,h*.93,.53,h*.58,.53,0xcce8ed,x*.51+.18,needles)
  }
+ // Low timber/rime markers distinguish the compact snow route without
+ // pretending it is a new collision barrier or a cure for the slick ice.
+ for(const x of [1.4,3.3,5.2,7.45,9.28,11.18,12.45]){
+  part(x,4.58,.111,.078,.223,.075,0x62748b)
+  part(x,4.58,.232,.087,.048,.085,0xe4d298)
+  part(x,5.43,.045,.156,.072,.144,0x94adbd,0,ice)
+ }
+ // Original layered silhouettes outside the walkable grid.
+ for(let i=0;i<13;i++){
+  const x=-4.5+i*1.89,y=-2.78-(i*5%7)*.31,h=.7+(i*7%5)*.28
+  part(x,y,-.13+h*.54,2.53,h*1.13,2.02,0x7c9bb4,i*.61,ice)
+  part(x+.32,y-.22,.04+h*.83,1.73,h*.73,1.18,0xd0e2eb,i*.72,ice)
+ }
  const [cx,cy]=sites.cave
  for(const a of [-1,1]){
   part(cx+a*.58,cy-.53,.40,.64,.9,.87,0x79bdd5,a*.7,ice)
   part(cx+a*.39,cy-.78,.62,.69,.97,.76,0xcbe9f3,a*.4,ice)
  }
  part(cx,cy-.64,.79,1.16,.58,.78,0x8fc9dd,.41,ice)
+ part(cx,cy-.92,1.047,1.27,.192,.81,0xd9eaf1,.23,ice)
  part(cx,cy-.40,.27,.71,.53,.073,sites.open?0x42988d:0x2d557b)
  for(let i=0;i<5;i++)part(cx+(i-2)*.155,cy-.354,.64-(i%2)*.066,.081,.208,.081,0xe5fcff,i,ice)
  const [sx,sy]=sites.school
