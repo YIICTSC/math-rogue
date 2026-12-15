@@ -93,10 +93,16 @@ function landscape(T:Engine,scene:Three.Scene,trees:number[][]){
     for(let k=0;k<4;k++)canopy.setColorAt(i*4+k,color.setHex(palettes[(x+2*y)%3][k]))
   }
   // Lower only a crown immediately south of a traveller, never its obstacle.
-  function clearView(px:number,py:number){
+  function clearView(px:number,py:number,_blend=0,eye?:Three.Vector3){
+    const ax=xOf(px),az=zOf(py),ay=hill(py)+.48
+    const vx=(eye?.x??ax)-ax,vz=(eye?.z??az)-az,len=vx*vx+vz*vz
     for(let i=0;i<trees.length;i++){
       const [x,y]=trees[i]
-      const h=Math.abs(x-px)<.67&&y>py&&y-py<1.48?.53:1
+      const tx=xOf(x)-ax,tz=zOf(y)-az
+      const t=len>0?(tx*vx+tz*vz)/len:0
+      const occludes=eye&&t>.07&&t<1.17&&Math.hypot(tx-t*vx,tz-t*vz)<.87&&
+        ay+(eye.y-ay)*Math.min(1,t)<hill(y)+1.63
+      const h=eye?(occludes?.23:1):Math.abs(x-px)<.67&&y>py&&y-py<1.48?.53:1
       const scale=.94+((x*17+y*7)%8)*.016
       for(let k=0;k<4;k++){
         const [dx,b,dz,w,r]=offsets[k]
@@ -131,7 +137,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
   const ground=new T.Plane(new T.Vector3(0,1,.012*sin60).normalize(),0)
   const skyColor=initial.sky==='fog'?0xb4cdd3:initial.sky==='rain'?0x879ea9:initial.time==='night'?0x3c577b:initial.time==='dusk'?0xd6b6bd:initial.time==='dawn'?0xd6d7c1:0xb8d9e5
   const openFog=new T.Fog(skyColor,initial.sky==='fog'?9:16,initial.sky==='fog'?38:56),openSky=new T.Color(skyColor)
-  let panorama=false
+  let panorama=false,walked=false
   const picker:OpenFieldPicker=(cx,cy)=>{
     if(!panorama)return null
     const rect=canvas.getBoundingClientRect()
@@ -241,7 +247,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     senior.pose(phase,moving&&cameraBlend===0?(p.stepMs===73?'run':'walk'):'idle')
     senior.root.position.set(xOf(x),hill(y),zOf(y))
     senior.root.rotation.y=Math.atan2(p.dx,p.dy)
-    clearView(x,y,cameraBlend)
+    if(p.x!==initial.x||p.y!==initial.y||moving)walked=true
     prepare(p.battleView,wake)
     panorama=hasOpenField&&!!p.immersive&&!p.battleView&&cameraBlend===0
     scene.fog=panorama?openFog:null
@@ -252,6 +258,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       const sx=Math.sin(yaw),sz=Math.cos(yaw)
       const distance=3.78
       follow.position.set(cx+sx*distance,cy+1.68+3*pitch,cz+sz*distance)
+      if(!walked)senior.root.rotation.y=Math.atan2(-sx,-sz)
       lookAt.set(cx-sx*2.42,cy+.76-pitch*.32,cz-sz*2.42)
       follow.lookAt(lookAt)
       follow.aspect=Math.max(1,canvas.width)/Math.max(1,canvas.height)
@@ -259,6 +266,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       follow.updateProjectionMatrix()
       follow.updateMatrixWorld(true)
     }
+    clearView(x,y,cameraBlend,panorama?follow.position:undefined)
     focus.set(xOf(Math.max(2,Math.min(12,x))),hill(y),zOf(Math.max(1,Math.min(8,y))))
     // Models face +Z locally (field convention). The trainer uses the same
     // line as their creature but stays outside the two opposing positions.

@@ -305,6 +305,9 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const goal=story?.label??quest(s,t)
  const storyPlace:Place|undefined=story?.place??(story?.step==='report'?'lab':story?.step==='member'?'member':story?.step==='captain'?'captain':story?.target)
  const storyTravel=story?.step==='forest'||story?.step==='water'||story?.step==='travel'
+ const immersiveField=natureView&&!low&&(s.region==='school'||s.region==='forest')
+ const fieldGoal=immersiveField&&story?.step==='forest'&&s.region==='school'?t('森へ続く道を歩こう','Walk the path to the forest'):
+ immersiveField&&story?.step==='water'&&s.region==='forest'?t('水鏡学園へ続く道を歩こう','Walk the path to Mikagami'):goal
  const fieldNow=Date.now(),wildSites:Partial<Record<bio.Wild,{x:number;y:number;revealed:boolean}|null>>={}
  for(const id of fieldWilds(s.region)){
   const spot=fieldSpawn(s,id,fieldNow)
@@ -479,14 +482,14 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const seamless=!!(fieldBattle.current&&allow3d&&natureView&&battle&&(page==='battle'||page==='result'))
  if(page==='field'||seamless)fieldScene=<div data-gm-live-field="" className="gm-field-screen" data-scene-battle={seamless||undefined} hidden={study} inert={seamless||study}>
  {!seamless&&<>
- <div className="gm-strip gm-story-strip"><strong data-story-field=""><small>{t('次にやること','Next objective')}</small>{targetResting?t('足あとが途切れた。少ししてから周りを探そう。','The trail ends here. Check nearby again in a moment.'):goal}</strong>
+ <div className="gm-strip gm-story-strip"><strong data-story-field=""><small>{t('次にやること','Next objective')}</small>{targetResting?t('足あとが途切れた。少ししてから周りを探そう。','The trail ends here. Check nearby again in a moment.'):fieldGoal}</strong>
  {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('フィールドを平面表示','Show 2D field'):t('フィールドを立体表示','Show 3D field')} title={t('フィールドの表示を切り替える（V）','Change field view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
  {studyButton}<button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
  </>}
  <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial}:undefined} key={s.region} s={s} storyTarget={storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} followRoute={followRoute} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  {!seamless&&<div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
    skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
-   bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+t('目印をタップで移動','Tap to walk'))}</div>}</div>
+   bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+(immersiveField?t('地面をタップで移動 · ドラッグで見回す','Tap ground to walk · Drag to look'):t('目印をタップで移動','Tap to walk')))}</div>}</div>
  if(page==='field')return frame(null)
  if(page==='redPen')return box(<>{heading(t('先輩の赤ペン','Senior review'),()=>to('journal'))}<RedPencil s={s} t={t} save={trySave} motion={()=>to('motion')}/></>)
  if(page==='silkTrail')return box(<SilkTrail s={s} t={t} save={trySave} leave={()=>field()}/>)

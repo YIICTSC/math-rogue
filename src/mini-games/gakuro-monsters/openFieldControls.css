@@ -32,3 +32,17 @@
   right:calc(max(102px,17%) + 6px)
  }
 }
+
+/* A vertical phone is a tall playfield, not a landscape postcard. The touch
+   actions keep their own row below it; flat and battle layouts are unchanged. */
+@media (orientation:portrait){
+ .gm-game .gm-field-screen .gm-field:has(.gm-map[data-open-field]) .gm-map[data-open-field]{
+  align-self:stretch;flex:1 1 0;
+  min-height:0;width:100%;height:auto;max-width:none;aspect-ratio:auto;transform:none
+ }
+}
+@media (max-height:540px) and (orientation:landscape){
+ .gm-game .gm-field:has(.gm-map[data-open-field]) .gm-ctrl-actions button{
+  padding-inline:2px;font-size:clamp(10px,1.46vw,13px);letter-spacing:-.02em;white-space:nowrap;overflow-wrap:normal
+ }
+}
