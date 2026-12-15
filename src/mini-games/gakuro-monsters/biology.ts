@@ -894,10 +894,19 @@ export function captureRate(s:Save,b:Battle){
 function switchTo(b:Battle,index:number){
  b.active=index;b.serial++;b.action='swap';b.cardName='';b.cardEffect='normal';b.actualDeltas=undefined
 }
+export function canSwap(b:Battle,index:number){
+ return !b.outcome&&Number.isInteger(index)&&b.energy>=1&&!b.swapped&&index!==b.active&&b.allies[index]?.hp>0
+}
+// Low-level switch for simulations. Player input uses swapAndEndTurn.
 export function swap(b:Battle,index:number){
- if(!b.outcome&&b.energy>=1&&!b.swapped&&index!==b.active&&b.allies[index]?.hp>0){
-  switchTo(b,index);b.swapped=true;b.energy--;b.log='仲間交代。手札はそれぞれの仲間に残ります。'
- }
+ if(!canSwap(b,index))return false
+ switchTo(b,index);b.swapped=true;b.energy--;b.log='仲間交代。手札はそれぞれの仲間に残ります。'
+ return true
+}
+export function swapAndEndTurn(s:Save,b:Battle,index:number){
+ if(!swap(b,index))return false
+ endTurn(s,b)
+ return true
 }
 const power:Record<string,string>={水:'炎',炎:'草',草:'水',虫:'草',光:'虫',菌:'水'}
 export const elements=['炎','水','草','虫','光','菌','岩','雷','氷','魔'] as const
