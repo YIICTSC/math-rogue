@@ -57,6 +57,7 @@ jobs:
             /src/
             /scripts/
             /docs/gakuro-monsters/
+            /public/sfx/gakuro-monsters/
             /server/
             /build-tools/
             /public/fonts/
