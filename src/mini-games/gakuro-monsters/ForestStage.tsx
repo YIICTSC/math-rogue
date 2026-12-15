@@ -219,7 +219,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     // On a short landscape display, frame the full party between HP and cards.
     // A vertical lens shift and a wider shot keep the same view ratio and terrain.
     const shortLandscape=aspect>1.2&&landscapeScreen.matches?Math.max(0,Math.min(1,(420-canvas.clientHeight)/150)):0
-    const fit=shortLandscape>0&&safe&&p.battleView
+    const fit=landscapeScreen.matches&&safe&&p.battleView
     const verticalShift=fit?0:-.12*shortLandscape*cameraBlend
     camera.top=5.75+(halfHeight-5.75)*cameraBlend+verticalShift
     camera.bottom=-5+(-halfHeight+5)*cameraBlend+verticalShift
