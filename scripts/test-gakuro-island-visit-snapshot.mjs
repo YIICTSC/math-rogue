@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
+import {readFile} from 'node:fs/promises';
+import {runInNewContext} from 'node:vm';
 
 const out=await build({entryPoints:['src/mini-games/gakuro-island/islandVisitSnapshot.ts'],bundle:true,write:false,format:'esm',platform:'node'});
 const {encodeIslandVisitSnapshot:encode,decodeIslandVisitSnapshot:decode,createIslandVisitSnapshotLink:link}=
@@ -32,3 +34,28 @@ for(const start of ['https://example.test/math-rogue/?debug=1#old','https://exam
  assert(!u.href.includes('grass')&&!u.href.includes('nickname'));
 }
 console.log('PASS all 169 sizes: canonical terrain-only fragments, bounds and URL separation');
+
+const scope='https://example.test/math-rogue/';
+let handler,guestCached=false;
+const cachedMain=new Response('main shell'),cachedGuest=new Response('dedicated guest shell');
+const cacheLookup=(request)=>{
+ const url=typeof request==='string'?request:request.url;
+ if(guestCached&&url===scope+'island-visit.html')return cachedGuest;
+ if(url===scope||url===scope+'index.html')return cachedMain;
+};
+runInNewContext(await readFile('public/sw.js','utf8'),{
+ URL,Response,Request,Map,Promise,setTimeout,clearTimeout,
+ self:{location:new URL(scope),registration:{scope},addEventListener(event,fn){if(event==='fetch')handler=fn;}},
+ caches:{match:async request=>cacheLookup(request)},
+ fetch:async()=>{throw Error('simulated offline');},
+});
+function navigation(path){
+ let result;
+ handler({request:{method:'GET',mode:'navigate',url:scope+path},respondWith(promise){result=promise;},waitUntil(){}});
+ return result;
+}
+assert.equal((await navigation('island-visit.html')).status,503,'uncached visit never falls back to the title shell');
+guestCached=true;
+assert.equal(await (await navigation('island-visit.html')).text(),'dedicated guest shell');
+assert.equal(await (await navigation('unrelated')).text(),'main shell');
+console.log('PASS service worker preserves the dedicated visit page on reload/offline');

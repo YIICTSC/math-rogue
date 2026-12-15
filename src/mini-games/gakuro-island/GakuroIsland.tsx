@@ -299,7 +299,8 @@ import IslandHudActions from './IslandHudActions';
 import './islandResidentMap.css';
 
 type Mode='real'|'play';
-const IslandVisitSnapshotHost=React.lazy(()=>import('./IslandVisitSnapshotHost'));
+const IslandVisitSnapshotHost=!import.meta.env.VITE_APP_PLATFORM||import.meta.env.VITE_APP_PLATFORM==='web'
+ ?React.lazy(()=>import('./IslandVisitSnapshotHost')):null;
 const IslandVisitDevEntry=import.meta.env.DEV&&import.meta.env.VITE_ISLAND_VISIT_LOOPBACK==='1'
  ?React.lazy(()=>import('./IslandVisitDevEntry')):null;
 
@@ -3050,7 +3051,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       {panel==='learningBoard'&&state&&<><button type="button" data-island-festival-open disabled={Boolean(state.bambooExpedition.active)}
        onClick={()=>{clearControls();setMessage('');setFestivalStart(undefined);setPanel('festival');}}>{panelTitle('festival')}</button>
        <IslandLearningBoard identity={state} lang={lang} visual={<IslandLearningBoardVisual lowQuality={lowQuality} lang={lang}/>}/>
-       {import.meta.env.VITE_APP_PLATFORM!=='ios'&&import.meta.env.VITE_APP_PLATFORM!=='android'&&window.location.protocol==='https:'&&state.mode==='real'&&!assignment&&<React.Suspense fallback={null}>
+       {IslandVisitSnapshotHost&&window.location.protocol==='https:'&&state.mode==='real'&&!assignment&&<React.Suspense fallback={null}>
         <IslandVisitSnapshotHost lang={lang} project={()=>{const active=current.current;if(!active||active.mode!=='real')return null;
          const terrain=islandFieldStationWorld(active);
          return {width:terrain.width,height:terrain.height,center:active.position,tiles:terrain.tiles.map(({x,z,terrain})=>({x,z,terrain}))};

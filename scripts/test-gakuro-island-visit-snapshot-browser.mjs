@@ -22,12 +22,14 @@ try{
   createRoot(document.getElementById('root')).render(<Host lang={0} project={()=>geometry}/>);`,
   resolveDir:process.cwd(),sourcefile:'snapshot-host.tsx',loader:'tsx'}});
  for(const bundle of [guest,host])for(const file of bundle.outputFiles)files[file.path.split('/').at(-1)]=file.text;
+ const guestEntry=guest.outputFiles.find(file=>file.path.endsWith('.js')).path.split('/').at(-1).slice(0,-3);
+ const hostEntry=host.outputFiles.find(file=>file.path.endsWith('.js')).path.split('/').at(-1).slice(0,-3);
  const seen=[];
  const server=createServer({key:await readFile(key),cert:await readFile(crt)},(req,res)=>{
   seen.push(req.url);
   const isGuest=req.url==='/math-rogue/island-visit.html';
   if(isGuest||req.url==='/math-rogue/'){
-   const entry=isGuest?'island-visit':'snapshot-host';
+   const entry=isGuest?guestEntry:hostEntry;
    res.setHeader('Content-Type','text/html');
    res.end('<!doctype html><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="'+entry+'.css"><div id="root"></div><script type="module" src="'+entry+'.js"></script>');return;
   }
