@@ -1,6 +1,6 @@
 import {sweepSpots,type Region,type Save,type Wild} from './biology'
 
-export type HabitatKind='dew'|'leaf-shade'|'shade-glow'|'leaf-litter'|'slow-water'|'rapids'|'mineral-seam'|'burrow-tracks'|'lamp-path'|'return-loop'
+export type HabitatKind='dew'|'leaf-shade'|'shade-glow'|'leaf-litter'|'slow-water'|'rapids'|'mineral-seam'|'burrow-tracks'|'lamp-path'|'return-loop'|'cool-pool'|'warm-tracks'
 export type HabitatSite={readonly id:Wild;readonly region:Region;readonly site:{readonly x:number;readonly y:number};readonly kind:HabitatKind}
 type Tr=(ja:string,en:string)=>string
 const at=(id:Wild,region:Region,[x,y]:readonly[number,number],kind:HabitatKind):HabitatSite=>({id,region,site:{x,y},kind})
@@ -10,6 +10,7 @@ const sites:readonly HabitatSite[]=[
  at('ripple','water',sweepSpots.ripple,'slow-water'),at('reed','water',[10,7],'rapids'),
  at('geode','mine',[3,2],'mineral-seam'),at('mole','mine',[5,7],'burrow-tracks'),
  at('spark','city',[4,2],'lamp-path'),at('coil','city',[11,7],'return-loop'),
+ at('spring','volcano',[4,3],'cool-pool'),at('cinder','volcano',[10,4],'warm-tracks'),
 ]
 export function habitatSites(region:Region):readonly HabitatSite[]{
  return sites.filter(site=>site.region===region)
@@ -35,6 +36,8 @@ const clues={
  mole:{ja:['やわらかい土に三本の跡','もり上がった土が小さく動いた。手前の地面には三本のつめあと。','追いかけず、足を止めて地面を見よう。洞窟では、岩で埋めるくぼみは一つだけじゃないよ。'],en:['Three tracks in soft soil','A little mound shifts. Three claw marks cross the soil in front.','Stop and watch the ground instead of following. In the cave, look for more than one hollow to fill.']},
  spark:{ja:['光が通る床の線','床の線が二手に分かれる。一方には小さな電球。もう一方は電球をよけている。','ピカリスを呼ばず、ほおから出た光を目で追おう。どちらを通ったときに電球がつくかな？'],en:['Light along the floor','Two tracks split across the floor. One passes through a small lamp; the other bypasses it.','Watch the light from Spark’s cheeks without calling. Which path lights the lamp?']},
  coil:{ja:['鉄粉が描く帰り道','鉄粉の跡が線に沿って並ぶ。途切れた線のそばに、電池の反対側まで続く線がある。','コイラの道をふさがず、どこへもどるか見守ろう。回路室でも帰り道までつながっているかな？'],en:['A return path in iron filings','Iron filings trace the floor lines. One line breaks; the other runs back to the far terminal of the battery.','Let Coil pass and see where it returns. Does the circuit room have a complete path back too?']},
+ spring:{ja:['池のそばの冷たい岩','池の上には湯けむり。ユノユラはそこを離れ、日陰のひんやりした岩でひと休みしている。','岩のかげから静かに待とう。観測所で池の様子を記録するとき、目盛りは高めと低めのどちらがよさそう？'],en:['Cool rocks by the pool','Steam drifts over the pool. Spring leaves it to rest on a cool rock in the shade.','Wait quietly in the rock’s shade. For the pool reading at the station, would you try a higher or a lower setting?']},
+ cinder:{ja:['暖かい岩に残る足あと','冷えた岩では足あとが暗い。熱の残る岩の上に来ると、足あとが明るく浮かぶ。','はなれた所から灯りを目で追おう。観測所で火口台の様子を記録するとき、目盛りはどちらに動かすとよさそう？'],en:['Tracks on warm rock','Footprints look dark on cool rock. They glow on rock that still holds heat.','Watch the glow from a distance. For the crater platform reading, which direction would you turn the dial?']},
 } as const
 export function habitatClue(id:Wild,t:Tr):HabitatSite&{label:string;notice:string;hint:string}|undefined{
  if(!Object.hasOwn(clues,id))return undefined

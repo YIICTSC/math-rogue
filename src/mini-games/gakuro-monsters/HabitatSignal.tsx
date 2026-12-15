@@ -10,6 +10,8 @@ const details:Record<HabitatKind,readonly[string,string,HabitatTime]> = {
  'mineral-seam':['しま模様と鉱石','Striped rock','dusk'], 'burrow-tracks':['三本のつめあと','Three claw marks','day'],
  'lamp-path':['電球を通る線','Path through the lamp','dusk'],
  'return-loop':['電池への帰り道','Return to the battery','day'],
+ 'cool-pool':['冷たい日陰の岩','Cool shaded rock','dawn'],
+ 'warm-tracks':['暖かい岩の足あと','Tracks on warm rock','dusk'],
 }
 
 export function habitatAppearance(kind:HabitatKind,time:HabitatTime){
@@ -27,6 +29,8 @@ const shapes:Record<HabitatKind,React.ReactNode>={
  'burrow-tracks':<><path d="M-19 8C-14 8-11-1-5-4C1-7 6-6 11-1L17 8Z" fill="#62432f"/><path d="M-13 12L-5 5M-5 13L3 6M3 14L11 7"/><path className="gm-habitat-motion" d="M-6-7L-8-10M2-9V-13M9-7L12-10"/></>,
  'lamp-path':<><path d="M-19 2H-11L-4-7H-1M7-7H11L15 2H20M-11 2L-7 9H11L15 2" /><path d="M0-7H6M1-5L2-3H4L5-5"/><circle cx="3" cy="-7" r="4" fill="#9e6020"/><path className="gm-habitat-motion" d="M2-13V-15M8-11L10-13" /></>,
  'return-loop':<><path d="M-5-8H-15Q-19-8-19-3V6Q-19 10-15 10H14Q18 10 18 6V-4Q18-8 14-8H5M-10 2H-4M1 2H8M-3-13V-3M3-11V-5"/><circle cx="-14" cy="7" r=".8" fill="currentColor"/><circle cx="-9" cy="7" r=".8" fill="currentColor"/><circle cx="10" cy="7" r=".8" fill="currentColor"/></>,
+ 'cool-pool':<><ellipse cx="1" cy="8" rx="19" ry="5"/><path d="M-15 6L-10-2L-2-5L3 6Z" fill="#365161"/><path className="gm-habitat-motion" d="M9 3Q5 0 10-3Q14-5 10-8M15 3Q12 0 16-3" /></>,
+ 'warm-tracks':<><path d="M-20 10L-12 4L-3 8L5 3L17 7L20 11Z" fill="#6a473c"/><path d="M-16 3L-12-1L-9 3L-12 6Z" fill="#594942"/><path d="M-4 3L0-1L3 3L0 6Z" fill="#f0cc84"/><path d="M7-3L11-7L14-3L11 0Z" fill="#f0cc84"/><path className="gm-habitat-motion" d="M12-10L14-13" /></>,
 }
 
 export default function HabitatSignal({site,time,observed=false,english=false,compact=false}:{
