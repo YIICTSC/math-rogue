@@ -134,12 +134,12 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
   const clearView=ridge?ridge.clearView:initial.dragon?installRyuseiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.dragon):initial.stars?installHoshiyomiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.stars):initial.snow?installShiroganeLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.snow):initial.volcano?installGurenLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.volcano):initial.city?installRaimeiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.city):initial.mine?installIwamineLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.mine):initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
   // Both cameras share the same renderer and field scene. Battle framing and
   // the legacy overhead board keep their existing world projection.
-  const hasOpenField=!!initial.immersive&&!(initial.dragon||initial.stars)
-  if(hasOpenField)installOpenFieldLandscape(T,scene,initial.snow?'snow':initial.volcano?'volcano':initial.city?'city':initial.mine?'mine':initial.river?'water':initial.campus?'campus':'forest')
+  const hasOpenField=!!initial.immersive&&!(initial.dragon)
+  if(hasOpenField)installOpenFieldLandscape(T,scene,initial.stars?'stars':initial.snow?'snow':initial.volcano?'volcano':initial.city?'city':initial.mine?'mine':initial.river?'water':initial.campus?'campus':'forest')
   const follow=new T.PerspectiveCamera(50,1,.07,95)
   const lookAt=new T.Vector3(),ray=new T.Raycaster(),ndc=new T.Vector2(),intersection=new T.Vector3()
   const ground=new T.Plane(new T.Vector3(0,1,.012*sin60).normalize(),0)
-  const skyColor=initial.sky==='fog'?0xb4cdd3:initial.sky==='rain'?0x879ea9:initial.time==='night'?0x3c577b:initial.time==='dusk'?0xd6b6bd:initial.time==='dawn'?0xd6d7c1:initial.snow?0xbecfdf:initial.mine?0xcbd8df:initial.volcano?0xded0bd:0xb8d9e5
+  const skyColor=initial.stars?0x8992b6:initial.sky==='fog'?0xb4cdd3:initial.sky==='rain'?0x879ea9:initial.time==='night'?0x3c577b:initial.time==='dusk'?0xd6b6bd:initial.time==='dawn'?0xd6d7c1:initial.snow?0xbecfdf:initial.mine?0xcbd8df:initial.volcano?0xded0bd:0xb8d9e5
   const openFog=new T.Fog(skyColor,initial.sky==='fog'?9:16,initial.sky==='fog'?38:56),openSky=new T.Color(skyColor)
   let panorama=false,walked=false
   const picker:OpenFieldPicker=(cx,cy)=>{
