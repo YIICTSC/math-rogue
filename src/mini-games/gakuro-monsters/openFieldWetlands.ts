@@ -3,12 +3,12 @@ import type * as Three from 'three'
 type Engine=typeof Three
 type Basin=readonly [x:number,z:number,rx:number,rz:number,light:number,dark:number]
 const campus:readonly Basin[]=[
- [2.4,-11.8,7.25,4.3,0x64bdad,0x328aa0],
+ [2.4,-11.4,7.25,4.3,0x64bdad,0x328aa0],
  [-3.5,11.5,5.9,4.1,0x71c7b1,0x3c8f9a],
 ]
 const forest:readonly Basin[]=[
- [-.75,-13.1,7.7,5.35,0x65cbbb,0x377b94],
- [4.5,12.9,6.1,4.8,0x6bc5a5,0x367f86],
+ [-.75,-12.5,7.7,5.35,0x65cbbb,0x377b94],
+ [4.5,12.1,6.1,4.8,0x6bc5a5,0x367f86],
 ]
 const smooth=(value:number)=>{
  const t=Math.max(0,Math.min(1,value))
@@ -30,6 +30,21 @@ export function openFieldWetlandDepth(kind:string,x:number,z:number){
   const outside=smooth((Math.abs(z)-6.35)/1.28)
   return Math.max(depth,outside*smooth((1.23-edge(b,x,z))/.34))
  },0)
+}
+
+/** Sample the dry part of each shore for clustered sedges, not in the water. */
+export function wetlandSedges(kind:string):readonly (readonly [number,number])[]{
+ const plants:[number,number][]=[]
+ for(const b of basins(kind)){
+  const [cx,cz,rx,rz]=b
+  for(let i=0;i<26;i++){
+   const angle=i/26*Math.PI*2+.03
+   const f=1.12*radius(angle)
+   const x=cx+Math.cos(angle)*rx*f,z=cz+Math.sin(angle)*rz*f
+   if(Math.abs(z)>6.55)plants.push([x,z])
+  }
+ }
+ return plants
 }
 
 export function installOpenFieldWetlands(T:Engine,layer:Three.Group,kind:string){

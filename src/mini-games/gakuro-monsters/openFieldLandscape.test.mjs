@@ -27,20 +27,25 @@ test('original distant hills, trees and grass use six bounded meshes and no text
   assert.equal(layer.children[0].geometry.attributes.position.count,4225)
   assert.equal(layer.children[0].geometry.attributes.color.count,4225)
   counts.push(layer.children.map(m=>m.count??0))
-  for(const m of layer.children){assert.equal(m.material.map,null);assert.ok(m.count===undefined||m.count<=220)}
+  for(const m of layer.children){assert.equal(m.material.map,null);assert.ok(m.count===undefined||m.count<=260)}
   layer.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}})
  }
- assert.ok(counts.every(c=>c.at(-2)===148))
+ assert.ok(counts.every(c=>c.at(-2)>148&&c.at(-2)<=260))
 })
 
 test('campus and forest have visible basin surfaces outside playable tiles',()=>{
- for(const [kind,cx,cz] of [['campus',2.4,-11.8],['forest',-.75,-13.1]]){
+ for(const [kind,cx,cz] of [['campus',2.4,-11.4],['forest',-.75,-12.5]]){
   const scene=new Three.Scene()
   installOpenFieldLandscape(Three,scene,kind)
   const water=scene.getObjectByName('open-field-wetland-water')
   assert.ok(water?.isMesh)
   const positions=water.geometry.attributes.position
-  for(let i=0;i<positions.count;i++)assert.ok(Math.abs(positions.getZ(i))>6.3)
+  let near=0
+  for(let i=0;i<positions.count;i++){
+   assert.ok(Math.abs(positions.getZ(i))>6.3)
+   if(positions.getZ(i)>-7.4&&positions.getZ(i)<-6.3)near++
+  }
+  assert.ok(near>0,'the north shore comes within two tiles of the north row')
   assert.ok(openFieldHeight(cx,cz,kind)<positions.getY(0)-.15)
   assert.ok(openFieldHeight(cx,-6.3,kind)>positions.getY(0))
  }

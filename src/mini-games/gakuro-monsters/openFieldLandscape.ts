@@ -1,5 +1,5 @@
 import type * as Three from 'three'
-import {installOpenFieldWetlands,openFieldWetlandDepth,WETLAND_LEVEL} from './openFieldWetlands'
+import {installOpenFieldWetlands,openFieldWetlandDepth,wetlandSedges,WETLAND_LEVEL} from './openFieldWetlands'
 
 type Engine=typeof Three
 export type OpenFieldLandscapeKind='campus'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
@@ -124,6 +124,13 @@ export function installOpenFieldLandscape(T:Engine,scene:Three.Scene,kind:OpenFi
   const x=cx+(random()-.5)*2.1,z=cz+(random()-.5)*1.4,s=.56+random()*.8
   const gridY=z*Math.sqrt(.75)+4.5, y=(4.5-gridY)*.012+.007
   put(grass,x,y,z,s,s,s,random()*6.283,(kind==='mine'?[0x8d8154,0x9c8a59,0xa1955f,0x7c754c]:[0x537e49,0x71984f,0x779b58,0x538451])[i%4])
+ }
+ // Reuse the grass batch for upright sedges at the shore. The playable board is untouched.
+ for(const [cx,cz] of wetlandSedges(kind))for(let i=0;i<2;i++){
+  const x=cx+i*.19,z=cz+(i-.5)*.14
+  const y=openFieldHeight(x,z,kind)
+  if(Math.abs(z)<=6.3||y<WETLAND_LEVEL+.02)continue
+  put(grass,x,y-.05,z,.69,1.82+i*.43,.75,i*2.4,i===0?0x4c7953:0x779953)
  }
  function batch(parts:readonly Part[],geo:Three.BufferGeometry,double=false){
   if(!parts.length){geo.dispose();return}
