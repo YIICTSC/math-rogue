@@ -60,6 +60,7 @@ try{
   await press(page.locator('[data-island-winter-hear]'));
   await page.locator('[data-island-winter-event=heard]').waitFor();
   const winter=await read();assert(winter.island.winterResidentEvent.completed);
+  await press(page.locator('.island-resident-details:not([open]) > summary'));
   await press(page.locator('[data-open-island-villa]'));
   const villa=page.locator('[data-island-villa]');
   const link=key=>villa.locator(key);

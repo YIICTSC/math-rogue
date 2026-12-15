@@ -1,27 +1,39 @@
 import React from 'react';
-import {BookOpen,ClipboardList,Gift,Heart,MessagesSquare} from 'lucide-react';
+import {BookOpen,ClipboardList,Gift,Heart,Volume2,VolumeX} from 'lucide-react';
 import type {IslandState,Item} from './engine';
 import {RESIDENT_GIFT_ITEMS,residentFriendship} from './friendship';
 import {residentErrand} from './residentErrands';
 import {getResidentActivity} from './residentErrandRecords';
 import './islandFriendship.css';
 
-type Props={state:IslandState;id:string;name:string;schedule:string;dialogue:string;notice:string;lang:0|1|2;itemName:(item:Item)=>string;onGift:(item:Item)=>void;onAccept:()=>void;onDeliver:()=>void;onStudy:()=>void;onReplay?:()=>void;children?:React.ReactNode};
-export function IslandFriendshipPanel({state,id,name,schedule,dialogue,notice,lang,itemName,onGift,onAccept,onDeliver,onStudy,onReplay,children}:Props){
+type Props={state:IslandState;id:string;name:string;schedule:string;dialogue:string;notice:string;lang:0|1|2;itemName:(item:Item)=>string;onGift:(item:Item)=>void;onAccept:()=>void;onDeliver:()=>void;onStudy:()=>void;onReplay?:()=>void;voiceMuted?:boolean;onToggleVoice?:()=>void;children?:React.ReactNode};
+export function IslandFriendshipPanel({state,id,name,schedule,dialogue,notice,lang,itemName,onGift,onAccept,onDeliver,onStudy,onReplay,voiceMuted,onToggleVoice,children}:Props){
  const L=(ja:string,en:string,kana:string)=>[ja,en,kana][lang];
  const info=residentFriendship(state,id),choices=RESIDENT_GIFT_ITEMS.filter(item=>state.inventory[item]>0);
  const errand=residentErrand(state,id);
  const activity=errand?.activity?getResidentActivity(errand.activity):null;
  const event=activity?.kind==='event';
+ const sentences=dialogue.trim().split(/(?<=[。！？!?])\s*|(?<=\.)\s+/);
+ const lead=sentences.length>=3&&sentences[0].length<12?2:1;
+ const compact=sentences.length>lead&&dialogue.length>(lang===1?100:52);
+ const caption=compact?sentences.slice(0,lead).join(lang===1?' ':''):dialogue;
  const levels=[L('知り合い','Acquaintance','しりあい'),L('顔なじみ','Familiar face','かおなじみ'),L('友だち','Friend','ともだち'),L('大切な友だち','Close friend','たいせつな ともだち')];
  return <div className="island-friendship" data-island-resident={id} data-resident-friendship={info.points}>
-  <div className="island-friendship-card"><div className="island-friendship-icon" aria-hidden><MessagesSquare size={24}/></div>
-   <div><h3>{name}</h3><p>{schedule}</p></div>
-   <div className="island-friendship-level"><Heart size={14} aria-hidden/><strong>{levels[info.level]}</strong><span aria-label={L('なかよし度','Friendship points','なかよしど')}>{info.points}</span></div>
+  <div className="island-resident-speech">
+   <blockquote>{caption}{compact&&<details className="island-resident-full-line">
+    <summary tabIndex={0}>{L('全文','Full line','ぜんぶ よむ')}</summary><span>{sentences.slice(lead).join(lang===1?' ':'')}</span>
+   </details>}</blockquote>
+   {(onReplay||onToggleVoice)&&<div className="island-resident-voice-tools">
+    {onReplay&&<button type="button" data-island-resident-replay onClick={onReplay} aria-label={L('もう一度聞く','Replay voice (Japanese)','もういちど きく')} title={L('もう一度聞く','Replay voice','もういちど きく')}>↻</button>}
+    {onToggleVoice&&<button type="button" onClick={onToggleVoice} aria-pressed={voiceMuted} aria-label={L('住人の声を消音','Mute resident voices','じゅうにんの こえを けす')} title={L('住人の声','Resident voices','じゅうにんの こえ')}>{voiceMuted?<VolumeX size={17}/>:<Volume2 size={17}/>}</button>}
+   </div>}
   </div>
-  <blockquote>{dialogue}</blockquote>
-  {onReplay&&<button type="button" data-island-resident-replay onClick={onReplay}>{L('もう一度聞く','Replay voice (Japanese)','もういちど きく')}</button>}
   <p className="island-friendship-notice" role="status">{notice}</p>
+  <details className="island-resident-details" key={id}>
+   <summary tabIndex={0}>{L('お願い・贈り物','Requests and gifts','おねがい・おくりもの')}{errand&&errand.status!=='completed'&&<span aria-hidden> · !</span>}</summary>
+   <div className="island-resident-details-body">
+    <div className="island-friendship-card"><div><h3>{name}</h3><p>{schedule}</p></div>
+      <div className="island-friendship-level"><Heart size={14} aria-hidden/><strong>{levels[info.level]}</strong><span aria-label={L('なかよし度','Friendship points','なかよしど')}>{info.points}</span></div></div>
   {children}
   {errand&&<section className="island-errand" data-resident-errand={errand.status} data-resident-errand-item={errand.item} data-resident-errand-quantity={errand.quantity} data-resident-errand-activity={errand.activity}>
    <h3><ClipboardList size={17} aria-hidden/>{activity?.title[lang]??L('きょうのおつかい','Today’s errand','きょうの おつかい')}{event&&<small> · {L('住人イベント','Resident event','じゅうにんイベント')}</small>}</h3>
@@ -44,5 +56,7 @@ export function IslandFriendshipPanel({state,id,name,schedule,dialogue,notice,la
    <ul className="island-list">{choices.map(item=><li key={item}><span>{itemName(item)} × {state.inventory[item]}{info.likes.includes(item)&&<small className="island-friendship-liked">{L('好物','Favorite','すきな もの')}</small>}</span>
     <button data-resident-gift={item} onClick={()=>onGift(item)} disabled={state.energy<=0} aria-label={L(itemName(item)+'を渡す','Give '+itemName(item),itemName(item)+'を わたす')}>{L('渡す','Give','わたす')} · 1</button></li>)}</ul>}
   {state.energy<=0&&!info.giftedToday&&choices.length>0&&<p>{L('問題を解くとエネルギーを補充できます。','Solve a problem to replenish energy.','もんだいを とくと エネルギーが ふえるよ。')}</p>}
+   </div>
+  </details>
  </div>;
 }

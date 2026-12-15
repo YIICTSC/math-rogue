@@ -75,7 +75,7 @@ try{
  assert.equal(await scene.locator('[data-island-resident-kind]').count(),28);
  await page.screenshot({path:join(output,'wave-four-actual-island.png')});
  const talk=page.locator('[data-island-talk]'),id=await talk.getAttribute('data-island-talk');
- await talk.tap();
+ await talk.tap();await page.locator('.island-resident-details:not([open]) > summary').tap();
  assert.equal(id,'hotaru');
  const resident=page.getByRole('dialog',{name:'住民と話す'});
  const section=resident.locator('[data-resident-errand]');
@@ -92,7 +92,7 @@ try{
  assert.equal(await energy(),startEnergy);
  await button('閉じる').tap();await button('島のタイトルへ').click();await page.reload({waitUntil:'commit'});await chooseIsland();
  await page.getByRole('button',{name:/つづきから/}).click();
- await talk.tap();
+ await talk.tap();await page.locator('.island-resident-details:not([open]) > summary').tap();
  await resident.locator('[data-resident-errand=accepted]').waitFor();
  assert.equal(await section.getAttribute('data-resident-errand-activity'),'lanternShadeTest');
  const costEnergy=await energy(),before=Number(await resident.locator('[data-resident-friendship]').getAttribute('data-resident-friendship'));

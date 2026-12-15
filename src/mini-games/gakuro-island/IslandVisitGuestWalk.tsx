@@ -161,7 +161,6 @@ function Walk({lang,map,onLeave,onBackToMap,startAt,checkpoints,onObserve}:
    <h4 id={title} style={{margin:0}}>{tr(lang,'地形を散策','Walk the terrain','ちけいを さんさく')}</h4>
    {compactProgress&&<div data-island-visit-walk-progress>
     <p role="status" aria-live="polite" aria-atomic="true">{compactProgress}</p>
-    <small>{tr(lang,'移動：矢印・WASD','Move: arrows / WASD','やじるし・WASDで いどう')}</small>
    </div>}
    {onBackToMap&&<button type="button" onClick={()=>{stop();onBackToMap(point);}} style={{...button,fontSize:'1rem'}}>{tr(lang,'地形図に戻る','Back to terrain map','ちけいずに もどる')}</button>}
   </div>
@@ -172,7 +171,10 @@ function Walk({lang,map,onLeave,onBackToMap,startAt,checkpoints,onObserve}:
     :onCheckpoint.done?tr(lang,'観察を記録済み','Observation marked','かんさつを つけたよ')
     :tr(lang,`地点 ${onCheckpoint.id} を観察した`,`Observe landmark ${onCheckpoint.id}`,`ばしょ ${onCheckpoint.id} を かんさつした`)}
   </button>}
-  <p id={help} style={{margin:0}} data-island-visit-walk-help>{tr(lang,'見るだけの散策です。WASD・矢印キー・画面の矢印で移動。島には何も保存しません。','Look around with WASD, arrow keys, or the on-screen arrows. No changes are saved.','みるだけの さんさくだよ。キーか がめんの やじるしで あるこう。しまには ほぞん しないよ。')}</p>
+  <div className="island-visit-readonly">
+   <b>{tr(lang,'見るだけ · 保存なし','View only · Nothing saved','みるだけ・ほぞん なし')}</b>
+   <span id={help} className="island-hud-a11y" data-island-visit-walk-help>{tr(lang,'WASD・矢印キー・画面の矢印で移動します。','Move with WASD, arrow keys, or the on-screen arrows.','キーか がめんの やじるしで いどうするよ。')}</span>
+  </div>
   <div tabIndex={0} ref={focus} role="group" aria-label={tr(lang,'散策の操作','Walking controls','さんさくの そうさ')} aria-describedby={help} data-island-visit-guest-controls
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))stop();}}
     onKeyUp={e=>{keys.current.delete(e.code);}}
@@ -203,7 +205,7 @@ function Walk({lang,map,onLeave,onBackToMap,startAt,checkpoints,onObserve}:
    </div>}
   </div>
   <div data-island-visit-guest-footer>
-  <p role="status" aria-atomic="true" style={{margin:0}} data-island-visit-guest-position={point?`${point.x},${point.z}`:undefined}>
+  <p role="status" aria-atomic="true" style={{margin:0}} className={point&&tag?'island-hud-a11y':undefined} data-island-visit-guest-position={point?`${point.x},${point.z}`:undefined}>
    {point&&tag?tr(lang,`現在地：${labels[tag][lang]}（${point.x+1}, ${point.z+1}）`,`You are here: ${labels[tag][lang]} (${point.x+1}, ${point.z+1})`,`いま いる ばしょ：${labels[tag][lang]}（${point.x+1}, ${point.z+1}）`)
     :tr(lang,'歩ける場所はありません。地形図は見ることができます。','There is no walkable land. You can still look at the map.','あるける ばしょは ないよ。ちけいずは みられるよ。')}
   </p>

@@ -62,6 +62,8 @@ export interface IslandSceneProps {
   highlandRamp?:IslandHighlandRampVisual;
   bridgeAxes?:Readonly<Record<string,'x'|'z'>>;
   paused?:boolean;
+  /** Camera-only target while a local resident is speaking. Never persisted. */
+  conversationResident?:string;
   /** Retain the rendered backdrop but yield GPU time to the map/work planner. */
   quietBackdrop?:boolean;
   oceanDive?:{submerged:boolean;spots:readonly IslandScenePoint[]};
