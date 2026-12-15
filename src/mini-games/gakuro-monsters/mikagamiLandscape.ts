@@ -20,7 +20,7 @@ export function installMikagamiLandscape(T:Engine,scene:Three.Scene,grid:FieldGr
   }
   for(let x=0;x<15;x++)for(let row=0;row<10;row++){
     const channel=x===5||x===9
-    const green=[0x5f9e7e,0x65a97c,0x61a17d,0x70aa80]
+    const green=[0x609f7d,0x64a47d,0x62a07d,0x66a57e]
     const trail=row===5&&x>=1&&x<=12||x===12&&row>=2&&row<=5||x===4&&row>=2&&row<=5||x===10&&row>=5&&row<=7
     if(!channel)cell(x,row,-.085,1.003,.16,pitch+.005,trail?0xd0bb87:green[(x*5+row*7)%4])
     else cell(x,row,-.18,1.003,.18,pitch+.005,x===5?0x39ada7:0x257eb0)
@@ -36,7 +36,7 @@ export function installMikagamiLandscape(T:Engine,scene:Three.Scene,grid:FieldGr
         const z=row+.13*(row%2)
         for(let j=0;j<8;j++){
           const a=j*Math.PI/4
-          cell(col+.22*Math.sin(a),z+.119*Math.cos(a),-.083,.135,.012,.022,0xa3eee4,-a,boxes)
+          cell(col+.22*Math.sin(a),z+.119*Math.cos(a),-.083,.135,.012,.022,0xa3eee4,a,boxes)
         }
       }else{
         for(let k=0;k<2;k++)for(const s of [-1,1])
