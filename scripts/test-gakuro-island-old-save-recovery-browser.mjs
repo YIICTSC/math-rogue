@@ -82,7 +82,7 @@ try{
   const talk=field(p).locator('[data-island-talk="'+req.residentId+'"]');
   await talk.click();
   const speech=p.getByRole('dialog',{name:'住民と話す',exact:true});await speech.waitFor();
-  await speech.locator('.island-resident-details:not([open]) > summary').click();
+  await speech.locator('[data-resident-command=request]').click();
   await speech.locator('[data-resident-errand-action=deliver]').click();
   await speech.getByRole('status').filter({hasText:/おつかい完了/}).waitFor();
   await speech.locator('[data-resident-errand=completed]').waitFor();
@@ -110,7 +110,7 @@ try{
    const committedBytes=await bytes(b);
    const speech=b.getByRole('dialog',{name:'住民と話す',exact:true});
    await field(b).locator('[data-island-talk="'+req.residentId+'"]').click();
-   await speech.locator('.island-resident-details:not([open]) > summary').click();
+   await speech.locator('[data-resident-command=request]').click();
   await speech.locator('[data-resident-errand-action=deliver]').click();
    await speech.getByRole('status').filter({hasText:/つづきから.*開き直して/}).waitFor();
    assert(await speech.locator('[data-resident-errand=accepted]').isVisible(),'rejected delivery does not pretend to succeed');
@@ -129,7 +129,7 @@ try{
    assert.deepEqual(await bytes(b),committedBytes,'leaving the obsolete tab cannot touch primary or backup');
    await bt(b,/つづきから/).click();await field(b).waitFor();
    await field(b).locator('[data-island-talk="'+req.residentId+'"]').click();
-   await speech.locator('.island-resident-details:not([open]) > summary').click();
+   await speech.locator('[data-resident-command=request]').click();
    await speech.locator('[data-resident-errand=completed]').waitFor();
    assert.equal(await speech.locator('[data-resident-errand-action=deliver]').count(),0,'reward cannot be claimed again');
    const after=await parsed(b);

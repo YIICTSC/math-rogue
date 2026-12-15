@@ -57,10 +57,11 @@ try{
   assert.equal(before.island.lodgeStay,undefined);
   assert.equal(before.villa,null);
   await press(page.locator('[data-island-talk=komugi]'));
+  await press(page.locator('[data-resident-command=talk]'));
   await press(page.locator('[data-island-winter-hear]'));
   await page.locator('[data-island-winter-event=heard]').waitFor();
   const winter=await read();assert(winter.island.winterResidentEvent.completed);
-  await press(page.locator('.island-resident-details:not([open]) > summary'));
+  await press(page.locator('[data-resident-command=request]'));
   await press(page.locator('[data-open-island-villa]'));
   const villa=page.locator('[data-island-villa]');
   const link=key=>villa.locator(key);

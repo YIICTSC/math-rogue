@@ -61,7 +61,7 @@ try{
  await page.screenshot({path:join(output,'meal-eaten.png')});
  await tap(inventory.getByRole('button',{name:'閉じる',exact:true}));await page.keyboard.press('e');
  const resident=page.locator('[data-island-resident]');await resident.waitFor();
- await tap(resident.locator('.island-resident-details:not([open]) > summary'));
+ await tap(resident.locator('[data-resident-command=gift]'));
  await tap(resident.locator('[data-resident-gift=eggplantTomatoBake]'));
  await resident.locator('[data-resident-gifted]').waitFor();
  const state=await save();

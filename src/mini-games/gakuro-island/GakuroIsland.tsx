@@ -3217,15 +3217,16 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
        onDining={onHomeDining} onMove={setHomeSession} onExit={closeHome} onStudy={openStudy} onPlace={(item,p)=>homeAction((s,r)=>placeHomeFurniture(s,r,item,p.x,p.z))}
        onRotate={p=>homeAction((s,r)=>rotateHomeFurniture(s,r,p.x,p.z))} onRemove={p=>homeAction((s,r)=>removeHomeFurniture(s,r,p.x,p.z))}/>}
       {panel==='villa'&&state&&<IslandVilla allowAmbience={sound&&!study&&!facilityNotesOpen} identity={state} avatar={state.avatar} owner={state} lang={lang} lowQuality={lowQuality} onBack={()=>setPanel('resident')}/>}
-      {panel==='resident'&&state&&activeResident&&<IslandFriendshipPanel state={state} id={activeResident.id} name={activeResident.name} schedule={scheduleLabel(activeResident.schedule)}
+      {panel==='resident'&&state&&activeResident&&<IslandFriendshipPanel key={activeResident.id} state={state} id={activeResident.id} name={activeResident.name} schedule={scheduleLabel(activeResident.schedule)}
        dialogue={lang===0?residentLine?.ja??activeResident.dialogue:lang===1?residentLine?.english??('Good to see you! '+scheduleLabel(activeResident.schedule)+'.'):residentLine?.kana??('あえて うれしいな！ '+scheduleLabel(activeResident.schedule)+'。')}
        onReplay={sound&&!residentVoiceMuted&&residentSpeaker&&residentLine?()=>playResidentVoice(residentSpeaker):undefined}
        voiceMuted={residentVoiceMuted} onToggleVoice={sound?()=>{if(!residentVoiceMuted)stopResidentVoice();setResidentVoiceMuted(!residentVoiceMuted);}:undefined}
-       notice={message===L('なかよし度が1上がりました。','Friendship increased by 1.','なかよしどが 1 あがったよ。')?'':message} lang={lang} itemName={item} onGift={sendGift} onAccept={()=>useResidentErrand('accept')} onDeliver={()=>useResidentErrand('deliver')} onStudy={openStudy}>
+       notice={message===L('なかよし度が1上がりました。','Friendship increased by 1.','なかよしどが 1 あがったよ。')?'':message} lang={lang} itemName={item} onGift={sendGift} onAccept={()=>useResidentErrand('accept')} onDeliver={()=>useResidentErrand('deliver')} onStudy={openStudy}
+       talkActions={<IslandWinterResidentConversation key={activeResident.id} state={state} id={activeResident.id} lang={lang} disabled={study!==0} onHear={hearWinterConversation}/>}
+       requestActions={<>
         {activeResident.id==='komugi'&&<button type="button" data-open-island-villa onClick={()=>{clearControls();setMessage('');setPanel('villa');}}>{L('別荘の話をする','Talk about the villa','べっそうの はなしを する')}</button>}
         <IslandConstructionLesson state={state} lang={lang} view="resident" resident={activeResident.id} onAccept={acceptBuildLesson}/>
-        <IslandWinterResidentConversation key={activeResident.id} state={state} id={activeResident.id} lang={lang} disabled={study!==0} onHear={hearWinterConversation}/>
-       </IslandFriendshipPanel>}
+       </>}/>}
       {panel==='farm'&&activeFarm&&state&&<IslandFarmPanel season={getConditions(state).season} plot={activeFarm} lang={lang} crops={farmOptions} growth={activeFarm.waterings} notice={message} hasCan={state.inventory.wateringCan>0}
        harvestReceipt={farmHarvestReceipt}
        robot={activeFarm.crop&&<IslandFarmRobotPanel key={activeFarm.id} lang={lang} crop={CROP_CATALOG[activeFarm.crop].names[lang]}

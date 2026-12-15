@@ -588,7 +588,7 @@ try{
  if(await page.locator('[data-island-service-dialog][open]').count())await page.locator('[data-island-service-close]').tap();
    await button('閉じる').tap();await talkButton.tap();
  assert.equal(await bond.getAttribute('data-resident-friendship'),'1','A second same-day conversation never increases friendship');
- await bond.locator('.island-resident-details:not([open]) > summary').tap();
+ await bond.locator('[data-resident-command=gift]').tap();
  const gift=bond.locator('[data-resident-gift=watermelonSorbet]');
  await gift.tap();await bond.locator('[data-resident-gifted]').waitFor();
  const points=person==='shion'?'4':'3';

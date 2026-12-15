@@ -77,7 +77,7 @@ try{
     await hit(p.getByRole('button',{name:spec.start}));await hit(page.getByRole('button',{name:spec.continued}));
    };
    const openVilla=async()=>{
-    await hit(page.locator('[data-island-talk=komugi]'));await hit(page.locator('.island-resident-details:not([open]) > summary'));await hit(page.locator('[data-open-island-villa]'));
+    await hit(page.locator('[data-island-talk=komugi]'));await hit(page.locator('[data-resident-command=request]'));await hit(page.locator('[data-open-island-villa]'));
     await page.getByRole('dialog',{name:spec.title}).waitFor();
    };
    const node=selector=>page.locator('[data-island-villa]').locator(selector);
@@ -89,7 +89,7 @@ try{
    await enter();await openVilla();
    await hit(node('button').filter({hasText:new RegExp('^'+spec.later+'$')}));
    assert.equal(await vRead(),null);
-   await hit(page.locator('.island-resident-details:not([open]) > summary'));await hit(page.locator('[data-open-island-villa]'));await openRoom();
+   await hit(page.locator('[data-resident-command=request]'));await hit(page.locator('[data-open-island-villa]'));await openRoom();
    await node('[data-villa-tile="1,1"]').waitFor();
    if(noWebGL||spec.lang==='hi'){
     await node('[data-island-home-renderer=grid]').waitFor({state:'attached'});

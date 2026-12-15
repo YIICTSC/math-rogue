@@ -155,13 +155,13 @@ try{
 
  await sound(false);
  const muted=await countAudio();
- await talk.tap();await page.locator('.island-resident-details:not([open]) > summary').tap();await dialog.waitFor();
+ await talk.tap();await page.locator('[data-resident-command=talk]').tap();await dialog.waitFor();
  assert.equal(await replay.count(),0,'mute hides replay but reading still present');
  assert.match(await dialog.locator('blockquote').textContent(),new RegExp(target.words));
  await page.waitForTimeout(400);assert.equal(await countAudio(),muted,'mute does not start an utterance');
  await close();await sound(true);
  const restoredVoice=await countAudio();
- await talk.tap();await page.locator('.island-resident-details:not([open]) > summary').tap();await dialog.waitFor();
+ await talk.tap();await page.locator('[data-resident-command=request]').tap();await dialog.waitFor();
  await page.waitForFunction(n=>window.residentVoiceProof.length>n,restoredVoice);
  assert.deepEqual(await page.evaluate(()=>window.residentVoiceProof.at(-1)),first);
  const coins=(await save()).coins,energy=Number(await field.getAttribute('data-island-energy'));
@@ -171,7 +171,7 @@ try{
  await close();await b('島のタイトルへ').click({noWaitAfter:true});
  await page.reload({waitUntil:'commit'});await open();await played(target.days);
  assert.equal(await position(),spec.approach.x+','+spec.approach.z);
- await talk.tap();await page.locator('.island-resident-details:not([open]) > summary').tap();await dialog.locator('[data-resident-errand=accepted]').waitFor();
+ await talk.tap();await page.locator('[data-resident-command=request]').tap();await dialog.locator('[data-resident-errand=accepted]').waitFor();
  await section.locator('[data-resident-errand-action=deliver]').tap();await dialog.locator('[data-resident-errand=completed]').waitFor();
  const paid=await save();
  assert.equal(paid.inventory[target.item],0);assert.equal(paid.coins,coins+target.coins);
@@ -179,7 +179,7 @@ try{
  assert.equal(paid.residentProgression.playedDays,target.days);
  await close();await b('島のタイトルへ').click({noWaitAfter:true});
  await page.reload({waitUntil:'commit'});await open();await played(target.days);
- await talk.tap();await page.locator('.island-resident-details:not([open]) > summary').tap();await dialog.locator('[data-resident-errand=completed]').waitFor();
+ await talk.tap();await page.locator('[data-resident-command=request]').tap();await dialog.locator('[data-resident-errand=completed]').waitFor();
  assert.equal(await section.locator('[data-resident-errand-action=deliver]').count(),0);
  assert.equal((await save()).coins,paid.coins);
  assert.deepEqual(errors,[]);

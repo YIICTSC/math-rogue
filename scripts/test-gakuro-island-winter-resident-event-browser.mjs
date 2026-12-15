@@ -37,7 +37,7 @@ try{
    await entry.getByRole('button',{name:kana?/この\s*じょうけんで\s*(?:はじめる|かいし)/:'この条件で開始',exact:!kana}).click();
    await page.getByRole('button',{name:mode==='play'?'練習の島':/つづきから/}).click();
    await page.locator('[data-island-talk="komugi"]').click();
-   await page.locator('[data-island-resident="komugi"]').waitFor();await page.locator('.island-resident-details:not([open]) > summary').click();
+   await page.locator('[data-island-resident="komugi"]').waitFor();await page.locator('[data-resident-command=talk]').click();
   };
   await page.goto(origin+(kana?'?lang=hi':'?lang=ja'));
   await page.evaluate(async({mode,key})=>{
