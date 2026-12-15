@@ -59,10 +59,16 @@ const treesFor=(region:Region)=>region==='dragon'?spires:region==='stars'?moonTr
 const free=(x:number,y:number,region:Region)=>x>=0&&x<15&&y>=0&&y<10&&
  !(region==='school'&&x===9&&y!==5&&y!==6)&&!(region==='water'&&(x===5||x===9)&&y!==5)&&
  !treesFor(region).some(([a,b])=>x===a&&y===b)
-function distance(p:Pos,k:Place){return Math.hypot(p.x-places[k][0],p.y-places[k][1])}
-function nearby(p:Pos,net:boolean,s:Save){
+export type MeadowWildSites=Readonly<Partial<Record<Wild,{x:number;y:number;revealed:boolean}|null>>>
+function siteFor(k:Place,sites?:MeadowWildSites){
+ const live=wild(k)?sites?.[k]:undefined
+ if(live===null)return null
+ return live??{x:places[k][0],y:places[k][1],revealed:true}
+}
+function distance(p:Pos,k:Place,sites?:MeadowWildSites){const q=siteFor(k,sites);return q?Math.hypot(p.x-q.x,p.y-q.y):Infinity}
+function nearby(p:Pos,net:boolean,s:Save,sites?:MeadowWildSites){
  // Research-only appearances never displace the original encounters.
- return regionPoints(s).filter(k=>!dielTarget(k)&&(!net||wild(k))&&distance(p,k)<=1.5).sort((a,b)=>distance(p,a)-distance(p,b))[0]
+ return regionPoints(s).filter(k=>!dielTarget(k)&&(!net||wild(k))&&distance(p,k,sites)<=1.5).sort((a,b)=>distance(p,a,sites)-distance(p,b,sites))[0]
 }
 function route(from:Pos,to:Pos,region:Region){
  const queue=[{x:from.x,y:from.y,path:[] as Pos[]}],seen=new Set([from.x+15*from.y])
@@ -93,15 +99,16 @@ const volcanoSites={thermal:[places.thermal[0],places.thermal[1]],school:[places
 const snowSites={cave:[places.ice[0],places.ice[1]],school:[places.snowCaptain[0],places.snowCaptain[1]],fluff:[places.fluff[0],places.fluff[1]],floe:[places.floe[0],places.floe[1]],exit:[places.volcanoExit[0],places.volcanoExit[1]]} as const
 const starSites={runes:[places.runes[0],places.runes[1]],school:[places.starsCaptain[0],places.starsCaptain[1]],wisp:[places.wisp[0],places.wisp[1]],veil:[places.veil[0],places.veil[1]],exit:[places.snowExit[0],places.snowExit[1]]} as const
 const dragonSites={relic:[places.relic[0],places.relic[1]],school:[places.dragonCaptain[0],places.dragonCaptain[1]],scale:[places.scale[0],places.scale[1]],fang:[places.fang[0],places.fang[1]],exit:[places.starsExit[0],places.starsExit[1]]} as const
-export function forestActors(s:Save){
+export function forestActors(s:Save,sites?:MeadowWildSites){
  if(s.region!=='forest'&&s.region!=='water'&&s.region!=='school'&&s.region!=='mine'&&s.region!=='city'&&s.region!=='volcano'&&s.region!=='snow'&&s.region!=='stars'&&s.region!=='dragon')return []
  return regionPoints(s).flatMap(k=>{
   if(k!=='spore'&&k!=='glint'&&k!=='lantern'&&k!=='ripple'&&k!=='reed'&&k!=='chime'&&k!=='silk'&&k!=='wing'&&k!=='ember'&&k!=='leaf'&&k!=='aqua'&&k!=='geode'&&k!=='mole'&&k!=='spark'&&k!=='coil'&&k!=='spring'&&k!=='cinder'&&k!=='fluff'&&k!=='floe'&&k!=='wisp'&&k!=='veil'&&k!=='scale'&&k!=='fang')return []
-  return [{id:k,x:places[k][0],y:places[k][1],near:distance(s,k)<=2.5}]
+  const site=siteFor(k,sites)
+  return site?.revealed?[{id:k,x:site.x,y:site.y,near:distance(s,k,sites)<=2.5}]:[]
  })
 }
 type BattleView={foeId:string;allyId:string;action?:'idle'|'attack'|'hit'|'win'|'capture'|'guard'|'special'|'swap'|'walk'|'evolve';actionKey?:number|string}
-type Props={suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
+type Props={wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
 const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:boolean}){
  return <svg className="gm-land" viewBox="0 0 750 500" preserveAspectRatio="none" aria-hidden="true">
  <defs>
@@ -293,7 +300,7 @@ export default function Meadow(props:Props){
   // A new area has no previous footprints. Avoid starting the companion
   // directly on an encounter or beyond the edge of the map.
   const around=[[-1,0],[0,1],[1,0],[0,-1]].map(([dx,dy])=>({x:s.x+dx,y:s.y+dy}))
-  return around.find(p=>free(p.x,p.y,s.region)&&!regionPoints(s).some(k=>distance(p,k)===0))??around.find(p=>free(p.x,p.y,s.region))??{x:s.x,y:s.y}
+  return around.find(p=>free(p.x,p.y,s.region)&&!regionPoints(s).some(k=>distance(p,k,props.wildSites)===0))??around.find(p=>free(p.x,p.y,s.region))??{x:s.x,y:s.y}
  })
  const [motion,setMotion]=useState({dx:0,dy:1,moving:false,stepMs:136}),[knob,setKnob]=useState([0,0])
  const path=useRef<{steps:Pos[];goal?:Place}>({steps:[]})
@@ -302,12 +309,23 @@ export default function Meadow(props:Props){
   path.current={steps:[]}
   const live=latest.current.s,guest=dielVisitor(live)
   const fallback=!net&&guest&&distance(pos.current,guest)<=1.5?guest:undefined
-  latest.current.visit(nearby(pos.current,net||observe,live)??fallback,net,observe)
+  const sites=latest.current.wildSites
+  const found=nearby(pos.current,net||observe,live,sites)??fallback
+  if(found&&wild(found)&&siteFor(found,sites)?.revealed===false){latest.current.discoverWild?.(found);return}
+  if(!found){
+   const hidden=regionPoints(live).find(k=>wild(k)&&siteFor(k,sites)?.revealed===false&&distance(pos.current,k,sites)<=2.5)
+   if(hidden&&wild(hidden)){latest.current.discoverWild?.(hidden);return}
+  }
+  latest.current.visit(found,net,observe)
+ }
+ function actOnGoal(goal:Place){
+  if(wild(goal)&&siteFor(goal,latest.current.wildSites)?.revealed===false){latest.current.discoverWild?.(goal);return}
+  latest.current.visit(goal,false,true)
  }
  function walk(x:number,y:number,goal?:Place){
   if(latest.current.suspended)return
   const steps=route(pos.current,{x,y},s.region)
-  if(goal&&distance(pos.current,goal)<1.5){path.current={steps:[]};latest.current.visit(goal,false,true);return}
+  if(goal&&distance(pos.current,goal,latest.current.wildSites)<1.5){path.current={steps:[]};actOnGoal(goal);return}
   if(steps.length)path.current={steps,goal}
  }
  useEffect(()=>{
@@ -355,7 +373,7 @@ export default function Meadow(props:Props){
    if(latest.current.s.walk!==undefined)follow(p)
    latest.current.move(next)
    const goal=path.current.goal
-   if(goal&&distance(next,goal)<=1.1){path.current={steps:[]};latest.current.visit(goal,false,true)}
+   if(goal&&distance(next,goal,latest.current.wildSites)<=1.1){path.current={steps:[]};actOnGoal(goal)}
   }
   const id=setInterval(()=>step(),24)
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',reset)
@@ -374,17 +392,20 @@ export default function Meadow(props:Props){
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage battleView={props.battleView} x={s.x} y={s.y} {...motion} actors={forestActors(s)} trees={treesFor(s.region)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
+     <ForestStage battleView={props.battleView} x={s.x} y={s.y} {...motion} actors={forestActors(s,props.wildSites)} trees={treesFor(s.region)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
   </div>}
   {enabled&&!ready&&<span className="gm-forest-loading" role="status">{t('立体のフィールドを準備中…','Loading 3D field…')}</span>}
   {regionPoints(s).map(k=>{
-   const [x,y,ja,en]=places[k]
+   const q=siteFor(k,props.wildSites)
+   if(!q)return null
+   const {x,y,revealed}=q,[,,ja,en]=places[k]
+   if(!revealed)return <button type="button" className="gm-poi" key={k} data-wild-trace="" data-story-target={props.storyTarget===k||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t('生きものの痕跡を調べる','Inspect a creature trace')}><i aria-hidden>⌁</i><span>{t('痕跡','Trace')}</span></button>
    const lift=s.region==='forest'&&Math.abs(s.x-x)<=2&&s.y>=y&&s.y-y<=2||undefined
    if(dielTarget(k))return <button className="gm-poi gm-wild gm-visitor" key={k} data-landmark={k} data-lift={lift} data-visitor={k}
-    data-close={distance(s,k)<=2.5||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)+' · '+t('生態研究','Observe only')}>
+    data-close={distance(s,k,props.wildSites)<=2.5||undefined} style={at(x,y)} onClick={e=>{e.stopPropagation();walk(x,y,k)}} aria-label={t(ja,en)+' · '+t('生態研究','Observe only')}>
      <MonstersStage3D monsterId={k} name={name(k)} lowPower mode="dex"/>
      <span>{(s.diel?.logs.includes(k)?'✓ ':'✧ ')+t(ja,en)}</span>
    </button>
