@@ -62,3 +62,11 @@
 /* In the original forest the lower eastern exit must not share a touch target
    with the ecology hint. The western corner stays free of the new exits. */
 .gm-game .gm-map:has(.gm-ridge-flat-link) .gm-habitat-marker{right:auto;left:5px;bottom:5px}
+
+/* Crater observations must not be covered by the touch stick on short screens.
+   Keep the underlying field visible and restore the controls after dismissal. */
+.gm-field[data-crater-reading] :is(.gm-stick,.gm-ctrl-actions){visibility:hidden}
+.gm-map .gm-habitat-note[data-crater-note]{
+ z-index:9;width:min(350px,calc(100% - 16px));max-width:none;
+ max-height:calc(100% - 16px);box-sizing:border-box;overflow-y:auto;touch-action:pan-y
+}
