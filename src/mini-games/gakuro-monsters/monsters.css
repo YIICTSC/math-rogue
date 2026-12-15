@@ -1070,7 +1070,8 @@
  .gm-game .gm-battle:not([data-seamless-battle])>.gm-hand b{
   display:inline-block;margin:0 2px 0 0
  }
- .gm-game .gm-battle:not([data-seamless-battle])>.gm-actions{
+ .gm-game .gm-battle:not([data-seamless-battle])>.gm-actions:where(*),
+ .gm-game .gm-battle:not([data-seamless-battle])>.gm-actions:has(>button:nth-child(6)){
   grid-area:5/1/6/3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:0
  }
  .gm-game .gm-battle:not([data-seamless-battle])>.gm-actions button{
