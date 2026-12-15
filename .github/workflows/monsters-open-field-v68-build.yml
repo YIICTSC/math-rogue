@@ -1,0 +1,105 @@
+name: Monsters open fields V68 type and build (no deploy)
+on:
+  push:
+    branches: [codex/monsters-open-field-v68-build]
+    paths: [.github/workflows/monsters-open-field-v68-build.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [web]
+    timeout-minutes: 40
+    runs-on: ubuntu-24.04
+    env:
+      SUITE: ${{ matrix.build }}
+      NODE_OPTIONS: --max-old-space-size=5200
+      VITE_ENABLE_DEBUG_FEATURES: ${{ matrix.build != 'store' && matrix.build != 'off' && 'true' || 'false' }}
+      VITE_WEB_PERFORMANCE_MODE: ${{ matrix.build != 'store' && 'true' || 'false' }}
+      VITE_WEB_PRELOAD_ENABLED: ${{ matrix.build != 'store' && 'false' || 'true' }}
+      VITE_PAID_EDITION: ${{ matrix.build != 'store' && 'false' || 'true' }}
+      VITE_APP_PLATFORM: ${{ matrix.build != 'store' && 'web' || 'ios' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: a62de1bfef3720c18287057cc7542c3907ea44c5
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /docs/*
+            !/docs/*/
+            /public/*
+            !/public/*/
+            /.agents/*
+            !/.agents/*/
+            /public/sfx/*
+            !/public/sfx/*/
+            /public/models/*
+            !/public/models/*/
+            /public/images/*
+            !/public/images/*/
+            /public/sprites/*
+            !/public/sprites/*/
+            /.agents/skills/*
+            !/.agents/skills/*/
+            /public/sprites/dungeons1/*
+            !/public/sprites/dungeons1/*/
+            /.agents/skills/pixelcore/*
+            !/.agents/skills/pixelcore/*/
+            /public/sprites/high-school/*
+            !/public/sprites/high-school/*/
+            /public/sprites/paper-plane/*
+            !/public/sprites/paper-plane/*/
+            /src/
+            /scripts/
+            /docs/gakuro-monsters/
+            /server/
+            /build-tools/
+            /public/fonts/
+            /public/sfx/quiz-show/
+            /public/sfx/gakuro-monsters/
+            /public/enemy-illustrations/
+            /public/sprites/gakuro-monsters/
+            /public/sprites/mini-game-launcher/
+            /public/sprites/mini-game-titles/
+            /public/sprites/after-school-rush/
+            /public/sprites/high-school/characters/
+            /public/sprites/dungeons1/actions/
+            /public/sprites/wandering-student/
+            /public/models/gakuro-monsters/
+            /public/models/protagonists/
+            /public/images/star-rescue/
+            /public/models/star-rescue/
+            /public/sprites/paper-plane/bridge/
+            /public/sprites/paper-plane/pilots/
+            /public/sfx/paper-plane-voices/
+            /public/banners/
+            /public/sfx/dungeons-chronicles/
+            /.agents/skills/pixelcore/assets/
+            /public/bgm-new/paper_plane_setup.mp3
+            /public/web-audio/bgm-new/paper_plane_setup.ogg
+            /public/bgm-new/star-tide/star_tide_sky.mp3
+            /public/web-audio/bgm-new/star-tide/star_tide_sky.ogg
+            /public/bgm-new/paper_plane_battle.mp3
+            /public/web-audio/bgm-new/paper_plane_battle.ogg
+            /public/bgm-new/victory.mp3
+            /public/web-audio/bgm-new/victory.ogg
+      - run: test "$(git rev-parse HEAD)" = a62de1bfef3720c18287057cc7542c3907ea44c5
+      - run: test "$(git rev-parse HEAD^{tree})" = 667077c4a2eae93078f59cb66ddf1153dc479a84
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --test src/mini-games/gakuro-monsters/*.test.mjs
+
+      - run: mkdir -p ~/.local/share/fonts && cp public/fonts/DotGothic16-Regular.ttf ~/.local/share/fonts/ && fc-cache -f && fc-match :lang=ja
+      - run: pnpm run typecheck
+      - run: pnpm exec vite build
