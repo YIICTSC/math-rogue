@@ -1,5 +1,6 @@
 import type * as Three from 'three'
 import type {FieldGrid} from './mikagamiLandscape'
+import {ridgeBlocked,ridgeWalkable} from './forestAnnex'
 
 type Engine=typeof Three
 const step=.25
@@ -25,7 +26,8 @@ export function installRidgeLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,tre
   const track=(Math.abs(y-5)<.44&&x<=8)||(Math.abs(x-7)<.41&&y>=2&&y<5.2)||
    (Math.abs(x-9)<.40&&y>=5&&y<=8.2)
   const base=track?0xb9a475:Math.abs(y-w)<.33&&x>3?0x519da1:y>=6.7?0x4b8b74:0x82a564
-  tint.setHex(base).multiplyScalar(.94+.055*Math.sin(x*2.5+y*2.2)+.02*Math.cos(x*7-y*2.3))
+  const sunGap=Math.max(0,1-Math.hypot((x-7)*1.35,(y-5)*2.4))
+  tint.setHex(base).multiplyScalar(.94+.055*Math.sin(x*2.5+y*2.2)+.02*Math.cos(x*7-y*2.3)+.35*sunGap)
   colors.push(tint.r,tint.g,tint.b)
   if(i<cols&&j<rows){
    const p=j*(cols+1)+i
@@ -60,7 +62,10 @@ export function installRidgeLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,tre
   crowns.setColorAt(i*2,tint.setHex(y>=6?0x246352:0x426e4b))
   crowns.setColorAt(i*2+1,tint.setHex(y>=6?0x347a61:0x69945a))
  });crownsAt()
- const stones=new T.InstancedMesh(new T.DodecahedronGeometry(.50),new T.MeshLambertMaterial(),36)
+ // Solid brush, cliff edges and boulders make the collision mask readable.
+ const treeCells=new Set(trees.map(([x,y])=>x+','+y))
+ const rims=ridgeBlocked.filter(([x,y])=>!treeCells.has(x+','+y)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>ridgeWalkable({x:x+dx,y:y+dy})))
+ const stones=new T.InstancedMesh(new T.DodecahedronGeometry(.50),new T.MeshLambertMaterial(),36+rims.length*2)
  root.add(stones)
  for(let i=0;i<36;i++){
   const lower=i>=16,k=lower?i-16:i,ang=k*2.398,rr=.15+k*.044
@@ -68,5 +73,17 @@ export function installRidgeLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,tre
   d.position.set(g.xOf(x),ridgeHeight(x,y)+.043+k%3*.03,g.zOf(y));d.scale.set(.18+(k%5)*.024,.16+(k%3)*.06,.17+(k%3)*.05);d.rotation.set(0,ang,0)
   d.updateMatrix();stones.setMatrixAt(i,d.matrix);stones.setColorAt(i,tint.setHex(lower?[0x518c89,0x84a79b,0x3a756b][k%3]:[0x9b9178,0xaf9e89,0xd0b889][k%3]))
  }
+ rims.forEach(([x,y],i)=>{
+  const seed=(x*37+y*83)%13, marsh=y>=6, base=ridgeHeight(x,y)
+  for(let layer=0;layer<2;layer++){
+   const sign=layer?1:-1, w=.75+seed*.035, h=marsh?.48:.72+(seed%4)*.06
+   d.position.set(g.xOf(x)+sign*.12,base+h*.27,g.zOf(y)+sign*.11)
+   d.scale.set(w,h,.78+seed*.018);d.rotation.set(layer*.2,seed*.47+layer*.9,layer*.16);d.updateMatrix()
+   const j=36+i*2+layer
+   stones.setMatrixAt(j,d.matrix)
+   stones.setColorAt(j,tint.setHex(marsh?(layer?0x587e67:0x456851):(layer?0x8a8d6d:0x6b7160)))
+  }
+ })
+ stones.computeBoundingSphere()
  return {terrain,clearView:(x:number,y:number,_blend=0,eye?:Three.Vector3)=>crownsAt(eye,x,y)}
 }
