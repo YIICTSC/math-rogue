@@ -85,3 +85,5 @@
 .gakuro-island .island-sheet>.island-notebook-tab-rail>button{
  flex:none;min-height:44px;padding:.24rem .51rem;white-space:nowrap;scroll-snap-align:start
 }
+.gakuro-island .island-hud-quick{display:grid;grid-template-columns:minmax(0,1fr);gap:.24rem;justify-items:end}
+.gakuro-island .island-hud-context{align-items:end}
