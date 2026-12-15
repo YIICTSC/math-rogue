@@ -85,7 +85,7 @@ export function IslandHome({state,session,lang,lowQuality,study,notice,itemName,
    <button type="button" aria-pressed={build} onClick={()=>switchMode('build')}><Hammer size={16}/>{L('ビルド','Build','ビルド')}</button>
    {hero&&<span className="island-home-character" data-island-home-character-name><IslandIndoorPortrait avatar={avatar} lang={lang} className="island-home-character-photo"/>{hero}</span>}
   </nav>
-  <p className="island-home-help">{build?L('マスを選んで家具を置いたり、向きを変えたりできます。','Select a tile to place or rotate furniture.','マスを えらんで、かぐを おいたり まわしたり できるよ。'):L('スティック・WASD・矢印キーで歩けます。','Move with the stick, WASD, or arrow keys.','スティック・WASD・やじるしで あるけるよ。')}</p>
+  <details className="island-home-help island-hud-help"><summary>{L('操作','Controls','そうさ')}</summary><p>{build?L('マスを選んで家具を置いたり、向きを変えたりできます。','Select a tile to place or rotate furniture.','マスを えらんで、かぐを おいたり まわしたり できるよ。'):L('スティック・WASD・矢印キーで歩けます。','Move with the stick, WASD, or arrow keys.','スティック・WASD・やじるしで あるけるよ。')}</p></details>
   <div className="island-home-layout">
    <IslandHomeView room={room} furniture={objects} position={session.position} selected={build?selected:null} avatar={avatar} owner={state} label={hero?roomLabel+' · '+hero:roomLabel} lowQuality={lowQuality} designs={designs} onReady={setViewReady}/>
    {!viewReady&&designs.wall&&<div className="island-home-design-wall" data-home-wall-design aria-hidden="true">

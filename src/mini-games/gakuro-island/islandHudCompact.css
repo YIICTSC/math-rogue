@@ -1,0 +1,87 @@
+/* The island view, not the chrome, is the main surface. */
+.gakuro-island .island-hud-a11y{
+ position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);
+ white-space:nowrap;border:0
+}
+.gakuro-island .island-hud{gap:.32rem;align-items:center}
+.gakuro-island .island-hud-card{
+ display:flex;align-items:center;min-width:0;min-height:35px;padding:.25rem .55rem;
+ border-radius:999px;background:#fff8e9e9;box-shadow:0 2px 8px #133e3524
+}
+.gakuro-island .island-hud-card:has(strong:empty){display:none}
+.gakuro-island .island-hud-card strong{font-size:.8rem;max-width:min(31vw,16rem)}
+.gakuro-island .island-hud>.island-energy{border-radius:999px;min-height:35px;padding-inline:.43rem}
+.gakuro-island .island-hud button{
+ width:44px;min-width:44px;min-height:44px;border-radius:50%;
+ background:#fff8e9f4;box-shadow:0 2px 9px #173f3a30
+}
+.gakuro-island .island-hud button:hover:not(:disabled){background:white}
+.gakuro-island .island-hud .island-hud-actions button:focus-visible{outline-offset:2px}
+.gakuro-island .island-bottom{align-items:end}
+.gakuro-island .island-bottom>.island-message{
+ position:absolute;left:50%;bottom:calc(100% + .42rem);transform:translateX(-50%);
+ width:max-content;max-width:min(92%,32rem);padding:.27rem .63rem;font-size:.83rem;line-height:1.28
+}
+.gakuro-island .island-hud-context{
+ display:flex;min-width:0;justify-content:flex-end;align-items:center;gap:.28rem;max-width:min(72vw,22rem)
+}
+.gakuro-island .island-hud-quick{min-width:0}
+.gakuro-island .island-hud-context :is(button,summary){min-height:44px}
+.gakuro-island .island-hud-quick>button{
+ min-width:0;max-width:100%;white-space:normal;line-height:1.15;
+ padding:.35rem .55rem;font-size:.83rem;background:#fff8e9f4
+}
+.gakuro-island .island-hud-quick>button svg{flex:none}
+.gakuro-island .island-hud-more{position:relative;flex:none}
+.gakuro-island .island-hud-more>summary{
+ list-style:none;display:grid;place-items:center;width:44px;min-width:44px;border-radius:50%;
+ border:1px solid #51877666;background:#fff8e9;color:var(--deep);cursor:pointer
+}
+.gakuro-island .island-hud-more>summary::marker{content:''}
+.gakuro-island .island-hud-more>summary::-webkit-details-marker{display:none}
+.gakuro-island .island-hud-more>summary:focus-visible,.gakuro-island .island-hud-help>summary:focus-visible{
+ outline:3px solid #ec8a53;outline-offset:2px
+}
+.gakuro-island .island-hud-more[open]>summary{background:#dbeed1}
+.gakuro-island .island-hud-more-list{
+ position:absolute;z-index:7;inset:auto 0 calc(100% + .35rem) auto;display:grid;gap:.26rem;
+ width:max-content;max-width:min(72vw,20rem);max-height:clamp(5rem,45dvh,19rem);overflow:auto;overscroll-behavior:contain;
+ background:#fff8e9;border-radius:12px;padding:.35rem;border:1px solid #51877675;box-shadow:0 4px 14px #173f3a44
+}
+.gakuro-island .island-hud-more-list>button{justify-content:start;white-space:normal;text-align:start;line-height:1.2}
+.gakuro-island .island-notebook-now{border:1px solid #9db39b;border-radius:.72rem;padding:0 .55rem;margin-bottom:.46rem;background:#edf1dd}
+.gakuro-island .island-notebook-now>summary{display:flex;align-items:center;gap:.4rem;cursor:pointer;min-height:44px}
+.gakuro-island .island-notebook-now>summary::after{content:'▾';margin-inline-start:auto}
+.gakuro-island .island-notebook-now[open]>summary::after{content:'▴'}
+.gakuro-island .island-notebook-now p{margin:0 0 .48rem}
+.gakuro-island .island-compact-sheet-header>.island-eyebrow{display:none}
+.gakuro-island .island-compact-sheet-header{align-items:center}
+.gakuro-island .island-compact-sheet-header>h2{grid-row:1;min-width:0;overflow-wrap:anywhere}
+.gakuro-island .island-compact-sheet-header>button{grid-row:1;min-height:44px}
+.gakuro-island .island-interior-sheet>.island-compact-sheet-header{box-shadow:none;padding-bottom:.28rem;margin-bottom:.35rem}
+.gakuro-island .island-interior-sheet>.island-compact-sheet-header .island-interior-avatar{width:1.55rem;height:1.55rem;opacity:.72}
+.gakuro-island .island-interior-sheet>.island-compact-sheet-header .island-interior-avatar img{width:100%;height:1.55rem}
+.gakuro-island .island-service-menu .island-service-interact{font-size:.92rem;box-shadow:none}
+.gakuro-island .island-service-menu .island-service-options>button{box-shadow:none}
+.gakuro-island .island-service-menu .island-service-label small{display:inline-flex;margin-inline-start:.25em;vertical-align:middle}
+.gakuro-island .island-hud-help{justify-self:start;color:#315949}
+.gakuro-island .island-hud-help>summary{min-height:44px;cursor:pointer;padding:.55rem .24rem}
+.gakuro-island .island-hud-help[open]>p{padding:0 .25rem .3rem}
+.gakuro-island .island-visit-readonly{width:fit-content;border-radius:999px;background:#e0eddd;padding:.26rem .6rem;font-size:.76rem}
+.gakuro-island [data-island-visit-guest-footer]:has(>.island-hud-a11y){grid-template-columns:1fr}
+@media(max-width:380px){
+ .gakuro-island .island-hud{gap:.22rem}
+ .gakuro-island .island-hud-actions{gap:.22rem}
+ .gakuro-island .island-hud-card strong{max-width:24vw}
+}
+@media (max-height:420px) and (orientation:landscape){
+ .gakuro-island .island-hud-card,.gakuro-island .island-hud>.island-energy{min-height:31px}
+ .gakuro-island .island-hud-help>summary{min-height:38px}
+}
+.gakuro-island .island-sheet>.island-notebook-tab-rail{
+ flex-wrap:nowrap;overflow:auto;overscroll-behavior-inline:contain;scroll-padding-inline:.15rem;
+ scroll-snap-type:x proximity;padding:.13rem .14rem .3rem;scrollbar-width:thin
+}
+.gakuro-island .island-sheet>.island-notebook-tab-rail>button{
+ flex:none;min-height:44px;padding:.24rem .51rem;white-space:nowrap;scroll-snap-align:start
+}
