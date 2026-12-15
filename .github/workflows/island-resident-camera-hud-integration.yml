@@ -148,8 +148,14 @@ jobs:
              if(low){
               await page.waitForFunction(id=>document.querySelector('[data-island-home-map-character='+id+'] img')?.naturalWidth>0,id);
               assert.equal(await room.locator('canvas').count(),0,'the lightweight interior never starts a WebGL renderer');
-             }else assert(requests.glb>0,'normal quality attempted the real protagonist GLB');
-             if(blocked)assert(requests.png>0,'model failure requested the real protagonist portrait');
+             }else {
+             for(let i=0;requests.glb===0&&i<80;i++)await page.waitForTimeout(100);
+             assert(requests.glb>0,'normal quality attempted the real protagonist GLB');
+            }
+             if(blocked){
+             for(let i=0;requests.png===0&&i<80;i++)await page.waitForTimeout(100);
+             assert(requests.png>0,'model failure requested the real protagonist portrait');
+            }
              const initial=await pose(),stick=home.getByRole('group',{name:'室内の移動'});
              if(touch){
               const bounds=await stick.boundingBox();
