@@ -1,33 +1,37 @@
 import type * as Three from 'three'
 
 type Engine=typeof Three
-export type OpenFieldLandscapeKind='campus'|'forest'
+export type OpenFieldLandscapeKind='campus'|'forest'|'water'
 
 const clamp=(v:number,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v))
 const smooth=(v:number)=>{const t=clamp(v);return t*t*(3-2*t)}
 const hill=(x:number,z:number,cx:number,cz:number,sx:number,sz:number)=>Math.exp(-(((x-cx)/sx)**2+((z-cz)/sz)**2))
 
+const channelX=(z:number,side:number)=>side*2+side*.74*Math.sin(Math.max(0,Math.abs(z)-5.7)*.25)+.48*Math.sin(z*.14)*smooth((Math.abs(z)-5.7)/5)
 // Original distant terrain: the height of the playable board is unchanged.
 // Flat mesh beneath the store/campus/forest tiles prevents horizon gaps with a
 // low camera; rolling ridges begin beyond the existing interaction boundary.
 export function openFieldHeight(x:number,z:number,kind:OpenFieldLandscapeKind):number{
  const edge=Math.max(Math.abs(x)-7.8,Math.abs(z)-6.3)
  const blend=smooth(edge/5.2)
- const rise=kind==='forest'?1.12:1
+ const rise=kind==='forest'?1.12:kind==='water'?.72:1
  const ridges=
     3.9*hill(x,z,-13,-13,8,7)+3.1*hill(x,z,12,-15,8,7)+
     7.2*hill(x,z,-23,-28,15,11)+8.8*hill(x,z,14,-33,13,11)+
     4.6*hill(x,z,26,5,12,13)+3.5*hill(x,z,-26,13,14,13)+
     4.3*hill(x,z,10,25,13,9)+2.5*hill(x,z,-11,23,12,12)
  const folds=.27*Math.sin(x*.48+z*.21)+.31*Math.cos(z*.45-x*.14)
- return -.27+blend*(rise*ridges+folds-.13)
+ const y=-.27+blend*(rise*ridges+folds-.13)
+ if(kind!=='water'||Math.abs(z)<5.75)return y
+ const d=Math.min(Math.abs(x-channelX(z,-1)),Math.abs(x-channelX(z,1)))
+ return -.27+smooth((d-.7)/4)*(y+.27)
 }
 
 export function installOpenFieldLandscape(T:Engine,scene:Three.Scene,kind:OpenFieldLandscapeKind){
  const layer=new T.Group()
  layer.name='open-field-landscape'
  scene.add(layer)
- const palette=kind==='forest'?[0x39624a,0x55946e,0x72946f,0x75886e]:[0x65a571,0x86b97b,0xa3ad79,0x879278]
+ const palette=kind==='forest'?[0x39624a,0x55946e,0x72946f,0x75886e]:kind==='water'?[0x5e9f84,0x74ac8d,0x6b9d96,0x648994]:[0x65a571,0x86b97b,0xa3ad79,0x879278]
  const ground=new T.PlaneGeometry(112,112,64,64)
  ground.rotateX(-Math.PI/2)
  const xyz=ground.attributes.position,colours=new Float32Array(xyz.count*3)
@@ -43,6 +47,25 @@ export function installOpenFieldLandscape(T:Engine,scene:Three.Scene,kind:OpenFi
  ground.setAttribute('color',new T.BufferAttribute(colours,3))
  ground.computeVertexNormals()
  layer.add(new T.Mesh(ground,new T.MeshLambertMaterial({vertexColors:true})))
+ if(kind==='water'){
+  // The two streams extend beyond the existing board only as scenery.
+  const vertices:number[]=[],rgb:number[]=[],indices:number[]=[]
+  for(const channel of [-1,1])for(const direction of [-1,1]){
+   const offset=vertices.length/3
+   for(let k=0;k<=48;k++){
+    const z=direction*(5.76+k*.70),x=channelX(z,channel),width=.49+smooth(k/8)*(.20+.11*Math.sin(k*.26))
+    for(const side of [-1,1]){
+     vertices.push(x+side*width,-.120-.0005*k,z)
+     c.setHex(channel<0?0x3b9d97:0x3c7b9c).multiplyScalar(1+.04*Math.cos(k*.6+side));rgb.push(c.r,c.g,c.b)
+    }
+    if(k<48){const j=offset+k*2;indices.push(j,j+1,j+2,j+1,j+3,j+2)}
+   }
+  }
+  const water=new T.BufferGeometry();water.setIndex(indices)
+  water.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  water.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  layer.add(new T.Mesh(water,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
+ }
 
  // Batched broadleaf groves and rock outcrops outside the trail. No new
  // texture requests, per-tree draw calls, or extra animation loop.
@@ -55,6 +78,7 @@ export function installOpenFieldLandscape(T:Engine,scene:Three.Scene,kind:OpenFi
    const a=random()*Math.PI*2, r=11+random()*34, x=Math.cos(a)*r,z=Math.sin(a)*r
    if(Math.abs(x)<9.9&&Math.abs(z)<8.9)continue
    if(Math.abs(z)<2&&Math.abs(x)<19)continue // clear view across the route edges
+   if(kind==='water'&&Math.min(Math.abs(x-channelX(z,-1)),Math.abs(x-channelX(z,1)))<1.4)continue
    const y=openFieldHeight(x,z,kind),scale=.55+random()*.9, turn=random()*Math.PI
    const tint=[0x356648,0x3e7754,0x51834f,0x5e8657][i%4]
    put(barks,x,y+.55*scale,z,.16*scale,1.1*scale,.15*scale,turn,0x67533e)
@@ -64,7 +88,7 @@ export function installOpenFieldLandscape(T:Engine,scene:Three.Scene,kind:OpenFi
  }
  // Short grass at genuine ground height, concentrated in groups and off the
  // crossing; ordinary 2D boards do not render these foreground silhouettes.
- const patches=kind==='forest'?[[-4,-2],[1.4,-2.9],[3.8,3.1],[-3.3,3.4]]:[[-5.25,-.6],[-2.8,-2.2],[.25,3.5],[4.8,-1.12]]
+ const patches=kind==='forest'?[[-4,-2],[1.4,-2.9],[3.8,3.1],[-3.3,3.4]]:kind==='water'?[[-5.3,2.6],[-4.7,-2.1],[.1,3.8],[4.9,1.9]]:[[-5.25,-.6],[-2.8,-2.2],[.25,3.5],[4.8,-1.12]]
  for(const [cx,cz] of patches)for(let i=0;i<37;i++){
   const x=cx+(random()-.5)*2.1,z=cz+(random()-.5)*1.4,s=.56+random()*.8
   const gridY=z*Math.sqrt(.75)+4.5, y=(4.5-gridY)*.012+.007
