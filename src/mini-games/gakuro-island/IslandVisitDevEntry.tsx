@@ -9,6 +9,7 @@ type Props={lang:0|1|2;project:()=>IslandVisitHostGeometry|null;publicVisit?:boo
 /** The explicit localhost experiment and the independently gated public read-only visit. */
 export default function IslandVisitDevEntry({lang,project,publicVisit=false}:Props){
  const current=useRef(project);current.current=project;
+ const opened=useRef<IslandVisitPreview|null>(null);
  const staged=useRef<IslandVisitPreview|null>(null);
  const loopback=publicVisit||typeof window==='undefined'?null:islandVisitLoopbackUrl({
   dev:import.meta.env.DEV,
@@ -21,7 +22,7 @@ export default function IslandVisitDevEntry({lang,project,publicVisit=false}:Pro
  const endpoints=publicVisit&&import.meta.env.VITE_ISLAND_VISIT_PUBLIC==='1'?
   islandVisitPublicEndpoints(import.meta.env.VITE_ISLAND_VISIT_PUBLIC_URL,localLocation):null;
  const status=endpoints?.status;
- const [verifiedStatus,verifyStatus]=useState<string|null>(null);
+ const [verifiedStatus,verifyStatus]=useState<{url:string;cottages:boolean}|null>(null);
  useEffect(()=>{
   if(!status)return;
   const controller=new AbortController();
@@ -30,23 +31,26 @@ export default function IslandVisitDevEntry({lang,project,publicVisit=false}:Pro
    .then(async response=>{
     if(!response.ok)return;
     const value:unknown=await response.json();
-    if(!controller.signal.aborted&&isIslandVisitPublicAvailable(value))verifyStatus(status);
+    if(!controller.signal.aborted&&isIslandVisitPublicAvailable(value))verifyStatus({url:status,cottages:!!value&&typeof value==='object'&&'cottages' in value&&value.cottages===true});
    }).catch(()=>{}).finally(()=>clearTimeout(coldLimit));
   return ()=>{clearTimeout(coldLimit);controller.abort();};
  },[status]);
- const url=publicVisit?(status&&verifiedStatus===status?endpoints?.socket:null):loopback;
+ const url=publicVisit?(status&&verifiedStatus?.url===status?endpoints?.socket:null):loopback;
+ const cottagesEnabled=!!verifiedStatus?.cottages&&import.meta.env.VITE_ISLAND_VISIT_COTTAGES_TRIAL==='1';
  const adapter=useMemo(()=>url?createIslandVisitBrowserAdapter({createSocket:()=>new WebSocket(url),project:()=>staged.current,
-  cooperativeEnabled:!publicVisit&&import.meta.env.VITE_ISLAND_VISIT_COOP==='1',giftEnabled:!publicVisit&&import.meta.env.VITE_ISLAND_VISIT_GIFT==='1',farmEnabled:!publicVisit&&import.meta.env.VITE_ISLAND_VISIT_FARM==='1',cookEnabled:!publicVisit&&import.meta.env.VITE_ISLAND_VISIT_COOK==='1'}):undefined,[url,publicVisit]);
+  cottagesEnabled,cooperativeEnabled:!publicVisit&&import.meta.env.VITE_ISLAND_VISIT_COOP==='1',giftEnabled:!publicVisit&&import.meta.env.VITE_ISLAND_VISIT_GIFT==='1',farmEnabled:!publicVisit&&import.meta.env.VITE_ISLAND_VISIT_FARM==='1',cookEnabled:!publicVisit&&import.meta.env.VITE_ISLAND_VISIT_COOK==='1'}):undefined,[url,publicVisit,cottagesEnabled]);
  const hostDraft=useMemo(()=>({
   preview:(scope:IslandVisitHostScope)=>{
    const geometry=current.current();
    return geometry?createIslandVisitHostPreview(geometry,scope):null;
   },
+  opened:()=>opened.current,
   open:(preview:IslandVisitPreview)=>{
    // Only the frozen map the player reviewed is presented to the adapter.
-   staged.current=preview;
+   opened.current=preview;staged.current=preview;
    try{adapter?.open({confirmed:true});}finally{staged.current=null;}
   },
  }),[adapter]);
  return adapter?<IslandVisitPanel lang={lang} publicVisit={publicVisit} enabled={true} adapter={adapter} hostDraft={hostDraft}/>:null;
 }
+

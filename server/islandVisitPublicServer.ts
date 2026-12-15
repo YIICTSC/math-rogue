@@ -1,7 +1,7 @@
 import {createServer} from 'node:http';
 import {createIslandVisitPublic} from './islandVisitPublic';
 
-const visit=createIslandVisitPublic(process.env.ISLAND_VISIT_PUBLIC,process.env.ISLAND_VISIT_ALLOWED_ORIGINS);
+const visit=createIslandVisitPublic(process.env.ISLAND_VISIT_PUBLIC,process.env.ISLAND_VISIT_ALLOWED_ORIGINS,process.env.ISLAND_VISIT_COTTAGES_TRIAL);
 const server=createServer((req,res)=>{
  if(visit.status(req,res))return;
  const health=req.method==='GET'&&req.url==='/health';
@@ -16,3 +16,4 @@ process.once('SIGTERM',()=>{
  visit.close();server.close(()=>process.exit(0));
  setTimeout(()=>process.exit(0),5_000).unref();
 });
+

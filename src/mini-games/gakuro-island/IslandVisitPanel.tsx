@@ -1,3 +1,5 @@
+import type {IslandVisitPreview} from './islandVisitPreview';
+import {IslandVisitCottagesPanel} from './IslandVisitCottagesPanel';
 import {IslandVisitKitchen} from './IslandVisitKitchen';
 import {IslandVisitFarmExercise} from './IslandVisitFarmExercise';
 import {IslandVisitGiftPanel} from './IslandVisitGiftPanel';
@@ -44,8 +46,8 @@ function TerrainMap({map,lang,draft=false}:{map:VisitViewMap;lang:Lang;draft?:bo
 }
 
 /** View unit can render from synthetic snapshots without creating a session or contacting anything. */
-export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDraft}:{
- lang:Lang;snapshot:IslandVisitPanelSnapshot;now:number;actions?:Actions;hostDraft?:HostDraft;
+export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDraft,cottages}:{
+ lang:Lang;snapshot:IslandVisitPanelSnapshot;now:number;actions?:Actions;hostDraft?:HostDraft;cottages?:React.ReactNode;
 }){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const id=useId(),notice=useRef<HTMLParagraphElement>(null),[confirmed,setConfirmed]=useState(false),[typed,setTyped]=useState('');
@@ -210,6 +212,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
   </>)}
   {actions.cooperate&&(phase==='hosting'||phase==='viewing')&&!cookActive&&!farmActive&&!buildingActive&&!treasureActive&&!pondActive&&
    <IslandVisitCooperativeExercise lang={lang} role={phase==='hosting'?'host':'guest'} exercise={state.cooperative} act={actions.cooperate}/>}
+  {!walking&&cottages}
   {phase==='paused'&&state.canResume&&<button type="button" onClick={actions.resume}>{L('この画面で再接続','Reconnect in this tab','この がめんで つなぎなおす')}</button>}
   {(phase==='viewing'&&!walking||phase==='waiting'||phase==='paused'||phase==='requesting'||phase==='opening')&&<button type="button" onClick={reset}>
    {phase==='viewing'||phase==='waiting'||phase==='paused'&&state.role==='guest'?L('見学をやめる','Leave visit','けんがくを やめる')
@@ -219,7 +222,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
 }
 
 const timeNow=()=>Date.now();
-function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft,publicVisit}:{lang:Lang;publicVisit:boolean;adapter:IslandVisitPanelAdapter;now:()=>number;onClose:()=>void;hostDraft?:HostDraft}){
+function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft,publicVisit}:{lang:Lang;publicVisit:boolean;adapter:IslandVisitPanelAdapter;now:()=>number;onClose:()=>void;hostDraft?:(HostDraft&{opened?:()=>IslandVisitPreview|null})}){
  const dialog=useRef<HTMLDialogElement>(null),heading=useId();
  const snapshot=useSyncExternalStore(adapter.subscribe,adapter.getSnapshot,()=>ISLAND_VISIT_IDLE);
  const [clock,refresh]=useState(now);
@@ -250,16 +253,21 @@ function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft,publicVis
    </button>
   </header>
   <IslandVisitPanelView lang={lang} hostDraft={hostDraft} snapshot={locallyExpired?{phase:'expired'}:snapshot} now={Math.max(clock,now())}
-   actions={{...adapter,clear:()=>{setLocallyExpired(false);adapter.clear();}}}/>
+   actions={{...adapter,clear:()=>{setLocallyExpired(false);adapter.clear();}}}
+   cottages={!locallyExpired&&!expired&&adapter.cottages&&(snapshot.phase==='hosting'||snapshot.phase==='viewing')&&snapshot.cottages&&
+    (snapshot.phase==='hosting'?hostDraft?.opened?.():snapshot.map)&&
+    <IslandVisitCottagesPanel lang={lang} map={(snapshot.phase==='hosting'?hostDraft?.opened?.():snapshot.map)!}
+     state={snapshot.cottages} command={adapter.cottages}/>}/>
+
  </dialog>;
 }
 
 /** Mount inside the regular bulletin board, not creative workshops or account/school flows. */
-export function IslandVisitPanel({lang,enabled,adapter,now=timeNow,hostDraft,publicVisit=false}:{lang:Lang;publicVisit?:boolean;enabled?:boolean;adapter?:IslandVisitPanelAdapter;now?:()=>number;hostDraft?:HostDraft}){
+export function IslandVisitPanel({lang,enabled,adapter,now=timeNow,hostDraft,publicVisit=false}:{lang:Lang;publicVisit?:boolean;enabled?:boolean;adapter?:IslandVisitPanelAdapter;now?:()=>number;hostDraft?:(HostDraft&{opened?:()=>IslandVisitPreview|null})}){
  if(!(import.meta.env.DEV||publicVisit&&import.meta.env.VITE_ISLAND_VISIT_PUBLIC==='1')||enabled!==true||!adapter)return null;
  return <IslandVisitPanelEntry lang={lang} adapter={adapter} now={now} hostDraft={hostDraft} publicVisit={publicVisit}/>;
 }
-function IslandVisitPanelEntry({lang,adapter,now,hostDraft,publicVisit}:{lang:Lang;publicVisit:boolean;adapter:IslandVisitPanelAdapter;now:()=>number;hostDraft?:HostDraft}){
+function IslandVisitPanelEntry({lang,adapter,now,hostDraft,publicVisit}:{lang:Lang;publicVisit:boolean;adapter:IslandVisitPanelAdapter;now:()=>number;hostDraft?:(HostDraft&{opened?:()=>IslandVisitPreview|null})}){
  const [open,setOpen]=useState(false),opener=useRef<HTMLButtonElement>(null);
  useEffect(()=>()=>adapter.clear(),[adapter]);
  return <>
@@ -271,3 +279,4 @@ function IslandVisitPanelEntry({lang,adapter,now,hostDraft,publicVisit}:{lang:La
   }}/>}
  </>;
 }
+
