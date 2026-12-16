@@ -1421,7 +1421,7 @@ export default function MonstersStage3D(props:StageProps){
     const target=host.current
     setReady(false)
     controls.current.zoom=1;controls.current.yaw=0
-    if(lowPower||!target||!silhouettes[monsterId])return
+    if(lowPower||!target||(!Object.hasOwn(silhouettes,monsterId)&&!expansionTraits(monsterId)))return
     let active=true
     const canvas=document.createElement('canvas')
     Object.assign(canvas.style,fill)
