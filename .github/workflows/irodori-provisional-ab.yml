@@ -1,0 +1,41 @@
+name: Compare provisional voices against in-game source slots
+on:
+  push:
+    branches: [codex/irodori-unapproved-reference-raw]
+    paths:
+      - '.github/workflows/irodori-provisional-ab.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49809196808'
+          pattern: 'provisional-reference-raw-smoke-*'
+          path: ${{ runner.temp }}/raw-ab
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49815138698'
+          pattern: 'provisional-reference-raw-bulk-*'
+          path: ${{ runner.temp }}/raw-ab
+      - name: Trace matching legacy slots and prepare blind comparison clips
+        run: python3 scripts/compare-irodori-provisional-to-legacy.py "$RUNNER_TEMP/raw-ab" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/auditions"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: provisional-reference-original-vs-generated
+          path: ${{ runner.temp }}/auditions/
+          retention-days: 30
