@@ -1,0 +1,53 @@
+name: Independent provisional voice similarity diagnostics
+on:
+  push:
+    branches: [codex/irodori-unapproved-reference-raw]
+    paths:
+      - '.github/workflows/irodori-provisional-speaker-diagnostic.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      TORCH_FORCE_WEIGHTS_ONLY_LOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49849669775'
+          name: provisional-reference-original-vs-generated
+          path: ${{ runner.temp }}/provisional-ab
+      - name: Set up isolated public CPU diagnostic model
+        run: |
+          python -m venv "$RUNNER_TEMP/provisional-voice-diagnostic"
+          v="$RUNNER_TEMP/provisional-voice-diagnostic/bin/python"
+          "$v" -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.8.0' 'torchaudio==2.8.0'
+          "$v" -m pip install 'speechbrain==1.0.3' 'soundfile==0.13.1' 'huggingface_hub==0.34.4'
+          "$v" -c 'import os; from huggingface_hub import snapshot_download; snapshot_download("speechbrain/spkrec-ecapa-voxceleb",revision="a9f171aee6b706ea72b35dfe6d9dbd07947c2555",local_dir=os.path.join(os.environ["RUNNER_TEMP"],"ecapa"),allow_patterns=["*.ckpt","*.yaml","*.txt","README.md"])'
+          grep -q 'license: apache-2.0' "$RUNNER_TEMP/ecapa/README.md"
+      - name: Compare local clips only, no cloud inference
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: "$RUNNER_TEMP/provisional-voice-diagnostic/bin/python" scripts/diagnose-irodori-provisional-speaker.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/provisional-ab" "$RUNNER_TEMP/ecapa" "$RUNNER_TEMP/speaker-diagnostic.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: provisional-speaker-score-diagnostic-only
+          path: ${{ runner.temp }}/speaker-diagnostic.json
+          retention-days: 30
