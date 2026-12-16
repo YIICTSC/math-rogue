@@ -18,7 +18,7 @@ import {schoolDoorwayOnStep,schoolDoorwaySites} from './schoolDoorways'
 import {facilityPenetration,facilityWalkEdge,rivalHall} from './fieldFacilities'
 import {expeditionAnnex,expeditionSite} from './expansionEcology'
 import {isLegacyFieldCell} from './fieldSpawns'
-import type {ExpansionId} from './expansionSpecies'
+import {expansionTraits,type ExpansionId} from './expansionSpecies'
 import {nearestHabitatClue,habitatClue} from './habitats'
 import HabitatSignal from './HabitatSignal'
 import MonstersStage3D from './MonstersStage3D'
@@ -103,17 +103,27 @@ function route(from:Pos,to:Pos,region:Region,ridge=false,crater=false,blocked?:(
  }
  return []
 }
+function expeditionPathBlocked(s:Save,x:number,y:number){
+ const side=regionalAnnexAt(s.region,s.regionalAnnex)
+ const match=({x:a,y:b}:Pos)=>a===x&&b===y
+ if(side)return match(side.exit)
+ return openFieldRoutes(s.region).some(link=>match(link.exit))||
+  regionalAnnexes(s.region).some(link=>match(link.mainExit))||
+  s.region==='forest'&&!!ridgeLinkAt('main',{x,y})||
+  s.region==='volcano'&&!!craterLinkAt('main',{x,y})
+}
 export function meadowExpeditionSite(s:Save,id:ExpansionId,variation:number){
  const annex=regionalAnnexAt(s.region,s.regionalAnnex)
- if(expeditionAnnex(s.region,id)!==s.regionalAnnex)return
+ const traits=expansionTraits(id)
+ if(traits?.stage!==1||traits.region!==s.region||expeditionAnnex(s.region,id)!==s.regionalAnnex)return
  if(annex){
-  const sites=annex.habitatSlots.filter(site=>route(annex.arrival,site,s.region,false,false,undefined,annex).length>0)
+  const sites=annex.habitatSlots.filter(site=>route(annex.arrival,site,s.region,false,false,(x,y)=>expeditionPathBlocked(s,x,y),annex).length>0)
   return sites.length?sites[variation%sites.length]:undefined
  }
  const from={x:s.region==='school'?4:2,y:5}
  return expeditionSite(s.region,id,variation,plot=>
   free(plot.x,plot.y,s.region)&&!(plot.x===from.x&&plot.y===from.y)&&!isLegacyFieldCell(s.region,plot.x,plot.y)&&
-  !regions[s.region].some(k=>places[k][0]===plot.x&&places[k][1]===plot.y)&&route(from,plot,s.region,false,false,(x,y)=>fieldBoundaryBlocks(s,x,y)).length>0)
+  !regions[s.region].some(k=>places[k][0]===plot.x&&places[k][1]===plot.y)&&route(from,plot,s.region,false,false,(x,y)=>expeditionPathBlocked(s,x,y)).length>0)
 }
 const at=(x:number,y:number)=>({left:(x+.5)/15*100+'%',top:(y+.5)/10*100+'%'})
 // No render module is requested on the ordinary route. The board, route
@@ -327,9 +337,14 @@ export default function Meadow(props:Props){
  const trailSite=React.useMemo(()=>expedition?meadowExpeditionSite(s,expedition.id,expedition.variation+skyVariation):undefined,[s.region,expedition?.id,expedition?.variation,skyVariation,s.regionalAnnex,trailGate])
  const activeExpedition=useRef({expedition,trailSite})
  activeExpedition.current={expedition,trailSite}
- useEffect(()=>{
-  if(!props.suspended&&expedition&&!expedition.revealed&&trailSite&&Math.hypot(s.x-trailSite.x,s.y-trailSite.y)<=1.55)props.expeditionAction?.('reveal')
- },[s.x,s.y,expedition?.id,expedition?.revealed,trailSite,props.suspended])
+ function discoverTrail(position:Pos){
+  const currentTrack=activeExpedition.current
+  const tile=currentTrack.trailSite
+  if(!latest.current.suspended&&currentTrack.expedition&&!currentTrack.expedition.revealed&&tile&&Math.hypot(position.x-tile.x,position.y-tile.y)<=1.55){
+   latest.current.expeditionAction?.('reveal')
+  }
+ }
+ useEffect(()=>{discoverTrail(s)},[s.x,s.y,expedition?.id,expedition?.revealed,trailSite,props.suspended])
  const ridgeRoutes=!regional&&s.region==='forest'?ridgeLinks:[]
  const t=(ja:string,en:string)=>english?en:ja
  const latest=useRef(props);latest.current=props
@@ -458,9 +473,9 @@ export default function Meadow(props:Props){
   if(wild(goal)&&siteFor(goal,latest.current.wildSites)?.revealed===false){latest.current.discoverWild?.(goal);return}
   latest.current.visit(goal,false,true)
  }
- function walk(x:number,y:number,goal?:Place,ridgeGoal?:RidgeObservationId,craterGoal?:CraterObservationId){
+ function walk(x:number,y:number,goal?:Place,ridgeGoal?:RidgeObservationId,craterGoal?:CraterObservationId,research=false){
   if(latest.current.suspended)return
-  const steps=route(pos.current,{x,y},s.region,ridge,crater,openExplore&&!annex?(a,b)=>fieldBoundaryBlocks(s,a,b):undefined,regional)
+  const steps=route(pos.current,{x,y},s.region,ridge,crater,research?(a,b)=>expeditionPathBlocked(s,a,b):openExplore&&!annex?(a,b)=>fieldBoundaryBlocks(s,a,b):undefined,regional)
   if(craterGoal&&Math.hypot(pos.current.x-x,pos.current.y-y)<=1.5){path.current={steps:[]};inspectCrater(craterGoal);return}
   if(ridgeGoal&&Math.hypot(pos.current.x-x,pos.current.y-y)<=1.5){path.current={steps:[]};inspectRidge(ridgeGoal);return}
   if(goal&&distance(pos.current,goal,latest.current.wildSites)<1.5){path.current={steps:[]};actOnGoal(goal);return}
@@ -552,6 +567,7 @@ export default function Meadow(props:Props){
    pos.current=next
    if(latest.current.s.walk!==undefined)follow(p)
    latest.current.move(next)
+   discoverTrail(next)
   }
   let frame=0,lastFrame=performance.now()
   function advanceUntil(now:number){
@@ -656,7 +672,7 @@ export default function Meadow(props:Props){
  }
  return <div className="gm-field" data-crater-reading={currentCraterNote?true:undefined}>
  <div className="gm-map" data-regional-annex={regional?.index} data-crater-area={crater||undefined} data-open-field={openExplore||undefined}
-  data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} data-expedition-spotted={expedition?.revealed&&trailSite?expedition.id:undefined} onClick={e=>{if(openExplore)return;const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
+  data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} data-expedition-target={trailSite?trailSite.x+','+trailSite.y:undefined} data-expedition-spotted={expedition?.revealed&&trailSite?expedition.id:undefined} onClick={e=>{if(openExplore)return;const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
   {regional?<RegionalAnnexSketch map={regional}/>:crater?<CraterSketch idPrefix="gm"/>:ridge?<ForestRidgeSketch idPrefix="gm" walkable={(x,y)=>ridgeWalkable({x,y})}/>:<Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>}
   {s.diel&&(s.region==='school'||s.region==='forest'||s.region==='water')&&<div className="gm-diel-sky" aria-hidden data-hour={s.diel.time} data-weather={s.diel.sky}/>}
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
@@ -689,7 +705,7 @@ export default function Meadow(props:Props){
   onPointerCancel={e=>{if(drag.current?.id===e.pointerId)drag.current=null}}
   onLostPointerCapture={e=>{if(drag.current?.id===e.pointerId)drag.current=null}}/>}
   {enabled&&!ready&&<span className="gm-forest-loading" role="status">{t('立体のフィールドを準備中…','Loading 3D field…')}</span>}
-  {!openExplore&&expedition&&trailSite&&<button type="button" className={'gm-poi'+(expedition.revealed?' gm-wild':'')} data-expedition-trace="" style={at(trailSite.x,trailSite.y)} onClick={e=>{e.stopPropagation();walk(trailSite.x,trailSite.y);if(Math.hypot(s.x-trailSite.x,s.y-trailSite.y)<=1.55)props.expeditionAction?.(expedition.revealed?'observe':'reveal')}} aria-label={expedition.revealed?name(expedition.id):t('新しい生きものの痕跡','New creature trace')}>
+  {!openExplore&&expedition&&trailSite&&<button type="button" className={'gm-poi'+(expedition.revealed?' gm-wild':'')} data-expedition-trace="" style={at(trailSite.x,trailSite.y)} onClick={e=>{e.stopPropagation();walk(trailSite.x,trailSite.y,undefined,undefined,undefined,true);if(Math.hypot(s.x-trailSite.x,s.y-trailSite.y)<=1.55)props.expeditionAction?.(expedition.revealed?'observe':'reveal')}} aria-label={expedition.revealed?name(expedition.id):t('新しい生きものの痕跡','New creature trace')}>
     {expedition.revealed?<MonstersStage3D monsterId={expedition.id} name={name(expedition.id)} lowPower mode="dex"/>:<i aria-hidden>⌁</i>}
     <span>{expedition.revealed?name(expedition.id):t('痕跡','Trace')}</span>
   </button>}
@@ -741,7 +757,7 @@ export default function Meadow(props:Props){
     </g>
    </svg>
    {boundary?.locked&&<small data-field-boundary-guide="" style={{padding:4,lineHeight:1.3}}>{t(boundary.route.ja,boundary.route.en)} 🔒<br/>{t(boundary.task.ja,boundary.task.en)}</small>}
-   {chosen&&(trailSite||expeditionPassage)&&<button type="button" data-expedition-guide="" onClick={()=>{showMini(false);if(trailSite)walk(trailSite.x,trailSite.y);else if(expeditionPassage)walkPassage(expeditionPassage)}}>{trailSite?t('新しい痕跡をたどる','Follow the new trace'):expeditionPassage?passageLabel(expeditionPassage):null}</button>}
+   {chosen&&(trailSite||expeditionPassage)&&<button type="button" data-expedition-guide="" onClick={()=>{showMini(false);if(trailSite)walk(trailSite.x,trailSite.y,undefined,undefined,undefined,true);else if(expeditionPassage)walkPassage(expeditionPassage)}}>{trailSite?t('新しい痕跡をたどる','Follow the new trace'):expeditionPassage?passageLabel(expeditionPassage):null}</button>}
    {links.map(link=><button key={link.id} type="button" onClick={()=>{showMini(false);walk(link.exit.x,link.exit.y)}}>{t(link.ja,link.en)}</button>)}
    {passages.map(link=><button data-regional-passage={link.index} key={link.index} type="button" onClick={()=>walkPassage(link)}>{passageLabel(link)}</button>)}
    {crater&&craterObservations.map(o=><button key={o.id} type="button" data-crater-observation={o.id} onClick={()=>{showMini(false);walk(o.cell.x,o.cell.y,undefined,undefined,o.id)}}>{s.craterNotes?.includes(o.id)?'✓ ':'✧ '}{t(o.ja,o.en)}</button>)}
