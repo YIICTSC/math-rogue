@@ -45,6 +45,8 @@ def main():
             assert re.fullmatch('[0-9a-f]{64}',e.get('source_raw_sha256','')) and isinstance(e.get('review'),str) and e['review'].strip(),rid
             assert type(e.get('prev_round')) is int and e['prev_round']!=reround,rid
             assert f'{rid}-r{reround}-0' not in ledger['attempts'],rid
+            budget=e.get('seconds_override')
+            assert budget is None or (type(budget) in (float,int) and 2.5<=budget<=8.0 and e['defect']=='internal_silence'),rid
             picked[rid]=e
         assert 1<=len(picked)<=len(approved)
         groups={speaker:[r for r in rows if r['id'] in picked] for speaker,rows in groups.items()}
@@ -94,9 +96,13 @@ def main():
             spoken=rf.READING_OVERRIDES.get(rid,row['text'])
             count=len(rf.normalized(spoken))+sum('\u4e00'<=c<='\u9fff' for c in spoken)
             seconds=round(max(1.25,min(8.5,(0.55+0.14*count)*1.15)),2)
+            budget=picked.get(rid,{}).get('seconds_override')
+            if budget is not None: seconds=float(budget)
             gender='男性' if row['gender']=='male' else '女性'
             cap=rf.SPECIAL.get(speaker) or f'{gender}の架空のアニメRPGキャラクター。役柄は{row["role"]}。外見は{row["appearance"]}。役柄に合う年齢感と声の高さ、明瞭な日本語。'
             cap+=rf.DIRECTION[row['action']]+'台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。'+rf.DELIVERY_CUES.get(rid,'')
+            if budget is not None:
+                cap+='文中で長く止めず、一息で流れよく、語尾までしっかり言い切る。'
             result=runtime.synthesize(SamplingRequest(text=spoken,caption=cap,no_ref=False,ref_wav=str(refwav),
                      seconds=seconds,num_steps=40,cfg_scale_text=3.0,cfg_scale_caption=3.0,cfg_scale_speaker=5.0,
                      cfg_guidance_mode='independent',seed=s,trim_tail=True,context_kv_cache=True),log_fn=None)
