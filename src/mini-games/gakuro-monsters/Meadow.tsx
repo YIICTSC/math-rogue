@@ -162,10 +162,10 @@ export function meadowHabitatField(s:Save){
   (annex?plot.x!==annex.feature.x||plot.y!==annex.feature.y:!isLegacyFieldCell(region,plot.x,plot.y)&&!regions[region].some(k=>places[k][0]===plot.x&&places[k][1]===plot.y))&&
   route(from,plot,region,false,false,blocked,annex).length>0}
 }
-export function meadowExpeditionPlacement(s:Save,id:ExpansionId,variation:number){
+export function meadowExpeditionPlacement(s:Save,id:ExpansionId,variation:number,natural=false){
  const traits=expansionTraits(id)
  if(traits?.stage!==1||traits.region!==s.region||expeditionAnnex(s.region,id)!==s.regionalAnnex)return
- return habitatPlacement(id,variation,meadowHabitatField(s),s.diel?.time)
+ return habitatPlacement(id,variation,meadowHabitatField(s),natural?undefined:s.diel?.time)
 }
 export function meadowExpeditionSite(s:Save,id:ExpansionId,variation:number){
  return meadowExpeditionPlacement(s,id,variation)?.approach
@@ -198,7 +198,7 @@ export function forestActors(s:Save,sites?:MeadowWildSites){
  })
 }
 type BattleView=import('./ForestStage').ForestBattleView
-type Props={expedition?:{id:ExpansionId|LegendId;revealed:boolean;variation:number};expeditionAction?:(action:'reveal'|'observe'|'battle')=>void;followRegional?:(id:RegionalAnnexIndex)=>boolean;followCrater?:(id:CraterEntranceId)=>boolean;inspectCrater?:(id:CraterObservationId)=>boolean;followRidge?:(id:AnnexEntranceId)=>boolean;inspectRidge?:(id:RidgeObservationId)=>boolean;followRoute?:(id:ReturnType<typeof openFieldRoutes>[number]['id'])=>boolean;wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;on3DReady?:(ready:boolean)=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean,battle?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
+type Props={expedition?:{id:ExpansionId|LegendId;revealed:boolean;variation:number;natural?:boolean};expeditionAction?:(action:'reveal'|'observe'|'battle')=>void;followRegional?:(id:RegionalAnnexIndex)=>boolean;followCrater?:(id:CraterEntranceId)=>boolean;inspectCrater?:(id:CraterObservationId)=>boolean;followRidge?:(id:AnnexEntranceId)=>boolean;inspectRidge?:(id:RidgeObservationId)=>boolean;followRoute?:(id:ReturnType<typeof openFieldRoutes>[number]['id'])=>boolean;wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;on3DReady?:(ready:boolean)=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean,battle?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
 const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:boolean}){
  return <svg className="gm-land" viewBox="0 0 750 500" preserveAspectRatio="none" aria-hidden="true">
  <defs>
@@ -373,13 +373,22 @@ export default function Meadow(props:Props){
  const passages=props.followRegional&&!ridge&&!crater?(regional?[regional]:regionalAnnexes(s.region)):[]
  const craterRoutes=!regional&&s.region==='volcano'&&volcanoOpen(s)?craterLinks:[]
  const localPoints=annex?[]:regionPoints(s)
- const chosen=!ridge&&!crater?props.expedition:undefined
+ const chosen=!ridge&&!crater||props.expedition?.natural?props.expedition:undefined
  const legendary=chosen?legendResearch(chosen.id):undefined
  const targetAnnex=chosen?(legendary?.annex??expeditionAnnex(s.region,chosen.id)):undefined
  const expedition=targetAnnex===s.regionalAnnex?chosen:undefined
  const trailGate=fieldBoundary(s)?.locked
  const expeditionPassage=chosen&&!expedition?(regional??regionalAnnexAt(s.region,targetAnnex)):undefined
- const ecologyPlacement=React.useMemo(()=>expedition&&!legendary?meadowExpeditionPlacement(s,expedition.id as ExpansionId,expedition.variation):undefined,[s.region,expedition?.id,expedition?.variation,s.diel?.time,s.regionalAnnex,trailGate])
+ const ecologyPlacement=React.useMemo(()=>{
+  if(!expedition||legendary)return
+  if(expedition.natural&&(ridge||crater)){
+   const near=(expedition.variation%2===0)
+   const approach=ridge?(near?{x:6,y:2}:{x:9,y:5}):(near?{x:4,y:3}:{x:10,y:6})
+   const source=ridge?(near?{x:6,y:1}:{x:9,y:4}):(near?{x:5,y:3}:{x:9,y:6})
+   return {approach,visual:{x:approach.x+(source.x-approach.x)*.24,y:approach.y+(source.y-approach.y)*.24},source,feature:(ridge?'wood':'warm') as HabitatFeature,score:100}
+  }
+  return meadowExpeditionPlacement(s,expedition.id as ExpansionId,expedition.variation,expedition.natural)
+ },[s.region,expedition?.id,expedition?.variation,expedition?.natural,s.diel?.time,s.regionalAnnex,trailGate,ridge,crater])
  const trailSite=expedition&&legendary&&regional?regional.habitatSlots[legendary.site]:ecologyPlacement?.approach
  const trailVisual=ecologyPlacement?.visual??trailSite
  const activeExpedition=useRef({expedition,trailSite})
@@ -488,6 +497,11 @@ export default function Meadow(props:Props){
    return
   }
   const crater=live.volcanoArea==='crater',ridge=live.forestArea==='ridge'
+  const oldTrack=activeExpedition.current
+  if((ridge||crater)&&!net&&oldTrack.expedition&&oldTrack.trailSite&&Math.hypot(pos.current.x-oldTrack.trailSite.x,pos.current.y-oldTrack.trailSite.y)<=1.55){
+   latest.current.expeditionAction?.(!oldTrack.expedition.revealed?'reveal':battle?'battle':'observe')
+   return
+  }
   if(crater){
    if(!net&&!battle){const here=pos.current,site=craterObservations.find(({cell})=>Math.hypot(here.x-cell.x,here.y-cell.y)<=1.5);if(site)inspectCrater(site.id)}
    return
@@ -721,7 +735,7 @@ export default function Meadow(props:Props){
  }
  return <div className="gm-field" data-crater-reading={currentCraterNote?true:undefined}>
  <div className="gm-map" data-regional-annex={regional?.index} data-crater-area={crater||undefined} data-open-field={openExplore||undefined}
-  data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} data-expedition-target={trailSite?trailSite.x+','+trailSite.y:undefined} data-expedition-habitat={ecologyPlacement?.feature} data-expedition-visual={trailVisual?trailVisual.x+','+trailVisual.y:undefined} data-expedition-spotted={expedition?.revealed&&trailSite?expedition.id:undefined} onClick={e=>{if(openExplore)return;const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
+  data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} data-natural-encounter={trailSite&&expedition?.natural?'true':undefined} data-expedition-target={trailSite?trailSite.x+','+trailSite.y:undefined} data-expedition-habitat={ecologyPlacement?.feature} data-expedition-visual={trailVisual?trailVisual.x+','+trailVisual.y:undefined} data-expedition-spotted={expedition?.revealed&&trailSite?expedition.id:undefined} onClick={e=>{if(openExplore)return;const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
   {regional?<RegionalAnnexSketch map={regional}/>:crater?<CraterSketch idPrefix="gm"/>:ridge?<ForestRidgeSketch idPrefix="gm" walkable={(x,y)=>ridgeWalkable({x,y})}/>:<Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>}
   {s.diel&&(s.region==='school'||s.region==='forest'||s.region==='water')&&<div className="gm-diel-sky" aria-hidden data-hour={s.diel.time} data-weather={s.diel.sky}/>}
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
