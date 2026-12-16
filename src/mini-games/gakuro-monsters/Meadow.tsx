@@ -123,7 +123,7 @@ export function forestActors(s:Save,sites?:MeadowWildSites){
  })
 }
 type BattleView={foeId:string;allyId:string;action?:'idle'|'attack'|'hit'|'win'|'capture'|'guard'|'special'|'swap'|'walk'|'evolve';actionKey?:number|string}
-type Props={followCrater?:(id:CraterEntranceId)=>boolean;inspectCrater?:(id:CraterObservationId)=>boolean;followRidge?:(id:AnnexEntranceId)=>boolean;inspectRidge?:(id:RidgeObservationId)=>boolean;followRoute?:(id:ReturnType<typeof openFieldRoutes>[number]['id'])=>boolean;wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
+type Props={followCrater?:(id:CraterEntranceId)=>boolean;inspectCrater?:(id:CraterObservationId)=>boolean;followRidge?:(id:AnnexEntranceId)=>boolean;inspectRidge?:(id:RidgeObservationId)=>boolean;followRoute?:(id:ReturnType<typeof openFieldRoutes>[number]['id'])=>boolean;wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;on3DReady?:(ready:boolean)=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
 const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:boolean}){
  return <svg className="gm-land" viewBox="0 0 750 500" preserveAspectRatio="none" aria-hidden="true">
  <defs>
@@ -315,6 +315,11 @@ export default function Meadow(props:Props){
   return ()=>window.clearTimeout(timeout)
  },[enabled,ready,onFailure])
  const walk3d=enabled&&ready
+ const report3dReady=props.on3DReady
+ React.useLayoutEffect(()=>{
+  report3dReady?.(walk3d)
+  return ()=>report3dReady?.(false)
+ },[report3dReady,walk3d])
  const immersive=enabled&&(s.region==='school'||s.region==='forest'||s.region==='water'||s.region==='mine'||s.region==='city'||s.region==='volcano'||s.region==='snow'||s.region==='stars'||s.region==='dragon')
  const openExplore=immersive&&ready&&!props.suspended&&!props.battleView
  const routeExplore=walk3d&&!props.suspended&&!props.battleView
