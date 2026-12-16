@@ -1,0 +1,62 @@
+name: Pilot original-voice-anchored RF candidates
+on:
+  push:
+    branches: [codex/irodori-unapproved-reference-raw]
+    paths:
+      - '.github/workflows/irodori-legacy-anchor-pilot.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49869555561'
+          name: legacy-screen-diagnostic-only
+          path: ${{ runner.temp }}/legacy-screen
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49809196808'
+          pattern: 'provisional-reference-raw-smoke-*'
+          path: ${{ runner.temp }}/first-pass
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49815138698'
+          pattern: 'provisional-reference-raw-bulk-*'
+          path: ${{ runner.temp }}/first-pass
+      - name: Prepare pinned RF CPU runtime
+        run: |
+          git clone --filter=blob:none https://github.com/Aratako/Irodori-TTS.git "$RUNNER_TEMP/irodori"
+          git -C "$RUNNER_TEMP/irodori" checkout --detach f01c08cd40c0afa62a862439a5de12f6dcf62054
+          python3 -m pip install --disable-pip-version-check uv
+          (cd "$RUNNER_TEMP/irodori" && uv sync --extra cpu --locked)
+      - name: Generate at most two lines for each of at most two qualifying speakers
+        run: |
+          "$RUNNER_TEMP/irodori/.venv/bin/python" scripts/pilot-irodori-legacy-anchors.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/legacy-screen" "$RUNNER_TEMP/first-pass" "$RUNNER_TEMP/irodori" "$RUNNER_TEMP/legacy-pilot"
+          git diff --exit-code -- docs public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unapproved-legacy-anchored-audition-pilot
+          path: ${{ runner.temp }}/legacy-pilot/
+          retention-days: 30
+          if-no-files-found: warn
