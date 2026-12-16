@@ -7,16 +7,89 @@ permissions:
   actions: read
   contents: read
 jobs:
-  discover:
+  browser:
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 8
           sparse-checkout: |
             src
             scripts
-            package.json
-      - run: |
-          git log -1 --format=%H HEAD
-          git grep -nE 'enemy-voices-vacation|function playEnemyVoice|export.+(VoiceVolume|EnemyVoice)' -- 'src/*.ts' 'src/*.tsx' 'scripts/*.mjs' | cut -c1-350 | head -100
-          node -e 'console.log(require("./package.json").devDependencies)'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Download source artifact 17024799364
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17024799364/zip" > "$RUNNER_TEMP/17024799364.zip"
+      - name: Download source artifact 17032484831
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17032484831/zip" > "$RUNNER_TEMP/17032484831.zip"
+      - name: Download source artifact 17035042994
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17035042994/zip" > "$RUNNER_TEMP/17035042994.zip"
+      - name: Download source artifact 17035592208
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17035592208/zip" > "$RUNNER_TEMP/17035592208.zip"
+      - name: Download source artifact 17040624102
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17040624102/zip" > "$RUNNER_TEMP/17040624102.zip"
+      - name: Load only pinned candidate members without touching public assets
+        run: |
+          mkdir "$RUNNER_TEMP/candidates"
+          python - <<'PY'
+          import os,json,hashlib,zipfile
+          from pathlib import Path
+          temp=Path(os.environ['RUNNER_TEMP'])
+          for row in json.loads(Path('scripts/irodori-browser-routing-pins.json').read_text()):
+              z=zipfile.ZipFile(temp/(str(row['artifact_id'])+'.zip'))
+              data=z.read(row['member'])
+              assert data[:4]==b'OggS' and hashlib.sha256(data).hexdigest()==row['sha'],row['id']
+              (temp/'candidates'/(row['id']+'.ogg')).write_bytes(data)
+          PY
+      - name: Match the actual game's enemy voice resolver and run browser decode
+        run: |
+          git log --format=%H -n 1 HEAD
+          cat > voice-proof.html <<'EOF'
+          <!doctype html><meta charset=utf-8><button id=off>Voice off</button><button id=play>Voice on</button>
+          <script type="module">
+          import {audioService as audio} from './src/services/audioService.ts';
+          import {getHumanoidEnemyVoiceProfile, HUMANOID_ENEMY_VOICE_PROFILES as standard, VACATION_HUMANOID_ENEMY_VOICE_PROFILES as vacation} from './src/data/humanoidEnemyVoiceLines.ts';
+          async function run(volume){
+            const {id,path}=window.row;
+            const [,theme,key,actionFile]=path.match(/\/(high-school|magic)\/([^/]+)\/([^/]+\.ogg)$/);
+            const mode=id.startsWith('vacation-')?'VACATION':'STANDARD';
+            const profile=(mode==='VACATION'?vacation:standard).find(x=>x.id===key&&x.theme===theme);
+            if(!profile)throw Error('profile missing:'+id);
+            const names=[profile.name,...[...standard,...vacation].filter(x=>x.theme===theme).map(x=>x.name)];
+            const target=mode==='STANDARD'?profile.name:names.map(name=>({name,enemyType:'TEACHER',phase:undefined})).find(e=>getHumanoidEnemyVoiceProfile(theme,e,mode)?.id===key&&getHumanoidEnemyVoiceProfile(theme,e,mode)?.voiceSet==='vacation');
+            if(!target)throw Error('actual vacation target missing:'+id);
+            audio.setVoiceVolume(volume);
+            const started=await audio.playHumanoidEnemyVoice(theme,target,actionFile.slice(0,-4),2600,mode);
+            return {started,volume:audio.getVoiceVolume()};
+          }
+          document.querySelector('#off').onclick=()=>window.resultPromise=run(0);
+          document.querySelector('#play').onclick=()=>window.resultPromise=run(1);
+          window.voiceProofReady=true;
+          </script>
+          EOF
+          printf 'export default {base:"/math-rogue/"}\n' > voice-proof.vite.mjs
+          pnpm exec vite --config voice-proof.vite.mjs --host 127.0.0.1 --port 5173 > "$RUNNER_TEMP/vite-voice.log" 2>&1 &
+          for t in $(seq 1 60); do curl -sf 'http://127.0.0.1:5173/math-rogue/voice-proof.html' >/dev/null && break; sleep 1; done
+          CANDIDATES="$RUNNER_TEMP/candidates" node scripts/irodori-browser-routing-proof.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-six-enemy-voice-browser-proof
+          path: proof/
