@@ -22,7 +22,7 @@ function peerOptions():PeerOptions{
 /** A WebSocket-shaped PeerJS data transport; only the host can mutate a match. */
 export class MonstersHostSocket{
  readyState=0
- get bufferedAmount(){return this.channel?.bufferSize??0}
+ get bufferedAmount(){return this.channel?.dataChannel?.bufferedAmount??0}
  onopen:((event:Event)=>void)|null=null
  onclose:((event:Event)=>void)|null=null
  onmessage:((event:MessageEvent)=>void)|null=null
@@ -86,7 +86,7 @@ export class MonstersHostSocket{
  private forward(packet:unknown){
   const c=this.channel
   if(!c?.open)return false
-  if(c.bufferSize>32_768){this.host?this.dropGuest(c):this.drop(false);return false}
+  if((c.dataChannel?.bufferedAmount??0)>32_768){this.host?this.dropGuest(c):this.drop(false);return false}
   try{c.send(JSON.stringify(packet));return true}catch{this.host?this.dropGuest(c):this.drop(false);return false}
  }
  send(raw:string){

@@ -3,12 +3,14 @@ import {OFFLINE_DISTRIBUTABLE} from '../../config/runtime'
 import {onlineServerUrl} from '../../services/dedicatedConnection'
 import {createHostRoomCode,normalizeRoomInput,roomAddress,type OnlineTransport} from '../../services/onlineTransport'
 import {MonstersHostSocket} from './monstersHostSocket'
+import {playMonsterMove,stopMonsterMoveAudio,unlockMonsterMoveAudio} from './monsterMoveAudio'
 import type {BattleMove,BattleView,OnlineCard,Seat,TeamMember} from './onlineBattleEngine'
 import {name,species} from './biology'
 import Stage from './MonstersStage3D'
 import type {Outcome} from './battleMarkData'
 import './monstersOnlineBattle.css'
 
+let audioSequence=0
 type T=(ja:string,en:string)=>string
 type LevelRule='trained'|'equalized'
 type RoomPlayer={seat:Seat;ready:boolean;team:TeamMember[]}|null
@@ -64,6 +66,7 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
  const conn=useRef<WebSocket|MonstersHostSocket|null>(null)
  const [transport,setTransport]=useState<OnlineTransport>('host')
  const activeTransport=useRef<OnlineTransport>('host')
+ const audioScope=useRef('')
  const canHost=typeof RTCPeerConnection!=='undefined'&&!OFFLINE_DISTRIBUTABLE
  const timer=useRef<number|undefined>(undefined)
  const request=useRef<number|undefined>(undefined)
@@ -79,6 +82,7 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
   pendingRef.current=false;setPending(false)
  }
  const closeSocket=(tell:boolean)=>{
+  stopMonsterMoveAudio()
   window.clearTimeout(timer.current);timer.current=undefined
   window.clearTimeout(request.current);request.current=undefined
   pendingRef.current=false
@@ -97,6 +101,8 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
   const method=mode==='join'?invite.transport:transport
   if(!availableFor(method)||!chosenTeam.length||conn.current||(mode==='join'&&!validCode(invite.code,method)))return
   activeTransport.current=method;setTransport(method)
+  audioScope.current='monsters-online-'+(++audioSequence)
+  unlockMonsterMoveAudio()
   accepted.current=false;lastState.current=null;seat.current=null
   setNotice('');setView({kind:'connecting'})
   let ws:WebSocket|MonstersHostSocket
@@ -145,7 +151,10 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
    }else if(packet.type==='state'&&accepted.current){
     const state=readState(packet.state)
     if(!state||state.seat!==seat.current||(lastState.current&&state.revision<=lastState.current.revision))return
+    const previous=lastState.current
     lastState.current=state
+    const visual=previous&&[...state.log].reverse().find(item=>item.kind==='card'&&item.visual?.revision===state.revision)?.visual
+    if(visual&&typeof visual.name==='string')playMonsterMove({name:visual.name,element:visual.element,kind:visual.kind,outcome:visual.outcome},{scope:audioScope.current,revision:state.revision},()=>conn.current===ws&&lastState.current?.revision===state.revision)
     clearAction();setNotice('');setConfirmQuit(false);setView({kind:'battle',state})
    }
   }
@@ -154,6 +163,7 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
   const ws=conn.current
   if(pendingRef.current||!ws||ws.readyState!==WebSocket.OPEN||ws.bufferedAmount>16384)return
   try{
+   unlockMonsterMoveAudio()
    ws.send(JSON.stringify(packet))
    pendingRef.current=true;setPending(true);setNotice('')
    request.current=window.setTimeout(()=>{
