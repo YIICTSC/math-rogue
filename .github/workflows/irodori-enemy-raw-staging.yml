@@ -34,7 +34,7 @@ jobs:
           (cd "$RUNNER_TEMP/irodori" && uv sync --extra cpu --locked)
       - name: Generate four unverified WAVs
         run: |
-          "$RUNNER_TEMP/irodori/.venv/bin/python" scripts/irodori-enemy-raw-staging.py --source 1dec6adbad296c611d41075b9a07ad52bb7516b3 --smoke --out raw-stage
+          "$RUNNER_TEMP/irodori/.venv/bin/python" scripts/irodori-enemy-raw-staging.py --source 1dec6adbad296c611d41075b9a07ad52bb7516b3 --upstream "$RUNNER_TEMP/irodori" --smoke --out raw-stage
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -68,7 +68,7 @@ jobs:
           (cd "$RUNNER_TEMP/irodori" && uv sync --extra cpu --locked)
       - name: Generate shard; do not run QA or modify the repository
         run: |
-          "$RUNNER_TEMP/irodori/.venv/bin/python" scripts/irodori-enemy-raw-staging.py --source 1dec6adbad296c611d41075b9a07ad52bb7516b3 --shard ${{ matrix.shard }} --out raw-stage
+          "$RUNNER_TEMP/irodori/.venv/bin/python" scripts/irodori-enemy-raw-staging.py --source 1dec6adbad296c611d41075b9a07ad52bb7516b3 --upstream "$RUNNER_TEMP/irodori" --shard ${{ matrix.shard }} --out raw-stage
       - uses: actions/upload-artifact@v4
         if: always()
         with:
