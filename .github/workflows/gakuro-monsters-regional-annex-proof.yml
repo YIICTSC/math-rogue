@@ -1,0 +1,39 @@
+name: Monsters regional annex proof
+on:
+  push:
+    branches: [codex/gakuro-monsters-regional-annex-proof]
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/models/gakuro-monsters
+            public/sprites/gakuro-monsters
+            public/sprites/mini-game-titles
+            public/sfx/gakuro-monsters
+            docs/gakuro-monsters/sfx
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install -g pnpm@11.19.0 && pnpm install --frozen-lockfile
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - run: pnpm run typecheck
+      - run: node --test src/mini-games/gakuro-monsters/regionalAnnex.test.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: |
+          VITE_ENABLE_DEBUG_FEATURES=true VITE_WEB_PRELOAD_ENABLED=false pnpm exec vite --host 127.0.0.1 --port 4197 >/tmp/annex-vite.log 2>&1 &
+          for i in $(seq 1 90); do curl --silent --fail http://127.0.0.1:4197/ >/dev/null && break; sleep 1; done
+          node scripts/test-gakuro-monsters-regional-annex-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: walkers
+          path: tmp/monsters-regional-annex/
