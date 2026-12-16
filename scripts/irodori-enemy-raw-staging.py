@@ -56,6 +56,7 @@ def main():
     smoke_only=['standard-hs_03-attack','standard-hs_05-attack','standard-mg_06-attack','standard-mg_21-spawn']
     all_rows=[r for bucket in buckets for r in bucket]
     smoke=[r for r in all_rows if r['id'] in smoke_only]
+    if selection: assert max(map(len,buckets))<=18, 'Use additional shards for at most 18 lines per runner'
     rows=smoke if a.smoke else buckets[a.shard]
     print('Pending',len(pending),'approved-reference',len(all_rows),'new-reference',len(pending)-len(all_rows),'shards',[len(b) for b in buckets],flush=True)
     assert len({r['id'] for r in all_rows})==len(all_rows)
