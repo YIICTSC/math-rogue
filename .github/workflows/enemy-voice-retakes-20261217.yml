@@ -28,7 +28,6 @@ jobs:
       MKL_NUM_THREADS: '4'
       HF_HUB_DISABLE_TELEMETRY: '1'
       HF_HUB_DISABLE_XET: '1'
-      HF_HOME: ${{ runner.temp }}/retake-models
       GROUP_ROSTER: ${{ matrix.roster }}
     steps:
       - uses: actions/checkout@v4
@@ -55,7 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           cd scripts/voice-retake-66
-          export PYTHONPATH="$RUNNER_TEMP/irodori"
+          export PYTHONPATH="$RUNNER_TEMP/irodori" HF_HOME="$RUNNER_TEMP/retake-models"
           read -ra ids <<< "$GROUP_ROSTER"
           "$RUNNER_TEMP/irodori/.venv/bin/python" -u regen66.py "${ids[@]}" 2>&1 | tee generation.log
       - name: Transcribe and measure lines
@@ -63,6 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           cd scripts/voice-retake-66
+          export HF_HOME="$RUNNER_TEMP/retake-models"
           "$RUNNER_TEMP/irodori/.venv/bin/python" -u validate.py regen66 | tee qa.jsonl
       - name: Preserve candidates and QA
         if: always()
