@@ -30,6 +30,8 @@ try{
   async function launch(){
    await page.goto(debug.href,{waitUntil:'domcontentloaded',timeout:90000})
    await b('ミニゲーム').waitFor({timeout:85000})
+   const webNotice=page.getByRole('dialog').filter({has:page.locator('#web-play-limit-title')});
+   if(await webNotice.isVisible())await act(b('わかった！',webNotice))
    for(const label of [/^あとで$/,/^あとで決める$/,/^後で$/])if(await b(label).isVisible())await act(b(label))
    await act(b('ミニゲーム'))
    await act(page.locator('[data-mini-game-id=GAKURO_MONSTERS]'))
