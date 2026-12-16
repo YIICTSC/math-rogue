@@ -1,0 +1,33 @@
+name: Irodori approved reference secondary report
+on:
+  push:
+    branches: [codex/irodori-rf-approved-secondary-report]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: rf-bulk-qa-report-49828263218
+          run-id: 49828263218
+          github-token: ${{ github.token }}
+          path: /tmp/rf-existing
+      - run: |
+          python -m pip install pykakasi==2.3.0
+          REPORT=$(find /tmp/rf-existing -name quality-report.json -print -quit)
+          test -f "$REPORT"
+          python scripts/irodori-rf-approved-secondary-report.py "$REPORT" /tmp/rf-secondary-report.json | tee /tmp/rf-secondary-summary.json
+          sha256sum /tmp/rf-secondary-report.json /tmp/rf-secondary-summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rf-secondary-approved-reference-report
+          path: /tmp/rf-secondary-*.json
