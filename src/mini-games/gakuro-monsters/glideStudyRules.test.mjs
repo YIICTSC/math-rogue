@@ -66,6 +66,9 @@ test('travel invalidates remote capture settlement; partner develops normally af
   s=reload(s)
   assert.equal(game.moves(s.roster[1]).length,i?5:4)
  }
+ assert.equal(game.canEvolve(s.roster[1]),false,'net XP cannot replace wins')
+ for(let i=0;i<6;i++){const b=game.encounter(s,'glidlet');game.swap(b,1);b.foe.hp=0;b.outcome='victory';game.settle(s,b)}
+ assert.ok(game.canEvolve(s.roster[1]))
  game.evolve(s.roster[1],s)
  s=reload(s)
  assert.equal(s.roster[1].id,'skysail')

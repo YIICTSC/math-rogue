@@ -280,6 +280,8 @@ async function visit(width,height,requestDebug,lite=false) {
       await click(btn('フィールドへ'))
     }
     await duel('若葉部員','member')
+    // Evolve the same active partner after six real wins (school duels earn 15 XP).
+    for(let rematch=0;rematch<5;rematch++)await duel('若葉部員','member')
     await click(btn('手帳'));await click(btn(/★ 1 ヒバナリ/))
     await click(btn(/^進化 ·/));await next('evolved')
     assert.equal((await record()).roster[0].id,'blaze')

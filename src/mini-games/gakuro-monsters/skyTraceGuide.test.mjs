@@ -45,7 +45,7 @@ test('the study reveals one record, not a wild map pin or an evolved name',()=>{
 })
 
 test('evolution keeps the observed base record but does not invent a second study or a personal deck',()=>{
- const s=tablet(),p={...bio.friend('starroller'),xp:20,bond:2}
+ const s=tablet(),p={...bio.friend('starroller'),xp:70,bond:2,battleWins:6}
  assert.equal(bio.markSkyTrace(s,['band','masked'],'band'),true);s.caught.push('starroller')
  const index=s.roster.push(p)-1
  assert.equal(bio.valid(s),true)

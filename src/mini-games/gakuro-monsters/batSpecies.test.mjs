@@ -63,9 +63,12 @@ test('Iwamine: normal net, level and bond gates, evolution and reload',()=>{
  assert.equal(g.moves(p).length,5)
  assert.equal(g.canEvolve(p),false)
  net(s,'geode')
+ assert.equal(g.canEvolve(p),false,'nets earn XP but not battle wins')
+ for(let i=0;i<6;i++){const b=g.encounter(s,'mole');b.foe.hp=0;b.outcome='victory';g.settle(s,b)}
+ assert.equal(g.trainingWins(p),6)
  assert.equal(g.canEvolve(p),true)
  assert.equal(g.canEvolve({...p,bond:1}),false)
- assert.equal(g.canEvolve({...p,xp:19}),false)
+ assert.equal(g.canEvolve({...p,xp:69}),false)
  g.evolve(p,s)
  assert.equal(p.id,'sonarwing')
  assert.equal(g.moves(p).length,6)
