@@ -1,0 +1,41 @@
+name: Capture real online battle effect in two full game clients
+on:
+  push:
+    branches: [codex/gakuro-monsters-online-vfx-ui-proof]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/sprites/gakuro-monsters
+            public/sprites/mini-game-titles
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run server:build
+      - run: QA_OUTPUT=/tmp/online-vfx-ui node scripts/test-gakumon-online-vfx-ui.mjs
+      - uses: actions/upload-artifact@v7
+        if: success()
+        with:
+          name: online-poison-host
+          path: /tmp/online-vfx-ui/online-poison-host.png
+          archive: false
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: online-poison-failure
+          path: /tmp/online-vfx-ui
