@@ -1,0 +1,67 @@
+name: Build and Upload iOS Release
+run-name: Release iOS ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: App version in major.minor.patch format (for example, 1.1.2)
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: learningrogue-ios-release
+  queue: max
+
+jobs:
+  prepare:
+    name: Reserve build number on main
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.release.outputs.commit }}
+      build: ${{ steps.release.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ios/App/App.xcodeproj/project.pbxproj
+            /scripts/prepare-ios-release.py
+
+      - name: Update the version and increment the build number
+        id: release
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: python3 scripts/prepare-ios-release.py "$RELEASE_VERSION"
+
+  build:
+    name: Build signed IPA
+    needs: prepare
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-ios.yml
+    with:
+      source_commit: ${{ needs.prepare.outputs.commit }}
+    secrets:
+      IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+      IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+      IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+
+  upload:
+    name: Upload to App Store Connect
+    needs: [prepare, build]
+    permissions:
+      actions: read
+    uses: ./.github/workflows/upload-ios-ipa.yml
+    with:
+      artifact_id: ${{ needs.build.outputs.artifact_id }}
+      expected_version: ${{ inputs.version }}
+      expected_build: ${{ needs.prepare.outputs.build }}
+    secrets: inherit

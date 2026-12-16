@@ -9,16 +9,30 @@ on:
         required: true
         type: string
 
+  workflow_call:
+    inputs:
+      artifact_id:
+        description: Signed IPA artifact ID from the current workflow run
+        required: true
+        type: string
+      expected_version:
+        description: Marketing version reserved for this release
+        required: true
+        type: string
+      expected_build:
+        description: Build number reserved for this release
+        required: true
+        type: string
+
 permissions:
   actions: read
-
-concurrency:
-  group: learningrogue-app-store-connect-upload
-  cancel-in-progress: false
 
 jobs:
   upload:
     if: github.ref == 'refs/heads/main'
+    concurrency:
+      group: learningrogue-app-store-connect-upload
+      queue: max
     runs-on: macos-26
     timeout-minutes: 45
     environment: app-store-connect
@@ -40,6 +54,7 @@ jobs:
           xcrun --find altool
 
       - name: Find the signed IPA artifact
+        if: ${{ !inputs.artifact_id }}
         id: artifact
         env:
           GH_TOKEN: ${{ github.token }}
@@ -69,15 +84,18 @@ jobs:
       - name: Download and verify the signed IPA artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.source_run_id }}
-          artifact-ids: ${{ steps.artifact.outputs.id }}
+          github-token: ${{ inputs.source_run_id && github.token || '' }}
+          run-id: ${{ inputs.source_run_id || github.run_id }}
+          artifact-ids: ${{ inputs.artifact_id || steps.artifact.outputs.id }}
           path: ${{ runner.temp }}/learningrogue-ipa
           merge-multiple: true
           digest-mismatch: error
 
       - name: Read the build identity from the IPA
         id: ipa
+        env:
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+          EXPECTED_BUILD: ${{ inputs.expected_build }}
         run: |
           python3 - <<'PY'
           import os, pathlib, plistlib, re, zipfile
@@ -101,6 +119,10 @@ jobs:
                   raise SystemExit("Unexpected version or build number in the IPA.")
           if info["CFBundleIdentifier"] != os.environ["APP_BUNDLE_ID"]:
               raise SystemExit("Unexpected app bundle identifier.")
+          expected_version = os.environ["EXPECTED_VERSION"]
+          expected_build = os.environ["EXPECTED_BUILD"]
+          if expected_version and (version, build) != (expected_version, expected_build):
+              raise SystemExit("The IPA version and build do not match the reserved release.")
           if ipa.name != f"LearningRogue-{version}-{build}.ipa":
               raise SystemExit("IPA filename does not match its version and build.")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:

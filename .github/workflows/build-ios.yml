@@ -2,6 +2,23 @@ name: Build iOS IPA
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      source_commit:
+        description: Commit prepared by the iOS release workflow
+        required: true
+        type: string
+    secrets:
+      IOS_CERTIFICATE_BASE64:
+        required: true
+      IOS_CERTIFICATE_PASSWORD:
+        required: true
+      IOS_PROVISIONING_PROFILE_BASE64:
+        required: true
+    outputs:
+      artifact_id:
+        description: ID of the signed IPA artifact
+        value: ${{ jobs.ipa.outputs.artifact_id }}
 
 permissions:
   contents: read
@@ -11,6 +28,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: macos-26
     timeout-minutes: 45
+    outputs:
+      artifact_id: ${{ steps.artifact.outputs.artifact-id }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
       APP_BUNDLE_ID: jp.yusukeishige.learningrogue
@@ -29,6 +48,7 @@ jobs:
 
       - uses: actions/checkout@v6
         with:
+          ref: ${{ inputs.source_commit || github.sha }}
           persist-credentials: false
 
       - uses: actions/setup-node@v6
@@ -150,9 +170,10 @@ jobs:
           PY
 
       - name: Upload IPA and App Store information to GitHub Actions
+        id: artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ steps.export.outputs.name }}-${{ github.sha }}
+          name: ${{ steps.export.outputs.name }}${{ inputs.source_commit && format('-attempt-{0}', github.run_attempt) || '' }}-${{ inputs.source_commit || github.sha }}
           path: |
             ${{ steps.export.outputs.path }}
             ${{ runner.temp }}/ios-export/AppStoreInfo.plist
