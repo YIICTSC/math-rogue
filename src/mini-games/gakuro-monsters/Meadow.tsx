@@ -458,7 +458,9 @@ export default function Meadow(props:Props){
   const found=nearby(pos.current,net||observe||battle,live,sites)??fallback
   const track=activeExpedition.current
   const trailDistance=track.trailSite?Math.hypot(pos.current.x-track.trailSite.x,pos.current.y-track.trailSite.y):Infinity
-  if(track.expedition&&!net&&(observe||battle)&&trailDistance<=1.55&&(!found||trailDistance<distance(pos.current,found,sites))){
+  // Choosing a research trail explicitly sets the target for the field buttons.
+  // A legacy monster passing nearby must not steal Observe or Battle from it.
+  if(track.expedition&&!net&&(observe||battle)&&trailDistance<=1.55){
    latest.current.expeditionAction?.(track.expedition.revealed?(observe?'observe':'battle'):'reveal')
    return
   }
