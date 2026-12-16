@@ -11,7 +11,7 @@ const { GameScreen }=await load('types.js');
 const locked={totalMathCorrect:0,mainClearCount:0}, unlocked={totalMathCorrect:50_000,mainClearCount:7};
 const mem=new Map(), store=()=>({getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)});
 assert.equal(readRecentMiniGame(store),null);
-for(const bad of ['null','LEARNING_TCG ','{"id":"LEARNING_TCG"}', 'fake-id','GAKURO_FANTASIA','GAKURO_MONSTERS','STAR_RESCUE','GAKURO','MUSIC_CREATOR']){
+for(const bad of ['null','LEARNING_TCG ','{"id":"LEARNING_TCG"}', 'fake-id','GAKURO_FANTASIA','STAR_RESCUE','GAKURO','MUSIC_CREATOR']){
   mem.set(key,bad);
   assert.equal(readRecentMiniGame(store),null,bad);
   assert.equal(writeRecentMiniGame(bad,unlocked,store),false,bad);
@@ -20,7 +20,10 @@ assert.equal(getRecentMiniGame('LEARNING_TCG',locked),null);
 assert.equal(getRecentMiniGame('LEARNING_TCG',unlocked).game.screen,GameScreen.MINI_GAME_LEARNING_TCG);
 assert.equal(getRecentMiniGameIdForScreen(GameScreen.MINI_GAME_GAKURO_FANTASIA),undefined);
 assert.equal(getRecentMiniGameIdForScreen(GameScreen.MINI_GAME_STAR_RESCUE),undefined);
-assert.equal(getRecentMiniGameIdForScreen(GameScreen.MINI_GAME_GAKURO_MONSTERS),undefined);
+assert.equal(getRecentMiniGameIdForScreen(GameScreen.MINI_GAME_GAKURO_MONSTERS),'GAKURO_MONSTERS');
+assert.equal(getRecentMiniGame('GAKURO_MONSTERS',locked).game.screen,GameScreen.MINI_GAME_GAKURO_MONSTERS);
+assert.equal(writeRecentMiniGame('GAKURO_MONSTERS',locked,store),true);
+assert.equal(readRecentMiniGame(store),'GAKURO_MONSTERS');
 assert.equal(getRecentMiniGameIdForScreen(GameScreen.MINI_GAME_GAKUROGEAR),undefined);
 assert.equal(getRecentMiniGameIdForScreen(GameScreen.MINI_GAME_CRANE),undefined);
 assert.equal(getRecentMiniGameIdForScreen(GameScreen.MINI_GAME_LEARNING_TCG),'LEARNING_TCG');
