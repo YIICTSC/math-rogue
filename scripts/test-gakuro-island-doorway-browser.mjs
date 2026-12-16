@@ -38,6 +38,7 @@ try{
     if(!e.canWalk(world,door))throw Error('Unwalkable authored door '+landmark);
     const approaches=[{x:door.x,z:door.z+1},{x:door.x+1,z:door.z},{x:door.x-1,z:door.z}];
     s.position=approaches.find(point=>e.canWalk(world,point))??door;
+    if(landmark==='hall')Object.assign(s.inventory,{wood:3,stone:3,lantern:0});
     localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(s));
     return {door:door.x+','+door.z,start:s.position.x+','+s.position.z,energy:s.energy};
    },{landmark,now});
@@ -77,6 +78,21 @@ try{
    await exit();
    assert.equal(await field.getAttribute('data-island-energy'),String(data.energy),'no action cost');
    await page.waitForTimeout(250);assert.equal(await dialog.count(),0,'walking out does not reopen');
+   if(landmark==='hall'){
+    // Test the whole public route: contextual door, category, recipe and persisted item.
+    await act(manual);
+    await dialog.waitFor();
+    await act(dialog.locator('[data-island-service=craft]'));
+    await act(dialog.locator('[data-island-recipe=lantern]').getByRole('button',{name:'作る',exact:true}));
+    const saved=await page.evaluate(async()=>{
+     const engine=await import('/src/mini-games/gakuro-island/engine.ts');
+     const state=engine.readIslandSave(localStorage.getItem(engine.ISLAND_SAVE_KEY));
+     return [state.inventory.lantern,state.inventory.wood,state.inventory.stone,state.energy];
+    });
+    assert.deepEqual(saved,[1,2,2,data.energy-1],'regression recipe consumes materials and saves the lantern');
+    await exit();
+    console.log('PASS door → workshop → saved crafted lantern');
+   }
    assert.deepEqual(errors,[]);
    console.log('PASS',panel,lang,w,h,(touch?'touch':'mouse')+' entry and '+(fallback?'canvas fallback':'WebGL'));
   }finally{await context.close();}
