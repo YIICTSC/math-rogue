@@ -1,0 +1,59 @@
+name: Verify resolved battle visual effects
+on:
+  push:
+    branches: [codex/gakuro-monsters-battle-vfx-proof-on]
+permissions:
+  contents: read
+jobs:
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --test src/mini-games/gakuro-monsters/battleMarkData.test.mjs
+      - run: pnpm run typecheck
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+            public/models/gakuro-monsters
+            public/sprites/gakuro-monsters
+            public/sprites/mini-game-titles
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: |
+          mkdir -p /tmp/gakumon-battle-vfx
+          VITE_ENABLE_DEBUG_FEATURES=true VITE_WEB_PRELOAD_ENABLED=false pnpm exec vite --host 127.0.0.1 --port 4197 > /tmp/gakumon-battle-vfx/vite.log 2>&1 &
+          for i in {1..30}; do if curl --silent --fail http://127.0.0.1:4197/ >/dev/null; then break; fi; sleep 1; done
+          QA_OUTPUT=/tmp/gakumon-battle-vfx node scripts/test-gakuro-monsters-battle-vfx-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gakumon-battle-vfx
+          path: /tmp/gakumon-battle-vfx
