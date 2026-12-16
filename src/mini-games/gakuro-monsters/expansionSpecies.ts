@@ -68,7 +68,7 @@ const definitions={} as Record<ExpansionId,SpeciesRow>
 for(const {forms,...family} of expansionFamilies)for(const stage of stages){
  const form=forms[stage-1]
  traitsById.set(form.id,{...family,...form,stage})
- definitions[form.id]=[form.name,family.element,form.description,roles[family.style],forms[stage]?.id??'',form.hp]
+ definitions[form.id]=[form.name,family.element,form.description,roles[family.style],stage===3?'':forms[stage].id,form.hp]
 }
 export const expansionSpecies:Readonly<Record<ExpansionId,SpeciesRow>>=Object.freeze(definitions)
 export const expansionTraits=(id:string)=>traitsById.get(id)
