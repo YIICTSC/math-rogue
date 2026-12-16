@@ -102,6 +102,9 @@ const HUMANOID_VOICE_ACTIONS: { key: HumanoidEnemyVoiceAction; label: string }[]
     { key: 'defeat', label: '撃破' },
 ];
 
+const enemyVoiceAuditKey = (profile: HumanoidEnemyVoiceProfile) =>
+    `${profile.voiceSet ?? 'standard'}:${profile.theme}:${profile.id}`;
+
 const DEBUG_PROBLEM_UNIT_GROUPS = getDebugProblemUnitGroups();
 type ProblemDebugLevel = 'ALL' | 'LOWER' | 'UPPER';
 
@@ -357,6 +360,7 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
     const [protagonistVoiceAuditionCopied, setProtagonistVoiceAuditionCopied] = useState(false);
     const [highSchoolVoiceFixTargets, setHighSchoolVoiceFixTargets] = useState<string[]>([]);
     const [highSchoolVoiceFixCopied, setHighSchoolVoiceFixCopied] = useState(false);
+    const [enemyVoiceAuditMode, setEnemyVoiceAuditMode] = useState<'standard' | 'vacation'>('standard');
     const [enemyVoiceAuditTheme, setEnemyVoiceAuditTheme] = useState<'all' | 'high-school' | 'magic'>('all');
     const [enemyVoiceGenderOverrides, setEnemyVoiceGenderOverrides] = useState<Record<string, HumanoidEnemyVoiceGender>>({});
     const [enemyVoiceAuditCopied, setEnemyVoiceAuditCopied] = useState(false);
@@ -612,13 +616,13 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
         }).join('\n');
     }, [highSchoolVoiceFixTargets]);
     const filteredEnemyVoiceAuditProfiles = useMemo(() => (
-        HUMANOID_ENEMY_VOICE_PROFILES
+        (enemyVoiceAuditMode === 'vacation' ? VACATION_HUMANOID_ENEMY_VOICE_PROFILES : HUMANOID_ENEMY_VOICE_PROFILES)
             .filter(profile => enemyVoiceAuditTheme === 'all' || profile.theme === enemyVoiceAuditTheme)
             .sort((a, b) => a.theme.localeCompare(b.theme) || a.id.localeCompare(b.id))
-    ), [enemyVoiceAuditTheme]);
+    ), [enemyVoiceAuditMode, enemyVoiceAuditTheme]);
     const enemyVoiceAuditRows = useMemo(() => (
         filteredEnemyVoiceAuditProfiles.map(profile => {
-            const checkedGender = enemyVoiceGenderOverrides[profile.id] ?? profile.gender;
+            const checkedGender = enemyVoiceGenderOverrides[enemyVoiceAuditKey(profile)] ?? profile.gender;
             return {
                 profile,
                 checkedGender,
@@ -628,7 +632,7 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
     ), [enemyVoiceGenderOverrides, filteredEnemyVoiceAuditProfiles]);
     const enemyVoiceAuditChangedCount = enemyVoiceAuditRows.filter(row => row.changed).length;
     const enemyVoiceAuditCopyText = useMemo(() => {
-        const header = 'theme\tid\tname\tcurrentGender\tcheckedGender\tspeakerId\tstatus';
+        const header = 'theme\tid\tname\tcurrentGender\tcheckedGender\tspeakerId\tstatus\tvoiceSet';
         const rows = enemyVoiceAuditRows.map(({ profile, checkedGender, changed }) => [
             profile.theme,
             profile.id,
@@ -637,6 +641,7 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
             checkedGender,
             profile.speakerId,
             changed ? 'CHANGE' : 'OK',
+            profile.voiceSet ?? 'standard',
         ].join('\t'));
         return [header, ...rows].join('\n');
     }, [enemyVoiceAuditRows]);
@@ -1015,14 +1020,14 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
     };
 
     const setEnemyVoiceAuditGender = (profile: HumanoidEnemyVoiceProfile, gender: HumanoidEnemyVoiceGender) => {
-        setEnemyVoiceGenderOverrides(prev => ({ ...prev, [profile.id]: gender }));
+        setEnemyVoiceGenderOverrides(prev => ({ ...prev, [enemyVoiceAuditKey(profile)]: gender }));
         setEnemyVoiceAuditCopied(false);
     };
 
     const resetEnemyVoiceAuditGender = (profile: HumanoidEnemyVoiceProfile) => {
         setEnemyVoiceGenderOverrides(prev => {
             const next = { ...prev };
-            delete next[profile.id];
+            delete next[enemyVoiceAuditKey(profile)];
             return next;
         });
         setEnemyVoiceAuditCopied(false);
@@ -2494,14 +2499,38 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
                                             </p>
                                         </div>
                                         <div className="flex flex-wrap gap-2">
-                                            {[
+                                            <div role="group" aria-label="敵ボイスの衣装" className="flex flex-wrap gap-2">
+                                                {([
+                                                    { id: 'standard', label: '通常' },
+                                                    { id: 'vacation', label: 'バカンス' },
+                                                ] as const).map(option => (
+                                                    <button
+                                                        key={option.id}
+                                                        type="button"
+                                                        aria-pressed={enemyVoiceAuditMode === option.id}
+                                                        onClick={() => {
+                                                            setEnemyVoiceAuditMode(option.id);
+                                                            setEnemyVoiceAuditCopied(false);
+                                                        }}
+                                                        className={`rounded px-3 py-1.5 text-xs font-black ${enemyVoiceAuditMode === option.id ? 'bg-violet-500 text-white' : 'bg-slate-900 text-violet-200 hover:bg-slate-800'}`}
+                                                    >
+                                                        {option.label}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            {([
                                                 { id: 'all', label: '全体' },
                                                 { id: 'high-school', label: '高校編' },
                                                 { id: 'magic', label: 'マジック編' },
-                                            ].map(option => (
+                                            ] as const).map(option => (
                                                 <button
                                                     key={option.id}
-                                                    onClick={() => setEnemyVoiceAuditTheme(option.id as typeof enemyVoiceAuditTheme)}
+                                                    type="button"
+                                                    aria-pressed={enemyVoiceAuditTheme === option.id}
+                                                    onClick={() => {
+                                                        setEnemyVoiceAuditTheme(option.id);
+                                                        setEnemyVoiceAuditCopied(false);
+                                                    }}
                                                     className={`rounded px-3 py-1.5 text-xs font-black ${enemyVoiceAuditTheme === option.id ? 'bg-violet-500 text-white' : 'bg-slate-900 text-violet-200 hover:bg-slate-800'}`}
                                                 >
                                                     {option.label}
@@ -2560,28 +2589,45 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
 
                                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                                     {enemyVoiceAuditRows.map(({ profile, checkedGender, changed }) => {
-                                        const variant = profile.theme === 'high-school'
-                                            ? HIGH_SCHOOL_HUMANOID_ENEMY_VARIANTS.find(entry => entry.name === profile.name)
-                                            : MAGIC_HUMANOID_ENEMY_VARIANTS.find(entry => entry.name === profile.name);
+                                        const variants = profile.theme === 'high-school'
+                                            ? HIGH_SCHOOL_HUMANOID_ENEMY_VARIANTS
+                                            : MAGIC_HUMANOID_ENEMY_VARIANTS;
+                                        const isVacation = profile.voiceSet === 'vacation';
+                                        const variant = variants.find(entry => isVacation
+                                            ? entry.imageIndex === profile.imageIndex
+                                            : entry.name === profile.name);
+                                        const vacationImage = isVacation && variant
+                                            ? getThemedHumanoidEnemySpritePath(
+                                                { name: variant.name, enemyType: 'TEACHER', phase: undefined },
+                                                profile.theme, 'idle', 'VACATION',
+                                            )
+                                            : undefined;
                                         return (
                                             <div
-                                                key={profile.id}
+                                                key={enemyVoiceAuditKey(profile)}
                                                 className={`rounded-xl border p-3 ${changed ? 'border-amber-400 bg-amber-950/25' : 'border-violet-900/60 bg-black/35'}`}
                                             >
                                                 <div className="flex gap-3">
                                                     <div className="relative h-24 w-24 shrink-0 rounded-lg border border-slate-700 bg-slate-950">
-                                                        <EnemyIllustration
-                                                            name={profile.name}
-                                                            seed={`${profile.theme}-${profile.name}`}
-                                                            visualTheme={profile.theme}
-                                                            enemyType="GENERIC"
-                                                            className="h-full w-full"
-                                                            size={14}
-                                                        />
+                                                        {vacationImage ? (
+                                                            <img src={vacationImage} alt={profile.name} loading="lazy" className="h-full w-full object-contain" />
+                                                        ) : !isVacation ? (
+                                                            <EnemyIllustration
+                                                                name={profile.name}
+                                                                seed={`${profile.theme}-${profile.name}`}
+                                                                visualTheme={profile.theme}
+                                                                enemyType="GENERIC"
+                                                                className="h-full w-full"
+                                                                size={14}
+                                                            />
+                                                        ) : (
+                                                            <span className="flex h-full items-center justify-center text-xs text-slate-400">画像なし</span>
+                                                        )}
                                                     </div>
                                                     <div className="min-w-0 flex-1">
-                                                        <div className="truncate text-sm font-black text-white">{profile.name}</div>
-                                                        <div className="mt-1 text-[10px] font-mono text-gray-500">{profile.theme} / {profile.id} / img {variant?.imageIndex ?? '-'}</div>
+                                                        <div className="truncate text-sm font-black text-white" title={profile.role ?? profile.name}>{isVacation ? profile.role ?? profile.name : profile.name}</div>
+                                                        {isVacation && profile.role && profile.role !== profile.name && <div className="truncate text-xs text-gray-400">{profile.name}</div>}
+                                                        <div className="mt-1 text-[10px] font-mono text-gray-500">{profile.theme} / {profile.id} / img {profile.imageIndex ?? variant?.imageIndex ?? '-'}</div>
                                                         <div className="mt-2 text-[11px] text-gray-300">
                                                             現在: <span className={profile.gender === 'male' ? 'text-sky-300' : 'text-pink-300'}>{profile.gender === 'male' ? '男性' : '女性'}</span>
                                                         </div>
@@ -2602,16 +2648,21 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
                                                         女性
                                                     </button>
                                                 </div>
-                                                <div className="mt-2 flex gap-2">
-                                                    <button
-                                                        onClick={() => audioService.playHumanoidEnemyVoice(profile.theme, profile.name, 'spawn')}
-                                                        className="flex flex-1 items-center justify-center gap-1 rounded bg-violet-800 py-1.5 text-[10px] font-black text-white hover:bg-violet-700"
-                                                    >
-                                                        <Volume2 size={12} /> 出現声
-                                                    </button>
+                                                <div className="mt-2 flex flex-wrap gap-2">
+                                                    {HUMANOID_VOICE_ACTIONS.map(action => (
+                                                        <button
+                                                            key={action.key}
+                                                            type="button"
+                                                            title={profile.lines[action.key]}
+                                                            onClick={() => void audioService.playHumanoidEnemyVoiceProfile(profile, action.key)}
+                                                            className="flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded bg-violet-800 px-2 py-1.5 text-[10px] font-black text-white hover:bg-violet-700"
+                                                        >
+                                                            <Volume2 size={12} /> {action.label}声
+                                                        </button>
+                                                    ))}
                                                     <button
                                                         onClick={() => resetEnemyVoiceAuditGender(profile)}
-                                                        disabled={!enemyVoiceGenderOverrides[profile.id]}
+                                                        disabled={!enemyVoiceGenderOverrides[enemyVoiceAuditKey(profile)]}
                                                         className="rounded bg-slate-800 px-2 py-1.5 text-[10px] font-black text-gray-200 hover:bg-slate-700 disabled:text-gray-600"
                                                     >
                                                         戻す
