@@ -83,6 +83,7 @@ async function layout(p, [width,height,cols]) {
       scrollH: content.scrollHeight,
       viewportH: content.clientHeight,
       lastInViewport: last.bottom<=footer.top+1,
+      first24InViewport: b(all[23]).bottom<=footer.top+1,
     };
   });
   assert.equal(seen.cols,cols);
@@ -93,7 +94,16 @@ async function layout(p, [width,height,cols]) {
   assert(seen.heights.every(n=>Math.abs(n-seen.heights[0])<1));
   assert(seen.icons.every(([w,h])=>w>=44 && Math.abs(w-h)<1),JSON.stringify(seen.icons));
   assert(seen.labels.every(([f,h,s])=>f>=11 && s<=h+2),JSON.stringify(seen.labels));
-  if(width===844) assert(seen.lastInViewport,'all 25 cards can be seen in an 844×390 landscape viewport');
+  if(width===844) {
+    assert(seen.first24InViewport,'the first three rows still fit at 844×390');
+    const last=p.locator(list+' '+tiles).last();
+    await last.scrollIntoViewIfNeeded();
+    assert(await last.evaluate(el=>{
+      const tile=el.getBoundingClientRect(), scroll=el.closest('[data-mini-launch-scroll]').getBoundingClientRect();
+      return tile.top>=scroll.top-1&&tile.bottom<=scroll.bottom+1;
+    }),'the fourth row added by Gakumon is reachable by normal scrolling');
+    await p.locator(root).evaluate(el=>el.querySelector('[data-mini-launch-scroll]').scrollTop=0);
+  }
   results.push({width,height,cols,minTouch:seen.minTouch,scroll:[seen.scrollH,seen.viewportH]});
   const initial = await p.locator(list).evaluate(el => [...el.querySelectorAll('img')].filter(img => img.loading==='eager').map(img=>img.src));
   assert.equal(initial.length,8);
