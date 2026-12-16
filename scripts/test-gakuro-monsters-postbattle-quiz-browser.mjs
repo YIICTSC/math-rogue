@@ -82,8 +82,19 @@ try{
   assert.equal(await b('学習').count(),0)
   for(let i=0;i<90&&!await screen('quiz').count()&&!await screen('result').count();i++){
    const attack=page.locator('.gm-hand button:enabled').filter({has:page.locator('strong[data-factor]')})
-   if(await attack.count())await act(attack.first())
-   else await act(b('ターン終了'))
+   const finished=screen('quiz').or(screen('result'))
+   if(await screen('battle').locator('.gm-battle[inert]').count()){
+    await finished.waitFor({timeout:2500})
+    break
+   }
+   try{
+    if(await attack.count())await act(attack.first())
+    else await act(b('ターン終了'))
+   }catch(err){
+    // The fatal hit may settle while Playwright is retrying the old controls.
+    if(!await finished.isVisible())throw err
+    break
+   }
   }
   const quiz=screen('quiz');await quiz.waitFor()
   assert.equal(await quiz.locator('[data-gm-post-battle-quiz] > header').count(),0,'no extra banner above the questions')
