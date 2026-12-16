@@ -23,6 +23,7 @@ interface EnglishChallengeScreenProps {
   isChallenge?: boolean;
   streak?: number;
   rewardHint?: string;
+  questionNote?: string;
   languageMode?: LanguageMode;
   onAnswerResult?: (result: AssignmentAnswerResult) => void;
   reviewProblem?: AssignmentReviewProblem | null;
@@ -36,7 +37,7 @@ interface ExtendedEnglishProblem extends EnglishProblem {
   retryOfProblemKey?: string;
 }
 
-const EnglishChallengeScreen: React.FC<EnglishChallengeScreenProps> = ({ onComplete, mode, answerMode = 'CHOICE', debugSkip, isChallenge, streak = 0, rewardHint, languageMode = 'JAPANESE', onAnswerResult, reviewProblem = null, assignmentUnits }) => {
+const EnglishChallengeScreen: React.FC<EnglishChallengeScreenProps> = ({ onComplete, mode, answerMode = 'CHOICE', debugSkip, isChallenge, streak = 0, rewardHint, questionNote, languageMode = 'JAPANESE', onAnswerResult, reviewProblem = null, assignmentUnits }) => {
   const pointQuestionRef = React.useRef<{problem:unknown;index:number;receipt:string}>({problem:null,index:-1,receipt:''});
   const getPointReceipt=(problem:unknown,index:number)=>{const q=pointQuestionRef.current;if(q.problem!==problem||q.index!==index){q.problem=problem;q.index=index;q.receipt=createAnswerReceipt();}return q.receipt;};
   const [problems, setProblems] = useState<ExtendedEnglishProblem[]>([]);
@@ -291,6 +292,8 @@ const EnglishChallengeScreen: React.FC<EnglishChallengeScreenProps> = ({ onCompl
                     </div>
                 )}
             </div>
+
+            {questionNote && <p data-challenge-question-note className="mb-2 text-center text-xs leading-relaxed text-slate-200">{questionNote}</p>}
 
             {answerMode === 'INPUT' ? <form onSubmit={handleInputSubmit} className="basic-challenge-input w-full space-y-3">
                 <input
