@@ -10,6 +10,8 @@ import { createServer as createViteServer } from 'vite'
 
 const out = resolve(process.env.QA_OUTPUT || 'tmp/monsters-online-match')
 const key = 'learning_rogue.gakuro-monsters.v1'
+const p2p=process.env.QA_MONSTERS_HOST==='1'
+let signaling
 const routePath = '/gakuro-monsters-battle'
 const drafts = [
   { starter: 'ヒバナリ', species: ['ember','silk'], xp: [190,20] },
@@ -73,13 +75,27 @@ async function buildPlayer(seat,appURL,viewport){
     if(allowed(new URL(socket.url())))return socket.connectToServer()
     return socket.close({code:1008,reason:'Loopback QA only'})
   })
-  await context.addInitScript(()=>{
+  await context.addInitScript(({p2p,seat})=>{
+    if(p2p){
+      window.qaMonsterRtc={incoming:[],outgoing:[],channels:0}
+      const q=window.qaMonsterRtc
+      const capture=(raw,list)=>{try{const packet=JSON.parse(raw);if(['create','join','ready','start','move','state','room','closed','guest-left'].includes(packet.type))list.push(packet)}catch{}}
+      const NativeEvent=window.MessageEvent
+      if(seat===0)window.MessageEvent=new Proxy(NativeEvent,{construct(target,args){if(args[0]==='message')capture(args[1]?.data,q.incoming);return new target(...args)}})
+      const Native=window.RTCPeerConnection
+      window.RTCPeerConnection=new Proxy(Native,{construct(target,args){
+       const pc=new target(...args)
+       const intercept=c=>{q.channels++;const send=c.send.bind(c);c.send=data=>{capture(data,q.outgoing);return send(data)};if(seat===1)c.addEventListener('message',e=>capture(e.data,q.incoming));return c}
+       pc.addEventListener('datachannel',e=>intercept(e.channel))
+       const create=pc.createDataChannel.bind(pc);pc.createDataChannel=(...data)=>intercept(create(...data));return pc
+      }})
+    }
     localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE')
     localStorage.setItem('pixel_spire_first_adventure_started_v1','true')
     localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学3年生',name:'',schoolYear:2026}))
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1')
     localStorage.setItem('learning_rogue.gakuro-monsters.options','2d')
-  })
+  },{p2p,seat})
   const page=await context.newPage()
   page.setDefaultTimeout(18000)
   const a={context,page,seat,errors:[],opened:[],incoming:[],outgoing:[]}
@@ -120,12 +136,19 @@ async function buildPlayer(seat,appURL,viewport){
   assert.equal(a.opened.length,0,'Opening the entry never initiates a battle connection')
   return a
 }
+const sync=async a=>{
+ if(p2p){
+  const {incoming,outgoing,channels}=await a.page.evaluate(()=>window.qaMonsterRtc)
+  Object.assign(a,{incoming,outgoing,channels})
+ }
+}
 const latest=a=>a.incoming.findLast(packet=>packet.type==='state'&&packet.state)?.state
 const active=(state,seat)=>state.players[seat].team[state.players[seat].active]
 const selfActive=a=>a.page.locator('[data-monsters-online-team="self"] [data-monsters-online-active]')
 const rivalActive=a=>a.page.locator('[data-monsters-online-team="foe"] [data-monsters-online-active]')
 async function consensus(description,match){
-  return waitFor(description,()=>{
+  return waitFor(description,async()=>{
+    await Promise.all([sync(host),sync(guest)])
     const left=latest(host),right=latest(guest)
     if(!left||!right||left.revision!==right.revision||!match(left,right))return false
     assert.deepEqual(left.players,right.players,'Different viewers must observe identical public battle state')
@@ -142,19 +165,25 @@ await mkdir(out,{recursive:true})
 try{
   const wsPort=await getPort()
   const wsBase='http://127.0.0.1:'+wsPort
+  const signPort=await getPort()
+  if(p2p){
+   signaling=spawn(process.execPath,['--input-type=module','-e',`import{PeerServer}from'peer';PeerServer({host:'127.0.0.1',port:${signPort},path:'/monsters'},()=>process.send('ready'));`],{stdio:['ignore','ignore','inherit','ipc']})
+   await Promise.race([once(signaling,'message'),delay(12000).then(()=>{throw Error('PeerServer readiness timeout')})])
+  }
   process.env.VITE_ENABLE_DEBUG_FEATURES='true'
   process.env.VITE_WEB_PRELOAD_ENABLED='false'
   process.env.VITE_ONLINE_SERVER_URL=wsBase
   vite=await createViteServer({
     cacheDir:join(out,'vite-cache'),
     logLevel:'error',
-    define:{'import.meta.env.VITE_ONLINE_SERVER_URL':JSON.stringify(wsBase)},
+    define:{'import.meta.env.VITE_ONLINE_SERVER_URL':JSON.stringify(wsBase),...(p2p?{'import.meta.env.VITE_RPG_PEER_HOST':'"127.0.0.1"','import.meta.env.VITE_RPG_PEER_PORT':JSON.stringify(String(signPort)),'import.meta.env.VITE_RPG_PEER_PATH':'"/monsters"','import.meta.env.VITE_RPG_PEER_SECURE':'"false"','import.meta.env.VITE_TENNIS_ICE_SERVERS':'"[]"'}:{})},
     server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
   })
   await vite.listen()
   const appOrigin='http://127.0.0.1:'+vite.httpServer.address().port
   const launchURL=new URL('/',appOrigin)
   launchURL.searchParams.set('adminDebug','1')
+  if(!p2p){
   server=spawn(process.execPath,['--preserve-symlinks-main','server/dist/index.mjs'],{
     env:{...process.env,PORT:String(wsPort),ALLOWED_ORIGINS:appOrigin},stdio:['ignore','pipe','pipe'],
   })
@@ -163,24 +192,28 @@ try{
     if(server.exitCode!==null)throw new Error('Server exited with '+server.exitCode+'. Run pnpm run server:build before the test.\n'+serverLog)
     return fetch(wsBase+'/health').then(r=>r.json()).then(body=>!!body.features?.monstersBattle).catch(()=>false)
   },12000)
+  }
   browser=await chromium.launch({
     executablePath:process.env.CHROMIUM_PATH||undefined,
     args:['--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-webgl'],
   })
   host=await buildPlayer(0,launchURL.href,{width:1280,height:800})
   guest=await buildPlayer(1,launchURL.href,{width:568,height:320})
+  if(!p2p)await host.page.locator('[data-monsters-online-transport="server"]').click()
   await control(host.page,'host').click()
   await mode(host.page,'room').waitFor()
   const code=(await control(host.page,'code').innerText()).trim()
-  assert.match(code,/^[A-Z0-9]{6}$/)
+  assert.match(code,p2p?/^[0-4][0-9]{5}$/:/^S-[A-Z0-9]{6}$/)
   await control(guest.page,'code-input').fill(code)
   await control(guest.page,'join').tap()
   await mode(guest.page,'room').waitFor()
-  checkProjection(host,['create'])
+  await Promise.all([sync(host),sync(guest)])
+  if(!p2p)checkProjection(host,['create'])
   checkProjection(guest,['join'])
   for(const a of [host,guest]){
-    assert.equal(a.opened.length,1)
-    assert.equal(new URL(a.opened[0]).host,new URL(wsBase).host)
+    assert.equal(a.opened.length,p2p?0:1)
+    if(p2p)assert(a.channels>0,'a real RTC data channel was created')
+    else assert.equal(new URL(a.opened[0]).host,new URL(wsBase).host)
     assert.equal((await control(a.page,'code').innerText()).trim(),code)
   }
   await control(host.page,'ready').click()
@@ -275,6 +308,7 @@ try{
     await control(side.page,'entry').click()
     await mode(side.page,'entry').waitFor()
   }
+  if(!p2p)await host.page.locator('[data-monsters-online-transport="server"]').click()
   await control(host.page,'level-rule').selectOption('equalized')
   await control(host.page,'host').click()
   await mode(host.page,'room').waitFor()
@@ -284,11 +318,12 @@ try{
   await mode(guest.page,'room').waitFor()
   for(const side of [host,guest]){
     await side.page.locator('[data-monsters-online-room-level-rule="equalized"]').waitFor()
-    assert.equal(side.opened.length,1)
+    assert.equal(side.opened.length,p2p?0:1)
   }
-  assert.equal(host.outgoing.find(p=>p.type==='create')?.levelRule,'equalized')
+  if(!p2p)assert.equal(host.outgoing.find(p=>p.type==='create')?.levelRule,'equalized')
   assert.equal(guest.outgoing.find(p=>p.type==='join')?.levelRule,undefined)
-  checkProjection(host,['create'])
+  await Promise.all([sync(host),sync(guest)])
+  if(!p2p)checkProjection(host,['create'])
   checkProjection(guest,['join'])
   await control(host.page,'ready').click()
   await control(guest.page,'ready').tap()
@@ -306,6 +341,11 @@ try{
     assert.deepEqual(side.errors,[])
   }
   await snapshot(guest,'online-match-equalized')
+  if(p2p){
+   assert.equal(guest.opened.length,0,'PeerJS signaling was used, not the authoritative WebSocket endpoint')
+   await host.context.close()
+   await guest.page.getByRole('alert').filter({hasText:/ホスト(が退出|通信が切断)/}).waitFor({timeout:20000})
+  }
   console.log('PASS two real isolated game clients → trained parties → invite room → two ready → host start → attack/turn → teammate switch → real KO waits → chosen reserve → forfeit result → second room with equalized levels; no save mutations')
 }catch(error){
   for(const a of players) {
@@ -317,6 +357,7 @@ try{
 }finally{
   await browser?.close()
   await vite?.close()
+  signaling?.kill()
   if(server?.exitCode===null){
     server.kill()
     await Promise.race([once(server,'exit'),delay(1500)])
