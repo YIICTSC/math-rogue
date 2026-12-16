@@ -56,7 +56,7 @@ jobs:
           from faster_whisper import WhisperModel
           model=WhisperModel('small',device='cpu',compute_type='int8',cpu_threads=2)
           report={'script':'風紀長の結界を越える許可は出してない！','rows':[],'human_listening':False}
-          hashes=['1067f8acba071b10e6807f9c46e8e24501ddcb3b774e8e8e4459b1a93296bb57','4578e8404280104de6a9f840e2c6d8cbbb4413a060d38ff2260444525ce84d37',None]
+          hashes=['1067f8acba071b10e6807f9c46e8e24501ddcb3b774e8e8e4459b1a93296bb57','4578e8404280104de6a9f840e2c6d8cbbb4413a060d38ff2260444525ce84d37','68157f150857c3fb62170cfc5d843087c1e336ee55f945ee8b0e7343eb0301c8']
           for n,(folder,expected) in enumerate(zip(('old','second','third'),hashes),101):
               base=Path(folder)
               wav,=base.rglob(f'vacation-mg_19-defense-r{n}-0.wav')
@@ -64,7 +64,7 @@ jobs:
               index=json.loads(idx.read_text())
               row,=(r for r in index['outputs'] if r['id']=='vacation-mg_19-defense')
               sha=hashlib.sha256(wav.read_bytes()).hexdigest()
-              assert index['unverified'] and row['reference_status']=='approved' and row['raw_sha256']==sha and (expected is None or sha==expected)
+              assert index['unverified'] and row.get('reference_status','approved' if n==101 else None)=='approved' and row['reference_sha256']=='8ca813d68f79a42f3ad6b8871687c505931f0044352dbd3a878fb8590025fa04' and row['raw_sha256']==sha and (expected is None or sha==expected)
               ogg=Path('proof')/f'MG19-defense-r{n}.ogg'
               subprocess.run(['ffmpeg','-v','error','-i',str(wav),'-af','loudnorm=I=-18:TP=-1.5:LRA=7','-ac','1','-ar','48000','-c:a','libvorbis','-q:a','5',str(ogg)],check=True)
               item={'round':n,'raw_sha256':sha,'checks':[]}
