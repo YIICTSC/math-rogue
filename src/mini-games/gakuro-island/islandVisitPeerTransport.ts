@@ -178,14 +178,22 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
   });
   return socket.type();
  }});
+ // New invites are required after PeerJS disconnect. Present ended, not
+ // a paused room whose reconnect control cannot restore the host tab.
+ const ended=Object.freeze({phase:'ended' as const});
+ const mayOpen=()=>{
+  if(base.getSnapshot().phase==='paused')base.clear();
+  return ['idle','denied','ended','expired'].includes(base.getSnapshot().phase);
+ };
  return {
   ...base,
+  getSnapshot:()=>{const s=base.getSnapshot();return s.phase==='paused'?ended:s;},
   open(input:Readonly<{confirmed:true}>){
-   if(input.confirmed!==true||!['idle','denied','ended','expired'].includes(base.getSnapshot().phase))return;
+   if(input.confirmed!==true||!mayOpen())return;
    nextRole='host';nextCode=hex(5);base.open(input);
   },
   request(value:string){
-   if(!['idle','denied','ended','expired'].includes(base.getSnapshot().phase))return;
+   if(!mayOpen())return;
    const code=islandVisitPeerCode(value);
    if(!code){base.request('');return;}
    nextRole='guest';nextCode=code;base.request(INTERNAL+code);

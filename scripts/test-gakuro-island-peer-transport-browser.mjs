@@ -65,5 +65,10 @@ try{
  assert.deepEqual(errors,[]);
  console.log('HTTPS local PeerServer, two Chromium contexts, approved-only terrain, cottages and revocation passed.');
 }finally{
- await browser.close();web.close();broker.close();await rm(temporary,{recursive:true,force:true});
+ await browser.close();
+ web.closeAllConnections();broker.closeAllConnections();
+ await Promise.all([new Promise(resolve=>web.close(resolve)),new Promise(resolve=>broker.close(resolve))]);
+ await rm(temporary,{recursive:true,force:true});
 }
+// PeerServer v1 retains internal housekeeping timers after HTTP close.
+process.exit(0);
