@@ -35,8 +35,8 @@ export async function loadForestSenior(){
     return b
   }
   const hips=joint('Pelvis'),back=joint('Back'),head=joint('Head'),hair=joint('Tail')
-  const arm=joint('UpperR'),ears=joint('Ears'),bag=joint('Bag')
-  const neutral=[back,head,hair,arm,ears,bag].map(b=>({b,q:b.quaternion.clone()}))
+  const arm=joint('UpperR'),elbow=joint('ForeR'),hand=joint('HandR'),ears=joint('Ears'),bag=joint('Bag')
+  const neutral=[back,head,hair,arm,elbow,ears,bag].map(b=>({b,q:b.quaternion.clone()}))
   const turn=new T.Quaternion(),inv=new T.Quaternion()
   const legs=['L','R'].map(side=>{
     const thigh=joint('Thigh'+side),shin=joint('Shin'+side),foot=joint('Foot'+side)
@@ -73,6 +73,21 @@ export async function loadForestSenior(){
     }
     return {reset,stride}
   })
+  // Aim segments, not the artist's differently oriented local X axes.
+  // This is used only while walking/running; the raised authored pose remains
+  // available for idle, encounters and battle. The left rabbit rig is untouched.
+  const upperAxis=elbow.position.clone().normalize(),lowerAxis=hand.position.clone().normalize()
+  const target=new T.Vector3(),currentAxis=new T.Vector3(),world=new T.Quaternion()
+  const frameBasis=new T.Quaternion(),parentBasis=new T.Quaternion(),swingTurn=new T.Quaternion()
+  function guideArm(bone:T.Bone,axis:T.Vector3,x:number,y:number,z:number){
+    root.getWorldQuaternion(frameBasis)
+    bone.parent!.getWorldQuaternion(parentBasis).invert()
+    world.copy(parentBasis).multiply(frameBasis)
+    target.set(x,y,z).normalize().applyQuaternion(world)
+    currentAxis.copy(axis).applyQuaternion(bone.quaternion)
+    swingTurn.setFromUnitVectors(currentAxis,target)
+    bone.quaternion.premultiply(swingTurn)
+  }
   function pose(phase:number,motion:'idle'|'walk'|'run'){
     for(const {b,q} of neutral)b.quaternion.copy(q)
     hips.position.set(0,.77,0)
@@ -84,8 +99,11 @@ export async function loadForestSenior(){
     legs[1].stride((step+1)%2,run)
     back.rotateX(run?.145:.068).rotateY((run?.12:.08)*sway)
     head.rotateX(run?-.085:-.04).rotateY(-.05*sway)
-    // The left hand keeps cradling the rabbit.
-    arm.rotateX((run?.51:.32)*sway)
+    // Same half-cycle as left-leg placement: the free right arm counters
+    // the left leg, with a small elbow bend instead of a lifted hand.
+    const swing=(run?.40:.27)*Math.cos(Math.PI*step)
+    guideArm(arm,upperAxis,-.20,-.98,swing)
+    guideArm(elbow,lowerAxis,-.065,-.94,swing+(run?.36:.24))
     hair.rotateX((run?.16:.08)*dip).rotateZ(.11*sway)
     ears.rotateX(-.07*dip)
     bag.rotateZ(.065*sway)
