@@ -25,6 +25,7 @@ jobs:
             server
             public/sprites/mini-game-titles
             public/sprites/gakuro-monsters
+            public/models/gakuro-monsters
             public/sfx/gakuro-monsters
             docs/gakuro-monsters/sfx
       - uses: pnpm/action-setup@v4
