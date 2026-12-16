@@ -245,31 +245,33 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
         ctx.strokeStyle='#fff4d6';ctx.lineWidth=1.4;ctx.stroke();
         dot(fishingFloat,fishingFloat.biting?.29:.15,fishingFloat.biting?'#fff2a0':'#fb6259');
       }
-      dot(state.position,.36,'#fff0a6');dot(state.position,.24,oceanDive?.submerged?'#0d7299':'#6d6db4');
-      if(portrait&&portrait.naturalHeight&&!oceanDive?.submerged){
-        const h=unit*1.18,w=Math.min(unit,portrait.naturalWidth/portrait.naturalHeight*h);
-        ctx.drawImage(portrait,x+(state.position.x+.5)*unit-w/2,z+(state.position.z+.59)*unit-h,w,h);
-      }
-      const outfit=state.wardrobe?.wear;
-      if(outfit&&!oceanDive?.submerged){
-        const cx=x+(state.position.x+.5)*unit,cz=z+(state.position.z+.23)*unit;
-        ctx.fillStyle=SCARVES[outfit].tone;ctx.strokeStyle=SCARVES[outfit].trim;ctx.lineWidth=Math.max(1,unit*.05);
-        ctx.beginPath();ctx.moveTo(cx-unit*.24,cz);ctx.lineTo(cx+unit*.24,cz);ctx.lineTo(cx,cz+unit*.26);ctx.closePath();ctx.fill();ctx.stroke();
-      }
-      const look=state.clothesWardrobe?.wear;
-      if(look&&!oceanDive?.submerged){
-        const cx=x+(state.position.x+.50)*unit,cy=z+(state.position.z+.56)*unit;
-        ctx.fillStyle=LOOKS[look].tone;ctx.strokeStyle=LOOKS[look].trim;ctx.lineWidth=Math.max(1,unit*.045);
-        const left=cx+unit*(look==='satchel'?-.31:look==='apron'?-.18:.09),w=unit*(look==='apron'?.36:.23),h=unit*(look==='apron'?.26:.17);
-        if(!drawIslandCraftLook(ctx,look,cx,cy,unit)){ctx.fillRect(left,cy,w,h);ctx.strokeRect(left,cy,w,h);}
-        drawWearablePattern2d(ctx,wearableDesigns?.patterns[look],left,cy,w,h);
-      }
-      if(wearableDesigns?.umbrellaOpen&&!oceanDive?.submerged)drawWearableDesign2d(ctx,x+(state.position.x+.5)*unit,z+(state.position.z+.23)*unit,unit,undefined,true,wearableDesigns.patterns.umbrella);
-      const hair=state.salonStyle?.look;
-      if(hair&&!oceanDive?.submerged){
-        const cx=x+(state.position.x+.69)*unit,cy=z+(state.position.z-.22)*unit;
-        ctx.fillStyle=HAIR_TONES[hair.tone].hue;ctx.strokeStyle=HAIR_TONES[hair.tone].tip;ctx.lineWidth=Math.max(1,unit*.045);
-        ctx.beginPath();ctx.ellipse(cx,cy,unit*(hair.shape==='band'?.22:.14),unit*.093,-.26,0,Math.PI*2);ctx.fill();ctx.stroke();
+      if(!speaker||Math.hypot(state.position.x-speaker.x,state.position.z-speaker.z)>1.6){
+       dot(state.position,.36,'#fff0a6');dot(state.position,.24,oceanDive?.submerged?'#0d7299':'#6d6db4');
+       if(portrait&&portrait.naturalHeight&&!oceanDive?.submerged){
+         const h=unit*1.18,w=Math.min(unit,portrait.naturalWidth/portrait.naturalHeight*h);
+         ctx.drawImage(portrait,x+(state.position.x+.5)*unit-w/2,z+(state.position.z+.59)*unit-h,w,h);
+       }
+       const outfit=state.wardrobe?.wear;
+       if(outfit&&!oceanDive?.submerged){
+         const cx=x+(state.position.x+.5)*unit,cz=z+(state.position.z+.23)*unit;
+         ctx.fillStyle=SCARVES[outfit].tone;ctx.strokeStyle=SCARVES[outfit].trim;ctx.lineWidth=Math.max(1,unit*.05);
+         ctx.beginPath();ctx.moveTo(cx-unit*.24,cz);ctx.lineTo(cx+unit*.24,cz);ctx.lineTo(cx,cz+unit*.26);ctx.closePath();ctx.fill();ctx.stroke();
+       }
+       const look=state.clothesWardrobe?.wear;
+       if(look&&!oceanDive?.submerged){
+         const cx=x+(state.position.x+.50)*unit,cy=z+(state.position.z+.56)*unit;
+         ctx.fillStyle=LOOKS[look].tone;ctx.strokeStyle=LOOKS[look].trim;ctx.lineWidth=Math.max(1,unit*.045);
+         const left=cx+unit*(look==='satchel'?-.31:look==='apron'?-.18:.09),w=unit*(look==='apron'?.36:.23),h=unit*(look==='apron'?.26:.17);
+         if(!drawIslandCraftLook(ctx,look,cx,cy,unit)){ctx.fillRect(left,cy,w,h);ctx.strokeRect(left,cy,w,h);}
+         drawWearablePattern2d(ctx,wearableDesigns?.patterns[look],left,cy,w,h);
+       }
+       if(wearableDesigns?.umbrellaOpen&&!oceanDive?.submerged)drawWearableDesign2d(ctx,x+(state.position.x+.5)*unit,z+(state.position.z+.23)*unit,unit,undefined,true,wearableDesigns.patterns.umbrella);
+       const hair=state.salonStyle?.look;
+       if(hair&&!oceanDive?.submerged){
+         const cx=x+(state.position.x+.69)*unit,cy=z+(state.position.z-.22)*unit;
+         ctx.fillStyle=HAIR_TONES[hair.tone].hue;ctx.strokeStyle=HAIR_TONES[hair.tone].tip;ctx.lineWidth=Math.max(1,unit*.045);
+         ctx.beginPath();ctx.ellipse(cx,cy,unit*(hair.shape==='band'?.22:.14),unit*.093,-.26,0,Math.PI*2);ctx.fill();ctx.stroke();
+       }
       }
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
