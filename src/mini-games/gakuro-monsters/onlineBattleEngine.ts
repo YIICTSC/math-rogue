@@ -1,5 +1,6 @@
 import {affinity, catalog, deck, life, neutral, species, type Friend, type Id, type Move} from './biology'
 import {CardType} from '../../types'
+import type {MoveKind,Outcome} from './battleMarkData'
 import {getCardDamage, getCardPlayCost} from '../../utils/cardDamage'
 
 export type Seat=0|1
@@ -9,7 +10,8 @@ export type OnlineCardDescription={ja:string;en:string}
 export type OnlineCard={name:string;cost:number;damage:number;block:number;heal:number;description?:OnlineCardDescription;kind:'attack'|'support'}
 type PublicMonster=TeamMember&{hp:number;maxHp:number;guard:number;poison:number;burn:number;weak:number}
 type PublicPlayer={active:number;team:PublicMonster[];energy:number;handCount:number}
-type BattleLog={seat:Seat;kind:'card'|'switch'|'pass'|'forfeit'|'ko'|'status'|'draw';text:string}
+type CardVisual={revision:number;kind:MoveKind;name:string;outcome:Outcome}
+type BattleLog={seat:Seat;kind:'card'|'switch'|'pass'|'forfeit'|'ko'|'status'|'draw';text:string;visual?:CardVisual}
 export type BattleView={version:1;phase:'playing'|'finished';turn:Seat;pendingReplacement:Seat|null;revision:number;seat:Seat;players:[PublicPlayer,PublicPlayer];hand:OnlineCard[];log:BattleLog[];winner:Seat|null}
 type Monster=PublicMonster&{cards:Move[];pile:number[];discard:number[];hand:number[];exhausted:number[]}
 type Player={active:number;team:Monster[];energy:number;played:number;attacks:number}
@@ -56,8 +58,8 @@ function draw(unit:Monster,n:number,match:OnlineBattle){
  }
 }
 const unitFor=(match:OnlineBattle,seat:Seat)=>match.players[seat].team[match.players[seat].active]
-function note(match:OnlineBattle,seat:Seat,kind:BattleLog['kind'],text:string){
- match.log.push({seat,kind,text});if(match.log.length>16)match.log.shift()
+function note(match:OnlineBattle,seat:Seat,kind:BattleLog['kind'],text:string,visual?:CardVisual){
+ match.log.push({seat,kind,text,...(visual?{visual}:{})});if(match.log.length>16)match.log.shift()
 }
 function requestReplacement(match:OnlineBattle,seat:Seat){
  const p=match.players[seat],u=unitFor(match,seat)
@@ -169,6 +171,8 @@ export function applyMove(match:OnlineBattle,seat:Seat,move:unknown,revision:num
   if(card.cost>p.energy)return false
   p.energy-=card.cost;p.played++;if(card.kind==='attack')p.attacks++
   u.hand.splice(move.index,1);(m.exhaust?u.exhausted:u.discard).push(slot)
+  const cleanse=m.cleanse?[u.poison,u.burn,u.weak].filter(n=>n>0).length:0
+  const beforeHp=v.hp,beforeGuard=u.guard,beforePoison=v.poison,beforeBurn=v.burn,beforeWeak=v.weak
   if(m.cleanse){u.poison=0;u.burn=0;u.weak=0}
   const dealt=Math.max(0,card.damage-v.guard)
   v.hp=Math.max(0,v.hp-dealt);v.guard=Math.max(0,v.guard-card.damage)
@@ -176,7 +180,11 @@ export function applyMove(match:OnlineBattle,seat:Seat,move:unknown,revision:num
   u.guard=Math.min(80,u.guard+card.block)
   v.poison=Math.min(15,v.poison+(m.poison??0));v.burn=Math.min(9,v.burn+(m.burn??0));v.weak=Math.min(6,v.weak+(m.weak??0))
   if(m.draw)draw(u,m.draw,match)
-  note(match,seat,'card',card.name+(dealt?' · ダメージ '+dealt:'')+(restored?' · 回復 '+restored:'')+(card.block?' · ガード '+card.block:''))
+  const outcome:Outcome={damaging:card.damage>0,damage:beforeHp-v.hp,heal:restored,block:u.guard-beforeGuard,cleanse,
+   poison:v.poison-beforePoison,burn:v.burn-beforeBurn,weak:v.weak-beforeWeak,
+   ratio:card.kind==='attack'?(neutral(slot)?1:affinity(m.element??species[u.id][1],species[v.id][1])):undefined}
+  const kind:MoveKind=m.exhaust?'burst':m.absorb?'absorb':m.heal||m.cleanse?'heal':card.kind==='support'?'guard':'normal'
+  note(match,seat,'card',card.name+(dealt?' · ダメージ '+dealt:'')+(restored?' · 回復 '+restored:'')+(card.block?' · ガード '+card.block:''),{revision:match.revision+1,kind,name:card.name,outcome})
   const defeated=requestReplacement(match,opponentSeat)
   if(defeated&&match.phase==='playing')endTurn(match,seat)
  }
@@ -190,5 +198,5 @@ export function viewMatch(match:OnlineBattle,seat:Seat):BattleView{
  })
  return {version:1,phase:match.phase,turn:match.turn,pendingReplacement:match.pendingReplacement,revision:match.revision,seat,players:[pub(match.players[0]),pub(match.players[1])],
   hand:match.phase==='playing'&&match.pendingReplacement===null?own.hand.map((_,i)=>cardView(own,opponent,match.players[seat],i)):[],
-  log:match.log.map(e=>({...e})),winner:match.winner}
+  log:match.log.map(e=>({...e,...(e.visual?{visual:{...e.visual,outcome:{...e.visual.outcome}}}:{})})),winner:match.winner}
 }

@@ -12,8 +12,14 @@ try{
  for(const kind of ['portrait-3d','desktop-2d']){
   const phone=kind!=='desktop-2d', viewport=kind==='portrait-3d'?{width:390,height:844}:kind==='landscape-3d'?{width:568,height:320}:{width:1280,height:800}
   const context=await browser.newContext({viewport,hasTouch:phone,isMobile:phone,locale:'ja-JP',serviceWorkers:'block'})
-  const page=await context.newPage(),errors=[]
-  page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(11000)
+  const errors=[]
+  const openPage=async()=>{
+   const tab=await context.newPage()
+   tab.on('pageerror',e=>errors.push(e.message))
+   tab.setDefaultTimeout(11000)
+   return tab
+  }
+  let page=await openPage()
   const b=(name,scope=page)=>scope.getByRole('button',{name,exact:typeof name==='string'}).first()
   const act=btn=>phone?btn.tap():btn.click()
   const screen=name=>page.locator('[data-gakuro-monsters="'+name+'"]')
@@ -26,7 +32,7 @@ try{
   },!phone)
   const debug=new URL(url);debug.searchParams.set('adminDebug','1')
   async function launch(){
-   await page.goto(debug.href,{waitUntil:'domcontentloaded',timeout:90000})
+   await page.goto(debug.href,{waitUntil:'commit',timeout:90000})
    await b('ミニゲーム').waitFor({timeout:85000})
    const webNotice=page.getByRole('dialog').filter({has:page.locator('#web-play-limit-title')});
    if(await webNotice.isVisible())await act(b('わかった！',webNotice))
@@ -46,7 +52,7 @@ try{
   if(await b('つづきから').isVisible())await act(b('つづきから'))
   else {await act(b('はじめから'));await act(b('この子と出発'))}
   await screen('field').waitFor()
-  const field=screen('field')
+  let field=screen('field')
   const display=field.locator('.gm-map[data-forest-view="'+(phone?'3d':'2d')+'"]')
   await display.waitFor({timeout:35000})
   const follow=async()=>{
@@ -104,9 +110,14 @@ try{
   },id)
   await page.screenshot({path:out+'/'+kind+'-caught.png'})
   if(!phone){
-   await launch();await act(b('つづきから'));await field.waitFor()
+   // Re-open in a fresh tab to verify persisted state without keeping the
+   // previous battle renderer and its audio graph alive during page load.
+   await page.close()
+   page=await openPage()
+   await launch();await act(b('つづきから'));await screen('field').waitFor()
+   field=screen('field')
    await pick(id)
-   assert.notEqual(await trace.getAttribute('style'),origin,'recapture rotated to another site')
+   assert.notEqual(await field.locator('[data-expedition-trace]').getAttribute('style'),origin,'recapture rotated to another site')
    await act(b('地図',field))
    await act(page.locator('[data-expedition-menu]'))
    const side=page.locator('[data-expedition-area="0"]')

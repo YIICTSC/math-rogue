@@ -4,6 +4,7 @@ import {onlineServerUrl} from '../../services/dedicatedConnection'
 import type {BattleMove,BattleView,OnlineCard,Seat,TeamMember} from './onlineBattleEngine'
 import {name,species} from './biology'
 import Stage from './MonstersStage3D'
+import type {Outcome} from './battleMarkData'
 import './monstersOnlineBattle.css'
 
 type T=(ja:string,en:string)=>string
@@ -194,7 +195,19 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
  const chooseReplacement=replacement===s.seat
  const yourTurn=s.turn===s.seat,ready=yourTurn&&replacement===null&&!pending&&!confirmQuit
  const last=s.log.at(-1)
- const stageAction=last?.kind==='card'?(last.seat===s.seat?'attack':'hit'):last?.kind==='switch'?'swap':undefined
+ // A faint/turn message can follow a single hit; the server-issued revision identifies the original card.
+ const current=[...s.log].reverse().find(l=>l.kind==='card'&&l.visual?.revision===s.revision)
+ const vfx=current?.visual,actor=current??last
+ const stageAction=actor?.kind==='card'?(actor.seat===s.seat?vfx&&!vfx.outcome?.damaging?'guard':'attack':'hit'):last?.kind==='switch'?'swap':undefined
+ const cleanOutcome=(o:Outcome|undefined)=>{
+  if(!o||typeof o!=='object')return
+  const result:Outcome={damaging:o.damaging===true}
+  for(const key of ['damage','heal','block','poison','burn','weak','cleanse','ratio'] as const){
+   const n=o[key];if(typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=500)result[key]=n
+  }
+  return result
+ }
+ const kind=vfx?(['burst','heal','absorb','guard','normal'] as const).find(k=>k===vfx.kind):undefined
  const verdict=s.winner===null?t('引き分け','Draw'):s.winner===s.seat?t('勝利！','Victory!'):t('敗北','Defeat')
  const forfeitButton=<button type="button" data-monsters-online-forfeit disabled={pending||confirmQuit} onClick={()=>setConfirmQuit(true)}>{t('降参','Forfeit')}</button>
  const activeRow=(side:'self'|'foe',mon:typeof own)=><div className="gm-pvp-active" data-monsters-online-team={side}>
@@ -206,7 +219,7 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
  return <section className="gm-page gm-pvp gm-pvp-battle" data-monsters-online-mode={finished?'result':'battle'} data-monsters-online-revision={s.revision}>{header}{note}
   {finished&&<h2 data-monsters-online-result role="status">{verdict}</h2>}
   <div className="gm-pvp-combatants">{activeRow('self',own)}{activeRow('foe',foe)}</div>
-  <div className="gm-view gm-pvp-arena"><Stage english={english} lowPower={lowPower} mode="battle" allyId={own.id} allyName={name(own.id)} monsterId={foe.id} name={name(foe.id)} action={stageAction} actionKey={s.revision}/></div>
+  <div className="gm-view gm-pvp-arena"><Stage english={english} lowPower={lowPower} mode="battle" allyId={own.id} allyName={name(own.id)} monsterId={foe.id} name={name(foe.id)} action={stageAction} actionKey={s.revision} cardEffect={kind} cardName={typeof vfx?.name==='string'?vfx.name.slice(0,80):undefined} actualDeltas={cleanOutcome(vfx?.outcome)}/></div>
   {last&&<p className="gm-pvp-log" aria-live="polite">{last.text}</p>}
   {finished?<div className="gm-pvp-actions"><button className="gm-cta" onClick={()=>reset()}>{t('もう一度対戦する','Play again')}</button><button onClick={leaving}>{t('タイトルへ','Back to title')}</button></div>:
    <>
