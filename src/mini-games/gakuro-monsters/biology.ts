@@ -1,3 +1,4 @@
+import {isLegend,legendSpecies,type LegendId} from './legendaryResearch'
 import {validRegionalAnnex,type RegionalAnnexIndex} from './regionalAnnex'
 import {validSideEventRecords} from './sideEvents'
 import {fieldIsVisible,validFieldCaptures,type FieldCaptures} from './fieldSpawns'
@@ -85,6 +86,7 @@ export const species = {
   glidlet:['マクヒラ','草','石門の木立にすむ。ろっ骨で広げた膜の前のふちに、前あしをつけて滑空する。','攻撃予告には着地で守り、補助予告には滑空で攻める','skysail',40],
   skysail:['ソラオウギ','草','扇形の膜で谷を渡る。木に着く直前、膜から前あしを離して幹へ伸ばす。','予告を読み、大滑空で攻守を切り替える','',57],
   ...expansionSpecies,
+  ...legendSpecies,
 } as const
 export type Id=keyof typeof species
 export const ids=Object.keys(species) as Id[]
@@ -222,8 +224,15 @@ for(const family of expansionFamilies){
  const deck=expansionMoves(family)
  for(const form of family.forms)expansionDecks.set(form.id,deck)
 }
+const legendDecks:Record<LegendId,readonly Move[]>={
+ 'legend-dawnkite':[move('暁の羽根',1,8,0,{element:'炎',burn:1},'火傷1'),move('陽炎の羽衣',1,0,9,{cleanse:true},'状態異常を浄化'),move('昇風の輪',0,0,2,{draw:1},'守り＋2、1枚引く'),move('火口旋回',1,5,4,{element:'炎'},'攻撃と防御'),move('朝焼けの尾光',1,7,0,{element:'炎',burn:2},'火傷2'),move('暁照・天環',2,17,0,{element:'炎',burn:1},'火傷1')],
+ 'legend-tidewhale':[move('潮紋波',1,7,3,{element:'水'},'攻撃と防御'),move('凪のうた',1,0,7,{cleanse:true,heal:2},'浄化と回復2'),move('深海の息',0,0,0,{draw:1,heal:2},'1枚引く、回復2'),move('うねり返し',1,0,8,{counter:4},'反撃4'),move('渦底のしらべ',1,8,0,{element:'水',weak:1},'弱体1'),move('海原・無音波',2,15,5,{element:'水'},'攻撃と防御')],
+ 'legend-rootcolossus':[move('深根のつた',1,7,0,{element:'草',seed:1},'種1'),move('森の冠',1,0,10,{},'守り10'),move('倒木の芽',0,0,2,{seed:1},'種1'),move('根宮の休息',1,0,5,{heal:4,seedHeal:2},'種から回復'),move('千年の梢',1,8,0,{element:'草',weak:1},'弱体1'),move('森王・百年樹陣',2,13,3,{element:'草',sprout:2},'種を芽吹かせる')],
+ 'legend-aurorastag':[move('霜を蹴る',1,8,0,{element:'氷'},'氷の攻撃'),move('白稜の足跡',1,0,8,{draw:1},'1枚引く'),move('雪風を読む',0,0,3,{},'守り3'),move('三日月のこおり角',1,6,0,{element:'氷',freeze:true},'凍結'),move('白夜の反射',1,0,8,{counter:5},'反撃5'),move('極光・銀稜閃',2,15,0,{element:'氷',freeze:true},'凍結')],
+ 'legend-stardragon':[move('星渡り',1,8,0,{element:'雷',charge:1},'帯電1'),move('雲をすべる',1,0,8,{draw:1},'1枚引く'),move('雷紋',0,0,2,{charge:1},'帯電1'),move('流星のすじ',1,6,2,{element:'雷',chain:true},'攻撃をつなぐ'),move('瞬雷の円',1,7,0,{element:'雷',discharge:true},'放電'),move('天穹・星橋',2,16,0,{element:'雷',discharge:true},'放電')],
+}
 const legacyLine=(id:Id)=>line[id as keyof typeof line]
-const familyMoves=(id:Id):readonly Move[]=>expansionDecks.get(id as ExpansionId)??families[legacyLine(id)]
+const familyMoves=(id:Id):readonly Move[]=>isLegend(id)?legendDecks[id]:expansionDecks.get(id as ExpansionId)??families[legacyLine(id)]
 // Archived pre-evolution pages show the form's learnable skills, not the
 // current partner's evolved deck or an invented specimen.
 export const formMoves=(id:Id)=>familyMoves(id).slice(0,id==='crab'?4:nextForm(id)?5:6)
@@ -976,7 +985,7 @@ function inaccessibleStudy(s:Save,id:Id){
 }
 export function captureRate(s:Save,b:Battle){
  if(inaccessibleStudy(s,b.id))return 0
- return b.sweep||b.demo||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
+ return b.sweep||b.demo||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor((isLegend(b.id)?12:22)+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
 function switchTo(b:Battle,index:number){
  b.active=index;b.serial++;b.action='swap';b.cardName='';b.cardEffect='normal';b.actualDeltas=undefined
@@ -1404,6 +1413,7 @@ export function settle(s:Save,b:Battle){
  const lead=s.roster[s.squad[b.active]]
  record(s,b.id)
  if(b.outcome==='caught'){
+  if(isLegend(b.id)&&s.caught.includes(b.id))return
   own(s,b.id);s.alert=s.alert.filter(id=>id!==b.id)
   if(s.squad.length<6)s.squad.push(s.roster.length)
   s.roster.push(friend(b.id))

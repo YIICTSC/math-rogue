@@ -1,3 +1,4 @@
+import {legendResearch,type LegendId} from './legendaryResearch'
 import {fieldDashReactionMs,fieldReaction} from './fieldBehavior'
 import {fieldBehaviorCopy} from './fieldBehaviorCopy'
 import {advanceFieldMotion,fieldMotionPose,type ManualFieldMotion} from './continuousFieldMovement'
@@ -153,7 +154,7 @@ export function forestActors(s:Save,sites?:MeadowWildSites){
  })
 }
 type BattleView=import('./ForestStage').ForestBattleView
-type Props={expedition?:{id:ExpansionId;revealed:boolean;variation:number};expeditionAction?:(action:'reveal'|'observe'|'battle')=>void;followRegional?:(id:RegionalAnnexIndex)=>boolean;followCrater?:(id:CraterEntranceId)=>boolean;inspectCrater?:(id:CraterObservationId)=>boolean;followRidge?:(id:AnnexEntranceId)=>boolean;inspectRidge?:(id:RidgeObservationId)=>boolean;followRoute?:(id:ReturnType<typeof openFieldRoutes>[number]['id'])=>boolean;wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;on3DReady?:(ready:boolean)=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean,battle?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
+type Props={expedition?:{id:ExpansionId|LegendId;revealed:boolean;variation:number};expeditionAction?:(action:'reveal'|'observe'|'battle')=>void;followRegional?:(id:RegionalAnnexIndex)=>boolean;followCrater?:(id:CraterEntranceId)=>boolean;inspectCrater?:(id:CraterObservationId)=>boolean;followRidge?:(id:AnnexEntranceId)=>boolean;inspectRidge?:(id:RidgeObservationId)=>boolean;followRoute?:(id:ReturnType<typeof openFieldRoutes>[number]['id'])=>boolean;wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;on3DReady?:(ready:boolean)=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean,battle?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
 const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:boolean}){
  return <svg className="gm-land" viewBox="0 0 750 500" preserveAspectRatio="none" aria-hidden="true">
  <defs>
@@ -329,12 +330,13 @@ export default function Meadow(props:Props){
  const craterRoutes=!regional&&s.region==='volcano'&&volcanoOpen(s)?craterLinks:[]
  const localPoints=annex?[]:regionPoints(s)
  const chosen=!ridge&&!crater?props.expedition:undefined
- const targetAnnex=chosen?expeditionAnnex(s.region,chosen.id):undefined
+ const legendary=chosen?legendResearch(chosen.id):undefined
+ const targetAnnex=chosen?(legendary?.annex??expeditionAnnex(s.region,chosen.id)):undefined
  const expedition=targetAnnex===s.regionalAnnex?chosen:undefined
  const skyVariation=s.diel?.time==='dawn'?1:s.diel?.time==='dusk'?2:s.diel?.time==='night'?3:0
  const trailGate=fieldBoundary(s)?.locked
  const expeditionPassage=chosen&&!expedition?(regional??regionalAnnexAt(s.region,targetAnnex)):undefined
- const trailSite=React.useMemo(()=>expedition?meadowExpeditionSite(s,expedition.id,expedition.variation+skyVariation):undefined,[s.region,expedition?.id,expedition?.variation,skyVariation,s.regionalAnnex,trailGate])
+ const trailSite=React.useMemo(()=>expedition?(legendary&&regional?regional.habitatSlots[legendary.site]:meadowExpeditionSite(s,expedition.id as ExpansionId,expedition.variation+skyVariation)):undefined,[s.region,expedition?.id,expedition?.variation,skyVariation,s.regionalAnnex,trailGate])
  const activeExpedition=useRef({expedition,trailSite})
  activeExpedition.current={expedition,trailSite}
  function discoverTrail(position:Pos){
