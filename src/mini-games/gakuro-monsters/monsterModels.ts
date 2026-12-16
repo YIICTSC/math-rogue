@@ -5,6 +5,8 @@
  * Each moving joint owns one indexed mesh, no per-feature draw calls.
  */
 import {chalkActor} from './chalkActor'
+import {isStarterEvolution,starterEvolutionForms,type StarterEvolutionId} from './starterEvolutionForms'
+import {sculptStarterEvolution} from './starterEvolutionModel'
 import {expansionTraits,type ExpansionId} from './expansionSpecies'
 import {sculptExpansion} from './expansionModel'
 import * as T from 'three'
@@ -175,11 +177,12 @@ export const forms = {
   spore: ['#ff7253','cap'], cap: ['#ffbb4f','spore'],
   silk: ['#ffcf57','wing'], wing: ['#ff8eb5','silk'],
 } as const
-type VisualId=keyof typeof forms | ExpansionId
+type VisualId=keyof typeof forms | ExpansionId | StarterEvolutionId
 export function isSpecies(id:string):id is VisualId {
-  return Object.prototype.hasOwnProperty.call(forms,id)||!!expansionTraits(id)
+  return isStarterEvolution(id)||Object.prototype.hasOwnProperty.call(forms,id)||!!expansionTraits(id)
 }
 export function previousMonsterForm(id:VisualId):VisualId {
+  if(isStarterEvolution(id))return starterEvolutionForms[id].previous
   const body=expansionTraits(id)
   if(body)return body.stage>1?(expansionTraits(`ex-${body.family}-${body.stage-1}`)?.id??id):id
   return forms[id as keyof typeof forms][1]
@@ -733,6 +736,7 @@ function cliffGlider(id:'glidlet'|'skysail',variant=false){
 }
 
 export function sculptMonster(requested:VisualId, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
+  if(isStarterEvolution(requested))return sculptStarterEvolution(requested,variant)
   const proposed=expansionTraits(requested)
   if(proposed)return sculptExpansion(proposed,variant)
   const id=requested as keyof typeof forms

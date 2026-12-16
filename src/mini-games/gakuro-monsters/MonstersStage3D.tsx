@@ -3,6 +3,8 @@ import {assetUrl} from '../../utils/assetPaths'
 import SkyBeetleLite from './SkyBeetleLite'
 import GliderLite from './GliderLite'
 import ExpansionBadge from './ExpansionBadge'
+import StarterEvolutionBadge from './StarterEvolutionBadge'
+import {isStarterEvolution} from './starterEvolutionForms'
 import BattleMarks from './BattleMarks'
 import {expansionTraits} from './expansionSpecies'
 import type {Motion} from './monsterModels'
@@ -263,6 +265,7 @@ function SnowBadge({id,frame}:{id:string;frame?:number}){
 
 function Badge({id,awakened,variant,motionFrame}:{id:string;motionFrame?:number;awakened?:boolean;variant?:boolean}) {
   const [failed,setFailed]=useState('')
+  if(isStarterEvolution(id))return <StarterEvolutionBadge id={id} variant={variant}/>
   const expanded=expansionTraits(id)
   if(expanded)return <ExpansionBadge id={id} traits={expanded} variant={variant}/>
   if(id==='glidlet'||id==='skysail')return <GliderLite id={id} variant={variant}/>
