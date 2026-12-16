@@ -20,6 +20,8 @@ jobs:
             public/sprites/mini-game-launcher
             public/sprites/mini-game-titles
             public/sprites/gakuro-fantasia
+            public/sprites/after-school-rush/menu-icon-microgame-rush-cast-v3.webp
+            public/images/star-rescue/icon.webp
       - uses: pnpm/action-setup@v4
         with:
           version: 11.19.0
