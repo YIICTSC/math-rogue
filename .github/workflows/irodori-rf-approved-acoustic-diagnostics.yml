@@ -1,0 +1,29 @@
+name: Irodori approved acoustic diagnostics
+on:
+  push:
+    branches: [codex/irodori-rf-approved-acoustic-diagnostics]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: rf-bulk-qa-report-49828263218
+          run-id: 49828263218
+          github-token: ${{ github.token }}
+          path: /tmp/rf-existing
+      - run: |
+          REPORT=$(find /tmp/rf-existing -name quality-report.json -print -quit)
+          test -f "$REPORT"
+          python scripts/irodori-rf-approved-acoustic-diagnostics.py "$REPORT" /tmp/rf-acoustic-report.json
+          sha256sum /tmp/rf-acoustic-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rf-approved-acoustic-diagnostics
+          path: /tmp/rf-acoustic-report.json
