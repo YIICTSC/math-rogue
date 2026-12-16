@@ -1,0 +1,125 @@
+name: Upload iOS IPA to App Store Connect
+run-name: Upload iOS IPA from build run ${{ inputs.source_run_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: GitHub Actions run ID of a successful Build iOS IPA run
+        required: true
+        type: string
+
+permissions:
+  actions: read
+
+concurrency:
+  group: learningrogue-app-store-connect-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 45
+    environment: app-store-connect
+    env:
+      APP_BUNDLE_ID: jp.yusukeishige.learningrogue
+
+    steps:
+      - name: Check App Store Connect configuration
+        env:
+          CREDENTIALS_READY: ${{ secrets.APPLE_ID != '' && secrets.APPLE_APP_SPECIFIC_PASSWORD != '' }}
+          APP_STORE_APP_ID: ${{ vars.APP_STORE_APP_ID }}
+          APP_STORE_PROVIDER_PUBLIC_ID: ${{ vars.APP_STORE_PROVIDER_PUBLIC_ID }}
+        run: |
+          if [[ "$CREDENTIALS_READY" != true || -z "$APP_STORE_APP_ID" || -z "$APP_STORE_PROVIDER_PUBLIC_ID" ]]; then
+            echo "::error::Configure Apple credentials and app/provider IDs in the app-store-connect environment."
+            exit 1
+          fi
+          xcodebuild -version
+          xcrun --find altool
+
+      - name: Find the signed IPA artifact
+        id: artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          if [[ ! "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::Enter the numeric run ID from a Build iOS IPA run."
+            exit 1
+          fi
+          source_run="repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID"
+          source_commit="$(gh api "$source_run" | jq -er '
+            if .path == ".github/workflows/build-ios.yml" and .head_branch == "main" and .conclusion == "success"
+            then .head_sha
+            else error("The source must be a successful Build iOS IPA run on main.")
+            end
+          ')"
+          artifact_id="$(gh api --paginate "$source_run/artifacts?per_page=100" | jq -ers --arg commit "$source_commit" '
+            [.[].artifacts[] | select(.expired == false and
+              (.name | startswith("LearningRogue-") and endswith("-" + $commit)) and
+              ((.digest // "") | test("^sha256:[0-9a-f]{64}$")))] |
+            if length == 1 then .[0].id
+            else error("Expected exactly one unexpired signed IPA artifact with a SHA-256 digest.")
+            end
+          ')"
+          echo "id=$artifact_id" >> "$GITHUB_OUTPUT"
+
+      - name: Download and verify the signed IPA artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run_id }}
+          artifact-ids: ${{ steps.artifact.outputs.id }}
+          path: ${{ runner.temp }}/learningrogue-ipa
+          merge-multiple: true
+          digest-mismatch: error
+
+      - name: Read the build identity from the IPA
+        id: ipa
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, plistlib, re, zipfile
+
+          folder = pathlib.Path(os.environ["RUNNER_TEMP"]) / "learningrogue-ipa"
+          files = list(folder.glob("*.ipa"))
+          if len(files) != 1:
+              raise SystemExit("Expected exactly one signed IPA in the artifact.")
+          ipa = files[0]
+          with zipfile.ZipFile(ipa) as archive:
+              entries = [name for name in archive.namelist()
+                         if re.fullmatch(r"Payload/[^/]+\.app/Info\.plist", name)]
+              if len(entries) != 1:
+                  raise SystemExit("Expected exactly one app in the IPA.")
+              info = plistlib.loads(archive.read(entries[0]))
+
+          version = info["CFBundleShortVersionString"]
+          build = info["CFBundleVersion"]
+          for value in (version, build):
+              if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,2}", value):
+                  raise SystemExit("Unexpected version or build number in the IPA.")
+          if info["CFBundleIdentifier"] != os.environ["APP_BUNDLE_ID"]:
+              raise SystemExit("Unexpected app bundle identifier.")
+          if ipa.name != f"LearningRogue-{version}-{build}.ipa":
+              raise SystemExit("IPA filename does not match its version and build.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"path={ipa}\nversion={version}\nbuild={build}", file=output)
+          print(f"Ready to upload LearningRogue {version} ({build}).")
+          PY
+
+      - name: Upload to App Store Connect with altool
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APP_STORE_APP_ID: ${{ vars.APP_STORE_APP_ID }}
+          APP_STORE_PROVIDER_PUBLIC_ID: ${{ vars.APP_STORE_PROVIDER_PUBLIC_ID }}
+          IPA: ${{ steps.ipa.outputs.path }}
+          VERSION: ${{ steps.ipa.outputs.version }}
+          BUILD: ${{ steps.ipa.outputs.build }}
+        run: |
+          xcrun altool --upload-package "$IPA" --platform ios \
+            --provider-public-id "$APP_STORE_PROVIDER_PUBLIC_ID" \
+            --apple-id "$APP_STORE_APP_ID" --bundle-id "$APP_BUNDLE_ID" \
+            --bundle-version "$BUILD" --bundle-short-version-string "$VERSION" \
+            -u "$APPLE_ID" -p '@env:APPLE_APP_SPECIFIC_PASSWORD' --wait
