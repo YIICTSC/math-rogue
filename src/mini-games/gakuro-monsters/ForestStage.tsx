@@ -473,7 +473,9 @@ export default function ForestStage(props:Props){
      function wake(){if(!frame&&!stopped)frame=requestAnimationFrame(draw)}
      if(current.wakeFieldRef)current.wakeFieldRef.current=wake
      update.current=p=>{
-       const areaChanged=p.areaKey!==current.areaKey
+       // The quiz can hide this canvas before another frame is drawn.
+     if(!p.battleView?.move)delete surface.dataset.fieldMoveEffect
+     const areaChanged=p.areaKey!==current.areaKey
        if(layoutKey(p)!==layoutKey(current)){
          try{
            // Swap terrain inside the same renderer/canvas; the previous frame

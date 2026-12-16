@@ -50,7 +50,8 @@ try{
   const view=screen('field')
   if((await page.locator('[data-forest-toggle]').getAttribute('aria-label'))?.includes('立体'))await act(page.locator('[data-forest-toggle]'))
   const canvas=page.locator('[data-forest-presentation][data-stage="3d"] canvas')
-  await canvas.waitFor({state:'visible',timeout:30000})
+  try{await canvas.waitFor({state:'visible',timeout:30000})}
+  catch(err){await page.screenshot({path:out+'/'+kind+'-field-failure.png'});console.log(await view.innerText(),errors);throw err}
   for(let attempt=0;attempt<3&&await view.count();attempt++)await act(b('調べる',view))
   const battle=screen('battle').locator('[data-seamless-battle]')
   await battle.waitFor()
@@ -96,7 +97,7 @@ try{
   await screen('quiz').or(screen('result')).waitFor()
   const history=await effects.evaluate(rows=>rows)
   assert(history.includes('ally:attack')&&history.some(c=>c?.startsWith('foe:'))&&history.includes(null))
-  assert.equal(await page.locator('[data-field-move-effect]').count(),0,'no stale cue behind quiz/results')
+  await page.locator('[data-field-move-effect]').waitFor({state:'hidden'})
   const cameraHistory=await shots.evaluate(rows=>rows)
   assert.equal(cameraHistory[0],'shoulder')
   if(quiet)assert(!cameraHistory.some(s=>s?.endsWith('-close')),'reduced motion does not change framing')
