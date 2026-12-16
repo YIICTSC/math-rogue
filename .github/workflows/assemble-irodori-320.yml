@@ -1,0 +1,58 @@
+name: Assemble the approved 320 enemy voices
+on:
+  push:
+    branches: [ops/irodori-320-assemble-20261217]
+    paths: [.github/workflows/assemble-irodori-320.yml]
+permissions: {contents: write, actions: read}
+jobs:
+  assemble:
+    if: github.repository == 'YIICTSC/math-rogue' && github.ref == 'refs/heads/ops/irodori-320-assemble-20261217'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BASE: 6ff077ecdea2e7416e68967f114ab7be97a4a753
+      RELEASE: release/irodori-enemy-voice-320
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: release/irodori-enemy-voice-320
+          path: release
+          filter: blob:none
+          sparse-checkout: |
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+            docs
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49828263218
+          name: rf-bulk-qa-report-49828263218
+          path: ${{ runner.temp }}/enemy-qc
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49828263218
+          name: rf-raw-reconciled-49828263218
+          path: ${{ runner.temp }}/enemy-raw
+      - name: Verify all sources, map and decode exact assets
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+          python3 scripts/assemble-irodori-wave-320.py "$RUNNER_TEMP/enemy-qc" "$RUNNER_TEMP/enemy-raw" release
+      - name: Push to the precreated release branch only
+        working-directory: release
+        run: |
+          test "$(git rev-parse HEAD)" = "$BASE"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+          test "$(git ls-remote origin "refs/heads/$RELEASE" | cut -f1)" = "$BASE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- docs/irodori-enemy-release-320.json public/sfx/enemy-voices public/sfx/enemy-voices-vacation
+          test "$(git diff --cached --name-only | wc -l)" -eq 321
+          git diff --cached --check
+          git commit -m "Add the 320 owner-approved Irodori enemy voices"
+          git push origin "HEAD:refs/heads/$RELEASE"
+          git rev-parse HEAD
