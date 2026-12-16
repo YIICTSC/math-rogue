@@ -1,0 +1,7 @@
+# Gakurodia: from the village to training
+
+An optional point beside the south lane (`5.4,17.4`) lets a stationary, grounded player open the existing Guardian training with R or a contextual touch action. Cancel, Back, and returning from the settled round lead to the same exploration position and selected hero. The normal title route and Phase 2 training rules are unchanged. This adds no path marker or collision, no hint about the point to normal play, and no prizes or progression.
+
+The same exploration instance remains mounted but paused and inert; the detour clears touch, keyboard and pointer-lock state. Training handles its own keys and pause. The existing lazy loading/failure UI always offers a return to exploration. During the detour the exploration autosave/blur writes are suppressed; reload uses the last ordinary exploration save, not a stored training session. No save schema change, no lesson/statistic/coin changes, no new remote features.
+
+Run `node scripts/test-gakuro-fantasia-field-training.mjs` and `CHROMIUM_PATH=... node scripts/test-gakuro-fantasia-field-training-browser.mjs`. The browser uses the product's real selector/router components in a loopback fixture: Japanese desktop walks from spawn; the English portrait and hiragana landscape tests continue from valid saves outside range and use actual Chromium touch input. The selected-hero flag is verified while its optional asset is deliberately unavailable. The repeated existing title route also remains keyboard/touch accessible. This is not a public or physical-device test.

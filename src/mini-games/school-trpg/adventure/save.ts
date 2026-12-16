@@ -1,0 +1,293 @@
+import {
+  SCHOOL_ADVENTURE_SAVE_KEY as KEY,
+  SCHOOL_ADVENTURE_PENDING_KEY as PENDING,
+} from '../schoolTrpgSave';
+import {
+  AFFIXES,
+  CALLINGS,
+  FOES,
+  GOOD_IDS,
+  IDEALS,
+  MASTERWORKS,
+  ORIGINS,
+  RARITIES,
+  STAT_IDS,
+  WEAPONS,
+} from './content';
+import { SLOT_IDS } from './inventory';
+import { MAX_MASTERY_USES } from './battleTechniques';
+import { BUILDINGS, MAX_HOME_LEVEL } from './building';
+import { newFieldwork, validFieldwork } from './fieldworkState';
+import { ADDRESS_NAMES } from './frontierContent';
+import { newFrontier, twoHanded, validFrontier } from './frontierState';
+import { newJourney, validJourney } from './journeyState';
+import { ADVENTURE_VERSION, DEATH_RULES, MAX_LIGHT, MAX_PARTY_SIZE, PORTRAIT_IDS, type Adventure } from './state';
+import { addressKey, dayAt, hash, SIDE, type Address } from './world';
+
+export const ADVENTURE_SLOTS = 8;
+
+type RecordBook = {
+  schema: 'school-adventure';
+  serial: number;
+  checksum: number;
+  slots: Adventure[];
+};
+const integer = (value: number, min = 0, max = Number.MAX_SAFE_INTEGER) =>
+  Number.isSafeInteger(value) && value >= min && value <= max;
+const validAddress = (address: Address) =>
+  address &&
+  typeof address.world === 'string' &&
+  address.world.length > 0 &&
+  address.world.length <= 28 &&
+  Number.isSafeInteger(address.x) &&
+  Number.isSafeInteger(address.y);
+
+function validSlot(slot: Adventure) {
+  const c = slot?.character;
+  if (
+    !slot ||
+    slot.version !== ADVENTURE_VERSION ||
+    typeof slot.id !== 'string' ||
+    !integer(slot.revision) ||
+    !validAddress(slot.location) ||
+    !validAddress(slot.homeGate) ||
+    !integer(slot.lastMealAt, 0, slot.time) ||
+    !integer(slot.defeats) ||
+    !c ||
+    typeof c.name !== 'string' ||
+    (c.addressedAs !== undefined && !Object.hasOwn(ADDRESS_NAMES, c.addressedAs)) ||
+    !PORTRAIT_IDS.includes(c.portrait) ||
+    !DEATH_RULES.includes(c.deathRule) ||
+    (slot.fallenAt === null ? slot.hp <= 0 : c.deathRule !== 'permadeath' || !integer(slot.fallenAt, 0, slot.time) || slot.hp !== 0 || slot.delve !== null) ||
+    !Object.hasOwn(CALLINGS, c.calling) ||
+    !Object.hasOwn(ORIGINS, c.origin) ||
+    !Object.hasOwn(IDEALS, c.ideal) ||
+    !c.stats ||
+    !STAT_IDS.every((id) => integer(c.stats[id], 1, 12))
+  )
+    return false;
+  if (
+    ![
+      slot.time,
+      slot.xp,
+      slot.talent,
+      slot.hp,
+      slot.focus,
+      slot.gold,
+      slot.nextGear,
+      slot.rng,
+    ].every((v) => integer(v)) ||
+    !integer(slot.level, 1) ||
+    !validJourney(slot.journey, slot.time, validAddress) ||
+    !validFieldwork(slot.fieldwork, dayAt(slot.time), validAddress) ||
+    !integer(slot.inspiration, 0, 5) ||
+    !integer(slot.fatigue, 0, 9) ||
+    !slot.goods ||
+    !GOOD_IDS.every((good) => integer(slot.goods[good])) ||
+    !Array.isArray(slot.gear) ||
+    !slot.gear.every(
+      (gear) =>
+        gear &&
+        SLOT_IDS.includes(gear.slot) &&
+        Object.hasOwn(RARITIES, gear.rarity) &&
+        integer(gear.power, 1) &&
+        (!gear.affix || Object.hasOwn(AFFIXES, gear.affix)) &&
+        (!gear.masterwork || (Object.hasOwn(MASTERWORKS, gear.masterwork) && MASTERWORKS[gear.masterwork].slot === gear.slot)) &&
+        (gear.slot !== 'weapon' || (gear.weapon && Object.hasOwn(WEAPONS, gear.weapon))),
+    )
+  )
+    return false;
+  if (
+    !slot.gates ||
+    !Object.values(slot.gates).every(validAddress) ||
+    !slot.knownTowns ||
+    !slot.knownTowns[addressKey(slot.location)] ||
+    !slot.floors ||
+    !slot.workshop ||
+    !Object.values(slot.workshop).every((home) => home && integer(home.level, 1, MAX_HOME_LEVEL) &&
+      Array.isArray(home.planted) && home.planted.every((time) => integer(time)) &&
+      (!home.additions || Object.entries(home.additions).every(([key, time]) =>
+        Object.hasOwn(BUILDINGS, key) && typeof time === 'number' && integer(time, 0, slot.time)))) ||
+    !slot.friends ||
+    !Object.values(slot.friends).every((friend) => friend &&
+      (friend.memories === undefined || integer(friend.memories, 0, 2)) &&
+      (friend.bondDay === undefined || integer(friend.bondDay)) &&
+      (friend.creature === undefined || integer(friend.creature, 0, FOES.length - 1))) ||
+    (slot.weaponTraining !== undefined &&
+      (!slot.weaponTraining || Array.isArray(slot.weaponTraining) || typeof slot.weaponTraining !== 'object' ||
+        Object.entries(slot.weaponTraining).some(([weapon, uses]) =>
+          !Object.hasOwn(WEAPONS, weapon) || !integer(uses, 0, MAX_MASTERY_USES)))) ||
+    !slot.deepest ||
+    !slot.equipment ||
+    !slot.exploredLandmarks ||
+    !slot.townTales ||
+    !slot.badges ||
+    !slot.townWork ||
+    !slot.counters ||
+    !Array.isArray(slot.followers) ||
+    slot.followers.length >= MAX_PARTY_SIZE ||
+    new Set(slot.followers).size !== slot.followers.length ||
+    !slot.followers.every((id) => typeof id === 'string' && Object.hasOwn(slot.friends, id)) ||
+    !Array.isArray(slot.fulfilled) ||
+    !Array.isArray(slot.goals) ||
+    !Array.isArray(slot.journal)
+  )
+    return false;
+  if (!validFrontier(slot.frontier, slot.time, validAddress, slot.gear.map((gear) => gear.id), slot.followers)) return false;
+  if (slot.frontier.offhand !== null) {
+    const paired = slot.gear.find((gear) => gear.id === slot.frontier.offhand);
+    const main = slot.gear.find((gear) => gear.id === slot.equipment.weapon);
+    if (paired?.slot !== 'weapon' || main?.id === paired.id || twoHanded(paired.weapon) || twoHanded(main?.weapon)) return false;
+  }
+  const d = slot.delve;
+  if (!d) return d === null;
+  const e = d.encounter;
+  const positions = e?.tactics?.party;
+  if (positions !== undefined) {
+    if (!positions || Array.isArray(positions) || typeof positions !== 'object' ||
+      !Array.isArray(e?.tactics?.cells) || (e.allies !== undefined && !Array.isArray(e.allies))) return false;
+    const cells = new Set([d.cell, ...e.tactics.cells.filter((_, at) => (e.enemies?.[at]?.hp ?? 0) > 0)]);
+    for (const [id, cell] of Object.entries(positions)) {
+      if (!slot.followers.includes(id) || !integer(cell, 0, SIDE * SIDE - 1)) return false;
+      if (e?.allies?.some((ally) => ally?.id === id && ally.hp <= 0)) continue;
+      if (cells.has(cell)) return false;
+      cells.add(cell);
+    }
+  }
+  return (
+    integer(d.floor, 1) &&
+    integer(d.direction, 0, 3) &&
+    integer(d.cell, 0, SIDE * SIDE - 1) &&
+    integer(d.light, 0, MAX_LIGHT) &&
+    integer(d.threat) &&
+    (e === null ||
+      (integer(e.turn, 1) &&
+        (e.allies === undefined ||
+          (Array.isArray(e.allies) &&
+            new Set(e.allies.map((ally) => ally?.id)).size === e.allies.length &&
+            e.allies.every((ally) => ally && slot.followers.includes(ally.id) && integer(ally.max, 1) && integer(ally.hp, 0, ally.max)))) &&
+        Array.isArray(e.enemies) &&
+        e.enemies.length >= 1 &&
+        (e.tactics === undefined || (e.tactics && Array.isArray(e.tactics.cells) && e.tactics.cells.length === e.enemies.length &&
+          e.tactics.cells.every((cell) => integer(cell, 0, SIDE * SIDE - 1)) &&
+          (e.tactics.aim === null || integer(e.tactics.aim, 0, e.enemies.length - 1)) &&
+          (e.tactics.linked === undefined || (e.tactics.linked && integer(e.tactics.linked.foe, 0, e.enemies.length - 1) && integer(e.tactics.linked.until))))) &&
+        e.enemies.every(
+          (foe) =>
+            integer(foe.template, 0, FOES.length - 1) && integer(foe.hp) && integer(foe.max, 1) &&
+            (foe.pinnedUntil === undefined || integer(foe.pinnedUntil, 1, e.turn + 1)) &&
+            (foe.markedUntil === undefined || integer(foe.markedUntil, 1, e.turn + 3)),
+        )))
+  );
+}
+
+function migrateSlot(entry: unknown): Adventure | null {
+  if (!entry || typeof entry !== 'object' || !('version' in entry)) return null;
+  const slot = entry as Adventure;
+  if (entry.version === 4) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time) };
+  if (entry.version === 3) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time), fieldwork: newFieldwork() };
+  if (entry.version === 2) return { ...slot, version: ADVENTURE_VERSION, frontier: newFrontier(slot.location, slot.time), journey: newJourney(), fieldwork: newFieldwork() };
+  if (entry.version !== 1) return slot;
+  return {
+    ...slot,
+    version: ADVENTURE_VERSION,
+    journey: newJourney(),
+    fieldwork: newFieldwork(),
+    frontier: newFrontier(slot.location, slot.time),
+    character: { ...slot.character, deathRule: 'return-town' },
+    lastMealAt: slot.time,
+    fallenAt: null,
+    defeats: 0,
+    goods: { meat: 0, strongTonic: 0, fieldKit: 0, ...slot.goods },
+  };
+}
+
+function decode(raw: string | null): RecordBook | null {
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw) as RecordBook;
+    if (
+      data.schema !== 'school-adventure' ||
+      !integer(data.serial) ||
+      !Array.isArray(data.slots) ||
+      data.slots.length > ADVENTURE_SLOTS ||
+      hash(JSON.stringify(data.slots)) !== data.checksum
+    )
+      return null;
+    const slots = data.slots.map(migrateSlot).filter((slot): slot is Adventure => slot !== null && validSlot(slot));
+    return slots.length === data.slots.length ? { ...data, slots } : null;
+  } catch {
+    return null;
+  }
+}
+
+function read(storage: Storage) {
+  const saved = decode(storage.getItem(KEY));
+  const pending = decode(storage.getItem(PENDING));
+  return pending && (!saved || pending.serial > saved.serial) ? pending : saved;
+}
+
+export function loadAdventures(): Adventure[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    return read(window.localStorage)?.slots ?? [];
+  } catch {
+    return [];
+  }
+}
+
+function write(storage: Storage, slots: Adventure[], serial: number) {
+  const book: RecordBook = {
+    schema: 'school-adventure',
+    serial,
+    slots,
+    checksum: hash(JSON.stringify(slots)),
+  };
+  const raw = JSON.stringify(book);
+  storage.setItem(PENDING, raw);
+  try {
+    storage.setItem(KEY, raw);
+  } catch {
+    // The complete pending copy remains recoverable if the durable write fails.
+    return;
+  }
+  storage.removeItem(PENDING);
+}
+
+export type SaveResult = 'saved' | 'changed' | 'full' | 'unavailable';
+export function saveAdventure(slot: Adventure, expectedRevision: number | null): SaveResult {
+  if (typeof window === 'undefined') return 'unavailable';
+  try {
+    const storage = window.localStorage;
+    const book = read(storage);
+    const slots = book?.slots ?? [];
+    const previous = slots.find((entry) => entry.id === slot.id);
+    if ((previous?.revision ?? null) !== expectedRevision || (previous?.fallenAt != null && previous.fallenAt !== slot.fallenAt)) return 'changed';
+    if (!previous && slots.length >= ADVENTURE_SLOTS) return 'full';
+    if (!validSlot(slot)) return 'unavailable';
+    write(
+      storage,
+      [slot, ...slots.filter((entry) => entry.id !== slot.id)],
+      (book?.serial ?? 0) + 1,
+    );
+    return 'saved';
+  } catch {
+    return 'unavailable';
+  }
+}
+
+export function deleteAdventure(id: string) {
+  try {
+    const storage = window.localStorage;
+    const book = read(storage);
+    if (!book) return true;
+    write(
+      storage,
+      book.slots.filter((slot) => slot.id !== id),
+      book.serial + 1,
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}

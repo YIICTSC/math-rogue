@@ -1,0 +1,74 @@
+name: Gakuro Island catalog checks
+on:
+  push:
+    branches: [main, 'codex/gakuro-island-catalog-*', 'codex/gakuro-island-appearance']
+    paths:
+      - 'src/mini-games/gakuro-island/**'
+      - 'scripts/test-gakuro-island-*'
+      - '.github/workflows/gakuro-island-catalog-wave.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: island-catalog-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate gameplay, distinct appearances and save compatibility
+        run: |
+          node scripts/test-gakuro-island-home-design-surfaces.mjs
+          node scripts/test-gakuro-island-clothes.mjs
+          node scripts/test-gakuro-island-fish-wave1.mjs
+          node scripts/test-gakuro-island-item-models.mjs
+          node scripts/test-gakuro-island-resident-wave-one.mjs
+          node scripts/test-gakuro-island-outdoor-themed.mjs
+          node scripts/test-gakuro-island-salon.mjs
+          node scripts/test-gakuro-island-salon-mesh.mjs
+          node scripts/test-gakuro-island-salon-hair-wave-two.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify placement, purchase and wearing in real browsers
+        run: |
+          ISLAND_HOME_SCREENSHOTS="$RUNNER_TEMP/catalog-home" node scripts/test-gakuro-island-home-finish-browser.mjs
+          CLOTHES_CASE=ja ISLANDCRAFT_LOOK_PROOF=1 QA_OUTPUT="$RUNNER_TEMP/catalog-clothes" node scripts/test-gakuro-island-clothes-browser.mjs
+          ISLAND_FISH_WAVE1=1 QA_OUTPUT="$RUNNER_TEMP/catalog-fish" node scripts/test-gakuro-island-item-models-browser.mjs
+      - name: Verify skinned garments and before/after models
+        run: |
+          QA_OUTPUT="$RUNNER_TEMP/catalog-garment" node scripts/test-gakuro-island-garment-browser.mjs
+          QA_OUTPUT="$RUNNER_TEMP/catalog-appearance" node scripts/test-gakuro-island-appearance-compare.mjs
+          ISLAND_SALON_REAL_MESH=1 ISLAND_SALON_VARIETY_PROOF=1 QA_OUTPUT="$RUNNER_TEMP/catalog-salon-ui" node scripts/test-gakuro-island-salon-preview-browser.mjs
+      - run: QA_OUTPUT="$RUNNER_TEMP/catalog-salon-variety" node scripts/test-gakuro-island-salon-variety-gallery.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalog-proof
+          path: |
+            ${{ runner.temp }}/catalog-home
+            ${{ runner.temp }}/catalog-clothes
+            ${{ runner.temp }}/catalog-fish
+            ${{ runner.temp }}/catalog-garment
+            ${{ runner.temp }}/catalog-appearance
+            ${{ runner.temp }}/catalog-salon-ui
+            ${{ runner.temp }}/catalog-salon-variety
+          if-no-files-found: ignore

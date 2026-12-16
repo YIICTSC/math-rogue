@@ -1,0 +1,6 @@
+.island-visit-farm{display:grid;gap:.45rem;border:1px solid #94ac80;border-radius:.7rem;background:#f7fae8;color:#2b4631;padding:.55rem;min-width:0;margin:.45rem 0}
+.island-visit-farm legend{font-weight:800}.island-visit-farm p{margin:0;overflow-wrap:anywhere}.island-visit-farm button{min-height:44px;max-width:100%}
+.island-farm-beds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+.island-farm-bed{border:1px solid #b4c69b;border-radius:.45rem;background:#fffdf1;padding:.4rem;min-width:0}
+.island-farm-bed h4{margin:0;font-size:1rem}.island-farm-bed-picture{display:block;width:100%;height:auto;max-height:90px;margin:.2rem 0;overflow:hidden;border-radius:.35rem;background:#e7e8b9}
+.island-farm-bed button{margin-top:.35rem;width:100%}.island-farm-progress{line-height:1.25}.island-farm-progress strong{white-space:nowrap}

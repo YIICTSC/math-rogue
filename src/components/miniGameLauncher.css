@@ -1,0 +1,207 @@
+/* Scopes the icon launcher independently of the retired, larger card layouts. */
+.mini-launcher {
+  --launcher-ink: #edf0ff;
+  --launcher-muted: #abb7d5;
+  --launcher-star: #ffe1a0;
+  --launcher-canvas: #0b142b;
+  --launcher-grid-columns: 4;
+  --launcher-grid-gap: 8px;
+  --launcher-tile-size: 72px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--launcher-ink);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif;
+  background:
+    radial-gradient(ellipse at 12% -22%, #365474 0%, transparent 49%),
+    radial-gradient(ellipse at 99% 12%, #332758 0%, transparent 56%),
+    linear-gradient(180deg, #111f3a, var(--launcher-canvas) 74%);
+}
+
+.mini-launch-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding-inline-start: max(8px, env(safe-area-inset-left), var(--app-safe-left, 0px));
+  padding-inline-end: max(8px, env(safe-area-inset-right), var(--app-safe-right, 0px));
+  padding-block-start: max(0px, env(safe-area-inset-top), var(--app-safe-top, 0px));
+  padding-block-end: max(0px, env(safe-area-inset-bottom), var(--app-safe-bottom, 0px));
+}
+.mini-launch-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: min(100%, 1010px);
+  align-self: center;
+  padding: 13px 6px 11px;
+  border-bottom: 1px solid #a4bdff2c;
+}
+.mini-launch-header h2 { margin: 0; color: var(--launcher-ink); font-weight: 800; font-size: clamp(19px, 4.2vw, 28px); line-height: 1.2; }
+.mini-launch-header > svg { flex: none; color: var(--launcher-star); }
+.mini-launch-scroll {
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-color: #7185b2 transparent;
+}
+.mini-launch-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--launcher-grid-columns), minmax(0, 1fr));
+  grid-auto-rows: auto;
+  gap: var(--launcher-grid-gap);
+  width: min(100%, 1010px);
+  margin-inline: auto;
+  padding: 13px 5px;
+}
+.mini-launch-card {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  margin: 0;
+  padding: 3px 2px 2px;
+  text-align: center;
+  color: var(--launcher-ink);
+  border: 1px solid transparent;
+  border-radius: 15px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.mini-launch-tile {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: min(100%, var(--launcher-tile-size));
+  aspect-ratio: 1;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #e6edff58;
+  border-radius: 23%;
+  background: linear-gradient(145deg, #3e5985, #203050);
+  box-shadow: 0 4px 9px #06091b68;
+  color: #daf4ff;
+  transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+.mini-launch-tile > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mini-launch-legacy-sprite { width: 76%; height: 76%; }
+.mini-launch-caption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  width: 100%;
+  block-size: 2.4em;
+  margin: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: pretty;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.mini-launch-lock, .mini-launch-debug {
+  position: absolute;
+  inset-block-end: 3px;
+  inset-inline-end: 3px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  min-height: 18px;
+  padding-inline: 2px;
+  color: #fff2cf;
+  background: #1a2339f2;
+  border: 1px solid #e8d29b73;
+  border-radius: 6px;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+}
+.mini-launch-lock { display: flex; gap: 2px; padding-inline: 3px; font-variant-numeric: tabular-nums; }
+.mini-launch-card[data-mini-game-locked] { color: #c7d0e9; cursor: not-allowed; }
+.mini-launch-card[data-mini-game-locked] .mini-launch-tile > img { filter: saturate(.7) brightness(.86); }
+.mini-launch-card:focus-visible, .mini-launch-back:focus-visible { outline: 2px solid var(--launcher-star); outline-offset: -2px; background-color: #a4bdff24; }
+.mini-launch-card:focus-visible .mini-launch-tile { border-color: var(--launcher-star); }
+@media (hover: hover) {
+  .mini-launch-card:not([data-mini-game-locked]):hover .mini-launch-tile { border-color: #d9e5ff; transform: translateY(-2px); box-shadow: 0 5px 10px #04050ca1; }
+}
+.mini-launch-card:not([data-mini-game-locked]):active .mini-launch-tile { transform: scale(.96); }
+.mini-launch-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: min(100%, 1010px);
+  min-height: 48px;
+  align-self: center;
+  padding: 1px 5px;
+  border-top: 1px solid #a4bdff2c;
+}
+.mini-launch-back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 8px;
+  color: var(--launcher-ink);
+  font-size: 13px;
+  font-weight: 750;
+  border-radius: 10px;
+}
+.mini-launch-tip {
+  max-width: 55%;
+  margin: 0;
+  color: var(--launcher-muted);
+  font-size: 10px;
+  line-height: 1.25;
+  text-align: end;
+}
+@media (max-width: 350px) {
+  .mini-launcher { --launcher-grid-gap: 5px; }
+  .mini-launch-grid { padding-inline: 2px; }
+  .mini-launch-caption { font-size: 11px; }
+}
+@media (min-width: 540px) {
+  .mini-launcher { --launcher-grid-columns: 6; --launcher-tile-size: 81px; }
+}
+@media (min-width: 750px) {
+  .mini-launcher { --launcher-grid-columns: 8; --launcher-tile-size: 86px; }
+}
+@media (orientation: landscape) and (max-height: 460px) {
+  .mini-launcher { --launcher-grid-gap: 6px; --launcher-tile-size: 58px; }
+  .mini-launch-header { padding-block: 5px; }
+  .mini-launch-header > svg { width: 19px; height: 19px; }
+  .mini-launch-header h2 { font-size: 17px; }
+  .mini-launch-grid { padding-block: 8px; }
+  .mini-launch-card { gap: 4px; padding-block: 2px 1px; }
+  .mini-launch-caption { font-size: 11px; }
+  .mini-launch-footer { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini-launch-tile { transition: none; }
+  .mini-launch-card:not([data-mini-game-locked]) .mini-launch-tile { transform: none; }
+}
+.gamepad-navigation-active .mini-launch-card:focus,
+.gamepad-navigation-active .mini-launch-back:focus {
+  outline: 2px solid var(--launcher-star);
+  outline-offset: -2px;
+  background-color: #a4bdff24;
+}

@@ -1,0 +1,79 @@
+name: Gakuro Island furnished homes and permanent residents
+on:
+  push:
+    branches: [main, 'codex/gakuro-island-catalog-wave5', 'codex/gakuro-island-catalog-resident-life']
+    paths:
+      - 'src/mini-games/gakuro-island/**'
+      - 'scripts/test-gakuro-island-furnishings-wave5-browser.mjs'
+      - 'scripts/test-gakuro-island-indoor-furniture.mjs'
+      - 'scripts/test-gakuro-island-friendship.mjs'
+      - 'scripts/test-gakuro-island-home.mjs'
+      - 'scripts/test-gakuro-island-retail.mjs'
+      - 'scripts/test-gakuro-island-resident-*.mjs'
+      - 'scripts/test-gakuro-island-errands-browser.mjs'
+      - 'scripts/test-gakuro-island-phase5-festivals.mjs'
+      - '.github/workflows/gakuro-island-furnishings-residents.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-wave-five:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [logic, furniture, residents, resident-life]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Define evidence directory
+        run: echo "QA_OUTPUT=$RUNNER_TEMP/island-wave-five" >> "$GITHUB_ENV"
+      - if: matrix.scope == 'logic'
+        run: |
+          pnpm run typecheck
+          for suite in indoor-furniture home retail friendship resident-voice resident-mail resident-wave-two resident-progression resident-errands resident-daily-dialogue phase5-festivals; do
+            node "scripts/test-gakuro-island-$suite.mjs"
+          done
+      - if: matrix.scope != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.scope == 'furniture'
+        run: node scripts/test-gakuro-island-furnishings-wave5-browser.mjs
+      - if: matrix.scope == 'residents'
+        run: |
+          QA_OUTPUT="$QA_OUTPUT/normal" node scripts/test-gakuro-island-resident-mail-browser.mjs
+          QA_OUTPUT="$QA_OUTPUT/low" ISLAND_LOW_QUALITY=1 node scripts/test-gakuro-island-resident-mail-browser.mjs
+      - if: matrix.scope == 'resident-life'
+        run: |
+          QA_OUTPUT="$QA_OUTPUT/errands" ISLAND_CONTEXT_EVENT_TEST=1 node scripts/test-gakuro-island-errands-browser.mjs
+          ISLAND_VOICE_FALLBACK=1 node scripts/test-gakuro-island-resident-voice-browser.mjs
+          QA_OUTPUT="$QA_OUTPUT/a11y" node scripts/test-gakuro-island-resident-a11y-browser.mjs
+          QA_OUTPUT="$QA_OUTPUT/old-save" node scripts/test-gakuro-island-old-save-recovery-browser.mjs
+          for layout in ja en hi; do
+            QA_OUTPUT="$QA_OUTPUT/festival-$layout" FESTIVAL_CASE="$layout" node scripts/test-gakuro-island-resident-festivals-browser.mjs
+          done
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.scope != 'logic'
+        with:
+          name: island-wave-five-${{ matrix.scope }}
+          path: ${{ env.QA_OUTPUT }}
+          if-no-files-found: ignore

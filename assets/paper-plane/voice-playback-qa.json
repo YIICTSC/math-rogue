@@ -1,0 +1,3941 @@
+{
+  "browser": "154.0.8037.57",
+  "clips": {
+    "high-school-warrior/launch": {
+      "sha256": "51145c8f26326bed69d8d19f6782fe8642437fdbd9c5dc2cf6bacde31692e2d7",
+      "browser_ms": 3923
+    },
+    "high-school-warrior/fire": {
+      "sha256": "4fe59ecbab9b8e705922f0e73396e3bb4d280b50308b1b4517168bf0bf58d999",
+      "browser_ms": 2203
+    },
+    "high-school-warrior/fire2": {
+      "sha256": "16e62a73f273c5651bda2c7fbc6d2132d24f60d75df3f2953a97bace121e9292",
+      "browser_ms": 2723
+    },
+    "high-school-warrior/move": {
+      "sha256": "bf02069436b081a095a39ff7451075540ed2ab5990fc9ca119f6c89e1a8757f3",
+      "browser_ms": 3323
+    },
+    "high-school-warrior/load": {
+      "sha256": "99332bdb47cb3948c305f3d429bebc0a1925e9de77eeac1e5d76743503be3608",
+      "browser_ms": 2443
+    },
+    "high-school-warrior/damage": {
+      "sha256": "2caf5a30273e0e3ffc8dee579e8912cac077a912fe095678f40bc0fd76759e6e",
+      "browser_ms": 3523
+    },
+    "high-school-warrior/critical": {
+      "sha256": "f0ecd6dfe5e6c5c82a3726ab8c39dfaa9d26aa5c883f0dcfe056b3cd3577db14",
+      "browser_ms": 2883
+    },
+    "high-school-warrior/win": {
+      "sha256": "adefbbe7cc990606ce961b3a5d55a77e2e7fc16d1ef420d5baa49f044ba12eb2",
+      "browser_ms": 4723
+    },
+    "high-school-warrior/lose": {
+      "sha256": "2aa9b4602e37953f82e519d95850411edfbfd9b76a9e6db12cbdb60d019b5427",
+      "browser_ms": 3423
+    },
+    "high-school-warrior/encounter": {
+      "sha256": "4dee0a1172a6ee2776ee371311eeae95cf45d752a19bfe2e2ac4bcfbd27aab84",
+      "browser_ms": 3723
+    },
+    "high-school-caretaker/launch": {
+      "sha256": "42eb041f96699ca3e4a704342cb68bdf88ae9520946861087c62f790192c6eee",
+      "browser_ms": 3223
+    },
+    "high-school-caretaker/fire": {
+      "sha256": "975b8f12a0ba577a93c7d899a4345a2476033e2eed2cacc79ca36301e13d7e1c",
+      "browser_ms": 2083
+    },
+    "high-school-caretaker/fire2": {
+      "sha256": "b74ca0eabde592d5a380eddb77c6827d6059615dd89db961da56aae0e0dccc36",
+      "browser_ms": 3323
+    },
+    "high-school-caretaker/move": {
+      "sha256": "af56e251f4bebf2b2066971657822bea8c1b9b6179eceb6458569adf3f3c2893",
+      "browser_ms": 2563
+    },
+    "high-school-caretaker/load": {
+      "sha256": "e566af6e8daaacc37d4f4d34bc96ad7334b1c393d834d96af5e42ea5a84060f3",
+      "browser_ms": 3323
+    },
+    "high-school-caretaker/damage": {
+      "sha256": "2dc2182e7daf955928bd8c703d975790f868481be6f5b75e426b8d864924b4ee",
+      "browser_ms": 2643
+    },
+    "high-school-caretaker/critical": {
+      "sha256": "51dd3c8645d8d54ef98d73f87bac5e390b253c7a1e56f588891d05f0dac2441c",
+      "browser_ms": 3323
+    },
+    "high-school-caretaker/win": {
+      "sha256": "8e498d4f3b2f1f3d37bc80233faca3fc3bac8e0e1daf588c4f83c0cf416ea43d",
+      "browser_ms": 3083
+    },
+    "high-school-caretaker/lose": {
+      "sha256": "6f82081b05018258f11feed829e762d4abe20419f95ed63e239f4740a4f19029",
+      "browser_ms": 3623
+    },
+    "high-school-caretaker/encounter": {
+      "sha256": "2df3fffcd5f72bd0aa461366a8ffb10aba00049c9158203be45b3baadca33fb5",
+      "browser_ms": 3323
+    },
+    "high-school-assassin/launch": {
+      "sha256": "6f9dc0435e70bd97f073046930a9ced0e034472f5a56c7867b83433c58c86415",
+      "browser_ms": 3823
+    },
+    "high-school-assassin/fire": {
+      "sha256": "3c4a0d2898dc8525121b12081c79dc4d55f892df1573c0d35b2d3a0a634ea191",
+      "browser_ms": 3823
+    },
+    "high-school-assassin/fire2": {
+      "sha256": "6b54e77efb344bfa6278f57eb4e11e1ac666574380ccb38ec87e5ee96ae9c1c3",
+      "browser_ms": 3523
+    },
+    "high-school-assassin/move": {
+      "sha256": "7d96827c1985418ca477a1245c117bd6d5b82fdb502f75c79e2edf018f345c2f",
+      "browser_ms": 3923
+    },
+    "high-school-assassin/load": {
+      "sha256": "8004f4f08eab1617bbdd185ddf221886124b18d0ea237743a95fa076fe9bb264",
+      "browser_ms": 3923
+    },
+    "high-school-assassin/damage": {
+      "sha256": "60208dce410a663d8abaee201f8a2f70e4b52fa10a2bb4f45206499bbbef3265",
+      "browser_ms": 3923
+    },
+    "high-school-assassin/critical": {
+      "sha256": "981e3dfd4a0bcd8f57da09c2ccbb81fa85dbc62a2bff2ec082e65a4002dbc341",
+      "browser_ms": 4723
+    },
+    "high-school-assassin/win": {
+      "sha256": "2de84db4de41ae88eb3dfd2a4c7ca42c74bdf6e720a381a340c80527daad2293",
+      "browser_ms": 4123
+    },
+    "high-school-assassin/lose": {
+      "sha256": "099dff57a1f873f230a6d12cdc8893ef59bc8015d329d981a917b88e1df8374f",
+      "browser_ms": 4323
+    },
+    "high-school-assassin/encounter": {
+      "sha256": "0f515cf4aa6e9b5b70e197b6e8a0ce7c72e5e2098fa5ea75327b652fbf4ee2a1",
+      "browser_ms": 3723
+    },
+    "high-school-mage/launch": {
+      "sha256": "c2fed3843e8bbbdc5284738347b98c18995b19e9d88d2f55409ac5f9f6e1417f",
+      "browser_ms": 3423
+    },
+    "high-school-mage/fire": {
+      "sha256": "bb06ee38624b5d654ca6a8044943e19f99c79f4f697b8884d6aced8d016049f4",
+      "browser_ms": 3723
+    },
+    "high-school-mage/fire2": {
+      "sha256": "e5d75b67f65825427d44102d58faa15398c80e14dcd74c6e91267f956fdaad8b",
+      "browser_ms": 2643
+    },
+    "high-school-mage/move": {
+      "sha256": "69ca136cc5f6354b92e917ac991c1ac2d456f725dd5b91b09dc891163dcf095a",
+      "browser_ms": 3323
+    },
+    "high-school-mage/load": {
+      "sha256": "fbee5f94ed7b298f4693553167febdd55d0009ec6c64db49336be003bd5f8e6a",
+      "browser_ms": 2403
+    },
+    "high-school-mage/damage": {
+      "sha256": "1bbb6a0bfab8d2c2e3861e82c53de176877aa9c2f29258fb45e8e6c6a5f7582d",
+      "browser_ms": 2763
+    },
+    "high-school-mage/critical": {
+      "sha256": "c2cde4982d0de9e0fb6be5a225f5479d08f582ac737bfd0e0c38d98ea0b2b338",
+      "browser_ms": 2923
+    },
+    "high-school-mage/win": {
+      "sha256": "9e4c11f3a6fb671916782a466f2dd7e6203d9a8d9f1d7d45da96cd0435c359bc",
+      "browser_ms": 3923
+    },
+    "high-school-mage/lose": {
+      "sha256": "3e310561462cb700fafd43e54b1f80246c655c42d14a8347cdbc42d58f817d46",
+      "browser_ms": 3323
+    },
+    "high-school-mage/encounter": {
+      "sha256": "b0caed4690eebb61a422c74104e5effdba9bfe34f479ab18173729e54f130975",
+      "browser_ms": 3623
+    },
+    "high-school-dodgeball/launch": {
+      "sha256": "c80789d2666580d82a44bc964d6b5cf2a5587aeb52fb368517537719990f3b09",
+      "browser_ms": 2323
+    },
+    "high-school-dodgeball/fire": {
+      "sha256": "61072ca4be04fe409b6aa64f6ae7d5f9693e4abb6a08482d7c9b3f0e3b8d82c1",
+      "browser_ms": 2043
+    },
+    "high-school-dodgeball/fire2": {
+      "sha256": "96ecbe26124d22de2a51e27547c70c96a84c4cf2159f4968853a3483af3c5fbd",
+      "browser_ms": 3043
+    },
+    "high-school-dodgeball/move": {
+      "sha256": "4fb220371375a7f5d8270754b5f3a5e5b8b1ca27066f742aaa28dcf299329628",
+      "browser_ms": 2483
+    },
+    "high-school-dodgeball/load": {
+      "sha256": "18819c66b514c3f55d890e2ccc7783fca6f8d7fbc89708c366f5d4e0a8d0fd82",
+      "browser_ms": 3043
+    },
+    "high-school-dodgeball/damage": {
+      "sha256": "197ce2d2a09ab4b59a6429e97e9de09e29d7337c8e105bfb08ee2f21a8be7870",
+      "browser_ms": 2323
+    },
+    "high-school-dodgeball/critical": {
+      "sha256": "692d62b34904011db181432e46ae8734552512502ec455657681da78c3f8867c",
+      "browser_ms": 3223
+    },
+    "high-school-dodgeball/win": {
+      "sha256": "a218f820fc72f2af558ff5201df1f2cb448bca510e06b1e1f46a0e2b2e8d672a",
+      "browser_ms": 2683
+    },
+    "high-school-dodgeball/lose": {
+      "sha256": "9dcca80ae7b8f237880355143cab2676f5cf8c4202abb55e6b599e9178b89321",
+      "browser_ms": 3043
+    },
+    "high-school-dodgeball/encounter": {
+      "sha256": "683f80ebc82101fc1bf469b8ca4d032f75e4e2fb010a3e4349f72e26c4308e82",
+      "browser_ms": 3223
+    },
+    "high-school-bard/launch": {
+      "sha256": "9a5bc566f57a229bfc71f8535822fa9108c52e56276fe96d66e5f2b4e3fc5a0d",
+      "browser_ms": 3723
+    },
+    "high-school-bard/fire": {
+      "sha256": "c2e9a18c7c00c6afb1890badfe7ef3344fb0168fd107f51f48a6c49f5f853390",
+      "browser_ms": 4323
+    },
+    "high-school-bard/fire2": {
+      "sha256": "93592da32946258a47c634245b415acc9f7899def62c7cfde82ce5aa6fd34e92",
+      "browser_ms": 3223
+    },
+    "high-school-bard/move": {
+      "sha256": "d721b74f6f7a196fe7570d82349569f1b01433d82de8dcd842ec82dd908916aa",
+      "browser_ms": 3923
+    },
+    "high-school-bard/load": {
+      "sha256": "f1e779cabe32d4dc415a839665fb143e91ebe7ee4f88d67f96b226607b32bf43",
+      "browser_ms": 3523
+    },
+    "high-school-bard/damage": {
+      "sha256": "ff778e4957eb59ff6fe414ef1dfb40cf647ff963884063382ca774a850403e81",
+      "browser_ms": 3523
+    },
+    "high-school-bard/critical": {
+      "sha256": "45179236560f2222cd709536089fba0215db2d42172dfaa553d17ef63751ecbc",
+      "browser_ms": 4123
+    },
+    "high-school-bard/win": {
+      "sha256": "825a752abaacb202771ce7cf4c95cd4a36bf89e6f37f8bcc52cc898f382b057d",
+      "browser_ms": 3723
+    },
+    "high-school-bard/lose": {
+      "sha256": "ccc9152a27985e957ad97c376d414ad69aa4817cd3c1b6d6e8dd4f16520dfefa",
+      "browser_ms": 3923
+    },
+    "high-school-bard/encounter": {
+      "sha256": "bdfecaaf8729cccde0ff9c2b3a3df86f93a03d0e47c880d7da21dae62ee6906d",
+      "browser_ms": 3623
+    },
+    "high-school-librarian/launch": {
+      "sha256": "9fa8ce9e450b3ac2cd083c7e08f8f8c5db1d79af0bf4c71b423af6c5aa52493d",
+      "browser_ms": 3083
+    },
+    "high-school-librarian/fire": {
+      "sha256": "b50fc30be5478fbdd0b0f96f842212b30014a6525e77334bae9d82e0b8da504a",
+      "browser_ms": 3523
+    },
+    "high-school-librarian/fire2": {
+      "sha256": "04a87d5b3fc818e83af0d27f5222182e8af5c36f84283c37b29c169e86962c2e",
+      "browser_ms": 2163
+    },
+    "high-school-librarian/move": {
+      "sha256": "26025f7211bd539b672e80d992d1f8dc27903ba4667701d6c76ec056d9653599",
+      "browser_ms": 3223
+    },
+    "high-school-librarian/load": {
+      "sha256": "103f7d1f74cc8e8ebc0274f6adeed831391a54a8fccaa79d6a03f3ba91209abe",
+      "browser_ms": 2323
+    },
+    "high-school-librarian/damage": {
+      "sha256": "9763bde0564181cf1cf2d1c5f67cf514f4f148a5b2298d4e833df09b2e39fbc2",
+      "browser_ms": 3423
+    },
+    "high-school-librarian/critical": {
+      "sha256": "32ef8a7e92d653f581cfeddf9b75bbb906909a852d530538fb9f6e29a8690ad3",
+      "browser_ms": 2563
+    },
+    "high-school-librarian/win": {
+      "sha256": "8e6088cf3a00de7f4eb5ce2782b4c284dbc90cb8a3f85686c338ee4052633af3",
+      "browser_ms": 3823
+    },
+    "high-school-librarian/lose": {
+      "sha256": "8ca23c3c3efc95ecac0760c9fe64d948534fcd8acdf4ad212d53dbee96602e64",
+      "browser_ms": 3523
+    },
+    "high-school-librarian/encounter": {
+      "sha256": "84a16afbcd46a57c9886bcebec59a4484ce0859cb1869c7450209f096a47c42d",
+      "browser_ms": 3523
+    },
+    "high-school-chef/launch": {
+      "sha256": "3764d6adad5165cb11a34c51ce0a0530d788de04e9ffa33320c91e6e32887f3d",
+      "browser_ms": 5123
+    },
+    "high-school-chef/fire": {
+      "sha256": "4d7f16856c5310ff3d1283c037c5bbdd415bc8dcf18ed9427c81b4acc2cb7dc4",
+      "browser_ms": 5223
+    },
+    "high-school-chef/fire2": {
+      "sha256": "4c7359c187e6387ce5fbf42b5fa212449766150174d1541517108ab1869798b2",
+      "browser_ms": 5423
+    },
+    "high-school-chef/move": {
+      "sha256": "5674a8c12c3ae172820d2c332d43ff0d23396b1f22f3540bf79a59311e789d05",
+      "browser_ms": 4723
+    },
+    "high-school-chef/load": {
+      "sha256": "1951aeddd145265c39901d30d3774d97951ba768f43bf7ac0f863b66622eb14c",
+      "browser_ms": 6023
+    },
+    "high-school-chef/damage": {
+      "sha256": "95ee5d43db8520cfe8504ab120181e4a33ab8e27652b567adc6e710c1a311238",
+      "browser_ms": 4023
+    },
+    "high-school-chef/critical": {
+      "sha256": "568185bd774d5fe8810a15b3b5eac2c1d04ed1b2e0fb2cd332972d423ca582bc",
+      "browser_ms": 5523
+    },
+    "high-school-chef/win": {
+      "sha256": "7e090c1115d7e73528c4aa20c84e748d69f61b760117084efa1d1f0f3638e936",
+      "browser_ms": 5223
+    },
+    "high-school-chef/lose": {
+      "sha256": "959533899e19a3c25c4c1e52c95ba9de49e7da85f63dea1d02b752a0ab58edf1",
+      "browser_ms": 5123
+    },
+    "high-school-chef/encounter": {
+      "sha256": "5bae7fcc2b20f1ae15110f93163d594264ed059aeb3ee2848b59847bac764ab7",
+      "browser_ms": 5123
+    },
+    "high-school-gardener/launch": {
+      "sha256": "807af49b6ad7a6dea6c280cd9215aba4b74a17d170bd30f2fbb8c5f6c58b5667",
+      "browser_ms": 2883
+    },
+    "high-school-gardener/fire": {
+      "sha256": "88299773fd039a10d519aa931ff71444d860d157b64ac3439c1bafb8ce41a276",
+      "browser_ms": 2603
+    },
+    "high-school-gardener/fire2": {
+      "sha256": "6590a8285adcbf4dfaeb96a553d4564608cc88477f98fd636b2a9439c32440c3",
+      "browser_ms": 2483
+    },
+    "high-school-gardener/move": {
+      "sha256": "bcd4f520052f0424ef4fd01aa71684bac8e8134aab323ea2fb96bf4a8992e337",
+      "browser_ms": 2803
+    },
+    "high-school-gardener/load": {
+      "sha256": "4ddca0be9effdd8eda83f5b255969017cb15197fd32627bef9b0c2c5060c4527",
+      "browser_ms": 2883
+    },
+    "high-school-gardener/damage": {
+      "sha256": "083d41f63dde50a41266aa46fee416572b66018e88db11a39513f80d74a310ac",
+      "browser_ms": 2883
+    },
+    "high-school-gardener/critical": {
+      "sha256": "6b606384e9d76aad5685fac10a00cef8aa424e9bded5e6cd1e8217c5ed48700a",
+      "browser_ms": 3623
+    },
+    "high-school-gardener/win": {
+      "sha256": "208b3eceb0a3306c387cacfa9625a0f534b74170f5e2b961cb5fec046a498519",
+      "browser_ms": 2923
+    },
+    "high-school-gardener/lose": {
+      "sha256": "52f91a65e7b39f291b2af4663362c5027d9133243dd4d8aefd8b044b975e5571",
+      "browser_ms": 3083
+    },
+    "high-school-gardener/encounter": {
+      "sha256": "9378455a865d814cfa3626151d697bfa80156f2a436bc7dc6eea06b267651b91",
+      "browser_ms": 2803
+    },
+    "magic-akari/launch": {
+      "sha256": "473c34606b835d091de4a644de748b0262ebeb79a876d3bc52f5af64b281b061",
+      "browser_ms": 2763
+    },
+    "magic-akari/fire": {
+      "sha256": "0097467e9c41a0edf74e1cb2c5fb629b0e1426ef7a0433ffcaec3d3520a9e75a",
+      "browser_ms": 4323
+    },
+    "magic-akari/fire2": {
+      "sha256": "19465c9f0691b3c2a9354b8b13e56a3344a705f777000be384502aa881ac5279",
+      "browser_ms": 2523
+    },
+    "magic-akari/move": {
+      "sha256": "b51fcfd65ff142c8693db8bfb381fb293d0e95f1d4de4ae1a0e76133fd4bb25b",
+      "browser_ms": 3523
+    },
+    "magic-akari/load": {
+      "sha256": "c405e5498313dd6c4023c8ce0ebc39124026087c9884e92f7c88588ce47d1e10",
+      "browser_ms": 2323
+    },
+    "magic-akari/damage": {
+      "sha256": "d2ec6bd7c715899479a8bb109586536d5099ea3a503316bfb64fd8ba102a7686",
+      "browser_ms": 2723
+    },
+    "magic-akari/critical": {
+      "sha256": "8167c88c7ec5aec783dc73981539f51c0c14352885aade3de91619a0fa219965",
+      "browser_ms": 2923
+    },
+    "magic-akari/win": {
+      "sha256": "1382e2d97e4736e80943530d241cfe4482a75e9b7504da7128288ef55f3f787b",
+      "browser_ms": 4023
+    },
+    "magic-akari/lose": {
+      "sha256": "3910b5e726f54405f426f6ed767daab238b75834ab10d0250568dce8bdf4ac71",
+      "browser_ms": 3723
+    },
+    "magic-akari/encounter": {
+      "sha256": "22c2c9334f1138a881300e8b4815d6834704ac40ab531621f608161715e0876e",
+      "browser_ms": 3823
+    },
+    "magic-shizuku/launch": {
+      "sha256": "ee0df42c74ec0d27ee61c6d0c5f3d5913a6e053eb3d74f5d831b07374212dc56",
+      "browser_ms": 3623
+    },
+    "magic-shizuku/fire": {
+      "sha256": "124a4d7c606b45b677a45d0cb750bb866df99bcdd3e5d7a4386f6d8d749ed392",
+      "browser_ms": 3523
+    },
+    "magic-shizuku/fire2": {
+      "sha256": "cee5d1a28974aa9b0e912fd559c621c47111420da88fc8a10d2b91ef34b10cd1",
+      "browser_ms": 3523
+    },
+    "magic-shizuku/move": {
+      "sha256": "f00a6a4fd26d84383d885f6a954b7c14da565307173bb6743405bc51e6230dff",
+      "browser_ms": 2723
+    },
+    "magic-shizuku/load": {
+      "sha256": "a944084e6a75c1f5cb61915d7942f87614c4baa9eab6c572075fbbfa067c1cc2",
+      "browser_ms": 3623
+    },
+    "magic-shizuku/damage": {
+      "sha256": "243c4db85d90431693c13713397837aaa8bf6892959012a5ac55f7596b146c90",
+      "browser_ms": 2803
+    },
+    "magic-shizuku/critical": {
+      "sha256": "179438d9ccfdd0dd919a99883ba6b00866c33e40278ee7f6be1ac35a88bb589f",
+      "browser_ms": 3523
+    },
+    "magic-shizuku/win": {
+      "sha256": "6d6ab04fd5867d2cf1a778330d2e1cb7a856a3506aa30c9e3e8a0775f78a9d3b",
+      "browser_ms": 3323
+    },
+    "magic-shizuku/lose": {
+      "sha256": "bb0ffc71579b25248c7535c931ea22f7617da15da97512eaab77fcb28d73fa22",
+      "browser_ms": 3423
+    },
+    "magic-shizuku/encounter": {
+      "sha256": "a69416a84905dce8c5fad6e1d1ae301e67fffb62901219bfbd899c820d89a31f",
+      "browser_ms": 3923
+    },
+    "magic-hiyori/launch": {
+      "sha256": "e63bb58dbb7934a6949c4e87d1683d7f0117f96408bf368e3d96615fa6496069",
+      "browser_ms": 2763
+    },
+    "magic-hiyori/fire": {
+      "sha256": "39130e84e274fd44faef2f3be4039fe0025e1ce9be3e44e382b5014cb7efbc4c",
+      "browser_ms": 2323
+    },
+    "magic-hiyori/fire2": {
+      "sha256": "b6d657a47ec811e478204a98164ce828de6217cf0dd12bab1720dae5090194bd",
+      "browser_ms": 2483
+    },
+    "magic-hiyori/move": {
+      "sha256": "82519a39a8352c958aa57f1edf4c85b6d6cabc22e3b4840b7c11462ec6822982",
+      "browser_ms": 2883
+    },
+    "magic-hiyori/load": {
+      "sha256": "ac6ac59bd0b9adb9e103b2ed986337ee9948b81a13594d48eada6bd921bd4b21",
+      "browser_ms": 2843
+    },
+    "magic-hiyori/damage": {
+      "sha256": "b35b23690c2d3210463d35d5fb355bd38baae71aa13574f986ca73960eecee90",
+      "browser_ms": 3423
+    },
+    "magic-hiyori/critical": {
+      "sha256": "2961497170b832d1d5096b2a9ce1db7bc7e321ca5c33566d968feb43cd216ae5",
+      "browser_ms": 3623
+    },
+    "magic-hiyori/win": {
+      "sha256": "324a169fa3d89a07cc72c89eaf1860e5ab0702f173e3d65634fc2f9bed4b41b9",
+      "browser_ms": 3323
+    },
+    "magic-hiyori/lose": {
+      "sha256": "f57d73e83fb269b9f790ee3126ef6c4bf95bfcecf3b5540335aadcfb8868593f",
+      "browser_ms": 3923
+    },
+    "magic-hiyori/encounter": {
+      "sha256": "eeb1ce94e5b115c9a8699d48539351ac14136db026d7083d983951d7cb2a9a74",
+      "browser_ms": 3043
+    },
+    "magic-tsubasa/launch": {
+      "sha256": "4baada574e1b558dec1de629fda379e05103e2b96271197a96b54922392784a6",
+      "browser_ms": 3003
+    },
+    "magic-tsubasa/fire": {
+      "sha256": "28313119c3453c15908bf5c1f5752f593df1776972afd1857a7a60ad51ad436d",
+      "browser_ms": 3523
+    },
+    "magic-tsubasa/fire2": {
+      "sha256": "96c3c1a13dd212df8501b8469a1daf8db14a231cfadd44782841429133aff5ca",
+      "browser_ms": 2243
+    },
+    "magic-tsubasa/move": {
+      "sha256": "6e3a2e770a3a6c06578874813fc2a1a8c48f7e9b99a8c4c56d124ea5b6ac3c54",
+      "browser_ms": 3323
+    },
+    "magic-tsubasa/load": {
+      "sha256": "6b72557750ca5e0c2e217b662b762583d947ba06235c0f2e3150ceaf0df51de3",
+      "browser_ms": 2243
+    },
+    "magic-tsubasa/damage": {
+      "sha256": "bd019ea987731be51ade69f169a484be899bb8c74aa7039f9425a86a47d80fce",
+      "browser_ms": 2603
+    },
+    "magic-tsubasa/critical": {
+      "sha256": "da1cfcb9ddff989daf03ddaffd6f32fef026aa518bd1d2f7d90d3b17c34c2d80",
+      "browser_ms": 2763
+    },
+    "magic-tsubasa/win": {
+      "sha256": "77b05d20cd49dd7f6f44c2465749acfdf013e4ffaba38fe75304205d842617fa",
+      "browser_ms": 3723
+    },
+    "magic-tsubasa/lose": {
+      "sha256": "63f87b313c0956374659b8cd73efbca726966ac943ddf5d5e886f8efda5dc521",
+      "browser_ms": 3423
+    },
+    "magic-tsubasa/encounter": {
+      "sha256": "eb4c315b3d45f7c7d5694588450cbd90684c72646c8f0bbe5c8538a618bea8f2",
+      "browser_ms": 3523
+    },
+    "magic-rei/launch": {
+      "sha256": "22659564048b8e2e98ba8a1aacedccf9c3c4b67cadc848c7418e7ab16cd41e26",
+      "browser_ms": 3523
+    },
+    "magic-rei/fire": {
+      "sha256": "cc81e85e5197609523776bd78c3911958e8b2e49b6e5de05beb178dcada52d45",
+      "browser_ms": 3423
+    },
+    "magic-rei/fire2": {
+      "sha256": "a4beb201281a9669beea244ebe9fa74e47f2abeb9f616cd87e09164d5c1faa19",
+      "browser_ms": 3823
+    },
+    "magic-rei/move": {
+      "sha256": "7b17986e0983b0adaba02422a028c2305ca21d23a0a54e410a6a942ab26a174c",
+      "browser_ms": 2803
+    },
+    "magic-rei/load": {
+      "sha256": "763f11ee96dc1d3f3c9de64eccf5d2fe1009369f2499132bee1a7dc27729ea7d",
+      "browser_ms": 3523
+    },
+    "magic-rei/damage": {
+      "sha256": "9b1100903bd64fe228573afe7d9b65fd13faee6fd862c4841175487d01e52644",
+      "browser_ms": 2763
+    },
+    "magic-rei/critical": {
+      "sha256": "8e2719e28f62c402b5617ab30281ca32dfebb7d33b3bbb64048452c9b670bbaa",
+      "browser_ms": 3723
+    },
+    "magic-rei/win": {
+      "sha256": "fd86221445f257806cc77758df29fef0991d2549acb709137d0c2dac01071711",
+      "browser_ms": 3323
+    },
+    "magic-rei/lose": {
+      "sha256": "b37d0b999d013484d6858667d18dad9e49d5f5d9e65b826fee2608554707b121",
+      "browser_ms": 3723
+    },
+    "magic-rei/encounter": {
+      "sha256": "6f44564698d3814585fd9279f1cdf025ae1ae2ad74e26d7890f0009f75e3ba04",
+      "browser_ms": 3723
+    },
+    "magic-madoka/launch": {
+      "sha256": "8f81abd7c7386957292c52c00c09c721de21aab7a634dae98d62094713c4b051",
+      "browser_ms": 3423
+    },
+    "magic-madoka/fire": {
+      "sha256": "49148716e4e8ac354f72ff3499d3713982fd5a1688ad6d5b791c9874451e1728",
+      "browser_ms": 3323
+    },
+    "magic-madoka/fire2": {
+      "sha256": "a7f7eb79e703291b0d80b2b30ff06c3f241a0c3df719d8768778fe9a2259f076",
+      "browser_ms": 2723
+    },
+    "magic-madoka/move": {
+      "sha256": "1d225c0d6b33729a0af832aae06a3bc6d2490f3496b5ed7ff668c569af40cef4",
+      "browser_ms": 2963
+    },
+    "magic-madoka/load": {
+      "sha256": "cc0f197899867a62d0dc273c93fccb4e2a1f56f44ed39f3dbd7a0f709000b99e",
+      "browser_ms": 3003
+    },
+    "magic-madoka/damage": {
+      "sha256": "2b0ad02c4493e15e6f021387622614c4813277461dcfb5ae9eeb59b16e1c8631",
+      "browser_ms": 3223
+    },
+    "magic-madoka/critical": {
+      "sha256": "c643868645deaab30b3a1d3e853faf8423f49c795d7bbb9f5acd05897d8d2c60",
+      "browser_ms": 3723
+    },
+    "magic-madoka/win": {
+      "sha256": "6825e92d09fe9e9659f1dfee5a82b5105352a7de4eda0a2e43227545622d9ee2",
+      "browser_ms": 3223
+    },
+    "magic-madoka/lose": {
+      "sha256": "bd6da8d6b07db27d89fba80c9d5b77e97e9488ddd0a8a829f9118218a6349e2c",
+      "browser_ms": 3423
+    },
+    "magic-madoka/encounter": {
+      "sha256": "03d0da2fb548bd28e23aa5105cca93cfbf0e54d11d4f7425532d377beac6bfed",
+      "browser_ms": 3003
+    },
+    "magic-koharu/launch": {
+      "sha256": "d61c312013fefe0989f0c33ef5f9bb5060bf9e69e0bb3ab2b71a3386451096c6",
+      "browser_ms": 2723
+    },
+    "magic-koharu/fire": {
+      "sha256": "ff203acd045b651b6bc315f059f7a2f3c066961f32f8ed66109458a96f88d648",
+      "browser_ms": 2963
+    },
+    "magic-koharu/fire2": {
+      "sha256": "b31a5b8a12e2ab758387ca5858b58ad22360292189e463975c7fb576edfacd46",
+      "browser_ms": 2323
+    },
+    "magic-koharu/move": {
+      "sha256": "e79917a03a7122acecede95f1d5bd06f53755651d8e22126846bad2a17c01184",
+      "browser_ms": 3083
+    },
+    "magic-koharu/load": {
+      "sha256": "52d8631752c8a2a3a2da1e83beb7399e861a25f7401e32f303b462e1d6f05c7a",
+      "browser_ms": 2083
+    },
+    "magic-koharu/damage": {
+      "sha256": "09664956da1bc6dd0ae624fca3df2617aa818bdcebea962c59905028d5773c47",
+      "browser_ms": 2603
+    },
+    "magic-koharu/critical": {
+      "sha256": "c70cfdc38ba9509d21e0e40c12590bf295de90e2b1326ecea5319fa55a99f3fc",
+      "browser_ms": 2643
+    },
+    "magic-koharu/win": {
+      "sha256": "e35ed166f992f0ea1ecf6d627943920d98b29996ed1c49e19a1b2beee52ef0ba",
+      "browser_ms": 3723
+    },
+    "magic-koharu/lose": {
+      "sha256": "32d58bb804e9408bf5fa14fbd3d67a1b4a5d97a9850746bddba598ee7e6a33bd",
+      "browser_ms": 3223
+    },
+    "magic-koharu/encounter": {
+      "sha256": "0945d4589fe2350055ab3d126a27d446de9dcb1ae886c43b54934f914477e7f6",
+      "browser_ms": 3423
+    },
+    "magic-mirai/launch": {
+      "sha256": "0d6797c396cb97145632c40b3b389502ca47db7065bcc994c64bd7e847510555",
+      "browser_ms": 3083
+    },
+    "magic-mirai/fire": {
+      "sha256": "c731341952b4a204b5a5a378f8cb4917f7b60d8bf40d544476581608fbe9d0e2",
+      "browser_ms": 3923
+    },
+    "magic-mirai/fire2": {
+      "sha256": "9d09ba6a9e7ec9712087cdc64f848e94e504ae93579f6759e3e58da9d720705c",
+      "browser_ms": 3723
+    },
+    "magic-mirai/move": {
+      "sha256": "f2dc87eb707811055954ee72fb0c79bac483d8bafa19ad13465cc4ce2c39e0cd",
+      "browser_ms": 2883
+    },
+    "magic-mirai/load": {
+      "sha256": "d4c86b26c2dcfa9c61f8958c2cd06ab65b02413ae342fa9e15cda202995f3af8",
+      "browser_ms": 3623
+    },
+    "magic-mirai/damage": {
+      "sha256": "df93d5b0d02d776c0bd70a875c4b33a605860e8598ec0c16d06b2a43d7c53bee",
+      "browser_ms": 2683
+    },
+    "magic-mirai/critical": {
+      "sha256": "27c533fbf55c5c148c049dda2295fb27119fa2d2caf7a76d61d719b802b27f17",
+      "browser_ms": 3723
+    },
+    "magic-mirai/win": {
+      "sha256": "3a04a6e68f6d82664613d3fcf6f893c7a19fcdd0dceaa8c0569187b7244ee359",
+      "browser_ms": 3523
+    },
+    "magic-mirai/lose": {
+      "sha256": "fd21f537d3f0cfc9f89f234bb4f490603b23dd2cbc53eeaf3c8420140911029a",
+      "browser_ms": 3723
+    },
+    "magic-mirai/encounter": {
+      "sha256": "2ed417ad753c239ce865cafa9be5112669215a3eadff00ea6ccb67ac455e5fcf",
+      "browser_ms": 3423
+    },
+    "magic-sera/launch": {
+      "sha256": "ad528336412f37a0e43428dd043773eb8422d88d923859c3431579c76525a704",
+      "browser_ms": 4423
+    },
+    "magic-sera/fire": {
+      "sha256": "102fdbfb595759db0b88adade2a7966e41520ea36b7a79ef4033330255fe8649",
+      "browser_ms": 6023
+    },
+    "magic-sera/fire2": {
+      "sha256": "324a4ebc49d1ac8626f4dd6995375bbd02e2dcb74fe8138d74d94da3fc847a96",
+      "browser_ms": 3823
+    },
+    "magic-sera/move": {
+      "sha256": "24f3f87586765a651f76c6eb9fd540bf5a329a665da36654d00b8285dd968719",
+      "browser_ms": 3823
+    },
+    "magic-sera/load": {
+      "sha256": "befcf5f833ded79209adab1adb811217a383dabad9f5ea37752ec9908897e3a8",
+      "browser_ms": 4423
+    },
+    "magic-sera/damage": {
+      "sha256": "8640bf7144c6ab7a807f2848ce9274011a338ec63d57751ed1b5bbb32ddb87eb",
+      "browser_ms": 4223
+    },
+    "magic-sera/critical": {
+      "sha256": "a8f63cb56002b6ee6d4afcbfe0487c4dcb7590acf9cad32dcfae34be3751152e",
+      "browser_ms": 5123
+    },
+    "magic-sera/win": {
+      "sha256": "645da75db188acb785eb4e9eb1439a0f380870bcf0eb31e63a5b9d91bfb4a090",
+      "browser_ms": 4423
+    },
+    "magic-sera/lose": {
+      "sha256": "bed4496c8788c24f448ba4bf48a7ae20e3f80ebc962b5f198459c4b7f9f4b6ff",
+      "browser_ms": 4723
+    },
+    "magic-sera/encounter": {
+      "sha256": "0e278d5614816360705aa673f1447c1e25d88215dd6b00e7a05acab6b90adfee",
+      "browser_ms": 4623
+    },
+    "magic-ren/launch": {
+      "sha256": "007d98f6ac97685c114ee4196d4c735f848a3c650ae714af7a5000a1aabd1fa6",
+      "browser_ms": 3923
+    },
+    "magic-ren/fire": {
+      "sha256": "d706ecf40271bbad4043c5a9d38a7568dc55c48f49791737694eba0271342e43",
+      "browser_ms": 4223
+    },
+    "magic-ren/fire2": {
+      "sha256": "fe9f189ae9a374c346331b361b59a592da2be10c894949cb8ccfdc7e5b6955d4",
+      "browser_ms": 3323
+    },
+    "magic-ren/move": {
+      "sha256": "4f9a58372461194393a267ae5219f8dbb11008f80620cdb1a8b8a6909907fd83",
+      "browser_ms": 3723
+    },
+    "magic-ren/load": {
+      "sha256": "2c9f92c7b51e903101c90e53d95d0cef4b388ef854f9a13864722469af332fe2",
+      "browser_ms": 2483
+    },
+    "magic-ren/damage": {
+      "sha256": "98acd92a9896e027b2f73a05def69c067286784be6f4b411dbf4f028c16f4c85",
+      "browser_ms": 3423
+    },
+    "magic-ren/critical": {
+      "sha256": "f52635734d7bf4ce63b309834ab475e3328314672e5deb9811e19de4a9230f0f",
+      "browser_ms": 3323
+    },
+    "magic-ren/win": {
+      "sha256": "501d603c9ac0b18bf32b0f9a073677ea92aca71c9d5ce370e7d007a99a4249fb",
+      "browser_ms": 4923
+    },
+    "magic-ren/lose": {
+      "sha256": "58743cf9677be1e41fd44ba1eb920ddc427a95c057b0b0a308129dce7746b934",
+      "browser_ms": 3823
+    },
+    "magic-ren/encounter": {
+      "sha256": "6d6d03c220b2ffd15213c12958c59d477e4e0aa63f43f77555f24b066c2e5b85",
+      "browser_ms": 5023
+    },
+    "magic-soma/launch": {
+      "sha256": "3bacf86dcfaaf5fc654980a9179ec2a0d26ac465e401113d208d7f874d2be8ae",
+      "browser_ms": 3523
+    },
+    "magic-soma/fire": {
+      "sha256": "8f8ce8a3fed1939c6fd04e9b44d066a00addd5ce60d71bdc7412b0b22560fc6c",
+      "browser_ms": 4223
+    },
+    "magic-soma/fire2": {
+      "sha256": "c38bdf28d30ef36bb46b07967c3d206cef6aa69d89f39e4c112c32046a0136f0",
+      "browser_ms": 4023
+    },
+    "magic-soma/move": {
+      "sha256": "19e262378b91d27e0b0d066a4bd59136d1fe921f3bac81065ab6b11aa55b431c",
+      "browser_ms": 3223
+    },
+    "magic-soma/load": {
+      "sha256": "a5c83115f92f221254bb69339edec331d108dca5248f6aec7ae0968b609c559d",
+      "browser_ms": 4223
+    },
+    "magic-soma/damage": {
+      "sha256": "3ff57135c3d608318047471ae8f44cdeff882d9f7a6bcebd0ebc4041a42364b3",
+      "browser_ms": 4123
+    },
+    "magic-soma/critical": {
+      "sha256": "3b075eb94208ac6015eb2d0e4a4a4f0d8c8f96d215d5885d33dfaa7e47864abb",
+      "browser_ms": 4123
+    },
+    "magic-soma/win": {
+      "sha256": "37faf3b0bd8482cd617c71dc5e9fed5455183cbed251eff809eea964b6189c9a",
+      "browser_ms": 3723
+    },
+    "magic-soma/lose": {
+      "sha256": "cb98b46025cd6c20fba022496d98af5ed1826e5f9a410df7b4994b641119f884",
+      "browser_ms": 3923
+    },
+    "magic-soma/encounter": {
+      "sha256": "37cc6cbbca6cbb3171caa01bb9a1d2798268a8675c271968d249639a53995992",
+      "browser_ms": 4423
+    },
+    "magic-minato/launch": {
+      "sha256": "c1a402599d26b0eedfa7076701f460d9ac8450f2a13b3be78525546d6e5d3a90",
+      "browser_ms": 3923
+    },
+    "magic-minato/fire": {
+      "sha256": "06e6e17b1a5458b22d669c4dd91f49767c93a37f61edb873f6e7792e73906959",
+      "browser_ms": 3823
+    },
+    "magic-minato/fire2": {
+      "sha256": "cc639f90e7b3612c9cbaee55456fd5f0a03a58261ab25db6876b8172ac1d0bab",
+      "browser_ms": 3823
+    },
+    "magic-minato/move": {
+      "sha256": "283f093aa14fc81e66375ca85d2f0bd8a53e789d476e9addb47081b5a2ae7a3e",
+      "browser_ms": 3723
+    },
+    "magic-minato/load": {
+      "sha256": "9cf6f12738538d561d28125aba85dd2428761831b8003872ae655fce28a82610",
+      "browser_ms": 3723
+    },
+    "magic-minato/damage": {
+      "sha256": "d599144c3956fe04b52b0dbb84dd3c43d64a94ed0d2a5e34a4e6b1a6dbcf2d90",
+      "browser_ms": 3723
+    },
+    "magic-minato/critical": {
+      "sha256": "15887fecd87e5e39a5fee8e10fd9889e30f1a245ad9ff2c889c531fe0d8b14c7",
+      "browser_ms": 4923
+    },
+    "magic-minato/win": {
+      "sha256": "27d53703d5cb313dacfb656142f378e9d0715ce2e2a1880dea31f95dea1286e5",
+      "browser_ms": 4123
+    },
+    "magic-minato/lose": {
+      "sha256": "3a42936e2e480bef59c29a1fb0b68b01b69e3c54b35fdd3bc3496e169e8dcad2",
+      "browser_ms": 4323
+    },
+    "magic-minato/encounter": {
+      "sha256": "f8d88819d766c2757791bee6ffbe7c30a044bc46b06331667c8665089f9285ea",
+      "browser_ms": 3823
+    },
+    "magic-riku/launch": {
+      "sha256": "3794675ba8d643c1dff73ad289364ffdb84a649018b00bc04911599fec654d97",
+      "browser_ms": 4423
+    },
+    "magic-riku/fire": {
+      "sha256": "ca89972beb8be5071306534078da25ca8b14a41d212374c1b38739fa0d7cb3fe",
+      "browser_ms": 3723
+    },
+    "magic-riku/fire2": {
+      "sha256": "282afc40b915caef6becba158ae67816edee7e82715deb6d326a0554f3892fb6",
+      "browser_ms": 3623
+    },
+    "magic-riku/move": {
+      "sha256": "42448bf83b757e0cc21d1794ccb1cd5c765faf8e9fb289437c6e6580d22f20af",
+      "browser_ms": 3923
+    },
+    "magic-riku/load": {
+      "sha256": "a24fb0b44c7ffccfe22f6cb352e0dca265c917cca0761d558098bc4250d1cf19",
+      "browser_ms": 2723
+    },
+    "magic-riku/damage": {
+      "sha256": "ff4dc3915c46e33fdcba2b93fb5292db8239841e168eb573639dc6b01b0438d3",
+      "browser_ms": 3623
+    },
+    "magic-riku/critical": {
+      "sha256": "6340a71a0481690dbd2dc9c819b52c545e93566bbe62fd8be05d61853a8ce4ba",
+      "browser_ms": 3323
+    },
+    "magic-riku/win": {
+      "sha256": "16261f28eff8bf1f4686e727b5513c845f59253dbca66c0e03b93a22ce60c6ec",
+      "browser_ms": 5123
+    },
+    "magic-riku/lose": {
+      "sha256": "6360f58da64fb5ad28d3244adaa35cd273fe0a1b43c7e5213603a60e8e4337b0",
+      "browser_ms": 4023
+    },
+    "magic-riku/encounter": {
+      "sha256": "772c3bbbadb8605851c7d569a0157c3d330ea57463f66b72c28af961a086a2b0",
+      "browser_ms": 4723
+    },
+    "magic-yamato/launch": {
+      "sha256": "a01abb21a6407492fbec75c57e01815ada52d414fed76762c95b67c95026d1a1",
+      "browser_ms": 4023
+    },
+    "magic-yamato/fire": {
+      "sha256": "6c868632a7e7c471a082d090db02d5c7db24b99aeafbb0022e2389c1964dfb5c",
+      "browser_ms": 4423
+    },
+    "magic-yamato/fire2": {
+      "sha256": "54243501f4cefac1d09ceb142d7726ed52300a7f5346fb341f8682eeb9325e38",
+      "browser_ms": 3723
+    },
+    "magic-yamato/move": {
+      "sha256": "acaf908bccdc502b1dec3218b0648ddc9496a86e45e3aca754f881e359b13878",
+      "browser_ms": 3083
+    },
+    "magic-yamato/load": {
+      "sha256": "5a1e372061a2f34f30a15e123133bca3c65a26136caf1fdb5bb5398847e05a30",
+      "browser_ms": 4023
+    },
+    "magic-yamato/damage": {
+      "sha256": "c906902dd1b6be5eacc9d3446374fa157a326eed15aa52d4fa40ec270c811c8d",
+      "browser_ms": 3003
+    },
+    "magic-yamato/critical": {
+      "sha256": "86d428ae162d7ad3a585c054582aaab6886d9297c0fd7b01aa23b55a24ec345f",
+      "browser_ms": 3923
+    },
+    "magic-yamato/win": {
+      "sha256": "15cba914bfbc2ec646a76449fbb53642097f5bb374e3db8841b164ba651f9f8f",
+      "browser_ms": 3623
+    },
+    "magic-yamato/lose": {
+      "sha256": "3214edc80f2695ec71a7d6ac588272bea76a8dbb02645435606a2bd7bd72dfab",
+      "browser_ms": 3923
+    },
+    "magic-yamato/encounter": {
+      "sha256": "61ba3080d19af565e241933919ce76fcedc69a17608030cc6da7072e9a023fc7",
+      "browser_ms": 4823
+    },
+    "magic-leon/launch": {
+      "sha256": "42e32850300dce19c217d29669c2a5c99f9ddf76b521471ab5bfde1d1f0f0df3",
+      "browser_ms": 3623
+    },
+    "magic-leon/fire": {
+      "sha256": "29f6e2dd933fa3e8e904c7578c018be31f3225a3c06bc2dede008b6e3670b079",
+      "browser_ms": 3723
+    },
+    "magic-leon/fire2": {
+      "sha256": "0784f584fd29d3fc6c55402776f261a73bfc48479f77b3063e20a5799dddefd8",
+      "browser_ms": 3223
+    },
+    "magic-leon/move": {
+      "sha256": "430a453ed403a6f33d1a939dd43266bea067a8ef09e0f075173371d3e7c49c00",
+      "browser_ms": 3323
+    },
+    "magic-leon/load": {
+      "sha256": "5d537d8739c54fb908dee428d5194c3194ad3f52751e80baa6c9b879283042b9",
+      "browser_ms": 3323
+    },
+    "magic-leon/damage": {
+      "sha256": "68c51ca9986623f6490d2914f89ae222b6f1836713449cf7ed076d72844938a8",
+      "browser_ms": 3423
+    },
+    "magic-leon/critical": {
+      "sha256": "8bccdaad4858fd6676d729b4102a3ee9673aab1d230f671638e0a74e0c8b64f2",
+      "browser_ms": 4423
+    },
+    "magic-leon/win": {
+      "sha256": "cd5f1e429d8fe68420a4c015ac9725b1a980407070540ca079d6b5c2ec72d6d6",
+      "browser_ms": 3923
+    },
+    "magic-leon/lose": {
+      "sha256": "43693b9e6198fae71015c356dff34ac9eb90942d1af705a8ff36105689a574a3",
+      "browser_ms": 3923
+    },
+    "magic-leon/encounter": {
+      "sha256": "f4cac41499a545d5453b42b683dba62bbf0ffcfc133f0cf1ec2e7fd70e7bc477",
+      "browser_ms": 3223
+    },
+    "magic-elliot/launch": {
+      "sha256": "51d77bb593cf8a9a0560f8bdc6197e131bf55efd23e1d46efd7c07755641550b",
+      "browser_ms": 4123
+    },
+    "magic-elliot/fire": {
+      "sha256": "34a0e6a75e8247bc460d6340e5fa1d046b382e5bf14f7ae3602f1495e94850a0",
+      "browser_ms": 3823
+    },
+    "magic-elliot/fire2": {
+      "sha256": "bbd94965757a307892e985b6d7491e61792132379ca53d37c8ce597764a66190",
+      "browser_ms": 2643
+    },
+    "magic-elliot/move": {
+      "sha256": "ed7ac25c70fb2f25c1dcafefecca503e7f76614fcdc2a93941d7469b037e21c9",
+      "browser_ms": 3423
+    },
+    "magic-elliot/load": {
+      "sha256": "c7027ac5435756a8ca735a17ceb4ab7671499212b6e2644550ab1f41a6a6afd2",
+      "browser_ms": 2403
+    },
+    "magic-elliot/damage": {
+      "sha256": "cd593b7db2a2b65e758fa3506c2bfa4941804d0ebc7666d36abc8efb0563fbca",
+      "browser_ms": 3003
+    },
+    "magic-elliot/critical": {
+      "sha256": "315093849141048c5a22a03a583b96d5fb84104471935c6a73c048844d0e69ee",
+      "browser_ms": 2963
+    },
+    "magic-elliot/win": {
+      "sha256": "40643076705dca752a8d6e84d9b1d3feef020d9482578f00236ee36e0abad02e",
+      "browser_ms": 4323
+    },
+    "magic-elliot/lose": {
+      "sha256": "0f79b55b4cfc626735a02a0898ac57483eb0cb44b34fa87569ea98717b986af1",
+      "browser_ms": 3523
+    },
+    "magic-elliot/encounter": {
+      "sha256": "43413537c9c6341a8d9b628aca98b7a5fc8755c9a0310fc0d7d3f477078b6b45",
+      "browser_ms": 4223
+    },
+    "magic-sakuya/launch": {
+      "sha256": "97e8c1a6f99147744d55443b4d9d4c91523ffe1a7960dd6402e09ef87f3afed9",
+      "browser_ms": 4823
+    },
+    "magic-sakuya/fire": {
+      "sha256": "8ba613e21e72c488173860c3504ee7af50d07fffbb82f18a92d5649b1f41bbb9",
+      "browser_ms": 4323
+    },
+    "magic-sakuya/fire2": {
+      "sha256": "f0305a86d5d886659e30db4c763b5c0229c3705a45ce6c0b82640f607c370ef2",
+      "browser_ms": 4323
+    },
+    "magic-sakuya/move": {
+      "sha256": "c4144b1e108b1467e45622dcc35e72e77f6eefe94e364e1826b281cbcdbb87ff",
+      "browser_ms": 3523
+    },
+    "magic-sakuya/load": {
+      "sha256": "f77c8e9f087df6a773fa9e44c820c239b9d6dd863109a8d925f8b43fe587ebeb",
+      "browser_ms": 4923
+    },
+    "magic-sakuya/damage": {
+      "sha256": "3bff1b8c3002c77aed34613a796377a881a6d1de30c8c8fb0f9213583da3448b",
+      "browser_ms": 3323
+    },
+    "magic-sakuya/critical": {
+      "sha256": "76efc9a7307bbdad911178d1beb0c602cc5541e9afffdb8ddc622342553455d2",
+      "browser_ms": 4523
+    },
+    "magic-sakuya/win": {
+      "sha256": "6cab8f85643af867ea192645cee47f1bf60c3d1ccbae42efb47e6c68e0643303",
+      "browser_ms": 4323
+    },
+    "magic-sakuya/lose": {
+      "sha256": "7884d5adc73d3243cac9f16be0b33c3c36b1fd57345f1fc0fdec25d8a236e2ad",
+      "browser_ms": 4223
+    },
+    "magic-sakuya/encounter": {
+      "sha256": "abf28cc11eb3b77a105e843c896394f19e26b0e90de92aed48f8bb26c52e1bd0",
+      "browser_ms": 4523
+    },
+    "PL_HERO/launch": {
+      "sha256": "54cdb217a579e11cdc91e38a4f52e13d49ba276f57e6448954aef05813abe39e",
+      "browser_ms": 2763
+    },
+    "PL_HERO/ready": {
+      "sha256": "ca1750e8c8bec4574be90697373d0b5496fd58465ebe6b07ad4fb4677f848089",
+      "browser_ms": 2363
+    },
+    "PL_HERO/ready2": {
+      "sha256": "23f77d6696831031be196d727df56e9fd8be14dea6061a5c8628d917aed06f49",
+      "browser_ms": 2803
+    },
+    "PL_HERO/move": {
+      "sha256": "93939b25c0b8f1978e085a37ad51e55ba9e5efee21b5e8cdcb98ffb17376251c",
+      "browser_ms": 2723
+    },
+    "PL_HERO/load": {
+      "sha256": "efbfdd166cc55cacffc659d1e5827efcc9f83f7ff2e07736062ba6b72ac6cc4e",
+      "browser_ms": 2723
+    },
+    "PL_HERO/damage": {
+      "sha256": "df5c0ac92c06788e7acd9543cdca8a07af75c661df4c88fe817c18b61e95be47",
+      "browser_ms": 3523
+    },
+    "PL_HERO/critical": {
+      "sha256": "45c2811d1bdf33ede251343e87c58516fa30251fb84dc1914c9076402043aa8f",
+      "browser_ms": 2883
+    },
+    "PL_HERO/win": {
+      "sha256": "817d9a113722ef17eb73d32ec06d7a73195db9fdb1d26484ad427cb97d9261b1",
+      "browser_ms": 4123
+    },
+    "PL_NERD/launch": {
+      "sha256": "f89abf295630bef11750d03383a39884e94423d320ba953dccf90f920042a2e9",
+      "browser_ms": 2643
+    },
+    "PL_NERD/ready": {
+      "sha256": "fc5b39f5aeee040d38157a3be43282a6d85892a7a26952f67f92adaa19f7dda0",
+      "browser_ms": 2963
+    },
+    "PL_NERD/ready2": {
+      "sha256": "e2c564d0d6bd2a17adac720feb8361c686efe72ad7a7f82c5c569dfb24ef9b33",
+      "browser_ms": 2563
+    },
+    "PL_NERD/move": {
+      "sha256": "5a404d6f0068ae1a9eafd6ba4166a3cf047b4526973cb3e00de601dd8934a564",
+      "browser_ms": 2083
+    },
+    "PL_NERD/load": {
+      "sha256": "dfc119681c2c56650eaea491cb005ada24dfb89905fc9cadd0e312d95ec37194",
+      "browser_ms": 2683
+    },
+    "PL_NERD/damage": {
+      "sha256": "2f7604d5061d150be41f171063c7d1c7cb7e9913ed46798c70c8268f3933fa32",
+      "browser_ms": 2763
+    },
+    "PL_NERD/critical": {
+      "sha256": "2e193cc01d6af0ff937f718f985656496d8e0dbda3cecf40bee7ce6af6e53e9b",
+      "browser_ms": 3323
+    },
+    "PL_NERD/win": {
+      "sha256": "45ced87c47f1afe71e6705c891930eb28b46a4326c5998be75ebdffcf0fa0f3d",
+      "browser_ms": 2563
+    },
+    "PL_GIRL/launch": {
+      "sha256": "c965b8613fb88b5c5d613c75112074d8b4512d0c5c4269b6a6a5b8053259062c",
+      "browser_ms": 2923
+    },
+    "PL_GIRL/ready": {
+      "sha256": "9b8800fafed768e547cdaa02409fb9109505622940dc3e7e32fa5f751157fee5",
+      "browser_ms": 2803
+    },
+    "PL_GIRL/ready2": {
+      "sha256": "ae6f030f33f19b4754f1c87956307c48db61c04bc953cb3d92fd70457928d351",
+      "browser_ms": 3723
+    },
+    "PL_GIRL/move": {
+      "sha256": "4c9787458cd032399f8b969ad316d038a6bc1211a303777102a9f8e52df35be4",
+      "browser_ms": 2803
+    },
+    "PL_GIRL/load": {
+      "sha256": "50c724c5352fb5366c90b062fbc38a989e006347c4b6315132c07db6acfcab0d",
+      "browser_ms": 3223
+    },
+    "PL_GIRL/damage": {
+      "sha256": "2412a8eba8c489c14cf82bd65ae2c0f08da115c422ae4db6983fd2aa2f424254",
+      "browser_ms": 3623
+    },
+    "PL_GIRL/critical": {
+      "sha256": "b51a3647005bc1fc982f40e708c1c61a68060fc8b16f49ba9c7e520d7d8e77e0",
+      "browser_ms": 3423
+    },
+    "PL_GIRL/win": {
+      "sha256": "66ce0e20fc6ddc468b7ca155f81f91a300d593a1b64f64931b879de1c991f657",
+      "browser_ms": 3323
+    },
+    "PL_SPORT/launch": {
+      "sha256": "1c7bc3e4b9d7e726b853556e0e634a5075bcc8f51decb762be90727258c15b73",
+      "browser_ms": 2803
+    },
+    "PL_SPORT/ready": {
+      "sha256": "39b826158de56797ed7e9254ea8c15f1d9ffe6683955af59ab4325763bb4462f",
+      "browser_ms": 3323
+    },
+    "PL_SPORT/ready2": {
+      "sha256": "2b41fe856ef9d11bd5ed80a0f2355dd1c1cf3a6c65a4c3eb50888c4bcbdd3aa0",
+      "browser_ms": 3083
+    },
+    "PL_SPORT/move": {
+      "sha256": "f8f092e2dcb9fa6a93f2165cdad7f7fad475ef5cdce1a7b740f72398e556e990",
+      "browser_ms": 4423
+    },
+    "PL_SPORT/load": {
+      "sha256": "259be370719f00c9e372ca9ffeab59a446eb9982f7d3549f67b51b727aea7f62",
+      "browser_ms": 2963
+    },
+    "PL_SPORT/damage": {
+      "sha256": "d6f7082308d5bbd5359f5f6fcfcf718e9b8732dc0f65d73dcc53b13fc4cff80a",
+      "browser_ms": 3083
+    },
+    "PL_SPORT/critical": {
+      "sha256": "e85ba404bc26eadeba4a30426f096bd0bc108a5705ba6b7b1a2471679b7a94d3",
+      "browser_ms": 3323
+    },
+    "PL_SPORT/win": {
+      "sha256": "c5e96011f93f4e8b7f8d8f9cbdfcea587eb38db29bda75ed8aba28e84278a788",
+      "browser_ms": 3823
+    },
+    "PL_SENIOR/launch": {
+      "sha256": "fd033335a4aaef3e0eeef274bcef12f34d06c38784ae97ff70ccf8879152a709",
+      "browser_ms": 2403
+    },
+    "PL_SENIOR/ready": {
+      "sha256": "6322628c1fd56b670d9f5849519e3368a407edd66f358299ce81f8af166ac189",
+      "browser_ms": 3223
+    },
+    "PL_SENIOR/ready2": {
+      "sha256": "a50ee9997cb74950a4bd2341fb0ed48bd0fd1377ca504e56478870f39168bea1",
+      "browser_ms": 2283
+    },
+    "PL_SENIOR/move": {
+      "sha256": "031885789a38c1ffd22ff1e8da9a71011ffc1cfb1c882c43a95a7c8879fb2e4c",
+      "browser_ms": 1883
+    },
+    "PL_SENIOR/load": {
+      "sha256": "43bda2184578828ed2f83d5f54ced7259f55fb2588059be820b402ffd911f728",
+      "browser_ms": 2723
+    },
+    "PL_SENIOR/damage": {
+      "sha256": "433d9e2499bc10f526034d4d732fbe60fbe9196ca83616829d8d1a69edf1771b",
+      "browser_ms": 3043
+    },
+    "PL_SENIOR/critical": {
+      "sha256": "fcb764f2f599c998f02e3eeb8e2017b87a4dabf9009d27a5ae086868c65fd5e3",
+      "browser_ms": 3223
+    },
+    "PL_SENIOR/win": {
+      "sha256": "520ee31e617f63fdf40c50b7cdcdc50b7dc5ac0026c1b2df2dac23594cf4ffe7",
+      "browser_ms": 2443
+    },
+    "PL_LIBRARY/launch": {
+      "sha256": "9b7d40c808d7ab2d401258d922e2582481bcd7104fb13dca84b77f178d37d5cf",
+      "browser_ms": 3523
+    },
+    "PL_LIBRARY/ready": {
+      "sha256": "685a7f7044e2e8e05ed7fc1c923d88895e4a4622fac29556be04609cf9127838",
+      "browser_ms": 3323
+    },
+    "PL_LIBRARY/ready2": {
+      "sha256": "f442aff2d5de3f43a585dee0316dd0deb9c8c6713fab2da29e7f2162e174da38",
+      "browser_ms": 3923
+    },
+    "PL_LIBRARY/move": {
+      "sha256": "8afaebcf5b240f36e8c1d6b885f4285344b9c2a8417cf4c3eff96273e8507f2c",
+      "browser_ms": 3003
+    },
+    "PL_LIBRARY/load": {
+      "sha256": "5c0fdee630338019e93f8d22d3a351d5298df4e4724b5906355a9c0468ba488e",
+      "browser_ms": 3323
+    },
+    "PL_LIBRARY/damage": {
+      "sha256": "d9692bb9cfcb5b333e1dec24cfdfdce8ca866867b21d9ea6fca3e1c2417f3714",
+      "browser_ms": 3723
+    },
+    "PL_LIBRARY/critical": {
+      "sha256": "4079ec874e1820d12ce2cd434a355a162fa70cbe7f9cc131a5d60873d3b08d9e",
+      "browser_ms": 3723
+    },
+    "PL_LIBRARY/win": {
+      "sha256": "0a574fc91965806bdb6db59a6da54169ba14a58076c20e147528c1b8f00d4cda",
+      "browser_ms": 3083
+    },
+    "PL_BROADCAST/launch": {
+      "sha256": "55ce93bbf53144b28da6bf0f9fbc77b7c9850d53635bd49fd3b3f03a051d793c",
+      "browser_ms": 3123
+    },
+    "PL_BROADCAST/ready": {
+      "sha256": "eafcac33beb45e81b72f70f011d1d625c6c2e528d99e2fd1180df97f2018e854",
+      "browser_ms": 2723
+    },
+    "PL_BROADCAST/ready2": {
+      "sha256": "f8616b47ffb040eb49ee12dfb23070861e6bf9bcdc7124b3a44e3623d50fc484",
+      "browser_ms": 2603
+    },
+    "PL_BROADCAST/move": {
+      "sha256": "9226cf76260e3238de04b2e19f2005d3888716b7d24f02cc11bd22125d3bcd6c",
+      "browser_ms": 2963
+    },
+    "PL_BROADCAST/load": {
+      "sha256": "457db933901f92225fd40f8d81a941603b54267de720209b49eda96ca1fe8ec7",
+      "browser_ms": 2803
+    },
+    "PL_BROADCAST/damage": {
+      "sha256": "db8f20e83fbac386573753c67250fd723ccf8220d6f20988e02c2f55e44f6e9b",
+      "browser_ms": 2763
+    },
+    "PL_BROADCAST/critical": {
+      "sha256": "3d622231538c3a24fe341d42f7f111f130541235d4ab3b0d94b96c9707aeab40",
+      "browser_ms": 2803
+    },
+    "PL_BROADCAST/win": {
+      "sha256": "21a392874375c5bfcc000214418902c9093d6492f78953992ef0505bf8feb5df",
+      "browser_ms": 3223
+    },
+    "PL_HEALTH/launch": {
+      "sha256": "e785e4ce13d1637fb71c85029a368d37b5dd818ed43e815940bbe1b3dd8fff03",
+      "browser_ms": 2603
+    },
+    "PL_HEALTH/ready": {
+      "sha256": "8157c0a89a869af8497a1c39bfe1f56ebb90818c5dc63efd2123c909ea2a622e",
+      "browser_ms": 3923
+    },
+    "PL_HEALTH/ready2": {
+      "sha256": "23deccc274ae7c5181903e82dbacbc27d4d69c7bb6ec259cea86fabdd301edfe",
+      "browser_ms": 2923
+    },
+    "PL_HEALTH/move": {
+      "sha256": "f12f649509f31b475e6274df1d3be0983d15a2cdfe3247837381a49fcd92bc66",
+      "browser_ms": 2283
+    },
+    "PL_HEALTH/load": {
+      "sha256": "6c5a594a8e3a72af34dbd5c414d6cd9946bd82dee1d38fcdd3b54b4037ced84a",
+      "browser_ms": 3323
+    },
+    "PL_HEALTH/damage": {
+      "sha256": "7a426ee18ad4f03b841ac32d605b7341c7cd3493cf825a0543be116a7427675a",
+      "browser_ms": 3423
+    },
+    "PL_HEALTH/critical": {
+      "sha256": "32ef5b6dc45b0588eac6f6b4a112597c2dfd4d68e90957fe3c0da115a0e3a89c",
+      "browser_ms": 4023
+    },
+    "PL_HEALTH/win": {
+      "sha256": "b26d4b047853d2671fde9be9cddb3fd48a85f26b40603ff68c61eabfe3cd61ce",
+      "browser_ms": 2843
+    },
+    "PL_TREASURER/launch": {
+      "sha256": "9a76cf4d6362a31f71b83a1049ede9eb172090aa468a625c2af8398a4a16ab43",
+      "browser_ms": 5223
+    },
+    "PL_TREASURER/ready": {
+      "sha256": "1b2ff798c88e7d49dc16e91050a8e6767ad8a4fed59dc31d40c48ae8e16dac71",
+      "browser_ms": 6323
+    },
+    "PL_TREASURER/ready2": {
+      "sha256": "ff59df06e6d0a88ac3cc45d05346856612bcbd9776faebcb1f6c35ff13d89121",
+      "browser_ms": 5123
+    },
+    "PL_TREASURER/move": {
+      "sha256": "e125921b80dd6b47e5fecdc0c97f368eb0ea69e3806165af04f724e0ee8d5c19",
+      "browser_ms": 4523
+    },
+    "PL_TREASURER/load": {
+      "sha256": "491b2db6a8adeeecf098bdfe224ec7cfd26a3d7e4e7bd2f681d13a061db845ef",
+      "browser_ms": 5123
+    },
+    "PL_TREASURER/damage": {
+      "sha256": "ee7181128a89c7a4d525d1a6b3cf1439cad3c9edf8ff0514fc3ad43ef5525b5a",
+      "browser_ms": 6223
+    },
+    "PL_TREASURER/critical": {
+      "sha256": "729a6788bb0d2315592cd07ea583d99da6eb14caa6fe43dbebf2d62b3130541a",
+      "browser_ms": 5123
+    },
+    "PL_TREASURER/win": {
+      "sha256": "e1b327b5e4e2cd9c0b15660929921a6f834afe052a944fc7dabb4bd4f02736db",
+      "browser_ms": 5023
+    },
+    "PL_TRACK/launch": {
+      "sha256": "9fa5cc2e3075e91ae7811ba294f862409af8447bd4133531bdd50a9b57cd8126",
+      "browser_ms": 2483
+    },
+    "PL_TRACK/ready": {
+      "sha256": "0f6939b41f9ef4ed1721c867126d648377a3f6e34228b55fd425b278a68b6bb2",
+      "browser_ms": 3623
+    },
+    "PL_TRACK/ready2": {
+      "sha256": "6fdcc8bda6ea1f2f4be06d3dd69798908674fafbef8d173bc6ce592a36795f61",
+      "browser_ms": 2923
+    },
+    "PL_TRACK/move": {
+      "sha256": "1aa94ab14f489860238b010c7c3398e12c13781f4d9634ac3e7d763164ec3e2c",
+      "browser_ms": 2763
+    },
+    "PL_TRACK/load": {
+      "sha256": "06e5084d0759f877c60947e3b95dc1f6fa2622f39f2b73e138322641055bda07",
+      "browser_ms": 2763
+    },
+    "PL_TRACK/damage": {
+      "sha256": "1a006e281343a7ece9ca2907727eb3428aeb0e44f891d24c124c19b6a4f3bbb6",
+      "browser_ms": 2923
+    },
+    "PL_TRACK/critical": {
+      "sha256": "ca4c7b0e1394a5aae819fa1523ccb0976990cc65f071216f52324a47cfc657b5",
+      "browser_ms": 2963
+    },
+    "PL_TRACK/win": {
+      "sha256": "c9b787aa96d815caca0f536149fc9023a2644520fbb04d671c4a37fafb4b57aa",
+      "browser_ms": 3423
+    },
+    "PL_ART/launch": {
+      "sha256": "e5a4e2bea6177337c1b1d5d24fa7cef4be18b48aca91cfd20e4c82a6e5d98ef8",
+      "browser_ms": 2603
+    },
+    "PL_ART/ready": {
+      "sha256": "05257ab686ee143ab68f70876f9b5b5a49b3e4fa0b14630b57528283abbe87c0",
+      "browser_ms": 3523
+    },
+    "PL_ART/ready2": {
+      "sha256": "aed4b532a675bda0ce703579fcc463ec02764077793ec2c6ff98d1e81ee17f1e",
+      "browser_ms": 2723
+    },
+    "PL_ART/move": {
+      "sha256": "c62f49a38eb47a6671a1bcfe99cbeb6085be501c3365eeecef646a37c10facd7",
+      "browser_ms": 2483
+    },
+    "PL_ART/load": {
+      "sha256": "726de6703bbe6161b9c852fecbb9eb9e9f3b0e300c84b434099cb87038b9ec22",
+      "browser_ms": 3123
+    },
+    "PL_ART/damage": {
+      "sha256": "f33fcea2605cd0e5b27585f643bf59e2f4de0f37aab4f36aee18f83ec27b6a1b",
+      "browser_ms": 3003
+    },
+    "PL_ART/critical": {
+      "sha256": "bc66fa9a3421b1cbef8874594d408212a1e380f6bf4d1c6f0a718785dd1ad4d2",
+      "browser_ms": 4323
+    },
+    "PL_ART/win": {
+      "sha256": "c1f49e9ee571dcdaad9de6c55e382b50c402e7359599100a59c8c0371dcd2d15",
+      "browser_ms": 2883
+    },
+    "PL_SCIENCE/launch": {
+      "sha256": "b2d17e895c458fc82182a9fe8dfc85b5004c67f880bddce186b8fa38f3e2768f",
+      "browser_ms": 2803
+    },
+    "PL_SCIENCE/ready": {
+      "sha256": "d568ec8c6209f217a614ef1e05411684dc4bcdc77cadf1317d3bb8a9a82ff2a4",
+      "browser_ms": 2563
+    },
+    "PL_SCIENCE/ready2": {
+      "sha256": "347f949a66c042e54b2da1b39d5f93d1726700e35fb60b44e4a2e1a0c0d7dc8e",
+      "browser_ms": 3423
+    },
+    "PL_SCIENCE/move": {
+      "sha256": "5e2a80d373552ac4ec19ab9100166734a12f091da9aa681f45cfff811bf2cc11",
+      "browser_ms": 2403
+    },
+    "PL_SCIENCE/load": {
+      "sha256": "adf344a06302efedf2ba409c80b0f8dcbe4b56a8f7eef14e530687e75697b152",
+      "browser_ms": 2803
+    },
+    "PL_SCIENCE/damage": {
+      "sha256": "cec41c92b9456779cc2e58196726fb4bef84cac36c3ea0c8c9226948bdd7287e",
+      "browser_ms": 3923
+    },
+    "PL_SCIENCE/critical": {
+      "sha256": "99c9509cc0b86834942eb793e24357c526a2cf4d7b7f3b34cbaaba8559b0e19a",
+      "browser_ms": 2923
+    },
+    "PL_SCIENCE/win": {
+      "sha256": "289466d5cc1758865cd46ee901a838864e91208284b118f06f614681aea46203",
+      "browser_ms": 2883
+    },
+    "PL_GARDEN/launch": {
+      "sha256": "2a292dcce0b99cd5a9048b47fe27145c57c88c4598ac5bff59e4cdaf6321edae",
+      "browser_ms": 3223
+    },
+    "PL_GARDEN/ready": {
+      "sha256": "1936f97f059a5de6de3c4bfe814cf6abeb3ef1964ce7e725e74fca5a977492a4",
+      "browser_ms": 2243
+    },
+    "PL_GARDEN/ready2": {
+      "sha256": "e5ba3390b0413be4da336318e17822071d24bdf76ca9c55d1cba754b51369ccb",
+      "browser_ms": 2643
+    },
+    "PL_GARDEN/move": {
+      "sha256": "8ae54430a5e7e12109076bfd8ca78fc01ee5ceb7f5006968244f6fef68a30ba0",
+      "browser_ms": 2563
+    },
+    "PL_GARDEN/load": {
+      "sha256": "94b5e663f9aa174db8137b47637b66ff2c661361114129751cb531e1f58044ec",
+      "browser_ms": 2523
+    },
+    "PL_GARDEN/damage": {
+      "sha256": "5ee117fe4fb80683dc7fafd8f62a0a049265210ba8c16f1e4cf223a4d69f9002",
+      "browser_ms": 2603
+    },
+    "PL_GARDEN/critical": {
+      "sha256": "3ea04091ea0e6e6e2bf93d7d95ce1e305fb157cfc6049dbe122912ddf39f2146",
+      "browser_ms": 2803
+    },
+    "PL_GARDEN/win": {
+      "sha256": "a37223a1cd8047392f3cdc14983924ac36792c0ea0038ba877aa61a3cb951a51",
+      "browser_ms": 3323
+    },
+    "PL_FESTIVAL/launch": {
+      "sha256": "86a1998d714e5db39242a8b5da5b57c04b9ef3bc33e3ab92f6f69f68fc5f56d8",
+      "browser_ms": 3003
+    },
+    "PL_FESTIVAL/ready": {
+      "sha256": "03a9a4404841028177a76b137ebb65e355e01b1935ca80e2fad87ce707d15eff",
+      "browser_ms": 3323
+    },
+    "PL_FESTIVAL/ready2": {
+      "sha256": "2baf95d56c6d5eaea610bff5a5514a29aa4440baa413dcdec8e19a48b673a8a1",
+      "browser_ms": 2683
+    },
+    "PL_FESTIVAL/move": {
+      "sha256": "96a1f20731e09c209dfa2bce1b86ed4ad22cbb0d7c4cb7ba2cfafb93c97e9345",
+      "browser_ms": 2403
+    },
+    "PL_FESTIVAL/load": {
+      "sha256": "9f913fbc0d5174f40b29b5e7962d3ef3a5f1eb5304718094d6ee0201a306a5ed",
+      "browser_ms": 3043
+    },
+    "PL_FESTIVAL/damage": {
+      "sha256": "7212be8ad5623a992b12abce1bafc41135a12bf0e18c8060d2cfd9d256ba548a",
+      "browser_ms": 3323
+    },
+    "PL_FESTIVAL/critical": {
+      "sha256": "3afef15e9dac29dcc547132bfd5fc4155a8cb5e697feecfb5ca48b2c3ffaaecc",
+      "browser_ms": 4023
+    },
+    "PL_FESTIVAL/win": {
+      "sha256": "163be9927cbcb57f9573f6bc1c447af0c9326dbfce46d3c475fdf083f36d1eb0",
+      "browser_ms": 2803
+    },
+    "PL_SOCCER/launch": {
+      "sha256": "903ae8db545f6d3c94808dfb43467ca08f11b07b65391cf178fc028322e0fde8",
+      "browser_ms": 2163
+    },
+    "PL_SOCCER/ready": {
+      "sha256": "d3f34fc05e5bf23781e6337eaf10bc148001a3b9c22fc98f5580be68a1521926",
+      "browser_ms": 3083
+    },
+    "PL_SOCCER/ready2": {
+      "sha256": "7491d766751561a2258a12e4b79e96058caa86d3a3f1de739a0d4378ec5d533b",
+      "browser_ms": 4123
+    },
+    "PL_SOCCER/move": {
+      "sha256": "31afab16575bb51f28f7566f32e133b8147bfcc0de4752f150e3ecf8f40aea50",
+      "browser_ms": 3083
+    },
+    "PL_SOCCER/load": {
+      "sha256": "74d0c8465ef3157729c0f6b79238c0be60feefcd2b1b01944a824b874619ed12",
+      "browser_ms": 3623
+    },
+    "PL_SOCCER/damage": {
+      "sha256": "6dcf463bb949312425756b10700a16037c90ba4e309fd53c7b11ac5bb614c0e1",
+      "browser_ms": 4223
+    },
+    "PL_SOCCER/critical": {
+      "sha256": "ed3cb88acc102b51c563038db19a4bc9835878dbc65eceddad5d4036d7743ba6",
+      "browser_ms": 3723
+    },
+    "PL_SOCCER/win": {
+      "sha256": "4932c76c0bd926c069f7914ec48a0383fd1fc513ec5ac38bfdcd8619b3662a59",
+      "browser_ms": 3623
+    },
+    "PL_MUSIC/launch": {
+      "sha256": "d52674d15a9833f40f9a1615c20a5943cbce3b71546ac0e5a73628f4c7b81ff0",
+      "browser_ms": 2963
+    },
+    "PL_MUSIC/ready": {
+      "sha256": "5b5adb18e73d914c610cbff982b5d02d5c4de2d0dac7e16fff2e0bf40d79184f",
+      "browser_ms": 4423
+    },
+    "PL_MUSIC/ready2": {
+      "sha256": "86c03515d456db7df503c3d3799690c1d51519ae9ad5b20716135232b7ba1da6",
+      "browser_ms": 3083
+    },
+    "PL_MUSIC/move": {
+      "sha256": "2b38fa0f81da76c83f3ca54ff620585cfe6abde20e5cd9db8ce16bc0c949f76a",
+      "browser_ms": 3623
+    },
+    "PL_MUSIC/load": {
+      "sha256": "2e932686dc945540502ea0f1ca3b11f4b9a9fad5643162e4ce9bf67b466a41e3",
+      "browser_ms": 3223
+    },
+    "PL_MUSIC/damage": {
+      "sha256": "6e9eafe1b12b23358d52788ff27bc3f477be50e2d0174ba4de16c3a1d237ec24",
+      "browser_ms": 4323
+    },
+    "PL_MUSIC/critical": {
+      "sha256": "233d9d1f622a0aa286e0002ecbf7f3aa8ee10a989d3ed1084c097976763f85ef",
+      "browser_ms": 3083
+    },
+    "PL_MUSIC/win": {
+      "sha256": "5bcc166501ff47b864e364130cb4b76c57fe4f372d6ef47c568f6f352ed5d2e8",
+      "browser_ms": 3523
+    },
+    "PL_CHEM/launch": {
+      "sha256": "6b4615f8bb58d9faf34650ebec686eb6f0f87962df2f91a6f19d1b57bc9566c6",
+      "browser_ms": 3523
+    },
+    "PL_CHEM/ready": {
+      "sha256": "4b2f3a4c51c967f347a0051b70acd19e1596657afe3d6bce1fb9c7a75b1992b3",
+      "browser_ms": 4323
+    },
+    "PL_CHEM/ready2": {
+      "sha256": "b51112173e133547c96b19e483c95fbb9aadf907e6abc8df2ff9a391e9ba0c30",
+      "browser_ms": 3043
+    },
+    "PL_CHEM/move": {
+      "sha256": "3bbde8601e1ea0e6c43f0777ff8a13f20396ce315f237ac0839fc9f11e72c1e1",
+      "browser_ms": 2483
+    },
+    "PL_CHEM/load": {
+      "sha256": "9e3fb67d36f60287e9d749ea2f0e684a257572b394fe257ab56e79c2a3ef92fe",
+      "browser_ms": 3723
+    },
+    "PL_CHEM/damage": {
+      "sha256": "ba4cbb8292871ba8441f7fafee188879e6726b761de32cbd29233474f0a29dc5",
+      "browser_ms": 3723
+    },
+    "PL_CHEM/critical": {
+      "sha256": "f34501465c2aaca1d644dc5ac2bb6acc462f40c9a5f4b701e4e1711a1ba11c79",
+      "browser_ms": 4223
+    },
+    "PL_CHEM/win": {
+      "sha256": "e4bad5698af4797a2e492c09ee49440cb795040bd3ae30a73df0feeae3f064e2",
+      "browser_ms": 3043
+    },
+    "PL_DISCIPLINE/launch": {
+      "sha256": "f9b868a42a88cac8643961684cbe9e4edc9ce646120fa79d561d88ad3bc89e75",
+      "browser_ms": 3083
+    },
+    "PL_DISCIPLINE/ready": {
+      "sha256": "4a55c21a2b64ea7e5578ebed6ac9a4ee8f49dd10796af1e374e800434b2821a3",
+      "browser_ms": 2763
+    },
+    "PL_DISCIPLINE/ready2": {
+      "sha256": "443f4b61cf40c7515c45707afd3069cbe02d128bee8cb66556affea08941dd3f",
+      "browser_ms": 3923
+    },
+    "PL_DISCIPLINE/move": {
+      "sha256": "4602ca95629ceda6f7f23e1f9ff66e6aa0b98a2e8bb8b1e3fd84735e23c42171",
+      "browser_ms": 2803
+    },
+    "PL_DISCIPLINE/load": {
+      "sha256": "42013715e01c051232573fc95ac36730e9a2a85b69c73e8771bee389e8bd9c12",
+      "browser_ms": 3223
+    },
+    "PL_DISCIPLINE/damage": {
+      "sha256": "6ea268108709e6caf442a2a91a6f97c5d018d0c7a37289404521676a4fc74c23",
+      "browser_ms": 3623
+    },
+    "PL_DISCIPLINE/critical": {
+      "sha256": "76e24bf237b9ce077e781ab65b42d9ffcf46df2b215abc39f079ee279338e6bf",
+      "browser_ms": 3223
+    },
+    "PL_DISCIPLINE/win": {
+      "sha256": "de5dc5657d21adc58a4abfe7aebfb1a534e0f89ea7f2c9389ceb7dec7d488477",
+      "browser_ms": 3423
+    },
+    "PL_SWEETS/launch": {
+      "sha256": "a7b0a4e58685521cb875b0f05873a0e42c8facaaf80587cee75e90dbf1efb5e2",
+      "browser_ms": 2683
+    },
+    "PL_SWEETS/ready": {
+      "sha256": "278b6713d22a11f96976394480d43fe9fa30ad2ab75eaa0997234d952cd2d5ed",
+      "browser_ms": 2683
+    },
+    "PL_SWEETS/ready2": {
+      "sha256": "163ce209813645c079e9cb861180988ef93d434bf35d8ef4cfb212c8b32e083b",
+      "browser_ms": 3223
+    },
+    "PL_SWEETS/move": {
+      "sha256": "60167bd14daad04a2150438ea2d92eaf9936b03bc7183e5c198ebf77536ca77d",
+      "browser_ms": 3043
+    },
+    "PL_SWEETS/load": {
+      "sha256": "37b575ae29549286c11aba2bc5fc8714d758a05a45b67ea02ada53fd771b1864",
+      "browser_ms": 2883
+    },
+    "PL_SWEETS/damage": {
+      "sha256": "b8d20b84d25c087b5e70feaf0aea79fa8e79bf238312c0c23aa8a8db4f514266",
+      "browser_ms": 3323
+    },
+    "PL_SWEETS/critical": {
+      "sha256": "bf1ee2dbd9d7d8d9f9cd7420d72a10f6946207c3b50aeb9018317f542b9ddf8f",
+      "browser_ms": 3223
+    },
+    "PL_SWEETS/win": {
+      "sha256": "b08c1ed339cc29ff6822a292d618df6a6565b4c01786a5df9f9d59d4cd3a6b11",
+      "browser_ms": 3923
+    },
+    "PL_MAP/launch": {
+      "sha256": "8dd06c609d996184a6ee7fe0b88eadc99cd5ccf63c0c3d6b2a545acb76435b93",
+      "browser_ms": 2803
+    },
+    "PL_MAP/ready": {
+      "sha256": "466ee0722a2d8c0004c3e2e089bc1528a4a31b4bfd6f715ba5ebd6cc87123009",
+      "browser_ms": 3723
+    },
+    "PL_MAP/ready2": {
+      "sha256": "1c565f2be6807e514e86a8f35ef7b22d107caba449c7ae6c835618621d459171",
+      "browser_ms": 2763
+    },
+    "PL_MAP/move": {
+      "sha256": "bccb1f2a843f467428df42a85b3b0c0c4744a0782ce9a1e33897d61970404673",
+      "browser_ms": 2363
+    },
+    "PL_MAP/load": {
+      "sha256": "cc95f8b2054c2c43c8d0f4e139159cc123a398bec09c80301fd3673593a442f8",
+      "browser_ms": 3323
+    },
+    "PL_MAP/damage": {
+      "sha256": "cd1f94e9466d27da988cce5d73967e410de1481c931ba2ef3b4338d02547e5a2",
+      "browser_ms": 3223
+    },
+    "PL_MAP/critical": {
+      "sha256": "d63be9dc6f6c2fa57c33eb37933d37cdb5a1a2c1b7629d159eb2f04298c687d8",
+      "browser_ms": 3823
+    },
+    "PL_MAP/win": {
+      "sha256": "64e61ffde7e83658dd899c264f8aa41ea22225a483d6a99fb575e6bfb281ead7",
+      "browser_ms": 2843
+    },
+    "PL_CRAFT/launch": {
+      "sha256": "e48b04fcf3ede53cf555ad8f4a2e84ed3fd02abe66f206d3d6ded64321e4f0de",
+      "browser_ms": 3123
+    },
+    "PL_CRAFT/ready": {
+      "sha256": "605321e5798630bb940933b005d0f49eb64547b14d94315ad04a5ec491592ede",
+      "browser_ms": 2803
+    },
+    "PL_CRAFT/ready2": {
+      "sha256": "e8eec0949153f6d49637c9e2faa911b0e13205b5b23ba7fd5f72376f6ef91b71",
+      "browser_ms": 3723
+    },
+    "PL_CRAFT/move": {
+      "sha256": "685d9ea4045d7e4192359c8fa2328dbb1ed8790a7c61498227fc1927c592d2ac",
+      "browser_ms": 2803
+    },
+    "PL_CRAFT/load": {
+      "sha256": "0f9bfe187b123145d176662b3cf7078b1fe5c8d5278b4ccfcd333116fdb86470",
+      "browser_ms": 3323
+    },
+    "PL_CRAFT/damage": {
+      "sha256": "97dfaaae8b7d21dace726cd723c3d71b402fecbe52884c9e4ad8ea6342b62db8",
+      "browser_ms": 3623
+    },
+    "PL_CRAFT/critical": {
+      "sha256": "f8fea674079c2fc37b34546d7583b67216796f804f4c221fba11d968ef596d33",
+      "browser_ms": 3223
+    },
+    "PL_CRAFT/win": {
+      "sha256": "c084565718b6f6bd39018f8f5a419c58099aec80152b23045be47e7581db98cc",
+      "browser_ms": 3423
+    },
+    "PL_STUDENT_PRES/launch": {
+      "sha256": "c46ae499c8b1b78f99c11062761e7935c4de3247f26090ca2de98745609ce1bc",
+      "browser_ms": 2443
+    },
+    "PL_STUDENT_PRES/ready": {
+      "sha256": "288bc90bc3fb09a5d98e85f3d4050f6aa22847fba26044862004bd2d351a6f43",
+      "browser_ms": 3623
+    },
+    "PL_STUDENT_PRES/ready2": {
+      "sha256": "0f5680570e05dd4752434af2c9a42090757c181ed8b1f9efd3312d7f7eea156e",
+      "browser_ms": 2603
+    },
+    "PL_STUDENT_PRES/move": {
+      "sha256": "64d0265a21842f5ddf12ed29fa09b1061eac6cff05d319b05bbbc12f38ade399",
+      "browser_ms": 2443
+    },
+    "PL_STUDENT_PRES/load": {
+      "sha256": "3447c67460bb50ebab711e501ab446e4db670498f667a4c68af855c796ad4361",
+      "browser_ms": 2523
+    },
+    "PL_STUDENT_PRES/damage": {
+      "sha256": "9cd815f8e8843c47527b742d5e6cc1c5eede26ce72071007ed22a1a45597f54c",
+      "browser_ms": 3523
+    },
+    "PL_STUDENT_PRES/critical": {
+      "sha256": "a6c5675bfd5559e11edc79e417e6edb9a18a265503a0a4902b3cd67aba22c13f",
+      "browser_ms": 2683
+    },
+    "PL_STUDENT_PRES/win": {
+      "sha256": "ea49bd0e975132075c2eb5db9927fe2b73802aad8b18aafe5d19cb6ebc1a7e5f",
+      "browser_ms": 3123
+    },
+    "PL_TRANSFER2/launch": {
+      "sha256": "3badc0e652de10c57a5bf0f6e3f85652485497d3a4fbe9e433b2639c7b5f3f45",
+      "browser_ms": 3123
+    },
+    "PL_TRANSFER2/ready": {
+      "sha256": "e20d9a38f434c0db5f94b5191eb6810e42c6ed1d5a5e25f7a24198403a2a2fe8",
+      "browser_ms": 3523
+    },
+    "PL_TRANSFER2/ready2": {
+      "sha256": "431853175bd53a49cf9900d06d0c20df49c77173bd2db582997c97736a13d28d",
+      "browser_ms": 2563
+    },
+    "PL_TRANSFER2/move": {
+      "sha256": "1800f1f3fd0a02487b1a4eea8c355f3ba15a7eba785c02d80cae3335c17d8f57",
+      "browser_ms": 2323
+    },
+    "PL_TRANSFER2/load": {
+      "sha256": "2bed48f05bb96bfd40504fa44953ee10d3a94d847f06107d15e66cc6c3aa7663",
+      "browser_ms": 2883
+    },
+    "PL_TRANSFER2/damage": {
+      "sha256": "70dac8c0415db605aba489e9cbb6b63ae2c8af4d7e67f8f79fa2e6c0dfe23039",
+      "browser_ms": 3223
+    },
+    "PL_TRANSFER2/critical": {
+      "sha256": "2aec0e297cea4ad9decece9b59a78f7470deb9a7980637f2c70cc84e6f5bbe06",
+      "browser_ms": 3723
+    },
+    "PL_TRANSFER2/win": {
+      "sha256": "dc539ead2d987d3d20fe44f5cb9e33c2f1e6af50dfd7c4f4aebf61df7337517f",
+      "browser_ms": 2603
+    },
+    "PL_CAFE/launch": {
+      "sha256": "2e3e2dab05e915cb3ccfaef6fe3600deee788861b06d646cfb55738657519484",
+      "browser_ms": 4423
+    },
+    "PL_CAFE/ready": {
+      "sha256": "45295933a5cc63858cd2f5ea6d633c2c7a0e1c98c155248ff3bfb06e6a270add",
+      "browser_ms": 2923
+    },
+    "PL_CAFE/ready2": {
+      "sha256": "d2a987e85c4e160a4b2e765a2f17933c54d39a28d2e493f28e3e3d9779a7707f",
+      "browser_ms": 3723
+    },
+    "PL_CAFE/move": {
+      "sha256": "a69ac7dfe47de04e408c12a6c5d2f1e0f5bbff4875761093f8b76963a576f83d",
+      "browser_ms": 2683
+    },
+    "PL_CAFE/load": {
+      "sha256": "b376f63c53f4a96c2bf2a246af4e80fe358d9875bf4743b7e249aa0d00501966",
+      "browser_ms": 3083
+    },
+    "PL_CAFE/damage": {
+      "sha256": "3efd585d6d550873111109ac31d618d84db006e049b08a91e5cf7ad4c8421c8d",
+      "browser_ms": 3923
+    },
+    "PL_CAFE/critical": {
+      "sha256": "c072074a2a7ca87b000421bee5cb8e0b660511e4a0e1000c1c29df9691a36c37",
+      "browser_ms": 3223
+    },
+    "PL_CAFE/win": {
+      "sha256": "48383abf3efbabec0381ea49c0e1b65ee9f1f1e0e59b7c30eef5b5b54ad5c7a2",
+      "browser_ms": 3323
+    },
+    "PL_BOXER/launch": {
+      "sha256": "c84d8c3635d7d711f6f2c55b36d0719fa9f765d26ec579f35338699622ae9d8b",
+      "browser_ms": 3043
+    },
+    "PL_BOXER/ready": {
+      "sha256": "4bdfd788cb352f2e9eb5b8588875708711462c4c4e81c56149b0e1c7cbf7f8fa",
+      "browser_ms": 3123
+    },
+    "PL_BOXER/ready2": {
+      "sha256": "d42a53f7d40975e44b2eb30231309b0b9b9e8f1afc5aeececdf5567a1785bb23",
+      "browser_ms": 3043
+    },
+    "PL_BOXER/move": {
+      "sha256": "29ba522ff668078cfabcfc0e95f7df96b46566b2d8fa8e2815a151d9fe683d9b",
+      "browser_ms": 2963
+    },
+    "PL_BOXER/load": {
+      "sha256": "3d414fe6657798d2bc23c0236817751f744c1302640eecffe634efe2c8fefddd",
+      "browser_ms": 3223
+    },
+    "PL_BOXER/damage": {
+      "sha256": "ac6e6f4b3044d37ad6c6b0fea494ab83313f6802ab99f828b9d442742fda03a6",
+      "browser_ms": 3323
+    },
+    "PL_BOXER/critical": {
+      "sha256": "f0b60904846e4e7694f990dd2b013285f13ff494c709c1966978eb329ab757c5",
+      "browser_ms": 3423
+    },
+    "PL_BOXER/win": {
+      "sha256": "bc44d026477ad2fc9be96226546e3639ba4aed3b37fe6bab831453ea4a67db53",
+      "browser_ms": 4123
+    },
+    "PL_OLD_PRO/launch": {
+      "sha256": "a0204d3b7f0d7a35495e16267253185e9db4d3a2504addb85f4563074e74078a",
+      "browser_ms": 3523
+    },
+    "PL_OLD_PRO/ready": {
+      "sha256": "2cfdb85927dfa7ed2aa96bca1920580222b339739c49e2e0f53e517a7070650b",
+      "browser_ms": 3423
+    },
+    "PL_OLD_PRO/ready2": {
+      "sha256": "8c2ffcd3cf92cfae9883e49cd8c0bb6815287278f15ae08ed23c7274035c50a9",
+      "browser_ms": 2923
+    },
+    "PL_OLD_PRO/move": {
+      "sha256": "9088aa06fdcd2a642ad1df6397807ea0bf62ea4734783125c47c409a38099f4a",
+      "browser_ms": 2443
+    },
+    "PL_OLD_PRO/load": {
+      "sha256": "ff81c0cd730f59c6a8839274b07a221a85d7fe1d64ec440c9225ac01e87b3611",
+      "browser_ms": 3043
+    },
+    "PL_OLD_PRO/damage": {
+      "sha256": "dd9adca92cf287529d092ebe7bca532a9a85e5810410bac527274390094d1aff",
+      "browser_ms": 3223
+    },
+    "PL_OLD_PRO/critical": {
+      "sha256": "92994a8ff0f74bf0568ef6e4988f48cb4a8e4dc64036ffab0e51a993f34dc115",
+      "browser_ms": 3723
+    },
+    "PL_OLD_PRO/win": {
+      "sha256": "93bb78bd5cbcb2ff53ba0b770a720210c0c73eeba4f1965996c74bf0553b0064",
+      "browser_ms": 2723
+    },
+    "rival-0/encounter": {
+      "sha256": "72444f9953f9966c189b64f6c0caacdd624d964db47b30ec6233bfe7bcc11582",
+      "browser_ms": 3423
+    },
+    "rival-0/fire": {
+      "sha256": "ab20925e16aa297b5885a7fd63fa12ddfe485d10ecee3ca6e6d6787a3c653453",
+      "browser_ms": 3523
+    },
+    "rival-0/fire2": {
+      "sha256": "5c041ab4708166e2b8a011149cb70af9991feb23d99eb0b55e82f59672c62463",
+      "browser_ms": 3523
+    },
+    "rival-0/damage": {
+      "sha256": "c7f202f1fe3a775122fb9e05e0a8b0ca406dce39b0137e6fd4da3581c79a967e",
+      "browser_ms": 2843
+    },
+    "rival-0/lose": {
+      "sha256": "fd2f3c704bb7f559ab1ca6e217d895cb6f44cf3a7b9efc965c30b8d38dacba9e",
+      "browser_ms": 3523
+    },
+    "rival-0/win": {
+      "sha256": "eda12da9a5edc120987bb5d0944a888730bd76397093e03902cbec83a1c53477",
+      "browser_ms": 3723
+    },
+    "rival-1/encounter": {
+      "sha256": "ae7683de2b01fc10e4b9860c015787608390111267eb955d3083645aef69c307",
+      "browser_ms": 2923
+    },
+    "rival-1/fire": {
+      "sha256": "1ead2c80cfbc8bee1c26952351801de0e4f628c475137696fb8d49698dc387a1",
+      "browser_ms": 2883
+    },
+    "rival-1/fire2": {
+      "sha256": "051da0b98cf0530eeb6b0299a3e4698b7975cfe49ed5ef9306a963a37c8807d3",
+      "browser_ms": 2723
+    },
+    "rival-1/damage": {
+      "sha256": "7498e960f5948263d82dfd537cecaab10e451b4b3be29334f5acc3f8e3aaa916",
+      "browser_ms": 2403
+    },
+    "rival-1/lose": {
+      "sha256": "f44a1414737065abf09119861fb3695b1ff9ba4c01b6df1c667e5ceaa03f3179",
+      "browser_ms": 2483
+    },
+    "rival-1/win": {
+      "sha256": "9346fc31066dc003ba8aafa699bf44b3bdf59e9cddee616b9f5d681057b0a349",
+      "browser_ms": 2203
+    },
+    "rival-2/encounter": {
+      "sha256": "deed17222b4d73d47a508ac9969836a90de60ba610e39f83e5370f11757cf688",
+      "browser_ms": 2883
+    },
+    "rival-2/fire": {
+      "sha256": "5537e780dd2d93332dad6a488f822e2a5ef788d55288ab565e09a0a87c37d925",
+      "browser_ms": 3923
+    },
+    "rival-2/fire2": {
+      "sha256": "148078f8916b31e5ac0f731f1d418c91b8950faa2dc35a7ab29a9b9d56b9fb06",
+      "browser_ms": 3723
+    },
+    "rival-2/damage": {
+      "sha256": "f71bb68b89a932522f63a3b0921bc3456f8386871f1d273dc5c1331f156a7bda",
+      "browser_ms": 3923
+    },
+    "rival-2/lose": {
+      "sha256": "86038b927c9da1677f5455612decf31125f68884016a87a1e869cbc4d5dd3bfd",
+      "browser_ms": 2803
+    },
+    "rival-2/win": {
+      "sha256": "4b1a8957b822e34e43b472d18ce92f0fc8d0d48e2ef4d6d17bed8e6cfd8c4e1e",
+      "browser_ms": 3623
+    },
+    "rival-3/encounter": {
+      "sha256": "dbcfca429004da32ea78338536bad1dbbd65b3d677f9cd3eed10b1465b3a328b",
+      "browser_ms": 3323
+    },
+    "rival-3/fire": {
+      "sha256": "7f9609479a10febe8d53ccf2bc383b8bb62ddda5b0f5543d50c0607b9da04799",
+      "browser_ms": 5223
+    },
+    "rival-3/fire2": {
+      "sha256": "946da1a8b28e1b437c536a8bda76072fd0a06673da8f7955ee079e99ad650fc8",
+      "browser_ms": 5123
+    },
+    "rival-3/damage": {
+      "sha256": "d7854cfff5e934a3f12096afbe5c6bd33134fe782ce0f2c6bf942849fec0eb1d",
+      "browser_ms": 4723
+    },
+    "rival-3/lose": {
+      "sha256": "019f2e4c34f6b2254427e2c0d24d4a63a6e22e41abf2c438225c49026c2fa9ec",
+      "browser_ms": 5123
+    },
+    "rival-3/win": {
+      "sha256": "73acc15dcb6a2501731d7ab5f39b73ae798f2753179e36f091ac90c829cec75e",
+      "browser_ms": 4223
+    },
+    "high-school-warrior/fire3": {
+      "sha256": "01c9d0a89a11ecb131c71edcea787b6e73bc240ced7b452edfd126db1ed04f84",
+      "browser_ms": 3523
+    },
+    "high-school-warrior/move2": {
+      "sha256": "f601403d0bbffc1dbe4e136c15e30fc3e6213576fc4222ef45b633a6f11d19a8",
+      "browser_ms": 3123
+    },
+    "high-school-warrior/load2": {
+      "sha256": "53b107e09f4452adccab6ac64002ca8b8826825403e7935daa633cfd5de54822",
+      "browser_ms": 2843
+    },
+    "high-school-warrior/damage2": {
+      "sha256": "059fe435c66037c2a465e06c27c68a642f97641d4dba48023526d25fb2ac29b2",
+      "browser_ms": 2883
+    },
+    "high-school-warrior/critical2": {
+      "sha256": "5346e60b9e95e07a590eb0a3ac2383148f4903136b249463edf20cce16c87ce6",
+      "browser_ms": 2883
+    },
+    "high-school-warrior/win2": {
+      "sha256": "55d0d86fd31bd7b0c2d1c450edb88838ddf1e552f2d2b825782b9708c4e6571a",
+      "browser_ms": 3123
+    },
+    "high-school-warrior/lose2": {
+      "sha256": "ff805c8b6a98d3245efeb5611dfd7fae56dbe165557878117b9aa7036169d322",
+      "browser_ms": 3043
+    },
+    "high-school-warrior/encounter2": {
+      "sha256": "916026a78982b2c19c59119ebd4b8252e24d1d1ce8eec7997cdd0b639c8cce98",
+      "browser_ms": 3723
+    },
+    "high-school-warrior/launch2": {
+      "sha256": "f8a15722be4e80ab4a3dc4351af206e6e73688e95b51a7c9068017f8b53dc0c2",
+      "browser_ms": 2763
+    },
+    "high-school-warrior/fire4": {
+      "sha256": "1f5dc5685892d9bc1631ef173b95c70f162bc1588826896dc739b97486254949",
+      "browser_ms": 2803
+    },
+    "high-school-caretaker/fire3": {
+      "sha256": "a67b8b7d423852b4615f4c4bc430933d8c22b50f558030ea3220937b8844a160",
+      "browser_ms": 3123
+    },
+    "high-school-caretaker/move2": {
+      "sha256": "550a245ad562ba7b68dcb9d64a2bcae074d385fef6ce7b4ca7a45a437cdc1ee7",
+      "browser_ms": 2443
+    },
+    "high-school-caretaker/load2": {
+      "sha256": "06f59373c7e56a0d2a8a72c2764113606160bfb3766050c0e7bbb3444c3550d7",
+      "browser_ms": 2643
+    },
+    "high-school-caretaker/damage2": {
+      "sha256": "fb28addde6a05ade55b45d0c973451bc51c9fed01b295becd1770f02c7b1b522",
+      "browser_ms": 2523
+    },
+    "high-school-caretaker/critical2": {
+      "sha256": "e9c6ecf9721572db4c44d8c44e91212da7954a09eda9e09788ac3c74fb06ee71",
+      "browser_ms": 2443
+    },
+    "high-school-caretaker/win2": {
+      "sha256": "731a353d7e14c6110283717c07944ffafcc9c8fbf9961a6b8c07e1b1d8cda70b",
+      "browser_ms": 2523
+    },
+    "high-school-caretaker/lose2": {
+      "sha256": "e4b48b140bd0f770a31134d20a47e75797c5ec9040ecb62a5fc709e5359f3c5f",
+      "browser_ms": 3223
+    },
+    "high-school-caretaker/encounter2": {
+      "sha256": "9e783bb766bd9f9316d59d573b7662f1ead0d0a2198e741947b487f591de5fc6",
+      "browser_ms": 2643
+    },
+    "high-school-caretaker/launch2": {
+      "sha256": "b6d5db89a48e7cf5cea3618a7d9da45a6d159b99834878a929c01786225f9114",
+      "browser_ms": 2843
+    },
+    "high-school-caretaker/fire4": {
+      "sha256": "43c70a81e202773b3fce37a724d502ee1adb65d5590a90ae643d89fe21770518",
+      "browser_ms": 2523
+    },
+    "high-school-assassin/fire3": {
+      "sha256": "b63fabf72d6419549a3533d7f08f7a34104523a708e1f601bf7dd5edf9f74885",
+      "browser_ms": 4023
+    },
+    "high-school-assassin/move2": {
+      "sha256": "166ae11999375759f023918f6a5f6d0ff9d282857f1697c3201c963bf4879fef",
+      "browser_ms": 3423
+    },
+    "high-school-assassin/load2": {
+      "sha256": "85c0157a309a8e90b56b404dc93e5cb30053ae263d48df09b8dc31813f1f75ca",
+      "browser_ms": 3523
+    },
+    "high-school-assassin/damage2": {
+      "sha256": "b30f6445ff5518db5f04608a19a819025f57d72c680790be9524b8cd428d431f",
+      "browser_ms": 3523
+    },
+    "high-school-assassin/critical2": {
+      "sha256": "015a956bc8dcb728545399b887570cba297c2c208fda64695bb5f8f941186b15",
+      "browser_ms": 3723
+    },
+    "high-school-assassin/win2": {
+      "sha256": "4fee4d33ae5e390ab357f04a490ad835a119cdf395f81cf61e1ace2884fb046f",
+      "browser_ms": 3923
+    },
+    "high-school-assassin/lose2": {
+      "sha256": "5438aa460083fdba2b37a259e4c0187aaae51c0fbd135fa3bba40f62dbc22afb",
+      "browser_ms": 4223
+    },
+    "high-school-assassin/encounter2": {
+      "sha256": "843b1fdd2d4ea0c8594a01c8a31cf5f2dd0b4053cf8861fd21f24cc1244965a5",
+      "browser_ms": 4023
+    },
+    "high-school-assassin/launch2": {
+      "sha256": "43dfeee4ff76b023d8b2e27085c8ef1a9ad08b7082f6292de409410f1855d2da",
+      "browser_ms": 4623
+    },
+    "high-school-assassin/fire4": {
+      "sha256": "056e099d60438cb766ab04f01ae61a4658e87163d4d1875353e4e81ec2bee04a",
+      "browser_ms": 4123
+    },
+    "high-school-mage/fire3": {
+      "sha256": "64aba287e275083e90e64c73a4ebb1e58ec76ea7222e0e89bba9a4684470d87c",
+      "browser_ms": 2923
+    },
+    "high-school-mage/move2": {
+      "sha256": "453782db90fc47c07745728d533f05d687a1f59eaf2f9d88380519bfeec3926b",
+      "browser_ms": 2963
+    },
+    "high-school-mage/load2": {
+      "sha256": "6a878ad98cd840b01376501695d65e4c5739f357869507d1cb388bcb4c3d078b",
+      "browser_ms": 3323
+    },
+    "high-school-mage/damage2": {
+      "sha256": "28903ac09b000767cbc88f38dcf603392c6bb4903979b986482f737bcb93ad47",
+      "browser_ms": 2803
+    },
+    "high-school-mage/critical2": {
+      "sha256": "d24426f773049f273c6ca3d9e46321faa60f81fc9a7c82dafbba90bf475a6fe0",
+      "browser_ms": 2803
+    },
+    "high-school-mage/win2": {
+      "sha256": "69bd052298177a4ac11272f681792ac0fe7a16c67c674db2c013df5b47e755d2",
+      "browser_ms": 3083
+    },
+    "high-school-mage/lose2": {
+      "sha256": "b969acd0d5125eb0011b29652ab95c377dd4d94541c3f81da85ea25fd57b4531",
+      "browser_ms": 3003
+    },
+    "high-school-mage/encounter2": {
+      "sha256": "d28ceec363bb6f2401fbc41c3fb391187263d24f51d41d5834a90dc9761dba6d",
+      "browser_ms": 3923
+    },
+    "high-school-mage/launch2": {
+      "sha256": "596cf796283a78996e8166d760025fad85ab0d398f661b449dfa72eecd3cee6e",
+      "browser_ms": 3323
+    },
+    "high-school-mage/fire4": {
+      "sha256": "22513ee42a326fe54d150dba256eec70754b031d853a00607ab56c8e2d0890f0",
+      "browser_ms": 3323
+    },
+    "high-school-dodgeball/fire3": {
+      "sha256": "fee8bed11118a1dea74a0924a0ae474dc04e87d2a89407518a38f8cb539e3701",
+      "browser_ms": 2763
+    },
+    "high-school-dodgeball/move2": {
+      "sha256": "3a4b842b22b7ee036ceb65749155e815bcb1d52f6860a4730c5c7e17283522cd",
+      "browser_ms": 2563
+    },
+    "high-school-dodgeball/load2": {
+      "sha256": "2b17ab89c8fc6d633789db872f3c77caa9e2f1b888f9d82ce113ef610968888f",
+      "browser_ms": 2643
+    },
+    "high-school-dodgeball/damage2": {
+      "sha256": "6b01ed4c960f2d34c350ce773ea0cc0d1dc650d29d70e7e8decc539f3bdf0f8c",
+      "browser_ms": 2283
+    },
+    "high-school-dodgeball/critical2": {
+      "sha256": "3873afab21b6dc8009a2c137dcb8aacb59d112c7f879d26e4120c755cc6212ab",
+      "browser_ms": 1883
+    },
+    "high-school-dodgeball/win2": {
+      "sha256": "648cd2fe2a949b60dc357db9d6ea67f2802c1f8d3939c89f3c2ab0777a4bc98f",
+      "browser_ms": 2723
+    },
+    "high-school-dodgeball/lose2": {
+      "sha256": "3db537ecf87f1bf5c8485fe8b9ddf01dcc8d6bf37433014f46bce9629f0d665a",
+      "browser_ms": 2643
+    },
+    "high-school-dodgeball/encounter2": {
+      "sha256": "0805a4c8f891e107a6459139e6a2bb2d8620075b17c4d5d79b2c672993f841a3",
+      "browser_ms": 3423
+    },
+    "high-school-dodgeball/launch2": {
+      "sha256": "ba7c0091d225f3337edaea651e1d6149f18f08c27032f03d0af5aa4c4dcb1802",
+      "browser_ms": 2563
+    },
+    "high-school-dodgeball/fire4": {
+      "sha256": "0c8e7885b27d77ab49c642a74c5587a14796f7f7824a719058891991fb99a60b",
+      "browser_ms": 2523
+    },
+    "high-school-bard/fire3": {
+      "sha256": "50d282b212a58767b55b2e592a51d6eaf26bab93aab2c50b5f92279e6a35570f",
+      "browser_ms": 4023
+    },
+    "high-school-bard/move2": {
+      "sha256": "36541c91e81bcd98a83536f76038aaf979105b65ddd5c400d6fa848ab8ef10e4",
+      "browser_ms": 4023
+    },
+    "high-school-bard/load2": {
+      "sha256": "fd6bdce6b8f36e2c168b1b99acbfeaf53242c07c6fb819435a5feabf5c811cf9",
+      "browser_ms": 3523
+    },
+    "high-school-bard/damage2": {
+      "sha256": "9a291781025adc1c2aa7d9b0dfad1cfac52d46bfd8219a3c6592c84641d82344",
+      "browser_ms": 2963
+    },
+    "high-school-bard/critical2": {
+      "sha256": "781f5cfa432aa6ae0b7dc945bd9a10c46f8913856b7d9778216890332f44bf56",
+      "browser_ms": 3323
+    },
+    "high-school-bard/win2": {
+      "sha256": "8a067be39c09694611ca641bfff129d245daddb36dd5f7ddcbb127c4e5ef9306",
+      "browser_ms": 3323
+    },
+    "high-school-bard/lose2": {
+      "sha256": "a08945b06b75301a9a910f9cea7201e696f660bb1032af694595a9692b2c2ace",
+      "browser_ms": 3823
+    },
+    "high-school-bard/encounter2": {
+      "sha256": "5ea47a28c21e58de617488063eed6468730c8dc58a07497d51f4451bf7574d72",
+      "browser_ms": 3223
+    },
+    "high-school-bard/launch2": {
+      "sha256": "276843804b256c6a8c61b33bfccd8d22bda0b34ad5ae1b74d7d819fafa04931f",
+      "browser_ms": 3823
+    },
+    "high-school-bard/fire4": {
+      "sha256": "93a030a4bbc8c55fc89ffb0bf66cfc743e0e0d7f6ebd3e2e8abb877f590d832e",
+      "browser_ms": 4023
+    },
+    "high-school-librarian/fire3": {
+      "sha256": "f2c3e81007d00560f2ba6752e1fdf781b54603bee31ac1ef47e7cfad05f8b855",
+      "browser_ms": 3003
+    },
+    "high-school-librarian/move2": {
+      "sha256": "77f337a5f6d993d81c82770b245b000cfe67212599ab6c512d3d2a8bded28dd2",
+      "browser_ms": 2923
+    },
+    "high-school-librarian/load2": {
+      "sha256": "cfe15f6bde18132157176c421f1038a82564af4e63a2238b051e9a7e7829bdf6",
+      "browser_ms": 3123
+    },
+    "high-school-librarian/damage2": {
+      "sha256": "27c5ef150fea9a18f6a431d5945f3c708f084665cf14194e8d584a1edd889e12",
+      "browser_ms": 3003
+    },
+    "high-school-librarian/critical2": {
+      "sha256": "ab5bc6d1af616999a9b3c45d11f2d4df8e4c4ed4601785661a6c94dfdd05643c",
+      "browser_ms": 3923
+    },
+    "high-school-librarian/win2": {
+      "sha256": "20ae5ce048f29b9026819ee4a0ffe061fbab1a267806ec5c336846d971ef74e6",
+      "browser_ms": 3523
+    },
+    "high-school-librarian/lose2": {
+      "sha256": "93ca2d67f32ac2044da42d52ced28f40eb7efb89d2bcf16ce8635f46bcf9b07f",
+      "browser_ms": 4323
+    },
+    "high-school-librarian/encounter2": {
+      "sha256": "504314839aa9e3cdf1314b408602d1c97ad012945ebf9966097447ccc35653e3",
+      "browser_ms": 3423
+    },
+    "high-school-librarian/launch2": {
+      "sha256": "1011c531a23c6061fbe0796a9898a0e5a9e98b8b18deb2e76e593c5bd540be10",
+      "browser_ms": 3623
+    },
+    "high-school-librarian/fire4": {
+      "sha256": "0991ffa34aa4cc704fe57eaa79607d32801dee489769965aec2966124203b947",
+      "browser_ms": 3323
+    },
+    "high-school-chef/fire3": {
+      "sha256": "fb4928d7a16d4d342f2a4dd03cdbf00e18f5dfdefe1093e313fa18a91592c399",
+      "browser_ms": 4823
+    },
+    "high-school-chef/move2": {
+      "sha256": "18a4ed21eebbe2311320fa907586d9c47a34d5b9813a3cbf1cb8d1cf201e1fda",
+      "browser_ms": 4623
+    },
+    "high-school-chef/load2": {
+      "sha256": "7531a817bfc418cd1695dec6b31243cca419c8f12dc3def1803ecd1a5f2786c2",
+      "browser_ms": 5223
+    },
+    "high-school-chef/damage2": {
+      "sha256": "281091294f6cd939544f4c759154fe935cfede138f65d303bc8ecf972329cb13",
+      "browser_ms": 4323
+    },
+    "high-school-chef/critical2": {
+      "sha256": "b6d12f0fc66a3f70e77079d6ddc45a267a4b81d23610b4beb5892ad3dd7b8451",
+      "browser_ms": 4723
+    },
+    "high-school-chef/win2": {
+      "sha256": "204c505eeb59d7beca173fcb90b86ede1796e816b77a03b4937ddfd419fd2da8",
+      "browser_ms": 5423
+    },
+    "high-school-chef/lose2": {
+      "sha256": "7525bb0afca15a5dd310709799f38ee71560cbc7cea8e2fbab3837f07cfc2c3e",
+      "browser_ms": 4423
+    },
+    "high-school-chef/encounter2": {
+      "sha256": "7836a9701f0388ab5c25ecc8b0d2d8bf54c8728bb1792f057abcb3b7878c6c8f",
+      "browser_ms": 5723
+    },
+    "high-school-chef/launch2": {
+      "sha256": "c1677ea7719a0efcf58802522f13d671e4fc0681dd9e4f46d881cfdf6f43cbc4",
+      "browser_ms": 4923
+    },
+    "high-school-chef/fire4": {
+      "sha256": "d1de463b8c45913aa1f7fbcbbea46c0b87190418057f2128429d4d8a4850889e",
+      "browser_ms": 4723
+    },
+    "high-school-gardener/fire3": {
+      "sha256": "0c6594f6a2f64bd9eda73345ffa3ac3c3c7d55799540ad38f345b9b706da46f5",
+      "browser_ms": 2963
+    },
+    "high-school-gardener/move2": {
+      "sha256": "c4ff9f84156c92b999803679a3449fce3af2e40fc1be51803928354127799a38",
+      "browser_ms": 2843
+    },
+    "high-school-gardener/load2": {
+      "sha256": "daa42620b3c34f98284941558631751fc93ac2b3d0d1a2a1c8a08f060329946f",
+      "browser_ms": 2883
+    },
+    "high-school-gardener/damage2": {
+      "sha256": "02193c5cd53e7ec5246256bef51ea02d1b5f670d69d6b283389dc81037c422de",
+      "browser_ms": 2523
+    },
+    "high-school-gardener/critical2": {
+      "sha256": "f2f4f833c3b6a886411e9229f64deb5c87a2aefa982d7878f5e93ae2e6133137",
+      "browser_ms": 2993
+    },
+    "high-school-gardener/win2": {
+      "sha256": "629ac7e031e2370d5bb24b9b61178db0d51b0fef3608793e5899c7f5eff0d3ea",
+      "browser_ms": 2923
+    },
+    "high-school-gardener/lose2": {
+      "sha256": "4a46fe2d5c783b8643b18f0ecd03710cd58b66890bef67a0047057b827827a63",
+      "browser_ms": 2843
+    },
+    "high-school-gardener/encounter2": {
+      "sha256": "0c401465d368119421e56dc9b024c8d0ee8241d47db5847bc99be0142f78371b",
+      "browser_ms": 5223
+    },
+    "high-school-gardener/launch2": {
+      "sha256": "a7403607fe1125f8e7a8ef085f737865a29f6cbbc87f9821ff9c8aa4f0b1626b",
+      "browser_ms": 2723
+    },
+    "high-school-gardener/fire4": {
+      "sha256": "3aa943e6fc172240955c2fcf8f94c41b2c3125179124f8a636303ba5d0df9675",
+      "browser_ms": 2683
+    },
+    "magic-akari/fire3": {
+      "sha256": "5f5160f567b161d843d3e992e7b8a42632032ea9a1c47ba8ba086e148ef22224",
+      "browser_ms": 3623
+    },
+    "magic-akari/move2": {
+      "sha256": "0cf94fa36666101c5a98a61e776dd875e0d4c09003064df5e5045590ba56d6fd",
+      "browser_ms": 3083
+    },
+    "magic-akari/load2": {
+      "sha256": "a0bc9e7202adef0976a579f9aacb1608c9320bf91e9999f3a367e258fa2df197",
+      "browser_ms": 2963
+    },
+    "magic-akari/damage2": {
+      "sha256": "3c98a180c85555f214e570b20864c3fe0cf6a4c43a4037305c92e32bbc21f6b0",
+      "browser_ms": 2963
+    },
+    "magic-akari/critical2": {
+      "sha256": "c28597f6de5f2fadd556677a4ed0c04165dc0c8ffb2dc964bf34efd27bd06996",
+      "browser_ms": 2683
+    },
+    "magic-akari/win2": {
+      "sha256": "fb695c1b6f110b805ea7a33b3f84137c3593d559eaf783cce9a34abd24557613",
+      "browser_ms": 2763
+    },
+    "magic-akari/lose2": {
+      "sha256": "694481ce376e2f0170683455ce36e9bd83a832820b08c1ec2c4d7598f60a699a",
+      "browser_ms": 3723
+    },
+    "magic-akari/encounter2": {
+      "sha256": "b52a8663e78948c28390784cd70a461b56538b0687519cdb71b6c9c463a9a7ae",
+      "browser_ms": 3223
+    },
+    "magic-akari/launch2": {
+      "sha256": "d0a88a32f846c17b6ed22364878988213e16cd7d540a01d2cd97bf4eefca1ef7",
+      "browser_ms": 2883
+    },
+    "magic-akari/fire4": {
+      "sha256": "934befe568b727bbed994a398e88990f31d4278aa05ac2936e5a8d0e29a6e606",
+      "browser_ms": 2603
+    },
+    "magic-shizuku/fire3": {
+      "sha256": "df0dbf13030c00989f0380c4680e6cc7e93cd47da1a9c1d4c3f4547e06e7444b",
+      "browser_ms": 2803
+    },
+    "magic-shizuku/move2": {
+      "sha256": "4f687988a0e781434973fc47a8d0043e6283369a7fe912e0750d3c865f3fb35a",
+      "browser_ms": 3043
+    },
+    "magic-shizuku/load2": {
+      "sha256": "f0fc226c5d3d9ac9bcb08970c27c2e6e8c55b02bda04d018c10432bde0cf0940",
+      "browser_ms": 3223
+    },
+    "magic-shizuku/damage2": {
+      "sha256": "9eea3e91cdcf72c3957f6171467bee60087cb2c80d3310125232585b2e104f95",
+      "browser_ms": 3323
+    },
+    "magic-shizuku/critical2": {
+      "sha256": "756f7b3fc499875f8571224042eed9a1b628edcc3506083b8c7a8d54af1b7fee",
+      "browser_ms": 3223
+    },
+    "magic-shizuku/win2": {
+      "sha256": "7d4b0444ee7a4e60532aed4759197216850c9313b132d5c9040dfcf8b90b36f6",
+      "browser_ms": 3623
+    },
+    "magic-shizuku/lose2": {
+      "sha256": "f7241a26665716dbbaf977496aa782f1bf6b7937789aa8c343856be73508223c",
+      "browser_ms": 3523
+    },
+    "magic-shizuku/encounter2": {
+      "sha256": "ad7863ba4d2f539bb096c9dd375d51aa9499c5162f44388669204df13fb1eee0",
+      "browser_ms": 3423
+    },
+    "magic-shizuku/launch2": {
+      "sha256": "23db2545f81abbc120b096fb78055fab9f4b78fee7a5fc774ace0c33a833701c",
+      "browser_ms": 3623
+    },
+    "magic-shizuku/fire4": {
+      "sha256": "ae6702195c3f48b058d12c11a89372c2d0a02fc7e36f6b28a6c9526dc0d75a26",
+      "browser_ms": 3123
+    },
+    "magic-hiyori/fire3": {
+      "sha256": "cc048e0b004d57113f2302964102a44f8bd26812180a1e8d05c013358139d2a1",
+      "browser_ms": 2483
+    },
+    "magic-hiyori/move2": {
+      "sha256": "e3cedec3c79d7a8f4ff330129926b94a20d947a69e3d38461bddac83ac4a1f2c",
+      "browser_ms": 2803
+    },
+    "magic-hiyori/load2": {
+      "sha256": "8164a457429ea5c22a6a282731a7736541d614fc99a6be7dadef5c7af796fbd1",
+      "browser_ms": 3223
+    },
+    "magic-hiyori/damage2": {
+      "sha256": "5803a687cf2c0e32e003a50becc9291ca0c0be08a527e463a3afa5d9aed70eba",
+      "browser_ms": 2683
+    },
+    "magic-hiyori/critical2": {
+      "sha256": "be632e1357741eddd503abd324c87e05a53bbdb444c59b1165a6048650ed0c5a",
+      "browser_ms": 2683
+    },
+    "magic-hiyori/win2": {
+      "sha256": "1cda94a71149c48789d9a448de79fcffde32067f363008d69b9848717b0559d0",
+      "browser_ms": 3423
+    },
+    "magic-hiyori/lose2": {
+      "sha256": "9edd433fb5f98cc2db270d2bb2a78e0dbfce641635690d3a8c27ad9a6b748593",
+      "browser_ms": 2803
+    },
+    "magic-hiyori/encounter2": {
+      "sha256": "84cb4f359e8cce373e9acd516a4d65ba58119924120495cf7ed23a42de6d738a",
+      "browser_ms": 3623
+    },
+    "magic-hiyori/launch2": {
+      "sha256": "683aab160e2edb4985b92ec178aa3445ecbbb7d83d3d5e2f2210a0a0d65e97e4",
+      "browser_ms": 3323
+    },
+    "magic-hiyori/fire4": {
+      "sha256": "dec97641cb1b7d9c5fe73ae4f960c776a8a1c96b14c3e118a284b843c4a62948",
+      "browser_ms": 2723
+    },
+    "magic-tsubasa/fire3": {
+      "sha256": "aa50846caf3aac25759208b5d8d99b29fcbed05ee9a139d1e7ab05bc8332ca13",
+      "browser_ms": 3223
+    },
+    "magic-tsubasa/move2": {
+      "sha256": "b53a84f7c0fad986b74b5c876dc0098cd492dbf401a56332e82ef97704badd34",
+      "browser_ms": 3003
+    },
+    "magic-tsubasa/load2": {
+      "sha256": "c87343c529bcfc9fd18848360f8d868979c195e6eaf7d4e7d0ff240cebf0cfb0",
+      "browser_ms": 3223
+    },
+    "magic-tsubasa/damage2": {
+      "sha256": "c47bca3686cee2a354e2a01e13e5cbc96795e12568afdceba98bc1bf082ff354",
+      "browser_ms": 2883
+    },
+    "magic-tsubasa/critical2": {
+      "sha256": "5f065162395b16faed138824205cc1df8711a59db0c9fe37f6cae5be4605125a",
+      "browser_ms": 2403
+    },
+    "magic-tsubasa/win2": {
+      "sha256": "77c86093973fc33d27664e4a907b752e6a90a3783ecb51c2ba0745f5adda6cd2",
+      "browser_ms": 3323
+    },
+    "magic-tsubasa/lose2": {
+      "sha256": "c96f720c42c62ed13c6556458154e8a7c8452f0a7e5901ec7ca8616779cb048a",
+      "browser_ms": 3423
+    },
+    "magic-tsubasa/encounter2": {
+      "sha256": "13e3f5ef499f957aee259efa770cbf9a35650b4e5c1e15e7e97ee00e90d5bce7",
+      "browser_ms": 5323
+    },
+    "magic-tsubasa/launch2": {
+      "sha256": "98aa5226126685214f4f4759433c3c12a6b6baf8aa2e070203dae385b5b0fd2e",
+      "browser_ms": 2763
+    },
+    "magic-tsubasa/fire4": {
+      "sha256": "a8fc7c4a113aeb187c7fa1bcf08c18489d25fa8e7bbb83e053ecdaaacb1108cf",
+      "browser_ms": 2883
+    },
+    "magic-rei/fire3": {
+      "sha256": "45e3d43308e3bb09044448eba80f7a98d89ebc0ac4ed1de1e57c2a8c2b4b0907",
+      "browser_ms": 3523
+    },
+    "magic-rei/move2": {
+      "sha256": "50c6dbf6cfc8806ef0aba31dbf3533b3b4567a4dede64f321b981934c2a43f01",
+      "browser_ms": 2803
+    },
+    "magic-rei/load2": {
+      "sha256": "7a0bd269b5a34135e155f613e7d22c5c64fe04fa3136bb56349d238885d595ec",
+      "browser_ms": 2843
+    },
+    "magic-rei/damage2": {
+      "sha256": "02720ceb6d9582624f4218a7509214bde1ff0cd4294d83e5dcc7d92fac36e5d5",
+      "browser_ms": 2803
+    },
+    "magic-rei/critical2": {
+      "sha256": "c641518e95769fc03593d7c491e78655571b8e1ea4ccebf48da8aadd4af8ea6e",
+      "browser_ms": 2603
+    },
+    "magic-rei/win2": {
+      "sha256": "271b1d3d4434bc9f99e122ba3ff9d83ce3ce0f2dac6eba34da83a4ff648fee99",
+      "browser_ms": 2643
+    },
+    "magic-rei/lose2": {
+      "sha256": "1178f39ad5c67be9fefb2bce7f3670e8f76c3b05cefc6d39b1ccb433389bb132",
+      "browser_ms": 3623
+    },
+    "magic-rei/encounter2": {
+      "sha256": "e2d5e0caad1cbb6f2ca503a4632ba705d3d5d84d230c85d968cb62c7692d0abc",
+      "browser_ms": 2923
+    },
+    "magic-rei/launch2": {
+      "sha256": "100eb40bba7fc3c5a7bd0dbef7d8de99c65c6f078b0841b18a01a3fda42737dc",
+      "browser_ms": 3323
+    },
+    "magic-rei/fire4": {
+      "sha256": "23ed5f755c4d40920b184e7422b221ddc3c43c2d294cde425189b51e6a8f3d63",
+      "browser_ms": 2963
+    },
+    "magic-madoka/fire3": {
+      "sha256": "6d3dba238bf0c1bbc41dced62ddcc9b53f3eab00ec89e545441903ae98e2ebdc",
+      "browser_ms": 2923
+    },
+    "magic-madoka/move2": {
+      "sha256": "9f418f359e23d0d5ea32897df3c1bdb98ffbf035bf2559816a34ed971549c17f",
+      "browser_ms": 3123
+    },
+    "magic-madoka/load2": {
+      "sha256": "001380347a5d7de1ef640d38cf7d94fe97d108c2a12a71046378378f029561ce",
+      "browser_ms": 2923
+    },
+    "magic-madoka/damage2": {
+      "sha256": "c4e73b1630be6dc821d004bda053e82adee48d4ccaaba5d238d9abece136ddc2",
+      "browser_ms": 3323
+    },
+    "magic-madoka/critical2": {
+      "sha256": "d81eed5d0d3c1eef2d3a31ad8b18e801e8b96548ca59cdebe6e511eed867fa71",
+      "browser_ms": 3223
+    },
+    "magic-madoka/win2": {
+      "sha256": "497f728bdacc0a65b73c610325a2b73d11677515592409e253158b84cde6244e",
+      "browser_ms": 3523
+    },
+    "magic-madoka/lose2": {
+      "sha256": "b38e2ede534c995a78e032e54f3d5b16d7e25706076a55e0f58d6eaf72f8ee5d",
+      "browser_ms": 3623
+    },
+    "magic-madoka/encounter2": {
+      "sha256": "57084e838746d5d62932962f961183b95f1ce3d5f73cec54869aadca21c0599a",
+      "browser_ms": 3523
+    },
+    "magic-madoka/launch2": {
+      "sha256": "2c99dcb02faa754d5c7a5b6fe2e76e9558c95755d88318c03556783516017496",
+      "browser_ms": 2643
+    },
+    "magic-madoka/fire4": {
+      "sha256": "41b557fb0c8c61cc90422640c4aaac99702d5ca2621a396db7dd57a82decfa26",
+      "browser_ms": 2603
+    },
+    "magic-koharu/fire3": {
+      "sha256": "d280daa79bc9568d8637965837634f9bfbba0765a3aeda8ff996ad1ce0447dbb",
+      "browser_ms": 2883
+    },
+    "magic-koharu/move2": {
+      "sha256": "dea29223e0149b1ca582efb5fad7a75d5322ae0b7b1fa0b50ba4d115a645b099",
+      "browser_ms": 2763
+    },
+    "magic-koharu/load2": {
+      "sha256": "5834a6cf94e57f618885631df06992d4eab1c74af92a938cc16a9dbef920bb71",
+      "browser_ms": 3003
+    },
+    "magic-koharu/damage2": {
+      "sha256": "c210e4c2e2f5057ca9c9155623297320175b479ecb9420d6637f55cbfb6bcbd3",
+      "browser_ms": 2603
+    },
+    "magic-koharu/critical2": {
+      "sha256": "ee049e43011da68e0dfd9772bffa9b042bab3378cb20a4f036ab80fc50c28952",
+      "browser_ms": 2483
+    },
+    "magic-koharu/win2": {
+      "sha256": "357547700fe064c24eec393d09d23f645feffaf3cd0c6d7a1e804602a49ce256",
+      "browser_ms": 2883
+    },
+    "magic-koharu/lose2": {
+      "sha256": "aeacfb38ec17ca320c073ddb59f0bc692f24e55c10d02cc4f48b17fdd44e43fe",
+      "browser_ms": 2763
+    },
+    "magic-koharu/encounter2": {
+      "sha256": "1edd1356f45fbf3cf50181d76d1bd20ff0c0fa7a4538f98ea40b3a5cbdac8fa6",
+      "browser_ms": 3723
+    },
+    "magic-koharu/launch2": {
+      "sha256": "49cc3624fbb12dbbe6f5a8d6fb13097781d29f515f41caa8c8dc1ae9aeec0400",
+      "browser_ms": 2723
+    },
+    "magic-koharu/fire4": {
+      "sha256": "696c14965e34ecd03f5b8e1b160328f1408c3415148980f0fcf4aaefeb0da3ef",
+      "browser_ms": 2323
+    },
+    "magic-mirai/fire3": {
+      "sha256": "23ce0cd38d9ef8104ff98833446c7f8970fa2d233b9ab58b9fc89a63fba363fb",
+      "browser_ms": 3323
+    },
+    "magic-mirai/move2": {
+      "sha256": "ccccf13285925df1ff3375c00a39bbb36259097499d68721dc67b548680c7d60",
+      "browser_ms": 3083
+    },
+    "magic-mirai/load2": {
+      "sha256": "497d7929ab9cc6193187ad58df78a56b2f2d60356242ccebc6455ec72bee5e4e",
+      "browser_ms": 3323
+    },
+    "magic-mirai/damage2": {
+      "sha256": "006a211fbc5dbd558e2745985f09646eb2b1a2b2e77f37fba32becab52be3b7b",
+      "browser_ms": 2883
+    },
+    "magic-mirai/critical2": {
+      "sha256": "4e87170278e669196e4bed67b2ae967b1a3c4863228ad07d1f3f7a2e0147b876",
+      "browser_ms": 2363
+    },
+    "magic-mirai/win2": {
+      "sha256": "625c37d5d9ba2d6775b40c80ea6611dfed0fd934c606f36d8dd31259fd163962",
+      "browser_ms": 3323
+    },
+    "magic-mirai/lose2": {
+      "sha256": "f1462c4e30cc846cf3ceb9e946f5d586e9d376ffe653a3378c127aafc02fc0a6",
+      "browser_ms": 3223
+    },
+    "magic-mirai/encounter2": {
+      "sha256": "1957dc3eb593f50d136c9a7a752ee8cbe5bde0ad0de8e272b1a196a2be0aabfb",
+      "browser_ms": 4623
+    },
+    "magic-mirai/launch2": {
+      "sha256": "79886da737a14844f3ccd60a304fce832b8d376f3998b030564f79de41e098ff",
+      "browser_ms": 2843
+    },
+    "magic-mirai/fire4": {
+      "sha256": "ff2e2b0030c647b1c1454076b16fbf6c5fd53478c635478967faa7c1d3f58138",
+      "browser_ms": 2963
+    },
+    "magic-sera/fire3": {
+      "sha256": "7695b52c464e63a6952494ecd4665c9679812541641a54c72301f2bda04be9e6",
+      "browser_ms": 4223
+    },
+    "magic-sera/move2": {
+      "sha256": "2c837a4f7133a688c51295f84c7d9d59ad4849b41bc349a6b389e98c44a76d34",
+      "browser_ms": 3723
+    },
+    "magic-sera/load2": {
+      "sha256": "e6d5ae7a029b1392ca165c80d6d074bb8730ee95e25b5970fecba7a135ea68d0",
+      "browser_ms": 3723
+    },
+    "magic-sera/damage2": {
+      "sha256": "37c247008fe20363d17cc14192d0c144d13708f06bc4dca837ff1012c627a223",
+      "browser_ms": 3523
+    },
+    "magic-sera/critical2": {
+      "sha256": "ef8a0019c05f94b9b09008d4bb2d39f35f0cfba3b4e36befc61084329aa7eccf",
+      "browser_ms": 3423
+    },
+    "magic-sera/win2": {
+      "sha256": "e6e07b9b30a51469c3b50d634c0e20153d440fbfb7866b10b779f3a22356b0d2",
+      "browser_ms": 3423
+    },
+    "magic-sera/lose2": {
+      "sha256": "f8b3fe3789eb10285eae7b6f69fc9247dfe72923d9b992e2b0091a21ad4491f5",
+      "browser_ms": 4323
+    },
+    "magic-sera/encounter2": {
+      "sha256": "3c67807c0e3047c688400f4e1997b158ece5420bfb89a4f82eef5d6992533078",
+      "browser_ms": 3923
+    },
+    "magic-sera/launch2": {
+      "sha256": "249197fab1d78332fece59ad79483bdb1a44d5ca3f1cd89a4a272c3677bf9d36",
+      "browser_ms": 3923
+    },
+    "magic-sera/fire4": {
+      "sha256": "3465cf86920f4b7bdb20090370ca8c2b50c6230e5c2e8342919d9b66559e8c94",
+      "browser_ms": 4023
+    },
+    "magic-ren/fire3": {
+      "sha256": "f2d8f217317e5ff5d120d42496e72dcbf9ec99035a13e24f39e7859e7c144fac",
+      "browser_ms": 3003
+    },
+    "magic-ren/move2": {
+      "sha256": "afc2f3de7c4ae67b5d5d0f7101d672ed7abcfdda9f2385e11741d308b8c450c2",
+      "browser_ms": 3523
+    },
+    "magic-ren/load2": {
+      "sha256": "83622750d99fb57406f404413b9f02d59dd181d15d7cc0eace82fd5d0df6b065",
+      "browser_ms": 3323
+    },
+    "magic-ren/damage2": {
+      "sha256": "ac7160cedaf543d9567497cd52cfd68f7425b608b6bae3365e13764e4b17a65f",
+      "browser_ms": 3623
+    },
+    "magic-ren/critical2": {
+      "sha256": "8f6cabe2f7643c73ca03da8d886b61239b6ac543f4e3de1ade283524ebe74168",
+      "browser_ms": 3523
+    },
+    "magic-ren/win2": {
+      "sha256": "7050b8c3529b59ab8c9c4c653093be0a7571990b7e8a9508005d1f00b1cc4790",
+      "browser_ms": 3923
+    },
+    "magic-ren/lose2": {
+      "sha256": "471939e10188a761ddb51f2ddd2d9a1e7147286c0f493488cf18475f0b9cc013",
+      "browser_ms": 4023
+    },
+    "magic-ren/encounter2": {
+      "sha256": "787ad463c48db83c4d56e36893cee552bc383e4266b7417ac581ba602a80412c",
+      "browser_ms": 3823
+    },
+    "magic-ren/launch2": {
+      "sha256": "54c20935d2dd67c3cb6c5541e6a8d9bf210008cb344089384f19ed49fe65281d",
+      "browser_ms": 3923
+    },
+    "magic-ren/fire4": {
+      "sha256": "88dde59da8dae535cd37e1d053a29fd44df337d5b0e076ff1dbd237dce41815a",
+      "browser_ms": 3423
+    },
+    "magic-soma/fire3": {
+      "sha256": "4968c506def413878a3345fa441b735cb637172843302d68d28179877e2c03be",
+      "browser_ms": 3823
+    },
+    "magic-soma/move2": {
+      "sha256": "99280c9958f3de38bd9fdd8e3bbfc1299040979162d784718c06c3b51962cc43",
+      "browser_ms": 3323
+    },
+    "magic-soma/load2": {
+      "sha256": "4a02e426452cd56c319a68f50042e332aad3fd125708395c1853843d5544bf3d",
+      "browser_ms": 3523
+    },
+    "magic-soma/damage2": {
+      "sha256": "9d5e6075c7d53d54b093e6f28755f910ef174914b41ae1af02624eef9d8261ad",
+      "browser_ms": 3323
+    },
+    "magic-soma/critical2": {
+      "sha256": "fac368bee0fd5adce8eae9ece177738305a9273de11ce207b255ba390ce553cd",
+      "browser_ms": 3223
+    },
+    "magic-soma/win2": {
+      "sha256": "8eb4d696c04a963d09198f84168c559b035b451d50ec1b478e40bf2be63b2bf6",
+      "browser_ms": 3523
+    },
+    "magic-soma/lose2": {
+      "sha256": "3be88a6e25a165d97f447023244df1b228fb231357d0620f0060b405e2c50ff6",
+      "browser_ms": 3223
+    },
+    "magic-soma/encounter2": {
+      "sha256": "39b88d0743a4fb32c7d01801b306e6df6143acd0a42589baadb37a882fc435da",
+      "browser_ms": 4123
+    },
+    "magic-soma/launch2": {
+      "sha256": "e307135b19ba65ce7a1d41d60fadce256cf7fec142522311e7fbbba7305089f7",
+      "browser_ms": 2483
+    },
+    "magic-soma/fire4": {
+      "sha256": "0ecaa9f68f9a1b78bba8f243acb89e1f93cdce93ad3cdc186bb04699bd637ba8",
+      "browser_ms": 3083
+    },
+    "magic-minato/fire3": {
+      "sha256": "d16eac472b1bfa642b4e91f6e1cf3e06beeba2bf5276378f91089427ae1093d2",
+      "browser_ms": 3623
+    },
+    "magic-minato/move2": {
+      "sha256": "eacfaf8e45fcde1bfca320cba4e1908042d3da6bb2edac4d0d300359f8d48262",
+      "browser_ms": 3523
+    },
+    "magic-minato/load2": {
+      "sha256": "ef0e05231ad2dc853ba1392824005aaef72c7ed359ac6578a132fc567963482d",
+      "browser_ms": 3623
+    },
+    "magic-minato/damage2": {
+      "sha256": "0f8883031b90e633bfcfc1af4bcc6b6b5f693f5d3c84d8ca24feecbcc35e09d9",
+      "browser_ms": 3123
+    },
+    "magic-minato/critical2": {
+      "sha256": "2e1facb8b98fef6082d7284453c69d32bd427381ce2ca1a22ebfe21ee4bd77e2",
+      "browser_ms": 2563
+    },
+    "magic-minato/win2": {
+      "sha256": "29679ced5499974a1169cd084e396322e0db22d909d1c2d7275a2571bfa9cd97",
+      "browser_ms": 3723
+    },
+    "magic-minato/lose2": {
+      "sha256": "1a45b94b37366f5171378d2fc51c9e96d4a556d18e1aae9b8935619e19d6b699",
+      "browser_ms": 3523
+    },
+    "magic-minato/encounter2": {
+      "sha256": "4fab15a1686867adabb5755d91b13433f0e1e5aca7014052edce477c686e3104",
+      "browser_ms": 4423
+    },
+    "magic-minato/launch2": {
+      "sha256": "56ec875b334bab463fd1d0817fbe16dded04a3e7a8229cc3aa729dc9a4666409",
+      "browser_ms": 3003
+    },
+    "magic-minato/fire4": {
+      "sha256": "52538afa99dcd14fd8fc28a7090d3f164e2834dbe1e5a3f9e1152ec0f9af332c",
+      "browser_ms": 3523
+    },
+    "magic-riku/fire3": {
+      "sha256": "5f035c7f56ba5b41886aa86b36f98b4571c34ff32b0a9956b2c57ebecb1a949c",
+      "browser_ms": 3923
+    },
+    "magic-riku/move2": {
+      "sha256": "f72691b13b134deb7dc71bb9cfc97c7f7bd29b0440561fcbd58637f032029a5e",
+      "browser_ms": 3423
+    },
+    "magic-riku/load2": {
+      "sha256": "38ed783a65f51dacebeb17328fcbac917f592d8479ce4d6284fbc4b6be3fb8d0",
+      "browser_ms": 3323
+    },
+    "magic-riku/damage2": {
+      "sha256": "9e38dca1453141f913d6dbcfdf327f7c9c545cf243cd1823e61dacd315f13f25",
+      "browser_ms": 3423
+    },
+    "magic-riku/critical2": {
+      "sha256": "5d0e258cc33ca345d6e064b9f7313a0b9e3610e4c45d3b1b00451e0395e4aa0c",
+      "browser_ms": 2923
+    },
+    "magic-riku/win2": {
+      "sha256": "bb1f9a0293b469d073119d6b3cae1330db044d2e9e4ab015e2a069ab4b8ac27e",
+      "browser_ms": 3323
+    },
+    "magic-riku/lose2": {
+      "sha256": "fae2f820258da0356fbc122d251855b63d8fefc8bbd6f88df4384bd0e8de74de",
+      "browser_ms": 4023
+    },
+    "magic-riku/encounter2": {
+      "sha256": "70f86e5c19e7e06182c7036e17ca433c1802c0f23f4c7c0f9bd147a3e07d590f",
+      "browser_ms": 3723
+    },
+    "magic-riku/launch2": {
+      "sha256": "f470281ea8c0cbf9c0697cbeb8668431e31262dfaf3d1e5d66f60603ad666a1c",
+      "browser_ms": 3523
+    },
+    "magic-riku/fire4": {
+      "sha256": "16c9565749fd3a0260cb1661316a2301463ab1236c3b484493045d38edffb6f5",
+      "browser_ms": 3323
+    },
+    "magic-yamato/fire3": {
+      "sha256": "599234ef0830edacde95bbb421716c6cc28228cb2763ef1fc9ca040f8b14ce56",
+      "browser_ms": 2683
+    },
+    "magic-yamato/move2": {
+      "sha256": "10c64fb4cf2b5e1ae1836f4e30e49e524130800582e8ad8d9f423139b3d5b84c",
+      "browser_ms": 3223
+    },
+    "magic-yamato/load2": {
+      "sha256": "e2bd728281adf22ab365a31ba35bfef43a3b547ea0ccc54cd387dde6f0742e30",
+      "browser_ms": 2963
+    },
+    "magic-yamato/damage2": {
+      "sha256": "853f9b2207731c1a5bf9d0c74c5ccd7942c7e89dd66c39078a00a68668610811",
+      "browser_ms": 3223
+    },
+    "magic-yamato/critical2": {
+      "sha256": "e65386707314659d850123fa3b43dc76ca100c144b3ed3b68acb7c2175a28a5a",
+      "browser_ms": 3123
+    },
+    "magic-yamato/win2": {
+      "sha256": "eb3a2f0b18feba4b148c847044e641a9bb2f9b7ce97a33602f3f5bba031a8499",
+      "browser_ms": 3723
+    },
+    "magic-yamato/lose2": {
+      "sha256": "61d8031ea9b39630722702ba34e8ad12cabfba1b4ee28948588494b50c739d4a",
+      "browser_ms": 3623
+    },
+    "magic-yamato/encounter2": {
+      "sha256": "d7889be6ceeaaeae988c96ce667974d7c1ae4bb0fbb5ddd8abaa522714df04be",
+      "browser_ms": 3523
+    },
+    "magic-yamato/launch2": {
+      "sha256": "dc3ecfd68de27b06e8520e57009ce5f61583b884a724501865cc126aea3ea545",
+      "browser_ms": 2923
+    },
+    "magic-yamato/fire4": {
+      "sha256": "5eb51923bda4b4a7062ccdaff26e9e1f9d7de5010ef70f73749091ee32d71c8d",
+      "browser_ms": 3323
+    },
+    "magic-leon/fire3": {
+      "sha256": "4c90510b304089dac20790b27e9eca492c38bc5b2933e90a0a2c3cbdeee037c1",
+      "browser_ms": 2963
+    },
+    "magic-leon/move2": {
+      "sha256": "936035f9c7fbd53dbc72762c28b4c6af203a48581beaf00b5c5695fe73773287",
+      "browser_ms": 3003
+    },
+    "magic-leon/load2": {
+      "sha256": "645154eb2963c9696637367ae65ea5f9437aecea6f5b51e3b63030aafcd0b70a",
+      "browser_ms": 3323
+    },
+    "magic-leon/damage2": {
+      "sha256": "64a9d82386a324a8267fefb39a55f9e8c3ec1e46160ab70b68bc1d4e96a8e4be",
+      "browser_ms": 2563
+    },
+    "magic-leon/critical2": {
+      "sha256": "f180f5e6a3966d386dfeeb1ac00fe36e9bbaa544fcef98928b8e58b38f16aa55",
+      "browser_ms": 2883
+    },
+    "magic-leon/win2": {
+      "sha256": "884bb81157b39f3a0693fd57a2e997f9ac4c3ad6500b6bb7247067e0840efec6",
+      "browser_ms": 3003
+    },
+    "magic-leon/lose2": {
+      "sha256": "f0f7cd87098da6ce173f4198f207612dc5f3e4e344fad391393bd5c4f870002a",
+      "browser_ms": 2923
+    },
+    "magic-leon/encounter2": {
+      "sha256": "72ee80715a41fabfd9e616b3caef836049bc5853ae500ddd3f9af598e03c191b",
+      "browser_ms": 3523
+    },
+    "magic-leon/launch2": {
+      "sha256": "23c8db810e4aee51fd3a49b326c160eaa12a90cd2579004d37858409b56e782d",
+      "browser_ms": 3043
+    },
+    "magic-leon/fire4": {
+      "sha256": "7f9539140e1d0f348a39274077e2d0a91e5e950e64c02599303e80a58799e684",
+      "browser_ms": 3223
+    },
+    "magic-elliot/fire3": {
+      "sha256": "6e2a700359667a3554a1b7c55bead71080a182d82f4689c9a7beaf804490760a",
+      "browser_ms": 3223
+    },
+    "magic-elliot/move2": {
+      "sha256": "b5ecc7f23dcb39958fc19c3563e358711296bf469ab099a10c04f4df54a732db",
+      "browser_ms": 3003
+    },
+    "magic-elliot/load2": {
+      "sha256": "c6cdf0c05f24355f82b9d5954c2208e9d0971686ebe62aabae97c831b8778d42",
+      "browser_ms": 3083
+    },
+    "magic-elliot/damage2": {
+      "sha256": "45872518f66b0a437e65ed74614bb24544d13d8e84e1e716d4f759a0c0bd68ac",
+      "browser_ms": 2883
+    },
+    "magic-elliot/critical2": {
+      "sha256": "5f5b307ffe89500c181e8b1c72781fe36f9ab35791cdc9467c0eb9db7bec9c03",
+      "browser_ms": 2443
+    },
+    "magic-elliot/win2": {
+      "sha256": "33a2551de8136f1bef06b57cf3920bdc60c8f10392d2849ecf2b25c83e5472cb",
+      "browser_ms": 3323
+    },
+    "magic-elliot/lose2": {
+      "sha256": "15c6bb249c90c3f00fdff20d695f8f7db4649e0e5d7d8eea54d0a3c65aef18b5",
+      "browser_ms": 3043
+    },
+    "magic-elliot/encounter2": {
+      "sha256": "04d6abf0f8d9dafc414b6df5a8ef30ed48e24ddbb0f683e6c3846517f5326c7d",
+      "browser_ms": 3723
+    },
+    "magic-elliot/launch2": {
+      "sha256": "01e93d84c07ab6a06a68c8d22ef77750e1ca54fe78ef4b3d0ba6ff5d28c70fee",
+      "browser_ms": 3723
+    },
+    "magic-elliot/fire4": {
+      "sha256": "0033a62a5865636819c35688b7f97031070155d569f9085f2c57d1088e862a8b",
+      "browser_ms": 3043
+    },
+    "magic-sakuya/fire3": {
+      "sha256": "6c609d17570577412e394820e3da9781c9fcb6b4eabd204e86d73eb41fb89469",
+      "browser_ms": 4223
+    },
+    "magic-sakuya/move2": {
+      "sha256": "a743779de16c1e938bc31d8a5db7b5bff41ab186cf878b42e5ad1b35858b793e",
+      "browser_ms": 3523
+    },
+    "magic-sakuya/load2": {
+      "sha256": "54de3cb101097631863a12fd7e4a88a029253379c5522c2c609f9ca66436a990",
+      "browser_ms": 3623
+    },
+    "magic-sakuya/damage2": {
+      "sha256": "06b206b3722fda649f544353c06c1f3e15227e5228bb6157d74de590d68fcdbd",
+      "browser_ms": 4323
+    },
+    "magic-sakuya/critical2": {
+      "sha256": "e46d1046335385bb18c4905a4fab6ffc8a6133827724a3d399ad4c82365a9c4a",
+      "browser_ms": 3223
+    },
+    "magic-sakuya/win2": {
+      "sha256": "95cdd284bf565e9452884f434cf457642528bf629bced5025a7e70937a35147e",
+      "browser_ms": 2923
+    },
+    "magic-sakuya/lose2": {
+      "sha256": "bd0cc944baebe2738a94f716f0d31363cb809da2ae24a885ca640e2ebfddd836",
+      "browser_ms": 4523
+    },
+    "magic-sakuya/encounter2": {
+      "sha256": "bcd6bd7828a78197181df12072274dbbe731a470b5b3b1d7ba00641b34892296",
+      "browser_ms": 3823
+    },
+    "magic-sakuya/launch2": {
+      "sha256": "76a6f24c7004a01fcf1a33b21ca4da1ff132b8c2adbe7c36d6e033d028cabc30",
+      "browser_ms": 3323
+    },
+    "magic-sakuya/fire4": {
+      "sha256": "3e24481f6807b0aae5a607b2bb237036121a0383a42940579bfc969e20d57ef0",
+      "browser_ms": 3423
+    },
+    "PL_HERO/ready3": {
+      "sha256": "616e611b8c872c4f15ed1acf7a28a2f6d4b7f72c7c803f08922d6d28cab3ac44",
+      "browser_ms": 2883
+    },
+    "PL_HERO/ready4": {
+      "sha256": "7387b9a16ff04b52654cea4ac5fb068521df0e298ab38a262599ebcba6779224",
+      "browser_ms": 2923
+    },
+    "PL_HERO/move2": {
+      "sha256": "6d9a2381549c70d2026711e9462eeff9b0944cf465a26d34b9ec5a7e15497f8e",
+      "browser_ms": 3083
+    },
+    "PL_HERO/load2": {
+      "sha256": "89be2541d65119c8a711d4f015414258325430db9ef1ed8d939bacd3edaaa82a",
+      "browser_ms": 2763
+    },
+    "PL_HERO/damage2": {
+      "sha256": "94c79ebb5eafdc1fde9740fbb16c4d004d68b16629ab115f77c336ecba47da9a",
+      "browser_ms": 3223
+    },
+    "PL_HERO/critical2": {
+      "sha256": "e2f3a975125fa9391a8143bfe8d170226a7c0fa0dbf70700009dd0577644a14b",
+      "browser_ms": 2763
+    },
+    "PL_HERO/win2": {
+      "sha256": "adbb453f7ebbf204b53f827fd7f184326969206bfa96f660ca34ee05ab589388",
+      "browser_ms": 3123
+    },
+    "PL_HERO/launch2": {
+      "sha256": "45eadfbab5c4e99f923a6d79b563dd78f38f2c7300fabadd48ca363343bc382b",
+      "browser_ms": 2643
+    },
+    "PL_NERD/ready3": {
+      "sha256": "917b95af2c2a3dda514cada6e39d9efe7cfcec5e55b03edfe5008317973e5be7",
+      "browser_ms": 2323
+    },
+    "PL_NERD/ready4": {
+      "sha256": "7bb52e6088236a1db68ca7b8f581ca15888a7fa26ed4fcb425620c5ebcf9af02",
+      "browser_ms": 2523
+    },
+    "PL_NERD/move2": {
+      "sha256": "157eac24613bfb2dac4bcc680efa5dd44c582a188fa29de65d915fe2b914615f",
+      "browser_ms": 2443
+    },
+    "PL_NERD/load2": {
+      "sha256": "60921562fb75472693ca82a2976406406e7dc2ec2c09c8c78d6b57651a2ff1d3",
+      "browser_ms": 2323
+    },
+    "PL_NERD/damage2": {
+      "sha256": "73c8894f7b230c3b697f0fcb706fc075f3631f8ea13701c5477895496711f905",
+      "browser_ms": 2803
+    },
+    "PL_NERD/critical2": {
+      "sha256": "ba1e2d43612e98e7e1c485fb9de7b95c7d11e71552ab898160a3a1114a405b9d",
+      "browser_ms": 2563
+    },
+    "PL_NERD/win2": {
+      "sha256": "018a80ea6dc002a4f91571278dd3cf4f1beecfeb977d460f47ea79a9eb13cae5",
+      "browser_ms": 3323
+    },
+    "PL_NERD/launch2": {
+      "sha256": "c9c665151394c1df4358014e187c2543fafd359aed16429b1d1deb7f30eeae47",
+      "browser_ms": 2723
+    },
+    "PL_GIRL/ready3": {
+      "sha256": "1207656c7ffd2398d9c78cfd406fbe65493ac7ee382c6a328cd2612e1acad56e",
+      "browser_ms": 3123
+    },
+    "PL_GIRL/ready4": {
+      "sha256": "2bfd3b77bbdc70afa57b2862ae6ae8483c8427ecbdbe6a23e3d69d2ada46e79b",
+      "browser_ms": 3223
+    },
+    "PL_GIRL/move2": {
+      "sha256": "2ee19b5ca8c43549901b8ff454f84148e179fc9ca430b0ccf95db12e6a5487ff",
+      "browser_ms": 2563
+    },
+    "PL_GIRL/load2": {
+      "sha256": "872dab371a8e7daeb4d41f7165ec0d073ee86fb71b18b25889c48faa63e022a9",
+      "browser_ms": 2843
+    },
+    "PL_GIRL/damage2": {
+      "sha256": "15d62e3fa255f0cd5a4faa13d27bfcd1a9dc8ffbbfd29992804e27b2ef617cd3",
+      "browser_ms": 2683
+    },
+    "PL_GIRL/critical2": {
+      "sha256": "a92b388ad212a805333660ee43585ff5cd6a357917bb3ece62aa94a4af3384da",
+      "browser_ms": 2643
+    },
+    "PL_GIRL/win2": {
+      "sha256": "9bb72ccdcbe8ce317b7c76beabfd5dd9c2df870cf692977b29896270516fbf06",
+      "browser_ms": 3723
+    },
+    "PL_GIRL/launch2": {
+      "sha256": "faf76b92dc8bf4bab57dae32e75b36c12ff8f91a2d94ff861c403a76b75993d3",
+      "browser_ms": 2683
+    },
+    "PL_SPORT/ready3": {
+      "sha256": "43813bfed46aad886f8c43fd0bb9dafa2ae5100ada61fee694056ac3961e5378",
+      "browser_ms": 4123
+    },
+    "PL_SPORT/ready4": {
+      "sha256": "98c83987adc587cb2fb4da9140777d1353f087e6f7e3b4a94479cec7739acbc6",
+      "browser_ms": 3923
+    },
+    "PL_SPORT/move2": {
+      "sha256": "6129a66ea297c1a17e414f678659d95a9235637a9c08f79573f0f09ba65af520",
+      "browser_ms": 4523
+    },
+    "PL_SPORT/load2": {
+      "sha256": "2a4df7f48d3271ccee643eaaaec1c3d7c2df77af43dd84ad1df5f8a94fd90e5a",
+      "browser_ms": 3323
+    },
+    "PL_SPORT/damage2": {
+      "sha256": "9f07b0504b14fc8e1b9b20b5e5dffecb148e2f679dc6c328224c0b71b59c87a1",
+      "browser_ms": 3723
+    },
+    "PL_SPORT/critical2": {
+      "sha256": "d6698566fa172c06d80acb2ca0d58a48bc789682e30a3bc411ecab4269eac66a",
+      "browser_ms": 2843
+    },
+    "PL_SPORT/win2": {
+      "sha256": "528e3338c8e0aae91ca1a1e525893a8a41b293d16c6db3cb0b5aea7606fbf05c",
+      "browser_ms": 3223
+    },
+    "PL_SPORT/launch2": {
+      "sha256": "4c2f9a3fe3a97a7ba867ec512cc909b014a36cd6b78214d5e58d73e318bacd0f",
+      "browser_ms": 2923
+    },
+    "PL_SENIOR/ready3": {
+      "sha256": "5b940a8c0b7fd280e62671e070a7df174c652c044da755bc00a0106bd7a3b5e3",
+      "browser_ms": 2203
+    },
+    "PL_SENIOR/ready4": {
+      "sha256": "4dff4ae8068b51bed4d03a6cf9f069e68a876cdd838fb370d8495a944802dd66",
+      "browser_ms": 2523
+    },
+    "PL_SENIOR/move2": {
+      "sha256": "55218e0b5342a913bd8c3a70d37671107f1a12c368e9a1ae12c3e1ac59655611",
+      "browser_ms": 2683
+    },
+    "PL_SENIOR/load2": {
+      "sha256": "c1a38e72659763259ae21e99af8a3d140bdd2b3c4f3f2cad86e896f287b4fcb9",
+      "browser_ms": 2123
+    },
+    "PL_SENIOR/damage2": {
+      "sha256": "5628b64f3d64038e740ad93967f2b74c2616094a30b52241644877c576db5c44",
+      "browser_ms": 3003
+    },
+    "PL_SENIOR/critical2": {
+      "sha256": "fa2d337ccd948472ac6584e02f7b509ea61659b77a63fc742fdc4ba96ca16f1b",
+      "browser_ms": 2403
+    },
+    "PL_SENIOR/win2": {
+      "sha256": "7b9a5f78b791fc836f25ea70e10c1286235f348562fad3dcc5ce85ae1d3e8026",
+      "browser_ms": 2283
+    },
+    "PL_SENIOR/launch2": {
+      "sha256": "e56c4da2759e3fbb9e767531d2a42b9aa46a7e5f7d2d266f8f742770479d249c",
+      "browser_ms": 2363
+    },
+    "PL_LIBRARY/ready3": {
+      "sha256": "ced07bf2eb7c7273cbad3c4d1aac1e1699a5d430959c274595d9cc578c71a675",
+      "browser_ms": 3223
+    },
+    "PL_LIBRARY/ready4": {
+      "sha256": "2eeae8cbfde3c6359cbe2c33e54bd2f2eaa601109eed69043c47afc44c6aeade",
+      "browser_ms": 4323
+    },
+    "PL_LIBRARY/move2": {
+      "sha256": "213b438d7b0cb4ac232207c7f087583d9b4d4eb16871daa7db455c7e8d7553bb",
+      "browser_ms": 3923
+    },
+    "PL_LIBRARY/load2": {
+      "sha256": "d27f2aac0ce11888a8196c0f8a7ee186263bf5dc44b096fe65bf67c0aa2f5cea",
+      "browser_ms": 3923
+    },
+    "PL_LIBRARY/damage2": {
+      "sha256": "92ef6b574dfdab1d133f52a75c2aabf577e7396afa6296db527717f072d9d306",
+      "browser_ms": 3223
+    },
+    "PL_LIBRARY/critical2": {
+      "sha256": "b4d64b973748456f9efed41b766d6a28c47748dce8f0456b11b57960e8485cf6",
+      "browser_ms": 3003
+    },
+    "PL_LIBRARY/win2": {
+      "sha256": "03a83bd73255fd5167410ab4571ee2755d70485a7e14512d34cfaa7d30e961d2",
+      "browser_ms": 4223
+    },
+    "PL_LIBRARY/launch2": {
+      "sha256": "b1166a697f112ca764480637acfc6ef3eb9f3ffc994bee1c6ddfd360ef81ca01",
+      "browser_ms": 3723
+    },
+    "PL_BROADCAST/ready3": {
+      "sha256": "1efb9204d76a545744671057155a7fda08b0dfabf1a60f8355123932178ff4c4",
+      "browser_ms": 3003
+    },
+    "PL_BROADCAST/ready4": {
+      "sha256": "20f8532b8af64758730040aa3849236dbe58a3c1bc7171f1215b38ec23720151",
+      "browser_ms": 3003
+    },
+    "PL_BROADCAST/move2": {
+      "sha256": "aad2caabb301be1f78861dd2f779346ce0914ec7177cb8212f466548d70fcbcf",
+      "browser_ms": 2603
+    },
+    "PL_BROADCAST/load2": {
+      "sha256": "38121501499d5aaa78406ef01cfb038faa44b19472788fd414c808a810b8c891",
+      "browser_ms": 2563
+    },
+    "PL_BROADCAST/damage2": {
+      "sha256": "47cb067fd56572bcae2c3f8cce4b631153161473cb42bae595163cb723fd792b",
+      "browser_ms": 2643
+    },
+    "PL_BROADCAST/critical2": {
+      "sha256": "671fe222a5f68c17ffaf7856d988420d8f60d58e82da7e5168feaf671191cdb1",
+      "browser_ms": 2643
+    },
+    "PL_BROADCAST/win2": {
+      "sha256": "4ccfabfcb03da7e52099fba647c48f4d92ddf7ec2edc86bf7ebdf2adb7003f95",
+      "browser_ms": 3623
+    },
+    "PL_BROADCAST/launch2": {
+      "sha256": "80541f95181b3873ed4e0e5b3bbd7e3b61c47103450403b7e9375c1af53b0907",
+      "browser_ms": 2923
+    },
+    "PL_HEALTH/ready3": {
+      "sha256": "5446a6cc83f9eb75d378a568d119704a9cc3a9cbabbe7b39f004312f669bb99b",
+      "browser_ms": 2923
+    },
+    "PL_HEALTH/ready4": {
+      "sha256": "17d2228778fc708b35e08b8ec56fde3aa8e019851aeca14044bec33f6d262f54",
+      "browser_ms": 3423
+    },
+    "PL_HEALTH/move2": {
+      "sha256": "2c0cc25f00e0e41ec43e347ec6d08443a26573d275515c5b9c65c50d74111c58",
+      "browser_ms": 3423
+    },
+    "PL_HEALTH/load2": {
+      "sha256": "0fab5354f754198b36172fbfe37d1fc852628cde8e9a286bebbc5a95b3f6495d",
+      "browser_ms": 2963
+    },
+    "PL_HEALTH/damage2": {
+      "sha256": "92dba93414756e53bc6424b3fd61b95eb726a0768fad3073b7e2e571b7213a6c",
+      "browser_ms": 3223
+    },
+    "PL_HEALTH/critical2": {
+      "sha256": "7171268f6bbf41738655a06d2efe1d47cdd7022f90468e5f89858489aea2c325",
+      "browser_ms": 2523
+    },
+    "PL_HEALTH/win2": {
+      "sha256": "9ad851f0ac5bf24a00534209f95d3de670b798451797fadfb1cf5ef089b1cb36",
+      "browser_ms": 2683
+    },
+    "PL_HEALTH/launch2": {
+      "sha256": "a64e829d8a0451b1d9ce15f455f6d5057f027177700c4f577596c38f57528e7c",
+      "browser_ms": 2523
+    },
+    "PL_TREASURER/ready3": {
+      "sha256": "22a665257647188ccf97c5fb77181a046a68df4a40bf19e67c00584d666348d4",
+      "browser_ms": 5023
+    },
+    "PL_TREASURER/ready4": {
+      "sha256": "48ab91067cf871224f07eeed794243af8fb5ca3577cac7ba616dc4f6b965d5d7",
+      "browser_ms": 4823
+    },
+    "PL_TREASURER/move2": {
+      "sha256": "31213c12a6344215ee4b89b8cb6603d209f6668c889ca4efe383a0d383be1216",
+      "browser_ms": 4923
+    },
+    "PL_TREASURER/load2": {
+      "sha256": "acf5f505375bdebca841b6ff5243331338a0af26c9ee6a60405bf55a8089bc3e",
+      "browser_ms": 4523
+    },
+    "PL_TREASURER/damage2": {
+      "sha256": "fd5a36a0cfca05609f5a59abc74db66fe7cb371f3bb4c994325f33d5d3679d31",
+      "browser_ms": 5223
+    },
+    "PL_TREASURER/critical2": {
+      "sha256": "1f0f340020d0780e2bd12ff785c0d843d8a2f4cef83d5e374127c85e03c02be0",
+      "browser_ms": 4723
+    },
+    "PL_TREASURER/win2": {
+      "sha256": "5890f2f2b98e1a0d51406b248cef615dc417d6866f69c42d0229a82226e2b2be",
+      "browser_ms": 4723
+    },
+    "PL_TREASURER/launch2": {
+      "sha256": "7bd29d5f4c1d492940374794d426a31ffcb067bf6f4750e15f31f45cbc3783aa",
+      "browser_ms": 5223
+    },
+    "PL_TRACK/ready3": {
+      "sha256": "9dfb638133dee54817e481675f9e2613083259d5d5bf3a673a0d8a385d260d35",
+      "browser_ms": 2803
+    },
+    "PL_TRACK/ready4": {
+      "sha256": "a69fdbd2b0dc6b695762132b589a6f35281d97beefe6af5d45831434cd53fa3e",
+      "browser_ms": 3123
+    },
+    "PL_TRACK/move2": {
+      "sha256": "30d2e0bd867df4723df1a0e414382e23ada40a17c7d68b9c5bab0be50137ded0",
+      "browser_ms": 2923
+    },
+    "PL_TRACK/load2": {
+      "sha256": "57d6c4d5cd0549dd4edeebc8932c6b95af6ac52edd583b9d72f34d2e119b6394",
+      "browser_ms": 2763
+    },
+    "PL_TRACK/damage2": {
+      "sha256": "840ffbf8a735ba3990a2494c0c61dced4c8700d41ab1d0ecbe254be7268a1672",
+      "browser_ms": 3223
+    },
+    "PL_TRACK/critical2": {
+      "sha256": "4fa8db443ae4deb14bf1a994c4542fb2b34024bfca1137557ab8206c423048c1",
+      "browser_ms": 2643
+    },
+    "PL_TRACK/win2": {
+      "sha256": "65833725756a43bb12937f502e601784a8ace6ab480a46337020d57c22b12a22",
+      "browser_ms": 3923
+    },
+    "PL_TRACK/launch2": {
+      "sha256": "25cf4526812a4b52eea66a371cb5717cecda050ea84f97cceb4ccf60ede957e9",
+      "browser_ms": 2723
+    },
+    "PL_ART/ready3": {
+      "sha256": "680e57cc736b520305e8dd6dc55274963a7c53f8dd5391c7cc5fdaa90ba19672",
+      "browser_ms": 2963
+    },
+    "PL_ART/ready4": {
+      "sha256": "5176bbf2d235d190b7b32670c8dc4491483a6dff958a746da725f875b15e3eb6",
+      "browser_ms": 3123
+    },
+    "PL_ART/move2": {
+      "sha256": "cf59118f6c795c716ec6ddb8619bbf86e5269f95c2d27b4f92c9ec46380ed867",
+      "browser_ms": 2603
+    },
+    "PL_ART/load2": {
+      "sha256": "e4b8b90bf8f2fc654b464c8814c8db539957b863e44dd24663efc3f289a1f19b",
+      "browser_ms": 2763
+    },
+    "PL_ART/damage2": {
+      "sha256": "c77cae4dfeb287d235f01f04b2555a68034be81898a86acd0a88f0a0a8313a4b",
+      "browser_ms": 2403
+    },
+    "PL_ART/critical2": {
+      "sha256": "93a851f060a749c698d12a070981ba2a5e65d6eca7e0227e9ad0d5b3a547d416",
+      "browser_ms": 2523
+    },
+    "PL_ART/win2": {
+      "sha256": "a53a2b4a21cdae9f6991474c537cc13f0d9d7b1fbe4b24777fcd3204b65fc3f3",
+      "browser_ms": 4023
+    },
+    "PL_ART/launch2": {
+      "sha256": "0d5a26a9c92d8f5ddcde5029ee58a8754708b21b45b589202f0844a82218252e",
+      "browser_ms": 4323
+    },
+    "PL_SCIENCE/ready3": {
+      "sha256": "79b7f475284f7af3915d6a00cdf1b0552459dd7cfe392d1ac6701ccc5b62b731",
+      "browser_ms": 2563
+    },
+    "PL_SCIENCE/ready4": {
+      "sha256": "0220c6021be4dd5a395b5df71f27af446ecf81c79cde0cb11ff5738ee4e3e807",
+      "browser_ms": 2923
+    },
+    "PL_SCIENCE/move2": {
+      "sha256": "265b1eda6d8d813ffaa991998880fd7b365ed233a4c0cf56b39bc2ec8a6987c9",
+      "browser_ms": 2883
+    },
+    "PL_SCIENCE/load2": {
+      "sha256": "7815c9486fe920026c173f08f8df1bc82c4e8668eb4199e1b87fc9c2cbb3f88b",
+      "browser_ms": 2563
+    },
+    "PL_SCIENCE/damage2": {
+      "sha256": "4213811ec7938f8d87de5c3ad3ddaa9bce3c82d65d0db2065126e47f251a91c4",
+      "browser_ms": 2843
+    },
+    "PL_SCIENCE/critical2": {
+      "sha256": "306e4d694c781cdc835dfd4eb5cb3d388a1e2c75d6c246862ab899fab6845d4b",
+      "browser_ms": 2163
+    },
+    "PL_SCIENCE/win2": {
+      "sha256": "b5e1f32df0de7b1ab51a2f2cfe1a3189b2159ae00081d4b1f83e7bba9288c0ea",
+      "browser_ms": 2443
+    },
+    "PL_SCIENCE/launch2": {
+      "sha256": "1f5e82c411fde706e0b8e2e861010bc45a280271ba0b72114b026a9169fbe810",
+      "browser_ms": 2763
+    },
+    "PL_GARDEN/ready3": {
+      "sha256": "9c62e8e8191256188753be8d2b313bdffe904e5895ea32d61b419e60fec0fe10",
+      "browser_ms": 2763
+    },
+    "PL_GARDEN/ready4": {
+      "sha256": "8f49bdc0b4cd9096550f06b18abd0bfe27257376085dbafc87885f47527997d3",
+      "browser_ms": 3723
+    },
+    "PL_GARDEN/move2": {
+      "sha256": "c6bd0792f8d8229044f7c5277f22338578ae5df6e2a6edcf9a59e52df38ef259",
+      "browser_ms": 3223
+    },
+    "PL_GARDEN/load2": {
+      "sha256": "7da3fc18a8715b2e869ada99c0b36ddaf02c70dbb705a1db68f15316135bc9d1",
+      "browser_ms": 2643
+    },
+    "PL_GARDEN/damage2": {
+      "sha256": "af7ab5729c54ca3c99a333ee82823435b8c30c0cd5fc7d462df6aba2cc03dbd3",
+      "browser_ms": 3523
+    },
+    "PL_GARDEN/critical2": {
+      "sha256": "dc349a56dbfc0d9de3a8c89bb150e967f8fda6ba86905e8535ec3b3cf4aa3d26",
+      "browser_ms": 2603
+    },
+    "PL_GARDEN/win2": {
+      "sha256": "dc6dd0021bcc2281c939714ee6b7fa8f808f43e5052288c01746fcb8c3678a69",
+      "browser_ms": 2723
+    },
+    "PL_GARDEN/launch2": {
+      "sha256": "c11763ffa435b57f0966275c53901530ab475f17d5b816f39f348c9dbbab2663",
+      "browser_ms": 2643
+    },
+    "PL_FESTIVAL/ready3": {
+      "sha256": "81734a4f87f47e1818949f7dad2eef13d767f8424a20362c26cad538b3aea73d",
+      "browser_ms": 2683
+    },
+    "PL_FESTIVAL/ready4": {
+      "sha256": "56e42b60601475cbb5f3ec7b1ae08351d1dc0f192a7d3cdcc539b0421adb44a0",
+      "browser_ms": 2883
+    },
+    "PL_FESTIVAL/move2": {
+      "sha256": "d96232aace35e550499b3d6636e25a5559910891da0814e5ef749cd2de827186",
+      "browser_ms": 2763
+    },
+    "PL_FESTIVAL/load2": {
+      "sha256": "14894857c0e2812f1eb45470debf5664ddc7530c467aa581564acd20097296f2",
+      "browser_ms": 2643
+    },
+    "PL_FESTIVAL/damage2": {
+      "sha256": "09fdbdf58bce0d3919cdedbb6facd49d70e7d1b835ec4876fdd26732188699da",
+      "browser_ms": 3223
+    },
+    "PL_FESTIVAL/critical2": {
+      "sha256": "9213494d6bab82f514d01a1c73fcd4a91ceb10000933caf82cfb77012e6d8d0e",
+      "browser_ms": 2723
+    },
+    "PL_FESTIVAL/win2": {
+      "sha256": "bfea15792ecad6bb4b945bcf77b793efd8de26e9cb6fd7df81a4dbb4f4b208c6",
+      "browser_ms": 3923
+    },
+    "PL_FESTIVAL/launch2": {
+      "sha256": "5f7545cd6ff72b49ea6be7dce6dbb88d4921b93d3de0138b00439506320d7276",
+      "browser_ms": 2843
+    },
+    "PL_SOCCER/ready3": {
+      "sha256": "ead36afdb8e12da846343554f7bc38f745588201271bf8f73ce35c16d33a525e",
+      "browser_ms": 3523
+    },
+    "PL_SOCCER/ready4": {
+      "sha256": "8702844a7c7041151a865080e11cd8f40e09c88476d29382604106edaf4ea7db",
+      "browser_ms": 3723
+    },
+    "PL_SOCCER/move2": {
+      "sha256": "35c2c0c12609a14feaa48bf6c88f188faf75eaa962b550a092a05d3e8cc36a09",
+      "browser_ms": 2843
+    },
+    "PL_SOCCER/load2": {
+      "sha256": "429ee8c7f254e109b5bcaac31471f42bd87063612b6a012a4546ed7b60470dc9",
+      "browser_ms": 3043
+    },
+    "PL_SOCCER/damage2": {
+      "sha256": "5a3ee4ed8fb2294e988fb2ee69d9d961c4488e4d828b30fce04b6c484f5cb3b3",
+      "browser_ms": 2723
+    },
+    "PL_SOCCER/critical2": {
+      "sha256": "855dc5201f1075d1d35bad0616627979107ce5770d463e7ebec5be3566f6ad0f",
+      "browser_ms": 2803
+    },
+    "PL_SOCCER/win2": {
+      "sha256": "6dcba84976c6665b3dba29cfbfd0ba0eecc0c1f2edfc289ed318ae4409832f65",
+      "browser_ms": 4223
+    },
+    "PL_SOCCER/launch2": {
+      "sha256": "b315b936fc252c8502249a378cda51d97f9d7aa6d424441526b08c28a9a50819",
+      "browser_ms": 2763
+    },
+    "PL_MUSIC/ready3": {
+      "sha256": "23713739aa412533d3de22585bff570684251352dd199c5bc2374231b01714ff",
+      "browser_ms": 3083
+    },
+    "PL_MUSIC/ready4": {
+      "sha256": "10be49f4b1541caebf2af08c08f04acc2eed00fdf4216cb4c500b0895ccb90a3",
+      "browser_ms": 3523
+    },
+    "PL_MUSIC/move2": {
+      "sha256": "3e83d03e1b22bbda1270bd4b8b556d8b7cabe4145bf487920d3a3661211491da",
+      "browser_ms": 3723
+    },
+    "PL_MUSIC/load2": {
+      "sha256": "be144579a33edc956b2a25e89b64b116993c2187fe469cfdc3b840872488ccd6",
+      "browser_ms": 3123
+    },
+    "PL_MUSIC/damage2": {
+      "sha256": "a9a120bb30732cf9290b4385b78f56dc5a17a87ad7e4ff5bd560ef997b9b089e",
+      "browser_ms": 3623
+    },
+    "PL_MUSIC/critical2": {
+      "sha256": "89dfbc020cab82a39b7059ff4ac6fdba1a2a2b86c07ce063fa9e3d2450b218d9",
+      "browser_ms": 2883
+    },
+    "PL_MUSIC/win2": {
+      "sha256": "2bff1f8578195126a6dcc1ce714b1f932ed15b297e31c1e4888afcae3dc361b5",
+      "browser_ms": 3083
+    },
+    "PL_MUSIC/launch2": {
+      "sha256": "26d8c543bd753cb61430887a30d525d13b715ca711ec65ecb2b0aea390b8ca88",
+      "browser_ms": 2923
+    },
+    "PL_CHEM/ready3": {
+      "sha256": "e1b22e730396726557c8b413ab63b15c30d7b90629baf3a9fbf42d97796fe342",
+      "browser_ms": 3223
+    },
+    "PL_CHEM/ready4": {
+      "sha256": "8ac9e49b7edb9f2cfe7f9f388f9fb604323d89a81a33c383e1d5c00f199c6861",
+      "browser_ms": 3323
+    },
+    "PL_CHEM/move2": {
+      "sha256": "86f59fd1cef26fb7a839203d38f5d5ab24bb6e9aa99ac0ca6cf03ac58d1f6a00",
+      "browser_ms": 3523
+    },
+    "PL_CHEM/load2": {
+      "sha256": "ff6dc6f2161314310340c6fa9dd308667ed9739a8fd841affe7d6100164e8372",
+      "browser_ms": 2883
+    },
+    "PL_CHEM/damage2": {
+      "sha256": "42d4ec7f7fd236bb597431c5f991a879697b7a8a857925267c590605e845db65",
+      "browser_ms": 3823
+    },
+    "PL_CHEM/critical2": {
+      "sha256": "fda8efed058189a0f6385f4428eb7140e05e5f422d7afc3158c8dcd09360b071",
+      "browser_ms": 3043
+    },
+    "PL_CHEM/win2": {
+      "sha256": "de19a1fbd36af8e746e287d2b5090cd4ecbad82151ca965bcea32b32014f8877",
+      "browser_ms": 3083
+    },
+    "PL_CHEM/launch2": {
+      "sha256": "2561ba46f08cc416aa9493babaaeed81d1e900cfe68991d646d847afc38c489f",
+      "browser_ms": 3123
+    },
+    "PL_DISCIPLINE/ready3": {
+      "sha256": "101bc3d40271015a6a8504366f25c4da9bb0e93b64d3dee272e3b2de6ac501df",
+      "browser_ms": 2643
+    },
+    "PL_DISCIPLINE/ready4": {
+      "sha256": "973bdf383078634ec7026f9fe884e8bd5483029c9172a17e9feb2e04c08180f2",
+      "browser_ms": 2803
+    },
+    "PL_DISCIPLINE/move2": {
+      "sha256": "64c5af056719ff2911e07519d7b6a2e20dc5b076e0c5013d81c0843401dbe30d",
+      "browser_ms": 2923
+    },
+    "PL_DISCIPLINE/load2": {
+      "sha256": "40ecf1cbd3e2e0826488c4557454d38be95f2e0b94d1d3df39eabccb5ede2c83",
+      "browser_ms": 2803
+    },
+    "PL_DISCIPLINE/damage2": {
+      "sha256": "fae81e5b2620640e2d15f219eb98a9d476538cc9befd04382c9025e3ae666bb8",
+      "browser_ms": 3083
+    },
+    "PL_DISCIPLINE/critical2": {
+      "sha256": "2f422b9d5bcad3ac8a63d4eea0dc6b96785e7cc041f5b9be09aea573aa48999c",
+      "browser_ms": 2763
+    },
+    "PL_DISCIPLINE/win2": {
+      "sha256": "2408f3f8355574fab923d137ef5b9b94b9b0e46fb52026c21dd2cfc7dfdcb7a9",
+      "browser_ms": 3923
+    },
+    "PL_DISCIPLINE/launch2": {
+      "sha256": "5877ee3361ec660ff98a48d1c464e590f60dc147cfc60054cdca9cacfa449ed3",
+      "browser_ms": 3003
+    },
+    "PL_SWEETS/ready3": {
+      "sha256": "2c8b751e6742b9b8ec7bb0768411a7b843f168aac592d5adaf169f2907924edf",
+      "browser_ms": 3423
+    },
+    "PL_SWEETS/ready4": {
+      "sha256": "606482be3c50afa785dec4cfa1573d6ac38937cff86d66b3cfbeebde503d688a",
+      "browser_ms": 3523
+    },
+    "PL_SWEETS/move2": {
+      "sha256": "e03e568e2da48266f2939287eee19a83c46bfcc99e3e2e12177c6863374595e7",
+      "browser_ms": 2803
+    },
+    "PL_SWEETS/load2": {
+      "sha256": "3a34578fad30d9116563b6c5d01a723b60226f22b91c2fa6ca64a62828a8594b",
+      "browser_ms": 3323
+    },
+    "PL_SWEETS/damage2": {
+      "sha256": "fd032f349466641c00d4d13cd97cb035744148cb424b4e5e5acaef1213f47b8b",
+      "browser_ms": 2923
+    },
+    "PL_SWEETS/critical2": {
+      "sha256": "e00493f16fc6df6f17cd72adf343eb9487bc2838dc470925cecf82f63abf3da2",
+      "browser_ms": 2723
+    },
+    "PL_SWEETS/win2": {
+      "sha256": "51772803a0891da3c7d373ef81c616e631997a2429af85f98c4b34f0e77331ce",
+      "browser_ms": 4323
+    },
+    "PL_SWEETS/launch2": {
+      "sha256": "987748f5367812cb26582a8c5aa3089b10f6f13480b98f22007fb19d3d6a9546",
+      "browser_ms": 2763
+    },
+    "PL_MAP/ready3": {
+      "sha256": "70c85bb1db34d84a8c7068ecc57a8fad8fafff53263235efdba58d709d08d363",
+      "browser_ms": 2923
+    },
+    "PL_MAP/ready4": {
+      "sha256": "8399d190ed1d0d6423fb2e5b5389a64b08cc6fb234df731689379d6b465f8425",
+      "browser_ms": 3423
+    },
+    "PL_MAP/move2": {
+      "sha256": "7595832c85698d782ba836360f53b9c36a8986b1a243bd9f9f6d2269c83e4367",
+      "browser_ms": 3423
+    },
+    "PL_MAP/load2": {
+      "sha256": "8a098b54e7788fd55bdaa0a9f0ac34b5abef335145bf9e04988e6b5aa49f415a",
+      "browser_ms": 2923
+    },
+    "PL_MAP/damage2": {
+      "sha256": "0feb272da82cff85266819851027b69c83b9623d6b9d48015e1a45ffc2fdb6f7",
+      "browser_ms": 3323
+    },
+    "PL_MAP/critical2": {
+      "sha256": "e1bb573e2b7687ae4915458c74421e078bc4f35f3efa5c23ee5b92b173a50394",
+      "browser_ms": 2403
+    },
+    "PL_MAP/win2": {
+      "sha256": "c244fbe1bc6de260f4a2e0212aeeea6863e0d780c9e783e36d6b2c99698c8054",
+      "browser_ms": 2723
+    },
+    "PL_MAP/launch2": {
+      "sha256": "52d684bc96f56da48b40b3c67a89140546d1e82b0f7fd79b5f139496e83f7501",
+      "browser_ms": 2603
+    },
+    "PL_CRAFT/ready3": {
+      "sha256": "80c245b5b69439a502d4ba7e69f4becae9e59ea6f951bc85bc5aad26ae0ea346",
+      "browser_ms": 2803
+    },
+    "PL_CRAFT/ready4": {
+      "sha256": "01ecfa48af8c368c20c24fbc30295e36e65f5ab6e330035eb561830c2a5b2bc8",
+      "browser_ms": 2963
+    },
+    "PL_CRAFT/move2": {
+      "sha256": "bf06b6a7fea8720171e35e0fd2bf6e8d0bfad0a6485bf6b3ce0daa7913eefa0a",
+      "browser_ms": 3123
+    },
+    "PL_CRAFT/load2": {
+      "sha256": "ad4e963cca81bdaf797c9ef41a78e6669d33b8b64c79f81452e96277cacdd212",
+      "browser_ms": 2763
+    },
+    "PL_CRAFT/damage2": {
+      "sha256": "b904c18f8a4f175df3031883701261653765ff5292090dcc2cb2113ea9ff6784",
+      "browser_ms": 3523
+    },
+    "PL_CRAFT/critical2": {
+      "sha256": "3cbaa0c906697c92293df65305cb4937858091232967f20f9e8fe3806692f888",
+      "browser_ms": 2803
+    },
+    "PL_CRAFT/win2": {
+      "sha256": "62e30f30eb7b2426c292bcb957280595cde0db25d5574616e85c62bf5bb508dc",
+      "browser_ms": 2843
+    },
+    "PL_CRAFT/launch2": {
+      "sha256": "33e1f0950a67d427ea2a60a535dbe29d16d05634d057ad607365313801ce0c9d",
+      "browser_ms": 2803
+    },
+    "PL_STUDENT_PRES/ready3": {
+      "sha256": "8a24ff1c58cad1f15ee8d468a0eaaef80d8508ae56d6b6d8f6043ac78936caa5",
+      "browser_ms": 2643
+    },
+    "PL_STUDENT_PRES/ready4": {
+      "sha256": "cf6322e025a42df39130525f6bde856310aeeacc9142c1612766693675d07d50",
+      "browser_ms": 2723
+    },
+    "PL_STUDENT_PRES/move2": {
+      "sha256": "d7e772435a842f135430aa91d052af54b337ed2502ab526f65b5571a8173ba1a",
+      "browser_ms": 2683
+    },
+    "PL_STUDENT_PRES/load2": {
+      "sha256": "68563e3440468c36651e28816138c51390debdb68346af46428255cce70ee2ce",
+      "browser_ms": 2643
+    },
+    "PL_STUDENT_PRES/damage2": {
+      "sha256": "6b9fa27051173b387cd6a79d4186fc66ef3fea4482fa33f4a259a9d7d817ec8c",
+      "browser_ms": 2883
+    },
+    "PL_STUDENT_PRES/critical2": {
+      "sha256": "577a83747a5e06e5a3e94256f964d9dfb2492e49bf612c3e5628a4ce52ff43a9",
+      "browser_ms": 2603
+    },
+    "PL_STUDENT_PRES/win2": {
+      "sha256": "362ce5cc57d4e7595a7df26121d69ac0d749a6f195d21281fd7be311e8a777dd",
+      "browser_ms": 3523
+    },
+    "PL_STUDENT_PRES/launch2": {
+      "sha256": "986186bdc940930c521f5afb321584a727b68b77c357f8425eff54777f8e0216",
+      "browser_ms": 2683
+    },
+    "PL_TRANSFER2/ready3": {
+      "sha256": "8775d83e4d3b67abb6cc3ed728f263689df8e872b3a22af426f141b69e774fbb",
+      "browser_ms": 2963
+    },
+    "PL_TRANSFER2/ready4": {
+      "sha256": "96f694d06676e9677dfdc92a1390981efaf76ae010f2e44d9e2a0a836a821555",
+      "browser_ms": 3223
+    },
+    "PL_TRANSFER2/move2": {
+      "sha256": "8f42a804fa7348c187ea64c529076ae7a8e85f529d28a1d84fbf8769d3ab698c",
+      "browser_ms": 2443
+    },
+    "PL_TRANSFER2/load2": {
+      "sha256": "99324fae86b9fc021b8643b06f7a77330fdf28a9dc11887b8e3b98e2ef1b7179",
+      "browser_ms": 2603
+    },
+    "PL_TRANSFER2/damage2": {
+      "sha256": "b3c8ca8bcd4b71de4d110b7614049b382b88b96cbe3dfdc4c73a03e392a4d07c",
+      "browser_ms": 2243
+    },
+    "PL_TRANSFER2/critical2": {
+      "sha256": "8360106f46425471e90039e47a545a9810864ddd7ce1586e31797411bc952b3d",
+      "browser_ms": 2443
+    },
+    "PL_TRANSFER2/win2": {
+      "sha256": "520b6f5f9f9cf8308d5bec9a2d86aeb5755135c106ca9fef9e9263039a21f158",
+      "browser_ms": 3423
+    },
+    "PL_TRANSFER2/launch2": {
+      "sha256": "4b93241b34c5cd5f804e8eb28a5bc8c7ac0f935429c5d100bc8100ab214cf8b9",
+      "browser_ms": 2563
+    },
+    "PL_CAFE/ready3": {
+      "sha256": "298eed565ce48f26895f6581864a7f6f7580d56214d37e74854bf79da4527023",
+      "browser_ms": 3003
+    },
+    "PL_CAFE/ready4": {
+      "sha256": "bd502e8607131d3563e761913895383ca9a29256f0ae6d9d55d25d40d5fd2924",
+      "browser_ms": 3323
+    },
+    "PL_CAFE/move2": {
+      "sha256": "06560507c076e23cac175a1cdaf61085455ab44380ab2a0d7954949b6f7bdefa",
+      "browser_ms": 3323
+    },
+    "PL_CAFE/load2": {
+      "sha256": "a92c38c9e423c1742c57e5d5410039c4dd13f5fb017fd402fe78d5cdbc97d196",
+      "browser_ms": 2883
+    },
+    "PL_CAFE/damage2": {
+      "sha256": "a395eea6e6e6b06b53856c5f06d58788bb5817d62038088d23ffb8b9ba80bc10",
+      "browser_ms": 3223
+    },
+    "PL_CAFE/critical2": {
+      "sha256": "859740dedefd5f11de8ae635133cd1ed1643038d63b50fcf43d6c62e7a300835",
+      "browser_ms": 2603
+    },
+    "PL_CAFE/win2": {
+      "sha256": "1eb3ce89ff3c60c4bebcb3083fa8f6a91a105d9eb8ab2c2df399cb943a4593ea",
+      "browser_ms": 2723
+    },
+    "PL_CAFE/launch2": {
+      "sha256": "b26ea2103ef77623dcecadedc626976aa0a122666955612ded53c6a8d8dc24b1",
+      "browser_ms": 3083
+    },
+    "PL_BOXER/ready3": {
+      "sha256": "2dc5756a4013d1d7ed826b87643c132423c6e99226d5552b7639d6afe3da432c",
+      "browser_ms": 3623
+    },
+    "PL_BOXER/ready4": {
+      "sha256": "315aa4914548c53b29aabdc92c452d51922cecdd65fc4e575adf616ed715d828",
+      "browser_ms": 3723
+    },
+    "PL_BOXER/move2": {
+      "sha256": "466631a57e4fbb7170b561f563bda9eb3558e35e4d6fa8f329fe8dd6e3486f00",
+      "browser_ms": 3823
+    },
+    "PL_BOXER/load2": {
+      "sha256": "1d2fe5d2e14745ed9d6c81331d2b8394cc571cdb5842dd4e3b86de1c0418bb2f",
+      "browser_ms": 3043
+    },
+    "PL_BOXER/damage2": {
+      "sha256": "a7e20c6b0df10bed3e12505a3b7513f3fd49a0f33350fdb081c097e79a423dac",
+      "browser_ms": 4123
+    },
+    "PL_BOXER/critical2": {
+      "sha256": "4ec3f36724eef0d266acec9405c9d6097b549bfc8e2900489c2e7e05772b6deb",
+      "browser_ms": 3323
+    },
+    "PL_BOXER/win2": {
+      "sha256": "b7ba75bd545d6769ad4314ddff3894a0a2d492ac882eabdd4381a32745cab077",
+      "browser_ms": 3323
+    },
+    "PL_BOXER/launch2": {
+      "sha256": "08dd61dbb584eddc606ffca771326bb52ff8031580a3f6e5c5c6344308e8beaf",
+      "browser_ms": 3223
+    },
+    "PL_OLD_PRO/ready3": {
+      "sha256": "854db25a42d4b9e81f90e50353ea7f6289ac025391c4c2ede1f0f51313d3af69",
+      "browser_ms": 3043
+    },
+    "PL_OLD_PRO/ready4": {
+      "sha256": "b6275586ef13687bce339e60067683e64b8c8b96f00058fd0e58d764b930715b",
+      "browser_ms": 3083
+    },
+    "PL_OLD_PRO/move2": {
+      "sha256": "a8f00abbf5de66e052ac5deac565320b11cd8ab0745acc78a570e92de4359b1f",
+      "browser_ms": 2843
+    },
+    "PL_OLD_PRO/load2": {
+      "sha256": "bd90618784e1c6ef887b327a7f7f35b29f5f8a7661e012977d84cbca294bc5f7",
+      "browser_ms": 2843
+    },
+    "PL_OLD_PRO/damage2": {
+      "sha256": "182cc9660a9e47da01690e6b60e89790b7def641fbdb9ed7df558a4bcf1970d1",
+      "browser_ms": 2923
+    },
+    "PL_OLD_PRO/critical2": {
+      "sha256": "cf45044f325263a346bdde4bf666dff44ea02d18bd2aeee1ad24126e5a9672da",
+      "browser_ms": 2763
+    },
+    "PL_OLD_PRO/win2": {
+      "sha256": "9c5a129030ad7ec61f31b5e34c1568700e643c26a559dfbc8b366b75f8545e23",
+      "browser_ms": 3723
+    },
+    "PL_OLD_PRO/launch2": {
+      "sha256": "dfe876e06db790ff47792c8cc1f2c0ffb7d92620d345170631874b2bf6e10181",
+      "browser_ms": 3043
+    },
+    "rival-0/encounter2": {
+      "sha256": "1787a212ebb190e1ceb1509ad56021ceb2ab67e86048be4a506c0f78c7a4d623",
+      "browser_ms": 3003
+    },
+    "rival-0/fire3": {
+      "sha256": "f6b908dbdba4fa44091cfe874a1710fce7da78e467144544337a92fb429228df",
+      "browser_ms": 2763
+    },
+    "rival-0/fire4": {
+      "sha256": "945c1a48a9aae75a61ef54ca86f157685941bec28169a14551e77f5f04d5a025",
+      "browser_ms": 2763
+    },
+    "rival-0/damage2": {
+      "sha256": "9c029ee19d79dfe5db312afc8578ffbbecafbe09080062ffc7062ac3d75842e8",
+      "browser_ms": 2883
+    },
+    "rival-0/lose2": {
+      "sha256": "f31a2c727549874adb7150f9649700d385efb354aefd4d064e48abd324d83757",
+      "browser_ms": 3123
+    },
+    "rival-0/win2": {
+      "sha256": "7964771feda843ccb93582a307c20eda846c59c4790d10e10bc26fce77fdd23a",
+      "browser_ms": 2843
+    },
+    "rival-1/encounter2": {
+      "sha256": "b80fd54a73388b178eb5ebde912cd799fd470779802fd73f84084cddf8ee4fec",
+      "browser_ms": 2123
+    },
+    "rival-1/fire3": {
+      "sha256": "475d4809ddbfc2bfbdf74ecda54ed3aa0eecc8a9abafb230c7a197d5597b649d",
+      "browser_ms": 2483
+    },
+    "rival-1/fire4": {
+      "sha256": "ab25afeee8808875b242ecfa5484c7e754c92fce6234c825eb49e72ddc2626dd",
+      "browser_ms": 2203
+    },
+    "rival-1/damage2": {
+      "sha256": "f817b62ba9e22fb79b2ad3f1b74068b831c6cd76dd1c3fc22ce32ba776337c6b",
+      "browser_ms": 2123
+    },
+    "rival-1/lose2": {
+      "sha256": "5d7c04f7d4656b5e2696867b374ed37338ed25d0c8b89e303a6ff2cd0f695062",
+      "browser_ms": 3033
+    },
+    "rival-1/win2": {
+      "sha256": "c5333ee61dec864d7268b5c68fb99b485b71e8da2773a609d48413eb61c0d955",
+      "browser_ms": 2563
+    },
+    "rival-2/encounter2": {
+      "sha256": "c79b73e54e316e14e73a756d8c60d6cf039ffc8c4525012e71e8cc37b6ed3344",
+      "browser_ms": 3083
+    },
+    "rival-2/fire3": {
+      "sha256": "c8f4003d5426fd393c1b4ae3c960992ec2bc9ddbaa3ddf55d40f905134375d38",
+      "browser_ms": 2843
+    },
+    "rival-2/fire4": {
+      "sha256": "a63639608409c20f1e9943a370e5d5e44aeff2a678f82726cb99679cba688807",
+      "browser_ms": 2763
+    },
+    "rival-2/damage2": {
+      "sha256": "546f8868ec53a47ec078901f102fb0b83ecf08bea718787f0797726443749710",
+      "browser_ms": 3523
+    },
+    "rival-2/lose2": {
+      "sha256": "3bd6da5267740db5c5a24269ea42240d9767da97a313684341c46410ebb404c7",
+      "browser_ms": 2923
+    },
+    "rival-2/win2": {
+      "sha256": "f9b47562c3190c6f92ff91e8f62c1f891eab600747f21130fe832add6f3a0267",
+      "browser_ms": 2923
+    },
+    "rival-3/encounter2": {
+      "sha256": "ce34713157bf6994ef825a735b040273a9d0f241f566c45f3721b1b21f6f021e",
+      "browser_ms": 5123
+    },
+    "rival-3/fire3": {
+      "sha256": "705f567c65ef83cc51555f5159b01de4aecf65c435ee9ad0c435d2e55e9ed3c5",
+      "browser_ms": 4523
+    },
+    "rival-3/fire4": {
+      "sha256": "9a9bc1612fa49265f1850dc19d5a2296b59c0d091da1bdccfa31362391221c10",
+      "browser_ms": 3923
+    },
+    "rival-3/damage2": {
+      "sha256": "c65b4ad1694fe1ed2d394f22b2992b1b01af8a13b15de350569392dfc90d0a3b",
+      "browser_ms": 4523
+    },
+    "rival-3/lose2": {
+      "sha256": "f1ad98f79146113209cf89cee849a1e4d533fb9df92c7d9b836dd2aae0162673",
+      "browser_ms": 5023
+    },
+    "rival-3/win2": {
+      "sha256": "a5dbfab94a8da156320cd699cd4946ac114a08f60a1fd09179088dc320b9f3a2",
+      "browser_ms": 5123
+    }
+  }
+}

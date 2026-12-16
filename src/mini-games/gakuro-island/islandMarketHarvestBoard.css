@@ -1,0 +1,11 @@
+.island-market-harvest {display:grid;gap:.64rem;color:#294338;min-width:0;}
+.island-market-harvest p,.island-market-harvest h4{margin:0}
+.island-market-harvest-title{display:flex;align-items:center;justify-content:flex-start;gap:.5rem;padding:.48rem .60rem;border-radius:.65rem;background:#e8ebcf}
+.island-market-harvest-crates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.5rem}
+.island-market-harvest-crates button{display:flex;align-items:center;text-align:start;gap:.5rem;min-height:48px;background:#fff4d7;color:#294338;border:1px solid #b8a481;border-radius:.58rem;padding:.38rem .48rem;min-width:0}
+.island-market-harvest-crates button[aria-pressed=true]{background:#e4f0d7;border-color:#477a58;box-shadow:inset 0 0 0 1px #477a58}
+.island-market-harvest-crates button small,.island-market-harvest-crates button strong{display:block;overflow-wrap:anywhere}
+.island-market-harvest-emblem{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;color:#fff9e4;box-shadow:inset 0 0 0 1px #263b3850}
+.island-market-harvest-details{background:#f1edda;border:1px solid #ccc29c;border-radius:.56rem;padding:.48rem .64rem}
+.island-market-harvest-details h4{display:flex;align-items:center;gap:.42rem}
+.island-market-harvest [data-island-produce-shipping]{margin:0}

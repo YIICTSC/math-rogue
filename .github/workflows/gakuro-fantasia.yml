@@ -1,0 +1,92 @@
+name: Gakuro Fantasia checks
+on:
+  push:
+    branches: [main, 'codex/gakuro-fantasia*']
+    paths:
+      - 'src/mini-games/gakuro-fantasia/**'
+      - 'src/components/MiniGameSelectScreen.tsx'
+      - 'src/components/MiniGameRouter.tsx'
+      - 'scripts/test-gakuro-fantasia*'
+      - 'scripts/fixtures/fantasia-core-browser.ts'
+      - 'scripts/fixtures/gakuro-fantasia-ui.tsx'
+      - 'scripts/fixtures/gakuro-fantasia-request-entry.tsx'
+      - '.github/workflows/gakuro-fantasia.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gakuro-fantasia-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-gakuro-fantasia-core.mjs
+      - run: node scripts/test-gakuro-fantasia-sluice.mjs
+      - run: node scripts/test-gakuro-fantasia-training-combat.mjs
+      - run: node scripts/test-gakuro-fantasia-training-hands.mjs
+      - name: Verify exploration progression and save gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          for suite in request inscription ridge north-overlook journal inn field-training ruin-encounter ruin-court water-divider; do
+            node "scripts/test-gakuro-fantasia-${suite}.mjs"
+          done
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-gakuro-fantasia-core-browser.mjs
+      - run: node scripts/test-gakuro-fantasia-ui-browser.mjs
+      - run: node scripts/test-gakuro-fantasia-settings-browser.mjs
+      - run: node scripts/test-gakuro-fantasia-time-browser.mjs
+      - run: node scripts/test-gakuro-fantasia-sluice-browser.mjs
+      - run: node scripts/test-gakuro-fantasia-training-equipment-browser.mjs
+      - name: Verify the full app debug gate and gameplay
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+        shell: bash
+        run: |
+          pnpm exec vite --host 127.0.0.1 --port 4197 --strictPort >/tmp/fantasia-ci-vite.log 2>&1 &
+          vite_pid=$!
+          trap 'kill "$vite_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 45); do
+            curl -fsS http://127.0.0.1:4197/ >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4197/ >/dev/null || { tail -80 /tmp/fantasia-ci-vite.log; exit 1; }
+          APP_URL=http://127.0.0.1:4197/ node scripts/test-gakuro-fantasia-browser.mjs
+      - run: pnpm run typecheck
+
+  verify-exploration:
+    runs-on: ubuntu-latest
+    # Keep the WebGL progression suites separate from the existing Full App/typecheck job.
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify debug exploration and durable progress in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          for suite in request inscription ridge journal inn field-training ruin-encounter ruin-court; do
+            # The final court suite also walks to the water divider and checks both save prerequisites.
+            timeout --kill-after=20s 7m node "scripts/test-gakuro-fantasia-${suite}-browser.mjs"
+          done

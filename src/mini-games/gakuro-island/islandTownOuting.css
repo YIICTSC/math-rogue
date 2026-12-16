@@ -1,0 +1,11 @@
+.island-town-outing{
+ border:1px solid #d9bc90;border-inline-start:4px solid #aa6e45;
+ border-radius:.8rem;background:linear-gradient(145deg,#fff4db,#fcf8ed);
+ color:#3b392a;display:grid;gap:.35rem;padding:.65rem .75rem;
+}
+.island-town-outing h3,.island-town-outing p{margin:0;display:flex;gap:.35rem;align-items:center;}
+.island-town-outing h3{justify-content:space-between;}
+.island-town-outing h3 b{font-size:.8rem;border-radius:10rem;background:#eaddbd;padding:.16rem .5rem;color:#494532;}
+.island-town-outing [data-town-outing-complete]{color:#295e3a;font-weight:700;}
+.island-town-outing button{justify-self:start;max-width:100%;}
+.island-town-outing [data-town-outing-result="save-failed"]{color:#85253a;}

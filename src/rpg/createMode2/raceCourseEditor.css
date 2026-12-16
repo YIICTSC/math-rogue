@@ -1,0 +1,33 @@
+.rpg-race-course-editor {padding:10px;border:1px solid #52796b;border-radius:11px;background:#152e31;color:#effff4;text-align:start;min-width:0}
+.rpg-race-course-editor *, .rpg-race-course-editor *::before {box-sizing:border-box}
+.rpg-race-course-editor h3,.rpg-race-course-editor p{margin:0}
+.rpg-race-course-editor header p{font-size:.8rem;color:#c7e5dc;margin:2px 0 8px}
+.rpg-race-course-grid {display:grid;grid-template-columns:minmax(124px,.85fr) minmax(0,1.65fr);gap:8px 12px;padding:0;margin:0;min-width:0;border:0}
+.rpg-race-course-list,.rpg-race-course-list ol{display:grid;gap:4px;margin:0;padding:0;list-style:none;min-width:0}
+.rpg-race-course-list ol {max-block-size:188px;overflow-y:auto;overscroll-behavior:contain}
+.rpg-race-course-list ol:empty {display:none}
+.rpg-race-course-editor button,.rpg-race-course-editor input {min-height:44px;min-width:0;max-width:100%;padding:5px 8px;border:1px solid #82a69f;border-radius:7px;background:#254444;color:#f4fff7;font:inherit;font-size:.8rem;touch-action:manipulation}
+.rpg-race-course-editor button{cursor:pointer;font-weight:650}
+.rpg-race-course-editor button:disabled{cursor:default;opacity:.55}
+.rpg-race-course-editor button:focus-visible,.rpg-race-course-editor input:focus-visible{outline:2px solid #ffde94;outline-offset:1px}
+.rpg-race-course-list button {width:100%;display:grid;text-align:start}
+.rpg-race-course-list button small {font-weight:500;overflow-wrap:anywhere}
+.rpg-race-course-list button[aria-pressed=true] {border-color:#a8e6a4;background:#beefb3;color:#18362d}
+.rpg-race-course-details{display:grid;gap:7px;align-content:start;min-width:0}
+.rpg-race-course-actions{display:flex;flex-wrap:wrap;gap:4px}
+.rpg-race-course-coordinates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:end}
+.rpg-race-course-coordinates label {display:grid;gap:2px;color:#c7e5dc;font-size:.78rem}
+.rpg-race-course-coordinates input {width:100%;background:#101e24;color:#fff;font-variant-numeric:tabular-nums}
+.rpg-race-course-coordinates input[aria-invalid=true]{border-color:#ffb49d}
+.rpg-race-course-coordinates button{grid-column:1/-1}
+.rpg-race-course-error {margin:5px 0 0;font-size:.8rem;color:#ffcab9;overflow-wrap:anywhere}
+@media(max-width:420px){
+  .rpg-race-course-grid{grid-template-columns:minmax(95px,.8fr) minmax(0,1.3fr);gap:6px}
+  .rpg-race-course-editor{padding:7px}
+  .rpg-race-course-editor button,.rpg-race-course-editor input{padding-inline:5px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .rpg-race-course-list ol{max-block-size:94px}
+  .rpg-race-course-editor {padding-block:5px}
+}
+.rpg-race-course-help{color:#c7e5dc;font-size:.72rem;line-height:1.25}

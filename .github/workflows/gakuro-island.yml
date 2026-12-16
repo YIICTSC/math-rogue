@@ -1,0 +1,220 @@
+name: Gakuro Island checks
+on:
+  push:
+    branches: [main, 'codex/gakuro-island-*']
+    paths:
+      - 'src/mini-games/gakuro-island/**'
+      - 'src/App.tsx'
+      - 'src/components/MiniGameRouter.tsx'
+      - 'src/components/MiniGameSelectScreen.tsx'
+      - 'src/hooks/useGameplayGamepad.ts'
+      - 'src/components/GameplayGamepadHint.tsx'
+      - 'src/miniGameConfig.ts'
+      - 'src/types.ts'
+      - 'public/sprites/mini-game-titles/gakuro-island-*.webp'
+      - 'public/models/gakuro-island/**'
+      - 'scripts/test-island-museum-assets*.mjs'
+      - 'scripts/test-gakuro-island-museum-observation*.mjs'
+      - 'scripts/test-island-fossil-assets*.mjs'
+      - 'scripts/test-island-bamboo-display-browser.mjs'
+      - 'scripts/test-island-pond-*-browser.mjs'
+      - 'scripts/fixtures/island-pond-scene.tsx'
+      - 'scripts/fixtures/island-bamboo-display.tsx'
+      - 'scripts/test-bamboo-expedition.mjs'
+      - 'scripts/test-island-kitchen-visual-browser.mjs'
+      - 'scripts/test-island-cooking-assets*.mjs'
+      - 'scripts/fixtures/gakuro-island*.tsx'
+      - 'scripts/test-gakuro-island*.mjs'
+      - '.github/workflows/gakuro-island.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gakuro-island-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-gakuro-island-engine.mjs
+      - run: node scripts/test-gakuro-island-diving.mjs
+      - run: node scripts/test-gakuro-island-fossils.mjs
+      - run: node scripts/test-gakuro-island-shipped-glb.mjs
+      - run: node scripts/test-gakuro-island-item-models.mjs
+      - run: node scripts/test-gakuro-island-museum.mjs
+      - run: node scripts/test-gakuro-island-museum-habitats.mjs
+      - run: node scripts/test-gakuro-island-museum-observation.mjs
+      - run: node scripts/test-gakuro-island-farm.mjs
+      - run: node scripts/test-gakuro-island-friendship.mjs
+      - run: node scripts/test-gakuro-island-home.mjs
+      - run: node scripts/test-gakuro-island-house-upgrade.mjs
+      - run: node scripts/test-gakuro-island-resident-errands.mjs
+      - run: node scripts/test-gakuro-island-resident-mail.mjs
+      - run: node scripts/test-gakuro-island-paths.mjs
+      - run: node scripts/test-gakuro-island-path-history.mjs
+      - run: node scripts/test-gakuro-island-path-geometry.mjs
+      - run: node scripts/test-gakuro-island-checkup.mjs
+      - run: node scripts/test-gakuro-island-bridge-preview.mjs
+      - run: node scripts/test-gakuro-island-bridge-topology.mjs
+      - run: node scripts/test-gakuro-island-bridge-save.mjs
+      - run: node scripts/test-gakuro-island-bridge-history.mjs
+      - run: node scripts/test-gakuro-island-pond-topology.mjs
+      - run: node scripts/test-gakuro-island-pond-save.mjs
+      - run: node scripts/test-bamboo-expedition.mjs
+      - run: node scripts/test-gakuro-island-bamboo-save.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify seasonal pickups across the four renderer and weather modes
+        shell: bash
+        run: |
+          for mode in normal normal-night low 2d; do
+            ISLAND_SEASONAL_MODE="$mode" node scripts/test-gakuro-island-seasonal-browser.mjs
+          done
+      - run: node scripts/test-island-fossil-assets.mjs /tmp/island-fossils-wave1.png
+      - run: node scripts/test-island-fossil-assets-wave2.mjs /tmp/island-fossils-wave2.png
+      - run: node scripts/test-island-museum-assets-wave3.mjs /tmp/island-museum-assets-wave3.png
+      - run: node scripts/test-gakuro-island-museum-observation-browser.mjs
+      - run: node scripts/test-gakuro-island-sea-comparison-browser.mjs
+      - run: node scripts/test-gakuro-island-tomato-growth-browser.mjs
+      - run: node scripts/test-island-farm-assets-wave4.mjs /tmp/island-farm-assets-wave4.png
+      - run: node scripts/test-island-housing-assets-wave5.mjs /tmp/island-housing-assets-wave5.png
+      - run: node scripts/test-island-cooking-assets-wave6.mjs /tmp/island-cooking-assets-wave6.png
+      - run: node scripts/test-gakuro-island-farm-models-browser.mjs
+      - run: node scripts/test-gakuro-island-browser.mjs
+      - run: node scripts/test-gakuro-island-facility-menu-browser.mjs
+      - run: node scripts/test-gakuro-island-construction-tutorial.mjs
+      - run: node scripts/test-gakuro-island-construction-tutorial-browser.mjs
+      - run: node scripts/test-gakuro-island-actor-shadows.mjs
+      - run: node scripts/test-gakuro-island-resident-body-batch.mjs
+      - run: node scripts/test-gakuro-island-scene-browser.mjs
+      - run: node scripts/test-gakuro-island-errands-browser.mjs
+      - run: node scripts/test-gakuro-island-house-upgrade-browser.mjs
+      - run: node scripts/test-gakuro-island-tent-walk-browser.mjs
+      - name: Verify that the main game and the island share unit progress
+        shell: bash
+        run: |
+          pnpm exec vite --host 127.0.0.1 --port 4194 --strictPort > /tmp/gakuro-unit-vite.log 2>&1 &
+          vite_pid=$!
+          trap 'kill "$vite_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 35); do
+            curl -fsS http://127.0.0.1:4194/ > /dev/null 2>&1 && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4194/ >/dev/null || { tail -60 /tmp/gakuro-unit-vite.log; exit 1; }
+          APP_URL=http://127.0.0.1:4194/ node scripts/test-gakuro-island-unit-progress-browser.mjs
+      - run: node scripts/test-island-home-exterior-browser.mjs
+      - run: node scripts/test-gakuro-island-resident-mail-browser.mjs
+      - run: node scripts/test-gakuro-island-path-browser.mjs
+      - run: node scripts/test-gakuro-island-checkup-browser.mjs
+      - run: node scripts/test-gakuro-island-bridge-browser.mjs
+      - run: ISLAND_BRIDGE_2D=1 node scripts/test-gakuro-island-bridge-browser.mjs
+      - run: node scripts/test-gakuro-island-bridge-history-browser.mjs
+      - run: ISLAND_BRIDGE_2D=1 node scripts/test-gakuro-island-bridge-history-browser.mjs
+      - name: Verify the constructed bridge ramps and rendering fallbacks
+        shell: bash
+        run: |
+          for mode in normal low 2d 404 abort; do
+            ISLAND_RAMP_MODE="$mode" node scripts/test-gakuro-island-bridge-ramps-browser.mjs
+          done
+      - run: node scripts/test-island-kitchen-visual-browser.mjs
+      - run: node scripts/test-gakuro-island-sea-model-browser.mjs
+      - run: node scripts/test-island-bamboo-display-browser.mjs /tmp/island-bamboo-display
+      - run: node scripts/test-gakuro-island-bamboo-travel-browser.mjs
+      - run: ISLAND_BAMBOO_2D=1 node scripts/test-gakuro-island-bamboo-travel-browser.mjs
+      - run: node scripts/test-island-pond-visual-browser.mjs
+      - run: node scripts/test-island-pond-scene-browser.mjs
+      - run: node scripts/test-gakuro-island-pond-browser.mjs
+      - run: ISLAND_POND_2D=1 node scripts/test-gakuro-island-pond-browser.mjs
+      - run: node scripts/test-gakuro-island-outdoor.mjs
+      - run: node scripts/test-island-outdoor-scene-browser.mjs
+      - run: node scripts/test-gakuro-island-outdoor-browser.mjs
+      - run: ISLAND_OUTDOOR_2D=1 node scripts/test-gakuro-island-outdoor-browser.mjs
+      - run: node scripts/test-gakuro-island-outdoor-history.mjs
+      - run: node scripts/test-gakuro-island-outdoor-history-browser.mjs
+      - run: ISLAND_OUTDOOR_HISTORY_2D=1 node scripts/test-gakuro-island-outdoor-history-browser.mjs
+      - run: node scripts/test-gakuro-island-highland.mjs
+      - run: node scripts/test-gakuro-island-highland-history.mjs
+      - run: node scripts/test-island-highland-scene-browser.mjs
+      - run: node scripts/test-gakuro-island-highland-browser.mjs
+      - run: ISLAND_HIGHLAND_2D=1 node scripts/test-gakuro-island-highland-browser.mjs
+      - run: node scripts/test-gakuro-island-highland-ramp.mjs
+      - run: node scripts/test-gakuro-island-highland-ramp-browser.mjs
+      - run: ISLAND_RAMP_2D=1 node scripts/test-gakuro-island-highland-ramp-browser.mjs
+      - run: node scripts/test-gakuro-island-seasonal-pickups.mjs
+      - run: pnpm run typecheck
+      - run: node scripts/audit-english-ui.mjs && node scripts/audit-display-copy.mjs
+  verify-outdoor-furniture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-gakuro-island-outdoor-furniture.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: OUTDOOR_SCENE_FURNITURE=1 node scripts/test-island-outdoor-scene-browser.mjs
+      - run: node scripts/test-gakuro-island-outdoor-furniture-browser.mjs
+      - run: ISLAND_FURNITURE_2D=1 node scripts/test-gakuro-island-outdoor-furniture-browser.mjs
+  verify-3d-display:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate types and model coverage
+        run: |
+          pnpm run typecheck
+          node scripts/test-gakuro-island-shipped-glb.mjs
+          node scripts/test-gakuro-island-item-models.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Inspect items and the same protagonist inside and outside
+        shell: bash
+        run: |
+          QA_OUTPUT="$RUNNER_TEMP/island-display/items" node scripts/test-gakuro-island-item-models-browser.mjs
+          for locale in ja en; do
+            CAMPUS_CASE="school-$locale" CAMPUS_HERO_PARITY=only QA_OUTPUT="$RUNNER_TEMP/island-display/school-$locale" node scripts/test-gakuro-island-campus-browser.mjs
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-3d-display-screenshots
+          path: ${{ runner.temp }}/island-display
+          if-no-files-found: ignore

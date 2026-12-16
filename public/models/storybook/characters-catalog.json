@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "style": "storybook-fantasy",
+  "models": [
+    "head",
+    "humanhead",
+    "hairstrand",
+    "sleeve",
+    "mitten",
+    "haircap",
+    "ear",
+    "sweater",
+    "shoe",
+    "hairlock",
+    "robothead",
+    "trouser",
+    "pointedear",
+    "collar"
+  ],
+  "creator": "Original Blender character components for Learning Rogue"
+}

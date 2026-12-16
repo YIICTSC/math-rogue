@@ -1,0 +1,6 @@
+import {makeSave,readSave,regionKey} from './core.mjs';
+// Earth saves are separate from the normal RPG DB. No cache eviction touches edits.
+const DB='learning-rogue-earth-v1', STORE='regions';
+function open(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error('Earth storage blocked'));});}
+export async function saveRegion(region,edits){const data=makeSave(region,edits),db=await open();try{await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(data,regionKey(region));tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error??new Error('Save aborted'));tx.onerror=()=>reject(tx.error);});}finally{db.close();}}
+export async function loadRegion(region){const db=await open();try{const data=await new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).get(regionKey(region));r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});if(data===undefined)return {region,edits:new Map()};const s=readSave(data);if(regionKey(s.region)!==regionKey(region))throw new Error('Wrong region');return s;}finally{db.close();}}

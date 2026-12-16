@@ -1,0 +1,10 @@
+.gm-side-entry{white-space:nowrap;padding:.32rem .56rem}.gm-side-entry:focus-visible,.gm-side-actions button:focus-visible{outline:3px solid #fbe28b;outline-offset:2px}
+.gm-side-ledger,.gm-side-card{width:min(100%,700px);min-width:0;align-self:center;box-sizing:border-box;border-radius:16px;border:1px solid #7fb69b;background:#153d38;color:#fff5d4;padding:clamp(.65rem,2vw,1.15rem);line-height:1.45}
+.gm-side-ledger summary{cursor:pointer;min-height:44px;display:list-item;align-content:center;font-weight:700;color:#ffdc87}
+.gm-side-ledger ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}.gm-side-ledger li,.gm-side-note{padding:.48rem .65rem;background:#24564a;border-radius:10px}.gm-side-ledger li small{margin-inline-start:.6rem;color:#d2e8cb}
+.gm-side-card h2,.gm-side-card p,.gm-side-ledger p{margin:.35em 0}.gm-side-kicker,.gm-side-status{font-weight:700;color:#ffe298}.gm-side-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:.6rem}
+.gm-side-actions button{min-height:44px;flex:1 1 9rem;text-wrap:balance}.gm-side-actions button:disabled{opacity:.66}
+@media(max-width:540px) and (orientation:portrait){.gm-story-strip:has(.gm-side-entry){flex-wrap:wrap}.gm-story-strip .gm-side-entry{min-height:44px}}
+@media(max-height:440px) and (orientation:landscape){.gm-side-card{padding:.42rem .65rem}.gm-side-actions button{flex-basis:7rem}}
+
+.gm-game[data-gakuro-monsters=sideEvent]>.gm-page{justify-content:safe center;overflow:auto}

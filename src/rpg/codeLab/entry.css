@@ -1,0 +1,71 @@
+.rpg-map-container > .rpg-code-lab-entry {
+  position: absolute;
+  z-index: 3;
+  top: 46px;
+  right: 62px;
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid #95c8b4;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 760;
+  background: #163a42ec;
+  color: #e6ffdf;
+  touch-action: manipulation;
+}
+.rpg-map-container > .rpg-code-lab-entry:focus-visible { outline: 2px solid #ffe0a7; outline-offset: 2px; }
+.rpg-code-lab-game {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  right: 12px;
+  border: 1px solid #e1be75;
+  border-radius: 7px;
+  padding: 5px 9px;
+  background: #18363ee8;
+  color: #f9e0a8;
+  font: 700 13px system-ui,sans-serif;
+  pointer-events: none;
+}
+.rpg-code-lab-course {
+  position: absolute;
+  z-index: 5;
+  top: 94px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(320px, calc(100% - 180px));
+  background: #142d38f5;
+  color: #f9e0a8;
+  border: 1px solid #e1be75;
+  border-radius: 8px;
+  font: 650 13px system-ui,sans-serif;
+  overflow-wrap: anywhere;
+}
+.rpg-code-lab-course > summary { cursor: pointer; padding: 7px 9px; }
+.rpg-code-lab-course > section { padding: 0 9px 9px; }
+.rpg-code-lab-course section > div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.rpg-code-lab-course button { min-height: 34px; }
+.rpg-code-lab-course-results { max-height: min(180px, 33dvh); overflow: auto; margin: 4px 0; padding-left: 23px; }
+
+.rpg-world-lab-chat {
+  width:min(30rem,calc(100vw - 1.4rem));max-height:calc(100dvh - 1rem);
+  box-sizing:border-box;border:1px solid #94bbad;border-radius:14px;padding:1rem;
+  background:#172f36;color:#f8efdb;font:600 15px/1.45 system-ui,sans-serif;
+}
+.rpg-world-lab-chat::backdrop {background:#0d191dbb}
+/* Keep the area under the flying player visible while entering a command. */
+.rpg-world-lab-chat[data-lab-airborne] { inset-block-start:auto; inset-block-end:max(.65rem,env(safe-area-inset-bottom)); margin-block-end:0 }
+.rpg-world-lab-chat[data-lab-airborne]::backdrop {background:#0d191d38}
+
+.rpg-world-lab-chat form {display:grid;gap:.65rem}
+.rpg-world-lab-chat h2,.rpg-world-lab-chat p {margin:0}
+.rpg-world-lab-chat h2 {font-size:1.2rem}
+.rpg-world-lab-chat label {display:flex;align-items:center;gap:.55rem}
+.rpg-world-lab-chat label span {font-family:monospace;padding:.4rem;background:#223f45;border-radius:.35rem}
+.rpg-world-lab-chat input {min-width:0;flex:1;font:inherit;color:#f8efdb;background:#10232a;border:1px solid #94bbad;border-radius:.4rem;padding:.55rem}
+.rpg-world-lab-chat-actions {display:flex;justify-content:flex-end;gap:.5rem}
+.rpg-world-lab-chat button {min-height:44px;padding:.35rem .8rem;border-radius:.4rem;border:1px solid #94bbad;color:#f8efdb;background:#214648}
+.rpg-world-lab-chat button[type=submit] {background:#2d614f}
+.rpg-world-lab-chat button:disabled {opacity:.5}
+.rpg-world-lab-chat :is(button,input):focus-visible {outline:2px solid #ffe2a3;outline-offset:2px}

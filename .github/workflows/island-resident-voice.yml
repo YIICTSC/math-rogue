@@ -1,0 +1,40 @@
+name: Island resident voice checks
+on:
+  push:
+    branches: [main, 'codex/gakuro-island-resident-voices']
+    paths:
+      - 'src/mini-games/gakuro-island/islandResidentVoice.ts'
+      - 'src/mini-games/gakuro-island/IslandFriendshipPanel.tsx'
+      - 'src/mini-games/gakuro-island/GakuroIsland.tsx'
+      - 'src/rpg/conversationSpeech.ts'
+      - 'src/rpg/residentVoiceSynth.ts'
+      - 'scripts/test-gakuro-island-resident-voice*.mjs'
+      - '.github/workflows/island-resident-voice.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: island-resident-voice-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-gakuro-island-resident-voice.mjs
+      - run: node scripts/test-conversation-clear-speech.mjs
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-rpg-resident-voice.mjs
+      - run: node scripts/test-gakuro-island-resident-voice-browser.mjs

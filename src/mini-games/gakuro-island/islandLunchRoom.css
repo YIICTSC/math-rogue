@@ -1,0 +1,23 @@
+.island-lunch{display:grid;grid-template-columns:minmax(130px,.88fr) minmax(0,1.12fr);gap:9px;color:#3f4936}
+.island-lunch :is(p,h3,ul){margin:0}
+.lunch-room{background:#e7efda;border:1px solid #adbf9b;border-radius:12px;padding:7px;display:grid;justify-items:center;align-content:start;gap:6px}
+.lunch-floor{width:min(100%,274px);height:auto;display:block}
+.lunch-room .island-stick{--stick-size:72px}
+.lunch-content{display:grid;align-content:start;gap:7px}
+.lunch-room strong,.lunch-hours,.lunch-reward,.lunch-content [data-lunch-leave],.lunch-content [data-lunch-served]{display:flex;align-items:center;gap:5px}
+.lunch-inventory{list-style:none;padding:0;display:grid;gap:5px}
+.lunch-inventory li{padding:6px 8px;border:1px solid #c2bb93;background:#fff3d4;border-radius:8px;display:flex;justify-content:space-between;gap:5px;align-items:center}
+.lunch-inventory strong{white-space:nowrap}
+.lunch-confirm{padding:7px;border:1px solid #c7a874;border-radius:8px;background:#ffebc6}
+.island-lunch button{min-height:44px}
+.island-lunch button:focus-visible{outline:3px solid #33735a;outline-offset:2px}
+.lunch-content>[data-lunch-leave]{justify-self:start}
+.lunch-status:empty{display:none}
+.lunch-content [data-lunch-served]{background:#dfeecc;border-radius:8px;padding:6px;font-weight:780}
+@media(max-width:540px){.island-lunch{grid-template-columns:minmax(0,1fr)}.lunch-room{grid-template-columns:minmax(0,1fr) auto}.lunch-room strong{grid-column:1/-1}.lunch-room .island-stick{align-self:center}}
+@media(max-height:490px) and (orientation:landscape){.lunch-floor{width:min(100%,170px)}}
+
+.lunch-menu-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:9px;border:1px solid #afc5aa;border-radius:10px;background:#e4efdf}
+.lunch-menu-tabs button{min-height:44px}
+.lunch-menu-tabs button[aria-pressed=true]{background:#285c4b;color:#fff4dd;border-color:#285c4b}
+.lunch-content .lunch-local-note{padding:7px 9px;border-left:3px solid #57876b;background:#edf4e4;font-size:.87rem}

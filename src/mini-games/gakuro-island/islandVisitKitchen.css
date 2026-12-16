@@ -1,0 +1,5 @@
+.island-visit-cook{display:grid;gap:.4rem;border:1px solid #bd9a71;border-radius:.75rem;padding:.55rem;background:#fcf5df;color:#4a3a2b;margin:.45rem 0;min-width:0}.island-visit-cook legend{font-weight:800}.island-visit-cook p{margin:0;overflow-wrap:anywhere}
+.island-visit-cook button{min-height:44px;max-width:100%}.island-kitchen-controls{display:flex;flex-wrap:wrap;gap:.3rem}.island-kitchen-controls>button{flex:1 1 auto}
+.island-kitchen-recipe{display:flex;justify-content:space-between;align-items:center;gap:.4rem}.island-kitchen-recipe span{font-weight:800}
+.island-kitchen-picture{width:100%;height:auto;max-height:118px;display:block;border-radius:.5rem;background:#e3ecca}
+@media(prefers-reduced-motion:no-preference){.island-kitchen-steam{animation:island-kitchen-steam 2s ease-in-out infinite alternate}@keyframes island-kitchen-steam{from{opacity:.58;transform:translateY(2px)}to{opacity:.94;transform:translateY(-1px)}}}

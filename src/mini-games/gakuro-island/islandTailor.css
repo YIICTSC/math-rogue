@@ -1,0 +1,8 @@
+.island-tailor{--dino-accent:#663650}
+.island-tailor .island-dino-stage{background:#f2e0d9}
+.island-tailor .island-dino-card h3{display:flex;align-items:center;gap:.5rem}
+.tailor-preview{display:flex;align-items:center;gap:.75rem;padding:.45rem;margin:.5rem 0;border:1px solid #c8a3b2;border-radius:.8rem;background:#fff7ee;color:#613a50}
+.tailor-preview svg{width:min(34%,8.5rem);flex:none;background:#f6e6d7;border-radius:.5rem}
+.tailor-confirm{padding:.55rem;margin-top:.5rem;border:1px solid #e7a26c;background:#fff1d9;border-radius:.75rem}
+.tailor-confirm button{margin:.15rem}
+.island-tailor .island-dino-stage>b{color:#663650}

@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const {outputFiles:[js]}=await build({stdin:{contents:`
+ export * from './src/mini-games/gakuro-island/engine';
+ export * from './src/mini-games/gakuro-island/islandFacilityConstructionActions';
+ export * from './src/mini-games/gakuro-island/islandTownHallData';
+ export * from './src/mini-games/gakuro-island/islandTownHallActions';
+`,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+const e=await import('data:text/javascript;base64,'+Buffer.from(js.text).toString('base64'));
+let ledger;
+for(const [month,season] of [[3,'spring'],[6,'summer'],[9,'autumn'],[11,'winter']]){
+ const time=new Date(2026,month,5,11).valueOf(),id=e.TOWN_SITE,p={x:5,z:2};
+ const raw=e.createIslandWithFacilityPlan({seed:'ribbon-river',mode:'real',name:'Island',playerName:'Tester'},time);
+ const w=e.getIslandForState(raw),hall=w.entities.find(x=>x.id==='hall');
+ const pos=w.tiles.find(p=>e.canWalk(w,p)&&Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)===1);
+ const initial={...raw,position:{x:pos.x,z:pos.z}};
+ const lots=e.listConstructionParcels(initial,id);assert(lots.length);
+ assert.equal(e.prepareFacilityConstruction(initial,e.constructionChoice(initial,id,lots[0].lot)).code,'locked');
+ const s={...initial,gathered:Object.fromEntries(w.entities.filter(x=>x.item).slice(0,3).map(x=>[x.id,1]))};
+ assert.equal(e.facilityAchievement(s).stage,1);
+ const b=lots.map(x=>e.prepareFacilityConstruction(s,e.constructionChoice(s,id,x.lot))).find(x=>x.code==='built');
+ assert(b?.route.length>1);
+ const there={...b.next,position:b.door,townJournal:ledger};
+ const r=e.townRound(there);assert.equal(r.season,season);assert(r.open);
+ assert.equal(e.saveTownIdea(s,p,r.key,'music').code,'unavailable');
+ assert.equal(e.saveTownIdea(there,{x:3,z:2},r.key,'music').code,'too-far');
+ assert.equal(e.saveTownIdea(there,p,'old','music').code,'stale');
+ assert.equal(e.saveTownIdea({...there,clockMinutes:there.clockMinutes-240},p,r.key,'music').code,'closed');
+ assert.equal(e.saveTownIdea(there,p,r.key,'forged').code,'unavailable');
+ const res=e.saveTownIdea(there,p,r.key,'music');assert.equal(res.code,'recorded');
+ const saved=e.readIslandSave(e.writeIslandSave(res.next));assert.deepEqual(saved.townJournal,{version:1,plans:{...ledger?.plans,[season]:'music'}});
+ for(const k of ['coins','energy','inventory','position','facilityConstruction'])assert.deepEqual(saved[k],there[k]);
+ const changed=e.saveTownIdea(saved,p,r.key,'walk');assert.equal(changed.next.townJournal.plans[season],'walk');
+ assert.equal(e.saveTownIdea(saved,p,r.key,'music').code,'unchanged');
+ const cleared=e.saveTownIdea(changed.next,p,r.key,undefined);
+ assert.deepEqual(cleared.next.townJournal,ledger);
+ const corrupt=JSON.parse(e.writeIslandSave(saved));corrupt.state.townJournal.plans[season]='forged';assert.equal(e.readIslandSave(JSON.stringify(corrupt)),null);
+ ledger=saved.townJournal;
+}
+assert.equal(Object.keys(ledger.plans).length,4);
+console.log('PASS 4 seasons, exact tier/route, station/time guards, add/replace/remove, save integrity, no resource change');

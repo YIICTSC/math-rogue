@@ -1,0 +1,10 @@
+.island-space-wing .island-dino-stage{background:#24395c;border-color:#8aabcb}
+.island-space-wing .island-dino-stage>b{display:flex;align-items:center;gap:.45rem}
+.island-space-wing .island-dino-card{background:#eef2e7;border-color:#a8bbb5}
+.island-space-wing .island-dino-card button{min-height:44px;white-space:normal}
+.island-space-day{background:#172844;border-radius:9px;color:#fcf0c9;display:grid;justify-items:center;gap:.2rem;padding:.3rem}
+.island-space-day svg{display:block;width:min(100%,300px);height:auto}
+.island-space-options,.island-space-planets{display:flex;gap:.36rem;flex-wrap:wrap}
+.island-space-planets{list-style:none;padding:.2rem;margin:0}
+.island-space-planets li{padding:.35rem .45rem;display:flex;align-items:center;gap:.32rem;color:#fff7dd;background:#344d73;border-radius:85px}
+.island-space-planets i{width:15px;height:15px;border-radius:50%;border:1px solid #f9e3af}

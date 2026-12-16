@@ -1,0 +1,229 @@
+import React,{useEffect,useRef,useState} from 'react'
+import {OFFLINE_DISTRIBUTABLE} from '../../config/runtime'
+import {onlineServerUrl} from '../../services/dedicatedConnection'
+import type {BattleMove,BattleView,Seat,TeamMember} from './onlineBattleEngine'
+import {name,species} from './biology'
+import Stage from './MonstersStage3D'
+import './monstersOnlineBattle.css'
+
+type T=(ja:string,en:string)=>string
+type LevelRule='trained'|'equalized'
+type RoomPlayer={seat:Seat;ready:boolean;team:TeamMember[]}|null
+type Room={type:'room';code:string;seat:Seat;levelRule:LevelRule;players:[RoomPlayer,RoomPlayer]}
+type View={kind:'entry'}|{kind:'connecting'}|{kind:'room';room:Room}|{kind:'battle';state:BattleView}
+type Props={team:TeamMember[];saveError:boolean;lowPower:boolean;english:boolean;t:T;onAdventure:()=>void;onTitle:()=>void}
+const codePattern=/^[A-HJ-NP-Z2-9]{6}$/
+const isSeat=(n:unknown):n is Seat=>n===0||n===1
+const isSpecies=(value:unknown)=>typeof value==='string'&&Object.hasOwn(species,value)
+function battleEndpoint(){
+ const raw=onlineServerUrl()
+ if(!raw||OFFLINE_DISTRIBUTABLE)return
+ try{
+  const url=new URL(raw)
+  if(!['http:','https:','ws:','wss:'].includes(url.protocol)||url.username||url.password)return
+  if(typeof location!=='undefined'&&location.protocol==='https:'&&['http:','ws:'].includes(url.protocol))return
+  url.protocol=['http:','ws:'].includes(url.protocol)?'ws:':'wss:'
+  url.pathname='/gakuro-monsters-battle'
+  url.search=''
+  url.hash=''
+  return url
+ }catch{return}
+}
+function readRoom(p:any):Room|undefined{
+ if(!isSeat(p.seat)||typeof p.code!=='string'||!codePattern.test(p.code)||!Array.isArray(p.players)||p.players.length!==2)return
+ if(p.players.some((member:any,i:number)=>member!==null&&(!member||member.seat!==i||typeof member.ready!=='boolean'||!Array.isArray(member.team)||member.team.length<1||member.team.length>3||member.team.some((x:any)=>!x||!isSpecies(x.id)||!Number.isInteger(x.level)||x.level<1||x.level>20))))return
+ if(!p.players[p.seat]||(p.levelRule!==undefined&&p.levelRule!=='trained'&&p.levelRule!=='equalized'))return
+ return {...p,levelRule:p.levelRule??'trained'}
+}
+function readState(p:any):BattleView|undefined{
+ if(!p||p.version!==1||!isSeat(p.seat)||!isSeat(p.turn)||!Number.isSafeInteger(p.revision)||p.revision<0||!['playing','finished'].includes(p.phase)||!(p.winner===null||isSeat(p.winner)))return
+ if(!Array.isArray(p.players)||p.players.length!==2||p.players.some((player:any)=>!player||!Number.isInteger(player.active)||!Number.isFinite(player.energy)||!Array.isArray(player.team)||player.team.length<1||player.team.length>3||!player.team[player.active]||player.team.some((x:any)=>!x||!isSpecies(x.id)||!Number.isInteger(x.level)||!Number.isFinite(x.hp)||!Number.isFinite(x.maxHp)||x.maxHp<=0||!Number.isFinite(x.guard))))return
+ if(!Array.isArray(p.hand)||p.hand.length>12||p.hand.some((c:any)=>!c||typeof c.name!=='string'||!Number.isFinite(c.cost)||!Number.isFinite(c.damage)||!Number.isFinite(c.block)||!Number.isFinite(c.heal))||!Array.isArray(p.log)||p.log.length>30||p.log.some((l:any)=>!l||!isSeat(l.seat)||typeof l.text!=='string'))return
+ // Old server builds omit this extension; they still support standard turns.
+ if(p.pendingReplacement!=null&&!isSeat(p.pendingReplacement))return
+ return {...p,pendingReplacement:p.pendingReplacement??null}
+}
+export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,onAdventure,onTitle}:Props){
+ const [selected,setSelected]=useState(()=>team.slice(0,3).map((_,i)=>i))
+ const chosenTeam=selected.flatMap(i=>team[i]?[team[i]]:[])
+ const [view,setView]=useState<View>({kind:'entry'})
+ const [hostRule,setHostRule]=useState<LevelRule>('trained')
+ const [roomRule,setRoomRule]=useState<LevelRule>('trained')
+ const [code,setCode]=useState(''),[notice,setNotice]=useState(''),[pending,setPending]=useState(false)
+ const [confirmQuit,setConfirmQuit]=useState(false),[copied,setCopied]=useState(false)
+ const conn=useRef<WebSocket|null>(null)
+ const timer=useRef<number|undefined>(undefined)
+ const request=useRef<number|undefined>(undefined)
+ const accepted=useRef(false),lastState=useRef<BattleView|null>(null)
+ const pendingRef=useRef(false),seat=useRef<Seat|null>(null)
+ const endpoint=battleEndpoint()
+ const clearAction=()=>{
+  window.clearTimeout(request.current);request.current=undefined
+  pendingRef.current=false;setPending(false)
+ }
+ const closeSocket=(tell:boolean)=>{
+  window.clearTimeout(timer.current);timer.current=undefined
+  window.clearTimeout(request.current);request.current=undefined
+  pendingRef.current=false
+  const ws=conn.current;conn.current=null
+  if(!ws)return
+  ws.onopen=ws.onclose=ws.onmessage=ws.onerror=null
+  if(tell&&ws.readyState===WebSocket.OPEN){try{ws.send(JSON.stringify({type:'leave'}))}catch{/* socket already stopped */}}
+  ws.close()
+ }
+ useEffect(()=>()=>{closeSocket(true)},[])
+ const reset=(message='')=>{
+  closeSocket(true);accepted.current=false;lastState.current=null;seat.current=null
+  setView({kind:'entry'});setRoomRule('trained');setNotice(message);setConfirmQuit(false);setCopied(false);setPending(false)
+ }
+ const begin=(mode:'create'|'join')=>{
+  if(!endpoint||!chosenTeam.length||conn.current||(mode==='join'&&!codePattern.test(code)))return
+  accepted.current=false;lastState.current=null;seat.current=null
+  setNotice('');setView({kind:'connecting'})
+  let ws:WebSocket
+  try{ws=new WebSocket(endpoint)}catch{
+   reset(t('通信サーバーを開けませんでした。','Could not open the battle server.'));return
+  }
+  conn.current=ws
+  const unavailable=()=>reset(t('通信対戦サーバーにつながりません。時間をおいて再試行してください。','Cannot reach the battle server. Please try again later.'))
+  timer.current=window.setTimeout(()=>{if(conn.current===ws&&!accepted.current)unavailable()},40000)
+  ws.onopen=()=>{
+   if(conn.current!==ws)return
+   // Do not send names, uploaded assets, the save, or other profile metadata.
+   const chosen=chosenTeam.map(({id,level})=>({id,level}))
+   try{ws.send(JSON.stringify({type:mode,protocol:1,team:chosen,...(mode==='join'?{code}:{levelRule:hostRule})}))}catch{unavailable()}
+  }
+  ws.onerror=()=>{if(conn.current===ws&&!accepted.current)unavailable()}
+  ws.onclose=()=>{
+   if(conn.current!==ws)return
+   if(lastState.current?.phase==='finished'){closeSocket(false);clearAction();return}
+   if(!accepted.current){unavailable();return}
+   reset(t('通信が切断されました。部屋に入り直してください。','Connection lost. Create or join a room again.'))
+  }
+  ws.onmessage=event=>{
+   if(conn.current!==ws||typeof event.data!=='string'||event.data.length>32768)return
+   let packet:any
+   try{packet=JSON.parse(event.data)}catch{return}
+   if(!packet||typeof packet!=='object')return
+   if(packet.type==='error'&&typeof packet.message==='string'){
+    const message=packet.message.slice(0,240)
+    if(!accepted.current)reset(message)
+    else{clearAction();setNotice(message)}
+   }else if(packet.type==='closed'){
+    const message=packet.reason==='opponent-left'?t('相手が部屋を退出しました。','The opponent left the room.'):packet.reason==='timeout'?t('部屋の有効時間が過ぎました。','The room expired.'):t('部屋は終了しました。','This room has closed.')
+    if(lastState.current?.phase==='finished'){closeSocket(false);clearAction();return}
+    reset(message)
+   }else if(packet.type==='room'){
+    const room=readRoom(packet)
+    if(!room||lastState.current)return
+    if(seat.current!==null&&room.seat!==seat.current)return
+    window.clearTimeout(timer.current);timer.current=undefined
+    seat.current=room.seat;accepted.current=true
+    setRoomRule(room.levelRule);clearAction();setNotice('');setView({kind:'room',room})
+   }else if(packet.type==='state'&&accepted.current){
+    const state=readState(packet.state)
+    if(!state||state.seat!==seat.current||(lastState.current&&state.revision<=lastState.current.revision))return
+    lastState.current=state
+    clearAction();setNotice('');setConfirmQuit(false);setView({kind:'battle',state})
+   }
+  }
+ }
+ const send=(packet:object)=>{
+  const ws=conn.current
+  if(pendingRef.current||!ws||ws.readyState!==WebSocket.OPEN||ws.bufferedAmount>16384)return
+  try{
+   ws.send(JSON.stringify(packet))
+   pendingRef.current=true;setPending(true);setNotice('')
+   request.current=window.setTimeout(()=>{
+    // Never resend a possibly accepted action; release the room instead.
+    if(conn.current===ws)reset(t('応答がありません。もう一度部屋に入り直してください。','The server did not respond. Create or join a room again.'))
+   },12000)
+  }catch{reset(t('送信できませんでした。','The action could not be sent.'))}
+ }
+ const move=(action:BattleMove)=>{
+  const state=lastState.current
+  if(state?.phase==='playing')send({type:'move',revision:state.revision,move:action})
+ }
+ const label=t('オンラインバトル','Online battle')
+ const ruleText=(rule:LevelRule)=>rule==='trained'?t('育てたレベル','Trained levels'):t('Lv. 10に統一','All Lv. 10')
+ const ruleBadge=<small data-monsters-online-room-level-rule={roomRule}>{t('レベルルール','Level rule')}：{ruleText(roomRule)}</small>
+ const started=view.kind==='battle'
+ const finished=started&&view.state.phase==='finished'
+ const leaving=()=>{closeSocket(true);onTitle()}
+ const back=()=>{if(started&&!finished)setConfirmQuit(true);else leaving()}
+ const header=<header className="gm-strip"><button type="button" onClick={back}>{t('‹ 戻る','‹ Back')}</button><strong>{label}</strong>{started&&ruleBadge}</header>
+ const note=notice&&<p className="gm-pvp-feedback" role="alert">{notice}</p>
+ const members=(items:TeamMember[])=><ul className="gm-pvp-members">{items.map((member,i)=><li key={i} data-monsters-online-partner=""><strong>{name(member.id)}</strong><span>Lv. {member.level}</span></li>)}</ul>
+ if(view.kind==='entry')return <section className="gm-page gm-pvp" data-monsters-online-mode="entry">
+  {header}{note}
+  {saveError?<p role="alert">{t('セーブデータを読み込めませんでした。','The save could not be loaded.')}</p>:!team.length?
+   <><p>{t('冒険を始めて、相棒を選ぶと通信対戦を遊べます。','Start an adventure and choose a partner before playing online.')}</p><button className="gm-cta" onClick={onAdventure}>{t('冒険をはじめる','Start adventure')}</button></>:
+   <>
+    <div className="gm-pvp-panel"><h2>{t('対戦メンバー','Battle team')}</h2>{members(chosenTeam)}{team.length>3&&<><small>{t('手持ちから1〜3体を選択。選んだ順に対戦に登録されます。','Choose 1–3 monsters from your roster. Selection order becomes battle order.')}</small><div className="gm-pvp-actions" aria-label={t('対戦メンバーを選ぶ','Choose battle team')}>{team.map((candidate,i)=>{const active=selected.includes(i);return <button type="button" key={i} aria-pressed={active} disabled={active?selected.length===1:selected.length>=3} onClick={()=>setSelected(active?selected.filter(n=>n!==i):[...selected,i])}>{name(candidate.id)} Lv. {candidate.level}{active?' ✓':''}</button>})}</div></>}<small>{t('モンスターの種類とレベルだけを共有します。対戦は冒険の記録に影響しません。','Only species and levels are shared. A match does not change your adventure save.')}</small></div>
+    {!endpoint?<p role="status">{OFFLINE_DISTRIBUTABLE?t('このオフライン版では通信対戦を利用できません。','Online battles are unavailable in this offline edition.'):t('この環境では通信対戦サーバーが設定されていません。','No battle server is configured in this edition.')}</p>:
+     <div className="gm-pvp-entry-actions"><div className="gm-pvp-host-controls"><label>{t('レベルルール','Level rule')}<select data-monsters-online-level-rule value={hostRule} onChange={e=>setHostRule(e.target.value==='equalized'?'equalized':'trained')}><option value="trained">{ruleText('trained')}</option><option value="equalized">{ruleText('equalized')}</option></select></label><button className="gm-cta" data-monsters-online-host onClick={()=>begin('create')}>{t('部屋を作る','Create room')}</button></div><form onSubmit={e=>{e.preventDefault();begin('join')}}><label>{t('招待コード','Invite code')}<input type="text" dir="ltr" aria-label={t('招待コード','Invite code')} placeholder="ABC234" data-monsters-online-code-input value={code} onChange={e=>setCode(e.target.value.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6))} autoComplete="off" autoCapitalize="characters" spellCheck={false}/></label><button type="submit" data-monsters-online-join disabled={!codePattern.test(code)} >{t('参加する','Join room')}</button></form></div>}
+    <button type="button" onClick={onAdventure}>{t('冒険の続きへ','Continue adventure')}</button>
+   </>}
+ </section>
+ if(view.kind==='connecting')return <section className="gm-page gm-pvp" data-monsters-online-mode="connecting">
+  {header}<p role="status">{t('通信サーバーに接続しています…','Connecting to the battle server…')}</p>
+  <button type="button" data-monsters-online-leave onClick={()=>reset()}>{t('キャンセル','Cancel')}</button>
+ </section>
+ if(view.kind==='room'){
+  const room=view.room
+  const self=room.players[room.seat]
+  const fullAndReady=room.players.every(p=>p&&p.ready)
+  return <section className="gm-page gm-pvp" data-monsters-online-mode="room">{header}{note}
+   <div className="gm-pvp-invite gm-pvp-panel"><div><small>{t('招待コード','Invite code')}</small><code data-monsters-online-code>{room.code}</code>{ruleBadge}</div><button type="button" onClick={()=>{void navigator.clipboard?.writeText(room.code).then(()=>setCopied(true)).catch(()=>setCopied(false))}}>{copied?t('コピー済み','Copied'):t('コードをコピー','Copy code')}</button></div>
+   <div className="gm-pvp-room-players">{room.players.map((p,i)=><section className="gm-pvp-panel" key={i}>
+    <h2>{i===room.seat?t('あなた','You'):t('相手','Opponent')}{p?.ready&&<small>{t('準備OK','Ready')}</small>}</h2>
+    {p?members(p.team):<p>{t('参加を待っています…','Waiting for the opponent…')}</p>}
+   </section>)}</div>
+   <div className="gm-pvp-actions"><button type="button" data-monsters-online-ready aria-pressed={!!self?.ready} disabled={pending} onClick={()=>send({type:'ready',ready:!self?.ready})}>{self?.ready?t('準備を取り消す','Unready'):t('準備OK','Ready')}</button>
+    {room.seat===0?<button type="button" className="gm-cta" data-monsters-online-start disabled={!fullAndReady||pending} onClick={()=>send({type:'start'})}>{t('対戦開始','Start battle')}</button>:<small role="status">{t('ホストが開始するのを待ちます。','The host starts the match.')}</small>}
+    <button type="button" data-monsters-online-leave onClick={()=>reset()}>{t('部屋を出る','Leave room')}</button></div>
+  </section>
+ }
+ const s=view.state,my=s.players[s.seat],enemy=s.players[s.seat===0?1:0],own=my.team[my.active],foe=enemy.team[enemy.active]
+ const replacement=finished?null:s.pendingReplacement
+ const chooseReplacement=replacement===s.seat
+ const yourTurn=s.turn===s.seat,ready=yourTurn&&replacement===null&&!pending&&!confirmQuit
+ const last=s.log.at(-1)
+ const stageAction=last?.kind==='card'?(last.seat===s.seat?'attack':'hit'):last?.kind==='switch'?'swap':undefined
+ const verdict=s.winner===null?t('引き分け','Draw'):s.winner===s.seat?t('勝利！','Victory!'):t('敗北','Defeat')
+ const forfeitButton=<button type="button" data-monsters-online-forfeit disabled={pending||confirmQuit} onClick={()=>setConfirmQuit(true)}>{t('降参','Forfeit')}</button>
+ const activeRow=(side:'self'|'foe',mon:typeof own)=><div className="gm-pvp-active" data-monsters-online-team={side}>
+  <small>{side==='self'?t('あなた','You'):t('相手','Opponent')}</small>
+  <strong data-monsters-online-active={mon.id} aria-label={name(mon.id)+' Lv. '+mon.level+' HP '+mon.hp+'/'+mon.maxHp}>{name(mon.id)} Lv. {mon.level} <span>HP {mon.hp}/{mon.maxHp}</span></strong>
+  <progress aria-label={side==='self'?t('あなたのHP','Your HP'):t('相手のHP','Opponent HP')} max={mon.maxHp} value={mon.hp}/>
+  {mon.guard>0&&<small>{t('ガード','Guard')} {mon.guard}</small>}
+ </div>
+ return <section className="gm-page gm-pvp gm-pvp-battle" data-monsters-online-mode={finished?'result':'battle'} data-monsters-online-revision={s.revision}>{header}{note}
+  {finished&&<h2 data-monsters-online-result role="status">{verdict}</h2>}
+  <div className="gm-pvp-combatants">{activeRow('self',own)}{activeRow('foe',foe)}</div>
+  <div className="gm-view gm-pvp-arena"><Stage english={english} lowPower={lowPower} mode="battle" allyId={own.id} allyName={name(own.id)} monsterId={foe.id} name={name(foe.id)} action={stageAction} actionKey={s.revision}/></div>
+  {last&&<p className="gm-pvp-log" aria-live="polite">{last.text}</p>}
+  {finished?<div className="gm-pvp-actions"><button className="gm-cta" onClick={()=>reset()}>{t('もう一度対戦する','Play again')}</button><button onClick={leaving}>{t('タイトルへ','Back to title')}</button></div>:
+   <>
+    {replacement!==null?<div className="gm-pvp-panel gm-pvp-replacement" data-monsters-online-replacement={chooseReplacement?'self':'foe'}>
+     <h2 role="status">{chooseReplacement?t('次に出すモンスターを選んでください','Choose your next monster'):t('相手が次のモンスターを選んでいます…','The opponent is choosing their next monster…')}</h2>
+     <div className="gm-pvp-actions" aria-label={chooseReplacement?t('次に出すモンスター','Available reserve monsters'):undefined}>
+      {chooseReplacement&&my.team.map((mon,i)=>i!==my.active&&mon.hp>0&&<button type="button" className="gm-pvp-reserve" data-monsters-online-replace={i} key={i} disabled={pending||confirmQuit} onClick={()=>move({kind:'replace',index:i})}>
+       <strong>{name(mon.id)} Lv. {mon.level}</strong><small>HP {mon.hp}/{mon.maxHp}</small>
+      </button>)}
+      {forfeitButton}
+     </div>
+    </div>:<>
+    <div className="gm-pvp-turn" data-monsters-online-turn role="status">{yourTurn?t('あなたの番','Your turn'):t('相手の番','Opponent’s turn')} <span>{t('エネルギー','Energy')} {my.energy}</span></div>
+    <div className="gm-pvp-hand" aria-label={t('技カード','Move cards')}>{s.hand.map((card,i)=><button type="button" data-monsters-online-card key={i} disabled={!ready||card.cost>my.energy} onClick={()=>move({kind:'card',index:i})}>
+     <strong>{card.name}</strong><small>{t('コスト','Cost')} {card.cost}{card.damage>0&&' · '+t('攻撃','Attack')+' '+card.damage}{card.block>0&&' · '+t('ガード','Guard')+' '+card.block}{card.heal>0&&' · '+t('回復','Heal')+' '+card.heal}</small>
+    </button>)}</div>
+    <div className="gm-pvp-actions">{my.team.map((mon,i)=>i!==my.active&&<button type="button" data-monsters-online-switch={i} key={i} disabled={!ready||mon.hp<=0} onClick={()=>move({kind:'switch',index:i})}>{t('交代','Switch')}：{name(mon.id)}</button>)}
+     <button type="button" data-monsters-online-pass className="gm-cta" disabled={!ready} onClick={()=>move({kind:'pass'})}>{t('ターン終了','End turn')}</button>
+     {forfeitButton}
+    </div>
+    </>}
+    {confirmQuit&&<div className="gm-pvp-panel gm-pvp-actions" role="group" aria-label={t('降参の確認','Confirm forfeit')}><p>{t('降参すると対戦が終了します。','Forfeiting ends this battle.')}</p><button type="button" onClick={()=>setConfirmQuit(false)}>{t('やめる','Cancel')}</button><button type="button" data-monsters-online-confirm-forfeit disabled={pending} onClick={()=>move({kind:'forfeit'})}>{t('降参する','Confirm forfeit')}</button></div>}
+   </>}
+ </section>
+}

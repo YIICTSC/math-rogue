@@ -1,0 +1,22 @@
+.music-studio .ms-detailbar { position:relative; z-index:6; }
+.music-studio .ms-block-tools { flex:none; margin-inline-start:2px; }
+.music-studio .ms-block-button { width:34px; min-height:34px; position:relative; }
+.music-studio .ms-block-button i {
+  position:absolute; top:4px; right:4px; width:6px; height:6px;
+  border-radius:50%; background:var(--ms-active);
+}
+.music-studio .ms-block-popover {
+  position:absolute; top:calc(100% + 3px); right:6px; z-index:7;
+  width:min(290px,calc(100% - 12px)); padding:10px;
+  border:1px solid #5c7296; border-radius:9px; background:#202c40; box-shadow:0 8px 24px #090d16ae;
+}
+.music-studio .ms-block-popover p {
+  margin-block:3px 8px; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.music-studio .ms-block-actions { display:flex; gap:5px; }
+.music-studio .ms-block-actions button { flex:1; display:flex; align-items:center; justify-content:center; gap:4px; padding-inline:3px; white-space:nowrap; }
+.music-studio .ms-block-actions svg { flex:none; }
+@media(max-width:350px) {
+  .music-studio .ms-block-tools { margin-inline-start:0; }
+  .music-studio .ms-block-button { width:30px; }
+}

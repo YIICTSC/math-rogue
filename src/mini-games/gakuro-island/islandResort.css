@@ -1,0 +1,32 @@
+@import './islandCamp.css';
+@media(min-width:581px) and (min-height:481px){
+ .island-resort .island-store-view[data-civic-room=resort] .island-store-webgl{height:clamp(230px,59dvh,610px);}
+}
+.island-resort button[aria-pressed=true]{outline:2px solid #668575;background:#f2e6b4;}
+.island-resort .island-dino-content{background:#e8edda;border-color:#adbd9e}
+.island-resort .island-dino-card{background:#faf5e6;border-color:#c9c8b7}
+/* Keep the genuinely blank lower-left touch area above the sheet background;
+   only the card contents scroll. This intentionally outranks the full-room padding. */
+@media(pointer:coarse),(max-width:580px),(max-height:480px){
+ .gakuro-island .island-sheet.island-interior-sheet[data-island-interior=resort]{
+  display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding-bottom:max(7.45rem,env(safe-area-inset-bottom));
+ }
+ .island-dino-wing.island-resort.island-camp{height:100%;min-height:0;grid-template-rows:minmax(0,1fr);}
+ .island-resort .island-dino-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:.4rem;}
+}
+@media(max-width:580px) and (orientation:portrait){
+ .island-dino-wing.island-resort.island-camp{grid-template-rows:auto minmax(0,1fr);}
+ .island-resort .island-store-view{max-height:min(25dvh,14rem);}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .gakuro-island .island-sheet.island-interior-sheet[data-island-interior=resort]{padding-bottom:max(6.2rem,env(safe-area-inset-bottom));}
+ .island-resort .island-dino-stage{position:static;}
+}
+.resort-picks{display:flex;gap:.36rem;flex-wrap:wrap;margin-block:.36rem;}
+.resort-picks button{min-height:2.75rem;}
+.resort-album{padding:.55rem .6rem;border:1px dashed #749488;background:#f8f4df;border-radius:.55rem;margin-block:.5rem;}
+.resort-album summary{cursor:pointer;font-weight:bold;}
+.resort-cards{padding-top:.6rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.55rem;}
+.resort-postcard{width:100%;max-width:15.75rem;padding:.4rem;margin:0;background:#fff9e4;border:1px solid #9aaf9f;border-radius:.5rem;}
+.resort-postcard svg{width:100%;display:block;border-radius:.3rem;}
+.resort-postcard figcaption{font-size:.86rem;margin:.28rem 0 0;color:#395a50;}

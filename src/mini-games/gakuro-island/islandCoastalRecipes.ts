@@ -1,0 +1,33 @@
+import type {DishGroup,DishIngredient} from './farmCatalog';
+import type {FamilyVessel} from './islandKitchenFamilies';
+const dish=(names:readonly [string,string,string],group:DishGroup,price:number,vessel:FamilyVessel,...ingredients:DishIngredient[])=>({names,group,price,vessel,ingredients});
+export const COASTAL_AND_SEASONAL_RECIPES={
+ gingerGrilledAji:dish(['アジのショウガ焼き','Ginger-grilled horse mackerel','アジの ショウガやき'],'sea',48,'fish',['aji',1],['freshGinger',1]),
+ misoMackerel:dish(['サバのみそ煮','Mackerel simmered in miso','サバの みそに'],'sea',71,'fish',['saba',1],['misoPaste',1],['freshGinger',1]),
+ seaBassKelpSteam:dish(['スズキの昆布蒸し','Kelp-steamed sea bass','スズキの こんぶむし'],'sea',97,'fish',['suzuki',1],['kelpStock',1],['carrot',1]),
+ tofuFlounder:dish(['ヒラメと豆腐の煮つけ','Simmered flounder and tofu','ヒラメと とうふの につけ'],'sea',103,'fish',['hirame',1],['firmTofu',1],['freshGinger',1]),
+ ayuRiceBowl:dish(['アユの混ぜごはん','Sweetfish mixed rice','アユの まぜごはん'],'sea',81,'rice',['ayu',1],['islandRice',1],['freshGinger',1]),
+ mackerelAosaRoll:dish(['サバとアオサのごはん巻き','Mackerel and sea lettuce rice roll','サバと アオサの ごはんまき'],'sea',90,'roll',['saba',1],['islandRice',1],['seaLettuce',1]),
+ crucianMiso:dish(['フナのみそ汁','Crucian carp miso soup','フナの みそしる'],'sea',52,'broth',['funa',1],['misoPaste',1],['kelpStock',1]),
+ fishGardenBroth:dish(['アジと畑野菜のスープ','Horse mackerel and garden vegetable soup','アジと はたけやさいの スープ'],'sea',94,'broth',['aji',1],['tomato',1],['carrot',1],['kelpStock',1]),
+ clamMiso:dish(['アサリのみそ汁','Clam miso soup','アサリの みそしる'],'sea',52,'broth',['manilaClam',1],['misoPaste',1],['kelpStock',1]),
+ clamRice:dish(['アサリの炊き込みごはん','Clam rice','アサリの たきこみごはん'],'sea',55,'rice',['manilaClam',1],['islandRice',1],['freshGinger',1]),
+ aosaTofuSoup:dish(['アオサと豆腐のお吸い物','Sea lettuce and tofu broth','アオサと とうふの おすいもの'],'sea',62,'broth',['seaLettuce',1],['firmTofu',1],['kelpStock',1]),
+ scallopCornSaute:dish(['ホタテとコーンのソテー','Sautéed scallops and corn','ホタテと コーンの ソテー'],'sea',119,'side',['scallop',1],['sweetCorn',1]),
+ gingerAbalone:dish(['アワビのショウガ蒸し','Ginger-steamed abalone','アワビの ショウガむし'],'sea',108,'side',['abalone',1],['freshGinger',1],['kelpStock',1]),
+ octopusCabbageSalad:dish(['タコとキャベツの温サラダ','Warm octopus and cabbage salad','タコと キャベツの おんサラダ'],'sea',132,'side',['octopus',1],['cabbage',1],['freshGinger',1]),
+ octopusRice:dish(['タコめし','Octopus rice','タコめし'],'sea',113,'rice',['octopus',1],['islandRice',1],['kelpStock',1]),
+ chilledGingerUdon:dish(['冷やしショウガうどん','Chilled ginger udon','ひやし ショウガうどん'],'noodle',44,'noodle',['islandNoodles',1],['freshGinger',1],['kelpStock',1]),
+ pumpkinMisoUdon:dish(['カボチャのみそうどん','Pumpkin miso udon','カボチャの みそうどん'],'noodle',82,'noodle',['islandNoodles',1],['pumpkin',1],['misoPaste',1]),
+ cabbageYakiUdon:dish(['キャベツとニンジンの焼きうどん','Cabbage and carrot yaki udon','キャベツと ニンジンの やきうどん'],'noodle',75,'noodlePan',['islandNoodles',1],['cabbage',1],['carrot',1]),
+ tomatoNoodleSoup:dish(['トマトとコーンのスープ麺','Tomato and corn noodle soup','トマトと コーンの スープめん'],'noodle',96,'noodle',['islandNoodles',1],['tomato',1],['sweetCorn',1],['kelpStock',1]),
+ clamAosaUdon:dish(['アサリとアオサのうどん','Clam and sea lettuce udon','アサリと アオサの うどん'],'noodle',75,'noodle',['islandNoodles',1],['manilaClam',1],['seaLettuce',1],['kelpStock',1]),
+ tofuSoboroUdon:dish(['ショウガ香る豆腐そぼろうどん','Ginger tofu soboro udon','ショウガかおる とうふそぼろうどん'],'noodle',62,'noodlePan',['islandNoodles',1],['firmTofu',1],['freshGinger',1],['misoPaste',1]),
+ strawberryDaifuku:dish(['イチゴ大福','Strawberry daifuku','イチゴだいふく'],'season',88,'riceCake',['strawberry',1],['sweetRiceFlour',1],['redBeanPaste',1]),
+ mandarinDango:dish(['ミカン香るだんご','Mandarin dango','ミカンかおる だんご'],'season',55,'skewer',['orange',1],['sweetRiceFlour',1],['redBeanPaste',1]),
+ appleRicePudding:dish(['リンゴのライスプディング','Apple rice pudding','リンゴの ライスプディング'],'season',58,'dessertCup',['apple',1],['islandRice',1],['islandMilk',1]),
+ pearBarleyWarm:dish(['ナシと麦の温かいお茶','Warm pear and barley tea','ナシと むぎの あたたかい おちゃ'],'season',39,'mug',['pear',1],['barleyTea',1]),
+ watermelonMilkIce:dish(['富里スイカのミルクかき氷','Tomisato watermelon milk ice','とみさとの スイカ ミルクかきごおり'],'season',85,'dessertCup',['tomisatoWatermelon',1],['islandMilk',1]),
+ tofuPeachMousse:dish(['モモと豆腐のムース','Peach and tofu mousse','モモと とうふの ムース'],'season',61,'dessertCup',['peach',1],['firmTofu',1],['islandMilk',1]),
+ cornBeanPudding:dish(['コーンと小豆のミルクデザート','Sweet corn and red bean milk dessert','コーンと あずきの ミルクデザート'],'season',75,'dessertCup',['sweetCorn',1],['redBeanPaste',1],['islandMilk',1]),
+} as const;

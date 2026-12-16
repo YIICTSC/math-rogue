@@ -1,0 +1,7 @@
+# Earth World metric coupé
+
+The Earth World road car is an original, unbranded white compact sport coupé. The visible envelope is 4.080 m long, 1.740 m wide and 1.395 m high, with a 2.435 m wheelbase. Dimensions use one Earth map block per metre, independent of standard/light graphics and the building real-scale setting. Reference dimensions: [Honda CR-Z 2012 published specification](https://www.honda.co.jp/auto-archive/cr-z/2012/webcatalog/spec/pdf/cr-z-spec-list.pdf#page=1); no logo, external model or texture is used. The 3D world uses one body and one geometry/material shared across four rolling wheels. Reduced-motion mode suppresses wheel rotation.
+
+The validated road-cell movement and clearance, map/2D marker, boarding anchor, night behavior and saves are unchanged. The larger visual shell is not a full rectangular driving collision proxy; this keeps narrow voxel roads and existing saves traversable. When a parked driver's old center-cell anchor overlaps the visual shell, only the visible driver is positioned at a nearby clear, same-height spot; authoritative controls and save position stay put. No visual offset is applied to a mounted rider or to other actors. The separately styled off-road buggy is unchanged.
+
+Run: `node scripts/test-rpg-earth-car-visual.mjs` and `node scripts/test-rpg-earth-lighting-browser.mjs`. The visual check measures dimensions, wheel contact and motion, verifies the same-scale game avatar, and operates the real solo Earth renderer through place, board, exit, stow, and 2D/3D switching.

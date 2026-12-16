@@ -1,0 +1,11 @@
+.gm-migration{border:1px solid #75c4d5;border-radius:15px;background:#14293e;color:#f5fdff;max-width:640px;width:100%;margin:8px auto;box-sizing:border-box}
+.gm-migration summary{cursor:pointer;padding:14px 10px;color:#ffdc96;font-weight:bold}
+.gm-migration section{padding:0 10px 12px}
+.gm-migration section p{margin:8px 0;color:#f5fdff;line-height:1.45}
+.gm-migration-lenses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gm-migration .gm-migration-lenses button{display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:5px;white-space:normal;overflow-wrap:anywhere;min-width:0;width:100%;height:auto;margin:0;line-height:1.4;padding:6px 2px;color:#effcff;background:#234159;border:2px solid #57889e;border-radius:12px;font-size:clamp(13px,3.2vw,16px)}
+.gm-migration-lenses svg{width:100%;max-width:115px;border-radius:50%;display:block}
+.gm-migration .gm-migration-lenses button[aria-pressed=true]{background:#663932;border-color:#ffdf89}
+.gm-migration :focus-visible{outline:3px solid white;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){.gm-migration .gm-wind-streak{animation:gm-thermal-rise 1.8s ease-in-out infinite alternate}}
+@keyframes gm-thermal-rise{from{transform:translateY(5px)}to{transform:translateY(-5px)}}

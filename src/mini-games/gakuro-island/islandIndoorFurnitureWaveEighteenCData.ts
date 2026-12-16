@@ -1,0 +1,36 @@
+/** Window-side comforts and indoor storage, independent of dining and hobby furnishings. */
+const product=(names:readonly[string,string,string],icon:string,coin:number,stand:0|1|2)=>({names,icon,coin,stand});
+export const INDOOR_FURNITURE_WAVE_EIGHTEEN_C={
+ nordicBirchWindowPerch:product(['北欧 · 白樺の出窓いす','Nordic · Birch bow-window perch','ほくおう · しらかばの でまどいす'],'🪟',128,0),
+ nordicWovenFootNest:product(['北欧 · 羊毛の編み足置き','Nordic · Woven wool foot nest','ほくおう · ようもうの あみ あしおき'],'🧶',84,0),
+ nordicLinenLadder:product(['北欧 · 膝掛けを干す傾斜はしご','Nordic · Leaning throw ladder','ほくおう · ひざかけを ほす はしご'],'🧺',107,0),
+ nordicSunFoldShade:product(['北欧 · ひだ紙の床置き照明','Nordic · Folded paper floor shade','ほくおう · ひだがみの ゆかおき しょうめい'],'💡',118,1),
+ nordicWindowCandleBridge:product(['北欧 · 窓辺の五灯キャンドル橋','Nordic · Five-light window bridge','ほくおう · まどべの ごとう キャンドルばし'],'🕯️',103,1),
+ nordicOakCordSideboard:product(['北欧 · 組みひもの引き戸収納','Nordic · Woven-cord sliding sideboard','ほくおう · くみひもの ひきど しゅうのう'],'🗄️',133,1),
+ nordicSillPlantRiser:product(['北欧 · 窓前の鉢植えひな壇','Nordic · Window plant riser','ほくおう · まどまえの はちうえ ひなだん'],'🪴',96,2),
+ nordicDaylightScreen:product(['北欧 · 日差しを受ける布巻き衝立','Nordic · Rolled-linen daylight screen','ほくおう · ひざしを うける ぬのまき ついたて'],'🪟',121,2),
+ nordicEntryKeyHarbor:product(['北欧 · 玄関の鍵と小物の受け棚','Nordic · Entry landing rack for keys','ほくおう · げんかんの かぎと こものの うけだな'],'🔑',92,2),
+ nordicFeltSleepSeat:product(['北欧 · フェルトひじ当ての休息椅子','Nordic · Felt-arm rest seat','ほくおう · フェルト ひじあての いす'],'🪑',129,0),
+ antiqueLetterSorterChiffonier:product(['アンティーク · 小封筒の九段引き出し','Antique · Nine-drawer letter chiffonier','アンティーク · こぶうとうの きゅうだん ひきだし'],'🗄️',144,0),
+ antiqueHoneyHearthGuard:product(['アンティーク · 蜂の巣編みの暖炉前衝立','Antique · Honeycomb hearth guard','アンティーク · はちのすあみの だんろまえ ついたて'],'🔥',116,0),
+ antiqueCarriagePedestalLamp:product(['アンティーク · 馬車灯の真鍮スタンド','Antique · Brass carriage-lamp stand','アンティーク · ばしゃとうの しんちゅう スタンド'],'🏮',130,1),
+ antiqueRibbonSlipperChair:product(['アンティーク · リボン背の靴替え椅子','Antique · Ribbon-back slipper chair','アンティーク · リボンせの くつがえ いす'],'🪑',119,1),
+ antiqueUmbrellaDripPlinth:product(['アンティーク · 傘のしずく受け台','Antique · Umbrella drip plinth','アンティーク · かさの しずく うけだい'],'🌂',98,1),
+ antiqueLacePrivacyWing:product(['アンティーク · レース窓の小さな三面衝立','Antique · Three-wing lace window screen','アンティーク · レースまどの さんめん ついたて'],'🪟',137,2),
+ antiqueGiltShellPierMirror:product(['アンティーク · 貝縁の金箔姿見','Antique · Gilt scallop pier mirror','アンティーク · かいぶちの きんぱく すがたみ'],'🪞',145,2),
+ antiqueFloralBoxOttoman:product(['アンティーク · 花びら蓋の足置き箱','Antique · Petal-lid ottoman chest','アンティーク · はなびらぶたの あしおきばこ'],'🧰',114,2),
+ antiqueBootjackSettle:product(['アンティーク · ブーツ脱ぎ板付き腰掛け','Antique · Bootjack entry settle','アンティーク · ブーツぬぎ いたつき こしかけ'],'🥾',123,0),
+ antiqueWallBellCabinet:product(['アンティーク · 呼び鈴とハンカチの玄関棚','Antique · Entry bell and handkerchief cabinet','アンティーク · よびりんと ハンカチの げんかんだな'],'🔔',110,1),
+ magicLevityWindowPlants:product(['魔法 · 高さ違いに浮く窓辺の鉢','Magic · Levitating window pots','まほう · たかさちがいに うく まどべの はち'],'🪴',134,0),
+ magicStarTasselDrape:product(['魔法 · 星の重りが下がるカーテン','Magic · Star-weight curtain arch','まほう · ほしの おもりが さがる カーテン'],'✨',138,0),
+ magicRiddleSideboard:product(['魔法 · 図形を合わせる隠し収納','Magic · Shape-lock secret sideboard','まほう · ずけいを あわせる かくし しゅうのう'],'🗄️',149,0),
+ magicEmberCradle:product(['魔法 · 火種が浮く薪受け','Magic · Floating-ember wood cradle','まほう · ひだねが うく まきうけ'],'🔥',116,1),
+ magicPrismHallMirror:product(['魔法 · 光を分ける柱付き姿見','Magic · Prism-column hall mirror','まほう · ひかりを わける はしらつき すがたみ'],'🪞',153,1),
+ magicCometFootCushions:product(['魔法 · 彗星の尾の足置きクッション','Magic · Comet-tail foot cushions','まほう · すいせいの おの あしおき クッション'],'☄️',106,1),
+ magicSporeFloorLantern:product(['魔法 · 胞子が浮くきのこ床灯り','Magic · Floating-spore floor lantern','まほう · ほうしが うく きのこ ゆかあかり'],'🍄',122,2),
+ magicMoonSliderChest:product(['魔法 · 月の満ち欠けの引き戸小箱','Magic · Moon-phase sliding chest','まほう · つきの みちかけの ひきど こばこ'],'🌙',137,2),
+ magicCloakDryingBough:product(['魔法 · マントが浮いて乾く木枝掛け','Magic · Cloak-drying bough','まほう · マントが ういて かわく きえだがけ'],'🧥',142,2),
+ magicDreamingHoodSeat:product(['魔法 · まどろみフードの休息椅子','Magic · Dream hood lounge chair','まほう · まどろみ フードの いす'],'🪑',142,2),
+} as const;
+export type IndoorFurnitureWaveEighteenC=keyof typeof INDOOR_FURNITURE_WAVE_EIGHTEEN_C;
+export const isIndoorFurnitureWaveEighteenC=(id:string):id is IndoorFurnitureWaveEighteenC=>Object.hasOwn(INDOOR_FURNITURE_WAVE_EIGHTEEN_C,id);

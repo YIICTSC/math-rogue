@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const {outputFiles:[js]}=await build({stdin:{contents:`
+export * from './src/mini-games/gakuro-island/engine';
+export * from './src/mini-games/gakuro-island/islandFacilityConstructionActions';
+export * from './src/mini-games/gakuro-island/islandSpringData';
+export * from './src/mini-games/gakuro-island/islandSpringActions';
+`,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+const e=await import('data:text/javascript;base64,'+Buffer.from(js.text).toString('base64'));
+let previousJournal;
+const date=m=>new Date(2026,m,5,11).valueOf(),id=e.SPRING_SITE,wash={x:1,z:2},mix={x:3,z:2},rest={x:5,z:2};
+for(const [month,season] of [[3,'spring'],[6,'summer'],[9,'autumn'],[11,'winter']]){
+ const raw=e.createIslandWithFacilityPlan({seed:'ribbon-river',mode:'real',name:'Island',playerName:'Tester'},date(month)),w=e.getIslandForState(raw),hall=w.entities.find(e=>e.id==='hall');
+ const p=w.tiles.find(p=>e.canWalk(w,p)&&Math.abs(p.x-hall.x)+Math.abs(p.z-hall.z)===1);
+ const s={...raw,position:{x:p.x,z:p.z},coins:105};
+ const lots=e.listConstructionParcels(s,id);assert(lots.length);
+ assert.equal(e.prepareFacilityConstruction(s,e.constructionChoice(s,id,lots[0].lot)).code,'locked');
+ const ready={...s,gathered:Object.fromEntries(w.entities.filter(e=>e.item).slice(0,6).map(e=>[e.id,1])),
+  fishLog:{carp:1,crucianCarp:1,bitterling:1},insectLog:{commonButterfly:1,grasshopper:1,robustCicada:1}};
+ const build=lots.map(({lot})=>e.prepareFacilityConstruction(ready,e.constructionChoice(ready,id,lot))).find(x=>x.code==='built');
+ assert(build&&build.route.length);
+ const there={...build.next,position:build.door,campJournal:{version:1,seasons:['summer']},...(previousJournal?{springJournal:previousJournal}:{})};
+ const r=e.springRound(there),card=e.SPRING_POSTCARDS[season],levels=card.warm+':'+card.cool;
+ assert.equal(r.season,season);assert(r.open);
+ assert.equal(e.checkSpringStep(ready,wash,r.key,'wash','rinse',{}),'unavailable');
+ assert.equal(e.checkSpringStep(there,{x:3,z:5},r.key,'wash','rinse',{}),'too-far');
+ assert.equal(e.checkSpringStep(there,wash,'old','wash','rinse',{}),'stale');
+ assert.equal(e.checkSpringStep({...there,clockMinutes:there.clockMinutes-480},wash,r.key,'wash','rinse',{}),'closed');
+ assert.equal(e.checkSpringStep(there,wash,r.key,'wash','run',{}),'wrong');
+ assert.equal(e.checkSpringStep(there,mix,r.key,'blend',levels,{}),'not-yet');
+ assert.equal(e.checkSpringStep(there,wash,r.key,'wash','rinse',{}),'prepared');
+ const rinsed={wash:'rinse'};
+ assert.equal(e.checkSpringStep(there,mix,r.key,'blend',(card.warm+card.cool)+':0',rinsed),'wrong');
+ assert.equal(e.checkSpringStep(there,mix,r.key,'blend',levels,rinsed),'prepared');
+ const mixed={...rinsed,blend:levels};
+ assert.equal(e.finishSpring(there,rest,r.key,mixed).code,'not-yet');
+ assert.equal(e.checkSpringStep(there,rest,r.key,'rest',season==='spring'?'winter':'spring',mixed),'wrong');
+ const full={...mixed,rest:season};assert.equal(e.checkSpringStep(there,rest,r.key,'rest',season,mixed),'prepared');
+ assert.equal(e.finishSpring(there,wash,r.key,full).code,'too-far');
+ const a=e.finishSpring(there,rest,r.key,full);assert.equal(a.code,'recorded');
+ const saved=e.readIslandSave(e.writeIslandSave(a.next));
+ assert.deepEqual(saved.springJournal,{version:1,seasons:[...(previousJournal?.seasons??[]),season]});
+ previousJournal=saved.springJournal;
+ for(const k of ['coins','energy','inventory','position','facilityConstruction','campJournal'])assert.deepEqual(saved[k],there[k]);
+ assert.equal(e.finishSpring(saved,rest,r.key,full).code,'already');
+ const corrupted=JSON.parse(e.writeIslandSave(saved));corrupted.state.springJournal.seasons.push(season);
+ assert.equal(e.readIslandSave(JSON.stringify(corrupted)),null);
+}
+assert.deepEqual(previousJournal.seasons,e.SPRING_SEASONS);
+console.log('PASS 4 seasons, unlock and build, walkable route, rinse/mix/season/order, stale/closed/far, postcard persistence and duplicates, camp and resources unchanged');

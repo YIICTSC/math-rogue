@@ -1,0 +1,26 @@
+.gm-red-desk,.gm-red-empty {display:grid;gap:12px;width:min(100%,670px);align-self:center}
+.gm-red-desk nav {display:flex;flex-wrap:wrap;gap:8px}
+.gm-game .gm-red-desk button {font-size:clamp(14px,1.4vw,17px);padding:.45em .75em;line-height:1.38}
+.gm-red-desk nav button {flex:auto}
+.gm-game .gm-red-desk nav button[aria-pressed=true] {background:#a7eedb;box-shadow:0 3px 0 #469380;border-color:#bcffed}
+.gm-red-sheet {display:grid;gap:10px;padding:clamp(13px,3vw,24px);border-radius:6px 22px 16px 6px;color:#1c433f;line-height:1.55;background:linear-gradient(90deg,#f2d7b4 5px,transparent 5px),repeating-linear-gradient(#fffbea 0 27px,#e1ece0 27px 28px);box-shadow:0 5px #ebd4ac,0 9px #183538}
+.gm-red-sheet:focus {outline:2px solid #ffd386}
+.gm-red-sheet header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gm-red-sheet header b {padding:4px 10px;border-radius:40%;border:3px double;color:#a82a22;transform:rotate(-6deg)}
+.gm-red-sheet h3,.gm-red-sheet header small {color:#2c6d65;letter-spacing:.03em;font-weight:900;margin:0}
+.gm-red-sheet h3 {font-size:.95em}
+.gm-red-proof {background:#e9f2dc;padding:8px 12px;border-radius:10px;font-size:.93em}
+.gm-red-lines {display:grid;gap:7px}
+.gm-game .gm-red-lines button {text-align:left;border-radius:9px;background:#fffefd;border:1px solid #8db9ac;box-shadow:0 2px #bbcabc}
+.gm-game .gm-red-lines button[aria-pressed=true] {background:#15544f;color:#fff;box-shadow:none}
+.gm-red-lines small {display:block;text-align:right;color:#fcdf86}
+.gm-red-sheet aside {border-left:4px solid #be4745;padding:7px 11px;background:#ffebe2;color:#992f21;border-radius:3px 10px 10px 3px}
+.gm-red-sheet[data-reading] h3+p {border-bottom:1px dashed #357c75;padding-bottom:10px;font-size:1.08em}
+@media(min-width:800px){
+ .gm-red-desk {max-width:800px;width:100%;grid-template-columns:172px minmax(0,1fr);gap:20px}
+ .gm-red-desk nav {flex-direction:column;align-self:start}
+}
+@media(max-height:700px){
+ .gm-red-sheet,.gm-red-desk {gap:7px}
+ .gm-red-sheet {padding:9px 13px}
+}

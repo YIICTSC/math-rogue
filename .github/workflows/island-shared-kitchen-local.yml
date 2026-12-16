@@ -1,0 +1,60 @@
+name: Island shared kitchen in local visits
+on:
+  push:
+    branches: [codex/island-visit-shared-kitchen]
+    paths: ['.github/workflows/island-shared-kitchen-local.yml','src/mini-games/gakuro-island/**','server/islandVisit*','scripts/test-gakuro-island-visit-cook*.mjs','scripts/test-island-visit-gift-production-off.mjs']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [cook, existing, ordinary, production]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/island-visit-gift
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 30
+          persist-credentials: false
+          sparse-checkout: |
+            .agents
+            src
+            server
+            scripts
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: git merge-base --is-ancestor 25d93466bc5a1adb263006265575eb9f49b32012 HEAD && git diff --quiet 11dcfd14556bebc89f126f03fe733cf2ebff8677 HEAD -- package.json pnpm-lock.yaml public vite.config.ts
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: ${{ matrix.check == 'cook' }}
+        run: pnpm run typecheck && node scripts/test-gakuro-island-visit-cook.mjs && node scripts/test-gakuro-island-visit-cook-browser.mjs
+      - if: ${{ matrix.check == 'existing' }}
+        run: node scripts/test-island-visit-gift-browser.mjs && node scripts/test-gakuro-island-visit-farm-browser.mjs
+      - if: ${{ matrix.check == 'ordinary' }}
+        run: |
+          for suite in room adapter loopback composed panel cooperative-walk cooperative-loopback tls-loopback treasure build pond; do
+            node "scripts/test-gakuro-island-visit-$suite.mjs"
+          done
+          QA_ISLAND_VISIT_COOP=1 QA_ISLAND_VISIT_TREASURE=1 QA_ISLAND_VISIT_BUILD=1 QA_ISLAND_VISIT_POND=1 node scripts/test-gakuro-island-visit-ui-browser.mjs
+      - if: ${{ matrix.check == 'production' }}
+        run: node scripts/test-island-visit-gift-production-off.mjs
+      - if: ${{ success() && matrix.check == 'cook' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: island-visit-cook-anonymous
+          path: /tmp/island-visit-gift/local-island-kitchen-*.png
+          if-no-files-found: error

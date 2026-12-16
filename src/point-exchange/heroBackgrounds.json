@@ -1,0 +1,842 @@
+[
+  {
+    "heroId": "aster",
+    "styleId": "notebook",
+    "name": [
+      "アステルと星路の地図",
+      "Aster and the chart of stars",
+      "アステルと ほしみちの ちず"
+    ]
+  },
+  {
+    "heroId": "lyra",
+    "styleId": "notebook",
+    "guests": [
+      "aster"
+    ],
+    "name": [
+      "リュラの星芽温室",
+      "Lyra’s greenhouse of star seedlings",
+      "リュラの ほしめの おんしつ"
+    ]
+  },
+  {
+    "heroId": "aster",
+    "styleId": "pixel",
+    "guests": [
+      "lyra"
+    ],
+    "name": [
+      "アステルと夜市の灯精",
+      "Aster and the night-market lantern sprite",
+      "アステルと よいちの ひかりの ようせい"
+    ]
+  },
+  {
+    "heroId": "lyra",
+    "styleId": "pixel",
+    "name": [
+      "リュラと灯蛾の小径",
+      "Lyra and the lantern-moth trail",
+      "リュラと ひかりの ガの こみち"
+    ]
+  },
+  {
+    "heroId": "high-school-warrior",
+    "styleId": "study",
+    "name": [
+      "反逆の高校生と夕映えの風鈴",
+      "The rebel student and the twilight chimes",
+      "はんぎゃくの こうこうせいと ゆうばえの ふうりん"
+    ]
+  },
+  {
+    "heroId": "high-school-caretaker",
+    "styleId": "ink",
+    "guests": [
+      "magic-ren"
+    ],
+    "name": [
+      "生物部の先輩と雨の温室",
+      "The biology club senior and the rainlit greenhouse",
+      "せいぶつぶの せんぱいと あめの おんしつ"
+    ]
+  },
+  {
+    "heroId": "high-school-assassin",
+    "styleId": "sky",
+    "name": [
+      "謎めく転入生と雲海の朝",
+      "The mysterious transfer student above the clouds",
+      "なぞめく てんにゅうせいと うんかいの あさ"
+    ]
+  },
+  {
+    "heroId": "high-school-mage",
+    "styleId": "oil",
+    "guests": [
+      "magic-minato"
+    ],
+    "name": [
+      "化学研究会長とプリズムの工房",
+      "The chemistry club president and the prism workshop",
+      "かがくけんきゅうかいちょうと プリズムの こうぼう"
+    ]
+  },
+  {
+    "heroId": "high-school-dodgeball",
+    "styleId": "pudding",
+    "name": [
+      "バスケ部エースと放課後のシュート",
+      "The basketball ace’s after-school shot",
+      "バスケぶエースと ほうかごの シュート"
+    ]
+  },
+  {
+    "heroId": "high-school-bard",
+    "styleId": "cast-2",
+    "guests": [
+      "magic-yamato"
+    ],
+    "name": [
+      "放送部ディレクターと夜の電波塔",
+      "The broadcasting director and the midnight radio tower",
+      "ほうそうぶディレクターと よるの でんぱとう"
+    ]
+  },
+  {
+    "heroId": "high-school-librarian",
+    "styleId": "experiment",
+    "name": [
+      "文芸部書記と本の塔",
+      "The literature club secretary and the tower of books",
+      "ぶんげいぶしょきと ほんの とう"
+    ]
+  },
+  {
+    "heroId": "high-school-chef",
+    "styleId": "cast-8",
+    "guests": [
+      "magic-elliot"
+    ],
+    "name": [
+      "学食の料理長と焼きたての林檎タルト",
+      "The cafeteria chef and the freshly baked apple tart",
+      "がくしょくの りょうりちょうと やきたての りんごタルト"
+    ]
+  },
+  {
+    "heroId": "high-school-gardener",
+    "styleId": "rain",
+    "name": [
+      "園芸部部長と雨上がりの苗床",
+      "The gardening club captain and the nursery after rain",
+      "えんげいぶぶちょうと あめあがりの なえどこ"
+    ]
+  },
+  {
+    "heroId": "magic-akari",
+    "styleId": "cast-10",
+    "guests": [
+      "dungeons2-lyria"
+    ],
+    "name": [
+      "星宮あかりと星を指す羅針盤",
+      "Akari Hoshimiya and the star compass",
+      "ほしみやあかりと ほしを さす らしんばん"
+    ]
+  },
+  {
+    "heroId": "magic-shizuku",
+    "styleId": "chibi",
+    "name": [
+      "水城しずくと月明かりの紙舟",
+      "Shizuku Mizuki and the moonlit paper boat",
+      "みずきしずくと つきあかりの かみぶね"
+    ]
+  },
+  {
+    "heroId": "magic-hiyori",
+    "styleId": "cast-13",
+    "guests": [
+      "dungeons2-flora"
+    ],
+    "name": [
+      "花咲ひよりとフェルトの花飾り",
+      "Hiyori Hanasaki and the felt flower garland",
+      "はなさきひよりと フェルトの はなかざり"
+    ]
+  },
+  {
+    "heroId": "magic-tsubasa",
+    "styleId": "ink",
+    "name": [
+      "火神つばさと風の屋上",
+      "Tsubasa Kagami and the rooftop winds",
+      "かがみつばさと かぜの おくじょう"
+    ]
+  },
+  {
+    "heroId": "magic-rei",
+    "styleId": "cast-20",
+    "guests": [
+      "dungeons2-aurene"
+    ],
+    "name": [
+      "黒羽れいと月の庭の灯籠",
+      "Rei Kuroha and the lantern in the moon garden",
+      "くろはれいと つきの にわの とうろう"
+    ]
+  },
+  {
+    "heroId": "magic-madoka",
+    "styleId": "oil",
+    "name": [
+      "翠川まどかと翡翠の観測室",
+      "Madoka Midorikawa and the jade observatory",
+      "みどりかわまどかと ひすいの かんそくしつ"
+    ]
+  },
+  {
+    "heroId": "magic-koharu",
+    "styleId": "notebook",
+    "guests": [
+      "dungeons2-leon"
+    ],
+    "name": [
+      "風森こはると風の羅針盤",
+      "Koharu Kazamori and the wind compass",
+      "かざもりこはると かぜの らしんばん"
+    ]
+  },
+  {
+    "heroId": "magic-mirai",
+    "styleId": "cast-2",
+    "name": [
+      "紫藤みらいと星を映す劇場",
+      "Mirai Shido and the theater of projected stars",
+      "しどうみらいと ほしを うつす げきじょう"
+    ]
+  },
+  {
+    "heroId": "magic-sera",
+    "styleId": "study",
+    "guests": [
+      "dungeons2-leif"
+    ],
+    "name": [
+      "白峰セラと空を舞う紙の鳥",
+      "Sera Shiramine and the paper bird in flight",
+      "しらみねセラと そらを まう かみの とり"
+    ]
+  },
+  {
+    "heroId": "magic-ren",
+    "styleId": "cast-8",
+    "name": [
+      "朝霧 蓮と温室の古い羅針盤",
+      "Ren Asagiri and the old compass in the conservatory",
+      "あさぎり れんと おんしつの ふるい らしんばん"
+    ]
+  },
+  {
+    "heroId": "magic-soma",
+    "styleId": "sky",
+    "guests": [
+      "mio"
+    ],
+    "name": [
+      "御影 颯真と雲海の星図",
+      "Soma Mikage and the star chart above the clouds",
+      "みかげ そうまと うんかいの せいず"
+    ]
+  },
+  {
+    "heroId": "magic-minato",
+    "styleId": "cast-10",
+    "name": [
+      "白石 湊と雪の時計台",
+      "Minato Shiraishi and the snowy clocktower",
+      "しらいし みなとと ゆきの とけいだい"
+    ]
+  },
+  {
+    "heroId": "magic-yamato",
+    "styleId": "cast-13",
+    "name": [
+      "黒瀬 大和と冬のランタン工房",
+      "Yamato Kurose and the winter lantern workshop",
+      "くろせ やまとと ふゆの ランタンこうぼう"
+    ]
+  },
+  {
+    "heroId": "magic-elliot",
+    "styleId": "cast-20",
+    "name": [
+      "エリオット・ノクスと月の資料室",
+      "Elliot Nox and the moon archive",
+      "エリオット・ノクスと つきの しりょうしつ"
+    ]
+  },
+  {
+    "heroId": "dungeons2-lyria",
+    "styleId": "notebook",
+    "name": [
+      "リリアと港の星の羅針盤",
+      "Lyria and the harbor star compass",
+      "リリアと みなとの ほしの らしんばん"
+    ]
+  },
+  {
+    "heroId": "dungeons2-flora",
+    "styleId": "study",
+    "name": [
+      "フローラと森へ運ぶ花の種",
+      "Flora and the flower seeds for the woods",
+      "フローラと もりへ はこぶ はなの たね"
+    ]
+  },
+  {
+    "heroId": "dungeons2-aurene",
+    "styleId": "sky",
+    "name": [
+      "オーレネと空に届く陽光",
+      "Aurene and the sunlit heights",
+      "オーレネと そらに とどく ようこう"
+    ]
+  },
+  {
+    "heroId": "dungeons2-leon",
+    "styleId": "pudding",
+    "name": [
+      "ちびレオンの風と水たまり",
+      "Little Leon and the wind and puddles",
+      "ちびレオンの かぜと みずたまり"
+    ]
+  },
+  {
+    "heroId": "dungeons2-leif",
+    "styleId": "experiment",
+    "name": [
+      "ちびリーフと森の木の葉",
+      "Little Leif and the woodland leaves",
+      "ちびリーフと もりの このは"
+    ]
+  },
+  {
+    "heroId": "mio",
+    "styleId": "rain",
+    "name": [
+      "ミオと雨が残した宝石",
+      "Mio and the jewels left by the rain",
+      "ミオと あめが のこした ほうせき"
+    ]
+  },
+  {
+    "heroId": "magic-riku",
+    "styleId": "pudding",
+    "guests": [
+      "dungeons2-leif"
+    ],
+    "name": [
+      "天音 理玖とリーフの風と時",
+      "Riku and Leif follow wind and time",
+      "あまね りくと リーフの かぜと とき"
+    ]
+  },
+  {
+    "heroId": "magic-leon",
+    "styleId": "experiment",
+    "guests": [
+      "mio"
+    ],
+    "name": [
+      "神代 レオンとミオの秋のたより",
+      "Leon and Mio share an autumn message",
+      "かみしろ レオンと ミオの あきの たより"
+    ]
+  },
+  {
+    "heroId": "magic-sakuya",
+    "styleId": "rain",
+    "guests": [
+      "aster"
+    ],
+    "name": [
+      "九条 朔夜とアステルの雨だより",
+      "Sakuya and Aster in the rain",
+      "くじょう さくやと アステルの あめだより"
+    ]
+  },
+  {
+    "heroId": "dungeons2-celis",
+    "styleId": "chibi",
+    "guests": [
+      "high-school-warrior"
+    ],
+    "name": [
+      "セリスと反逆の高校生の手づくり日和",
+      "Celis and the rebel student make little crafts",
+      "セリスと はんぎゃくの こうこうせいの てづくりびより"
+    ]
+  },
+  {
+    "heroId": "dungeons2-noctia",
+    "styleId": "ink",
+    "guests": [
+      "high-school-assassin"
+    ],
+    "name": [
+      "ノクティアと謎めく転入生の夜の記録",
+      "Noctia and the transfer student’s night records",
+      "ノクティアと なぞめく てんにゅうせいの よるの きろく"
+    ]
+  },
+  {
+    "heroId": "dungeons2-ignis",
+    "styleId": "oil",
+    "guests": [
+      "high-school-dodgeball"
+    ],
+    "name": [
+      "イグニスとバスケ部エースの光のコート",
+      "Ignis and the basketball ace on the sunlit court",
+      "イグニスと バスケぶエースの ひかりの コート"
+    ]
+  },
+  {
+    "heroId": "dungeons2-orion",
+    "styleId": "cast-2",
+    "guests": [
+      "high-school-librarian"
+    ],
+    "name": [
+      "オリオンと文芸部書記の物語の灯",
+      "Orion and the literary secretary keep a story alight",
+      "オリオンと ぶんげいぶしょきの ものがたりの あかり"
+    ]
+  },
+  {
+    "heroId": "nagi",
+    "styleId": "cast-8",
+    "guests": [
+      "high-school-gardener"
+    ],
+    "name": [
+      "ナギと園芸部部長の海辺の花",
+      "Nagi and the gardening captain’s seaside flowers",
+      "ナギと えんげいぶぶちょうの うみべの はな"
+    ]
+  },
+  {
+    "heroId": "sena",
+    "styleId": "cast-10",
+    "guests": [
+      "magic-shizuku"
+    ],
+    "name": [
+      "セナと水城しずくの海を照らす灯",
+      "Sena and Shizuku: A Light for the Sea",
+      "セナと みずきしずくの うみを てらす あかり"
+    ]
+  },
+  {
+    "heroId": "high-school-warrior",
+    "styleId": "film",
+    "guests": [
+      "magic-sera"
+    ],
+    "name": [
+      "反逆の高校生と白峰セラの雨上がり",
+      "After the Rain with the Rebellious Student and Sera",
+      "はんぎゃくの こうこうせいと しらみねセラの あめあがり"
+    ]
+  },
+  {
+    "heroId": "high-school-caretaker",
+    "styleId": "stars",
+    "name": [
+      "生物部の先輩と星の庭",
+      "The Biology Club Senior and the Garden of Stars",
+      "せいぶつぶの せんぱいと ほしの にわ"
+    ]
+  },
+  {
+    "heroId": "high-school-assassin",
+    "styleId": "paper",
+    "guests": [
+      "magic-soma"
+    ],
+    "name": [
+      "謎めく転入生と御影颯真の紙の星",
+      "The Transfer Student and Soma’s Paper Stars",
+      "なぞめく てんにゅうせいと みかげそうまの かみの ほし"
+    ]
+  },
+  {
+    "heroId": "high-school-mage",
+    "styleId": "tree",
+    "name": [
+      "化学研究会長と花の実験室",
+      "The Chemistry Club President’s Botanical Laboratory",
+      "かがくけんきゅうかいちょうと はなの じっけんしつ"
+    ]
+  },
+  {
+    "heroId": "high-school-dodgeball",
+    "styleId": "pixel",
+    "guests": [
+      "magic-riku"
+    ],
+    "name": [
+      "バスケ部エースと天音理玖の練習日",
+      "The Basketball Ace and Riku’s Practice Day",
+      "バスケぶエースと あまねりくの れんしゅうび"
+    ]
+  },
+  {
+    "heroId": "high-school-bard",
+    "styleId": "garden",
+    "name": [
+      "放送部ディレクターと雨の音",
+      "The Broadcasting Director and the Sound of Rain",
+      "ほうそうぶディレクターと あめの おと"
+    ]
+  },
+  {
+    "heroId": "high-school-librarian",
+    "styleId": "cast-6",
+    "guests": [
+      "magic-leon"
+    ],
+    "name": [
+      "文芸部書記と神代レオンの物語のしおり",
+      "The Literary Secretary and Leon’s Bookmark",
+      "ぶんげいぶしょきと かみしろレオンの ものがたりの しおり"
+    ]
+  },
+  {
+    "heroId": "high-school-chef",
+    "styleId": "sakura",
+    "name": [
+      "学食の料理長と桜の食卓",
+      "The Cafeteria Chef’s Cherry Blossom Table",
+      "がくしょくの りょうりちょうと さくらの しょくたく"
+    ]
+  },
+  {
+    "heroId": "high-school-gardener",
+    "styleId": "cast-9",
+    "guests": [
+      "magic-sakuya"
+    ],
+    "name": [
+      "園芸部部長と九条朔夜の花の便り",
+      "The Gardening Captain and Sakuya’s Flower Letter",
+      "えんげいぶぶちょうと くじょうさくやの はなの たより"
+    ]
+  },
+  {
+    "heroId": "magic-akari",
+    "styleId": "snow",
+    "name": [
+      "星宮あかりの雪の日の星",
+      "Akari’s Snow-Day Star",
+      "ほしみやあかりの ゆきの ひの ほし"
+    ]
+  },
+  {
+    "heroId": "magic-shizuku",
+    "styleId": "cast-12",
+    "guests": [
+      "dungeons2-celis"
+    ],
+    "name": [
+      "水城しずくとセリスの青いひかり",
+      "Shizuku and Celis’s Blue Light",
+      "みずきしずくと セリスの あおい ひかり"
+    ]
+  },
+  {
+    "heroId": "magic-hiyori",
+    "styleId": "film",
+    "name": [
+      "花咲ひよりの春の贈りもの",
+      "Hiyori’s Spring Gift",
+      "はなさきひよりの はるの おくりもの"
+    ]
+  },
+  {
+    "heroId": "magic-tsubasa",
+    "styleId": "cast-19",
+    "guests": [
+      "dungeons2-noctia"
+    ],
+    "name": [
+      "火神つばさとノクティアの小さな灯り",
+      "Tsubasa and Noctia’s Little Light",
+      "かがみつばさと ノクティアの ちいさな あかり"
+    ]
+  },
+  {
+    "heroId": "magic-rei",
+    "styleId": "paper",
+    "name": [
+      "黒羽れいの紙が織る季節",
+      "Rei’s Seasons in Paper",
+      "くろはれいの かみが おる きせつ"
+    ]
+  },
+  {
+    "heroId": "magic-madoka",
+    "styleId": "cast-21",
+    "guests": [
+      "dungeons2-ignis"
+    ],
+    "name": [
+      "翠川まどかとイグニスの旅の色",
+      "Madoka and Ignis: Colors of the Journey",
+      "みどりかわまどかと イグニスの たびの いろ"
+    ]
+  },
+  {
+    "heroId": "magic-koharu",
+    "styleId": "pixel",
+    "name": [
+      "風森こはると風の通り道",
+      "Koharu’s Trail of the Wind",
+      "かぜもりこはると かぜの とおりみち"
+    ]
+  },
+  {
+    "heroId": "magic-mirai",
+    "styleId": "window",
+    "guests": [
+      "dungeons2-orion"
+    ],
+    "name": [
+      "紫藤みらいとオリオンの星の手紙",
+      "Mirai and Orion’s Starlit Letter",
+      "しどうみらいと オリオンの ほしの てがみ"
+    ]
+  },
+  {
+    "heroId": "magic-sera",
+    "styleId": "cast-6",
+    "name": [
+      "白峰セラの光を待つ朝",
+      "Sera Waits for the Light",
+      "しらみねセラの ひかりを まつ あさ"
+    ]
+  },
+  {
+    "heroId": "magic-ren",
+    "styleId": "stars",
+    "guests": [
+      "nagi"
+    ],
+    "name": [
+      "朝霧蓮とナギの星の道しるべ",
+      "Ren and Nagi’s Starlit Waymarks",
+      "あさぎりれんと ナギの ほしの みちしるべ"
+    ]
+  },
+  {
+    "heroId": "magic-soma",
+    "styleId": "cast-9",
+    "name": [
+      "御影颯真と紙星の見える丘",
+      "Soma Mikage and the Hill of Paper Stars",
+      "みかげそうまと かみぼしの おか"
+    ]
+  },
+  {
+    "heroId": "magic-minato",
+    "styleId": "tree",
+    "guests": [
+      "sena"
+    ],
+    "name": [
+      "白石湊とセナの樹の図書室",
+      "Minato and Sena in the Library Tree",
+      "しらいしみなとと セナの きの としょしつ"
+    ]
+  },
+  {
+    "heroId": "magic-riku",
+    "styleId": "cast-12",
+    "name": [
+      "天音理玖の水辺の時計",
+      "Riku’s Waterside Timepiece",
+      "あまねりくの みずべの とけい"
+    ]
+  },
+  {
+    "heroId": "magic-yamato",
+    "styleId": "garden",
+    "guests": [
+      "nagi"
+    ],
+    "name": [
+      "黒瀬大和とナギの雨の道",
+      "Yamato and Nagi’s Rainy Path",
+      "くろせやまとと ナギの あめの みち"
+    ]
+  },
+  {
+    "heroId": "magic-leon",
+    "styleId": "cast-19",
+    "name": [
+      "神代レオンと羊毛の庭",
+      "Leon’s Felt Garden",
+      "かみしろレオンと ようもうの にわ"
+    ]
+  },
+  {
+    "heroId": "magic-elliot",
+    "styleId": "sakura",
+    "guests": [
+      "sena"
+    ],
+    "name": [
+      "エリオットとセナの潮風だより",
+      "Elliot and Sena’s Sea Breeze",
+      "エリオットと セナの しおかぜ だより"
+    ]
+  },
+  {
+    "heroId": "magic-sakuya",
+    "styleId": "cast-21",
+    "name": [
+      "九条朔夜の旅の光",
+      "Sakuya and the Light of Travel",
+      "くじょうさくやの たびの ひかり"
+    ]
+  },
+  {
+    "heroId": "dungeons2-lyria",
+    "styleId": "snow",
+    "guests": [
+      "lyra"
+    ],
+    "name": [
+      "リリアとリュラの雪の日",
+      "Lyria and Lyra’s Snowy Day",
+      "リリアと リュラの ゆきの ひ"
+    ]
+  },
+  {
+    "heroId": "dungeons2-celis",
+    "styleId": "window",
+    "name": [
+      "セリスの氷のきらめき",
+      "Celis and the Glitter of Ice",
+      "セリスの こおりの きらめき"
+    ]
+  },
+  {
+    "heroId": "dungeons2-flora",
+    "styleId": "film",
+    "guests": [
+      "high-school-caretaker"
+    ],
+    "name": [
+      "フローラと生物部の先輩の森便り",
+      "Flora and the Biology Senior’s Woodland Greeting",
+      "フローラと せいぶつぶの せんぱいの もりだより"
+    ]
+  },
+  {
+    "heroId": "dungeons2-noctia",
+    "styleId": "stars",
+    "name": [
+      "ノクティアの月の本棚",
+      "Noctia’s Moonlit Bookshelf",
+      "ノクティアの つきの ほんだな"
+    ]
+  },
+  {
+    "heroId": "dungeons2-aurene",
+    "styleId": "paper",
+    "guests": [
+      "high-school-mage"
+    ],
+    "name": [
+      "オーレネと化学研究会長の紙の花",
+      "Aurene and the Chemistry President’s Paper Flowers",
+      "オーレネと かがくけんきゅうかいちょうの かみの はな"
+    ]
+  },
+  {
+    "heroId": "dungeons2-ignis",
+    "styleId": "tree",
+    "name": [
+      "イグニスの黄昏の灯り",
+      "Ignis and the Twilight Lantern",
+      "イグニスの たそがれの あかり"
+    ]
+  },
+  {
+    "heroId": "dungeons2-leon",
+    "styleId": "pixel",
+    "guests": [
+      "high-school-bard"
+    ],
+    "name": [
+      "レオンと放送部ディレクターの街の音",
+      "Leon and the Broadcasting Director’s City Sounds",
+      "レオンと ほうそうぶディレクターの まちの おと"
+    ]
+  },
+  {
+    "heroId": "dungeons2-orion",
+    "styleId": "garden",
+    "name": [
+      "オリオンと月の灯台",
+      "Orion and the Moonlit Lighthouse",
+      "オリオンと つきの とうだい"
+    ]
+  },
+  {
+    "heroId": "dungeons2-leif",
+    "styleId": "cast-6",
+    "guests": [
+      "high-school-chef"
+    ],
+    "name": [
+      "リーフと学食の料理長の粉ひき小屋",
+      "Leif and the Cafeteria Chef’s Flour Mill",
+      "リーフと がくしょくの りょうりちょうの こなひきごや"
+    ]
+  },
+  {
+    "heroId": "nagi",
+    "styleId": "sakura",
+    "name": [
+      "ナギと水辺の星",
+      "Nagi and the Waterside Star",
+      "ナギと みずべの ほし"
+    ]
+  },
+  {
+    "heroId": "mio",
+    "styleId": "cast-9",
+    "guests": [
+      "magic-akari"
+    ],
+    "name": [
+      "ミオと星宮あかりの野の花便り",
+      "Mio and Akari’s Wildflower Gift",
+      "ミオと ほしみやあかりの ののはなだより"
+    ]
+  },
+  {
+    "heroId": "sena",
+    "styleId": "snow",
+    "name": [
+      "セナの雪の星灯り",
+      "Sena’s Snowy Starlight",
+      "セナの ゆきの ほしあかり"
+    ]
+  }
+]

@@ -1,0 +1,73 @@
+.island-lodge { display:grid; gap:.65rem; min-width:0; }
+.island-lodge-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; }
+.island-lodge-head h3,.island-lodge p { margin:.2rem 0; }
+.island-lodge-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+.island-lodge button { min-width:44px; min-height:44px; max-width:100%; }
+.island-lodge-stage { position:relative; isolation:isolate; width:100%; height:clamp(118px,26vh,224px);
+ overflow:hidden; border:1px solid #ac9c7a; border-radius:.72rem; background:#dfe3cf; }
+.island-lodge-stage canvas,.island-lodge-stage svg { width:100%; height:100%; display:block; }
+.island-lodge-guest { display:flex; align-items:center; gap:.5rem; padding:.55rem .65rem; border:1px solid #a39166; border-radius:.55rem; }
+.island-lodge-guest svg { flex:none; }
+@media(max-height:460px) and (orientation:landscape){
+ .island-lodge-stage { height:116px; }
+}
+
+.island-lodge [data-island-lodge-theme-choice][aria-pressed="true"] {
+  outline:2px solid currentColor; outline-offset:-3px; font-weight:750;
+}
+
+.island-lodge-site,.island-lodge-site-grid { display:grid; gap:.65rem; min-width:0; }
+.island-lodge-site-grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+.island-lodge-site-map { min-width:0; }
+.island-lodge-site-map svg { display:block; width:100%; max-height:14rem; }
+.island-lodge-site-legend { display:flex; gap:.4rem .65rem; flex-wrap:wrap; padding:0; margin:.35rem 0 0; list-style:none; }
+.island-lodge-site-legend li { display:flex; align-items:center; gap:.26rem; }
+.island-lodge-site-legend span { width:.76rem; height:.76rem; border:1px solid #402f1e; display:inline-block; flex:none; }
+.island-lodge-legend-plot { background:#79472b; }
+.island-lodge-legend-entrance { background:#fff1a6; border-radius:50%; }
+.island-lodge-legend-route { background:#1b466d; }
+.island-lodge-site-exterior { margin:0; min-width:0; }
+.island-lodge-site-exterior figcaption { margin-top:.28rem; }
+@media(max-width:480px) and (orientation:portrait){ .island-lodge-site-grid { grid-template-columns:minmax(0,1fr); } }
+
+.island-lodge-stage.island-lodge-stage-walk {
+ height:clamp(212px,44dvh,460px);
+ background:linear-gradient(155deg,#e7e9d7,#c2d8c9);
+}
+.island-lodge-stage.island-lodge-stage-walk svg { max-height:none!important; }
+.gakuro-island .island-interior-sheet[data-island-interior=lodge] {
+ padding-bottom:max(7rem,calc(6rem + env(safe-area-inset-bottom)));
+}
+@media(max-height:460px) and (orientation:landscape){
+ .island-lodge-stage.island-lodge-stage-walk {height:clamp(136px,51dvh,230px);}
+}
+.island-lodge-counter-menu {display:grid;gap:.62rem;min-width:0;}
+@media(min-width:720px){
+ .island-lodge-walk-reception{
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+  align-items:start;
+ }
+ .island-lodge-walk-reception > :is(header,small){grid-column:1 / -1;}
+ .island-lodge-walk-reception .island-lodge-counter-menu{
+  max-height:clamp(132px,49dvh,465px); overflow:auto; overscroll-behavior:contain;
+  padding:0 .35rem .35rem 0;
+ }
+}
+.island-lodge-walk-reception .island-lodge-head h3:focus { outline:none; }
+.island-lodge-walk-reception .island-lodge-head h3 { font-size:1.12rem; }
+
+/* Keep the floating stick in the same clear lower-left area as outdoors,
+   even when tall content needs to scroll on touch displays. */
+.gakuro-island .island-interior-sheet[data-island-interior=lodge]:has(>.island-lodge-walk-reception) {
+ display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;
+ padding-bottom:max(7rem,calc(6rem + env(safe-area-inset-bottom)));
+}
+.island-lodge-walk-reception {
+ min-height:0; overflow:auto; overscroll-behavior:contain; padding-inline-end:.25rem;
+}
+
+.island-lodge-season { margin-block: .5rem; min-width: 0; }
+.island-lodge-season .island-lodge-actions { flex-wrap: wrap; }
+.island-lodge-season .island-lodge-actions button { display:inline-flex; align-items:center; gap:.36rem; min-height:44px; }
+.island-lodge-season [aria-pressed="true"] { outline: 2px solid #457763; outline-offset: -2px; }
+.island-lodge-scene-swatch { display:inline-block; width: 1.2rem; height: .84rem; border: 2px solid; border-radius: .24rem; flex: none; }

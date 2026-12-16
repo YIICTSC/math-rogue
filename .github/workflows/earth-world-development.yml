@@ -1,0 +1,299 @@
+name: Earth World development checks
+on:
+  push:
+    branches: [main, 'codex/earth-world-*']
+    paths:
+      - 'src/rpg/**'
+      - 'server/**'
+      - 'public/earth-world/**'
+      - 'scripts/*earth*'
+      - 'scripts/test-rpg-camera-*.mjs'
+      - 'scripts/test-rpg-flight-controls.mjs'
+      - 'scripts/test-rpg-creative-browser.mjs'
+      - 'scripts/test-rpg-local-saves-browser.mjs'
+      - 'scripts/test-rpg-build-room-browser.mjs'
+      - 'scripts/fixtures/rpg-build-room-entry.tsx'
+      - 'scripts/fixtures/rpg-local-saves.tsx'
+      - '.github/workflows/earth-world-development.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: earth-world-development-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  earth-logic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Pure Earth logic
+        run: |
+          node scripts/test-rpg-earth-world.mjs
+          node scripts/test-rpg-earth-terrain.mjs
+          node scripts/test-rpg-earth-vectors.mjs
+          node scripts/test-rpg-earth-schematic.mjs
+          node scripts/test-rpg-earth-places.mjs
+      - run: node scripts/test-rpg-earth-local.mjs
+      - run: node scripts/test-rpg-earth-road-traffic.mjs
+      - run: node scripts/test-rpg-earth-learning-energy.mjs
+      - run: node scripts/test-rpg-gather-energy.mjs
+      - run: node scripts/test-rpg-earth-atlas.mjs
+      - run: node scripts/test-rpg-earth-expressway-junction.mjs
+      - run: node scripts/test-rpg-earth-expressway-grade-continuity.mjs
+      - run: node scripts/audit-rpg-earth-expressways.mjs --self-test
+      - run: node scripts/test-rpg-earth-heritage-pyramid.mjs
+      - run: node scripts/test-rpg-earth-building-lod.mjs
+      - run: node scripts/test-rpg-earth-building-paint.mjs
+      - run: node scripts/test-rpg-earth-ground-paint.mjs
+      - run: node scripts/test-rpg-earth-human-scale.mjs
+      - run: node scripts/test-rpg-earth-bridge-approach.mjs
+      - run: node scripts/test-rpg-earth-choshi-bridge.mjs
+      - run: node scripts/test-rpg-earth-vector-archive.mjs
+      - run: node scripts/test-rpg-earth-room.mjs
+
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+
+  flight-input:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-rpg-camera-input.mjs
+      - run: node scripts/test-rpg-flight-controls.mjs
+      - run: node scripts/test-rpg-earth-drive-logic.mjs
+      - run: node scripts/test-rpg-earth-speed-zones.mjs
+      - run: node scripts/test-rpg-earth-buggy.mjs
+      - run: node scripts/test-earth-metric-buggy.mjs
+      - run: node scripts/test-earth-road-pedals.mjs
+
+  earth-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-rpg-earth-spawn-browser.mjs
+      - run: node scripts/test-rpg-earth-browser.mjs
+      - run: node scripts/test-rpg-local-saves-browser.mjs
+      - run: node scripts/test-rpg-camera-browser.mjs
+      - run: node scripts/test-rpg-camera-desktop-controls.mjs
+      - run: node scripts/test-rpg-earth-drive-controls.mjs
+      - run: EARTH_CAR_COMPACT=1 node scripts/test-rpg-earth-drive-controls.mjs
+      - run: EARTH_CAR_COMPACT=portrait node scripts/test-rpg-earth-drive-controls.mjs
+      - run: node scripts/test-rpg-earth-dashboard-browser.mjs
+      - run: node scripts/test-rpg-earth-lighting-browser.mjs
+      - run: node scripts/test-rpg-earth-buggy-browser.mjs
+      - run: node scripts/test-rpg-earth-traffic-flow-browser.mjs
+      - run: node scripts/test-rpg-earth-khufu-browser.mjs
+      - run: node scripts/test-rpg-earth-car-visual.mjs
+
+  creative-flight-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Creative flight browser regression
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+        run: |
+          pnpm run dev > /tmp/creative-flight-vite.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:5173/ >/dev/null || { cat /tmp/creative-flight-vite.log; exit 1; }
+          node scripts/test-rpg-creative-browser.mjs
+          node scripts/test-rpg-earth-learning-browser.mjs
+      - name: Save creative flight diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: creative-flight-diagnostics
+          path: |
+            /tmp/creative-flight-vite.log
+            tmp/rpg-creative-qa/
+            tmp/rpg-build-learning/
+            test-results/
+            playwright-report/
+          if-no-files-found: warn
+
+  rpg-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test:rpg
+      - run: pnpm run test:rpg:code-lab
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run server:build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Web build without deployment
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+          VITE_WEB_PERFORMANCE_MODE: 'true'
+          VITE_WEB_PRELOAD_ENABLED: 'false'
+        run: pnpm run build
+      - run: node scripts/verify-web-startup-budget.mjs
+
+      - name: Wide world server and package report
+        run: |
+          node scripts/test-rpg-earth-atlas-server.mjs
+          du -sh dist dist/earth-world
+
+
+  verify:
+    if: ${{ always() }}
+    needs: [earth-logic, typecheck, flight-input, earth-browser, creative-flight-browser, rpg-test, build, code-lab-browser, earth-peer-network]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every verification job to pass
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"' | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success")'
+
+  code-lab-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Code Lab browser regression
+        env:
+          VITE_ENABLE_DEBUG_FEATURES: 'true'
+        run: |
+          pnpm run dev > /tmp/code-lab-vite.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 120); do if curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:5173/ >/dev/null || { cat /tmp/code-lab-vite.log; exit 1; }
+          node scripts/test-rpg-code-lab-modal.mjs
+      - run: node scripts/test-rpg-code-lab-preview-camera.mjs
+      - run: node scripts/test-rpg-code-lab-relative-browser.mjs
+
+  earth-peer-network:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Install loopback TURN server
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y coturn
+      - name: Verify a wide world peer room
+        run: |
+          turnserver -n --listening-port=9048 --listening-ip=127.0.0.1 --relay-ip=127.0.0.1 \
+            --no-cli --no-tls --no-dtls --no-udp --allow-loopback-peers --no-multicast-peers \
+            --realm=earth.test --lt-cred-mech --user=earth-test:earth-test-password \
+            --min-port=49000 --max-port=49900 --userdb="$RUNNER_TEMP/earth-turn.sqlite" \
+            --pidfile="$RUNNER_TEMP/earth-turn.pid" --log-file=stdout > "$RUNNER_TEMP/earth-turn.log" 2>&1 &
+          relay=$!
+          trap 'kill "$relay" 2>/dev/null || true' EXIT
+          sleep 1
+          kill -0 "$relay" || { cat "$RUNNER_TEMP/earth-turn.log"; exit 1; }
+          export RPG_EARTH_TURN_URL='turn:127.0.0.1:9048?transport=tcp'
+          export RPG_EARTH_PEERS=2
+          RPG_EARTH_PEER_MODE=wide node scripts/test-rpg-earth-peer-load.mjs
+          RPG_BUILD_ROOM_QA=tmp/rpg-build-room node scripts/test-rpg-build-room-browser.mjs
+      - name: Save build-room browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpg-build-room-browser
+          path: tmp/rpg-build-room/*.png
+          if-no-files-found: ignore
+          retention-days: 7

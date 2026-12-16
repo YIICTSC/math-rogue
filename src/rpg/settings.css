@@ -1,0 +1,116 @@
+.rpg-life-backdrop.rpg-settings-backdrop {
+  z-index: 220;
+}
+.rpg-life.rpg-settings {
+  color: #f5f2e8;
+  background: #183238;
+  color-scheme: dark;
+  width: min(600px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  display: flex;
+  flex-direction: column;
+}
+.rpg-settings header {
+  padding: 12px;
+  flex-shrink: 0;
+}
+.rpg-settings-content {
+  padding: 16px;
+  overflow: auto;
+  min-height: 0;
+  display: grid;
+  gap: 12px;
+}
+.rpg-settings-content label {
+  display: grid;
+  gap: 8px;
+}
+.rpg-settings-content select {
+  color: #172f33;
+  background: #faf7ed;
+  border: 2px solid #9aaea6;
+  min-height: 44px;
+  max-width: 100%;
+}
+.rpg-settings-content option { color: #172f33; background: #faf7ed; }
+.rpg-settings header, .rpg-settings-content label { color: #f5f2e8; }
+.rpg-settings header button { color: #f5f2e8; background: #244b50; border: 1px solid #a4bab0; }
+.rpg-settings-content input[type="checkbox"] { accent-color: #e3c375; }
+.rpg-settings-content .rpg-settings-toggle {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 12px;
+}
+.rpg-settings-content input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+}
+.rpg-high-contrast button,
+.rpg-high-contrast article,
+.rpg-high-contrast header {
+  border: 2px solid #fff !important;
+  color: #fff !important;
+  background: #0e2024 !important;
+}
+.rpg-large-text {
+  font-size: 18px;
+}
+.rpg-large-text p,
+.rpg-large-text button {
+  font-size: 1.05em !important;
+}
+.rpg-large-controls button:not(.city-map button):not(.gc-party-board button) {
+  min-height: 52px;
+}
+.rpg-reduced-motion * {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+.rpg-stick {
+  width: 124px;
+  height: 124px;
+  position: relative;
+  border: 2px solid #cad2b3;
+  border-radius: 50%;
+  background: #143539bf;
+  touch-action: none;
+  user-select: none;
+}
+.rpg-stick:disabled {
+  opacity: 0.45;
+}
+.rpg-stick-knob {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #e3c375;
+  border: 3px solid #fff1cb;
+  left: calc(50% - 23px);
+  top: calc(50% - 23px);
+  pointer-events: none;
+}
+.rpg-root--compact.rpg-hand-right .rpg-map-bottom {
+  flex-direction: row-reverse;
+}
+.rpg-root--compact.rpg-hand-right .rpg-map-actions {
+  align-items: flex-start;
+}
+.rpg-settings-map-button {
+  position: absolute;
+  left: 12px;
+  top: 54px;
+  z-index: 9;
+  min-height: 44px !important;
+}
+.rpg-root--compact .rpg-settings-map-button {
+  top: 56px;
+}
+.city-map .town-sprite {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+.rpg-camera-settings{display:grid;gap:12px;border:1px solid #8eaea7;border-radius:12px;padding:14px;margin:6px 0}.rpg-camera-settings legend{color:#fff3c6;font-weight:700}.rpg-camera-settings>button{min-height:44px;border:1px solid #a6bdb5;border-radius:8px;padding:8px;background:#34554f;color:#fff3c6}.rpg-camera-settings p{margin:0}

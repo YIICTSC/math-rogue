@@ -1,0 +1,38 @@
+/** Ordinary homes from the 1970s–1990s and the science-fiction series. */
+const item=(names:readonly[string,string,string],icon:string,coin:number,stand:0|1|2)=>({names,icon,coin,stand});
+export const INDOOR_FURNITURE_WAVE_NINETEEN_C={
+ retroApricotSleepCouch:item(['レトロ · 70年代の杏色ソファベッド','Retro · 1970s apricot sleeper sofa','レトロ · ななじゅうねんだいの あんずいろ ソファベッド'],'🛋️',128,0),
+ retroCaneDayBed:item(['レトロ · 籐のひじ掛け昼寝台','Retro · Cane-arm daybed','レトロ · とうの ひじかけ ひるねだい'],'🛏️',136,1),
+ retroPaddedHeadboard:item(['レトロ · 四分割ビニール背板ベッド','Retro · Quartered vinyl-headboard bed','レトロ · よんぶんかつ ビニール せいた ベッド'],'🛏️',148,2),
+ retroFoldawayGuestCot:item(['レトロ · 折り畳み来客用ベッド','Retro · Foldaway visitor cot','レトロ · おりたたみ らいきゃくよう ベッド'],'🛏️',109,0),
+ retroPlasticHumidifier:item(['レトロ · 半透明のしずく加湿器','Retro · Translucent teardrop humidifier','レトロ · はんとうめいの しずく かしつき'],'💧',89,1),
+ retroBagVacuum:item(['レトロ · 紙パック式キャニスター掃除機','Retro · Bagged canister vacuum','レトロ · かみパックしき キャニスター そうじき'],'🧹',115,2),
+ retroTableFan:item(['レトロ · 樹脂ガードの首振り扇風機','Retro · Plastic-grille oscillating fan','レトロ · じゅしガードの くびふり せんぷうき'],'🌀',96,0),
+ retroPushPhone:item(['レトロ · 大きな押しボタンの留守番電話','Retro · Big-button answering telephone','レトロ · おおきな おしボタンの るすばんでんわ'],'☎️',98,1),
+ retroElectricRadiator:item(['レトロ · 脚付きオイルヒーター','Retro · Footed oil heater','レトロ · あしつき オイルヒーター'],'🔥',105,2),
+ retroLouveredLaundry:item(['レトロ · ルーバー戸の洗濯かご収納','Retro · Louvred laundry hamper','レトロ · ルーバーどの せんたくかご しゅうのう'],'🧺',110,0),
+ retroPlasticDrawerStack:item(['レトロ · 半透明の積み重ね衣装ケース','Retro · Stacked translucent clothes cases','レトロ · はんとうめいの つみかさね いしょうケース'],'🗄️',94,1),
+ retroVinylShoeRack:item(['レトロ · ビニール張りの回転式靴棚','Retro · Vinyl swivel shoe rack','レトロ · ビニールばりの かいてんしき くつだな'],'👞',112,2),
+ retroValetStand:item(['レトロ · ネクタイ受け付き身支度掛け','Retro · Valet stand with tie rail','レトロ · ネクタイうけつき みじたくかけ'],'👔',99,0),
+ retroMushroomNightLamp:item(['レトロ · 乳白ドームの枕元灯','Retro · Opal-dome bedside lamp','レトロ · にゅうはくドームの まくらもとあかり'],'💡',85,1),
+ retroPoleSpotlights:item(['レトロ · 首振り三灯ポールライト','Retro · Three swivel-head pole lamp','レトロ · くびふり さんとう ポールライト'],'💡',123,2),
+ retroGlowPanelClock:item(['レトロ · 赤い数字の目覚まし時計','Retro · Red-digit bedside alarm','レトロ · あかい すうじの めざましどけい'],'⏰',82,0),
+ sfHumiditySleepCapsule:item(['未来 · 湿度を整える一人寝床','Sci-fi · Humidity-controlled sleeping pod','みらい · しつどを ととのえる ひとり ねどこ'],'🛌',153,1),
+ sfAcousticNapRib:item(['未来 · 音を遮る昼寝用シェル','Sci-fi · Acoustic-shell nap bed','みらい · おとを さえぎる ひるねよう シェル'],'🛏️',138,2),
+ sfStackedBlanketAirSeal:item(['未来 · 空気を抜く布団用ケース','Sci-fi · Vacuum-seal duvet case','みらい · くうきを ぬく ふとんよう ケース'],'🧺',116,0),
+ sfPocketWallGrid:item(['未来 · 小物を差し込む壁ポケット','Sci-fi · Pocket-grid wall organizer','みらい · こものを さしこむ かべ ポケット'],'🗄️',97,1),
+ sfSwitchbackCoatVault:item(['未来 · 折れ曲がる玄関クローク','Sci-fi · Switchback entry cloak vault','みらい · おれまがる げんかん クローク'],'🧥',146,2),
+ sfVentilatedFootwearDock:item(['未来 · 靴を乾かす二連ドック','Sci-fi · Twin footwear drying dock','みらい · くつを かわかす にれん ドック'],'👟',117,0),
+ sfRollingHousekeepingHub:item(['未来 · 掃除ロボの充電基地','Sci-fi · Floor-cleaner charging hub','みらい · そうじロボの じゅうでんきち'],'🤖',130,1),
+ sfWindowAirScrubber:item(['未来 · 窓辺の空気フィルター','Sci-fi · Window air scrubber','みらい · まどべの くうき フィルター'],'🪟',121,2),
+ sfWaterVaporRecapture:item(['未来 · 水に戻す小型除湿器','Sci-fi · Compact vapour recapture unit','みらい · みずに もどす こがた じょしつき'],'💧',122,0),
+ sfRotatingClothesPress:item(['未来 · 回転式の衣類しわ伸ばし器','Sci-fi · Rotary clothes press','みらい · かいてんしきの いるい しわのばしき'],'👕',131,1),
+ sfArcBounceLamp:item(['未来 · 天井を照らす反射弧灯','Sci-fi · Arc bounce uplighter','みらい · てんじょうを てらす はんしゃ ことう'],'💡',120,2),
+ sfNightStripeTower:item(['未来 · 床だけに光を落とす常夜灯','Sci-fi · Floor-directed night stripe tower','みらい · ゆかだけに ひかりを おとす じょうやとう'],'💡',101,0),
+ sfDaycycleLightWell:item(['未来 · 昼夜色の床置きライト井戸','Sci-fi · Circadian light well','みらい · ちゅうやいろの ゆかおき ライトいど'],'💡',125,1),
+ sfWakeHaloDial:item(['未来 · 光輪式の起床タイマー','Sci-fi · Halo wake timer','みらい · こうりんしきの きしょう タイマー'],'⏰',108,2),
+ sfParcelCheckBasinet:item(['未来 · 玄関の小荷物確認トレイ','Sci-fi · Entry parcel-check cradle','みらい · げんかんの こにもつ かくにん トレイ'],'📦',102,0),
+ sfDustGateThreshold:item(['未来 · 細かいほこりを吸う玄関台','Sci-fi · Dust-catching entry threshold','みらい · こまかい ほこりを すう げんかんだい'],'🧹',111,1),
+} as const;
+export type IndoorFurnitureWaveNineteenC=keyof typeof INDOOR_FURNITURE_WAVE_NINETEEN_C;
+export const isIndoorFurnitureWaveNineteenC=(id:string):id is IndoorFurnitureWaveNineteenC=>Object.hasOwn(INDOOR_FURNITURE_WAVE_NINETEEN_C,id);

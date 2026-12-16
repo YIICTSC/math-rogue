@@ -1,0 +1,170 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+      APP_BUNDLE_ID: jp.yusukeishige.learningrogue
+      APP_TEAM_ID: STVR67YH4M
+      NODE_OPTIONS: --max-old-space-size=6144
+
+    steps:
+      - name: Check signing configuration
+        env:
+          SIGNING_READY: ${{ secrets.IOS_CERTIFICATE_BASE64 != '' && secrets.IOS_CERTIFICATE_PASSWORD != '' && secrets.IOS_PROVISIONING_PROFILE_BASE64 != '' }}
+        run: |
+          if [[ "$SIGNING_READY" != true ]]; then
+            echo "::error::Set IOS_CERTIFICATE_BASE64, IOS_CERTIFICATE_PASSWORD and IOS_PROVISIONING_PROFILE_BASE64 in repository Actions secrets."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install web build dependencies
+        run: |
+          npm install --global pnpm@11.19.0
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install chromium
+
+      - name: Build and sync iOS web assets
+        run: |
+          pnpm run build:ios
+          pnpm exec cap sync ios
+          rm -r dist
+
+      - name: Install signing identity and App Store profile
+        env:
+          CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          umask 077
+          certificate="$RUNNER_TEMP/ios-certificate.p12"
+          profile="$RUNNER_TEMP/ios-profile.mobileprovision"
+          keychain="$RUNNER_TEMP/ios-signing.keychain-db"
+          printf '%s' "$CERTIFICATE_BASE64" | base64 -D > "$certificate"
+          printf '%s' "$PROFILE_BASE64" | base64 -D > "$profile"
+          security cms -D -i "$profile" -o "$RUNNER_TEMP/ios-profile.plist"
+          python3 - <<'PY'
+          import datetime, os, pathlib, plistlib, shutil
+
+          temporary = pathlib.Path(os.environ['RUNNER_TEMP'])
+          with (temporary / 'ios-profile.plist').open('rb') as file:
+              profile = plistlib.load(file)
+          entitlements = profile['Entitlements']
+          expected = os.environ['APP_TEAM_ID'] + '.' + os.environ['APP_BUNDLE_ID']
+          if (entitlements.get('application-identifier') != expected
+              or entitlements.get('aps-environment') != 'production'
+              or entitlements.get('get-task-allow')
+              or profile.get('ProvisionedDevices')
+              or profile.get('ProvisionsAllDevices')
+              or profile['ExpirationDate'] <= datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)):
+              raise SystemExit('Expected a valid App Store profile for ' + expected)
+          profiles = pathlib.Path.home() / 'Library/Developer/Xcode/UserData/Provisioning Profiles'
+          profiles.mkdir(parents=True, exist_ok=True)
+          shutil.copyfile(temporary / 'ios-profile.mobileprovision', profiles / (profile['UUID'] + '.mobileprovision'))
+          with open(os.environ['GITHUB_ENV'], 'a') as file:
+              print('APP_PROFILE_UUID=' + profile['UUID'], file=file)
+          PY
+          keychain_password="$(openssl rand -hex 32)"
+          echo "::add-mask::$keychain_password"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$certificate" -P "$CERTIFICATE_PASSWORD" -k "$keychain" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain"
+          security list-keychains -d user -s "$keychain"
+          rm "$certificate" "$profile"
+
+      - name: Archive and export the signed IPA
+        id: export
+        run: |
+          archive="$RUNNER_TEMP/LearningRogue.xcarchive"
+          export_path="$RUNNER_TEMP/ios-export"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$archive" \
+            DEVELOPMENT_TEAM="$APP_TEAM_ID" CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY='Apple Distribution' PROVISIONING_PROFILE_SPECIFIER="$APP_PROFILE_UUID" \
+            APS_ENVIRONMENT=production archive
+          codesign --verify --deep --strict "$archive/Products/Applications/App.app"
+          python3 - <<'PY'
+          import os, pathlib, plistlib
+          temporary = pathlib.Path(os.environ['RUNNER_TEMP'])
+          options = {
+              'method': 'app-store-connect',
+              'destination': 'export',
+              'generateAppStoreInformation': True,
+              'teamID': os.environ['APP_TEAM_ID'],
+              'signingStyle': 'manual',
+              'signingCertificate': 'Apple Distribution',
+              'provisioningProfiles': {os.environ['APP_BUNDLE_ID']: os.environ['APP_PROFILE_UUID']},
+              'manageAppVersionAndBuildNumber': False,
+          }
+          with (temporary / 'ios-export-options.plist').open('wb') as file:
+              plistlib.dump(options, file)
+          PY
+          xcodebuild -exportArchive -archivePath "$archive" -exportPath "$export_path" \
+            -exportOptionsPlist "$RUNNER_TEMP/ios-export-options.plist"
+          plutil -lint "$export_path/AppStoreInfo.plist"
+          python3 - <<'PY'
+          import os, pathlib, plistlib, zipfile
+
+          temporary = pathlib.Path(os.environ['RUNNER_TEMP'])
+          archive = temporary / 'LearningRogue.xcarchive/Products/Applications/App.app'
+          export = temporary / 'ios-export'
+          ipa, = export.glob('*.ipa')
+          with (archive / 'Info.plist').open('rb') as file:
+              archived = plistlib.load(file)
+          with zipfile.ZipFile(ipa) as package:
+              info, = (name for name in package.namelist() if
+                       name.startswith('Payload/') and name.endswith('.app/Info.plist') and name.count('/') == 2)
+              metadata = plistlib.loads(package.read(info))
+              for key in ('CFBundleIdentifier', 'CFBundleShortVersionString', 'CFBundleVersion'):
+                  if metadata[key] != archived[key]:
+                      raise SystemExit('Exported bundle metadata does not match the archive: ' + key)
+              if metadata['CFBundleIdentifier'] != os.environ['APP_BUNDLE_ID']:
+                  raise SystemExit('Unexpected bundle identifier')
+              if package.testzip() is not None:
+                  raise SystemExit('IPA integrity check failed')
+          name = 'LearningRogue-{}-{}'.format(metadata['CFBundleShortVersionString'], metadata['CFBundleVersion'])
+          output = export / (name + '.ipa')
+          ipa.rename(output)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as file:
+              print('name=' + name, file=file)
+              print('path=' + str(output), file=file)
+          PY
+
+      - name: Upload IPA and App Store information to GitHub Actions
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.export.outputs.name }}-${{ github.sha }}
+          path: |
+            ${{ steps.export.outputs.path }}
+            ${{ runner.temp }}/ios-export/AppStoreInfo.plist
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+      - name: Remove signing material
+        if: always()
+        run: |
+          keychain="$RUNNER_TEMP/ios-signing.keychain-db"
+          if [[ -e "$keychain" ]]; then security delete-keychain "$keychain"; fi
+          if [[ -n "${APP_PROFILE_UUID:-}" ]]; then
+            rm "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$APP_PROFILE_UUID.mobileprovision"
+          fi

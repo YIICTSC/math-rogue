@@ -1,0 +1,16 @@
+.music-studio .ms-arrange-workspace { min-height:0; min-width:0; display:grid; grid-template-rows:auto minmax(0,1fr); }
+.music-studio .ms-arrange-mode { display:flex; flex-wrap:wrap; gap:6px; padding:7px; border-bottom:1px solid var(--ms-border-soft); }
+.music-studio .ms-arrange-mode button { flex:1 1 100px; min-height:34px; }
+.music-studio .ms-arrange-mode button[aria-pressed=true] { color:var(--ms-active); border-color:var(--ms-active); }
+.music-studio .ms-arrange-workspace>:is(.ms-auto-arrange,.ms-song-composer) { height:100%; min-height:0; overflow:auto; align-content:start; }
+.music-studio .ms-song-composer { min-width:0; overflow-wrap:anywhere; }
+.music-studio .ms-song-composer h3 { margin:0 0 4px; }
+.music-studio .ms-song-composer p { margin:0; color:var(--ms-muted); }
+.music-studio .ms-compose-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr)); gap:7px; min-width:0; }
+.music-studio .ms-compose-fields :is(label,select) { min-width:0; }
+.music-studio .ms-compose-fields select { width:100%; }
+.music-studio .ms-compose-voices { border:1px solid var(--ms-border-soft); border-radius:8px; padding:6px; }
+.music-studio .ms-compose-voices summary { cursor:pointer; }
+.music-studio .ms-compose-voices[open] summary { margin-bottom:7px; }
+.music-studio .ms-compose-submit { display:grid; justify-items:start; gap:8px; }
+.music-studio .ms-compose-submit button { min-height:40px; background:#143b48; border-color:var(--ms-active); }

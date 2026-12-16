@@ -1,0 +1,15 @@
+.island-missions{margin-block:1rem;padding:.75rem;background:#e9f3e8;border:1px solid #adc7b0;border-radius:1rem;color:#244231}
+.island-missions summary{font-weight:800;min-height:44px;align-content:center;cursor:pointer}
+.island-missions ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.45rem;list-style:none;margin:.55rem 0 0;padding:0}
+.island-missions li{background:#fffdf1;color:#23372e;padding:.65rem;border-radius:.7rem;border:1px solid #c9d9bd}
+.island-missions li[data-complete=true]{border-color:#579576}
+.island-missions li button,.island-mission-picker header button{font:inherit;min-height:44px;border-radius:.65rem;margin-inline-end:.5rem;padding:.35rem .65rem;color:#fff;background:#2c6350;border:1px solid #285244}
+.island-missions li button:disabled{opacity:.55}
+.island-mission-picker>p{background:#183b30;color:#fff;margin:0;padding:.55rem .9rem}
+.island-mission-picker .island-problem-entry{flex:1;min-height:0;overflow:auto}
+.island-mission-direct{padding:1rem;background:#e9f3e8;color:#244231;display:flex;flex-wrap:wrap;gap:.45rem;align-content:flex-start}
+.island-mission-direct p{width:100%;margin:0 0 .35rem}
+.island-mission-direct button{min-height:44px;padding:.35rem .75rem;color:#fff;background:#2c6350;border:1px solid #285244;border-radius:.6rem;font:inherit}
+.island-mission-subjects{display:flex;flex-wrap:wrap;gap:.35rem;margin-block:.45rem}
+.island-mission-subjects button{min-height:44px;padding:.3rem .55rem;font:inherit;border-radius:.55rem;background:#fffdf1;color:#244231;border:1px solid #7a9b83}
+.island-mission-subjects button[aria-pressed=true]{color:#fff;background:#2c6350}

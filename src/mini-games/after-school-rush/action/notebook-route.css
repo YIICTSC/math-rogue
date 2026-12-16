@@ -1,0 +1,19 @@
+.asr-route-build{position:absolute;z-index:8;inset:14% 5% 9%;display:grid;align-content:center;gap:clamp(8px,4cqh,24px);text-align:center;pointer-events:none;color:#fff9df}
+.asr-route-build output,.asr-route-build small{justify-self:center;padding:.22em .65em;border-radius:8px;background:#282343;color:#fff9df}
+.asr-route-build output{font-size:clamp(.75rem,4cqh,1.18rem);font-weight:900}
+.asr-route-build small{font-size:clamp(.65rem,3cqh,.85rem)}
+.asr-route-rack,.asr-route-slots{display:flex;gap:clamp(4px,1.2cqw,12px);justify-content:center;align-items:center}
+.asr-route-slots>i{display:grid;place-items:center;min-width:18px;font-style:normal;background:#342642;border-radius:5px;padding:2px}
+.asr-route-build button{font-size:clamp(.72rem,4cqh,1.18rem);min-width:44px;min-height:44px;width:clamp(44px,20cqw,155px);border:2px solid #fff0b0;border-radius:8px;background:#263659;color:#fff9df;padding:3px;touch-action:none;user-select:none;pointer-events:auto}
+.asr-route-build button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.asr-route-rack button{background:#704233}.asr-route-rack button:disabled{opacity:.35}
+.asr-route-slots button:not([data-filled=true]){border-style:dashed}
+.asr-route-slots button[data-arch=true]{border-radius:28px 28px 5px 5px}
+.asr-route-slots button[data-filled=true]{background:#274b48}
+.asr-route-piece{display:flex;align-items:center;justify-content:space-around;gap:1px;font-weight:900}
+.asr-route-piece i{font-style:normal;color:#ffdc84}.asr-route-template{display:block;opacity:.65}
+.asr-route-ghost{position:absolute;z-index:20;pointer-events:none;translate:-50% -50%;width:clamp(44px,20cqw,155px);padding:12px 3px;border-radius:8px;color:#fff;background:#774b3c;box-shadow:0 4px 8px #151026b0}
+/* Make the native rack button the touch hit target, not an inline glyph.
+   Suppress browser panning across the drag surface, without changing other rounds. */
+.asr-action-stage:has(.asr-route-build),.asr-route-build,.asr-route-rack,.asr-route-slots{touch-action:none}
+.asr-route-piece,.asr-route-piece *,.asr-route-template{pointer-events:none}

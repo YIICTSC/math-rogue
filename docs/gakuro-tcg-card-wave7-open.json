@@ -1,0 +1,44 @@
+[
+  {
+    "cardId": "MTCG_EVENT_SANSU_PROTRACTOR",
+    "name": "分度器アタック",
+    "testId": "WAVE7_OPEN_SANSU_PROTRACTOR",
+    "seed": 46703,
+    "status": "PENDING_RULE_DECISION",
+    "kind": "NO_TARGET_AFTER_LEGACY_MOVE",
+    "art": "public/card-illustrations/分度器アタック.webp",
+    "input": "自軍中央のみユニット／両隣空き。通常ケースは敵の左・右にユニット。指定列は中央（0始まり1）。",
+    "observedMovement": "中央(1)→左(0)の一回のみ。左が埋まると右(2)の一回のみ。両隣埋まりならカード使用不可でSP不変。",
+    "otherObservedEffect": "奇数でMARKと同名の使用済みを記録。偶数では記録なし。",
+    "reason": "奇数に使っても追加MOVEはない。内部記録のみが消費される。",
+    "decision": "共通：固有MOVEは元の列の空きに当たる。移動先の同じ個体へ追従するか、追加移動を別能力として設計するか、既存移動分を説明に統合するかは未決。文言・効果を変えず正式完了数に加えない。"
+  },
+  {
+    "cardId": "MTCG_EVENT_RIKA_FOSSIL",
+    "name": "アンモナイト",
+    "testId": "WAVE7_OPEN_RIKA_FOSSIL",
+    "seed": 46706,
+    "status": "PENDING_RULE_DECISION",
+    "kind": "NO_TARGET_AFTER_LEGACY_MOVE",
+    "art": "public/card-illustrations/アンモナイト.webp",
+    "input": "自軍中央のみユニット／両隣空き。通常ケースは敵の左・右にユニット。指定列は中央（0始まり1）。",
+    "observedMovement": "中央(1)→左(0)の一回のみ。左が埋まると右(2)の一回のみ。両隣埋まりならカード使用不可でSP不変。",
+    "otherObservedEffect": "敵ありでMARKと同名の使用済みを記録。敵なしで記録なし。",
+    "reason": "敵がいても追加MOVEはなく、内部記録のみが消費される。",
+    "decision": "共通：固有MOVEは元の列の空きに当たる。移動先の同じ個体へ追従するか、追加移動を別能力として設計するか、既存移動分を説明に統合するかは未決。文言・効果を変えず正式完了数に加えない。"
+  },
+  {
+    "cardId": "MTCG_EVENT_PE_SWIM",
+    "name": "25mクロール",
+    "testId": "WAVE7_OPEN_PE_SWIM",
+    "seed": 46709,
+    "status": "PENDING_RULE_DECISION",
+    "kind": "NO_TARGET_AFTER_LEGACY_MOVE",
+    "art": "public/card-illustrations/25mクロール.webp",
+    "input": "自軍中央のみユニット／両隣空き。通常ケースは敵の左・右にユニット。指定列は中央（0始まり1）。",
+    "observedMovement": "中央(1)→左(0)の一回のみ。左が埋まると右(2)の一回のみ。両隣埋まりならカード使用不可でSP不変。",
+    "otherObservedEffect": "支払い後SP優位でMARKと同名使用済み。同数は不成立。",
+    "reason": "SP優位でも追加MOVEはなく、内部記録のみが消費される。",
+    "decision": "共通：固有MOVEは元の列の空きに当たる。移動先の同じ個体へ追従するか、追加移動を別能力として設計するか、既存移動分を説明に統合するかは未決。文言・効果を変えず正式完了数に加えない。"
+  }
+]

@@ -1,0 +1,37 @@
+.island-deep-gallery,.island-deep-controls{display:grid;gap:8px;color:#274a51}
+.island-deep-gallery :is(p,h3){margin:0}
+.island-deep-gallery :is(button,h3){display:flex;align-items:center;gap:6px}
+.island-deep-gallery button{min-height:44px}
+.island-deep-gallery button:focus-visible{outline:3px solid #33776a;outline-offset:2px}
+.island-deep-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(150px,.9fr);gap:8px}
+.island-deep-view{align-self:start;padding:7px;border:1px solid #81a59f;border-radius:14px;background:#dceade}
+.island-deep-window{width:100%;display:block;height:auto}
+.island-deep-depth{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 3px 0}
+.island-deep-depth span{font-size:.85rem}
+.island-deep-controls{align-content:start}
+.island-deep-stops{display:grid;gap:5px}
+.island-deep-stops button{justify-content:space-between}
+.island-deep-stops button[aria-pressed=true]{border-color:#577b72;background:#e1f0dc}
+.island-deep-hint{font-weight:740}
+.island-deep-note{border-radius:10px;border:1px solid #a4bdb0;background:#eef4e4;padding:7px}
+.island-deep-note small{font-weight:750}
+.island-deep-gallery [data-deep-result=idle]{display:none}
+.island-deep-gallery [data-deep-back]{justify-self:start}
+@media(max-width:520px){.island-deep-layout{grid-template-columns:minmax(0,1fr)}}
+.island-deep-porthole{position:relative;overflow:hidden;border-radius:12px;aspect-ratio:440/248;background:#0d263c}
+.island-deep-3d,.island-deep-illustration{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.island-deep-canvas{display:block;width:100%;height:100%}
+.island-deep-3d[data-deep-render=webgl]+.island-deep-illustration{visibility:hidden}
+.island-deep-lobby-stage{position:relative;width:100%;height:clamp(132px,43vh,440px);min-width:0;overflow:hidden;border:1px solid #587993;border-radius:15px;background:#152f43}
+.island-deep-lobby-stage canvas,.island-deep-lobby-fallback{position:absolute;inset:0;width:100%;height:100%;display:block}
+.island-deep-lobby-fallback svg{display:block;width:100%;height:100%;object-fit:contain}
+.island-deep-lobby-stage[data-deep-lobby=webgl] .island-deep-lobby-fallback{visibility:hidden}
+.island-deep-room-actions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px 12px;padding-inline-start:clamp(100px,19vw,158px)}
+.island-deep-walk-controls{display:flex;gap:4px}
+.island-deep-walk-controls button{justify-content:center;min-width:44px;padding:0 6px}
+.island-deep-inspection{display:grid;gap:8px}
+@media(max-height:510px){.island-deep-lobby-stage{height:clamp(110px,41vh,245px)}}
+.island-deep-gallery>header{display:grid;justify-content:start;gap:3px}
+.island-deep-gallery>header h3{width:fit-content;max-width:100%;font-size:1rem}
+.island-deep-gallery>header p{font-size:.88rem;line-height:1.36}
+@media(max-width:540px) and (min-height:511px){.island-deep-lobby-stage{height:clamp(180px,33vh,300px)}}
