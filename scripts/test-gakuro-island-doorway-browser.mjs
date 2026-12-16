@@ -90,6 +90,7 @@ try{
      return [state.inventory.lantern,state.inventory.wood,state.inventory.stone,state.energy];
     });
     assert.deepEqual(saved,[1,2,2,data.energy-1],'regression recipe consumes materials and saves the lantern');
+    await act(dialog.locator('[data-island-service-dialog][open]').getByRole('button',{name:'施設に戻る',exact:true}));
     await exit();
     console.log('PASS door → workshop → saved crafted lantern');
    }
