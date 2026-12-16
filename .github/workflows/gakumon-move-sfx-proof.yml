@@ -1,0 +1,58 @@
+name: Verify move-specific attack sounds and critical weakness demo
+on:
+  push:
+    branches: [codex/gakuro-monsters-move-sfx-proof]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-gakumon-move-audio.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: move-normal-vs-weakness
+          path: /tmp/gakumon-move-audio/move-normal-vs-weakness.wav
+          archive: false
+      - run: pnpm run typecheck
+  solo-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/sprites/gakuro-monsters
+            public/sprites/mini-game-titles
+            public/models/gakuro-monsters
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: |
+          VITE_ENABLE_DEBUG_FEATURES=true VITE_WEB_PRELOAD_ENABLED=false pnpm exec vite --host 127.0.0.1 --port 4197 >/tmp/gakumon-move-audio-vite.log 2>&1 &
+          for i in {1..30}; do if curl --silent --fail http://127.0.0.1:4197/ >/dev/null; then break; fi; sleep 1; done
+          node scripts/test-gakumon-move-audio-browser.mjs
