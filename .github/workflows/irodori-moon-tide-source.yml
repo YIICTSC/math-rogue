@@ -1,0 +1,59 @@
+name: Inspect original Moon Tide pronunciation source
+on:
+  push:
+    branches: [codex/irodori-unapproved-reference-raw]
+    paths: ['.github/workflows/irodori-moon-tide-source.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1dec6adbad296c611d41075b9a07ad52bb7516b3
+          sparse-checkout: |
+            docs
+            public/sfx/enemy-voices-vacation/magic/mg_05
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read directly attributable original PCM without giving ASR any spelling hints
+        run: |
+          python -m venv "$RUNNER_TEMP/moon-tide-source"
+          v="$RUNNER_TEMP/moon-tide-source/bin/python"
+          "$v" -m pip install 'faster-whisper==1.2.1' 'soundfile==0.13.1' 'numpy==2.2.6' 'scipy==1.15.3'
+          mkdir -p "$RUNNER_TEMP/moon-tide-readout"
+          cp public/sfx/enemy-voices-vacation/magic/mg_05/spawn.ogg "$RUNNER_TEMP/moon-tide-readout/legacy-spawn.ogg"
+          "$v" - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          from math import gcd
+          import soundfile as sf
+          from scipy.signal import resample_poly
+          from faster_whisper import WhisperModel
+          target=Path(os.environ['RUNNER_TEMP'])/'moon-tide-readout'
+          f=target/'legacy-spawn.ogg'
+          manifest=json.loads(Path("docs/irodori-enemy-rf-manifest.json").read_text())
+          row=next(r for r in manifest["rows"] if r["id"]=="vacation-mg_05-spawn")
+          result={"asset":row["path"],"text":row["text"],"sourceSha256":hashlib.sha256(f.read_bytes()).hexdigest(),"transcriptions":[],"status":"unconfirmed; honor author brief or listen to original clip"}
+          pcm,sr=sf.read(f,dtype="float32",always_2d=True)
+          g=gcd(sr,16000); audio=resample_poly(pcm.mean(axis=1),16000//g,sr//g)
+          model=WhisperModel('medium',device='cpu',compute_type='int8',cpu_threads=4)
+          for what,input in (("entire",audio),("first-1450ms",audio[:23200])):
+            for beam in (1,5):
+              segments,_=model.transcribe(input,language="ja",beam_size=beam,temperature=0,condition_on_previous_text=False,word_timestamps=True)
+              result["transcriptions"].append({"range":what,"beam":beam,"segments":[s.text for s in segments]})
+          (target/"report.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+          print("CANONICAL_SOURCE",json.dumps(result,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moon-tide-original-spawn-source
+          path: ${{ runner.temp }}/moon-tide-readout/
+          retention-days: 30
