@@ -324,10 +324,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   error(t('観察メモを保存できません。空き容量を確認してください。','Unable to save the observation. Check available storage.'))
   return false
  }
- function visit(k:Place|undefined,net:boolean,observe=false){
+ function visit(k:Place|undefined,net:boolean,observe=false,battleOnly=false){
   const s=current.current!
   if(s.forestArea||s.volcanoArea)return
-  if(!k){say(net?t('生き物のそばで網を振ろう。','Approach a creature first.'):t('地図の目印をタップして近づこう。','Tap a landmark to walk there.'));return}
+  if(!k){say(battleOnly?t('バトルできる生き物の近くに行こう。','Move closer to a creature to battle.'):net?t('生き物のそばで網を振ろう。','Approach a creature first.'):t('地図の目印をタップして近づこう。','Tap a landmark to walk there.'));return}
   if(bio.dielTarget(k)){
    if(!net&&bio.nearVisitor(s,k)){update(d=>bio.record(d,k));creatureAudio.cry(k);to('watchlife')}
    return
@@ -616,7 +616,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  {allow3d&&<p>{t('校庭・森・水鏡・岩峰・雷明・紅蓮・白銀・星詠み・竜星では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','At Wakaba, the forest, Mikagami, Iwamine, Raimei, Guren, Shirogane, Hoshiyomi and Ryusei use V or the 3D / 2D button to switch views.')}</p>}
  {forest&&<p>{s.observed.includes('glint')?'✓':'○'} {bio.name('glint')} · {s.observed.includes('spore')?'✓':'○'} {bio.name('spore')}</p>}
  {!forest&&!water&&!mine&&!city&&!volcano&&!snow&&!stars&&!dragon&&<p>{s.dew?'✓':'○'} {t('露糸網','Dew net')} · {s.wins.includes('captain')?'✓':'○'} {t('若葉の研究認定証','Wakaba certificate')}</p>}
- <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('フィールドでは目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査・対戦、F で観察、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','In the field, tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect or battle. F: observe. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)
+ <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('フィールドでは目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査・対戦、F で観察、B でバトル、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','In the field, tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect or battle. F: observe. B: battle. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)
  if(page==='journal'||page==='lab'){
  const lab=page==='lab',firstTrip=bio.forestOpen(s),wider=bio.waterOpen(s)
  const localReports=!!(s.redPen||s.lab||s.yard||s.cellar||s.classroom||s.machine||s.rivals||s.incident)
