@@ -1,0 +1,32 @@
+name: Gakuro expansion renderer preview
+on:
+  push:
+    branches: [codex/gakuro-monsters-expansion-visual-playwright-v2]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-gakuro-monsters-expansion-visual-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: expansion-monster-renderer-screenshots
+          path: /tmp/expansion-monster-screenshots
