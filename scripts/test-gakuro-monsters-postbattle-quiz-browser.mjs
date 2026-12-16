@@ -68,6 +68,9 @@ try{
    for(let i=0;i<3;i++){
     const question=quiz.locator('[data-gamepad-initial-scope="math-challenge-'+i+'"] .basic-challenge-question h3')
     await question.waitFor()
+    const board=quiz.locator('[data-gamepad-initial-scope^="unit-board-"]')
+    if(i===0)await board.waitFor({state:'visible',timeout:1200}).catch(()=>{})
+    if(await board.isVisible())await act(board.locator('[data-gamepad-zone=unit-board-return]'))
     const [lhs,rhs]=((await question.innerText()).match(/\d+/g)||[]).map(Number)
     assert.match(await question.innerText(),/\+/)
     const target=String(lhs+rhs)
