@@ -3,20 +3,115 @@
   "source": "1dec6adbad296c611d41075b9a07ad52bb7516b3",
   "approved_source_only": true,
   "review_complete": true,
-  "round": 103,
-  "shards": 1,
-  "exclude_ids": [],
+  "round": 104,
+  "shards": 2,
+  "exclude_ids": [
+    "standard-hs_32-defense",
+    "standard-mg_00-attack",
+    "standard-mg_20-skill",
+    "standard-mg_02-spawn",
+    "standard-mg_18-spawn",
+    "standard-mg_05-attack"
+  ],
   "targets": [
     {
-      "id": "vacation-mg_19-defense",
-      "speaker": "ENEMY_VACATION_MG_19",
-      "classification": "confirmed_synthesis_defect",
+      "id": "standard-mg_12-attack",
+      "speaker": "ENEMY_MG_12",
+      "classification": "multi_asr_disagreement_diagnostic",
       "reference_status": "approved",
-      "defect": "internal_silence",
-      "source_raw_sha256": "4578e8404280104de6a9f840e2c6d8cbbb4413a060d38ff2260444525ce84d37",
-      "prev_round": 102,
-      "review": "R102 job 153675998505, artifact 17031424818 verified original WAV: 1.701s internal quiet region at −45 dB. Adjacent words uncertain, so no waveform edit. Keep exact script/reference, change full synthesis budget to 3.55s and use a continuous-delivery cue. This is a third candidate only, no adoption.",
-      "seconds_override": 3.55
+      "source_text": "はっ！反射刃、返す！",
+      "source_raw_sha256": "9ce7c4b06d71034349cd9185f870dee61821c6f3e5445a395c1deee922f7fc80",
+      "prev_round": 101,
+      "review": "Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.",
+      "reading_variant": "はっ！はんしゃは、かえす！"
+    },
+    {
+      "id": "standard-hs_10-attack",
+      "speaker": "ENEMY_HS_10",
+      "classification": "multi_asr_disagreement_diagnostic",
+      "reference_status": "approved",
+      "source_text": "袖口、凍れ。",
+      "source_raw_sha256": "eb981ad02cf67906a489e08681b0c9ed547ea39de679c0d731103cc1f8f267a0",
+      "prev_round": 101,
+      "review": "Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.",
+      "reading_variant": "そでぐち、こおれ。"
+    },
+    {
+      "id": "standard-mg_21-skill",
+      "speaker": "ENEMY_MG_21",
+      "classification": "multi_asr_disagreement_diagnostic",
+      "reference_status": "approved",
+      "source_text": "災星、開花。",
+      "source_raw_sha256": "813ab21d2df87431d5023e5a251f9083f221206d9d9affe9c2a2d08a0a84659d",
+      "prev_round": 101,
+      "review": "Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Preserve unchanged original spelling; rare coined reading is not author-confirmed."
+    },
+    {
+      "id": "standard-hs_45-attack",
+      "speaker": "ENEMY_HS_45",
+      "classification": "multi_asr_disagreement_diagnostic",
+      "reference_status": "approved",
+      "source_text": "せいっ！茶杓、鋭く！",
+      "source_raw_sha256": "52d09fab5be20b3f5ed7faa15f513080388f3ae0d7dcb539ae747a1c628e99e9",
+      "prev_round": 101,
+      "review": "Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.",
+      "reading_variant": "せいっ！ちゃしゃく、するどく！"
+    },
+    {
+      "id": "standard-hs_12-damage",
+      "speaker": "ENEMY_HS_12",
+      "classification": "multi_asr_disagreement_diagnostic",
+      "reference_status": "approved",
+      "source_text": "うおっ、羽が散った。",
+      "source_raw_sha256": "462ba59cec82729f9dc48edf4c0215565c8601117f1b10b4ae8d4d8ba8061c3b",
+      "prev_round": 101,
+      "review": "Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.",
+      "reading_variant": "うおっ、はねがちった。"
+    },
+    {
+      "id": "standard-mg_12-defense",
+      "speaker": "ENEMY_MG_12",
+      "classification": "multi_asr_disagreement_diagnostic",
+      "reference_status": "approved",
+      "source_text": "鏡壁、展開。",
+      "source_raw_sha256": "838fb2085ecaeae5d709b256fa136645ab28a0a0659bdb546cf3a7050709c477",
+      "prev_round": 101,
+      "review": "Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.",
+      "reading_variant": "かがみかべ、てんかい。"
+    },
+    {
+      "id": "standard-hs_19-skill",
+      "speaker": "ENEMY_HS_19",
+      "classification": "multi_asr_disagreement_diagnostic",
+      "reference_status": "approved",
+      "source_text": "限定品、没収。",
+      "source_raw_sha256": "d1f0944097f1139efe3468214523d3290e16fdb12d7fc48d42ad6ee4810e3b46",
+      "prev_round": 101,
+      "review": "Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.",
+      "reading_variant": "げんていひん、ぼっしゅう。"
+    },
+    {
+      "id": "standard-hs_48-attack",
+      "speaker": "ENEMY_HS_48",
+      "classification": "multi_asr_disagreement_diagnostic",
+      "reference_status": "approved",
+      "source_text": "えいっ！台詞で刺す！",
+      "source_raw_sha256": "93cd1a9b81e7ce66b79acdcb433e6f3fd966a0cd1dffbcb9b3d8da8ebcfc0a72",
+      "prev_round": 101,
+      "review": "Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.",
+      "reading_variant": "えいっ！せりふでさす！"
+    },
+    {
+      "id": "standard-mg_01-attack",
+      "speaker": "ENEMY_MG_01",
+      "classification": "multi_asr_disagreement_diagnostic",
+      "reference_status": "approved",
+      "source_text": "たあっ！魔剣、一閃！",
+      "source_raw_sha256": "6c9ce114969aa4ad62f0dff3b310d20d84249cfc472085aa1dc70b1cc08cd7cc",
+      "prev_round": 101,
+      "review": "Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.",
+      "reading_variant": "たあっ！まけん、いっせん！"
     }
-  ]
+  ],
+  "selection_type": "consensus_diagnostic"
 }
