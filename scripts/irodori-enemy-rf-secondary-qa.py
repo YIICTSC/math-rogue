@@ -75,13 +75,22 @@ def main():
     ap.add_argument("--raw",type=Path,required=True)
     ap.add_argument("--primary",type=Path,required=True)
     ap.add_argument("--out",type=Path,required=True)
+    ap.add_argument("--triage",type=Path,required=True)
+    ap.add_argument("--shard",type=int,required=True)
     args=ap.parse_args()
     overview=read(args.primary/"summary.json")
     primary=read(args.primary/"quality-report.json")
     manifest={r["id"]:r for r in read(args.raw/"irodori-enemy-rf-manifest.json")["rows"]}
-    selected=["standard-hs_05-damage","standard-hs_07-attack","standard-mg_06-defense","standard-mg_10-skill","vacation-hs_07-skill","standard-hs_42-attack"]
-    assert len(selected)==len(set(selected))==6 and overview["release_approved"] is False
-    assert not set(selected)&set(overview["staged_pass_ids"])
+    triage=read(args.triage)
+    assert digest(args.primary/"quality-report.json")==triage["source_report_sha256"]=="7dd089e3d80479400206c792d659a1a7e0969b1ef94d99881a981b3026743515"
+    chosen=[x for x in triage["rows"] if x["group"]=="P3_recognition_differs_listen_or_rerender" and "tail_review" not in x["flags"]]
+    chosen.sort(key=lambda x:x["id"])
+    hashes={x["id"]:x for x in chosen}
+    assert len(hashes)==len(chosen) and 90<=len(chosen)<=110
+    assert not set(hashes)&set(overview["staged_pass_ids"]) and overview["release_approved"] is False
+    assert 0<=args.shard<5
+    selected=[x["id"] for x in chosen[args.shard::5]]
+    print("COVERAGE",len(chosen),args.shard,len(selected),",".join(selected),flush=True)
     paths={}
     for index in sorted((args.raw/"approved").glob("*/raw-index.json")):
         for item in read(index)["outputs"]:
@@ -102,7 +111,7 @@ def main():
         assert p["classification"]!="candidate_pass" and p["reference_status"]=="approved"
         raw=safe_media(raw_parent,Path(row["file"]))
         encoded=safe_media(args.primary,Path("encoded")/(rid+"-"+row["raw_sha256"]+".ogg"))
-        assert digest(raw)==row["raw_sha256"] and digest(encoded)==p["encoded_sha256"]
+        assert digest(raw)==row["raw_sha256"]==hashes[rid]["raw_sha256"] and digest(encoded)==p["encoded_sha256"]==hashes[rid]["ogg_sha256"]
         canonical=manifest[rid]["text"]
         expected=bulk["canon"](p["expected_reading"],kk)
         assert canonical==p["line"]
@@ -132,7 +141,7 @@ def main():
                     decision="review" if reasons else "independent_machine_go_pending_listening")
         results.append(result)
         print("QC",rid,result["decision"],",".join(reasons),views["encoded"]["transcript"],flush=True)
-    report=dict(candidates=6,source_run=49828263218,triage_run=49858529763,primary_sha256=digest(args.primary/"quality-report.json"),primary_checkpoint="medium",secondary_checkpoint="small",secondary_asr_family_shared=True,
+    report=dict(candidates=len(selected),total_selected=len(chosen),shard=args.shard,ids=selected,source_run=49828263218,triage_run=49858529763,primary_sha256=digest(args.primary/"quality-report.json"),primary_checkpoint="medium",secondary_checkpoint="small",secondary_asr_family_shared=True,
                 acoustic="Silero VAD + independent PCM active spans",audition_completed=False,release_approved=False,
                 decisions=dict(Counter(r["decision"] for r in results)),rows=results)
     (args.out/"secondary-qc.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
