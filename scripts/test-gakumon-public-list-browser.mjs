@@ -58,9 +58,12 @@ try{
   await page.waitForFunction(()=>{const e=document.querySelector('[data-mini-game-id="GAKURO_MONSTERS"] .mini-launch-art');return e?.complete&&e.naturalWidth>0})
   await page.screenshot({path:out+'/'+name+'-island-and-gakumon.png'})
   await act(tile)
-  await mode()
+  const gameTitle=await mode()
   await page.screenshot({path:out+'/'+name+'-game-title.png'})
   if(!debug){
+   await act(b('はじめから',gameTitle))
+   await act(b('この子と出発'))
+   await page.locator('[data-gakuro-monsters="field"]').waitFor()
    await page.waitForFunction(()=>localStorage.getItem('learning_rogue_recent_mini_game_v1')==='GAKURO_MONSTERS')
    await boot()
    const recent=page.locator('[data-recent-mini-game-id="GAKURO_MONSTERS"]')
