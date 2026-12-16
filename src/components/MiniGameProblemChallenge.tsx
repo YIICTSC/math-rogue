@@ -18,6 +18,7 @@ interface MiniGameProblemChallengeProps {
   isChallenge?: boolean;
   streak?: number;
   rewardHint?: string;
+  questionNote?: string;
   languageMode?: LanguageMode;
   assignment?: AssignmentPayload | null;
   ignoreAssignment?: boolean;
@@ -34,6 +35,7 @@ const MiniGameProblemChallenge: React.FC<MiniGameProblemChallengeProps> = ({
   isChallenge = false,
   streak = 0,
   rewardHint,
+  questionNote,
   languageMode = storageService.getLanguageMode() ?? 'JAPANESE',
   assignment: assignmentOverride,
   ignoreAssignment = false,
@@ -108,11 +110,11 @@ const MiniGameProblemChallenge: React.FC<MiniGameProblemChallengeProps> = ({
   };
 
   if (challengeScreen === GameScreen.KANJI_CHALLENGE) {
-    return <KanjiChallengeScreen mode={effectiveMode} answerMode={effectiveAnswerMode} onComplete={onComplete} isChallenge={isChallenge} streak={streak} rewardHint={rewardHint} languageMode={languageMode} onAnswerResult={handleAnswerResult} assignmentUnits={assignment?.units} reviewProblem={reviewProblem} />;
+    return <KanjiChallengeScreen mode={effectiveMode} answerMode={effectiveAnswerMode} onComplete={onComplete} isChallenge={isChallenge} streak={streak} rewardHint={rewardHint} questionNote={questionNote} languageMode={languageMode} onAnswerResult={handleAnswerResult} assignmentUnits={assignment?.units} reviewProblem={reviewProblem} />;
   }
 
   if (challengeScreen === GameScreen.ENGLISH_CHALLENGE) {
-    return <EnglishChallengeScreen mode={effectiveMode} answerMode={effectiveAnswerMode} onComplete={onComplete} isChallenge={isChallenge} streak={streak} rewardHint={rewardHint} languageMode={languageMode} onAnswerResult={handleAnswerResult} assignmentUnits={assignment?.units} reviewProblem={reviewProblem} />;
+    return <EnglishChallengeScreen mode={effectiveMode} answerMode={effectiveAnswerMode} onComplete={onComplete} isChallenge={isChallenge} streak={streak} rewardHint={rewardHint} questionNote={questionNote} languageMode={languageMode} onAnswerResult={handleAnswerResult} assignmentUnits={assignment?.units} reviewProblem={reviewProblem} />;
   }
 
   if (challengeScreen === GameScreen.GENERAL_CHALLENGE) {
@@ -125,6 +127,7 @@ const MiniGameProblemChallenge: React.FC<MiniGameProblemChallengeProps> = ({
         isChallenge={isChallenge}
         streak={streak}
         rewardHint={rewardHint}
+        questionNote={questionNote}
         languageMode={languageMode}
         onAnswerResult={handleAnswerResult}
         customProblems={effectiveCustomProblems}
@@ -135,7 +138,7 @@ const MiniGameProblemChallenge: React.FC<MiniGameProblemChallengeProps> = ({
     );
   }
 
-  return <MathChallengeScreen mode={effectiveMode} answerMode={effectiveAnswerMode} onComplete={onComplete} isChallenge={isChallenge} streak={streak} rewardHint={rewardHint} languageMode={languageMode} onAnswerResult={handleAnswerResult} assignmentUnits={assignment?.units} reviewProblem={reviewProblem} />;
+  return <MathChallengeScreen mode={effectiveMode} answerMode={effectiveAnswerMode} onComplete={onComplete} isChallenge={isChallenge} streak={streak} rewardHint={rewardHint} questionNote={questionNote} languageMode={languageMode} onAnswerResult={handleAnswerResult} assignmentUnits={assignment?.units} reviewProblem={reviewProblem} />;
 };
 
 export default MiniGameProblemChallenge;
