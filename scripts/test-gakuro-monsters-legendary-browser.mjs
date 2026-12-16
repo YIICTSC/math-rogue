@@ -8,9 +8,21 @@ assert(['localhost','127.0.0.1'].includes(url.hostname),'Disposable QA only')
 const out=process.env.QA_OUTPUT||'tmp/monsters-legends'
 await mkdir(out,{recursive:true})
 const browser=await chromium.launch({args:['--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const cases=[
+ {region:'forest',id:'legend-rootcolossus',annex:2,correct:2,near:[13,6]},
+ {region:'water',id:'legend-tidewhale',annex:1,correct:1,near:[1,6]},
+ {region:'volcano',id:'legend-dawnkite',annex:0,correct:0,near:[4,1]},
+ {region:'snow',id:'legend-aurorastag',annex:1,correct:0,near:[1,6]},
+ {region:'stars',id:'legend-stardragon',annex:2,correct:1,near:[13,6]},
+]
+const selected=process.env.LEGEND_CASE||'all'
+const scenarios=cases.filter(row=>selected==='all'||row.region===selected)
+assert.ok(scenarios.length,'expected known legend region '+selected)
 try{
- for(const kind of ['portrait-3d','desktop-2d']){
-  const phone=kind!=='desktop-2d', viewport=kind==='portrait-3d'?{width:390,height:844}:kind==='landscape-3d'?{width:568,height:320}:{width:1280,height:800}
+ for(const expedition of scenarios){
+  const phone=expedition.region==='forest'||expedition.region==='stars'
+  const kind=expedition.region+(phone?'-portrait-3d':'-desktop-2d')
+  const viewport=phone?{width:390,height:844}:{width:1280,height:800}
   const context=await browser.newContext({viewport,hasTouch:phone,isMobile:phone,locale:'ja-JP',serviceWorkers:'block'})
   const errors=[]
   const openPage=async()=>{
@@ -23,15 +35,18 @@ try{
   const b=(name,scope=page)=>scope.getByRole('button',{name,exact:typeof name==='string'}).first()
   const act=btn=>phone?btn.tap():btn.click()
   const screen=name=>page.locator('[data-gakuro-monsters="'+name+'"]')
-  await context.addInitScript(flat=>{
+  await context.addInitScript(({flat,expedition})=>{
    localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE')
    localStorage.setItem('pixel_spire_first_adventure_started_v1','true')
    localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学3年生',name:'',schoolYear:2026}))
    localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1')
    localStorage.setItem('learning_rogue.gakuro-monsters.options',flat?'2d':'3d')
-   const save={version:3,region:'forest',x:12,y:6,dew:true,wins:['captain'],gates:false,observed:[],alert:[],caught:['ember'],roster:[{id:'ember',xp:0,bond:0,nature:0,pick:0}],squad:[0],seen:['ember'],coins:30,potions:3,net:1,study:0,herbs:false}
+   const observed=['silk','leaf','glint','spore','ripple','reed','geode','mole','spark','coil','spring','cinder','fluff','floe']
+   const wins=['member','captain','waterMember','waterCaptain','mineMember','mineCaptain','cityMember','cityCaptain','volcanoMember','volcanoCaptain','snowMember','snowCaptain']
+   const [x,y]=expedition.near
+   const save={version:3,region:expedition.region,x,y,dew:true,wins,gates:true,cave:true,circuit:true,thermal:true,ice:true,observed,alert:[],caught:['ember'],roster:[{id:'ember',xp:0,bond:0,nature:0,pick:0}],squad:[0],seen:['ember',...observed],coins:30,potions:3,net:1,study:0,herbs:false}
    localStorage.setItem('learning_rogue.gakuro-monsters.v1',JSON.stringify(save))
-  },!phone)
+  },{flat:!phone,expedition})
   const debug=new URL(url);debug.searchParams.set('adminDebug','1')
   async function launch(){
    await page.goto(debug.href,{waitUntil:'commit',timeout:90000})
@@ -56,32 +71,32 @@ try{
    const field=screen('field'),draft=field.locator('.gm-map')
    await draft.and(field.locator('[data-forest-view="'+(phone?'3d':'2d')+'"]')).waitFor({timeout:35000})
    await act(b('地図',field));await act(screen('route').locator('[data-legend-hunt]'))
-   await act(screen('legendResearch').locator('[data-legend-expedition="legend-rootcolossus"]'))
+   await act(screen('legendResearch').locator('[data-legend-expedition="'+expedition.id+'"]'))
    await field.waitFor()
    async function followGuide(flatLocator){
     if(phone){await act(b('現在地と目印の地図',field));await act(field.locator('[data-expedition-guide]'))}
     else await act(field.locator(flatLocator))
    }
    await followGuide('[data-expedition-transit]')
-   await field.locator('[data-regional-annex="2"]').waitFor({timeout:23000})
+   await field.locator('[data-regional-annex="'+expedition.annex+'"]').waitFor({timeout:23000})
    if(!(await field.locator('[data-expedition-spotted]').isVisible()))await followGuide('[data-expedition-trace]')
-   await field.locator('[data-expedition-spotted="legend-rootcolossus"]').waitFor({timeout:23000})
+   await field.locator('[data-expedition-spotted="'+expedition.id+'"]').waitFor({timeout:23000})
    await act(field.locator('[data-field-action=observe]'))
    const watch=screen('expeditionWatch');await watch.waitFor()
-   await act(watch.locator('[data-legend-answer="0"]'))
+   await act(watch.locator('[data-legend-answer="'+(expedition.correct+1)%3+'"]'))
    assert.equal(await watch.locator('[data-legend-discovered]').count(),0)
-   await act(watch.locator('[data-legend-answer="2"]'))
-   await watch.locator('[data-legend-discovered="legend-rootcolossus"]').waitFor()
+   await act(watch.locator('[data-legend-answer="'+expedition.correct+'"]'))
+   await watch.locator('[data-legend-discovered="'+expedition.id+'"]').waitFor()
    await page.screenshot({path:out+'/'+kind+'-discovered.png'})
    await act(b('フィールドへ戻る',watch))
    await act(field.locator('[data-field-action=battle]'))
    await screen('battle').waitFor()
    await page.evaluate(()=>{Math.random=()=>0})
    await act(b(/^捕獲網/,screen('battle')))
-   await page.waitForFunction(()=>{
+   await page.waitForFunction(id=>{
     const s=JSON.parse(localStorage.getItem('learning_rogue.gakuro-monsters.v1')||'{}')
-    return s.caught?.includes('legend-rootcolossus')&&s.roster?.some(friend=>friend.id==='legend-rootcolossus')
-   })
+    return s.caught?.includes(id)&&s.roster?.some(friend=>friend.id===id)
+   },expedition.id)
    await page.screenshot({path:out+'/'+kind+'-captured.png'})
    assert.deepEqual(errors,[])
    console.log('PASS '+kind+' actual map to annex, clue retry, encounter and saved legendary capture')
