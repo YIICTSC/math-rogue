@@ -32,6 +32,7 @@ const known=(id:unknown):id is Wild=>typeof id==='string'&&Object.hasOwn(catalog
 const ids=Object.keys(catalog) as Wild[]
 export const fieldRespiteMs=20_000
 export const fieldWilds=(region:Region):readonly Wild[]=>ids.filter(id=>catalog[id][0]===region)
+export const isLegacyFieldCell=(region:Region,x:number,y:number)=>fieldWilds(region).some(id=>catalog[id].slice(1).some(tile=>Array.isArray(tile)&&tile[0]===x&&tile[1]===y))
 const timestamp=(at:unknown):at is number=>typeof at==='number'&&Number.isSafeInteger(at)&&at>=0&&at<=8_640_000_000_000_000
 
 export function validFieldCaptures(value:unknown):value is FieldCaptures|undefined{
