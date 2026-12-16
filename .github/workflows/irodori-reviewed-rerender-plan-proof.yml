@@ -1,0 +1,42 @@
+name: Approved raw rerender plan-only proof (never synthesizes)
+on:
+  push:
+    branches: [codex/irodori-enemy-approved-rerender]
+    paths: ['.github/workflows/irodori-reviewed-rerender-plan-proof.yml']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+      - name: Validate selection allowlist and reject unwanted classes without inference
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, subprocess, tempfile
+          source='1dec6adbad296c611d41075b9a07ad52bb7516b3'
+          with tempfile.TemporaryDirectory() as t:
+              p=pathlib.Path(t)/'fixture.json'
+              output=pathlib.Path(t)/'no-audio-output'
+              def test(overrides=None,exclude=[],passed=True):
+                  e={'id':'standard-hs_03-attack','speaker':'ENEMY_HS_03','reference_status':'approved','classification':'confirmed_synthesis_defect','defect':'omission','source_raw_sha256':'f'*64,'prev_round':101,'review':'synthetic schema test, plan only; no real verdict'}
+                  e.update(overrides or {})
+                  p.write_text(json.dumps({'version':1,'source':source,'round':102,'approved_source_only':True,'review_complete':True,'exclude_ids':exclude,'targets':[e]}))
+                  r=subprocess.run(['python3','scripts/irodori-enemy-raw-staging.py','--source',source,'--shards','1','--plan','--rerender-selection',str(p),'--out',str(output)],capture_output=True,text=True)
+                  assert (r.returncode==0) is passed,(r.stdout,r.stderr)
+                  assert not output.exists()
+                  if passed: assert 'Selected: standard-hs_03-attack' in r.stdout,r.stdout
+              test()
+              test({'classification':'ASR_only'},passed=False)
+              test({'classification':'runtime_only'},passed=False)
+              test({'reference_status':'provisional'},passed=False)
+              test({'prev_round':102},passed=False)
+              test(exclude=['standard-hs_03-attack'],passed=False)
+          print('PASS approved reviewed selection and all five exclusions; zero model/audio writes')
+          PY
