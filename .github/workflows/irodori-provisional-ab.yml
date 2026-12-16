@@ -32,7 +32,7 @@ jobs:
           run-id: '49815138698'
           pattern: 'provisional-reference-raw-bulk-*'
           path: ${{ runner.temp }}/raw-ab
-      - name: Trace matching legacy slots and prepare blind comparison clips
+      - name: Trace matching legacy slots and prepare exact original versus candidate pairs
         run: python3 scripts/compare-irodori-provisional-to-legacy.py "$RUNNER_TEMP/raw-ab" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/auditions"
       - uses: actions/upload-artifact@v4
         with:
