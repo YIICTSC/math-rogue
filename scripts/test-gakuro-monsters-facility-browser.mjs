@@ -65,6 +65,7 @@ try{
  assert.deepEqual(await coords(),[3,9],'wall rejects holding movement from side')
  assert.equal(await screen('rivals').count(),0,'no pop-in from the side')
  await seed(2,7)
+ await canvas().locator('xpath=self::*[@data-campus-occlusion="cutaway"]').waitFor()
  await page.screenshot({path:out+'/rival-hall-before-entry.png'})
  await hold('s',560)
  await screen('rivals').waitFor()
