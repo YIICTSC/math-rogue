@@ -1,0 +1,70 @@
+name: Irodori agreed speech defect discovery
+on:
+  push:
+    branches: [codex/irodori-agreed-defect-roster]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49875206000
+          name: rf-broad-second-small-shard-0
+          path: /tmp/shards/0
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49875206000
+          name: rf-broad-second-small-shard-1
+          path: /tmp/shards/1
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49875206000
+          name: rf-broad-second-small-shard-2
+          path: /tmp/shards/2
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49875206000
+          name: rf-broad-second-small-shard-3
+          path: /tmp/shards/3
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49875206000
+          name: rf-broad-second-small-shard-4
+          path: /tmp/shards/4
+      - run: |
+          pip install pykakasi==2.3.0
+          python - <<'PY'
+          import json,re,unicodedata,difflib,glob
+          from pykakasi import kakasi
+          kk=kakasi()
+          def n(s):
+            s=unicodedata.normalize('NFKC',s)
+            s=re.sub(r'(?<!\d)(100|百)\s*本','ひゃっぽん',s)
+            s=re.sub(r'(?<!\d)(10|十)\s*(メートル|m)(?![a-zA-Z])','じゅうめーとる',s)
+            s=re.sub(r'^(せい|てや|く|は|う)[っッ](?=[、！!。\s])',r'\1',s)
+            return ''.join(c for piece in kk.convert(s) for c in piece['hira'] if unicodedata.category(c)[0] not in 'PZSC')
+          r=[]
+          for f in glob.glob('/tmp/shards/**/secondary-qc.json',recursive=True):
+            r.extend(json.load(open(f))['rows'])
+          assert len(r)==len({x['id'] for x in r})==103
+          found=[]
+          for x in r:
+            values=[x['primary_transcripts'][a] for a in ['raw','encoded']]+[x['secondary'][a]['transcript'] for a in ['raw','encoded']]
+            ref=n(x['expected_reading']); a=[n(z) for z in values]
+            signs=[]
+            for z in a:
+              s=difflib.SequenceMatcher(None,ref,z,autojunk=False)
+              signs.append([(t,ref[i:j],z[k:l]) for t,i,j,k,l in s.get_opcodes() if t in ('delete','insert') and max(j-i,l-k)>=2])
+            agree=set(signs[0])&set(signs[1])&set(signs[2])&set(signs[3])
+            if agree:
+              found.append(dict(id=x['id'],line=x['line'],sha=x['raw_sha256'],og=x['encoded_sha256'],ag=sorted(agree),reads=values))
+          print('CONSENSUS',json.dumps(found,ensure_ascii=False))
+          PY
