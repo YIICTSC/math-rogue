@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Approved-reference-only raw staging. Never writes the production ledger or game OGGs."""
+import argparse, importlib.util, json, os, sys, wave
+from collections import defaultdict
+from pathlib import Path
+
+spec=importlib.util.spec_from_file_location('rf',Path(__file__).with_name('irodori-enemy-rf.py'))
+rf=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rf)
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument('--upstream',type=Path); p.add_argument('--out',type=Path)
+    p.add_argument('--source',required=True); p.add_argument('--shards',type=int,default=14)
+    p.add_argument('--shard',type=int,default=0); p.add_argument('--smoke',action='store_true')
+    p.add_argument('--plan',action='store_true')
+    a=p.parse_args()
+    assert 1<=a.shards<=24 and 0<=a.shard<a.shards
+    manifest,_,_=rf.validate()
+    checkpoint_digest=rf.sha(rf.LEDGER)
+    ledger=json.loads(rf.LEDGER.read_text(encoding='utf-8'))
+    assert ledger['model']==rf.MODEL and ledger['revision']==rf.REVISION and ledger['manifest_sha256']==rf.sha(rf.MANIFEST)
+    groups=defaultdict(list)
+    pending=[r for r in manifest['rows'] if r['id'] not in ledger['accepted']]
+    for row in pending:
+        if row['speaker'] in ledger['references']: groups[row['speaker']].append(row)
+    buckets=[[] for _ in range(a.shards)]
+    for speaker,rows in sorted(groups.items(),key=lambda kv:(-len(kv[1]),kv[0])):
+        buckets[min(range(a.shards),key=lambda n:(len(buckets[n]),n))].extend(rows)
+    smoke_only=['standard-hs_03-attack','standard-hs_05-attack','standard-mg_06-attack','standard-mg_21-spawn']
+    all_rows=[r for bucket in buckets for r in bucket]
+    smoke=[r for r in all_rows if r['id'] in smoke_only]
+    rows=smoke if a.smoke else buckets[a.shard]
+    print('Pending',len(pending),'approved-reference',len(all_rows),'new-reference',len(pending)-len(all_rows),'shards',[len(b) for b in buckets],flush=True)
+    assert len({r['id'] for r in all_rows})==len(all_rows)
+    print('Selected:',','.join(r['id'] for r in rows),flush=True)
+    if a.plan: return
+    assert a.upstream and a.out and rows
+    if a.smoke: assert len(rows)==4
+    upstream=a.upstream.resolve();out=a.out.resolve()
+    assert rf.run(['git','rev-parse','HEAD'],cwd=upstream,capture_output=True,text=True).stdout.strip()==rf.UPSTREAM
+    out.mkdir(parents=True,exist_ok=True)
+    sys.path.insert(0,str(upstream))
+    from huggingface_hub import snapshot_download
+    from irodori_tts.inference_runtime import InferenceRuntime,RuntimeKey,SamplingRequest,save_wav
+    ckpt=Path(rf.pinned_model_snapshot(snapshot_download))/'model.safetensors'
+    runtime=InferenceRuntime.from_key(RuntimeKey(checkpoint=str(ckpt),model_device='cpu',codec_device='cpu',model_precision='fp32',codec_precision='fp32'))
+    index={'version':1,'model':rf.MODEL,'revision':rf.REVISION,'upstream':rf.UPSTREAM,'production_source':a.source,
+           'source_ledger_sha256':checkpoint_digest,'run_id':os.environ.get('GITHUB_RUN_ID'),'shard':a.shard,
+           'unverified':True,'outputs':[],'errors':[]}
+    source_refs=out.parent/(out.name+'-refs')
+    source_refs.mkdir(exist_ok=True)
+    for row in rows:
+        rid=row['id']; speaker=row['speaker']
+        try:
+            ref=rf.REFS/(speaker+'.flac')
+            expected=ledger['references'][speaker]['sha256']
+            assert ref.is_file() and rf.sha(ref)==expected
+            refwav=source_refs/(speaker+'.wav')
+            if not refwav.exists():
+                rf.run(['ffmpeg','-v','error','-y','-i',str(ref),str(refwav)])
+            rnd=100 if a.smoke else 101
+            while f'{rid}-r{rnd}-0' in ledger['attempts']: rnd+=1
+            key=f'{rid}-r{rnd}-0'
+            s=rf.seed(key)
+            spoken=rf.READING_OVERRIDES.get(rid,row['text'])
+            count=len(rf.normalized(spoken))+sum('\u4e00'<=c<='\u9fff' for c in spoken)
+            seconds=round(max(1.25,min(8.5,(0.55+0.14*count)*1.15)),2)
+            gender='男性' if row['gender']=='male' else '女性'
+            cap=rf.SPECIAL.get(speaker) or f'{gender}の架空のアニメRPGキャラクター。役柄は{row["role"]}。外見は{row["appearance"]}。役柄に合う年齢感と声の高さ、明瞭な日本語。'
+            cap+=rf.DIRECTION[row['action']]+'台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。'+rf.DELIVERY_CUES.get(rid,'')
+            result=runtime.synthesize(SamplingRequest(text=spoken,caption=cap,no_ref=False,ref_wav=str(refwav),
+                     seconds=seconds,num_steps=40,cfg_scale_text=3.0,cfg_scale_caption=3.0,cfg_scale_speaker=5.0,
+                     cfg_guidance_mode='independent',seed=s,trim_tail=True,context_kv_cache=True),log_fn=None)
+            wav=out/(key+'.wav');save_wav(wav,result.audio,result.sample_rate)
+            with wave.open(str(wav),'rb') as w: duration=round(1000*w.getnframes()/w.getframerate())
+            entry={'id':rid,'path':row['path'],'speaker':speaker,'text':row['text'],'spoken_text':spoken,'caption':cap,
+                   'expected_reading':rf.QA_ONLY_READINGS.get(rid,rf.READING_OVERRIDES.get(rid,row['text'])),
+                   'seconds':seconds,'max_seconds':seconds+.35,'seed':s,'round':rnd,'attempt_key':key,'file':wav.name,
+                   'reference_sha256':expected,'raw_sha256':rf.sha(wav),'raw_bytes':wav.stat().st_size,'duration_ms':duration,
+                   'verdict':'pending'}
+            index['outputs'].append(entry)
+            print('RAW',rid,key,duration,flush=True)
+        except Exception as exc:
+            index['errors'].append({'id':rid,'error':str(exc)})
+            print('ERROR',rid,str(exc),flush=True)
+        rf.atomic_json(out/'raw-index.json',index)
+    assert rf.sha(rf.LEDGER)==checkpoint_digest
+    print('Raw saved',len(index['outputs']),'of',len(rows),'unverified',flush=True)
+    if index['errors']: raise SystemExit(1)
+
+if __name__=='__main__': main()
