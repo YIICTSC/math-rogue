@@ -23,7 +23,7 @@ for(const point of [door,p(4,8),p(3,7),p(5,7)])assert.deepEqual(nearbyIslandDoor
 for(const point of [p(4,6),p(4,9),p(5,8),p(4.1,7),p(Infinity,7)])assert.deepEqual(nearbyIslandDoors(entry,point,open),[]);
 assert.deepEqual(nearbyIslandDoors(entry,p(4,8),point=>point.z!==7),[],'a blocked door cannot be entered');
 assert.deepEqual(nearbyIslandDoors(entry,p(4,8),point=>point.z!==8),[],'a blocked approach cannot be used');
-assert.deepEqual(nearbyIslandDoors([{key:'other',point:p(4,8)},...entry],door,open).map(x=>x.key),['museum','other']);
+assert.deepEqual(nearbyIslandDoors([{key:'other',point:p(5,7)},...entry],door,open).map(x=>x.key),['museum','other']);
 const harbor=[{key:'dock',point:door,direction:'east'}];
 assert.deepEqual(nearbyIslandDoors(harbor,p(3,7),open),harbor);
 assert.deepEqual(nearbyIslandDoors(harbor,p(5,7),open),[]);
