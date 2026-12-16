@@ -7,7 +7,7 @@ from torchaudio.functional import resample
 from speechbrain.inference.speaker import EncoderClassifier
 repo, source, ckpt, out=map(Path,sys.argv[1:])
 torch.set_num_threads(2)
-enc=EncoderClassifier.from_hparams(source=str(ckpt),savedir=str(ckpt),run_opts={"device":"cpu"})
+enc=EncoderClassifier.from_hparams(source=str(ckpt),savedir=str(ckpt),overrides={"pretrained_path":str(ckpt)},run_opts={"device":"cpu"})
 def read(path):
  x,sr=sf.read(path,dtype="float32",always_2d=True)
  y=torch.from_numpy(x.mean(axis=1))
