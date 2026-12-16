@@ -1,3 +1,4 @@
+import type {CottageCommand,CottageView} from './islandVisitCottages';
 import type {IslandVisitPreview,IslandVisitTerrain} from './islandVisitPreview';
 import {readIslandVisitWire,type IslandVisitSeat,type IslandVisitCoopAction,type IslandVisitCoopView,type IslandVisitTreasureAction,type IslandVisitTreasureView,type IslandVisitBuildAction,type IslandVisitBuildView,type IslandVisitPondAction,type IslandVisitPondView,type IslandVisitFarmAction,type IslandVisitFarmView,type IslandVisitCookAction,type IslandVisitCookView} from './islandVisitWire';
 
@@ -8,7 +9,7 @@ export const VISIT_TERRAIN_COLORS={
 } as const satisfies Record<IslandVisitTerrain,string>;
 export type VisitViewMap=IslandVisitPreview;
 type LiveSession=Readonly<{expiresAt:number}>;
-type VisitCoop=Readonly<{cooperative?:IslandVisitCoopView;treasure?:IslandVisitTreasureView;building?:IslandVisitBuildView;pond?:IslandVisitPondView;farm?:IslandVisitFarmView;cook?:IslandVisitCookView;gift?:{snapshot:VisitGiftSnapshot;outcome?:VisitGiftResult|'sending'}}>;
+type VisitCoop=Readonly<{cottages?:CottageView;cooperative?:IslandVisitCoopView;treasure?:IslandVisitTreasureView;building?:IslandVisitBuildView;pond?:IslandVisitPondView;farm?:IslandVisitFarmView;cook?:IslandVisitCookView;gift?:{snapshot:VisitGiftSnapshot;outcome?:VisitGiftResult|'sending'}}>;
 export type IslandVisitPanelSnapshot=
  | Readonly<{phase:'idle'|'opening'|'requesting'|'denied'|'ended'|'expired'}>
  | (LiveSession&VisitCoop&Readonly<{phase:'hosting';code:string;guests:readonly IslandVisitSeat[]}>)
@@ -25,6 +26,7 @@ export type IslandVisitPanelAdapter=Readonly<{
  request:(code:string)=>void;
  decide:(choice:'approve'|'decline'|'revoke',seat:number)=>void;
  /** Present only in the independent local exercise build. */
+ cottages?:(command:CottageCommand)=>void;
  cooperate?:(action:IslandVisitCoopAction)=>void;
  treasure?:(action:IslandVisitTreasureAction)=>void;
  building?:(action:IslandVisitBuildAction)=>void;

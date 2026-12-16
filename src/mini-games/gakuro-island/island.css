@@ -311,3 +311,25 @@
 @media(min-width:621px), (orientation:landscape){
  .island-guide-hall-panel{margin-inline-start:max(6.85rem,calc(env(safe-area-inset-left) + 6.6rem))}
 }
+
+/* Invite shortcuts share the Island palette without replacing local play. */
+.island-online-launch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.38rem;min-width:0;grid-column:1/-1}
+.island-online-launch .island-online-label{grid-column:1/-1;color:inherit;font-size:.76rem;font-weight:850;letter-spacing:.07em}
+:is(.island-title-menu,.island-problem-entry) .island-online-launch button{display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:44px;min-width:0;padding:.35rem .4rem;line-height:1.2;border:1px solid #85b8a2;border-radius:12px;background:#eaf7ed;color:#20463b;font:inherit;font-size:clamp(.7rem,1.55vmin,.9rem);font-weight:750;cursor:pointer;text-align:center}
+.island-online-launch button svg{flex-shrink:0}
+.island-online-launch button:focus-visible{outline:3px solid #e18a53;outline-offset:2px}
+.island-title-menu>.island-online-launch{padding:.4rem .1rem 0;border-top:1px solid #d9f5e98a}
+.island-problem-entry:has(>.island-online-launch){display:grid;grid-template-rows:auto minmax(0,1fr)}
+.island-problem-entry>.island-online-launch{padding:max(.25rem,env(safe-area-inset-top)) max(.55rem,env(safe-area-inset-right)) .25rem max(.55rem,env(safe-area-inset-left));background:#ebf5e9;color:#254d42;font:650 13px/1.2 system-ui;grid-template-columns:max-content repeat(2,minmax(0,160px));align-items:center;justify-content:end}
+.island-problem-entry>.island-online-launch .island-online-label{grid-column:auto}
+.island-problem-entry:has(>.island-online-launch)>.main-mode-selection-screen{position:relative;height:100%;min-height:0;overflow:auto}
+@media(max-width:380px){
+ .island-problem-entry>.island-online-launch{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .island-problem-entry>.island-online-launch .island-online-label{display:none}
+}
+
+.island-visit-transports{grid-template-columns:repeat(2,minmax(0,1fr))}
+.island-visit-transports>label{display:flex;align-items:flex-start;gap:.3rem;min-width:0;padding:.32rem;border-radius:8px;background:#eef6ea}
+.island-visit-transports>label span{min-width:0}
+.island-visit-transports>label small{display:block;font-size:.75em;margin-top:.15rem}
+.island-visit-transports>label[data-available="false"]{background:#efebe1;color:#575a4c}

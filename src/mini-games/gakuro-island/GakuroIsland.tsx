@@ -301,6 +301,8 @@ import './islandResidentMap.css';
 type Mode='real'|'play';
 const IslandVisitSnapshotHost=!import.meta.env.VITE_APP_PLATFORM||import.meta.env.VITE_APP_PLATFORM==='web'
  ?React.lazy(()=>import('./IslandVisitSnapshotHost')):null;
+const IslandVisitOnlineEntry=import.meta.env.VITE_ISLAND_VISIT_PEER==='1'||import.meta.env.VITE_ISLAND_VISIT_PUBLIC==='1'
+ ?React.lazy(()=>import('./IslandVisitOnlineEntry')):null;
 const IslandVisitDevEntry=import.meta.env.DEV&&import.meta.env.VITE_ISLAND_VISIT_LOOPBACK==='1'
  ?React.lazy(()=>import('./IslandVisitDevEntry')):null;
 
@@ -573,10 +575,23 @@ function IslandMap({world,position,resident,title,sites,farm,home,preview,ponds,
  return <canvas ref={canvas} data-island-resident-map-tile={resident&&`${resident.x},${resident.z}`} data-island-highland-batch-preview={highlandBatch?highlandBatch.points.length:undefined} data-island-waterfall-preview={waterfallPlan&&waterfallPlan.x+","+waterfallPlan.z} data-island-access-preview={highlandPreview?.access&&(highlandPreview.access.style??'slope')} width={294} height={162} className="island-map" role="img" aria-label={title}/>;
 }
 
+function IslandOnlineAtHome({surface,lang,onStartIsland}:{surface:'title'|'picker';lang:0|1|2;onStartIsland?:()=>void}){
+ if(!IslandVisitOnlineEntry)return null;
+ const savedReal=()=>{const save=loadSlot('real');return save?.mode==='real'?save:null;};
+ return <React.Suspense fallback={null}>
+  <IslandVisitOnlineEntry lang={lang} surface={surface} hostingAvailable={Boolean(savedReal())} onStartIsland={onStartIsland}
+   project={()=>{const active=savedReal();if(!active)return null;
+    const terrain=islandFieldStationWorld(active);
+    return {width:terrain.width,height:terrain.height,center:active.position,tiles:terrain.tiles.map(({x,z,terrain})=>({x,z,terrain}))};
+   }}/>
+ </React.Suspense>;
+}
+
 export default function GakuroIsland(props:MiniGameComponentProps){
  const [choice,setChoice]=useState<IslandProblemChoice|null>(null);
  if(!choice)return <IslandProblemPicker languageMode={props.languageMode??'JAPANESE'} assignment={props.assignment}
-   modeCorrectCounts={props.modeCorrectCounts} modeMasteryMap={props.modeMasteryMap} onChoose={setChoice} onBack={props.onBack}/>;
+   modeCorrectCounts={props.modeCorrectCounts} modeMasteryMap={props.modeMasteryMap} onChoose={setChoice} onBack={props.onBack}
+   onlineEntry={!props.assignment&&<IslandOnlineAtHome surface="picker" lang={props.languageMode==='ENGLISH'?1:props.languageMode==='HIRAGANA'?2:0}/>}/>;
  return <IslandGame {...props} choice={choice}/>;
 }
 const ISLAND_QUALITY_KEY='learning-rogue:gakuro-island:quality:v2';
@@ -2909,6 +2924,9 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       <button type="button" data-island-creative-open onClick={e=>{creativeEntry.current={from:null,button:e.currentTarget};setPanel('creativeStudio');}}><Shovel size={18}/>{panelTitle('creativeStudio')}</button>
       <button onClick={()=>setPanel('records')}><BookOpen size={18}/>{panelTitle('records')}</button>
       <button onClick={()=>setPanel('settings')}><Settings2 size={18}/>{panelTitle('settings')}</button>
+      {!assignment&&<IslandOnlineAtHome surface="title" lang={lang} onStartIsland={()=>{newGame('real');
+       requestAnimationFrame(()=>document.querySelector<HTMLElement>('.island-setup-card .island-back')?.focus({preventScroll:true}));
+      }}/>}
     </nav>
    </main>}
    {phase==='setup'&&<main className="island-setup">
