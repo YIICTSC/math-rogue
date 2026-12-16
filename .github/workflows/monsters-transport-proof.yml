@@ -1,0 +1,57 @@
+name: Monsters integrated two client transport and audio proof
+on:
+  push:
+    branches: [codex/gakuro-monsters-host-and-server-integration-proof]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [logic, host, server]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            server
+            scripts
+            build-tools
+            docs/gakuro-monsters
+            public/sprites/mini-game-titles
+            public/sprites/gakuro-monsters
+            public/sfx/gakuro-monsters
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite == 'logic'
+        run: |
+          pnpm run typecheck
+          node --test src/mini-games/gakuro-monsters/onlineBattleEngine.test.mjs
+      - if: matrix.suite != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.suite == 'server'
+        run: |
+          pnpm run server:build
+          node scripts/test-gakuro-monsters-online-server.mjs
+      - if: matrix.suite != 'logic'
+        run: |
+          case "${{ matrix.suite }}" in host) export QA_MONSTERS_HOST=1 ;; esac
+          QA_OUTPUT="$RUNNER_TEMP/monsters-transport" node scripts/test-gakuro-monsters-online-match-browser.mjs
+      - if: always() && matrix.suite != 'logic'
+        uses: actions/upload-artifact@v4
+        with:
+          name: monsters-transport-${{ matrix.suite }}
+          path: ${{ runner.temp }}/monsters-transport/*.png
+          if-no-files-found: ignore
