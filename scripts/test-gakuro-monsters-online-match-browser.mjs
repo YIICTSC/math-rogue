@@ -12,8 +12,8 @@ const out = resolve(process.env.QA_OUTPUT || 'tmp/monsters-online-match')
 const key = 'learning_rogue.gakuro-monsters.v1'
 const routePath = '/gakuro-monsters-battle'
 const drafts = [
-  { starter: 'ヒバナリ', species: ['ember','silk'], xp: [40,20] },
-  { starter: 'アワヒレ', species: ['aqua','leaf'], xp: [30,10] },
+  { starter: 'ヒバナリ', species: ['ember','silk'], xp: [190,20] },
+  { starter: 'アワヒレ', species: ['aqua','leaf','spark'], xp: [30,10,20] },
 ]
 const allowed = url => ['127.0.0.1', 'localhost'].includes(url.hostname)
 const control = (page, suffix) => page.locator('[data-monsters-online-'+suffix+']')
@@ -104,16 +104,19 @@ async function buildPlayer(seat,appURL,viewport){
   // The two page contexts do not share browser storage; production save is never touched.
   initial.roster[0].xp=drafts[seat].xp[0]
   initial.roster[0].nickname='QA-PRIVATE-'+seat
-  initial.roster.push({id:drafts[seat].species[1],xp:drafts[seat].xp[1],bond:0,pick:0,nature:0})
-  initial.squad=[0,1]
-  initial.caught=[...new Set([...initial.caught,drafts[seat].species[1]])]
-  initial.seen=[...new Set([...initial.seen,drafts[seat].species[1]])]
+  const team=drafts[seat]
+  initial.roster.push(...team.species.slice(1).map((id,i)=>({id,xp:team.xp[i+1],bond:0,pick:0,nature:0})))
+  initial.squad=team.species.map((_,i)=>i)
+  initial.caught=[...new Set([...initial.caught,...team.species])]
+  initial.seen=[...new Set([...initial.seen,...team.species])]
   await page.evaluate(({key,value})=>localStorage.setItem(key,JSON.stringify(value)),{key,value:initial})
   a.before=await stored(page)
   await begin(a,appURL)
   await control(page,'entry').click()
   await mode(page,'entry').waitFor()
-  assert.equal(await page.locator('[data-monsters-online-partner]').count(),2,(await mode(page,'entry').innerText()))
+  const party=await page.locator('[data-monsters-online-partner]').allTextContents()
+  assert.equal(party.length,drafts[seat].species.length,(await mode(page,'entry').innerText()))
+  for(const [i,xp] of drafts[seat].xp.entries())assert(party[i].includes('Lv. '+(1+xp/10)))
   assert.equal(a.opened.length,0,'Opening the entry never initiates a battle connection')
   return a
 }
@@ -194,7 +197,7 @@ try{
   }
   assert.match(await control(host.page,'turn').innerText(),/あなたの番/)
   assert.match(await control(guest.page,'turn').innerText(),/相手の番/)
-  const attacking=started.hand.findIndex(card=>card.damage>0&&card.cost<=started.players[0].energy)
+  const attacking=started.hand.findIndex(card=>card.damage>0&&card.damage<active(started,1).hp&&card.cost<=started.players[0].energy)
   assert(attacking>=0,'Expected a playable attack card')
   await control(host.page,'card').nth(attacking).click()
   const [afterAttack]=await consensus('real attack changes guest HP and is replicated',
@@ -206,14 +209,49 @@ try{
     await consensus('guest turn after host passes',left=>left.revision>afterAttack.revision&&left.turn===1)
   }
   await waitFor('guest turn label',async()=>/あなたの番/.test(await control(guest.page,'turn').innerText()))
-  const switching=control(guest.page,'switch').filter({hasNot:guest.page.locator('[disabled]')})
-  // The selected starter is disabled; pick an actionable teammate rather than
-  // assuming active monsters are rendered as buttons.
-  const eligible=switching.and(guest.page.locator('button:enabled')).first()
-  await eligible.tap()
-  await consensus('switch to trained reserve and end turn',left=>left.turn===0&&active(left,1).id==='leaf')
+  await guest.page.locator('[data-monsters-online-switch="1"]').tap()
+  let [current]=await consensus('switch to trained reserve and end turn',left=>left.turn===0&&active(left,1).id==='leaf')
   await rivalActive(host).locator('xpath=self::*[@data-monsters-online-active="leaf"]').waitFor()
   await selfActive(guest).locator('xpath=self::*[@data-monsters-online-active="leaf"]').waitFor()
+
+  // Real controls only: the guest passes while the stronger fire starter
+  // knocks out the grassy reserve, leaving two valid replacements.
+  for(let n=0;n<45&&current.phase==='playing'&&current.pendingReplacement===null;n++){
+    const side=current.turn===0?host:guest
+    const view=latest(side)
+    const revision=current.revision
+    await side.page.locator('[data-monsters-online-revision="'+revision+'"]').waitFor()
+    const attacks=view.hand.map((card,i)=>({card,i}))
+      .filter(({card})=>card.damage>0&&card.cost<=view.players[view.seat].energy)
+      .sort((a,b)=>b.card.damage-a.card.damage)
+    if(side===host&&attacks.length)await control(host.page,'card').nth(attacks[0].i).click()
+    else await control(side.page,'pass').click()
+    const [next]=await consensus('legal game action updates both clients',left=>left.revision>revision)
+    current=next
+  }
+  assert.equal(current.pendingReplacement,1,'KO must pause for the defeated player to select a replacement')
+  assert.equal(current.turn,1)
+  assert.equal(current.players[1].active,1,'Defeated active remains displayed until selection')
+  assert.equal(active(current,1).hp,0)
+  assert(current.players[1].team[0].hp>0&&current.players[1].team[2].hp>0,'Both bench choices must be alive')
+  await host.page.locator('[data-monsters-online-replacement="foe"]').waitFor()
+  await guest.page.locator('[data-monsters-online-replacement="self"]').waitFor()
+  for(const side of [host,guest]){
+    assert.equal(latest(side).hand.length,0)
+    assert.equal(await side.page.locator('button:enabled').and(side.page.locator('[data-monsters-online-card],[data-monsters-online-pass],[data-monsters-online-switch]')).count(),0)
+  }
+  assert.equal(await control(host.page,'replace').count(),0)
+  assert.equal(await control(guest.page,'replace').count(),2)
+  await Promise.all([snapshot(host,'online-match-ko-waiting'),snapshot(guest,'online-match-ko-choice')])
+  const koRevision=current.revision
+  const selectReserve=guest.page.locator('[data-monsters-online-replace="2"]')
+  await selectReserve.tap()
+  const [replaced]=await consensus('the second living reserve enters and selection retains the choosing side turn',
+    left=>left.revision>koRevision&&left.pendingReplacement===null&&left.turn===1&&active(left,1).id==='spark')
+  assert.equal(replaced.players[1].active,2)
+  await rivalActive(host).locator('xpath=self::*[@data-monsters-online-active="spark"]').waitFor()
+  await selfActive(guest).locator('xpath=self::*[@data-monsters-online-active="spark"]').waitFor()
+  assert.match(await control(guest.page,'turn').innerText(),/あなたの番/)
   await control(guest.page,'forfeit').tap()
   await control(guest.page,'confirm-forfeit').tap()
   await Promise.all([mode(host.page,'result').waitFor(),mode(guest.page,'result').waitFor()])
@@ -227,7 +265,7 @@ try{
     assert.equal(await stored(a.page),a.before,'Battle result must not modify adventure progress')
     assert.deepEqual(a.errors,[])
   }
-  console.log('PASS two real isolated game clients → trained parties → invite room → two ready → host start → attack/turn → teammate switch → forfeit result; no save mutations')
+  console.log('PASS two real isolated game clients → trained parties → invite room → two ready → host start → attack/turn → teammate switch → real KO waits → chosen reserve → forfeit result; no save mutations')
 }catch(error){
   for(const a of players) {
     await snapshot(a,'online-match-failure-'+a.seat).catch(()=>{})
