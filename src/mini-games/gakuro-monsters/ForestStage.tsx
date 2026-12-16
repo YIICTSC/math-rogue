@@ -25,7 +25,10 @@ type Actor={id:string;x:number;y:number;near:boolean}
 export type ForestBattleView={foeId:string;allyId:string;action?:import('./monsterModels').Motion;actionKey?:number|string;move?:FieldMoveCue}
 export type OpenFieldLook={yaw:number;pitch:number}
 export type OpenFieldPicker=(clientX:number,clientY:number)=>{x:number;y:number}|null
-type Props={areaKey:string;researchTrail?:{x:number;y:number};regionalAnnex?:RegionalAnnex;regionalPassages?:readonly AnnexPosition[];boundary?:FieldBoundary;manualMotionRef?:React.MutableRefObject<ManualFieldMotion|null>;wakeFieldRef?:React.MutableRefObject<(()=>void)|null>;crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+import {isLegendVisual} from './legendCreature'
+import {legendEvidenceMeshes} from './legendEvidenceModel'
+
+type Props={areaKey:string;researchTrail?:{x:number;y:number;legendId?:string};regionalAnnex?:RegionalAnnex;regionalPassages?:readonly AnnexPosition[];boundary?:FieldBoundary;manualMotionRef?:React.MutableRefObject<ManualFieldMotion|null>;wakeFieldRef?:React.MutableRefObject<(()=>void)|null>;crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -193,6 +196,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
   trace.add(traceGem)
   trace.visible=false
   scene.add(trace)
+  let legendEvidence:ReturnType<typeof legendEvidenceMeshes>|undefined
   function spawn(a:Actor & {id:Parameters<typeof sculpt>[0]}){
     const m=sculpt(a.id),root=new T.Group()
     m.pose(.2,'idle',1)
@@ -362,8 +366,14 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     effects?.(p.battleView?.move,combatants.find(c=>!c.root.userData.isFoe)?.root.position,
       combatants.find(c=>c.root.userData.isFoe)?.root.position,camera,battleAge,quietMotion)
     const trail=p.researchTrail
-    trace.visible=!!trail&&!p.battleView
+    const legendId=trail?.legendId&&isLegendVisual(trail.legendId)?trail.legendId:undefined
+    trace.visible=!!trail&&!p.battleView&&!legendId
     if(trail)trace.position.set(xOf(trail.x),yAt(trail.x,trail.y)+.03,zOf(trail.y))
+    if(legendId&&!legendEvidence){legendEvidence=legendEvidenceMeshes(T);scene.add(legendEvidence.root)}
+    if(legendEvidence){
+      legendEvidence.root.visible=!!legendId&&!p.battleView
+      if(trail&&legendId){legendEvidence.show(legendId);legendEvidence.root.position.copy(trace.position)}
+    }
     for(const id of life.keys())if(!p.actors.some(a=>a.id===id))removeActor(id)
     for(const a of p.actors){
       if(!isSpecies(a.id))continue
@@ -515,7 +525,7 @@ export default function ForestStage(props:Props){
        if(!p.battleView){safe=undefined;layoutDirty=true;if(slot){battleLayout.unobserve(slot);slot=null}}
        const lookChanged=p.look?.yaw!==current.look?.yaw||p.look?.pitch!==current.look?.pitch
        const changed=lookChanged||battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||p.dashReaction!==current.dashReaction||
-         p.researchTrail?.x!==current.researchTrail?.x||p.researchTrail?.y!==current.researchTrail?.y||
+         p.researchTrail?.x!==current.researchTrail?.x||p.researchTrail?.y!==current.researchTrail?.y||p.researchTrail?.legendId!==current.researchTrail?.legendId||
          p.actors.length!==current.actors.length||p.actors.some((a,i)=>{
            const old=current.actors[i]
            return !old||a.id!==old.id||a.x!==old.x||a.y!==old.y||a.near!==old.near

@@ -666,6 +666,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   const {id}=activeExpedition
   const legend=legendResearch(id)
   if(legend&&legendInsight!==id)return box(<>{heading(t('伝説の痕跡','Legendary clue'))}
+   <div className="gm-view" style={{minHeight:'clamp(96px,30svh,235px)'}}><Stage english={english} monsterId={id} mode="partner" name={t('痕跡','Trace')} lowPower={low} legendHabitat legendClueOnly/></div>
    <p>{t(legend.clue[0],legend.clue[1])}</p>{legend.answers.map((choice,i)=><button key={i} data-legend-answer={i} onClick={()=>{
     if(!answerLegend(id,i)){setLegendMiss(true);return}
     setLegendInsight(id as LegendId);setLegendMiss(false);update(d=>bio.record(d,id));creatureAudio.cry(id)
@@ -673,7 +674,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
    {legendMiss&&<p role="status">{t('別の観察方法を試そう。何度でも考え直せるよ。','Try a different way to investigate. You can try again.')}</p>}
    <button onClick={()=>field()}>{t('フィールドへ戻る','Back to field')}</button></>)
   return box(<>{heading(t('観察','Observe')+' · '+bio.name(id))}
-   <div className="gm-view"><Stage english={english} monsterId={id} mode="partner" name={bio.name(id)} lowPower={low}/></div>
+   <div className="gm-view"><Stage english={english} monsterId={id} mode="partner" name={bio.name(id)} lowPower={low} legendHabitat={!!legend}/></div>
    {legend&&<p data-legend-discovered={id}>{t(legend.reply[0],legend.reply[1])}</p>}
    <p>{t('図鑑に発見を記録したよ。捕まえるにはバトルして捕獲網を使おう。','Discovery recorded in your guide. Battle and use a capture net to catch it.')}</p>
    <div className="gm-actions"><button onClick={()=>launch(id)}>{t('バトル','Battle')}</button><button onClick={()=>field()}>{t('フィールドへ戻る','Back to field')}</button></div></>)

@@ -17,12 +17,14 @@ import {fieldBoundary} from './openFieldRoutes'
 import './openFieldControls.css'
 import {schoolDoorwayOnStep,schoolDoorwaySites} from './schoolDoorways'
 import {facilityPenetration,facilityWalkEdge,rivalHall} from './fieldFacilities'
-import {expeditionAnnex,expeditionSite} from './expansionEcology'
+import {expeditionAnnex,habitatPlacement,hasHabitatFeature,type HabitatFeature} from './expansionEcology'
 import {isLegacyFieldCell} from './fieldSpawns'
 import {expansionTraits,type ExpansionId} from './expansionSpecies'
 import {nearestHabitatClue,habitatClue} from './habitats'
 import HabitatSignal from './HabitatSignal'
 import MonstersStage3D from './MonstersStage3D'
+import {LegendLandscape} from './LegendLandscape'
+import type {LegendVisualId} from './legendCreature'
 import {dielOrders,dielTarget,dielVisitor,type Wild,name,sweepSpots,relicPoint,runePoint,icePoint,thermalPoint,circuitPoint,cavePoint,gatePoint,volcanoOpen,type Save,type Region} from './biology'
 
 type RidgeObservationId=(typeof ridgeObservations)[number]['id']
@@ -113,18 +115,61 @@ function expeditionPathBlocked(s:Save,x:number,y:number){
   s.region==='forest'&&!!ridgeLinkAt('main',{x,y})||
   s.region==='volcano'&&!!craterLinkAt('main',{x,y})
 }
-export function meadowExpeditionSite(s:Save,id:ExpansionId,variation:number){
+export function meadowHabitatField(s:Save){
  const annex=regionalAnnexAt(s.region,s.regionalAnnex)
+ const region=s.region
+ const natural=region==='school'||region==='forest'||region==='water'||region==='snow'
+ const objects=new Set(treesFor(region).map(([x,y])=>x+','+y))
+ const named=new Set(regions[region].filter(p=>/captain|lab|shop|cave|circuit|rune|relic|ice|thermal|rival/i.test(p)).map(p=>places[p][0]+','+places[p][1]))
+ const grid=Array.from({length:10},(_,y)=>Array.from({length:15},(_,x)=>{
+  const tile=annex?.mask[y]?.[x],features:HabitatFeature[]=[]
+  const key=x+','+y
+  if(annex){
+   if(tile==='~'){
+    if(region==='volcano')features.push('warm','water')
+    else features.push('slow-water','water')
+   }else if(tile==='#'){
+    features.push('rock')
+    // Match the seeded vegetation rule of the regional annex renderer.
+    if(natural&&((x*73+y*41+17*annex.index)%19)%3===0)features.push('wood','shade')
+   }else if(tile==='.')features.push('open')
+   if(x===annex.feature.x&&y===annex.feature.y){
+    if(region==='city'||region==='stars'||region==='dragon'||region==='school'||region==='mine')features.push('structure')
+    if(region==='forest'||region==='snow')features.push('wood','shade')
+    if(region==='volcano')features.push('warm')
+   }
+  }else{
+   if(objects.has(key)){
+    if(region==='city')features.push('structure')
+    else if(region==='mine'||region==='volcano'||region==='dragon')features.push('rock','shade')
+    else features.push('wood','shade')
+   }
+   if(named.has(key))features.push('structure')
+   // The two channels in Mikagami are physically blocked by the same water
+   // tiles used by the movement solver. The center bridges remain dry.
+   if((region==='water'&&(x===5||x===9)&&y!==5)||(region==='school'&&x===9&&y!==5&&y!==6)||(region==='snow'&&y===(x<9?6:7))||(region==='dragon'&&(x===6||x===7||x===8)&&y!==5)){
+    hasHabitatFeature(features,'water')
+    if(region!=='water'||x===5)hasHabitatFeature(features,'slow-water')
+   }
+   if(region==='volcano'&&((x>=5&&x<=9&&y<=2)||(x>=3&&x<=5&&y>=2&&y<=4)))features.push('warm')
+   if(!features.length)features.push('open')
+  }
+  return features
+ }))
+ const from=annex?.arrival??{x:region==='school'?4:2,y:5}
+ const blocked=(x:number,y:number)=>expeditionPathBlocked(s,x,y)
+ return {width:15,height:10,at:(x:number,y:number)=>grid[y]?.[x]??[],allow:(plot:Pos)=>
+  (plot.x!==from.x||plot.y!==from.y)&&!blocked(plot.x,plot.y)&&free(plot.x,plot.y,region,false,false,annex)&&
+  (annex?plot.x!==annex.feature.x||plot.y!==annex.feature.y:!isLegacyFieldCell(region,plot.x,plot.y)&&!regions[region].some(k=>places[k][0]===plot.x&&places[k][1]===plot.y))&&
+  route(from,plot,region,false,false,blocked,annex).length>0}
+}
+export function meadowExpeditionPlacement(s:Save,id:ExpansionId,variation:number){
  const traits=expansionTraits(id)
  if(traits?.stage!==1||traits.region!==s.region||expeditionAnnex(s.region,id)!==s.regionalAnnex)return
- if(annex){
-  const sites=annex.habitatSlots.filter(site=>route(annex.arrival,site,s.region,false,false,(x,y)=>expeditionPathBlocked(s,x,y),annex).length>0)
-  return sites.length?sites[variation%sites.length]:undefined
- }
- const from={x:s.region==='school'?4:2,y:5}
- return expeditionSite(s.region,id,variation,plot=>
-  free(plot.x,plot.y,s.region)&&!(plot.x===from.x&&plot.y===from.y)&&!isLegacyFieldCell(s.region,plot.x,plot.y)&&
-  !regions[s.region].some(k=>places[k][0]===plot.x&&places[k][1]===plot.y)&&route(from,plot,s.region,false,false,(x,y)=>expeditionPathBlocked(s,x,y)).length>0)
+ return habitatPlacement(id,variation,meadowHabitatField(s),s.diel?.time)
+}
+export function meadowExpeditionSite(s:Save,id:ExpansionId,variation:number){
+ return meadowExpeditionPlacement(s,id,variation)?.approach
 }
 const at=(x:number,y:number)=>({left:(x+.5)/15*100+'%',top:(y+.5)/10*100+'%'})
 // No render module is requested on the ordinary route. The board, route
@@ -333,10 +378,11 @@ export default function Meadow(props:Props){
  const legendary=chosen?legendResearch(chosen.id):undefined
  const targetAnnex=chosen?(legendary?.annex??expeditionAnnex(s.region,chosen.id)):undefined
  const expedition=targetAnnex===s.regionalAnnex?chosen:undefined
- const skyVariation=s.diel?.time==='dawn'?1:s.diel?.time==='dusk'?2:s.diel?.time==='night'?3:0
  const trailGate=fieldBoundary(s)?.locked
  const expeditionPassage=chosen&&!expedition?(regional??regionalAnnexAt(s.region,targetAnnex)):undefined
- const trailSite=React.useMemo(()=>expedition?(legendary&&regional?regional.habitatSlots[legendary.site]:meadowExpeditionSite(s,expedition.id as ExpansionId,expedition.variation+skyVariation)):undefined,[s.region,expedition?.id,expedition?.variation,skyVariation,s.regionalAnnex,trailGate])
+ const ecologyPlacement=React.useMemo(()=>expedition&&!legendary?meadowExpeditionPlacement(s,expedition.id as ExpansionId,expedition.variation):undefined,[s.region,expedition?.id,expedition?.variation,s.diel?.time,s.regionalAnnex,trailGate])
+ const trailSite=expedition&&legendary&&regional?regional.habitatSlots[legendary.site]:ecologyPlacement?.approach
+ const trailVisual=ecologyPlacement?.visual??trailSite
  const activeExpedition=useRef({expedition,trailSite})
  activeExpedition.current={expedition,trailSite}
  function discoverTrail(position:Pos){
@@ -676,13 +722,13 @@ export default function Meadow(props:Props){
  }
  return <div className="gm-field" data-crater-reading={currentCraterNote?true:undefined}>
  <div className="gm-map" data-regional-annex={regional?.index} data-crater-area={crater||undefined} data-open-field={openExplore||undefined}
-  data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} data-expedition-target={trailSite?trailSite.x+','+trailSite.y:undefined} data-expedition-spotted={expedition?.revealed&&trailSite?expedition.id:undefined} onClick={e=>{if(openExplore)return;const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
+  data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} data-expedition-target={trailSite?trailSite.x+','+trailSite.y:undefined} data-expedition-habitat={ecologyPlacement?.feature} data-expedition-visual={trailVisual?trailVisual.x+','+trailVisual.y:undefined} data-expedition-spotted={expedition?.revealed&&trailSite?expedition.id:undefined} onClick={e=>{if(openExplore)return;const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
   {regional?<RegionalAnnexSketch map={regional}/>:crater?<CraterSketch idPrefix="gm"/>:ridge?<ForestRidgeSketch idPrefix="gm" walkable={(x,y)=>ridgeWalkable({x,y})}/>:<Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>}
   {s.diel&&(s.region==='school'||s.region==='forest'||s.region==='water')&&<div className="gm-diel-sky" aria-hidden data-hour={s.diel.time} data-weather={s.diel.sky}/>}
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage areaKey={areaKey} regionalAnnex={regional} regionalPassages={passages.map(link=>regionalPassageCell(link,!!regional))} boundary={boundary} manualMotionRef={manual} wakeFieldRef={wakeField} crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} researchTrail={expedition&&!expedition.revealed?trailSite:undefined} actors={[...(annex?[]:forestActors(s,props.wildSites)),...(expedition?.revealed&&trailSite?[{...trailSite,id:expedition.id,near:Math.hypot(s.x-trailSite.x,s.y-trailSite.y)<=2.5}]:[])]} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
+     <ForestStage areaKey={areaKey} regionalAnnex={regional} regionalPassages={passages.map(link=>regionalPassageCell(link,!!regional))} boundary={boundary} manualMotionRef={manual} wakeFieldRef={wakeField} crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} researchTrail={expedition&&trailSite&&(legendary||!expedition.revealed)?{...trailSite,...(legendary?{legendId:expedition.id}:{})}:undefined} actors={[...(annex?[]:forestActors(s,props.wildSites)),...(expedition?.revealed&&trailSite?[{...trailVisual!,id:expedition.id,near:Math.hypot(s.x-trailSite.x,s.y-trailSite.y)<=2.5}]:[])]} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
@@ -710,9 +756,10 @@ export default function Meadow(props:Props){
   onLostPointerCapture={e=>{if(drag.current?.id===e.pointerId)drag.current=null}}/>}
   {enabled&&!ready&&<span className="gm-forest-loading" role="status">{t('立体のフィールドを準備中…','Loading 3D field…')}</span>}
   {!openExplore&&expedition&&trailSite&&<button type="button" className={'gm-poi'+(expedition.revealed?' gm-wild':'')} data-expedition-trace="" style={at(trailSite.x,trailSite.y)} onClick={e=>{e.stopPropagation();walk(trailSite.x,trailSite.y,undefined,undefined,undefined,true);if(Math.hypot(s.x-trailSite.x,s.y-trailSite.y)<=1.55)props.expeditionAction?.(expedition.revealed?'observe':'reveal')}} aria-label={expedition.revealed?name(expedition.id):t('新しい生きものの痕跡','New creature trace')}>
-    {expedition.revealed?<MonstersStage3D monsterId={expedition.id} name={name(expedition.id)} lowPower mode="dex"/>:<i aria-hidden>⌁</i>}
+    {expedition.revealed&&!ecologyPlacement?<MonstersStage3D monsterId={expedition.id} name={name(expedition.id)} lowPower mode="dex"/>:legendary&&!expedition.revealed?<div aria-hidden style={{position:'relative',width:'100%',height:30,minHeight:19,overflow:'hidden',borderRadius:5}}><LegendLandscape id={expedition.id as LegendVisualId}/></div>:<i aria-hidden>⌁</i>}
     <span>{expedition.revealed?name(expedition.id):t('痕跡','Trace')}</span>
   </button>}
+  {!openExplore&&expedition?.revealed&&ecologyPlacement&&trailVisual&&<span aria-hidden="true" className="gm-poi gm-wild" style={{...at(trailVisual.x,trailVisual.y),pointerEvents:'none'}}><MonstersStage3D monsterId={expedition.id} name={name(expedition.id)} lowPower mode="dex"/></span>}
   {!openExplore&&localPoints.map(k=>{
    if(routeExplore&&links.some(link=>link.exit.x===places[k][0]&&link.exit.y===places[k][1])&&(k==='trail'||k==='groveExit'||k==='waterExit'||k==='mineExit'||k==='cityExit'||k==='volcanoExit'||k==='snowExit'||k==='starsExit'))return null
    const q=siteFor(k,props.wildSites)
@@ -745,6 +792,7 @@ export default function Meadow(props:Props){
      const q=siteFor(k,props.wildSites);if(!q)return null
      return <circle key={k} cx={q.x*10+5} cy={q.y*10+5} r={k===props.storyTarget?4:2.7} fill={k===props.storyTarget?'#ffd360':q.revealed?'#abcda5':'#899fa4'}><title>{q.revealed?t(places[k][2],places[k][3]):t('痕跡','Trace')}</title></circle>
     })}
+    {expedition?.revealed&&ecologyPlacement&&trailVisual&&<circle cx={trailVisual.x*10+5} cy={trailVisual.y*10+5} r="2.7" fill="#d5e7ff"/>}
     {expedition&&trailSite&&<circle cx={trailSite.x*10+5} cy={trailSite.y*10+5} r="4.3" fill="#a5f0d7"><title>{expedition.revealed?name(expedition.id):t('新しい生きものの痕跡','New creature trace')}</title></circle>}
     {boundary?.locked&&<circle cx={boundary.route.exit.x*10+5} cy={boundary.route.exit.y*10+5} r="4.2" fill="#ffb478"><title>{t(boundary.task.ja,boundary.task.en)}</title></circle>}
     {links.map(link=><circle key={link.id} cx={link.exit.x*10+5} cy={link.exit.y*10+5} r="4" fill="#7ddad5"><title>{t(link.ja,link.en)}</title></circle>)}

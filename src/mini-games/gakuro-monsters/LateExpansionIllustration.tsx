@@ -1,4 +1,4 @@
-import React from 'react'
+import React,{useId} from 'react'
 import type {Traits} from './expansionPuppet'
 
 /** Authored 2D silhouettes for the 17 late lines. Three stage-specific designs per line.
@@ -123,19 +123,162 @@ const illustrators={
   {p('M18 57 32 54l-8-9 13-3','none',3)}{eye(114,38,3)}
  </>,
 } satisfies Partial<Record<Traits['family'],(ctx:Fig)=>React.ReactNode>>
+// An independent paint layer aligned to the family silhouettes, not general decals.
+// Each entry follows surface anatomy: fur, shell plates, feathers, fins, leaves, or lens faces.
+const surface={
+ cindergoat:['M49 62q14-10 31-6m-24 4l6 4m3-7 6 4','M54 72q10 3 26-1m-23 15 5-1m20-2 4-4','M87 51q5 1 8 5l4 2m6 4 5-2m-9 5q4 1 7-1'],
+ sulfurspore:['M44 51q15-12 25-14m19 4q10 5 16 11','M54 62q6-2 10-7m0 10q5-3 8-7m1 9q4-3 7-8m1 7q5-3 7-7m-23 22q11 3 20-2','M65 80q4 3 8 2m1 1q3 0 6-2'],
+ snowgrouse:['M51 50q10-13 23-10m-16 9 5-3m21-5q7-2 11 2','M48 57q8 3 12-1m-9 8q7 4 14 0m-9 7q9 3 16-1m3 9q9-2 13-6','M104 52l7-1m-18 4 4 1'],
+ iceringseal:['M53 63q10-8 22-9m4-6q7-9 14-8','M61 76q13 4 24 1m-34 7 9-3m29-10q6 1 12-1','M108 61q4-4 8 0l-4 3m-1 1q-3 5-8 2m10 0 5 4'],
+ frostmoth:['M24 41q17 1 35 14m-23-4-5 5m17-1-4 7m58-11q9-7 18-9','M31 66q17 0 30-7m32 5q14 8 27 6m-63 7 6-9m19 2 6 8','M70 64q3 3 7 0m-8 5 5 3 5-3'],
+ pinecrystal:['M66 31q-4 12-12 20m25-19q3 9 13 17m-39 8-9 9','M53 71q7-2 10-6m15 8q9-2 13 2m-35 8 12-3m18 3 7-4','M70 74q4 3 8 0'],
+ aurorapike:['M57 53q24-11 49 0m-43 1 7-2m8-1 9-1m-61 1 9 5','M54 67q18 6 39 2m-32-8 4 2-2 3m7-6 4 2-2 3m7-6 4 2-2 2m7-6 4 2-1 3','M101 58q-5 9 0 13m13-6 8-2m-12 5 9-2'],
+ starcradle:['M42 50q-1-15 11-26m1 43q5 7 12 10','M53 76q11 9 26 8m4 0q12-3 22-10m-42-19 4-8','M74 56q4 3 8 0'],
+ prismhart:['M39 61q12-10 27-9m31-17 5-5m-9-12 5 10m16-4 5-4','M58 68q14 3 24-6m-38 23 5-1m32 1 5-2m13-27 8 4','M116 49l7-2m-7 6q-5 4-10 0m17-6 2 1'],
+ meteorbeetle:['M34 55q15-11 28-7m39-15 10-5 8 3','M44 53q2 15 10 23m-25-11 12 1m17-12 3 5m3 3 4 4m28-25 10 3 8-8','M83 73q4 3 8 0m7-9 3 2'],
+ lunarspore:['M31 52q-1-10 8-17m8-6q12-8 24-8','M45 62q9 10 27 11m-17-9-3 4m10-2-3 4m14-3-2 4m11-3 2 3m-17 10 0 5','M72 87q4 2 8-1'],
+ orbitwing:['M34 48q15 6 30 6m25-4q16-4 24-11','M40 61q14 7 27 2m-26-4-4 3m16-1-4 5m14-2-6 5m27 3q11-3 24-11','M91 46l10 1m-9 3 5-2'],
+ ruinwyrm:['M37 52q10-18 28-18m-12 1 6 7m17-5 7 5','M33 72l9-7m32-6 11 1m-15 12 11 1m-18 11 12 2m10-36 7 7','M107 50q7-3 15-3m-13 5 7 1m-5-7 3-1'],
+ terracarapace:['M40 55q10-3 25-4m2-13 15 1m-38 27 31-2m6-18 6 3','M37 73q12 3 30 3m10-6 9 4 16-2m2-10q2 8 6 11m-65 5 5 2','M126 67l6-1m-10 5q4 2 8-1'],
+ windnek:['M40 56q11 4 24 3m1-15 11 4m-7-10 13 5m20-7 7 0','M66 68q8 1 15-3m-15 13 2 4m35-8 5 2m-14-22q7 1 13-2','M115 51l9-3m-10 6 7-2'],
+ ancestralnewt:['M39 64q15-10 33-11m7 0q4-11 11-11m-23-9 10 6m22-10-1 7','M60 67q15 4 27-1m-17 8-1 5m9-3-2 5m12-18q10 1 20-4','M112 55l11-3m-15 6q8 2 13-2'],
+ thunderspine:['M45 50q12 14 30 4m4-5 9-13m5-6q8-8 16-6','M51 68q15 4 27-1m-9-3-3 5m14-7-3 5m17-9 5-6m3 5 4-5','M111 49q7 1 13-3m-8-3 6-1'],
+} satisfies Record<keyof typeof illustrators,readonly [string,string,string]>
+
+const polishedOutline:Record<string,string>={"M42 63Q50 46 77 54L91 46l14 6-2 17-18 10H55Z":"M42 63C49 51 61 48 77 54Q84 48 91 46Q99 46 105 52L103 65Q100 72 88 77C74 82 51 79 42 70Z","M33 59Q49 43 78 50l14-15 18 4 7 17-11 14-25 12-31-1Z":"M33 59C43 47 61 43 78 50Q84 38 92 35Q102 34 110 39L116 53Q119 60 108 69Q94 73 81 82L55 81Q37 79 33 59Z","M30 59Q53 41 80 46l14-18 23 5 14 19-16 19-33 13H47Z":"M30 59C45 44 63 41 80 46Q85 31 95 28Q107 28 117 33L129 46Q133 54 126 61L116 70Q103 74 82 84L51 84Q36 79 30 59Z","M37 66q17-17 44-15l11-13 16 4 10 14-4 19-23 10H58Z":"M37 66Q53 48 81 51Q84 41 92 38C99 36 110 41 115 47L118 56Q118 67 114 75C102 89 56 91 37 66Z","M37 61q23-18 46-14l11-22 16 5 12 14 2 14-10 17-25 9H56Z":"M37 61C49 49 67 43 83 47Q85 30 94 25Q103 24 111 30L120 40Q126 53 123 59L114 75Q84 96 50 79Z","M41 63q12-13 32-12 13-12 24-1l12 17-9 15H55L39 73Z":"M41 63Q52 49 73 51Q85 39 97 50Q106 55 109 67Q107 78 99 82C82 88 46 86 39 73Z","M23 66q6-23 33-23l25 9 13 16-11 10H47Z":"M23 66Q28 44 56 43Q72 43 81 52L94 68Q90 76 83 78L47 78Q29 77 23 66Z","M16 66q15-32 43-32l24 11 10 15 14 10-15 12H41Z":"M16 66C25 43 40 34 59 34Q72 35 83 45L93 60Q101 63 107 70Q102 79 92 82L43 82Q23 79 16 66Z","M45 61q12-18 36-16 13-11 28-4l15 12-8 15-22 8-32-1Z":"M45 61Q58 44 81 45Q93 35 109 41Q121 46 124 53Q125 62 116 68L96 76Q71 80 52 71Z","M39 61q24-21 44-19 15-16 30-7l17 15-11 17-24 12-35-1Z":"M39 61Q63 39 83 42C92 30 103 28 113 35Q125 41 130 50Q129 60 119 67L97 78Q69 84 50 73Z","M32 63q25-24 50-23 14-22 33-12l22 19-11 20-28 13-36 0Z":"M32 63C47 47 64 38 82 40Q96 18 115 28Q128 33 137 47Q137 58 126 67L100 79C78 84 62 83 46 74Z"}
 const n=(color:number)=>'#'+color.toString(16).padStart(6,'0')
 export function hasLateExpansionIllustration(family:string):family is keyof typeof illustrators {
  return Object.prototype.hasOwnProperty.call(illustrators,family)
 }
 export default function LateExpansionIllustration({id,traits,variant}:{id:string;traits:Traits;variant:boolean}){
+ const frame=useId().replaceAll(/[^a-zA-Z0-9]/g,'')
  if(!hasLateExpansionIllustration(traits.family))return null
  const [first,second,third]=traits.palette.map(n),A=variant?second:first,B=variant?first:second,C=third,ink='#142539'
- const p=(d:string,fill=B,w?:number)=><path d={d} fill={fill} strokeWidth={w}/>
- const e=(cx:number,cy:number,rx:number,ry:number,f=C,w?:number)=><ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={f} strokeWidth={w}/>
- const eye=(cx:number,cy:number,r=3.5)=><><circle cx={cx} cy={cy} r={r+1} fill={C} strokeWidth="1"/><circle cx={cx+.3} cy={cy+.4} r={r*.65} fill={ink} stroke="none"/><circle cx={cx-.7} cy={cy-.5} r={r*.22} fill="#fff" stroke="none"/></>
+ const family=traits.family
+ const revised=id!=='ex-thunderspine-3'
+ const blends=([A,B,C] as const).map((color,i)=>({color,id:'gmink'+frame+i}))
+ const paint=(fill:string)=>{
+  const entry=revised?blends.find(item=>item.color===fill):undefined
+  return entry?'url(#'+entry.id+')':fill
+ }
+ const p=(d:string,fill=B,w?:number)=><path d={revised?(polishedOutline[d]??d):d} fill={paint(fill)} strokeWidth={w??(revised&&fill!=='none'?1.55:undefined)}/>
+ const e=(cx:number,cy:number,rx:number,ry:number,f=C,w?:number)=><ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={paint(f)} strokeWidth={w}/>
+ const oldEye=(cx:number,cy:number,r:number)=><><circle cx={cx} cy={cy} r={r+1} fill={C} strokeWidth="1"/><circle cx={cx+.3} cy={cy+.4} r={r*.65} fill={ink} stroke="none"/><circle cx={cx-.7} cy={cy-.5} r={r*.22} fill="#fff" stroke="none"/></>
+ const eye=(cx:number,cy:number,r=3.5)=>{
+  if(!revised)return oldEye(cx,cy,r)
+  const brow=family==='cindergoat'||family==='ruinwyrm'||family==='thunderspine'||family==='aurorapike'
+  const slit=family==='ruinwyrm'||family==='thunderspine'||family==='windnek'||family==='ancestralnewt'
+  const feather=family==='snowgrouse'||family==='orbitwing'
+  const bright=family==='starcradle'||family==='sulfurspore'||family==='lunarspore'||family==='pinecrystal'
+  const upper=brow?-r*.87:-r*1.38,down=feather?r*.76:r*1.16
+  return <g transform={`translate(${cx} ${cy})`} strokeWidth=".95">
+   <path d={`M ${-r*1.45} ${r*.18} Q ${-r*.45} ${upper}, ${r*1.3} ${-r*.42} Q ${r*1.1} ${down}, ${-r*.1} ${down} Q ${-r*.85} ${down}, ${-r*1.45} ${r*.18}Z`} fill={bright?C:'#fff3db'}/>
+   <ellipse cx={r*.32} cy="0" rx={slit?r*.33:r*.73} ry={r*.83} fill={bright?ink:B} stroke="none"/>
+   <ellipse cx={r*.39} cy=".2" rx={slit?r*.18:r*.39} ry={slit?r*.79:r*.56} fill={ink} stroke="none"/>
+   <circle cx={r*.06} cy={-r*.27} r={r*.24} fill="#fff" stroke="none"/>
+   {brow&&<path d={`M ${-r*1.6} ${-r*.76} Q ${-r*.2} ${-r*1.25}, ${r*1.48} ${-r*.51}`} fill="none" strokeWidth="1.25"/>}
+  </g>
+ }
+ const [hi,seam,mouth]=surface[family]
+ const details=(()=>{
+  if(!revised)return null
+  // Front-side anatomy is deliberately separate from the back-lit side.
+  if(family==='cindergoat'){
+   const x=traits.stage===3?117:103
+   return <g transform={traits.stage===1?'translate(-2 3)':undefined}>
+    <path d={`M ${x-9} 60 q 7 -9 15 -5 q 4 4 2 8 q -6 8 -15 3 Z`} fill={paint(B)} strokeWidth=".85"/>
+    <path d={`M ${x+1} 61 q 3 -2 6 0 q -1 4 -5 3 Z`} fill={ink} stroke="none"/>
+    <path d={`M ${x+2} 65 q -3 3 -7 1 M ${x+2} 65 q 2 1 5 -1`} fill="none" strokeWidth=".83"/>
+    <path d="M79 39q-11-12-7-18 5-5 9 0-4 7 2 13m7-13 5 2m-10 4 5 2m8-14 5 4" fill="none" stroke={C} strokeWidth="1.55"/>
+    <path d="M40 88l2 3m43-3 4 2" opacity=".68" strokeWidth="1.1"/>
+   </g>
+  }
+  if(family==='iceringseal'){
+   const lift=traits.stage===3?-4:0
+   return <g transform={`translate(0 ${lift})`}>
+    <path d="M106 58q7-5 13 1 3 5-2 8-11 4-14-2 0-3 3-7Z" fill={paint(C)} strokeWidth="1"/>
+    <path d="M113 60q3-2 6 0-1 4-4 3Zm3 4q-2 4-7 1m7-1q3 1 5-1m-11 0-7-1m8 3-9 2" fill={ink} strokeWidth=".76"/>
+    <path d="M61 75q4-8 12-8 7 2 5 7-7 10-14 12-7 1-8-3Z" fill={paint(A)} strokeWidth="1.05"/>
+    <path d="M63 81q6-1 10-6m-19-23q6-8 12-11m2-2 5-3" fill="none" stroke={C} strokeWidth="1.25"/>
+   </g>
+  }
+  if(family==='frostmoth')return <g>
+   <path d="M61 58q2-7 11-8 10-1 14 8l-2 10-4 7-13-1-6-8Z" fill={paint(C)} strokeWidth="1.05"/>
+   <path d="M63 67l3 3m2-3 2 5m2-5 2 5m3-5 1 4m3-5 1 3" fill="none" strokeWidth=".72"/>
+   <ellipse cx="73" cy="59" rx="8.3" ry="6.7" fill={paint(A)} strokeWidth=".82"/>
+   {eye(69.7,58,1.95)}{eye(76.3,57.8,1.75)}
+   <path d="M71 63q2 1.6 4 0M38 48q10 7 17 11m35 0q13-8 25-14m-75 23 15-5m37 0 17 4" fill="none" strokeWidth=".75"/>
+  </g>
+  if(family==='ruinwyrm')return <g>
+   <path d="M102 46q10-7 18-3 6 2 4 7-5 6-15 5-6-2-7-9Z" fill={paint(B)} strokeWidth="1"/>
+   <path d="M107 49q7 2 14-2m-4-3 2-.5m-84 8 5 3m38-17 7 4m2 26 6 3" fill="none" strokeWidth="1.04"/>
+   <path d="M115 38q4-3 6-1" stroke={C} fill="none" strokeWidth=".85"/>
+  </g>
+  if(family==='terracarapace')return <g>
+   <path d="M117 62q6-5 12-2 5 3 1 9-5 4-12 2-4-3-1-9Z" fill={paint(B)} strokeWidth="1.04"/>
+   {eye(124.5,62.5,2.3)}
+   <path d="M124 68q3 1 6-1M34 67q29-3 56-7m-38-9 21-3" fill="none" strokeWidth=".82"/>
+  </g>
+  if(family==='ancestralnewt')return <g>
+   <path d="M86 48q-9-14-21-15m12 7-8-1m13 7-4 1m14-7q3-9 8-13m-2 5 5-2" stroke={C} fill="none" strokeWidth="1.45"/>
+   <path d="M110 53q7-4 14-2 5 3 1 6-8 3-15 0Z" fill={paint(B)} strokeWidth=".8"/>
+   <path d="M115 56q4 0 8-2m-1-2 2-1m-75 25 7 1m-3-5 6 0m13 9 5-1m-4-2 5-1" fill="none" strokeWidth=".78"/>
+  </g>
+  if(family==='sulfurspore')return <g fill={paint(C)} strokeWidth="1">
+   <ellipse cx="64" cy="42" rx="5.5" ry="3.4"/><ellipse cx="81" cy="38" rx="6.5" ry="3.9"/>
+   <ellipse cx="65" cy="42" rx="3" ry="1.5" fill={ink}/><ellipse cx="82" cy="38" rx="3.7" ry="1.65" fill={ink}/>
+   {traits.stage===3&&<><ellipse cx="49" cy="25" rx="4.4" ry="1.95" fill={ink}/><ellipse cx="108" cy="28" rx="4.5" ry="2.15" fill={ink}/></>}
+  </g>
+  if(family==='aurorapike')return <g>
+   <path d="M110 59q12-3 25-1-9 10-19 10-7-3-6-9Z" fill={paint(B)} strokeWidth=".93"/>
+   <path d="M113 65q10 0 18-5m-57-29 3 10m10-20 2 14" fill="none" strokeWidth=".83"/>
+  </g>
+  if(family==='starcradle')return <g>
+   <path d="M35 61q13 22 40 21 20-3 35-17-10 20-39 23Q44 86 35 69Z" fill={paint(B)} strokeWidth=".87"/>
+   <path d="M76 55q5 3 9-1" fill="none" strokeWidth=".82"/>
+  </g>
+  if(family==='prismhart')return <g>
+   <path d="M42 85l7 1-1 4-6 1Zm41 0 6-1 1 5-8 1Z" fill={ink} stroke="none"/>
+   <path d="M86 51q3-10 10-17m8 7 4-4" fill="none" stroke={C} strokeWidth="1.35"/>
+  </g>
+  if(family==='meteorbeetle')return <g>
+   <path d="M37 68q-11 4-17 12l4 2 13-7m19 1q-5 7-13 9l1 3 14-4m19-7q10 1 16 8l4-1-11-10" fill={paint(B)} strokeWidth="1.18"/>
+   <path d="M102 32l7 6 9-4 5-7m-9-8 4 4 1 9" fill="none" strokeWidth=".78"/>
+  </g>
+  if(family==='lunarspore'&&traits.stage>1)return <g>
+   <path d="M98 71q5 0 8-4l2 13 9 4-13 2-10-4Z" fill={paint(A)} strokeWidth=".98"/>
+   <path d="M90 62q7-9 18-11 13-2 18 5-13 0-13 8-8 4-18 2Z" fill={paint(C)} strokeWidth=".98"/>
+  </g>
+  if(family==='orbitwing')return <g>
+   <path d="M13 68C26 91 93 102 126 67" fill="none" stroke={C} strokeWidth="1.8"/>
+   <path d="M64 54q-10 1-19-4m49 10q11-3 17-9" fill="none" strokeWidth=".95"/>
+  </g>
+  if(family==='windnek')return <g>
+   <path d="M95 44q9-16 23-13-2 6 0 8-8 8-15 11Z" fill={paint(B)} strokeWidth="1.03"/>
+   <path d="M104 40l11-7m-8 8 8-3" fill="none" strokeWidth=".8"/>
+  </g>
+  if(family==='thunderspine')return <g>
+   <path d="M30 60q10-10 20-8L70 62q6-1 14-8 12-14 25-14 5 2 1 5-10 1-23 15-11 12-23 9l-16-6q-8-2-18 3Z" fill={paint(B)} strokeWidth="1.03"/>
+   <path d="M13 64l13-8-3-7 13-5-2-9" fill="none" stroke={C} strokeWidth="2"/>
+  </g>
+  return null
+ })()
+ const coat=family==='cindergoat'||family==='snowgrouse'||family==='ancestralnewt'
  return <svg data-expansion-badge={id} data-expansion-illustration="authored" aria-hidden viewBox="0 0 144 104"
-  style={{height:'98%',maxWidth:'98%',minWidth:0,flex:1}} stroke={ink} strokeWidth="2.3" strokeLinejoin="round" strokeLinecap="round">
+  style={{height:'98%',maxWidth:'98%',minWidth:0,flex:1}} stroke={ink} strokeWidth={revised?'1.7':'2.3'} strokeLinejoin="round" strokeLinecap="round">
+  {revised&&<defs>{blends.map(({id:paintId,color},i)=><linearGradient key={paintId} id={paintId} x1="12%" y1="8%" x2="78%" y2="100%">
+   <stop offset="0" stopColor={i===2?'#fff8e7':color}/>
+   <stop offset=".20" stopColor={color} stopOpacity={i===2?'1':'.75'}/>
+   <stop offset=".58" stopColor={color}/>
+   <stop offset="1" stopColor={ink}/>
+  </linearGradient>)}</defs>}
   <ellipse cx="72" cy="95.5" rx="46" ry="4.5" fill="#18334744" stroke="none"/>
-  {illustrators[traits.family]({p,e,eye,A,B,C,ink,s:traits.stage})}
+  {illustrators[family]({p,e,eye,A,B,C,ink,s:traits.stage})}
+  {details}
+  {revised&&<g fill="none">
+   <path d={hi} stroke={C} strokeWidth={coat?'1.62':'1.48'} opacity={coat?'.78':'.67'}/>
+   <path d={seam} stroke={ink} strokeWidth="1.14" opacity=".68"/>
+   <path d={mouth} stroke={ink} strokeWidth="1.02" opacity=".88"/>
+  </g>}
  </svg>
 }
