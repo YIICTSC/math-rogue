@@ -1,0 +1,21 @@
+name: Isolated enemy voice runtime cap proof
+on:
+  push:
+    branches: [codex/irodori-owner-approved-runtime-caps]
+permissions:
+  contents: read
+jobs:
+  scoped:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src/data/humanoidEnemyVoiceDuration.ts
+            src/services/audioService.ts
+            scripts/test-enemy-voice-duration.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --experimental-strip-types scripts/test-enemy-voice-duration.mjs
