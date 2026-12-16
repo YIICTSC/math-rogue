@@ -1,0 +1,27 @@
+name: Gakuro expansion visuals verification
+on:
+  push:
+    branches: [codex/gakuro-monsters-expansion-visual-proof-v2]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --test src/mini-games/gakuro-monsters/expansionVisuals.test.mjs
+      - run: pnpm run typecheck
