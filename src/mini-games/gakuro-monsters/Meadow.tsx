@@ -576,7 +576,7 @@ export default function Meadow(props:Props){
    const at=advanceFieldMotion(old,{x:sx*Math.cos(yaw)+sy*Math.sin(yaw),y:-sx*Math.sin(yaw)+sy*Math.cos(yaw)},elapsed,running,
      (x,y)=> (free(x,y,s.region,s.forestArea==='ridge',s.volcanoArea==='crater',regional)||
        (!regional&&!s.forestArea&&!s.volcanoArea&&x===p.x&&y===p.y&&facilityPenetration(s.region,x,y)>0))&&
-       (regional||!fieldBoundaryBlocks(s,x,y)||escape?.x===x&&escape.y===y),
+       (!!regional||!fieldBoundaryBlocks(s,x,y)||escape?.x===x&&escape.y===y),
      regional||s.forestArea||s.volcanoArea?undefined:(x,y,nx,ny)=>{
       const into=facilityPenetration(s.region,nx,ny,.125)
       return into===0||into<=facilityPenetration(s.region,x,y,.125)
