@@ -28,7 +28,7 @@ import {MAX_COINS} from './engine';
 import {islandConstructionToolUnlocked,sameConstructionTutorial} from './islandConstructionTutorialData';
 import {IslandConstructionLesson} from './IslandConstructionLesson';
 import {IslandFacilityMenu,IslandFacilityNotebook,IslandFacilityNotes,IslandFacilityNotesTarget} from './IslandFacilityMenu';
-import {findIslandDoor,type IslandDoorway} from './islandDoorway';
+import {findIslandDoor,nearbyIslandDoors,type IslandDoorway} from './islandDoorway';
 import {IslandDoorwayContext} from './IslandDoorwayContext';
 import {IslandWalkingFoyer} from './IslandWalkingFoyer';
 import {HARBOR_NAME} from './islandHarborData';
@@ -2329,10 +2329,11 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  };
  const openHome=()=>{
    const base=current.current;
-   if(!base||studyAt.current!==null||diveRef.current||castRef.current)return;
-   const room=enterHome(base);if(!room)return;
+   if(!base||studyAt.current!==null||diveRef.current||castRef.current)return false;
+   const room=enterHome(base);if(!room)return false;
    clearControls();resetPose();setMessage('');setHomeSession(room);setPanel('home');
    if(sound)audioService.playSound('select');
+   return true;
  };
  const closeHome=()=>{
    const base=current.current;if(base&&homeSession){const next=exitHome(base,homeSession);if(next!==base)update(next);}
@@ -2460,6 +2461,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const fieldStation=islandFieldStations(islandFieldStationWorld(base)).find(p=>p.x===base.position.x&&p.z===base.position.z);
    if(fieldStation?.id==='board'){openLearningBoard();return;}
    if(fieldStation?.id==='mail'){openMailbox();return;}
+   const door=manualDoors(base)[0];
+   if(door&&enterNearbyDoor(door.key))return;
    if(enterFacility()||enterBuiltLodge()||openHarbor())return;
    const seasonal=nearbyIslandSeasonalPickup(base);
    if(seasonal){takeSeasonalPickup(seasonal);return;}
@@ -2495,45 +2498,65 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    return true;
  };
  type WalkInDoor=IslandDoorway&{panel:Panel;facility?:IslandFacilityId;neighbor?:number};
- stepIntoDoor.current=(base,from,to)=>{
-   if(panel||phase!=='field'||studyAt.current!==null||castRef.current||diveRef.current||base.bambooExpedition.active||
-      (to.z>=from.z&&to.x<=from.x))return false;
-   const w=getIslandTraversal(base),travel=lodgeTravel(base),doors:WalkInDoor[]=[],approach=movementCell(from);
-   const home=homeEntrance(base);doors.push({key:'home',point:home,panel:'home'});
+ const canUseFieldDoor=(base:IslandState)=>phase==='field'&&!panel&&studyAt.current===null&&
+   !castRef.current&&!diveRef.current&&!base.bambooExpedition.active&&!base.voyages?.active;
+ const fieldDoors=(base:IslandState,from:IslandPoint,reach:0|1)=>{
+   const w=getIslandTraversal(base),travel=lodgeTravel(base);
+   const doors:WalkInDoor[]=[{key:'home',point:homeEntrance(base),panel:'home'}];
    for(const e of w.entities){
+     const point=e.id==='dock'?{x:e.x-1,z:e.z}:{x:e.x,z:e.z+1};
+     if(Math.abs(point.x-from.x)+Math.abs(point.z-from.z)>reach)continue;
      if(e.id==='dock'){
-       if(e.x-1===approach.x&&e.z===approach.z)doors.push({key:e.id,point:approach,panel:'harbor',direction:'east'});
-       continue;
-     }
-     if(to.z>=from.z||e.x!==approach.x||e.z+1!==approach.z)continue;
-     // Only authored fronts are doorways. Passing a side wall or a usable outdoor object never opens a room.
-     if(e.kind==='facility'){
-       const point={x:e.x,z:e.z+1},facility=islandFacilityAt(w,point);
+       doors.push({key:e.id,point,panel:'harbor',direction:'east'});
+     }else if(e.kind==='facility'){
+       const facility=islandFacilityAt(w,point);
        if(facility)doors.push({key:e.id,point,panel:FACILITY_PANEL[facility],facility});
      }else if(e.kind==='house'){
-       const index=NEIGHBOR_HOMES.findIndex(h=>h[0]===e.id);
-       if(index>=0)doors.push({key:e.id,point:{x:e.x,z:e.z+1},panel:'neighborHome',neighbor:index});
+       const neighbor=NEIGHBOR_HOMES.findIndex(h=>h[0]===e.id);
+       if(neighbor>=0)doors.push({key:e.id,point,panel:'neighborHome',neighbor});
      }else if(e.id==='hall'||e.id==='shop'){
-       doors.push({key:e.id,point:{x:e.x,z:e.z+1},panel:e.id==='hall'?'workshop':'market'});
+       doors.push({key:e.id,point,panel:e.id==='hall'?'workshop':'market'});
      }
    }
    if(travel?.view.code==='active')doors.push({key:'lodge',point:travel.view.plan.front,panel:'lodge'});
-   const door=findIslandDoor(doors,from,to);
-   if(!door||!sameMovementPoint(approach,door.point)||travel?.blocks(door.point)||
-      isIslandPondTile(base,door.point)||isIslandChannelTile(base,door.point)||isIslandOutdoorOccupied(base,door.point)||
-      isIslandHighlandTile(base,door.point)||!canWalk(w,door.point))return false;
-   // Commerce and room sessions keep using the real, valid exterior tile.
+   const walkable=(p:IslandPoint)=>!travel?.blocks(p)&&!isIslandPondTile(base,p)&&!isIslandChannelTile(base,p)&&
+      !isIslandOutdoorOccupied(base,p)&&!isIslandHighlandTile(base,p)&&canWalk(w,p);
+   return {doors,walkable};
+ };
+ const enterFieldDoor=(base:IslandState,door:WalkInDoor)=>{
+   // Keep the existing facility checks and exit position tied to the real doorway.
    const atDoor=sameMovementPoint(base.position,door.point)?base:{...base,position:{...door.point}};
    if(atDoor!==base)update(atDoor);
-   if(door.neighbor!==undefined)return openNeighborHome(door.neighbor);
-   if(door.panel==='home'){openHome();return true;}
-   if(door.panel==='lodge')return enterBuiltLodge();
-   if(door.panel==='harbor')return openHarbor();
-   if(door.facility)return enterFacility(door.facility);
-   clearControls();resetPose();setMessage('');
-   if(door.panel==='workshop')setConfirmHomeUpgrade(false);
-   setPanel(door.panel);
-   return true;
+   let opened=true;
+   if(door.neighbor!==undefined)opened=openNeighborHome(door.neighbor);
+   else if(door.panel==='home')opened=openHome();
+   else if(door.panel==='lodge')opened=enterBuiltLodge();
+   else if(door.panel==='harbor')opened=openHarbor();
+   else if(door.facility)opened=enterFacility(door.facility);
+   else{
+     clearControls();setMessage('');
+     if(door.panel==='workshop')setConfirmHomeUpgrade(false);
+     setPanel(door.panel);
+   }
+   if(opened)resetPose();
+   else if(atDoor!==base)update(base);
+   return opened;
+ };
+ const manualDoors=(base:IslandState)=>{
+   if(!canUseFieldDoor(base))return [];
+   const {doors,walkable}=fieldDoors(base,base.position,1);
+   return nearbyIslandDoors(doors,base.position,walkable);
+ };
+ const enterNearbyDoor=(key:string)=>{
+   const base=current.current;
+   const door=base&&manualDoors(base).find(d=>d.key===key);
+   return base&&door?enterFieldDoor(base,door):false;
+ };
+ stepIntoDoor.current=(base,from,to)=>{
+   if(!canUseFieldDoor(base)||(to.z>=from.z&&to.x<=from.x))return false;
+   const approach=movementCell(from),{doors,walkable}=fieldDoors(base,approach,0);
+   const door=findIslandDoor(doors.filter(d=>sameMovementPoint(approach,d.point)),from,to);
+   return Boolean(door&&walkable(door.point)&&enterFieldDoor(base,door));
  };
  const setOutVoyage=(destination:VoyageDestination)=>{
    const base=current.current;
@@ -2854,9 +2877,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const lamp=state.outdoorFixtures?.find(p=>p.fixture==='outdoor-lantern'&&p.x===state.position.x+dx&&p.z===state.position.z+dz);
    return lamp?[{lamp,direction}]:[];
  }):[];
- const outsideFacility=state&&!panel&&!cast&&!dive&&!study&&!state.bambooExpedition.active?islandFacilityAt(world,state.position):undefined;
- const outsideNeighbor=state&&!panel&&!cast&&!dive&&!study&&!state.bambooExpedition.active?
-   NEIGHBOR_HOMES.findIndex(h=>world.entities.some(e=>e.kind==='house'&&e.id===h[0]&&e.x===state.position.x&&e.z+1===state.position.z)):-1;
+ const entryDoors=state&&!cast&&!dive&&!study?manualDoors(state):[];
+ const hasHarborDoor=entryDoors.some(d=>d.panel==='harbor');
  const facilityStudio=panel&&state?finishedStudioAtFacility(state,panel):undefined;
  const touringStudio=!!facilityStudio&&studioTour===facilityStudio;
  const mappedVilla=panel&&Object.hasOwn(villaByPanel,panel)?villaByPanel[panel as keyof typeof villaByPanel]:undefined;
@@ -2973,16 +2995,31 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
           <Fish size={16}/>{platformSpot.habitat==='platform-river'?L('橋の上から釣る','Cast from the bridge','はしの うえから つる'):L('桟橋から釣る','Cast from the pier','さんばしから つる')}</button>}
         {waterlineSpot&&state&&state.inventory.rod>0&&<button type="button" data-island-waterline-fishing={waterlineSpot.habitat} onClick={()=>startFishing('waterline')}>
           <Fish size={16}/>{waterlineSpot.habitat==='waterline-waterfall'?L('滝つぼで釣る','Cast at the waterfall','たきつぼで つる'):L('磯で釣る','Cast on the rocky shore','いそで つる')}</button>}
-        {outsideFacility&&<button type="button" ref={facilityEntry} className="island-facility-entry" data-island-facility-entry={outsideFacility} onClick={()=>enterFacility(outsideFacility)}>
-          <Landmark size={17}/>{L(ISLAND_FACILITY_VISUAL[outsideFacility].name[0]+'に入る','Enter '+ISLAND_FACILITY_VISUAL[outsideFacility].name[1],ISLAND_FACILITY_VISUAL[outsideFacility].name[2]+'に はいる')}</button>}
-        {outsideNeighbor>=0&&<button data-island-neighbor-entry={NEIGHBOR_HOMES[outsideNeighbor][0]} onClick={()=>openNeighborHome(outsideNeighbor)}>
-          {L(NEIGHBOR_HOMES[outsideNeighbor][1]+'に入る','Enter '+NEIGHBOR_HOMES[outsideNeighbor][2],NEIGHBOR_HOMES[outsideNeighbor][3]+'に はいる')}</button>}
-        {!cast&&!dive&&besideHall&&<button onClick={()=>{clearControls();setConfirmHomeUpgrade(false);setPanel('workshop');}}>{L('工作台を開く','Open workshop','こうさくだいを ひらく')}</button>}
+        {entryDoors.map(door=>{
+          const {facility,neighbor}=door;
+          const name=facility?ISLAND_FACILITY_VISUAL[facility].name:undefined;
+          const label=name?L(name[0]+'に入る','Enter '+name[1],name[2]+'に はいる'):
+            neighbor!==undefined?L(NEIGHBOR_HOMES[neighbor][1]+'に入る','Enter '+NEIGHBOR_HOMES[neighbor][2],NEIGHBOR_HOMES[neighbor][3]+'に はいる'):
+            door.panel==='home'?(houseBuilt?L('マイハウスに入る','Enter my cottage','マイハウスに はいる'):L('マイテントに入る','Enter my tent','マイテントに はいる')):
+            door.panel==='lodge'?L('宿に入る','Enter the lodge','やどに はいる'):
+            door.panel==='harbor'?L('船着き場に入る','Enter the pier','ふなつきばに はいる'):
+            door.panel==='workshop'?L('工作台を開く','Open workshop','こうさくだいを ひらく'):
+            L('島の商店に入る','Enter the island market','しまの おみせに はいる');
+          return <button type="button" key={door.key} data-island-door-entry={door.key}
+            ref={facility||door.panel==='harbor'?facilityEntry:door.panel==='lodge'?lodgeEntryButton:undefined}
+            className="island-facility-entry" data-island-facility-entry={facility}
+            data-island-neighbor-entry={neighbor===undefined?undefined:NEIGHBOR_HOMES[neighbor][0]}
+            data-island-enter-home={door.panel==='home'?true:undefined}
+            data-island-harbor-entry={door.panel==='harbor'?true:undefined}
+            data-island-lodge-entrance={door.panel==='lodge'?true:undefined}
+            onClick={()=>enterNearbyDoor(door.key)}>
+            {door.panel==='home'?<TentTree size={16}/>:door.panel==='harbor'?<Ship size={16}/>:<Landmark size={17}/>}
+            {label}</button>;
+        })}
         {!cast&&!dive&&!study&&besideLearningBoard&&(!panel||panel==='learningBoard')&&<button type="button" ref={learningBoardEntry}
           data-island-learning-board-open onClick={openLearningBoard}><BookOpen size={16}/>{panelTitle('learningBoard')}</button>}
         {canOpenMail&&<button data-island-mailbox-entry onClick={openMailbox}><Mail size={16}/>{L('郵便ポストを開く','Open mailbox','ゆうびんポストを ひらく')}{unreadMail>0&&<small> · {unreadMail}</small>}</button>}
-        {canEnterHome&&<button data-island-enter-home onClick={openHome}><TentTree size={16}/>{houseBuilt?L('マイハウスに入る','Enter my cottage','マイハウスに はいる'):L('マイテントに入る','Enter my tent','マイテントに はいる')}</button>}
-        {nearSailingDock&&!panel&&!study&&<button ref={facilityEntry} data-island-harbor-entry className="island-facility-entry" onClick={openHarbor}><Ship size={16}/>{L('船着き場に入る','Enter the pier','ふなつきばに はいる')}</button>}
+        {nearSailingDock&&!hasHarborDoor&&!panel&&!study&&<button ref={facilityEntry} data-island-harbor-entry className="island-facility-entry" onClick={openHarbor}><Ship size={16}/>{L('船着き場に入る','Enter the pier','ふなつきばに はいる')}</button>}
         {nearSailingDock&&!panel&&!study&&<button type="button" className="island-facility-entry" data-island-harbor-festival-open
           onClick={()=>{clearControls();setMessage('');setFestivalStart('harbor-summer-venue');setFestivalVenue(undefined);setPanel('festival');}}>
           <Compass size={16}/>{L('港の夏便り','Summer at the harbour','みなとの なつだより')}</button>}
@@ -2994,8 +3031,6 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
         </button>)}
         {nearbySeasonal&&<button data-island-seasonal-pickup={nearbySeasonal.kind} onClick={()=>takeSeasonalPickup(nearbySeasonal)}><Leaf size={16}/>{L(item(nearbySeasonal.kind)+'を拾う','Pick up '+item(nearbySeasonal.kind).toLowerCase(),item(nearbySeasonal.kind)+'を ひろう')}</button>}
         {nearbyDig&&<button onClick={()=>digAt(nearbyDig.id)}><Shovel size={16}/>{L('ここを掘る','Dig here','ここを ほる')}</button>}
-        {state&&lodgeView&&!panel&&!cast&&!dive&&!study&&isLodgeConstructionEntrance(lodgeView,state.position)&&
-          <button ref={lodgeEntryButton} data-island-lodge-entrance onClick={enterBuiltLodge}>{L('宿に入る','Enter the lodge','やどに はいる')}</button>}
         {insect&&insect.distance<=1&&<button onClick={scoopInsect}><Bug size={16}/>{L('虫をとる','Catch bug','むしを とる')}</button>}
         {localFestival&&<button type="button" data-island-festival-talk={localFestival.event} onClick={openFestivalVisitor}>
           {L(localFestival.actor.name+'と話す','Talk to '+localFestival.actor.name,localFestival.actor.name+'と はなす')}</button>}

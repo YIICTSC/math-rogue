@@ -6,6 +6,7 @@ type NearbyProps=Record<string,unknown>;
 function actionPriority(node:ReactNode){
  if(!isValidElement<NearbyProps>(node))return 100;
  const p=node.props;
+ if(typeof p['data-island-door-entry']==='string')return -1;
  if('data-resident-building-request' in p&&p['data-resident-building-request'])return 0;
  if(['data-island-facility-entry','data-island-enter-home','data-island-neighbor-entry','data-island-lodge-entrance','data-island-harbor-entry'].some(key=>key in p))return 1;
  if(['data-island-talk','data-island-lodge-visitor-talk','data-island-festival-talk','data-island-mailbox-entry','data-island-learning-board-open'].some(key=>key in p))return 2;

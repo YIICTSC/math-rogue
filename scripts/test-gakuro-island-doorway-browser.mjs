@@ -35,8 +35,8 @@ try{
     const world=e.getIslandForState(s),entity=world.entities.find(it=>it.id===landmark);
     const door=landmark==='home'?e.islandHomeEntrance(world):{x:entity.x,z:entity.z+1};
     if(!e.canWalk(world,door))throw Error('Unwalkable authored door '+landmark);
-    const start={x:door.x,z:door.z+1};
-    s.position=e.canWalk(world,start)?start:door;
+    const approaches=[{x:door.x,z:door.z+1},{x:door.x+1,z:door.z},{x:door.x-1,z:door.z}];
+    s.position=approaches.find(point=>e.canWalk(world,point))??door;
     localStorage.setItem(e.ISLAND_SAVE_KEY,e.writeIslandSave(s));
     return {door:door.x+','+door.z,start:s.position.x+','+s.position.z,energy:s.energy};
    },{landmark,now});
@@ -62,6 +62,14 @@ try{
     try{await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+direction*25,id:1}]});await done();}
     finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
    }
+   const manual=field.locator('.island-hud-quick [data-island-door-entry="'+landmark+'"]');
+   await manual.waitFor();
+   if(data.start!==data.door)await page.screenshot({path:join(out,'door-action-'+landmark+'.png')});
+   await act(manual);
+   await dialog.waitFor();
+   assert.equal(await field.getAttribute('data-island-position'),data.door,'button enters via the actual outside tile');
+   await hold(dialog.locator('.island-stick'),1,()=>dialog.waitFor({state:'hidden',timeout:9000}));
+   assert.equal(await field.getAttribute('data-island-position'),data.door,'button entry uses the usual exit');
    await hold(field.locator('.island-stick'),-1,()=>dialog.waitFor({timeout:9000}));
    assert.equal(await field.getAttribute('data-island-position'),data.door);
    if(panel==='neighborHome'){
