@@ -35,6 +35,7 @@ async function visit(width,height,requestDebug,lite=false) {
   const context = await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,locale:'ja-JP',serviceWorkers:'block'});
   await context.addInitScript(()=>{
     localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+    localStorage.setItem('learning_rogue.gakuro-monsters.field-display','2d'); // This suite specifically tests manual 3D opt-in.
     localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
     localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学3年生',name:'',schoolYear:2026}));
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
