@@ -4,6 +4,8 @@ import SkyBeetleLite from './SkyBeetleLite'
 import GliderLite from './GliderLite'
 import ExpansionBadge from './ExpansionBadge'
 import LegendBadge from './LegendBadge'
+import {LegendLandscape,legendSiteName} from './LegendLandscape'
+import {legendEvidenceMeshes} from './legendEvidenceModel'
 import {isLegendVisual} from './legendCreature'
 import StarterEvolutionBadge from './StarterEvolutionBadge'
 import {isStarterEvolution} from './starterEvolutionForms'
@@ -15,6 +17,8 @@ import {installTower, TowerArena, TowerIntent} from './towerArena'
 
 type StageProps = {
   monsterId: string
+  legendHabitat?: boolean
+  legendClueOnly?: boolean
   name: string
   mode?: 'battle'|'capture'|'evolution'|'dex'|'partner'
   allyId?: string
@@ -780,6 +784,13 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
     return shadow
   }
   const foeShadow=install(foe),allyShadow=ally?install(ally):null
+  const habitatEvidence=props.legendHabitat&&isLegendVisual(monsterId)?legendEvidenceMeshes(T):undefined
+  if(habitatEvidence&&isLegendVisual(monsterId)){
+    habitatEvidence.show(monsterId);habitatEvidence.root.scale.setScalar(1.12)
+    habitatEvidence.root.position.set(props.legendClueOnly?0:1.07,-.50,props.legendClueOnly?.35:-.36)
+    scene.add(habitatEvidence.root)
+  }
+  if(props.legendClueOnly){foe.parent.visible=false;foeShadow.visible=false}
   if(origin)scene.add(origin.parent)
   const net=fieldNet(T);scene.add(net)
   const sparks=Array.from({length:14},()=>{
@@ -1384,6 +1395,7 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
       reduce.removeEventListener('change',wake)
       canvas.removeEventListener('webglcontextlost',fail)
       playerWatch?.dispose();otherWatch?.dispose()
+      habitatEvidence?.dispose()
       release(scene)
       renderer.dispose()
       if(!ctx.isContextLost())renderer.forceContextLoss()
@@ -1420,6 +1432,7 @@ export default function MonstersStage3D(props:StageProps){
   const cityView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!inspect&&mode!=='evolution'&&(props.city??['spark','volt','coil','dynamo','twinfin','layerbee','pendhorn','tiltguard'].includes(monsterId))
   const mineView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!inspect&&mode!=='evolution'&&(props.mine??['geode','basalt','mole','miner','earbat','sonarwing'].includes(monsterId))
   const waterView=!tournamentView&&!groveView&&!classroomView&&!coast&&!habitat&&!yard&&!cellar&&!dragonView&&!magicView&&!snowView&&!volcanoView&&!cityView&&!mineView&&!inspect&&mode!=='evolution'&&(nursery?nursery==='water':props.water??['ripple','chime','reed','crane','caddis','weaver','rootlet','reedveil'].includes(monsterId))
+  const legendSite=props.legendHabitat&&isLegendVisual(monsterId)?monsterId:undefined
   const initial=action??(mode==='capture'?'capture':mode==='evolution'?'evolve':'idle')
   const current=useRef({motion:initial,card:props.cardName,effect:props.cardEffect,allyId,allyVariant:props.allyVariant,changes:props.actualDeltas})
   const hasAlly=!!allyId
@@ -1441,13 +1454,13 @@ export default function MonstersStage3D(props:StageProps){
     void Promise.all([import('three'), import('./monsterModels')]).then(([T,models])=>{
       if(!active)return
       target.appendChild(canvas)
-      const stage=makeStage(T,models,canvas,{monsterId,name,allyId:current.current.allyId,variant:props.variant,allyVariant:current.current.allyVariant,nursery,mode,water:waterView,mine:mineView,tower:floor,opponentWatch:props.opponentWatch},controls,fail,visible=>{if(active)setReady(visible)})
+      const stage=makeStage(T,models,canvas,{monsterId,name,allyId:current.current.allyId,variant:props.variant,allyVariant:current.current.allyVariant,nursery,mode,water:waterView,mine:mineView,tower:floor,opponentWatch:props.opponentWatch,legendHabitat:!!legendSite,legendClueOnly:props.legendClueOnly},controls,fail,visible=>{if(active)setReady(visible)})
       engine.current=stage
       stage.play(current.current.motion,current.current.card,current.current.effect,current.current.changes)
       setReady(stage.ready)
     }).catch(fail)
     return stop
-  },[monsterId,hasAlly,mode,lowPower,waterView,mineView,floor,props.variant,nursery,props.opponentWatch?.id])
+  },[monsterId,hasAlly,mode,lowPower,waterView,mineView,floor,props.variant,nursery,props.opponentWatch?.id,legendSite,props.legendClueOnly])
   useEffect(()=>{
     current.current={motion:initial,card:props.cardName,effect:props.cardEffect,allyId,allyVariant:props.allyVariant,changes:props.actualDeltas}
     engine.current?.selectAlly(allyId,props.allyVariant)
@@ -1489,8 +1502,10 @@ export default function MonstersStage3D(props:StageProps){
     waterView?'linear-gradient(#7ad7eb,#fff4bb 39%,#9ce5d7 40%,#55c6c7 71%,#3785b6)':
     forestView?'radial-gradient(ellipse at 48% 54%, #fff7b8 0%, #cfe2a5 42%, #68b59c 78%)':
     'linear-gradient(#75cbe8, #fff8c3 48%, #a5db74 50%, #deee8f 70%, #83c476)'
-  return <div className={className} data-stage={ready?'3d':'2d'} style={{width:'100%',height:'100%',minHeight:0,position:'relative',overflow:'hidden',isolation:'isolate',background:bg,borderRadius:'inherit'}}>
-    {workshop&&<svg aria-hidden data-workshop viewBox="0 0 500 200" preserveAspectRatio="none"
+  return <div className={className} data-stage={ready?'3d':'2d'} data-legend-habitat={legendSite} data-legend-clue-only={props.legendClueOnly?'true':undefined} style={{width:'100%',height:'100%',minHeight:0,position:'relative',overflow:'hidden',isolation:'isolate',background:bg,borderRadius:'inherit'}}>
+    {legendSite&&<LegendLandscape id={legendSite}/>} 
+    {legendSite&&<span style={{position:'absolute',top:5,left:6,zIndex:3,padding:'2px 7px',borderRadius:9,background:'#142438d9',color:'#fff',fontSize:'clamp(10px,2.5vw,13px)',pointerEvents:'none'}}>{legendSiteName(legendSite,!!english)}</span>}
+    {!legendSite&&workshop&&<svg aria-hidden data-workshop viewBox="0 0 500 200" preserveAspectRatio="none"
       style={{...fill,background:'radial-gradient(ellipse at 50% 63%,#75b2c0,#24455c 64%,#1d2d44)'}}>
       <path d="M0 137H500V200H0Z" fill="#996043"/>
       <path d="M0 140H500M0 166H500M0 196H500" stroke="#633c37" strokeWidth="3"/>
@@ -1892,7 +1907,7 @@ export default function MonstersStage3D(props:StageProps){
       </svg>}
       <span>{label}</span>
     </div>)}
-    {!ready&&<div style={{...stageBox,paddingInline:allyId&&mode==='battle'?'14%':0,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none'}}>
+    {!ready&&!props.legendClueOnly&&<div style={{...stageBox,paddingInline:allyId&&mode==='battle'?'14%':0,boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none'}}>
       {allyId&&<Badge id={allyId} variant={props.allyVariant} awakened={props.allyAwakened}/>}<Badge id={monsterId} motionFrame={frame} variant={props.variant} awakened={props.awakened}/>
     </div>}
     {floor?<TowerIntent floor={floor} intentLabel={props.intentLabel} english={english}/>:tournamentView&&<TournamentIntent intentLabel={props.intentLabel} english={english}/>}

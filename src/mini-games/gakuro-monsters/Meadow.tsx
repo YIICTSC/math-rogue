@@ -23,6 +23,8 @@ import {expansionTraits,type ExpansionId} from './expansionSpecies'
 import {nearestHabitatClue,habitatClue} from './habitats'
 import HabitatSignal from './HabitatSignal'
 import MonstersStage3D from './MonstersStage3D'
+import {LegendLandscape} from './LegendLandscape'
+import type {LegendVisualId} from './legendCreature'
 import {dielOrders,dielTarget,dielVisitor,type Wild,name,sweepSpots,relicPoint,runePoint,icePoint,thermalPoint,circuitPoint,cavePoint,gatePoint,volcanoOpen,type Save,type Region} from './biology'
 
 type RidgeObservationId=(typeof ridgeObservations)[number]['id']
@@ -682,7 +684,7 @@ export default function Meadow(props:Props){
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage areaKey={areaKey} regionalAnnex={regional} regionalPassages={passages.map(link=>regionalPassageCell(link,!!regional))} boundary={boundary} manualMotionRef={manual} wakeFieldRef={wakeField} crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} researchTrail={expedition&&!expedition.revealed?trailSite:undefined} actors={[...(annex?[]:forestActors(s,props.wildSites)),...(expedition?.revealed&&trailSite?[{...trailSite,id:expedition.id,near:Math.hypot(s.x-trailSite.x,s.y-trailSite.y)<=2.5}]:[])]} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
+     <ForestStage areaKey={areaKey} regionalAnnex={regional} regionalPassages={passages.map(link=>regionalPassageCell(link,!!regional))} boundary={boundary} manualMotionRef={manual} wakeFieldRef={wakeField} crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} researchTrail={expedition&&trailSite&&(legendary||!expedition.revealed)?{...trailSite,...(legendary?{legendId:expedition.id}:{})}:undefined} actors={[...(annex?[]:forestActors(s,props.wildSites)),...(expedition?.revealed&&trailSite?[{...trailSite,id:expedition.id,near:Math.hypot(s.x-trailSite.x,s.y-trailSite.y)<=2.5}]:[])]} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
@@ -710,7 +712,7 @@ export default function Meadow(props:Props){
   onLostPointerCapture={e=>{if(drag.current?.id===e.pointerId)drag.current=null}}/>}
   {enabled&&!ready&&<span className="gm-forest-loading" role="status">{t('立体のフィールドを準備中…','Loading 3D field…')}</span>}
   {!openExplore&&expedition&&trailSite&&<button type="button" className={'gm-poi'+(expedition.revealed?' gm-wild':'')} data-expedition-trace="" style={at(trailSite.x,trailSite.y)} onClick={e=>{e.stopPropagation();walk(trailSite.x,trailSite.y,undefined,undefined,undefined,true);if(Math.hypot(s.x-trailSite.x,s.y-trailSite.y)<=1.55)props.expeditionAction?.(expedition.revealed?'observe':'reveal')}} aria-label={expedition.revealed?name(expedition.id):t('新しい生きものの痕跡','New creature trace')}>
-    {expedition.revealed?<MonstersStage3D monsterId={expedition.id} name={name(expedition.id)} lowPower mode="dex"/>:<i aria-hidden>⌁</i>}
+    {expedition.revealed?<MonstersStage3D monsterId={expedition.id} name={name(expedition.id)} lowPower mode="dex"/>:legendary?<div aria-hidden style={{position:'relative',width:'100%',height:30,minHeight:19,overflow:'hidden',borderRadius:5}}><LegendLandscape id={expedition.id as LegendVisualId}/></div>:<i aria-hidden>⌁</i>}
     <span>{expedition.revealed?name(expedition.id):t('痕跡','Trace')}</span>
   </button>}
   {!openExplore&&localPoints.map(k=>{
