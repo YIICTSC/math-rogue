@@ -12,7 +12,7 @@ const bio=await vite.ssrLoadModule('/src/mini-games/gakuro-monsters/biology.ts')
 const {expansionTraits}=await vite.ssrLoadModule('/src/mini-games/gakuro-monsters/expansionSpecies.ts')
 const {default:Badge}=await vite.ssrLoadModule('/src/mini-games/gakuro-monsters/ExpansionBadge.tsx')
 const {default:Old}=await vite.ssrLoadModule('/src/mini-games/gakuro-monsters/__qaOldLateExpansionIllustration.tsx')
-const render=(Comp,id,variant=false)=>renderToStaticMarkup(React.createElement(Comp,{id,traits:expansionTraits(id),variant}))
+const render=(Comp,id,variant=false)=>renderToStaticMarkup(React.createElement(Comp,{id,traits:expansionTraits(id),variant}),{identifierPrefix:id})
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex')
 const rest=bio.ids[204];assert.equal(rest,'ex-thunderspine-3')
 assert.equal(render(Badge,rest),render(Old,rest))
@@ -22,7 +22,7 @@ assert.equal(forms.length,50)
 assert.equal(forms[0],'ex-cindergoat-1')
 assert.equal(forms.at(-1),'ex-thunderspine-2')
 const shape=new Set(),rows=[]
-const template=(id,number)=>'<article><div class="art">'+renderToStaticMarkup(React.createElement(Badge,{id,traits:expansionTraits(id)}))+'</div><b>#'+number+' '+bio.name(id)+'</b></article>'
+const template=(id,number)=>'<article><div class="art">'+render(Badge,id)+'</div><b>#'+number+' '+bio.name(id)+'</b></article>'
 assert(!template(bio.ids[153],154).includes('data-expansion-illustration'))
 for(const [index,id] of forms.entries()){
  const markup=render(Badge,id)
