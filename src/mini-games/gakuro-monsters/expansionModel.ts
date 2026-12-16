@@ -2,6 +2,7 @@
 import * as T from 'three'
 import {expansionPuppet,expansionHex,type Traits,type Part} from './expansionPuppet'
 import type {Motion} from './monsterModels'
+import {lateExpansionSculpt} from './lateExpansionSculpt'
 
 const makeGeometry=(shape:Part['shape'])=>{
  if(shape==='cone')return new T.ConeGeometry(1,2,9)
@@ -12,7 +13,7 @@ const makeGeometry=(shape:Part['shape'])=>{
 }
 
 export function sculptExpansion(traits:Traits,variant=false){
- const {parts,head,floating}=expansionPuppet(traits,variant)
+ const {parts,head,floating}=lateExpansionSculpt(traits,variant)??expansionPuppet(traits,variant)
  const parent=new T.Group(), rig=new T.Group()
  parent.add(rig)
  const skin=new T.MeshStandardMaterial({vertexColors:true,roughness:.68,emissive:0})

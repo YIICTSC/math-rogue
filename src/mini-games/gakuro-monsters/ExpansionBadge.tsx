@@ -1,4 +1,5 @@
 import React from 'react'
+import LateExpansionIllustration,{hasLateExpansionIllustration} from './LateExpansionIllustration'
 import {expansionHex,expansionPuppet,type Traits,type Part,type Point} from './expansionPuppet'
 
 /** Static projection of the same core blueprint, without Three.js or image fetches. */
@@ -30,6 +31,7 @@ function silhouette(bit:Part){
  return [-.72,0,.72].flatMap(y=>Array.from({length:14},(_,i)=>point(bit,Math.cos(i*Math.PI/7)*Math.sqrt(1-y*y),y,Math.sin(i*Math.PI/7)*Math.sqrt(1-y*y))))
 }
 export default function ExpansionBadge({id,traits,variant=false}:{id:string;traits:Traits;variant?:boolean}){
+ if(hasLateExpansionIllustration(traits.family))return <LateExpansionIllustration id={id} traits={traits} variant={variant}/>
  const bits=expansionPuppet(traits,variant).parts.map((p,i)=>({p,i,z:project(p.p)[2],points:convex(silhouette(p))}))
  bits.sort((a,b)=>a.z-b.z||a.i-b.i)
  return <svg data-expansion-badge={id} aria-hidden viewBox="-1.78 -2.18 3.56 2.48" preserveAspectRatio="xMidYMid meet"

@@ -1,3 +1,4 @@
+import {isLegend,legendSpecies,type LegendId} from './legendaryResearch'
 import {validRegionalAnnex,type RegionalAnnexIndex} from './regionalAnnex'
 import {validSideEventRecords} from './sideEvents'
 import {fieldIsVisible,validFieldCaptures,type FieldCaptures} from './fieldSpawns'
@@ -8,6 +9,7 @@ import {coneFamily,coneSpecies} from './coneSpecies'
 import {expansionSpecies,expansionFamilies,type ExpansionId} from './expansionSpecies'
 import {expansionMoveNames} from './expansionMoveNames'
 import {expansionMoveEffects} from './expansionMoveEffects'
+import {isStarterEvolution,starterEvolutionRoot,starterEvolutionSpecies,type StarterEvolutionId} from './starterEvolutions'
 import {validReports,restoreReports,type Reports} from './clubReports'
 import {validSilkTrail, restoreTrail, type SilkTrail} from './silkTrail'
 import {CardType, type Card} from '../../types'
@@ -18,9 +20,9 @@ export const species = {
   leaf: ['コノハネ','草','朝露を角に集め、乾いた芽へ水を運ぶ。','回復と連続攻撃','grove',35],
   aqua: ['アワヒレ','水','流れの速い川で、泡を鎧にして眠る。','守りを攻撃に変える','tide',33],
   silk: ['イトマユ','虫','葉の裏で糸を張る。夜露が集まると虹色に光る。','毒と弱体の糸','wing',26],
-  blaze: ['ホムラドリ','炎','熱い上昇気流に翼をのせ、遠くの山へ渡る。','炎上と大技','',43],
-  grove: ['モリツノ','草','巨木のような角に、小さな鳥たちが巣をつくる。','森を育む長期戦','',50],
-  tide: ['シオナギ','水','満潮に歌う。大きな波さえ鎮める低い声。','潮をためて反撃','',47],
+  blaze: ['ホムラドリ','炎','熱い上昇気流に翼をのせ、遠くの山へ渡る。','炎上と大技','homuragale',43],
+  grove: ['モリツノ','草','巨木のような角に、小さな鳥たちが巣をつくる。','森を育む長期戦','morikozue',50],
+  tide: ['シオナギ','水','満潮に歌う。大きな波さえ鎮める低い声。','潮をためて反撃','shiosuberi',47],
   wing: ['アヤバネ','虫','翅の鮮やかな眼状紋で天敵を驚かす。','毒と一撃離脱','',39],
   glint: ['コモレッコ','光','木の根もとで光って仲間の返事を待つ。強い光に弱い。','弱体を光の力に','lantern',31],
   lantern: ['トウロウガ','光','金の灯りを翅で包み、迷った仲間を森の奥へ導く。','弱体と光の連鎖','',45],
@@ -85,6 +87,8 @@ export const species = {
   glidlet:['マクヒラ','草','石門の木立にすむ。ろっ骨で広げた膜の前のふちに、前あしをつけて滑空する。','攻撃予告には着地で守り、補助予告には滑空で攻める','skysail',40],
   skysail:['ソラオウギ','草','扇形の膜で谷を渡る。木に着く直前、膜から前あしを離して幹へ伸ばす。','予告を読み、大滑空で攻守を切り替える','',57],
   ...expansionSpecies,
+  ...starterEvolutionSpecies,
+  ...legendSpecies,
 } as const
 export type Id=keyof typeof species
 export const ids=Object.keys(species) as Id[]
@@ -109,6 +113,8 @@ function recordTrainingWin(p:Friend){p.battleWins=Math.min(1e8,trainingWins(p)+1
 export function evolutionRequirements(id:Id){
  if(!nextForm(id))return
  if(id==='chalk')return {level:3,wins:0,bond:2}
+ if(id==='blaze'||id==='grove'||id==='tide')return {level:12,wins:9,bond:3}
+ if(isStarterEvolution(id))return {level:16,wins:14,bond:4}
  const middle=ids.some(other=>nextForm(other)===id)
  return {level:middle?12:8,wins:middle?9:6,bond:2}
 }
@@ -222,12 +228,29 @@ for(const family of expansionFamilies){
  const deck=expansionMoves(family)
  for(const form of family.forms)expansionDecks.set(form.id,deck)
 }
-const legacyLine=(id:Id)=>line[id as keyof typeof line]
-const familyMoves=(id:Id):readonly Move[]=>expansionDecks.get(id as ExpansionId)??families[legacyLine(id)]
+const legendDecks:Record<LegendId,readonly Move[]>={
+ 'legend-dawnkite':[move('暁の羽根',1,8,0,{element:'炎',burn:1},'火傷1'),move('陽炎の羽衣',1,0,9,{cleanse:true},'状態異常を浄化'),move('昇風の輪',0,0,2,{draw:1},'守り＋2、1枚引く'),move('火口旋回',1,5,4,{element:'炎'},'攻撃と防御'),move('朝焼けの尾光',1,7,0,{element:'炎',burn:2},'火傷2'),move('暁照・天環',2,17,0,{element:'炎',burn:1},'火傷1')],
+ 'legend-tidewhale':[move('潮紋波',1,7,3,{element:'水'},'攻撃と防御'),move('凪のうた',1,0,7,{cleanse:true,heal:2},'浄化と回復2'),move('深海の息',0,0,0,{draw:1,heal:2},'1枚引く、回復2'),move('うねり返し',1,0,8,{counter:4},'反撃4'),move('渦底のしらべ',1,8,0,{element:'水',weak:1},'弱体1'),move('海原・無音波',2,15,5,{element:'水'},'攻撃と防御')],
+ 'legend-rootcolossus':[move('深根のつた',1,7,0,{element:'草',seed:1},'種1'),move('森の冠',1,0,10,{},'守り10'),move('倒木の芽',0,0,2,{seed:1},'種1'),move('根宮の休息',1,0,5,{heal:4,seedHeal:2},'種から回復'),move('千年の梢',1,8,0,{element:'草',weak:1},'弱体1'),move('森王・百年樹陣',2,13,3,{element:'草',sprout:2},'種を芽吹かせる')],
+ 'legend-aurorastag':[move('霜を蹴る',1,8,0,{element:'氷'},'氷の攻撃'),move('白稜の足跡',1,0,8,{draw:1},'1枚引く'),move('雪風を読む',0,0,3,{},'守り3'),move('三日月のこおり角',1,6,0,{element:'氷',freeze:true},'凍結'),move('白夜の反射',1,0,8,{counter:5},'反撃5'),move('極光・銀稜閃',2,15,0,{element:'氷',freeze:true},'凍結')],
+ 'legend-stardragon':[move('星渡り',1,8,0,{element:'雷',charge:1},'帯電1'),move('雲をすべる',1,0,8,{draw:1},'1枚引く'),move('雷紋',0,0,2,{charge:1},'帯電1'),move('流星のすじ',1,6,2,{element:'雷',chain:true},'攻撃をつなぐ'),move('瞬雷の円',1,7,0,{element:'雷',discharge:true},'放電'),move('天穹・星橋',2,16,0,{element:'雷',discharge:true},'放電')],
+}
+const legacyLine=(id:Id)=>isStarterEvolution(id)?starterEvolutionRoot[id]:line[id as keyof typeof line]
+const starterFinisher:Record<StarterEvolutionId,Move>={
+ homuragale:move('熾火つばめ',2,13,1,{element:'炎',burn:2,damagePerAttackPlayed:2,exhaust:true},'火傷２。先行攻撃１回につき威力＋２'),
+ suncrest:move('暁の三日輪',2,15,2,{element:'炎',burn:3,damagePerAttackPlayed:3,exhaust:true},'火傷３。先行攻撃１回につき威力＋３'),
+ morikozue:move('露の木もれ日',2,12,6,{element:'草',heal:5,draw:1,exhaust:true},'５回復し、１枚引く'),
+ midorioh:move('王冠の花守り',2,14,8,{element:'草',heal:7,cleanse:true,exhaust:true},'７回復し、状態異常を浄化'),
+ shiosuberi:move('入江すべり',2,10,4,{element:'水',damageBasedOnBlock:true,draw:1,exhaust:true},'ガードを威力に加算し、１枚引く'),
+ uminagi:move('海原の潮門',2,13,7,{element:'水',damageBasedOnBlock:true,cleanse:true,exhaust:true},'ガードを威力に加算し、状態異常を浄化'),
+}
+const familyMoves=(id:Id):readonly Move[]=>isLegend(id)?legendDecks[id]:isStarterEvolution(id)?[...families[starterEvolutionRoot[id]].slice(0,5),starterFinisher[id]]:expansionDecks.get(id as ExpansionId)??families[legacyLine(id)]
+// Stage two already had a fixed finisher in existing saves. Keep it usable.
+export const hasFinisher=(id:Id)=>id!=='crab'&&(!nextForm(id)||id==='blaze'||id==='grove'||id==='tide'||isStarterEvolution(id))
 // Archived pre-evolution pages show the form's learnable skills, not the
 // current partner's evolved deck or an invented specimen.
-export const formMoves=(id:Id)=>familyMoves(id).slice(0,id==='crab'?4:nextForm(id)?5:6)
-export const moves=(p:Friend)=>familyMoves(p.id).slice(0,p.id==='crab'?4:!nextForm(p.id)?6:level(p)>=2?5:4)
+export const formMoves=(id:Id)=>familyMoves(id).slice(0,id==='crab'?4:hasFinisher(id)?6:5)
+export const moves=(p:Friend)=>familyMoves(p.id).slice(0,p.id==='crab'?4:hasFinisher(p.id)?6:level(p)>=2?5:4)
 // Slots are family-local indexes, not global card IDs. Slots 0–5 remain
 // stable across evolutions and old saves; 6–7 are earned common techniques.
 export type Slots=[number,number,number]
@@ -291,7 +314,7 @@ export function build(p:Friend,study:number,style:Style):Slots{
   case 'combo':return [2,editable(p,study,7)?7:2,3]
  }
 }
-export const deck=(p:Friend)=>[0,1,0,2,3,...slots(p),...(p.id!=='crab'&&(level(p)>=2||isBranch(p.id))?[4]:[]),...(!nextForm(p.id)&&p.id!=='crab'?[5]:[]),...(knowsTrainingTechnique(p)?[trainingTechnique]:[])]
+export const deck=(p:Friend)=>[0,1,0,2,3,...slots(p),...(p.id!=='crab'&&(level(p)>=2||isBranch(p.id))?[4]:[]),...(hasFinisher(p.id)?[5]:[]),...(knowsTrainingTechnique(p)?[trainingTechnique]:[])]
 export type School='rival'|'member'|'captain'|'waterMember'|'waterCaptain'|'mineMember'|'mineCaptain'|'cityMember'|'cityCaptain'|'volcanoMember'|'volcanoCaptain'|'snowMember'|'snowCaptain'|'starsMember'|'starsCaptain'|'dragonMember'|'dragonCaptain'
 export type Outcome='victory'|'caught'|'defeat'|'escape'
 export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','reed','geode','mole','spark','coil','spring','cinder','fluff','floe','wisp','veil','scale','fang'] as const
@@ -976,7 +999,7 @@ function inaccessibleStudy(s:Save,id:Id){
 }
 export function captureRate(s:Save,b:Battle){
  if(inaccessibleStudy(s,b.id))return 0
- return b.sweep||b.demo||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
+ return b.sweep||b.demo||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor((isLegend(b.id)?12:22)+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
 function switchTo(b:Battle,index:number){
  b.active=index;b.serial++;b.action='swap';b.cardName='';b.cardEffect='normal';b.actualDeltas=undefined
@@ -1404,6 +1427,7 @@ export function settle(s:Save,b:Battle){
  const lead=s.roster[s.squad[b.active]]
  record(s,b.id)
  if(b.outcome==='caught'){
+  if(isLegend(b.id)&&s.caught.includes(b.id))return
   own(s,b.id);s.alert=s.alert.filter(id=>id!==b.id)
   if(s.squad.length<6)s.squad.push(s.roster.length)
   s.roster.push(friend(b.id))

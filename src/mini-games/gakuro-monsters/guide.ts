@@ -1,3 +1,4 @@
+import {legendResearch} from './legendaryResearch'
 import {expeditionFamily} from './expansionEcology'
 import * as bio from './biology'
 import type {Id, Region, Save, Wild} from './biology'
@@ -14,11 +15,19 @@ export type Zone=typeof guideZones[number]
 export const guideFilters=['all','seen','caught','observed','variant','hidden'] as const
 export type Filter=typeof guideFilters[number]
 export function family(id:Id){
+ const legend=legendResearch(id)
+ if(legend)return {root:id,forms:[id],wild:undefined,zone:legend.region}
  const habitat=expeditionFamily(id)
  if(habitat)return {root:habitat.forms[0].id,forms:habitat.forms.map(f=>f.id),wild:undefined,zone:habitat.region}
- const root=bio.isCrab(id)?'crab':bio.ids.find(k=>bio.nextForm(k)===id)??id
- const next=bio.nextForm(root)
- const forms:Id[]=root==='crab'?['crab','pincer','bulwark']:next?[root,next]:[root]
+ let root:Id=bio.isCrab(id)?'crab':id
+ for(const seen=new Set<Id>();root!=='crab'&&!seen.has(root);){
+  seen.add(root)
+  const prior:Id|undefined=bio.ids.find(k=>bio.nextForm(k)===root)
+  if(!prior)break
+  root=prior
+ }
+ const forms:Id[]=root==='crab'?['crab','pincer','bulwark']:[root]
+ if(root!=='crab')for(let next=bio.nextForm(root);next&&!forms.includes(next);next=bio.nextForm(next))forms.push(next)
  const wild=bio.wildlife.find(k=>k===root)
  const zone:Zone=wild?wildHome[wild]:bio.riverForm(root)?'water':bio.sensorForm(root)?'city':bio.batForm(root)?'mine':bio.coneForm(root)?'volcano':bio.haulerForm(root)?'snow':bio.skyTraceForm(root)?'stars':bio.glideStudyForm(root)?'dragon':'event'
  return {root,forms,wild,zone}
@@ -55,7 +64,7 @@ export function guideDeck(s:Save,id:Id,index:number){
  if(!s.caught.includes(id)||!Number.isSafeInteger(index)||!p||p.id!==id)return
  const order=bio.deck(p),chosen=bio.slots(p)
  const cards=bio.catalog(p).flatMap((card,slot)=>{
-  if(slot===5&&bio.nextForm(id)||id==='crab'&&(slot===4||slot===5))return []
+  if(slot===5&&!bio.hasFinisher(id)||id==='crab'&&(slot===4||slot===5))return []
   const editable=bio.editable(p,s.study,slot)
   return [{slot,card,editable,learned:editable||order.includes(slot),copies:order.filter(j=>j===slot).length,
    chosen:chosen.filter(j=>j===slot).length}]

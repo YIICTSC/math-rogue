@@ -1,6 +1,7 @@
 import {useCallback,useLayoutEffect,useRef} from 'react'
 import {audioService} from '../../services/audioService'
 import * as bio from './biology'
+import {isStarterEvolution} from './starterEvolutions'
 
 const elements:Record<bio.Element,string>={炎:'flame',水:'tide',草:'leaf',虫:'wing',光:'light',菌:'spore',岩:'stone',雷:'spark',氷:'frost',魔:'arcane'}
 export type MonsterStrike = { id:bio.Id; cue:string; special:boolean }
@@ -32,7 +33,7 @@ export function useMonstersCreatureAudio(inactive:boolean){
  const cry=useCallback((id:bio.Id)=>{
   if(voice.current)audioService.stopGakuroMonstersOneShot('cry',voice.current)
   voice.current=id
-  audioService.playGakuroMonstersCry(id)
+  audioService.playGakuroMonstersCry(id,isStarterEvolution(id)?'wav':'mp3')
  },[])
  const strike=useCallback((action:MonsterStrike|undefined)=>{
   if(!action)return
