@@ -54,7 +54,7 @@ export default function DeckLab({p,study,t,stat,close,apply}:Props){
   if(n===bio.trainingTechnique)return t('Lv.'+bio.trainingTechniqueLevel+'・バトル'+bio.trainingTechniqueWins+'勝で習得','Lv. '+bio.trainingTechniqueLevel+' · '+bio.trainingTechniqueWins+' wins')
   if(n===6)return t('なつき度 ♥2','Bond ♥2')
   if(n===7)return t('経験値10で習得','Learn at 10 XP')
-  if(n===5)return bio.nextForm(p.id)?t('進化で習得','Evolve'):t('必殺技 · 固定','Fixed finisher')
+  if(n===5)return !bio.hasFinisher(p.id)?t('進化で習得','Evolve'):t('必殺技 · 固定','Fixed finisher')
   return t('Lv.2で習得','Level 2')
  }
  return <section className="gm-page gm-deck">

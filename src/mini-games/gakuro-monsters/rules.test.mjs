@@ -1457,7 +1457,7 @@ test('In-game weather: 36 skies, proximity, evidence, repetition and optional ne
 
 test('Guide: 70 stable legacy numbers, 135 appended forms, nine original routes, and hidden names',()=>{
  const s=game.start('leaf'),before=structuredClone(s)
- assert.equal(game.ids.length,205)
+ assert.equal(game.ids.length,211)
  assert.equal(game.ids.filter(id=>!id.startsWith('ex-')).length,70)
  assert.ok(game.ids.slice(0,70).every(id=>!id.startsWith('ex-')))
  assert.deepEqual(guide.guideRows(s).map(row=>row.number),game.ids.map((_,i)=>i+1))
