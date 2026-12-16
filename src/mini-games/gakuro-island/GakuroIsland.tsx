@@ -1,3 +1,4 @@
+import {upgradeIslandCottageSave} from './islandVisitCottageMigration';
 import {isPathStyle} from './islandPathCatalog';
 import {acceptFieldSale,fieldGardenWork,fieldMealCheck,fieldWorkOwned,type FieldWork} from './islandFieldWorksWaveEight';
 import {islandWaveEightResidentName,islandWaveEightSchedule} from './islandResidentWaveEight';
@@ -3057,6 +3058,15 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
          const committed=loadSlot('real');
          const terrainKey=(s:IslandState)=>JSON.stringify([lodgeTravelKey(s),s.homeSite,s.shopLayout,s.cottageSaveGeneration]);
          return committed&&terrainKey(active)===terrainKey(committed)?active:null;
+        }} enableLegacyCottages={async()=>{
+         try{
+          if(!navigator.locks)return false;
+          return await navigator.locks.request('learning-rogue-island-cottage-upgrade',()=>{
+           const result=upgradeIslandCottageSave(localStorage,()=>current.current);
+           if(result.code!=='ready')return false;
+           current.current=result.next;setState(result.next);setSaved(result.next);return true;
+          });
+         }catch{return false;}
         }} project={()=>{const active=current.current;if(!active||active.mode!=='real')return null;
          const terrain=islandFieldStationWorld(active);
          return {width:terrain.width,height:terrain.height,center:active.position,tiles:terrain.tiles.map(({x,z,terrain})=>({x,z,terrain}))};

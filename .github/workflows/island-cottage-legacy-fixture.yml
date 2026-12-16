@@ -1,0 +1,24 @@
+name: Island legacy cottage migration (isolated)
+on:
+  push:
+    branches: [codex/island-cottage-legacy-opt-in]
+permissions:
+  contents: read
+jobs:
+  migration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            scripts
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: node scripts/test-gakuro-island-legacy-cottage-migration.mjs
+      - run: node scripts/test-gakuro-island-visit-cottage-proposal.mjs

@@ -22,7 +22,7 @@ type Lang=0|1|2;
 type HostDraft=Readonly<{
  preview:(scope:IslandVisitHostScope)=>VisitViewMap|null;
  open:(preview:VisitViewMap,scope:IslandVisitHostScope)=>void;
- persistence?:Pick<IslandVisitCottagePersistenceProps,'island'|'layout'|'session'>;
+ persistence?:Pick<IslandVisitCottagePersistenceProps,'island'|'layout'|'session'|'enableLegacy'>;
 }>;
 type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'|'cooperate'|'treasure'|'building'|'pond'|'gift'|'farm'|'cook'>;
 const noActions:Actions={open:()=>{},request:()=>{},decide:()=>{},resume:()=>{},clear:()=>{}};

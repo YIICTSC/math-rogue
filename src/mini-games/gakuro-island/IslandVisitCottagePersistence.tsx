@@ -8,9 +8,9 @@ type Review=NonNullable<ReturnType<typeof reviewIslandCottageMarker>>;
 type Layout=NonNullable<ReturnType<typeof captureIslandCottageLayout>>;
 export type IslandVisitCottagePersistenceProps={
  lang:0|1|2; island:(recheck?:true)=>IslandState|null; snapshot:IslandVisitPanelSnapshot;
- fresh:()=>IslandVisitPanelSnapshot;layout:()=>Layout|null;session:()=>object|null;now?:()=>number;
+ fresh:()=>IslandVisitPanelSnapshot;layout:()=>Layout|null;session:()=>object|null;now?:()=>number;enableLegacy?:()=>Promise<boolean>;
 };
-export function IslandVisitCottagePersistence({lang,island,snapshot,fresh,layout,session,now=Date.now}:IslandVisitCottagePersistenceProps){
+export function IslandVisitCottagePersistence({lang,island,snapshot,fresh,layout,session,enableLegacy,now=Date.now}:IslandVisitCottagePersistenceProps){
  const active=island();
  const identity=active?.mode==='real'?islandCottageSaveId(active):null;
  const [saved,setSaved]=useState<{key:string;draft:LocalCottageDraft}|null>(null);
@@ -33,7 +33,12 @@ export function IslandVisitCottagePersistence({lang,island,snapshot,fresh,layout
   return()=>{active=false;};
  },[identity,canView]);
  if(!canView)return active?.mode==='real'&&!identity&&(snapshot.phase==='hosting'||snapshot.phase==='idle')?
-  <p>{L('このセーブでは通信中の家で遊べますが、目印の保存には対応していません。','You can use cottages during visits. This older save does not support keeping cottage markers.','つうしんで いえを つかえます。この セーブは めじるしを ほぞんできません。')}</p>:null;
+  <section><p>{L('このセーブに、この端末専用の家の目印を保存できるようにします。島の内容やバックアップは変更しません。','Enable private cottage markers on this device. Island contents and backups stay unchanged.','この たんまつに いえの めじるしを のこす せっていです。')}</p>
+  {snapshot.phase==='idle'&&enableLegacy&&<button type="button" data-island-cottage-enable-legacy disabled={busy} onClick={async()=>{
+   setBusy(true);note(null);
+   try{if(!await enableLegacy())note('storage-error');}catch{note('storage-error');}finally{setBusy(false);}
+  }}>{L('目印の保存を有効にする','Enable marker saving','めじるしの ほぞんを つかう')}</button>}
+  {status==='storage-error'&&<p role="status">{L('セーブを安全に更新できませんでした。島を開き直してお試しください。','The save could not be updated safely. Reopen the island and try again.','セーブを こうしんできませんでした。しまを ひらきなおしてください。')}</p>}</section>:null;
  const showReview=(tile:number)=>{
   if(!identity||!active||!projection||!room?.cottages||!draft||busy)return;
   const handle=session();

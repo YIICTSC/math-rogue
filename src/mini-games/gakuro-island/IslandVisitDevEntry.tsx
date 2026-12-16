@@ -7,10 +7,10 @@ import {createIslandVisitHostPreview,type IslandVisitHostGeometry,type IslandVis
 import {captureIslandCottageLayout} from './islandVisitCottageProposal';
 import type {IslandState} from './engine';
 
-type Props={lang:0|1|2;project:()=>IslandVisitHostGeometry|null;cottageIsland?:(recheck?:true)=>IslandState|null;publicVisit?:boolean};
+type Props={lang:0|1|2;project:()=>IslandVisitHostGeometry|null;cottageIsland?:(recheck?:true)=>IslandState|null;publicVisit?:boolean;enableLegacyCottages?:()=>Promise<boolean>};
 
 /** The explicit localhost experiment and the independently gated public read-only visit. */
-export default function IslandVisitDevEntry({lang,project,cottageIsland,publicVisit=false}:Props){
+export default function IslandVisitDevEntry({lang,project,cottageIsland,enableLegacyCottages,publicVisit=false}:Props){
  const current=useRef(project);current.current=project;
  const opened=useRef<IslandVisitPreview|null>(null);
  const island=useRef(cottageIsland);island.current=cottageIsland;
@@ -50,7 +50,7 @@ export default function IslandVisitDevEntry({lang,project,cottageIsland,publicVi
    return geometry?createIslandVisitHostPreview(geometry,scope):null;
   },
   opened:()=>opened.current,
-  persistence:cottagesEnabled?{island:(recheck?:true)=>island.current?.(recheck)??null,layout:()=>local.current?.layout??null,session:()=>local.current?.session??null}:undefined,
+  persistence:cottagesEnabled?{enableLegacy:enableLegacyCottages,island:(recheck?:true)=>island.current?.(recheck)??null,layout:()=>local.current?.layout??null,session:()=>local.current?.session??null}:undefined,
   open:(preview:IslandVisitPreview,scope:IslandVisitHostScope)=>{
    const state=island.current?.(),session=Object.freeze({});
    local.current=state&&cottagesEnabled?{session,layout:captureIslandCottageLayout(state,scope,preview,session)}:null;
@@ -58,7 +58,7 @@ export default function IslandVisitDevEntry({lang,project,cottageIsland,publicVi
    opened.current=preview;staged.current=preview;
    try{adapter?.open({confirmed:true});}finally{staged.current=null;}
   },
- }),[adapter,cottagesEnabled]);
+ }),[adapter,cottagesEnabled,enableLegacyCottages]);
  return adapter?<IslandVisitPanel lang={lang} publicVisit={publicVisit} enabled={true} adapter={adapter} hostDraft={hostDraft}/>:null;
 }
 
