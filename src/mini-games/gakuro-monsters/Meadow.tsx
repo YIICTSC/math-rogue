@@ -100,6 +100,12 @@ function route(from:Pos,to:Pos,region:Region,ridge=false,crater=false,blocked?:(
  }
  return []
 }
+export function meadowExpeditionSite(s:Save,id:ExpansionId,variation:number){
+ const from={x:s.region==='school'?4:2,y:5}
+ return expeditionSite(s.region,id,variation,plot=>
+  free(plot.x,plot.y,s.region)&&!(plot.x===from.x&&plot.y===from.y)&&!isLegacyFieldCell(s.region,plot.x,plot.y)&&
+  !regions[s.region].some(k=>places[k][0]===plot.x&&places[k][1]===plot.y)&&route(from,plot,s.region,false,false,(x,y)=>fieldBoundaryBlocks(s,x,y)).length>0)
+}
 const at=(x:number,y:number)=>({left:(x+.5)/15*100+'%',top:(y+.5)/10*100+'%'})
 // No render module is requested on the ordinary route. The board, route
 // finder, and interactions stay mounted even while the view is loading.
@@ -303,13 +309,7 @@ export default function Meadow(props:Props){
  const localPoints=annex?[]:regionPoints(s)
  const expedition=annex?undefined:props.expedition
  const skyVariation=s.diel?.time==='dawn'?1:s.diel?.time==='dusk'?2:s.diel?.time==='night'?3:0
- const trailSite=React.useMemo(()=>{
-  if(!expedition)return
-  const from={x:s.region==='school'?4:2,y:5}
-  return expeditionSite(s.region,expedition.id,expedition.variation+skyVariation,plot=>
-   free(plot.x,plot.y,s.region)&&!(plot.x===from.x&&plot.y===from.y)&&!isLegacyFieldCell(s.region,plot.x,plot.y)&&
-   !regions[s.region].some(k=>places[k][0]===plot.x&&places[k][1]===plot.y)&&route(from,plot,s.region,false,false,(x,y)=>fieldBoundaryBlocks(s,x,y)).length>0)
- },[s.region,expedition?.id,expedition?.variation,skyVariation])
+ const trailSite=React.useMemo(()=>expedition?meadowExpeditionSite(s,expedition.id,expedition.variation+skyVariation):undefined,[s.region,expedition?.id,expedition?.variation,skyVariation,s.wins])
  const activeExpedition=useRef({expedition,trailSite})
  activeExpedition.current={expedition,trailSite}
  useEffect(()=>{
