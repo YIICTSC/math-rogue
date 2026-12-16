@@ -1,0 +1,26 @@
+name: Gakumon late 2D art proof
+on:
+  push:
+    branches: [codex/gakumon-late-art-2d-proof]
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install chromium --with-deps
+      - run: |
+          VITE_ENABLE_DEBUG_FEATURES=true pnpm exec vite --host 127.0.0.1 --port 4197 > /tmp/late-2d-vite.log 2>&1 &
+          for retry in {1..80}; do curl -fsS http://127.0.0.1:4197/ >/dev/null && break; sleep 2; done
+          node scripts/test-gakumon-late-2d-preview.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gakumon-late-2d-preview
+          path: tmp/gakumon-late-2d/
