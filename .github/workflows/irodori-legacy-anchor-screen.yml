@@ -1,0 +1,47 @@
+name: Screen original enemy voice anchor candidates
+on:
+  push:
+    branches: [codex/irodori-unapproved-reference-raw]
+    paths:
+      - '.github/workflows/irodori-legacy-anchor-screen.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  screen:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49849669775'
+          name: provisional-reference-original-vs-generated
+          path: ${{ runner.temp }}/provisional-ab
+      - name: Score local waveforms and canonical JA transcripts
+        run: |
+          python -m venv "$RUNNER_TEMP/anchor-screen"
+          v="$RUNNER_TEMP/anchor-screen/bin/python"
+          "$v" -m pip install 'faster-whisper==1.2.1' 'pykakasi==2.3.0' 'soundfile==0.13.1' 'numpy==2.2.6' 'scipy==1.15.3'
+          "$v" scripts/screen-irodori-legacy-anchors.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/provisional-ab" "$RUNNER_TEMP/legacy-screen"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-screen-diagnostic-only
+          path: ${{ runner.temp }}/legacy-screen/
+          retention-days: 30
