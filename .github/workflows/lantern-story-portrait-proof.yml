@@ -1,0 +1,47 @@
+name: Lantern War story portrait browser proof
+on:
+  push:
+    branches: [codex/lantern-war-story-portrait-proof]
+permissions:
+  contents: read
+jobs:
+  dialogue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [before, after]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 4
+          sparse-checkout: |
+            src
+            scripts
+            public/sprites/lantern-war
+            public/sprites/high-school/characters-idle-sheets
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.variant == 'before'
+        run: |
+          for file in art.tsx LanternWar.tsx lantern-war.css; do
+            git show 48db0f7d30aa6104ac67658f41a8b63833e32293:src/mini-games/lantern-war/$file > src/mini-games/lantern-war/$file
+          done
+          QA_OUTPUT="$RUNNER_TEMP/portraits" PORTRAIT_BASELINE=1 node scripts/test-lantern-war-story-portrait-browser.mjs
+      - if: matrix.variant == 'after'
+        run: QA_OUTPUT="$RUNNER_TEMP/portraits" node scripts/test-lantern-war-story-portrait-browser.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: story-portrait-${{ matrix.variant }}
+          path: ${{ runner.temp }}/portraits/*.png
+          if-no-files-found: ignore
