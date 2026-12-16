@@ -24,6 +24,6 @@ export function useIslandCottageExteriors(state:IslandState|null,enabled:boolean
  const markers=loaded&&key===loaded.key?loaded.markers:EMPTY_COTTAGE_EXTERIORS;
  const terrain=state?exteriorTerrainParts(state):undefined;
  const occupied=Boolean(state&&exteriorCottageAt(markers,state.position));
- const field=[...(terrain??Array(23).fill(null)), occupied,markers,state?Math.floor(state.clockMinutes/1440):0];
+ const field=[...(terrain??Array(22).fill(null)), occupied,markers];
  return useMemo(()=>state&&key?safeIslandCottageExteriors(state,markers):EMPTY_COTTAGE_EXTERIORS,[key,...field]);
 }

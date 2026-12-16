@@ -53,7 +53,7 @@ function dailySpots(state:IslandState,day:number) {
   }
   dailyDesign.set(world,{day,ponds:state.customPonds,channel:state.customChannel,outdoor:state.outdoorFixtures,highlands:state.raisedTerrain,ramp:state.highlandRamp,spots});return spots;
 }
-export function fossilSites(state:IslandState):FossilSite[] {
+export function fossilSites(state:IslandState,cottages:readonly IslandPoint[]=[]):FossilSite[] {
   const {day}=getConditions(state);
   const dateMovedBack=Object.values(state.fossilDays).some(value=>value>day);
   let remaining=Math.max(0,FOSSILS_PER_DAY-Object.values(state.fossilDays).filter(value=>value===day).length);
@@ -63,11 +63,11 @@ export function fossilSites(state:IslandState):FossilSite[] {
     const id=key(p),available=!dateMovedBack&&remaining>0&&state.fossilDays[id]!==day;
     if(available)remaining--;
     return {x:p.x,z:p.z,id,available};
-  }).filter(p=>!reserved(p));
+  }).filter(p=>!reserved(p)&&!cottages.some(c=>c.x===p.x&&c.z===p.z));
 }
-export function digFossil(state:IslandState,id?:string):DigResult {
+export function digFossil(state:IslandState,id?:string,cottages:readonly IslandPoint[]=[]):DigResult {
   if(!state.inventory.shovel)return {state,code:'need-shovel'};
-  const nearby=fossilSites(state).filter(site=>distance(state.position,site)<=1);
+  const nearby=fossilSites(state,cottages).filter(site=>distance(state.position,site)<=1);
   const site=id!==undefined?nearby.find(site=>site.id===id):nearby.find(site=>site.available)??nearby[0];
   if(!site)return {state,code:'too-far'};
   if(!site.available)return {state,code:'already-dug',site};

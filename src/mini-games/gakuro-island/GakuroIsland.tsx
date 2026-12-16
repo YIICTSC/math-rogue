@@ -1010,8 +1010,8 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    document.addEventListener('visibilitychange',hide);
    return()=>document.removeEventListener('visibilitychange',hide);
  },[visitorPresented]);
- const digSites=useMemo(()=>state?fossilSites(state).filter(s=>s.available):[],
-   [state?.seed,conditions?.day,state?.fossilDays,state?.customPonds,state?.customChannel,state?.outdoorFixtures,state?.raisedTerrain,state?.highlandRamp,builtLodgeOrigin]);
+ const digSites=useMemo(()=>state?fossilSites(state,cottageExteriors).filter(s=>s.available):[],
+   [state?.seed,conditions?.day,state?.fossilDays,state?.customPonds,state?.customChannel,state?.outdoorFixtures,state?.raisedTerrain,state?.highlandRamp,builtLodgeOrigin,cottageExteriors]);
  const stepIntoDoor=useRef<(base:IslandState,from:IslandPoint,to:IslandPoint)=>boolean>(()=>false);
  const walk=useCallback((dx:number,dz:number)=>{
    const existing=current.current;if(!existing||existing.bambooExpedition.active||existing.voyages?.active||castRef.current)return false;
@@ -1280,7 +1280,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const openAppraisal=()=>{clearControls();setMessage('');setShownFossil(null);setPanel('appraisal');};
  const digAt=(id?:string)=>{
    const base=current.current;if(!base||castRef.current||diveRef.current||panel||studyAt.current!==null)return;
-   const result=digFossil(base,id);
+   const result=digFossil(base,id,cottagesRef.current);
    if(result.code==='dug'){
      if(!commitPaid(result.state,true))return;
      setMessage(L('未鑑定の化石を掘り出した！ 案内所で鑑定できます。','Fossil dug up! Identify it at the hall.','かせきを ほりだしたよ！ あんないじょで なまえを しらべよう。'));
@@ -2434,7 +2434,7 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    const entrance=lodgeTravel(base)?.view;
    if((entrance&&isLodgeConstructionEntrance(entrance,base.position))||interact(base).code!=='too-far'||
       enterHome(base)||mailboxAvailable(base)||nearbyIslandSeasonalPickup(base)||nearbyInsect(base)||
-      fossilSites(base).some(site=>site.available&&residentDistance(site,base.position)<=1))return false;
+      fossilSites(base,cottagesRef.current).some(site=>site.available&&residentDistance(site,base.position)<=1))return false;
    const prospect=islandVisitorTalkTarget(visitorSeen.current,movement.current??base.position,live.key,performance.now(),false);
    if(!prospect||(expected&&expected!==prospect))return false;
    const point=visitorSeen.current?.pose.position;

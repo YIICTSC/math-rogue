@@ -1,5 +1,4 @@
 import {islandOutdoorContext,type IslandPoint,type IslandState} from './engine';
-import {fossilSites} from './fossils';
 import {rampLandings} from './islandHighlandRamp';
 import {islandOutdoorSiteIssue,type IslandOutdoorFixture} from './islandOutdoorTopology';
 import {islandCottageSaveId} from './islandVisitCottageStore';
@@ -12,7 +11,7 @@ const key=({x,z}:IslandPoint)=>x+','+z;
 export function exteriorTerrainParts(s:IslandState){
  return [s.seed,s.shopLayout,s.homeSite,s.customPaths,s.customBridges,s.customPonds,s.customChannel,s.outdoorFixtures,
   s.raisedTerrain,s.highlandRamp,s.facilityConstruction,s.lodgeConstruction,s.districtLayout,s.campusSite,s.parkSite,s.windHallSite,
-  s.retailSite,s.cinemaSite,s.weatherLabSite,s.tailorSite,s.fossilDays,Boolean(s.bambooExpedition.active),Boolean(s.voyages?.active)] as const;
+  s.retailSite,s.cinemaSite,s.weatherLabSite,s.tailorSite,Boolean(s.bambooExpedition.active),Boolean(s.voyages?.active)] as const;
 }
 
 export function exteriorCottageAt(cottages:readonly LocalCottageMarker[],p:IslandPoint){
@@ -24,7 +23,8 @@ export function safeIslandCottageExteriors(state:IslandState,markers:readonly Lo
  if(!islandCottageSaveId(state)||!markers.length||state.bambooExpedition.active||state.voyages?.active)return EMPTY_COTTAGE_EXTERIORS;
  const ctx=islandOutdoorContext(state);
  if(!ctx)return EMPTY_COTTAGE_EXTERIORS;
- const occupied=new Set(fossilSites(state).map(key));
+ // Fossils follow the accepted cottage overlay, not the other way around.
+ const occupied=new Set<string>();
  const ramp=state.highlandRamp,landings=ramp&&rampLandings(ramp);
  if(landings){occupied.add(key(landings.low));occupied.add(key(landings.high));}
  const safe:LocalCottageMarker[]=[];
