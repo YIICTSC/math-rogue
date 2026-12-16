@@ -1,0 +1,44 @@
+name: Monsters walk and field camera proof
+on:
+  push:
+    branches: [codex/gakuro-monsters-walk-camera-proof]
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [type, pc, phone]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/models/gakuro-monsters
+            public/sprites/gakuro-monsters
+            public/sprites/mini-game-titles
+            public/sfx/gakuro-monsters
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install -g pnpm@11.19.0 && pnpm install --frozen-lockfile
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - if: matrix.mode == 'type'
+        run: pnpm run typecheck && node --test src/mini-games/gakuro-monsters/fieldHeading.test.mjs
+      - if: matrix.mode != 'type'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.mode != 'type'
+        run: |
+          VITE_ENABLE_DEBUG_FEATURES=true VITE_WEB_PRELOAD_ENABLED=false pnpm exec vite --host 127.0.0.1 --port 4197 >/tmp/walk-vite.log 2>&1 &
+          for i in $(seq 1 90); do curl --silent --fail http://127.0.0.1:4197/ >/dev/null && break; sleep 1; done
+          WALK_PHONE=$(test "${{ matrix.mode }}" = phone && echo 1 || echo 0) node scripts/test-gakuro-monsters-walk-camera-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.mode != 'type'
+        with:
+          name: walk-camera-${{ matrix.mode }}
+          path: tmp/monsters-walk-camera/
