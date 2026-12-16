@@ -545,3 +545,94 @@
 }
 
 .lw-root .lw-squad{transition:left var(--lw-march-duration,.8s) linear,top var(--lw-march-duration,.8s) linear}
+
+/* Camp stays inside the game viewport; only the selected activity can scroll. */
+.lw-camp-banner-actions{position:absolute;right:28px;top:28px;display:flex;align-items:center;gap:8px}
+.lw-camp .lw-camp-banner-actions .lw-help{margin:0}
+.lw-roster .lw-compact-roster{display:none}
+.lw-camp-intro,.lw-formation-work,.lw-formation-controls,.lw-tactics-editor,.lw-tactics-reference{display:contents}
+@media (max-width:700px) and (orientation:portrait),(max-height:600px) and (orientation:landscape){
+ .lw-root.lw-root--camp>.lw-header{
+  flex:0 0 auto;min-height:44px;gap:6px;
+  padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));
+ }
+ .lw-root--camp>.lw-header>button{min-height:40px;padding:4px 7px;font-size:11px}
+ .lw-root--camp>.lw-header>span{font-size:14px;letter-spacing:.04em}
+ .lw-root--camp>.lw-header>div{font-size:11px}
+ .lw-root--camp>.lw-header small{display:none}
+ .lw-root--camp>.lw-screen{overflow:hidden}
+ .lw-root .lw-camp{
+  display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100%;min-height:0;overflow:hidden;background-attachment:scroll;
+  padding:0 max(0px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0px,env(safe-area-inset-left));
+ }
+ .lw-root .lw-camp-banner{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px}
+ .lw-root .lw-camp-banner>small,.lw-root .lw-camp-banner>p{display:none}
+ .lw-root .lw-camp-banner h2{font-size:clamp(14px,4vw,20px);line-height:1.3;letter-spacing:.02em}
+ .lw-root .lw-camp-banner-actions{position:static;flex:none;gap:4px}
+ .lw-root .lw-camp-banner-actions>button{min-height:44px;padding:4px 7px;font-size:11px;line-height:1.2}
+ .lw-root .lw-camp .lw-tabs{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible;padding:0 6px;
+ }
+ .lw-root .lw-camp .lw-tabs button{
+  min-height:44px;padding:4px 2px;white-space:normal;overflow-wrap:anywhere;
+  font:600 clamp(10px,3.2vw,13px)/1.17 system-ui,sans-serif;
+ }
+ .lw-root .lw-camp-body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);min-height:0;padding:6px;gap:6px}
+ .lw-root .lw-camp .lw-roster{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:6px;max-height:none;overflow:visible;padding:0}
+ .lw-root .lw-camp .lw-roster label{display:block;min-width:0;grid-column:auto;margin:0;font-size:11px;line-height:1.25}
+ .lw-root .lw-camp .lw-roster-cards{display:none}
+ .lw-root .lw-camp select{min-height:44px;padding:4px 6px;font:13px/1.3 system-ui,sans-serif}
+ .lw-root .lw-camp-main{
+  min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
+  border:1px solid #c4b17a59;border-radius:6px;padding:6px;background:#0a2025d9;overflow-wrap:anywhere
+ }
+ .lw-root .lw-camp-main h3{font-size:15px;line-height:1.3;margin-bottom:6px}
+ .lw-root .lw-camp-main p{font-size:12px;line-height:1.5;margin:0 0 6px}
+ .lw-root .lw-camp-main h4{font-size:13px;margin:8px 0}
+ .lw-root .lw-camp-main button{min-height:44px;padding:4px 7px;font-size:12px;line-height:1.2}
+ .lw-root .lw-camp-main .lw-camp-intro>p{display:none} /* The same guidance remains in the persistent Help button. */
+ .lw-root .lw-camp-main .lw-squad-tabs{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 4px}
+ .lw-root .lw-camp-main .lw-squad-tabs button{flex:1 0 48px;padding:4px 2px;font-size:10px}
+ .lw-root .lw-camp-main .lw-formation-advice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:4px;margin:0 0 5px;padding:4px}
+ .lw-root .lw-camp-main .lw-formation-advice label{gap:2px;font-size:10px;line-height:1.2}
+ .lw-root .lw-camp-main .lw-formation-advice small{display:none}
+ .lw-root .lw-camp-main .lw-formation{gap:3px}
+ .lw-root .lw-camp-main .lw-formation button{display:grid;justify-items:center;align-content:center;min-height:53px;padding:2px;gap:1px}
+ .lw-root .lw-camp-main .lw-formation button small{font-size:8px;line-height:1.2}
+ .lw-root .lw-camp-main .lw-formation button b{font-size:10px;line-height:1.1}
+ .lw-root .lw-camp-main .lw-formation .lw-atlas{height:30px;animation:none}
+ .lw-root .lw-camp-main .lw-formation-work+p:empty{display:none}
+ .lw-root .lw-camp-main[data-camp-tab=tactics]{display:flex;flex-direction:column}
+ .lw-root .lw-camp-main[data-camp-tab=tactics]>*{flex-shrink:0}
+ .lw-root .lw-camp-main .lw-tactics-reference{display:block;order:1}
+ .lw-root .lw-camp-main .lw-tactics-editor{display:block}
+ .lw-root .lw-camp-main .lw-tactic-presets{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 6px}
+ .lw-root .lw-camp-main .lw-tactic-presets button{flex:1 0 54px}
+ .lw-root .lw-camp-main .lw-rules>div{gap:4px;padding:6px 0}
+ .lw-root .lw-camp-main .lw-rules label{min-width:75px;line-height:1.3;font-size:11px}
+ .lw-root .lw-camp-main .lw-rules>div>b{font-size:14px;padding:0 3px 8px}
+ .lw-root .lw-camp-main .lw-rules+button{margin:6px 4px 6px 0}
+ .lw-root .lw-camp-main .lw-support-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:5px;margin-bottom:6px}
+ .lw-root .lw-camp-main .lw-support-list>div{padding:5px 0}
+ .lw-root .lw-camp-main .lw-hero-dossier{grid-template-columns:minmax(48px,22%) minmax(0,1fr);gap:6px}
+ .lw-root .lw-camp-main .lw-hero-dossier>.lw-atlas{height:clamp(75px,22dvh,145px);animation:none}
+ .lw-root .lw-camp-main .lw-hero-dossier button{margin:2px 4px 4px 0}
+ .lw-root .lw-camp-main blockquote{padding:4px 6px;margin:4px 0;font-size:11px;line-height:1.4}
+ .lw-root .lw-camp-main details{padding:4px 0}
+ .lw-root .lw-camp-main summary{min-height:44px;align-content:center}
+}
+@media (max-height:600px) and (orientation:landscape){
+ .lw-root .lw-camp-banner h2{font-size:17px}
+ .lw-root .lw-camp-body{grid-template-columns:minmax(104px,17%) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .lw-root .lw-camp .lw-roster{grid-template-columns:minmax(0,1fr);align-content:start}
+ .lw-root .lw-camp-main[data-camp-tab=formation]>.lw-camp-intro{display:none}
+ .lw-root .lw-camp-main .lw-formation-work{display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:5px}
+ .lw-root .lw-camp-main .lw-formation-controls{display:block}
+ .lw-root .lw-camp-main .lw-formation-advice{grid-template-columns:1fr}
+ .lw-root .lw-camp-main .lw-hero-dossier{grid-template-columns:minmax(48px,15%) minmax(0,1fr)}
+ .lw-root .lw-camp-main .lw-hero-dossier>div{display:grid;grid-template-columns:1fr 1fr;gap:3px;align-items:center}
+ .lw-root .lw-camp-main .lw-hero-dossier>div>small,.lw-root .lw-camp-main .lw-hero-dossier>div>h3,.lw-root .lw-camp-main .lw-hero-dossier blockquote{grid-column:1/-1}
+}
+@media (max-height:600px) and (orientation:landscape){
+ .lw-root .lw-camp-main .lw-formation{align-self:start}
+}
