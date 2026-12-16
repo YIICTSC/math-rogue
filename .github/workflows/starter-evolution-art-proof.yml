@@ -1,0 +1,44 @@
+name: Monsters starter art proof
+on:
+  push:
+    branches: [codex/starter-evolution-art-proof]
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [type, art]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/models/gakuro-monsters
+            public/sprites/gakuro-monsters
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install -g pnpm@11.19.0 && pnpm install --frozen-lockfile
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - if: matrix.check == 'type'
+        run: pnpm run typecheck
+      - if: matrix.check == 'art'
+        run: node --test src/mini-games/gakuro-monsters/starterEvolutionArt.test.mjs
+      - if: matrix.check == 'art'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.check == 'art'
+        run: |
+          VITE_ENABLE_DEBUG_FEATURES=true VITE_WEB_PRELOAD_ENABLED=false pnpm exec vite --host 127.0.0.1 --port 4197 >/tmp/starter-art.log 2>&1 &
+          for i in $(seq 1 90); do curl --silent --fail http://127.0.0.1:4197/ >/dev/null && break; sleep 1; done
+          node scripts/test-starter-evolution-art-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.check == 'art'
+        with:
+          name: starter-evolutions-actual-runtime
+          path: tmp/starter-art/
