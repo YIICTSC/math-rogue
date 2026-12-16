@@ -1,0 +1,38 @@
+name: Audit provisional enemy voice WAVs
+on:
+  push:
+    branches: [codex/irodori-unapproved-reference-raw]
+    paths:
+      - '.github/workflows/irodori-provisional-raw-audit.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/audit-irodori-provisional-raw.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49809196808'
+          pattern: 'provisional-reference-raw-smoke-*'
+          path: ${{ runner.temp }}/raw-audit
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49815138698'
+          pattern: 'provisional-reference-raw-bulk-*'
+          path: ${{ runner.temp }}/raw-audit
+      - name: Match all WAV and reference digests and check basic waveform quality
+        run: python3 scripts/audit-irodori-provisional-raw.py "$RUNNER_TEMP/raw-audit" "$RUNNER_TEMP/provisional-integrity.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: provisional-integrity-report
+          path: ${{ runner.temp }}/provisional-integrity.json
+          retention-days: 30
