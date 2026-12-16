@@ -1,0 +1,73 @@
+name: Irodori approved-reference raw generation (staging only)
+on:
+  push:
+    branches: [codex/irodori-enemy-raw-staging-v1]
+    paths: ['.github/workflows/irodori-enemy-raw-staging.yml']
+permissions:
+  contents: read
+concurrency:
+  group: irodori-enemy-raw-staging-v1
+  cancel-in-progress: false
+env:
+  OMP_NUM_THREADS: '4'
+  MKL_NUM_THREADS: '4'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+          fetch-depth: 1
+      - name: Validate immutable plan and prepare pinned RF CPU
+        run: |
+          python3 scripts/irodori-enemy-raw-staging.py --source 1dec6adbad296c611d41075b9a07ad52bb7516b3 --plan
+          git clone --filter=blob:none https://github.com/Aratako/Irodori-TTS.git "$RUNNER_TEMP/irodori"
+          git -C "$RUNNER_TEMP/irodori" checkout --detach f01c08cd40c0afa62a862439a5de12f6dcf62054
+          python3 -m pip install --disable-pip-version-check uv
+          (cd "$RUNNER_TEMP/irodori" && uv sync --extra cpu --locked)
+      - name: Generate four unverified WAVs
+        run: |
+          "$RUNNER_TEMP/irodori/.venv/bin/python" scripts/irodori-enemy-raw-staging.py --source 1dec6adbad296c611d41075b9a07ad52bb7516b3 --smoke --out raw-stage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rf-raw-smoke-${{ github.run_id }}
+          path: raw-stage/
+          retention-days: 30
+  raw:
+    needs: smoke
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13]
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+          fetch-depth: 1
+      - name: Validate immutable plan and prepare pinned RF CPU
+        run: |
+          python3 scripts/irodori-enemy-raw-staging.py --source 1dec6adbad296c611d41075b9a07ad52bb7516b3 --plan
+          git clone --filter=blob:none https://github.com/Aratako/Irodori-TTS.git "$RUNNER_TEMP/irodori"
+          git -C "$RUNNER_TEMP/irodori" checkout --detach f01c08cd40c0afa62a862439a5de12f6dcf62054
+          python3 -m pip install --disable-pip-version-check uv
+          (cd "$RUNNER_TEMP/irodori" && uv sync --extra cpu --locked)
+      - name: Generate shard; do not run QA or modify the repository
+        run: |
+          "$RUNNER_TEMP/irodori/.venv/bin/python" scripts/irodori-enemy-raw-staging.py --source 1dec6adbad296c611d41075b9a07ad52bb7516b3 --shard ${{ matrix.shard }} --out raw-stage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rf-candidate-raw-${{ github.run_id }}-shard-${{ matrix.shard }}
+          path: raw-stage/
+          retention-days: 30
