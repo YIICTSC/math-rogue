@@ -450503,6 +450503,478 @@
       },
       "reference_sha256": "d4eeb4d51f7b12db58cfbf2d913aa5da17db22d06f5ef4faa31a24003afb5731",
       "sha256": "ca37a07419127c4d44055fd1c3e835e0727b03f43c6881c27fd949d132373509"
+    },
+    "standard-hs_03-attack-r4-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_03/attack.ogg",
+      "text": "せいっ！余白を閉じます！",
+      "speaker": "ENEMY_HS_03",
+      "gender": "male",
+      "seed": 24445237,
+      "seconds": 2.73,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は禁書管理の書記。外見は分厚い禁書、眼鏡、鍵束を腰に下げた書記。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "せいっ！余白を閉じます！",
+      "raw": {
+        "passed": false,
+        "transcript": "せいっ 余白を閉じます",
+        "reading": "せいっよはくをとじます",
+        "expected_reading": "せいっよはくをとじます",
+        "exact": true,
+        "duration": 2.73,
+        "rms": 0.09857530146837234,
+        "peak": 0.9144905805587769,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "せ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.08906952291727066
+          },
+          {
+            "text": "い",
+            "start": 0.34,
+            "end": 1.14,
+            "probability": 0.9578700065612793
+          },
+          {
+            "text": "っ",
+            "start": 1.14,
+            "end": 1.48,
+            "probability": 0.7537064552307129
+          },
+          {
+            "text": " 余",
+            "start": 1.54,
+            "end": 1.68,
+            "probability": 0.7861087024211884
+          },
+          {
+            "text": "白",
+            "start": 1.68,
+            "end": 1.88,
+            "probability": 0.9179585576057434
+          },
+          {
+            "text": "を",
+            "start": 1.88,
+            "end": 2.12,
+            "probability": 0.9934084415435791
+          },
+          {
+            "text": "閉",
+            "start": 2.12,
+            "end": 2.24,
+            "probability": 0.9717639684677124
+          },
+          {
+            "text": "じ",
+            "start": 2.24,
+            "end": 2.32,
+            "probability": 0.9997890591621399
+          },
+          {
+            "text": "ます",
+            "start": 2.32,
+            "end": 2.52,
+            "probability": 0.9896933436393738
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.372792,
+            "end": 1.426583
+          }
+        ],
+        "last_sound": 2.42,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "せいっ 余白を閉じます",
+        "reading": "せいっよはくをとじます",
+        "expected_reading": "せいっよはくをとじます",
+        "exact": true,
+        "duration": 2.73,
+        "rms": 0.08520200103521347,
+        "peak": 0.8087467551231384,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "せ",
+            "start": 0.0,
+            "end": 0.34,
+            "probability": 0.08852479606866837
+          },
+          {
+            "text": "い",
+            "start": 0.34,
+            "end": 1.16,
+            "probability": 0.9668229222297668
+          },
+          {
+            "text": "っ",
+            "start": 1.16,
+            "end": 1.48,
+            "probability": 0.7807605266571045
+          },
+          {
+            "text": " 余",
+            "start": 1.54,
+            "end": 1.68,
+            "probability": 0.8340614438056946
+          },
+          {
+            "text": "白",
+            "start": 1.68,
+            "end": 1.88,
+            "probability": 0.9240407347679138
+          },
+          {
+            "text": "を",
+            "start": 1.88,
+            "end": 2.12,
+            "probability": 0.9921841025352478
+          },
+          {
+            "text": "閉",
+            "start": 2.12,
+            "end": 2.24,
+            "probability": 0.9710600972175598
+          },
+          {
+            "text": "じ",
+            "start": 2.24,
+            "end": 2.32,
+            "probability": 0.9997439980506897
+          },
+          {
+            "text": "ます",
+            "start": 2.32,
+            "end": 2.52,
+            "probability": 0.9920799136161804
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.372521,
+            "end": 1.436396
+          }
+        ],
+        "last_sound": 2.4,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "1b64569545be853eccc9f6bd5f7af83310fe9db4c44757da193aa3b500ae9e6c",
+      "sha256": "b522628e844689b8ac3558b6cceb471175f45f54b425167fcdc7f49bf7e02726"
+    },
+    "standard-hs_11-attack-r4-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_11/attack.ogg",
+      "text": "そこっ！異議を払う！",
+      "speaker": "ENEMY_HS_11",
+      "gender": "female",
+      "seed": 143510636,
+      "seconds": 2.4,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は紫扇の評議員。外見は紫の扇、上品な制服、評議札を操る役員。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "そこっ！異議を払う！",
+      "raw": {
+        "passed": false,
+        "transcript": "そこ、意義を払う!",
+        "reading": "そこいぎをはらう",
+        "expected_reading": "そこっいぎをはらう",
+        "exact": false,
+        "duration": 2.4,
+        "rms": 0.1308766007423401,
+        "peak": 0.8228341341018677,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.8260459303855896
+          },
+          {
+            "text": "こ、",
+            "start": 0.5,
+            "end": 1.02,
+            "probability": 0.9975480437278748
+          },
+          {
+            "text": "意",
+            "start": 1.2,
+            "end": 1.26,
+            "probability": 0.6252495646476746
+          },
+          {
+            "text": "義",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.9713611602783203
+          },
+          {
+            "text": "を",
+            "start": 1.42,
+            "end": 1.62,
+            "probability": 0.9967139959335327
+          },
+          {
+            "text": "払",
+            "start": 1.62,
+            "end": 1.88,
+            "probability": 0.9760594367980957
+          },
+          {
+            "text": "う!",
+            "start": 1.88,
+            "end": 2.08,
+            "probability": 0.9951601624488831
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.96,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "そこ、意義を払う!",
+        "reading": "そこいぎをはらう",
+        "expected_reading": "そこっいぎをはらう",
+        "exact": false,
+        "duration": 2.4,
+        "rms": 0.10153146088123322,
+        "peak": 0.6305428743362427,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "そ",
+            "start": 0.0,
+            "end": 0.5,
+            "probability": 0.81968754529953
+          },
+          {
+            "text": "こ、",
+            "start": 0.5,
+            "end": 1.02,
+            "probability": 0.9980959296226501
+          },
+          {
+            "text": "意",
+            "start": 1.2,
+            "end": 1.26,
+            "probability": 0.5401022434234619
+          },
+          {
+            "text": "義",
+            "start": 1.26,
+            "end": 1.42,
+            "probability": 0.9747008681297302
+          },
+          {
+            "text": "を",
+            "start": 1.42,
+            "end": 1.64,
+            "probability": 0.9967964291572571
+          },
+          {
+            "text": "払",
+            "start": 1.64,
+            "end": 1.88,
+            "probability": 0.9778817892074585
+          },
+          {
+            "text": "う!",
+            "start": 1.88,
+            "end": 2.1,
+            "probability": 0.9946633577346802
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.96,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "e3787b264cb27cdd4bdaa65f7d10a9f18e662c792b9979c476310111b7c7cff4",
+      "sha256": "e1606a6b27821be572f632d9ce4040a6a1f37f5f6f4d08ff64c1ac6bb5e85df3"
+    },
+    "standard-hs_27-attack-r4-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_27/attack.ogg",
+      "text": "えいっ！消毒、痛いよ！",
+      "speaker": "ENEMY_HS_27",
+      "gender": "male",
+      "seed": 625749779,
+      "seconds": 2.4,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は保健委員の執行者。外見は救急箱、白い腕章、注射器型のペンを持つ執行者。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "えいっ！消毒、痛いよ！",
+      "raw": {
+        "passed": false,
+        "transcript": "消毒痛いよ",
+        "reading": "しょうどくいたいよ",
+        "expected_reading": "えいっしょうどくいたいよ",
+        "exact": false,
+        "duration": 2.4,
+        "rms": 0.12584032118320465,
+        "peak": 0.6760293245315552,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "消",
+            "start": 0.0,
+            "end": 1.1,
+            "probability": 0.48880040645599365
+          },
+          {
+            "text": "毒",
+            "start": 1.1,
+            "end": 1.64,
+            "probability": 0.9981294274330139
+          },
+          {
+            "text": "痛",
+            "start": 1.64,
+            "end": 2.16,
+            "probability": 0.14643914997577667
+          },
+          {
+            "text": "い",
+            "start": 2.16,
+            "end": 2.34,
+            "probability": 0.9803451895713806
+          },
+          {
+            "text": "よ",
+            "start": 2.34,
+            "end": 2.38,
+            "probability": 0.9752242565155029
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.4,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "消毒",
+        "reading": "しょうどく",
+        "expected_reading": "えいっしょうどくいたいよ",
+        "exact": false,
+        "duration": 2.4,
+        "rms": 0.10635042190551758,
+        "peak": 0.5900945067405701,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "消",
+            "start": 0.0,
+            "end": 1.14,
+            "probability": 0.4360637366771698
+          },
+          {
+            "text": "毒",
+            "start": 1.14,
+            "end": 1.66,
+            "probability": 0.9978812336921692
+          }
+        ],
+        "gaps": [],
+        "last_sound": 2.4,
+        "tail_after_asr": 0.74
+      },
+      "reference_sha256": "bc8a19be25f8e9c52cfae20f98ac9a0367bf45370fd2aacc60e0ee1cf4f38d6b",
+      "sha256": "937b1145764603a6e9c64310390666a633b2991c368b3975676fc8283fd82170"
+    },
+    "standard-mg_21-spawn-r4-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_21/spawn.ogg",
+      "text": "星冠、戴冠。",
+      "speaker": "ENEMY_MG_21",
+      "gender": "female",
+      "seed": 299525889,
+      "seconds": 1.92,
+      "caption": "成熟した女性の女王。神秘的な中低音、冷静な威圧。登場の一言。キャラクターの自信と余裕。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "星冠、戴冠。",
+      "raw": {
+        "passed": false,
+        "transcript": "聖館大館",
+        "reading": "ひじりかんおおだて",
+        "expected_reading": "ほしかんたいかん",
+        "exact": false,
+        "duration": 1.92,
+        "rms": 0.14649635553359985,
+        "peak": 0.9984441995620728,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "聖",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.5347069390118122
+          },
+          {
+            "text": "館",
+            "start": 0.6,
+            "end": 1.02,
+            "probability": 0.6006906181573868
+          },
+          {
+            "text": "大",
+            "start": 1.02,
+            "end": 1.4,
+            "probability": 0.5183884501457214
+          },
+          {
+            "text": "館",
+            "start": 1.4,
+            "end": 1.64,
+            "probability": 0.9231381714344025
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.92,
+        "tail_after_asr": 0.28
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "静観大観",
+        "reading": "せいかんたいかん",
+        "expected_reading": "ほしかんたいかん",
+        "exact": false,
+        "duration": 1.92,
+        "rms": 0.12124358117580414,
+        "peak": 0.8207700252532959,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "静",
+            "start": 0.0,
+            "end": 0.6,
+            "probability": 0.5483006723225117
+          },
+          {
+            "text": "観",
+            "start": 0.6,
+            "end": 1.02,
+            "probability": 0.8254747986793518
+          },
+          {
+            "text": "大",
+            "start": 1.02,
+            "end": 1.4,
+            "probability": 0.17419256269931793
+          },
+          {
+            "text": "観",
+            "start": 1.4,
+            "end": 1.72,
+            "probability": 0.9292030930519104
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.92,
+        "tail_after_asr": 0.19999999999999996
+      },
+      "reference_sha256": "20f940e1704e06bf17c6bcb3abfbfb5010f1be1d03810a8c30d190c37a473f1f",
+      "sha256": "ae045f373d61ef91afec78133c60d8a981c30c016d4d97bd9488d56acbb700da"
     }
   },
   "remaining": 320
