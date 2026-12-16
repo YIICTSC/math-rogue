@@ -41,8 +41,11 @@ def main():
             rid=e['id']
             assert rid in approved and rid not in exclusion and rid not in picked,rid
             kind=selection.get('selection_type','validated_defect')
-            assert kind in {'validated_defect','consensus_diagnostic'},rid
-            if kind=='consensus_diagnostic':
+            assert kind in {'validated_defect','consensus_diagnostic','controlled_duration_only'},rid
+            if kind=='controlled_duration_only':
+                assert 105<=reround<=106 and len(selection['targets'])==3 and e.get('classification')=='tail_activity_diagnostic' and e.get('source_text')==approved[rid]['text'] and 'reading_variant' not in e,rid
+                assert type(e.get('factor')) is float and e['factor'] in (.9,.82),rid
+            elif kind=='consensus_diagnostic':
                 assert e.get('classification')=='multi_asr_disagreement_diagnostic' and e.get('source_text')==approved[rid]['text'],rid
                 assert e.get('reading_variant') is None or re.fullmatch(r'[ぁ-ゖァ-ヺー、。！？]+',e['reading_variant']),rid
             else:
@@ -103,12 +106,21 @@ def main():
             count=len(rf.normalized(spoken))+sum('\u4e00'<=c<='\u9fff' for c in spoken)
             seconds=round(max(1.25,min(8.5,(0.55+0.14*count)*1.15)),2)
             budget=picked.get(rid,{}).get('seconds_override')
+            experiment=bool(selection and selection.get('selection_type')=='controlled_duration_only')
+            baseline_seconds=seconds
+            if experiment:
+                e=picked[rid]
+                assert rnd in (105,106) and e['prev_round']==101 and seconds==e['baseline_seconds'] and spoken==e['baseline_spoken'],rid
+                s=rf.seed(f'{rid}-r101-0')
+                assert s==e['baseline_seed'] and expected==e['baseline_reference_sha256'],rid
+                seconds=round(seconds*e['factor'],2)
             if budget is not None: seconds=float(budget)
             gender='男性' if row['gender']=='male' else '女性'
             cap=rf.SPECIAL.get(speaker) or f'{gender}の架空のアニメRPGキャラクター。役柄は{row["role"]}。外見は{row["appearance"]}。役柄に合う年齢感と声の高さ、明瞭な日本語。'
             cap+=rf.DIRECTION[row['action']]+'台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。'+rf.DELIVERY_CUES.get(rid,'')
             if budget is not None:
                 cap+='文中で長く止めず、一息で流れよく、語尾までしっかり言い切る。'
+            if experiment: assert cap==picked[rid]['baseline_caption'],rid
             result=runtime.synthesize(SamplingRequest(text=spoken,caption=cap,no_ref=False,ref_wav=str(refwav),
                      seconds=seconds,num_steps=40,cfg_scale_text=3.0,cfg_scale_caption=3.0,cfg_scale_speaker=5.0,
                      cfg_guidance_mode='independent',seed=s,trim_tail=True,context_kv_cache=True),log_fn=None)
@@ -116,7 +128,7 @@ def main():
             with wave.open(str(wav),'rb') as w: duration=round(1000*w.getnframes()/w.getframerate())
             entry={'id':rid,'path':row['path'],'speaker':speaker,'text':row['text'],'spoken_text':spoken,'caption':cap,
                    'expected_reading':picked.get(rid,{}).get('reading_variant') or rf.QA_ONLY_READINGS.get(rid,rf.READING_OVERRIDES.get(rid,row['text'])),
-                   'seconds':seconds,'max_seconds':seconds+.35,'seed':s,'round':rnd,'attempt_key':key,'file':wav.name,
+                   'seconds':seconds,'max_seconds':(baseline_seconds if experiment else seconds)+.35,'seed':s,'round':rnd,'attempt_key':key,'file':wav.name,
                    'reference_sha256':expected,'raw_sha256':rf.sha(wav),'raw_bytes':wav.stat().st_size,'duration_ms':duration,
                    'reference_status':'approved','verdict':'pending'}
             if selection: entry['rerender_of']=picked[rid]
