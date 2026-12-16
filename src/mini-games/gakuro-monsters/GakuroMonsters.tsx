@@ -49,6 +49,7 @@ import {fieldObservationHint,storyGuidance} from './storyGuidance'
 import {LabIntroduction} from './LabIntroduction'
 import LostLights,{GroveOpening,GroveResult} from './LostLights'
 import {RivalBook,RivalIntro,RivalResult,rivalComment,battleRivalName} from './Rivals'
+import {useRecentMiniGameGameplay} from '../../components/recentMiniGameLaunch'
 import EchoTrail,{EchoNote} from './EchoTrail'
 import {DayPlan,DielVisit,DielEntry,skyText} from './Diel'
 import FieldNet from './FieldNet'
@@ -116,6 +117,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  const [initial]=useState(loaded)
  const [save,setSave]=useState<Save|null>(initial.s),current=useRef(save)
  const [page,to]=useState<Page>('title'),[selected,select]=useState<Id>('ember')
+ useRecentMiniGameGameplay(page==='field'||page==='battle')
  const [chalkFrom,returnTo]=useState<'partner'|'classroom'>('classroom')
  const [filters,changeFilters]=useState(initialReserve)
  const restoreMember=useRef<number|null>(null)
