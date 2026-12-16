@@ -1,0 +1,39 @@
+name: Island nearby door browser proof
+on:
+  push:
+    branches: [codex/island-nearby-door-proof]
+permissions:
+  contents: read
+jobs:
+  door-entry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-gakuro-island-doorway.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: QA_OUTPUT="$RUNNER_TEMP/door-proof" node scripts/test-gakuro-island-doorway-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: island-door-entry-proof
+          path: ${{ runner.temp }}/door-proof/*.png
+          if-no-files-found: ignore
