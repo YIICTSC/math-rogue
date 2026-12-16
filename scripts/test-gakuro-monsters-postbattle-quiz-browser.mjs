@@ -10,7 +10,7 @@ const out=process.env.QA_OUTPUT||'tmp/monsters-postbattle-quiz'
 await mkdir(out,{recursive:true})
 const browser=await chromium.launch({args:['--disable-dev-shm-usage','--disable-webgl']})
 try{
- for(const kind of ['perfect','wrong','skip','reload']){
+ for(const kind of ['perfect','wrong','reload']){
   const phone=kind==='perfect', viewport=phone?{width:390,height:844}:{width:1280,height:800}
   const context=await browser.newContext({viewport,hasTouch:phone,isMobile:phone,locale:'ja-JP',serviceWorkers:'block'})
   const page=await context.newPage(),errors=[]
@@ -62,6 +62,8 @@ try{
    else await act(b('ターン終了'))
   }
   const quiz=screen('quiz');await quiz.waitFor()
+  assert.equal(await quiz.locator('[data-gm-post-battle-quiz] > header').count(),0,'no extra banner above the questions')
+  assert.equal(await quiz.getByRole('button',{name:/スキップ|Skip to results/}).count(),0,'no in-quiz skip button')
   const settled=await save(),earned=settled.roster[0].xp-original.roster[0].xp
   assert.equal(earned,10)
   if(kind==='perfect'||kind==='wrong'){
@@ -79,12 +81,6 @@ try{
     const choose=kind==='wrong'&&i===0?options.filter({hasNotText:new RegExp('^'+target+'$')}).first():b(target,quiz)
     await act(choose)
    }
-  }else if(kind==='skip'){
-   await quiz.locator('.basic-challenge-question h3').waitFor()
-   const board=quiz.locator('[data-gamepad-initial-scope^="unit-board-"]')
-   await board.waitFor({state:'visible',timeout:1200}).catch(()=>{})
-   if(await board.isVisible())await act(board.locator('[data-gamepad-zone=unit-board-return]'))
-   await act(b('スキップして結果へ',quiz))
   }else{
    await launch();await act(b('つづきから'));await screen('field').waitFor()
    assert.deepEqual(await save(),settled,'reload preserves the saved base reward, not a second settlement')
