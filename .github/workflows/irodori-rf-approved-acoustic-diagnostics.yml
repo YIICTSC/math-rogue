@@ -29,7 +29,7 @@ jobs:
           s=json.load(open(sys.argv[1]))
           d=json.load(open('/tmp/rf-acoustic-report.json'))
           by={row["id"]:row for row in s["candidates"].values()}
-          candidates=[]
+          candidates=[]; nearest=[]
           for x in d["flagged"]:
             for g in x["reasons"].get("same_internal_pause_075s_or_more",[]):
               raw=by[x["id"]]["raw"]
@@ -37,6 +37,7 @@ jobs:
               h=[w for w in words if w["end"]<=g["raw"]["start"]+.15]
               t=[w for w in words if w["start"]>=g["raw"]["end"]-.15]
               if not h or not t:continue
+              nearest.append({**{k:x[k] for k in ('id','line','raw_sha256')},'gap':g['raw'],'shared_seconds':g['shared_seconds'],'before':h[-1]['text'],'after':t[0]['text'],'transcript':raw['transcript']})
               left=''.join(w["text"] for w in h)
               right=''.join(w["text"] for w in t)
               # Prefer matched word boundaries demonstrably inside a clause.
@@ -51,6 +52,7 @@ jobs:
                 else:offset+=len(strip(ch))
               if punctuated:continue
               candidates.append({**{k:x[k] for k in ("id","line","raw_sha256","encoded_sha256")},"gap":g["raw"],"shared_seconds":g["shared_seconds"],"left":left,"right":right})
+          print("APPROVED_ACOUSTIC_EVIDENCE",json.dumps(sorted(nearest,key=lambda x:-x["shared_seconds"])[:24],ensure_ascii=False))
           print("INSIDE_CLAUSE",json.dumps(sorted(candidates,key=lambda x:-x["shared_seconds"])[:7],ensure_ascii=False))
           PY
           sha256sum /tmp/rf-acoustic-report.json
