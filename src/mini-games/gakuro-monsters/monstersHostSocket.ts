@@ -4,6 +4,7 @@ import {applyMove,createMatch,normalizeTeam,viewMatch,type Seat,type TeamMember,
 const prefix='gakuro-monsters-v1-'
 const maxPacket=32768
 const lobbyMs=8*60_000,turnMs=120_000,finishedMs=90_000
+const pulseMs=4_000,linkLostMs=16_000
 type LevelRule='trained'|'equalized'
 type Member={team:TeamMember[];ready:boolean}
 type Packet=Record<string,unknown>
@@ -33,11 +34,16 @@ export class MonstersHostSocket{
  private admitted=false
  private expiry?:number
  private helloExpiry?:number
+ private heartbeat?:number
+ private lastHeard=0
+ private pendingPing:number|undefined
  private match?:OnlineBattle
  private levelRule:LevelRule='trained'
  constructor(private readonly host:boolean,private readonly code:string){
+  window.addEventListener('pagehide',this.pageHide)
   queueMicrotask(()=>this.openPeer())
  }
+ private readonly pageHide=()=>this.close()
  private openPeer(){
   if(this.readyState!==0)return
   try{
@@ -63,18 +69,32 @@ export class MonstersHostSocket{
   this.channel=c;this.admitted=false
   if(this.host)this.helloExpiry=window.setTimeout(()=>this.dropGuest(c),20_000)
   let budget=18,sample=performance.now(),violations=0
-  c.on('open',()=>{if(this.channel===c&&!this.host&&this.readyState===0)this.opened()})
+  c.on('open',()=>{
+   if(this.channel!==c||this.readyState===3)return
+   this.lastHeard=performance.now()
+   this.heartbeat=window.setInterval(()=>{
+    if(this.channel!==c)return
+    if(performance.now()-this.lastHeard>linkLostMs){this.host?this.dropGuest(c):this.drop(false);return}
+    const nonce=crypto.getRandomValues(new Uint32Array(1))[0]
+    this.pendingPing=nonce;this.forward({type:'ping',nonce})
+   },pulseMs)
+   if(!this.host&&this.readyState===0)this.opened()
+  })
   c.on('data',raw=>{
    if(this.channel!==c||this.readyState!==1)return
-   if(!this.host){
-    const message=decode(raw);if(message)this.emit(message)
+   const message=decode(raw,this.host?2048:maxPacket)
+   if(!message){if(this.host&&++violations>=5)this.dropGuest(c);return}
+   const now=performance.now();budget=Math.min(18,budget+(now-sample)*.009);sample=now
+   if(budget<1){if(++violations>=5&&this.host)this.dropGuest(c);return}
+   budget--
+   if(message.type==='ping'||message.type==='pong'){
+    const nonce=message.nonce
+    if(Object.keys(message).length!==2||typeof nonce!=='number'||!Number.isInteger(nonce)||nonce<0||nonce>0xffffffff)return
+    if(message.type==='ping')this.forward({type:'pong',nonce})
+    else if(nonce===this.pendingPing){this.pendingPing=undefined;this.lastHeard=now}
     return
    }
-   const now=performance.now();budget=Math.min(18,budget+(now-sample)*.009);sample=now
-   if(budget<1){if(++violations>=5)this.dropGuest(c);return}
-   budget--
-   const message=decode(raw,2048)
-   if(!message){if(++violations>=5)this.dropGuest(c);return}
+   if(!this.host){this.emit(message);return}
    this.receive(1,message)
   })
   const lost=()=>{if(this.channel===c)this.host?this.dropGuest(c):this.drop(false)}
@@ -153,7 +173,7 @@ export class MonstersHostSocket{
  }
  private dropGuest(c:DataConnection){
   if(c!==this.channel)return
-  this.channel=undefined;this.admitted=false;window.clearTimeout(this.helloExpiry)
+  this.channel=undefined;this.admitted=false;this.pendingPing=undefined;window.clearTimeout(this.helloExpiry);window.clearInterval(this.heartbeat)
   const hadGuest=!!this.members[1];this.members[1]=null;c.close()
   if(this.readyState!==1||!hadGuest)return
   if(this.match){
@@ -169,8 +189,9 @@ export class MonstersHostSocket{
  private drop(error:boolean){
   if(this.readyState===3)return
   const c=this.channel,peer=this.peer
-  this.channel=undefined;this.peer=undefined;this.readyState=3
-  window.clearTimeout(this.expiry);window.clearTimeout(this.helloExpiry)
+  this.channel=undefined;this.peer=undefined;this.pendingPing=undefined;this.readyState=3
+  window.clearTimeout(this.expiry);window.clearTimeout(this.helloExpiry);window.clearInterval(this.heartbeat)
+  window.removeEventListener('pagehide',this.pageHide)
   c?.close();peer?.destroy()
   if(error)this.onerror?.(new Event('error'))
   this.onclose?.(new Event('close'))
