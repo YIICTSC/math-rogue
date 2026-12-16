@@ -164,7 +164,10 @@ async function visit(width,height,requestDebug,lite=false) {
     await btn('仲間を見る').waitFor();await page.waitForTimeout(400);await snap('net-caught');
     assert.equal((await record()).coins,netStart.coins+10);
     await click(btn('仲間を見る'));
-  }else if(touch) await click(btn('捕獲網')); else await page.keyboard.press('Space');
+  }else if(touch){
+    await click(btn('観察'));await next('observe');
+    await click(btn(/^捕獲網/));
+  }else await page.keyboard.press('Space');
   await next('result');
   await snap('caught');
   const caught=await record();

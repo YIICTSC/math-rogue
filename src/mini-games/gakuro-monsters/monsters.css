@@ -1007,7 +1007,7 @@
 }
 .gm-battle[data-seamless-battle] .gm-status{align-self:center;background:#103b35f0;border-radius:12px;padding:3px 8px}
 .gm-game[data-gakuro-monsters=result]:has([data-scene-battle])>.gm-page{
- justify-content:flex-end;text-shadow:0 1px 3px #092d28,0 0 4px #092d28
+ justify-content:safe flex-end;text-shadow:0 1px 3px #092d28,0 0 4px #092d28
 }
 @media(max-height:390px) and (orientation:landscape){
  .gm-game[data-gakuro-monsters=battle] .gm-battle[data-seamless-battle] .gm-view{flex-basis:54px;min-height:54px}
@@ -1248,3 +1248,28 @@
 .gm-game .gm-post-battle-questions{height:100%;min-height:0;overflow:auto}
 .gm-game .gm-post-battle-questions .main-challenge-screen{overflow-y:auto;justify-content:safe center}
 .gm-game .gm-battle-xp{position:relative;margin:0;padding:.44rem .85rem;color:#fef3c7;background:#164e46;border-bottom:1px solid #529788;font-weight:700;z-index:3}
+
+/* The XP strip must consume space from the result viewport, not push a 100%-tall
+   panel past it. Keep any longer results scrollable, with the field as backdrop. */
+.gm-game[data-gakuro-monsters=result]{
+ display:flex;flex-direction:column;overflow:hidden
+}
+.gm-game[data-gakuro-monsters=result]>.gm-battle-xp,
+.gm-game[data-gakuro-monsters=result]>.gm-error{flex:none}
+.gm-game[data-gakuro-monsters=result]>.gm-page{
+ flex:1 1 0%;min-height:0;margin:0 auto;overflow:auto;position:relative;
+ justify-content:safe center;scroll-padding-block:8px;
+ padding-block:clamp(8px,2dvh,20px)
+}
+.gm-game[data-gakuro-monsters=result]>.gm-page>*{flex-shrink:0}
+.gm-game[data-gakuro-monsters=result]>.gm-page>.gm-actions:last-child{
+ position:sticky;bottom:-1px;z-index:2;padding:4px 6px 7px;min-width:0;
+ background:#113b39f5;border-radius:14px;
+}
+.gm-game[data-gakuro-monsters=result]>.gm-page>.gm-actions:last-child button{
+ flex:1 1 auto;min-width:0;overflow-wrap:anywhere
+}
+@media(max-height:430px){
+ .gm-game[data-gakuro-monsters=result]>.gm-page{gap:6px}
+ .gm-game[data-gakuro-monsters=result]>.gm-page>.gm-view{height:clamp(38px,25dvh,108px)}
+}

@@ -40,6 +40,7 @@ import Shore,{ShoreResult} from './Shore'
 import Sanctuary,{markings} from './Sanctuary'
 import MiniGameProblemChallenge from '../../components/MiniGameProblemChallenge'
 import {battleExperience,addBattleQuizBonus,type EarnedExperience} from './postBattleQuiz'
+import {fieldMoveSeconds} from './fieldBattleEffects'
 import {captureReceipt,useMonstersAudio} from './monstersAudio'
 import {monsterStrike,useMonstersCreatureAudio} from './monstersCreatureAudio'
 import {fieldObservationHint,storyGuidance} from './storyGuidance'
@@ -115,13 +116,13 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  const fieldOrigin=useRef<{id:bio.Wild;site:number}|null>(null)
  const [foundSites,setFoundSites]=useState<Partial<Record<bio.Wild,string>>>({})
  const [fieldClock,tickFieldClock]=useState(0)
- const switchInputUntil=useRef(0)
+ const switchInputUntil=useRef(0),resultBeat=useRef<number|undefined>(undefined)
  const [battle,storeBattle]=useState<Battle|null>(null),battleNow=useRef<Battle|null>(null)
  const setBattle=(b:Battle)=>{battleNow.current=b;storeBattle(b)}
  const [quiz,setQuiz]=useState<PendingQuiz|null>(null),pendingQuiz=useRef<PendingQuiz|null>(null),quizOffset=useRef(0)
  const [quizSummary,setQuizSummary]=useState<QuizSummary|null>(null),[quizSaveFailed,setQuizSaveFailed]=useState(false)
  const study=page==='quiz'
- React.useEffect(()=>()=>{pendingQuiz.current=null},[])
+ React.useEffect(()=>()=>{pendingQuiz.current=null;window.clearTimeout(resultBeat.current)},[])
  // A rendering preference for this visit, not a second game or a saved map.
  const [natureView,showForest]=useState(false)
  const [low,setLow]=useState(options)
@@ -189,7 +190,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   }else persist(fresh)
   changeFilters(initialReserve);restoreMember.current=null
   field(t('最初の調査だよ。痕跡に近づいて、イトマユを見つけよう。','Your first survey: approach the trail and look for Silk.'))}
- function finish(b:Battle,aimed=false){
+ function finish(b:Battle,aimed=false,showFinalMove=false){
   const live=current.current!,copy=structuredClone(live)
   bio.settle(copy,b)
   if(aimed&&copy.roster.length!==live.roster.length+1)return false
@@ -208,8 +209,13 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
    const pending={earned,offset:quizOffset.current,saved:copy}
    quizOffset.current+=3
    pendingQuiz.current=pending;setQuiz(pending);setQuizSaveFailed(false)
-   if(!aimed)to('quiz')
-  }else if(!aimed)to('result')
+  }
+  if(!aimed){
+   const nextPage=earned.length?'quiz':'result'
+   // Commit the outcome immediately, but keep the field visible for the final impact.
+   if(showFinalMove)resultBeat.current=window.setTimeout(()=>to(nextPage),fieldMoveSeconds*1000)
+   else to(nextPage)
+  }
   return true
  }
  function finishQuiz(expected:PendingQuiz,correct:number){
@@ -324,10 +330,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   error(t('観察メモを保存できません。空き容量を確認してください。','Unable to save the observation. Check available storage.'))
   return false
  }
- function visit(k:Place|undefined,net:boolean,observe=false){
+ function visit(k:Place|undefined,net:boolean,observe=false,battleOnly=false){
   const s=current.current!
   if(s.forestArea||s.volcanoArea)return
-  if(!k){say(net?t('生き物のそばで網を振ろう。','Approach a creature first.'):t('地図の目印をタップして近づこう。','Tap a landmark to walk there.'));return}
+  if(!k){say(battleOnly?t('バトルできる生き物の近くに行こう。','Move closer to a creature to battle.'):net?t('生き物のそばで網を振ろう。','Approach a creature first.'):t('地図の目印をタップして近づこう。','Tap a landmark to walk there.'));return}
   if(bio.dielTarget(k)){
    if(!net&&bio.nearVisitor(s,k)){update(d=>bio.record(d,k));creatureAudio.cry(k);to('watchlife')}
    return
@@ -594,7 +600,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('フィールドを平面表示','Show 2D field'):t('フィールドを立体表示','Show 3D field')} title={t('フィールドの表示を切り替える（V）','Change field view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
  <button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
  </>}
- <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial}:undefined} s={s} storyTarget={s.forestArea||s.volcanoArea?undefined:storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} followRoute={followRoute} followRidge={followRidge} inspectRidge={inspectRidge} followCrater={followCrater} inspectCrater={inspectCrater} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
+ <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial,move:page==='battle'?battle.fieldMove:undefined}:undefined} s={s} storyTarget={s.forestArea||s.volcanoArea?undefined:storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} followRoute={followRoute} followRidge={followRidge} inspectRidge={inspectRidge} followCrater={followCrater} inspectCrater={inspectCrater} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  {!seamless&&<div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
    skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
    bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+(immersiveField?s.region==='water'?t('川は橋で渡る · ドラッグで見回す','Use bridges to cross · Drag to look'):t('地面をタップで移動 · ドラッグで見回す','Tap ground to walk · Drag to look'):t('目印をタップで移動','Tap to walk')))}</div>}</div>
@@ -616,7 +622,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  {allow3d&&<p>{t('校庭・森・水鏡・岩峰・雷明・紅蓮・白銀・星詠み・竜星では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','At Wakaba, the forest, Mikagami, Iwamine, Raimei, Guren, Shirogane, Hoshiyomi and Ryusei use V or the 3D / 2D button to switch views.')}</p>}
  {forest&&<p>{s.observed.includes('glint')?'✓':'○'} {bio.name('glint')} · {s.observed.includes('spore')?'✓':'○'} {bio.name('spore')}</p>}
  {!forest&&!water&&!mine&&!city&&!volcano&&!snow&&!stars&&!dragon&&<p>{s.dew?'✓':'○'} {t('露糸網','Dew net')} · {s.wins.includes('captain')?'✓':'○'} {t('若葉の研究認定証','Wakaba certificate')}</p>}
- <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('フィールドでは目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査・対戦、F で観察、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','In the field, tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect or battle. F: observe. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)
+ <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('フィールドでは目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査・対戦、F で観察、B でバトル、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','In the field, tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect or battle. F: observe. B: battle. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)
  if(page==='journal'||page==='lab'){
  const lab=page==='lab',firstTrip=bio.forestOpen(s),wider=bio.waterOpen(s)
  const localReports=!!(s.redPen||s.lab||s.yard||s.cellar||s.classroom||s.machine||s.rivals||s.incident)
@@ -808,7 +814,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   if(battleNow.current!==b||b.outcome||performance.now()<switchInputUntil.current)return
   const next=structuredClone(b),copy=structuredClone(current.current!)
   fn(copy,next)
-  if(next.outcome)finish(next)
+  if(next.outcome)finish(next,false,seamless&&!!next.fieldMove&&next.serial!==b.serial)
   else {if(copy.potions!==current.current!.potions)persist(copy);setBattle(next)}
  }
  const intent=bio.intent(b),forecast=bio.enemyPreview(s,b)
@@ -823,7 +829,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   b.school?{id:b.school,label:places[b.school][english?3:2]}:undefined
  const cue=forecast.cancelled?t('行動前に決着','Status KO'):forecast.attack?t('予告 HP−','Hit −')+forecast.loss:t('予告 · 補助','Support')
  const health=(id:Id,u:typeof a)=><div className="gm-unit"><strong>{bio.name(id)}</strong> {u.hp}/{u.max} <small>◆{u.guard} {(id==='oak'||id==='rootlet'||id==='reedveil')&&t('種','Seed')+u.seeds+'/3'} ☠{u.venom} ↓{u.weak}{u.counter>0&&' ↩'+u.counter}{u.charge>0&&' ϟ'+u.charge+'/3'}{u.burn>0&&' 🔥'+u.burn}{u.freeze>0&&(u===a?' ❄+1':' ❄−3')}{u.summon>0&&' ✦+5'}{u.mirage>0&&' ◇6'}{id==='wyrm'&&!u.spent&&(' ✦'+u.mana+'/2')}</small><progress max={u.max} value={u.hp}/></div>
- return frame(<div className="gm-battle" data-seamless-battle={seamless||undefined}><div className="gm-strip">{health(active.id,a)}{health(b.id,b.foe)}<Affinities t={t} attacker={active.id} defender={b.id}/></div>
+ return frame(<div className="gm-battle" data-seamless-battle={seamless||undefined} data-gm-finishing={b.outcome||undefined} inert={!!b.outcome}><div className="gm-strip">{health(active.id,a)}{health(b.id,b.foe)}<Affinities t={t} attacker={active.id} defender={b.id}/></div>
  <div className="gm-view">{!seamless&&<Stage english={english} monsterId={b.id} name={bio.name(b.id)} allyVariant={active.variant} allyId={active.id} allyName={bio.name(active.id)} opponentWatch={opponentWatch} mode="battle" cellar={b.cellar} coast={!!b.shore} grove={!!b.trial} classroom={!!b.lesson} tower={b.tower?.floor} tournament={!!b.cup} intentLabel={b.cellar||b.cup||b.tower?cue:undefined} awakened={b.foe.awake} allyAwakened={a.awake} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} cardName={b.cardName} cardEffect={b.cardEffect} actualDeltas={b.actualDeltas} action={b.action} actionKey={b.serial} lowPower={low}/>}
  {b.trial&&<GroveOpening t={t}/>}
  {b.rival&&<RivalIntro b={b} t={t}/>}

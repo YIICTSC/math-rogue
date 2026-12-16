@@ -99,7 +99,9 @@ export const life=(p:Friend)=>species[p.id][5]+2*(level(p)-1)+(p.nature===2?3:0)
 export const nature=['勇敢','慎重','元気']
 export const canEvolve=(p:Friend)=>!!nextForm(p.id)&&level(p)>=3&&p.bond>=2
 
-type Effect='burst'|'heal'|'absorb'|'guard'|'normal'
+import type {FieldMoveCue} from './fieldBattleEffects'
+
+type Effect=FieldMoveCue['kind']
 export type Move={glide?:'grip'|'reach'|'both';packed?:0|1;sense?:'both'|'one';pulse?:boolean;spendGuard?:number;seedHeal?:number;seedWeak?:boolean;quake?:boolean;seed?:number;sprout?:number;shelter?:number;mana?:number;element?:Element;breath?:boolean;summon?:boolean;mirage?:boolean;freeze?:boolean;burn?:number;recoil?:number;charge?:number;discharge?:boolean;generate?:boolean;chain?:boolean;cleanse?:boolean;counter?:number;flash?:boolean;absorb?:boolean}&Pick<Card,'name'|'cost'|'damage'|'block'|'draw'|'poison'|'weak'|'heal'|'damageBasedOnBlock'|'damagePerCardPlayed'|'damagePerAttackPlayed'|'exhaust'|'description'|'type'>
 function move(name:string,cost:number,damage:number,block=0,extra:Partial<Move>={},description=''):Move{
  return {name,cost,damage,block,type:damage?CardType.ATTACK:CardType.SKILL,...extra,description}
@@ -894,7 +896,7 @@ function deal(s:Save,id:Id,school?:School,seed?:number){
   foe.hand=[2,3,1,4,0];foe.pile=[5,0,0,1,0]
  }
  return {id,school,mikagami,sweep:undefined as SweepReceipt|undefined,demo:!!paper,cellar:false,shore:undefined as undefined|{lead:number;branch:Id;round:number;played:boolean},tower:undefined as undefined|TowerBattle,trial:undefined as undefined|LightTrail,rival:undefined as undefined|{key:Rival;revision:number;phase:RivalPhase},lesson:undefined as undefined|{index:number;species:Id;played:boolean},cup:undefined as undefined|{round:number;leg:number},foe,generated:false,allies:s.squad.map(i=>side(s.roster[i],life(s.roster[i]),seed)),active:0,
- actualDeltas:undefined as Deltas|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
+ actualDeltas:undefined as Deltas|undefined,fieldMove:undefined as FieldMoveCue|undefined,cardName:'',cardEffect:'normal' as Effect,turn:1,energy:3,played:0,attacks:0,swapped:false,action:'idle' as 'idle'|'guard'|'attack'|'hit'|'swap',serial:0,
  log:school?'交流戦では捕獲できません。':'弱らせて捕獲網を使おう。',outcome:null as Outcome|null}
 }
 export type Battle=ReturnType<typeof encounter>
@@ -1079,6 +1081,7 @@ function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  if(awakened){source.awake=true;readyBreath(source)}
  if(breath){source.mana=0;source.awake=false;source.spent=true;source.cards[5]=families.fang[5]}
  b.cardEffect=m.exhaust?'burst':m.absorb?'absorb':m.heal||m.cleanse?'heal':!damage?'guard':'normal'
+ b.fieldMove={element:m.element,kind:b.cardEffect,side:player?'ally':'foe',damaging:damage>0}
  b.cardName=m.name;b.serial++;b.action=player?(damage?'attack':'guard'):'hit'
  b.log=(player?'':name(b.id)+'の')+m.name+(strong&&damage?'！ 相性抜群':'！')
  if(cargo)b.log+=' 積載'+(cargo.packed+cargo.extra)+'組・防御−'+guardSpent+'・威力＋'+cargo.bonus
@@ -1118,6 +1121,7 @@ export function endTurn(s:Save,b:Battle){
  const a=ally(b)
  // Frost cannot be banked by swapping. A fresh hit lasts only the next turn.
  for(const unit of b.allies)unit.freeze=0
+ b.fieldMove=undefined
  tick(b.foe,b.id);check(b)
  if(b.outcome)return
  play(b,s,b.foe,a,0)
@@ -1137,7 +1141,7 @@ export function endTurn(s:Save,b:Battle){
 export function castNet(s:Save,b:Battle,roll=Math.random()){
  if(inaccessibleStudy(s,b.id))return
  if(b.outcome||b.sweep||b.demo||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)||b.energy<1)return
- b.energy--;b.serial++;b.actualDeltas=undefined;b.cardName='';b.cardEffect='normal'
+ b.energy--;b.serial++;b.actualDeltas=undefined;b.fieldMove=undefined;b.cardName='';b.cardEffect='normal'
  if(roll*100<captureRate(s,b))b.outcome='caught'
  else {b.log='網をすり抜けた！ もう少し弱らせよう。';b.action='idle'}
 }
