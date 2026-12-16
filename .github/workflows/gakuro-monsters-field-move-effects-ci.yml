@@ -1,0 +1,35 @@
+name: Gakuro Monsters field move effects checks
+on:
+  push:
+    branches: ['codex/gakuro-monsters-field-move-effects']
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: |
+          VITE_ENABLE_DEBUG_FEATURES=true VITE_WEB_PRELOAD_ENABLED=false pnpm exec vite --host 127.0.0.1 --port 4197 > "$RUNNER_TEMP/vite.log" 2>&1 &
+          for i in {1..60}; do
+            if curl -fsS http://127.0.0.1:4197/ >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:4197/ >/dev/null
+          node scripts/test-gakuro-monsters-field-move-effects-browser.mjs
+          node scripts/test-gakuro-monsters-postbattle-quiz-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: monsters-field-move-effects
+          path: |
+            tmp/monsters-field-move-effects
+            tmp/monsters-postbattle-quiz
+            ${{ runner.temp }}/vite.log
