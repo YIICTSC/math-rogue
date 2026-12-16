@@ -12,4 +12,5 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium --with-deps
       - run: pnpm run audit:english:gate
