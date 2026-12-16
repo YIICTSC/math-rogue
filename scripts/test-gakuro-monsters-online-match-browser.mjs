@@ -106,11 +106,14 @@ async function buildPlayer(seat,appURL,viewport){
   initial.roster[0].nickname='QA-PRIVATE-'+seat
   initial.roster.push({id:drafts[seat].species[1],xp:drafts[seat].xp[1],bond:0,pick:0,nature:0})
   initial.squad=[0,1]
+  initial.caught=[...new Set([...initial.caught,drafts[seat].species[1]])]
+  initial.seen=[...new Set([...initial.seen,drafts[seat].species[1]])]
   await page.evaluate(({key,value})=>localStorage.setItem(key,JSON.stringify(value)),{key,value:initial})
   a.before=await stored(page)
   await begin(a,appURL)
   await control(page,'entry').click()
   await mode(page,'entry').waitFor()
+  assert.equal(await page.locator('[data-monsters-online-partner]').count(),2,(await mode(page,'entry').innerText()))
   assert.equal(a.opened.length,0,'Opening the entry never initiates a battle connection')
   return a
 }
