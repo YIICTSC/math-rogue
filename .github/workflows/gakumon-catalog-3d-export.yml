@@ -1,0 +1,142 @@
+name: Export all 205 actual Gakumon 3D models
+on:
+  push:
+    branches: [codex/gakuro-monsters-catalog-3d-205]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 70a06b5635469e9b52c7a0db6d61e27a304e026f
+          lfs: true
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+            public/models/gakuro-monsters
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Render actual native meshes, never use SVG or substitute art
+        run: |
+          mkdir -p scripts/fixtures
+          cat > scripts/fixtures/gakumon-catalog-3d.html <<'ENDHTML'
+          <!doctype html><html lang="ja"><meta charset="UTF-8"><title>学ロモンスターズ 3D図鑑</title><canvas width="240" height="210"></canvas><script type="module" src="./gakumon-catalog-3d.ts"></script></html>
+          ENDHTML
+          cat > scripts/fixtures/gakumon-catalog-3d.ts <<'ENDSCENE'
+          import * as T from 'three'
+          import {ids,name} from '../../src/mini-games/gakuro-monsters/biology'
+          import {isSpecies,sculptMonster} from '../../src/mini-games/gakuro-monsters/monsterModels'
+          const canvas=document.querySelector('canvas')
+          const context=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'})
+          if(!context)throw Error('WebGL 2 required; never use 2D')
+          const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true,preserveDrawingBuffer:true})
+          renderer.setSize(240,210,false);renderer.setClearColor(0x000000,0)
+          const scene=new T.Scene()
+          const key=new T.DirectionalLight(0xfff2d9,2.6),rim=new T.DirectionalLight(0xb9ffff,2.3)
+          key.position.set(-3,5,4);rim.position.set(2,3,-3)
+          scene.add(key,rim,new T.HemisphereLight(0xf5ffff,0xffe5d4,1.85))
+          const aspect=240/210,camera=new T.OrthographicCamera(-1,1,1,-1,.1,30)
+          const box=new T.Box3(),center=new T.Vector3(),cameraSpace=new T.Vector3()
+          function discard(root){
+           root.traverse(o=>{
+            o.geometry?.dispose()
+            for(const material of (Array.isArray(o.material)?o.material:o.material?[o.material]:[])){
+             for(const value of Object.values(material))if(value?.isTexture)value.dispose()
+             material.dispose()
+            }
+           })
+          }
+          window.roster=ids
+          window.drawForm=async (id)=>{
+           if(!isSpecies(id))throw Error(id+' is not a native 3D species')
+           let loadedAsset=false,failed=false,release
+           let wait=Promise.resolve()
+           const model=sculptMonster(id,()=>{
+            loadedAsset=true
+            wait=new Promise(r=>{release=r})
+            return ()=>release()
+           },()=>{failed=true;release?.()})
+           try{
+            let timeout
+            try{await Promise.race([wait,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error(id+' GLB load timeout')),18000)})])}
+            finally{clearTimeout(timeout)}
+            if(failed)throw Error(id+' GLB load failed; no substitute')
+            model.pose(.18,'idle',0)
+            model.parent.updateMatrixWorld(true)
+            box.setFromObject(model.parent,true)
+            if(box.isEmpty())throw Error(id+' empty bounds')
+            box.getCenter(center)
+            camera.position.copy(center).add(new T.Vector3(3.1,1.65,6.6))
+            camera.lookAt(center);camera.updateMatrixWorld(true)
+            let half=0, meshes=0
+            model.parent.traverse(o=>{if(o.isMesh&&o.visible)meshes++})
+            if(!meshes)throw Error(id+' no native 3D mesh')
+            for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
+             cameraSpace.set(x,y,z).applyMatrix4(camera.matrixWorldInverse)
+             half=Math.max(half,Math.abs(cameraSpace.x)/aspect,Math.abs(cameraSpace.y))
+            }
+            half=Math.max(.1,half)*1.045
+            camera.left=-half*aspect;camera.right=half*aspect;camera.bottom=-half;camera.top=half;camera.updateProjectionMatrix()
+            scene.add(model.parent)
+            renderer.render(scene,camera)
+            const uri=canvas.toDataURL('image/webp',.88)
+            return {id,name:name(id),model:loadedAsset?'glb':'procedural-3d',meshes,uri}
+           }finally{scene.remove(model.parent);model.release?.();discard(model.parent)}
+          }
+          
+          ENDSCENE
+          cat > scripts/gakumon-catalog-3d.mjs <<'ENDJS'
+          import assert from 'node:assert/strict'
+          import {mkdir,writeFile} from 'node:fs/promises'
+          import {createServer} from 'vite'
+          import {chromium} from 'playwright'
+          const out='/tmp/gakumon-catalog-3d'
+          await mkdir(out,{recursive:true})
+          const server=await createServer({server:{host:'127.0.0.1',port:5463,strictPort:true,hmr:false}})
+          await server.listen()
+          const browser=await chromium.launch({args:['--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+          const manifest=[],errors=[]
+          try{
+           const page=await browser.newPage({viewport:{width:240,height:210}})
+           page.on('pageerror',e=>console.error('PAGE',e.message))
+           await page.goto('http://127.0.0.1:5463/scripts/fixtures/gakumon-catalog-3d.html')
+           await page.waitForFunction(()=>window.roster?.length===205&&typeof window.drawForm==='function',{},{timeout:40000})
+           const ids=await page.evaluate(()=>window.roster)
+           assert.equal(new Set(ids).size,205)
+           for(const [i,id] of ids.entries()){
+            try{
+             const {uri,...entry}=await page.evaluate(id=>window.drawForm(id),id)
+             assert(uri.startsWith('data:image/webp;base64,'))
+             const bytes=Buffer.from(uri.split(',')[1],'base64')
+             assert(bytes.length>=700,id+' blank native render')
+             await writeFile(out+'/'+id+'.webp',bytes)
+             manifest.push({...entry,image:id+'.webp'})
+             if(i%15===0)console.log('native renders',i+1,id,entry.model)
+             }catch(e){errors.push({id,error:String(e)});console.error(id,String(e))}
+           }
+          } finally {
+           await writeFile(out+'/manifest.json',JSON.stringify({commit:'70a06b5635469e9b52c7a0db6d61e27a304e026f',images:manifest,errors},null,2))
+           await browser.close();await server.close()
+          }
+          const counts=manifest.reduce((a,x)=>(a[x.model]=(a[x.model]??0)+1,a),{})
+          console.log('Native 3D raster count',manifest.length,counts,'errors',errors.length)
+          assert.equal(manifest.length,205)
+          
+          ENDJS
+          node scripts/gakumon-catalog-3d.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gakumon-catalog-3d-205
+          path: /tmp/gakumon-catalog-3d
