@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Approved-reference-only raw staging. Never writes the production ledger or game OGGs."""
-import argparse, importlib.util, json, os, sys, wave
+import argparse, importlib.util, json, os, re, sys, wave
 from collections import defaultdict
 from pathlib import Path
 
@@ -14,6 +14,7 @@ def main():
     p.add_argument('--source',required=True); p.add_argument('--shards',type=int,default=14)
     p.add_argument('--shard',type=int,default=0); p.add_argument('--smoke',action='store_true')
     p.add_argument('--plan',action='store_true')
+    p.add_argument('--rerender-selection',type=Path)
     a=p.parse_args()
     assert 1<=a.shards<=24 and 0<=a.shard<a.shards
     manifest,_,_=rf.validate()
@@ -24,6 +25,31 @@ def main():
     pending=[r for r in manifest['rows'] if r['id'] not in ledger['accepted']]
     for row in pending:
         if row['speaker'] in ledger['references']: groups[row['speaker']].append(row)
+    selection=None; picked={}; reround=None
+    if a.rerender_selection:
+        assert not a.smoke, 'Targeted rerender and smoke are separate'
+        selection=json.loads(a.rerender_selection.read_text(encoding='utf-8'))
+        assert selection['version']==1 and selection['source']==a.source
+        assert selection['approved_source_only'] is True and selection['review_complete'] is True
+        reround=selection['round']
+        assert type(reround) is int and 102<=reround<=899
+        approved={r['id']:r for rows in groups.values() for r in rows}
+        allowed={'mispronunciation','omission','additional_speech','clipped_speech','non_speech_noise'}
+        exclusion=selection['exclude_ids']
+        assert isinstance(exclusion,list) and all(isinstance(i,str) for i in exclusion)
+        for e in selection['targets']:
+            rid=e['id']
+            assert rid in approved and rid not in exclusion and rid not in picked,rid
+            assert e.get('classification')=='confirmed_synthesis_defect' and e.get('defect') in allowed,rid
+            assert e.get('reference_status')=='approved' and e.get('speaker')==approved[rid]['speaker'],rid
+            assert re.fullmatch('[0-9a-f]{64}',e.get('source_raw_sha256','')) and isinstance(e.get('review'),str) and e['review'].strip(),rid
+            assert type(e.get('prev_round')) is int and e['prev_round']!=reround,rid
+            assert f'{rid}-r{reround}-0' not in ledger['attempts'],rid
+            picked[rid]=e
+        assert 1<=len(picked)<=len(approved)
+        groups={speaker:[r for r in rows if r['id'] in picked] for speaker,rows in groups.items()}
+        groups={speaker:rows for speaker,rows in groups.items() if rows}
+        assert a.shards<=len(groups), 'Use no more shards than selected speakers'
     buckets=[[] for _ in range(a.shards)]
     for speaker,rows in sorted(groups.items(),key=lambda kv:(-len(kv[1]),kv[0])):
         buckets[min(range(a.shards),key=lambda n:(len(buckets[n]),n))].extend(rows)
@@ -48,6 +74,7 @@ def main():
     index={'version':1,'model':rf.MODEL,'revision':rf.REVISION,'upstream':rf.UPSTREAM,'production_source':a.source,
            'source_ledger_sha256':checkpoint_digest,'run_id':os.environ.get('GITHUB_RUN_ID'),'shard':a.shard,
            'unverified':True,'outputs':[],'errors':[]}
+    if selection: index['selection_sha256']=rf.sha(a.rerender_selection)
     source_refs=out.parent/(out.name+'-refs')
     source_refs.mkdir(exist_ok=True)
     for row in rows:
@@ -59,7 +86,7 @@ def main():
             refwav=source_refs/(speaker+'.wav')
             if not refwav.exists():
                 rf.run(['ffmpeg','-v','error','-y','-i',str(ref),str(refwav)])
-            rnd=100 if a.smoke else 101
+            rnd=reround if selection else (100 if a.smoke else 101)
             while f'{rid}-r{rnd}-0' in ledger['attempts']: rnd+=1
             key=f'{rid}-r{rnd}-0'
             s=rf.seed(key)
@@ -78,7 +105,8 @@ def main():
                    'expected_reading':rf.QA_ONLY_READINGS.get(rid,rf.READING_OVERRIDES.get(rid,row['text'])),
                    'seconds':seconds,'max_seconds':seconds+.35,'seed':s,'round':rnd,'attempt_key':key,'file':wav.name,
                    'reference_sha256':expected,'raw_sha256':rf.sha(wav),'raw_bytes':wav.stat().st_size,'duration_ms':duration,
-                   'verdict':'pending'}
+                   'reference_status':'approved','verdict':'pending'}
+            if selection: entry['rerender_of']=picked[rid]
             index['outputs'].append(entry)
             print('RAW',rid,key,duration,flush=True)
         except Exception as exc:
