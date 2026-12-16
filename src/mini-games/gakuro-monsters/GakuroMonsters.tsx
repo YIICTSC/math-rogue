@@ -44,7 +44,7 @@ import {battleExperience,addBattleQuizBonus,type EarnedExperience} from './postB
 import {fieldMoveSeconds} from './fieldBattleEffects'
 import {battleMarks} from './battleMarkData'
 import {captureReceipt,useMonstersAudio} from './monstersAudio'
-import {monsterStrike,useMonstersCreatureAudio} from './monstersCreatureAudio'
+import {useMonstersCreatureAudio} from './monstersCreatureAudio'
 import {fieldObservationHint,storyGuidance} from './storyGuidance'
 import {LabIntroduction} from './LabIntroduction'
 import LostLights,{GroveOpening,GroveResult} from './LostLights'
@@ -957,11 +957,11 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  <div className="gm-hand">{a.hand.map((n,i)=>{
   const m=a.cards[n],hit=bio.preview(s,b,i)
   const forecast=hit.attack?(hit.combo?'✦':hit.dodged?'◇':effectText(hit.ratio,t))+' HP−'+hit.loss+(hit.counter?' ↩'+hit.counter:''):''
-  return <button data-breath={m.breath||undefined} data-particle={n===bio.particle||undefined} data-loss={hit.loss} key={i+'-'+n} disabled={bio.cost(m,b)>b.energy} onClick={()=>act((d,r)=>{const cue=monsterStrike(d,r,'ally',i);bio.playCard(d,r,i);if(r.played>b.played)creatureAudio.strike(cue)})}><b>{hit.frostCost?'❄':''}{bio.cost(m,b)}</b>{m.name}{hit.attack&&<strong className="gm-predict" data-factor={hit.ratio}>{forecast}</strong>}
+  return <button data-breath={m.breath||undefined} data-particle={n===bio.particle||undefined} data-loss={hit.loss} key={i+'-'+n} disabled={bio.cost(m,b)>b.energy} onClick={()=>act((d,r)=>{const serial=r.serial;bio.playCard(d,r,i);creatureAudio.resolvedMove(r,serial,active.id,bio.neutral(n))})}><b>{hit.frostCost?'❄':''}{bio.cost(m,b)}</b>{m.name}{hit.attack&&<strong className="gm-predict" data-factor={hit.ratio}>{forecast}</strong>}
   <small>{stat({...m,damage:0,mana:active.id==='wyrm'&&!a.spent&&!a.awake?m.mana:0,block:hit.block,heal:hit.heal,recoil:hit.recoil,burn:hit.burn,weak:hit.weak,description:resource(m,hit)})}</small></button>
  })}</div>
  <div className="gm-actions">
- <button className="gm-cta" onClick={()=>act((d,r)=>{const cue=monsterStrike(d,r,'enemy');bio.endTurn(d,r);if(r.turn>b.turn)creatureAudio.strike(cue)})}>{t('ターン終了','End turn')}</button>
+ <button className="gm-cta" onClick={()=>act((d,r)=>{const serial=r.serial,neutral=bio.neutral(r.foe.hand[0]);bio.endTurn(d,r);creatureAudio.resolvedMove(r,serial,b.id,neutral)})}>{t('ターン終了','End turn')}</button>
  {!b.cellar&&!b.shore&&!b.tower&&!b.cup&&!b.trial&&!b.rival&&!b.lesson&&<button disabled={!!b.school||b.energy<1} onClick={()=>act(bio.castNet)}>{b.school?t('捕獲不可','Duel'):t('捕獲網','Net')+' '+bio.captureRate(s,b)+'% ⚡1'}</button>}
  {!b.tower&&<button disabled={!s.potions||a.hp>=a.max||b.energy<1} onClick={()=>act((d,r)=>{d.potions--;r.energy--;bio.ally(r).hp=Math.min(a.max,a.hp+15)})}>{t('薬','Heal')} ×{s.potions} ⚡1</button>}
  {b.allies.map((_,j)=>{
@@ -976,11 +976,11 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   const compact=f.forecast?.cancelled?t('敵は行動なし','Foe skips'):
    t('敵の番','Foe turn')+' · '+(f.forecast?.totalLoss?'HP−'+f.forecast.totalLoss+(f.forecast.statusLoss?t(' 状態込',' incl. status'):''):t('防御など','Support'))
   return <button key={j} data-switch-preview={j} title={hint||undefined} aria-label={t('交代：','Swap: ')+f.name+(hint?' · '+hint:'')} disabled={!f.enabled} onClick={()=>act((d,r)=>{
-   const strike=monsterStrike(d,{...r,active:j},'enemy')
+   const serial=r.serial,neutral=bio.neutral(r.foe.hand[0])
    if(!bio.swapAndEndTurn(d,r,j))return
    // The resolver executes synchronously; reject accidental double taps as it animates.
    switchInputUntil.current=performance.now()+320
-   if(r.actualDeltas?.damaging)creatureAudio.strike(strike)
+   creatureAudio.resolvedMove(r,serial,b.id,neutral)
   })}>
    {t('交代','Swap')} · {f.variant?'✧ ':''}{f.name} ⚡{f.cost}
    {hint&&<small className="gm-swap-detail">{hint}</small>}

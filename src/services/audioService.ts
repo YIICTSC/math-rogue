@@ -2350,6 +2350,29 @@ class AudioService {
       });
   }
 
+  /** Procedural Study Monsters move PCM routed only through the existing master SFX bus. */
+  public playGakuroMonstersSynth(samples:()=>Float32Array<ArrayBuffer>|undefined,sampleRate:number,stillActive:()=>boolean) {
+      const name = 'gakuro-monsters/move-synth';
+      const generation = (this.sfxPlaybackGenerations.get(name) ?? 0) + 1;
+      this.sfxPlaybackGenerations.set(name, generation);
+      this.runSfxWhenReady(() => {
+          if (!this.ctx || !stillActive() || this.sfxPlaybackGenerations.get(name) !== generation) return;
+          try {
+              const pcm = samples();
+              if (!pcm || !pcm.length || pcm.length > sampleRate) return;
+              const buffer = this.ctx.createBuffer(1, pcm.length, sampleRate);
+              buffer.copyToChannel(pcm, 0);
+              this.startSfxSource(name, buffer, 700, false, .91);
+          } catch { /* Unsupported/expired audio is non-blocking for combat. */ }
+      }, 280);
+  }
+
+  public stopGakuroMonstersSynth() {
+      const name = 'gakuro-monsters/move-synth';
+      this.sfxPlaybackGenerations.set(name, (this.sfxPlaybackGenerations.get(name) ?? 0) + 1);
+      this.stopActiveSfx(name);
+  }
+
   public playGakuroMonstersCry(id: string, format: 'mp3' | 'wav' = 'mp3') {
       if (!/^(?:[a-z][a-z0-9]{1,20}|ex-[a-z][a-z0-9]{1,24}-[123]|legend-[a-z]{4,18})$/.test(id) || !this.canPlayConversationVoice()) return;
       const name = 'gakuro-monsters-voice-' + id;
