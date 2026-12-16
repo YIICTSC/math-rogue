@@ -1,0 +1,56 @@
+name: Natural encounters in annexes proof
+on:
+  push:
+    branches: [codex/gakuro-monsters-natural-annex-proof]
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [logic, forest, water]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+            public/models/gakuro-monsters
+            public/sprites/gakuro-monsters
+            public/sprites/mini-game-titles
+            public/sfx/gakuro-monsters
+            docs/gakuro-monsters/sfx
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.target == 'logic'
+        run: |
+          pnpm run typecheck
+          node --test src/mini-games/gakuro-monsters/*.test.mjs
+      - if: matrix.target != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.target != 'logic'
+        run: |
+          VITE_WEB_PRELOAD_ENABLED=false pnpm exec vite --port 4197 --host 127.0.0.1 > "$RUNNER_TEMP/vite.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; tail -35 "$RUNNER_TEMP/vite.log"' EXIT
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:4197/ >/dev/null 2>&1 && break; sleep 1; done
+          LEGEND_CASE="${{matrix.target}}" QA_OUTPUT="$RUNNER_TEMP/annex-wild" node scripts/test-monsters-natural-annex-browser.mjs
+      - if: always() && matrix.target != 'logic'
+        uses: actions/upload-artifact@v4
+        with:
+          name: annex-wild-${{matrix.target}}
+          path: |
+            ${{runner.temp}}/annex-wild
+            ${{runner.temp}}/vite.log
