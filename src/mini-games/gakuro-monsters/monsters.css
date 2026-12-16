@@ -1273,3 +1273,15 @@
  .gm-game[data-gakuro-monsters=result]>.gm-page{gap:6px}
  .gm-game[data-gakuro-monsters=result]>.gm-page>.gm-view{height:clamp(38px,25dvh,108px)}
 }
+
+/* Dedicated title entry and read-only local team preview. */
+.gm-game .gm-title .gm-online-entry{background:#cceee9;border-color:#defcf7;color:#164a43;box-shadow:0 3px 0 #4a8177}
+.gm-online-notice,.gm-online-team{padding:clamp(8px,2vw,16px);border:1px solid #96d6b85e;border-radius:14px;background:#133e3b}
+.gm-online-notice strong{color:#ffe8a0}
+.gm-online-team ul{margin:7px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:6px}
+.gm-online-team li{min-width:0;display:grid;gap:1px;padding:5px 8px;border-radius:9px;background:#24534c;overflow-wrap:anywhere}
+.gm-online-team li small{color:#c5e9d7}
+@media(max-height:430px) and (orientation:landscape){
+ .gm-game[data-gakuro-monsters=onlineBattle]>.gm-page{gap:6px;justify-content:safe center;padding-block:6px}
+ .gm-game[data-gakuro-monsters=onlineBattle] .gm-strip{min-height:48px}
+}
