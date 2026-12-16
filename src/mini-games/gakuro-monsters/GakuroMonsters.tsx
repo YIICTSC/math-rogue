@@ -379,16 +379,12 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  {children}</div>
  const heading=(label:string,go:()=>void=()=>field())=><header className="gm-strip"><button onClick={go}>{t('‹ 戻る','‹ Back')}</button><strong>{label}</strong></header>
  const box=(children:React.ReactNode)=>frame(<section className="gm-page">{children}</section>)
- const quizPanel=quiz&&<section className="gm-post-battle-quiz" data-gm-post-battle-quiz>
- <header className="gm-strip">
-  <div><strong>{t('バトル後の3問','Three post-battle questions')}</strong><br/><small>{t('全問正解でこのバトルの経験値が1.2倍','All correct: ×1.2 XP for this battle')}</small></div>
-  <button type="button" onClick={()=>finishQuiz(quiz,0)}>{t('スキップして結果へ','Skip to results')}</button>
- </header>
+ const quizPanel=quiz&&<section className="gm-post-battle-quiz" data-gm-post-battle-quiz aria-label={t('バトル後の問題','Post-battle questions')}>
  {quizSaveFailed?<div className="gm-page" role="alert"><p>{t('ボーナスを保存できません。通常の経験値は保存済みです。','Could not save the bonus. Base XP is already saved.')}</p>
   <button type="button" onClick={()=>finishQuiz(quiz,3)}>{t('ボーナスの保存を再試行','Retry saving the bonus')}</button></div>
  :<div className="gm-post-battle-questions"><MiniGameProblemChallenge
   mode={problemMode} modePool={problemModePool} answerMode={answerMode} languageMode={languageMode}
-  problemOffset={quiz.offset} ignoreAssignment rewardHint={t('3問ぜんぶ正解で経験値1.2倍','Get all 3 correct for ×1.2 XP')} onComplete={count=>finishQuiz(quiz,count)}/></div>}
+  problemOffset={quiz.offset} ignoreAssignment onComplete={count=>finishQuiz(quiz,count)}/></div>}
  </section>
  if(page==='title')return frame(<section className="gm-title" style={{backgroundImage:'linear-gradient(0deg,#092f36 4%,#092f36aa 33%,transparent 66%),url("'+assetUrl(art)+'")'}}>
  <div><small>BIOLOGY CLUB · FIELD JOURNAL</small><h1>{t('学ロモンスターズ','GAKURO MONSTERS')}</h1><h2>{t('生物部の大冒険','The Biology Club Expedition')}</h2></div>
