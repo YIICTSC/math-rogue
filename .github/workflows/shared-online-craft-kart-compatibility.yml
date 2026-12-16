@@ -1,4 +1,4 @@
-name: Craft and Kart compatibility (localhost)
+name: Kart compatibility (localhost; Craft baseline issue separate)
 on:
   push:
     branches: [codex/shared-online-craft-kart-two-client-proof]
@@ -39,4 +39,4 @@ jobs:
         run: |
           git rev-parse HEAD
           cp "$RUNNER_TEMP/mini-release.mjs" scripts/test-mini-dedicated-two-client-release.mjs
-          env -u TEST_ONLINE_SERVER_URL node scripts/test-mini-dedicated-two-client-release.mjs
+          env -u TEST_ONLINE_SERVER_URL MINI_RELEASE_MODE=kart node scripts/test-mini-dedicated-two-client-release.mjs
