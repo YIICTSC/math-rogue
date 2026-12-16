@@ -45,8 +45,11 @@ test('all added forms have real authored cards, party legality, canonical PvP el
   assert.deepEqual(bio.migrate(structuredClone(s)),s,id)
   assert.ok(bio.life(f)>0)
   assert.ok(bio.elements.includes(bio.species[id][1]))
-  const catalog=bio.catalog(f);assert.equal(catalog.length,8)
-  assert.equal(new Set(catalog.map(c=>c.name)).size,8)
+  const catalog=bio.catalog(f)
+  assert.equal(catalog.length,bio.trainingTechnique+1)
+  assert.equal(new Set(catalog.map(c=>c.name)).size,catalog.length)
+  assert.equal(catalog[bio.particle].name,'電光の粒')
+  assert.ok(catalog[bio.trainingTechnique].name)
   assert.ok(catalog.every(c=>Number.isInteger(c.cost)&&c.name.length>0))
   for(const xp of [0,10,50,100,190]){
    const learned={...f,xp}
