@@ -40,7 +40,10 @@ try{
    if(kind==='perfect')await page.screenshot({path:out+'/problem-selection.png'})
    await act(b('計算',page.locator('.mode-category-list')))
    await act(b(/1(?:ケタ|けた)のたし算/))
-   await screen('title').waitFor()
+   const start=b('この条件で開始')
+   if(await start.isVisible())await act(start)
+   try{await screen('title').waitFor({timeout:25000})}
+   catch(err){await page.screenshot({path:out+'/entry-failure.png'});console.log(await page.locator('body').innerText(),errors);throw err}
   }
   await launch()
   if(await b('つづきから').isVisible())await act(b('つづきから'))
