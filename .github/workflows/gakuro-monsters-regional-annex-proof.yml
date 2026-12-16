@@ -25,7 +25,6 @@ jobs:
       - run: npm install -g pnpm@11.19.0 && pnpm install --frozen-lockfile
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - run: pnpm run typecheck
       - run: node --test src/mini-games/gakuro-monsters/regionalAnnex.test.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: |

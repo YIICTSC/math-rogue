@@ -40,7 +40,7 @@ test('leave and return with original story data; reject invalid and occupied are
   assert.equal(m.validRegionalAnnex({...s,regionalAnnex:'0'}),false)
   assert.equal(m.validRegionalAnnex({...s,forestArea:'ridge'}),false)
   assert.equal(m.validRegionalAnnex({...s,x:0,y:0}),false)
-  assert.equal(m.followRegionalAnnex({...s,...a.feature},a.index),false)
+  assert.equal(m.followRegionalAnnex({...s,...a.habitatSlots[1]},a.index),false)
   assert.equal(m.followRegionalAnnex(s,a.index),true)
   assert.equal(k(s),k(a.mainArrival))
   assert.equal('regionalAnnex' in s,false)
