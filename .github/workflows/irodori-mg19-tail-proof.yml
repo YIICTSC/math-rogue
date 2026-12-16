@@ -22,7 +22,7 @@ jobs:
         with:
           run-id: 49870647306
           name: rf-reviewed-rerender-49870647306-shard-0
-          github-token: TOKEN
+          github-token: ${{ github.token }}
           path: source
       - name: Require two ASR models and silent guard before a cut
         run: |
