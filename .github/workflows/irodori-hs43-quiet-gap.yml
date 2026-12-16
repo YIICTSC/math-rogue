@@ -1,0 +1,57 @@
+name: Guarded derivation of a single HS43 skill take
+on:
+  push:
+    branches: [codex/irodori-unapproved-reference-raw]
+    paths: ['.github/workflows/irodori-hs43-quiet-gap.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_XET: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49870496119'
+          name: unapproved-legacy-anchored-audition-pilot
+          path: ${{ runner.temp }}/r10
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49875373836'
+          name: hs43-phonetic-provisional-r11
+          path: ${{ runner.temp }}/r11
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49875923877'
+          name: hs43-r11-provisional-qa
+          path: ${{ runner.temp }}/qa
+      - name: Check the masked quiet region and re-run identical production gates
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get -qq update; sudo apt-get install -y -qq --no-install-recommends ffmpeg; fi
+          python -m venv "$RUNNER_TEMP/asr"
+          v="$RUNNER_TEMP/asr/bin/python"
+          "$v" -m pip install 'faster-whisper==1.2.1' 'pykakasi==2.3.0' 'numpy==2.2.6'
+          "$v" -c 'from faster_whisper import WhisperModel; WhisperModel("medium",device="cpu",compute_type="int8",cpu_threads=4)'
+          HF_HUB_OFFLINE=1 "$v" scripts/derive-hs43-quiet-gap.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/r10" "$RUNNER_TEMP/r11" "$RUNNER_TEMP/qa" "$RUNNER_TEMP/derived"
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hs43-guarded-derivation-unapproved
+          path: ${{ runner.temp }}/derived/
+          retention-days: 30
