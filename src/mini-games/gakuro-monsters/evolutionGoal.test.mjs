@@ -92,7 +92,7 @@ test('compact result shows deficits without action paragraphs and completed gaug
  assert.match(compact(en),/XP ✓ · Bond 1 left/)
  s.roster[0].bond=8
  assert.match(compact(en),/Ready to evolve!/)
- assert.match(render(s,0,en),/XP 70 \/ 20/)
+ assert.match(render(s,0,en),/XP 70 \/ 70/)
  assert.match(render(s,0,en),/♥ 2 \/ 2/)
  assert.doesNotMatch(render(s,0,en),/170 \/ 20|8 \/ 2/)
  assert.equal(s.roster[0].xp,120)
@@ -111,7 +111,14 @@ test('ordinary training needs seven wild wins, and six with perfect quizzes',()=
    if(bonus)p.xp+=2
    assert.equal(bio.trainingWins(p),i)
    if(i===1)assert.ok(bio.learnedBattleTechniques(p).has(4))
-   if(i===4){assert.ok(bio.knowsTrainingTechnique(p));assert.ok(bio.deck(p).includes(bio.trainingTechnique))}
+   if(i===4){
+    assert.ok(bio.knowsTrainingTechnique(p));assert.ok(bio.deck(p).includes(bio.trainingTechnique))
+    const practice=bio.encounter(s,'silk'),hand=practice.allies[0].hand
+    hand.splice(0,hand.length,bio.trainingTechnique)
+    const before=practice.foe.hp
+    bio.playCard(s,practice,0)
+    assert.ok(practice.foe.hp<before,'the earned technique is playable and does damage')
+   }
    assert.equal(bio.canEvolve(p),i===n)
   }
   assert.equal(bio.trainingWins(s.roster[1]),0)

@@ -215,7 +215,7 @@ const shared=[move('きずな突き',1,5,4,{},'無属性'),move('ひらめき',1
 export const particle=8
 const sparkCard=move('電光の粒',0,3,0,{charge:1,chain:true,exhaust:true},'連鎖+2 充電+1')
 export const trainingTechnique=9
-const trainingMoves:Record<string,Move>={
+const trainingMoves:Record<Element,Move>={
  '炎':move('ともし火の連撃',1,7,0,{damagePerAttackPlayed:2},'先行攻撃１回につき威力＋２'),
  '水':move('しぶきの輪',1,5,3,{heal:2},'体力を２回復'),
  '草':move('朝露の庭',1,4,4,{heal:3},'体力を３回復'),

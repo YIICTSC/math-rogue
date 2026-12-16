@@ -69,7 +69,7 @@ export default function DeckLab({p,study,t,stat,close,apply}:Props){
  <div className="gm-slots" aria-live="polite">{list.map((n,i)=><button key={i} aria-pressed={active===i} onClick={()=>focus(i)}>
  <small>0{i+1} · ⚡{cards[n].cost}</small>{cards[n].name}</button>)}</div>
  <div className="gm-techniques">{cards.map((m,n)=>{
-  if(n===bio.particle)return null
+  if(n===bio.particle||(n===bio.trainingTechnique&&(bio.isChalk(p.id)||bio.isCrab(p.id))))return null
   const count=pile.filter(i=>i===n).length
   return <button key={n} disabled={!unlocked(n)} onClick={()=>select(n)}>
    <strong>⚡{m.cost} {m.name} ×{count}</strong>
