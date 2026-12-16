@@ -50,11 +50,15 @@ try{
   const display=field.locator('.gm-map[data-forest-view="'+(phone?'3d':'2d')+'"]')
   await display.waitFor({timeout:35000})
   const follow=async()=>{
+   const spotted=field.locator('[data-expedition-spotted]')
+   // On the flat map a trace found immediately is now an Observe button.
+   // Do not click it as though it were still a walk-to trace.
+   if(await spotted.isVisible())return
    if(phone){
     await act(b('現在地と目印の地図',field))
     await act(field.locator('[data-expedition-guide]'))
    }else await act(field.locator('[data-expedition-trace]'))
-   try{await field.locator('[data-expedition-spotted]').waitFor({timeout:22000})}catch(error){
+   try{await spotted.waitFor({timeout:22000})}catch(error){
     await page.screenshot({path:out+'/'+kind+'-trace-failure.png'})
     const evidence=await page.evaluate(()=>{
      const save=JSON.parse(localStorage.getItem('learning_rogue.gakuro-monsters.v1')||'{}')
