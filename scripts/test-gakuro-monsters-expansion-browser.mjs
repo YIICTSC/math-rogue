@@ -54,7 +54,15 @@ try{
     await act(b('現在地と目印の地図',field))
     await act(field.locator('[data-expedition-guide]'))
    }else await act(field.locator('[data-expedition-trace]'))
-   await field.locator('[data-expedition-spotted]').waitFor()
+   try{await field.locator('[data-expedition-spotted]').waitFor({timeout:22000})}catch(error){
+    await page.screenshot({path:out+'/'+kind+'-trace-failure.png'})
+    const evidence=await page.evaluate(()=>{
+     const save=JSON.parse(localStorage.getItem('learning_rogue.gakuro-monsters.v1')||'{}')
+     return {screen:document.querySelector('[data-gakuro-monsters]')?.getAttribute('data-gakuro-monsters'),position:[save.region,save.x,save.y,save.regionalAnnex],target:document.querySelector('[data-expedition-target]')?.getAttribute('data-expedition-target')}
+    })
+    console.log(kind+' trace failure '+JSON.stringify(evidence),errors)
+    throw error
+   }
   }
   const pick=async id=>{
    await act(b('地図',field))
