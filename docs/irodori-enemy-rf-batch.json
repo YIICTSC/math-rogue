@@ -1,18 +1,18 @@
 {
   "mode": "manual",
   "speakers": [
-    "ENEMY_HS_05",
-    "ENEMY_HS_15",
-    "ENEMY_HS_43",
-    "ENEMY_MG_06"
+    "ENEMY_HS_03",
+    "ENEMY_HS_11",
+    "ENEMY_HS_27",
+    "ENEMY_MG_21"
   ],
   "round": 4,
   "attempts": 1,
-  "cycle": 108,
+  "cycle": 109,
   "utterances": [
-    "standard-hs_05-attack",
-    "standard-hs_15-attack",
-    "standard-hs_43-damage",
-    "standard-mg_06-attack"
+    "standard-hs_03-attack",
+    "standard-hs_11-attack",
+    "standard-hs_27-attack",
+    "standard-mg_21-spawn"
   ]
 }
