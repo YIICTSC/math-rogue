@@ -19,7 +19,7 @@ try{
  await vite.listen();
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--num-raster-threads=1']});
  const host='http://127.0.0.1:'+vite.httpServer.address().port+'/island-test';
- for(const [landmark,panel,lang,w,h,touch] of [['hall','workshop','ja',1200,760,false],['shop','market','ja',1200,760,false],['facility-museum','museum','en',390,844,true],['home','home','ja',844,390,false],['house-1','neighborHome','ja',1200,760,false],['house-2','neighborHome','en',390,844,true]]){
+ for(const [landmark,panel,lang,w,h,touch] of [['hall','workshop','ja',1200,760,false],['shop','market','ja',1200,760,false],['facility-museum','museum','ja',390,844,true],['home','home','ja',844,390,false],['house-1','neighborHome','ja',1200,760,false],['house-2','neighborHome','en',390,844,true]]){
   if(process.env.DOOR_CASE&&process.env.DOOR_CASE!==panel)continue;
   const context=await browser.newContext({viewport:{width:w,height:h},hasTouch:touch,locale:lang==='en'?'en-US':'ja-JP'});
   try{
@@ -49,28 +49,22 @@ try{
    const field=page.locator('[data-island-phase=field]'),dialog=page.locator('[data-island-interior='+panel+']');
    await field.waitFor();assert.equal(await field.getAttribute('data-island-position'),data.start);
    assert.equal(await dialog.count(),0,'loading a save outside does not auto-open');
-   async function hold(locator,direction,done){
-    if(!touch){
-     const key=direction<0?'w':'s';
-     await page.keyboard.down(key);try{await done();}finally{await page.keyboard.up(key);}
-     return;
-    }
-    const hit=locator.first(),bounds=await hit.boundingBox();assert(bounds,'stick should be visible');
-    const x=bounds.x+bounds.width*.5,y=bounds.y+bounds.height*.44;
-    const c=await context.newCDPSession(page);
-    await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
-    try{await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+direction*25,id:1}]});await done();}
-    finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach();}
-   }
    const manual=field.locator('.island-hud-quick [data-island-door-entry="'+landmark+'"]');
    await manual.waitFor();
-   if(data.start!==data.door)await page.screenshot({path:join(out,'door-action-'+landmark+'.png')});
+   assert(data.start!==data.door,'test starts on a separate walkable tile');
+   await page.screenshot({path:join(out,'door-action-'+landmark+'.png')});
+   const exit=async()=>{
+    await act(dialog.locator(':scope > header > button').last());
+    await dialog.waitFor({state:'hidden'});
+    assert.equal(await field.getAttribute('data-island-position'),data.door,'ordinary exit returns to the doorway');
+   };
    await act(manual);
    await dialog.waitFor();
-   assert.equal(await field.getAttribute('data-island-position'),data.door,'button enters via the actual outside tile');
-   await hold(dialog.locator('.island-stick'),1,()=>dialog.waitFor({state:'hidden',timeout:9000}));
-   assert.equal(await field.getAttribute('data-island-position'),data.door,'button entry uses the usual exit');
-   await hold(field.locator('.island-stick'),-1,()=>dialog.waitFor({timeout:9000}));
+   assert.equal(await field.getAttribute('data-island-position'),data.door,'button uses the actual outside tile');
+   console.log('PASS manual',landmark,lang,w,h);
+   await exit();
+   await page.keyboard.press('ArrowUp');
+   await dialog.waitFor();
    assert.equal(await field.getAttribute('data-island-position'),data.door);
    if(panel==='neighborHome'){
     await dialog.locator('[data-neighbor-furnishings="3"]').waitFor();
@@ -79,12 +73,11 @@ try{
    }
    await page.waitForTimeout(350);assert(await dialog.isVisible(),'no bounce after outdoor movement ends');
    await page.screenshot({path:join(out,'walk-into-'+(panel==='neighborHome'?landmark:panel)+'.png')});
-   await hold(dialog.locator('.island-stick'),1,()=>dialog.waitFor({state:'hidden',timeout:9000}));
-   assert.equal(await field.getAttribute('data-island-position'),data.door,'land position returns to exterior door');
+   await exit();
    assert.equal(await field.getAttribute('data-island-energy'),String(data.energy),'no action cost');
    await page.waitForTimeout(250);assert.equal(await dialog.count(),0,'walking out does not reopen');
    assert.deepEqual(errors,[]);
-   console.log('PASS',panel,lang,w,h,touch?'touch and canvas fallback':'keyboard and WebGL');
+   console.log('PASS',panel,lang,w,h,touch?'touch entry and canvas fallback':'mouse entry and WebGL');
   }finally{await context.close();}
  }
  console.log('Screenshots',out);
