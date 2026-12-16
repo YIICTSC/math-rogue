@@ -5,6 +5,8 @@
  * Each moving joint owns one indexed mesh, no per-feature draw calls.
  */
 import {chalkActor} from './chalkActor'
+import {expansionTraits,type ExpansionId} from './expansionSpecies'
+import {sculptExpansion} from './expansionModel'
 import * as T from 'three'
 
 type V = [number,number,number]
@@ -173,8 +175,14 @@ export const forms = {
   spore: ['#ff7253','cap'], cap: ['#ffbb4f','spore'],
   silk: ['#ffcf57','wing'], wing: ['#ff8eb5','silk'],
 } as const
-export function isSpecies(id:string):id is keyof typeof forms {
-  return Object.prototype.hasOwnProperty.call(forms,id)
+type VisualId=keyof typeof forms | ExpansionId
+export function isSpecies(id:string):id is VisualId {
+  return Object.prototype.hasOwnProperty.call(forms,id)||!!expansionTraits(id)
+}
+export function previousMonsterForm(id:VisualId):VisualId {
+  const body=expansionTraits(id)
+  if(body)return body.stage>1?(expansionTraits(`ex-${body.family}-${body.stage-1}`)?.id??id):id
+  return forms[id as keyof typeof forms][1]
 }
 
 // Tide-clock lineage: a small beach scavenger, a crescent-claw striker,
@@ -724,7 +732,10 @@ function cliffGlider(id:'glidlet'|'skysail',variant=false){
     awaken:(_v:boolean)=>{},source:link(headG,0,-.028,.466),target:headG,color:forms[id][0]}
 }
 
-export function sculptMonster(id:keyof typeof forms, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
+export function sculptMonster(requested:VisualId, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
+  const proposed=expansionTraits(requested)
+  if(proposed)return sculptExpansion(proposed,variant)
+  const id=requested as keyof typeof forms
   if(id==='glidlet'||id==='skysail')return cliffGlider(id,variant)
   if(id==='starroller'||id==='skybeetle')return skyRoller(id,variant)
   if(id==='earbat'||id==='sonarwing')return mountainVisitor(id)

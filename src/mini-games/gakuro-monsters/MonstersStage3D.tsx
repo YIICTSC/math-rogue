@@ -2,6 +2,8 @@ import React, {useEffect, useRef, useState} from 'react'
 import {assetUrl} from '../../utils/assetPaths'
 import SkyBeetleLite from './SkyBeetleLite'
 import GliderLite from './GliderLite'
+import ExpansionBadge from './ExpansionBadge'
+import {expansionTraits} from './expansionSpecies'
 import type {Motion} from './monsterModels'
 import type * as Three from 'three'
 import {installTower, TowerArena, TowerIntent} from './towerArena'
@@ -260,6 +262,8 @@ function SnowBadge({id,frame}:{id:string;frame?:number}){
 
 function Badge({id,awakened,variant,motionFrame}:{id:string;motionFrame?:number;awakened?:boolean;variant?:boolean}) {
   const [failed,setFailed]=useState('')
+  const expanded=expansionTraits(id)
+  if(expanded)return <ExpansionBadge id={id} traits={expanded} variant={variant}/>
   if(id==='glidlet'||id==='skysail')return <GliderLite id={id} variant={variant}/>
   if(id==='starroller'||id==='skybeetle')return <SkyBeetleLite id={id} variant={variant}/>
   if(id==='earbat'||id==='sonarwing'){
@@ -757,7 +761,7 @@ function makeStage(T:Engine, models:ModelEngine, canvas:HTMLCanvasElement, props
   }
   const foe=models.sculptMonster(monsterId,request,fail,props.variant)
   let ally=allyId&&models.isSpecies(allyId)?models.sculptMonster(allyId,request,fail,allyVariant):null
-  const origin=mode==='evolution'?models.sculptMonster(models.forms[monsterId][1],request,fail,props.variant):null
+  const origin=mode==='evolution'?models.sculptMonster(models.previousMonsterForm(monsterId),request,fail,props.variant):null
   function install(m:typeof foe) {
     const shadow=new T.Group()
     for(let i=0;i<6;i++){
