@@ -25,7 +25,8 @@ try{
   try{
    const page=await context.newPage(),errors=[];
    page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));
-   if(touch)await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return String(type).startsWith('webgl')?null:original.call(this,type,...args);};});
+   const fallback=touch||process.env.DOOR_FORCE_2D==='1';
+   if(fallback)await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return String(type).startsWith('webgl')?null:original.call(this,type,...args);};});
    const act=loc=>touch?loc.tap():loc.click();
    const now=new Date(2026,11,5,11).valueOf();await page.clock.setFixedTime(now);
    await page.goto(host+'?lang='+lang,{waitUntil:'domcontentloaded'});
@@ -68,7 +69,7 @@ try{
    assert.equal(await field.getAttribute('data-island-position'),data.door);
    if(panel==='neighborHome'){
     await dialog.locator('[data-neighbor-furnishings="3"]').waitFor();
-    if(touch)await dialog.locator('svg[role=img]').first().waitFor();
+    if(fallback)await dialog.locator('svg[role=img]').first().waitFor();
     else await dialog.locator('[data-island-home-renderer=webgl] canvas').waitFor();
    }
    await page.waitForTimeout(350);assert(await dialog.isVisible(),'no bounce after outdoor movement ends');
@@ -77,7 +78,7 @@ try{
    assert.equal(await field.getAttribute('data-island-energy'),String(data.energy),'no action cost');
    await page.waitForTimeout(250);assert.equal(await dialog.count(),0,'walking out does not reopen');
    assert.deepEqual(errors,[]);
-   console.log('PASS',panel,lang,w,h,touch?'touch entry and canvas fallback':'mouse entry and WebGL');
+   console.log('PASS',panel,lang,w,h,(touch?'touch':'mouse')+' entry and '+(fallback?'canvas fallback':'WebGL'));
   }finally{await context.close();}
  }
  console.log('Screenshots',out);

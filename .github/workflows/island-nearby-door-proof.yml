@@ -30,7 +30,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: node scripts/test-gakuro-island-doorway.mjs
       - run: pnpm exec playwright install --with-deps chromium
-      - run: QA_OUTPUT="$RUNNER_TEMP/door-proof" node scripts/test-gakuro-island-doorway-browser.mjs
+      - name: Verify PC click and mobile tap without software GPU timing variance
+        run: |
+          for room in workshop museum; do
+            QA_OUTPUT="$RUNNER_TEMP/door-proof" DOOR_FORCE_2D=1 DOOR_CASE="$room" node scripts/test-gakuro-island-doorway-browser.mjs
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
