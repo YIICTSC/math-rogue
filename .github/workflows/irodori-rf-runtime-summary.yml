@@ -1,0 +1,44 @@
+name: Summarize RF bulk QA and runtime truncation
+on:
+  push:
+    branches: [codex/irodori-rf-regression-summary]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49828263218
+          name: rf-bulk-qa-report-49828263218
+          path: ${{ runner.temp }}/rf-qa
+      - name: Print revision-pinned counts and cap-overrun flags
+        run: |
+          mkdir -p "$RUNNER_TEMP/rf-analysis"
+          python3 scripts/irodori-enemy-rf-runtime-window.py "$RUNNER_TEMP/rf-qa/quality-report.json" --out "$RUNNER_TEMP/rf-analysis/runtime-diagnostic.json"
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])
+          summary=json.loads((root/"rf-qa/summary.json").read_text())
+          report=json.loads((root/"rf-analysis/runtime-diagnostic.json").read_text())
+          print("QA_VERDICT",json.dumps({k:v for k,v in summary.items() if k in ["pending_total","candidate_count","classification_counts","by_reference_status","staged_pass_ids","release_approved"]},ensure_ascii=False))
+          print("QA_SHORTLIST",json.dumps(report["conservative_listening_shortlist"],ensure_ascii=False))
+          print("QA_RUNTIME_BY_MODE",json.dumps({kind:len({r["id"] for r in report["flagged"] if r["id"].startswith(kind+"-")}) for kind in ["standard","vacation"]},ensure_ascii=False))
+          print("QA_RUNTIME_STAGED",json.dumps([r for r in report["flagged"] if r["classification"]=="candidate_pass"],ensure_ascii=False))
+          (root/"rf-analysis/summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rf-qa-runtime-diagnostic
+          path: ${{ runner.temp }}/rf-analysis/
+          retention-days: 30
+          if-no-files-found: error
