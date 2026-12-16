@@ -64,7 +64,7 @@ jobs:
               s=difflib.SequenceMatcher(None,ref,z,autojunk=False)
               signs.append([(t,ref[i:j],z[k:l]) for t,i,j,k,l in s.get_opcodes() if t in ('delete','insert') and max(j-i,l-k)>=2])
             agree=set(signs[0])&set(signs[1])&set(signs[2])&set(signs[3])
-            if agree:
-              found.append(dict(id=x['id'],line=x['line'],sha=x['raw_sha256'],og=x['encoded_sha256'],ag=sorted(agree),reads=values))
+            if agree or (a[0]==a[1]==a[2]==a[3] and a[0]!=ref):
+              found.append(dict(id=x['id'],line=x['line'],sha=x['raw_sha256'],og=x['encoded_sha256'],ag=sorted(agree),expected=ref,norm=a[0],reads=values))
           print('CONSENSUS',json.dumps(found,ensure_ascii=False))
           PY
