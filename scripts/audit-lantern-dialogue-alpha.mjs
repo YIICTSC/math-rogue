@@ -9,7 +9,7 @@ const spec=[
 ];
 const rows=[];
 for(const [id,path,source] of spec){
- const {data,info}=await sharp(path).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+ const {data,info}=await sharp(path).resize(1792,704,{fit:'fill'}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
  if(info.width!==1792||info.height!==704)throw Error(path+' unexpected size '+JSON.stringify(info));
  const frames=[];
  for(let f=0;f<4;f++){
@@ -34,7 +34,8 @@ for(const source of ['shared','endless','vacation']){
  const subset=spec.filter(row=>row[2]===source),nodes=[];
  for(let i=0;i<subset.length;i++){
   const [id,path]=subset[i],left=(i%8)*150,top=Math.floor(i/8)*220;
-  const thumbnail=await sharp(path).extract({left:0,top:0,width:448,height:704}).resize(130,200,{fit:'contain'}).png().toBuffer();
+  const md=await sharp(path).metadata();
+  const thumbnail=await sharp(path).extract({left:0,top:0,width:Math.floor(md.width/4),height:md.height}).resize(130,200,{fit:'contain'}).png().toBuffer();
   nodes.push({input:thumbnail,left:left+10,top});
   nodes.push({input:Buffer.from('<svg width="150" height="19"><text x="75" y="14" fill="white" font-family="sans-serif" font-size="10" text-anchor="middle">'+id+'</text></svg>'),left,top:top+199});
  }
