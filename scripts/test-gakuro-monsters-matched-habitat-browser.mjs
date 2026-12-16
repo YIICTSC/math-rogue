@@ -10,7 +10,7 @@ await mkdir(out,{recursive:true})
 const browser=await chromium.launch({args:['--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 const cases=[
  {region:'forest',id:'ex-canopyfox-1',feature:'wood',near:[4,5]},
- {region:'water',id:'ex-silttoad-1',annex:1,feature:'slow-water',near:[1,6]},
+ {region:'water',id:'ex-silttoad-1',annex:0,feature:'slow-water',near:[4,1]},
  {region:'city',id:'ex-wirejay-1',annex:0,feature:'structure',near:[4,1]},
 ]
 const selected=process.env.HABITAT_CASE||'all'

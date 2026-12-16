@@ -72,7 +72,7 @@ export function habitatPlacement(id:ExpansionId,variation:number,field:HabitatFi
  const same=valid.filter(p=>p.feature===valid[0].feature&&p.score>=peak-13).slice(0,8)
  const pool=same.length>=2?same:valid.filter(p=>p.feature===valid[0].feature)
  const usable=pool.length>=2?pool:valid.slice(0,2)
- const light=time===traits.time&&traits.time!=='any'?1:0
+ const light=time===traits.time?1:0
  return usable[(Math.max(0,variation)+light)%usable.length]
 }
 const annexFamilies={
