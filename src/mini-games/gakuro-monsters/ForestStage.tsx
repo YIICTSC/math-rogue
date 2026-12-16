@@ -140,8 +140,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
   const yAt=(x:number,y:number)=>crater?craterHeight(x,y):ridge?ridgeHeight(x,y):hill(y)
   const worldHeight=(wx:number,wz:number)=>yAt(wx+7,wz*sin60+4.5)
   const clearView=annex?annex.clearView:initial.dragon?installRyuseiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.dragon):initial.stars?installHoshiyomiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.stars):initial.snow?installShiroganeLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.snow):initial.volcano?installGurenLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.volcano):initial.city?installRaimeiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.city):initial.mine?installIwamineLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.mine):initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
-  // Both cameras share the same renderer and field scene. Battle framing and
-  // the legacy overhead board keep their existing world projection.
+  // Battle, chase view and overhead board share the same field and renderer.
   const hasOpenField=!!initial.immersive
   if(hasOpenField)installOpenFieldLandscape(T,scene,initial.dragon?'dragon':initial.stars?'stars':initial.snow?'snow':initial.volcano?'volcano':initial.city?'city':initial.mine?'mine':initial.river?'water':initial.campus?'campus':'forest')
   if(hasOpenField&&initial.boundary)installFieldBoundary(T,scene,{xOf,zOf,hill},initial.boundary)
@@ -204,7 +203,8 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     life.delete(id)
   }
   // Combat is a presentation change inside this scene, not a second stage.
-  const elevation=new T.Vector3(0,20*sin60,10), target=new T.Vector3(), focus=new T.Vector3(), combatElevation=new T.Vector3(0,9,18)
+  const elevation=new T.Vector3(0,20*sin60,10), target=new T.Vector3(), focus=new T.Vector3(), combatElevation=new T.Vector3()
+  let battleShot:'shoulder'|'ally-close'|'foe-close'='shoulder'
   const team=new T.Group()
   scene.add(team)
   type Member={m:ReturnType<typeof sculpt>;root:Three.Group}
@@ -248,7 +248,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
   }
   const landscapeScreen=matchMedia('(orientation: landscape)')
   const bounds=new T.Box3(), measureBox=new T.Box3(), point=new T.Vector3()
-  function secureProjection(safe:readonly [number,number],halfHeight:number,baseZoom:number,blend:number){
+  function secureProjection(safe:readonly [number,number],halfHeight:number,halfWidth:number,baseZoom:number,blend:number){
     // Include the senior and the two models, never background decoration.
     bounds.makeEmpty()
     for(const root of [senior.root,...combatants.map(c=>c.root)]){
@@ -262,7 +262,8 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     }
     if(bounds.isEmpty())return
     const fraction=safe[1]-safe[0],span=Math.max(.001,bounds.max.y-bounds.min.y)
-    const zoom=Math.min(baseZoom,(2*halfHeight*fraction)/span)
+    const horizontalSpan=Math.max(.001,Math.abs(bounds.min.x),Math.abs(bounds.max.x))
+    const zoom=Math.min(baseZoom,(2*halfHeight*fraction)/span,.91*halfWidth/horizontalSpan)
     const viewCenter=(bounds.max.y+bounds.min.y)*.5+(safe[0]+safe[1]-1)*halfHeight/zoom
     camera.zoom=1+(zoom-1)*blend
     camera.top+=viewCenter*blend
@@ -305,7 +306,17 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     if(annex)senior.root.position.y=worldHeight(senior.root.position.x,senior.root.position.z)
     senior.root.rotation.y+=Math.atan2(Math.sin(facing-senior.root.rotation.y),Math.cos(facing-senior.root.rotation.y))*cameraBlend
     contact.position.copy(senior.root.position);contact.position.y+=.018
-    target.copy(focus);target.x-=.25;target.multiplyScalar(cameraBlend)
+    const cue=p.battleView?.move
+    // One restrained in-and-out move per cue, with no abrupt cuts or idle orbit.
+    // Hit and support cues share the same actor-aware timing as the visible VFX.
+    const sm=(t:number)=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
+    const close=cue&&!quietMotion?sm(battleAge/.17)*sm((fieldMoveSeconds-battleAge)/.26):0
+    const side=cue?.side==='foe'?1:-1
+    battleShot=close>.21?(side>0?'foe-close':'ally-close'):'shoulder'
+    // Cheated over the allied shoulder so the near creature never hides its opponent.
+    combatElevation.set(-9.4+close*(side>0?4:-2),8.5-close*.95,15.8+close*(side<0?-1:1))
+    target.copy(focus);target.x+=-.16+side*.44*close;target.y+=.35+close*.2;target.z-=side*.11*close
+    target.multiplyScalar(cameraBlend)
     camera.position.copy(elevation).lerp(combatElevation,cameraBlend).add(target)
     camera.lookAt(target)
     // Keep the exact board projection during exploration (pointer-to-cell math).
@@ -322,7 +333,8 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     const verticalShift=fit?0:-.12*shortLandscape*cameraBlend
     camera.top=5.75+(halfHeight-5.75)*cameraBlend+verticalShift
     camera.bottom=-5+(-halfHeight+5)*cameraBlend+verticalShift
-    camera.zoom=1+cameraBlend*(.95-.87*shortLandscape)
+    const battleZoom=(1.95-.87*shortLandscape)*(1+close*(1-.57*shortLandscape)*.29)
+    camera.zoom=1+cameraBlend*(battleZoom-1)
     camera.updateProjectionMatrix()
     const battleProgress=quietMotion?1:Math.min(1,battleAge/.69)
     for(const {m,root} of combatants){
@@ -332,7 +344,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       root.rotation.y=facing+(side>0?Math.PI:0)
       m.pose(clock,side<0?p.battleView?.action??'idle':'idle',battleProgress)
     }
-    if(fit){camera.updateMatrixWorld(true);secureProjection(safe,halfHeight,1.95,cameraBlend)}
+    if(fit){camera.updateMatrixWorld(true);secureProjection(safe,halfHeight,halfWidth,battleZoom,cameraBlend)}
     if(p.battleView?.move&&!effects)effects=installFieldBattleEffects(T,scene)
     effects?.(p.battleView?.move,combatants.find(c=>!c.root.userData.isFoe)?.root.position,
       combatants.find(c=>c.root.userData.isFoe)?.root.position,camera,battleAge,quietMotion)
@@ -357,7 +369,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       if('displayField' in m)m.displayField(near?.65:1,a.id==='lantern'?.97:.68)
     }
   }
-  return {get camera(){return panorama?follow:camera},resize,pose,clearTeam,picker,get immersive(){return panorama}}
+  return {get camera(){return panorama?follow:camera},resize,pose,clearTeam,picker,get battleShot(){return battleShot},get immersive(){return panorama}}
 }
 
 // Read only accepted Meadow steps; no private navigation, save or game clock.
@@ -448,6 +460,8 @@ export default function ForestStage(props:Props){
            const {side,kind,damaging}=current.battleView.move
            surface.dataset.fieldMoveEffect=side+':'+(damaging?'attack':kind)
          }else delete surface.dataset.fieldMoveEffect
+         if(current.battleView)surface.dataset.fieldBattleCamera=stage.battleShot
+         else delete surface.dataset.fieldBattleCamera
          surface.dataset.projection=stage.immersive?'perspective':'board'
          renderer.render(scene,stage.camera)
          if(first&&!context!.isContextLost()){
