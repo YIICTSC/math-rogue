@@ -1,0 +1,56 @@
+[
+  {
+    "id": "standard-hs_01-skill",
+    "artifact_id": 17024799364,
+    "run": 49854044843,
+    "path": "public/sfx/enemy-voices/high-school/hs_01/skill.ogg",
+    "sha": "4016effaf8cfffd687033d782ed47dcc28ad75730e32d026c9b3d4840ad2f351",
+    "member": "listen/standard-hs_01-skill-full.ogg",
+    "cap": 2.6
+  },
+  {
+    "id": "vacation-hs_47-defense",
+    "artifact_id": 17024799364,
+    "run": 49854044843,
+    "path": "public/sfx/enemy-voices-vacation/high-school/hs_47/defense.ogg",
+    "sha": "a5029ab66e8f4fb19118c9a4ed77877b1f200f242c24a46707900907111bab10",
+    "member": "listen/vacation-hs_47-defense-full.ogg",
+    "cap": 7.5
+  },
+  {
+    "id": "standard-mg_06-defense",
+    "artifact_id": 17032484831,
+    "run": 49868918942,
+    "path": "public/sfx/enemy-voices/magic/mg_06/defense.ogg",
+    "sha": "5129bdc9d4c656e68d92eb70bc2d777e59e49cc8a21d698547c840e63634fea1",
+    "member": "listen/standard-mg_06-defense-full.ogg",
+    "cap": 2.6
+  },
+  {
+    "id": "vacation-mg_09-defense",
+    "artifact_id": 17035042994,
+    "run": 49875206000,
+    "path": "public/sfx/enemy-voices-vacation/magic/mg_09/defense.ogg",
+    "sha": "29f2b580051dd77abd3dcaa37280dd231931ca734e62cbc722775361d2e3b425",
+    "member": "listen/vacation-mg_09-defense-full.ogg",
+    "cap": 7.5
+  },
+  {
+    "id": "vacation-hs_37-spawn",
+    "artifact_id": 17035592208,
+    "run": 49875206000,
+    "path": "public/sfx/enemy-voices-vacation/high-school/hs_37/spawn.ogg",
+    "sha": "c25989d2f9912d4dd4d25c4312c05168e1c3a903772b22848538e2edd4b3321e",
+    "member": "listen/vacation-hs_37-spawn-full.ogg",
+    "cap": 7.5
+  },
+  {
+    "id": "standard-mg_12-defense",
+    "artifact_id": 17040624102,
+    "run": 49887631280,
+    "path": "public/sfx/enemy-voices/magic/mg_12/defense.ogg",
+    "sha": "64f662b71f07b7ac65c7fe913d714f2249a82cdce6ce040c0007452f07faab04",
+    "member": "standard-mg_12-defense-r104.ogg",
+    "cap": 2.27
+  }
+]
