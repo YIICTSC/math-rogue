@@ -12,5 +12,5 @@ export const legendIds=Object.keys(roster) as LegendId[]
 export const isLegend=(id:string):id is LegendId=>Object.prototype.hasOwnProperty.call(roster,id)
 export const legendResearch=(id:string):Legend|undefined=>isLegend(id)?roster[id]:undefined
 export const legendsHere=(region:string,caught:readonly string[])=>legendIds.filter(id=>roster[id].region===region&&!caught.includes(id))
-export const legendSpecies=Object.fromEntries(legendIds.map(id=>{const p=roster[id];return [id,[p.name,p.element,p.description,p.role,'',p.hp]]})) as {[K in LegendId]:readonly [(typeof roster)[K]['name'],(typeof roster)[K]['element'],string,string,'',number]}
+export const legendSpecies=Object.fromEntries(legendIds.map(id=>{const p=roster[id];return [id,[p.name,p.element,p.description,p.role,'',p.hp]]})) as unknown as {[K in LegendId]:readonly [(typeof roster)[K]['name'],(typeof roster)[K]['element'],string,string,'',number]}
 export function answerLegend(id:string,answer:number){return legendResearch(id)?.correct===answer&&Number.isInteger(answer)}
