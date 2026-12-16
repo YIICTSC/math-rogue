@@ -26,7 +26,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install chromium --with-deps
       - run: |
-          pnpm exec vite --host 127.0.0.1 --port 4197 > /tmp/technique-vite.log 2>&1 &
+          VITE_ENABLE_DEBUG_FEATURES=true pnpm exec vite --host 127.0.0.1 --port 4197 > /tmp/technique-vite.log 2>&1 &
           for retry in {1..80}; do curl -fsS http://127.0.0.1:4197/ >/dev/null && break; sleep 2; done
           node scripts/test-gakuro-monsters-techniques-browser.mjs
       - uses: actions/upload-artifact@v4
