@@ -1,0 +1,141 @@
+name: Irodori validate 320 and perform isolated bulk QA
+on:
+  push:
+    branches: [codex/irodori-rf-complete-bulk-qa]
+  workflow_dispatch:
+    inputs:
+      approved_retry_run:
+        description: Optional additional run ID for retried approved shards
+        required: false
+      require_complete:
+        description: Fail if 320 unique raw IDs are not present
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/checkout@v7
+        with:
+          ref: 1dec6adbad296c611d41075b9a07ad52bb7516b3
+          path: baseline
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/irodori-enemy-rf-manifest.json
+            docs/irodori-enemy-rf-progress.json
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49810135300
+          pattern: rf-candidate-raw-49810135300-shard-*
+          path: ${{ runner.temp }}/rf-downloads/approved
+      - uses: actions/download-artifact@v4
+        if: inputs.approved_retry_run != ''
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.approved_retry_run }}
+          pattern: rf-candidate-raw-*-shard-*
+          path: ${{ runner.temp }}/rf-downloads/approved-retry
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49809196808
+          pattern: provisional-reference-raw-smoke-*
+          path: ${{ runner.temp }}/rf-downloads/provisional-49809196808
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49815138698
+          pattern: provisional-reference-raw-bulk-*
+          path: ${{ runner.temp }}/rf-downloads/provisional-49815138698
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49788108615
+          name: irodori-rf-production-49788108615
+          path: ${{ runner.temp }}/rf-downloads/alternate/C107
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49792130761
+          name: irodori-rf-production-49792130761
+          path: ${{ runner.temp }}/rf-downloads/alternate/C108
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49793546197
+          name: irodori-rf-production-49793546197
+          path: ${{ runner.temp }}/rf-downloads/alternate/C109
+      - name: Assemble and verify source indexes; never load ASR
+        env:
+          RETRY: ${{ inputs.approved_retry_run || '0' }}
+          REQUIRE_COMPLETE: 'true'
+        run: |
+          args=()
+          if [[ "$RETRY" =~ ^[1-9][0-9]+$ ]]; then args+=(--approved-retry-run "$RETRY"); fi
+          if [[ "$REQUIRE_COMPLETE" == true ]]; then args+=(--require-complete); fi
+          mkdir -p "$RUNNER_TEMP/rf-reconciled"
+          cp baseline/docs/irodori-enemy-rf-{manifest,progress}.json "$RUNNER_TEMP/rf-reconciled/"
+          python3 scripts/irodori-enemy-rf-artifact-ingest.py --manifest baseline/docs/irodori-enemy-rf-manifest.json --reference-ledger baseline/docs/irodori-enemy-rf-progress.json --downloads "$RUNNER_TEMP/rf-downloads" --out "$RUNNER_TEMP/rf-reconciled" "${args[@]}"
+          cat "$RUNNER_TEMP/rf-reconciled/coverage.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rf-raw-reconciled-${{ github.run_id }}
+          path: ${{ runner.temp }}/rf-reconciled/
+          retention-days: 30
+          if-no-files-found: error
+  bulk_qa:
+    needs: reconcile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 250
+    env:
+      OMP_NUM_THREADS: 4
+      MKL_NUM_THREADS: 4
+      OPENBLAS_NUM_THREADS: 4
+      PYTHONUNBUFFERED: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: rf-raw-reconciled-${{ github.run_id }}
+          path: ${{ runner.temp }}/rf-reconciled
+      - name: Confirm exact unique ID coverage before loading ASR
+        run: |
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert (d["complete"],d["unique_raw_ready"],d["approved_ready"],d["provisional_ready"],d["accepted_unchanged"],d["qa_executed"])==(True,320,212,108,580,False)' "$RUNNER_TEMP/rf-reconciled/coverage.json"
+          mapfile -d '' indices < <(find "$RUNNER_TEMP/rf-reconciled/approved" "$RUNNER_TEMP/rf-reconciled/provisional" -name raw-index.json -print0)
+          python3 scripts/irodori-enemy-rf-bulk-qa.py --manifest "$RUNNER_TEMP/rf-reconciled/irodori-enemy-rf-manifest.json" --accepted "$RUNNER_TEMP/rf-reconciled/irodori-enemy-rf-progress.json" --reference-ledger "$RUNNER_TEMP/rf-reconciled/irodori-enemy-rf-progress.json" --out "$RUNNER_TEMP/rf-qa" --plan --index "${indices[@]}"
+      - name: Prepare one independent Japanese ASR worker
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+          python3 -m venv "$RUNNER_TEMP/asr"
+          "$RUNNER_TEMP/asr/bin/pip" install --disable-pip-version-check 'faster-whisper==1.2.1' 'pykakasi==2.3.0'
+      - name: Inspect WAV and encoded OGG without adopting anything
+        run: |
+          mapfile -d '' indices < <(find "$RUNNER_TEMP/rf-reconciled/approved" "$RUNNER_TEMP/rf-reconciled/provisional" -name raw-index.json -print0)
+          "$RUNNER_TEMP/asr/bin/python" -u scripts/irodori-enemy-rf-bulk-qa.py --manifest "$RUNNER_TEMP/rf-reconciled/irodori-enemy-rf-manifest.json" --accepted "$RUNNER_TEMP/rf-reconciled/irodori-enemy-rf-progress.json" --reference-ledger "$RUNNER_TEMP/rf-reconciled/irodori-enemy-rf-progress.json" --out "$RUNNER_TEMP/rf-qa" --index "${indices[@]}"
+          cat "$RUNNER_TEMP/rf-qa/summary.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rf-bulk-qa-report-${{ github.run_id }}
+          path: ${{ runner.temp }}/rf-qa/
+          retention-days: 30
+          if-no-files-found: error
