@@ -57,8 +57,22 @@ try{
    fixture.roster[0].bond=2
    await page.evaluate(({key,fixture})=>localStorage.setItem(key,JSON.stringify(fixture)),{key,fixture})
    await launch();await act(b('つづきから'));await screen('field').waitFor()
-   await act(page.locator('[data-forest-toggle]'))
-   await page.locator('[data-forest-view="3d"] canvas').waitFor({timeout:40000})
+   const gfx=[]
+   page.on('console',m=>{if(['warning','error'].includes(m.type()))gfx.push(m.text())})
+   const canvas=page.locator('[data-forest-view="3d"] canvas')
+   // The first Vite import can outlive the application's 12s renderer watchdog.
+   // Retry after the same app has loaded its 3D modules; do not mutate the renderer.
+   for(let attempt=0;attempt<3&&!await canvas.isVisible();attempt++){
+    const toggle=page.getByRole('button',{name:'フィールドを立体表示'})
+    await toggle.waitFor({timeout:16000})
+    await act(toggle)
+    await canvas.waitFor({timeout:14000}).catch(()=>{})
+   }
+   if(!await canvas.isVisible()){
+    console.log('3D fixture unavailable:',await screen('field').innerText(),gfx.slice(-15),errors)
+    await page.screenshot({path:out+'/result-3d-fixture-failure.png'})
+    throw new Error('Live 3D field did not become ready')
+   }
   }
   const original=await save()
   // First inspect reveals a hidden creature; inspect again to begin real combat.
@@ -108,7 +122,7 @@ try{
   assert.equal(await page.locator('[data-gm-battle-xp]').getAttribute('data-gm-battle-xp'),String(earned+bonus))
   const result=screen('result')
   if(threeD)assert.equal(await result.locator('[data-scene-battle=true]').count(),1)
-  for(const viewport of [{width:1920,height:1080},{width:390,height:844},{width:568,height:320}]){
+  for(const viewport of [{width:1920,height:870},{width:390,height:844},{width:568,height:320}]){
    await page.setViewportSize(viewport)
    const ctas=result.locator('.gm-page > .gm-actions:last-child button')
    assert.equal(await ctas.count(),threeD?2:1)
