@@ -56,6 +56,8 @@ async function visit(width,height,requestDebug,lite=false) {
   if(requestDebug) open.searchParams.set('adminDebug','1');
   await page.goto(open.href,{waitUntil:'domcontentloaded',timeout:90000});
   await btn('ミニゲーム').waitFor({timeout:80000});
+  const webNotice=page.getByRole('dialog').filter({has:page.locator('#web-play-limit-title')});
+  if(await webNotice.isVisible())await click(webNotice.getByRole('button',{name:'わかった！',exact:true}));
   for(const label of [/^あとで$/, /^あとで決める$/, /^後で$/]){
     if(await btn(label).isVisible()) await click(btn(label));
   }
