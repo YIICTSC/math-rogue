@@ -7,10 +7,10 @@ import {createIslandVisitHostPreview,type IslandVisitHostGeometry,type IslandVis
 import {captureIslandCottageLayout} from './islandVisitCottageProposal';
 import type {IslandState} from './engine';
 
-type Props={lang:0|1|2;project:()=>IslandVisitHostGeometry|null;cottageIsland?:(recheck?:true)=>IslandState|null;publicVisit?:boolean};
+type Props={lang:0|1|2;project:()=>IslandVisitHostGeometry|null;cottageIsland?:(recheck?:true)=>IslandState|null;publicVisit?:boolean;surface?:'board'|'title'|'picker';hostingAvailable?:boolean;onStartIsland?:()=>void};
 
 /** The explicit localhost experiment and the independently gated public read-only visit. */
-export default function IslandVisitDevEntry({lang,project,cottageIsland,publicVisit=false}:Props){
+export default function IslandVisitDevEntry({lang,project,cottageIsland,publicVisit=false,surface='board',hostingAvailable=true,onStartIsland}:Props){
  const current=useRef(project);current.current=project;
  const opened=useRef<IslandVisitPreview|null>(null);
  const island=useRef(cottageIsland);island.current=cottageIsland;
@@ -59,6 +59,6 @@ export default function IslandVisitDevEntry({lang,project,cottageIsland,publicVi
    try{adapter?.open({confirmed:true});}finally{staged.current=null;}
   },
  }),[adapter,cottagesEnabled]);
- return adapter?<IslandVisitPanel lang={lang} publicVisit={publicVisit} enabled={true} adapter={adapter} hostDraft={hostDraft}/>:null;
+ return adapter?<IslandVisitPanel lang={lang} publicVisit={publicVisit} enabled={true} adapter={adapter} hostDraft={hostDraft} surface={surface} hostingAvailable={hostingAvailable} onStartIsland={onStartIsland}/>:null;
 }
 
