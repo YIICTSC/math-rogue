@@ -1,0 +1,260 @@
+{
+  "run": 49881550678,
+  "individualHashes": true,
+  "adopted": false,
+  "candidates": [
+    {
+      "id": "standard-mg_12-attack",
+      "line": "はっ！反射刃、返す！",
+      "sha": "9ce7c4b06d71034349cd9185f870dee61821c6f3e5445a395c1deee922f7fc80",
+      "og": "c06e53b964fef8a6031f3f89727c870e8a4b97971e08e5a99d2dea4cef5bca43",
+      "ag": [],
+      "expected": "ははんしゃはかえす",
+      "norm": "ははんしゃばんかえす",
+      "reads": [
+        "はっ!反射盤、返す!",
+        "はっ!反射板、返す!",
+        "はっ! 反射板! 返す!",
+        "はっ! 反射板 返す!"
+      ],
+      "hypothesis": "反射刃→反射板。反射刃の確定読みを仮名指定"
+    },
+    {
+      "id": "standard-hs_10-attack",
+      "line": "袖口、凍れ。",
+      "sha": "eb981ad02cf67906a489e08681b0c9ed547ea39de679c0d731103cc1f8f267a0",
+      "og": "d41739bccb027527c663fef0623b1495a5b8b5a2464af9f7e45a9d11d7d17c4e",
+      "ag": [],
+      "expected": "そでぐちこおれ",
+      "norm": "そでぐちこうれい",
+      "reads": [
+        "袖口恒例",
+        "袖口恒例",
+        "袖口高齢",
+        "袖口高齢"
+      ],
+      "hypothesis": "凍れ→恒例/高齢。こおれ仮名指定"
+    },
+    {
+      "id": "standard-mg_21-skill",
+      "line": "災星、開花。",
+      "sha": "813ab21d2df87431d5023e5a251f9083f221206d9d9affe9c2a2d08a0a84659d",
+      "og": "a028371ca126dfdfa73d25753945fb0bea29d75fdf99b394e2e530ba9775b8a0",
+      "ag": [
+        [
+          "delete",
+          "いか",
+          ""
+        ]
+      ],
+      "expected": "さいほしかいか",
+      "norm": "さいせいげか",
+      "reads": [
+        "再生外科",
+        "再生外科",
+        "再生外科",
+        "再生外科"
+      ],
+      "hypothesis": "災星・開花→再生外科。確定した術名を仮名指定"
+    },
+    {
+      "id": "standard-hs_45-attack",
+      "line": "せいっ！茶杓、鋭く！",
+      "sha": "52d09fab5be20b3f5ed7faa15f513080388f3ae0d7dcb539ae747a1c628e99e9",
+      "og": "39d243344d05c2b4e5ac1f95e7f8e296875f136f4a28f04f504e10f79a0be540",
+      "ag": [],
+      "expected": "せいちゃしゃくするどく",
+      "norm": "せいちゃいろするどく",
+      "reads": [
+        "せいっ!茶色、鋭く!",
+        "せいっ!茶色、鋭く!",
+        "せい!茶色!スルドク!",
+        "せい!茶色!スルドク!"
+      ],
+      "hypothesis": "茶杓→茶色。ちゃしゃく仮名指定"
+    },
+    {
+      "id": "standard-hs_12-damage",
+      "line": "うおっ、羽が散った。",
+      "sha": "462ba59cec82729f9dc48edf4c0215565c8601117f1b10b4ae8d4d8ba8061c3b",
+      "og": "7521b579025d955d122191726e5a7a22fe008767d99c11d1911102efc8ee48f2",
+      "ag": [],
+      "expected": "うおっはねがちった",
+      "norm": "うおはねがちって",
+      "reads": [
+        "うお、羽が散って",
+        "うお、羽が散って",
+        "うお、羽が散って",
+        "うお、羽が散って"
+      ],
+      "hypothesis": "散った→散って。ちったと終止"
+    },
+    {
+      "id": "standard-mg_12-defense",
+      "line": "鏡壁、展開。",
+      "sha": "838fb2085ecaeae5d709b256fa136645ab28a0a0659bdb546cf3a7050709c477",
+      "og": "8dec936f9fcf6e50c5a74fa76d3c9b7c611ede6ea6f5be9358781f61bec2c84a",
+      "ag": [],
+      "expected": "かがみかべてんかい",
+      "norm": "ひょうへきてんかい",
+      "reads": [
+        "氷壁展開",
+        "氷壁 展開",
+        "表壁展開",
+        "表壁展開"
+      ],
+      "hypothesis": "鏡壁→氷壁/表壁。かがみかべを仮名指定"
+    },
+    {
+      "id": "standard-hs_19-skill",
+      "line": "限定品、没収。",
+      "sha": "d1f0944097f1139efe3468214523d3290e16fdb12d7fc48d42ad6ee4810e3b46",
+      "og": "a0eb085c009784a1ccc2a5a3459d89f7bb832965071f41ecbd59ec306adbe74c",
+      "ag": [],
+      "expected": "げんていひんぼっしゅう",
+      "norm": "げんていひんぼしゅう",
+      "reads": [
+        "限定品募集",
+        "限定品募集",
+        "限定品募集",
+        "限定品募集"
+      ],
+      "hypothesis": "没収→募集。語中促音ぼっしゅう"
+    },
+    {
+      "id": "standard-hs_48-attack",
+      "line": "えいっ！台詞で刺す！",
+      "sha": "93cd1a9b81e7ce66b79acdcb433e6f3fd966a0cd1dffbcb9b3d8da8ebcfc0a72",
+      "og": "c3931941bb62fadd8865ff17097f56a614fcd15eeaf3321c5428a0052b8c53de",
+      "ag": [],
+      "expected": "えいっせりふでさす",
+      "norm": "はいせりふでさす",
+      "reads": [
+        "はい、セリフで刺す",
+        "はい、セリフで刺す",
+        "はい、セリフでさす",
+        "はい、セリフでさす"
+      ],
+      "hypothesis": "えいっ→はい。語頭が違うため促音同義ではない"
+    },
+    {
+      "id": "standard-mg_01-attack",
+      "line": "たあっ！魔剣、一閃！",
+      "sha": "6c9ce114969aa4ad62f0dff3b310d20d84249cfc472085aa1dc70b1cc08cd7cc",
+      "og": "42b6a6a19aa86762c85b7985fe327704c8b973a08fbfac7c3cc000ef3d59d9b6",
+      "ag": [],
+      "expected": "たあっまけんいっせん",
+      "norm": "さあまけんいっせん",
+      "reads": [
+        "さあ、負けん一戦!",
+        "さあ、負けん一戦!",
+        "さあ、負けんいっせん!",
+        "さあ、負けんいっせん!"
+      ],
+      "hypothesis": "たあっ→さあ。叫びの語頭を明瞭に"
+    }
+  ],
+  "negativeControls": [
+    {
+      "id": "standard-hs_32-defense",
+      "line": "甘いっ、定理で守る。",
+      "sha": "73694663ba4eb6f12717b1e411a9baa26eefa8c3aa0eb2b9944627d23bab715e",
+      "og": "0a5acd3dbfc7c0db2c3538087cb36d5c3223ab0b0ec9320157cf0631b901aaf9",
+      "ag": [],
+      "expected": "あまいっていりでまもる",
+      "norm": "あまいていりでまもる",
+      "reads": [
+        "甘い!定理で守る!",
+        "甘い!定理で守る!",
+        "甘い!定理で守る!",
+        "甘い!定理で守る!"
+      ]
+    },
+    {
+      "id": "standard-mg_00-attack",
+      "line": "そこっ！火花、跳べ！",
+      "sha": "4714f8e1e8bf6ad7ed63a68304ce0b5ece48942297348b0bfee5b84fe0da7c59",
+      "og": "7ef67c01332cbd7a3be75b05de19353e1a44cc528cff1816a9647f4ba4c3c3ca",
+      "ag": [],
+      "expected": "そこっひばなとべ",
+      "norm": "そこひばなとべ",
+      "reads": [
+        "そこ、ヒバナ、飛べ!",
+        "そこ、ヒバナ、飛べ!",
+        "そこ!火花!飛べ!",
+        "そこ!火花!飛べ!"
+      ]
+    },
+    {
+      "id": "standard-mg_20-skill",
+      "line": "大校則、発布。",
+      "sha": "f3110d8a309540dbe168a578d9d0ca10c260b54f78edfb735f47c6410532b886",
+      "og": "edbd62dcf45069cb6240d39a65b2f77d979fb7a312cfa0c1e291ff478031caa2",
+      "ag": [
+        [
+          "insert",
+          "",
+          "おお"
+        ]
+      ],
+      "expected": "だいこうそくはっぷ",
+      "norm": "おおだかそくはっぷ",
+      "reads": [
+        "大高速 ハップ",
+        "大高速 ハップ",
+        "大高速 ハップ",
+        "大高速、発布"
+      ]
+    },
+    {
+      "id": "standard-mg_02-spawn",
+      "line": "貸出魔法です。",
+      "sha": "dfdeeefe95281011aa8569119bc33ce2d226d2629fb8ddc331d3ab4863ec8321",
+      "og": "8c1e2b532c9a0010517bcd11cb969042aed65123a203b7bda54382611845f079",
+      "ag": [],
+      "expected": "たいしゅつまほうです",
+      "norm": "かしだしまほうです",
+      "reads": [
+        "貸し出し魔法です",
+        "貸し出し魔法です",
+        "かし出し魔法です",
+        "かし出し魔法です"
+      ]
+    },
+    {
+      "id": "standard-mg_18-spawn",
+      "line": "星を番える。",
+      "sha": "0f49ea7e26c899291a25a5ebef53922423d669e98639cd490385cbf439f6687a",
+      "og": "0631465050571b91086db7303ed6382e3e46e061196037282cd3add899a91017",
+      "ag": [],
+      "expected": "ほしをばんえる",
+      "norm": "ほしをつがえる",
+      "reads": [
+        "星を継がえる",
+        "星を継がえる",
+        "星をつがえる!",
+        "星をつがえる!"
+      ]
+    },
+    {
+      "id": "standard-mg_05-attack",
+      "line": "月札、祓え。",
+      "sha": "9de77aac095328411550dac084e38c09707984a9588ae26f0cd3423133354ea4",
+      "og": "c588196fc0076f1b049c36e32e17734b9a7f29aabe944e609b6a3d5660ddcff8",
+      "ag": [],
+      "expected": "がつさつふつえ",
+      "norm": "がつさつはらえ",
+      "reads": [
+        "月札払え",
+        "月札払え",
+        "月札払え",
+        "月札 払え"
+      ]
+    }
+  ],
+  "externalControls": [
+    "100本=ひゃっぽん",
+    "10m=じゅうめーとる",
+    "C107 hs_00 attack raw追加/OGGスイカ: different lexical content, not a small sokuon case"
+  ]
+}
