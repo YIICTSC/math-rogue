@@ -40,7 +40,13 @@ def main():
         for e in selection['targets']:
             rid=e['id']
             assert rid in approved and rid not in exclusion and rid not in picked,rid
-            assert e.get('classification')=='confirmed_synthesis_defect' and e.get('defect') in allowed,rid
+            kind=selection.get('selection_type','validated_defect')
+            assert kind in {'validated_defect','consensus_diagnostic'},rid
+            if kind=='consensus_diagnostic':
+                assert e.get('classification')=='multi_asr_disagreement_diagnostic' and e.get('source_text')==approved[rid]['text'],rid
+                assert e.get('reading_variant') is None or re.fullmatch(r'[ぁ-ゖァ-ヺー、。！？]+',e['reading_variant']),rid
+            else:
+                assert e.get('classification')=='confirmed_synthesis_defect' and e.get('defect') in allowed and 'reading_variant' not in e,rid
             assert e.get('reference_status')=='approved' and e.get('speaker')==approved[rid]['speaker'],rid
             assert re.fullmatch('[0-9a-f]{64}',e.get('source_raw_sha256','')) and isinstance(e.get('review'),str) and e['review'].strip(),rid
             assert type(e.get('prev_round')) is int and e['prev_round']!=reround,rid
@@ -93,7 +99,7 @@ def main():
             while f'{rid}-r{rnd}-0' in ledger['attempts']: rnd+=1
             key=f'{rid}-r{rnd}-0'
             s=rf.seed(key)
-            spoken=rf.READING_OVERRIDES.get(rid,row['text'])
+            spoken=picked.get(rid,{}).get('reading_variant') or rf.READING_OVERRIDES.get(rid,row['text'])
             count=len(rf.normalized(spoken))+sum('\u4e00'<=c<='\u9fff' for c in spoken)
             seconds=round(max(1.25,min(8.5,(0.55+0.14*count)*1.15)),2)
             budget=picked.get(rid,{}).get('seconds_override')
@@ -109,7 +115,7 @@ def main():
             wav=out/(key+'.wav');save_wav(wav,result.audio,result.sample_rate)
             with wave.open(str(wav),'rb') as w: duration=round(1000*w.getnframes()/w.getframerate())
             entry={'id':rid,'path':row['path'],'speaker':speaker,'text':row['text'],'spoken_text':spoken,'caption':cap,
-                   'expected_reading':rf.QA_ONLY_READINGS.get(rid,rf.READING_OVERRIDES.get(rid,row['text'])),
+                   'expected_reading':picked.get(rid,{}).get('reading_variant') or rf.QA_ONLY_READINGS.get(rid,rf.READING_OVERRIDES.get(rid,row['text'])),
                    'seconds':seconds,'max_seconds':seconds+.35,'seed':s,'round':rnd,'attempt_key':key,'file':wav.name,
                    'reference_sha256':expected,'raw_sha256':rf.sha(wav),'raw_bytes':wav.stat().st_size,'duration_ms':duration,
                    'reference_status':'approved','verdict':'pending'}
