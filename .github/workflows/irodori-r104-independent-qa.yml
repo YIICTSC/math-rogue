@@ -1,0 +1,101 @@
+name: Isolated R104 nine-candidate audio comparison
+on:
+  push:
+    branches: [codex/irodori-enemy-approved-rerender]
+    paths: [.github/workflows/irodori-r104-independent-qa.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Install independent line verifier
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -o Dir::Etc::sourceparts="-" -o Dir::Etc::sourcelist="sources.list.d/ubuntu.sources" -o APT::Get::List-Cleanup="0"
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python -m pip install --disable-pip-version-check 'faster-whisper==1.2.1' 'pykakasi==2.3.0'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49828263218
+          name: rf-raw-reconciled-49828263218
+          github-token: ${{ github.token }}
+          path: old
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49881959516
+          name: rf-reviewed-rerender-49881959516-shard-0
+          github-token: ${{ github.token }}
+          path: new0
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49881959516
+          name: rf-reviewed-rerender-49881959516-shard-1
+          github-token: ${{ github.token }}
+          path: new1
+      - name: Check indexed bytes, codec and both ASR engines
+        run: |
+          mkdir result
+          python - <<'PY'
+          import hashlib,json,subprocess,re,wave
+          from pathlib import Path
+          import numpy as np
+          from faster_whisper import WhisperModel
+          import pykakasi
+          roster=json.loads(r'''[{"id":"standard-mg_12-attack","speaker":"ENEMY_MG_12","classification":"multi_asr_disagreement_diagnostic","reference_status":"approved","source_text":"はっ！反射刃、返す！","source_raw_sha256":"9ce7c4b06d71034349cd9185f870dee61821c6f3e5445a395c1deee922f7fc80","prev_round":101,"review":"Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.","reading_variant":"はっ！はんしゃは、かえす！"},{"id":"standard-hs_10-attack","speaker":"ENEMY_HS_10","classification":"multi_asr_disagreement_diagnostic","reference_status":"approved","source_text":"袖口、凍れ。","source_raw_sha256":"eb981ad02cf67906a489e08681b0c9ed547ea39de679c0d731103cc1f8f267a0","prev_round":101,"review":"Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.","reading_variant":"そでぐち、こおれ。"},{"id":"standard-mg_21-skill","speaker":"ENEMY_MG_21","classification":"multi_asr_disagreement_diagnostic","reference_status":"approved","source_text":"災星、開花。","source_raw_sha256":"813ab21d2df87431d5023e5a251f9083f221206d9d9affe9c2a2d08a0a84659d","prev_round":101,"review":"Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Preserve unchanged original spelling; rare coined reading is not author-confirmed."},{"id":"standard-hs_45-attack","speaker":"ENEMY_HS_45","classification":"multi_asr_disagreement_diagnostic","reference_status":"approved","source_text":"せいっ！茶杓、鋭く！","source_raw_sha256":"52d09fab5be20b3f5ed7faa15f513080388f3ae0d7dcb539ae747a1c628e99e9","prev_round":101,"review":"Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.","reading_variant":"せいっ！ちゃしゃく、するどく！"},{"id":"standard-hs_12-damage","speaker":"ENEMY_HS_12","classification":"multi_asr_disagreement_diagnostic","reference_status":"approved","source_text":"うおっ、羽が散った。","source_raw_sha256":"462ba59cec82729f9dc48edf4c0215565c8601117f1b10b4ae8d4d8ba8061c3b","prev_round":101,"review":"Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.","reading_variant":"うおっ、はねがちった。"},{"id":"standard-mg_12-defense","speaker":"ENEMY_MG_12","classification":"multi_asr_disagreement_diagnostic","reference_status":"approved","source_text":"鏡壁、展開。","source_raw_sha256":"838fb2085ecaeae5d709b256fa136645ab28a0a0659bdb546cf3a7050709c477","prev_round":101,"review":"Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.","reading_variant":"かがみかべ、てんかい。"},{"id":"standard-hs_19-skill","speaker":"ENEMY_HS_19","classification":"multi_asr_disagreement_diagnostic","reference_status":"approved","source_text":"限定品、没収。","source_raw_sha256":"d1f0944097f1139efe3468214523d3290e16fdb12d7fc48d42ad6ee4810e3b46","prev_round":101,"review":"Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.","reading_variant":"げんていひん、ぼっしゅう。"},{"id":"standard-hs_48-attack","speaker":"ENEMY_HS_48","classification":"multi_asr_disagreement_diagnostic","reference_status":"approved","source_text":"えいっ！台詞で刺す！","source_raw_sha256":"93cd1a9b81e7ce66b79acdcb433e6f3fd966a0cd1dffbcb9b3d8da8ebcfc0a72","prev_round":101,"review":"Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.","reading_variant":"えいっ！せりふでさす！"},{"id":"standard-mg_01-attack","speaker":"ENEMY_MG_01","classification":"multi_asr_disagreement_diagnostic","reference_status":"approved","source_text":"たあっ！魔剣、一閃！","source_raw_sha256":"6c9ce114969aa4ad62f0dff3b310d20d84249cfc472085aa1dc70b1cc08cd7cc","prev_round":101,"review":"Frozen evidence roster c292766ff4e268dc775aceec27227b2640f29a49, QA run 49881550678. Multi-ASR hypothesis only, not ground truth. Use existing adjudicated reading from roster.","reading_variant":"たあっ！まけん、いっせん！"}]''')
+          selected={x['id']:x for x in roster}
+          def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          rows={}
+          for name in ('old','new0','new1'):
+              rows[name]={}
+              for ix in Path(name).rglob('raw-index.json'):
+                  for r in json.loads(ix.read_text())['outputs']:
+                      if r['id'] not in selected:continue
+                      if name=='old' and r.get('round')!=101:continue
+                      assert r['id'] not in rows[name]
+                      raw=ix.parent/r['file']
+                      assert digest(raw)==r['raw_sha256'] and r['text']==selected[r['id']]['source_text']
+                      if name=='old':assert r['raw_sha256']==selected[r['id']]['source_raw_sha256']
+                      else:assert r['reference_status']=='approved' and r['round']==104
+                      rows[name][r['id']]=(r,raw)
+          new=rows['new0']|rows['new1']
+          assert len(new)==sum(len(rows[n]) for n in ('new0','new1'))==9 and set(new)==set(rows['old'])==set(selected)
+          print('EXACT_9_HASHES',json.dumps({k:v[0]['raw_sha256'] for k,v in new.items()}),flush=True)
+          models={k:WhisperModel(k,device='cpu',compute_type='int8',cpu_threads=3) for k in ('small','medium')}
+          kak=pykakasi.kakasi()
+          def norm(s):return ''.join(c for x in kak.convert(s) for c in x['hira'].lower() if 'ぁ'<=c<='ゖ' or c=='ー')
+          ff=['ffmpeg','-v','error','-y']
+          out=Path('result'); report=[]
+          for name,(new_entry,new_wav) in new.items():
+              old_entry,old_wav=rows['old'][name]
+              assert old_entry['reference_sha256']==new_entry['reference_sha256']
+              item={'id':name,'script':new_entry['text'],'authored_expected':new_entry['expected_reading'],'old_cap':old_entry['max_seconds'],'versions':{}}
+              for version,entry,wav in [('old',old_entry,old_wav),('r104',new_entry,new_wav)]:
+                  ogg=out/(name+'-'+version+'.ogg')
+                  subprocess.run([*ff,'-i',str(wav),'-af','loudnorm=I=-18:TP=-1.5:LRA=7','-ac','1','-ar','48000','-c:a','libvorbis','-q:a','5',str(ogg)],check=True)
+                  v=item['versions'][version]={'sha':digest(wav),'ogg_sha':digest(ogg),'attempt_cap':entry['max_seconds'],'seed':entry['seed'],'checks':{}}
+                  for fmt,media in [('wav',wav),('ogg',ogg)]:
+                      pcm=np.frombuffer(subprocess.check_output([*ff,'-i',str(media),'-f','f32le','-ac','1','-ar','16000','pipe:1']),dtype='<f4').copy()
+                      length=len(pcm)/16000
+                      log=subprocess.run(['ffmpeg','-hide_banner','-i',str(media),'-af','silencedetect=n=-40dB:d=0.35','-f','null','-'],capture_output=True,text=True,check=True).stderr
+                      gaps=[[float(a),float(b)] for a,b in zip(re.findall(r'silence_start: ([\d.]+)',log),re.findall(r'silence_end: ([\d.]+)',log))]
+                      q=v['checks'][fmt]={'duration':length,'within_old_cap':length<=old_entry['max_seconds'],'within_attempt_cap':length<=entry['max_seconds'],'internal_gaps':[g for g in gaps if g[0]>.15 and g[1]<length-.15],'asr':{}}
+                      expected=norm(new_entry['expected_reading'])
+                      for mk,model in models.items():
+                          segs,_=model.transcribe(pcm,language='ja',beam_size=5,vad_filter=True,vad_parameters={'min_silence_duration_ms':175},word_timestamps=True,condition_on_previous_text=False)
+                          segs=list(segs)
+                          transcript=''.join(s.text for s in segs)
+                          q['asr'][mk]={'read':transcript,'kana':norm(transcript),'expected_kana':expected,'exact':norm(transcript)==expected,'speech':[[s.start,s.end,s.text] for s in segs],'separate_segments_after_exact_prefix':[s.text for i,s in enumerate(segs) if i>0 and norm(''.join(a.text for a in segs[:i]))==expected]}
+              report.append(item)
+              print('PAIR',json.dumps(item,ensure_ascii=False),flush=True)
+              (out/'r104-comparison.json').write_text(json.dumps({'human_listening':False,'approval':False,'report':report},ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: irodori-r104-nine-comparison
+          path: result/
+          retention-days: 30
