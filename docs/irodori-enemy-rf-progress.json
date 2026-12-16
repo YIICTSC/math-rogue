@@ -450045,6 +450045,464 @@
       },
       "reference_sha256": "7d2314980b076b885ff5973cdfb73a9f15000c503237bea20d645789faf02411",
       "sha256": "a89d471e12f14361a376c57734b78fd18ab7fedc262f4982c8e4e0bbb32eb9c0"
+    },
+    "standard-hs_05-attack-r4-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_05/attack.ogg",
+      "text": "たあっ！拘束します！",
+      "speaker": "ENEMY_HS_05",
+      "gender": "male",
+      "seed": 712462954,
+      "seconds": 2.24,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は鎖の執行部員。外見は制服の上から鎖を巻き、処罰札を持つ執行役。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "たあっ！拘束します！",
+      "raw": {
+        "passed": false,
+        "transcript": "さあ、拘束します",
+        "reading": "さあこうそくします",
+        "expected_reading": "たあっこうそくします",
+        "exact": false,
+        "duration": 2.24,
+        "rms": 0.1365070939064026,
+        "peak": 0.9929927587509155,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.32,
+            "probability": 0.12562167644500732
+          },
+          {
+            "text": "あ、",
+            "start": 0.32,
+            "end": 1.06,
+            "probability": 0.8660921454429626
+          },
+          {
+            "text": "拘",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.9680494964122772
+          },
+          {
+            "text": "束",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9974109530448914
+          },
+          {
+            "text": "します",
+            "start": 1.54,
+            "end": 1.9,
+            "probability": 0.9939892292022705
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.391271,
+            "end": 1.040146
+          }
+        ],
+        "last_sound": 1.94,
+        "tail_after_asr": 0.040000000000000036
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "さあ、拘束します",
+        "reading": "さあこうそくします",
+        "expected_reading": "たあっこうそくします",
+        "exact": false,
+        "duration": 2.24,
+        "rms": 0.11399983614683151,
+        "peak": 0.8118190169334412,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "さ",
+            "start": 0.0,
+            "end": 0.3,
+            "probability": 0.10973557829856873
+          },
+          {
+            "text": "あ、",
+            "start": 0.3,
+            "end": 1.06,
+            "probability": 0.862810492515564
+          },
+          {
+            "text": "拘",
+            "start": 1.14,
+            "end": 1.38,
+            "probability": 0.9657357037067413
+          },
+          {
+            "text": "束",
+            "start": 1.38,
+            "end": 1.54,
+            "probability": 0.9971408843994141
+          },
+          {
+            "text": "します",
+            "start": 1.54,
+            "end": 1.9,
+            "probability": 0.9932982325553894
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.363917,
+            "end": 1.040229
+          }
+        ],
+        "last_sound": 1.9000000000000001,
+        "tail_after_asr": 2.220446049250313e-16
+      },
+      "reference_sha256": "7e6b2fea3fbabe380f33dcc7e3d95190273c7a6e6e4d27bfb9f89f14657bd392",
+      "sha256": "e34b1bdcbf202e17aaf0d027262abf6acb00a0af357498e7f3894ccc3fdcd8e9"
+    },
+    "standard-hs_15-attack-r4-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_15/attack.ogg",
+      "text": "やあっ！止まってください！",
+      "speaker": "ENEMY_HS_15",
+      "gender": "male",
+      "seed": 939708401,
+      "seconds": 2.56,
+      "caption": "男性の架空のアニメRPGキャラクター。役柄は新米風紀委員。外見は少し大きい腕章、真新しい手帳、緊張した立ち姿。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "やあっ！止まってください！",
+      "raw": {
+        "passed": false,
+        "transcript": "やあ、止まってください",
+        "reading": "やあとまってください",
+        "expected_reading": "やあっとまってください",
+        "exact": false,
+        "duration": 2.56,
+        "rms": 0.1417674869298935,
+        "peak": 0.9146392941474915,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.4276333451271057
+          },
+          {
+            "text": "あ、",
+            "start": 0.4,
+            "end": 1.34,
+            "probability": 0.1951843649148941
+          },
+          {
+            "text": "止",
+            "start": 1.5,
+            "end": 1.6,
+            "probability": 0.9075440168380737
+          },
+          {
+            "text": "ま",
+            "start": 1.6,
+            "end": 1.84,
+            "probability": 0.9902099370956421
+          },
+          {
+            "text": "って",
+            "start": 1.84,
+            "end": 2.0,
+            "probability": 0.9952547550201416
+          },
+          {
+            "text": "ください",
+            "start": 2.0,
+            "end": 2.4,
+            "probability": 0.8047175407409668
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.3475,
+            "end": 1.327104
+          }
+        ],
+        "last_sound": 2.42,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "や、止まってください",
+        "reading": "やとまってください",
+        "expected_reading": "やあっとまってください",
+        "exact": false,
+        "duration": 2.56,
+        "rms": 0.10820469260215759,
+        "peak": 0.6731767654418945,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "や、",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.39728233218193054
+          },
+          {
+            "text": "止",
+            "start": 1.36,
+            "end": 1.6,
+            "probability": 0.873778223991394
+          },
+          {
+            "text": "ま",
+            "start": 1.6,
+            "end": 1.84,
+            "probability": 0.9851002097129822
+          },
+          {
+            "text": "って",
+            "start": 1.84,
+            "end": 2.02,
+            "probability": 0.9966815114021301
+          },
+          {
+            "text": "ください",
+            "start": 2.02,
+            "end": 2.4,
+            "probability": 0.8132306337356567
+          }
+        ],
+        "gaps": [
+          {
+            "start": 0.343542,
+            "end": 1.331187
+          }
+        ],
+        "last_sound": 2.42,
+        "tail_after_asr": 0.020000000000000018
+      },
+      "reference_sha256": "c85d25bc855307ca4a6ebce05850761e2a50116799c1503481b23a12edea2ce8",
+      "sha256": "ec65d585e3e5a50e1229df67cee4fe38a56ebeb3b7ebdd10d0d5577a8c37c0d6"
+    },
+    "standard-hs_43-damage-r4-0": {
+      "path": "public/sfx/enemy-voices/high-school/hs_43/damage.ogg",
+      "text": "くっ、ピント外れ。",
+      "speaker": "ENEMY_HS_43",
+      "gender": "female",
+      "seed": 1778911559,
+      "seconds": 1.92,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は新聞部カメラマン。外見は大型カメラ、フラッシュ、首から下げた予備フィルム。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "くっ、ピント外れ。",
+      "raw": {
+        "passed": false,
+        "transcript": "ピント外れ",
+        "reading": "ぴんとはずれ",
+        "expected_reading": "くっぴんとはずれ",
+        "exact": false,
+        "duration": 1.92,
+        "rms": 0.15432532131671906,
+        "peak": 1.0019683837890625,
+        "clip_fraction": 9.765625e-05,
+        "words": [
+          {
+            "text": "ピ",
+            "start": 0.0,
+            "end": 0.94,
+            "probability": 0.27437901496887207
+          },
+          {
+            "text": "ント",
+            "start": 0.94,
+            "end": 1.26,
+            "probability": 0.8573956489562988
+          },
+          {
+            "text": "外",
+            "start": 1.26,
+            "end": 1.58,
+            "probability": 0.7521709203720093
+          },
+          {
+            "text": "れ",
+            "start": 1.58,
+            "end": 1.8,
+            "probability": 0.9924929738044739
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.74,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "ピント外れ",
+        "reading": "ぴんとはずれ",
+        "expected_reading": "くっぴんとはずれ",
+        "exact": false,
+        "duration": 1.92,
+        "rms": 0.12012393772602081,
+        "peak": 0.7832162380218506,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "ピ",
+            "start": 0.0,
+            "end": 0.96,
+            "probability": 0.2340508997440338
+          },
+          {
+            "text": "ント",
+            "start": 0.96,
+            "end": 1.26,
+            "probability": 0.849337637424469
+          },
+          {
+            "text": "外",
+            "start": 1.26,
+            "end": 1.56,
+            "probability": 0.7495017647743225
+          },
+          {
+            "text": "れ",
+            "start": 1.56,
+            "end": 1.8,
+            "probability": 0.9911952018737793
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.74,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "96020c4f5f5806854c26963b4a8553a1ff255f885fb8d5a60035a823abc9839d",
+      "sha256": "1ac4c49170a808ac800fce90776e9113f35c5fccef24a3a6080bf61266eb8541"
+    },
+    "standard-mg_06-attack-r4-0": {
+      "path": "public/sfx/enemy-voices/magic/mg_06/attack.ogg",
+      "text": "せいっ！棘よ、走れ！",
+      "speaker": "ENEMY_MG_06",
+      "gender": "female",
+      "seed": 91012696,
+      "seconds": 2.08,
+      "caption": "女性の架空のアニメRPGキャラクター。役柄は茨庭の魔導士。外見は茨の杖、緑のローブ、花弁の結界をまとう魔導士。役柄に合う年齢感と声の高さ、明瞭な日本語。戦闘の掛け声。鋭い立ち上がりと力強いアクセント。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。",
+      "asr_model": "medium",
+      "spoken_text": "せいっ！棘よ、走れ！",
+      "raw": {
+        "passed": false,
+        "transcript": "せい!トゲよ!走れ!",
+        "reading": "せいとげよはしれ",
+        "expected_reading": "せいっなつめよはしれ",
+        "exact": false,
+        "duration": 2.08,
+        "rms": 0.11508609354496002,
+        "peak": 0.8402692079544067,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "せ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.18529252707958221
+          },
+          {
+            "text": "い!",
+            "start": 0.4,
+            "end": 0.72,
+            "probability": 0.9805572032928467
+          },
+          {
+            "text": "ト",
+            "start": 0.82,
+            "end": 0.88,
+            "probability": 0.4102422893047333
+          },
+          {
+            "text": "ゲ",
+            "start": 0.88,
+            "end": 0.96,
+            "probability": 0.9980887770652771
+          },
+          {
+            "text": "よ!",
+            "start": 0.96,
+            "end": 1.24,
+            "probability": 0.805910587310791
+          },
+          {
+            "text": "走",
+            "start": 1.38,
+            "end": 1.52,
+            "probability": 0.8760738968849182
+          },
+          {
+            "text": "れ!",
+            "start": 1.52,
+            "end": 1.68,
+            "probability": 0.9989978671073914
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0
+      },
+      "encoded": {
+        "passed": false,
+        "transcript": "せい!トゲよ!走れ!",
+        "reading": "せいとげよはしれ",
+        "expected_reading": "せいっなつめよはしれ",
+        "exact": false,
+        "duration": 2.08,
+        "rms": 0.08869455754756927,
+        "peak": 0.6693553924560547,
+        "clip_fraction": 0.0,
+        "words": [
+          {
+            "text": "せ",
+            "start": 0.0,
+            "end": 0.4,
+            "probability": 0.20041631162166595
+          },
+          {
+            "text": "い!",
+            "start": 0.4,
+            "end": 0.72,
+            "probability": 0.9775933027267456
+          },
+          {
+            "text": "ト",
+            "start": 0.82,
+            "end": 0.88,
+            "probability": 0.5000771284103394
+          },
+          {
+            "text": "ゲ",
+            "start": 0.88,
+            "end": 0.96,
+            "probability": 0.9977911710739136
+          },
+          {
+            "text": "よ!",
+            "start": 0.96,
+            "end": 1.24,
+            "probability": 0.821243941783905
+          },
+          {
+            "text": "走",
+            "start": 1.38,
+            "end": 1.52,
+            "probability": 0.8406257629394531
+          },
+          {
+            "text": "れ!",
+            "start": 1.52,
+            "end": 1.68,
+            "probability": 0.9989756345748901
+          }
+        ],
+        "gaps": [],
+        "last_sound": 1.6400000000000001,
+        "tail_after_asr": 0
+      },
+      "reference_sha256": "d4eeb4d51f7b12db58cfbf2d913aa5da17db22d06f5ef4faa31a24003afb5731",
+      "sha256": "ca37a07419127c4d44055fd1c3e835e0727b03f43c6881c27fd949d132373509"
     }
   },
   "remaining": 320
