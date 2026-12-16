@@ -49,12 +49,10 @@ try{
   }
   await launch()
   const title=screen('title'), lobby=screen('onlineBattle'),entry=title.locator('[data-monsters-online-entry]')
-  const role=()=>lobby.getByRole('status')
   const noMatchButtons=()=>lobby.getByRole('button',{name:/部屋を|招待|マッチング|参加する/})
   let socketBefore=sockets.length, requestsBefore=outbound.length
   await entry.tap();await lobby.waitFor()
-  assert.match(await role().innerText(),/通信対戦は準備中/)
-  assert.match(await lobby.innerText(),/冒険を始めて、相棒を選ぶとここに表示/)
+  assert.match(await lobby.innerText(),/冒険を始めて、相棒を選ぶと通信対戦を遊べます/)
   assert.equal(await lobby.locator('[data-monsters-online-partner]').count(),0)
   assert.equal(await noMatchButtons().count(),0)
   assert.equal((await save()),null)
@@ -71,10 +69,12 @@ try{
   await entry.tap();await lobby.waitFor()
   const card=lobby.locator('[data-monsters-online-partner]')
   assert.equal(await card.count(),1)
-  assert.match(await card.innerText(),/先頭/)
   assert.match(await card.innerText(),/Lv\. 1/)
-  assert.match(await role().innerText(),/部屋の作成・参加はできません/)
-  assert.equal(await noMatchButtons().count(),0)
+  const host=lobby.locator('[data-monsters-online-host]')
+  if(await host.count()){
+   assert.equal(await host.isEnabled(),true)
+   assert.equal(await lobby.locator('[data-monsters-online-join]').isDisabled(),true)
+  }else assert.match(await lobby.getByRole('status').innerText(),/設定されていません|オフライン版/)
   assert.deepEqual(await save(),own)
   await b('冒険の続きへ',lobby).click({trial:true})
   const bounds=await b('冒険の続きへ',lobby).boundingBox()
@@ -86,7 +86,7 @@ try{
   await entry.tap();await act(b('冒険の続きへ',lobby));await field.waitFor()
   assert.deepEqual(await save(),own)
   assert.deepEqual(errors,[])
-  console.log('PASS '+kind+': debug title ↔ online entry; fresh/save team, continue, no match or network')
+  console.log('PASS '+kind+': debug title ↔ online entry; fresh/save team, continue, no automatic network')
   await context.close()
  }
 }finally{await browser.close()}

@@ -67,6 +67,7 @@ import {craterLinks,craterObservations,craterWalkable,type CraterEntranceId,type
 import {ridgeLinks,ridgeObservations,ridgeWalkable,type AnnexEntranceId} from './forestAnnex'
 import MonsterHero3D from './MonsterHero3D'
 import Stage from './MonstersStage3D'
+import MonstersOnlineBattle from './MonstersOnlineBattle'
 import * as bio from './biology'
 import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
@@ -409,27 +410,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  {save&&<button onClick={()=>book('dex','title')}>{t('生物図鑑','Field guide')}</button>}
  <button onClick={()=>book('settings','title')}>{t('設定','Settings')}</button>
  <button onClick={onExit}>{t('学習ローグへ戻る','Exit')}</button></div></section>)
- if(page==='onlineBattle')return box(<>{heading(t('オンラインバトル','Online battle'),title)}
- <div className="gm-online-notice" role="status">
-  <strong>{t('通信対戦は準備中','Online battles are not available yet')}</strong>
-  <p>{t('育てたモンスターで通信対戦するための入口です。今は、部屋の作成・参加はできません。','This is the entry point for battling with your trained monsters. Creating or joining a room is not available yet.')}</p>
- </div>
- <div className="gm-online-team">
-  <h2>{t('現在の手持ち','Current team')}</h2>
-  {save?.squad.length?<ul aria-label={t('現在の手持ち','Current team')}>
-   {save.squad.map((member,position)=>{
-    const friend=save.roster[member]
-    return friend?<li key={member} data-monsters-online-partner="">
-     <small>{position===0?t('先頭','Lead'):t('手持ち','Slot')+' '+(position+1)}</small>
-     <strong>{friend.nickname||bio.name(friend.id)}</strong>
-     <span>Lv. {bio.level(friend)}</span>
-    </li>:null
-   })}
-  </ul>:<p>{initial.error?t('セーブデータを読み込めませんでした。','The save could not be loaded.'):t('冒険を始めて、相棒を選ぶとここに表示されます。','Start an adventure and choose a partner to see it here.')}</p>}
- </div>
- {save?<button className="gm-cta" onClick={()=>field()}>{t('冒険の続きへ','Continue adventure')}</button>:
-  !initial.error&&<button className="gm-cta" onClick={()=>{select('ember');to('intro')}}>{t('冒険をはじめる','Start adventure')}</button>}
- </>)
+ if(page==='onlineBattle')return frame(<MonstersOnlineBattle
+  team={(save?.squad??[]).flatMap(i=>{const member=save?.roster[i];return member?[{id:member.id,level:bio.level(member)}]:[]})}
+  saveError={!!initial.error} lowPower={low} english={english} t={t} onTitle={title}
+  onAdventure={()=>{if(save)field();else if(!initial.error){select('ember');to('intro')}}}/>)
  if(page==='confirm')return box(<>{heading(t('新しい冒険','New adventure'),title)}<p>{t('相棒を決定すると、このミニゲームの記録と記念アルバムの写真が消えます。','Choosing a partner erases this game’s save and local album.')}</p><button onClick={()=>to('intro')}>{t('相棒選びへ','Choose partner')}</button></>)
  if(page==='settings')return box(<>{heading(t('表示設定','Display'),()=>to(origin))}<button aria-pressed={low} onClick={()=>{try{localStorage.setItem('learning_rogue.gakuro-monsters.options',low?'3d':'2d')}catch{say(t('設定は今回のみです。','Setting applies only in this session.'))}setLow(!low)}}>{t('生き物の軽量表示','Lite mode')+' · '+(low?'ON':'OFF')}</button><p>{toast}</p></>)
  if(page==='intro')return box(<>{heading(t('生物室 · はじまりの学園地区','School biology lab'),title)}
