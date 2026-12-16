@@ -1,0 +1,43 @@
+name: RF 24 adopted voice calibration
+on:
+  push:
+    branches: [codex/irodori-approved-rf-calibration]
+permissions:
+  contents: read
+jobs:
+  calibration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+      - uses: actions/checkout@v4
+        with:
+          ref: 8d2f7da4b39438730d7cd8bdb52393236ca9924b
+          path: historical
+          sparse-checkout: docs/irodori-enemy-rf-progress.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6ff077ecdea2e7416e68967f114ab7be97a4a753
+          path: game
+          sparse-checkout: |
+            docs/irodori-enemy-release-580.json
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install ffmpeg
+          pip install faster-whisper pykakasi numpy
+          python -u scripts/rf-approved-calibration.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rf-approved-game-voice-calibration-24
+          path: calibration.json
+          if-no-files-found: error
