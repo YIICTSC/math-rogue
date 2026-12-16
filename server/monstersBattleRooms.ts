@@ -7,8 +7,10 @@ import {applyMove,createMatch,normalizeTeam,viewMatch} from '../src/mini-games/g
 type Seat=0|1
 type Team=NonNullable<ReturnType<typeof normalizeTeam>>
 type Match=ReturnType<typeof createMatch>
+type LevelRule='trained'|'equalized'
+const equalizedLevel=10
 type Member={socket:WebSocket;seat:Seat;team:Team;ready:boolean;room:Room}
-type Room={code:string;players:[Member|null,Member|null];match?:Match;expires:number}
+type Room={code:string;levelRule:LevelRule;players:[Member|null,Member|null];match?:Match;expires:number}
 type CloseReason='opponent-left'|'server'|'timeout'
 
 const path='/gakuro-monsters-battle'
@@ -45,7 +47,7 @@ function createMonstersRooms(allowedOrigins:Set<string>){
 
  function publishRoom(room:Room){
   const players=room.players.map(p=>p?{seat:p.seat,ready:p.ready,team:p.team}:null)
-  for(const player of room.players)if(player)send(player.socket,{type:'room',code:room.code,seat:player.seat,players})
+  for(const player of room.players)if(player)send(player.socket,{type:'room',code:room.code,seat:player.seat,levelRule:room.levelRule,players})
  }
 
  function publishState(room:Room){
@@ -135,9 +137,11 @@ function createMonstersRooms(allowedOrigins:Set<string>){
     const team=normalizeTeam(packet.team)
     if(!team){fail(socket,'手持ちを確認できませんでした。');return}
     if(packet.type==='create'){
+     const levelRule=packet.levelRule===undefined?'trained':packet.levelRule
+     if(levelRule!=='trained'&&levelRule!=='equalized'){fail(socket,'対戦のレベル設定を確認できませんでした。');return}
      const invite=rooms.size<maxRooms?code():null
      if(!invite){fail(socket,'今は部屋を作れません。少し待ってからもう一度お試しください。');return}
-     const room:Room={code:invite,players:[null,null],expires:now+lobbyMs}
+     const room:Room={code:invite,levelRule,players:[null,null],expires:now+lobbyMs}
      member={socket,seat:0,team,ready:false,room}
      room.players[0]=member
      rooms.set(invite,room)
@@ -177,7 +181,8 @@ function createMonstersRooms(allowedOrigins:Set<string>){
      fail(socket,'ホストが、2人の準備完了後に開始できます。')
      return
     }
-    room.match=createMatch([host.team,guest.team],randomInt(1,0x100000000))
+    const inBattle=(team:Team)=>room.levelRule==='equalized'?team.map(member=>({...member,level:equalizedLevel})):team
+    room.match=createMatch([inBattle(host.team),inBattle(guest.team)],randomInt(1,0x100000000))
     room.expires=now+turnMs
     publishState(room)
     return
