@@ -558,5 +558,1085 @@
     "hz": 622,
     "ms": 252,
     "cadence": "silk-flap"
+  },
+  {
+    "id": "ex-chalkfin-1",
+    "family": "water",
+    "color": "chalkfin",
+    "hz": 897,
+    "ms": 178,
+    "cadence": "rise-wave"
+  },
+  {
+    "id": "ex-chalkfin-2",
+    "family": "water",
+    "color": "chalkfin",
+    "hz": 709,
+    "ms": 233,
+    "cadence": "double-wave"
+  },
+  {
+    "id": "ex-chalkfin-3",
+    "family": "water",
+    "color": "chalkfin",
+    "hz": 547,
+    "ms": 288,
+    "cadence": "down-wave"
+  },
+  {
+    "id": "ex-bellbeak-1",
+    "family": "bird",
+    "color": "bellbeak",
+    "hz": 835,
+    "ms": 173,
+    "cadence": "chirp-up"
+  },
+  {
+    "id": "ex-bellbeak-2",
+    "family": "bird",
+    "color": "bellbeak",
+    "hz": 660,
+    "ms": 228,
+    "cadence": "double-chirp"
+  },
+  {
+    "id": "ex-bellbeak-3",
+    "family": "bird",
+    "color": "bellbeak",
+    "hz": 509,
+    "ms": 283,
+    "cadence": "arpeggio-wave"
+  },
+  {
+    "id": "ex-paperhide-1",
+    "family": "bark",
+    "color": "paperhide",
+    "hz": 453,
+    "ms": 238,
+    "cadence": "bark-up"
+  },
+  {
+    "id": "ex-paperhide-2",
+    "family": "bark",
+    "color": "paperhide",
+    "hz": 358,
+    "ms": 293,
+    "cadence": "double-bark"
+  },
+  {
+    "id": "ex-paperhide-3",
+    "family": "bark",
+    "color": "paperhide",
+    "hz": 276,
+    "ms": 348,
+    "cadence": "roar-down"
+  },
+  {
+    "id": "ex-lintloom-1",
+    "family": "insect",
+    "color": "lintloom",
+    "hz": 1166,
+    "ms": 159,
+    "cadence": "pulse"
+  },
+  {
+    "id": "ex-lintloom-2",
+    "family": "insect",
+    "color": "lintloom",
+    "hz": 921,
+    "ms": 214,
+    "cadence": "roll-up"
+  },
+  {
+    "id": "ex-lintloom-3",
+    "family": "insect",
+    "color": "lintloom",
+    "hz": 711,
+    "ms": 269,
+    "cadence": "triple-chirp"
+  },
+  {
+    "id": "ex-brickjaw-1",
+    "family": "mineral",
+    "color": "brickjaw",
+    "hz": 344,
+    "ms": 284,
+    "cadence": "grind"
+  },
+  {
+    "id": "ex-brickjaw-2",
+    "family": "mineral",
+    "color": "brickjaw",
+    "hz": 272,
+    "ms": 339,
+    "cadence": "roll-down"
+  },
+  {
+    "id": "ex-brickjaw-3",
+    "family": "mineral",
+    "color": "brickjaw",
+    "hz": 210,
+    "ms": 394,
+    "cadence": "rumble-down"
+  },
+  {
+    "id": "ex-canopyfox-1",
+    "family": "bark",
+    "color": "canopyfox",
+    "hz": 482,
+    "ms": 245,
+    "cadence": "bark-up"
+  },
+  {
+    "id": "ex-canopyfox-2",
+    "family": "bark",
+    "color": "canopyfox",
+    "hz": 381,
+    "ms": 300,
+    "cadence": "double-bark"
+  },
+  {
+    "id": "ex-canopyfox-3",
+    "family": "bark",
+    "color": "canopyfox",
+    "hz": 294,
+    "ms": 355,
+    "cadence": "roar-down"
+  },
+  {
+    "id": "ex-mossbell-1",
+    "family": "leaf",
+    "color": "mossbell",
+    "hz": 564,
+    "ms": 216,
+    "cadence": "up-wave"
+  },
+  {
+    "id": "ex-mossbell-2",
+    "family": "leaf",
+    "color": "mossbell",
+    "hz": 445,
+    "ms": 271,
+    "cadence": "double-trill"
+  },
+  {
+    "id": "ex-mossbell-3",
+    "family": "leaf",
+    "color": "mossbell",
+    "hz": 344,
+    "ms": 326,
+    "cadence": "wave-down"
+  },
+  {
+    "id": "ex-duskhopper-1",
+    "family": "insect",
+    "color": "duskhopper",
+    "hz": 1021,
+    "ms": 160,
+    "cadence": "pulse"
+  },
+  {
+    "id": "ex-duskhopper-2",
+    "family": "insect",
+    "color": "duskhopper",
+    "hz": 807,
+    "ms": 215,
+    "cadence": "roll-up"
+  },
+  {
+    "id": "ex-duskhopper-3",
+    "family": "insect",
+    "color": "duskhopper",
+    "hz": 623,
+    "ms": 270,
+    "cadence": "triple-chirp"
+  },
+  {
+    "id": "ex-lichenlamp-1",
+    "family": "reed",
+    "color": "lichenlamp",
+    "hz": 603,
+    "ms": 228,
+    "cadence": "flick-up"
+  },
+  {
+    "id": "ex-lichenlamp-2",
+    "family": "reed",
+    "color": "lichenlamp",
+    "hz": 477,
+    "ms": 283,
+    "cadence": "double-flick"
+  },
+  {
+    "id": "ex-lichenlamp-3",
+    "family": "reed",
+    "color": "lichenlamp",
+    "hz": 368,
+    "ms": 338,
+    "cadence": "arpeggio-down"
+  },
+  {
+    "id": "ex-resinsnail-1",
+    "family": "shell",
+    "color": "resinsnail",
+    "hz": 571,
+    "ms": 192,
+    "cadence": "double-up"
+  },
+  {
+    "id": "ex-resinsnail-2",
+    "family": "shell",
+    "color": "resinsnail",
+    "hz": 451,
+    "ms": 247,
+    "cadence": "roll"
+  },
+  {
+    "id": "ex-resinsnail-3",
+    "family": "shell",
+    "color": "resinsnail",
+    "hz": 348,
+    "ms": 302,
+    "cadence": "down-rumble"
+  },
+  {
+    "id": "ex-floodreed-1",
+    "family": "bird",
+    "color": "floodreed",
+    "hz": 861,
+    "ms": 158,
+    "cadence": "chirp-up"
+  },
+  {
+    "id": "ex-floodreed-2",
+    "family": "bird",
+    "color": "floodreed",
+    "hz": 680,
+    "ms": 213,
+    "cadence": "double-chirp"
+  },
+  {
+    "id": "ex-floodreed-3",
+    "family": "bird",
+    "color": "floodreed",
+    "hz": 525,
+    "ms": 268,
+    "cadence": "arpeggio-wave"
+  },
+  {
+    "id": "ex-silttoad-1",
+    "family": "throat",
+    "color": "silttoad",
+    "hz": 550,
+    "ms": 211,
+    "cadence": "bark-up"
+  },
+  {
+    "id": "ex-silttoad-2",
+    "family": "throat",
+    "color": "silttoad",
+    "hz": 434,
+    "ms": 266,
+    "cadence": "double-grunt"
+  },
+  {
+    "id": "ex-silttoad-3",
+    "family": "throat",
+    "color": "silttoad",
+    "hz": 335,
+    "ms": 321,
+    "cadence": "down-wave"
+  },
+  {
+    "id": "ex-tidelily-1",
+    "family": "reed",
+    "color": "tidelily",
+    "hz": 547,
+    "ms": 217,
+    "cadence": "flick-up"
+  },
+  {
+    "id": "ex-tidelily-2",
+    "family": "reed",
+    "color": "tidelily",
+    "hz": 432,
+    "ms": 272,
+    "cadence": "double-flick"
+  },
+  {
+    "id": "ex-tidelily-3",
+    "family": "reed",
+    "color": "tidelily",
+    "hz": 334,
+    "ms": 327,
+    "cadence": "arpeggio-down"
+  },
+  {
+    "id": "ex-currentail-1",
+    "family": "water",
+    "color": "currentail",
+    "hz": 819,
+    "ms": 187,
+    "cadence": "rise-wave"
+  },
+  {
+    "id": "ex-currentail-2",
+    "family": "water",
+    "color": "currentail",
+    "hz": 647,
+    "ms": 242,
+    "cadence": "double-wave"
+  },
+  {
+    "id": "ex-currentail-3",
+    "family": "water",
+    "color": "currentail",
+    "hz": 500,
+    "ms": 297,
+    "cadence": "down-wave"
+  },
+  {
+    "id": "ex-rippleshell-1",
+    "family": "shell",
+    "color": "rippleshell",
+    "hz": 538,
+    "ms": 201,
+    "cadence": "double-up"
+  },
+  {
+    "id": "ex-rippleshell-2",
+    "family": "shell",
+    "color": "rippleshell",
+    "hz": 425,
+    "ms": 256,
+    "cadence": "roll"
+  },
+  {
+    "id": "ex-rippleshell-3",
+    "family": "shell",
+    "color": "rippleshell",
+    "hz": 328,
+    "ms": 311,
+    "cadence": "down-rumble"
+  },
+  {
+    "id": "ex-micaeater-1",
+    "family": "bark",
+    "color": "micaeater",
+    "hz": 530,
+    "ms": 247,
+    "cadence": "bark-up"
+  },
+  {
+    "id": "ex-micaeater-2",
+    "family": "bark",
+    "color": "micaeater",
+    "hz": 419,
+    "ms": 302,
+    "cadence": "double-bark"
+  },
+  {
+    "id": "ex-micaeater-3",
+    "family": "bark",
+    "color": "micaeater",
+    "hz": 323,
+    "ms": 357,
+    "cadence": "roar-down"
+  },
+  {
+    "id": "ex-echomidge-1",
+    "family": "insect",
+    "color": "echomidge",
+    "hz": 1199,
+    "ms": 155,
+    "cadence": "pulse"
+  },
+  {
+    "id": "ex-echomidge-2",
+    "family": "insect",
+    "color": "echomidge",
+    "hz": 947,
+    "ms": 210,
+    "cadence": "roll-up"
+  },
+  {
+    "id": "ex-echomidge-3",
+    "family": "insect",
+    "color": "echomidge",
+    "hz": 731,
+    "ms": 265,
+    "cadence": "triple-chirp"
+  },
+  {
+    "id": "ex-strataroot-1",
+    "family": "reed",
+    "color": "strataroot",
+    "hz": 525,
+    "ms": 191,
+    "cadence": "flick-up"
+  },
+  {
+    "id": "ex-strataroot-2",
+    "family": "reed",
+    "color": "strataroot",
+    "hz": 414,
+    "ms": 246,
+    "cadence": "double-flick"
+  },
+  {
+    "id": "ex-strataroot-3",
+    "family": "reed",
+    "color": "strataroot",
+    "hz": 320,
+    "ms": 301,
+    "cadence": "arpeggio-down"
+  },
+  {
+    "id": "ex-carbontorch-1",
+    "family": "bell",
+    "color": "carbontorch",
+    "hz": 799,
+    "ms": 256,
+    "cadence": "up-wave"
+  },
+  {
+    "id": "ex-carbontorch-2",
+    "family": "bell",
+    "color": "carbontorch",
+    "hz": 631,
+    "ms": 311,
+    "cadence": "arpeggio-sparkle"
+  },
+  {
+    "id": "ex-carbontorch-3",
+    "family": "bell",
+    "color": "carbontorch",
+    "hz": 487,
+    "ms": 366,
+    "cadence": "double-wave"
+  },
+  {
+    "id": "ex-copperclaw-1",
+    "family": "reptile",
+    "color": "copperclaw",
+    "hz": 493,
+    "ms": 244,
+    "cadence": "grunt-up"
+  },
+  {
+    "id": "ex-copperclaw-2",
+    "family": "reptile",
+    "color": "copperclaw",
+    "hz": 390,
+    "ms": 299,
+    "cadence": "double-wave"
+  },
+  {
+    "id": "ex-copperclaw-3",
+    "family": "reptile",
+    "color": "copperclaw",
+    "hz": 301,
+    "ms": 354,
+    "cadence": "roar-down"
+  },
+  {
+    "id": "ex-wirejay-1",
+    "family": "bird",
+    "color": "wirejay",
+    "hz": 1009,
+    "ms": 148,
+    "cadence": "chirp-up"
+  },
+  {
+    "id": "ex-wirejay-2",
+    "family": "bird",
+    "color": "wirejay",
+    "hz": 797,
+    "ms": 203,
+    "cadence": "double-chirp"
+  },
+  {
+    "id": "ex-wirejay-3",
+    "family": "bird",
+    "color": "wirejay",
+    "hz": 616,
+    "ms": 258,
+    "cadence": "arpeggio-wave"
+  },
+  {
+    "id": "ex-cogslug-1",
+    "family": "robot",
+    "color": "cogslug",
+    "hz": 632,
+    "ms": 230,
+    "cadence": "sparkle-double"
+  },
+  {
+    "id": "ex-cogslug-2",
+    "family": "robot",
+    "color": "cogslug",
+    "hz": 499,
+    "ms": 285,
+    "cadence": "triple-wave"
+  },
+  {
+    "id": "ex-cogslug-3",
+    "family": "robot",
+    "color": "cogslug",
+    "hz": 385,
+    "ms": 340,
+    "cadence": "arpeggio-down"
+  },
+  {
+    "id": "ex-stormkite-1",
+    "family": "bell",
+    "color": "stormkite",
+    "hz": 813,
+    "ms": 242,
+    "cadence": "up-wave"
+  },
+  {
+    "id": "ex-stormkite-2",
+    "family": "bell",
+    "color": "stormkite",
+    "hz": 642,
+    "ms": 297,
+    "cadence": "arpeggio-sparkle"
+  },
+  {
+    "id": "ex-stormkite-3",
+    "family": "bell",
+    "color": "stormkite",
+    "hz": 496,
+    "ms": 352,
+    "cadence": "double-wave"
+  },
+  {
+    "id": "ex-glassback-1",
+    "family": "reptile",
+    "color": "glassback",
+    "hz": 438,
+    "ms": 265,
+    "cadence": "grunt-up"
+  },
+  {
+    "id": "ex-glassback-2",
+    "family": "reptile",
+    "color": "glassback",
+    "hz": 346,
+    "ms": 320,
+    "cadence": "double-wave"
+  },
+  {
+    "id": "ex-glassback-3",
+    "family": "reptile",
+    "color": "glassback",
+    "hz": 267,
+    "ms": 375,
+    "cadence": "roar-down"
+  },
+  {
+    "id": "ex-roofivy-1",
+    "family": "reed",
+    "color": "roofivy",
+    "hz": 575,
+    "ms": 200,
+    "cadence": "flick-up"
+  },
+  {
+    "id": "ex-roofivy-2",
+    "family": "reed",
+    "color": "roofivy",
+    "hz": 454,
+    "ms": 255,
+    "cadence": "double-flick"
+  },
+  {
+    "id": "ex-roofivy-3",
+    "family": "reed",
+    "color": "roofivy",
+    "hz": 351,
+    "ms": 310,
+    "cadence": "arpeggio-down"
+  },
+  {
+    "id": "ex-ashskink-1",
+    "family": "reptile",
+    "color": "ashskink",
+    "hz": 433,
+    "ms": 226,
+    "cadence": "grunt-up"
+  },
+  {
+    "id": "ex-ashskink-2",
+    "family": "reptile",
+    "color": "ashskink",
+    "hz": 342,
+    "ms": 281,
+    "cadence": "double-wave"
+  },
+  {
+    "id": "ex-ashskink-3",
+    "family": "reptile",
+    "color": "ashskink",
+    "hz": 264,
+    "ms": 336,
+    "cadence": "roar-down"
+  },
+  {
+    "id": "ex-lavaprawn-1",
+    "family": "shell",
+    "color": "lavaprawn",
+    "hz": 587,
+    "ms": 215,
+    "cadence": "double-up"
+  },
+  {
+    "id": "ex-lavaprawn-2",
+    "family": "shell",
+    "color": "lavaprawn",
+    "hz": 464,
+    "ms": 270,
+    "cadence": "roll"
+  },
+  {
+    "id": "ex-lavaprawn-3",
+    "family": "shell",
+    "color": "lavaprawn",
+    "hz": 358,
+    "ms": 325,
+    "cadence": "down-rumble"
+  },
+  {
+    "id": "ex-steamorchid-1",
+    "family": "reed",
+    "color": "steamorchid",
+    "hz": 643,
+    "ms": 198,
+    "cadence": "flick-up"
+  },
+  {
+    "id": "ex-steamorchid-2",
+    "family": "reed",
+    "color": "steamorchid",
+    "hz": 508,
+    "ms": 253,
+    "cadence": "double-flick"
+  },
+  {
+    "id": "ex-steamorchid-3",
+    "family": "reed",
+    "color": "steamorchid",
+    "hz": 392,
+    "ms": 308,
+    "cadence": "arpeggio-down"
+  },
+  {
+    "id": "ex-cindergoat-1",
+    "family": "bark",
+    "color": "cindergoat",
+    "hz": 487,
+    "ms": 253,
+    "cadence": "bark-up"
+  },
+  {
+    "id": "ex-cindergoat-2",
+    "family": "bark",
+    "color": "cindergoat",
+    "hz": 385,
+    "ms": 308,
+    "cadence": "double-bark"
+  },
+  {
+    "id": "ex-cindergoat-3",
+    "family": "bark",
+    "color": "cindergoat",
+    "hz": 297,
+    "ms": 363,
+    "cadence": "roar-down"
+  },
+  {
+    "id": "ex-sulfurspore-1",
+    "family": "leaf",
+    "color": "sulfurspore",
+    "hz": 491,
+    "ms": 234,
+    "cadence": "up-wave"
+  },
+  {
+    "id": "ex-sulfurspore-2",
+    "family": "leaf",
+    "color": "sulfurspore",
+    "hz": 388,
+    "ms": 289,
+    "cadence": "double-trill"
+  },
+  {
+    "id": "ex-sulfurspore-3",
+    "family": "leaf",
+    "color": "sulfurspore",
+    "hz": 299,
+    "ms": 344,
+    "cadence": "wave-down"
+  },
+  {
+    "id": "ex-snowgrouse-1",
+    "family": "bird",
+    "color": "snowgrouse",
+    "hz": 896,
+    "ms": 157,
+    "cadence": "chirp-up"
+  },
+  {
+    "id": "ex-snowgrouse-2",
+    "family": "bird",
+    "color": "snowgrouse",
+    "hz": 708,
+    "ms": 212,
+    "cadence": "double-chirp"
+  },
+  {
+    "id": "ex-snowgrouse-3",
+    "family": "bird",
+    "color": "snowgrouse",
+    "hz": 547,
+    "ms": 267,
+    "cadence": "arpeggio-wave"
+  },
+  {
+    "id": "ex-iceringseal-1",
+    "family": "bark",
+    "color": "iceringseal",
+    "hz": 525,
+    "ms": 258,
+    "cadence": "bark-up"
+  },
+  {
+    "id": "ex-iceringseal-2",
+    "family": "bark",
+    "color": "iceringseal",
+    "hz": 415,
+    "ms": 313,
+    "cadence": "double-bark"
+  },
+  {
+    "id": "ex-iceringseal-3",
+    "family": "bark",
+    "color": "iceringseal",
+    "hz": 320,
+    "ms": 368,
+    "cadence": "roar-down"
+  },
+  {
+    "id": "ex-frostmoth-1",
+    "family": "insect",
+    "color": "frostmoth",
+    "hz": 1232,
+    "ms": 177,
+    "cadence": "pulse"
+  },
+  {
+    "id": "ex-frostmoth-2",
+    "family": "insect",
+    "color": "frostmoth",
+    "hz": 973,
+    "ms": 232,
+    "cadence": "roll-up"
+  },
+  {
+    "id": "ex-frostmoth-3",
+    "family": "insect",
+    "color": "frostmoth",
+    "hz": 752,
+    "ms": 287,
+    "cadence": "triple-chirp"
+  },
+  {
+    "id": "ex-pinecrystal-1",
+    "family": "reed",
+    "color": "pinecrystal",
+    "hz": 643,
+    "ms": 213,
+    "cadence": "flick-up"
+  },
+  {
+    "id": "ex-pinecrystal-2",
+    "family": "reed",
+    "color": "pinecrystal",
+    "hz": 508,
+    "ms": 268,
+    "cadence": "double-flick"
+  },
+  {
+    "id": "ex-pinecrystal-3",
+    "family": "reed",
+    "color": "pinecrystal",
+    "hz": 392,
+    "ms": 323,
+    "cadence": "arpeggio-down"
+  },
+  {
+    "id": "ex-aurorapike-1",
+    "family": "water",
+    "color": "aurorapike",
+    "hz": 718,
+    "ms": 193,
+    "cadence": "rise-wave"
+  },
+  {
+    "id": "ex-aurorapike-2",
+    "family": "water",
+    "color": "aurorapike",
+    "hz": 567,
+    "ms": 248,
+    "cadence": "double-wave"
+  },
+  {
+    "id": "ex-aurorapike-3",
+    "family": "water",
+    "color": "aurorapike",
+    "hz": 438,
+    "ms": 303,
+    "cadence": "down-wave"
+  },
+  {
+    "id": "ex-starcradle-1",
+    "family": "bell",
+    "color": "starcradle",
+    "hz": 806,
+    "ms": 249,
+    "cadence": "up-wave"
+  },
+  {
+    "id": "ex-starcradle-2",
+    "family": "bell",
+    "color": "starcradle",
+    "hz": 637,
+    "ms": 304,
+    "cadence": "arpeggio-sparkle"
+  },
+  {
+    "id": "ex-starcradle-3",
+    "family": "bell",
+    "color": "starcradle",
+    "hz": 492,
+    "ms": 359,
+    "cadence": "double-wave"
+  },
+  {
+    "id": "ex-prismhart-1",
+    "family": "bark",
+    "color": "prismhart",
+    "hz": 477,
+    "ms": 244,
+    "cadence": "bark-up"
+  },
+  {
+    "id": "ex-prismhart-2",
+    "family": "bark",
+    "color": "prismhart",
+    "hz": 377,
+    "ms": 299,
+    "cadence": "double-bark"
+  },
+  {
+    "id": "ex-prismhart-3",
+    "family": "bark",
+    "color": "prismhart",
+    "hz": 291,
+    "ms": 354,
+    "cadence": "roar-down"
+  },
+  {
+    "id": "ex-meteorbeetle-1",
+    "family": "insect",
+    "color": "meteorbeetle",
+    "hz": 1066,
+    "ms": 165,
+    "cadence": "pulse"
+  },
+  {
+    "id": "ex-meteorbeetle-2",
+    "family": "insect",
+    "color": "meteorbeetle",
+    "hz": 842,
+    "ms": 220,
+    "cadence": "roll-up"
+  },
+  {
+    "id": "ex-meteorbeetle-3",
+    "family": "insect",
+    "color": "meteorbeetle",
+    "hz": 650,
+    "ms": 275,
+    "cadence": "triple-chirp"
+  },
+  {
+    "id": "ex-lunarspore-1",
+    "family": "leaf",
+    "color": "lunarspore",
+    "hz": 515,
+    "ms": 253,
+    "cadence": "up-wave"
+  },
+  {
+    "id": "ex-lunarspore-2",
+    "family": "leaf",
+    "color": "lunarspore",
+    "hz": 407,
+    "ms": 308,
+    "cadence": "double-trill"
+  },
+  {
+    "id": "ex-lunarspore-3",
+    "family": "leaf",
+    "color": "lunarspore",
+    "hz": 314,
+    "ms": 363,
+    "cadence": "wave-down"
+  },
+  {
+    "id": "ex-orbitwing-1",
+    "family": "bird",
+    "color": "orbitwing",
+    "hz": 931,
+    "ms": 166,
+    "cadence": "chirp-up"
+  },
+  {
+    "id": "ex-orbitwing-2",
+    "family": "bird",
+    "color": "orbitwing",
+    "hz": 735,
+    "ms": 221,
+    "cadence": "double-chirp"
+  },
+  {
+    "id": "ex-orbitwing-3",
+    "family": "bird",
+    "color": "orbitwing",
+    "hz": 568,
+    "ms": 276,
+    "cadence": "arpeggio-wave"
+  },
+  {
+    "id": "ex-ruinwyrm-1",
+    "family": "reptile",
+    "color": "ruinwyrm",
+    "hz": 376,
+    "ms": 308,
+    "cadence": "grunt-up"
+  },
+  {
+    "id": "ex-ruinwyrm-2",
+    "family": "reptile",
+    "color": "ruinwyrm",
+    "hz": 297,
+    "ms": 363,
+    "cadence": "double-roar"
+  },
+  {
+    "id": "ex-ruinwyrm-3",
+    "family": "reptile",
+    "color": "ruinwyrm",
+    "hz": 230,
+    "ms": 418,
+    "cadence": "roar-down"
+  },
+  {
+    "id": "ex-terracarapace-1",
+    "family": "shell",
+    "color": "terracarapace",
+    "hz": 511,
+    "ms": 226,
+    "cadence": "double-up"
+  },
+  {
+    "id": "ex-terracarapace-2",
+    "family": "shell",
+    "color": "terracarapace",
+    "hz": 403,
+    "ms": 281,
+    "cadence": "roll"
+  },
+  {
+    "id": "ex-terracarapace-3",
+    "family": "shell",
+    "color": "terracarapace",
+    "hz": 311,
+    "ms": 336,
+    "cadence": "down-rumble"
+  },
+  {
+    "id": "ex-windnek-1",
+    "family": "reptile",
+    "color": "windnek",
+    "hz": 425,
+    "ms": 261,
+    "cadence": "grunt-up"
+  },
+  {
+    "id": "ex-windnek-2",
+    "family": "reptile",
+    "color": "windnek",
+    "hz": 336,
+    "ms": 316,
+    "cadence": "double-wave"
+  },
+  {
+    "id": "ex-windnek-3",
+    "family": "reptile",
+    "color": "windnek",
+    "hz": 259,
+    "ms": 371,
+    "cadence": "roar-down"
+  },
+  {
+    "id": "ex-ancestralnewt-1",
+    "family": "throat",
+    "color": "ancestralnewt",
+    "hz": 519,
+    "ms": 249,
+    "cadence": "bark-up"
+  },
+  {
+    "id": "ex-ancestralnewt-2",
+    "family": "throat",
+    "color": "ancestralnewt",
+    "hz": 410,
+    "ms": 304,
+    "cadence": "double-grunt"
+  },
+  {
+    "id": "ex-ancestralnewt-3",
+    "family": "throat",
+    "color": "ancestralnewt",
+    "hz": 317,
+    "ms": 359,
+    "cadence": "down-wave"
+  },
+  {
+    "id": "ex-thunderspine-1",
+    "family": "reptile",
+    "color": "thunderspine",
+    "hz": 390,
+    "ms": 314,
+    "cadence": "grunt-up"
+  },
+  {
+    "id": "ex-thunderspine-2",
+    "family": "reptile",
+    "color": "thunderspine",
+    "hz": 308,
+    "ms": 369,
+    "cadence": "double-roar"
+  },
+  {
+    "id": "ex-thunderspine-3",
+    "family": "reptile",
+    "color": "thunderspine",
+    "hz": 238,
+    "ms": 424,
+    "cadence": "roar-down"
   }
 ]
