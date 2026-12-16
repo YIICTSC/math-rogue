@@ -34,7 +34,7 @@ def main():
         reround=selection['round']
         assert type(reround) is int and 102<=reround<=899
         approved={r['id']:r for rows in groups.values() for r in rows}
-        allowed={'mispronunciation','omission','additional_speech','clipped_speech','non_speech_noise'}
+        allowed={'mispronunciation','omission','additional_speech','clipped_speech','non_speech_noise','internal_silence'}
         exclusion=selection['exclude_ids']
         assert isinstance(exclusion,list) and all(isinstance(i,str) for i in exclusion)
         for e in selection['targets']:
