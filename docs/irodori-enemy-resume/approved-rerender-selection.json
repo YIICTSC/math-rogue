@@ -3,7 +3,7 @@
   "source": "1dec6adbad296c611d41075b9a07ad52bb7516b3",
   "approved_source_only": true,
   "review_complete": true,
-  "round": 102,
+  "round": 103,
   "shards": 1,
   "exclude_ids": [],
   "targets": [
@@ -13,9 +13,10 @@
       "classification": "confirmed_synthesis_defect",
       "reference_status": "approved",
       "defect": "internal_silence",
-      "source_raw_sha256": "1067f8acba071b10e6807f9c46e8e24501ddcb3b774e8e8e4459b1a93296bb57",
-      "prev_round": 101,
-      "review": "診断 #49869031274/17031059457：連続する一文「風紀長の結界を越える許可は出してない！」に句中の句読点/間指示なし。原音 2.413960–4.490210秒・ゲームOGG 2.431690–4.510270秒の共通音なし2.059秒。元raw shard11 #17009870817 のWAVバイトのSHAを再計算して一致。ASR判定ではなく物理無音、比較用候補で採用禁止。"
+      "source_raw_sha256": "4578e8404280104de6a9f840e2c6d8cbbb4413a060d38ff2260444525ce84d37",
+      "prev_round": 102,
+      "review": "R102 job 153675998505, artifact 17031424818 verified original WAV: 1.701s internal quiet region at −45 dB. Adjacent words uncertain, so no waveform edit. Keep exact script/reference, change full synthesis budget to 3.55s and use a continuous-delivery cue. This is a third candidate only, no adoption.",
+      "seconds_override": 3.55
     }
   ]
 }
