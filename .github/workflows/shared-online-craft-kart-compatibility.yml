@@ -40,7 +40,3 @@ jobs:
           git rev-parse HEAD
           cp "$RUNNER_TEMP/mini-release.mjs" scripts/test-mini-dedicated-two-client-release.mjs
           env -u TEST_ONLINE_SERVER_URL node scripts/test-mini-dedicated-two-client-release.mjs
-      - name: Diagnostic only (historical 40-client test on the same runner)
-        if: always() && !cancelled()
-        continue-on-error: true
-        run: env -u TEST_ONLINE_SERVER_URL pnpm run test:server:minigames
