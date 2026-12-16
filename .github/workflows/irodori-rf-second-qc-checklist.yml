@@ -1,0 +1,31 @@
+name: Extract verified RF second-QC ID and hash checklist
+on:
+  push:
+    branches: [codex/irodori-rf-second-qc-checklist]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  show:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49854044843
+          name: rf-14-second-qc-and-listening-pack
+          path: ${{ runner.temp }}/qc
+      - name: Print exact hash and speech-end evidence
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          base=Path(os.environ["RUNNER_TEMP"])/"qc"
+          report=json.loads((base/"secondary-qc.json").read_text())
+          assert len(report["rows"])==14 and report["audition_completed"] is False
+          for r in report["rows"]:
+              for tag,suffix in [("raw","raw.wav"),("encoded","full.ogg"),("runtime","runtime.wav")]:
+                  assert hashlib.sha256((base/"listen"/(r["id"]+"-"+suffix)).read_bytes()).hexdigest()==r[tag+"_sha256"]
+              print("RF_SCAN",json.dumps({**{k:r[k] for k in ["id","path","raw_sha256","encoded_sha256","runtime_sha256","decision","reasons","cap_seconds"]},"audio_end":{k:{"asr_end":v["last_word"],"vad_end":v["last_vad"],"pcm_end":v["last_sound"],"transcript":v["transcript"]} for k,v in r["secondary"].items()}},ensure_ascii=False))
+          PY
