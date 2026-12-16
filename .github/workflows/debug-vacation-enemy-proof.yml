@@ -1,0 +1,28 @@
+name: Debug Vacation voice audit (combined with 320 voices)
+on:
+  push:
+    branches: [codex/debug-vacation-enemy-audit-wave320-proof]
+    paths: [.github/workflows/debug-vacation-enemy-proof.yml]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            src
+            scripts
+            docs/irodori-enemy-release-320.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify exact debug audit routes and cap integration
+        run: |
+          npm --prefix "$RUNNER_TEMP/voice-audit-test" install --no-audit --no-fund typescript@5.8.3
+          NODE_PATH="$RUNNER_TEMP/voice-audit-test/node_modules" node scripts/test-debug-enemy-voice-audit.mjs
+          test "$(git ls-files public/sfx/enemy-voices public/sfx/enemy-voices-vacation | grep -Ec '/(spawn|attack|defense|skill|damage|defeat)\.ogg$')" -eq 900
+          echo 'All 900 expected OGG assets exist in the release tree'
