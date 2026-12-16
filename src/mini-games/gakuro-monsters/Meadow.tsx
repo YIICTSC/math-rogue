@@ -17,6 +17,7 @@ import {openFieldRoutes,fieldRouteOpen,openFieldRouteAt,fieldBoundaryBlocks} fro
 import {fieldBoundary} from './openFieldRoutes'
 import './openFieldControls.css'
 import {schoolDoorwayOnStep,schoolDoorwaySites} from './schoolDoorways'
+import {fieldNpcCast} from './fieldNpcCast'
 import {facilityPenetration,facilityWalkEdge,rivalHall} from './fieldFacilities'
 import {expeditionAnnex,habitatPlacement,hasHabitatFeature,type HabitatFeature} from './expansionEcology'
 import {isLegacyFieldCell} from './fieldSpawns'
@@ -384,7 +385,7 @@ export default function Meadow(props:Props){
   if(!expedition||legendary)return
   if(expedition.natural&&(ridge||crater)){
    const near=(expedition.variation%2===0)
-   const approach=ridge?(near?{x:6,y:2}:{x:9,y:5}):(near?{x:4,y:3}:{x:10,y:6})
+   const approach=ridge?(near?{x:5,y:2}:{x:9,y:5}):(near?{x:4,y:3}:{x:10,y:6})
    const source=ridge?(near?{x:6,y:1}:{x:9,y:4}):(near?{x:5,y:3}:{x:9,y:6})
    return {approach,visual:{x:approach.x+(source.x-approach.x)*.24,y:approach.y+(source.y-approach.y)*.24},source,feature:(ridge?'wood':'warm') as HabitatFeature,score:100}
   }
@@ -768,7 +769,7 @@ export default function Meadow(props:Props){
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage areaKey={areaKey} regionalAnnex={regional} regionalPassages={passages.map(link=>regionalPassageCell(link,!!regional))} boundary={boundary} manualMotionRef={manual} wakeFieldRef={wakeField} crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} researchTrail={expedition&&trailSite&&(legendary||!expedition.revealed)?{...trailSite,...(legendary?{legendId:expedition.id}:{})}:undefined} actors={[...(annex?[]:forestActors(s,props.wildSites)),...(expedition?.revealed&&trailSite?[{...trailVisual!,id:expedition.id,near:Math.hypot(s.x-trailSite.x,s.y-trailSite.y)<=2.5}]:[])]} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
+     <ForestStage fieldPeople={fieldNpcCast(s,places,annex)} areaKey={areaKey} regionalAnnex={regional} regionalPassages={passages.map(link=>regionalPassageCell(link,!!regional))} boundary={boundary} manualMotionRef={manual} wakeFieldRef={wakeField} crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} researchTrail={expedition&&trailSite&&(legendary||!expedition.revealed)?{...trailSite,...(legendary?{legendId:expedition.id}:{})}:undefined} actors={[...(annex?[]:forestActors(s,props.wildSites)),...(expedition?.revealed&&trailSite?[{...trailVisual!,id:expedition.id,near:Math.hypot(s.x-trailSite.x,s.y-trailSite.y)<=2.5}]:[])]} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
