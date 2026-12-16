@@ -459,6 +459,8 @@ export default function ForestStage(props:Props){
      function wake(){if(!frame&&!stopped)frame=requestAnimationFrame(draw)}
      if(current.wakeFieldRef)current.wakeFieldRef.current=wake
      update.current=p=>{
+       // The quiz can hide this canvas before another frame is drawn.
+       if(!p.battleView?.move)delete surface.dataset.fieldMoveEffect
        const areaChanged=p.areaKey!==current.areaKey
        if(layoutKey(p)!==layoutKey(current)){
          try{
