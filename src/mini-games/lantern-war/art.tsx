@@ -1,3 +1,4 @@
+import {compactStoryPortrait,vacationStoryScale,voyageStoryFrame} from './storyPortraitFraming';
 import {LanternVacation,vacationMetric,vacationPortraitSource} from './vacationArt';
 import {mirrorArt,type Facing} from './artFacing';
 import {warEnemy} from './enemyRoster';
@@ -30,14 +31,33 @@ export function MapArt({id,direction=2,walking=false}:{id:string;direction?:numb
  if(warEnemy(id))return <BattleArt id={id} facing={direction===2?'right':'left'}/>;
  return <Atlas src={id.startsWith('dungeons2-')?'sprites/dungeons2/'+id.slice(10)+'-directions.webp':'sprites/wandering-student/'+id+'.webp'} cols={4} rows={2} frame={direction}/>;
 }
-export function Portrait({id,reaction='neutral',facing}:{id:string;reaction?:'neutral'|'joy'|'concern'|'resolve';facing?:Facing}){
- const vacation=useContext(LanternVacation),reactionFrame=Math.max(0,['neutral','joy','concern','resolve'].indexOf(reaction));
- const flip=facing?mirrorArt(id,'dialogue',reactionFrame,facing,vacation):false;
+export function Portrait({id,reaction='neutral',facing,story=false}:{id:string;reaction?:'neutral'|'joy'|'concern'|'resolve';facing?:Facing;story?:boolean}){
+ const vacation=useContext(LanternVacation),frame=Math.max(0,['neutral','joy','concern','resolve'].indexOf(reaction));
+ const flip=facing?mirrorArt(id,'dialogue',frame,facing,vacation):false;
  const vp=vacation?vacationPortraitSource(id):undefined;
- if(vp)return <svg className="lw-dialogue-portrait lw-portrait-normalized" style={{transform:flip?'scaleX(-1)':undefined}} data-reaction={reaction} data-vacation={id} viewBox="0 0 448 704" overflow="hidden" aria-hidden="true"><svg width="448" height="704" overflow="hidden"><image href={assetUrl(vp.path)} x={-reactionFrame*448} width="1792" height="704"/></svg></svg>;
- const row=ENDLESS_CAST.findIndex(h=>h.id===id);if(row>=0){const frame=Math.max(0,['neutral','joy','concern','resolve'].indexOf(reaction));return <svg className="lw-dialogue-portrait lw-portrait-normalized" style={{transform:flip?'scaleX(-1)':undefined}} data-reaction={reaction} viewBox="0 0 448 704" overflow="hidden" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><svg x="56" y="28" width="336" height="528" viewBox="0 0 448 704" overflow="hidden" preserveAspectRatio="none"><image href={assetUrl('sprites/lantern-war/endless/dialogue-'+id+'.png')} x={-frame*448} y="0" width="1792" height="704" preserveAspectRatio="none"/></svg></svg>;}
- const frame=['neutral','joy','concern','resolve'].indexOf(reaction);return <svg className={'lw-dialogue-portrait lw-portrait-normalized'+(['nagi','mio','sena'].includes(id)?' is-small':'')} style={{transform:flip?'scaleX(-1)':undefined}} data-dialogue-original={['aster','lyra'].includes(id)?id:undefined} data-reaction={reaction} viewBox="0 0 448 704" overflow="hidden" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><svg width="448" height="704" overflow="hidden"><image href={assetUrl('sprites/lantern-war/dialogue-normalized/'+id+'.webp'+(id==='magic-koharu'?'?v=anatomy-20261106':''))} x={-Math.max(0,frame)*448} y="0" width="1792" height="704"/></svg></svg>;
+ const row=ENDLESS_CAST.findIndex(h=>h.id===id);
+ const source=vp?'vacation':row>=0?'voyage':'shared';
+ const compact=story&&source==='shared'?compactStoryPortrait(id):undefined;
+ const legacySmall=!story&&source==='shared'&&['nagi','mio','sena'].includes(id);
+ const style={transform:flip?'scaleX(-1)':undefined,...(compact?{
+  '--lw-story-stance':compact.stance+'px','--lw-story-feather':compact.fadeEnd+'%',
+ }:{})} as React.CSSProperties;
+ const scale=story&&vp?vacationStoryScale(id):1;
+ const path=vp?.path||(source==='voyage'?'sprites/lantern-war/endless/dialogue-'+id+'.png':
+  'sprites/lantern-war/dialogue-normalized/'+id+'.webp'+(id==='magic-koharu'?'?v=anatomy-20261106':''));
+ const crop={width:448,height:704,viewBox:'0 0 448 704',...source==='voyage'?voyageStoryFrame(id,story):{}};
+ const zoom=scale!==1?`translate(224 32) scale(${scale}) translate(-224 -32)`:undefined;
+ return <svg className={'lw-dialogue-portrait lw-portrait-normalized'+(compact?' lw-story-compact-portrait':legacySmall?' is-small':'')}
+  style={style} data-story-portrait={story?id:undefined} data-story-source={story?source:undefined}
+  data-dialogue-original={source==='shared'&&['aster','lyra'].includes(id)?id:undefined} data-reaction={reaction}
+  data-vacation={vp?id:undefined} viewBox="0 0 448 704" overflow="hidden"
+  preserveAspectRatio={source==='vacation'?undefined:'xMidYMin meet'} aria-hidden="true">
+  <g transform={zoom}><svg {...crop} overflow="hidden" preserveAspectRatio={source==='voyage'?'none':undefined}>
+   <image href={assetUrl(path)} x={-frame*448} y="0" width="1792" height="704" preserveAspectRatio={source==='voyage'?'none':undefined}/>
+  </svg></g>
+ </svg>;
 }
+
 export function cutin(id:string,name?:string){
  if(ENDLESS_CAST.some(h=>h.id===id))return 'sprites/lantern-war/endless/cutins.png';
  const techniques=PERSONAL_TECHNIQUES[id];
