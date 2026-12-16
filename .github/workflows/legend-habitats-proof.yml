@@ -1,0 +1,56 @@
+name: Legendary habitats visual proof
+on:
+  push:
+    branches: [codex/gakuro-monsters-legend-habitats-proof]
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        region: [logic, forest, water, volcano, snow, stars]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+            public/models/gakuro-monsters
+            public/sprites/gakuro-monsters
+            public/sprites/mini-game-titles
+            public/sfx/gakuro-monsters
+            docs/gakuro-monsters/sfx
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.region == 'logic'
+        run: |
+          pnpm run typecheck
+          node --test src/mini-games/gakuro-monsters/*.test.mjs
+      - if: matrix.region != 'logic'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.region != 'logic'
+        run: |
+          VITE_ENABLE_DEBUG_FEATURES=true VITE_WEB_PRELOAD_ENABLED=false pnpm exec vite --port 4197 --host 127.0.0.1 > "$RUNNER_TEMP/vite.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; tail -30 "$RUNNER_TEMP/vite.log"' EXIT
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:4197/ >/dev/null 2>&1 && break; sleep 1; done
+          LEGEND_CASE="${{matrix.region}}" QA_OUTPUT="$RUNNER_TEMP/legend-habitats" node scripts/test-gakuro-monsters-legend-habitats-browser.mjs
+      - if: always() && matrix.region != 'logic'
+        uses: actions/upload-artifact@v4
+        with:
+          name: legendary-habitat-${{matrix.region}}
+          path: |
+            ${{runner.temp}}/legend-habitats
+            ${{runner.temp}}/vite.log
