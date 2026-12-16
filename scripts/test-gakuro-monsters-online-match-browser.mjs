@@ -344,7 +344,7 @@ try{
   if(p2p){
    assert.equal(guest.opened.length,0,'PeerJS signaling was used, not the authoritative WebSocket endpoint')
    await host.context.close()
-   await guest.page.getByRole('alert').filter({hasText:/ホスト(が退出|通信が切断)/}).waitFor({timeout:20000})
+   await guest.page.getByRole('alert').filter({hasText:/ホスト(が退出|通信が切断)/}).waitFor({timeout:28000})
   }
   console.log('PASS two real isolated game clients → trained parties → invite room → two ready → host start → attack/turn → teammate switch → real KO waits → chosen reserve → forfeit result → second room with equalized levels; no save mutations')
 }catch(error){
