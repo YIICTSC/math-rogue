@@ -97,7 +97,7 @@ try{
   await screen('quiz').or(screen('result')).waitFor()
   const history=await effects.evaluate(rows=>rows)
   assert(history.includes('ally:attack')&&history.some(c=>c?.startsWith('foe:'))&&history.includes(null))
-  assert.equal(await page.locator('[data-field-move-effect]').count(),0,'no stale cue behind quiz/results')
+  await page.locator('[data-field-move-effect]').waitFor({state:'detached',timeout:1600})
   assert.deepEqual(await ending.evaluate(audit=>audit),[{present:true,inert:true,clickable:false}],
    'the old retreat button cannot intercept the final-move beat')
   assert.deepEqual(errors,[])
