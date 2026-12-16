@@ -5,3 +5,5 @@
   padding:6px 12px; font-size:clamp(.73rem,2.8vw,.91rem); font-weight:700; box-shadow:0 2px 10px #07190d75;
 }
 .gm-regional-passage-nearby:focus-visible {outline:2px solid #fff3a9;outline-offset:2px}
+
+.gm-open-flat-exit[data-expedition-transit]{outline:2px solid #a5f0d7;outline-offset:2px;background:#24574d;color:#e9fff4}

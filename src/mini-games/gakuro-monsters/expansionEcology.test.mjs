@@ -7,6 +7,7 @@ const path='/src/mini-games/gakuro-monsters/'
 const bio=await server.ssrLoadModule(path+'biology.ts')
 const eco=await server.ssrLoadModule(path+'expansionEcology.ts')
 const meadow=await server.ssrLoadModule(path+'Meadow.tsx')
+const annex=await server.ssrLoadModule(path+'regionalAnnex.ts')
 const guide=await server.ssrLoadModule(path+'guide.ts')
 const {expansionFamilies}=await server.ssrLoadModule(path+'expansionSpecies.ts')
 const regions=['school','forest','water','mine','city','volcano','snow','stars','dragon']
@@ -17,12 +18,16 @@ test('45 base species have multiple reachable trails on the nine real fields and
  for(const region of regions){
   const cases=eco.regionExpeditionFamilies(region)
   assert.equal(cases.length,5)
+  assert.deepEqual(cases.map(row=>eco.expeditionAnnex(region,row.forms[0].id)).filter(i=>i!==undefined).sort(),[0,1,2])
   for(const row of cases){
-   const s={...bio.start('ember'),region}
+   const area=eco.expeditionAnnex(region,row.forms[0].id)
+   const s={...bio.start('ember'),region,regionalAnnex:area}
+   if(area!==undefined)assert.equal(meadow.meadowExpeditionSite({...s,regionalAnnex:undefined},row.forms[0].id,0),undefined)
    const ids=row.forms.map(form=>form.id)
    const first=meadow.meadowExpeditionSite(s,ids[0],0),second=meadow.meadowExpeditionSite(s,ids[0],1)
    assert.ok(first&&second,region+':'+row.family)
    assert.notDeepEqual(first,second,region+':'+row.family)
+   if(area!==undefined)for(const site of [first,second])assert.ok(annex.regionalAnnexWalkable(annex.regionalAnnexAt(region,area),site))
    assert.equal(meadow.meadowExpeditionSite(s,ids[1],0),undefined)
    for(const id of ids){
     const g=guide.family(id)

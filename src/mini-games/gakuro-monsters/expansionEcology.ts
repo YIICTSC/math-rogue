@@ -1,3 +1,4 @@
+import type {RegionalAnnexIndex} from './regionalAnnex'
 import {expansionFamilies,expansionTraits,type ExpansionId} from './expansionSpecies'
 import type {Region,Save} from './biology'
 
@@ -37,4 +38,20 @@ export function expeditionSite(region:Region,id:ExpansionId,population:number,al
  const reserve:Tile[]=[]
  for(let y=2;y<=8;y++)for(let x=2;x<=12;x++){const p={x,y};if(allow(p))reserve.push(p)}
  return reserve.length?reserve[(order+population)%reserve.length]:undefined
+}
+const annexFamilies={
+ school:['paperhide','chalkfin','lintloom'],
+ forest:['mossbell','duskhopper','lichenlamp'],
+ water:['silttoad','tidelily','rippleshell'],
+ mine:['copperclaw','micaeater','carbontorch'],
+ city:['wirejay','glassback','cogslug'],
+ volcano:['steamorchid','lavaprawn','cindergoat'],
+ snow:['iceringseal','pinecrystal','snowgrouse'],
+ stars:['lunarspore','starcradle','orbitwing'],
+ dragon:['thunderspine','windnek','terracarapace'],
+} as const satisfies Record<Region,readonly [string,string,string]>
+export function expeditionAnnex(region:Region,id:string):RegionalAnnexIndex|undefined{
+ const family=expansionTraits(id)?.family
+ const index=(annexFamilies[region] as readonly string[]).findIndex(row=>row===family)
+ return index===0||index===1||index===2?index:undefined
 }

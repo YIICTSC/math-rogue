@@ -66,7 +66,7 @@ import {followOpenFieldRoute,openFieldRoutes,fieldRouteOpen,type OpenFieldRouteI
 import {craterLinks,craterObservations,craterWalkable,type CraterEntranceId,type CraterObservationId} from './craterAnnex'
 import {ridgeLinks,ridgeObservations,ridgeWalkable,type AnnexEntranceId} from './forestAnnex'
 import MonsterHero3D from './MonsterHero3D'
-import {regionExpeditionFamilies,expeditionFamily,expeditionPopulation} from './expansionEcology'
+import {expeditionAnnex,regionExpeditionFamilies,expeditionFamily,expeditionPopulation} from './expansionEcology'
 import type {ExpansionId} from './expansionSpecies'
 import Stage from './MonstersStage3D'
 import MonstersOnlineBattle from './MonstersOnlineBattle'
@@ -633,7 +633,9 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  }
  if(page==='expedition')return box(<>{heading(t('生息地の調査','Habitat research'))}
   <p>{t('調べたい場所を選ぼう。地図に痕跡が表示され、近づくとモンスターが姿を見せるよ。','Choose a habitat. Follow the trail marker on your map to discover a monster.')}</p>
-  <div className="gm-grid">{regionExpeditionFamilies(s.region).map(row=><button key={row.family} data-expedition-family={row.forms[0].id} onClick={()=>{pickExpedition({id:row.forms[0].id,revealed:false});field(t('地図に痕跡を記したよ。','The trail is marked on your map.'))}}>{english?row.habitat.replaceAll('-',' '):row.habitatLabel}{s.seen.includes(row.forms[0].id)&&<small>{bio.name(row.forms[0].id)}</small>}</button>)}</div>
+  <div className="gm-grid">{regionExpeditionFamilies(s.region).map(row=>{
+   const zone=regionalAnnexAt(s.region,expeditionAnnex(s.region,row.forms[0].id))
+   return <button data-expedition-area={zone?.index??'main'} key={row.family} data-expedition-family={row.forms[0].id} onClick={()=>{pickExpedition({id:row.forms[0].id,revealed:false});field(t('地図に痕跡を記したよ。','The trail is marked on your map.'))}}>{english?row.habitat.replaceAll('-',' '):row.habitatLabel}<small>{zone?t(zone.ja,zone.en):t('いまの地域','Main field')}{s.seen.includes(row.forms[0].id)?' · '+bio.name(row.forms[0].id):''}</small></button>})}</div>
   <button onClick={()=>to('route')}>{t('地図へ戻る','Back to map')}</button></>)
  if(page==='expeditionWatch'&&activeExpedition){
   const {id}=activeExpedition

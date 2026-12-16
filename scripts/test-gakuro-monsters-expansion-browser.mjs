@@ -54,12 +54,12 @@ try{
     await act(b('現在地と目印の地図',field))
     await act(field.locator('[data-expedition-guide]'))
    }else await act(field.locator('[data-expedition-trace]'))
-   await field.getByText('モンスターを発見！',{exact:true}).waitFor()
+   await field.locator('[data-expedition-spotted]').waitFor()
   }
   const pick=async id=>{
    await act(b('地図',field))
    await act(page.locator('[data-expedition-menu]'))
-   const choice=id?page.locator('[data-expedition-family="'+id+'"]'):page.locator('[data-expedition-family]').first()
+   const choice=id?page.locator('[data-expedition-family="'+id+'"]'):page.locator('[data-expedition-area=main]').first()
    const selected=await choice.getAttribute('data-expedition-family')
    await act(choice);await field.waitFor()
    return selected
@@ -86,6 +86,17 @@ try{
    await launch();await act(b('つづきから'));await field.waitFor()
    await pick(id)
    assert.notEqual(await trace.getAttribute('style'),origin,'recapture rotated to another site')
+   await act(b('地図',field))
+   await act(page.locator('[data-expedition-menu]'))
+   const side=page.locator('[data-expedition-area="0"]')
+   const sideId=await side.getAttribute('data-expedition-family')
+   await act(side)
+   await act(field.locator('[data-expedition-transit]'))
+   await field.locator('[data-regional-annex="0"]').waitFor()
+   await follow()
+   assert.equal(await field.locator('[data-expedition-spotted]').getAttribute('data-expedition-spotted'),sideId)
+   await act(field.locator('[data-field-action=battle]'))
+   await screen('battle').waitFor()
   }
   assert.deepEqual(errors,[])
   await context.close()
