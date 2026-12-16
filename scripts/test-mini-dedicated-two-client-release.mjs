@@ -26,7 +26,7 @@ k.start(false);await until(()=>kartStates[0].phase==='race',7000);
 for(const room of karts)room.send({type:'input',steer:.5,brake:false,drift:false});await until(()=>Object.values(kartStates[0].players).every(p=>p.speed>0));
 Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));const time=kartStates[0].time;await until(()=>kartStates[1]?.time>time+.3,15000,'dedicated Kart time while both clients are hidden');if(kartStates[0].paused||kartStates[1].paused)throw Error('Server paused for browser visibility');
 Object.defineProperty(document,'hidden',{configurable:true,value:false});
-k.close();await until(()=>karts.some(room=>room!==k&&room.host));
+k.close(false);await until(()=>karts.some(room=>room!==k&&room.host),15000,'host migration after voluntarily leaving the room');
 const c=new window.CraftRoom(w=>craftStates[0]=w,r=>replies.push(r),()=>{});crafts.push(c);await c.create('Host',0,[q],'test');await until(()=>window.loadIsland());
 await Promise.all(Array.from({length:1},async(_,i)=>{const g=new window.CraftRoom(w=>craftStates[i+1]=w,()=>{},()=>{});crafts.push(g);await g.join(c.code,'Guest '+i,i%6);}));await until(()=>Object.keys(craftStates[0].players).length===2);
 c.sendCommand({type:'quiz'});await until(()=>replies.some(r=>r.type==='quiz'));const quiz=replies.find(r=>r.type==='quiz');if('correct' in quiz.question)throw Error('Answer leaked');c.sendCommand({type:'answer',token:quiz.token,option:1});await until(()=>replies.some(r=>r.type==='answer'&&r.correct));
@@ -35,7 +35,7 @@ const guestId=crafts[1].selfId;if(Object.values(craftStates[0].players[guestId].
 await until(()=>window.loadIsland().player.correct===1,8000);
 const saved=window.loadIsland();for(const room of crafts)room.close();const resumed=new window.CraftRoom(w=>craftStates[0]=w,()=>{},()=>{});crafts.push(resumed);await resumed.create('Host',0,[q],'test',true);if(craftStates[0].players[resumed.selfId].correct!==saved.player.correct)throw Error('Island progress lost');
 return {kartPlayers:2,craftPlayers:2,quiz:true,resume:true,hostTransfer:true,backgroundSimulation:true};
-}finally{for(const room of karts)room.close();for(const room of crafts)room.close();}
+}finally{for(const room of karts)room.close(false);for(const room of crafts)room.close();}
 });
 assert.deepEqual(errors,[]);
 for(const route of ['/kart','/craft'])assert.ok(endpoints.filter(url=>url==='ws://127.0.0.1:10093'+route).length>=2,route+' had two concurrent local sockets');
