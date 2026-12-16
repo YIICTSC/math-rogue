@@ -48,7 +48,7 @@ try{
   await screen('field').waitFor()
   assert.equal(await b('学習').count(),0)
   const field=screen('field'),observe=field.locator('[data-field-action=observe]'),battle=field.locator('[data-field-action=battle]')
-  await field.locator('.gm-map[data-forest-view="'+(phone?'3d':'2d')+'"]').waitFor({timeout:30000})
+  if(phone)await act(field.locator('[data-forest-toggle]'))\n  await field.locator('.gm-map[data-forest-view="'+(phone?'3d':'2d')+'"]').waitFor({timeout:30000})
   for(const label of ['捕獲網','ダッシュ'])assert.equal(await b(label,field).count(),0)
   const bounds=[]
   for(const btn of [observe,battle,b('調べる',field),field.getByRole('group',{name:'移動'})]){
