@@ -79,8 +79,13 @@ try{
     const choose=kind==='wrong'&&i===0?options.filter({hasNotText:new RegExp('^'+target+'$')}).first():b(target,quiz)
     await act(choose)
    }
-  }else if(kind==='skip')await act(b('スキップして結果へ',quiz))
-  else{
+  }else if(kind==='skip'){
+   await quiz.locator('.basic-challenge-question h3').waitFor()
+   const board=quiz.locator('[data-gamepad-initial-scope^="unit-board-"]')
+   await board.waitFor({state:'visible',timeout:1200}).catch(()=>{})
+   if(await board.isVisible())await act(board.locator('[data-gamepad-zone=unit-board-return]'))
+   await act(b('スキップして結果へ',quiz))
+  }else{
    await launch();await act(b('つづきから'));await screen('field').waitFor()
    assert.deepEqual(await save(),settled,'reload preserves the saved base reward, not a second settlement')
    await context.close();continue
