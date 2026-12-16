@@ -13,10 +13,11 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-QA_VERSION = "bulk-qa-1"
+QA_VERSION = "bulk-qa-2"
 PIPELINE = Path(__file__).with_name("irodori-enemy-rf.py")
 DEFAULT_MANIFEST = ROOT / "docs/irodori-enemy-rf-manifest.json"
 DEFAULT_ACCEPTED = ROOT / "docs/irodori-enemy-release-580.json"
+DEFAULT_REFERENCES = ROOT / "docs/irodori-enemy-rf-progress.json"
 
 # Whole local phrases only. We never remove digits or swallow a missing unit.
 COUNTERS = (
@@ -61,6 +62,12 @@ def classify(metrics, expected, kk):
     return "listen_reading_mismatch"
 
 
+def stage_classification(raw_kind, final_kind, reference_status):
+    if raw_kind == final_kind == "pass_reading":
+        return "candidate_pass" if reference_status == "approved" else "hold_provisional_reference"
+    return "raw_" + raw_kind if raw_kind != "pass_reading" else "encoded_" + final_kind
+
+
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -76,7 +83,7 @@ def atomic_json(path, body):
     tmp.replace(path)
 
 
-def prepared_candidates(index_files, needed, rows, revision, upstream):
+def prepared_candidates(index_files, needed, rows, revision, upstream, references, reference_ledger_sha):
     sets = {}
     for path in index_files:
         payload = load(path)
@@ -93,6 +100,20 @@ def prepared_candidates(index_files, needed, rows, revision, upstream):
                 raise ValueError(f"Unsafe/noncanonical filename: {name}")
             if item["text"] != row["text"] or item["speaker"] != row["speaker"]:
                 raise ValueError(f"Voice identity or expected line differs for {rid}: {path}")
+            digest = item["reference_sha256"]
+            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise ValueError(f"Invalid reference SHA: {rid}")
+            approved = references.get(row["speaker"])
+            declared = item.get("reference_status")
+            if approved is not None:
+                if declared not in (None, "approved") or digest != approved["sha256"] or payload.get("source_ledger_sha256") != reference_ledger_sha:
+                    raise ValueError(f"Approved reference proof does not match the pinned ledger: {rid}")
+                status = "approved"
+            else:
+                if declared != "provisional":
+                    raise ValueError(f"Unapproved reference must be explicitly marked provisional: {rid}")
+                status = "provisional"
+            item = {**item, "reference_status":status}
             budget = item["max_seconds"]
             if not isinstance(budget, (int, float)) or not .25 <= budget <= 10:
                 raise ValueError(f"Invalid duration budget: {rid}")
@@ -100,7 +121,7 @@ def prepared_candidates(index_files, needed, rows, revision, upstream):
                 raise ValueError(f"Missing or altered raw WAV: {wav}")
             key = (rid, item["raw_sha256"])
             previous = sets.get(key)
-            if previous and previous[1]["max_seconds"] != budget:
+            if previous and (previous[1]["max_seconds"] != budget or previous[1]["reference_sha256"] != digest or previous[1]["reference_status"] != status):
                 raise ValueError(f"Conflicting duration metadata: {rid}")
             sets[key] = (wav, item)
     return sets
@@ -111,6 +132,7 @@ def main():
     ap.add_argument("--index", type=Path, nargs="+", required=True, help="raw-index.json from all downloaded shards")
     ap.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     ap.add_argument("--accepted", type=Path, default=DEFAULT_ACCEPTED, help="Read-only accepted list; the 580 audio files remain untouched")
+    ap.add_argument("--reference-ledger", type=Path, default=DEFAULT_REFERENCES, help="Exact read-only ledger used when partitioning the shard jobs")
     ap.add_argument("--out", type=Path, required=True, help="Dedicated staging folder outside public/")
     ap.add_argument("--asr-python", type=Path, default=Path(sys.executable), help="Python containing numpy, faster-whisper, pykakasi")
     ap.add_argument("--plan", action="store_true", help="Check counts/provenance without loading ASR")
@@ -126,14 +148,25 @@ def main():
     if len(rows) != 900 or len(old) != 580 or not old <= set(rows):
         raise ValueError("Expected exact 900 line manifest and 580 accepted baseline")
     needed = set(rows) - old
-    candidates = prepared_candidates(args.index, needed, rows, constants["REVISION"], constants["UPSTREAM"])
+    ref_ledger = load(args.reference_ledger)
+    if ref_ledger["manifest_sha256"] != sha(args.manifest) or ref_ledger["revision"] != constants["REVISION"] or ref_ledger["upstream"] != constants["UPSTREAM"]:
+        raise ValueError("Reference ledger is unrelated to the pinned voice data")
+    ref_ledger_sha = sha(args.reference_ledger)
+    references = ref_ledger["references"]
+    expected_reference_counts = Counter("approved" if rows[rid]["speaker"] in references else "provisional" for rid in needed)
+    if expected_reference_counts != {"approved":212,"provisional":108}:
+        raise ValueError(f"Unexpected reference split: {expected_reference_counts}")
+    candidates = prepared_candidates(args.index, needed, rows, constants["REVISION"], constants["UPSTREAM"], references, ref_ledger_sha)
     present = {rid for rid, _ in candidates}
     missing = sorted(needed - present)
     print(f"Raw candidates: {len(candidates)} files, {len(present)}/{len(needed)} distinct remaining lines.", flush=True)
+    provenance_counts = Counter({status:len({rid for (rid,_),(_,item) in candidates.items() if item["reference_status"]==status}) for status in expected_reference_counts})
     if missing:
-        atomic_json(args.out / "coverage.json", {"complete": False, "missing": missing})
+        atomic_json(args.out / "coverage.json", {"complete": False, "missing": missing, "provenance_counts":provenance_counts})
         raise SystemExit("Generate everything first. Missing IDs in coverage.json.")
-    atomic_json(args.out / "coverage.json", {"complete": True, "missing": []})
+    if provenance_counts != expected_reference_counts:
+        raise ValueError(f"Unexpected actual reference provenance: {provenance_counts}")
+    atomic_json(args.out / "coverage.json", {"complete": True, "missing": [], "provenance_counts":provenance_counts})
     if args.plan:
         return
     # One resident worker, including for raw and encoded passes. Can resume on
@@ -143,7 +176,7 @@ def main():
     expected_for = {**constants["READING_OVERRIDES"], **constants["QA_ONLY_READINGS"]}
     report_path = args.out / "quality-report.json"
     source = {"qa": QA_VERSION, "manifest": sha(args.manifest), "accepted": sha(args.accepted), "model": constants["REVISION"],
-              "rules": sha(Path(__file__)), "worker": sha(PIPELINE)}
+              "rules": sha(Path(__file__)), "worker": sha(PIPELINE), "reference_ledger":ref_ledger_sha}
     data = load(report_path) if report_path.exists() else {"source": source, "candidates": {}}
     if data["source"] != source:
         raise ValueError("Report provenance changed; choose a new output directory")
@@ -174,16 +207,16 @@ def main():
                 except subprocess.CalledProcessError as exc:
                     encoded.unlink(missing_ok=True)
                     data["candidates"][key] = {"id":rid,"line":row["text"],"raw_sha256":digest,"encoded_sha256":None,
-                        "max_seconds":limit,"classification":"raw_decode_error","error":exc.stderr[-2000:]}
+                        "max_seconds":limit,"reference_status":item["reference_status"],"classification":"raw_decode_error","error":exc.stderr[-2000:]}
                     atomic_json(report_path,data)
                     continue
                 raw = inspect(wav,row["text"],expected,limit)
                 final = inspect(encoded,row["text"],expected,limit)
                 raw_kind, final_kind = classify(raw,expected,kk), classify(final,expected,kk)
-                classification = "candidate_pass" if raw_kind == final_kind == "pass_reading" else ("raw_" + raw_kind if raw_kind != "pass_reading" else "encoded_" + final_kind)
+                classification = stage_classification(raw_kind, final_kind, item["reference_status"])
                 data["candidates"][key] = {"id":rid,"line":row["text"],"expected_reading":expected,"reference_sha256":item["reference_sha256"],
                     "attempt_key":item["attempt_key"],"raw_sha256":digest,"encoded_sha256":sha(encoded),
-                    "max_seconds":limit,"raw_classification":raw_kind,"encoded_classification":final_kind,
+                    "max_seconds":limit,"reference_status":item["reference_status"],"raw_classification":raw_kind,"encoded_classification":final_kind,
                     "classification":classification,"raw":raw,"encoded":final}
                 atomic_json(report_path,data)
         finally:
@@ -192,7 +225,8 @@ def main():
     stage_pass = sorted({x["id"] for x in current if x["classification"] == "candidate_pass"})
     atomic_json(args.out / "summary.json", {"provenance":source,"pending_total":len(needed),"candidate_count":len(current),
         "staged_pass_ids":stage_pass,"review_or_regenerate_ids": sorted(needed-set(stage_pass)),
-        "classification_counts":Counter(x["classification"] for x in current),
+        "classification_counts":Counter(x["classification"] for x in current),"provenance_counts":provenance_counts,
+        "by_reference_status":{status:Counter(x["classification"] for x in current if x["reference_status"]==status) for status in provenance_counts},
         "release_approved":False})
     print(f"QA ended: {len(stage_pass)}/{len(needed)} staged, not adopted.",flush=True)
 
