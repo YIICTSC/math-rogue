@@ -327,3 +327,9 @@
  .island-problem-entry>.island-online-launch{grid-template-columns:repeat(2,minmax(0,1fr))}
  .island-problem-entry>.island-online-launch .island-online-label{display:none}
 }
+
+.island-visit-transports{grid-template-columns:repeat(2,minmax(0,1fr))}
+.island-visit-transports>label{display:flex;align-items:flex-start;gap:.3rem;min-width:0;padding:.32rem;border-radius:8px;background:#eef6ea}
+.island-visit-transports>label span{min-width:0}
+.island-visit-transports>label small{display:block;font-size:.75em;margin-top:.15rem}
+.island-visit-transports>label[data-available="false"]{background:#efebe1;color:#575a4c}

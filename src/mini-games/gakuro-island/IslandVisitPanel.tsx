@@ -23,12 +23,17 @@ type Lang=0|1|2;
 type HostDraft=Readonly<{
  opened?:()=>IslandVisitPreview|null;
  preview:(scope:IslandVisitHostScope)=>VisitViewMap|null;
- open:(preview:VisitViewMap,scope:IslandVisitHostScope)=>void;
+ open:(preview:VisitViewMap,scope:IslandVisitHostScope,selected?:IslandVisitPanelAdapter)=>void;
  persistence?:Pick<IslandVisitCottagePersistenceProps,'island'|'layout'|'session'>;
 }>;
 type Actions=Pick<IslandVisitPanelAdapter,'open'|'request'|'decide'|'resume'|'clear'|'cooperate'|'treasure'|'building'|'pond'|'gift'|'farm'|'cook'>;
 type VisitIntent='combined'|'host'|'guest';
 type VisitSurface='board'|'title'|'picker';
+type TransportKind='host'|'server';
+type InviteFormat={read:(value:string)=>string|null;display:(value:string)=>string;maxLength:number;help:readonly [string,string,string]};
+export type IslandVisitTransportChoices=Readonly<Record<TransportKind,{adapter?:IslandVisitPanelAdapter;invite:InviteFormat}>>;
+const transportNames={host:['ホスト通信','Host connection','ホストつうしん'],server:['サーバー通信','Server connection','サーバーつうしん']} as const;
+type VisitTransportPicker={choice:TransportKind;options:IslandVisitTransportChoices;select:(kind:TransportKind)=>void};
 const noActions:Actions={open:()=>{},request:()=>{},decide:()=>{},resume:()=>{},clear:()=>{}};
 function TerrainMap({map,lang,draft=false}:{map:VisitViewMap;lang:Lang;draft?:boolean}){
  const rendered=islandVisitTerrainPaths(map);
@@ -52,8 +57,8 @@ function TerrainMap({map,lang,draft=false}:{map:VisitViewMap;lang:Lang;draft?:bo
 }
 
 /** View unit can render from synthetic snapshots without creating a session or contacting anything. */
-export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDraft,cottages,cottagePersistence,intent='combined',hostingAvailable=true,onStartIsland}:{
- lang:Lang;snapshot:IslandVisitPanelSnapshot;now:number;actions?:Actions;hostDraft?:HostDraft;cottages?:React.ReactNode;cottagePersistence?:React.ReactNode;intent?:VisitIntent;hostingAvailable?:boolean;onStartIsland?:()=>void;
+export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDraft,cottages,cottagePersistence,intent='combined',hostingAvailable=true,onStartIsland,transportPicker}:{
+ lang:Lang;snapshot:IslandVisitPanelSnapshot;now:number;actions?:Actions;hostDraft?:HostDraft;cottages?:React.ReactNode;cottagePersistence?:React.ReactNode;intent?:VisitIntent;hostingAvailable?:boolean;onStartIsland?:()=>void;transportPicker?:VisitTransportPicker;
 }){
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const id=useId(),notice=useRef<HTMLParagraphElement>(null),[confirmed,setConfirmed]=useState(false),[typed,setTyped]=useState('');
@@ -71,7 +76,8 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    walkButton.current?.focus();
   }
  },[phase,walking]);
- const code=normalizeIslandVisitCode(typed);
+ const invite=transportPicker?.options[transportPicker.choice].invite;
+ const code=invite?invite.read(typed):normalizeIslandVisitCode(typed);
  const scopeSelect=useRef<HTMLSelectElement>(null),restartHost=useRef(false),lastRole=useRef<'host'|'guest'|null>(null);
  const decisionFocus=useRef<{seat:number;kind:'approve'|'decline'|'revoke';source:HTMLButtonElement;previous:Element|null}|null>(null);
  const guests=state.phase==='hosting'?state.guests:[];
@@ -145,6 +151,20 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
   <p ref={notice} tabIndex={-1} data-island-visit-overview-note role="status" aria-live="polite" aria-atomic="true">{statuses[phase]}{phase==='hosting'&&
    <> {L(`承認待ち：${pending}人。承認済み：${guests.length-pending}人。`,`Pending requests: ${pending}. Approved guests: ${guests.length-pending}.`,`まっている ひと：${pending}にん。ゆるした ひと：${guests.length-pending}にん。`)}</>}</p>
   {'expiresAt' in state&&<p data-island-visit-overview-note>{L('招待の残り時間','Invitation time left','しょうたいの のこりじかん')}: {Math.ceil((state.expiresAt-now)/1000)} {L('秒','s','びょう')}</p>}
+  {transportPicker&&<fieldset className="island-visit-transports" data-island-visit-transports disabled={phase!=='idle'}>
+   <legend>{L('通信方式','Connection type','つうしんの しかた')}</legend>
+   {(['host','server'] as const).map(kind=>{
+    const available=Boolean(transportPicker.options[kind].adapter);
+    const hint=!available?(kind==='server'?L('専用サーバーが利用できません','Dedicated server unavailable','せんようサーバーは つかえません'):L('ホスト接続を利用できません','Host connection unavailable','ホストつうしんは つかえません')):
+     kind==='host'?L('少人数向け。部屋を作った人は画面を開いたままにします。','For small groups. The host keeps this screen open.','すくない にんずうむけ。へやを つくった ひとは がめんを ひらいたまま。'):
+     L('専用サーバーを通して接続します。','Connect through the dedicated server.','せんようサーバーで つなぎます。');
+    return <label key={kind} data-island-transport={kind} data-available={String(available)}>
+     <input type="radio" name={id+'-transport'} value={kind} checked={kind===transportPicker.choice} disabled={!available}
+      aria-describedby={id+'-'+kind+'-hint'} onChange={()=>{setTyped('');setDraft(null);setConfirmed(false);transportPicker.select(kind);}}/>
+     <span><b>{transportNames[kind][lang]}</b><small id={id+'-'+kind+'-hint'}>{hint}</small></span>
+    </label>;
+   })}
+  </fieldset>}
   {phase==='idle'&&<>
    {intent!=='guest'&&!hostingAvailable&&<div data-island-online-no-save>
     <p>{L('部屋を作るには、先に自分の島を作ってください。招待への参加は、島がなくてもできます。','Set up your own island before hosting. You can join an invitation without an island.','へやを つくるには、さきに じぶんの しまを つくってね。しまが なくても さんかは できるよ。')}</p>
@@ -177,15 +197,15 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
    </fieldset>}
    {intent!=='host'&&<form onSubmit={e=>{e.preventDefault();if(code){setTyped('');setConfirmed(false);setDraft(null);actions.request(code);}}}>
     <label htmlFor={id+'-code'}>{L('招待番号','Invitation code','しょうたいばんごう')}</label>
-    <input data-island-visit-focus-guest id={id+'-code'} value={typed} maxLength={16} onChange={e=>setTyped(e.currentTarget.value)} autoComplete="off"
+    <input data-island-visit-focus-guest id={id+'-code'} value={typed} maxLength={invite?.maxLength??16} onChange={e=>setTyped(e.currentTarget.value)} autoComplete="off"
      autoCapitalize="characters" spellCheck={false} aria-describedby={id+'-code-help'}/>
-    <small id={id+'-code-help'}>{L('半角の 0–9・A–F を16文字','16 characters, using 0–9 and A–F','0〜9 と A〜F を 16もじ')}</small>
+    <small id={id+'-code-help'}>{invite?.help[lang]??L('半角の 0–9・A–F を16文字','16 characters, using 0–9 and A–F','0〜9 と A〜F を 16もじ')}</small>
     <button type="submit" disabled={!code}>{L('見学を申し込む','Request a visit','けんがくを もうしこむ')}</button>
    </form>}
   </>}
   {phase==='hosting'&&<>
    <p><strong>{L('招待番号','Invitation code','しょうたいばんごう')}:</strong>{' '}
-    <code className="island-visit-code">{state.code}</code></p>
+    <code className="island-visit-code">{invite?.display(state.code)??state.code}</code></p>
    <p>{L('番号は見学してほしい人にだけ教えてください。','Give the code only to the people you want to invite.','きてほしい ひとにだけ、ばんごうを おしえてね。')}</p>
    <ul className="island-visit-guests">{state.guests.map(({seat,approved,connected})=>{
     const guest=L(`見学者 ${seat}`,`Guest ${seat}`,`けんがく ${seat}ばん`);
@@ -235,7 +255,7 @@ export function IslandVisitPanelView({lang,snapshot,now,actions=noActions,hostDr
 }
 
 const timeNow=()=>Date.now();
-function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft,publicVisit,intent,surface,hostingAvailable,onStartIsland}:{intent:VisitIntent;surface:VisitSurface;hostingAvailable:boolean;onStartIsland?:()=>void;lang:Lang;publicVisit:boolean;adapter:IslandVisitPanelAdapter;now:()=>number;onClose:()=>void;hostDraft?:(HostDraft&{opened?:()=>IslandVisitPreview|null})}){
+function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft,publicVisit,intent,surface,hostingAvailable,onStartIsland,transportPicker}:{intent:VisitIntent;surface:VisitSurface;hostingAvailable:boolean;onStartIsland?:()=>void;transportPicker?:VisitTransportPicker;lang:Lang;publicVisit:boolean;adapter:IslandVisitPanelAdapter;now:()=>number;onClose:()=>void;hostDraft?:(HostDraft&{opened?:()=>IslandVisitPreview|null})}){
  const dialog=useRef<HTMLDialogElement>(null),heading=useId();
  const snapshot=useSyncExternalStore(adapter.subscribe,adapter.getSnapshot,()=>ISLAND_VISIT_IDLE);
  const [clock,refresh]=useState(now);
@@ -272,8 +292,8 @@ function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft,publicVis
     <span data-island-visit-compact-exit aria-hidden="true">{surface==='board'?['‹ 掲示板','‹ Board','‹ けいじばん'][lang]:['‹ 戻る','‹ Back','‹ もどる'][lang]}</span>
    </button>
   </header>
-  <IslandVisitPanelView lang={lang} hostDraft={intent==='guest'?undefined:hostDraft} snapshot={locallyExpired?{phase:'expired'}:snapshot} now={Math.max(clock,now())}
-   intent={intent} hostingAvailable={hostingAvailable} onStartIsland={onStartIsland?()=>{close();onStartIsland();}:undefined}
+  <IslandVisitPanelView lang={lang} hostDraft={intent==='guest'||!hostDraft?undefined:{...hostDraft,open:(preview,scope)=>hostDraft.open(preview,scope,adapter)}} snapshot={locallyExpired?{phase:'expired'}:snapshot} now={Math.max(clock,now())}
+   intent={intent} transportPicker={transportPicker} hostingAvailable={hostingAvailable} onStartIsland={onStartIsland?()=>{close();onStartIsland();}:undefined}
    actions={{...adapter,clear:()=>{setLocallyExpired(false);adapter.clear();}}}
    cottages={!locallyExpired&&!expired&&adapter.cottages&&(snapshot.phase==='hosting'||snapshot.phase==='viewing')&&snapshot.cottages&&
     (snapshot.phase==='hosting'?hostDraft?.opened?.():snapshot.map)&&
@@ -285,19 +305,23 @@ function ConnectedIslandVisitPanel({lang,adapter,now,onClose,hostDraft,publicVis
 }
 
 type EntryProps={lang:Lang;surface?:VisitSurface;hostingAvailable?:boolean;onStartIsland?:()=>void;publicVisit?:boolean;
- enabled?:boolean;adapter?:IslandVisitPanelAdapter;now?:()=>number;hostDraft?:HostDraft};
+ enabled?:boolean;adapter?:IslandVisitPanelAdapter;transports?:IslandVisitTransportChoices;now?:()=>number;hostDraft?:HostDraft};
 
 /** Share the invitation adapter across role-specific launch buttons and the combined bulletin-board entry. */
-export function IslandVisitPanel({lang,enabled,adapter,now=timeNow,hostDraft,publicVisit=false,surface='board',hostingAvailable=true,onStartIsland}:EntryProps){
- if(!(import.meta.env.DEV||publicVisit&&import.meta.env.VITE_ISLAND_VISIT_PUBLIC==='1')||enabled!==true||!adapter)return null;
+export function IslandVisitPanel({lang,enabled,adapter,now=timeNow,hostDraft,publicVisit=false,surface='board',hostingAvailable=true,onStartIsland,transports}:EntryProps){
+ if(!(import.meta.env.DEV||publicVisit&&import.meta.env.VITE_ISLAND_VISIT_PUBLIC==='1'||transports&&import.meta.env.VITE_ISLAND_VISIT_PEER==='1')||enabled!==true||
+  (!adapter&&!transports?.host.adapter&&!transports?.server.adapter))return null;
  return <IslandVisitPanelEntry lang={lang} adapter={adapter} now={now} hostDraft={hostDraft} publicVisit={publicVisit}
-  surface={surface} hostingAvailable={hostingAvailable} onStartIsland={onStartIsland}/>;
+  surface={surface} hostingAvailable={hostingAvailable} onStartIsland={onStartIsland} transports={transports}/>;
 }
-function IslandVisitPanelEntry({lang,adapter,now,hostDraft,publicVisit,surface,hostingAvailable,onStartIsland}:
- Required<Pick<EntryProps,'lang'|'adapter'|'now'|'surface'|'publicVisit'|'hostingAvailable'>>&Pick<EntryProps,'hostDraft'|'onStartIsland'>){
+function IslandVisitPanelEntry({lang,adapter,now,hostDraft,publicVisit,surface,hostingAvailable,onStartIsland,transports}:
+ Required<Pick<EntryProps,'lang'|'now'|'surface'|'publicVisit'|'hostingAvailable'>>&Pick<EntryProps,'hostDraft'|'onStartIsland'|'adapter'|'transports'>){
  const [open,setOpen]=useState<VisitIntent|null>(null),opener=useRef<HTMLButtonElement|null>(null);
- useEffect(()=>()=>adapter.clear(),[adapter]);
- const launch=(intent:VisitIntent,button:HTMLButtonElement)=>{opener.current=button;setOpen(intent);};
+ const [selected,choose]=useState<TransportKind|null>(null);
+ const choice=selected??(transports?.host.adapter?'host':'server');
+ const active=transports?transports[choice].adapter:adapter;
+ useEffect(()=>()=>active?.clear(),[active]);
+ const launch=(intent:VisitIntent,button:HTMLButtonElement)=>{opener.current=button;if(transports)choose(choice);setOpen(intent);};
  const returnFocus=()=>{
   setOpen(null);const button=opener.current;
   requestAnimationFrame(()=>{if(button?.isConnected)button.focus({preventScroll:true});});
@@ -314,7 +338,8 @@ function IslandVisitPanelEntry({lang,adapter,now,hostDraft,publicVisit,surface,h
     <Link2 aria-hidden="true" size={17}/>{['招待に参加する','Join an invitation','しょうたいに さんかする'][lang]}
    </button>
   </div>}
-  {open&&<ConnectedIslandVisitPanel lang={lang} publicVisit={publicVisit} adapter={adapter} now={now} hostDraft={hostDraft}
+  {open&&active&&<ConnectedIslandVisitPanel key={choice} lang={lang} publicVisit={publicVisit} adapter={active}
+   transportPicker={transports?{choice,options:transports,select:choose}:undefined} now={now} hostDraft={hostDraft}
    surface={surface} intent={open} hostingAvailable={hostingAvailable} onStartIsland={onStartIsland} onClose={returnFocus}/>}
  </>;
 }

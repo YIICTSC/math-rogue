@@ -298,7 +298,7 @@ import './islandResidentMap.css';
 
 type Mode='real'|'play';
 const IslandVisitPublic=import.meta.env.VITE_ISLAND_VISIT_PUBLIC==='1';
-const IslandVisitDevEntry=IslandVisitPublic||import.meta.env.DEV&&import.meta.env.VITE_ISLAND_VISIT_LOOPBACK==='1'
+const IslandVisitDevEntry=IslandVisitPublic||import.meta.env.VITE_ISLAND_VISIT_PEER==='1'||import.meta.env.DEV&&import.meta.env.VITE_ISLAND_VISIT_LOOPBACK==='1'
  ?React.lazy(()=>import('./IslandVisitDevEntry')):null;
 
 type Panel='villaYuzuha'|'villaMameta'|'villaShion'|'creativeStudio'|'festival'|'clinic'|'neighborHome'|'harbor'|'salon'|'clothes'|'resort'|'supermarket'|'fair'|'airport'|'townHall'|'hotSpring'|'camp'|'seedShop'|'construction'|'terrainPlan'|'weatherLab'|'cinema'|'tailor'|'retailFurniture'|'retailGrocery'|'windHall'|'park'|'school'|'gym'|'district'|'sky'|'library'|'design'|'learningBoard'|'villa'|'settings'|'records'|'inventory'|'map'|'residents'|'workshop'|'lodge'|'visitor'|'market'|'fish'|'insects'|'sea'|'fossils'|'appraisal'|'museum'|'farm'|'kitchen'|'greenhouse'|'bank'|'post'|'cafe'|'orchard'|'flowerGarden'|'lodgeMove'|'consultation'|'bakery'|'lunch'|'resident'|'home'|'mail'|'paths'|'bridges'|'ponds'|'channel'|'outdoor'|'highlands';
