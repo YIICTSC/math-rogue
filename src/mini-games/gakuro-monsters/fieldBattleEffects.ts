@@ -11,7 +11,7 @@ export const fieldMoveSeconds=.67
 
 const elements:Record<string,number>={
  火:0xff6329,炎:0xff6329,水:0x37c9ff,草:0x80e74d,雷:0xffcf38,
- 氷:0x8af0ff,風:0x70f4c4,土:0xf7ad70,光:0xffea91,闇:0xb68bff,
+ 氷:0x8af0ff,虫:0xbaea64,岩:0xf7ad70,光:0xffea91,菌:0xf38aca,魔:0xb68bff,
 }
 
 export function installFieldBattleEffects(T:typeof Three,scene:Three.Scene){
@@ -32,7 +32,7 @@ export function installFieldBattleEffects(T:typeof Three,scene:Three.Scene){
  const origin=new T.Vector3(),target=new T.Vector3(),direction=new T.Vector3()
  const point=new T.Vector3(),axis=new T.Vector3(0,1,0),white=new T.Color(0xffffff)
  const color=new T.Color()
- const fade=(mesh:typeof orb,alpha:number,tint:number,size:number)=>{
+ const fade=(mesh:Three.Mesh<Three.BufferGeometry,Three.MeshBasicMaterial>,alpha:number,tint:number,size:number)=>{
    mesh.visible=alpha>.005
    mesh.material.opacity=alpha
    mesh.material.color.setHex(tint)
