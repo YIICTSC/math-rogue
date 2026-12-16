@@ -205,7 +205,8 @@ export const defaults=(p:Friend):Slots=>[0,1,p.pick]
 export const slots=(p:Friend):Slots=>p.slots??defaults(p)
 export function editable(p:Friend,study:number,index:number){
  if(index===6)return p.bond>=2
- if(index===7)return study>=1
+ // Retain the technique in legacy saves without requiring the retired study menu.
+ if(index===7)return study>=1||p.xp>=10
  return Number.isInteger(index)&&index>=0&&index<Math.min(moves(p).length,5)
 }
 export function validSlots(p:Friend,study:number,list:unknown):list is Slots{
@@ -225,7 +226,7 @@ export function build(p:Friend,study:number,style:Style):Slots{
   case 'rush':return [0,0,3]
   case 'defense':return [1,1,p.bond>=2?6:0]
   case 'element':return [3,mastered?4:2,3]
-  case 'combo':return [2,study>=1?7:2,3]
+  case 'combo':return [2,editable(p,study,7)?7:2,3]
  }
 }
 export const deck=(p:Friend)=>[0,1,0,2,3,...slots(p),...(p.id!=='crab'&&(level(p)>=2||isBranch(p.id))?[4]:[]),...(!nextForm(p.id)&&p.id!=='crab'?[5]:[])]

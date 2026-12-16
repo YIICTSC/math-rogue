@@ -127,7 +127,7 @@ const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinis
     }
     if (screen === GameScreen.MINI_GAME_GAKURO_MONSTERS) {
         // The research log is local to this prototype. No assignment, ranking or reward callbacks.
-        return <React.Suspense fallback={null}><GakuroMonsters onExit={onBack} languageMode={languageMode ?? 'JAPANESE'} /></React.Suspense>;
+        return <React.Suspense fallback={null}><GakuroMonsters onExit={onBack} languageMode={languageMode ?? 'JAPANESE'} problemMode={problemMode} problemModePool={problemModePool} answerMode={answerMode} /></React.Suspense>;
     }
     if (screen === GameScreen.MINI_GAME_ARDUBOY) {
         return <React.Suspense fallback={null}><ArduboySimulator onBack={onBack} languageMode={languageMode ?? 'JAPANESE'} /></React.Suspense>;

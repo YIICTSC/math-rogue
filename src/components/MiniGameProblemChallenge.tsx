@@ -20,6 +20,7 @@ interface MiniGameProblemChallengeProps {
   rewardHint?: string;
   languageMode?: LanguageMode;
   assignment?: AssignmentPayload | null;
+  ignoreAssignment?: boolean;
   onAnswerResult?: (result: AssignmentAnswerResult) => void;
   problemOffset?: number;
   reviewProblem?: AssignmentReviewProblem;
@@ -35,11 +36,12 @@ const MiniGameProblemChallenge: React.FC<MiniGameProblemChallengeProps> = ({
   rewardHint,
   languageMode = storageService.getLanguageMode() ?? 'JAPANESE',
   assignment: assignmentOverride,
+  ignoreAssignment = false,
   onAnswerResult,
   problemOffset = 0,
   reviewProblem,
 }) => {
-  const assignmentCandidate = assignmentOverride ?? storageService.getCurrentAssignment();
+  const assignmentCandidate = ignoreAssignment ? null : assignmentOverride ?? storageService.getCurrentAssignment();
   const assignmentSignature = assignmentCandidate
     ? JSON.stringify({
         id: assignmentCandidate.id,

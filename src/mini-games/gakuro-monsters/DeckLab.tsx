@@ -52,7 +52,7 @@ export default function DeckLab({p,study,t,stat,close,apply}:Props){
  function condition(n:number){
   if(p.id==='crab'&&(n===4||n===5))return n===4?t('はさみに進化','Pincer branch'):t('盾に進化','Shield branch')
   if(n===6)return t('なつき度 ♥2','Bond ♥2')
-  if(n===7)return t('学習で1問正解','Solve 1 question')
+  if(n===7)return t('経験値10で習得','Learn at 10 XP')
   if(n===5)return bio.nextForm(p.id)?t('進化で習得','Evolve'):t('必殺技 · 固定','Fixed finisher')
   return t('Lv.2で習得','Level 2')
  }

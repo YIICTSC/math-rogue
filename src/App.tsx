@@ -7421,7 +7421,7 @@ const App: React.FC = () => {
         }
         audioService.playSound('select');
         setPendingMiniGameScreen(screen);
-        if (screen === GameScreen.MINI_GAME_GAKUROGEAR || screen === GameScreen.MINI_GAME_CARD_CLUB || screen === GameScreen.MINI_GAME_TRADITIONAL || screen === GameScreen.MINI_GAME_GAKURO_ISLAND || screen === GameScreen.MINI_GAME_GAKURO_FANTASIA || screen === GameScreen.MINI_GAME_ARDUBOY || screen === GameScreen.MINI_GAME_GAKURO_MONSTERS || screen === GameScreen.MINI_GAME_STAR_RESCUE) {
+        if (screen === GameScreen.MINI_GAME_GAKUROGEAR || screen === GameScreen.MINI_GAME_CARD_CLUB || screen === GameScreen.MINI_GAME_TRADITIONAL || screen === GameScreen.MINI_GAME_GAKURO_ISLAND || screen === GameScreen.MINI_GAME_GAKURO_FANTASIA || screen === GameScreen.MINI_GAME_ARDUBOY || screen === GameScreen.MINI_GAME_STAR_RESCUE) {
             setPendingMiniGameScreen(null);
             setGameState(prev => ({ ...prev, screen }));
             return;
@@ -7438,7 +7438,7 @@ const App: React.FC = () => {
             return;
         }
         // Story campaigns confirm problem selection before their dedicated titles.
-        const chooseBeforeAdventure = [GameScreen.MINI_GAME_STAR_TIDE, GameScreen.MINI_GAME_LANTERN_WAR, GameScreen.MINI_GAME_PIXEL_RPG, GameScreen.MINI_GAME_SCHOOL_TRPG, GameScreen.MINI_GAME_RE_CHRONICLE, GameScreen.MINI_GAME_WINDLETTER].includes(screen);
+        const chooseBeforeAdventure = [GameScreen.MINI_GAME_GAKURO_MONSTERS, GameScreen.MINI_GAME_STAR_TIDE, GameScreen.MINI_GAME_LANTERN_WAR, GameScreen.MINI_GAME_PIXEL_RPG, GameScreen.MINI_GAME_SCHOOL_TRPG, GameScreen.MINI_GAME_RE_CHRONICLE, GameScreen.MINI_GAME_WINDLETTER].includes(screen);
         if (!chooseBeforeAdventure && activeAssignment?.gameMode === 'FREE' && isAssignmentWithinDeadline) {
             applyMiniGameAssignmentConfig(screen, activeAssignment);
             return;
@@ -7462,12 +7462,13 @@ const App: React.FC = () => {
         audioService.playSound('select');
         startGameAssetPreload();
         const nextScreen = pendingMiniGameScreen || GameScreen.MINI_GAME_SELECT;
-        const assignmentModePool = activeAssignment?.gameMode === 'FREE' ? getAssignmentModePool(activeAssignment) : undefined;
-        const assignmentHasCustomProblems = activeAssignment?.gameMode === 'FREE' && activeAssignment.customProblems.length > 0;
-        setMiniGameProblemMode(assignmentHasCustomProblems ? GameMode.UPPER_TRIVIA : assignmentModePool ? getAssignmentRepresentativeMode(activeAssignment) : mode);
+        const selectedAssignment = nextScreen === GameScreen.MINI_GAME_GAKURO_MONSTERS ? undefined : activeAssignment;
+        const assignmentModePool = selectedAssignment?.gameMode === 'FREE' ? getAssignmentModePool(selectedAssignment) : undefined;
+        const assignmentHasCustomProblems = selectedAssignment?.gameMode === 'FREE' && selectedAssignment.customProblems.length > 0;
+        setMiniGameProblemMode(assignmentHasCustomProblems ? GameMode.UPPER_TRIVIA : assignmentModePool ? getAssignmentRepresentativeMode(selectedAssignment) : mode);
         setMiniGameProblemModePool(assignmentHasCustomProblems ? (assignmentModePool || []) : (assignmentModePool || modePool));
-        const usesSelectedAnswerMode = nextScreen === GameScreen.MINI_GAME_PIXEL_RPG || nextScreen === GameScreen.MINI_GAME_SCHOOL_TRPG || nextScreen === GameScreen.MINI_GAME_RE_CHRONICLE || nextScreen === GameScreen.MINI_GAME_WINDLETTER;
-        setMiniGameAnswerMode(activeAssignment?.answerMode || (usesSelectedAnswerMode ? answerMode : 'CHOICE'));
+        const usesSelectedAnswerMode = nextScreen === GameScreen.MINI_GAME_GAKURO_MONSTERS || nextScreen === GameScreen.MINI_GAME_PIXEL_RPG || nextScreen === GameScreen.MINI_GAME_SCHOOL_TRPG || nextScreen === GameScreen.MINI_GAME_RE_CHRONICLE || nextScreen === GameScreen.MINI_GAME_WINDLETTER;
+        setMiniGameAnswerMode(selectedAssignment?.answerMode || (usesSelectedAnswerMode ? answerMode : 'CHOICE'));
         setPendingMiniGameScreen(null);
         setGameState(prev => ({ ...prev, screen: nextScreen }));
     };
@@ -21514,7 +21515,7 @@ const App: React.FC = () => {
                     <div className="absolute inset-0">
                         <ModeSelectionScreen
                             onSelectMode={handleMiniGameModeSelect}
-                            bypassUnitRotation={Boolean(assignmentProblemSource)}
+                            bypassUnitRotation={pendingMiniGameScreen !== GameScreen.MINI_GAME_GAKURO_MONSTERS && Boolean(assignmentProblemSource)}
                             onBack={() => {
                                 setPendingMiniGameScreen(null);
                                 setGameState(prev => ({ ...prev, screen: GameScreen.MINI_GAME_SELECT }));

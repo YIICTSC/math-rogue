@@ -7,7 +7,7 @@ import SnowDesk from './SnowDesk'
 import SensorStudy from './SensorStudy'
 import RedPencil from './RedPencil'
 import React,{useRef,useState} from 'react'
-import type {LanguageMode} from '../../types'
+import {GameMode,type AnswerMode,type LanguageMode} from '../../types'
 import {assetUrl} from '../../utils/assetPaths'
 import SilkTrail from './DewBridge'
 import {trailOpen} from './silkTrail'
@@ -38,7 +38,8 @@ import Studio from './Studio'
 import {albumKey,readAlbum} from './album'
 import Shore,{ShoreResult} from './Shore'
 import Sanctuary,{markings} from './Sanctuary'
-import StudyPanel from './StudyPanel'
+import MiniGameProblemChallenge from '../../components/MiniGameProblemChallenge'
+import {battleExperience,addBattleQuizBonus,type EarnedExperience} from './postBattleQuiz'
 import {captureReceipt,useMonstersAudio} from './monstersAudio'
 import {monsterStrike,useMonstersCreatureAudio} from './monstersCreatureAudio'
 import {fieldObservationHint,storyGuidance} from './storyGuidance'
@@ -71,8 +72,10 @@ import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
 import './monsters.css'
 
 type RidgeObservationId=(typeof ridgeObservations)[number]['id']
-type Page='snowLoad'|'sensors'|'redPen'|'silkTrail'|'river'|'echo'|'diel'|'watchlife'|'net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
-type Props={onExit:()=>void;languageMode?:LanguageMode}
+type Page='snowLoad'|'sensors'|'redPen'|'silkTrail'|'river'|'echo'|'diel'|'watchlife'|'net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'quiz'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
+type Props={onExit:()=>void;languageMode?:LanguageMode;problemMode?:GameMode;problemModePool?:string[];answerMode?:AnswerMode}
+type PendingQuiz={earned:EarnedExperience[];offset:number;saved:Save}
+type QuizSummary={base:number;bonus:number}
 type Tr=(ja:string,en:string)=>string
 const art='sprites/mini-game-titles/gakuro-monsters.webp'
 function loaded(){
@@ -94,7 +97,7 @@ function Info({id,t,dex}:{id:Id;t:Tr;dex?:Save}){
 }
 const fieldSupports3D=(region:Save['region']|undefined)=>region==='forest'||region==='water'||region==='school'||region==='mine'||region==='city'||region==='volcano'||region==='snow'||region==='stars'||region==='dragon'
 
-export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
+export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMode=GameMode.MIXED,problemModePool,answerMode='CHOICE'}:Props){
  const english=languageMode==='ENGLISH'
  const t:Tr=(ja,en)=>english?en:ja
  const [initial]=useState(loaded)
@@ -113,10 +116,15 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const [foundSites,setFoundSites]=useState<Partial<Record<bio.Wild,string>>>({})
  const [fieldClock,tickFieldClock]=useState(0)
  const switchInputUntil=useRef(0)
- const [battle,setBattle]=useState<Battle|null>(null)
+ const [battle,storeBattle]=useState<Battle|null>(null),battleNow=useRef<Battle|null>(null)
+ const setBattle=(b:Battle)=>{battleNow.current=b;storeBattle(b)}
+ const [quiz,setQuiz]=useState<PendingQuiz|null>(null),pendingQuiz=useRef<PendingQuiz|null>(null),quizOffset=useRef(0)
+ const [quizSummary,setQuizSummary]=useState<QuizSummary|null>(null),[quizSaveFailed,setQuizSaveFailed]=useState(false)
+ const study=page==='quiz'
+ React.useEffect(()=>()=>{pendingQuiz.current=null},[])
  // A rendering preference for this visit, not a second game or a saved map.
  const [natureView,showForest]=useState(false)
- const [low,setLow]=useState(options),[study,setStudy]=useState(false)
+ const [low,setLow]=useState(options)
  React.useEffect(()=>{
   if(page!=='field'||study||!save||save.forestArea||save.volcanoArea)return
   const now=Date.now(),next=nextFieldRespawn(save,now)
@@ -136,10 +144,10 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  },[battle,save,feedback,playCry])
  React.useLayoutEffect(()=>{
   // Aimed swings reveal automatically in FieldNet, before its optional Next.
-  if(page==='net'&&!study)return
+  if(page==='net'||study)return
   const receipt=capture.current
   capture.current=null
-  if(page==='result'&&!study){
+  if(page==='result'){
    const cue=receipt?.(battle,save,'result')
    if(cue){feedback(cue);if(battle)playCry(battle.id)}
   }
@@ -193,8 +201,34 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   const saved=persist(copy)
   capture.current=captureReceipt(live,copy,b,saved)
   setBattle(b)
-  if(!aimed)to('result')
+  setQuizSummary(null)
+  // Saving the ordinary result first preserves progress if the quiz is skipped, fails to load, or the tab closes.
+  const earned=saved?battleExperience(live,copy):[]
+  if(earned.length){
+   const pending={earned,offset:quizOffset.current,saved:copy}
+   quizOffset.current+=3
+   pendingQuiz.current=pending;setQuiz(pending);setQuizSaveFailed(false)
+   if(!aimed)to('quiz')
+  }else if(!aimed)to('result')
   return true
+ }
+ function finishQuiz(expected:PendingQuiz,correct:number){
+  if(pendingQuiz.current!==expected)return
+  pendingQuiz.current=null
+  const live=current.current
+  let bonus=0
+  if(correct===3&&live===expected.saved){
+   const next=structuredClone(live)
+   bonus=addBattleQuizBonus(next,expected.earned,correct)
+   if(bonus){
+    try{bio.write(next)}catch{
+     pendingQuiz.current=expected;setQuizSaveFailed(true);return
+    }
+    current.current=next;setSave(next);error('')
+   }
+  }
+  setQuizSummary({base:expected.earned.reduce((sum,row)=>sum+row.xp,0),bonus})
+  setQuiz(null);to('result')
  }
  function launch(id:Id,school?:School){
   fieldBattle.current=page==='field'&&natureView&&!low&&fieldSupports3D(current.current?.region)
@@ -335,9 +369,22 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
  const frame=(children:React.ReactNode)=> <div className="gm-game" data-gakuro-monsters={page}>
  {issue&&<div role="alert" className="gm-error">{issue}</div>}
  {fieldScene}
- {study?<StudyPanel t={t} feedback={feedback} onBack={()=>setStudy(false)} reward={()=>update(bio.learn)} count={save?.study||0}/>:children}</div>
+ {page==='result'&&quizSummary&&<p className="gm-battle-xp" role="status" data-gm-battle-xp={quizSummary.base+quizSummary.bonus}>
+ {t('今回の獲得経験値：','Battle XP: ')}{quizSummary.base+quizSummary.bonus}{quizSummary.bonus>0&&'（'+t('全問正解 ×1.2 · ボーナス +','All correct ×1.2 · Bonus +')+quizSummary.bonus+'）'}</p>}
+ {children}</div>
  const heading=(label:string,go:()=>void=()=>field())=><header className="gm-strip"><button onClick={go}>{t('‹ 戻る','‹ Back')}</button><strong>{label}</strong></header>
  const box=(children:React.ReactNode)=>frame(<section className="gm-page">{children}</section>)
+ const quizPanel=quiz&&<section className="gm-post-battle-quiz" data-gm-post-battle-quiz>
+ <header className="gm-strip">
+  <div><strong>{t('バトル後の3問','Three post-battle questions')}</strong><br/><small>{t('全問正解でこのバトルの経験値が1.2倍','All correct: ×1.2 XP for this battle')}</small></div>
+  <button type="button" onClick={()=>finishQuiz(quiz,0)}>{t('スキップして結果へ','Skip to results')}</button>
+ </header>
+ {quizSaveFailed?<div className="gm-page" role="alert"><p>{t('ボーナスを保存できません。通常の経験値は保存済みです。','Could not save the bonus. Base XP is already saved.')}</p>
+  <button type="button" onClick={()=>finishQuiz(quiz,3)}>{t('ボーナスの保存を再試行','Retry saving the bonus')}</button></div>
+ :<div className="gm-post-battle-questions"><MiniGameProblemChallenge
+  mode={problemMode} modePool={problemModePool} answerMode={answerMode} languageMode={languageMode}
+  problemOffset={quiz.offset} ignoreAssignment rewardHint={t('3問ぜんぶ正解で経験値1.2倍','Get all 3 correct for ×1.2 XP')} onComplete={count=>finishQuiz(quiz,count)}/></div>}
+ </section>
  if(page==='title')return frame(<section className="gm-title" style={{backgroundImage:'linear-gradient(0deg,#092f36 4%,#092f36aa 33%,transparent 66%),url("'+assetUrl(art)+'")'}}>
  <div><small>BIOLOGY CLUB · FIELD JOURNAL</small><h1>{t('学ロモンスターズ','GAKURO MONSTERS')}</h1><h2>{t('生物部の大冒険','The Biology Club Expedition')}</h2></div>
  <div className="gm-actions">
@@ -533,23 +580,23 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   }}>{t('川底の小さな建築家 · 任意調査','Little river architects · Optional')}{s.river===2?' ✓':''}</button>}
   <WaterSurvey s={s} t={t} submit={(a,b)=>update(d=>{bio.routeWater(d,a,b)})}/></>)
  if(page==='net'&&bio.netTarget(wildId))return frame(<FieldNet s={s} t={t} low={low} id={wildId} close={()=>to('observe')}
-  accept={result=>finish(result,true)} reveal={revealNet} result={()=>to('result')}/>)
+  accept={result=>finish(result,true)} reveal={revealNet} result={()=>to(pendingQuiz.current?'quiz':'result')}/>)
  if(page==='observe')return frame(<Observer s={s} onAim={bio.netTarget(wildId)?()=>to('net'):undefined} t={t} id={wildId} low={low} onClose={()=>field()} onAction={net=>visit(wildId,net)} onWatch={ok=>update(d=>bio.observe(d,wildId,ok))}/>)
- const studyButton=<button onClick={()=>setStudy(true)}>{t('学習','Study')}</button>
  const allow3d=fieldSupports3D(s.region)&&!low
  const swapForest=()=>{if(allow3d){showForest(v=>!v);say('')}}
  const fallback=()=>{showForest(false);say(t('立体表示を使えないため、同じ場所で平面表示に戻ったよ。','3D unavailable. Continuing in 2D at the same spot.'))}
- const seamless=!!(fieldBattle.current&&allow3d&&natureView&&battle&&(page==='battle'||page==='result'))
+ const seamless=!!(fieldBattle.current&&allow3d&&natureView&&battle&&(page==='battle'||page==='quiz'||page==='result'))
  if(page==='field'||seamless)fieldScene=<div data-gm-live-field="" className="gm-field-screen" data-scene-battle={seamless||undefined} hidden={study} inert={seamless||study}>
  {!seamless&&<>
  <div className="gm-strip gm-story-strip"><strong data-story-field=""><small>{t('次にやること','Next objective')}</small>{targetResting?t('足あとが途切れた。少ししてから周りを探そう。','The trail ends here. Check nearby again in a moment.'):fieldGoal}</strong>
  {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('フィールドを平面表示','Show 2D field'):t('フィールドを立体表示','Show 3D field')} title={t('フィールドの表示を切り替える（V）','Change field view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
- {studyButton}<button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
+ <button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
  </>}
  <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial}:undefined} s={s} storyTarget={s.forestArea||s.volcanoArea?undefined:storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} followRoute={followRoute} followRidge={followRidge} inspectRidge={inspectRidge} followCrater={followCrater} inspectCrater={inspectCrater} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  {!seamless&&<div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
    skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
    bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+(immersiveField?s.region==='water'?t('川は橋で渡る · ドラッグで見回す','Use bridges to cross · Drag to look'):t('地面をタップで移動 · ドラッグで見回す','Tap ground to walk · Drag to look'):t('目印をタップで移動','Tap to walk')))}</div>}</div>
+ if(page==='quiz')return frame(quizPanel)
  if(page==='field')return frame(null)
  if(page==='redPen')return box(<>{heading(t('先輩の赤ペン','Senior review'),()=>to('journal'))}<RedPencil s={s} t={t} save={trySave} motion={()=>to('motion')}/></>)
  if(page==='silkTrail')return box(<SilkTrail s={s} t={t} save={trySave} leave={()=>field()}/>)
@@ -582,7 +629,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   report={!s.dew&&lab?guide:null}
   essentials={!lab?<div className="gm-actions">
    <button onClick={()=>book('dex',page)}>{t('生物図鑑','Field guide')} {s.seen.length}/{bio.ids.length}</button>
-   {studyButton}
+   
   </div>:null}>
   {showResearch&&<div className="gm-actions" data-research-menu="">
    {(firstTrip||s.diel)&&<button onClick={()=>{back(page);to('diel')}}>{t('生き物の一日','Wildlife clock')}</button>}
@@ -613,7 +660,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   <Reserve s={s} t={t} filters={filters} change={changeFilters} restore={restoreMember} choose={i=>{index(i);back(page);to('partner')}}/>
  </details>}
  {!lab&&<details className="gm-notebook-tools"><summary>{t('設定・保存','Settings and save')}</summary>
-  <p>{funds} · {t('正解','Correct')} {s.study} · {t('回復薬','Potions')} {s.potions}</p>
+  <p>{funds} · {t('回復薬','Potions')} {s.potions}</p>
   <div className="gm-actions"><Affinities t={t}/><button onClick={()=>book('settings',page)}>{t('設定','Settings')}</button>
    <button onClick={()=>{persist(s);say(t('保存を実行しました','Save requested'))}}>{t('セーブ','Save')}</button><button onClick={title}>{t('タイトルへ','Title')}</button></div>
  </details>}
@@ -663,7 +710,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
    {t('反応する技は、条件が合わなくても充電を全部使うよ。','Reaction moves spend all charge even without a match.')}</p>}
   {!bio.sensorForm(id)&&bio.species[id][1]==='雷'&&<p>{t('電光の粒は１ターン１枚まで生成。使わないと消えるよ。充電は最大３、放電で１つにつき威力＋２。連鎖はこのターンの先の攻撃１回につき＋２、最大＋４。','One temporary spark per turn. Store 3 charges, then discharge for +2 each. Chain adds +2 per earlier attack this turn, up to +4.')}</p>}
   <p>{t('選択中の技','Chosen techniques')} · {bio.slots(partner).map(n=>bio.catalog(partner)[n].name).join(' / ')}</p>
-  <small>{t('なつき度♥2できずな突き、学習で1問正解するとひらめきを習得。','Bond ♥2 unlocks Bond Strike. Answer a question to learn Insight.')}</small></>)
+  <small>{t('なつき度♥2できずな突き、経験値10でひらめきを習得。','Bond ♥2 unlocks Bond Strike. Learn Insight at 10 XP.')}</small></>)
  }
  if(page==='dex')return box(<Guide s={s} lowPower={low} t={t} selected={selected} choose={id=>{select(id);showRare(null)}} exit={()=>to(origin)} stat={stat}>
  <div className="gm-view"><Stage english={english} variant={rare===selected&&bio.hasVariant(s,selected)} monsterId={selected} workshop={selected==='gremlin'} habitat={bio.labBackground(selected)} yard={bio.yardMate(selected)} cellar={selected==='schoolwyrm'} name={bio.name(selected)} mode="dex" lowPower={low}/></div><Info id={selected} t={t} dex={s}/>
@@ -756,7 +803,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   </div></>)
  }
  const act=(fn:(d:Save,b:Battle)=>void)=>{
-  if(performance.now()<switchInputUntil.current)return
+  if(battleNow.current!==b||b.outcome||performance.now()<switchInputUntil.current)return
   const next=structuredClone(b),copy=structuredClone(current.current!)
   fn(copy,next)
   if(next.outcome)finish(next)
@@ -774,7 +821,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE'}:Props){
   b.school?{id:b.school,label:places[b.school][english?3:2]}:undefined
  const cue=forecast.cancelled?t('行動前に決着','Status KO'):forecast.attack?t('予告 HP−','Hit −')+forecast.loss:t('予告 · 補助','Support')
  const health=(id:Id,u:typeof a)=><div className="gm-unit"><strong>{bio.name(id)}</strong> {u.hp}/{u.max} <small>◆{u.guard} {(id==='oak'||id==='rootlet'||id==='reedveil')&&t('種','Seed')+u.seeds+'/3'} ☠{u.venom} ↓{u.weak}{u.counter>0&&' ↩'+u.counter}{u.charge>0&&' ϟ'+u.charge+'/3'}{u.burn>0&&' 🔥'+u.burn}{u.freeze>0&&(u===a?' ❄+1':' ❄−3')}{u.summon>0&&' ✦+5'}{u.mirage>0&&' ◇6'}{id==='wyrm'&&!u.spent&&(' ✦'+u.mana+'/2')}</small><progress max={u.max} value={u.hp}/></div>
- return frame(<div className="gm-battle" data-seamless-battle={seamless||undefined}><div className="gm-strip">{health(active.id,a)}{health(b.id,b.foe)}<Affinities t={t} attacker={active.id} defender={b.id}/>{studyButton}</div>
+ return frame(<div className="gm-battle" data-seamless-battle={seamless||undefined}><div className="gm-strip">{health(active.id,a)}{health(b.id,b.foe)}<Affinities t={t} attacker={active.id} defender={b.id}/></div>
  <div className="gm-view">{!seamless&&<Stage english={english} monsterId={b.id} name={bio.name(b.id)} allyVariant={active.variant} allyId={active.id} allyName={bio.name(active.id)} opponentWatch={opponentWatch} mode="battle" cellar={b.cellar} coast={!!b.shore} grove={!!b.trial} classroom={!!b.lesson} tower={b.tower?.floor} tournament={!!b.cup} intentLabel={b.cellar||b.cup||b.tower?cue:undefined} awakened={b.foe.awake} allyAwakened={a.awake} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} cardName={b.cardName} cardEffect={b.cardEffect} actualDeltas={b.actualDeltas} action={b.action} actionKey={b.serial} lowPower={low}/>}
  {b.trial&&<GroveOpening t={t}/>}
  {b.rival&&<RivalIntro b={b} t={t}/>}
