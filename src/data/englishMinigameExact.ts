@@ -1,5 +1,6 @@
 /** Curated shared English copy for mini-game catalogs without structured card translation. */
 export const ENGLISH_MINIGAME_EXACT: Readonly<Record<string, string>> = Object.freeze({
+  '学モン': 'Gakumon',
   "ミレア": "Mirea",
   "カイ": "Kai",
   "珊瑚岬": "Coral Cape",
