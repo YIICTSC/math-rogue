@@ -1,4 +1,4 @@
-"""Secondary diagnostics on 14 approved-reference RF stage candidates only.
+"""Secondary diagnostics on six previously nonstaged approved-reference RF takes only.
 Use a different Whisper checkpoint from the primary run, plus Silero VAD
 and independent PCM sound windows. Never modify release audio.
 """
@@ -79,8 +79,9 @@ def main():
     overview=read(args.primary/"summary.json")
     primary=read(args.primary/"quality-report.json")
     manifest={r["id"]:r for r in read(args.raw/"irodori-enemy-rf-manifest.json")["rows"]}
-    selected=overview["staged_pass_ids"]
-    assert len(selected)==len(set(selected))==14 and overview["release_approved"] is False
+    selected=["standard-hs_05-damage","standard-hs_07-attack","standard-mg_06-defense","standard-mg_10-skill","vacation-hs_07-skill","standard-hs_42-attack"]
+    assert len(selected)==len(set(selected))==6 and overview["release_approved"] is False
+    assert not set(selected)&set(overview["staged_pass_ids"])
     paths={}
     for index in sorted((args.raw/"approved").glob("*/raw-index.json")):
         for item in read(index)["outputs"]:
@@ -98,7 +99,7 @@ def main():
         raw_parent,row=paths[rid]
         assert re.fullmatch(r"(?:standard|vacation)-(?:hs|mg)_[0-9]{2}-(?:spawn|attack|defense|skill|damage|defeat)",rid)
         p=primary["candidates"][rid+":"+row["raw_sha256"]]
-        assert p["classification"]=="candidate_pass" and p["reference_status"]=="approved"
+        assert p["classification"]!="candidate_pass" and p["reference_status"]=="approved"
         raw=safe_media(raw_parent,Path(row["file"]))
         encoded=safe_media(args.primary,Path("encoded")/(rid+"-"+row["raw_sha256"]+".ogg"))
         assert digest(raw)==row["raw_sha256"] and digest(encoded)==p["encoded_sha256"]
@@ -125,13 +126,13 @@ def main():
             reasons.append("vad_speech_after_transcript")
         if max(views["encoded"]["last_word"],views["encoded"]["last_sound"],views["encoded"]["last_vad"])>=cap-.06:
             reasons.append("runtime_margin_review")
-        result=dict(id=rid,path=manifest[rid]["path"],line=canonical,expected_reading=p["expected_reading"],reference_sha256=row["reference_sha256"],
+        result=dict(primary_classification=p["classification"],id=rid,path=manifest[rid]["path"],line=canonical,expected_reading=p["expected_reading"],reference_sha256=row["reference_sha256"],
                     raw_sha256=row["raw_sha256"],encoded_sha256=p["encoded_sha256"],runtime_sha256=digest(capfile),cap_seconds=cap,
                     primary_transcripts={x:p[x]["transcript"] for x in ["raw","encoded"]},secondary=views,reasons=reasons,
                     decision="review" if reasons else "independent_machine_go_pending_listening")
         results.append(result)
         print("QC",rid,result["decision"],",".join(reasons),views["encoded"]["transcript"],flush=True)
-    report=dict(candidates=14,primary_checkpoint="medium",secondary_checkpoint="small",secondary_asr_family_shared=True,
+    report=dict(candidates=6,source_run=49828263218,triage_run=49858529763,primary_sha256=digest(args.primary/"quality-report.json"),primary_checkpoint="medium",secondary_checkpoint="small",secondary_asr_family_shared=True,
                 acoustic="Silero VAD + independent PCM active spans",audition_completed=False,release_approved=False,
                 decisions=dict(Counter(r["decision"] for r in results)),rows=results)
     (args.out/"secondary-qc.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
