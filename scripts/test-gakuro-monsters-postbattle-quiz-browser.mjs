@@ -51,8 +51,10 @@ try{
   await screen('field').waitFor()
   assert.equal(await b('学習').count(),0)
   const original=await save()
-  await act(b('調べる'))
-  await screen('battle').waitFor()
+  // First inspect reveals a hidden creature; inspect again to begin real combat.
+  for(let attempt=0;attempt<3&&await screen('field').count();attempt++)await act(b('調べる',screen('field')))
+  try{await screen('battle').waitFor()}
+  catch(err){await page.screenshot({path:out+'/field-failure.png'});console.log(await page.locator('body').innerText(),errors);throw err}
   assert.equal(await b('学習').count(),0)
   for(let i=0;i<90&&!await screen('quiz').count()&&!await screen('result').count();i++){
    const attack=page.locator('.gm-hand button:enabled').filter({has:page.locator('strong[data-factor]')})
