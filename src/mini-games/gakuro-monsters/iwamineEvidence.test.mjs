@@ -61,7 +61,7 @@ test('actual wild recruits, team before reserve, no duplicate line, unobserved f
  s.squad=[0,b]
  assert.equal(show(s).picks[1].index,reserve)
  assert.equal(show(s).picks[1].partyIndex,-1)
- const p=s.roster[b];p.xp=20;p.bond=2;bio.evolve(p,s)
+ const p=s.roster[b];p.xp=70;p.bond=2;p.battleWins=6;bio.evolve(p,s)
  assert.equal(show(s).picks[0].id,'miner')
  s.seen=s.seen.filter(id=>id!=='miner')
  assert.equal(show(s).picks.length,1)
@@ -70,7 +70,7 @@ test('actual wild recruits, team before reserve, no duplicate line, unobserved f
 test('every suggested slot is in the real deck and the preview agrees; basic attacks stay neutral',()=>{
  for(const id of ['geode','mole'])for(const evolve of [false,true]){
   const s=checkpoint(),index=recruit(s,id),p=s.roster[index]
-  if(evolve){p.xp=20;p.bond=2;bio.evolve(p,s)}
+  if(evolve){p.xp=70;p.bond=2;p.battleWins=6;bio.evolve(p,s)}
   s.squad=[index,0]
   open(s)
   const pick=show(s).picks[0]

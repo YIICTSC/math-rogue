@@ -51,6 +51,12 @@ try{
   else {await act(b('はじめから'));await act(b('この子と出発'))}
   await screen('field').waitFor()
   assert.equal(await b('学習').count(),0)
+  if(kind==='perfect'){
+   const fixture=await save()
+   Object.assign(fixture.roster[0],{xp:30,battleWins:2,bond:2})
+   await page.evaluate(({key,fixture})=>localStorage.setItem(key,JSON.stringify(fixture)),{key,fixture})
+   await launch();await act(b('つづきから'));await screen('field').waitFor()
+  }
   if(threeD){
    const fixture=await save()
    fixture.roster[0].xp=60
@@ -134,6 +140,12 @@ try{
   assert.equal(await page.locator('[data-gm-battle-xp]').getAttribute('data-gm-battle-xp'),String(earned+bonus))
   const result=screen('result')
   if(threeD)assert.equal(await result.locator('[data-scene-battle=true]').count(),1)
+  if(kind==='perfect'){
+   assert.equal(after.roster[0].battleWins,3)
+   const learned=result.locator('[data-growth-learned]')
+   assert.match(await learned.innerText(),/を覚えた！/)
+   await page.screenshot({path:out+'/earned-training-technique.png'})
+  }
   for(const viewport of [{width:1920,height:870},{width:390,height:844},{width:568,height:320}]){
    await page.setViewportSize(viewport)
    const ctas=result.locator('.gm-page > .gm-actions:last-child button')

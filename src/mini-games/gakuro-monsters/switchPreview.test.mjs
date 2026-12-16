@@ -15,9 +15,9 @@ function captured(t){
  assert.deepEqual(s.squad,[0,1])
  return s
 }
-test('captured partner retains its real hand, earns two wins and evolves',t=>{
+test('captured partner retains its real hand, earns seven wins and evolves',t=>{
  const s=captured(t)
- for(let round=1;round<=2;round++){
+ for(let round=1;round<=7;round++){
   const b=game.encounter(s,'silk')
   b.foe.hand=[0,1,2,3,4]
   const before=structuredClone({s,b}),view=switchPreview(s,b,1)
@@ -52,7 +52,9 @@ test('captured partner retains its real hand, earns two wins and evolves',t=>{
   assert.equal(s.roster[0].xp,10)
   assert.equal(s.roster[1].xp,round*10)
   assert.equal(s.roster[1].bond,round)
-  assert.equal(game.canEvolve(s.roster[1]),round===2)
+  assert.equal(game.trainingWins(s.roster[1]),round)
+  assert.equal(game.trainingWins(s.roster[0]),0)
+  assert.equal(game.canEvolve(s.roster[1]),round===7)
   assert.ok(game.valid(s))
  }
  assert.ok(!s.seen.includes('wing'))

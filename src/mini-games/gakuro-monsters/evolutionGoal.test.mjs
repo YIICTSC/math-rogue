@@ -94,7 +94,7 @@ test('compact result shows deficits without action paragraphs and completed gaug
  assert.match(compact(en),/Ready to evolve!/)
  assert.match(render(s,0,en),/XP 70 \/ 70/)
  assert.match(render(s,0,en),/♥ 2 \/ 2/)
- assert.doesNotMatch(render(s,0,en),/170 \/ 20|8 \/ 2/)
+ assert.doesNotMatch(render(s,0,en),/120 \/ 70|8 \/ 2/)
  assert.equal(s.roster[0].xp,120)
  assert.equal(s.roster[0].bond,8)
 })

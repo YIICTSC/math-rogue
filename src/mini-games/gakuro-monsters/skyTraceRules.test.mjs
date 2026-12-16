@@ -72,6 +72,8 @@ test('discovery survives travel; stale encounters do not settle; normal progress
   game.swap(trial,1);game.castNet(s,trial,0);game.settle(s,trial)
  }
  assert.equal(game.moves(s.roster[1]).length,5)
+ assert.equal(game.canEvolve(s.roster[1]),false,'net XP cannot replace wins')
+ for(let i=0;i<6;i++){const b=game.encounter(s,'starroller');game.swap(b,1);b.foe.hp=0;b.outcome='victory';game.settle(s,b)}
  assert.ok(game.canEvolve(s.roster[1]))
  game.evolve(s.roster[1],s)
  s=reload(s)

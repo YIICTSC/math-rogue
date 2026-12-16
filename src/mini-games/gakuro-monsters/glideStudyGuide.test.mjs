@@ -46,7 +46,7 @@ test('only the observed base form is revealed and assigned a net task in Ryusei'
 })
 
 test('evolution preserves the base note without creating an observation or a duplicate personal hand',()=>{
- const s=ruins(),p={...bio.friend('glidlet'),xp:20,bond:2}
+ const s=ruins(),p={...bio.friend('glidlet'),xp:70,bond:2,battleWins:6}
  assert.equal(record(s),true)
  s.caught.push('glidlet')
  const index=s.roster.push(p)-1
