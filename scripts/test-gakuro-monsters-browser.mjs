@@ -74,7 +74,21 @@ async function visit(width,height,requestDebug,lite=false) {
   }
   const before=await unchanged();
   const screen = (name) => page.locator('[data-gakuro-monsters="'+name+'"]');
+  const enterMonsters = async()=>{
+    await click(launch());
+    await page.getByRole('heading',{name:'モード選択',exact:true}).waitFor();
+    const math=page.locator('.mode-category-button').getByText('計算',{exact:true});
+    if(await math.count())await click(math);
+    await click(btn(/1(?:ケタ|けた)のたし算/));
+    if(await btn('この条件で開始').isVisible()&&await btn('この条件で開始').isEnabled())await click(btn('この条件で開始'));
+    await screen('title').waitFor();
+  };
+  const advanceResult = async()=>{
+    await screen('result').or(screen('quiz')).waitFor();
+    if(await screen('quiz').count())await click(btn('スキップして結果へ'));
+  };
   const next = async(name) => {
+    if(name==='result')await advanceResult();
     await screen(name).waitFor();
     if(['intro','result','battle','dex'].includes(name)) {
       await screen(name).locator('[data-stage="3d"] canvas').first().waitFor();
@@ -84,7 +98,7 @@ async function visit(width,height,requestDebug,lite=false) {
   await launch().scrollIntoViewIfNeeded();
   await launch().locator('img').evaluate(el=>el.decode());
   await snap('launcher');
-  await click(launch());
+  await enterMonsters();
   await next('title');
   const decoded = await page.locator('.gm-title').evaluate(async el=>{
     const src = getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
@@ -180,15 +194,8 @@ async function visit(width,height,requestDebug,lite=false) {
   await click(btn('ターン終了'));
   await page.locator('.gm-status').filter({hasText:'T2'}).waitFor();
   await click(btn('退く'));
-  await click(btn('学習'));
-  await click(btn(/たしざん/));
-  const expression = await page.locator('.gm-study h2').innerText();
-  const [,a,b] = expression.match(/(\d+)\s*\+\s*(\d+)/);
-  await click(btn(String(Number(a)+Number(b))));
-  await btn('次の問題').waitFor();
-  assert.equal((await record()).study,1);
-  await snap('study');
-  await click(btn('冒険に戻る'));
+  assert.equal(await btn('学習').count(),0);
+  assert.equal((await record()).study,0);
   await click(btn('手帳'));
   await click(btn(/^生物図鑑/));
   await next('dex');
@@ -221,7 +228,7 @@ async function visit(width,height,requestDebug,lite=false) {
   await click(btn('学習ローグへ戻る'));
   await launch().waitFor();
   assert.deepEqual(await unchanged(),before);
-  await click(launch());
+  await enterMonsters();
   await click(btn('つづきから'));
   await next('field');
   assert.deepEqual(await record(),saved);
@@ -239,13 +246,13 @@ async function visit(width,height,requestDebug,lite=false) {
     await click(btn('‹ 戻る'))
     async function battleCards(cup=false){
       for(let i=0;i<62;i++){
-        if(await screen('result').count())break
+        if(await screen('result').count()||await screen('quiz').count())break
         const available=page.locator('.gm-hand button:enabled')
         const hits=page.locator('.gm-hand button:enabled:not([data-loss="0"])');
         if(await hits.count())await click(hits.first());
         else if(await available.count())await click(available.first());else await click(btn('ターン終了'))
       }
-      if(cup)await screen('result').waitFor();else await next('result');
+      if(cup){await advanceResult();await screen('result').waitFor();}else await next('result');
     }
     async function duel(label,goal){
       await click(btn(label))
@@ -290,7 +297,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert.equal(forest.region,'forest');
     assert(forest.observed.includes('glint') && forest.observed.includes('spore'));
     await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'))
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field')
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field')
     assert.deepEqual(await record(),forest)
     await click(btn('地図'));
     await click(btn('水鏡学園へ'));
@@ -332,7 +339,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert.equal(certified.version,3);
     assert(['member','captain','waterMember','waterCaptain'].every(goal=>certified.wins.includes(goal)));
     await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),certified);
     await click(btn('地図'));await click(btn('岩峰工科学園へ'));await next('field');
     assert.equal((await record()).region,'mine');
@@ -373,7 +380,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert(third.wins.includes('mineCaptain'));
     assert(third.observed.includes('geode')&&third.observed.includes('mole'));
     await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),third);
     await click(btn('地図'));await click(btn('雷明科学学園へ'));await next('field');
     assert.equal((await record()).region,'city');
@@ -407,7 +414,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert(fourth.wins.includes('cityCaptain')&&fourth.wins.includes('mineCaptain'));
     assert(fourth.cave&&fourth.gates&&fourth.circuit);
     await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),fourth);
     await click(btn('地図'));await click(btn('紅蓮学園へ'));await next('field');
     assert.equal((await record()).region,'volcano');
@@ -447,7 +454,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert(fifth.wins.includes('volcanoCaptain')&&fifth.wins.includes('cityCaptain'));
     assert(fifth.thermal&&fifth.cave&&fifth.gates&&fifth.circuit);
     await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),fifth);
     await click(btn('地図'));await click(btn('白銀学園へ'));await next('field');
     assert.equal((await record()).region,'snow');
@@ -489,7 +496,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert(sixth.wins.includes('snowCaptain')&&sixth.wins.includes('volcanoCaptain'));
     assert(sixth.ice&&sixth.thermal&&sixth.cave&&sixth.gates&&sixth.circuit);
     await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),sixth);
     await click(btn('地図'));await click(btn('星詠み魔法学園へ'));await next('field');
     assert.equal((await record()).region,'stars');
@@ -532,7 +539,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert(seventh.wins.includes('starsCaptain')&&seventh.wins.includes('snowCaptain'));
     assert(seventh.runes&&seventh.ice&&seventh.thermal&&seventh.cave&&seventh.gates&&seventh.circuit);
     await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),seventh);
     await click(btn('地図'));await click(btn('竜星総合学園へ'));await next('field');
     assert.equal((await record()).region,'dragon');
@@ -581,7 +588,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert(['captain','waterCaptain','mineCaptain','cityCaptain','volcanoCaptain','snowCaptain','starsCaptain','dragonCaptain'].every(goal=>eighth.wins.includes(goal)));
     assert(eighth.relic&&eighth.runes&&eighth.ice&&eighth.thermal&&eighth.cave&&eighth.gates&&eighth.circuit);
     await click(btn('手帳'));await snap('all-certificates');await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),eighth);
     await click(btn('手帳'));await click(btn('全国生物研究選手権'));await next('cup');
     await page.locator('.gm-cup-glass img').evaluate(i=>i.decode());
@@ -614,7 +621,7 @@ async function visit(width,height,requestDebug,lite=false) {
         const saved=await record();
         await click(btn('フィールドへ'));await next('field');
         await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-        await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+        await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
         assert.deepEqual(await record(),saved);
         await click(btn('手帳'));await click(btn('全国生物研究選手権'));await next('cup');
       }else if(round<7){await click(btn('次の試合へ'));await next('cup')}
@@ -627,7 +634,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert.equal(champion.cup,8);
     assert.deepEqual(champion.wins,beforeCup.wins);
     await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),champion);
     await click(btn('手帳'));await click(btn('優勝の記録'));await next('ending');await click(btn('冒険を続ける'));await next('field');
     assert.deepEqual(await record(),champion);
@@ -664,7 +671,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert.equal(rivalsSave.cup,8);
     assert.equal(rivalsSave.coins,champion.coins+135);
     await click(btn('‹ 戻る'));await next('journal');await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),rivalsSave);
     console.log('PASS three rivals → leave → duel → shared research → rematch → friendly → continue after reload');
     await click(btn('手帳'));await click(btn('消えた森の灯'));await next('grove');
@@ -707,7 +714,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert.equal(joinedOak.cup,8);
     await page.waitForTimeout(840);await snap('guardian-net');
     await click(btn('‹ 戻る'));await next('journal');await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),joinedOak);
     console.log('PASS river route → lanterns → trial → join once → resume');
     await click(btn('手帳'));await click(btn('研究塔・第一棟'));await next('tower');
@@ -747,7 +754,7 @@ async function visit(width,height,requestDebug,lite=false) {
         if(floor===2){
           await click(btn('‹ 戻る'));await next('journal');
           await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-          await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+          await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
           assert.deepEqual(await record(),towerSave);
           await click(btn('手帳'));await click(btn('研究塔・第一棟'));await next('tower');
         }
@@ -761,7 +768,7 @@ async function visit(width,height,requestDebug,lite=false) {
     const towerDone=await record();
     assert.equal(towerDone.cup,8);
     await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),towerDone);
     console.log('PASS research tower → saved party snapshots → five floors → best record → resume');
     await click(btn('手帳'));await click(btn('夜の黒板'));await next('classroom');
@@ -808,7 +815,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert.equal(finishedClass.coins,towerDone.coins+30);
     assert.equal(finishedClass.cup,8);
     await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),finishedClass);
     console.log('PASS night classroom → reflection → chalk capture → practice → golem → field guide → resume');
     await click(btn('手帳'));await click(btn('小さな保護区'));await next('nursery');
@@ -851,7 +858,7 @@ async function visit(width,height,requestDebug,lite=false) {
     await snap('walker');
     const raisedNest=await record();
     await click(btn('手帳'));await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),raisedNest);
     await page.locator('[data-walker="ripple"][data-variant="true"]').waitFor();
     await click(btn('手帳'));await click(btn(/生物図鑑/));await next('dex');
@@ -872,7 +879,7 @@ async function visit(width,height,requestDebug,lite=false) {
     await snap('low-tide');
     const lowTide=await record();
     await click(btn('‹ 戻る'));await next('journal');await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),lowTide);await click(btn('手帳'));await click(btn('潮時計の干潟'));await next('shore');
     await shoreMove('RWRRRW');
     await click(btn('観察する'));assert.deepEqual((await record()).shore,{pos:4,phase:2,notes:3});
@@ -904,7 +911,7 @@ async function visit(width,height,requestDebug,lite=false) {
     await page.getByText(/潮時計の観察者/).first().waitFor();await page.waitForTimeout(550);await snap('shore-title');
     await click(btn('‹ 戻る'));await next('journal');
     await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),tideDone);
     console.log('PASS two tides → two rescues → branching evolution → full party → resume');
     const studioAlbum='learning_rogue.gakuro-monsters.album.v1';
@@ -948,7 +955,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert.deepEqual(await photoBook(),book);
     await click(btn('‹ 戻る'));await next('journal');
     await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('はじめから'));await next('confirm');
+    await launch().waitFor();await enterMonsters();await click(btn('はじめから'));await next('confirm');
     assert.match(await screen('confirm').innerText(),/アルバム/);
     await click(btn('‹ 戻る'));await next('title');
     await click(btn('つづきから'));await next('field');
@@ -998,7 +1005,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert.equal(secondBook.slots[1].flat,false);
     await click(btn('撮影に戻る'));await click(btn('‹ 戻る'));await next('journal');
     await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),newDragon);
     assert.deepEqual(await photoBook(),secondBook);
     console.log('PASS cellar → day and reflected windows → ancient dragon trial → full reserve → studio → resume');
@@ -1045,7 +1052,7 @@ async function visit(width,height,requestDebug,lite=false) {
     await snap('yard-album');
     await click(btn('撮影に戻る'));await click(btn('‹ 戻る'));await next('journal');
     await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),yardDone);assert.deepEqual(await photoBook(),thirdBook);
     console.log('PASS schoolyard → track errors → correct care → both friends → three distinct photos → resume');
     const beforeMotion=await record(),priorAlbum=await photoBook();
@@ -1090,7 +1097,7 @@ async function visit(width,height,requestDebug,lite=false) {
     await btn('上書きする').waitFor();await click(btn('取消'));await click(btn('撮り直す'));
     await click(btn('‹ 戻る'));await next('journal');
     await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),motionDone);assert.deepEqual(await photoBook(),priorAlbum);
     console.log('PASS motion lab → displacement and coasting → two new friends → studio cancel → resume');
     const beforeWorkshop=await record();assert.equal(beforeWorkshop.machine,undefined);
@@ -1126,7 +1133,7 @@ async function visit(width,height,requestDebug,lite=false) {
     await click(btn('手を振る'));assert(await frameReady());await snap('machine-studio');
     await click(btn('‹ 戻る'));await next('journal');
     await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),repaired);assert.deepEqual(await photoBook(),priorWorkshopBook);
     console.log('PASS memory puzzle → misread → identify fault → repair → new partner → studio → resume');
     const beforeReplay=await record();
@@ -1155,7 +1162,7 @@ async function visit(width,height,requestDebug,lite=false) {
     await click(btn('‹ 戻る'));await next('classroom');
     await click(btn('‹ 戻る'));await next('journal');
     await click(btn('タイトルへ'));await click(btn('学習ローグへ戻る'));
-    await launch().waitFor();await click(launch());await click(btn('つづきから'));await next('field');
+    await launch().waitFor();await enterMonsters();await click(btn('つづきから'));await next('field');
     assert.deepEqual(await record(),beforeReplay);
     console.log('PASS classroom → replay comparison → castle trial → preserve champion save after reopen');
     const guideStart=await record(),guideAlbum=await photoBook();
@@ -1354,7 +1361,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert((await elapsed())>=seconds);
     console.log('PASS reset → other game unchanged → cancel keeps album → explicit confirmation removes only two dedicated keys');
   }
-  console.log('PASS '+prefix+': debug list → title → 3D partner → field → capture → swap → card → study → guide → save → exit → continue');
+  console.log('PASS '+prefix+': debug list → title → 3D partner → field → capture → swap → card → guide → save → exit → continue');
   await context.close();
 }
 try {
