@@ -44,7 +44,7 @@ export default function EvolutionGoal({s,index,t,compact=false}:Props){
   <strong>{g.ready?t('進化できるよ！ 仲間の画面で「進化」を選ぼう。','Ready! Choose Evolve on the partner screen.'):t('進化まで','Evolution goal')}</strong>
   <div>{'Lv.'+g.currentLevel+' · '+t('目標 ','Goal ')+'Lv.'+g.targetLevel+' · XP '+Math.min(g.xp,p.xp)+' / '+g.xp+' · '+(g.xpLeft?t('あと '+g.xpLeft+' XP',g.xpLeft+' XP left'):'✓ '+t('達成','Done'))}</div>
   <progress style={{width:'100%'}} aria-label="XP" value={Math.min(g.xp,p.xp)} max={g.xp}/>
-  {g.xpLeft>0&&<p>{lead+t('野外で先頭にして「学習」に正解すると＋3 XP。野生戦で勝つか捕まえると、最後に戦った仲間に＋10 XP。','Study in the field as leader: +3 XP per correct answer. In ordinary wild battles, the active partner gets +10 XP for a win or catch.')}</p>}
+  {g.xpLeft>0&&<p>{lead+t('野生戦で勝つか捕まえると、最後に戦った仲間に＋10 XP。戦闘後の3問に全問正解すると、その経験値が1.2倍になるよ。','The active partner earns 10 XP for a regular wild win or capture. Get all three post-battle questions right for ×1.2 XP.')}</p>}
   <div>{t('絆','Bond')+' ♥ '+Math.min(g.bond,p.bond)+' / '+g.bond+' · '+(g.bondLeft?t('あと ♥'+g.bondLeft,g.bondLeft+' left'):'✓ '+t('達成','Done'))}</div>
   <progress style={{width:'100%'}} aria-label={t('絆','Bond')} value={Math.min(g.bond,p.bond)} max={g.bond}/>
   {g.bondLeft>0&&<p>{t('仲間の画面で「なでる」と１回につき絆が１増えるよ。','Choose Pet on the partner screen for +1 bond each time.')}</p>}

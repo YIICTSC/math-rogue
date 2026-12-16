@@ -6993,7 +6993,7 @@ const App: React.FC = () => {
             setPendingMiniGameScreen(null);
             setGameState(prev => ({ ...prev, screen: miniGame, craneGameContext: 'TITLE', currentEventTitle: undefined, challengeMode: undefined }));
         } else if (miniGame) {
-            if (miniGame !== GameScreen.MINI_GAME_STAR_TIDE && miniGame !== GameScreen.MINI_GAME_LANTERN_WAR && isTeacherAssignmentActive && currentAssignment?.id === activeAssignment?.id && activeAssignment?.gameMode === 'FREE' && isAssignmentWithinDeadline) {
+            if (miniGame !== GameScreen.MINI_GAME_GAKURO_MONSTERS && miniGame !== GameScreen.MINI_GAME_STAR_TIDE && miniGame !== GameScreen.MINI_GAME_LANTERN_WAR && isTeacherAssignmentActive && currentAssignment?.id === activeAssignment?.id && activeAssignment?.gameMode === 'FREE' && isAssignmentWithinDeadline) {
                 applyMiniGameAssignmentConfig(miniGame, activeAssignment);
             } else {
                 // Keep the chosen game until its normal problem selection finishes.
