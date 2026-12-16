@@ -63,9 +63,21 @@ function createMonstersRooms(allowedOrigins:Set<string>){
   }
  }
 
+ function expireRoom(room:Room,now:number){
+  if(room.expires>now)return false
+  if(room.match?.phase==='playing'){
+   applyMove(room.match,room.match.turn,{kind:'forfeit'},room.match.revision)
+   room.expires=now+finishedMs
+   publishState(room)
+  }else closeRoom(room,'timeout')
+  return true
+ }
+
  function leave(member:Member){
   const {room,seat}=member
   if(rooms.get(room.code)!==room||room.players[seat]!==member)return
+  expireRoom(room,Date.now())
+  if(rooms.get(room.code)!==room)return
   room.players[seat]=null
   const peer=room.players[other(seat)]
   if(!peer){rooms.delete(room.code);return}
@@ -147,13 +159,13 @@ function createMonstersRooms(allowedOrigins:Set<string>){
    }
    const {room,seat}=member
    if(rooms.get(room.code)!==room||room.players[seat]!==member)return
+   if(expireRoom(room,now))return
    if(packet.type==='leave'){
     leave(member)
     member=undefined
     socket.close(1000,'Left room')
     return
    }
-   if(room.expires<=now){closeRoom(room,'timeout');return}
    if(packet.type==='ready'){
     if(room.match||typeof packet.ready!=='boolean'){malformed();return}
     if(member.ready!==packet.ready){member.ready=packet.ready;publishRoom(room)}
@@ -193,13 +205,7 @@ function createMonstersRooms(allowedOrigins:Set<string>){
  heartbeat.unref()
  const expire=setInterval(()=>{
   const now=Date.now()
-  for(const room of rooms.values())if(room.expires<=now){
-   if(room.match?.phase==='playing'){
-    applyMove(room.match,room.match.turn,{kind:'forfeit'},room.match.revision)
-    room.expires=now+finishedMs
-    publishState(room)
-   }else closeRoom(room,'timeout')
-  }
+  for(const room of rooms.values())expireRoom(room,now)
  },1_000)
  expire.unref()
 
