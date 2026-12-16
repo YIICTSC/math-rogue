@@ -3,6 +3,7 @@ import {craterLinks,craterObservations,craterWalkable,type CraterObservationId} 
 import {ridgeObservations,ridgeWalkable} from './forestAnnex'
 import {batFamily,batSolution,batSpecies} from './batSpecies'
 import {coneFamily,coneSpecies} from './coneSpecies'
+import {expansionSpecies,expansionFamilies,type ExpansionId} from './expansionSpecies'
 import {validReports,restoreReports,type Reports} from './clubReports'
 import {validSilkTrail, restoreTrail, type SilkTrail} from './silkTrail'
 import {CardType, type Card} from '../../types'
@@ -79,6 +80,7 @@ export const species = {
   skybeetle:['テンキュウコガネ','虫','大きな苔玉を押して進む。道が曲がると、夜空の光の帯を見て向きを直す。','守りを残したまま、連撃の最後に大回転','',56],
   glidlet:['マクヒラ','草','石門の木立にすむ。ろっ骨で広げた膜の前のふちに、前あしをつけて滑空する。','攻撃予告には着地で守り、補助予告には滑空で攻める','skysail',40],
   skysail:['ソラオウギ','草','扇形の膜で谷を渡る。木に着く直前、膜から前あしを離して幹へ伸ばす。','予告を読み、大滑空で攻守を切り替える','',57],
+  ...expansionSpecies,
 } as const
 export type Id=keyof typeof species
 export const ids=Object.keys(species) as Id[]
@@ -191,15 +193,43 @@ const families={
  fang:[move('竜の爪',1,6),move('古代の鱗',1,0,8),move('魔力蓄積',1,0,6,{mana:1}),move('竜の咆哮',1,5,0,{mana:1,element:'雷'}),move('天空への飛翔',2,11,3,{element:'魔'}),move('流星の翼',2,13,3,{element:'炎'})],
 }
 const line={glidlet:'glidlet',skysail:'glidlet',starroller:'starroller',skybeetle:'starroller',earbat:'earbat',sonarwing:'earbat',conelet:'conelet',skycone:'conelet',sledbug:'sledbug',fanfoot:'sledbug',twinfin:'twinfin',layerbee:'twinfin',pendhorn:'pendhorn',tiltguard:'pendhorn',caddis:'caddis',weaver:'caddis',rootlet:'rootlet',reedveil:'rootlet',gremlin:'gremlin',hornet:'hornet',goldfish:'goldfish',stray:'stray',crow:'crow',schoolwyrm:'schoolwyrm',crab:"crab",pincer:"pincer",bulwark:"bulwark",oak:"oak",chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
+// Family-local definitions keep slots and equipment stable across each evolution.
+function expansionMoves(f:typeof expansionFamilies[number]):readonly Move[]{
+ const {motif,element,style,forms}=f
+ const quality=(forms[0].hp+f.family.length)%3
+ const series=(label:string,cost:number,damage:number,block=0,extra:Partial<Move>={},description='')=>move(motif+'・'+label,cost,damage,block,{element,...extra},description)
+ const basics=[
+  series('ひと打ち',1,5+quality,style==='guard'?2:0),
+  series('かまえ',1,0,style==='guard'?9:6,{heal:style==='heal'?2:0},style==='heal'?'防御を得て２回復':'防御を得る'),
+  series('間をとる',0,style==='swift'?2:0,style==='guard'?3:2,{draw:1},'１枚引く'),
+ ]
+ const signature:Record<typeof style,readonly [Move,Move,Move]>={
+  chain:[series('連の型',1,4,0,{damagePerAttackPlayed:2},'このターンの先行攻撃１回につき威力＋２'),series('つなぐ波',1,5+quality,2,{draw:1},'１枚引く'),series('連の極み',2,12,3,{damagePerAttackPlayed:3,exhaust:true},'先行攻撃１回につき威力＋３。一戦に１回')],
+  swift:[series('先回り',0,3+quality,0,{weak:1},'弱体１'),series('追いつき',1,7,0,{damagePerCardPlayed:2},'先に使ったカード１枚につき威力＋２'),series('疾風の一歩',2,13,2,{weak:2,exhaust:true},'弱体２。一戦に１回')],
+  heal:[series('いのち回し',1,5,1,{heal:3},'３回復'),series('整えの輪',1,0,5,{heal:4,cleanse:true},'４回復し、状態異常を浄化'),series('満ちる力',2,11,4,{heal:6,exhaust:true},'６回復。一戦に１回')],
+  venom:[series('静かな罠',1,3,0,{poison:3},'毒３'),series('まとわり',1,4+quality,2,{poison:2,weak:1},'毒２・弱体１'),series('しみこむ渦',2,9,5,{poison:5,exhaust:true},'毒５。一戦に１回')],
+  guard:[series('盾返し',1,4,0,{damageBasedOnBlock:true},'現在の防御を威力に加算'),series('厚いそなえ',1,0,9),series('返りの城',2,10,7,{damageBasedOnBlock:true,exhaust:true},'現在の防御を威力に加算。一戦に１回')],
+  cleanse:[series('澄ます息',1,5,2,{cleanse:true},'状態異常を浄化'),series('風を通す',1,0,6,{cleanse:true,draw:1},'状態異常を浄化し１枚引く'),series('解きはなつ光',2,11,6,{cleanse:true,heal:3,exhaust:true},'浄化・３回復。一戦に１回')],
+  burn:[series('熱の道',1,5,0,{burn:2},'火傷２'),series('くすぶるかこい',1,6,3,{burn:2},'火傷２'),series('送り火の輪',2,13,3,{burn:3,exhaust:true},'火傷３。一戦に１回')],
+ }
+ return [...basics,...signature[style]]
+}
+const expansionDecks=new Map<ExpansionId,readonly Move[]>()
+for(const family of expansionFamilies){
+ const deck=expansionMoves(family)
+ for(const form of family.forms)expansionDecks.set(form.id,deck)
+}
+const legacyLine=(id:Id)=>line[id as keyof typeof line]
+const familyMoves=(id:Id):readonly Move[]=>expansionDecks.get(id as ExpansionId)??families[legacyLine(id)]
 // Archived pre-evolution pages show the form's learnable skills, not the
 // current partner's evolved deck or an invented specimen.
-export const formMoves=(id:Id)=>families[line[id]].slice(0,id==='crab'?4:nextForm(id)?5:6)
-export const moves=(p:Friend)=>families[line[p.id]].slice(0,p.id==='crab'?4:!nextForm(p.id)?6:level(p)>=2?5:4)
+export const formMoves=(id:Id)=>familyMoves(id).slice(0,id==='crab'?4:nextForm(id)?5:6)
+export const moves=(p:Friend)=>familyMoves(p.id).slice(0,p.id==='crab'?4:!nextForm(p.id)?6:level(p)>=2?5:4)
 // Slots are family-local indexes, not global card IDs. Slots 0–5 remain
 // stable across evolutions and old saves; 6–7 are earned common techniques.
 export type Slots=[number,number,number]
 const shared=[move('きずな突き',1,5,4,{},'無属性'),move('ひらめき',1,0,4,{cleanse:true,draw:2},'毒・弱体・火傷・凍結を浄化')]
-export const catalog=(p:Friend)=>[...families[line[p.id]],...shared]
+export const catalog=(p:Friend)=>[...familyMoves(p.id),...shared]
 // Temporary technique lives only in battle. It cannot be equipped or saved.
 export const particle=8
 const sparkCard=move('電光の粒',0,3,0,{charge:1,chain:true,exhaust:true},'連鎖+2 充電+1')
@@ -1385,7 +1415,7 @@ export function fileProject(s:Save,key:Rival,choices:number[]){
  rivalHistory(s,key).project=true
  return true
 }
-const starterIndex=(s:Save)=>line[s.roster[0].id]==='ember'?0:line[s.roster[0].id]==='leaf'?1:2
+const starterIndex=(s:Save)=>legacyLine(s.roster[0].id)==='ember'?0:legacyLine(s.roster[0].id)==='leaf'?1:2
 const revision=(h:RivalHistory)=>h.wins+h.losses+h.left
 export function rivalPlan(s:Save,key:Rival){
  const h=rivalHistory(s,key),post=h.wins>1
