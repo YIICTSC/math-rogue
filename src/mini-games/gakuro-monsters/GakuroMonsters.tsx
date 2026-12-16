@@ -384,7 +384,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   <button type="button" onClick={()=>finishQuiz(quiz,3)}>{t('ボーナスの保存を再試行','Retry saving the bonus')}</button></div>
  :<div className="gm-post-battle-questions"><MiniGameProblemChallenge
   mode={problemMode} modePool={problemModePool} answerMode={answerMode} languageMode={languageMode}
-  questionNote={t('3問すべて正解で、今回の経験値が1.2倍','Get all 3 right to earn 1.2× XP for this battle')}
+  rewardHint={t('3問全問正解で経験値1.2倍','Get all 3 right for 1.2× battle XP')}
   problemOffset={quiz.offset} ignoreAssignment onComplete={count=>finishQuiz(quiz,count)}/></div>}
  </section>
  if(page==='title')return frame(<section className="gm-title" style={{backgroundImage:'linear-gradient(0deg,#092f36 4%,#092f36aa 33%,transparent 66%),url("'+assetUrl(art)+'")'}}>
