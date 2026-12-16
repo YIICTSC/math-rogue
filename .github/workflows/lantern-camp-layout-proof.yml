@@ -1,0 +1,35 @@
+name: Lantern War compact camp proof
+on:
+  push:
+    branches: [codex/lantern-war-compact-camp-proof]
+permissions:
+  contents: read
+jobs:
+  camp-layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/sprites/lantern-war
+            public/sprites/high-school/characters-idle-sheets
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: QA_OUTPUT="$RUNNER_TEMP/lantern-camp" node scripts/test-lantern-war-camp-layout-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lantern-war-camp-layout
+          path: ${{ runner.temp }}/lantern-camp/*.png
+          if-no-files-found: ignore
