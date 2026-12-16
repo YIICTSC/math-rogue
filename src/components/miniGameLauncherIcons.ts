@@ -8,6 +8,7 @@ export type MiniGameId =
   | 'TRADITIONAL'
   | 'KOTOBA_LIFE'
   | 'GAKURO_ISLAND'
+  | 'GAKURO_MONSTERS'
   | 'GAKURO'
   | 'AFTER_SCHOOL_RUSH'
   | 'GO_HOME'
@@ -40,6 +41,7 @@ export const MINI_GAME_LAUNCHER_ICONS: Readonly<Partial<Record<MiniGameId, strin
   get TRADITIONAL() { return icon('traditional'); },
   get KOTOBA_LIFE() { return icon('kotoba-life'); },
   get GAKURO_ISLAND() { return icon('gakuro-island'); },
+  get GAKURO_MONSTERS() { return icon('gakuro-monsters'); },
   get GAKURO() { return icon('gakuro'); },
   get AFTER_SCHOOL_RUSH() { return assetUrl('sprites/after-school-rush/menu-icon-microgame-rush-cast-v3.webp'); },
   get GO_HOME() { return icon('go-home'); },

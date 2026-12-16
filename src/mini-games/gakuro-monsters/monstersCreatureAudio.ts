@@ -3,6 +3,7 @@ import {audioService} from '../../services/audioService'
 import * as bio from './biology'
 import {isStarterEvolution} from './starterEvolutions'
 import {isLegend} from './legendaryResearch'
+import {playMonsterMove,stopMonsterMoveAudio,unlockMonsterMoveAudio} from './monsterMoveAudio'
 
 const elements:Record<bio.Element,string>={炎:'flame',水:'tide',草:'leaf',虫:'wing',光:'light',菌:'spore',岩:'stone',雷:'spark',氷:'frost',魔:'arcane'}
 export type MonsterStrike = { id:bio.Id; cue:string; special:boolean }
@@ -23,11 +24,12 @@ export function monsterStrike(s:bio.Save,b:bio.Battle,side:'ally'|'enemy',index=
 }
 
 export function useMonstersCreatureAudio(inactive:boolean){
- const hit=useRef<{cue:string}|null>(null),voice=useRef<bio.Id|null>(null)
+ const voice=useRef<bio.Id|null>(null),enabled=useRef(!inactive)
+ enabled.current=!inactive
  const stop=useCallback(()=>{
-  if(hit.current)audioService.stopGakuroMonstersOneShot('hit',hit.current.cue)
+  stopMonsterMoveAudio()
   if(voice.current)audioService.stopGakuroMonstersOneShot('cry',voice.current)
-  hit.current=null;voice.current=null
+  voice.current=null
  },[])
  useLayoutEffect(()=>{if(inactive)stop()},[inactive,stop])
  useLayoutEffect(()=>stop,[stop])
@@ -36,12 +38,13 @@ export function useMonstersCreatureAudio(inactive:boolean){
   voice.current=id
   audioService.playGakuroMonstersCry(id,isStarterEvolution(id)||isLegend(id)?'wav':'mp3')
  },[])
- const strike=useCallback((action:MonsterStrike|undefined)=>{
-  if(!action)return
-  if(hit.current)audioService.stopGakuroMonstersOneShot('hit',hit.current.cue)
-  const own={cue:action.cue};hit.current=own
-  audioService.playGakuroMonstersHit(action.cue,()=>hit.current===own)
-  if(action.special)cry(action.id)
+ const resolvedMove=useCallback((battle:bio.Battle,oldSerial:number,id:bio.Id,neutral=false)=>{
+  // Only the synchronous resolver may issue a sound. Selecting/re-rendering/reloading never calls this.
+  const move=battle.fieldMove
+  if(battle.serial===oldSerial||!move||!battle.cardName||!battle.actualDeltas)return
+  unlockMonsterMoveAudio()
+  playMonsterMove({name:battle.cardName,kind:move.kind,outcome:battle.actualDeltas,element:neutral?'plain':move.element??bio.species[id][1]},undefined,()=>enabled.current)
+  if(move.kind==='burst'&&move.damaging)cry(id)
  },[cry])
- return {cry,strike,stop}
+ return {cry,resolvedMove,stop}
 }

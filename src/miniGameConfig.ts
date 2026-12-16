@@ -95,14 +95,14 @@ export const WINDLETTER_DEBUG_GAME: MiniGameConfig = {
   clearAction: () => localStorage.removeItem('windletter:v1'),
 };
 
-export const GAKURO_MONSTERS_DEBUG_GAME: MiniGameConfig = {
+export const GAKURO_MONSTERS_GAME: MiniGameConfig = {
   id: 'GAKURO_MONSTERS',
-  name: '学ロモンスターズ',
-  titleLines: ['学ロモンスターズ', '生物部の大冒険'],
+  name: '学モン',
+  titleLines: ['学モン'],
   description: '生物部の先輩と、ふしぎな生き物を探すカードバトルRPG。',
   screen: GameScreen.MINI_GAME_GAKURO_MONSTERS,
   threshold: 0,
-  typeLabel: 'DEBUG · RPG',
+  typeLabel: 'RPG',
   typeColor: 'bg-emerald-900',
   glowColor: 'rgba(74,220,164,.48)',
   icon: Bug,
@@ -126,7 +126,7 @@ export const STAR_RESCUE_DEBUG_GAME: MiniGameConfig = {
   clearAction: () => localStorage.removeItem('learning_rogue.star-rescue.v1'),
 };
 
-export const DEBUG_MINI_GAMES = [WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME, GAKURO_MONSTERS_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
+export const DEBUG_MINI_GAMES = [WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
 
 export function isDebugMiniGameScreen(screen: GameScreen): boolean {
   return DEBUG_MINI_GAMES.some(game => game.screen === screen);
@@ -189,6 +189,7 @@ export const MINI_GAMES: MiniGameConfig[] = [
       }
     },
   },
+  GAKURO_MONSTERS_GAME,
   {
     id: 'GAKURO',
     categoryOnly: true, // Launched from the main title, not the mini-game list.

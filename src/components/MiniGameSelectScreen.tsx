@@ -145,7 +145,7 @@ const LAUNCHER_CAPTIONS: Record<string, readonly [string, string, string]> = {
   LEARNING_TCG: ['学習ローグ\nTCG', 'Learning TCG', 'がくしゅう\nろーぐTCG'],
   GAKURO_FANTASIA: ['Gakurodia', 'Gakurodia', 'Gakurodia'],
   STAR_RESCUE: ['計算\nシューティング', 'Star\nRescue', 'けいさん\nシューティング'],
-  GAKURO_MONSTERS: ['学ロ\nモンスターズ', 'Gakuro\nMonsters', 'がくろ\nもんすたーず'],
+  GAKURO_MONSTERS: ['学モン', 'Gakumon', 'がくモン'],
   WINDLETTER: ['風渡りの郵便士', 'Windletter', 'かぜわたりの ゆうびんし'],
   RE_CHRONICLE: ['RE:CHRONICLE', 'RE:CHRONICLE', 'RE:CHRONICLE'],
 };
@@ -387,7 +387,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
               const monsters = id === 'GAKURO_MONSTERS';
               const rescue = id === 'STAR_RESCUE';
               const title = rescue ? ['計算シューティング 星のレスキュー隊', 'Math Shooter: Star Rescue', 'けいさんシューティング ほしのレスキューたい'][lang]
-                : monsters ? ['学ロモンスターズ', 'Gakuro Monsters', 'がくろもんすたーず'][lang]
+                : monsters ? ['学モン', 'Gakumon', 'がくモン'][lang]
                 : fantasia ? 'Gakurodia' : game ? island
                 ? ['ひろがれ学ロアイランド', 'Gakuro Island', 'ひろがれ がくロアイランド'][lang]
                 : trans(game.name, languageMode)
@@ -425,7 +425,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
                 >
                   <span className="mini-game-select-card-icon mini-launch-tile" aria-hidden="true">
                     <LauncherTileArt id={id} game={game} priority={index < 8} />
-                    {(fantasia || chronicle || monsters || rescue) && <span className="mini-launch-debug">DEV</span>}
+                    {(fantasia || chronicle || rescue) && <span className="mini-launch-debug">DEV</span>}
                     {!unlocked && <span className="mini-launch-lock"><Lock size={10} strokeWidth={2.6} /><span>{lockCopy.badge}</span></span>}
                   </span>
                   <span className="mini-game-title mini-launch-caption" aria-hidden="true" aria-label={title}>{caption}</span>

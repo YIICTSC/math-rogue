@@ -10,7 +10,7 @@ export type OnlineCardDescription={ja:string;en:string}
 export type OnlineCard={name:string;cost:number;damage:number;block:number;heal:number;description?:OnlineCardDescription;kind:'attack'|'support'}
 type PublicMonster=TeamMember&{hp:number;maxHp:number;guard:number;poison:number;burn:number;weak:number}
 type PublicPlayer={active:number;team:PublicMonster[];energy:number;handCount:number}
-type CardVisual={revision:number;kind:MoveKind;name:string;outcome:Outcome}
+type CardVisual={revision:number;kind:MoveKind;name:string;element?:string;outcome:Outcome}
 type BattleLog={seat:Seat;kind:'card'|'switch'|'pass'|'forfeit'|'ko'|'status'|'draw';text:string;visual?:CardVisual}
 export type BattleView={version:1;phase:'playing'|'finished';turn:Seat;pendingReplacement:Seat|null;revision:number;seat:Seat;players:[PublicPlayer,PublicPlayer];hand:OnlineCard[];log:BattleLog[];winner:Seat|null}
 type Monster=PublicMonster&{cards:Move[];pile:number[];discard:number[];hand:number[];exhausted:number[]}
@@ -184,7 +184,7 @@ export function applyMove(match:OnlineBattle,seat:Seat,move:unknown,revision:num
    poison:v.poison-beforePoison,burn:v.burn-beforeBurn,weak:v.weak-beforeWeak,
    ratio:card.kind==='attack'?(neutral(slot)?1:affinity(m.element??species[u.id][1],species[v.id][1])):undefined}
   const kind:MoveKind=m.exhaust?'burst':m.absorb?'absorb':m.heal||m.cleanse?'heal':card.kind==='support'?'guard':'normal'
-  note(match,seat,'card',card.name+(dealt?' · ダメージ '+dealt:'')+(restored?' · 回復 '+restored:'')+(card.block?' · ガード '+card.block:''),{revision:match.revision+1,kind,name:card.name,outcome})
+  note(match,seat,'card',card.name+(dealt?' · ダメージ '+dealt:'')+(restored?' · 回復 '+restored:'')+(card.block?' · ガード '+card.block:''),{revision:match.revision+1,kind,name:card.name,element:neutral(slot)?undefined:m.element??species[u.id][1],outcome})
   const defeated=requestReplacement(match,opponentSeat)
   if(defeated&&match.phase==='playing')endTurn(match,seat)
  }
