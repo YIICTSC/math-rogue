@@ -19,7 +19,7 @@ test('five independent legendary investigations use traversable native habitats 
   assert.deepEqual(research.legendsHere(legend.region,[]),[id])
   assert.deepEqual(research.legendsHere(legend.region,[id]),[])
   assert.deepEqual(legend.answers.map((_,index)=>research.answerLegend(id,index)).filter(Boolean),[true])
-  assert.equal(bio.nextForm(id),undefined)
+  assert.equal(bio.nextForm(id),'')
   assert.equal(guide.family(id).zone,legend.region)
   assert.deepEqual(guide.family(id).forms,[id])
   assert.equal(bio.formMoves(id).length,6)
