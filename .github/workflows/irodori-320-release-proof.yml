@@ -1,0 +1,47 @@
+name: Exact approved enemy voice release proof
+on:
+  push:
+    branches: [codex/irodori-320-release-proof]
+    paths: [.github/workflows/irodori-320-release-proof.yml]
+permissions: {contents: read}
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a51f83cbe4ed8b238ded8538d0a12122c541f9e0
+          filter: blob:none
+          sparse-checkout: |
+            src
+            scripts
+            docs
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Exact baseline, release hashes and playback cap checks
+        run: |
+          test "$(git rev-parse HEAD)" = "a51f83cbe4ed8b238ded8538d0a12122c541f9e0"
+          node scripts/test-enemy-voice-duration.mjs
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          def read(p): return json.loads(pathlib.Path(p).read_bytes())
+          old=read('docs/irodori-enemy-release-580.json')['accepted']
+          new=read('docs/irodori-enemy-release-320.json')['accepted']
+          assert (len(old),len(new),len({r['id'] for r in old+new}),len({r['path'] for r in old+new}))==(580,320,900,900)
+          for row in old+new:
+              b=pathlib.Path(row['path']).read_bytes()
+              assert b.startswith(b'OggS') and hashlib.sha256(b).hexdigest()==row['sha256'],row['id']
+          caps=pathlib.Path('src/data/humanoidEnemyVoiceDuration.ts').read_text()
+          import re
+          keys=re.findall(r'[\x27\x22]((?:hs|mg)_\d{2}/[a-z]+)[\x27\x22]',caps)
+          assert len(set(keys))==13,(keys,caps)
+          new_standard={r['id'][9:].replace('-','/'):r for r in new if r['id'].startswith('standard-')}
+          assert set(keys)<=set(new_standard)
+          assert {r['id'][9:].replace('-','/') for r in new if r['soundAfterExistingCap']} <= set(keys)
+          print('Exact release gate passed: 320 new, 580 unchanged, all 900 routes unique, long playback correction only to new clips.')
+          PY
