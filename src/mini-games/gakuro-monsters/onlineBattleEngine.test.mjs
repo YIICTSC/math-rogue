@@ -57,3 +57,16 @@ test('non-active seat can forfeit and 100 turns without fighting draws',()=>{
  for(let i=0;i<100;i++)assert(applyMove(d,d.turn,{kind:'pass'},d.revision))
  assert.equal(d.phase,'finished');assert.equal(d.winner,null);assert.equal(d.log.at(-1)?.kind,'draw')
 })
+
+test('status support is effective even on a zero-damage card',()=>{
+ const seeds=Array.from({length:40},(_,i)=>i*919+1)
+ const m=seeds.map(seed=>createMatch([[{id:'silk',level:1}],[{id:'ember',level:1}]],seed)).find(s=>viewMatch(s,0).hand.some(c=>c.name==='糸の壁'))
+ assert(m)
+ const index=viewMatch(m,0).hand.findIndex(c=>c.name==='糸の壁')
+ const before=viewMatch(m,1).players[1].team[0].hp
+ assert(applyMove(m,0,{kind:'card',index},0))
+ const [ally,foe]=viewMatch(m,1).players
+ assert.equal(foe.team[0].weak,1)
+ assert.equal(foe.team[0].hp,before)
+ assert.equal(ally.team[0].guard,6)
+})
