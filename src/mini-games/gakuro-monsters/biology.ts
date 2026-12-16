@@ -904,7 +904,7 @@ function side(p:Friend,hp:number,seed?:number):Side{
  const result={seeds:0,mana:0,awake:false,spent:false,summon:0,mirage:0,freeze:0,burn:0,charge:0,chain:0,counter:0,hp,max:hp,guard:0,venom:0,weak:0,cards:catalog(p),pile:shuffled(deck(p),stream),...stream,discard:[],hand:[]}
  draw(result,5);return result
 }
-type Deltas={cargo?:{packed:number;extra:number;bonus:number;remaining:number};signal?:{index:number;bonus:number;spent:number};guardSpent?:number;seed?:number;fruit?:number;awakened?:number;breath?:number;summon?:number;combo?:number;mirage?:number;dodged?:number;freeze?:number;frostCost?:number;frostLoss?:number;burn?:number;recoil?:number;chain?:number;charge?:number;discharge?:number;generated?:number;counter?:number;retaliation?:number;ratio:number;damage:number;heal:number;block:number;poison:number;weak:number;effective:boolean;damaging:boolean}
+type Deltas={cleanse?:number;cargo?:{packed:number;extra:number;bonus:number;remaining:number};signal?:{index:number;bonus:number;spent:number};guardSpent?:number;seed?:number;fruit?:number;awakened?:number;breath?:number;summon?:number;combo?:number;mirage?:number;dodged?:number;freeze?:number;frostCost?:number;frostLoss?:number;burn?:number;recoil?:number;chain?:number;charge?:number;discharge?:number;generated?:number;counter?:number;retaliation?:number;ratio:number;damage:number;heal:number;block:number;poison:number;weak:number;effective:boolean;damaging:boolean}
 // Only the water captain's duel uses these notes. They live in memory,
 // not the field save. Study may change XP, coins and insight during a turn;
 // none of those is a safe receipt for a duel.
@@ -1103,8 +1103,9 @@ function play(b:Battle,s:Save,source:Side,target:Side,index:number){
  const m=source.cards[source.hand[index]],player=source!==b.foe
  const {cargo,signal,raw:damage,loss,heal,block,seed,fruit,guardSpent,weak,ratio,counter,charge,discharge,generated,chain,burn,recoil,freeze,frostCost,frostLoss,summon,combo,mirage,dodged,mana,awakened,breath}=predict(b,s,source,target,index)
  const strong=ratio>1
+ const cleanse=m.cleanse?[source.freeze,source.venom,source.weak,source.burn].filter(n=>n>0).length:0
  source.seeds+=seed-fruit;source.guard-=guardSpent
- b.actualDeltas={...(cargo&&{cargo}),...(signal&&{signal}),seed,fruit,guardSpent,awakened,breath,summon,combo,mirage,dodged,freeze,frostCost,frostLoss,burn,recoil,chain,charge,discharge,generated,counter:m.counter||0,retaliation:counter,ratio,damage:loss,heal,block,poison:m.poison||0,weak,effective:strong,damaging:damage>0}
+ b.actualDeltas={...(cleanse&&{cleanse}),...(cargo&&{cargo}),...(signal&&{signal}),seed,fruit,guardSpent,awakened,breath,summon,combo,mirage,dodged,freeze,frostCost,frostLoss,burn,recoil,chain,charge,discharge,generated,counter:m.counter||0,retaliation:counter,ratio,damage:loss,heal,block,poison:m.poison||0,weak,effective:strong,damaging:damage>0}
  target.hp=Math.max(0,target.hp-Math.max(0,damage-target.guard));target.guard=Math.max(0,target.guard-damage)
  if(damage&&target.counter){
   const retaliation=target.counter
