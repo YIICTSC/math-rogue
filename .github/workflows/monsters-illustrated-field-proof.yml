@@ -2,6 +2,7 @@ name: Monsters illustrated field controls proof
 on:
   push:
     branches: [codex/gakuro-monsters-field-actions-proof]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
