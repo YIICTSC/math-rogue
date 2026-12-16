@@ -1,3 +1,4 @@
+import {validSideEventRecords} from './sideEvents'
 import {fieldIsVisible,validFieldCaptures,type FieldCaptures} from './fieldSpawns'
 import {craterLinks,craterObservations,craterWalkable,type CraterObservationId} from './craterAnnex'
 import {ridgeObservations,ridgeWalkable} from './forestAnnex'
@@ -238,6 +239,7 @@ export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','re
 export type Wild=typeof wildlife[number]
 export type Region='school'|'forest'|'water'|'mine'|'city'|'volcano'|'snow'|'stars'|'dragon'
 export type Save={
+ sideEventRecords?:import('./sideEvents').SideEventRecords;
  version:3; volcanoArea?:'crater'; craterNotes?:CraterObservationId[]; forestArea?:'ridge'; ridgeNotes?:Array<(typeof ridgeObservations)[number]['id']>; fieldCaptures?:FieldCaptures; snowLoad?:1|2; senses?:number; redPen?:Reports; silkTrail?:SilkTrail; river?:1|2; riverTrials?:number; echo?:EchoStep; diel?:Diel; machine?:1|2; lab?:Partial<Record<LabId,1|2>>; yard?:Partial<Record<YardId,1|2>>; cellar?:1|2|3|4; shore?:Shore; walk?:number; nursery?:Partial<Record<Habitat,Nest>>; tower?:Tower; incident?:Incident; rivals?:Partial<Record<Rival,RivalHistory>>; classroom?:1|2|3|4; cup?:number; relic?:true; runes?:true; ice?:true; thermal?:true; circuit?:true; cave?:true; gates:boolean; region:Region; caught:Id[]; observed:Wild[]; alert:Wild[]; dew:boolean; x:number; y:number; roster:Friend[]; squad:number[]; seen:Id[];
  coins:number; potions:number; net:number; study:number; wins:School[]; herbs:boolean
 }
@@ -248,7 +250,7 @@ export const storageKey='learning_rogue.gakuro-monsters.v1'
 export function valid(s:Save):boolean{
  const n=(x:number,limit=1e8)=>Number.isSafeInteger(x)&&x>=0&&x<=limit
  const subset=<T,>(list:T[],pool:readonly T[])=>Array.isArray(list)&&new Set(list).size===list.length&&list.every(item=>pool.includes(item))
- return s?.version===3&&validFieldCaptures(s.fieldCaptures)&&validForestArea(s)&&validRidgeNotes(s)&&validVolcanoArea(s)&&validCraterNotes(s)&&n(s.x,14)&&n(s.y,9)&&[s.net,s.coins,s.potions,s.study].every(x=>n(x))&&s.net>=1&&s.net<=3&&
+ return s?.version===3&&validSideEventRecords(s.sideEventRecords)&&validFieldCaptures(s.fieldCaptures)&&validForestArea(s)&&validRidgeNotes(s)&&validVolcanoArea(s)&&validCraterNotes(s)&&n(s.x,14)&&n(s.y,9)&&[s.net,s.coins,s.potions,s.study].every(x=>n(x))&&s.net>=1&&s.net<=3&&
  Array.isArray(s.roster)&&s.roster.every(p=>p&&ids.includes(p.id)&&
  (p.favorite===undefined||p.favorite===true)&&
  (p.nickname===undefined||typeof p.nickname==="string"&&p.nickname.length>0&&normalizeNickname(p.nickname)===p.nickname)&&

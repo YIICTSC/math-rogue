@@ -71,10 +71,12 @@ import MonstersOnlineBattle from './MonstersOnlineBattle'
 import * as bio from './biology'
 import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
+import {actSideEvent,sideEventDone,sideEventNear,sideEventsFor,type SideEventAction} from './sideEvents'
+import {SideEventLedger,SideEventPanel} from './SideEventPanel'
 import './monsters.css'
 
 type RidgeObservationId=(typeof ridgeObservations)[number]['id']
-type Page='snowLoad'|'sensors'|'redPen'|'silkTrail'|'river'|'echo'|'diel'|'watchlife'|'net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'onlineBattle'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'quiz'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
+type Page='snowLoad'|'sensors'|'redPen'|'silkTrail'|'river'|'echo'|'diel'|'watchlife'|'net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'onlineBattle'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'quiz'|'result'|'settings'|'confirm'|'sideEvent'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
 type Props={onExit:()=>void;languageMode?:LanguageMode;problemMode?:GameMode;problemModePool?:string[];answerMode?:AnswerMode}
 type PendingQuiz={earned:EarnedExperience[];offset:number;saved:Save}
 type QuizSummary={base:number;bonus:number}
@@ -113,6 +115,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  const [filters,changeFilters]=useState(initialReserve)
  const restoreMember=useRef<number|null>(null)
  const [idx,index]=useState(0),[school,choose]=useState<School>('rival')
+ const [sideFocus,setSideFocus]=useState<string>()
  const [area,habitat]=useState<bio.Habitat>('forest')
  const [rare,showRare]=useState<Id|null>(null)
  const [peer,showRival]=useState<bio.Rival>('mio')
@@ -422,6 +425,9 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  <div className="gm-pair"><div className="gm-view"><Stage english={english} mode="partner" monsterId={selected} name={bio.name(selected)} lowPower={low}/></div><Info t={t} id={selected}/></div>
  <button className="gm-cta" onClick={()=>start(selected)}>{t('この子と出発','Set off together')}</button></>)
  const s=save!,lead=s.roster[s.squad[0]],partner=s.roster[idx]??lead
+ const sideEvents=sideEventsFor(s.region)
+ const sideNearby=sideEvents.find(event=>sideEventNear(s,event)&&!sideEventDone(s,event))
+ const sideSelected=sideEvents.find(event=>event.id===sideFocus&&sideEventNear(s,event))
  const funds=t('研究資金 ','Coins ')+s.coins
  const schoolGoal=!s.seen.includes('silk')?t('イトマユを発見','Find Silk'):!s.wins.includes('member')?t('若葉部員と対戦','Meet the member'):!s.wins.includes('captain')?t('若葉部長に挑戦','Challenge the captain'):t('若葉の研究認定証 ✓','Wakaba certified ✓')
  const story=storyGuidance(s,t)
@@ -617,7 +623,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  {!seamless&&<>
  <div className="gm-strip gm-story-strip"><strong data-story-field=""><small>{t('次にやること','Next objective')}</small>{targetResting?t('足あとが途切れた。少ししてから周りを探そう。','The trail ends here. Check nearby again in a moment.'):fieldGoal}</strong>
  {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('フィールドを平面表示','Show 2D field'):t('フィールドを立体表示','Show 3D field')} title={t('フィールドの表示を切り替える（V）','Change field view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
- <button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
+ <button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button>
+ {sideNearby&&<button type="button" className="gm-side-entry" data-gm-side-entry={sideNearby.id} aria-label={t('寄り道：','Detour: ')+t(...sideNearby.title)} onClick={()=>{setSideFocus(sideNearby.id);to('sideEvent')}}>{t('寄り道','Detour')}</button>}</div>
  </>}
  <Meadow on3DReady={onField3dReady} suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial,move:page==='battle'?battle.fieldMove:undefined}:undefined} s={s} storyTarget={s.forestArea||s.volcanoArea?undefined:storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} followRoute={followRoute} followRidge={followRidge} inspectRidge={inspectRidge} followCrater={followCrater} inspectCrater={inspectCrater} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  {!seamless&&<div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
@@ -625,6 +632,16 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
    bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+(immersiveField?s.region==='water'?t('川は橋で渡る · ドラッグで見回す','Use bridges to cross · Drag to look'):t('地面をタップで移動 · ドラッグで見回す','Tap ground to walk · Drag to look'):t('目印をタップで移動','Tap to walk')))}</div>}</div>
  if(page==='quiz')return frame(quizPanel)
  if(page==='field')return frame(null)
+ if(page==='sideEvent')return box(<>{heading(t('寄り道ノート','Detour notebook'))}
+  {sideSelected?<SideEventPanel key={sideSelected.id} event={sideSelected} state={s} t={t} onAction={choice=>{
+   const attempt:{kind:SideEventAction}={kind:'blocked'}
+   const saved=trySave(d=>{
+    attempt.kind=actSideEvent(d,sideSelected,choice)
+    return attempt.kind==='progress'||attempt.kind==='done'
+   })
+   return saved||attempt.kind==='wrong'?attempt.kind:'blocked'
+  }}/>:<p>{t('フィールドで目印に近づくと寄り道を始められます。','Approach a field landmark to start a detour.')}</p>}
+ </>)
  if(page==='redPen')return box(<>{heading(t('先輩の赤ペン','Senior review'),()=>to('journal'))}<RedPencil s={s} t={t} save={trySave} motion={()=>to('motion')}/></>)
  if(page==='silkTrail')return box(<SilkTrail s={s} t={t} save={trySave} leave={()=>field()}/>)
  if(page==='route')return box(<>{heading(dragon?t('竜星総合学園 · 地図','Ryusei'):stars?t('星詠み魔法学園 · 地図','Hoshiyomi'):snow?t('白銀学園 · 地図','Shirogane'):volcano?t('紅蓮学園 · 地図','Guren'):city?t('雷明科学学園 · 地図','Raimei'):mine?t('岩峰工科学園 · 地図','Iwamine'):water?t('水鏡学園 · 地図','Mikagami'):forest?t('翠緑の森 · 地図','Jade Forest'):t('学園地区 · 地図','School district'))}<div className="gm-story-map-note" data-story-map=""><small>{t('次にやること','Next objective')}</small><strong>{goal}</strong>{objectiveHint&&<p>{objectiveHint}</p>}</div>
@@ -638,6 +655,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   return [<div className="gm-tile" key={k} data-story-tile={storyPlace===k?true:undefined}>{places[k][english?3:2]} · {x+1}, {y+1}</div>]
  })}</div>
  {!storyTravel&&travel}
+ <SideEventLedger state={s} t={t}/>
  {allow3d&&<p>{t('校庭・森・水鏡・岩峰・雷明・紅蓮・白銀・星詠み・竜星では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','At Wakaba, the forest, Mikagami, Iwamine, Raimei, Guren, Shirogane, Hoshiyomi and Ryusei use V or the 3D / 2D button to switch views.')}</p>}
  {forest&&<p>{s.observed.includes('glint')?'✓':'○'} {bio.name('glint')} · {s.observed.includes('spore')?'✓':'○'} {bio.name('spore')}</p>}
  {!forest&&!water&&!mine&&!city&&!volcano&&!snow&&!stars&&!dragon&&<p>{s.dew?'✓':'○'} {t('露糸網','Dew net')} · {s.wins.includes('captain')?'✓':'○'} {t('若葉の研究認定証','Wakaba certificate')}</p>}
