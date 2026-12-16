@@ -6,6 +6,9 @@ import {assetUrl} from '../../utils/assetPaths'
 import MonsterHero from './MonsterHero'
 import ForestRidgeSketch from './ForestRidgeSketch'
 import CraterSketch from './CraterSketch'
+import RegionalAnnexSketch from './RegionalAnnexSketch'
+import {regionalAnnexAt,regionalAnnexes,regionalAnnexWalkable,regionalPassageCell,type RegionalAnnex,type RegionalAnnexIndex} from './regionalAnnex'
+import './regionalAnnex.css'
 import {craterLinks,craterLinkAt,craterObservations,craterWalkable,craterMask,type CraterEntranceId,type CraterObservationId} from './craterAnnex'
 import {ridgeWalkable,ridgeTrees,ridgeObservations,ridgeLinks,ridgeLinkAt,type AnnexEntranceId} from './forestAnnex'
 import {openFieldRoutes,fieldRouteOpen,openFieldRouteAt,fieldBoundaryBlocks} from './openFieldRoutes'
@@ -72,7 +75,7 @@ export function regionPoints(s:Save){
  return regular
 }
 const treesFor=(region:Region)=>region==='dragon'?spires:region==='stars'?moonTrees:region==='snow'?pines:region==='volcano'?basalt:region==='city'?towers:region==='mine'?ores:region==='water'?waterTrees:region==='forest'?forestTrees:trees
-const free=(x:number,y:number,region:Region,ridge=false,crater=false)=>crater?craterWalkable({x,y}):ridge?ridgeWalkable({x,y}):x>=0&&x<15&&y>=0&&y<10&&
+const free=(x:number,y:number,region:Region,ridge=false,crater=false,regional?:RegionalAnnex)=>regional?regionalAnnexWalkable(regional,{x,y}):crater?craterWalkable({x,y}):ridge?ridgeWalkable({x,y}):x>=0&&x<15&&y>=0&&y<10&&
  !(region==='school'&&x===9&&y!==5&&y!==6)&&!(region==='water'&&(x===5||x===9)&&y!==5)&&
  !facilityPenetration(region,x,y)&&!treesFor(region).some(([a,b])=>x===a&&y===b)
 export type MeadowWildSites=Readonly<Partial<Record<Wild,{x:number;y:number;revealed:boolean}|null>>>
@@ -86,13 +89,13 @@ function nearby(p:Pos,creature:boolean,s:Save,sites?:MeadowWildSites){
  // Research-only appearances never displace the original encounters.
  return regionPoints(s).filter(k=>!dielTarget(k)&&wild(k)===creature&&distance(p,k,sites)<=1.5).sort((a,b)=>distance(p,a,sites)-distance(p,b,sites))[0]
 }
-function route(from:Pos,to:Pos,region:Region,ridge=false,crater=false,blocked?:(x:number,y:number)=>boolean){
+function route(from:Pos,to:Pos,region:Region,ridge=false,crater=false,blocked?:(x:number,y:number)=>boolean,regional?:RegionalAnnex){
  const queue=[{x:from.x,y:from.y,path:[] as Pos[]}],seen=new Set([from.x+15*from.y])
  for(const p of queue){
   if(p.x===to.x&&p.y===to.y)return p.path
   for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){
    const x=p.x+dx,y=p.y+dy,key=x+y*15
-   if(free(x,y,region,ridge,crater)&&!blocked?.(x,y)&&(ridge||crater||facilityWalkEdge(region,p,{x,y}))&&!seen.has(key)){seen.add(key);queue.push({x,y,path:[...p.path,{x,y}]})}
+   if(free(x,y,region,ridge,crater,regional)&&!blocked?.(x,y)&&(regional||ridge||crater||facilityWalkEdge(region,p,{x,y}))&&!seen.has(key)){seen.add(key);queue.push({x,y,path:[...p.path,{x,y}]})}
   }
  }
  return []
@@ -125,7 +128,7 @@ export function forestActors(s:Save,sites?:MeadowWildSites){
  })
 }
 type BattleView=import('./ForestStage').ForestBattleView
-type Props={followCrater?:(id:CraterEntranceId)=>boolean;inspectCrater?:(id:CraterObservationId)=>boolean;followRidge?:(id:AnnexEntranceId)=>boolean;inspectRidge?:(id:RidgeObservationId)=>boolean;followRoute?:(id:ReturnType<typeof openFieldRoutes>[number]['id'])=>boolean;wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;on3DReady?:(ready:boolean)=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean,battle?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
+type Props={followRegional?:(id:RegionalAnnexIndex)=>boolean;followCrater?:(id:CraterEntranceId)=>boolean;inspectCrater?:(id:CraterObservationId)=>boolean;followRidge?:(id:AnnexEntranceId)=>boolean;inspectRidge?:(id:RidgeObservationId)=>boolean;followRoute?:(id:ReturnType<typeof openFieldRoutes>[number]['id'])=>boolean;wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;on3DReady?:(ready:boolean)=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean,battle?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
 const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:boolean}){
  return <svg className="gm-land" viewBox="0 0 750 500" preserveAspectRatio="none" aria-hidden="true">
  <defs>
@@ -289,16 +292,18 @@ const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:bool
  {treesFor(region).map(([x,y])=><use key={x+'-'+y} x={x*50+25} y={y*50+35} href={region==='dragon'?'#gm-spire':region==='stars'?'#gm-twilight':region==='snow'?'#gm-pine':region==='volcano'?'#gm-scorched':region==='city'?'#gm-tower':region==='mine'?'#gm-ore':'#gm-tree'}/>)}
  </svg>
 })
-const fieldAreaKey=(s:Save)=>s.region+':'+(s.forestArea??s.volcanoArea??'main')
+const fieldAreaKey=(s:Save)=>s.region+':'+(s.regionalAnnex!==undefined?'expedition-'+s.regionalAnnex:s.forestArea??s.volcanoArea??'main')
 
 export default function Meadow(props:Props){
  const {s,english}=props
  const ridge=s.region==='forest'&&s.forestArea==='ridge'
  const crater=s.region==='volcano'&&s.volcanoArea==='crater'
- const annex=ridge||crater
- const craterRoutes=s.region==='volcano'&&volcanoOpen(s)?craterLinks:[]
+ const regional=regionalAnnexAt(s.region,s.regionalAnnex)
+ const annex=ridge||crater||!!regional
+ const passages=props.followRegional&&!ridge&&!crater?(regional?[regional]:regionalAnnexes(s.region)):[]
+ const craterRoutes=!regional&&s.region==='volcano'&&volcanoOpen(s)?craterLinks:[]
  const localPoints=annex?[]:regionPoints(s)
- const ridgeRoutes=s.region==='forest'?ridgeLinks:[]
+ const ridgeRoutes=!regional&&s.region==='forest'?ridgeLinks:[]
  const t=(ja:string,en:string)=>english?en:ja
  const latest=useRef(props);latest.current=props
  const pos=useRef<Pos>({x:s.x,y:s.y}),stick=useRef([0,0]),keys=useRef(new Set<string>())
@@ -325,7 +330,7 @@ export default function Meadow(props:Props){
  const immersive=enabled&&(s.region==='school'||s.region==='forest'||s.region==='water'||s.region==='mine'||s.region==='city'||s.region==='volcano'||s.region==='snow'||s.region==='stars'||s.region==='dragon')
  const openExplore=immersive&&ready&&!props.suspended&&!props.battleView
  const routeExplore=walk3d&&!props.suspended&&!props.battleView
- const boundary=immersive?fieldBoundary(s):undefined
+ const boundary=immersive&&!annex?fieldBoundary(s):undefined
  const approach=boundary?.locked&&Math.hypot(s.x-boundary.route.exit.x,s.y-boundary.route.exit.y)<=1.5?boundary:undefined
  const [look,setLook]=useState({yaw:0,pitch:0}),[miniOpen,showMini]=useState(false)
  const camera=useRef({active:false,routes:false,look});camera.current={active:openExplore,routes:routeExplore,look}
@@ -354,7 +359,7 @@ export default function Meadow(props:Props){
   // A new area has no previous footprints. Avoid starting the companion
   // directly on an encounter or beyond the edge of the map.
   const around=[[-1,0],[0,1],[1,0],[0,-1]].map(([dx,dy])=>({x:s.x+dx,y:s.y+dy}))
-  return around.find(p=>free(p.x,p.y,s.region,ridge,crater)&&!localPoints.some(k=>distance(p,k,props.wildSites)===0))??around.find(p=>free(p.x,p.y,s.region,ridge,crater))??{x:s.x,y:s.y}
+  return around.find(p=>free(p.x,p.y,s.region,ridge,crater,regional)&&!localPoints.some(k=>distance(p,k,props.wildSites)===0))??around.find(p=>free(p.x,p.y,s.region,ridge,crater,regional))??{x:s.x,y:s.y}
  }
  const [trail,follow]=useState(startTrail)
  const [motion,setMotion]=useState({dx:0,dy:1,moving:false,stepMs:136}),[knob,setKnob]=useState([0,0])
@@ -386,6 +391,7 @@ export default function Meadow(props:Props){
   if(latest.current.suspended||arrival.current!==null)return
   path.current={steps:[]}
   const live=latest.current.s
+  if(live.regionalAnnex!==undefined)return
   const crater=live.volcanoArea==='crater',ridge=live.forestArea==='ridge'
   if(crater){
    if(!net&&!battle){const here=pos.current,site=craterObservations.find(({cell})=>Math.hypot(here.x-cell.x,here.y-cell.y)<=1.5);if(site)inspectCrater(site.id)}
@@ -415,7 +421,7 @@ export default function Meadow(props:Props){
  }
  function walk(x:number,y:number,goal?:Place,ridgeGoal?:RidgeObservationId,craterGoal?:CraterObservationId){
   if(latest.current.suspended)return
-  const steps=route(pos.current,{x,y},s.region,ridge,crater,openExplore?(a,b)=>fieldBoundaryBlocks(s,a,b):undefined)
+  const steps=route(pos.current,{x,y},s.region,ridge,crater,openExplore&&!annex?(a,b)=>fieldBoundaryBlocks(s,a,b):undefined,regional)
   if(craterGoal&&Math.hypot(pos.current.x-x,pos.current.y-y)<=1.5){path.current={steps:[]};inspectCrater(craterGoal);return}
   if(ridgeGoal&&Math.hypot(pos.current.x-x,pos.current.y-y)<=1.5){path.current={steps:[]};inspectRidge(ridgeGoal);return}
   if(goal&&distance(pos.current,goal,latest.current.wildSites)<1.5){path.current={steps:[]};actOnGoal(goal);return}
@@ -433,7 +439,7 @@ export default function Meadow(props:Props){
    if(camera.current.active&&['BracketLeft','BracketRight','Backslash'].includes(key)){
     e.preventDefault();if(key==='Backslash')setLook({yaw:0,pitch:0});else adjustLook(key==='BracketLeft'?.17:-.17,0);return
    }
-   if(key==='KeyH'&&!latest.current.s.forestArea&&!latest.current.s.volcanoArea&&!e.isComposing){
+   if(key==='KeyH'&&latest.current.s.regionalAnnex===undefined&&!latest.current.s.forestArea&&!latest.current.s.volcanoArea&&!e.isComposing){
     const site=nearestHabitatClue(latest.current.s)
     if(site){e.preventDefault();if(!e.repeat)setOpenClue(current=>current===site.id?undefined:site.id)}
     return
@@ -471,18 +477,23 @@ export default function Meadow(props:Props){
    reactionTimer=setTimeout(stopReaction,fieldDashReactionMs)
   }
   function tryCross(next:Pos,p:Pos,stepMs:number,go:boolean){
-   const {s,followRidge,followCrater,followRoute}=latest.current
+   const {s,followRidge,followCrater,followRoute,followRegional}=latest.current
    const ridge=s.forestArea==='ridge',crater=s.volcanoArea==='crater'
    let accepted:boolean|undefined
-   if(s.region==='forest'&&followRidge){
+   const side=regionalAnnexAt(s.region,s.regionalAnnex)
+   if(!ridge&&!crater&&followRegional){
+    const link=(side?[side]:regionalAnnexes(s.region)).find(r=>{const tile=regionalPassageCell(r,!!side);return tile.x===next.x&&tile.y===next.y})
+    if(link)accepted=followRegional(link.index)
+   }
+   if(!side&&s.region==='forest'&&followRidge&&accepted===undefined){
     const link=ridgeLinkAt(ridge?'ridge':'main',next)
     if(link)accepted=followRidge(link.id)
    }
-   if(s.region==='volcano'&&followCrater&&volcanoOpen(s)){
+   if(!side&&s.region==='volcano'&&followCrater&&volcanoOpen(s)&&accepted===undefined){
     const link=craterLinkAt(crater?'crater':'main',next)
     if(link)accepted=followCrater(link.id)
    }
-   if(!ridge&&!crater&&camera.current.routes&&followRoute){
+   if(!side&&!ridge&&!crater&&camera.current.routes&&followRoute&&accepted===undefined){
     const link=openFieldRouteAt(s,next.x,next.y)
     if(link)accepted=followRoute(link.id)
    }
@@ -516,17 +527,18 @@ export default function Meadow(props:Props){
    if(!sx&&!sy){stopMoving();return}
    path.current={steps:[]}
    const {s}=latest.current,yaw=camera.current.look.yaw
+   const regional=regionalAnnexAt(s.region,s.regionalAnnex)
    const running=!!held('ShiftLeft','ShiftRight')
    const p=pos.current,old=manual.current??fieldMotionPose(p)
    // A V79 save may be standing on a formerly walkable locked boundary.
    // Allow leaving it, not re-entering once the player's footprint clears it.
-   if(fieldBoundaryBlocks(s,p.x,p.y))gateDeparture.current=p
+   if(!regional&&fieldBoundaryBlocks(s,p.x,p.y))gateDeparture.current=p
    const escape=gateDeparture.current
    const at=advanceFieldMotion(old,{x:sx*Math.cos(yaw)+sy*Math.sin(yaw),y:-sx*Math.sin(yaw)+sy*Math.cos(yaw)},elapsed,running,
-     (x,y)=> (free(x,y,s.region,s.forestArea==='ridge',s.volcanoArea==='crater')||
-       (!s.forestArea&&!s.volcanoArea&&x===p.x&&y===p.y&&facilityPenetration(s.region,x,y)>0))&&
-       (!fieldBoundaryBlocks(s,x,y)||escape?.x===x&&escape.y===y),
-     s.forestArea||s.volcanoArea?undefined:(x,y,nx,ny)=>{
+     (x,y)=> (free(x,y,s.region,s.forestArea==='ridge',s.volcanoArea==='crater',regional)||
+       (!regional&&!s.forestArea&&!s.volcanoArea&&x===p.x&&y===p.y&&facilityPenetration(s.region,x,y)>0))&&
+       (regional||!fieldBoundaryBlocks(s,x,y)||escape?.x===x&&escape.y===y),
+     regional||s.forestArea||s.volcanoArea?undefined:(x,y,nx,ny)=>{
       const into=facilityPenetration(s.region,nx,ny,.125)
       return into===0||into<=facilityPenetration(s.region,x,y,.125)
      })
@@ -545,6 +557,7 @@ export default function Meadow(props:Props){
    if(latest.current.suspended){if(keys.current.size||stick.current.some(Boolean)||path.current.steps.length)reset();else if(reactionTimer!==undefined)stopReaction();return}
    if(arrival.current!==null)return
    const {s}=latest.current
+   const regional=regionalAnnexAt(s.region,s.regionalAnnex)
    const ridge=s.forestArea==='ridge',crater=s.volcanoArea==='crater'
    const [sx,sy]=camera.current.active?[0,0]:direction()
    const bearing=Math.round(Math.atan2(sy,sx)/(Math.PI/4))*(Math.PI/4)
@@ -554,7 +567,7 @@ export default function Meadow(props:Props){
    const stepMs=held('ShiftLeft','ShiftRight')?73:go?136:83
    if(!immediate&&performance.now()-last<stepMs)return
    const p=pos.current, next=go?{x:p.x+dx,y:p.y+dy}:path.current.steps.shift()
-   if(!next||!free(next.x,next.y,s.region,ridge,crater)||(!ridge&&!crater&&!facilityWalkEdge(s.region,p,next))||camera.current.active&&fieldBoundaryBlocks(s,next.x,next.y)||go&&dx&&dy&&(!free(next.x,p.y,s.region,ridge,crater)||!free(p.x,next.y,s.region,ridge,crater))){
+   if(!next||!free(next.x,next.y,s.region,ridge,crater,regional)||(!regional&&!ridge&&!crater&&!facilityWalkEdge(s.region,p,next))||!regional&&camera.current.active&&fieldBoundaryBlocks(s,next.x,next.y)||go&&dx&&dy&&(!free(next.x,p.y,s.region,ridge,crater,regional)||!free(p.x,next.y,s.region,ridge,crater,regional))){
     setMotion(m=>m.moving?{...m,moving:false}:m);return
    }
    if(tryCross(next,p,stepMs,!!go))return
@@ -589,15 +602,28 @@ export default function Meadow(props:Props){
    fieldReaction(k,distance(s,k,props.wildSites)<=2.5,dashStep))
   .sort((a,b)=>distance(s,a,props.wildSites)-distance(s,b,props.wildSites))[0]:undefined
  const reactionCaption=nearestReaction?fieldBehaviorCopy(nearestReaction,dashStep,english):undefined
+ const closePassage=props.suspended?undefined:passages.find(link=>{const c=regionalPassageCell(link,!!regional);return Math.hypot(s.x-c.x,s.y-c.y)<=1.5})
+ function passageLabel(link:RegionalAnnex){return regional?t('元のフィールドへ戻る','Return to the main field'):t(link.ja,link.en)}
+ function walkPassage(link:RegionalAnnex){
+  if(props.suspended||arrival.current!==null)return
+  showMini(false)
+  const c=regionalPassageCell(link,!!regional),p=pos.current
+  if(Math.max(Math.abs(p.x-c.x),Math.abs(p.y-c.y))<=1){
+   path.current={steps:[]}
+   if(props.followRegional?.(link.index))arrival.current=areaKey
+   return
+  }
+  walk(c.x,c.y)
+ }
  return <div className="gm-field" data-crater-reading={currentCraterNote?true:undefined}>
- <div className="gm-map" data-crater-area={crater||undefined} data-open-field={openExplore||undefined}
+ <div className="gm-map" data-regional-annex={regional?.index} data-crater-area={crater||undefined} data-open-field={openExplore||undefined}
   data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} onClick={e=>{if(openExplore)return;const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
-  {crater?<CraterSketch idPrefix="gm"/>:ridge?<ForestRidgeSketch idPrefix="gm" walkable={(x,y)=>ridgeWalkable({x,y})}/>:<Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>}
+  {regional?<RegionalAnnexSketch map={regional}/>:crater?<CraterSketch idPrefix="gm"/>:ridge?<ForestRidgeSketch idPrefix="gm" walkable={(x,y)=>ridgeWalkable({x,y})}/>:<Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>}
   {s.diel&&(s.region==='school'||s.region==='forest'||s.region==='water')&&<div className="gm-diel-sky" aria-hidden data-hour={s.diel.time} data-weather={s.diel.sky}/>}
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage areaKey={areaKey} boundary={boundary} manualMotionRef={manual} wakeFieldRef={wakeField} crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} actors={annex?[]:forestActors(s,props.wildSites)} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
+     <ForestStage areaKey={areaKey} regionalAnnex={regional} regionalPassages={passages.map(link=>regionalPassageCell(link,!!regional))} boundary={boundary} manualMotionRef={manual} wakeFieldRef={wakeField} crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} actors={annex?[]:forestActors(s,props.wildSites)} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>
@@ -663,6 +689,7 @@ export default function Meadow(props:Props){
     {crater&&craterObservations.map(o=><circle key={o.id} cx={o.cell.x*10+5} cy={o.cell.y*10+5} r="4.2" fill="#fdd371"><title>{t(o.ja,o.en)}</title></circle>)}
     {ridgeRoutes.map(link=>{const cell=ridge?link.ridgeExit:link.mainExit;return <circle key={link.id} cx={cell.x*10+5} cy={cell.y*10+5} r="4.2" fill="#d2ef85"><title>{t(link.ja,link.en)}</title></circle>})}
     {ridge&&ridgeObservations.map(o=><circle key={o.id} cx={o.cell.x*10+5} cy={o.cell.y*10+5} r="4.2" fill="#fdd371"><title>{t(o.ja,o.en)}</title></circle>)}
+    {passages.map(link=>{const cell=regionalPassageCell(link,!!regional);return <circle key={link.index} cx={cell.x*10+5} cy={cell.y*10+5} r="3.8" fill="#fcd780"><title>{passageLabel(link)}</title></circle>})}
     {/* This map stays north-up. Chase yaw turns the view west when positive. */}
     <g data-minimap-heading="" transform={`translate(${s.x*10+5} ${s.y*10+5}) rotate(${-look.yaw*180/Math.PI})`}>
      <path d="M0-9 4.6-3 0-4.5-4.6-3Z" fill="#fff" stroke="#213b36" strokeWidth="1.1" strokeLinejoin="round"/>
@@ -671,11 +698,16 @@ export default function Meadow(props:Props){
    </svg>
    {boundary?.locked&&<small data-field-boundary-guide="" style={{padding:4,lineHeight:1.3}}>{t(boundary.route.ja,boundary.route.en)} 🔒<br/>{t(boundary.task.ja,boundary.task.en)}</small>}
    {links.map(link=><button key={link.id} type="button" onClick={()=>{showMini(false);walk(link.exit.x,link.exit.y)}}>{t(link.ja,link.en)}</button>)}
+   {passages.map(link=><button data-regional-passage={link.index} key={link.index} type="button" onClick={()=>walkPassage(link)}>{passageLabel(link)}</button>)}
    {crater&&craterObservations.map(o=><button key={o.id} type="button" data-crater-observation={o.id} onClick={()=>{showMini(false);walk(o.cell.x,o.cell.y,undefined,undefined,o.id)}}>{s.craterNotes?.includes(o.id)?'✓ ':'✧ '}{t(o.ja,o.en)}</button>)}
    {craterRoutes.map(link=>{const cell=crater?link.craterExit:link.mainExit;return <button data-crater-link={link.id} key={link.id} type="button" onClick={()=>{showMini(false);walk(cell.x,cell.y)}}>{crater?t('紅蓮に戻る：','Return to Guren: '):''}{t(link.ja,link.en)}</button>})}
    {ridge&&ridgeObservations.map(o=><button key={o.id} type="button" data-ridge-observation={o.id} onClick={()=>{showMini(false);walk(o.cell.x,o.cell.y,undefined,o.id)}}>{s.ridgeNotes?.includes(o.id)?'✓ ':'✧ '}{t(o.ja,o.en)}</button>)}
    {ridgeRoutes.map(link=>{const cell=ridge?link.ridgeExit:link.mainExit;return <button data-ridge-link={link.id} key={link.id} type="button" onClick={()=>{showMini(false);walk(cell.x,cell.y)}}>{ridge?t('森に戻る：','Return to forest: '):''}{t(link.ja,link.en)}</button>})}
   </aside>}
+  {!openExplore&&passages.map(link=>{const cell=regionalPassageCell(link,!!regional)
+    return <button data-regional-passage={link.index} key={link.index} type="button" className="gm-open-flat-exit" aria-label={passageLabel(link)} title={passageLabel(link)} style={at(cell.x,cell.y)} onClick={e=>{e.stopPropagation();walkPassage(link)}}>{regional?'↶':'↗'}</button>
+  })}
+  {openExplore&&!miniOpen&&closePassage&&<button type="button" className="gm-regional-passage-nearby" data-regional-passage={closePassage.index} onClick={e=>{e.stopPropagation();walkPassage(closePassage)}}>{passageLabel(closePassage)}</button>}
   {!openExplore&&craterRoutes.map(link=>{
    const cell=crater?link.craterExit:link.mainExit
    const label=(crater?t('紅蓮に戻る：','Return to Guren: '):'')+t(link.ja,link.en)

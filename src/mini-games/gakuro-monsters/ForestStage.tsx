@@ -3,6 +3,8 @@ import {fieldReaction} from './fieldBehavior'
 import type {ManualFieldMotion} from './continuousFieldMovement'
 import {useEffect,useRef,useState} from 'react'
 import type * as Three from 'three'
+import {installRegionalAnnexLandscape,installRegionalSigns} from './regionalAnnexLandscape'
+import type {AnnexPosition,RegionalAnnex} from './regionalAnnex'
 import {installRidgeLandscape,ridgeHeight} from './ridgeLandscape'
 import {installCraterLandscape} from './craterLandscape'
 import {craterHeight,type CraterCell} from './craterAnnex'
@@ -23,7 +25,7 @@ type Actor={id:'glint'|'spore'|'lantern'|'ripple'|'reed'|'chime'|'silk'|'wing'|'
 export type ForestBattleView={foeId:string;allyId:string;action?:import('./monsterModels').Motion;actionKey?:number|string;move?:FieldMoveCue}
 export type OpenFieldLook={yaw:number;pitch:number}
 export type OpenFieldPicker=(clientX:number,clientY:number)=>{x:number;y:number}|null
-type Props={areaKey:string;boundary?:FieldBoundary;manualMotionRef?:React.MutableRefObject<ManualFieldMotion|null>;wakeFieldRef?:React.MutableRefObject<(()=>void)|null>;crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+type Props={areaKey:string;regionalAnnex?:RegionalAnnex;regionalPassages?:readonly AnnexPosition[];boundary?:FieldBoundary;manualMotionRef?:React.MutableRefObject<ManualFieldMotion|null>;wakeFieldRef?:React.MutableRefObject<(()=>void)|null>;crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -139,10 +141,11 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
   const annex=ridge??crater
   const yAt=(x:number,y:number)=>crater?craterHeight(x,y):ridge?ridgeHeight(x,y):hill(y)
   const worldHeight=(wx:number,wz:number)=>yAt(wx+7,wz*sin60+4.5)
-  const clearView=annex?annex.clearView:initial.dragon?installRyuseiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.dragon):initial.stars?installHoshiyomiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.stars):initial.snow?installShiroganeLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.snow):initial.volcano?installGurenLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.volcano):initial.city?installRaimeiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.city):initial.mine?installIwamineLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.mine):initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
+  const clearView=initial.regionalAnnex?installRegionalAnnexLandscape(T,scene,{xOf,zOf,hill},initial.regionalAnnex):annex?annex.clearView:initial.dragon?installRyuseiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.dragon):initial.stars?installHoshiyomiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.stars):initial.snow?installShiroganeLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.snow):initial.volcano?installGurenLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.volcano):initial.city?installRaimeiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.city):initial.mine?installIwamineLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.mine):initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
   // Battle, chase view and overhead board share the same field and renderer.
   const hasOpenField=!!initial.immersive
   if(hasOpenField)installOpenFieldLandscape(T,scene,initial.dragon?'dragon':initial.stars?'stars':initial.snow?'snow':initial.volcano?'volcano':initial.city?'city':initial.mine?'mine':initial.river?'water':initial.campus?'campus':'forest')
+  if(hasOpenField&&initial.regionalPassages?.length)installRegionalSigns(T,scene,{xOf,zOf,hill},initial.regionalPassages)
   if(hasOpenField&&initial.boundary)installFieldBoundary(T,scene,{xOf,zOf,hill},initial.boundary)
   if(!crater&&initial.volcano&&initial.craterLinks?.length){
    const post=new T.BoxGeometry(.10,.50,.095),plate=new T.BoxGeometry(.64,.14,.09)
@@ -295,7 +298,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       follow.updateMatrixWorld(true)
     }
     const occlusion=clearView(x,y,cameraBlend,panorama?follow.position:undefined)
-    campusOccluded=!!initial.campus&&Boolean(occlusion)
+    campusOccluded=!!initial.campus&&!initial.regionalAnnex&&Boolean(occlusion)
     focus.set(xOf(Math.max(2,Math.min(12,x))),0,zOf(Math.max(1,Math.min(8,y))))
     focus.y=annex?worldHeight(focus.x,focus.z):hill(y)
     // Models face +Z locally (field convention). The trainer uses the same

@@ -71,6 +71,7 @@ import MonstersOnlineBattle from './MonstersOnlineBattle'
 import * as bio from './biology'
 import type {Save,Id,Battle,School} from './biology'
 import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
+import {followRegionalAnnex,regionalAnnexAt,regionalAnnexWalkable,type RegionalAnnexIndex} from './regionalAnnex'
 import './monsters.css'
 
 type RidgeObservationId=(typeof ridgeObservations)[number]['id']
@@ -267,6 +268,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  function walkField(p:{x:number;y:number}){
   const live=current.current
   if(!live)return
+  const regional=regionalAnnexAt(live.region,live.regionalAnnex)
+  if(regional){if(regionalAnnexWalkable(regional,p)){say('');update(d=>Object.assign(d,p))}return}
   if(live.forestArea||live.volcanoArea){if(live.volcanoArea?craterWalkable(p):ridgeWalkable(p)){say('');update(d=>Object.assign(d,p))}return}
   const at={...live,...p},now=Date.now()
   const sensed=fieldWilds(live.region).flatMap(id=>{
@@ -277,9 +280,23 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
    previous:{...previous,...Object.fromEntries(sensed)})
   say('');update(d=>Object.assign(d,p))
  }
+ function followRegional(id:RegionalAnnexIndex){
+  const live=current.current
+  if(!live||study||page!=='field')return false
+  const map=regionalAnnexAt(live.region,id)
+  if(!map)return false
+  const inside=live.regionalAnnex!==undefined,probe={...live}
+  if(!followRegionalAnnex(probe,id))return false
+  if(!trySave(d=>followRegionalAnnex(d,id))){
+   error(t('場所を保存できません。入口の手前にとどまりました。','Unable to save your location. You stayed at the trail.'))
+   return false
+  }
+  field(inside?t('元のフィールドへ戻った','Back in the main field'):t(map.ja,map.en))
+  return true
+ }
  function followRoute(id:OpenFieldRouteId){
   const live=current.current
-  if(!live||live.forestArea||live.volcanoArea||!natureView||low||study||page!=='field')return false
+  if(!live||live.regionalAnnex!==undefined||live.forestArea||live.volcanoArea||!natureView||low||study||page!=='field')return false
   const route=openFieldRoutes(live.region).find(link=>link.id===id)
   if(!route||Math.max(Math.abs(route.exit.x-live.x),Math.abs(route.exit.y-live.y))!==1)return false
   // Meadow has accepted the step. Save one transaction at the destination,
@@ -290,7 +307,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  }
  function followRidge(id:AnnexEntranceId){
   const live=current.current
-  if(!live||live.region!=='forest'||!bio.forestOpen(live)||study||page!=='field')return false
+  if(!live||live.regionalAnnex!==undefined||live.region!=='forest'||!bio.forestOpen(live)||study||page!=='field')return false
   const link=ridgeLinks.find(r=>r.id===id)
   if(!link)return false
   const outbound=live.forestArea!=='ridge',exit=outbound?link.mainExit:link.ridgeExit
@@ -315,7 +332,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  }
  function followCrater(id:CraterEntranceId){
   const live=current.current
-  if(!live||live.region!=='volcano'||!bio.volcanoOpen(live)||study||page!=='field')return false
+  if(!live||live.regionalAnnex!==undefined||live.region!=='volcano'||!bio.volcanoOpen(live)||study||page!=='field')return false
   const link=craterLinks.find(r=>r.id===id)
   if(!link)return false
   const outbound=live.volcanoArea!=='crater',exit=outbound?link.mainExit:link.craterExit
@@ -340,7 +357,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  }
  function visit(k:Place|undefined,net:boolean,observe=false,battleOnly=false){
   const s=current.current!
-  if(s.forestArea||s.volcanoArea)return
+  if(s.regionalAnnex!==undefined||s.forestArea||s.volcanoArea)return
   if(!k){say(battleOnly?t('バトルできる生き物の近くに行こう。','Move closer to a creature to battle.'):net?t('生き物のそばで網を振ろう。','Approach a creature first.'):t('地図の目印をタップして近づこう。','Tap a landmark to walk there.'));return}
   if(bio.dielTarget(k)){
    if(!net&&bio.nearVisitor(s,k)){update(d=>bio.record(d,k));creatureAudio.cry(k);to('watchlife')}
@@ -431,11 +448,12 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  const immersiveField=natureView&&!low&&fieldSupports3D(s.region)
  const outgoing=immersiveField&&(story?.step==='forest'||story?.step==='water'||story?.step==='travel')&&
   openFieldRoutes(s.region).find(link=>link.exit.x===14&&fieldRouteOpen(s,link))
- const fieldGoal=s.volcanoArea?t('火口の尾根と湯けむり谷を見比べよう','Compare the crater rim and the steaming ravine'):
+ const regionalTrail=regionalAnnexAt(s.region,s.regionalAnnex)
+ const fieldGoal=regionalTrail?t(regionalTrail.ja,regionalTrail.en)+' · '+t('自由探索','Free exploration'):s.volcanoArea?t('火口の尾根と湯けむり谷を見比べよう','Compare the crater rim and the steaming ravine'):
   s.forestArea?t('高い道と沢沿いを見比べよう','Compare the high trail and the streamside'):
   outgoing?t(outgoing.ja+'を歩こう','Walk: '+outgoing.en.toLowerCase()):goal
  const fieldNow=Date.now(),wildSites:Partial<Record<bio.Wild,{x:number;y:number;revealed:boolean}|null>>={}
- for(const id of s.forestArea||s.volcanoArea?[]:fieldWilds(s.region)){
+ for(const id of s.regionalAnnex!==undefined||s.forestArea||s.volcanoArea?[]:fieldWilds(s.region)){
   const spot=fieldSpawn(s,id,fieldNow)
   wildSites[id]=spot?{x:spot.x,y:spot.y,revealed:foundSites[id]===fieldSiteKey(s,id,spot.site)}:null
  }
@@ -619,7 +637,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('フィールドを平面表示','Show 2D field'):t('フィールドを立体表示','Show 3D field')} title={t('フィールドの表示を切り替える（V）','Change field view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
  <button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
  </>}
- <Meadow on3DReady={onField3dReady} suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial,move:page==='battle'?battle.fieldMove:undefined}:undefined} s={s} storyTarget={s.forestArea||s.volcanoArea?undefined:storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} followRoute={followRoute} followRidge={followRidge} inspectRidge={inspectRidge} followCrater={followCrater} inspectCrater={inspectCrater} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
+ <Meadow on3DReady={onField3dReady} suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial,move:page==='battle'?battle.fieldMove:undefined}:undefined} s={s} storyTarget={s.regionalAnnex!==undefined||s.forestArea||s.volcanoArea?undefined:storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} followRegional={followRegional} followRoute={followRoute} followRidge={followRidge} inspectRidge={inspectRidge} followCrater={followCrater} inspectCrater={inspectCrater} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  {!seamless&&<div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
    skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
    bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+(immersiveField?s.region==='water'?t('川は橋で渡る · ドラッグで見回す','Use bridges to cross · Drag to look'):t('地面をタップで移動 · ドラッグで見回す','Tap ground to walk · Drag to look'):t('目印をタップで移動','Tap to walk')))}</div>}</div>
