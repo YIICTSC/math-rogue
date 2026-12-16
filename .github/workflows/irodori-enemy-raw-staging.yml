@@ -28,6 +28,10 @@ jobs:
       - name: Validate immutable plan and prepare pinned RF CPU
         run: |
           python3 scripts/irodori-enemy-raw-staging.py --source 1dec6adbad296c611d41075b9a07ad52bb7516b3 --plan
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
           git clone --filter=blob:none https://github.com/Aratako/Irodori-TTS.git "$RUNNER_TEMP/irodori"
           git -C "$RUNNER_TEMP/irodori" checkout --detach f01c08cd40c0afa62a862439a5de12f6dcf62054
           python3 -m pip install --disable-pip-version-check uv
@@ -62,6 +66,10 @@ jobs:
       - name: Validate immutable plan and prepare pinned RF CPU
         run: |
           python3 scripts/irodori-enemy-raw-staging.py --source 1dec6adbad296c611d41075b9a07ad52bb7516b3 --plan
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
           git clone --filter=blob:none https://github.com/Aratako/Irodori-TTS.git "$RUNNER_TEMP/irodori"
           git -C "$RUNNER_TEMP/irodori" checkout --detach f01c08cd40c0afa62a862439a5de12f6dcf62054
           python3 -m pip install --disable-pip-version-check uv
