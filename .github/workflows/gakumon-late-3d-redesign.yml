@@ -1,0 +1,228 @@
+name: Validate and export redesigned 3D monster forms 155–205
+on:
+  push:
+    branches: [codex/gakuro-monsters-late-3d-redesign-proof]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Geometry checks and WebGL before/after renders
+        run: |
+          sed '/import {lateExpansionSculpt}/d;s/lateExpansionSculpt(traits,variant)??//' src/mini-games/gakuro-monsters/expansionModel.ts > src/mini-games/gakuro-monsters/lateComparisonOld.ts
+          mkdir -p scripts/fixtures
+          cat > scripts/fixtures/gakumon-catalog-3d.html <<'ENDHTML'
+          <!doctype html><html lang="ja"><meta charset="UTF-8"><title>学ロモンスターズ 3D図鑑</title><canvas width="240" height="210"></canvas><script type="module" src="./gakumon-catalog-3d.ts"></script></html>
+          ENDHTML
+          cat > scripts/fixtures/gakumon-catalog-3d.ts <<'ENDSCENE'
+          import * as T from 'three'
+          import {ids,name} from '../../src/mini-games/gakuro-monsters/biology'
+          import {isSpecies,sculptMonster} from '../../src/mini-games/gakuro-monsters/monsterModels'
+          import {expansionTraits} from '../../src/mini-games/gakuro-monsters/expansionSpecies'
+          import {sculptExpansion as previousShape} from '../../src/mini-games/gakuro-monsters/lateComparisonOld'
+          const canvas=document.querySelector('canvas')
+          const context=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'})
+          if(!context)throw Error('WebGL 2 required; never use 2D')
+          const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true,preserveDrawingBuffer:true})
+          renderer.setSize(240,210,false);renderer.setClearColor(0x000000,0)
+          const scene=new T.Scene()
+          const key=new T.DirectionalLight(0xfff2d9,2.6),rim=new T.DirectionalLight(0xb9ffff,2.3)
+          key.position.set(-3,5,4);rim.position.set(2,3,-3)
+          scene.add(key,rim,new T.HemisphereLight(0xf5ffff,0xffe5d4,1.85))
+          const aspect=240/210,camera=new T.OrthographicCamera(-1,1,1,-1,.1,30)
+          const box=new T.Box3(),center=new T.Vector3(),cameraSpace=new T.Vector3()
+          function discard(root){
+           root.traverse(o=>{
+            o.geometry?.dispose()
+            for(const material of (Array.isArray(o.material)?o.material:o.material?[o.material]:[])){
+             for(const value of Object.values(material))if(value?.isTexture)value.dispose()
+             material.dispose()
+            }
+           })
+          }
+          window.roster=ids
+          window.drawForm=async (id,before=false)=>{
+           if(!isSpecies(id))throw Error(id+' is not a native 3D species')
+           let loadedAsset=false,failed=false,release
+           let wait=Promise.resolve()
+           const model=before?previousShape(expansionTraits(id)):sculptMonster(id,()=>{
+            loadedAsset=true
+            wait=new Promise(r=>{release=r})
+            return ()=>release()
+           },()=>{failed=true;release?.()})
+           try{
+            let timeout
+            try{await Promise.race([wait,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error(id+' GLB load timeout')),18000)})])}
+            finally{clearTimeout(timeout)}
+            if(failed)throw Error(id+' GLB load failed; no substitute')
+            model.pose(.18,'idle',0)
+            model.parent.updateMatrixWorld(true)
+            box.setFromObject(model.parent,true)
+            if(box.isEmpty())throw Error(id+' empty bounds')
+            box.getCenter(center)
+            camera.position.copy(center).add(new T.Vector3(3.1,1.65,6.6))
+            camera.lookAt(center);camera.updateMatrixWorld(true)
+            let half=0, meshes=0
+            model.parent.traverse(o=>{if(o.isMesh&&o.visible)meshes++})
+            if(!meshes)throw Error(id+' no native 3D mesh')
+            for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
+             cameraSpace.set(x,y,z).applyMatrix4(camera.matrixWorldInverse)
+             half=Math.max(half,Math.abs(cameraSpace.x)/aspect,Math.abs(cameraSpace.y))
+            }
+            half=Math.max(.1,half)*1.045
+            camera.left=-half*aspect;camera.right=half*aspect;camera.bottom=-half;camera.top=half;camera.updateProjectionMatrix()
+            scene.add(model.parent)
+            renderer.render(scene,camera)
+            const uri=canvas.toDataURL('image/webp',.88)
+            return {id,name:name(id),model:loadedAsset?'glb':'procedural-3d',meshes,uri}
+           }finally{scene.remove(model.parent);model.release?.();discard(model.parent)}
+          }
+          
+          ENDSCENE
+          cat > scripts/gakumon-catalog-3d.mjs <<'ENDJS'
+          import assert from 'node:assert/strict'
+          import {mkdir,writeFile} from 'node:fs/promises'
+          import {createServer} from 'vite'
+          import {chromium} from 'playwright'
+          const out='/tmp/gakumon-late-3d'
+          await mkdir(out+'/after',{recursive:true});await mkdir(out+'/before',{recursive:true})
+          const server=await createServer({server:{host:'127.0.0.1',port:5463,strictPort:true,hmr:false}})
+          await server.listen()
+          const browser=await chromium.launch({args:['--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+          const manifest=[],errors=[]
+          try{
+           const page=await browser.newPage({viewport:{width:240,height:210}})
+           page.on('pageerror',e=>console.error('PAGE',e.message))
+           await page.goto('http://127.0.0.1:5463/scripts/fixtures/gakumon-catalog-3d.html')
+           await page.waitForFunction(()=>window.roster?.length===205&&typeof window.drawForm==='function',{},{timeout:40000})
+           const ids=await page.evaluate(()=>window.roster)
+           assert.equal(new Set(ids).size,205)
+           assert.equal(ids[154],'ex-cindergoat-1');assert.equal(ids[204],'ex-thunderspine-3')
+           for(const [i,id] of ids.slice(154).entries()){
+            try{
+             const {uri,...entry}=await page.evaluate(id=>window.drawForm(id),id)
+             const old=await page.evaluate(id=>window.drawForm(id,true),id)
+             assert.notEqual(old.uri,uri,id+' changed graphic')
+             await writeFile(out+'/before/'+id+'.webp',Buffer.from(old.uri.split(',')[1],'base64'))
+             assert(uri.startsWith('data:image/webp;base64,'))
+             const bytes=Buffer.from(uri.split(',')[1],'base64')
+             assert(bytes.length>=700,id+' blank native render')
+             await writeFile(out+'/after/'+id+'.webp',bytes)
+             manifest.push({...entry,image:'after/'+id+'.webp',before:'before/'+id+'.webp',number:155+i})
+             if(i%15===0)console.log('native renders',i+1,id,entry.model)
+             }catch(e){errors.push({id,error:String(e)});console.error(id,String(e))}
+           }
+          } finally {
+           await writeFile(out+'/manifest.json',JSON.stringify({commit:'c1034f2b36c2f1cbd33583cad558b03084a9ff8d',images:manifest,errors},null,2))
+           await browser.close();await server.close()
+          }
+          const counts=manifest.reduce((a,x)=>(a[x.model]=(a[x.model]??0)+1,a),{})
+          console.log('Native 3D raster count',manifest.length,counts,'errors',errors.length)
+          assert.equal(manifest.length,51)
+          
+          ENDJS
+          cat > scripts/gakumon-late-verify.mjs <<'ENDCHECK'
+          import assert from 'node:assert/strict'
+          import {createServer} from 'vite'
+          const server=await createServer({configFile:false,server:{middlewareMode:true,watch:null,hmr:false},appType:'custom',logLevel:'silent',optimizeDeps:{noDiscovery:true}})
+          try {
+           const folder='/src/mini-games/gakuro-monsters/'
+           const {ids}=await server.ssrLoadModule(folder+'biology.ts')
+           const {expansionTraits}=await server.ssrLoadModule(folder+'expansionSpecies.ts')
+           const {lateExpansionSculpt}=await server.ssrLoadModule(folder+'lateExpansionSculpt.ts')
+           const {sculptExpansion}=await server.ssrLoadModule(folder+'expansionModel.ts')
+           const {sculptExpansion:old}=await server.ssrLoadModule(folder+'lateComparisonOld.ts')
+           const geometry=m=>{
+            const signature=[]
+            m.parent.traverse(o=>{if(o.isMesh) signature.push([...o.geometry.getAttribute('position').array.slice(0,100)])})
+            return signature
+           }
+           let checked=0
+           for(const [i,id] of ids.entries()){
+            const t=expansionTraits(id)
+            if(!t){assert(i<154);continue}
+            const renewed=lateExpansionSculpt(t)
+            assert.equal(!!renewed,i>=154,id+' original scope')
+            const model=sculptExpansion(t)
+            if(i<154){assert.deepEqual(geometry(model),geometry(old(t)),id+' exactly unchanged geometry');continue}
+            let draws=0,vertices=0
+            model.parent.traverse(o=>{if(o.isMesh){draws++;vertices+=o.geometry.getAttribute('position').count}})
+            assert(draws<6&&vertices<28000,id+' mesh budget '+draws+'/'+vertices)
+            assert([model.size.x,model.size.y,model.size.z].every(x=>x>.24&&x<3.10),id+' finite game bounds '+JSON.stringify(model.size))
+            model.pose(0,'idle',0);model.pose(.48,'attack',.49);model.pose(.71,'hit',.51)
+            assert.notDeepEqual(geometry(model),geometry(old(t)),id+' actually new geometry')
+            checked++
+           }
+           assert.equal(checked,51)
+           console.log('51 changed actual models; earlier generated geometry unchanged exactly; all reduced draw budgets and bounds')
+          } finally {await server.close()}
+          
+          ENDCHECK
+          node scripts/gakumon-late-verify.mjs
+          node scripts/gakumon-catalog-3d.mjs
+          pnpm run typecheck
+          python -m pip install Pillow
+          python - <<'ENDPY'
+          from PIL import Image,ImageOps,ImageDraw
+          from pathlib import Path
+          import json,itertools,math
+          p=Path('/tmp/gakumon-late-3d')
+          entries=json.loads((p/'manifest.json').read_text())['images']
+          def pic(src): return Image.open(p/src).convert('RGBA')
+          def alpha(src): return pic(src).getchannel('A').resize((48,42)).point(lambda x: 255 if x>110 else 0)
+          def jaccard(x,y):
+           a=list(x.getdata()); b=list(y.getdata())
+           return sum(i and j for i,j in zip(a,b))/max(1,sum(i or j for i,j in zip(a,b)))
+          for e in entries:
+           im=pic(e['image'])
+           assert im.size==(240,210),e['id']
+           assert im.getbbox() is not None and im.getpixel((0,0))[-1]==0,e['id']
+          values=[jaccard(alpha(e['image']),alpha(e['before'])) for e in entries]
+          assert max(values)<.93, max(values)
+          for k in range(0,len(entries),3):
+           trio=entries[k:k+3]
+           change=[jaccard(alpha(a['image']),alpha(b['image'])) for a,b in zip(trio,trio[1:])]
+           assert max(change)<.94,(trio[0]['id'],change)
+          print('All transparent native sprite silhouettes; before/after IoU range',round(min(values),3),round(max(values),3))
+          for block in range(3):
+           group=entries[block*18:block*18+18:3]
+           sheet=Image.new('RGBA',(1000,(len(group)+1)*143),'#eef5f6')
+           d=ImageDraw.Draw(sheet)
+           d.text((28,29),'3D SILHOUETTE STUDIO / CATALOG 155–205',fill='#263750',font_size=22)
+           d.text((144,84),'BEFORE: FIRST',fill='#526784',font_size=16)
+           d.text((348,84),'AFTER: FIRST',fill='#344c70',font_size=16)
+           d.text((565,84),'AFTER: MIDDLE',fill='#344c70',font_size=16)
+           d.text((771,84),'AFTER: FINAL',fill='#344c70',font_size=16)
+           for row,start in enumerate(group):
+            e0,e1,e2=entries[start['number']-155:start['number']-152]
+            yy=105+row*143
+            d.rounded_rectangle((20,yy+6,980,yy+139),radius=12,fill='#fbffff')
+            d.text((32,yy+21),str(e0['number'])+'–'+str(e2['number']),fill='#354973',font_size=15)
+            d.text((32,yy+45),e0['id'][3:-2].upper()[:17],fill='#526784',font_size=12)
+            for column,src in enumerate([e0['before'],e0['image'],e1['image'],e2['image']]):
+             im=pic(src); im.thumbnail((178,129)); sheet.alpha_composite(im,(133+column*210,yy+8))
+           sheet.convert('RGB').save(p/('redesign-comparison-'+str(block+1)+'.webp'),quality=89)
+          
+          ENDPY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gakumon-redesign-155-205-native-3d
+          path: /tmp/gakumon-late-3d
