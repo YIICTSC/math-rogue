@@ -45,7 +45,8 @@ jobs:
         env:
           HF_HUB_OFFLINE: '1'
           TRANSFORMERS_OFFLINE: '1'
-        run: "$RUNNER_TEMP/provisional-voice-diagnostic/bin/python" scripts/diagnose-irodori-provisional-speaker.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/provisional-ab" "$RUNNER_TEMP/ecapa" "$RUNNER_TEMP/speaker-diagnostic.json"
+        run: |
+          "$RUNNER_TEMP/provisional-voice-diagnostic/bin/python" scripts/diagnose-irodori-provisional-speaker.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/provisional-ab" "$RUNNER_TEMP/ecapa" "$RUNNER_TEMP/speaker-diagnostic.json"
       - uses: actions/upload-artifact@v4
         with:
           name: provisional-speaker-score-diagnostic-only
