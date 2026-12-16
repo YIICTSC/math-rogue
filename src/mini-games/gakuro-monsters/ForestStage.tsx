@@ -294,7 +294,8 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       follow.updateProjectionMatrix()
       follow.updateMatrixWorld(true)
     }
-    campusOccluded=clearView(x,y,cameraBlend,panorama?follow.position:undefined)===true
+    const occlusion=clearView(x,y,cameraBlend,panorama?follow.position:undefined)
+    campusOccluded=!!initial.campus&&Boolean(occlusion)
     focus.set(xOf(Math.max(2,Math.min(12,x))),0,zOf(Math.max(1,Math.min(8,y))))
     focus.y=annex?worldHeight(focus.x,focus.z):hill(y)
     // Models face +Z locally (field convention). The trainer uses the same
