@@ -27,6 +27,7 @@ import { isRushJingle, renderMiniRushCue, type MiniRushCue } from './miniRushSou
 
 import type { AttackEffectKey, CharacterAppearanceMode, StatusEffectKey } from '../types';
 import type { VisualThemeId } from '../data/visualThemes';
+import { getHumanoidEnemyVoiceDurationMs } from '../data/humanoidEnemyVoiceDuration';
 import { getHumanoidEnemyVoiceProfile, type HumanoidEnemyVoiceAction, type HumanoidEnemyVoiceTarget } from '../data/humanoidEnemyVoiceLines';
 import { assetUrl } from '../utils/assetPaths';
 import { WEB_PERFORMANCE_MODE, WEB_PRELOAD_ENABLED } from '../config/runtime';
@@ -2851,9 +2852,7 @@ class AudioService {
       const name = `enemy-voice-${profile.voiceSet ?? 'standard'}-${profile.theme}-${profile.id}-${safeAction}`;
       const generation = (this.sfxPlaybackGenerations.get(name) ?? 0) + 1;
       this.sfxPlaybackGenerations.set(name, generation);
-      const effectiveMaxDurationMs = profile.voiceSet === 'vacation'
-          ? Math.max(maxDurationMs, 7500)
-          : maxDurationMs;
+      const effectiveMaxDurationMs = getHumanoidEnemyVoiceDurationMs(profile, safeAction, maxDurationMs);
       return this.playVoiceFile(
           name,
           [
