@@ -1,0 +1,71 @@
+name: Monsters 216 forms and nine expanded regions integration
+on:
+  push:
+    branches: [codex/gakuro-monsters-expansion-full-proof]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [logic, quiz, annex, ecology, side, pvp, legend]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+            public/sprites/mini-game-titles
+            public/sprites/gakuro-monsters
+            public/models/gakuro-monsters
+            public/sfx/gakuro-monsters
+            docs/gakuro-monsters/sfx
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite == 'logic'
+        run: |
+          pnpm run typecheck
+          node --test src/mini-games/gakuro-monsters/*.test.mjs
+      - if: matrix.suite != 'logic'
+        run: pnpm exec playwright install --with-deps chromium || pnpm exec playwright install chromium
+      - if: matrix.suite != 'logic' && matrix.suite != 'pvp'
+        run: |
+          VITE_ENABLE_DEBUG_FEATURES=true VITE_WEB_PRELOAD_ENABLED=false pnpm exec vite --host 127.0.0.1 --port 4197 > "$RUNNER_TEMP/vite.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; tail -30 "$RUNNER_TEMP/vite.log"' EXIT
+          for i in $(seq 1 40); do
+            curl -fsS http://127.0.0.1:4197/ >/dev/null 2>&1 && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4197/ >/dev/null
+          case "${{ matrix.suite }}" in
+            quiz) QA_OUTPUT="$RUNNER_TEMP/monsters-expanded" node scripts/test-gakuro-monsters-postbattle-quiz-browser.mjs ;;
+            annex) QA_OUTPUT="$RUNNER_TEMP/monsters-expanded" node scripts/test-gakuro-monsters-regional-annex-browser.mjs ;;
+            ecology) QA_OUTPUT="$RUNNER_TEMP/monsters-expanded" node scripts/test-gakuro-monsters-expansion-browser.mjs ;;
+            legend) QA_OUTPUT="$RUNNER_TEMP/monsters-expanded" node scripts/test-gakuro-monsters-legendary-browser.mjs ;;
+            side) QA_OUTPUT="$RUNNER_TEMP/monsters-expanded" node scripts/test-gakuro-monsters-side-events-browser.mjs ;;
+          esac
+      - if: matrix.suite == 'pvp'
+        run: |
+          pnpm run server:build
+          QA_OUTPUT="$RUNNER_TEMP/monsters-expanded" node scripts/test-gakuro-monsters-online-match-browser.mjs
+      - if: always() && matrix.suite != 'logic'
+        uses: actions/upload-artifact@v4
+        with:
+          name: monsters-216-${{ matrix.suite }}
+          path: ${{ runner.temp }}/monsters-expanded/*.png
+          if-no-files-found: ignore
