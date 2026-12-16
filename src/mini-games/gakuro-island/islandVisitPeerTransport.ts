@@ -53,8 +53,8 @@ const backlogOk=(link:DataConnection,bytes:number)=>
  link.open&&link.dataChannel?.readyState==='open'&&link.dataChannel.bufferedAmount+bytes<=BACKLOG;
 
 /** A local room authority on the host device. The signaling service sees only normal PeerJS metadata. */
-export function createIslandVisitPeerAdapter({project,options=peerOptions(),factory=browserPeer,origin=globalThis.location?.origin??'',now=Date.now}:{
- project:()=>IslandVisitPreview|null;options?:PeerOptions;factory?:PeerFactory;origin?:string;now?:()=>number;
+export function createIslandVisitPeerAdapter({project,options=peerOptions(),factory=browserPeer,origin=globalThis.location?.origin??'',now=Date.now,cottagesEnabled=false}:{
+ project:()=>IslandVisitPreview|null;options?:PeerOptions;factory?:PeerFactory;origin?:string;now?:()=>number;cottagesEnabled?:boolean;
 }){
  if(!allowOrigin(origin))throw new Error('Island peer requires an allowed secure origin');
  const signal={origin,version:META_VERSION};
@@ -74,7 +74,7 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
   const guest=guests.get(id);if(guest)wire(guest.link,packet);
  }
  function sendCottages(to?:string){
-  if(!room)return;
+  if(!room||!cottagesEnabled)return;
   for(const member of [room.host,...room.guests])if(member.approved&&member.connection&&(!to||member.connection===to))
    emit(member.connection,{type:'cottages-state',seat:member.seat,...cottages});
  }
@@ -95,7 +95,7 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
   if(packet&&typeof packet==='object'&&'type' in packet&&packet.type==='cottages-listen'&&Object.keys(packet).length===1){
    sendCottages(id);return;
   }
-  const command=decodeCottageCommand(packet);
+  const command=cottagesEnabled&&decodeCottageCommand(packet);
   if(command&&room){
    const actor=[room.host,...room.guests].find(m=>m.connection===id&&m.approved);
    if(!actor)return;
@@ -145,7 +145,7 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
    handle(id,raw);
   });
  }
- const base=createIslandVisitBrowserAdapter({project,now,cottagesEnabled:true,createSocket(){
+ const base=createIslandVisitBrowserAdapter({project,now,cottagesEnabled,createSocket(){
   if(!nextRole||focused)throw new Error('Island peer is not configured');
   const role=nextRole,code=nextCode;nextRole=null;
   let link:DataConnection|undefined;
