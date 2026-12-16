@@ -6,6 +6,8 @@ import {ridgeObservations,ridgeWalkable} from './forestAnnex'
 import {batFamily,batSolution,batSpecies} from './batSpecies'
 import {coneFamily,coneSpecies} from './coneSpecies'
 import {expansionSpecies,expansionFamilies,type ExpansionId} from './expansionSpecies'
+import {expansionMoveNames} from './expansionMoveNames'
+import {expansionMoveEffects} from './expansionMoveEffects'
 import {validReports,restoreReports,type Reports} from './clubReports'
 import {validSilkTrail, restoreTrail, type SilkTrail} from './silkTrail'
 import {CardType, type Card} from '../../types'
@@ -207,26 +209,13 @@ const families={
  fang:[move('竜の爪',1,6),move('古代の鱗',1,0,8),move('魔力蓄積',1,0,6,{mana:1}),move('竜の咆哮',1,5,0,{mana:1,element:'雷'}),move('天空への飛翔',2,11,3,{element:'魔'}),move('流星の翼',2,13,3,{element:'炎'})],
 }
 const line={glidlet:'glidlet',skysail:'glidlet',starroller:'starroller',skybeetle:'starroller',earbat:'earbat',sonarwing:'earbat',conelet:'conelet',skycone:'conelet',sledbug:'sledbug',fanfoot:'sledbug',twinfin:'twinfin',layerbee:'twinfin',pendhorn:'pendhorn',tiltguard:'pendhorn',caddis:'caddis',weaver:'caddis',rootlet:'rootlet',reedveil:'rootlet',gremlin:'gremlin',hornet:'hornet',goldfish:'goldfish',stray:'stray',crow:'crow',schoolwyrm:'schoolwyrm',crab:"crab",pincer:"pincer",bulwark:"bulwark",oak:"oak",chalk:'chalk',golem:'chalk',ember:'ember',blaze:'ember',leaf:'leaf',grove:'leaf',aqua:'aqua',tide:'aqua',silk:'silk',wing:'silk',glint:'glint',lantern:'glint',spore:'spore',cap:'spore',ripple:'ripple',chime:'ripple',reed:'reed',crane:'reed',geode:'geode',basalt:'geode',mole:'mole',miner:'mole',spark:'spark',volt:'spark',coil:'coil',dynamo:'coil',spring:'spring',geyser:'spring',cinder:'cinder',caldera:'cinder',fluff:'fluff',drift:'fluff',floe:'floe',berg:'floe',wisp:'wisp',bloom:'wisp',veil:'veil',eclipse:'veil',scale:'scale',shell:'scale',fang:'fang',wyrm:'fang'} as const
-// Family-local definitions keep slots and equipment stable across each evolution.
+// Family-local slots keep saved decks stable. Both battle modes use these cards.
 function expansionMoves(f:typeof expansionFamilies[number]):readonly Move[]{
- const {motif,element,style,forms}=f
- const quality=(forms[0].hp+f.family.length)%3
- const series=(label:string,cost:number,damage:number,block=0,extra:Partial<Move>={},description='')=>move(motif+'・'+label,cost,damage,block,{element,...extra},description)
- const basics=[
-  series('ひと打ち',1,5+quality,style==='guard'?2:0),
-  series('かまえ',1,0,style==='guard'?9:6,{heal:style==='heal'?2:0},style==='heal'?'防御を得て２回復':'防御を得る'),
-  series('間をとる',0,style==='swift'?2:0,style==='guard'?3:2,{draw:1},'１枚引く'),
- ]
- const signature:Record<typeof style,readonly [Move,Move,Move]>={
-  chain:[series('連の型',1,4,0,{damagePerAttackPlayed:2},'このターンの先行攻撃１回につき威力＋２'),series('つなぐ波',1,5+quality,2,{draw:1},'１枚引く'),series('連の極み',2,12,3,{damagePerAttackPlayed:3,exhaust:true},'先行攻撃１回につき威力＋３。一戦に１回')],
-  swift:[series('先回り',0,3+quality,0,{weak:1},'弱体１'),series('追いつき',1,7,0,{damagePerCardPlayed:2},'先に使ったカード１枚につき威力＋２'),series('疾風の一歩',2,13,2,{weak:2,exhaust:true},'弱体２。一戦に１回')],
-  heal:[series('いのち回し',1,5,1,{heal:3},'３回復'),series('整えの輪',1,0,5,{heal:4,cleanse:true},'４回復し、状態異常を浄化'),series('満ちる力',2,11,4,{heal:6,exhaust:true},'６回復。一戦に１回')],
-  venom:[series('静かな罠',1,3,0,{poison:3},'毒３'),series('まとわり',1,4+quality,2,{poison:2,weak:1},'毒２・弱体１'),series('しみこむ渦',2,9,5,{poison:5,exhaust:true},'毒５。一戦に１回')],
-  guard:[series('盾返し',1,4,0,{damageBasedOnBlock:true},'現在の防御を威力に加算'),series('厚いそなえ',1,0,9),series('返りの城',2,10,7,{damageBasedOnBlock:true,exhaust:true},'現在の防御を威力に加算。一戦に１回')],
-  cleanse:[series('澄ます息',1,5,2,{cleanse:true},'状態異常を浄化'),series('風を通す',1,0,6,{cleanse:true,draw:1},'状態異常を浄化し１枚引く'),series('解きはなつ光',2,11,6,{cleanse:true,heal:3,exhaust:true},'浄化・３回復。一戦に１回')],
-  burn:[series('熱の道',1,5,0,{burn:2},'火傷２'),series('くすぶるかこい',1,6,3,{burn:2},'火傷２'),series('送り火の輪',2,13,3,{burn:3,exhaust:true},'火傷３。一戦に１回')],
- }
- return [...basics,...signature[style]]
+ const names=expansionMoveNames[f.family]
+ return expansionMoveEffects[f.family].map((entry,index)=>{
+  const {cost,damage,block,description,...effects}=entry
+  return move(names[index],cost,damage,block,{element:f.element,...effects},description)
+ })
 }
 const expansionDecks=new Map<ExpansionId,readonly Move[]>()
 for(const family of expansionFamilies){

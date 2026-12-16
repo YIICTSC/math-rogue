@@ -61,3 +61,37 @@ test('all added forms have real authored cards, party legality, canonical PvP el
   assert.deepEqual(online.normalizeTeam([{id,level:5}]),[{id,level:5}])
  }
 })
+
+test('all 270 expansion techniques have unique names and meaningful curated battle effects',()=>{
+ const names=new Set(),kits=new Set(),effects=new Set()
+ const legacyMoves=new Set(legacy.flatMap(id=>bio.formMoves(id).map(card=>card.name)))
+ const mechanicKeys=new Set(['cost','damage','block','type','name','description','element','heal','draw','poison','burn','weak','cleanse','damageBasedOnBlock','damagePerCardPlayed','damagePerAttackPlayed','exhaust'])
+ const fingerprint=card=>JSON.stringify(Object.entries(card)
+  .filter(([key,value])=>!['name','description','element','type'].includes(key)&&value)
+  .sort(([a],[b])=>a.localeCompare(b)))
+ for(const family of expansionFamilies){
+  const [base,middle,final]=family.forms.map(form=>form.id)
+  const cards=bio.formMoves(final)
+  assert.equal(cards.length,6,final)
+  assert.deepEqual(bio.formMoves(base),cards.slice(0,5))
+  assert.deepEqual(bio.formMoves(middle),cards.slice(0,5))
+  const kit=JSON.stringify(cards.map(fingerprint))
+  assert(!kits.has(kit),final)
+  kits.add(kit)
+  for(const [slot,card] of cards.entries()){
+   assert(card.name.trim()===card.name&&card.name.length>=3,final)
+   assert(!names.has(card.name)&&!legacyMoves.has(card.name),card.name)
+   assert(!card.name.startsWith(family.motif+'・'),card.name)
+   names.add(card.name);effects.add(fingerprint(card))
+   assert(Object.keys(card).every(key=>mechanicKeys.has(key)),card.name)
+   assert.equal(card.element,family.element,card.name)
+   assert(card.cost>=0&&card.cost<=3&&card.damage>=0&&card.damage<=24&&card.block>=0&&card.block<=13,card.name)
+   assert(!card.damageBasedOnBlock||card.cost>0&&card.damage>0,card.name)
+   assert(!card.damagePerAttackPlayed&&!card.damagePerCardPlayed||card.damage>0,card.name)
+   assert.equal(Boolean(card.exhaust),slot===5,card.name)
+  }
+ }
+ assert.equal(names.size,270)
+ assert.equal(kits.size,45)
+ assert(effects.size>=90,'at least one third of effects differ independent of names and elements')
+})
