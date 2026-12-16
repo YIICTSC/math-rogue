@@ -989,7 +989,7 @@ function inaccessibleStudy(s:Save,id:Id){
   haulerForm(id)&&(id!=='sledbug'||!atSnowDesk(s))
 }
 export function captureRate(s:Save,b:Battle){
- if(inaccessibleStudy(s,b.id))return 0
+ if(isStarterEvolution(b.id)||inaccessibleStudy(s,b.id))return 0
  return b.sweep||b.demo||b.school||b.tower||b.cup||b.rival||b.lesson||b.cellar||b.id==='schoolwyrm'||yardMate(b.id)||labMate(b.id)||b.id==='gremlin'||b.shore||isCrab(b.id)||b.id==='oak'||isChalk(b.id)?0:Math.max(1,Math.min(100,Math.floor(22+bonus(s,b.id)+80*(1-b.foe.hp/b.foe.max)+10*(s.net-1)+Math.min(12,s.study)+Math.min(8,b.foe.venom*2)+b.foe.weak*5)))
 }
 function switchTo(b:Battle,index:number){
@@ -1364,7 +1364,7 @@ export function holdSchool(s:Save){
  return true
 }
 export function settle(s:Save,b:Battle){
- if(inaccessibleStudy(s,b.id))return
+ if(inaccessibleStudy(s,b.id)||isStarterEvolution(b.id)&&b.outcome==='caught')return
  if(b.sweep&&(!validSwing(s,b)||b.outcome!=='caught'))return
  if(b.demo)return
  if(b.tower){fileFloor(s,b);return}

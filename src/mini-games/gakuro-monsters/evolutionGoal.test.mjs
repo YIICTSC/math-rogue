@@ -167,6 +167,9 @@ test('all three starters keep old numbers and grow through four forms without lo
   assert.equal(bio.nextForm(p.id),'')
   assert.equal(bio.canEvolve(p),false)
   assert.deepEqual(guideFile(s,p.id).forms.map(form=>form.id),line)
+  const catchAttempt=bio.encounter(s,p.id);catchAttempt.foe.hp=1
+  assert.equal(bio.captureRate(s,catchAttempt),0)
+  bio.castNet(s,catchAttempt,0);assert.notEqual(catchAttempt.outcome,'caught')
   const match=online.createMatch([[{id:p.id,level:16}],[{id:'silk',level:16}]],81)
   const u=match.players[0].team[0];u.hand.splice(0,u.hand.length,5)
   const shown=online.viewMatch(match,0).hand[0]
