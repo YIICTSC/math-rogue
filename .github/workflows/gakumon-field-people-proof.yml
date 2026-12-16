@@ -1,0 +1,26 @@
+name: Gakumon field people proof
+on:
+  push:
+    branches: [codex/gakuro-monsters-expansion-full-proof]
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install chromium --with-deps
+      - run: |
+          VITE_ENABLE_DEBUG_FEATURES=true pnpm exec vite --host 127.0.0.1 --port 4197 > /tmp/gm-npcs-vite.log 2>&1 &
+          for retry in {1..80}; do curl -fsS http://127.0.0.1:4197/ >/dev/null && break; sleep 2; done
+          node scripts/test-gakumon-field-people-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gakumon-field-people-proof
+          path: tmp/gakumon-field-people/

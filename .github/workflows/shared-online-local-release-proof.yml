@@ -1,0 +1,42 @@
+name: Shared online regression (localhost only)
+on:
+  push:
+    branches: [codex/gakuro-monsters-expansion-full-proof]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    timeout-minutes: 12
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [rpg-monsters, dedicated, sports, craft-kart]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.16.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.scenario != 'sports'
+        run: pnpm run server:build
+      - if: matrix.scenario == 'rpg-monsters'
+        run: |
+          pnpm run test:server
+          node scripts/test-gakuro-monsters-online-server.mjs
+      - if: matrix.scenario == 'dedicated'
+        run: |
+          pnpm run test:vr-server
+          pnpm run test:tennis:server
+          pnpm run test:dodgeball:server
+          pnpm run test:golf:server
+          node scripts/test-secret-mission-online.mjs
+      - if: matrix.scenario == 'sports'
+        run: pnpm run test:academy-sports:online
+      - if: matrix.scenario == 'craft-kart'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          env -u TEST_ONLINE_SERVER_URL pnpm run test:server:minigames
