@@ -49,9 +49,9 @@ jobs:
           HF_HUB_OFFLINE: '1'
           TRANSFORMERS_OFFLINE: '1'
         run: |
-          "$RUNNER_TEMP/provisional-voice-diagnostic/bin/python" scripts/qa-irodori-legacy-pilot.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/provisional-ab" "$RUNNER_TEMP/ecapa" "$RUNNER_TEMP/legacy-pilot-qa"
+          "$RUNNER_TEMP/provisional-voice-diagnostic/bin/python" scripts/qa-irodori-legacy-pilot.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/legacy-pilot" "$RUNNER_TEMP/ecapa" "$RUNNER_TEMP/legacy-pilot-qa"
       - uses: actions/upload-artifact@v4
         with:
           name: legacy-pilot-qa-diagnostic-only
-          path: ${{ runner.temp }}/speaker-diagnostic.json
+          path: ${{ runner.temp }}/legacy-pilot-qa
           retention-days: 30
