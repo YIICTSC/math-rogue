@@ -521,7 +521,7 @@ export default function Meadow(props:Props){
        (!fieldBoundaryBlocks(s,x,y)||escape?.x===x&&escape.y===y),
      s.forestArea||s.volcanoArea?undefined:(x,y,nx,ny)=>{
       const into=facilityPenetration(s.region,nx,ny,.125)
-      return into===0||into<facilityPenetration(s.region,x,y,.125)
+      return into===0||into<=facilityPenetration(s.region,x,y,.125)
      })
    if(escape&&(Math.abs(at.x-escape.x)>=.65||Math.abs(at.y-escape.y)>=.65))gateDeparture.current=null
    if(!at.moving){stopMoving();return}
@@ -547,7 +547,7 @@ export default function Meadow(props:Props){
    const stepMs=dash.current||held('ShiftLeft','ShiftRight')?73:go?136:83
    if(!immediate&&performance.now()-last<stepMs)return
    const p=pos.current, next=go?{x:p.x+dx,y:p.y+dy}:path.current.steps.shift()
-   if(!next||!free(next.x,next.y,s.region,ridge,crater)||(!ridge&&!crater&&!facilityWalkEdge(s.region,p,next)&&!facilityPenetration(s.region,p.x,p.y))||camera.current.active&&fieldBoundaryBlocks(s,next.x,next.y)||go&&dx&&dy&&(!free(next.x,p.y,s.region,ridge,crater)||!free(p.x,next.y,s.region,ridge,crater))){
+   if(!next||!free(next.x,next.y,s.region,ridge,crater)||(!ridge&&!crater&&!facilityWalkEdge(s.region,p,next))||camera.current.active&&fieldBoundaryBlocks(s,next.x,next.y)||go&&dx&&dy&&(!free(next.x,p.y,s.region,ridge,crater)||!free(p.x,next.y,s.region,ridge,crater))){
     setMotion(m=>m.moving?{...m,moving:false}:m);return
    }
    if(tryCross(next,p,stepMs,!!go))return

@@ -1,8 +1,11 @@
-import test from 'node:test'
+import {test,after} from 'node:test'
+import {createServer} from 'vite'
 import assert from 'node:assert/strict'
 import {advanceFieldMotion,fieldMotionPose} from './continuousFieldMovement.ts'
 import {facilityPenetration,facilityWalkEdge,rivalHall} from './fieldFacilities.ts'
-import {schoolDoorwayOnStep} from './schoolDoorways.ts'
+const server=await createServer({configFile:false,server:{middlewareMode:true,watch:null,hmr:false},appType:'custom',logLevel:'silent',optimizeDeps:{noDiscovery:true}})
+after(()=>server.close())
+const {schoolDoorwayOnStep}=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/schoolDoorways.ts')
 const fronts=[['school',2,2,-.67],['school',6,2,-.67],['school',12,2,-.67],['school',2,8,.65],
  ['water',12,2,-.64],['mine',12,2,-.6],['city',12,2,-.65],['volcano',12,1,-.5],['snow',12,1,-.55],
  ['stars',11,1,-.48],['dragon',12,2,-.51],['water',7,5,-.72],['mine',7,4,-.53],

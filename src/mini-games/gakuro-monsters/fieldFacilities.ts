@@ -32,9 +32,11 @@ export function facilityPenetration(region:Region,x:number,y:number,radius=0){
 export function facilityWalkEdge(region:Region,from:{x:number;y:number},to:{x:number;y:number}){
  // Pathfinding samples a complete cell edge, not merely its endpoint. This
  // prevents click-to-walk from crossing the slim corner of a visible wall.
+ let previous=facilityPenetration(region,from.x,from.y)
  for(let i=1;i<=8;i++){
-  const t=i/8
-  if(facilityPenetration(region,from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t)>.001)return false
+  const t=i/8,inside=facilityPenetration(region,from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t)
+  if(inside>previous+.001)return false
+  previous=inside
  }
  return true
 }
