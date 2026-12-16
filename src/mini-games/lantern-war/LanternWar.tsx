@@ -23,6 +23,8 @@ import {newCampaign,loadCampaign,saveCampaign,clone,advanceMarch,advanceStory,cl
 import {FieldMap,Camp} from './CampaignViews';
 import {Battlefield,type Update} from './Battlefield';
 import {Portrait,BattleArt} from './art';
+import {selectStoryPortraitActors} from './storyPortraitFraming';
+const STORY_PORTRAIT_IDS=new Set(HEROES.map(hero=>hero.id));
 import {Tutorial} from './Tutorial';
 import type {Campaign,Line} from './types';
 import './lantern-war.css';
@@ -70,8 +72,8 @@ function Story({s,update}:{s:Campaign;update:Update}){
  const lines=getLines(s,language==='ENGLISH'),displayIndex=Math.min(s.storyIndex,lines.length-1),line=lines[displayIndex],chapter=s.battle?.chapter??s.chapter,c=CHAPTERS[chapter],speaker=line.who==='$hero'?s.hero:line.who;
  useEffect(()=>{if(language==='ENGLISH'||s.battle?.endless&&!line.banterId)return;void playLanternLine(speaker,!line.banterId&&speaker===s.hero&&s.hero==='lyra'?line.text.replaceAll('僕','私'):line.text);return stopLanternVoice;},[speaker,line.text,line.banterId,s.hero,language,!!s.battle?.endless]);
  const sideQuest=s.storyKind==='side'?FIELD_QUESTS.find(q=>q.id===s.fieldQuest):undefined;
- const pair=s.storyKind==='support'?SUPPORTS[Number((s.supportId||'0:0').split(':')[0])]:undefined,leftActor=line.cast?.[0]||pair?.a||s.hero;
- const counterpart=line.cast?.[1]||sideQuest?.hero||pair?.b||(speaker==='narrator'||speaker===s.hero?(lines.find(l=>!['$hero','narrator'].includes(l.who))?.who||'high-school-warrior'):speaker);
+ const pair=s.storyKind==='support'?SUPPORTS[Number((s.supportId||'0:0').split(':')[0])]:undefined;
+ const {left:leftActor,right:counterpart}=selectStoryPortraitActors({hero:s.hero,line,lines,support:pair,guest:sideQuest?.hero},STORY_PORTRAIT_IDS);
  const endlessReward=!!s.battle?.endless&&s.storyKind==='outro'&&s.storyIndex===lines.length-1;
  const ending=!s.battle?.endless&&!sideQuest&&s.storyKind==='outro'&&s.storyIndex===lines.length-1&&c.dilemma;
  const next=(choice?:number)=>update(s=>{s.storyIndex=Math.min(s.storyIndex,lines.length-1);if(language!=='ENGLISH'&&line.banterId)markBanterRead(s);if(s.battle?.endless&&s.storyKind==='outro'&&s.storyIndex===lines.length-1){chooseBlessing(s,(['attack','guard','vitality'] as const)[choice??0]);return;}if(s.storyKind==='side'&&s.storyIndex===lines.length-1){finishFieldQuest(s,choice||0);return;}if(s.storyKind==='support'&&s.storyIndex===lines.length-1){const [i,r]=(s.supportId||'0:0').split(':').map(Number);const key=supportKey(i,r);if(!s.supports.includes(key))s.supports.push(key);}advanceStory(s,lines.length,choice);});
