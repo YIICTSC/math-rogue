@@ -1,0 +1,117 @@
+name: Isolated fixed-seed duration-only comparison
+on:
+  push:
+    branches: [codex/irodori-enemy-approved-rerender]
+    paths: [.github/workflows/irodori-duration-control-qa.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Install independent line verifier
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -o Dir::Etc::sourceparts="-" -o Dir::Etc::sourcelist="sources.list.d/ubuntu.sources" -o APT::Get::List-Cleanup="0"
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python -m pip install --disable-pip-version-check 'faster-whisper==1.2.1' 'pykakasi==2.3.0'
+      - name: Wait for both exact synthesis runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in 49894545933 49894551930; do
+            status=""
+            for try in $(seq 1 135); do
+              status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$n" --jq '.conclusion // empty')
+              [[ -n "$status" ]] && break
+              sleep 10
+            done
+            test "$status" = success
+          done
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49828263218
+          name: 'rf-raw-reconciled-49828263218'
+          github-token: ${{ github.token }}
+          path: old
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49894545933
+          pattern: 'rf-reviewed-rerender-49894545933-shard-*'
+          github-token: ${{ github.token }}
+          path: a
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49894551930
+          pattern: 'rf-reviewed-rerender-49894551930-shard-*'
+          github-token: ${{ github.token }}
+          path: b
+      - name: Check indexed bytes, codec and both ASR engines
+        run: |
+          mkdir result
+          python - <<'PY'
+          import hashlib,json,subprocess,re,wave
+          from pathlib import Path
+          import numpy as np
+          from faster_whisper import WhisperModel
+          import pykakasi
+          roster=json.loads(r'''[{"id":"vacation-hs_51-defense","speaker":"ENEMY_VACATION_HS_51","classification":"tail_activity_diagnostic","reference_status":"approved","source_text":"花壇を荒らす者はここで止める。","source_raw_sha256":"676c2463e84dd81bf36adda061fed3a232805472523c62a87abd8b50f87648ed","prev_round":101,"review":"Paired duration-only experiment; shared tail activity in #49869031274, not an ear-confirmed defect.","factor":0.82,"baseline_seed":1388662384,"baseline_seconds":3.69,"baseline_spoken":"花壇を荒らす者はここで止める。","baseline_caption":"男性の架空のアニメRPGキャラクター。役柄は仮面の花園番人。外見は仮面の花園番人。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。","baseline_reference_sha256":"7175d2f3ed007d89b90632dfff6d89636c2581ef41afbedde198f63e1a8336bb"},{"id":"standard-hs_16-defense","speaker":"ENEMY_HS_16","classification":"tail_activity_diagnostic","reference_status":"approved","source_text":"ホイッスル防御。","source_raw_sha256":"703e4ed7b53a3135158aadfbd7a58bec5339aa6141c814d0273c4bea28356857","prev_round":101,"review":"Paired duration-only experiment; shared tail activity in #49869031274, not an ear-confirmed defect.","factor":0.82,"baseline_seed":1501034053,"baseline_seconds":2.08,"baseline_spoken":"ホイッスル防御。","baseline_caption":"男性の架空のアニメRPGキャラクター。役柄は竹刀の体育係。外見は体操服風の上着、竹刀、ホイッスルを首に下げる係。役柄に合う年齢感と声の高さ、明瞭な日本語。攻撃を受け止める。短く明確、落ち着いた強さ。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。","baseline_reference_sha256":"7daf46c10a5903a6a336b35121f1d804fe96124bc4de1c9a4f4f72776ccb219a"},{"id":"standard-hs_36-damage","speaker":"ENEMY_HS_36","classification":"tail_activity_diagnostic","reference_status":"approved","source_text":"うおっ、主将札が揺れた。","source_raw_sha256":"2154a31058547aa06ee3adc0d3192bb1775fc9d8fa28ca0b055fa4a8da9e48b4","prev_round":101,"review":"Paired duration-only experiment; shared tail activity in #49869031274, not an ear-confirmed defect.","factor":0.82,"baseline_seed":1108753760,"baseline_seconds":2.89,"baseline_spoken":"うおっ、主将札が揺れた。","baseline_caption":"女性の架空のアニメRPGキャラクター。役柄は剣道部の主将。外見は主将札、磨かれた竹刀、まっすぐな姿勢の剣道部員。役柄に合う年齢感と声の高さ、明瞭な日本語。痛みや驚きの反応。短く自然に、台詞以外の声は出さない。台詞のみを自然に発声。語尾を明瞭に言い切る。BGMや残響のないスタジオ録音。","baseline_reference_sha256":"99333a5dfbf6daf53c3e484927fdf95e151efe38107b71cec8159b0f23bd0315"}]''')
+          selected={x['id']:x for x in roster}
+          def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          rows={}
+          for name in ('old','a','b'):
+              rows[name]={}
+              for ix in Path(name).rglob('raw-index.json'):
+                  for r in json.loads(ix.read_text())['outputs']:
+                      if r['id'] not in selected:continue
+                      if name=='old' and r.get('round')!=101:continue
+                      assert r['id'] not in rows[name]
+                      raw=ix.parent/r['file']
+                      assert digest(raw)==r['raw_sha256'] and r['text']==selected[r['id']]['source_text']
+                      if name=='old':assert r['raw_sha256']==selected[r['id']]['source_raw_sha256']
+                      else:assert r['reference_status']=='approved' and r['round']==(105 if name=='a' else 106)
+                      rows[name][r['id']]=(r,raw)
+          new=rows['a']
+          assert len(new)==3 and set(new)==set(rows['old'])==set(rows['b'])==set(selected)
+          print('EXACT_A_HASHES',json.dumps({k:v[0]['raw_sha256'] for k,v in new.items()}),flush=True)
+          models={k:WhisperModel(k,device='cpu',compute_type='int8',cpu_threads=3) for k in ('small','medium')}
+          kak=pykakasi.kakasi()
+          def norm(s):return ''.join(c for x in kak.convert(s) for c in x['hira'].lower() if 'ぁ'<=c<='ゖ' or c=='ー')
+          ff=['ffmpeg','-v','error','-y']
+          out=Path('result'); report=[]
+          for name,(new_entry,new_wav) in new.items():
+              old_entry,old_wav=rows['old'][name]
+              assert old_entry['reference_sha256']==new_entry['reference_sha256']
+              item={'id':name,'script':new_entry['text'],'authored_expected':new_entry['expected_reading'],'old_cap':old_entry['max_seconds'],'versions':{}}
+              for version,entry,wav in [('old',old_entry,old_wav),('a90',new_entry,new_wav),('b82',*rows['b'][name])]:
+                  assert entry['seed']==old_entry['seed'] and entry['reference_sha256']==old_entry['reference_sha256'] and entry['spoken_text']==old_entry['spoken_text'] and entry['caption']==old_entry['caption']
+                  assert entry['max_seconds']==old_entry['max_seconds']
+                  assert entry['seconds']==round(old_entry['seconds']*{'old':1,'a90':.9,'b82':.82}[version],2)
+                  ogg=out/(name+'-'+version+'.ogg')
+                  subprocess.run([*ff,'-i',str(wav),'-af','loudnorm=I=-18:TP=-1.5:LRA=7','-ac','1','-ar','48000','-c:a','libvorbis','-q:a','5',str(ogg)],check=True)
+                  v=item['versions'][version]={'sha':digest(wav),'ogg_sha':digest(ogg),'attempt_cap':entry['max_seconds'],'seed':entry['seed'],'checks':{}}
+                  for fmt,media in [('wav',wav),('ogg',ogg)]:
+                      pcm=np.frombuffer(subprocess.check_output([*ff,'-i',str(media),'-f','f32le','-ac','1','-ar','16000','pipe:1']),dtype='<f4').copy()
+                      length=len(pcm)/16000
+                      log=subprocess.run(['ffmpeg','-hide_banner','-i',str(media),'-af','silencedetect=n=-40dB:d=0.35','-f','null','-'],capture_output=True,text=True,check=True).stderr
+                      gaps=[[float(a),float(b)] for a,b in zip(re.findall(r'silence_start: ([\d.]+)',log),re.findall(r'silence_end: ([\d.]+)',log))]
+                      q=v['checks'][fmt]={'duration':length,'within_old_cap':length<=old_entry['max_seconds'],'within_attempt_cap':length<=entry['max_seconds'],'internal_gaps':[g for g in gaps if g[0]>.15 and g[1]<length-.15],'asr':{}}
+                      expected=norm(new_entry['expected_reading'])
+                      for mk,model in models.items():
+                          segs,_=model.transcribe(pcm,language='ja',beam_size=5,vad_filter=True,vad_parameters={'min_silence_duration_ms':175},word_timestamps=True,condition_on_previous_text=False)
+                          segs=list(segs)
+                          transcript=''.join(s.text for s in segs)
+                          q['asr'][mk]={'read':transcript,'kana':norm(transcript),'expected_kana':expected,'exact':norm(transcript)==expected,'speech':[[s.start,s.end,s.text] for s in segs],'separate_segments_after_exact_prefix':[s.text for i,s in enumerate(segs) if i>0 and norm(''.join(a.text for a in segs[:i]))==expected]}
+              report.append(item)
+              print('PAIR',json.dumps(item,ensure_ascii=False),flush=True)
+              (out/'controlled-duration-comparison.json').write_text(json.dumps({'human_listening':False,'approval':False,'report':report},ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: irodori-controlled-duration-comparison
+          path: result/
+          retention-days: 30
