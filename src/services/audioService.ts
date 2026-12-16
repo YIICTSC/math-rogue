@@ -2351,7 +2351,7 @@ class AudioService {
   }
 
   public playGakuroMonstersCry(id: string, format: 'mp3' | 'wav' = 'mp3') {
-      if (!/^(?:[a-z][a-z0-9]{1,20}|ex-[a-z][a-z0-9]{1,24}-[123])$/.test(id) || !this.canPlayConversationVoice()) return;
+      if (!/^(?:[a-z][a-z0-9]{1,20}|ex-[a-z][a-z0-9]{1,24}-[123]|legend-[a-z]{4,18})$/.test(id) || !this.canPlayConversationVoice()) return;
       const name = 'gakuro-monsters-voice-' + id;
       const generation = (this.sfxPlaybackGenerations.get(name) ?? 0) + 1;
       this.sfxPlaybackGenerations.set(name, generation);

@@ -50,7 +50,7 @@ test('all forms, threshold edges, no reveals, no side effects',()=>{
     const before=structuredClone(s),g=growthGoal(s,0)
     assert.equal(g.ready,bio.canEvolve(p))
     assert.equal(g.xpLeft,Math.max(0,(bio.evolutionRequirements(id).level-1)*10-xp))
-    assert.equal(g.bondLeft,Math.max(0,2-bond))
+    assert.equal(g.bondLeft,Math.max(0,bio.evolutionRequirements(id).bond-bond))
     assert.equal(g.targetLevel,bio.evolutionRequirements(id).level)
     for(const t of [ja,en]){
      const html=render(s,0,t)

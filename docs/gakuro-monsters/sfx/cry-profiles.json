@@ -1638,5 +1638,104 @@
     "hz": 238,
     "ms": 424,
     "cadence": "roar-down"
+  },
+  {
+    "id": "homuragale",
+    "family": "wing",
+    "color": "ember tail",
+    "hz": 590,
+    "ms": 490,
+    "cadence": "swept trills",
+    "format": "wav"
+  },
+  {
+    "id": "suncrest",
+    "family": "wing",
+    "color": "gold dawn",
+    "hz": 430,
+    "ms": 670,
+    "cadence": "rising ceremonial trill",
+    "format": "wav"
+  },
+  {
+    "id": "morikozue",
+    "family": "leaf",
+    "color": "young antlers",
+    "hz": 415,
+    "ms": 470,
+    "cadence": "soft dipped note",
+    "format": "wav"
+  },
+  {
+    "id": "midorioh",
+    "family": "leaf",
+    "color": "blossom canopy",
+    "hz": 278,
+    "ms": 650,
+    "cadence": "low rounded chorus",
+    "format": "wav"
+  },
+  {
+    "id": "shiosuberi",
+    "family": "tide",
+    "color": "estuary fin",
+    "hz": 520,
+    "ms": 500,
+    "cadence": "quick ripple",
+    "format": "wav"
+  },
+  {
+    "id": "uminagi",
+    "family": "tide",
+    "color": "sea tide",
+    "hz": 325,
+    "ms": 680,
+    "cadence": "broad wave call",
+    "format": "wav"
+  },
+  {
+    "id": "legend-dawnkite",
+    "family": "wing",
+    "color": "caldera dawn",
+    "hz": 376,
+    "ms": 670,
+    "cadence": "rising phoenix trill",
+    "format": "wav"
+  },
+  {
+    "id": "legend-tidewhale",
+    "family": "tide",
+    "color": "deep channel",
+    "hz": 172,
+    "ms": 700,
+    "cadence": "slow whale sweep",
+    "format": "wav"
+  },
+  {
+    "id": "legend-rootcolossus",
+    "family": "leaf",
+    "color": "old roots",
+    "hz": 185,
+    "ms": 700,
+    "cadence": "woodwind bellow",
+    "format": "wav"
+  },
+  {
+    "id": "legend-aurorastag",
+    "family": "ice",
+    "color": "snow moon",
+    "hz": 480,
+    "ms": 620,
+    "cadence": "frost chime",
+    "format": "wav"
+  },
+  {
+    "id": "legend-stardragon",
+    "family": "spark",
+    "color": "constellation",
+    "hz": 635,
+    "ms": 690,
+    "cadence": "electric oscillation",
+    "format": "wav"
   }
 ]

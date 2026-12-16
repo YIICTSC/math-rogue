@@ -7,10 +7,14 @@ after(()=>server.close())
 const bio=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/biology.ts')
 const {monsterStrike}=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/monstersCreatureAudio.ts')
 const profiles=JSON.parse(fs.readFileSync(new URL('../../../docs/gakuro-monsters/sfx/cry-profiles.json',import.meta.url),'utf8'))
-const read=(path)=>fs.readFileSync(new URL('../../../public/sfx/gakuro-monsters/'+path+'.mp3',import.meta.url))
+const read=(path,format='mp3')=>fs.readFileSync(new URL('../../../public/sfx/gakuro-monsters/'+path+'.'+format,import.meta.url))
 test('all game creatures have distinct original cry assets and each elemental attack is packaged',()=>{
  assert.deepEqual(profiles.map(p=>p.id).sort(),[...bio.ids].sort())
- const clips=profiles.map(p=>read('cry/'+p.id))
+ const clips=profiles.map(p=>{
+  const clip=read('cry/'+p.id,p.format)
+  if(p.format==='wav'){assert.equal(clip.toString('ascii',0,4),'RIFF');assert.equal(clip.toString('ascii',8,12),'WAVE')}
+  return clip
+ })
  for(const clip of clips)assert.ok(clip.length>550)
  assert.equal(new Set(clips.map(x=>x.toString('hex'))).size,bio.ids.length)
  for(const type of ['flame','tide','leaf','wing','light','spore','stone','spark','frost','arcane','plain']){

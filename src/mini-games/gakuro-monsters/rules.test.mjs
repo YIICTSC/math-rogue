@@ -1455,19 +1455,19 @@ test('In-game weather: 36 skies, proximity, evidence, repetition and optional ne
  }
 })
 
-test('Guide: 70 stable legacy numbers, 135 appended forms, nine original routes, and hidden names',()=>{
+test('Guide: 70 stable legacy numbers, 135 regional forms and 11 later additions, nine original routes, and hidden names',()=>{
  const s=game.start('leaf'),before=structuredClone(s)
  assert.equal(game.ids.length,216)
- assert.equal(game.ids.filter(id=>!id.startsWith('ex-')).length,70)
+ assert.equal(game.ids.slice(70,205).filter(id=>id.startsWith('ex-')).length,135)
  assert.ok(game.ids.slice(0,70).every(id=>!id.startsWith('ex-')))
  assert.deepEqual(guide.guideRows(s).map(row=>row.number),game.ids.map((_,i)=>i+1))
- assert.equal(guide.guideRows(s,'','hidden').length,204)
+ assert.equal(guide.guideRows(s,'','hidden').length,215)
  assert.equal(guide.guideRows(s,'＃２')[0].name,game.name('leaf'))
  assert.equal(guide.guideRows(s,'このはね')[0].id,'leaf')
  assert.equal(guide.guideRows(s,game.name('grove')).length,0)
  assert.equal(guide.guideRows(s,'','all','event').length,0)
  assert.equal(guide.guideFile(s,'grove'),undefined)
- assert.deepEqual(guide.guideFile(s,'leaf').forms.map(r=>r.id),['leaf',null])
+ assert.deepEqual(guide.guideFile(s,'leaf').forms.map(r=>r.id),['leaf',null,null,null])
  assert.deepEqual(s,before)
  for(const zone of guide.guideZones.filter(z=>z!=='event')){
   const points=meadow.regionPoints({...s,region:zone}).filter(k=>meadow.wild(k)&&!k.startsWith('ex-')).sort()
