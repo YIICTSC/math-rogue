@@ -19,11 +19,11 @@ import {installSchoolLandscape} from './schoolLandscape'
 import {installMikagamiLandscape} from './mikagamiLandscape'
 import type {loadForestSenior} from './forestSenior'
 
-type Actor={id:'glint'|'spore'|'lantern'|'ripple'|'reed'|'chime'|'silk'|'wing'|'ember'|'leaf'|'aqua'|'geode'|'mole'|'spark'|'coil'|'spring'|'cinder'|'fluff'|'floe'|'wisp'|'veil'|'scale'|'fang';x:number;y:number;near:boolean}
+type Actor={id:string;x:number;y:number;near:boolean}
 export type ForestBattleView={foeId:string;allyId:string;action?:import('./monsterModels').Motion;actionKey?:number|string;move?:FieldMoveCue}
 export type OpenFieldLook={yaw:number;pitch:number}
 export type OpenFieldPicker=(clientX:number,clientY:number)=>{x:number;y:number}|null
-type Props={areaKey:string;boundary?:FieldBoundary;manualMotionRef?:React.MutableRefObject<ManualFieldMotion|null>;wakeFieldRef?:React.MutableRefObject<(()=>void)|null>;crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+type Props={areaKey:string;researchTrail?:{x:number;y:number};boundary?:FieldBoundary;manualMotionRef?:React.MutableRefObject<ManualFieldMotion|null>;wakeFieldRef?:React.MutableRefObject<(()=>void)|null>;crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -181,7 +181,16 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
   const contact=new T.Mesh(new T.CircleGeometry(1,18),new T.MeshBasicMaterial({transparent:true,color:0x15352c,opacity:.43,depthWrite:false}))
   contact.scale.set(.34,.24,1);contact.rotation.x=-Math.PI/2
   scene.add(contact,senior.root)
-  function spawn(a:Actor){
+  const trace=new T.Group()
+  const traceRing=new T.Mesh(new T.RingGeometry(.19,.24,24),new T.MeshBasicMaterial({color:0xc4fee9,side:T.DoubleSide}))
+  traceRing.rotation.x=-Math.PI/2
+  trace.add(traceRing)
+  const traceGem=new T.Mesh(new T.OctahedronGeometry(.083),new T.MeshBasicMaterial({color:0xe3ffca}))
+  traceGem.position.y=.24
+  trace.add(traceGem)
+  trace.visible=false
+  scene.add(trace)
+  function spawn(a:Actor & {id:Parameters<typeof sculpt>[0]}){
     const m=sculpt(a.id),root=new T.Group()
     m.pose(.2,'idle',1)
     const size=Math.max(m.size.x,m.size.y,m.size.z)
@@ -349,10 +358,15 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     if(p.battleView?.move&&!effects)effects=installFieldBattleEffects(T,scene)
     effects?.(p.battleView?.move,combatants.find(c=>!c.root.userData.isFoe)?.root.position,
       combatants.find(c=>c.root.userData.isFoe)?.root.position,camera,battleAge,quietMotion)
+    const trail=p.researchTrail
+    trace.visible=!!trail&&!p.battleView
+    if(trail)trace.position.set(xOf(trail.x),yAt(trail.x,trail.y)+.03,zOf(trail.y))
     for(const id of life.keys())if(!p.actors.some(a=>a.id===id))removeActor(id)
     for(const a of p.actors){
+      if(!isSpecies(a.id))continue
       let item=life.get(a.id)
-      if(!item){item=spawn(a);life.set(a.id,item)}
+      if(!item){item=spawn({...a,id:a.id});life.set(a.id,item)}
+
       const {m,root,ring,shadow,size}=item
       const near=a.near
       root.visible=!p.battleView||a.id!==p.battleView.foeId
@@ -498,6 +512,7 @@ export default function ForestStage(props:Props){
        if(!p.battleView){safe=undefined;layoutDirty=true;if(slot){battleLayout.unobserve(slot);slot=null}}
        const lookChanged=p.look?.yaw!==current.look?.yaw||p.look?.pitch!==current.look?.pitch
        const changed=lookChanged||battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||p.dashReaction!==current.dashReaction||
+         p.researchTrail?.x!==current.researchTrail?.x||p.researchTrail?.y!==current.researchTrail?.y||
          p.actors.length!==current.actors.length||p.actors.some((a,i)=>{
            const old=current.actors[i]
            return !old||a.id!==old.id||a.x!==old.x||a.y!==old.y||a.near!==old.near

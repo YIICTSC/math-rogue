@@ -66,6 +66,8 @@ import {followOpenFieldRoute,openFieldRoutes,fieldRouteOpen,type OpenFieldRouteI
 import {craterLinks,craterObservations,craterWalkable,type CraterEntranceId,type CraterObservationId} from './craterAnnex'
 import {ridgeLinks,ridgeObservations,ridgeWalkable,type AnnexEntranceId} from './forestAnnex'
 import MonsterHero3D from './MonsterHero3D'
+import {regionExpeditionFamilies,expeditionFamily,expeditionPopulation} from './expansionEcology'
+import type {ExpansionId} from './expansionSpecies'
 import Stage from './MonstersStage3D'
 import MonstersOnlineBattle from './MonstersOnlineBattle'
 import * as bio from './biology'
@@ -74,7 +76,7 @@ import {Observer,WaterSurvey,SurveyCard,observationNote,quest} from './Survey'
 import './monsters.css'
 
 type RidgeObservationId=(typeof ridgeObservations)[number]['id']
-type Page='snowLoad'|'sensors'|'redPen'|'silkTrail'|'river'|'echo'|'diel'|'watchlife'|'net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'onlineBattle'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'quiz'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
+type Page='snowLoad'|'sensors'|'redPen'|'silkTrail'|'river'|'echo'|'diel'|'watchlife'|'net'|'chalk'|'workshop'|'motion'|'yard'|'cellar'|'studio'|'shore'|'nursery'|'tower'|'grove'|'rivals'|'classroom'|'cup'|'ending'|'title'|'expedition'|'expeditionWatch'|'onlineBattle'|'intro'|'journal'|'dex'|'field'|'school'|'shop'|'lab'|'partner'|'evolved'|'battle'|'quiz'|'result'|'settings'|'confirm'|'route'|'observe'|'gate'|'deck'|'cave'|'circuit'|'thermal'|'ice'|'runes'|'relic'
 type Props={onExit:()=>void;languageMode?:LanguageMode;problemMode?:GameMode;problemModePool?:string[];answerMode?:AnswerMode}
 type PendingQuiz={earned:EarnedExperience[];offset:number;saved:Save}
 type QuizSummary={base:number;bonus:number}
@@ -116,6 +118,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  const [area,habitat]=useState<bio.Habitat>('forest')
  const [rare,showRare]=useState<Id|null>(null)
  const [peer,showRival]=useState<bio.Rival>('mio')
+ const [expedition,pickExpedition]=useState<{id:ExpansionId;revealed:boolean}|null>(null)
  const [wildId,watch]=useState<bio.Wild>('silk')
  const fieldBattle=useRef(false)
  const fieldOrigin=useRef<{id:bio.Wild;site:number}|null>(null)
@@ -196,7 +199,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
    current.current=fresh;setSave(fresh);error('')
    try{localStorage.removeItem(albumKey)}catch{error(t('前のアルバムは端末に残っています。','The prior album remains on this device.'))}
   }else persist(fresh)
-  changeFilters(initialReserve);restoreMember.current=null
+  changeFilters(initialReserve);restoreMember.current=null;pickExpedition(null)
   field(t('最初の調査だよ。痕跡に近づいて、イトマユを見つけよう。','Your first survey: approach the trail and look for Silk.'))}
  function finish(b:Battle,aimed=false,showFinalMove=false){
   const live=current.current!,copy=structuredClone(live)
@@ -208,6 +211,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
    fieldOrigin.current=null
   }
   const saved=persist(copy)
+  if(saved&&b.outcome==='caught'&&expedition?.id===b.id)pickExpedition(null)
   capture.current=captureReceipt(live,copy,b,saved)
   setBattle(b)
   setQuizSummary(null)
@@ -600,6 +604,26 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
    else error(t('川底の記録を保存できません。空き容量を確認してください。','River study could not be saved. Check available storage.'))
   }}>{t('川底の小さな建築家 · 任意調査','Little river architects · Optional')}{s.river===2?' ✓':''}</button>}
   <WaterSurvey s={s} t={t} submit={(a,b)=>update(d=>{bio.routeWater(d,a,b)})}/></>)
+ const activeExpedition=expedition&&expeditionFamily(expedition.id)?.region===s.region?expedition:null
+ function touchExpedition(action:'reveal'|'observe'|'battle'){
+  if(page!=='field'||!activeExpedition)return
+  const {id,revealed}=activeExpedition
+  if(!revealed){pickExpedition({id,revealed:true});say(t('モンスターを発見！','Monster discovered!'));return}
+  if(action==='reveal')return
+  if(action==='observe'){update(d=>bio.record(d,id));creatureAudio.cry(id);to('expeditionWatch');return}
+  launch(id)
+ }
+ if(page==='expedition')return box(<>{heading(t('生息地の調査','Habitat research'))}
+  <p>{t('調べたい場所を選ぼう。地図に痕跡が表示され、近づくとモンスターが姿を見せるよ。','Choose a habitat. Follow the trail marker on your map to discover a monster.')}</p>
+  <div className="gm-grid">{regionExpeditionFamilies(s.region).map(row=><button key={row.family} data-expedition-family={row.forms[0].id} onClick={()=>{pickExpedition({id:row.forms[0].id,revealed:false});field(t('地図に痕跡を記したよ。','The trail is marked on your map.'))}}>{english?row.habitat.replaceAll('-',' '):row.habitatLabel}{s.seen.includes(row.forms[0].id)&&<small>{bio.name(row.forms[0].id)}</small>}</button>)}</div>
+  <button onClick={()=>to('route')}>{t('地図へ戻る','Back to map')}</button></>)
+ if(page==='expeditionWatch'&&activeExpedition){
+  const {id}=activeExpedition
+  return box(<>{heading(t('観察','Observe')+' · '+bio.name(id))}
+   <div className="gm-view"><Stage english={english} monsterId={id} mode="partner" name={bio.name(id)} lowPower={low}/></div>
+   <p>{t('図鑑に発見を記録したよ。捕まえるにはバトルして捕獲網を使おう。','Discovery recorded in your guide. Battle and use a capture net to catch it.')}</p>
+   <div className="gm-actions"><button onClick={()=>launch(id)}>{t('バトル','Battle')}</button><button onClick={()=>field()}>{t('フィールドへ戻る','Back to field')}</button></div></>)
+ }
  if(page==='net'&&bio.netTarget(wildId))return frame(<FieldNet s={s} t={t} low={low} id={wildId} close={()=>to('observe')}
   accept={result=>finish(result,true)} reveal={revealNet} result={()=>to(pendingQuiz.current?'quiz':'result')}/>)
  if(page==='observe')return frame(<Observer s={s} onAim={bio.netTarget(wildId)?()=>to('net'):undefined} t={t} id={wildId} low={low} onClose={()=>field()} onAction={net=>visit(wildId,net)} onWatch={ok=>update(d=>bio.observe(d,wildId,ok))}/>)
@@ -619,7 +643,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('フィールドを平面表示','Show 2D field'):t('フィールドを立体表示','Show 3D field')} title={t('フィールドの表示を切り替える（V）','Change field view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
  <button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
  </>}
- <Meadow on3DReady={onField3dReady} suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial,move:page==='battle'?battle.fieldMove:undefined}:undefined} s={s} storyTarget={s.forestArea||s.volcanoArea?undefined:storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} followRoute={followRoute} followRidge={followRidge} inspectRidge={inspectRidge} followCrater={followCrater} inspectCrater={inspectCrater} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
+ <Meadow expedition={activeExpedition?{...activeExpedition,variation:expeditionPopulation(s,activeExpedition.id)}:undefined} expeditionAction={touchExpedition} on3DReady={onField3dReady} suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial,move:page==='battle'?battle.fieldMove:undefined}:undefined} s={s} storyTarget={s.forestArea||s.volcanoArea?undefined:storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} followRoute={followRoute} followRidge={followRidge} inspectRidge={inspectRidge} followCrater={followCrater} inspectCrater={inspectCrater} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  {!seamless&&<div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
    skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
    bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+(immersiveField?s.region==='water'?t('川は橋で渡る · ドラッグで見回す','Use bridges to cross · Drag to look'):t('地面をタップで移動 · ドラッグで見回す','Tap ground to walk · Drag to look'):t('目印をタップで移動','Tap to walk')))}</div>}</div>
@@ -630,6 +654,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  if(page==='route')return box(<>{heading(dragon?t('竜星総合学園 · 地図','Ryusei'):stars?t('星詠み魔法学園 · 地図','Hoshiyomi'):snow?t('白銀学園 · 地図','Shirogane'):volcano?t('紅蓮学園 · 地図','Guren'):city?t('雷明科学学園 · 地図','Raimei'):mine?t('岩峰工科学園 · 地図','Iwamine'):water?t('水鏡学園 · 地図','Mikagami'):forest?t('翠緑の森 · 地図','Jade Forest'):t('学園地区 · 地図','School district'))}<div className="gm-story-map-note" data-story-map=""><small>{t('次にやること','Next objective')}</small><strong>{goal}</strong>{objectiveHint&&<p>{objectiveHint}</p>}</div>
  {forward}
  {storyTravel&&travel}
+ <button data-expedition-menu="" onClick={()=>to('expedition')}>{t('生息地の調査','Habitat research')}</button>
  {bio.towerOpen(s)&&<ResearchExpedition s={s} t={t} onTravel={goExpedition}/>}
  <div className="gm-grid">{regionPoints(s).flatMap(k=>{
   const spot=wild(k)?wildSites[k]:undefined

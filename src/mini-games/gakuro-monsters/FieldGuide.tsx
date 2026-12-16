@@ -3,6 +3,7 @@ import {EchoNote} from './EchoTrail'
 import React,{useLayoutEffect,useRef,useState} from 'react'
 import * as bio from './biology'
 import type {Id,Save,Move} from './biology'
+import {expansionTraits} from './expansionSpecies'
 import {places} from './Meadow'
 import {DielEntry} from './Diel'
 import {observationNote} from './Survey'
@@ -53,8 +54,10 @@ function routeHint(s:Save,zone:Zone,t:Tr){
  if(next==='water')return t('水鏡へは森で２種を観察しよう。','Observe both forest species to reach Mikagami.')
  return zones(t)[s.region]+t('の部長に勝ち、地図から次の地域へ。',' · Beat the captain to move on.')
 }
+function englishHabitat(row:NonNullable<ReturnType<typeof expansionTraits>>,t:Tr){return t(row.habitatLabel,row.habitat.replaceAll('-',' '))}
 function Habitat({s,id,file,t}:{s:Save;id:Id;file:File;t:Tr}){
  const {zone,wild,checks}=file
+ const expansion=expansionTraits(id)
  const score=Object.values(checks)
  const note=observationNote(s,id,t)
  const flags:Record<string,string>={seen:t('発見','Seen'),caught:t('仲間','Befriended'),observed:t('観察','Observed'),variant:t('模様違い','Pattern')}
@@ -63,7 +66,7 @@ function Habitat({s,id,file,t}:{s:Save;id:Id;file:File;t:Tr}){
    <small>{t('この姿の記録','Records for this form')+' '+score.filter(Boolean).length+'/'+score.length}</small>
    <div className="gm-flags">{Object.entries(checks).map(([key,v])=><span key={key}>{(v?'✓ ':'○ ')+flags[key]}</span>)}</div>
    <h2>{zones(t)[zone]}</h2>
-   {bio.glideStudyForm(id)?<>
+   {expansion?<><p>{englishHabitat(expansion,t)}</p><p>{expansion.stage===1?t('地図の「生息地の調査」から痕跡を探そう。','Follow this trail from Habitat research on the map.'):t('この姿は仲間を育てると進化で出会えるよ。','Raise a partner to discover this evolved form.')}</p></>:bio.glideStudyForm(id)?<>
     <p>{t('星竜の遺跡の水門を解いたら、「風をつかむ前あし」へ。すべるように飛ぶときと着地するときの前あしを比べ、隣の崖でも確かめよう。','After solving the Star Ruins water gate, compare the forelegs during gliding and landing, then check the next cliff.')}</p>
     <p>{id==='glidlet'?t('調査のあと、網で迎えられるよ。','Use the net after the study.'):t('この姿には進化が必要。条件は「系統」へ。','Evolve a partner to obtain this form. See Lineage.')}</p>
     <small>{t('この生き物は架空です。実際に調べられたトビトカゲの一種は、滑空中に前あしを飛膜の前ぶちに添えます。','This creature is fictional. In the study, Draco dussumieri held the leading edges of its gliding membranes with its forelimbs while gliding.')} <cite>Dehling (2017), doi:10.1371/journal.pone.0189573</cite></small>
@@ -99,7 +102,7 @@ function Lineage({s,id,file,t,jump}:{s:Save;id:Id;file:File;t:Tr;jump:(id:Id)=>v
    <button disabled={!f.id||f.id===id} onClick={()=>f.id&&jump(f.id)}>{'#'+f.number+' '+f.name+(f.caught?' ★':'')}</button>
   </div>)}
   {branches?<p>{t('潮時計の干潟で進化を選ぶよ。最初の進化後の仲間を先頭にして再び中央へ。専用技か切り札を使って勝つと、別の道にも挑める。','Choose on the tidal flats. Return with your evolved friend leading. Use its new move or finisher and win to explore the other path.')}</p>
-   :file.forms.length>1?<p>{t('進化前の仲間を Lv.3 以上、なつき度 ♥2 以上に育てよう。手帳から仲間を選んで進化。','Reach Lv.3 and bond ♥2 with the base form. Pick it in your journal to evolve.')}</p>:<p>{t('今の図鑑では進化先はないよ。','No evolution in this guide.')}</p>}
+   :expansionTraits(id)&&file.forms.length>1?<p>{t('仲間を育て、条件を満たしたら手帳から進化できるよ。','Raise your partner and evolve it from the journal once it meets the requirements.')}</p>:file.forms.length>1?<p>{t('進化前の仲間を Lv.3 以上、なつき度 ♥2 以上に育てよう。手帳から仲間を選んで進化。','Reach Lv.3 and bond ♥2 with the base form. Pick it in your journal to evolve.')}</p>:<p>{t('今の図鑑では進化先はないよ。','No evolution in this guide.')}</p>}
   {bio.isChalk(id)&&<p>{t('この進化は学ロモンスターズだけの設定だよ。','This evolution is unique to Gakuro Monsters.')}</p>}
   {file.members.map(index=><p key={index}>{'#'+(index+1)+'  Lv.'+bio.level(s.roster[index])+'  ♥'+s.roster[index].bond+(bio.canEvolve(s.roster[index])?t(' · 進化できる',' · Ready to evolve'):'')}</p>)}
  </div>
