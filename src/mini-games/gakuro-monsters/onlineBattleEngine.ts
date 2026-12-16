@@ -142,7 +142,7 @@ export function applyMove(match:OnlineBattle,seat:Seat,move:unknown,revision:num
   v.hp=Math.max(0,v.hp-dealt);v.guard=Math.max(0,v.guard-card.damage)
   const restored=Math.min(u.maxHp-u.hp,card.heal);u.hp+=restored
   u.guard=Math.min(80,u.guard+card.block)
-  if(card.damage>0){v.poison=Math.min(15,v.poison+(m.poison??0));v.burn=Math.min(9,v.burn+(m.burn??0));v.weak=Math.max(v.weak,m.weak??0)}
+  v.poison=Math.min(15,v.poison+(m.poison??0));v.burn=Math.min(9,v.burn+(m.burn??0));v.weak=Math.min(6,v.weak+(m.weak??0))
   if(m.draw)draw(u,m.draw,match)
   note(match,seat,'card',card.name+(dealt?' · ダメージ '+dealt:'')+(restored?' · 回復 '+restored:'')+(card.block?' · ガード '+card.block:''))
   const defeated=replaceDefeated(match,opponentSeat)
