@@ -5,7 +5,8 @@ import {getCardDamage, getCardPlayCost} from '../../utils/cardDamage'
 export type Seat=0|1
 export type TeamMember={id:Id;level:number}
 export type BattleMove={kind:'card';index:number}|{kind:'switch';index:number}|{kind:'replace';index:number}|{kind:'pass'}|{kind:'forfeit'}
-export type OnlineCard={name:string;cost:number;damage:number;block:number;heal:number;kind:'attack'|'support'}
+export type OnlineCardDescription={ja:string;en:string}
+export type OnlineCard={name:string;cost:number;damage:number;block:number;heal:number;description?:OnlineCardDescription;kind:'attack'|'support'}
 type PublicMonster=TeamMember&{hp:number;maxHp:number;guard:number;poison:number;burn:number;weak:number}
 type PublicPlayer={active:number;team:PublicMonster[];energy:number;handCount:number}
 type BattleLog={seat:Seat;kind:'card'|'switch'|'pass'|'forfeit'|'ko'|'status'|'draw';text:string}
@@ -103,12 +104,28 @@ export function createMatch(teams:readonly [readonly TeamMember[],readonly TeamM
  for(const p of match.players)for(const m of p.team)shuffle(m.pile,match)
  beginTurn(match,0);return match
 }
+// Explain only effects the authoritative online resolver actually applies.
+function onlineCardDescription(m:Move):OnlineCardDescription|undefined{
+ const ja:string[]=[],en:string[]=[]
+ const add=(a:string,b:string)=>{ja.push(a);en.push(b)}
+ if(m.damageBasedOnBlock)add('現在のガードを威力に加算','Add current guard to power')
+ if(m.damagePerCardPlayed)add('このターンの先行カード1枚につき威力＋'+m.damagePerCardPlayed,'+'+m.damagePerCardPlayed+' power per earlier card this turn')
+ if(m.damagePerAttackPlayed)add('このターンの先行攻撃1回につき威力＋'+m.damagePerAttackPlayed,'+'+m.damagePerAttackPlayed+' power per earlier attack this turn')
+ if(m.poison)add('毒 '+m.poison,'Poison '+m.poison)
+ if(m.burn)add('火傷 '+m.burn,'Burn '+m.burn)
+ if(m.weak)add('弱体 '+m.weak,'Weaken '+m.weak)
+ if(m.cleanse)add('毒・火傷・弱体を解除','Clear poison, burn and weakness')
+ if(m.draw)add(m.draw+'枚引く','Draw '+m.draw)
+ if(m.exhaust)add('使うとこの対戦中は山札に戻らない','Does not return to the deck this battle')
+ return ja.length?{ja:ja.join(' · '),en:en.join(' · ')}:undefined
+}
 function cardView(unit:Monster,opponent:Monster,p:Player,index:number):OnlineCard{
  const slot=unit.hand[index],m=unit.cards[slot],isAttack=m.type===CardType.ATTACK
  const power=getCardDamage(m,{block:unit.guard,cardsPlayedThisTurn:p.played,attacksPlayedThisTurn:p.attacks})
  const ratio=neutral(slot)?1:affinity(m.element??species[unit.id][1],species[opponent.id][1])
  const damage=power>0?Math.floor((power+Math.floor(unit.level/2))*ratio*(unit.weak>0?.75:1)):0
- return {name:m.name,cost:getCardPlayCost(m,p.energy),damage,block:m.block??0,heal:m.heal??0,kind:isAttack?'attack':'support'}
+ const description=onlineCardDescription(m)
+ return {name:m.name,cost:getCardPlayCost(m,p.energy),damage,block:m.block??0,heal:m.heal??0,...(description&&{description}),kind:isAttack?'attack':'support'}
 }
 function validMove(move:unknown):move is BattleMove{
  if(!validObject(move))return false

@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {OFFLINE_DISTRIBUTABLE} from '../../config/runtime'
 import {onlineServerUrl} from '../../services/dedicatedConnection'
-import type {BattleMove,BattleView,Seat,TeamMember} from './onlineBattleEngine'
+import type {BattleMove,BattleView,OnlineCard,Seat,TeamMember} from './onlineBattleEngine'
 import {name,species} from './biology'
 import Stage from './MonstersStage3D'
 import './monstersOnlineBattle.css'
@@ -34,6 +34,11 @@ function readRoom(p:any):Room|undefined{
  if(p.players.some((member:any,i:number)=>member!==null&&(!member||member.seat!==i||typeof member.ready!=='boolean'||!Array.isArray(member.team)||member.team.length<1||member.team.length>3||member.team.some((x:any)=>!x||!isSpecies(x.id)||!Number.isInteger(x.level)||x.level<1||x.level>20))))return
  if(!p.players[p.seat]||(p.levelRule!==undefined&&p.levelRule!=='trained'&&p.levelRule!=='equalized'))return
  return {...p,levelRule:p.levelRule??'trained'}
+}
+function effectText(card:OnlineCard,t:T){
+ const description=card.description
+ if(!description||typeof description.ja!=='string'||typeof description.en!=='string'||description.ja.length>500||description.en.length>500)return
+ return t(description.ja,description.en)
 }
 function readState(p:any):BattleView|undefined{
  if(!p||p.version!==1||!isSeat(p.seat)||!isSeat(p.turn)||!Number.isSafeInteger(p.revision)||p.revision<0||!['playing','finished'].includes(p.phase)||!(p.winner===null||isSeat(p.winner)))return
@@ -215,9 +220,10 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
      </div>
     </div>:<>
     <div className="gm-pvp-turn" data-monsters-online-turn role="status">{yourTurn?t('あなたの番','Your turn'):t('相手の番','Opponent’s turn')} <span>{t('エネルギー','Energy')} {my.energy}</span></div>
-    <div className="gm-pvp-hand" aria-label={t('技カード','Move cards')}>{s.hand.map((card,i)=><button type="button" data-monsters-online-card key={i} disabled={!ready||card.cost>my.energy} onClick={()=>move({kind:'card',index:i})}>
+    <div className="gm-pvp-hand" aria-label={t('技カード','Move cards')}>{s.hand.map((card,i)=>{const detail=effectText(card,t);return <button type="button" data-monsters-online-card key={i} disabled={!ready||card.cost>my.energy} onClick={()=>move({kind:'card',index:i})}>
      <strong>{card.name}</strong><small>{t('コスト','Cost')} {card.cost}{card.damage>0&&' · '+t('攻撃','Attack')+' '+card.damage}{card.block>0&&' · '+t('ガード','Guard')+' '+card.block}{card.heal>0&&' · '+t('回復','Heal')+' '+card.heal}</small>
-    </button>)}</div>
+     {detail&&<small data-monsters-online-card-effect>{detail}</small>}
+    </button>})}</div>
     <div className="gm-pvp-actions">{my.team.map((mon,i)=>i!==my.active&&<button type="button" data-monsters-online-switch={i} key={i} disabled={!ready||mon.hp<=0} onClick={()=>move({kind:'switch',index:i})}>{t('交代','Switch')}：{name(mon.id)}</button>)}
      <button type="button" data-monsters-online-pass className="gm-cta" disabled={!ready} onClick={()=>move({kind:'pass'})}>{t('ターン終了','End turn')}</button>
      {forfeitButton}
