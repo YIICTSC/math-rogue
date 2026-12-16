@@ -24,6 +24,7 @@ jobs:
             build-tools
             server
             public/sprites/mini-game-titles
+            public/models/gakuro-monsters
             public/sprites/gakuro-monsters
             public/sfx/gakuro-monsters
             docs/gakuro-monsters/sfx
