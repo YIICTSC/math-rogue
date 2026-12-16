@@ -1,0 +1,16 @@
+name: Gakuro Monsters unique technique proof
+on:
+  push:
+    branches: [codex/gakumon-techniques-proof]
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: node --test src/mini-games/gakuro-monsters/expansionSpecies.test.mjs src/mini-games/gakuro-monsters/rules.test.mjs
