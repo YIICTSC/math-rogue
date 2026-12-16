@@ -135,8 +135,11 @@ export function installSchoolLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,tr
       const fading=opacity<.999
       occluded||=fading
       building.material.opacity=opacity
-      building.material.transparent=fading
-      building.material.depthWrite=!fading
+      if(building.material.transparent!==fading){
+        building.material.transparent=fading
+        building.material.depthWrite=!fading
+        building.material.needsUpdate=true
+      }
     }
     return occluded
   }
