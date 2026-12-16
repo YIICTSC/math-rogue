@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [logic, result, effects, field, camera]
+        suite: [logic, result, effects, field, camera, default-3d, facilities]
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
@@ -41,7 +41,8 @@ jobs:
           pnpm run typecheck
           node --test src/mini-games/gakuro-monsters/*.test.mjs
       - if: matrix.suite != 'logic'
-        run: pnpm exec playwright install --with-deps chromium
+        run: |
+          pnpm exec playwright install --with-deps chromium || pnpm exec playwright install chromium
       - if: matrix.suite != 'logic'
         run: |
           VITE_ENABLE_DEBUG_FEATURES=true VITE_WEB_PRELOAD_ENABLED=false pnpm exec vite --host 127.0.0.1 --port 4197 > "$RUNNER_TEMP/vite.log" 2>&1 &
@@ -57,6 +58,8 @@ jobs:
             effects) QA_OUTPUT="$RUNNER_TEMP/monsters-proof" node scripts/test-gakuro-monsters-field-move-effects-browser.mjs ;;
             field) REQUIRE_ACTION_ART=1 QA_OUTPUT="$RUNNER_TEMP/monsters-proof" node scripts/test-gakuro-monsters-field-controls-browser.mjs ;;
             camera) QA_OUTPUT="$RUNNER_TEMP/monsters-proof" node scripts/test-gakuro-monsters-battle-camera-browser.mjs ;;
+            default-3d) QA_OUTPUT="$RUNNER_TEMP/monsters-proof" node scripts/test-gakuro-monsters-default-3d-browser.mjs ;;
+            facilities) QA_OUTPUT="$RUNNER_TEMP/monsters-proof" node scripts/test-gakuro-monsters-facility-browser.mjs ;;
           esac
       - if: always() && matrix.suite != 'logic'
         uses: actions/upload-artifact@v4

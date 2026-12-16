@@ -74,7 +74,10 @@ try{
   const watch=screen('observe');await watch.waitFor()
   await act(b('フィールドへ',watch))
   await field.waitFor()
-  // Contextual inspect is present but is not needed to begin combat.
+  // An already-discovered wild monster never turns Inspect into a battle.
+  await act(b('調べる',field))
+  await field.waitFor()
+  assert.equal(await screen('battle').count(),0,'Inspect must not start a wild battle')
   await act(battle)
   await screen('battle').waitFor()
   assert.equal(await b('捕獲網',field).count(),0)

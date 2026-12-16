@@ -52,7 +52,7 @@ try{
   const canvas=page.locator('[data-forest-presentation][data-stage="3d"] canvas')
   try{await canvas.waitFor({state:'visible',timeout:30000})}
   catch(err){await page.screenshot({path:out+'/'+kind+'-field-failure.png'});console.log(await view.innerText(),errors);throw err}
-  for(let attempt=0;attempt<3&&await view.count();attempt++)await act(b('調べる',view))
+  for(let attempt=0;attempt<3&&await view.count();attempt++)await act(page.locator('[data-field-action=battle]'))
   const battle=screen('battle').locator('[data-seamless-battle]')
   await battle.waitFor()
   assert.equal(await canvas.count(),1)

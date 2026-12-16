@@ -85,6 +85,10 @@ function loaded(){
 function options(){
  try{return localStorage.getItem('learning_rogue.gakuro-monsters.options')==='2d'}catch{return false}
 }
+const FIELD_DISPLAY_KEY='learning_rogue.gakuro-monsters.field-display'
+function prefers3dField(){
+ try{return localStorage.getItem(FIELD_DISPLAY_KEY)!=='2d'}catch{return true}
+}
 function stat(m:ReturnType<typeof bio.moves>[number]){
  return [m.damage&&'⚔ '+m.damage,m.block&&'◆ '+m.block,m.poison&&'☠ '+m.poison,m.weak&&'↓ '+m.weak,m.heal&&'♥ '+m.heal,m.draw&&'＋'+m.draw,m.element,m.mana&&'✦+1',m.summon&&'✦召喚＋５',m.mirage&&'◇幻影６',m.freeze&&'❄凍結',m.burn&&'🔥'+m.burn,m.recoil&&'反動−'+m.recoil,m.description,m.exhaust&&'1×'].filter(Boolean).join('  ')
 }
@@ -123,9 +127,13 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  const [quizSummary,setQuizSummary]=useState<QuizSummary|null>(null),[quizSaveFailed,setQuizSaveFailed]=useState(false)
  const study=page==='quiz'
  React.useEffect(()=>()=>{pendingQuiz.current=null;window.clearTimeout(resultBeat.current)},[])
- // A rendering preference for this visit, not a second game or a saved map.
- const [natureView,showForest]=useState(false)
+ // Only an explicit view choice is saved. Renderer failures are temporary.
+ const [preferredField3d,setPreferredField3d]=useState(prefers3dField)
+ const [field3dUnavailable,setField3dUnavailable]=useState(false)
  const [low,setLow]=useState(options)
+ const natureView=preferredField3d&&!field3dUnavailable
+ const readyField3d=useRef(false)
+ const onField3dReady=React.useCallback((ready:boolean)=>{readyField3d.current=ready},[])
  React.useEffect(()=>{
   if(page!=='field'||study||!save||save.forestArea||save.volcanoArea)return
   const now=Date.now(),next=nextFieldRespawn(save,now)
@@ -176,7 +184,6 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  }
  function field(message=''){
   fieldOrigin.current=null
-  if(!fieldSupports3D(current.current?.region)||low||page==='title')showForest(false)
   say(message);to('field')
  }
  function start(id:Id){
@@ -242,7 +249,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   setQuiz(null);to('result')
  }
  function launch(id:Id,school?:School){
-  fieldBattle.current=page==='field'&&natureView&&!low&&fieldSupports3D(current.current?.region)
+  fieldBattle.current=page==='field'&&readyField3d.current&&natureView&&!low&&fieldSupports3D(current.current?.region)
   update(s=>bio.record(s,id));setBattle(bio.encounter(current.current!,id,school));creatureAudio.cry(id);to('battle')
  }
  function fieldSiteKey(s:Save,k:bio.Wild,site:number){
@@ -365,7 +372,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
    fieldOrigin.current={id:k,site:spot.site}
    if(observe){update(d=>bio.record(d,k));watch(k);creatureAudio.cry(k);to('observe');return}
    if(!net){launch(k);return}
-   fieldBattle.current=page==='field'&&natureView&&!low&&fieldSupports3D(s.region)
+   fieldBattle.current=page==='field'&&readyField3d.current&&natureView&&!low&&fieldSupports3D(s.region)
    const b=bio.encounter(s,k)
    const chance=bio.fieldRate(s,k)
    if(Math.random()*100<chance){b.outcome='caught';finish(b)}
@@ -591,8 +598,14 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   accept={result=>finish(result,true)} reveal={revealNet} result={()=>to(pendingQuiz.current?'quiz':'result')}/>)
  if(page==='observe')return frame(<Observer s={s} onAim={bio.netTarget(wildId)?()=>to('net'):undefined} t={t} id={wildId} low={low} onClose={()=>field()} onAction={net=>visit(wildId,net)} onWatch={ok=>update(d=>bio.observe(d,wildId,ok))}/>)
  const allow3d=fieldSupports3D(s.region)&&!low
- const swapForest=()=>{if(allow3d){showForest(v=>!v);say('')}}
- const fallback=()=>{showForest(false);say(t('立体表示を使えないため、同じ場所で平面表示に戻ったよ。','3D unavailable. Continuing in 2D at the same spot.'))}
+ const swapForest=()=>{
+  if(!allow3d)return
+  const next=!natureView
+  setPreferredField3d(next);setField3dUnavailable(false)
+  try{localStorage.setItem(FIELD_DISPLAY_KEY,next?'3d':'2d')}catch{}
+  say('')
+ }
+ const fallback=()=>{setField3dUnavailable(true);say(t('立体表示を使えないため、同じ場所で平面表示に戻ったよ。','3D unavailable. Continuing in 2D at the same spot.'))}
  const seamless=!!(fieldBattle.current&&allow3d&&natureView&&battle&&(page==='battle'||page==='quiz'||page==='result'))
  if(page==='field'||seamless)fieldScene=<div data-gm-live-field="" className="gm-field-screen" data-scene-battle={seamless||undefined} hidden={study} inert={seamless||study}>
  {!seamless&&<>
@@ -600,7 +613,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  {allow3d&&<button data-forest-toggle="" aria-keyshortcuts="v" aria-label={natureView?t('フィールドを平面表示','Show 2D field'):t('フィールドを立体表示','Show 3D field')} title={t('フィールドの表示を切り替える（V）','Change field view (V)')} onClick={swapForest}>{natureView?'2D':'3D'}</button>}
  <button className={storyTravel?'gm-cta':undefined} onClick={()=>to('route')}>{t('地図','Map')}</button><button onClick={()=>to('journal')}>{t('手帳','Journal')}</button></div>
  </>}
- <Meadow suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial,move:page==='battle'?battle.fieldMove:undefined}:undefined} s={s} storyTarget={s.forestArea||s.volcanoArea?undefined:storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} followRoute={followRoute} followRidge={followRidge} inspectRidge={inspectRidge} followCrater={followCrater} inspectCrater={inspectCrater} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
+ <Meadow on3DReady={onField3dReady} suspended={seamless||study} battleView={seamless&&battle?{foeId:battle.id,allyId:bio.partyFor(s,battle,battle.active).id,action:battle.action,actionKey:battle.serial,move:page==='battle'?battle.fieldMove:undefined}:undefined} s={s} storyTarget={s.forestArea||s.volcanoArea?undefined:storyPlace} wildSites={wildSites} discoverWild={discoverWild} forestView={allow3d&&natureView} toggleForest={allow3d?swapForest:undefined} fallback={fallback} move={walkField} followRoute={followRoute} followRidge={followRidge} inspectRidge={inspectRidge} followCrater={followCrater} inspectCrater={inspectCrater} visit={visit} english={english} menu={()=>to('journal')} map={()=>to('route')} rotate={()=>update(d=>d.squad.push(d.squad.shift()!))}/>
  {!seamless&&<div role="status" className="gm-foot">{toast||(s.diel&&['school','forest','water'].includes(s.region)?
    skyText(s,t)+' · '+(visitor?'✧ '+bio.name(visitor)+t('を観察',' · Observe'):t('手帳で空を変える','Change sky in Journal')):
    bio.name(lead.id)+' Lv.'+bio.level(lead)+' · '+funds+' · '+(immersiveField?s.region==='water'?t('川は橋で渡る · ドラッグで見回す','Use bridges to cross · Drag to look'):t('地面をタップで移動 · ドラッグで見回す','Tap ground to walk · Drag to look'):t('目印をタップで移動','Tap to walk')))}</div>}</div>
@@ -622,7 +635,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  {allow3d&&<p>{t('校庭・森・水鏡・岩峰・雷明・紅蓮・白銀・星詠み・竜星では V キーか上の 3D・2D ボタンで表示を切り替えられるよ。','At Wakaba, the forest, Mikagami, Iwamine, Raimei, Guren, Shirogane, Hoshiyomi and Ryusei use V or the 3D / 2D button to switch views.')}</p>}
  {forest&&<p>{s.observed.includes('glint')?'✓':'○'} {bio.name('glint')} · {s.observed.includes('spore')?'✓':'○'} {bio.name('spore')}</p>}
  {!forest&&!water&&!mine&&!city&&!volcano&&!snow&&!stars&&!dragon&&<p>{s.dew?'✓':'○'} {t('露糸網','Dew net')} · {s.wins.includes('captain')?'✓':'○'} {t('若葉の研究認定証','Wakaba certificate')}</p>}
- <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('フィールドでは目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調査・対戦、F で観察、B でバトル、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','In the field, tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect or battle. F: observe. B: battle. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)
+ <p>{t('現在地','Here')+' '+(s.x+1)+', '+(s.y+1)}</p><p>{t('フィールドでは目印をタップして移動・調査。WASD または矢印で移動、Shift でダッシュ、E で調べる、F で観察、B でバトル、Space で捕獲網、Q で交代、M で地図、Tab で手帳。','In the field, tap a landmark. WASD or arrows: walk. Shift: sprint. E: inspect. F: observe. B: battle. Space: net. Q: rotate. M: map. Tab: journal.')}</p></>)
  if(page==='journal'||page==='lab'){
  const lab=page==='lab',firstTrip=bio.forestOpen(s),wider=bio.waterOpen(s)
  const localReports=!!(s.redPen||s.lab||s.yard||s.cellar||s.classroom||s.machine||s.rivals||s.incident)

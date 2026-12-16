@@ -35,6 +35,7 @@ async function visit(width,height,requestDebug,lite=false) {
   const context = await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,locale:'ja-JP',serviceWorkers:'block'});
   await context.addInitScript(()=>{
     localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+    localStorage.setItem('learning_rogue.gakuro-monsters.field-display','2d'); // This suite specifically tests manual 3D opt-in.
     localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
     localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学3年生',name:'',schoolYear:2026}));
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
@@ -126,7 +127,7 @@ async function visit(width,height,requestDebug,lite=false) {
     assert.deepEqual(models,[],'Lite mode must not download the senior model or its loader');
     await click(btn('この子と出発'));
     await next('field');
-    await click(btn('調べる'));
+    for(let n=0;n<3&&await screen('field').count();n++)await click(page.locator('[data-field-action=battle]'));
     await screen('battle').waitFor();
     await page.locator('[data-stage="2d"]').waitFor();
     await snap('battle');
@@ -184,7 +185,7 @@ async function visit(width,height,requestDebug,lite=false) {
   assert.deepEqual((await record()).alert,[]);
   await click(btn('フィールドへ'));
   }else{assert.deepEqual(caught.observed,['silk']);console.log('PASS staged net → correct approach → guaranteed first friend');}
-  await click(btn('調べる'));
+  for(let n=0;n<3&&await screen('field').count();n++)await click(page.locator('[data-field-action=battle]'));
   await next('battle');
   await snap('battle');
   await click(btn(/^交代.*イトマユ/));
