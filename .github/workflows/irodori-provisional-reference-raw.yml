@@ -1,0 +1,75 @@
+name: Irodori provisional-reference raw only
+on:
+  push:
+    branches: [codex/irodori-unapproved-reference-raw]
+    paths:
+      - '.github/workflows/irodori-provisional-reference-raw.yml'
+      - 'docs/irodori-raw-cohort.txt'
+permissions:
+  contents: read
+concurrency:
+  group: irodori-provisional-reference-raw
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    outputs:
+      cohort: ${{ steps.target.outputs.cohort }}
+      shards: ${{ steps.target.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs/irodori-raw-cohort.txt
+          sparse-checkout-cone-mode: false
+      - id: target
+        run: |
+          cohort=$(cat docs/irodori-raw-cohort.txt 2>/dev/null || echo smoke)
+          case "$cohort" in
+            smoke) shards='[0]' ;;
+            bulk) shards='[0,1,2]' ;;
+            *) exit 2 ;;
+          esac
+          printf 'cohort=%s\nshards=%s\n' "$cohort" "$shards" >> "$GITHUB_OUTPUT"
+  synthesize:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      COHORT: ${{ needs.plan.outputs.cohort }}
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+      - name: Verify read-only roster and exact scope
+        run: python3 scripts/irodori-enemy-provisional-raw.py --cohort "$COHORT" --shard "$SHARD" --plan
+      - name: Prepare pinned RF CPU runtime
+        run: |
+          git clone --filter=blob:none https://github.com/Aratako/Irodori-TTS.git "$RUNNER_TEMP/irodori"
+          git -C "$RUNNER_TEMP/irodori" checkout --detach f01c08cd40c0afa62a862439a5de12f6dcf62054
+          python3 -m pip install --disable-pip-version-check uv
+          (cd "$RUNNER_TEMP/irodori" && uv sync --extra cpu --locked)
+      - name: Produce provisional same-character reference and raw lines
+        run: |
+          "$RUNNER_TEMP/irodori/.venv/bin/python" scripts/irodori-enemy-provisional-raw.py --upstream "$RUNNER_TEMP/irodori" --out "$RUNNER_TEMP/provisional-raw" --cohort "$COHORT" --shard "$SHARD"
+          git diff --exit-code -- docs public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: provisional-reference-raw-${{ needs.plan.outputs.cohort }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/provisional-raw/
+          retention-days: 30
+          if-no-files-found: warn
