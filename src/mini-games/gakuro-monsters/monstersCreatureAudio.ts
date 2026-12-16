@@ -24,10 +24,12 @@ export function monsterStrike(s:bio.Save,b:bio.Battle,side:'ally'|'enemy',index=
 }
 
 export function useMonstersCreatureAudio(inactive:boolean){
- const voice=useRef<bio.Id|null>(null),enabled=useRef(!inactive)
+ const voice=useRef<bio.Id|null>(null),legacyHit=useRef<{cue:string}|null>(null),enabled=useRef(!inactive)
  enabled.current=!inactive
  const stop=useCallback(()=>{
   stopMonsterMoveAudio()
+  if(legacyHit.current)audioService.stopGakuroMonstersOneShot('hit',legacyHit.current.cue)
+  legacyHit.current=null
   if(voice.current)audioService.stopGakuroMonstersOneShot('cry',voice.current)
   voice.current=null
  },[])
@@ -46,5 +48,13 @@ export function useMonstersCreatureAudio(inactive:boolean){
   playMonsterMove({name:battle.cardName,kind:move.kind,outcome:battle.actualDeltas,element:neutral?'plain':move.element??bio.species[id][1]},undefined,()=>enabled.current)
   if(move.kind==='burst'&&move.damaging)cry(id)
  },[cry])
- return {cry,resolvedMove,stop}
+ // Legacy relay callers that have no result receipt retain their old one-shot audio.
+ const strike=useCallback((action:MonsterStrike|undefined)=>{
+  if(!action)return
+  if(legacyHit.current)audioService.stopGakuroMonstersOneShot('hit',legacyHit.current.cue)
+  const own={cue:action.cue};legacyHit.current=own
+  audioService.playGakuroMonstersHit(action.cue,()=>legacyHit.current===own)
+  if(action.special)cry(action.id)
+ },[cry])
+ return {cry,strike,resolvedMove,stop}
 }
