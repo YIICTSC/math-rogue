@@ -1,0 +1,88 @@
+name: Isolated MG19 tail proof
+on:
+  push:
+    branches: [codex/irodori-enemy-approved-rerender]
+    paths: [.github/workflows/irodori-mg19-tail-proof.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Install independent line verifier
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -o Dir::Etc::sourceparts="-" -o Dir::Etc::sourcelist="sources.list.d/ubuntu.sources" -o APT::Get::List-Cleanup="0"
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python -m pip install --disable-pip-version-check 'faster-whisper==1.2.1'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49870647306
+          name: rf-reviewed-rerender-49870647306-shard-0
+          github-token: TOKEN
+          path: source
+      - name: Require two ASR models and silent guard before a cut
+        run: |
+          mkdir result
+          python - <<'PY'
+          import hashlib,json,re,subprocess,wave,tempfile,shutil
+          from pathlib import Path
+          import numpy as np
+          from faster_whisper import WhisperModel
+          source,=Path('source').rglob('vacation-mg_19-defense-r103-0.wav')
+          sha=hashlib.sha256(source.read_bytes()).hexdigest()
+          assert sha=='68157f150857c3fb62170cfc5d843087c1e336ee55f945ee8b0e7343eb0301c8'
+          f=['ffmpeg','-v','error','-y']
+          scope=tempfile.TemporaryDirectory(); temp=Path(scope.name)
+          def enc(src,dst):
+              subprocess.run([*f,'-i',str(src),'-af','loudnorm=I=-18:TP=-1.5:LRA=7','-ac','1','-ar','48000','-c:a','libvorbis','-q:a','5',str(dst)],check=True)
+          def scan(model,path):
+              pcm=subprocess.check_output([*f,'-i',str(path),'-f','f32le','-ac','1','-ar','16000','pipe:1'])
+              pcm=np.frombuffer(pcm,dtype='<f4').copy()
+              segs,_=model.transcribe(pcm,language='ja',beam_size=5,vad_filter=True,vad_parameters={'min_silence_duration_ms':175},word_timestamps=True,condition_on_previous_text=False)
+              return {'duration':len(pcm)/16000,'segments':[{'text':re.sub(r'[\s。！？!?、，．,.]','',s.text),'start':s.start,'end':s.end,'words':[[w.word,w.start,w.end] for w in s.words or []]} for s in segs]}
+          full=temp/'full.ogg'; enc(source,full)
+          q={'decision':'rejected','source_sha256':sha,'human_listening':False}
+          pat=re.compile(r'(?:風紀長|風貴長|風気長|風紀帳|風気帳|風紀庁)の結界を[越超]える許可は出してない')
+          models={k:WhisperModel(k,device='cpu',compute_type='int8',cpu_threads=3) for k in ('small','medium')}
+          q['before']={k:{'wav':scan(m,source),'ogg':scan(m,full)} for k,m in models.items()}
+          try:
+              last=[]; extra=[]
+              for g in q['before'].values():
+                  for scan_result in g.values():
+                      s=scan_result['segments']
+                      assert len(s)==2 and pat.fullmatch(s[0]['text']) and s[1]['text'] in {'はい','ハイ'} and s[0]['words'] and s[1]['words'], 'Both models must confirm both complete phrase and separated extra'
+                      last.append(max(s[0]['end'],s[0]['words'][-1][-1]))
+                      extra.append(min(s[1]['start'],s[1]['words'][0][-2]))
+              a,b=2.65,2.67
+              q['guard']={'last_expected_latest':max(last),'unwanted_earliest':min(extra),'fade_start':a,'cut':b}
+              assert a-max(last)>=.10 and min(extra)-b>=.10, '100ms guard not met'
+              with wave.open(str(source),'rb') as w:
+                  assert (w.getnchannels(),w.getsampwidth(),w.getframerate())==(1,2,48000)
+                  pcm=np.frombuffer(w.readframes(w.getnframes()),'<i2').astype(float)
+              quiet=pcm[round((a-.10)*48000):round((b+.10)*48000)]
+              assert np.max(np.abs(quiet))<=75 and np.sqrt(np.mean(quiet*quiet))<=40, 'Acoustic guard not quiet'
+              src,out=temp/'tail-trim.wav',temp/'tail-trim.ogg'
+              subprocess.run([*f,'-i',str(source),'-af','atrim=end=2.67,afade=t=out:st=2.65:d=0.02','-c:a','pcm_s16le',str(src)],check=True)
+              enc(src,out)
+              q['after']={k:{'wav':scan(m,src),'ogg':scan(m,out)} for k,m in models.items()}
+              for g in q['after'].values():
+                  for s in g.values():
+                      assert len(s['segments'])==1 and pat.fullmatch(s['segments'][0]['text']), 'Post-cut transcript incomplete or extra words'
+                      assert 2.66<=s['duration']<=2.71 and s['duration']-s['segments'][0]['end']>=.10, 'Post-cut final phrase guard failed'
+              for p in (src,out): shutil.copy2(p,Path('result')/p.name)
+              q['decision']='machine-supported_candidate_not_for_adoption'
+          except AssertionError as e:
+              q['reason']=str(e)
+          print(json.dumps(q,ensure_ascii=False,indent=2),flush=True)
+          Path('result/verification.json').write_text(json.dumps(q,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mg19-tail-guard-proof
+          path: result/
+          retention-days: 30
