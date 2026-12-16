@@ -1,0 +1,16 @@
+name: RF bulk QA provenance fixtures
+on:
+  push:
+    branches: [codex/irodori-rf-bulk-qa-fixture-proof]
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - run: python3 scripts/test-irodori-enemy-rf-bulk-qa.py -v
