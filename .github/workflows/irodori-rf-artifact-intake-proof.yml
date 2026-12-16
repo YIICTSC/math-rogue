@@ -1,0 +1,101 @@
+name: Irodori raw artifact reconcile (no QA)
+on:
+  push:
+    branches: [codex/irodori-rf-artifact-intake-proof]
+  workflow_dispatch:
+    inputs:
+      approved_retry_run:
+        description: Optional additional run ID for retried approved shards
+        required: false
+      require_complete:
+        description: Fail if 320 unique raw IDs are not present
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/checkout@v7
+        with:
+          ref: 1dec6adbad296c611d41075b9a07ad52bb7516b3
+          path: baseline
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/irodori-enemy-rf-manifest.json
+            docs/irodori-enemy-rf-progress.json
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49810135300
+          pattern: rf-candidate-raw-49810135300-shard-*
+          path: ${{ runner.temp }}/rf-downloads/approved
+      - uses: actions/download-artifact@v4
+        if: inputs.approved_retry_run != ''
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.approved_retry_run }}
+          pattern: rf-candidate-raw-*-shard-*
+          path: ${{ runner.temp }}/rf-downloads/approved-retry
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49809196808
+          pattern: provisional-reference-raw-smoke-*
+          path: ${{ runner.temp }}/rf-downloads/provisional-49809196808
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49815138698
+          pattern: provisional-reference-raw-bulk-*
+          path: ${{ runner.temp }}/rf-downloads/provisional-49815138698
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49788108615
+          name: irodori-rf-production-49788108615
+          path: ${{ runner.temp }}/rf-downloads/alternate/C107
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49792130761
+          name: irodori-rf-production-49792130761
+          path: ${{ runner.temp }}/rf-downloads/alternate/C108
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49793546197
+          name: irodori-rf-production-49793546197
+          path: ${{ runner.temp }}/rf-downloads/alternate/C109
+      - name: Assemble and verify source indexes; never load ASR
+        env:
+          RETRY: ${{ inputs.approved_retry_run || '0' }}
+          REQUIRE_COMPLETE: ${{ inputs.require_complete || false }}
+        run: |
+          args=()
+          if [[ "$RETRY" =~ ^[1-9][0-9]+$ ]]; then args+=(--approved-retry-run "$RETRY"); fi
+          if [[ "$REQUIRE_COMPLETE" == true ]]; then args+=(--require-complete); fi
+          mkdir -p "$RUNNER_TEMP/rf-reconciled"
+          cp baseline/docs/irodori-enemy-rf-{manifest,progress}.json "$RUNNER_TEMP/rf-reconciled/"
+          python3 scripts/irodori-enemy-rf-artifact-ingest.py --manifest baseline/docs/irodori-enemy-rf-manifest.json --reference-ledger baseline/docs/irodori-enemy-rf-progress.json --downloads "$RUNNER_TEMP/rf-downloads" --out "$RUNNER_TEMP/rf-reconciled" "${args[@]}"
+          cat "$RUNNER_TEMP/rf-reconciled/coverage.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rf-raw-reconciled-${{ github.run_id }}
+          path: ${{ runner.temp }}/rf-reconciled/
+          retention-days: 30
+          if-no-files-found: error
