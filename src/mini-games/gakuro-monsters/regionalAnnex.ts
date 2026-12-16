@@ -59,7 +59,7 @@ function make(region:Region,index:RegionalAnnexIndex):RegionalAnnex{
  }else{
   place(3,2,2,3,'#');place(7,3,1+(variant%2),3,wet?'~':'#');place(9,6,3,1,'#');place(11,2,2,2,'#')
  }
- place(5+variant%6,1+(variant>5?6:0),1,1,variant%3===0&&wet?'~':'#')
+ place(5+variant,8,1,1,variant%3===0&&wet?'~':'#')
  const exit=index===0?c(3,8):index===1?c(13,6):c(1,6)
  const arrival=index===0?c(3,7):index===1?c(12,6):c(2,6),feature=c(12,7)
  const habitatSlots=[c(3,5),c(8,1),c(12,5),c(4+index,8)]

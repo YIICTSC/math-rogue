@@ -60,9 +60,10 @@ try{
    },{key,coords,view})
    await launch()
  }
+ async function held(key){await page.keyboard.down(key);try{await page.waitForTimeout(145)}finally{await page.keyboard.up(key)}}
  async function move(key,oldY){
    for(let attempt=0;attempt<8;attempt++){
-    await page.keyboard.press(key);await page.waitForTimeout(40)
+    await held(key);await page.waitForTimeout(70)
     if((await saved()).y!==oldY)break
    }
    assert.notEqual((await saved()).y,oldY,'physical movement changed saved coordinates')
@@ -75,14 +76,14 @@ try{
    const map=page.locator('.gm-map')
    await page.keyboard.press('Backslash')
    for(let i=0;i<6&&(await saved()).regionalAnnex===undefined;i++){
-    await page.keyboard.press('w');await page.waitForTimeout(65)
+    await held('w');await page.waitForTimeout(65)
    }
    await map.locator('xpath=self::*[@data-regional-annex="0"]').waitFor()
    assert.deepEqual([(await saved()).region,(await saved()).x,(await saved()).y],['school',3,7])
    if(mode==='3d')await ensure3d()
    await move('w',7)
    await page.screenshot({path:out+'/'+mode+'-exploration.png'})
-   for(let i=0;i<12&&(await saved()).regionalAnnex!==undefined;i++){await page.keyboard.press('s');await page.waitForTimeout(65)}
+   for(let i=0;i<12&&(await saved()).regionalAnnex!==undefined;i++){await held('s');await page.waitForTimeout(65)}
    assert.equal((await saved()).regionalAnnex,undefined)
    assert.deepEqual([(await saved()).x,(await saved()).y],[5,1])
  }
