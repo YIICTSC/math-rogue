@@ -64,8 +64,8 @@ try{
    // Retry after the same app has loaded its 3D modules; do not mutate the renderer.
    for(let attempt=0;attempt<3&&!await canvas.isVisible();attempt++){
     const toggle=page.getByRole('button',{name:'フィールドを立体表示'})
-    await toggle.waitFor({timeout:16000})
-    await act(toggle)
+    await canvas.or(toggle).first().waitFor({timeout:22000})
+    if(!await canvas.isVisible()&&await toggle.isVisible())await act(toggle)
     await canvas.waitFor({timeout:14000}).catch(()=>{})
    }
    if(!await canvas.isVisible()){
@@ -75,7 +75,7 @@ try{
    }
   }
   const original=await save()
-  // First inspect reveals a hidden creature; inspect again to begin real combat.
+  // The Battle control can reveal the hidden encounter before starting combat.
   for(let attempt=0;attempt<3&&await screen('field').count();attempt++)await act(page.locator('[data-field-action=battle]'))
   try{await screen('battle').waitFor()}
   catch(err){await page.screenshot({path:out+'/field-failure.png'});console.log(await page.locator('body').innerText(),errors);throw err}

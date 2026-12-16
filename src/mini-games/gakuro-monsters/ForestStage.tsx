@@ -157,7 +157,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
   const ground=new T.Plane(new T.Vector3(0,1,.012*sin60).normalize(),0)
   const skyColor=initial.dragon?0xb1d4e2:initial.stars?0x8992b6:initial.sky==='fog'?0xb4cdd3:initial.sky==='rain'?0x879ea9:initial.time==='night'?0x3c577b:initial.time==='dusk'?0xd6b6bd:initial.time==='dawn'?0xd6d7c1:initial.snow?0xbecfdf:initial.mine?0xcbd8df:initial.volcano?0xded0bd:0xb8d9e5
   const openFog=new T.Fog(skyColor,initial.sky==='fog'?9:16,initial.sky==='fog'?38:56),openSky=new T.Color(skyColor)
-  let panorama=false,walked=false
+  let panorama=false,walked=false,campusOccluded=false
   const picker:OpenFieldPicker=(cx,cy)=>{
     if(!panorama)return null
     const rect=canvas.getBoundingClientRect()
@@ -294,7 +294,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       follow.updateProjectionMatrix()
       follow.updateMatrixWorld(true)
     }
-    clearView(x,y,cameraBlend,panorama?follow.position:undefined)
+    campusOccluded=clearView(x,y,cameraBlend,panorama?follow.position:undefined)===true
     focus.set(xOf(Math.max(2,Math.min(12,x))),0,zOf(Math.max(1,Math.min(8,y))))
     focus.y=annex?worldHeight(focus.x,focus.z):hill(y)
     // Models face +Z locally (field convention). The trainer uses the same
@@ -369,7 +369,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       if('displayField' in m)m.displayField(near?.65:1,a.id==='lantern'?.97:.68)
     }
   }
-  return {get camera(){return panorama?follow:camera},resize,pose,clearTeam,picker,get battleShot(){return battleShot},get immersive(){return panorama}}
+  return {get camera(){return panorama?follow:camera},resize,pose,clearTeam,picker,get battleShot(){return battleShot},get campusOccluded(){return campusOccluded},get immersive(){return panorama}}
 }
 
 // Read only accepted Meadow steps; no private navigation, save or game clock.
@@ -462,6 +462,8 @@ export default function ForestStage(props:Props){
          }else delete surface.dataset.fieldMoveEffect
          if(current.battleView)surface.dataset.fieldBattleCamera=stage.battleShot
          else delete surface.dataset.fieldBattleCamera
+         if(stage.campusOccluded)surface.dataset.campusOcclusion='cutaway'
+         else delete surface.dataset.campusOcclusion
          surface.dataset.projection=stage.immersive?'perspective':'board'
          renderer.render(scene,stage.camera)
          if(first&&!context!.isContextLost()){

@@ -12,6 +12,7 @@ export function installSchoolLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,tr
   const campus=new T.Group(),dummy=new T.Object3D(),color=new T.Color()
   scene.add(campus)
   const cubes:Prop[]=[],crowns:Prop[]=[],threads:Prop[]=[]
+  const structures:Prop[][]=[]
   const pitch=g.zOf(1)-g.zOf(0)
   const part=(x:number,y:number,e:number,w:number,h:number,l:number,hex:number,angle=0,batch=cubes)=>{
     batch.push([g.xOf(x),g.hill(y)+e,g.zOf(y),w,h,l,hex,angle])
@@ -33,36 +34,40 @@ export function installSchoolLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,tr
   }
   for(const [x,y,w,wall,roof] of [[...sites.lab,2.39,0xeddbb6,0x677c9a],[...sites.shop,1.47,0xf3c799,0x9b685b],[...sites.school,2.5,0xe8d9aa,0x488485]] as const){
     // Front is set behind the map marker so interaction remains on its doorstep.
-    part(x,y-.67,.53,w,1.07,.98,wall)
-    part(x,y-.67,1.14,w+.19,.16,1.12,roof)
-    part(x,y-.67,1.25,w-.09,.08,.87,roof)
-    part(x,y+schoolDoorOffsetY,.27,.33,.54,.10,0x345b68)
+    const structure:Prop[]=[]
+    structures.push(structure)
+    part(x,y-.67,.53,w,1.07,.98,wall,0,structure)
+    part(x,y-.67,1.14,w+.19,.16,1.12,roof,0,structure)
+    part(x,y-.67,1.25,w-.09,.08,.87,roof,0,structure)
+    part(x,y+schoolDoorOffsetY,.27,.33,.54,.10,0x345b68,0,structure)
     if(x===sites.lab[0]||x===sites.shop[0]){
       // A clear south-facing threshold doubles as the physical entry cue.
       part(x,y+schoolDoorOffsetY+.074,.021,.63,.05,.31,0xe5c889)
       part(x,y+schoolDoorOffsetY+.183,.027,.48,.051,.18,0x658b71)
     }
     for(const s of [-1,1]){
-      part(x+s*w*.324,y-.227,.6,.33,.30,.08,0xf7efd5)
-      part(x+s*w*.324,y-.187,.6,.267,.231,.045,0x6cabbf)
+      part(x+s*w*.324,y-.227,.6,.33,.30,.08,0xf7efd5,0,structure)
+      part(x+s*w*.324,y-.187,.6,.267,.231,.045,0x6cabbf,0,structure)
     }
-    part(x,y-.148,.74,.51,.14,.06,0x41857a)
+    part(x,y-.148,.74,.51,.14,.06,0x41857a,0,structure)
   }
   // Rival research hall faces the path to its north. The lavender facade,
   // sign and gold threshold distinguish it from the lab and school.
   const [rx,ry]=sites.rival,mid=ry+rivalHall.offset,front=mid-rivalHall.depth/(2*pitch)
-  part(rx,mid,.44,rivalHall.width,.88,rivalHall.depth,0xe7cbbc)
-  part(rx,mid,.944,rivalHall.width+.16,.16,rivalHall.depth+.14,0x725673)
-  part(rx,mid,1.045,rivalHall.width-.31,.092,rivalHall.depth-.04,0x9b6489)
-  part(rx,front-.034,.29,.36,.56,.09,0x35535a)
+  const rivalStructure:Prop[]=[]
+  structures.push(rivalStructure)
+  part(rx,mid,.44,rivalHall.width,.88,rivalHall.depth,0xe7cbbc,0,rivalStructure)
+  part(rx,mid,.944,rivalHall.width+.16,.16,rivalHall.depth+.14,0x725673,0,rivalStructure)
+  part(rx,mid,1.045,rivalHall.width-.31,.092,rivalHall.depth-.04,0x9b6489,0,rivalStructure)
+  part(rx,front-.034,.29,.36,.56,.09,0x35535a,0,rivalStructure)
   part(rx,front-.062,.041,.58,.063,.27,0xf4d19a)
   part(rx,front-.14,.018,.66,.035,.24,0xcfab93)
-  part(rx,front-.048,.71,.50,.132,.069,0x583e66)
-  part(rx-.105,front-.089,.714,.16,.063,.021,0xeac684,-.45)
-  part(rx+.105,front-.089,.714,.16,.063,.021,0xeac684,.45)
+  part(rx,front-.048,.71,.50,.132,.069,0x583e66,0,rivalStructure)
+  part(rx-.105,front-.089,.714,.16,.063,.021,0xeac684,-.45,rivalStructure)
+  part(rx+.105,front-.089,.714,.16,.063,.021,0xeac684,.45,rivalStructure)
   for(const side of [-1,1]){
-    part(rx+side*.51,front-.028,.46,.27,.314,.063,0x986e86)
-    part(rx+side*.51,front-.062,.46,.197,.219,.027,0x97d6da)
+    part(rx+side*.51,front-.028,.46,.27,.314,.063,0x986e86,0,rivalStructure)
+    part(rx+side*.51,front-.062,.46,.197,.219,.027,0x97d6da,0,rivalStructure)
   }
   const [hx,hy]=sites.herbs,[lx,ly]=sites.leaf
   for(const [x,y] of [[hx,hy],[lx,ly]]){
@@ -86,8 +91,53 @@ export function installSchoolLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,tr
       m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,color.setHex(c))
     }
     campus.add(m)
+    return m
   }
   mesh([...cubes,...threads],new T.BoxGeometry())
   mesh(crowns,new T.DodecahedronGeometry(.73))
-  return ()=>{}
+  const roofGeometry=new T.BoxGeometry(),extent=new T.Vector3(),center=new T.Vector3()
+  const structures3d=structures.map(parts=>({
+    mesh:mesh(parts,roofGeometry),
+    // The first three parts are the wall and two roof slabs. Trim follows
+    // their opacity without independently triggering a cutaway.
+    blockers:parts.slice(0,3).map(([x,y,z,w,h,l])=>{
+      center.set(x,y,z)
+      extent.set(w/2,h/2,l/2)
+      return new T.Box3(center.clone().sub(extent),center.clone().add(extent))
+    })
+  }))
+  const feet=new T.Vector3(),direction=new T.Vector3(),entry=new T.Vector3(),exit=new T.Vector3()
+  const towardPlayer=new T.Ray(),towardEye=new T.Ray()
+  return (x:number,y:number,_battleBlend:number,eye?:Three.Vector3)=>{
+    let occluded=false
+    // A sightline to the lower body catches a roof that would otherwise cut
+    // off the legs or doorway. Only the obstructing building shell fades.
+    feet.set(g.xOf(x),g.hill(y)+.23,g.zOf(y))
+    const length=eye?direction.subVectors(feet,eye).length():0
+    if(eye&&length>0){
+      direction.multiplyScalar(1/length)
+      towardPlayer.set(eye,direction)
+      towardEye.set(feet,direction.negate())
+    }
+    for(const {mesh:building,blockers} of structures3d){
+      let obstruction=0
+      if(length>0){
+        for(const bounds of blockers){
+          const a=bounds.containsPoint(towardPlayer.origin)?towardPlayer.origin:towardPlayer.intersectBox(bounds,entry)
+          const b=bounds.containsPoint(feet)?feet:towardEye.intersectBox(bounds,exit)
+          if(!a||!b)continue
+          const overlap=length-a.distanceTo(towardPlayer.origin)-b.distanceTo(feet)
+          obstruction=Math.max(obstruction,overlap)
+        }
+      }
+      const fraction=Math.max(0,Math.min(1,obstruction/.25))
+      const opacity=1-.89*fraction*fraction*(3-2*fraction)
+      const fading=opacity<.999
+      occluded||=fading
+      building.material.opacity=opacity
+      building.material.transparent=fading
+      building.material.depthWrite=!fading
+    }
+    return occluded
+  }
 }
