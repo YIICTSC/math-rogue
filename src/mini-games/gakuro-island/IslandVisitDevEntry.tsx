@@ -34,6 +34,7 @@ export default function IslandVisitDevEntry({lang,project,cottageIsland,publicVi
   hostname:window.location.hostname,
  });
  const peerMode=import.meta.env.VITE_ISLAND_VISIT_PEER==='1';
+ const peerCottages=import.meta.env.VITE_ISLAND_VISIT_COTTAGES_TRIAL==='1';
  const localLocation=typeof window==='undefined'?'':window.location.protocol;
  const endpoints=publicVisit&&import.meta.env.VITE_ISLAND_VISIT_PUBLIC==='1'?
   islandVisitPublicEndpoints(import.meta.env.VITE_ISLAND_VISIT_PUBLIC_URL,localLocation):null;
@@ -47,9 +48,9 @@ export default function IslandVisitDevEntry({lang,project,cottageIsland,publicVi
   try{
    const config=ice?{iceServers:JSON.parse(ice)}:undefined;
    if(config&&!Array.isArray(config.iceServers))return;
-   return createIslandVisitPeerAdapter({project:()=>staged.current,options:{host,port,path,secure:true,...(config?{config}:{})}});
+   return createIslandVisitPeerAdapter({project:()=>staged.current,cottagesEnabled:peerCottages,options:{host,port,path,secure:true,...(config?{config}:{})}});
   }catch{return;}
- },[peerMode]);
+ },[peerMode,peerCottages]);
  const [verifiedStatus,verifyStatus]=useState<{url:string;cottages:boolean}|null>(null);
  useEffect(()=>{
   if(!status)return;
@@ -76,15 +77,15 @@ export default function IslandVisitDevEntry({lang,project,cottageIsland,publicVi
    return geometry?createIslandVisitHostPreview(geometry,scope):null;
   },
   opened:()=>opened.current,
-  persistence:(cottagesEnabled||peerAdapter)?{island:(recheck?:true)=>island.current?.(recheck)??null,layout:()=>local.current?.layout??null,session:()=>local.current?.session??null}:undefined,
+  persistence:(cottagesEnabled||peerCottages&&peerAdapter)?{island:(recheck?:true)=>island.current?.(recheck)??null,layout:()=>local.current?.layout??null,session:()=>local.current?.session??null}:undefined,
   open:(preview:IslandVisitPreview,scope:IslandVisitHostScope,selected?:IslandVisitPanelAdapter)=>{
    const state=island.current?.(),session=Object.freeze({});
-   local.current=state&&(cottagesEnabled||selected===peerAdapter)?{session,layout:captureIslandCottageLayout(state,scope,preview,session)}:null;
+   local.current=state&&(cottagesEnabled||peerCottages&&peerAdapter&&selected===peerAdapter)?{session,layout:captureIslandCottageLayout(state,scope,preview,session)}:null;
    // Only the frozen map the player reviewed is presented to the adapter.
    opened.current=preview;staged.current=preview;
    try{(selected??adapter)?.open({confirmed:true});}finally{staged.current=null;}
   },
- }),[adapter,cottagesEnabled,peerAdapter]);
- return (adapter||peerAdapter)?<IslandVisitPanel lang={lang} publicVisit={publicVisit} enabled={true} adapter={adapter} hostDraft={hostDraft} transports={transports} surface={surface} hostingAvailable={hostingAvailable} onStartIsland={onStartIsland}/>:null;
+ }),[adapter,cottagesEnabled,peerAdapter,peerCottages]);
+ return (adapter||peerAdapter)?<IslandVisitPanel lang={lang} publicVisit={publicVisit||Boolean(peerAdapter)} enabled={true} adapter={adapter} hostDraft={hostDraft} transports={transports} surface={surface} hostingAvailable={hostingAvailable} onStartIsland={onStartIsland}/>:null;
 }
 
