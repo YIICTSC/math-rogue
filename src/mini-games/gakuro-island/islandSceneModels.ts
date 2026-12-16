@@ -1,3 +1,4 @@
+import {addIslandFoundingResident,isIslandFoundingResident} from './islandFoundingResidentModels';
 import {addWaveEightResident,isWaveEightResidentKind} from './islandResidentWaveEightModels';
 import {addWaveSevenResident,isWaveSevenResidentKind} from './islandResidentWaveSevenModels';
 import {addWaveSixResident,isWaveSixResidentKind} from "./islandResidentWaveSixModels";
@@ -22,6 +23,7 @@ export const islandHash=(raw:string)=>{
 /** Convert many small clay-like parts to one color/normal buffer per model. */
 export function createIslandModelFactory(low:boolean) {
   const ball=new T.SphereGeometry(1,low?9:14,low?6:9);
+  const detail=new T.SphereGeometry(1,low?6:8,low?4:5);
   const cube=new RoundedBoxGeometry(1,1,1,low?1:2,.12);
   const cyl=new T.CylinderGeometry(.82,1,1,low?6:10,1);
   const cone=new T.ConeGeometry(1,1,low?6:10);
@@ -34,7 +36,7 @@ export function createIslandModelFactory(low:boolean) {
     .5,0,.5, .5,0,-.5, 0,.6,-.5, .5,0,.5,0,.6,-.5,0,.6,.5,
   ];
   roof.setAttribute('position',new T.Float32BufferAttribute(roofVertices,3));roof.computeVertexNormals();
-  const primitives={ball,cube,cyl,cone,flat,roof};
+  const primitives={ball,detail,cube,cyl,cone,flat,roof};
   type Shape=keyof typeof primitives;
   type Add=(shape:Shape,hex:Color,x:number,y:number,z:number,sx:number,sy:number,sz:number,rx?:number,ry?:number,rz?:number)=>void;
   const bake=(build:(add:Add)=>void)=>{
@@ -222,6 +224,7 @@ export function createIslandModelFactory(low:boolean) {
     }
   });
   const actor=(kind:string,variant:number)=>bake(add=>{
+    if(isIslandFoundingResident(kind)){addIslandFoundingResident(kind,add);return;}
     if(waveOneBodyColor(kind)){addWaveOneResident(kind as IslandWaveOneResidentKind,add);return;}
     if(isWaveTwoResidentKind(kind)){addWaveTwoResident(kind,add);return;}
     if(isWaveEightResidentKind(kind)){addWaveEightResident(kind,add);return;}
