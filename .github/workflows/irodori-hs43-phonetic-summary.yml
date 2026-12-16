@@ -1,0 +1,39 @@
+name: Summarize HS43 round11 gate reasons
+on:
+  push:
+    branches: [codex/irodori-unapproved-reference-raw]
+    paths: ['.github/workflows/irodori-hs43-phonetic-summary.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49875923877'
+          name: hs43-r11-provisional-qa
+          path: ${{ runner.temp }}/pilot
+      - name: Read only gate metrics (no further generation or approvals)
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          rows=json.loads((Path(os.environ['RUNNER_TEMP'])/'pilot'/'comparison-report.json').read_text())
+          for r in rows:
+            for k in ('legacyReferenceRound10','legacyReferenceRound11'):
+              p=r[k]; out={}; cap=r['oldCapSeconds' if k.endswith('10') else 'newCapSeconds']
+              for mode in ('raw','encoded'):
+                q=p[mode]; flags=[]
+                if not q['exact']:flags.append('different-reading')
+                if not q['words']:flags.append('no-words')
+                if q['gaps']:flags.append('internal-gap')
+                if not .25<=q['duration']<=cap:flags.append('duration')
+                if q['rms']<=.001:flags.append('quiet')
+                if q['clip_fraction']>=.001:flags.append('clipping')
+                if q['tail_after_asr']>.55:flags.append('tail')
+                out[mode]=[flags,q['transcript'],round(q['duration'],3),round(q['tail_after_asr'],3),q['reading'],q['expected_reading']]
+              print('GATE',json.dumps([r['utteranceId'],k,cap,out,p['encodedCosineDirectLegacy'],p['encodedCosineOtherLegacyPhrases']],ensure_ascii=False))
+          PY
