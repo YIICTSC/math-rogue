@@ -12,6 +12,7 @@ import {openFieldRoutes,fieldRouteOpen,openFieldRouteAt,fieldBoundaryBlocks} fro
 import {fieldBoundary} from './openFieldRoutes'
 import './openFieldControls.css'
 import {schoolDoorwayOnStep,schoolDoorwaySites} from './schoolDoorways'
+import {facilityPenetration,facilityWalkEdge,rivalHall} from './fieldFacilities'
 import {nearestHabitatClue,habitatClue} from './habitats'
 import HabitatSignal from './HabitatSignal'
 import MonstersStage3D from './MonstersStage3D'
@@ -22,7 +23,7 @@ const ridgeTreePositions=ridgeTrees.map(([x,y])=>[x,y])
 
 export const places={
  wing:[...dielOrders.wing.spot,'アヤバネ','Wing'],lantern:[...dielOrders.lantern.spot,'トウロウガ','Lantern'],chime:[...dielOrders.chime.spot,'ミナモベル','Chime'],
- lab:[...schoolDoorwaySites.lab,'生物室','Lab'],shop:[...schoolDoorwaySites.shop,'購買部','Store'],rival:[2,8,'ライバル','Rival'],
+ lab:[...schoolDoorwaySites.lab,'生物室','Lab'],shop:[...schoolDoorwaySites.shop,'購買部','Store'],rival:[rivalHall.x,rivalHall.y,'ライバル交流館','Rival hall'],
  member:[11,7,'若葉部員','Member'],captain:[12,2,'若葉部長','Captain'],herbs:[7,8,'薬草','Herbs'],
  silk:[...sweepSpots.silk,'イトマユ','Silk'],aqua:[8,3,'アワヒレ','Aqua'],ember:[12,5,'ヒバナリ','Ember'],leaf:[5,8,'コノハネ','Leaf']
  ,trail:[1,5,'学園へ','School'],glint:[...sweepSpots.glint,'コモレッコ','Glint'],spore:[11,6,'キノコモリ','Spore']
@@ -73,7 +74,7 @@ export function regionPoints(s:Save){
 const treesFor=(region:Region)=>region==='dragon'?spires:region==='stars'?moonTrees:region==='snow'?pines:region==='volcano'?basalt:region==='city'?towers:region==='mine'?ores:region==='water'?waterTrees:region==='forest'?forestTrees:trees
 const free=(x:number,y:number,region:Region,ridge=false,crater=false)=>crater?craterWalkable({x,y}):ridge?ridgeWalkable({x,y}):x>=0&&x<15&&y>=0&&y<10&&
  !(region==='school'&&x===9&&y!==5&&y!==6)&&!(region==='water'&&(x===5||x===9)&&y!==5)&&
- !treesFor(region).some(([a,b])=>x===a&&y===b)
+ !facilityPenetration(region,x,y)&&!treesFor(region).some(([a,b])=>x===a&&y===b)
 export type MeadowWildSites=Readonly<Partial<Record<Wild,{x:number;y:number;revealed:boolean}|null>>>
 function siteFor(k:Place,sites?:MeadowWildSites){
  const live=wild(k)?sites?.[k]:undefined
@@ -81,9 +82,9 @@ function siteFor(k:Place,sites?:MeadowWildSites){
  return live??{x:places[k][0],y:places[k][1],revealed:true}
 }
 function distance(p:Pos,k:Place,sites?:MeadowWildSites){const q=siteFor(k,sites);return q?Math.hypot(p.x-q.x,p.y-q.y):Infinity}
-function nearby(p:Pos,net:boolean,s:Save,sites?:MeadowWildSites){
+function nearby(p:Pos,creature:boolean,s:Save,sites?:MeadowWildSites){
  // Research-only appearances never displace the original encounters.
- return regionPoints(s).filter(k=>!dielTarget(k)&&(!net||wild(k))&&distance(p,k,sites)<=1.5).sort((a,b)=>distance(p,a,sites)-distance(p,b,sites))[0]
+ return regionPoints(s).filter(k=>!dielTarget(k)&&wild(k)===creature&&distance(p,k,sites)<=1.5).sort((a,b)=>distance(p,a,sites)-distance(p,b,sites))[0]
 }
 function route(from:Pos,to:Pos,region:Region,ridge=false,crater=false,blocked?:(x:number,y:number)=>boolean){
  const queue=[{x:from.x,y:from.y,path:[] as Pos[]}],seen=new Set([from.x+15*from.y])
@@ -91,7 +92,7 @@ function route(from:Pos,to:Pos,region:Region,ridge=false,crater=false,blocked?:(
   if(p.x===to.x&&p.y===to.y)return p.path
   for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){
    const x=p.x+dx,y=p.y+dy,key=x+y*15
-   if(free(x,y,region,ridge,crater)&&!blocked?.(x,y)&&!seen.has(key)){seen.add(key);queue.push({x,y,path:[...p.path,{x,y}]})}
+   if(free(x,y,region,ridge,crater)&&!blocked?.(x,y)&&(ridge||crater||facilityWalkEdge(region,p,{x,y}))&&!seen.has(key)){seen.add(key);queue.push({x,y,path:[...p.path,{x,y}]})}
   }
  }
  return []
@@ -107,7 +108,7 @@ class ViewBoundary extends React.Component<{fail:()=>void;children:React.ReactNo
  render(){return this.state.failed?null:this.props.children}
 }
 const riverSites={gate:[places.gate[0],places.gate[1]],school:[places.waterCaptain[0],places.waterCaptain[1]],slow:[places.ripple[0],places.ripple[1]],rapid:[places.reed[0],places.reed[1]],exit:[places.groveExit[0],places.groveExit[1]]} as const
-const campusSites={school:[places.captain[0],places.captain[1]],lab:[places.lab[0],places.lab[1]],shop:[places.shop[0],places.shop[1]],silk:[places.silk[0],places.silk[1]],herbs:[places.herbs[0],places.herbs[1]],leaf:[places.leaf[0],places.leaf[1]]} as const
+const campusSites={rival:[places.rival[0],places.rival[1]],school:[places.captain[0],places.captain[1]],lab:[places.lab[0],places.lab[1]],shop:[places.shop[0],places.shop[1]],silk:[places.silk[0],places.silk[1]],herbs:[places.herbs[0],places.herbs[1]],leaf:[places.leaf[0],places.leaf[1]]} as const
 const mineSites={cave:[places.cave[0],places.cave[1]],school:[places.mineCaptain[0],places.mineCaptain[1]],geode:[places.geode[0],places.geode[1]],mole:[places.mole[0],places.mole[1]],exit:[places.waterExit[0],places.waterExit[1]]} as const
 const fieldResearchDoorways={circuit:circuitPoint,thermal:thermalPoint}
 const citySites={circuit:[places.circuit[0],places.circuit[1]],school:[places.cityCaptain[0],places.cityCaptain[1]],spark:[places.spark[0],places.spark[1]],coil:[places.coil[0],places.coil[1]],exit:[places.mineExit[0],places.mineExit[1]]} as const
@@ -124,7 +125,7 @@ export function forestActors(s:Save,sites?:MeadowWildSites){
  })
 }
 type BattleView=import('./ForestStage').ForestBattleView
-type Props={followCrater?:(id:CraterEntranceId)=>boolean;inspectCrater?:(id:CraterObservationId)=>boolean;followRidge?:(id:AnnexEntranceId)=>boolean;inspectRidge?:(id:RidgeObservationId)=>boolean;followRoute?:(id:ReturnType<typeof openFieldRoutes>[number]['id'])=>boolean;wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean,battle?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
+type Props={followCrater?:(id:CraterEntranceId)=>boolean;inspectCrater?:(id:CraterObservationId)=>boolean;followRidge?:(id:AnnexEntranceId)=>boolean;inspectRidge?:(id:RidgeObservationId)=>boolean;followRoute?:(id:ReturnType<typeof openFieldRoutes>[number]['id'])=>boolean;wildSites?:MeadowWildSites;discoverWild?:(id:Wild)=>void;suspended?:boolean;battleView?:BattleView;storyTarget?:Place;forestView?:boolean;toggleForest?:()=>void;fallback?:()=>void;on3DReady?:(ready:boolean)=>void;s:Save;move:(p:Pos)=>void;visit:(k:Place|undefined,net:boolean,observe?:boolean,battle?:boolean)=>void;menu:()=>void;map:()=>void;rotate:()=>void;english:boolean}
 const Scenery=React.memo(function Scenery({region,open}:{region:Region;open:boolean}){
  return <svg className="gm-land" viewBox="0 0 750 500" preserveAspectRatio="none" aria-hidden="true">
  <defs>
@@ -316,6 +317,11 @@ export default function Meadow(props:Props){
   return ()=>window.clearTimeout(timeout)
  },[enabled,ready,onFailure])
  const walk3d=enabled&&ready
+ const report3dReady=props.on3DReady
+ React.useLayoutEffect(()=>{
+  report3dReady?.(walk3d)
+  return ()=>report3dReady?.(false)
+ },[report3dReady,walk3d])
  const immersive=enabled&&(s.region==='school'||s.region==='forest'||s.region==='water'||s.region==='mine'||s.region==='city'||s.region==='volcano'||s.region==='snow'||s.region==='stars'||s.region==='dragon')
  const openExplore=immersive&&ready&&!props.suspended&&!props.battleView
  const routeExplore=walk3d&&!props.suspended&&!props.battleView
@@ -517,8 +523,13 @@ export default function Meadow(props:Props){
    if(fieldBoundaryBlocks(s,p.x,p.y))gateDeparture.current=p
    const escape=gateDeparture.current
    const at=advanceFieldMotion(old,{x:sx*Math.cos(yaw)+sy*Math.sin(yaw),y:-sx*Math.sin(yaw)+sy*Math.cos(yaw)},elapsed,running,
-     (x,y)=>free(x,y,s.region,s.forestArea==='ridge',s.volcanoArea==='crater')&&
-       (!fieldBoundaryBlocks(s,x,y)||escape?.x===x&&escape.y===y))
+     (x,y)=> (free(x,y,s.region,s.forestArea==='ridge',s.volcanoArea==='crater')||
+       (!s.forestArea&&!s.volcanoArea&&x===p.x&&y===p.y&&facilityPenetration(s.region,x,y)>0))&&
+       (!fieldBoundaryBlocks(s,x,y)||escape?.x===x&&escape.y===y),
+     s.forestArea||s.volcanoArea?undefined:(x,y,nx,ny)=>{
+      const into=facilityPenetration(s.region,nx,ny,.125)
+      return into===0||into<=facilityPenetration(s.region,x,y,.125)
+     })
    if(escape&&(Math.abs(at.x-escape.x)>=.65||Math.abs(at.y-escape.y)>=.65))gateDeparture.current=null
    if(!at.moving){stopMoving();return}
    const next={x:Math.round(at.x),y:Math.round(at.y)}
@@ -543,7 +554,7 @@ export default function Meadow(props:Props){
    const stepMs=held('ShiftLeft','ShiftRight')?73:go?136:83
    if(!immediate&&performance.now()-last<stepMs)return
    const p=pos.current, next=go?{x:p.x+dx,y:p.y+dy}:path.current.steps.shift()
-   if(!next||!free(next.x,next.y,s.region,ridge,crater)||camera.current.active&&fieldBoundaryBlocks(s,next.x,next.y)||go&&dx&&dy&&(!free(next.x,p.y,s.region,ridge,crater)||!free(p.x,next.y,s.region,ridge,crater))){
+   if(!next||!free(next.x,next.y,s.region,ridge,crater)||(!ridge&&!crater&&!facilityWalkEdge(s.region,p,next))||camera.current.active&&fieldBoundaryBlocks(s,next.x,next.y)||go&&dx&&dy&&(!free(next.x,p.y,s.region,ridge,crater)||!free(p.x,next.y,s.region,ridge,crater))){
     setMotion(m=>m.moving?{...m,moving:false}:m);return
    }
    if(tryCross(next,p,stepMs,!!go))return

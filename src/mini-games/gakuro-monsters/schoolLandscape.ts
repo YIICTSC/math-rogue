@@ -1,12 +1,13 @@
 import type * as Three from 'three'
 import type {FieldGrid,FieldSite} from './mikagamiLandscape'
 import {schoolDoorOffsetY} from './schoolDoorways'
+import {rivalHall} from './fieldFacilities'
 
 type Engine=typeof Three
 type Prop=[number,number,number,number,number,number,number,number]
-/** Walkability remains the original Meadow grid; none of the decorations are colliders. */
+/** Campus facilities match the walkable thresholds in Meadow. */
 export function installSchoolLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,trees:readonly(readonly number[])[],sites:{
-  lab:FieldSite;school:FieldSite;shop:FieldSite;silk:FieldSite;herbs:FieldSite;leaf:FieldSite
+  rival:FieldSite;lab:FieldSite;school:FieldSite;shop:FieldSite;silk:FieldSite;herbs:FieldSite;leaf:FieldSite
 }){
   const campus=new T.Group(),dummy=new T.Object3D(),color=new T.Color()
   scene.add(campus)
@@ -46,6 +47,22 @@ export function installSchoolLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,tr
       part(x+s*w*.324,y-.187,.6,.267,.231,.045,0x6cabbf)
     }
     part(x,y-.148,.74,.51,.14,.06,0x41857a)
+  }
+  // Rival research hall faces the path to its north. The lavender facade,
+  // sign and gold threshold distinguish it from the lab and school.
+  const [rx,ry]=sites.rival,mid=ry+rivalHall.offset,front=mid-rivalHall.depth/(2*pitch)
+  part(rx,mid,.44,rivalHall.width,.88,rivalHall.depth,0xe7cbbc)
+  part(rx,mid,.944,rivalHall.width+.16,.16,rivalHall.depth+.14,0x725673)
+  part(rx,mid,1.045,rivalHall.width-.31,.092,rivalHall.depth-.04,0x9b6489)
+  part(rx,front-.034,.29,.36,.56,.09,0x35535a)
+  part(rx,front-.062,.041,.58,.063,.27,0xf4d19a)
+  part(rx,front-.14,.018,.66,.035,.24,0xcfab93)
+  part(rx,front-.048,.71,.50,.132,.069,0x583e66)
+  part(rx-.105,front-.089,.714,.16,.063,.021,0xeac684,-.45)
+  part(rx+.105,front-.089,.714,.16,.063,.021,0xeac684,.45)
+  for(const side of [-1,1]){
+    part(rx+side*.51,front-.028,.46,.27,.314,.063,0x986e86)
+    part(rx+side*.51,front-.062,.46,.197,.219,.027,0x97d6da)
   }
   const [hx,hy]=sites.herbs,[lx,ly]=sites.leaf
   for(const [x,y] of [[hx,hy],[lx,ly]]){

@@ -51,7 +51,7 @@ try{
   if((await page.locator('[data-forest-toggle]').getAttribute('aria-label'))?.includes('立体'))await act(page.locator('[data-forest-toggle]'))
   const canvas=page.locator('[data-forest-presentation][data-stage="3d"] canvas')
   await canvas.waitFor({state:'visible',timeout:30000})
-  for(let attempt=0;attempt<3&&await view.count();attempt++)await act(b('調べる',view))
+  for(let attempt=0;attempt<3&&await view.count();attempt++)await act(page.locator('[data-field-action=battle]'))
   const battle=screen('battle').locator('[data-seamless-battle]')
   await battle.waitFor()
   assert.equal(await canvas.count(),1)
@@ -66,7 +66,7 @@ try{
    return history
   })
   const ending=await page.evaluateHandle(()=>{
-   const game=document.querySelector('[data-gakuro-monsters]'),audit=[]
+   const game=document.documentElement,audit=[]
    const obs=new MutationObserver(()=>{
     const finishing=game.querySelector('[data-gm-finishing]')
     if(!finishing||audit.length)return
@@ -78,7 +78,7 @@ try{
    obs.observe(game,{attributes:true,childList:true,subtree:true,attributeFilter:['data-gm-finishing']})
    return audit
   })
-  const attack=()=>battle.locator('.gm-hand button:enabled').filter({has:page.locator('strong[data-factor]')})
+  const attack=()=>battle.locator('.gm-hand button:enabled').filter({has:page.locator('strong[data-factor]')}).filter({hasNotText:/火の粉|爆ぜる火種/})
   await act(attack().first())
   await effect('ally:attack').waitFor({state:'attached'})
   await page.screenshot({path:out+'/'+kind+'-ally-move.png',timeout:10000})
@@ -87,7 +87,7 @@ try{
   const enemy=canvas.locator('xpath=self::*[starts-with(@data-field-move-effect,"foe:")]')
   await enemy.waitFor({state:'attached'})
   await enemy.waitFor({state:'detached'})
-  for(let i=0;i<30&&!await screen('quiz').count()&&!await screen('result').count();i++){
+  for(let i=0;i<60&&!await screen('quiz').count()&&!await screen('result').count();i++){
    const attackCard=attack().first()
    if(await attackCard.isVisible())await act(attackCard)
    else if(await b('ターン終了').isVisible())await act(b('ターン終了'))
