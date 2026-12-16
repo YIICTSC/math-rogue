@@ -1,5 +1,5 @@
 import type * as Three from 'three'
-import type {AnnexPosition,RegionalAnnex} from './regionalAnnex'
+import {regionalAnnexHasTree,type AnnexPosition,type RegionalAnnex} from './regionalAnnex'
 
 type Grid={xOf:(x:number)=>number;zOf:(y:number)=>number;hill:(y:number)=>number}
 type Prop={position:AnnexPosition;w:number;h:number;d:number;e:number;color:number;yaw?:number}
@@ -18,7 +18,6 @@ export function installRegionalSigns(T:typeof Three,scene:Three.Scene,g:Grid,poi
 export function installRegionalAnnexLandscape(T:typeof Three,scene:Three.Scene,g:Grid,map:RegionalAnnex){
  const p=map.palette, floor:Prop[]=[], rocks:Prop[]=[], trees:Prop[]=[], details:Prop[]=[]
  const pitch=g.zOf(1)-g.zOf(0), color=new T.Color(), dummy=new T.Object3D()
- const nature=map.region==='school'||map.region==='forest'||map.region==='water'||map.region==='snow'
  for(let y=0;y<10;y++)for(let x=0;x<15;x++){
   const tile=map.mask[y][x],position={x,y},jitter=(x*73+y*41+17*map.index)%19
   const colorCode=tile==='~'?p.water:tile==='#'?p.edge:(y===map.arrival.y||y===7||x===12)?p.path:p.grass
@@ -26,7 +25,7 @@ export function installRegionalAnnexLandscape(T:typeof Three,scene:Three.Scene,g
   if(tile==='#'){
    const boundary=x===0||x===14||y===0||y===9
    let h=boundary?.18+jitter*.018:.23+jitter*.025
-   if(nature&&jitter%3===0){trees.push({position,w:.31+jitter*.012,h:.34+jitter*.022,d:.34,e:.47,color:p.edge,yaw:jitter*.8});h=.17}
+   if(regionalAnnexHasTree(map,x,y)){trees.push({position,w:.31+jitter*.012,h:.34+jitter*.022,d:.34,e:.47,color:p.edge,yaw:jitter*.8});h=.17}
    rocks.push({position,w:.52+jitter*.018,h,d:.62+jitter*.016,e:h*.42,color:p.stone,yaw:jitter*.41})
   }else if(tile==='~'&&jitter%2===0){
    details.push({position:{x:x-.11,y:y+.14},w:.30,h:.008,d:.026,e:.015,color:0xddebdc})

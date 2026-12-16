@@ -8,7 +8,7 @@ import MonsterHero from './MonsterHero'
 import ForestRidgeSketch from './ForestRidgeSketch'
 import CraterSketch from './CraterSketch'
 import RegionalAnnexSketch from './RegionalAnnexSketch'
-import {regionalAnnexAt,regionalAnnexes,regionalAnnexWalkable,regionalPassageCell,type RegionalAnnex,type RegionalAnnexIndex} from './regionalAnnex'
+import {regionalAnnexAt,regionalAnnexHasTree,regionalAnnexes,regionalAnnexWalkable,regionalPassageCell,type RegionalAnnex,type RegionalAnnexIndex} from './regionalAnnex'
 import './regionalAnnex.css'
 import {craterLinks,craterLinkAt,craterObservations,craterWalkable,craterMask,type CraterEntranceId,type CraterObservationId} from './craterAnnex'
 import {ridgeWalkable,ridgeTrees,ridgeObservations,ridgeLinks,ridgeLinkAt,type AnnexEntranceId} from './forestAnnex'
@@ -118,7 +118,6 @@ function expeditionPathBlocked(s:Save,x:number,y:number){
 export function meadowHabitatField(s:Save){
  const annex=regionalAnnexAt(s.region,s.regionalAnnex)
  const region=s.region
- const natural=region==='school'||region==='forest'||region==='water'||region==='snow'
  const objects=new Set(treesFor(region).map(([x,y])=>x+','+y))
  const named=new Set(regions[region].filter(p=>/captain|lab|shop|cave|circuit|rune|relic|ice|thermal|rival/i.test(p)).map(p=>places[p][0]+','+places[p][1]))
  const grid=Array.from({length:10},(_,y)=>Array.from({length:15},(_,x)=>{
@@ -131,7 +130,7 @@ export function meadowHabitatField(s:Save){
    }else if(tile==='#'){
     features.push('rock')
     // Match the seeded vegetation rule of the regional annex renderer.
-    if(natural&&((x*73+y*41+17*annex.index)%19)%3===0)features.push('wood','shade')
+    if(regionalAnnexHasTree(annex,x,y))features.push('wood','shade')
    }else if(tile==='.')features.push('open')
    if(x===annex.feature.x&&y===annex.feature.y){
     if(region==='city'||region==='stars'||region==='dragon'||region==='school'||region==='mine')features.push('structure')

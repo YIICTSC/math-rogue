@@ -93,3 +93,12 @@ export function followRegionalAnnex(s:AnnexSave,index:RegionalAnnexIndex):boolea
  Object.assign(s,inside?map.mainArrival:map.arrival)
  return true
 }
+
+/** Plants always occupy existing obstacle cells, so scenery and ecology never
+ * change collision. Moonlit Court has a continuous shadow grove beside the path. */
+export function regionalAnnexHasTree(map:RegionalAnnex,x:number,y:number):boolean{
+ if(map.mask[y]?.[x]!=='#')return false
+ if(map.region==='stars')return map.index===0&&x>=4&&x<=7&&y>=3&&y<=4
+ const nature=map.region==='school'||map.region==='forest'||map.region==='water'||map.region==='snow'
+ return nature&&((x*73+y*41+17*map.index)%19)%3===0
+}
