@@ -1,0 +1,18 @@
+{
+  "mode": "manual",
+  "speakers": [
+    "ENEMY_HS_03",
+    "ENEMY_HS_11",
+    "ENEMY_HS_27",
+    "ENEMY_MG_21"
+  ],
+  "round": 4,
+  "attempts": 1,
+  "cycle": 109,
+  "utterances": [
+    "standard-hs_03-attack",
+    "standard-hs_11-attack",
+    "standard-hs_27-attack",
+    "standard-mg_21-spawn"
+  ]
+}
