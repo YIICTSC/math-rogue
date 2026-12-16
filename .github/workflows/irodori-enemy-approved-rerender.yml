@@ -1,0 +1,72 @@
+name: Reviewed approved-reference enemy voice raw rerender
+on:
+  push:
+    branches: [codex/irodori-enemy-approved-rerender]
+    paths: ['docs/irodori-enemy-resume/approved-rerender-selection.json']
+permissions:
+  contents: read
+concurrency:
+  group: irodori-approved-reviewed-rerender
+  cancel-in-progress: false
+env:
+  OMP_NUM_THREADS: '4'
+  MKL_NUM_THREADS: '4'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  SOURCE: '1dec6adbad296c611d41075b9a07ad52bb7516b3'
+  SELECTION: 'docs/irodori-enemy-resume/approved-rerender-selection.json'
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+      - name: Verify reviewed selected IDs first
+        id: plan
+        run: |
+          n=$(python3 -c 'import json,sys; n=json.load(open(sys.argv[1]))["shards"]; assert type(n) is int and 1<=n<=14; print(n)' "$SELECTION")
+          python3 scripts/irodori-enemy-raw-staging.py --source "$SOURCE" --shards "$n" --rerender-selection "$SELECTION" --plan
+          printf 'count=%s\nshards=%s\n' "$n" "$(python3 -c 'import json,sys;print(json.dumps(list(range(int(sys.argv[1])))))' "$n")" >> "$GITHUB_OUTPUT"
+  raw:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+      - name: Prepare pinned CPU inference
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg; fi
+          git clone --filter=blob:none https://github.com/Aratako/Irodori-TTS.git "$RUNNER_TEMP/irodori"
+          git -C "$RUNNER_TEMP/irodori" checkout --detach f01c08cd40c0afa62a862439a5de12f6dcf62054
+          python3 -m pip install --disable-pip-version-check uv
+          (cd "$RUNNER_TEMP/irodori" && uv sync --extra cpu --locked)
+      - name: Rerender only the reviewed input manifest
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ needs.plan.outputs.count }}
+        run: |
+          "$RUNNER_TEMP/irodori/.venv/bin/python" scripts/irodori-enemy-raw-staging.py --source "$SOURCE" --upstream "$RUNNER_TEMP/irodori" --shard "$SHARD" --shards "$SHARDS" --rerender-selection "$SELECTION" --out raw-stage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rf-reviewed-rerender-${{ github.run_id }}-shard-${{ matrix.shard }}
+          path: raw-stage/
+          retention-days: 30
