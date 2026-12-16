@@ -55,6 +55,7 @@ export interface IslandSceneProps {
   /** Read-only local design ledger; unrelated to the world save. */
   wearableDesigns?:WearableDesigns;
   outdoorFixtures?:readonly IslandOutdoorFixture[];
+  cottageExteriors?:readonly import('./islandVisitCottageProposal').LocalCottageMarker[];
   ponds?:readonly IslandPoint[];
   channel?:readonly IslandPoint[];
   waterfall?:IslandWaterfallView;

@@ -1,3 +1,4 @@
+import {createIslandCottageModels} from './islandCottageModels';
 import {createIslandResidentBodyBatch} from './islandResidentBodies3d';
 import {createIslandActorShadowBatch} from './islandActorShadows3d';
 import {islandHeroBodyBounds} from './islandHeroBounds';
@@ -201,6 +202,12 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     outdoorView?.update(items);
   };
   syncOutdoor(initial.outdoorFixtures);
+  let cottagesView:ReturnType<typeof createIslandCottageModels>|undefined;
+  const syncCottages=(markers:IslandSceneProps['cottageExteriors'])=>{
+    if(!cottagesView&&markers?.length)cottagesView=createIslandCottageModels(scene,host);
+    cottagesView?.update(markers,(x,z)=>tileHeight(get(x,z)));
+  };
+  syncCottages(initial.cottageExteriors);
 
   const shadowGeo=own(new T.CircleGeometry(1,low?10:16));shadowGeo.rotateX(-Math.PI/2);
   const actorShadows=createIslandActorShadowBatch(scene,shadowGeo,shadowMat);
@@ -665,7 +672,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     const seasonal=seasonalView.displayed();
     const stamp=seasonal.models+','+seasonal.shapes;
     if(host.dataset.islandSeasonalDrawn!==stamp)host.dataset.islandSeasonalDrawn=stamp;
-    syncFossils(props.fossilSites);syncFarm(props.farmPlots);syncPaths(props.laidPaths,props.pathCursor);syncPonds(props.ponds);syncOutdoor(props.outdoorFixtures);syncHighlands(props.highlands,props.highlandRamp);
+    syncFossils(props.fossilSites);syncFarm(props.farmPlots);syncPaths(props.laidPaths,props.pathCursor);syncPonds(props.ponds);syncOutdoor(props.outdoorFixtures);syncCottages(props.cottageExteriors);syncHighlands(props.highlands,props.highlandRamp);
     target.set(pos.x,.10,pos.z);
     if(target.distanceTo(tracking)>8)tracking.copy(target);
     else tracking.lerp(target,Math.min(1,dt*7.4));
@@ -885,7 +892,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     renderer.domElement.removeEventListener('webglcontextlost',lost);
     styling.dispose();hero.dispose();delete host.dataset.islandHeroReady;delete host.dataset.islandHeroHeight;
     if(fossilStamp)disposeFossilModel(fossilStamp);delete host.dataset.islandFossilMarkers;
-    dropFlag();dropVisitors();seasonalView.dispose();delete host.dataset.islandSeasonalDrawn;outdoorView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
+    dropFlag();dropVisitors();seasonalView.dispose();delete host.dataset.islandSeasonalDrawn;outdoorView?.dispose();cottagesView?.dispose();clearHighlands();clearPond();disposeBridgeRamps();home.dispose();delete host.dataset.islandHomeExterior;
     // Instanced attributes are owned by the mesh, not by its shared geometry.
     for(const mesh of staticInstances)mesh.dispose();
     farmMarkers.dispose();modelFactory.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();

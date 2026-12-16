@@ -1,3 +1,4 @@
+import {COTTAGE_ROOF_COLOR} from './islandCottageExterior';
 import {waveEightBodyColor} from './islandResidentWaveEightModels';
 import {waveSevenBodyColor} from './islandResidentWaveSevenModels';
 import {waveSixBodyColor} from "./islandResidentWaveSixModels";
@@ -83,7 +84,7 @@ function IslandVisitorCanvas({source,projection,world,ponds,paused,presented}:{
 }
 
 const ground={grass:'#95c382',sand:'#efd09d',sea:'#78bac6',river:'#7fc6c7',bridge:'#c08f61',plaza:'#dbb994',path:'#d1ae80'} as const;
-function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite,fieldStations,builtLodgeOrigin,laidPaths,pathCursor,ponds,channel,waterfall,outdoorFixtures,highlands,highlandRamp,seasonalPickups,getVisitorPoses,onVisitorPresented,paused,islandFlagPixels,wearableDesigns,reward}:IslandSceneProps&{reward?:IslandReward}){
+function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFloat,nearbyBug,oceanDive,fossilSites,farmPlots,homeSite,fieldStations,builtLodgeOrigin,laidPaths,pathCursor,ponds,channel,waterfall,outdoorFixtures,cottageExteriors,highlands,highlandRamp,seasonalPickups,getVisitorPoses,onVisitorPresented,paused,islandFlagPixels,wearableDesigns,reward}:IslandSceneProps&{reward?:IslandReward}){
   const rewardPosition=useRef<HTMLDivElement>(null);
   const canvas=useRef<HTMLCanvasElement>(null), size=useRef<VisitorProjection>({unit:1,x:0,z:0,width:1,height:1,ratio:1});
   const pondTiles=useMemo(()=>ponds?.length?new Map(islandPondVisualCells(world,ponds).map(p=>[p.x+','+p.z,p.sandy])):undefined,[world,ponds]);
@@ -142,6 +143,12 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
       if(waterfall)drawIslandWaterfallMark(ctx,waterfall,x+waterfall.x*unit,z+waterfall.z*unit,unit,unit);
       if(heights)for(const tile of heights.values())drawHighlandMapCell(ctx,x+tile.x*unit,z+tile.z*unit,unit,dark,highlandVisualEdges(heights,tile.x,tile.z));
       if(ramp)drawHighlandMapRamp(ctx,x+ramp.x*unit,z+ramp.z*unit,unit,dark,ramp);
+      for(const p of cottageExteriors??[]){
+        const a=x+p.x*unit,b=z+p.z*unit;
+        ctx.fillStyle='#d8ba91';ctx.fillRect(a+.13*unit,b+.18*unit,.74*unit,.70*unit);
+        ctx.fillStyle=COTTAGE_ROOF_COLOR[p.style];ctx.fillRect(a+.06*unit,b+.12*unit,.88*unit,.57*unit);
+        ctx.fillStyle='#f1d69f';ctx.fillRect(a+.08*unit,b+.38*unit,.84*unit,.04*unit);
+      }
       if(fixtures)for(const piece of fixtures)drawOutdoorFixture2d(ctx,piece,x,z,unit,dark);
       for(const path of laidPaths??[]){
         const a=x+(path.x+.05)*unit,b=z+(path.z+.05)*unit;
@@ -271,7 +278,7 @@ function IslandFallback({world,state,conditions,residents,onTileSelect,fishingFl
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):undefined;observer?.observe(el);draw();
     return()=>observer?.disconnect();
-  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,fieldStations,builtLodgeOrigin,laidPaths,pathCursor,pondTiles,channel,waterfall,fixtures,heights,ramp,seasonalPickups,flagAnchor,islandFlagPixels,wearableDesigns,reward?.id]);
+  },[world,state,residents,conditions,fishingFloat,nearbyBug,portrait,oceanDive,fossilSites,farmPlots,homeSite,fieldStations,builtLodgeOrigin,laidPaths,pathCursor,pondTiles,channel,waterfall,fixtures,cottageExteriors,heights,ramp,seasonalPickups,flagAnchor,islandFlagPixels,wearableDesigns,reward?.id]);
   return <><canvas className="gi-scene-canvas" data-island-path-inlays-2d={laidPaths?.filter(p=>p.design).length||undefined} data-island-design-flag-2d={flagAnchor&&islandFlagPixels?'posted':undefined} data-island-seasonal-2d={seasonalPickups?.length??0} data-island-lodge-2d={lodge&&[lodge.x,lodge.z].join(',')} data-island-pond-discs={pondTiles?.size||undefined} data-island-channel-2d={channel?.length||undefined} data-island-waterfall-2d={waterfall&&[waterfall.x,waterfall.z,waterfall.dx,waterfall.dz].join(",")} data-island-outdoor-2d={fixtures?.length||undefined} data-island-highland-access-style={ramp&&(ramp.style??"slope")} data-island-highland-ramp-2d={ramp&&[ramp.x,ramp.z,ramp.dx,ramp.dz].join(',')} data-island-highland-2d={heights?.size||undefined} ref={canvas} aria-hidden="true" onClick={event=>{
     if(!onTileSelect)return;
     const box=event.currentTarget.getBoundingClientRect(),{unit,x,z}=size.current;
