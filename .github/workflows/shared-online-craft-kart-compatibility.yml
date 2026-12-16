@@ -1,0 +1,46 @@
+name: Craft and Kart compatibility (localhost)
+on:
+  push:
+    branches: [codex/shared-online-craft-kart-two-client-proof]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    timeout-minutes: 12
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Render-baseline
+            source: cf64e6921ccb9dc76c2e4e45f96dc3be009a3cc7
+          - label: integrated
+            source: 136a57ed8214d1c5588cb6c72dfeb19501dafe0f
+    name: ${{ matrix.label }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: cp scripts/test-mini-dedicated-two-client-release.mjs "$RUNNER_TEMP/mini-release.mjs"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.source }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.16.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run server:build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Real localhost two-client compatibility
+        run: |
+          git rev-parse HEAD
+          cp "$RUNNER_TEMP/mini-release.mjs" scripts/test-mini-dedicated-two-client-release.mjs
+          env -u TEST_ONLINE_SERVER_URL node scripts/test-mini-dedicated-two-client-release.mjs
+      - name: Diagnostic only (historical 40-client test on the same runner)
+        if: always() && !cancelled()
+        continue-on-error: true
+        run: env -u TEST_ONLINE_SERVER_URL pnpm run test:server:minigames
