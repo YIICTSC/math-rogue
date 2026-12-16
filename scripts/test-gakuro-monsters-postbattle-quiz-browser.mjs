@@ -53,7 +53,8 @@ try{
   assert.equal(await b('学習').count(),0)
   if(threeD){
    const fixture=await save()
-   fixture.roster[0].xp=10
+   fixture.roster[0].xp=60
+   fixture.roster[0].battleWins=5
    fixture.roster[0].bond=2
    await page.evaluate(({key,fixture})=>localStorage.setItem(key,JSON.stringify(fixture)),{key,fixture})
    await launch();await act(b('つづきから'));await screen('field').waitFor()

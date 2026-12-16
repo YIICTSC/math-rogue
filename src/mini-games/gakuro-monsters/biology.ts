@@ -92,12 +92,24 @@ export function normalizeNickname(value:string) {
  return Array.from(clean).slice(0,nicknameLimit).join('').trim()
 }
 
-export type Friend={id:Id;variant?:true;nickname?:string;favorite?:true; xp:number; bond:number; pick:number; nature:number; slots?:Slots}
-export const friend=(id:Id):Friend=>({id,xp:0,bond:0,pick:0,nature:Math.floor(Math.random()*3)})
+export type Friend={id:Id;battleWins?:number;variant?:true;nickname?:string;favorite?:true; xp:number; bond:number; pick:number; nature:number; slots?:Slots}
+export const friend=(id:Id):Friend=>({id,xp:0,bond:0,battleWins:0,pick:0,nature:Math.floor(Math.random()*3)})
 export const level=(p:Friend)=>Math.min(20,1+Math.floor(p.xp/10))
 export const life=(p:Friend)=>species[p.id][5]+2*(level(p)-1)+(p.nature===2?3:0)
 export const nature=['勇敢','慎重','元気']
-export const canEvolve=(p:Friend)=>!!nextForm(p.id)&&level(p)>=3&&p.bond>=2
+// Legacy records lacked the tally: credit up to three from existing growth.
+export const trainingWins=(p:Friend)=>p.battleWins??Math.min(3,p.bond,Math.floor(p.xp/15))
+function recordTrainingWin(p:Friend){p.battleWins=Math.min(1e8,trainingWins(p)+1)}
+export function evolutionRequirements(id:Id){
+ if(!nextForm(id))return
+ if(id==='chalk')return {level:3,wins:0,bond:2}
+ const middle=ids.some(other=>nextForm(other)===id)
+ return {level:middle?12:8,wins:middle?9:6,bond:2}
+}
+export function canEvolve(p:Friend){
+ const rule=evolutionRequirements(p.id)
+ return !!rule&&level(p)>=rule.level&&trainingWins(p)>=rule.wins&&p.bond>=rule.bond
+}
 
 import type {FieldMoveCue} from './fieldBattleEffects'
 
@@ -199,13 +211,40 @@ export const moves=(p:Friend)=>families[line[p.id]].slice(0,p.id==='crab'?4:!nex
 // stable across evolutions and old saves; 6–7 are earned common techniques.
 export type Slots=[number,number,number]
 const shared=[move('きずな突き',1,5,4,{},'無属性'),move('ひらめき',1,0,4,{cleanse:true,draw:2},'毒・弱体・火傷・凍結を浄化')]
-export const catalog=(p:Friend)=>[...families[line[p.id]],...shared]
 // Temporary technique lives only in battle. It cannot be equipped or saved.
 export const particle=8
 const sparkCard=move('電光の粒',0,3,0,{charge:1,chain:true,exhaust:true},'連鎖+2 充電+1')
+export const trainingTechnique=9
+const trainingMoves:Record<string,Move>={
+ '炎':move('ともし火の連撃',1,7,0,{damagePerAttackPlayed:2},'先行攻撃１回につき威力＋２'),
+ '水':move('しぶきの輪',1,5,3,{heal:2},'体力を２回復'),
+ '草':move('朝露の庭',1,4,4,{heal:3},'体力を３回復'),
+ '虫':move('羽音の合図',1,5,2,{weak:1},'弱体１'),
+ '光':move('ひかりの合図',1,4,2,{draw:1},'１枚引く'),
+ '菌':move('こもれび胞子',1,3,2,{poison:2},'毒２'),
+ '岩':move('岩場のかまえ',1,0,7,{counter:3},'次の攻撃に反撃３'),
+ '雷':move('雷光の尾',1,5,1,{charge:1},'充電＋１'),
+ '氷':move('しも柱',1,5,1,{freeze:true},'相手の次の攻撃を弱める'),
+ '魔':move('星図のしるし',1,6,1,{weak:1},'弱体１')
+}
+const trainingMoveFor=(p:Friend)=>trainingMoves[species[p.id][1]]
+export const catalog=(p:Friend)=>[...families[line[p.id]],...shared,sparkCard,trainingMoveFor(p)]
+export const trainingTechniqueLevel=5
+export const trainingTechniqueWins=3
+export function knowsTrainingTechnique(p:Friend){
+ return p.battleWins!==undefined&&!isCrab(p.id)&&!isChalk(p.id)&&
+  level(p)>=trainingTechniqueLevel&&trainingWins(p)>=trainingTechniqueWins
+}
+export function learnedBattleTechniques(p:Friend){
+ const learned=new Map<number,string>()
+ if(p.id!=='crab'&&level(p)>=2)learned.set(4,families[line[p.id]][4].name)
+ if(knowsTrainingTechnique(p))learned.set(trainingTechnique,trainingMoveFor(p).name)
+ return learned
+}
 export const defaults=(p:Friend):Slots=>[0,1,p.pick]
 export const slots=(p:Friend):Slots=>p.slots??defaults(p)
 export function editable(p:Friend,study:number,index:number){
+ if(index===trainingTechnique)return knowsTrainingTechnique(p)
  if(index===6)return p.bond>=2
  // Retain the technique in legacy saves without requiring the retired study menu.
  if(index===7)return study>=1||p.xp>=10
@@ -231,7 +270,7 @@ export function build(p:Friend,study:number,style:Style):Slots{
   case 'combo':return [2,editable(p,study,7)?7:2,3]
  }
 }
-export const deck=(p:Friend)=>[0,1,0,2,3,...slots(p),...(p.id!=='crab'&&(level(p)>=2||isBranch(p.id))?[4]:[]),...(!nextForm(p.id)&&p.id!=='crab'?[5]:[])]
+export const deck=(p:Friend)=>[0,1,0,2,3,...slots(p),...(p.id!=='crab'&&(level(p)>=2||isBranch(p.id))?[4]:[]),...(!nextForm(p.id)&&p.id!=='crab'?[5]:[]),...(knowsTrainingTechnique(p)?[trainingTechnique]:[])]
 export type School='rival'|'member'|'captain'|'waterMember'|'waterCaptain'|'mineMember'|'mineCaptain'|'cityMember'|'cityCaptain'|'volcanoMember'|'volcanoCaptain'|'snowMember'|'snowCaptain'|'starsMember'|'starsCaptain'|'dragonMember'|'dragonCaptain'
 export type Outcome='victory'|'caught'|'defeat'|'escape'
 export const wildlife=['silk','leaf','aqua','ember','glint','spore','ripple','reed','geode','mole','spark','coil','spring','cinder','fluff','floe','wisp','veil','scale','fang'] as const
@@ -252,7 +291,7 @@ export function valid(s:Save):boolean{
  Array.isArray(s.roster)&&s.roster.every(p=>p&&ids.includes(p.id)&&
  (p.favorite===undefined||p.favorite===true)&&
  (p.nickname===undefined||typeof p.nickname==="string"&&p.nickname.length>0&&normalizeNickname(p.nickname)===p.nickname)&&
- n(p.xp)&&n(p.bond)&&n(p.nature,2)&&n(p.pick,Math.min(4,moves(p).length-1))&&(p.slots===undefined||validSlots(p,s.study,p.slots)))&&
+ n(p.xp)&&n(p.bond)&&(p.battleWins===undefined||n(p.battleWins))&&n(p.nature,2)&&n(p.pick,Math.min(4,moves(p).length-1))&&(p.slots===undefined||validSlots(p,s.study,p.slots)))&&
  Array.isArray(s.squad)&&s.squad.length>0&&s.squad.length<=6&&new Set(s.squad).size===s.squad.length&&s.squad.every(i=>n(i,s.roster.length-1))&&
  subset(s.seen,ids)&&subset(s.caught,s.seen)&&s.roster.every(p=>s.caught.includes(p.id))&&
  subset(s.wins,['member','captain','rival','waterMember','waterCaptain','mineMember','mineCaptain','cityMember','cityCaptain','volcanoMember','volcanoCaptain','snowMember','snowCaptain','starsMember','starsCaptain','dragonMember','dragonCaptain'])&&typeof s.herbs==='boolean'&&
@@ -839,7 +878,7 @@ function draw(side:Side,count:number){
 }
 function side(p:Friend,hp:number,seed?:number):Side{
  const stream:DrawStream=seed===undefined?{}:{seed}
- const result={seeds:0,mana:0,awake:false,spent:false,summon:0,mirage:0,freeze:0,burn:0,charge:0,chain:0,counter:0,hp,max:hp,guard:0,venom:0,weak:0,cards:species[p.id][1]==='雷'&&!sensorForm(p.id)?[...catalog(p),sparkCard]:catalog(p),pile:shuffled(deck(p),stream),...stream,discard:[],hand:[]}
+ const result={seeds:0,mana:0,awake:false,spent:false,summon:0,mirage:0,freeze:0,burn:0,charge:0,chain:0,counter:0,hp,max:hp,guard:0,venom:0,weak:0,cards:catalog(p),pile:shuffled(deck(p),stream),...stream,discard:[],hand:[]}
  draw(result,5);return result
 }
 type Deltas={cargo?:{packed:number;extra:number;bonus:number;remaining:number};signal?:{index:number;bonus:number;spent:number};guardSpent?:number;seed?:number;fruit?:number;awakened?:number;breath?:number;summon?:number;combo?:number;mirage?:number;dodged?:number;freeze?:number;frostCost?:number;frostLoss?:number;burn?:number;recoil?:number;chain?:number;charge?:number;discharge?:number;generated?:number;counter?:number;retaliation?:number;ratio:number;damage:number;heal:number;block:number;poison:number;weak:number;effective:boolean;damaging:boolean}
@@ -1334,7 +1373,7 @@ export function settle(s:Save,b:Battle){
    // a repeated result to grant a second reward.
    s.cup=b.cup.round+1;s.coins+=40
    const partner=s.roster[s.squad[b.active]]
-   partner.xp+=15;partner.bond++
+   recordTrainingWin(partner);partner.xp+=15;partner.bond++
   }
   return
  }
@@ -1346,6 +1385,7 @@ export function settle(s:Save,b:Battle){
   s.roster.push(friend(b.id))
  }
  if(b.outcome==='victory'||b.outcome==='caught'){
+  if(b.outcome==='victory'&&!b.foe.hp&&b.allies[b.active]?.hp>0)recordTrainingWin(lead)
   s.coins+=b.school?30:10;lead.xp+=b.school?15:10;lead.bond++
   if(b.school&&!s.wins.includes(b.school))s.wins.push(b.school)
  }
@@ -1432,7 +1472,9 @@ function fileDuel(s:Save,b:Battle,withdraw:boolean){
  const h={...old}
  if(withdraw){h.left++;h.last='left'}
  else if(won){
-  if(h.wins<2){s.coins+=h.wins?30:15;s.roster[s.squad[b.active]].bond++}
+  const active=s.roster[s.squad[b.active]]
+   if(active&&b.allies[b.active]?.hp>0)recordTrainingWin(active)
+   if(h.wins<2){s.coins+=h.wins?30:15;active.bond++}
   h.wins++;h.last='won'
  }else{h.losses++;h.last='lost'}
  record(s,b.id)

@@ -17,7 +17,7 @@ import {Tower,TowerResult} from './Tower'
 import {MeetNagi,NagiResult,nagiTip} from './MikagamiDuel'
 import Guide from './FieldGuide'
 import {guideRows} from './guide'
-import EvolutionGoal from './EvolutionGoal'
+import EvolutionGoal,{TechniqueGoal} from './EvolutionGoal'
 import {switchPreview} from './switchPreview'
 import NextRegion,{nextRegion} from './NextRegion'
 import CounterCoach from './CounterCoach'
@@ -125,6 +125,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  const [battle,storeBattle]=useState<Battle|null>(null),battleNow=useRef<Battle|null>(null)
  const setBattle=(b:Battle)=>{battleNow.current=b;storeBattle(b)}
  const [quiz,setQuiz]=useState<PendingQuiz|null>(null),pendingQuiz=useRef<PendingQuiz|null>(null),quizOffset=useRef(0)
+ const beforeTraining=useRef<{index:number;known:Map<number,string>}|null>(null)
  const [quizSummary,setQuizSummary]=useState<QuizSummary|null>(null),[quizSaveFailed,setQuizSaveFailed]=useState(false)
  const study=page==='quiz'
  React.useEffect(()=>()=>{pendingQuiz.current=null;window.clearTimeout(resultBeat.current)},[])
@@ -200,6 +201,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   field(t('最初の調査だよ。痕跡に近づいて、イトマユを見つけよう。','Your first survey: approach the trail and look for Silk.'))}
  function finish(b:Battle,aimed=false,showFinalMove=false){
   const live=current.current!,copy=structuredClone(live)
+  const index=live.squad[b.active],partner=live.roster[index]
+  beforeTraining.current=partner?{index,known:bio.learnedBattleTechniques(partner)}:null
   bio.settle(copy,b)
   if(aimed&&copy.roster.length!==live.roster.length+1)return false
   const site=fieldOrigin.current
@@ -712,6 +715,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   {partner.variant&&<strong>{'✧ '+markings(id,t)+t(' · 強さは通常と同じ',' · Same stats as normal')}</strong>}
   <p>Lv.{bio.level(partner)} · XP {partner.xp} · ♥ {partner.bond} · HP {bio.life(partner)} · {bio.nature[partner.nature]}</p>
   <EvolutionGoal s={s} index={idx} t={t}/>
+  <TechniqueGoal s={s} index={idx} t={t}/>
   <div className="gm-actions">
   <button data-creature-cry={id} onClick={()=>creatureAudio.cry(id)}>{t('鳴き声を聞く','Hear call')}</button>
   <button aria-pressed={s.walk===idx} onClick={()=>{
@@ -723,7 +727,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   <button onClick={()=>update(d=>d.roster[idx].bond++)}>{t('なでる','Pet')}</button>
   {id==='crab'&&<button className="gm-cta" onClick={()=>to('shore')}>{t('干潟で進化','Evolve on the flats')}</button>}
   {id==='golem'&&<button onClick={()=>chalkStory('partner')}>{t('進化をもう一度','Replay evolution')}</button>}
-  {bio.nextForm(id)&&<button className="gm-cta" disabled={!bio.canEvolve(partner)} onClick={()=>{if(id==='chalk')return chalkStory('partner');update(d=>bio.evolve(d.roster[idx],d));to('evolved')}}>{t('進化 · Lv.3 ＆ ♥2','Evolve · Lv.3 & ♥2')}</button>}</div>
+  {bio.nextForm(id)&&<button className="gm-cta" disabled={!bio.canEvolve(partner)} onClick={()=>{if(id==='chalk')return chalkStory('partner');update(d=>bio.evolve(d.roster[idx],d));to('evolved')}}>{t('進化 · Lv.','Evolve · Lv.')}{bio.evolutionRequirements(id)?.level}</button>}</div>
   <div className="gm-actions"><button className="gm-cta" onClick={()=>to('deck')}>{t('デッキ編集','Edit deck')}</button>
   <Affinities t={t} attacker={id}/><StrategyDesk key={idx} s={s} index={idx} t={t}/></div>
   <Profile key={idx} p={partner} index={idx} t={t} apply={saveProfile}/>
@@ -742,6 +746,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  if(page==='dex')return box(<Guide s={s} lowPower={low} t={t} selected={selected} choose={id=>{select(id);showRare(null)}} exit={()=>to(origin)} stat={stat}>
  <div className="gm-view"><Stage english={english} variant={rare===selected&&bio.hasVariant(s,selected)} monsterId={selected} workshop={selected==='gremlin'} habitat={bio.labBackground(selected)} yard={bio.yardMate(selected)} cellar={selected==='schoolwyrm'} name={bio.name(selected)} mode="dex" lowPower={low}/></div><Info id={selected} t={t} dex={s}/>
  {s.seen.includes(selected)&&<button data-creature-cry={selected} onClick={()=>creatureAudio.cry(selected)}>{t('鳴き声を聞く','Hear call')}</button>}
+ {s.roster.some(p=>p.id===selected)&&<TechniqueGoal s={s} index={s.roster.findIndex(p=>p.id===selected)} t={t}/>}
  <EchoNote id={selected} s={s} t={t}/>
  {bio.dielTarget(selected)&&<DielEntry id={selected} s={s} t={t}/>}
  {bio.isCrab(selected)&&bio.shoreComplete(s)&&<strong>{t('干潟の図鑑 3/3 · 称号「潮時計の観察者」','Flats guide 3/3 · Tidewatcher title')}</strong>}
@@ -813,11 +818,14 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   const newest=s.roster.length-1
   const recruit=caught&&s.roster[newest]?.id===b.id?s.roster[newest]:undefined
   const ready=win&&bio.canEvolve(active)?s.squad[b.active]:undefined
+  const mastery=beforeTraining.current
+  const newlyLearned=(win||caught)&&mastery&&mastery.index===s.squad[b.active]?[...bio.learnedBattleTechniques(active)].filter(([slot])=>!mastery.known.has(slot)):[]
   return box(<>{!seamless&&<div className="gm-view"><Stage english={english} variant={!caught&&active.variant} monsterId={caught?b.id:active.id} name={bio.name(caught?b.id:active.id)} forest={forest} water={water} mine={mine} city={city} volcano={volcano} snow={snow} stars={stars} dragon={dragon} mode={caught?'capture':'partner'} action={caught?'capture':win?'win':'idle'} lowPower={low}/></div>}
   <h2>{caught?bio.name(b.id)+t('が仲間になった！',' joined!'):win?b.school==='dragonCaptain'?t('竜星の研究認定証を獲得！','Ryusei certificate!'):b.school==='starsCaptain'?t('星詠みの研究認定証を獲得！','Hoshiyomi certificate!'):b.school==='snowCaptain'?t('白銀の研究認定証を獲得！','Shirogane certificate!'):b.school==='volcanoCaptain'?t('紅蓮の研究認定証を獲得！','Guren certificate!'):b.school==='cityCaptain'?t('雷明の研究認定証を獲得！','Raimei certificate!'):b.school==='mineCaptain'?t('岩峰の研究認定証を獲得！','Iwamine certificate!'):b.school==='captain'?t('若葉の研究認定証を獲得！','Wakaba certificate!'):t('勝利！','Victory!'):t('ひと休みしよう','Take a break')}</h2>
   {b.school==='dragonCaptain'&&win&&bio.eligible(s)&&<p className="gm-pass">{t('認定証 8/8 · 全国生物研究選手権への出場資格を獲得！','8/8 certificates · Eligible for the national championship!')}</p>}
   {b.school==='dragonCaptain'&&win&&cupButton}
   {win&&(b.school==='mineCaptain'||b.school==='cityCaptain'||b.school==='volcanoCaptain')&&forward}
+  {newlyLearned.map(([slot,n])=><p key={slot} className="gm-pass" data-growth-learned="" role="status">{bio.name(active.id)}{t('が「',' learned “')}{n}{t('」を覚えた！','”!')}</p>)}
   {recruit&&<div data-new-partner="">
    <strong>{s.squad.includes(newest)?t('手持ち','Team'):t('保護センター','Reserve')} · {bio.name(recruit.id)} Lv.{bio.level(recruit)} · XP {recruit.xp} · ♥ {recruit.bond}</strong>
    <EvolutionGoal s={s} index={newest} t={t} compact/>

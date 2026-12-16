@@ -51,6 +51,7 @@ export default function DeckLab({p,study,t,stat,close,apply}:Props){
  }
  function condition(n:number){
   if(p.id==='crab'&&(n===4||n===5))return n===4?t('はさみに進化','Pincer branch'):t('盾に進化','Shield branch')
+  if(n===bio.trainingTechnique)return t('Lv.'+bio.trainingTechniqueLevel+'・バトル'+bio.trainingTechniqueWins+'勝で習得','Lv. '+bio.trainingTechniqueLevel+' · '+bio.trainingTechniqueWins+' wins')
   if(n===6)return t('なつき度 ♥2','Bond ♥2')
   if(n===7)return t('経験値10で習得','Learn at 10 XP')
   if(n===5)return bio.nextForm(p.id)?t('進化で習得','Evolve'):t('必殺技 · 固定','Fixed finisher')
@@ -68,6 +69,7 @@ export default function DeckLab({p,study,t,stat,close,apply}:Props){
  <div className="gm-slots" aria-live="polite">{list.map((n,i)=><button key={i} aria-pressed={active===i} onClick={()=>focus(i)}>
  <small>0{i+1} · ⚡{cards[n].cost}</small>{cards[n].name}</button>)}</div>
  <div className="gm-techniques">{cards.map((m,n)=>{
+  if(n===bio.particle)return null
   const count=pile.filter(i=>i===n).length
   return <button key={n} disabled={!unlocked(n)} onClick={()=>select(n)}>
    <strong>⚡{m.cost} {m.name} ×{count}</strong>

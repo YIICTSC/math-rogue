@@ -4,6 +4,7 @@ import {createServer} from 'vite'
 const server=await createServer({configFile:false,server:{middlewareMode:true,watch:null,hmr:false},appType:'custom',logLevel:'silent',optimizeDeps:{noDiscovery:true}})
 after(()=>server.close())
 const game=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/biology.ts')
+function stageEvolution(p){const g=game.evolutionRequirements(p.id);if(!g)return;p.xp=Math.max(p.xp,(g.level-1)*10);p.bond=Math.max(p.bond,g.bond);if(g.wins)p.battleWins=Math.max(p.battleWins??0,g.wins)}
 const guide=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/guide.ts')
 const reserve=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/reserve.ts')
 const meadow=await server.ssrLoadModule('/src/mini-games/gakuro-monsters/Meadow.tsx')
@@ -25,7 +26,7 @@ test('capture, six-member limit, reserves, study, learn, evolve, integrity guard
  assert.equal(game.valid(JSON.parse(JSON.stringify(save))),true)
  const leader=save.roster[0]
  assert.equal(game.moves(leader).length,5)
- game.evolve(leader,save);assert.equal(leader.id,'blaze')
+ stageEvolution(leader);game.evolve(leader,save);assert.equal(leader.id,'blaze')
  assert.equal(game.moves(leader).length,6)
  assert.deepEqual(save.seen,['ember','silk','blaze'])
  game.learn(save);assert.equal(leader.xp,73)
@@ -119,7 +120,7 @@ test('report requires evidence and lab, pays once, forest requires both awards',
   const b=game.encounter(s,id)
   game.castNet(s,b,0);game.settle(s,b)
   const f=s.roster.at(-1)
-  f.xp=20;f.bond=2;game.evolve(f,s)
+  f.xp=20;f.bond=2;stageEvolution(f);game.evolve(f,s)
   assert.equal(f.id,game.nextForm(id))
   assert.ok(s.caught.includes(id)&&s.caught.includes(f.id))
  }
@@ -187,7 +188,7 @@ test('Mikagami cleanse and one counter per stance; both waterside species can be
   const duel=game.encounter(s,id)
   game.castNet(s,duel,0);game.settle(s,duel)
   const f=s.roster.at(-1)
-  f.xp=20;f.bond=2;game.evolve(f,s)
+  f.xp=20;f.bond=2;stageEvolution(f);game.evolve(f,s)
   assert.equal(f.id,game.nextForm(id))
   const battle=game.encounter(s,'glint')
   game.swap(battle,s.squad.length-1);game.ally(battle).hand=[5]
@@ -220,7 +221,7 @@ test('legacy deck order, learned techniques, per-individual editing and evolutio
  custom[0]=1
  assert.deepEqual(game.slots(p),[6,7,4])
  assert.deepEqual(game.slots(s.roster[1]),[0,1,0])
- game.evolve(p,s);assert.deepEqual(game.slots(p),[6,7,4])
+ stageEvolution(p);game.evolve(p,s);assert.deepEqual(game.slots(p),[6,7,4])
  assert.equal(game.deck(p).filter(i=>i===5).length,1)
  assert.equal(game.catalog(p)[6].name,'きずな突き')
  assert.deepEqual(game.migrate(JSON.parse(JSON.stringify(s))),s)
@@ -268,7 +269,7 @@ test('Iwamine route: import old journal, investigate, roll stones, leave, duel, 
   game.observe(s,id,true)
   const b=game.encounter(s,id)
   game.castNet(s,b,0);game.settle(s,b)
-  const p=s.roster.at(-1);p.xp=20;p.bond=2;game.evolve(p,s)
+  const p=s.roster.at(-1);p.xp=20;p.bond=2;stageEvolution(p);game.evolve(p,s)
   assert.equal(p.id,game.nextForm(id));assert.ok(game.deck(p).includes(5))
  }
  assert.equal(game.crossCave(s,solution),false)
@@ -327,7 +328,7 @@ test('Raimei: real connectivity, no bypass, both observations and prior certific
  for(const id of ['spark','coil']){
   game.observe(s,id,true)
   const b=game.encounter(s,id);game.castNet(s,b,0);game.settle(s,b)
-  const p=s.roster.at(-1);p.xp=20;p.bond=2;game.evolve(p,s)
+  const p=s.roster.at(-1);p.xp=20;p.bond=2;stageEvolution(p);game.evolve(p,s)
   assert.equal(game.nextForm(id),p.id);assert.equal(game.editable(p,100,8),false)
  }
  assert.equal(game.connectCircuit(s,turns),false)
@@ -394,7 +395,7 @@ test('Volcano: both field records, valid temperature, return to camp and certifi
  for(const id of ['spring','cinder']){
   game.observe(s,id,true)
   const b=game.encounter(s,id);game.castNet(s,b,0);game.settle(s,b)
-  const p=s.roster.at(-1);p.xp=20;p.bond=2;game.evolve(p,s)
+  const p=s.roster.at(-1);p.xp=20;p.bond=2;stageEvolution(p);game.evolve(p,s)
   assert.equal(game.nextForm(id),p.id)
  }
  assert.equal(game.finishHike(s,cool),false)
@@ -938,7 +939,7 @@ test('Sanctuary habitats recover after every step, support both orders and canno
    assert.equal(game.life(p),game.life(normal))
    assert.deepEqual(game.catalog(p),game.catalog(normal))
    assert.deepEqual(game.deck(p),game.deck(normal))
-   p.xp=20;p.bond=2;game.evolve(p,s)
+   p.xp=20;p.bond=2;stageEvolution(p);game.evolve(p,s)
    s=game.migrate(JSON.parse(JSON.stringify(s)))
    assert.equal(s.walk,i)
    assert.equal(s.roster[s.walk].variant,true)
@@ -967,7 +968,7 @@ test('Full party keeps its normal siblings; tower copies retain the actual marki
  assert.ok(game.valid(s))
  const rare=s.roster[6];s.roster[5]={...rare};delete s.roster[5].variant
  s.squad=[6,5,0,1,2,3];assert.ok(game.openTower(s,[5,6],0))
- rare.bond=4;rare.xp=20;game.evolve(rare,s)
+ rare.bond=4;rare.xp=20;stageEvolution(rare);game.evolve(rare,s)
  assert.ok(game.valid(s))
  const b=game.startFloor(s,0,0,1)
  assert.equal(game.partyFor(s,b,0).variant,undefined)
@@ -1504,7 +1505,7 @@ test('Guide: card lists preserve real slots, reserves, branch rules and evolutio
   assert.deepEqual(s,before)
  }
  const s=game.start('silk')
- Object.assign(s.roster[0],{xp:20,bond:2});game.evolve(s.roster[0],s)
+ Object.assign(s.roster[0],{xp:20,bond:2});stageEvolution(s.roster[0]);game.evolve(s.roster[0],s)
  assert.deepEqual(guide.guideFile(s,'silk').members,[])
  assert.equal(guide.guideDeck(s,'silk',0),undefined)
  assert.equal(guide.guideDeck(s,'wing',0).cards[5].editable,false)
@@ -1614,7 +1615,7 @@ test('reserve: stable individual number survives filters, team moves, evolution 
  assert.equal(s.roster[s.squad[0]],p)
  assert.deepEqual(game.slots(p),[0,1,3])
  assert.equal(s.walk,7)
- game.evolve(p,s)
+ stageEvolution(p);game.evolve(p,s)
  assert.equal(p.id,'wing')
  assert.deepEqual(shown({favorites:true,root:'silk'}),[7])
  assert.deepEqual(s.roster[1],untouched)
@@ -1727,7 +1728,7 @@ test('River: optional study never gates capture, retained slots, reserve identit
   assert.equal(game.moves(p).length,5)
   assert.ok(game.equip(p,0,[0,3,4]))
   assert.equal(game.canEvolve(p),false)
-  p.xp=20;game.evolve(p,s)
+  p.xp=20;stageEvolution(p);game.evolve(p,s)
   assert.equal(p.id,evolved);assert.equal(game.moves(p).length,6)
   assert.equal(p.nickname,'みずべ');assert.equal(p.favorite,true)
   assert.deepEqual(game.slots(p),[0,3,4])
@@ -1905,7 +1906,7 @@ test('Dew-silk: recover bad steps, retain old journals, follow partner identity 
  assert.ok(reserve.movePartner(s,7,'lead'))
  assert.ok(reserve.editProfile(s,7,{nickname:'モモ'}))
  const p=s.roster[7]
- p.xp=20;p.bond=2;game.evolve(p,s)
+ p.xp=20;p.bond=2;stageEvolution(p);game.evolve(p,s)
  assert.ok(reserve.movePartner(s,7,'reserve'))
  game.travel(s,'school')
  assert.equal(canopy.moveTrail(s,'right'),false)
@@ -2063,7 +2064,7 @@ test('Two senses: net and evolve before any experiment, preserve slots on return
   p.xp=10;p.bond=2
   assert.equal(game.moves(p).length,5);assert.ok(game.equip(p,0,[1,3,4]))
   assert.equal(game.canEvolve(p),false)
-  p.xp=20;game.evolve(p,s)
+  p.xp=20;stageEvolution(p);game.evolve(p,s)
   assert.equal(game.nextForm(id),p.id)
   assert.equal(game.moves(p).length,6);assert.deepEqual(game.slots(p),[1,3,4])
   assert.equal(game.captureRate(s,game.encounter(s,p.id)),0)
@@ -2185,7 +2186,7 @@ test('Snow delivery: study does not gate the net, ordinary growth, decks or evol
  p.xp=10;p.bond=2
  assert.equal(game.moves(p).length,5);assert.ok(game.equip(p,0,[1,3,4]))
  assert.equal(game.canEvolve(p),false)
- p.xp=20;game.evolve(p,s)
+ p.xp=20;stageEvolution(p);game.evolve(p,s)
  assert.equal(p.id,'fanfoot')
  assert.equal(game.moves(p).length,6);assert.deepEqual(game.slots(p),[1,3,4])
  assert.equal(game.captureRate(s,game.encounter(s,p.id)),0)
