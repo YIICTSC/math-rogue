@@ -27,7 +27,7 @@ import { isRushJingle, renderMiniRushCue, type MiniRushCue } from './miniRushSou
 
 import type { AttackEffectKey, CharacterAppearanceMode, StatusEffectKey } from '../types';
 import type { VisualThemeId } from '../data/visualThemes';
-import { getHumanoidEnemyVoiceProfile, type HumanoidEnemyVoiceAction, type HumanoidEnemyVoiceTarget } from '../data/humanoidEnemyVoiceLines';
+import { getHumanoidEnemyVoiceProfile, type HumanoidEnemyVoiceAction, type HumanoidEnemyVoiceProfile, type HumanoidEnemyVoiceTarget } from '../data/humanoidEnemyVoiceLines';
 import { assetUrl } from '../utils/assetPaths';
 import { WEB_PERFORMANCE_MODE, WEB_PRELOAD_ENABLED } from '../config/runtime';
 
@@ -2844,6 +2844,15 @@ class AudioService {
   ) {
       const profile = getHumanoidEnemyVoiceProfile(theme, enemyTarget, appearanceMode);
       if (!profile) return Promise.resolve(false);
+      return this.playHumanoidEnemyVoiceProfile(profile, action, maxDurationMs);
+  }
+
+  /** Play the exact profile selected in the debug audit, without name-based fallback. */
+  public playHumanoidEnemyVoiceProfile(
+      profile: HumanoidEnemyVoiceProfile,
+      action: HumanoidEnemyVoiceAction,
+      maxDurationMs = 2600,
+  ) {
       this.init();
       if (!this.ctx || !this.sfxGain || this.isMuted) return Promise.resolve(false);
       const safeAction = action.replace(/[^a-z0-9_-]/gi, '').toLowerCase();
