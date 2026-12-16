@@ -7,11 +7,11 @@ const {expansionFamilies,expansionTraits,expansionFieldSpecies,expansionSpecies}
 const bio=await vite.ssrLoadModule('/src/mini-games/gakuro-monsters/biology.ts')
 const online=await vite.ssrLoadModule('/src/mini-games/gakuro-monsters/onlineBattleEngine.ts')
 const legacy=["ember","leaf","aqua","silk","blaze","grove","tide","wing","glint","lantern","spore","cap","ripple","chime","reed","crane","geode","basalt","mole","miner","spark","volt","coil","dynamo","spring","geyser","cinder","caldera","fluff","drift","floe","berg","wisp","bloom","veil","eclipse","scale","shell","fang","wyrm","chalk","golem","oak","crab","pincer","bulwark","schoolwyrm","stray","crow","hornet","goldfish","gremlin","caddis","weaver","rootlet","reedveil","twinfin","layerbee","pendhorn","tiltguard","sledbug","fanfoot","conelet","skycone","earbat","sonarwing","starroller","skybeetle","glidlet","skysail"]
-test('205 playable forms, original numbering preserved, every family distinct',()=>{
- assert.equal(bio.ids.length,205)
- assert.equal(new Set(bio.ids).size,205)
+test('216 playable forms, original numbering preserved, every family distinct',()=>{
+ assert.equal(bio.ids.length,216)
+ assert.equal(new Set(bio.ids).size,216)
  assert.deepEqual(bio.ids.slice(0,70),legacy)
- assert.equal(new Set(bio.ids.map(bio.name)).size,205)
+ assert.equal(new Set(bio.ids.map(bio.name)).size,216)
  assert.equal(Object.keys(expansionSpecies).length,135)
  assert.equal(expansionFamilies.length,45)
  assert.equal(expansionFieldSpecies.length,45)
