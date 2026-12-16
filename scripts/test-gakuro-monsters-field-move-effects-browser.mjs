@@ -65,6 +65,19 @@ try{
    obs.observe(canvas,{attributes:true,attributeFilter:['data-field-move-effect']})
    return history
   })
+  const ending=await page.evaluateHandle(()=>{
+   const game=document.querySelector('[data-gakuro-monsters]'),audit=[]
+   const obs=new MutationObserver(()=>{
+    const finishing=game.querySelector('[data-gm-finishing]')
+    if(!finishing||audit.length)return
+    const button=[...finishing.querySelectorAll('button')].find(b=>b.textContent.trim()==='退く')
+    if(!button){audit.push({present:false});return}
+    const rect=button.getBoundingClientRect(),root=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)
+    audit.push({present:true,inert:finishing.inert,clickable:button.contains(root)})
+   })
+   obs.observe(game,{attributes:true,childList:true,subtree:true,attributeFilter:['data-gm-finishing']})
+   return audit
+  })
   const attack=()=>battle.locator('.gm-hand button:enabled').filter({has:page.locator('strong[data-factor]')})
   await act(attack().first())
   await effect('ally:attack').waitFor({state:'attached'})
@@ -85,6 +98,8 @@ try{
   const history=await effects.evaluate(rows=>rows)
   assert(history.includes('ally:attack')&&history.some(c=>c?.startsWith('foe:'))&&history.includes(null))
   assert.equal(await page.locator('[data-field-move-effect]').count(),0,'no stale cue behind quiz/results')
+  assert.deepEqual(await ending.evaluate(audit=>audit),[{present:true,inert:true,clickable:false}],
+   'the old retreat button cannot intercept the final-move beat')
   assert.deepEqual(errors,[])
   console.log('PASS',kind,history)
   await context.close()
