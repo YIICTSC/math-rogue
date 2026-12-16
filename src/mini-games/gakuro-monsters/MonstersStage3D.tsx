@@ -3,6 +3,8 @@ import {assetUrl} from '../../utils/assetPaths'
 import SkyBeetleLite from './SkyBeetleLite'
 import GliderLite from './GliderLite'
 import ExpansionBadge from './ExpansionBadge'
+import LegendBadge from './LegendBadge'
+import {isLegendVisual} from './legendCreature'
 import BattleMarks from './BattleMarks'
 import {expansionTraits} from './expansionSpecies'
 import type {Motion} from './monsterModels'
@@ -263,6 +265,7 @@ function SnowBadge({id,frame}:{id:string;frame?:number}){
 
 function Badge({id,awakened,variant,motionFrame}:{id:string;motionFrame?:number;awakened?:boolean;variant?:boolean}) {
   const [failed,setFailed]=useState('')
+  if(isLegendVisual(id))return <LegendBadge id={id} variant={variant}/>
   const expanded=expansionTraits(id)
   if(expanded)return <ExpansionBadge id={id} traits={expanded} variant={variant}/>
   if(id==='glidlet'||id==='skysail')return <GliderLite id={id} variant={variant}/>
@@ -1422,7 +1425,7 @@ export default function MonstersStage3D(props:StageProps){
     const target=host.current
     setReady(false)
     controls.current.zoom=1;controls.current.yaw=0
-    if(lowPower||!target||(!Object.hasOwn(silhouettes,monsterId)&&!expansionTraits(monsterId)))return
+    if(lowPower||!target||(!Object.hasOwn(silhouettes,monsterId)&&!expansionTraits(monsterId)&&!isLegendVisual(monsterId)))return
     let active=true
     const canvas=document.createElement('canvas')
     Object.assign(canvas.style,fill)

@@ -1,3 +1,4 @@
+import {legendResearch} from './legendaryResearch'
 import ObservationLab from './ObservationLab'
 import {EchoNote} from './EchoTrail'
 import React,{useLayoutEffect,useRef,useState} from 'react'
@@ -58,6 +59,7 @@ function englishHabitat(row:NonNullable<ReturnType<typeof expansionTraits>>,t:Tr
 function Habitat({s,id,file,t}:{s:Save;id:Id;file:File;t:Tr}){
  const {zone,wild,checks}=file
  const expansion=expansionTraits(id)
+ const legend=legendResearch(id)
  const score=Object.values(checks)
  const note=observationNote(s,id,t)
  const flags:Record<string,string>={seen:t('発見','Seen'),caught:t('仲間','Befriended'),observed:t('観察','Observed'),variant:t('模様違い','Pattern')}
@@ -66,7 +68,7 @@ function Habitat({s,id,file,t}:{s:Save;id:Id;file:File;t:Tr}){
    <small>{t('この姿の記録','Records for this form')+' '+score.filter(Boolean).length+'/'+score.length}</small>
    <div className="gm-flags">{Object.entries(checks).map(([key,v])=><span key={key}>{(v?'✓ ':'○ ')+flags[key]}</span>)}</div>
    <h2>{zones(t)[zone]}</h2>
-   {expansion?<><p>{englishHabitat(expansion,t)}</p><p>{expansion.stage===1?t('地図の「生息地の調査」から痕跡を探そう。','Follow this trail from Habitat research on the map.'):t('この姿は仲間を育てると進化で出会えるよ。','Raise a partner to discover this evolved form.')}</p></>:bio.glideStudyForm(id)?<>
+   {legend?<p>{t('地図から「伝説の調査」を開き、地域に残された手がかりを調べよう。','Open Legend expeditions from the map and follow the local clue.')}</p>:expansion?<><p>{englishHabitat(expansion,t)}</p><p>{expansion.stage===1?t('地図の「生息地の調査」から痕跡を探そう。','Follow this trail from Habitat research on the map.'):t('この姿は仲間を育てると進化で出会えるよ。','Raise a partner to discover this evolved form.')}</p></>:bio.glideStudyForm(id)?<>
     <p>{t('星竜の遺跡の水門を解いたら、「風をつかむ前あし」へ。すべるように飛ぶときと着地するときの前あしを比べ、隣の崖でも確かめよう。','After solving the Star Ruins water gate, compare the forelegs during gliding and landing, then check the next cliff.')}</p>
     <p>{id==='glidlet'?t('調査のあと、網で迎えられるよ。','Use the net after the study.'):t('この姿には進化が必要。条件は「系統」へ。','Evolve a partner to obtain this form. See Lineage.')}</p>
     <small>{t('この生き物は架空です。実際に調べられたトビトカゲの一種は、滑空中に前あしを飛膜の前ぶちに添えます。','This creature is fictional. In the study, Draco dussumieri held the leading edges of its gliding membranes with its forelimbs while gliding.')} <cite>Dehling (2017), doi:10.1371/journal.pone.0189573</cite></small>

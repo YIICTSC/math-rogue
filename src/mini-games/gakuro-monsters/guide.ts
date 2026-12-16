@@ -1,3 +1,4 @@
+import {legendResearch} from './legendaryResearch'
 import {expeditionFamily} from './expansionEcology'
 import * as bio from './biology'
 import type {Id, Region, Save, Wild} from './biology'
@@ -14,6 +15,8 @@ export type Zone=typeof guideZones[number]
 export const guideFilters=['all','seen','caught','observed','variant','hidden'] as const
 export type Filter=typeof guideFilters[number]
 export function family(id:Id){
+ const legend=legendResearch(id)
+ if(legend)return {root:id,forms:[id],wild:undefined,zone:legend.region}
  const habitat=expeditionFamily(id)
  if(habitat)return {root:habitat.forms[0].id,forms:habitat.forms.map(f=>f.id),wild:undefined,zone:habitat.region}
  const root=bio.isCrab(id)?'crab':bio.ids.find(k=>bio.nextForm(k)===id)??id

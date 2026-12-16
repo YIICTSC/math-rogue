@@ -7,6 +7,8 @@
 import {chalkActor} from './chalkActor'
 import {expansionTraits,type ExpansionId} from './expansionSpecies'
 import {sculptExpansion} from './expansionModel'
+import {isLegendVisual,type LegendVisualId} from './legendCreature'
+import {sculptLegend} from './legendModel'
 import * as T from 'three'
 
 type V = [number,number,number]
@@ -175,11 +177,12 @@ export const forms = {
   spore: ['#ff7253','cap'], cap: ['#ffbb4f','spore'],
   silk: ['#ffcf57','wing'], wing: ['#ff8eb5','silk'],
 } as const
-type VisualId=keyof typeof forms | ExpansionId
+type VisualId=keyof typeof forms | ExpansionId | LegendVisualId
 export function isSpecies(id:string):id is VisualId {
-  return Object.prototype.hasOwnProperty.call(forms,id)||!!expansionTraits(id)
+  return Object.prototype.hasOwnProperty.call(forms,id)||!!expansionTraits(id)||isLegendVisual(id)
 }
 export function previousMonsterForm(id:VisualId):VisualId {
+  if(isLegendVisual(id))return id
   const body=expansionTraits(id)
   if(body)return body.stage>1?(expansionTraits(`ex-${body.family}-${body.stage-1}`)?.id??id):id
   return forms[id as keyof typeof forms][1]
@@ -733,6 +736,7 @@ function cliffGlider(id:'glidlet'|'skysail',variant=false){
 }
 
 export function sculptMonster(requested:VisualId, request?:()=>()=>void, fail:()=>void=()=>{}, variant=false) {
+  if(isLegendVisual(requested))return sculptLegend(requested,variant)
   const proposed=expansionTraits(requested)
   if(proposed)return sculptExpansion(proposed,variant)
   const id=requested as keyof typeof forms
