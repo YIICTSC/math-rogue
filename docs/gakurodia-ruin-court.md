@@ -1,7 +1,0 @@
-# Gakurodia: the courtyard after the Stone Gate
-
-This Phase 3 slice adds an authored find within the already reachable ruins. After a durable win at the Stone Gate, the outcome points toward the pillars. Leave the arena normally and walk east into the existing courtyard. A ground-level inlay shares the interaction point at `(36,-12.4)`. Stop, stay grounded and use R or the touch button to read how the courtyard collected rain. Returning from the panel never moves the player.
-
-The open courtyard's geography is unchanged, and some visitors may walk through it before a win; the **inspection and record**, not a physical door, are gated. An unfinished, failed or unsaved battle cannot open or record it. The v1 discovery list accepts `courtRelief` only with the already allowlisted `ruinVictory`; legacy or contradictory records fail closed. Successful inspection uses the same save-first journal path. There are no item, clock, currency, learning or combat changes.
-
-Run `node scripts/test-gakuro-fantasia-ruin-court.mjs` and `CHROMIUM_PATH=... node scripts/test-gakuro-fantasia-ruin-court-browser.mjs`. The loopback test uses the actual selection/router components; Japanese desktop plays the loss and victory, whereas the touch cases prove unfinished access is denied and then test a valid prior victory slot. Verify true movement, save restoration, matching position, and debug-only guards. Physical devices/public deployment are not part of this check.

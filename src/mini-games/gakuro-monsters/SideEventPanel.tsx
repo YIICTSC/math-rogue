@@ -14,7 +14,7 @@ export function SideEventLedger({state,t,currentFeature,worldExpanded=false}:{st
  <p>{t('本筋には関係しない、小さな発見の記録です。','These small discoveries are not required for the main story.')}</p>
  <ul>{events.map(event=>{
    const point=sideEventLocation(state,event,currentFeature),recorded=sideEventDone(state,event)
-   return <li key={event.id}><strong>{t(...event.title)}</strong><small>{t(...tag[event.kind])}{recorded?' ✓':''}
+   return <li key={event.id}><strong>{t(...event.title)}</strong><small>{t(tag[event.kind][0],tag[event.kind][1])}{recorded?' ✓':''}
    {point?' · '+(point.x+1)+', '+(point.y+1):worldExpanded?' · '+t('寄り道エリア','Side area')+' '+(event.annex+1):' · '+t('フィールド','Field')}</small>
    {recorded&&<p>{t(...event.note)}</p>}</li>
  })}</ul></details>
@@ -29,7 +29,7 @@ export function SideEventPanel({event,state,t,onAction}:{event:SideEvent;state:S
  feedback==='blocked'?t('記録できませんでした。もう一度お試しください。','Could not record that. Please try again.'):
  t('記録途中','In progress')+' · '+step+'/'+stepCount
  return <section className="gm-side-card" data-gm-side-event={event.id} aria-label={t(...event.title)}>
-  <small className="gm-side-kicker">{t('寄り道 · ','Detour · ')}{t(...tag[event.kind])}</small>
+  <small className="gm-side-kicker">{t('寄り道 · ','Detour · ')}{t(tag[event.kind][0],tag[event.kind][1])}</small>
   <h2>{t(...event.title)}</h2><p>{t(...event.story)}</p>
   <p role="status" className="gm-side-status">{status}</p>
   {completed?<p className="gm-side-note">{t(...event.note)}</p>:

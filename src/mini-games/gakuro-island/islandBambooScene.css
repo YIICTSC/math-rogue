@@ -1,7 +1,0 @@
-.island-bamboo-visual{position:relative;isolation:isolate;width:100%;height:clamp(200px,47dvh,400px);overflow:hidden;border:1px solid #94baac;border-radius:15px;background:#8fc6c1}
-.island-bamboo-map-view,.island-bamboo-canvas{position:absolute;inset:0;width:100%;height:100%}
-.island-bamboo-canvas[data-visible=false]{visibility:hidden}
-.island-bamboo-canvas canvas{display:block;width:100%;height:100%}
-.island-bamboo-map-view[data-visible=false]{display:none}
-@media(max-width:520px){.island-bamboo-visual{height:clamp(175px,37dvh,255px)}}
-@media(max-height:500px) and (orientation:landscape){.island-bamboo-visual{height:clamp(142px,47dvh,215px)}}
