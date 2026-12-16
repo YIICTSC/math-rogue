@@ -82,7 +82,16 @@ try{
   const trace=field.locator('[data-expedition-trace]')
   const origin=phone?null:await trace.getAttribute('style')
   await act(field.locator('[data-field-action=observe]'))
-  const watch=screen('expeditionWatch');await watch.waitFor()
+  const watch=screen('expeditionWatch')
+  try{await watch.waitFor()}catch(error){
+   await page.screenshot({path:out+'/'+kind+'-observe-failure.png'})
+   const detail=await page.evaluate(()=>{
+    const save=JSON.parse(localStorage.getItem('learning_rogue.gakuro-monsters.v1')||'{}')
+    return {screen:document.querySelector('[data-gakuro-monsters]')?.getAttribute('data-gakuro-monsters'),position:[save.region,save.x,save.y,save.regionalAnnex],target:document.querySelector('[data-expedition-target]')?.getAttribute('data-expedition-target'),status:document.querySelector('.gm-foot')?.textContent}
+   })
+   console.log(kind+' observe failure '+JSON.stringify(detail),errors)
+   throw error
+  }
   await page.screenshot({path:out+'/'+kind+'-observe.png'})
   await act(b('フィールドへ戻る',watch))
   await act(field.locator('[data-field-action=battle]'))
