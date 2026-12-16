@@ -38,7 +38,9 @@ function readState(p:any):BattleView|undefined{
  if(!p||p.version!==1||!isSeat(p.seat)||!isSeat(p.turn)||!Number.isSafeInteger(p.revision)||p.revision<0||!['playing','finished'].includes(p.phase)||!(p.winner===null||isSeat(p.winner)))return
  if(!Array.isArray(p.players)||p.players.length!==2||p.players.some((player:any)=>!player||!Number.isInteger(player.active)||!Number.isFinite(player.energy)||!Array.isArray(player.team)||player.team.length<1||player.team.length>3||!player.team[player.active]||player.team.some((x:any)=>!x||!isSpecies(x.id)||!Number.isInteger(x.level)||!Number.isFinite(x.hp)||!Number.isFinite(x.maxHp)||x.maxHp<=0||!Number.isFinite(x.guard))))return
  if(!Array.isArray(p.hand)||p.hand.length>12||p.hand.some((c:any)=>!c||typeof c.name!=='string'||!Number.isFinite(c.cost)||!Number.isFinite(c.damage)||!Number.isFinite(c.block)||!Number.isFinite(c.heal))||!Array.isArray(p.log)||p.log.length>30||p.log.some((l:any)=>!l||!isSeat(l.seat)||typeof l.text!=='string'))return
- return p
+ // Old server builds omit this extension; they still support standard turns.
+ if(p.pendingReplacement!=null&&!isSeat(p.pendingReplacement))return
+ return {...p,pendingReplacement:p.pendingReplacement??null}
 }
 export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,onAdventure,onTitle}:Props){
  const [selected,setSelected]=useState(()=>team.slice(0,3).map((_,i)=>i))
@@ -178,10 +180,13 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
   </section>
  }
  const s=view.state,my=s.players[s.seat],enemy=s.players[s.seat===0?1:0],own=my.team[my.active],foe=enemy.team[enemy.active]
- const yourTurn=s.turn===s.seat,ready=yourTurn&&!pending&&!confirmQuit
+ const replacement=finished?null:s.pendingReplacement
+ const chooseReplacement=replacement===s.seat
+ const yourTurn=s.turn===s.seat,ready=yourTurn&&replacement===null&&!pending&&!confirmQuit
  const last=s.log.at(-1)
  const stageAction=last?.kind==='card'?(last.seat===s.seat?'attack':'hit'):last?.kind==='switch'?'swap':undefined
  const verdict=s.winner===null?t('引き分け','Draw'):s.winner===s.seat?t('勝利！','Victory!'):t('敗北','Defeat')
+ const forfeitButton=<button type="button" data-monsters-online-forfeit disabled={pending||confirmQuit} onClick={()=>setConfirmQuit(true)}>{t('降参','Forfeit')}</button>
  const activeRow=(side:'self'|'foe',mon:typeof own)=><div className="gm-pvp-active" data-monsters-online-team={side}>
   <small>{side==='self'?t('あなた','You'):t('相手','Opponent')}</small>
   <strong data-monsters-online-active={mon.id} aria-label={name(mon.id)+' Lv. '+mon.level+' HP '+mon.hp+'/'+mon.maxHp}>{name(mon.id)} Lv. {mon.level} <span>HP {mon.hp}/{mon.maxHp}</span></strong>
@@ -195,14 +200,24 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
   {last&&<p className="gm-pvp-log" aria-live="polite">{last.text}</p>}
   {finished?<div className="gm-pvp-actions"><button className="gm-cta" onClick={()=>reset()}>{t('もう一度対戦する','Play again')}</button><button onClick={leaving}>{t('タイトルへ','Back to title')}</button></div>:
    <>
+    {replacement!==null?<div className="gm-pvp-panel gm-pvp-replacement" data-monsters-online-replacement={chooseReplacement?'self':'foe'}>
+     <h2 role="status">{chooseReplacement?t('次に出すモンスターを選んでください','Choose your next monster'):t('相手が次のモンスターを選んでいます…','The opponent is choosing their next monster…')}</h2>
+     <div className="gm-pvp-actions" aria-label={chooseReplacement?t('次に出すモンスター','Available reserve monsters'):undefined}>
+      {chooseReplacement&&my.team.map((mon,i)=>i!==my.active&&mon.hp>0&&<button type="button" className="gm-pvp-reserve" data-monsters-online-replace={i} key={i} disabled={pending||confirmQuit} onClick={()=>move({kind:'replace',index:i})}>
+       <strong>{name(mon.id)} Lv. {mon.level}</strong><small>HP {mon.hp}/{mon.maxHp}</small>
+      </button>)}
+      {forfeitButton}
+     </div>
+    </div>:<>
     <div className="gm-pvp-turn" data-monsters-online-turn role="status">{yourTurn?t('あなたの番','Your turn'):t('相手の番','Opponent’s turn')} <span>{t('エネルギー','Energy')} {my.energy}</span></div>
     <div className="gm-pvp-hand" aria-label={t('技カード','Move cards')}>{s.hand.map((card,i)=><button type="button" data-monsters-online-card key={i} disabled={!ready||card.cost>my.energy} onClick={()=>move({kind:'card',index:i})}>
      <strong>{card.name}</strong><small>{t('コスト','Cost')} {card.cost}{card.damage>0&&' · '+t('攻撃','Attack')+' '+card.damage}{card.block>0&&' · '+t('ガード','Guard')+' '+card.block}{card.heal>0&&' · '+t('回復','Heal')+' '+card.heal}</small>
     </button>)}</div>
     <div className="gm-pvp-actions">{my.team.map((mon,i)=>i!==my.active&&<button type="button" data-monsters-online-switch={i} key={i} disabled={!ready||mon.hp<=0} onClick={()=>move({kind:'switch',index:i})}>{t('交代','Switch')}：{name(mon.id)}</button>)}
      <button type="button" data-monsters-online-pass className="gm-cta" disabled={!ready} onClick={()=>move({kind:'pass'})}>{t('ターン終了','End turn')}</button>
-     <button type="button" data-monsters-online-forfeit disabled={pending||confirmQuit} onClick={()=>setConfirmQuit(true)}>{t('降参','Forfeit')}</button>
+     {forfeitButton}
     </div>
+    </>}
     {confirmQuit&&<div className="gm-pvp-panel gm-pvp-actions" role="group" aria-label={t('降参の確認','Confirm forfeit')}><p>{t('降参すると対戦が終了します。','Forfeiting ends this battle.')}</p><button type="button" onClick={()=>setConfirmQuit(false)}>{t('やめる','Cancel')}</button><button type="button" data-monsters-online-confirm-forfeit disabled={pending} onClick={()=>move({kind:'forfeit'})}>{t('降参する','Confirm forfeit')}</button></div>}
    </>}
  </section>
