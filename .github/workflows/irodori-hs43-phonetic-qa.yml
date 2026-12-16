@@ -1,0 +1,63 @@
+name: Compare HS43 targeted pronunciation and timing
+on:
+  push:
+    branches: [codex/irodori-unapproved-reference-raw]
+    paths:
+      - '.github/workflows/irodori-hs43-phonetic-qa.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_XET: '1'
+      TORCH_FORCE_WEIGHTS_ONLY_LOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49875373836'
+          name: hs43-phonetic-provisional-r11
+          path: ${{ runner.temp }}/hs43-r11
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49870496119'
+          name: unapproved-legacy-anchored-audition-pilot
+          path: ${{ runner.temp }}/hs43-r10
+      - name: Set up isolated public CPU diagnostic model
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get -qq update; sudo apt-get install -y -qq --no-install-recommends ffmpeg; fi
+          python -m venv "$RUNNER_TEMP/provisional-voice-diagnostic"
+          v="$RUNNER_TEMP/provisional-voice-diagnostic/bin/python"
+          "$v" -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.8.0' 'torchaudio==2.8.0'
+          "$v" -m pip install 'speechbrain==1.0.3' 'soundfile==0.13.1' 'huggingface_hub==0.34.4' 'faster-whisper==1.2.1' 'pykakasi==2.3.0'
+          "$v" -c 'import os; from huggingface_hub import snapshot_download; snapshot_download("speechbrain/spkrec-ecapa-voxceleb",revision="a9f171aee6b706ea72b35dfe6d9dbd07947c2555",local_dir=os.path.join(os.environ["RUNNER_TEMP"],"ecapa"),allow_patterns=["*.ckpt","*.yaml","*.txt","README.md"])'
+          "$v" -c 'from huggingface_hub import HfApi; card=HfApi().model_info("speechbrain/spkrec-ecapa-voxceleb",revision="a9f171aee6b706ea72b35dfe6d9dbd07947c2555").card_data; print("Official model-card license:", card.get("license")); assert card.get("license")=="apache-2.0"'
+          "$v" -c 'from faster_whisper import WhisperModel; WhisperModel("medium",device="cpu",compute_type="int8",cpu_threads=4)'
+      - name: Compare local clips only, no cloud inference
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          "$RUNNER_TEMP/provisional-voice-diagnostic/bin/python" scripts/qa-irodori-hs43-phonetic.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hs43-r11" "$RUNNER_TEMP/hs43-r10" "$RUNNER_TEMP/ecapa" "$RUNNER_TEMP/legacy-hs43-qa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hs43-r11-provisional-qa
+          path: ${{ runner.temp }}/legacy-hs43-qa
+          retention-days: 30
