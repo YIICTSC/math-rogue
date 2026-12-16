@@ -207,7 +207,7 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
   }
   return result
  }
- const kind=vfx&&(['burst','heal','absorb','guard','normal'] as const).find(k=>k===vfx.kind)
+ const kind=vfx?(['burst','heal','absorb','guard','normal'] as const).find(k=>k===vfx.kind):undefined
  const verdict=s.winner===null?t('引き分け','Draw'):s.winner===s.seat?t('勝利！','Victory!'):t('敗北','Defeat')
  const forfeitButton=<button type="button" data-monsters-online-forfeit disabled={pending||confirmQuit} onClick={()=>setConfirmQuit(true)}>{t('降参','Forfeit')}</button>
  const activeRow=(side:'self'|'foe',mon:typeof own)=><div className="gm-pvp-active" data-monsters-online-team={side}>
