@@ -1,5 +1,7 @@
 import {fieldMoveSeconds,installFieldBattleEffects,type FieldMoveCue} from './fieldBattleEffects'
 import {fieldReaction} from './fieldBehavior'
+import {installFieldNpcVisuals} from './fieldNpcVisual'
+import type {FieldNpcActor} from './fieldNpcCast'
 import type {ManualFieldMotion} from './continuousFieldMovement'
 import {useEffect,useRef,useState} from 'react'
 import type * as Three from 'three'
@@ -28,7 +30,7 @@ export type OpenFieldPicker=(clientX:number,clientY:number)=>{x:number;y:number}
 import {isLegendVisual} from './legendCreature'
 import {legendEvidenceMeshes} from './legendEvidenceModel'
 
-type Props={areaKey:string;researchTrail?:{x:number;y:number;legendId?:string};regionalAnnex?:RegionalAnnex;regionalPassages?:readonly AnnexPosition[];boundary?:FieldBoundary;manualMotionRef?:React.MutableRefObject<ManualFieldMotion|null>;wakeFieldRef?:React.MutableRefObject<(()=>void)|null>;crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+type Props={areaKey:string;fieldPeople?:readonly FieldNpcActor[];researchTrail?:{x:number;y:number;legendId?:string};regionalAnnex?:RegionalAnnex;regionalPassages?:readonly AnnexPosition[];boundary?:FieldBoundary;manualMotionRef?:React.MutableRefObject<ManualFieldMotion|null>;wakeFieldRef?:React.MutableRefObject<(()=>void)|null>;crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -143,6 +145,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
   const crater=initial.crater?installCraterLandscape(T,scene,{xOf,zOf,hill}):undefined
   const annex=ridge??crater
   const yAt=(x:number,y:number)=>crater?craterHeight(x,y):ridge?ridgeHeight(x,y):hill(y)
+  const fieldPeople=installFieldNpcVisuals(T,scene,(x,y)=>[xOf(x),yAt(x,y),zOf(y)])
   const worldHeight=(wx:number,wz:number)=>yAt(wx+7,wz*sin60+4.5)
   const clearView=initial.regionalAnnex?installRegionalAnnexLandscape(T,scene,{xOf,zOf,hill},initial.regionalAnnex):annex?annex.clearView:initial.dragon?installRyuseiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.dragon):initial.stars?installHoshiyomiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.stars):initial.snow?installShiroganeLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.snow):initial.volcano?installGurenLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.volcano):initial.city?installRaimeiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.city):initial.mine?installIwamineLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.mine):initial.river?installMikagamiLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.river):initial.campus?installSchoolLandscape(T,scene,{xOf,zOf,hill},initial.trees,initial.campus):landscape(T,scene,initial.trees)
   // Battle, chase view and overhead board share the same field and renderer.
@@ -287,6 +290,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     camera.updateProjectionMatrix()
   }
   function pose(p:Props,x:number,y:number,phase:number,moving:boolean,arc:number,cameraBlend:number,clock:number,battleAge:number,quietMotion:boolean,wake:()=>void,safe?:readonly [number,number]){
+    fieldPeople.sync(p.fieldPeople??[],x,y,wake,!!p.battleView)
     senior.pose(phase,moving&&cameraBlend===0?(p.stepMs===73?'run':'walk'):'idle')
     senior.root.position.set(xOf(x),yAt(x,y),zOf(y))
     senior.root.rotation.y=Math.atan2(p.dx,p.dy)
@@ -397,7 +401,7 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
       if('displayField' in m)m.displayField(near?.65:1,a.id==='lantern'?.97:.68)
     }
   }
-  return {get camera(){return panorama?follow:camera},resize,pose,clearTeam,picker,get battleShot(){return battleShot},get campusOccluded(){return campusOccluded},get immersive(){return panorama}}
+  return {get camera(){return panorama?follow:camera},resize,pose,clearTeam,clearPeople:fieldPeople.dispose,peopleState:fieldPeople.state,picker,get battleShot(){return battleShot},get campusOccluded(){return campusOccluded},get immersive(){return panorama}}
 }
 
 // Read only accepted Meadow steps; no private navigation, save or game clock.
@@ -490,6 +494,7 @@ export default function ForestStage(props:Props){
          }else delete surface.dataset.fieldMoveEffect
          if(current.battleView)surface.dataset.fieldBattleCamera=stage.battleShot
          else delete surface.dataset.fieldBattleCamera
+         surface.dataset.fieldPeople=current.battleView?'':stage.peopleState()
          if(stage.campusOccluded)surface.dataset.campusOcclusion='cutaway'
          else delete surface.dataset.campusOcclusion
          surface.dataset.projection=stage.immersive?'perspective':'board'
@@ -510,7 +515,7 @@ export default function ForestStage(props:Props){
          try{
            // Swap terrain inside the same renderer/canvas; the previous frame
            // stays visible until the new terrain is ready to render.
-           stage.clearTeam();disposeScene()
+           stage.clearTeam();stage.clearPeople();disposeScene()
            scene=new T.Scene()
            stage=forest(T,surface,scene,senior,models,p)
            if(p.pickRef)p.pickRef.current=stage.picker
@@ -524,7 +529,7 @@ export default function ForestStage(props:Props){
        if(battleChanged){battleStart=performance.now();layoutDirty=true}
        if(!p.battleView){safe=undefined;layoutDirty=true;if(slot){battleLayout.unobserve(slot);slot=null}}
        const lookChanged=p.look?.yaw!==current.look?.yaw||p.look?.pitch!==current.look?.pitch
-       const changed=lookChanged||battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||p.dashReaction!==current.dashReaction||
+       const changed=p.fieldPeople!==current.fieldPeople||lookChanged||battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||p.dashReaction!==current.dashReaction||
          p.researchTrail?.x!==current.researchTrail?.x||p.researchTrail?.y!==current.researchTrail?.y||p.researchTrail?.legendId!==current.researchTrail?.legendId||
          p.actors.length!==current.actors.length||p.actors.some((a,i)=>{
            const old=current.actors[i]
@@ -547,7 +552,7 @@ export default function ForestStage(props:Props){
      }
      const size=new ResizeObserver(invalidateLayout)
      const viewport=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)wake()}):null
-     detach=()=>{if(current.pickRef?.current===stage.picker)current.pickRef.current=null;if(current.wakeFieldRef?.current===wake)current.wakeFieldRef.current=null;battleLayout.disconnect();stage.clearTeam();size.disconnect();viewport?.disconnect();document.removeEventListener('visibilitychange',wake);reduced.removeEventListener('change',wake)}
+     detach=()=>{if(current.pickRef?.current===stage.picker)current.pickRef.current=null;if(current.wakeFieldRef?.current===wake)current.wakeFieldRef.current=null;battleLayout.disconnect();stage.clearTeam();stage.clearPeople();size.disconnect();viewport?.disconnect();document.removeEventListener('visibilitychange',wake);reduced.removeEventListener('change',wake)}
      size.observe(surface);viewport?.observe(surface);document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake)
      wake()
    }
