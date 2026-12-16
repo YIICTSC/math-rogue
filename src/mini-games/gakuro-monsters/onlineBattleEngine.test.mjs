@@ -64,6 +64,8 @@ test('status support is effective even on a zero-damage card',()=>{
  const m=seeds.map(seed=>createMatch([[{id:'silk',level:1}],[{id:'ember',level:1}]],seed)).find(s=>viewMatch(s,0).hand.some(c=>c.name==='糸の壁'))
  assert(m)
  const index=viewMatch(m,0).hand.findIndex(c=>c.name==='糸の壁')
+ assert.deepEqual(viewMatch(m,0).hand[index].description,{ja:'弱体 1',en:'Weaken 1'})
+ assert(!JSON.stringify(viewMatch(m,1)).includes('Weaken 1'))
  const before=viewMatch(m,1).players[1].team[0].hp
  assert(applyMove(m,0,{kind:'card',index},0))
  const [ally,foe]=viewMatch(m,1).players
@@ -131,4 +133,17 @@ test('no surviving bench resolves the battle immediately',()=>{
  assert.equal(v.winner,0)
  assert.equal(v.pendingReplacement,null)
  assert.equal(applyMove(m,1,{kind:'replace',index:0},1),false)
+})
+
+test('online card details do not describe unsupported solo-only effects',()=>{
+ const m=createMatch([[{id:'spark',level:10}],[{id:'silk',level:8}]],17)
+ const ally=m.players[0].team[0]
+ ally.hand=[1,2,3]
+ ally.cards[1]={...ally.cards[0],charge:2,freeze:true,mirage:true}
+ ally.cards[2]={...ally.cards[0],damagePerCardPlayed:2,draw:1,cleanse:true,exhaust:true}
+ ally.cards[3]={...ally.cards[0],poison:2,burn:1}
+ const [soloOnly,combo,statuses]=viewMatch(m,0).hand
+ assert.equal(Object.hasOwn(soloOnly,'description'),false)
+ assert.match(combo.description.en,/earlier card.*Clear poison.*Draw 1.*Does not return/)
+ assert.equal(statuses.description.en,'Poison 2 · Burn 1')
 })
