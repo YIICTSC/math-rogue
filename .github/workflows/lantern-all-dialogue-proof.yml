@@ -1,0 +1,55 @@
+name: Lantern War all dialogue portrait proof
+on:
+  push:
+    branches: [codex/lantern-war-all-dialogue-proof]
+permissions:
+  contents: read
+jobs:
+  all-dialogue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [portrait, short-landscape, desktop]
+        include:
+          - viewport: portrait
+            width: 390
+            height: 844
+          - viewport: short-landscape
+            width: 568
+            height: 320
+          - viewport: desktop
+            width: 1200
+            height: 760
+    env:
+      PORTRAIT_W: ${{ matrix.width }}
+      PORTRAIT_H: ${{ matrix.height }}
+      QA_OUTPUT: ${{ runner.temp }}/portrait-proof
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/sprites/lantern-war
+            public/sprites/high-school/characters-idle-sheets
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-lantern-war-all-dialogue-browser.mjs
+      - if: matrix.viewport == 'short-landscape'
+        run: node scripts/test-lantern-war-story-portrait-browser.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-conversation-portraits-${{ matrix.viewport }}
+          path: ${{ runner.temp }}/portrait-proof
+          if-no-files-found: ignore
