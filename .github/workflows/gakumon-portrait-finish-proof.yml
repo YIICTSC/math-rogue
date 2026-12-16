@@ -1,0 +1,29 @@
+name: Gakumon portrait finish proof
+on:
+  push:
+    branches: [codex/gakumon-portrait-finish-proof]
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm exec playwright install chromium --with-deps
+      - run: |
+          git show 29302abbb4d202593f6185b5267a7820a405cc05:src/mini-games/gakuro-monsters/LateExpansionIllustration.tsx > src/mini-games/gakuro-monsters/__qaOldLateExpansionIllustration.tsx
+          VITE_ENABLE_DEBUG_FEATURES=true pnpm exec vite --host 127.0.0.1 --port 4197 > /tmp/gm-paint-vite.log 2>&1 &
+          for retry in {1..80}; do curl -fsS http://127.0.0.1:4197/ >/dev/null && break; sleep 2; done
+          node scripts/test-gakumon-portrait-finish-preview.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gakumon-portrait-finish-preview
+          path: tmp/gakumon-portrait-finish/
