@@ -39,7 +39,7 @@ function playback(track: Track): Selection {
 export function monstersTrack({ page, region, time, study, battle }: Screen): Track {
   if (study) return 'math'
   switch (page) {
-    case 'title': case 'intro': case 'confirm': return 'menu'
+    case 'title': case 'onlineBattle': case 'intro': case 'confirm': return 'menu'
     case 'shop': return 'shop'
     case 'lab': case 'workshop': return 'dungeon_science'
     case 'classroom': return 'dungeon_library'
