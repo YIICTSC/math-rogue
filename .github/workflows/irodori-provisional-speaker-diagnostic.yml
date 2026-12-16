@@ -40,7 +40,7 @@ jobs:
           "$v" -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.8.0' 'torchaudio==2.8.0'
           "$v" -m pip install 'speechbrain==1.0.3' 'soundfile==0.13.1' 'huggingface_hub==0.34.4'
           "$v" -c 'import os; from huggingface_hub import snapshot_download; snapshot_download("speechbrain/spkrec-ecapa-voxceleb",revision="a9f171aee6b706ea72b35dfe6d9dbd07947c2555",local_dir=os.path.join(os.environ["RUNNER_TEMP"],"ecapa"),allow_patterns=["*.ckpt","*.yaml","*.txt","README.md"])'
-          grep -q 'license: apache-2.0' "$RUNNER_TEMP/ecapa/README.md"
+          "$v" -c 'from huggingface_hub import HfApi; card=HfApi().model_info("speechbrain/spkrec-ecapa-voxceleb",revision="a9f171aee6b706ea72b35dfe6d9dbd07947c2555").card_data; print("Official model-card license:", card.get("license")); assert card.get("license")=="apache-2.0"'
       - name: Compare local clips only, no cloud inference
         env:
           HF_HUB_OFFLINE: '1'
