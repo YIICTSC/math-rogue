@@ -12,7 +12,7 @@ const server=createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/b
 await new Promise(r=>server.listen(5199,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true});
 try{
-const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const page=await browser.newPage();const errors=[],endpoints=[];page.on('pageerror',e=>errors.push(e.message));page.on('websocket',ws=>endpoints.push(ws.url()));
 if(remote){await page.route('**/__mini_test',r=>r.fulfill({contentType:'text/html',body:'<script type="module" src="/__mini_bundle.js"></script>'}));await page.route('**/__mini_bundle.js',r=>r.fulfill({contentType:'text/javascript',body:bundle.outputFiles[0].text}));}
 await page.goto(remote?'http://127.0.0.1:5173/__mini_test':'http://127.0.0.1:5199');await page.waitForFunction(()=>window.KartRoom&&window.CraftRoom);
 const result=await page.evaluate(async()=>{
@@ -20,8 +20,8 @@ const until=async(fn,timeout=15000,label='waiting for state')=>{const end=Date.n
 const q={id:'q',mode:'ADDITION',question:'1+1',options:['1','2','3','4'],correct:1};const lesson={title:'test',questions:[q,{...q,id:'q2'},{...q,id:'q3'}]};
 const karts=[],crafts=[],kartStates=[],craftStates=[],replies=[];
 try{
-const k=new window.KartRoom(w=>kartStates[0]=w,()=>{});karts.push(k);await k.create('Host',0,0);k.setLaps(2);k.setLesson(lesson);await until(()=>kartStates[0].laps===2&&kartStates[0].lesson);
-await Promise.all(Array.from({length:1},async(_,i)=>{const g=new window.KartRoom(w=>kartStates[i+1]=w,()=>{});karts.push(g);await g.join(k.code,'Guest '+i,i%3);}));await until(()=>Object.keys(kartStates[0].players).length===2);
+const k=new window.KartRoom(w=>kartStates[0]=w,()=>{});karts.push(k);k.transport='server';await k.create('Host',0,0);k.setLaps(2);k.setLesson(lesson);await until(()=>kartStates[0].laps===2&&kartStates[0].lesson);
+await Promise.all(Array.from({length:1},async(_,i)=>{const g=new window.KartRoom(w=>kartStates[i+1]=w,()=>{});karts.push(g);g.transport='server';await g.join(k.code,'Guest '+i,i%3);}));await until(()=>Object.keys(kartStates[0].players).length===2);
 k.start(false);await until(()=>kartStates[0].phase==='race',7000);
 for(const room of karts)room.send({type:'input',steer:.5,brake:false,drift:false});await until(()=>Object.values(kartStates[0].players).every(p=>p.speed>0));
 Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));const time=kartStates[0].time;await until(()=>kartStates[1]?.time>time+.3,15000,'dedicated Kart time while both clients are hidden');if(kartStates[0].paused||kartStates[1].paused)throw Error('Server paused for browser visibility');
@@ -37,5 +37,7 @@ const saved=window.loadIsland();for(const room of crafts)room.close();const resu
 return {kartPlayers:2,craftPlayers:2,quiz:true,resume:true,hostTransfer:true,backgroundSimulation:true};
 }finally{for(const room of karts)room.close();for(const room of crafts)room.close();}
 });
-assert.deepEqual(errors,[]);console.log('PASS dedicated minigames:',JSON.stringify(result));
+assert.deepEqual(errors,[]);
+for(const route of ['/kart','/craft'])assert.ok(endpoints.filter(url=>url==='ws://127.0.0.1:10093'+route).length>=2,route+' had two concurrent local sockets');
+assert.ok(endpoints.every(url=>url.startsWith('ws://127.0.0.1:10093/')),JSON.stringify(endpoints));console.log('PASS dedicated minigames:',JSON.stringify(result));
 }finally{await browser.close();await new Promise(r=>server.close(r));backend?.kill();}
