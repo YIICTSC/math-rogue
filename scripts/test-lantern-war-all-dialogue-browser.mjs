@@ -121,7 +121,7 @@ window.portraitFixture={ids,report:checkContext(),preload,checkPair,render};
    results.push(...actor);
    const captured=await page.screenshot({animations:'disabled',type:'jpeg',quality:74});
    const thumbW=width<500?136:174,thumbH=Math.round(thumbW*height/width);
-   const k=thumbs.length,cols=width<500?8:7,j=await sharp(captured).resize(thumbW,thumbH).jpeg().toBuffer();
+   const k=thumbs.length/2,cols=width<500?8:7,j=await sharp(captured).resize(thumbW,thumbH).jpeg().toBuffer();
    thumbs.push({input:j,left:(k%cols)*thumbW,top:Math.floor(k/cols)*(thumbH+19)});
    thumbs.push({input:Buffer.from('<svg width="'+thumbW+'" height="19"><text x="'+thumbW/2+'" y="14" fill="#fff" font-family="sans-serif" font-size="10" text-anchor="middle">'+id+'</text></svg>'),left:(k%cols)*thumbW,top:Math.floor(k/cols)*(thumbH+19)+thumbH});
   }
