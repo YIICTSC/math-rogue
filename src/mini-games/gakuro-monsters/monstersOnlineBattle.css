@@ -49,3 +49,19 @@
  .gm-pvp .gm-pvp-panel{padding-block:6px}
  .gm-pvp-members li{padding:4px 6px}
 }
+
+.gm-pvp .gm-pvp-replacement{border-color:#f9d271;background:#214b40}
+.gm-pvp .gm-pvp-replacement h2{color:#ffe795}
+.gm-pvp-reserve{display:grid;flex:1;min-width:min(116px,100%);align-content:center;gap:2px;text-align:start}
+.gm-pvp-reserve small{font-size:.85em}
+@media(max-height:430px)and(orientation:landscape){
+ .gm-pvp-battle:has(.gm-pvp-replacement) .gm-pvp-arena{height:clamp(42px,16dvh,65px)}
+ .gm-pvp-battle .gm-pvp-replacement{gap:4px;padding-block:5px}
+}
+
+.gm-pvp-host-controls{display:flex;align-items:end;flex-wrap:wrap;gap:8px;min-width:0}
+.gm-pvp-host-controls select{min-height:44px;box-sizing:border-box;max-width:100%;border:2px solid #80beaa;border-radius:10px;
+ background:#f5ffe8;color:#143c3a;font:inherit;padding:.25em .5em;font-size:.9em}
+.gm-pvp-host-controls select:focus-visible{outline:3px solid #f9d271;outline-offset:2px}
+.gm-pvp [data-monsters-online-room-level-rule]{font-weight:700;color:#ffe795}
+.gm-pvp .gm-strip [data-monsters-online-room-level-rule]{margin-inline-start:auto;text-align:end;font-size:.78em}

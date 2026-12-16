@@ -4,15 +4,15 @@ import {getCardDamage, getCardPlayCost} from '../../utils/cardDamage'
 
 export type Seat=0|1
 export type TeamMember={id:Id;level:number}
-export type BattleMove={kind:'card';index:number}|{kind:'switch';index:number}|{kind:'pass'}|{kind:'forfeit'}
+export type BattleMove={kind:'card';index:number}|{kind:'switch';index:number}|{kind:'replace';index:number}|{kind:'pass'}|{kind:'forfeit'}
 export type OnlineCard={name:string;cost:number;damage:number;block:number;heal:number;kind:'attack'|'support'}
 type PublicMonster=TeamMember&{hp:number;maxHp:number;guard:number;poison:number;burn:number;weak:number}
 type PublicPlayer={active:number;team:PublicMonster[];energy:number;handCount:number}
 type BattleLog={seat:Seat;kind:'card'|'switch'|'pass'|'forfeit'|'ko'|'status'|'draw';text:string}
-export type BattleView={version:1;phase:'playing'|'finished';turn:Seat;revision:number;seat:Seat;players:[PublicPlayer,PublicPlayer];hand:OnlineCard[];log:BattleLog[];winner:Seat|null}
+export type BattleView={version:1;phase:'playing'|'finished';turn:Seat;pendingReplacement:Seat|null;revision:number;seat:Seat;players:[PublicPlayer,PublicPlayer];hand:OnlineCard[];log:BattleLog[];winner:Seat|null}
 type Monster=PublicMonster&{cards:Move[];pile:number[];discard:number[];hand:number[];exhausted:number[]}
 type Player={active:number;team:Monster[];energy:number;played:number;attacks:number}
-export type OnlineBattle={phase:BattleView['phase'];turn:Seat;revision:number;turnCount:number;players:[Player,Player];log:BattleLog[];winner:Seat|null;rng:number}
+export type OnlineBattle={phase:BattleView['phase'];turn:Seat;pendingReplacement:Seat|null;revision:number;turnCount:number;players:[Player,Player];log:BattleLog[];winner:Seat|null;rng:number}
 
 const validObject=(value:unknown):value is Record<string,unknown>=>typeof value==='object'&&value!==null&&!Array.isArray(value)
 const validSpecies=(value:unknown):value is Id=>typeof value==='string'&&Object.hasOwn(species,value)
@@ -58,44 +58,48 @@ const unitFor=(match:OnlineBattle,seat:Seat)=>match.players[seat].team[match.pla
 function note(match:OnlineBattle,seat:Seat,kind:BattleLog['kind'],text:string){
  match.log.push({seat,kind,text});if(match.log.length>16)match.log.shift()
 }
-function replaceDefeated(match:OnlineBattle,seat:Seat){
+function requestReplacement(match:OnlineBattle,seat:Seat){
  const p=match.players[seat],u=unitFor(match,seat)
  if(u.hp>0)return false
  note(match,seat,'ko',species[u.id][0]+'は たおれた！')
- const next=p.team.findIndex(x=>x.hp>0)
- if(next<0){match.phase='finished';match.winner=foeOf(seat);return true}
- p.active=next
- note(match,seat,'switch',species[p.team[next].id][0]+'が 出てきた！')
+ if(!p.team.some(x=>x.hp>0)){match.phase='finished';match.winner=foeOf(seat);return true}
+ match.pendingReplacement=seat
+ match.turn=seat
+ p.energy=0
  return true
+}
+function openTurn(match:OnlineBattle,seat:Seat){
+ const p=match.players[seat],active=unitFor(match,seat)
+ active.guard=active.id==='basalt'?Math.min(16,active.guard):0
+ p.energy=3;p.played=0;p.attacks=0
+ active.discard.push(...active.hand.splice(0))
+ draw(active,handSize,match)
 }
 function beginTurn(match:OnlineBattle,seat:Seat){
  match.turn=seat
- const p=match.players[seat],u=unitFor(match,seat)
+ const u=unitFor(match,seat)
  const conditionDamage=u.poison+(u.burn>0?2:0)
  if(conditionDamage){
   u.hp=Math.max(0,u.hp-conditionDamage)
   note(match,seat,'status',species[u.id][0]+'に 状態異常のダメージ '+conditionDamage)
  }
  u.poison=Math.max(0,u.poison-1);u.burn=Math.max(0,u.burn-1)
- replaceDefeated(match,seat)
- if(match.phase==='finished')return
- const active=unitFor(match,seat)
- active.guard=active.id==='basalt'?Math.min(16,active.guard):0
- p.energy=3;p.played=0;p.attacks=0
- active.discard.push(...active.hand.splice(0))
- draw(active,handSize,match)
+ if(!requestReplacement(match,seat))openTurn(match,seat)
 }
 function endTurn(match:OnlineBattle,seat:Seat){
  const p=match.players[seat],u=unitFor(match,seat)
  u.discard.push(...u.hand.splice(0));u.weak=Math.max(0,u.weak-1);p.energy=0
- if(++match.turnCount>=maxTurns){match.phase='finished';match.winner=null;note(match,seat,'draw','ターン上限で引き分け');return}
+ match.turnCount++
+ // The fainted player's next turn is reserved for their bench choice.
+ if(match.pendingReplacement!==null)return
+ if(match.turnCount>=maxTurns){match.phase='finished';match.winner=null;note(match,seat,'draw','ターン上限で引き分け');return}
  beginTurn(match,foeOf(seat))
 }
 export function createMatch(teams:readonly [readonly TeamMember[],readonly TeamMember[]],seed=1):OnlineBattle{
  const [a,b]=teams.map(normalizeTeam)
  if(!a||!b)throw new TypeError('Invalid online battle team')
  const player=(team:TeamMember[]):Player=>({active:0,team:team.map(unit),energy:0,played:0,attacks:0})
- const match:OnlineBattle={phase:'playing',turn:0,revision:0,turnCount:0,players:[player(a),player(b)],log:[],winner:null,rng:(seed>>>0)||1}
+ const match:OnlineBattle={phase:'playing',turn:0,pendingReplacement:null,revision:0,turnCount:0,players:[player(a),player(b)],log:[],winner:null,rng:(seed>>>0)||1}
  for(const p of match.players)for(const m of p.team)shuffle(m.pile,match)
  beginTurn(match,0);return match
 }
@@ -109,12 +113,12 @@ function cardView(unit:Monster,opponent:Monster,p:Player,index:number):OnlineCar
 function validMove(move:unknown):move is BattleMove{
  if(!validObject(move))return false
  if(move.kind==='pass'||move.kind==='forfeit')return Object.keys(move).length===1
- return (move.kind==='card'||move.kind==='switch')&&Object.keys(move).length===2&&typeof move.index==='number'&&Number.isInteger(move.index)&&move.index>=0
+ return (move.kind==='card'||move.kind==='switch'||move.kind==='replace')&&Object.keys(move).length===2&&typeof move.index==='number'&&Number.isInteger(move.index)&&move.index>=0
 }
 
 export function forfeit(match:OnlineBattle,seat:Seat):boolean{
  if(match.phase!=='playing'||(seat!==0&&seat!==1))return false
- match.phase='finished';match.winner=foeOf(seat);match.revision++
+ match.phase='finished';match.winner=foeOf(seat);match.pendingReplacement=null;match.revision++
  note(match,seat,'forfeit','対戦を降参しました')
  return true
 }
@@ -122,7 +126,18 @@ export function applyMove(match:OnlineBattle,seat:Seat,move:unknown,revision:num
  if(match.phase!=='playing'||revision!==match.revision||(seat!==0&&seat!==1)||!validMove(move))return false
  if(move.kind==='forfeit')return forfeit(match,seat)
  if(match.turn!==seat)return false
- const p=match.players[seat],u=unitFor(match,seat),opponentSeat=foeOf(seat),v=unitFor(match,opponentSeat)
+ const p=match.players[seat]
+ if(match.pendingReplacement!==null){
+  if(match.pendingReplacement!==seat||move.kind!=='replace'||move.index===p.active||!p.team[move.index]?.hp)return false
+  p.active=move.index
+  match.pendingReplacement=null
+  note(match,seat,'switch',species[unitFor(match,seat).id][0]+'が 出てきた！')
+  // A forced entry is part of this turn, not an action or another status tick.
+  openTurn(match,seat)
+  match.revision++;return true
+ }
+ if(move.kind==='replace')return false
+ const u=unitFor(match,seat),opponentSeat=foeOf(seat),v=unitFor(match,opponentSeat)
  if(move.kind==='switch'){
   if(move.index===p.active||!p.team[move.index]?.hp)return false
   u.discard.push(...u.hand.splice(0));u.guard=0;p.active=move.index
@@ -145,7 +160,7 @@ export function applyMove(match:OnlineBattle,seat:Seat,move:unknown,revision:num
   v.poison=Math.min(15,v.poison+(m.poison??0));v.burn=Math.min(9,v.burn+(m.burn??0));v.weak=Math.min(6,v.weak+(m.weak??0))
   if(m.draw)draw(u,m.draw,match)
   note(match,seat,'card',card.name+(dealt?' · ダメージ '+dealt:'')+(restored?' · 回復 '+restored:'')+(card.block?' · ガード '+card.block:''))
-  const defeated=replaceDefeated(match,opponentSeat)
+  const defeated=requestReplacement(match,opponentSeat)
   if(defeated&&match.phase==='playing')endTurn(match,seat)
  }
  match.revision++;return true
@@ -156,7 +171,7 @@ export function viewMatch(match:OnlineBattle,seat:Seat):BattleView{
   active:p.active,energy:p.energy,handCount:p.team[p.active].hand.length,
   team:p.team.map(({id,level,hp,maxHp,guard,poison,burn,weak})=>({id,level,hp,maxHp,guard,poison,burn,weak}))
  })
- return {version:1,phase:match.phase,turn:match.turn,revision:match.revision,seat,players:[pub(match.players[0]),pub(match.players[1])],
-  hand:match.phase==='playing'?own.hand.map((_,i)=>cardView(own,opponent,match.players[seat],i)):[],
+ return {version:1,phase:match.phase,turn:match.turn,pendingReplacement:match.pendingReplacement,revision:match.revision,seat,players:[pub(match.players[0]),pub(match.players[1])],
+  hand:match.phase==='playing'&&match.pendingReplacement===null?own.hand.map((_,i)=>cardView(own,opponent,match.players[seat],i)):[],
   log:match.log.map(e=>({...e})),winner:match.winner}
 }
