@@ -1,0 +1,116 @@
+name: Export exact Gakumon game art catalog
+on:
+  push:
+    branches: [codex/gakuro-monsters-catalog-art]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 823b0950194b703d8847cdb555ab14b239805a02
+          sparse-checkout: |
+            src
+            scripts
+            build-tools
+            server
+            public/sprites/gakuro-monsters
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Screenshot all native in-game 2D badge renders
+        run: |
+          mkdir -p scripts/fixtures
+          cat > scripts/fixtures/gakumon-catalog-art.html <<'ENDHTML'
+          <!doctype html><html lang="ja"><meta charset="UTF-8"><title>学ロモンスターズ 図鑑</title><style>html,body{margin:0;background:#fff}</style><div id="root"></div><script type="module" src="./gakumon-catalog-art.jsx"></script></html>
+          ENDHTML
+          cat > scripts/fixtures/gakumon-catalog-art.jsx <<'ENDJSX'
+          import React from 'react'
+          import {createRoot} from 'react-dom/client'
+          import Stage from '../../src/mini-games/gakuro-monsters/MonstersStage3D.tsx'
+          import {ids,name} from '../../src/mini-games/gakuro-monsters/biology.ts'
+          const selected=Number(new URLSearchParams(location.search).get('part')||0), start=selected*36, list=ids.slice(start,start+36)
+          if(ids.length!==205)throw new Error('Expected 205 forms, got '+ids.length)
+          window.catalogManifest=ids.map(id=>({id,name:name(id),image:id+'.png'}))
+          createRoot(document.getElementById('root')).render(<main style={{display:'grid',width:1320,gridTemplateColumns:'repeat(6,220px)'}}>{list.map(id=><article data-id={id} key={id} style={{height:190,width:220,position:'relative'}}><Stage monsterId={id} name={name(id)} mode="dex" lowPower={true}/></article>)}</main>)
+          
+          ENDJSX
+          cat > scripts/gakumon-catalog-art.mjs <<'ENDJS'
+          import assert from 'node:assert/strict'
+          import {mkdir,writeFile} from 'node:fs/promises'
+          import {createServer} from 'vite'
+          import {chromium} from 'playwright'
+          import {spawnSync} from 'node:child_process'
+          const out='/tmp/gakumon-catalog-art'
+          await mkdir(out,{recursive:true})
+          const server=await createServer({server:{host:'127.0.0.1',port:5463,strictPort:true,hmr:false}})
+          await server.listen()
+          const browser=await chromium.launch({args:['--disable-dev-shm-usage']})
+          try{
+           const page=await browser.newPage({viewport:{width:1320,height:1140},reducedMotion:'reduce'})
+           const errors=[]
+           page.on('pageerror', e=>errors.push(e.message))
+           const seen=new Set()
+           for(let part=0;part<6;part++){
+            await page.goto('http://127.0.0.1:5463/scripts/fixtures/gakumon-catalog-art.html?part='+part)
+            await page.locator('article[data-id]').first().waitFor({state:'visible',timeout:25_000})
+            const cards=await page.locator('article[data-id]').evaluateAll(async nodes=>{
+             const records=[]
+             for(const node of nodes){
+              const art=[...node.querySelectorAll('img,svg')].at(-1)
+              if(art instanceof HTMLImageElement)await art.decode()
+              if(!art)throw new Error('No render: '+node.dataset.id)
+              const rect=node.getBoundingClientRect()
+              records.push({id:node.dataset.id,x:rect.x,y:rect.y,width:rect.width,height:rect.height})
+             }
+             return records
+            })
+            assert.equal(cards.length,Math.min(36,205-part*36))
+            const file=out+'/part-'+part+'.png'
+            await page.screenshot({path:file})
+            await writeFile(out+'/part-'+part+'.json',JSON.stringify(cards))
+            for(const card of cards){assert(!seen.has(card.id));seen.add(card.id)}
+            console.log(part,'identifiable in-game badges:',cards.length)
+           }
+           assert.equal(seen.size,205)
+           const manifest=await page.evaluate(()=>window.catalogManifest)
+           assert.equal(manifest.length,seen.size)
+           assert(manifest.every(x=>seen.has(x.id)&&x.name))
+           await writeFile(out+'/manifest.json',JSON.stringify(manifest,null,2))
+           assert.deepEqual(errors,[])
+          } finally {await browser.close();await server.close()}
+          
+          ENDJS
+          node scripts/gakumon-catalog-art.mjs
+          python -m pip install Pillow
+          python - <<'ENDPY'
+          from PIL import Image
+          from pathlib import Path
+          import json
+          d=Path('/tmp/gakumon-catalog-art')
+          for j in sorted(d.glob('part-*.json')):
+           image=Image.open(j.with_suffix('.png'))
+           for c in json.loads(j.read_text()):
+            x,y,w,h=[c[k] for k in ('x','y','width','height')]
+            crop=image.crop((x,y,x+w,y+h))
+            assert len(set(crop.getdata()))>20,c['id']
+            crop.save(d/(c['id']+'.png'),optimize=True)
+           j.with_suffix('.png').unlink()
+           j.unlink()
+          files=list(d.glob('*.png'))
+          assert len(files)==205,len(files)
+          print('Validated',len(files),'cropped illustrations')
+          
+          ENDPY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gakumon-catalog-art-205
+          path: /tmp/gakumon-catalog-art
