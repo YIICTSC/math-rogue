@@ -265,7 +265,48 @@ try{
     assert.equal(await stored(a.page),a.before,'Battle result must not modify adventure progress')
     assert.deepEqual(a.errors,[])
   }
-  console.log('PASS two real isolated game clients → trained parties → invite room → two ready → host start → attack/turn → teammate switch → real KO waits → chosen reserve → forfeit result; no save mutations')
+  // Start a separate room from the same two untouched adventure saves. Only
+  // the host selects a rule; the guest receives it from the real room server.
+  for(const side of [host,guest]){
+    await begin(side,launchURL.href)
+    side.incoming.length=0
+    side.outgoing.length=0
+    side.opened.length=0
+    await control(side.page,'entry').click()
+    await mode(side.page,'entry').waitFor()
+  }
+  await control(host.page,'level-rule').selectOption('equalized')
+  await control(host.page,'host').click()
+  await mode(host.page,'room').waitFor()
+  const fairCode=(await control(host.page,'code').innerText()).trim()
+  await control(guest.page,'code-input').fill(fairCode)
+  await control(guest.page,'join').tap()
+  await mode(guest.page,'room').waitFor()
+  for(const side of [host,guest]){
+    await side.page.locator('[data-monsters-online-room-level-rule="equalized"]').waitFor()
+    assert.equal(side.opened.length,1)
+  }
+  assert.equal(host.outgoing.find(p=>p.type==='create')?.levelRule,'equalized')
+  assert.equal(guest.outgoing.find(p=>p.type==='join')?.levelRule,undefined)
+  checkProjection(host,['create'])
+  checkProjection(guest,['join'])
+  await control(host.page,'ready').click()
+  await control(guest.page,'ready').tap()
+  await control(host.page,'start').click()
+  await Promise.all([mode(host.page,'battle').waitFor(),mode(guest.page,'battle').waitFor()])
+  const [fair]=await consensus('host rule brings every monster to the same battle level',left=>left.phase==='playing')
+  assert(fair.players.every(player=>player.team.every(mon=>mon.level===10)))
+  assert(fair.players[0].team[0].maxHp<started.players[0].team[0].maxHp)
+  assert(fair.players[1].team[0].maxHp>started.players[1].team[0].maxHp)
+  for(const side of [host,guest]){
+    assert.match(await selfActive(side).innerText(),/Lv\. 10/)
+    assert.match(await rivalActive(side).innerText(),/Lv\. 10/)
+    await side.page.locator('[data-monsters-online-room-level-rule="equalized"]').waitFor()
+    assert.equal(await stored(side.page),side.before,'Equalized battle stats must not overwrite the trained team')
+    assert.deepEqual(side.errors,[])
+  }
+  await snapshot(guest,'online-match-equalized')
+  console.log('PASS two real isolated game clients → trained parties → invite room → two ready → host start → attack/turn → teammate switch → real KO waits → chosen reserve → forfeit result → second room with equalized levels; no save mutations')
 }catch(error){
   for(const a of players) {
     await snapshot(a,'online-match-failure-'+a.seat).catch(()=>{})
