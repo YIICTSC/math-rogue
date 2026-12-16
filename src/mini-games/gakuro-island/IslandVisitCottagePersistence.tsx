@@ -52,7 +52,11 @@ export function IslandVisitCottagePersistence({lang,island,snapshot,fresh,layout
        latest.code!==pending.room||latest.expiresAt<=now()||latest.cottages?.seat!==0)return {code:'stale-room'};
     return prepareApprovedIslandCottageMarker(current,{...latest.cottages,session:handle},disk,pending.value,'confirm');
    });
-   if('draft' in result){setSaved({key:identity,draft:result.draft});note('saved');}
+   if('draft' in result){
+    setSaved({key:identity,draft:result.draft});note('saved');
+    // This private, same-page notification is emitted only after IndexedDB commits.
+    window.dispatchEvent(new Event('island-private-cottage-saved'));
+   }
    else if(result.code==='storage-error')note('storage-error');
    else {
     const reload=await readIslandCottageStore(globalThis.indexedDB,identity);
