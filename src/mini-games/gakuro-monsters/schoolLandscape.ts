@@ -39,17 +39,17 @@ export function installSchoolLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,tr
     part(x,y-.67,.53,w,1.07,.98,wall,0,structure)
     part(x,y-.67,1.14,w+.19,.16,1.12,roof,0,structure)
     part(x,y-.67,1.25,w-.09,.08,.87,roof,0,structure)
-    part(x,y+schoolDoorOffsetY,.27,.33,.54,.10,0x345b68)
+    part(x,y+schoolDoorOffsetY,.27,.33,.54,.10,0x345b68,0,structure)
     if(x===sites.lab[0]||x===sites.shop[0]){
       // A clear south-facing threshold doubles as the physical entry cue.
       part(x,y+schoolDoorOffsetY+.074,.021,.63,.05,.31,0xe5c889)
       part(x,y+schoolDoorOffsetY+.183,.027,.48,.051,.18,0x658b71)
     }
     for(const s of [-1,1]){
-      part(x+s*w*.324,y-.227,.6,.33,.30,.08,0xf7efd5)
-      part(x+s*w*.324,y-.187,.6,.267,.231,.045,0x6cabbf)
+      part(x+s*w*.324,y-.227,.6,.33,.30,.08,0xf7efd5,0,structure)
+      part(x+s*w*.324,y-.187,.6,.267,.231,.045,0x6cabbf,0,structure)
     }
-    part(x,y-.148,.74,.51,.14,.06,0x41857a)
+    part(x,y-.148,.74,.51,.14,.06,0x41857a,0,structure)
   }
   // Rival research hall faces the path to its north. The lavender facade,
   // sign and gold threshold distinguish it from the lab and school.
@@ -59,15 +59,15 @@ export function installSchoolLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,tr
   part(rx,mid,.44,rivalHall.width,.88,rivalHall.depth,0xe7cbbc,0,rivalStructure)
   part(rx,mid,.944,rivalHall.width+.16,.16,rivalHall.depth+.14,0x725673,0,rivalStructure)
   part(rx,mid,1.045,rivalHall.width-.31,.092,rivalHall.depth-.04,0x9b6489,0,rivalStructure)
-  part(rx,front-.034,.29,.36,.56,.09,0x35535a)
+  part(rx,front-.034,.29,.36,.56,.09,0x35535a,0,rivalStructure)
   part(rx,front-.062,.041,.58,.063,.27,0xf4d19a)
   part(rx,front-.14,.018,.66,.035,.24,0xcfab93)
-  part(rx,front-.048,.71,.50,.132,.069,0x583e66)
-  part(rx-.105,front-.089,.714,.16,.063,.021,0xeac684,-.45)
-  part(rx+.105,front-.089,.714,.16,.063,.021,0xeac684,.45)
+  part(rx,front-.048,.71,.50,.132,.069,0x583e66,0,rivalStructure)
+  part(rx-.105,front-.089,.714,.16,.063,.021,0xeac684,-.45,rivalStructure)
+  part(rx+.105,front-.089,.714,.16,.063,.021,0xeac684,.45,rivalStructure)
   for(const side of [-1,1]){
-    part(rx+side*.51,front-.028,.46,.27,.314,.063,0x986e86)
-    part(rx+side*.51,front-.062,.46,.197,.219,.027,0x97d6da)
+    part(rx+side*.51,front-.028,.46,.27,.314,.063,0x986e86,0,rivalStructure)
+    part(rx+side*.51,front-.062,.46,.197,.219,.027,0x97d6da,0,rivalStructure)
   }
   const [hx,hy]=sites.herbs,[lx,ly]=sites.leaf
   for(const [x,y] of [[hx,hy],[lx,ly]]){
@@ -98,7 +98,9 @@ export function installSchoolLandscape(T:Engine,scene:Three.Scene,g:FieldGrid,tr
   const roofGeometry=new T.BoxGeometry(),extent=new T.Vector3(),center=new T.Vector3()
   const structures3d=structures.map(parts=>({
     mesh:mesh(parts,roofGeometry),
-    blockers:parts.map(([x,y,z,w,h,l])=>{
+    // The first three parts are the wall and two roof slabs. Trim follows
+    // their opacity without independently triggering a cutaway.
+    blockers:parts.slice(0,3).map(([x,y,z,w,h,l])=>{
       center.set(x,y,z)
       extent.set(w/2,h/2,l/2)
       return new T.Box3(center.clone().sub(extent),center.clone().add(extent))
