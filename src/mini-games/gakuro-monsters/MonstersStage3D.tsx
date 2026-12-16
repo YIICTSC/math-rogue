@@ -3,6 +3,7 @@ import {assetUrl} from '../../utils/assetPaths'
 import SkyBeetleLite from './SkyBeetleLite'
 import GliderLite from './GliderLite'
 import ExpansionBadge from './ExpansionBadge'
+import BattleMarks from './BattleMarks'
 import {expansionTraits} from './expansionSpecies'
 import type {Motion} from './monsterModels'
 import type * as Three from 'three'
@@ -46,7 +47,7 @@ type StageProps = {
   volcano?: boolean
   cardEffect?:'burst'|'heal'|'absorb'|'guard'|'normal'
   cardName?: string
-  actualDeltas?: {seed?:number;fruit?:number;damage?:number;awakened?:number;breath?:number;summon?:number;mirage?:number;combo?:number;dodged?:number;freeze?:number;frostCost?:number;frostLoss?:number;burn?:number;recoil?:number;charge?:number;discharge?:number;generated?:number;chain?:number;counter?:number;retaliation?:number;heal?:number;block?:number;poison?:number;weak?:number;effective?:boolean;damaging?:boolean;ratio?:number}
+  actualDeltas?: {cleanse?:number|boolean;seed?:number;fruit?:number;damage?:number;awakened?:number;breath?:number;summon?:number;mirage?:number;combo?:number;dodged?:number;freeze?:number;frostCost?:number;frostLoss?:number;burn?:number;recoil?:number;charge?:number;discharge?:number;generated?:number;chain?:number;counter?:number;retaliation?:number;heal?:number;block?:number;poison?:number;weak?:number;effective?:boolean;damaging?:boolean;ratio?:number}
 }
 
 const silhouettes:Record<string,[string,string]> = {
@@ -1889,6 +1890,7 @@ export default function MonstersStage3D(props:StageProps){
       {allyId&&<Badge id={allyId} variant={props.allyVariant} awakened={props.allyAwakened}/>}<Badge id={monsterId} motionFrame={frame} variant={props.variant} awakened={props.awakened}/>
     </div>}
     {floor?<TowerIntent floor={floor} intentLabel={props.intentLabel} english={english}/>:tournamentView&&<TournamentIntent intentLabel={props.intentLabel} english={english}/>}
+    {mode==='battle'&&(action==='attack'||action==='special'||action==='hit'||action==='guard')&&<BattleMarks key={'marks:'+actionKey} outcome={props.actualDeltas} kind={props.cardEffect} enemy={action==='hit'} ally={!!allyId} inset={tournamentView?arenaInset:undefined}/>}
     {floor?<div style={{...stageBox,pointerEvents:'none'}}><BattleCue key={actionKey} {...props} tournament/></div>:mode==='battle'&&<BattleCue key={actionKey} {...props}/>}
     {inspect&&ready&&<div style={{position:'absolute',display:'flex',bottom:0,left:0,right:0,justifyContent:'center',alignItems:'center',gap:3,background:'#244957b0',height:44}}>
       {['↻','+','−',text[3],text[4],'⌖'].map((s,i)=>
