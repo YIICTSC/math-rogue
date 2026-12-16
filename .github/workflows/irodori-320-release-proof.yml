@@ -38,7 +38,7 @@ jobs:
               assert b.startswith(b'OggS') and hashlib.sha256(b).hexdigest()==row['sha256'],row['id']
           caps=pathlib.Path('src/data/humanoidEnemyVoiceDuration.ts').read_text()
           import re
-          keys=re.findall(r'[\x27\x22]((?:hs|mg)_\d{2}/[a-z]+)[\x27\x22]',caps)
+          keys=re.findall(r'[\x27\x22](?:high-school|magic)/((?:hs|mg)_\d{2}/[a-z]+)[\x27\x22]',caps)
           assert len(set(keys))==13,(keys,caps)
           new_standard={r['id'][9:].replace('-','/'):r for r in new if r['id'].startswith('standard-')}
           assert set(keys)<=set(new_standard)
