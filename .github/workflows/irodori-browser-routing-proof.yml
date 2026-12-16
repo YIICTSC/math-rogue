@@ -18,5 +18,5 @@ jobs:
             package.json
       - run: |
           git log -1 --format=%H HEAD
-          rg -n 'enemy-voices-vacation|function playEnemyVoice|export.+(VoiceVolume|EnemyVoice)' src scripts -g '*.ts' -g '*.tsx' -g '*.mjs' | cut -c1-350 | head -100
+          git grep -nE 'enemy-voices-vacation|function playEnemyVoice|export.+(VoiceVolume|EnemyVoice)' -- 'src/*.ts' 'src/*.tsx' 'scripts/*.mjs' | cut -c1-350 | head -100
           node -e 'console.log(require("./package.json").devDependencies)'
