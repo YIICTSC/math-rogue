@@ -1,0 +1,78 @@
+name: Enemy voice 11 direction retakes
+on:
+  push:
+    branches: [ops/enemy-voice-retakes-20261217]
+    paths: ['.github/workflows/enemy-voice-retakes-20261217.yml', 'scripts/voice-retake-66/**']
+permissions:
+  contents: read
+concurrency:
+  group: enemy-voice-retakes-20261217
+  cancel-in-progress: false
+jobs:
+  synthesize:
+    if: github.ref == 'refs/heads/ops/enemy-voice-retakes-20261217'
+    timeout-minutes: 85
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: standard-magic
+            roster: 'standard-mg_13 standard-mg_19 vacation-mg_13 vacation-mg_16'
+          - group: coast-one
+            roster: 'vacation-hs_05 vacation-hs_07 vacation-hs_19 vacation-hs_25'
+          - group: coast-two
+            roster: 'vacation-hs_27 vacation-hs_44 vacation-hs_49'
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      HF_HOME: ${{ runner.temp }}/retake-models
+      GROUP_ROSTER: ${{ matrix.roster }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/voice-retake-66
+          fetch-depth: 1
+      - name: Build pinned synthesis environment
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          git clone --filter=blob:none https://github.com/Aratako/Irodori-TTS.git "$RUNNER_TEMP/irodori"
+          git -C "$RUNNER_TEMP/irodori" checkout --detach f01c08cd40c0afa62a862439a5de12f6dcf62054
+          python3 -m pip install --disable-pip-version-check uv
+          (cd "$RUNNER_TEMP/irodori" && uv sync --extra cpu --locked)
+          uv pip install --python "$RUNNER_TEMP/irodori/.venv/bin/python" 'faster-whisper==1.2.1' 'pykakasi==2.3.0'
+          cd scripts/voice-retake-66
+          for row in 'docs/irodori-enemy-rf-manifest.json manifest.json' 'scripts/irodori-enemy-rf.py rf.py'; do
+            read -r origin destination <<< "$row"
+            curl --fail --silent --show-error --retry 3 "https://raw.githubusercontent.com/YIICTSC/math-rogue/1dec6adbad296c611d41075b9a07ad52bb7516b3/$origin" -o "$destination"
+          done
+      - name: Generate this set of role-directed lines
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd scripts/voice-retake-66
+          export PYTHONPATH="$RUNNER_TEMP/irodori"
+          read -ra ids <<< "$GROUP_ROSTER"
+          "$RUNNER_TEMP/irodori/.venv/bin/python" -u regen66.py "${ids[@]}" 2>&1 | tee generation.log
+      - name: Transcribe and measure lines
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd scripts/voice-retake-66
+          "$RUNNER_TEMP/irodori/.venv/bin/python" -u validate.py regen66 | tee qa.jsonl
+      - name: Preserve candidates and QA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: enemy-retakes-66-${{ matrix.group }}
+          path: |
+            scripts/voice-retake-66/regen66/*.wav
+            scripts/voice-retake-66/regen66_profiles.json
+            scripts/voice-retake-66/generation.log
+            scripts/voice-retake-66/qa.jsonl
+          retention-days: 7
+          if-no-files-found: warn
