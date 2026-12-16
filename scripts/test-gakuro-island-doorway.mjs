@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {crossesIslandDoor,findIslandDoor} from '../src/mini-games/gakuro-island/islandDoorway.ts';
+import {crossesIslandDoor,findIslandDoor,nearbyIslandDoors} from '../src/mini-games/gakuro-island/islandDoorway.ts';
 const door={x:4,z:7};
 const p=(x,z)=>({x,z});
 assert(crossesIslandDoor(p(4,7.1),p(4,6.71),door,-1),'outdoor approach crosses only moving into the front face');
@@ -16,3 +16,15 @@ assert.equal(findIslandDoor(sites,p(4,7.1),p(4,6.71)),sites[1]);
 assert.equal(findIslandDoor(sites,p(4,7.1),p(4,6.71),'open'),undefined);
 assert.equal(findIslandDoor([{key:'dock',point:door,direction:'east'}],p(4.1,7.1),p(4.28,7.1))?.key,'dock');
 console.log('PASS directional doorway crossing, width, neutral spawn and no rebound');
+
+const entry=[{key:'museum',point:door}];
+const open=()=>true;
+for(const point of [door,p(4,8),p(3,7),p(5,7)])assert.deepEqual(nearbyIslandDoors(entry,point,open),entry);
+for(const point of [p(4,6),p(4,9),p(5,8),p(4.1,7),p(Infinity,7)])assert.deepEqual(nearbyIslandDoors(entry,point,open),[]);
+assert.deepEqual(nearbyIslandDoors(entry,p(4,8),point=>point.z!==7),[],'a blocked door cannot be entered');
+assert.deepEqual(nearbyIslandDoors(entry,p(4,8),point=>point.z!==8),[],'a blocked approach cannot be used');
+assert.deepEqual(nearbyIslandDoors([{key:'other',point:p(5,7)},...entry],door,open).map(x=>x.key),['museum','other']);
+const harbor=[{key:'dock',point:door,direction:'east'}];
+assert.deepEqual(nearbyIslandDoors(harbor,p(3,7),open),harbor);
+assert.deepEqual(nearbyIslandDoors(harbor,p(5,7),open),[]);
+console.log('PASS close manual entry, range, access and closest destination');

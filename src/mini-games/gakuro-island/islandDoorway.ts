@@ -17,3 +17,16 @@ export function findIslandDoor<T extends IslandDoorway>(
  const swap=(p:IslandPoint):IslandPoint=>({x:p.z,z:p.x});
  return doors.find(d=>d.key!==skip&&(d.direction==='east'?crossesIslandDoor(swap(from),swap(to),swap(d.point),1):crossesIslandDoor(from,to,d.point,-1)));
 }
+
+/** The stand tile or one walkable cardinal step on its public-facing side. */
+export function nearbyIslandDoors<T extends IslandDoorway>(
+ doors:readonly T[],position:IslandPoint,walkable:(p:IslandPoint)=>boolean,
+):T[]{
+ if(!Number.isInteger(position.x)||!Number.isInteger(position.z)||!walkable(position))return [];
+ const distance=(door:T)=>Math.abs(position.x-door.point.x)+Math.abs(position.z-door.point.z);
+ return doors.filter(door=>
+   distance(door)<=1&&
+   (door.direction==='east'?position.x<=door.point.x:position.z>=door.point.z)&&
+   walkable(door.point)
+ ).sort((a,b)=>distance(a)-distance(b));
+}

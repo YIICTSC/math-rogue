@@ -680,11 +680,13 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       speechY=tileHeight(get(speechX,speechZ))+islandSurfaceElevation({raisedTerrain:props.highlands??[],highlandRamp:props.highlandRamp},speaker);
     }
     const amount=conversationBlend*conversationBlend*(3-2*conversationBlend);
+    // In short landscape the dialogue sheet occupies the lower half of the field.
+    const compactSpeech=viewW>viewH?T.MathUtils.clamp((400-viewH)/80,0,1):0;
     const zoom=1+amount*((viewW/viewH<1?3.6:3.3)-1);
     if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}
     if(conversationBlend===1&&speaker)host.dataset.islandConversationZoom=zoom.toFixed(1);
     else if(!speaker)delete host.dataset.islandConversationZoom;
-    focus.set(tracking.x+(speechX-tracking.x)*amount,.42+(speechY+.18-.42)*amount,tracking.z+(speechZ-tracking.z)*amount);
+    focus.set(tracking.x+(speechX-tracking.x)*amount,.42+(speechY+.18-.36*compactSpeech-.42)*amount,tracking.z+(speechZ-tracking.z)*amount);
     camera.position.copy(aim).lerp(conversationAim,amount).add(focus);
     camera.lookAt(focus);camera.updateMatrixWorld();
     if(props.builtLodgeOrigin||lodgeVisual?.root.visible)syncLodge(props);
@@ -703,9 +705,13 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
     }
     updateActor(player,pos,props.state.playerName??'',dt,clock,1,props.continuousMovement,props);
     const ocean=props.oceanDive;
-    player.mesh.visible=!showHero&&!ocean?.submerged;hero.root.visible=showHero&&!ocean?.submerged;
+    // Residents and the protagonist can share a tile; suppress the nearby
+    // protagonist's display layers only for the portrait, not their game state.
+    const foregroundPlayer=Boolean(speaker&&Math.hypot(player.x-speaker.x,player.z-speaker.z)<=1.6);
+    player.mesh.visible=!foregroundPlayer&&!showHero&&!ocean?.submerged;
+    hero.root.visible=!foregroundPlayer&&showHero&&!ocean?.submerged;
     if(ocean)player.mesh.position.y-=.38;
-    if(ocean?.submerged)player.label.hidden=true;
+    if(foregroundPlayer||ocean?.submerged)player.label.hidden=true;
     const reward=rewardAnchor?.();
     if(reward){
       vector.set(player.x,player.mesh.position.y+(ocean?.submerged ? .88 : (player.labelHeight??1.12)+.27),player.z).project(camera);
@@ -740,7 +746,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       if(host.dataset.islandHeroFieldMotion!==String(work))host.dataset.islandHeroFieldMotion=String(work);
     }else delete host.dataset.islandHeroFieldMotion;
     const scarf=props.state.wardrobe?.wear;
-    scarfVisual.visible=Boolean(scarf&&!ocean?.submerged);
+    scarfVisual.visible=Boolean(scarf&&!foregroundPlayer&&!ocean?.submerged);
     if(scarfVisual.visible&&scarf){
       host.dataset.islandScarfMesh=scarf;
       const variant=SCARVES[scarf];
@@ -748,10 +754,10 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       scarfVisual.position.set(player.x,(player.groundY??0)+(showHero?islandScarfHeight(heroSize.y):.66)-(ocean ? .4 : 0),player.z);
       scarfVisual.rotation.y=player.heading;
     }else delete host.dataset.islandScarfMesh;
-    const look=ocean?.submerged?undefined:props.state.clothesWardrobe?.wear,wearable=props.wearableDesigns;
-    const umbrella=Boolean(wearable?.umbrellaOpen&&!ocean?.submerged);
+    const look=foregroundPlayer||ocean?.submerged?undefined:props.state.clothesWardrobe?.wear,wearable=props.wearableDesigns;
+    const umbrella=Boolean(wearable?.umbrellaOpen&&!foregroundPlayer&&!ocean?.submerged);
     const garment=look?wearable?.patterns[look]:undefined;
-    const hair=ocean?.submerged?undefined:props.state.salonStyle?.look;
+    const hair=foregroundPlayer||ocean?.submerged?undefined:props.state.salonStyle?.look;
     styling.show(look,hair,garment);
     outfit.show(isIslandGarmentLook(look)?undefined:look,garment,umbrella,umbrella?wearable?.patterns.umbrella:undefined);
     if(look)host.dataset.islandLookMesh=look;else delete host.dataset.islandLookMesh;
@@ -768,6 +774,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       salon.root.rotation.y=player.heading;
       salon.root.scale.setScalar(showHero?islandAppearanceScale(heroSize.y):.86);
     }else delete host.dataset.islandHairMesh;
+    marker.visible=!foregroundPlayer;
     marker.position.set(player.x,ocean?-.115:player.shade.y+.009,player.z);markerMat.opacity=.89;
     diveMarkers.count=Math.min(diveMarkers.instanceMatrix.count,ocean?.spots.length??0);
     for(let i=0;i<diveMarkers.count;i++){
@@ -877,7 +884,7 @@ export function createIslandScene3d(host:HTMLDivElement,labelHost:HTMLDivElement
       rainPosition.needsUpdate=true;
     }
     actorShadows.begin(camera,residents.size+1);
-    actorShadows.add(player.shade);
+    if(!foregroundPlayer)actorShadows.add(player.shade);
     const visibleResidents=speaker?Array.from(residents.entries()).filter(([id])=>id===speaker.id).map(([,actor])=>actor):Array.from(residents.values());
     for(const actor of visibleResidents)actorShadows.add(actor.shade);
     actorShadows.finish();
