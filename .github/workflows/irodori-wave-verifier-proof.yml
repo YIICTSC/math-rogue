@@ -1,0 +1,19 @@
+name: Read-only Irodori gate fixtures
+on:
+  push:
+    branches: [codex/irodori-enemy-wave-verifier-proof]
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/verify-irodori-enemy-wave.py
+            scripts/test-irodori-enemy-wave.py
+          sparse-checkout-cone-mode: false
+      - run: python3 -B scripts/test-irodori-enemy-wave.py -v
