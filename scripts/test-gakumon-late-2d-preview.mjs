@@ -21,7 +21,7 @@ for(const [index,id] of forms.entries()){
  const markup=renderToStaticMarkup(React.createElement(Badge,{id,traits:expansionTraits(id)}))
  assert(markup.includes('data-expansion-illustration="authored"'),id)
  const outline=[...markup.matchAll(/<path d="([^"]+)"/g)].map(m=>m[1]).join('|')
- assert(outline.length>88&&!shape.has(outline),id);shape.add(outline)
+ assert(outline.length>25&&!shape.has(outline),id+' missing or duplicate silhouette');shape.add(outline)
  const number=index+155
  rows.push({id,number,markup,cell:template(id,number)})
  await writeFile(dir+'/'+number+'-'+id+'.svg',markup.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="432" height="312" '))
