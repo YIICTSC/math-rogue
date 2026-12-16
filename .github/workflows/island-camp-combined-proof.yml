@@ -1,0 +1,58 @@
+name: Island and Lantern War release proof
+on:
+  push:
+    branches: [codex/island-camp-release-20261216-proof]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [types, island, camp]
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            server
+            build-tools
+            public/models/gakuro-island
+            public/models/protagonists
+            public/models/sports-wardrobe
+            public/sprites/lantern-war
+            public/sprites/high-school/characters-idle-sheets
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.suite == 'types'
+        run: pnpm run typecheck
+      - if: matrix.suite != 'types'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.suite == 'island'
+        run: |
+          node scripts/test-gakuro-island-doorway.mjs
+          node scripts/test-gakuro-island-resident-body-batch.mjs
+          for room in workshop museum; do
+            QA_OUTPUT="$RUNNER_TEMP/release-proof/island" DOOR_FORCE_2D=1 DOOR_CASE="$room" node scripts/test-gakuro-island-doorway-browser.mjs
+          done
+          QA_OUTPUT="$RUNNER_TEMP/release-proof/island" ISLAND_RESIDENT_A11Y_LANG=ja node scripts/test-gakuro-island-resident-a11y-browser.mjs
+      - if: matrix.suite == 'camp'
+        run: QA_OUTPUT="$RUNNER_TEMP/release-proof/camp" node scripts/test-lantern-war-camp-layout-browser.mjs
+      - if: always() && matrix.suite != 'types'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-proof-${{ matrix.suite }}
+          path: ${{ runner.temp }}/release-proof/${{ matrix.suite }}/*.png
+          if-no-files-found: ignore
