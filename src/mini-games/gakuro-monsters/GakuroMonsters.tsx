@@ -221,10 +221,15 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
    const next=structuredClone(live)
    bonus=addBattleQuizBonus(next,expected.earned,correct)
    if(bonus){
-    try{bio.write(next)}catch{
+    try{
+     if(localStorage.getItem(bio.storageKey)===JSON.stringify(live)){
+      bio.write(next);current.current=next;setSave(next);error('')
+     }else{
+      bonus=0;error(t('別の画面で記録が更新されたため、ボーナスは保存しませんでした。','The save changed elsewhere, so the bonus was not written.'))
+     }
+    }catch{
      pendingQuiz.current=expected;setQuizSaveFailed(true);return
     }
-    current.current=next;setSave(next);error('')
    }
   }
   setQuizSummary({base:expected.earned.reduce((sum,row)=>sum+row.xp,0),bonus})
