@@ -22,6 +22,8 @@ jobs:
           sparse-checkout: |
             scripts
             docs
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
           fetch-depth: 1
       - name: Validate immutable plan and prepare pinned RF CPU
         run: |
@@ -54,6 +56,8 @@ jobs:
           sparse-checkout: |
             scripts
             docs
+            public/sfx/enemy-voices
+            public/sfx/enemy-voices-vacation
           fetch-depth: 1
       - name: Validate immutable plan and prepare pinned RF CPU
         run: |
