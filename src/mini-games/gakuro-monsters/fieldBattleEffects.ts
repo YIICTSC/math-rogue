@@ -1,10 +1,12 @@
 import type * as Three from 'three'
+import {marksArt,type BattleMark,type MarkKind} from './battleMarkData'
 
 export type FieldMoveCue={
  element?:string
  kind:'burst'|'heal'|'absorb'|'guard'|'normal'
  side:'ally'|'foe'
  damaging:boolean
+ marks?:readonly BattleMark[]
 }
 
 export const fieldMoveSeconds=.67
@@ -27,7 +29,29 @@ export function installFieldBattleEffects(T:typeof Three,scene:Three.Scene){
  const ring=new T.Mesh(loopGeometry,material())
  const halo=new T.Mesh(loopGeometry,material())
  const stars=Array.from({length:8},()=>new T.Mesh(particleGeometry,material()))
- const meshes=[trace,orb,ring,halo,...stars]
+ const markPlanes=Array.from({length:3},()=>{
+  const mesh=new T.Mesh(new T.PlaneGeometry(1,1),material())
+  mesh.visible=false
+  return mesh
+ })
+ const currentMarks:(MarkKind|undefined)[]=[]
+ function stamp(mesh:typeof markPlanes[number],kind:MarkKind,slot:number){
+  if(currentMarks[slot]===kind)return
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=112
+  const ctx=canvas.getContext('2d')
+  if(!ctx||typeof Path2D!=='function')return
+  ctx.translate(6,6);ctx.lineCap='round';ctx.lineJoin='round'
+  const {color,light,paths}=marksArt[kind]
+  const strokes=paths.map(path=>new Path2D(path))
+  ctx.strokeStyle='#14203cbb';ctx.lineWidth=11
+  for(const p of strokes)ctx.stroke(p)
+  strokes.forEach((p,i)=>{ctx.strokeStyle=i?light:color;ctx.lineWidth=i?5:7;ctx.stroke(p)})
+  mesh.material.map?.dispose()
+  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.generateMipmaps=false;texture.minFilter=T.LinearFilter
+  mesh.material.map=texture;mesh.material.needsUpdate=true
+  currentMarks[slot]=kind
+ }
+ const meshes=[trace,orb,ring,halo,...stars,...markPlanes]
  meshes.forEach((mesh,i)=>{mesh.renderOrder=60+i;group.add(mesh)})
  const origin=new T.Vector3(),target=new T.Vector3(),direction=new T.Vector3()
  const point=new T.Vector3(),axis=new T.Vector3(0,1,0),white=new T.Color(0xffffff)
@@ -58,7 +82,8 @@ export function installFieldBattleEffects(T:typeof Three,scene:Three.Scene){
    orb.position.copy(point)
    fade(orb,travel&&shoot<1?.96:0,bright,burst?.16:.105)
    const amount=reduced?.33:Math.max(0,Math.min(1,(age-(travel?.18:0))/(travel?.49:fieldMoveSeconds)))
-   const alpha=hit?(reduced?.8:Math.pow(1-amount,.9)):0
+   const hasMarks=!!cue.marks?.length
+   const alpha=hit?(reduced?.8:Math.pow(1-amount,.9))*(hasMarks?.45:1):0
    ring.position.copy(target)
    ring.quaternion.copy(camera.quaternion)
    fade(ring,alpha*.92,tint,(burst?.45:.32)+amount*.49)
@@ -75,6 +100,25 @@ export function installFieldBattleEffects(T:typeof Three,scene:Three.Scene){
      stars[i].position.z+=sign*.12
      stars[i].rotation.set(0,angle,reduced?0:amount*2)
      fade(stars[i],alpha*.9,i%2?tint:bright,(burst?.076:.052)*(1-amount*.62))
+   }
+   for(let i=0;i<markPlanes.length;i++){
+    const mesh=markPlanes[i], mark=cue.marks?.[i]
+    if(!mark){mesh.visible=false;continue}
+    stamp(mesh,mark.kind,i)
+    if(!mesh.material.map){mesh.visible=false;continue}
+    // Hold the cue on the affected creature through cut-ins and landscape lens shifts.
+    const isTarget=mark.anchor==='target'
+    const earlier=cue.marks!.slice(0,i).filter(m=>(m.anchor==='target')===isTarget).length
+    const buoyant=['restore','cleanse','burn','poison','bloom','drain','spirit'].includes(mark.kind)
+    const p=reduced?.35:Math.max(0,Math.min(1,(age-(isTarget&&travel?.13:.03))/.54))
+    const visible=reduced?.83:Math.min(1,p*7)*(1-Math.max(0,(p-.68)/.32))
+    const right=isTarget?cue.side==='ally':cue.side!=='ally'
+    mesh.position.copy(isTarget?opponent:actor)
+    mesh.position.x+=(right?1:-1)*earlier*.18
+    mesh.position.y+=.70+earlier*.24+(buoyant&&!reduced?p*.13:0)
+    mesh.position.z+=.19
+    mesh.quaternion.copy(camera.quaternion)
+    fade(mesh,visible,0xffffff,reduced?.55:(.45+.20*Math.sin(Math.PI*p))*(earlier?.82:1))
    }
  }
  return pose
