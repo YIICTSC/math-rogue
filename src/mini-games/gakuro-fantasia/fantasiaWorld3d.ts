@@ -159,6 +159,12 @@ function resident():T.Group{
  b.put(new T.SphereGeometry(.26,8,5).translate(x,y+1.20,z),'#daa37b');
  b.put(new T.SphereGeometry(.276,8,5,0,Math.PI*2,0,Math.PI*.63).translate(x,y+1.24,z),'#684537');
  b.put(new T.OctahedronGeometry(.17,0).scale(1,1.38,1).translate(x,y+1.82,z),'#f0c278');
+ for(const side of [-1,1]){
+  b.box(.043,.041,.023,x+side*.096,y+1.215,z+.24,'#322428');
+  b.put(new T.SphereGeometry(.08,6,5).scale(1,1.9,1).translate(x+.237*side,y+1.16,z+.09),'#684537');
+ }
+ b.put(new T.CylinderGeometry(.32,.395,.14,9).translate(x,y+.97,z),'#7c3942');
+ b.put(new T.OctahedronGeometry(.061).translate(x,y+.98,z+.364),'#ffcf76');
  b.into(group);return group;
 }
 function shrine():T.Group{
@@ -200,6 +206,37 @@ function shrine():T.Group{
  b.into(result);return result;
 }
 
+// Two continuous, deterministic ridgelines outside the walkable terrain.
+// Vertex shading keeps snow pockets on steep faces and valleys in blue haze.
+function highlands(){
+ const points:number[]=[],colors:number[]=[];
+ for(let layer=0;layer<2;layer++){
+  const count=224;
+  const vertex=(i:number,row:number)=>{
+   const a=(i%count)*Math.PI*2/count;
+   const peak=Math.pow(.5+.5*Math.cos(9*a+layer*2+Math.sin(a*5)),2);
+   const relief=peak*27+Math.sin(a*17)*5+Math.sin(a*39)*3+Math.sin(79*a)*1.6;
+   const crest=19+layer*16+relief;
+   const radius=FANTASIA_EXTENT+44+layer*24+row*4+Math.cos(7*a)*4+Math.sin(35*a)*2;
+   const y=row===0?-12:row===3?crest:row===2?Math.max(crest*.45,Math.min(crest-.5,29+layer*9+Math.cos(31*a)*4)):crest*.32;
+   points.push(radius*Math.sin(a),y,radius*Math.cos(a));
+   const tint=color(layer?'#76859b':'#3c5360').lerp(snow,T.MathUtils.smoothstep(y,24+layer*10,38+layer*9));
+   tint.multiplyScalar(.86+.13*Math.sin(27*a)+.07*Math.cos(73*a)).toArray(colors,colors.length);
+  };
+  for(let i=0;i<count;i++)for(let j=0;j<3;j++){
+   vertex(i,j);vertex(i,j+1);vertex(i+1,j);
+   vertex(i+1,j);vertex(i,j+1);vertex(i+1,j+1);
+  }
+ }
+ const geom=new T.BufferGeometry();
+ geom.setAttribute('position',new T.Float32BufferAttribute(points,3));
+ geom.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geom.computeVertexNormals();
+ const mountains=new T.Mesh(geom,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+ mountains.name='gakurodia-highlands';
+ return mountains;
+}
+
 function foliage():T.Group {
  const root=new T.Group(),obj=new T.Object3D();
  const make=(g:T.BufferGeometry,n:number)=>{
@@ -230,7 +267,7 @@ function foliage():T.Group {
   obj.position.set(x,terrainHeight(x,z)+.13,z);obj.rotation.set(.2*i,.8*i,-.12*i);obj.scale.set(s*1.42,s*.56,s);
   obj.updateMatrix();m.setMatrixAt(j,obj.matrix);m.setColorAt(j++,rock.clone().multiplyScalar(.82+rnd(i+10)*.32));
  }
- const meadowSize=480;
+ const meadowSize=1250;
  const tuftGeometry=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([
    -.13,0,0, .02,.39,.05, .04,0,0, .01,0,0, .24,.29,.11, .14,0,0,
    0,0,-.14, -.02,.36,-.03, 0,0,.05, 0,0,.02, -.12,.25,.22, 0,0,.14,
@@ -239,7 +276,7 @@ function foliage():T.Group {
  const tufts=new T.InstancedMesh(tuftGeometry,new T.MeshLambertMaterial({side:T.DoubleSide}),meadowSize);
  root.add(tufts);
  let meadow=0;
- for(let i=0;i<1400&&meadow<meadowSize;i++){
+ for(let i=0;i<3100&&meadow<meadowSize;i++){
   const x=(rnd(411+i)*2-1)*56,z=(rnd(39*i+173)*2-1)*58;
   if(roadDistance(x,z)<1.58||terrainHeight(x,z)>18||
    FANTASIA_VILLAGE.some(h=>Math.abs(h.x-x)<3.3&&Math.abs(h.z-z)<3)||
@@ -301,6 +338,9 @@ function atmosphere(){
     if(stars>.015&&view.y>.08){
      vec2 uv=vec2(atan(view.z,view.x)*53.0,view.y*97.0);
      float seed=fract(sin(dot(floor(uv),vec2(128.9,238.1)))*43858.5);
+     float veil=.37+.065*sin(view.x*6.0+view.z*4.0+drift)+.03*sin(view.z*17.0);
+     float ribbon=exp(-abs(view.y-veil)*13.0)*(.64+.36*sin(uv.x*1.9+drift*3.0));
+     c+=ribbon*stars*(1.0-cloud)*vec3(.026,.19,.145);
      float sparkle=(1.0-smoothstep(.013,.135,length(fract(uv)-.5)))*step(.963,seed);
      c+=sparkle*stars*(1.0-cloud*.8)*vec3(.48,.58,.79);
     }
@@ -334,7 +374,7 @@ export function createFantasiaWorld(scene:T.Scene){
  const g=new T.Group();g.name='gakuro-fantasia-environment';
  const sky=atmosphere(), u=sky.material.uniforms;
  const water=sluiceWater();
- g.add(sky,terrain(),trails(),homes(),resident(),shrine(),foliage(),water.streams);
+ g.add(sky,highlands(),terrain(),trails(),homes(),resident(),shrine(),foliage(),water.streams);
  const ambient=new T.HemisphereLight('#fff0d5','#80938a',1.85);
  const sunlight=new T.DirectionalLight('#ffe1ac',2.0);
  scene.add(g,ambient,sunlight);
@@ -378,7 +418,33 @@ export function createFantasiaAvatar(scene:T.Scene){
  place(new T.SphereGeometry(.24,10,6,0,Math.PI*2,0,Math.PI*.52),dark,0,1.68,.016);
  place(new T.BoxGeometry(.47,.105,.36),dark,0,.88,0);
  place(new T.BoxGeometry(.15,.11,.045),buckle,0,.876,-.19);
- const cloak=place(new T.PlaneGeometry(.43,.63),cape,0,1.025,.24);
+ // Pivot at the mantle so the embroidered hem can swing freely with each stride.
+ const fabric=new T.PlaneGeometry(.53,.85,16,6),pos=fabric.attributes.position;
+ const pigments:number[]=[];
+ for(let i=0;i<pos.count;i++){
+  const u=pos.getX(i)/.265,v=.5-pos.getY(i)/.85;
+  const fold=Math.cos(u*Math.PI*3)*(.014+.023*v);
+  pos.setXYZ(i,u*(.25+.14*v),-.85*v+.055*Math.abs(u)*v,fold+.06*v);
+  const star=Math.abs(Math.abs(u)*.62+Math.abs(v-.5)-.19)<.055;
+  const pigment=color(Math.abs(u)>.94||v>.95||star?'#dca963':'#903049');
+  pigment.multiplyScalar(.9+fold*4).toArray(pigments,pigments.length);
+ }
+ fabric.computeVertexNormals();
+ fabric.setAttribute('color',new T.Float32BufferAttribute(pigments,3));
+ cape.color.set('#ffffff');cape.vertexColors=true;
+ const cloak=place(fabric,cape,0,1.36,.235);
+ const details=batch();
+ details.put(new T.CylinderGeometry(.30,.36,.145,12).scale(1,1,.85).translate(0,1.365,0),'#6e353d');
+ details.put(new T.TorusGeometry(.27,.055,5,16).rotateX(Math.PI/2).translate(0,1.43,0),'#b39874');
+ details.put(new T.SphereGeometry(.235,10,6).scale(.98,.86,.64).translate(0,1.62,.095),'#332c2c');
+ for(const side of [-1,1]){
+  details.put(new T.SphereGeometry(.158,9,5).scale(1,.72,1.08).translate(.305*side,1.295,0),'#566372');
+  details.put(new T.CylinderGeometry(.156,.163,.035,10).translate(.305*side,1.269,0),'#cda573');
+  details.box(.045,.038,.022,side*.09,1.635,-.237,'#332c2c');
+  details.box(.058,.018,.02,side*.091,1.68,-.227,'#513e31');
+ }
+ details.put(new T.OctahedronGeometry(.08).scale(1,1.32,.5).translate(0,1.353,-.29),'#eba959');
+ details.into(group);
  cloak.rotation.x=-.18;
  const limbs=[-1,1].flatMap(side=>{
   const arm=new T.Group(),leg=new T.Group();group.add(arm,leg);

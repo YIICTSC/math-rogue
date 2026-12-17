@@ -1,0 +1,28 @@
+.gf-screen .gfl-shade{
+ position:absolute;inset:0;z-index:24;display:grid;justify-items:center;align-items:end;
+ grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+ background:linear-gradient(transparent 13%,rgb(4 13 14 / 57%));
+ padding:max(.5rem,env(safe-area-inset-top)) max(.6rem,env(safe-area-inset-right)) max(3.2vh,env(safe-area-inset-bottom)) max(.6rem,env(safe-area-inset-left));
+}
+.gfl-sheet{
+ width:min(100%,34rem);max-height:100%;overflow:auto;overscroll-behavior:contain;outline:none;
+ padding:.75rem 1rem 1rem;background:linear-gradient(125deg,#102025f7,#152e30f5);
+ border-block:1px solid var(--gf-gold);box-shadow:0 12px 40px #06131370;
+ font-size:clamp(.88rem,2.8vw,1rem);color:var(--gf-ink);overflow-wrap:anywhere;
+}
+.gfl-sheet header{display:flex;align-items:center;gap:.7rem}
+.gfl-sheet h2{margin:0;font:700 1.25em/1.3 Georgia,serif;color:var(--gf-gold)}
+.gfl-sheet header span{font-size:.84em;color:#bed6ce}
+.gf-screen .gfl-sheet header button{margin-inline-start:auto;background:transparent;border:1px solid #6e8580}
+.gfl-sheet p{line-height:1.5;margin:.35rem 0 .6rem}
+.gfl-sheet .gfl-note{color:#ffe1ab;font-size:.92em}
+.gfl-buttons{display:flex;flex-wrap:wrap;gap:.5rem}
+.gf-screen .gfl-buttons button{flex:1 1 auto;font-size:.93em;border-radius:.3rem}
+.gf-screen .gfl-buttons button:last-child{border-color:var(--gf-gold);color:#ffe2ab}
+.gfl-buttons small{display:inline-block;font-size:.84em}
+@media(max-height:410px){
+ .gfl-sheet{width:min(97%,43rem);padding:.35rem .65rem .48rem;font-size:.86rem}
+ .gfl-sheet p{margin:.17rem 0 .3rem}
+ .gfl-buttons{gap:.3rem}
+ .gf-screen .gfl-buttons button{padding:.35rem}
+}

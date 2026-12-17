@@ -1,11 +1,20 @@
+import {REED_FORD_WADE_SPEED,reedFordState} from './fantasiaReedFord';
 /** Bounded exploration prototype. The initial region is deliberately local to
  * Fantasia: movement, terrain and save coordinates do not touch the RPG world. */
+import {type FantasiaRegion,saltMarshHeight,saltMarshBlocked,SALT_MARSH_SPAWN,HEARTLAND_GATE} from './fantasiaRegions';
 import type {FantasiaPhase,FantasiaWeather} from './fantasiaTime';
 export type FantasiaPosition = { x:number; z:number; yaw:number; pitch:number };
-export type FantasiaLocation = 'village' | 'woods' | 'ridge' | 'ruin' | 'field';
+import {TIDE_CAVERN_SPAWN} from './fantasiaRegions';
+import {tideCavernBlocked,tideCavernHeight} from './fantasiaTideCavern';
+import {HEARTLAND_HOUSE,HOUSE_INTERIOR_SPAWN,houseInteriorHeight,houseInteriorBlocked} from './fantasiaHousingGeometry';
+import {FANTASIA_TRANSIT_FIXTURES} from './fantasiaTransitGeometry';
+export const fantasiaSurface=(region:FantasiaRegion)=>region==='windward-home'?{height:houseInteriorHeight,blocked:houseInteriorBlocked}:
+ region==='tide-cavern'?{height:tideCavernHeight,blocked:tideCavernBlocked}:
+ region==='salt-marsh'?{height:saltMarshHeight,blocked:saltMarshOrTransitBlocked}:{height:terrainHeight,blocked:fantasiaBlocked};
+export type FantasiaLocation = 'village' | 'woods' | 'ridge' | 'ruin' | 'field' | 'marsh' | 'cavern' | 'home';
 export type FantasiaSnapshot = {
  position:FantasiaPosition; location:FantasiaLocation; view:'third'|'first';
- moving:boolean; sprinting:boolean; grounded:boolean;
+ moving:boolean; sprinting:boolean; grounded:boolean; mounted?:boolean;
  worldMinute:number; phase:FantasiaPhase; weather:FantasiaWeather;
 };
 export type FantasiaMotion = FantasiaPosition & {
@@ -63,9 +72,14 @@ export function terrainHeight(x:number,z:number){
  }
  const ruin=Math.hypot((x-36)*.83,z+13);
  if(ruin<12)y=7+(y-7)*smooth((ruin-7)/5);
+ const plotDistance=Math.hypot(x-HEARTLAND_HOUSE.x,z-HEARTLAND_HOUSE.z);
+ if(plotDistance<6.8)y=4.05+(y-4.05)*smooth((plotDistance-3.55)/3.25);
  return y;
 }
-export function fantasiaLocation(x:number,z:number):FantasiaLocation {
+export function fantasiaLocation(x:number,z:number,region:FantasiaRegion='heartland'):FantasiaLocation {
+ if(region==='windward-home')return 'home';
+ if(region==='tide-cavern')return 'cavern';
+ if(region==='salt-marsh')return 'marsh';
  if(Math.hypot(x*.88,z-1)<18) return 'village';
  if(Math.hypot((x-36)*.8,z+13)<11) return 'ruin';
  if(z < -43 || x > 49 && z < -26) return 'ridge';
@@ -78,22 +92,33 @@ function generator(seed:number){
 }
 export function makeFantasiaTrees(){
  const random=generator(2046761),trees:{x:number;z:number;size:number;palette:number}[]=[];
- for(let i=0;i<1100&&trees.length<270;i++){
+ const clearsGate=(x:number,z:number)=>Math.hypot(x-HEARTLAND_GATE.x,z-HEARTLAND_GATE.z)<=11;
+ let cleared=0;
+ for(let i=0;i<1100&&trees.length-cleared<270;i++){
   const x=(random()*2-1)*83,z=(random()*2-1)*83, chance=random(),size=.64+random()*.92;
   if(z<-72||terrainHeight(x,z)>24||roadDistance(x,z)<3.4||
    Math.hypot(x*.87,z-1)<20||Math.hypot(x-36,z+13)<16||
    chance>(x<-20||z<-30?.64:.30)||
    trees.some(t=>(t.x-x)**2+(t.z-z)**2<7))continue;
   trees.push({x,z,size,palette:Math.floor(random()*3)});
+  if(clearsGate(x,z))cleared++;
  }
- return trees;
+ // Keep the new landmark and the approach visible without reseeding the rest of the forest.
+ return trees.filter(t=>!clearsGate(t.x,t.z));
 }
 export const FANTASIA_TREES=makeFantasiaTrees();
 export const FANTASIA_OBSTACLES:readonly FantasiaObstacle[]=[
+ HEARTLAND_HOUSE,
+ FANTASIA_TRANSIT_FIXTURES.heartland,
  ...FANTASIA_VILLAGE.map(h=>({x:h.x,z:h.z,rx:h.large?3.15:2.5,rz:h.large?2.78:2.04,height:h.large?4.5:3.9})),
  ...FANTASIA_RUIN.map((r,i)=>({...r,rx:.62,rz:.62,height:i===4?5.6:3.9})),
  ...FANTASIA_TREES.map(t=>({x:t.x,z:t.z,rx:t.size*.32,rz:t.size*.32,height:t.size*4})),
 ];
+
+function saltMarshOrTransitBlocked(x:number,z:number,y:number,radius=.31){
+ const fixture=FANTASIA_TRANSIT_FIXTURES['salt-marsh'];
+ return saltMarshBlocked(x,z,y,radius)||(overlaps(x,z,fixture,radius)&&y<saltMarshHeight(fixture.x,fixture.z)+fixture.height+.12);
+}
 
 function overlaps(x:number,z:number,o:FantasiaObstacle,radius:number){
  const dx=Math.max(0,Math.abs(x-o.x)-o.rx),dz=Math.max(0,Math.abs(z-o.z)-o.rz);
@@ -107,12 +132,13 @@ export function fantasiaBlocked(x:number,z:number,y:number,radius=.31){
  });
 }
 
-export function createFantasiaMotion(saved?:FantasiaPosition):FantasiaMotion {
+export function createFantasiaMotion(saved?:FantasiaPosition,region:FantasiaRegion='heartland'):FantasiaMotion {
+ const {blocked,height}=fantasiaSurface(region);
  const valid=saved&&[saved.x,saved.z,saved.yaw,saved.pitch].every(Number.isFinite)&&
   Math.abs(saved.x)<FANTASIA_EXTENT&&Math.abs(saved.z)<FANTASIA_EXTENT&&
-  !fantasiaBlocked(saved.x,saved.z,terrainHeight(saved.x,saved.z))?saved:FANTASIA_SPAWN;
+  !blocked(saved.x,saved.z,height(saved.x,saved.z))?saved:region==='windward-home'?HOUSE_INTERIOR_SPAWN:region==='tide-cavern'?TIDE_CAVERN_SPAWN:region==='salt-marsh'?SALT_MARSH_SPAWN:FANTASIA_SPAWN;
  return {...valid,yaw:yawAngle(valid.yaw),pitch:clamp(valid.pitch,-1.03,1.04),
-  y:terrainHeight(valid.x,valid.z),vertical:0,grounded:true,moving:false,sprinting:false};
+  y:height(valid.x,valid.z),vertical:0,grounded:true,moving:false,sprinting:false};
 }
 export function yawAngle(n:number){return ((n+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;}
 export function fantasiaLook(s:FantasiaMotion,dx:number,dy:number){
@@ -124,19 +150,21 @@ export function fantasiaJump(s:FantasiaMotion){
  if(!s.grounded)return;
  s.vertical=6.6;s.grounded=false;
 }
-export function advanceFantasia(s:FantasiaMotion,right:number,forward:number,sprint:boolean,elapsed:number){
+export function advanceFantasia(s:FantasiaMotion,right:number,forward:number,sprint:boolean,elapsed:number,region:FantasiaRegion='heartland'){
+ const {blocked,height}=fantasiaSurface(region);
  const dt=clamp(elapsed||0,0,.05);
  if(!Number.isFinite(right)||!Number.isFinite(forward)){right=0;forward=0;}
  const scale=Math.max(1,Math.hypot(right,forward));
- const v=(sprint?9.1:5.35)*dt/scale,c=Math.cos(s.yaw),t=Math.sin(s.yaw);
+ const wading=region==='salt-marsh'&&reedFordState(s.x,s.z,height(s.x,s.z))==='wade';
+ const v=(wading?5.35*REED_FORD_WADE_SPEED:sprint?9.1:5.35)*dt/scale,c=Math.cos(s.yaw),t=Math.sin(s.yaw);
  const dx=(right*c+forward*t)*v,dz=(right*t-forward*c)*v;
  const oldX=s.x,oldZ=s.z;
  // Axis fallback gives predictable sliding instead of freezing into a wall.
- if(dx&&!fantasiaBlocked(s.x+dx,s.z,s.y))s.x+=dx;
- if(dz&&!fantasiaBlocked(s.x,s.z+dz,s.y))s.z+=dz;
+ if(dx&&!blocked(s.x+dx,s.z,s.y))s.x+=dx;
+ if(dz&&!blocked(s.x,s.z+dz,s.y))s.z+=dz;
  s.moving=Math.hypot(s.x-oldX,s.z-oldZ)>.0001;
- s.sprinting=s.moving&&sprint;
- const ground=terrainHeight(s.x,s.z);
+ s.sprinting=s.moving&&sprint&&!wading;
+ const ground=height(s.x,s.z);
  if(s.grounded){s.y=ground;return;}
  s.vertical-=18*dt;s.y+=s.vertical*dt;
  if(s.y<=ground){s.y=ground;s.vertical=0;s.grounded=true;}
