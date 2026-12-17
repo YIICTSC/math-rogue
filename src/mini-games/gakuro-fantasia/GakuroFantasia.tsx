@@ -1,3 +1,5 @@
+import {FantasiaTransitDialog} from './FantasiaTransitDialog';
+import {nearTransit,transitQuote,TRANSIT_FARE} from './fantasiaTransit';
 import {FantasiaHousingDialog,FantasiaHousingHud} from './FantasiaHousingHud';
 import {fantasiaHousingAction,type FantasiaHousing,type FantasiaHousingAction,type FantasiaHousingError} from './fantasiaHousing';
 import {HOUSE_DOOR,HOUSE_RETURN,HOUSE_INTERIOR_SPAWN,HOUSE_INTERIOR_EXIT,HOUSE_STORAGE} from './fantasiaHousingGeometry';
@@ -58,7 +60,7 @@ const choose = (lang: LanguageMode) => (ja: string, en: string, hi: string) =>
 const FIELD_REWARD={briar:8,mist:12,slate:16,ember:24} as const;
 const earnedCoins=(combat:FieldCombat,enemy:FieldEncounter)=>Math.min(999999-combat.campaign.inventory.coins,FIELD_REWARD[enemy.id]);
 type ExploreTarget=RequestTarget|FantasiaDiscovery|'inn'|'training-entry'|'ruin-entry';
-type ExploreDialog=ExploreTarget|'journal'|'sluice'|'expedition'|'living'|'owned'|'home-buy'|'home-storage';
+type ExploreDialog=ExploreTarget|'journal'|'sluice'|'expedition'|'living'|'owned'|'home-buy'|'home-storage'|'transit';
 type HousingNear='door'|'exit'|'storage';
 function nearHome(region:FantasiaRegion,s:FantasiaSnapshot):HousingNear|null {
   if(!s.grounded||s.mounted)return null;
@@ -109,6 +111,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const [cavePoint,setCavePoint]=useState<{x:number;z:number}|undefined>();
   const [riding,setRiding]=useState(false);
   const [stableNear,setStableNear]=useState(false);
+  const [transitNear,setTransitNear]=useState(false);
+  const [transitNotice,setTransitNotice]=useState('');
   const [regionNear,setRegionNear]=useState(false);
   const [regionPoint,setRegionPoint]=useState<{x:number;z:number}|undefined>();
   const [regionNotice,setRegionNotice]=useState('');
@@ -167,8 +171,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const [innStatus,setInnStatus]=useState<InnStatus>('offer');
   const failureBack = useRef<HTMLButtonElement>(null);
 
-  const persist = (s:FantasiaSnapshot,minute:number,progress:RequestStage,findings:readonly FantasiaDiscovery[],force=false,firstVictory=ruinVictory.current, completion=sluiceCompletion.current, place:FantasiaRegion=region, regionFindings=marshRef.current,caveProgress=caveRef.current) => {
-    const data: FantasiaSave = {version: 1,...(housingRef.current?{housing:housingRef.current}:{}),...(caveProgress?{caveStage:caveProgress}:{}), position: s.position, view: s.view, worldMinute: Math.floor(minute), ...(hero === 'traveler' ? {} : {hero}), ...(progress==='offered'?{}:{villageRequest:progress}), ...(findings.length?{discoveries:findings}:{}), ...(firstVictory?{ruinVictory:firstVictory}:{}), ...(completion?{sluiceCompletion:completion}:{}), ...(campaignRef.current?{campaign:campaignRef.current}:{}), ...(place==='heartland'?{}:{region:place}), ...(regionFindings.length?{marshDiscoveries:regionFindings}:{})};
+  const persist = (s:FantasiaSnapshot,minute:number,progress:RequestStage,findings:readonly FantasiaDiscovery[],force=false,firstVictory=ruinVictory.current, completion=sluiceCompletion.current, place:FantasiaRegion=region, regionFindings=marshRef.current,caveProgress=caveRef.current, nextCampaign=campaignRef.current) => {
+    const data: FantasiaSave = {version: 1,...(housingRef.current?{housing:housingRef.current}:{}),...(caveProgress?{caveStage:caveProgress}:{}), position: s.position, view: s.view, worldMinute: Math.floor(minute), ...(hero === 'traveler' ? {} : {hero}), ...(progress==='offered'?{}:{villageRequest:progress}), ...(findings.length?{discoveries:findings}:{}), ...(firstVictory?{ruinVictory:firstVictory}:{}), ...(completion?{sluiceCompletion:completion}:{}), ...(nextCampaign?{campaign:nextCampaign}:{}), ...(place==='heartland'?{}:{region:place}), ...(regionFindings.length?{marshDiscoveries:regionFindings}:{})};
     const key=JSON.stringify(data);
     if(!force&&key===lastSave.current&&readFantasiaSaveSlot()===saveOwner.current)return 'saved';
     const result=writeOwnedFantasiaSave(data,saveOwner.current);
@@ -309,7 +313,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     const restoreJournalFocus=conversation.current==='journal'||conversation.current==='expedition';
     const closingSluice=conversation.current==='sluice';
     if(closingSluice) runtime.current?.setSluiceFlow(sluiceCompletion.current?'both':'dry');
-    const restoreCanvasFocus=conversation.current==='living'||conversation.current==='owned'||conversation.current==='home-buy'||conversation.current==='home-storage'||closingSluice||(conversation.current==='training-entry'||conversation.current==='ruin-entry')&&!fieldTraining.current;
+    const restoreCanvasFocus=conversation.current==='living'||conversation.current==='owned'||conversation.current==='home-buy'||conversation.current==='home-storage'||conversation.current==='transit'||closingSluice||(conversation.current==='training-entry'||conversation.current==='ruin-entry')&&!fieldTraining.current;
     conversation.current=null;residentFocus.current=null;setTalk(null);setRequestSaveFailed(false);setDiscoverySaveFailed(false);
     release();runtime.current?.setPaused(false);
     if(restoreJournalFocus)requestAnimationFrame(()=>journalButton.current?.focus({preventScroll:true}));
@@ -474,8 +478,37 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     release();runtime.current?.setPaused(true);
     if(document.pointerLockElement===host.current?.querySelector('canvas'))document.exitPointerLock?.();
     setCaveNear(false);setCavePoint(undefined);setRegionNear(false);setNearby(null);setNearResident(null);setNearChest(false);setFieldEnemy(null);
-    setHousingNear(null);setHousingNotice('');
+    setHousingNear(null);setHousingNotice('');setTransitNear(false);setTransitNotice('');
     setRegionPoint(undefined);setRegionNotice('');setSaveStatus(null);setStatus('loading');setRegion(dest);
+  };
+
+  const safeTransit=(s:FantasiaSnapshot)=>nearTransit(region,s)&&!transitioning.current&&!pauseRef.current&&
+    !combatRef.current&&!fieldTraining.current&&!document.hidden&&
+    (region!=='heartland'||!nearestFieldEncounter(s.position.x,s.position.z,
+      campaignRef.current?readFieldRecord(campaignRef.current).defeated:[],5));
+
+  const openTransit=()=>{
+    const s=runtime.current?.getSnapshot();
+    if(!s||!safeTransit(s)||conversation.current)return;
+    setTransitNotice('');
+    openExploreDialog('transit');
+  };
+
+  const boardTransit=()=>{
+    const s=runtime.current?.getSnapshot();
+    if(!s||conversation.current!=='transit'||!safeTransit(s))return;
+    const quote=transitQuote(region,s.worldMinute);
+    const current=campaignRef.current??newFantasiaCampaign();
+    if(!quote||current.inventory.coins<TRANSIT_FARE)return;
+    const next={...current,inventory:{...current.inventory,coins:current.inventory.coins-TRANSIT_FARE}};
+    if(persist({...s,position:quote.position},quote.arrival,requestStage.current,discoveryRef.current,true,
+       ruinVictory.current,sluiceCompletion.current,quote.destination,marshRef.current,caveRef.current,next)!=='saved'){
+      setTransitNotice(L('保存できなかったため、料金は引かれていません。','Could not save. You were not charged.','ほぞんできなかったため、コインは へっていません。'));
+      return;
+    }
+    campaignRef.current=next;setCampaign(next);
+    conversation.current=null;setTalk(null);
+    finishTravel(quote.destination,s,quote.position,quote.arrival);
   };
 
   const useHome=()=>{
@@ -550,6 +583,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     const onState = (s: FantasiaSnapshot) => {
       if (!active||transitioning.current) return;
       latest.current = s;
+      setTransitNear(safeTransit(s));
       const homeTarget=nearHome(region,s);
       setHousingNear(homeTarget);
       if(!homeTarget)setHousingNotice('');
@@ -816,7 +850,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       </button>}
       <FantasiaHousingHud lang={languageMode} near={housingNear} owned={Boolean(housing)} notice={housingNotice} onUse={useHome}/>
       <FantasiaRegionHud region={region} japanese={languageMode!=='ENGLISH'} nearby={regionNear&&!riding} discoveries={marshDiscoveries}
-        position={regionPoint} notice={regionNotice} onTravel={()=>travelRegion()} caveNear={caveNear} onCaveTravel={()=>travelRegion(true)} caveClaimed={caveStage===4}/>
+        transitNear={transitNear} onTransit={openTransit} position={regionPoint} notice={regionNotice} onTravel={()=>travelRegion()} caveNear={caveNear} onCaveTravel={()=>travelRegion(true)} caveClaimed={caveStage===4}/>
       {region==='tide-cavern'&&status==='ready'&&<FantasiaCaveHud stage={caveStage} position={cavePoint} japanese={languageMode!=='ENGLISH'} onAction={doCaveAction}/>}
       {region==='heartland'&&!riding&&(!fieldEnemy&&(nearResident||nearChest)||campaign?.living.follower)&&<div className="gf-living-hud">
         {campaign?.living.follower&&<span data-living-follower={campaign.living.follower}>{L(residentNames[campaign.living.follower]+'が同行中',residentEnglish[campaign.living.follower]+' is with you',residentNames[campaign.living.follower]+'が いっしょ')}</span>}
@@ -913,6 +947,9 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     {status==='ready'&&(talk==='home-buy'||talk==='home-storage')&&<FantasiaHousingDialog lang={languageMode}
       mode={talk==='home-buy'?'purchase':'storage'} inventory={(campaign??newFantasiaCampaign()).inventory}
       housing={housing} notice={housingNotice} onAction={applyHome} onClose={closeRequest}/>}
+    {status==='ready'&&talk==='transit'&&<FantasiaTransitDialog lang={languageMode} region={region}
+      minute={runtime.current?.getSnapshot().worldMinute??600} coins={(campaign??newFantasiaCampaign()).inventory.coins}
+      notice={transitNotice} onConfirm={boardTransit} onClose={closeRequest}/>}
     {status === 'ready' && talk==='inn' && <FantasiaInnDialog lang={languageMode} status={innStatus} onConfirm={confirmInn} onClose={closeRequest} />}
     {status === 'ready' && talk==='journal' && <FantasiaFieldJournal lang={languageMode} homeOwned={Boolean(housing)} discoveries={discoveries} cavePearl={caveStage===4} allowCourt={Boolean(ruinVictory.current)} onClose={closeRequest}
       onExpedition={()=>{conversation.current='expedition';setTalk('expedition');}} />}

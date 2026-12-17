@@ -1,6 +1,7 @@
 import {advanceMounted,canMount,canDismount,MOUNT_STABLE} from './mount';
 import {createMountModel,animateMountModel} from './mountModel';
 import {type FantasiaRegion} from './fantasiaRegions';
+import {createFantasiaTransitStop} from './fantasiaTransitScene';
 import {createSaltMarsh,addHeartlandGate} from './fantasiaSaltMarsh3d';
 import {createFantasiaHouseExterior,createFantasiaHouseInterior} from './fantasiaHousingScene';
 import {HOUSE_FRONT,HOUSE_HALF_X} from './fantasiaHousingGeometry';
@@ -76,6 +77,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    scene.background=new T.Color('#28404a');
    environment={setSluiceFlow(){},update(){}};
   }else environment=caveEnvironment??(marsh?createSaltMarsh(scene):createFantasiaWorld(scene));
+  if(marsh||region==='heartland')scene.add(createFantasiaTransitStop(region,height));
   if(marsh)addTideCavernEntrance(scene);
   else if(!cavern&&!home){
    addHeartlandGate(scene,terrainHeight);

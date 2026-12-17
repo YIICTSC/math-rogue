@@ -6,9 +6,10 @@ export type FantasiaPosition = { x:number; z:number; yaw:number; pitch:number };
 import {TIDE_CAVERN_SPAWN} from './fantasiaRegions';
 import {tideCavernBlocked,tideCavernHeight} from './fantasiaTideCavern';
 import {HEARTLAND_HOUSE,HOUSE_INTERIOR_SPAWN,houseInteriorHeight,houseInteriorBlocked} from './fantasiaHousingGeometry';
+import {FANTASIA_TRANSIT_FIXTURES} from './fantasiaTransitGeometry';
 export const fantasiaSurface=(region:FantasiaRegion)=>region==='windward-home'?{height:houseInteriorHeight,blocked:houseInteriorBlocked}:
  region==='tide-cavern'?{height:tideCavernHeight,blocked:tideCavernBlocked}:
- region==='salt-marsh'?{height:saltMarshHeight,blocked:saltMarshBlocked}:{height:terrainHeight,blocked:fantasiaBlocked};
+ region==='salt-marsh'?{height:saltMarshHeight,blocked:saltMarshOrTransitBlocked}:{height:terrainHeight,blocked:fantasiaBlocked};
 export type FantasiaLocation = 'village' | 'woods' | 'ridge' | 'ruin' | 'field' | 'marsh' | 'cavern' | 'home';
 export type FantasiaSnapshot = {
  position:FantasiaPosition; location:FantasiaLocation; view:'third'|'first';
@@ -107,10 +108,16 @@ export function makeFantasiaTrees(){
 export const FANTASIA_TREES=makeFantasiaTrees();
 export const FANTASIA_OBSTACLES:readonly FantasiaObstacle[]=[
  HEARTLAND_HOUSE,
+ FANTASIA_TRANSIT_FIXTURES.heartland,
  ...FANTASIA_VILLAGE.map(h=>({x:h.x,z:h.z,rx:h.large?3.15:2.5,rz:h.large?2.78:2.04,height:h.large?4.5:3.9})),
  ...FANTASIA_RUIN.map((r,i)=>({...r,rx:.62,rz:.62,height:i===4?5.6:3.9})),
  ...FANTASIA_TREES.map(t=>({x:t.x,z:t.z,rx:t.size*.32,rz:t.size*.32,height:t.size*4})),
 ];
+
+function saltMarshOrTransitBlocked(x:number,z:number,y:number,radius=.31){
+ const fixture=FANTASIA_TRANSIT_FIXTURES['salt-marsh'];
+ return saltMarshBlocked(x,z,y,radius)||(overlaps(x,z,fixture,radius)&&y<saltMarshHeight(fixture.x,fixture.z)+fixture.height+.12);
+}
 
 function overlaps(x:number,z:number,o:FantasiaObstacle,radius:number){
  const dx=Math.max(0,Math.abs(x-o.x)-o.rx),dz=Math.max(0,Math.abs(z-o.z)-o.rz);

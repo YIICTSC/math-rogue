@@ -1,3 +1,4 @@
+import {transitStop} from './fantasiaTransit';
 import { useId, useState } from 'react';
 import { HEARTLAND_GATE, SALT_MARSH_GATE, SALT_MARSH_ROADS, MARSH_CAVERN_GATE, SALT_MARSH_SITES, type FantasiaRegion } from './fantasiaRegions';
 import './fantasiaRegionHud.css';
@@ -10,12 +11,14 @@ type Props = {
   notice?: string;
   onTravel: () => void;
   caveNear: boolean;
+  transitNear: boolean;
+  onTransit: () => void;
   onCaveTravel: () => void;
   caveClaimed: boolean;
   position?: { x: number; z: number };
 };
 
-export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice, onTravel, position, caveNear, onCaveTravel, caveClaimed}: Props) {
+export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice, onTravel, position, caveNear, onCaveTravel, caveClaimed, transitNear, onTransit}: Props) {
   const [open, setOpen] = useState(false);
   const panel = useId();
   if(region==='windward-home')return null;
@@ -29,6 +32,9 @@ export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice
   const distance = position && Math.round(Math.hypot(gate.x - position.x, gate.z - position.z));
   const bearing = position && Math.atan2(gate.x - position.x, position.z - gate.z) * 180 / Math.PI;
   const label = t('地域図', 'Routes');
+  const stop=transitStop(region);
+  const stopDistance=stop&&position?Math.round(Math.hypot(stop.x-position.x,stop.z-position.z)):null;
+  const stopBearing=stop&&position?Math.atan2(stop.x-position.x,position.z-stop.z)*180/Math.PI:0;
   return <aside className="gf-route" aria-label={label} data-region={region}>
     {notice && <span className="gf-route-message" role="status">{notice}</span>}
     {!cavern && open && <section id={panel} className="gf-route-chart" data-region-map="">
@@ -56,11 +62,13 @@ export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice
               <b>{i+1}</b> {known ? t(site.nameJa,site.nameEn) : t('未発見','Unknown')}
             </div>;
           })}
+          {stopDistance!==null&&<div><b style={{display:'inline-block',transform:'rotate('+stopBearing+'deg)'}}>↑</b> {t('定期便乗り場','Coach stop')} · {stopDistance}</div>}
           <div><b>◆</b> {t('潮光の洞窟','Tidelight Cavern')}{caveClaimed ? t(' · 真珠を発見',' · Pearl found') : ''}</div>
         </div>
       </div>
     </section>}
     <div className="gf-route-controls">
+      {transitNear && <button type="button" data-fantasia-transit-open="" onClick={()=>{setOpen(false);onTransit();}}>{t('定期便に乗る','Take the coach')}</button>}
       {nearby && <button type="button" data-fantasia-travel="" data-region-travel=""
         onClick={() => { setOpen(false); onTravel(); }}>
         {japanese ? (marsh ? home+'へ戻る' : wetland+'へ') : (marsh ? 'Return to '+home : 'To '+wetland)} ›
