@@ -2,6 +2,10 @@ name: Build and Upload Android Release
 on:
   workflow_dispatch:
     inputs:
+      allow_auto_review:
+        description: Allow Google Play automatic review if required (internal draft only)
+        type: boolean
+        default: false
       retry_run:
         description: Optional original release run ID to retry only its signed AAB upload
         type: string
@@ -17,5 +21,6 @@ jobs:
     uses: ./.github/workflows/build-android.yml
     with:
       upload: true
+      allow_auto_review: ${{ inputs.allow_auto_review }}
       retry_run: ${{ inputs.retry_run }}
     secrets: inherit

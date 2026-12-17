@@ -118,14 +118,22 @@ def execute(edits, args, mode):
 
 def commit_draft(edits, args):
     # A bundle can be visible with the correct hash while Play still processes it.
+    options = {"changesNotSentForReview": True}
     deadline = time.monotonic() + 35 * 60
     while True:
         try:
-            edits.commit(**args, changesNotSentForReview=True).execute()
+            edits.commit(**args, **options).execute()
             return
         except Exception as exc:
-            if (getattr(getattr(exc, "resp", None), "status", None) != 400
-                    or "Android App Bundle uploads are not completed yet" not in str(exc)
+            if getattr(getattr(exc, "resp", None), "status", None) != 400:
+                raise
+            if options and "Changes are sent for review automatically" in str(exc):
+                if os.environ.get("ALLOW_AUTO_REVIEW") != "true":
+                    raise RuntimeError("Automatic review requires explicit allow_auto_review input") from exc
+                options = {}
+                print("Play requires automatic review. Retaining internal draft status.", flush=True)
+                continue
+            if ("Android App Bundle uploads are not completed yet" not in str(exc)
                     or time.monotonic() >= deadline):
                 raise
             print("Play is processing this bundle. Retrying draft commit in 45s.", flush=True)

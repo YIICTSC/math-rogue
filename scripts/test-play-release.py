@@ -107,6 +107,19 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(self.api.commit.call_count, 2)
         self.assertTrue(all(c.kwargs["changesNotSentForReview"] for c in self.api.commit.call_args_list))
 
+    def test_review_opt_in(self):
+        error = RuntimeError("Changes are sent for review automatically.")
+        error.resp = MagicMock(status=400)
+        self.api.commit.return_value.execute.side_effect = [error, error, None]
+        with patch.dict(os.environ, ALLOW_AUTO_REVIEW="false"):
+            with self.assertRaisesRegex(RuntimeError, "explicit"):
+                play["commit_draft"](self.api, {})
+        self.api.commit.assert_called_once_with(changesNotSentForReview=True)
+        with patch.dict(os.environ, ALLOW_AUTO_REVIEW="true"):
+            self.assertTrue(self.upload(23))
+        self.api.commit.assert_called_with()
+        self.assertEqual(self.api.tracks().update.call_args.kwargs["body"]["releases"][-1]["status"], "draft")
+
     def test_unrelated_commit_error(self):
         error = RuntimeError("Invalid track")
         error.resp = MagicMock(status=400)

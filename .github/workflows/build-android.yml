@@ -3,6 +3,9 @@ name: Build Android App Bundle
 on:
   workflow_call:
     inputs:
+      allow_auto_review:
+        type: boolean
+        default: false
       retry_run:
         type: string
         default: ''
@@ -210,6 +213,7 @@ jobs:
 
       - name: Save draft without sending for review
         env:
+          ALLOW_AUTO_REVIEW: ${{ inputs.allow_auto_review }}
           EXPECTED_CODE: ${{ steps.retry.outputs.code || needs.reserve.outputs.code }}
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: python3 scripts/play-release.py upload
