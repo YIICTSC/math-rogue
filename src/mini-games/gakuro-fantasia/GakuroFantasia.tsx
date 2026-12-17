@@ -37,6 +37,23 @@ const choose = (lang: LanguageMode) => (ja: string, en: string, hi: string) =>
 
 type ExploreTarget=RequestTarget|FantasiaDiscovery|'inn'|'training-entry'|'ruin-entry';
 type ExploreDialog=ExploreTarget|'journal'|'sluice';
+// North is -Z. Update only the ribbon, not the React field tree, while looking around.
+function alignWayfinder(ribbon:HTMLDivElement|null, pose:FantasiaSnapshot|null, stage:RequestStage) {
+  if (!ribbon || !pose) return;
+  const {x,z,yaw}=pose.position;
+  const degrees=yaw*180/Math.PI;
+  const heading=((degrees%360)+360)%360;
+  ribbon.style.setProperty('--gf-heading',String(heading));
+  const destination=stage==='accepted'?villageRequest.lantern:villageRequest.resident;
+  const dx=destination.x-x,dz=destination.z-z;
+  const offset=(Math.atan2(dx,-dz)*180/Math.PI-heading+540)%360-180;
+  const marker=ribbon.querySelector<HTMLElement>('.gf-bearing');
+  if (!marker) return;
+  marker.hidden=stage==='completed'||Math.hypot(dx,dz)<=2.45;
+  marker.style.left=Math.max(4,Math.min(96,50+offset/1.8))+'%';
+  marker.dataset.edge=offset < -82?'west':offset>82?'east':'';
+}
+const directions=['N','NE','E','SE','S','SW','W','NW'];
 const exploreTarget=(stage:RequestStage,snapshot:FantasiaSnapshot|null,allowCourt:boolean,allowDivider:boolean):ExploreTarget|null=>
   nearbyRequestTarget(stage,snapshot)??nearbyDiscovery(snapshot,allowCourt,allowDivider)??(canUseFantasiaInn(snapshot)?'inn':canOpenFieldTraining(snapshot)?'training-entry':canOpenRuinEncounter(snapshot)?'ruin-entry':null);
 
@@ -44,6 +61,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   languageMode: LanguageMode; initial: FantasiaSave | null; hero: FantasiaHero; expectedSlot:string|null|undefined; onExit: () => void;
 }) {
   const L = choose(languageMode);
+  const ribbon = useRef<HTMLDivElement|null>(null);
   const host = useRef<HTMLDivElement>(null);
   const runtime = useRef<FantasiaRuntime | null>(null);
   const latest = useRef<FantasiaSnapshot | null>(null);
@@ -230,6 +248,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     const onState = (s: FantasiaSnapshot) => {
       if (!active) return;
       latest.current = s;
+      alignWayfinder(ribbon.current,s,requestStage.current);
       setNearby(exploreTarget(requestStage.current,s,Boolean(ruinVictory.current),canUnlockWaterDivider(discoveryRef.current,Boolean(ruinVictory.current))));
       node.dataset.fantasiaX = String(s.position.x);
       node.dataset.fantasiaZ = String(s.position.z);
@@ -393,6 +412,11 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       <button type="button" ref={failureBack} data-fantasia-exit="" onClick={onExit}>{back}</button>
     </div>}
     {status === 'ready' && <>
+      <div className="gf-wayfinder" aria-hidden="true" ref={el=>{ribbon.current=el;alignWayfinder(el,latest.current,stage);}}>
+        <div className="gf-bearings">{Array.from({length:13},(_,i)=>
+          <span key={i} style={{left:((i-2)*25+50)+'%'}}>{directions[(i+6)%8]}</span>)}</div>
+        <i className="gf-bearing" hidden />
+      </div>
       <header className="gf-hud"><div className="gf-hud-place"><div className="gf-location"><strong>{snapshot ? place[snapshot.location] : ''}</strong><small>{view}</small>
         {snapshot && <div className="gf-world-clock" data-fantasia-clock="" aria-label={L('ゲーム内時刻と天気','In-game time and weather','ゲームの じかんと てんき')}>
           <time dateTime={fantasiaClockText(snapshot.worldMinute)}>{fantasiaClockText(snapshot.worldMinute)}</time>
