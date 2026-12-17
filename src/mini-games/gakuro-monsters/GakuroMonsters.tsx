@@ -240,7 +240,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   }
   if(!aimed){
    const nextPage=earned.length?'quiz':'result'
-   // Commit the outcome immediately, but keep the field visible for the final impact.
+   // Save immediately; keep either battle view audible through the final move.
    if(showFinalMove)resultBeat.current=window.setTimeout(()=>to(nextPage),fieldMoveSeconds*1000)
    else to(nextPage)
   }
@@ -270,6 +270,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   setQuiz(null);to('result')
  }
  function launch(id:Id,school?:School){
+  creatureAudio.prepareBattle()
   fieldBattle.current=page==='field'&&readyField3d.current&&natureView&&!low&&fieldSupports3D(current.current?.region)
   update(s=>bio.record(s,id));setBattle(bio.encounter(current.current!,id,school));creatureAudio.cry(id);to('battle')
  }
@@ -413,7 +414,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
    const b=bio.encounter(s,k)
    const chance=bio.fieldRate(s,k)
    if(Math.random()*100<chance){b.outcome='caught';finish(b)}
-   else{b.log=t('網をよけた！ 弱らせて再挑戦しよう。','It dodged! Weaken it first.');update(s=>bio.record(s,k));setBattle(b);creatureAudio.cry(k);to('battle')}
+   else{creatureAudio.prepareBattle();b.log=t('網をよけた！ 弱らせて再挑戦しよう。','It dodged! Weaken it first.');update(s=>bio.record(s,k));setBattle(b);creatureAudio.cry(k);to('battle')}
   }else if(k==='herbs'){update(s=>{s.potions+=2;s.herbs=true});say(t('薬草を発見！ 回復薬を2個入手。','Found herbs! +2 potions.'))}
   else if(k==='shop'||k==='lab'){say('');to(k)}
   else {choose(k);to('school')}
@@ -487,6 +488,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  const cupButton=bio.eligible(s)&&<button className="gm-cta" onClick={enterCup}>{s.cup===8?t('優勝の記録','Champion record'):t('全国生物研究選手権','National championship')}</button>
  function round(next:Battle|undefined){
   if(!next)return
+  creatureAudio.prepareBattle()
   fieldBattle.current=false
   fieldOrigin.current=null
   update(d=>bio.record(d,next.id));setBattle(next);creatureAudio.cry(next.id);to('battle')
@@ -533,7 +535,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
    fight={(door,lead,rev)=>{
     let match:Battle|undefined
     update(d=>{match=bio.startFloor(d,door,lead,rev)})
-    if(match){setBattle(match);creatureAudio.cry((match as Battle).id);to('battle')}
+    if(match){creatureAudio.prepareBattle();setBattle(match);creatureAudio.cry((match as Battle).id);to('battle')}
    }}/></>)
  if(page==='grove')return box(<>{heading(t('消えた森の灯','Lost forest lights'),()=>to('journal'))}
   <LostLights s={s} t={t} low={low} english={english} update={update} start={()=>round(bio.startTrial(s))}
@@ -943,7 +945,7 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   if(battleNow.current!==b||b.outcome||performance.now()<switchInputUntil.current)return
   const next=structuredClone(b),copy=structuredClone(current.current!)
   fn(copy,next)
-  if(next.outcome)finish(next,false,seamless&&!!next.fieldMove&&next.serial!==b.serial)
+  if(next.outcome)finish(next,false,!!next.fieldMove&&next.serial!==b.serial)
   else {if(copy.potions!==current.current!.potions)persist(copy);setBattle(next)}
  }
  const intent=bio.intent(b),forecast=bio.enemyPreview(s,b)
@@ -975,8 +977,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
  <div className="gm-actions gm-battle-actions">
  <div className="gm-battle-turn-row">
  <button className="gm-cta" onClick={()=>act((d,r)=>{const serial=r.serial,neutral=bio.neutral(r.foe.hand[0]);bio.endTurn(d,r);creatureAudio.resolvedMove(r,serial,b.id,neutral)})}>{t('ターン終了','End turn')}</button>
- {!b.cellar&&!b.shore&&!b.tower&&!b.cup&&!b.trial&&!b.rival&&!b.lesson&&<button disabled={!!b.school||b.energy<1} onClick={()=>act(bio.castNet)}>{b.school?t('捕獲不可','Duel'):t('捕獲網','Net')+' '+bio.captureRate(s,b)+'% ⚡1'}</button>}
- {!b.tower&&<button disabled={!s.potions||a.hp>=a.max||b.energy<1} onClick={()=>act((d,r)=>{d.potions--;r.energy--;bio.ally(r).hp=Math.min(a.max,a.hp+15)})}>{t('薬','Heal')} ×{s.potions} ⚡1</button>}
+ {!b.cellar&&!b.shore&&!b.tower&&!b.cup&&!b.trial&&!b.rival&&!b.lesson&&<button disabled={!!b.school||b.energy<1} onClick={()=>act((d,r)=>{const serial=r.serial;bio.castNet(d,r);if(r.serial!==serial&&!r.outcome)creatureAudio.battleAction('net')})}>{b.school?t('捕獲不可','Duel'):t('捕獲網','Net')+' '+bio.captureRate(s,b)+'% ⚡1'}</button>}
+ {!b.tower&&<button disabled={!s.potions||a.hp>=a.max||b.energy<1} onClick={()=>act((d,r)=>{d.potions--;r.energy--;bio.ally(r).hp=Math.min(a.max,a.hp+15);creatureAudio.battleAction('heal')})}>{t('薬','Heal')} ×{s.potions} ⚡1</button>}
  </div>
  <div className="gm-battle-switch-row" role="group" aria-label={t('交代・退く','Swap or leave')}>
  {b.allies.map((_,j)=>{
@@ -994,7 +996,8 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
    if(!bio.swapAndEndTurn(d,r,j))return
    // The resolver executes synchronously; reject accidental double taps as it animates.
    switchInputUntil.current=performance.now()+320
-   creatureAudio.resolvedMove(r,serial,b.id,neutral)
+   if(r.fieldMove&&r.serial!==serial)creatureAudio.resolvedMove(r,serial,b.id,neutral)
+   else if(!r.outcome)creatureAudio.battleAction('swap')
   })}>
    <span className="gm-swap-art" aria-hidden="true"><MonsterBadge id={partner.id} variant={f.variant}/></span>
    <span className="gm-swap-copy"><strong>{f.name}</strong>

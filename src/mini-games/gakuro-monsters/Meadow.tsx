@@ -435,7 +435,21 @@ export default function Meadow(props:Props){
  const camera=useRef({active:false,routes:false,look});camera.current={active:openExplore,routes:routeExplore,look}
  const pickRef=useRef<((clientX:number,clientY:number)=>Pos|null)|null>(null)
  const drag=useRef<{id:number;x:number;y:number;ax:number;ay:number;moved:boolean}|null>(null)
- const adjustLook=(x:number,y:number)=>setLook(old=>({yaw:(old.yaw+x)%(2*Math.PI),pitch:Math.max(-.16,Math.min(.4,old.pitch+y))}))
+ const [cameraKnob,setCameraKnob]=useState<readonly [number,number]>([0,0])
+ const lookStick=useRef<{pointer:number|null;x:number;y:number}>({pointer:null,x:0,y:0})
+ const setCameraLook=(next:typeof look)=>{
+  camera.current.look=next;setLook(next)
+ }
+ const adjustLook=(x:number,y:number)=>{
+  const old=camera.current.look
+  const next={yaw:(old.yaw+x)%(2*Math.PI),pitch:Math.max(-.16,Math.min(.4,old.pitch+y))}
+  if(old.yaw!==next.yaw||old.pitch!==next.pitch)setCameraLook(next)
+ }
+ const clearLookStick=()=>{
+  if(lookStick.current.pointer===null)return
+  lookStick.current={pointer:null,x:0,y:0};setCameraKnob([0,0])
+ }
+ React.useLayoutEffect(()=>{if(!openExplore)clearLookStick()},[openExplore])
  const links=routeExplore&&!annex?openFieldRoutes(s.region).filter(link=>fieldRouteOpen(s,link)):[]
 
  const doorwayStep=useRef<Parameters<typeof schoolDoorwayOnStep>[0]>(undefined)
@@ -472,6 +486,7 @@ export default function Meadow(props:Props){
  },[currentRidgeNote,s.x,s.y])
  const [craterNote,showCraterNote]=useState<CraterObservationId>()
  const currentCraterNote=crater&&!props.suspended&&craterObservations.find(o=>o.id===craterNote)
+ React.useLayoutEffect(()=>{if(currentCraterNote)clearLookStick()},[currentCraterNote])
  function inspectCrater(id:CraterObservationId){if(latest.current.inspectCrater?.(id))showCraterNote(id)}
  useEffect(()=>{
   if(currentCraterNote&&Math.hypot(s.x-currentCraterNote.cell.x,s.y-currentCraterNote.cell.y)>1.5)showCraterNote(undefined)
@@ -549,13 +564,13 @@ export default function Meadow(props:Props){
   let reactionTimer:ReturnType<typeof setTimeout>|undefined
   const stopReaction=()=>{if(reactionTimer!==undefined)clearTimeout(reactionTimer);reactionTimer=undefined;setDashReaction(false)}
   const stopMoving=()=>{if(manual.current?.moving){manual.current={...manual.current,moving:false};wakeField.current?.()}}
-  const reset=()=>{stopReaction();stopMoving();keys.current.clear();stick.current=[0,0];setKnob([0,0]);path.current={steps:[]}}
+  const reset=()=>{stopReaction();stopMoving();keys.current.clear();stick.current=[0,0];clearLookStick();setKnob([0,0]);path.current={steps:[]}}
   function down(e:KeyboardEvent){
    if(latest.current.suspended)return
    if(e.metaKey||e.ctrlKey||e.altKey)return
    const key=e.code
    if(camera.current.active&&['BracketLeft','BracketRight','Backslash'].includes(key)){
-    e.preventDefault();if(key==='Backslash')setLook({yaw:0,pitch:0});else adjustLook(key==='BracketLeft'?.17:-.17,0);return
+    e.preventDefault();if(key==='Backslash')setCameraLook({yaw:0,pitch:0});else adjustLook(key==='BracketLeft'?.17:-.17,0);return
    }
    if(key==='KeyH'&&latest.current.s.regionalAnnex===undefined&&!latest.current.s.forestArea&&!latest.current.s.volcanoArea&&!e.isComposing){
     const site=nearestHabitatClue(latest.current.s)
@@ -641,6 +656,9 @@ export default function Meadow(props:Props){
     if(manual.current){manual.current=null;wakeField.current?.()}
     return
    }
+   const aim=lookStick.current,seconds=Math.max(0,Math.min(42,elapsed))/1000
+   // This camera looks toward -Z at yaw 0: a right turn decreases yaw.
+   if(aim.x||aim.y)adjustLook(-aim.x*2.1*seconds,aim.y*.72*seconds)
    if(arrival.current!==null)return
    const [sx,sy]=direction()
    if(!sx&&!sy){stopMoving();return}
@@ -715,6 +733,20 @@ export default function Meadow(props:Props){
   stick.current=range?[dx/range*strength,dy/range*strength]:[0,0]
   setKnob([stick.current[0]*24,stick.current[1]*24])
  }
+ function cameraJoystick(e:React.PointerEvent<HTMLDivElement>){
+  if(lookStick.current.pointer!==e.pointerId||!e.currentTarget.hasPointerCapture(e.pointerId))return
+  const r=e.currentTarget.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2
+  syncInput.current?.()
+  const distance=Math.hypot(dx,dy),radius=Math.max(15,Math.min(r.width,r.height)*.4)
+  const strength=distance>4?Math.min(1,(distance-4)/Math.max(1,radius-4)):0
+  const x=distance?dx/distance*strength:0,y=distance?dy/distance*strength:0
+  lookStick.current={pointer:e.pointerId,x,y};setCameraKnob([x*19,y*19])
+ }
+ function stopCameraJoystick(e:React.PointerEvent<HTMLDivElement>){
+  if(lookStick.current.pointer!==e.pointerId)return
+  syncInput.current?.()
+  clearLookStick()
+ }
  const dashStep=dashReaction&&!props.suspended&&!props.battleView
  const nearestReaction=!props.battleView&&!props.suspended?localPoints
   .filter(wild).filter(k=>siteFor(k,props.wildSites)?.revealed===true&&
@@ -736,7 +768,7 @@ export default function Meadow(props:Props){
  }
  return <div className="gm-field" data-crater-reading={currentCraterNote?true:undefined}>
  <div className="gm-map" data-regional-annex={regional?.index} data-crater-area={crater||undefined} data-open-field={openExplore||undefined}
-  data-field-yaw={openExplore?look.yaw.toFixed(4):undefined}
+  data-field-yaw={openExplore?look.yaw.toFixed(4):undefined} data-field-pitch={openExplore?look.pitch.toFixed(4):undefined}
   data-forest-view={supports3d?(walk3d?'3d':enabled?'loading':'2d'):undefined} data-natural-encounter={trailSite&&expedition?.natural?'true':undefined} data-expedition-target={trailSite?trailSite.x+','+trailSite.y:undefined} data-expedition-habitat={ecologyPlacement?.feature} data-expedition-visual={trailVisual?trailVisual.x+','+trailVisual.y:undefined} data-expedition-spotted={expedition?.revealed&&trailSite?expedition.id:undefined} onClick={e=>{if(openExplore)return;const r=e.currentTarget.getBoundingClientRect();walk(Math.floor((e.clientX-r.left)*15/r.width),Math.floor((e.clientY-r.top)*10/r.height))}}>
   {regional?<RegionalAnnexSketch map={regional}/>:crater?<CraterSketch idPrefix="gm"/>:ridge?<ForestRidgeSketch idPrefix="gm" walkable={(x,y)=>ridgeWalkable({x,y})}/>:<Scenery region={s.region} open={s.region==='dragon'?!!s.relic:s.region==='stars'?!!s.runes:s.region==='snow'?!!s.ice:s.region==='volcano'?!!s.thermal:s.region==='city'?!!s.circuit:s.region==='mine'?!!s.cave:s.gates}/>}
   {s.diel&&(s.region==='school'||s.region==='forest'||s.region==='water')&&<div className="gm-diel-sky" aria-hidden data-hour={s.diel.time} data-weather={s.diel.sky}/>}
@@ -796,7 +828,7 @@ export default function Meadow(props:Props){
    <span>{t(ja,en)}{wild(k)?s.alert.includes(k)?' !':s.observed.includes(k)?' ✓':'':''}</span></button>
   })}
   {openExplore&&<div className="gm-open-camera" onClick={e=>e.stopPropagation()}>
-   <button type="button" title={t('視点を北向きに戻す','Face north')} aria-label={t('視点を北向きに戻す','Face north')} aria-keyshortcuts="Backslash" onClick={()=>setLook({yaw:0,pitch:0})}>↟</button>
+   <button type="button" title={t('視点を北向きに戻す','Face north')} aria-label={t('視点を北向きに戻す','Face north')} aria-keyshortcuts="Backslash" onClick={()=>setCameraLook({yaw:0,pitch:0})}>↟</button>
    <button type="button" aria-expanded={miniOpen} aria-label={t('現在地と目印の地図','Map of position and landmarks')} onClick={()=>showMini(v=>!v)}>{t('案内','Map')}</button>
   </div>}
   {openExplore&&miniOpen&&<aside className="gm-open-minimap" data-open-minimap="" aria-label={t('北を上にした案内図','North-up minimap')} onClick={e=>e.stopPropagation()}>
@@ -892,6 +924,7 @@ export default function Meadow(props:Props){
  </div>
  <div className="gm-ctrl" inert={!!currentCraterNote}>
  <div className="gm-stick" role="group" aria-label={t('移動','Move')} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);joystick(e)}} onPointerMove={joystick} onLostPointerCapture={()=>{syncInput.current?.();stick.current=[0,0];setKnob([0,0])}}><i style={{transform:'translate('+knob[0]+'px,'+knob[1]+'px)'}}/></div>
+ <div className="gm-look-actions">
  <div className="gm-ctrl-actions">
  <button type="button" className="gm-field-visual" data-field-action="observe" aria-keyshortcuts="F" onClick={()=>interact(false,true)}>
   <img src={assetUrl('sprites/gakuro-monsters/field-action-observe.webp')} alt="" draggable={false} onError={e=>{e.currentTarget.hidden=true}}/>
@@ -902,6 +935,16 @@ export default function Meadow(props:Props){
   <span>{t('バトル','Battle')}</span>
  </button>
  <button type="button" className="gm-cta gm-field-inspect" onClick={()=>interact()}>{t('調べる','Inspect')}</button>
+ </div>
+ {openExplore&&<div className="gm-look-stick" role="group" aria-label={t('視点の操作','Camera control')} data-field-look-stick=""
+  onPointerDown={e=>{
+   if(lookStick.current.pointer!==null||e.pointerType==='mouse'&&e.button!==0)return
+   e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId)
+   lookStick.current.pointer=e.pointerId;cameraJoystick(e)
+  }} onPointerMove={cameraJoystick} onPointerUp={stopCameraJoystick} onPointerCancel={stopCameraJoystick} onLostPointerCapture={stopCameraJoystick}>
+  <i aria-hidden="true" style={{transform:`translate(${cameraKnob[0]}px,${cameraKnob[1]}px)`}}>✥</i>
+  <small aria-hidden="true">{t('視点','View')}</small>
+ </div>}
  </div>
  </div></div>
 }

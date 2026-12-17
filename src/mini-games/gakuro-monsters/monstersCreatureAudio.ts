@@ -40,6 +40,11 @@ export function useMonstersCreatureAudio(inactive:boolean){
   voice.current=id
   audioService.playGakuroMonstersCry(id,isStarterEvolution(id)||isLegend(id)?'wav':'mp3')
  },[])
+ const battleAction=useCallback((action:'heal'|'net'|'swap')=>{
+  unlockMonsterMoveAudio()
+  if(action==='heal')playMonsterMove({name:'回復薬',kind:'heal',element:'草',outcome:{heal:1}},undefined,()=>enabled.current)
+  else playMonsterMove({name:action==='net'?'捕獲網':'仲間交代',kind:'normal',element:'plain'},undefined,()=>enabled.current)
+ },[])
  const resolvedMove=useCallback((battle:bio.Battle,oldSerial:number,id:bio.Id,neutral=false)=>{
   // Only the synchronous resolver may issue a sound. Selecting/re-rendering/reloading never calls this.
   const move=battle.fieldMove
@@ -56,5 +61,5 @@ export function useMonstersCreatureAudio(inactive:boolean){
   audioService.playGakuroMonstersHit(action.cue,()=>legacyHit.current===own)
   if(action.special)cry(action.id)
  },[cry])
- return {cry,strike,resolvedMove,stop}
+ return {cry,strike,resolvedMove,battleAction,prepareBattle:unlockMonsterMoveAudio,stop}
 }
