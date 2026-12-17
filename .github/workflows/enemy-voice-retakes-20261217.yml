@@ -58,7 +58,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import json
-          overrides = {"standard-mg_13-defeat":"ああ。しゅう・がくしょう、だ。","standard-mg_19-defeat":"しょぶん。わたし、か。","vacation-hs_05-attack":"きゅうなんさく。まきとれ。","vacation-hs_19-defeat":"ぼうはてい、けっかい。あとはまかせた。","vacation-hs_27-spawn":"けがする前に、止まりな。きゅうごはんを、よばせるな。","vacation-hs_49-skill":"管理者権限、取得。ビーチネットを、しょうあく、する。","vacation-mg_13-damage":"テンポを、みだしたな。","vacation-mg_13-defeat":"しゅうしせんか。今日はここで、指揮を置こう。","vacation-mg_13-skill":"ライトニングビート。かみなりよ。よん、びょうしで、おちろ。","vacation-mg_16-defeat":"じかんぎれだ。おれのほうが、さきだったか。"}
+          overrides = {"standard-mg_13-defeat":"ああっ…… 終楽章、だ。","vacation-mg_13-damage":"テンポを、みだしたな。","vacation-mg_13-skill":"ライトニング・ビート！　かみなりよ、四拍子で、落ちろ！","vacation-hs_05-attack":"きゅうなんさく、まきとれ。","vacation-hs_27-spawn":"ケガする前に止まりな。救護班を、呼ばせるな。"}
           Path('qa-retake-input.json').write_text(json.dumps(overrides,ensure_ascii=False))
           p = Path('regen66.py')
           s = p.read_text()
@@ -67,14 +67,15 @@ jobs:
           s = s.replace(src, "if variant:text=json.load(open(P/'qa-retake-input.json')).get(ident,text)\n  "+src)
           src = 'sec=min(cap,max(1.5,0.8+units*.175))'
           assert s.count(src)==1
-          s = s.replace(src,src+"\n  if variant:sec=min(7.15 if x['mode']!='standard' else 3.3,sec+.75)")
+          s = s.replace(src,src+"\n  if variant:sec=min(7.15 if x['mode']!='standard' else 3.6,sec+.85)")
           src = 'profile[k][1]+actions[action]'
           assert s.count(src)==1
           s = s.replace(src,"profile[k][1]+' 台詞は自然な会話の速さで、各語をはっきりと言う。声を張らず、楽に出せる地声で。語尾に息や声を足さない。'")
+          s = s.replace("cfg_scale_text=3.0","cfg_scale_text=4.7").replace("cfg_scale_speaker=4.6","cfg_scale_speaker=3.8")
           p.write_text(s)
           PY
           mapfile -t ids < <(python3 -c 'import json,os; print(*[k for k in json.load(open("qa-retake-input.json")) if k.rsplit("-",1)[0] in os.environ["GROUP_ROSTER"].split()],sep="\n")')
-          for take in 4 5; do
+          for take in 6 7; do
             IRODORI_RETAKE=$take "$RUNNER_TEMP/irodori/.venv/bin/python" -u regen66.py "${ids[@]}" 2>&1 | tee -a generation.log
             mkdir -p "chosen/${take}"
             mv regen66/*.wav "chosen/${take}/"
@@ -85,7 +86,7 @@ jobs:
           set -euo pipefail
           cd scripts/voice-retake-66
           export HF_HOME="$RUNNER_TEMP/retake-models"
-          "$RUNNER_TEMP/irodori/.venv/bin/python" -u validate.py chosen/4 chosen/5 | tee qa.jsonl
+          "$RUNNER_TEMP/irodori/.venv/bin/python" -u validate.py chosen/6 chosen/7 | tee qa.jsonl
       - name: Second independent transcription
         continue-on-error: true
         shell: bash
@@ -94,12 +95,12 @@ jobs:
           cd scripts/voice-retake-66
           export HF_HOME="$RUNNER_TEMP/retake-models"
           sed "s/WhisperModel('small'/WhisperModel('medium'/" validate.py > validate-medium.py
-          "$RUNNER_TEMP/irodori/.venv/bin/python" -u validate-medium.py chosen/4 chosen/5 | tee qa-medium.jsonl
+          "$RUNNER_TEMP/irodori/.venv/bin/python" -u validate-medium.py chosen/6 chosen/7 | tee qa-medium.jsonl
       - name: Preserve candidates and QA
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: enemy-retakes-66-pass4-${{ matrix.group }}
+          name: enemy-retakes-66-pass5-${{ matrix.group }}
           path: |
             scripts/voice-retake-66/chosen/*/*.wav
             scripts/voice-retake-66/regen66_profiles.json
