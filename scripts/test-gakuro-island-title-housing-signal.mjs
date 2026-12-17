@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
@@ -131,22 +131,35 @@ try{
   await p.locator('[data-island-live-start]')[name==='host'?'click':'tap']();
   assert.equal(await p.locator('[data-island-live-player]').count(),2);
  }
- const occupants=p=>p.locator('[data-island-live-player]').evaluateAll(nodes=>nodes.map(el=>[el.dataset.islandLivePlayer,el.dataset.x,el.dataset.z]));
- for(const actor of [host,guest]){
-  const observer=actor===host?guest:host;
-  const snapshot=await occupants(observer);
-  for(const key of ['down','left','up','right']){
-   await actor.locator('[data-island-live-move='+key+']').click();
-   if(await observer.waitForFunction(before=>JSON.stringify([...document.querySelectorAll('[data-island-live-player]')].map(el=>[el.dataset.islandLivePlayer,el.dataset.x,el.dataset.z]))!==JSON.stringify(before),snapshot,{timeout:1100}).then(()=>true).catch(()=>false))break;
+ const occupants=p=>p.locator('[data-island-live-player]').evaluateAll(nodes=>nodes.map(el=>({slot:Number(el.dataset.islandLivePlayer),x:Number(el.dataset.x),z:Number(el.dataset.z)})));
+ const coordinate=async(p,expected)=>{
+  const end=Date.now()+10000;
+  while(Date.now()<end){
+   const v=(await occupants(p)).find(q=>q.slot===expected.slot);
+   if(v?.x===expected.x&&v.z===expected.z)return;
+   await new Promise(resolve=>setTimeout(resolve,100));
   }
-  assert.notDeepEqual(await occupants(observer),snapshot,'Did not receive observed player movement');
- }
+  assert.deepEqual((await occupants(p)).find(q=>q.slot===expected.slot),expected);
+ };
+ const guestStart=(await occupants(guest)).find(q=>q.slot!==0);
+ assert(guestStart);
+ await guest.locator('[data-island-live-move=down]').tap();
+ await Promise.all([host,guest].map(p=>coordinate(p,{...guestStart,z:guestStart.z+1})));
+ const hostStart=(await occupants(host)).find(q=>q.slot===0);
+ assert(hostStart);
+ await host.locator('[data-island-live-walk]').focus();
+ await host.keyboard.press('ArrowRight');
+ await Promise.all([host,guest].map(p=>coordinate(p,{...hostStart,x:hostStart.x+1})));
  const out=process.env.ISLAND_SIGNAL_SHOTS;
  if(out){
   await mkdir(out,{recursive:true});
-  // Do not let optional screenshots or animated content change the acceptance result.
   for(const [name,p] of [['host',host],['guest',guest]])try{
-   await p.screenshot({path:join(out,name+'-shared-walk.png'),timeout:5000,mask:[p.locator('[data-island-housing-invite]')],caret:'hide'});
+   const css=await p.addStyleTag({content:'[data-island-housing-invite]{visibility:hidden!important}'});
+   const cdp=await p.context().newCDPSession(p);
+   try{
+    const {data}=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+    await writeFile(join(out,name+'-shared-walk.png'),Buffer.from(data,'base64'));
+   }finally{await cdp.detach();await css.evaluate(node=>node.remove());}
   }catch{console.log('Screenshot unavailable for '+name+'; continuing the release gate.');}
  }
  console.log('PASS: two-way movement and a saved guest home through the visible UI');
