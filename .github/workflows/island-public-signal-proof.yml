@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/island-public-signal-proof.yml'
       - 'scripts/test-gakuro-island-title-housing-signal.mjs'
+      - 'src/mini-games/gakuro-island/**'
 permissions:
   contents: read
 jobs:

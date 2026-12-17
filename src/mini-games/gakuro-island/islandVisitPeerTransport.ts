@@ -211,7 +211,7 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
   const message=decodeIslandVisitClient(packet);
   if(!cooperativeEnabled&&message?.type.startsWith('coop-'))return;
   if(local&&message?.type==='open'&&!room){
-   apply(createIslandVisitRoom({connection:host,code:INTERNAL+nextCode,token:token(),message,now:now(),cooperativeEnabled}));initHousing();return;
+   apply(createIslandVisitRoom({connection:host,code:INTERNAL+nextCode,token:token(),message,now:now(),...(cooperativeEnabled?{cooperativeEnabled:true as const}:{})}));initHousing();return;
   }
   if(!message||!room||!(local?hostActions:actors).has(message.type)){
    emit(id,{type:'denied'});if(!local)guests.get(id)?.link.close();return;
