@@ -57,6 +57,8 @@ jobs:
           VITE_WEB_PERFORMANCE_MODE: 'true'
           VITE_WEB_PRELOAD_ENABLED: 'false'
           VITE_ONLINE_SERVER_URL: 'https://learning-rogue-online.onrender.com'
+          VITE_ISLAND_VISIT_PEER: '1'
+          VITE_ISLAND_VISIT_PEER_HOST: '0.peerjs.com'
         run: pnpm run build
 
       - name: Verify initial download budget
