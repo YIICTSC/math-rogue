@@ -449,7 +449,7 @@ export default function Meadow(props:Props){
   if(lookStick.current.pointer===null)return
   lookStick.current={pointer:null,x:0,y:0};setCameraKnob([0,0])
  }
- React.useLayoutEffect(()=>{if(!openExplore)clearLookStick()},[openExplore])
+ React.useLayoutEffect(()=>{if(!openExplore||miniOpen)clearLookStick()},[openExplore,miniOpen])
  const links=routeExplore&&!annex?openFieldRoutes(s.region).filter(link=>fieldRouteOpen(s,link)):[]
 
  const doorwayStep=useRef<Parameters<typeof schoolDoorwayOnStep>[0]>(undefined)
@@ -924,7 +924,6 @@ export default function Meadow(props:Props){
  </div>
  <div className="gm-ctrl" inert={!!currentCraterNote}>
  <div className="gm-stick" role="group" aria-label={t('移動','Move')} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);joystick(e)}} onPointerMove={joystick} onLostPointerCapture={()=>{syncInput.current?.();stick.current=[0,0];setKnob([0,0])}}><i style={{transform:'translate('+knob[0]+'px,'+knob[1]+'px)'}}/></div>
- <div className="gm-look-actions">
  <div className="gm-ctrl-actions">
  <button type="button" className="gm-field-visual" data-field-action="observe" aria-keyshortcuts="F" onClick={()=>interact(false,true)}>
   <img src={assetUrl('sprites/gakuro-monsters/field-action-observe.webp')} alt="" draggable={false} onError={e=>{e.currentTarget.hidden=true}}/>
@@ -935,8 +934,7 @@ export default function Meadow(props:Props){
   <span>{t('バトル','Battle')}</span>
  </button>
  <button type="button" className="gm-cta gm-field-inspect" onClick={()=>interact()}>{t('調べる','Inspect')}</button>
- </div>
- {openExplore&&<div className="gm-look-stick" role="group" aria-label={t('視点の操作','Camera control')} data-field-look-stick=""
+ {openExplore&&!miniOpen&&<div className="gm-look-stick" role="group" aria-label={t('視点の操作','Camera control')} data-field-look-stick=""
   onPointerDown={e=>{
    if(lookStick.current.pointer!==null||e.pointerType==='mouse'&&e.button!==0)return
    e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId)
