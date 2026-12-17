@@ -8,6 +8,8 @@ import {validFantasiaMinute} from './fantasiaTime';
 import {FANTASIA_EXTENT} from './fantasiaEngine';
 import {SALT_MARSH_SITES,type FantasiaRegion} from './fantasiaRegions';
 
+import {isCaveStage, type CaveStage} from './fantasiaCave';
+
 const marshSiteIds = new Set<string>(SALT_MARSH_SITES.map(site => site.id));
 function readMarshDiscoveries(value:unknown):string[] {
   const found = new Set<string>();
@@ -20,7 +22,7 @@ function readMarshDiscoveries(value:unknown):string[] {
 
 export const FANTASIA_SAVE_KEY = 'gakuro-fantasia:save:v1';
 export type FantasiaSavePosition = {x: number; z: number; yaw: number; pitch: number};
-export type FantasiaSave = {version: 1; region?: FantasiaRegion; marshDiscoveries?: readonly string[]; position: FantasiaSavePosition; view: 'first' | 'third'; worldMinute?:number; hero?:FantasiaHero; villageRequest?:StoredRequestStage; discoveries?:readonly FantasiaDiscovery[]; ruinVictory?:RuinVictory; sluiceCompletion?:FantasiaSluiceCompletion; campaign?:FantasiaCampaign};
+export type FantasiaSave = {version: 1; caveStage?: CaveStage; region?: FantasiaRegion; marshDiscoveries?: readonly string[]; position: FantasiaSavePosition; view: 'first' | 'third'; worldMinute?:number; hero?:FantasiaHero; villageRequest?:StoredRequestStage; discoveries?:readonly FantasiaDiscovery[]; ruinVictory?:RuinVictory; sluiceCompletion?:FantasiaSluiceCompletion; campaign?:FantasiaCampaign};
 
 export function parseFantasiaSave(raw: string | null): FantasiaSave | null {
   if (!raw || raw.length > 16_384) return null;
@@ -28,7 +30,8 @@ export function parseFantasiaSave(raw: string | null): FantasiaSave | null {
     const p = JSON.parse(raw);
     if (p?.version !== 1 || (p.view !== 'first' && p.view !== 'third') || !p.position) return null;
     // Legacy slots implicitly belong to the heartland. Never reinterpret unknown local coordinates.
-    if (p.region !== undefined && p.region !== 'heartland' && p.region !== 'salt-marsh') return null;
+    if (p.region !== undefined && p.region !== 'heartland' && p.region !== 'salt-marsh' && p.region !== 'tide-cavern') return null;
+    if (p.caveStage !== undefined && !isCaveStage(p.caveStage)) return null;
     const marshDiscoveries = readMarshDiscoveries(p.marshDiscoveries);
     const {x, z, yaw, pitch} = p.position;
     if (![x,z,yaw,pitch].every((v) => typeof v === 'number' && Number.isFinite(v)) ||
@@ -40,6 +43,7 @@ export function parseFantasiaSave(raw: string | null): FantasiaSave | null {
     const sluiceCompletion=normalizeSluiceCompletion(p.sluiceCompletion,discoveries,Boolean(ruinVictory));
     const campaign=readFantasiaCampaign(p.campaign);
     return {version: 1, position: {x,z,yaw,pitch}, view: p.view,
+      ...(p.caveStage ? {caveStage:p.caveStage as CaveStage} : {}),
       ...(p.region !== undefined ? {region:p.region} : {}),
       ...(marshDiscoveries.length ? {marshDiscoveries} : {}),
       ...(campaign ? {campaign} : {}),

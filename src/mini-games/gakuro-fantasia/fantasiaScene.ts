@@ -1,11 +1,14 @@
-import {type FantasiaRegion,saltMarshHeight,saltMarshBlocked} from './fantasiaRegions';
+import {type FantasiaRegion} from './fantasiaRegions';
 import {createSaltMarsh,addHeartlandGate} from './fantasiaSaltMarsh3d';
 import {createLivingActors,type LivingActorPose} from './fantasiaLivingActors';
 import {createFieldEnemy,type FieldEnemyView} from './fantasiaFieldEnemy';
+import {createTideCavern} from './fantasiaTideCavern3d';
+import {addTideCavernEntrance} from './fantasiaTideCavernEntrance3d';
+import type {CaveStage} from './fantasiaCave';
 import * as T from 'three';
 import type {SluiceFlow} from './fantasiaSluice';
 import {
- advanceFantasia,createFantasiaMotion,FANTASIA_SPAWN,fantasiaBlocked,fantasiaJump,
+ advanceFantasia,createFantasiaMotion,FANTASIA_SPAWN,fantasiaSurface,fantasiaJump,
  fantasiaLocation,fantasiaLook,terrainHeight,type FantasiaPosition,type FantasiaSnapshot,
 } from './fantasiaEngine';
 import {createFantasiaAvatar,createFantasiaFootprint,createFantasiaWorld,releaseFantasiaGpu} from './fantasiaWorld3d';
@@ -29,15 +32,15 @@ export type FantasiaRuntime={
  setPaused:(paused:boolean)=>void; setPausedWorldMinute:(minute:number)=>void; setPausedPosition:(position:FantasiaPosition)=>void; setControls:(controls:FantasiaControls)=>void;
  setLivingActors:(poses:readonly LivingActorPose[], chestOpen?:boolean)=>void;
  setFieldEnemy:(enemy:FieldEnemyView|null)=>void;
- setSluiceFlow:(flow:SluiceFlow)=>void;
+ setSluiceFlow:(flow:SluiceFlow)=>void; setCaveStage:(stage:CaveStage)=>void;
  clearControls:()=>void; getSnapshot:()=>FantasiaSnapshot; dispose:()=>void;
 };
 const clampAxis=(n:number)=>Number.isFinite(n)?Math.max(-1,Math.min(n,1)):0;
 const codes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ShiftLeft','ShiftRight','Space','KeyQ','KeyE','KeyV','KeyF']);
 
 export function mountFantasiaScene(host:HTMLElement,options:Options={}):FantasiaRuntime{
- const region=options.region??'heartland',marsh=region==='salt-marsh';
- const height=marsh?saltMarshHeight:terrainHeight,blocked=marsh?saltMarshBlocked:fantasiaBlocked;
+ const region=options.region??'heartland',marsh=region==='salt-marsh',cavern=region==='tide-cavern';
+ const {height,blocked}=fantasiaSurface(region);
  const scene=new T.Scene();
  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'low-power',alpha:false});
  const canvas=renderer.domElement, motion=createFantasiaMotion(options.initial,region);
@@ -55,15 +58,18 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  host.appendChild(canvas);
  let avatar:ReturnType<typeof createFantasiaAvatar>,footprint:ReturnType<typeof createFantasiaFootprint>;
  let environment:ReturnType<typeof createFantasiaWorld>;
+ let caveEnvironment:ReturnType<typeof createTideCavern>|undefined;
  let world=fantasiaSky(validFantasiaMinute(options.initialWorldMinute)?options.initialWorldMinute:FANTASIA_START_MINUTE);
  try{
-  environment=marsh?createSaltMarsh(scene):createFantasiaWorld(scene);
-  if(!marsh)addHeartlandGate(scene,terrainHeight);
+  if(cavern)caveEnvironment=createTideCavern(scene);
+  environment=caveEnvironment??(marsh?createSaltMarsh(scene):createFantasiaWorld(scene));
+  if(marsh)addTideCavernEntrance(scene);
+  else if(!cavern)addHeartlandGate(scene,terrainHeight);
   avatar=createFantasiaAvatar(scene);footprint=createFantasiaFootprint(scene);}
  catch(error){releaseFantasiaGpu(scene);renderer.dispose();canvas.remove();throw error;}
  const reduced=options.reducedMotion??window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const fieldEnemy=marsh?null:createFieldEnemy(scene,reduced);
- const livingActors=marsh?null:createLivingActors(scene,reduced);
+ const fieldEnemy=region!=='heartland'?null:createFieldEnemy(scene,reduced);
+ const livingActors=region!=='heartland'?null:createLivingActors(scene,reduced);
  const keys=new Set<string>();
  let externalRight=0,externalForward=0,externalSprint=false;
  let pointer:number|undefined,lastX=0,lastY=0,previous=0,frameId=0,clock=0,disposed=false,lost=false;
@@ -230,6 +236,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
   getSnapshot,clearControls,toggleView,
   setLivingActors(poses,chestOpen){if(!disposed&&!lost){livingActors?.set(poses,chestOpen);repaint=true;}},
   setFieldEnemy(enemy){if(!disposed){fieldEnemy?.set(enemy);repaint=true;}},
+  setCaveStage(stage){if(!disposed&&!lost&&caveEnvironment){caveEnvironment.setCaveStage(stage);repaint=true;}},
   setSluiceFlow(flow){if(!disposed&&!lost){environment.setSluiceFlow(flow);canvas.dataset.fantasiaSluiceFlow=flow;repaint=true;}},
   setMove(right,forward){if(!paused){externalRight=clampAxis(right);externalForward=clampAxis(forward);}},
   setSprint(sprint){if(!paused)externalSprint=!!sprint;},

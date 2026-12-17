@@ -2,8 +2,10 @@ import {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
 import type {LanguageMode} from '../../types';
 import {mountFantasiaScene} from './fantasiaScene';
+import {FantasiaCaveHud} from './FantasiaCaveHud';
+import {advanceCave, type CaveStage} from './fantasiaCave';
 import FantasiaRegionHud from './FantasiaRegionHud';
-import {HEARTLAND_GATE,SALT_MARSH_GATE,SALT_MARSH_SPAWN,SALT_MARSH_SITES,type FantasiaRegion} from './fantasiaRegions';
+import {HEARTLAND_GATE,SALT_MARSH_GATE,SALT_MARSH_SPAWN,SALT_MARSH_SITES,MARSH_CAVERN_GATE,TIDE_CAVERN_EXIT,TIDE_CAVERN_SPAWN,type FantasiaRegion} from './fantasiaRegions';
 import type {FantasiaRuntime, FantasiaSnapshot, FantasiaPosition} from './fantasiaScene';
 import {parseFantasiaSave, readFantasiaSaveSlot, writeOwnedFantasiaSave} from './fantasiaSave';
 import type {FantasiaSave} from './fantasiaSave';
@@ -85,6 +87,10 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const marshRef=useRef(marshDiscoveries);
   const transitioning=useRef(false);
   const arrival=useRef<{pose:FantasiaSnapshot['position'];view:FantasiaSnapshot['view'];minute:number}|null>(null);
+  const [caveStage,setCaveStage]=useState<CaveStage>(initial?.caveStage??0);
+  const caveRef=useRef(caveStage);
+  const [caveNear,setCaveNear]=useState(false);
+  const [cavePoint,setCavePoint]=useState<{x:number;z:number}|undefined>();
   const [regionNear,setRegionNear]=useState(false);
   const [regionPoint,setRegionPoint]=useState<{x:number;z:number}|undefined>();
   const [regionNotice,setRegionNotice]=useState('');
@@ -143,8 +149,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const [innStatus,setInnStatus]=useState<InnStatus>('offer');
   const failureBack = useRef<HTMLButtonElement>(null);
 
-  const persist = (s:FantasiaSnapshot,minute:number,progress:RequestStage,findings:readonly FantasiaDiscovery[],force=false,firstVictory=ruinVictory.current, completion=sluiceCompletion.current, place:FantasiaRegion=region, regionFindings=marshRef.current) => {
-    const data: FantasiaSave = {version: 1, position: s.position, view: s.view, worldMinute: Math.floor(minute), ...(hero === 'traveler' ? {} : {hero}), ...(progress==='offered'?{}:{villageRequest:progress}), ...(findings.length?{discoveries:findings}:{}), ...(firstVictory?{ruinVictory:firstVictory}:{}), ...(completion?{sluiceCompletion:completion}:{}), ...(campaignRef.current?{campaign:campaignRef.current}:{}), ...(place==='heartland'?{}:{region:place}), ...(regionFindings.length?{marshDiscoveries:regionFindings}:{})};
+  const persist = (s:FantasiaSnapshot,minute:number,progress:RequestStage,findings:readonly FantasiaDiscovery[],force=false,firstVictory=ruinVictory.current, completion=sluiceCompletion.current, place:FantasiaRegion=region, regionFindings=marshRef.current,caveProgress=caveRef.current) => {
+    const data: FantasiaSave = {version: 1,...(caveProgress?{caveStage:caveProgress}:{}), position: s.position, view: s.view, worldMinute: Math.floor(minute), ...(hero === 'traveler' ? {} : {hero}), ...(progress==='offered'?{}:{villageRequest:progress}), ...(findings.length?{discoveries:findings}:{}), ...(firstVictory?{ruinVictory:firstVictory}:{}), ...(completion?{sluiceCompletion:completion}:{}), ...(campaignRef.current?{campaign:campaignRef.current}:{}), ...(place==='heartland'?{}:{region:place}), ...(regionFindings.length?{marshDiscoveries:regionFindings}:{})};
     const key=JSON.stringify(data);
     if(!force&&key===lastSave.current&&readFantasiaSaveSlot()===saveOwner.current)return 'saved';
     const result=writeOwnedFantasiaSave(data,saveOwner.current);
@@ -358,6 +364,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     if(!checkSluiceFlow(current,choice)){setSluiceFeedback(current==='light'?'lightWrong':'heavyWrong');return;}
     if(current==='light'){
       sluiceTrial.current='heavy';setTrial('heavy');setSluiceFeedback('lightOk');
+      mounted.setCaveStage(caveRef.current);
       mounted.setSluiceFlow('deep');
       return;
     }
@@ -412,15 +419,19 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     runtime.current?.setControls(next);
   };
 
-  const travelRegion=()=>{
+  const travelRegion=(throughCave=false)=>{
     const mounted=runtime.current, s=mounted?.getSnapshot();
     if(!s||!s.grounded||transitioning.current||pauseRef.current||conversation.current||
        combatRef.current||fieldTraining.current||document.hidden)return;
-    const gate=region==='heartland'?HEARTLAND_GATE:SALT_MARSH_GATE;
-    if(Math.hypot(s.position.x-gate.x,s.position.z-gate.z)>4)return;
-    const dest=region==='heartland'?'salt-marsh':'heartland';
-    const pose=dest==='salt-marsh'?{...SALT_MARSH_SPAWN}:{...HEARTLAND_GATE,yaw:Math.PI,pitch:-.1};
-    const minute=(s.worldMinute+12)%FANTASIA_TIME_CYCLE;
+    if(throughCave?region==='heartland':region==='tide-cavern')return;
+    const gate=throughCave?(region==='salt-marsh'?MARSH_CAVERN_GATE:TIDE_CAVERN_EXIT):
+      region==='heartland'?HEARTLAND_GATE:SALT_MARSH_GATE;
+    if(Math.hypot(s.position.x-gate.x,s.position.z-gate.z)>(throughCave?3:4))return;
+    const dest:FantasiaRegion=throughCave?(region==='salt-marsh'?'tide-cavern':'salt-marsh'):
+      region==='heartland'?'salt-marsh':'heartland';
+    const pose=dest==='tide-cavern'?TIDE_CAVERN_SPAWN:dest==='salt-marsh'?(throughCave?{...MARSH_CAVERN_GATE,yaw:Math.PI,pitch:-.1}:SALT_MARSH_SPAWN):
+      {...HEARTLAND_GATE,yaw:Math.PI,pitch:-.1};
+    const minute=(s.worldMinute+(throughCave?2:12))%FANTASIA_TIME_CYCLE;
     if(persist({...s,position:pose},minute,requestStage.current,discoveryRef.current,true,ruinVictory.current,sluiceCompletion.current,dest)!=='saved'){
       setRegionNotice(L('保存できないため、今いる地方に留まります。','Could not save. You stayed in this region.','ほぞんできないため、いまの ばしょに とどまります。'));return;
     }
@@ -428,8 +439,20 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     arrival.current={pose,view:s.view,minute};
     release(); mounted?.setPaused(true);
     if(document.pointerLockElement===host.current?.querySelector('canvas'))document.exitPointerLock?.();
-    setRegionNear(false);setNearby(null);setNearResident(null);setNearChest(false);setFieldEnemy(null);
+    setCaveNear(false);setCavePoint(undefined);setRegionNear(false);setNearby(null);setNearResident(null);setNearChest(false);setFieldEnemy(null);
     setRegionPoint(undefined);setRegionNotice('');setSaveStatus(null);setStatus('loading');setRegion(dest);
+  };
+
+  const doCaveAction=()=>{
+    const mounted=runtime.current,s=mounted?.getSnapshot();
+    if(region!=='tide-cavern'||!s?.grounded||transitioning.current||pauseRef.current||conversation.current||document.hidden)return;
+    const next=advanceCave(caveRef.current,s.position);
+    if(next===caveRef.current)return;
+    if(persist(s,s.worldMinute,requestStage.current,discoveryRef.current,true,ruinVictory.current,sluiceCompletion.current,region,marshRef.current,next)!=='saved'){
+      setRegionNotice(L('仕掛けの進み具合を保存できませんでした。','Could not save puzzle progress.','しかけの すすみぐあいを ほぞんできませんでした。'));return;
+    }
+    caveRef.current=next;setCaveStage(next);mounted?.setCaveStage(next);setRegionNotice('');
+    host.current?.querySelector('canvas')?.focus({preventScroll:true});
   };
 
   useEffect(() => {
@@ -440,7 +463,13 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       if (!active||transitioning.current) return;
       latest.current = s;
       const gate=region==='heartland'?HEARTLAND_GATE:SALT_MARSH_GATE;
-      setRegionNear(s.grounded&&Math.hypot(s.position.x-gate.x,s.position.z-gate.z)<=4);
+      setRegionNear(region!=='tide-cavern'&&s.grounded&&Math.hypot(s.position.x-gate.x,s.position.z-gate.z)<=4);
+      const caveGate=region==='salt-marsh'?MARSH_CAVERN_GATE:TIDE_CAVERN_EXIT;
+      setCaveNear(region!=='heartland'&&s.grounded&&Math.hypot(s.position.x-caveGate.x,s.position.z-caveGate.z)<=3);
+      if(region==='tide-cavern'){
+        const p=s.grounded?{x:s.position.x,z:s.position.z}:undefined;
+        setCavePoint(old=>old?.x===p?.x&&old?.z===p?.z?old:p);
+      }
       const point={x:Math.round(s.position.x),z:Math.round(s.position.z)};
       setRegionPoint(old=>old?.x===point.x&&old.z===point.z?old:point);
       if(region==='salt-marsh'){
@@ -472,7 +501,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       runtime.current?.setLivingActors(actors,Boolean(campaignRef.current?.borrowed));
       const resident=s.grounded?nearestResident(actors.filter(actor=>actor.task!=='sleep'&&(actor.id!=='mina'||requestStage.current==='completed')),s.position):null;
       setNearResident(resident?.id??null);setNearChest(region==='heartland'&&s.grounded&&nearbyLivingChest(s.position));
-      alignWayfinder(ribbon.current,s,requestStage.current,region==='heartland'?campaignRef.current?.atlas:undefined,region==='salt-marsh'?gate:undefined);
+      alignWayfinder(ribbon.current,s,requestStage.current,region==='heartland'?campaignRef.current?.atlas:undefined,region==='tide-cavern'?TIDE_CAVERN_EXIT:region==='salt-marsh'?gate:undefined);
       const target=region==='heartland'?exploreTarget(requestStage.current,s,Boolean(ruinVictory.current),canUnlockWaterDivider(discoveryRef.current,Boolean(ruinVictory.current))):null;
       setNearby(target==='resident'&&requestStage.current==='completed'?null:target);
       node.dataset.fantasiaX = String(s.position.x);
@@ -502,7 +531,9 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         onState,
       });
       runtime.current = mounted;
+      const traveled=arrival.current!==null;
       arrival.current=null;transitioning.current=false;
+      if(traveled)node.querySelector('canvas')?.focus({preventScroll:true});
       mounted.setSluiceFlow(sluiceCompletion.current?'both':'dry');
       onState(mounted.getSnapshot());
       setStatus('ready');
@@ -628,6 +659,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     village: L('石畳の村','Stoneway village','いしだたみの むら'), woods: L('こだまの森','Echo woods','こだまの もり'),
     ridge: L('風渡りの稜線','Windpass ridge','かぜわたりの おね'), ruin: L('古い遺跡','Ancient ruins','ふるい いせき'),
     field: L('はじまりの野','Firstlight fields','はじまりの のはら'),
+    cavern:L('潮光の洞窟','Tidelight Cavern','しおひかりの どうくつ'),
     marsh: L('潮鳴り湿原','Saltwind Marsh','しおなり しつげん'),
   } satisfies Record<FantasiaSnapshot['location'],string>;
   const phaseNames={
@@ -653,7 +685,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       <button type="button" ref={failureBack} data-fantasia-exit="" onClick={onExit}>{back}</button>
     </div>}
     {status === 'ready' && !combat && <>
-      <div className="gf-wayfinder" aria-hidden="true" ref={el=>{ribbon.current=el;alignWayfinder(el,latest.current,stage,region==='heartland'?campaignRef.current?.atlas:undefined,region==='salt-marsh'?SALT_MARSH_GATE:undefined);}}>
+      <div className="gf-wayfinder" aria-hidden="true" ref={el=>{ribbon.current=el;alignWayfinder(el,latest.current,stage,region==='heartland'?campaignRef.current?.atlas:undefined,region==='tide-cavern'?TIDE_CAVERN_EXIT:region==='salt-marsh'?SALT_MARSH_GATE:undefined);}}>
         <div className="gf-bearings">{Array.from({length:13},(_,i)=>
           <span key={i} style={{left:((i-2)*25+50)+'%'}}>{directions[(i+6)%8]}</span>)}</div>
         <i className="gf-bearing" hidden />
@@ -661,7 +693,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       <header className="gf-hud"><div className="gf-hud-place"><div className="gf-location"><strong>{snapshot ? place[snapshot.location] : ''}</strong><small>{view}</small>
         {snapshot && <div className="gf-world-clock" data-fantasia-clock="" aria-label={L('ゲーム内時刻と天気','In-game time and weather','ゲームの じかんと てんき')}>
           <time dateTime={fantasiaClockText(snapshot.worldMinute)}>{fantasiaClockText(snapshot.worldMinute)}</time>
-          <span>{phaseNames[snapshot.phase]} · {weatherNames[snapshot.weather]}</span>
+          <span>{region==='tide-cavern'?L('洞窟内','Underground','どうくつの なか'):<>{phaseNames[snapshot.phase]} · {weatherNames[snapshot.weather]}</>}</span>
         </div>}
         </div>
         <button type="button" ref={journalButton} className="gf-journal-button" data-fantasia-open-journal="" onClick={()=>openExploreDialog('journal')}>
@@ -683,7 +715,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         {L(fieldEnemy.name,fieldEnemy.en,fieldEnemy.kana)} <small>{L('戦う','Engage','たたかう')}</small> <kbd aria-hidden="true">G</kbd>
       </button>}
       <FantasiaRegionHud region={region} japanese={languageMode!=='ENGLISH'} nearby={regionNear} discoveries={marshDiscoveries}
-        position={regionPoint} notice={regionNotice} onTravel={travelRegion}/>
+        position={regionPoint} notice={regionNotice} onTravel={()=>travelRegion()} caveNear={caveNear} onCaveTravel={()=>travelRegion(true)} caveClaimed={caveStage===4}/>
+      {region==='tide-cavern'&&status==='ready'&&<FantasiaCaveHud stage={caveStage} position={cavePoint} japanese={languageMode!=='ENGLISH'} onAction={doCaveAction}/>}
       {region==='heartland'&&(!fieldEnemy&&(nearResident||nearChest)||campaign?.living.follower)&&<div className="gf-living-hud">
         {campaign?.living.follower&&<span data-living-follower={campaign.living.follower}>{L(residentNames[campaign.living.follower]+'が同行中',residentEnglish[campaign.living.follower]+' is with you',residentNames[campaign.living.follower]+'が いっしょ')}</span>}
         {!fieldEnemy&&nearResident&&<button type="button" data-living-nearby={nearResident} onClick={()=>openLiving(nearResident)}>{L(residentNames[nearResident]+'と話す','Talk to '+residentEnglish[nearResident],residentNames[nearResident]+'と はなす')}</button>}
@@ -777,7 +810,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       <button type="button" data-living-chest-action="close" autoFocus onClick={closeRequest}>{L('閉じる','Close','とじる')}</button>
       </div></div>}
     {status === 'ready' && talk==='inn' && <FantasiaInnDialog lang={languageMode} status={innStatus} onConfirm={confirmInn} onClose={closeRequest} />}
-    {status === 'ready' && talk==='journal' && <FantasiaFieldJournal lang={languageMode} discoveries={discoveries} allowCourt={Boolean(ruinVictory.current)} onClose={closeRequest}
+    {status === 'ready' && talk==='journal' && <FantasiaFieldJournal lang={languageMode} discoveries={discoveries} cavePearl={caveStage===4} allowCourt={Boolean(ruinVictory.current)} onClose={closeRequest}
       onExpedition={()=>{conversation.current='expedition';setTalk('expedition');}} />}
     {status === 'ready' && talk==='expedition' && <CampaignPanels lang={languageMode} state={campaign} minaQuestActive={stage!=='completed'}
       snapshot={region==='heartland'?(runtime.current?.getSnapshot()??latest.current):null} onSave={commitCampaign} onTravel={(state,position)=>{if(commitCampaign(state,25,position))closeRequest();}} onClose={closeRequest} />}

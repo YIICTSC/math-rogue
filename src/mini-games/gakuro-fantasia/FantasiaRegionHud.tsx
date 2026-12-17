@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { HEARTLAND_GATE, SALT_MARSH_GATE, SALT_MARSH_ROADS, SALT_MARSH_SITES, type FantasiaRegion } from './fantasiaRegions';
+import { HEARTLAND_GATE, SALT_MARSH_GATE, SALT_MARSH_ROADS, MARSH_CAVERN_GATE, SALT_MARSH_SITES, type FantasiaRegion } from './fantasiaRegions';
 import './fantasiaRegionHud.css';
 
 type Props = {
@@ -9,13 +9,17 @@ type Props = {
   discoveries: readonly string[];
   notice?: string;
   onTravel: () => void;
+  caveNear: boolean;
+  onCaveTravel: () => void;
+  caveClaimed: boolean;
   position?: { x: number; z: number };
 };
 
-export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice, onTravel, position}: Props) {
+export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice, onTravel, position, caveNear, onCaveTravel, caveClaimed}: Props) {
   const [open, setOpen] = useState(false);
   const panel = useId();
   const t = (ja: string, en: string) => japanese ? ja : en;
+  const cavern=region==='tide-cavern';
   const marsh = region === 'salt-marsh';
   const home = t('中央平原', 'Heartland');
   const wetland = t('潮鳴り湿原', 'Salt Marsh');
@@ -26,7 +30,7 @@ export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice
   const label = t('地域図', 'Routes');
   return <aside className="gf-route" aria-label={label} data-region={region}>
     {notice && <span className="gf-route-message" role="status">{notice}</span>}
-    {open && <section id={panel} className="gf-route-chart" data-region-map="">
+    {!cavern && open && <section id={panel} className="gf-route-chart" data-region-map="">
       <header>{marsh ? wetland : home}
         <span>{nearby ? t('門の前','At gate') : distance !== undefined && <>
           {t('門','Gate')} <b style={{transform:'rotate(' + bearing + 'deg)'}}>↑</b> {distance}
@@ -41,6 +45,7 @@ export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice
             <circle r="8" fill={discoveries.includes(site.id) ? '#ffe2a7' : '#102633'} stroke="#dabe89"/>
             <text y="4" textAnchor="middle" fontSize="11" fontWeight="bold" fill={discoveries.includes(site.id) ? '#13212a' : '#fff'}>{i+1}</text>
           </g>)}
+          <circle cx={MARSH_CAVERN_GATE.x} cy={MARSH_CAVERN_GATE.z} r="3.6" fill="#be8cfb" stroke="#13212a" strokeWidth="1"/>
           {marsh && position && Math.abs(position.x) <= 50 && position.z >= -61 && position.z <= 31 && <circle cx={position.x} cy={position.z} r="3.6" fill="#60fadc" stroke="#112832" strokeWidth="1.5"/>}
         </svg>
         <div><strong>{wetland} · {found}/{SALT_MARSH_SITES.length}</strong>
@@ -50,6 +55,7 @@ export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice
               <b>{i+1}</b> {known ? t(site.nameJa,site.nameEn) : t('未発見','Unknown')}
             </div>;
           })}
+          <div><b>◆</b> {t('潮光の洞窟','Tidelight Cavern')}{caveClaimed ? t(' · 真珠を発見',' · Pearl found') : ''}</div>
         </div>
       </div>
     </section>}
@@ -58,10 +64,13 @@ export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice
         onClick={() => { setOpen(false); onTravel(); }}>
         {japanese ? (marsh ? home+'へ戻る' : wetland+'へ') : (marsh ? 'Return to '+home : 'To '+wetland)} ›
       </button>}
-      <button type="button" data-fantasia-region-map="" data-region-map-toggle="" aria-expanded={open}
+      {caveNear && <button type="button" data-cavern-travel={cavern ? "exit" : "enter"} onClick={()=>{setOpen(false);onCaveTravel();}}>
+        {cavern ? t("湿原に戻る","Return to marsh") : t("潮光の洞窟に入る","Enter Tidelight Cavern")} ›
+      </button>}
+      {!cavern && <button type="button" data-fantasia-region-map="" data-region-map-toggle="" aria-expanded={open}
         aria-controls={open ? panel : undefined} onClick={() => setOpen(v => !v)}>
         <span aria-hidden="true">{open ? '×' : '✧'}</span> {label}
-      </button>
+      </button>}
     </div>
   </aside>;
 }

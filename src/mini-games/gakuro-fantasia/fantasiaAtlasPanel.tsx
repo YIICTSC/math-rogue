@@ -16,7 +16,7 @@ const chartLand=(()=>{
  }
  return paths.map((d,i)=>({d,fill:shades[i]}));
 })();
-const regions={village:'村',field:'草原',woods:'森',ridge:'尾根',ruin:'遺跡',marsh:'潮鳴り湿原'};
+const regions={village:'村',field:'草原',woods:'森',ridge:'尾根',ruin:'遺跡',marsh:'潮鳴り湿原',cavern:'潮光の洞窟'};
 export function FantasiaAtlasPanel({state,snapshot,onChange,onTravel,busy}:{
  state:AtlasState;snapshot:FantasiaSnapshot;onChange:(state:AtlasState)=>void;
  onTravel:(p:FantasiaPosition)=>void;busy:boolean;
