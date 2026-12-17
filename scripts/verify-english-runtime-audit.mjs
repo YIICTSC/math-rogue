@@ -40,8 +40,8 @@ const waitForServer = async () => {
   throw new Error('English runtime audit server did not start within 30 seconds.');
 };
 
-const server = spawn(process.execPath, ['./node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(PORT)], {
-  stdio: 'ignore',
+const server = spawn(process.execPath, ['./node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort', '--clearScreen', 'false'], {
+  stdio: ['ignore', 'inherit', 'inherit'],
 });
 
 const stopServer = async () => {
@@ -61,7 +61,7 @@ let auditError = null;
 try {
   await waitForServer();
   const launchOptions = { headless: true };
-  if (existsSync(CHROME_PATH)) {
+  if (!process.env.CI && existsSync(CHROME_PATH)) {
     launchOptions.executablePath = CHROME_PATH;
   }
   browser = await chromium.launch(launchOptions);
@@ -70,9 +70,27 @@ try {
   await page.addInitScript(() => {
     localStorage.setItem('pixel_spire_language_mode_v1', 'ENGLISH');
   });
-  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 90_000 });
-  // A cold development server must transform the full app graph before React mounts.
-  await page.getByRole('heading', { name: 'Learning Rogue' }).waitFor({ state: 'visible', timeout: 90_000 });
+  const title = page.getByRole('heading', { name: 'Learning Rogue' });
+  const startupErrors = [];
+  page.on('pageerror', error => startupErrors.push(error.stack || error.message));
+  page.on('response', response => {
+    if (response.status() >= 400 && response.url().startsWith(BASE_URL + '/')) {
+      startupErrors.push(response.status() + ' ' + new URL(response.url()).pathname);
+    }
+  });
+  // A cold Vite transform can outlast the first navigation on hosted macOS.
+  // Retry once with a warm module cache, keeping the same title assertion.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+      await title.waitFor({ state: 'visible', timeout: 90_000 });
+      break;
+    } catch (error) {
+      console.error('English title startup attempt', attempt, startupErrors.slice(-10));
+      if (error.name !== 'TimeoutError' || attempt === 2 || server.exitCode !== null) throw error;
+      startupErrors.length = 0;
+    }
+  }
   await page.waitForTimeout(300);
 
   const state = await page.evaluate(() => ({
