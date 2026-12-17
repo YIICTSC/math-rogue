@@ -48,6 +48,11 @@ try {
  await shot(pc,'title');
  await button(pc,'はじめから').click(); await canvas(pc).waitFor(); await button(pc,'保存').click();
  const start=await save(pc); assert.equal(start.version,1); assert.equal(start.view,'third');
+ const compass=pc.locator('.gf-wayfinder');
+ const compassHeading=()=>compass.evaluate(el=>Number(el.style.getPropertyValue('--gf-heading')));
+ assert(Number.isFinite(await compassHeading()));
+ const initialHeading=await compassHeading();
+ await shot(pc,'desktop-third-person');
  await canvas(pc).focus();
  await pc.keyboard.down('Shift');
  await pc.keyboard.down('w');
@@ -58,6 +63,7 @@ try {
  await pc.keyboard.press('Space');
  await pc.locator('[data-fantasia-grounded="false"]').waitFor();
  await pc.mouse.move(590,375); await pc.mouse.down(); await pc.mouse.move(655,380,{steps:4}); await pc.mouse.up();
+ await pc.waitForFunction(before=>Math.abs(Number(document.querySelector('.gf-wayfinder')?.style.getPropertyValue('--gf-heading'))-before)>1,initialHeading);
  await pc.keyboard.press('f');
  await pc.getByText('一人称',{exact:true}).waitFor();
  await button(pc,'保存').click();
