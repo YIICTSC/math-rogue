@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import time
 
 PACKAGE = "jp.yusukeishige.learningrogue"
 GRADLE = Path("android/app/build.gradle")
@@ -110,9 +111,25 @@ def execute(edits, args, mode):
     keep.append(dict(name=name, status="draft", versionCodes=[str(code)]))
     edits.tracks().update(**args, track="internal",
                           body=dict(track="internal", releases=keep)).execute()
-    edits.commit(**args, changesNotSentForReview=True).execute()
+    commit_draft(edits, args)
     print(f"Saved internal draft {code}")
     return True
+
+
+def commit_draft(edits, args):
+    # A bundle can be visible with the correct hash while Play still processes it.
+    deadline = time.monotonic() + 35 * 60
+    while True:
+        try:
+            edits.commit(**args, changesNotSentForReview=True).execute()
+            return
+        except Exception as exc:
+            if (getattr(getattr(exc, "resp", None), "status", None) != 400
+                    or "Android App Bundle uploads are not completed yet" not in str(exc)
+                    or time.monotonic() >= deadline):
+                raise
+            print("Play is processing this bundle. Retrying draft commit in 45s.", flush=True)
+            time.sleep(45)
 
 
 def upload_transport():

@@ -37,7 +37,7 @@ class ReleaseTests(unittest.TestCase):
             {"status": "draft", "name": "Actions AAB 22", "versionCodes": ["22"]}]}
 
     def upload(self, result):
-        self.api.bundles().upload().next_chunk.return_value = (None, {"versionCode": result})
+        self.api.bundles().upload.return_value.next_chunk.return_value = (None, {"versionCode": result})
         with patch.dict(os.environ, GITHUB_RUN_ID="101", EXPECTED_CODE="23"), patch.dict(
                 "sys.modules", {"googleapiclient.http": MagicMock()}):
             return play["execute"](self.api, {}, "upload")
@@ -95,6 +95,25 @@ class ReleaseTests(unittest.TestCase):
                 "hashlib.file_digest", return_value=play["hashlib"].sha256(b"test")):
             self.assertTrue(self.upload(23))
         self.assertEqual(request.next_chunk.call_count, 1)
+
+    def test_pending_commit(self):
+        pending = RuntimeError("Some of the Android App Bundle uploads are not completed yet.")
+        pending.resp = MagicMock(status=400)
+        self.api.commit.return_value.execute.side_effect = [pending, None]
+        with patch("time.sleep") as sleep:
+            self.assertTrue(self.upload(23))
+            sleep.assert_called_once_with(45)
+        self.api.bundles().upload.assert_called_once()
+        self.assertEqual(self.api.commit.call_count, 2)
+        self.assertTrue(all(c.kwargs["changesNotSentForReview"] for c in self.api.commit.call_args_list))
+
+    def test_unrelated_commit_error(self):
+        error = RuntimeError("Invalid track")
+        error.resp = MagicMock(status=400)
+        self.api.commit.return_value.execute.side_effect = error
+        with self.assertRaisesRegex(RuntimeError, "Invalid track"):
+            self.upload(23)
+        self.api.commit.assert_called_once()
 
     def test_mismatch(self):
         with self.assertRaises(RuntimeError):
