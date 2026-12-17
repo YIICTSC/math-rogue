@@ -1,8 +1,9 @@
 /** Bounded exploration prototype. The initial region is deliberately local to
  * Fantasia: movement, terrain and save coordinates do not touch the RPG world. */
+import {type FantasiaRegion,saltMarshHeight,saltMarshBlocked,SALT_MARSH_SPAWN,HEARTLAND_GATE} from './fantasiaRegions';
 import type {FantasiaPhase,FantasiaWeather} from './fantasiaTime';
 export type FantasiaPosition = { x:number; z:number; yaw:number; pitch:number };
-export type FantasiaLocation = 'village' | 'woods' | 'ridge' | 'ruin' | 'field';
+export type FantasiaLocation = 'village' | 'woods' | 'ridge' | 'ruin' | 'field' | 'marsh';
 export type FantasiaSnapshot = {
  position:FantasiaPosition; location:FantasiaLocation; view:'third'|'first';
  moving:boolean; sprinting:boolean; grounded:boolean;
@@ -65,7 +66,8 @@ export function terrainHeight(x:number,z:number){
  if(ruin<12)y=7+(y-7)*smooth((ruin-7)/5);
  return y;
 }
-export function fantasiaLocation(x:number,z:number):FantasiaLocation {
+export function fantasiaLocation(x:number,z:number,region:FantasiaRegion='heartland'):FantasiaLocation {
+ if(region==='salt-marsh')return 'marsh';
  if(Math.hypot(x*.88,z-1)<18) return 'village';
  if(Math.hypot((x-36)*.8,z+13)<11) return 'ruin';
  if(z < -43 || x > 49 && z < -26) return 'ridge';
@@ -78,15 +80,19 @@ function generator(seed:number){
 }
 export function makeFantasiaTrees(){
  const random=generator(2046761),trees:{x:number;z:number;size:number;palette:number}[]=[];
- for(let i=0;i<1100&&trees.length<270;i++){
+ const clearsGate=(x:number,z:number)=>Math.hypot(x-HEARTLAND_GATE.x,z-HEARTLAND_GATE.z)<=11;
+ let cleared=0;
+ for(let i=0;i<1100&&trees.length-cleared<270;i++){
   const x=(random()*2-1)*83,z=(random()*2-1)*83, chance=random(),size=.64+random()*.92;
   if(z<-72||terrainHeight(x,z)>24||roadDistance(x,z)<3.4||
    Math.hypot(x*.87,z-1)<20||Math.hypot(x-36,z+13)<16||
    chance>(x<-20||z<-30?.64:.30)||
    trees.some(t=>(t.x-x)**2+(t.z-z)**2<7))continue;
   trees.push({x,z,size,palette:Math.floor(random()*3)});
+  if(clearsGate(x,z))cleared++;
  }
- return trees;
+ // Keep the new landmark and the approach visible without reseeding the rest of the forest.
+ return trees.filter(t=>!clearsGate(t.x,t.z));
 }
 export const FANTASIA_TREES=makeFantasiaTrees();
 export const FANTASIA_OBSTACLES:readonly FantasiaObstacle[]=[
@@ -107,12 +113,15 @@ export function fantasiaBlocked(x:number,z:number,y:number,radius=.31){
  });
 }
 
-export function createFantasiaMotion(saved?:FantasiaPosition):FantasiaMotion {
+export function createFantasiaMotion(saved?:FantasiaPosition,region:FantasiaRegion='heartland'):FantasiaMotion {
+ const marsh=region==='salt-marsh';
+ const blocked=marsh?saltMarshBlocked:fantasiaBlocked;
+ const height=marsh?saltMarshHeight:terrainHeight;
  const valid=saved&&[saved.x,saved.z,saved.yaw,saved.pitch].every(Number.isFinite)&&
   Math.abs(saved.x)<FANTASIA_EXTENT&&Math.abs(saved.z)<FANTASIA_EXTENT&&
-  !fantasiaBlocked(saved.x,saved.z,terrainHeight(saved.x,saved.z))?saved:FANTASIA_SPAWN;
+  !blocked(saved.x,saved.z,height(saved.x,saved.z))?saved:marsh?SALT_MARSH_SPAWN:FANTASIA_SPAWN;
  return {...valid,yaw:yawAngle(valid.yaw),pitch:clamp(valid.pitch,-1.03,1.04),
-  y:terrainHeight(valid.x,valid.z),vertical:0,grounded:true,moving:false,sprinting:false};
+  y:height(valid.x,valid.z),vertical:0,grounded:true,moving:false,sprinting:false};
 }
 export function yawAngle(n:number){return ((n+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;}
 export function fantasiaLook(s:FantasiaMotion,dx:number,dy:number){
@@ -124,7 +133,8 @@ export function fantasiaJump(s:FantasiaMotion){
  if(!s.grounded)return;
  s.vertical=6.6;s.grounded=false;
 }
-export function advanceFantasia(s:FantasiaMotion,right:number,forward:number,sprint:boolean,elapsed:number){
+export function advanceFantasia(s:FantasiaMotion,right:number,forward:number,sprint:boolean,elapsed:number,region:FantasiaRegion='heartland'){
+ const blocked=region==='salt-marsh'?saltMarshBlocked:fantasiaBlocked;
  const dt=clamp(elapsed||0,0,.05);
  if(!Number.isFinite(right)||!Number.isFinite(forward)){right=0;forward=0;}
  const scale=Math.max(1,Math.hypot(right,forward));
@@ -132,11 +142,11 @@ export function advanceFantasia(s:FantasiaMotion,right:number,forward:number,spr
  const dx=(right*c+forward*t)*v,dz=(right*t-forward*c)*v;
  const oldX=s.x,oldZ=s.z;
  // Axis fallback gives predictable sliding instead of freezing into a wall.
- if(dx&&!fantasiaBlocked(s.x+dx,s.z,s.y))s.x+=dx;
- if(dz&&!fantasiaBlocked(s.x,s.z+dz,s.y))s.z+=dz;
+ if(dx&&!blocked(s.x+dx,s.z,s.y))s.x+=dx;
+ if(dz&&!blocked(s.x,s.z+dz,s.y))s.z+=dz;
  s.moving=Math.hypot(s.x-oldX,s.z-oldZ)>.0001;
  s.sprinting=s.moving&&sprint;
- const ground=terrainHeight(s.x,s.z);
+ const ground=region==='salt-marsh'?saltMarshHeight(s.x,s.z):terrainHeight(s.x,s.z);
  if(s.grounded){s.y=ground;return;}
  s.vertical-=18*dt;s.y+=s.vertical*dt;
  if(s.y<=ground){s.y=ground;s.vertical=0;s.grounded=true;}

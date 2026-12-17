@@ -43,7 +43,7 @@ export function CampaignPanels({lang,state,snapshot,onSave,onClose,onTravel,mina
   {id:'pack',label:L('持ち物','Pack','もちもの'),content:<>
     <p>{L('重さ','Weight','おもさ')} {stats.weight}/{stats.capacity} · {inventory.coins} {L('コイン','coins','コイン')}</p>
     <p>{L('野外で使う装備の性能','Field equipment stats','やがいで つかう そうび')}: {L('攻撃','Attack','こうげき')} +{stats.attack} / {L('防御','Armor','ぼうぎょ')} +{stats.armor} / {L('持久','Stamina','じきゅう')} +{stats.stamina}</p>
-    {site&&site!=='field'&&!inventory.claimed.includes(site)&&<button type="button" data-fantasia-gather="" onClick={()=>operate({type:'loot',id:site})}>{L('この地域の素材を集める','Gather regional materials','このばしょで そざいを あつめる')}</button>}
+    {site&&site!=='field'&&site!=='marsh'&&!inventory.claimed.includes(site)&&<button type="button" data-fantasia-gather="" onClick={()=>operate({type:'loot',id:site})}>{L('この地域の素材を集める','Gather regional materials','このばしょで そざいを あつめる')}</button>}
     <ul className="gf-expedition-list">{itemIds.filter(id=>inventory.bag[id]).map(id=>{
       const slot=equipment[id].slot,worn=slot&&inventory.equipped[slot]===id;
       return <li key={id}><span>{items[id].name} × {inventory.bag[id]}</span>{slot&&<button type="button" aria-pressed={Boolean(worn)} onClick={()=>operate(worn?{type:'unequip',id:slot}:{type:'equip',id})}>{worn?L('装備中・外す','Equipped · remove','そうびちゅう・はずす'):L('装備する','Equip','そうびする')}</button>}</li>;

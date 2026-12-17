@@ -1,3 +1,5 @@
+import {type FantasiaRegion,saltMarshHeight,saltMarshBlocked} from './fantasiaRegions';
+import {createSaltMarsh,addHeartlandGate} from './fantasiaSaltMarsh3d';
 import {createLivingActors,type LivingActorPose} from './fantasiaLivingActors';
 import {createFieldEnemy,type FieldEnemyView} from './fantasiaFieldEnemy';
 import * as T from 'three';
@@ -15,6 +17,7 @@ export type {FantasiaPosition,FantasiaSnapshot,FantasiaLocation} from './fantasi
 export {FANTASIA_SPAWN} from './fantasiaEngine';
 
 type Options={
+ region?:FantasiaRegion;
  initial?:FantasiaPosition; initialView?:FantasiaSnapshot['view'];
  onState?:(state:FantasiaSnapshot)=>void;
  onUnavailable?:()=>void;
@@ -33,9 +36,11 @@ const clampAxis=(n:number)=>Number.isFinite(n)?Math.max(-1,Math.min(n,1)):0;
 const codes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ShiftLeft','ShiftRight','Space','KeyQ','KeyE','KeyV','KeyF']);
 
 export function mountFantasiaScene(host:HTMLElement,options:Options={}):FantasiaRuntime{
+ const region=options.region??'heartland',marsh=region==='salt-marsh';
+ const height=marsh?saltMarshHeight:terrainHeight,blocked=marsh?saltMarshBlocked:fantasiaBlocked;
  const scene=new T.Scene();
  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'low-power',alpha:false});
- const canvas=renderer.domElement, motion=createFantasiaMotion(options.initial);
+ const canvas=renderer.domElement, motion=createFantasiaMotion(options.initial,region);
  let view:FantasiaSnapshot['view']=options.initialView==='first'?'first':'third';
  const camera=new T.PerspectiveCamera(61,1,.06,242);
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
@@ -44,17 +49,21 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  renderer.toneMappingExposure=1.02;
  canvas.style.cssText='width:100%;height:100%;display:block;touch-action:none;cursor:grab;';
  canvas.tabIndex=0;
+ canvas.dataset.region=region;
  canvas.dataset.testid='gakuro-fantasia-canvas';
  canvas.setAttribute('aria-label','3D Exploration / 3D探索画面');
  host.appendChild(canvas);
  let avatar:ReturnType<typeof createFantasiaAvatar>,footprint:ReturnType<typeof createFantasiaFootprint>;
  let environment:ReturnType<typeof createFantasiaWorld>;
  let world=fantasiaSky(validFantasiaMinute(options.initialWorldMinute)?options.initialWorldMinute:FANTASIA_START_MINUTE);
- try{environment=createFantasiaWorld(scene);avatar=createFantasiaAvatar(scene);footprint=createFantasiaFootprint(scene);}
+ try{
+  environment=marsh?createSaltMarsh(scene):createFantasiaWorld(scene);
+  if(!marsh)addHeartlandGate(scene,terrainHeight);
+  avatar=createFantasiaAvatar(scene);footprint=createFantasiaFootprint(scene);}
  catch(error){releaseFantasiaGpu(scene);renderer.dispose();canvas.remove();throw error;}
  const reduced=options.reducedMotion??window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const fieldEnemy=createFieldEnemy(scene,reduced);
- const livingActors=createLivingActors(scene,reduced);
+ const fieldEnemy=marsh?null:createFieldEnemy(scene,reduced);
+ const livingActors=marsh?null:createLivingActors(scene,reduced);
  const keys=new Set<string>();
  let externalRight=0,externalForward=0,externalSprint=false;
  let pointer:number|undefined,lastX=0,lastY=0,previous=0,frameId=0,clock=0,disposed=false,lost=false;
@@ -87,7 +96,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  const direction=new T.Vector3(),target=new T.Vector3(),desired=new T.Vector3(),cast=new T.Vector3(),cameraPoint=new T.Vector3();
  const getSnapshot=():FantasiaSnapshot=>({
   position:{x:motion.x,z:motion.z,yaw:motion.yaw,pitch:motion.pitch},
-  location:fantasiaLocation(motion.x,motion.z),view,
+  location:fantasiaLocation(motion.x,motion.z,region),view,
   moving:motion.moving,sprinting:motion.sprinting,grounded:motion.grounded,
   worldMinute:world.minute,phase:world.phase,weather:world.weather,
  });
@@ -165,7 +174,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  function frame(now:number){
   if(disposed)return;
   frameId=requestAnimationFrame(frame);
-  if(document.hidden||lost||paused&&!repaint&&!fieldEnemy.animating(now))return;
+  if(document.hidden||lost||paused&&!repaint&&!fieldEnemy?.animating(now))return;
   repaint=false;
   let modelDt=0;
   if(!paused){
@@ -174,7 +183,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    if(isDown('KeyQ','KeyE'))fantasiaLook(motion,(Number(isDown('KeyE'))-Number(isDown('KeyQ')))*325*dt,0);
    const right=clampAxis(externalRight+Number(isDown('KeyD','ArrowRight'))-Number(isDown('KeyA','ArrowLeft')));
    const forward=clampAxis(externalForward+Number(isDown('KeyW','ArrowUp'))-Number(isDown('KeyS','ArrowDown')));
-   advanceFantasia(motion,right,forward,externalSprint||isDown('ShiftLeft','ShiftRight'),dt);
+   advanceFantasia(motion,right,forward,externalSprint||isDown('ShiftLeft','ShiftRight'),dt,region);
    modelDt=dt;
    clock+=dt*(motion.sprinting?12:8);
    world=fantasiaSky(advanceFantasiaTime(world.minute,dt));
@@ -184,7 +193,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
   if(chosen?.root.parent&&avatar.group.visible)
    chosen.update(modelDt,!motion.grounded?'Jump':motion.moving?'Walk':'Idle',reduced);
   footprint.visible=avatar.group.visible;
-  footprint.position.set(motion.x,terrainHeight(motion.x,motion.z)+.17,motion.z);
+  footprint.position.set(motion.x,height(motion.x,motion.z)+.17,motion.z);
   avatar.group.position.set(motion.x,motion.y,motion.z);
   avatar.group.rotation.y=-motion.yaw;
   avatar.limbs.forEach((limb,index)=>{limb.rotation.x=wave*(index<2?1:-1)*(index%2===0?-.39:.45);});
@@ -201,16 +210,16 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    cameraPoint.copy(target);
    for(let i=1;i<=20;i++){
     cast.copy(target).lerp(desired,i/20);
-    if(cast.y<terrainHeight(cast.x,cast.z)+.30||fantasiaBlocked(cast.x,cast.z,cast.y,.18))break;
+    if(cast.y<height(cast.x,cast.z)+.30||blocked(cast.x,cast.z,cast.y,.18))break;
     cameraPoint.copy(cast);
    }
    if(cameraPoint.distanceToSquared(target)<.12)cameraPoint.copy(target).addScaledVector(direction,-.31);
-   cameraPoint.y=Math.max(cameraPoint.y,terrainHeight(cameraPoint.x,cameraPoint.z)+.32);
+   cameraPoint.y=Math.max(cameraPoint.y,height(cameraPoint.x,cameraPoint.z)+.32);
    camera.position.copy(cameraPoint);
    camera.lookAt(cast.copy(target).addScaledVector(direction,1.28));
   }
-  fieldEnemy.update(now,camera,target,avatar.group,footprint);
-  livingActors.update(now,modelDt,target,camera.position);
+  fieldEnemy?.update(now,camera,target,avatar.group,footprint);
+  livingActors?.update(now,modelDt,target,camera.position);
   environment.update(world,reduced);
   renderer.render(scene,camera);
   canvas.dataset.view=view;
@@ -219,8 +228,8 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  frameId=requestAnimationFrame(frame);canvas.focus({preventScroll:true});report(performance.now(),true);
  return {
   getSnapshot,clearControls,toggleView,
-  setLivingActors(poses,chestOpen){if(!disposed&&!lost){livingActors.set(poses,chestOpen);repaint=true;}},
-  setFieldEnemy(enemy){if(!disposed){fieldEnemy.set(enemy);repaint=true;}},
+  setLivingActors(poses,chestOpen){if(!disposed&&!lost){livingActors?.set(poses,chestOpen);repaint=true;}},
+  setFieldEnemy(enemy){if(!disposed){fieldEnemy?.set(enemy);repaint=true;}},
   setSluiceFlow(flow){if(!disposed&&!lost){environment.setSluiceFlow(flow);canvas.dataset.fantasiaSluiceFlow=flow;repaint=true;}},
   setMove(right,forward){if(!paused){externalRight=clampAxis(right);externalForward=clampAxis(forward);}},
   setSprint(sprint){if(!paused)externalSprint=!!sprint;},
@@ -229,7 +238,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
   setControls(next){controls=normalizeFantasiaControls(next);},
   setPausedPosition(position){
    if(disposed||lost||!paused)return;
-   Object.assign(motion,createFantasiaMotion(position));repaint=true;report(performance.now(),true);
+   Object.assign(motion,createFantasiaMotion(position,region));repaint=true;report(performance.now(),true);
   },
   setPausedWorldMinute(minute){
    if(disposed||lost||!paused||!validFantasiaMinute(minute))return;

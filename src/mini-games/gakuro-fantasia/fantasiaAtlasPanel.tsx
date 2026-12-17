@@ -16,12 +16,13 @@ const chartLand=(()=>{
  }
  return paths.map((d,i)=>({d,fill:shades[i]}));
 })();
-const regions={village:'村',field:'草原',woods:'森',ridge:'尾根',ruin:'遺跡'};
+const regions={village:'村',field:'草原',woods:'森',ridge:'尾根',ruin:'遺跡',marsh:'潮鳴り湿原'};
 export function FantasiaAtlasPanel({state,snapshot,onChange,onTravel,busy}:{
  state:AtlasState;snapshot:FantasiaSnapshot;onChange:(state:AtlasState)=>void;
  onTravel:(p:FantasiaPosition)=>void;busy:boolean;
 }){
  const [error,setError]=useState('');
+ if(snapshot.location==='marsh')return <p>湿原では「地域図」を使ってください。</p>;
  const p=snapshot.position,w=state.waypoint,b=atlasBearing(state,p);
  const known=ATLAS_MARKERS.filter(m=>state.discovered.includes(m.id));
  return <section aria-label="旅の地図" style={{color:'#fff3d1',background:'#132b31',padding:12,borderRadius:12}}>
