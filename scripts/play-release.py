@@ -1,4 +1,5 @@
 """Reserve Android version codes and save verified bundles as internal drafts."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -79,8 +80,28 @@ def execute(edits, args, mode):
                             chunksize=32 * 1024 * 1024, resumable=True)
     request = edits.bundles().upload(**args, media_body=media)
     result = None
+    interruptions = 0
     while result is None:
-        progress, result = request.next_chunk(num_retries=5)
+        try:
+            progress, result = request.next_chunk(num_retries=5)
+        except (TimeoutError, ConnectionError):
+            interruptions += 1
+            if interruptions > 6 or not request.resumable_uri:
+                raise
+            # Drop stale sockets. next_chunk queries the same session after a failed PUT.
+            request.http.http.close()
+            print(f"Checking Play edit after interrupted PUT ({interruptions})", flush=True)
+            bundles = edits.bundles().list(**args).execute(num_retries=3).get("bundles", [])
+            for item in bundles:
+                if int(item["versionCode"]) == code:
+                    with open("bundle/app-release.aab", "rb") as f:
+                        digest = hashlib.file_digest(f, "sha256").hexdigest()
+                    if digest != item.get("sha256", "").lower():
+                        raise RuntimeError("Play bundle digest mismatch")
+                    result = item
+                    print("Matched Play bundle SHA-256", flush=True)
+                    break
+            continue
         if progress:
             print(f"Uploaded {progress.progress():.2%}", flush=True)
     print("Google Play acknowledged the bundle", flush=True)
@@ -98,8 +119,8 @@ def upload_transport():
     from googleapiclient.http import build_http
     # Google uses HTTP 308 without Location to acknowledge intermediate chunks.
     transport = build_http()
-    # Play may spend several minutes processing multi-GB bundles on the final PUT.
-    transport.timeout = 1800
+    # Reconcile the edit before an idle connection can stall the entire job.
+    transport.timeout = 180
     return transport
 
 

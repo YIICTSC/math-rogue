@@ -58,7 +58,7 @@ class ReleaseTests(unittest.TestCase):
             worker = Thread(target=server.handle_request, daemon=True)
             worker.start()
             transport = play["upload_transport"]()
-            self.assertEqual(transport.timeout, 1800)
+            self.assertEqual(transport.timeout, 180)
             transport.proxy_info = None  # loopback test server
             response, _ = transport.request(f"http://127.0.0.1:{server.server_port}/", "PUT")
             self.assertEqual(response.status, 308)
@@ -76,6 +76,25 @@ class ReleaseTests(unittest.TestCase):
         self.api.tracks().get().execute.return_value = {"releases": releases}
         self.assertFalse(self.upload(23))
         self.api.commit.assert_called_once()
+
+    def test_lost_response(self):
+        request = self.api.bundles().upload()
+        request.next_chunk.side_effect = [TimeoutError(), (None, {"versionCode": 23})]
+        self.assertTrue(self.upload(23))
+        self.assertEqual(request.next_chunk.call_count, 2)
+        request.http.http.close.assert_called_once()
+
+    def test_reconcile(self):
+        from unittest.mock import mock_open
+        bundles = self.api.bundles().list().execute
+        bundles.side_effect = [{}, {"bundles": [{"versionCode": 23,
+                               "sha256": play["hashlib"].sha256(b"test").hexdigest()}]}]
+        request = self.api.bundles().upload()
+        request.next_chunk.side_effect = TimeoutError()
+        with patch("builtins.open", mock_open(read_data=b"test")), patch(
+                "hashlib.file_digest", return_value=play["hashlib"].sha256(b"test")):
+            self.assertTrue(self.upload(23))
+        self.assertEqual(request.next_chunk.call_count, 1)
 
     def test_mismatch(self):
         with self.assertRaises(RuntimeError):
