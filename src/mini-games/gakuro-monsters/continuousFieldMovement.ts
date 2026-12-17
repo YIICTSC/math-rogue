@@ -13,7 +13,8 @@ export function advanceFieldMotion(from:ManualFieldMotion,axis:Point,ms:number,r
   permits?:(x:number,y:number,nx:number,ny:number)=>boolean):ManualFieldMotion{
  const len=Math.hypot(axis.x,axis.y)
  const time=Math.max(0,Math.min(48,ms))/1000
- if(!len||!time)return {...from,moving:false}
+ if(!time)return from
+ if(!len)return {...from,moving:false}
  const gain=(running?12.4:7.1)*time/Math.max(len,1)
  const stepX=axis.x*gain,stepY=axis.y*gain
  const slices=Math.max(1,Math.ceil(Math.hypot(stepX,stepY)/.075))
@@ -26,5 +27,10 @@ export function advanceFieldMotion(from:ManualFieldMotion,axis:Point,ms:number,r
  }
  const dx=x-from.x,dy=y-from.y,travel=Math.hypot(dx,dy)
  if(travel<.00001)return {...from,moving:false}
- return {x,y,dx:dx/travel,dy:dy/travel,phase:(from.phase+travel*.48)%1,running,moving:true}
+ // The feet follow legal displacement, but the torso follows the intended
+ // direction. Alternating full and wall-slide steps must not jerk the torso.
+ const facing=Math.atan2(axis.x,axis.y),previous=Math.atan2(from.dx,from.dy)
+ const turn=Math.atan2(Math.sin(facing-previous),Math.cos(facing-previous))
+ const heading=from.moving?previous+turn*-Math.expm1(-time/.052):facing
+ return {x,y,dx:Math.sin(heading),dy:Math.cos(heading),phase:(from.phase+travel*.48)%1,running,moving:true}
 }

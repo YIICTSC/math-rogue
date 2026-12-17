@@ -432,22 +432,30 @@ export default function Meadow(props:Props){
  const boundary=immersive&&!annex?fieldBoundary(s):undefined
  const approach=boundary?.locked&&Math.hypot(s.x-boundary.route.exit.x,s.y-boundary.route.exit.y)<=1.5?boundary:undefined
  const [look,setLook]=useState({yaw:0,pitch:0}),[miniOpen,showMini]=useState(false)
- const camera=useRef({active:false,routes:false,look});camera.current={active:openExplore,routes:routeExplore,look}
+ const camera=useRef({active:false,routes:false});camera.current={active:openExplore,routes:routeExplore}
+ const fieldLook=useRef(look),lookHudTime=useRef(0)
  const pickRef=useRef<((clientX:number,clientY:number)=>Pos|null)|null>(null)
  const drag=useRef<{id:number;x:number;y:number;ax:number;ay:number;moved:boolean}|null>(null)
  const [cameraKnob,setCameraKnob]=useState<readonly [number,number]>([0,0])
  const lookStick=useRef<{pointer:number|null;x:number;y:number}>({pointer:null,x:0,y:0})
- const setCameraLook=(next:typeof look)=>{
-  camera.current.look=next;setLook(next)
+ const setCameraLook=(next:typeof look,now?:number)=>{
+  // The canvas and the movement integrator read the same live view, even
+  // when React has not committed the HUD update for that frame yet.
+  fieldLook.current=next
+  wakeField.current?.()
+  if(now===undefined||now-lookHudTime.current>=80){
+   lookHudTime.current=now??performance.now()
+   setLook(next)
+  }
  }
- const adjustLook=(x:number,y:number)=>{
-  const old=camera.current.look
+ const adjustLook=(x:number,y:number,now?:number)=>{
+  const old=fieldLook.current
   const next={yaw:(old.yaw+x)%(2*Math.PI),pitch:Math.max(-.16,Math.min(.4,old.pitch+y))}
-  if(old.yaw!==next.yaw||old.pitch!==next.pitch)setCameraLook(next)
+  if(old.yaw!==next.yaw||old.pitch!==next.pitch)setCameraLook(next,now)
  }
  const clearLookStick=()=>{
   if(lookStick.current.pointer===null)return
-  lookStick.current={pointer:null,x:0,y:0};setCameraKnob([0,0])
+  lookStick.current={pointer:null,x:0,y:0};setCameraKnob([0,0]);setLook(fieldLook.current)
  }
  React.useLayoutEffect(()=>{if(!openExplore||miniOpen)clearLookStick()},[openExplore,miniOpen])
  const links=routeExplore&&!annex?openFieldRoutes(s.region).filter(link=>fieldRouteOpen(s,link)):[]
@@ -651,6 +659,9 @@ export default function Meadow(props:Props){
   let frame=0,lastFrame=performance.now()
   function advanceUntil(now:number){
    const elapsed=now-lastFrame
+   // A pointer event can advance beyond the timestamp supplied by the next
+   // RAF callback. Never run the integrator backwards or switch to idle on it.
+   if(elapsed<1)return
    lastFrame=now
    if(!camera.current.active||latest.current.suspended){
     if(manual.current){manual.current=null;wakeField.current?.()}
@@ -658,12 +669,12 @@ export default function Meadow(props:Props){
    }
    const aim=lookStick.current,seconds=Math.max(0,Math.min(42,elapsed))/1000
    // This camera looks toward -Z at yaw 0: a right turn decreases yaw.
-   if(aim.x||aim.y)adjustLook(-aim.x*2.1*seconds,aim.y*.72*seconds)
+   if(aim.x||aim.y)adjustLook(-aim.x*2.1*seconds,aim.y*.72*seconds,now)
    if(arrival.current!==null)return
    const [sx,sy]=direction()
    if(!sx&&!sy){stopMoving();return}
    path.current={steps:[]}
-   const {s}=latest.current,yaw=camera.current.look.yaw
+   const {s}=latest.current,yaw=fieldLook.current.yaw
    const regional=regionalAnnexAt(s.region,s.regionalAnnex)
    const running=!!held('ShiftLeft','ShiftRight')
    const p=pos.current,old=manual.current??fieldMotionPose(p)
@@ -687,7 +698,7 @@ export default function Meadow(props:Props){
    if(next.x!==p.x||next.y!==p.y)saveStep(next,p,running)
   }
   function moveFrame(now:number){
-   advanceUntil(now);frame=requestAnimationFrame(moveFrame)
+   frame=requestAnimationFrame(moveFrame);advanceUntil(now)
   }
   syncInput.current=()=>advanceUntil(performance.now())
   function step(immediate=false){
@@ -775,7 +786,7 @@ export default function Meadow(props:Props){
   {enabled&&<div className="gm-forest-window" aria-hidden="true">
    <ViewBoundary fail={onFailure}>
     <React.Suspense fallback={null}>
-     <ForestStage fieldPeople={fieldNpcCast(s,places,annex)} areaKey={areaKey} regionalAnnex={regional} regionalPassages={passages.map(link=>regionalPassageCell(link,!!regional))} boundary={boundary} manualMotionRef={manual} wakeFieldRef={wakeField} crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} look={look} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} researchTrail={expedition&&trailSite&&(legendary||!expedition.revealed)?{...trailSite,...(legendary?{legendId:expedition.id}:{})}:undefined} actors={[...(annex?[]:forestActors(s,props.wildSites)),...(expedition?.revealed&&trailSite?[{...trailVisual!,id:expedition.id,near:Math.hypot(s.x-trailSite.x,s.y-trailSite.y)<=2.5}]:[])]} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
+     <ForestStage fieldPeople={fieldNpcCast(s,places,annex)} areaKey={areaKey} regionalAnnex={regional} regionalPassages={passages.map(link=>regionalPassageCell(link,!!regional))} boundary={boundary} manualMotionRef={manual} wakeFieldRef={wakeField} crater={crater||undefined} ridge={ridge||undefined} immersive={immersive} lookRef={fieldLook} pickRef={pickRef} battleView={props.battleView} dashReaction={dashStep} x={s.x} y={s.y} {...motion} researchTrail={expedition&&trailSite&&(legendary||!expedition.revealed)?{...trailSite,...(legendary?{legendId:expedition.id}:{})}:undefined} actors={[...(annex?[]:forestActors(s,props.wildSites)),...(expedition?.revealed&&trailSite?[{...trailVisual!,id:expedition.id,near:Math.hypot(s.x-trailSite.x,s.y-trailSite.y)<=2.5}]:[])]} trees={ridge?ridgeTreePositions:treesFor(s.region)} craterLinks={craterRoutes.map(link=>crater?link.craterExit:link.mainExit)} dragon={s.region==='dragon'?{...dragonSites,open:!!s.relic}:undefined} stars={s.region==='stars'?{...starSites,open:!!s.runes}:undefined} snow={s.region==='snow'?{...snowSites,open:!!s.ice}:undefined} volcano={s.region==='volcano'?{...volcanoSites,open:!!s.thermal}:undefined} city={s.region==='city'?{...citySites,open:!!s.circuit}:undefined} mine={s.region==='mine'?{...mineSites,open:!!s.cave}:undefined} campus={s.region==='school'?campusSites:undefined} river={s.region==='water'?riverSites:undefined}
       time={s.diel?.time||'day'} sky={s.diel?.sky||'clear'} onReady={onReady} onFailure={onFailure}/>
     </React.Suspense>
    </ViewBoundary>

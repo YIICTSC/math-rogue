@@ -28,3 +28,27 @@ test('stays on the shore and slides along a blocked corner without tunneling',()
  assert(b.y>5.25);assert(b.x<4.36)
  assert(!step(fieldMotionPose({x:14.349,y:5}),{x:1,y:0},48,true).moving)
 })
+test('zero or stale timestamps do not interrupt a stride',()=>{
+ const walking=step(p,{x:1,y:0})
+ assert(walking.moving)
+ assert.equal(step(walking,{x:1,y:0},0),walking)
+ assert.equal(step(walking,{x:1,y:0},-4),walking)
+})
+test('wall sliding keeps the torso facing the requested travel direction',()=>{
+ const alongWall=(x,y)=>open(x,y)&&x<5
+ let at=fieldMotionPose({x:4.349,y:5})
+ const direction={x:.7,y:.7}
+ for(let i=0;i<12;i++){
+  at=step(at,direction,16,false,alongWall)
+  assert(at.moving)
+  assert(Math.abs(Math.atan2(at.dx,at.dy)-Math.PI/4)<1e-8)
+  assert(at.x<=4.35)
+ }
+ assert(at.y>5.8)
+})
+test('crossing the half-turn line smoothly takes the short direction',()=>{
+ const at=step(p,{x:.05,y:-1})
+ const beyond=step(at,{x:-.05,y:-1},16)
+ assert(beyond.dx<at.dx&&beyond.dx>0)
+ assert(beyond.dy<-.99)
+})

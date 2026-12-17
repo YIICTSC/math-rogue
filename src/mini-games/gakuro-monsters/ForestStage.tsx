@@ -30,7 +30,7 @@ export type OpenFieldPicker=(clientX:number,clientY:number)=>{x:number;y:number}
 import {isLegendVisual} from './legendCreature'
 import {legendEvidenceMeshes} from './legendEvidenceModel'
 
-type Props={areaKey:string;fieldPeople?:readonly FieldNpcActor[];researchTrail?:{x:number;y:number;legendId?:string};regionalAnnex?:RegionalAnnex;regionalPassages?:readonly AnnexPosition[];boundary?:FieldBoundary;manualMotionRef?:React.MutableRefObject<ManualFieldMotion|null>;wakeFieldRef?:React.MutableRefObject<(()=>void)|null>;crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;look?:OpenFieldLook;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
+type Props={areaKey:string;fieldPeople?:readonly FieldNpcActor[];researchTrail?:{x:number;y:number;legendId?:string};regionalAnnex?:RegionalAnnex;regionalPassages?:readonly AnnexPosition[];boundary?:FieldBoundary;manualMotionRef?:React.MutableRefObject<ManualFieldMotion|null>;wakeFieldRef?:React.MutableRefObject<(()=>void)|null>;crater?:boolean;craterLinks?:readonly CraterCell[];ridge?:boolean;immersive?:boolean;lookRef?:React.RefObject<OpenFieldLook>;pickRef?:React.MutableRefObject<OpenFieldPicker|null>;dragon?:Parameters<typeof installRyuseiLandscape>[4];stars?:Parameters<typeof installHoshiyomiLandscape>[4];snow?:Parameters<typeof installShiroganeLandscape>[4];volcano?:Parameters<typeof installGurenLandscape>[4];city?:Parameters<typeof installRaimeiLandscape>[4];mine?:Parameters<typeof installIwamineLandscape>[4];campus?:Parameters<typeof installSchoolLandscape>[4];river?:Parameters<typeof installMikagamiLandscape>[4];battleView?:ForestBattleView;dashReaction?:boolean;x:number;y:number;dx:number;dy:number;moving:boolean;stepMs?:number
   trees:number[][];time:'dawn'|'day'|'dusk'|'night';sky:'clear'|'rain'|'fog';actors:Actor[]
   onReady:()=>void;onFailure:()=>void}
 type Senior=Awaited<ReturnType<typeof loadForestSenior>>
@@ -300,7 +300,8 @@ function forest(T:Engine,canvas:HTMLCanvasElement,scene:Three.Scene,senior:Senio
     scene.fog=panorama?openFog:null
     scene.background=panorama?openSky:null
     if(panorama){
-      const yaw=p.look?.yaw??0,pitch=Math.max(-.16,Math.min(.40,p.look?.pitch??0))
+      const look=p.lookRef?.current
+      const yaw=look?.yaw??0,pitch=Math.max(-.16,Math.min(.40,look?.pitch??0))
       const cx=senior.root.position.x,cz=senior.root.position.z,cy=senior.root.position.y
       const sx=Math.sin(yaw),sz=Math.cos(yaw)
       const distance=3.78
@@ -535,8 +536,7 @@ export default function ForestStage(props:Props){
        if(newAction)battleStart=p.battleView?performance.now():-1
        if(battleChanged)layoutDirty=true
        if(!p.battleView){safe=undefined;layoutDirty=true;if(slot){battleLayout.unobserve(slot);slot=null}}
-       const lookChanged=p.look?.yaw!==current.look?.yaw||p.look?.pitch!==current.look?.pitch
-       const changed=p.fieldPeople!==current.fieldPeople||lookChanged||battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||p.dashReaction!==current.dashReaction||
+       const changed=p.fieldPeople!==current.fieldPeople||battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||p.dashReaction!==current.dashReaction||
          p.researchTrail?.x!==current.researchTrail?.x||p.researchTrail?.y!==current.researchTrail?.y||p.researchTrail?.legendId!==current.researchTrail?.legendId||
          p.actors.length!==current.actors.length||p.actors.some((a,i)=>{
            const old=current.actors[i]
