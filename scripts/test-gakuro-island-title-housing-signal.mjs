@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {mkdir,writeFile} from 'node:fs/promises';
-import {join} from 'node:path';
+import {join as joinPath} from 'node:path';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 
@@ -99,7 +99,7 @@ try{
   console.log('PASS: signaling failure is distinct from host denial and leaves the native save unenrolled');
  }else {
  let persistenceTested=false;
- const join=async()=>{
+ const joinRoom=async()=>{
   await enter(host,true);await enter(guest,false);
   assert.equal(await guest.evaluate(()=>islandSignalFixture.titleState()),false,'Guest made an ordinary save');
   await host.locator('[data-island-housing-start=host]').click();
@@ -123,7 +123,7 @@ try{
   for(const p of [host,guest])assert((await p.evaluate(()=>peerProof())).some(c=>c.connection==='connected'&&c.sctp==='connected'),'No real RTC data channel');
   return code;
  };
- const code=await join();
+ const code=await joinRoom();
  console.log('PASS: two browsers approved over a genuine peer data channel');
  assert.equal(await host.getByText('地形の協力観察（開発試験）',{exact:true}).count(),0);
  const lot=await host.evaluate(()=>islandSignalFixture.lot()); assert(lot);
@@ -163,7 +163,7 @@ try{
  // Close the pages as players would, retaining each browser's independent profile.
  await guest.close();await host.close();
  host=await openObservedPage(hostContext,'host');guest=await openObservedPage(guestContext,'guest');
- const renewed=await join(); assert.notEqual(renewed,code);
+ const renewed=await joinRoom(); assert.notEqual(renewed,code);
  await guest.getByText('あなたの家があります。',{exact:false}).waitFor();
  const selected=await guest.locator('.island-host-housing select').inputValue();assert.equal(selected,'mint');
  const restored=await guest.locator('.island-host-housing .island-housing-map path[fill="#21c4a2"]').getAttribute('d');
@@ -179,7 +179,7 @@ try{
    const cdp=await p.context().newCDPSession(p);
    try{
     const {data}=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
-    await writeFile(join(out,name+'-shared-walk.png'),Buffer.from(data,'base64'));
+    await writeFile(joinPath(out,name+'-shared-walk.png'),Buffer.from(data,'base64'));
    }finally{await cdp.detach();await css.evaluate(node=>node.remove());}
   }catch{console.log('Screenshot unavailable for '+name+'; continuing the release gate.');}
  }
