@@ -1,0 +1,53 @@
+name: Retry signed Android 29
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/recover-play-29.yml]
+concurrency:
+  group: android-play-release
+  cancel-in-progress: false
+jobs:
+  upload:
+    if: github.event.before == '37c7db33491150f0d6e318fa72f2288582712434'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/play-release.py
+            /.github/play-builds.json
+          sparse-checkout-cone-mode: false
+      - name: Validate original release reservation
+        id: retry
+        env:
+          RUN: '49976229762'
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]] || exit 1
+          code=$(jq -er --arg id "$RUN" '.[$id] | select(type == "number")' .github/play-builds.json)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: '49976229762'
+          name: learning-rogue-android-aab
+          path: bundle
+      - name: Verify AAB signature and registered upload certificate
+        run: |
+          file=bundle/app-release.aab
+          jarsigner -verify -J-Duser.language=en "$file" > "$RUNNER_TEMP/verify.log"
+          grep -Fq 'jar verified.' "$RUNNER_TEMP/verify.log"
+          if grep -qi 'unsigned entries' "$RUNNER_TEMP/verify.log"; then exit 1; fi
+          fingerprint=$(keytool -J-Duser.language=en -printcert -jarfile "$file" | awk '/SHA256:/{print $2; exit}')
+          test "$fingerprint" = '88:70:03:B1:9C:1C:4F:A0:2E:7D:31:C5:BD:E7:64:72:42:EE:72:B5:95:FD:DF:D6:E1:A9:5C:3E:79:27:32:5B'
+          python3 -m pip install google-api-python-client==2.179.0
+
+      - name: Save draft without sending for review
+        env:
+          EXPECTED_CODE: ${{ steps.retry.outputs.code }}
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/play-release.py upload
