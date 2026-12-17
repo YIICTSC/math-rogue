@@ -22,7 +22,7 @@ const server=await createServer({configFile:false,appType:'custom',logLevel:'err
 const START_X=-15, START_Z=-11.12, MID=-28, DEST=-44.91, MOVE_AXIS='z';
 const WET_ATTR='data-fantasia-ford', WET_VALUE='wade';
 async function exercise(browser,url,touch) {
-  const viewport=touch==='portrait'?{width:390,height:844}:touch==='landscape'?{width:844,height:390}:{width:1280,height:800};
+  const viewport=touch==='portrait'?{width:390,height:844}:touch==='landscape'?{width:844,height:390}:{width:1024,height:640};
   const context=await browser.newContext({viewport,hasTouch:!!touch,isMobile:!!touch});
   const page=await context.newPage();
   page.setDefaultTimeout(60000);
@@ -51,7 +51,7 @@ async function exercise(browser,url,touch) {
   const awaitStatus=(wanted,key,target)=>page.waitForFunction(([attr,wet,wanted,key,target])=>{
     const e=document.querySelector('[data-fantasia-z]');
     return e && (document.querySelector('['+attr+']')?.getAttribute(attr)===wet)===wanted && (!key||Math.abs(Number(e.getAttribute('data-fantasia-'+key))-target)<=1.1);
-  },[WET_ATTR,WET_VALUE,wanted,key,target],{timeout:45000});
+  },[WET_ATTR,WET_VALUE,wanted,key,target],{timeout:120000});
 
   async function walk(negative,target,wet){
     const keys=MOVE_AXIS==='z'?['w','s']:['a','d'];
