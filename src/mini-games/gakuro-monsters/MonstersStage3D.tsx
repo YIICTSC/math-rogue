@@ -269,7 +269,7 @@ function SnowBadge({id,frame}:{id:string;frame?:number}){
   </svg>
 }
 
-function Badge({id,awakened,variant,motionFrame}:{id:string;motionFrame?:number;awakened?:boolean;variant?:boolean}) {
+export function Badge({id,awakened,variant,motionFrame}:{id:string;motionFrame?:number;awakened?:boolean;variant?:boolean}) {
   const [failed,setFailed]=useState('')
   if(isLegendVisual(id))return <LegendBadge id={id} variant={variant}/>
   if(isStarterEvolution(id))return <StarterEvolutionBadge id={id} variant={variant}/>

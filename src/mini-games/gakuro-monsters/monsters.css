@@ -1070,58 +1070,41 @@
  .gm-game .gm-battle:not([data-seamless-battle])>.gm-hand b{
   display:inline-block;margin:0 2px 0 0
  }
- .gm-game .gm-battle:not([data-seamless-battle])>.gm-actions:where(*),
- .gm-game .gm-battle:not([data-seamless-battle])>.gm-actions:has(>button:nth-child(6)){
-  grid-area:5/1/6/3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:0
- }
+ .gm-game .gm-battle:not([data-seamless-battle])>.gm-battle-actions{grid-area:5/1/6/3;padding:0}
  .gm-game .gm-battle:not([data-seamless-battle])>.gm-actions button{
   min-height:44px;padding:1px 3px;font-size:11px;line-height:1.12;overflow-wrap:anywhere
  }
 }
 
-/* A party adds switch buttons. Keep every command tappable without overlapping
-   the field camera's own flexible battle opening. */
-@media(max-height:320px) and (orientation:landscape){
- .gm-game[data-gakuro-monsters=battle] .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5)){
-  padding:3px;gap:2px
- }
- .gm-game[data-gakuro-monsters=battle] .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-strip{
-  padding-block:1px;min-height:46px
- }
- .gm-game[data-gakuro-monsters=battle] .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-view{
-  flex-basis:38px;min-height:38px
- }
- .gm-game .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-hand{
-  padding:1px 0 2px;gap:3px
- }
- .gm-game .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-hand button{
-  min-height:48px;padding:1px 3px;font-size:11px;line-height:1.12
- }
- .gm-game .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-actions{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(63px,1fr));gap:3px;padding:0
- }
- .gm-game .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-actions button{
-  min-height:44px;padding:1px 2px;font-size:11px;line-height:1.12;overflow-wrap:anywhere
- }
- .gm-game .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(5))>.gm-status{
-  font-size:11px;line-height:1.13;padding:2px 5px
- }
+/* Retreat stays visible on the same row as all reserve partners. */
+.gm-game .gm-battle>.gm-battle-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;flex-shrink:0;padding-bottom:5px}
+.gm-battle-turn-row,.gm-battle-switch-row{display:flex;min-width:0;gap:5px;align-items:stretch}
+.gm-battle-turn-row>button{flex:1 1 0;min-width:0;white-space:normal}
+.gm-battle-switch-row{overflow-x:auto;padding:3px 3px 4px;scroll-padding-inline:3px}
+.gm-game .gm-battle-switch-row>button[data-switch-preview]{
+ flex:1 0 44px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ padding:2px;border-radius:10px;font-size:12px;line-height:1.1
 }
-
-.gm-swap-detail{display:block}
-.gm-swap-compact{display:none}
-@media(max-height:320px) and (orientation:landscape){
- .gm-game[data-gakuro-monsters=battle] .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(8))>.gm-actions{
-  grid-template-columns:repeat(5,minmax(0,1fr));gap:2px
- }
- .gm-game[data-gakuro-monsters=battle] .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(8))>.gm-view{
-  flex-basis:34px;min-height:34px
- }
- .gm-game[data-gakuro-monsters=battle] .gm-battle[data-seamless-battle]:has(>.gm-actions>button:nth-child(8))>.gm-hand button{
-  min-height:46px
- }
- .gm-game .gm-battle[data-seamless-battle]>.gm-actions:has(>button:nth-child(8)) .gm-swap-detail{display:none}
- .gm-game .gm-battle[data-seamless-battle]>.gm-actions:has(>button:nth-child(8)) .gm-swap-compact{display:block;font-size:10px;line-height:1.05}
+.gm-swap-art{display:flex;justify-content:center;align-items:center;width:100%;max-width:46px;height:32px;pointer-events:none}
+.gm-swap-copy{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;min-width:0}
+.gm-swap-copy strong{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm-swap-copy small{white-space:nowrap;font-size:10px}
+.gm-swap-detail{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gm-game .gm-battle-switch-row>.gm-battle-leave{
+ flex:0 0 auto;min-width:54px;position:sticky;right:0;z-index:1;
+ padding:4px 6px;font-size:12px;border-radius:10px
+}
+.gm-game .gm-battle-switch-row:not(:has([data-switch-preview]))>.gm-battle-leave{margin-left:auto}
+@media(max-height:390px) and (orientation:landscape){
+ .gm-game .gm-battle>.gm-battle-actions{gap:2px;padding-bottom:2px}
+ .gm-battle-turn-row,.gm-battle-switch-row{gap:3px}
+ .gm-battle-switch-row{padding-block:1px 3px}
+ .gm-game .gm-battle-switch-row>button[data-switch-preview]{flex-direction:row;flex-basis:53px}
+ .gm-swap-art{width:24px;height:25px;flex-shrink:0}
+ .gm-swap-copy{width:auto}
+ .gm-game .gm-battle:has([data-switch-preview]) .gm-hand button{min-height:46px;padding:2px;font-size:11px;line-height:1.12}
+ .gm-game .gm-battle:has([data-switch-preview]) .gm-hand{padding-block:1px 3px}
+ .gm-game[data-gakuro-monsters=battle] .gm-battle[data-seamless-battle]:has([data-switch-preview]) .gm-view{flex-basis:34px;min-height:34px}
 }
 
 /* Reserve the observation line below the whole exploration grid, not in the stick lane. */

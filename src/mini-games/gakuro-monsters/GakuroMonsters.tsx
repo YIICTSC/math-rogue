@@ -72,7 +72,7 @@ import {ridgeLinks,ridgeObservations,ridgeWalkable,type AnnexEntranceId} from '.
 import MonsterHero3D from './MonsterHero3D'
 import {expeditionAnnex,regionExpeditionFamilies,expeditionFamily,expeditionPopulation} from './expansionEcology'
 import type {ExpansionId} from './expansionSpecies'
-import Stage from './MonstersStage3D'
+import Stage,{Badge as MonsterBadge} from './MonstersStage3D'
 import MonstersOnlineBattle from './MonstersOnlineBattle'
 import * as bio from './biology'
 import type {Save,Id,Battle,School} from './biology'
@@ -972,21 +972,23 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
   return <button data-breath={m.breath||undefined} data-particle={n===bio.particle||undefined} data-loss={hit.loss} key={i+'-'+n} disabled={bio.cost(m,b)>b.energy} onClick={()=>act((d,r)=>{const serial=r.serial;bio.playCard(d,r,i);creatureAudio.resolvedMove(r,serial,active.id,bio.neutral(n))})}><b>{hit.frostCost?'❄':''}{bio.cost(m,b)}</b>{m.name}{hit.attack&&<strong className="gm-predict" data-factor={hit.ratio}>{forecast}</strong>}
   <small>{stat({...m,damage:0,mana:active.id==='wyrm'&&!a.spent&&!a.awake?m.mana:0,block:hit.block,heal:hit.heal,recoil:hit.recoil,burn:hit.burn,weak:hit.weak,description:resource(m,hit)})}</small></button>
  })}</div>
- <div className="gm-actions">
+ <div className="gm-actions gm-battle-actions">
+ <div className="gm-battle-turn-row">
  <button className="gm-cta" onClick={()=>act((d,r)=>{const serial=r.serial,neutral=bio.neutral(r.foe.hand[0]);bio.endTurn(d,r);creatureAudio.resolvedMove(r,serial,b.id,neutral)})}>{t('ターン終了','End turn')}</button>
  {!b.cellar&&!b.shore&&!b.tower&&!b.cup&&!b.trial&&!b.rival&&!b.lesson&&<button disabled={!!b.school||b.energy<1} onClick={()=>act(bio.castNet)}>{b.school?t('捕獲不可','Duel'):t('捕獲網','Net')+' '+bio.captureRate(s,b)+'% ⚡1'}</button>}
  {!b.tower&&<button disabled={!s.potions||a.hp>=a.max||b.energy<1} onClick={()=>act((d,r)=>{d.potions--;r.energy--;bio.ally(r).hp=Math.min(a.max,a.hp+15)})}>{t('薬','Heal')} ×{s.potions} ⚡1</button>}
+ </div>
+ <div className="gm-battle-switch-row" role="group" aria-label={t('交代・退く','Swap or leave')}>
  {b.allies.map((_,j)=>{
   if(j===b.active)return null
   const f=switchPreview(s,b,j)
   if(!f)return null
+  const partner=bio.partyFor(s,b,j)
   const prediction=f.forecast?.cancelled?t('相手は行動できない','Foe cannot act'):
    f.forecast?.attack?t('交代先 HP−','Incoming ally HP−')+f.forecast.totalLoss+(f.forecast.statusLoss?t('（状態分込み）',' incl. status'):''):
    t('相手は防御・補助','Foe defends or uses support')+(f.forecast?.statusLoss?' · '+t('交代先 HP−','Incoming ally HP−')+f.forecast.statusLoss:'')
   const hint=f.enabled?t('交代するとターン終了','Ends your turn')+' · '+prediction:
    f.reason==='down'?t('戦闘不能','Fainted'):f.reason==='used'?t('今のターンは交代済み','Already switched this turn'):f.reason==='energy'?t('エネルギー不足','Not enough energy'):''
-  const compact=f.forecast?.cancelled?t('敵は行動なし','Foe skips'):
-   t('敵の番','Foe turn')+' · '+(f.forecast?.totalLoss?'HP−'+f.forecast.totalLoss+(f.forecast.statusLoss?t(' 状態込',' incl. status'):''):t('防御など','Support'))
   return <button key={j} data-switch-preview={j} title={hint||undefined} aria-label={t('交代：','Swap: ')+f.name+(hint?' · '+hint:'')} disabled={!f.enabled} onClick={()=>act((d,r)=>{
    const serial=r.serial,neutral=bio.neutral(r.foe.hand[0])
    if(!bio.swapAndEndTurn(d,r,j))return
@@ -994,10 +996,12 @@ export default function GakuroMonsters({onExit,languageMode='JAPANESE',problemMo
    switchInputUntil.current=performance.now()+320
    creatureAudio.resolvedMove(r,serial,b.id,neutral)
   })}>
-   {t('交代','Swap')} · {f.variant?'✧ ':''}{f.name} ⚡{f.cost}
-   {hint&&<small className="gm-swap-detail">{hint}</small>}
-   {f.enabled&&<small className="gm-swap-compact" aria-hidden="true">{compact}</small>}
+   <span className="gm-swap-art" aria-hidden="true"><MonsterBadge id={partner.id} variant={f.variant}/></span>
+   <span className="gm-swap-copy"><strong>{f.name}</strong>
+    <small>{f.reason==='down'?t('戦闘不能','Fainted'):t('交代','Swap')+' ⚡'+f.cost}</small>
+   </span>
+   {hint&&<span className="gm-swap-detail" aria-hidden="true">{hint}</span>}
   </button>
  })}
- <button onClick={()=>b.cellar?to('cellar'):b.shore?to('shore'):b.tower?(update(d=>{bio.pauseTower(d,b)}),to('tower')):b.trial?to('grove'):b.rival?(update(d=>{bio.withdrawRival(d,b)}),to('rivals')):b.lesson?to('classroom'):b.cup?enterCup():field()}>{b.tower?t('階の初めに戻る','Retry floor'):t('退く','Leave')}</button></div></div>)
+ <button className="gm-battle-leave" onClick={()=>b.cellar?to('cellar'):b.shore?to('shore'):b.tower?(update(d=>{bio.pauseTower(d,b)}),to('tower')):b.trial?to('grove'):b.rival?(update(d=>{bio.withdrawRival(d,b)}),to('rivals')):b.lesson?to('classroom'):b.cup?enterCup():field()}>{b.tower?t('階の初めに戻る','Retry floor'):t('退く','Leave')}</button></div></div></div>)
 }
