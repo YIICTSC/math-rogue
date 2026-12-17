@@ -93,15 +93,22 @@ def execute(edits, args, mode):
     return True
 
 
+def upload_transport():
+    from googleapiclient.http import build_http
+    # Google uses HTTP 308 without Location to acknowledge intermediate chunks.
+    transport = build_http()
+    transport.timeout = 300
+    return transport
+
+
 def main():
-    import httplib2
     import google_auth_httplib2
     from google.oauth2.service_account import Credentials
     from googleapiclient.discovery import build
     creds = Credentials.from_service_account_info(
         json.loads(os.environ.pop("PLAY_JSON")),
         scopes=["https://www.googleapis.com/auth/androidpublisher"])
-    http = google_auth_httplib2.AuthorizedHttp(creds, http=httplib2.Http(timeout=300))
+    http = google_auth_httplib2.AuthorizedHttp(creds, http=upload_transport())
     edits = build("androidpublisher", "v3", http=http).edits()
     args = dict(packageName=PACKAGE)
     args["editId"] = edits.insert(**args, body={}).execute()["id"]

@@ -3,6 +3,9 @@ name: Build Android App Bundle
 on:
   workflow_call:
     inputs:
+      retry_run:
+        type: string
+        default: ''
       upload:
         type: boolean
         required: true
@@ -41,7 +44,7 @@ concurrency:
 
 jobs:
   reserve:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.upload || vars.PLAY_AUTO_UPLOAD == 'true')
+    if: inputs.retry_run == '' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.upload || vars.PLAY_AUTO_UPLOAD == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -76,7 +79,7 @@ jobs:
 
   bundle:
     needs: reserve
-    if: "!cancelled() && (needs.reserve.result == 'success' || needs.reserve.result == 'skipped')"
+    if: "!cancelled() && inputs.retry_run == '' && (needs.reserve.result == 'success' || needs.reserve.result == 'skipped')"
     runs-on: ubuntu-latest
     env:
       HAS_ANDROID_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
@@ -157,16 +160,41 @@ jobs:
 
   upload:
     needs: [reserve, bundle]
-    if: needs.reserve.result == 'success' && needs.bundle.result == 'success'
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
+      ((needs.reserve.result == 'success' && needs.bundle.result == 'success') ||
+       (inputs.upload && inputs.retry_run != ''))
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          sparse-checkout: /scripts/play-release.py
+          sparse-checkout: |
+            /scripts/play-release.py
+            /.github/play-builds.json
           sparse-checkout-cone-mode: false
+      - name: Validate original release reservation
+        if: inputs.retry_run != ''
+        id: retry
+        env:
+          RUN: ${{ inputs.retry_run }}
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]] || exit 1
+          code=$(jq -er --arg id "$RUN" '.[$id] | select(type == "number")' .github/play-builds.json)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v5
+        if: inputs.retry_run != ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.retry_run }}
+          name: learning-rogue-android-aab
+          path: bundle
+      - uses: actions/download-artifact@v5
+        if: inputs.retry_run == ''
         with:
           name: learning-rogue-android-aab
           path: bundle
@@ -182,6 +210,6 @@ jobs:
 
       - name: Save draft without sending for review
         env:
-          EXPECTED_CODE: ${{ needs.reserve.outputs.code }}
+          EXPECTED_CODE: ${{ steps.retry.outputs.code || needs.reserve.outputs.code }}
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: python3 scripts/play-release.py upload

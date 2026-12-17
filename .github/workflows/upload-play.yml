@@ -1,9 +1,15 @@
 name: Build and Upload Android Release
 on:
   workflow_dispatch:
+    inputs:
+      retry_run:
+        description: Optional original release run ID to retry only its signed AAB upload
+        type: string
+        default: ''
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   release:
@@ -11,4 +17,5 @@ jobs:
     uses: ./.github/workflows/build-android.yml
     with:
       upload: true
+      retry_run: ${{ inputs.retry_run }}
     secrets: inherit

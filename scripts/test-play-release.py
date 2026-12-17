@@ -1,3 +1,4 @@
+import importlib.util
 import os
 from pathlib import Path
 import runpy
@@ -40,6 +41,29 @@ class ReleaseTests(unittest.TestCase):
         with patch.dict(os.environ, GITHUB_RUN_ID="101", EXPECTED_CODE="23"), patch.dict(
                 "sys.modules", {"googleapiclient.http": MagicMock()}):
             return play["execute"](self.api, {}, "upload")
+
+    @unittest.skipUnless(importlib.util.find_spec("googleapiclient"),
+                         "Install google-api-python-client to test chunk transport")
+    def test_resume_response(self):
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        from threading import Thread
+
+        class Receiver(BaseHTTPRequestHandler):
+            def do_PUT(self):
+                self.send_response(308)
+                self.send_header("Range", "bytes=0-1023")
+                self.end_headers()
+
+        with HTTPServer(("127.0.0.1", 0), Receiver) as server:
+            worker = Thread(target=server.handle_request, daemon=True)
+            worker.start()
+            transport = play["upload_transport"]()
+            transport.proxy_info = None  # loopback test server
+            response, _ = transport.request(f"http://127.0.0.1:{server.server_port}/", "PUT")
+            self.assertEqual(response.status, 308)
+            self.assertEqual(response["range"], "bytes=0-1023")
+            transport.close()
+            worker.join(2)
 
     def test_draft(self):
         self.assertEqual(play["latest"](self.api, {}), 22)
