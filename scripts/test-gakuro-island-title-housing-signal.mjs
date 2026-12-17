@@ -42,7 +42,7 @@ const server=createServer((req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const events=[],errors=[],rtc=new Map();
 const proxy=process.env.ISLAND_BROWSER_PROXY&&process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'127.0.0.1,localhost'}:undefined;
-let browser,host,guest;
+let browser,host,guest,hostContext,guestContext;
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,proxy,args:['--no-sandbox','--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  for(const isHost of [true,false]){
@@ -52,7 +52,10 @@ try{
    globalThis.RTCPeerConnection=class extends original{constructor(...args){super(...args);calls.push(this);}};
    globalThis.peerProof=async()=>Promise.all(calls.map(async p=>({connection:p.connectionState,ice:p.iceConnectionState,gather:p.iceGatheringState,sctp:p.sctp?.state,candidates:[...(await p.getStats()).values()].filter(s=>s.type==='local-candidate').map(s=>s.candidateType)})));
   });
-  const page=await context.newPage(); const label=isHost?'host':'guest'; if(isHost)host=page;else guest=page;
+  if(isHost)hostContext=context;else guestContext=context;
+ }
+ const openObservedPage=async(context,label)=>{
+  const page=await context.newPage();
   page.setDefaultTimeout(20000);
   page.on('pageerror',error=>errors.push(error.message));
   page.on('console',m=>{if(m.type()==='error'&&/Failed to load module|Uncaught|Unexpected token|MIME type/.test(m.text()))errors.push(m.text());});
@@ -60,10 +63,16 @@ try{
   page.on('websocket',ws=>{const u=new URL(ws.url()); assert.equal(u.hostname,signal);events.push([label,'signaling opened']); ws.on('framereceived',frame=>{
    try{const message=JSON.parse(String(frame.payload));if(typeof message.type==='string')events.push([label,'signal',message.type]);}catch{}
   });ws.on('socketerror',error=>events.push([label,'signaling websocket error',String(error).replace(/https?:\/\/\S+/g,'[URL]')]));});
- }
+  return page;
+ };
+ host=await openObservedPage(hostContext,'host');guest=await openObservedPage(guestContext,'guest');
  const url='http://127.0.0.1:'+server.address().port;
  const enter=async(p,hosting)=>{
-  await p.goto(url+'/'+(hosting?'?host':''),{waitUntil:'domcontentloaded'});
+  const target=url+'/'+(hosting?'?host':'');
+  for(let attempt=0;;attempt++){
+   try{await p.goto(target,{waitUntil:'domcontentloaded'});break;}
+   catch(error){if(attempt>=1||!/ERR_ABORTED/.test(String(error)))throw error;}
+  }
   const entry=p.locator('[data-island-problem-entry]');
   await entry.getByRole('button',{name:/^(計算|Math)$/}).click();
   await entry.getByRole('button',{name:/1(?:けた|ケタ)のたし算|Addition and Subtraction within 20/}).first().click();
@@ -84,7 +93,7 @@ try{
  }else {
  let persistenceTested=false;
  const join=async()=>{
-  await Promise.all([enter(host,true),enter(guest,false)]);
+  await enter(host,true);await enter(guest,false);
   assert.equal(await guest.evaluate(()=>islandSignalFixture.titleState()),false,'Guest made an ordinary save');
   await host.locator('[data-island-housing-start=host]').click();
   await guest.locator('[data-island-housing-start=join]').tap();
@@ -143,6 +152,9 @@ try{
  console.log('PASS: two-way movement and a saved guest home through the visible UI');
  await host.getByRole('button',{name:'部屋を閉じる',exact:true}).click();
  await guest.locator('[data-island-housing-phase=ended],[data-island-housing-phase=paused]').waitFor();
+ // Close the pages as players would, retaining each browser's independent profile.
+ await guest.close();await host.close();
+ host=await openObservedPage(hostContext,'host');guest=await openObservedPage(guestContext,'guest');
  const renewed=await join(); assert.notEqual(renewed,code);
  await guest.getByText('あなたの家があります。',{exact:false}).waitFor();
  const selected=await guest.locator('.island-host-housing select').inputValue();assert.equal(selected,'mint');
