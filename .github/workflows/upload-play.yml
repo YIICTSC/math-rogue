@@ -1,104 +1,14 @@
-name: Upload AAB to Google Play (internal draft)
+name: Build and Upload Android Release
 on:
   workflow_dispatch:
-    inputs:
-      run_id:
-        description: Successful main Build Android App Bundle run ID
-        required: true
-        type: string
-  workflow_run:
-    workflows: [Build Android App Bundle]
-    types: [completed]
-    branches: [main]
 
 permissions:
-  actions: read
-  contents: read
-
-concurrency:
-  group: learning-rogue-play-upload
-  cancel-in-progress: false
+  contents: write
 
 jobs:
-  upload:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (vars.PLAY_AUTO_UPLOAD == 'true' &&
-        github.event.workflow_run.event == 'workflow_dispatch' &&
-        github.event.workflow_run.conclusion == 'success'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env:
-      SOURCE_RUN: ${{ inputs.run_id || github.event.workflow_run.id }}
-    steps:
-      - name: Require a successful Android build from this repository
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CONFIGURED: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
-        run: |
-          [[ "$CONFIGURED" == true ]] || { echo "::error::Set PLAY_SERVICE_ACCOUNT_JSON"; exit 1; }
-          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]] || exit 1
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" |
-            jq -er --arg repo "$GITHUB_REPOSITORY" '
-              select(.head_repository.full_name == $repo and .head_branch == "main"
-                and .path == ".github/workflows/build-android.yml"
-                and (.event == "push" or .event == "workflow_dispatch")
-                and .conclusion == "success") | .head_sha'
-          gh run download "$SOURCE_RUN" -R "$GITHUB_REPOSITORY" -n learning-rogue-android-aab -D bundle
-
-      - name: Verify AAB signature and registered upload certificate
-        run: |
-          file=bundle/app-release.aab
-          jarsigner -verify -J-Duser.language=en "$file" > "$RUNNER_TEMP/verify.log"
-          grep -Fq 'jar verified.' "$RUNNER_TEMP/verify.log"
-          if grep -qi 'unsigned entries' "$RUNNER_TEMP/verify.log"; then exit 1; fi
-          fingerprint=$(keytool -J-Duser.language=en -printcert -jarfile "$file" | awk '/SHA256:/{print $2; exit}')
-          test "$fingerprint" = '88:70:03:B1:9C:1C:4F:A0:2E:7D:31:C5:BD:E7:64:72:42:EE:72:B5:95:FD:DF:D6:E1:A9:5C:3E:79:27:32:5B'
-          python3 -m pip install google-api-python-client==2.179.0
-
-      - name: Upload in chunks and save an internal testing draft
-        env:
-          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        shell: python
-        run: |
-          import json, os
-          import httplib2
-          import google_auth_httplib2
-          from google.oauth2.service_account import Credentials
-          from googleapiclient.discovery import build
-          from googleapiclient.http import MediaFileUpload
-
-          creds = Credentials.from_service_account_info(
-              json.loads(os.environ.pop("PLAY_JSON")),
-              scopes=["https://www.googleapis.com/auth/androidpublisher"])
-          http = google_auth_httplib2.AuthorizedHttp(creds, http=httplib2.Http(timeout=300))
-          edits = build("androidpublisher", "v3", http=http).edits()
-          args = dict(packageName="jp.yusukeishige.learningrogue")
-          args["editId"] = edits.insert(**args, body={}).execute()["id"]
-          try:
-              track = edits.tracks().get(**args, track="internal").execute()
-              releases = track.get("releases", [])
-              if any(r["status"] != "completed" for r in releases):
-                  raise RuntimeError("Resolve existing internal draft or rollout first")
-              media = MediaFileUpload("bundle/app-release.aab", mimetype="application/octet-stream",
-                                      chunksize=32 * 1024 * 1024, resumable=True)
-              request = edits.bundles().upload(**args, media_body=media)
-              result = None
-              while result is None:
-                  progress, result = request.next_chunk(num_retries=5)
-                  if progress:
-                      print(f"Uploaded {progress.progress():.0%}", flush=True)
-              code = str(result["versionCode"])
-              releases.append(dict(status="draft", versionCodes=[code]))
-              edits.tracks().update(**args, track="internal",
-                  body=dict(track="internal", releases=releases)).execute()
-              edits.commit(**args, changesNotSentForReview=True).execute()
-          except Exception:
-              try:
-                  edits.delete(**args).execute()
-              except Exception:
-                  print("Could not discard edit. Check Play Console.")
-              raise
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-              print(f"Internal draft saved: versionCode {code}, build {os.environ['SOURCE_RUN']}", file=summary)
+  release:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/build-android.yml
+    with:
+      upload: true
+    secrets: inherit

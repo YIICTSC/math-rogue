@@ -1,0 +1,66 @@
+import os
+from pathlib import Path
+import runpy
+import tempfile
+import unittest
+from unittest.mock import MagicMock, patch
+
+play = runpy.run_path(str(Path(__file__).with_name("play-release.py")))
+
+
+class ReleaseTests(unittest.TestCase):
+    def test_reservations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = os.getcwd()
+            self.addCleanup(os.chdir, old)
+            os.chdir(tmp)
+            Path(".github").mkdir()
+            gradle = play["GRADLE"]
+            gradle.parent.mkdir(parents=True)
+            gradle.write_text('    versionCode 22\n    versionName "1.0.8"\n')
+            reserve = play["reserve"]
+            self.assertEqual(reserve("100", 19), 23)
+            self.assertEqual(reserve("101", 28), 29)
+            self.assertEqual(reserve("100", 30), 23)
+            self.assertEqual(gradle.read_text(), '    versionCode 29\n    versionName "1.0.8"\n')
+            self.assertEqual(reserve("102", 29), 30)
+
+    def setUp(self):
+        self.api = MagicMock()
+        self.api.bundles().list().execute.return_value = {"bundles": [{"versionCode": 19}]}
+        self.api.apks().list().execute.return_value = {"apks": [{"versionCode": 20}]}
+        self.api.tracks().list().execute.return_value = {"tracks": [
+            {"releases": [{"versionCodes": ["21", "22"]}]}]}
+        self.api.tracks().get().execute.return_value = {"releases": [
+            {"status": "completed", "versionCodes": ["21"]},
+            {"status": "draft", "name": "Actions AAB 22", "versionCodes": ["22"]}]}
+
+    def upload(self, result):
+        self.api.bundles().upload().next_chunk.return_value = (None, {"versionCode": result})
+        with patch.dict(os.environ, GITHUB_RUN_ID="101", EXPECTED_CODE="23"), patch.dict(
+                "sys.modules", {"googleapiclient.http": MagicMock()}):
+            return play["execute"](self.api, {}, "upload")
+
+    def test_draft(self):
+        self.assertEqual(play["latest"](self.api, {}), 22)
+        self.assertTrue(self.upload(23))
+        releases = self.api.tracks().update.call_args.kwargs["body"]["releases"]
+        self.assertEqual([r["versionCodes"] for r in releases], [["21"], ["23"]])
+        self.assertEqual(releases[-1]["status"], "draft")
+        self.api.commit.assert_called_once_with(changesNotSentForReview=True)
+        self.api.tracks().get().execute.return_value = {"releases": releases}
+        self.assertFalse(self.upload(23))
+        self.api.commit.assert_called_once()
+
+    def test_mismatch(self):
+        with self.assertRaises(RuntimeError):
+            self.upload(24)
+        self.api.commit.assert_not_called()
+
+    def test_manual_draft(self):
+        with self.assertRaises(RuntimeError):
+            play["retained"]([{"status": "draft", "name": "Manual", "versionCodes": ["22"]}], 23)
+
+
+if __name__ == "__main__":
+    unittest.main()
