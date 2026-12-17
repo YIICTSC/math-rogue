@@ -1,6 +1,7 @@
 import {useEffect, useRef} from 'react';
 import {canFieldAction, type FieldAction, type FieldCombat} from './fantasiaFieldCombat';
 import './fantasiaFieldHud.css';
+import type {CompanionCombat} from './fantasiaCompanion';
 import {FIELD_ENCOUNTERS} from './fantasiaFieldEncounters';
 
 type Props = {
@@ -69,7 +70,7 @@ export function FantasiaFieldHud({state:s,onAction,locale,paused,onPause}:Props)
     <div className="gfh-foe">
       <div className="gfh-name"><strong>{enemyName}</strong><span>{intent}</span></div>
       <Gauge name="HP" value={s.enemyHp} max={s.enemyMaxHp}/>
-      <div role="status" aria-atomic="true" className="gfh-log"><span key={s.turn}>{log}</span></div>
+      <div role="status" aria-atomic="true" className="gfh-log"><span key={s.turn}>{(s as CompanionCombat).aidNote??log}</span></div>
     </div>
     {onPause && <button type="button" className="gfh-pause" data-field-action="pause" onClick={onPause}
       aria-label={L('一時停止','Pause','いちじていし')} aria-keyshortcuts="P">

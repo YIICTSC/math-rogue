@@ -1,0 +1,50 @@
+import {build} from 'esbuild';
+const contents=`
+import assert from 'node:assert/strict';
+import {newFantasiaCampaign,readFantasiaCampaign} from './src/mini-games/gakuro-fantasia/fantasiaCampaign';
+import {nearbyLivingChest,performLivingAction,LIVING_CHEST} from './src/mini-games/gakuro-fantasia/fantasiaLivingActions';
+const start=newFantasiaCampaign(), p={x:2,z:7}, m={id:'mina',x:1,z:6},n={id:'nagi',x:1,z:6};
+const go=(c,a,actors=[m,n],minute=660,player=p)=>performLivingAction(c,minute,player,actors,a);
+assert(nearbyLivingChest(LIVING_CHEST));
+assert(!nearbyLivingChest({x:0,z:22}));
+for(const pos of [{x:NaN,z:0},{x:0,z:23}])assert(!go(start,'take',[m],660,pos).ok);
+assert.equal(go(start,'take',[m],NaN).ok,false);
+assert.equal(go(start,'return').ok,false);
+const witnessed=go({...start,living:{...start.living,follower:'sora'}},'take',[m,m,n]);
+assert.deepEqual(witnessed.witnesses,['mina']);
+const taken=witnessed.campaign;
+assert(taken.borrowed&&taken.living.bounty===15&&taken.living.follower===null);
+assert.equal(go(taken,'take').ok,false);
+assert.equal(go(taken,'pay').ok,false);// Nagi asleep
+assert.equal(go(taken,'pay',[n],1000,{x:0,z:14}).ok,false);
+assert.equal(go(taken,'return').campaign.living.bounty,0);
+const poor={...taken,inventory:{...taken.inventory,coins:1}};
+assert.equal(go(poor,'pay',[n],1000).reason,'funds');
+const paid=go(taken,'pay',[n],1000);
+assert(paid.ok&&paid.cost===15&&paid.minutes===0&&!paid.campaign.borrowed);
+assert.equal(paid.campaign.inventory.coins,start.inventory.coins-15);
+assert.equal(go(paid.campaign,'pay',[n],1000).ok,false);
+const service=go(poor,'service',[n],1000);
+assert(service.ok&&service.minutes===120&&service.cost===0&&!service.campaign.borrowed);
+assert.equal(service.campaign.living.serviceCount,1);
+assert.equal(service.campaign.living.bounty,0);
+assert.equal(service.campaign.inventory.coins,1);
+for(const actor of [{...m,x:11,z:7},{...m,x:15,z:6},{...m,x:NaN},n]){
+  const hidden=go(start,'take',[actor]);
+  assert(hidden.ok&&hidden.reason==='taken'&&hidden.campaign.living.bounty===0);
+  assert(!go(hidden.campaign,'return').campaign.borrowed);
+}
+const moving={id:'sora',x:2,z:8};
+const group=go(start,'take',[m,n,moving],1000);
+assert.deepEqual(group.witnesses,['mina','sora','nagi']);
+assert.equal(group.campaign.living.bounty,15);
+assert.equal(go(start,'take',[{...n,x:2,z:16}],30).witnesses.length,0);
+assert.equal(go(start,'take',[{...m,x:2,z:16}],660).witnesses.length,1);
+assert.equal(start.living.bounty,0);
+assert.equal(taken.living.bounty,15);
+assert.equal(readFantasiaCampaign(taken).borrowed,true);
+assert.equal(readFantasiaCampaign({...taken,borrowed:'bad'}).borrowed,undefined);
+console.log('PASS living field: sight, range, ownership, payment, service, no duplicates, save');
+`;
+const result=await build({stdin:{contents,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'esm',write:false});
+await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));

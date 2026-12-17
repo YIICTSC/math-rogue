@@ -13,8 +13,8 @@ import {advanceQuestlines,questJournal} from './fantasiaQuestlines';
 import {gainSkill,SKILLS,PERKS,skillNames,canLearnPerk,learnPerk,raiseAttribute,unspentAttributes} from './fantasiaProgression';
 
 const equipment:Record<ItemId,Item>=items;
-export function CampaignPanels({lang,state,snapshot,onSave,onClose,onTravel}:{
-  lang:LanguageMode;state?:FantasiaCampaign;snapshot:FantasiaSnapshot|null;
+export function CampaignPanels({lang,state,snapshot,onSave,onClose,onTravel,minaQuestActive=false}:{
+  lang:LanguageMode;state?:FantasiaCampaign;minaQuestActive?:boolean;snapshot:FantasiaSnapshot|null;
   onSave:(state:FantasiaCampaign,advanceMinutes?:number,position?:FantasiaPosition)=>boolean;onClose:()=>void;onTravel:(state:FantasiaCampaign,position:FantasiaPosition)=>void;
 }){
   const L=(ja:string,en:string,hi:string)=>lang==='ENGLISH'?en:lang==='HIRAGANA'?hi:ja;
@@ -75,7 +75,9 @@ export function CampaignPanels({lang,state,snapshot,onSave,onClose,onTravel}:{
   {id:'people',label:L('住人','Residents','じゅうにん'),content:<>
     <h3>{L('暮らしの予定','Daily schedules','くらしの よてい')} {fantasiaClockText(snapshot?.worldMinute??600)}</h3>
     <ul className="gf-expedition-list">{residentsAt(campaign.living,snapshot?.worldMinute??600).map(r=><li key={r.id}>
-      <span>{r.name}</span><span>{residentPlaces[r.place]} · {residentTasks[r.task]}</span>
+      <span>{lang==='ENGLISH'?{mina:'Mina',sora:'Sora',nagi:'Nagi'}[r.id]:r.name}</span><span>{r.id==='mina'&&minaQuestActive?
+        L('村で案内中','Guiding visitors in the village','むらで あんないちゅう'):
+        residentPlaces[r.place]+' · '+residentTasks[r.task]}</span>
     </li>)}</ul>
   </>},
   ];

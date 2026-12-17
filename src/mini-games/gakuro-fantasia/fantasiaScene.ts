@@ -1,3 +1,4 @@
+import {createLivingActors,type LivingActorPose} from './fantasiaLivingActors';
 import {createFieldEnemy,type FieldEnemyView} from './fantasiaFieldEnemy';
 import * as T from 'three';
 import type {SluiceFlow} from './fantasiaSluice';
@@ -23,6 +24,7 @@ export type FantasiaRuntime={
  setMove:(right:number,forward:number)=>void; setSprint:(sprint:boolean)=>void;
  look:(dx:number,dy:number,source?:'mouse'|'touch')=>void; jump:()=>void; toggleView:()=>void;
  setPaused:(paused:boolean)=>void; setPausedWorldMinute:(minute:number)=>void; setPausedPosition:(position:FantasiaPosition)=>void; setControls:(controls:FantasiaControls)=>void;
+ setLivingActors:(poses:readonly LivingActorPose[], chestOpen?:boolean)=>void;
  setFieldEnemy:(enemy:FieldEnemyView|null)=>void;
  setSluiceFlow:(flow:SluiceFlow)=>void;
  clearControls:()=>void; getSnapshot:()=>FantasiaSnapshot; dispose:()=>void;
@@ -52,6 +54,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  catch(error){releaseFantasiaGpu(scene);renderer.dispose();canvas.remove();throw error;}
  const reduced=options.reducedMotion??window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const fieldEnemy=createFieldEnemy(scene,reduced);
+ const livingActors=createLivingActors(scene,reduced);
  const keys=new Set<string>();
  let externalRight=0,externalForward=0,externalSprint=false;
  let pointer:number|undefined,lastX=0,lastY=0,previous=0,frameId=0,clock=0,disposed=false,lost=false;
@@ -207,6 +210,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    camera.lookAt(cast.copy(target).addScaledVector(direction,1.28));
   }
   fieldEnemy.update(now,camera,target,avatar.group,footprint);
+  livingActors.update(now,modelDt,target,camera.position);
   environment.update(world,reduced);
   renderer.render(scene,camera);
   canvas.dataset.view=view;
@@ -215,6 +219,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  frameId=requestAnimationFrame(frame);canvas.focus({preventScroll:true});report(performance.now(),true);
  return {
   getSnapshot,clearControls,toggleView,
+  setLivingActors(poses,chestOpen){if(!disposed&&!lost){livingActors.set(poses,chestOpen);repaint=true;}},
   setFieldEnemy(enemy){if(!disposed){fieldEnemy.set(enemy);repaint=true;}},
   setSluiceFlow(flow){if(!disposed&&!lost){environment.setSluiceFlow(flow);canvas.dataset.fantasiaSluiceFlow=flow;repaint=true;}},
   setMove(right,forward){if(!paused){externalRight=clampAxis(right);externalForward=clampAxis(forward);}},

@@ -10,7 +10,12 @@ import {readFantasiaControls,normalizeFantasiaControls,writeFantasiaControls,typ
 import FantasiaPauseMenu from './FantasiaPauseMenu';
 import {CampaignPanels} from './FantasiaCampaignPanels';
 import {newFantasiaCampaign, readFieldRecord, restField, withFieldRecord, type FantasiaCampaign} from './fantasiaCampaign';
-import {createFieldCombat, actFieldCombat, type FieldAction, type FieldCombat} from './fantasiaFieldCombat';
+import {createFieldCombat, type FieldAction, type FieldCombat} from './fantasiaFieldCombat';
+import {actWithCompanion} from './fantasiaCompanion';
+import {FantasiaLivingDialog} from './FantasiaLivingDialog';
+import {initialLivingWorld,livingAction,residentNames,type ResidentId} from './fantasiaLivingWorld';
+import {livingPoses,nearestResident} from './fantasiaLivingRoutes';
+import {nearbyLivingChest,performLivingAction,type LivingFieldAction} from './fantasiaLivingActions';
 import {roadDistance} from './fantasiaEngine';
 import {nearestFieldEncounter, type FieldEncounter} from './fantasiaFieldEncounters';
 import {FantasiaFieldHud} from './FantasiaFieldHud';
@@ -45,7 +50,8 @@ const choose = (lang: LanguageMode) => (ja: string, en: string, hi: string) =>
 const FIELD_REWARD={briar:8,mist:12,slate:16,ember:24} as const;
 const earnedCoins=(combat:FieldCombat,enemy:FieldEncounter)=>Math.min(999999-combat.campaign.inventory.coins,FIELD_REWARD[enemy.id]);
 type ExploreTarget=RequestTarget|FantasiaDiscovery|'inn'|'training-entry'|'ruin-entry';
-type ExploreDialog=ExploreTarget|'journal'|'sluice'|'expedition';
+type ExploreDialog=ExploreTarget|'journal'|'sluice'|'expedition'|'living'|'owned';
+const residentEnglish={mina:'Mina',sora:'Sora',nagi:'Nagi'} as const;
 // North is -Z. Update only the ribbon, not the React field tree, while looking around.
 function alignWayfinder(ribbon:HTMLDivElement|null, pose:FantasiaSnapshot|null, stage:RequestStage, atlas?:AtlasState) {
   if (!ribbon || !pose) return;
@@ -88,6 +94,10 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const discoveryRef=useRef(discoveries);
   const [discoverySaveFailed,setDiscoverySaveFailed]=useState(false);
   const journalButton=useRef<HTMLButtonElement>(null);
+  const [nearResident,setNearResident]=useState<ResidentId|null>(null);
+  const [nearChest,setNearChest]=useState(false);
+  const residentFocus=useRef<ResidentId|null>(null);
+  const [livingNotice,setLivingNotice]=useState('');
   const [campaign,setCampaign]=useState<FantasiaCampaign|undefined>(initial?.campaign);
   const campaignRef=useRef(campaign);
   const combatRef=useRef<FieldCombat|null>(null);
@@ -204,7 +214,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const performFieldAction=(action:FieldAction)=>{
     const old=combatRef.current,enemy=encounterRef.current;
     if(!old||!enemy||old.status!=='active'||combatPausedRef.current||document.hidden)return;
-    const next=actFieldCombat(old,action);
+    const next=actWithCompanion(old,action,languageMode);
     if(next===old)return;
     combatRef.current=next;setCombat(next);
     runtime.current?.setFieldEnemy({x:enemy.x,z:enemy.z,kind:enemy.id,action:
@@ -251,15 +261,15 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     const restoreJournalFocus=conversation.current==='journal'||conversation.current==='expedition';
     const closingSluice=conversation.current==='sluice';
     if(closingSluice) runtime.current?.setSluiceFlow(sluiceCompletion.current?'both':'dry');
-    const restoreCanvasFocus=closingSluice||(conversation.current==='training-entry'||conversation.current==='ruin-entry')&&!fieldTraining.current;
-    conversation.current=null;setTalk(null);setRequestSaveFailed(false);setDiscoverySaveFailed(false);
+    const restoreCanvasFocus=conversation.current==='living'||conversation.current==='owned'||closingSluice||(conversation.current==='training-entry'||conversation.current==='ruin-entry')&&!fieldTraining.current;
+    conversation.current=null;residentFocus.current=null;setTalk(null);setRequestSaveFailed(false);setDiscoverySaveFailed(false);
     release();runtime.current?.setPaused(false);
     if(restoreJournalFocus)requestAnimationFrame(()=>journalButton.current?.focus({preventScroll:true}));
     if(restoreCanvasFocus)requestAnimationFrame(()=>host.current?.querySelector('canvas')?.focus({preventScroll:true}));
   };
   const openExploreDialog = (target:ExploreDialog) => {
     const mounted=runtime.current;
-    if (!mounted||pauseRef.current||conversation.current) return;
+    if (!mounted||pauseRef.current||conversation.current||combatRef.current||document.hidden) return;
     release();conversation.current=target;mounted.setPaused(true);setTalk(target);
     if(document.pointerLockElement===host.current?.querySelector('canvas'))document.exitPointerLock?.();
     if(target==='inn'){innCheckout.current='open';setInnStatus('offer');}
@@ -269,6 +279,56 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         discoveryRef.current=next;setDiscoveries(next);
       }else setDiscoverySaveFailed(true);
     }
+  };
+  const livingAt=(s:FantasiaSnapshot,world=campaignRef.current?.living??initialLivingWorld())=>
+    livingPoses(world,s.worldMinute,{...s.position,moving:s.moving}).map(actor=>actor.id==='mina'&&requestStage.current!=='completed'?
+      {...actor,x:villageRequest.resident.x,z:villageRequest.resident.z,moving:false,task:'work' as const}:actor);
+  const openLiving=(id?:ResidentId)=>{
+    const s=runtime.current?.getSnapshot();
+    if(!s||!s.grounded||document.hidden||pauseRef.current||conversation.current||combatRef.current)return;
+    if(!id){
+      if(!nearbyLivingChest(s.position))return;
+      setLivingNotice('');openExploreDialog('owned');return;
+    }
+    const pose=livingAt(s).find(p=>p.id===id);
+    if(!pose||pose.task==='sleep'||!nearestResident([pose],s.position)||
+      (id==='mina'&&requestStage.current!=='completed'))return;
+    residentFocus.current=id;setLivingNotice('');openExploreDialog('living');
+  };
+  const applyLiving=(action:'recruit'|'dismiss'|LivingFieldAction)=>{
+    const mounted=runtime.current,s=mounted?.getSnapshot(),dialog=conversation.current;
+    if(!s||!mounted||!s.grounded||document.hidden||combatRef.current||!(dialog==='living'||dialog==='owned'))return;
+    const old=campaignRef.current,current=old??newFantasiaCampaign();
+    const actors=livingAt(s,current.living);
+    let next:FantasiaCampaign,advance=0,message='';
+    if(action==='recruit'||action==='dismiss'){
+      const id=residentFocus.current, actor=actors.find(p=>p.id===id);
+      if(dialog!=='living'||!id||!actor||actor.task==='sleep'||!nearestResident([actor],s.position)||
+        (id==='mina'&&requestStage.current!=='completed'))return;
+      const updated=livingAction(current.living,s.worldMinute,{type:action,id});
+      if(!updated.ok){setLivingNotice(L('今は同行できません。','They cannot travel with you right now.','いまは いっしょに いけません。'));return;}
+      next={...current,living:updated.state};
+      message=action==='recruit'?L('同行を始めました。','Your companion joined you.','いっしょに たびを はじめました。'):L('住人は日課に戻りました。','They returned to their daily routine.','じゅうにんは にっかに もどりました。');
+    }else{
+      if((action==='pay'||action==='service')?dialog!=='living'||residentFocus.current!=='nagi':dialog!=='owned')return;
+      const updated=performLivingAction(current,s.worldMinute,s.position,actors,action);
+      if(!updated.ok){setLivingNotice(L('今はその操作ができません。','That action is unavailable here.','いまは できません。'));return;}
+      next=updated.campaign;advance=updated.minutes;
+      const seen=updated.witnesses.map(id=>L(residentNames[id],residentEnglish[id],residentNames[id])).join(L('、',', ','、'));
+      message=action==='take'?(seen?L(seen+'が目撃しました。村の帳簿を返せます。',seen+' saw you take it. You can return the ledger.',seen+'が みていました。ちょうぼを かえせます。'):
+        L('村の帳簿を預かっています。いつでも返せます。','You are carrying the village ledger. It can be returned.','むらの ちょうぼを もっています。いつでも かえせます。')):
+        action==='return'?L('村の帳簿を返しました。','You returned the village ledger.','むらの ちょうぼを かえしました。'):
+        action==='pay'?L('弁償しました。','You paid restitution.','べんしょう しました。'):
+        L('村の手伝いを終えました。','You finished your village service.','むらの おてつだいを おえました。');
+    }
+    const minute=(s.worldMinute+advance)%FANTASIA_TIME_CYCLE;
+    campaignRef.current=next;
+    if(persist(s,minute,requestStage.current,discoveryRef.current,true)!=='saved'){
+      campaignRef.current=old;setLivingNotice(L('保存できません。変更は適用していません。','Could not save. The action was not applied.','ほぞんできません。へんこう していません。'));return;
+    }
+    setCampaign(next);setLivingNotice(message);
+    if(advance>0)mounted.setPausedWorldMinute(minute);
+    else mounted.setLivingActors(livingAt(s,next.living),Boolean(next.borrowed));
   };
   const openSluice=()=>{
     if(document.hidden||!canReadWaterDivider(runtime.current?.getSnapshot()??null)||!canTrySluice(discoveryRef.current,Boolean(ruinVictory.current)))return;
@@ -296,7 +356,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     const mounted=runtime.current;
     if(!mounted)return;
     const target=exploreTarget(requestStage.current,mounted.getSnapshot(),Boolean(ruinVictory.current),canUnlockWaterDivider(discoveryRef.current,Boolean(ruinVictory.current)));
-    if(target)openExploreDialog(target);
+    if(target&&!(target==='resident'&&requestStage.current==='completed'))openExploreDialog(target);
   };
   const startFieldTraining = () => {
     const mounted=runtime.current,target=conversation.current;
@@ -318,7 +378,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     fieldTraining.current=false;setInTraining(false);closeRequest();
   };
   const applyRequest = (action:RequestAction) => {
-    if (!conversation.current||isFantasiaDiscovery(conversation.current)||conversation.current==='journal'||conversation.current==='inn'||conversation.current==='training-entry'||conversation.current==='ruin-entry'||conversation.current==='sluice') return;
+    if(conversation.current!=='resident'&&conversation.current!=='lantern')return;
     const current=runtime.current?.getSnapshot()??null;
     if (nearbyRequestTarget(requestStage.current,current)!==conversation.current) return;
     const next=advanceVillageRequest(requestStage.current,action,current);
@@ -355,8 +415,13 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         setFieldEnemy(enemy&&s.grounded&&Math.hypot(s.position.x-enemy.x,s.position.z-enemy.z)<=5?enemy:null);
         runtime.current?.setFieldEnemy(enemy?{x:enemy.x,z:enemy.z,kind:enemy.id}:null);
       }
+      const actors=livingAt(s);
+      runtime.current?.setLivingActors(actors,Boolean(campaignRef.current?.borrowed));
+      const resident=s.grounded?nearestResident(actors.filter(actor=>actor.task!=='sleep'&&(actor.id!=='mina'||requestStage.current==='completed')),s.position):null;
+      setNearResident(resident?.id??null);setNearChest(s.grounded&&nearbyLivingChest(s.position));
       alignWayfinder(ribbon.current,s,requestStage.current,campaignRef.current?.atlas);
-      setNearby(exploreTarget(requestStage.current,s,Boolean(ruinVictory.current),canUnlockWaterDivider(discoveryRef.current,Boolean(ruinVictory.current))));
+      const target=exploreTarget(requestStage.current,s,Boolean(ruinVictory.current),canUnlockWaterDivider(discoveryRef.current,Boolean(ruinVictory.current)));
+      setNearby(target==='resident'&&requestStage.current==='completed'?null:target);
       node.dataset.fantasiaX = String(s.position.x);
       node.dataset.fantasiaZ = String(s.position.z);
       node.dataset.fantasiaYaw = String(s.position.yaw);
@@ -423,7 +488,11 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       if(event.code==='KeyG'&&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&document.activeElement===canvas){
         event.preventDefault();beginFieldCombat();return;
       }
-      if(event.code==='KeyR'&&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&document.activeElement===canvas){
+      if(event.code==='KeyT'&&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&document.activeElement===canvas){
+        const s=runtime.current.getSnapshot(),resident=nearestResident(livingAt(s).filter(actor=>actor.task!=='sleep'&&(actor.id!=='mina'||requestStage.current==='completed')),s.position);
+        if(resident||nearbyLivingChest(s.position)){event.preventDefault();openLiving(resident?.id);return;}
+      }
+      if(event.code==='KeyR' &&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&document.activeElement===canvas){
         event.preventDefault();openRequest();return;
       }
       if(event.key!=='Escape')return;
@@ -557,6 +626,11 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       {fieldEnemy&&<button type="button" className="gf-field-start" data-testid="fantasia-field-encounter" data-encounter-id={fieldEnemy.id} onClick={beginFieldCombat}>
         {L(fieldEnemy.name,fieldEnemy.en,fieldEnemy.kana)} <small>{L('戦う','Engage','たたかう')}</small> <kbd aria-hidden="true">G</kbd>
       </button>}
+      {(!fieldEnemy&&(nearResident||nearChest)||campaign?.living.follower)&&<div className="gf-living-hud">
+        {campaign?.living.follower&&<span data-living-follower={campaign.living.follower}>{L(residentNames[campaign.living.follower]+'が同行中',residentEnglish[campaign.living.follower]+' is with you',residentNames[campaign.living.follower]+'が いっしょ')}</span>}
+        {!fieldEnemy&&nearResident&&<button type="button" data-living-nearby={nearResident} onClick={()=>openLiving(nearResident)}>{L(residentNames[nearResident]+'と話す','Talk to '+residentEnglish[nearResident],residentNames[nearResident]+'と はなす')}</button>}
+        {!fieldEnemy&&nearChest&&<button type="button" data-living-chest="" onClick={()=>openLiving()}>{L('村の帳簿','Village ledger','むらの ちょうぼ')}</button>}
+      </div>}
       {(nearby||stage!=='offered')&&<div className="gf-request-hud" data-fantasia-request-stage={stage}>
         {stage!=='offered'&&<aside className="gf-request-note" data-fantasia-objective={stage}
           aria-label={L('依頼の目標','Request objective','おねがいの めあて')}>
@@ -620,7 +694,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     </div>
     {status === 'ready' && isFantasiaDiscovery(talk) && <FantasiaRuinInscriptionDialog saveFailed={discoverySaveFailed} target={talk} lang={languageMode} onClose={closeRequest} />}
     {status==='ready'&&talk==='sluice'&&<FantasiaSluiceDialog trial={trial} feedback={sluiceFeedback} lang={languageMode} onChoose={answerSluice} onClose={closeRequest}/>}
-    {status === 'ready' && talk && talk!=='sluice' && !isFantasiaDiscovery(talk) && talk!=='journal' && talk!=='expedition' && talk!=='inn' && talk!=='training-entry' && talk!=='ruin-entry' && <FantasiaVillageRequest stage={stage} target={talk} lang={languageMode} saveFailed={requestSaveFailed} onAction={applyRequest} onClose={closeRequest} />}
+    {status==='ready'&&(talk==='resident'||talk==='lantern')&&<FantasiaVillageRequest stage={stage} target={talk} lang={languageMode} saveFailed={requestSaveFailed} onAction={applyRequest} onClose={closeRequest} />}
     {status === 'ready' && (talk==='training-entry'||talk==='ruin-entry') && !inTraining &&
       <FantasiaTrainingEntryDialog ruin={talk==='ruin-entry'} lang={languageMode} onConfirm={startFieldTraining} onClose={closeRequest} />}
     {status === 'ready' && inTraining && <div data-fantasia-field-training={talk==='ruin-entry'?undefined:''} data-fantasia-field-encounter={talk==='ruin-entry'?RUIN_SENTINEL_ID:undefined}>
@@ -631,10 +705,23 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         <Training languageMode={languageMode} onExit={leaveFieldTraining} fromExploration onRuinVictory={talk==='ruin-entry'?recordRuinVictory:undefined} />
       </Suspense>
     </div>}
+    {status==='ready'&&talk==='living'&&residentFocus.current&&<FantasiaLivingDialog lang={languageMode} id={residentFocus.current}
+      living={campaign?.living??initialLivingWorld()} coins={campaign?.inventory.coins??newFantasiaCampaign().inventory.coins}
+      minute={runtime.current?.getSnapshot().worldMinute??600} feedback={livingNotice}
+      onAction={applyLiving} onClose={closeRequest}/>}
+    {status==='ready'&&talk==='owned'&&<div className="gf-field-result" role="dialog" aria-modal="true" aria-labelledby="gf-owned-title">
+      <div data-living-owned=""><h2 id="gf-owned-title">{L('村の帳簿','Village ledger','むらの ちょうぼ')}</h2>
+      <p>{L('村の備品です。無断で持ち出すと、目撃者から見回り番に伝わります。','This belongs to the village. Witnesses may report an unauthorized removal.','むらの ものです。かってに もちだすと みまわりばんに つたわります。')}</p>
+      {livingNotice&&<p role="status">{livingNotice}</p>}
+      {!!campaign?.living.bounty&&<p>{L('弁償額','Restitution','べんしょう')}: {campaign.living.bounty}</p>}
+      {campaign?.borrowed?<button type="button" data-living-chest-action="return" onClick={()=>applyLiving('return')}>{L('帳簿を返す','Return ledger','ちょうぼを かえす')}</button>:
+        <button type="button" data-living-chest-action="take" onClick={()=>applyLiving('take')}>{L('帳簿を持ち出す','Take ledger','ちょうぼを もちだす')}</button>}
+      <button type="button" data-living-chest-action="close" autoFocus onClick={closeRequest}>{L('閉じる','Close','とじる')}</button>
+      </div></div>}
     {status === 'ready' && talk==='inn' && <FantasiaInnDialog lang={languageMode} status={innStatus} onConfirm={confirmInn} onClose={closeRequest} />}
     {status === 'ready' && talk==='journal' && <FantasiaFieldJournal lang={languageMode} discoveries={discoveries} allowCourt={Boolean(ruinVictory.current)} onClose={closeRequest}
       onExpedition={()=>{conversation.current='expedition';setTalk('expedition');}} />}
-    {status === 'ready' && talk==='expedition' && <CampaignPanels lang={languageMode} state={campaign}
+    {status === 'ready' && talk==='expedition' && <CampaignPanels lang={languageMode} state={campaign} minaQuestActive={stage!=='completed'}
       snapshot={runtime.current?.getSnapshot()??latest.current} onSave={commitCampaign} onTravel={(state,position)=>{if(commitCampaign(state,25,position))closeRequest();}} onClose={closeRequest} />}
     {status === 'ready' && paused && <FantasiaPauseMenu languageMode={languageMode} settings={settings}
       onChange={updateControls} onResume={()=>setPause(false)} saved={settingsSaved} />}

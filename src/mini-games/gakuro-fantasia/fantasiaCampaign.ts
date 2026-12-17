@@ -5,7 +5,7 @@ import {initialProgression,readProgression,progressionStats} from './fantasiaPro
 import {readQuestlines,type Questlines} from './fantasiaQuestlines';
 
 export type FantasiaCampaign={
-  version:1; living:LivingWorld; atlas:AtlasState; inventory:Inventory; progression:ReturnType<typeof initialProgression>; quests:Questlines; field?:FieldRecord;
+  version:1; living:LivingWorld; atlas:AtlasState; inventory:Inventory; progression:ReturnType<typeof initialProgression>; quests:Questlines; field?:FieldRecord; borrowed?:boolean;
 };
 export function newFantasiaCampaign():FantasiaCampaign {
   return {version:1,living:initialLivingWorld(),atlas:createAtlas({discovered:['start']}),inventory:newInventory(),progression:initialProgression(),quests:{version:1,decisions:[]}};
@@ -17,6 +17,7 @@ export function readFantasiaCampaign(raw:unknown):FantasiaCampaign|undefined {
     progression:readProgression(s.progression)??initial.progression,
     quests:readQuestlines(s.quests)??initial.quests};
   if(s.field&&typeof s.field==='object'&&!Array.isArray(s.field))campaign.field=readFieldRecord({...campaign,field:s.field});
+  if(s.borrowed===true)campaign.borrowed=true;
   return campaign;
 }
 

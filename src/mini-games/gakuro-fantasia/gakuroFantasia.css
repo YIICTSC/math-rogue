@@ -229,3 +229,8 @@
 .gf-field-result :focus-visible,.gf-field-start:focus-visible{outline:2px solid #ffdf98;outline-offset:2px}
 @media (pointer:coarse),(max-width:680px){.gf-field-start kbd{display:none}}
 .gf-field-start small{margin-inline-start:.4em;font-weight:500;color:#e8d6ac}
+.gf-living-hud{position:absolute;z-index:6;left:50%;bottom:max(22%,calc(env(safe-area-inset-bottom) + 92px));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;width:max-content;max-width:min(75%,390px);pointer-events:none;color:#fff0cc}
+.gf-living-hud button,.gf-living-hud>span{padding:6px 11px;border:1px solid #a88b56;border-radius:6px;background:#162434ef;font-size:clamp(.72rem,2.3vw,.94rem);color:inherit}
+.gf-living-hud button{pointer-events:auto;min-height:44px;touch-action:manipulation;font-weight:700}
+.gf-living-hud button:focus-visible{outline:2px solid #ffebbc;outline-offset:2px}
+.gf-living-hud>span{font-weight:500}
