@@ -5,9 +5,11 @@ import type {FantasiaPhase,FantasiaWeather} from './fantasiaTime';
 export type FantasiaPosition = { x:number; z:number; yaw:number; pitch:number };
 import {TIDE_CAVERN_SPAWN} from './fantasiaRegions';
 import {tideCavernBlocked,tideCavernHeight} from './fantasiaTideCavern';
-export const fantasiaSurface=(region:FantasiaRegion)=>region==='tide-cavern'?{height:tideCavernHeight,blocked:tideCavernBlocked}:
+import {HEARTLAND_HOUSE,HOUSE_INTERIOR_SPAWN,houseInteriorHeight,houseInteriorBlocked} from './fantasiaHousingGeometry';
+export const fantasiaSurface=(region:FantasiaRegion)=>region==='windward-home'?{height:houseInteriorHeight,blocked:houseInteriorBlocked}:
+ region==='tide-cavern'?{height:tideCavernHeight,blocked:tideCavernBlocked}:
  region==='salt-marsh'?{height:saltMarshHeight,blocked:saltMarshBlocked}:{height:terrainHeight,blocked:fantasiaBlocked};
-export type FantasiaLocation = 'village' | 'woods' | 'ridge' | 'ruin' | 'field' | 'marsh' | 'cavern';
+export type FantasiaLocation = 'village' | 'woods' | 'ridge' | 'ruin' | 'field' | 'marsh' | 'cavern' | 'home';
 export type FantasiaSnapshot = {
  position:FantasiaPosition; location:FantasiaLocation; view:'third'|'first';
  moving:boolean; sprinting:boolean; grounded:boolean; mounted?:boolean;
@@ -68,9 +70,12 @@ export function terrainHeight(x:number,z:number){
  }
  const ruin=Math.hypot((x-36)*.83,z+13);
  if(ruin<12)y=7+(y-7)*smooth((ruin-7)/5);
+ const plotDistance=Math.hypot(x-HEARTLAND_HOUSE.x,z-HEARTLAND_HOUSE.z);
+ if(plotDistance<6.8)y=4.05+(y-4.05)*smooth((plotDistance-3.55)/3.25);
  return y;
 }
 export function fantasiaLocation(x:number,z:number,region:FantasiaRegion='heartland'):FantasiaLocation {
+ if(region==='windward-home')return 'home';
  if(region==='tide-cavern')return 'cavern';
  if(region==='salt-marsh')return 'marsh';
  if(Math.hypot(x*.88,z-1)<18) return 'village';
@@ -101,6 +106,7 @@ export function makeFantasiaTrees(){
 }
 export const FANTASIA_TREES=makeFantasiaTrees();
 export const FANTASIA_OBSTACLES:readonly FantasiaObstacle[]=[
+ HEARTLAND_HOUSE,
  ...FANTASIA_VILLAGE.map(h=>({x:h.x,z:h.z,rx:h.large?3.15:2.5,rz:h.large?2.78:2.04,height:h.large?4.5:3.9})),
  ...FANTASIA_RUIN.map((r,i)=>({...r,rx:.62,rz:.62,height:i===4?5.6:3.9})),
  ...FANTASIA_TREES.map(t=>({x:t.x,z:t.z,rx:t.size*.32,rz:t.size*.32,height:t.size*4})),
@@ -122,7 +128,7 @@ export function createFantasiaMotion(saved?:FantasiaPosition,region:FantasiaRegi
  const {blocked,height}=fantasiaSurface(region);
  const valid=saved&&[saved.x,saved.z,saved.yaw,saved.pitch].every(Number.isFinite)&&
   Math.abs(saved.x)<FANTASIA_EXTENT&&Math.abs(saved.z)<FANTASIA_EXTENT&&
-  !blocked(saved.x,saved.z,height(saved.x,saved.z))?saved:region==='tide-cavern'?TIDE_CAVERN_SPAWN:region==='salt-marsh'?SALT_MARSH_SPAWN:FANTASIA_SPAWN;
+  !blocked(saved.x,saved.z,height(saved.x,saved.z))?saved:region==='windward-home'?HOUSE_INTERIOR_SPAWN:region==='tide-cavern'?TIDE_CAVERN_SPAWN:region==='salt-marsh'?SALT_MARSH_SPAWN:FANTASIA_SPAWN;
  return {...valid,yaw:yawAngle(valid.yaw),pitch:clamp(valid.pitch,-1.03,1.04),
   y:height(valid.x,valid.z),vertical:0,grounded:true,moving:false,sprinting:false};
 }

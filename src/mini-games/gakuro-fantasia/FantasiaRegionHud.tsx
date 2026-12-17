@@ -18,6 +18,7 @@ type Props = {
 export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice, onTravel, position, caveNear, onCaveTravel, caveClaimed}: Props) {
   const [open, setOpen] = useState(false);
   const panel = useId();
+  if(region==='windward-home')return null;
   const t = (ja: string, en: string) => japanese ? ja : en;
   const cavern=region==='tide-cavern';
   const marsh = region === 'salt-marsh';

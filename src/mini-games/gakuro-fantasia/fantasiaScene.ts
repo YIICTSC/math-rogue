@@ -2,6 +2,8 @@ import {advanceMounted,canMount,canDismount,MOUNT_STABLE} from './mount';
 import {createMountModel,animateMountModel} from './mountModel';
 import {type FantasiaRegion} from './fantasiaRegions';
 import {createSaltMarsh,addHeartlandGate} from './fantasiaSaltMarsh3d';
+import {createFantasiaHouseExterior,createFantasiaHouseInterior} from './fantasiaHousingScene';
+import {HOUSE_FRONT,HOUSE_HALF_X} from './fantasiaHousingGeometry';
 import {createLivingActors,type LivingActorPose} from './fantasiaLivingActors';
 import {createFieldEnemy,type FieldEnemyView} from './fantasiaFieldEnemy';
 import {createTideCavern} from './fantasiaTideCavern3d';
@@ -42,12 +44,13 @@ const clampAxis=(n:number)=>Number.isFinite(n)?Math.max(-1,Math.min(n,1)):0;
 const codes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ShiftLeft','ShiftRight','Space','KeyQ','KeyE','KeyV','KeyF']);
 
 export function mountFantasiaScene(host:HTMLElement,options:Options={}):FantasiaRuntime{
- const region=options.region??'heartland',marsh=region==='salt-marsh',cavern=region==='tide-cavern';
+ const region=options.region??'heartland',marsh=region==='salt-marsh',cavern=region==='tide-cavern',home=region==='windward-home';
  const {height,blocked}=fantasiaSurface(region);
  const scene=new T.Scene();
  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'low-power',alpha:false});
  const canvas=renderer.domElement, motion=createFantasiaMotion(options.initial,region);
- let riding=false,rideTime=0,rideDistance=5.8,rideShoulder=0;
+ const footDistance=home?3.1:5.8;
+ let riding=false,rideTime=0,rideDistance=footDistance,rideShoulder=0;
  let mountModel:T.Group|undefined;
  let view:FantasiaSnapshot['view']=options.initialView==='first'?'first':'third';
  const camera=new T.PerspectiveCamera(61,1,.06,242);
@@ -67,10 +70,16 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  let world=fantasiaSky(validFantasiaMinute(options.initialWorldMinute)?options.initialWorldMinute:FANTASIA_START_MINUTE);
  try{
   if(cavern)caveEnvironment=createTideCavern(scene);
-  environment=caveEnvironment??(marsh?createSaltMarsh(scene):createFantasiaWorld(scene));
+  if(home){
+   const daylight=new T.DirectionalLight('#ffebc7',1.15);daylight.position.set(-3,6,2);
+   scene.add(createFantasiaHouseInterior(),daylight,new T.HemisphereLight('#eff8fb','#a47764',1.65));
+   scene.background=new T.Color('#28404a');
+   environment={setSluiceFlow(){},update(){}};
+  }else environment=caveEnvironment??(marsh?createSaltMarsh(scene):createFantasiaWorld(scene));
   if(marsh)addTideCavernEntrance(scene);
-  else if(!cavern){
+  else if(!cavern&&!home){
    addHeartlandGate(scene,terrainHeight);
+   scene.add(createFantasiaHouseExterior(terrainHeight));
    mountModel=createMountModel();scene.add(mountModel);
   }
   avatar=createFantasiaAvatar(scene);footprint=createFantasiaFootprint(scene);}
@@ -201,7 +210,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    else advanceFantasia(motion,right,forward,externalSprint||isDown('ShiftLeft','ShiftRight'),dt,region);
    rideTime+=dt;
    rideShoulder+=((riding?.96:0)-rideShoulder)*Math.min(1,dt*10);
-   rideDistance+=( (riding?7.0:5.8)-rideDistance)*Math.min(1,dt*10);
+   rideDistance+=((riding?7.0:footDistance)-rideDistance)*Math.min(1,dt*10);
    modelDt=dt;
    clock+=dt*(motion.sprinting?12:8);
    world=fantasiaSky(advanceFantasiaTime(world.minute,dt));
@@ -246,7 +255,10 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    cameraPoint.copy(target);
    for(let i=1;i<=20;i++){
     cast.copy(target).lerp(desired,i/20);
-    if(cast.y<height(cast.x,cast.z)+.30||blocked(cast.x,cast.z,cast.y,.18))break;
+    // The room's near wall is a low cutaway: allow an elevated camera above it
+    // so the player does not fill the screen at the entrance. Feet stay inside.
+    const aboveHomeCutaway=home&&cast.z>=HOUSE_FRONT-.18&&Math.abs(cast.x)<HOUSE_HALF_X-.18&&cast.y>1.55;
+    if(cast.y<height(cast.x,cast.z)+.30||(!aboveHomeCutaway&&blocked(cast.x,cast.z,cast.y,.18)))break;
     cameraPoint.copy(cast);
    }
    if(cameraPoint.distanceToSquared(target)<.12)cameraPoint.copy(target).addScaledVector(direction,-.31);
@@ -282,7 +294,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
   setControls(next){controls=normalizeFantasiaControls(next);},
   setPausedPosition(position){
    if(disposed||lost||!paused)return;
-   riding=false;rideDistance=5.8;rideShoulder=0;
+   riding=false;rideDistance=footDistance;rideShoulder=0;
    Object.assign(motion,createFantasiaMotion(position,region));repaint=true;report(performance.now(),true);
   },
   setPausedWorldMinute(minute){

@@ -1,5 +1,5 @@
 /** Tidebell causeways share the same centre lines for rendering and traversal. */
-export type FantasiaRegion = 'heartland' | 'salt-marsh' | 'tide-cavern';
+export type FantasiaRegion = 'heartland' | 'salt-marsh' | 'tide-cavern' | 'windward-home';
 export const HEARTLAND_GATE = {x:-8,z:-34} as const;
 export const SALT_MARSH_GATE = {x:0,z:24} as const;
 export const SALT_MARSH_SPAWN = {...SALT_MARSH_GATE,yaw:0,pitch:-.1} as const;
