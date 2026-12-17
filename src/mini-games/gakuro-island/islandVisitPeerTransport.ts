@@ -4,6 +4,8 @@ import {createIslandVisitRoom,stepIslandVisitRoom,type IslandVisitRoom,type Isla
 import {decodeIslandVisitClient,readIslandVisitPacket,VISIT_MAX_PLAYERS,VISIT_PACKET_LIMIT} from './islandVisitWire';
 import {createIslandHousingHost,createIslandHousingGuest,islandHousingRoomBinding,readHousingGuest,readHousingHost} from './islandVisitPeerHousing';
 import type {IslandVisitPreview} from './islandVisitPreview';
+import {LIVE_WALK_DELAY,isIslandVisitLiveDirection,readIslandVisitLiveMove,readIslandVisitLiveView,startIslandVisitLiveWalk,stepIslandVisitLiveWalk,
+ type IslandVisitLiveDirection,type IslandVisitLivePlot,type IslandVisitLivePoint,type IslandVisitLiveView} from './islandVisitLiveWalk';
 
 const PREFIX='gakuro-island-host-v2-';
 const INTERNAL='1A1500'; // namespace tag within the existing 16-hex room model
@@ -48,7 +50,7 @@ class LocalSocket extends EventTarget {
  type():Socket{return this as unknown as Socket;}
 }
 const browserPeer:PeerFactory=(id,options)=>id?new Peer(id,options):new Peer(options);
-type Guest={link:DataConnection;id:string;watch:ReturnType<typeof setTimeout>;joined:boolean;heardAt:number;count:number;lastStep?:number;};
+type Guest={link:DataConnection;id:string;watch:ReturnType<typeof setTimeout>;joined:boolean;heardAt:number;count:number;};
 const backlogOk=(link:DataConnection,bytes:number)=>
  link.open&&link.dataChannel?.readyState==='open'&&link.dataChannel.bufferedAmount+bytes<=BACKLOG;
 
@@ -59,7 +61,8 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
    db:IDBFactory;
    // Called at room creation: opt in only after confirming the whole map and
    // its private save generation. Do not provide geometry for a cropped view.
-   fullMap:(map:IslandVisitPreview)=>{generation:string;active?:()=>boolean;site:(x:number,z:number,others:readonly {x:number;z:number}[])=>boolean}|null;
+   fullMap:(map:IslandVisitPreview)=>{generation:string;active?:()=>boolean;site:(x:number,z:number,others:readonly {x:number;z:number}[])=>boolean;
+    spawn?:IslandVisitLivePoint;step?:(from:IslandVisitLivePoint,to:IslandVisitLivePoint)=>boolean}|null;
    changed?:Parameters<typeof createIslandHousingGuest>[0]['changed'];
  };
 
@@ -72,6 +75,23 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
  let roomHousing:Awaited<ReturnType<typeof createIslandHousingHost>>|null=null;
  let guestHousing:ReturnType<typeof createIslandHousingGuest>|null=null;
  let binding='';
+ let liveMap:IslandVisitPreview|null=null,liveConfig:NonNullable<ReturnType<NonNullable<typeof housing>['fullMap']>>|null=null;
+ let livePlots:readonly IslandVisitLivePlot[]=[];let liveReady=false,livePublish=0;
+ const pendingPlotEdits=new Map<object,number>();
+ let liveView:IslandVisitLiveView|null=null,lastLocalStep=-Infinity,plotRefresh=0;
+ let liveSend:((direction:IslandVisitLiveDirection)=>boolean)|null=null;
+ const walkers=new Map<string,{slot:number;point:IslandVisitLivePoint;lastStep:number}>();
+ const liveListeners=new Set<()=>void>();
+ function setLiveView(view:IslandVisitLiveView|null){
+  if(liveView===view||view&&liveView?.map===view.map&&liveView.self===view.self&&
+   JSON.stringify(liveView.players)===JSON.stringify(view.players)&&JSON.stringify(liveView.plots)===JSON.stringify(view.plots))return;
+  liveView=view;for(const f of liveListeners)f();
+ }
+ function clearLive(){
+  liveMap=null;liveConfig=null;livePlots=[];liveReady=false;walkers.clear();pendingPlotEdits.clear();++plotRefresh;++livePublish;lastLocalStep=-Infinity;
+  setLiveView(null);
+ }
+
  let focused:LocalSocket|null=null;
  const guests=new Map<string,Guest>();
  const host='local-host';
@@ -88,15 +108,61 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
   const guest=guests.get(id);
   return !!guest?.link.open&&!!room?.guests.some(m=>m.connection===id&&m.approved);
  }
+ function publishLive(){
+  const map=liveMap;
+  if(!room||!map||room.map!==map||!walkers.has(host))return;
+  const ticket=++livePublish;
+  const players=[...walkers.values()].map(({slot,point:{x,z}})=>({slot,x,z})).sort((a,b)=>a.slot-b.slot);
+  for(const [id,member] of walkers){
+   if(ticket!==livePublish)return;
+   const packet={type:'live-view',self:member.slot,players,plots:livePlots};
+   if(id===host)setLiveView(readIslandVisitLiveView(packet,map));
+   else if(approved(id))emit(id,packet);
+  }
+ }
+ function moveLive(id:string,dir:IslandVisitLiveDirection){
+  const walker=walkers.get(id),map=liveMap,ms=now();
+  if(!walker||!map||!liveConfig||pendingPlotEdits.size||(id!==host&&!approved(id))||ms-walker.lastStep<LIVE_WALK_DELAY)return false;
+  walker.lastStep=ms;
+  const point=stepIslandVisitLiveWalk(map,walker.point,dir,livePlots,liveConfig.step);
+  if(point===walker.point)return false;
+  walker.point=point;publishLive();return true;
+ }
+ function syncWalkers(){
+  if(!liveReady||!room||!liveMap||!liveConfig||room.map!==liveMap)return;
+  const map=liveMap,start=startIslandVisitLiveWalk(map,livePlots,liveConfig.spawn);
+  if(!start)return;
+  const eligible=new Map([[host,0],...room.guests.filter(x=>x.connection&&approved(x.connection)).map(x=>[x.connection!,x.seat] as const)]);
+  let changed=false;
+  for(const id of walkers.keys())if(!eligible.has(id)){walkers.delete(id);changed=true;}
+  for(const [id,slot] of eligible)if(!walkers.has(id)){walkers.set(id,{slot,point:start,lastStep:-Infinity});changed=true;}
+  if(changed)publishLive();
+ }
+ async function refreshLivePlots(authority:NonNullable<typeof roomHousing>){
+  const ticket=++plotRefresh;
+  const plots=await authority.plots().catch(()=>null);
+  if(!plots||authority!==roomHousing||ticket!==plotRefresh||!liveMap||!liveConfig||!room||room.map!==liveMap||
+    !(liveConfig.active?.()??true))return;
+  const changed=JSON.stringify(livePlots)!==JSON.stringify(plots);
+  livePlots=plots;liveReady=true;
+  const spawn=startIslandVisitLiveWalk(liveMap,livePlots,liveConfig.spawn);
+  if(!spawn){clearLive();return;}
+  // A cottage can be placed while somebody is standing there; move only
+  // those ephemeral room avatars to the entrance, never a player save.
+  for(const walker of walkers.values())if(livePlots.some(p=>p.x===walker.point.x&&p.z===walker.point.z))walker.point=spawn;
+  syncWalkers();
+  if(changed)publishLive();
+ }
  function apply(result:IslandVisitRoomResult){
   room=result.room;
-  if(!room){roomHousing?.close();roomHousing=null;}
+  if(!room){roomHousing?.close();roomHousing=null;clearLive();}
   else for(const [id,g] of guests)if(!approved(id))roomHousing?.disconnect(g.link);
   for(const e of result.effects){
    emit(e.connection,e.packet);
    if(e.close&&e.connection!==host)guests.get(e.connection)?.link.close();
   }
   if(roomHousing)for(const [id,g] of guests)if(approved(id))roomHousing.approve(g.link);
+  if(liveReady)syncWalkers();
  }
  function initHousing(){
   const map=room?.map,ownerMap=map&&housing?.fullMap(map),thisSocket=focused;
@@ -110,17 +176,37 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
    send:(link,msg)=>{const g=[...guests.values()].find(g=>g.link===link);if(g&&approved(g.id))wire(g.link,msg);},
   }).then(authority=>{
    if(focused!==thisSocket||room?.map!==map){authority.close();return;}
-   roomHousing=authority;
+   roomHousing=authority;liveMap=map;liveConfig=ownerMap;
+   void refreshLivePlots(authority);
    for(const [id,g] of guests)if(approved(id))authority.approve(g.link);
   }).catch(()=>{/* The basic visit can still proceed without housing. */});
  }
- function tick(){if(room)apply(stepIslandVisitRoom(room,{type:'tick',now:now()}));}
+ function tick(){
+  if(!room)return;
+  if(liveConfig&&liveConfig.active?.()===false){
+   apply(stepIslandVisitRoom(room,{type:'packet',connection:host,message:{type:'close'},now:now()}));return;
+  }
+  apply(stepIslandVisitRoom(room,{type:'tick',now:now()}));
+ }
  function handle(id:string,raw:string){
   tick();
   const packet=readIslandVisitPacket(raw),local=id===host;
   const guestLink=guests.get(id)?.link;
-  const edit=readHousingGuest(packet);
-  if(edit){if(guestLink&&approved(id))void roomHousing?.receive(guestLink,edit);return;}
+  const direction=readIslandVisitLiveMove(packet);
+  if(direction){moveLive(id,direction);return;}
+  const edit=readHousingGuest(packet),authority=roomHousing;
+  if(edit){
+   if(guestLink&&approved(id)&&authority){
+    const editing=edit.type==='housing-edit';
+    if(editing)pendingPlotEdits.set(authority,(pendingPlotEdits.get(authority)??0)+1);
+    void authority.receive(guestLink,edit).then(()=>refreshLivePlots(authority)).finally(()=>{
+     if(!editing)return;
+     const remaining=(pendingPlotEdits.get(authority)??1)-1;
+     if(remaining>0)pendingPlotEdits.set(authority,remaining);else pendingPlotEdits.delete(authority);
+    });
+   }
+   return;
+  }
   const message=decodeIslandVisitClient(packet);
   if(local&&message?.type==='open'&&!room){
    apply(createIslandVisitRoom({connection:host,code:INTERNAL+nextCode,token:token(),message,now:now(),cooperativeEnabled:true}));initHousing();return;
@@ -136,7 +222,7 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
   apply(stepIslandVisitRoom(room,{type:'packet',connection:id,message,now:now(),...(message.type==='request'?{issuedToken:token()}:{})}));
  }
  function closeAll(){
-  const previous=peer;peer=null;room=null;focused=null;binding='';
+  const previous=peer;peer=null;room=null;focused=null;binding='';liveSend=null;clearLive();
   roomHousing?.close();roomHousing=null;guestHousing?.close();guestHousing=null;
   if(pulse!==null)clearInterval(pulse);pulse=null;
   if(handshake!==null)clearTimeout(handshake);handshake=null;
@@ -190,10 +276,19 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
     if(role==='host'){done();pulse=setInterval(tick,1_000);return;}
     try{
      link=p.connect(PREFIX+code,{reliable:true,serialization:'raw',metadata:signal});
+     liveSend=direction=>!!link&&wire(link,{type:'live-move',direction});
      link.on('open',done);
      link.on('data',raw=>{
       if(typeof raw!=='string'||raw.length>VISIT_PACKET_LIMIT){socket.close();return;}
-      const msg=readHousingHost(readIslandVisitPacket(raw));
+      const packet=readIslandVisitPacket(raw),snapshot=base.getSnapshot();
+      if(packet&&typeof packet==='object'&&'type' in packet&&packet.type==='live-view'){
+       if(housing&&focused===socket&&link?.open&&snapshot.phase==='viewing'&&snapshot.expiresAt>now()){
+        const next=readIslandVisitLiveView(packet,snapshot.map);
+        if(next&&next.self!==0&&(!liveView||liveView.self===next.self))setLiveView(next);
+       }
+       return;
+      }
+      const msg=readHousingHost(packet);
       if(!msg){socket.deliver(raw);return;}
       if(!housing||!binding||!link?.open||base.getSnapshot().phase!=='viewing')return;
       guestHousing??=createIslandHousingGuest({
@@ -219,6 +314,19 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
  const {treasure:_treasure,building:_building,pond:_pond,...walkOnlyBase}=base;
  return {
   ...walkOnlyBase,
+  live:{
+   getSnapshot:()=>liveView,
+   getMap:()=>liveView?.map??null,
+   subscribe(listener:()=>void){liveListeners.add(listener);return ()=>{liveListeners.delete(listener);};},
+   move(direction:IslandVisitLiveDirection){
+    if(!liveView||!isIslandVisitLiveDirection(direction))return false;
+    const snap=base.getSnapshot();
+    if(snap.phase==='hosting'){tick();return moveLive(host,direction);}
+    const ms=now();
+    if(snap.phase!=='viewing'||snap.expiresAt<=ms||ms-lastLocalStep<LIVE_WALK_DELAY||!liveSend)return false;
+    lastLocalStep=ms;return liveSend(direction);
+   },
+  },
   housing: {
    own:()=>guestHousing?.getSnapshot()??null,
    edit:(change:Parameters<ReturnType<typeof createIslandHousingGuest>['edit']>[0])=>guestHousing?.edit(change)??false,

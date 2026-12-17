@@ -59,7 +59,7 @@ const bundle=await build({stdin:{contents:`
    createRoot(document.getElementById('app')).render(React.createElement(View));
   }
   return {
-   lot:()=>{const base=readHost();if(!base)return null;const ok=islandVisitNativeHousingSite(base);const tile=getIslandForState(base).tiles.find(({x,z})=>ok(x,z));return tile&&{x:tile.x,z:tile.z};},
+   lot:()=>{const base=readHost();if(!base)return null;const ok=islandVisitNativeHousingSite(base);const world=getIslandForState(base);const tile=world.tiles.filter(({x,z})=>ok(x,z)).sort((a,b)=>Math.hypot(a.x-world.spawn.x,a.z-world.spawn.z)-Math.hypot(b.x-world.spawn.x,b.z-world.spawn.z))[0];return tile&&{x:tile.x,z:tile.z};},
    adapter,events,code:()=>islandVisitPeerCode(adapter.getSnapshot().code),state:()=>adapter.getSnapshot(),
    connected:(lid,host,guest,md)=>{const p=peers.get(host);if(p)p.fire('connection',link(lid,guest,md,true));},
    begin:id=>links.get(id)?.fire('open'),
@@ -200,6 +200,39 @@ try{
   await guestPage.screenshot({path:process.env.ISLAND_HOUSING_SHOTS+'/guest-house.png',fullPage:true});
   await hostPage.screenshot({path:process.env.ISLAND_HOUSING_SHOTS+'/host-room.png',fullPage:true});
  }
+ await Promise.all([wait('host',()=>fi.adapter.live.getSnapshot()?.players.length===2),wait('guest',()=>fi.adapter.live.getSnapshot()?.players.length===2)]);
+ await hostPage.locator('[data-island-live-start]').click();
+ await guestPage.locator('[data-island-live-start]').tap();
+ const hostWalk=hostPage.locator('[data-island-live-walk]'), guestWalk=guestPage.locator('[data-island-live-walk]');
+ const canvases=[hostWalk.locator('canvas'),guestWalk.locator('canvas')];
+ for(const canvas of canvases){await canvas.waitFor();assert(await canvas.evaluate(c=>!!c.getContext('webgl2')&&!c.getContext('webgl2').isContextLost()));}
+ const before=await run('guest',()=>fi.adapter.live.getSnapshot());
+ const guestAt=before.players.find(p=>p.slot===before.self);
+ for(const direction of ['down','left','up','right']){
+  await new Promise(resolve=>setTimeout(resolve,300));
+  await guestWalk.locator(`[data-island-live-move=${direction}]`).tap();
+  try{await page.get('host').waitForFunction(old=>fi.adapter.live.getSnapshot().players.some(p=>p.slot===old.slot&&(p.x!==old.x||p.z!==old.z)),guestAt,{timeout:1200});break;}catch{}
+ }
+ const moved=await run('host',seat=>fi.adapter.live.getSnapshot().players.find(p=>p.slot===seat),before.self);
+ assert.notDeepEqual(moved,guestAt);
+ await wait('guest',p=>fi.adapter.live.getSnapshot().players.some(q=>q.slot===p.slot&&q.x===p.x&&q.z===p.z),moved);
+ const hostBefore=await run('host',()=>fi.adapter.live.getSnapshot().players.find(p=>p.slot===0));
+ await hostWalk.focus();
+ for(const key of ['ArrowRight','ArrowDown','ArrowUp','ArrowLeft']){
+  await new Promise(resolve=>setTimeout(resolve,300));
+  await hostPage.keyboard.press(key);
+  try{await guestPage.waitForFunction(old=>fi.adapter.live.getSnapshot().players.some(p=>p.slot===0&&(p.x!==old.x||p.z!==old.z)),hostBefore,{timeout:1200});break;}catch{}
+ }
+ assert.notDeepEqual(await run('guest',()=>fi.adapter.live.getSnapshot().players.find(p=>p.slot===0)),hostBefore);
+ for(const name of ['host','guest'])assert.deepEqual(await run(name,()=>fi.adapter.live.getSnapshot().plots),[{...lot,style:'mint'}]);
+ if(process.env.ISLAND_HOUSING_SHOTS){
+  await guestWalk.screenshot({path:process.env.ISLAND_HOUSING_SHOTS+'/guest-shared-walk.png'});
+  await hostWalk.screenshot({path:process.env.ISLAND_HOUSING_SHOTS+'/host-shared-walk.png'});
+ }
+ await guestWalk.getByRole('button',{name:'地図表示',exact:true}).tap();
+ await guestWalk.locator('svg.island-housing-map').waitFor();
+ await guestWalk.getByRole('button',{name:'部屋メニューへ',exact:true}).tap();
+ await guestPage.locator('[data-island-housing-place]').waitFor();
  await run('host',()=>fi.adapter.clear());await run('guest',()=>fi.adapter.clear());
  await startNative();
  await guestPage.getByText('あなたの家があります。',{exact:false}).waitFor();
@@ -209,6 +242,7 @@ try{
   assert(!JSON.stringify(packets).includes(privateField));
  }
  assert.deepEqual(errors,[]);
+ console.log('PASS: two live avatars/plots in actual WebGL and map fallback; touch and keyboard in sync (injected data channel)');
  console.log('PASS: actual host and mobile guest panels, native map placement and restoration after new invitation');
  console.log('PASS: hosted invite, approval, two distinct guests, denied terrain/overwrite, revocation, reload with new invite, new island isolation and shared checkpoint progress (injected data channel)');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

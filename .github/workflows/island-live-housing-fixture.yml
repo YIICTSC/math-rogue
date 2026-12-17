@@ -1,0 +1,34 @@
+name: Island shared walk and housing (isolated)
+on:
+  push:
+    branches: [codex/island-native-housing-1217]
+    paths:
+      - .github/workflows/island-live-housing-fixture.yml
+      - src/mini-games/gakuro-island/**
+      - scripts/test-gakuro-island-*-housing*.mjs
+      - scripts/test-gakuro-island-live-*.mjs
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            scripts
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec playwright install chromium --with-deps
+      - run: |
+          node scripts/test-gakuro-island-live-walk.mjs
+          node scripts/test-gakuro-island-native-housing-site.mjs
+      - run: node scripts/test-gakuro-island-peer-housing-browser.mjs
+      - run: node scripts/test-gakuro-island-live-peer-browser.mjs

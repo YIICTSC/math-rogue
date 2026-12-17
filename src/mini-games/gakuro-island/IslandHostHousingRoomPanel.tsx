@@ -1,5 +1,6 @@
 import {lazy,Suspense,useEffect,useId,useState,useSyncExternalStore} from 'react';
 import {IslandVisitCooperativeExercise} from './IslandVisitCooperativeExercise';
+import {IslandVisitLiveWalkPanel} from './IslandVisitLiveWalkPanel';
 import {IslandVisitGuestWalk,type IslandVisitGuestPoint} from './IslandVisitGuestWalk';
 import {ISLAND_VISIT_IDLE,islandVisitTerrainPaths,VISIT_TERRAIN_COLORS,currentIslandVisitPanelSnapshot} from './islandVisitPanelState';
 import {islandVisitPeerCode,type createIslandVisitPeerAdapter} from './islandVisitPeerTransport';
@@ -17,6 +18,9 @@ export function IslandHostHousingRoomPanel({lang,adapter,mode='both',onClose,sel
  const L=(ja:string,en:string,hi:string)=>[ja,en,hi][lang];
  const title=useId();
  const raw=useSyncExternalStore(adapter.subscribe,adapter.getSnapshot,()=>ISLAND_VISIT_IDLE);
+ const live=useSyncExternalStore(adapter.live.subscribe,adapter.live.getSnapshot,()=>null);
+ const liveMap=live?adapter.live.getMap():null;
+ const [sharedWalk,setSharedWalk]=useState(false);
  const [clock,setClock]=useState(()=>Date.now());
  const [code,setCode]=useState(''),[confirm,setConfirm]=useState(false);
  const [point,setPoint]=useState<IslandVisitGuestPoint|null>(null),[style,setStyle]=useState<Style>('mint');
@@ -36,6 +40,7 @@ export function IslandHostHousingRoomPanel({lang,adapter,mode='both',onClose,sel
  },[adapter,raw]);
  useEffect(()=>{
   if(phase==='viewing')return;
+  if(phase!=='hosting')setSharedWalk(false);
   setPoint(null);setWalking(false);setDeleteConfirm(false);setNotice('');
  },[phase]);
  const normalized=islandVisitPeerCode(code);
@@ -60,7 +65,7 @@ export function IslandHostHousingRoomPanel({lang,adapter,mode='both',onClose,sel
   <header><h2 id={title}>{L('島の共同生活','Shared island living','しまの きょうどう せいかつ')}</h2>{onClose&&<button type="button" onClick={()=>{adapter.clear();onClose();}}>{L('閉じる','Close','とじる')}</button>}</header>
   <p role="status">{statuses[phase]}</p>
   {inactive&&mode!=='join'&&<div>
-   <label><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.currentTarget.checked)}/>{L('招待した相手に島の地形と参加者の家を共有します。','Share island terrain and participant homes with invited guests.','しょうたいした ひとに ちけいと いえを みせるよ。')}</label>
+   <label><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.currentTarget.checked)}/>{L('承認した参加者に、島の地形・家の外観・散策中の位置を共有します。','Share island terrain, homes and current walk positions with approved guests.','きょかした ひとと、しまの ちけい・いえ・いまの ばしょを きょうゆうするよ。')}</label>
    <button type="button" disabled={!confirm} data-island-housing-open="" onClick={()=>{setConfirm(false);adapter.open({confirmed:true});}}>{L('部屋を作る','Create room','へやを つくる')}</button>
   </div>}
   {inactive&&mode!=='host'&&<form onSubmit={e=>{e.preventDefault();if(normalized){adapter.request(normalized);setCode('');}}}>
@@ -76,9 +81,13 @@ export function IslandHostHousingRoomPanel({lang,adapter,mode='both',onClose,sel
     <button type="button" onClick={()=>adapter.decide('decline',guest.seat)}>{L('断る','Decline','ことわる')}</button>
    </>}</li>)}</ul>
   </div>}
-  {adapter.cooperate&&(state.phase==='hosting'||state.phase==='viewing')&&
+  {(state.phase==='hosting'||state.phase==='viewing')&&live&&liveMap&&(
+    sharedWalk?<IslandVisitLiveWalkPanel lang={lang} view={live} map={liveMap} move={adapter.live.move}
+     onBack={p=>{if(p&&state.phase==='viewing')setPoint(p);setSharedWalk(false);}}/>:
+    <button type="button" data-island-live-start="" onClick={()=>setSharedWalk(true)}>{L('いっしょに島を歩く','Walk the island together','いっしょに しまを あるく')}</button>)}
+  {!sharedWalk&&adapter.cooperate&&(state.phase==='hosting'||state.phase==='viewing')&&
    <IslandVisitCooperativeExercise lang={lang} role={state.phase==='hosting'?'host':'guest'} exercise={state.cooperative} act={adapter.cooperate}/>}
-  {state.phase==='viewing'&&(walking?<IslandVisitGuestWalk lang={lang} approvedMap={state.map} startAt={point}
+  {state.phase==='viewing'&&!sharedWalk&&(walking?<IslandVisitGuestWalk lang={lang} approvedMap={state.map} startAt={point}
     checkpoints={state.cooperative?.type==='coop-progress'?state.cooperative.checkpoints:undefined}
     onObserve={adapter.cooperate?(checkpoint=>adapter.cooperate?.({type:'coop-observe',checkpoint})):undefined} onLeave={()=>adapter.clear()} onBackToMap={p=>{setPoint(p);setWalking(false);}}/>:<>
    {map&&<svg className="island-housing-map" viewBox={`0 0 ${map.map.width} ${map.map.height}`} tabIndex={0} aria-label={L('地形図を押すか矢印キーで場所を選ぶ','Select a plot using the map or arrow keys','ちずを おすか やじるしキーで ばしょを えらぶ')}

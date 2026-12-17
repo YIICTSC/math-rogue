@@ -3,3 +3,10 @@
 .island-host-housing button,.island-host-housing select,.island-host-housing input:not([type=checkbox]) { min-height:44px; margin:.16rem; }
 .island-host-housing .island-housing-map { width:min(100%,24rem); max-height:42dvh; display:block; margin-inline:auto; border-radius:.45rem; background:#d6eef5; cursor:crosshair; }
 .island-host-housing .island-housing-map:focus-visible { outline:3px solid #db9a27; outline-offset:2px; }
+.island-housing-live { display:grid; gap:.38rem; padding:.55rem; border:1px solid #97b98d; border-radius:.75rem; background:#eaf7e1; }
+.island-housing-live:focus-visible { outline:3px solid #4e806c; }
+.island-housing-live h3,.island-housing-live p { margin:.2rem 0; }
+.island-housing-live-controls { display:flex; flex-wrap:wrap; gap:.22rem; }
+.island-housing-live-controls [data-island-live-move] { min-width:44px; font-weight:750; }
+.island-housing-live-legend { display:flex; flex-wrap:wrap; gap:.34rem .85rem; margin:0; padding:0; list-style:none; font-size:.83rem; }
+.island-housing-live-legend i { display:inline-block; width:.72rem; height:.72rem; border-radius:50%; margin-inline-end:.25rem; }
