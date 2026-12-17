@@ -6,6 +6,10 @@ export const cleanRoomCode=(s:string)=>s.toUpperCase().replace(/[^2-9A-HJ-NP-Z]/
 const roomCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),n=>alphabet[n%32]).join('');
 const configure={host:'0.peerjs.com',port:443,secure:true,path:'/'};
 const protocol=()=>({origin:location.origin,version:1});
+function rateLimit(){
+  let start=0,count=0;
+  return (now:number)=>{if(now-start>=1000){start=now;count=0;}return ++count<=8;};
+}
 type Packet={kind:'state';view:View;now:number}|{kind:'reject';reason:string};
 type Update=(state:View,code:string,clockOffset:number)=>void;
 export function connectInside(mode:'host'|'join',rawCode:string,onUpdate:Update,onError:(s:string)=>void){
@@ -14,7 +18,8 @@ export function connectInside(mode:'host'|'join',rawCode:string,onUpdate:Update,
   const match=mode==='host'?new InsideMatch('host'):null;
   const guests=new Map<string,DataConnection>();
   let linked:DataConnection|undefined;
-  let closed=false,connected=false,lastSent=0;
+  let closed=false,connected=false;
+  const sendAllowed=rateLimit();
   const refuse=(c:DataConnection,reason:string)=>{try{c.send(JSON.stringify({kind:'reject',reason} satisfies Packet));}catch{/* disconnected */}setTimeout(()=>c.close(),350);};
   const deliver=(c:DataConnection,id:string)=>{
     if(!match||!c.open)return;
@@ -39,7 +44,7 @@ export function connectInside(mode:'host'|'join',rawCode:string,onUpdate:Update,
   peer.on('connection',c=>{
     if(!match){c.on('open',()=>c.close());return;}
     const id=c.peer;
-    let admitted=false,lastCommand=0;
+    let admitted=false;const receiveAllowed=rateLimit();
     const cleanup=()=>{if(admitted&&guests.get(id)===c){guests.delete(id);if(!closed&&match.drop(id,Date.now()))broadcast();}};
     c.on('close',cleanup);c.on('error',cleanup);
     c.on('open',()=>{
@@ -53,8 +58,7 @@ export function connectInside(mode:'host'|'join',rawCode:string,onUpdate:Update,
     c.on('data',raw=>{
       if(closed||!admitted||guests.get(id)!==c||typeof raw!=='string'||raw.length>1024)return;
       const now=Date.now();
-      if(now-lastCommand<180)return;
-      lastCommand=now;
+      if(!receiveAllowed(now))return;
       let command:unknown;try{command=JSON.parse(raw);}catch{return;}
       const oldPhase=match.phase;
       if(match.act(id,command,now)||oldPhase!==match.phase)broadcast();
@@ -78,7 +82,7 @@ export function connectInside(mode:'host'|'join',rawCode:string,onUpdate:Update,
   });
   return {dispose,act(raw:unknown){
     if(closed)return false;
-    const now=Date.now();if(now-lastSent<180)return false;lastSent=now;
+    const now=Date.now();if(!sendAllowed(now))return false;
     if(match){const old=match.phase,ok=match.act('host',raw,now);if(ok||old!==match.phase)broadcast();return ok;}
     if(!connected||!linked?.open)return false;
     try{linked.send(JSON.stringify(raw));return true;}catch{fail('送信できませんでした。');return false;}
