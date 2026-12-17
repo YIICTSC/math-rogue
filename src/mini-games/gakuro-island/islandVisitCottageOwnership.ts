@@ -123,6 +123,10 @@ export function createCottageOwnership({factory,generation,island,room,approved,
    return p?{x:p.x,z:p.z,style:p.style}:null;
   },
   read,
+  project(link:object,state:CottageLedger){
+   const id=current(link),p=id?state.plots.find(x=>x.owner===id):undefined;
+   return p?{x:p.x,z:p.z,style:p.style}:null;
+  },
   async commit(link:object,expected:number,change:Command,validSite:(x:number,z:number)=>boolean):Promise<Result>{
    const id=current(link);
    if(!id)return {code:'not-approved'};
