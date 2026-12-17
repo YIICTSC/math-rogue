@@ -299,8 +299,10 @@ import './islandHudCompact.css';
 import IslandHudActions from './IslandHudActions';
 import './islandResidentMap.css';
 
+import {islandVisitSignalOptions} from './islandVisitSignalConfig';
+
 type Mode='real'|'play';
-const IslandHostHousingEntry=import.meta.env.VITE_ISLAND_VISIT_PEER==='1'&&Boolean(import.meta.env.VITE_RPG_PEER_HOST)
+const IslandHostHousingEntry=islandVisitSignalOptions(import.meta.env)
  ?React.lazy(()=>import('./IslandHostHousingEntry')):null;
 const IslandVisitSnapshotHost=!import.meta.env.VITE_APP_PLATFORM||import.meta.env.VITE_APP_PLATFORM==='web'
  ?React.lazy(()=>import('./IslandVisitSnapshotHost')):null;

@@ -34,3 +34,9 @@ WebRTCの公開接続は未確認。この実行環境の候補収集では実�
 - 通信で渡すのは座席番号と島内座標、家の座標・外観のみ。移動は一歩ずつホストで判定し、水、地形・施設の実判定、建てた家を通れない。承認前と解除後は位置を共有しない。島の世代や散策用の形状が変われば部屋を終了。
 - 住居の配置・撤去・新しい招待からの復元は既存のホスト台帳。家が置かれたマスにいた人は部屋の入口へ戻る。家の内装や通常フィールドで同時に作業する仕組みは今回の対象外。
 - 開発候補のみ。信号経路を差し替えたPC・タッチのUI試験と、隔離HTTPSで本物のRTCDataChannelを使う試験は別々のもの。後者は候補ブランチ限定CIで検査。公開用Pagesには専用のホスト信号接続先を設定していない。main、既存の公開Web、共有Renderは変更なし。
+
+## 2026-12-17 23:27 JST: public signaling proof
+- The existing community PeerJS service brokered a real RTCDataChannel from the actual Island title in two isolated Chromium profiles on GitHub Actions. It is separate from the shared Render server and does not prove cross-network or NAT compatibility. The first full-title gate stopped on evidence capture; network negotiation and approval reached a real channel, and the second room showed the previously saved house. This is not a release confirmation.
+- Explicit Island-only settings: `VITE_ISLAND_VISIT_PEER=1` and `VITE_ISLAND_VISIT_PEER_HOST` (optional port/path). Existing RPG/sports settings alone cannot enable this release. No environment variables in main, deployments or Render were changed. For low-traffic invitation-only use, see the [PeerJS Cloud documentation](https://peerjs.com/server/cloud); a dedicated server is recommended there for high traffic.
+- Before a connection succeeds, a failed signal no longer creates the host save generation or says the guest was rejected. Native housing rooms do not offer the development-only observation exercise. Regular visit links remain separate.
+- Validate the dedicated opt-in and the full title journey against the intended broker, including both browsers' movement, house coordinates after a new invite, and revocation. This test uses only invented save data. Do not treat the game as live until the release's public entry has also passed.

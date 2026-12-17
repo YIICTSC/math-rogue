@@ -60,10 +60,13 @@ export function IslandHostHousingRoomPanel({lang,adapter,mode='both',onClose,sel
   sent:L('ホストに保存を頼みました。','Save requested from the host.','ホストに ほぞんを たのんだよ。'),
   unavailable:L('いまは家を変更できません。','The home cannot be changed right now.','いまは いえを かえられないよ。'),
  };
+ const connectIssue=phase==='denied'?adapter.getConnectIssue():null;
+ const issueText=connectIssue==='signal'?L('通信を開始できませんでした。時間をおいて、もう一度お試しください。','Could not connect. Wait a moment and try again.','つうしんを はじめられませんでした。すこし まって もういちど ためしてね。'):
+  connectIssue==='invite'?L('部屋が見つかりません。ホストから新しい招待コードを受け取ってください。','Room not found. Ask the host for a new invite.','へやが みつかりません。あたらしい しょうたいコードを もらってね。'):'';
  const statuses={idle:'',opening:L('部屋を作成中…','Creating room…','へやを つくっているよ…'),requesting:L('接続中…','Connecting…','つないでいるよ…'),waiting:L('ホストの承認待ち','Waiting for host approval','ホストの きょかを まっているよ'),hosting:'',viewing:'',paused:L('通信が中断しました。','Connection interrupted.','つうしんが とまったよ。'),ended:L('通信が終了しました。','Connection ended.','つうしんが おわったよ。'),denied:L('参加が承認されませんでした。','Request was not approved.','さんか できなかったよ。'),expired:L('招待の有効期限が切れました。','Invite expired.','しょうたいの きげんが きれたよ。')};
  return <section className="island-visit-body island-host-housing" aria-labelledby={title} data-island-housing-phase={phase} data-housing-update={housingUpdate}>
   <header><h2 id={title}>{L('島の共同生活','Shared island living','しまの きょうどう せいかつ')}</h2>{onClose&&<button type="button" onClick={()=>{adapter.clear();onClose();}}>{L('閉じる','Close','とじる')}</button>}</header>
-  <p role="status">{statuses[phase]}</p>
+  <p role="status">{issueText||statuses[phase]}</p>
   {inactive&&mode!=='join'&&<div>
    <label><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.currentTarget.checked)}/>{L('承認した参加者に、島の地形・家の外観・散策中の位置を共有します。','Share island terrain, homes and current walk positions with approved guests.','きょかした ひとと、しまの ちけい・いえ・いまの ばしょを きょうゆうするよ。')}</label>
    <button type="button" disabled={!confirm} data-island-housing-open="" onClick={()=>{setConfirm(false);adapter.open({confirmed:true});}}>{L('部屋を作る','Create room','へやを つくる')}</button>

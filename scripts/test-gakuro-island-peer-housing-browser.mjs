@@ -103,7 +103,7 @@ try{
  }
  const setup=async(node,generation,native=false)=>{const p=page.get(node);await p.goto('http://127.0.0.1:'+server.address().port);await p.waitForFunction(()=>!!globalThis.islandTest);await p.evaluate(([n,g,m])=>{globalThis.fi=islandTest.init(n,n,g,m)},[node,generation,native]);};
  const run=(n,f,arg)=>page.get(n).evaluate(f,arg);
- const wait=(n,f,arg)=>page.get(n).waitForFunction(f,arg,{timeout:7000});
+ const wait=(n,f,arg)=>page.get(n).waitForFunction(f,arg,{timeout:10000,polling:100});
  const hostOpen=async()=>{
   await run('host',()=>fi.adapter.open({confirmed:true}));
   await wait('host',()=>fi.state().phase==='hosting');
@@ -206,24 +206,24 @@ try{
  const hostWalk=hostPage.locator('[data-island-live-walk]'), guestWalk=guestPage.locator('[data-island-live-walk]');
  const canvases=[hostWalk.locator('canvas'),guestWalk.locator('canvas')];
  for(const canvas of canvases){await canvas.waitFor();assert(await canvas.evaluate(c=>!!c.getContext('webgl2')&&!c.getContext('webgl2').isContextLost()));}
+ const position=async(n,slot)=>run(n,id=>fi.adapter.live.getSnapshot()?.players.find(p=>p.slot===id),slot);
+ const coordinate=async(n,expected)=>{
+  const stop=Date.now()+12000;
+  do{
+   const p=await position(n,expected.slot);
+   if(p?.x===expected.x&&p.z===expected.z)return;
+   await new Promise(resolve=>setTimeout(resolve,80));
+  }while(Date.now()<stop);
+  assert.deepEqual(await position(n,expected.slot),expected);
+ };
  const before=await run('guest',()=>fi.adapter.live.getSnapshot());
  const guestAt=before.players.find(p=>p.slot===before.self);
- for(const direction of ['down','left','up','right']){
-  await new Promise(resolve=>setTimeout(resolve,300));
-  await guestWalk.locator(`[data-island-live-move=${direction}]`).tap();
-  try{await page.get('host').waitForFunction(old=>fi.adapter.live.getSnapshot().players.some(p=>p.slot===old.slot&&(p.x!==old.x||p.z!==old.z)),guestAt,{timeout:1200});break;}catch{}
- }
- const moved=await run('host',seat=>fi.adapter.live.getSnapshot().players.find(p=>p.slot===seat),before.self);
- assert.notDeepEqual(moved,guestAt);
- await wait('guest',p=>fi.adapter.live.getSnapshot().players.some(q=>q.slot===p.slot&&q.x===p.x&&q.z===p.z),moved);
- const hostBefore=await run('host',()=>fi.adapter.live.getSnapshot().players.find(p=>p.slot===0));
+ await guestWalk.locator('[data-island-live-move=down]').tap();
+ await Promise.all(['host','guest'].map(n=>coordinate(n,{...guestAt,z:guestAt.z+1})));
+ const hostBefore=await position('host',0);
  await hostWalk.focus();
- for(const key of ['ArrowRight','ArrowDown','ArrowUp','ArrowLeft']){
-  await new Promise(resolve=>setTimeout(resolve,300));
-  await hostPage.keyboard.press(key);
-  try{await guestPage.waitForFunction(old=>fi.adapter.live.getSnapshot().players.some(p=>p.slot===0&&(p.x!==old.x||p.z!==old.z)),hostBefore,{timeout:1200});break;}catch{}
- }
- assert.notDeepEqual(await run('guest',()=>fi.adapter.live.getSnapshot().players.find(p=>p.slot===0)),hostBefore);
+ await hostPage.keyboard.press('ArrowRight');
+ await Promise.all(['host','guest'].map(n=>coordinate(n,{...hostBefore,x:hostBefore.x+1})));
  for(const name of ['host','guest'])assert.deepEqual(await run(name,()=>fi.adapter.live.getSnapshot().plots),[{...lot,style:'mint'}]);
  if(process.env.ISLAND_HOUSING_SHOTS){
   await guestWalk.screenshot({path:process.env.ISLAND_HOUSING_SHOTS+'/guest-shared-walk.png'});

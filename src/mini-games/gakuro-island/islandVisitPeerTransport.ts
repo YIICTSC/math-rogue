@@ -55,8 +55,8 @@ const backlogOk=(link:DataConnection,bytes:number)=>
  link.open&&link.dataChannel?.readyState==='open'&&link.dataChannel.bufferedAmount+bytes<=BACKLOG;
 
 /** A local room authority on the host device. The signaling service sees only normal PeerJS metadata. */
-export function createIslandVisitPeerAdapter({project,options=peerOptions(),factory=browserPeer,origin=globalThis.location?.origin??'',now=Date.now,housing}:{
- project:()=>IslandVisitPreview|null;options?:PeerOptions;factory?:PeerFactory;origin?:string;now?:()=>number;
+export function createIslandVisitPeerAdapter({project,options=peerOptions(),factory=browserPeer,origin=globalThis.location?.origin??'',now=Date.now,housing,prepareLiveHost,cooperativeEnabled=true}:{
+ project:()=>IslandVisitPreview|null;options?:PeerOptions;factory?:PeerFactory;origin?:string;now?:()=>number;prepareLiveHost?:()=>boolean;cooperativeEnabled?:boolean;
  housing?:{
    db:IDBFactory;
    // Called at room creation: opt in only after confirming the whole map and
@@ -70,6 +70,7 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
  if(!allowOrigin(origin))throw new Error('Island peer requires an allowed secure origin');
  const signal={origin,version:META_VERSION};
  let nextRole:'host'|'guest'|null=null,nextCode='',peer:Peer|null=null;
+ let connectIssue:'signal'|'invite'|null=null;
  let pulse:ReturnType<typeof setInterval>|null=null,handshake:ReturnType<typeof setTimeout>|null=null;
  let room:IslandVisitRoom|null=null;
  let roomHousing:Awaited<ReturnType<typeof createIslandHousingHost>>|null=null;
@@ -208,8 +209,9 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
    return;
   }
   const message=decodeIslandVisitClient(packet);
+  if(!cooperativeEnabled&&message?.type.startsWith('coop-'))return;
   if(local&&message?.type==='open'&&!room){
-   apply(createIslandVisitRoom({connection:host,code:INTERNAL+nextCode,token:token(),message,now:now(),cooperativeEnabled:true}));initHousing();return;
+   apply(createIslandVisitRoom({connection:host,code:INTERNAL+nextCode,token:token(),message,now:now(),cooperativeEnabled}));initHousing();return;
   }
   if(!message||!room||!(local?hostActions:actors).has(message.type)){
    emit(id,{type:'denied'});if(!local)guests.get(id)?.link.close();return;
@@ -246,7 +248,7 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
    handle(id,raw);
   });
  }
- const base=createIslandVisitBrowserAdapter({project,now,cooperativeEnabled:true,createSocket(){
+ const base=createIslandVisitBrowserAdapter({project,now,cooperativeEnabled,createSocket(){
   if(!nextRole||focused)throw new Error('Island peer is not configured');
   const role=nextRole,code=nextCode;nextRole=null;
   let link:DataConnection|undefined;
@@ -255,25 +257,34 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
    else if(!link||!wire(link,readIslandVisitPacket(raw)))socket.close();
   },closeAll);
   focused=socket;
+  const failConnect=(issue:'signal'|'invite'='signal')=>{
+   if(focused!==socket)return;
+   const phase=base.getSnapshot().phase;
+   if(phase==='opening'||phase==='requesting')connectIssue=issue;
+   socket.close();
+  };
   queueMicrotask(async()=>{
    if(focused!==socket)return;
    if(housing){
     try{const nextBinding=await islandHousingRoomBinding(origin,code);if(focused===socket)binding=nextBinding;}
-    catch{if(focused===socket)socket.close();return;}
+    catch{failConnect();return;}
     if(focused!==socket)return;
    }
    let p:Peer;
-   try{p=factory(role==='host'?PREFIX+code:undefined,options);}catch{socket.close();return;}
-   peer=p;handshake=setTimeout(()=>socket.close(),DEADLINE);
-   p.on('error',()=>socket.close());
-   p.on('disconnected',()=>socket.close());
-   p.on('close',()=>socket.close());
+   try{p=factory(role==='host'?PREFIX+code:undefined,options);}catch{failConnect();return;}
+   peer=p;handshake=setTimeout(()=>failConnect(),DEADLINE);
+   p.on('error',error=>failConnect(role==='guest'&&error.type==='peer-unavailable'?'invite':'signal'));
+   p.on('disconnected',()=>failConnect());
+   p.on('close',()=>failConnect());
    if(role==='host')p.on('connection',admit);
    else p.on('connection',guest=>guest.close());
    p.on('open',()=>{
     if(focused!==socket||peer!==p)return;
     const done=()=>{if(handshake!==null)clearTimeout(handshake);handshake=null;socket.start();};
-    if(role==='host'){done();pulse=setInterval(tick,1_000);return;}
+    if(role==='host'){
+     try{if(prepareLiveHost&&!prepareLiveHost()){failConnect();return;}}catch{failConnect();return;}
+     done();if(focused===socket)pulse=setInterval(tick,1_000);return;
+    }
     try{
      link=p.connect(PREFIX+code,{reliable:true,serialization:'raw',metadata:signal});
      liveSend=direction=>!!link&&wire(link,{type:'live-move',direction});
@@ -297,8 +308,8 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
       });
       void guestHousing.receive(msg);
      });
-     link.on('close',()=>socket.close());link.on('error',()=>socket.close());
-    }catch{socket.close();}
+     link.on('close',()=>failConnect());link.on('error',()=>failConnect());
+    }catch{failConnect();}
    });
   });
   return socket.type();
@@ -333,12 +344,14 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
    hostPlots:async()=>await roomHousing?.plots()??[],
   },
   getSnapshot:()=>{const s=base.getSnapshot();return s.phase==='paused'?ended:s;},
+  getConnectIssue:()=>connectIssue,
   open(input:Readonly<{confirmed:true}>){
    if(input.confirmed!==true||!mayOpen())return;
-   nextRole='host';nextCode=hex(5);base.open(input);
+   connectIssue=null;nextRole='host';nextCode=hex(5);base.open(input);
   },
   request(value:string){
    if(!mayOpen())return;
+   connectIssue=null;
    const code=islandVisitPeerCode(value);
    if(!code){base.request('');return;}
    nextRole='guest';nextCode=code;base.request(INTERNAL+code);

@@ -25,13 +25,22 @@ jobs:
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm exec playwright install chromium --with-deps
-      - run: node scripts/test-gakuro-island-title-housing-signal.mjs
+      - run: node scripts/test-gakuro-island-title-housing-config.mjs
+      - name: Network-failure message and unchanged save
+        run: node scripts/test-gakuro-island-title-housing-signal.mjs
+        env:
+          ISLAND_SIGNAL_TEST: '1'
+          ISLAND_EXPECT_SIGNAL_FAILURE: '1'
+      - name: Real public signal and full title journey
+        if: ${{ !cancelled() }}
+        run: node scripts/test-gakuro-island-title-housing-signal.mjs
         env:
           ISLAND_SIGNAL_TEST: '1'
           ISLAND_SIGNAL_SHOTS: '/tmp/island-title-proof'
-      - if: success()
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: island-title-signal-proof
           path: /tmp/island-title-proof
           retention-days: 3
+          if-no-files-found: ignore

@@ -30,5 +30,8 @@ jobs:
       - run: |
           node scripts/test-gakuro-island-live-walk.mjs
           node scripts/test-gakuro-island-native-housing-site.mjs
-      - run: node scripts/test-gakuro-island-peer-housing-browser.mjs
-      - run: node scripts/test-gakuro-island-live-peer-browser.mjs
+      - name: Real HTTPS PeerServer and RTCDataChannel
+        run: node scripts/test-gakuro-island-live-peer-browser.mjs
+      - name: Browser UI, two input layouts and persistence
+        if: ${{ !cancelled() }}
+        run: node scripts/test-gakuro-island-peer-housing-browser.mjs

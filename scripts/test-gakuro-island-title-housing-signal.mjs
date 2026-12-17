@@ -24,10 +24,10 @@ const compiled=await build({stdin:{contents:`
    const ok=islandVisitNativeHousingSite(s),world=getIslandForState(s);
    const tile=world.tiles.filter(({x,z})=>ok(x,z)).sort((a,b)=>Math.hypot(a.x-world.spawn.x,a.z-world.spawn.z)-Math.hypot(b.x-world.spawn.x,b.z-world.spawn.z))[0];
    return tile&&{x:tile.x,z:tile.z};
- },titleState:()=>Boolean(readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY)))};
+ },titleState:()=>Boolean(readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY))),enrolled:()=>Boolean(readIslandSave(localStorage.getItem(ISLAND_SAVE_KEY))?.cottageSaveGeneration)};
  createRoot(document.getElementById('root')).render(<GakuroIsland onBack={()=>{}} languageMode="JAPANESE" />);
 `,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,platform:'browser',format:'esm',jsx:'automatic',outfile:'test.js',
- define:{'import.meta.env':JSON.stringify({VITE_ISLAND_VISIT_PEER:'1',VITE_RPG_PEER_HOST:signal,VITE_APP_PLATFORM:'web',BASE_URL:'/',PROD:true,DEV:false})},
+ define:{'import.meta.env':JSON.stringify({VITE_ISLAND_VISIT_PEER:'1',VITE_ISLAND_VISIT_PEER_HOST:signal,VITE_APP_PLATFORM:'web',BASE_URL:'/',PROD:true,DEV:false})},
  alias:process.env.ISLAND_PEER_PACKAGE?{'peerjs':process.env.ISLAND_PEER_PACKAGE}:undefined,loader:{'.woff':'dataurl','.woff2':'dataurl','.ttf':'dataurl','.webp':'dataurl','.png':'dataurl','.svg':'dataurl','.mp3':'empty','.ogg':'empty','.glb':'empty'}});
 const server=createServer((req,res)=>{
  const content=compiled.outputFiles.find(x=>x.path.endsWith(req.url??''));
@@ -70,6 +70,19 @@ try{
   await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
   await p.locator('[data-island-phase=title]').waitFor();
  };
+ if(process.env.ISLAND_EXPECT_SIGNAL_FAILURE==='1'){
+  // This separate negative case deliberately closes the test WSS before signaling succeeds.
+  await host.routeWebSocket('wss://'+signal+'/**',route=>route.close());
+  await enter(host,true);
+  await host.locator('[data-island-housing-start=host]').click();
+  await host.getByRole('checkbox').check();
+  await host.locator('[data-island-housing-open]').click();
+  await host.getByText('通信を開始できませんでした。時間をおいて、もう一度お試しください。',{exact:true}).waitFor();
+  assert.equal(await host.evaluate(()=>islandSignalFixture.enrolled()),false);
+  assert.equal(await host.locator('[data-island-housing-invite]').count(),0);
+  console.log('PASS: signaling failure is distinct from host denial and leaves the native save unenrolled');
+ }else {
+ let persistenceTested=false;
  const join=async()=>{
   await Promise.all([enter(host,true),enter(guest,false)]);
   assert.equal(await guest.evaluate(()=>islandSignalFixture.titleState()),false,'Guest made an ordinary save');
@@ -78,11 +91,17 @@ try{
   await host.getByRole('checkbox').check();
   await host.locator('[data-island-housing-open]').click();
   const label=host.locator('[data-island-housing-invite]');
-  await label.waitFor();
+  try{await label.waitFor();}catch(error){
+   if(!persistenceTested)assert.equal(await host.evaluate(()=>islandSignalFixture.enrolled()),false,'Failed connection must not modify initial save generation');
+   throw error;
+  }
+  assert.equal(await host.evaluate(()=>islandSignalFixture.enrolled()),true);persistenceTested=true;
   const code=(await label.textContent()).trim(); assert.match(code,/^H-[A-F0-9]{10}$/);
   console.log('PASS: actual Island title created a room on the intended signaling service');
   await guest.getByPlaceholder('H-…').fill(code);
   await guest.getByRole('button',{name:'参加を申し込む',exact:true}).tap();
+  await host.getByRole('button',{name:'承認',exact:true}).waitFor();
+  assert.equal(await guest.locator('[data-island-live-start],[data-island-housing-place]').count(),0,'Unauthorised guest already has island access');
   await host.getByRole('button',{name:'承認',exact:true}).click();
   await guest.locator('[data-island-housing-place]').waitFor();
   for(const p of [host,guest])assert((await p.evaluate(()=>peerProof())).some(c=>c.connection==='connected'&&c.sctp==='connected'),'No real RTC data channel');
@@ -90,6 +109,7 @@ try{
  };
  const code=await join();
  console.log('PASS: two browsers approved over a genuine peer data channel');
+ assert.equal(await host.getByText('地形の協力観察（開発試験）',{exact:true}).count(),0);
  const lot=await host.evaluate(()=>islandSignalFixture.lot()); assert(lot);
  const at=await guest.locator('.island-host-housing .island-housing-map').evaluate((svg,p)=>{
   const q=new DOMPoint(p.x+.5,p.z+.5).matrixTransform(svg.getScreenCTM());return {x:q.x,y:q.y};
@@ -113,18 +133,29 @@ try{
   assert.notDeepEqual(await occupants(observer),snapshot,'Did not receive observed player movement');
  }
  const out=process.env.ISLAND_SIGNAL_SHOTS;
- if(out){await mkdir(out,{recursive:true});for(const [name,p] of [['host',host],['guest',guest]])await p.locator('[data-island-live-walk]').screenshot({path:join(out,name+'-shared-walk.png')});}
+ if(out){
+  await mkdir(out,{recursive:true});
+  // Do not let optional screenshots or animated content change the acceptance result.
+  for(const [name,p] of [['host',host],['guest',guest]])try{
+   await p.screenshot({path:join(out,name+'-shared-walk.png'),timeout:5000,mask:[p.locator('[data-island-housing-invite]')],caret:'hide'});
+  }catch{console.log('Screenshot unavailable for '+name+'; continuing the release gate.');}
+ }
+ console.log('PASS: two-way movement and a saved guest home through the visible UI');
  await host.getByRole('button',{name:'部屋を閉じる',exact:true}).click();
  await guest.locator('[data-island-housing-phase=ended],[data-island-housing-phase=paused]').waitFor();
  const renewed=await join(); assert.notEqual(renewed,code);
  await guest.getByText('あなたの家があります。',{exact:false}).waitFor();
  const selected=await guest.locator('.island-host-housing select').inputValue();assert.equal(selected,'mint');
+ const restored=await guest.locator('.island-host-housing .island-housing-map path[fill="#21c4a2"]').getAttribute('d');
+ assert(restored?.startsWith('M'+lot.x+' '+(lot.z+.48)),'The house did not return to the same plot');
+ console.log('PASS: reconnect with new invite restored the same house');
  await host.getByRole('button',{name:'承認を取り消す',exact:true}).click();
  await guest.locator('[data-island-housing-phase=ended],[data-island-housing-phase=denied],[data-island-housing-phase=expired]').waitFor();
  assert.equal(await guest.locator('[data-island-housing-place]').count(),0);
  assert.deepEqual(errors,[]);
  console.log('PASS: two-way shared walking, home placement, fresh-invite restoration and revocation through actual title');
+ }
 }catch(e){
- for(const [n,p] of [['host',host],['guest',guest]])if(p)rtc.set(n,await p.evaluate(async ()=>({phase:document.querySelector('[data-island-housing-phase]')?.dataset.islandHousingPhase,details:await peerProof(),body:document.body.innerText.slice(0,650)})).catch(()=>null));
+ for(const [n,p] of [['host',host],['guest',guest]])if(p)rtc.set(n,await p.evaluate(async ()=>({phase:document.querySelector('[data-island-housing-phase]')?.dataset.islandHousingPhase,details:await peerProof(),body:document.body.innerText.replace(/H-[A-F0-9]{10}/g,'[test invite]').slice(0,650)})).catch(()=>null));
  console.error(JSON.stringify({events,errors,rtc:[...rtc]}));throw e;
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

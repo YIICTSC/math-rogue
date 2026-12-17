@@ -4,27 +4,15 @@ import {islandFieldStationWorld} from './islandFieldStations';
 import {createIslandVisitPeerAdapter} from './islandVisitPeerTransport';
 import {createIslandVisitHostPreview,type IslandVisitPreview} from './islandVisitPreview';
 import {islandVisitNativeHousingSite} from './islandVisitNativeHousingSite';
-import {canWalk,type IslandPoint,type IslandState} from './engine';
+import {canWalk,writeIslandSave,type IslandPoint,type IslandState} from './engine';
 import {canStepOnIslandSurface} from './islandHighlandRamp';
 import {createIslandLodgeTraversal} from './islandLodgeRuntimeSafety';
+import {islandVisitSignalOptions} from './islandVisitSignalConfig';
 
 type Props={lang:0|1|2;mode:'host'|'join';prepareHost:()=>IslandState|null;readHost:()=>IslandState|null;onClose:()=>void};
 type Options=NonNullable<Parameters<typeof createIslandVisitPeerAdapter>[0]['options']>;
-function existingPeerOptions():Options|null{
- const env=import.meta.env;
- const host=env.VITE_RPG_PEER_HOST,port=Number(env.VITE_RPG_PEER_PORT||443),path=env.VITE_RPG_PEER_PATH||'/';
- if(typeof host!=='string'||!host||!/^(?:[a-z0-9-]+\.)*[a-z0-9-]+$/i.test(host)||
-    !Number.isInteger(port)||port<1||port>65535||!/^\/[a-z0-9/_-]*$/i.test(path)||env.VITE_RPG_PEER_SECURE==='false')return null;
- const ice=env.VITE_TENNIS_ICE_SERVERS||env.VITE_GOLF_ICE_SERVERS||env.VITE_KART_ICE_SERVERS;
- try {
-  const iceServers=ice?JSON.parse(ice):undefined;
-  if(iceServers&&!Array.isArray(iceServers))return null;
-  return {host,port,path,secure:true,...(iceServers?{config:{iceServers}}:{})};
- }catch{return null;}
-}
-
 function project(state:IslandState){
- if(state.mode!=='real'||!state.cottageSaveGeneration||state.bambooExpedition.active||state.voyages?.active)return null;
+ if(state.mode!=='real'||state.bambooExpedition.active||state.voyages?.active)return null;
  const {width,height,tiles}=islandFieldStationWorld(state);
  return createIslandVisitHostPreview({width,height,tiles:tiles.map(({x,z,terrain})=>({x,z,terrain}))},'whole');
 }
@@ -42,13 +30,24 @@ export function createNativeIslandHousingAdapter({prepareHost,readHost,options,f
  options:Options;factory?:Parameters<typeof createIslandVisitPeerAdapter>[0]['factory'];
  db:IDBFactory;changed?:NonNullable<Parameters<typeof createIslandVisitPeerAdapter>[0]['housing']>['changed'];
 }){
- let generation:string|undefined;
+ let generation:string|undefined,pendingSave:string|undefined;
  return createIslandVisitPeerAdapter({
-  options,factory,
+  options,factory,cooperativeEnabled:false,
   project:()=>{
+   const state=readHost();
+   const preview=state?project(state):null;
+   generation=undefined;
+   pendingSave=state&&preview?writeIslandSave(state):undefined;
+   return preview;
+  },
+  prepareLiveHost:()=>{
+   // Begin enrollment only once the public signaling socket is connected.
+   const current=readHost();
+   if(!current||!pendingSave||writeIslandSave(current)!==pendingSave)return false;
+   pendingSave=undefined;
    const state=prepareHost();
    generation=state?.cottageSaveGeneration;
-   return state?project(state):null;
+   return Boolean(generation);
   },
   housing:{db,changed,fullMap:map=>{
    const expected=generation,base=readHost();
@@ -73,7 +72,7 @@ export default function IslandHostHousingEntry(props:Props){
  const dialog=useRef<HTMLDialogElement>(null);
  const [housing,setHousing]=useState<{update:number;status?:string}>({update:0});
  const adapter=useMemo(()=>{
-  const options=existingPeerOptions();
+  const options=islandVisitSignalOptions(import.meta.env);
   if(!options)return null;
   try{return createNativeIslandHousingAdapter({prepareHost:()=>live.current.prepareHost(),readHost:()=>live.current.readHost(),
    options,db:window.indexedDB,changed:(view,status)=>setHousing(old=>({update:old.update+1,status:status??(view?old.status:undefined)}))});}catch{return null;}
