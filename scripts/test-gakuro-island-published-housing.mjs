@@ -175,6 +175,10 @@ try{
   await host.locator('[data-island-live-start]').click();
   await guest.locator('[data-island-live-start]').tap();
   for(const [name,p] of [['host',host],['guest',guest]])try{
+   const canvas=p.locator('[data-island-live-walk] canvas[data-island-visit-live-webgl]');
+   await canvas.waitFor({timeout:15000});
+   assert(await canvas.evaluate(c=>!!c.getContext('webgl2')&&!c.getContext('webgl2').isContextLost()));
+   await new Promise(resolve=>setTimeout(resolve,1000));
    const css=await p.addStyleTag({content:'[data-island-housing-invite]{visibility:hidden!important}'});
    const cdp=await p.context().newCDPSession(p);
    try{
