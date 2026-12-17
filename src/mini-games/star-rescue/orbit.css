@@ -413,3 +413,22 @@
  .sr-root .sr-free .sr-middle{grid-area:3/3}
  .sr-root .sr-free [data-shoot]{grid-area:3/4}
 }
+
+/* Only live flight holds touches inside the play surface. Leave title, pause,
+   album and settings scrolling/zooming normally. OS gestures take priority
+   outside the viewport, so give touch controls a physical-edge buffer. */
+html:has(.sr-root[data-flight-touch]),body:has(.sr-root[data-flight-touch]){
+  overscroll-behavior:none;
+}
+.sr-root[data-flight-touch]{
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;overscroll-behavior:none;
+}
+@media(any-pointer:coarse){
+  .sr-root[data-flight-touch][data-wide],.sr-root[data-flight-touch]:fullscreen{
+    --sr-side-buffer:clamp(24px,4vw,56px);
+    --sr-heel-buffer:clamp(16px,4dvh,32px);
+    padding-inline:max(var(--sr-side-buffer),env(safe-area-inset-left)) max(var(--sr-side-buffer),env(safe-area-inset-right));
+    padding-bottom:max(var(--sr-heel-buffer),env(safe-area-inset-bottom));
+  }
+}

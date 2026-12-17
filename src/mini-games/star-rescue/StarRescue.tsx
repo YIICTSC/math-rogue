@@ -692,8 +692,9 @@ export default function StarRescue({onExit,languageMode,onPlayingChange}:{onExit
 
   // Hidden art is never resolved from the save, only from accepted routes.
   const world=page==='brief'?'chart':run&&(flying||busy)?run.route:null
-  return <div data-gamepad-live={flying||busy&&!paused?'star-rescue':undefined} data-world={world||undefined} ref={root} className="sr-root" data-wide={flying||busy||undefined} data-offline={offline||undefined}
+  return <div data-gamepad-live={flying||busy&&!paused?'star-rescue':undefined} data-world={world||undefined} data-flight-touch={flying&&!paused||undefined} ref={root} className="sr-root" data-wide={flying||busy||undefined} data-offline={offline||undefined}
     data-star-rescue={busy&&!paused?'shot':page} data-pace={pace}
+    onContextMenu={flying&&!paused?e=>e.preventDefault():undefined}
     style={{backgroundImage:'linear-gradient(0deg,#050d2244,#07153326),url("'+art(world?'world/'+world:'space')+'")'}}>
     {open&&run?.orbit&&((run.route==='calm'||run.route==='ruins')?
       <SurfaceFlyby returning={bossRound(run)} route={run.route} tick={run.orbit.tick} x={location.x} y={location.y}

@@ -13,7 +13,7 @@ export function useCockpit(initial:Position,pace:Pace,enabled:boolean,trigger:()
   const [location,move]=useState({x:initial.x,y:initial.y})
   const pos=useRef(location)
   const keys=useRef(new Set<string>())
-  const pointer=useRef<number|null>(null)
+  const pointer=useRef<{id:number;target:HTMLDivElement}|null>(null)
   const analog=useRef(zero)
   const frame=useRef(0)
   const last=useRef(0)
@@ -23,10 +23,15 @@ export function useCockpit(initial:Position,pace:Pace,enabled:boolean,trigger:()
   const moving=useRef(enabled)
   const speed=useRef(pace)
   useLayoutEffect(()=>{openSky.current=free;releaseShot.current=releaseFire;shoot.current=trigger;moving.current=enabled;speed.current=pace})
+  function resetStickPointer(){
+    const active=pointer.current
+    pointer.current=null;analog.current=zero
+    if(active?.target.hasPointerCapture(active.id))active.target.releasePointerCapture(active.id)
+  }
   function clear(){
     if(frame.current)cancelAnimationFrame(frame.current)
     frame.current=0
-    keys.current.clear();pointer.current=null;analog.current=zero
+    keys.current.clear();resetStickPointer()
     releaseShot.current?.();moveStick(zero)
   }
   function slide(elapsed:number){
@@ -76,12 +81,16 @@ export function useCockpit(initial:Position,pace:Pace,enabled:boolean,trigger:()
     window.addEventListener('keyup',release,true)
     window.addEventListener('resize',clear)
     window.addEventListener('blur',clear)
+    window.addEventListener('pagehide',clear)
+    document.addEventListener('fullscreenchange',clear)
     document.addEventListener('visibilitychange',clear)
     return ()=>{
       window.removeEventListener('keydown',key,true)
       window.removeEventListener('keyup',release,true)
       window.removeEventListener('resize',clear)
       window.removeEventListener('blur',clear)
+      window.removeEventListener('pagehide',clear)
+      document.removeEventListener('fullscreenchange',clear)
       document.removeEventListener('visibilitychange',clear)
       clear()
     }
@@ -133,7 +142,14 @@ export function useCockpit(initial:Position,pace:Pace,enabled:boolean,trigger:()
   },[enabled,free])
 
   function steer(e:PointerEvent<HTMLDivElement>){
-    if(pointer.current!==e.pointerId)return
+    if(pointer.current?.id!==e.pointerId)return
+    if(e.pointerType==='touch'||e.pointerType==='pen'){
+      // Release a finger leaving the actual viewport, not the visible stick.
+      // The OS may also interrupt first; pointercancel and blur handle that.
+      if(e.clientX<=1||e.clientY<=1||e.clientX>=window.innerWidth-1||e.clientY>=window.innerHeight-1){
+        up(e);return
+      }
+    }
     const box=e.currentTarget.getBoundingClientRect()
     const x=(e.clientX-box.left-box.width/2)/(box.width*.34)
     const y=(e.clientY-box.top-box.height/2)/(box.height*.34)
@@ -144,13 +160,16 @@ export function useCockpit(initial:Position,pace:Pace,enabled:boolean,trigger:()
   }
   function down(e:PointerEvent<HTMLDivElement>){
     if(!enabled||e.button!==0||pointer.current!==null)return
-    e.currentTarget.setPointerCapture(e.pointerId);pointer.current=e.pointerId
+    e.preventDefault()
+    const target=e.currentTarget
+    try{target.setPointerCapture(e.pointerId)}catch{return}
+    pointer.current={id:e.pointerId,target}
     steer(e)
     slide(.08)
   }
   function up(e:PointerEvent<HTMLDivElement>){
-    if(pointer.current!==e.pointerId)return
-    pointer.current=null;analog.current=zero;moveStick(zero)
+    if(pointer.current?.id!==e.pointerId)return
+    resetStickPointer();moveStick(zero)
   }
   function reset(p:Position){clear();pos.current={x:p.x,y:p.y};move(pos.current)}
   return {stick,location,pos,clear,reset,stickProps:{onPointerDown:down,onPointerMove:steer,

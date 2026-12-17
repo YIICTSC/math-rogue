@@ -178,6 +178,25 @@ async function run(width,height,debug,touch){
     const cdp=await p.context().newCDPSession(p)
     const send=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points})
     const at=async control=>{const b=await control.boundingBox();return {x:b.x+b.width/2,y:b.y+b.height/2}}
+    if(touch){
+      const pad=el('stick'),fire=el('shoot')
+      const padBox=await pad.boundingBox(),fireBox=await fire.boundingBox()
+      assert.ok(padBox.x>=24 && width-(fireBox.x+fireBox.width)>=24,'touch controls stay away from Windows edge gestures')
+      assert.ok(height-(padBox.y+padBox.height)>=15,'touch controls stay above the taskbar edge')
+      const root=el('star-rescue')
+      assert.equal(await root.evaluate(e=>getComputedStyle(e).touchAction),'none')
+      const center=await at(pad)
+      const stickIsCentered=value=>p.waitForFunction(expected=>(document.querySelector('[data-stick] span')?.style.left==='50%')===expected,value)
+      await send('touchStart',[{x:center.x-20,y:center.y,id:8}])
+      await stickIsCentered(false)
+      await send('touchMove',[{x:1,y:center.y,id:8}])
+      await stickIsCentered(true) // Reaching the viewport edge releases the stick.
+      await send('touchEnd',[])
+      await send('touchStart',[{x:center.x+20,y:center.y,id:9}])
+      await stickIsCentered(false)
+      await send('touchCancel',[])
+      await stickIsCentered(true) // OS cancellation cannot leave steering held.
+    }
     const lock=async (target,both=false)=>{
       const index=Number(await target.getAttribute('data-star')??await target.evaluate(e=>Array.from(e.parentElement.querySelectorAll('[data-option]')).indexOf(e)))
       const t=await at(target)
