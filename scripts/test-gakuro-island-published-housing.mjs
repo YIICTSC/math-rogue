@@ -63,7 +63,14 @@ try{
    catch(error){if(attempt>=1||!/ERR_ABORTED/.test(String(error)))throw error;}
   }
   const menu=p.getByRole('button',{name:'ミニゲーム',exact:true});
-  await menu.waitFor({timeout:60000}); await menu.click();
+  const notice=p.getByRole('heading',{name:'Web版の冒険時間が変わりました',exact:true});
+  const acknowledge=p.getByRole('button',{name:'わかった！',exact:true});
+  await menu.waitFor({timeout:60000});
+  if(await notice.waitFor({timeout:3500}).then(()=>true).catch(()=>false)){
+   await acknowledge.click();
+   await notice.waitFor({state:'hidden'});
+  }
+  await menu.click({timeout:30000});
   await p.locator('button[data-mini-game-id=GAKURO_ISLAND]').click();
   const entry=p.locator('[data-island-problem-entry]');
   await entry.getByRole('button',{name:/^(計算|Math)$/}).click();
