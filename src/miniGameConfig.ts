@@ -1,7 +1,7 @@
 
 import { GameScreen } from './types';
 import { storageService } from './services/storageService';
-import { Plane, Club, Skull, Compass, Mountain, Crown, Send, LucideIcon, Rocket, Gem, Dice5, Sparkles, CircleDot, Grid3X3, Layers3, Heart, Bug } from 'lucide-react';
+import { Plane, Club, Skull, Compass, Mountain, Crown, Send, LucideIcon, Rocket, Gem, Dice5, Sparkles, CircleDot, Grid3X3, Layers3, Heart, Bug, MessageCircle } from 'lucide-react';
 import { FLIGHT_COMBAT_LOG_KEY, FLIGHT_LOG_KEY, FLIGHT_ROUTE_LOG_KEY } from './mini-games/flight-school/logbook';
 import { clearAllSchoolTrpgSaves } from './mini-games/school-trpg/schoolTrpgSave';
 import { FRONTIER_TITLE } from './mini-games/school-trpg/frontierTitle';
@@ -126,7 +126,13 @@ export const STAR_RESCUE_DEBUG_GAME: MiniGameConfig = {
   clearAction: () => localStorage.removeItem('learning_rogue.star-rescue.v1'),
 };
 
-export const DEBUG_MINI_GAMES = [WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
+const INSIDE_LINE_DEBUG_GAME: MiniGameConfig = {
+  id: 'INSIDE_LINE', name: 'インサイドライン', titleLines: ['インサイド', 'ライン'],
+  description: '質問と投票でインサイダーを見つける、3〜40人の招待制推理ゲーム。',
+  screen: GameScreen.MINI_GAME_INSIDE_LINE, threshold: 0, typeLabel: 'DEBUG · ONLINE',
+  typeColor: 'bg-teal-950', glowColor: 'rgba(125,252,192,.45)', icon: MessageCircle, clearAction: () => {},
+};
+export const DEBUG_MINI_GAMES = [INSIDE_LINE_DEBUG_GAME, WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
 
 export function isDebugMiniGameScreen(screen: GameScreen): boolean {
   return DEBUG_MINI_GAMES.some(game => game.screen === screen);

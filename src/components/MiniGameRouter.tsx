@@ -6,6 +6,7 @@ import { isDebugMiniGameScreen } from '../miniGameConfig';
 import { DEBUG_FEATURES_ENABLED, DISTRIBUTION_PLATFORM } from '../config/runtime';
 import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, GameScreen, LanguageMode, MiniGameDebugPreview } from '../types';
 import type { CraneGameResult } from '../mini-games/crane-game/CraneGame';
+const InsideLine = deferredScreen(() => import('../mini-games/inside-line/InsideLine'));
 const StarRescue = deferredScreen(() => import('../mini-games/star-rescue/StarRescue'));
 const GakuroMonsters = deferredScreen(() => import('../mini-games/gakuro-monsters/GakuroMonsters'));
 const Windletter = deferredScreen(() => import('../mini-games/windletter/Windletter'));
@@ -121,6 +122,9 @@ const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinis
             <p>{en?'This prototype is only available in debug mode.':hi?'この しさくばんは デバッグモードだけで あそべます。':'この試作版はデバッグモードでのみ起動できます。'}</p>
             <button type="button" onClick={onBack}>{en?'Back to mini-games':hi?'ミニゲームに もどる':'ミニゲームに戻る'}</button>
         </section>;
+    }
+    if (screen === GameScreen.MINI_GAME_INSIDE_LINE) {
+        return <React.Suspense fallback={null}><InsideLine onBack={onBack} languageMode={languageMode} /></React.Suspense>;
     }
     if (rescue) {
         return <React.Suspense fallback={null}><StarRescue onExit={onBack} languageMode={languageMode} /></React.Suspense>;

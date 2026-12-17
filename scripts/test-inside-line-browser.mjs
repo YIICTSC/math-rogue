@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import {mkdir,readFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
+import {WebSocketServer} from 'ws';
+import {chromium} from 'playwright';
+import {createServer} from 'node:http';
+import {build} from 'esbuild';
+const fixture="import React from 'react';import{createRoot}from 'react-dom/client';import InsideLine from './src/mini-games/inside-line/InsideLine';createRoot(document.getElementById('root')).render(React.createElement(InsideLine,{onBack:()=>document.body.textContent='Back'}));";
+let outputFiles;
+const live=process.env.INSIDE_LIVE==='1', peers=new Map();
+const server=createServer((req,res)=>{
+ if(req.url.startsWith('/peerjs/id')){res.setHeader('content-type','text/plain');return res.end(randomUUID());}
+ if(req.url==='/'){res.setHeader('content-type','text/html; charset=utf-8');return res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/fixture.css"><div id="root" style="height:100dvh"></div><style>body{margin:0}</style><script src="/fixture.js"></script>');}
+ const f=outputFiles.find(f=>f.path.endsWith(req.url));if(!f){res.statusCode=404;return res.end();}
+ res.setHeader('content-type',req.url.endsWith('.css')?'text/css':'application/javascript');res.end(f.contents);
+});
+const signal=new WebSocketServer({server,maxPayload:65536});
+signal.on('connection',(socket,req)=>{
+ const id=new URL(req.url,'http://localhost').searchParams.get('id');
+ if(!id||peers.has(id)){socket.close();return;}
+ peers.set(id,socket);socket.send(JSON.stringify({type:'OPEN'}));
+ socket.on('message',body=>{
+  const packet=JSON.parse(String(body));
+  if(['OFFER','ANSWER','CANDIDATE','LEAVE'].includes(packet.type)&&packet.dst){
+   peers.get(packet.dst)?.send(JSON.stringify({...packet,src:id}));
+  }
+ });
+ socket.on('close',()=>peers.delete(id));
+});
+let browser;
+try{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ ({outputFiles}=await build({stdin:{contents:fixture,resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'browser',write:false,outdir:'virtual-build',entryNames:'fixture',define:{'process.env.NODE_ENV':'"production"'},plugins:live?[]:[{
+  name:'hermetic-peerjs-signaling',setup:b=>b.onLoad({filter:/insideNetwork\.ts$/},async ({path})=>{
+   const source=await readFile(path,'utf8');
+   const from="const configure={host:'0.peerjs.com',port:443,secure:true,path:'/'};";
+   assert(source.includes(from));
+   return {loader:'ts',contents:source.replace(from,"const configure={host:'127.0.0.1',port:"+server.address().port+",secure:false,path:'/',config:{iceServers:[]}};")};
+  }),
+ }]}));
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-features=WebRtcHideLocalIpsWithMdns','--allow-loopback-in-peer-connection']});
+ const pages=await Promise.all([[1280,800],[390,844],[844,390]].map(([width,height],i)=>browser.newPage({viewport:{width,height},hasTouch:i>0,isMobile:i>0})));
+ const errors=[];for(const p of pages){p.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});p.on('response',r=>{if(r.status()>=400)console.error(r.status(),r.url());});}
+ const url='http://127.0.0.1:'+server.address().port+'/';
+ const phase=(p,name)=>p.locator('[data-phase="'+name+'"]').waitFor({timeout:22000});
+ const button=(p,name)=>p.getByRole('button',{name,exact:true});
+ await Promise.all(pages.map(p=>p.goto(url,{waitUntil:'domcontentloaded'})));
+ const host=pages[0];await button(host,'部屋をつくる').click();await phase(host,'lobby');
+ const code=await host.getByTestId('inside-invite').innerText();
+ for(const guest of pages.slice(1)){await guest.getByLabel('招待コード').fill(code);await button(guest,'参加する').click();await phase(guest,'lobby');}
+ await button(host,'ゲーム開始').click();
+ await Promise.all(pages.map(p=>phase(p,'topic')));
+ let answerer;for(const p of pages)if(await p.getByTestId('inside-topic').count())answerer=p;
+ assert(answerer);
+ const first=await answerer.getByTestId('inside-topic').innerText();
+ await button(answerer,'お題を変える').click();
+ await answerer.waitForFunction(first=>document.querySelector('[data-testid="inside-topic"]')?.textContent!==first,first);
+ const topic=await answerer.getByTestId('inside-topic').innerText();
+ await button(answerer,'分かる').click();
+ await Promise.all(pages.map(p=>phase(p,'insider')));
+ let insider;for(const p of pages)if(await button(p,'お題を確認した').count())insider=p;
+ assert(insider&&insider!==answerer);
+ const ordinary=pages.find(p=>p!==insider&&p!==answerer);
+ assert.equal(await ordinary.getByTestId('inside-topic').count(),0);
+ await button(insider,'お題を確認した').click();
+ await Promise.all(pages.map(p=>phase(p,'question')));
+ let asker;for(const p of pages)if(await p.getByLabel('あなたの順番です').count())asker=p;
+ assert(asker);await asker.getByLabel('あなたの順番です').fill('食べ物ですか？');
+ await button(asker,'質問する').click();
+ await phase(answerer,'answer');
+ await answerer.getByRole('log').getByText('食べ物ですか？',{exact:true}).waitFor();
+ if(process.env.INSIDE_SHOTS){
+  await mkdir(process.env.INSIDE_SHOTS,{recursive:true});
+  await pages[1].screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-portrait.png'});
+ }
+ await button(answerer,'わからない').click();
+ await phase(ordinary,'question');
+ if(asker===ordinary){
+   await button(insider,'パス').click();
+   await ordinary.getByLabel('あなたの順番です').waitFor();
+ }
+ await ordinary.getByLabel('あなたの順番です').fill(topic);
+ await button(ordinary,'答えを送る').click();
+ await Promise.all(pages.map(p=>phase(p,'judge')));
+ assert.equal(await ordinary.getByTestId('inside-topic').count(),0);
+ for(const p of pages)await button(p,'NO').click();
+ await Promise.all(pages.map(p=>phase(p,'suspect')));
+ const insiderName=(await insider.locator('.inl-role').innerText()).includes('インサイダー');
+ assert(insiderName);
+ // In this three-player match the only two candidates include the correct guesser.
+ const guesserLabel=(await ordinary.locator('.inl-line.solved small').innerText()).trim();
+ const names=await host.locator('.inl-suspects button').allTextContents();
+ const picked=names.find(v=>v!==guesserLabel);assert(picked);
+ for(const p of pages)await button(p,picked).click();
+ await Promise.all(pages.map(p=>phase(p,'result')));
+ for(const p of pages)await p.getByText('インサイダーを見破った！',{exact:true}).waitFor();
+ assert.deepEqual(errors,[]);
+ console.log('PASS 3 independent browser players: join, private topic, question, answer, guessing and two votes');
+}finally{await browser?.close();for(const client of signal.clients)client.terminate();signal.close();await new Promise(resolve=>server.close(resolve));}

@@ -38,7 +38,7 @@ export function CampaignPanels({lang,state,snapshot,onSave,onClose,onTravel,mina
   const residentPlaces={village:L('村','Village','むら'),inn:L('宿','Inn','やど'),woods:L('森','Woods','もり'),ridge:L('稜線','Ridge','おね'),party:L('同行中','In party','いっしょ')};
   const residentTasks={sleep:L('睡眠','Sleeping','ねている'),work:L('仕事','Working','しごと'),rest:L('休憩','Resting','ひとやすみ'),patrol:L('見回り','Patrolling','みまわり'),follow:L('同行','Following','いっしょ')};
   const tabs:ExpeditionTab[]=[
-  {id:'atlas',label:L('地図','Map','ちず'),content:snapshot&&<FantasiaAtlasPanel state={atlas} snapshot={snapshot}
+  {id:'atlas',label:L('地図','Map','ちず'),content:snapshot&&<FantasiaAtlasPanel lang={lang} state={atlas} snapshot={snapshot}
     onChange={next=>commit({...campaign,atlas:next})} onTravel={position=>onTravel({...campaign,atlas},position)} busy={false}/>},
   {id:'pack',label:L('持ち物','Pack','もちもの'),content:<>
     <p>{L('重さ','Weight','おもさ')} {stats.weight}/{stats.capacity} · {inventory.coins} {L('コイン','coins','コイン')}</p>

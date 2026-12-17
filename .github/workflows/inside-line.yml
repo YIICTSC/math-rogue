@@ -1,0 +1,33 @@
+name: Inside Line checks
+on:
+  push:
+    branches: [main, 'codex/inside-line*']
+    paths: ['src/mini-games/inside-line/**', 'scripts/test-inside-line*.mjs', '.github/workflows/inside-line.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: inside-line-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-inside-line.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: INSIDE_SHOTS=/tmp/inside-line-shots node scripts/test-inside-line-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inside-line-screenshots
+          path: /tmp/inside-line-shots

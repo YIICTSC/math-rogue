@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const {outputFiles:[file]}=await build({entryPoints:['src/mini-games/inside-line/insideMatch.ts'],bundle:true,write:false,format:'esm'});
+const {InsideMatch,MAX_INSIDE_PLAYERS}=await import('data:text/javascript;base64,'+Buffer.from(file.contents).toString('base64'));
+const t=1000;
+const go=(m,id,type,rest={},now=t)=>m.act(id,{type,...rest},now);
+function room(n=4){
+  const m=new InsideMatch('host',()=>0);
+  for(const id of Array.from({length:n-1},(_,i)=>'guest-'+i))assert(m.join(id));
+  return m;
+}
+function begin(m,replace=false){
+  assert(go(m,'host','start'));
+  assert.equal(m.view('guest-0').topic,undefined);
+  assert.equal(m.view('guest-1').role,'参加者');
+  assert(m.view('host').topic);
+  const before=m.view('host').topic;
+  if(replace){
+    assert(!go(m,'guest-0','replace'));
+    assert(go(m,'host','replace'));
+    assert.notEqual(m.view('host').topic,before);
+  }
+  assert(go(m,'host','ready'));
+  assert(m.view('guest-0').topic);
+  assert.equal(m.view('guest-1').topic,undefined);
+  assert(!go(m,'guest-1','ready'));
+  assert(go(m,'guest-0','ready'));
+}
+const full=room(MAX_INSIDE_PLAYERS);
+assert.equal(full.view('host').players.length,40);
+assert(!full.join('too-many'));
+assert(!go(room(2),'host','start'));
+assert(!go(room(),'guest-0','start'));
+const m=room();begin(m,true);
+assert.equal(m.view('guest-2').topic,undefined);
+assert(!m.join('late'));
+assert(!go(m,'guest-2','ask',{text:'動物ですか？'}));
+assert(!go(m,'guest-0','ask',{text:'x'.repeat(161)}));
+assert(go(m,'guest-0','ask',{text:'道具ですか？'}));
+assert(!go(m,'guest-0','answer',{text:'はい'}));
+assert(!go(m,'host','answer',{text:'教えません'}));
+assert(go(m,'host','answer',{text:'わからない'}));
+assert.equal(m.view('guest-1').turn,'guest-1');
+assert(go(m,'guest-1','guess',{text:'鉛筆！'}));
+assert.equal(m.phase,'judge');assert.equal(m.view('guest-1').guesser,'guest-1');
+for(const p of m.players){
+ assert(go(m,p.id,'vote',{value:'no'}));
+ assert(!go(m,p.id,'vote',{value:'no'})||m.phase==='suspect');
+}
+assert.equal(m.phase,'suspect');assert.equal(m.view('host').insider,undefined);
+assert(!go(m,'guest-2','vote',{value:'host'}));
+for(const p of m.players)assert(go(m,p.id,'vote',{value:'guest-0'}));
+assert.equal(m.phase,'result');assert.equal(m.view('guest-1').found,true);
+assert.equal(m.view('guest-1').insider,'guest-0');
+assert(go(m,'host','again'));assert(m.join('another'));assert.equal(m.view('host').chat.length,0);
+const yes=room(3);begin(yes);assert(go(yes,'guest-0','ask',{text:'スイカ'}));
+for(const p of yes.players)assert(go(yes,p.id,'vote',{value:'yes'}));
+assert.equal(yes.phase,'result');assert.equal(yes.view('host').found,true);
+const timed=room();begin(timed);
+assert(!go(timed,'guest-0','ask',{text:'すいか'},t+20000));
+assert(timed.tick(t+20000));assert.equal(timed.view('host').turn,'guest-1');
+assert(timed.drop('guest-1',t+20001));assert.equal(timed.view('host').turn,'guest-2');
+assert(timed.drop('guest-0',t+20002));assert.equal(timed.phase,'result');
+const cap=room(40);begin(cap);
+for(let i=0;i<78;i++){
+ const p=cap.view('host').turn;
+ assert(go(cap,p,'ask',{text:'動物？'}));assert(go(cap,'host','answer',{text:'いいえ'}));
+}
+assert.equal(cap.view('guest-38').chat.length,120);
+assert(!Object.hasOwn(cap.view('guest-38'),'topic'));
+console.log('PASS capacity 40, secret projections, topic rotation, turn/answer restrictions, both vote routes, disconnect and deadlines');

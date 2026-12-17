@@ -588,7 +588,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     if(buying?(conversation.current!=='home-buy'||near!=='door'):(conversation.current!=='home-storage'||near!=='storage'))return;
     const previous=campaignRef.current, oldHome=housingRef.current, current=previous??newFantasiaCampaign();
     const result=fantasiaHousingAction(current.inventory,oldHome,action);
-    if(!result.ok){
+    if(result.ok===false){
       const words:Record<FantasiaHousingError,string>={
         invalid:L('変更できませんでした。','Could not apply the change.','へんこう できませんでした。'),
         owned:L('購入済みです。','You already own this home.','もう かっています。'),

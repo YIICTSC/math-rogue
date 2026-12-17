@@ -1,0 +1,132 @@
+export const MAX_INSIDE_PLAYERS=40;
+export type Phase='lobby'|'topic'|'insider'|'question'|'answer'|'judge'|'suspect'|'result';
+export type Vote='yes'|'no';
+export type ChatLine={by:string;text:string;kind:'question'|'answer'|'guess'|'solved'|'notice'};
+export type Player={id:string;name:string};
+type Command={type:'start'|'replace'|'ready'|'skip'|'again'}|{type:'ask'|'guess';text:string}|{type:'answer';text:'はい'|'いいえ'|'わからない'}|{type:'vote';value:string};
+const topics=[
+ ['すいか','スイカ','西瓜'],['えんぴつ','鉛筆','エンピツ'],['ランドセル','らんどせる'],['くじら','クジラ','鯨'],
+ ['とけい','時計','トケイ'],['ひこうき','飛行機','ヒコウキ'],['ひまわり','ヒマワリ','向日葵'],['サッカーボール','さっかーぼーる'],
+ ['ゆきだるま','雪だるま','雪ダルマ','ユキダルマ'],['ピアノ','ぴあの'],['カレーライス','かれーらいす','カレー'],
+ ['しゃぼんだま','シャボン玉','シャボンダマ','しゃぼん玉'],['じてんしゃ','自転車','ジテンシャ'],['ぺんぎん','ペンギン'],
+ ['かさ','傘','カサ'],['りんご','リンゴ','林檎'],['バス','ばす'],['つき','月','ツキ'],['ぼうし','帽子','ボウシ'],
+ ['としょかん','図書館','トショカン'],['アイスクリーム','あいすくりーむ','アイス'],['たこやき','タコ焼き','たこ焼き'],
+ ['カメラ','かめら'],['おにぎり','オニギリ','おむすび'],['けしごむ','消しゴム','消しごむ','ケシゴム'],
+ ['めがね','眼鏡','メガネ'],['うさぎ','ウサギ','兎'],['ぞう','ゾウ','象'],['ほし','星','ホシ'],['ロケット','ろけっと'],
+] as const;
+const norm=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/gu,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s。！？?!、,.]/gu,'');
+const validId=(id:string)=>/^[a-z0-9-]{1,64}$/i.test(id);
+export type View={players:Player[];me:string;host:string;respondent?:string;phase:Phase;role:'回答者'|'インサイダー'|'参加者';topic?:string;turn?:string;guesser?:string;end:number;chat:ChatLine[];voted:boolean;voteCount:number;eligible:number;judgment?:{yes:number;no:number};suspected?:string;insider?:string;found?:boolean;note?:string;round:number;};
+export class InsideMatch{
+  players:Player[]=[];
+  phase:Phase='lobby';
+  respondent=''; insider=''; guesser=''; turn='';suspected='';
+  private topic=-1; private log:ChatLine[]=[]; private votes=new Map<string,string>();
+  private nextName=1; private deadline=0; private roundDeadline=0;
+  private judgment?:{yes:number;no:number}; private found?:boolean; private note?:string;
+  private round=0;
+  constructor(readonly host:string,private random=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}){this.join(host);}
+  join(id:string){if(!validId(id)||this.phase!=='lobby'||this.players.length>=MAX_INSIDE_PLAYERS||this.has(id))return false;this.players.push({id,name:'調査員 '+String(this.nextName++).padStart(2,'0')});return true;}
+  has(id:string){return this.players.some(p=>p.id===id);}
+  drop(id:string,now:number){
+    const index=this.players.findIndex(p=>p.id===id);if(index<0)return false;
+    this.players.splice(index,1);this.votes.delete(id);
+    if(this.phase==='lobby'||this.phase==='result')return true;
+    if(this.players.length<3||id===this.respondent||id===this.insider){
+      this.finish(false,'参加者の退出により、このラウンドを終了しました。');return true;
+    }
+    if((this.phase==='question'||this.phase==='answer')&&id===this.turn){
+      this.turn=this.nextTurn(index-1);this.set('question',now+20000);
+    }
+    if(this.phase==='judge'||this.phase==='suspect')this.tally(now);
+    return true;
+  }
+  private set(phase:Phase,deadline=0){this.phase=phase;this.deadline=deadline;}
+  private nextTurn(index:number){for(let n=1;n<=this.players.length;n++){const p=this.players[(index+n)%this.players.length];if(p.id!==this.respondent)return p.id;}return '';}
+  private push(line:ChatLine){this.log=[...this.log.slice(-119),line];}
+  private newTopic(){let pick=Math.floor(this.random()*(topics.length-(this.topic<0?0:1)));if(this.topic>=0&&pick>=this.topic)pick++;this.topic=pick;}
+  private reset(){this.respondent=this.insider=this.guesser=this.turn=this.suspected='';this.topic=-1;this.log=[];this.votes.clear();this.judgment=undefined;this.found=undefined;this.note=undefined;this.roundDeadline=0;}
+  private finish(found:boolean,note?:string){this.found=found;this.note=note;this.set('result');}
+  private eligible(id:string){return this.has(id)&&id!==this.respondent;}
+  private tally(now:number,force=false){
+    if(!force&&this.votes.size<this.players.length)return;
+    if(this.phase==='judge'){
+      const yes=[...this.votes.values()].filter(v=>v==='yes').length,no=this.votes.size-yes;
+      this.judgment={yes,no};
+      if(yes>no){this.suspected=this.guesser;this.finish(this.insider===this.guesser);return;}
+      this.votes.clear();this.set('suspect',now+45000);return;
+    }
+    const tally=new Map<string,number>();
+    for(const v of this.votes.values())if(this.eligible(v))tally.set(v,(tally.get(v)??0)+1);
+    const scores=[...tally].sort((a,b)=>b[1]-a[1]);
+    this.suspected=scores[0]&&scores[0][1]!==scores[1]?.[1]?scores[0][0]:'';
+    this.finish(this.suspected===this.insider,this.suspected?undefined:'最多票が並んだか、票が入らなかったため、特定できませんでした。');
+  }
+  tick(now:number){
+    if(!this.deadline)return false;
+    if((this.phase==='question'||this.phase==='answer')&&now>=this.roundDeadline){this.finish(false,'時間内にお題が当たりませんでした。');return true;}
+    if(now<this.deadline)return false;
+    switch(this.phase){
+      case 'topic':case 'insider': this.finish(false,'お題の確認時間が終了しました。');break;
+      case 'question':case 'answer':
+        this.push({by:'',text:'時間切れ。次の調査員に交代しました。',kind:'notice'});
+        this.turn=this.nextTurn(this.players.findIndex(p=>p.id===this.turn));this.set('question',now+20000);break;
+      case 'judge':case 'suspect':this.tally(now,true);break;
+      default:return false;
+    }
+    return true;
+  }
+  act(id:string,raw:unknown,now:number){
+    if(!this.has(id)||!raw||typeof raw!=='object')return false;
+    if(this.deadline&&(now>=this.deadline||((this.phase==='question'||this.phase==='answer')&&now>=this.roundDeadline)))return false;
+    const c=raw as Command;
+    if(c.type==='start'&&this.phase==='lobby'&&id===this.host&&this.players.length>=3){
+      this.reset();this.round++;
+      const a=Math.floor(this.random()*this.players.length);
+      const b=(a+1+Math.floor(this.random()*(this.players.length-1)))%this.players.length;
+      this.respondent=this.players[a].id;this.insider=this.players[b].id;
+      this.newTopic();this.set('topic',now+90000);return true;
+    }
+    if(c.type==='again'&&this.phase==='result'&&id===this.host){this.reset();this.set('lobby');return true;}
+    if(this.phase==='topic'&&id===this.respondent){
+      if(c.type==='replace'){this.newTopic();return true;}
+      if(c.type==='ready'){this.set('insider',now+45000);return true;}
+    }
+    if(this.phase==='insider'&&id===this.insider&&c.type==='ready'){
+      this.turn=this.nextTurn(-1);this.roundDeadline=now+8*60000;this.set('question',now+20000);return true;
+    }
+    if(this.phase==='question'&&id===this.turn){
+      if(c.type==='skip'){this.turn=this.nextTurn(this.players.findIndex(p=>p.id===id));this.set('question',now+20000);return true;}
+      if((c.type==='ask'||c.type==='guess')&&typeof c.text==='string'&&c.text.length<=160){
+        const word=c.text.trim().replace(/[\u0000-\u001f\u007f]/gu,' ');if(!word)return false;
+        const match=topics[this.topic].some(s=>norm(s)===norm(word));
+        if(match){
+          this.guesser=id;this.push({by:id,text:word,kind:'solved'});this.set('judge',now+45000);return true;
+        }
+        this.push({by:id,text:word,kind:c.type==='guess'?'guess':'question'});
+        if(c.type==='ask')this.set('answer',now+15000);
+        else{this.turn=this.nextTurn(this.players.findIndex(p=>p.id===id));this.set('question',now+20000);}
+        return true;
+      }
+    }
+    if(this.phase==='answer'&&id===this.respondent&&c.type==='answer'&&['はい','いいえ','わからない'].includes(c.text)){
+      this.push({by:id,text:c.text,kind:'answer'});
+      this.turn=this.nextTurn(this.players.findIndex(p=>p.id===this.turn));this.set('question',now+20000);return true;
+    }
+    if((this.phase==='judge'||this.phase==='suspect')&&c.type==='vote'&&!this.votes.has(id)){
+      const ok=this.phase==='judge'?c.value==='yes'||c.value==='no':typeof c.value==='string'&&this.eligible(c.value);
+      if(ok){this.votes.set(id,c.value);this.tally(now);return true;}
+    }
+    return false;
+  }
+  view(me:string):View{
+    const reveal=this.phase==='result';
+    const secret=(me===this.respondent&&this.phase!=='lobby')||(me===this.insider&&this.phase!=='topic'&&this.phase!=='lobby');
+    return {players:this.players.map(p=>({...p})),me,host:this.host,respondent:this.respondent,phase:this.phase,role:me===this.respondent?'回答者':me===this.insider&&this.phase!=='topic'?'インサイダー':'参加者',
+      ...(this.topic>=0&&(reveal||secret)?{topic:topics[this.topic][0]}:{}),turn:this.turn,guesser:this.guesser,
+      end:(this.phase==='question'||this.phase==='answer')?Math.min(this.deadline,this.roundDeadline):this.deadline,
+      chat:this.log.map(l=>({...l})),voted:this.votes.has(me),voteCount:this.votes.size,eligible:this.players.length,
+      judgment:this.judgment,round:this.round,...(reveal?{insider:this.insider,suspected:this.suspected,found:this.found,note:this.note}:{})};
+  }
+}
+

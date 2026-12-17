@@ -143,6 +143,7 @@ const LAUNCHER_CAPTIONS: Record<string, readonly [string, string, string]> = {
   STONE_GLOW: ['石ころの\n煌めき', 'Stone Glow', 'いしころの\nきらめき'],
   SCHOOL_TRPG: ['フロンティア', 'Frontier', 'ふろんてぃあ'],
   LEARNING_TCG: ['学習ローグ\nTCG', 'Learning TCG', 'がくしゅう\nろーぐTCG'],
+  INSIDE_LINE: ['インサイドライン', 'Inside Line', 'いんさいどらいん'],
   GAKURO_FANTASIA: ['Gakurodia', 'Gakurodia', 'Gakurodia'],
   STAR_RESCUE: ['計算\nシューティング', 'Star\nRescue', 'けいさん\nシューティング'],
   GAKURO_MONSTERS: ['学モン', 'Gakumon', 'がくモン'],
@@ -152,6 +153,7 @@ const LAUNCHER_CAPTIONS: Record<string, readonly [string, string, string]> = {
 
 const launchLanguage = (mode: LanguageMode) => mode === 'ENGLISH' ? 1 : mode === 'HIRAGANA' ? 2 : 0;
 const loadIcon = (id: string) => {
+  if (id === 'INSIDE_LINE') return new URL('../mini-games/inside-line/icon.svg', import.meta.url).href;
   if (id === 'WINDLETTER') return new URL('../mini-games/windletter/icon.svg', import.meta.url).href;
   if (id === 'STAR_RESCUE') return assetUrl('images/star-rescue/icon.webp');
   if (id === 'GAKURO_MONSTERS') return assetUrl('sprites/mini-game-launcher/gakuro-monsters.webp');
