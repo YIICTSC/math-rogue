@@ -58,6 +58,7 @@ class ReleaseTests(unittest.TestCase):
             worker = Thread(target=server.handle_request, daemon=True)
             worker.start()
             transport = play["upload_transport"]()
+            self.assertEqual(transport.timeout, 1800)
             transport.proxy_info = None  # loopback test server
             response, _ = transport.request(f"http://127.0.0.1:{server.server_port}/", "PUT")
             self.assertEqual(response.status, 308)

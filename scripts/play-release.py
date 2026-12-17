@@ -82,7 +82,8 @@ def execute(edits, args, mode):
     while result is None:
         progress, result = request.next_chunk(num_retries=5)
         if progress:
-            print(f"Uploaded {progress.progress():.0%}", flush=True)
+            print(f"Uploaded {progress.progress():.2%}", flush=True)
+    print("Google Play acknowledged the bundle", flush=True)
     if int(result["versionCode"]) != code:
         raise RuntimeError("Unexpected bundle versionCode")
     keep.append(dict(name=name, status="draft", versionCodes=[str(code)]))
@@ -97,7 +98,8 @@ def upload_transport():
     from googleapiclient.http import build_http
     # Google uses HTTP 308 without Location to acknowledge intermediate chunks.
     transport = build_http()
-    transport.timeout = 300
+    # Play may spend several minutes processing multi-GB bundles on the final PUT.
+    transport.timeout = 1800
     return transport
 
 
