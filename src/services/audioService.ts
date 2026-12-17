@@ -9,6 +9,7 @@ import {isScene} from '../music-creator/project';
 import {techniqueVoiceParts,dungeonTechniqueKey,type TechniqueSpeechMode,type VoicePart} from '../components/school-dungeon/techniques/voiceParts';
 import {isGameAudioInterrupted, prepareWebAudioSession, registerGameAudio, resumeGameAudio} from './webAudioSession';
 import { stopQuestionSpeech } from './questionSpeech';
+import {createShortPcmWave} from './shortPcmWave';
 import lanternVoiceManifest from '../mini-games/lantern-war/voiceManifest.json';
 import {crossGameBattleClips} from '../mini-games/lantern-war/battleVoiceBank';
 import {sportsVoicePath,sportsVoiceDuration,sportsVoiceAvailable} from '../mini-games/shared/sportsVoices';
@@ -285,6 +286,7 @@ class AudioService {
   private traditionalSoundGeneration = 0;
   private traditionalSoundTake: Partial<Record<TableMaterial, number>> = {};
   private htmlSfxLevels = new WeakMap<HTMLAudioElement, number>();
+  private htmlSfxBakedLevels = new WeakMap<HTMLAudioElement, number>();
   private miniRushGeneration = 0;
   private rpgHeroVoice: {theme:'high-school'|'magic';heroId:string}|null=null;
   public setRpgHeroVoice(voice:{theme:'high-school'|'magic';heroId:string}|null){this.rpgHeroVoice=voice;}
@@ -783,6 +785,15 @@ class AudioService {
   }
 
   private applyHtmlSfxVolume(name: string, audio: HTMLAudioElement) {
+      const bakedLevel = this.htmlSfxBakedLevels.get(audio);
+      if (bakedLevel !== undefined) {
+          const unchanged = bakedLevel === this.sfxVolume && bakedLevel > 0;
+          // The clip was encoded at the requested level. If it changes while
+          // the short cue is still playing, silence the old clip.
+          const muted = !unchanged || this.isMuted || !this.isPlaybackActive();
+          if (audio.muted !== muted) audio.muted = muted;
+          return unchanged;
+      }
       const level = Math.min(1, Math.max(0, this.htmlSfxLevels.get(audio) ?? 1));
       const volume = this.isVoiceSfxName(name)
           ? Math.min(1, this.voiceVolume * level)
@@ -2222,6 +2233,7 @@ class AudioService {
       level = 1,
       stillActive = () => true,
       startTimeoutMs = 1500,
+      bakedLevel?: number,
   ): Promise<boolean> {
       const lifecycle = this.appLifecycleGeneration;
       const canPlay = () => stillActive() && performance.now() < startDeadline && !this.isMuted && this.isPlaybackActive()
@@ -2238,6 +2250,7 @@ class AudioService {
               audio = element;
               audio.preload = 'auto';
               this.htmlSfxLevels.set(audio, level);
+              if (bakedLevel !== undefined) this.htmlSfxBakedLevels.set(audio, bakedLevel);
               if (!this.applyHtmlSfxVolume(name, audio)) {
                   audio.removeAttribute('src');
                   return false;
@@ -2351,21 +2364,51 @@ class AudioService {
       });
   }
 
-  /** Procedural Study Monsters move PCM routed only through the existing master SFX bus. */
+  /** Preserve original move/weakness cues even when mobile WebKit's
+   * AudioContext is suspended while native media is healthy. */
   public playGakuroMonstersSynth(samples:()=>Float32Array<ArrayBuffer>|undefined,sampleRate:number,stillActive:()=>boolean) {
+      if (!this.canPlaySfx() || !stillActive() || !Number.isInteger(sampleRate) || sampleRate < 8000 || sampleRate > 48000) return;
       const name = 'gakuro-monsters/move-synth';
       const generation = (this.sfxPlaybackGenerations.get(name) ?? 0) + 1;
       this.sfxPlaybackGenerations.set(name, generation);
-      this.runSfxWhenReady(() => {
-          if (!this.ctx || !stillActive() || this.sfxPlaybackGenerations.get(name) !== generation) return;
+      const lifecycle = this.appLifecycleGeneration;
+      const deadline = performance.now() + 450;
+      const canStart = () => stillActive() && this.canPlaySfx()
+          && this.appLifecycleGeneration === lifecycle && this.sfxPlaybackGenerations.get(name) === generation
+          && performance.now() < deadline;
+      let rendered: Float32Array<ArrayBuffer> | undefined;
+      try { rendered = samples(); } catch { return; }
+      if (!rendered || !rendered.length || rendered.length > sampleRate) return;
+      const pcm = rendered;
+      const bufferSource = () => {
+          if (!this.ctx || !canStart() || this.ctx.state !== 'running') return false;
           try {
-              const pcm = samples();
-              if (!pcm || !pcm.length || pcm.length > sampleRate) return;
               const buffer = this.ctx.createBuffer(1, pcm.length, sampleRate);
-              buffer.copyToChannel(pcm, 0);
-              this.startSfxSource(name, buffer, 700, false, .91);
-          } catch { /* Unsupported/expired audio is non-blocking for combat. */ }
-      }, 280);
+              buffer.getChannelData(0).set(pcm);
+              return this.startSfxSource(name, buffer, 700, false, .91);
+          } catch { return false; }
+      };
+      const tryWebAudio = () => {
+          if (canStart()) this.runSfxWhenReady(bufferSource, Math.max(0, deadline - performance.now()));
+      };
+      const mobileApple = typeof navigator !== 'undefined' && (
+          /iPhone|iPad|iPod/i.test(navigator.userAgent)
+          || (/Mac/i.test(navigator.platform) && navigator.maxTouchPoints > 1)
+      );
+      if (!IS_IOS_BUILD && !mobileApple && !this.foregroundRecoveryPromise && bufferSource()) return;
+      const bakedLevel = this.sfxVolume;
+      let url: string;
+      try {
+          const wav = createShortPcmWave(pcm, sampleRate, bakedLevel * .91 * MASTER_PLAYBACK_GAIN);
+          url = URL.createObjectURL(new Blob([wav], {type:'audio/wav'}));
+      } catch { tryWebAudio(); return; }
+      // Invoke play() in the card tap rather than waiting for context recovery
+      // to consume the gesture and the short presentation window.
+      void this.playHtmlSfx(name, [url], 700, false, generation, deadline, 1,
+          () => stillActive() && bakedLevel === this.sfxVolume, 160, bakedLevel)
+          .then(played => { if (!played) tryWebAudio(); })
+          .catch(tryWebAudio)
+          .finally(() => URL.revokeObjectURL(url));
   }
 
   public stopGakuroMonstersSynth() {
