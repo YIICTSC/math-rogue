@@ -413,3 +413,8 @@
  .sr-root .sr-free .sr-middle{grid-area:3/3}
  .sr-root .sr-free [data-shoot]{grid-area:3/4}
 }
+
+/* Keep the stick inside the screen edge without shifting the shooting HUD. */
+.sr-root[data-wide] .sr-controls .sr-stick{
+  translate:18px -14px;
+}
