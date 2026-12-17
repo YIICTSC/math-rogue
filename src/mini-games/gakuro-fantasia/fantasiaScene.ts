@@ -21,7 +21,7 @@ type Options={
 export type FantasiaRuntime={
  setMove:(right:number,forward:number)=>void; setSprint:(sprint:boolean)=>void;
  look:(dx:number,dy:number,source?:'mouse'|'touch')=>void; jump:()=>void; toggleView:()=>void;
- setPaused:(paused:boolean)=>void; setPausedWorldMinute:(minute:number)=>void; setControls:(controls:FantasiaControls)=>void;
+ setPaused:(paused:boolean)=>void; setPausedWorldMinute:(minute:number)=>void; setPausedPosition:(position:FantasiaPosition)=>void; setControls:(controls:FantasiaControls)=>void;
  setSluiceFlow:(flow:SluiceFlow)=>void;
  clearControls:()=>void; getSnapshot:()=>FantasiaSnapshot; dispose:()=>void;
 };
@@ -217,6 +217,10 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
   look,
   jump(){if(!paused)fantasiaJump(motion);},
   setControls(next){controls=normalizeFantasiaControls(next);},
+  setPausedPosition(position){
+   if(disposed||lost||!paused)return;
+   Object.assign(motion,createFantasiaMotion(position));repaint=true;report(performance.now(),true);
+  },
   setPausedWorldMinute(minute){
    if(disposed||lost||!paused||!validFantasiaMinute(minute))return;
    world=fantasiaSky(minute);repaint=true;report(performance.now(),true);

@@ -7,8 +7,8 @@ import {ruinInscriptionCopy} from './fantasiaRuinInscription';
 import {requestWords} from './fantasiaVillageRequestData';
 
 export const fieldJournalTitle=['探索手帳','Field journal','たんけんてちょう'] as const;
-export function FantasiaFieldJournal({lang,discoveries,allowCourt,onClose}:{
-  lang:LanguageMode; discoveries:readonly FantasiaDiscovery[]; allowCourt:boolean; onClose:()=>void;
+export function FantasiaFieldJournal({lang,discoveries,allowCourt,onClose,onExpedition}:{
+  lang:LanguageMode; discoveries:readonly FantasiaDiscovery[]; allowCourt:boolean; onClose:()=>void; onExpedition?:()=>void;
 }){
   const ref=useRef<HTMLDialogElement>(null);
  const heading=useRef<HTMLHeadingElement>(null);
@@ -31,6 +31,6 @@ export function FantasiaFieldJournal({lang,discoveries,allowCourt,onClose}:{
         <strong>{text(discoveryCopy(id).title)}</strong>
         <p>{text(id==='inscription'?ruinInscriptionCopy.clue:id==='courtRelief'?waterDividerWords.trail:discoveryCopy(id).text)}</p>
       </li>)}</ul>}
-    <footer><button type="button" data-fantasia-close-journal="" onClick={onClose}>{text(ruinInscriptionCopy.back)}</button></footer>
+    <footer>{onExpedition&&<button type="button" data-fantasia-open-expedition="" onClick={onExpedition}>{text(['旅の支度','Expedition','たびの したく'])}</button>}<button type="button" data-fantasia-close-journal="" onClick={onClose}>{text(ruinInscriptionCopy.back)}</button></footer>
   </dialog>;
 }

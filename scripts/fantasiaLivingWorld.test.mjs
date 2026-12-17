@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {initialLivingWorld, readLivingWorld, residentsAt, livingAction} from '../src/mini-games/gakuro-fantasia/fantasiaLivingWorld.ts';
+const start=Object.freeze(initialLivingWorld());
+for(let minute=0;minute<1440;minute++){
+  const roster=residentsAt(start,minute);
+  assert.equal(roster.length,3);
+  assert.deepEqual(roster,residentsAt(start,minute+1440));
+}
+assert.equal(residentsAt(start,329.9)[0].task,'sleep');
+assert.equal(residentsAt(start,330)[0].task,'work');
+const travel=livingAction(start,600,{type:'recruit',id:'sora'});
+assert.equal(travel.state.follower,'sora');
+assert.equal(livingAction(travel.state,720,{type:'recruit',id:'mina'}).ok,false);
+assert.deepEqual(livingAction(travel.state,800,{type:'dismiss',id:'sora'}).state,start);
+const theft={type:'offense',crime:'theft',place:'village',visible:['mina','sora','mina']};
+assert.deepEqual(livingAction(start,50,{...theft,place:'inn'}).witnesses,[]);
+assert.deepEqual(livingAction(start,600,{...theft,place:'ridge'}).witnesses,[]);
+const caught=livingAction(travel.state,600,theft);
+assert.deepEqual(caught.witnesses,['mina']);
+assert.equal(caught.state.bounty,15);
+assert.equal(caught.state.follower,null);
+assert.equal(livingAction(caught.state,600,{type:'pay',coins:14}).ok,false);
+const paid=livingAction(caught.state,600,{type:'pay',coins:19});
+assert.equal(paid.cost,15);
+assert.deepEqual(paid.state,start);
+assert.equal(livingAction(start,600,{type:'service'}).ok,false);
+const two=livingAction(caught.state,600,{...theft,crime:'assault'});
+assert.equal(two.state.bounty,55);
+const work=livingAction(two.state,600,{type:'service'});
+assert.equal(work.minutes,120);
+assert.equal(work.state.bounty,35);
+assert.equal(work.state.serviceCount,1);
+assert.deepEqual(readLivingWorld(JSON.parse(JSON.stringify(work.state))),work.state);
+for(const bad of [null,{}, {...start,bounty:NaN},{...start,follower:'other'},{...start,bounty:1,follower:'mina'}])assert.equal(readLivingWorld(bad),null);
+console.log('PASS living world: 1440 minutes, schedules, witnesses, followers, fine and service, save validation');

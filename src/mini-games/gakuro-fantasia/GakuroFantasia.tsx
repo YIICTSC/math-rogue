@@ -2,13 +2,16 @@ import {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
 import type {LanguageMode} from '../../types';
 import {mountFantasiaScene} from './fantasiaScene';
-import type {FantasiaRuntime, FantasiaSnapshot} from './fantasiaScene';
+import type {FantasiaRuntime, FantasiaSnapshot, FantasiaPosition} from './fantasiaScene';
 import {parseFantasiaSave, readFantasiaSaveSlot, writeOwnedFantasiaSave} from './fantasiaSave';
 import type {FantasiaSave} from './fantasiaSave';
 import titleArt from './gakurodia-title-world.webp';
 import {readFantasiaControls,normalizeFantasiaControls,writeFantasiaControls,type FantasiaControls} from './fantasiaControlSettings';
 import FantasiaPauseMenu from './FantasiaPauseMenu';
-import {fantasiaClockText} from './fantasiaTime';
+import {CampaignPanels} from './FantasiaCampaignPanels';
+import type {FantasiaCampaign} from './fantasiaCampaign';
+import {fantasiaClockText,FANTASIA_TIME_CYCLE} from './fantasiaTime';
+import {discoverAtlas,ATLAS_MARKERS,atlasTravel,atlasBearing,type AtlasState} from './fantasiaAtlas';
 import {FANTASIA_HEROES,normalizeFantasiaHero,type FantasiaHero} from './fantasiaHeroes';
 import './gakuroFantasia.css';
 import {canOpenRuinEncounter,RUIN_SENTINEL_ID,ruinEncounterWords,type RuinVictoryStatus} from './fantasiaRuinEncounter';
@@ -36,9 +39,9 @@ const choose = (lang: LanguageMode) => (ja: string, en: string, hi: string) =>
   lang === 'ENGLISH' ? en : lang === 'HIRAGANA' ? hi : ja;
 
 type ExploreTarget=RequestTarget|FantasiaDiscovery|'inn'|'training-entry'|'ruin-entry';
-type ExploreDialog=ExploreTarget|'journal'|'sluice';
+type ExploreDialog=ExploreTarget|'journal'|'sluice'|'expedition';
 // North is -Z. Update only the ribbon, not the React field tree, while looking around.
-function alignWayfinder(ribbon:HTMLDivElement|null, pose:FantasiaSnapshot|null, stage:RequestStage) {
+function alignWayfinder(ribbon:HTMLDivElement|null, pose:FantasiaSnapshot|null, stage:RequestStage, atlas?:AtlasState) {
   if (!ribbon || !pose) return;
   const {x,z,yaw}=pose.position;
   const degrees=yaw*180/Math.PI;
@@ -46,10 +49,12 @@ function alignWayfinder(ribbon:HTMLDivElement|null, pose:FantasiaSnapshot|null, 
   ribbon.style.setProperty('--gf-heading',String(heading));
   const destination=stage==='accepted'?villageRequest.lantern:villageRequest.resident;
   const dx=destination.x-x,dz=destination.z-z;
-  const offset=(Math.atan2(dx,-dz)*180/Math.PI-heading+540)%360-180;
+  const pin=atlas?atlasBearing(atlas,pose.position):null;
+  const offset=pin?pin.angle*180/Math.PI:(Math.atan2(dx,-dz)*180/Math.PI-heading+540)%360-180;
   const marker=ribbon.querySelector<HTMLElement>('.gf-bearing');
   if (!marker) return;
-  marker.hidden=stage==='completed'||Math.hypot(dx,dz)<=2.45;
+  marker.hidden=!pin&&(stage==='completed'||Math.hypot(dx,dz)<=2.45);
+  marker.dataset.waypoint=String(Boolean(pin));
   marker.style.left=Math.max(4,Math.min(96,50+offset/1.8))+'%';
   marker.dataset.edge=offset < -82?'west':offset>82?'east':'';
 }
@@ -77,6 +82,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const discoveryRef=useRef(discoveries);
   const [discoverySaveFailed,setDiscoverySaveFailed]=useState(false);
   const journalButton=useRef<HTMLButtonElement>(null);
+  const [campaign,setCampaign]=useState<FantasiaCampaign|undefined>(initial?.campaign);
+  const campaignRef=useRef(campaign);
   const [stage,setStage] = useState<RequestStage>(initial?.villageRequest??'offered');
   const [requestSaveFailed,setRequestSaveFailed] = useState(false);
   const [nearby,setNearby] = useState<ExploreTarget|null>(null);
@@ -102,7 +109,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const failureBack = useRef<HTMLButtonElement>(null);
 
   const persist = (s:FantasiaSnapshot,minute:number,progress:RequestStage,findings:readonly FantasiaDiscovery[],force=false,firstVictory=ruinVictory.current, completion=sluiceCompletion.current) => {
-    const data: FantasiaSave = {version: 1, position: s.position, view: s.view, worldMinute: Math.floor(minute), ...(hero === 'traveler' ? {} : {hero}), ...(progress==='offered'?{}:{villageRequest:progress}), ...(findings.length?{discoveries:findings}:{}), ...(firstVictory?{ruinVictory:firstVictory}:{}), ...(completion?{sluiceCompletion:completion}:{})};
+    const data: FantasiaSave = {version: 1, position: s.position, view: s.view, worldMinute: Math.floor(minute), ...(hero === 'traveler' ? {} : {hero}), ...(progress==='offered'?{}:{villageRequest:progress}), ...(findings.length?{discoveries:findings}:{}), ...(firstVictory?{ruinVictory:firstVictory}:{}), ...(completion?{sluiceCompletion:completion}:{}), ...(campaignRef.current?{campaign:campaignRef.current}:{})};
     const key=JSON.stringify(data);
     if(!force&&key===lastSave.current&&readFantasiaSaveSlot()===saveOwner.current)return 'saved';
     const result=writeOwnedFantasiaSave(data,saveOwner.current);
@@ -112,6 +119,22 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const save = (progress:RequestStage=requestStage.current,findings=discoveryRef.current) => {
     const s=runtime.current?.getSnapshot()??latest.current;
     return s?persist(s,s.worldMinute,progress,findings)==='saved':null;
+  };
+  const commitCampaign=(next:FantasiaCampaign,advanceMinutes=0,position?:FantasiaPosition)=>{
+    const mounted=runtime.current;
+    if(!mounted||conversation.current!=='expedition'||document.hidden)return false;
+    const previous=campaignRef.current;
+    const pose=mounted.getSnapshot(), minute=(pose.worldMinute+advanceMinutes)%FANTASIA_TIME_CYCLE;
+    if(position&&!ATLAS_MARKERS.some(m=>{const p=atlasTravel(next.atlas,m.id,pose,false);return p?.x===position.x&&p.z===position.z;}))return false;
+    campaignRef.current=next;
+    if(persist(position?{...pose,position}:pose,minute,requestStage.current,discoveryRef.current,true)!=='saved'){
+      campaignRef.current=previous;
+      return false;
+    }
+    if(position)mounted.setPausedPosition(position);
+    if(advanceMinutes>0)mounted.setPausedWorldMinute(minute);
+    setCampaign(next);
+    return true;
   };
   const confirmInn = () => {
     const mounted=runtime.current;
@@ -152,7 +175,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   };
   const closeRequest = () => {
     if (!conversation.current) return;
-    const restoreJournalFocus=conversation.current==='journal';
+    const restoreJournalFocus=conversation.current==='journal'||conversation.current==='expedition';
     const closingSluice=conversation.current==='sluice';
     if(closingSluice) runtime.current?.setSluiceFlow(sluiceCompletion.current?'both':'dry');
     const restoreCanvasFocus=closingSluice||(conversation.current==='training-entry'||conversation.current==='ruin-entry')&&!fieldTraining.current;
@@ -248,7 +271,11 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     const onState = (s: FantasiaSnapshot) => {
       if (!active) return;
       latest.current = s;
-      alignWayfinder(ribbon.current,s,requestStage.current);
+      if(campaignRef.current){
+        const atlas=discoverAtlas(campaignRef.current.atlas,s.position);
+        if(atlas!==campaignRef.current.atlas){campaignRef.current={...campaignRef.current,atlas};setCampaign(campaignRef.current);}
+      }
+      alignWayfinder(ribbon.current,s,requestStage.current,campaignRef.current?.atlas);
       setNearby(exploreTarget(requestStage.current,s,Boolean(ruinVictory.current),canUnlockWaterDivider(discoveryRef.current,Boolean(ruinVictory.current))));
       node.dataset.fantasiaX = String(s.position.x);
       node.dataset.fantasiaZ = String(s.position.z);
@@ -412,7 +439,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       <button type="button" ref={failureBack} data-fantasia-exit="" onClick={onExit}>{back}</button>
     </div>}
     {status === 'ready' && <>
-      <div className="gf-wayfinder" aria-hidden="true" ref={el=>{ribbon.current=el;alignWayfinder(el,latest.current,stage);}}>
+      <div className="gf-wayfinder" aria-hidden="true" ref={el=>{ribbon.current=el;alignWayfinder(el,latest.current,stage,campaignRef.current?.atlas);}}>
         <div className="gf-bearings">{Array.from({length:13},(_,i)=>
           <span key={i} style={{left:((i-2)*25+50)+'%'}}>{directions[(i+6)%8]}</span>)}</div>
         <i className="gf-bearing" hidden />
@@ -486,7 +513,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     </div>
     {status === 'ready' && isFantasiaDiscovery(talk) && <FantasiaRuinInscriptionDialog saveFailed={discoverySaveFailed} target={talk} lang={languageMode} onClose={closeRequest} />}
     {status==='ready'&&talk==='sluice'&&<FantasiaSluiceDialog trial={trial} feedback={sluiceFeedback} lang={languageMode} onChoose={answerSluice} onClose={closeRequest}/>}
-    {status === 'ready' && talk && talk!=='sluice' && !isFantasiaDiscovery(talk) && talk!=='journal' && talk!=='inn' && talk!=='training-entry' && talk!=='ruin-entry' && <FantasiaVillageRequest stage={stage} target={talk} lang={languageMode} saveFailed={requestSaveFailed} onAction={applyRequest} onClose={closeRequest} />}
+    {status === 'ready' && talk && talk!=='sluice' && !isFantasiaDiscovery(talk) && talk!=='journal' && talk!=='expedition' && talk!=='inn' && talk!=='training-entry' && talk!=='ruin-entry' && <FantasiaVillageRequest stage={stage} target={talk} lang={languageMode} saveFailed={requestSaveFailed} onAction={applyRequest} onClose={closeRequest} />}
     {status === 'ready' && (talk==='training-entry'||talk==='ruin-entry') && !inTraining &&
       <FantasiaTrainingEntryDialog ruin={talk==='ruin-entry'} lang={languageMode} onConfirm={startFieldTraining} onClose={closeRequest} />}
     {status === 'ready' && inTraining && <div data-fantasia-field-training={talk==='ruin-entry'?undefined:''} data-fantasia-field-encounter={talk==='ruin-entry'?RUIN_SENTINEL_ID:undefined}>
@@ -498,7 +525,10 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       </Suspense>
     </div>}
     {status === 'ready' && talk==='inn' && <FantasiaInnDialog lang={languageMode} status={innStatus} onConfirm={confirmInn} onClose={closeRequest} />}
-    {status === 'ready' && talk==='journal' && <FantasiaFieldJournal lang={languageMode} discoveries={discoveries} allowCourt={Boolean(ruinVictory.current)} onClose={closeRequest} />}
+    {status === 'ready' && talk==='journal' && <FantasiaFieldJournal lang={languageMode} discoveries={discoveries} allowCourt={Boolean(ruinVictory.current)} onClose={closeRequest}
+      onExpedition={()=>{conversation.current='expedition';setTalk('expedition');}} />}
+    {status === 'ready' && talk==='expedition' && <CampaignPanels lang={languageMode} state={campaign}
+      snapshot={runtime.current?.getSnapshot()??latest.current} onSave={commitCampaign} onTravel={(state,position)=>{if(commitCampaign(state,25,position))closeRequest();}} onClose={closeRequest} />}
     {status === 'ready' && paused && <FantasiaPauseMenu languageMode={languageMode} settings={settings}
       onChange={updateControls} onResume={()=>setPause(false)} saved={settingsSaved} />}
   </section>;

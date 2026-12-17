@@ -1,3 +1,4 @@
+import {readFantasiaCampaign,type FantasiaCampaign} from './fantasiaCampaign';
 import {normalizeSluiceCompletion,type FantasiaSluiceCompletion} from './fantasiaSluice';
 import {normalizeRuinVictory,type RuinVictory} from './fantasiaRuinEncounter';
 import {normalizeFantasiaDiscoveries,type FantasiaDiscovery} from './fantasiaDiscoveryIds';
@@ -7,10 +8,10 @@ import {validFantasiaMinute} from './fantasiaTime';
 
 export const FANTASIA_SAVE_KEY = 'gakuro-fantasia:save:v1';
 export type FantasiaSavePosition = {x: number; z: number; yaw: number; pitch: number};
-export type FantasiaSave = {version: 1; position: FantasiaSavePosition; view: 'first' | 'third'; worldMinute?:number; hero?:FantasiaHero; villageRequest?:StoredRequestStage; discoveries?:readonly FantasiaDiscovery[]; ruinVictory?:RuinVictory; sluiceCompletion?:FantasiaSluiceCompletion};
+export type FantasiaSave = {version: 1; position: FantasiaSavePosition; view: 'first' | 'third'; worldMinute?:number; hero?:FantasiaHero; villageRequest?:StoredRequestStage; discoveries?:readonly FantasiaDiscovery[]; ruinVictory?:RuinVictory; sluiceCompletion?:FantasiaSluiceCompletion; campaign?:FantasiaCampaign};
 
 export function parseFantasiaSave(raw: string | null): FantasiaSave | null {
-  if (!raw || raw.length > 2048) return null;
+  if (!raw || raw.length > 16_384) return null;
   try {
     const p = JSON.parse(raw);
     if (p?.version !== 1 || (p.view !== 'first' && p.view !== 'third') || !p.position) return null;
@@ -22,7 +23,9 @@ export function parseFantasiaSave(raw: string | null): FantasiaSave | null {
     const ruinVictory=normalizeRuinVictory(p.ruinVictory);
     const discoveries=normalizeFantasiaDiscoveries(p.discoveries,Boolean(ruinVictory));
     const sluiceCompletion=normalizeSluiceCompletion(p.sluiceCompletion,discoveries,Boolean(ruinVictory));
+    const campaign=readFantasiaCampaign(p.campaign);
     return {version: 1, position: {x,z,yaw,pitch}, view: p.view,
+      ...(campaign ? {campaign} : {}),
       ...(ruinVictory ? {ruinVictory} : {}),
       ...(sluiceCompletion ? {sluiceCompletion} : {}),
       ...(discoveries.length ? {discoveries} : {}),
