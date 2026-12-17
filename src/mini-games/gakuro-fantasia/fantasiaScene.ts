@@ -1,3 +1,5 @@
+import {addMarshQuestOutcome} from './fantasiaMarshQuestScene';
+import type {MarshQuestState} from './fantasiaMarshQuest';
 import {advanceMounted,canMount,canDismount,MOUNT_STABLE} from './mount';
 import {createMountModel,animateMountModel} from './mountModel';
 import {type FantasiaRegion} from './fantasiaRegions';
@@ -26,6 +28,7 @@ export {FANTASIA_SPAWN} from './fantasiaEngine';
 
 type Options={
  region?:FantasiaRegion;
+ marshQuestOutcome?:MarshQuestState['route'];
  initial?:FantasiaPosition; initialView?:FantasiaSnapshot['view'];
  onState?:(state:FantasiaSnapshot)=>void;
  onUnavailable?:()=>void;
@@ -36,6 +39,7 @@ export type FantasiaRuntime={
  look:(dx:number,dy:number,source?:'mouse'|'touch')=>void; jump:()=>void; toggleView:()=>void;
  setPaused:(paused:boolean)=>void; setPausedWorldMinute:(minute:number)=>void; setPausedPosition:(position:FantasiaPosition)=>void; setControls:(controls:FantasiaControls)=>void;
  setMounted:(value:boolean,danger?:boolean)=>boolean;
+ setMarshQuestOutcome:(route:MarshQuestState['route'])=>void;
  setLivingActors:(poses:readonly LivingActorPose[], chestOpen?:boolean)=>void;
  setFieldEnemy:(enemy:FieldEnemyView|null)=>void;
  setSluiceFlow:(flow:SluiceFlow)=>void; setCaveStage:(stage:CaveStage)=>void;
@@ -78,7 +82,13 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    environment={setSluiceFlow(){},update(){}};
   }else environment=caveEnvironment??(marsh?createSaltMarsh(scene):createFantasiaWorld(scene));
   if(marsh||region==='heartland')scene.add(createFantasiaTransitStop(region,height));
-  if(marsh)addTideCavernEntrance(scene);
+  if(marsh){
+   addTideCavernEntrance(scene);
+   if(options.marshQuestOutcome){
+    addMarshQuestOutcome(scene,options.marshQuestOutcome,height);
+    canvas.dataset.marshQuestOutcome=options.marshQuestOutcome;
+   }
+  }
   else if(!cavern&&!home){
    addHeartlandGate(scene,terrainHeight);
    scene.add(createFantasiaHouseExterior(terrainHeight));
@@ -284,6 +294,10 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    riding=value;motion.moving=false;motion.sprinting=false;release();repaint=true;
    report(performance.now(),true);
    return true;
+  },
+  setMarshQuestOutcome(route){
+   if(disposed||lost||!marsh||canvas.dataset.marshQuestOutcome)return;
+   addMarshQuestOutcome(scene,route,height);canvas.dataset.marshQuestOutcome=route;repaint=true;
   },
   setLivingActors(poses,chestOpen){if(!disposed&&!lost){livingActors?.set(poses,chestOpen);repaint=true;}},
   setFieldEnemy(enemy){if(!disposed){fieldEnemy?.set(enemy);repaint=true;}},

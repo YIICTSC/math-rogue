@@ -1,3 +1,6 @@
+import {FantasiaMarshQuestDialog} from './FantasiaMarshQuestDialog';
+import {actMarshQuest,marshQuestCopy,marshQuestTarget,marshQuestWords,MARSH_QUEST_SITES,
+  type MarshQuestAction,type MarshQuestState,type MarshQuestSite} from './fantasiaMarshQuest';
 import {reedFordState} from './fantasiaReedFord';
 import {saltMarshHeight} from './fantasiaRegions';
 import {FantasiaTransitDialog} from './FantasiaTransitDialog';
@@ -62,7 +65,7 @@ const choose = (lang: LanguageMode) => (ja: string, en: string, hi: string) =>
 const FIELD_REWARD={briar:8,mist:12,slate:16,ember:24} as const;
 const earnedCoins=(combat:FieldCombat,enemy:FieldEncounter)=>Math.min(999999-combat.campaign.inventory.coins,FIELD_REWARD[enemy.id]);
 type ExploreTarget=RequestTarget|FantasiaDiscovery|'inn'|'training-entry'|'ruin-entry';
-type ExploreDialog=ExploreTarget|'journal'|'sluice'|'expedition'|'living'|'owned'|'home-buy'|'home-storage'|'transit';
+type ExploreDialog=ExploreTarget|'journal'|'sluice'|'expedition'|'living'|'owned'|'home-buy'|'home-storage'|'transit'|'marsh-quest';
 type HousingNear='door'|'exit'|'storage';
 function nearHome(region:FantasiaRegion,s:FantasiaSnapshot):HousingNear|null {
   if(!s.grounded||s.mounted)return null;
@@ -103,6 +106,11 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const housingRef=useRef(housing);
   const [housingNear,setHousingNear]=useState<HousingNear|null>(null);
   const [housingNotice,setHousingNotice]=useState('');
+  const [marshQuest,setMarshQuest]=useState<MarshQuestState|undefined>(initial?.marshQuest);
+  const marshQuestRef=useRef(marshQuest);
+  const [marshQuestSite,setMarshQuestSite]=useState<MarshQuestSite|null>(null);
+  const [marshQuestNotice,setMarshQuestNotice]=useState('');
+  const questDialogSite=useRef<MarshQuestSite|null>(null);
   const [marshDiscoveries,setMarshDiscoveries]=useState<readonly string[]>(initial?.marshDiscoveries??[]);
   const marshRef=useRef(marshDiscoveries);
   const transitioning=useRef(false);
@@ -174,8 +182,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const [innStatus,setInnStatus]=useState<InnStatus>('offer');
   const failureBack = useRef<HTMLButtonElement>(null);
 
-  const persist = (s:FantasiaSnapshot,minute:number,progress:RequestStage,findings:readonly FantasiaDiscovery[],force=false,firstVictory=ruinVictory.current, completion=sluiceCompletion.current, place:FantasiaRegion=region, regionFindings=marshRef.current,caveProgress=caveRef.current, nextCampaign=campaignRef.current) => {
-    const data: FantasiaSave = {version: 1,...(housingRef.current?{housing:housingRef.current}:{}),...(caveProgress?{caveStage:caveProgress}:{}), position: s.position, view: s.view, worldMinute: Math.floor(minute), ...(hero === 'traveler' ? {} : {hero}), ...(progress==='offered'?{}:{villageRequest:progress}), ...(findings.length?{discoveries:findings}:{}), ...(firstVictory?{ruinVictory:firstVictory}:{}), ...(completion?{sluiceCompletion:completion}:{}), ...(nextCampaign?{campaign:nextCampaign}:{}), ...(place==='heartland'?{}:{region:place}), ...(regionFindings.length?{marshDiscoveries:regionFindings}:{})};
+  const persist = (s:FantasiaSnapshot,minute:number,progress:RequestStage,findings:readonly FantasiaDiscovery[],force=false,firstVictory=ruinVictory.current, completion=sluiceCompletion.current, place:FantasiaRegion=region, regionFindings=marshRef.current,caveProgress=caveRef.current, nextCampaign=campaignRef.current, nextMarshQuest=marshQuestRef.current) => {
+    const data: FantasiaSave = {version: 1,...(housingRef.current?{housing:housingRef.current}:{}),...(caveProgress?{caveStage:caveProgress}:{}), position: s.position, view: s.view, worldMinute: Math.floor(minute), ...(hero === 'traveler' ? {} : {hero}), ...(progress==='offered'?{}:{villageRequest:progress}), ...(findings.length?{discoveries:findings}:{}), ...(firstVictory?{ruinVictory:firstVictory}:{}), ...(completion?{sluiceCompletion:completion}:{}), ...(nextCampaign?{campaign:nextCampaign}:{}), ...(place==='heartland'?{}:{region:place}), ...(regionFindings.length?{marshDiscoveries:regionFindings}:{}), ...(nextMarshQuest?{marshQuest:nextMarshQuest}:{})};
     const key=JSON.stringify(data);
     if(!force&&key===lastSave.current&&readFantasiaSaveSlot()===saveOwner.current)return 'saved';
     const result=writeOwnedFantasiaSave(data,saveOwner.current);
@@ -316,8 +324,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     const restoreJournalFocus=conversation.current==='journal'||conversation.current==='expedition';
     const closingSluice=conversation.current==='sluice';
     if(closingSluice) runtime.current?.setSluiceFlow(sluiceCompletion.current?'both':'dry');
-    const restoreCanvasFocus=conversation.current==='living'||conversation.current==='owned'||conversation.current==='home-buy'||conversation.current==='home-storage'||conversation.current==='transit'||closingSluice||(conversation.current==='training-entry'||conversation.current==='ruin-entry')&&!fieldTraining.current;
-    conversation.current=null;residentFocus.current=null;setTalk(null);setRequestSaveFailed(false);setDiscoverySaveFailed(false);
+    const restoreCanvasFocus=conversation.current==='living'||conversation.current==='owned'||conversation.current==='home-buy'||conversation.current==='home-storage'||conversation.current==='transit'||conversation.current==='marsh-quest'||closingSluice||(conversation.current==='training-entry'||conversation.current==='ruin-entry')&&!fieldTraining.current;
+    conversation.current=null;questDialogSite.current=null;residentFocus.current=null;setTalk(null);setRequestSaveFailed(false);setDiscoverySaveFailed(false);
     release();runtime.current?.setPaused(false);
     if(restoreJournalFocus)requestAnimationFrame(()=>journalButton.current?.focus({preventScroll:true}));
     if(restoreCanvasFocus)requestAnimationFrame(()=>host.current?.querySelector('canvas')?.focus({preventScroll:true}));
@@ -481,7 +489,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     release();runtime.current?.setPaused(true);
     if(document.pointerLockElement===host.current?.querySelector('canvas'))document.exitPointerLock?.();
     setCaveNear(false);setCavePoint(undefined);setRegionNear(false);setNearby(null);setNearResident(null);setNearChest(false);setFieldEnemy(null);
-    setHousingNear(null);setHousingNotice('');setFordState(null);setTransitNear(false);setTransitNotice('');
+    setHousingNear(null);setHousingNotice('');setFordState(null);setTransitNear(false);setTransitNotice('');setMarshQuestSite(null);
     setRegionPoint(undefined);setRegionNotice('');setSaveStatus(null);setStatus('loading');setRegion(dest);
   };
 
@@ -512,6 +520,47 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     campaignRef.current=next;setCampaign(next);
     conversation.current=null;setTalk(null);
     finishTravel(quote.destination,s,quote.position,quote.arrival);
+  };
+
+  const storySite=(s:FantasiaSnapshot,opened?:MarshQuestSite|null):MarshQuestSite|null=>{
+    if(region!=='salt-marsh'||!s.grounded||s.mounted||pauseRef.current||combatRef.current||fieldTraining.current||transitioning.current||document.hidden)return null;
+    const done=marshQuestRef.current?.phase==='done';
+    const target=marshQuestTarget(marshQuestRef.current);
+    const options=opened?[opened]:done?(['tower','pier','ford'] as const):target?[target]:[];
+    return options.find(site=>{
+      const p=MARSH_QUEST_SITES[site];
+      return Math.hypot(s.position.x-p.x,s.position.z-p.z)<=3.1;
+    })??null;
+  };
+
+  const openMarshQuest=()=>{
+    const s=runtime.current?.getSnapshot();
+    if(!s||conversation.current)return;
+    const site=storySite(s);
+    if(!site)return;
+    questDialogSite.current=site;setMarshQuestNotice('');
+    openExploreDialog('marsh-quest');
+  };
+
+  const applyMarshQuest=(action:MarshQuestAction)=>{
+    const mounted=runtime.current,s=mounted?.getSnapshot(),site=questDialogSite.current;
+    if(!mounted||!s||!site||conversation.current!=='marsh-quest'||!storySite(s,site))return;
+    const result=actMarshQuest(marshQuestRef.current,site,action);
+    if(!result)return;
+    const current=campaignRef.current??newFantasiaCampaign();
+    if(current.inventory.coins+result.reward>999999){
+      setMarshQuestNotice(L('所持コインが上限です。少し使ってから報酬を受け取ってください。','Your coin pouch is full. Spend some coins before claiming your reward.','コインが いっぱいです。すこし つかってから うけとって ください。'));return;
+    }
+    const next=result.reward?{...current,inventory:{...current.inventory,coins:current.inventory.coins+result.reward}}:current;
+    if(persist(s,s.worldMinute,requestStage.current,discoveryRef.current,true,ruinVictory.current,sluiceCompletion.current,region,
+       marshRef.current,caveRef.current,next,result.state)!=='saved'){
+      setMarshQuestNotice(marshQuestWords(marshQuestCopy.saveFailed,languageMode));return;
+    }
+    marshQuestRef.current=result.state;setMarshQuest(result.state);
+    campaignRef.current=next;setCampaign(next);
+    setMarshQuestNotice('');setMarshQuestSite(storySite(s));
+    if(result.state.phase==='done')mounted.setMarshQuestOutcome(result.state.route);
+    else closeRequest();
   };
 
   const useHome=()=>{
@@ -586,7 +635,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     const onState = (s: FantasiaSnapshot) => {
       if (!active||transitioning.current) return;
       latest.current = s;
-      setTransitNear(safeTransit(s));
+      setTransitNear(safeTransit(s));setMarshQuestSite(storySite(s));
       setFordState(region==='salt-marsh'?reedFordState(s.position.x,s.position.z,saltMarshHeight(s.position.x,s.position.z)):null);
       const homeTarget=nearHome(region,s);
       setHousingNear(homeTarget);
@@ -652,6 +701,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     latest.current = null;
     try {
       const mounted = mountFantasiaScene(node, {
+        marshQuestOutcome:marshQuestRef.current?.phase==='done'?marshQuestRef.current.route:undefined,
         initial: arrival.current?.pose??initial?.position,
         initialView: arrival.current?.view??initial?.view,
         initialWorldMinute: arrival.current?.minute??initial?.worldMinute,
@@ -858,7 +908,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       </button>}
       <FantasiaHousingHud lang={languageMode} near={housingNear} owned={Boolean(housing)} notice={housingNotice} onUse={useHome}/>
       <FantasiaRegionHud region={region} japanese={languageMode!=='ENGLISH'} nearby={regionNear&&!riding} discoveries={marshDiscoveries}
-        transitNear={transitNear} onTransit={openTransit} position={regionPoint} notice={regionNotice} onTravel={()=>travelRegion()} caveNear={caveNear} onCaveTravel={()=>travelRegion(true)} caveClaimed={caveStage===4}/>
+        transitNear={transitNear} onTransit={openTransit} marshQuest={marshQuest} questSite={marshQuestSite} onQuest={openMarshQuest} position={regionPoint} notice={regionNotice} onTravel={()=>travelRegion()} caveNear={caveNear} onCaveTravel={()=>travelRegion(true)} caveClaimed={caveStage===4}/>
       {region==='tide-cavern'&&status==='ready'&&<FantasiaCaveHud stage={caveStage} position={cavePoint} japanese={languageMode!=='ENGLISH'} onAction={doCaveAction}/>}
       {region==='heartland'&&!riding&&(!fieldEnemy&&(nearResident||nearChest)||campaign?.living.follower)&&<div className="gf-living-hud">
         {campaign?.living.follower&&<span data-living-follower={campaign.living.follower}>{L(residentNames[campaign.living.follower]+'が同行中',residentEnglish[campaign.living.follower]+' is with you',residentNames[campaign.living.follower]+'が いっしょ')}</span>}
@@ -955,6 +1005,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     {status==='ready'&&(talk==='home-buy'||talk==='home-storage')&&<FantasiaHousingDialog lang={languageMode}
       mode={talk==='home-buy'?'purchase':'storage'} inventory={(campaign??newFantasiaCampaign()).inventory}
       housing={housing} notice={housingNotice} onAction={applyHome} onClose={closeRequest}/>}
+    {status==='ready'&&talk==='marsh-quest'&&questDialogSite.current&&<FantasiaMarshQuestDialog lang={languageMode} site={questDialogSite.current}
+      state={marshQuest} notice={marshQuestNotice} onAction={applyMarshQuest} onClose={closeRequest}/>}
     {status==='ready'&&talk==='transit'&&<FantasiaTransitDialog lang={languageMode} region={region}
       minute={runtime.current?.getSnapshot().worldMinute??600} coins={(campaign??newFantasiaCampaign()).inventory.coins}
       notice={transitNotice} onConfirm={boardTransit} onClose={closeRequest}/>}

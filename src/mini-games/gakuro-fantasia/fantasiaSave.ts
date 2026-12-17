@@ -1,3 +1,4 @@
+import {normalizeMarshQuest,type MarshQuestState} from './fantasiaMarshQuest';
 import {readFantasiaHousing,type FantasiaHousing} from './fantasiaHousing';
 import {readFantasiaCampaign,type FantasiaCampaign} from './fantasiaCampaign';
 import {normalizeSluiceCompletion,type FantasiaSluiceCompletion} from './fantasiaSluice';
@@ -23,7 +24,7 @@ function readMarshDiscoveries(value:unknown):string[] {
 
 export const FANTASIA_SAVE_KEY = 'gakuro-fantasia:save:v1';
 export type FantasiaSavePosition = {x: number; z: number; yaw: number; pitch: number};
-export type FantasiaSave = {version: 1; housing?:FantasiaHousing; caveStage?: CaveStage; region?: FantasiaRegion; marshDiscoveries?: readonly string[]; position: FantasiaSavePosition; view: 'first' | 'third'; worldMinute?:number; hero?:FantasiaHero; villageRequest?:StoredRequestStage; discoveries?:readonly FantasiaDiscovery[]; ruinVictory?:RuinVictory; sluiceCompletion?:FantasiaSluiceCompletion; campaign?:FantasiaCampaign};
+export type FantasiaSave = {version: 1; housing?:FantasiaHousing; caveStage?: CaveStage; region?: FantasiaRegion; marshDiscoveries?: readonly string[]; marshQuest?:MarshQuestState; position: FantasiaSavePosition; view: 'first' | 'third'; worldMinute?:number; hero?:FantasiaHero; villageRequest?:StoredRequestStage; discoveries?:readonly FantasiaDiscovery[]; ruinVictory?:RuinVictory; sluiceCompletion?:FantasiaSluiceCompletion; campaign?:FantasiaCampaign};
 
 export function parseFantasiaSave(raw: string | null): FantasiaSave | null {
   if (!raw || raw.length > 16_384) return null;
@@ -44,12 +45,15 @@ export function parseFantasiaSave(raw: string | null): FantasiaSave | null {
     const sluiceCompletion=normalizeSluiceCompletion(p.sluiceCompletion,discoveries,Boolean(ruinVictory));
     const campaign=readFantasiaCampaign(p.campaign);
     const housing=readFantasiaHousing(p.housing);
+    const marshQuest=normalizeMarshQuest(p.marshQuest);
+    if(p.marshQuest!==undefined&&(!marshQuest||!campaign))return null;
     if((p.housing!==undefined&&(!housing||!campaign))||(p.region==='windward-home'&&!housing))return null;
     return {version: 1, position: {x,z,yaw,pitch}, view: p.view,
       ...(p.caveStage ? {caveStage:p.caveStage as CaveStage} : {}),
       ...(p.region !== undefined ? {region:p.region} : {}),
       ...(marshDiscoveries.length ? {marshDiscoveries} : {}),
       ...(campaign ? {campaign} : {}),
+      ...(marshQuest ? {marshQuest} : {}),
       ...(housing ? {housing} : {}),
       ...(ruinVictory ? {ruinVictory} : {}),
       ...(sluiceCompletion ? {sluiceCompletion} : {}),

@@ -1,3 +1,4 @@
+import {MARSH_QUEST_SITES,marshQuestCopy,marshQuestTarget,type MarshQuestSite,type MarshQuestState} from './fantasiaMarshQuest';
 import {REED_FORD_BANKS} from './fantasiaReedFord';
 import {transitStop} from './fantasiaTransit';
 import { useId, useState } from 'react';
@@ -14,12 +15,15 @@ type Props = {
   caveNear: boolean;
   transitNear: boolean;
   onTransit: () => void;
+  marshQuest?:MarshQuestState;
+  questSite:MarshQuestSite|null;
+  onQuest:()=>void;
   onCaveTravel: () => void;
   caveClaimed: boolean;
   position?: { x: number; z: number };
 };
 
-export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice, onTravel, position, caveNear, onCaveTravel, caveClaimed, transitNear, onTransit}: Props) {
+export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice, onTravel, position, caveNear, onCaveTravel, caveClaimed, transitNear, onTransit, marshQuest, questSite, onQuest}: Props) {
   const [open, setOpen] = useState(false);
   const panel = useId();
   if(region==='windward-home')return null;
@@ -33,6 +37,11 @@ export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice
   const distance = position && Math.round(Math.hypot(gate.x - position.x, gate.z - position.z));
   const bearing = position && Math.atan2(gate.x - position.x, position.z - gate.z) * 180 / Math.PI;
   const label = t('地域図', 'Routes');
+  const questTarget=marsh?marshQuestTarget(marshQuest):null;
+  const questPoint=questTarget?MARSH_QUEST_SITES[questTarget]:null;
+  const questTitle=marshQuestCopy.title[japanese?0:1];
+  const questDestination=questTarget?marshQuestCopy.sites[questTarget][japanese?0:1]:'';
+  const questDistance=questPoint&&position?Math.round(Math.hypot(position.x-questPoint.x,position.z-questPoint.z)):null;
   const stop=transitStop(region);
   const stopDistance=stop&&position?Math.round(Math.hypot(stop.x-position.x,stop.z-position.z)):null;
   const stopBearing=stop&&position?Math.atan2(stop.x-position.x,position.z-stop.z)*180/Math.PI:0;
@@ -54,6 +63,7 @@ export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice
             <circle r="8" fill={discoveries.includes(site.id) ? '#ffe2a7' : '#102633'} stroke="#dabe89"/>
             <text y="4" textAnchor="middle" fontSize="11" fontWeight="bold" fill={discoveries.includes(site.id) ? '#13212a' : '#fff'}>{i+1}</text>
           </g>)}
+          {questPoint&&<circle cx={questPoint.x} cy={questPoint.z} r="10" fill="none" stroke="#79ffc9" strokeWidth="1.5" strokeDasharray="2.5 1.7"/>}
           <circle cx={MARSH_CAVERN_GATE.x} cy={MARSH_CAVERN_GATE.z} r="3.6" fill="#be8cfb" stroke="#13212a" strokeWidth="1"/>
           {marsh && position && Math.abs(position.x) <= 50 && position.z >= -61 && position.z <= 31 && <circle cx={position.x} cy={position.z} r="3.6" fill="#60fadc" stroke="#112832" strokeWidth="1.5"/>}
         </svg>
@@ -65,12 +75,17 @@ export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice
             </div>;
           })}
           <div><b style={{color:'#5de4d8'}}>┋</b> {t('葦灯の浅瀬（近道）','Reedlight Ford · shortcut')}</div>
+          {marsh&&(questTarget||marshQuest?.phase==='done')&&<div data-marsh-quest-objective=""><b>✦</b> {questTitle}<br/>
+           {questTarget?questDestination+(questDistance!==null?' · '+questDistance:''):t('完了','Completed')}</div>}
           {stopDistance!==null&&<div><b style={{display:'inline-block',transform:'rotate('+stopBearing+'deg)'}}>↑</b> {t('定期便乗り場','Coach stop')} · {stopDistance}</div>}
           <div><b>◆</b> {t('潮光の洞窟','Tidelight Cavern')}{caveClaimed ? t(' · 真珠を発見',' · Pearl found') : ''}</div>
         </div>
       </div>
     </section>}
     <div className="gf-route-controls">
+      {marsh&&questSite&&<button type="button" data-marsh-quest-open={questSite} onClick={()=>{setOpen(false);onQuest();}}>
+       {marshQuest?.phase==='done'?t('依頼の記録','Quest record'):t('湿原の依頼','Marsh quest')}
+      </button>}
       {transitNear && <button type="button" data-fantasia-transit-open="" onClick={()=>{setOpen(false);onTransit();}}>{t('定期便に乗る','Take the coach')}</button>}
       {nearby && <button type="button" data-fantasia-travel="" data-region-travel=""
         onClick={() => { setOpen(false); onTravel(); }}>

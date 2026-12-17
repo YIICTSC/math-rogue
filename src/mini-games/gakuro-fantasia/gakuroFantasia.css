@@ -276,3 +276,9 @@
 }
 .gf-ford-hint strong,.gf-ford-hint span {display:block}
 .gf-ford-hint span {color:#beebdf; font-size:.78rem}
+
+.gf-marsh-choices {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.55rem;margin:.5rem 0}
+.gf-marsh-choices button {display:grid;gap:.2rem;text-align:start;align-content:start;background:#234743;border-color:#9ad6be}
+.gf-marsh-choices button small {font-size:.79rem;font-weight:400;color:#d5eddf}
+.gf-marsh-finished {color:#ffd47f}
+@media(max-width:480px) {.gf-marsh-choices {grid-template-columns:1fr}}
