@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {addFantasiaFord} from "./fantasiaFordScene";
 import {HEARTLAND_GATE,SALT_MARSH_GATE,SALT_MARSH_OBSTACLES,SALT_MARSH_ROADS,SALT_MARSH_SITES,
  saltMarshHeight as height,saltMarshRoadDistance} from './fantasiaRegions';
 import type {FantasiaSky} from './fantasiaTime';
@@ -122,6 +123,7 @@ export function createSaltMarsh(scene:T.Scene){
  const water=new T.Mesh(new T.PlaneGeometry(186,186).rotateX(-Math.PI/2),
   new T.MeshPhongMaterial({color:'#248d94',specular:'#86e2dc',shininess:34}));
  scene.add(water);
+ addFantasiaFord(scene,height);
  causeways(put);
  let seed=82761;
  const rand=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;

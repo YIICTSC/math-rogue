@@ -1,3 +1,5 @@
+import {reedFordState} from './fantasiaReedFord';
+import {saltMarshHeight} from './fantasiaRegions';
 import {FantasiaTransitDialog} from './FantasiaTransitDialog';
 import {nearTransit,transitQuote,TRANSIT_FARE} from './fantasiaTransit';
 import {FantasiaHousingDialog,FantasiaHousingHud} from './FantasiaHousingHud';
@@ -111,6 +113,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const [cavePoint,setCavePoint]=useState<{x:number;z:number}|undefined>();
   const [riding,setRiding]=useState(false);
   const [stableNear,setStableNear]=useState(false);
+  const [fordState,setFordState]=useState<ReturnType<typeof reedFordState>>(null);
   const [transitNear,setTransitNear]=useState(false);
   const [transitNotice,setTransitNotice]=useState('');
   const [regionNear,setRegionNear]=useState(false);
@@ -478,7 +481,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     release();runtime.current?.setPaused(true);
     if(document.pointerLockElement===host.current?.querySelector('canvas'))document.exitPointerLock?.();
     setCaveNear(false);setCavePoint(undefined);setRegionNear(false);setNearby(null);setNearResident(null);setNearChest(false);setFieldEnemy(null);
-    setHousingNear(null);setHousingNotice('');setTransitNear(false);setTransitNotice('');
+    setHousingNear(null);setHousingNotice('');setFordState(null);setTransitNear(false);setTransitNotice('');
     setRegionPoint(undefined);setRegionNotice('');setSaveStatus(null);setStatus('loading');setRegion(dest);
   };
 
@@ -584,6 +587,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       if (!active||transitioning.current) return;
       latest.current = s;
       setTransitNear(safeTransit(s));
+      setFordState(region==='salt-marsh'?reedFordState(s.position.x,s.position.z,saltMarshHeight(s.position.x,s.position.z)):null);
       const homeTarget=nearHome(region,s);
       setHousingNear(homeTarget);
       if(!homeTarget)setHousingNotice('');
@@ -842,6 +846,10 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         L('この端末に保存しました','Saved on this device','このたんまつに ほぞんしました') :
         L('保存できません。この端末の保存設定を確認してください。','Could not save. Check this device’s storage settings.','ほぞんできません。たんまつの ほぞんせっていを たしかめてください。')}</p>}
       <p className="gf-keyboard">{controls}</p>
+      {region==='salt-marsh'&&fordState&&<aside className="gf-ford-hint" data-fantasia-ford={fordState}>
+        <strong>{L('葦灯の浅瀬','Reedlight Ford','あしあかりの あさせ')}</strong>
+        <span>{fordState==='wade'?L('灯りの間を歩く','Stay between the lights','あかりの あいだを あるく'):L('灯りを目印に渡る','Follow the lights across','あかりを めじるしに わたる')}</span>
+      </aside>}
       {(riding||stableNear)&&<button type="button" className="gf-mount-control" data-fantasia-mount={riding?'dismount':'mount'} onClick={toggleMount}>
         {riding?fieldEnemy?L('戦うにはまず降りる','Dismount before battle','たたかう まえに おりる'):regionNear?L('門の前で降りる','Dismount at the gate','もんの まえで おりる'):L('風渡り鹿を降りる','Dismount Windstride','かぜわたりじかを おりる'):L('風渡り鹿に乗る','Ride Windstride','かぜわたりじかに のる')} <kbd aria-hidden="true">M</kbd>
       </button>}

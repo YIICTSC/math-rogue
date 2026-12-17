@@ -1,3 +1,4 @@
+import {REED_FORD_WADE_SPEED,reedFordState} from './fantasiaReedFord';
 /** Bounded exploration prototype. The initial region is deliberately local to
  * Fantasia: movement, terrain and save coordinates do not touch the RPG world. */
 import {type FantasiaRegion,saltMarshHeight,saltMarshBlocked,SALT_MARSH_SPAWN,HEARTLAND_GATE} from './fantasiaRegions';
@@ -154,14 +155,15 @@ export function advanceFantasia(s:FantasiaMotion,right:number,forward:number,spr
  const dt=clamp(elapsed||0,0,.05);
  if(!Number.isFinite(right)||!Number.isFinite(forward)){right=0;forward=0;}
  const scale=Math.max(1,Math.hypot(right,forward));
- const v=(sprint?9.1:5.35)*dt/scale,c=Math.cos(s.yaw),t=Math.sin(s.yaw);
+ const wading=region==='salt-marsh'&&reedFordState(s.x,s.z,height(s.x,s.z))==='wade';
+ const v=(wading?5.35*REED_FORD_WADE_SPEED:sprint?9.1:5.35)*dt/scale,c=Math.cos(s.yaw),t=Math.sin(s.yaw);
  const dx=(right*c+forward*t)*v,dz=(right*t-forward*c)*v;
  const oldX=s.x,oldZ=s.z;
  // Axis fallback gives predictable sliding instead of freezing into a wall.
  if(dx&&!blocked(s.x+dx,s.z,s.y))s.x+=dx;
  if(dz&&!blocked(s.x,s.z+dz,s.y))s.z+=dz;
  s.moving=Math.hypot(s.x-oldX,s.z-oldZ)>.0001;
- s.sprinting=s.moving&&sprint;
+ s.sprinting=s.moving&&sprint&&!wading;
  const ground=height(s.x,s.z);
  if(s.grounded){s.y=ground;return;}
  s.vertical-=18*dt;s.y+=s.vertical*dt;

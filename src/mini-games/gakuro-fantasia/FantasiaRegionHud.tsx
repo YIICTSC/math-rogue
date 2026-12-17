@@ -1,3 +1,4 @@
+import {REED_FORD_BANKS} from './fantasiaReedFord';
 import {transitStop} from './fantasiaTransit';
 import { useId, useState } from 'react';
 import { HEARTLAND_GATE, SALT_MARSH_GATE, SALT_MARSH_ROADS, MARSH_CAVERN_GATE, SALT_MARSH_SITES, type FantasiaRegion } from './fantasiaRegions';
@@ -47,6 +48,7 @@ export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice
         <svg viewBox="-54 -65 108 100" role="img" aria-label={wetland + t('の道・北が上',' trails · north up')}>
           <path fill="none" stroke="#477478" strokeWidth="1.3" d="M-54 6Q-18 17 3 3T54 0M-54 13Q-18 24 3 10T54 7M-52 -46Q-47 -55 -35 -57M-46 -42Q-41 -51 -29 -53"/>
           {SALT_MARSH_ROADS.map((road, i) => <polyline key={i} fill="none" stroke="#ebca88" strokeWidth="1.6" strokeLinejoin="round" points={road.map(p => p.x + "," + p.z).join(" ")}/>)}
+          <path d={'M'+REED_FORD_BANKS.map(({x,z})=>x+' '+z).join('L')} stroke="#5de4d8" strokeWidth="2" strokeDasharray="2.8 1.8" fill="none"/>
           <path fill="#efd69e" d="M0 18l5 6-5 6-5-6z"/>
           {SALT_MARSH_SITES.map((site, i) => <g key={site.id} transform={'translate('+site.x+' '+site.z+')'}>
             <circle r="8" fill={discoveries.includes(site.id) ? '#ffe2a7' : '#102633'} stroke="#dabe89"/>
@@ -62,6 +64,7 @@ export function FantasiaRegionHud({region, japanese, nearby, discoveries, notice
               <b>{i+1}</b> {known ? t(site.nameJa,site.nameEn) : t('未発見','Unknown')}
             </div>;
           })}
+          <div><b style={{color:'#5de4d8'}}>┋</b> {t('葦灯の浅瀬（近道）','Reedlight Ford · shortcut')}</div>
           {stopDistance!==null&&<div><b style={{display:'inline-block',transform:'rotate('+stopBearing+'deg)'}}>↑</b> {t('定期便乗り場','Coach stop')} · {stopDistance}</div>}
           <div><b>◆</b> {t('潮光の洞窟','Tidelight Cavern')}{caveClaimed ? t(' · 真珠を発見',' · Pearl found') : ''}</div>
         </div>

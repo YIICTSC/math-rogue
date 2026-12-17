@@ -265,3 +265,14 @@
   transform:none;
  }
 }
+
+.gf-ford-hint {
+  position:absolute; z-index:7; pointer-events:none;
+  inset-block-start:max(4.7rem,calc(env(safe-area-inset-top) + 3.9rem));
+  inset-inline-start:50%; transform:translateX(-50%);
+  width:max-content; max-width:66%; text-align:center;
+  padding:.36rem .75rem; border:1px solid #74e3cb70; border-radius:.5rem;
+  color:#dcfff2; background:#122a31e8; font:.83rem/1.25 system-ui,sans-serif;
+}
+.gf-ford-hint strong,.gf-ford-hint span {display:block}
+.gf-ford-hint span {color:#beebdf; font-size:.78rem}

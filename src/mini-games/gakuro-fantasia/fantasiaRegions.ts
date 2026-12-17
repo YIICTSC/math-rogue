@@ -1,3 +1,4 @@
+import {reedFordHeight,reedFordSample,reedFordState,isReedFordDeep} from './fantasiaReedFord';
 /** Tidebell causeways share the same centre lines for rendering and traversal. */
 export type FantasiaRegion = 'heartland' | 'salt-marsh' | 'tide-cavern' | 'windward-home';
 export const HEARTLAND_GATE = {x:-8,z:-34} as const;
@@ -36,11 +37,12 @@ function smooth(value:number){
 const landings=[SALT_MARSH_GATE,...SALT_MARSH_SITES];
 export function saltMarshHeight(x:number,z:number){
  // A dry spine with wide, flat landings; exposed channels at low tide.
- let blend=smooth((saltMarshRoadDistance(x,z)-2.4)/5.6);
+ const distance=saltMarshRoadDistance(x,z);
+ let blend=smooth((distance-2.4)/5.6);
  for(const p of landings)blend=Math.min(blend,smooth((Math.hypot(x-p.x,z-p.z)-5)/5));
  const silt=.34+.62*Math.sin(.115*x+.65*Math.cos(.08*z))+.55*Math.cos(.13*z)+.25*Math.sin(.17*(x-z));
  const rim=3.6*smooth((Math.max(Math.abs(x),Math.abs(z))-70)/18);
- return 1.3+(silt+rim-1.3)*blend;
+ return reedFordHeight(x,z,1.3+(silt+rim-1.3)*blend,distance);
 }
 
 type Rock = {x:number;z:number;rx:number;rz:number;height:number};
@@ -57,7 +59,10 @@ function outcrops():Rock[]{
  }
  return rocks;
 }
-export const SALT_MARSH_OBSTACLES:readonly Rock[]=outcrops();
+export const SALT_MARSH_OBSTACLES:readonly Rock[]=outcrops().filter(rock=>{
+ const ford=reedFordSample(rock.x,rock.z);
+ return ford.endDistance < -2 || ford.lateral > Math.max(rock.rx,rock.rz)+2.1;
+});
 const structures:readonly Rock[]=[
  ...[-1,1].map(side=>({x:SALT_MARSH_GATE.x+side*2.35,z:SALT_MARSH_GATE.z,rx:.31,rz:.31,height:4.4})),
  ...[-1,1].map(side=>({x:pier.x+side*3,z:pier.z,rx:.17,rz:.17,height:4.2})),
@@ -68,7 +73,9 @@ const structures:readonly Rock[]=[
 const collision=[...SALT_MARSH_OBSTACLES,...structures];
 
 export function saltMarshBlocked(x:number,z:number,y:number,radius=.31){
- if(Math.max(Math.abs(x),Math.abs(z))+radius>88||saltMarshHeight(x,z)<-.12)return true;
+ const ground=saltMarshHeight(x,z);
+ if(Math.max(Math.abs(x),Math.abs(z))+radius>88||isReedFordDeep(x,z,ground,radius)||
+    (ground<-.12&&reedFordState(x,z,ground)!=='wade'))return true;
  return collision.some(o=>{
   const dx=Math.abs(x-o.x)-o.rx,dz=Math.abs(z-o.z)-o.rz;
   return dx<=radius&&dz<=radius&&Math.max(0,dx)**2+Math.max(0,dz)**2<=radius**2&&
