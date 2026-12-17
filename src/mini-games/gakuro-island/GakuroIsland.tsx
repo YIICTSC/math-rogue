@@ -291,6 +291,7 @@ import {IslandItemModelPreview} from './IslandItemModelPreview';
 import {IslandMuseum} from './IslandMuseum';
 import {donateFossil,donateHabitatSpecimen,recordSeaStarObservation} from './museum';
 import type {ExhibitId,MuseumRoom} from './museumHabitatLayouts';
+import {newIslandCottageSaveGeneration} from './engine';
 import {wouldPreserveIslandHighlands,wouldPreserveIslandOutdoorFixtures,canWalk,createIslandWithFacilityPlan,getIslandForState,islandInitialHomeSites,getConditions,getResidents,interact,movePlayer,tickIsland,readIslandSave,writeIslandSave,ISLAND_SAVE_KEY,ISLAND_BACKUP_KEY,ISLAND_ITEMS,ISLAND_RECIPES,sellItem,craftItem,type IslandPoint,type IslandState,type Item} from './engine';
 import IslandTentSitePicker from './IslandTentSitePicker';
 import './island.css';
@@ -299,6 +300,8 @@ import IslandHudActions from './IslandHudActions';
 import './islandResidentMap.css';
 
 type Mode='real'|'play';
+const IslandHostHousingEntry=import.meta.env.VITE_ISLAND_VISIT_PEER==='1'&&Boolean(import.meta.env.VITE_RPG_PEER_HOST)
+ ?React.lazy(()=>import('./IslandHostHousingEntry')):null;
 const IslandVisitSnapshotHost=!import.meta.env.VITE_APP_PLATFORM||import.meta.env.VITE_APP_PLATFORM==='web'
  ?React.lazy(()=>import('./IslandVisitSnapshotHost')):null;
 const IslandVisitDevEntry=import.meta.env.DEV&&import.meta.env.VITE_ISLAND_VISIT_LOOPBACK==='1'
@@ -365,6 +368,9 @@ function loadSlot(mode:Mode) {
     return readIslandSave(saved)??readIslandSave(localStorage.getItem(keyFor(ISLAND_BACKUP_KEY,mode)));
   } catch { return null; }
 }
+function readHousingSave(){
+  try{return readIslandSave(localStorage.getItem(keyFor(ISLAND_SAVE_KEY,'real')));}catch{return null;}
+}
 function lodgeTravelKey(s:IslandState) {
   return [s.mode,s.seed,s.createdAt,s.lodgeConstruction,s.districtLayout,s.facilityConstruction,s.campusSite,s.parkSite,s.windHallSite,s.retailSite,s.cinemaSite,s.weatherLabSite,s.customPaths,s.customBridges,s.customPonds,s.customChannel,
     s.outdoorFixtures,s.raisedTerrain,s.highlandRamp,Boolean(s.bambooExpedition.active)] as const;
@@ -398,6 +404,7 @@ function persistSlot(state:IslandState,expected?:IslandState,resetFrom?:IslandSt
     // recovering a broken primary, its valid backup is the remaining authority.
     const errandBasis=resetFrom??expected??state;
     const errandAuthority=existing??readIslandSave(localStorage.getItem(backup));
+    if(errandAuthority&&errandAuthority.cottageSaveGeneration!==errandBasis.cottageSaveGeneration)return false;
     if(errandAuthority&&errandAuthority.mode===errandBasis.mode&&errandAuthority.seed===errandBasis.seed&&
        errandAuthority.createdAt===errandBasis.createdAt&&!sameResidentErrandLedger(errandAuthority,errandBasis))return false;
     const basisForHome=resetFrom??expected??state;
@@ -622,6 +629,20 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
    return persistSlot(...args);
  },[]);
  const [panel,setPanel]=useState<Panel|null>(null);
+ const [housingMode,setHousingMode]=useState<'host'|'join'|null>(null);
+ const openHousingSave=()=>{
+   // Explicit host setup may enroll an old save. It must never take ownership
+   // of a different slot/backup or an island that is currently on a trip.
+   const active=readHousingSave();
+   if(!active||active.bambooExpedition.active||active.voyages?.active)return null;
+   if(active.cottageSaveGeneration)return active;
+   const generation=newIslandCottageSaveGeneration();
+   if(!generation)return null;
+   const next={...active,cottageSaveGeneration:generation};
+   if(!persistActiveSlot(next,active,undefined,false,current=>writeIslandSave(current)===writeIslandSave(active)))return null;
+   setSaved(next);
+   return readHousingSave()?.cottageSaveGeneration===generation?next:null;
+ };
  const [studioTour,setStudioTour]=useState<StudioJob|null>(null);
  useEffect(()=>{setStudioTour(null);},[panel]);
  const creativeEntry=useRef<{from:Panel|null;button:HTMLButtonElement}|null>(null);
@@ -2641,7 +2662,9 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
  const begin=()=>{
    const occupied=mode==='play'?sandbox:saved;
    if(occupied&&!confirmReset){setConfirmReset(true);return;}
-   const next=createIslandWithFacilityPlan({name:islandName.trim()||L('こもれび島','Sunbeam Isle','こもれびしま'),playerName:playerName.trim()||L('旅人','Traveler','たびびと'),seed:NEW_ISLAND_SEED,mode,avatar,homeSite:selectedTent,guidedConstruction:true});
+   const planned=createIslandWithFacilityPlan({name:islandName.trim()||L('こもれび島','Sunbeam Isle','こもれびしま'),playerName:playerName.trim()||L('旅人','Traveler','たびびと'),seed:NEW_ISLAND_SEED,mode,avatar,homeSite:selectedTent,guidedConstruction:true});
+   const generation=mode==='real'?newIslandCottageSaveGeneration():undefined;
+   const next=generation?{...planned,cottageSaveGeneration:generation}:planned;
    const resetFrom=occupied&&confirmReset?occupied:undefined;
    if(!persistActiveSlot(next,undefined,resetFrom)){
      setSaveFailure(true);
@@ -2931,9 +2954,12 @@ function IslandGame({onBack,languageMode='JAPANESE',assignment,onAnswerResult,ch
       <button type="button" data-island-creative-open onClick={e=>{creativeEntry.current={from:null,button:e.currentTarget};setPanel('creativeStudio');}}><Shovel size={18}/>{panelTitle('creativeStudio')}</button>
       <button onClick={()=>setPanel('records')}><BookOpen size={18}/>{panelTitle('records')}</button>
       <button onClick={()=>setPanel('settings')}><Settings2 size={18}/>{panelTitle('settings')}</button>
+      {IslandHostHousingEntry&&!assignment&&<><button type="button" data-island-housing-start="host" disabled={!saved} onClick={()=>setHousingMode('host')}>{L('オンライン部屋を作る','Create online room','オンライン へやを つくる')}</button>
+      <button type="button" data-island-housing-start="join" onClick={()=>setHousingMode('join')}>{L('招待から参加','Join by invitation','しょうたいから さんか')}</button></>}
     </nav>
+    {IslandHostHousingEntry&&housingMode&&!assignment&&<React.Suspense fallback={null}><IslandHostHousingEntry key={housingMode} lang={lang} mode={housingMode} prepareHost={openHousingSave} readHost={readHousingSave} onClose={()=>setHousingMode(null)}/></React.Suspense>}
    </main>}
-   {phase==='setup'&&<main className="island-setup">
+   {phase==='setup' &&<main className="island-setup">
     <div className="island-setup-card">
      <button className="island-back" onClick={leave}><ArrowLeft size={17}/>{L('タイトルへ','Back to title','タイトルへ')}</button>
      <h1>{L('島の暮らしをはじめよう','Start your island life','しまの くらしを はじめよう')}</h1>

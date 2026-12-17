@@ -1,0 +1,5 @@
+.island-host-housing { max-width:min(100%,40rem); margin-inline:auto; display:grid; gap:.65rem; overflow-wrap:anywhere; }
+.island-host-housing header { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.island-host-housing button,.island-host-housing select,.island-host-housing input:not([type=checkbox]) { min-height:44px; margin:.16rem; }
+.island-host-housing .island-housing-map { width:min(100%,24rem); max-height:42dvh; display:block; margin-inline:auto; border-radius:.45rem; background:#d6eef5; cursor:crosshair; }
+.island-host-housing .island-housing-map:focus-visible { outline:3px solid #db9a27; outline-offset:2px; }
