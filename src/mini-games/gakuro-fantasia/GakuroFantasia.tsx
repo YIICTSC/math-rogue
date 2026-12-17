@@ -24,6 +24,7 @@ import {roadDistance} from './fantasiaEngine';
 import {nearestFieldEncounter, type FieldEncounter} from './fantasiaFieldEncounters';
 import {FantasiaFieldHud} from './FantasiaFieldHud';
 import {fantasiaClockText,FANTASIA_TIME_CYCLE} from './fantasiaTime';
+import {nearMountStable} from './mount';
 import {discoverAtlas,ATLAS_MARKERS,atlasTravel,atlasBearing,type AtlasState} from './fantasiaAtlas';
 import {FANTASIA_HEROES,normalizeFantasiaHero,type FantasiaHero} from './fantasiaHeroes';
 import './gakuroFantasia.css';
@@ -91,6 +92,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const caveRef=useRef(caveStage);
   const [caveNear,setCaveNear]=useState(false);
   const [cavePoint,setCavePoint]=useState<{x:number;z:number}|undefined>();
+  const [riding,setRiding]=useState(false);
+  const [stableNear,setStableNear]=useState(false);
   const [regionNear,setRegionNear]=useState(false);
   const [regionPoint,setRegionPoint]=useState<{x:number;z:number}|undefined>();
   const [regionNotice,setRegionNotice]=useState('');
@@ -207,6 +210,17 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     runtime.current?.clearControls();
     setKnob({x: 0, y: 0});
   };
+  const toggleMount=()=>{
+    const mounted=runtime.current;
+    if(!mounted||region!=='heartland'||transitioning.current||pauseRef.current||conversation.current||combatRef.current||fieldTraining.current||document.hidden)return;
+    const s=mounted.getSnapshot();
+    const campaign=campaignRef.current;
+    const danger=!!nearestFieldEncounter(s.position.x,s.position.z,campaign?readFieldRecord(campaign).defeated:[],7);
+    if(mounted.setMounted(!s.mounted,danger)){
+      release();
+      host.current?.querySelector('canvas')?.focus({preventScroll:true});
+    }
+  };
   const beginFieldCombat=()=>{
     if(region!=='heartland'||transitioning.current)return;
     const mounted=runtime.current;
@@ -214,7 +228,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     const s=mounted.getSnapshot();
     const record=campaignRef.current&&readFieldRecord(campaignRef.current);
     const enemy=nearestFieldEncounter(s.position.x,s.position.z,record?.defeated??[]);
-    if(!enemy||!s.grounded)return;
+    if(!enemy||!s.grounded||s.mounted)return;
     const concealment=s.phase!=='day'||s.weather==='mist'||roadDistance(s.position.x,s.position.z)>1.5;
     const sneak=concealment&&!s.sprinting&&performance.now()-lastSprint.current>900;
     const state=createFieldCombat(campaignRef.current??newFantasiaCampaign(),enemy.id,{hp:record?.health,mp:record?.focus,sneak});
@@ -289,6 +303,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const openExploreDialog = (target:ExploreDialog) => {
     const mounted=runtime.current;
     if (!mounted||pauseRef.current||conversation.current||combatRef.current||document.hidden) return;
+    if(mounted.getSnapshot().mounted&&(target!=='journal'||!mounted.setMounted(false)))return;
     release();conversation.current=target;mounted.setPaused(true);setTalk(target);
     if(document.pointerLockElement===host.current?.querySelector('canvas'))document.exitPointerLock?.();
     if(target==='inn'){innCheckout.current='open';setInnStatus('offer');}
@@ -421,7 +436,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
 
   const travelRegion=(throughCave=false)=>{
     const mounted=runtime.current, s=mounted?.getSnapshot();
-    if(!s||!s.grounded||transitioning.current||pauseRef.current||conversation.current||
+    if(!s||!s.grounded||s.mounted||transitioning.current||pauseRef.current||conversation.current||
        combatRef.current||fieldTraining.current||document.hidden)return;
     if(throughCave?region==='heartland':region==='tide-cavern')return;
     const gate=throughCave?(region==='salt-marsh'?MARSH_CAVERN_GATE:TIDE_CAVERN_EXIT):
@@ -462,6 +477,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     const onState = (s: FantasiaSnapshot) => {
       if (!active||transitioning.current) return;
       latest.current = s;
+      setRiding(Boolean(s.mounted));setStableNear(region==='heartland'&&s.grounded&&nearMountStable(s.position.x,s.position.z));
+      node.dataset.fantasiaMounted=String(Boolean(s.mounted));
       const gate=region==='heartland'?HEARTLAND_GATE:SALT_MARSH_GATE;
       setRegionNear(region!=='tide-cavern'&&s.grounded&&Math.hypot(s.position.x-gate.x,s.position.z-gate.z)<=4);
       const caveGate=region==='salt-marsh'?MARSH_CAVERN_GATE:TIDE_CAVERN_EXIT;
@@ -486,7 +503,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
           }
         }
       }
-      if(s.sprinting)lastSprint.current=performance.now();
+      if(s.sprinting||s.mounted)lastSprint.current=performance.now();
       if(region==='heartland'&&campaignRef.current){
         const atlas=discoverAtlas(campaignRef.current.atlas,s.position);
         if(atlas!==campaignRef.current.atlas){campaignRef.current={...campaignRef.current,atlas};setCampaign(campaignRef.current);}
@@ -573,6 +590,9 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       }
       if(event.code==='KeyG'&&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&document.activeElement===canvas){
         event.preventDefault();beginFieldCombat();return;
+      }
+      if(region==='heartland'&&event.code==='KeyM'&&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&document.activeElement===canvas){
+        event.preventDefault();toggleMount();return;
       }
       if(region==='heartland'&&event.code==='KeyT'&&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&document.activeElement===canvas){
         const s=runtime.current.getSnapshot(),resident=nearestResident(livingAt(s).filter(actor=>actor.task!=='sleep'&&(actor.id!=='mina'||requestStage.current==='completed')),s.position);
@@ -711,18 +731,21 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         L('この端末に保存しました','Saved on this device','このたんまつに ほぞんしました') :
         L('保存できません。この端末の保存設定を確認してください。','Could not save. Check this device’s storage settings.','ほぞんできません。たんまつの ほぞんせっていを たしかめてください。')}</p>}
       <p className="gf-keyboard">{controls}</p>
-      {fieldEnemy&&<button type="button" className="gf-field-start" data-testid="fantasia-field-encounter" data-encounter-id={fieldEnemy.id} onClick={beginFieldCombat}>
+      {(riding||stableNear)&&<button type="button" className="gf-mount-control" data-fantasia-mount={riding?'dismount':'mount'} onClick={toggleMount}>
+        {riding?fieldEnemy?L('戦うにはまず降りる','Dismount before battle','たたかう まえに おりる'):regionNear?L('門の前で降りる','Dismount at the gate','もんの まえで おりる'):L('風渡り鹿を降りる','Dismount Windstride','かぜわたりじかを おりる'):L('風渡り鹿に乗る','Ride Windstride','かぜわたりじかに のる')} <kbd aria-hidden="true">M</kbd>
+      </button>}
+      {fieldEnemy&&!riding&&<button type="button" className="gf-field-start" data-testid="fantasia-field-encounter" data-encounter-id={fieldEnemy.id} onClick={beginFieldCombat}>
         {L(fieldEnemy.name,fieldEnemy.en,fieldEnemy.kana)} <small>{L('戦う','Engage','たたかう')}</small> <kbd aria-hidden="true">G</kbd>
       </button>}
-      <FantasiaRegionHud region={region} japanese={languageMode!=='ENGLISH'} nearby={regionNear} discoveries={marshDiscoveries}
+      <FantasiaRegionHud region={region} japanese={languageMode!=='ENGLISH'} nearby={regionNear&&!riding} discoveries={marshDiscoveries}
         position={regionPoint} notice={regionNotice} onTravel={()=>travelRegion()} caveNear={caveNear} onCaveTravel={()=>travelRegion(true)} caveClaimed={caveStage===4}/>
       {region==='tide-cavern'&&status==='ready'&&<FantasiaCaveHud stage={caveStage} position={cavePoint} japanese={languageMode!=='ENGLISH'} onAction={doCaveAction}/>}
-      {region==='heartland'&&(!fieldEnemy&&(nearResident||nearChest)||campaign?.living.follower)&&<div className="gf-living-hud">
+      {region==='heartland'&&!riding&&(!fieldEnemy&&(nearResident||nearChest)||campaign?.living.follower)&&<div className="gf-living-hud">
         {campaign?.living.follower&&<span data-living-follower={campaign.living.follower}>{L(residentNames[campaign.living.follower]+'が同行中',residentEnglish[campaign.living.follower]+' is with you',residentNames[campaign.living.follower]+'が いっしょ')}</span>}
         {!fieldEnemy&&nearResident&&<button type="button" data-living-nearby={nearResident} onClick={()=>openLiving(nearResident)}>{L(residentNames[nearResident]+'と話す','Talk to '+residentEnglish[nearResident],residentNames[nearResident]+'と はなす')}</button>}
         {!fieldEnemy&&nearChest&&<button type="button" data-living-chest="" onClick={()=>openLiving()}>{L('村の帳簿','Village ledger','むらの ちょうぼ')}</button>}
       </div>}
-      {region==='heartland'&&(nearby||stage!=='offered')&&<div className="gf-request-hud" data-fantasia-request-stage={stage}>
+      {region==='heartland'&&!riding&&(nearby||stage!=='offered')&&<div className="gf-request-hud" data-fantasia-request-stage={stage}>
         {stage!=='offered'&&<aside className="gf-request-note" data-fantasia-objective={stage}
           aria-label={L('依頼の目標','Request objective','おねがいの めあて')}>
           <strong>{stage==='completed'?L('依頼完了','Request complete','おねがいを たっせいしたよ'):requestWords(villageRequest.title,languageMode)}</strong>
@@ -756,13 +779,13 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
           <span className="gf-knob" style={{transform:`translate(${knob.x}px,${knob.y}px)`}} />
         </div>
         <div className="gf-actionpad">
-          <button type="button" onPointerDown={e => {
-            if (sprint.current !== null || e.button !== 0) return;
+          <button type="button" disabled={riding} onPointerDown={e => {
+            if (riding||sprint.current !== null || e.button !== 0) return;
             sprint.current=e.pointerId;
             e.currentTarget.setPointerCapture(e.pointerId);
             runtime.current?.setSprint(true);
           }} onPointerUp={endSprint} onPointerCancel={endSprint} onLostPointerCapture={endSprint}>{L('ダッシュ','Sprint','ダッシュ')}</button>
-          <button type="button" onClick={() => runtime.current?.jump()}>{L('ジャンプ','Jump','ジャンプ')}</button>
+          <button type="button" disabled={riding} onClick={() => runtime.current?.jump()}>{L('ジャンプ','Jump','ジャンプ')}</button>
           <button type="button" onClick={() => runtime.current?.toggleView()}>{L('視点切替','Switch view','してんきりかえ')}</button>
         </div>
       </div>

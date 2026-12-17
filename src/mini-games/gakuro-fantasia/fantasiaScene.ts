@@ -1,3 +1,5 @@
+import {advanceMounted,canMount,canDismount,MOUNT_STABLE} from './mount';
+import {createMountModel,animateMountModel} from './mountModel';
 import {type FantasiaRegion} from './fantasiaRegions';
 import {createSaltMarsh,addHeartlandGate} from './fantasiaSaltMarsh3d';
 import {createLivingActors,type LivingActorPose} from './fantasiaLivingActors';
@@ -30,6 +32,7 @@ export type FantasiaRuntime={
  setMove:(right:number,forward:number)=>void; setSprint:(sprint:boolean)=>void;
  look:(dx:number,dy:number,source?:'mouse'|'touch')=>void; jump:()=>void; toggleView:()=>void;
  setPaused:(paused:boolean)=>void; setPausedWorldMinute:(minute:number)=>void; setPausedPosition:(position:FantasiaPosition)=>void; setControls:(controls:FantasiaControls)=>void;
+ setMounted:(value:boolean,danger?:boolean)=>boolean;
  setLivingActors:(poses:readonly LivingActorPose[], chestOpen?:boolean)=>void;
  setFieldEnemy:(enemy:FieldEnemyView|null)=>void;
  setSluiceFlow:(flow:SluiceFlow)=>void; setCaveStage:(stage:CaveStage)=>void;
@@ -44,6 +47,8 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  const scene=new T.Scene();
  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'low-power',alpha:false});
  const canvas=renderer.domElement, motion=createFantasiaMotion(options.initial,region);
+ let riding=false,rideTime=0,rideDistance=5.8,rideShoulder=0;
+ let mountModel:T.Group|undefined;
  let view:FantasiaSnapshot['view']=options.initialView==='first'?'first':'third';
  const camera=new T.PerspectiveCamera(61,1,.06,242);
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
@@ -64,7 +69,10 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
   if(cavern)caveEnvironment=createTideCavern(scene);
   environment=caveEnvironment??(marsh?createSaltMarsh(scene):createFantasiaWorld(scene));
   if(marsh)addTideCavernEntrance(scene);
-  else if(!cavern)addHeartlandGate(scene,terrainHeight);
+  else if(!cavern){
+   addHeartlandGate(scene,terrainHeight);
+   mountModel=createMountModel();scene.add(mountModel);
+  }
   avatar=createFantasiaAvatar(scene);footprint=createFantasiaFootprint(scene);}
  catch(error){releaseFantasiaGpu(scene);renderer.dispose();canvas.remove();throw error;}
  const reduced=options.reducedMotion??window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -103,13 +111,13 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  const getSnapshot=():FantasiaSnapshot=>({
   position:{x:motion.x,z:motion.z,yaw:motion.yaw,pitch:motion.pitch},
   location:fantasiaLocation(motion.x,motion.z,region),view,
-  moving:motion.moving,sprinting:motion.sprinting,grounded:motion.grounded,
+  moving:motion.moving,sprinting:motion.sprinting,grounded:motion.grounded,mounted:riding,
   worldMinute:world.minute,phase:world.phase,weather:world.weather,
  });
  const report=(now:number,force=false)=>{
   if(!force&&now-lastReport<90)return;
   const s=getSnapshot(),p=s.position;
-  const key=[s.location,s.view,s.moving,s.sprinting,s.grounded,p.x.toFixed(3),p.z.toFixed(3),p.yaw.toFixed(3),p.pitch.toFixed(3),Math.floor(s.worldMinute/5),s.phase,s.weather].join(':');
+  const key=[s.location,s.view,s.moving,s.sprinting,s.grounded,s.mounted,p.x.toFixed(3),p.z.toFixed(3),p.yaw.toFixed(3),p.pitch.toFixed(3),Math.floor(s.worldMinute/5),s.phase,s.weather].join(':');
   if(force||lastReportKey!==key){lastReport=now;lastReportKey=key;options.onState?.(s);}
  };
  const capacity=()=>{
@@ -134,7 +142,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
   if(paused||!codes.has(e.code)||e.altKey||e.ctrlKey||e.metaKey||!focus()||document.hidden)return;
   if(e.target instanceof HTMLElement&&(e.target.isContentEditable||/^(?:INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)))return;
   e.preventDefault();
-  if(e.code==='Space'){if(!e.repeat)fantasiaJump(motion);return;}
+  if(e.code==='Space'){if(!e.repeat&&!riding)fantasiaJump(motion);return;}
   if(e.code==='KeyV'||e.code==='KeyF'){if(!e.repeat)toggleView();return;}
   if(!e.repeat||keys.has(e.code))keys.add(e.code);
  };
@@ -189,29 +197,51 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    if(isDown('KeyQ','KeyE'))fantasiaLook(motion,(Number(isDown('KeyE'))-Number(isDown('KeyQ')))*325*dt,0);
    const right=clampAxis(externalRight+Number(isDown('KeyD','ArrowRight'))-Number(isDown('KeyA','ArrowLeft')));
    const forward=clampAxis(externalForward+Number(isDown('KeyW','ArrowUp'))-Number(isDown('KeyS','ArrowDown')));
-   advanceFantasia(motion,right,forward,externalSprint||isDown('ShiftLeft','ShiftRight'),dt,region);
+   if(riding)advanceMounted(motion,right,forward,dt);
+   else advanceFantasia(motion,right,forward,externalSprint||isDown('ShiftLeft','ShiftRight'),dt,region);
+   rideTime+=dt;
+   rideShoulder+=((riding?.96:0)-rideShoulder)*Math.min(1,dt*10);
+   rideDistance+=( (riding?7.0:5.8)-rideDistance)*Math.min(1,dt*10);
    modelDt=dt;
    clock+=dt*(motion.sprinting?12:8);
    world=fantasiaSky(advanceFantasiaTime(world.minute,dt));
   }
-  const wave=motion.moving&&!reduced&&motion.grounded?Math.sin(clock):0;
+  const wave=!riding&&motion.moving&&!reduced&&motion.grounded?Math.sin(clock):0;
   avatar.group.visible=view==='third';
-  if(chosen?.root.parent&&avatar.group.visible)
-   chosen.update(modelDt,!motion.grounded?'Jump':motion.moving?'Walk':'Idle',reduced);
+  if(chosen?.root.parent&&avatar.group.visible){
+   chosen.update(modelDt,!motion.grounded?'Jump':motion.moving&&!riding?'Walk':'Idle',reduced);
+   if(riding)for(const side of ['L','R']){
+    chosen.pose('thigh.'+side,-.94,side==='L'?.35:-.35);
+    chosen.pose('shin.'+side,1.2);
+    chosen.pose('upper_arm.'+side,-.67);
+    chosen.pose('forearm.'+side,-.36);
+   }
+  }
   footprint.visible=avatar.group.visible;
   footprint.position.set(motion.x,height(motion.x,motion.z)+.17,motion.z);
-  avatar.group.position.set(motion.x,motion.y,motion.z);
+  if(mountModel){
+   mountModel.visible=!riding||view==='third';
+   mountModel.position.set(riding?motion.x:MOUNT_STABLE.x,riding?motion.y:height(MOUNT_STABLE.x,MOUNT_STABLE.z),riding?motion.z:MOUNT_STABLE.z);
+   mountModel.rotation.y=riding?-motion.yaw:-.32;
+   animateMountModel(mountModel,reduced?0:rideTime,!reduced&&riding&&motion.moving);
+  }
+  avatar.group.position.set(motion.x,motion.y+(riding?.36:0),motion.z);
   avatar.group.rotation.y=-motion.yaw;
-  avatar.limbs.forEach((limb,index)=>{limb.rotation.x=wave*(index<2?1:-1)*(index%2===0?-.39:.45);});
+  avatar.limbs.forEach((limb,index)=>{
+   limb.rotation.x=riding?(index%2===0?-.94:-.69):wave*(index<2?1:-1)*(index%2===0?-.39:.45);
+   limb.rotation.z=riding&&index%2===1?(index===1?-.49:.49):0;
+  });
   avatar.cloak.rotation.x=-.18-(motion.sprinting&&!reduced?.2:0);
   const cp=Math.cos(motion.pitch);
   direction.set(Math.sin(motion.yaw)*cp,Math.sin(motion.pitch),-Math.cos(motion.yaw)*cp);
-  target.set(motion.x,motion.y+1.49,motion.z);
+  target.set(motion.x,motion.y+1.49+(riding?.46:0),motion.z);
   if(view==='first'){
    camera.position.copy(target).addScaledVector(direction,.10);
    camera.lookAt(cast.copy(camera.position).add(direction));
   } else {
-   desired.copy(target).addScaledVector(direction,-5.8);desired.y+=.95;
+   desired.copy(target).addScaledVector(direction,-rideDistance);desired.y+=.95;
+   desired.x+=Math.cos(motion.yaw)*rideShoulder;
+   desired.z+=Math.sin(motion.yaw)*rideShoulder;
    // Move the camera inward if a wall, terrain crest or tree would obscure the player.
    cameraPoint.copy(target);
    for(let i=1;i<=20;i++){
@@ -234,6 +264,13 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  frameId=requestAnimationFrame(frame);canvas.focus({preventScroll:true});report(performance.now(),true);
  return {
   getSnapshot,clearControls,toggleView,
+  setMounted(value,danger=false){
+   if(disposed||lost||paused||value===riding)return false;
+   if(value?!canMount(motion,region,paused,danger):!canDismount(motion,region))return false;
+   riding=value;motion.moving=false;motion.sprinting=false;release();repaint=true;
+   report(performance.now(),true);
+   return true;
+  },
   setLivingActors(poses,chestOpen){if(!disposed&&!lost){livingActors?.set(poses,chestOpen);repaint=true;}},
   setFieldEnemy(enemy){if(!disposed){fieldEnemy?.set(enemy);repaint=true;}},
   setCaveStage(stage){if(!disposed&&!lost&&caveEnvironment){caveEnvironment.setCaveStage(stage);repaint=true;}},
@@ -241,10 +278,11 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
   setMove(right,forward){if(!paused){externalRight=clampAxis(right);externalForward=clampAxis(forward);}},
   setSprint(sprint){if(!paused)externalSprint=!!sprint;},
   look,
-  jump(){if(!paused)fantasiaJump(motion);},
+  jump(){if(!paused&&!riding)fantasiaJump(motion);},
   setControls(next){controls=normalizeFantasiaControls(next);},
   setPausedPosition(position){
    if(disposed||lost||!paused)return;
+   riding=false;rideDistance=5.8;rideShoulder=0;
    Object.assign(motion,createFantasiaMotion(position,region));repaint=true;report(performance.now(),true);
   },
   setPausedWorldMinute(minute){

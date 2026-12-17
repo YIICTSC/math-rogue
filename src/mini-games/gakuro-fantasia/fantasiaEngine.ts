@@ -10,7 +10,7 @@ export const fantasiaSurface=(region:FantasiaRegion)=>region==='tide-cavern'?{he
 export type FantasiaLocation = 'village' | 'woods' | 'ridge' | 'ruin' | 'field' | 'marsh' | 'cavern';
 export type FantasiaSnapshot = {
  position:FantasiaPosition; location:FantasiaLocation; view:'third'|'first';
- moving:boolean; sprinting:boolean; grounded:boolean;
+ moving:boolean; sprinting:boolean; grounded:boolean; mounted?:boolean;
  worldMinute:number; phase:FantasiaPhase; weather:FantasiaWeather;
 };
 export type FantasiaMotion = FantasiaPosition & {

@@ -234,3 +234,34 @@
 .gf-living-hud button{pointer-events:auto;min-height:44px;touch-action:manipulation;font-weight:700}
 .gf-living-hud button:focus-visible{outline:2px solid #ffebbc;outline-offset:2px}
 .gf-living-hud>span{font-weight:500}
+
+.gf-mount-control {
+ position:absolute;z-index:7;left:50%;
+ bottom:max(2.9rem,calc(env(safe-area-inset-bottom) + 2.9rem));
+ transform:translateX(-50%);min-height:44px;max-width:min(60vw,300px);
+ padding:.44rem .8rem;border:1px solid #94dacf;border-radius:.5rem;
+ background:#142d30ec;color:#e3fff8;font-size:clamp(.79rem,2.9vw,.95rem);
+ font-weight:700;touch-action:manipulation;
+}
+.gf-mount-control:focus-visible{outline:2px solid #fff1bc;outline-offset:2px}
+.gf-mount-control kbd{margin-inline-start:.35em}
+@media (any-pointer:coarse) {
+ .gf-mount-control{bottom:max(8.2rem,calc(env(safe-area-inset-bottom) + 7.5rem));}
+ .gf-mount-control kbd{display:none}
+}
+
+@media (any-pointer:fine) and (min-width:600px) {
+ .gf-mount-control{left:max(1rem,env(safe-area-inset-left));transform:none}
+}
+@media (any-pointer:coarse) and (min-height:481px) {
+ .gf-play-layer:has([data-fantasia-mount=mount]) .gf-request-hud {
+  bottom:max(11.4rem,calc(env(safe-area-inset-bottom) + 10.7rem));
+ }
+}
+@media (any-pointer:coarse) and (max-height:480px) and (min-width:550px) {
+ .gf-mount-control {
+  left:max(1rem,env(safe-area-inset-left));
+  bottom:max(9rem,calc(env(safe-area-inset-bottom) + 8.3rem));
+  transform:none;
+ }
+}
