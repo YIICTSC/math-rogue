@@ -37,7 +37,7 @@ try{
     sessionStorage.setItem('island-release-test-seeded','yes');
    }
    globalThis.islandSignalFixture={titleState:()=>localStorage.getItem(seed.key)!==null,
-    enrolled:()=>Boolean(JSON.parse(localStorage.getItem(seed.key)||'null')?.cottageSaveGeneration),lot:()=>seed.lot};
+    enrolled:()=>Boolean(JSON.parse(localStorage.getItem(seed.key)||'null')?.state?.cottageSaveGeneration),lot:()=>seed.lot};
 
    const original=globalThis.RTCPeerConnection;const calls=[];
    globalThis.RTCPeerConnection=class extends original{constructor(...args){super(...args);calls.push(this);}};
