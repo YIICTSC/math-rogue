@@ -1,0 +1,37 @@
+name: Island title and public signaling (synthetic QA)
+on:
+  push:
+    branches: [codex/island-native-housing-1217]
+    paths:
+      - '.github/workflows/island-public-signal-proof.yml'
+      - 'scripts/test-gakuro-island-title-housing-signal.mjs'
+permissions:
+  contents: read
+jobs:
+  title-signal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            scripts
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec playwright install chromium --with-deps
+      - run: node scripts/test-gakuro-island-title-housing-signal.mjs
+        env:
+          ISLAND_SIGNAL_TEST: '1'
+          ISLAND_SIGNAL_SHOTS: '/tmp/island-title-proof'
+      - if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: island-title-signal-proof
+          path: /tmp/island-title-proof
+          retention-days: 3
