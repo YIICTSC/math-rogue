@@ -14,6 +14,12 @@ const STANDARD_APPROVED_DURATION_FLOORS: Readonly<Record<string, number>> = Obje
     'high-school/hs_37/defense': 3190,
     'high-school/hs_52/defense': 3030,
     'magic/mg_03/attack': 2870,
+    // Five re-recorded clips exceed the 2.6s default; leave headroom for full playback.
+    'magic/mg_13/damage': 2860,
+    'magic/mg_13/defeat': 3400,
+    'magic/mg_13/skill': 2790,
+    'magic/mg_19/damage': 3110,
+    'magic/mg_19/defeat': 3090,
 });
 
 export function getHumanoidEnemyVoiceDurationMs(
