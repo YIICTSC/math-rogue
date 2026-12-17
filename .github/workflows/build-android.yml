@@ -1,7 +1,17 @@
 name: Build Android App Bundle
 
 on:
+  workflow_call:
+    inputs:
+      upload:
+        type: boolean
+        required: true
   workflow_dispatch:
+    inputs:
+      upload:
+        description: Increment versionCode and upload an internal draft
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -25,8 +35,48 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: android-${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.upload || vars.PLAY_AUTO_UPLOAD == 'true') && 'play-release' || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
+  reserve:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.upload || vars.PLAY_AUTO_UPLOAD == 'true')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      code: ${{ steps.number.outputs.code }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          sparse-checkout: |
+            /android/app/build.gradle
+            /.github/play-builds.json
+            /scripts/play-release.py
+          sparse-checkout-cone-mode: false
+      - run: python3 -m pip install google-api-python-client==2.179.0
+      - id: number
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          SIGNED: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        run: |
+          [[ -n "$PLAY_JSON" && "$SIGNED" == true ]] || { echo "::error::Configure Play and Android signing secrets"; exit 1; }
+          python3 scripts/play-release.py reserve
+      - name: Persist reservation before signing
+        run: |
+          git add android/app/build.gradle .github/play-builds.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Reserve Android ${{ steps.number.outputs.code }} for run $GITHUB_RUN_ID [skip ci]"
+            git push origin HEAD:main
+          fi
+
   bundle:
+    needs: reserve
+    if: "!cancelled() && (needs.reserve.result == 'success' || needs.reserve.result == 'skipped')"
     runs-on: ubuntu-latest
     env:
       HAS_ANDROID_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
@@ -71,6 +121,22 @@ jobs:
         run: |
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/learning-rogue-upload.p12"
 
+      - name: Apply reserved versionCode to the dispatched source
+        if: needs.reserve.result == 'success'
+        env:
+          CODE: ${{ needs.reserve.outputs.code }}
+        run: |
+          python3 - <<'PYTHON'
+          import os, re
+          from pathlib import Path
+          path = Path('android/app/build.gradle')
+          code = int(os.environ['CODE'])
+          text, count = re.subn(r'(?m)^(\s*versionCode\s+)\d+$', lambda m: m[1] + str(code), path.read_text())
+          if count != 1:
+              raise RuntimeError("Expected one versionCode")
+          path.write_text(text)
+          PYTHON
+
       - name: Build release app bundle
         working-directory: android
         env:
@@ -86,4 +152,36 @@ jobs:
         with:
           name: learning-rogue-android-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
+          overwrite: true
           if-no-files-found: error
+
+  upload:
+    needs: [reserve, bundle]
+    if: needs.reserve.result == 'success' && needs.bundle.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: /scripts/play-release.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: learning-rogue-android-aab
+          path: bundle
+      - name: Verify AAB signature and registered upload certificate
+        run: |
+          file=bundle/app-release.aab
+          jarsigner -verify -J-Duser.language=en "$file" > "$RUNNER_TEMP/verify.log"
+          grep -Fq 'jar verified.' "$RUNNER_TEMP/verify.log"
+          if grep -qi 'unsigned entries' "$RUNNER_TEMP/verify.log"; then exit 1; fi
+          fingerprint=$(keytool -J-Duser.language=en -printcert -jarfile "$file" | awk '/SHA256:/{print $2; exit}')
+          test "$fingerprint" = '88:70:03:B1:9C:1C:4F:A0:2E:7D:31:C5:BD:E7:64:72:42:EE:72:B5:95:FD:DF:D6:E1:A9:5C:3E:79:27:32:5B'
+          python3 -m pip install google-api-python-client==2.179.0
+
+      - name: Save draft without sending for review
+        env:
+          EXPECTED_CODE: ${{ needs.reserve.outputs.code }}
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/play-release.py upload
