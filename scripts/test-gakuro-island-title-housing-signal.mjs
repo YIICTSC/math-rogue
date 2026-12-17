@@ -48,6 +48,7 @@ try{
  for(const isHost of [true,false]){
   const context=await browser.newContext(isHost?{viewport:{width:1100,height:820}}:{viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await context.addInitScript(()=>{
+   localStorage.setItem('pixel_spire_problem_set_view_v1','standard');
    const original=globalThis.RTCPeerConnection;const calls=[];
    globalThis.RTCPeerConnection=class extends original{constructor(...args){super(...args);calls.push(this);}};
    globalThis.peerProof=async()=>Promise.all(calls.map(async p=>({connection:p.connectionState,ice:p.iceConnectionState,gather:p.iceGatheringState,sctp:p.sctp?.state,candidates:[...(await p.getStats()).values()].filter(s=>s.type==='local-candidate').map(s=>s.candidateType)})));
@@ -75,8 +76,14 @@ try{
   }
   const entry=p.locator('[data-island-problem-entry]');
   await entry.getByRole('button',{name:/^(計算|Math)$/}).click();
-  await entry.getByRole('button',{name:/1(?:けた|ケタ)のたし算|Addition and Subtraction within 20/}).first().click();
-  await entry.getByRole('button',{name:'この条件で開始',exact:true}).click();
+  const unit=entry.getByRole('button',{name:/1(?:けた|ケタ)のたし算|Addition and Subtraction within 20/}).first();
+  const start=entry.getByRole('button',{name:'この条件で開始',exact:true});
+  await unit.waitFor();
+  for(let attempt=0;attempt<3&&!await start.isVisible();attempt++){
+   await unit.press('Space');
+   if(await start.waitFor({timeout:1000}).then(()=>true).catch(()=>false))break;
+  }
+  await start.click();
   await p.locator('[data-island-phase=title]').waitFor();
  };
  if(process.env.ISLAND_EXPECT_SIGNAL_FAILURE==='1'){
@@ -150,18 +157,6 @@ try{
  await host.locator('[data-island-live-walk]').focus();
  await host.keyboard.press('ArrowRight');
  await Promise.all([host,guest].map(p=>coordinate(p,{...hostStart,x:hostStart.x+1})));
- const out=process.env.ISLAND_SIGNAL_SHOTS;
- if(out){
-  await mkdir(out,{recursive:true});
-  for(const [name,p] of [['host',host],['guest',guest]])try{
-   const css=await p.addStyleTag({content:'[data-island-housing-invite]{visibility:hidden!important}'});
-   const cdp=await p.context().newCDPSession(p);
-   try{
-    const {data}=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
-    await writeFile(join(out,name+'-shared-walk.png'),Buffer.from(data,'base64'));
-   }finally{await cdp.detach();await css.evaluate(node=>node.remove());}
-  }catch{console.log('Screenshot unavailable for '+name+'; continuing the release gate.');}
- }
  console.log('PASS: two-way movement and a saved guest home through the visible UI');
  await host.getByRole('button',{name:'部屋を閉じる',exact:true}).click();
  await guest.locator('[data-island-housing-phase=ended],[data-island-housing-phase=paused]').waitFor();
@@ -174,6 +169,20 @@ try{
  const restored=await guest.locator('.island-host-housing .island-housing-map path[fill="#21c4a2"]').getAttribute('d');
  assert(restored?.startsWith('M'+lot.x+' '+(lot.z+.48)),'The house did not return to the same plot');
  console.log('PASS: reconnect with new invite restored the same house');
+ const out=process.env.ISLAND_SIGNAL_SHOTS;
+ if(out){
+  await mkdir(out,{recursive:true});
+  await host.locator('[data-island-live-start]').click();
+  await guest.locator('[data-island-live-start]').tap();
+  for(const [name,p] of [['host',host],['guest',guest]])try{
+   const css=await p.addStyleTag({content:'[data-island-housing-invite]{visibility:hidden!important}'});
+   const cdp=await p.context().newCDPSession(p);
+   try{
+    const {data}=await cdp.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+    await writeFile(join(out,name+'-shared-walk.png'),Buffer.from(data,'base64'));
+   }finally{await cdp.detach();await css.evaluate(node=>node.remove());}
+  }catch{console.log('Screenshot unavailable for '+name+'; continuing the release gate.');}
+ }
  await host.getByRole('button',{name:'承認を取り消す',exact:true}).click();
  await guest.locator('[data-island-housing-phase=ended],[data-island-housing-phase=denied],[data-island-housing-phase=expired]').waitFor();
  assert.equal(await guest.locator('[data-island-housing-place]').count(),0);
