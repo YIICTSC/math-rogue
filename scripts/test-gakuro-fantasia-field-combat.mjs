@@ -54,7 +54,7 @@ for(const enemy of ['briar','mist','slate','ember']){
   const intents=[];
   while(s.status==='active'&&s.turn<20){
     intents.push(s.intent);
-    const a=!s.turn?'sneak':s.intent==='heavy'&&can(s,'guard')?'guard':can(s,'spell')?'spell':'strike';
+    const a=!s.turn?'sneak':s.intent==='heavy'&&can(s,'guard')?'guard':enemy==='ember'?(s.hp<28&&can(s,'ward')?'ward':s.hp<35&&can(s,'heal')?'heal':'strike'):can(s,'spell')?'spell':'strike';
     const next=act(s,a);
     assert.deepEqual(next,act(s,a));
     assert.equal(next.turn,s.turn+1);
@@ -66,3 +66,27 @@ for(const enemy of ['briar','mist','slate','ember']){
 assert.equal(patterns.size,4);
 assert.deepEqual(fresh,snapshot);
 console.log('Field combat: 4 patterns, wins, loss, retreat, XP, equipment, consumables and resource guards passed.');
+
+const elder=start(base,'ember');
+const resisted=act(elder,'spell');
+assert(resisted.meteorResisted);
+assert.equal(resisted.dealt,Math.floor(act(start(base,'mist'),'spell').dealt/2));
+const fireTell=act(act(elder,'sneak'),'strike');
+assert.equal(fireTell.intent,'heavy');
+assert.equal(act(fireTell,'guard').burnTurns,0);
+const burned=act(fireTell,'strike');
+assert.equal(burned.burnTurns,2);
+assert.equal(burned.burnDamage,0);
+const singed=act(burned,'strike');
+assert.equal(singed.burnTurns,1);
+assert.equal(singed.burnDamage,4);
+const last=act(singed,'guard');
+assert.equal(last.burnTurns,0);
+assert.equal(last.burnDamage,4);
+for(const cure of ['heal','ward']){
+  const cured=act(burned,cure);
+  assert.equal(cured.burnTurns,0);
+  assert.equal(cured.burnDamage,0);
+}
+assert.equal(act(burned,'flee').burnTurns,2,'flee does not advance or apply damage and ends combat');
+console.log('PASS elderwyrm: resistance, guard prevention, 2 burn ticks, and two cures');

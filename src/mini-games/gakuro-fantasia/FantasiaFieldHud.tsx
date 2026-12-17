@@ -61,14 +61,16 @@ export function FantasiaFieldHud({state:s,onAction,locale,paused,onPause}:Props)
   };
   const intent=s.intent==='heavy'?L('大技がくる','Heavy blow','おおわざが くる'):
     s.intent==='rest'?L('攻め時','Opening','チャンス'):L('攻撃がくる','Incoming hit','こうげきが くる');
+  const burns=s.enemyId==='ember'&&s.intent==='heavy';
   const enemy=FIELD_ENCOUNTERS.find(foe=>foe.id===s.enemyId);
   const enemyName=enemy?L(enemy.name,enemy.en,enemy.kana):s.enemyName;
   const log=en||hiragana ? (s.turn===0?L('','Choose an action','こうどうを えらぼう'):
     L('',`Dealt ${s.dealt} · Taken ${s.taken}`,`あたえた ${s.dealt} ・ うけた ${s.taken}`)):s.log;
   return <div ref={root} className="gfh" data-field-combat="" data-turn={s.turn} data-intent={s.intent}
-      data-hp={s.hp} data-enemy-hp={s.enemyHp} data-mp={s.mp} role="group" aria-label={L('野外戦闘','Field combat','やがいせんとう')}>
+      data-hp={s.hp} data-burn-turns={s.burnTurns} data-enemy-hp={s.enemyHp} data-mp={s.mp} role="group" aria-label={L('野外戦闘','Field combat','やがいせんとう')}>
     <div className="gfh-foe">
-      <div className="gfh-name"><strong>{enemyName}</strong><span>{intent}</span></div>
+      <div className="gfh-name"><strong>{enemyName}</strong><span>{burns?L('火炎の大技・防御で回避','Flame breath · guard','ほのおが くる・まもろう'):intent}</span></div>
+      {s.enemyId==='ember'&&<small>{L('流星弾に耐性あり','Resists Meteor','りゅうせいが ききにくい')}</small>}
       <Gauge name="HP" value={s.enemyHp} max={s.enemyMaxHp}/>
       <div role="status" aria-atomic="true" className="gfh-log"><span key={s.turn}>{(s as CompanionCombat).aidNote??log}</span></div>
     </div>
@@ -81,6 +83,7 @@ export function FantasiaFieldHud({state:s,onAction,locale,paused,onPause}:Props)
         <Gauge name="HP" value={s.hp} max={s.maxHp}/>
         <Gauge name="MP" value={s.mp} max={s.maxMp}/>
         <Gauge name="ST" value={s.stamina} max={s.maxStamina}/>
+        {s.burnTurns>0&&<small className="gfh-burn" role="status">{L(`やけど：残り${s.burnTurns}ターン（回復薬・朝露で治療）`,`Burn: ${s.burnTurns} turns · Remedy or Dew cures it`,`やけど：あと${s.burnTurns}ターン（くすりか あさつゆで なおる）`)}</small>}
       </div>
       <div className="gfh-actions">
         {actions.map((action,index)=><button type="button" key={action} data-field-action={action} aria-label={labels[action]}

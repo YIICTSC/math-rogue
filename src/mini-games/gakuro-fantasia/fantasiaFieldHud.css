@@ -74,3 +74,6 @@
   @keyframes gfh-arrive { from { opacity:.45; transform:translateY(3px); } }
 }
 
+
+.gfh-burn { display:block; grid-column:1/-1; color:#ffd09c; overflow-wrap:anywhere; }
+.gfh-name span { flex:0 1 auto; text-align:end; }
