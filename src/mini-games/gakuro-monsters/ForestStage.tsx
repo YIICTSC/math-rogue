@@ -453,7 +453,7 @@ export default function ForestStage(props:Props){
      const senior=hero
      let stage=forest(T,surface,scene,senior,models,current)
      if(current.pickRef)current.pickRef.current=stage.picker
-     let blend=current.battleView?1:0,viewFrom=blend,viewStart=-1,battleStart=-1
+     let blend=current.battleView?1:0,viewFrom=blend,viewStart=-1,battleStart=current.battleView?performance.now():-1
      const reduced=matchMedia('(prefers-reduced-motion: reduce)')
      let safe:readonly [number,number]|undefined,slot:HTMLElement|null=null,layoutDirty=true
      const invalidateLayout=()=>{layoutDirty=true;wake()}
@@ -509,8 +509,8 @@ export default function ForestStage(props:Props){
      if(current.wakeFieldRef)current.wakeFieldRef.current=wake
      update.current=p=>{
        // The quiz can hide this canvas before another frame is drawn.
-     if(!p.battleView?.move)delete surface.dataset.fieldMoveEffect
-     const areaChanged=p.areaKey!==current.areaKey
+       if(!p.battleView?.move)delete surface.dataset.fieldMoveEffect
+       const areaChanged=p.areaKey!==current.areaKey
        if(layoutKey(p)!==layoutKey(current)){
          try{
            // Swap terrain inside the same renderer/canvas; the previous frame
@@ -524,9 +524,16 @@ export default function ForestStage(props:Props){
          wake()
        }
        const moved=p.x!==current.x||p.y!==current.y
-       const battleChanged=p.battleView?.actionKey!==current.battleView?.actionKey||p.battleView?.move!==current.battleView?.move||p.battleView?.action!==current.battleView?.action||p.battleView?.allyId!==current.battleView?.allyId||p.battleView?.foeId!==current.battleView?.foeId
-       if(!!p.battleView!==!!current.battleView){viewFrom=blend;viewStart=performance.now()}
-       if(battleChanged){battleStart=performance.now();layoutDirty=true}
+       const battleEnteredOrLeft=!!p.battleView!==!!current.battleView
+       const newAction=battleEnteredOrLeft||p.battleView?.actionKey!==current.battleView?.actionKey
+       // A parent render rebuilds the move and its marks. Only a new action
+       // serial can restart the animation clock, not a fresh object.
+       const battleChanged=newAction||!!p.battleView?.move!==!!current.battleView?.move||
+         p.battleView?.action!==current.battleView?.action||
+         p.battleView?.allyId!==current.battleView?.allyId||p.battleView?.foeId!==current.battleView?.foeId
+       if(battleEnteredOrLeft){viewFrom=blend;viewStart=performance.now()}
+       if(newAction)battleStart=p.battleView?performance.now():-1
+       if(battleChanged)layoutDirty=true
        if(!p.battleView){safe=undefined;layoutDirty=true;if(slot){battleLayout.unobserve(slot);slot=null}}
        const lookChanged=p.look?.yaw!==current.look?.yaw||p.look?.pitch!==current.look?.pitch
        const changed=p.fieldPeople!==current.fieldPeople||lookChanged||battleChanged||moved||p.dx!==current.dx||p.dy!==current.dy||p.moving!==current.moving||p.dashReaction!==current.dashReaction||

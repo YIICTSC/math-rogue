@@ -1,7 +1,6 @@
 import {legendResearch,type LegendId} from './legendaryResearch'
 import {fieldDashReactionMs,fieldReaction} from './fieldBehavior'
 import {fieldBehaviorCopy} from './fieldBehaviorCopy'
-import {createFieldHeading} from './fieldHeading'
 import {advanceFieldMotion,fieldMotionPose,type ManualFieldMotion} from './continuousFieldMovement'
 import React, {useEffect, useRef, useState} from 'react'
 import {assetUrl} from '../../utils/assetPaths'
@@ -433,26 +432,10 @@ export default function Meadow(props:Props){
  const boundary=immersive&&!annex?fieldBoundary(s):undefined
  const approach=boundary?.locked&&Math.hypot(s.x-boundary.route.exit.x,s.y-boundary.route.exit.y)<=1.5?boundary:undefined
  const [look,setLook]=useState({yaw:0,pitch:0}),[miniOpen,showMini]=useState(false)
- const camera=useRef({active:false,routes:false,look})
- camera.current.active=openExplore;camera.current.routes=routeExplore
- const heading=useRef(createFieldHeading()).current
- const pathHeading=useRef<{dx:number;dy:number;expires:number}|null>(null)
- const applyLook=(next:typeof look)=>{
-  camera.current.look=next;setLook(next)
- }
- function faceNorth(){heading.manual(performance.now());applyLook({yaw:0,pitch:0})}
- function followHeading(dx:number,dy:number,dt:number,now:number){
-  if(drag.current?.moved)return
-  const old=camera.current.look,yaw=heading.follow(old.yaw,dx,dy,dt,now)
-  if(yaw!==old.yaw)applyLook({yaw,pitch:old.pitch})
- }
+ const camera=useRef({active:false,routes:false,look});camera.current={active:openExplore,routes:routeExplore,look}
  const pickRef=useRef<((clientX:number,clientY:number)=>Pos|null)|null>(null)
  const drag=useRef<{id:number;x:number;y:number;ax:number;ay:number;moved:boolean}|null>(null)
- const adjustLook=(x:number,y:number)=>{
-  heading.manual(performance.now())
-  const old=camera.current.look
-  applyLook({yaw:(old.yaw+x)%(2*Math.PI),pitch:Math.max(-.16,Math.min(.4,old.pitch+y))})
- }
+ const adjustLook=(x:number,y:number)=>setLook(old=>({yaw:(old.yaw+x)%(2*Math.PI),pitch:Math.max(-.16,Math.min(.4,old.pitch+y))}))
  const links=routeExplore&&!annex?openFieldRoutes(s.region).filter(link=>fieldRouteOpen(s,link)):[]
 
  const doorwayStep=useRef<Parameters<typeof schoolDoorwayOnStep>[0]>(undefined)
@@ -566,13 +549,13 @@ export default function Meadow(props:Props){
   let reactionTimer:ReturnType<typeof setTimeout>|undefined
   const stopReaction=()=>{if(reactionTimer!==undefined)clearTimeout(reactionTimer);reactionTimer=undefined;setDashReaction(false)}
   const stopMoving=()=>{if(manual.current?.moving){manual.current={...manual.current,moving:false};wakeField.current?.()}}
-  const reset=()=>{stopReaction();stopMoving();keys.current.clear();stick.current=[0,0];heading.release();pathHeading.current=null;setKnob([0,0]);path.current={steps:[]}}
+  const reset=()=>{stopReaction();stopMoving();keys.current.clear();stick.current=[0,0];setKnob([0,0]);path.current={steps:[]}}
   function down(e:KeyboardEvent){
    if(latest.current.suspended)return
    if(e.metaKey||e.ctrlKey||e.altKey)return
    const key=e.code
    if(camera.current.active&&['BracketLeft','BracketRight','Backslash'].includes(key)){
-    e.preventDefault();if(key==='Backslash')faceNorth();else adjustLook(key==='BracketLeft'?.17:-.17,0);return
+    e.preventDefault();if(key==='Backslash')setLook({yaw:0,pitch:0});else adjustLook(key==='BracketLeft'?.17:-.17,0);return
    }
    if(key==='KeyH'&&latest.current.s.regionalAnnex===undefined&&!latest.current.s.forestArea&&!latest.current.s.volcanoArea&&!e.isComposing){
     const site=nearestHabitatClue(latest.current.s)
@@ -599,7 +582,7 @@ export default function Meadow(props:Props){
   function up(e:KeyboardEvent){
    if(keys.current.has(e.code))advanceUntil(performance.now())
    keys.current.delete(e.code)
-   if(!direction().some(Boolean)){stopMoving();heading.release()}
+   if(!direction().some(Boolean))stopMoving()
   }
   let last=0
   const held=(...codes:string[])=>Number(codes.some(c=>keys.current.has(c)))
@@ -655,21 +638,14 @@ export default function Meadow(props:Props){
    const elapsed=now-lastFrame
    lastFrame=now
    if(!camera.current.active||latest.current.suspended){
-    heading.release();pathHeading.current=null
     if(manual.current){manual.current=null;wakeField.current?.()}
     return
    }
    if(arrival.current!==null)return
    const [sx,sy]=direction()
-   if(!sx&&!sy){
-    stopMoving()
-    const pathDirection=pathHeading.current
-    if(pathDirection&&now<pathDirection.expires)followHeading(pathDirection.dx,pathDirection.dy,elapsed,now)
-    else{pathHeading.current=null;heading.release()}
-    return
-   }
-   path.current={steps:[]};pathHeading.current=null
-   const {s}=latest.current,axis=heading.input(sx,sy,camera.current.look.yaw)
+   if(!sx&&!sy){stopMoving();return}
+   path.current={steps:[]}
+   const {s}=latest.current,yaw=camera.current.look.yaw
    const regional=regionalAnnexAt(s.region,s.regionalAnnex)
    const running=!!held('ShiftLeft','ShiftRight')
    const p=pos.current,old=manual.current??fieldMotionPose(p)
@@ -677,7 +653,7 @@ export default function Meadow(props:Props){
    // Allow leaving it, not re-entering once the player's footprint clears it.
    if(!regional&&fieldBoundaryBlocks(s,p.x,p.y))gateDeparture.current=p
    const escape=gateDeparture.current
-   const at=advanceFieldMotion(old,axis,elapsed,running,
+   const at=advanceFieldMotion(old,{x:sx*Math.cos(yaw)+sy*Math.sin(yaw),y:-sx*Math.sin(yaw)+sy*Math.cos(yaw)},elapsed,running,
      (x,y)=> (free(x,y,s.region,s.forestArea==='ridge',s.volcanoArea==='crater',regional)||
        (!regional&&!s.forestArea&&!s.volcanoArea&&x===p.x&&y===p.y&&facilityPenetration(s.region,x,y)>0))&&
        (!!regional||!fieldBoundaryBlocks(s,x,y)||escape?.x===x&&escape.y===y),
@@ -689,7 +665,6 @@ export default function Meadow(props:Props){
    if(!at.moving){stopMoving();return}
    const next={x:Math.round(at.x),y:Math.round(at.y)}
    if((next.x!==p.x||next.y!==p.y)&&tryCross(next,p,running?73:136,true))return
-   followHeading(at.dx,at.dy,elapsed,now)
    manual.current=at;wakeField.current?.()
    if(next.x!==p.x||next.y!==p.y)saveStep(next,p,running)
   }
@@ -716,7 +691,6 @@ export default function Meadow(props:Props){
    }
    if(tryCross(next,p,stepMs,!!go))return
    last=performance.now();setMotion({dx:next.x-p.x,dy:next.y-p.y,moving:true,stepMs})
-   if(camera.current.active)pathHeading.current={dx:next.x-p.x,dy:next.y-p.y,expires:last+stepMs}
    saveStep(next,p,stepMs===73)
    const craterGoal=path.current.craterGoal
    const craterSite=craterGoal&&craterObservations.find(obs=>obs.id===craterGoal)
@@ -822,7 +796,7 @@ export default function Meadow(props:Props){
    <span>{t(ja,en)}{wild(k)?s.alert.includes(k)?' !':s.observed.includes(k)?' ✓':'':''}</span></button>
   })}
   {openExplore&&<div className="gm-open-camera" onClick={e=>e.stopPropagation()}>
-   <button type="button" title={t('視点を北向きに戻す','Face north')} aria-label={t('視点を北向きに戻す','Face north')} aria-keyshortcuts="Backslash" onClick={()=>faceNorth()}>↟</button>
+   <button type="button" title={t('視点を北向きに戻す','Face north')} aria-label={t('視点を北向きに戻す','Face north')} aria-keyshortcuts="Backslash" onClick={()=>setLook({yaw:0,pitch:0})}>↟</button>
    <button type="button" aria-expanded={miniOpen} aria-label={t('現在地と目印の地図','Map of position and landmarks')} onClick={()=>showMini(v=>!v)}>{t('案内','Map')}</button>
   </div>}
   {openExplore&&miniOpen&&<aside className="gm-open-minimap" data-open-minimap="" aria-label={t('北を上にした案内図','North-up minimap')} onClick={e=>e.stopPropagation()}>

@@ -74,8 +74,8 @@ export async function loadForestSenior(){
     return {reset,stride}
   })
   // Aim segments, not the artist's differently oriented local X axes.
-  // This is used only while walking/running; the raised authored pose remains
-  // available for idle, encounters and battle. The left rabbit rig is untouched.
+  // Lower the free right arm in idle too, including brief stops between steps
+  // and field battle staging. The left rabbit rig is untouched.
   const upperAxis=elbow.position.clone().normalize(),lowerAxis=hand.position.clone().normalize()
   const target=new T.Vector3(),currentAxis=new T.Vector3(),world=new T.Quaternion()
   const frameBasis=new T.Quaternion(),parentBasis=new T.Quaternion(),swingTurn=new T.Quaternion()
@@ -91,7 +91,12 @@ export async function loadForestSenior(){
   function pose(phase:number,motion:'idle'|'walk'|'run'){
     for(const {b,q} of neutral)b.quaternion.copy(q)
     hips.position.set(0,.77,0)
-    if(motion==='idle'||!Number.isFinite(phase)){for(const leg of legs)leg.reset();return}
+    if(motion==='idle'||!Number.isFinite(phase)){
+      for(const leg of legs)leg.reset()
+      guideArm(arm,upperAxis,-.20,-.98,0)
+      guideArm(elbow,lowerAxis,-.065,-.98,.16)
+      return
+    }
     const run=motion==='run',cycle=phase-Math.floor(phase),step=(cycle*2+.5)%2
     const sway=Math.sin(cycle*2*Math.PI),dip=Math.cos(Math.PI*(step+.042))**2
     hips.position.y-=.013+.098*dip
