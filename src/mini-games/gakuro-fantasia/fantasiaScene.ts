@@ -1,3 +1,4 @@
+import {createFieldEnemy,type FieldEnemyView} from './fantasiaFieldEnemy';
 import * as T from 'three';
 import type {SluiceFlow} from './fantasiaSluice';
 import {
@@ -22,6 +23,7 @@ export type FantasiaRuntime={
  setMove:(right:number,forward:number)=>void; setSprint:(sprint:boolean)=>void;
  look:(dx:number,dy:number,source?:'mouse'|'touch')=>void; jump:()=>void; toggleView:()=>void;
  setPaused:(paused:boolean)=>void; setPausedWorldMinute:(minute:number)=>void; setPausedPosition:(position:FantasiaPosition)=>void; setControls:(controls:FantasiaControls)=>void;
+ setFieldEnemy:(enemy:FieldEnemyView|null)=>void;
  setSluiceFlow:(flow:SluiceFlow)=>void;
  clearControls:()=>void; getSnapshot:()=>FantasiaSnapshot; dispose:()=>void;
 };
@@ -49,6 +51,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  try{environment=createFantasiaWorld(scene);avatar=createFantasiaAvatar(scene);footprint=createFantasiaFootprint(scene);}
  catch(error){releaseFantasiaGpu(scene);renderer.dispose();canvas.remove();throw error;}
  const reduced=options.reducedMotion??window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const fieldEnemy=createFieldEnemy(scene,reduced);
  const keys=new Set<string>();
  let externalRight=0,externalForward=0,externalSprint=false;
  let pointer:number|undefined,lastX=0,lastY=0,previous=0,frameId=0,clock=0,disposed=false,lost=false;
@@ -159,7 +162,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  function frame(now:number){
   if(disposed)return;
   frameId=requestAnimationFrame(frame);
-  if(document.hidden||lost||paused&&!repaint)return;
+  if(document.hidden||lost||paused&&!repaint&&!fieldEnemy.animating(now))return;
   repaint=false;
   let modelDt=0;
   if(!paused){
@@ -203,6 +206,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
    camera.position.copy(cameraPoint);
    camera.lookAt(cast.copy(target).addScaledVector(direction,1.28));
   }
+  fieldEnemy.update(now,camera,target,avatar.group,footprint);
   environment.update(world,reduced);
   renderer.render(scene,camera);
   canvas.dataset.view=view;
@@ -211,6 +215,7 @@ export function mountFantasiaScene(host:HTMLElement,options:Options={}):Fantasia
  frameId=requestAnimationFrame(frame);canvas.focus({preventScroll:true});report(performance.now(),true);
  return {
   getSnapshot,clearControls,toggleView,
+  setFieldEnemy(enemy){if(!disposed){fieldEnemy.set(enemy);repaint=true;}},
   setSluiceFlow(flow){if(!disposed&&!lost){environment.setSluiceFlow(flow);canvas.dataset.fantasiaSluiceFlow=flow;repaint=true;}},
   setMove(right,forward){if(!paused){externalRight=clampAxis(right);externalForward=clampAxis(forward);}},
   setSprint(sprint){if(!paused)externalSprint=!!sprint;},

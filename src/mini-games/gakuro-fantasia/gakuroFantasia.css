@@ -218,3 +218,14 @@
   .gf-bearings span:nth-child(even) {font-size:10px;}
   .gf-player .gf-location {padding-inline:.35rem;}
 }
+
+/* Encounter prompt sits away from the touch stick and movement buttons. */
+.gf-field-start{position:absolute;z-index:6;left:50%;bottom:max(18%,calc(env(safe-area-inset-bottom) + 80px));transform:translateX(-50%);min-height:44px;padding:9px 18px;border:1px solid #dfb870;border-radius:7px;background:#20252be8;color:#fff0cc;font-weight:700;touch-action:manipulation;white-space:nowrap}
+.gf-field-start kbd{margin-inline-start:.55em;font-size:.8em}
+.gf-field-result{position:absolute;inset:0;z-index:15;display:grid;place-items:center;overflow:auto;background:#08111b8c;padding:12px;box-sizing:border-box}
+.gf-field-result>div{max-inline-size:min(28rem,100%);max-block-size:100%;box-sizing:border-box;overflow:auto;padding:clamp(12px,3vmin,25px);border:1px solid #ae925f;border-radius:10px;color:#fff1d3;background:#17202a;text-align:center}
+.gf-field-result h2{margin:0;font-size:clamp(1.2rem,4vw,1.85rem)}
+.gf-field-result button{display:block;margin:.45rem auto 0;padding:.6rem .9rem;min-height:44px;background:#202f39;color:#fff1d3;border:1px solid #ae925f;border-radius:6px}
+.gf-field-result :focus-visible,.gf-field-start:focus-visible{outline:2px solid #ffdf98;outline-offset:2px}
+@media (pointer:coarse),(max-width:680px){.gf-field-start kbd{display:none}}
+.gf-field-start small{margin-inline-start:.4em;font-weight:500;color:#e8d6ac}

@@ -9,7 +9,11 @@ import titleArt from './gakurodia-title-world.webp';
 import {readFantasiaControls,normalizeFantasiaControls,writeFantasiaControls,type FantasiaControls} from './fantasiaControlSettings';
 import FantasiaPauseMenu from './FantasiaPauseMenu';
 import {CampaignPanels} from './FantasiaCampaignPanels';
-import type {FantasiaCampaign} from './fantasiaCampaign';
+import {newFantasiaCampaign, readFieldRecord, restField, withFieldRecord, type FantasiaCampaign} from './fantasiaCampaign';
+import {createFieldCombat, actFieldCombat, type FieldAction, type FieldCombat} from './fantasiaFieldCombat';
+import {roadDistance} from './fantasiaEngine';
+import {nearestFieldEncounter, type FieldEncounter} from './fantasiaFieldEncounters';
+import {FantasiaFieldHud} from './FantasiaFieldHud';
 import {fantasiaClockText,FANTASIA_TIME_CYCLE} from './fantasiaTime';
 import {discoverAtlas,ATLAS_MARKERS,atlasTravel,atlasBearing,type AtlasState} from './fantasiaAtlas';
 import {FANTASIA_HEROES,normalizeFantasiaHero,type FantasiaHero} from './fantasiaHeroes';
@@ -38,6 +42,8 @@ const Training = lazy(() => import('./FantasiaTraining').catch(() => ({default: 
 const choose = (lang: LanguageMode) => (ja: string, en: string, hi: string) =>
   lang === 'ENGLISH' ? en : lang === 'HIRAGANA' ? hi : ja;
 
+const FIELD_REWARD={briar:8,mist:12,slate:16,ember:24} as const;
+const earnedCoins=(combat:FieldCombat,enemy:FieldEncounter)=>Math.min(999999-combat.campaign.inventory.coins,FIELD_REWARD[enemy.id]);
 type ExploreTarget=RequestTarget|FantasiaDiscovery|'inn'|'training-entry'|'ruin-entry';
 type ExploreDialog=ExploreTarget|'journal'|'sluice'|'expedition';
 // North is -Z. Update only the ribbon, not the React field tree, while looking around.
@@ -84,6 +90,14 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
   const journalButton=useRef<HTMLButtonElement>(null);
   const [campaign,setCampaign]=useState<FantasiaCampaign|undefined>(initial?.campaign);
   const campaignRef=useRef(campaign);
+  const combatRef=useRef<FieldCombat|null>(null);
+  const encounterRef=useRef<FieldEncounter|null>(null);
+  const lastSprint=useRef(-Infinity);
+  const [fieldEnemy,setFieldEnemy]=useState<FieldEncounter|null>(null);
+  const [combat,setCombat]=useState<FieldCombat|null>(null);
+  const [combatPaused,setCombatPaused]=useState(false);
+  const [combatSaveFailed,setCombatSaveFailed]=useState(false);
+  const combatPausedRef=useRef(false);
   const [stage,setStage] = useState<RequestStage>(initial?.villageRequest??'offered');
   const [requestSaveFailed,setRequestSaveFailed] = useState(false);
   const [nearby,setNearby] = useState<ExploreTarget|null>(null);
@@ -141,7 +155,11 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     if(!mounted||conversation.current!=='inn'||document.hidden||innCheckout.current!=='open')return;
     const s=mounted.getSnapshot(),next=nextFantasiaMorning(s.worldMinute);
     if(!canUseFantasiaInn(s)||next===null)return;
+    const old=campaignRef.current;
+    if(old)campaignRef.current=restField(old);
     const result=persist(s,next,requestStage.current,discoveryRef.current,true);
+    if(result==='saved')setCampaign(campaignRef.current);
+    else campaignRef.current=old;
     if(result==='saved'){
       innCheckout.current='used';
       mounted.setPausedWorldMinute(next);
@@ -160,6 +178,61 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     }
     runtime.current?.clearControls();
     setKnob({x: 0, y: 0});
+  };
+  const beginFieldCombat=()=>{
+    const mounted=runtime.current;
+    if(!mounted||pauseRef.current||conversation.current||combatRef.current||document.hidden)return;
+    const s=mounted.getSnapshot();
+    const record=campaignRef.current&&readFieldRecord(campaignRef.current);
+    const enemy=nearestFieldEncounter(s.position.x,s.position.z,record?.defeated??[]);
+    if(!enemy||!s.grounded)return;
+    const concealment=s.phase!=='day'||s.weather==='mist'||roadDistance(s.position.x,s.position.z)>1.5;
+    const sneak=concealment&&!s.sprinting&&performance.now()-lastSprint.current>900;
+    const state=createFieldCombat(campaignRef.current??newFantasiaCampaign(),enemy.id,{hp:record?.health,mp:record?.focus,sneak});
+    encounterRef.current=enemy;combatRef.current=state;setCombat(state);setCombatSaveFailed(false);
+    mounted.setPaused(true);
+    release();
+    if(document.pointerLockElement===host.current?.querySelector('canvas'))document.exitPointerLock?.();
+    mounted.setFieldEnemy({x:enemy.x,z:enemy.z,kind:enemy.id,focus:true});
+    requestAnimationFrame(()=>playLayer.current?.querySelector<HTMLButtonElement>('[data-field-action="strike"]')?.focus({preventScroll:true}));
+  };
+  const toggleCombatPause=(value:boolean)=>{
+    if(combatRef.current?.status!=='active')return;
+    combatPausedRef.current=value;setCombatPaused(value);
+    requestAnimationFrame(()=>playLayer.current?.querySelector<HTMLButtonElement>(value?'[data-field-resume]':'[data-field-action="strike"]')?.focus({preventScroll:true}));
+  };
+  const performFieldAction=(action:FieldAction)=>{
+    const old=combatRef.current,enemy=encounterRef.current;
+    if(!old||!enemy||old.status!=='active'||combatPausedRef.current||document.hidden)return;
+    const next=actFieldCombat(old,action);
+    if(next===old)return;
+    combatRef.current=next;setCombat(next);
+    runtime.current?.setFieldEnemy({x:enemy.x,z:enemy.z,kind:enemy.id,action:
+      next.status==='won'?'defeat':action==='spell'?'cast':next.dealt>0?'hit':next.taken>0?'attack':'idle',
+      sequence:next.turn,focus:true});
+    if(next.status!=='active')requestAnimationFrame(()=>playLayer.current?.querySelector<HTMLButtonElement>('[data-testid="fantasia-field-result"] button')?.focus({preventScroll:true}));
+  };
+  const finishFieldCombat=(discard=false)=>{
+    const mounted=runtime.current,next=combatRef.current,enemy=encounterRef.current;
+    if(!mounted||!next||!enemy||next.status==='active'||document.hidden)return;
+    const s=mounted.getSnapshot(),old=campaignRef.current;
+    const recovery=next.status==='lost'?ATLAS_MARKERS.find(m=>m.id==='start'):undefined;
+    const position=recovery?{...s.position,x:recovery.x,z:recovery.z}:undefined;
+    if(!discard){
+      const reward=next.status==='won'?earnedCoins(next,enemy):0;
+      const inventory={...next.campaign.inventory,coins:next.campaign.inventory.coins+reward};
+      const resolved=withFieldRecord({...next.campaign,inventory},{health:next.hp,focus:next.mp},next.status==='won'?enemy.id:undefined);
+      campaignRef.current=next.status==='lost'?restField(resolved):resolved;
+      if(persist(position?{...s,position}:s,s.worldMinute,requestStage.current,discoveryRef.current,true)!=='saved'){
+        campaignRef.current=old;setCombatSaveFailed(true);return;
+      }
+      setCampaign(campaignRef.current);
+    }
+    if(position)mounted.setPausedPosition(position);
+    combatRef.current=null;encounterRef.current=null;setCombat(null);setCombatSaveFailed(false);
+    combatPausedRef.current=false;setCombatPaused(false);
+    mounted.setFieldEnemy(null);mounted.setPaused(false);
+    requestAnimationFrame(()=>host.current?.querySelector('canvas')?.focus({preventScroll:true}));
   };
   const setPause = (value: boolean) => {
     const mounted=runtime.current;
@@ -271,9 +344,16 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     const onState = (s: FantasiaSnapshot) => {
       if (!active) return;
       latest.current = s;
+      if(s.sprinting)lastSprint.current=performance.now();
       if(campaignRef.current){
         const atlas=discoverAtlas(campaignRef.current.atlas,s.position);
         if(atlas!==campaignRef.current.atlas){campaignRef.current={...campaignRef.current,atlas};setCampaign(campaignRef.current);}
+      }
+      if(!combatRef.current){
+        const record=campaignRef.current&&readFieldRecord(campaignRef.current);
+        const enemy=nearestFieldEncounter(s.position.x,s.position.z,record?.defeated??[],18);
+        setFieldEnemy(enemy&&s.grounded&&Math.hypot(s.position.x-enemy.x,s.position.z-enemy.z)<=5?enemy:null);
+        runtime.current?.setFieldEnemy(enemy?{x:enemy.x,z:enemy.z,kind:enemy.id}:null);
       }
       alignWayfinder(ribbon.current,s,requestStage.current,campaignRef.current?.atlas);
       setNearby(exploreTarget(requestStage.current,s,Boolean(ruinVictory.current),canUnlockWaterDivider(discoveryRef.current,Boolean(ruinVictory.current))));
@@ -315,7 +395,8 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     }
     const pause = () => {
       release();
-      if(!fieldTraining.current)save();
+      if(combatRef.current)toggleCombatPause(true);
+      else if(!fieldTraining.current)save();
     };
     const visibility = () => { if (document.hidden) pause(); };
     const loseContext = () => {
@@ -327,6 +408,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       pauseRef.current=false;
       conversation.current=null;setTalk(null);setNearby(null);
       fieldTraining.current=false;setInTraining(false);
+      combatRef.current=null;encounterRef.current=null;setCombat(null);
       setPaused(false);
       setStatus('unavailable');
     };
@@ -334,6 +416,13 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     let lockOwned=!!canvas&&document.pointerLockElement===canvas,lockLostAt=-Infinity;
     const keyboardPause = (event: KeyboardEvent) => {
       if(!runtime.current||fieldTraining.current||event.isComposing)return;
+      if(combatRef.current){
+        if(event.key==='Escape'||(event.code==='KeyP'&&combatPausedRef.current)){event.preventDefault();event.stopPropagation();if(!event.repeat)toggleCombatPause(!combatPausedRef.current);}
+        return;
+      }
+      if(event.code==='KeyG'&&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&document.activeElement===canvas){
+        event.preventDefault();beginFieldCombat();return;
+      }
       if(event.code==='KeyR'&&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&document.activeElement===canvas){
         event.preventDefault();openRequest();return;
       }
@@ -351,7 +440,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
       const owned=!!canvas&&document.pointerLockElement===canvas;
       if(lockOwned&&!owned){
         lockLostAt=performance.now();
-        setPause(true);
+        if(!combatRef.current)setPause(true);
       }
       lockOwned=owned;
     };
@@ -361,7 +450,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     window.addEventListener('blur', pause);
     window.addEventListener('pagehide', pause);
     document.addEventListener('visibilitychange', visibility);
-    const timer = window.setInterval(() => {if(!fieldTraining.current)save();}, 5_000);
+    const timer = window.setInterval(() => {if(!fieldTraining.current&&!combatRef.current)save();}, 5_000);
     return () => {
       active = false;
       window.clearInterval(timer);
@@ -429,7 +518,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
     'WASD：いどう　マウスをドラッグ：しせん　Shift：ダッシュ　Space：ジャンプ　F：してんきりかえ　Esc：いちじていし');
   return <section className="gf-screen gf-player" data-fantasia-field="" data-fantasia-hero={hero} data-fantasia-paused={String(paused)} data-fantasia-view={snapshot?.view} aria-label={L('Gakurodiaの探索','Gakurodia exploration','Gakurodiaの たんけん')}>
     <div ref={playLayer} className="gf-play-layer" inert={paused||Boolean(talk)}>
-    <div ref={host} className="gf-world" />
+    <div ref={host} className="gf-world" inert={Boolean(combat)} />
     {status === 'loading' && <p className="gf-loading" role="status">{L('世界を開いています…','Opening the world…','せかいを ひらいています…')}</p>}
     {status === 'unavailable' && <div className="gf-failure">
       <h2>{L('3D画面を開けませんでした','3D could not start','3Dがめんを ひらけませんでした')}</h2>
@@ -438,7 +527,7 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         'このブラウザでは3Dがつかえません。ブラウザをひらきなおすか、べつのたんまつでためしてください。')}</p>
       <button type="button" ref={failureBack} data-fantasia-exit="" onClick={onExit}>{back}</button>
     </div>}
-    {status === 'ready' && <>
+    {status === 'ready' && !combat && <>
       <div className="gf-wayfinder" aria-hidden="true" ref={el=>{ribbon.current=el;alignWayfinder(el,latest.current,stage,campaignRef.current?.atlas);}}>
         <div className="gf-bearings">{Array.from({length:13},(_,i)=>
           <span key={i} style={{left:((i-2)*25+50)+'%'}}>{directions[(i+6)%8]}</span>)}</div>
@@ -465,6 +554,9 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         L('この端末に保存しました','Saved on this device','このたんまつに ほぞんしました') :
         L('保存できません。この端末の保存設定を確認してください。','Could not save. Check this device’s storage settings.','ほぞんできません。たんまつの ほぞんせっていを たしかめてください。')}</p>}
       <p className="gf-keyboard">{controls}</p>
+      {fieldEnemy&&<button type="button" className="gf-field-start" data-testid="fantasia-field-encounter" data-encounter-id={fieldEnemy.id} onClick={beginFieldCombat}>
+        {L(fieldEnemy.name,fieldEnemy.en,fieldEnemy.kana)} <small>{L('戦う','Engage','たたかう')}</small> <kbd aria-hidden="true">G</kbd>
+      </button>}
       {(nearby||stage!=='offered')&&<div className="gf-request-hud" data-fantasia-request-stage={stage}>
         {stage!=='offered'&&<aside className="gf-request-note" data-fantasia-objective={stage}
           aria-label={L('依頼の目標','Request objective','おねがいの めあて')}>
@@ -510,6 +602,21 @@ function Player({languageMode, initial, hero, expectedSlot, onExit}: {
         </div>
       </div>
     </>}
+    {status==='ready'&&combat?.status==='active'&&<FantasiaFieldHud state={combat} locale={languageMode} paused={combatPaused} onPause={()=>toggleCombatPause(!combatPausedRef.current)} onAction={performFieldAction}/>}
+    {status==='ready'&&combat?.status==='active'&&combatPaused&&<div className="gf-field-result" role="dialog" aria-modal="true" aria-labelledby="gf-field-pause-title">
+      <div><h2 id="gf-field-pause-title">{L('戦闘を一時停止','Battle paused','たたかいを いちじていし')}</h2>
+      <button type="button" data-field-resume onClick={()=>toggleCombatPause(false)}>{L('戦闘に戻る','Resume battle','たたかいに もどる')}</button></div>
+    </div>}
+    {status==='ready'&&combat&&combat.status!=='active'&&<div className="gf-field-result" role="dialog" aria-modal="true" aria-labelledby="gf-field-result-title" data-testid="fantasia-field-result" data-result={combat.status}>
+      <div>
+        <h2 id="gf-field-result-title">{combat.status==='won'?L('野外戦闘に勝利','Encounter cleared','たたかいに かった！'):combat.status==='lost'?L('道標で立て直そう','Recover at the trailhead','みちしるべで やすもう'):L('戦闘から離脱した','Encounter abandoned','たたかいから はなれた')}</h2>
+        <p>{combat.status==='won'?L('戦いで使った技能が育ちました。','Skills used in battle improved.','つかった わざが そだちました。'):combat.status==='lost'?L('道標に戻ると体力と魔力が回復します。','Return to the trailhead to recover health and magicka.','みちしるべに もどると かいふくします。'):L('体力と魔力は離脱時の状態を引き継ぎます。','Your remaining health and magicka carry over.','のこりの たいりょくと まりょくを ひきつぎます。')}</p>
+        {combat.status==='won'&&encounterRef.current&&<p>{L('報酬','Reward','ごほうび')}：{earnedCoins(combat,encounterRef.current)} {L('コイン','coins','コイン')}</p>}
+        {combatSaveFailed&&<p role="alert">{L('保存できませんでした。元の記録は変更されていません。','Could not save. Your earlier save is unchanged.','ほぞんできません。まえの データは そのままです。')}</p>}
+        <button type="button" onClick={()=>finishFieldCombat()}>{combatSaveFailed?L('もう一度保存','Retry saving','もういちど ほぞん'):L('探索に戻る','Continue exploring','たんけんに もどる')}</button>
+        {combatSaveFailed&&<button type="button" onClick={()=>finishFieldCombat(true)}>{L('今回の結果を保存せずに戻る','Leave without saving this result','こんかいの けっかを ほぞんせず もどる')}</button>}
+      </div>
+    </div>}
     </div>
     {status === 'ready' && isFantasiaDiscovery(talk) && <FantasiaRuinInscriptionDialog saveFailed={discoverySaveFailed} target={talk} lang={languageMode} onClose={closeRequest} />}
     {status==='ready'&&talk==='sluice'&&<FantasiaSluiceDialog trial={trial} feedback={sluiceFeedback} lang={languageMode} onChoose={answerSluice} onClose={closeRequest}/>}

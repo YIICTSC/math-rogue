@@ -42,7 +42,7 @@ export function CampaignPanels({lang,state,snapshot,onSave,onClose,onTravel}:{
     onChange={next=>commit({...campaign,atlas:next})} onTravel={position=>onTravel({...campaign,atlas},position)} busy={false}/>},
   {id:'pack',label:L('持ち物','Pack','もちもの'),content:<>
     <p>{L('重さ','Weight','おもさ')} {stats.weight}/{stats.capacity} · {inventory.coins} {L('コイン','coins','コイン')}</p>
-    <p>{L('装備の性能（試算）','Equipment stats (preview)','そうびの せいのう（おためし）')}: {L('攻撃','Attack','こうげき')} +{stats.attack} / {L('防御','Armor','ぼうぎょ')} +{stats.armor} / {L('持久','Stamina','じきゅう')} +{stats.stamina}</p>
+    <p>{L('野外で使う装備の性能','Field equipment stats','やがいで つかう そうび')}: {L('攻撃','Attack','こうげき')} +{stats.attack} / {L('防御','Armor','ぼうぎょ')} +{stats.armor} / {L('持久','Stamina','じきゅう')} +{stats.stamina}</p>
     {site&&site!=='field'&&!inventory.claimed.includes(site)&&<button type="button" data-fantasia-gather="" onClick={()=>operate({type:'loot',id:site})}>{L('この地域の素材を集める','Gather regional materials','このばしょで そざいを あつめる')}</button>}
     <ul className="gf-expedition-list">{itemIds.filter(id=>inventory.bag[id]).map(id=>{
       const slot=equipment[id].slot,worn=slot&&inventory.equipped[slot]===id;
@@ -67,7 +67,7 @@ export function CampaignPanels({lang,state,snapshot,onSave,onClose,onTravel}:{
    {Object.entries(journal.reputation).map(([k,n])=><p key={k}>{k}: {n}</p>)}
    {journal.consequences.map((label,i)=><p key={i}>{label}</p>)}</>},
   {id:'skills',label:L('成長','Skills','せいちょう'),content:<><h3>Lv. {progression.level} · {L('特性ポイント','Perk points','とくせいポイント')} {progression.points}</h3>
-    <p>{L('戦闘系の特性や装備補正は試算です。野外戦闘へはまだ反映されません。','Combat perks and equipment bonuses are previews, not applied to field combat yet.','たたかいの とくせいと そうびの こうかは おためしです。')}</p>
+    <p>{L('装備や戦闘系の特性は野外の戦闘に反映されます。','Equipment and combat perks affect encounters in the field.','そうびと とくせいは やがいの たたかいに つかいます。')}</p>
     <p>{L('採集や依頼で探索、制作で工作が成長します。','Gather and complete quests to grow Trail; crafting grows Craft.','そざいあつめや おねがいで たんけん、ものづくりで こうさくが そだちます。')}</p>
     <ul className="gf-expedition-list">{SKILLS.map(k=><li key={k}><span>{skillNames[k]}</span><span>Rank {progression.skills[k].rank}</span></li>)}</ul>
     {unspentAttributes(progression)>0&&<div>{(['health','focus','stamina'] as const).map(k=><button type="button" key={k} onClick={()=>commit({...campaign,progression:raiseAttribute(progression,k)})}>{({health:L('体力','Health','たいりょく'),focus:L('集中','Focus','しゅうちゅう'),stamina:L('持久','Stamina','じきゅう')})[k]} +</button>)}</div>}
