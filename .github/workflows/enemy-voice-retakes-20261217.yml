@@ -58,7 +58,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import json
-          overrides = {"standard-mg_13-defeat":"ああっ……終楽章だ。","standard-mg_13-defense":"ふめんで、ふせぐ。","standard-mg_13-skill":"らいめい、そうそう。","standard-mg_19-damage":"うおっ。わんしょうが、やけた。","standard-mg_19-defeat":"しょぶん。わたしか。","vacation-mg_13-attack":"第一楽章。落雷！","vacation-mg_13-damage":"テンポを、みだしたな。","vacation-mg_13-skill":"ライトニング・ビート！ 雷よ、四拍子で落ちろ！","vacation-hs_05-attack":"救難索。まきとれ！","vacation-hs_05-skill":"緊急救難コード。全力で、ひきあげるぞ！","vacation-hs_19-defeat":"ぼうはてい、けっかい。あとは、まかせた。","vacation-hs_25-spawn":"砂を踏んだ時点で、もう間合いの中だ。","vacation-hs_27-defense":"救護パックは、おれがまもる。","vacation-hs_27-spawn":"ケガする前に、止まりな。救護班を、よばせるな。","vacation-hs_44-spawn":"旗が三度、ひるがえったら。ほういは、かんせいだ。","vacation-hs_49-skill":"管理者権限、取得。ビーチネットを、しょうあくする！","vacation-hs_49-damage":"パケットロス。こうげきが、通ったか。"}
+          overrides = {"standard-mg_13-defeat":"ああ。しゅう・がくしょう、だ。","standard-mg_19-defeat":"しょぶん。わたし、か。","vacation-hs_05-attack":"きゅうなんさく。まきとれ。","vacation-hs_19-defeat":"ぼうはてい、けっかい。あとはまかせた。","vacation-hs_27-spawn":"けがする前に、止まりな。きゅうごはんを、よばせるな。","vacation-hs_49-skill":"管理者権限、取得。ビーチネットを、しょうあく、する。","vacation-mg_13-damage":"テンポを、みだしたな。","vacation-mg_13-defeat":"しゅうしせんか。今日はここで、指揮を置こう。","vacation-mg_13-skill":"ライトニングビート。かみなりよ。よん、びょうしで、おちろ。","vacation-mg_16-defeat":"じかんぎれだ。おれのほうが、さきだったか。"}
           Path('qa-retake-input.json').write_text(json.dumps(overrides,ensure_ascii=False))
           p = Path('regen66.py')
           s = p.read_text()
@@ -67,21 +67,25 @@ jobs:
           s = s.replace(src, "if variant:text=json.load(open(P/'qa-retake-input.json')).get(ident,text)\n  "+src)
           src = 'sec=min(cap,max(1.5,0.8+units*.175))'
           assert s.count(src)==1
-          s = s.replace(src,src+"\n  if variant:sec=min(7.15 if x['mode']!='standard' else 3.15,sec+.45)")
+          s = s.replace(src,src+"\n  if variant:sec=min(7.15 if x['mode']!='standard' else 3.3,sec+.75)")
           src = 'profile[k][1]+actions[action]'
           assert s.count(src)==1
-          s = s.replace(src,"profile[k][1]+' 台詞は自然な会話の速さで、各語をはっきりと言う。語尾に息や声を足さない。'")
+          s = s.replace(src,"profile[k][1]+' 台詞は自然な会話の速さで、各語をはっきりと言う。声を張らず、楽に出せる地声で。語尾に息や声を足さない。'")
           p.write_text(s)
           PY
           mapfile -t ids < <(python3 -c 'import json,os; print(*[k for k in json.load(open("qa-retake-input.json")) if k.rsplit("-",1)[0] in os.environ["GROUP_ROSTER"].split()],sep="\n")')
-          IRODORI_RETAKE=3 "$RUNNER_TEMP/irodori/.venv/bin/python" -u regen66.py "${ids[@]}" 2>&1 | tee generation.log
+          for take in 4 5; do
+            IRODORI_RETAKE=$take "$RUNNER_TEMP/irodori/.venv/bin/python" -u regen66.py "${ids[@]}" 2>&1 | tee -a generation.log
+            mkdir -p "chosen/${take}"
+            mv regen66/*.wav "chosen/${take}/"
+          done
       - name: Transcribe and measure lines
         shell: bash
         run: |
           set -euo pipefail
           cd scripts/voice-retake-66
           export HF_HOME="$RUNNER_TEMP/retake-models"
-          "$RUNNER_TEMP/irodori/.venv/bin/python" -u validate.py regen66 | tee qa.jsonl
+          "$RUNNER_TEMP/irodori/.venv/bin/python" -u validate.py chosen/4 chosen/5 | tee qa.jsonl
       - name: Second independent transcription
         continue-on-error: true
         shell: bash
@@ -90,14 +94,14 @@ jobs:
           cd scripts/voice-retake-66
           export HF_HOME="$RUNNER_TEMP/retake-models"
           sed "s/WhisperModel('small'/WhisperModel('medium'/" validate.py > validate-medium.py
-          "$RUNNER_TEMP/irodori/.venv/bin/python" -u validate-medium.py regen66 | tee qa-medium.jsonl
+          "$RUNNER_TEMP/irodori/.venv/bin/python" -u validate-medium.py chosen/4 chosen/5 | tee qa-medium.jsonl
       - name: Preserve candidates and QA
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: enemy-retakes-66-pass3-${{ matrix.group }}
+          name: enemy-retakes-66-pass4-${{ matrix.group }}
           path: |
-            scripts/voice-retake-66/regen66/*.wav
+            scripts/voice-retake-66/chosen/*/*.wav
             scripts/voice-retake-66/regen66_profiles.json
             scripts/voice-retake-66/generation.log
             scripts/voice-retake-66/qa.jsonl
