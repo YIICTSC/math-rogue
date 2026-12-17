@@ -1,0 +1,55 @@
+name: Island publishes shared walking and guest homes (synthetic QA)
+on:
+  push:
+    branches: [codex/island-published-proof-1217]
+    paths:
+      - '.github/workflows/island-public-signal-proof.yml'
+      - 'scripts/test-gakuro-island-published-housing.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  title-signal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            scripts
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec playwright install chromium --with-deps
+      - name: Wait for the exact Pages release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: f0a478d2d17dc412ecb7f3fefb3319db9a4772eb
+        run: |
+          for attempt in $(seq 1 55); do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/runs?head_sha=$EXPECTED_SHA&branch=main" --jq '.workflow_runs[0] | if . == null then "pending" elif .status == "completed" then .conclusion else .status end')
+            echo "Exact Pages release: $result"
+            case "$result" in
+              success) exit 0;;
+              failure|cancelled|timed_out) exit 1;;
+            esac
+            sleep 10
+          done
+          exit 1
+      - name: Real public signal and full title journey
+        run: node scripts/test-gakuro-island-published-housing.mjs
+        env:
+          ISLAND_SIGNAL_TEST: '1'
+          ISLAND_SIGNAL_SHOTS: '/tmp/island-title-proof'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: island-title-signal-proof
+          path: /tmp/island-title-proof
+          retention-days: 3
+          if-no-files-found: ignore
