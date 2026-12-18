@@ -28,7 +28,7 @@ export function isInsideAnswer(topic:string,answer:string){
  return !!word&&topics.some(row=>row[0]===topic&&row.some(alias=>norm(alias)===word));
 }
 const validId=(id:string)=>/^[a-z0-9-]{1,64}$/i.test(id);
-export type View={players:Player[];me:string;host:string;respondent?:string;phase:Phase;role:'回答者'|'インサイダー'|'参加者'|'観戦';topic?:string;turn?:string;guesser?:string;end:number;roundMinutes?:number;roundEnd?:number;confirmedMemo?:boolean;turnTimes?:InsideTurnTimes;personalTimes?:{id:string;times:Partial<InsideTurnTimes>}[];ally?:string;advanced?:InsideAdvanceSettings;extra?:{id:InsideExtraRole;used:boolean;hintLength?:number;reading?:{target:string;isInsider:boolean}};timedOut?:boolean;cancelled?:boolean;chat:ChatLine[];voted:boolean;voteCount:number;eligible:number;judgment?:{yes:number;no:number};suspected?:string;insider?:string;found?:boolean;note?:string;round:number;};
+export type View={players:Player[];me:string;host:string;respondent?:string;phase:Phase;role:'回答者'|'インサイダー'|'参加者'|'観戦';topic?:string;turn?:string;guesser?:string;end:number;roundMinutes?:number;roundEnd?:number;turnEnd?:number;confirmedMemo?:boolean;turnTimes?:InsideTurnTimes;personalTimes?:{id:string;times:Partial<InsideTurnTimes>}[];ally?:string;advanced?:InsideAdvanceSettings;extra?:{id:InsideExtraRole;used:boolean;hintLength?:number;reading?:{target:string;isInsider:boolean}};timedOut?:boolean;cancelled?:boolean;chat:ChatLine[];voted:boolean;voteCount:number;eligible:number;judgment?:{yes:number;no:number};suspected?:string;insider?:string;found?:boolean;note?:string;round:number;};
 export class InsideMatch{
   players:Player[]=[];
   phase:Phase='lobby';
@@ -62,7 +62,7 @@ export class InsideMatch{
   has(id:string){return this.players.some(p=>p.id===id);}
   drop(id:string,now:number){
     const index=this.players.findIndex(p=>p.id===id);if(index<0)return false;
-    if((this.phase==='question'||this.phase==='answer')&&now>=this.roundDeadline)this.tick(now);
+    if((this.phase==='question'||this.phase==='answer')&&this.roundDeadline&&now>=this.roundDeadline)this.tick(now);
     this.players.splice(index,1);this.personalTimes.delete(id);this.votes.delete(id);this.confirmedMemos.delete(id);
     if(this.phase==='lobby'||this.phase==='result')return true;
     if(this.players.length<3||id===this.respondent||id===this.insider){
@@ -92,11 +92,18 @@ export class InsideMatch{
     this.topic=this.remainingTopics.splice(pick,1)[0];
   }
   private reset(){this.respondent=this.insider=this.guesser=this.turn=this.suspected='';this.log=[];this.votes.clear();this.judgment=undefined;this.found=undefined;this.note=undefined;this.roundDeadline=0;this.timedOut=false;this.cancelled=false;this.confirmedMemos.clear();this.extraRoles.clear();this.usedRoles.clear();this.readings.clear();this.followup='';}
-  private turnLength(kind:InsideTurnKey,id:string){return 1000*(this.personalTimes.get(id)?.[kind]??this.turnTimes[kind]);}
-  private advanceTurn(from:number,now:number){
-    this.followup='';this.turn=this.nextTurn(from);this.set('question',now+this.turnLength('question',this.turn));
+  private activeDeadline(){
+    if(this.phase!=='question'&&this.phase!=='answer')return this.deadline;
+    return this.deadline&&this.roundDeadline?Math.min(this.deadline,this.roundDeadline):this.deadline||this.roundDeadline;
   }
-  private startQuestions(now:number){this.roundDeadline=now+this.roundMinutes*60000;this.advanceTurn(-1,now);}
+  private turnDeadline(kind:InsideTurnKey,id:string,now:number){
+    const seconds=this.personalTimes.get(id)?.[kind]??this.turnTimes[kind];
+    return seconds===0?0:now+seconds*1000;
+  }
+  private advanceTurn(from:number,now:number){
+    this.followup='';this.turn=this.nextTurn(from);this.set('question',this.turnDeadline('question',this.turn,now));
+  }
+  private startQuestions(now:number){this.roundDeadline=this.roundMinutes===0?0:now+this.roundMinutes*60000;this.advanceTurn(-1,now);}
   private assignExtraRoles(){
     if(!this.advanced.enabled)return;
     const pool=this.players.filter(p=>p.id!==this.respondent&&p.id!==this.insider);
@@ -115,8 +122,8 @@ export class InsideMatch{
       this.readings.set(id,{target,isInsider:target===this.insider});
     }
     if(role==='timekeeper'){
-      if(this.deadline>=this.roundDeadline)return false;
-      this.deadline=Math.min(this.roundDeadline,this.deadline+10000);
+      if(!this.deadline||this.roundDeadline&&this.deadline>=this.roundDeadline)return false;
+      this.deadline=this.roundDeadline?Math.min(this.roundDeadline,this.deadline+10000):this.deadline+10000;
     }
     if(role==='followup')this.followup=id;
     this.usedRoles.add(id);return true;
@@ -138,9 +145,8 @@ export class InsideMatch{
     this.finish(this.suspected===this.insider,this.suspected?undefined:'最多票が並んだか、票が入らなかったため、特定できませんでした。');
   }
   tick(now:number){
-    if(!this.deadline)return false;
-    if((this.phase==='question'||this.phase==='answer')&&now>=this.roundDeadline){this.timedOut=true;this.finish(false);return true;}
-    if(now<this.deadline)return false;
+    if((this.phase==='question'||this.phase==='answer')&&this.roundDeadline&&now>=this.roundDeadline){this.timedOut=true;this.finish(false);return true;}
+    if(!this.deadline||now<this.deadline)return false;
     switch(this.phase){
       case 'topic': this.finish(false,'お題の確認時間が終了しました。',true);break;
       case 'insider':
@@ -157,7 +163,8 @@ export class InsideMatch{
   }
   act(id:string,raw:unknown,now:number){
     if((!this.has(id)&&id!==this.host)||!raw||typeof raw!=='object')return false;
-    if(this.deadline&&(now>=this.deadline||((this.phase==='question'||this.phase==='answer')&&now>=this.roundDeadline)))return false;
+    const deadline=this.activeDeadline();
+    if(deadline&&now>=deadline)return false;
     const c=raw as Command;
     if(c.type==='advance'){
       if(id!==this.host||this.phase!=='lobby'||typeof c.enabled!=='boolean'||!Array.isArray(c.roles)||c.roles.length>INSIDE_EXTRA_ROLE_IDS.length||!c.roles.every(isInsideExtraRole)||new Set(c.roles).size!==c.roles.length)return false;
@@ -170,14 +177,18 @@ export class InsideMatch{
         if(typeof seconds!=='number'||!INSIDE_TURN_SECONDS.includes(seconds))return false;
         this.turnTimes[kind]=seconds;return true;
       }
-      if(typeof c.player!=='string'||!this.has(c.player)||(seconds!==null&&(typeof seconds!=='number'||!INSIDE_TURN_SECONDS.includes(seconds))))return false;
+      if(typeof c.player!=='string'||!this.has(c.player))return false;
       const times={...this.personalTimes.get(c.player)};
-      if(seconds===null)delete times[kind];else times[kind]=seconds;
+      if(seconds===null)delete times[kind];
+      else {
+        if(typeof seconds!=='number'||!INSIDE_TURN_SECONDS.includes(seconds))return false;
+        times[kind]=seconds;
+      }
       if(Object.keys(times).length)this.personalTimes.set(c.player,times);else this.personalTimes.delete(c.player);
       return true;
     }
     if(c.type==='roundTime'){
-      if(id!==this.host||this.phase!=='lobby'||!Number.isInteger(c.minutes)||c.minutes<1||c.minutes>INSIDE_MAX_MINUTES)return false;
+      if(id!==this.host||this.phase!=='lobby'||!Number.isInteger(c.minutes)||c.minutes<0||c.minutes>INSIDE_MAX_MINUTES)return false;
       this.roundMinutes=c.minutes;return true;
     }
     if(c.type==='profile')return this.changeProfile(id,c.profile);
@@ -216,13 +227,13 @@ export class InsideMatch{
         this.push({by:id,text:word,kind:c.type==='guess'?'guess':'question'});
         // Guess results are decided by the host. Only questions need a reply.
         if(c.type==='guess')this.advanceTurn(this.players.findIndex(p=>p.id===id),now);
-        else this.set('answer',now+this.turnLength('answer',this.respondent));
+        else this.set('answer',this.turnDeadline('answer',this.respondent,now));
         return true;
       }
     }
     if(this.phase==='answer'&&id===this.respondent&&c.type==='answer'&&['はい','いいえ','わからない'].includes(c.text)){
       this.push({by:id,text:c.text,kind:'answer'});
-      if(this.followup===this.turn){this.followup='';this.set('question',now+this.turnLength('question',this.turn));}
+      if(this.followup===this.turn){this.followup='';this.set('question',this.turnDeadline('question',this.turn,now));}
       else this.advanceTurn(this.players.findIndex(p=>p.id===this.turn),now);
       return true;
     }
@@ -238,12 +249,12 @@ export class InsideMatch{
     const secret=(me===this.respondent&&this.phase!=='lobby')||(me===this.insider&&this.phase!=='topic'&&this.phase!=='lobby');
     return {players:this.players.map(p=>({...p})),me,host:this.host,respondent:this.respondent,phase:this.phase,role:me===this.host&&this.hostSpectates?'観戦':me===this.respondent?'回答者':me===this.insider&&this.phase!=='topic'?'インサイダー':'参加者',
       ...(this.topic>=0&&(reveal||secret)?{topic:topics[this.topic][0]}:{}),turn:this.turn,guesser:this.guesser,
-      end:(this.phase==='question'||this.phase==='answer')?Math.min(this.deadline,this.roundDeadline):this.deadline,
+      end:this.activeDeadline(),
       advanced:{enabled:this.advanced.enabled,roles:[...this.advanced.roles]},turnTimes:{...this.turnTimes},
       ...(me===this.host&&this.phase==='lobby'?{personalTimes:[...this.personalTimes].map(([id,times])=>({id,times:{...times}}))}:{}),
       ...(extra?{extra:{id:extra,used,...(extra==='analyst'&&used?{hintLength:Array.from(topics[this.topic][0]).length}:{}),...(reading?{reading:{...reading}}:{})}}:{}),
       confirmedMemo:this.phase==='insider'?this.confirmedMemos.has(me):undefined,
-      roundMinutes:this.roundMinutes,roundEnd:(this.phase==='question'||this.phase==='answer')?this.roundDeadline:undefined,
+      roundMinutes:this.roundMinutes,...((this.phase==='question'||this.phase==='answer')?{roundEnd:this.roundDeadline,turnEnd:this.deadline}:{}),
       chat:this.log.map(l=>({...l})),voted:this.votes.has(me),voteCount:this.votes.size,eligible:this.players.length,
       judgment:this.judgment,round:this.round,...(reveal?{insider:this.insider,ally:[...this.extraRoles].find(([id,role])=>role==='ally'&&this.has(id))?.[0],suspected:this.suspected,found:this.found,note:this.note,timedOut:this.timedOut,cancelled:this.cancelled}:{})};
   }

@@ -1,4 +1,4 @@
-export const INSIDE_TURN_SECONDS=Array.from({length:24},(_,i)=>(i+1)*5);
+export const INSIDE_TURN_SECONDS=[0,...Array.from({length:24},(_,i)=>(i+1)*5)];
 export const INSIDE_DEFAULT_TURN_TIMES={question:20,answer:15} as const;
 export type InsideTurnKey='question'|'answer';
 export type InsideTurnTimes=Record<InsideTurnKey,number>;

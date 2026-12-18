@@ -177,12 +177,16 @@ try{
  await host.waitForTimeout(1100);
  await button(host,'手番時間の設定').click();
  const timing=host.getByRole('dialog',{name:'手番時間の設定'});
+ await timing.getByLabel('回答する時間',{exact:true}).selectOption('0');
+ assert.equal(await timing.getByLabel('回答する時間',{exact:true}).inputValue(),'0');
  await timing.getByLabel('回答する時間',{exact:true}).selectOption('40');
  await timing.getByLabel('参加者を選ぶ').selectOption({label:'テスト探偵 1'});
- await timing.getByLabel('個別：回答する時間',{exact:true}).selectOption('50');
- assert.equal(await timing.getByLabel('個別：回答する時間',{exact:true}).inputValue(),'50');
+ await timing.getByLabel('個別：回答する時間',{exact:true}).selectOption('0');
+ assert.equal(await timing.getByLabel('個別：回答する時間',{exact:true}).inputValue(),'0');
  await timing.getByLabel('個別：回答する時間',{exact:true}).selectOption('');
  await timing.getByRole('button',{name:'閉じる',exact:true}).click();
+ await limit.selectOption('0');
+ for(const guest of pages.slice(1))await guest.getByText('1問の制限時間：無制限',{exact:true}).waitFor();
  await limit.selectOption('2');
  for(const guest of pages.slice(1))await guest.getByText('1問の制限時間：2分',{exact:true}).waitFor();
  await host.waitForTimeout(1100); // Room settings and the round are separate bursts.

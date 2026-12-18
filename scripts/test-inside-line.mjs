@@ -152,7 +152,7 @@ for(const player of defaultRound.players){
 }
 const customRound=room(3);
 assert(!go(customRound,'guest-0','roundTime',{minutes:1}));
-for(const minutes of [0,31,1.5,'1'])assert(!go(customRound,'host','roundTime',{minutes}));
+for(const minutes of [-1,31,1.5,'1'])assert(!go(customRound,'host','roundTime',{minutes}));
 assert(go(customRound,'host','roundTime',{minutes:1}));begin(customRound);
 assert(!go(customRound,'host','roundTime',{minutes:2}));
 assert.equal(customRound.view('guest-1').roundEnd,t+60000);
@@ -287,3 +287,40 @@ for(const id of ['host','guest-0','guest-1'])assert.deepEqual(missedGuess.view(i
 assert(go(missedGuess,'guest-0','guess',{text:'すいか'}));
 assert.equal(missedGuess.phase,'judge');
 console.log('PASS incorrect guesses are broadcast and advance without a reply; correct guesses still start voting');
+
+const noClocks=room(3);
+assert(go(noClocks,'host','roundTime',{minutes:0}));
+assert(go(noClocks,'host','turnTime',{kind:'question',seconds:0}));
+assert(go(noClocks,'host','turnTime',{kind:'answer',seconds:40}));
+assert(go(noClocks,'host','turnTime',{kind:'answer',seconds:0,player:'host'}));
+begin(noClocks);
+assert.deepEqual([noClocks.view('host').end,noClocks.view('host').roundEnd,noClocks.view('host').turnEnd],[0,0,0]);
+assert(!noClocks.tick(t+3600000));
+assert(go(noClocks,'guest-0','ask',{text:'食べ物ですか？'},t+3600000));
+assert.equal(noClocks.view('host').end,0);
+assert(!noClocks.tick(t+7200000));
+assert(go(noClocks,'host','answer',{text:'はい'},t+7200000));
+assert(go(noClocks,'guest-1','guess',{text:'ひこうき'},t+7200001));
+assert.equal(noClocks.view('host').turn,'guest-0');
+assert.equal(noClocks.view('host').turnEnd,0);
+
+const overallOnly=room(3);
+assert(go(overallOnly,'host','roundTime',{minutes:1}));
+assert(go(overallOnly,'host','turnTime',{kind:'question',seconds:0}));
+begin(overallOnly);
+assert.deepEqual([overallOnly.view('host').end,overallOnly.view('host').turnEnd],[t+60000,0]);
+assert(overallOnly.tick(t+60000));
+assert.equal(overallOnly.view('host').timedOut,true);
+
+const turnOnly=room(3);
+assert(go(turnOnly,'host','roundTime',{minutes:0}));
+assert(go(turnOnly,'host','turnTime',{kind:'question',seconds:10}));
+assert(go(turnOnly,'host','advance',{enabled:true,roles:['timekeeper']}));
+begin(turnOnly);
+assert(go(turnOnly,'guest-0','skip'));
+assert(go(turnOnly,'guest-1','roleAction'));
+assert.deepEqual([turnOnly.view('host').roundEnd,turnOnly.view('host').turnEnd],[0,t+20000]);
+assert(turnOnly.tick(t+20000));
+assert.equal(turnOnly.view('host').turn,'guest-0');
+assert.equal(turnOnly.view('host').timedOut,undefined);
+console.log('PASS unlimited round, shared question and personal reply; finite deadlines remain independent');

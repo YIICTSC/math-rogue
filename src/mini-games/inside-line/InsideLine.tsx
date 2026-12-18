@@ -67,8 +67,9 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   useInsideTurnSound(canAsk?'question':canAnswer?'answer':undefined);
   useEffect(()=>{if(state?.phase!=='lobby'){rules.current?.close();timeSettings.current?.close();}},[state?.phase]);
   const seconds=state?.end?Math.max(0,Math.ceil((state.end-time-offset.current)/1000)):null;
+  const turnSeconds=state?.turnEnd?Math.max(0,Math.ceil((state.turnEnd-time-offset.current)/1000)):state?.turnEnd===0?null:seconds;
   const roundSeconds=state?.roundEnd?Math.max(0,Math.ceil((state.roundEnd-time-offset.current)/1000)):null;
-  const roundClock=roundSeconds===null?'':Math.floor(roundSeconds/60)+':'+String(roundSeconds%60).padStart(2,'0');
+  const roundClock=roundSeconds===null?t('無制限','Unlimited'):Math.floor(roundSeconds/60)+':'+String(roundSeconds%60).padStart(2,'0');
   const urgency=roundSeconds!==null&&roundSeconds>0&&roundSeconds<=20?(roundSeconds<=10?'critical':'warning'):undefined;
   const deciding=state?.phase==='judge';
   const solved=state?.chat.slice().reverse().find(line=>line.kind==='solved');
@@ -108,15 +109,16 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
         <p>{t('本名・学校名・連絡先は書き込まないでね。','Do not share real names, schools, or contact details.')}</p>
         {busy&&<p role="status">{t('接続しています…','Connecting…')}</p>}{error&&<p role="alert">{error}</p>}</section>
     </main>:<main className="inl-room" data-lobby-full={state.phase==='lobby'&&state.players.length>=24?'':undefined}>
-      <div className="inl-roomtop"><div><span>CASE {String(state.round||1).padStart(2,'0')}</span><h1>{headline}</h1></div>{seconds!==null&&<div className="inl-timers">{roundSeconds!==null&&<time data-testid="inside-round-clock">{urgency?t('のこり','Left'):t('全体','Round')} {roundClock}</time>}<time>{roundSeconds!==null?t('順番 ','Turn '):''}{seconds}{t('秒','s')}</time></div>}</div>
+      <div className="inl-roomtop"><div><span>CASE {String(state.round||1).padStart(2,'0')}</span><h1>{headline}</h1></div>{(seconds!==null||state.roundEnd!==undefined)&&<div className="inl-timers">{state.roundEnd!==undefined&&<time data-testid="inside-round-clock">{urgency?t('のこり','Left'):t('全体','Round')} {roundClock}</time>}<time data-testid="inside-turn-clock">{state.roundEnd!==undefined?t('順番 ','Turn '):''}{turnSeconds===null?t('無制限','Unlimited'):turnSeconds+t('秒','s')}</time></div>}</div>
       <span className="inl-sr" role="status">{urgency?t('まもなく時間切れです','The round is about to end'):''}</span>
       {state.phase==='lobby'?<div className="inl-scroll inl-lobby">
         <p className="inl-lobby-hint">{t('このコードを一緒に遊ぶ人にだけ知らせてください。開始するには3人以上必要です。','Share the code only with your players. At least three are needed.')}</p>
         <div className="inl-lobby-topline"><div className="inl-invite"><code data-testid="inside-invite">{room}</code><button type="button" onClick={copyInvite}>{copy?t('リンクをコピーしました','Link copied'):t('招待リンクをコピー','Copy invite link')}</button></div>
         {state.roundMinutes!==undefined&&<div className="inl-round-setting">
           {host?<label>{t('1問の制限時間','Time per round')}<select value={state.roundMinutes} onChange={e=>a('roundTime',{minutes:Number(e.target.value)})}>
+            <option value={0}>{t('無制限','Unlimited')}</option>
             {Array.from({length:INSIDE_MAX_MINUTES},(_,i)=>i+1).map(n=><option key={n} value={n}>{n}{t('分',' min')}</option>)}
-          </select></label>:<strong>{t('1問の制限時間：','Time per round: ')}{state.roundMinutes}{t('分',' min')}</strong>}
+          </select></label>:<strong>{t('1問の制限時間：','Time per round: ')}{state.roundMinutes===0?t('無制限','Unlimited'):state.roundMinutes+t('分',' min')}</strong>}
           <small>{t('質問タイムから計測。時間内に正解が出なければ、全員の負けです。','The clock starts with questions. If nobody finds the answer before time runs out, everyone loses.')}</small>
           {state.advanced&&<button type="button" className="inl-rules-opener" onClick={()=>rules.current?.showModal()}>
            {state.advanced.enabled?t('役職ガイド：ON','Role guide: ON'):t('役職ガイド','Role guide')}
@@ -155,7 +157,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
           {state.extra?.id==='seer'&&!state.extra.used&&<select aria-label={t('占う相手','Player to read')} value={seerChoices.some(p=>p.id===seerTarget)?seerTarget:''} onChange={e=>setSeerTarget(e.target.value)}>
             <option value="">{t('占う相手を選ぶ','Choose who to read')}</option>{seerChoices.map(p=><option key={p.id} value={p.id}>{label(p.id)}</option>)}
           </select>}
-          <button type="button" aria-label={t('役職アクション','Role action')} disabled={state.extra?.used||seconds===0||state.extra?.id==='seer'&&!seerChoices.some(p=>p.id===seerTarget)} onClick={()=>a('roleAction',state.extra?.id==='seer'?{target:seerTarget}:undefined)}>{state.extra?.used?t('アクション使用済み','Action used'):t(myRole.action[0],myRole.action[1])}</button>
+          <button type="button" aria-label={t('役職アクション','Role action')} disabled={state.extra?.used||seconds===0||state.extra?.id==='timekeeper'&&state.turnEnd===0||state.extra?.id==='seer'&&!seerChoices.some(p=>p.id===seerTarget)} onClick={()=>a('roleAction',state.extra?.id==='seer'?{target:seerTarget}:undefined)}>{state.extra?.used?t('アクション使用済み','Action used'):t(myRole.action[0],myRole.action[1])}</button>
           <small>{privateDetail?t('下部の「確認」に結果が表示されます。','Read your result in Confirmation.'):t(myRole.detail[0],myRole.detail[1])}</small></div>}
         </form>:<p>{label(state.turn)}{t('の質問を待っています。',' is asking next.')}</p>)}
         {state.phase==='answer'&&!canAnswer&&<p>{t('回答者の返事を待っています。','Waiting for the Answerer.')}</p>}
@@ -180,7 +182,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
         <p>{t('質問を送る時間と、回答ボタンを押す時間を別々に設定できます。ラウンド全体の制限時間は変わりません。','Set separate time limits for asking and replying. The round timer does not change.')}</p>
         <fieldset><legend>{t('全員の共通設定','Room defaults')}</legend>
           {timeKinds.map(kind=><label key={kind}>{timeLabel(kind)}
-            <select aria-label={timeLabel(kind)} value={state.turnTimes![kind]} onChange={e=>a('turnTime',{kind,seconds:Number(e.target.value)})}>{INSIDE_TURN_SECONDS.map(n=><option key={n} value={n}>{n}{t('秒','s')}</option>)}</select>
+            <select aria-label={timeLabel(kind)} value={state.turnTimes![kind]} onChange={e=>a('turnTime',{kind,seconds:Number(e.target.value)})}>{INSIDE_TURN_SECONDS.map(n=><option key={n} value={n}>{n===0?t('無制限','Unlimited'):n+t('秒','s')}</option>)}</select>
           </label>)}
         </fieldset>
         <fieldset><legend>{t('参加者ごとの設定','Individual settings')}</legend>
@@ -189,7 +191,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
           </select></label>
           {state.players.some(p=>p.id===timePlayer)&&timeKinds.map(kind=><label key={kind}>{t('個別：','Individual: ')}{timeLabel(kind)}
             <select aria-label={t('個別：','Individual: ')+timeLabel(kind)} value={state.personalTimes?.find(p=>p.id===timePlayer)?.times[kind]??''} onChange={e=>a('turnTime',{kind,player:timePlayer,seconds:e.target.value?Number(e.target.value):null})}>
-              <option value="">{t('共通設定を使う','Use room default')}</option>{INSIDE_TURN_SECONDS.map(n=><option key={n} value={n}>{n}{t('秒','s')}</option>)}
+              <option value="">{t('共通設定を使う','Use room default')}</option>{INSIDE_TURN_SECONDS.map(n=><option key={n} value={n}>{n===0?t('無制限','Unlimited'):n+t('秒','s')}</option>)}
             </select></label>)}
         </fieldset>
       </section>}
