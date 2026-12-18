@@ -77,12 +77,19 @@ export function buildResonance(roomId,w,h){
       const b=L.resonanceFurnishings.brush({z:.562,occ:0});
       switch(roomId){
         case 'resonanceWalk':
-          for(let i=0;i<6;i++){
+          for(let i=0;112+i*188<room.width;i++){
             const x=112+i*188,y=119+(i%3-1)*17;
             b.line(x,y-123,x,y,tint[1],3);
             b.poly([[x,y-15],[x+15,y],[x,y+22],[x-15,y]],tint[2]);
             b.poly([[x,y-10],[x+9,y],[x,y+15],[x-9,y]],tint[5]);
             b.rect(x-2,y-4,4,13,jade[3]);
+          }
+
+          // Distinct landmarks along the long route, readable over the lower/upper passages.
+          for(const [u,v,r] of [[1070,145,26],[1480,122,48],[2040,194,31]]){
+            b.disc(u,v,r+4,stone[1]);b.disc(u,v,r,tint[3]);b.disc(u,v,r-5,stone[0]);
+            for(let j=-2;j<=2;j++)b.line(u+j*8,v-r+9,u+j*8,v+r-10,tint[3],2);
+            b.disc(u,v,5,jade[4]);
           }
           break;
         case 'resonanceShaft':
@@ -91,6 +98,11 @@ export function buildResonance(roomId,w,h){
             b.rect(x+p.width*.5-9,y-8,18,bottom-y+25,stone[0]);
             b.line(x+p.width*.5,y-8,x+p.width*.5,bottom+8,tint[2],4);
             for(let u=y+5;u<bottom;u+=15)b.rect(x+p.width*.5-2,u,4,3,tint[4]);
+          }
+          // Landing bands are altitude cues, not collidable platforms.
+          for(let y=225,n=1;y<floor-35;y+=172,n++){
+            b.line(30,y,room.width-22,y,steel[1],4);b.line(39,y+5,room.width-37,y+5,stone[2],2);
+            for(let j=0;j<n;j++){const x=70+j*12;b.poly([[x,y-16],[x+4,y-10],[x,y-4],[x-4,y-10]],jade[3]);}
           }
           for(let i=0;i<5;i++){
             const x=485+i*56,y=69+(i%2)*58;

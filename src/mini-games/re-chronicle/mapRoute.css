@@ -61,3 +61,13 @@
  .rc-map.rc-map-atlas>header button,.rc-atlas-tools button{min-height:28px}
  .rc-atlas{gap:2px}.rc-atlas-tools>span{font-size:.66rem}.rc-map-detail p{font-size:.72rem}
 }
+.rc-atlas-board>svg{pointer-events:none;z-index:0}.rc-map button.rc-atlas-chamber{z-index:1}.re-chronicle .rc-map .rc-atlas-chamber:active{transform:translate(-50%,-50%)}
+
+.rc-atlas-section{margin:.4rem 0 .6rem;padding:.45rem;border:1px solid #435464;border-radius:4px;background:#1c2633}
+.rc-atlas-section figcaption,.rc-atlas-section small{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .7rem;justify-content:space-between;font-size:.69rem;color:#e4ccab}
+.rc-atlas-section svg{display:block;width:100%;height:clamp(72px,12vh,155px);margin:.25rem 0}
+.rc-atlas-section small{justify-content:start;color:#bbccce}.rc-atlas-section small span:last-child{color:#ffc995}
+.rc-atlas-outline{fill:#17202b;stroke:#648098;stroke-width:1;vector-effect:non-scaling-stroke}
+.rc-atlas-terrain{fill:#57717d}.rc-atlas-platform{fill:#afc3ba}
+.rc-atlas-lift{stroke:#a3d9e4;stroke-width:1;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+.rc-atlas-door{fill:#ffd690;stroke:#362d30;stroke-width:1;vector-effect:non-scaling-stroke}
