@@ -16,6 +16,7 @@ export class OnlineWorld{
   const seat=Array.from({length:perTeam},(_,i)=>i).find(i=>!this.team(team).some(p=>p.seat===i))!;v.players.push({id,name:name.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,16),team,seat,unit:-1,loaded:false,ready:false,connected:true,studying:false,correct:0});if(v.soccerStartSeconds!==undefined){this.serial.delete(id);this.resetSoccerCountdown();}v.revision++;return true;
  }
  team(t:number){return this.view.players.filter(p=>p.connected&&p.team===t).sort((a,b)=>a.seat-b.seat);}
+ clearInput(id:string){this.inputs.delete(id);this.bind();}
  disconnect(id:string){const p=this.view.players.find(p=>p.id===id);if(p?.connected){p.connected=false;p.unit=-1;p.ready=false;this.inputs.delete(id);this.study.drop(id);p.studying=false;if(this.view.phase==='lobby')this.resetSoccerCountdown();this.view.revision++;this.bind();}}
  command(id:string,raw:unknown,sequence:number,now:number){const v=this.view,p=v.players.find(p=>p.id===id&&p.connected);if(!p||!Number.isInteger(sequence)||sequence<0||!Number.isSafeInteger(sequence)||sequence<=(this.serial.get(id)??-1)||!raw||typeof raw!=='object')return false;this.serial.set(id,sequence);const c=raw as OnlineCommand;
   if((c.type==='answer'||c.type==='continue')&&v.phase==='playing'){const result=this.study.command(id,c);if(!result.accepted)return false;p.studying=this.study.has(id);if(result.correct){p.correct++;if(v.match)v.match.morale[p.team]=Math.min(100,v.match.morale[p.team]+8);}v.revision++;return true;}
