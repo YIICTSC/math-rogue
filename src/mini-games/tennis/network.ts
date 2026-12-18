@@ -1,3 +1,4 @@
+import {keepSportsPeerSignaling} from '../shared/sportsPeerSignaling';
 import Peer,{type DataConnection,type PeerOptions} from 'peerjs';
 import {DedicatedConnection} from '../../services/dedicatedConnection';
 import {createHostRoomCode,roomAddress,type OnlineTransport} from '../../services/onlineTransport';
@@ -12,7 +13,8 @@ const prefix='gakuro-tennis-v1-';
 export class TennisRoom{
  selfId='local';code='';host=false;transport:OnlineTransport='host';
  private world:TennisWorld|null=null;private lastView:TennisView|null=null;private factory?:LessonFactory;
- private peer:Peer|null=null;private dedicated:DedicatedConnection|null=null;private channels=new Map<string,DataConnection>();
+ private peer:Peer|null=null;
+ private stopSignaling:(()=>void)|null=null;private dedicated:DedicatedConnection|null=null;private channels=new Map<string,DataConnection>();
  private timer:ReturnType<typeof setInterval>|null=null;private pending=new Set<ReturnType<typeof setTimeout>>();private cancel=new Set<()=>void>();private closed=false;
  private sequence=0;private received=-1;private lastPacket=0;private observed:string|null=null;
  private ending=new SessionEnd('tennis',()=>this.close(false));
@@ -30,7 +32,7 @@ export class TennisRoom{
   const peer=id?new Peer(id,options):new Peer(options);this.peer=peer;
   await new Promise<void>((resolve,reject)=>{let settled=false;const finish=(error?:Error)=>{if(settled)return;settled=true;clearTimeout(timer);this.pending.delete(timer);this.cancel.delete(abort);error?reject(error):resolve();},abort=()=>finish(new Error('接続を終了しました。')),timer=setTimeout(()=>finish(new Error('接続がタイムアウトしました。')),25000);this.pending.add(timer);this.cancel.add(abort);peer.once('open',()=>finish());peer.once('error',e=>finish(new Error(`Network: ${e.type}`)));});
   if(this.closed){peer.destroy();throw new Error('接続を終了しました。');}
-  peer.on('error',e=>{if(!this.closed)this.status(`Network: ${e.type}`);});peer.on('disconnected',()=>{if(!this.closed&&!peer.destroyed)peer.reconnect();});this.selfId=peer.id;return peer;
+  this.stopSignaling=keepSportsPeerSignaling(peer,()=>[...this.channels.values()].some(c=>c.open),this.status);this.selfId=peer.id;return peer;
  }
  private accept(v:unknown,sequence:unknown){if(!Number.isInteger(sequence)||Number(sequence)<=this.received||!validView(v)||!v.players.some(p=>p.id===this.selfId))return false;this.received=Number(sequence);this.lastPacket=performance.now();this.lastView=v;this.update(v);return true;}
  private async server(hello:object){const next=new DedicatedConnection(packet=>{if(this.ending.receive(packet))return true;if(this.closed)return false;if(packet.type==='connected'){if(typeof packet.id==='string'&&typeof packet.code==='string'&&/^[A-Z0-9]{6}$/.test(packet.code)){this.selfId=packet.id;this.code=packet.code;this.host=packet.host===true;}}if(packet.type==='error')this.status(packet.message);if(['state','init'].includes(packet.type)&&packet.version===TENNIS_PROTOCOL){if(typeof packet.hostId==='string')this.host=packet.hostId===this.selfId;return this.accept(packet.state,packet.sequence);}return false;},()=>{if(!this.closed){this.close(false);this.update(null);this.status('サーバーとの接続が終了しました。部屋に入り直してください。');}});this.dedicated=next;await next.open('tennis',{...hello,protocol:TENNIS_PROTOCOL});}
@@ -62,5 +64,5 @@ export class TennisRoom{
  rematch(){if(this.closed||!this.host)return;if(this.dedicated){this.dedicated.send({type:'rematch'});return;}if(this.world&&rematch(this.world))this.emit();}
  private apply(id:string,c:unknown){if(!this.world)return;try{if(command(this.world,id,c,this.factory)&&(c as any)?.type!=='move')this.emit();}catch{this.status('問題を準備できませんでした。');}}
  send(c:TennisCommand){if(this.closed)return;if(this.dedicated){this.dedicated.send({type:'command',command:c});return;}if(this.host)this.apply(this.selfId,c);else{const channel=this.channels.get('host');if(channel)this.packet(channel,{type:'command',command:c});}}
- close(results=true){if(this.closed)return;const snapshot=this.world||this.lastView;if(results&&this.host&&this.code&&this.ending.end(snapshot?sessionResult('tennis',snapshot):null,this.dedicated,packet=>sendFinalResult(this.channels.values(),packet)))return;this.closed=true;this.dedicated?.close();this.dedicated=null;this.cancel.forEach(c=>c());this.cancel.clear();this.pending.forEach(clearTimeout);this.pending.clear();if(this.timer)clearInterval(this.timer);document.removeEventListener('visibilitychange',this.visibility);this.channels.forEach(c=>c.close());this.channels.clear();this.peer?.destroy();this.world=null;}
+ close(results=true){if(this.closed)return;const snapshot=this.world||this.lastView;if(results&&this.host&&this.code&&this.ending.end(snapshot?sessionResult('tennis',snapshot):null,this.dedicated,packet=>sendFinalResult(this.channels.values(),packet)))return;this.closed=true;this.stopSignaling?.();this.stopSignaling=null;this.dedicated?.close();this.dedicated=null;this.cancel.forEach(c=>c());this.cancel.clear();this.pending.forEach(clearTimeout);this.pending.clear();if(this.timer)clearInterval(this.timer);document.removeEventListener('visibilitychange',this.visibility);this.channels.forEach(c=>c.close());this.channels.clear();this.peer?.destroy();this.world=null;}
 }

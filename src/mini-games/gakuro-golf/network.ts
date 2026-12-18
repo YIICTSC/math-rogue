@@ -1,3 +1,4 @@
+import {keepSportsPeerSignaling} from '../shared/sportsPeerSignaling';
 import {createHostRoomCode,roomAddress,type OnlineTransport} from '../../services/onlineTransport';
 import {sessionResult} from '../../services/sessionResults';
 import {SessionEnd, sendFinalResult} from '../../services/sessionResultDisplay';
@@ -20,6 +21,7 @@ export class GolfRoom {
   private dedicated: DedicatedConnection | null = null;
   get serverHosted() { return !!this.dedicated; }
   private peer: Peer | null = null;
+ private stopSignaling:(()=>void)|null=null;
   private channels = new Map<string, DataConnection>();
   private timer: ReturnType<typeof setInterval> | null = null;
   private closed = false;
@@ -64,8 +66,7 @@ export class GolfRoom {
       peer.once('open', () => { done(); resolve(); }); peer.once('error', e => fail(new Error(`Network: ${e.type}`)));
     });
     if (this.closed) { peer.destroy(); throw new Error('接続を終了しました。'); }
-    peer.on('error', e => { if (!this.closed) this.status(`Network: ${e.type}`); });
-    peer.on('disconnected', () => { if (!this.closed && !peer.destroyed) peer.reconnect(); });
+    this.stopSignaling=keepSportsPeerSignaling(peer,()=>[...this.channels.values()].some(c=>c.open),this.status);
     this.selfId = peer.id; return peer;
   }
   private reject(c: DataConnection, message: string) {
@@ -168,7 +169,7 @@ export class GolfRoom {
   close(results = true) {
     if (this.closed) return;
     if (results && this.host && this.code && this.sessionEnd.end(this.world || this.lastView ? sessionResult('golf', (this.world || this.lastView)!) : null, this.dedicated, packet => sendFinalResult(this.channels.values(), packet))) return;
-    if (this.closed) return; this.closed = true;
+    if (this.closed) return; this.closed=true;this.stopSignaling?.();this.stopSignaling=null;
     this.dedicated?.close(); this.dedicated = null;
     this.cancellations.forEach(cancel => cancel()); this.cancellations.clear();
     if (this.timer) clearInterval(this.timer); this.pending.forEach(clearTimeout); this.pending.clear();
