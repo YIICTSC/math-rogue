@@ -6,6 +6,8 @@ import { useSurveyReserve } from './chronicleSurveyKit.ts';
 import { GREENHOUSE_WATERWHEEL } from './cloudGreenhouseRooms.ts';
 import { snowglassTraction } from './snowglassRooms.ts';
 import { isCrownRoute } from './frostCrownRegistry.ts';
+import {dungeons2Profile,dungeons2Unlocked,isDungeons2Hero} from './dungeons2Guests.ts';
+import type {HeroId} from './save.ts';
 import { flumePassagesAt } from './flumeReachRooms.ts';
 import { newFieldEncounter, strikeField, tickField, type FieldEncounter } from './fieldEncounter.ts';
 import { getEquipmentStats, restoreFieldGear } from './fieldEquipment.ts';
@@ -83,7 +85,7 @@ export type Notice = `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'see
   | 'bellLocked' | 'bellFlood' | 'bellDefeated' | 'canalCooled' | 'kilnCooled' | 'canalLocked' | 'kilnLocked' | 'remoteValve' | 'kilnDefeated'
   | 'wardenCooling' | 'wardenSplit' | 'wardenDefeated' | 'wardenLocked' | 'wardenRemote' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'tideSwitched' | 'gravitySeal' | 'lensLocked' | 'balanceLens' | 'castleWestLit' | 'castleEastLit' | 'castleUnlit' | 'boundaryLocked' | 'boundaryMark' | 'gateLocked' | 'gateReflected' | 'gateSplit' | 'gateDefeated' | 'endEcho'
   | 'echoLocked' | 'classroomLocked' | 'notebookRestored' | 'daybreakLocked' | 'cantorAwake' | 'cantorGuard' | 'belfryMemory' | 'belfrySealLocked' | 'resonanceReturnLocked' | 'renJoined';
-type Projectile = Point & { vx: number; life: number };
+type Projectile = Point & { vx: number; life: number; guestColor?:number };
 
 export type Interaction = 'readMarketStall' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
@@ -748,6 +750,15 @@ function advanceStar(game: Game) {
     game.star = null;
     return;
   }
+  if(star.guestColor!==undefined){
+    // A guest projectile cannot actuate Akari's bespoke circuit, bell or valve triggers.
+    const target=game.guardian;
+    if(target&&Math.abs(star.y-(target.y-24))<23&&crosses(star.x,next,target.x,16)){
+      hitGuardian(game,true);game.star=null;return;
+    }
+    if(strikeField(game,star.x,star.y,next,star.y,1)){game.star=null;return;}
+    star.x=next;return;
+  }
   if(game.cantor&&Math.abs(star.y-CANTOR_CORE.y)<21&&crosses(star.x,next,CANTOR_CORE.x,17)){
     cantorHit(game,true);
     game.star=null;
@@ -942,9 +953,10 @@ function fight(game: Game) {
   if (!enemy) return;
   const p = game.player, distance = p.x - enemy.x;
   const rooted = enemy.kind === 'root';
-  if (game.progress.hero !== 'akari' && p.attack >= 10 && p.attack <= 15 && !p.swingConnected &&
-    Math.abs(p.y - enemy.y) < (game.progress.hero==='ren'?27:40) && distance * p.face <= 12 &&
-    Math.abs(distance) < (game.progress.hero==='ren'?71:53)) {
+  const guest=isDungeons2Hero(game.progress.hero)?dungeons2Profile(game.progress.hero):null;
+  if (game.progress.hero !== 'akari' && !guest?.design.ranged && p.attack >= 10 && p.attack <= 15 && !p.swingConnected &&
+    Math.abs(p.y - enemy.y) < (game.progress.hero==='ren'||guest?.design.style==='spear'?27:40) && distance * p.face <= 12 &&
+    Math.abs(distance) < (guest?.design.normalRange??(game.progress.hero==='ren'?71:53))) {
     p.swingConnected = true;
     hitGuardian(game, false);
     return;
@@ -1169,6 +1181,20 @@ function advanceChronicleCast(game:Game){
   }
 }
 
+/** The direct roster picker and Q share one bounded selection contract. */
+export function selectChronicleHero(game:Game,id:HeroId) {
+  const {player:p,progress}=game;
+  if(id===progress.hero || (id==='akari'&&!progress.akariJoined) || (id==='ren'&&!progress.renJoined) ||
+    (isDungeons2Hero(id)&&!dungeons2Unlocked(progress)))return false;
+  if(p.hurt||p.dash||p.attack||game.combat.cast)return false;
+  progress.hero=id;
+  selectChronicleCombat(game.combat,id);
+  game.swapQueued=false;
+  game.saveNeeded=true;
+  game.burst={x:p.x,y:p.y-19*p.gravity,kind:'swap',age:0};
+  return true;
+}
+
 export function stepChronicle(game: Game, input: Input) {
   if (input.jump) game.player.jumpBuffer=8;
   queueChronicleCombat(game.combat,input.commandDirection??null,!!input.technique,game.player.face);
@@ -1182,18 +1208,17 @@ export function stepChronicle(game: Game, input: Input) {
   if(p.invulnerable>0)p.invulnerable--;
   if(p.hurt>0)p.hurt--;
   if (p.attack > 0) p.attack--;
-  if (game.swapQueued && !p.hurt && !p.dash && !p.attack) {
-    game.progress.hero=game.progress.hero==='ronin'?'akari':
-      game.progress.hero==='akari'&&game.progress.renJoined?'ren':'ronin';
-    selectChronicleCombat(game.combat,game.progress.hero);
-    game.swapQueued = false;
-    game.saveNeeded = true;
-    game.burst = { x: p.x, y: p.y - 19*p.gravity, kind: 'swap', age: 0 };
-  }
+  if (game.swapQueued)selectChronicleHero(game,game.progress.hero==='ronin'?'akari':
+    game.progress.hero==='akari'&&game.progress.renJoined?'ren':'ronin');
   const casting = game.progress.hero === 'akari';
+  const guest=isDungeons2Hero(game.progress.hero)?dungeons2Profile(game.progress.hero):null;
   const swimming=isChronicleWater(game.progress.room,p,game.bell?.water,game.tick);
   if (casting && p.attack === 21) {
     game.star = { x: p.x + p.face * 14, y: p.y - 19*p.gravity, vx: p.face * (swimming ? 6 : 8), life: swimming ? 29 : 22 };
+  }
+  if(guest?.design.ranged&&p.attack===guest.design.recovery-8){
+    const [speed,life]=guest.design.ranged;
+    game.star={x:p.x+p.face*14,y:p.y-19*p.gravity,vx:p.face*speed*(swimming?.78:1),life,guestColor:guest.color};
   }
   const cast=takeChronicleCast(game.combat,!p.attack&&!p.hurt&&!p.dash,p.x,p.y-19*p.gravity,p.face,p.gravity);
   if(cast){
@@ -1201,7 +1226,7 @@ export function stepChronicle(game: Game, input: Input) {
     game.burst={x:cast.x,y:cast.y,kind:shielding?'guard':'star',age:0};
     if(shielding)p.invulnerable=Math.max(p.invulnerable,CHRONICLE_TECHNIQUES[cast.id].life);
   }
-  if(input.attack && !cast && !p.attack && !p.hurt){p.attack=casting?29:21;p.swingConnected=false;}
+  if(input.attack && !cast && !p.attack && !p.hurt){p.attack=guest?.design.recovery??(casting?29:21);p.swingConnected=false;}
   let dashMoving=false;
   if(swimming) advanceSwim(game,input);
   else{
@@ -1253,8 +1278,8 @@ export function stepChronicle(game: Game, input: Input) {
   advanceForgeHeat(game);
   fight(game);
   if(gotFieldTargets(game)){
-    if(game.progress.hero!=='akari' && !p.swingConnected && p.attack>=10 && p.attack<=15 &&
-      strikeField(game,p.x,p.y-16,p.x+p.face*(game.progress.hero==='ren'?66:44),p.y-16,1,6,
+    if(game.progress.hero!=='akari' && !guest?.design.ranged && !p.swingConnected && p.attack>=10 && p.attack<=15 &&
+      strikeField(game,p.x,p.y-16,p.x+p.face*(guest?.design.normalRange??(game.progress.hero==='ren'?66:44)),p.y-16,1,6,
         m=>!techniqueBlocked(game,p.x,p.y-16,m.x,m.y-11)))p.swingConnected=true;
     stepCompanion(game,(x,y,u,v)=>techniqueBlocked(game,x,y,u,v));
     tickField(game,hurtPlayer,(x,y,u,v)=>techniqueBlocked(game,x,y,u,v),maxChronicleHealth(game.progress));

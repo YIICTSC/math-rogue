@@ -425,9 +425,9 @@ function drawProjectiles(r, star, wave, beam){
   const fx=r.fx.style({blend:'add',lit:false,z:.34});
   if(star){
     const f=Math.sign(star.vx);
-    fx.band(star.x,star.y,star.x-f*18,star.y,7,1,0xffb75e,.77);
-    fx.glow(star.x,star.y,18,0xffc869,.23);
-    r.addLight({x:star.x,y:star.y,color:flashLight,intensity:.72,radius:48,kind:'point'});
+    fx.band(star.x,star.y,star.x-f*18,star.y,7,1,star.guestColor??0xffb75e,.77);
+    fx.glow(star.x,star.y,18,star.guestColor??0xffc869,.23);
+    r.addLight({x:star.x,y:star.y,color:star.guestColor===undefined?flashLight:hexToLinear(star.guestColor),intensity:.72,radius:48,kind:'point'});
   }
   if(wave){
     const f=Math.sign(wave.vx);

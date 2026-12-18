@@ -1062,7 +1062,7 @@ assert.deepEqual(new Set(game.progress.visited),new Set(('hall court basement ca
 assert.equal(game.progress.belfryMemory,false);
 assert(!game.progress.discovered.includes('belfryDoor'));
 const dawnSave=structuredClone(game.progress);
-walkTo(ROOMS.hall.passages.at(-1).at.x);
+walkTo(ROOMS.hall.passages.find(p=>p.link==='schoolReturn').at.x);
 step({interact:true});
 assert.equal(game.progress.room,'rememberedClassroom');
 assert(game.progress.classroomMemory);

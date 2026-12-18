@@ -1,0 +1,17 @@
+.rc-crossover-roster{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:8px;background:#100d19c7;touch-action:pan-y;}
+.rc-crossover-card{box-sizing:border-box;width:min(100%,635px);max-height:100%;overflow:auto;overscroll-behavior:contain;background:#20192b;border:1px solid #9d819d;border-radius:8px;padding:10px;color:#fff3de;}
+.rc-crossover-card header{display:flex;align-items:center;justify-content:space-between;gap:6px;position:sticky;top:-10px;padding:4px;background:#20192b;z-index:1;}
+.rc-crossover-card :is(h2,h3){margin:4px 0;font-size:.9rem;}
+.rc-crossover-card h3{color:#d9baab;}
+.rc-party-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.rc-party-grid button{flex-direction:row;justify-content:start;text-align:start;min-height:44px;min-width:0;padding:4px;}
+.rc-party-grid button[aria-pressed="true"]{border-color:#f5d089;box-shadow:inset 0 0 0 1px #f5d089;}
+.rc-party-grid img{width:36px;height:38px;object-fit:cover;object-position:center 22%;border-radius:4px;}
+.rc-party-grid :is(strong,small){display:block;line-height:1.2;overflow-wrap:anywhere;}
+.rc-party-grid strong{font-size:.72rem;}
+.rc-party-grid small{font-size:.61rem;color:#d9bac4;}
+.rc-face.rc-face-guest{background-size:cover;background-position:center 22%;}
+@media(max-width:500px){.rc-party-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-height:420px){.rc-party-grid img{width:29px;height:28px;}}
+
+.rc-field[data-re-chronicle-hero^="dungeons2-"] .rc-emblem--attack .rc-emblem-caption{max-width:42px;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.05;}

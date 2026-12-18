@@ -7,7 +7,7 @@ export function drawChronicleTechnique(r,combat,motion){
   const cast=combat?.cast, technique=cast&&CHRONICLE_TECHNIQUES[cast.id];
   if(!technique)return;
   const {x,y,face,age,fromX,fromY,gravity}=cast,{kind,life,range}=technique;
-  const main=hues[kind], fade=Math.max(.18,Math.min(1,1-age/life));
+  const main=technique.color??hues[kind], fade=Math.max(.18,Math.min(1,1-age/life));
   const fx=r.fx.style({blend:'add',lit:false,z:.33});
   if(kind==='line'||kind==='arc'){
     const tail=motion?Math.min(27,Math.abs(x-fromX)):8;
