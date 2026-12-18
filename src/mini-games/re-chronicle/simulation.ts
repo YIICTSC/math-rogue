@@ -200,7 +200,9 @@ export function studyMemory(game: Game) {
 function nearbyPassage(game: Game) {
   const {room,classroomMemory}=game.progress;
   return ROOMS[room].passages.find(p=>near(game.player,p.at,34)&&
-    (p.link!=='schoolReturn'||room!=='hall'||classroomMemory));
+    (p.link!=='schoolReturn'||room!=='hall'||classroomMemory) &&
+    // The concealed vault door must not steal an interaction or give away the annex early.
+    (p.requires!=='tideAnnexLoop'||canUsePassage(game.progress,p)));
 }
 
 export function interactionAt(game: Game): Interaction | null {
@@ -702,7 +704,7 @@ function discoverPassages(game: Game) {
   const { progress, player } = game;
   for (const passage of ROOMS[progress.room].passages) {
     const {link,at,requires}=passage;
-    if((requires==='belfryMemory'||requires==='resonanceReturn')&&!canUsePassage(progress,passage))continue;
+    if((requires==='belfryMemory'||requires==='resonanceReturn'||requires==='tideAnnexLoop')&&!canUsePassage(progress,passage))continue;
     if((link==='boundaryReturn'||link==='twinGate')&&!progress.boundaryMark)continue;
     if(link==='schoolReturn'&&!progress.classroomMemory)continue;
     if(link==='belfryDoor'&&!progress.daybreak)continue;

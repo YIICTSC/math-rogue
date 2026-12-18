@@ -3,12 +3,13 @@ import { createChronicle, interactionAt, neutralInput, stepChronicle } from '../
 import { CHRONICLE_SAVE_KEY, ROOM_IDS, ROUTE_IDS, newChronicleProgress, readChronicleSave, writeChronicleSave } from '../src/mini-games/re-chronicle/save.ts';
 import { ROOMS, canUsePassage } from '../src/mini-games/re-chronicle/world.ts';
 
+import { TIDE_ANNEX_ROOMS, TIDE_ANNEX_ROUTES } from '../src/mini-games/re-chronicle/tideAnnexRooms.ts';
 const annex=['resonanceWalk','resonanceShaft','resonanceCistern','resonanceGallery'];
 const links=['resonanceGate','resonanceRise','resonanceDrain','resonanceUpper','resonanceLower','resonanceReturn'];
 assert(ROOMS.resonanceWalk.width>=3*640,'the promenade really spans multiple camera frames');
 assert(ROOMS.resonanceShaft.height>=2.5*360,'the shaft really spans multiple vertical viewports');
-assert.equal(ROOM_IDS.length,26);
-assert.equal(Object.keys(ROOMS).length,26);
+assert.equal(ROOM_IDS.filter(id=>!TIDE_ANNEX_ROOMS.includes(id)).length,26);
+assert.deepEqual(Object.keys(ROOMS).sort(),[...ROOM_IDS].sort());
 assert(annex.every(id=>ROOM_IDS.includes(id)));
 assert(links.every(link=>ROUTE_IDS.includes(link)));
 
@@ -31,8 +32,8 @@ for(const link of links){
 const seeded={...newChronicleProgress()};
 for(const [k,v] of Object.entries(seeded))if(typeof v==='boolean')seeded[k]=true;
 Object.assign(seeded,{room:'echoBelfry',hero:'ronin',relays:3,forgeValves:3,boundaryMirrors:3,
-  visited:ROOM_IDS.filter(id=>!annex.includes(id)),
-  discovered:ROUTE_IDS.filter(id=>!links.includes(id))});
+  visited:ROOM_IDS.filter(id=>!annex.includes(id)&&!TIDE_ANNEX_ROOMS.includes(id)),
+  discovered:ROUTE_IDS.filter(id=>!links.includes(id)&&!TIDE_ANNEX_ROUTES.includes(id))});
 const preClear={...seeded,belfryMemory:false};
 assert(!canUsePassage(preClear,ROOMS.echoBelfry.passages.find(p=>p.link==='resonanceGate')));
 assert(!canUsePassage(seeded,ROOMS.rememberedClassroom.passages.find(p=>p.link==='resonanceReturn')));
@@ -156,4 +157,4 @@ assert.equal(createChronicle(readChronicleSave()).player.y,ROOMS.resonanceShaft.
 const recorded=JSON.parse(memory.get(CHRONICLE_SAVE_KEY));
 memory.set(CHRONICLE_SAVE_KEY,JSON.stringify({...recorded,belfryMemory:false}));
 assert.equal(readChronicleSave(),null);
-console.log('PASS: 26 floors; reciprocal belfry, lower and upper circuits; actual lift, safe return and postgame save.');
+console.log('PASS: original 26 floors; reciprocal belfry, lower and upper circuits; actual lift, safe return and postgame save.');
