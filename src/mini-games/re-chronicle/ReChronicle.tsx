@@ -1,3 +1,4 @@
+import { ChronicleWaystation } from './ChronicleWaystation';
 import { ChronicleCompanionPanel } from './ChronicleCompanionPanel';
 import { ChronicleSurveyPanel } from './ChronicleSurveyPanel';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
@@ -979,6 +980,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
       <div className="rc-view">
         {(hud.room==='basement'||game.current?.progress.surveyKit?.calibrated)&&!practice.current&&!lesson&&!meeting&&!showMap&&!showTechniques&&!showEquipment&&!error&&<ChronicleSurveyPanel getGame={()=>game.current} language={languageMode}/>}
         {(hud.room==='library'||hud.room==='furnace'||game.current?.progress.companions)&&!practice.current&&!lesson&&!meeting&&!showMap&&!showTechniques&&!showEquipment&&!error&&<ChronicleCompanionPanel getGame={()=>game.current} language={languageMode}/>}
+        {(['hall','library','furnace'].includes(hud.room))&&!practice.current&&!lesson&&!meeting&&!showMap&&!showTechniques&&!showEquipment&&!error&&<ChronicleWaystation getGame={()=>game.current} language={languageMode}/>}
         <canvas ref={canvas} width={viewWidth} height={VIEW_HEIGHT} aria-label={t(hud.room)}/>
         {error&&<p className="rc-render-error" role="alert">{t('unavailable')}</p>}
         {(hud.notice||saveError)&&<p className="rc-notice" role="status">{t(saveError?'unsaved':hud.notice!)}</p>}

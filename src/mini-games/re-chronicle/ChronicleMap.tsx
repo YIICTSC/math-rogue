@@ -1,3 +1,4 @@
+import { StampedCharts } from './ChronicleWaystation';
 import {STARWIND_GATE_LABELS} from './starwindLighthouseRooms';
 import { useState } from 'react';
 import { X } from 'lucide-react';
@@ -101,6 +102,7 @@ export default function ChronicleMap({ progress, language, name, onClose, notes=
     <ChronicleAtlas progress={progress} selected={selected} visible={visible} edges={edges} route={routeLinks} name={name} language={language} choose={setSelected}/>
     <div className="rc-map-detail">
       <h3>{safeName(selected)}</h3>
+      <StampedCharts progress={progress} language={language} name={name} choose={setSelected}/>
       <p>{selected===progress.room&&<span>{t('here')} · </span>}{visited(selected)?t('rest'):t('unknown')}</p>
       {visited(selected)&&<ChamberSection id={selected} language={language} discovered={progress.discovered}/>}
       {roomNotes.length>0&&<details className="rc-map-field-notes" key={selected}><summary>{t('notes')} · {roomNotes.filter(n=>n.unlocked).length}/{roomNotes.length}</summary>
