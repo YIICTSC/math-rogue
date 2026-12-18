@@ -1,3 +1,6 @@
+import { GREENHOUSE_WATERWHEEL } from './cloudGreenhouseRooms.ts';
+import { snowglassTraction } from './snowglassRooms.ts';
+import { isCrownRoute } from './frostCrownRegistry.ts';
 import { flumePassagesAt } from './flumeReachRooms.ts';
 import { newFieldEncounter, strikeField, tickField, type FieldEncounter } from './fieldEncounter.ts';
 import { getEquipmentStats, restoreFieldGear } from './fieldEquipment.ts';
@@ -67,7 +70,7 @@ type Guardian = Point & {
   hp: number; phase: 'watch' | 'charge' | 'lunge' | 'rest'; timer: number; face: -1 | 1; hit: number;
   strike?: 'sweep' | 'beam';
 };
-export type Notice = 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'insight'
+export type Notice = 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'insight'
   | 'hatchLocked' | 'sluiceLocked' | 'joined' | 'relay' | 'sluice' | 'rootDefeated'
   | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
@@ -77,7 +80,7 @@ export type Notice = 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardi
   | 'echoLocked' | 'classroomLocked' | 'notebookRestored' | 'daybreakLocked' | 'cantorAwake' | 'cantorGuard' | 'belfryMemory' | 'belfrySealLocked' | 'resonanceReturnLocked' | 'renJoined';
 type Projectile = Point & { vx: number; life: number };
 
-export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
+export type Interaction = 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
   | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
@@ -207,7 +210,7 @@ function nearbyPassage(game: Game) {
   return currentPassages(game).find(p=>near(game.player,p.at,34)&&
     (p.link!=='schoolReturn'||room!=='hall'||classroomMemory) &&
     // The concealed vault door must not steal an interaction or give away the annex early.
-    (p.requires!=='tideAnnexLoop'||canUsePassage(game.progress,p)));
+    (!['tideAnnexLoop','seedReturn','starwindSummit'].includes(p.requires??'')||canUsePassage(game.progress,p)));
 }
 
 export function interactionAt(game: Game): Interaction | null {
@@ -215,8 +218,11 @@ export function interactionAt(game: Game): Interaction | null {
   const room = ROOMS[progress.room];
   if(game.lastBell)return null;
   if (near(player, room.save, 38)) return 'rest';
+  if(progress.room==='cisternCanopy'&&!progress.discovered.includes('sapwheelLatch')&&near(player,GREENHOUSE_WATERWHEEL,38))return 'turnSeedValve';
   const passage = nearbyPassage(game);
   if (passage) {
+    if(passage.requires==='sapwheelLatch'&&!canUsePassage(progress,passage))return 'seedWheelClosed';
+    if(passage.requires==='starwindCharge'&&!canUsePassage(progress,passage))return 'bellwellClosed';
     if (passage.requires === 'leap') return canUsePassage(progress, passage) ? 'hatch' : 'hatchLocked';
     if (passage.requires === 'sluice') return canUsePassage(progress, passage) ?
       (passage.link === 'sluice' ? 'shortcut' : 'passage') : 'sluiceLocked';
@@ -290,6 +296,10 @@ export function interactionAt(game: Game): Interaction | null {
 function interact(game: Game) {
   const action = interactionAt(game);
   switch (action) {
+    case 'seedWheelClosed':case 'bellwellClosed':tell(game,action);break;
+    case 'turnSeedValve':
+      if(!game.progress.discovered.includes('sapwheelLatch'))game.progress.discovered=[...game.progress.discovered,'sapwheelLatch'];
+      game.saveNeeded=true;tell(game,'seedWheelOpen');break;
     case 'recruitRen':
       game.progress.renJoined=true;
       game.saveNeeded=true;
@@ -709,6 +719,7 @@ function discoverPassages(game: Game) {
   const { progress, player } = game;
   for (const passage of currentPassages(game)) {
     const {link,at,requires}=passage;
+    if(isCrownRoute(link)&&!canUsePassage(progress,passage))continue;
     if((requires==='belfryMemory'||requires==='resonanceReturn'||requires==='tideAnnexLoop')&&!canUsePassage(progress,passage))continue;
     if((link==='boundaryReturn'||link==='twinGate')&&!progress.boundaryMark)continue;
     if(link==='schoolReturn'&&!progress.classroomMemory)continue;
@@ -1195,7 +1206,7 @@ export function stepChronicle(game: Game, input: Input) {
       if(!p.hurt&&!p.kickLock){
         const sliding=!game.progress.frostStep&&p.grounded&&frostSurfaces(game.progress.room).some(([x,y,w])=>p.y===y&&p.x>=x&&p.x<x+w);
         const speed=sliding?RUN_SPEED*1.13:RUN_SPEED;
-        const friction=sliding?input.direction?.27:.16:p.grounded?.74:.43;
+        const friction=(p.grounded?snowglassTraction(game.progress.room,p,game.progress.frostStep,!!input.direction):undefined)??(sliding?input.direction?.27:.16:p.grounded?.74:.43);
         p.vx=ease(p.vx,input.direction*speed,friction);
       }
       let falling=p.vy*p.gravity;

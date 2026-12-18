@@ -1,3 +1,4 @@
+import { isSnowglassRoom,SNOWGLASS_HABITATS } from './snowglassRooms.ts';
 import { isMineGardenRoom, MINE_GARDEN_HABITATS } from './mineGardenRooms.ts';
 import { getEquipmentStats, grantFieldItem } from './fieldEquipment.ts';
 import type { ChronicleProgress } from './save.ts';
@@ -20,8 +21,16 @@ type Shot={x:number;y:number;vx:number;vy:number;life:number};
 export type FieldEncounter={mobs:FieldMob[];drops:Drop[];shots:Shot[];recent:{id:string;ticks:number}|null};
 export function habitats(p:ChronicleProgress,r:Room):Habitat[]{
   const at=(id:string,kind:Species,x:number,y:number):Habitat=>({id,kind,x,y});
+  if(isSnowglassRoom(p.room))return SNOWGLASS_HABITATS[p.room];
   if(isMineGardenRoom(p.room))return MINE_GARDEN_HABITATS[p.room];
   switch(p.room){
+    case 'cloudseedPorch':return [at('porch-sprout','foldhare',938,250)];
+    case 'fogglassFernery':return [at('fern-sprout','nibkin',739,306),at('fern-glint','wisp',666,600)];
+    case 'trellisChimney':return [at('chimney-flitter','wisp',745,592)];
+    case 'cisternCanopy':return [at('root-scribe','nibkin',830,515)];
+    case 'blossomGantry':return [at('carrier-bell','bellback',1480,303)];
+    case 'sunwheelBed':return [at('sun-hare','foldhare',954,365),at('sun-drifter','wisp',1160,541)];
+    case 'windseedLoft':return [at('wind-hare','foldhare',977,331)];
     // Always optional, on an elevated side ledge where it cannot intercept the boss below.
     case 'court': return [at('court-fold','foldhare',429,208)];
     case 'tree': return [at('tree-nib','nibkin',406,254)];

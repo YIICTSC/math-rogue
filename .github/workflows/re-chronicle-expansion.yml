@@ -33,4 +33,6 @@ jobs:
       - run: node scripts/test-re-chronicle-mine-gardens.mjs
       - run: node scripts/test-re-chronicle-extraction-save.mjs
       - run: node scripts/test-re-chronicle-field.mjs
+      - run: |
+          for script in scripts/test-re-chronicle-{greenhouse,snowglass,starwind,snowglass-render,crown-render}.mjs; do REQUIRE_INTEGRATED=1 node "$script"; done
       - run: pnpm run typecheck

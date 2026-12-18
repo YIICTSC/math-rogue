@@ -52,6 +52,7 @@ import { equipFieldItem, FIELD_ITEMS, type EquipmentSlot } from './fieldEquipmen
 import { playChronicleJoinVoice, playChronicleVoice, stopChronicleVoice } from './chronicleVoices';
 import { combatCommandKeys, moveEdge, padDirection, REN_STORY_ART, type ChronicleCombatEdge, type ChronicleDirection } from './playerRoster';
 import './reChronicle.css';
+import { isCrownRoom,crownMessages,crownGoal } from './frostCrownRegistry';
 import { isReachRoom, reachGoal, reachMessages } from './phase40Registry';
 import { TIDE_ANNEX_ENTRY_HINT, TIDE_ANNEX_GUIDE } from './tideAnnexRooms';
 import './playerTechniques.css';
@@ -59,7 +60,12 @@ import './chronicleActionControls.css';
 
 type Text = readonly [japanese: string, hiragana: string, english: string];
 const message = {
-  ...reachMessages,
+  ...reachMessages,...crownMessages,
+  turnSeedValve:['灌水輪を回す','みずの わを まわす','Turn irrigation wheel'],
+  seedWheelOpen:['銅管に水が通り、花運びの門が開いた。','みずが ながれて、はなの もんが ひらいた。','Water fills the copper pipe. The flower carriers’ gate opens.'],
+  seedWheelClosed:['樹冠の灌水槽の底にある銅の輪を探そう。','みずの へやの そこに わが あるよ。','Find the bronze wheel at the base of the canopy cistern.'],
+  bellwellClosed:['風鐘の井を探すと、予備信号が灯る。','かぜの いどを さがそう。','Discover the Windbell Shaft to light this signal.'],
+  gardenFlowing:['右下の花運びの門に水が通っている。','みぎしたの はなの もんへ。','The flower carriers’ gate at the lower right is open.'],
   equipment:['装備','そうび','Equipment'],
   gainedItem:['入手','にゅうしゅ','Found'],
   fieldBerry:['朱実','あかい み','Red Berry'],
@@ -834,6 +840,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
 
   const action=hud?.interaction;
   const contextLabels: Partial<Record<NonNullable<typeof action>, keyof typeof message>> = {
+    seedWheelClosed:'examine',bellwellClosed:'examine',
     leap:'takeLeap', memory:'takeMemory', treeMemory:'takeMemory', wallKick:'takeMemory',
     archiveMemory:'takeMemory', canopySeed:'takeMemory', locked:'examine', hatchLocked:'examine',
     sluiceLocked:'examine', prismLocked:'examine', rootsLocked:'examine',
@@ -887,6 +894,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   if(hud?.room==='siltShaft')goal='tideShaftHint';
   if(hud?.room==='lanternMine')goal='tideMineHint';
   if(hud?.room==='oreWeir')goal='tideWeirHint';
+  if(hud&&isCrownRoom(hud.room))goal=hud.room==='cisternCanopy'&&hud.discovered.includes('sapwheelLatch')?'gardenFlowing':crownGoal(hud.room);
   if(hud&&isReachRoom(hud.room))goal=reachGoal(hud.room);
   const maxHp=hud?maxChronicleHealth(hud):0;
   const story=meeting?stories[meeting]:null;

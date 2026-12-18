@@ -1,3 +1,9 @@
+import { STARWIND_ROOMS } from './starwindLighthouseRooms';
+import { buildStarwindLighthouse,drawStarwindLighthouse,starwindRamps,starwindEnvironment } from './renderStarwindLighthouse';
+import { SNOWGLASS_ROOMS } from './snowglassRooms';
+import { buildSnowglass,drawSnowglass,snowglassRamps,snowglassEnvironment } from './renderSnowglass';
+import { GREENHOUSE_ROOMS } from './cloudGreenhouseRooms';
+import { buildCloudGreenhouse,drawCloudGreenhouse,greenhouseRamps,greenhouseEnvironment } from './renderCloudGreenhouse';
 // PixelCore renders the environment, enemies, contact shadows and local lights.
 import {
   bakeScene, buildPalette, createRenderer, formBevel, hexToLinear,
@@ -44,14 +50,14 @@ const twilight=[0x1b182d,0x2a2443,0x383254,0x473451,0x4f436b,0x60476a,0x62577f,0
 const paletteNames={
   school:'re-chronicle-school',basement:'re-chronicle-basement',deep:'re-chronicle-deep',
   library:'re-chronicle-library',elcion:'re-chronicle-elcion',clocktower:'re-chronicle-clocktower',
-  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',boundary:'re-chronicle-boundary',twin:'re-chronicle-twin-skies',classroom:'re-chronicle-classroom',annexExpansion:'re-chronicle-annex-expansion',tideAnnex:'re-chronicle-tide-annex',belfry:'re-chronicle-echo-belfry',resonance:'re-chronicle-resonance-annex',
+  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',boundary:'re-chronicle-boundary',twin:'re-chronicle-twin-skies',classroom:'re-chronicle-classroom',greenhouse:'re-chronicle-greenhouse',snowglass:'re-chronicle-snowglass',starwind:'re-chronicle-starwind',annexExpansion:'re-chronicle-annex-expansion',tideAnnex:'re-chronicle-tide-annex',belfry:'re-chronicle-echo-belfry',resonance:'re-chronicle-resonance-annex',
 };
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
 const sharedRamps=[stone,moss,bronze,ether,skin,coat,hair,trousers,redHair,starCoat,starBoots,sparks,[0x263776,0x396bcb,0x669ae5,0xfff3db,0xe33948,0xff5148,0xffc458]];
 const regionRamps={school:[twilight],basement:basementRamps,deep:deepRamps,library:libraryRamps,elcion:elcionRamps,
-  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps,boundary:boundaryRamps,twin:twinRamps,classroom:classroomRamps,annexExpansion:annexExpansionRamps,tideAnnex:tideAnnexRamps,belfry:belfryRamps,resonance:resonanceRamps};
+  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps,boundary:boundaryRamps,twin:twinRamps,classroom:classroomRamps,greenhouse:greenhouseRamps,snowglass:snowglassRamps,starwind:starwindRamps,annexExpansion:annexExpansionRamps,tideAnnex:tideAnnexRamps,belfry:belfryRamps,resonance:resonanceRamps};
 for(const [region,ramps] of Object.entries(regionRamps)){
   registerPalette(paletteNames[region],buildPalette({ramps:[...sharedRamps,...ramps]}));
 }
@@ -125,6 +131,9 @@ const memoryEndEnv={...twinEnv,ambient:{near:[.26,.29,.46],far:[.23,.26,.44]},
   sun:{dir:[.38,.92],color:[.66,.73,1],intensity:.46},
   fog:{near:[.029,.058,.093],far:[.077,.084,.162],start:.59,strength:.22}};
 const dedicatedScenes={
+  ...Object.fromEntries(GREENHOUSE_ROOMS.map(id=>[id,{build:(w,h)=>buildCloudGreenhouse(id,w,h),environment:{...clocktowerEnv,...greenhouseEnvironment,palette:paletteNames.greenhouse}}])),
+  ...Object.fromEntries(SNOWGLASS_ROOMS.map(id=>[id,{build:(w,h)=>buildSnowglass(id,w,h),environment:{...clocktowerEnv,...snowglassEnvironment,palette:paletteNames.snowglass}}])),
+  ...Object.fromEntries(STARWIND_ROOMS.map(id=>[id,{build:(w,h)=>buildStarwindLighthouse(id,w,h),environment:{...clocktowerEnv,...starwindEnvironment,palette:paletteNames.starwind}}])),
   ...Object.fromEntries(annexExpansionRoomIds.map(id=>[id,{build:(w,h)=>buildAnnexExpansion(id,w,h),
     environment:{...clocktowerEnv,...annexExpansionEnvironment,palette:paletteNames.annexExpansion}}])),
   ...Object.fromEntries(TIDE_ANNEX_ROOMS.map(id=>[id,{build:(w,h)=>buildTideAnnex(id,w,h),
@@ -457,6 +466,9 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         renderer.setLayers(scene.layers);
       }
       const room=ROOMS[current], t=tick/60, hall=current==='hall', camera=Math.round(game.camera);
+      const greenhouseRoom=GREENHOUSE_ROOMS.includes(current);
+      const snowglassRoom=SNOWGLASS_ROOMS.includes(current);
+      const starwindRoom=STARWIND_ROOMS.includes(current);
       const resonanceRoom=current.startsWith('resonance'), tideAnnexRoom=TIDE_ANNEX_ROOMS.includes(current), annexExpansionRoom=annexExpansionRoomIds.includes(current);
       renderer.begin({x:camera,y:Math.round(game.cameraY)},t);
       heroes.begin(camera,Math.round(game.cameraY));
@@ -492,6 +504,12 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         drawEchoBelfry(r,game,viewWidth,motion);
       }else if(current==='rememberedClassroom'){
         drawClassroom(r,game,viewWidth,motion);
+      }else if(greenhouseRoom){
+        drawCloudGreenhouse(r,game,viewWidth,motion);
+      }else if(snowglassRoom){
+        drawSnowglass(r,game,viewWidth,motion);
+      }else if(starwindRoom){
+        drawStarwindLighthouse(r,game,viewWidth,motion);
       }else if(annexExpansionRoom){
         drawAnnexExpansion(r,game,viewWidth,motion);
       }else if(tideAnnexRoom){
@@ -528,7 +546,10 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         const door=room.passages.find(p=>p.link==='oreWeirReturn');
         if(door&&canUsePassage(progress,door)&&Math.abs(door.at.x-camera-viewWidth/2)<viewWidth/2+50)tideAnnexDoor(r,game,door,motion);
       }
-      if(!resonanceRoom&&!tideAnnexRoom&&!annexExpansionRoom){
+      if(current==='frostSpire'||current==='observatory'){
+        for(const d of room.passages)if((d.link==='snowPostGate'||d.link==='sightlineWindow')&&canUsePassage(progress,d)&&Math.abs(d.at.x-camera-viewWidth/2)<viewWidth/2+45)tideAnnexDoor(r,game,d,motion);
+      }
+      if(!resonanceRoom&&!tideAnnexRoom&&!greenhouseRoom&&!snowglassRoom&&!starwindRoom&&!annexExpansionRoom){
         drawPassages(r,game,room);
         for(const passage of room.passages)if((passage.link==='resonanceGate'||passage.link==='resonanceReturn')&&passage.at.x>camera-50&&passage.at.x<camera+viewWidth+50){
           resonanceDoor(r,game,passage,motion);
@@ -549,7 +570,7 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         else if(guardian.kind==='root')drawRootGuardian(r,guardian,t);
         else drawGuardian(r,guardian,t);
       }
-      if(motion&&current!=='permafrost'&&current!=='frostSpire'&&current!=='observatory'&&current!=='gravityGallery'&&current!=='memoryEnd'&&current!=='rememberedClassroom'&&current!=='echoBelfry'&&!resonanceRoom&&!tideAnnexRoom&&!annexExpansionRoom){
+      if(motion&&current!=='permafrost'&&current!=='frostSpire'&&current!=='observatory'&&current!=='gravityGallery'&&current!=='memoryEnd'&&current!=='rememberedClassroom'&&current!=='echoBelfry'&&!resonanceRoom&&!tideAnnexRoom&&!greenhouseRoom&&!snowglassRoom&&!starwindRoom&&!annexExpansionRoom){
         fx.style({blend:'add',lit:false,z:.31});
         for(let i=0;i<32;i++){
           const x=(i*249+t*(2+i%5))%room.width,y=55+((i*149-t*(1+i%3))%230+230)%230;

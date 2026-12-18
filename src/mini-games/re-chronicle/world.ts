@@ -1,3 +1,6 @@
+import { FROST_CROWN_GEOMETRY } from './frostCrownRegistry.ts';
+import { SNOWGLASS_CONNECTORS } from './snowglassRooms.ts';
+import { canOpenStarwind } from './starwindLighthouseRooms.ts';
 import { ALL_RELAYS, type ChronicleProgress, type RoomId, type RouteId } from './save.ts';
 import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 import { CASTLE_FLOOR, CASTLE_WIDTH } from './boundaryLight.ts';
@@ -10,7 +13,7 @@ import { TIDE_ANNEX_GEOMETRY, TIDE_ANNEX_CONNECTORS, canOpenTideAnnexShortcut } 
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
 export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide'
-  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark' | 'gateWarden' | 'endEcho' | 'classroomMemory' | 'daybreak' | 'belfryMemory' | 'resonanceReturn' | 'tideAnnexLoop';
+  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark' | 'gateWarden' | 'endEcho' | 'classroomMemory' | 'daybreak' | 'belfryMemory' | 'resonanceReturn' | 'tideAnnexLoop'|'sapwheelLatch'|'seedReturn'|'starwindCharge'|'starwindSummit';
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -237,6 +240,7 @@ export const ROOMS: Record<RoomId, Room> = {
     passages:[
       {link:'spireGate',at:{x:81,y:421},to:'permafrost',spawn:{x:1174,y:223}},
       {link:'starGate',at:{x:1221,y:112},to:'observatory',spawn:{x:137,y:385},requires:'boots'},
+      SNOWGLASS_CONNECTORS.frostSpire,
     ],
     platforms:[SPIRE_ICE[0],[416,318,115,13],SPIRE_ICE[1],[745,208,115,13],SPIRE_ICE[2],SPIRE_ICE[3]],
   },
@@ -246,6 +250,7 @@ export const ROOMS: Record<RoomId, Room> = {
       {link:'starGate',at:{x:79,y:385},to:'frostSpire',spawn:{x:1162,y:112}},
       {link:'starReturn',at:{x:1045,y:151},to:'permafrost',spawn:{x:1258,y:223},requires:'chart'},
       {link:'gravityGate',at:{x:1262,y:385},to:'gravityGallery',spawn:{x:141,y:GRAVITY_FLOOR},requires:'chart'},
+      SNOWGLASS_CONNECTORS.observatory,
     ],
     platforms:[[548,224,111,14],[802,151,288,16],[1119,260,106,12],[1008,303,99,13]],
   },
@@ -308,6 +313,7 @@ export const ROOMS: Record<RoomId, Room> = {
   lanternMine:{...TIDE_ANNEX_GEOMETRY.lanternMine,passages:[...TIDE_ANNEX_GEOMETRY.lanternMine.passages,MINE_GARDEN_CONNECTOR]},
   ...FLUME_REACH_GEOMETRY,
   ...MINE_GARDEN_GEOMETRY,
+  ...FROST_CROWN_GEOMETRY,
 };
 
 export function isChronicleWater(room: RoomId, point: Point, vaultWater = VAULT_LOW_WATER, tick=0) {
@@ -363,6 +369,9 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'classroomMemory': return progress.classroomMemory;
     case 'daybreak': return progress.daybreak;
     case 'belfryMemory': return progress.belfryMemory;
+    case 'sapwheelLatch': return progress.discovered.includes('sapwheelLatch');
+    case 'seedReturn': return progress.visited.includes('windseedLoft');
+    case 'starwindCharge': case 'starwindSummit': return canOpenStarwind(progress,passage.requires);
     case 'tideAnnexLoop': return canOpenTideAnnexShortcut(progress);
     case 'resonanceReturn': return progress.belfryMemory && progress.visited.includes('resonanceGallery');
     default: return true;

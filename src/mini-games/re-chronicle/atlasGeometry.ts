@@ -9,6 +9,9 @@ const authored:Record<string,readonly [number,number]>={
  resonanceShaft:[4,8],resonanceCistern:[5,9],resonanceGallery:[5,8],
  tideMarkFlume:[6,8],siltShaft:[6,7],lanternMine:[7,7],oreWeir:[7,8],
  rainGaugeDock:[6,9],countertideLock:[6,10],spillwayCistern:[7,10],bellmouthDrain:[7,9],saltglassBasin:[8,9],
+ snowglassPost:[-1,5],rimeRibbon:[-2,5],driftHollow:[-2,4],crystalSwitchback:[-3,4],kiteViaduct:[-3,5],thawMarket:[-4,5],summitRelay:[-1,6],
+ cloudseedPorch:[-5,5],fogglassFernery:[-6,6],trellisChimney:[-6,4],cisternCanopy:[-7,5],blossomGantry:[-8,5],sunwheelBed:[-8,4],windseedLoft:[-8,3],
+ starwindApron:[-8,2],lensGarden:[-7,2],gustBellwell:[-6,2],signalBattery:[-7,3],starwindLantern:[-5,2],skywatchLedge:[-4,2],
  assayRail:[7,6],bellowsChasm:[8,6],oreBalance:[8,7],graftTerrace:[9,7],canopyExchange:[9,8],
 };
 export type AtlasPoint={x:number;y:number};
