@@ -38,7 +38,7 @@ export function habitats(p:ChronicleProgress,r:Room):Habitat[]{
     // Always optional, on an elevated side ledge where it cannot intercept the boss below.
     case 'court': return [at('court-fold','foldhare',429,208)];
     case 'tree': return [at('tree-nib','nibkin',406,254)];
-    case 'library':return p.archiveMemory?[at('library-wisp','wisp',546,550)]:[];
+    case 'library':return p.archiveMemory?[at('library-wisp','wisp',775,600)]:[];
     case 'resonanceWalk':return r.width>=2050?[at('walk-run','nibkin',880,344),at('walk-back','bellback',1800,344),at('walk-rook','kilnrook',2050,344)]:[at('walk-run','nibkin',538,344),at('walk-back','bellback',854,344)];
     case 'resonanceShaft':return r.floor>800?[at('shaft-hare','foldhare',640,r.floor),at('shaft-wisp','wisp',635,565),at('shaft-rook','kilnrook',655,309)]:[at('shaft-hare','foldhare',612,r.floor),at('shaft-wisp','wisp',586,178)];
     case 'resonanceCistern':return [at('cistern-fin','skimmer',654,r.floor),at('cistern-wisp','wisp',753,r.floor)];

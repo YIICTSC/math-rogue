@@ -87,7 +87,7 @@ export const DUSK_HABITATS={
  foreEdgePanorama:[{id:'edge-brush',kind:'wisp',x:255,y:434}],
  bookliftWell:[{id:'hoist-seal',kind:'bellback',x:837,y:515}],
  vellumArcade:[{id:'watermark-mark',kind:'nibkin',x:797,y:456}],
- marginaliaStudy:[{id:'gloss-chalk',kind:'wisp',x:866,y:381}],
+ marginaliaStudy:[{id:'gloss-chalk',kind:'wisp',x:491,y:383}],
  vesperIndex:[{id:'index-keeper',kind:'kilnrook',x:793,y:522}],
 } satisfies Record<DuskRoomId,{id:string;kind:keyof typeof FIELD_SPECIES;x:number;y:number}[]>;
 
