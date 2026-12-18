@@ -2,7 +2,11 @@ import {canOpenWalkwayCircuit} from './finalWalkwayRooms.ts';
 import type {Block,Point} from './world.ts';
 export const FINAL_ECHO_ROOM='bellHomeLanding' as const;
 export type EchoWords=readonly [string,string,string];
-export type FinalEchoAction='echoMirror'|'echoWatch'|'echoRescue'|'echoWindow';
+export const FINAL_ECHO_ACTIONS=['echoMirror','echoWatch','echoRescue','echoWindow'] as const;
+export type FinalEchoAction=typeof FINAL_ECHO_ACTIONS[number];
+export function isFinalEchoAction(value:unknown):value is FinalEchoAction{
+ return (FINAL_ECHO_ACTIONS as readonly unknown[]).includes(value);
+}
 export type FinalEchoNotice='echoVisible'|'echoDismissed'|'echoFlight'|'echoCarrying'|'echoQuiet'|'echoLetter';
 export type FinalEchoSaved={guided:true;rescued?:true;epilogue?:'quiet'|'letter'};
 export type FinalEchoScene={active:true;demonstratingSince?:number;carrying?:true};
@@ -14,6 +18,8 @@ export const FINAL_ECHO_LEDGES:readonly Block[]=[
  [547,301,146,9],[672,253,146,9],[789,205,146,9],[912,155,151,9],[1044,107,183,9],
 ];
 export const FINAL_ECHO_WORDS={
+ echoPractice:['紙鳥のリハーサル','かみどりの れんしゅう','Paper Bird Rehearsal'],
+ echoPracticeHint:['敵なし。やり直しても選んだセーブに書き込まない。','てきは いないよ。れんしゅうは セーブに のこらない。','No enemies. Rehearsal never changes the selected save.'],
  echoMirror:['裏写しを切り替える','うらうつしを きりかえる','Turn the mirror'],
  echoWatch:['紙鳥の飛び方を見る','かみどりの とびかたを みる','Watch the paper bird'],
  echoRescue:['紙鳥を助ける','かみどりを たすける','Rescue the paper bird'],
@@ -28,8 +34,13 @@ export const FINAL_ECHO_WORDS={
  echoRouteGuide:['紙鳥が飛び方を教えてくれる。光の足場も使って進もう。','かみどりが とびかたを おしえる。ひかりの あしばを すすもう。','Watch the bird and cross the ledges of light.'],
  echoCarryGuide:['紙鳥を連れて、下の窓辺へ帰ろう。','かみどりと いっしょに、したの まどべへ。','Carry the paper bird to the window below.'],
  echoAfterGuide:['窓辺の手紙はいつでも読める。本編の帰り道もそのまま。','てがみは いつでも よめる。ほんぺんの かえりみちも そのまま。','Reread the letter anytime. The original path home remains open.'],
-} as const satisfies Record<FinalEchoAction|FinalEchoNotice|'echoGuide'|'echoRouteGuide'|'echoCarryGuide'|'echoAfterGuide',EchoWords>;
+} as const satisfies Record<FinalEchoAction|FinalEchoNotice|'echoGuide'|'echoRouteGuide'|'echoCarryGuide'|'echoAfterGuide'|'echoPractice'|'echoPracticeHint',EchoWords>;
 export const canExploreFinalEcho=(p:Context)=>p.room===FINAL_ECHO_ROOM&&p.daybreak&&canOpenWalkwayCircuit(p);
+/** A rehearsal can change only a temporary copy; the caller must keep autosaving off. */
+export function finalEchoRehearsal<T extends Context>(save:T):T|undefined{
+ const demo={...save,room:FINAL_ECHO_ROOM,visited:[...save.visited],finalEcho:undefined};
+ if(canExploreFinalEcho(demo))return demo as T;
+}
 export function restoreFinalEcho(raw:unknown,progress:Omit<Context,'room'>):FinalEchoSaved|undefined{
  if(!progress.daybreak||!canOpenWalkwayCircuit(progress)||!raw||typeof raw!=='object')return;
  const s=raw as Partial<FinalEchoSaved>;
