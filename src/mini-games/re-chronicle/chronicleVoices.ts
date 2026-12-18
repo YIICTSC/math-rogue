@@ -1,6 +1,7 @@
 import { audioService } from '../../services/audioService';
 
-export type ChronicleVoiceHero = 'ronin' | 'akari' | 'ren';
+import type {Dungeons2HeroId} from './dungeons2Guests';
+export type ChronicleVoiceHero = 'ronin' | 'akari' | 'ren' | Dungeons2HeroId;
 export type ChronicleVoiceCue = 'attack' | 'spell' | 'finisher' | 'jump' | 'dash' | 'hurt' | 'swap' | 'victory';
 const joinIds = {
   akariJoinRonin: 'ronin/join-akari-ronin', akariJoinAkari: 'akari/join-akari-akari',
@@ -47,7 +48,7 @@ export function createChronicleVoicePlayer(files: ReadonlySet<string>, port: Chr
   }
   function action(hero: ChronicleVoiceHero, cue: ChronicleVoiceCue, techniqueId?: string) {
     const ability = cue === 'spell' || cue === 'finisher';
-    const key = ability ? techniques[hero]?.[cue] : cue;
+    const key = ability ? hero in techniques?techniques[hero as keyof typeof techniques][cue]:hero+'-'+cue : cue;
     if (!key || (ability && techniqueId !== undefined && key !== techniqueId)) return;
     const id = hero + '/' + key;
     if (!files.has(id) || !port.ready()) return;

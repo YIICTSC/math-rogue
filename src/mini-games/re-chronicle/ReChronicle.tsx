@@ -46,10 +46,14 @@ import { CANAL_VALVE, KILN_VALVE, forgeHazards, heatState } from './forge';
 import { FORGE_WARDEN_HP, WARDEN_REMOTE, WARDEN_WHEEL } from './forgeWarden';
 import { ALL_RELAYS, newChronicleProgress, readChronicleSave, writeChronicleSave, type ChronicleProgress } from './save';
 import { CLOCK_SHUTTER, PHASE_GRATE, clockShutterAt } from './world';
-import { CHRONICLE_COMBAT_PROFILES, CHRONICLE_TECHNIQUES, clearChronicleInput } from './chronicleCombat';
+import { combatProfile as getCombatProfile, CHRONICLE_TECHNIQUES, clearChronicleInput } from './chronicleCombat';
 import ChronicleEquipment from './ChronicleEquipment';
 import ChronicleActionIcon from './ChronicleActionIcon';
 import { equipFieldItem, FIELD_ITEMS, type EquipmentSlot } from './fieldEquipment';
+import {isDungeons2Hero,dungeons2Unlocked,dungeons2Name,dungeons2Profile} from './dungeons2Guests';
+import {selectChronicleHero} from './simulation';
+import {CrossoverRoster,partyPortrait} from './CrossoverRoster';
+import type {HeroId} from './save';
 import { playChronicleJoinVoice, playChronicleVoice, stopChronicleVoice } from './chronicleVoices';
 import { combatCommandKeys, moveEdge, padDirection, REN_STORY_ART, type ChronicleCombatEdge, type ChronicleDirection } from './playerRoster';
 import './reChronicle.css';
@@ -134,7 +138,7 @@ const message = {
   cantorStar:['今！ あかりの星弾で応える','いま！ あかりの せいだんで こたえる','Opening! Use Akari’s Star Shot'],
   belfryPage:['なくした音の頁','なくした おとの ぺえじ','A Page for the Missing Note'],
   belfryAfter:['朝の教室に、三つ目の鐘が届いた。あかりは五線紙の空白に、小さな星をひとつ描いた。「これなら、また聴きに来られるね」','あさの きょうしつに、みっつめの かねが とどいた。あかりは がくふの あいた ところに、ちいさな ほしを かいた。「これなら、また ききに こられるね」','The third bell reaches the classroom. In the empty space on the staff, Akari draws one little star. “Now we’ll know where to come and hear it again.”'],
-  belfryClose:['鐘の余韻を聴く','かねの よいんを きく','Listen to the last echo'],
+  belfryClose:['仲間と先へ進む','なかまと さきへ すすむ','Continue with the party'],
   back: ['戻る','もどる','Back'],
   subtitle: ['失われた世界の記憶','うしなわれた せかいの きおく','Memories of a Lost World'],
   ringBell:['最後の鐘を鳴らす','さいごの かねを ならす','Ring the last bell'],
@@ -396,6 +400,8 @@ const message = {
   rootDefeated: ['根喰いの放った波が止んだ。','ねくいの はなった なみが やんだ。','The root guardian collapses.'],
   meeting: ['床の下で何か光ってると思ったら、人が来た！ この灯籠、星弾を当てれば点きそう。高い方は足場から、低い方は通路から狙おう。','ゆかの したで なにか ひかってると おもったら、ひとが きた！ この とうろう、せいだんを あてれば つきそう。たかい ほうは あしばから、ひくい ほうは つうろから ねらおう。','Something was glowing under the floor, and then you showed up! My Star Shot should light those lanterns. Aim at the high one from the ledge, and the low one from the walkway.'],
   meetingConfirm: ['一緒に行こう','いっしょに いこう','Let’s go together'],
+  crossoverRoster:['仲間を選ぶ','なかまを えらぶ','Choose a party member'],
+  crossoverReady:['鐘楼の記憶から、ダンジョンズ2の仲間が合流した。','しょうろうの きおくから、ダンジョンズ2の なかまが ごうりゅうした。','The Dungeons 2 travelers have joined from the belfry memory.'],
   switchHero: ['交代','こうたい','Switch hero'],
   starShot: ['星弾','せいだん','Star Shot'],
   rest: ['灯火で休む','ともしびで やすむ','Rest at the lantern'],
@@ -522,6 +528,9 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     if(recruitCue)return playChronicleJoinVoice(recruitCue);
   },[recruitCue]);
   useEffect(()=>stopChronicleVoice,[]);
+  const rosterOpen=useRef(false);
+  const [showRoster,setShowRoster]=useState(false);
+  const rosterButton=useRef<HTMLButtonElement>(null);
   const mapOpen=useRef(false);
   const equipmentOpen=useRef(false);
   const equipmentButton=useRef<HTMLButtonElement>(null);
@@ -531,6 +540,26 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const techniquesOpen=useRef(false);
   const techniquesButton=useRef<HTMLButtonElement>(null);
   const [showTechniques,setShowTechniques]=useState(false);
+  const toggleRoster=()=>{
+    const current=game.current;
+    if(!current||practice.current||!dungeons2Unlocked(current.progress)||mapOpen.current||meetingOpen.current||lessonOpen.current||
+      equipmentOpen.current||techniquesOpen.current)return;
+    if(!rosterOpen.current&&(current.player.attack||current.player.dash||current.player.hurt||current.combat.cast))return;
+    resetInput();
+    rosterOpen.current=!rosterOpen.current;setShowRoster(rosterOpen.current);stopChronicleVoice();
+    if(!rosterOpen.current)requestAnimationFrame(()=>rosterButton.current?.focus());
+  };
+  const pickHero=(id:HeroId)=>{
+    const current=game.current;
+    if(!current||!rosterOpen.current)return;
+    if(selectChronicleHero(current,id)){
+      const next=getHud(current);shown.current=next;setHud(next);
+      setSaveError(!syncSave(current));
+      // A missing dedicated guest cue remains silent instead of borrowing another speaker.
+      playChronicleVoice(id,'swap');
+    }
+    toggleRoster();
+  };
   const toggleTechniques=()=>{
     if(mapOpen.current||meetingOpen.current||lessonOpen.current||equipmentOpen.current)return;
     resetInput();
@@ -539,7 +568,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     if(!techniquesOpen.current)requestAnimationFrame(()=>techniquesButton.current?.focus());
   };
   const toggleMap=()=>{
-    if(practice.current||meetingOpen.current||lessonOpen.current||techniquesOpen.current||equipmentOpen.current)return;
+    if(practice.current||meetingOpen.current||lessonOpen.current||techniquesOpen.current||equipmentOpen.current||rosterOpen.current)return;
     resetInput();
     mapOpen.current=!mapOpen.current;
     setShowMap(mapOpen.current);
@@ -603,7 +632,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   },[]);
   const [saveError,setSaveError]=useState(false);
   const playing=!!hud;
-  const t=(key:keyof typeof message)=>label(message[key],languageMode);
+  const t=(key:keyof typeof message|HeroId)=>label(isDungeons2Hero(key)?dungeons2Name(key):message[key],languageMode);
   const press=(id:string,command:Command)=>{
     if(!input.current.held.has(id))tap(command);
     input.current.held.set(id,command);
@@ -643,7 +672,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   };
 
   useGameplayGamepad('re-chronicle', pad=>{
-    if(!playing||error||lessonOpen.current||meetingOpen.current||mapOpen.current||techniquesOpen.current||equipmentOpen.current)return;
+    if(!playing||error||lessonOpen.current||meetingOpen.current||mapOpen.current||techniquesOpen.current||equipmentOpen.current||rosterOpen.current)return;
     input.current.held.delete('stick');
     input.current.held.delete('padJump');
     input.current.held.delete('padDive');
@@ -677,7 +706,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
       const current=game.current;
       if(!current||!school||stopped)return;
       try{
-        if(!lessonOpen.current&&!meetingOpen.current&&!mapOpen.current&&!techniquesOpen.current&&!equipmentOpen.current&&!document.hidden){
+        if(!lessonOpen.current&&!meetingOpen.current&&!mapOpen.current&&!techniquesOpen.current&&!equipmentOpen.current&&!rosterOpen.current&&!document.hidden){
           accumulator+=last?Math.min(90,now-last):0;
           while(accumulator>=tickMs){
             const {held,taps,edges}=input.current;
@@ -701,7 +730,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
               attack:taps.has('attack'),dash:taps.has('dash'),interact:!practice.current&&taps.has('interact'),swap:taps.has('swap'),
               commandDirection:combatEdge&&combatEdge!=='technique'?combatEdge:null,technique:combatEdge==='technique'});
             taps.clear();
-            if(current.combat.cast&&current.combat.cast!==previousCast)audioService.playAttackEffectSound(current.combat.cast.id===CHRONICLE_COMBAT_PROFILES[current.combat.weapon].spell?'flash':'shockwave');
+            if(current.combat.cast&&current.combat.cast!==previousCast)audioService.playAttackEffectSound(current.combat.cast.id===current.combat.spell?'flash':'shockwave');
             if(priorBell!==current.lastBell?.mode&&current.lastBell){
               audioService.playAttackEffectSound(current.lastBell.mode==='pulse'?'shockwave':current.lastBell.mode==='open'?'flash':'wind');
             }
@@ -740,7 +769,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             else if(hp>current.player.hearts||current.notice==='defeat'&&previousNotice!=='defeat')playChronicleVoice(voiceHero,'hurt');
             else if(current.combat.cast&&current.combat.cast!==previousCast){
               const techniqueId=current.combat.cast.id;
-              playChronicleVoice(voiceHero,techniqueId===CHRONICLE_COMBAT_PROFILES[current.combat.weapon].spell?'spell':'finisher',techniqueId);
+              playChronicleVoice(voiceHero,techniqueId===current.combat.spell?'spell':'finisher',techniqueId);
             }
             else if(current.player.attack>attack)playChronicleVoice(voiceHero,'attack');
             else if(hero!==voiceHero)playChronicleVoice(voiceHero,'swap');
@@ -796,12 +825,14 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
       setError(true);
     });
     const down=(event:KeyboardEvent)=>{
+      if(rosterOpen.current){if(!event.repeat&&(event.code==='Escape'||event.code==='KeyP')){event.preventDefault();toggleRoster();}return;}
       if(meetingOpen.current){if(event.code==='Escape')dismissMeeting();return;}
       if(mapOpen.current){if(!event.repeat&&(event.code==='Escape'||event.code==='KeyM')){event.preventDefault();toggleMap();}return;}
       if(equipmentOpen.current){if(!event.repeat&&(event.code==='Escape'||event.code==='KeyI')){event.preventDefault();toggleEquipment();}return;}
       if(techniquesOpen.current){if(!event.repeat&&(event.code==='Escape'||event.code==='KeyG')){event.preventDefault();toggleTechniques();}return;}
       if(lessonOpen.current||event.altKey||event.ctrlKey||event.metaKey||event.target instanceof HTMLInputElement)return;
       if(event.code==='Space'&&event.target instanceof HTMLButtonElement)return;
+      if(event.code==='KeyP'){if(!event.repeat)toggleRoster();return;}
       if(event.code==='KeyM'){if(!event.repeat)toggleMap();return;}
       if(event.code==='KeyI'){event.preventDefault();if(!event.repeat)toggleEquipment();return;}
       if(event.code==='KeyG'){event.preventDefault();if(!event.repeat)toggleTechniques();return;}
@@ -911,8 +942,10 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     hud?.bossMode==='surge'?hud.bossWave==='surface'?'bellRising':'bellFalling':
     bossName==='bell'?hud?.bossWave==='surface'?'bellSurface':'bellBottom':hud?.bossWave==='high'?'prismHigh':'prismLow';
   const bossMax=bossName==='cantor'?CANTOR_MAX_HP:bossName==='lastBell'?LAST_BELL_HP:bossName==='gateWarden'?GATE_WARDEN_HP:bossName==='warden'?FORGE_WARDEN_HP:bossName==='bell'?BELL_HP:PRISM_HP;
-  const modal=!!meeting||lesson||showMap||showTechniques||showEquipment;
-  const combatProfile=hud?CHRONICLE_COMBAT_PROFILES[hud.weapon]:null;
+  const modal=!!meeting||lesson||showMap||showTechniques||showEquipment||showRoster;
+  const combatProfile=hud?getCombatProfile(hud.hero):null;
+  const guest=hud&&isDungeons2Hero(hud.hero)?dungeons2Profile(hud.hero):null;
+  const partyReady=!!hud&&dungeons2Unlocked(hud)&&!practice.current;
   const pickupItem=hud?.pickup?FIELD_ITEMS.find(item=>item.id===hud.pickup):null;
   const pickupName=hud?.pickup==='berry'?t('fieldBerry'):
     hud?.pickup==='dew'?t('fieldDew'):pickupItem?(languageMode==='ENGLISH'?pickupItem.nameEn:pickupItem.nameJa):null;
@@ -955,7 +988,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
       data-gamepad-live={error||modal?undefined:'re-chronicle'}>
       <header className="rc-hud" inert={modal}>
         <button className="rc-back" onClick={returnToTitle} data-gamepad-back aria-label={t('back')}><ArrowLeft size={19}/></button>
-        <span key={hud.hero} className={'rc-face rc-face-'+hud.hero} style={{backgroundImage:`url("${hud.hero==='ren'?REN_STORY_ART:resonanceArt}")`}} role="img" aria-label={t(hud.hero)}/>
+        <span key={hud.hero} className={'rc-face rc-face-'+(guest?'guest':hud.hero)} style={{backgroundImage:`url("${guest?partyPortrait(hud.hero):hud.hero==='ren'?REN_STORY_ART:resonanceArt}")`}} role="img" aria-label={t(hud.hero)}/>
         <div className="rc-location"><h2>{t(practice.current?'practice':hud.room)}</h2><p><Flag size={13}/>{t(practice.current?hud.hero:goal)}</p></div>
         {hud.room==='basement'&&hud.akariJoined&&<div className="rc-relays" aria-label={`${t('relays')} ${Number(!!(hud.relays&1))+Number(!!(hud.relays&2))}/2`}>
           {[1,2].map(bit=><Sparkles key={bit} size={14} className={hud.relays&bit?'rc-lit':''}/>)}
@@ -1012,9 +1045,10 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         </p>}
         {!modal&&techniqueFeedback&&<p className="rc-technique-feedback" data-technique-feedback={hud.castFeedback??undefined} role="status">{techniqueFeedback}</p>}
         {showEquipment&&game.current&&<ChronicleEquipment progress={game.current.progress} languageMode={languageMode}
-          hero={{name:t(hud.hero),portraitUrl:hud.hero==='ren'?REN_STORY_ART:`${import.meta.env.BASE_URL}${hud.hero==='akari'?'sprites/lantern-war/dialogue-normalized/magic-akari.webp':'sprites/high-school/characters/0.webp'}`}}
+          hero={{name:t(hud.hero),portraitUrl:partyPortrait(hud.hero)}}
           vitals={{hp:hud.hearts,maxHp,mp:hud.mp,maxMp:hud.maxMp}}
           onEquip={changeEquipment} onClose={toggleEquipment}/>}
+        {showRoster&&<CrossoverRoster hero={hud.hero} renJoined={hud.renJoined} language={languageMode} onSelect={pickHero} onClose={toggleRoster}/>}
         {showTechniques&&combatProfile&&<section className="rc-technique-guide" role="dialog" aria-modal="true"
           aria-label={t('techniqueGuide')} data-gamepad-modal>
           <div className="rc-technique-guide-card">
@@ -1043,7 +1077,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             <h2>{t(story.heading)}</h2>
             {recruitLine?<div className="rc-recruit-lines" aria-live="polite" data-chronicle-join-cue={recruitLine.cue}>
               <strong>{t(recruitLine.speaker)}</strong><p>{t(recruitLine.cue)}</p>
-            </div>:<p>{t(story.body)}</p>}
+            </div>:<p>{t(story.body)}{meeting==='belfryRefrain'&&<> {t('crossoverReady')}</>}</p>}
             <div className="rc-recruit-actions">
               <button className="rc-primary" onClick={recruitment&&dialogueIndex<recruitment.length-1?()=>setDialogueIndex(i=>i+1):dismissMeeting} data-gamepad-autofocus autoFocus>
                 {t(recruitment&&dialogueIndex<recruitment.length-1?'nextLine':story.confirm)}</button>
@@ -1061,8 +1095,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         </div>
         <div className="rc-context">
           {!practice.current&&hud.interaction&&<button className="rc-interact" onClick={()=>tap('interact')} disabled={error||!!meeting}><ChronicleActionIcon glyph="hand"/>{t(interactionLabel)} <kbd>E</kbd></button>}
-          {hud.akariJoined&&<button className="rc-switch" onClick={()=>tap('swap')} disabled={error||!!meeting}
-            aria-label={`${t('switchHero')} · ${t(hud.hero)}`}><ChronicleActionIcon glyph="swap"/>{t(hud.hero)} <kbd>Q</kbd></button>}
+          {hud.akariJoined&&<button className="rc-switch" ref={rosterButton} onClick={partyReady?toggleRoster:()=>tap('swap')} disabled={error||!!meeting}
+            aria-label={`${t(partyReady?'crossoverRoster':'switchHero')} · ${t(hud.hero)}`} aria-haspopup={partyReady?'dialog':undefined}><ChronicleActionIcon glyph="swap"/>{t(hud.hero)} <kbd>{partyReady?'P':'Q'}</kbd></button>}
           {!practice.current&&hud.interaction==='rest'&&!hud.studied&&<button onClick={beginLesson} disabled={error}><BookOpen size={16}/>{t('study')} <kbd>F</kbd></button>}
         </div>
         <div className="rc-actions rc-control-group">
@@ -1070,8 +1104,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             <ChronicleActionIcon glyph={hud.swimming?'dive':'dash'}/><span className="rc-emblem-caption">{t(hud.swimming?'dive':hud.phaseDash?'phaseLabel':'dash')}</span>
           </button>
           <button className="rc-emblem rc-emblem--attack" {...bind('attack')} disabled={error||!!meeting}>
-            <ChronicleActionIcon glyph={hud.hero==='akari'?'staff':hud.hero==='ren'?'spear':'blade'}/>
-            <span className="rc-emblem-caption">{t(hud.hero==='akari'?'starShot':hud.hero==='ren'?'renThrust':'slash')}</span>
+            <ChronicleActionIcon glyph={guest?(guest.design.style==='bow'?'staff':guest.design.style==='shield'?'gear':guest.design.style):hud.hero==='akari'?'staff':hud.hero==='ren'?'spear':'blade'}/>
+            <span className="rc-emblem-caption">{guest?label(guest.design.normal,languageMode):t(hud.hero==='akari'?'starShot':hud.hero==='ren'?'renThrust':'slash')}</span>
           </button>
           <button className="rc-technique-cast rc-emblem rc-emblem--cast" onPointerDown={event=>{if(event.button===0){event.preventDefault();cast();}}}
             onClick={event=>{if(event.detail===0)cast();}} disabled={error||!!meeting} title={t('techniqueControls')}>
@@ -1082,7 +1116,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           </button>
         </div>
       </div>
-      <p className="rc-keyboard">{t(hud.swimming?'swimControls':'controls')} · M {t('map')} · I {t('equipment')} · {t('techniqueControls')}{hud.akariJoined&&<> · {t('swapHint')}</>}</p>
+      <p className="rc-keyboard">{t(hud.swimming?'swimControls':'controls')} · M {t('map')} · I {t('equipment')} · {t('techniqueControls')}{hud.akariJoined&&<> · {t('swapHint')}{partyReady&&<> · P {t('crossoverRoster')}</>}</>}</p>
       {lesson&&<AdventureProblemSheet
         heading={t('study')} mode={challenge.problemMode} modePool={challenge.problemModePool} languageMode={languageMode}
         answerMode={challenge.answerMode} assignment={challenge.assignment} isChallenge onClose={dismissLesson}

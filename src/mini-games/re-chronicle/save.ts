@@ -1,5 +1,6 @@
 import { restoreSurveyKit, type SurveyKit } from './chronicleSurveyKit.ts';
 import { FROST_CROWN_ROOMS,FROST_CROWN_ROUTES,isCrownRoom,validFrostCrownSave } from './frostCrownRegistry.ts';
+import {dungeons2Unlocked,isDungeons2Hero,type Dungeons2HeroId} from './dungeons2Guests.ts';
 import { emptyFieldGear, restoreFieldGear, type FieldGear } from './fieldEquipment.ts';
 import { EXTRACTION_REACH_ROOMS, EXTRACTION_REACH_ROUTES, isReachRoom, validExtractionReachSave } from './phase40Registry.ts';
 import { TIDE_ANNEX_ROOMS, TIDE_ANNEX_ROUTES, canOpenTideAnnexShortcut } from './tideAnnexRooms.ts';
@@ -12,7 +13,7 @@ export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple', 'tid
   'furnaceWarden', 'permafrost', 'frostSpire', 'observatory', 'gravityGallery', 'boundaryCastle', 'twinGate', 'memoryEnd',
   'rememberedClassroom', 'echoBelfry', ...RESONANCE_ROOMS, ...TIDE_ANNEX_ROOMS, ...EXTRACTION_REACH_ROOMS, ...FROST_CROWN_ROOMS] as const;
 export type RoomId = typeof ROOM_IDS[number];
-export type HeroId = 'ronin' | 'akari' | 'ren';
+export type HeroId = 'ronin' | 'akari' | 'ren' | Dungeons2HeroId;
 export const ALL_RELAYS = 0b11;
 const LEGACY_ROUTES = ['academy', 'hatch', 'sluice', 'drain', 'prism', 'roots', 'archive', 'index'] as const;
 const RESONANCE_ROUTES = ['resonanceGate', 'resonanceRise', 'resonanceDrain', 'resonanceUpper', 'resonanceLower', 'resonanceReturn'] as const;
@@ -125,7 +126,7 @@ export function readChronicleSave(): ChronicleProgress | null {
     if (typeof akariJoined !== 'boolean' || typeof rootDefeated !== 'boolean') return null;
     const renJoined = save.version >= 18 ? save.renJoined : false;
     if (typeof renJoined !== 'boolean' || (renJoined && !akariJoined)) return null;
-    if (hero !== 'ronin' && hero !== 'akari' && !(hero === 'ren' && renJoined)) return null;
+    if (hero !== 'ronin' && hero !== 'akari' && !(hero === 'ren' && renJoined) && !(isDungeons2Hero(hero)&&save.version>=21&&akariJoined&&save.belfryMemory===true)) return null;
     if (!validMask(relays, 2)) return null;
     if ((!leap && (akariJoined || rootDefeated)) || (!akariJoined && (hero === 'akari' || relays > 0))) return null;
     const party = { ...base, akariJoined, renJoined, hero, relays, rootDefeated };
@@ -232,6 +233,7 @@ export function readChronicleSave(): ChronicleProgress | null {
     if (visitedTide && (!visited.includes('tideMarkFlume') || !discovered.includes('tideMarkGate'))) return null;
     if (hasTideRoute && !visitedTide && discovered.some(id=>id!=='tideMarkGate' && TIDE_ANNEX_ROUTES.some(route=>route===id))) return null;
     if (discovered.includes('oreWeirReturn') && !canOpenTideAnnexShortcut({belfryMemory,visited})) return null;
+    if(isDungeons2Hero(hero)&&!dungeons2Unlocked({belfryMemory}))return null;
     if(renJoined && (!belfryMemory || !visited.includes('resonanceWalk')))return null;
     if(discovered.includes('resonanceReturn') && !visited.includes('resonanceGallery'))return null;
     return { ...explored, ...(save.surveyKit?.calibrated===true?{surveyKit:restoreSurveyKit(save.surveyKit)}:{}), wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
