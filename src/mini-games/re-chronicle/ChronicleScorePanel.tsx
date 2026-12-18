@@ -16,6 +16,7 @@ const words={
  shelf:['無効化は休息台のみ。再装着はいつでもできる。','やすみばで とめる。いつでも もどせる。','Disable at a rest point; re-enable anywhere.'],
  aim:['照準','しょうじゅん','Aim'],aimUp:['斜め上','ななめうえ','Upward'],aimLevel:['正面','まっすぐ','Straight'],aimDown:['斜め下','ななめした','Downward'],
  hold:['押して溜め、放して使う。消費はMPと別。','おして ため、はなして つかう。MPは つかわない。','Hold to charge, release to use. Does not spend MP.'],
+ grip:['片手の楽具は、左手なら近くに広く、右手なら細く遠く届く。両手の楽具は一定。','かたての どうぐは、ひだりが ちかくて ひろい。みぎが ほそくて とおい。','One-handed tools reach wide and short on the left, narrow and far on the right. Two-handed aim stays balanced.'],
  full:['溜め完了','たまった','Fully charged'],seconds:['秒','びょう','s'],
 } as const satisfies Record<string,Speech>;
 const notices:Record<NonNullable<ScorePlay['notice']>,Speech>={
@@ -64,6 +65,7 @@ export function ChronicleScorePanel({progress,language,view,atRest,send}:{progre
    <div className="rc-score-angle" role="group" aria-label={t(words.aim)}>{([-1,0,1] as const).map((value,i)=>
     <button type="button" key={value} title={t([words.aimUp,words.aimLevel,words.aimDown][i])}
      aria-label={t([words.aimUp,words.aimLevel,words.aimDown][i])} aria-pressed={angle===value} onClick={()=>setAngle(value)}>{['↗','→','↘'][i]}</button>)}</div>
+   <small>{t(words.grip)}</small>
    {pack.owned.map(id=><article key={id} className="rc-score-tool"><b>{t(SCORE_TOOLS[id].name)} · {pack.sheets[id]}/{SCORE_TOOLS[id].capacity}</b><small>{t(SCORE_TOOLS[id].detail)}</small>
     {(SCORE_TOOLS[id].hands===2?['left'] as const:['left','right'] as const).map(hand=><button type="button" key={hand} aria-pressed={pack.hands[hand]===id} onClick={()=>{
      const tool=pack.hands[hand]===id?null:id,preview=previewScoreEquip(progress,hand,tool);

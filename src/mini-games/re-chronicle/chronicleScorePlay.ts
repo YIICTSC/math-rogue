@@ -1,4 +1,4 @@
-import { abilityActive,collectScoreSupply,equipScoreTool,scorePackOf,scoreSupplyAt,scoreToolIn,SCORE_TOOLS,toggleScoreAbility,
+import { abilityActive,collectScoreSupply,equipScoreTool,scoreGrip,scorePackOf,scoreSupplyAt,scoreToolIn,toggleScoreAbility,
  type ItemId,type OptionalAbility,type ToolHand,type ToolId } from './chronicleScorePack.ts';
 import { cureScoreAilment,tickScoreAilments,type ScoreAilments } from './chronicleScoreStatus.ts';
 import { strikeField } from './fieldEncounter.ts';
@@ -11,7 +11,7 @@ export type ScoreInput=
  |{kind:'cancel'}
  |{kind:'item';item:ItemId}
  |{kind:'ability';ability:OptionalAbility;enable:boolean};
-type Glyph={tool:ToolId;x:number;y:number;vx:number;vy:number;life:number;strikes:number;used:Set<string>;charge:boolean};
+type Glyph={tool:ToolId;x:number;y:number;vx:number;vy:number;life:number;strikes:number;spread:number;used:Set<string>;charge:boolean};
 export type ScorePlay={
  ailments:ScoreAilments;amount:number;notice:'supply'|'emptySupply'|'empty'|'loaded'|'held'|'notNow'|'treated'|'unneeded'|'ability'|null;noticeTime:number;
  aim:{tool:ToolId;hand:ToolHand;angle:-1|0|1;start:number}|null;glyphs:Glyph[];pending?:ScoreInput;
@@ -43,17 +43,17 @@ function release(game:Game,input:Extract<ScoreInput,{kind:'fire'}>,blocked:Block
  if(p.hurt||p.dash||p.attack){setNotice(game,'notNow');return;}
  state.sheets[tool]--;game.saveNeeded=true;
  const charge=!!aim&&game.tick-aim.start>=28, angle=aim?.angle??input.angle;
- const x=p.x+p.face*14,y=p.y-17*p.gravity;
+ const grip=scoreGrip(tool,input.hand),x=p.x+p.face*grip.forward,y=p.y-grip.height*p.gravity;
  const vx=(angle===0?6.6:5.4)*p.face, vy=angle*3.8;
  let reflected=false;
  if(tool==='reboundFan'){
   const target=game.field.shots.filter(s=>Math.hypot(s.x-x,s.y-y)<92&&(s.x-x)*p.face>=-13&&!blocked(x,y,s.x,s.y))
     .sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
   if(target){const n=Math.hypot(target.vx,target.vy)||1;target.life=0;reflected=true;
-   r.glyphs.push({tool,x:target.x,y:target.y,vx:-target.vx/n*6.6,vy:-target.vy/n*6.6,life:23,strikes:1,used:new Set(),charge:false});
+   r.glyphs.push({tool,x:target.x,y:target.y,vx:-target.vx/n*6.6,vy:-target.vy/n*6.6,life:23,strikes:1,spread:grip.spread,used:new Set(),charge:false});
   }
  }
- if(!reflected)r.glyphs.push({tool,x,y,vx,vy,life:Math.ceil(SCORE_TOOLS[tool].range/Math.hypot(vx,vy))+(charge?8:0),
+ if(!reflected)r.glyphs.push({tool,x,y,vx,vy,life:Math.ceil(grip.range/Math.hypot(vx,vy))+(charge?8:0),spread:grip.spread,
   strikes:tool==='prismQuill'&&charge?2:1,used:new Set(),charge});
  game.burst={x,y,kind:tool==='reboundFan'?'guard':'star',age:0};
 }
@@ -91,7 +91,7 @@ export function advanceScoreGlyphs(game:Game,blocked:Blocked){
   for(const m of game.field.mobs){
    if(!m.hp||g.used.has(m.id)||!g.strikes)continue;
    if(g.tool==='restLyre'&&(m.stagger>=12||m.scoreHold))continue;
-   if(strikeField(game,g.x,g.y,x,y,g.tool==='restLyre'?0:1,g.tool==='reboundFan'?9:3,other=>m===other,
+   if(strikeField(game,g.x,g.y,x,y,g.tool==='restLyre'?0:1,g.spread,other=>m===other,
       {plain:true,effectOnly:g.tool==='restLyre',onHit:g.tool==='restLyre'?mob=>{mob.scoreHold=73;}:undefined})){
     g.used.add(m.id);g.strikes--;
    }

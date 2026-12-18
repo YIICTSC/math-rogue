@@ -1,4 +1,4 @@
-import { scoreSupplyIn,SCORE_TOOLS } from './chronicleScorePack';
+import { scoreGrip,scoreSupplyIn,SCORE_TOOLS } from './chronicleScorePack';
 export function drawChronicleScore(renderer,g,motion){
  const kit=g.score;if(!kit)return;
  const line=renderer.fx.style({blend:'add',lit:false,z:.395});
@@ -10,7 +10,7 @@ export function drawChronicleScore(renderer,g,motion){
   line.rect(shelf.x-3,shelf.y-15,6,1,0xffe8b2,.73);
  }
  if(kit.aim){
-  const p=g.player,a=kit.aim,c=SCORE_TOOLS[a.tool].color,x=p.x+p.face*17,y=p.y-17*p.gravity;
+  const p=g.player,a=kit.aim,c=SCORE_TOOLS[a.tool].color,grip=scoreGrip(a.tool,a.hand),x=p.x+p.face*grip.forward,y=p.y-grip.height*p.gravity;
   for(let i=1;i<=4;i++){const u=x+p.face*i*8,v=y+a.angle*i*5;line.rect(u,v,1+(kit.amount>=28?1:0),2,c,.72);}
  }
  for(const glyph of kit.glyphs){

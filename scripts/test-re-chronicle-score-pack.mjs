@@ -88,6 +88,27 @@ assert(normal.field.shots.length,'actual library wisp produced a projectile');co
 action(normal,{kind:'fire',hand:'right',angle:0});
 assert(normal.score.glyphs.some(s=>s.vx>0)||normal.field.mobs[0].hp===1,"return shot travelled toward or struck the source");assert(!normal.field.shots.some(s=>s===inbound),'reflected projectile cannot still hit player');
 
+function gripShot(hand,wideTarget=false){
+ const scene=createChronicle(state('library',{scorePack:pack}));
+ put(scene,480,600);
+ action(scene,{kind:'equip',hand,tool:'prismQuill',replace:true});
+ let placed;
+ if(wideTarget){
+  placed={...source,id:'wide-support-target',x:530,baseX:530,y:567,baseY:567,stagger:100};
+  scene.field.mobs=[placed];
+ }
+ action(scene,{kind:'fire',hand,angle:0});
+ let furthest=480;
+ for(let i=0;i<45&&scene.score.glyphs.length;i++){
+  for(const glyph of scene.score.glyphs)furthest=Math.max(furthest,glyph.x);
+  tick(scene);
+ }
+ return {furthest,hp:placed?.hp};
+}
+assert(gripShot('right').furthest>gripShot('left').furthest+30,'main hand genuinely reaches farther');
+assert.equal(gripShot('right',true).hp,source.hp,'narrow trajectory misses an edge target');
+assert.equal(gripShot('left',true).hp,source.hp-1,'wide support-hand trajectory actually lands on the edge target');
+
 const traverser=createChronicle({...newChronicleProgress(),leap:true,cleared:true,scorePack:rp});
 action(traverser,{kind:'ability',ability:'leap',enable:false});assert(!abilityActive(traverser.progress,'leap'));
 tick(traverser,{jump:true,heldJump:true});assert(traverser.player.vy<0,'the first jump never changes');run(traverser,8,{heldJump:true});
