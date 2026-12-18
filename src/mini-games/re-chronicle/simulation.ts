@@ -677,6 +677,7 @@ function discoverPassages(game: Game) {
   for (const { link, at } of ROOMS[progress.room].passages) {
     if((link==='boundaryReturn'||link==='twinGate')&&!progress.boundaryMark)continue;
     if(link==='schoolReturn'&&!progress.classroomMemory)continue;
+    if(link==='belfryDoor'&&!progress.daybreak)continue;
     if (progress.discovered.includes(link) || Math.abs(player.x-at.x)>118 || Math.abs(player.y-at.y)>95) continue;
     progress.discovered = [...progress.discovered, link];
     game.saveNeeded = true;
