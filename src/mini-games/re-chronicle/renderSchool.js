@@ -21,6 +21,7 @@ import {
   bakeScene, buildPalette, createRenderer, formBevel, hexToLinear,
   makeStyle, paintSurface, patternOf, rampFrom, registerPalette, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
+import { drawChronicleScore } from './renderChronicleScore';
 import { drawFieldEncounter } from './renderFieldEncounter';
 import { heroLayer } from './renderHeroes';
 import { REN_MEETING, VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
@@ -622,6 +623,7 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         }
       }
       drawFieldEncounter(r,game,motion);
+      drawChronicleScore(r,game,motion);
       const actorRenderer=player.gravity<0?mirror(player.y):r;
       heroes.actor(actorRenderer,player,t,motion,progress.hero==='akari',progress.hero);
       if(player.dash&&progress.phaseDash){

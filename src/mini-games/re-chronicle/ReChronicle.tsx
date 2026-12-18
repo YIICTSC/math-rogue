@@ -1,3 +1,6 @@
+import { ChronicleScorePanel } from './ChronicleScorePanel';
+import type { ScoreInput } from './chronicleScorePlay';
+import type { AilmentId } from './chronicleScoreStatus';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Droplets, Footprints, Feather, Flag, Gem, Heart, Map as MapIcon, Sparkles, Sword } from 'lucide-react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
@@ -71,6 +74,7 @@ const message = {
   gardenFlowing:['右下の花運びの門に水が通っている。','みぎしたの はなの もんへ。','The flower carriers’ gate at the lower right is open.'],
   equipment:['装備','そうび','Equipment'],
   gainedItem:['入手','にゅうしゅ','Found'],
+  scoreSupply:['譜面・備品を補給','ふめんと びひんを ほきゅう','Take sheets and supplies'],
   fieldBerry:['朱実','あかい み','Red Berry'],
   fieldDew:['青雫','あおい しずく','Blue Dew'],
   ren:['朝霧 蓮','あさぎり れん','Ren Asagiri'],
@@ -462,6 +466,10 @@ const queueCombat=(controls:Controls,edge:ChronicleCombatEdge)=>{
   if(controls.edges.length>=8)controls.edges.shift();
   controls.edges.push(edge);
 };
+const scoreHud=(game:Game)=>({
+ charge:Math.ceil(game.score.amount/4)*4,notice:game.score.notice,
+ effects:(Object.keys(game.score.ailments) as AilmentId[]).map(id=>[id,Math.ceil(game.score.ailments[id]!.remaining/60)] as const),
+});
 const getHud=(game:Game)=>({
   ...game.progress, starTide:game.starTide, gravity:game.player.gravity, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
   classroomPhase:game.classroomPhase, classroomCenter:game.progress.room==='rememberedClassroom'&&game.player.x>=548,
@@ -470,6 +478,7 @@ const getHud=(game:Game)=>({
   cantorTone:game.cantor?.tone,
   mp:game.combat.mp,maxMp:game.combat.maxMp,weapon:game.combat.weapon,face:game.player.face,
   pickup:game.field.recent?.id,
+  scoreStamp:JSON.stringify([scoreHud(game),game.progress.scorePack]),
   castFeedback:game.combat.lastMoveTicks>0?game.combat.feedback:null,
   lastTechnique:game.combat.lastMoveTicks>0?game.combat.lastMove:null,
   bossWave:currentBoss(game)?.wave,bossPhase:currentBoss(game)?.phase,
@@ -512,6 +521,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const game=useRef<Game|undefined>(undefined);
   const input=useRef<Controls>({held:new Map(),taps:new Set(),edges:[]});
   const commandStick=useRef<ChronicleDirection|null>(null);
+  const scoreTaps=useRef<ScoreInput[]>([]);
   const shown=useRef<ReturnType<typeof getHud>|undefined>(undefined);
   const lessonOpen=useRef(false);
   const meetingOpen=useRef(false);
@@ -617,7 +627,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   };
   const cast=()=>queueCombat(input.current,'technique');
   const resetInput=()=>{
-    input.current.held.clear(); input.current.taps.clear(); input.current.edges.length=0; commandStick.current=null;
+    input.current.held.clear(); input.current.taps.clear(); input.current.edges.length=0; commandStick.current=null;scoreTaps.current.length=0;
+    if(game.current){game.current.score.aim=null;game.current.score.pending=undefined;}
     if(game.current)clearChronicleInput(game.current.combat);
   };
   const dismissLesson=()=>{ resetInput();lessonOpen.current=false;setLesson(false); };
@@ -701,7 +712,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const previousBurst=current.burst, previousCast=current.combat.cast, alreadyRecruited=current.progress.renJoined;
             stepChronicle(current,{direction,heldJump:commands.includes('jump'),dive:commands.includes('dive')||taps.has('dive'),jump:taps.has('jump'),
               attack:taps.has('attack'),dash:taps.has('dash'),interact:!practice.current&&taps.has('interact'),swap:taps.has('swap'),
-              commandDirection:combatEdge&&combatEdge!=='technique'?combatEdge:null,technique:combatEdge==='technique'});
+              commandDirection:combatEdge&&combatEdge!=='technique'?combatEdge:null,technique:combatEdge==='technique',score:scoreTaps.current.shift()});
             taps.clear();
             if(current.combat.cast&&current.combat.cast!==previousCast)audioService.playAttackEffectSound(current.combat.cast.id===CHRONICLE_COMBAT_PROFILES[current.combat.weapon].spell?'flash':'shockwave');
             if(priorBell!==current.lastBell?.mode&&current.lastBell){
@@ -1010,6 +1021,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           <Droplets size={14} aria-hidden="true"/>{hud.tideBreath?<span>{t('air')} ∞</span>:
             <><span>{t('air')}</span><progress aria-label={t('air')} max={20} value={hud.air}/></>}
         </div>}
+        {!modal&&!error&&!practice.current&&game.current&&<ChronicleScorePanel progress={hud} language={languageMode}
+          view={scoreHud(game.current)} atRest={hud.interaction==='rest'} send={action=>{if(scoreTaps.current.length<8)scoreTaps.current.push(action);}}/>}
         {!modal&&pickupName&&<p className="rc-equipment-pickup" role="status" data-item-id={hud.pickup}>
           <Gem size={13} aria-hidden="true"/>{t('gainedItem')}: {pickupName}
         </p>}

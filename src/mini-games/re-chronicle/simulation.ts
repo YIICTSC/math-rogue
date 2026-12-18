@@ -1,3 +1,5 @@
+import { activeScoreAbility, advanceScore, advanceScoreGlyphs, interactScoreSupply, newScorePlay, type ScoreInput, type ScorePlay } from './chronicleScorePlay.ts';
+import { restoreScorePack, scoreSupplyAt } from './chronicleScorePack.ts';
 import {rooftopMarketStallAt,isRooftopMarketRoom,type RooftopMarketRoomId} from './rooftopMarketRooms.ts';
 import {isDestinationRoute,isDestinationGate} from './finalDistrictRegistry.ts';
 import {isSpineRoute,isSpineGate} from './backstageSpineRegistry.ts';
@@ -54,6 +56,7 @@ export type Input = {
   swap: boolean;
   commandDirection?: TechniqueDirection | null;
   technique?: boolean;
+  score?:ScoreInput;
 };
 export const neutralInput: Input = {
   direction: 0, heldJump: false, dive: false, jump: false, attack: false, dash: false, interact: false, swap: false,
@@ -83,7 +86,7 @@ export type Notice = `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'see
   | 'echoLocked' | 'classroomLocked' | 'notebookRestored' | 'daybreakLocked' | 'cantorAwake' | 'cantorGuard' | 'belfryMemory' | 'belfrySealLocked' | 'resonanceReturnLocked' | 'renJoined';
 type Projectile = Point & { vx: number; life: number };
 
-export type Interaction = 'readMarketStall' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
+export type Interaction = 'scoreSupply' | 'readMarketStall' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
   | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
@@ -93,6 +96,7 @@ type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'g
 export type Game = {
   progress: ChronicleProgress;
   field:FieldEncounter;
+  score:ScorePlay;
   player: Actor;
   guardian: Guardian | null;
   prism: Prism | null;
@@ -174,11 +178,11 @@ export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDT
     ? CLASSROOM_NOTEBOOK : room.save;
   return {
     progress: {
-      ...progress, fieldGear:restoreFieldGear(progress.fieldGear),
+      ...progress, fieldGear:restoreFieldGear(progress.fieldGear), scorePack:restoreScorePack(progress.scorePack),
       visited: [...new Set([...progress.visited, progress.room])],
       discovered: [...progress.discovered],
     },
-    field:newFieldEncounter(progress,room),
+    field:newFieldEncounter(progress,room), score:newScorePlay(),
     player: newActor(checkpoint, maxChronicleHealth(progress)),
     guardian: guardianAt(progress), prism: progress.room === 'cavern' && !progress.prismDefeated ? makePrism() : null,
     bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null,
@@ -294,6 +298,7 @@ export function interactionAt(game: Game): Interaction | null {
     if (progress.room === 'court' && !progress.leap) return progress.cleared ? 'leap' : 'locked';
     if (progress.room === 'tree' && !progress.treeMemory) return 'treeMemory';
   }
+  if(scoreSupplyAt(progress.room,player))return 'scoreSupply';
   if(rooftopMarketStallAt(progress.room,player))return 'readMarketStall';
   return null;
 }
@@ -301,6 +306,7 @@ export function interactionAt(game: Game): Interaction | null {
 function interact(game: Game) {
   const action = interactionAt(game);
   switch (action) {
+    case 'scoreSupply':interactScoreSupply(game);break;
     case 'readMarketStall':if(isRooftopMarketRoom(game.progress.room))tell(game,`${game.progress.room}MarketLore`);break;
     case 'seedWheelClosed':case 'bellwellClosed':tell(game,action);break;
     case 'turnSeedValve':
@@ -324,6 +330,7 @@ function interact(game: Game) {
       break;
     case 'rest':
       game.player.hearts = maxChronicleHealth(game.progress);
+      game.score.ailments={};game.score.aim=null;game.score.glyphs=[];
       game.combat.mp=game.combat.maxMp;
       game.combat.cooldown=0;game.combat.regen=0;
       game.saveNeeded = true;
@@ -340,6 +347,7 @@ function interact(game: Game) {
       }, game.viewWidth);
       next.player = { ...newActor(passage.spawn, game.player.hearts), face: game.player.face };
       next.combat.mp=game.combat.mp;
+      next.score.ailments=game.score.ailments;
       next.combat.cooldown=game.combat.cooldown;next.combat.regen=game.combat.regen;
       setChronicleView(next, game.viewWidth);
       Object.assign(game, next, { tick: game.tick, saveNeeded: true });
@@ -506,7 +514,7 @@ function currentBlocks(game: Game, phase = false) {
 function moveActor(game: Game, dashMoving: boolean) {
   const { player:p, progress, tick }=game;
   const room = ROOMS[progress.room];
-  const phase = dashMoving && progress.phaseDash;
+  const phase = dashMoving && activeScoreAbility(progress,'phaseDash');
   const inverted=p.gravity===-1;
   const blocks=inverted?invertedGallerySolids:currentBlocks(game,phase);
   // Solve both orientations along the local down direction. Everything outside movement uses world Y.
@@ -999,13 +1007,13 @@ function advanceJump(game: Game, intent: -1|0|1) {
     if(!p.dash)p.usedDash=false;
   }else{
     if(p.coyote>0)p.coyote--;
-    const contact=game.progress.wallKick && !p.hurt && !p.kickLock ? wallContact(p,game.progress.room,intent) : 0;
+    const contact=activeScoreAbility(game.progress,'wallKick') && !p.hurt && !p.kickLock ? wallContact(p,game.progress.room,intent) : 0;
     if (contact) {p.wallSide=contact;p.wallGrace=6;}
     else if (p.wallGrace>0 && --p.wallGrace===0) p.wallSide=0;
     if (contact && p.vy>2.4 && contact!==p.lastWall) p.vy=2.4;
   }
   if (!p.jumpBuffer || p.hurt) {if (p.jumpBuffer) p.jumpBuffer--;return;}
-  const kick=!!p.wallSide && !!p.wallGrace && p.wallSide!==p.lastWall && !p.coyote;
+  const kick=activeScoreAbility(game.progress,'wallKick')&&!!p.wallSide && !!p.wallGrace && p.wallSide!==p.lastWall && !p.coyote;
   if (kick){
     p.lastWall=p.wallSide;
     p.kickLock=11;
@@ -1015,7 +1023,7 @@ function advanceJump(game: Game, intent: -1|0|1) {
     p.usedLeap=false;
     game.burst={x:p.x+p.wallSide*HALF_BODY,y:p.y-16,kind:'kick',age:0};
     p.wallSide=0;p.wallGrace=0;
-  }else if (p.coyote>0 || game.progress.leap&&!p.usedLeap){
+  }else if (p.coyote>0 || activeScoreAbility(game.progress,'leap')&&!p.usedLeap){
     p.usedLeap=!p.coyote;
     p.vy=JUMP_SPEED*p.gravity;
   }else{
@@ -1031,7 +1039,7 @@ function advanceSwim(game: Game, input: Input) {
   if (p.hurt) { p.vx*=.83;p.vy*=.78;return; }
   if (input.direction) p.face=input.direction;
   const vertical=Number(input.dive)-Number(input.heldJump||input.jump);
-  p.vx=ease(p.vx,input.direction*2.65+templeCurrent(p),.29);
+  p.vx=ease(p.vx,input.direction*(game.score.ailments.bind?1.27:2.65)+templeCurrent(p),.29);
   p.vy=ease(p.vy,vertical*2.65+(vertical===0?.42:0),.33);
 }
 
@@ -1169,7 +1177,9 @@ function advanceChronicleCast(game:Game){
 
 export function stepChronicle(game: Game, input: Input) {
   if (input.jump) game.player.jumpBuffer=8;
-  queueChronicleCombat(game.combat,input.commandDirection??null,!!input.technique,game.player.face);
+  if(!game.score.ailments.hush)queueChronicleCombat(game.combat,input.commandDirection??null,!!input.technique,game.player.face);
+  else clearChronicleInput(game.combat);
+  if(input.score)game.score.pending=input.score;
   if (input.swap && game.progress.akariJoined) game.swapQueued = !game.swapQueued;
   if (game.hitStop>0){game.hitStop--;return;}
   game.tick++;
@@ -1188,6 +1198,9 @@ export function stepChronicle(game: Game, input: Input) {
     game.saveNeeded = true;
     game.burst = { x: p.x, y: p.y - 19*p.gravity, kind: 'swap', age: 0 };
   }
+  const scoreInput=game.score.pending;game.score.pending=undefined;
+  const restingShelf=scoreInput?.kind==='ability'&&p.grounded&&!p.swimming&&interactionAt(game)==='rest';
+  advanceScore(game,scoreInput,(x,y,u,v)=>techniqueBlocked(game,x,y,u,v),maxChronicleHealth(game.progress),restingShelf);
   const casting = game.progress.hero === 'akari';
   const swimming=isChronicleWater(game.progress.room,p,game.bell?.water,game.tick);
   if (casting && p.attack === 21) {
@@ -1205,14 +1218,15 @@ export function stepChronicle(game: Game, input: Input) {
   else{
     advanceJump(game,input.direction);
     if(!p.hurt && !p.dash && !p.kickLock && input.direction)p.face=input.direction;
-    if(input.dash && !p.usedDash && !p.dash && !p.hurt && !p.kickLock){p.dash=11;p.usedDash=true;p.invulnerable=Math.max(p.invulnerable,11);}
+    if(input.dash && !game.score.ailments.bind && !p.usedDash && !p.dash && !p.hurt && !p.kickLock){p.dash=11;p.usedDash=true;p.invulnerable=Math.max(p.invulnerable,11);}
     dashMoving=p.dash>0;
     if(dashMoving){p.vx=p.face*7.4;p.vy=0;p.dash--;}
     else{
       if(!p.hurt&&!p.kickLock){
-        const sliding=!game.progress.frostStep&&p.grounded&&frostSurfaces(game.progress.room).some(([x,y,w])=>p.y===y&&p.x>=x&&p.x<x+w);
-        const speed=sliding?RUN_SPEED*1.13:RUN_SPEED;
-        const friction=(p.grounded?snowglassTraction(game.progress.room,p,game.progress.frostStep,!!input.direction):undefined)??(sliding?input.direction?.27:.16:p.grounded?.74:.43);
+        const enabledFrost=activeScoreAbility(game.progress,'frostStep');
+        const sliding=!enabledFrost&&p.grounded&&frostSurfaces(game.progress.room).some(([x,y,w])=>p.y===y&&p.x>=x&&p.x<x+w);
+        const speed=(sliding?RUN_SPEED*1.13:RUN_SPEED)*(game.score.ailments.bind?.47:1);
+        const friction=(p.grounded?snowglassTraction(game.progress.room,p,enabledFrost,!!input.direction):undefined)??(sliding?input.direction?.27:.16:p.grounded?.74:.43);
         p.vx=ease(p.vx,input.direction*speed,friction);
       }
       let falling=p.vy*p.gravity;
@@ -1247,6 +1261,7 @@ export function stepChronicle(game: Game, input: Input) {
   }
   advanceStar(game);
   advanceChronicleCast(game);
+  advanceScoreGlyphs(game,(x,y,u,v)=>techniqueBlocked(game,x,y,u,v));
   advanceWave(game);
   advanceForgeHeat(game);
   fight(game);
