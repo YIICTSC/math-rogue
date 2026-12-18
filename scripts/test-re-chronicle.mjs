@@ -1057,7 +1057,10 @@ assert(modes.has('pulse-ground')&&modes.has('pulse-ink')&&(modes.has('cleared-in
 assert.equal(game.progress.room,'hall');
 assert.equal(game.progress.daybreak,true);
 assert.equal(game.progress.studied,false,'The ending is accessible without a lesson');
-assert.equal(game.progress.visited.length,Object.keys(ROOMS).length);
+assert.deepEqual(new Set(game.progress.visited),new Set(Object.keys(ROOMS).filter(id=>id!=='echoBelfry')),
+  'The original ending visits every story room without requiring the optional belfry');
+assert.equal(game.progress.belfryMemory,false);
+assert(!game.progress.discovered.includes('belfryDoor'));
 const dawnSave=structuredClone(game.progress);
 walkTo(ROOMS.hall.passages.at(-1).at.x);
 step({interact:true});
