@@ -66,3 +66,19 @@
 @media (prefers-reduced-motion:reduce) {
   .rc-controls button.rc-emblem:active {transform:none;}
 }
+/* Explicit dimensions beat the older, generic compact-portrait button rules. */
+.re-chronicle .rc-controls .rc-control-group button.rc-emblem {
+  box-sizing:border-box;inline-size:44px;block-size:44px;min-inline-size:44px;min-block-size:44px;padding:3px;
+}
+.re-chronicle .rc-controls .rc-control-group button.rc-emblem--attack {
+  inline-size:48px;block-size:50px;min-inline-size:48px;min-block-size:50px;
+}
+.re-chronicle .rc-controls .rc-control-group button.rc-emblem--jump {
+  inline-size:58px;block-size:58px;min-inline-size:58px;min-block-size:58px;
+}
+@media (pointer:coarse) {
+  .re-chronicle .rc-hud :is(.rc-equipment-toggle,.rc-technique-meter) {min-height:44px;}
+}
+@media (max-width:315px) {
+  .re-chronicle .rc-controls .rc-control-group button.rc-emblem--jump {inline-size:52px;block-size:52px;min-inline-size:52px;min-block-size:52px;}
+}
