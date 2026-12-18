@@ -74,6 +74,7 @@ try{
     return {rosterTop:roster.top,rosterBottom:roster.bottom,rosterRight:roster.right,boundsTop:bounds.top,boundsBottom:bounds.bottom,boundsRight:bounds.right,startBottom:start.bottom,windowHeight:innerHeight};
    });
    assert(await button(p,'ゲーム開始').isEnabled());
+   assert(await button(p,'手番時間の設定').evaluate(el=>{const r=el.getBoundingClientRect();return r.bottom<=innerHeight+1&&r.right<=innerWidth+1;}));
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    if(process.env.INSIDE_SHOTS){
     await mkdir(process.env.INSIDE_SHOTS,{recursive:true});

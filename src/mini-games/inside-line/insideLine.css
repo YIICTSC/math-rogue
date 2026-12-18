@@ -162,7 +162,7 @@
 .inl-room[data-lobby-full] .inl-lobby-roster li{padding:3px 5px;gap:4px;font-size:.8em}
 .inl-room[data-lobby-full] .inl-lobby-roster .inl-avatar{width:22px;height:22px;font-size:14px}
 .inl-room[data-lobby-full] .inl-edit-profile{margin-top:6px}
-.inl-room[data-lobby-full] .inl-edit-profile>button{min-height:36px;font-size:.8em;padding:3px 8px}
+.inl-room[data-lobby-full] .inl-lobby-tools>button{min-height:36px;font-size:.8em;padding:3px 8px}
 .inl-room[data-lobby-full] .inl-lobby-self{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 @media(min-width:1000px){.inl-room[data-lobby-full]{--lobby-columns:10;--lobby-rowsize:45px}}
 @media(max-width:720px) and (orientation:portrait){
@@ -222,7 +222,8 @@
 .inl-answer-buttons button{min-width:0;min-height:44px;padding:3px 4px;white-space:nowrap}
 .inl-answer-buttons button:nth-child(2){background:#ffd5d4;color:#48202c}
 .inl-answer-buttons button:nth-child(3){background:#dbe9ff;color:#172c43}
-.inl-time-opener,.inl .inl-observer-note button{margin-inline-start:6px}
+.inl-lobby-tools{display:flex;flex-wrap:wrap;gap:6px}
+.inl .inl-observer-note button{margin-inline-start:6px}
 .inl .inl-observer-note button{min-height:32px;padding:3px 8px}
 .inl-time-guide fieldset{min-width:0;display:grid;gap:6px;border:1px solid #86a5bc6b;border-radius:8px;padding:8px}
 .inl-time-guide fieldset label{display:grid;grid-template-columns:minmax(0,1fr) minmax(104px,1fr)}
