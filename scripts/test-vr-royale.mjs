@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {mkdir,writeFile} from 'node:fs/promises';
 await mkdir('tmp/vr-royale',{recursive:true});
-await writeFile('tmp/vr-royale/entry.ts',`export * from '../../src/mini-games/gakurogear/onlineEngine';export * from '../../src/mini-games/gakurogear/royale';export * from '../../src/mini-games/gakurogear/vrProtocol';export {clearVrPulses,vrCommand} from '../../src/mini-games/gakurogear/roomCommands';`);
+await writeFile('tmp/vr-royale/entry.ts',`export * from '../../src/mini-games/gakurogear/onlineEngine';export * from '../../src/mini-games/gakurogear/royale';export * from '../../src/mini-games/gakurogear/vrProtocol';export {returnToLobby} from '../../src/mini-games/gakurogear/onlineRules';export {clearVrPulses,vrCommand} from '../../src/mini-games/gakurogear/roomCommands';`);
 await build({entryPoints:['tmp/vr-royale/entry.ts'],bundle:true,platform:'node',format:'esm',outfile:'tmp/vr-royale/engine.mjs'});
-const {createWorld,addPlayer,startWorld,tickWorld,storm,battleMission,placeCover,validInput,vrPacket,readVrWorld,VrStateEncoder,clearVrPulses,vrCommand}=await import('../tmp/vr-royale/engine.mjs');
+const {createWorld,addPlayer,startWorld,tickWorld,storm,battleMission,placeCover,validInput,vrPacket,readVrWorld,VrStateEncoder,VrPeerSnapshots,returnToLobby,clearVrPulses,vrCommand}=await import('../tmp/vr-royale/engine.mjs');
 const lesson={title:'Test',questions:[{id:'1',mode:'ADDITION',question:'1+1',options:['2','3','4','5'],correct:0}]};
 const idle={x:0,z:0,crouch:false,interact:false,decoy:false};
 function world(){const w=createWorld('royale',1,lesson,300);for(const id of ['a','b','c'])addPlayer(w,id,id);startWorld(w,31);w.mission.obstacles=[];w.supplies=[];for(const [i,p]of Object.values(w.players).entries()){p.run.player={x:i===2?10:0,z:i===1?4:0,angle:0};p.invulnerable=0;}return w;}
@@ -38,3 +38,25 @@ placeCover(load,lp,Math.PI/2);lp.run.shotCooldown=0;tickWorld(load,{a:{...idle,s
 load.time=40;tickWorld(load,{},.05);replica=readVrWorld(JSON.parse(JSON.stringify(encoder.delta(load))),replica);assert.deepEqual(replica.royale,load.royale,'Removal of expired effects/cover reaches guests');
 const paused=JSON.stringify(load);load.paused=true;const pt=load.time;tickWorld(load,{a:{...idle,cover:true,sprint:true}},.05);assert.equal(load.time,pt);
 console.log('PASS royale: three monotonic storm cycles, sprint drain/recovery/collision, shield absorption, cover placement/blocking/destruction/expiry, elimination feed, per-weapon magazines, reload cancellation, supplies, input validation, full/delta replication and pause.');
+
+// A host cannot advance what a particular guest knows if its channel is backpressured.
+const peers=new VrPeerSnapshots(), slow={}, fast={};
+const next=createWorld('coop',1,lesson,300);
+let slowWorld=null, fastWorld=null;
+const receive=(packet,previous)=>readVrWorld(JSON.parse(JSON.stringify(packet)),previous);
+const sendSlow=()=>peers.send(slow,next,p=>{slowWorld=receive(p,slowWorld);return true;});
+const sendFast=()=>peers.send(fast,next,p=>{fastWorld=receive(p,fastWorld);return true;});
+sendSlow();sendFast();
+assert.equal(slowWorld.missionId,1);
+next.phase='result';
+assert(returnToLobby(next,true));
+next.lesson={...lesson,title:'Next lesson'};
+assert(!peers.send(slow,next,()=>false));
+sendFast();
+assert.equal(fastWorld.missionId,2);
+assert.equal(slowWorld.missionId,1);
+sendSlow();
+assert.equal(slowWorld.missionId,2);
+assert.deepEqual(slowWorld.mission,fastWorld.mission);
+assert.equal(slowWorld.lesson.title,'Next lesson');
+peers.send(slow,next,p=>{assert.equal(p.type,'state');return true;});

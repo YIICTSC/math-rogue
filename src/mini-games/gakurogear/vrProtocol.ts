@@ -24,3 +24,16 @@ export class VrStateEncoder {
   return {type:'state',delta:true,ids:Object.keys(w.players),world:out};
  }
 }
+
+/** A guest must receive the current terrain and lesson before lightweight snapshots. */
+export class VrPeerSnapshots<Peer extends object> {
+ private metadata=new WeakMap<Peer,Pick<OnlineWorld,'mission'|'lesson'|'round'|'phase'>>();
+ send(peer:Peer,w:OnlineWorld,deliver:(packet:ReturnType<typeof vrPacket>)=>boolean){
+  const last=this.metadata.get(peer);
+  const {mission,lesson,round,phase}=w;
+  const full=!last||last.mission!==mission||last.lesson!==lesson||last.round!==round||last.phase!==phase;
+  if(!deliver(vrPacket(w,full))){this.metadata.delete(peer);return false;}
+  if(full)this.metadata.set(peer,{mission,lesson,round,phase});
+  return true;
+ }
+}
