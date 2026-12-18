@@ -119,7 +119,9 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
         </div>
       </>}
       <div className="inl-controls">
-        {state.topic&&state.phase!=='result'&&<div className="inl-private-topic"><span>{t('お題','Topic')}</span><strong data-testid="inside-topic">{state.topic}</strong></div>}
+        {state.phase==='insider'&&state.role!=='観戦'?
+          <div className="inl-private-topic" data-testid="inside-role-confirmation"><span>{t('確認','Check')}</span><strong data-testid={state.role==='インサイダー'?'inside-topic':undefined}>{state.role==='インサイダー'?state.topic:t('あなたはインサイダーではありません','You are not the Insider.')}</strong></div>
+          :state.topic&&state.phase!=='result'&&<div className="inl-private-topic"><span>{t('お題','Topic')}</span><strong data-testid="inside-topic">{state.topic}</strong></div>}
         {state.phase==='lobby'&&(host?<button type="button" disabled={state.players.length<3} onClick={()=>a('start')}>{t('ゲーム開始','Start round')}</button>:<p>{t('ホストが開始するまでお待ちください。','Waiting for the host to start.')}</p>)}
         {state.phase==='topic'&&(state.role==='回答者'?<><p>{t('このお題の意味は分かりますか？','Do you know what the topic means?')}</p><div><button type="button" onClick={()=>a('ready')}>{t('分かる','I know it')}</button><button type="button" onClick={()=>a('replace')}>{t('お題を変える','Change topic')}</button></div></>:<p>{t('回答者がお題を確認中です。','The Answerer is checking the topic.')}</p>)}
         {state.phase==='insider'&&<><p>{t('準備ができたら「確認した」を押してください。','Press Confirm when you’re ready.')}</p>

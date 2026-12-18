@@ -118,8 +118,10 @@ try{
  const ordinary=pages.find(p=>p!==insider&&p!==answerer);
  assert.equal(await ordinary.getByTestId('inside-topic').count(),0);
  assert.equal(await insider.locator('.inl-controls').getByTestId('inside-topic').innerText(),topic);
- assert.equal(await answerer.locator('.inl-controls').getByTestId('inside-topic').innerText(),topic);
- assert.equal(await ordinary.locator('.inl-private-topic').count(),0);
+ for(const p of [answerer,ordinary]){
+  await p.getByTestId('inside-role-confirmation').getByText('あなたはインサイダーではありません',{exact:true}).waitFor();
+  assert.equal(await p.getByTestId('inside-topic').count(),0);
+ }
  for(const p of pages)await button(p,'自分の役を確認').waitFor();
  for(const p of pages)await button(p,'確認した').waitFor();
  await button(insider,'確認した').click();
