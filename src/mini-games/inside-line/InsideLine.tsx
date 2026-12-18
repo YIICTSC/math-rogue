@@ -50,7 +50,7 @@ export default function InsideLine({onBack,languageMode,inviteCode}:{onBack:()=>
   const headline=state?t(phases[state.phase][0],phases[state.phase][1]):t('招待制のオンライン推理','Private online deduction');
   return <div className="inl" data-testid="inside-line" data-phase={state?.phase??'entry'}>
     <header><button className="inl-back" type="button" onClick={()=>state||busy?setExit(true):back()}>{t('戻る','Back')}</button><div className="inl-brand"><b>INSIDE LINE</b><small>{t('インサイドライン','DEDUCTION ROOM')}</small></div>
-      <span className="inl-count">{state?state.players.length+'/40':'DEBUG'}</span></header>
+      <span className="inl-count">{state?state.players.length+'/40':inviteCode?'INVITE':'DEBUG'}</span></header>
     {!state?<main className="inl-home">
       <section className="inl-ticket"><div className="inl-mark" aria-hidden="true"><i/><i/><i/></div><small>CASE FILE / 01</small><h1>{t('その質問、ヒントかも。','Was that question a clue?')}</h1><p>{t('質問をつないでお題を当てよう。答えを知っていたインサイダーも、トークの中に隠れている。','Take turns asking questions. Find the answer, then spot the Insider hiding in the chat.')}</p><strong>{t('3〜40人 · 招待コードで参加','3–40 players · invite code required')}</strong></section>
       <section className="inl-entry"><InsideProfilePicker value={profile} onChange={setProfile} t={t}/>{!inviteCode&&<fieldset className="inl-host-mode"><legend>{t('部屋を作るときのホスト','Host role')}</legend>
