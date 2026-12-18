@@ -629,6 +629,7 @@ class AudioService {
   }
 
   public handleAppBackground() {
+      this.stopReChronicleVoice();
       if (!this.backgroundPlaybackEnabled && this.appIsActive) {
           this.appIsActive = false;
           this.appLifecycleGeneration += 1;
@@ -911,7 +912,7 @@ class AudioService {
 
   public setVoiceVolume(volume: number) {
       this.voiceVolume = Math.max(0, Math.min(1.5, volume));
-      if (this.voiceVolume === 0) stopQuestionSpeech();
+      if (this.voiceVolume === 0) { stopQuestionSpeech(); this.stopReChronicleVoice(); }
       if (this.voiceVolume === 0) { if(typeof window!=='undefined')window.dispatchEvent(new Event('learning-rogue:sports-voice-muted'));this.stopFlightRadio(); this.stopStarTideVoices(); this.stopLanternWarVoices(); this.stopSportsVoices(); this.stopDungeonChronicleVoices(); this.stopKochoVoices(); this.stopCardClubVoices(); this.stopPaperPlaneVoices(); this.stopMiniRushVoice(); this.stopMahjongDeclarationVoice(); }
       this.applyVoiceVolume();
   }
@@ -1974,6 +1975,7 @@ class AudioService {
   }
 
   public stopAllAudio() {
+      this.stopReChronicleVoice();
       this.stopBGM();
       this.stopMiniRushAudio();
       const activeSfxNames = new Set([
@@ -1996,7 +1998,7 @@ class AudioService {
 
   public toggleMute() {
       this.isMuted = !this.isMuted;
-      if (this.isMuted) stopQuestionSpeech();
+      if (this.isMuted) { stopQuestionSpeech(); this.stopReChronicleVoice(); }
       this.restorePlaybackLevels();
       if (this.isMuted) { if(typeof window!=='undefined')window.dispatchEvent(new Event('learning-rogue:sports-voice-muted'));this.stopFlightRadio(); this.stopStarTideVoices(); this.stopLanternWarVoices(); this.stopSportsVoices(); this.stopRpgFishingSounds(); this.stopHobbySounds(); this.stopKochoVoices(); this.stopCardClubVoices(); this.stopPaperPlaneVoices(); this.stopMiniRushAudio(); this.stopMahjongDeclarationVoice(); }
   }
@@ -2434,6 +2436,7 @@ class AudioService {
   }
 
   private isVoiceSfxName(name: string) {
+      if (name.startsWith('rechronicle-voice-')) return true;
       return name === MAHJONG_DECLARATION_VOICE || name === MINI_RUSH_VOICE || name.startsWith('flight-radio-voice-') || name.startsWith('gakuro-monsters-voice-') || name.startsWith('lantern-war-voice-') || name.startsWith('sports-voice-') || name.startsWith('star-tide-voice-') || name.startsWith('dungeon-chronicle-voice-') || name.startsWith('paper-plane-voice-') || name.startsWith('card-club-voice-') || name.startsWith('kocho-voice-') || name.startsWith('home-dash-voice-') || name.startsWith('poker-rival-voice-') || name.startsWith('dungeons2-voice-') || name.startsWith('magic-voice-') || name.startsWith('magic-event-voice-') || name.startsWith('high-school-voice-') || name.startsWith('enemy-voice-') || name.startsWith('protagonist-audition-');
   }
 
@@ -2676,6 +2679,36 @@ class AudioService {
               this.applyBgmVolume();
           }
       }
+  }
+
+  // Dedicated dry voice lane. Each URL has its own decode cache key; the lane
+  // holds only one pending/playing clip across all heroes and split story lines.
+  private reChronicleVoice: { name: string; cancel: () => void } | null = null;
+  public stopReChronicleVoice() {
+      const lane = this.reChronicleVoice;
+      if (!lane) return;
+      this.reChronicleVoice = null;
+      this.sfxPlaybackGenerations.set(lane.name, (this.sfxPlaybackGenerations.get(lane.name) ?? 0) + 1);
+      this.stopActiveSfx(lane.name);
+      lane.cancel();
+  }
+  public async playReChronicleVoiceFile(id: string, dialogue: boolean): Promise<boolean> {
+      if (!/^(?:ronin|akari|ren)\/[a-z][a-zA-Z0-9-]{0,45}$/.test(id) || !this.canPlayConversationVoice()) return false;
+      this.stopReChronicleVoice();
+      const name = 'rechronicle-voice-' + id;
+      const generation = (this.sfxPlaybackGenerations.get(name) ?? 0) + 1;
+      this.sfxPlaybackGenerations.set(name, generation);
+      let cancel!: () => void;
+      const canceled = new Promise<boolean>(resolve => { cancel = () => resolve(false); });
+      const lane = this.reChronicleVoice = { name, cancel };
+      const deadline = performance.now() + (dialogue ? 4000 : 1100);
+      // An unavailable network/audio device must never reserve the channel forever.
+      const timer = setTimeout(() => { if (this.reChronicleVoice === lane) this.stopReChronicleVoice(); }, dialogue ? 16500 : 7000);
+      try {
+          return await Promise.race([this.playVoiceFile(name, [versionBgmPath(assetUrl('sfx/rechronicle/' + id + '.ogg'))],
+              dialogue ? 12000 : 5500, false, generation, true, deadline), canceled]);
+      } catch { return false; }
+      finally { clearTimeout(timer); if (this.reChronicleVoice === lane) this.reChronicleVoice = null; }
   }
 
   public async playKochoStoryVoice(path:string){
