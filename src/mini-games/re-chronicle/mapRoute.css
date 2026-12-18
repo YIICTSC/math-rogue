@@ -61,3 +61,4 @@
  .rc-map.rc-map-atlas>header button,.rc-atlas-tools button{min-height:28px}
  .rc-atlas{gap:2px}.rc-atlas-tools>span{font-size:.66rem}.rc-map-detail p{font-size:.72rem}
 }
+.rc-atlas-board>svg{pointer-events:none;z-index:0}.rc-map button.rc-atlas-chamber{z-index:1}.re-chronicle .rc-map .rc-atlas-chamber:active{transform:translate(-50%,-50%)}
