@@ -3,12 +3,16 @@ import { Flame, Lock, MapPin, X } from 'lucide-react';
 import type { LanguageMode } from '../../types';
 import { ROOM_IDS, type ChronicleProgress, type RoomId, type RouteId } from './save';
 import { ROOMS, canUsePassage } from './world';
+import { traceDiscoveredRoute } from './mapRoute';
+import './mapRoute.css';
+type NoteCopy={ja:string;en:string;kana:string};
+export type MapFieldNote={id:string;room:RoomId;title:NoteCopy;text:NoteCopy;hint:NoteCopy;unlocked:boolean};
 
-const points: Record<RoomId, readonly [number, number]> = {
+const points: Record<RoomId | 'echoBelfry', readonly [number, number]> = {
   hall:[17,7],court:[83,7],library:[17,19],basement:[53,19],elcion:[17,31],temple:[51,31],
   cavern:[84,31],clocktower:[17,43],tree:[51,43],tidalVault:[84,43],furnace:[17,55],kiln:[51,55],
   furnaceWarden:[84,55],permafrost:[84,68],frostSpire:[51,72],observatory:[17,68],
-  gravityGallery:[17,82],boundaryCastle:[51,83],twinGate:[84,82],memoryEnd:[84,95],rememberedClassroom:[50,95],
+  gravityGallery:[17,82],boundaryCastle:[51,83],twinGate:[84,82],memoryEnd:[84,95],rememberedClassroom:[50,95],echoBelfry:[17,95],
 };
 const mapAspect=1.04;
 const mapLinks = new Map<RouteId, readonly [RoomId, RoomId]>();
@@ -18,6 +22,15 @@ for (const from of ROOM_IDS) {
   }
 }
 const words = {
+  daybreak:['朝のチャイムで開く','あさの チャイムで ひらく','Opens after the Morning Chime'],
+  guide:['道案内','みちあんない','Route guide'],
+  pick:['行きたい部屋を選ぶと、見つけた通路から道を探せます。','いきたい へやを えらぶと、みつけた みちから さがせるよ。','Choose a room to find a route using discovered doors.'],
+  blocked:['見つけた通路には、いま通れる道順がありません。','みつけた みちには、いま とおれる みちじゅんが ありません。','No open route through the doors you have discovered.'],
+  next:['最初の出口','さいしょの でぐち','First exit'],
+  left:['左の区画','ひだりがわ','Left side'],
+  middle:['中央の区画','まんなか','Middle'],
+  right:['右の区画','みぎがわ','Right side'],
+  notes:['探索手帳','たんさく てちょう','Field notes'],
   title:['探索地図','たんさく ちず','Exploration Map'],
   here:['現在地','いま いる ばしょ','Current location'],
   unknown:['未踏','みとう','Unvisited'],
@@ -53,20 +66,33 @@ const words = {
   unexplored:['発見した通路はここに記録される。','みつけた つうろは ここに きろくされる。','Discovered passages will appear here.'],
 } as const;
 
-export default function ChronicleMap({ progress, language, name, onClose }: {
+export default function ChronicleMap({ progress, language, name, onClose, notes=[] }: {
   progress: ChronicleProgress;
   language: LanguageMode;
   name: (id: RoomId) => string;
   onClose: () => void;
+  notes?:readonly MapFieldNote[];
 }) {
   const [selected,setSelected]=useState(progress.room);
   const t=(key:keyof typeof words)=>words[key][language==='ENGLISH'?2:language==='HIRAGANA'?1:0];
   const edges=[...mapLinks].filter(([link])=>progress.discovered.includes(link));
   const visited=(room:RoomId)=>progress.visited.includes(room);
   const visible=ROOM_IDS.filter(room=>visited(room)||edges.some(([, [a,b]])=>a===room||b===room));
+  const route=traceDiscoveredRoute(progress,selected);
+  const first=route?.[0];
+  const routeLinks=new Set(route?.map(s=>s.link));
+  const noteCopy=(v:NoteCopy)=>language==='ENGLISH'?v.en:language==='HIRAGANA'?v.kana:v.ja;
+  const roomNotes=notes.filter(n=>n.room===selected);
   const exits=ROOMS[selected].passages.filter(p=>progress.discovered.includes(p.link));
   return <section className="rc-map" role="dialog" aria-modal="true" aria-label={t('title')} data-gamepad-modal data-gamepad-navigation-root>
     <header><h2>{t('title')}</h2><button onClick={onClose} aria-label={t('close')} data-gamepad-back><X size={17}/></button></header>
+    <div className="rc-map-route-guide" role="status" aria-live="polite" aria-atomic="true">
+      <span className="rc-map-guide-kicker">{t('guide')}</span>
+      {!first?<p>{t(selected===progress.room?'pick':'blocked')}</p>:<>
+        <p><strong>{t('next')} · {t(first.door)}</strong> → {name(first.to)}</p>
+        <p className="rc-map-itinerary">{[name(progress.room),...(route??[]).map(step=>name(step.to))].join(' › ')}</p>
+      </>}
+    </div>
     <div className="rc-map-graph" style={{aspectRatio:mapAspect}}>
       {edges.map(([link,[from,to]])=>{
         const [x,y]=points[from], [tx,ty]=points[to];
@@ -77,7 +103,7 @@ export default function ChronicleMap({ progress, language, name, onClose }: {
         const pass=ROOMS[from].passages.find(p=>p.link===link)!;
         const open=canUsePassage(progress,pass);
         const routeClass=link==='schoolReturn'?'rc-map-route rc-map-school-shortcut':open?'rc-map-route':'rc-map-route rc-map-locked';
-        return <span key={link} aria-hidden="true" className={routeClass}
+        return <span key={link} aria-hidden="true" className={routeClass+(routeLinks.has(link)?' rc-map-guided':'')}
           style={{left:`${x-dy/length*offset}%`,top:`${y+dx/length*offset*mapAspect}%`,width:`${length}%`,transform:`rotate(${Math.atan2(dy,dx)}rad)`}}/>;
       })}
       {visible.map(room=>{
@@ -93,6 +119,9 @@ export default function ChronicleMap({ progress, language, name, onClose }: {
     <div className="rc-map-detail">
       <h3>{name(selected)}</h3>
       <p>{selected===progress.room&&<span>{t('here')} · </span>}{visited(selected)?t('rest'):t('unknown')}</p>
+      {roomNotes.length>0&&<details className="rc-map-field-notes" key={selected}><summary>{t('notes')} · {roomNotes.filter(n=>n.unlocked).length}/{roomNotes.length}</summary>
+        {roomNotes.map(n=><article key={n.id}>{n.unlocked?<><strong>{noteCopy(n.title)}</strong><p>{noteCopy(n.text)}</p></>:<p>{noteCopy(n.hint)}</p>}</article>)}
+      </details>}
       {exits.length===0?<p>{t('unexplored')}</p>:<ul>{exits.map(p=>{
         const open=canUsePassage(progress,p);
         const routeName=p.link==='schoolReturn'?'schoolReturn':p.link==='kilnBypass'?'bypass':p.link==='starReturn'?'starlight':p.link==='gravityReturn'?'lensReturn':p.link==='boundaryReturn'?'castleReturn':

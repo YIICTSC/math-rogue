@@ -1,0 +1,17 @@
+.rc-map:has(.rc-map-route-guide){grid-template-rows:auto auto auto 1fr;align-content:start}
+.rc-map-route-guide{box-sizing:border-box;justify-self:center;width:min(100%,550px);padding:.4rem .65rem;border-inline-start:3px solid #8de4c8;border-radius:3px;background:linear-gradient(110deg,#263c40,#252633);color:#f4ece3}
+.rc-map-guide-kicker{font-size:.7rem;font-weight:750;letter-spacing:.06em;color:#9ce5d6}
+.rc-map-route-guide p{font-size:.83rem;line-height:1.4;margin:.08rem 0;overflow-wrap:anywhere}
+.rc-map-route-guide p.rc-map-itinerary{font-size:.75rem;color:#d1e1e0}
+.rc-map-graph .rc-map-route.rc-map-guided{background:#9ce7d2;opacity:1;height:3px;box-shadow:0 0 4px #96eddd99}
+.rc-map-field-notes{margin:.5rem 0;padding:.45rem .6rem;border:1px solid #605270;border-radius:5px;background:#282332}
+.rc-map-field-notes summary{cursor:pointer;color:#f4d8a8;font-weight:700;min-height:1.4rem}
+.rc-map-field-notes summary:focus-visible{outline:2px solid #a1eedb}
+.rc-map-field-notes article{border-top:1px solid #54495b;padding:.4rem .1rem}
+.rc-map-field-notes article p{line-height:1.5}
+@media (orientation:landscape) and (min-width:650px) and (max-height:620px){
+ .rc-map:has(.rc-map-route-guide){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;align-items:start}
+ .rc-map:has(.rc-map-route-guide)>header{grid-column:1/-1}
+ .rc-map:has(.rc-map-route-guide) .rc-map-graph{grid-row:2/4;grid-column:1;width:min(100%,max(280px,calc(104dvh - 75px)))}
+ .rc-map-route-guide,.rc-map:has(.rc-map-route-guide) .rc-map-detail{grid-column:2}
+}

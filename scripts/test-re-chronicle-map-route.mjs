@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { traceDiscoveredRoute as route } from '../src/mini-games/re-chronicle/mapRoute.ts';
+const p={room:'hall',visited:['hall','court','basement'],discovered:['academy','hatch','sluice'],leap:false,relays:3};
+const original=JSON.stringify(p);
+assert.deepEqual(route(p,'hall'),[]);
+assert.deepEqual(route(p,'basement')?.map(x=>x.link),['academy','sluice']);
+assert.deepEqual(route({...p,leap:true},'basement')?.map(x=>x.link),['hatch']);
+assert.equal(route({...p,visited:['hall']},'basement'),null);
+assert.equal(route({...p,relays:0},'basement'),null);
+assert.equal(route({room:'basement',visited:['hall','basement'],discovered:['hatch'],leap:false},'hall')?.[0].door,'left');
+assert.equal(route({...p,discovered:[]},'court'),null);
+assert.equal(route({...p,visited:['hall']},'court')?.[0].door,'right');
+assert.equal(JSON.stringify(p),original);
+console.log('RE:CHRONICLE route guide: hidden, gated, asymmetric, shortest, frontier, unchanged save OK');
