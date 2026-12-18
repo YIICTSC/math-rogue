@@ -2,40 +2,33 @@ import ronin from './art/ronin.webp';
 import akari from './art/akari.webp';
 import star from './art/star.webp';
 import {dungeons2Profile,isDungeons2Hero} from './dungeons2Guests';
-import { assetUrl } from '../../utils/assetPaths';
+import ren from './art/ren.webp';
 import { hexToLinear } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
 
 // Each cell is drawn at four samples per world unit. All poses share a
 // sole/hip pivot at (128,184), even when the cape or slash extends far out.
 const W=288,H=192,scale=4;
 const gold=hexToLinear(0xffbf69),ice=hexToLinear(0x76cdff);
-const guestSprites=new Map();
-const loadImage=src=>{const image=new Image();image.src=src;return image;};
-function guestImages(hero){
-  if(!guestSprites.has(hero)){
-    const {design,idle,sheet,color}=dungeons2Profile(hero);
-    guestSprites.set(hero,{idle:loadImage(assetUrl(idle)),sheet:loadImage(assetUrl(sheet)),design,color});
-  }
-  return guestSprites.get(hero);
-}
-export function preloadGuestSprite(hero){if(isDungeons2Hero(hero))guestImages(hero);}
+const guestUrls=import.meta.glob('./art/dungeons2-*.webp',{eager:true,import:'default'});
 export async function loadHeroSprites(){
-  const [student,witch,bolt,windGuardian]=await Promise.all([ronin,akari,star,assetUrl('sprites/dungeons1/actions/magic-ren-transformed.webp')].map(async url=>{
+  const urls={ronin,akari,star,ren};
+  for(const [path,url] of Object.entries(guestUrls)){
+    urls[path.slice('./art/'.length,-'.webp'.length)]=url;
+  }
+  return Object.fromEntries(await Promise.all(Object.entries(urls).map(async ([id,url])=>{
     const image=new Image();
     image.src=url;
     await image.decode();
-    return image;
-  }));
-  return {ronin:student,akari:witch,star:bolt,ren:windGuardian};
+    return [id,image];
+  })));
 }
 
 // Animation uses simulation ticks, so pausing or hit stop freezes every pose.
-export function heroFrame(p,magic){
+export function heroFrame(p,magic,release=magic?21:15){
   if(p.hurt)return 16;
   if(p.dash)return p.dash>=8||p.dash<3?1:15;
-  const release=magic?21:15;
   if(p.attack>release)return 19;
-  if(p.attack>=(magic?11:10))return 3;
+  if(p.attack>=(magic?release-10:10))return 3;
   if(p.attack>5)return 19;
   if(p.swimming)return 18;
   if(!p.grounded){
@@ -49,10 +42,10 @@ export function heroFrame(p,magic){
 }
 
 export function paintHero(ctx,art,p,t,motion,magic,hero){
-  const guest=isDungeons2Hero(hero)?guestImages(hero):null;
-  const ren=hero==='ren'&&art.ren;
-  if(ren)magic=false;
-  const i=heroFrame(p,magic);
+  const design=isDungeons2Hero(hero)?dungeons2Profile(hero).design:null;
+  const sheet=art[hero??(magic?'akari':'ronin')];
+  // Match projectile release to the same recovery tick as the simulation.
+  const i=heroFrame(p,magic||!!design?.ranged,design?.ranged?design.recovery-8:undefined);
   ctx.save();
   ctx.translate(p.x,p.y);
   ctx.scale(p.face,p.gravity??1);
@@ -67,25 +60,7 @@ export function paintHero(ctx,art,p,t,motion,magic,hero){
   if(i===16)ctx.rotate(-.08*Math.sin(p.hurt*Math.PI/16));
   if(p.invulnerable&&!p.dash&&!p.hurt)ctx.globalAlpha=motion?.84+.14*Math.sin(t*22):.86;
   const stamp=x=>{
-    if(guest){
-      // Dungeons 2 has native side-facing poses in both directions and a fixed sole pivot.
-      const facing=p.face>0?2:3, moving=i>=4&&i<12;
-      const ranged=!!guest.design.ranged, ready=p.attack>guest.design.recovery-8;
-      const row=p.attack>0?(ranged?14:guest.design.style==='blade'?8:4)+Number(!ready):moving?(i-4)%4:!p.grounded?1:-1;
-      // ctx is already mirrored by the legacy actor path; undo x mirroring for native directional sprites.
-      ctx.save();ctx.scale(p.face,1);
-      if(row>=0&&guest.sheet.complete&&guest.sheet.naturalWidth>=384)ctx.drawImage(guest.sheet,facing*96,row*96,96,96,x*p.face-32,-58,64,64);
-      else if(guest.idle.complete&&guest.idle.naturalWidth>0){
-        const w=guest.idle.naturalWidth/4,h=guest.idle.naturalHeight/2;
-        ctx.drawImage(guest.idle,facing*w,0,w,h,x*p.face-32,-60,64,64);
-      }
-      ctx.restore();
-    }else if(ren){
-      // The approved painted Dungeons action sheet is 8×8, with a true
-      // right-facing side pose in column 2. Retain the same foot pivot.
-      const row=p.attack>0?2:(i>=4&&i<12?Math.floor(i/2)%2:0);
-      ctx.drawImage(art.ren,192,row*96,96,96,x-32,-52,64,64);
-    }else ctx.drawImage(magic?art.akari:art.ronin,i%4*W,Math.floor(i/4)*H,W,H,x-32,-46,W/scale,H/scale);
+    ctx.drawImage(sheet,i%4*W,Math.floor(i/4)*H,W,H,x-32,-46,W/scale,H/scale);
   };
   if(p.dash&&motion){
     ctx.globalAlpha=.12;stamp(-15);

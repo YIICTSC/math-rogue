@@ -40,6 +40,8 @@ import boundaryArt from './art/boundary-castle.webp';
 import twinGateArt from './art/two-skies-warden.webp';
 import memoryEndArt from './art/memory-end.webp';
 import rememberedClassroomArt from './art/remembered-classroom.webp';
+import renMeetingArt from './art/ren-meeting.webp';
+import belfryMeetingArt from './art/belfry-meeting.webp';
 import classroomNotebookArt from './art/classroom-notebook.webp';
 import { GATE_WARDEN_HP } from './gateWarden';
 import { boundaryLightAt } from './boundaryLight';
@@ -438,9 +440,9 @@ const message = {
 } satisfies Record<string, Text>;
 
 const stories={
-  renArrival:{heading:'renWelcome',body:'renStory',confirm:'renConfirm',art:REN_STORY_ART,aria:'renWelcome'},
+  renArrival:{heading:'renWelcome',body:'renStory',confirm:'renConfirm',art:renMeetingArt,aria:'renWelcome'},
   echoBelfry:{heading:'echoBelfry',body:'belfryIntro',confirm:'belfryEnter',art:clocktowerArt,aria:'echoBelfry'},
-  belfryRefrain:{heading:'belfryPage',body:'belfryAfter',confirm:'belfryClose',art:classroomNotebookArt,aria:'belfryPage'},
+  belfryRefrain:{heading:'belfryPage',body:'belfryAfter',confirm:'belfryClose',art:belfryMeetingArt,aria:'belfryPage'},
   keeper:{heading:'lastBell',body:'bellStory',confirm:'freeClock',art:lastBellArt,aria:'lastBell'},
   daybreak:{heading:'daybreak',body:'finale',confirm:'roam',art:daybreakArt,aria:'daybreak'},
   akari:{heading:'akari',body:'meeting',confirm:'meetingConfirm',art:meetingArt,aria:'joined'},
@@ -544,6 +546,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const meetingOpen=useRef(false);
   const [meeting,setMeeting]=useState<StoryId|null>(null);
   const [dialogueIndex,setDialogueIndex]=useState(0);
+  const illustratedJoin=meeting==='renArrival'||meeting==='belfryRefrain';
   const recruitment=meeting==='akari'||meeting==='renArrival'?recruitDialogue[meeting]:null;
   const recruitLine=recruitment?.[dialogueIndex];
   const recruitCue=recruitLine?.cue;
@@ -1107,8 +1110,9 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           </div>
         </section>}
         {showMap&&<ChronicleMap progress={hud} notes={getChronicleFieldNotes(hud)} language={languageMode} name={t} onClose={toggleMap}/>}
-        {story&&!endingOpen&&<section className={meeting==='renArrival'?'rc-meeting rc-ren-meeting':'rc-meeting'} role="dialog" aria-modal="true" aria-label={t(story.aria)} data-gamepad-modal
-          style={{backgroundImage:`linear-gradient(90deg,#141222f5,#14122271 64%,#14122215),url("${story.art}")`}}>
+        {story&&!endingOpen&&<section className={illustratedJoin?'rc-meeting rc-join-art':'rc-meeting'} role="dialog" aria-modal="true" aria-label={t(story.aria)} data-gamepad-modal
+          style={illustratedJoin?undefined:{backgroundImage:`linear-gradient(90deg,#141222f5,#14122271 64%,#14122215),url("${story.art}")`}}>
+          {illustratedJoin&&<img src={story.art} alt=""/>}
           <div className="rc-meeting-copy">
             <h2>{t(story.heading)}</h2>
             {recruitLine?<div className="rc-recruit-lines" aria-live="polite" data-chronicle-join-cue={recruitLine.cue}>

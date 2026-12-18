@@ -204,3 +204,13 @@ main 9efc5957 を祖先に持つ e7bbd5a4 に、わたあめの 3de20fe9、移�
 - node scripts/test-re-chronicle-{対象}.mjs で field-ecology、field、field-journal、score-pack、hundred、hundred-party、mobility、reverse-craft、save-slots、waystations、survey-kit、rooftop-market、starport が通過。100室目から学園への帰還と保存を追加。
 - Chromium / SwiftShader 1050×720 で朝鐘の着地から学園へ帰還し、近道とクリア状態の自動保存を確認。test-re-chronicle-hundred-browser.mjs のローカル計測版で右キーのリピートと330秒の待機上限を使用。標準70秒ではタイムアウト。実機の速度は未確認。
 - 全体の型検査は既定ヒープ不足。リクロニクルと依存先はヒープ上限5600MBで型検査通過。その後、ヒープ上限6000MBで全体型検査、英語UI監査、Webビルドを通過。容量のため静的素材の再生成を省略し、監査用の素材を取得した限定チェックアウトで検証。サーバービルドも通過。救出後日談・操作補助の別ブランチ統合は未実施。デバッグ限定を維持。
+
+## 加入主人公のアクション作画
+
+- [12人の待機・疾走・跳躍・攻撃の描画比較](party-actions.webp)。蓮は戦記の magic-ren、ダンジョンズ2の9人は各自の変身後立ち絵を参照。高校生のシートの配置を基準に ImageGen で10人分を新規生成。各20ポーズを透過WebP（1152×960、4列5行、足元128×184）に整列した。戦闘・移動のほか蓮の合流前のフィールド表示も共通の描画処理を使用。
+- Vite と Chromium で scripts/test-re-chronicle-heroes.mjs の12人240ポーズ、反転、着地、ヒットストップを確認。scripts/test-re-chronicle-hundred-party.mjs も通過。加入会話の表示確認は下記参照。
+
+## 加入会話のイラスト
+
+- 蓮の回廊とダンジョンズ2の9人の鐘楼を ImageGen で制作。戦記の蓮とダンジョンズ2の変身後立ち絵を参照し、横幅1440pxのWebPを会話画面に使用。手帳の場面では元の手帳の絵を維持。
+- Chromiumで会話状態を直接指定し、844×390、390×844、1280×720で2場面の画像読み込み・会話欄を確認。実際の加入地点までの通しプレイは今回未実施。音声テスト scripts/test-rechronicle-voice.mjs の5件が通過。
