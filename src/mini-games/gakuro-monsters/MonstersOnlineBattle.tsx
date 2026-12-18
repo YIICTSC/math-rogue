@@ -70,6 +70,7 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
  const canHost=typeof RTCPeerConnection!=='undefined'&&!OFFLINE_DISTRIBUTABLE
  const timer=useRef<number|undefined>(undefined)
  const request=useRef<number|undefined>(undefined)
+ const sync=useRef(false),syncSequence=useRef(0),recovery=useRef<number|undefined>(undefined)
  const accepted=useRef(false),lastState=useRef<BattleView|null>(null)
  const pendingRef=useRef(false),seat=useRef<Seat|null>(null)
  const endpoint=battleEndpoint()
@@ -79,13 +80,13 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
  const transportText=(method:OnlineTransport)=>method==='host'?t('ホスト通信','Host connection'):t('サーバー通信','Server connection')
  const clearAction=()=>{
   window.clearTimeout(request.current);request.current=undefined
-  pendingRef.current=false;setPending(false)
+  recovery.current=undefined;pendingRef.current=false;setPending(false)
  }
  const closeSocket=(tell:boolean)=>{
   stopMonsterMoveAudio()
   window.clearTimeout(timer.current);timer.current=undefined
   window.clearTimeout(request.current);request.current=undefined
-  pendingRef.current=false
+  recovery.current=undefined;sync.current=false;pendingRef.current=false
   const ws=conn.current;conn.current=null
   if(!ws)return
   ws.onopen=ws.onclose=ws.onmessage=ws.onerror=null
@@ -93,6 +94,23 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
   ws.close()
  }
  useEffect(()=>()=>{closeSocket(true)},[])
+ const requestState=()=>{
+  const ws=conn.current
+  if(!sync.current||!accepted.current||!ws||ws.readyState!==WebSocket.OPEN||ws.bufferedAmount>16384)return
+  const requestId=++syncSequence.current
+  try{ws.send(JSON.stringify({type:'state-request',requestId}));return requestId}catch{return}
+ }
+ useEffect(()=>{
+  const recoverOnWake=()=>{if(document.visibilityState==='visible'&&!pendingRef.current)requestState()}
+  document.addEventListener('visibilitychange',recoverOnWake)
+  window.addEventListener('pageshow',recoverOnWake)
+  window.addEventListener('online',recoverOnWake)
+  return ()=>{
+   document.removeEventListener('visibilitychange',recoverOnWake)
+   window.removeEventListener('pageshow',recoverOnWake)
+   window.removeEventListener('online',recoverOnWake)
+  }
+ },[])
  const reset=(message='')=>{
   closeSocket(true);accepted.current=false;lastState.current=null;seat.current=null
   setView({kind:'entry'});setRoomRule('trained');setNotice(message);setConfirmQuit(false);setCopied(false);setPending(false)
@@ -146,12 +164,18 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
     if(!room||lastState.current)return
     if(seat.current!==null&&room.seat!==seat.current)return
     window.clearTimeout(timer.current);timer.current=undefined
-    seat.current=room.seat;accepted.current=true
+    seat.current=room.seat;accepted.current=true;sync.current=packet.stateSync===1
     setRoomRule(room.levelRule);clearAction();setNotice('');setView({kind:'room',room})
    }else if(packet.type==='state'&&accepted.current){
     const state=readState(packet.state)
-    if(!state||state.seat!==seat.current||(lastState.current&&state.revision<=lastState.current.revision))return
+    if(!state||state.seat!==seat.current)return
     const previous=lastState.current
+    if(previous&&state.revision<=previous.revision){
+     if(state.revision===previous.revision&&recovery.current!==undefined&&packet.requestId===recovery.current){
+      clearAction();setNotice(t('通信を確認しました。操作は反映されていません。','Connection checked. The action was not applied.'))
+     }
+     return
+    }
     lastState.current=state
     const visual=previous&&[...state.log].reverse().find(item=>item.kind==='card'&&item.visual?.revision===state.revision)?.visual
     if(visual&&typeof visual.name==='string')playMonsterMove({name:visual.name,element:visual.element,kind:visual.kind,outcome:visual.outcome},{scope:audioScope.current,revision:state.revision},()=>conn.current===ws&&lastState.current?.revision===state.revision)
@@ -167,8 +191,12 @@ export default function MonstersOnlineBattle({team,saveError,lowPower,english,t,
    ws.send(JSON.stringify(packet))
    pendingRef.current=true;setPending(true);setNotice('')
    request.current=window.setTimeout(()=>{
-    // Never resend a possibly accepted action; release the room instead.
-    if(conn.current===ws)reset(t('応答がありません。もう一度部屋に入り直してください。','The server did not respond. Create or join a room again.'))
+    if(conn.current!==ws)return
+    // An action may already have arrived. Fetch the current state, never replay the action.
+    const unavailable=()=>{if(conn.current===ws)reset(t('応答がありません。もう一度部屋に入り直してください。','The server did not respond. Create or join a room again.'))}
+    recovery.current=requestState()
+    if(recovery.current===undefined){unavailable();return}
+    request.current=window.setTimeout(unavailable,6000)
    },12000)
   }catch{reset(t('送信できませんでした。','The action could not be sent.'))}
  }
