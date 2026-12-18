@@ -22,3 +22,17 @@
 .inl-line.mine span{background:#d1f6b5;color:#183b23}
 .inl-line.notice span{background:#e9f4fd;color:#264860;border-radius:12px}
 .inl-line.solved span{background:#f9dfa5;color:#32230d;border-radius:14px}
+
+/* A compact question picker; use the native dialog for keyboard focus and Escape. */
+.inl button.inl-examples-trigger:not(:disabled){background:#d9efff;color:#164364}
+.inl .inl-examples{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 22px);margin:auto;padding:14px;border:1px solid #9cc9e3;border-radius:17px;background:#eff9ff;color:#12334b;font:inherit;overflow:auto;overscroll-behavior:contain;box-shadow:0 14px 48px #071a3877}
+.inl .inl-examples::backdrop{background:#091b32a6}
+.inl-examples-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.inl-examples h2,.inl-examples h3{margin:0}
+.inl-examples h2{font-size:1.22rem}
+.inl-examples h3{font-size:.84rem;color:#2e5976;margin-top:8px;margin-bottom:4px}
+.inl-examples p{font-size:.85rem;margin:5px 0}
+.inl-examples-list section>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.inl .inl-examples button{min-height:44px;background:#fff;color:#153b54;border-color:#a6cce0;white-space:normal}
+.inl .inl-examples-head button{min-height:44px;background:#d5ecfb}
+.inl .inl-examples button:focus-visible{outline-color:#145978}

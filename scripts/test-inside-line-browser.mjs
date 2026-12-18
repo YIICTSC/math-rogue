@@ -70,7 +70,24 @@ try{
  await button(insider,'お題を確認した').click();
  await Promise.all(pages.map(p=>phase(p,'question')));
  let asker;for(const p of pages)if(await p.getByLabel('あなたの順番です').count())asker=p;
- assert(asker);await asker.getByLabel('あなたの順番です').fill('食べ物ですか？');
+ assert(asker);
+ const input=asker.getByLabel('あなたの順番です');
+ await input.fill('書きかけ');
+ await button(asker,'質問例').click();
+ const picker=asker.getByRole('dialog',{name:'質問例'});
+ await picker.waitFor();
+ assert.equal(await picker.locator('section button').count(),12);
+ await asker.keyboard.press('Escape');await picker.waitFor({state:'hidden'});
+ assert.equal(await input.inputValue(),'書きかけ');
+ await button(asker,'質問例').click();
+ if(process.env.INSIDE_SHOTS){
+  await mkdir(process.env.INSIDE_SHOTS,{recursive:true});
+  await asker.screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-question-examples.png'});
+ }
+ await picker.getByRole('button',{name:'食べ物ですか？',exact:true}).click();
+ await picker.waitFor({state:'hidden'});
+ assert.equal(await input.inputValue(),'食べ物ですか？');
+ assert.equal(await answerer.getByRole('log').getByText('食べ物ですか？',{exact:true}).count(),0);
  await button(asker,'質問する').click();
  await phase(answerer,'answer');
  await answerer.getByRole('log').getByText('食べ物ですか？',{exact:true}).waitFor();
