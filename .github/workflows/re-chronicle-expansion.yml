@@ -28,5 +28,6 @@ jobs:
             if test -f "$script"; then node "$script"; fi
           done
       - run: node --test scripts/test-rechronicle-voice.mjs
+      - run: node scripts/test-re-chronicle-tide-annex.mjs
       - run: node scripts/test-re-chronicle-field.mjs
       - run: pnpm run typecheck

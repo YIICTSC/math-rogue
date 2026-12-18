@@ -3,11 +3,12 @@ import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 import { CASTLE_FLOOR, CASTLE_WIDTH } from './boundaryLight.ts';
 import { CLASSROOM_FLOOR, CLASSROOM_WIDTH } from './classroomMemory.ts';
 import { makeResonanceRooms } from './resonanceRooms.ts';
+import { TIDE_ANNEX_GEOMETRY, TIDE_ANNEX_CONNECTORS, canOpenTideAnnexShortcut } from './tideAnnexRooms.ts';
 
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
 export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide'
-  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark' | 'gateWarden' | 'endEcho' | 'classroomMemory' | 'daybreak' | 'belfryMemory' | 'resonanceReturn';
+  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark' | 'gateWarden' | 'endEcho' | 'classroomMemory' | 'daybreak' | 'belfryMemory' | 'resonanceReturn' | 'tideAnnexLoop';
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -78,6 +79,9 @@ export const STAR_RELAYS = [
   { x: 637, y: 207, bit: 1 },
   { x: 968, y: 281, bit: 2 },
 ] as const;
+
+const resonanceRooms=makeResonanceRooms(CLASSROOM_FLOOR);
+resonanceRooms.resonanceGallery.passages.push(TIDE_ANNEX_CONNECTORS.resonanceGallery);
 
 export const ROOMS: Record<RoomId, Room> = {
   hall: {
@@ -185,6 +189,7 @@ export const ROOMS: Record<RoomId, Room> = {
       {link:'vaultGate',at:{x:74,y:480},to:'temple',spawn:{x:1432,y:448}},
       {link:'vaultShortcut',at:{x:1350,y:480},to:'temple',spawn:{x:1554,y:500},requires:'bell'},
       {link:'forgeEntry',at:{x:1409,y:480},to:'furnace',spawn:{x:133,y:340},requires:'bell'},
+      TIDE_ANNEX_CONNECTORS.tidalVault,
     ],
     platforms:[[382,427,111,12],[569,392,105,14],[679,328,97,13],[698,395,86,12],
       [867,301,56,13],[1008,394,111,13],[1112,306,117,13],[1203,414,119,12]],
@@ -294,7 +299,8 @@ export const ROOMS: Record<RoomId, Room> = {
       {link:'resonanceGate',at:{x:1176,y:300},to:'resonanceWalk',spawn:{x:144,y:344},requires:'belfryMemory'},
     ],
   },
-  ...makeResonanceRooms(CLASSROOM_FLOOR),
+  ...resonanceRooms,
+  ...TIDE_ANNEX_GEOMETRY,
 };
 
 export function isChronicleWater(room: RoomId, point: Point, vaultWater = VAULT_LOW_WATER) {
@@ -349,6 +355,7 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'classroomMemory': return progress.classroomMemory;
     case 'daybreak': return progress.daybreak;
     case 'belfryMemory': return progress.belfryMemory;
+    case 'tideAnnexLoop': return canOpenTideAnnexShortcut(progress);
     case 'resonanceReturn': return progress.belfryMemory && progress.visited.includes('resonanceGallery');
     default: return true;
   }

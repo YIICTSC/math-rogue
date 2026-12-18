@@ -52,6 +52,7 @@ import { equipFieldItem, FIELD_ITEMS, type EquipmentSlot } from './fieldEquipmen
 import { playChronicleJoinVoice, playChronicleVoice, stopChronicleVoice } from './chronicleVoices';
 import { combatCommandKeys, moveEdge, padDirection, REN_STORY_ART, type ChronicleCombatEdge, type ChronicleDirection } from './playerRoster';
 import './reChronicle.css';
+import { TIDE_ANNEX_ENTRY_HINT, TIDE_ANNEX_GUIDE } from './tideAnnexRooms';
 import './playerTechniques.css';
 import './chronicleActionControls.css';
 
@@ -69,6 +70,11 @@ const message = {
   renWelcome:['遠くの鐘は、風が運ぶ','とおくの かねは、かぜが はこぶ','The wind carries distant bells'],
   renStory:['「さっきの鐘、風の向こうでも聞こえたよ」槍を肩に担いだ蓮が、回廊の手すりにもたれていた。「上へ行く道と、水の底を回る道がある。どっちを選んでも、今度は一緒に行こう」','「さっきの かね、かぜの むこうでも きこえたよ」 れんは やりを かついだ。「うえの みちと、みずの したの みちが ある。こんどは いっしょに いこう」','“I heard that bell on the far side of the wind.” Ren leans against the railing, a spear on his shoulder. “There’s a path up, and another under the water. Either way, let’s go together this time.”'],
   renConfirm:['三人で先へ進む','さんにんで さきへ すすむ','Continue as a party of three'],
+  tideMarkFlume:TIDE_ANNEX_GUIDE.tideMarkFlume.name, siltShaft:TIDE_ANNEX_GUIDE.siltShaft.name,
+  lanternMine:TIDE_ANNEX_GUIDE.lanternMine.name, oreWeir:TIDE_ANNEX_GUIDE.oreWeir.name,
+  tideFlumeHint:TIDE_ANNEX_GUIDE.tideMarkFlume.hint, tideShaftHint:TIDE_ANNEX_GUIDE.siltShaft.hint,
+  tideMineHint:TIDE_ANNEX_GUIDE.lanternMine.hint, tideWeirHint:TIDE_ANNEX_GUIDE.oreWeir.hint,
+  tideTrailhead:TIDE_ANNEX_ENTRY_HINT,
   resonanceWalk:['残響の回廊','ざんきょうの かいろう','Resonance Walk'],
   resonanceShaft:['昇音の竪坑','しょうおんの たてあな','Ascending Resonance Shaft'],
   resonanceCistern:['底鳴りの貯水層','そこなりの ちょすいそう','Deepnote Cistern'],
@@ -874,7 +880,11 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   if(hud?.room==='resonanceWalk')goal=hud.renJoined?'resonanceFork':'resonanceMeet';
   if(hud?.room==='resonanceShaft')goal='resonanceAscent';
   if(hud?.room==='resonanceCistern')goal='resonanceSwim';
-  if(hud?.room==='resonanceGallery')goal='resonanceShortcut';
+  if(hud?.room==='resonanceGallery')goal=hud.visited.includes('tideMarkFlume')?'resonanceShortcut':'tideTrailhead';
+  if(hud?.room==='tideMarkFlume')goal='tideFlumeHint';
+  if(hud?.room==='siltShaft')goal='tideShaftHint';
+  if(hud?.room==='lanternMine')goal='tideMineHint';
+  if(hud?.room==='oreWeir')goal='tideWeirHint';
   const maxHp=hud?maxChronicleHealth(hud):0;
   const story=meeting?stories[meeting]:null;
   const bossName=hud?.bossType??'prism';

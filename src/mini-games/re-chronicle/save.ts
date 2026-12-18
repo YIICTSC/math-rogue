@@ -1,4 +1,5 @@
 import { emptyFieldGear, restoreFieldGear, type FieldGear } from './fieldEquipment.ts';
+import { TIDE_ANNEX_ROOMS, TIDE_ANNEX_ROUTES, canOpenTideAnnexShortcut } from './tideAnnexRooms.ts';
 import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 
 export const CHRONICLE_SAVE_KEY = 'learning-rogue:re-chronicle:v1';
@@ -6,7 +7,7 @@ const LEGACY_ROOMS = ['hall', 'court', 'basement', 'cavern', 'tree', 'library'] 
 export const RESONANCE_ROOMS = ['resonanceWalk', 'resonanceShaft', 'resonanceCistern', 'resonanceGallery'] as const;
 export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple', 'tidalVault', 'furnace', 'kiln',
   'furnaceWarden', 'permafrost', 'frostSpire', 'observatory', 'gravityGallery', 'boundaryCastle', 'twinGate', 'memoryEnd',
-  'rememberedClassroom', 'echoBelfry', ...RESONANCE_ROOMS] as const;
+  'rememberedClassroom', 'echoBelfry', ...RESONANCE_ROOMS, ...TIDE_ANNEX_ROOMS] as const;
 export type RoomId = typeof ROOM_IDS[number];
 export type HeroId = 'ronin' | 'akari' | 'ren';
 export const ALL_RELAYS = 0b11;
@@ -14,7 +15,7 @@ const LEGACY_ROUTES = ['academy', 'hatch', 'sluice', 'drain', 'prism', 'roots', 
 const RESONANCE_ROUTES = ['resonanceGate', 'resonanceRise', 'resonanceDrain', 'resonanceUpper', 'resonanceLower', 'resonanceReturn'] as const;
 export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clockGate', 'clockReturn', 'tideGate', 'tideReturn',
   'vaultGate', 'vaultShortcut', 'forgeEntry', 'kilnEntry', 'kilnBypass', 'wardenEntry', 'frostGate', 'spireGate', 'starGate', 'starReturn', 'gravityGate', 'gravityReturn', 'castleGate', 'boundaryReturn', 'twinGate', 'endGate',
-  'classroomGate', 'schoolReturn', 'belfryDoor', ...RESONANCE_ROUTES] as const;
+  'classroomGate', 'schoolReturn', 'belfryDoor', ...RESONANCE_ROUTES, ...TIDE_ANNEX_ROUTES] as const;
 export type RouteId = typeof ROUTE_IDS[number];
 
 export type ChronicleProgress = {
@@ -86,10 +87,11 @@ export function readChronicleSave(): ChronicleProgress | null {
     const raw = localStorage.getItem(CHRONICLE_SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
-    if (!Number.isInteger(save?.version) || save.version<1 || save.version>18 || !ROOM_IDS.includes(save.room)) return null;
+    if (!Number.isInteger(save?.version) || save.version<1 || save.version>20 || !ROOM_IDS.includes(save.room)) return null;
     if (['cleared', 'leap', 'recovered', 'studied'].some(flag => typeof save[flag] !== 'boolean')) return null;
     const { room, cleared, leap, recovered, studied } = save;
     if ((recovered && !leap) || (leap && !cleared) || (room === 'basement' && !leap)) return null;
+    if(save.version<20&&TIDE_ANNEX_ROOMS.some(id=>id===room))return null;
     if(save.version<18&&RESONANCE_ROOMS.some(id=>id===room))return null;
     if(save.version<17&&room==='echoBelfry')return null;
     if(save.version<15&&room==='rememberedClassroom')return null;
@@ -135,6 +137,9 @@ export function readChronicleSave(): ChronicleProgress | null {
     const visited = restoreIds(save.visited, ROOM_IDS, save.version < 5 ? LEGACY_ROOMS : null);
     const discovered = restoreIds(save.discovered, ROUTE_IDS, save.version < 5 ? LEGACY_ROUTES : null);
     if (!visited?.includes(room) || !visited.includes('hall') || !discovered) return null;
+    const visitedTide = TIDE_ANNEX_ROOMS.some(id=>visited.includes(id));
+    const hasTideRoute = TIDE_ANNEX_ROUTES.some(id=>discovered.includes(id));
+    if ((visitedTide || hasTideRoute) && save.version < 20) return null;
     if(save.version<17&&(visited.includes('echoBelfry')||discovered.includes('belfryDoor')))return null;
     if(save.version<15&&(visited.includes('rememberedClassroom')||discovered.includes('classroomGate')||discovered.includes('schoolReturn')))return null;
     if ((visited.includes('cavern') || prismDefeated) && relays !== ALL_RELAYS) return null;
@@ -214,6 +219,11 @@ export function readChronicleSave(): ChronicleProgress | null {
     if(typeof belfryMemory!=='boolean'||((sawBelfry||discovered.includes('belfryDoor'))&&!daybreak)||(belfryMemory&&!sawBelfry))return null;
     const reachedResonance = RESONANCE_ROOMS.some(id=>visited.includes(id)) || RESONANCE_ROUTES.some(id=>discovered.includes(id));
     if(reachedResonance && (save.version < 18 || !belfryMemory))return null;
+    // The only first entrance is east of the lookout; the vault is a return shortcut.
+    if ((visitedTide || hasTideRoute) && (!belfryMemory || !visited.includes('resonanceGallery'))) return null;
+    if (visitedTide && (!visited.includes('tideMarkFlume') || !discovered.includes('tideMarkGate'))) return null;
+    if (hasTideRoute && !visitedTide && discovered.some(id=>id!=='tideMarkGate' && TIDE_ANNEX_ROUTES.some(route=>route===id))) return null;
+    if (discovered.includes('oreWeirReturn') && !canOpenTideAnnexShortcut({belfryMemory,visited})) return null;
     if(renJoined && (!belfryMemory || !visited.includes('resonanceWalk')))return null;
     if(discovered.includes('resonanceReturn') && !visited.includes('resonanceGallery'))return null;
     return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
@@ -223,7 +233,7 @@ export function readChronicleSave(): ChronicleProgress | null {
 
 export function writeChronicleSave(progress: ChronicleProgress): boolean {
   try {
-    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 18 }));
+    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 20 }));
     return true;
   } catch { return false; }
 }

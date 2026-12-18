@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import ChronicleAtlas from './ChronicleAtlas';
+import { TIDE_ANNEX_GATE_LABEL } from './tideAnnexRooms';
 import ChamberSection from './ChamberSection';
 import type { LanguageMode } from '../../types';
 import { ROOM_IDS, type ChronicleProgress, type RoomId, type RouteId } from './save';
@@ -17,6 +18,7 @@ for (const from of ROOM_IDS) {
   }
 }
 const words = {
+  tideAnnexLoop:TIDE_ANNEX_GATE_LABEL,
   belfryMemory:['鐘楼の旋律で開く','しょうろうの せんりつで ひらく','Opens with the belfry melody'],
   resonanceReturn:['展望台から開く','てんぼうだいから ひらく','Opens from the lookout'],
   fog:['未踏の部屋','みとうの へや','Unexplored room'],
