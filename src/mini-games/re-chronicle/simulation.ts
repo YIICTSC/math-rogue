@@ -1,3 +1,5 @@
+import {rooftopMarketStallAt,isRooftopMarketRoom,type RooftopMarketRoomId} from './rooftopMarketRooms.ts';
+import {isDestinationRoute,isDestinationGate} from './finalDistrictRegistry.ts';
 import {isSpineRoute,isSpineGate} from './backstageSpineRegistry.ts';
 import { GREENHOUSE_WATERWHEEL } from './cloudGreenhouseRooms.ts';
 import { snowglassTraction } from './snowglassRooms.ts';
@@ -71,7 +73,7 @@ type Guardian = Point & {
   hp: number; phase: 'watch' | 'charge' | 'lunge' | 'rest'; timer: number; face: -1 | 1; hit: number;
   strike?: 'sweep' | 'beam';
 };
-export type Notice = 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'insight'
+export type Notice = `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'insight'
   | 'hatchLocked' | 'sluiceLocked' | 'joined' | 'relay' | 'sluice' | 'rootDefeated'
   | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
@@ -81,7 +83,7 @@ export type Notice = 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'l
   | 'echoLocked' | 'classroomLocked' | 'notebookRestored' | 'daybreakLocked' | 'cantorAwake' | 'cantorGuard' | 'belfryMemory' | 'belfrySealLocked' | 'resonanceReturnLocked' | 'renJoined';
 type Projectile = Point & { vx: number; life: number };
 
-export type Interaction = 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
+export type Interaction = 'readMarketStall' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
   | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
@@ -210,7 +212,7 @@ function nearbyPassage(game: Game) {
   const {room,classroomMemory}=game.progress;
   return currentPassages(game).find(p=>near(game.player,p.at,34)&&
     (p.link!=='schoolReturn'||room!=='hall'||classroomMemory) &&
-    (!isSpineGate(p.requires)||canUsePassage(game.progress,p)) &&
+    (!(isSpineGate(p.requires)||isDestinationGate(p.requires))||canUsePassage(game.progress,p)) &&
     // The concealed vault door must not steal an interaction or give away the annex early.
     (!['tideAnnexLoop','seedReturn','starwindSummit'].includes(p.requires??'')||canUsePassage(game.progress,p)));
 }
@@ -292,12 +294,14 @@ export function interactionAt(game: Game): Interaction | null {
     if (progress.room === 'court' && !progress.leap) return progress.cleared ? 'leap' : 'locked';
     if (progress.room === 'tree' && !progress.treeMemory) return 'treeMemory';
   }
+  if(rooftopMarketStallAt(progress.room,player))return 'readMarketStall';
   return null;
 }
 
 function interact(game: Game) {
   const action = interactionAt(game);
   switch (action) {
+    case 'readMarketStall':if(isRooftopMarketRoom(game.progress.room))tell(game,`${game.progress.room}MarketLore`);break;
     case 'seedWheelClosed':case 'bellwellClosed':tell(game,action);break;
     case 'turnSeedValve':
       if(!game.progress.discovered.includes('sapwheelLatch'))game.progress.discovered=[...game.progress.discovered,'sapwheelLatch'];
@@ -721,7 +725,7 @@ function discoverPassages(game: Game) {
   const { progress, player } = game;
   for (const passage of currentPassages(game)) {
     const {link,at,requires}=passage;
-    if((isCrownRoute(link)||isSpineRoute(link))&&!canUsePassage(progress,passage))continue;
+    if((isCrownRoute(link)||isSpineRoute(link)||isDestinationRoute(link))&&!canUsePassage(progress,passage))continue;
     if((requires==='belfryMemory'||requires==='resonanceReturn'||requires==='tideAnnexLoop')&&!canUsePassage(progress,passage))continue;
     if((link==='boundaryReturn'||link==='twinGate')&&!progress.boundaryMark)continue;
     if(link==='schoolReturn'&&!progress.classroomMemory)continue;

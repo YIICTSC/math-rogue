@@ -200,7 +200,7 @@ export function drawTideAnnex(r,game,w,motion){
   const id=game.progress.room,room=ROOMS[id],color=colors[id].light;
   const {camera,cameraY,tick}=game;
   const on=(x,y)=>x>=camera-95&&x<=camera+w+95&&y>=cameraY-80&&y<cameraY+441;
-  for(const p of room.passages)if(on(p.at.x,p.at.y))tideAnnexDoor(r,game,p,motion);
+  for(const p of room.passages)if((p.requires!=='walkwayCircuit'||canUsePassage(game.progress,p))&&on(p.at.x,p.at.y))tideAnnexDoor(r,game,p,motion);
   for(const platform of room.movingPlatforms??[]){
     const [x,y,width,height]=movingPlatformAt(platform,tick);
     if(!on(x+width*.5,y))continue;

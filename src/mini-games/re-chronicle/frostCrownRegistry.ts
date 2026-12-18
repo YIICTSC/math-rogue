@@ -21,7 +21,7 @@ const graph=new Map<string,Set<string>>();
 for(const [id,room] of Object.entries(FROST_CROWN_GEOMETRY))for(const p of room.passages){
  const set=graph.get(p.link)??new Set<string>();set.add(id);set.add(p.to);graph.set(p.link,set);
 }
-export function validFrostCrownSave(version:number,visited:readonly string[],discovered:readonly string[],chart:boolean,belfry:boolean){
+export function validFrostCrownSave(version:number,visited:readonly string[],discovered:readonly string[],chart:boolean,belfry:boolean,connectedWorld=false){
  const rooms=visited.filter(isCrownRoom),routes=discovered.filter(isCrownRoute);
  if(!rooms.length&&!routes.length)return true;
  if(version<22||!chart||(!belfry&&(STARWIND_ROOMS.some(id=>visited.includes(id))||STARWIND_ROUTES.some(id=>discovered.includes(id)))))return false;
@@ -38,5 +38,5 @@ export function validFrostCrownSave(version:number,visited:readonly string[],dis
   }
   if(!added)break;
  }
- return rooms.every(id=>seen.has(id));
+ return connectedWorld||rooms.every(id=>seen.has(id));
 }

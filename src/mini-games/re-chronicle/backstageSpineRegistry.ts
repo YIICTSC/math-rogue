@@ -35,9 +35,9 @@ const graph=buildMilestoneGraph(SPINE_GEOMETRY,SPINE_PORTALS);
 const locks=new Map<string,SpineGate>();
 for(const room of Object.values(SPINE_GEOMETRY))for(const door of room.passages)if(isSpineGate(door.requires))locks.set(door.link,door.requires);
 for(const outside of Object.values(SPINE_PORTALS))for(const door of outside)if(isSpineGate(door.requires))locks.set(door.link,door.requires);
-export function validBackstageSave(version:number,visited:readonly string[],discovered:readonly string[],belfryMemory:boolean){
+export function validBackstageSave(version:number,visited:readonly string[],discovered:readonly string[],belfryMemory:boolean,connectedWorld=false){
  if(!visited.some(isSpineRoom)&&!discovered.some(isSpineRoute))return true;
  if(version<23||!belfryMemory)return false;
  for(const id of discovered){const rule=locks.get(id);if(rule&&!canOpenSpineGate({belfryMemory,visited},rule))return false;}
- return milestoneReachable(graph,SPINE_ROOMS,visited,discovered);
+ return connectedWorld||milestoneReachable(graph,SPINE_ROOMS,visited,discovered);
 }

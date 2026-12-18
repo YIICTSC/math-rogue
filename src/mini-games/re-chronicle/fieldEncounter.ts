@@ -1,3 +1,4 @@
+import {destinationHabitats} from './finalDistrictRegistry.ts';
 import {isTheatreRoom,THEATRE_HABITATS} from './mirrorTheatreRooms.ts';
 import {isDuskRoom,DUSK_HABITATS} from './duskShelfRooms.ts';
 import { isSnowglassRoom,SNOWGLASS_HABITATS } from './snowglassRooms.ts';
@@ -23,6 +24,7 @@ type Shot={x:number;y:number;vx:number;vy:number;life:number};
 export type FieldEncounter={mobs:FieldMob[];drops:Drop[];shots:Shot[];recent:{id:string;ticks:number}|null};
 export function habitats(p:ChronicleProgress,r:Room):Habitat[]{
   const at=(id:string,kind:Species,x:number,y:number):Habitat=>({id,kind,x,y});
+  const terminal=destinationHabitats(p.room);if(terminal)return terminal;
   if(isTheatreRoom(p.room))return THEATRE_HABITATS[p.room];
   if(isDuskRoom(p.room))return DUSK_HABITATS[p.room];
   if(isSnowglassRoom(p.room))return SNOWGLASS_HABITATS[p.room];

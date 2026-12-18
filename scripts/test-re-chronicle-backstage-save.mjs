@@ -5,19 +5,19 @@ import {createChronicle,interactionAt,stepChronicle,neutralInput} from '../src/m
 import {SPINE_ROOMS,SPINE_ROUTES,SPINE_PORTALS,spineMessages,spineGoal} from '../src/mini-games/re-chronicle/backstageSpineRegistry.ts';
 import {atlasLayout} from '../src/mini-games/re-chronicle/atlasGeometry.ts';
 import {traceDiscoveredRoute} from '../src/mini-games/re-chronicle/mapRoute.ts';
-import {atSixty} from './re-chronicle-era-fixtures.mjs';
+import {atSixty,atEighty} from './re-chronicle-era-fixtures.mjs';
 const encode=new Map();Object.defineProperty(globalThis,'localStorage',{value:{getItem:k=>encode.get(k)??null,setItem:(k,v)=>encode.set(k,v)}});
 const load=(p,v)=>{encode.set(CHRONICLE_SAVE_KEY,JSON.stringify({...p,version:v}));return readChronicleSave();};
-assert.equal(ROOM_IDS.length,80);assert.equal(Object.keys(ROOMS).length,80);
+assert.equal(atEighty.rooms.length,80);assert(atEighty.rooms.every(id=>ROOMS[id]));
 assert.deepEqual(ROOM_IDS,Object.keys(ROOMS).sort((a,b)=>ROOM_IDS.indexOf(a)-ROOM_IDS.indexOf(b)));
-assert.equal(new Set(ROOM_IDS).size,80);assert.equal(SPINE_ROUTES.length,35);assert.equal(SPINE_ROOMS.length,20);
+assert.equal(new Set(ROOM_IDS).size,ROOM_IDS.length);assert.equal(SPINE_ROUTES.length,35);assert.equal(SPINE_ROOMS.length,20);
 const graph=ROUTE_IDS.map(id=>{
  const gates=ROOM_IDS.flatMap(from=>ROOMS[from].passages.filter(d=>d.link===id).map(d=>({from,...d})));
  if(id==='gravityReturn'){assert.equal(gates.length,1);assert.equal(gates[0].from,'gravityGallery');assert.equal(gates[0].to,'observatory');}else{assert.equal(gates.length,2,id+' needs both physical ends');assert.equal(gates[0].to,gates[1].from);assert.equal(gates[1].to,gates[0].from);}
  return {id,from:gates[0].from,to:gates[0].to};
 });
 const layout=atlasLayout(ROOM_IDS,ROOM_IDS,graph);
-assert.equal(layout.paths.size,ROUTE_IDS.length);assert.equal(layout.places.size,80);
+assert.equal(layout.paths.size,ROUTE_IDS.length);assert.equal(layout.places.size,ROOM_IDS.length);
 const all=newChronicleProgress();for(const k in all)if(typeof all[k]==='boolean')all[k]=true;
 Object.assign(all,{room:'library',hero:'ren',forgeValves:3,relays:3,boundaryMirrors:3,visited:[...atSixty.rooms],discovered:[...atSixty.routes]});
 assert.deepEqual(load(all,22),all);assert.equal(traceDiscoveredRoute(all,'duskBindery'),null);
@@ -30,8 +30,8 @@ const enter=(room,link)=>{const d=ROOMS[g.progress.room].passages.find(a=>a.link
 enter('mirrorFoyer','playbillStair');assert(writeChronicleSave(g.progress));assert.deepEqual(readChronicleSave(),g.progress);enter('library','playbillStair');
 enter('duskBindery','duskFlyleaf');enter('shadowKiln','craftBookReturn');assert(writeChronicleSave(g.progress));assert.deepEqual(readChronicleSave(),g.progress,'a first visit to the workshop from a book-stack lateral exit is legitimate');
 assert.equal(g.progress.visited.filter(id=>SPINE_ROOMS.includes(id)).length,3);
-const last={...g.progress,room:'vesperIndex',visited:ROOM_IDS,discovered:ROUTE_IDS};assert.deepEqual(load(last,23),last);assert.equal(load(last,22),null);assert.equal(load({...last,belfryMemory:false},23),null);
+const last={...g.progress,room:'vesperIndex',visited:atEighty.rooms,discovered:atEighty.routes};assert.deepEqual(load(last,23),last);assert.equal(load(last,22),null);assert.equal(load({...last,belfryMemory:false},23),null);
 for(const room of ['mirrorFoyer','backstageFoundry','vesperIndex'])assert.equal(load({...all,room,visited:[...all.visited,room]},23),null);
 for(const doors of Object.values(SPINE_PORTALS))for(const d of doors){const unready={...all,belfryMemory:false};assert(!canUsePassage(unready,d),d.link+' early disclosure');}
-const reaches=new Set(ROOM_IDS);for(const r of ROOM_IDS)if(!traceDiscoveredRoute(last,r))reaches.delete(r);assert.equal(reaches.size,80,'every game room navigable from last stacks with complete save');
+const reaches=new Set(atEighty.rooms);for(const r of atEighty.rooms)if(!traceDiscoveredRoute(last,r))reaches.delete(r);assert.equal(reaches.size,80,'every game room navigable from last stacks with complete save');
 console.log('PASS: 80 actual rooms, 35 new reciprocal corridors plus original one-way gravity shortcut, full geospatial atlas, 3-sector first entry from v22 save incl. a lateral gate, v23 and spoiler protection.');

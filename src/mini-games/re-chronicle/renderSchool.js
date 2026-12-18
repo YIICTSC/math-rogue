@@ -1,3 +1,8 @@
+import {buildFinalWalkway,drawFinalWalkway,finalWalkwayRamps,finalWalkwayEnvironment,finalWalkwayRoomIds,drawFinalWalkwayGate} from './renderFinalWalkway';
+import {buildLostStarport,drawLostStarport,lostStarportRamps,lostStarportEnvironment,starportRenderIds,lostStarportDoor} from './renderLostStarport';
+import {ROOFTOP_MARKET_ROOMS} from './rooftopMarketRooms';
+import {buildRooftopMarket,drawRooftopMarket,rooftopMarketRamps,rooftopMarketEnvironment} from './renderRooftopMarket';
+import {isDestinationRoute} from './finalDistrictRegistry';
 import {isSpineRoute} from './backstageSpineRegistry';
 import { DUSK_ROOMS } from './duskShelfRooms';
 import { buildDuskShelves,drawDuskShelves,duskRamps,duskEnvironment } from './renderDuskShelves';
@@ -57,14 +62,14 @@ const twilight=[0x1b182d,0x2a2443,0x383254,0x473451,0x4f436b,0x60476a,0x62577f,0
 const paletteNames={
   school:'re-chronicle-school',basement:'re-chronicle-basement',deep:'re-chronicle-deep',
   library:'re-chronicle-library',elcion:'re-chronicle-elcion',clocktower:'re-chronicle-clocktower',
-  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',boundary:'re-chronicle-boundary',twin:'re-chronicle-twin-skies',classroom:'re-chronicle-classroom',greenhouse:'re-chronicle-greenhouse',snowglass:'re-chronicle-snowglass',starwind:'re-chronicle-starwind',mirrorTheatre:'re-chronicle-mirrorTheatre',reverseCraft:'re-chronicle-reverseCraft',duskShelves:'re-chronicle-duskShelves',annexExpansion:'re-chronicle-annex-expansion',tideAnnex:'re-chronicle-tide-annex',belfry:'re-chronicle-echo-belfry',resonance:'re-chronicle-resonance-annex',
+  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',boundary:'re-chronicle-boundary',twin:'re-chronicle-twin-skies',classroom:'re-chronicle-classroom',greenhouse:'re-chronicle-greenhouse',snowglass:'re-chronicle-snowglass',starwind:'re-chronicle-starwind',roofMarket:'re-chronicle-roofMarket',lostStarport:'re-chronicle-lostStarport',finalWalkway:'re-chronicle-finalWalkway',mirrorTheatre:'re-chronicle-mirrorTheatre',reverseCraft:'re-chronicle-reverseCraft',duskShelves:'re-chronicle-duskShelves',annexExpansion:'re-chronicle-annex-expansion',tideAnnex:'re-chronicle-tide-annex',belfry:'re-chronicle-echo-belfry',resonance:'re-chronicle-resonance-annex',
 };
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
 const sharedRamps=[stone,moss,bronze,ether,skin,coat,hair,trousers,redHair,starCoat,starBoots,sparks,[0x263776,0x396bcb,0x669ae5,0xfff3db,0xe33948,0xff5148,0xffc458]];
 const regionRamps={school:[twilight],basement:basementRamps,deep:deepRamps,library:libraryRamps,elcion:elcionRamps,
-  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps,boundary:boundaryRamps,twin:twinRamps,classroom:classroomRamps,greenhouse:greenhouseRamps,snowglass:snowglassRamps,starwind:starwindRamps,mirrorTheatre:theatreRamps,reverseCraft:reverseCraftRamps,duskShelves:duskRamps,annexExpansion:annexExpansionRamps,tideAnnex:tideAnnexRamps,belfry:belfryRamps,resonance:resonanceRamps};
+  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps,boundary:boundaryRamps,twin:twinRamps,classroom:classroomRamps,greenhouse:greenhouseRamps,snowglass:snowglassRamps,starwind:starwindRamps,roofMarket:rooftopMarketRamps,lostStarport:lostStarportRamps,finalWalkway:finalWalkwayRamps,mirrorTheatre:theatreRamps,reverseCraft:reverseCraftRamps,duskShelves:duskRamps,annexExpansion:annexExpansionRamps,tideAnnex:tideAnnexRamps,belfry:belfryRamps,resonance:resonanceRamps};
 for(const [region,ramps] of Object.entries(regionRamps)){
   registerPalette(paletteNames[region],buildPalette({ramps:[...sharedRamps,...ramps]}));
 }
@@ -141,6 +146,9 @@ const dedicatedScenes={
   ...Object.fromEntries(GREENHOUSE_ROOMS.map(id=>[id,{build:(w,h)=>buildCloudGreenhouse(id,w,h),environment:{...clocktowerEnv,...greenhouseEnvironment,palette:paletteNames.greenhouse}}])),
   ...Object.fromEntries(SNOWGLASS_ROOMS.map(id=>[id,{build:(w,h)=>buildSnowglass(id,w,h),environment:{...clocktowerEnv,...snowglassEnvironment,palette:paletteNames.snowglass}}])),
   ...Object.fromEntries(STARWIND_ROOMS.map(id=>[id,{build:(w,h)=>buildStarwindLighthouse(id,w,h),environment:{...clocktowerEnv,...starwindEnvironment,palette:paletteNames.starwind}}])),
+  ...Object.fromEntries(ROOFTOP_MARKET_ROOMS.map(id=>[id,{build:(w,h)=>buildRooftopMarket(id,w,h),environment:{...clocktowerEnv,...rooftopMarketEnvironment,palette:paletteNames.roofMarket}}])),
+  ...Object.fromEntries(starportRenderIds.map(id=>[id,{build:(w,h)=>buildLostStarport(id,w,h),environment:{...clocktowerEnv,...lostStarportEnvironment,palette:paletteNames.lostStarport}}])),
+  ...Object.fromEntries(finalWalkwayRoomIds.map(id=>[id,{build:(w,h)=>buildFinalWalkway(id,w,h),environment:{...clocktowerEnv,...finalWalkwayEnvironment,palette:paletteNames.finalWalkway}}])),
   ...Object.fromEntries(THEATRE_ROOMS.map(id=>[id,{build:(w,h)=>buildMirrorTheatre(id,w,h),environment:{...clocktowerEnv,...theatreEnvironment,palette:paletteNames.mirrorTheatre}}])),
   ...Object.fromEntries(CRAFT_ROOMS.map(id=>[id,{build:(w,h)=>buildReverseCraft(id,w,h),environment:{...clocktowerEnv,...reverseCraftEnvironment,palette:paletteNames.reverseCraft}}])),
   ...Object.fromEntries(DUSK_ROOMS.map(id=>[id,{build:(w,h)=>buildDuskShelves(id,w,h),environment:{...clocktowerEnv,...duskEnvironment,palette:paletteNames.duskShelves}}])),
@@ -289,7 +297,7 @@ function buildSchool(id, panorama, viewWidth) {
             for(let j=0;j<8;j++)props.line(x+4+j*4,278,x+j*4,269-pseudo(x,j)*15,0x61806b);
           }
         }
-        for(const {x,y,gate,small} of [{...room.save,gate:false},...room.passages.filter(p=>p.link!=='schoolReturn').map(p=>({...p.at,gate:true,small:!!p.requires}))]){
+        for(const {x,y,gate,small} of [{...room.save,gate:false},...room.passages.filter(p=>p.link!=='schoolReturn'&&!isDestinationRoute(p.link)).map(p=>({...p.at,gate:true,small:!!p.requires}))]){
           const w=small?41:gate?62:44,h=small?55:gate?88:56;
           props.poly(arch(x-w/2,y-h,w,h),gate?0x62546d:0x5b545d);
           props.poly(arch(x-w/2+5,y-h+7,w-10,h-7),0x252738);
@@ -436,7 +444,7 @@ function drawProjectiles(r, star, wave, beam){
 function drawPassages(r, game, room){
   const fx=r.fx.style({blend:'add',lit:false,z:.49});
   for(const passage of room.passages){
-    if(isSpineRoute(passage.link)||passage.requires==='tideAnnexLoop'||!passage.requires||(passage.link==='schoolReturn'&&game.progress.room==='hall'&&!game.progress.classroomMemory))continue;
+    if(isDestinationRoute(passage.link)||isSpineRoute(passage.link)||passage.requires==='tideAnnexLoop'||!passage.requires||(passage.link==='schoolReturn'&&game.progress.room==='hall'&&!game.progress.classroomMemory))continue;
     const {x,y}=passage.at;
     const open=canUsePassage(game.progress,passage);
     if(passage.link==='schoolReturn'&&game.progress.room==='hall'){
@@ -479,6 +487,9 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
       const greenhouseRoom=GREENHOUSE_ROOMS.includes(current);
       const snowglassRoom=SNOWGLASS_ROOMS.includes(current);
       const starwindRoom=STARWIND_ROOMS.includes(current);
+      const marketRegion=ROOFTOP_MARKET_ROOMS.includes(current);
+      const starportRegion=starportRenderIds.includes(current);
+      const walkwayRegion=finalWalkwayRoomIds.includes(current);
       const mirrorTheatreRoom=THEATRE_ROOMS.includes(current);
       const reverseCraftRoom=CRAFT_ROOMS.includes(current);
       const duskShelvesRoom=DUSK_ROOMS.includes(current);
@@ -523,6 +534,12 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         drawSnowglass(r,game,viewWidth,motion);
       }else if(starwindRoom){
         drawStarwindLighthouse(r,game,viewWidth,motion);
+      }else if(marketRegion){
+        drawRooftopMarket(r,game,viewWidth,motion);
+      }else if(starportRegion){
+        drawLostStarport(r,game,viewWidth,motion);
+      }else if(walkwayRegion){
+        drawFinalWalkway(r,game,viewWidth,motion);
       }else if(mirrorTheatreRoom){
         drawMirrorTheatre(r,game,viewWidth,motion);
       }else if(reverseCraftRoom){
@@ -565,13 +582,18 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         const door=room.passages.find(p=>p.link==='oreWeirReturn');
         if(door&&canUsePassage(progress,door)&&Math.abs(door.at.x-camera-viewWidth/2)<viewWidth/2+50)tideAnnexDoor(r,game,door,motion);
       }
+      if(current==='hall'||current==='tidalVault'||current==='observatory'){
+        for(const d of room.passages)if(isDestinationRoute(d.link)&&canUsePassage(progress,d)&&Math.abs(d.at.x-camera-viewWidth/2)<viewWidth/2+50){
+          if(d.link==='walkwayHome')drawFinalWalkwayGate(r,game,d,motion);else if(d.link==='tidalAstrolabeReturn')lostStarportDoor(r,game,d,motion);else tideAnnexDoor(r,game,d,motion);
+        }
+      }
       if(current==='library'||current==='clocktower'||current==='boundaryCastle'){
         for(const d of room.passages)if(isSpineRoute(d.link)&&canUsePassage(progress,d)&&Math.abs(d.at.x-camera-viewWidth/2)<viewWidth/2+48)tideAnnexDoor(r,game,d,motion);
       }
       if(current==='frostSpire'||current==='observatory'){
         for(const d of room.passages)if((d.link==='snowPostGate'||d.link==='sightlineWindow')&&canUsePassage(progress,d)&&Math.abs(d.at.x-camera-viewWidth/2)<viewWidth/2+45)tideAnnexDoor(r,game,d,motion);
       }
-      if(!resonanceRoom&&!tideAnnexRoom&&!greenhouseRoom&&!snowglassRoom&&!starwindRoom&&!mirrorTheatreRoom&&!reverseCraftRoom&&!duskShelvesRoom&&!annexExpansionRoom){
+      if(!resonanceRoom&&!tideAnnexRoom&&!greenhouseRoom&&!snowglassRoom&&!starwindRoom&&!marketRegion&&!starportRegion&&!walkwayRegion&&!mirrorTheatreRoom&&!reverseCraftRoom&&!duskShelvesRoom&&!annexExpansionRoom){
         drawPassages(r,game,room);
         for(const passage of room.passages)if((passage.link==='resonanceGate'||passage.link==='resonanceReturn')&&passage.at.x>camera-50&&passage.at.x<camera+viewWidth+50){
           resonanceDoor(r,game,passage,motion);
@@ -592,7 +614,7 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         else if(guardian.kind==='root')drawRootGuardian(r,guardian,t);
         else drawGuardian(r,guardian,t);
       }
-      if(motion&&current!=='permafrost'&&current!=='frostSpire'&&current!=='observatory'&&current!=='gravityGallery'&&current!=='memoryEnd'&&current!=='rememberedClassroom'&&current!=='echoBelfry'&&!resonanceRoom&&!tideAnnexRoom&&!greenhouseRoom&&!snowglassRoom&&!starwindRoom&&!mirrorTheatreRoom&&!reverseCraftRoom&&!duskShelvesRoom&&!annexExpansionRoom){
+      if(motion&&current!=='permafrost'&&current!=='frostSpire'&&current!=='observatory'&&current!=='gravityGallery'&&current!=='memoryEnd'&&current!=='rememberedClassroom'&&current!=='echoBelfry'&&!resonanceRoom&&!tideAnnexRoom&&!greenhouseRoom&&!snowglassRoom&&!starwindRoom&&!marketRegion&&!starportRegion&&!walkwayRegion&&!mirrorTheatreRoom&&!reverseCraftRoom&&!duskShelvesRoom&&!annexExpansionRoom){
         fx.style({blend:'add',lit:false,z:.31});
         for(let i=0;i<32;i++){
           const x=(i*249+t*(2+i%5))%room.width,y=55+((i*149-t*(1+i%3))%230+230)%230;

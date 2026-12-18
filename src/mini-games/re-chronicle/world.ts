@@ -1,3 +1,4 @@
+import { DESTINATION_GEOMETRY,DESTINATION_PORTALS,isDestinationGate,canOpenDestinationGate,type DestinationGate } from './finalDistrictRegistry.ts';
 import { SPINE_GEOMETRY,SPINE_PORTALS,canOpenSpineGate,isSpineGate,type SpineGate } from './backstageSpineRegistry.ts';
 import { FROST_CROWN_GEOMETRY } from './frostCrownRegistry.ts';
 import { SNOWGLASS_CONNECTORS } from './snowglassRooms.ts';
@@ -14,7 +15,7 @@ import { TIDE_ANNEX_GEOMETRY, TIDE_ANNEX_CONNECTORS, canOpenTideAnnexShortcut } 
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
 export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide'
-  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark' | 'gateWarden' | 'endEcho' | 'classroomMemory' | 'daybreak' | 'belfryMemory' | 'resonanceReturn' | 'tideAnnexLoop'|'sapwheelLatch'|'seedReturn'|'starwindCharge'|'starwindSummit'|SpineGate;
+  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark' | 'gateWarden' | 'endEcho' | 'classroomMemory' | 'daybreak' | 'belfryMemory' | 'resonanceReturn' | 'tideAnnexLoop'|'sapwheelLatch'|'seedReturn'|'starwindCharge'|'starwindSummit'|SpineGate|DestinationGate;
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -319,7 +320,13 @@ export const ROOMS: Record<RoomId, Room> = {
   ...MINE_GARDEN_GEOMETRY,
   ...FROST_CROWN_GEOMETRY,
   ...SPINE_GEOMETRY,
+  ...DESTINATION_GEOMETRY,
 };
+
+// Append after original door order: older saves and overlapping-use priority remain stable.
+for(const [room,doors] of Object.entries(DESTINATION_PORTALS)){
+  const id=room as RoomId, old=ROOMS[id];ROOMS[id]={...old,passages:[...old.passages,...doors]};
+}
 
 export function isChronicleWater(room: RoomId, point: Point, vaultWater = VAULT_LOW_WATER, tick=0) {
   if(isFlumeWater(room,point,tick))return true;
@@ -351,6 +358,7 @@ export function clockShutterAt(tick: number, player: Point): 'open' | 'warning' 
 }
 
 export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
+  if(isDestinationGate(passage.requires))return canOpenDestinationGate(progress,passage.requires);
   if(isSpineGate(passage.requires))return canOpenSpineGate(progress,passage.requires);
   switch (passage.requires) {
     case 'leap': return progress.leap;

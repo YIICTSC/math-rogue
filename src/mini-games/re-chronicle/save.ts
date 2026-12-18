@@ -1,3 +1,4 @@
+import { DESTINATION_ROOMS,DESTINATION_ROUTES,isDestinationRoom,isDestinationRoute,verifyDestinationTrail } from './finalDistrictRegistry.ts';
 import { SPINE_ROOMS,SPINE_ROUTES,isSpineRoom,validBackstageSave } from './backstageSpineRegistry.ts';
 import { FROST_CROWN_ROOMS,FROST_CROWN_ROUTES,isCrownRoom,validFrostCrownSave } from './frostCrownRegistry.ts';
 import { emptyFieldGear, restoreFieldGear, type FieldGear } from './fieldEquipment.ts';
@@ -10,7 +11,7 @@ const LEGACY_ROOMS = ['hall', 'court', 'basement', 'cavern', 'tree', 'library'] 
 export const RESONANCE_ROOMS = ['resonanceWalk', 'resonanceShaft', 'resonanceCistern', 'resonanceGallery'] as const;
 export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple', 'tidalVault', 'furnace', 'kiln',
   'furnaceWarden', 'permafrost', 'frostSpire', 'observatory', 'gravityGallery', 'boundaryCastle', 'twinGate', 'memoryEnd',
-  'rememberedClassroom', 'echoBelfry', ...RESONANCE_ROOMS, ...TIDE_ANNEX_ROOMS, ...EXTRACTION_REACH_ROOMS, ...FROST_CROWN_ROOMS, ...SPINE_ROOMS] as const;
+  'rememberedClassroom', 'echoBelfry', ...RESONANCE_ROOMS, ...TIDE_ANNEX_ROOMS, ...EXTRACTION_REACH_ROOMS, ...FROST_CROWN_ROOMS, ...SPINE_ROOMS, ...DESTINATION_ROOMS] as const;
 export type RoomId = typeof ROOM_IDS[number];
 export type HeroId = 'ronin' | 'akari' | 'ren';
 export const ALL_RELAYS = 0b11;
@@ -18,7 +19,7 @@ const LEGACY_ROUTES = ['academy', 'hatch', 'sluice', 'drain', 'prism', 'roots', 
 const RESONANCE_ROUTES = ['resonanceGate', 'resonanceRise', 'resonanceDrain', 'resonanceUpper', 'resonanceLower', 'resonanceReturn'] as const;
 export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clockGate', 'clockReturn', 'tideGate', 'tideReturn',
   'vaultGate', 'vaultShortcut', 'forgeEntry', 'kilnEntry', 'kilnBypass', 'wardenEntry', 'frostGate', 'spireGate', 'starGate', 'starReturn', 'gravityGate', 'gravityReturn', 'castleGate', 'boundaryReturn', 'twinGate', 'endGate',
-  'classroomGate', 'schoolReturn', 'belfryDoor', ...RESONANCE_ROUTES, ...TIDE_ANNEX_ROUTES, ...EXTRACTION_REACH_ROUTES, ...FROST_CROWN_ROUTES, ...SPINE_ROUTES] as const;
+  'classroomGate', 'schoolReturn', 'belfryDoor', ...RESONANCE_ROUTES, ...TIDE_ANNEX_ROUTES, ...EXTRACTION_REACH_ROUTES, ...FROST_CROWN_ROUTES, ...SPINE_ROUTES, ...DESTINATION_ROUTES] as const;
 export type RouteId = typeof ROUTE_IDS[number];
 
 export type ChronicleProgress = {
@@ -90,10 +91,11 @@ export function readChronicleSave(): ChronicleProgress | null {
     const raw = localStorage.getItem(CHRONICLE_SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
-    if (!Number.isInteger(save?.version) || save.version<1 || save.version>23 || !ROOM_IDS.includes(save.room)) return null;
+    if (!Number.isInteger(save?.version) || save.version<1 || save.version>24 || !ROOM_IDS.includes(save.room)) return null;
     if (['cleared', 'leap', 'recovered', 'studied'].some(flag => typeof save[flag] !== 'boolean')) return null;
     const { room, cleared, leap, recovered, studied } = save;
     if ((recovered && !leap) || (leap && !cleared) || (room === 'basement' && !leap)) return null;
+    if(save.version<24&&isDestinationRoom(room))return null;
     if(save.version<23&&isSpineRoom(room))return null;
     if(save.version<22&&isCrownRoom(room))return null;
     if(save.version<21&&isReachRoom(room))return null;
@@ -143,9 +145,11 @@ export function readChronicleSave(): ChronicleProgress | null {
     const visited = restoreIds(save.visited, ROOM_IDS, save.version < 5 ? LEGACY_ROOMS : null);
     const discovered = restoreIds(save.discovered, ROUTE_IDS, save.version < 5 ? LEGACY_ROUTES : null);
     if (!visited?.includes(room) || !visited.includes('hall') || !discovered) return null;
-    if(!validBackstageSave(save.version,visited,discovered,save.belfryMemory===true))return null;
-    if(!validFrostCrownSave(save.version,visited,discovered,save.starChart===true,save.belfryMemory===true))return null;
-    if(!validExtractionReachSave(save.version,visited,discovered,save.belfryMemory===true))return null;
+    const terminalHistory=visited.some(isDestinationRoom)||discovered.some(isDestinationRoute);
+    if(terminalHistory&&!verifyDestinationTrail(save.version,visited,discovered,save.belfryMemory===true))return null;
+    if(!validBackstageSave(save.version,visited,discovered,save.belfryMemory===true,terminalHistory))return null;
+    if(!validFrostCrownSave(save.version,visited,discovered,save.starChart===true,save.belfryMemory===true,terminalHistory))return null;
+    if(!validExtractionReachSave(save.version,visited,discovered,save.belfryMemory===true,terminalHistory))return null;
     const visitedTide = TIDE_ANNEX_ROOMS.some(id=>visited.includes(id));
     const hasTideRoute = TIDE_ANNEX_ROUTES.some(id=>discovered.includes(id));
     if ((visitedTide || hasTideRoute) && save.version < 20) return null;
@@ -228,10 +232,10 @@ export function readChronicleSave(): ChronicleProgress | null {
     if(typeof belfryMemory!=='boolean'||((sawBelfry||discovered.includes('belfryDoor'))&&!daybreak)||(belfryMemory&&!sawBelfry))return null;
     const reachedResonance = RESONANCE_ROOMS.some(id=>visited.includes(id)) || RESONANCE_ROUTES.some(id=>discovered.includes(id));
     if(reachedResonance && (save.version < 18 || !belfryMemory))return null;
-    // The only first entrance is east of the lookout; the vault is a return shortcut.
-    if ((visitedTide || hasTideRoute) && (!belfryMemory || !visited.includes('resonanceGallery'))) return null;
-    if (visitedTide && (!visited.includes('tideMarkFlume') || !discovered.includes('tideMarkGate'))) return null;
-    if (hasTideRoute && !visitedTide && discovered.some(id=>id!=='tideMarkGate' && TIDE_ANNEX_ROUTES.some(route=>route===id))) return null;
+    // Up through v23 the only first entrance was the lookout. On a proven v24 trail the new lower boardwalk can be the first entry from the opposite bank.
+    if (!terminalHistory && (visitedTide || hasTideRoute) && (!belfryMemory || !visited.includes('resonanceGallery'))) return null;
+    if (!terminalHistory && visitedTide && (!visited.includes('tideMarkFlume') || !discovered.includes('tideMarkGate'))) return null;
+    if (!terminalHistory && hasTideRoute && !visitedTide && discovered.some(id=>id!=='tideMarkGate' && TIDE_ANNEX_ROUTES.some(route=>route===id))) return null;
     if (discovered.includes('oreWeirReturn') && !canOpenTideAnnexShortcut({belfryMemory,visited})) return null;
     if(renJoined && (!belfryMemory || !visited.includes('resonanceWalk')))return null;
     if(discovered.includes('resonanceReturn') && !visited.includes('resonanceGallery'))return null;
@@ -242,7 +246,7 @@ export function readChronicleSave(): ChronicleProgress | null {
 
 export function writeChronicleSave(progress: ChronicleProgress): boolean {
   try {
-    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 23 }));
+    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 24 }));
     return true;
   } catch { return false; }
 }

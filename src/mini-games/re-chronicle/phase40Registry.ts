@@ -18,10 +18,10 @@ for(const [room,data] of Object.entries({...FLUME_REACH_GEOMETRY,...MINE_GARDEN_
 }
 /** Do not infer a discovered passage from capability or disclose other-player routes.
  * A legitimate first sighting can precede actually passing through its doorway. */
-export function validExtractionReachSave(version:number,visited:readonly string[],discovered:readonly string[],belfry:boolean){
+export function validExtractionReachSave(version:number,visited:readonly string[],discovered:readonly string[],belfry:boolean,connectedWorld=false){
   const rooms=visited.filter(isReachRoom), routes=discovered.filter(id=>endpoints.has(id));
   if(!rooms.length&&!routes.length)return true;
-  if(version<21||!belfry||!visited.includes('tideMarkFlume')||!visited.includes('resonanceGallery'))return false;
+  if(version<21||!belfry||(!connectedWorld&&(!visited.includes('tideMarkFlume')||!visited.includes('resonanceGallery'))))return false;
   if(routes.some(id=>![...endpoints.get(id)!].some(room=>visited.includes(room))))return false;
   const reachable=new Set(visited.filter(id=>!isReachRoom(id)));
   // A legal autosave has some chain of actually crossed doors back to an older district.
@@ -33,5 +33,5 @@ export function validExtractionReachSave(version:number,visited:readonly string[
     }
     if(!advanced)break;
   }
-  return rooms.every(id=>reachable.has(id));
+  return connectedWorld||rooms.every(id=>reachable.has(id));
 }
