@@ -127,6 +127,10 @@ sockets.on('connection',(socket,request)=>{
         return;
       }
       if(d.type==='leave' && room.game==='kart'){leaving=true;socket.close(1000,'Leaving room');return;}
+      if(d.type==='sync-roster' && room.game==='kart'){
+        if(m.socket.bufferedAmount<16384){send(m,roster(room.world));m.revision=room.world.revision;}
+        return;
+      }
       if(d.type==='ready' && room.game==='kart'){room.startSync.ready(room.world,m.id,d.seed);return;}
       if(d.type==='spectator' && room.host===m.id && typeof d.enabled==='boolean'){
         if(room.game==='kart')kart.setSpectator(room.world,m.id,d.enabled);

@@ -7,7 +7,7 @@ import { defaultAvatar, validAvatar, type KartAvatar } from './avatar';
 import { validLesson, type KartLesson } from './learning';
 import Peer, { type DataConnection, type PeerOptions } from 'peerjs';
 import { addRacer, command, createRace, MAX_RACERS, setRaceLaps, setSpectator, startRace, tick, type Command, type Race } from './engine';
-import { acceptRoster, decodeSnapshot, encodeSnapshot, PROTOCOL, roster, type Roster } from './protocol';
+import { acceptRoster, decodeSnapshot, encodeSnapshot, PROTOCOL, roster, snapshotNeedsRoster, type Roster } from './protocol';
 
 /** Host-authoritative 60 Hz simulation, 20 Hz controls, 10 Hz compact snapshots. */
 import {sessionResult} from '../../services/sessionResults';
@@ -47,6 +47,12 @@ export class KartRoom {
   private channels = new Map<string, DataConnection>();
   private timer: ReturnType<typeof setInterval> | null = null;
   private closed = false; private sequence = 0; private lastSequence = -1; private lastRoster = -1;
+  private lastRosterRequest = -Infinity;
+  private requestRoster(send: (packet: object) => void) {
+    const now=performance.now();
+    if(now-this.lastRosterRequest<900)return;
+    this.lastRosterRequest=now;send({type:'sync-roster'});
+  }
   private lastPacketAt = 0; private paused = false;
   private rates = new Map<string, { at: number; count: number }>();
   private pending = new Set<ReturnType<typeof setTimeout>>();
@@ -152,6 +158,8 @@ export class KartRoom {
         if (d.type === 'hello') {
           if (d.version !== PROTOCOL || !validAvatar(d.avatar) || typeof d.name !== 'string' || !Number.isInteger(d.hero) || !addRacer(this.world, c.peer, d.name, d.hero)) { this.reject(c, '参加できません。部屋の空き人数を確認してください。'); return; }
           this.world.players[c.peer].avatar = { ...d.avatar }; clearTimeout(timeout); this.pending.delete(timeout); this.emit();
+        } else if(d.type==='sync-roster'&&this.world.players[c.peer]&&(c.dataChannel?.bufferedAmount??0)<16384){
+          this.sendTo(c,roster(this.world));
         } else if (d.type === 'ready') this.startSync.ready(this.world, c.peer, d.seed);
         else if (d.type === 'avatar') this.applyAvatar(c.peer, d.avatar);
         else if (d.type === 'command') command(this.world, c.peer, d.command);
@@ -183,7 +191,9 @@ export class KartRoom {
       c.on('open', () => this.sendTo(c, { type: 'hello', version: PROTOCOL, name: name.slice(0, 16), hero, avatar }));
       c.on('data', raw => {
         if (this.closed) return;
-        if (raw instanceof ArrayBuffer && this.world) {
+        if (raw instanceof ArrayBuffer) {
+          if(snapshotNeedsRoster(raw,this.world)){this.requestRoster(packet=>this.sendTo(c,packet));return;}
+          if(!this.world)return;
           const decoded = decodeSnapshot(raw, this.world, this.lastSequence);
           if (decoded && decoded.world.players[this.selfId]) {
             this.world = decoded.world; this.lastSequence = decoded.sequence; this.lastPacketAt = performance.now(); this.notify(this.world); done(); resolve();
@@ -204,10 +214,11 @@ export class KartRoom {
   private async connectDedicated(packet: object, resuming = false) {
     if (!resuming) this.dedicatedHello = { ...packet, sessionToken: this.sessionToken };
     this.lastSequence = -1;
+    this.lastRosterRequest = -Infinity;
     this.readySeed = null;
     this.dedicated=new DedicatedConnection(d=>{
       if (this.sessionEnd.receive(d)) return true;
-      if(d instanceof ArrayBuffer && this.world){const next=decodeSnapshot(d,this.world,this.lastSequence);if(next){this.world=next.world;this.lastSequence=next.sequence;this.notify(this.world);return !!this.world.players[this.selfId];}}
+      if(d instanceof ArrayBuffer){if(snapshotNeedsRoster(d,this.world)){this.requestRoster(packet=>{this.dedicated?.send(packet);});return false;}if(this.world){const next=decodeSnapshot(d,this.world,this.lastSequence);if(next){this.world=next.world;this.lastSequence=next.sequence;this.notify(this.world);return !!this.world.players[this.selfId];}}}
       if(d.type==='connected'){this.selfId=d.id;this.code=d.code;this.host=d.host;Object.assign(this.dedicatedHello!,{create:false,code:this.code});}
       if(d.type==='host')this.host=!!d.host;
       if(d.type==='roster'){const next=acceptRoster(d,this.world);if(next)this.world=next;}

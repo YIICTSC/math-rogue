@@ -30,7 +30,7 @@ const makeLesson=async(source:unknown,difficulty:'easy'|'normal'|'hard',english:
 };
 
 sockets.on('connection',socket=>{
-  let peer:Peer|undefined,room:Room|undefined,rate=0,at=0,working=false,failed=0;
+  let peer:Peer|undefined,room:Room|undefined,rate=0,at=0,working=false,failed=0,lastSync=0;
   const timeout=setTimeout(()=>{if(!peer)socket.close(1008,'Handshake timeout');},35000);
   const fail=(code:string)=>send(socket,{type:'error',message:code});
   socket.on('error',()=>{});
@@ -88,6 +88,12 @@ sockets.on('connection',socket=>{
     }
     if(!room||room.members.get(peer.id)!==peer)return;
     try{
+      if(msg.type==='sync-view'){
+        if(now-lastSync>=850&&socket.readyState===WebSocket.OPEN&&socket.bufferedAmount<96*1024){
+          lastSync=now;send(socket,peer.encoder.encode(room.game.view(peer.id,now),true));
+        }
+        return;
+      }
       if(msg.type==='lesson'){
         if(peer.id!==room.game.host||room.game.groups.length)return;
         const selected=room;
