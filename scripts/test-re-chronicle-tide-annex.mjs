@@ -1,4 +1,4 @@
-import {isCrownRoom,isCrownRoute} from '../src/mini-games/re-chronicle/frostCrownRegistry.ts';
+import {atForty} from './re-chronicle-era-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { createChronicle, interactionAt, neutralInput, stepChronicle } from '../src/mini-games/re-chronicle/simulation.ts';
 import { ROOM_IDS, ROUTE_IDS, CHRONICLE_SAVE_KEY, readChronicleSave, writeChronicleSave, newChronicleProgress } from '../src/mini-games/re-chronicle/save.ts';
@@ -31,8 +31,8 @@ for(const [id,link] of Object.entries(TIDE_ANNEX_CONNECTORS)){
 const seeded={...newChronicleProgress()};
 for(const [key,value] of Object.entries(seeded))if(typeof value==='boolean')seeded[key]=true;
 Object.assign(seeded,{room:'resonanceGallery',hero:'ronin',relays:3,forgeValves:3,boundaryMirrors:3,
-  visited:ROOM_IDS.filter(id=>!isCrownRoom(id)&&!isReachRoom(id)&&!TIDE_ANNEX_ROOMS.includes(id)),
-  discovered:ROUTE_IDS.filter(id=>!isCrownRoute(id)&&!EXTRACTION_REACH_ROUTES.includes(id)&&!TIDE_ANNEX_ROUTES.includes(id))});
+  visited:atForty.rooms.filter(id=>!isReachRoom(id)&&!TIDE_ANNEX_ROOMS.includes(id)),
+  discovered:atForty.routes.filter(id=>!EXTRACTION_REACH_ROUTES.includes(id)&&!TIDE_ANNEX_ROUTES.includes(id))});
 assert(!canUsePassage({...seeded,belfryMemory:false},TIDE_ANNEX_CONNECTORS.resonanceGallery));
 for(const omit of TIDE_ANNEX_ROOMS){
   assert(!canOpenTideAnnexShortcut({...seeded,visited:TIDE_ANNEX_ROOMS.filter(id=>id!==omit)}),omit+' is required for the loop');
@@ -129,7 +129,7 @@ assert.equal(oldVault.game.progress.room,'tidalVault');
 assert(!oldVault.game.progress.discovered.includes('oreWeirReturn'));
 assert.notEqual(interactionAt(oldVault.game),'passage');
 assert(!lower.game.progress.discovered.includes('oreWeirReturn'));
-assert.equal(ROOM_IDS.filter(id=>!isCrownRoom(id)&&!isReachRoom(id)).length,30);
+assert.equal(atForty.rooms.filter(id=>!isReachRoom(id)).length,30);
 assert.deepEqual(Object.keys(ROOMS).sort(),[...ROOM_IDS].sort());
 const memory=new Map();
 Object.defineProperty(globalThis,'localStorage',{value:{

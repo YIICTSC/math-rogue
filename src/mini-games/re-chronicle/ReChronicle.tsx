@@ -52,6 +52,7 @@ import { equipFieldItem, FIELD_ITEMS, type EquipmentSlot } from './fieldEquipmen
 import { playChronicleJoinVoice, playChronicleVoice, stopChronicleVoice } from './chronicleVoices';
 import { combatCommandKeys, moveEdge, padDirection, REN_STORY_ART, type ChronicleCombatEdge, type ChronicleDirection } from './playerRoster';
 import './reChronicle.css';
+import {isSpineRoom,spineMessages,spineGoal} from './backstageSpineRegistry';
 import { isCrownRoom,crownMessages,crownGoal } from './frostCrownRegistry';
 import { isReachRoom, reachGoal, reachMessages } from './phase40Registry';
 import { TIDE_ANNEX_ENTRY_HINT, TIDE_ANNEX_GUIDE } from './tideAnnexRooms';
@@ -60,7 +61,7 @@ import './chronicleActionControls.css';
 
 type Text = readonly [japanese: string, hiragana: string, english: string];
 const message = {
-  ...reachMessages,...crownMessages,
+  ...reachMessages,...crownMessages,...spineMessages,
   turnSeedValve:['灌水輪を回す','みずの わを まわす','Turn irrigation wheel'],
   seedWheelOpen:['銅管に水が通り、花運びの門が開いた。','みずが ながれて、はなの もんが ひらいた。','Water fills the copper pipe. The flower carriers’ gate opens.'],
   seedWheelClosed:['樹冠の灌水槽の底にある銅の輪を探そう。','みずの へやの そこに わが あるよ。','Find the bronze wheel at the base of the canopy cistern.'],
@@ -894,6 +895,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   if(hud?.room==='siltShaft')goal='tideShaftHint';
   if(hud?.room==='lanternMine')goal='tideMineHint';
   if(hud?.room==='oreWeir')goal='tideWeirHint';
+  if(hud&&isSpineRoom(hud.room))goal=spineGoal(hud.room);
   if(hud&&isCrownRoom(hud.room))goal=hud.room==='cisternCanopy'&&hud.discovered.includes('sapwheelLatch')?'gardenFlowing':crownGoal(hud.room);
   if(hud&&isReachRoom(hud.room))goal=reachGoal(hud.room);
   const maxHp=hud?maxChronicleHealth(hud):0;

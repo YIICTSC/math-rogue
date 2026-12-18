@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {buildMilestoneGraph,milestoneReachable} from '../src/mini-games/re-chronicle/postgameSpineSave.ts';
+const make=(link,to)=>({link,to});
+const rooms={stage:{passages:[make('a','lobby'),make('b','workshop')]},workshop:{passages:[make('b','stage'),make('c','bookstack')]},bookstack:{passages:[make('c','workshop'),make('d','stage')]}};
+const g=buildMilestoneGraph(rooms,{stage:[make('d','bookstack')],lobby:[make('a','stage')]});
+const ids=Object.keys(rooms);
+assert(milestoneReachable(g,ids,['lobby'],['a']));
+assert(!milestoneReachable(g,ids,['lobby'],['c']));
+assert(!milestoneReachable(g,ids,['lobby','stage','workshop'],['b']));
+assert(milestoneReachable(g,ids,['lobby','stage','workshop'],['a','b','c','d']));
+assert(milestoneReachable(g,ids,['lobby','stage','bookstack'],['a','d']));
+assert(!milestoneReachable(g,ids,['lobby'],['c','d']));
+console.log('PASS milestone graph: frontier discovery, disconnected cycle, ordinary and shortcut access.');

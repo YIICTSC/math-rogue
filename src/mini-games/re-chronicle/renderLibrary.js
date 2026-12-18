@@ -1,3 +1,4 @@
+import {isSpineRoute} from './backstageSpineRegistry';
 import {
   bakeScene, formBevel, hexToLinear, makeStyle, paintSurface, patternOf, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
@@ -115,7 +116,7 @@ export function buildLibrary(viewWidth,viewHeight){
         }
         props.rect(747,581,58,11,bronze[1]);props.rect(747,581,58,2,bronze[3]);
         props.rect(755,566,42,12,oak[0]);props.line(751,582,761,567,oak[3],3);
-        for(const {at:{x,y}} of room.passages){
+        for(const {at:{x,y}} of room.passages.filter(p=>!isSpineRoute(p.link))){
           props.brush({z:.53,occ:0});
           arch(props,x-31,y-81,62,80,indigo[1],bronze[3]);
           props.line(x-30,y-41,x-30,y-3,bronze[2],3);

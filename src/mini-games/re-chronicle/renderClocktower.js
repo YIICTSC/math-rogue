@@ -1,3 +1,4 @@
+import {isSpineRoute} from './backstageSpineRegistry';
 import {
   bakeScene, formBevel, formRound, hexToLinear, makeStyle, paintSurface, patternOf, shapeEllipse, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
@@ -112,7 +113,7 @@ export function buildClocktower(viewWidth,viewHeight){
         props.poly([[x-9,y-1],[x-5,y-9],[x+5,y-9],[x+9,y-1],[x+7,y+9],[x-7,y+9]],brass[3]);
         props.rect(x-4,y-2,8,10,honey[3]);
       }
-      for(const {at:{x,y}} of room.passages){
+      for(const {at:{x,y}} of room.passages.filter(p=>!isSpineRoute(p.link))){
         rect(L.gears,x-29,y-75,58,75,{...steel,occ:0},.547);
         props.rect(x-20,y-61,40,61,slate[0]);
         props.rect(x-19,y-51,38,3,glass[2]);

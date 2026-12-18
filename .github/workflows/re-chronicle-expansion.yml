@@ -35,4 +35,6 @@ jobs:
       - run: node scripts/test-re-chronicle-field.mjs
       - run: |
           for script in scripts/test-re-chronicle-{greenhouse,snowglass,starwind,snowglass-render,crown-render}.mjs; do REQUIRE_INTEGRATED=1 node "$script"; done
+      - run: |
+          for script in scripts/test-re-chronicle-{milestone-graph,mirror-theatre,dusk-shelves,reverse-craft,backstage-save,mirror-theatre-render,dusk-shelves-render,craft-render}.mjs; do REQUIRE_INTEGRATED=1 node "$script"; done
       - run: pnpm run typecheck

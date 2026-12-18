@@ -1,3 +1,4 @@
+import {isSpineRoute,isSpineGate} from './backstageSpineRegistry.ts';
 import { GREENHOUSE_WATERWHEEL } from './cloudGreenhouseRooms.ts';
 import { snowglassTraction } from './snowglassRooms.ts';
 import { isCrownRoute } from './frostCrownRegistry.ts';
@@ -209,6 +210,7 @@ function nearbyPassage(game: Game) {
   const {room,classroomMemory}=game.progress;
   return currentPassages(game).find(p=>near(game.player,p.at,34)&&
     (p.link!=='schoolReturn'||room!=='hall'||classroomMemory) &&
+    (!isSpineGate(p.requires)||canUsePassage(game.progress,p)) &&
     // The concealed vault door must not steal an interaction or give away the annex early.
     (!['tideAnnexLoop','seedReturn','starwindSummit'].includes(p.requires??'')||canUsePassage(game.progress,p)));
 }
@@ -719,7 +721,7 @@ function discoverPassages(game: Game) {
   const { progress, player } = game;
   for (const passage of currentPassages(game)) {
     const {link,at,requires}=passage;
-    if(isCrownRoute(link)&&!canUsePassage(progress,passage))continue;
+    if((isCrownRoute(link)||isSpineRoute(link))&&!canUsePassage(progress,passage))continue;
     if((requires==='belfryMemory'||requires==='resonanceReturn'||requires==='tideAnnexLoop')&&!canUsePassage(progress,passage))continue;
     if((link==='boundaryReturn'||link==='twinGate')&&!progress.boundaryMark)continue;
     if(link==='schoolReturn'&&!progress.classroomMemory)continue;

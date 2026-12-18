@@ -1,3 +1,4 @@
+import {atSixty} from './re-chronicle-era-fixtures.mjs';
 import assert from 'node:assert/strict';
 import {createChronicle,interactionAt,neutralInput,stepChronicle} from '../src/mini-games/re-chronicle/simulation.ts';
 import {newChronicleProgress,CHRONICLE_SAVE_KEY,readChronicleSave,writeChronicleSave,ROOM_IDS,ROUTE_IDS} from '../src/mini-games/re-chronicle/save.ts';
@@ -7,8 +8,8 @@ import {FROST_CROWN_ROOMS,FROST_CROWN_ROUTES,isCrownRoom,isCrownRoute,crownMessa
 import {atlasLayout} from '../src/mini-games/re-chronicle/atlasGeometry.ts';
 const init=newChronicleProgress();
 for(const k in init)if(typeof init[k]==='boolean')init[k]=true;
-Object.assign(init,{room:'thawMarket',relays:3,forgeValves:3,boundaryMirrors:3,visited:ROOM_IDS.filter(id=>!isCrownRoom(id)||['summitRelay','thawMarket'].includes(id)),discovered:ROUTE_IDS.filter(id=>!isCrownRoute(id)||['sightlineWindow','sunHeliograph'].includes(id))});
-assert.equal(ROOM_IDS.length,60);assert.equal(Object.keys(ROOMS).length,60);assert.equal(new Set(ROUTE_IDS).size,ROUTE_IDS.length);assert.equal(FROST_CROWN_ROUTES.length,28);
+Object.assign(init,{room:'thawMarket',relays:3,forgeValves:3,boundaryMirrors:3,visited:atSixty.rooms.filter(id=>!isCrownRoom(id)||['summitRelay','thawMarket'].includes(id)),discovered:atSixty.routes.filter(id=>!isCrownRoute(id)||['sightlineWindow','sunHeliograph'].includes(id))});
+assert.equal(atSixty.rooms.length,60);assert(atSixty.rooms.every(id=>!!ROOMS[id]));assert.equal(new Set(ROUTE_IDS).size,ROUTE_IDS.length);assert.equal(FROST_CROWN_ROUTES.length,28);
 const floor=(p,r)=>[...(r.floorSegments??[[0,r.width]]).map(([x,w])=>[x,r.floor,w]),...r.platforms,...r.oneWayPlatforms??[]].some(([x,y,w])=>y===p.y&&p.x>=x+8&&p.x<=x+w-8);
 const edges=[];
 for(const id of FROST_CROWN_ROUTES){
@@ -22,7 +23,7 @@ assert.equal(map.paths.size,28,'28 new corridors routed around occupied rooms');
 for(const id of FROST_CROWN_ROOMS)for(const k of [id,crownGoal(id)])assert(crownMessages[k].length===3&&crownMessages[k].every(t=>t.trim()));
 for(const id of ids)assert(floor(ROOMS[id].save,ROOMS[id]),id+' rest on solid footing');
 const storage=new Map();Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}});
-const old={...init,room:'observatory',visited:ROOM_IDS.filter(id=>!isCrownRoom(id)),discovered:ROUTE_IDS.filter(id=>!isCrownRoute(id))};
+const old={...init,room:'observatory',visited:atSixty.rooms.filter(id=>!isCrownRoom(id)),discovered:atSixty.routes.filter(id=>!isCrownRoute(id))};
 storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...old,version:21}));assert.deepEqual(readChronicleSave(),old);
 function rig(p=init){
  const g=createChronicle(p,414);
@@ -51,7 +52,7 @@ b.door('trellisClasp','trellisChimney');b.walk(392);for(let i=0;i<970&&!(b.g.pla
 assert(b.g.player.y<286,'climb using the elevator: '+b.g.player.y);
 b.walk(488);b.hop(574,273);b.walk(651);b.hop(722,228);
 b.door('crownPipe','cisternCanopy');b.door('crownPipe','trellisChimney');
-const entire={...b.g.progress,visited:[...ROOM_IDS],discovered:[...ROUTE_IDS],room:'skywatchLedge'};assert(writeChronicleSave(entire));assert.deepEqual(readChronicleSave(),entire);
+const entire={...b.g.progress,visited:atSixty.rooms,discovered:atSixty.routes,room:'skywatchLedge'};assert(writeChronicleSave(entire));assert.deepEqual(readChronicleSave(),entire);
 storage.set(CHRONICLE_SAVE_KEY,JSON.stringify({...entire,version:21}));assert.equal(readChronicleSave(),null);
 const noGoal={...b.g.progress,room:'cisternCanopy',visited:['hall','cisternCanopy'],discovered:['sapwheelLatch']};assert(writeChronicleSave(noGoal));assert.equal(readChronicleSave(),null,'disconnected future region cannot be restored');
 console.log('PASS: 60 physical rooms, 28 reciprocal new corridors and localized map; routes via planting trench/trellis lift, waterworks lock and dry recovery, v21→22, no early shortcut.');

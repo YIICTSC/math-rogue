@@ -1,3 +1,4 @@
+import {isSpineRoute} from './backstageSpineRegistry';
 import {
   bakeScene, formBevel, formRound, hexToLinear, makeStyle, paintSurface, patternOf, shapeEllipse, shapePoly, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
@@ -91,7 +92,7 @@ export function buildBoundaryCastle(w,h){
         for(let n=78;n<y;n+=7)props.rect(x-3,n,6,2,brass[3]);
       }
       for(const {x,y} of CASTLE_RECEIVERS)stonework(L.fixtures,shapeRect(x-13,y-26,26,50),.555);
-      for(const {at:{x,y}} of room.passages){
+      for(const {at:{x,y}} of room.passages.filter(p=>!isSpineRoute(p.link))){
         const contour=arch(x-20,y-59,40,59);
         props.poly(contour,stone[0]);
         for(let i=1;i<contour.length;i++)props.line(...contour[i-1],...contour[i],brass[3],4);

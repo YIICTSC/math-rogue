@@ -1,3 +1,4 @@
+import { SPINE_GEOMETRY,SPINE_PORTALS,canOpenSpineGate,isSpineGate,type SpineGate } from './backstageSpineRegistry.ts';
 import { FROST_CROWN_GEOMETRY } from './frostCrownRegistry.ts';
 import { SNOWGLASS_CONNECTORS } from './snowglassRooms.ts';
 import { canOpenStarwind } from './starwindLighthouseRooms.ts';
@@ -13,7 +14,7 @@ import { TIDE_ANNEX_GEOMETRY, TIDE_ANNEX_CONNECTORS, canOpenTideAnnexShortcut } 
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
 export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide'
-  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark' | 'gateWarden' | 'endEcho' | 'classroomMemory' | 'daybreak' | 'belfryMemory' | 'resonanceReturn' | 'tideAnnexLoop'|'sapwheelLatch'|'seedReturn'|'starwindCharge'|'starwindSummit';
+  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark' | 'gateWarden' | 'endEcho' | 'classroomMemory' | 'daybreak' | 'belfryMemory' | 'resonanceReturn' | 'tideAnnexLoop'|'sapwheelLatch'|'seedReturn'|'starwindCharge'|'starwindSummit'|SpineGate;
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -146,6 +147,7 @@ export const ROOMS: Record<RoomId, Room> = {
       { link: 'index', at: { x: 1159, y: 214 }, to: 'hall', spawn: { x: 885, y: 300 }, requires: 'index' },
       { link: 'elcionGate', at: { x: 935, y: 214 }, to: 'elcion', spawn: { x: 129, y: 300 }, requires: 'index' },
       { link: 'elcionReturn', at: { x: 1084, y: 214 }, to: 'elcion', spawn: { x: 1618, y: 300 }, requires: 'lantern' },
+      ...SPINE_PORTALS.library,
     ],
     platforms: [[258, 551, 108, 13], [487, 550, 127, 14], [667, 479, 54, 14], [858, 214, 374, 18]],
     climbWalls: [[691, 162, 30, 331], [827, 214, 31, 386]],
@@ -170,6 +172,7 @@ export const ROOMS: Record<RoomId, Room> = {
       { link: 'tideGate', at: { x: 1648, y: 272 }, to: 'temple', spawn: { x: 146, y: 500 }, requires: 'phase' },
       { link: 'tideReturn', at: { x: 1480, y: 272 }, to: 'temple', spawn: { x: 1518, y: 500 }, requires: 'tide' },
       { link: 'boundaryReturn', at: { x: 1092, y: 272 }, to: 'boundaryCastle', spawn: { x: 1367, y: 230 }, requires: 'boundaryMark' },
+      ...SPINE_PORTALS.clocktower,
     ],
     platforms: [[425, 275, 221, 15], [1050, 272, 630, 18]],
     movingPlatforms: [
@@ -269,6 +272,7 @@ export const ROOMS: Record<RoomId, Room> = {
       {link:'castleGate',at:{x:81,y:CASTLE_FLOOR},to:'gravityGallery',spawn:{x:1364,y:GRAVITY_FLOOR}},
       {link:'boundaryReturn',at:{x:1437,y:230},to:'clocktower',spawn:{x:1117,y:272},requires:'boundaryMark'},
       {link:'twinGate',at:{x:1255,y:230},to:'twinGate',spawn:{x:142,y:380},requires:'boundaryMark'},
+      ...SPINE_PORTALS.boundaryCastle,
     ],
     platforms:[[327,335,104,13],[449,279,104,13],[506,230,120,14],
       [748,285,30,105],[833,230,123,15],[1150,254,36,136],[1185,230,305,16]],
@@ -314,6 +318,7 @@ export const ROOMS: Record<RoomId, Room> = {
   ...FLUME_REACH_GEOMETRY,
   ...MINE_GARDEN_GEOMETRY,
   ...FROST_CROWN_GEOMETRY,
+  ...SPINE_GEOMETRY,
 };
 
 export function isChronicleWater(room: RoomId, point: Point, vaultWater = VAULT_LOW_WATER, tick=0) {
@@ -346,6 +351,7 @@ export function clockShutterAt(tick: number, player: Point): 'open' | 'warning' 
 }
 
 export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
+  if(isSpineGate(passage.requires))return canOpenSpineGate(progress,passage.requires);
   switch (passage.requires) {
     case 'leap': return progress.leap;
     case 'sluice': return progress.relays === ALL_RELAYS;

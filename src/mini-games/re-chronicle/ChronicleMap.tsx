@@ -1,3 +1,4 @@
+import {SPINE_GATE_LABELS} from './backstageSpineRegistry';
 import {STARWIND_GATE_LABELS} from './starwindLighthouseRooms';
 import { useState } from 'react';
 import { X } from 'lucide-react';
@@ -19,7 +20,7 @@ for (const from of ROOM_IDS) {
   }
 }
 const words = {
-  ...STARWIND_GATE_LABELS,
+  ...STARWIND_GATE_LABELS,...SPINE_GATE_LABELS,
   sapwheelLatch:['灌水輪で開く','みずの わで ひらく','Opens at the irrigation wheel'],
   seedReturn:['風種小屋から開く','かぜたねの こやから ひらく','Opens from the seed loft'],
   tideAnnexLoop:TIDE_ANNEX_GATE_LABEL,

@@ -1,4 +1,4 @@
-import {isCrownRoom,isCrownRoute} from '../src/mini-games/re-chronicle/frostCrownRegistry.ts';
+import {atForty} from './re-chronicle-era-fixtures.mjs';
 import assert from 'node:assert/strict';
 import {CHRONICLE_SAVE_KEY,ROOM_IDS,ROUTE_IDS,newChronicleProgress,readChronicleSave,writeChronicleSave} from '../src/mini-games/re-chronicle/save.ts';
 import {ROOMS} from '../src/mini-games/re-chronicle/world.ts';
@@ -9,7 +9,7 @@ import {traceDiscoveredRoute} from '../src/mini-games/re-chronicle/mapRoute.ts';
 const storage=new Map();
 Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}});
 const read=save=>{storage.set(CHRONICLE_SAVE_KEY,JSON.stringify(save));return readChronicleSave();};
-assert.equal(ROOM_IDS.filter(id=>!isCrownRoom(id)).length,40);
+assert.equal(atForty.rooms.length,40);
 assert.deepEqual(Object.keys(ROOMS).sort(),[...ROOM_IDS].sort());
 assert.equal(new Set(ROUTE_IDS).size,ROUTE_IDS.length,'ferry must have one ID');
 assert.equal(rooms.length,10);assert.equal(routes.length,15);
@@ -26,7 +26,7 @@ for(const {id,from,to} of edges){
 for(const id of rooms)for(const key of [id,reachGoal(id)])assert(reachMessages[key].length===3&&reachMessages[key].every(x=>x.trim()));
 const old=newChronicleProgress();
 for(const k in old)if(typeof old[k]==='boolean')old[k]=true;
-Object.assign(old,{room:'oreWeir',hero:'ren',relays:3,forgeValves:3,boundaryMirrors:3,visited:ROOM_IDS.filter(id=>!isCrownRoom(id)&&!isReachRoom(id)),discovered:ROUTE_IDS.filter(id=>!isCrownRoute(id)&&!routes.includes(id))});
+Object.assign(old,{room:'oreWeir',hero:'ren',relays:3,forgeValves:3,boundaryMirrors:3,visited:atForty.rooms.filter(id=>!isReachRoom(id)),discovered:atForty.routes.filter(id=>!routes.includes(id))});
 old.fieldGear.owned=['folioVest'];old.fieldGear.equipped.armor='folioVest';
 assert.deepEqual(read({...old,version:20}),old);
 assert.equal(traceDiscoveredRoute(old,'saltglassBasin'),null,'no route before it is found');
@@ -41,7 +41,7 @@ assert.deepEqual(result,game.progress);assert.equal(result.hero,'ren');assert.eq
 const reload=createChronicle(result,640);assert.equal(reload.progress.room,'saltglassBasin');assert.equal(reload.player.y,ROOMS.saltglassBasin.save.y);
 assert(traceDiscoveredRoute(result,'oreWeir').some(p=>p.link==='saltpanEscape'));
 assert.equal(traceDiscoveredRoute(result,'canopyExchange'),null);
-const complete={...result,room:'canopyExchange',visited:ROOM_IDS.filter(id=>!isCrownRoom(id)),discovered:ROUTE_IDS.filter(id=>!isCrownRoute(id))};
+const complete={...result,room:'canopyExchange',visited:atForty.rooms,discovered:atForty.routes};
 assert.deepEqual(read({...complete,version:21}),complete,'a fully explored loop and equipment can be restored');
 assert.equal(read({...complete,version:20}),null);
 assert.equal(read({...complete,version:21,discovered:old.discovered}),null);
