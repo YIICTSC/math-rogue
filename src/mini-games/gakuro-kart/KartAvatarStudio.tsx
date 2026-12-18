@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import type { LanguageMode } from '../../types';
 import type { KartAvatar } from './avatar';
 import './kartAvatarStudio.css';
@@ -57,4 +57,27 @@ export default function KartAvatarStudio({value, onChange, languageMode, section
     </nav>
     {active==='face'&&custom&&<p>{t(['顔パーツは選んだ素体のままです。体・肌の色は調整できます。','かおは えらんだ パーツのままです。はだの いろは かえられます。','Your base keeps its face parts. You can adjust its skin tone.'])}</p>}
   </>;
+}
+
+// Small original diagrams make neighboring parts easier to distinguish at a glance.
+const outlines = [
+  'M16 4c-7 0-10 5-10 10 0 7 5 13 10 13s10-6 10-13C26 9 23 4 16 4Z',
+  'M16 5C8 5 4 9 4 15s4 10 12 10 12-4 12-10S24 5 16 5Z',
+  'M16 4C9 4 5 9 6 15l7 11q3 3 6 0l7-11C27 9 23 4 16 4Z',
+  'M16 6C8 1 3 8 7 16q4 7 9 11 5-4 9-11C29 8 24 1 16 6Z',
+  'M9 5h14q4 0 4 4v12q0 5-5 5H10q-5 0-5-5V9q0-4 4-4Z',
+];
+const eyes = [
+  'M3 15q5-9 10 0-5 8-10 0Zm16 0q5-9 10 0-5 8-10 0Z',
+  'M2 15q6-7 12 0-6 6-12 0Zm16 0q6-7 12 0-6 6-12 0Z',
+  'M2 16q6-7 12-3-5 7-12 3Zm16-3q6-4 12 3-7 4-12-3Z',
+  'M2 17q6-8 12-3-5 7-12 3Zm16-3q6-5 12 3-7 4-12-3Z',
+  'M2 13q6-4 12 3-7 4-12-3Zm16 3q6-7 12-3-5 7-12 3Z',
+  'M8 10a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm16 0a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z',
+  'M8 12a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm16 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z',
+];
+export function AvatarOptionGlyph({kind,index}: {kind:'faceShape'|'faceStyle'|'eyeStyle';index:number}) {
+  return <svg className="gk-studio-glyph" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    {kind==='eyeStyle'?<><path d={eyes[index]} /><circle cx="8" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="24" cy="15" r="1.2" fill="currentColor" stroke="none"/></>:<><path d={outlines[kind==='faceShape'?index:0]}/><path d="M12 13h.01M20 13h.01M13 19q3 3 6 0"/>{kind==='faceStyle'&&index===1&&<path d="M8 17h3m10 0h3" className="gk-studio-cheek"/>}{kind==='faceStyle'&&index===2&&<path d="M8 16h.01m3 1h.01m10 0h.01m3-1h.01"/>}{kind==='faceStyle'&&index===3&&<path d="M22 16h.01"/>}</>}
+  </svg>;
 }

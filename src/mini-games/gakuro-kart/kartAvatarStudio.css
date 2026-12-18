@@ -66,3 +66,8 @@
 .gk-avatar-studio .gk-avatar-swatches button[aria-pressed=true] {border-color:var(--studio-aqua);box-shadow:0 0 0 2px var(--studio-aqua)}
 .gk-avatar-studio .gk-avatar-swatches {padding:2px}
 .gk-ready-card .online-collection-controls .gk-avatar-studio button {min-height:44px!important}
+.gk-avatar-studio :is(.gk-faceShape,.gk-faceStyle,.gk-eyeStyle) button {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+}
+.gk-studio-glyph {width:27px;height:27px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.gk-studio-glyph .gk-studio-cheek {stroke:#f7aab7;stroke-width:2.8}
