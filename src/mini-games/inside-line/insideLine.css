@@ -231,3 +231,5 @@
 
 .inl .inl-line.guess>span{background:#fff0ed;color:#55212d;border:1px solid #d9878e}
 .inl .inl-line.guess>span strong{font-weight:850}
+
+.inl-recovery{flex:none;background:#243a53;color:#fff2c0;border-block:1px solid #a89055;text-align:center;padding:4px 8px;font-size:.875rem;line-height:1.3}

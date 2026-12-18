@@ -42,7 +42,10 @@ try{
    const from="const configure={host:'0.peerjs.com',port:443,secure:true,path:'/'};";
    assert(source.includes(from));
    const normal=source.replace(from,"const configure={host:'127.0.0.1',port:"+server.address().port+",secure:false,path:'/',config:{iceServers:[]}};")
-     .replace('export function connectInside(', 'function connectInsideRtc(');
+     .replace('export function connectInside(', 'function connectInsideRtc(')
+     .replace("    if(closed||leaving||match||linked?.open)return;","    if((window as any).__insideHoldLink||closed||leaving||match||linked?.open)return;")
+     .replace('    linked=channel;attemptAt=Date.now();previous?.close();','    linked=channel;attemptAt=Date.now();previous?.close();(window as any).__insideDrop=()=>channel.close();')
+     .replace("      if(p.kind==='state'&&p.view", "      if(p.kind==='state'&&(window as any).__insideDropSnapshot){(window as any).__insideObservedDrop=true;return;}\n      if(p.kind==='state'&&p.view");
    return {loader:'ts',contents:normal+`
     // A deterministic 40-seat room for UI sizing only; the 3 browser round below still uses RTC.
     export function connectInside(...args:Parameters<typeof connectInsideRtc>){
@@ -327,12 +330,31 @@ try{
  assert(played.some(c=>c.type==='poker_play'&&c.mode==='OLD'));
  assert.equal(played.filter(c=>c.type==='poker_play'&&c.mode==='NEW').length,1);
  assert.equal(cues.filter(c=>c==='math').length,1);
+ const reconnecting=pages[1],snapshotClient=pages[2];
+ if(!live){
+  await snapshotClient.evaluate(()=>{window.__insideDropSnapshot=true;});
+ }
  await button(host,'次のラウンドへ').click();
- await Promise.all(pages.map(p=>phase(p,'lobby')));
+ await phase(host,'lobby');
  assert.equal(await limit.inputValue(),'2');
+ if(!live){
+  await snapshotClient.waitForFunction(()=>window.__insideObservedDrop===true);
+  await phase(snapshotClient,'result');
+  await snapshotClient.evaluate(()=>{window.__insideDropSnapshot=false;});
+  // A later heartbeat notices the missed state even without another host action.
+  await phase(snapshotClient,'lobby');
+  await reconnecting.evaluate(()=>{window.__insideHoldLink=true;window.__insideDrop();});
+  await reconnecting.getByRole('status').filter({hasText:'通信を再接続しています'}).waitFor();
+ }else await Promise.all(pages.map(p=>phase(p,'lobby')));
  await limit.selectOption('1');
  await button(host,'ゲーム開始').click();
+ await phase(host,'topic');
+ if(!live)await reconnecting.evaluate(()=>{window.__insideHoldLink=false;});
  await Promise.all(pages.map(p=>phase(p,'topic')));
+ if(!live){
+  assert.equal(await reconnecting.locator('.inl-count').innerText(),'3/40');
+  assert.equal(await reconnecting.getByRole('status').filter({hasText:'通信を再接続しています'}).count(),0);
+ }
  for(const p of pages)if(await button(p,'分かる').count())await button(p,'分かる').click();
  await Promise.all(pages.map(p=>phase(p,'insider')));
  for(const p of pages)await button(p,'確認した').click();

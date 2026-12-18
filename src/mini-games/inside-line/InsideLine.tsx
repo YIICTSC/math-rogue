@@ -19,7 +19,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   const [profileOpen,setProfileOpen]=useState(false),[linkFallback,setLinkFallback]=useState(false);
   const [draft,setDraft]=useState(''),[copy,setCopy]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   useInsideMusic(direct||!!inviteCode,state?.phase??'entry',state?.found===true);
-  const [time,setTime]=useState(Date.now()),[exit,setExit]=useState(false);
+  const [time,setTime]=useState(Date.now()),[exit,setExit]=useState(false),[recovering,setRecovering]=useState(false);
   const offset=useRef(0),wire=useRef<ReturnType<typeof connectInside>|null>(null);
   const transcript=useRef<HTMLDivElement>(null);
   const timeSettings=useRef<HTMLDialogElement>(null);
@@ -33,20 +33,20 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   useEffect(()=>setDraft(''),[state?.round,state?.turn]);
   const connect=(mode:'host'|'join')=>{
     if(busy||inviteCode&&mode==='host'||mode==='join'&&code.length!==10)return;
-    wire.current?.dispose();setError('');setBusy(true);
+    wire.current?.dispose();setError('');setRecovering(false);setBusy(true);
     try{
-      wire.current=connectInside(mode,code,(view,key,shift)=>{setState(view);setRoom(key);offset.current=shift;setBusy(false);},message=>{wire.current=null;setError(message);setBusy(false);setState(undefined);setRoom('');},profile,hostSpectates);
+      wire.current=connectInside(mode,code,(view,key,shift)=>{setState(view);setRoom(key);offset.current=shift;setBusy(false);},message=>{wire.current=null;setError(message);setRecovering(false);setBusy(false);setState(undefined);setRoom('');},profile,hostSpectates,setRecovering);
     }catch{setError(t('接続を開始できませんでした。','Could not start the connection.'));setBusy(false);}
   };
   const playing=!!state&&state.phase!=='lobby'&&state.phase!=='result';
   useEffect(()=>{onPlayingChange?.(playing);},[onPlayingChange,playing]);
   const back=()=>{
-    wire.current?.dispose();wire.current=null;
+    if(wire.current?.leave)wire.current.leave();else wire.current?.dispose();wire.current=null;
     if(!direct){onBack?.();return;}
-    setState(undefined);setRoom('');setBusy(false);setExit(false);setError('');
+    setState(undefined);setRoom('');setBusy(false);setExit(false);setRecovering(false);setError('');
     setDraft('');setCopy(false);setLinkFallback(false);setProfileOpen(false);
   };
-  const a=(type:string,extra?:Record<string,unknown>)=>wire.current?.act({type,...extra});
+  const a=(type:string,extra?:Record<string,unknown>)=>!recovering&&wire.current?.act({type,...extra});
   const send=(type:'ask'|'guess')=>{if(draft.trim()&&a(type,{text:draft.trim()}))setDraft('');};
   const label=(id?:string)=>{
     const player=state?.players.find(p=>p.id===id);
@@ -73,7 +73,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   const urgency=roundSeconds!==null&&roundSeconds>0&&roundSeconds<=20?(roundSeconds<=10?'critical':'warning'):undefined;
   const deciding=state?.phase==='judge';
   const solved=state?.chat.slice().reverse().find(line=>line.kind==='solved');
-  const examplesAvailable=canAsk&&seconds!==0&&!exit;
+  const examplesAvailable=canAsk&&seconds!==0&&!exit&&!recovering;
   useEffect(()=>{if(!examplesAvailable)examples.current?.close();},[examplesAvailable,state?.round]);
   useEffect(()=>{
     const dialog=verdict.current;
@@ -93,6 +93,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   return <div className="inl" data-testid="inside-line" data-phase={state?.phase??'entry'} data-urgency={urgency}>
     <header>{direct&&!state&&!busy?<span/>:<button className="inl-back" type="button" onClick={()=>state||busy?setExit(true):back()}>{t('戻る','Back')}</button>}<div className="inl-brand"><b>INSIDE LINE</b><small>{t('インサイドライン','DEDUCTION ROOM')}</small></div>
       <span className="inl-count">{state?state.players.length+'/40':inviteCode?'INVITE':direct?'ONLINE':'DEBUG'}</span></header>
+    {recovering&&state&&<div role="status" className="inl-recovery">{t('通信を再接続しています。つながると現在の場面に戻ります。','Reconnecting. You’ll return to the current game screen.')}</div>}
     {!state?<main className="inl-home">
       <section className="inl-ticket inl-title-card">
         <img className="inl-title-art" src={titleIllustration} alt={t('青空の下、仲間とヒントを見つける探偵たち','Young investigators sharing clues under a blue sky')} width="1200" height="672" decoding="async"/>
@@ -137,7 +138,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
           {history(state)}
         </div>
       </>}
-      <div className="inl-controls">
+      <div className="inl-controls" inert={recovering||undefined}>
         {canAnswer&&<section className="inl-answer-panel" aria-label={t('回答する','Reply now')}>
           <div className="inl-answer-prompt" aria-live="polite"><strong>{t('質問に答える','Reply to the question')}</strong>{pendingInput&&<span>{pendingInput.text}</span>}</div>
           <div className="inl-answer-buttons">{(['はい','いいえ','わからない'] as const).map((value,i)=><button key={value} type="button" onClick={()=>a('answer',{text:value})}>{t(value,['YES','NO','Not sure'][i])}</button>)}</div>
@@ -214,7 +215,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
         {solved&&<p className="inl-verdict-word">{solved.text}</p>}
         <h2 id="inside-verdict-title">{t('正解者はインサイダー？','Was the correct guesser the Insider?')}</h2>
         <p className="inl-verdict-name"><InsideAvatar profile={state.players.find(p=>p.id===state.guesser)}/>{label(state.guesser)}</p>
-        {state.role!=='観戦'&&!state.voted?<div className="inl-verdict-actions">
+        {recovering?<p role="status">{t('通信を再接続しています。','Reconnecting…')}</p>:state.role!=='観戦'&&!state.voted?<div className="inl-verdict-actions">
           <button type="button" autoFocus onClick={()=>a('vote',{value:'yes'})}>YES</button>
           <button type="button" onClick={()=>a('vote',{value:'no'})}>NO</button>
         </div>:<p role="status">{state.role==='観戦'?t('観戦中：投票を待っています','Spectating: waiting for votes'):t('投票しました','Vote submitted')}</p>}
