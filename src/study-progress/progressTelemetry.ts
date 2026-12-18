@@ -1,4 +1,8 @@
 import { SUBJECT_CATEGORIES } from '../subjectConfig';
+import { ENGLISH_GRADE_UNITS } from '../englishUnitConfig';
+import { NATIVE_ENGLISH_GRADE_UNITS } from '../nativeEnglishUnitConfig';
+import { SCIENCE_GRADE_UNITS } from '../scienceUnitConfig';
+import { SOCIAL_GRADE_UNITS } from '../socialUnitConfig';
 import type { AssignmentAnswerRecord } from '../types';
 
 export type StudyProgressSummary = { unit: string; correct: number; gameProgress: number };
@@ -18,6 +22,16 @@ for (const category of SUBJECT_CATEGORIES) {
   }
 }
 
+for (const unit of [
+  ...Object.values(ENGLISH_GRADE_UNITS).flat(),
+  ...Object.values(NATIVE_ENGLISH_GRADE_UNITS).flatMap(grades => Object.values(grades).flat()),
+  ...Object.values(SCIENCE_GRADE_UNITS).flat(),
+  ...Object.values(SOCIAL_GRADE_UNITS).flat(),
+]) {
+  if (!labels.has(unit.mode)) labels.set(unit.mode, unit.name);
+}
+
+export const STUDY_PROGRESS_NOT_STARTED = '未着手';
 let active: Binding | undefined;
 
 function count(value: number, limit: number): number {
@@ -29,7 +43,7 @@ function remember(set: Set<string>, value: string) {
   if (set.size > 4096) set.delete(set.values().next().value!);
 }
 
-function unitLabel(mode: string): string {
+export function studyProgressUnitLabel(mode: string): string {
   return mode === 'ASSIGNMENT_CUSTOM' ? 'オリジナル問題' : (labels.get(mode) || '学習問題').slice(0, 40);
 }
 
@@ -55,8 +69,8 @@ export function bindStudyProgressTelemetry(
   const binding: Binding = {
     assignmentId,
     summary: {
-      unit: previous?.summary.unit || '未着手',
-      correct: Math.max(count(baseline.correct, 99999), previous?.summary.correct ?? 0),
+      unit: previous?.summary.unit || STUDY_PROGRESS_NOT_STARTED,
+      correct: Math.max(count(baseline.correct, 9999), previous?.summary.correct ?? 0),
       gameProgress: Math.max(count(baseline.gameProgress, 100), previous?.summary.gameProgress ?? 0),
     },
     publish,
@@ -82,8 +96,8 @@ export function recordStudyProgressAnswer(record: AssignmentAnswerRecord) {
   const increments = record.correct && (!(record.isRetry || record.mode === 'ASSIGNMENT_CUSTOM') || !isRepeated);
   if (record.correct && uniqueKey) remember(binding.correctKeys, uniqueKey);
   update(binding, {
-    unit: unitLabel(record.mode),
-    correct: count(binding.summary.correct + (increments ? 1 : 0), 99999),
+    unit: studyProgressUnitLabel(record.mode),
+    correct: count(binding.summary.correct + (increments ? 1 : 0), 9999),
     gameProgress: binding.summary.gameProgress,
   });
 }

@@ -8,8 +8,12 @@ const bundle = await build({
   stdin: { contents: telemetry, loader: 'ts', resolveDir: fileURLToPath(new URL('../src/study-progress/', import.meta.url)) },
   bundle: true, write: false, platform: 'node', format: 'esm',
 });
-const { bindStudyProgressTelemetry: bind, recordStudyProgressAnswer: answer, recordStudyProgressStage: stage } =
+const { bindStudyProgressTelemetry: bind, recordStudyProgressAnswer: answer, recordStudyProgressStage: stage, studyProgressUnitLabel, STUDY_PROGRESS_NOT_STARTED } =
   await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64'));
+assert.equal(STUDY_PROGRESS_NOT_STARTED, '未着手');
+assert.equal(studyProgressUnitLabel(''), '学習問題');
+assert.equal(studyProgressUnitLabel('ASSIGNMENT_CUSTOM'), 'オリジナル問題');
+assert.notEqual(studyProgressUnitLabel('SCIENCE_3_1'), '学習問題');
 const events = [];
 const record = { assignmentId: 'a', mode: 'MULTIPLICATION', correct: true, question: 'private text', selectedAnswer: 'private answer', unitName: 'untrusted title', problemKey: 'problem-1', pointReceipt: 'receipt-1', elapsedMs: 10, answeredAt: '2026-12-18T00:00:00Z' };
 answer(record);
