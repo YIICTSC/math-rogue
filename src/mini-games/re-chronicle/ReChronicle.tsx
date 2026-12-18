@@ -9,6 +9,8 @@ import portraitArt from './art/resonance-portrait.webp';
 import resonanceArt from './art/resonance.webp';
 import lastBellArt from './art/last-bell.webp';
 import { LAST_BELL_HP } from './lastBell';
+import { CANTOR_MAX_HP } from './echoCantor';
+import { getChronicleFieldNotes } from './fieldNotes';
 import daybreakArt from './art/daybreak.webp';
 import titleArt from './art/title.webp';
 import twilightArt from './art/twilight.webp';
@@ -47,6 +49,27 @@ import './reChronicle.css';
 
 type Text = readonly [japanese: string, hiragana: string, english: string];
 const message = {
+  echoBelfry:['忘れ音の鐘楼','わすれねの しょうろう','Echo Belfry'],
+  cantor:['欠音の調律師','かけおとの ちょうりつし','Keeper of the Lost Note'],
+  tuneBelfry:['音叉を鳴らす','おんさを ならす','Ring the tuning fork'],
+  daybreakLocked:['朝の光が差すと、この扉は開く。','あさの ひかりが さすと、この とびらは ひらく。','This door opens in the light of daybreak.'],
+  cantorAwake:['音が返ってきた。次は、どちらの高さ？','おとが かえってきた。つぎは、どちらの たかさ？','The bell answers. Is the next note low or high?'],
+  cantorGuard:['まだ響きが残っている。光る隙に、音に合う仲間で応えよう。','まだ おとが のこっている。ひかる すきに、おとに あう なかまで こたえよう。','Wait for the opening. Answer the note with the matching hero.'],
+  belfryMemory:['鐘の響きを図鑑に記録した。','かねの ひびきを ずかんに きろくした。','The bell’s echo is now in your field notes.'],
+  belfryIntro:['三つ並んだ鐘のうち、一つだけが鳴らない。低い響きは床を走り、高い響きは頭上を渡る。足元の音叉を鳴らすと、調律師がこちらを振り返った。','みっつの かねの うち、ひとつだけが ならない。ひくい おとは ゆかを はしり、たかい おとは あたまの うえを とおる。おんさの そばに、ちょうりつしが いる。','One of the three bells is silent. Low notes skim the floor; high ones cross overhead. Beside a tuning fork, the keeper waits.'],
+  belfryEnter:['鐘の音を聴く','かねの おとを きく','Listen to the bells'],
+  belfryFind:['寄り道：記憶の教室から鐘楼へ','よりみち：きおくの きょうしつから しょうろうへ','Optional: find the belfry in the remembered classroom'],
+  belfryDoorGoal:['寄り道：鐘楼の扉を探す','よりみち：しょうろうの とびらを さがす','Optional: find the belfry door'],
+  belfryTuneGoal:['舞台の音叉を鳴らす','ぶたいの おんさを ならす','Ring the tuning fork on stage'],
+  belfryDuelGoal:['合図を見て、ふたりで鐘に応える','あいずを みて、ふたりで かねに こたえる','Read the cue and answer as a pair'],
+  belfryReturn:['西の扉から教室に戻れる','にしの とびらから きょうしつに もどれる','Return to the classroom by the west door'],
+  cantorLow:['低い音：跳んで床の波を越える','ひくい おと：とんで ゆかの なみを こえる','Low note: jump over the floor wave'],
+  cantorHigh:['高い音：地面でやり過ごす','たかい おと：じめんで やりすごす','High note: stay on the ground'],
+  cantorSlash:['今！ 高校生で近づいて斬る','いま！ こうこうせいで ちかづいて きる','Opening! Move close and slash as the student'],
+  cantorStar:['今！ あかりの星弾で応える','いま！ あかりの せいだんで こたえる','Opening! Use Akari’s Star Shot'],
+  belfryPage:['なくした音の頁','なくした おとの ぺえじ','A Page for the Missing Note'],
+  belfryAfter:['朝の教室に、三つ目の鐘が届いた。あかりは五線紙の空白に、小さな星をひとつ描いた。「これなら、また聴きに来られるね」','あさの きょうしつに、みっつめの かねが とどいた。あかりは がくふの あいた ところに、ちいさな ほしを かいた。「これなら、また ききに こられるね」','The third bell reaches the classroom. In the empty space on the staff, Akari draws one little star. “Now we’ll know where to come and hear it again.”'],
+  belfryClose:['鐘の余韻を聴く','かねの よいんを きく','Listen to the last echo'],
   back: ['戻る','もどる','Back'],
   subtitle: ['失われた世界の記憶','うしなわれた せかいの きおく','Memories of a Lost World'],
   ringBell:['最後の鐘を鳴らす','さいごの かねを ならす','Ring the last bell'],
@@ -330,6 +353,8 @@ const message = {
 } satisfies Record<string, Text>;
 
 const stories={
+  echoBelfry:{heading:'echoBelfry',body:'belfryIntro',confirm:'belfryEnter',art:clocktowerArt,aria:'echoBelfry'},
+  belfryRefrain:{heading:'belfryPage',body:'belfryAfter',confirm:'belfryClose',art:classroomNotebookArt,aria:'belfryPage'},
   keeper:{heading:'lastBell',body:'bellStory',confirm:'freeClock',art:lastBellArt,aria:'lastBell'},
   daybreak:{heading:'daybreak',body:'finale',confirm:'roam',art:daybreakArt,aria:'daybreak'},
   akari:{heading:'akari',body:'meeting',confirm:'meetingConfirm',art:meetingArt,aria:'joined'},
@@ -362,8 +387,9 @@ type Controls={ held: Map<string,Command>; taps: Set<Command> };
 const getHud=(game:Game)=>({
   ...game.progress, starTide:game.starTide, gravity:game.player.gravity, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
   classroomPhase:game.classroomPhase, classroomCenter:game.progress.room==='rememberedClassroom'&&game.player.x>=548,
-  bossType:game.lastBell?'lastBell':game.gateWarden?'gateWarden':game.warden?'warden':game.bell?'bell':game.prism?'prism':undefined,
-  bossMode:currentBoss(game)?.mode,bossHp:currentBoss(game)?.hp??0,
+  bossType:game.cantor?'cantor':game.lastBell?'lastBell':game.gateWarden?'gateWarden':game.warden?'warden':game.bell?'bell':game.prism?'prism':undefined,
+  bossMode:game.cantor?.mode??currentBoss(game)?.mode,bossHp:game.cantor?.hp??currentBoss(game)?.hp??0,
+  cantorTone:game.cantor?.tone,
   bossWave:currentBoss(game)?.wave,bossPhase:currentBoss(game)?.phase,
   gateMirrors:game.gateWarden?.mirrors,
   wardenValves:game.warden?.valves??0,wardenHeat:Math.ceil((game.warden?.heat??0)/5),
@@ -421,11 +447,11 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     input.current.held.clear();input.current.taps.clear();meetingOpen.current=false;setMeeting(null);
   };
   const [hud,setHud]=useState<ReturnType<typeof getHud>>();
-  const majorBattle=(hud?.bossType==='lastBell'||hud?.bossType==='bell'||hud?.bossType==='warden'||hud?.bossType==='gateWarden')&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
+  const majorBattle=(hud?.bossType==='cantor'||hud?.bossType==='lastBell'||hud?.bossType==='bell'||hud?.bossType==='warden'||hud?.bossType==='gateWarden')&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
   const forgeScene=hud?.room==='furnace'||hud?.room==='kiln'||hud?.room==='furnaceWarden';
   const frostScene=hud?.room==='permafrost'||hud?.room==='frostSpire';
   const boundaryScene=hud?.room==='boundaryCastle'||hud?.room==='twinGate';
-  const memoryEndScene=hud?.room==='memoryEnd'||hud?.room==='rememberedClassroom';
+  const memoryEndScene=hud?.room==='echoBelfry'||hud?.room==='memoryEnd'||hud?.room==='rememberedClassroom';
   const observatoryScene=hud?.room==='observatory'||hud?.room==='gravityGallery';
   useEffect(()=>{
     if(majorBattle)return audioService.acquireBgmScene('dungeon_boss',{mode:'NEW'},25);
@@ -527,13 +553,13 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const direction=(Number(commands.includes('right'))-Number(commands.includes('left'))) as -1|0|1;
             const hp=current.player.hearts, enemy=current.guardian?.hp, attack=current.player.attack;
             const joined=current.progress.akariJoined, hero=current.progress.hero, dawn=current.progress.daybreak;
-            const previouslyVisited=current.progress.visited, previousNotice=current.notice, bossHp=currentBoss(current)?.hp;
+            const previouslyVisited=current.progress.visited, previousNotice=current.notice, bossHp=current.cantor?.hp??currentBoss(current)?.hp;
             const previousBellMode=current.bell?.mode, previousWardenMode=current.warden?.mode;
             const previousWardenValves=current.warden?.valves;
             const previousKick=current.player.kickLock, previousStarTide=current.starTide;
             const previousPhase=current.guardian?.phase, previousGravity=current.player.gravity;
             const previousMirrors=current.progress.boundaryMirrors, previousGateMirror=current.gateWarden?.mirrors;
-            const priorBell=current.lastBell?.mode;
+            const priorBell=current.lastBell?.mode, priorCantor=current.cantor?.mode, restoredNote=current.progress.belfryMemory;
             const previousGateMode=current.gateWarden?.mode;
             const previousClassroomPhase=current.classroomPhase, notebookRead=current.progress.classroomMemory;
             const previousBurst=current.burst;
@@ -542,6 +568,10 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             taps.clear();
             if(priorBell!==current.lastBell?.mode&&current.lastBell){
               audioService.playAttackEffectSound(current.lastBell.mode==='pulse'?'shockwave':current.lastBell.mode==='open'?'flash':'wind');
+            }
+            if(priorCantor!==current.cantor?.mode&&current.cantor){
+              if(current.cantor.mode==='sweep')audioService.playAttackEffectSound(current.cantor.tone==='low'?'shockwave':'wind');
+              if(current.cantor.mode==='open')audioService.playAttackEffectSound('flash');
             }
             if(!attack&&current.player.attack&&current.progress.hero==='ronin')audioService.playAttackEffectSound('slash');
             if(attack===22&&current.star&&current.progress.hero==='akari')audioService.playAttackEffectSound('flash');
@@ -555,7 +585,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(previousGravity!==current.player.gravity)audioService.playAttackEffectSound('wind');
             if(current.guardian?.kind==='dial'&&previousPhase!=='lunge'&&current.guardian.phase==='lunge')audioService.playAttackEffectSound('shockwave');
             if(hero!==current.progress.hero)audioService.playSound('select');
-            const remainingBossHp=currentBoss(current)?.hp;
+            const remainingBossHp=current.cantor?.hp??currentBoss(current)?.hp;
             if(bossHp!==undefined&&remainingBossHp!==undefined&&bossHp>remainingBossHp)audioService.playAttackEffectSound('impact');
             if(previousBellMode!=='wave'&&current.bell?.mode==='wave')audioService.playAttackEffectSound('shockwave');
             if(previousWardenMode!=='sweep'&&current.warden?.mode==='sweep')audioService.playAttackEffectSound('shockwave');
@@ -571,7 +601,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(practice.current)current.saveNeeded=false;
             if(current.saveNeeded){
               setSaveError(!syncSave(current));
-              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep','starChart','gravitySeal','balanceLens','boundaryMark','gateDefeated','endEcho','notebookRestored'].includes(current.notice))audioService.playSound('correct');
+              if(current.notice!==previousNotice&&current.notice&&['leap','memory','guardian','joined','relay','sluice','rootDefeated','prismDefeated','treeMemory','wallKick','archiveMemory','canopySeed','lanternDefeated','phaseDash','tideBreath','reefDefeated','bellDefeated','canalCooled','kilnCooled','kilnDefeated','wardenDefeated','frostStep','starChart','gravitySeal','balanceLens','boundaryMark','gateDefeated','endEcho','notebookRestored','belfryMemory'].includes(current.notice))audioService.playSound('correct');
             }
             accumulator-=tickMs;
             const entered=current.progress.room;
@@ -579,6 +609,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const interlude=!priorBell&&current.lastBell?'keeper':!dawn&&current.progress.daybreak?'daybreak':
               !joined&&current.progress.akariJoined?'akari':
               !notebookRead&&current.progress.classroomMemory?'notebook':
+              !restoredNote&&current.progress.belfryMemory?'belfryRefrain':
               firstVisit&&hasStory(entered)?entered:null;
             if(interlude){
               resetInput();meetingOpen.current=true;setMeeting(interlude);accumulator=0;break;
@@ -659,7 +690,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     tideLocked:'examine', tideBreath:'takeMemory', bellLocked:'examine',
     canalLocked:'examine', kilnLocked:'examine', remoteValve:'examine', wardenRemote:'examine', wardenLocked:'examine', frostStep:'takeFrostBoots',
     bootsLocked:'examine', chartLocked:'examine', starChart:'takeStarChart', gravitySeal:'takeGravitySeal', lensLocked:'examine', boundaryLocked:'examine', boundaryMark:'takeBoundaryMark', gateLocked:'examine', endEcho:'takeEndEcho',
-    echoLocked:'examine', classroomLocked:'examine',
+    echoLocked:'examine', classroomLocked:'examine', daybreakLocked:'examine', tuneBelfry:'tuneBelfry',
   };
   const interactionLabel=action?(contextLabels[action]??action):'examine';
   let goal:keyof typeof message='find';
@@ -693,11 +724,15 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   }
   if(hud?.room==='rememberedClassroom'&&hud.classroomMemory&&!hud.daybreak)
     goal=hud.bossType==='lastBell'?hud.bossPhase===1?'bellSlash':'bellStar':'bellReady';
-  if(hud?.room==='hall'&&hud.daybreak)goal='roam';
+  if(hud?.room==='hall'&&hud.daybreak)goal=hud.belfryMemory?'roam':'belfryFind';
+  if(hud?.room==='rememberedClassroom'&&hud.daybreak)goal=hud.belfryMemory?'roam':'belfryDoorGoal';
+  if(hud?.room==='echoBelfry')goal=hud.belfryMemory?'belfryReturn':hud.bossType==='cantor'?'belfryDuelGoal':'belfryTuneGoal';
   const maxHp=hud?maxChronicleHealth(hud):0;
   const story=meeting?stories[meeting]:null;
   const bossName=hud?.bossType??'prism';
-  const bossHint=bossName==='lastBell'?
+  const bossHint=bossName==='cantor'?
+    hud?.bossMode==='open'?(hud.cantorTone==='low'?'cantorSlash':'cantorStar'):(hud?.cantorTone==='low'?'cantorLow':'cantorHigh'):
+    bossName==='lastBell'?
     hud?.bossMode==='open'?hud.bossPhase===1?'bellSlash':'bellStar':hud?.bossWave==='ink'?'bellSidestep':'bellJump':
     hud?.bossMode==='open'?'prismOpen':hud?.bossMode==='fracture'?'prismShatter':
     hud?.bossMode==='venting'?'wardenWait':
@@ -705,7 +740,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     bossName==='warden'?hud?.bossWave==='catwalk'?'wardenCatwalk':'wardenFloor':
     hud?.bossMode==='surge'?hud.bossWave==='surface'?'bellRising':'bellFalling':
     bossName==='bell'?hud?.bossWave==='surface'?'bellSurface':'bellBottom':hud?.bossWave==='high'?'prismHigh':'prismLow';
-  const bossMax=bossName==='lastBell'?LAST_BELL_HP:bossName==='gateWarden'?GATE_WARDEN_HP:bossName==='warden'?FORGE_WARDEN_HP:bossName==='bell'?BELL_HP:PRISM_HP;
+  const bossMax=bossName==='cantor'?CANTOR_MAX_HP:bossName==='lastBell'?LAST_BELL_HP:bossName==='gateWarden'?GATE_WARDEN_HP:bossName==='warden'?FORGE_WARDEN_HP:bossName==='bell'?BELL_HP:PRISM_HP;
   const modal=!!meeting||lesson||showMap;
   const galleryArt=viewWidth===PORTRAIT_WIDTH?portraitArt:resonanceArt;
   return <main className="re-chronicle" data-adventure-screen data-gamepad-navigation-root
@@ -736,7 +771,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           {titleSave?.daybreak&&<button onClick={()=>setPanel('daybreak')}>{t('daybreak')}</button>}
         </div>
       </div>
-    </section> : <section className="rc-field" data-re-chronicle-room={hud.room} data-re-chronicle-hero={hud.hero}
+    </section> : <section className="rc-field" data-re-chronicle-room={hud.room} data-re-chronicle-belfry-memory={!!hud.belfryMemory} data-re-chronicle-hero={hud.hero}
       data-re-chronicle-relays={hud.relays} data-re-chronicle-wall-kick={hud.wallKick}
       data-re-chronicle-gravity={hud.gravity} data-re-chronicle-phase-dash={hud.phaseDash} data-re-chronicle-swimming={hud.swimming}
       data-gamepad-live={error||modal?undefined:'re-chronicle'}>
@@ -758,7 +793,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         <canvas ref={canvas} width={viewWidth} height={VIEW_HEIGHT} aria-label={t(hud.room)}/>
         {error&&<p className="rc-render-error" role="alert">{t('unavailable')}</p>}
         {(hud.notice||saveError)&&<p className="rc-notice" role="status">{t(saveError?'unsaved':hud.notice!)}</p>}
-        {!!hud.bossMode&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared'&&<div className="rc-boss" data-phase={hud.bossPhase} data-mode={hud.bossMode}>
+        {!!hud.bossMode&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared'&&<div className="rc-boss" data-boss={bossName} data-tone={hud.cantorTone} data-phase={hud.bossPhase} data-mode={hud.bossMode}>
           <div><b>{t(bossName)}</b><span>{t(bossHint)}</span></div>
           <progress max={bossMax} value={hud.bossHp} aria-label={t(bossName)}/>
           {bossName==='gateWarden'&&<div className="rc-coolant">
@@ -785,7 +820,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           <Droplets size={14} aria-hidden="true"/>{hud.tideBreath?<span>{t('air')} ∞</span>:
             <><span>{t('air')}</span><progress aria-label={t('air')} max={20} value={hud.air}/></>}
         </div>}
-        {showMap&&<ChronicleMap progress={hud} language={languageMode} name={t} onClose={toggleMap}/>}
+        {showMap&&<ChronicleMap progress={hud} notes={getChronicleFieldNotes(hud)} language={languageMode} name={t} onClose={toggleMap}/>}
         {story&&!endingOpen&&<section className="rc-meeting" role="dialog" aria-modal="true" aria-label={t(story.aria)} data-gamepad-modal
           style={{backgroundImage:`linear-gradient(90deg,#141222f5,#14122271 64%,#14122215),url("${story.art}")`}}>
           <div className="rc-meeting-copy">
