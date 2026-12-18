@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {createServer} from "vite";
+import {newChronicleProgress,CHRONICLE_SAVE_KEY,ROOM_IDS,ROUTE_IDS,readChronicleSave} from '../src/mini-games/re-chronicle/save.ts';
+const s=await createServer({configFile:false,css:{postcss:{plugins:[]}},esbuild:{jsx:'automatic'},optimizeDeps:{noDiscovery:true,include:['react','react/jsx-runtime','react/jsx-dev-runtime','react-dom','react-dom/client','lucide-react']},cacheDir:process.env.RC_VITE_CACHE??'node_modules/.vite-rechronicle-hundred-qa',server:{host:'127.0.0.1',port:5224,hmr:false}});await s.listen();
+const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+try{
+const c=await b.newContext({viewport:{width:1050,height:720},hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage();p.setDefaultTimeout(Number(process.env.RC_BROWSER_TIMEOUT_MS??70000));
+const v={...newChronicleProgress()}; for(const k of Object.keys(v))if(typeof v[k]==='boolean')v[k]=true;
+Object.assign(v,{version:24,hero:'ronin',room:'bellHomeLanding',relays:3,forgeValves:3,boundaryMirrors:3,visited:[...ROOM_IDS],discovered:ROUTE_IDS.filter(i=>i!=='walkwayHome')});
+Object.defineProperty(globalThis,'localStorage',{value:{getItem:()=>JSON.stringify(v)},configurable:true});assert.equal(readChronicleSave()?.room,'bellHomeLanding','the v24 fixture must load on this version');
+const errors=[];p.on('pageerror',e=>errors.push(e.message));
+await p.route('**/qa-local',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body,#root{height:100%;margin:0}h1,h2,p{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/re-chronicle-belfry.tsx"></script>'}));
+await p.addInitScript(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[CHRONICLE_SAVE_KEY,v]);
+await p.goto(s.resolvedUrls.local[0]+'qa-local');
+await p.locator('[data-rc-open-controls]').click();
+assert.equal(await p.locator('[data-rc-bind]').count(),18);
+await p.locator('[data-rc-bind=right]').click();
+await p.keyboard.press('j');
+assert.equal(await p.locator('[data-rc-bind=right] kbd').innerText(),'J');
+await p.locator('[data-rc-pref=hand]').selectOption('left');
+await p.keyboard.press('Escape');
+await p.getByText('主人公と練習',{exact:true}).click();
+await p.locator('[data-rc-echo-rehearsal]').click();
+await p.locator('[data-re-chronicle-echo-rehearsal] canvas[data-re-chronicle-player-x]').waitFor();
+assert.equal(await p.locator('main').getAttribute('data-rc-touch-hand'),'left');
+assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),CHRONICLE_SAVE_KEY),v);
+assert.deepEqual(errors,[]);
+console.log('PASS key swap, left-handed layout, Paper Bird rehearsal and original save isolation');
+}finally{await b.close();await s.close()}

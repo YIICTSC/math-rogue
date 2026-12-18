@@ -32,7 +32,7 @@ const notices:Record<MobilityMessage,Words>={
 export type MobilityHud={folded:boolean; ward:MobilityWard; charged:boolean; hooked:boolean; message:MobilityMessage|null};
 const ix=(language:string)=>language==='ENGLISH'||language==='en'?2:language==='HIRAGANA'||language==='kana'?1:0;
 const actionLabels={ fold:'◈',hook:'↯',impulse:'◎',protection:'◇' } as const;
-export function ChronicleMobilityPanel({ready,language,onAction,disabled=false}:{ready:MobilityHud;language:string;onAction:(action:MobilityAction)=>void;disabled?:boolean}){
+export function ChronicleMobilityPanel({keyLabel,ready,language,onAction,disabled=false}:{keyLabel:(id:MobilityAction)=>string;ready:MobilityHud;language:string;onAction:(action:MobilityAction)=>void;disabled?:boolean}){
  const [help,setHelp]=useState(false);const k=ix(language);
  useEffect(()=>{if(disabled)setHelp(false);},[disabled]);
  return <section className="rc-mobility" aria-label={titles[k]} data-chronicle-mobility>
@@ -44,8 +44,8 @@ export function ChronicleMobilityPanel({ready,language,onAction,disabled=false}:
    <div className="rc-mobility-buttons">
     {(Object.keys(actions) as MobilityAction[]).map(id=><button type="button" key={id}
       aria-pressed={id==='fold'?ready.folded:id==='hook'?ready.hooked:undefined} disabled={disabled}
-      aria-label={actions[id][0][k]+' ('+actions[id][1]+')'} onClick={()=>onAction(id)}>
-       <span aria-hidden="true">{actionLabels[id]}</span> {id==='protection'?wards[ready.ward][k]:actions[id][0][k]}<kbd>{actions[id][1]}</kbd>
+      aria-label={actions[id][0][k]+' ('+keyLabel(id)+')'} onClick={()=>onAction(id)}>
+       <span aria-hidden="true">{actionLabels[id]}</span> {id==='protection'?wards[ready.ward][k]:actions[id][0][k]}<kbd>{keyLabel(id)}</kbd>
      </button>)}
    </div>
  </section>;

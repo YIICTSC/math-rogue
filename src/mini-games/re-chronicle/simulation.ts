@@ -1,6 +1,7 @@
 import { folioStats } from './chronicleFieldJournal.ts';
 import { activeScoreAbility, advanceScore, advanceScoreGlyphs, interactScoreSupply, newScorePlay, type ScoreInput, type ScorePlay } from './chronicleScorePlay.ts';
 import { restoreScorePack, scoreSupplyAt } from './chronicleScorePack.ts';
+import {FINAL_ECHO_ROOM,FINAL_ECHO_LEDGES,applyFinalEchoAction,finalEchoAction,type FinalEchoScene,type FinalEchoAction,type FinalEchoNotice} from './finalEcho.ts';
 import {rooftopMarketStallAt,isRooftopMarketRoom,type RooftopMarketRoomId} from './rooftopMarketRooms.ts';
 import {isDestinationRoute,isDestinationGate} from './finalDistrictRegistry.ts';
 import {MOBILITY_ROOM,MOBILITY_BENCH,newMobility,toggleMobilityKit,mobilityHitbox,mobilitySolids,mobilityPlatforms,mobilitySpeed,applyMobility,finishMobility,type MobilityAction,type MobilityState} from './chronicleMobility.ts';
@@ -83,7 +84,7 @@ type Guardian = Point & {
   hp: number; phase: 'watch' | 'charge' | 'lunge' | 'rest'; timer: number; face: -1 | 1; hit: number;
   strike?: 'sweep' | 'beam';
 };
-export type Notice = `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'insight'
+export type Notice = FinalEchoNotice | `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'insight'
   | 'hatchLocked' | 'sluiceLocked' | 'joined' | 'relay' | 'sluice' | 'rootDefeated'
   | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
@@ -93,7 +94,7 @@ export type Notice = `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'see
   | 'echoLocked' | 'classroomLocked' | 'notebookRestored' | 'daybreakLocked' | 'cantorAwake' | 'cantorGuard' | 'belfryMemory' | 'belfrySealLocked' | 'resonanceReturnLocked' | 'renJoined';
 type Projectile = Point & { vx: number; life: number; guestColor?:number };
 
-export type Interaction = 'scoreSupply' | 'mobilityBench' | 'readMarketStall' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
+export type Interaction = FinalEchoAction | 'scoreSupply' | 'mobilityBench' | 'readMarketStall' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
   | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
@@ -119,6 +120,7 @@ export type Game = {
   star: Projectile | null;
   wave: Projectile | null;
   swapQueued: boolean;
+  finalEchoScene: FinalEchoScene|undefined;
   tick: number;
   camera: number;
   cameraY: number;
@@ -197,7 +199,7 @@ export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDT
     bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null,
     warden: progress.room==='furnaceWarden'&&!progress.forgeWardenDefeated?makeFurnaceWarden():null,
     gateWarden:progress.room==='twinGate'&&!progress.gateWardenDefeated?makeGateWarden():null,
-    combat:newChronicleCombat(progress.hero), cantor:null, lastBell:null, classroomPhase:'ruin',starTide:0, star: null, wave: null, swapQueued: false,
+    combat:newChronicleCombat(progress.hero), cantor:null, lastBell:null, classroomPhase:'ruin',starTide:0, star: null, wave: null, swapQueued: false, finalEchoScene:undefined,
     tick: 0, camera: clamp(checkpoint.x-viewWidth*.43,0,room.width-viewWidth),
     cameraY: verticalCamera(progress.room, checkpoint.y), viewWidth,
     hitStop: 0, burst: null, notice: null, noticeTime: 0, saveNeeded: false,
@@ -236,6 +238,8 @@ export function interactionAt(game: Game): Interaction | null {
   if(game.lastBell)return null;
   if (near(player, room.save, 38)) return 'rest';
   if(progress.room===MOBILITY_ROOM&&progress.belfryMemory&&near(player,MOBILITY_BENCH,31))return 'mobilityBench';
+  const echoAction=finalEchoAction(progress,game.finalEchoScene,player,player.grounded);
+  if(echoAction)return echoAction;
   if(progress.room==='cisternCanopy'&&!progress.discovered.includes('sapwheelLatch')&&near(player,GREENHOUSE_WATERWHEEL,38))return 'turnSeedValve';
   const passage = nearbyPassage(game);
   if (passage) {
@@ -317,6 +321,17 @@ function interact(game: Game) {
   const action = interactionAt(game);
   switch (action) {
     case 'scoreSupply':interactScoreSupply(game);break;
+    case 'echoMirror':case 'echoWatch':case 'echoRescue':case 'echoWindow':{
+      const result=applyFinalEchoAction(game.progress,game.tick,action,game.finalEchoScene);
+      if(!result)break;
+      game.finalEchoScene=result.scene;
+      if(result.saved&&JSON.stringify(result.saved)!==JSON.stringify(game.progress.finalEcho)){
+        game.progress.finalEcho=result.saved;game.saveNeeded=true;
+      }
+      game.burst={x:game.player.x,y:game.player.y-22,kind:'star',age:0};
+      tell(game,result.notice);game.noticeTime=result.notice==='echoFlight'||action==='echoWindow'?336:184;
+      break;
+    }
     case 'readMarketStall':if(isRooftopMarketRoom(game.progress.room))tell(game,`${game.progress.room}MarketLore`);break;
     case 'mobilityBench':toggleMobilityKit(game.mobility,game.tick);break;
     case 'seedWheelClosed':case 'bellwellClosed':tell(game,action);break;
@@ -568,7 +583,9 @@ function moveActor(game: Game, dashMoving: boolean) {
     if (p.vy>=0 && beforeY<=y && p.y>=y){p.y=y;p.vy=0;p.grounded=true;}
     else if (p.vy<0 && beforeY-bodyHeight>=y+h && p.y-bodyHeight<=y+h){p.y=y+h+bodyHeight;p.vy=0;}
   }
-  if(p.vy>=0)for(const [x,y,w] of game.mobility.ready?mobilityPlatforms(game.mobility,room.oneWayPlatforms??[],tick):room.oneWayPlatforms??[]){
+  const echoLedges=progress.room===FINAL_ECHO_ROOM&&game.finalEchoScene?.active?FINAL_ECHO_LEDGES:[];
+  const oneWay=echoLedges.length?[...room.oneWayPlatforms??[],...echoLedges]:room.oneWayPlatforms??[];
+  if(p.vy>=0)for(const [x,y,w] of game.mobility.ready?mobilityPlatforms(game.mobility,oneWay,tick):oneWay){
     if(p.x+halfBody>x && p.x-halfBody<x+w && beforeY<=y && p.y>=y){
       p.y=y;p.vy=0;p.grounded=true;
     }

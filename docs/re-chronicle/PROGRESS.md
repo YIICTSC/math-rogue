@@ -214,3 +214,9 @@ main 9efc5957 を祖先に持つ e7bbd5a4 に、わたあめの 3de20fe9、移�
 
 - 蓮の回廊とダンジョンズ2の9人の鐘楼を ImageGen で制作。戦記の蓮とダンジョンズ2の変身後立ち絵を参照し、横幅1440pxのWebPを会話画面に使用。手帳の場面では元の手帳の絵を維持。
 - Chromiumで会話状態を直接指定し、844×390、390×844、1280×720で2場面の画像読み込み・会話欄を確認。実際の加入地点までの通しプレイは今回未実施。音声テスト scripts/test-rechronicle-voice.mjs の5件が通過。
+
+## 紙鳥の救出と操作補助
+
+- ae63b7ac に 52c3da43 と 29a0728a を統合。エンディング後、高低両経路を訪ねて「朝鐘の着地」の鏡を使うと、5つの足場が現れる。紙鳥を窓まで運ぶと手紙を読める。救出前の窓にも別の結末がある。100室と従来のエンディングを維持。
+- タイトルと冒険中に左手配置、短押しジャンプ補助、高コントラスト、音声と効果音を設定できる。工芸装備4操作を含む18操作を入れ替え可能。設定は端末内で共有。解放後は「主人公と練習」から冒険を保存せず再挑戦できる。
+- scripts/test-re-chronicle-*.mjs の final-echo、final-echo-render、input-profile、hundred、mobility、field-ecology、score-pack、hundred-party、save-slots に合格。CHROMIUM_PATH=/usr/bin/chromium RC_BROWSER_TIMEOUT_MS=180000 node scripts/test-re-chronicle-echo-controls-browser.mjs で操作変更、練習開始、冒険記録の分離を確認。後日談2種はシミュレーションで検証。スマホ実機は未検証。
