@@ -252,10 +252,11 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
   if(!nextRole||focused)throw new Error('Island peer is not configured');
   const role=nextRole,code=nextCode;nextRole=null;
   let link:DataConnection|undefined;
+  let signalRetry:ReturnType<typeof setTimeout>|undefined,signalAttempts=0,signalIdUnavailable=false;
   const socket=new LocalSocket(raw=>{
    if(role==='host')handle(host,raw);
    else if(!link||!wire(link,readIslandVisitPacket(raw)))socket.close();
-  },closeAll);
+  },()=>{clearTimeout(signalRetry);closeAll();});
   focused=socket;
   const failConnect=(issue:'signal'|'invite'='signal')=>{
    if(focused!==socket)return;
@@ -276,19 +277,28 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
    // Losing signaling is not the same as losing an established data channel.
    const running=()=>focused===socket&&peer===p&&socket.readyState===1&&(role==='host'||!!link?.open);
    p.on('error',error=>{
+    if(running()&&error.type==='unavailable-id'){signalIdUnavailable=true;return;}
     if(running()&&['network','disconnected','server-error','socket-error','socket-closed'].includes(error.type))return;
     failConnect(role==='guest'&&error.type==='peer-unavailable'?'invite':'signal');
    });
    p.on('disconnected',()=>{
     if(focused!==socket||peer!==p)return;
     if(!running()){failConnect();return;}
-    if(!p.destroyed&&p.disconnected)try{p.reconnect();}catch{/* Keep the existing data channel. */}
+    if(signalIdUnavailable||signalRetry!==undefined)return;
+    const reconnect=()=>{
+     signalRetry=undefined;
+     if(running()&&!p.destroyed&&p.disconnected)try{p.reconnect();}catch{/* Keep the existing data channel. */}
+    };
+    const delay=signalAttempts++===0?0:Math.min(30_000,750*2**Math.min(6,signalAttempts-2));
+    if(delay===0)reconnect();else signalRetry=setTimeout(reconnect,delay);
    });
    p.on('close',()=>failConnect());
    if(role==='host')p.on('connection',admit);
    else p.on('connection',guest=>guest.close());
    p.on('open',()=>{
-    if(focused!==socket||peer!==p||socket.readyState!==0)return;
+    if(focused!==socket||peer!==p)return;
+    signalAttempts=0;clearTimeout(signalRetry);signalRetry=undefined;
+    if(socket.readyState!==0)return;
     const done=()=>{if(handshake!==null)clearTimeout(handshake);handshake=null;socket.start();};
     if(role==='host'){
      try{if(prepareLiveHost&&!prepareLiveHost()){failConnect();return;}}catch{failConnect();return;}
