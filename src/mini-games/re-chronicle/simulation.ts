@@ -1,3 +1,4 @@
+import { folioStats } from './chronicleFieldJournal.ts';
 import {rooftopMarketStallAt,isRooftopMarketRoom,type RooftopMarketRoomId} from './rooftopMarketRooms.ts';
 import {isDestinationRoute,isDestinationGate} from './finalDistrictRegistry.ts';
 import {isSpineRoute,isSpineGate} from './backstageSpineRegistry.ts';
@@ -42,7 +43,7 @@ export const FULL_HEALTH = 5;
 export const FULL_AIR = 420;
 const WALL_RISE = -10.65;
 const WALL_PUSH = 5.8;
-export const maxChronicleHealth = (progress: ChronicleProgress) => FULL_HEALTH + Number(progress.canopySeed) + Number(progress.balanceLens);
+export const maxChronicleHealth = (progress: ChronicleProgress) => FULL_HEALTH + Number(progress.canopySeed) + Number(progress.balanceLens) + folioStats(progress).health;
 
 export type Command = 'left' | 'right' | 'jump' | 'dive' | 'attack' | 'dash' | 'interact' | 'swap';
 export type Input = {
@@ -605,7 +606,7 @@ function hurtPlayer(game: Game, direction: number, strength=1) {
   const p = game.player;
   game.burst = { x: p.x, y: p.y - 15*p.gravity, kind: 'hurt', age: 0 };
   const {defense}=getEquipmentStats(game.progress);
-  p.hearts-=Math.max(1,strength-defense); p.invulnerable = 62+14*defense; p.hurt = 16; p.dash = 0; p.attack = 0;
+  p.hearts-=Math.max(1,strength-defense); p.invulnerable = 62+14*defense+folioStats(game.progress).guardFrames; p.hurt = 16; p.dash = 0; p.attack = 0;
   p.vx = direction * 5.6; p.vy = -3.2*p.gravity; game.hitStop = 5;
 }
 

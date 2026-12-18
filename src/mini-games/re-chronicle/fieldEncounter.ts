@@ -1,3 +1,4 @@
+import { folioStats, observeFolio, recordFolioWin } from './chronicleFieldJournal.ts';
 import {destinationHabitats} from './finalDistrictRegistry.ts';
 import {isTheatreRoom,THEATRE_HABITATS} from './mirrorTheatreRooms.ts';
 import {isDuskRoom,DUSK_HABITATS} from './duskShelfRooms.ts';
@@ -62,10 +63,11 @@ export function strikeField(game:Game,x0:number,y0:number,x1:number,y1:number,po
   const m=struck.m, spec=FIELD_SPECIES[m.kind];
   // Its open back and its post-charge lull remain vulnerable even to an unenhanced hit.
   const shields=m.kind==='bellback'&&m.phase==='tell'&&(x0-m.x)*m.face>0;
-  m.hp=Math.max(0,m.hp-(shields?0:power+getEquipmentStats(game.progress).attack-1));
+  m.hp=Math.max(0,m.hp-(shields?0:power+getEquipmentStats(game.progress).attack-1+folioStats(game.progress).fieldPower));
   m.stagger=shields?0:9;
   game.burst={x:m.x,y:m.y-spec.body/2,kind:shields?'guard':m.hp?'spark':'shatter',age:0};
   if(!m.hp){
+    recordFolioWin(game,m.kind);
     // Only acquisition is permanent; leaving a room with an uncollected relic never loses it forever.
     const unique=!(game.progress.fieldGear?.owned.includes(spec.loot)||game.field.drops.some(d=>d.id===spec.loot));
     const id=unique?spec.loot:(m.kind==='wisp'||m.kind==='skimmer'?'dew':'berry');
@@ -81,6 +83,7 @@ export function tickField(g:Game,hurt:Hurt,blocked:Blocked,maxHp:number){
   for(const m of f.mobs){
     if(!m.hp||Math.abs(p.x-m.baseX)>g.viewWidth+80)continue;
     const s=FIELD_SPECIES[m.kind];m.clock++;
+    if(!g.progress.folio?.seen.includes(m.kind)&&Math.abs(p.x-m.x)<145&&Math.abs(p.y-m.y)<78&&!blocked(p.x,p.y-13,m.x,m.y-10))observeFolio(g,m.kind);
     if(m.stagger){m.stagger--;continue;}
     if(m.phase==='idle'){
       const bob=Math.sin(m.clock*.055);

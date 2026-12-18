@@ -1,3 +1,4 @@
+import { FieldResearchDesk } from './FieldResearchDesk';
 import {DESTINATION_GATE_LABELS} from './finalDistrictRegistry';
 import {SPINE_GATE_LABELS} from './backstageSpineRegistry';
 import { StampedCharts } from './ChronicleWaystation';
@@ -104,6 +105,7 @@ export default function ChronicleMap({ progress, language, name, onClose, notes=
     <ChronicleAtlas progress={progress} selected={selected} visible={visible} edges={edges} route={routeLinks} name={name} language={language} choose={setSelected}/>
     <div className="rc-map-detail">
       <h3>{safeName(selected)}</h3>
+      <FieldResearchDesk progress={progress} language={language}/>
       <StampedCharts progress={progress} language={language} name={name} choose={setSelected}/>
       <p>{selected===progress.room&&<span>{t('here')} · </span>}{visited(selected)?t('rest'):t('unknown')}</p>
       {visited(selected)&&<ChamberSection id={selected} language={language} discovered={progress.discovered}/>}

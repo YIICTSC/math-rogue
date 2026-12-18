@@ -1,3 +1,4 @@
+import { restoreFolio, type ChronicleFolio } from './chronicleFieldJournal.ts';
 import { DESTINATION_ROOMS,DESTINATION_ROUTES,isDestinationRoom,isDestinationRoute,verifyDestinationTrail } from './finalDistrictRegistry.ts';
 import { SPINE_ROOMS,SPINE_ROUTES,isSpineRoom,validBackstageSave } from './backstageSpineRegistry.ts';
 import { CHRONICLE_PRIMARY_KEY, chronicleSlotKey, selectedChronicleSlot } from './chronicleSaveSlots.ts';
@@ -43,6 +44,7 @@ export type ChronicleProgress = {
   surveyKit?:SurveyKit;
   companions?:Companions;
   mirrorPosts?:MirrorId[];
+  folio?:ChronicleFolio;
   wallKick: boolean;
   archiveMemory: boolean;
   canopySeed: boolean;
@@ -250,7 +252,8 @@ export function decodeChronicleSave(raw:string|null):ChronicleProgress|null {
     if(discovered.includes('resonanceReturn') && !visited.includes('resonanceGallery'))return null;
     const companions=restoreCompanions(save.companions,{archiveMemory,forgeWardenDefeated});
     const mirrorPosts=restoreMirrorPosts(save.mirrorPosts,{visited,cleared,archiveMemory,forgeWardenDefeated});
-    return { ...explored, ...(mirrorPosts?{mirrorPosts}:{}), ...(companions?{companions}:{}), ...(save.surveyKit?.calibrated===true?{surveyKit:restoreSurveyKit(save.surveyKit)}:{}), wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
+    const folio=restoreFolio(save.folio);
+    return { ...explored, ...(folio?{folio}:{}), ...(mirrorPosts?{mirrorPosts}:{}), ...(companions?{companions}:{}), ...(save.surveyKit?.calibrated===true?{surveyKit:restoreSurveyKit(save.surveyKit)}:{}), wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
       reefDefeated, bellDefeated, forgeValves, kilnDefeated, forgeWardenDefeated, frostStep, starChart, gravitySeal, balanceLens, boundaryMirrors, boundaryMark, gateWardenDefeated, endEcho, classroomMemory, daybreak, belfryMemory };
   } catch { return null; }
 }
