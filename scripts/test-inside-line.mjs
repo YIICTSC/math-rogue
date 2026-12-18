@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 const {outputFiles:[file]}=await build({entryPoints:['src/mini-games/inside-line/insideMatch.ts'],bundle:true,write:false,format:'esm'});
-const {InsideMatch,MAX_INSIDE_PLAYERS}=await import('data:text/javascript;base64,'+Buffer.from(file.contents).toString('base64'));
+const {InsideMatch,MAX_INSIDE_PLAYERS,INSIDE_TOPIC_COUNT}=await import('data:text/javascript;base64,'+Buffer.from(file.contents).toString('base64'));
 const t=1000;
 const go=(m,id,type,rest={},now=t)=>m.act(id,{type,...rest},now);
 function room(n=4){
@@ -69,3 +69,20 @@ for(let i=0;i<78;i++){
 assert.equal(cap.view('guest-38').chat.length,120);
 assert(!Object.hasOwn(cap.view('guest-38'),'topic'));
 console.log('PASS capacity 40, secret projections, topic rotation, turn/answer restrictions, both vote routes, disconnect and deadlines');
+
+assert.equal(INSIDE_TOPIC_COUNT,180);
+const variety=room(3);
+assert(go(variety,'host','start'));
+const seen=new Set();
+for(let i=0;i<INSIDE_TOPIC_COUNT;i++){
+ const topic=variety.view('host').topic;
+ assert(topic && !seen.has(topic), 'unique display topic: '+topic);
+ seen.add(topic);
+ assert.equal(variety.view('guest-0').topic,undefined);
+ if(i===4){
+   assert(variety.tick(t+90000));assert(go(variety,'host','again'));assert(go(variety,'host','start'));
+ } else if(i+1<INSIDE_TOPIC_COUNT) assert(go(variety,'host','replace'));
+}
+const last=variety.view('host').topic;
+assert(go(variety,'host','replace'));assert.notEqual(variety.view('host').topic,last);
+console.log('PASS 180 unique topics across redraws and rounds; secret preserved; no immediate repeat at cycle boundary');

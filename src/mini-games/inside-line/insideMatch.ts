@@ -4,6 +4,7 @@ export type Vote='yes'|'no';
 export type ChatLine={by:string;text:string;kind:'question'|'answer'|'guess'|'solved'|'notice'};
 export type Player={id:string;name:string};
 type Command={type:'start'|'replace'|'ready'|'skip'|'again'}|{type:'ask'|'guess';text:string}|{type:'answer';text:'はい'|'いいえ'|'わからない'}|{type:'vote';value:string};
+import {EXTRA_INSIDE_TOPICS} from "./insideTopics";
 const topics=[
  ['すいか','スイカ','西瓜'],['えんぴつ','鉛筆','エンピツ'],['ランドセル','らんどせる'],['くじら','クジラ','鯨'],
  ['とけい','時計','トケイ'],['ひこうき','飛行機','ヒコウキ'],['ひまわり','ヒマワリ','向日葵'],['サッカーボール','さっかーぼーる'],
@@ -13,7 +14,9 @@ const topics=[
  ['としょかん','図書館','トショカン'],['アイスクリーム','あいすくりーむ','アイス'],['たこやき','タコ焼き','たこ焼き'],
  ['カメラ','かめら'],['おにぎり','オニギリ','おむすび'],['けしごむ','消しゴム','消しごむ','ケシゴム'],
  ['めがね','眼鏡','メガネ'],['うさぎ','ウサギ','兎'],['ぞう','ゾウ','象'],['ほし','星','ホシ'],['ロケット','ろけっと'],
+ ...EXTRA_INSIDE_TOPICS,
 ] as const;
+export const INSIDE_TOPIC_COUNT=topics.length;
 const norm=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/gu,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s。！？?!、,.]/gu,'');
 const validId=(id:string)=>/^[a-z0-9-]{1,64}$/i.test(id);
 export type View={players:Player[];me:string;host:string;respondent?:string;phase:Phase;role:'回答者'|'インサイダー'|'参加者';topic?:string;turn?:string;guesser?:string;end:number;chat:ChatLine[];voted:boolean;voteCount:number;eligible:number;judgment?:{yes:number;no:number};suspected?:string;insider?:string;found?:boolean;note?:string;round:number;};
@@ -21,7 +24,7 @@ export class InsideMatch{
   players:Player[]=[];
   phase:Phase='lobby';
   respondent=''; insider=''; guesser=''; turn='';suspected='';
-  private topic=-1; private log:ChatLine[]=[]; private votes=new Map<string,string>();
+  private topic=-1; private remainingTopics:number[]=[]; private log:ChatLine[]=[]; private votes=new Map<string,string>();
   private nextName=1; private deadline=0; private roundDeadline=0;
   private judgment?:{yes:number;no:number}; private found?:boolean; private note?:string;
   private round=0;
@@ -44,8 +47,20 @@ export class InsideMatch{
   private set(phase:Phase,deadline=0){this.phase=phase;this.deadline=deadline;}
   private nextTurn(index:number){for(let n=1;n<=this.players.length;n++){const p=this.players[(index+n)%this.players.length];if(p.id!==this.respondent)return p.id;}return '';}
   private push(line:ChatLine){this.log=[...this.log.slice(-119),line];}
-  private newTopic(){let pick=Math.floor(this.random()*(topics.length-(this.topic<0?0:1)));if(this.topic>=0&&pick>=this.topic)pick++;this.topic=pick;}
-  private reset(){this.respondent=this.insider=this.guesser=this.turn=this.suspected='';this.topic=-1;this.log=[];this.votes.clear();this.judgment=undefined;this.found=undefined;this.note=undefined;this.roundDeadline=0;}
+  private newTopic(){
+    if(this.remainingTopics.length===0){
+      const previous=this.topic;
+      this.remainingTopics=topics.map((_,i)=>i);
+      if(previous>=0){
+        const pick=Math.floor(this.random()*(topics.length-1));
+        this.topic=this.remainingTopics.splice(pick>=previous?pick+1:pick,1)[0];
+        return;
+      }
+    }
+    const pick=Math.floor(this.random()*this.remainingTopics.length);
+    this.topic=this.remainingTopics.splice(pick,1)[0];
+  }
+  private reset(){this.respondent=this.insider=this.guesser=this.turn=this.suspected='';this.log=[];this.votes.clear();this.judgment=undefined;this.found=undefined;this.note=undefined;this.roundDeadline=0;}
   private finish(found:boolean,note?:string){this.found=found;this.note=note;this.set('result');}
   private eligible(id:string){return this.has(id)&&id!==this.respondent;}
   private tally(now:number,force=false){

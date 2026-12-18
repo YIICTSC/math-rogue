@@ -56,6 +56,11 @@ try{
  await button(answerer,'お題を変える').click();
  await answerer.waitForFunction(first=>document.querySelector('[data-testid="inside-topic"]')?.textContent!==first,first);
  const topic=await answerer.getByTestId('inside-topic').innerText();
+ for(const p of pages){
+  const talk=p.getByRole('log');
+  assert.match(await talk.evaluate(el=>getComputedStyle(el).backgroundImage),/data:image\/svg/);
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ }
  await button(answerer,'分かる').click();
  await Promise.all(pages.map(p=>phase(p,'insider')));
  let insider;for(const p of pages)if(await button(p,'お題を確認した').count())insider=p;
@@ -71,7 +76,7 @@ try{
  await answerer.getByRole('log').getByText('食べ物ですか？',{exact:true}).waitFor();
  if(process.env.INSIDE_SHOTS){
   await mkdir(process.env.INSIDE_SHOTS,{recursive:true});
-  await pages[1].screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-portrait.png'});
+  await Promise.all(pages.map((p,i)=>p.screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-'+['desktop','portrait','landscape'][i]+'.png'})));
  }
  await button(answerer,'わからない').click();
  await phase(ordinary,'question');
