@@ -5,6 +5,8 @@ import './chronicleMobility.css';
 type Words=readonly [ja:string,kana:string,en:string];
 const actions:Record<MobilityAction,readonly [Words,string]> = {
  fold:[['紙片','かみへん','Fold form'],'B'],
+ moth:[['灯蛾','ひが','Lantern moth'],'N'],
+ mist:[['粒霧','つぶぎり','Grain mist'],'P'],
  hook:[['織糸','おりいと','Thread hook'],'H'],
  impulse:[['反響','はんきょう','Echo plate'],'J'],
  protection:[['防護具','ぼうごぐ','Protective gear'],'K'],
@@ -26,12 +28,16 @@ const notices:Record<MobilityMessage,Words>={
  pressureHit:['圧力装置。耐圧具か下段へ','あつりょく。どうぐを かえるか したへ。','Pressure fixture: use pressure gear or the lower path.'],
  cover:['反響で踏み板が開いた','ふみいたが ひらいた','Echo plate opened a bridge.'],
  beat:['刻拍跳び！','おとに あわせて とんだ','Beat jump!'],ring:['軌跡輪が足場を作った','こうげきで たなが できた','Air strike made a ledge.'],
+ moth:['灯蛾：上昇流でジャンプを長押し','ひが：かぜで ジャンプを おしつづける','Lantern moth: hold jump in the updraft.'],
+ mist:['粒霧：細かな格子を抜ける','つぶぎり：こまかい こうしを ぬける','Grain mist: drift through the fine grille.'],
+ mothMark:['上の灯蛾棚に到着！','ひがの うえの たなへ！','Found the high lantern perch.'],
+ mistMark:['格子の裏側に到着！','こうしの うらへ！','Reached the far side of the grille.'],
  needsFold:['紙片になって反響の印を押す','かみへんで しるしを おそう','Fold before pressing the echo mark.'],
  torn:['助走で紙幕を破った','はしって まくを やぶった','Momentum tore the transfer curtain.'],
 };
-export type MobilityHud={folded:boolean; ward:MobilityWard; charged:boolean; hooked:boolean; message:MobilityMessage|null};
+export type MobilityHud={folded:boolean; moth:boolean;mist:boolean; ward:MobilityWard; charged:boolean; hooked:boolean; message:MobilityMessage|null};
 const ix=(language:string)=>language==='ENGLISH'||language==='en'?2:language==='HIRAGANA'||language==='kana'?1:0;
-const actionLabels={ fold:'◈',hook:'↯',impulse:'◎',protection:'◇' } as const;
+const actionLabels={fold:'◈',moth:'♢',mist:'⁙',hook:'↯',impulse:'◎',protection:'◇' } as const;
 export function ChronicleMobilityPanel({ready,language,onAction,disabled=false}:{ready:MobilityHud;language:string;onAction:(action:MobilityAction)=>void;disabled?:boolean}){
  const [help,setHelp]=useState(false);const k=ix(language);
  useEffect(()=>{if(disabled)setHelp(false);},[disabled]);
@@ -43,7 +49,7 @@ export function ChronicleMobilityPanel({ready,language,onAction,disabled=false}:
    {help&&<p className="rc-mobility-instructions">{formHelp[k]}</p>}
    <div className="rc-mobility-buttons">
     {(Object.keys(actions) as MobilityAction[]).map(id=><button type="button" key={id}
-      aria-pressed={id==='fold'?ready.folded:id==='hook'?ready.hooked:undefined} disabled={disabled}
+      aria-pressed={id==='fold'?ready.folded:id==='moth'?ready.moth:id==='mist'?ready.mist:id==='hook'?ready.hooked:undefined} disabled={disabled}
       aria-label={actions[id][0][k]+' ('+actions[id][1]+')'} onClick={()=>onAction(id)}>
        <span aria-hidden="true">{actionLabels[id]}</span> {id==='protection'?wards[ready.ward][k]:actions[id][0][k]}<kbd>{actions[id][1]}</kbd>
      </button>)}

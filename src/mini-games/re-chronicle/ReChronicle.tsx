@@ -464,7 +464,7 @@ const queueCombat=(controls:Controls,edge:ChronicleCombatEdge)=>{
   controls.edges.push(edge);
 };
 const getHud=(game:Game)=>({
-  mobilityReady:game.mobility.ready,mobilityFolded:game.mobility.folded,mobilityWard:game.mobility.ward,
+  mobilityReady:game.mobility.ready,mobilityFolded:game.mobility.folded,mobilityMoth:game.mobility.moth,mobilityMist:game.mobility.mist,mobilityWard:game.mobility.ward,
   mobilityCharged:game.mobility.charge>=29,mobilityHooked:!!game.mobility.rope,mobilityMessage:game.mobility.message,
   ...game.progress, starTide:game.starTide, gravity:game.player.gravity, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
   classroomPhase:game.classroomPhase, classroomCenter:game.progress.room==='rememberedClassroom'&&game.player.x>=548,
@@ -812,7 +812,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
       if(event.code==='KeyM'){if(!event.repeat)toggleMap();return;}
       if(event.code==='KeyI'){event.preventDefault();if(!event.repeat)toggleEquipment();return;}
       if(event.code==='KeyG'){event.preventDefault();if(!event.repeat)toggleTechniques();return;}
-      const gearKeys:Partial<Record<string,MobilityAction>>={KeyB:'fold',KeyH:'hook',KeyJ:'impulse',KeyK:'protection'};
+      const gearKeys:Partial<Record<string,MobilityAction>>={KeyB:'fold',KeyN:'moth',KeyP:'mist',KeyH:'hook',KeyJ:'impulse',KeyK:'protection'};
       const gearAction=gearKeys[event.code];
       if(gearAction&&game.current?.mobility.ready){event.preventDefault();if(!event.repeat)mobilityTap.current=gearAction;return;}
       if(event.code==='KeyV'){event.preventDefault();if(!event.repeat)cast();return;}
@@ -1074,7 +1074,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           {hud.akariJoined&&<button className="rc-switch" onClick={()=>tap('swap')} disabled={error||!!meeting}
             aria-label={`${t('switchHero')} · ${t(hud.hero)}`}><ChronicleActionIcon glyph="swap"/>{t(hud.hero)} <kbd>Q</kbd></button>}
           {!practice.current&&hud.interaction==='rest'&&!hud.studied&&<button onClick={beginLesson} disabled={error}><BookOpen size={16}/>{t('study')} <kbd>F</kbd></button>}
-          {hud.mobilityReady&&<ChronicleMobilityPanel language={languageMode} ready={{folded:hud.mobilityFolded,ward:hud.mobilityWard,charged:hud.mobilityCharged,hooked:hud.mobilityHooked,message:hud.mobilityMessage}} onAction={action=>{mobilityTap.current=action;}} disabled={error||modal}/>}
+          {hud.mobilityReady&&<ChronicleMobilityPanel language={languageMode} ready={{folded:hud.mobilityFolded,moth:hud.mobilityMoth,mist:hud.mobilityMist,ward:hud.mobilityWard,charged:hud.mobilityCharged,hooked:hud.mobilityHooked,message:hud.mobilityMessage}} onAction={action=>{mobilityTap.current=action;}} disabled={error||modal}/>}
         </div>
         <div className="rc-actions rc-control-group">
           <button className="rc-emblem rc-emblem--dash" {...bind(hud.swimming?'dive':'dash')} disabled={error}>

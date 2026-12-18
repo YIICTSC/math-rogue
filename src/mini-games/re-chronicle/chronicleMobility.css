@@ -9,3 +9,6 @@
 .rc-mobility-instructions{margin:.15rem 0 .2rem;max-width:22rem}
 @media(max-width:520px){.rc-mobility-buttons{flex-wrap:wrap}.rc-mobility-buttons button{min-width:calc(50% - .2rem);padding:.17rem .22rem}.rc-mobility-buttons kbd{display:none}.rc-mobility{font-size:.69rem}}
 @media(max-height:530px) and (orientation:landscape){.rc-mobility-status{margin-bottom:.1rem}.rc-mobility-instructions{display:none}.rc-mobility-buttons button{min-height:1.65rem}}
+
+.rc-mobility-buttons{flex-wrap:wrap}.rc-mobility-buttons button{flex:1 1 27%}
+@media(max-width:520px){.rc-mobility-buttons button{min-width:calc(33% - .24rem);padding-inline:.2rem}}

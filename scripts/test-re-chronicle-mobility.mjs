@@ -82,6 +82,29 @@ for(const pressureGear of [false,true]){
  const hp=q.g.player.hearts;q.walk(1331);for(let i=0;i<48;i++)q.step();
  assert.equal(q.g.player.hearts,pressureGear?hp:hp-1,'pressure gear is distinct from heat gear');
 }
+const moth=actor();moth.borrow();
+moth.walk(595);moth.step({mobility:'moth'});assert(moth.g.mobility.moth);assert(!moth.g.mobility.folded&&!moth.g.mobility.mist);
+moth.step({jump:true,heldJump:true});
+for(let i=0;i<125&&moth.g.player.y>267;i++)moth.step({heldJump:true});
+assert(moth.g.player.y<268,'moth rides the physical updraft to a non-normal-jump height');
+for(let i=0;i<18;i++)moth.step({direction:1,heldJump:true});
+for(let i=0;i<56&&!moth.g.mobility.mothMark;i++)moth.step();
+assert(moth.g.mobility.mothMark,'normal foot stands on the updraft-only ledge');
+moth.step({mobility:'moth'});assert(!moth.g.mobility.moth&&moth.g.player.grounded);
+const mist=actor();mist.borrow();mist.longRun(768);mist.step({mobility:'fold'});mist.walk(954);mist.step({mobility:'fold'});
+mist.step({mobility:'protection'});mist.step({mobility:'protection'});
+mist.walk(1225);mist.up(1282,453);mist.walk(1332);
+for(let i=0;i<20;i++)mist.step({direction:1});
+assert.equal(mist.g.player.x,1347,'ordinary form cannot pass the actual fine grille');
+mist.step({mobility:'mist'});assert(mist.g.mobility.mist);
+mist.step({jump:true,heldJump:true,direction:1});
+for(let i=0;i<30&&mist.g.player.x<1361;i++)mist.step({direction:1,heldJump:true});
+assert(mist.g.player.x>=1361&&mist.g.player.x<1377,`mist fits inside active grille, at ${mist.g.player.x},${mist.g.player.y}`);
+mist.step({mobility:'mist'});assert(mist.g.mobility.mist&&mist.g.mobility.message==='blocked','mist cannot reconstitute inside a solid grille');
+mist.walk(1436);
+for(let i=0;i<58&&!mist.g.mobility.mistMark;i++)mist.step();
+assert(mist.g.mobility.mistMark,'it reached the landing behind the grille');
+mist.step({mobility:'mist'});assert(!mist.g.mobility.mist);
 const tiny=actor();tiny.borrow();tiny.step({mobility:'fold'});tiny.g.player.hearts=0;tiny.step();
 assert.equal(tiny.g.player.x,220);assert(!tiny.g.mobility.folded&&!tiny.g.mobility.ready,'restart safely in the normal form');
 
@@ -89,4 +112,4 @@ const oldRecord=JSON.stringify({version:1,room:'hall',cleared:false,leap:false,r
 globalThis.localStorage={getItem:key=>key===CHRONICLE_SAVE_KEY?oldRecord:null};
 const restored=readChronicleSave();assert(restored);
 assert(!createChronicle(restored).mobility.ready);
-console.log('PASS: optional craft-kit mobility, charged break, physical folds and safe expand, beat/air ledges, working grapple, separate pressure/heat selection, impulse and old-save recovery.');
+console.log('PASS: optional craft-kit mobility, charged break, all three physical forms, safe expand and two real alternate form routes, beat/air ledges, working grapple, separate pressure/heat selection, impulse and old-save recovery.');

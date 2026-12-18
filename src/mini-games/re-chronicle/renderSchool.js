@@ -602,7 +602,7 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
       }
       drawFieldEncounter(r,game,motion);
       const actorRenderer=player.gravity<0?mirror(player.y):r;
-      if(!game.mobility.folded)heroes.actor(actorRenderer,player,t,motion,progress.hero==='akari',progress.hero);
+      if(!game.mobility.folded&&!game.mobility.moth&&!game.mobility.mist)heroes.actor(actorRenderer,player,t,motion,progress.hero==='akari',progress.hero);
       drawChronicleMobility(r,game,viewWidth,motion);
       if(player.dash&&progress.phaseDash){
         fx.style({blend:'add',lit:false,z:.357});

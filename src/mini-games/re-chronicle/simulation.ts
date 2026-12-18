@@ -1,4 +1,4 @@
-import {MOBILITY_ROOM,MOBILITY_BENCH,newMobility,toggleMobilityKit,mobilityHitbox,mobilitySolids,mobilityPlatforms,mobilitySpeed,applyMobility,finishMobility,type MobilityAction,type MobilityState} from './chronicleMobility.ts';
+import {MOBILITY_ROOM,MOBILITY_BENCH,newMobility,toggleMobilityKit,mobilityHitbox,mobilitySolids,mobilityPlatforms,mobilitySpeed,mobilityAir,applyMobility,finishMobility,type MobilityAction,type MobilityState} from './chronicleMobility.ts';
 import {isSpineRoute,isSpineGate} from './backstageSpineRegistry.ts';
 import { GREENHOUSE_WATERWHEEL } from './cloudGreenhouseRooms.ts';
 import { snowglassTraction } from './snowglassRooms.ts';
@@ -1214,7 +1214,7 @@ export function stepChronicle(game: Game, input: Input) {
   else{
     advanceJump(game,input.direction);
     if(!p.hurt && !p.dash && !p.kickLock && input.direction)p.face=input.direction;
-    if(input.dash && !game.mobility.folded && !p.usedDash && !p.dash && !p.hurt && !p.kickLock){p.dash=11;p.usedDash=true;p.invulnerable=Math.max(p.invulnerable,11);}
+    if(input.dash && !game.mobility.folded && !game.mobility.moth && !game.mobility.mist && !p.usedDash && !p.dash && !p.hurt && !p.kickLock){p.dash=11;p.usedDash=true;p.invulnerable=Math.max(p.invulnerable,11);}
     dashMoving=p.dash>0;
     if(dashMoving){p.vx=p.face*7.4;p.vy=0;p.dash--;}
     else{
@@ -1226,6 +1226,7 @@ export function stepChronicle(game: Game, input: Input) {
       }
       let falling=p.vy*p.gravity;
       if(!input.heldJump && game.tick>=game.mobility.holdRiseUntil && falling< -3.5 && !p.hurt && !p.kickLock)falling=-3.5;
+      falling=mobilityAir(game.mobility,p,input.heldJump,falling);
       const tide=starTideAt(game.starTide,p);
       p.vy=tide&&!p.hurt?Math.max(tide.top-p.y,ease(p.vy,-5.2,.35)):Math.min(12,falling+GRAVITY)*p.gravity;
     }
