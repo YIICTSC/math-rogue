@@ -1,3 +1,4 @@
+import {getEcology,elementalImpact,fieldDefense,strikingElement,localForm,noteForm,formTell,formHeight,formStride,formRest,formShotSpeed,type EcoElement,type EcoForm} from './fieldEcology.ts';
 import { folioStats, observeFolio, recordFolioWin } from './chronicleFieldJournal.ts';
 import {destinationHabitats} from './finalDistrictRegistry.ts';
 import {isTheatreRoom,THEATRE_HABITATS} from './mirrorTheatreRooms.ts';
@@ -19,10 +20,10 @@ export const FIELD_SPECIES={
 } as const;
 type Species=keyof typeof FIELD_SPECIES;
 type Habitat={id:string;kind:Species;x:number;y:number};
-export type FieldMob=Habitat & {baseX:number;baseY:number;hp:number;face:-1|1;clock:number;phase:'idle'|'tell'|'strike'|'tired';time:number;stagger:number;};
+export type FieldMob=Habitat & {form?:EcoForm;baseX:number;baseY:number;hp:number;face:-1|1;clock:number;phase:'idle'|'tell'|'strike'|'tired';time:number;stagger:number;};
 type Drop={x:number;y:number;id:string;age:number};
-type Shot={x:number;y:number;vx:number;vy:number;life:number};
-export type FieldEncounter={mobs:FieldMob[];drops:Drop[];shots:Shot[];recent:{id:string;ticks:number}|null};
+type Shot={x:number;y:number;vx:number;vy:number;life:number;element?:EcoElement};
+export type FieldEncounter={reaction?:{x:number;y:number;rating:number;ticks:number};mobs:FieldMob[];drops:Drop[];shots:Shot[];recent:{id:string;ticks:number}|null};
 export function habitats(p:ChronicleProgress,r:Room):Habitat[]{
   const at=(id:string,kind:Species,x:number,y:number):Habitat=>({id,kind,x,y});
   const terminal=destinationHabitats(p.room);if(terminal)return terminal;
@@ -50,7 +51,7 @@ export function habitats(p:ChronicleProgress,r:Room):Habitat[]{
   }
 }
 export const newFieldEncounter=(p:ChronicleProgress,r:Room):FieldEncounter=>({
-  mobs:habitats(p,r).map(h=>({...h,baseX:h.x,baseY:h.y,hp:FIELD_SPECIES[h.kind].hp,face:-1,clock:0,phase:'idle',time:38,stagger:0})),drops:[],shots:[],recent:null
+  mobs:habitats(p,r).map(h=>({...h,form:localForm(h.id),baseX:h.x,baseY:h.y,hp:FIELD_SPECIES[h.kind].hp,face:-1,clock:0,phase:'idle',time:38,stagger:0})),drops:[],shots:[],recent:null
 });
 export function strikeField(game:Game,x0:number,y0:number,x1:number,y1:number,power:number,radius=0,canReach:(m:FieldMob)=>boolean=()=>true){
   const dx=x1-x0,dy=y1-y0,span=dx*dx+dy*dy;
@@ -63,11 +64,13 @@ export function strikeField(game:Game,x0:number,y0:number,x1:number,y1:number,po
   const m=struck.m, spec=FIELD_SPECIES[m.kind];
   // Its open back and its post-charge lull remain vulnerable even to an unenhanced hit.
   const shields=m.kind==='bellback'&&m.phase==='tell'&&(x0-m.x)*m.face>0;
-  m.hp=Math.max(0,m.hp-(shields?0:power+getEquipmentStats(game.progress).attack-1+folioStats(game.progress).fieldPower));
+  const hit=elementalImpact(power+getEquipmentStats(game.progress).attack-1+folioStats(game.progress).fieldPower,strikingElement(game.progress),m.kind,m.form);
+  m.hp=Math.max(0,m.hp-(shields?0:hit.damage));
+  if(!shields&&hit.rating)game.field.reaction={x:m.x,y:m.y-spec.body-3,rating:hit.rating,ticks:26};
   m.stagger=shields?0:9;
   game.burst={x:m.x,y:m.y-spec.body/2,kind:shields?'guard':m.hp?'spark':'shatter',age:0};
   if(!m.hp){
-    recordFolioWin(game,m.kind);
+    recordFolioWin(game,m.kind);if(noteForm(game.progress.folio,m.form))game.saveNeeded=true;
     // Only acquisition is permanent; leaving a room with an uncollected relic never loses it forever.
     const unique=!(game.progress.fieldGear?.owned.includes(spec.loot)||game.field.drops.some(d=>d.id===spec.loot));
     const id=unique?spec.loot:(m.kind==='wisp'||m.kind==='skimmer'?'dew':'berry');
@@ -79,11 +82,13 @@ type Hurt=(g:Game,direction:number,strength?:number)=>void;
 type Blocked=(x:number,y:number,u:number,v:number)=>boolean;
 export function tickField(g:Game,hurt:Hurt,blocked:Blocked,maxHp:number){
   const p=g.player,f=g.field;
+  if(f.reaction&&--f.reaction.ticks<=0)delete f.reaction;
+  const hitHero=(dir:number,power:number,el:EcoElement)=>{const d=fieldDefense(g.progress,el,power);hurt(g,dir,d.power);if(p.hearts>0&&p.invulnerable>0)p.invulnerable+=d.extraGrace};
   if(f.recent&&--f.recent.ticks<=0)f.recent=null;
   for(const m of f.mobs){
     if(!m.hp||Math.abs(p.x-m.baseX)>g.viewWidth+80)continue;
     const s=FIELD_SPECIES[m.kind];m.clock++;
-    if(!g.progress.folio?.seen.includes(m.kind)&&Math.abs(p.x-m.x)<145&&Math.abs(p.y-m.y)<78&&!blocked(p.x,p.y-13,m.x,m.y-10))observeFolio(g,m.kind);
+    if((!g.progress.folio?.seen.includes(m.kind)||(m.form&&!g.progress.folio?.seenForms?.includes(m.form)))&&Math.abs(p.x-m.x)<145&&Math.abs(p.y-m.y)<78&&!blocked(p.x,p.y-13,m.x,m.y-10)){observeFolio(g,m.kind);if(noteForm(g.progress.folio,m.form))g.saveNeeded=true;}
     if(m.stagger){m.stagger--;continue;}
     if(m.phase==='idle'){
       const bob=Math.sin(m.clock*.055);
@@ -91,31 +96,31 @@ export function tickField(g:Game,hurt:Hurt,blocked:Blocked,maxHp:number){
       m.y=m.baseY-(m.kind==='wisp'?32+9*bob:m.kind==='skimmer'?3+Math.max(0,bob)*5:0);
       const dx=p.x-m.x,dy=p.y-m.y,range=m.kind==='wisp'?145:m.kind==='skimmer'?110:86;
       if(Math.abs(dx)<range&&Math.abs(dy)<(m.kind==='wisp'?55:35)&&m.time--<=0&&!blocked(m.x,m.y-s.body/2,p.x,p.y-13)){
-        m.face=dx<0?-1:1;m.phase='tell';m.time=m.kind==='kilnrook'?39:27;
+        m.face=dx<0?-1:1;m.phase='tell';m.time=formTell(m.form,m.kind==='kilnrook'?39:27);
       }
     }else if(m.phase==='tell'){
       if(--m.time<=0){
         m.phase='strike';m.time=30;
         if(m.kind==='wisp'){const dx=p.x-m.x,dy=p.y-15-(m.y-10),dist=Math.hypot(dx,dy)||1;
-          f.shots.push({x:m.x,y:m.y-10,vx:dx/dist*2.4,vy:dy/dist*2.4,life:68});}
+          f.shots.push({x:m.x,y:m.y-10,vx:dx/dist*formShotSpeed(m.form),vy:dy/dist*formShotSpeed(m.form),life:68,element:getEcology(m.kind,m.form).attack});}
       }
     }else if(m.phase==='strike'){
       const phase=(31-m.time)/30;
-      const high=m.kind==='foldhare'?44:m.kind==='skimmer'?32:m.kind==='kilnrook'?16:0;
+      const high=formHeight(m.form,m.kind==='foldhare'?44:m.kind==='skimmer'?32:m.kind==='kilnrook'?16:0);
       if(m.kind!=='wisp'){
-        const stride=m.kind==='nibkin'?3.1:m.kind==='bellback'?1.25:m.kind==='kilnrook'?1.9:2.25;
+        const stride=formStride(m.form,m.time,m.kind==='nibkin'?3.1:m.kind==='bellback'?1.25:m.kind==='kilnrook'?1.9:2.25);
         // Authored perches are short: never step, collide or drop rewards off the edge.
         m.x=Math.max(m.baseX-s.span,Math.min(m.baseX+s.span,m.x+stride*m.face));
         m.y=m.baseY-Math.sin(Math.PI*phase)*high;
-        if(!p.invulnerable&&Math.abs(p.x-m.x)<(m.kind==='kilnrook'?29:20)&&Math.abs((p.y-14)-(m.y-s.body/2))<21)hurt(g,m.face,m.kind==='kilnrook'?2:1);
+        if(!p.invulnerable&&Math.abs(p.x-m.x)<(m.kind==='kilnrook'?29:20)&&Math.abs((p.y-14)-(m.y-s.body/2))<21)hitHero(m.face,m.kind==='kilnrook'?2:1,getEcology(m.kind,m.form).attack);
       }
-      if(--m.time<=0){m.phase='tired';m.time=44;if(m.kind!=='wisp')m.y=m.baseY;}
+      if(--m.time<=0){m.phase='tired';m.time=formRest(m.form);if(m.kind!=='wisp')m.y=m.baseY;}
     }else if(--m.time<=0){m.phase='idle';m.time=24;}
   }
   for(const b of f.shots){
     const x=b.x+b.vx,y=b.y+b.vy;if(blocked(b.x,b.y,x,y)){b.life=0;continue;}
     b.x=x;b.y=y;b.life--;
-    if(!p.invulnerable&&Math.abs(p.x-x)<12&&Math.abs(p.y-15-y)<15){b.life=0;hurt(g,b.vx<0?-1:1);}
+    if(!p.invulnerable&&Math.abs(p.x-x)<12&&Math.abs(p.y-15-y)<15){b.life=0;hitHero(b.vx<0?-1:1,1,b.element??'gleam');}
   }
   f.shots=f.shots.filter(b=>b.life>0);
   f.drops=f.drops.filter(d=>{

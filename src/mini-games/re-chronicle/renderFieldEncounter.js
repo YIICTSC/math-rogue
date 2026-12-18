@@ -1,3 +1,5 @@
+import {drawLocalForm} from './renderFieldEcology';
+import {ECO_FORMS} from './fieldEcology';
 import { FIELD_SPECIES } from './fieldEncounter';
 import { FIELD_ITEMS } from './fieldEquipment';
 const dark=0x202031, light=0xfff6cc;
@@ -7,12 +9,14 @@ export function drawFieldEncounter(r,g,motion){
   const on=(x,y)=>x>g.camera-42&&x<g.camera+g.viewWidth+42&&y>g.cameraY-44&&y<g.cameraY+407;
   for(const m of f.mobs){
     if(!m.hp||!on(m.x,m.y))continue;
-    const s=FIELD_SPECIES[m.kind],x=Math.round(m.x),y=Math.round(m.y),k=m.face,c=m.stagger?light:s.tint;
+    const s=FIELD_SPECIES[m.kind],x=Math.round(m.x),y=Math.round(m.y),k=m.face,c=m.stagger?light:m.form?ECO_FORMS[m.form].tint:s.tint;
     const poly=(points,color)=>ink.poly(points.map(([a,b])=>[x+k*a,y+b]),color);
     const dot=(a,b,z,color)=>ink.rect(x+k*a-z/2,y+b,z,z,color);
     const line=(a,b,h,j,w,col)=>ink.line(x+k*a,y+b,x+k*h,y+j,w,col);
     const stride=motion?Math.round(Math.sin(m.clock*.2)*2):0;
-    if(m.kind==='nibkin'){
+    if(m.form&&drawLocalForm(m.form,{poly,dot,line,k:stride,c,clock:m.clock})){
+      // Local silhouettes use the same footprint and telegraph overprint below.
+    }else if(m.kind==='nibkin'){
       poly([[-11,-8],[-7,-17],[1,-21],[10,-11],[9,-5],[0,-2]],dark);
       poly([[-9,-12],[-3,-18],[8,-12],[4,-7],[-5,-6]],c);
       poly([[4,-17],[16,-20],[10,-12],[7,-10]],light);
@@ -52,6 +56,7 @@ export function drawFieldEncounter(r,g,motion){
       fx.rect(x-1,y-s.body-17,2,5,light,1);
     }
   }
+  if(f.reaction&&on(f.reaction.x,f.reaction.y)){const a=f.reaction,h=(26-a.ticks)*.30;if(a.rating>0){fx.star(a.x-6,a.y-h,6,0xffc465,.9,1);fx.star(a.x+5,a.y-h-3,4,0xfff8cb,.9,1);}else fx.ring(a.x,a.y-h,4,2,0xa5cee0,.9);}
   for(const b of f.shots)if(on(b.x,b.y)){fx.band(b.x,b.y,b.x-b.vx*3,b.y-b.vy*3,4,1,0xffbb74,.8);fx.star(b.x,b.y,4,light,1,1);}
   for(const d of f.drops){
     if(!on(d.x,d.y))continue;
