@@ -1,0 +1,54 @@
+.rc-hud .rc-face-ren {
+  background-color:#111d35;background-size:184% auto;background-position:50% 15%;
+  border-color:#a4dbff;box-shadow:0 0 10px #67c7fd62;
+}
+.rc-meeting.rc-ren-meeting {
+  background-repeat:no-repeat;background-size:100% 100%,auto 105%;background-position:center,95% 25%;
+  background-color:#141222;
+}
+.re-chronicle .rc-technique-meter {
+  display:grid;flex:none;gap:3px;min-width:52px;min-height:40px;justify-items:start;
+  padding:4px 7px;font:700 .65rem/1.05 system-ui,sans-serif;color:#c1effb;border-color:#5292ab;
+}
+.rc-technique-meter progress {width:100%;height:4px;accent-color:#71d4ef;}
+.rc-technique-feedback {
+  position:absolute;left:8px;bottom:7px;max-width:45%;padding:.28rem .5rem;
+  border:1px solid #557e91;border-radius:6px;background:#122335f2;color:#bde9fa;
+  pointer-events:none;font-size:clamp(.63rem,1.8vw,.82rem);line-height:1.3;
+}
+.rc-technique-feedback[data-technique-feedback="lowMp"],
+.rc-technique-feedback[data-technique-feedback="cooldown"] {color:#ffdcad;border-color:#937065;}
+.re-chronicle .rc-technique-cast {border-color:#58a2b9;color:#d0f4ff;background:#193948;}
+.re-chronicle .rc-command-down {color:#a9d1db;}
+.rc-technique-guide {
+  position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:8px;
+  background:#090e1fd6;color:#fff0df;touch-action:pan-y;
+}
+.rc-technique-guide-card {
+  width:min(100%,580px);max-height:100%;overflow:auto;box-sizing:border-box;
+  overscroll-behavior:contain;border:1px solid #887568;border-radius:10px;
+  padding:clamp(9px,3vw,24px);background:linear-gradient(145deg,#272340,#151d33);
+}
+.rc-technique-guide-card header {display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:9px;}
+.rc-technique-guide-card header small {color:#9bdcee;}
+.rc-technique-guide-card header button {flex:none;min-height:36px;}
+.rc-technique-guide-card h2 {color:#ffe6b2;font:bold clamp(.96rem,3.4vw,1.45rem)/1.2 Georgia,serif;}
+.rc-technique-guide-moves {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.rc-technique-guide-moves article {padding:8px;border:1px solid #5d5b74;border-radius:7px;background:#172439;}
+.rc-technique-guide-moves article small {color:#e7cc9a;font-size:.69rem;}
+.rc-technique-guide-moves article h3 {font-size:clamp(.82rem,2.3vw,1rem);margin:.2rem 0 .35rem;}
+.rc-technique-guide-moves kbd {display:inline-block;margin-right:.35rem;color:#d1f3ff;font-weight:bold;white-space:nowrap;}
+.rc-technique-guide-moves article span {font-size:.66rem;color:#b8d5e1;white-space:nowrap;}
+.rc-technique-guide-card p {margin:.42rem 0 0;font-size:clamp(.68rem,1.8vw,.83rem);line-height:1.43;color:#dbe6f3;}
+@media (orientation:portrait) {
+  .rc-meeting.rc-ren-meeting {background-size:100% 100%,auto 82%;background-position:center,center 9%;}
+  .rc-technique-guide-moves {grid-template-columns:1fr;}
+  .rc-controls :is(.rc-movement,.rc-actions) {gap:3px;}
+  .re-chronicle .rc-controls :is(.rc-movement,.rc-actions) button {min-width:38px;padding-inline:.32rem;}
+}
+@media (orientation:landscape) and (max-height:450px) {
+  .rc-technique-guide-card header {margin-bottom:5px;}
+  .rc-technique-guide-moves article {padding:6px;}
+  .rc-controls :is(.rc-movement,.rc-context,.rc-actions) {gap:3px;}
+  .re-chronicle .rc-controls :is(.rc-movement,.rc-context,.rc-actions) button {padding-inline:.34rem;}
+}
