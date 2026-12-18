@@ -172,6 +172,9 @@ try{
  if(process.env.INSIDE_SHOTS)await host.screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-role-guide.png'});
  await mode.uncheck();
  await guide.getByRole('button',{name:'閉じる',exact:true}).click();
+ // This scripted batch is faster than a player and spans several host settings;
+ // start a fresh window for the existing 8-message-per-second limiter.
+ await host.waitForTimeout(1100);
  await button(host,'手番時間の設定').click();
  const timing=host.getByRole('dialog',{name:'手番時間の設定'});
  await timing.getByLabel('回答する時間',{exact:true}).selectOption('40');
