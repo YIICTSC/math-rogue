@@ -1,3 +1,4 @@
+import {MOBILITY_ROOM,MOBILITY_BENCH,newMobility,toggleMobilityKit,mobilityHitbox,mobilitySolids,mobilityPlatforms,mobilitySpeed,applyMobility,finishMobility,type MobilityAction,type MobilityState} from './chronicleMobility.ts';
 import {isSpineRoute,isSpineGate} from './backstageSpineRegistry.ts';
 import { GREENHOUSE_WATERWHEEL } from './cloudGreenhouseRooms.ts';
 import { snowglassTraction } from './snowglassRooms.ts';
@@ -52,6 +53,7 @@ export type Input = {
   swap: boolean;
   commandDirection?: TechniqueDirection | null;
   technique?: boolean;
+  mobility?: MobilityAction;
 };
 export const neutralInput: Input = {
   direction: 0, heldJump: false, dive: false, jump: false, attack: false, dash: false, interact: false, swap: false,
@@ -81,7 +83,7 @@ export type Notice = 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'l
   | 'echoLocked' | 'classroomLocked' | 'notebookRestored' | 'daybreakLocked' | 'cantorAwake' | 'cantorGuard' | 'belfryMemory' | 'belfrySealLocked' | 'resonanceReturnLocked' | 'renJoined';
 type Projectile = Point & { vx: number; life: number };
 
-export type Interaction = 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
+export type Interaction = 'mobilityBench' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
   | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
@@ -89,6 +91,7 @@ export type Interaction = 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed'
   | 'echoLocked' | 'classroomLocked' | 'turnClassroom' | 'classroomMemory' | 'schoolReturn' | 'ringBell' | 'daybreakLocked' | 'tuneBelfry' | 'belfrySealLocked' | 'resonanceReturnLocked' | 'recruitRen';
 type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase' | 'bubble' | 'gravity'; age: number };
 export type Game = {
+  mobility:MobilityState;
   progress: ChronicleProgress;
   field:FieldEncounter;
   player: Actor;
@@ -177,6 +180,7 @@ export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDT
       discovered: [...progress.discovered],
     },
     field:newFieldEncounter(progress,room),
+    mobility:newMobility(),
     player: newActor(checkpoint, maxChronicleHealth(progress)),
     guardian: guardianAt(progress), prism: progress.room === 'cavern' && !progress.prismDefeated ? makePrism() : null,
     bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null,
@@ -220,6 +224,7 @@ export function interactionAt(game: Game): Interaction | null {
   const room = ROOMS[progress.room];
   if(game.lastBell)return null;
   if (near(player, room.save, 38)) return 'rest';
+  if(progress.room===MOBILITY_ROOM&&progress.belfryMemory&&near(player,MOBILITY_BENCH,31))return 'mobilityBench';
   if(progress.room==='cisternCanopy'&&!progress.discovered.includes('sapwheelLatch')&&near(player,GREENHOUSE_WATERWHEEL,38))return 'turnSeedValve';
   const passage = nearbyPassage(game);
   if (passage) {
@@ -298,6 +303,7 @@ export function interactionAt(game: Game): Interaction | null {
 function interact(game: Game) {
   const action = interactionAt(game);
   switch (action) {
+    case 'mobilityBench':toggleMobilityKit(game.mobility,game.tick);break;
     case 'seedWheelClosed':case 'bellwellClosed':tell(game,action);break;
     case 'turnSeedValve':
       if(!game.progress.discovered.includes('sapwheelLatch'))game.progress.discovered=[...game.progress.discovered,'sapwheelLatch'];
@@ -496,7 +502,7 @@ function currentBlocks(game: Game, phase = false) {
     if (closed) return phase ? towerClosed : towerSealed;
     if (!phase) return towerGrated;
   }
-  return solids[progress.room];
+  return progress.room===MOBILITY_ROOM?mobilitySolids(game.mobility,solids[progress.room]):solids[progress.room];
 }
 
 function moveActor(game: Game, dashMoving: boolean) {
@@ -504,6 +510,8 @@ function moveActor(game: Game, dashMoving: boolean) {
   const room = ROOMS[progress.room];
   const phase = dashMoving && progress.phaseDash;
   const inverted=p.gravity===-1;
+  const size=mobilityHitbox(game.mobility);
+  const halfBody=size?.half??HALF_BODY, bodyHeight=size?.height??CHRONICLE_BODY_HEIGHT;
   const blocks=inverted?invertedGallerySolids:currentBlocks(game,phase);
   // Solve both orientations along the local down direction. Everything outside movement uses world Y.
   if(inverted){p.y=galleryHeight-p.y;p.vy=-p.vy;}
@@ -512,22 +520,22 @@ function moveActor(game: Game, dashMoving: boolean) {
   })) ?? [];
   const oldY=p.y;
   const supporting=p.grounded ? moving.find(({last:[x,y,w]}) =>
-    Math.abs(p.y-y)<.01 && p.x+HALF_BODY>x && p.x-HALF_BODY<x+w) : undefined;
+    Math.abs(p.y-y)<.01 && p.x+halfBody>x && p.x-halfBody<x+w) : undefined;
   const carryX=supporting ? supporting.next[0]-supporting.last[0] : 0;
   if (supporting) p.y+=supporting.next[1]-supporting.last[1];
   const beforeX=p.x;
   const horizontal=p.vx+carryX;
-  p.x=clamp(p.x+horizontal,HALF_BODY,room.width-HALF_BODY);
+  p.x=clamp(p.x+horizontal,halfBody,room.width-halfBody);
   for (const [x,y,w,h] of blocks){
-    if (p.y<=y || p.y-CHRONICLE_BODY_HEIGHT>=y+h) continue;
-    if (horizontal>0 && beforeX+HALF_BODY<=x && p.x+HALF_BODY>x){p.x=x-HALF_BODY;p.vx=0;p.dash=0;}
-    if (horizontal<0 && beforeX-HALF_BODY>=x+w && p.x-HALF_BODY<x+w){p.x=x+w+HALF_BODY;p.vx=0;p.dash=0;}
+    if (p.y<=y || p.y-bodyHeight>=y+h) continue;
+    if (horizontal>0 && beforeX+halfBody<=x && p.x+halfBody>x){p.x=x-halfBody;p.vx=0;p.dash=0;}
+    if (horizontal<0 && beforeX-halfBody>=x+w && p.x-halfBody<x+w){p.x=x+w+halfBody;p.vx=0;p.dash=0;}
   }
   if (phase && progress.room === 'clocktower') {
     const [x,y,w,h]=PHASE_GRATE;
-    if (p.y > y && p.y-CHRONICLE_BODY_HEIGHT < y+h && p.x+HALF_BODY>x && p.x-HALF_BODY<x+w
+    if (p.y > y && p.y-bodyHeight < y+h && p.x+halfBody>x && p.x-halfBody<x+w
       && (p.x-beforeX)*p.face>0) {
-      if (beforeX+HALF_BODY<=x || beforeX-HALF_BODY>=x+w) {
+      if (beforeX+halfBody<=x || beforeX-halfBody>=x+w) {
         game.burst={x:x+w/2,y:p.y-15,kind:'phase',age:0};
       }
       // Finish crossing the grate if the dash ends with the body still inside it.
@@ -536,20 +544,20 @@ function moveActor(game: Game, dashMoving: boolean) {
   }
   const beforeY=oldY;
   p.y+=p.vy;
-  if(p.y<CHRONICLE_BODY_HEIGHT+2){p.y=CHRONICLE_BODY_HEIGHT+2;p.vy=0;}
+  if(p.y<bodyHeight+2){p.y=bodyHeight+2;p.vy=0;}
   p.grounded=false;
   for (const [x,y,w,h] of blocks){
-    if (p.x+HALF_BODY<=x || p.x-HALF_BODY>=x+w) continue;
+    if (p.x+halfBody<=x || p.x-halfBody>=x+w) continue;
     if (p.vy>=0 && beforeY<=y && p.y>=y){p.y=y;p.vy=0;p.grounded=true;}
-    else if (p.vy<0 && beforeY-CHRONICLE_BODY_HEIGHT>=y+h && p.y-CHRONICLE_BODY_HEIGHT<=y+h){p.y=y+h+CHRONICLE_BODY_HEIGHT;p.vy=0;}
+    else if (p.vy<0 && beforeY-bodyHeight>=y+h && p.y-bodyHeight<=y+h){p.y=y+h+bodyHeight;p.vy=0;}
   }
-  if(p.vy>=0)for(const [x,y,w] of room.oneWayPlatforms??[]){
-    if(p.x+HALF_BODY>x && p.x-HALF_BODY<x+w && beforeY<=y && p.y>=y){
+  if(p.vy>=0)for(const [x,y,w] of game.mobility.ready?mobilityPlatforms(game.mobility,room.oneWayPlatforms??[],tick):room.oneWayPlatforms??[]){
+    if(p.x+halfBody>x && p.x-halfBody<x+w && beforeY<=y && p.y>=y){
       p.y=y;p.vy=0;p.grounded=true;
     }
   }
   if(p.vy>=0)for(const { last, next:[x,y,w] } of moving){
-    if (p.x+HALF_BODY>x && p.x-HALF_BODY<x+w && oldY<=last[1] && p.y>=y) {
+    if (p.x+halfBody>x && p.x-halfBody<x+w && oldY<=last[1] && p.y>=y) {
       p.y=y;p.vy=0;p.grounded=true;
     }
   }
@@ -1196,23 +1204,28 @@ export function stepChronicle(game: Game, input: Input) {
     if(shielding)p.invulnerable=Math.max(p.invulnerable,CHRONICLE_TECHNIQUES[cast.id].life);
   }
   if(input.attack && !cast && !p.attack && !p.hurt){p.attack=casting?29:21;p.swingConnected=false;}
+  if(game.progress.room===MOBILITY_ROOM&&game.mobility.ready){
+    applyMobility(game.mobility,p,{action:input.mobility,dir:input.direction,jump:input.jump,attack:input.attack},game.tick,currentBlocks(game));
+  }
   let dashMoving=false;
-  if(swimming) advanceSwim(game,input);
+  if(game.mobility.target){
+    p.vx=game.mobility.target.x-p.x;p.vy=game.mobility.target.y-p.y;p.dash=0;
+  }else if(swimming) advanceSwim(game,input);
   else{
     advanceJump(game,input.direction);
     if(!p.hurt && !p.dash && !p.kickLock && input.direction)p.face=input.direction;
-    if(input.dash && !p.usedDash && !p.dash && !p.hurt && !p.kickLock){p.dash=11;p.usedDash=true;p.invulnerable=Math.max(p.invulnerable,11);}
+    if(input.dash && !game.mobility.folded && !p.usedDash && !p.dash && !p.hurt && !p.kickLock){p.dash=11;p.usedDash=true;p.invulnerable=Math.max(p.invulnerable,11);}
     dashMoving=p.dash>0;
     if(dashMoving){p.vx=p.face*7.4;p.vy=0;p.dash--;}
     else{
       if(!p.hurt&&!p.kickLock){
         const sliding=!game.progress.frostStep&&p.grounded&&frostSurfaces(game.progress.room).some(([x,y,w])=>p.y===y&&p.x>=x&&p.x<x+w);
-        const speed=sliding?RUN_SPEED*1.13:RUN_SPEED;
+        const speed=(sliding?RUN_SPEED*1.13:RUN_SPEED)*mobilitySpeed(game.mobility);
         const friction=(p.grounded?snowglassTraction(game.progress.room,p,game.progress.frostStep,!!input.direction):undefined)??(sliding?input.direction?.27:.16:p.grounded?.74:.43);
         p.vx=ease(p.vx,input.direction*speed,friction);
       }
       let falling=p.vy*p.gravity;
-      if(!input.heldJump && falling< -3.5 && !p.hurt && !p.kickLock)falling=-3.5;
+      if(!input.heldJump && game.tick>=game.mobility.holdRiseUntil && falling< -3.5 && !p.hurt && !p.kickLock)falling=-3.5;
       const tide=starTideAt(game.starTide,p);
       p.vy=tide&&!p.hurt?Math.max(tide.top-p.y,ease(p.vy,-5.2,.35)):Math.min(12,falling+GRAVITY)*p.gravity;
     }
@@ -1220,6 +1233,7 @@ export function stepChronicle(game: Game, input: Input) {
   // Prevent repeated ground dashes with a single press; landing clears the air use.
   const wasGrounded=p.grounded, fall=p.vy*p.gravity, previousX=p.x;
   moveActor(game,dashMoving);
+  if(game.mobility.ready)finishMobility(game.mobility,p,game.tick,()=>hurtPlayer(game,-p.face));
   // Animation follows travel, never the wall clock. A blocked run and hit stop freeze the stride.
   if(p.grounded&&!dashMoving&&!swimming){
     const travel=Math.min(Math.abs(p.vx),Math.abs(p.x-previousX));
