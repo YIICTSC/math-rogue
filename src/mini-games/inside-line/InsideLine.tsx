@@ -70,7 +70,7 @@ export default function InsideLine({onBack,languageMode}:{onBack:()=>void;langua
     <dialog ref={examples} className="inl-examples" aria-labelledby="inside-example-title" aria-describedby="inside-example-help">
       <div className="inl-examples-head"><h2 id="inside-example-title">{t('質問例','Question ideas')}</h2><button type="button" onClick={()=>examples.current?.close()}>{t('閉じる','Close')}</button></div>
       <p id="inside-example-help">{t('選んだ質問が入力欄に入ります。編集してから送ることもできます。','Choose a question to fill the box. You can edit it before sending.')}</p>
-      <div className="inl-examples-list">{questionExamples.map(([group,items])=><section key={group[0]}><h3>{t(...group)}</h3><div>{items.map(question=><button type="button" key={question[0]} onClick={()=>{if(examplesAvailable){setDraft(t(...question));examples.current?.close();}}}>{t(...question)}</button>)}</div></section>)}</div>
+      <div className="inl-examples-list">{questionExamples.map(([group,items])=><section key={group[0]}><h3>{t(group[0],group[1])}</h3><div>{items.map(question=><button type="button" key={question[0]} onClick={()=>{if(examplesAvailable){setDraft(t(question[0],question[1]));examples.current?.close();}}}>{t(question[0],question[1])}</button>)}</div></section>)}</div>
     </dialog>
     {exit&&<div className="inl-overlay"><section role="dialog" aria-modal="true" aria-label={t('退出確認','Leave room')}><p>{host?t('ホストが退出すると部屋が閉じます。','Leaving as host closes the room.'):t('部屋から退出しますか？','Leave this room?')}</p><div><button type="button" onClick={()=>setExit(false)}>{t('キャンセル','Cancel')}</button><button type="button" onClick={back}>{t('退出する','Leave')}</button></div></section></div>}
   </div>;
