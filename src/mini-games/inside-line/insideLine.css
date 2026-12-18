@@ -212,3 +212,18 @@
 .inl .inl-advanced-guide input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#85f1bd}
 .inl-controls .inl-extra-action{align-items:center;gap:6px}
 .inl-controls .inl-extra-action small{flex:1;min-width:130px}
+
+/* Keep the current prompt and all answer actions together at the bottom. */
+.inl-answer-panel{display:grid;gap:5px;min-width:0;background:#0d253b;border:1px solid #9be7cb;border-radius:9px;padding:6px 8px}
+.inl-answer-prompt{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;min-width:0}
+.inl-answer-prompt strong{color:#a8f3d0;font-size:.86rem;white-space:nowrap}
+.inl-answer-prompt span{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-size:.88rem}
+.inl-answer-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.inl-answer-buttons button{min-width:0;min-height:44px;padding:3px 4px;white-space:nowrap}
+.inl-answer-buttons button:nth-child(2){background:#ffd5d4;color:#48202c}
+.inl-answer-buttons button:nth-child(3){background:#dbe9ff;color:#172c43}
+.inl-time-opener,.inl .inl-observer-note button{margin-inline-start:6px}
+.inl .inl-observer-note button{min-height:32px;padding:3px 8px}
+.inl-time-guide fieldset{min-width:0;display:grid;gap:6px;border:1px solid #86a5bc6b;border-radius:8px;padding:8px}
+.inl-time-guide fieldset label{display:grid;grid-template-columns:minmax(0,1fr) minmax(104px,1fr)}
+.inl-time-guide select,.inl-extra-action select{min-width:0;min-height:36px;border:1px solid #87adc8;background:#0b2238;color:#f6fbff;border-radius:6px;padding:4px 6px;font:inherit}

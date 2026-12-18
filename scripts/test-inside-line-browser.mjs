@@ -158,6 +158,8 @@ try{
  const mode=guide.getByRole('checkbox',{name:'アドバンスモードを使う',exact:true});
  assert.equal(await mode.isChecked(),false);
  await mode.check();
+ await guide.getByRole('checkbox',{name:'共犯者を追加',exact:true}).check();
+ await guide.getByRole('checkbox',{name:'占い師を追加',exact:true}).check();
  await guide.getByRole('checkbox',{name:'聞き込み役を追加',exact:true}).uncheck();
  for(const guest of pages.slice(1)){
   await button(guest,'役職ガイド：ON').click();
@@ -169,6 +171,14 @@ try{
  if(process.env.INSIDE_SHOTS)await host.screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-role-guide.png'});
  await mode.uncheck();
  await guide.getByRole('button',{name:'閉じる',exact:true}).click();
+ await button(host,'手番時間の設定').click();
+ const timing=host.getByRole('dialog',{name:'手番時間の設定'});
+ await timing.getByLabel('回答する時間',{exact:true}).selectOption('40');
+ await timing.getByLabel('参加者を選ぶ').selectOption({label:'テスト探偵 1'});
+ await timing.getByLabel('個別：回答する時間',{exact:true}).selectOption('50');
+ assert.equal(await timing.getByLabel('個別：回答する時間',{exact:true}).inputValue(),'50');
+ await timing.getByLabel('個別：回答する時間',{exact:true}).selectOption('');
+ await timing.getByRole('button',{name:'閉じる',exact:true}).click();
  await limit.selectOption('2');
  for(const guest of pages.slice(1))await guest.getByText('1問の制限時間：2分',{exact:true}).waitFor();
  await button(host,'ゲーム開始').click();
@@ -260,6 +270,17 @@ try{
    await button(insider,'パス').click();
    await ordinary.getByLabel('あなたの順番です').waitFor();
  }
+ await ordinary.getByLabel('あなたの順番です').fill('これは正解ではない架空の単語');
+ await button(ordinary,'答えを送る').click();
+ await phase(answerer,'answer');
+ const answerPanel=answerer.getByRole('region',{name:'回答する'});
+ await answerPanel.getByText('これは正解ではない架空の単語',{exact:true}).waitFor();
+ assert.equal(await answerPanel.getByRole('button').count(),3);
+ for(const control of await answerPanel.getByRole('button').all())assert(await control.evaluate(el=>{const b=el.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight+1&&b.left>=0&&b.right<=innerWidth+1;}));
+ assert.equal(await ordinary.getByRole('region',{name:'回答する'}).count(),0);
+ await answerPanel.getByRole('button',{name:'いいえ',exact:true}).click();
+ await phase(insider,'question');
+ await button(insider,'パス').click();
  await ordinary.getByLabel('あなたの順番です').fill(topic);
  await button(ordinary,'答えを送る').click();
  await Promise.all(pages.map(p=>phase(p,'judge')));

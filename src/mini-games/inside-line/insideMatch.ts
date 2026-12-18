@@ -1,6 +1,6 @@
 import {cleanInsideProfile, type InsideProfile} from './insideProfile';
 import {shouldPassInsideInput} from './insideChatFilter';
-import {INSIDE_EXTRA_ROLE_IDS,isInsideExtraRole,type InsideAdvanceSettings,type InsideExtraRole} from './insideAdvanced';
+import {INSIDE_DEFAULT_TURN_TIMES,INSIDE_TURN_SECONDS,INSIDE_EXTRA_ROLE_IDS,isInsideExtraRole,type InsideAdvanceSettings,type InsideExtraRole,type InsideTurnKey,type InsideTurnTimes} from './insideAdvanced';
 export const MAX_INSIDE_PLAYERS=40;
 export const INSIDE_DEFAULT_MINUTES=5;
 export const INSIDE_MAX_MINUTES=30;
@@ -8,7 +8,7 @@ export type Phase='lobby'|'topic'|'insider'|'question'|'answer'|'judge'|'suspect
 export type Vote='yes'|'no';
 export type ChatLine={by:string;text:string;kind:'question'|'answer'|'guess'|'solved'|'notice'};
 export type Player=InsideProfile & {id:string;seat:number};
-type Command={type:'advance';enabled:boolean;roles:unknown[]}|{type:'roleAction'}|{type:'profile';profile:unknown}|{type:'roundTime';minutes:number}|{type:'start'|'replace'|'ready'|'skip'|'again'}|{type:'ask'|'guess';text:string}|{type:'answer';text:'はい'|'いいえ'|'わからない'}|{type:'vote';value:string};
+type Command={type:'advance';enabled:boolean;roles:unknown[]}|{type:'roleAction';target?:unknown}|{type:'turnTime';kind:unknown;seconds:unknown;player?:unknown}|{type:'profile';profile:unknown}|{type:'roundTime';minutes:number}|{type:'start'|'replace'|'ready'|'skip'|'again'}|{type:'ask'|'guess';text:string}|{type:'answer';text:'はい'|'いいえ'|'わからない'}|{type:'vote';value:string};
 import {EXTRA_INSIDE_TOPICS} from "./insideTopics";
 const topics=[
  ['すいか','スイカ','西瓜'],['えんぴつ','鉛筆','エンピツ'],['ランドセル','らんどせる'],['くじら','クジラ','鯨'],
@@ -28,15 +28,18 @@ export function isInsideAnswer(topic:string,answer:string){
  return !!word&&topics.some(row=>row[0]===topic&&row.some(alias=>norm(alias)===word));
 }
 const validId=(id:string)=>/^[a-z0-9-]{1,64}$/i.test(id);
-export type View={players:Player[];me:string;host:string;respondent?:string;phase:Phase;role:'回答者'|'インサイダー'|'参加者'|'観戦';topic?:string;turn?:string;guesser?:string;end:number;roundMinutes?:number;roundEnd?:number;confirmedMemo?:boolean;advanced?:InsideAdvanceSettings;extra?:{id:InsideExtraRole;used:boolean;hintLength?:number};timedOut?:boolean;cancelled?:boolean;chat:ChatLine[];voted:boolean;voteCount:number;eligible:number;judgment?:{yes:number;no:number};suspected?:string;insider?:string;found?:boolean;note?:string;round:number;};
+export type View={players:Player[];me:string;host:string;respondent?:string;phase:Phase;role:'回答者'|'インサイダー'|'参加者'|'観戦';topic?:string;turn?:string;guesser?:string;end:number;roundMinutes?:number;roundEnd?:number;confirmedMemo?:boolean;turnTimes?:InsideTurnTimes;personalTimes?:{id:string;times:Partial<InsideTurnTimes>}[];ally?:string;advanced?:InsideAdvanceSettings;extra?:{id:InsideExtraRole;used:boolean;hintLength?:number;reading?:{target:string;isInsider:boolean}};timedOut?:boolean;cancelled?:boolean;chat:ChatLine[];voted:boolean;voteCount:number;eligible:number;judgment?:{yes:number;no:number};suspected?:string;insider?:string;found?:boolean;note?:string;round:number;};
 export class InsideMatch{
   players:Player[]=[];
   phase:Phase='lobby';
   respondent=''; insider=''; guesser=''; turn='';suspected='';
   private topic=-1; private remainingTopics:number[]=[]; private log:ChatLine[]=[]; private votes=new Map<string,string>(); private confirmedMemos=new Set<string>();
+  private readonly turnTimes:InsideTurnTimes={...INSIDE_DEFAULT_TURN_TIMES};
+  private readonly personalTimes=new Map<string,Partial<InsideTurnTimes>>();
+  private readonly readings=new Map<string,{target:string;isInsider:boolean}>();
   private nextName=1; private deadline=0; private roundDeadline=0;
   private judgment?:{yes:number;no:number}; private found?:boolean; private note?:string;
-  private advanced:InsideAdvanceSettings={enabled:false,roles:[...INSIDE_EXTRA_ROLE_IDS]};
+  private advanced:InsideAdvanceSettings={enabled:false,roles:['analyst','timekeeper','followup']};
   private extraRoles=new Map<string,InsideExtraRole>();
   private usedRoles=new Set<string>();
   private followup='';
@@ -60,7 +63,7 @@ export class InsideMatch{
   drop(id:string,now:number){
     const index=this.players.findIndex(p=>p.id===id);if(index<0)return false;
     if((this.phase==='question'||this.phase==='answer')&&now>=this.roundDeadline)this.tick(now);
-    this.players.splice(index,1);this.votes.delete(id);this.confirmedMemos.delete(id);
+    this.players.splice(index,1);this.personalTimes.delete(id);this.votes.delete(id);this.confirmedMemos.delete(id);
     if(this.phase==='lobby'||this.phase==='result')return true;
     if(this.players.length<3||id===this.respondent||id===this.insider){
       this.finish(false,'参加者の退出により、このラウンドを終了しました。',true);return true;
@@ -88,9 +91,10 @@ export class InsideMatch{
     const pick=Math.floor(this.random()*this.remainingTopics.length);
     this.topic=this.remainingTopics.splice(pick,1)[0];
   }
-  private reset(){this.respondent=this.insider=this.guesser=this.turn=this.suspected='';this.log=[];this.votes.clear();this.judgment=undefined;this.found=undefined;this.note=undefined;this.roundDeadline=0;this.timedOut=false;this.cancelled=false;this.confirmedMemos.clear();this.extraRoles.clear();this.usedRoles.clear();this.followup='';}
+  private reset(){this.respondent=this.insider=this.guesser=this.turn=this.suspected='';this.log=[];this.votes.clear();this.judgment=undefined;this.found=undefined;this.note=undefined;this.roundDeadline=0;this.timedOut=false;this.cancelled=false;this.confirmedMemos.clear();this.extraRoles.clear();this.usedRoles.clear();this.readings.clear();this.followup='';}
+  private turnLength(kind:InsideTurnKey,id:string){return 1000*(this.personalTimes.get(id)?.[kind]??this.turnTimes[kind]);}
   private advanceTurn(from:number,now:number){
-    this.followup='';this.turn=this.nextTurn(from);this.set('question',now+20000);
+    this.followup='';this.turn=this.nextTurn(from);this.set('question',now+this.turnLength('question',this.turn));
   }
   private startQuestions(now:number){this.roundDeadline=now+this.roundMinutes*60000;this.advanceTurn(-1,now);}
   private assignExtraRoles(){
@@ -103,9 +107,13 @@ export class InsideMatch{
       this.extraRoles.set(member.id,role);
     }
   }
-  private activateRole(id:string){
+  private activateRole(id:string,target:unknown){
     const role=this.extraRoles.get(id);
-    if(!role||this.usedRoles.has(id))return false;
+    if(!role||role==='ally'||this.usedRoles.has(id))return false;
+    if(role==='seer'){
+      if(typeof target!=='string'||target===id||!this.eligible(target))return false;
+      this.readings.set(id,{target,isInsider:target===this.insider});
+    }
     if(role==='timekeeper'){
       if(this.deadline>=this.roundDeadline)return false;
       this.deadline=Math.min(this.roundDeadline,this.deadline+10000);
@@ -155,6 +163,19 @@ export class InsideMatch{
       if(id!==this.host||this.phase!=='lobby'||typeof c.enabled!=='boolean'||!Array.isArray(c.roles)||c.roles.length>INSIDE_EXTRA_ROLE_IDS.length||!c.roles.every(isInsideExtraRole)||new Set(c.roles).size!==c.roles.length)return false;
       this.advanced={enabled:c.enabled,roles:[...c.roles]};return true;
     }
+    if(c.type==='turnTime'){
+      if(id!==this.host||this.phase!=='lobby'||(c.kind!=='question'&&c.kind!=='answer'))return false;
+      const kind=c.kind, seconds=c.seconds;
+      if(c.player===undefined){
+        if(typeof seconds!=='number'||!INSIDE_TURN_SECONDS.includes(seconds))return false;
+        this.turnTimes[kind]=seconds;return true;
+      }
+      if(typeof c.player!=='string'||!this.has(c.player)||(seconds!==null&&(typeof seconds!=='number'||!INSIDE_TURN_SECONDS.includes(seconds))))return false;
+      const times={...this.personalTimes.get(c.player)};
+      if(seconds===null)delete times[kind];else times[kind]=seconds;
+      if(Object.keys(times).length)this.personalTimes.set(c.player,times);else this.personalTimes.delete(c.player);
+      return true;
+    }
     if(c.type==='roundTime'){
       if(id!==this.host||this.phase!=='lobby'||!Number.isInteger(c.minutes)||c.minutes<1||c.minutes>INSIDE_MAX_MINUTES)return false;
       this.roundMinutes=c.minutes;return true;
@@ -180,7 +201,7 @@ export class InsideMatch{
       return true;
     }
     if(this.phase==='question'&&id===this.turn){
-      if(c.type==='roleAction')return this.activateRole(id);
+      if(c.type==='roleAction')return this.activateRole(id,c.target);
       if(c.type==='skip'){this.advanceTurn(this.players.findIndex(p=>p.id===id),now);return true;}
       if((c.type==='ask'||c.type==='guess')&&typeof c.text==='string'&&c.text.length<=160){
         const word=c.text.trim().replace(/[\u0000-\u001f\u007f]/gu,' ');if(!word)return false;
@@ -193,14 +214,16 @@ export class InsideMatch{
           this.guesser=id;this.push({by:id,text:word,kind:'solved'});this.set('judge',now+45000);return true;
         }
         this.push({by:id,text:word,kind:c.type==='guess'?'guess':'question'});
-        if(c.type==='ask')this.set('answer',now+15000);
-        else{this.advanceTurn(this.players.findIndex(p=>p.id===id),now);}
+        // A valid, non-winning submission always goes to the Answerer.
+        // An incorrect guess does not activate a reserved follow-up.
+        if(c.type==='guess')this.followup='';
+        this.set('answer',now+this.turnLength('answer',this.respondent));
         return true;
       }
     }
     if(this.phase==='answer'&&id===this.respondent&&c.type==='answer'&&['はい','いいえ','わからない'].includes(c.text)){
       this.push({by:id,text:c.text,kind:'answer'});
-      if(this.followup===this.turn){this.followup='';this.set('question',now+20000);}
+      if(this.followup===this.turn){this.followup='';this.set('question',now+this.turnLength('question',this.turn));}
       else this.advanceTurn(this.players.findIndex(p=>p.id===this.turn),now);
       return true;
     }
@@ -212,17 +235,18 @@ export class InsideMatch{
   }
   view(me:string):View{
     const reveal=this.phase==='result';
-    const extra=this.extraRoles.get(me),used=this.usedRoles.has(me);
+    const extra=this.extraRoles.get(me),used=this.usedRoles.has(me),reading=this.readings.get(me);
     const secret=(me===this.respondent&&this.phase!=='lobby')||(me===this.insider&&this.phase!=='topic'&&this.phase!=='lobby');
     return {players:this.players.map(p=>({...p})),me,host:this.host,respondent:this.respondent,phase:this.phase,role:me===this.host&&this.hostSpectates?'観戦':me===this.respondent?'回答者':me===this.insider&&this.phase!=='topic'?'インサイダー':'参加者',
       ...(this.topic>=0&&(reveal||secret)?{topic:topics[this.topic][0]}:{}),turn:this.turn,guesser:this.guesser,
       end:(this.phase==='question'||this.phase==='answer')?Math.min(this.deadline,this.roundDeadline):this.deadline,
-      advanced:{enabled:this.advanced.enabled,roles:[...this.advanced.roles]},
-      ...(extra?{extra:{id:extra,used,...(extra==='analyst'&&used?{hintLength:Array.from(topics[this.topic][0]).length}:{})}}:{}),
+      advanced:{enabled:this.advanced.enabled,roles:[...this.advanced.roles]},turnTimes:{...this.turnTimes},
+      ...(me===this.host&&this.phase==='lobby'?{personalTimes:[...this.personalTimes].map(([id,times])=>({id,times:{...times}}))}:{}),
+      ...(extra?{extra:{id:extra,used,...(extra==='analyst'&&used?{hintLength:Array.from(topics[this.topic][0]).length}:{}),...(reading?{reading:{...reading}}:{})}}:{}),
       confirmedMemo:this.phase==='insider'?this.confirmedMemos.has(me):undefined,
       roundMinutes:this.roundMinutes,roundEnd:(this.phase==='question'||this.phase==='answer')?this.roundDeadline:undefined,
       chat:this.log.map(l=>({...l})),voted:this.votes.has(me),voteCount:this.votes.size,eligible:this.players.length,
-      judgment:this.judgment,round:this.round,...(reveal?{insider:this.insider,suspected:this.suspected,found:this.found,note:this.note,timedOut:this.timedOut,cancelled:this.cancelled}:{})};
+      judgment:this.judgment,round:this.round,...(reveal?{insider:this.insider,ally:[...this.extraRoles].find(([id,role])=>role==='ally'&&this.has(id))?.[0],suspected:this.suspected,found:this.found,note:this.note,timedOut:this.timedOut,cancelled:this.cancelled}:{})};
   }
 }
 

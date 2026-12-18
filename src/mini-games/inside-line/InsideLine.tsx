@@ -4,7 +4,7 @@ import {INSIDE_MAX_MINUTES,type View} from './insideMatch';
 import './insideLine.css';
 import titleIllustration from './inside-title.webp';
 import {InsideSecretCheck} from './InsideSecretCheck';
-import {INSIDE_EXTRA_ROLES,INSIDE_EXTRA_ROLE_IDS} from './insideAdvanced';
+import {INSIDE_EXTRA_ROLES,INSIDE_EXTRA_ROLE_IDS,INSIDE_TURN_SECONDS,type InsideTurnKey} from './insideAdvanced';
 import {useInsideMusic,useInsideTurnSound} from './useInsideMusic';
 import {InsideAvatar,InsideProfilePicker} from './InsideProfilePicker';
 import {buildInsideInvite,INSIDE_ICONS,type InsideProfile} from './insideProfile';
@@ -22,6 +22,8 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   const [time,setTime]=useState(Date.now()),[exit,setExit]=useState(false);
   const offset=useRef(0),wire=useRef<ReturnType<typeof connectInside>|null>(null);
   const transcript=useRef<HTMLDivElement>(null);
+  const timeSettings=useRef<HTMLDialogElement>(null);
+  const [timePlayer,setTimePlayer]=useState(''),[seerTarget,setSeerTarget]=useState('');
   const examples=useRef<HTMLDialogElement>(null);
   const verdict=useRef<HTMLDialogElement>(null),rules=useRef<HTMLDialogElement>(null);
   useEffect(()=>()=>wire.current?.dispose(),[]);
@@ -53,9 +55,17 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   };
   const me=state?.me, host=!!state&&me===state.host, canAsk=state?.phase==='question'&&state.turn===me;
   const myRole=state?.extra?INSIDE_EXTRA_ROLES[state.extra.id]:undefined;
+  const canAnswer=state?.phase==='answer'&&(state.role==='回答者'||!!me&&state.respondent===me);
+  const pendingInput=canAnswer?state.chat.at(-1):undefined;
   const hint=state?.extra?.hintLength;
-  useInsideTurnSound(canAsk?'question':state?.phase==='answer'&&state.role==='回答者'?'answer':undefined);
-  useEffect(()=>{if(state?.phase!=='lobby')rules.current?.close();},[state?.phase]);
+  const reading=state?.extra?.reading;
+  const seerChoices=state?.players.filter(p=>p.id!==me&&p.id!==state.respondent)??[];
+  const privateDetail=reading?(reading.isInsider?t(label(reading.target)+'はインサイダーです。',label(reading.target)+' is the Insider.'):t(label(reading.target)+'はインサイダーではありません。',label(reading.target)+' is not the Insider.')):hint!==undefined?t('お題の文字数：'+hint,hint+' characters in the answer'):undefined;
+  const openTimeSettings=()=>{setTimePlayer('');timeSettings.current?.showModal();};
+  const timeKinds=['question','answer'] as const;
+  const timeLabel=(kind:InsideTurnKey)=>kind==='question'?t('質問する時間','Time to ask'):t('回答する時間','Time to reply');
+  useInsideTurnSound(canAsk?'question':canAnswer?'answer':undefined);
+  useEffect(()=>{if(state?.phase!=='lobby'){rules.current?.close();timeSettings.current?.close();}},[state?.phase]);
   const seconds=state?.end?Math.max(0,Math.ceil((state.end-time-offset.current)/1000)):null;
   const roundSeconds=state?.roundEnd?Math.max(0,Math.ceil((state.roundEnd-time-offset.current)/1000)):null;
   const roundClock=roundSeconds===null?'':Math.floor(roundSeconds/60)+':'+String(roundSeconds%60).padStart(2,'0');
@@ -118,7 +128,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
           const own=p.id===me, name=label(p.id), suffix=own?t('（自分）',' (you)'):'';
           return <li key={p.id} title={name+suffix} data-own={own?'':undefined}><InsideAvatar profile={p}/><span className="inl-lobby-name">{name}</span>{own&&<span className="inl-lobby-self">{t('自分','You')}</span>}</li>;
         })}</ul>
-        {state.role==='観戦'?<p className="inl-observer-note">{t('あなたは観戦ホストです。参加者が3人そろうと開始できます。','You are hosting as a spectator. Start once three players join.')}</p>:<div className="inl-edit-profile"><button type="button" onClick={()=>setProfileOpen(v=>!v)} aria-expanded={profileOpen}>{profileOpen?t('変更を閉じる','Close editor'):t('参加名・アイコンを変更','Edit nickname and icon')}</button>
+        {state.role==='観戦'?<p className="inl-observer-note">{t('あなたは観戦ホストです。参加者が3人そろうと開始できます。','You are hosting as a spectator. Start once three players join.')}{state.turnTimes&&<button type="button" onClick={openTimeSettings}>{t('手番時間の設定','Turn time settings')}</button>}</p>:<div className="inl-edit-profile"><button type="button" onClick={()=>setProfileOpen(v=>!v)} aria-expanded={profileOpen}>{profileOpen?t('変更を閉じる','Close editor'):t('参加名・アイコンを変更','Edit nickname and icon')}</button>{host&&state.turnTimes&&<button type="button" className="inl-time-opener" onClick={openTimeSettings}>{t('手番時間の設定','Turn time settings')}</button>}
         {profileOpen&&<><InsideProfilePicker t={t} value={profile} onChange={setProfile}/><button type="button" onClick={()=>{if(a('profile',{profile}))setProfileOpen(false);}}>{t('変更を反映','Apply profile')}</button></>}</div>}
       </div>:<>
         <div className="inl-scroll inl-chat" ref={transcript} role="log" aria-label={t('トーク履歴','Chat history')} aria-live="polite">
@@ -126,42 +136,70 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
         </div>
       </>}
       <div className="inl-controls">
+        {canAnswer&&<section className="inl-answer-panel" aria-label={t('回答する','Reply now')}>
+          <div className="inl-answer-prompt" aria-live="polite"><strong>{pendingInput?.kind==='guess'?t('推理に答える','Reply to the guess'):t('質問に答える','Reply to the question')}</strong>{pendingInput&&<span>{pendingInput.text}</span>}</div>
+          <div className="inl-answer-buttons">{(['はい','いいえ','わからない'] as const).map((value,i)=><button key={value} type="button" onClick={()=>a('answer',{text:value})}>{t(value,['YES','NO','Not sure'][i])}</button>)}</div>
+        </section>}
         {state.phase!=='lobby'&&state.phase!=='result'&&
           <InsideSecretCheck key={room+':'+state.round+':'+state.phase} t={t} pinned={state.phase==='topic'||state.phase==='insider'}
             topic={canReadTopic?state.topic:undefined}
             role={state.role==='インサイダー'?undefined:myRole?t(myRole.label[0],myRole.label[1]):t(state.role,roleEn[state.role])}
-            detail={hint===undefined?undefined:t('お題の文字数：'+hint,hint+' characters in the answer')}/> }
+            detail={privateDetail}/> }
         {state.phase==='lobby'&&(host?<button type="button" disabled={state.players.length<3} onClick={()=>a('start')}>{t('ゲーム開始','Start round')}</button>:<p>{t('ホストが開始するまでお待ちください。','Waiting for the host to start.')}</p>)}
         {state.phase==='topic'&&(state.role==='回答者'?<><p>{t('このお題の意味は分かりますか？','Do you know what the topic means?')}</p><div><button type="button" onClick={()=>a('ready')}>{t('分かる','I know it')}</button><button type="button" onClick={()=>a('replace')}>{t('お題を変える','Change topic')}</button></div></>:<p>{t('回答者がお題を確認中です。','The Answerer is checking the topic.')}</p>)}
         {state.phase==='insider'&&<><p>{t('準備ができたら「確認した」を押してください。','Press Confirm when you’re ready.')}</p>
           {state.role==='観戦'?<p>{t('みんながメモを確認中です。','Players are reading their notes.')}</p>:<button type="button" disabled={state.confirmedMemo} onClick={()=>a('ready')}>{state.confirmedMemo?t('確認済み','Confirmed'):t('確認した','Confirm')}</button>}
         </>}
         {state.phase==='question'&&(canAsk?<form onSubmit={e=>{e.preventDefault();send('ask');}}><label htmlFor="inside-input">{t('あなたの順番です','Your turn')}</label><input id="inside-input" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={160} placeholder={t('例：食べ物ですか？','Example: Is it food?')}/><div><button type="submit" disabled={!draft.trim()}>{t('質問する','Ask')}</button><button type="button" disabled={!draft.trim()} onClick={()=>send('guess')}>{t('答えを送る','Guess')}</button><button className="inl-examples-trigger" type="button" disabled={!examplesAvailable} onClick={()=>examples.current?.showModal()}>{t('質問例','Question ideas')}</button><button type="button" onClick={()=>a('skip')}>{t('パス','Pass')}</button></div>
-          {myRole&&<div className="inl-extra-action"><button type="button" aria-label={t('役職アクション','Role action')} disabled={state.extra?.used||seconds===0} onClick={()=>a('roleAction')}>{state.extra?.used?t('アクション使用済み','Action used'):t(myRole.action[0],myRole.action[1])}</button>
-          <small>{state.extra?.hintLength!==undefined?t('下部の「確認」にヒントが追加されました。','Your hint is in the Confirmation panel.'):t(myRole.detail[0],myRole.detail[1])}</small></div>}
+          {myRole&&state.extra?.id!=='ally'&&<div className="inl-extra-action">
+          {state.extra?.id==='seer'&&!state.extra.used&&<select aria-label={t('占う相手','Player to read')} value={seerChoices.some(p=>p.id===seerTarget)?seerTarget:''} onChange={e=>setSeerTarget(e.target.value)}>
+            <option value="">{t('占う相手を選ぶ','Choose who to read')}</option>{seerChoices.map(p=><option key={p.id} value={p.id}>{label(p.id)}</option>)}
+          </select>}
+          <button type="button" aria-label={t('役職アクション','Role action')} disabled={state.extra?.used||seconds===0||state.extra?.id==='seer'&&!seerChoices.some(p=>p.id===seerTarget)} onClick={()=>a('roleAction',state.extra?.id==='seer'?{target:seerTarget}:undefined)}>{state.extra?.used?t('アクション使用済み','Action used'):t(myRole.action[0],myRole.action[1])}</button>
+          <small>{privateDetail?t('下部の「確認」に結果が表示されます。','Read your result in Confirmation.'):t(myRole.detail[0],myRole.detail[1])}</small></div>}
         </form>:<p>{label(state.turn)}{t('の質問を待っています。',' is asking next.')}</p>)}
-        {state.phase==='answer'&&(state.role==='回答者'?<><p>{t('質問にボタンで答えてください。','Reply using one of the buttons.')}</p><div>{(['はい','いいえ','わからない'] as const).map((value,i)=><button key={value} type="button" onClick={()=>a('answer',{text:value})}>{t(value,['YES','NO','Not sure'][i])}</button>)}</div></>:<p>{t('回答者の返事を待っています。','Waiting for the Answerer.')}</p>)}
+        {state.phase==='answer'&&!canAnswer&&<p>{t('回答者の返事を待っています。','Waiting for the Answerer.')}</p>}
         {state.phase==='suspect'&&<><p>{t('インサイダーは誰？','Who was the Insider?')}</p>{state.role!=='観戦'&&!state.voted&&<div className="inl-suspects">{state.players.filter(p=>p.id!==state.respondent).map(p=><button key={p.id} type="button" aria-label={label(p.id)} onClick={()=>a('vote',{value:p.id})}><InsideAvatar profile={p}/> {label(p.id)}</button>)}</div>}<small>{state.voteCount}/{state.eligible}{t('人が投票',' voted')}</small></>}
         {state.phase==='result'&&<section className="inl-result inl-outcome" data-outcome={outcome} aria-label={t('勝敗','Outcome')}>
           <header className="inl-outcome-title">
             <span className="inl-result-kicker" aria-hidden="true">{{timeout:'TIME UP',success:'CASE CLOSED',failure:'INSIDER WINS',cancelled:'CASE INCOMPLETE'}[outcome]}</span>
-            <h2>{{timeout:t('時間切れ：全員の負け','Time’s up: everyone loses'),success:t('調査員チームの勝利！','Investigators win!'),failure:t('インサイダーの勝利！','Insider wins!'),cancelled:t('ラウンド終了：勝敗なし','Round ended: no winner')}[outcome]}</h2>
+            <h2>{{timeout:t('時間切れ：全員の負け','Time’s up: everyone loses'),success:t('調査員チームの勝利！','Investigators win!'),failure:state.ally?t('インサイダー陣営の勝利！','Insider team wins!'):t('インサイダーの勝利！','Insider wins!'),cancelled:t('ラウンド終了：勝敗なし','Round ended: no winner')}[outcome]}</h2>
             {outcome==='success'&&<p>{t('インサイダーを見破った！','Insider found!')}</p>}
             {outcome==='failure'&&<p>{t('インサイダーを特定できませんでした','Insider not found')}</p>}
           </header>
-          <div className="inl-outcome-detail">{state.topic&&<span>{t('お題：','Topic: ')}{state.topic}</span>}{state.insider&&<span>{t('インサイダー：','Insider: ')}{label(state.insider)}</span>}</div>
+          <div className="inl-outcome-detail">{state.topic&&<span>{t('お題：','Topic: ')}{state.topic}</span>}{state.insider&&<span>{t('インサイダー：','Insider: ')}{label(state.insider)}</span>}{state.ally&&<span>{t('共犯者：','Accomplice: ')}{label(state.ally)}</span>}</div>
           {state.note&&<small>{state.note}</small>}
           {host&&<button type="button" onClick={()=>a('again')}>{t('次のラウンドへ','Next round')}</button>}
         </section>}
 
       </div>
     </main>}
+    <dialog ref={timeSettings} className="inl-advanced-guide inl-time-guide" aria-label={t('手番時間の設定','Turn time settings')}>
+      {state?.phase==='lobby'&&host&&state.turnTimes&&<section>
+        <header><h2>{t('手番時間の設定','Turn time settings')}</h2><button type="button" onClick={()=>timeSettings.current?.close()}>{t('閉じる','Close')}</button></header>
+        <p>{t('質問を送る時間と、回答ボタンを押す時間を別々に設定できます。ラウンド全体の制限時間は変わりません。','Set separate time limits for asking and replying. The round timer does not change.')}</p>
+        <fieldset><legend>{t('全員の共通設定','Room defaults')}</legend>
+          {timeKinds.map(kind=><label key={kind}>{timeLabel(kind)}
+            <select aria-label={timeLabel(kind)} value={state.turnTimes![kind]} onChange={e=>a('turnTime',{kind,seconds:Number(e.target.value)})}>{INSIDE_TURN_SECONDS.map(n=><option key={n} value={n}>{n}{t('秒','s')}</option>)}</select>
+          </label>)}
+        </fieldset>
+        <fieldset><legend>{t('参加者ごとの設定','Individual settings')}</legend>
+          <label>{t('参加者を選ぶ','Select a player')}<select aria-label={t('参加者を選ぶ','Select a player')} value={state.players.some(p=>p.id===timePlayer)?timePlayer:''} onChange={e=>setTimePlayer(e.target.value)}>
+            <option value="">{t('選択してください','Choose a player')}</option>{state.players.map(p=><option value={p.id} key={p.id}>{label(p.id)}</option>)}
+          </select></label>
+          {state.players.some(p=>p.id===timePlayer)&&timeKinds.map(kind=><label key={kind}>{t('個別：','Individual: ')}{timeLabel(kind)}
+            <select aria-label={t('個別：','Individual: ')+timeLabel(kind)} value={state.personalTimes?.find(p=>p.id===timePlayer)?.times[kind]??''} onChange={e=>a('turnTime',{kind,player:timePlayer,seconds:e.target.value?Number(e.target.value):null})}>
+              <option value="">{t('共通設定を使う','Use room default')}</option>{INSIDE_TURN_SECONDS.map(n=><option key={n} value={n}>{n}{t('秒','s')}</option>)}
+            </select></label>)}
+        </fieldset>
+      </section>}
+    </dialog>
     <dialog ref={rules} className="inl-advanced-guide" aria-label={t('アドバンスモードの役職ガイド','Advanced role guide')}>
       {state?.advanced&&state.phase==='lobby'&&<section>
         <header><div><small>ADVANCED MODE</small><h2>{t('追加役職ガイド','Extra role guide')}</h2></div><button type="button" onClick={()=>rules.current?.close()}>{t('閉じる','Close')}</button></header>
         {host?<label className="inl-advance-toggle"><input type="checkbox" checked={state.advanced.enabled} onChange={e=>a('advance',{enabled:e.target.checked,roles:state.advanced!.roles})}/>{t('アドバンスモードを使う','Enable advanced mode')}</label>
           :<p>{state.advanced.enabled?t('この部屋はアドバンスモードです。','This room uses advanced mode.'):t('この部屋は通常モードです。','This room uses standard mode.')}</p>}
-        <p>{t('有効な役職を調査員から抽選します。追加役職は調査員チームで、アクションは1ラウンドに1回。人数が少ないと全役職は登場しません。','Enabled roles are randomly assigned to Investigators, who keep their team and get one action per round. Small rooms may use fewer roles.')}</p>
+        <p>{t('有効な役職を調査員から抽選します。共犯者だけインサイダー陣営で、ほかの追加役職は調査員側。専用アクションは1ラウンドに1回です。人数が少ないと全役職は登場しません。','Enabled roles are dealt to Investigators. Only the Accomplice joins the Insider team. Special actions are once per round. Small rooms may use fewer roles.')}</p>
         <ul>{INSIDE_EXTRA_ROLE_IDS.map(key=>{const role=INSIDE_EXTRA_ROLES[key],selected=state.advanced!.roles.includes(key);return <li key={key}>
           <h3>{t(role.label[0],role.label[1])}</h3><p>{t(role.focus[0],role.focus[1])}</p><p><b>{t(role.action[0],role.action[1])}</b>：{t(role.detail[0],role.detail[1])}</p>
           {host?<label><input type="checkbox" checked={selected} onChange={e=>a('advance',{enabled:state.advanced!.enabled,roles:e.target.checked?[...state.advanced!.roles,key]:state.advanced!.roles.filter(id=>id!==key)})}/> {t(role.label[0]+'を追加','Include '+role.label[1])}</label>:<small>{selected&&state.advanced!.enabled?t('この部屋で有効','Enabled for this room'):t('無効','Disabled')}</small>}
