@@ -1,7 +1,7 @@
 // The bells and gantries are baked only when entering. The telegraph and its
 // clapper use simulation coordinates, not screen coordinates or decorative art.
 import { bakeScene, hexToLinear, makeStyle } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
-import { CANTOR_CORE, CANTOR_FORK, CANTOR_LEFT, CANTOR_RIGHT } from './echoCantor';
+import { CANTOR_CORE, CANTOR_FORK, CANTOR_LEFT, CANTOR_RIGHT, cantorBand } from './echoCantor';
 import { ROOMS } from './world';
 
 const night=[0x141a39,0x252b50,0x393d66,0x585375,0x796882,0xa27f8d,0xca9c99];
@@ -121,7 +121,7 @@ export function drawEchoBelfry(r,game,viewWidth,motion){
     // Preview and danger use the same boundaries as the body collision band.
     // Dashes (future) become a solid ribbon (active); never rely on color.
     if(a<b){
-      const top=low?283:225,bottom=low?300:262,mid=(top+bottom)/2;
+      const [top,bottom]=cantorBand(cantor.tone),mid=(top+bottom)/2;
       if(live){fx.rect(a,top,b-a,bottom-top,hue,.22);fx.line(a,top,b,top,2,hue,.82);fx.line(a,bottom-1,b,bottom-1,2,hue,.82);}
       for(let u=CANTOR_LEFT+Math.max(0,Math.floor((a-CANTOR_LEFT)/24))*24;u<b;u+=24){
         const start=Math.max(a,u),end=Math.min(b,u+12);
