@@ -316,3 +316,16 @@
 .re-chronicle[data-rc-touch-hand=left] .rc-field[data-fullscreen] .rc-actions .rc-interact {
   right:auto; left:0;
 }
+
+.re-chronicle .rc-hud .rc-switch {
+  flex:none; width:44px; min-width:44px; height:44px; padding:6px;
+}
+.rc-hud .rc-switch svg {width:24px;height:24px;}
+@media (orientation:portrait) {
+  .re-chronicle .rc-field:not([data-fullscreen]) .rc-controls {position:relative;}
+  .re-chronicle .rc-field:not([data-fullscreen]) .rc-context {
+    position:absolute; inset:auto 0 calc(100% + 4px); grid-area:auto;
+    z-index:2; pointer-events:none;
+  }
+  .re-chronicle .rc-field:not([data-fullscreen]) .rc-context > * {pointer-events:auto;}
+}

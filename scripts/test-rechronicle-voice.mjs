@@ -17,9 +17,9 @@ const joins = { akariJoinRonin:'ronin/join-akari-ronin', akariJoinAkari:'akari/j
   renJoinRen:'ren/join-ren-ren', renJoinRonin:'ronin/join-ren-ronin' };
 const files = new Set([...heroes.flatMap(h => [...['attack','jump','dash','hurt','swap','victory'],...abilities[h]].map(c=>h+'/'+c)),
   ...Object.values(joins)]);
-function fixture(inventory = files) {
+function fixture(inventory = files, random=()=>0) {
   const state = { enabled:true, ms:0, calls:[], stops:0, pending:[] };
-  const player = createChronicleVoicePlayer(inventory, { ready:()=>state.enabled, now:()=>state.ms,
+  const player = createChronicleVoicePlayer(inventory, { random, ready:()=>state.enabled, now:()=>state.ms,
     speak:(id,dialogue)=>{ state.calls.push({id,dialogue}); return new Promise((resolve,reject)=>state.pending.push({resolve,reject})); },
     stop:()=>{ state.stops++; } });
   return { state, ...player };
@@ -27,12 +27,12 @@ function fixture(inventory = files) {
 
 test('build-time catalogue is exactly the optional published files, including an empty build', async () => {
   const actual = [];
-  for (const h of heroes) {
+  for (const h of [...heroes,...(await readdir('public/sfx/rechronicle')).filter(h=>h.startsWith('dungeons2-'))]) {
     const entries = await readdir('public/sfx/rechronicle/'+h).catch(e => { if(e.code==='ENOENT')return [];throw e; });
     for (const file of entries.filter(f=>f.endsWith('.ogg'))) actual.push(h+'/'+file.slice(0,-4));
   }
   assert.deepEqual([...chronicleVoiceFiles].sort(), actual.sort());
-  for (const id of actual) assert.ok(files.has(id),'Unknown voice: '+id);
+  for (const id of actual) assert.ok(files.has(id)||/^dungeons2-[a-z]+\/(attack|jump)$/.test(id),'Unknown voice: '+id);
 });
 
 test('all 24 actions & 4 join lines have correct speakers; never invent unavailable or foreign assets', () => {
@@ -114,5 +114,17 @@ test('real AudioService HTML lane applies voice not SFX/BGM level, stops on glob
     service.isMuted=nativeMuted;service.setVoiceVolume(nativeVoice);
     if(nativeWindow===undefined) delete globalThis.window;else globalThis.window=nativeWindow;
     if(nativeAudio===undefined) delete globalThis.Audio;else globalThis.Audio=nativeAudio;
+  }
+});
+
+test('occasional attacks and jumps skip without taking the dialogue channel',()=>{
+  for(const [cue,chance] of [['attack',.3],['jump',.2]]){
+    let roll=chance;
+    const f=fixture(files,()=>roll);
+    f.action('ronin',cue);
+    assert.equal(f.state.calls.length,0);
+    roll-=.01;
+    f.action('ronin',cue);
+    assert.equal(f.state.calls.length,1);
   }
 });

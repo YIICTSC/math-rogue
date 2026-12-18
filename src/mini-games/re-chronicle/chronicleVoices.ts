@@ -27,7 +27,7 @@ export const chronicleVoiceFiles: ReadonlySet<string> = new Set(
 );
 
 export type ChronicleVoicePort = {
-  ready: () => boolean; now: () => number;
+  random?: () => number; ready: () => boolean; now: () => number;
   speak: (id: string, dialogue: boolean) => Promise<boolean>; stop: () => void;
 };
 
@@ -56,6 +56,7 @@ export function createChronicleVoicePlayer(files: ReadonlySet<string>, port: Chr
     const now = port.now();
     if (active && active.priority >= priority) return;
     if (now - (last.get(id) ?? -Infinity) < cooldown || (priority <= 1 && now - lastRoutine < 850)) return;
+    if ((cue === 'jump' || cue === 'attack') && (port.random ?? Math.random)() >= (cue === 'jump' ? .2 : .3)) return;
     hush();
     last.set(id, now);
     if (priority <= 1) lastRoutine = now;

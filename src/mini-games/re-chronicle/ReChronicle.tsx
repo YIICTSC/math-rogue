@@ -1,3 +1,4 @@
+import {sceneMusic} from './chronicleMusic';
 import { InkPress } from './FieldResearchDesk';
 import { ChronicleSlotDesk, NewChronicleAdventure } from './ChronicleSlotDesk';
 import { ChronicleWaystation } from './ChronicleWaystation';
@@ -642,20 +643,13 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     resetInput();meetingOpen.current=false;setMeeting(null);setDialogueIndex(0);
   };
   const [hud,setHud]=useState<ReturnType<typeof getHud>>();
-  const majorBattle=(hud?.bossType==='cantor'||hud?.bossType==='lastBell'||hud?.bossType==='bell'||hud?.bossType==='warden'||hud?.bossType==='gateWarden')&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
-  const forgeScene=hud?.room==='furnace'||hud?.room==='kiln'||hud?.room==='furnaceWarden';
-  const frostScene=hud?.room==='permafrost'||hud?.room==='frostSpire';
-  const boundaryScene=hud?.room==='boundaryCastle'||hud?.room==='twinGate';
-  const memoryEndScene=hud?.room==='echoBelfry'||hud?.room==='memoryEnd'||hud?.room==='rememberedClassroom';
-  const observatoryScene=hud?.room==='observatory'||hud?.room==='gravityGallery';
+  const music=sceneMusic(hud?.room,hud?.bossType,hud?.bossMode);
+  const musicScene=useRef<ReturnType<typeof audioService.acquireBgmScene>|undefined>(undefined);
   useEffect(()=>{
-    if(majorBattle)return audioService.acquireBgmScene('dungeon_boss',{mode:'NEW'},25);
-    if(forgeScene)return audioService.acquireBgmScene('dungeon_science',{mode:'NEW'},25);
-    if(memoryEndScene)return audioService.acquireBgmScene('school_psyche',{mode:'NEW'},25);
-    if(boundaryScene)return audioService.acquireBgmScene('event',{mode:'NEW'},25);
-    if(observatoryScene)return audioService.acquireBgmScene('star_tide_sky',{mode:'NEW',theme:'star-tide'},25);
-    if(frostScene)return audioService.acquireBgmScene('dungeon_roof',{mode:'NEW'},25);
-  },[majorBattle,forgeScene,frostScene,observatoryScene,boundaryScene,memoryEndScene]);
+    if(musicScene.current)musicScene.current.update(music,{mode:'NEW'});
+    else musicScene.current=audioService.acquireBgmScene(music,{mode:'NEW'},25);
+  },[music]);
+  useEffect(()=>()=>{musicScene.current?.();musicScene.current=undefined;},[]);
   const [titleSave,setTitleSave]=useState(readChronicleSave);
   const hasSave=!!titleSave;
   const [panel,setPanel]=useState<'practice'|'daybreak'|null>(null);
@@ -663,7 +657,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const echoPractice=useRef(false);
   const endingOpen=meeting==='daybreak'||panel==='daybreak';
   useEffect(()=>{
-    if(endingOpen)return audioService.acquireBgmScene('victory',{mode:'NEW'},30);
+    if(endingOpen)return audioService.acquireBgmScene('pixel-rpg-ending',{mode:'NEW'},30);
   },[endingOpen]);
   useEffect(()=>{
     if(!panel)return;
@@ -1037,6 +1031,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const techniqueFeedback=hud?.castFeedback==='lowMp'?t('techniqueLowMp'):hud?.castFeedback==='cooldown'?t('techniqueCooldown'):
     hud?.lastTechnique?label(CHRONICLE_TECHNIQUES[hud.lastTechnique].label,languageMode):null;
   const galleryArt=viewWidth===PORTRAIT_WIDTH?portraitArt:resonanceArt;
+  const switchButton=hud?.akariJoined&&<button className="rc-switch" ref={rosterButton} onClick={partyReady?toggleRoster:()=>tap('swap')} disabled={error||!!meeting}
+            aria-label={`${t(partyReady?'crossoverRoster':'switchHero')} · ${t(hud.hero)}`} aria-haspopup={partyReady?'dialog':undefined}><ChronicleActionIcon glyph="swap"/>{!fullscreen&&t(hud.hero)}</button>;
   const interactButton=hud?.interaction&&(!practice.current||echoPractice.current&&isFinalEchoAction(hud?.interaction))&&<button className="rc-interact" onClick={()=>tap('interact')} disabled={error||!!meeting}><ChronicleActionIcon glyph="hand"/>{t(interactionLabel)} <kbd>{key('interact')}</kbd></button>;
   return <main className="re-chronicle" data-adventure-screen data-gamepad-navigation-root data-rc-touch-hand={controlProfile.hand} data-rc-high-contrast={controlProfile.contrast||undefined}
     lang={languageMode==='ENGLISH'?'en':'ja'}>
@@ -1087,6 +1083,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           onClick={toggleEquipment} disabled={error} aria-label={t('equipment')} title={`${t('equipment')} (${key('equipment')} / LT)`}>
           <ChronicleActionIcon glyph="gear"/>
         </button>}
+        {fullscreen&&switchButton}
         <button ref={techniquesButton} className="rc-technique-meter" onClick={toggleTechniques}
           disabled={error} aria-label={t('techniqueGuide')} title={`${t('techniqueGuide')} (${key('guide')})`}>
           <span aria-hidden="true">MP {hud.mp}</span><progress max={hud.maxMp} value={hud.mp} aria-label={`MP ${hud.mp}/${hud.maxMp}`}/>
@@ -1191,8 +1188,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         </div>
         <div className="rc-context">
           {!fullscreen&&interactButton}
-          {hud.akariJoined&&<button className="rc-switch" ref={rosterButton} onClick={partyReady?toggleRoster:()=>tap('swap')} disabled={error||!!meeting}
-            aria-label={`${t(partyReady?'crossoverRoster':'switchHero')} · ${t(hud.hero)}`} aria-haspopup={partyReady?'dialog':undefined}><ChronicleActionIcon glyph="swap"/>{t(hud.hero)} <kbd>{key(partyReady?'party':'swap')}</kbd></button>}
+          {!fullscreen&&switchButton}
           {!practice.current&&hud.interaction==='rest'&&!hud.studied&&<button onClick={beginLesson} disabled={error}><BookOpen size={16}/>{t('study')} <kbd>{key('study')}</kbd></button>}
           {hud.mobilityReady&&<ChronicleMobilityPanel keyLabel={key} language={languageMode} ready={{folded:hud.mobilityFolded,ward:hud.mobilityWard,charged:hud.mobilityCharged,hooked:hud.mobilityHooked,message:hud.mobilityMessage}} onAction={action=>{mobilityTap.current=action;}} disabled={error||modal}/>}
         </div>

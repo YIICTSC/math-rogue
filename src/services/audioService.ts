@@ -2693,7 +2693,7 @@ class AudioService {
       lane.cancel();
   }
   public async playReChronicleVoiceFile(id: string, dialogue: boolean): Promise<boolean> {
-      if (!/^(?:ronin|akari|ren)\/[a-z][a-zA-Z0-9-]{0,45}$/.test(id) || !this.canPlayConversationVoice()) return false;
+      if (!/^(?:ronin|akari|ren|dungeons2-(?:lyria|celis|flora|noctia|aurene|ignis|leon|orion|leif))\/[a-z][a-zA-Z0-9-]{0,45}$/.test(id) || !this.canPlayConversationVoice()) return false;
       this.stopReChronicleVoice();
       const name = 'rechronicle-voice-' + id;
       const generation = (this.sfxPlaybackGenerations.get(name) ?? 0) + 1;
