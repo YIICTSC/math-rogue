@@ -125,3 +125,24 @@
  @keyframes inside-result-stamp{from{transform:scale(.78);opacity:0}to{transform:scale(1);opacity:1}}
 }
 @media(max-height:430px){.inl-outcome h2{font-size:clamp(1.2rem,4vw,1.8rem)}.inl-verdict-history summary{padding:5px 9px}}
+.inl-avatar-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:400% 400%}
+.inl button.inl-icon-opener{display:inline-flex;justify-content:center;align-items:center;gap:9px;background:#244760;border-color:#769cac70;color:#fff}
+.inl-icon-picker{margin:auto;padding:0;width:min(610px,calc(100vw - 22px));max-width:none;max-height:calc(100dvh - 22px);overflow:auto;border:1px solid #80b9cb88;border-radius:18px;background:linear-gradient(140deg,#13253c,#142f49);color:#fff;box-shadow:0 20px 70px #020712dc}
+.inl-icon-picker::backdrop{background:#04101bd6;backdrop-filter:blur(4px)}
+.inl-icon-picker-body{padding:clamp(10px,2.8vw,24px);display:grid;gap:12px}
+.inl .inl-icon-picker header{padding:0 0 8px;border-bottom:1px solid #769cac51}
+.inl-icon-picker header small{color:var(--mint);font-weight:800;letter-spacing:.11em}
+.inl-icon-picker h2{margin:0;font-size:clamp(1.2rem,4vw,1.75rem)}
+.inl-icon-picker nav{display:flex;gap:5px;flex-wrap:wrap}
+.inl-icon-picker nav button{min-height:39px;background:#254661;color:#eef6ff;padding:5px 10px}
+.inl-icon-picker nav button[aria-pressed=true]{background:var(--mint);color:#092d37}
+.inl-icon-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.6vw,9px);justify-items:stretch}
+.inl-icon-grid button{display:grid;place-items:center;padding:5px;border:1px solid #7890af70;border-radius:12px;background:#0a2035;min-height:52px}
+.inl-icon-grid button[aria-pressed=true]{outline:2px solid var(--mint);outline-offset:-2px;background:#244d68}
+.inl-icon-grid .inl-avatar{width:min(100%,64px);height:auto;aspect-ratio:1;font-size:clamp(1.3rem,5vw,2rem)}
+.inl-icon-photo{display:grid;gap:10px;justify-items:start}
+@media(orientation:landscape) and (max-height:520px){
+ .inl-icon-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .inl-icon-grid .inl-avatar{width:min(100%,46px)}
+ .inl-icon-picker-body{gap:6px;padding:8px 12px}
+}

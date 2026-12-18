@@ -180,3 +180,14 @@ assert.equal(moderated.view('host').chat.at(-1).kind,'question');
 console.log('PASS unsuitable question/guess auto-passes without exposing text; ordinary questions still accepted');
 
 const pending=room(3);assert(go(pending,'host','start'));assert(go(pending,'host','ready'));assert(go(pending,'guest-0','ready'));assert(pending.tick(t+45000));assert.equal(pending.phase,'question');
+
+const avatars=room(3);
+for(const icon of ['cool-01','emo-16','style-09','anime-16']){
+ assert(go(avatars,'guest-0','profile',{profile:{icon}}));
+ assert.equal(avatars.view('host').players[1].icon,icon);
+}
+for(const icon of ['anime-00','cool-17','../../image.png','https://bad.invalid/tracker']){
+ assert(go(avatars,'guest-0','profile',{profile:{icon}}));
+ assert.equal(avatars.view('host').players[1].icon,'🐱');
+}
+console.log('PASS generated avatar IDs are synchronized and unrecognized IDs fall back safely');

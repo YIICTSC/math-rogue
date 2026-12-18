@@ -85,16 +85,37 @@ try{
   assert.equal(await guest.getByLabel('招待コード').inputValue(),code);
   const nickname='テスト探偵 '+(index+1);
   await guest.getByLabel('参加名（ニックネーム・任意）').fill(nickname);
-  await guest.getByRole('button',{name:'アイコン 🐧',exact:true}).click();
+  await button(guest,'アイコンを選ぶ').click();
+  const iconPicker=guest.getByRole('dialog',{name:'参加者アイコンを選ぶ'});
+  await iconPicker.waitFor();
   if(index===0){
+   await iconPicker.getByRole('button',{name:'アイコン 🐧',exact:true}).click();
+   await iconPicker.waitFor({state:'hidden'});
+   await button(guest,'アイコンを選ぶ').click();
+   await iconPicker.getByRole('button',{name:'写真',exact:true}).click();
    await button(guest,'カメラで写真を撮る').click();
    await guest.waitForFunction(()=>!Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='この写真を使う')?.disabled);
    await button(guest,'この写真を使う').click();
+  }else{
+   for(const category of ['かっこいい','エモい','おしゃれ','アニメ']){
+    await iconPicker.getByRole('button',{name:category,exact:true}).click();
+    assert.equal(await iconPicker.locator('.inl-icon-grid button').count(),16);
+   }
+   if(process.env.INSIDE_SHOTS)await guest.screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-icon-picker.png'});
+   await iconPicker.getByRole('button',{name:'アニメ 3',exact:true}).click();
+   await iconPicker.waitFor({state:'hidden'});
+   assert.equal(await button(guest,'アイコンを選ぶ').locator('[data-avatar-art="anime-03"]').count(),1);
+   await button(guest,'アイコンを選ぶ').click();
+   await iconPicker.getByRole('button',{name:'かっこいい',exact:true}).click();
+   await guest.keyboard.press('Escape');
+   await iconPicker.waitFor({state:'hidden'});
+   assert.equal(await button(guest,'アイコンを選ぶ').locator('[data-avatar-art="anime-03"]').count(),1);
   }
   await button(guest,'参加する').click();await phase(guest,'lobby');
   const entry=host.getByRole('listitem').filter({hasText:nickname});
   await entry.waitFor();
   if(index===0)assert.match(await entry.locator('img').getAttribute('src'),/^data:image\/jpeg;base64,/);
+  else await entry.locator('[data-avatar-art="anime-03"]').waitFor();
  }
  await limit.selectOption('2');
  for(const guest of pages.slice(1))await guest.getByText('1問の制限時間：2分',{exact:true}).waitFor();
