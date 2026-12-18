@@ -2,7 +2,7 @@ name: Inside Line checks
 on:
   push:
     branches: [main, 'codex/inside-line*']
-    paths: ['index.tsx', 'src/mini-games/inside-line/**', 'scripts/test-inside-line*.mjs', '.github/workflows/inside-line.yml']
+    paths: ['index.tsx', 'src/mini-games/inside-line/**', 'scripts/test-inside-line*.mjs', 'src/quiz-show/room.ts', 'src/quiz-show/authority.ts', 'scripts/quiz-show/test-state-recovery.mjs', 'scripts/quiz-show/test-online.mjs', '.github/workflows/inside-line.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: node scripts/test-inside-line.mjs
+      - run: node scripts/quiz-show/test-state-recovery.mjs
+      - run: node scripts/quiz-show/test-online.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - run: INSIDE_SHOTS=/tmp/inside-line-shots node scripts/test-inside-line-browser.mjs
       - uses: actions/upload-artifact@v4
