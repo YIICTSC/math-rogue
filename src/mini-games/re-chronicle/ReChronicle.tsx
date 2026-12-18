@@ -1,3 +1,4 @@
+import { ChronicleSurveyPanel } from './ChronicleSurveyPanel';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Droplets, Footprints, Feather, Flag, Gem, Heart, Map as MapIcon, Sparkles, Sword } from 'lucide-react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
@@ -975,6 +976,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         </div>
       </header>
       <div className="rc-view">
+        {(hud.room==='basement'||game.current?.progress.surveyKit?.calibrated)&&!practice.current&&!lesson&&!meeting&&!showMap&&!showTechniques&&!showEquipment&&!error&&<ChronicleSurveyPanel getGame={()=>game.current} language={languageMode}/>}
         <canvas ref={canvas} width={viewWidth} height={VIEW_HEIGHT} aria-label={t(hud.room)}/>
         {error&&<p className="rc-render-error" role="alert">{t('unavailable')}</p>}
         {(hud.notice||saveError)&&<p className="rc-notice" role="status">{t(saveError?'unsaved':hud.notice!)}</p>}

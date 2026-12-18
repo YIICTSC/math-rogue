@@ -1,3 +1,4 @@
+import { restoreSurveyKit, type SurveyKit } from './chronicleSurveyKit.ts';
 import { FROST_CROWN_ROOMS,FROST_CROWN_ROUTES,isCrownRoom,validFrostCrownSave } from './frostCrownRegistry.ts';
 import { emptyFieldGear, restoreFieldGear, type FieldGear } from './fieldEquipment.ts';
 import { EXTRACTION_REACH_ROOMS, EXTRACTION_REACH_ROUTES, isReachRoom, validExtractionReachSave } from './phase40Registry.ts';
@@ -34,6 +35,7 @@ export type ChronicleProgress = {
   rootDefeated: boolean;
   prismDefeated: boolean;
   treeMemory: boolean;
+  surveyKit?:SurveyKit;
   wallKick: boolean;
   archiveMemory: boolean;
   canopySeed: boolean;
@@ -232,7 +234,7 @@ export function readChronicleSave(): ChronicleProgress | null {
     if (discovered.includes('oreWeirReturn') && !canOpenTideAnnexShortcut({belfryMemory,visited})) return null;
     if(renJoined && (!belfryMemory || !visited.includes('resonanceWalk')))return null;
     if(discovered.includes('resonanceReturn') && !visited.includes('resonanceGallery'))return null;
-    return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
+    return { ...explored, ...(save.surveyKit?.calibrated===true?{surveyKit:restoreSurveyKit(save.surveyKit)}:{}), wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
       reefDefeated, bellDefeated, forgeValves, kilnDefeated, forgeWardenDefeated, frostStep, starChart, gravitySeal, balanceLens, boundaryMirrors, boundaryMark, gateWardenDefeated, endEcho, classroomMemory, daybreak, belfryMemory };
   } catch { return null; }
 }
