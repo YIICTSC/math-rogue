@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {atlasLayout} from '../src/mini-games/re-chronicle/atlasGeometry.ts';
+import {atlasLayout,chamberSize} from '../src/mini-games/re-chronicle/atlasGeometry.ts';
+const walk=chamberSize(2448,420),shaft=chamberSize(900,1008);assert(walk.w>shaft.w*2&&shaft.h>walk.h*1.7);
 const sectors=['hall','court','basement','tree','library','rememberedClassroom','echoBelfry','resonanceWalk','resonanceShaft','resonanceCistern','resonanceGallery'];
 const pairs=[['echoBelfry','resonanceWalk'],['resonanceWalk','resonanceShaft'],['resonanceWalk','resonanceCistern'],['resonanceShaft','resonanceGallery'],['resonanceCistern','resonanceGallery'],['resonanceGallery','rememberedClassroom']];
 const edges=pairs.map(([from,to],i)=>({id:String(i),from,to}));

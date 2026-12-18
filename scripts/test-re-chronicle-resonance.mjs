@@ -5,6 +5,8 @@ import { ROOMS, canUsePassage } from '../src/mini-games/re-chronicle/world.ts';
 
 const annex=['resonanceWalk','resonanceShaft','resonanceCistern','resonanceGallery'];
 const links=['resonanceGate','resonanceRise','resonanceDrain','resonanceUpper','resonanceLower','resonanceReturn'];
+assert(ROOMS.resonanceWalk.width>=3*640,'the promenade really spans multiple camera frames');
+assert(ROOMS.resonanceShaft.height>=2.5*360,'the shaft really spans multiple vertical viewports');
 assert.equal(ROOM_IDS.length,26);
 assert.equal(Object.keys(ROOMS).length,26);
 assert(annex.every(id=>ROOM_IDS.includes(id)));
@@ -38,7 +40,7 @@ assert(!canUsePassage(seeded,ROOMS.rememberedClassroom.passages.find(p=>p.link==
 function routeGame(initial,framing) {
   const game=createChronicle(initial,framing);
   const step=(input={})=>stepChronicle(game,{...neutralInput,...input});
-  const walk=(x,n=540)=>{
+  const walk=(x,n=1800)=>{
     for(let i=0;i<n&&Math.abs(game.player.x-x)>4;i++)step({direction:Math.sign(x-game.player.x)});
     assert(Math.abs(game.player.x-x)<=4,`walk to ${x} in ${game.progress.room}; was (${game.player.x},${game.player.y})`);
     for(let i=0;i<6;i++)step();
@@ -104,9 +106,11 @@ upper.jumpTo(330,311);
 upper.walk(387);upper.jumpTo(454,286);
 upper.walk(507);upper.jumpTo(568,256);
 upper.door('resonanceRise','resonanceShaft');
+const bottomCamera=upper.game.cameraY;assert(bottomCamera>570,'camera reaches the base of the shaft');
 upper.walk(357);
 for(let f=0;f<650&&upper.game.player.y>181;f++)upper.step();
 assert(upper.game.player.y<=181,`moving lift did not carry hero; y=${upper.game.player.y}`);
+assert(upper.game.cameraY<bottomCamera-500,'camera follows the ascent');
 upper.walk(393);upper.jumpTo(482,218);
 upper.walk(502);upper.jumpTo(571,178);
 upper.walk(630);upper.jumpTo(706,143);

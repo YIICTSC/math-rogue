@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import ChronicleAtlas from './ChronicleAtlas';
+import ChamberSection from './ChamberSection';
 import type { LanguageMode } from '../../types';
 import { ROOM_IDS, type ChronicleProgress, type RoomId, type RouteId } from './save';
 import { ROOMS, canUsePassage } from './world';
@@ -95,6 +96,7 @@ export default function ChronicleMap({ progress, language, name, onClose, notes=
     <div className="rc-map-detail">
       <h3>{safeName(selected)}</h3>
       <p>{selected===progress.room&&<span>{t('here')} · </span>}{visited(selected)?t('rest'):t('unknown')}</p>
+      {visited(selected)&&<ChamberSection id={selected} language={language} discovered={progress.discovered}/>}
       {roomNotes.length>0&&<details className="rc-map-field-notes" key={selected}><summary>{t('notes')} · {roomNotes.filter(n=>n.unlocked).length}/{roomNotes.length}</summary>
         {roomNotes.map(n=><article key={n.id}>{n.unlocked?<><strong>{noteCopy(n.title)}</strong><p>{noteCopy(n.text)}</p></>:<p>{noteCopy(n.hint)}</p>}</article>)}
       </details>}

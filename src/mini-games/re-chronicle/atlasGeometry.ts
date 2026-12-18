@@ -10,7 +10,12 @@ const authored:Record<string,readonly [number,number]>={
 };
 export type AtlasPoint={x:number;y:number};
 export type AtlasEdge={id:string;from:string;to:string};
-export const chamberWidth=4,chamberHeight=1.7;
+/** Physical level dimensions are compressed to map scale; long halls read wide
+ * and shafts read tall, while large and small rooms retain touchable labels. */
+export function chamberSize(width:number,height:number){
+ const unit=360, profile=Math.min(1,6.3/(width/unit),3.5/(height/unit));
+ return {w:Math.max(2.65,width/unit*profile),h:Math.max(1.45,height/unit*profile)};
+}
 // x/y are half-cells. A one-cell buffer on both sides gives corridors space to turn.
 export function atlasLayout(ids:readonly string[],visible:readonly string[],edges:readonly AtlasEdge[]){
  const places=new Map<string,AtlasPoint>();let extra=0;

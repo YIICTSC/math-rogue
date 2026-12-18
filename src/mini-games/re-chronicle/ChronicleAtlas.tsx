@@ -3,7 +3,7 @@ import {Compass, Minus, Plus} from 'lucide-react';
 import type {LanguageMode} from '../../types';
 import {ROOM_IDS,type ChronicleProgress,type RoomId,type RouteId} from './save';
 import {ROOMS,canUsePassage} from './world';
-import {atlasLayout} from './atlasGeometry';
+import {atlasLayout,chamberSize} from './atlasGeometry';
 const copy={
  map:['回廊図','かいろうず','Corridor atlas'],fog:['未踏の部屋','みとうの へや','Unexplored room'],
  here:['現在地','いま いる へや','Here'],explored:['探索済み','いった へや','Visited'],
@@ -51,8 +51,9 @@ export default function ChronicleAtlas({progress,selected,visible,edges,route,la
     </svg>
     {visible.map((room,i)=>{const p=geo.places.get(room)!,seen=progress.visited.includes(room),here=room===progress.room;
      const roomName=seen?name(room):t('fog')+' '+(i+1);
-     return <button type="button" key={room} className="rc-atlas-chamber" data-room={room} data-known={seen} aria-current={here?'location':undefined} aria-pressed={selected===room}
-       title={roomName} style={{left:(p.x-box.x)*scale,top:(p.y-box.y)*scale,width:scale*4.9,height:scale*2}}
+     const r=ROOMS[room],shape=seen?chamberSize(r.width,r.height??360):{w:3.5,h:1.55};
+     return <button type="button" key={room} className="rc-atlas-chamber" data-room={room} data-known={seen} data-width={seen?r.width:undefined} data-height={seen?r.height??360:undefined} aria-current={here?'location':undefined} aria-pressed={selected===room}
+       title={roomName} style={{left:(p.x-box.x)*scale,top:(p.y-box.y)*scale,width:scale*shape.w,height:scale*shape.h}}
        onClick={()=>{focusRoom.current=room;choose(room)}} aria-label={(here?t('here')+' · ':'')+roomName}>
        <span aria-hidden="true">{here?'◆':seen?'◇':'?'}</span><span>{roomName}</span>
      </button>})}
