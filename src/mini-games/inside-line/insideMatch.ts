@@ -27,12 +27,12 @@ export function isInsideAnswer(topic:string,answer:string){
  return !!word&&topics.some(row=>row[0]===topic&&row.some(alias=>norm(alias)===word));
 }
 const validId=(id:string)=>/^[a-z0-9-]{1,64}$/i.test(id);
-export type View={players:Player[];me:string;host:string;respondent?:string;phase:Phase;role:'回答者'|'インサイダー'|'参加者'|'観戦';topic?:string;turn?:string;guesser?:string;end:number;roundMinutes?:number;roundEnd?:number;timedOut?:boolean;chat:ChatLine[];voted:boolean;voteCount:number;eligible:number;judgment?:{yes:number;no:number};suspected?:string;insider?:string;found?:boolean;note?:string;round:number;};
+export type View={players:Player[];me:string;host:string;respondent?:string;phase:Phase;role:'回答者'|'インサイダー'|'参加者'|'観戦';topic?:string;turn?:string;guesser?:string;end:number;roundMinutes?:number;roundEnd?:number;confirmedMemo?:boolean;timedOut?:boolean;chat:ChatLine[];voted:boolean;voteCount:number;eligible:number;judgment?:{yes:number;no:number};suspected?:string;insider?:string;found?:boolean;note?:string;round:number;};
 export class InsideMatch{
   players:Player[]=[];
   phase:Phase='lobby';
   respondent=''; insider=''; guesser=''; turn='';suspected='';
-  private topic=-1; private remainingTopics:number[]=[]; private log:ChatLine[]=[]; private votes=new Map<string,string>();
+  private topic=-1; private remainingTopics:number[]=[]; private log:ChatLine[]=[]; private votes=new Map<string,string>(); private confirmedMemos=new Set<string>();
   private nextName=1; private deadline=0; private roundDeadline=0;
   private judgment?:{yes:number;no:number}; private found?:boolean; private note?:string;
   private round=0; private roundMinutes=INSIDE_DEFAULT_MINUTES; private timedOut=false;
@@ -55,11 +55,12 @@ export class InsideMatch{
   drop(id:string,now:number){
     const index=this.players.findIndex(p=>p.id===id);if(index<0)return false;
     if((this.phase==='question'||this.phase==='answer')&&now>=this.roundDeadline)this.tick(now);
-    this.players.splice(index,1);this.votes.delete(id);
+    this.players.splice(index,1);this.votes.delete(id);this.confirmedMemos.delete(id);
     if(this.phase==='lobby'||this.phase==='result')return true;
     if(this.players.length<3||id===this.respondent||id===this.insider){
       this.finish(false,'参加者の退出により、このラウンドを終了しました。');return true;
     }
+    if(this.phase==='insider'&&this.confirmedMemos.size===this.players.length)this.startQuestions(now);
     if((this.phase==='question'||this.phase==='answer')&&id===this.turn){
       this.turn=this.nextTurn(index-1);this.set('question',now+20000);
     }
@@ -82,7 +83,8 @@ export class InsideMatch{
     const pick=Math.floor(this.random()*this.remainingTopics.length);
     this.topic=this.remainingTopics.splice(pick,1)[0];
   }
-  private reset(){this.respondent=this.insider=this.guesser=this.turn=this.suspected='';this.log=[];this.votes.clear();this.judgment=undefined;this.found=undefined;this.note=undefined;this.roundDeadline=0;this.timedOut=false;}
+  private reset(){this.respondent=this.insider=this.guesser=this.turn=this.suspected='';this.log=[];this.votes.clear();this.judgment=undefined;this.found=undefined;this.note=undefined;this.roundDeadline=0;this.timedOut=false;this.confirmedMemos.clear();}
+  private startQuestions(now:number){this.turn=this.nextTurn(-1);this.roundDeadline=now+this.roundMinutes*60000;this.set('question',now+20000);}
   private finish(found:boolean,note?:string){this.found=found;this.note=note;this.set('result');}
   private eligible(id:string){return this.has(id)&&id!==this.respondent;}
   private tally(now:number,force=false){
@@ -104,7 +106,11 @@ export class InsideMatch{
     if((this.phase==='question'||this.phase==='answer')&&now>=this.roundDeadline){this.timedOut=true;this.finish(false);return true;}
     if(now<this.deadline)return false;
     switch(this.phase){
-      case 'topic':case 'insider': this.finish(false,'お題の確認時間が終了しました。');break;
+      case 'topic': this.finish(false,'お題の確認時間が終了しました。');break;
+      case 'insider':
+        if(this.confirmedMemos.has(this.insider))this.startQuestions(now);
+        else this.finish(false,'メモの確認時間が終了しました。');
+        break;
       case 'question':case 'answer':
         this.push({by:'',text:'時間切れ。次の調査員に交代しました。',kind:'notice'});
         this.turn=this.nextTurn(this.players.findIndex(p=>p.id===this.turn));this.set('question',now+20000);break;
@@ -135,8 +141,11 @@ export class InsideMatch{
       if(c.type==='replace'){this.newTopic();return true;}
       if(c.type==='ready'){this.set('insider',now+45000);return true;}
     }
-    if(this.phase==='insider'&&id===this.insider&&c.type==='ready'){
-      this.turn=this.nextTurn(-1);this.roundDeadline=now+this.roundMinutes*60000;this.set('question',now+20000);return true;
+    if(this.phase==='insider'&&c.type==='ready'){
+      if(this.confirmedMemos.has(id))return false;
+      this.confirmedMemos.add(id);
+      if(this.confirmedMemos.size===this.players.length)this.startQuestions(now);
+      return true;
     }
     if(this.phase==='question'&&id===this.turn){
       if(c.type==='skip'){this.turn=this.nextTurn(this.players.findIndex(p=>p.id===id));this.set('question',now+20000);return true;}
@@ -172,6 +181,7 @@ export class InsideMatch{
     return {players:this.players.map(p=>({...p})),me,host:this.host,respondent:this.respondent,phase:this.phase,role:me===this.host&&this.hostSpectates?'観戦':me===this.respondent?'回答者':me===this.insider&&this.phase!=='topic'?'インサイダー':'参加者',
       ...(this.topic>=0&&(reveal||secret)?{topic:topics[this.topic][0]}:{}),turn:this.turn,guesser:this.guesser,
       end:(this.phase==='question'||this.phase==='answer')?Math.min(this.deadline,this.roundDeadline):this.deadline,
+      confirmedMemo:this.phase==='insider'?this.confirmedMemos.has(me):undefined,
       roundMinutes:this.roundMinutes,roundEnd:(this.phase==='question'||this.phase==='answer')?this.roundDeadline:undefined,
       chat:this.log.map(l=>({...l})),voted:this.votes.has(me),voteCount:this.votes.size,eligible:this.players.length,
       judgment:this.judgment,round:this.round,...(reveal?{insider:this.insider,suspected:this.suspected,found:this.found,note:this.note,timedOut:this.timedOut}:{})};

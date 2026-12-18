@@ -113,7 +113,7 @@ try{
  }
  await button(answerer,'分かる').click();
  await Promise.all(pages.map(p=>phase(p,'insider')));
- let insider;for(const p of pages)if(await button(p,'お題を確認した').count())insider=p;
+ let insider;for(const p of pages)if(p!==answerer&&await p.getByTestId('inside-topic').count())insider=p;
  assert(insider&&insider!==answerer);
  const ordinary=pages.find(p=>p!==insider&&p!==answerer);
  assert.equal(await ordinary.getByTestId('inside-topic').count(),0);
@@ -124,7 +124,11 @@ try{
  for(const p of pages)await button(p,'自分の役を確認').waitFor();
  const ordinaryMemo=await note.innerText();
 
- await button(insider,'お題を確認した').click();
+ for(const p of pages)await button(p,'確認した').waitFor();
+ await button(insider,'確認した').click();
+ await button(insider,'確認済み').waitFor();
+ assert.equal(await ordinary.locator('[data-phase="insider"]').count(),1);
+ for(const p of pages)if(p!==insider)await button(p,'確認した').click();
  await Promise.all(pages.map(p=>phase(p,'question')));
  assert.equal(await note.innerText(),ordinaryMemo);
  for(const p of pages)assert.match(await p.getByTestId('inside-round-clock').innerText(),/^全体 (2:00|1:5[5-9])$/);
@@ -200,7 +204,7 @@ try{
  await Promise.all(pages.map(p=>phase(p,'topic')));
  for(const p of pages)if(await button(p,'分かる').count())await button(p,'分かる').click();
  await Promise.all(pages.map(p=>phase(p,'insider')));
- for(const p of pages)if(await button(p,'お題を確認した').count())await button(p,'お題を確認した').click();
+ for(const p of pages)await button(p,'確認した').click();
  await Promise.all(pages.map(p=>phase(p,'question')));
  await host.clock.setFixedTime(Date.now()+48_000);
  await host.getByTestId('inside-line').and(host.locator('[data-urgency]')).waitFor();

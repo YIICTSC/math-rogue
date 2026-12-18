@@ -23,8 +23,12 @@ function begin(m,replace=false){
   assert(go(m,'host','ready'));
   assert(m.view('guest-0').topic);
   assert.equal(m.view('guest-1').topic,undefined);
-  assert(!go(m,'guest-1','ready'));
   assert(go(m,'guest-0','ready'));
+  assert.equal(m.phase,'insider');
+  assert.equal(m.view('guest-0').confirmedMemo,true);
+  assert.equal(m.view('guest-1').confirmedMemo,false);
+  assert(!go(m,'guest-0','ready'));
+  for(const player of m.players)if(player.id!=='guest-0')assert(go(m,player.id,'ready'));
 }
 const full=room(MAX_INSIDE_PLAYERS);
 assert.equal(full.view('host').players.length,40);
@@ -107,7 +111,9 @@ assert(go(watch,'host','start'));
 assert.equal(watch.view('host').topic,undefined);
 assert.equal(watch.view('one').role,'回答者');
 assert(!go(watch,'host','ready'));
-assert(go(watch,'one','ready'));assert(go(watch,'two','ready'));assert(go(watch,'two','guess',{text:'すいか'}));
+assert(go(watch,'one','ready'));assert(!go(watch,'host','ready'));
+assert(go(watch,'two','ready'));assert.equal(watch.phase,'insider');
+assert(go(watch,'three','ready'));assert(go(watch,'one','ready'));assert(go(watch,'two','guess',{text:'すいか'}));
 assert.equal(watch.view('host').eligible,3);
 assert(!go(watch,'host','vote',{value:'yes'}));
 for(const p of watch.players)assert(go(watch,p.id,'vote',{value:'yes'}));
@@ -172,3 +178,5 @@ assert(go(moderated,'guest-2','ask',{text:'ピエロのようにおもしろい�
 assert.equal(moderated.phase,'answer');
 assert.equal(moderated.view('host').chat.at(-1).kind,'question');
 console.log('PASS unsuitable question/guess auto-passes without exposing text; ordinary questions still accepted');
+
+const pending=room(3);assert(go(pending,'host','start'));assert(go(pending,'host','ready'));assert(go(pending,'guest-0','ready'));assert(pending.tick(t+45000));assert.equal(pending.phase,'question');
