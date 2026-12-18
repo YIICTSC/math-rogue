@@ -1,0 +1,40 @@
+name: Study progress checks
+on:
+  push:
+    branches: [main, 'codex/study-progress*']
+    paths:
+      - 'src/study-progress/**'
+      - 'src/components/AssignmentCreateScreen.tsx'
+      - 'src/services/storageService.ts'
+      - 'scripts/test-study-progress*.mjs'
+      - '.github/workflows/study-progress.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: study-progress-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-study-progress-room.mjs
+      - run: node scripts/test-study-progress-telemetry.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: mkdir -p /tmp/study-shots && STUDY_SHOTS=/tmp/study-shots node scripts/test-study-progress-browser.mjs
+      - run: pnpm run typecheck
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study-progress-fixtures
+          path: /tmp/study-shots

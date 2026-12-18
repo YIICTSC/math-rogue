@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {build} from 'esbuild';
+import {chromium} from 'playwright';
+
+const fixture=`
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import Host from './src/study-progress/StudyProgressHostPanel';
+import Learner from './src/study-progress/StudyProgressLearner';
+const props={code:'abcdef0123456789abcdef0123456789',assignmentId:'demo-class'};
+createRoot(document.querySelector('#root')).render(location.search.includes('learner')?
+ <Learner invite={props} assignmentReady={true} percent={55}/>:
+ <Host assignmentUrl={location.origin+'/?assignment=fictional'} allowedUnits={['分数のたし算','学習問題','オリジナル問題']} onClose={()=>{window.closedFromFixture=true;}}/>);
+`;
+const fake=`
+export const MAX_STUDY_PROGRESS_PARTICIPANTS=40;
+export const buildStudyProgressInvite=(href,code)=>href+'&studyProgress='+code;
+export async function createStudyProgressHost({onUpdate,onStatus}){
+  const rows=Array.from({length:40},(_,i)=>{
+    const id=String(i+1).padStart(2,'0');
+    return {id,alias:'席'+id,unit:i===4?'他の参加者に投影してはいけない値':'分数のたし算',correct:i%17,gameProgress:(i*13)%101,score:(i%17)*10+(i*13)%101,connected:i%9!==0};
+  });
+  onUpdate(rows);onStatus('connected');return {code:'abcdef0123456789abcdef0123456789',close(){onUpdate([]);}};
+}
+export function joinStudyProgressRoom(code,{onResume,onStatus}){
+  setTimeout(()=>{onResume({id:'03',alias:'席03',correct:2,gameProgress:10});onStatus('connected');},0);
+  return {report(value){window.sentToTeacher=value;return true;},close(){window.left=true;}};
+}
+`;
+const {outputFiles}=await build({stdin:{contents:fixture,resolveDir:process.cwd(),loader:'tsx'},outfile:'fixture.js',bundle:true,write:false,platform:'browser',
+ plugins:[{name:'classroom-fixture',setup(b){
+   b.onLoad({filter:/progressRoom\.ts$/},()=>({contents:fake,loader:'ts'}));
+ }}]});
+const server=createServer((req,res)=>{
+  const path=new URL(req.url,'http://localhost').pathname;
+  if(path==='/'){res.setHeader('content-type','text/html; charset=utf-8');return res.end('<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><link rel="stylesheet" href="/fixture.css"><script src="/fixture.js"></script></html>');}
+  const file=outputFiles.find(f=>f.path.endsWith(path));if(!file){res.statusCode=404;return res.end();}
+  res.setHeader('content-type',path.endsWith('.css')?'text/css':'application/javascript');res.end(file.contents);
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base='http://127.0.0.1:'+server.address().port+'/';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+try{
+ for(const [width,height] of [[1366,768],[1024,600],[390,844],[320,568],[568,320]]){
+  const p=await browser.newPage({viewport:{width,height},hasTouch:width<1000,isMobile:width<1000,reducedMotion:'reduce'});
+  p.setDefaultTimeout(9000);await p.goto(base);await p.getByRole('button',{name:'進捗確認の部屋を作る',exact:true}).click();
+  await p.getByRole('button',{name:'全体を映す',exact:true}).click();
+  await p.locator('[data-study-progress-host][data-projection]').waitFor();
+  assert.equal(await p.getByRole('listitem').count(),40);
+  assert.equal(await p.getByText('他の参加者に投影してはいけない値',{exact:true}).count(),0);
+  assert.equal(await p.getByLabel('児童・生徒に配る課題URL').count(),0);
+  const bounds=await p.locator('.study-progress-seat').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,r.height,n.scrollHeight,n.clientHeight];}));
+  const view=await p.evaluate(()=>[innerWidth,innerHeight]);
+  for(const [x,y,r,b,h,scroll,client] of bounds)assert(x>=0&&y>=0&&r<=view[0]+1&&b<=view[1]+1&&h>=28&&scroll<=client+1,JSON.stringify({width,height,x,y,r,b,h,scroll,client,view}));
+  assert(await p.getByRole('progressbar').count()===40);
+  if(process.env.STUDY_SHOTS&&width===1366)await p.screenshot({path:process.env.STUDY_SHOTS+'/study-progress-40.png'});
+  await p.getByRole('button',{name:'投影を終了',exact:true}).click();
+  assert.match(await p.getByLabel('児童・生徒に配る課題URL').inputValue(),/assignment=fictional.*studyProgress/);
+  await p.getByRole('button',{name:'部屋を終了',exact:true}).click();
+  await p.getByRole('button',{name:'結果を消去して終了',exact:true}).click();
+  assert(await p.evaluate(()=>window.closedFromFixture===true));await p.close();
+ }
+ const learner=await browser.newPage();learner.setDefaultTimeout(9000);await learner.goto(base+'?learner=1');
+ assert.equal(await learner.evaluate(()=>window.sentToTeacher),undefined);
+ await learner.getByRole('button',{name:'参加する',exact:true}).click();
+ await learner.getByText('席03',{exact:true}).waitFor();
+ await learner.waitForFunction(()=>window.sentToTeacher?.gameProgress===55);
+ assert.equal(await learner.locator('.study-progress-grid').count(),0);
+ assert.equal(await learner.evaluate(()=>window.sentToTeacher.correct),2);
+ await learner.getByRole('button',{name:'進捗共有を確認'}).click();
+ await learner.getByRole('button',{name:'共有を終了',exact:true}).click();
+ await learner.getByRole('button',{name:'共有を終了する',exact:true}).click();
+ assert(await learner.evaluate(()=>window.left));
+ console.log('PASS classroom projection, 40 visible seats in five screen sizes, allowlist, consent, anonymous learner and leave');
+}finally{await browser.close();server.close();}

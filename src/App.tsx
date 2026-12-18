@@ -252,6 +252,7 @@ import { getMagicEndingGalleryEntries, hasMagicEnding, buildMagicSummerEpilogueG
 import ProblemChallengeScreen from './components/ProblemChallengeScreen';
 import RpgDefeatChallengeScreen from './components/RpgDefeatChallengeScreen';
 import AssignmentCreateScreen from './components/AssignmentCreateScreen';
+import {readStudyProgressInvite, studyAssignmentPercent} from './study-progress/progressInvite';
 import SubmissionScreen from './components/SubmissionScreen';
 import RewardCardAlbumScreen from './components/RewardCardAlbumScreen';
 import OriginalCardBuilderScreen from './components/OriginalCardBuilderScreen';
@@ -341,6 +342,7 @@ import {
     isNormalVacationRun,
 } from './data/vacationNarrativeCopy';
 
+const StudyProgressLearner = React.lazy(() => import('./study-progress/StudyProgressLearner'));
 const RpgOnline = React.lazy(() => import('./rpg/RpgOnline'));
 const RpgTitle = React.lazy(() => import('./rpg/RpgTitle'));
 const DebugMenuScreen = deferredScreen(() => import('./components/DebugMenuScreen'));
@@ -2104,6 +2106,11 @@ const App: React.FC = () => {
     const [managedAssignmentsRevision, setManagedAssignmentsRevision] = useState(0);
     const [showAssignmentInbox, setShowAssignmentInbox] = useState(false);
     const [currentAssignment, setCurrentAssignment] = useState<AssignmentPayload | null>(() => storageService.getCurrentAssignment());
+    const [studyProgressInvite] = useState(() =>
+        DISTRIBUTION_PLATFORM === 'web' && !OFFLINE_DISTRIBUTABLE && typeof window !== 'undefined' &&
+        new URLSearchParams(window.location.search).has('studyProgress')
+            ? readStudyProgressInvite(getAssignmentFromUrl()) : null,
+    );
     const showFirstAdventureTitle = firstAdventureTitlePending && !hasSave
         && !isUiPreviewMode && !managementProfile && !currentAssignment && !rpgInviteCode;
     const [assignmentProgressVersion, setAssignmentProgressVersion] = useState(0);
@@ -2516,6 +2523,19 @@ const App: React.FC = () => {
         if (!currentAssignment) return [];
         return storageService.getAssignmentAnswers().filter(answer => answer.assignmentId === currentAssignment.id);
     }, [assignmentProgressVersion, currentAssignment]);
+    const studyProgressAssignmentReady = !!studyProgressInvite && currentAssignment?.id === studyProgressInvite.assignmentId;
+    const studyProgressPercent = useMemo(() => {
+        if (!studyProgressAssignmentReady || !currentAssignment) return 0;
+        const custom = currentAssignment.customProblems?.length ? getAssignmentCustomTargetCorrect(currentAssignment) : 0;
+        const assigned = studyAssignmentPercent(currentAssignment.units, custom, currentUrlAssignmentAnswers);
+        const adventure = currentAssignment.gameMode !== 'CHALLENGE_ONLY'
+            && assignmentStartConfirmedId === currentAssignment.id
+            && (gameState.screen === GameScreen.REWARD || gameState.screen === GameScreen.VICTORY)
+            ? gameState.screen === GameScreen.VICTORY ? 100
+                : Math.min(99, Math.floor(((Math.max(1, gameState.act ?? 1) - 1) * 17 + Math.max(0, gameState.floor ?? 0)) * 100 / 51))
+            : 0;
+        return Math.max(assigned, adventure);
+    }, [studyProgressAssignmentReady, currentAssignment, currentUrlAssignmentAnswers, assignmentStartConfirmedId, gameState.screen, gameState.act, gameState.floor]);
     const isCurrentUrlAssignmentComplete = useMemo(() => {
         if (!currentAssignment) return false;
         const hasTargets = currentAssignment.units.length > 0 || (currentAssignment.customProblems || []).length > 0;
@@ -23175,6 +23195,14 @@ const App: React.FC = () => {
                         </div>
                     </div>
                 )}
+                {studyProgressInvite && <React.Suspense fallback={null}>
+                    <StudyProgressLearner
+                        invite={studyProgressInvite}
+                        assignmentReady={studyProgressAssignmentReady}
+                        percent={studyProgressPercent}
+                        english={languageMode === 'ENGLISH'}
+                    />
+                </React.Suspense>}
                 <AndroidAssetPackStartupModal languageMode={languageMode} />
                 <SettingsModal
                     open={showSettingsModal}
