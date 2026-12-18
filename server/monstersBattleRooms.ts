@@ -45,9 +45,9 @@ function createMonstersRooms(allowedOrigins:Set<string>){
   return null
  }
 
- function publishRoom(room:Room){
+ function publishRoom(room:Room,onlySeat?:Seat){
   const players=room.players.map(p=>p?{seat:p.seat,ready:p.ready,team:p.team}:null)
-  for(const player of room.players)if(player)send(player.socket,{type:'room',code:room.code,seat:player.seat,levelRule:room.levelRule,players})
+  for(const player of room.players)if(player&&(onlySeat===undefined||player.seat===onlySeat))send(player.socket,{type:'room',code:room.code,seat:player.seat,levelRule:room.levelRule,players,stateSync:1})
  }
 
  function publishState(room:Room){
@@ -164,6 +164,12 @@ function createMonstersRooms(allowedOrigins:Set<string>){
    const {room,seat}=member
    if(rooms.get(room.code)!==room||room.players[seat]!==member)return
    if(expireRoom(room,now))return
+   if(packet.type==='state-request'){
+    if(typeof packet.requestId!=='number'||!Number.isSafeInteger(packet.requestId)||packet.requestId<1){malformed();return}
+    if(room.match)send(socket,{type:'state',state:viewMatch(room.match,seat),requestId:packet.requestId})
+    else publishRoom(room,seat)
+    return
+   }
    if(packet.type==='leave'){
     leave(member)
     member=undefined
