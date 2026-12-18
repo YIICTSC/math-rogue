@@ -45,7 +45,8 @@ import { CANAL_VALVE, KILN_VALVE, forgeHazards, heatState } from './forge';
 import { FORGE_WARDEN_HP, WARDEN_REMOTE, WARDEN_WHEEL } from './forgeWarden';
 import { ALL_RELAYS, newChronicleProgress, readChronicleSave, writeChronicleSave, type ChronicleProgress } from './save';
 import { CLOCK_SHUTTER, PHASE_GRATE, clockShutterAt } from './world';
-import { CHRONICLE_COMBAT_PROFILES, CHRONICLE_TECHNIQUES } from './chronicleCombat';
+import { CHRONICLE_COMBAT_PROFILES, CHRONICLE_TECHNIQUES, clearChronicleInput } from './chronicleCombat';
+import { playChronicleJoinVoice, playChronicleVoice, stopChronicleVoice } from './chronicleVoice';
 import { combatCommandKeys, moveEdge, padDirection, REN_STORY_ART, type ChronicleCombatEdge, type ChronicleDirection } from './playerRoster';
 import './reChronicle.css';
 import './playerTechniques.css';
@@ -83,6 +84,12 @@ const message = {
   techniqueCooldown:['次の術・技まで少し待とう','つぎの じゅつ・わざまで すこし まとう','Wait for your technique to recharge.'],
   techniqueLowMp:['MPが足りない','MPが たりない','Not enough MP.'],
   directionDown:['下の方向入力','したの ほうこう にゅうりょく','Down direction input'],
+  nextLine:['次のセリフ','つぎの セリフ','Next line'],
+  skipDialogue:['会話を閉じる','かいわを とじる','Close dialogue'],
+  akariJoinRonin:['この灯籠、さっきの光なら点けられるかもしれない。一緒に来てくれるか？','この とうろう、さっきの ひかりなら つけられるかも しれない。いっしょに きて くれるか？','That light you used might light these lanterns. Will you come with me?'],
+  akariJoinAkari:['もちろん！ 高い灯籠は足場から、低い灯籠は通路から。星弾なら届くよ！','もちろん！ たかい とうろうは あしばから、ひくい とうろうは つうろから。せいだんなら とどくよ！','Of course! Try the upper lantern from the ledge and the lower one from the walkway. Star Shot can reach them!'],
+  renJoinRen:['さっきの鐘、風の向こうでも聞こえたよ。上の道と、水の底を回る道がある。どっちを選んでも、今度は一緒に行こう。','さっきの かね、かぜの むこうでも きこえたよ。うえの みちと、みずの そこを まわる みちが ある。どっちを えらんでも、こんどは いっしょに いこう。','I heard that bell all the way across the wind. One path climbs; the other goes under the water. Whichever we take, let’s go together this time.'],
+  renJoinRonin:['頼りにしてる。先に進もう、蓮！','たよりに してる。さきに すすもう、れん！','I’m counting on you. Let’s go, Ren!'],
   echoBelfry:['忘れ音の鐘楼','わすれねの しょうろう','Echo Belfry'],
   cantor:['欠音の調律師','かけおとの ちょうりつし','Keeper of the Lost Note'],
   tuneBelfry:['音叉を鳴らす','おんさを ならす','Ring the tuning fork'],
@@ -411,6 +418,10 @@ const stories={
   notebook:{heading:'notebookTitle',body:'notebookStory',confirm:'notebookContinue',art:classroomNotebookArt,aria:'notebookTitle'},
 } as const;
 type StoryId=keyof typeof stories;
+const recruitDialogue={
+  akari:[{speaker:'ronin',cue:'akariJoinRonin'},{speaker:'akari',cue:'akariJoinAkari'}],
+  renArrival:[{speaker:'ren',cue:'renJoinRen'},{speaker:'ronin',cue:'renJoinRonin'}],
+} as const;
 const hasStory=(room:ChronicleProgress['room']):room is Extract<StoryId,ChronicleProgress['room']>=>Object.prototype.hasOwnProperty.call(stories,room);
 const currentBoss=(game:Game)=>game.lastBell??game.gateWarden??game.warden??game.bell??game.prism;
 const label=(value:Text,language:LanguageMode)=>value[language==='ENGLISH'?2:language==='HIRAGANA'?1:0];
@@ -478,6 +489,14 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const lessonOpen=useRef(false);
   const meetingOpen=useRef(false);
   const [meeting,setMeeting]=useState<StoryId|null>(null);
+  const [dialogueIndex,setDialogueIndex]=useState(0);
+  const recruitment=meeting==='akari'||meeting==='renArrival'?recruitDialogue[meeting]:null;
+  const recruitLine=recruitment?.[dialogueIndex];
+  const recruitCue=recruitLine?.cue;
+  useEffect(()=>{
+    if(recruitCue)return playChronicleJoinVoice(recruitCue);
+  },[recruitCue]);
+  useEffect(()=>stopChronicleVoice,[]);
   const mapOpen=useRef(false);
   const [showMap,setShowMap]=useState(false);
   const mapButton=useRef<HTMLButtonElement>(null);
@@ -499,7 +518,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     if(!mapOpen.current)requestAnimationFrame(()=>mapButton.current?.focus());
   };
   const dismissMeeting=()=>{
-    resetInput();meetingOpen.current=false;setMeeting(null);
+    resetInput();meetingOpen.current=false;setMeeting(null);setDialogueIndex(0);
   };
   const [hud,setHud]=useState<ReturnType<typeof getHud>>();
   const majorBattle=(hud?.bossType==='cantor'||hud?.bossType==='lastBell'||hud?.bossType==='bell'||hud?.bossType==='warden'||hud?.bossType==='gateWarden')&&hud.bossMode!=='dormant'&&hud.bossMode!=='cleared';
@@ -554,6 +573,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const cast=()=>queueCombat(input.current,'technique');
   const resetInput=()=>{
     input.current.held.clear(); input.current.taps.clear(); input.current.edges.length=0; commandStick.current=null;
+    if(game.current)clearChronicleInput(game.current.combat);
   };
   const dismissLesson=()=>{ resetInput();lessonOpen.current=false;setLesson(false); };
   const beginLesson=()=>{
@@ -575,7 +595,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     start({...newChronicleProgress(),room:'court',hero,akariJoined:true,renJoined,leap:true},true);
   };
   const returnToTitle=()=>{
-    resetInput();game.current=undefined;shown.current=undefined;
+    resetInput();stopChronicleVoice();game.current=undefined;shown.current=undefined;
     practice.current=false;setHud(undefined);setError(false);setTitleSave(readChronicleSave());
   };
 
@@ -621,6 +641,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const commands=[...held.values()];
             const direction=(Number(commands.includes('right'))-Number(commands.includes('left'))) as -1|0|1;
             const hp=current.player.hearts, enemy=current.guardian?.hp, attack=current.player.attack;
+            const dash=current.player.dash, pendingJump=current.player.jumpBuffer>0||taps.has('jump');
             const joined=current.progress.akariJoined, hero=current.progress.hero, dawn=current.progress.daybreak;
             const previouslyVisited=current.progress.visited, previousNotice=current.notice, bossHp=current.cantor?.hp??currentBoss(current)?.hp;
             const previousBellMode=current.bell?.mode, previousWardenMode=current.warden?.mode;
@@ -668,6 +689,20 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             }
             if(current.guardian?.kind==='reef'&&previousPhase!=='lunge'&&current.guardian.phase==='lunge')audioService.playAttackEffectSound('wind');
             if(hp>current.player.hearts || (current.notice==='defeat'&&shown.current?.notice!=='defeat'))audioService.playSound('damage');
+            const voiceHero=current.progress.hero;
+            const victory=current.notice!==previousNotice&&(current.notice==='rootDefeated'||current.notice==='prismDefeated'||
+              current.notice==='bellDefeated'||current.notice==='wardenDefeated'||current.notice==='gateDefeated'||current.notice==='belfryMemory');
+            if(victory)playChronicleVoice(voiceHero,'victory');
+            else if(hp>current.player.hearts||current.notice==='defeat'&&previousNotice!=='defeat')playChronicleVoice(voiceHero,'hurt');
+            else if(current.combat.cast&&current.combat.cast!==previousCast){
+              const techniqueId=current.combat.cast.id;
+              playChronicleVoice(voiceHero,techniqueId===CHRONICLE_COMBAT_PROFILES[current.combat.weapon].spell?'spell':'finisher',techniqueId);
+            }
+            else if(current.player.attack>attack)playChronicleVoice(voiceHero,'attack');
+            else if(hero!==voiceHero)playChronicleVoice(voiceHero,'swap');
+            else if(!dash&&current.player.dash>0)playChronicleVoice(voiceHero,'dash');
+            else if(pendingJump&&!current.player.jumpBuffer&&!current.player.swimming&&!current.player.grounded&&
+              current.player.vy*current.player.gravity<-3.2)playChronicleVoice(voiceHero,'jump');
             if(previousClassroomPhase!==current.classroomPhase&&current.progress.room==='rememberedClassroom')audioService.playAttackEffectSound('wind');
             if(practice.current)current.saveNeeded=false;
             if(current.saveNeeded){
@@ -684,7 +719,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
               !alreadyRecruited&&current.progress.renJoined?'renArrival':
               firstVisit&&hasStory(entered)?entered:null;
             if(interlude){
-              resetInput();meetingOpen.current=true;setMeeting(interlude);accumulator=0;break;
+              resetInput();meetingOpen.current=true;setDialogueIndex(0);setMeeting(interlude);accumulator=0;break;
             }
           }
         }else accumulator=0;
@@ -936,8 +971,14 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           style={{backgroundImage:`linear-gradient(90deg,#141222f5,#14122271 64%,#14122215),url("${story.art}")`}}>
           <div className="rc-meeting-copy">
             <h2>{t(story.heading)}</h2>
-            <p>{t(story.body)}</p>
-            <button className="rc-primary" onClick={dismissMeeting} data-gamepad-autofocus autoFocus>{t(story.confirm)}</button>
+            {recruitLine?<div className="rc-recruit-lines" aria-live="polite" data-chronicle-join-cue={recruitLine.cue}>
+              <strong>{t(recruitLine.speaker)}</strong><p>{t(recruitLine.cue)}</p>
+            </div>:<p>{t(story.body)}</p>}
+            <div className="rc-recruit-actions">
+              <button className="rc-primary" onClick={recruitment&&dialogueIndex<recruitment.length-1?()=>setDialogueIndex(i=>i+1):dismissMeeting} data-gamepad-autofocus autoFocus>
+                {t(recruitment&&dialogueIndex<recruitment.length-1?'nextLine':story.confirm)}</button>
+              {recruitment&&dialogueIndex<recruitment.length-1&&<button onClick={dismissMeeting}>{t('skipDialogue')}</button>}
+            </div>
           </div>
         </section>}
       </div>

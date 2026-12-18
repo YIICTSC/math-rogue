@@ -52,3 +52,7 @@
   .rc-controls :is(.rc-movement,.rc-context,.rc-actions) {gap:3px;}
   .re-chronicle .rc-controls :is(.rc-movement,.rc-context,.rc-actions) button {padding-inline:.34rem;}
 }
+.rc-recruit-lines strong {color:#aee8fa;font-size:.84rem;}
+.rc-recruit-lines p {margin-top:.3rem;}
+.rc-recruit-actions {display:flex;flex-wrap:wrap;gap:6px;}
+.rc-recruit-actions button {min-height:40px;}
