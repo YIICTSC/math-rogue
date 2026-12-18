@@ -1,3 +1,4 @@
+import {meleeReach} from './chronicleCombat.ts';
 import { folioStats } from './chronicleFieldJournal.ts';
 import { activeScoreAbility, advanceScore, advanceScoreGlyphs, interactScoreSupply, newScorePlay, type ScoreInput, type ScorePlay } from './chronicleScorePlay.ts';
 import { restoreScorePack, scoreSupplyAt } from './chronicleScorePack.ts';
@@ -92,7 +93,7 @@ export type Notice = FinalEchoNotice | `${RooftopMarketRoomId}MarketLore` | 'see
   | 'bellLocked' | 'bellFlood' | 'bellDefeated' | 'canalCooled' | 'kilnCooled' | 'canalLocked' | 'kilnLocked' | 'remoteValve' | 'kilnDefeated'
   | 'wardenCooling' | 'wardenSplit' | 'wardenDefeated' | 'wardenLocked' | 'wardenRemote' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'tideSwitched' | 'gravitySeal' | 'lensLocked' | 'balanceLens' | 'castleWestLit' | 'castleEastLit' | 'castleUnlit' | 'boundaryLocked' | 'boundaryMark' | 'gateLocked' | 'gateReflected' | 'gateSplit' | 'gateDefeated' | 'endEcho'
   | 'echoLocked' | 'classroomLocked' | 'notebookRestored' | 'daybreakLocked' | 'cantorAwake' | 'cantorGuard' | 'belfryMemory' | 'belfrySealLocked' | 'resonanceReturnLocked' | 'renJoined';
-type Projectile = Point & { vx: number; life: number; guestColor?:number };
+type Projectile = Point & { vx: number; life: number; age?:number; guestColor?:number };
 
 export type Interaction = FinalEchoAction | 'scoreSupply' | 'mobilityBench' | 'readMarketStall' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
@@ -668,7 +669,7 @@ function fightPrism(game: Game) {
   const prism = game.prism, p = game.player;
   if (!prism) return;
   if (game.progress.hero === 'ronin' && p.attack >= 10 && p.attack <= 15 && !p.swingConnected &&
-    prismHit(game, strikePrism(prism, p.x - p.face * 9, p.x + p.face * 48, p.y - 14))) {
+    prismHit(game, strikePrism(prism, p.x - p.face * 9, p.x + p.face*meleeReach(game.progress.hero), p.y - 14))) {
     p.swingConnected = true;
     return;
   }
@@ -695,7 +696,7 @@ function fightBell(game:Game){
   const {bell,player:p}=game;
   if(!bell)return;
   if(game.progress.hero==='ronin'&&p.attack>=10&&p.attack<=15&&!p.swingConnected&&
-    bellHit(game,strikeTidalBell(bell,p.x-p.face*9,p.x+p.face*48,p.y-14))) {
+    bellHit(game,strikeTidalBell(bell,p.x-p.face*9,p.x+p.face*meleeReach(game.progress.hero),p.y-14))) {
     p.swingConnected=true;
   }
   const hit=stepTidalBell(bell,p);
@@ -728,7 +729,7 @@ function fightWarden(game:Game){
   const {warden,player:p}=game;
   if(!warden)return;
   if(game.progress.hero==='ronin'&&p.attack>=10&&p.attack<=15&&!p.swingConnected&&
-    wardenHit(game,strikeFurnaceWarden(warden,p.x-p.face*9,p.x+p.face*48,p.y-14)))p.swingConnected=true;
+    wardenHit(game,strikeFurnaceWarden(warden,p.x-p.face*9,p.x+p.face*meleeReach(game.progress.hero),p.y-14)))p.swingConnected=true;
   const hit=stepFurnaceWarden(warden,p);
   if(hit&&!p.invulnerable)hurtPlayer(game,hit);
   if(warden.mode==='cleared'&&warden.age>=53)game.warden=null;
@@ -752,7 +753,7 @@ function fightGateWarden(game:Game){
   const {gateWarden,player:p}=game;
   if(!gateWarden)return;
   if(game.progress.hero==='ronin'&&p.attack>=10&&p.attack<=15&&!p.swingConnected&&
-    gateHit(game,strikeGateWarden(gateWarden,p.x-p.face*9,p.x+p.face*48,p.y-14)))p.swingConnected=true;
+    gateHit(game,strikeGateWarden(gateWarden,p.x-p.face*9,p.x+p.face*meleeReach(game.progress.hero),p.y-14)))p.swingConnected=true;
   const previousMode=gateWarden.mode, hit=stepGateWarden(gateWarden,p);
   if(previousMode==='ray'&&gateWarden.mode==='reflect')tell(game,'gateReflected');
   if(hit&&!p.invulnerable)hurtPlayer(game,hit);
@@ -780,6 +781,7 @@ function advanceStar(game: Game) {
   const next = star.x + star.vx;
   const blocked = currentBlocks(game).some(([x, y, w, h]) =>
     star.y >= y && star.y < y + h && crosses(star.x, next, x + w / 2, w / 2));
+  star.age=(star.age??0)+1;
   if (--star.life === 0 || blocked || next < 0 || next > ROOMS[game.progress.room].width) {
     game.star = null;
     return;
@@ -990,7 +992,7 @@ function fight(game: Game) {
   const guest=isDungeons2Hero(game.progress.hero)?dungeons2Profile(game.progress.hero):null;
   if (game.progress.hero !== 'akari' && !guest?.design.ranged && p.attack >= 10 && p.attack <= 15 && !p.swingConnected &&
     Math.abs(p.y - enemy.y) < (game.progress.hero==='ren'||guest?.design.style==='spear'?27:40) && distance * p.face <= 12 &&
-    Math.abs(distance) < (guest?.design.normalRange??(game.progress.hero==='ren'?71:53))) {
+    Math.abs(distance) < meleeReach(game.progress.hero)) {
     p.swingConnected = true;
     hitGuardian(game, false);
     return;
@@ -1107,7 +1109,7 @@ function fightCantor(game:Game){
   const p=game.player;
   const dx=(CANTOR_CORE.x-p.x)*p.face;
   if(game.progress.hero==='ronin'&&p.attack>=10&&p.attack<=15&&!p.swingConnected&&
-    dx>=-12&&dx<=56&&Math.abs(p.y-16-CANTOR_CORE.y)<26){
+    dx>=-12&&dx<=meleeReach(game.progress.hero)&&Math.abs(p.y-16-CANTOR_CORE.y)<26){
     p.swingConnected=true;
     cantorHit(game,false);
   }
@@ -1142,7 +1144,7 @@ function fightLastBell(game:Game){
   }
   const dx=(BELL_CORE.x-p.x)*p.face;
   if(game.progress.hero==='ronin'&&p.attack>=10&&p.attack<=15&&!p.swingConnected&&
-    dx>=-12&&dx<=49&&Math.abs(p.y-16-BELL_CORE.y)<26){
+    dx>=-12&&dx<=meleeReach(game.progress.hero)&&Math.abs(p.y-16-BELL_CORE.y)<26){
     p.swingConnected=true;
     lastBellHit(game,false);
   }
@@ -1326,7 +1328,7 @@ export function stepChronicle(game: Game, input: Input) {
   fight(game);
   if(gotFieldTargets(game)){
     if(game.progress.hero!=='akari' && !guest?.design.ranged && !p.swingConnected && p.attack>=10 && p.attack<=15 &&
-      strikeField(game,p.x,p.y-16,p.x+p.face*(guest?.design.normalRange??(game.progress.hero==='ren'?66:44)),p.y-16,1,6,
+      strikeField(game,p.x,p.y-16,p.x+p.face*meleeReach(game.progress.hero),p.y-16,1,10,
         m=>!techniqueBlocked(game,p.x,p.y-16,m.x,m.y-11)))p.swingConnected=true;
     stepCompanion(game,(x,y,u,v)=>techniqueBlocked(game,x,y,u,v));
     tickField(game,hurtPlayer,(x,y,u,v)=>techniqueBlocked(game,x,y,u,v),maxChronicleHealth(game.progress));

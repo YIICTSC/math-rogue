@@ -98,3 +98,11 @@ export function takeChronicleCast(b:ChronicleCombat,canCast:boolean,x:number,y:n
   b.cast={id,x,y,fromX:x,fromY:y,face,gravity,age:0,triggered:false};
   return b.cast;
 }
+
+export function meleeReach(hero:string){
+  if(isDungeons2Hero(hero)){
+    const {design}=dungeons2Profile(hero);
+    return design.ranged?0:design.normalRange+30;
+  }
+  return hero==='ren'?96:hero==='ronin'?76:0;
+}

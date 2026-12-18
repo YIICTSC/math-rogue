@@ -1,3 +1,6 @@
+import slashes from './art/slashes.webp';
+import spells from './art/spells.webp';
+import {CHRONICLE_TECHNIQUES,meleeReach} from './chronicleCombat.ts';
 import ronin from './art/ronin.webp';
 import akari from './art/akari.webp';
 import star from './art/star.webp';
@@ -10,8 +13,22 @@ import { hexToLinear } from '../../../.agents/skills/pixelcore/assets/engine/pix
 const W=288,H=192,scale=4;
 const gold=hexToLinear(0xffbf69),ice=hexToLinear(0x76cdff);
 const guestUrls=import.meta.glob('./art/dungeons2-*.webp',{eager:true,import:'default'});
+// ImageGen sheets, four phases per row. Feather cell edges to suppress stray glow.
+function prepareSheet(image){
+  const sheet=document.createElement('canvas');
+  sheet.width=sheet.height=1024;
+  const ctx=sheet.getContext('2d');
+  ctx.drawImage(image,0,0,1024,1024);
+  const pixels=ctx.getImageData(0,0,1024,1024);
+  for(let i=3;i<pixels.data.length;i+=4){
+    const x=(i>>2)&255,y=(i>>12)&255;
+    pixels.data[i]*=Math.min(1,x/18,y/18,(255-x)/18,(255-y)/18,pixels.data[i]/180);
+  }
+  ctx.putImageData(pixels,0,0);
+  return sheet;
+}
 export async function loadHeroSprites(){
-  const urls={ronin,akari,star,ren};
+  const urls={ronin,akari,star,ren,slashes,spells};
   for(const [path,url] of Object.entries(guestUrls)){
     urls[path.slice('./art/'.length,-'.webp'.length)]=url;
   }
@@ -19,7 +36,7 @@ export async function loadHeroSprites(){
     const image=new Image();
     image.src=url;
     await image.decode();
-    return [id,image];
+    return [id,id==="slashes"||id==="spells"?prepareSheet(image):image];
   })));
 }
 
@@ -95,6 +112,14 @@ export function heroLayer(canvas,art,width,height){
   if(!ctx)throw Error('Illustration canvas unavailable');
   canvas.after(layer);
   const dirty=[];
+  function effect(row,frame,x,y,face,gravity,w,h){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(face,gravity);
+    ctx.drawImage(row<4?art.slashes:art.spells,frame*256,(row%4)*256,256,256,-w/2,-h/2,w,h);
+    ctx.restore();
+    dirty.push([x-w/2-1,y-h/2-1,w+2,h+2]);
+  }
   return {
     begin(x,y){
       for(const [left,top,w,h] of dirty)ctx.clearRect(left,top,w,h);
@@ -105,8 +130,35 @@ export function heroLayer(canvas,art,width,height){
       lighting(r,p,magic);
       paintHero(ctx,art,p,t,motion,magic,hero);
       dirty.push([Math.floor(p.x)-60,Math.floor(p.y)-65,120,130]);
+      if(p.attack>=6&&p.attack<=19){
+        const reach=meleeReach(hero);
+        if(!reach)return;
+        const frame=p.attack>17?0:p.attack>15?1:p.attack>=10?2:3;
+        const row=hero==='ren'||hero==='dungeons2-aurene'?3:hero==='dungeons2-ignis'?1:hero==='dungeons2-orion'?2:hero==='dungeons2-leon'?6:0;
+        const gravity=p.gravity??1;
+        effect(row,frame,p.x+p.face*reach*[.24,.41,.55,.6][frame],p.y-16*gravity,p.face,gravity,reach,row===3?34:52);
+      }
     },
-    bolt(p){
+    technique({cast,finisher}){
+      if(!cast)return;
+      const {kind,life,range}=CHRONICLE_TECHNIQUES[cast.id];
+      const frame=Math.min(3,Math.floor(cast.age*4/life));
+      const {x,y,face,gravity}=cast;
+      const ultimate=finisher===cast.id;
+      if(kind==='cut'){
+        effect(ultimate?1:2,frame,cast.fromX+face*range*.55,cast.fromY,face,gravity,range,58);
+      }else if(kind==='guard'||kind==='bloom'){
+        const size=kind==='guard'?64:range*2;
+        effect(ultimate?7:4,frame,x,y,face,gravity,size,size);
+      }else{
+        effect(ultimate?3:kind==='arc'?4:6,frame,x,y,face,gravity,ultimate?60:34,32);
+      }
+    },
+    bolt(p,hero){
+      const arrow=isDungeons2Hero(hero)&&dungeons2Profile(hero).design.style==='bow';
+      const frame=p.life<=3?3:Math.min(2,Math.floor((p.age??0)/3));
+      effect(arrow?5:4,frame,p.x,p.y,Math.sign(p.vx),1,arrow?37:24,22);
+      if(p.guestColor)return;
       ctx.save();
       ctx.translate(p.x,p.y);
       ctx.scale(Math.sign(p.vx),1);

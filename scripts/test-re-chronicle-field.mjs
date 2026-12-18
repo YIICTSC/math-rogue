@@ -17,6 +17,14 @@ for(const room of ROOM_IDS){const r=ROOMS[room],hs=habitats(state(room,{archiveM
 assert.equal(seen.size,6);assert(placements>=11);
 const g=createChronicle(newChronicleProgress());run(g,321,{direction:1});assert.equal(g.progress.room,'hall');
 while(g.player.x<1154)run(g,1,{direction:1});run(g,1,{interact:true});assert.equal(g.progress.room,'court');
+// A stationary target beyond the old blade reach takes one hit per swing.
+for(const face of [-1,1])for(const distance of [75,110]){
+ const trial=createChronicle(state('court'));
+ const target=trial.field.mobs[0], hp=target.hp;
+ Object.assign(trial.player,{x:target.x-face*distance,y:target.y,face,attack:15});
+ run(trial,2);
+ assert.equal(target.hp,hp-Number(distance===75));
+}
 const m=g.field.mobs[0];Object.assign(g.player,{x:405,y:208,face:1});
 for(let i=0;i<190&&m.hp;i++)stepChronicle(g,{...neutralInput,attack:i%23===0});assert.equal(m.hp,0);
 const drop=g.field.drops[0];assert.equal(drop.id,'folioVest');assert.equal(g.progress.fieldGear.owned.length,0);

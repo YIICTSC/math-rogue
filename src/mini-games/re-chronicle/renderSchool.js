@@ -637,7 +637,8 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
       }
       drawProjectiles(r,star,wave,elcion||current==='gravityGallery');
       drawChronicleTechnique(r,game.combat,motion);
-      if(star)heroes.bolt(star);
+      if(star)heroes.bolt(star,progress.hero);
+      heroes.technique(game.combat);
       if(burst)drawBurst(r,burst,motion);
       renderer.end();
     },

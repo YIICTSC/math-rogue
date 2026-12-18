@@ -48,7 +48,7 @@ import { boundaryLightAt } from './boundaryLight';
 import { loadHeroSprites } from './renderHeroes';
 import { openSchool } from './renderSchool';
 import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, studyMemory,
-  FULL_AIR, TICK_RATE, VIEW_HEIGHT, VIEW_WIDTH, PORTRAIT_WIDTH,
+  FULL_AIR, TICK_RATE, VIEW_HEIGHT, ROOMS, PORTRAIT_WIDTH,
   type Command, type Game } from './simulation';
 import ChronicleMap from './ChronicleMap';
 import { PRISM_HP } from './boss';
@@ -536,6 +536,13 @@ function syncSave(game:Game):boolean{
   return writeChronicleSave(game.progress);
 }
 
+// Keep one camera width across room transitions, including the narrowest room.
+const maxCameraWidth=Math.min(...Object.values(ROOMS).map(room=>room.width));
+function viewportWidth(){
+  if(!window.matchMedia('(orientation: landscape), (pointer: fine) and (min-width: 768px)').matches)return PORTRAIT_WIDTH;
+  return Math.min(maxCameraWidth,Math.max(PORTRAIT_WIDTH+1,Math.round(VIEW_HEIGHT*window.innerWidth/window.innerHeight)));
+}
+
 export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge}:MiniGameComponentProps){
   const canvas=useRef<HTMLCanvasElement>(null);
   const [controlProfile,setControlProfile]=useState(readInputProfile);
@@ -666,12 +673,17 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   },[panel]);
   const [lesson,setLesson]=useState(false);
   const [error,setError]=useState(false);
-  const [viewWidth,setViewWidth]=useState(()=>window.matchMedia('(orientation: portrait)').matches?PORTRAIT_WIDTH:VIEW_WIDTH);
+  const [viewWidth,setViewWidth]=useState(viewportWidth);
+  const fullscreen=viewWidth!==PORTRAIT_WIDTH;
   useEffect(()=>{
-    const orientation=window.matchMedia('(orientation: portrait)');
-    const resize=()=>setViewWidth(orientation.matches?PORTRAIT_WIDTH:VIEW_WIDTH);
-    orientation.addEventListener('change',resize);
-    return ()=>orientation.removeEventListener('change',resize);
+    // Resizing rebuilds the renderer. Wait until the browser chrome settles.
+    let timer:number;
+    const resize=()=>{
+      window.clearTimeout(timer);
+      timer=window.setTimeout(()=>setViewWidth(viewportWidth()),140);
+    };
+    window.addEventListener('resize',resize);
+    return ()=>{window.removeEventListener('resize',resize);window.clearTimeout(timer);};
   },[]);
   const [saveError,setSaveError]=useState(false);
   const playing=!!hud;
@@ -1025,6 +1037,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const techniqueFeedback=hud?.castFeedback==='lowMp'?t('techniqueLowMp'):hud?.castFeedback==='cooldown'?t('techniqueCooldown'):
     hud?.lastTechnique?label(CHRONICLE_TECHNIQUES[hud.lastTechnique].label,languageMode):null;
   const galleryArt=viewWidth===PORTRAIT_WIDTH?portraitArt:resonanceArt;
+  const interactButton=hud?.interaction&&(!practice.current||echoPractice.current&&isFinalEchoAction(hud?.interaction))&&<button className="rc-interact" onClick={()=>tap('interact')} disabled={error||!!meeting}><ChronicleActionIcon glyph="hand"/>{t(interactionLabel)} <kbd>{key('interact')}</kbd></button>;
   return <main className="re-chronicle" data-adventure-screen data-gamepad-navigation-root data-rc-touch-hand={controlProfile.hand} data-rc-high-contrast={controlProfile.contrast||undefined}
     lang={languageMode==='ENGLISH'?'en':'ja'}>
     {endingOpen&&<Ending t={t} replay={panel==='daybreak'} onExit={panel==='daybreak'?()=>setPanel(null):dismissMeeting}/>}
@@ -1057,7 +1070,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           <ChronicleSlotDesk language={languageMode} name={id=>t(id)} onChange={()=>setTitleSave(readChronicleSave())}/>
         </div>
       </div>
-    </section> : <section className="rc-field" data-re-chronicle-room={hud.room} data-re-chronicle-echo-rehearsal={echoPractice.current||undefined} data-re-chronicle-echo-phase={hud.echoPhase?"reflection":undefined} data-re-chronicle-echo-ending={hud.finalEcho?.epilogue} data-re-chronicle-belfry-memory={!!hud.belfryMemory} data-re-chronicle-hero={hud.hero}
+    </section> : <section className="rc-field" data-fullscreen={fullscreen||undefined} data-re-chronicle-room={hud.room} data-re-chronicle-echo-rehearsal={echoPractice.current||undefined} data-re-chronicle-echo-phase={hud.echoPhase?"reflection":undefined} data-re-chronicle-echo-ending={hud.finalEcho?.epilogue} data-re-chronicle-belfry-memory={!!hud.belfryMemory} data-re-chronicle-hero={hud.hero}
       data-re-chronicle-ren-joined={hud.renJoined} data-re-chronicle-technique={hud.lastTechnique??undefined}
       data-re-chronicle-relays={hud.relays} data-re-chronicle-wall-kick={hud.wallKick}
       data-re-chronicle-gravity={hud.gravity} data-re-chronicle-phase-dash={hud.phaseDash} data-re-chronicle-swimming={hud.swimming}
@@ -1177,13 +1190,14 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           <button className="rc-command-down rc-emblem rc-direction rc-direction--down" aria-label={t('directionDown')} {...bind('dive')} disabled={error}><ChronicleActionIcon glyph="down"/></button>
         </div>
         <div className="rc-context">
-          {hud.interaction&&(!practice.current||echoPractice.current&&isFinalEchoAction(hud.interaction))&&<button className="rc-interact" onClick={()=>tap('interact')} disabled={error||!!meeting}><ChronicleActionIcon glyph="hand"/>{t(interactionLabel)} <kbd>{key('interact')}</kbd></button>}
+          {!fullscreen&&interactButton}
           {hud.akariJoined&&<button className="rc-switch" ref={rosterButton} onClick={partyReady?toggleRoster:()=>tap('swap')} disabled={error||!!meeting}
             aria-label={`${t(partyReady?'crossoverRoster':'switchHero')} · ${t(hud.hero)}`} aria-haspopup={partyReady?'dialog':undefined}><ChronicleActionIcon glyph="swap"/>{t(hud.hero)} <kbd>{key(partyReady?'party':'swap')}</kbd></button>}
           {!practice.current&&hud.interaction==='rest'&&!hud.studied&&<button onClick={beginLesson} disabled={error}><BookOpen size={16}/>{t('study')} <kbd>{key('study')}</kbd></button>}
           {hud.mobilityReady&&<ChronicleMobilityPanel keyLabel={key} language={languageMode} ready={{folded:hud.mobilityFolded,ward:hud.mobilityWard,charged:hud.mobilityCharged,hooked:hud.mobilityHooked,message:hud.mobilityMessage}} onAction={action=>{mobilityTap.current=action;}} disabled={error||modal}/>}
         </div>
         <div className="rc-actions rc-control-group">
+          {fullscreen&&interactButton}
           <button className="rc-emblem rc-emblem--dash" {...bind(hud.swimming?'dive':'dash')} disabled={error}>
             <ChronicleActionIcon glyph={hud.swimming?'dive':'dash'}/><span className="rc-emblem-caption">{t(hud.swimming?'dive':hud.phaseDash?'phaseLabel':'dash')}</span>
           </button>
