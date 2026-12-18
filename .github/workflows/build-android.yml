@@ -18,26 +18,6 @@ on:
         description: Increment versionCode and upload an internal draft
         type: boolean
         default: false
-  push:
-    branches:
-      - main
-      - agent/android-*
-    paths:
-      - .github/workflows/build-android.yml
-      - android/**
-      - src/**
-      - public/**
-      - scripts/prepare-android-dist.mjs
-      - scripts/generate-android-asset-manifest.mjs
-      - scripts/source-asset-exclusions.mjs
-      - scripts/verify-android-asset-manifest.mjs
-      - scripts/verify-english-runtime-audit.mjs
-      - scripts/generate-android-icons.mjs
-      - capacitor.config.ts
-      - package.json
-      - pnpm-lock.yaml
-      - pnpm-workspace.yaml
-
 permissions:
   contents: read
 
