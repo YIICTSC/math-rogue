@@ -1,3 +1,4 @@
+import {FieldSpeciesGuide} from './FieldSpeciesGuide';
 import {useEffect,useRef,useState} from 'react';
 import {audioService} from '../../services/audioService';
 import type {Game} from './simulation';import {ROOM_IDS,type ChronicleProgress} from './save';
@@ -19,6 +20,7 @@ export function FieldResearchDesk({progress:p,language}:{progress:ChronicleProgr
  <p>{t('region')}: {Math.floor(100*p.visited.length/ROOM_IDS.length)}% · {p.visited.length}/{ROOM_IDS.length}</p>
  <p>{t('rank')} Lv{stat.level} · {stat.xp}/{stat.next} · HP +{stat.health} · {t('atk')} +{stat.fieldPower} · {t('chance')} {stat.findChance}%</p>
  <b>{t('seen')}</b>{f?.seen.length?<ul>{f.seen.map(k=><li key={k}>{language==='ENGLISH'?FIELD_SPECIES[k].en:language==='HIRAGANA'?kana[k]:FIELD_SPECIES[k].ja} ×{f.wins[k]??0}</li>)}</ul>:<small>{t('empty')}</small>}
+ <FieldSpeciesGuide progress={p} language={language}/>
  <b>{t('items')}</b><p>{owned.map(i=>language==='ENGLISH'?i.nameEn:i.nameJa).join(' / ')||t('empty')}</p>
  <b>{t('music')}</b><div>{list.length?list.map(id=><button type="button" key={id} aria-pressed={active===id} disabled={audioService.getBgmMode()==='STUDY'} onClick={()=>play(id)}>{t(id)}</button>):<small>{t('empty')}</small>}
  {audioService.getBgmMode()==='STUDY'&&<small>{t('muted')}</small>}{active&&<button type="button" onClick={release}>{t('stop')}</button>}</div>

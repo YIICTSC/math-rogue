@@ -2,6 +2,7 @@ import {makeStyle} from '../../../.agents/skills/pixelcore/assets/engine/pixelco
 import {MOBILITY_ROOM,MOBILITY_BENCH,TRANSFER_CURTAIN,FOLD_TUNNEL,IMPULSE_PLATE,IMPULSE_BRIDGE,THREAD_ANCHOR,BEAT_NOTES,TEST_FIXTURES,beatActive} from './chronicleMobility';
 const shape=makeStyle({z:.405,occ:22,shade:'bevel'});
 const hairline=makeStyle({z:.393,occ:0,shade:'flat'});
+const disk=(batch,x,y,r,c)=>batch.poly(Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return [x+Math.cos(a)*r,y+Math.sin(a)*r];}),c);
 export function drawChronicleMobility(r,game,w,motion){
  if(game.progress.room!==MOBILITY_ROOM||!game.progress.belfryMemory)return;
  const state=game.mobility,t=game.tick;
@@ -27,14 +28,14 @@ export function drawChronicleMobility(r,game,w,motion){
  for(const [j,n] of BEAT_NOTES.entries()){
   if(!visible(n.x,n.y))continue;
   const lit=beatActive(t,j);
-  b.rect(n.x-5,n.y-13,2,12,lit?0xfaddb0:0x79678c);b.disc(n.x-7,n.y,4,lit?0xfaddb0:0x79678c);
+  b.rect(n.x-5,n.y-13,2,12,lit?0xfaddb0:0x79678c);disk(b,n.x-7,n.y,4,lit?0xfaddb0:0x79678c);
   fx.star(n.x-6,n.y,lit?9:4,0xf1ddbd,lit?.80:.21,1);
  }
  if(visible(THREAD_ANCHOR.x,THREAD_ANCHOR.y)){
-  b.disc(THREAD_ANCHOR.x,THREAD_ANCHOR.y,9,0xa4cab9);b.disc(THREAD_ANCHOR.x,THREAD_ANCHOR.y,5,0x303849);
+  disk(b,THREAD_ANCHOR.x,THREAD_ANCHOR.y,9,0xa4cab9);disk(b,THREAD_ANCHOR.x,THREAD_ANCHOR.y,5,0x303849);
   if(state.rope){
-   b.style(hairline).line(THREAD_ANCHOR.x,THREAD_ANCHOR.y,game.player.x,game.player.y-17,2,0xf9e2b7);
-   b.style(shape);
+   r.batch.style(hairline).line(THREAD_ANCHOR.x,THREAD_ANCHOR.y,game.player.x,game.player.y-17,2,0xf9e2b7);
+   r.batch.style(shape);
   }
  }
  for(const fixture of TEST_FIXTURES){

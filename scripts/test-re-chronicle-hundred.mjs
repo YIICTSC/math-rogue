@@ -36,4 +36,15 @@ const cold={...old,room:'hall',belfryMemory:false};for(const p of ['hall','oreWe
 assert(!verifyDestinationTrail(24,[...old.visited,'turntableLoft','lampwaterChannel','crossingArchive','bellHomeLanding'],['walkwayHome','loftArchive','drainArchive','archiveLanding'],true));
 assert(!verifyDestinationTrail(24,[...old.visited,'severedDrydock','chartCabin'],['tidalAstrolabeReturn','chartDrydock'],true));
 const allOld={...old,room:'vesperIndex',visited:atEighty.rooms,discovered:atEighty.routes};assert.deepEqual(load(allOld,23),allOld);
+
+// Revisit the school from the hundredth room without pre-crediting the door.
+const homecoming=createChronicle({...fully,discovered:ROUTE_IDS.filter(id=>id!=='walkwayHome')},640);
+for(let frame=0;frame<500&&homecoming.player.x<1166;frame++){
+  stepChronicle(homecoming,{...neutralInput,direction:1});
+}
+stepChronicle(homecoming,{...neutralInput,interact:true});
+assert.equal(homecoming.progress.room,'hall');
+assert(homecoming.progress.discovered.includes('walkwayHome'));
+assert(homecoming.progress.daybreak);
+assert.deepEqual(load(homecoming.progress,24),homecoming.progress);
 console.log('PASS 100 distinct authored rooms; '+ROUTE_IDS.length+' tracked corridors, 100 mapped places, v23 sky→market→sky via actual controls, preservation of old ending + accessible new milestone, two unearned shortcut cycles rejected.');

@@ -5,10 +5,10 @@ import {createServer} from 'vite';
 import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {newChronicleProgress,CHRONICLE_SAVE_KEY,ROOM_IDS,ROUTE_IDS,readChronicleSave} from '../src/mini-games/re-chronicle/save.ts';
-const s=await createServer({configFile:false,css:{postcss:{plugins:[]}},esbuild:{jsx:'automatic'},optimizeDeps:{noDiscovery:true,include:['react','react/jsx-runtime','react/jsx-dev-runtime','react-dom','react-dom/client','lucide-react']},cacheDir:process.env.RC_VITE_CACHE??'node_modules/.vite-rechronicle-hundred-qa',resolve:{preserveSymlinks:true},server:{host:'127.0.0.1',port:5224,hmr:false}});await s.listen();
+const s=await createServer({configFile:false,css:{postcss:{plugins:[]}},esbuild:{jsx:'automatic'},optimizeDeps:{noDiscovery:true,include:['react','react/jsx-runtime','react/jsx-dev-runtime','react-dom','react-dom/client','lucide-react']},cacheDir:process.env.RC_VITE_CACHE??'node_modules/.vite-rechronicle-hundred-qa',server:{host:'127.0.0.1',port:5224,hmr:false}});await s.listen();
 const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 try{
-const c=await b.newContext({viewport:{width:1050,height:720},hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage();p.setDefaultTimeout(70000);
+const c=await b.newContext({viewport:{width:1050,height:720},hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage();p.setDefaultTimeout(Number(process.env.RC_BROWSER_TIMEOUT_MS??70000));
 const v={...newChronicleProgress()}; for(const k of Object.keys(v))if(typeof v[k]==='boolean')v[k]=true;
 Object.assign(v,{version:24,hero:'ronin',room:'bellHomeLanding',relays:3,forgeValves:3,boundaryMirrors:3,visited:[...ROOM_IDS],discovered:ROUTE_IDS.filter(i=>i!=='walkwayHome')});
 Object.defineProperty(globalThis,'localStorage',{value:{getItem:()=>JSON.stringify(v)},configurable:true});assert.equal(readChronicleSave()?.room,'bellHomeLanding','the v24 fixture must load on this version');

@@ -22,6 +22,15 @@ export type ToolId=keyof typeof SCORE_TOOLS;
 export type ItemId=keyof typeof SCORE_ITEMS;
 export type OptionalAbility=keyof typeof SCORE_ABILITIES;
 export type ToolHand='left'|'right';
+/** Optional score tools have a support-hand spread or a main-hand reach.
+ * Two-handed play is symmetric. The hero's signature weapon and techniques are untouched. */
+export function scoreGrip(tool:ToolId,hand:ToolHand){
+ const baseWidth=tool==='reboundFan'?9:3;
+ if(SCORE_TOOLS[tool].hands===2)return {range:SCORE_TOOLS[tool].range,spread:baseWidth,forward:14,height:17};
+ return hand==='left'
+  ?{range:Math.round(SCORE_TOOLS[tool].range*.83),spread:baseWidth+5,forward:11,height:21}
+  :{range:Math.round(SCORE_TOOLS[tool].range*1.1),spread:baseWidth,forward:16,height:17};
+}
 export type ScorePack={
   owned:ToolId[];hands:Record<ToolHand,ToolId|null>;sheets:Record<ToolId,number>;items:Record<ItemId,number>;disabled:OptionalAbility[];
 };
