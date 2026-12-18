@@ -71,7 +71,12 @@ export class ShowAuthority {
       return answer ? { type: 'ink', roundId: p.roundId, playerId: p.playerId, revision: answer.revision, strokes: answer.ink } : null;
     }
     if (p.type === 'action') { const error = this.command(actor, p.action); return error ? { type: 'error', code: error } : { type: 'ack', request: typeof p.request === 'number' ? p.request : 0 }; }
-    if (p.type === 'ping') return { type: 'pong', now: Date.now() };
+    if (p.type === 'ping') {
+      const revision = this.world.revision;
+      // Resend the current role-specific state, not a global snapshot, when a transition was missed.
+      if (Number.isSafeInteger(p.revision) && p.revision !== revision) return { type: 'state', view: this.view(actor) };
+      return { type: 'pong', now: Date.now(), revision };
+    }
     return null;
   }
   view(actor: Actor) { return viewFor(this.world, actor); }

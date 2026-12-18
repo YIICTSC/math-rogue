@@ -36,6 +36,9 @@ export class QuizShowRoom {
   private view: ShowView | null = null;
   private savedAt = 0;
   private receivedAt = 0;
+  private lastStateRequest = 0;
+  private awaitingStateSince: number | null = null;
+  private initialSnapshot = true;
   private syncing = false;
   private pendingInk = new Map<string, number>();
   private lastInkRequest = 0;
@@ -53,23 +56,56 @@ export class QuizShowRoom {
     if (this.dedicated) return this.dedicated.send(packet);
     return this.channel ? this.sendTo(this.channel, packet) : false;
   }
+  private signalCurrent(now = Date.now()) {
+    this.receivedAt = now; this.awaitingStateSince = null; this.connection('connected');
+  }
+  private requestState(now = Date.now()) {
+    if (this.closed || this.authority || !this.view || this.syncing || this.retry || now - this.lastStateRequest < 1000) return;
+    this.lastStateRequest = now; this.awaitingStateSince ??= now;
+    this.sendPacket({ type: 'ping', revision: this.view.revision });
+  }
+  private checkState() {
+    if (this.closed || this.authority || !this.view || this.syncing || this.retry) return;
+    const now = Date.now();
+    if (this.awaitingStateSince !== null && now - this.awaitingStateSince >= 10000) {
+      // A half-open channel may never emit an error or close by itself.
+      this.connectionGeneration++;
+      this.channel?.close(); this.channel = null;
+      this.dedicated?.close(); this.dedicated = null;
+      this.awaitingStateSince = null;
+      this.scheduleReconnect();
+      return;
+    }
+    if (now - this.receivedAt >= 5000) this.requestState(now);
+  }
   private accept(raw: any) {
     if (this.closed || !raw || typeof raw !== 'object') return false;
     if (raw.type === 'welcome' && raw.actor && ['host', 'player', 'screen'].includes(raw.actor.role) && typeof raw.actor.id === 'string') {
       this.actor = raw.actor; if (typeof raw.code === 'string' && /^\d{6}$/.test(raw.code)) this.address.code = raw.code; return false;
     }
-    if (raw.type === 'state' && raw.view && typeof raw.view.revision === 'number' && Array.isArray(raw.view.players) && raw.view.players.length <= 40 && raw.view.self === this.actor.id && raw.view.role === this.actor.role) {
+    if (raw.type === 'state' && raw.view && Number.isSafeInteger(raw.view.revision) && raw.view.revision >= 0 && Array.isArray(raw.view.players) && raw.view.players.length <= 40 && raw.view.self === this.actor.id && raw.view.role === this.actor.role) {
       const v = raw.view as ShowView;
-      if (!this.view || v.round?.id !== this.view.round?.id) { this.inks.clear(); this.pendingInk.clear(); }
+      const previous = this.view;
+      if (!this.initialSnapshot && previous) {
+        if (v.revision < previous.revision) return false;
+        if (v.revision === previous.revision) { this.signalCurrent(); return true; }
+      }
+      // A new connection may restore the host's persisted checkpoint.
+      this.initialSnapshot = false;
+      if (!previous || v.round?.id !== previous.round?.id || v.revision < previous.revision) { this.inks.clear(); this.pendingInk.clear(); }
       if (v.round) for (const tile of v.round.tiles) if (tile.visible && !tile.hasInk) this.inks.delete(`${v.round.id}:${tile.id}`);
-      this.view = v; this.receivedAt = Date.now(); this.update(v); this.connection('connected'); this.status(null); return true;
+      this.view = v; this.update(v); this.signalCurrent(); this.status(null); return true;
     }
     if (raw.type === 'ink' && raw.roundId === this.view?.round?.id && typeof raw.playerId === 'string' && Number.isInteger(raw.revision) && validInk(raw.strokes)) {
       const cacheKey = `${raw.roundId}:${raw.playerId}`, old = this.inks.get(cacheKey);
       if (!old || raw.revision >= old.revision) { this.inks.set(cacheKey, { revision: raw.revision, strokes: raw.strokes }); this.pendingInk.delete(cacheKey); this.inkChanged(); }
     }
-    if (raw.type === 'pong') { this.receivedAt = Date.now(); if (this.view) this.connection('connected'); }
-    if (raw.type === 'error') this.status(raw.code || 'NETWORK');
+    if (raw.type === 'pong' && this.view && !this.initialSnapshot) {
+      // Unversioned pongs from older hosts keep working; a known revision mismatch cannot renew liveness.
+      if (raw.revision === undefined || raw.revision === this.view.revision) this.signalCurrent();
+      else this.requestState();
+    }
+    if (raw.type === 'error') { this.status(raw.code || 'NETWORK'); if (raw.code === 'LATE') this.requestState(); }
     if (raw.type === 'ended') { this.connection('ended'); this.close(); }
     return false;
   }
@@ -92,11 +128,28 @@ export class QuizShowRoom {
     this.timer = setInterval(() => {
       if (this.closed) return;
       if (this.authority) { this.authority.tick(); this.emit(); }
-      else if (this.view && Date.now() - this.receivedAt > 5000 && !this.syncing) { if (Date.now() - this.receivedAt > 16000) this.connection('reconnecting'); this.sendPacket({ type: 'ping' }); }
+      else this.checkState();
       this.flushHostActions();
       this.fetchInk();
     }, 200);
-    const save = () => this.persist(); window.addEventListener('pagehide', save); this.unwatch = () => window.removeEventListener('pagehide', save);
+    const save = () => this.persist();
+    const resume = () => {
+      if (document.visibilityState !== 'visible' || this.closed || this.authority || this.syncing || this.retry) return;
+      // Give a woken device time to receive the current state before resetting the connection.
+      this.awaitingStateSince = null;
+      this.lastStateRequest = 0;
+      this.requestState();
+    };
+    window.addEventListener('pagehide', save);
+    window.addEventListener('pageshow', resume);
+    window.addEventListener('online', resume);
+    document.addEventListener('visibilitychange', resume);
+    this.unwatch = () => {
+      window.removeEventListener('pagehide', save);
+      window.removeEventListener('pageshow', resume);
+      window.removeEventListener('online', resume);
+      document.removeEventListener('visibilitychange', resume);
+    };
   }
   private fetchInk() {
     if (!this.view?.round || Date.now() - this.lastInkRequest < 250) return;
@@ -175,12 +228,12 @@ export class QuizShowRoom {
     this.startTimer();
   }
   private connectPeer(): Promise<void> {
-    const generation = ++this.connectionGeneration; this.syncing = true;
     return new Promise((resolve, reject) => {
       if (!this.peer || this.closed) { reject(new Error('NETWORK')); return; }
+      const generation = ++this.connectionGeneration; this.initialSnapshot = true; this.syncing = true;
       const channel = this.peer.connect(PREFIX + this.address.code, { reliable: true, serialization: 'raw' }); this.channel = channel;
       let ready = false, done = false;
-      const finish = (error?: string) => { if (done) return; done = true; clearTimeout(timeout); this.cancelPending.delete(cancel); this.syncing = false; error ? reject(new Error(error)) : resolve(); };
+      const finish = (error?: string) => { if (done) return; done = true; clearTimeout(timeout); this.cancelPending.delete(cancel); if (generation === this.connectionGeneration) this.syncing = false; error ? reject(new Error(error)) : resolve(); };
       const cancel = () => finish('NETWORK'), timeout = setTimeout(() => { finish('NETWORK'); channel.close(); }, 25000); this.cancelPending.add(cancel);
       channel.on('open', () => this.sendTo(channel, { type: 'hello', ...this.hello }));
       channel.on('data', raw => {
@@ -204,8 +257,18 @@ export class QuizShowRoom {
   private async openServer(hello: object) {
     const url = quizShowServerUrl(); if (!url) throw new Error('NETWORK');
     const h = hello as Hello; this.hello = { protocol: 1, role: h.role, key: h.key, name: h.name };
-    const dedicated = new DedicatedConnection(packet => { if (packet.type === 'error' && !this.view) throw new Error(packet.code || 'NETWORK'); return this.accept(packet); }, () => { if (!this.closed) { dedicated.close(); this.scheduleReconnect(); } }, url);
-    this.dedicated = dedicated; await dedicated.open('quiz-show', hello);
+    const generation = ++this.connectionGeneration; this.initialSnapshot = true; this.syncing = true;
+    const dedicated = new DedicatedConnection(packet => {
+      if (generation !== this.connectionGeneration) return false;
+      if (packet.type === 'error' && !this.view) throw new Error(packet.code || 'NETWORK');
+      return this.accept(packet);
+    }, () => {
+      if (!this.closed && generation === this.connectionGeneration) { dedicated.close(); this.scheduleReconnect(); }
+    }, url);
+    this.dedicated = dedicated;
+    try { await dedicated.open('quiz-show', hello); }
+    catch (error) { dedicated.close(); throw error; }
+    finally { if (generation === this.connectionGeneration) this.syncing = false; }
   }
   private flushHostActions() {
     if(this.closed||!this.dedicated||!this.view)return;
