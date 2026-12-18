@@ -119,9 +119,9 @@ export class MonstersHostSocket{
  }
  private respond(seat:Seat,packet:unknown){seat===0?this.emit(packet):this.forward(packet)}
  private fail(seat:Seat,message:string){this.respond(seat,{type:'error',message})}
- private publishRoom(){
+ private publishRoom(onlySeat?:Seat){
   const players=this.members.map((member,seat)=>member?{seat,team:member.team,ready:member.ready}:null)
-  for(const seat of [0,1] as const)if(this.members[seat])this.respond(seat,{type:'room',code:this.code,seat,levelRule:this.levelRule,players})
+  for(const seat of [0,1] as const)if(this.members[seat]&&(onlySeat===undefined||seat===onlySeat))this.respond(seat,{type:'room',code:this.code,seat,levelRule:this.levelRule,players,stateSync:1})
  }
  private publishState(){
   const match=this.match
@@ -154,6 +154,11 @@ export class MonstersHostSocket{
     this.admitted=true;window.clearTimeout(this.helloExpiry);this.members[0].ready=false
    }
    this.members[seat]={team,ready:false};this.publishRoom();this.arm(lobbyMs);return
+  }
+  if(p.type==='state-request'&&typeof p.requestId==='number'&&Number.isSafeInteger(p.requestId)&&p.requestId>0){
+   if(this.match)this.respond(seat,{type:'state',state:viewMatch(this.match,seat),requestId:p.requestId})
+   else this.publishRoom(seat)
+   return
   }
   if(p.type==='leave'){if(seat===1&&this.channel)this.dropGuest(this.channel);return}
   if(p.type==='ready'&&!this.match&&typeof p.ready==='boolean'){
