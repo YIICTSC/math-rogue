@@ -7,6 +7,11 @@ import { clearQuizLocation, invitationFromLocation } from './src/quiz-show/invit
 import { Capacitor } from '@capacitor/core';
 import { DEBUG_FEATURES_ENABLED, DISTRIBUTION_PLATFORM, PAID_EDITION, OFFLINE_DISTRIBUTABLE } from './src/config/runtime';
 
+import { insideInviteFromSearch } from './src/mini-games/inside-line/insideProfile';
+
+const insideInvite = DISTRIBUTION_PLATFORM === 'web' && !PAID_EDITION && !OFFLINE_DISTRIBUTABLE
+    && /^https?:$/.test(location.protocol) && !Capacitor.isNativePlatform()
+    ? insideInviteFromSearch(location.search) : undefined;
 const quizInvite = invitationFromLocation();
 function standaloneGame(): 'star-rescue' | 'arduboy' | null {
   if (!DEBUG_FEATURES_ENABLED || DISTRIBUTION_PLATFORM !== 'web' || PAID_EDITION || OFFLINE_DISTRIBUTABLE
@@ -42,7 +47,7 @@ if (standalone) {
 
 // Render a small, usable loading shell before fetching the game and question
 // banks. The worker can start protecting downloads on the first visit, too.
-const cacheReady = standalone ? Promise.resolve() : registerWebServiceWorker().then(async registration => {
+const cacheReady = standalone || insideInvite ? Promise.resolve() : registerWebServiceWorker().then(async registration => {
   if (!registration) return;
   if (!navigator.serviceWorker.controller || registration.installing || registration.waiting) await new Promise<void>(resolve => {
     navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true });
@@ -57,6 +62,11 @@ const App = deferredScreen(async () => {
     await Promise.race([cacheReady, new Promise(resolve => { timer = setTimeout(resolve, 1800); })]);
   } finally { clearTimeout(timer!); }
   window.dispatchEvent(new Event('learning-rogue-module-ready'));
+  if (insideInvite) {
+    const {default: InsideLine} = await import('./src/mini-games/inside-line/InsideLine');
+    const lang = navigator.language.toLowerCase().startsWith('ja') ? 'JAPANESE' : 'ENGLISH';
+    return {default: () => <div style={{height:'100dvh'}}><InsideLine inviteCode={insideInvite} languageMode={lang} onBack={() => location.assign(location.pathname)}/></div>};
+  }
   if (standalone) {
     const {default: Standalone} = await import('./src/RescueOnly');
     return {default: () => <Standalone mode={standalone}/>};

@@ -5,12 +5,12 @@ import {WebSocketServer} from 'ws';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import {build} from 'esbuild';
-const fixture="import React from 'react';import{createRoot}from 'react-dom/client';import InsideLine from './src/mini-games/inside-line/InsideLine';createRoot(document.getElementById('root')).render(React.createElement(InsideLine,{onBack:()=>document.body.textContent='Back'}));";
+const fixture="import React from 'react';import{createRoot}from 'react-dom/client';import InsideLine from './src/mini-games/inside-line/InsideLine';import {insideInviteFromSearch} from './src/mini-games/inside-line/insideProfile';createRoot(document.getElementById('root')).render(React.createElement(InsideLine,{inviteCode:insideInviteFromSearch(location.search),onBack:()=>document.body.textContent='Back'}));";
 let outputFiles;
 const live=process.env.INSIDE_LIVE==='1', peers=new Map();
 const server=createServer((req,res)=>{
  if(req.url.startsWith('/peerjs/id')){res.setHeader('content-type','text/plain');return res.end(randomUUID());}
- if(req.url==='/'){res.setHeader('content-type','text/html; charset=utf-8');return res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/fixture.css"><div id="root" style="height:100dvh"></div><style>body{margin:0}</style><script src="/fixture.js"></script>');}
+ if(req.url.split('?')[0]==='/'){res.setHeader('content-type','text/html; charset=utf-8');return res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/fixture.css"><div id="root" style="height:100dvh"></div><style>body{margin:0}</style><script src="/fixture.js"></script>');}
  const f=outputFiles.find(f=>f.path.endsWith(req.url));if(!f){res.statusCode=404;return res.end();}
  res.setHeader('content-type',req.url.endsWith('.css')?'text/css':'application/javascript');res.end(f.contents);
 });
@@ -38,7 +38,7 @@ try{
    return {loader:'ts',contents:source.replace(from,"const configure={host:'127.0.0.1',port:"+server.address().port+",secure:false,path:'/',config:{iceServers:[]}};")};
   }),
  }]}));
- browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-features=WebRtcHideLocalIpsWithMdns','--allow-loopback-in-peer-connection']});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-features=WebRtcHideLocalIpsWithMdns','--allow-loopback-in-peer-connection','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
  const pages=await Promise.all([[1280,800],[390,844],[844,390]].map(([width,height],i)=>browser.newPage({viewport:{width,height},hasTouch:i>0,isMobile:i>0})));
  const errors=[];for(const p of pages){p.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});p.on('response',r=>{if(r.status()>=400)console.error(r.status(),r.url());});}
  const url='http://127.0.0.1:'+server.address().port+'/';
@@ -47,7 +47,23 @@ try{
  await Promise.all(pages.map(p=>p.goto(url,{waitUntil:'domcontentloaded'})));
  const host=pages[0];await button(host,'部屋をつくる').click();await phase(host,'lobby');
  const code=await host.getByTestId('inside-invite').innerText();
- for(const guest of pages.slice(1)){await guest.getByLabel('招待コード').fill(code);await button(guest,'参加する').click();await phase(guest,'lobby');}
+ for(const [index,guest] of pages.slice(1).entries()){
+  await guest.goto(url+'?inside='+code);
+  assert.equal(await button(guest,'部屋をつくる').count(),0);
+  assert.equal(await guest.getByLabel('招待コード').inputValue(),code);
+  const nickname='テスト探偵 '+(index+1);
+  await guest.getByLabel('参加名（ニックネーム・任意）').fill(nickname);
+  await guest.getByRole('button',{name:'アイコン 🐧',exact:true}).click();
+  if(index===0){
+   await button(guest,'カメラで写真を撮る').click();
+   await guest.waitForFunction(()=>!Array.from(document.querySelectorAll('button')).find(x=>x.textContent==='この写真を使う')?.disabled);
+   await button(guest,'この写真を使う').click();
+  }
+  await button(guest,'参加する').click();await phase(guest,'lobby');
+  const entry=host.getByRole('listitem').filter({hasText:nickname});
+  await entry.waitFor();
+  if(index===0)assert.match(await entry.locator('img').getAttribute('src'),/^data:image\/jpeg;base64,/);
+ }
  await button(host,'ゲーム開始').click();
  await Promise.all(pages.map(p=>phase(p,'topic')));
  let answerer;for(const p of pages)if(await p.getByTestId('inside-topic').count())answerer=p;
@@ -111,7 +127,7 @@ try{
  assert(insiderName);
  // In this three-player match the only two candidates include the correct guesser.
  const guesserLabel=(await ordinary.locator('.inl-line.solved small').innerText()).trim();
- const names=await host.locator('.inl-suspects button').allTextContents();
+ const names=await host.locator('.inl-suspects button').evaluateAll(buttons=>buttons.map(el=>el.getAttribute('aria-label')));
  const picked=names.find(v=>v!==guesserLabel);assert(picked);
  for(const p of pages)await button(p,picked).click();
  await Promise.all(pages.map(p=>phase(p,'result')));

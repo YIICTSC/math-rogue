@@ -1,5 +1,6 @@
 import Peer,{type DataConnection} from 'peerjs';
 import {InsideMatch,MAX_INSIDE_PLAYERS,type View} from './insideMatch';
+import {cleanInsideProfile} from './insideProfile';
 const prefix='gakuro-inside-v1-';
 const alphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const cleanRoomCode=(s:string)=>s.toUpperCase().replace(/[^2-9A-HJ-NP-Z]/g,'').slice(0,10);
@@ -12,10 +13,12 @@ function rateLimit(){
 }
 type Packet={kind:'state';view:View;now:number}|{kind:'reject';reason:string};
 type Update=(state:View,code:string,clockOffset:number)=>void;
-export function connectInside(mode:'host'|'join',rawCode:string,onUpdate:Update,onError:(s:string)=>void){
+export function connectInside(mode:'host'|'join',rawCode:string,onUpdate:Update,onError:(s:string)=>void,rawProfile?:unknown,hostSpectates=false){
   const code=mode==='host'?roomCode():cleanRoomCode(rawCode),target=prefix+code;
   const peer=mode==='host'?new Peer(target,configure):new Peer(configure);
-  const match=mode==='host'?new InsideMatch('host'):null;
+  const match=mode==='host'?new InsideMatch('host',undefined,hostSpectates):null;
+  const profile=cleanInsideProfile(rawProfile);
+  match?.changeProfile('host',profile);
   const guests=new Map<string,DataConnection>();
   let linked:DataConnection|undefined;
   let closed=false,connected=false;
@@ -51,15 +54,16 @@ export function connectInside(mode:'host'|'join',rawCode:string,onUpdate:Update,
       if(closed){c.close();return;}
       if(c.metadata?.version!==1||c.metadata?.origin!==location.origin){refuse(c,'同じ版の学習ローグから参加してください。');return;}
       if(guests.has(id)){refuse(c,'同じ端末からは1回だけ参加できます。');return;}
-      if(guests.size>=MAX_INSIDE_PLAYERS-1){refuse(c,'部屋は満員です（40人）。');return;}
+      if(match.players.length>=MAX_INSIDE_PLAYERS){refuse(c,'部屋は満員です（40人）。');return;}
       if(!match.join(id)){refuse(c,'進行中のため参加できません。次のラウンドをお待ちください。');return;}
       admitted=true;guests.set(id,c);broadcast();
     });
     c.on('data',raw=>{
-      if(closed||!admitted||guests.get(id)!==c||typeof raw!=='string'||raw.length>1024)return;
+      if(closed||!admitted||guests.get(id)!==c||typeof raw!=='string'||raw.length>4200)return;
       const now=Date.now();
       if(!receiveAllowed(now))return;
       let command:unknown;try{command=JSON.parse(raw);}catch{return;}
+      if(raw.length>1024&&(!command||typeof command!=='object'||!('type' in command)||command.type!=='profile'))return;
       const oldPhase=match.phase;
       if(match.act(id,command,now)||oldPhase!==match.phase)broadcast();
     });
@@ -69,11 +73,12 @@ export function connectInside(mode:'host'|'join',rawCode:string,onUpdate:Update,
     if(match){connected=true;clearTimeout(watchdog);broadcast();return;}
     linked=peer.connect(target,{serialization:'binary',reliable:true,metadata:protocol()});
     linked.on('data',raw=>{
-      if(closed||typeof raw!=='string'||raw.length>100000)return;
+      if(closed||typeof raw!=='string'||raw.length>150000)return;
       let p:Packet;try{p=JSON.parse(raw) as Packet;}catch{return;}
       if(!p||typeof p!=='object')return;
       if(p.kind==='reject'&&typeof p.reason==='string'){fail(p.reason);return;}
       if(p.kind==='state'&&p.view&&p.view.me===peer.id&&Array.isArray(p.view.players)&&Array.isArray(p.view.chat)&&typeof p.now==='number'){
+        if(!connected&&p.view.phase==='lobby'){try{linked?.send(JSON.stringify({type:'profile',profile}));}catch{/* An optional profile never blocks entry. */}}
         connected=true;clearTimeout(watchdog);onUpdate(p.view,code,p.now-Date.now());
       }
     });

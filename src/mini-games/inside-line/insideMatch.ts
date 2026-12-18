@@ -1,9 +1,10 @@
+import {cleanInsideProfile, type InsideProfile} from './insideProfile';
 export const MAX_INSIDE_PLAYERS=40;
 export type Phase='lobby'|'topic'|'insider'|'question'|'answer'|'judge'|'suspect'|'result';
 export type Vote='yes'|'no';
 export type ChatLine={by:string;text:string;kind:'question'|'answer'|'guess'|'solved'|'notice'};
-export type Player={id:string;name:string};
-type Command={type:'start'|'replace'|'ready'|'skip'|'again'}|{type:'ask'|'guess';text:string}|{type:'answer';text:'はい'|'いいえ'|'わからない'}|{type:'vote';value:string};
+export type Player=InsideProfile & {id:string;seat:number};
+type Command={type:'profile';profile:unknown}|{type:'start'|'replace'|'ready'|'skip'|'again'}|{type:'ask'|'guess';text:string}|{type:'answer';text:'はい'|'いいえ'|'わからない'}|{type:'vote';value:string};
 import {EXTRA_INSIDE_TOPICS} from "./insideTopics";
 const topics=[
  ['すいか','スイカ','西瓜'],['えんぴつ','鉛筆','エンピツ'],['ランドセル','らんどせる'],['くじら','クジラ','鯨'],
@@ -19,7 +20,7 @@ const topics=[
 export const INSIDE_TOPIC_COUNT=topics.length;
 const norm=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/gu,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s。！？?!、,.]/gu,'');
 const validId=(id:string)=>/^[a-z0-9-]{1,64}$/i.test(id);
-export type View={players:Player[];me:string;host:string;respondent?:string;phase:Phase;role:'回答者'|'インサイダー'|'参加者';topic?:string;turn?:string;guesser?:string;end:number;chat:ChatLine[];voted:boolean;voteCount:number;eligible:number;judgment?:{yes:number;no:number};suspected?:string;insider?:string;found?:boolean;note?:string;round:number;};
+export type View={players:Player[];me:string;host:string;respondent?:string;phase:Phase;role:'回答者'|'インサイダー'|'参加者'|'観戦';topic?:string;turn?:string;guesser?:string;end:number;chat:ChatLine[];voted:boolean;voteCount:number;eligible:number;judgment?:{yes:number;no:number};suspected?:string;insider?:string;found?:boolean;note?:string;round:number;};
 export class InsideMatch{
   players:Player[]=[];
   phase:Phase='lobby';
@@ -28,8 +29,21 @@ export class InsideMatch{
   private nextName=1; private deadline=0; private roundDeadline=0;
   private judgment?:{yes:number;no:number}; private found?:boolean; private note?:string;
   private round=0;
-  constructor(readonly host:string,private random=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}){this.join(host);}
-  join(id:string){if(!validId(id)||this.phase!=='lobby'||this.players.length>=MAX_INSIDE_PLAYERS||this.has(id))return false;this.players.push({id,name:'調査員 '+String(this.nextName++).padStart(2,'0')});return true;}
+  constructor(readonly host:string,private random=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;},readonly hostSpectates=false){if(!hostSpectates)this.join(host);}
+  join(id:string,rawProfile?:unknown){
+    if(!validId(id)||this.phase!=='lobby'||this.players.length>=MAX_INSIDE_PLAYERS||this.has(id))return false;
+    const seat=this.nextName++;
+    this.players.push({id,seat,...cleanInsideProfile(rawProfile),name:'調査員 '+String(seat).padStart(2,'0')});
+    this.changeProfile(id,rawProfile);
+    return true;
+  }
+  changeProfile(id:string,raw:unknown){
+    if(this.phase!=='lobby')return false;
+    const player=this.players.find(p=>p.id===id);if(!player)return false;
+    const profile=cleanInsideProfile(raw);
+    Object.assign(player,profile,{name:profile.name||'調査員 '+String(player.seat).padStart(2,'0'),photo:profile.photo});
+    return true;
+  }
   has(id:string){return this.players.some(p=>p.id===id);}
   drop(id:string,now:number){
     const index=this.players.findIndex(p=>p.id===id);if(index<0)return false;
@@ -92,9 +106,10 @@ export class InsideMatch{
     return true;
   }
   act(id:string,raw:unknown,now:number){
-    if(!this.has(id)||!raw||typeof raw!=='object')return false;
+    if((!this.has(id)&&id!==this.host)||!raw||typeof raw!=='object')return false;
     if(this.deadline&&(now>=this.deadline||((this.phase==='question'||this.phase==='answer')&&now>=this.roundDeadline)))return false;
     const c=raw as Command;
+    if(c.type==='profile')return this.changeProfile(id,c.profile);
     if(c.type==='start'&&this.phase==='lobby'&&id===this.host&&this.players.length>=3){
       this.reset();this.round++;
       const a=Math.floor(this.random()*this.players.length);
@@ -103,6 +118,7 @@ export class InsideMatch{
       this.newTopic();this.set('topic',now+90000);return true;
     }
     if(c.type==='again'&&this.phase==='result'&&id===this.host){this.reset();this.set('lobby');return true;}
+    if(!this.has(id))return false;
     if(this.phase==='topic'&&id===this.respondent){
       if(c.type==='replace'){this.newTopic();return true;}
       if(c.type==='ready'){this.set('insider',now+45000);return true;}
@@ -137,7 +153,7 @@ export class InsideMatch{
   view(me:string):View{
     const reveal=this.phase==='result';
     const secret=(me===this.respondent&&this.phase!=='lobby')||(me===this.insider&&this.phase!=='topic'&&this.phase!=='lobby');
-    return {players:this.players.map(p=>({...p})),me,host:this.host,respondent:this.respondent,phase:this.phase,role:me===this.respondent?'回答者':me===this.insider&&this.phase!=='topic'?'インサイダー':'参加者',
+    return {players:this.players.map(p=>({...p})),me,host:this.host,respondent:this.respondent,phase:this.phase,role:me===this.host&&this.hostSpectates?'観戦':me===this.respondent?'回答者':me===this.insider&&this.phase!=='topic'?'インサイダー':'参加者',
       ...(this.topic>=0&&(reveal||secret)?{topic:topics[this.topic][0]}:{}),turn:this.turn,guesser:this.guesser,
       end:(this.phase==='question'||this.phase==='answer')?Math.min(this.deadline,this.roundDeadline):this.deadline,
       chat:this.log.map(l=>({...l})),voted:this.votes.has(me),voteCount:this.votes.size,eligible:this.players.length,

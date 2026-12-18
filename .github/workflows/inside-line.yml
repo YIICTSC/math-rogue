@@ -2,7 +2,7 @@ name: Inside Line checks
 on:
   push:
     branches: [main, 'codex/inside-line*']
-    paths: ['src/mini-games/inside-line/**', 'scripts/test-inside-line*.mjs', '.github/workflows/inside-line.yml']
+    paths: ['index.tsx', 'src/mini-games/inside-line/**', 'scripts/test-inside-line*.mjs', '.github/workflows/inside-line.yml']
   workflow_dispatch:
 permissions:
   contents: read
