@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {connectInside,cleanRoomCode} from './insideNetwork';
-import type {View} from './insideMatch';
+import {INSIDE_MAX_MINUTES,type View} from './insideMatch';
 import './insideLine.css';
 import titleIllustration from './inside-title.webp';
 import {useInsideMusic} from './useInsideMusic';
@@ -50,6 +50,8 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   };
   const me=state?.me, host=!!state&&me===state.host, canAsk=state?.phase==='question'&&state.turn===me;
   const seconds=state?.end?Math.max(0,Math.ceil((state.end-time-offset.current)/1000)):null;
+  const roundSeconds=state?.roundEnd?Math.max(0,Math.ceil((state.roundEnd-time-offset.current)/1000)):null;
+  const roundClock=roundSeconds===null?'':Math.floor(roundSeconds/60)+':'+String(roundSeconds%60).padStart(2,'0');
   const examplesAvailable=canAsk&&seconds!==0&&!exit;
   useEffect(()=>{if(!examplesAvailable)examples.current?.close();},[examplesAvailable,state?.round]);
   const inviteUrl=room&&typeof location!=='undefined'?buildInsideInvite(location.href,room):'';
@@ -77,11 +79,17 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
         <p>{t('本名・学校名・連絡先は書き込まないでね。','Do not share real names, schools, or contact details.')}</p>
         {busy&&<p role="status">{t('接続しています…','Connecting…')}</p>}{error&&<p role="alert">{error}</p>}</section>
     </main>:<main className="inl-room">
-      <div className="inl-roomtop"><div><span>CASE {String(state.round||1).padStart(2,'0')}</span><h1>{headline}</h1></div>{seconds!==null&&<time>{seconds}{t('秒','s')}</time>}</div>
+      <div className="inl-roomtop"><div><span>CASE {String(state.round||1).padStart(2,'0')}</span><h1>{headline}</h1></div>{seconds!==null&&<div className="inl-timers">{roundSeconds!==null&&<time data-testid="inside-round-clock">{t('全体','Round')} {roundClock}</time>}<time>{roundSeconds!==null?t('順番 ','Turn '):''}{seconds}{t('秒','s')}</time></div>}</div>
       {state.phase==='lobby'?<div className="inl-scroll inl-lobby">
         <p>{t('このコードを一緒に遊ぶ人にだけ知らせてください。開始するには3人以上必要です。','Share the code only with your players. At least three are needed.')}</p>
         <div className="inl-invite"><code data-testid="inside-invite">{room}</code><button type="button" onClick={copyInvite}>{copy?t('リンクをコピーしました','Link copied'):t('招待リンクをコピー','Copy invite link')}</button></div>
         {linkFallback&&<input aria-label={t('招待リンク','Invite link')} readOnly value={inviteUrl} onFocus={e=>e.currentTarget.select()}/>}
+        {state.roundMinutes!==undefined&&<div className="inl-round-setting">
+          {host?<label>{t('1問の制限時間','Time per round')}<select value={state.roundMinutes} onChange={e=>a('roundTime',{minutes:Number(e.target.value)})}>
+            {Array.from({length:INSIDE_MAX_MINUTES},(_,i)=>i+1).map(n=><option key={n} value={n}>{n}{t('分',' min')}</option>)}
+          </select></label>:<strong>{t('1問の制限時間：','Time per round: ')}{state.roundMinutes}{t('分',' min')}</strong>}
+          <small>{t('質問タイムから計測。時間内に正解が出なければ、全員の負けです。','The clock starts with questions. If nobody finds the answer before time runs out, everyone loses.')}</small>
+        </div>}
         <ul>{state.players.map(p=><li key={p.id}><InsideAvatar profile={p}/><span>{label(p.id)}{p.id===me?t('（自分）',' (you)'):''}</span></li>)}</ul>
         {state.role==='観戦'?<p className="inl-observer-note">{t('あなたは観戦ホストです。参加者が3人そろうと開始できます。','You are hosting as a spectator. Start once three players join.')}</p>:<div className="inl-edit-profile"><button type="button" onClick={()=>setProfileOpen(v=>!v)} aria-expanded={profileOpen}>{profileOpen?t('変更を閉じる','Close editor'):t('参加名・アイコンを変更','Edit nickname and icon')}</button>
         {profileOpen&&<><InsideProfilePicker t={t} value={profile} onChange={setProfile}/><button type="button" onClick={()=>{if(a('profile',{profile}))setProfileOpen(false);}}>{t('変更を反映','Apply profile')}</button></>}</div>}
@@ -100,7 +108,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
         {state.phase==='answer'&&(state.role==='回答者'?<><p>{t('質問にボタンで答えてください。','Reply using one of the buttons.')}</p><div>{(['はい','いいえ','わからない'] as const).map((value,i)=><button key={value} type="button" onClick={()=>a('answer',{text:value})}>{t(value,['YES','NO','Not sure'][i])}</button>)}</div></>:<p>{t('回答者の返事を待っています。','Waiting for the Answerer.')}</p>)}
         {state.phase==='judge'&&<><p>{t('正解した '+label(state.guesser)+' はインサイダー？','Was '+label(state.guesser)+' the Insider?')}</p>{state.role!=='観戦'&&!state.voted&&<div><button type="button" onClick={()=>a('vote',{value:'yes'})}>YES</button><button type="button" onClick={()=>a('vote',{value:'no'})}>NO</button></div>}<small>{state.voteCount}/{state.eligible}{t('人が投票',' voted')}</small></>}
         {state.phase==='suspect'&&<><p>{t('インサイダーは誰？','Who was the Insider?')}</p>{state.role!=='観戦'&&!state.voted&&<div className="inl-suspects">{state.players.filter(p=>p.id!==state.respondent).map(p=><button key={p.id} type="button" aria-label={label(p.id)} onClick={()=>a('vote',{value:p.id})}><InsideAvatar profile={p}/> {label(p.id)}</button>)}</div>}<small>{state.voteCount}/{state.eligible}{t('人が投票',' voted')}</small></>}
-        {state.phase==='result'&&<div className="inl-result"><b>{state.found?t('インサイダーを見破った！','Insider found!'):t('インサイダーを特定できませんでした','Insider not found')}</b>{state.topic&&<span>{t('お題：','Topic: ')}{state.topic}</span>}{state.insider&&<span>{t('インサイダー：','Insider: ')}{label(state.insider)}</span>}{state.note&&<small>{state.note}</small>}{host&&<button type="button" onClick={()=>a('again')}>{t('次のラウンドへ','Next round')}</button>}</div>}
+        {state.phase==='result'&&<div className="inl-result"><b>{state.timedOut?t('時間切れ：全員の負け','Time’s up: everyone loses'):state.found?t('インサイダーを見破った！','Insider found!'):t('インサイダーを特定できませんでした','Insider not found')}</b>{state.topic&&<span>{t('お題：','Topic: ')}{state.topic}</span>}{state.insider&&<span>{t('インサイダー：','Insider: ')}{label(state.insider)}</span>}{state.note&&<small>{state.note}</small>}{host&&<button type="button" onClick={()=>a('again')}>{t('次のラウンドへ','Next round')}</button>}</div>}
       </div>
     </main>}
     <dialog ref={examples} className="inl-examples" aria-labelledby="inside-example-title" aria-describedby="inside-example-help">

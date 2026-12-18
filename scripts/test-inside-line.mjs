@@ -116,3 +116,45 @@ const watchFull=new InsideMatch('host',()=>0,true);
 for(let i=0;i<40;i++)assert(watchFull.join('guest-'+i));
 assert(!watchFull.join('guest-40'));
 console.log('PASS spectator host can start/replay without voting, seeing secret topics or taking a player slot');
+
+const {isInsideAnswer}=await import('data:text/javascript;base64,'+Buffer.from(file.contents).toString('base64'));
+for(const [topic,...spellings] of [
+ ['みかん','みかん','ミカン','蜜柑','ﾐｶﾝ！'],
+ ['ラーメン','らーめん','ラーメン','拉麺'],
+ ['かぶとむし','かぶとむし','カブトムシ','兜虫','かぶと虫'],
+ ['わたあめ','わたあめ','ワタアメ','綿飴','わた飴','わたがし'],
+ ['なわとび','なわとび','ナワトビ','縄跳び','縄とび'],
+ ['おにぎり','おにぎり','オニギリ','お握り'],
+ ['すし','すし','スシ','寿司','鮨']
+])for(const spelling of spellings)assert(isInsideAnswer(topic,spelling),spelling);
+assert(!isInsideAnswer('なわとび','跳び箱'));
+assert(!isInsideAnswer('すし','寿司ですか'));
+assert(!isInsideAnswer('みかん','みか'));
+console.log('PASS hiragana, katakana, half-width kana, common kanji and mixed spellings without fuzzy false positives');
+
+const defaultRound=room(3);
+assert.equal(defaultRound.view('host').roundMinutes,5);
+begin(defaultRound);
+assert.equal(defaultRound.view('guest-0').roundEnd,t+300000);
+for(let n=20000;n<300000;n+=20000)assert(defaultRound.tick(t+n));
+assert(!go(defaultRound,'guest-0','guess',{text:'すいか'},t+300000));
+assert(defaultRound.tick(t+300000));
+for(const player of defaultRound.players){
+ const result=defaultRound.view(player.id);
+ assert.equal(result.phase,'result');assert.equal(result.timedOut,true);
+ assert.equal(result.found,false);assert.equal(result.topic,'すいか');
+}
+const customRound=room(3);
+assert(!go(customRound,'guest-0','roundTime',{minutes:1}));
+for(const minutes of [0,31,1.5,'1'])assert(!go(customRound,'host','roundTime',{minutes}));
+assert(go(customRound,'host','roundTime',{minutes:1}));begin(customRound);
+assert(!go(customRound,'host','roundTime',{minutes:2}));
+assert.equal(customRound.view('guest-1').roundEnd,t+60000);
+assert(customRound.tick(t+20000));assert(customRound.tick(t+40000));
+assert(go(customRound,'guest-0','guess',{text:'西瓜'},t+59999));
+assert.equal(customRound.phase,'judge');assert(!customRound.tick(t+60000));
+for(const p of customRound.players)assert(go(customRound,p.id,'vote',{value:'yes'},t+60001));
+assert.equal(customRound.view('host').timedOut,false);
+assert(go(customRound,'host','again',{},t+60002));assert.equal(customRound.view('host').roundMinutes,1);
+assert(go(watch,'host','roundTime',{minutes:3},t+60002));
+console.log('PASS host-only adjustment, 5 min default, all-player timeout and voting unaffected by the round clock');

@@ -75,6 +75,9 @@ try{
  await host.waitForFunction(()=>document.querySelector('.inl-title-art')?.naturalWidth>100);
  assert((await host.evaluate(()=>window.insideCues??[])).includes('paper_plane_setup'));
  await button(host,'部屋をつくる').click();await phase(host,'lobby');
+ const limit=host.getByLabel('1問の制限時間');
+ assert.equal(await limit.inputValue(),'5');
+ if(process.env.INSIDE_SHOTS)await host.screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-round-time.png'});
  const code=await host.getByTestId('inside-invite').innerText();
  for(const [index,guest] of pages.slice(1).entries()){
   await guest.goto(url+'?inside='+code);await phase(guest,'entry');
@@ -93,6 +96,8 @@ try{
   await entry.waitFor();
   if(index===0)assert.match(await entry.locator('img').getAttribute('src'),/^data:image\/jpeg;base64,/);
  }
+ await limit.selectOption('2');
+ for(const guest of pages.slice(1))await guest.getByText('1問の制限時間：2分',{exact:true}).waitFor();
  await button(host,'ゲーム開始').click();
  await Promise.all(pages.map(p=>phase(p,'topic')));
  let answerer;for(const p of pages)if(await p.getByTestId('inside-topic').count())answerer=p;
@@ -114,6 +119,7 @@ try{
  assert.equal(await ordinary.getByTestId('inside-topic').count(),0);
  await button(insider,'お題を確認した').click();
  await Promise.all(pages.map(p=>phase(p,'question')));
+ for(const p of pages)assert.match(await p.getByTestId('inside-round-clock').innerText(),/^全体 (2:00|1:5[5-9])$/);
  let asker;for(const p of pages)if(await p.getByLabel('あなたの順番です').count())asker=p;
  assert(asker);
  const input=asker.getByLabel('あなたの順番です');
@@ -165,6 +171,19 @@ try{
  for(const type of ['paper_plane_setup','rest','event','math','poker_play','victory'])assert(cues.includes(type),type);
  assert.equal(cues.filter(type=>type==='math').length,1);
  assert.equal(cues.filter(type=>type==='poker_play').length,1);
+ await button(host,'次のラウンドへ').click();
+ await Promise.all(pages.map(p=>phase(p,'lobby')));
+ assert.equal(await limit.inputValue(),'2');
+ await limit.selectOption('1');
+ await button(host,'ゲーム開始').click();
+ await Promise.all(pages.map(p=>phase(p,'topic')));
+ for(const p of pages)if(await button(p,'分かる').count())await button(p,'分かる').click();
+ await Promise.all(pages.map(p=>phase(p,'insider')));
+ for(const p of pages)if(await button(p,'お題を確認した').count())await button(p,'お題を確認した').click();
+ await Promise.all(pages.map(p=>phase(p,'question')));
+ await host.clock.setFixedTime(Date.now()+62_000);
+ await Promise.all(pages.map(p=>phase(p,'result')));
+ for(const p of pages)await p.getByText('時間切れ：全員の負け',{exact:true}).waitFor();
  for(const p of [pages[1],host]){
   const before=p.url();
   await button(p,'戻る').click();
