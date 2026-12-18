@@ -30,7 +30,7 @@ const notices:Record<MobilityMessage,Words>={
  torn:['助走で紙幕を破った','はしって まくを やぶった','Momentum tore the transfer curtain.'],
 };
 export type MobilityHud={folded:boolean; ward:MobilityWard; charged:boolean; hooked:boolean; message:MobilityMessage|null};
-const ix=(language:string)=>language==='en'?2:language==='kana'?1:0;
+const ix=(language:string)=>language==='ENGLISH'||language==='en'?2:language==='HIRAGANA'||language==='kana'?1:0;
 const actionLabels={ fold:'◈',hook:'↯',impulse:'◎',protection:'◇' } as const;
 export function ChronicleMobilityPanel({ready,language,onAction,disabled=false}:{ready:MobilityHud;language:string;onAction:(action:MobilityAction)=>void;disabled?:boolean}){
  const [help,setHelp]=useState(false);const k=ix(language);
