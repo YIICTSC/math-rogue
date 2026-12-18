@@ -1,3 +1,4 @@
+import { CANTOR_CORE, CANTOR_FORK, CANTOR_LEFT, CANTOR_RIGHT, cantorBand, wakeCantor, tickCantor, strikeCantor, type EchoCantor } from './echoCantor.ts';
 import { BELL_CORE, LAST_STAGE, bellColumns, wakeBell, tickLastBell, strikeLastBell, type LastBell } from './lastBell.ts';
 import { CLASSROOM_FLOOR } from './classroomMemory.ts';
 import { ALL_RELAYS, type ChronicleProgress, type RoomId } from './save.ts';
@@ -66,7 +67,7 @@ export type Notice = 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardi
   | 'canopySeed' | 'lanternDefeated' | 'phaseDash' | 'tideBreath' | 'tideLocked' | 'reefDefeated'
   | 'bellLocked' | 'bellFlood' | 'bellDefeated' | 'canalCooled' | 'kilnCooled' | 'canalLocked' | 'kilnLocked' | 'remoteValve' | 'kilnDefeated'
   | 'wardenCooling' | 'wardenSplit' | 'wardenDefeated' | 'wardenLocked' | 'wardenRemote' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'tideSwitched' | 'gravitySeal' | 'lensLocked' | 'balanceLens' | 'castleWestLit' | 'castleEastLit' | 'castleUnlit' | 'boundaryLocked' | 'boundaryMark' | 'gateLocked' | 'gateReflected' | 'gateSplit' | 'gateDefeated' | 'endEcho'
-  | 'echoLocked' | 'classroomLocked' | 'notebookRestored';
+  | 'echoLocked' | 'classroomLocked' | 'notebookRestored' | 'daybreakLocked' | 'cantorAwake' | 'cantorGuard' | 'belfryMemory';
 type Projectile = Point & { vx: number; life: number };
 
 export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
@@ -74,7 +75,7 @@ export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' |
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
   | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
   | 'wardenWheel' | 'wardenRemote' | 'wardenLocked' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'turnOrrery' | 'gravitySeal' | 'flipGravity' | 'lensLocked' | 'turnPrism' | 'boundaryMark' | 'boundaryLocked' | 'gateLocked' | 'gateSwitch' | 'endEcho'
-  | 'echoLocked' | 'classroomLocked' | 'turnClassroom' | 'classroomMemory' | 'schoolReturn' | 'ringBell';
+  | 'echoLocked' | 'classroomLocked' | 'turnClassroom' | 'classroomMemory' | 'schoolReturn' | 'ringBell' | 'daybreakLocked' | 'tuneBelfry';
 type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase' | 'bubble' | 'gravity'; age: number };
 export type Game = {
   progress: ChronicleProgress;
@@ -84,6 +85,7 @@ export type Game = {
   bell: TidalBell | null;
   warden: FurnaceWarden | null;
   lastBell: LastBell | null;
+  cantor: EchoCantor | null;
   gateWarden: GateWarden | null;
   classroomPhase: ClassroomPhase;
   starTide: StarTide;
@@ -165,7 +167,7 @@ export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDT
     bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null,
     warden: progress.room==='furnaceWarden'&&!progress.forgeWardenDefeated?makeFurnaceWarden():null,
     gateWarden:progress.room==='twinGate'&&!progress.gateWardenDefeated?makeGateWarden():null,
-    lastBell:null, classroomPhase:'ruin',starTide:0, star: null, wave: null, swapQueued: false,
+    cantor:null, lastBell:null, classroomPhase:'ruin',starTide:0, star: null, wave: null, swapQueued: false,
     tick: 0, camera: clamp(checkpoint.x-viewWidth*.43,0,room.width-viewWidth),
     cameraY: verticalCamera(progress.room, checkpoint.y), viewWidth,
     hitStop: 0, burst: null, notice: null, noticeTime: 0, saveNeeded: false,
@@ -217,6 +219,7 @@ export function interactionAt(game: Game): Interaction | null {
     if(passage.requires==='lens'&&!canUsePassage(progress,passage))return 'lensLocked';
     if(passage.requires==='boundaryMark'&&!canUsePassage(progress,passage))return 'boundaryLocked';
     if(passage.requires==='gateWarden'&&!canUsePassage(progress,passage))return 'gateLocked';
+    if(passage.requires==='daybreak'&&!canUsePassage(progress,passage))return 'daybreakLocked';
     if(passage.requires==='endEcho'&&!canUsePassage(progress,passage))return 'echoLocked';
     if(passage.link==='schoolReturn'&&progress.room==='rememberedClassroom'&&progress.classroomMemory&&!progress.daybreak)return 'ringBell';
     if(passage.requires==='classroomMemory')return progress.classroomMemory?'schoolReturn':'classroomLocked';
@@ -249,6 +252,7 @@ export function interactionAt(game: Game): Interaction | null {
     if(!progress.boundaryMark&&near(player,BOUNDARY_MARK,28)&&boundaryLightAt(progress.boundaryMirrors).receiver==='east')return 'boundaryMark';
     if(CASTLE_CONTROLS.some(control=>near(player,control,33)))return 'turnPrism';
   }
+  if(progress.room==='echoBelfry'&&progress.daybreak&&!progress.belfryMemory&&!game.cantor&&near(player,CANTOR_FORK,36))return 'tuneBelfry';
   if(game.gateWarden&&game.gateWarden.mode!=='cleared'&&near(player,GATE_SWITCH,40))return 'gateSwitch';
   if(progress.room==='memoryEnd'&&!progress.endEcho&&near(player,END_ECHO,30))return 'endEcho';
   if(progress.room==='rememberedClassroom'&&!progress.classroomMemory){
@@ -266,6 +270,10 @@ export function interactionAt(game: Game): Interaction | null {
 function interact(game: Game) {
   const action = interactionAt(game);
   switch (action) {
+    case 'tuneBelfry':
+      game.cantor=wakeCantor();
+      tell(game,'cantorAwake');
+      break;
     case 'ringBell':
       game.lastBell=wakeBell();
       game.player={...newActor({x:1214,y:CLASSROOM_FLOOR},maxChronicleHealth(game.progress)),face:1};
@@ -407,6 +415,7 @@ function interact(game: Game) {
     case 'boundaryLocked':
     case 'gateLocked':
     case 'echoLocked':
+    case 'daybreakLocked':
     case 'classroomLocked':
     case 'locked':
     case 'hatchLocked':
@@ -682,6 +691,11 @@ function advanceStar(game: Game) {
     star.y >= y && star.y < y + h && crosses(star.x, next, x + w / 2, w / 2));
   if (--star.life === 0 || blocked || next < 0 || next > ROOMS[game.progress.room].width) {
     game.star = null;
+    return;
+  }
+  if(game.cantor&&Math.abs(star.y-CANTOR_CORE.y)<21&&crosses(star.x,next,CANTOR_CORE.x,17)){
+    cantorHit(game,true);
+    game.star=null;
     return;
   }
   if(game.lastBell&&Math.abs(star.y-BELL_CORE.y)<21&&crosses(star.x,next,BELL_CORE.x,17)){
@@ -966,6 +980,39 @@ function advanceSwim(game: Game, input: Input) {
   p.vy=ease(p.vy,vertical*2.65+(vertical===0?.42:0),.33);
 }
 
+function cantorHit(game:Game,star:boolean){
+  if(!game.cantor)return;
+  const result=strikeCantor(game.cantor,star);
+  if(result==='guard'){
+    game.burst={...CANTOR_CORE,kind:'guard',age:0};
+    tell(game,'cantorGuard');
+    return;
+  }
+  game.burst={...CANTOR_CORE,kind:result==='clear'?'shatter':'star',age:0};
+  game.hitStop=result==='clear'?9:4;
+  if(result==='clear'){
+    game.cantor=null;
+    game.progress.belfryMemory=true;
+    game.saveNeeded=true;
+    tell(game,'belfryMemory');
+  }
+}
+function fightCantor(game:Game){
+  const b=game.cantor;
+  if(!b)return;
+  tickCantor(b);
+  const p=game.player;
+  const dx=(CANTOR_CORE.x-p.x)*p.face;
+  if(game.progress.hero==='ronin'&&p.attack>=10&&p.attack<=15&&!p.swingConnected&&
+    dx>=-12&&dx<=56&&Math.abs(p.y-16-CANTOR_CORE.y)<26){
+    p.swingConnected=true;
+    cantorHit(game,false);
+  }
+  if(b.mode!=='sweep'||p.invulnerable||p.x+HALF_BODY<CANTOR_LEFT||p.x-HALF_BODY>CANTOR_RIGHT)return;
+  const [top,bottom]=cantorBand(b.tone);
+  if(p.y>=top&&p.y-CHRONICLE_BODY_HEIGHT<=bottom)hurtPlayer(game,p.x<CANTOR_CORE.x?-1:1);
+}
+
 function lastBellHit(game:Game,magic:boolean){
   const b=game.lastBell!;
   const hit=strikeLastBell(b,magic);
@@ -1090,6 +1137,7 @@ export function stepChronicle(game: Game, input: Input) {
   fightBell(game);
   fightWarden(game);
   fightGateWarden(game);
+  fightCantor(game);
   if(game.lastBell){
     fightLastBell(game);
     if(!game.lastBell)return;
