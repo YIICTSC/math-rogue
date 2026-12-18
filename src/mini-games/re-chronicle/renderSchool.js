@@ -4,7 +4,7 @@ import {
   makeStyle, paintSurface, patternOf, rampFrom, registerPalette, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
 import { heroLayer } from './renderHeroes';
-import { VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
+import { REN_MEETING, VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
 import { AKARI_MEETING, CANOPY_SEED, LIBRARY_ARCHIVE, PHASE_MEMORY, ROOMS, TIDE_MEMORY, WALL_KICK_MEMORY, canUsePassage } from './world';
 import { basementRamps, buildBasement, drawBasement } from './renderBasement';
 import { deepRamps, buildDeepWorld, drawDeepWorld } from './renderDeepWorld';
@@ -19,6 +19,8 @@ import { observatoryRamps, buildObservatory, drawObservatory } from './renderObs
 import { gravityRamps, buildGravityGallery, drawGravityGallery, drawBalanceDial, upsideDownCharacterView } from './renderGravity';
 import { boundaryRamps, buildBoundaryCastle, drawBoundaryCastle } from './renderBoundary';
 import { twinRamps, buildTwinGate, drawTwinGate, drawMemoryEnd } from './renderTwinGate';
+import { drawChronicleTechnique } from './renderTechniques';
+import { resonanceRamps, resonanceEnvironment, buildResonance, drawResonance, resonanceDoor } from './renderResonance';
 import { belfryRamps, buildEchoBelfry, drawEchoBelfry } from './renderEchoBelfry';
 import { classroomRamps, classroomEnvironment, buildClassroom, drawClassroom } from './renderClassroom';
 
@@ -38,14 +40,14 @@ const twilight=[0x1b182d,0x2a2443,0x383254,0x473451,0x4f436b,0x60476a,0x62577f,0
 const paletteNames={
   school:'re-chronicle-school',basement:'re-chronicle-basement',deep:'re-chronicle-deep',
   library:'re-chronicle-library',elcion:'re-chronicle-elcion',clocktower:'re-chronicle-clocktower',
-  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',boundary:'re-chronicle-boundary',twin:'re-chronicle-twin-skies',classroom:'re-chronicle-classroom',belfry:'re-chronicle-echo-belfry',
+  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',boundary:'re-chronicle-boundary',twin:'re-chronicle-twin-skies',classroom:'re-chronicle-classroom',belfry:'re-chronicle-echo-belfry',resonance:'re-chronicle-resonance-annex',
 };
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
 const sharedRamps=[stone,moss,bronze,ether,skin,coat,hair,trousers,redHair,starCoat,starBoots,sparks,[0x263776,0x396bcb,0x669ae5,0xfff3db,0xe33948,0xff5148,0xffc458]];
 const regionRamps={school:[twilight],basement:basementRamps,deep:deepRamps,library:libraryRamps,elcion:elcionRamps,
-  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps,boundary:boundaryRamps,twin:twinRamps,classroom:classroomRamps,belfry:belfryRamps};
+  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps,boundary:boundaryRamps,twin:twinRamps,classroom:classroomRamps,belfry:belfryRamps,resonance:resonanceRamps};
 for(const [region,ramps] of Object.entries(regionRamps)){
   registerPalette(paletteNames[region],buildPalette({ramps:[...sharedRamps,...ramps]}));
 }
@@ -119,6 +121,8 @@ const memoryEndEnv={...twinEnv,ambient:{near:[.26,.29,.46],far:[.23,.26,.44]},
   sun:{dir:[.38,.92],color:[.66,.73,1],intensity:.46},
   fog:{near:[.029,.058,.093],far:[.077,.084,.162],start:.59,strength:.22}};
 const dedicatedScenes={
+  ...Object.fromEntries(['resonanceWalk','resonanceShaft','resonanceCistern','resonanceGallery'].map(id=>[id,
+    {build:(w,h)=>buildResonance(id,w,h),environment:{...clocktowerEnv,...resonanceEnvironment,palette:paletteNames.resonance}}])),
   basement: { build:buildBasement, environment:basementEnv },
   cavern: { build:(w,h)=>buildDeepWorld('cavern',w,h), environment:cavernEnv },
   tree: { build:(w,h)=>buildDeepWorld('tree',w,h), environment:treeEnv },
@@ -445,6 +449,7 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         renderer.setLayers(scene.layers);
       }
       const room=ROOMS[current], t=tick/60, hall=current==='hall', camera=Math.round(game.camera);
+      const resonanceRoom=current.startsWith('resonance');
       renderer.begin({x:camera,y:Math.round(game.cameraY)},t);
       heroes.begin(camera,Math.round(game.cameraY));
       const r=renderer, fx=r.fx;
@@ -479,6 +484,11 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         drawEchoBelfry(r,game,viewWidth,motion);
       }else if(current==='rememberedClassroom'){
         drawClassroom(r,game,viewWidth,motion);
+      }else if(resonanceRoom){
+        drawResonance(r,game,viewWidth,motion);
+        if(current==='resonanceWalk'&&!progress.renJoined&&REN_MEETING.x>camera-48&&REN_MEETING.x<camera+viewWidth+48){
+          heroes.actor(r,{...REN_MEETING,face:-1,gravity:1,vx:0,grounded:true},t,motion,false,'ren');
+        }
       }else if(current==='boundaryCastle'){
         drawBoundaryCastle(r,game,viewWidth,motion);
       }else if(current==='gravityGallery'){
@@ -501,7 +511,12 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
       }
       if(!elcion)drawClimbWalls(r,current,progress.wallKick);
       if(current==='tree'&&!progress.canopySeed)crystal(r,CANOPY_SEED.x,CANOPY_SEED.y-17,t,progress.wallKick);
-      drawPassages(r,game,room);
+      if(!resonanceRoom){
+        drawPassages(r,game,room);
+        for(const passage of room.passages)if((passage.link==='resonanceGate'||passage.link==='resonanceReturn')&&passage.at.x>camera-50&&passage.at.x<camera+viewWidth+50){
+          resonanceDoor(r,game,passage,motion);
+        }
+      }
       const resting=room.save;
       crystal(r,resting.x,resting.y-26,t,true);
       const memory=room.memory;
@@ -517,7 +532,7 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         else if(guardian.kind==='root')drawRootGuardian(r,guardian,t);
         else drawGuardian(r,guardian,t);
       }
-      if(motion&&current!=='permafrost'&&current!=='frostSpire'&&current!=='observatory'&&current!=='gravityGallery'&&current!=='memoryEnd'&&current!=='rememberedClassroom'&&current!=='echoBelfry'){
+      if(motion&&current!=='permafrost'&&current!=='frostSpire'&&current!=='observatory'&&current!=='gravityGallery'&&current!=='memoryEnd'&&current!=='rememberedClassroom'&&current!=='echoBelfry'&&!resonanceRoom){
         fx.style({blend:'add',lit:false,z:.31});
         for(let i=0;i<32;i++){
           const x=(i*249+t*(2+i%5))%room.width,y=55+((i*149-t*(1+i%3))%230+230)%230;
@@ -525,13 +540,14 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         }
       }
       const actorRenderer=player.gravity<0?mirror(player.y):r;
-      heroes.actor(actorRenderer,player,t,motion,progress.hero==='akari');
+      heroes.actor(actorRenderer,player,t,motion,progress.hero==='akari',progress.hero);
       if(player.dash&&progress.phaseDash){
         fx.style({blend:'add',lit:false,z:.357});
         fx.band(player.x-3*player.face,player.y-16*player.gravity,player.x-38*player.face,player.y-13*player.gravity,8,1,0x8fe7ed,.57);
         if(motion)fx.band(player.x-6*player.face,player.y-22*player.gravity,player.x-48*player.face,player.y-18*player.gravity,3,1,0x9fbde5,.49);
       }
       drawProjectiles(r,star,wave,elcion||current==='gravityGallery');
+      drawChronicleTechnique(r,game.combat,motion);
       if(star)heroes.bolt(star);
       if(burst)drawBurst(r,burst,motion);
       renderer.end();
