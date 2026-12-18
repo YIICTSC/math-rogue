@@ -119,7 +119,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
       </>}
       <div className="inl-controls">
         {state.phase!=='lobby'&&state.phase!=='result'&&
-          <InsideSecretCheck key={room+':'+state.round+':'+state.phase} t={t}
+          <InsideSecretCheck key={room+':'+state.round+':'+state.phase} t={t} pinned={state.phase==='topic'||state.phase==='insider'}
             topic={canReadTopic?state.topic:undefined}
             role={state.role==='インサイダー'?undefined:t(state.role,roleEn[state.role])}/>}
         {state.phase==='lobby'&&(host?<button type="button" disabled={state.players.length<3} onClick={()=>a('start')}>{t('ゲーム開始','Start round')}</button>:<p>{t('ホストが開始するまでお待ちください。','Waiting for the host to start.')}</p>)}

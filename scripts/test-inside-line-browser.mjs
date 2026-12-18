@@ -175,13 +175,10 @@ try{
  };
  let answerer;for(const p of pages)if(await button(p,'分かる').count())answerer=p;
  assert(answerer);
- const first=(await heldConfirmation(answerer,true)).topic;
+ const first=await answerer.getByTestId('inside-secret-preview').getByTestId('inside-topic').innerText();
  await button(answerer,'お題を変える').click();
- let topic;for(let i=0;i<10;i++){
-  topic=(await heldConfirmation(answerer)).topic;
-  if(topic&&topic!==first)break;
-  await answerer.waitForTimeout(65);
- }
+ await answerer.waitForFunction(before=>document.querySelector('[data-testid="inside-topic"]')?.textContent!==before,first);
+ const topic=await answerer.getByTestId('inside-secret-preview').getByTestId('inside-topic').innerText();
  assert(topic&&topic!==first);
  for(const p of pages){
   const talk=p.getByRole('log');
@@ -192,10 +189,13 @@ try{
  await Promise.all(pages.map(p=>phase(p,'insider')));
  let insider,ordinary;
  for(const p of pages){
-  const held=await heldConfirmation(p);
-  if(held.topic){assert.equal(held.topic,topic);assert.notEqual(p,answerer);insider=p;}
-  else if(p===answerer)assert.equal(held.role,'回答者');
-  else {assert.equal(held.role,'参加者');ordinary=p;}
+  const preview=p.getByTestId('inside-secret-preview');
+  await preview.waitFor();
+  assert.equal(await p.getByTestId('inside-secret-check').count(),0);
+  const actual=preview.getByTestId('inside-topic');
+  if(await actual.count()){assert.equal(await actual.innerText(),topic);assert.notEqual(p,answerer);insider=p;}
+  else if(p===answerer)assert.equal(await preview.getByTestId('inside-held-role').innerText(),'回答者');
+  else {assert.equal(await preview.getByTestId('inside-held-role').innerText(),'参加者');ordinary=p;}
  }
  assert(insider&&ordinary);
  for(const p of pages)await button(p,'確認した').waitFor();
@@ -204,7 +204,9 @@ try{
  assert.equal(await ordinary.locator('[data-phase="insider"]').count(),1);
  for(const p of pages)if(p!==insider)await button(p,'確認した').click();
  await Promise.all(pages.map(p=>phase(p,'question')));
- assert.equal((await heldConfirmation(answerer)).topic,topic);
+ for(const p of pages)assert.equal(await p.getByTestId('inside-secret-preview').count(),0);
+ assert.equal((await heldConfirmation(answerer,true)).topic,topic);
+ assert.equal((await heldConfirmation(insider)).topic,topic);
  assert.equal((await heldConfirmation(ordinary)).role,'参加者');
  for(const p of pages)assert.match(await p.getByTestId('inside-round-clock').innerText(),/^全体 (2:00|1:5[5-9])$/);
  let asker;for(const p of pages)if(await p.getByLabel('あなたの順番です').count())asker=p;

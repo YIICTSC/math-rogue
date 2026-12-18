@@ -1,12 +1,13 @@
 import React, {useEffect, useRef, useState} from 'react';
 
-type Props={topic?:string;role?:string;t:(ja:string,en:string)=>string};
+type Props={topic?:string;role?:string;pinned?:boolean;t:(ja:string,en:string)=>string};
 
-export function InsideSecretCheck({topic,role,t}:Props){
+export function InsideSecretCheck({topic,role,pinned=false,t}:Props){
  const [held,setHeld]=useState(false);
  const source=useRef<number|string|null>(null);
  const stop=()=>{source.current=null;setHeld(false);};
  useEffect(()=>{
+  if(pinned)return;
   // Global release/blur also covers a touch leaving the button or a shortcut
   // switching tabs while a keyboard key is down.
   const pointerEnd=(e:PointerEvent)=>{if(source.current===e.pointerId)stop();};
@@ -18,7 +19,12 @@ export function InsideSecretCheck({topic,role,t}:Props){
    for(const [name,listener] of events)window.removeEventListener(name,listener);
    document.removeEventListener('visibilitychange',stop);
   };
- },[]);
+ },[pinned]);
+ if(pinned)return <div className="inl-secret-check inl-secret-static" data-testid="inside-secret-preview" role="group" aria-label={t('確認','Confirmation')}>
+   <span>{t('確認','Confirmation')}</span>
+   {topic&&<strong data-testid="inside-topic">{topic}</strong>}
+   {role&&<strong data-testid="inside-held-role">{role}</strong>}
+ </div>;
  return <button type="button" className="inl-secret-check" data-testid="inside-secret-check"
    aria-label={t('押している間だけ確認内容を表示','Hold to reveal confirmation')} aria-expanded={held}
    onPointerDown={e=>{
