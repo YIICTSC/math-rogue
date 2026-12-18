@@ -1,3 +1,7 @@
+import { ChronicleSlotDesk, NewChronicleAdventure } from './ChronicleSlotDesk';
+import { ChronicleWaystation } from './ChronicleWaystation';
+import { ChronicleCompanionPanel } from './ChronicleCompanionPanel';
+import { ChronicleSurveyPanel } from './ChronicleSurveyPanel';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Droplets, Footprints, Feather, Flag, Gem, Heart, Map as MapIcon, Sparkles, Sword } from 'lucide-react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
@@ -947,9 +951,10 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         <p>{t('subtitle')}</p>
         <div className="rc-title-actions">
           {hasSave&&<button className="rc-primary" data-gamepad-autofocus onClick={()=>start(readChronicleSave()??newChronicleProgress())}>{t('continue')}</button>}
-          <button className={hasSave?undefined:'rc-primary'} onClick={()=>start(newChronicleProgress())} data-gamepad-autofocus={hasSave?undefined:true}>{t('new')}</button>
+          <NewChronicleAdventure language={languageMode} label={t('new')} primary={!hasSave} onStart={()=>start(newChronicleProgress())}/>
           <button onClick={()=>setPanel('practice')}>{t('practice')}</button>
           {titleSave?.daybreak&&<button onClick={()=>setPanel('daybreak')}>{t('daybreak')}</button>}
+          <ChronicleSlotDesk language={languageMode} name={id=>t(id)} onChange={()=>setTitleSave(readChronicleSave())}/>
         </div>
       </div>
     </section> : <section className="rc-field" data-re-chronicle-room={hud.room} data-re-chronicle-belfry-memory={!!hud.belfryMemory} data-re-chronicle-hero={hud.hero}
@@ -980,6 +985,9 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         </div>
       </header>
       <div className="rc-view">
+        {(hud.room==='basement'||game.current?.progress.surveyKit?.calibrated)&&!practice.current&&!lesson&&!meeting&&!showMap&&!showTechniques&&!showEquipment&&!error&&<ChronicleSurveyPanel getGame={()=>game.current} language={languageMode}/>}
+        {(hud.room==='library'||hud.room==='furnace'||game.current?.progress.companions)&&!practice.current&&!lesson&&!meeting&&!showMap&&!showTechniques&&!showEquipment&&!error&&<ChronicleCompanionPanel getGame={()=>game.current} language={languageMode}/>}
+        {(['hall','library','furnace'].includes(hud.room))&&!practice.current&&!lesson&&!meeting&&!showMap&&!showTechniques&&!showEquipment&&!error&&<ChronicleWaystation getGame={()=>game.current} language={languageMode}/>}
         <canvas ref={canvas} width={viewWidth} height={VIEW_HEIGHT} aria-label={t(hud.room)}/>
         {error&&<p className="rc-render-error" role="alert">{t('unavailable')}</p>}
         {(hud.notice||saveError)&&<p className="rc-notice" role="status">{t(saveError?'unsaved':hud.notice!)}</p>}

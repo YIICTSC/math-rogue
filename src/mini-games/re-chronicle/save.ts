@@ -1,12 +1,16 @@
 import { DESTINATION_ROOMS,DESTINATION_ROUTES,isDestinationRoom,isDestinationRoute,verifyDestinationTrail } from './finalDistrictRegistry.ts';
 import { SPINE_ROOMS,SPINE_ROUTES,isSpineRoom,validBackstageSave } from './backstageSpineRegistry.ts';
+import { CHRONICLE_PRIMARY_KEY, chronicleSlotKey, selectedChronicleSlot } from './chronicleSaveSlots.ts';
+import { restoreMirrorPosts, type MirrorId } from './mirrorRegister.ts';
+import { restoreCompanions, type Companions } from './companionRoster.ts';
+import { restoreSurveyKit, type SurveyKit } from './chronicleSurveyKit.ts';
 import { FROST_CROWN_ROOMS,FROST_CROWN_ROUTES,isCrownRoom,validFrostCrownSave } from './frostCrownRegistry.ts';
 import { emptyFieldGear, restoreFieldGear, type FieldGear } from './fieldEquipment.ts';
 import { EXTRACTION_REACH_ROOMS, EXTRACTION_REACH_ROUTES, isReachRoom, validExtractionReachSave } from './phase40Registry.ts';
 import { TIDE_ANNEX_ROOMS, TIDE_ANNEX_ROUTES, canOpenTideAnnexShortcut } from './tideAnnexRooms.ts';
 import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 
-export const CHRONICLE_SAVE_KEY = 'learning-rogue:re-chronicle:v1';
+export const CHRONICLE_SAVE_KEY = CHRONICLE_PRIMARY_KEY;
 const LEGACY_ROOMS = ['hall', 'court', 'basement', 'cavern', 'tree', 'library'] as const;
 export const RESONANCE_ROOMS = ['resonanceWalk', 'resonanceShaft', 'resonanceCistern', 'resonanceGallery'] as const;
 export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple', 'tidalVault', 'furnace', 'kiln',
@@ -36,6 +40,9 @@ export type ChronicleProgress = {
   rootDefeated: boolean;
   prismDefeated: boolean;
   treeMemory: boolean;
+  surveyKit?:SurveyKit;
+  companions?:Companions;
+  mirrorPosts?:MirrorId[];
   wallKick: boolean;
   archiveMemory: boolean;
   canopySeed: boolean;
@@ -87,8 +94,10 @@ function restoreIds<T extends string>(value: unknown, ids: readonly T[], legacy:
 }
 
 export function readChronicleSave(): ChronicleProgress | null {
+  try { return decodeChronicleSave(localStorage.getItem(chronicleSlotKey(selectedChronicleSlot()))); } catch { return null; }
+}
+export function decodeChronicleSave(raw:string|null):ChronicleProgress|null {
   try {
-    const raw = localStorage.getItem(CHRONICLE_SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
     if (!Number.isInteger(save?.version) || save.version<1 || save.version>24 || !ROOM_IDS.includes(save.room)) return null;
@@ -239,18 +248,20 @@ export function readChronicleSave(): ChronicleProgress | null {
     if (discovered.includes('oreWeirReturn') && !canOpenTideAnnexShortcut({belfryMemory,visited})) return null;
     if(renJoined && (!belfryMemory || !visited.includes('resonanceWalk')))return null;
     if(discovered.includes('resonanceReturn') && !visited.includes('resonanceGallery'))return null;
-    return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
+    const companions=restoreCompanions(save.companions,{archiveMemory,forgeWardenDefeated});
+    const mirrorPosts=restoreMirrorPosts(save.mirrorPosts,{visited,cleared,archiveMemory,forgeWardenDefeated});
+    return { ...explored, ...(mirrorPosts?{mirrorPosts}:{}), ...(companions?{companions}:{}), ...(save.surveyKit?.calibrated===true?{surveyKit:restoreSurveyKit(save.surveyKit)}:{}), wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
       reefDefeated, bellDefeated, forgeValves, kilnDefeated, forgeWardenDefeated, frostStep, starChart, gravitySeal, balanceLens, boundaryMirrors, boundaryMark, gateWardenDefeated, endEcho, classroomMemory, daybreak, belfryMemory };
   } catch { return null; }
 }
 
 export function writeChronicleSave(progress: ChronicleProgress): boolean {
   try {
-    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 24 }));
+    localStorage.setItem(chronicleSlotKey(selectedChronicleSlot()), JSON.stringify({ ...progress, version: 24 }));
     return true;
   } catch { return false; }
 }
 
 export function clearChronicleSave() {
-  try { localStorage.removeItem(CHRONICLE_SAVE_KEY); } catch { /* Storage may be unavailable. */ }
+  try { localStorage.removeItem(chronicleSlotKey(selectedChronicleSlot())); } catch { /* Storage may be unavailable. */ }
 }

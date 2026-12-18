@@ -1,6 +1,8 @@
 import {rooftopMarketStallAt,isRooftopMarketRoom,type RooftopMarketRoomId} from './rooftopMarketRooms.ts';
 import {isDestinationRoute,isDestinationGate} from './finalDistrictRegistry.ts';
 import {isSpineRoute,isSpineGate} from './backstageSpineRegistry.ts';
+import { stepCompanion } from './chronicleCompanions.ts';
+import { useSurveyReserve } from './chronicleSurveyKit.ts';
 import { GREENHOUSE_WATERWHEEL } from './cloudGreenhouseRooms.ts';
 import { snowglassTraction } from './snowglassRooms.ts';
 import { isCrownRoute } from './frostCrownRegistry.ts';
@@ -1254,6 +1256,7 @@ export function stepChronicle(game: Game, input: Input) {
     if(game.progress.hero!=='akari' && !p.swingConnected && p.attack>=10 && p.attack<=15 &&
       strikeField(game,p.x,p.y-16,p.x+p.face*(game.progress.hero==='ren'?66:44),p.y-16,1,6,
         m=>!techniqueBlocked(game,p.x,p.y-16,m.x,m.y-11)))p.swingConnected=true;
+    stepCompanion(game,(x,y,u,v)=>techniqueBlocked(game,x,y,u,v));
     tickField(game,hurtPlayer,(x,y,u,v)=>techniqueBlocked(game,x,y,u,v),maxChronicleHealth(game.progress));
   }
   fightPrism(game);
@@ -1265,6 +1268,7 @@ export function stepChronicle(game: Game, input: Input) {
     fightLastBell(game);
     if(!game.lastBell)return;
   }
+  if(p.hearts<=0)useSurveyReserve(game,maxChronicleHealth(game.progress),'lethal');
   if(p.hearts<=0){
     Object.assign(game,createChronicle(game.progress,game.viewWidth),{tick:game.tick});
     tell(game,'defeat');
