@@ -1,3 +1,5 @@
+import { CHRONICLE_TECHNIQUES, clearChronicleInput, newChronicleCombat, queueChronicleCombat, selectChronicleCombat,
+  takeChronicleCast, tickChronicleCombat, type ChronicleCombat, type TechniqueDirection } from './chronicleCombat.ts';
 import { CANTOR_CORE, CANTOR_FORK, CANTOR_LEFT, CANTOR_RIGHT, cantorBand, wakeCantor, tickCantor, strikeCantor, type EchoCantor } from './echoCantor.ts';
 import { BELL_CORE, LAST_STAGE, bellColumns, wakeBell, tickLastBell, strikeLastBell, type LastBell } from './lastBell.ts';
 import { CLASSROOM_FLOOR } from './classroomMemory.ts';
@@ -41,6 +43,8 @@ export type Input = {
   dash: boolean;
   interact: boolean;
   swap: boolean;
+  commandDirection?: TechniqueDirection | null;
+  technique?: boolean;
 };
 export const neutralInput: Input = {
   direction: 0, heldJump: false, dive: false, jump: false, attack: false, dash: false, interact: false, swap: false,
@@ -67,7 +71,7 @@ export type Notice = 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardi
   | 'canopySeed' | 'lanternDefeated' | 'phaseDash' | 'tideBreath' | 'tideLocked' | 'reefDefeated'
   | 'bellLocked' | 'bellFlood' | 'bellDefeated' | 'canalCooled' | 'kilnCooled' | 'canalLocked' | 'kilnLocked' | 'remoteValve' | 'kilnDefeated'
   | 'wardenCooling' | 'wardenSplit' | 'wardenDefeated' | 'wardenLocked' | 'wardenRemote' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'tideSwitched' | 'gravitySeal' | 'lensLocked' | 'balanceLens' | 'castleWestLit' | 'castleEastLit' | 'castleUnlit' | 'boundaryLocked' | 'boundaryMark' | 'gateLocked' | 'gateReflected' | 'gateSplit' | 'gateDefeated' | 'endEcho'
-  | 'echoLocked' | 'classroomLocked' | 'notebookRestored' | 'daybreakLocked' | 'cantorAwake' | 'cantorGuard' | 'belfryMemory';
+  | 'echoLocked' | 'classroomLocked' | 'notebookRestored' | 'daybreakLocked' | 'cantorAwake' | 'cantorGuard' | 'belfryMemory' | 'belfrySealLocked' | 'resonanceReturnLocked' | 'renJoined';
 type Projectile = Point & { vx: number; life: number };
 
 export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
@@ -75,7 +79,7 @@ export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' |
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
   | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
   | 'wardenWheel' | 'wardenRemote' | 'wardenLocked' | 'frostStep' | 'bootsLocked' | 'chartLocked' | 'starChart' | 'turnOrrery' | 'gravitySeal' | 'flipGravity' | 'lensLocked' | 'turnPrism' | 'boundaryMark' | 'boundaryLocked' | 'gateLocked' | 'gateSwitch' | 'endEcho'
-  | 'echoLocked' | 'classroomLocked' | 'turnClassroom' | 'classroomMemory' | 'schoolReturn' | 'ringBell' | 'daybreakLocked' | 'tuneBelfry';
+  | 'echoLocked' | 'classroomLocked' | 'turnClassroom' | 'classroomMemory' | 'schoolReturn' | 'ringBell' | 'daybreakLocked' | 'tuneBelfry' | 'belfrySealLocked' | 'resonanceReturnLocked' | 'recruitRen';
 type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase' | 'bubble' | 'gravity'; age: number };
 export type Game = {
   progress: ChronicleProgress;
@@ -86,6 +90,7 @@ export type Game = {
   warden: FurnaceWarden | null;
   lastBell: LastBell | null;
   cantor: EchoCantor | null;
+  combat: ChronicleCombat;
   gateWarden: GateWarden | null;
   classroomPhase: ClassroomPhase;
   starTide: StarTide;
@@ -121,6 +126,7 @@ const cavernClosed: Block[] = [...solids.cavern, PRISM_GATE];
 const towerClosed: Block[] = [...solids.clocktower, CLOCK_SHUTTER];
 const towerGrated: Block[] = [...solids.clocktower, PHASE_GRATE];
 const towerSealed: Block[] = [...towerClosed, PHASE_GRATE];
+export const REN_MEETING = { x: 254, y: 344 } as const;
 const root = { x: 777, y: 300, hp: 3 };
 function guardianAt(progress: ChronicleProgress): Guardian | null {
   if (progress.room === 'basement' && !progress.rootDefeated) {
@@ -167,7 +173,7 @@ export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDT
     bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null,
     warden: progress.room==='furnaceWarden'&&!progress.forgeWardenDefeated?makeFurnaceWarden():null,
     gateWarden:progress.room==='twinGate'&&!progress.gateWardenDefeated?makeGateWarden():null,
-    cantor:null, lastBell:null, classroomPhase:'ruin',starTide:0, star: null, wave: null, swapQueued: false,
+    combat:newChronicleCombat(progress.hero), cantor:null, lastBell:null, classroomPhase:'ruin',starTide:0, star: null, wave: null, swapQueued: false,
     tick: 0, camera: clamp(checkpoint.x-viewWidth*.43,0,room.width-viewWidth),
     cameraY: verticalCamera(progress.room, checkpoint.y), viewWidth,
     hitStop: 0, burst: null, notice: null, noticeTime: 0, saveNeeded: false,
@@ -219,12 +225,15 @@ export function interactionAt(game: Game): Interaction | null {
     if(passage.requires==='lens'&&!canUsePassage(progress,passage))return 'lensLocked';
     if(passage.requires==='boundaryMark'&&!canUsePassage(progress,passage))return 'boundaryLocked';
     if(passage.requires==='gateWarden'&&!canUsePassage(progress,passage))return 'gateLocked';
+    if(passage.requires==='belfryMemory'&&!canUsePassage(progress,passage))return 'belfrySealLocked';
+    if(passage.requires==='resonanceReturn'&&!canUsePassage(progress,passage))return 'resonanceReturnLocked';
     if(passage.requires==='daybreak'&&!canUsePassage(progress,passage))return 'daybreakLocked';
     if(passage.requires==='endEcho'&&!canUsePassage(progress,passage))return 'echoLocked';
     if(passage.link==='schoolReturn'&&progress.room==='rememberedClassroom'&&progress.classroomMemory&&!progress.daybreak)return 'ringBell';
     if(passage.requires==='classroomMemory')return progress.classroomMemory?'schoolReturn':'classroomLocked';
     return 'passage';
   }
+  if(progress.room==='resonanceWalk'&&progress.belfryMemory&&progress.akariJoined&&!progress.renJoined&&near(player,REN_MEETING,35))return 'recruitRen';
   if (progress.room === 'basement' && !progress.akariJoined && near(player, AKARI_MEETING, 35)) return 'recruit';
   if (progress.room === 'library') {
     if (!progress.wallKick && near(player, WALL_KICK_MEMORY, 31)) return 'wallKick';
@@ -270,6 +279,11 @@ export function interactionAt(game: Game): Interaction | null {
 function interact(game: Game) {
   const action = interactionAt(game);
   switch (action) {
+    case 'recruitRen':
+      game.progress.renJoined=true;
+      game.saveNeeded=true;
+      tell(game,'renJoined');
+      break;
     case 'tuneBelfry':
       game.cantor=wakeCantor();
       tell(game,'cantorAwake');
@@ -278,10 +292,13 @@ function interact(game: Game) {
       game.lastBell=wakeBell();
       game.player={...newActor({x:1214,y:CLASSROOM_FLOOR},maxChronicleHealth(game.progress)),face:1};
       game.star=null;game.notice=null;game.swapQueued=false;
+      clearChronicleInput(game.combat);game.combat.cast=null;
       setChronicleView(game,game.viewWidth);
       break;
     case 'rest':
       game.player.hearts = maxChronicleHealth(game.progress);
+      game.combat.mp=game.combat.maxMp;
+      game.combat.cooldown=0;game.combat.regen=0;
       game.saveNeeded = true;
       tell(game, 'saved');
       break;
@@ -295,6 +312,8 @@ function interact(game: Game) {
         ...game.progress, room: passage.to, discovered: [...new Set([...game.progress.discovered, passage.link])],
       }, game.viewWidth);
       next.player = { ...newActor(passage.spawn, game.player.hearts), face: game.player.face };
+      next.combat.mp=game.combat.mp;
+      next.combat.cooldown=game.combat.cooldown;next.combat.regen=game.combat.regen;
       setChronicleView(next, game.viewWidth);
       Object.assign(game, next, { tick: game.tick, saveNeeded: true });
       break;
@@ -415,6 +434,8 @@ function interact(game: Game) {
     case 'boundaryLocked':
     case 'gateLocked':
     case 'echoLocked':
+    case 'belfrySealLocked':
+    case 'resonanceReturnLocked':
     case 'daybreakLocked':
     case 'classroomLocked':
     case 'locked':
@@ -512,14 +533,14 @@ function moveActor(game: Game, dashMoving: boolean) {
   if(inverted){p.y=galleryHeight-p.y;p.vy=-p.vy;}
 }
 
-function hitGuardian(game: Game, ranged: boolean) {
+function hitGuardian(game: Game, ranged: boolean, damage=1) {
   const enemy = game.guardian;
   if (!enemy) return;
   if((enemy.kind==='kiln'||enemy.kind==='dial')&&enemy.phase!=='rest'){
     game.burst={x:enemy.x,y:enemy.y-21,kind:'guard',age:0};
     return;
   }
-  enemy.hp--;
+  enemy.hp=Math.max(0,enemy.hp-damage);
   if (enemy.kind === 'academy' && !ranged) enemy.x = clamp(enemy.x + game.player.face * 10, 540, 855);
   enemy.hit = 10;
   game.burst = { x: enemy.x, y: enemy.y - (enemy.kind==='dial'?24:30), kind: enemy.hp ? (ranged ? 'star' : 'spark') : enemy.kind==='reef' ? 'bubble' : 'shatter', age: 0 };
@@ -674,7 +695,9 @@ function fightGateWarden(game:Game){
 
 function discoverPassages(game: Game) {
   const { progress, player } = game;
-  for (const { link, at } of ROOMS[progress.room].passages) {
+  for (const passage of ROOMS[progress.room].passages) {
+    const {link,at,requires}=passage;
+    if((requires==='belfryMemory'||requires==='resonanceReturn')&&!canUsePassage(progress,passage))continue;
     if((link==='boundaryReturn'||link==='twinGate')&&!progress.boundaryMark)continue;
     if(link==='schoolReturn'&&!progress.classroomMemory)continue;
     if(link==='belfryDoor'&&!progress.daybreak)continue;
@@ -887,8 +910,9 @@ function fight(game: Game) {
   if (!enemy) return;
   const p = game.player, distance = p.x - enemy.x;
   const rooted = enemy.kind === 'root';
-  if (game.progress.hero === 'ronin' && p.attack >= 10 && p.attack <= 15 && !p.swingConnected &&
-    Math.abs(p.y - enemy.y) < 40 && distance * p.face <= 12 && Math.abs(distance) < 53) {
+  if (game.progress.hero !== 'akari' && p.attack >= 10 && p.attack <= 15 && !p.swingConnected &&
+    Math.abs(p.y - enemy.y) < (game.progress.hero==='ren'?27:40) && distance * p.face <= 12 &&
+    Math.abs(distance) < (game.progress.hero==='ren'?71:53)) {
     p.swingConnected = true;
     hitGuardian(game, false);
     return;
@@ -1062,11 +1086,57 @@ function advanceForgeHeat(game:Game){
   if(hot)hurtPlayer(game,p.x<hot.area[0]+hot.area[2]/2?-1:1);
 }
 
+// Sample the swept line in short intervals; stop at the first solid rather than
+// allowing an art to hit a guardian through a door or a platform.
+function techniqueBlocked(game:Game,x:number,y:number,toX:number,toY:number){
+  const blocks=currentBlocks(game);
+  const samples=Math.max(1,Math.ceil(Math.hypot(toX-x,toY-y)/4));
+  for(let i=0;i<=samples;i++){
+    const t=i/samples, px=x+(toX-x)*t, py=y+(toY-y)*t;
+    if(blocks.some(([bx,by,w,h])=>px>=bx&&px<bx+w&&py>=by&&py<by+h))return true;
+  }
+  return false;
+}
+function advanceChronicleCast(game:Game){
+  const b=game.combat, cast=b.cast;
+  if(!cast)return;
+  const move=CHRONICLE_TECHNIQUES[cast.id], prevX=cast.x, prevY=cast.y;
+  if(++cast.age>move.life){b.cast=null;return;}
+  if(move.kind==='guard'){
+    cast.x=game.player.x;cast.y=game.player.y-19*game.player.gravity;
+    return;
+  }
+  const enemy=game.guardian;
+  if(move.kind==='line'||move.kind==='arc'){
+    const fraction=cast.age/move.life;
+    const nextX=cast.fromX+cast.face*move.range*fraction;
+    const nextY=cast.fromY-(move.kind==='arc'?Math.sin(fraction*Math.PI)*37*cast.gravity:0);
+    if(nextX<0||nextX>ROOMS[game.progress.room].width||techniqueBlocked(game,prevX,prevY,nextX,nextY)){b.cast=null;return;}
+    cast.x=nextX;cast.y=nextY;
+    if(!cast.triggered&&enemy&&Math.abs(cast.y-(enemy.y-21))<(move.kind==='arc'?29:22)&&crosses(prevX,cast.x,enemy.x,13)){
+      cast.triggered=true;
+      hitGuardian(game,true,move.damage);
+      b.cast=null;
+    }
+    return;
+  }
+  // The close-range arts use one hit frame and resolve only once.
+  if(cast.age!==6||cast.triggered||!enemy)return;
+  const dx=(enemy.x-cast.x)*cast.face,dy=enemy.y-21-cast.y;
+  const inRange=move.kind==='bloom'?Math.hypot(dx,dy)<=move.range:dx>=-10&&dx<=move.range&&Math.abs(dy)<30;
+  if(inRange&&!techniqueBlocked(game,cast.x,cast.y,enemy.x,enemy.y-21)){
+    cast.triggered=true;
+    hitGuardian(game,move.kind==='bloom',move.damage);
+  }
+}
+
 export function stepChronicle(game: Game, input: Input) {
   if (input.jump) game.player.jumpBuffer=8;
+  queueChronicleCombat(game.combat,input.commandDirection??null,!!input.technique,game.player.face);
   if (input.swap && game.progress.akariJoined) game.swapQueued = !game.swapQueued;
   if (game.hitStop>0){game.hitStop--;return;}
   game.tick++;
+  tickChronicleCombat(game.combat);
   if(game.burst && ++game.burst.age>30)game.burst=null;
   if(game.noticeTime>0 && --game.noticeTime===0)game.notice=null;
   const p=game.player;
@@ -1074,7 +1144,9 @@ export function stepChronicle(game: Game, input: Input) {
   if(p.hurt>0)p.hurt--;
   if (p.attack > 0) p.attack--;
   if (game.swapQueued && !p.hurt && !p.dash && !p.attack) {
-    game.progress.hero = game.progress.hero === 'akari' ? 'ronin' : 'akari';
+    game.progress.hero=game.progress.hero==='ronin'?'akari':
+      game.progress.hero==='akari'&&game.progress.renJoined?'ren':'ronin';
+    selectChronicleCombat(game.combat,game.progress.hero);
     game.swapQueued = false;
     game.saveNeeded = true;
     game.burst = { x: p.x, y: p.y - 19*p.gravity, kind: 'swap', age: 0 };
@@ -1084,7 +1156,13 @@ export function stepChronicle(game: Game, input: Input) {
   if (casting && p.attack === 21) {
     game.star = { x: p.x + p.face * 14, y: p.y - 19*p.gravity, vx: p.face * (swimming ? 6 : 8), life: swimming ? 29 : 22 };
   }
-  if(input.attack && !p.attack && !p.hurt){p.attack=casting?29:21;p.swingConnected=false;}
+  const cast=takeChronicleCast(game.combat,!p.attack&&!p.hurt&&!p.dash,p.x,p.y-19*p.gravity,p.face,p.gravity);
+  if(cast){
+    const shielding=CHRONICLE_TECHNIQUES[cast.id].kind==='guard';
+    game.burst={x:cast.x,y:cast.y,kind:shielding?'guard':'star',age:0};
+    if(shielding)p.invulnerable=Math.max(p.invulnerable,CHRONICLE_TECHNIQUES[cast.id].life);
+  }
+  if(input.attack && !cast && !p.attack && !p.hurt){p.attack=casting?29:21;p.swingConnected=false;}
   let dashMoving=false;
   if(swimming) advanceSwim(game,input);
   else{
@@ -1131,6 +1209,7 @@ export function stepChronicle(game: Game, input: Input) {
     p.air=Math.min(FULL_AIR,p.air+12);
   }
   advanceStar(game);
+  advanceChronicleCast(game);
   advanceWave(game);
   advanceForgeHeat(game);
   fight(game);

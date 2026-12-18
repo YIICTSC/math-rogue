@@ -2,16 +2,18 @@ import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 
 export const CHRONICLE_SAVE_KEY = 'learning-rogue:re-chronicle:v1';
 const LEGACY_ROOMS = ['hall', 'court', 'basement', 'cavern', 'tree', 'library'] as const;
+export const RESONANCE_ROOMS = ['resonanceWalk', 'resonanceShaft', 'resonanceCistern', 'resonanceGallery'] as const;
 export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple', 'tidalVault', 'furnace', 'kiln',
   'furnaceWarden', 'permafrost', 'frostSpire', 'observatory', 'gravityGallery', 'boundaryCastle', 'twinGate', 'memoryEnd',
-  'rememberedClassroom', 'echoBelfry'] as const;
+  'rememberedClassroom', 'echoBelfry', ...RESONANCE_ROOMS] as const;
 export type RoomId = typeof ROOM_IDS[number];
-export type HeroId = 'ronin' | 'akari';
+export type HeroId = 'ronin' | 'akari' | 'ren';
 export const ALL_RELAYS = 0b11;
 const LEGACY_ROUTES = ['academy', 'hatch', 'sluice', 'drain', 'prism', 'roots', 'archive', 'index'] as const;
+const RESONANCE_ROUTES = ['resonanceGate', 'resonanceRise', 'resonanceDrain', 'resonanceUpper', 'resonanceLower', 'resonanceReturn'] as const;
 export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clockGate', 'clockReturn', 'tideGate', 'tideReturn',
   'vaultGate', 'vaultShortcut', 'forgeEntry', 'kilnEntry', 'kilnBypass', 'wardenEntry', 'frostGate', 'spireGate', 'starGate', 'starReturn', 'gravityGate', 'gravityReturn', 'castleGate', 'boundaryReturn', 'twinGate', 'endGate',
-  'classroomGate', 'schoolReturn', 'belfryDoor'] as const;
+  'classroomGate', 'schoolReturn', 'belfryDoor', ...RESONANCE_ROUTES] as const;
 export type RouteId = typeof ROUTE_IDS[number];
 
 export type ChronicleProgress = {
@@ -21,6 +23,7 @@ export type ChronicleProgress = {
   recovered: boolean;
   studied: boolean;
   akariJoined: boolean;
+  renJoined: boolean;
   hero: HeroId;
   relays: number;
   rootDefeated: boolean;
@@ -54,7 +57,7 @@ export type ChronicleProgress = {
 
 export const newChronicleProgress = (): ChronicleProgress => ({
   room: 'hall', cleared: false, leap: false, recovered: false, studied: false,
-  akariJoined: false, hero: 'ronin', relays: 0, rootDefeated: false,
+  akariJoined: false, renJoined: false, hero: 'ronin', relays: 0, rootDefeated: false,
   prismDefeated: false, treeMemory: false, wallKick: false, archiveMemory: false, canopySeed: false,
   lanternDefeated: false, phaseDash: false, tideBreath: false, reefDefeated: false, bellDefeated: false,
   forgeValves:0, kilnDefeated:false, forgeWardenDefeated:false, frostStep:false, starChart:false, gravitySeal:false, balanceLens:false, boundaryMirrors:0, boundaryMark:false, gateWardenDefeated:false, endEcho:false, classroomMemory:false, daybreak:false, belfryMemory:false, visited: ['hall'], discovered: [],
@@ -81,10 +84,11 @@ export function readChronicleSave(): ChronicleProgress | null {
     const raw = localStorage.getItem(CHRONICLE_SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
-    if (!Number.isInteger(save?.version) || save.version<1 || save.version>17 || !ROOM_IDS.includes(save.room)) return null;
+    if (!Number.isInteger(save?.version) || save.version<1 || save.version>18 || !ROOM_IDS.includes(save.room)) return null;
     if (['cleared', 'leap', 'recovered', 'studied'].some(flag => typeof save[flag] !== 'boolean')) return null;
     const { room, cleared, leap, recovered, studied } = save;
     if ((recovered && !leap) || (leap && !cleared) || (room === 'basement' && !leap)) return null;
+    if(save.version<18&&RESONANCE_ROOMS.some(id=>id===room))return null;
     if(save.version<17&&room==='echoBelfry')return null;
     if(save.version<15&&room==='rememberedClassroom')return null;
     if(save.version<14&&(room==='twinGate'||room==='memoryEnd'))return null;
@@ -109,10 +113,12 @@ export function readChronicleSave(): ChronicleProgress | null {
 
     const { akariJoined, hero, relays, rootDefeated } = save;
     if (typeof akariJoined !== 'boolean' || typeof rootDefeated !== 'boolean') return null;
-    if (hero !== 'ronin' && hero !== 'akari') return null;
+    const renJoined = save.version >= 18 ? save.renJoined : false;
+    if (typeof renJoined !== 'boolean' || (renJoined && !akariJoined)) return null;
+    if (hero !== 'ronin' && hero !== 'akari' && !(hero === 'ren' && renJoined)) return null;
     if (!validMask(relays, 2)) return null;
     if ((!leap && (akariJoined || rootDefeated)) || (!akariJoined && (hero === 'akari' || relays > 0))) return null;
-    const party = { ...base, akariJoined, hero, relays, rootDefeated };
+    const party = { ...base, akariJoined, renJoined, hero, relays, rootDefeated };
     if (save.version === 2) {
       if (room === 'basement' || akariJoined || rootDefeated) {
         if (!party.visited.includes('basement')) party.visited.push('basement');
@@ -204,6 +210,10 @@ export function readChronicleSave(): ChronicleProgress | null {
     const sawBelfry=visited.includes('echoBelfry');
     const belfryMemory=save.version>=17?save.belfryMemory:false;
     if(typeof belfryMemory!=='boolean'||((sawBelfry||discovered.includes('belfryDoor'))&&!daybreak)||(belfryMemory&&!sawBelfry))return null;
+    const reachedResonance = RESONANCE_ROOMS.some(id=>visited.includes(id)) || RESONANCE_ROUTES.some(id=>discovered.includes(id));
+    if(reachedResonance && (save.version < 18 || !belfryMemory))return null;
+    if(renJoined && (!belfryMemory || !visited.includes('resonanceWalk')))return null;
+    if(discovered.includes('resonanceReturn') && !visited.includes('resonanceGallery'))return null;
     return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
       reefDefeated, bellDefeated, forgeValves, kilnDefeated, forgeWardenDefeated, frostStep, starChart, gravitySeal, balanceLens, boundaryMirrors, boundaryMark, gateWardenDefeated, endEcho, classroomMemory, daybreak, belfryMemory };
   } catch { return null; }
@@ -211,7 +221,7 @@ export function readChronicleSave(): ChronicleProgress | null {
 
 export function writeChronicleSave(progress: ChronicleProgress): boolean {
   try {
-    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 17 }));
+    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 18 }));
     return true;
   } catch { return false; }
 }

@@ -1057,7 +1057,7 @@ assert(modes.has('pulse-ground')&&modes.has('pulse-ink')&&(modes.has('cleared-in
 assert.equal(game.progress.room,'hall');
 assert.equal(game.progress.daybreak,true);
 assert.equal(game.progress.studied,false,'The ending is accessible without a lesson');
-assert.deepEqual(new Set(game.progress.visited),new Set(Object.keys(ROOMS).filter(id=>id!=='echoBelfry')),
+assert.deepEqual(new Set(game.progress.visited),new Set(('hall court basement cavern tree library elcion clocktower temple tidalVault furnace kiln furnaceWarden permafrost frostSpire observatory gravityGallery boundaryCastle twinGate memoryEnd rememberedClassroom').split(' ')),
   'The original ending visits every story room without requiring the optional belfry');
 assert.equal(game.progress.belfryMemory,false);
 assert(!game.progress.discovered.includes('belfryDoor'));

@@ -1,6 +1,7 @@
 import ronin from './art/ronin.webp';
 import akari from './art/akari.webp';
 import star from './art/star.webp';
+import { assetUrl } from '../../utils/assetPaths';
 import { hexToLinear } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
 
 // Each cell is drawn at four samples per world unit. All poses share a
@@ -8,13 +9,13 @@ import { hexToLinear } from '../../../.agents/skills/pixelcore/assets/engine/pix
 const W=288,H=192,scale=4;
 const gold=hexToLinear(0xffbf69),ice=hexToLinear(0x76cdff);
 export async function loadHeroSprites(){
-  const [student,witch,bolt]=await Promise.all([ronin,akari,star].map(async url=>{
+  const [student,witch,bolt,windGuardian]=await Promise.all([ronin,akari,star,assetUrl('sprites/dungeons1/actions/magic-ren-transformed.webp')].map(async url=>{
     const image=new Image();
     image.src=url;
     await image.decode();
     return image;
   }));
-  return {ronin:student,akari:witch,star:bolt};
+  return {ronin:student,akari:witch,star:bolt,ren:windGuardian};
 }
 
 // Animation uses simulation ticks, so pausing or hit stop freezes every pose.
@@ -36,7 +37,9 @@ export function heroFrame(p,magic){
   return 0;
 }
 
-export function paintHero(ctx,art,p,t,motion,magic){
+export function paintHero(ctx,art,p,t,motion,magic,hero){
+  const ren=hero==='ren'&&art.ren;
+  if(ren)magic=false;
   const i=heroFrame(p,magic);
   ctx.save();
   ctx.translate(p.x,p.y);
@@ -51,7 +54,14 @@ export function paintHero(ctx,art,p,t,motion,magic){
   if(i===3)ctx.translate(magic?0:2,0);
   if(i===16)ctx.rotate(-.08*Math.sin(p.hurt*Math.PI/16));
   if(p.invulnerable&&!p.dash&&!p.hurt)ctx.globalAlpha=motion?.84+.14*Math.sin(t*22):.86;
-  const stamp=x=>ctx.drawImage(magic?art.akari:art.ronin,i%4*W,Math.floor(i/4)*H,W,H,x-32,-46,W/scale,H/scale);
+  const stamp=x=>{
+    if(ren){
+      // The approved painted Dungeons action sheet is 8×8, with a true
+      // right-facing side pose in column 2. Retain the same foot pivot.
+      const row=p.attack>0?2:(i>=4&&i<12?Math.floor(i/2)%2:0);
+      ctx.drawImage(art.ren,192,row*96,96,96,x-32,-52,64,64);
+    }else ctx.drawImage(magic?art.akari:art.ronin,i%4*W,Math.floor(i/4)*H,W,H,x-32,-46,W/scale,H/scale);
+  };
   if(p.dash&&motion){
     ctx.globalAlpha=.12;stamp(-15);
     ctx.globalAlpha=.25;stamp(-7);
@@ -91,9 +101,9 @@ export function heroLayer(canvas,art,width,height){
       dirty.length=0;
       ctx.setTransform(scale,0,0,scale,-x*scale,-y*scale);
     },
-    actor(r,p,t,motion,magic){
+    actor(r,p,t,motion,magic,hero){
       lighting(r,p,magic);
-      paintHero(ctx,art,p,t,motion,magic);
+      paintHero(ctx,art,p,t,motion,magic,hero);
       dirty.push([Math.floor(p.x)-60,Math.floor(p.y)-65,120,130]);
     },
     bolt(p){

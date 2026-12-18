@@ -2,11 +2,12 @@ import { ALL_RELAYS, type ChronicleProgress, type RoomId, type RouteId } from '.
 import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 import { CASTLE_FLOOR, CASTLE_WIDTH } from './boundaryLight.ts';
 import { CLASSROOM_FLOOR, CLASSROOM_WIDTH } from './classroomMemory.ts';
+import { makeResonanceRooms } from './resonanceRooms.ts';
 
 export type Block = readonly [x: number, y: number, w: number, h: number];
 export type Point = { x: number; y: number };
 export type PassageRequirement = 'leap' | 'sluice' | 'prism' | 'roots' | 'archive' | 'index' | 'lantern' | 'phase' | 'tide'
-  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark' | 'gateWarden' | 'endEcho' | 'classroomMemory' | 'daybreak';
+  | 'bell' | 'canal' | 'kiln' | 'warden' | 'boots' | 'chart' | 'lens' | 'boundaryMark' | 'gateWarden' | 'endEcho' | 'classroomMemory' | 'daybreak' | 'belfryMemory' | 'resonanceReturn';
 export type MovingPlatform = {
   from: Point;
   to: Point;
@@ -283,12 +284,17 @@ export const ROOMS: Record<RoomId, Room> = {
       {link:'classroomGate',at:{x:72,y:CLASSROOM_FLOOR},to:'memoryEnd',spawn:{x:1043,y:288}},
       {link:'schoolReturn',at:{x:1460,y:CLASSROOM_FLOOR},to:'hall',spawn:{x:496,y:300},requires:'classroomMemory'},
       {link:'belfryDoor',at:{x:1154,y:CLASSROOM_FLOOR},to:'echoBelfry',spawn:{x:194,y:300},requires:'daybreak'},
+      {link:'resonanceReturn',at:{x:1390,y:CLASSROOM_FLOOR},to:'resonanceGallery',spawn:{x:877,y:412},requires:'resonanceReturn'},
     ],
   },
   echoBelfry:{
     width:1280,height:360,floor:300,save:{x:160,y:300},platforms:[],
-    passages:[{link:'belfryDoor',at:{x:90,y:300},to:'rememberedClassroom',spawn:{x:1200,y:CLASSROOM_FLOOR}}],
+    passages:[
+      {link:'belfryDoor',at:{x:90,y:300},to:'rememberedClassroom',spawn:{x:1200,y:CLASSROOM_FLOOR}},
+      {link:'resonanceGate',at:{x:1176,y:300},to:'resonanceWalk',spawn:{x:144,y:344},requires:'belfryMemory'},
+    ],
   },
+  ...makeResonanceRooms(CLASSROOM_FLOOR),
 };
 
 export function isChronicleWater(room: RoomId, point: Point, vaultWater = VAULT_LOW_WATER) {
@@ -342,6 +348,8 @@ export function canUsePassage(progress: ChronicleProgress, passage: Passage) {
     case 'endEcho': return progress.endEcho;
     case 'classroomMemory': return progress.classroomMemory;
     case 'daybreak': return progress.daybreak;
+    case 'belfryMemory': return progress.belfryMemory;
+    case 'resonanceReturn': return progress.belfryMemory && progress.visited.includes('resonanceGallery');
     default: return true;
   }
 }
