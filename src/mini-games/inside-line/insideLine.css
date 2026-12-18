@@ -54,3 +54,11 @@
 .inl input[type=radio]{width:17px;min-height:0;height:17px;margin:0;accent-color:#b4f5d1}
 .inl-host-mode>button{grid-column:1/-1}
 .inl-observer-note{margin-top:10px!important}
+.inl-home{width:min(1140px,100%);grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);align-content:safe center}
+.inl-title-card.inl-ticket{padding:0;gap:0;overflow:hidden;background:#142d47}
+.inl-title-art{display:block;width:100%;height:auto;aspect-ratio:1200/672;object-fit:cover;background:#a7daf7}
+.inl-title-copy{display:grid;gap:7px;padding:clamp(12px,2.6vw,22px);background:linear-gradient(140deg,#214868,#142d47 66%)}
+.inl-title-copy small,.inl-title-copy strong{color:var(--mint);letter-spacing:.08em}
+.inl-title-copy h1{font-size:clamp(24px,4.4vw,44px);font-weight:900}
+@media(max-width:650px){.inl-home{grid-template-columns:1fr;align-content:start}}
+@media(max-height:450px) and (orientation:landscape){.inl-home{grid-template-columns:minmax(0,1.18fr) minmax(240px,1fr);align-content:start}.inl-title-copy h1{font-size:clamp(20px,3.5vw,32px)}}

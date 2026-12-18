@@ -5,6 +5,7 @@ import {WebSocketServer} from 'ws';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import {build} from 'esbuild';
+const audioFixture={name:'inside-audio-recorder',setup:b=>b.onLoad({filter:/services\/audioService\.ts$/},()=>({loader:'ts',contents:`const cue=(type)=>{(window.insideCues??=[]).push(type);};export const audioService={acquireBgmScene(type){cue(type);return Object.assign(()=>cue('release'),{update(next){cue(next);}});},setBgmMode(mode){window.insideBgmMode=mode;},setBgmVolume(){},unlockAudio:async()=>true,handleAppBackground(){},handleAppForeground:async()=>{}};`}))};
 const fixture="import React from 'react';import{createRoot}from 'react-dom/client';import InsideLine from './src/mini-games/inside-line/InsideLine';import {insideInviteFromSearch} from './src/mini-games/inside-line/insideProfile';createRoot(document.getElementById('root')).render(React.createElement(InsideLine,{inviteCode:insideInviteFromSearch(location.search),onBack:()=>document.body.textContent='Back'}));";
 let outputFiles;
 const live=process.env.INSIDE_LIVE==='1', peers=new Map();
@@ -30,7 +31,7 @@ signal.on('connection',(socket,req)=>{
 let browser;
 try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- ({outputFiles}=await build({stdin:{contents:fixture,resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'browser',write:false,outdir:'virtual-build',entryNames:'fixture',define:{'process.env.NODE_ENV':'"production"'},plugins:live?[]:[{
+ ({outputFiles}=await build({stdin:{contents:fixture,resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'browser',write:false,outdir:'virtual-build',entryNames:'fixture',define:{'process.env.NODE_ENV':'"production"'},loader:{'.webp':'dataurl'},plugins:live?[audioFixture]:[audioFixture,{
   name:'hermetic-peerjs-signaling',setup:b=>b.onLoad({filter:/insideNetwork\.ts$/},async ({path})=>{
    const source=await readFile(path,'utf8');
    const from="const configure={host:'0.peerjs.com',port:443,secure:true,path:'/'};";
@@ -45,7 +46,10 @@ try{
  const phase=(p,name)=>p.locator('[data-phase="'+name+'"]').waitFor({timeout:22000});
  const button=(p,name)=>p.getByRole('button',{name,exact:true});
  await Promise.all(pages.map(p=>p.goto(url,{waitUntil:'domcontentloaded'})));
- const host=pages[0];await button(host,'部屋をつくる').click();await phase(host,'lobby');
+ const host=pages[0];
+ await host.waitForFunction(()=>document.querySelector('.inl-title-art')?.naturalWidth>100);
+ assert((await host.evaluate(()=>window.insideCues??[])).includes('paper_plane_setup'));
+ await button(host,'部屋をつくる').click();await phase(host,'lobby');
  const code=await host.getByTestId('inside-invite').innerText();
  for(const [index,guest] of pages.slice(1).entries()){
   await guest.goto(url+'?inside='+code);
@@ -132,6 +136,10 @@ try{
  for(const p of pages)await button(p,picked).click();
  await Promise.all(pages.map(p=>phase(p,'result')));
  for(const p of pages)await p.getByText('インサイダーを見破った！',{exact:true}).waitFor();
+ const cues=await host.evaluate(()=>window.insideCues??[]);
+ for(const type of ['paper_plane_setup','rest','event','math','poker_play','victory'])assert(cues.includes(type),type);
+ assert.equal(cues.filter(type=>type==='math').length,1);
+ assert.equal(cues.filter(type=>type==='poker_play').length,1);
  assert.deepEqual(errors,[]);
  console.log('PASS 3 independent browser players: join, private topic, question, answer, guessing and two votes');
 }finally{await browser?.close();for(const client of signal.clients)client.terminate();signal.close();await new Promise(resolve=>server.close(resolve));}

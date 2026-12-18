@@ -2,6 +2,8 @@ import React,{useEffect,useRef,useState} from 'react';
 import {connectInside,cleanRoomCode} from './insideNetwork';
 import type {View} from './insideMatch';
 import './insideLine.css';
+import titleIllustration from './inside-title.webp';
+import {useInsideMusic} from './useInsideMusic';
 import {InsideAvatar,InsideProfilePicker} from './InsideProfilePicker';
 import {buildInsideInvite,INSIDE_ICONS,type InsideProfile} from './insideProfile';
 const phases={lobby:['待合室','Lobby'],topic:['お題を確認','Check topic'],insider:['インサイダーの確認','Insider check'],question:['質問タイム','Question time'],answer:['回答を待つ','Waiting for a reply'],judge:['第1投票','First vote'],suspect:['第2投票','Second vote'],result:['推理結果','Round results']} as const;
@@ -14,6 +16,7 @@ export default function InsideLine({onBack,languageMode,inviteCode}:{onBack:()=>
   const [hostSpectates,setHostSpectates]=useState(false);
   const [profileOpen,setProfileOpen]=useState(false),[linkFallback,setLinkFallback]=useState(false);
   const [draft,setDraft]=useState(''),[copy,setCopy]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+  useInsideMusic(!!inviteCode,state?.phase??'entry',state?.found===true);
   const [time,setTime]=useState(Date.now()),[exit,setExit]=useState(false);
   const offset=useRef(0),wire=useRef<ReturnType<typeof connectInside>|null>(null);
   const transcript=useRef<HTMLDivElement>(null);
@@ -52,7 +55,13 @@ export default function InsideLine({onBack,languageMode,inviteCode}:{onBack:()=>
     <header><button className="inl-back" type="button" onClick={()=>state||busy?setExit(true):back()}>{t('戻る','Back')}</button><div className="inl-brand"><b>INSIDE LINE</b><small>{t('インサイドライン','DEDUCTION ROOM')}</small></div>
       <span className="inl-count">{state?state.players.length+'/40':inviteCode?'INVITE':'DEBUG'}</span></header>
     {!state?<main className="inl-home">
-      <section className="inl-ticket"><div className="inl-mark" aria-hidden="true"><i/><i/><i/></div><small>CASE FILE / 01</small><h1>{t('その質問、ヒントかも。','Was that question a clue?')}</h1><p>{t('質問をつないでお題を当てよう。答えを知っていたインサイダーも、トークの中に隠れている。','Take turns asking questions. Find the answer, then spot the Insider hiding in the chat.')}</p><strong>{t('3〜40人 · 招待コードで参加','3–40 players · invite code required')}</strong></section>
+      <section className="inl-ticket inl-title-card">
+        <img className="inl-title-art" src={titleIllustration} alt={t('青空の下、仲間とヒントを見つける探偵たち','Young investigators sharing clues under a blue sky')} width="1200" height="672" decoding="async"/>
+        <div className="inl-title-copy"><small>CASE FILE / 01</small><h1>{t('インサイドライン','INSIDE LINE')}</h1>
+          <p>{t('質問をつないでお題を当てよう。答えを知っていたインサイダーも、トークの中に隠れている。','Take turns asking questions. Find the answer, then spot the Insider hiding in the chat.')}</p>
+          <strong>{t('3〜40人 · 招待コードで参加','3–40 players · invite code required')}</strong>
+        </div>
+      </section>
       <section className="inl-entry"><InsideProfilePicker value={profile} onChange={setProfile} t={t}/>{!inviteCode&&<fieldset className="inl-host-mode"><legend>{t('部屋を作るときのホスト','Host role')}</legend>
         <label><input type="radio" name="inl-host-mode" checked={!hostSpectates} onChange={()=>setHostSpectates(false)}/>{t('参加する','Play')}</label>
         <label><input type="radio" name="inl-host-mode" checked={hostSpectates} onChange={()=>setHostSpectates(true)}/>{t('観戦する','Spectate')}</label>
