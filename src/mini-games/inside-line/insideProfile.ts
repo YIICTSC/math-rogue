@@ -13,6 +13,12 @@ export function insideInviteFromSearch(search:string){
  const value=query.get('inside')?.toUpperCase();
  return [...query].length===1&&value&&/^[2-9A-HJ-NP-Z]{10}$/.test(value)?value:undefined;
 }
+export function insideEntryFromSearch(search:string):{inviteCode?:string}|undefined{
+ const inviteCode=insideInviteFromSearch(search);
+ if(inviteCode)return {inviteCode};
+ const query=new URLSearchParams(search);
+ return [...query].length===1&&query.get('play')==='inside-line'?{}:undefined;
+}
 export function buildInsideInvite(href:string,code:string){
  const url=new URL(href);url.search='';url.hash='';url.searchParams.set('inside',code);return url.href;
 }

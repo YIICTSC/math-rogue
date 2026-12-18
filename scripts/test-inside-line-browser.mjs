@@ -6,7 +6,12 @@ import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import {build} from 'esbuild';
 const audioFixture={name:'inside-audio-recorder',setup:b=>b.onLoad({filter:/services\/audioService\.ts$/},()=>({loader:'ts',contents:`const cue=(type)=>{(window.insideCues??=[]).push(type);};export const audioService={acquireBgmScene(type){cue(type);return Object.assign(()=>cue('release'),{update(next){cue(next);}});},setBgmMode(mode){window.insideBgmMode=mode;},setBgmVolume(){},unlockAudio:async()=>true,handleAppBackground(){},handleAppForeground:async()=>{}};`}))};
-const fixture="import React from 'react';import{createRoot}from 'react-dom/client';import InsideLine from './src/mini-games/inside-line/InsideLine';import {insideInviteFromSearch} from './src/mini-games/inside-line/insideProfile';createRoot(document.getElementById('root')).render(React.createElement(InsideLine,{inviteCode:insideInviteFromSearch(location.search),onBack:()=>document.body.textContent='Back'}));";
+// Exercise the real index and standalone shell. Leave unrelated games and
+// the service worker out of the fixture without replacing the URL decision.
+const shellFixture={name:'unrelated-apps',setup:b=>{
+ b.onResolve({filter:/^\.\/(?:src\/(?:App|styles\.css|quiz-show\/QuizShow|services\/webAssetCacheService)|mini-games\/(?:star-rescue\/StarRescue|arduboy\/ArduboySimulator))$/},({path})=>({namespace:'unrelated',path}));
+ b.onLoad({filter:/.*/,namespace:'unrelated'},({path})=>({loader:'jsx',resolveDir:process.cwd(),contents:path.endsWith('webAssetCacheService')?'export const registerWebServiceWorker=async()=>undefined;':path.endsWith('.css')?'':"import React from 'react';export default ()=> <div data-testid='ordinary-app'/>;"}));
+}};
 let outputFiles;
 const live=process.env.INSIDE_LIVE==='1', peers=new Map();
 const server=createServer((req,res)=>{
@@ -31,7 +36,7 @@ signal.on('connection',(socket,req)=>{
 let browser;
 try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- ({outputFiles}=await build({stdin:{contents:fixture,resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'browser',write:false,outdir:'virtual-build',entryNames:'fixture',define:{'process.env.NODE_ENV':'"production"'},loader:{'.webp':'dataurl'},plugins:live?[audioFixture]:[audioFixture,{
+ ({outputFiles}=await build({entryPoints:{fixture:'index.tsx'},bundle:true,platform:'browser',write:false,outdir:'virtual-build',entryNames:'fixture',define:{'process.env.NODE_ENV':'"production"','import.meta.env':'{}'},loader:{'.webp':'dataurl'},plugins:live?[audioFixture,shellFixture]:[audioFixture,shellFixture,{
   name:'hermetic-peerjs-signaling',setup:b=>b.onLoad({filter:/insideNetwork\.ts$/},async ({path})=>{
    const source=await readFile(path,'utf8');
    const from="const configure={host:'0.peerjs.com',port:443,secure:true,path:'/'};";
@@ -45,14 +50,22 @@ try{
  const url='http://127.0.0.1:'+server.address().port+'/';
  const phase=(p,name)=>p.locator('[data-phase="'+name+'"]').waitFor({timeout:22000});
  const button=(p,name)=>p.getByRole('button',{name,exact:true});
- await Promise.all(pages.map(p=>p.goto(url,{waitUntil:'domcontentloaded'})));
  const host=pages[0];
+ await host.goto(url+'?play=inside-line&adminDebug=1');
+ await host.getByTestId('ordinary-app').waitFor();
+ await host.evaluate(()=>localStorage.setItem('pixel_spire_current_assignment_v1','{}'));
+ await host.goto(url+'?play=inside-line');
+ await host.getByRole('status').getByText('かだい・がくしゅうかんり中は このリンクから あそべません。').waitFor();
+ await host.evaluate(()=>localStorage.removeItem('pixel_spire_current_assignment_v1'));
+ await host.goto(url+'?play=inside-line');
+ await phase(host,'entry');
+ assert.equal(await host.getByText('DEBUG',{exact:true}).count(),0);
  await host.waitForFunction(()=>document.querySelector('.inl-title-art')?.naturalWidth>100);
  assert((await host.evaluate(()=>window.insideCues??[])).includes('paper_plane_setup'));
  await button(host,'部屋をつくる').click();await phase(host,'lobby');
  const code=await host.getByTestId('inside-invite').innerText();
  for(const [index,guest] of pages.slice(1).entries()){
-  await guest.goto(url+'?inside='+code);
+  await guest.goto(url+'?inside='+code);await phase(guest,'entry');
   assert.equal(await button(guest,'部屋をつくる').count(),0);
   assert.equal(await guest.getByLabel('招待コード').inputValue(),code);
   const nickname='テスト探偵 '+(index+1);
@@ -140,6 +153,14 @@ try{
  for(const type of ['paper_plane_setup','rest','event','math','poker_play','victory'])assert(cues.includes(type),type);
  assert.equal(cues.filter(type=>type==='math').length,1);
  assert.equal(cues.filter(type=>type==='poker_play').length,1);
+ for(const p of [pages[1],host]){
+  const before=p.url();
+  await button(p,'戻る').click();
+  await button(p,'退出する').click();
+  await phase(p,'entry');
+  assert.equal(p.url(),before);
+  assert.equal(await p.getByTestId('ordinary-app').count(),0);
+ }
  assert.deepEqual(errors,[]);
  console.log('PASS 3 independent browser players: join, private topic, question, answer, guessing and two votes');
 }finally{await browser?.close();for(const client of signal.clients)client.terminate();signal.close();await new Promise(resolve=>server.close(resolve));}

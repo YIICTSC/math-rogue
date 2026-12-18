@@ -28,11 +28,11 @@ function useReady() {
     return () => cancelAnimationFrame(frame);
   }, []);
 }
-type StandaloneMode = 'star-rescue' | 'arduboy';
+type StandaloneMode = 'star-rescue' | 'arduboy' | 'inside-line';
 function Notice({message,mode}: {message: string;mode:StandaloneMode}) {
   useReady();
   return <div role="status" data-rescue-restricted={mode==='star-rescue'?'':undefined} data-arduboy-restricted={mode==='arduboy'?'':undefined} style={{padding:'2rem',textAlign:'center'}}>
-    <h1>{document.title}</h1><p>{message}</p>
+    <h1>{mode==='inside-line'?'インサイドライン':document.title}</h1><p>{message}</p>
   </div>;
 }
 
@@ -79,7 +79,16 @@ const Pocket = deferredScreen<{onPlayingChange:(playing:boolean)=>void}>(async (
   return {default:Game};
 }, {startup:true});
 
-export default function RescueOnly({mode='star-rescue'}:{mode?:StandaloneMode}) {
+const Inside = deferredScreen<{onPlayingChange:(playing:boolean)=>void;inviteCode?:string}>(async () => {
+  const {default:InsideLine} = await import('./mini-games/inside-line/InsideLine');
+  function Game({onPlayingChange,inviteCode}:{onPlayingChange:(playing:boolean)=>void;inviteCode?:string}) {
+    useReady();
+    return <InsideLine languageMode={language} direct inviteCode={inviteCode} onPlayingChange={onPlayingChange}/>;
+  }
+  return {default:Game};
+}, {startup:true});
+
+export default function RescueOnly({mode='star-rescue',inviteCode}:{mode?:StandaloneMode;inviteCode?:string}) {
   const [message, setMessage] = useState(() => restriction());
   const [playing, setPlaying] = useState(false);
   const clock = useRef({date:getLocalDateString(), seconds:Number(getDailyPlayTime()) || 0});
@@ -120,8 +129,9 @@ export default function RescueOnly({mode='star-rescue'}:{mode?:StandaloneMode}) 
     };
   }, [playing]);
   const pocket = mode === 'arduboy';
-  const Root = pocket ? 'div' : 'main';
-  return <Root data-rescue-only={!pocket?'':undefined} data-arduboy-only={pocket?'':undefined} style={{height:'100dvh',width:'100%',overflow:'hidden',background:'#07152e',color:'white'}}>
-    {message ? <Notice message={message} mode={mode}/> : pocket ? <Pocket onPlayingChange={setPlaying}/> : <Flight onPlayingChange={setPlaying}/>}
+  const inside = mode === 'inside-line';
+  const Root = pocket || inside ? 'div' : 'main';
+  return <Root data-rescue-only={mode==='star-rescue'?'':undefined} data-inside-only={inside?'':undefined} data-arduboy-only={pocket?'':undefined} style={{height:'100dvh',width:'100%',overflow:'hidden',background:'#07152e',color:'white'}}>
+    {message ? <Notice message={message} mode={mode}/> : inside ? <Inside onPlayingChange={setPlaying} inviteCode={inviteCode}/> : pocket ? <Pocket onPlayingChange={setPlaying}/> : <Flight onPlayingChange={setPlaying}/>}
   </Root>;
 }

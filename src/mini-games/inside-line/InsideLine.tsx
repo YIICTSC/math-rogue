@@ -9,14 +9,14 @@ import {buildInsideInvite,INSIDE_ICONS,type InsideProfile} from './insideProfile
 const phases={lobby:['待合室','Lobby'],topic:['お題を確認','Check topic'],insider:['インサイダーの確認','Insider check'],question:['質問タイム','Question time'],answer:['回答を待つ','Waiting for a reply'],judge:['第1投票','First vote'],suspect:['第2投票','Second vote'],result:['推理結果','Round results']} as const;
 const questionExamples=[[["なかま","Category"],[["食べ物ですか？","Is it food?"],["生き物ですか？","Is it a living thing?"],["道具ですか？","Is it a tool?"],["場所ですか？","Is it a place?"]]],[["見た目・特徴","Appearance"],[["片手で持てますか？","Can you hold it in one hand?"],["人より大きいですか？","Is it larger than a person?"],["自分で動きますか？","Does it move on its own?"],["音が出ますか？","Does it make a sound?"]]],[["見つかる場所・使い方","Where and how"],[["外で見つかりますか？","Can you find it outdoors?"],["学校で見かけますか？","Do you see it at school?"],["家の中で使いますか？","Is it used at home?"],["人が作ったものですか？","Is it made by people?"]]]] as const;
 const roleEn={'回答者':'Answerer','インサイダー':'Insider','参加者':'Investigator','観戦':'Spectator'} as const;
-export default function InsideLine({onBack,languageMode,inviteCode}:{onBack:()=>void;languageMode?:string;inviteCode?:string}){
+export default function InsideLine({onBack,languageMode,inviteCode,direct=false,onPlayingChange}:{onBack?:()=>void;languageMode?:string;inviteCode?:string;direct?:boolean;onPlayingChange?:(playing:boolean)=>void}){
   const t=(ja:string,en:string)=>languageMode==='ENGLISH'?en:ja;
   const [state,setState]=useState<View>(),[code,setCode]=useState(inviteCode??''),[room,setRoom]=useState('');
   const [profile,setProfile]=useState<InsideProfile>({name:'',icon:INSIDE_ICONS[0]});
   const [hostSpectates,setHostSpectates]=useState(false);
   const [profileOpen,setProfileOpen]=useState(false),[linkFallback,setLinkFallback]=useState(false);
   const [draft,setDraft]=useState(''),[copy,setCopy]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
-  useInsideMusic(!!inviteCode,state?.phase??'entry',state?.found===true);
+  useInsideMusic(direct||!!inviteCode,state?.phase??'entry',state?.found===true);
   const [time,setTime]=useState(Date.now()),[exit,setExit]=useState(false);
   const offset=useRef(0),wire=useRef<ReturnType<typeof connectInside>|null>(null);
   const transcript=useRef<HTMLDivElement>(null);
@@ -33,7 +33,14 @@ export default function InsideLine({onBack,languageMode,inviteCode}:{onBack:()=>
       wire.current=connectInside(mode,code,(view,key,shift)=>{setState(view);setRoom(key);offset.current=shift;setBusy(false);},message=>{wire.current=null;setError(message);setBusy(false);setState(undefined);setRoom('');},profile,hostSpectates);
     }catch{setError(t('接続を開始できませんでした。','Could not start the connection.'));setBusy(false);}
   };
-  const back=()=>{wire.current?.dispose();wire.current=null;onBack();};
+  const playing=!!state&&state.phase!=='lobby'&&state.phase!=='result';
+  useEffect(()=>{onPlayingChange?.(playing);},[onPlayingChange,playing]);
+  const back=()=>{
+    wire.current?.dispose();wire.current=null;
+    if(!direct){onBack?.();return;}
+    setState(undefined);setRoom('');setBusy(false);setExit(false);setError('');
+    setDraft('');setCopy(false);setLinkFallback(false);setProfileOpen(false);
+  };
   const a=(type:string,extra?:Record<string,unknown>)=>wire.current?.act({type,...extra});
   const send=(type:'ask'|'guess')=>{if(draft.trim()&&a(type,{text:draft.trim()}))setDraft('');};
   const label=(id?:string)=>{
@@ -52,8 +59,8 @@ export default function InsideLine({onBack,languageMode,inviteCode}:{onBack:()=>
   };
   const headline=state?t(phases[state.phase][0],phases[state.phase][1]):t('招待制のオンライン推理','Private online deduction');
   return <div className="inl" data-testid="inside-line" data-phase={state?.phase??'entry'}>
-    <header><button className="inl-back" type="button" onClick={()=>state||busy?setExit(true):back()}>{t('戻る','Back')}</button><div className="inl-brand"><b>INSIDE LINE</b><small>{t('インサイドライン','DEDUCTION ROOM')}</small></div>
-      <span className="inl-count">{state?state.players.length+'/40':inviteCode?'INVITE':'DEBUG'}</span></header>
+    <header>{direct&&!state&&!busy?<span/>:<button className="inl-back" type="button" onClick={()=>state||busy?setExit(true):back()}>{t('戻る','Back')}</button>}<div className="inl-brand"><b>INSIDE LINE</b><small>{t('インサイドライン','DEDUCTION ROOM')}</small></div>
+      <span className="inl-count">{state?state.players.length+'/40':inviteCode?'INVITE':direct?'ONLINE':'DEBUG'}</span></header>
     {!state?<main className="inl-home">
       <section className="inl-ticket inl-title-card">
         <img className="inl-title-art" src={titleIllustration} alt={t('青空の下、仲間とヒントを見つける探偵たち','Young investigators sharing clues under a blue sky')} width="1200" height="672" decoding="async"/>
