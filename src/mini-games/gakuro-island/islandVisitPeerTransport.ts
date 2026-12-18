@@ -273,13 +273,22 @@ export function createIslandVisitPeerAdapter({project,options=peerOptions(),fact
    let p:Peer;
    try{p=factory(role==='host'?PREFIX+code:undefined,options);}catch{failConnect();return;}
    peer=p;handshake=setTimeout(()=>failConnect(),DEADLINE);
-   p.on('error',error=>failConnect(role==='guest'&&error.type==='peer-unavailable'?'invite':'signal'));
-   p.on('disconnected',()=>failConnect());
+   // Losing signaling is not the same as losing an established data channel.
+   const running=()=>focused===socket&&peer===p&&socket.readyState===1&&(role==='host'||!!link?.open);
+   p.on('error',error=>{
+    if(running()&&['network','disconnected','server-error','socket-error','socket-closed'].includes(error.type))return;
+    failConnect(role==='guest'&&error.type==='peer-unavailable'?'invite':'signal');
+   });
+   p.on('disconnected',()=>{
+    if(focused!==socket||peer!==p)return;
+    if(!running()){failConnect();return;}
+    if(!p.destroyed&&p.disconnected)try{p.reconnect();}catch{/* Keep the existing data channel. */}
+   });
    p.on('close',()=>failConnect());
    if(role==='host')p.on('connection',admit);
    else p.on('connection',guest=>guest.close());
    p.on('open',()=>{
-    if(focused!==socket||peer!==p)return;
+    if(focused!==socket||peer!==p||socket.readyState!==0)return;
     const done=()=>{if(handshake!==null)clearTimeout(handshake);handshake=null;socket.start();};
     if(role==='host'){
      try{if(prepareLiveHost&&!prepareLiveHost()){failConnect();return;}}catch{failConnect();return;}
