@@ -14,7 +14,7 @@ export default function AvatarCreator({ value, onChange, languageMode, activity 
   const editor = useRef<HTMLElement>(null);
   const selectSection = (next: StudioSection) => {
     setSection(next);
-    const scroll = editor.current?.closest<HTMLElement>('.gk-entry-avatar, .online-collection-controls');
+    const scroll = editor.current?.closest<HTMLElement>('.gk-entry-avatar');
     // Tabs should never leave the new panel scrolled to a previous panel's bottom.
     if (scroll) scroll.scrollTop = 0;
   };
@@ -24,7 +24,7 @@ export default function AvatarCreator({ value, onChange, languageMode, activity 
   const [choosing,setChoosing]=useState(false),[group,setGroup]=useState(()=>value.protagonist?.startsWith('high-school-')?'high-school-':value.protagonist?.startsWith('magic-')?'magic-':'elementary-');
   useEffect(()=>{if(!choosing){trigger.current?.focus({preventScroll:true});trigger.current=null;}},[choosing]);
   const t = (text: string) => trans(text, languageMode);
-  const options=(label:string,key:'faceShape'|'faceStyle'|'eyeStyle',values:readonly string[]) => <fieldset><legend>{t(label)}</legend><div className={`gk-avatar-options gk-${key}`}>{values.map((name,i)=><button type="button" key={name} aria-pressed={(value[key]??0)===i} onClick={()=>onChange({...value,[key]:i})}>{<AvatarOptionGlyph kind={key} index={i}/>}<span>{t(name)}</span></button>)}</div></fieldset>;
+  const options=(label:string,key:'faceShape'|'faceStyle'|'eyeStyle',values:readonly string[]) => <fieldset><legend>{t(label)}</legend><div className={`gk-avatar-options gk-${key}`}>{values.map((name,i)=><button type="button" key={name} aria-pressed={(value[key]??0)===i} onClick={()=>onChange({...value,[key]:i})}><AvatarOptionGlyph kind={key} index={i}/><span>{t(name)}</span></button>)}</div></fieldset>;
   const colors = (label: string, key: 'body' | 'outfit' | 'hair' | 'bottom' | 'kartColor', palette: string[]) => <fieldset><legend>{t(label)}</legend><div className="gk-avatar-swatches">{palette.map((color, i) => <button type="button" key={color} aria-label={`${t(label)} ${i + 1}`} aria-pressed={(!value.originalColors||key==='kartColor')&&(value[key]??(key==='kartColor'?value.outfit:7)) === i} style={{ '--swatch': color } as React.CSSProperties} onClick={() => onChange({ ...value, [key]: i, ...(key==='kartColor'?{}:{originalColors:false}) })}><span />{(!value.originalColors||key==='kartColor')&&(value[key]??(key==='kartColor'?value.outfit:7)) === i && <b aria-hidden="true">✓</b>}</button>)}</div></fieldset>;
   return <section ref={editor} className="gk-avatar-editor gk-avatar-studio" aria-label={t('キャラクタークリエイト')}>
     <KartAvatarStudio value={value} onChange={onChange} languageMode={languageMode} section={section} setSection={selectSection} activity={activity}/>

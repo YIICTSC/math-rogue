@@ -74,3 +74,5 @@
 
 .gk-avatar-studio *, .gk-avatar-studio *::before, .gk-avatar-studio *::after {box-sizing:border-box}
 .gk-avatar-studio button:focus-visible {outline:3px solid var(--studio-aqua);outline-offset:2px}
+/* The guided flow is a focused alternate path, rather than another editor layered above the older fields. */
+.gk-avatar-studio:has(.gk-studio-guide) > :is(.gk-studio-nav,fieldset,div) {display:none}
