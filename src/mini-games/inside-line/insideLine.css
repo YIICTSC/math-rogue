@@ -105,3 +105,6 @@
 
 .inl-controls>.inl-private-topic{justify-content:center;align-items:center;gap:8px;padding:4px 8px;border:1px solid #829cbb66;border-radius:6px;background:#244760;color:var(--mint);font-size:.9rem}
 .inl-private-topic strong{color:#fff;overflow-wrap:anywhere}
+
+.inl .inl-controls>.inl-topic-toggle{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;min-height:36px;color:var(--mint);border-color:#829cbb66;background:#244760}
+.inl-topic-toggle small{color:#d8e7f2;border-bottom:1px solid currentColor}

@@ -118,6 +118,10 @@ try{
  const ordinary=pages.find(p=>p!==insider&&p!==answerer);
  assert.equal(await ordinary.getByTestId('inside-topic').count(),0);
  assert.equal(await insider.locator('.inl-controls').getByTestId('inside-topic').innerText(),topic);
+ await button(insider,'お題を隠す').click();
+ assert.equal(await insider.getByTestId('inside-topic').count(),0);
+ await button(insider,'お題を表示').press('Enter');
+ assert.equal(await insider.getByTestId('inside-topic').innerText(),topic);
  for(const p of [answerer,ordinary]){
   await p.getByTestId('inside-role-confirmation').getByText('あなたはインサイダーではありません',{exact:true}).waitFor();
   assert.equal(await p.getByTestId('inside-topic').count(),0);
@@ -130,6 +134,10 @@ try{
  for(const p of pages)if(p!==insider)await button(p,'確認した').click();
  await Promise.all(pages.map(p=>phase(p,'question')));
  assert.equal(await ordinary.locator('.inl-private-topic').count(),0);
+ await button(answerer,'お題を隠す').click();
+ assert.equal(await answerer.getByTestId('inside-topic').count(),0);
+ await button(answerer,'お題を表示').click();
+ assert.equal(await answerer.getByTestId('inside-topic').innerText(),topic);
  for(const p of pages)assert.match(await p.getByTestId('inside-round-clock').innerText(),/^全体 (2:00|1:5[5-9])$/);
  let asker;for(const p of pages)if(await p.getByLabel('あなたの順番です').count())asker=p;
  assert(asker);

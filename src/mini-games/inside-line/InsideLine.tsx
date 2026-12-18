@@ -18,6 +18,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   const [draft,setDraft]=useState(''),[copy,setCopy]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   useInsideMusic(direct||!!inviteCode,state?.phase??'entry',state?.found===true);
   const [showRole,setShowRole]=useState(false);
+  const [hiddenTopic,setHiddenTopic]=useState(false);
   const [time,setTime]=useState(Date.now()),[exit,setExit]=useState(false);
   const offset=useRef(0),wire=useRef<ReturnType<typeof connectInside>|null>(null);
   const transcript=useRef<HTMLDivElement>(null);
@@ -29,6 +30,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   useEffect(()=>{if(transcript.current)transcript.current.scrollTop=transcript.current.scrollHeight;},[last?.text,last?.by,state?.chat.length,state?.phase]);
   useEffect(()=>setDraft(''),[state?.round,state?.turn]);
   useEffect(()=>setShowRole(false),[room,state?.round,state?.phase]);
+  useEffect(()=>setHiddenTopic(false),[room,state?.round]);
   const connect=(mode:'host'|'join')=>{
     if(busy||inviteCode&&mode==='host'||mode==='join'&&code.length!==10)return;
     wire.current?.dispose();setError('');setBusy(true);
@@ -70,6 +72,14 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
     try{await navigator.clipboard.writeText(inviteUrl);setCopy(true);setLinkFallback(false);}
     catch{setLinkFallback(true);}
   };
+  const mayShowTopic=!!state?.topic&&state.phase!=='result'&&(state.phase!=='insider'||state.role==='インサイダー');
+  const renderTopic=()=>state?.topic&&<button type="button" className="inl-private-topic inl-topic-toggle"
+    aria-expanded={!hiddenTopic} aria-label={hiddenTopic?t('お題を表示','Show topic'):t('お題を隠す','Hide topic')}
+    onClick={()=>setHiddenTopic(v=>!v)}>
+    <span>{t('お題','Topic')}</span>
+    {!hiddenTopic&&<strong data-testid="inside-topic">{state.topic}</strong>}
+    <small>{hiddenTopic?t('表示する','Show'):t('隠す','Hide')}</small>
+  </button>;
   const headline=state?t(phases[state.phase][0],phases[state.phase][1]):t('招待制のオンライン推理','Private online deduction');
   return <div className="inl" data-testid="inside-line" data-phase={state?.phase??'entry'} data-urgency={urgency}>
     <header>{direct&&!state&&!busy?<span/>:<button className="inl-back" type="button" onClick={()=>state||busy?setExit(true):back()}>{t('戻る','Back')}</button>}<div className="inl-brand"><b>INSIDE LINE</b><small>{t('インサイドライン','DEDUCTION ROOM')}</small></div>
@@ -119,9 +129,8 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
         </div>
       </>}
       <div className="inl-controls">
-        {state.phase==='insider'&&state.role!=='観戦'?
-          <div className="inl-private-topic" data-testid="inside-role-confirmation"><span>{t('確認','Check')}</span><strong data-testid={state.role==='インサイダー'?'inside-topic':undefined}>{state.role==='インサイダー'?state.topic:t('あなたはインサイダーではありません','You are not the Insider.')}</strong></div>
-          :state.topic&&state.phase!=='result'&&<div className="inl-private-topic"><span>{t('お題','Topic')}</span><strong data-testid="inside-topic">{state.topic}</strong></div>}
+        {mayShowTopic?renderTopic():state.phase==='insider'&&state.role!=='観戦'&&
+          <div className="inl-private-topic" data-testid="inside-role-confirmation"><span>{t('確認','Check')}</span><strong>{t('あなたはインサイダーではありません','You are not the Insider.')}</strong></div>}
         {state.phase==='lobby'&&(host?<button type="button" disabled={state.players.length<3} onClick={()=>a('start')}>{t('ゲーム開始','Start round')}</button>:<p>{t('ホストが開始するまでお待ちください。','Waiting for the host to start.')}</p>)}
         {state.phase==='topic'&&(state.role==='回答者'?<><p>{t('このお題の意味は分かりますか？','Do you know what the topic means?')}</p><div><button type="button" onClick={()=>a('ready')}>{t('分かる','I know it')}</button><button type="button" onClick={()=>a('replace')}>{t('お題を変える','Change topic')}</button></div></>:<p>{t('回答者がお題を確認中です。','The Answerer is checking the topic.')}</p>)}
         {state.phase==='insider'&&<><p>{t('準備ができたら「確認した」を押してください。','Press Confirm when you’re ready.')}</p>
