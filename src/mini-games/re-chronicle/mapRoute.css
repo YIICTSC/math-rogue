@@ -15,3 +15,49 @@
  .rc-map:has(.rc-map-route-guide) .rc-map-graph{grid-row:2/4;grid-column:1;width:min(100%,max(280px,calc(104dvh - 75px)))}
  .rc-map-route-guide,.rc-map:has(.rc-map-route-guide) .rc-map-detail{grid-column:2}
 }
+
+/* The atlas fills the paused game, not just the cropped field canvas. */
+.rc-field:has(.rc-map-atlas) .rc-view{position:static;overflow:visible}
+.rc-field:has(.rc-map-atlas)>:not(.rc-view){visibility:hidden}
+.rc-map.rc-map-atlas{background:#151a24;inset:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.82fr);grid-template-rows:auto auto minmax(0,1fr);align-items:stretch;align-content:stretch;overflow:hidden;padding:clamp(6px,1.6vw,20px);gap:.55rem}
+.rc-map.rc-map-atlas>header{grid-column:1/-1;min-width:0}
+.rc-map.rc-map-atlas>header h2{margin:0;font-family:Georgia,serif}
+.rc-map.rc-map-atlas .rc-map-route-guide{grid-column:2;grid-row:2;align-self:start;width:100%;max-height:25vh;overflow:auto}
+.rc-map.rc-map-atlas .rc-map-detail{grid-column:2;grid-row:3;overflow:auto;min-height:0;max-width:none;width:100%;align-self:stretch;overscroll-behavior:contain}
+.rc-atlas{grid-column:1;grid-row:2/4;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0;gap:4px}
+.rc-atlas-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px;color:#f3cf9b;font-size:.75rem}
+.rc-atlas-tools>span{font-weight:700;margin-inline-end:auto}
+.rc-atlas-tools output{font-variant-numeric:tabular-nums;text-align:center;min-width:2.5em}
+.rc-atlas-tools button{min-height:32px;padding:.18rem .45rem;display:inline-flex;align-items:center}
+.rc-atlas-tools button:disabled{opacity:.45}
+.rc-atlas-window{position:relative;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;
+ border:1px solid #526170;border-radius:6px;scrollbar-color:#647886 #17212a;user-select:none;
+ background-color:#151e27;background-image:linear-gradient(#25414b44 1px,transparent 1px),linear-gradient(90deg,#25414b44 1px,transparent 1px);background-size:21px 21px}
+.rc-atlas-window:focus-visible{outline:2px solid #a2e9dc;outline-offset:-2px}
+.rc-atlas-board{position:relative;box-sizing:content-box;margin:auto;align-self:center}
+.rc-atlas-board svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rc-atlas-board path{fill:none;stroke-linecap:square;stroke-linejoin:miter;vector-effect:non-scaling-stroke}
+.rc-atlas-trench{stroke:#182029;stroke-width:8px}
+.rc-atlas-link{stroke:#95b4bf;stroke-width:3px}
+.rc-atlas-link.rc-atlas-locked{stroke:#d7a4a5;stroke-dasharray:4 4}
+.rc-atlas-link.rc-map-guided{stroke:#99f3d5;stroke-width:4px}
+.rc-map button.rc-atlas-chamber{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;flex-direction:row;gap:.2em;padding:1px .25em;
+ border:2px solid #96afbb;box-shadow:inset 0 0 0 2px #344957;background:#283c49;color:#eaf2f2;border-radius:2px;
+ font-size:clamp(.63rem,.8vw,.76rem);line-height:1.06;min-height:32px;max-width:none;user-select:none;overflow-wrap:anywhere}
+.rc-map button.rc-atlas-chamber[data-known=false]{background:#212631;color:#e1d1be;border-style:dashed;box-shadow:none}
+.rc-map button.rc-atlas-chamber[aria-current=location]{color:#fff1cf;border-color:#ffcc7b;background:#524234}
+.rc-map button.rc-atlas-chamber[aria-pressed=true]{outline:2px solid #b4f2db;outline-offset:2px}
+.rc-map button.rc-atlas-chamber:focus-visible{outline:3px solid white;outline-offset:3px}
+.rc-atlas-legend{display:flex;flex-wrap:wrap;gap:2px .6em;color:#dcd9cd;font-size:.65rem;line-height:1.2;margin:0}
+.rc-atlas-legend span:first-child{color:#ffda9d}.rc-atlas-legend span:last-child{color:#a6e4cc}
+@media(max-width:580px) and (orientation:portrait){
+ .rc-map.rc-map-atlas{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.7fr) auto minmax(80px,.8fr);gap:5px}
+ .rc-map.rc-map-atlas .rc-atlas{grid-column:1;grid-row:2}
+ .rc-map.rc-map-atlas .rc-map-route-guide{grid-column:1;grid-row:3;max-height:17vh}
+ .rc-map.rc-map-atlas .rc-map-detail{grid-column:1;grid-row:4}
+}
+@media(max-height:410px) and (orientation:landscape){
+ .rc-map.rc-map-atlas{padding:4px 7px;gap:3px .5rem}
+ .rc-map.rc-map-atlas>header button,.rc-atlas-tools button{min-height:28px}
+ .rc-atlas{gap:2px}.rc-atlas-tools>span{font-size:.66rem}.rc-map-detail p{font-size:.72rem}
+}
