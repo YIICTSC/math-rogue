@@ -49,4 +49,4 @@ jobs:
       - run: node scripts/test-vr-royale.mjs
       - run: pnpm run server:build
       - run: node scripts/test-gakuro-monsters-online-server.mjs
-      - run: pnpm exec tsc --noEmit
+      - run: pnpm run typecheck
