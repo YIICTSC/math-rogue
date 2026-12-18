@@ -318,9 +318,16 @@
 }
 
 .re-chronicle .rc-hud .rc-switch {
-  flex:none; width:44px; min-width:44px; height:44px; padding:6px;
+  flex:none; flex-direction:column; gap:1px; min-width:50px; height:44px; padding:2px 6px;
+  background:#362843; border-color:#efbc80; color:#ffe2a9;
+  font-size:12px; line-height:1.1; font-weight:700;
 }
-.rc-hud .rc-switch svg {width:24px;height:24px;}
+.rc-hud .rc-switch svg {width:20px;height:20px;}
+.re-chronicle :is(.rc-hud,.rc-controls) button {
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+}
+.re-chronicle :is(.rc-hud,.rc-controls) button > * {pointer-events:none;}
+.re-chronicle .rc-field[data-fullscreen] .rc-hud:not([inert]) {position:relative;z-index:3;}
 @media (orientation:portrait) {
   .re-chronicle .rc-field:not([data-fullscreen]) .rc-controls {position:relative;}
   .re-chronicle .rc-field:not([data-fullscreen]) .rc-context {

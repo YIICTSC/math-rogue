@@ -1286,3 +1286,12 @@ assert.equal(readChronicleSave(),null);
 clearChronicleSave();
 assert.equal(storage.size, 0);
 console.log('PASS RE:CHRONICLE Twin-Sky Warden, Echo Classroom, Last Bell retry and duo victory, school return, postgame and v1–v16 saves.');
+
+// Repeated taps during recovery must not cancel a pending swap.
+{
+  const queued=createChronicle({...newChronicleProgress(),room:'basement',cleared:true,leap:true,akariJoined:true});
+  queued.player.attack=12;
+  for(let i=0;i<16;i++)stepChronicle(queued,{...neutralInput,swap:i===0||i===3});
+  assert.equal(queued.progress.hero,'akari');
+  assert.equal(queued.swapQueued,false);
+}

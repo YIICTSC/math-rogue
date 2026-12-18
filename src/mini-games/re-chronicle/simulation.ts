@@ -1236,7 +1236,7 @@ export function stepChronicle(game: Game, input: Input) {
   if(!game.score.ailments.hush)queueChronicleCombat(game.combat,input.commandDirection??null,!!input.technique,game.player.face);
   else clearChronicleInput(game.combat);
   if(input.score)game.score.pending=input.score;
-  if (input.swap && game.progress.akariJoined) game.swapQueued = !game.swapQueued;
+  if (input.swap && game.progress.akariJoined) game.swapQueued = true;
   if (game.hitStop>0){game.hitStop--;return;}
   game.tick++;
   tickChronicleCombat(game.combat);

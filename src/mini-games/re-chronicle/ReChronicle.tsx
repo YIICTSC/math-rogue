@@ -590,11 +590,15 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const techniquesOpen=useRef(false);
   const techniquesButton=useRef<HTMLButtonElement>(null);
   const [showTechniques,setShowTechniques]=useState(false);
+  const pendingRoster=useRef(false);
   const toggleRoster=()=>{
     const current=game.current;
     if(!current||practice.current||!dungeons2Unlocked(current.progress)||mapOpen.current||meetingOpen.current||lessonOpen.current||
       equipmentOpen.current||techniquesOpen.current)return;
-    if(!rosterOpen.current&&(current.player.attack||current.player.dash||current.player.hurt||current.combat.cast))return;
+    if(!rosterOpen.current&&(current.player.attack||current.player.dash||current.player.hurt||current.combat.cast)){
+      pendingRoster.current=true;
+      return;
+    }
     resetInput();
     rosterOpen.current=!rosterOpen.current;setShowRoster(rosterOpen.current);stopChronicleVoice();
     if(!rosterOpen.current)requestAnimationFrame(()=>rosterButton.current?.focus());
@@ -693,6 +697,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   };
   const cast=()=>queueCombat(input.current,'technique');
   const resetInput=()=>{
+    pendingRoster.current=false;
     mobilityTap.current=undefined;
     input.current.held.clear(); input.current.taps.clear(); input.current.edges.length=0; commandStick.current=null;scoreTaps.current.length=0;
     if(game.current){game.current.score.aim=null;game.current.score.pending=undefined;}
@@ -864,6 +869,12 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(interlude){
               resetInput();meetingOpen.current=true;setDialogueIndex(0);setMeeting(interlude);accumulator=0;break;
             }
+            if(pendingRoster.current&&!current.player.attack&&!current.player.dash&&!current.player.hurt&&!current.combat.cast){
+              pendingRoster.current=false;
+              toggleRoster();
+              accumulator=0;
+              break;
+            }
           }
         }else accumulator=0;
         last=now;
@@ -922,12 +933,20 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     const up=(event:KeyboardEvent)=>{input.current.held.delete(event.code);};
     window.addEventListener('keydown',down);
     window.addEventListener('keyup',up);
+    // A released finger may land outside the button if capture was lost.
+    const releasePointer=(event:globalThis.PointerEvent)=>input.current.held.delete(`pointer:${event.pointerId}`);
+    window.addEventListener('pointerup',releasePointer,true);
+    window.addEventListener('pointercancel',releasePointer,true);
+    window.addEventListener('pagehide',resetInput);
     window.addEventListener('blur',resetInput);
     document.addEventListener('visibilitychange',resetInput);
     return ()=>{
       stopped=true;cancelAnimationFrame(frame);school?.dispose();
       window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);
       window.removeEventListener('blur',resetInput);document.removeEventListener('visibilitychange',resetInput);
+      window.removeEventListener('pointerup',releasePointer,true);
+      window.removeEventListener('pointercancel',releasePointer,true);
+      window.removeEventListener('pagehide',resetInput);
       // Rotation replaces the renderer, not the keyboard. Pointer captures and
       // gamepad samples are refreshed independently on the new surface.
       for(const id of input.current.held.keys())if(!resolveChronicleKey(currentControls.current,id))input.current.held.delete(id);
@@ -938,7 +957,9 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     onPointerDown:(event:PointerEvent<HTMLButtonElement>)=>{
       if(event.button!==0)return;
       event.preventDefault();
-      event.currentTarget.setPointerCapture(event.pointerId);
+      // Safari can invalidate a pointer during a resize, before capture.
+      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* window release fallback */ }
+      input.current.held.delete(`pointer:${event.pointerId}`);
       press(`pointer:${event.pointerId}`,command);
     },
     onPointerUp:(event:PointerEvent)=>{input.current.held.delete(`pointer:${event.pointerId}`);},
@@ -947,6 +968,15 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     onClick:(event:React.MouseEvent<HTMLButtonElement>)=>{if(event.detail===0)tap(command);},
   });
 
+  // Secondary fingers do not reliably produce click events on mobile.
+  const instant=(perform:()=>void)=>({
+    onPointerDown:(event:PointerEvent<HTMLButtonElement>)=>{
+      if(event.button!==0)return;
+      event.preventDefault();
+      perform();
+    },
+    onClick:(event:React.MouseEvent<HTMLButtonElement>)=>{if(event.detail===0)perform();},
+  });
   const action=hud?.interaction;
   const contextLabels: Partial<Record<NonNullable<typeof action>, keyof typeof message>> = {
     seedWheelClosed:'examine',bellwellClosed:'examine',
@@ -1031,9 +1061,9 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const techniqueFeedback=hud?.castFeedback==='lowMp'?t('techniqueLowMp'):hud?.castFeedback==='cooldown'?t('techniqueCooldown'):
     hud?.lastTechnique?label(CHRONICLE_TECHNIQUES[hud.lastTechnique].label,languageMode):null;
   const galleryArt=viewWidth===PORTRAIT_WIDTH?portraitArt:resonanceArt;
-  const switchButton=hud?.akariJoined&&<button className="rc-switch" ref={rosterButton} onClick={partyReady?toggleRoster:()=>tap('swap')} disabled={error||!!meeting}
-            aria-label={`${t(partyReady?'crossoverRoster':'switchHero')} · ${t(hud.hero)}`} aria-haspopup={partyReady?'dialog':undefined}><ChronicleActionIcon glyph="swap"/>{!fullscreen&&t(hud.hero)}</button>;
-  const interactButton=hud?.interaction&&(!practice.current||echoPractice.current&&isFinalEchoAction(hud?.interaction))&&<button className="rc-interact" onClick={()=>tap('interact')} disabled={error||!!meeting}><ChronicleActionIcon glyph="hand"/>{t(interactionLabel)} <kbd>{key('interact')}</kbd></button>;
+  const switchButton=hud?.akariJoined&&<button className="rc-switch" ref={rosterButton} {...instant(partyReady?toggleRoster:()=>tap('swap'))} disabled={error||!!meeting}
+            aria-label={`${t(partyReady?'crossoverRoster':'switchHero')} · ${t(hud.hero)}`} aria-haspopup={partyReady?'dialog':undefined}><ChronicleActionIcon glyph="swap"/>{fullscreen?t('switchHero'):t(hud.hero)}</button>;
+  const interactButton=hud?.interaction&&(!practice.current||echoPractice.current&&isFinalEchoAction(hud?.interaction))&&<button className="rc-interact" {...instant(()=>tap('interact'))} disabled={error||!!meeting}><ChronicleActionIcon glyph="hand"/>{t(interactionLabel)} <kbd>{key('interact')}</kbd></button>;
   return <main className="re-chronicle" data-adventure-screen data-gamepad-navigation-root data-rc-touch-hand={controlProfile.hand} data-rc-high-contrast={controlProfile.contrast||undefined}
     lang={languageMode==='ENGLISH'?'en':'ja'}>
     {endingOpen&&<Ending t={t} replay={panel==='daybreak'} onExit={panel==='daybreak'?()=>setPanel(null):dismissMeeting}/>}
