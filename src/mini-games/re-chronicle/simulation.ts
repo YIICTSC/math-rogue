@@ -1,3 +1,4 @@
+import { useSurveyReserve } from './chronicleSurveyKit.ts';
 import { flumePassagesAt } from './flumeReachRooms.ts';
 import { newFieldEncounter, strikeField, tickField, type FieldEncounter } from './fieldEncounter.ts';
 import { getEquipmentStats, restoreFieldGear } from './fieldEquipment.ts';
@@ -1248,6 +1249,7 @@ export function stepChronicle(game: Game, input: Input) {
     fightLastBell(game);
     if(!game.lastBell)return;
   }
+  if(p.hearts<=0)useSurveyReserve(game,maxChronicleHealth(game.progress),'lethal');
   if(p.hearts<=0){
     Object.assign(game,createChronicle(game.progress,game.viewWidth),{tick:game.tick});
     tell(game,'defeat');
