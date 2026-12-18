@@ -3,7 +3,7 @@ import {DedicatedConnection,vrServerUrl} from '../../services/dedicatedConnectio
 import {updateVrSettings,type VrSettings} from './roomSettings';
 import {createHostRoomCode,roomAddress,shareRoomCode,type OnlineTransport} from '../../services/onlineTransport';
 import {vrCommand,clearVrPulses} from './roomCommands';
-import {VR_PROTOCOL_VERSION,vrPacket,readVrWorld} from './vrProtocol';
+import {VR_PROTOCOL_VERSION,readVrWorld,VrPeerSnapshots} from './vrProtocol';
 import {setVrSpectator,completeQuiz,requestSupply,returnToLobby} from './onlineRules';
 import {validAvatar,defaultAvatar,type KartAvatar} from '../gakuro-kart/avatar';
 import Peer, { type DataConnection, type PeerOptions } from 'peerjs';
@@ -22,8 +22,9 @@ export class VrRoom {
   private peer: Peer | null = null; private connections = new Map<string, DataConnection>(); private timer: ReturnType<typeof setInterval> | null = null;
   private controls: Record<string, VrInput> = {}; private lastInput: Record<string, number> = {}; private closed = false;
   constructor(private update: (w: OnlineWorld) => void, private status: (s: string) => void) {}
-  private send(c: DataConnection, data: unknown) { if (c.open && (c.dataChannel?.bufferedAmount ?? 0) < 200000) c.send(JSON.stringify(data)); }
-  private emit() { if (!this.world || this.closed) return; this.update(structuredClone(this.world)); this.connections.forEach(c=>this.send(c,vrPacket(this.world!))); }
+  private snapshots=new VrPeerSnapshots<DataConnection>();
+  private send(c: DataConnection, data: unknown) { if (!c.open || (c.dataChannel?.bufferedAmount ?? 0) >= 200000) return false; try { c.send(JSON.stringify(data)); return true; } catch { return false; } }
+  private emit() { if (!this.world || this.closed) return; this.update(structuredClone(this.world)); this.connections.forEach(c=>this.snapshots.send(c,this.world!,data=>this.send(c,data))); }
   private visibility = () => { if (this.host && this.world) { this.world.paused = document.hidden||this.soloPaused||this.soloEditing; this.emit(); } };
   private async open(id?: string) {
     const env = import.meta.env;
@@ -53,7 +54,7 @@ export class VrRoom {
     const peer = await this.open(`gakuro-vr-v${VR_PROTOCOL_VERSION}-${this.code}`); this.world = createWorld(mode, missionId, lesson, limit); this.world.bombMap=bombMap;addPlayer(this.world, this.selfId, name); this.world.players[this.selfId].avatar = avatar;
     peer.on('connection', c => {
       c.on('data', raw => { if (typeof raw !== 'string' || raw.length > 2000 || !this.world) return; let d: any; try { d = JSON.parse(raw); } catch { return; }
-        if (d.type === 'hello' && d.version === VR_PROTOCOL_VERSION && validAvatar(d.avatar) && typeof d.name === 'string' && addPlayer(this.world, c.peer, d.name)) { this.world.players[c.peer].avatar = d.avatar; this.connections.set(c.peer,c);this.send(c,vrPacket(this.world,true));this.emit(); }
+        if (d.type === 'hello' && d.version === VR_PROTOCOL_VERSION && validAvatar(d.avatar) && typeof d.name === 'string' && addPlayer(this.world, c.peer, d.name)) { this.world.players[c.peer].avatar = d.avatar; this.connections.set(c.peer,c);this.emit(); }
         else if (this.world.players[c.peer]) this.receive(c.peer, d);
         else { this.send(c, { type: 'error', text: 'Room full or already started' }); c.close(); }
       });
@@ -76,11 +77,11 @@ export class VrRoom {
   completeQuiz(){this.action({type:'quizComplete'});}
   supply(){this.action({type:'supply'});}
   closeBombQuiz(){this.action({type:'closeBombQuiz'});}
-  rematch(next=false){if(this.dedicated){if(this.host)this.transmit({type:'rematch',next});return;}if(this.host&&this.world&&returnToLobby(this.world,next)){this.controls={};this.lastInput={};if(this.solo){this.soloPaused=this.soloEditing=false;this.bots=new SoloBots(Object.keys(this.world.players).filter(id=>id!==this.selfId));startWorld(this.world,crypto.getRandomValues(new Uint32Array(1))[0]);}this.connections.forEach(c=>this.send(c,vrPacket(this.world!,true)));this.emit();}}
+  rematch(next=false){if(this.dedicated){if(this.host)this.transmit({type:'rematch',next});return;}if(this.host&&this.world&&returnToLobby(this.world,next)){this.controls={};this.lastInput={};if(this.solo){this.soloPaused=this.soloEditing=false;this.bots=new SoloBots(Object.keys(this.world.players).filter(id=>id!==this.selfId));startWorld(this.world,crypto.getRandomValues(new Uint32Array(1))[0]);}this.emit();}}
   setAvatar(avatar:KartAvatar){if(validAvatar(avatar))this.action({type:'avatar',avatar});}
   retry(){this.action({type:'retry'});}
   setSpectator(enabled:boolean){if(!this.host||this.closed)return;if(this.dedicated){this.transmit({type:'spectator',enabled});return;}if(this.world&&setVrSpectator(this.world,this.selfId,enabled)){delete this.controls[this.selfId];this.emit();}}
-  setSettings(settings:VrSettings){if(!this.host||this.closed)return;if(this.dedicated){this.transmit({type:'settings',settings});return;}if(this.world&&updateVrSettings(this.world,settings)){this.connections.forEach(c=>this.send(c,vrPacket(this.world!,true)));this.emit();}}
-  start(){if(this.dedicated){if(this.host)this.transmit({type:'start'});return;}if(this.host&&this.world){this.controls={};this.lastInput={};startWorld(this.world,crypto.getRandomValues(new Uint32Array(1))[0]);this.connections.forEach(c=>this.send(c,vrPacket(this.world!,true)));this.emit();}}
+  setSettings(settings:VrSettings){if(!this.host||this.closed)return;if(this.dedicated){this.transmit({type:'settings',settings});return;}if(this.world&&updateVrSettings(this.world,settings)){this.emit();}}
+  start(){if(this.dedicated){if(this.host)this.transmit({type:'start'});return;}if(this.host&&this.world){this.controls={};this.lastInput={};startWorld(this.world,crypto.getRandomValues(new Uint32Array(1))[0]);this.emit();}}
   close(results = true) { if(this.closed)return;if(results&&this.host&&!this.solo&&this.code&&this.sessionEnd.end(this.world?sessionResult('vr',this.world):null,this.dedicated,packet=>sendFinalResult(this.connections.values(),packet)))return; this.closed = true; this.dedicated?.close(); if (this.timer) clearInterval(this.timer); document.removeEventListener('visibilitychange', this.visibility); this.connections.forEach(c => c.close()); this.peer?.destroy(); }
 }

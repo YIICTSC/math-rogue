@@ -12,6 +12,8 @@ on:
       - 'src/mini-games/gakuro-monsters/**'
       - 'src/mini-games/gakuro-island/islandVisitPeerTransport.ts'
       - 'src/mini-games/secret-mission/**'
+      - 'src/mini-games/gakurogear/vrProtocol.ts'
+      - 'scripts/test-vr-royale.mjs'
       - 'server/**'
       - 'scripts/test-*-recovery.mjs'
       - 'scripts/test-action-room-sync.mjs'
@@ -44,6 +46,7 @@ jobs:
       - run: node scripts/academy-sports/test-resume.mjs
       - run: node scripts/academy-sports/test-signaling-recovery.mjs
       - run: node scripts/test-action-room-sync.mjs
+      - run: node scripts/test-vr-royale.mjs
       - run: pnpm run server:build
       - run: node scripts/test-gakuro-monsters-online-server.mjs
       - run: pnpm exec tsc --noEmit
