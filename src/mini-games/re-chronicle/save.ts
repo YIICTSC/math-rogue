@@ -1,3 +1,4 @@
+import { emptyFieldGear, restoreFieldGear, type FieldGear } from './fieldEquipment.ts';
 import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 
 export const CHRONICLE_SAVE_KEY = 'learning-rogue:re-chronicle:v1';
@@ -17,6 +18,7 @@ export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clock
 export type RouteId = typeof ROUTE_IDS[number];
 
 export type ChronicleProgress = {
+  fieldGear:FieldGear;
   room: RoomId;
   cleared: boolean;
   leap: boolean;
@@ -56,7 +58,7 @@ export type ChronicleProgress = {
 };
 
 export const newChronicleProgress = (): ChronicleProgress => ({
-  room: 'hall', cleared: false, leap: false, recovered: false, studied: false,
+  fieldGear:emptyFieldGear(), room: 'hall', cleared: false, leap: false, recovered: false, studied: false,
   akariJoined: false, renJoined: false, hero: 'ronin', relays: 0, rootDefeated: false,
   prismDefeated: false, treeMemory: false, wallKick: false, archiveMemory: false, canopySeed: false,
   lanternDefeated: false, phaseDash: false, tideBreath: false, reefDefeated: false, bellDefeated: false,
@@ -105,7 +107,7 @@ export function readChronicleSave(): ChronicleProgress | null {
     if (save.version < 3 && (room === 'cavern' || room === 'tree')) return null;
     const oldSawCourt = cleared || room === 'court' || room === 'basement';
     const base: ChronicleProgress = {
-      ...newChronicleProgress(), room, cleared, leap, recovered, studied,
+      ...newChronicleProgress(), fieldGear:restoreFieldGear(save.fieldGear), room, cleared, leap, recovered, studied,
       visited: [...new Set<RoomId>(['hall', room, ...(oldSawCourt ? ['court'] as const : [])])],
       discovered: oldSawCourt ? ['academy'] : [],
     };
