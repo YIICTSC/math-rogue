@@ -1,3 +1,4 @@
+import {needsRpgWorldResync,RPG_WORLD_SYNC_CAPABILITY,RPG_WORLD_SYNC_MIN_MS} from '../src/rpg/worldSyncRecovery';
 import {isNativeSceneDelivery,RpgNativeCommandBudget} from '../src/rpg/nativeSceneDelivery';
 import { isMachinePart } from '../src/rpg/machineryParts';
 import { ARCHITECTURAL_MATERIALS, DETAIL_BLOCKS } from '../src/rpg/architecturalMaterials';
@@ -26,7 +27,7 @@ import {addEarthPlayer,createEarthWorld} from '../src/rpg/earthWorld/atlasWorld'
 import {EarthChunkWriter} from '../src/rpg/earthWorld/atlasWire';
 import {createServerEarth} from './earthRooms';
 
-type Member = { battleBudget?:RpgNativeCommandBudget; socket: WebSocket; id: string; admitted: boolean; name: string; alive: boolean; at: number; count: number; stateRevision?:number; resumeToken?:string; sandboxDeltas?:true; labReport?:CodeLabReport; earthChunks?:EarthChunkWriter; earthSentAt?:number };
+type Member = { battleBudget?:RpgNativeCommandBudget; socket: WebSocket; id: string; admitted: boolean; name: string; alive: boolean; at: number; count: number; stateRevision?:number; stateResyncAt?:number; resumeToken?:string; sandboxDeltas?:true; labReport?:CodeLabReport; earthChunks?:EarthChunkWriter; earthSentAt?:number };
 type Reservation = {id:string; spectator?:boolean; expiresAt:number};
 type Room = {machineryProtocol?:1; world: World; host: string; members: Map<string, Member>; revision: number; emptyAt: number; reservations:Map<string,Reservation>; residentCache?:Map<string,CreatedResident>; heroCache?: Map<string,World["players"][string]["hero"]>; deltas?:WorldDeltaWriter; atlas?:ReturnType<typeof createServerEarth> };
 const REJOIN_MS = 120_000;
@@ -50,7 +51,7 @@ function send(m: Member, packet: unknown) {
 }
 function init(room: Room,m: Member) {
   if(room.machineryProtocol)m.resumeToken??=randomUUID();
-  send(m,{type:'init',resumeToken:m.resumeToken,world:{...room.world,tiles:room.world.tiles.join(',')}});
+  send(m,{type:'init',worldSync:m.sandboxDeltas?RPG_WORLD_SYNC_CAPABILITY:undefined,resumeToken:m.resumeToken,world:{...room.world,tiles:room.world.tiles.join(',')}});
   m.stateRevision=room.world.revision;
 }
 function fail(m: Member,message: string) {send(m,{type:'error',message});}
@@ -155,7 +156,12 @@ sockets.on('connection',(socket,request)=>{
       return;
     }
     if(!m.admitted)return;
-    if(d.type==='state-resync'&&m.sandboxDeltas){m.stateRevision=-1;return;}
+    if(d.type==='state-resync'&&m.sandboxDeltas){
+      if(now-(m.stateResyncAt??-Infinity)>=RPG_WORLD_SYNC_MIN_MS&&needsRpgWorldResync(d,room.world.revision)){
+        m.stateResyncAt=now;m.stateRevision=-1;
+      }
+      return;
+    }
     if(d.type==='session-end'){
       if(room.host===m.id && endSession(sessionResult('rpg',room.world),room.members.values())){
         room.world.ended=true;
