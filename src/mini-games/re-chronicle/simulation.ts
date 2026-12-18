@@ -1,3 +1,4 @@
+import { flumePassagesAt } from './flumeReachRooms.ts';
 import { newFieldEncounter, strikeField, tickField, type FieldEncounter } from './fieldEncounter.ts';
 import { getEquipmentStats, restoreFieldGear } from './fieldEquipment.ts';
 import { CHRONICLE_TECHNIQUES, clearChronicleInput, newChronicleCombat, queueChronicleCombat, selectChronicleCombat,
@@ -197,9 +198,13 @@ export function studyMemory(game: Game) {
   tell(game,'insight');
 }
 
+function currentPassages(game:Game) {
+  const room=game.progress.room;
+  return flumePassagesAt(room,ROOMS[room].passages,game.tick);
+}
 function nearbyPassage(game: Game) {
   const {room,classroomMemory}=game.progress;
-  return ROOMS[room].passages.find(p=>near(game.player,p.at,34)&&
+  return currentPassages(game).find(p=>near(game.player,p.at,34)&&
     (p.link!=='schoolReturn'||room!=='hall'||classroomMemory) &&
     // The concealed vault door must not steal an interaction or give away the annex early.
     (p.requires!=='tideAnnexLoop'||canUsePassage(game.progress,p)));
@@ -702,7 +707,7 @@ function fightGateWarden(game:Game){
 
 function discoverPassages(game: Game) {
   const { progress, player } = game;
-  for (const passage of ROOMS[progress.room].passages) {
+  for (const passage of currentPassages(game)) {
     const {link,at,requires}=passage;
     if((requires==='belfryMemory'||requires==='resonanceReturn'||requires==='tideAnnexLoop')&&!canUsePassage(progress,passage))continue;
     if((link==='boundaryReturn'||link==='twinGate')&&!progress.boundaryMark)continue;
@@ -1167,7 +1172,7 @@ export function stepChronicle(game: Game, input: Input) {
     game.burst = { x: p.x, y: p.y - 19*p.gravity, kind: 'swap', age: 0 };
   }
   const casting = game.progress.hero === 'akari';
-  const swimming=isChronicleWater(game.progress.room,p,game.bell?.water);
+  const swimming=isChronicleWater(game.progress.room,p,game.bell?.water,game.tick);
   if (casting && p.attack === 21) {
     game.star = { x: p.x + p.face * 14, y: p.y - 19*p.gravity, vx: p.face * (swimming ? 6 : 8), life: swimming ? 29 : 22 };
   }
@@ -1216,7 +1221,7 @@ export function stepChronicle(game: Game, input: Input) {
     setChronicleView(game,game.viewWidth);
     return;
   }
-  p.swimming=isChronicleWater(game.progress.room,p,game.bell?.water);
+  p.swimming=isChronicleWater(game.progress.room,p,game.bell?.water,game.tick);
   if (p.swimming && !game.progress.tideBreath) {
     p.air=Math.max(0,p.air-1);
     if (!p.air && !p.invulnerable) hurtPlayer(game,-p.face);

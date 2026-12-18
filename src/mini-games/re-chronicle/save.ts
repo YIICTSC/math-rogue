@@ -1,4 +1,5 @@
 import { emptyFieldGear, restoreFieldGear, type FieldGear } from './fieldEquipment.ts';
+import { EXTRACTION_REACH_ROOMS, EXTRACTION_REACH_ROUTES, isReachRoom, validExtractionReachSave } from './phase40Registry.ts';
 import { TIDE_ANNEX_ROOMS, TIDE_ANNEX_ROUTES, canOpenTideAnnexShortcut } from './tideAnnexRooms.ts';
 import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 
@@ -7,7 +8,7 @@ const LEGACY_ROOMS = ['hall', 'court', 'basement', 'cavern', 'tree', 'library'] 
 export const RESONANCE_ROOMS = ['resonanceWalk', 'resonanceShaft', 'resonanceCistern', 'resonanceGallery'] as const;
 export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple', 'tidalVault', 'furnace', 'kiln',
   'furnaceWarden', 'permafrost', 'frostSpire', 'observatory', 'gravityGallery', 'boundaryCastle', 'twinGate', 'memoryEnd',
-  'rememberedClassroom', 'echoBelfry', ...RESONANCE_ROOMS, ...TIDE_ANNEX_ROOMS] as const;
+  'rememberedClassroom', 'echoBelfry', ...RESONANCE_ROOMS, ...TIDE_ANNEX_ROOMS, ...EXTRACTION_REACH_ROOMS] as const;
 export type RoomId = typeof ROOM_IDS[number];
 export type HeroId = 'ronin' | 'akari' | 'ren';
 export const ALL_RELAYS = 0b11;
@@ -15,7 +16,7 @@ const LEGACY_ROUTES = ['academy', 'hatch', 'sluice', 'drain', 'prism', 'roots', 
 const RESONANCE_ROUTES = ['resonanceGate', 'resonanceRise', 'resonanceDrain', 'resonanceUpper', 'resonanceLower', 'resonanceReturn'] as const;
 export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clockGate', 'clockReturn', 'tideGate', 'tideReturn',
   'vaultGate', 'vaultShortcut', 'forgeEntry', 'kilnEntry', 'kilnBypass', 'wardenEntry', 'frostGate', 'spireGate', 'starGate', 'starReturn', 'gravityGate', 'gravityReturn', 'castleGate', 'boundaryReturn', 'twinGate', 'endGate',
-  'classroomGate', 'schoolReturn', 'belfryDoor', ...RESONANCE_ROUTES, ...TIDE_ANNEX_ROUTES] as const;
+  'classroomGate', 'schoolReturn', 'belfryDoor', ...RESONANCE_ROUTES, ...TIDE_ANNEX_ROUTES, ...EXTRACTION_REACH_ROUTES] as const;
 export type RouteId = typeof ROUTE_IDS[number];
 
 export type ChronicleProgress = {
@@ -87,10 +88,11 @@ export function readChronicleSave(): ChronicleProgress | null {
     const raw = localStorage.getItem(CHRONICLE_SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
-    if (!Number.isInteger(save?.version) || save.version<1 || save.version>20 || !ROOM_IDS.includes(save.room)) return null;
+    if (!Number.isInteger(save?.version) || save.version<1 || save.version>21 || !ROOM_IDS.includes(save.room)) return null;
     if (['cleared', 'leap', 'recovered', 'studied'].some(flag => typeof save[flag] !== 'boolean')) return null;
     const { room, cleared, leap, recovered, studied } = save;
     if ((recovered && !leap) || (leap && !cleared) || (room === 'basement' && !leap)) return null;
+    if(save.version<21&&isReachRoom(room))return null;
     if(save.version<20&&TIDE_ANNEX_ROOMS.some(id=>id===room))return null;
     if(save.version<18&&RESONANCE_ROOMS.some(id=>id===room))return null;
     if(save.version<17&&room==='echoBelfry')return null;
@@ -137,6 +139,7 @@ export function readChronicleSave(): ChronicleProgress | null {
     const visited = restoreIds(save.visited, ROOM_IDS, save.version < 5 ? LEGACY_ROOMS : null);
     const discovered = restoreIds(save.discovered, ROUTE_IDS, save.version < 5 ? LEGACY_ROUTES : null);
     if (!visited?.includes(room) || !visited.includes('hall') || !discovered) return null;
+    if(!validExtractionReachSave(save.version,visited,discovered,save.belfryMemory===true))return null;
     const visitedTide = TIDE_ANNEX_ROOMS.some(id=>visited.includes(id));
     const hasTideRoute = TIDE_ANNEX_ROUTES.some(id=>discovered.includes(id));
     if ((visitedTide || hasTideRoute) && save.version < 20) return null;
@@ -233,7 +236,7 @@ export function readChronicleSave(): ChronicleProgress | null {
 
 export function writeChronicleSave(progress: ChronicleProgress): boolean {
   try {
-    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 20 }));
+    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 21 }));
     return true;
   } catch { return false; }
 }

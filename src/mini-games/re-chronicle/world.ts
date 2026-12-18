@@ -3,6 +3,8 @@ import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 import { CASTLE_FLOOR, CASTLE_WIDTH } from './boundaryLight.ts';
 import { CLASSROOM_FLOOR, CLASSROOM_WIDTH } from './classroomMemory.ts';
 import { makeResonanceRooms } from './resonanceRooms.ts';
+import { FLUME_REACH_GEOMETRY, FLUME_REACH_CONNECTORS, isFlumeWater } from './flumeReachRooms.ts';
+import { MINE_GARDEN_GEOMETRY, MINE_GARDEN_CONNECTOR } from './mineGardenRooms.ts';
 import { TIDE_ANNEX_GEOMETRY, TIDE_ANNEX_CONNECTORS, canOpenTideAnnexShortcut } from './tideAnnexRooms.ts';
 
 export type Block = readonly [x: number, y: number, w: number, h: number];
@@ -301,9 +303,15 @@ export const ROOMS: Record<RoomId, Room> = {
   },
   ...resonanceRooms,
   ...TIDE_ANNEX_GEOMETRY,
+  tideMarkFlume:{...TIDE_ANNEX_GEOMETRY.tideMarkFlume,passages:[...TIDE_ANNEX_GEOMETRY.tideMarkFlume.passages,FLUME_REACH_CONNECTORS.tideMarkFlume]},
+  oreWeir:{...TIDE_ANNEX_GEOMETRY.oreWeir,passages:[...TIDE_ANNEX_GEOMETRY.oreWeir.passages,FLUME_REACH_CONNECTORS.oreWeir]},
+  lanternMine:{...TIDE_ANNEX_GEOMETRY.lanternMine,passages:[...TIDE_ANNEX_GEOMETRY.lanternMine.passages,MINE_GARDEN_CONNECTOR]},
+  ...FLUME_REACH_GEOMETRY,
+  ...MINE_GARDEN_GEOMETRY,
 };
 
-export function isChronicleWater(room: RoomId, point: Point, vaultWater = VAULT_LOW_WATER) {
+export function isChronicleWater(room: RoomId, point: Point, vaultWater = VAULT_LOW_WATER, tick=0) {
+  if(isFlumeWater(room,point,tick))return true;
   if(room==='tidalVault')return point.x>=VAULT_WATER_LEFT && point.x<VAULT_WATER_RIGHT && point.y-21>=vaultWater;
   if(room!=='temple')return false;
   const headY=point.y-21;

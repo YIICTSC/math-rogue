@@ -52,12 +52,14 @@ import { equipFieldItem, FIELD_ITEMS, type EquipmentSlot } from './fieldEquipmen
 import { playChronicleJoinVoice, playChronicleVoice, stopChronicleVoice } from './chronicleVoices';
 import { combatCommandKeys, moveEdge, padDirection, REN_STORY_ART, type ChronicleCombatEdge, type ChronicleDirection } from './playerRoster';
 import './reChronicle.css';
+import { isReachRoom, reachGoal, reachMessages } from './phase40Registry';
 import { TIDE_ANNEX_ENTRY_HINT, TIDE_ANNEX_GUIDE } from './tideAnnexRooms';
 import './playerTechniques.css';
 import './chronicleActionControls.css';
 
 type Text = readonly [japanese: string, hiragana: string, english: string];
 const message = {
+  ...reachMessages,
   equipment:['装備','そうび','Equipment'],
   gainedItem:['入手','にゅうしゅ','Found'],
   fieldBerry:['朱実','あかい み','Red Berry'],
@@ -885,6 +887,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   if(hud?.room==='siltShaft')goal='tideShaftHint';
   if(hud?.room==='lanternMine')goal='tideMineHint';
   if(hud?.room==='oreWeir')goal='tideWeirHint';
+  if(hud&&isReachRoom(hud.room))goal=reachGoal(hud.room);
   const maxHp=hud?maxChronicleHealth(hud):0;
   const story=meeting?stories[meeting]:null;
   const bossName=hud?.bossType??'prism';

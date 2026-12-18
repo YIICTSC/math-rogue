@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createChronicle, interactionAt, neutralInput, stepChronicle } from '../src/mini-games/re-chronicle/simulation.ts';
 import { ROOM_IDS, ROUTE_IDS, CHRONICLE_SAVE_KEY, readChronicleSave, writeChronicleSave, newChronicleProgress } from '../src/mini-games/re-chronicle/save.ts';
 import { ROOMS, canUsePassage, movingPlatformAt } from '../src/mini-games/re-chronicle/world.ts';
+import { isReachRoom, EXTRACTION_REACH_ROUTES } from '../src/mini-games/re-chronicle/phase40Registry.ts';
 import { TIDE_ANNEX_CONNECTORS, TIDE_ANNEX_GEOMETRY, TIDE_ANNEX_ROOMS, TIDE_ANNEX_ROUTES, canOpenTideAnnexShortcut } from '../src/mini-games/re-chronicle/tideAnnexRooms.ts';
 
 // This regression runs on an integrated candidate, against real controls, collision and moving platforms.
@@ -29,8 +30,8 @@ for(const [id,link] of Object.entries(TIDE_ANNEX_CONNECTORS)){
 const seeded={...newChronicleProgress()};
 for(const [key,value] of Object.entries(seeded))if(typeof value==='boolean')seeded[key]=true;
 Object.assign(seeded,{room:'resonanceGallery',hero:'ronin',relays:3,forgeValves:3,boundaryMirrors:3,
-  visited:ROOM_IDS.filter(id=>!TIDE_ANNEX_ROOMS.includes(id)),
-  discovered:ROUTE_IDS.filter(id=>!TIDE_ANNEX_ROUTES.includes(id))});
+  visited:ROOM_IDS.filter(id=>!isReachRoom(id)&&!TIDE_ANNEX_ROOMS.includes(id)),
+  discovered:ROUTE_IDS.filter(id=>!EXTRACTION_REACH_ROUTES.includes(id)&&!TIDE_ANNEX_ROUTES.includes(id))});
 assert(!canUsePassage({...seeded,belfryMemory:false},TIDE_ANNEX_CONNECTORS.resonanceGallery));
 for(const omit of TIDE_ANNEX_ROOMS){
   assert(!canOpenTideAnnexShortcut({...seeded,visited:TIDE_ANNEX_ROOMS.filter(id=>id!==omit)}),omit+' is required for the loop');
@@ -127,8 +128,8 @@ assert.equal(oldVault.game.progress.room,'tidalVault');
 assert(!oldVault.game.progress.discovered.includes('oreWeirReturn'));
 assert.notEqual(interactionAt(oldVault.game),'passage');
 assert(!lower.game.progress.discovered.includes('oreWeirReturn'));
-assert.equal(ROOM_IDS.length,30);
-assert.equal(Object.keys(ROOMS).length,30);
+assert.equal(ROOM_IDS.filter(id=>!isReachRoom(id)).length,30);
+assert.deepEqual(Object.keys(ROOMS).sort(),[...ROOM_IDS].sort());
 const memory=new Map();
 Object.defineProperty(globalThis,'localStorage',{value:{
   getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},configurable:true});

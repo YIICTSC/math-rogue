@@ -8,6 +8,8 @@ const authored:Record<string,readonly [number,number]>={
  rememberedClassroom:[3,8],echoBelfry:[3,9],resonanceWalk:[4,9],
  resonanceShaft:[4,8],resonanceCistern:[5,9],resonanceGallery:[5,8],
  tideMarkFlume:[6,8],siltShaft:[6,7],lanternMine:[7,7],oreWeir:[7,8],
+ rainGaugeDock:[6,9],countertideLock:[6,10],spillwayCistern:[7,10],bellmouthDrain:[7,9],saltglassBasin:[8,9],
+ assayRail:[7,6],bellowsChasm:[8,6],oreBalance:[8,7],graftTerrace:[9,7],canopyExchange:[9,8],
 };
 export type AtlasPoint={x:number;y:number};
 export type AtlasEdge={id:string;from:string;to:string};

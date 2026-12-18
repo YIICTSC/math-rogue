@@ -29,5 +29,8 @@ jobs:
           done
       - run: node --test scripts/test-rechronicle-voice.mjs
       - run: node scripts/test-re-chronicle-tide-annex.mjs
+      - run: node scripts/test-re-chronicle-flume-reach.mjs
+      - run: node scripts/test-re-chronicle-mine-gardens.mjs
+      - run: node scripts/test-re-chronicle-extraction-save.mjs
       - run: node scripts/test-re-chronicle-field.mjs
       - run: pnpm run typecheck

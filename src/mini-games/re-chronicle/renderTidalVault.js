@@ -85,7 +85,8 @@ export function buildTidalVault(w,h){
         fixtures.rect(x-9,y+5,18,5,brass[2]);
         fixtures.rect(x-3,y-8,6,17,brass[3]);
       }
-      for(const {at:{x,y}} of room.passages){
+      // The annex return is drawn dynamically only after discovery; do not bake its silhouette.
+      for(const {at:{x,y}} of room.passages.filter(p=>p.link!=='oreWeirReturn')){
         fixtures.poly(profile(x-31,y-79,62,78),deep[0]);
         fixtures.line(x-29,y-25,x-29,y,stone[4],5);
         fixtures.line(x+29,y-25,x+29,y,stone[3],5);

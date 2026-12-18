@@ -3,12 +3,13 @@ import { createChronicle, interactionAt, neutralInput, stepChronicle } from '../
 import { CHRONICLE_SAVE_KEY, ROOM_IDS, ROUTE_IDS, newChronicleProgress, readChronicleSave, writeChronicleSave } from '../src/mini-games/re-chronicle/save.ts';
 import { ROOMS, canUsePassage } from '../src/mini-games/re-chronicle/world.ts';
 
+import { isReachRoom, EXTRACTION_REACH_ROUTES } from '../src/mini-games/re-chronicle/phase40Registry.ts';
 import { TIDE_ANNEX_ROOMS, TIDE_ANNEX_ROUTES } from '../src/mini-games/re-chronicle/tideAnnexRooms.ts';
 const annex=['resonanceWalk','resonanceShaft','resonanceCistern','resonanceGallery'];
 const links=['resonanceGate','resonanceRise','resonanceDrain','resonanceUpper','resonanceLower','resonanceReturn'];
 assert(ROOMS.resonanceWalk.width>=3*640,'the promenade really spans multiple camera frames');
 assert(ROOMS.resonanceShaft.height>=2.5*360,'the shaft really spans multiple vertical viewports');
-assert.equal(ROOM_IDS.filter(id=>!TIDE_ANNEX_ROOMS.includes(id)).length,26);
+assert.equal(ROOM_IDS.filter(id=>!isReachRoom(id)&&!TIDE_ANNEX_ROOMS.includes(id)).length,26);
 assert.deepEqual(Object.keys(ROOMS).sort(),[...ROOM_IDS].sort());
 assert(annex.every(id=>ROOM_IDS.includes(id)));
 assert(links.every(link=>ROUTE_IDS.includes(link)));
@@ -32,8 +33,8 @@ for(const link of links){
 const seeded={...newChronicleProgress()};
 for(const [k,v] of Object.entries(seeded))if(typeof v==='boolean')seeded[k]=true;
 Object.assign(seeded,{room:'echoBelfry',hero:'ronin',relays:3,forgeValves:3,boundaryMirrors:3,
-  visited:ROOM_IDS.filter(id=>!annex.includes(id)&&!TIDE_ANNEX_ROOMS.includes(id)),
-  discovered:ROUTE_IDS.filter(id=>!links.includes(id)&&!TIDE_ANNEX_ROUTES.includes(id))});
+  visited:ROOM_IDS.filter(id=>!isReachRoom(id)&&!annex.includes(id)&&!TIDE_ANNEX_ROOMS.includes(id)),
+  discovered:ROUTE_IDS.filter(id=>!EXTRACTION_REACH_ROUTES.includes(id)&&!links.includes(id)&&!TIDE_ANNEX_ROUTES.includes(id))});
 const preClear={...seeded,belfryMemory:false};
 assert(!canUsePassage(preClear,ROOMS.echoBelfry.passages.find(p=>p.link==='resonanceGate')));
 assert(!canUsePassage(seeded,ROOMS.rememberedClassroom.passages.find(p=>p.link==='resonanceReturn')));

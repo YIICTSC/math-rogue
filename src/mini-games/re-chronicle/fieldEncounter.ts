@@ -1,3 +1,4 @@
+import { isMineGardenRoom, MINE_GARDEN_HABITATS } from './mineGardenRooms.ts';
 import { getEquipmentStats, grantFieldItem } from './fieldEquipment.ts';
 import type { ChronicleProgress } from './save.ts';
 import type { Room } from './world.ts';
@@ -19,6 +20,7 @@ type Shot={x:number;y:number;vx:number;vy:number;life:number};
 export type FieldEncounter={mobs:FieldMob[];drops:Drop[];shots:Shot[];recent:{id:string;ticks:number}|null};
 export function habitats(p:ChronicleProgress,r:Room):Habitat[]{
   const at=(id:string,kind:Species,x:number,y:number):Habitat=>({id,kind,x,y});
+  if(isMineGardenRoom(p.room))return MINE_GARDEN_HABITATS[p.room];
   switch(p.room){
     // Always optional, on an elevated side ledge where it cannot intercept the boss below.
     case 'court': return [at('court-fold','foldhare',429,208)];
