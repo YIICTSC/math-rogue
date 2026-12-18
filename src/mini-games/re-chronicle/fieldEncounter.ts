@@ -1,4 +1,5 @@
 import { folioStats, observeFolio, recordFolioWin } from './chronicleFieldJournal.ts';
+import { applyScoreAilment, scoreEffectFor, type AilmentId } from './chronicleScoreStatus.ts';
 import {destinationHabitats} from './finalDistrictRegistry.ts';
 import {isTheatreRoom,THEATRE_HABITATS} from './mirrorTheatreRooms.ts';
 import {isDuskRoom,DUSK_HABITATS} from './duskShelfRooms.ts';
@@ -19,9 +20,9 @@ export const FIELD_SPECIES={
 } as const;
 type Species=keyof typeof FIELD_SPECIES;
 type Habitat={id:string;kind:Species;x:number;y:number};
-export type FieldMob=Habitat & {baseX:number;baseY:number;hp:number;face:-1|1;clock:number;phase:'idle'|'tell'|'strike'|'tired';time:number;stagger:number;};
+export type FieldMob=Habitat & {baseX:number;baseY:number;hp:number;face:-1|1;clock:number;phase:'idle'|'tell'|'strike'|'tired';time:number;stagger:number;scoreHold?:number;};
 type Drop={x:number;y:number;id:string;age:number};
-type Shot={x:number;y:number;vx:number;vy:number;life:number};
+type Shot={x:number;y:number;vx:number;vy:number;life:number;ailment?:AilmentId};
 export type FieldEncounter={mobs:FieldMob[];drops:Drop[];shots:Shot[];recent:{id:string;ticks:number}|null};
 export function habitats(p:ChronicleProgress,r:Room):Habitat[]{
   const at=(id:string,kind:Species,x:number,y:number):Habitat=>({id,kind,x,y});
@@ -52,7 +53,7 @@ export function habitats(p:ChronicleProgress,r:Room):Habitat[]{
 export const newFieldEncounter=(p:ChronicleProgress,r:Room):FieldEncounter=>({
   mobs:habitats(p,r).map(h=>({...h,baseX:h.x,baseY:h.y,hp:FIELD_SPECIES[h.kind].hp,face:-1,clock:0,phase:'idle',time:38,stagger:0})),drops:[],shots:[],recent:null
 });
-export function strikeField(game:Game,x0:number,y0:number,x1:number,y1:number,power:number,radius=0,canReach:(m:FieldMob)=>boolean=()=>true){
+export function strikeField(game:Game,x0:number,y0:number,x1:number,y1:number,power:number,radius=0,canReach:(m:FieldMob)=>boolean=()=>true,score?:{plain?:boolean;effectOnly?:boolean;onHit?:(mob:FieldMob)=>void}){
   const dx=x1-x0,dy=y1-y0,span=dx*dx+dy*dy;
   const struck=game.field.mobs.filter(m=>m.hp>0).map(m=>{
     const y=m.y-FIELD_SPECIES[m.kind].body*.52;
@@ -63,7 +64,8 @@ export function strikeField(game:Game,x0:number,y0:number,x1:number,y1:number,po
   const m=struck.m, spec=FIELD_SPECIES[m.kind];
   // Its open back and its post-charge lull remain vulnerable even to an unenhanced hit.
   const shields=m.kind==='bellback'&&m.phase==='tell'&&(x0-m.x)*m.face>0;
-  m.hp=Math.max(0,m.hp-(shields?0:power+getEquipmentStats(game.progress).attack-1+folioStats(game.progress).fieldPower));
+  m.hp=Math.max(0,m.hp-(shields||score?.effectOnly?0:power+(score?.plain?0:getEquipmentStats(game.progress).attack-1+folioStats(game.progress).fieldPower)));
+  if(!shields)score?.onHit?.(m);
   m.stagger=shields?0:9;
   game.burst={x:m.x,y:m.y-spec.body/2,kind:shields?'guard':m.hp?'spark':'shatter',age:0};
   if(!m.hp){
@@ -84,6 +86,7 @@ export function tickField(g:Game,hurt:Hurt,blocked:Blocked,maxHp:number){
     if(!m.hp||Math.abs(p.x-m.baseX)>g.viewWidth+80)continue;
     const s=FIELD_SPECIES[m.kind];m.clock++;
     if(!g.progress.folio?.seen.includes(m.kind)&&Math.abs(p.x-m.x)<145&&Math.abs(p.y-m.y)<78&&!blocked(p.x,p.y-13,m.x,m.y-10))observeFolio(g,m.kind);
+    if(m.scoreHold){m.scoreHold--;continue;}
     if(m.stagger){m.stagger--;continue;}
     if(m.phase==='idle'){
       const bob=Math.sin(m.clock*.055);
@@ -97,7 +100,7 @@ export function tickField(g:Game,hurt:Hurt,blocked:Blocked,maxHp:number){
       if(--m.time<=0){
         m.phase='strike';m.time=30;
         if(m.kind==='wisp'){const dx=p.x-m.x,dy=p.y-15-(m.y-10),dist=Math.hypot(dx,dy)||1;
-          f.shots.push({x:m.x,y:m.y-10,vx:dx/dist*2.4,vy:dy/dist*2.4,life:68});}
+          f.shots.push({x:m.x,y:m.y-10,vx:dx/dist*2.4,vy:dy/dist*2.4,life:68,ailment:scoreEffectFor(m.id)});}
       }
     }else if(m.phase==='strike'){
       const phase=(31-m.time)/30;
@@ -107,15 +110,19 @@ export function tickField(g:Game,hurt:Hurt,blocked:Blocked,maxHp:number){
         // Authored perches are short: never step, collide or drop rewards off the edge.
         m.x=Math.max(m.baseX-s.span,Math.min(m.baseX+s.span,m.x+stride*m.face));
         m.y=m.baseY-Math.sin(Math.PI*phase)*high;
-        if(!p.invulnerable&&Math.abs(p.x-m.x)<(m.kind==='kilnrook'?29:20)&&Math.abs((p.y-14)-(m.y-s.body/2))<21)hurt(g,m.face,m.kind==='kilnrook'?2:1);
+        if(!p.invulnerable&&Math.abs(p.x-m.x)<(m.kind==='kilnrook'?29:20)&&Math.abs((p.y-14)-(m.y-s.body/2))<21){
+          hurt(g,m.face,m.kind==='kilnrook'?2:1);
+          const ailment=scoreEffectFor(m.id);if(ailment)applyScoreAilment(g.score.ailments,ailment);
+        }
       }
       if(--m.time<=0){m.phase='tired';m.time=44;if(m.kind!=='wisp')m.y=m.baseY;}
     }else if(--m.time<=0){m.phase='idle';m.time=24;}
   }
   for(const b of f.shots){
+    if(b.life<=0)continue;
     const x=b.x+b.vx,y=b.y+b.vy;if(blocked(b.x,b.y,x,y)){b.life=0;continue;}
     b.x=x;b.y=y;b.life--;
-    if(!p.invulnerable&&Math.abs(p.x-x)<12&&Math.abs(p.y-15-y)<15){b.life=0;hurt(g,b.vx<0?-1:1);}
+    if(!p.invulnerable&&Math.abs(p.x-x)<12&&Math.abs(p.y-15-y)<15){b.life=0;hurt(g,b.vx<0?-1:1);if(b.ailment)applyScoreAilment(g.score.ailments,b.ailment);}
   }
   f.shots=f.shots.filter(b=>b.life>0);
   f.drops=f.drops.filter(d=>{

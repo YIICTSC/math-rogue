@@ -3,6 +3,7 @@ import {buildLostStarport,drawLostStarport,lostStarportRamps,lostStarportEnviron
 import {ROOFTOP_MARKET_ROOMS} from './rooftopMarketRooms';
 import {buildRooftopMarket,drawRooftopMarket,rooftopMarketRamps,rooftopMarketEnvironment} from './renderRooftopMarket';
 import {isDestinationRoute} from './finalDistrictRegistry';
+import {drawChronicleMobility} from './renderChronicleMobility';
 import {isSpineRoute} from './backstageSpineRegistry';
 import { DUSK_ROOMS } from './duskShelfRooms';
 import { buildDuskShelves,drawDuskShelves,duskRamps,duskEnvironment } from './renderDuskShelves';
@@ -21,6 +22,7 @@ import {
   bakeScene, buildPalette, createRenderer, formBevel, hexToLinear,
   makeStyle, paintSurface, patternOf, rampFrom, registerPalette, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
+import { drawChronicleScore } from './renderChronicleScore';
 import { drawFieldEncounter } from './renderFieldEncounter';
 import { heroLayer } from './renderHeroes';
 import { REN_MEETING, VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
@@ -622,8 +624,10 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         }
       }
       drawFieldEncounter(r,game,motion);
+      drawChronicleScore(r,game,motion);
       const actorRenderer=player.gravity<0?mirror(player.y):r;
-      heroes.actor(actorRenderer,player,t,motion,progress.hero==='akari',progress.hero);
+      if(!game.mobility.folded)heroes.actor(actorRenderer,player,t,motion,progress.hero==='akari',progress.hero);
+      drawChronicleMobility(r,game,viewWidth,motion);
       if(player.dash&&progress.phaseDash){
         fx.style({blend:'add',lit:false,z:.357});
         fx.band(player.x-3*player.face,player.y-16*player.gravity,player.x-38*player.face,player.y-13*player.gravity,8,1,0x8fe7ed,.57);
@@ -639,3 +643,4 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
     dispose(){heroes.dispose();renderer.dispose();baked.clear();},
   };
 }
+

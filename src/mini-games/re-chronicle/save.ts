@@ -7,6 +7,7 @@ import { restoreCompanions, type Companions } from './companionRoster.ts';
 import { restoreSurveyKit, type SurveyKit } from './chronicleSurveyKit.ts';
 import { FROST_CROWN_ROOMS,FROST_CROWN_ROUTES,isCrownRoom,validFrostCrownSave } from './frostCrownRegistry.ts';
 import {dungeons2Unlocked,isDungeons2Hero,type Dungeons2HeroId} from './dungeons2Guests.ts';
+import { restoreScorePack, type ScorePack } from './chronicleScorePack.ts';
 import { emptyFieldGear, restoreFieldGear, type FieldGear } from './fieldEquipment.ts';
 import { EXTRACTION_REACH_ROOMS, EXTRACTION_REACH_ROUTES, isReachRoom, validExtractionReachSave } from './phase40Registry.ts';
 import { TIDE_ANNEX_ROOMS, TIDE_ANNEX_ROUTES, canOpenTideAnnexShortcut } from './tideAnnexRooms.ts';
@@ -30,6 +31,7 @@ export type RouteId = typeof ROUTE_IDS[number];
 
 export type ChronicleProgress = {
   fieldGear:FieldGear;
+  scorePack?:ScorePack;
   room: RoomId;
   cleared: boolean;
   leap: boolean;
@@ -129,7 +131,7 @@ export function decodeChronicleSave(raw:string|null):ChronicleProgress|null {
     if (save.version < 3 && (room === 'cavern' || room === 'tree')) return null;
     const oldSawCourt = cleared || room === 'court' || room === 'basement';
     const base: ChronicleProgress = {
-      ...newChronicleProgress(), fieldGear:restoreFieldGear(save.fieldGear), room, cleared, leap, recovered, studied,
+      ...newChronicleProgress(), fieldGear:restoreFieldGear(save.fieldGear), ...(save.scorePack?{scorePack:restoreScorePack(save.scorePack)}:{}), room, cleared, leap, recovered, studied,
       visited: [...new Set<RoomId>(['hall', room, ...(oldSawCourt ? ['court'] as const : [])])],
       discovered: oldSawCourt ? ['academy'] : [],
     };

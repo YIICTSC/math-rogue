@@ -1,0 +1,12 @@
+.rc-mobility{min-width:0;max-width:26rem;align-self:center;color:#f2ecde;font-size:.75rem;line-height:1.25}
+.rc-mobility-status,.rc-mobility-buttons{display:flex;align-items:center;gap:.25rem}
+.rc-mobility-status{margin-bottom:.2rem}
+.rc-mobility-status span{white-space:normal;min-width:0}
+.rc-mobility-buttons button,.rc-mobility-help{padding:.24rem .47rem;min-height:2rem;border:1px solid #90785c;border-radius:.5rem;background:#262139;color:inherit;font:inherit;white-space:nowrap}
+.rc-mobility-buttons button[aria-pressed=true]{border-color:#a8ead5;background:#294455}
+.rc-mobility-buttons button span{color:#a8ead5}
+.rc-mobility-buttons kbd{margin-left:.2rem;opacity:.7;font-size:.65rem}
+.rc-mobility-instructions{margin:.15rem 0 .2rem;max-width:22rem}
+@media(max-width:520px){.rc-mobility-buttons{flex-wrap:wrap}.rc-mobility-buttons button{min-width:calc(50% - .2rem);padding:.17rem .22rem}.rc-mobility-buttons kbd{display:none}.rc-mobility{font-size:.69rem}}
+@media(max-height:530px) and (orientation:landscape){.rc-mobility-status{margin-bottom:.1rem}.rc-mobility-instructions{display:none}.rc-mobility-buttons button{min-height:1.65rem}}
+
