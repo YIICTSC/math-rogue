@@ -92,20 +92,24 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
         <form onSubmit={e=>{e.preventDefault();connect('join');}}><label htmlFor="inside-code">{t('招待コード','Invite code')}</label><div><input id="inside-code" autoCapitalize="characters" autoComplete="off" spellCheck={false} value={code} readOnly={!!inviteCode} onChange={e=>setCode(cleanRoomCode(e.target.value))} maxLength={14} placeholder="XXXXXXXXXX"/><button type="submit" disabled={busy||code.length!==10}>{t('参加する','Join')}</button></div></form>
         <p>{t('本名・学校名・連絡先は書き込まないでね。','Do not share real names, schools, or contact details.')}</p>
         {busy&&<p role="status">{t('接続しています…','Connecting…')}</p>}{error&&<p role="alert">{error}</p>}</section>
-    </main>:<main className="inl-room">
+    </main>:<main className="inl-room" data-lobby-full={state.phase==='lobby'&&state.players.length>=24?'':undefined}>
       <div className="inl-roomtop"><div><span>CASE {String(state.round||1).padStart(2,'0')}</span><h1>{headline}</h1></div>{seconds!==null&&<div className="inl-timers">{roundSeconds!==null&&<time data-testid="inside-round-clock">{urgency?t('のこり','Left'):t('全体','Round')} {roundClock}</time>}<time>{roundSeconds!==null?t('順番 ','Turn '):''}{seconds}{t('秒','s')}</time></div>}</div>
       <span className="inl-sr" role="status">{urgency?t('まもなく時間切れです','The round is about to end'):''}</span>
       {state.phase==='lobby'?<div className="inl-scroll inl-lobby">
-        <p>{t('このコードを一緒に遊ぶ人にだけ知らせてください。開始するには3人以上必要です。','Share the code only with your players. At least three are needed.')}</p>
-        <div className="inl-invite"><code data-testid="inside-invite">{room}</code><button type="button" onClick={copyInvite}>{copy?t('リンクをコピーしました','Link copied'):t('招待リンクをコピー','Copy invite link')}</button></div>
-        {linkFallback&&<input aria-label={t('招待リンク','Invite link')} readOnly value={inviteUrl} onFocus={e=>e.currentTarget.select()}/>}
+        <p className="inl-lobby-hint">{t('このコードを一緒に遊ぶ人にだけ知らせてください。開始するには3人以上必要です。','Share the code only with your players. At least three are needed.')}</p>
+        <div className="inl-lobby-topline"><div className="inl-invite"><code data-testid="inside-invite">{room}</code><button type="button" onClick={copyInvite}>{copy?t('リンクをコピーしました','Link copied'):t('招待リンクをコピー','Copy invite link')}</button></div>
         {state.roundMinutes!==undefined&&<div className="inl-round-setting">
           {host?<label>{t('1問の制限時間','Time per round')}<select value={state.roundMinutes} onChange={e=>a('roundTime',{minutes:Number(e.target.value)})}>
             {Array.from({length:INSIDE_MAX_MINUTES},(_,i)=>i+1).map(n=><option key={n} value={n}>{n}{t('分',' min')}</option>)}
           </select></label>:<strong>{t('1問の制限時間：','Time per round: ')}{state.roundMinutes}{t('分',' min')}</strong>}
           <small>{t('質問タイムから計測。時間内に正解が出なければ、全員の負けです。','The clock starts with questions. If nobody finds the answer before time runs out, everyone loses.')}</small>
         </div>}
-        <ul>{state.players.map(p=><li key={p.id}><InsideAvatar profile={p}/><span>{label(p.id)}{p.id===me?t('（自分）',' (you)'):''}</span></li>)}</ul>
+        </div>
+        {linkFallback&&<input aria-label={t('招待リンク','Invite link')} readOnly value={inviteUrl} onFocus={e=>e.currentTarget.select()}/>}
+        <ul className="inl-lobby-roster" aria-label={t('参加者一覧','Player roster')}>{state.players.map(p=>{
+          const own=p.id===me, name=label(p.id), suffix=own?t('（自分）',' (you)'):'';
+          return <li key={p.id} title={name+suffix} data-own={own?'':undefined}><InsideAvatar profile={p}/><span className="inl-lobby-name">{name}</span>{own&&<span className="inl-lobby-self">{t('自分','You')}</span>}</li>;
+        })}</ul>
         {state.role==='観戦'?<p className="inl-observer-note">{t('あなたは観戦ホストです。参加者が3人そろうと開始できます。','You are hosting as a spectator. Start once three players join.')}</p>:<div className="inl-edit-profile"><button type="button" onClick={()=>setProfileOpen(v=>!v)} aria-expanded={profileOpen}>{profileOpen?t('変更を閉じる','Close editor'):t('参加名・アイコンを変更','Edit nickname and icon')}</button>
         {profileOpen&&<><InsideProfilePicker t={t} value={profile} onChange={setProfile}/><button type="button" onClick={()=>{if(a('profile',{profile}))setProfileOpen(false);}}>{t('変更を反映','Apply profile')}</button></>}</div>}
       </div>:<>

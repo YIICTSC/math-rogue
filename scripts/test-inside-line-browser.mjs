@@ -41,7 +41,17 @@ try{
    const source=await readFile(path,'utf8');
    const from="const configure={host:'0.peerjs.com',port:443,secure:true,path:'/'};";
    assert(source.includes(from));
-   return {loader:'ts',contents:source.replace(from,"const configure={host:'127.0.0.1',port:"+server.address().port+",secure:false,path:'/',config:{iceServers:[]}};")};
+   const normal=source.replace(from,"const configure={host:'127.0.0.1',port:"+server.address().port+",secure:false,path:'/',config:{iceServers:[]}};")
+     .replace('export function connectInside(', 'function connectInsideRtc(');
+   return {loader:'ts',contents:normal+`
+    // A deterministic 40-seat room for UI sizing only; the 3 browser round below still uses RTC.
+    export function connectInside(...args:Parameters<typeof connectInsideRtc>){
+     if(location.hash!=='#full-lobby')return connectInsideRtc(...args);
+     const match=new InsideMatch('host',()=>0,args[5]);
+     for(let i=match.players.length;i<40;i++)match.join('fixture-seat-'+i,{name:i%5===0?'テスト用のとても長い参加者の名前':'調査員 '+String(i+1).padStart(2,'0'),icon:['cool-01','anime-02','emo-03','style-02','🐱'][i%5]});
+     setTimeout(()=>args[2](match.view('host'),'ABCDEFGHJK',0),0);
+     return {dispose(){},act(){return false;}};
+    }`};
   }),
  }]}));
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-features=WebRtcHideLocalIpsWithMdns','--allow-loopback-in-peer-connection','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
@@ -50,6 +60,31 @@ try{
  const url='http://127.0.0.1:'+server.address().port+'/';
  const phase=(p,name)=>p.locator('[data-phase="'+name+'"]').waitFor({timeout:22000});
  const button=(p,name)=>p.getByRole('button',{name,exact:true});
+ if(!live){
+  for(const [width,height,spectator] of [[1280,800,false],[390,844,false],[320,568,false],[844,390,true],[568,320,false]]){
+   const p=await browser.newPage({viewport:{width,height},hasTouch:width<900,isMobile:width<900});
+   await p.goto(url+'?play=inside-line#full-lobby');await phase(p,'entry');
+   if(spectator)await p.getByRole('radio',{name:'観戦する',exact:true}).check();
+   await button(p,'部屋をつくる').click();await phase(p,'lobby');
+   const roster=p.getByRole('list',{name:'参加者一覧'});
+   assert.equal(await roster.getByRole('listitem').count(),40);
+   const geometry=await roster.evaluate(list=>{
+    const bounds=list.closest('.inl-lobby').getBoundingClientRect(), roster=list.getBoundingClientRect();
+    const start=document.querySelector('.inl-controls').getBoundingClientRect();
+    return {rosterTop:roster.top,rosterBottom:roster.bottom,rosterRight:roster.right,boundsTop:bounds.top,boundsBottom:bounds.bottom,boundsRight:bounds.right,startBottom:start.bottom,windowHeight:innerHeight};
+   });
+   assert(await button(p,'ゲーム開始').isEnabled());
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   if(process.env.INSIDE_SHOTS){
+    await mkdir(process.env.INSIDE_SHOTS,{recursive:true});
+    await p.screenshot({path:process.env.INSIDE_SHOTS+'/inside-lobby-40-'+width+'x'+height+'.png'});
+   }
+   assert(geometry.rosterTop>=geometry.boundsTop-1&&geometry.rosterBottom<=geometry.boundsBottom+1&&geometry.rosterRight<=geometry.boundsRight+1&&geometry.startBottom<=geometry.windowHeight+1,width+'×'+height+' does not fit: '+JSON.stringify(geometry));
+   await p.close();
+  }
+  console.log('PASS all 40 seats fit without scrolling on five desktop/touch layouts; fixture only');
+ }
+ if(process.env.INSIDE_LOBBY_ONLY!=='1'){
  const host=pages[0];
  await host.goto(url+'?play=inside-line&adminDebug=1');
  await host.getByTestId('ordinary-app').waitFor({state:'attached'});
@@ -267,4 +302,5 @@ try{
  }
  assert.deepEqual(errors,[]);
  console.log('PASS 3 independent browser players: join, private topic, question, answer, guessing and two votes');
+ }
 }finally{await browser?.close();for(const client of signal.clients)client.terminate();signal.close();await new Promise(resolve=>server.close(resolve));}
