@@ -228,3 +228,6 @@
 .inl-time-guide fieldset{min-width:0;display:grid;gap:6px;border:1px solid #86a5bc6b;border-radius:8px;padding:8px}
 .inl-time-guide fieldset label{display:grid;grid-template-columns:minmax(0,1fr) minmax(104px,1fr)}
 .inl-time-guide select,.inl-extra-action select{min-width:0;min-height:36px;border:1px solid #87adc8;background:#0b2238;color:#f6fbff;border-radius:6px;padding:4px 6px;font:inherit}
+
+.inl .inl-line.guess>span{background:#fff0ed;color:#55212d;border:1px solid #d9878e}
+.inl .inl-line.guess>span strong{font-weight:850}

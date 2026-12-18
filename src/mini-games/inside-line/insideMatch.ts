@@ -214,10 +214,9 @@ export class InsideMatch{
           this.guesser=id;this.push({by:id,text:word,kind:'solved'});this.set('judge',now+45000);return true;
         }
         this.push({by:id,text:word,kind:c.type==='guess'?'guess':'question'});
-        // A valid, non-winning submission always goes to the Answerer.
-        // An incorrect guess does not activate a reserved follow-up.
-        if(c.type==='guess')this.followup='';
-        this.set('answer',now+this.turnLength('answer',this.respondent));
+        // Guess results are decided by the host. Only questions need a reply.
+        if(c.type==='guess')this.advanceTurn(this.players.findIndex(p=>p.id===id),now);
+        else this.set('answer',now+this.turnLength('answer',this.respondent));
         return true;
       }
     }

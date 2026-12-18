@@ -265,6 +265,10 @@ try{
  await phase(answerer,'answer');
  for(const p of pages)await p.waitForFunction(want=>(window.insideSfx?.length??0)===want,(p===asker||p===answerer)?1:0);
  await answerer.getByRole('log').getByText('食べ物ですか？',{exact:true}).waitFor();
+ const answerPanel=answerer.getByRole('region',{name:'回答する'});
+ assert.equal(await answerPanel.getByRole('button').count(),3);
+ for(const control of await answerPanel.getByRole('button').all())assert(await control.evaluate(el=>{const b=el.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight+1&&b.left>=0&&b.right<=innerWidth+1;}));
+ assert.equal(await asker.getByRole('region',{name:'回答する'}).count(),0);
  if(process.env.INSIDE_SHOTS){
   await mkdir(process.env.INSIDE_SHOTS,{recursive:true});
   await Promise.all(pages.map((p,i)=>p.screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-'+['desktop','portrait','landscape'][i]+'.png'})));
@@ -277,14 +281,10 @@ try{
  }
  await ordinary.getByLabel('あなたの順番です').fill('これは正解ではない架空の単語');
  await button(ordinary,'答えを送る').click();
- await phase(answerer,'answer');
- const answerPanel=answerer.getByRole('region',{name:'回答する'});
- await answerPanel.getByText('これは正解ではない架空の単語',{exact:true}).waitFor();
- assert.equal(await answerPanel.getByRole('button').count(),3);
- for(const control of await answerPanel.getByRole('button').all())assert(await control.evaluate(el=>{const b=el.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight+1&&b.left>=0&&b.right<=innerWidth+1;}));
- assert.equal(await ordinary.getByRole('region',{name:'回答する'}).count(),0);
- await answerPanel.getByRole('button',{name:'いいえ',exact:true}).click();
+ await Promise.all(pages.map(p=>p.getByRole('log').locator('.inl-line.guess').filter({hasText:'不正解：これは正解ではない架空の単語'}).waitFor()));
+ assert.equal(await answerer.getByRole('region',{name:'回答する'}).count(),0);
  await phase(insider,'question');
+ if(process.env.INSIDE_SHOTS)await insider.screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-wrong-guess.png'});
  await button(insider,'パス').click();
  await ordinary.getByLabel('あなたの順番です').fill(topic);
  await button(ordinary,'答えを送る').click();

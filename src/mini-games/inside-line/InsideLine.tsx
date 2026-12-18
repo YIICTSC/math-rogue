@@ -87,7 +87,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   const canReadTopic=state?.role==='インサイダー'||state?.role==='回答者'&&state?.phase!=='insider';
   const outcome=state?.timedOut?'timeout':state?.cancelled||!state?.guesser?'cancelled':state.found?'success':'failure';
   const history=(view:View)=>view.chat.length===0?<div className="inl-chat-empty">{t('質問と、回答者の返事がここに表示されます。','Questions and replies will appear here.')}</div>
-    :view.chat.map((l,i)=><div key={i+'-'+l.kind+'-'+l.text} className={'inl-line '+(l.by===me?'mine ':'')+l.kind}>{l.by&&<div className="inl-sender"><InsideAvatar profile={view.players.find(p=>p.id===l.by)}/><small>{label(l.by)}</small></div>}<span>{l.kind==='guess'?t('推理：','Guess: '):l.kind==='solved'?t('正解！ ','Solved! '):''}{l.text}</span></div>);
+    :view.chat.map((l,i)=><div key={i+'-'+l.kind+'-'+l.text} className={'inl-line '+(l.by===me?'mine ':'')+l.kind}>{l.by&&<div className="inl-sender"><InsideAvatar profile={view.players.find(p=>p.id===l.by)}/><small>{label(l.by)}</small></div>}<span>{l.kind==='guess'?<strong>{t('不正解：','Incorrect: ')}</strong>:l.kind==='solved'?t('正解！ ','Solved! '):''}{l.text}</span></div>);
   const headline=canAnswer?t('あなたの回答の番','Your turn to reply'):state?t(phases[state.phase][0],phases[state.phase][1]):t('招待制のオンライン推理','Private online deduction');
   return <div className="inl" data-testid="inside-line" data-phase={state?.phase??'entry'} data-urgency={urgency}>
     <header>{direct&&!state&&!busy?<span/>:<button className="inl-back" type="button" onClick={()=>state||busy?setExit(true):back()}>{t('戻る','Back')}</button>}<div className="inl-brand"><b>INSIDE LINE</b><small>{t('インサイドライン','DEDUCTION ROOM')}</small></div>
@@ -137,7 +137,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
       </>}
       <div className="inl-controls">
         {canAnswer&&<section className="inl-answer-panel" aria-label={t('回答する','Reply now')}>
-          <div className="inl-answer-prompt" aria-live="polite"><strong>{pendingInput?.kind==='guess'?t('推理に答える','Reply to the guess'):t('質問に答える','Reply to the question')}</strong>{pendingInput&&<span>{pendingInput.text}</span>}</div>
+          <div className="inl-answer-prompt" aria-live="polite"><strong>{t('質問に答える','Reply to the question')}</strong>{pendingInput&&<span>{pendingInput.text}</span>}</div>
           <div className="inl-answer-buttons">{(['はい','いいえ','わからない'] as const).map((value,i)=><button key={value} type="button" onClick={()=>a('answer',{text:value})}>{t(value,['YES','NO','Not sure'][i])}</button>)}</div>
         </section>}
         {state.phase!=='lobby'&&state.phase!=='result'&&
