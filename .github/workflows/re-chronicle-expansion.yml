@@ -27,4 +27,5 @@ jobs:
           for script in scripts/test-re-chronicle-{belfry,content,map-route,atlas,resonance,combat,save-compat}.mjs; do
             if test -f "$script"; then node "$script"; fi
           done
+      - run: node --test scripts/test-rechronicle-voice.mjs
       - run: pnpm run typecheck
