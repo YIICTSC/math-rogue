@@ -66,3 +66,29 @@
 @media (prefers-reduced-motion:reduce) {
   .rc-controls button.rc-emblem:active {transform:none;}
 }
+/* Explicit dimensions beat the older, generic compact-portrait button rules. */
+.re-chronicle .rc-controls .rc-control-group button.rc-emblem {
+  box-sizing:border-box;inline-size:44px;block-size:44px;min-inline-size:44px;min-block-size:44px;padding:3px;
+}
+.re-chronicle .rc-controls .rc-control-group button.rc-emblem--attack {
+  inline-size:48px;block-size:50px;min-inline-size:48px;min-block-size:50px;
+}
+.re-chronicle .rc-controls .rc-control-group button.rc-emblem--jump {
+  inline-size:58px;block-size:58px;min-inline-size:58px;min-block-size:58px;
+}
+@media (pointer:coarse) {
+  .re-chronicle .rc-hud :is(.rc-equipment-toggle,.rc-technique-meter) {min-height:44px;}
+}
+@media (max-width:315px) {
+  .re-chronicle .rc-controls .rc-control-group button.rc-emblem--jump {inline-size:52px;block-size:52px;min-inline-size:52px;min-block-size:52px;}
+}
+
+.rc-controls .rc-emblem-caption {max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;}
+@media (orientation:landscape) and (max-height:450px) {
+  .rc-controls .rc-directions {grid-template-rows:repeat(2,44px);row-gap:3px;}
+  .rc-controls .rc-directions::after {display:none;}
+  .rc-controls .rc-direction--up {grid-area:1/2;transform:none;}
+  .rc-controls .rc-direction--down {grid-area:2/2;transform:none;}
+  .rc-controls .rc-direction--left {grid-area:1/1/3/2;align-self:center;}
+  .rc-controls .rc-direction--right {grid-area:1/3/3/4;align-self:center;}
+}
