@@ -1,24 +1,33 @@
 import assert from 'node:assert/strict';
+import {existsSync} from 'node:fs';
 import { ROOMS,movingPlatformAt } from '../src/mini-games/re-chronicle/world.ts';
 import { newChronicleProgress } from '../src/mini-games/re-chronicle/save.ts';
 import { ROOFTOP_MARKET_ROOMS as ids, ROOFTOP_MARKET_ROUTES as routes, ROOFTOP_MARKET_GEOMETRY as geometry,
  ROOFTOP_MARKET_CONNECTIONS as connections, ROOFTOP_MARKET_ENEMIES as enemies, ROOFTOP_MARKET_PORTS as ports,
  ROOFTOP_MARKET_GUIDE as guide, ROOFTOP_MARKET_STALLS as stalls,rooftopMarketStallAt } from '../src/mini-games/re-chronicle/rooftopMarketRooms.ts';
-import { STARPORT_GEOMETRY, makeStarportMarketDoors } from '../src/mini-games/re-chronicle/lostStarportRooms.ts';
-import { FINAL_WALKWAY_GEOMETRY } from '../src/mini-games/re-chronicle/finalWalkwayRooms.ts';
 import { FIELD_SPECIES } from '../src/mini-games/re-chronicle/fieldEncounter.ts';
 
 const staged=ids.every(id=>ROOMS[id]);
+const starportUrl=new URL('../src/mini-games/re-chronicle/lostStarportRooms.ts',import.meta.url);
+const walkwayUrl=new URL('../src/mini-games/re-chronicle/finalWalkwayRooms.ts',import.meta.url);
+const starport=existsSync(starportUrl)?await import(starportUrl):null;
+const walkway=existsSync(walkwayUrl)?await import(walkwayUrl):null;
 if(!staged){
  assert(!process.env.REQUIRE_INTEGRATED);assert(ids.every(id=>!ROOMS[id]));
- Object.assign(ROOMS,geometry,STARPORT_GEOMETRY,FINAL_WALKWAY_GEOMETRY);
+ Object.assign(ROOMS,geometry);
  for(const [id,gate] of Object.entries(connections))ROOMS[id].passages.push(gate);
- const pair=makeStarportMarketDoors(ports.starport.room,ports.starport.at,ports.starport.returnSpawn);
- ROOMS.rooftopMarketExchange.passages.push(pair.marketSide);ROOMS.mooringArrival.passages.push(pair.harborSide);
+ if(starport){
+  Object.assign(ROOMS,starport.STARPORT_GEOMETRY);
+  const pair=starport.makeStarportMarketDoors(ports.starport.room,ports.starport.at,ports.starport.returnSpawn);
+  ROOMS.rooftopMarketExchange.passages.push(pair.marketSide);ROOMS.mooringArrival.passages.push(pair.harborSide);
+ }
+ if(walkway)Object.assign(ROOMS,walkway.FINAL_WALKWAY_GEOMETRY);
 }
 const {createChronicle,stepChronicle,neutralInput,interactionAt}=await import('../src/mini-games/re-chronicle/simulation.ts');
 const on=(r,q)=>[...(r.floorSegments??[[0,r.width]]).map(([x,w])=>[x,r.floor,w]),...r.platforms,...r.oneWayPlatforms??[]].some(([x,y,w])=>q.y===y&&q.x>=x+9&&q.x<=x+w-9);
-const allRoutes=[...routes,'marketStarportGate'];
+const marketWalkway=!!ROOMS.canopyPennants,marketStarport=!!ROOMS.mooringArrival;
+if(staged||process.env.REQUIRE_INTEGRATED)assert(marketWalkway&&marketStarport,'full market requires real walkway and starport connectors');
+const allRoutes=[...routes.filter(id=>id!=='marketWalkwayGate'||marketWalkway),...(marketStarport?['marketStarportGate']:[])];
 for(const id of ids){
  const r=ROOMS[id];assert(guide[id].name.every(Boolean));assert(on(r,r.save));assert(enemies[id].every(q=>on(r,q)));
  for(const d of r.passages.filter(d=>allRoutes.includes(d.link))){
@@ -98,7 +107,8 @@ for(const [hero,width] of [['ronin',336],['akari',640],['ren',800]]){
  steps(a,loadingUpper);a.use('marketCanvas');a.use('marketCanvas');a.use('marketCanvas');
  steps(a,awningHigh);a.use('awningLoft');a.use('awningLoft');a.use('awningLoft');
  ferry(a);a.use('sailFreight');a.use('sailFreight');a.use('sailFreight');
- a.use('marketWalkwayGate');a.use('marketWalkwayGate');a.use('marketStarportGate');a.use('marketStarportGate');
+ if(marketWalkway){a.use('marketWalkwayGate');a.use('marketWalkwayGate');}
+ if(marketStarport){a.use('marketStarportGate');a.use('marketStarportGate');}
  const b=session('mistMarketApproach',hero,width);
  b.use('marketSpout');b.use('marketSpout');b.use('marketSpout');b.use('gutterAlley');b.use('gutterAlley');
  steps(b,wellStairs);b.use('cisternParcel');b.use('cisternParcel');b.use('cisternParcel');
@@ -107,9 +117,9 @@ for(const [hero,width] of [['ronin',336],['akari',640],['ren',800]]){
  const c=session('clothSailRoof',hero,width);
  c.hop(178,209,573);c.hop(156,129,527);c.hop(192,240,479);c.hop(198,137,432);c.hop(172,217,370);
  steps(c,clothRafters);c.walk(1788);c.land(370);c.use('sailFreight');
- const e=session('rooftopMarketExchange',hero,width);steps(e,freightStairs);e.use('marketWalkwayGate');
+ const e=session('rooftopMarketExchange',hero,width);steps(e,freightStairs);if(marketWalkway)e.use('marketWalkwayGate');
  for(const id of ids)session(id,hero,width).rest();
  assert(new Set([...a.g.progress.visited,...b.g.progress.visited]).isSupersetOf(new Set(ids)));
 }
-assert.equal(recorded.size,allRoutes.length*2,'each of the 12 market passage pairs was physically traversed both ways');
-console.log('PASS: six Rooftop Market rooms, 12 reciprocal connections, original sky and Dusk returns, functional sail ferry and independent rafters, 18 checkpoints and six optional ambience sites; '+(staged?'integrated':'isolated')+'.');
+assert.equal(recorded.size,allRoutes.length*2,'each available market passage pair was physically traversed both ways');
+console.log('PASS: six Rooftop Market rooms, '+allRoutes.length+' reciprocal connections, original sky and Dusk returns, functional sail ferry and independent rafters, 18 checkpoints and six optional ambience sites; '+(staged?'integrated':'isolated')+'.');
