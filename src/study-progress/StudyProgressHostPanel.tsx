@@ -3,6 +3,7 @@ import {
   buildStudyProgressInvite, createStudyProgressHost, MAX_STUDY_PROGRESS_PARTICIPANTS,
   type StudyProgressHost, type StudyProgressRow, type StudyProgressStatus,
 } from './progressRoom';
+import {useStudyProgressTheme} from './useStudyProgressTheme';
 import './studyProgress.css';
 
 type Props = {
@@ -13,9 +14,12 @@ type Props = {
 };
 export default function StudyProgressHostPanel({assignmentUrl,allowedUnits,english,onClose}:Props){
   const t=(ja:string,en:string)=>english?en:ja;
+  const [theme,toggleTheme]=useStudyProgressTheme();
+  const [teacherNames,setTeacherNames]=useState(true),[projectionNames,setProjectionNames]=useState(false);
   const [rows,setRows]=useState<StudyProgressRow[]>([]);
   const [status,setStatus]=useState<StudyProgressStatus>('closed');
   const [link,setLink]=useState(''),[projection,setProjection]=useState(false);
+  const showNames=projection?projectionNames:teacherNames;
   const [notice,setNotice]=useState(''),[confirmClose,setConfirmClose]=useState(false);
   const host=useRef<StudyProgressHost|null>(null),alive=useRef(false),version=useRef(0),busy=useRef(false);
   const surface=useRef<HTMLElement>(null),input=useRef<HTMLInputElement>(null);
@@ -46,7 +50,7 @@ export default function StudyProgressHostPanel({assignmentUrl,allowedUnits,engli
     catch{input.current?.focus();input.current?.select();setNotice(t('選択したURLをコピーしてください。','Copy the selected link.'));}
   };
   const project=()=>{
-    setProjection(true);setNotice('');
+    setTeacherNames(false);setProjectionNames(false);setProjection(true);setNotice('');
     if(surface.current?.requestFullscreen&&!document.fullscreenElement)
       void surface.current.requestFullscreen().catch(()=>{});
   };
@@ -72,7 +76,7 @@ export default function StudyProgressHostPanel({assignmentUrl,allowedUnits,engli
   const bySeat=new Map(rows.map(row=>[row.id,row]));
   const connected=rows.filter(row=>row.connected).length;
   const average=rows.length?Math.round(rows.reduce((sum,row)=>sum+row.gameProgress,0)/rows.length):0;
-  return <section className="study-progress" ref={surface} data-study-progress-host data-projection={projection||undefined} role="dialog" aria-modal="true" aria-label={t('学習進捗確認','Learning progress')}>
+  return <section className="study-progress" ref={surface} data-study-progress-host data-theme={theme} data-projection={projection||undefined} role="dialog" aria-modal="true" aria-label={t('学習進捗確認','Learning progress')}>
     <header className="study-progress-header">
       <div className="study-progress-title"><small>{projection?t('教室への投影','Classroom display'):t('課題送信 · 先生用','Assignment · Teacher view')}</small>
         <h1>{t('学習進捗確認','Learning progress')}</h1></div>
@@ -81,6 +85,8 @@ export default function StudyProgressHostPanel({assignmentUrl,allowedUnits,engli
         <span><b>{average}%</b> {t('平均進捗','avg. progress')}</span>
       </div>}
       <div className="study-progress-actions">
+        {link&&<button type="button" aria-pressed={showNames} onClick={()=>projection?setProjectionNames(!showNames):setTeacherNames(!showNames)}>{showNames?t('参加名を非表示','Hide display names'):t('参加名を表示','Show display names')}</button>}
+        <button type="button" onClick={toggleTheme} aria-label={theme==='dark'?t('ライトモードに切り替える','Switch to light mode'):t('ダークモードに切り替える','Switch to dark mode')}>{theme==='dark'?t('ライト','Light'):t('ダーク','Dark')}</button>
         {projection?<button type="button" onClick={stopProject}>{t('投影を終了','Exit display')}</button>:<>
           {link&&!confirmClose&&<button type="button" onClick={project} className="sp-primary">{t('全体を映す','Project class view')}</button>}
           {confirmClose&&<button type="button" onClick={()=>setConfirmClose(false)}>{t('戻る','Cancel')}</button>}
@@ -91,7 +97,7 @@ export default function StudyProgressHostPanel({assignmentUrl,allowedUnits,engli
     {!link?<div className="study-progress-start">
       <p className="sp-eyebrow">CLASSROOM / 40 SEATS</p>
       <h2>{t('クラスの取り組みが、一画面で見える','See your class’s work at a glance')}</h2>
-      <p>{t('配るURLで課題を開いた児童・生徒の単元、正解数、進捗を、この画面だけで確認できます。氏名は入力せず、席番号で表示します。','The invite opens this assignment and shows each learner’s unit, correct answers, and progress here. Learners use seat numbers, not names.')}</p>
+      <p>{t('配るURLで参加した児童・生徒の参加名、単元、正解数、進捗を確認できます。教室に投影するときは、参加名は最初は非表示です。','The invite opens this assignment and shares each learner’s display name, unit, correct answers, and progress here. Names start hidden in classroom display.')}</p>
       <p>{t('先生の画面を開いたままにしてください。部屋を閉じると、このモニターの結果は残りません。','Keep this teacher screen open. Monitoring results are not saved after you close the room.')}</p>
       <button type="button" className="sp-primary" disabled={status==='connecting'} onClick={()=>void start()}>{status==='connecting'?t('準備しています…','Preparing…'):t('進捗確認の部屋を作る','Create progress room')}</button>
       {(status==='error'||status==='closed'&&notice)&&<p role="alert">{t('部屋を作れませんでした。通信環境を確認してください。','Could not create the room. Check your connection.')}</p>}
@@ -108,7 +114,7 @@ export default function StudyProgressHostPanel({assignmentUrl,allowedUnits,engli
           const row=bySeat.get(n);
           const topic=row?.unit&&visibleUnits.has(row.unit)?row.unit:row?.correct||row?.unit&&row.unit!=='未着手'?t('学習中','Studying'):t('まだ回答なし','No answers yet');
           return <li key={n} className="study-progress-seat" data-filled={!!row||undefined} data-online={row?.connected||undefined}>
-            <div className="sp-seat-head"><b>{t('席','Seat ')}{n}</b><span title={row?.connected?t('接続中','Online'):t('オフライン','Offline')} className="sp-light" aria-hidden="true"/></div>
+            <div className="sp-seat-head"><b className="sp-seat-id">{t('席','Seat ')}{n}</b>{showNames&&row?.displayName&&<span className="sp-display-name" title={row.displayName}>{row.displayName}</span>}<span title={row?.connected?t('接続中','Online'):t('オフライン','Offline')} className="sp-light" aria-hidden="true"/></div>
             {row?<><span className="sp-unit" title={topic}>{topic}</span>
             <div className="sp-metrics">
               <span title={t('正解数','Correct answers')}><small>{t('正解','OK')}</small><b>{row.correct}</b></span>
@@ -119,7 +125,7 @@ export default function StudyProgressHostPanel({assignmentUrl,allowedUnits,engli
           </li>;
         })}
       </ol>
-      <footer className="study-progress-foot">{t('得点 = 正解数 × 10 ＋ 進捗（0〜100）。席順表示・氏名なし。','Score = correct answers × 10 + progress (0–100). Seat order, no names.')}</footer>
+      <footer className="study-progress-foot">{t('得点 = 正解数 × 10 ＋ 進捗（0〜100）。席順表示。','Score = correct answers × 10 + progress (0–100). Seat order.')}</footer>
     </>}
   </section>;
 }

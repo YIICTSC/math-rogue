@@ -1,12 +1,13 @@
 import Peer, {type DataConnection, type PeerOptions} from 'peerjs';
+import {studyProgressName} from './progressIdentity';
 
 export const MAX_STUDY_PROGRESS_PARTICIPANTS=40;
 const CODE=/^[a-f0-9]{32}$/;
-const label='gakuro-study-progress-v1';
+const label='gakuro-study-progress-v2';
 const tabKeys=new Map<string,string>();
 export type StudyProgressStatus='connecting'|'connected'|'reconnecting'|'full'|'closed'|'error';
 export type StudyProgressUpdate={unit:string;correct:number;gameProgress:number};
-export type StudyProgressRow=StudyProgressUpdate&{id:string;alias:string;score:number;connected:boolean};
+export type StudyProgressRow=StudyProgressUpdate&{id:string;alias:string;displayName:string;score:number;connected:boolean};
 export type StudyProgressResume={id:string;alias:string;correct:number;gameProgress:number};
 type Config={onStatus?:(s:StudyProgressStatus)=>void};
 export type StudyProgressHost={code:string;close():void};
@@ -20,17 +21,19 @@ function parseUpdate(v:unknown):StudyProgressUpdate|null{
 }
 export class StudyProgressAuthority{
   private seats=new Map<string,{link:object;row:StudyProgressRow}>();
-  attach(key:string,link:object):StudyProgressResume|null{
-    if(!CODE.test(key))return null;
+  attach(key:string,link:object,rawName:unknown):StudyProgressResume|null{
+    const name=studyProgressName(rawName);
+    if(!CODE.test(key)||!name)return null;
     let seat=this.seats.get(key);
     if(!seat){
       if(this.seats.size>=MAX_STUDY_PROGRESS_PARTICIPANTS)return null;
       const id=String(this.seats.size+1).padStart(2,'0');
-      seat={link,row:{id,alias:'席'+id,unit:'',correct:0,gameProgress:0,score:0,connected:true}};
+      seat={link,row:{id,alias:'席'+id,displayName:name,unit:'',correct:0,gameProgress:0,score:0,connected:true}};
       this.seats.set(key,seat);
     }
     seat.link=link;
     seat.row.connected=true;
+    seat.row.displayName=name;
     const {id,alias,correct,gameProgress}=seat.row;
     return {id,alias,correct,gameProgress};
   }
@@ -144,7 +147,8 @@ export async function createStudyProgressHost(config:Config&{onUpdate(rows:Study
         const p=parse(raw);
         if(!member){
           if(p?.kind!=='join'||p.code!==code||typeof p.key!=='string'||!CODE.test(p.key)){c.close();return;}
-          const own=room.attach(p.key,c);
+          if(!studyProgressName(p.displayName)){c.close();return;}
+          const own=room.attach(p.key,c,p.displayName);
           if(!own){denied=true;send(c,{kind:'full'});setTimeout(()=>c.close(),350);return;}
           member=p.key;clearTimeout(deadline);
           const old=admitted.get(member);
@@ -156,9 +160,9 @@ export async function createStudyProgressHost(config:Config&{onUpdate(rows:Study
     });
   });
 }
-export function joinStudyProgressRoom(rawCode:string,config:Config&{onResume?(own:StudyProgressResume):void}={}):StudyProgressGuest{
-  const code=clean(rawCode);
-  if(!code){queueMicrotask(()=>config.onStatus?.('error'));return {report:()=>false,close(){}};}
+export function joinStudyProgressRoom(rawCode:string,config:Config&{displayName:string;onResume?(own:StudyProgressResume):void}):StudyProgressGuest{
+  const code=clean(rawCode),displayName=studyProgressName(config.displayName);
+  if(!code||!displayName){queueMicrotask(()=>config.onStatus?.('error'));return {report:()=>false,close(){}};}
   const seat=reloadKey(code);
   let peer:Peer|undefined,conn:DataConnection|undefined;
   let prior={correct:0,gameProgress:0};
@@ -196,7 +200,7 @@ export function joinStudyProgressRoom(rawCode:string,config:Config&{onResume?(ow
     next.on('open',()=>{
       if(stopped||failed)return;
       const c=next.connect(id,{label,serialization:'binary',reliable:true});conn=c;
-      c.on('open',()=>{if(!send(c,{kind:'join',code,key:seat}))fail();});
+      c.on('open',()=>{if(!send(c,{kind:'join',code,key:seat,displayName}))fail();});
       c.on('close',fail);c.on('error',fail);
       c.on('data',raw=>{
         if(stopped||failed)return;

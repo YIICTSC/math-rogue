@@ -28,3 +28,26 @@
 @media (max-width:760px) and (orientation:portrait){.study-progress{padding:6px;gap:5px}.study-progress-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:3px}.study-progress-seat{padding:2px 4px;gap:1px;border-radius:5px}.sp-seat-head,.sp-unit{font-size:10px}.sp-metrics small{font-size:8px}.sp-metrics b{font-size:10px}.study-progress-header{gap:5px;flex-wrap:wrap}.study-progress-title small{font-size:9px}.study-progress-title h1{font-size:17px}.study-progress-stats{font-size:10px;gap:4px}.study-progress-link label,.study-progress-foot{font-size:9px}.study-progress-link{padding:2px 3px;gap:4px}.study-progress-link label{display:none}.study-progress button{font-size:10px;padding:4px 6px}.study-progress-link [role=status]{max-width:5em}.study-progress-learner-pill b{font-size:11px}.study-progress-learner-pill span{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}}
 @media(max-height:620px) and (max-width:420px) and (orientation:portrait){.sp-metrics span{display:flex;gap:1px;align-items:baseline}.sp-metrics small{font-size:7px}.sp-metrics b{font-size:9px}.sp-meter{height:2px}.sp-light{width:5px;height:5px}.study-progress-foot{line-height:1.1}}
 @media(max-height:365px) and (orientation:landscape){.study-progress-header .study-progress-title small{font-size:8px}.study-progress-title h1{font-size:18px}.study-progress-link{padding:2px 5px}.study-progress button{font-size:11px;padding:4px 6px}.study-progress-stats{font-size:11px}.study-progress-foot{font-size:9px}.sp-metrics span{display:flex;gap:1px;align-items:baseline}.sp-metrics small{font-size:7px}.sp-metrics b{font-size:9px}}
+.sp-seat-head{gap:4px;justify-content:flex-start}.sp-seat-id,.sp-light{flex:none}.sp-light{margin-inline-start:auto}.sp-display-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.84em;font-weight:850;color:#eaf3ff}
+.study-progress button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #8ce6c0}
+.sp-join-top{display:flex;align-items:center;gap:10px;justify-content:space-between}.sp-join-top .sp-eyebrow{margin:0}
+.sp-join-form{display:grid;gap:7px}.sp-join-form label{font-weight:800}.sp-join-form input{padding:8px 10px;min-width:0;font:inherit;font-size:16px;color:#f2f7ff;background:#0b1b2b;border:1px solid #7793ad;border-radius:7px}
+.study-progress-join{box-sizing:border-box;overflow:auto}
+.study-progress[data-theme=light],.study-progress-join[data-theme=light],.study-progress-learner-pill[data-theme=light]{color-scheme:light;color:#183047}
+.study-progress[data-theme=light]{--sp-bg:#eff6fb;--sp-mint:#12674d;background:radial-gradient(ellipse at 12% -16%,#d1e8f0 0,transparent 46%),var(--sp-bg)}
+.study-progress-join[data-theme=light]{background:#dce7f4ed}
+[data-theme=light] .study-progress-title small,[data-theme=light] .sp-eyebrow,[data-theme=light] .study-progress-link [role=status]{color:#205572}
+[data-theme=light] .study-progress-start{background:#fafdff;border-color:#9ebbd3;box-shadow:0 16px 50px #2a435134}
+[data-theme=light] .study-progress-start p:not(.sp-eyebrow),[data-theme=light] .study-progress-stats,[data-theme=light] .study-progress-foot{color:#36516c}
+.study-progress[data-theme=light] button,.study-progress-join[data-theme=light] button,.study-progress-learner-pill[data-theme=light] button{background:#f5faff;color:#15364d;border-color:#7899b0}
+.study-progress[data-theme=light] button.sp-primary,.study-progress-join[data-theme=light] button.sp-primary{background:#c6f0df;color:#13463b;border-color:#579c86}
+.study-progress[data-theme=light] button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #248066}
+[data-theme=light] .study-progress-link{background:#e4eff7;border-color:#a9c2d5}
+[data-theme=light] .study-progress-link input,[data-theme=light] .sp-join-form input{background:#fff;border-color:#7899b0;color:#15364d}
+[data-theme=light] .study-progress-seat{background:#e5eff7;border-color:#9bb8cb}
+[data-theme=light] .study-progress-seat[data-filled]{background:linear-gradient(165deg,#faffff,#e8f2fa);border-color:#8faec3}
+[data-theme=light] .sp-display-name,[data-theme=light] .sp-unit,[data-theme=light] .sp-empty,[data-theme=light] .sp-metrics small{color:#284e68}
+[data-theme=light] .sp-metrics span:last-child b{color:#704314}
+[data-theme=light] .sp-light{box-shadow:0 0 0 2px #d5e4ef}
+[data-theme=light] .study-progress-seat[data-online] .sp-light,[data-theme=light] .sp-meter i{background:#198062}
+[data-theme=light] .sp-meter{background:#d0e0eb}
