@@ -60,6 +60,7 @@ import type {HeroId} from './save';
 import { playChronicleJoinVoice, playChronicleVoice, stopChronicleVoice } from './chronicleVoices';
 import { combatCommandKeys, moveEdge, padDirection, REN_STORY_ART, type ChronicleCombatEdge, type ChronicleDirection } from './playerRoster';
 import './reChronicle.css';
+import {FINAL_ECHO_WORDS,finalEchoGoal} from './finalEcho';
 import {isDestinationRoom,destinationMessages,destinationGoal,marketLoreMessages} from './finalDistrictRegistry';
 import {isSpineRoom,spineMessages,spineGoal} from './backstageSpineRegistry';
 import { isCrownRoom,crownMessages,crownGoal } from './frostCrownRegistry';
@@ -70,6 +71,7 @@ import './chronicleActionControls.css';
 
 type Text = readonly [japanese: string, hiragana: string, english: string];
 const message = {
+  ...FINAL_ECHO_WORDS,
   ...reachMessages,...crownMessages,...spineMessages,...destinationMessages,...marketLoreMessages,
   readMarketStall:['立ち話・札を読む','はなし・ふだを よむ','Listen / read'],
   turnSeedValve:['灌水輪を回す','みずの わを まわす','Turn irrigation wheel'],
@@ -473,7 +475,7 @@ const queueCombat=(controls:Controls,edge:ChronicleCombatEdge)=>{
   controls.edges.push(edge);
 };
 const getHud=(game:Game)=>({
-  ...game.progress, starTide:game.starTide, gravity:game.player.gravity, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
+  ...game.progress, echoGoal:finalEchoGoal(game.progress,game.finalEchoScene),echoPhase:!!game.finalEchoScene, starTide:game.starTide, gravity:game.player.gravity, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
   classroomPhase:game.classroomPhase, classroomCenter:game.progress.room==='rememberedClassroom'&&game.player.x>=548,
   bossType:game.cantor?'cantor':game.lastBell?'lastBell':game.gateWarden?'gateWarden':game.warden?'warden':game.bell?'bell':game.prism?'prism':undefined,
   bossMode:game.cantor?.mode??currentBoss(game)?.mode,bossHp:game.cantor?.hp??currentBoss(game)?.hp??0,
@@ -932,7 +934,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   if(hud?.room==='siltShaft')goal='tideShaftHint';
   if(hud?.room==='lanternMine')goal='tideMineHint';
   if(hud?.room==='oreWeir')goal='tideWeirHint';
-  if(hud&&isDestinationRoom(hud.room))goal=destinationGoal(hud.room);
+  if(hud&&isDestinationRoom(hud.room))goal=hud.echoGoal??destinationGoal(hud.room);
   if(hud&&isSpineRoom(hud.room))goal=spineGoal(hud.room);
   if(hud&&isCrownRoom(hud.room))goal=hud.room==='cisternCanopy'&&hud.discovered.includes('sapwheelLatch')?'gardenFlowing':crownGoal(hud.room);
   if(hud&&isReachRoom(hud.room))goal=reachGoal(hud.room);
@@ -990,7 +992,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           <ChronicleSlotDesk language={languageMode} name={id=>t(id)} onChange={()=>setTitleSave(readChronicleSave())}/>
         </div>
       </div>
-    </section> : <section className="rc-field" data-re-chronicle-room={hud.room} data-re-chronicle-belfry-memory={!!hud.belfryMemory} data-re-chronicle-hero={hud.hero}
+    </section> : <section className="rc-field" data-re-chronicle-room={hud.room} data-re-chronicle-echo-phase={hud.echoPhase?"reflection":undefined} data-re-chronicle-echo-ending={hud.finalEcho?.epilogue} data-re-chronicle-belfry-memory={!!hud.belfryMemory} data-re-chronicle-hero={hud.hero}
       data-re-chronicle-ren-joined={hud.renJoined} data-re-chronicle-technique={hud.lastTechnique??undefined}
       data-re-chronicle-relays={hud.relays} data-re-chronicle-wall-kick={hud.wallKick}
       data-re-chronicle-gravity={hud.gravity} data-re-chronicle-phase-dash={hud.phaseDash} data-re-chronicle-swimming={hud.swimming}

@@ -1,3 +1,4 @@
+import {drawFinalEcho} from './renderFinalEcho';
 import {buildFinalWalkway,drawFinalWalkway,finalWalkwayRamps,finalWalkwayEnvironment,finalWalkwayRoomIds,drawFinalWalkwayGate} from './renderFinalWalkway';
 import {buildLostStarport,drawLostStarport,lostStarportRamps,lostStarportEnvironment,starportRenderIds,lostStarportDoor} from './renderLostStarport';
 import {ROOFTOP_MARKET_ROOMS} from './rooftopMarketRooms';
@@ -540,6 +541,7 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         drawLostStarport(r,game,viewWidth,motion);
       }else if(walkwayRegion){
         drawFinalWalkway(r,game,viewWidth,motion);
+        drawFinalEcho(r,game,viewWidth,motion);
       }else if(mirrorTheatreRoom){
         drawMirrorTheatre(r,game,viewWidth,motion);
       }else if(reverseCraftRoom){
