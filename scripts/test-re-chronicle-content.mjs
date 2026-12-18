@@ -16,8 +16,8 @@ assert.deepEqual(getChronicleFieldNotes(fresh).map(n=>n.id),['chalk']);
 const before={...fresh};
 for(const [k,v] of Object.entries(before)) if(typeof v==='boolean')before[k]=true;
 Object.assign(before,{version:16,room:'rememberedClassroom',hero:'akari',relays:3,forgeValves:3,boundaryMirrors:3,
-  visited:ROOM_IDS.filter(r=>r!=='echoBelfry'),discovered:ROUTE_IDS.filter(r=>r!=='belfryDoor')});
-delete before.belfryMemory;
+  visited:ROOM_IDS.slice(0,ROOM_IDS.indexOf('rememberedClassroom')+1),discovered:ROUTE_IDS.slice(0,ROUTE_IDS.indexOf('schoolReturn')+1)});
+delete before.belfryMemory;delete before.renJoined;
 const migrated=decode(before);
 assert(migrated);
 assert.equal(migrated.belfryMemory,false);
