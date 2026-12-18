@@ -123,7 +123,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
             <button type="button" className="inl-role-toggle" aria-expanded={showRole} onClick={()=>setShowRole(v=>!v)}>
               {showRole?t('あなた：'+state.role,roleEn[state.role]):t('自分の役を確認','Check my role')}
             </button>
-            <span className="inl-case-memo" data-testid="inside-case-memo">{t('メモ','Note')} <strong data-testid={state.topic?'inside-topic':undefined}>{state.topic??t(...memo)}</strong></span>
+            <span className="inl-case-memo" data-testid="inside-case-memo">{t('メモ','Note')} <strong data-testid={state.topic?'inside-topic':undefined}>{state.topic??t(memo[0],memo[1])}</strong></span>
           </>}
         </div>
         <div className="inl-scroll inl-chat" ref={transcript} role="log" aria-label={t('トーク履歴','Chat history')} aria-live="polite">
