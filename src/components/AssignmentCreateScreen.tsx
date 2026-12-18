@@ -9,6 +9,10 @@ import { trans, transProblemSubjectName } from '../utils/textUtils';
 import { formatProblemUnitName } from '../utils/problemUnitName';
 import { audioService } from '../services/audioService';
 import { getManagementPortalUrl } from '../services/managementPortalService';
+import { DISTRIBUTION_PLATFORM, OFFLINE_DISTRIBUTABLE } from '../config/runtime';
+import { studyProgressUnitLabel } from '../study-progress/progressTelemetry';
+
+const StudyProgressHostPanel = React.lazy(() => import('../study-progress/StudyProgressHostPanel'));
 
 interface AssignmentCreateScreenProps {
   onBack: () => void;
@@ -351,11 +355,23 @@ const AssignmentCreateScreen: React.FC<AssignmentCreateScreenProps> = ({ onBack,
   };
 
   const canCopy = selectedUnits.length > 0 || assignment.customProblems.length > 0;
+  const [progressRoom, setProgressRoom] = useState<{url:string;units:string[]}|null>(null);
+  const canUseProgress = DISTRIBUTION_PLATFORM === 'web' && !OFFLINE_DISTRIBUTABLE;
+  const openProgress = () => {
+    if (!canCopy || !canUseProgress) return;
+    const units = assignment.units.flatMap(unit => unit.modes.map(studyProgressUnitLabel));
+    if (assignment.customProblems.length) units.push(studyProgressUnitLabel('ASSIGNMENT_CUSTOM'));
+    setProgressRoom({url:createAssignmentUrl(assignment),units:[...new Set(units)]});
+  };
 
   return (
     <div data-gamepad-initial-scope="assignment-create-screen" className="assignment-create-screen h-full w-full overflow-hidden bg-slate-950 text-white">
+      {progressRoom && <React.Suspense fallback={null}>
+        <StudyProgressHostPanel assignmentUrl={progressRoom.url} allowedUnits={progressRoom.units}
+          english={languageMode === 'ENGLISH'} onClose={() => setProgressRoom(null)} />
+      </React.Suspense>}
       <div className="assignment-create-shell flex h-full flex-col bg-[radial-gradient(circle_at_top,rgba(14,165,233,0.18),transparent_38%),linear-gradient(180deg,#020617,#0f172a)]">
-        <div className="assignment-create-header flex items-center justify-between border-b border-cyan-500/30 px-4 py-3">
+        <div className="assignment-create-header flex flex-wrap items-center justify-between border-b border-cyan-500/30 px-4 py-3">
           <button data-gamepad-back data-gamepad-initial-choice onClick={onBack} className="assignment-create-back flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm font-bold text-slate-200 hover:bg-slate-800">
             <ArrowLeft size={16} /> {trans('戻る', languageMode)}
           </button>
@@ -363,7 +379,7 @@ const AssignmentCreateScreen: React.FC<AssignmentCreateScreenProps> = ({ onBack,
             <Clipboard size={18} />
             <h2 className="text-xl font-black tracking-wider">{trans('課題送信', languageMode)}</h2>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <a
               href={getManagementPortalUrl()}
               target="_blank"
@@ -372,6 +388,16 @@ const AssignmentCreateScreen: React.FC<AssignmentCreateScreenProps> = ({ onBack,
             >
               <ExternalLink size={16} /> {trans('管理ポータル', languageMode)}
             </a>
+            {canUseProgress && <button
+              type="button"
+              data-study-progress-open
+              onClick={openProgress}
+              disabled={!canCopy}
+              title={!canCopy ? trans('先に送る課題を設定してください。', languageMode) : undefined}
+              className="flex items-center gap-2 rounded-lg border border-emerald-300/70 bg-emerald-950 px-2 py-2 text-xs sm:px-3 sm:text-sm font-black text-emerald-100 hover:bg-emerald-900 disabled:opacity-50"
+            >
+              <span>{languageMode === 'ENGLISH' ? 'Learning progress' : '学習進捗確認'}</span>
+            </button>}
             <button
               onClick={copyUrl}
               disabled={!canCopy}

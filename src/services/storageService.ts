@@ -9,6 +9,7 @@ import type { ProblemSetView } from '../utils/localePreferences';
 import { isProblemSetView } from '../utils/localePreferences';
 import { DEBUG_FEATURES_ENABLED } from '../config/runtime';
 import { MINI_GAME_RANKING_CHANGED } from './miniGameRankingRecords';
+import { recordStudyProgressAnswer } from '../study-progress/progressTelemetry';
 
 const STORAGE_KEY_UNLOCKED_CARDS = 'pixel_spire_unlocked_cards_v1';
 const STORAGE_KEY_UNLOCKED_RELICS = 'pixel_spire_unlocked_relics_v1';
@@ -491,6 +492,7 @@ export const storageService = {
     } catch (e) {
       console.warn("Failed to save assignment answer", e);
     }
+    recordStudyProgressAnswer(record);
   },
 
   getCompletedDailyAssignmentIds: (): string[] => {
