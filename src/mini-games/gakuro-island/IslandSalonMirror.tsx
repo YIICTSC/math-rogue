@@ -5,11 +5,11 @@ import {islandAvatar} from './islandHeroes';
 import type {IslandState} from './engine';
 import type {HairLook} from './islandSalonData';
 
-type Props={state:IslandState;look?:HairLook;label:string;lang:0|1|2;lowQuality?:boolean};
+type Props={state:IslandState;look?:HairLook;label:string;lang:0|1|2;lowQuality?:boolean;angle?:number};
 /** A single still-image WebGL mirror. Reuses the real hero, camera and renderer between before and after. */
-export function IslandSalonMirror({state,look,label,lang,lowQuality}:Props){
+export function IslandSalonMirror({state,look,label,lang,lowQuality,angle=0}:Props){
  const host=useRef<HTMLDivElement>(null),draw=useRef<()=>void>(undefined);
- const latest=useRef({state,look});latest.current={state,look};
+ const latest=useRef({state,look,angle});latest.current={state,look,angle};
  const native=islandAvatar(state.avatar)==='islander';
  const [ready,setReady]=useState<'loading'|'model'|'fallback'>('loading');
  useEffect(()=>{
@@ -22,7 +22,7 @@ export function IslandSalonMirror({state,look,label,lang,lowQuality}:Props){
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.domElement.setAttribute('aria-hidden','true');
   el.appendChild(renderer.domElement);
-  const scene=new T.Scene();scene.background=new T.Color('#deeadd');
+  const scene=new T.Scene();scene.background=new T.Color('#e4e8fb');
   scene.add(new T.HemisphereLight(0xffffff,0xc5cfbc,2.0));
   const key=new T.DirectionalLight(0xfff4df,2.6);key.position.set(-2,4,4);scene.add(key);
   const fill=new T.DirectionalLight(0xe0f4ff,.78);fill.position.set(3,1,-3);scene.add(fill);
@@ -51,7 +51,7 @@ export function IslandSalonMirror({state,look,label,lang,lowQuality}:Props){
    if(bone)focus.y+=.14;
    const ratio=w/h,span=Math.max(.36,.31/ratio);
    camera.left=-span*ratio;camera.right=span*ratio;camera.top=span;camera.bottom=-span;
-   camera.position.set(focus.x+.43,focus.y+.12,focus.z+3.3);camera.lookAt(focus);camera.updateProjectionMatrix();
+   camera.position.set(focus.x+Math.sin(value.angle)*3.3,focus.y+.12,focus.z+Math.cos(value.angle)*3.3);camera.lookAt(focus);camera.updateProjectionMatrix();
    if(renderer.domElement.style.width!==w+'px'||renderer.domElement.style.height!==h+'px')renderer.setSize(w,h);
    renderer.render(scene,camera);
   }
@@ -65,7 +65,7 @@ export function IslandSalonMirror({state,look,label,lang,lowQuality}:Props){
    model.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
   };
  },[native,lowQuality]);
- useEffect(()=>draw.current?.(),[state,look]);
+ useEffect(()=>draw.current?.(),[state,look,angle]);
  const caption=ready==='model'?undefined:ready==='loading'?['3Dを読み込み中','Loading 3D preview','3Dを よみこみちゅう'][lang]:['軽量表示では詳細な3D比較はできません','Detailed 3D comparison is unavailable in lightweight view','かるい がしつでは 3Dを くらべられません'][lang];
  return <figure className="island-salon-mirror" data-salon-mirror={ready} aria-label={label}>
   <div ref={host} className="island-salon-mirror-view" hidden={ready==='fallback'}/>

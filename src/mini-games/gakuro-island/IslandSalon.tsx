@@ -1,7 +1,7 @@
 import {IslandFacilityMenu,IslandFacilityNotes} from './IslandFacilityMenu';
 import {useIslandIndoorDoor} from './IslandDoorwayContext';
 import {useEffect,useRef,useState} from 'react';
-import {Clock3,Music2,Sparkles} from 'lucide-react';
+import {Check,Clock3,Dices,Music2,Palette,RotateCcw,Scissors,Sparkles} from 'lucide-react';
 import {IslandRetailRoom3d} from './IslandRetailRoom3d';
 import {IslandIndoorMarker} from './IslandIndoorMarker';
 import IslandStick from './IslandStick';
@@ -27,11 +27,14 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
  const current=state.salonStyle?.look,event=SALON_EVENTS[round.season];
  const [draft,setDraft]=useState<{key:string;look?:HairLook}>(),[notice,setNotice]=useState<SalonResult>();
  const edit=draft?.key===round.key&&round.open&&active===1&&!paused?draft:undefined;
+ const [angle,setAngle]=useState(0);
  const [comparison,setComparison]=useState<'before'|'after'>('after');
  const [tab,setTab]=useState<'style'|'tone'|'makeup'|'accessory'>('style');
  const selected=edit?edit.look:current;
  const preview=edit&&comparison==='before'?current:selected;
  const picking=selected??SALON_NATURAL;
+ const changed=!!edit&&!sameHairLook(current,selected);
+ const icons={style:Scissors,tone:Palette,makeup:Sparkles,accessory:Check};
  const choices={
   style:L('髪型','Hairstyle','かみがた'),tone:L('髪色','Hair color','かみいろ'),
   makeup:L('メイク','Makeup','メイク'),accessory:L('髪飾り','Accessory','かみかざり'),
@@ -51,7 +54,7 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
  useEffect(()=>{
   const dialog=section.current?.querySelector('[data-island-service-dialog]');
   if(!dialog)return;
-  const abandon=()=>{setDraft(undefined);setComparison('after');};
+  const abandon=()=>{setDraft(undefined);setComparison('after');setAngle(0);};
   dialog.addEventListener('close',abandon);
   return()=>dialog.removeEventListener('close',abandon);
  },[]);
@@ -62,10 +65,17 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
   setComparison('after');setNotice(undefined);
  }
  function patch(changes:Partial<HairLook>){choose({...picking,...changes});}
+ function randomize(){
+  const random=<T,>(values:readonly T[])=>values[Math.floor(Math.random()*values.length)];
+  const style=random(HAIR_STYLE_IDS.filter(id=>id!=='original'&&id!==picking.style));
+  const tone=random(SALON_TONE_GROUPS[0].ids.filter(id=>id!=='original'));
+  const makeup=random(MAKEUP_LOOK_IDS);
+  choose({...picking,style,tone,dye:true,makeup});
+ }
  function apply(){
   if(!edit)return;
   const code=onSave(pos.current,edit.key,edit.look);setNotice(code);
-  if(code!=='save-failed')setDraft(undefined);
+  if(code!=='save-failed'){setDraft(undefined);setComparison('after');}
  }
  const [playing,setPlaying]=useState(false),audio=useRef<AudioContext|null>(null);
  const stopTheme=()=>{const c=audio.current;audio.current=null;if(c)void c.close().catch(()=>{});};
@@ -123,12 +133,28 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
    <p>{L('美容師のひまり：髪型・髪色・メイクを組み合わせて、新しいスタイルを見つけよう。','Himari: Mix hairstyles, hair colors and makeup to find a new look.','ひまり：かみがた、かみいろ、メイクで あたらしい すがたを みつけよう。')}</p></IslandFacilityNotes>
    {!round.open?<p data-salon-closed>{status.closed}</p>:null}
    <IslandFacilityMenu status={notice&&<p data-salon-result={notice} role="status">{status[notice]}</p>} lang={lang} rows={[{id:'styling',label:L('髪型・髪色・メイクを選ぶ','Choose hair and makeup','かみがたと メイクを えらぶ'),icon:<Sparkles size={16}/>}]} closed={!(round.open)}>{()=>
-   !round.open?null:active!==1?<p data-salon-far>{status['too-far']}</p>:<div className="island-dino-card">
-    <h3>{L('美容室のスタイルブック','Salon lookbook','すがたを えらぼう')}</h3>
+   !round.open?null:active!==1?<p data-salon-far>{status['too-far']}</p>:<div className="island-dino-card salon-studio">
+    <header className="salon-studio-heading">
+     <div><small>{L('ひまりの美容室','HIMARI’S SALON','ひまりの びようしつ')}</small><h3>{L('スタイルブック','Lookbook','すがたを えらぼう')}</h3></div>
+     <button type="button" data-salon-random onClick={randomize}><Dices size={17} aria-hidden="true"/>{L('おまかせ','Surprise me','おまかせ')}</button>
+    </header>
+    <div className="salon-studio-layout">
+     <div className="salon-fitting" data-salon-preview={edit?'draft':'saved'}>
+      <IslandSalonMirror state={state} look={preview} lang={lang} lowQuality={lowQuality} angle={angle}
+       label={comparison==='before'||!edit?L('今の姿','Current look','いまの すがた'):L('試着中','Preview look','おためしの すがた')}/>
+      <div className="salon-tabs salon-compare-tabs" role="group" aria-label={L('変更前後を見比べる','Compare before and after','まえと あとを くらべる')}>
+       <button type="button" data-salon-compare="before" disabled={!changed} aria-pressed={comparison==='before'||!changed} onClick={()=>setComparison('before')}>{L('変更前を見る','Show before','まえを みる')}</button>
+       <button type="button" data-salon-compare="after" disabled={!changed} aria-pressed={comparison==='after'&&changed} onClick={()=>setComparison('after')}>{L('変更後を見る','Show after','あとを みる')}</button>
+      </div>
+      <div className="salon-view-controls">
+       <button type="button" data-salon-angle aria-label={L('鏡の角度を切り替える','Change mirror angle','かがみの むきを かえる')} onClick={()=>setAngle(value=>value===0?.8:value===.8?-.8:0)}><RotateCcw size={16} aria-hidden="true"/>{L('角度','Angle','むき')}</button>
+       <p className="salon-look-summary">{salonLookSummary(preview,lang)}</p></div>
+     </div>
+     <div className="salon-editor">
     <div className="salon-tabs" role="group" aria-label={L('スタイルの種類','Look categories','すがたの しゅるい')}>
-     {(Object.keys(choices) as (keyof typeof choices)[]).map(id=><button type="button" key={id} data-salon-tab={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{choices[id]}</button>)}
+     {(Object.keys(choices) as (keyof typeof choices)[]).map(id=>{const Icon=icons[id];return <button type="button" key={id} data-salon-tab={id} aria-pressed={tab===id} onClick={()=>setTab(id)}><Icon size={16} aria-hidden="true"/>{choices[id]}</button>;})}
     </div>
-    <div className="salon-picks salon-catalog-picks" role="group" aria-label={choices[tab]}>
+    <div key={tab} className="salon-picks salon-catalog-picks" role="group" aria-label={choices[tab]}>
      {tab==='style'&&HAIR_STYLE_IDS.map(style=><button type="button" key={style} data-salon-style-pick={style} aria-pressed={(picking.style??'original')===style} onClick={()=>patch({style})}>{HAIR_STYLES[style][lang]}</button>)}
           {tab==='tone'&&SALON_TONE_GROUPS.map(group=><section className="salon-palette-group" key={group.ids[0]} aria-label={group.names[lang]}>
       <h4>{group.names[lang]}</h4><div className="salon-palette-options">
@@ -145,23 +171,13 @@ export function IslandSalon({state,lang,paused,lowQuality,sound,onSave}:{
      })}
      {tab==='accessory'&&HAIR_SHAPE_IDS.map(shape=><button type="button" key={shape} data-salon-shape={shape} aria-pressed={picking.shape===shape} onClick={()=>patch({shape,...(!selected&&shape!=='none'?{tone:event.tone}:{})})}>{HAIR_SHAPES[shape][lang]}</button>)}
     </div>
-    {edit&&<div className="salon-fitting" data-salon-preview>
-     <div className="salon-tabs" role="group" aria-label={L('変更前後を見比べる','Compare before and after','まえと あとを くらべる')}>
-      <button type="button" data-salon-compare="before" aria-pressed={comparison==='before'} onClick={()=>setComparison('before')}>{L('変更前を見る','Show before','まえを みる')}</button>
-      <button type="button" data-salon-compare="after" aria-pressed={comparison==='after'} onClick={()=>setComparison('after')}>{L('変更後を見る','Show after','あとを みる')}</button>
      </div>
-     <IslandSalonMirror state={state} look={preview} lang={lang} lowQuality={lowQuality}
-      label={comparison==='before'?L('変更前のモデル','Before model','まえの すがた'):L('変更後のモデル','After model','あとの すがた')}/>
-     <div className="salon-compare-description">
-      <p><b>{L('変更前','Before','まえ')}：</b>{salonLookSummary(current,lang)}</p>
-      <p><b>{L('変更後','After','あと')}：</b>{salonLookSummary(selected,lang)}</p>
-     </div>
-     <div className="salon-picks">
-      <button type="button" data-salon-confirm onClick={apply}>{L('この姿にする（無料）','Apply this look (free)','この すがたに する（むりょう）')}</button>
-      <button type="button" data-salon-cancel onClick={()=>{setDraft(undefined);setNotice(undefined);}}>{L('試すのをやめる','Cancel preview','ためすのを やめる')}</button>
-     </div>
-    </div>}
-    {current&&<button type="button" data-salon-reset onClick={()=>choose()}>{L('元の姿に戻す','Restore original look','もとの すがたに もどす')}</button>}
+    </div>
+    <footer className="salon-studio-footer">
+     {current&&<button type="button" data-salon-reset onClick={()=>choose()}><RotateCcw size={16} aria-hidden="true"/>{L('元の姿に戻す','Restore original look','もとの すがたに もどす')}</button>}
+     <button type="button" data-salon-cancel disabled={!edit} onClick={()=>{setDraft(undefined);setComparison('after');setNotice(undefined);}}>{L('試すのをやめる','Cancel preview','ためすのを やめる')}</button>
+     <button type="button" data-salon-confirm disabled={!changed} onClick={apply}><Check size={17} aria-hidden="true"/>{L('この姿にする（無料）','Apply this look (free)','この すがたに する（むりょう）')}</button>
+    </footer>
 
    </div>
    }</IslandFacilityMenu>

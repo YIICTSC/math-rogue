@@ -14,18 +14,25 @@ try{
   for(const game of ['golf','kart']){
     const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(60000);
     const open=async()=>{await page.goto(`http://127.0.0.1:5248/${dir}/index.html?${game}`);await page.getByRole('button',{name:game==='kart'?'ひとりでレース':'ひとりで練習',exact:true}).click();await page.getByRole('button',{name:'キャラクタークリエイト',exact:true}).click();};
+    const section = id => page.locator('[data-studio-section='+id+']').click();
     await open();
+    assert.equal(await page.locator('[data-studio-section=kart]').count(),game==='kart'?1:0);
     await page.locator('.gk-avatar-species button').nth(0).click();
+    await section('face');
     for(const [selector,count] of [['faceShape',5],['faceStyle',4],['eyeStyle',7]]){
       assert.equal(await page.locator(`.gk-${selector} button`).count(),count);
       for(let i=0;i<count;i++){await page.locator(`.gk-${selector} button`).nth(i).click();assert.equal(await page.locator(`.gk-${selector} button`).nth(i).getAttribute('aria-pressed'),'true');}
     }
+    await section('style');
     assert.equal(await page.locator('.gk-avatar-accessories button').count(),14);
     for(let i=0;i<14;i++)await page.locator('.gk-avatar-accessories button').nth(i).click();
+    await section('face');
     await page.getByRole('button',{name:'瞳の色 2',exact:true}).click();
     await open();
+    await section('face');
     for(const [selector,i] of [['faceShape',4],['faceStyle',3],['eyeStyle',6]])assert.equal(await page.locator(`.gk-${selector} button`).nth(i).getAttribute('aria-pressed'),'true');
     assert.equal(await page.getByRole('button',{name:'瞳の色 2',exact:true}).getAttribute('aria-pressed'),'true');
+    await section('style');
     for(const size of [{width:1280,height:720},{width:390,height:844},{width:844,height:390}]){
       await page.setViewportSize(size);
       const bottom=page.locator('.gk-avatar-accessories button').last();await bottom.click();

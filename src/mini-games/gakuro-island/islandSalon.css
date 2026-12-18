@@ -45,3 +45,40 @@
 .salon-palette-group{flex:1 0 100%;min-inline-size:0;padding-block:.15rem .4rem}
 .salon-palette-group h4{font-size:.83rem;margin:.12rem 0 .38rem;color:#44594e}
 .salon-palette-options{display:flex;gap:.36rem;flex-wrap:wrap}
+
+/* Lookbook: the mirror stays beside the choices, not below the catalog. */
+.island-salon .salon-studio{color:#282746;background:linear-gradient(153deg,#fcf7fe,#f1f2ff 54%,#fff8ee);border:1px solid #d5cbea;padding:clamp(.45rem,1.6vw,.95rem);border-radius:1rem;}
+.salon-studio-heading,.salon-studio-footer,.salon-view-controls{display:flex;align-items:center;justify-content:space-between;gap:.45rem;}
+.salon-studio-heading{margin-block-end:.45rem;}
+.salon-studio-heading small{color:#6e4d83;font-weight:800;letter-spacing:.04em;}
+.salon-studio-heading h3{margin:0;font-size:clamp(1rem,2.1vw,1.55rem);}
+.island-salon .salon-studio button{display:inline-flex;align-items:center;justify-content:center;gap:.34rem;min-height:44px;border:1px solid #c8bbdf;background:#fff;color:#362a56;border-radius:.66rem;text-align:center;line-height:1.2;}
+.island-salon .salon-studio button:hover:not(:disabled){border-color:#62468c;background:#f8f1ff;}
+.island-salon .salon-studio button:focus-visible{outline:3px solid #784f97;outline-offset:2px;}
+.island-salon .salon-studio button[aria-pressed=true]{outline:2px solid #7857a2;outline-offset:-2px;background:#eee3ff;color:#30204c;}
+.island-salon .salon-studio button:disabled:not([aria-pressed=true]){opacity:.54;}
+.salon-studio-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:.55rem;}
+.island-salon .salon-studio .salon-fitting,.salon-editor{min-width:0;background:#fff8;border:1px solid #ded4f1;border-radius:.8rem;padding:.36rem;margin:0;}
+.island-salon .salon-studio .island-salon-mirror{margin:0;background:#e4e8fb;border-color:#d5cbea;}
+.island-salon .salon-studio .island-salon-mirror-view{height:clamp(115px,28dvh,260px);}
+.island-salon .salon-studio .salon-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:.3rem 0;}
+.island-salon .salon-studio .salon-catalog-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,7rem),1fr));max-block-size:clamp(120px,34dvh,280px);}
+.salon-studio .salon-palette-group{grid-column:1 / -1;}
+.salon-studio .salon-palette-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,7.2rem),1fr));}
+.salon-look-summary{font-size:.76rem;line-height:1.35;margin:.12rem 0;flex:1;min-width:0;overflow-wrap:anywhere;}
+.salon-studio-footer{justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:0;z-index:1;margin-top:.5rem;padding:.35rem 0;background:#f7f1fc;}
+.island-salon .salon-studio button[data-salon-confirm]{background:#513b78;color:white;border-color:#513b78;font-weight:800;}
+.island-salon .salon-studio button[data-salon-confirm]:hover:not(:disabled){background:#412d67;color:white;}
+@media(max-width:530px) and (orientation:portrait){
+ .salon-studio-layout{grid-template-columns:1fr;}
+ .island-salon .salon-studio .island-salon-mirror-view{height:clamp(86px,16dvh,155px);}
+ .island-salon .salon-studio .salon-editor .salon-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:.23rem;}
+ .island-salon .salon-studio .salon-editor .salon-tabs button{font-size:.73rem;flex-direction:column;gap:.1rem;padding:.15rem;}
+ .salon-studio-footer{justify-content:center;}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .island-salon .salon-studio .island-salon-mirror-view{height:clamp(80px,24dvh,115px);}
+ .island-salon .salon-studio .salon-catalog-picks{max-block-size:clamp(82px,25dvh,115px);}
+}
+/* A still portrait cannot rotate; don't offer a non-working camera control. */
+.island-salon .salon-fitting:not(:has([data-salon-mirror=model])) button[data-salon-angle]{display:none;}

@@ -20,6 +20,14 @@ const url = 'http://127.0.0.1:5198/tmp/kart-apex-qa/index.html', errors = [];
 try {
   const page = await browser.newPage({locale:'ja-JP',viewport:{width:1440,height:960}}); page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(60000);
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await page.getByRole('button',{name:'ひとりでレース',exact:true}).click();await page.getByRole('button',{name:'キャラクタークリエイト',exact:true}).click();
+  const section = id => page.locator('[data-studio-section='+id+']').click();
+  await page.getByRole('button',{name:'おまかせ',exact:true}).click();
+  assert(await page.getByRole('button',{name:'この見た目にする',exact:true}).isDisabled());
+  await page.getByRole('button',{name:'クール',exact:true}).click();
+  await page.getByRole('button',{name:'スカイ',exact:true}).click();
+  await page.getByRole('button',{name:'この見た目にする',exact:true}).click();
+  assert.equal(await page.locator('[data-studio-section=face]').getAttribute('aria-pressed'),'true');
+  await page.getByRole('button',{name:'おまかせを取り消す',exact:true}).click();
   for (let i=0;i<8;i++) {
     await page.locator('.gk-avatar-species button').nth(i).click();
     await page.waitForTimeout(150);
@@ -27,6 +35,7 @@ try {
     assert.equal(await page.locator('.gk-render-error').count(),0);
   }
   await page.locator('.gk-avatar-species button').nth(0).click();
+  await section('face');
   for(let i=0;i<8;i++) {
     await page.locator('.gk-expressions button').nth(i).click();
     assert.equal(await page.locator('.gk-expressions button').nth(i).getAttribute('aria-pressed'),'true');
@@ -35,11 +44,13 @@ try {
     if([0,2,6].includes(i)) await page.locator('.gk-preview').screenshot({path:path.join(root,`expression-${i}.png`)});
   }
   await page.locator('.gk-expressions button').nth(6).click();
+  await section('hair');
   for (let i=0;i<12;i++) {
     await page.locator('.gk-hairstyles').locator('button').nth(i).click();
     assert.equal(await page.locator('.gk-hairstyles').locator('button').nth(i).getAttribute('aria-pressed'),'true');
   }
   await page.locator('.gk-hairstyles').locator('button').nth(8).click();
+  await section('kart');
   for (let i=0;i<8;i++) {
     await page.locator('.gk-kart-shapes button').nth(i).click();
     assert.equal(await page.locator('.gk-kart-shapes button').nth(i).getAttribute('aria-pressed'),'true');
@@ -47,16 +58,22 @@ try {
     assert.equal(await page.locator('.gk-render-error').count(),0);
     if ([1,2,5,6,7].includes(i)) await page.locator('.gk-preview').screenshot({path:path.join(root,`kart-shape-${i}.png`)});
   }
+  await section('style');
   await page.locator('.gk-avatar-accessories button').nth(3).click();
   await page.reload(); await page.getByRole('button',{name:'ひとりでレース',exact:true}).click();await page.getByRole('button',{name:'キャラクタークリエイト',exact:true}).click();await page.locator('.gk-avatar-editor').waitFor();
   assert.equal(await page.locator('.gk-avatar-species button').nth(0).getAttribute('aria-pressed'),'true');
+  await section('style');
   assert.equal(await page.locator('.gk-avatar-accessories button').nth(3).getAttribute('aria-pressed'),'true');
+  await section('face');
   assert.equal(await page.locator('.gk-expressions button').nth(6).getAttribute('aria-pressed'),'true');
+  await section('kart');
   assert.equal(await page.locator('.gk-kart-shapes button').nth(7).getAttribute('aria-pressed'),'true');
+  await section('hair');
   assert.equal(await page.locator('.gk-hairstyles').locator('button').nth(8).getAttribute('aria-pressed'),'true');
   await page.screenshot({path:path.join(root,'avatar-desktop.png')});
   await page.setViewportSize({width:390,height:844});
   assert(await page.evaluate(()=>document.querySelector('.gk-root').scrollWidth<=innerWidth+1));
+  await section('kart');
   await page.locator('.gk-kart-shapes button').nth(6).click();
   const previewBox=await page.locator('.gk-preview').boundingBox();
   assert(previewBox && previewBox.y>=-1 && previewBox.y+previewBox.height<=844,'Mobile editor preview should stay visible while choosing a kart.');

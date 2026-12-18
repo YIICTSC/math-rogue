@@ -48,6 +48,7 @@ export default function HeroBuilder({
           voice: { theme: "high-school", heroId: "WARRIOR" },
         },
     ),
+    [section, setSection] = useState<"appearance" | "motion" | "voice">("appearance"),
     [action, setAction] = useState<HeroAction>("idle"),
     [slot, setSlot] = useState(0),
     [error, setError] = useState(""),
@@ -67,15 +68,18 @@ export default function HeroBuilder({
     reader = useRef(0);
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    const timer = setInterval(() => setTick((t) => t + 1), 155);
     ref.current?.querySelector<HTMLButtonElement>("button")?.focus();
     return () => {
-      clearInterval(timer);
       reader.current++;
       audioService.stopProtagonistVoiceAuditions();
       if (before?.isConnected) before.focus();
     };
   }, []);
+  useEffect(() => {
+    if (section !== "motion" || editing || hero.frames[action].length < 2) return;
+    const timer = setInterval(() => setTick((t) => t + 1), 155);
+    return () => clearInterval(timer);
+  }, [section, action, editing, hero.frames]);
   const context = () =>
     canvas.current!.getContext("2d", { willReadFrequently: true })!;
   const remember = () => {
@@ -254,6 +258,7 @@ export default function HeroBuilder({
   const save = () => {
     const base = hero.frames.idle[0] || hero.portrait;
     if (!base) {
+      setSection("appearance");
       setError("待機の画像を1枚以上登録してください。");
       return;
     }
@@ -283,6 +288,11 @@ export default function HeroBuilder({
       setError("保存できませんでした。端末の空き容量を確認してください。");
     }
   };
+  const labels = languageMode === "ENGLISH"
+    ? { appearance: "Appearance", motion: "Movement", voice: "Voice", preview: "Character preview", blank: "Choose a photo or illustration to see it here", guide: "Name your character and add one portrait. Movement and voice are optional." }
+    : languageMode === "HIRAGANA"
+      ? { appearance: "みため", motion: "うごき", voice: "こえ", preview: "キャラクターのプレビュー", blank: "しゃしんやイラストをえらぶと、ここにでます", guide: "なまえをつけて、えを1まいえらぼう。うごきとこえは、あとからでもかえられます。" }
+      : { appearance: "見た目", motion: "動き", voice: "ボイス", preview: "キャラクタープレビュー", blank: "写真やイラストを選ぶと、ここに表示されます", guide: "まずは名前と立ち絵を1枚。動きとボイスはお好みで設定できます。" };
   return (
     <TranslatedUiTree mode={languageMode}>
       <div className="rpg-life-backdrop rpg-social-backdrop">
@@ -320,6 +330,32 @@ export default function HeroBuilder({
             <button onClick={onClose}>閉じる</button>
           </header>
           <div className="rpg-life-content">
+            <div className="rpg-hero-preview" role="region" aria-label={labels.preview}>
+              {(() => {
+                const frames = hero.frames[action];
+                const image = section === "motion"
+                  ? frames[tick % Math.max(1, frames.length)] || hero.portrait
+                  : hero.portrait || hero.frames.idle[0];
+                return image ? <img alt="" src={image}/> : <small>{labels.blank}</small>;
+              })()}
+              <strong>{hero.name}</strong>
+            </div>
+            <nav aria-label={languageMode === "ENGLISH" ? "Edit character" : languageMode === "HIRAGANA" ? "キャラクターのへんしゅう" : "キャラクターの編集"}>
+              {(["appearance", "motion", "voice"] as const).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={section === id ? "rpg-social-primary" : undefined}
+                  disabled={editing || busy}
+                  aria-pressed={section === id}
+                  onClick={() => { setError(""); setSection(id); }}
+                >
+                  {labels[id]}
+                </button>
+              ))}
+            </nav>
+            <div hidden={section !== "appearance"}>
+              <p>{labels.guide}</p>
             <label>
               主人公の名前
               <input
@@ -328,25 +364,22 @@ export default function HeroBuilder({
                 onChange={(e) => setHero({ ...hero, name: e.target.value })}
               />
             </label>
-            <p>
-              写真・イラストを切り抜き、6動作に各4枚まで登録できます。未登録の動作は待機画像を使います。
-            </p>
-            <div className="rpg-hero-preview">
-              {(hero.frames[action][
-                tick % Math.max(1, hero.frames[action].length)
-              ] ||
-                hero.portrait) && (
-                <img
-                  alt=""
-                  src={
-                    hero.frames[action][
-                      tick % Math.max(1, hero.frames[action].length)
-                    ] || hero.portrait
-                  }
-                />
-              )}
-              <strong>{hero.name}</strong>
+            <label>
+              立ち絵を選ぶ
+              <input
+                type="file"
+                accept="image/*"
+                disabled={busy}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void load(f, true);
+                  e.target.value = "";
+                }}
+              />
+            </label>
             </div>
+            <div hidden={section !== "motion"}>
+              <p>写真・イラストを切り抜き、6動作に各4枚まで登録できます。未登録の動作は待機画像を使います。</p>
             <nav>
               {HERO_ACTIONS.map((a) => (
                 <button
@@ -402,19 +435,7 @@ export default function HeroBuilder({
             >
               このフレームを削除
             </button>
-            <label>
-              立ち絵を選ぶ
-              <input
-                type="file"
-                accept="image/*"
-                disabled={busy}
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void load(f, true);
-                  e.target.value = "";
-                }}
-              />
-            </label>
+            </div>
             {editing && (
               <section className="rpg-cutout-editor">
                 <h3>画像の切り抜き</h3>
@@ -439,6 +460,7 @@ export default function HeroBuilder({
                 <canvas
                   ref={canvas}
                   onPointerDown={(e) => {
+                    if (busy) return;
                     e.preventDefault();
                     e.currentTarget.setPointerCapture(e.pointerId);
                     remember();
@@ -524,7 +546,7 @@ export default function HeroBuilder({
                   />
                 </label>
                 <div>
-                  <button onClick={eraseBackground}>四隅の背景色を除去</button>
+                  <button onClick={eraseBackground} disabled={busy}>四隅の背景色を除去</button>
                   <button
                     onClick={() => {
                       const data = history.current.pop();
@@ -533,13 +555,14 @@ export default function HeroBuilder({
                   >
                     ひとつ戻す
                   </button>
-                  <button onClick={register}>この画像を登録</button>
+                  <button onClick={register} disabled={busy}>この画像を登録</button>
                   <button onClick={() => setEditing(false)}>
                     編集をやめる
                   </button>
                 </div>
               </section>
             )}
+            <div hidden={section !== "voice"}>
             <label>
               主人公のボイス
               <select
@@ -572,6 +595,7 @@ export default function HeroBuilder({
             >
               ボイスを試聴
             </button>
+            </div>
             <p>
               画像と主人公はこの端末に保存され、参加した部屋へ共有されます。
             </p>
