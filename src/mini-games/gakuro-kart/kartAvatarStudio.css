@@ -1,4 +1,4 @@
-.gk-root .gk-avatar-studio {
+.gk-avatar-studio {
   --studio-aqua:#70e5ed; --studio-pale:#cbdde7; --studio-outline:#385060;
   --studio-card:#152e3b;
   color:#f4fbff;
@@ -71,3 +71,6 @@
 }
 .gk-studio-glyph {width:27px;height:27px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .gk-studio-glyph .gk-studio-cheek {stroke:#f7aab7;stroke-width:2.8}
+
+.gk-avatar-studio *, .gk-avatar-studio *::before, .gk-avatar-studio *::after {box-sizing:border-box}
+.gk-avatar-studio button:focus-visible {outline:3px solid var(--studio-aqua);outline-offset:2px}
