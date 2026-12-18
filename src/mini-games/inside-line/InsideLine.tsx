@@ -9,6 +9,17 @@ import {buildInsideInvite,INSIDE_ICONS,type InsideProfile} from './insideProfile
 const phases={lobby:['待合室','Lobby'],topic:['お題を確認','Check topic'],insider:['インサイダーの確認','Insider check'],question:['質問タイム','Question time'],answer:['回答を待つ','Waiting for a reply'],judge:['第1投票','First vote'],suspect:['第2投票','Second vote'],result:['推理結果','Round results']} as const;
 const questionExamples=[[["なかま","Category"],[["食べ物ですか？","Is it food?"],["生き物ですか？","Is it a living thing?"],["道具ですか？","Is it a tool?"],["場所ですか？","Is it a place?"]]],[["見た目・特徴","Appearance"],[["片手で持てますか？","Can you hold it in one hand?"],["人より大きいですか？","Is it larger than a person?"],["自分で動きますか？","Does it move on its own?"],["音が出ますか？","Does it make a sound?"]]],[["見つかる場所・使い方","Where and how"],[["外で見つかりますか？","Can you find it outdoors?"],["学校で見かけますか？","Do you see it at school?"],["家の中で使いますか？","Is it used at home?"],["人が作ったものですか？","Is it made by people?"]]]] as const;
 const roleEn={'回答者':'Answerer','インサイダー':'Insider','参加者':'Investigator','観戦':'Spectator'} as const;
+const roundMemos=[
+ ['よく聞こう','Listen closely'],['ヒントを探そう','Look for clues'],['ひとつずつ','One at a time'],
+ ['じっくり考えよう','Think it through'],['あわてずに','Take it easy'],['メモを取ろう','Take notes'],
+ ['視点を変えてみよう','Try a new angle'],['想像してみよう','Picture it'],
+] as const;
+function roundMemo(room:string,member:string,round:number){
+ let hash=2166136261;
+ for(const char of room+':'+member+':'+round)hash=Math.imul(hash^char.charCodeAt(0),16777619);
+ return roundMemos[(hash>>>0)%roundMemos.length];
+}
+
 export default function InsideLine({onBack,languageMode,inviteCode,direct=false,onPlayingChange}:{onBack?:()=>void;languageMode?:string;inviteCode?:string;direct?:boolean;onPlayingChange?:(playing:boolean)=>void}){
   const t=(ja:string,en:string)=>languageMode==='ENGLISH'?en:ja;
   const [state,setState]=useState<View>(),[code,setCode]=useState(inviteCode??''),[room,setRoom]=useState('');
@@ -17,6 +28,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   const [profileOpen,setProfileOpen]=useState(false),[linkFallback,setLinkFallback]=useState(false);
   const [draft,setDraft]=useState(''),[copy,setCopy]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   useInsideMusic(direct||!!inviteCode,state?.phase??'entry',state?.found===true);
+  const [showRole,setShowRole]=useState(false);
   const [time,setTime]=useState(Date.now()),[exit,setExit]=useState(false);
   const offset=useRef(0),wire=useRef<ReturnType<typeof connectInside>|null>(null);
   const transcript=useRef<HTMLDivElement>(null);
@@ -27,6 +39,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   const last=state?.chat.at(-1);
   useEffect(()=>{if(transcript.current)transcript.current.scrollTop=transcript.current.scrollHeight;},[last?.text,last?.by,state?.chat.length,state?.phase]);
   useEffect(()=>setDraft(''),[state?.round,state?.turn]);
+  useEffect(()=>setShowRole(false),[room,state?.round,state?.phase]);
   const connect=(mode:'host'|'join')=>{
     if(busy||inviteCode&&mode==='host'||mode==='join'&&code.length!==10)return;
     wire.current?.dispose();setError('');setBusy(true);
@@ -50,6 +63,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
     return state?.players.some(other=>other.id!==player.id&&other.name===player.name)?player.name+' #'+player.seat:player.name;
   };
   const me=state?.me, host=!!state&&me===state.host, canAsk=state?.phase==='question'&&state.turn===me;
+  const memo=state?roundMemo(room,state.me,state.round):roundMemos[0];
   const seconds=state?.end?Math.max(0,Math.ceil((state.end-time-offset.current)/1000)):null;
   const roundSeconds=state?.roundEnd?Math.max(0,Math.ceil((state.roundEnd-time-offset.current)/1000)):null;
   const roundClock=roundSeconds===null?'':Math.floor(roundSeconds/60)+':'+String(roundSeconds%60).padStart(2,'0');
@@ -104,7 +118,14 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
         {state.role==='観戦'?<p className="inl-observer-note">{t('あなたは観戦ホストです。参加者が3人そろうと開始できます。','You are hosting as a spectator. Start once three players join.')}</p>:<div className="inl-edit-profile"><button type="button" onClick={()=>setProfileOpen(v=>!v)} aria-expanded={profileOpen}>{profileOpen?t('変更を閉じる','Close editor'):t('参加名・アイコンを変更','Edit nickname and icon')}</button>
         {profileOpen&&<><InsideProfilePicker t={t} value={profile} onChange={setProfile}/><button type="button" onClick={()=>{if(a('profile',{profile}))setProfileOpen(false);}}>{t('変更を反映','Apply profile')}</button></>}</div>}
       </div>:<>
-        <div className="inl-role"><b>{t('あなた：'+state.role,roleEn[state.role])}</b>{state.topic&&state.phase!=='result'&&<span>{t('お題：','Topic: ')}<strong data-testid="inside-topic">{state.topic}</strong></span>}</div>
+        <div className="inl-role">
+          {state.phase!=='result'&&<>
+            <button type="button" className="inl-role-toggle" aria-expanded={showRole} onClick={()=>setShowRole(v=>!v)}>
+              {showRole?t('あなた：'+state.role,roleEn[state.role]):t('自分の役を確認','Check my role')}
+            </button>
+            <span className="inl-case-memo" data-testid="inside-case-memo">{t('メモ','Note')} <strong data-testid={state.topic?'inside-topic':undefined}>{state.topic??t(...memo)}</strong></span>
+          </>}
+        </div>
         <div className="inl-scroll inl-chat" ref={transcript} role="log" aria-label={t('トーク履歴','Chat history')} aria-live="polite">
           {state.chat.length===0&&<div className="inl-chat-empty">{t('質問と、回答者の返事がここに表示されます。','Questions and replies will appear here.')}</div>}
           {state.chat.map((l,i)=><div key={i+'-'+l.kind+'-'+l.text} className={'inl-line '+(l.by===me?'mine ':'')+l.kind}>{l.by&&<div className="inl-sender"><InsideAvatar profile={state.players.find(p=>p.id===l.by)}/><small>{label(l.by)}</small></div>}<span>{l.kind==='guess'?t('推理：','Guess: '):l.kind==='solved'?t('正解！ ','Solved! '):''}{l.text}</span></div>)}

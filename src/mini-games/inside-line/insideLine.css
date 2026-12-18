@@ -100,3 +100,7 @@
 @media(max-height:430px) and (orientation:landscape){.inl-verdict-content{gap:4px;padding:12px}.inl-verdict .inl-verdict-kicker{font-size:2rem}.inl-verdict-actions button{min-height:44px}}
 
 .inl-verdict .inl-verdict-leave{min-height:36px;background:transparent;color:#d5e1ed;border-color:#61778d;font-size:.85rem}
+
+.inl-role-toggle{background:#244760!important;color:#f3faf8!important;min-height:32px!important;font-size:.8rem!important;padding:3px 8px!important}
+.inl-role>.inl-case-memo{display:inline-flex;justify-content:space-between;align-items:center;gap:6px;width:min(47%,16rem);min-height:32px;padding:4px 8px;border:1px solid #829cbb66;border-radius:6px;background:#244760;line-height:1.2;font-size:clamp(.74rem,2.8vw,.93rem)}
+.inl-case-memo strong{text-align:right;color:#fff;overflow-wrap:anywhere}
