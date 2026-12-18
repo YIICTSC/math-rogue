@@ -281,8 +281,8 @@ export const ROOMS: Record<RoomId, Room> = {
     floorSegments:[[0,305],[548,239],[1095,445]],platforms:[],
     passages:[
       {link:'classroomGate',at:{x:72,y:CLASSROOM_FLOOR},to:'memoryEnd',spawn:{x:1043,y:288}},
-      {link:'belfryDoor',at:{x:1154,y:CLASSROOM_FLOOR},to:'echoBelfry',spawn:{x:194,y:300},requires:'daybreak'},
       {link:'schoolReturn',at:{x:1460,y:CLASSROOM_FLOOR},to:'hall',spawn:{x:496,y:300},requires:'classroomMemory'},
+      {link:'belfryDoor',at:{x:1154,y:CLASSROOM_FLOOR},to:'echoBelfry',spawn:{x:194,y:300},requires:'daybreak'},
     ],
   },
   echoBelfry:{
