@@ -1,3 +1,4 @@
+import { CHRONICLE_PRIMARY_KEY, chronicleSlotKey, selectedChronicleSlot } from './chronicleSaveSlots.ts';
 import { restoreMirrorPosts, type MirrorId } from './mirrorRegister.ts';
 import { restoreCompanions, type Companions } from './companionRoster.ts';
 import { restoreSurveyKit, type SurveyKit } from './chronicleSurveyKit.ts';
@@ -7,7 +8,7 @@ import { EXTRACTION_REACH_ROOMS, EXTRACTION_REACH_ROUTES, isReachRoom, validExtr
 import { TIDE_ANNEX_ROOMS, TIDE_ANNEX_ROUTES, canOpenTideAnnexShortcut } from './tideAnnexRooms.ts';
 import { CANAL_VALVE, KILN_VALVE } from './forge.ts';
 
-export const CHRONICLE_SAVE_KEY = 'learning-rogue:re-chronicle:v1';
+export const CHRONICLE_SAVE_KEY = CHRONICLE_PRIMARY_KEY;
 const LEGACY_ROOMS = ['hall', 'court', 'basement', 'cavern', 'tree', 'library'] as const;
 export const RESONANCE_ROOMS = ['resonanceWalk', 'resonanceShaft', 'resonanceCistern', 'resonanceGallery'] as const;
 export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple', 'tidalVault', 'furnace', 'kiln',
@@ -91,8 +92,10 @@ function restoreIds<T extends string>(value: unknown, ids: readonly T[], legacy:
 }
 
 export function readChronicleSave(): ChronicleProgress | null {
+  try { return decodeChronicleSave(localStorage.getItem(chronicleSlotKey(selectedChronicleSlot()))); } catch { return null; }
+}
+export function decodeChronicleSave(raw:string|null):ChronicleProgress|null {
   try {
-    const raw = localStorage.getItem(CHRONICLE_SAVE_KEY);
     if (!raw) return null;
     const save = JSON.parse(raw);
     if (!Number.isInteger(save?.version) || save.version<1 || save.version>22 || !ROOM_IDS.includes(save.room)) return null;
@@ -247,11 +250,11 @@ export function readChronicleSave(): ChronicleProgress | null {
 
 export function writeChronicleSave(progress: ChronicleProgress): boolean {
   try {
-    localStorage.setItem(CHRONICLE_SAVE_KEY, JSON.stringify({ ...progress, version: 22 }));
+    localStorage.setItem(chronicleSlotKey(selectedChronicleSlot()), JSON.stringify({ ...progress, version: 22 }));
     return true;
   } catch { return false; }
 }
 
 export function clearChronicleSave() {
-  try { localStorage.removeItem(CHRONICLE_SAVE_KEY); } catch { /* Storage may be unavailable. */ }
+  try { localStorage.removeItem(chronicleSlotKey(selectedChronicleSlot())); } catch { /* Storage may be unavailable. */ }
 }

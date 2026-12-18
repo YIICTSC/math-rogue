@@ -1,3 +1,4 @@
+import { ChronicleSlotDesk, NewChronicleAdventure } from './ChronicleSlotDesk';
 import { ChronicleWaystation } from './ChronicleWaystation';
 import { ChronicleCompanionPanel } from './ChronicleCompanionPanel';
 import { ChronicleSurveyPanel } from './ChronicleSurveyPanel';
@@ -945,9 +946,10 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         <p>{t('subtitle')}</p>
         <div className="rc-title-actions">
           {hasSave&&<button className="rc-primary" data-gamepad-autofocus onClick={()=>start(readChronicleSave()??newChronicleProgress())}>{t('continue')}</button>}
-          <button className={hasSave?undefined:'rc-primary'} onClick={()=>start(newChronicleProgress())} data-gamepad-autofocus={hasSave?undefined:true}>{t('new')}</button>
+          <NewChronicleAdventure language={languageMode} label={t('new')} primary={!hasSave} onStart={()=>start(newChronicleProgress())}/>
           <button onClick={()=>setPanel('practice')}>{t('practice')}</button>
           {titleSave?.daybreak&&<button onClick={()=>setPanel('daybreak')}>{t('daybreak')}</button>}
+          <ChronicleSlotDesk language={languageMode} name={id=>t(id)} onChange={()=>setTitleSave(readChronicleSave())}/>
         </div>
       </div>
     </section> : <section className="rc-field" data-re-chronicle-room={hud.room} data-re-chronicle-belfry-memory={!!hud.belfryMemory} data-re-chronicle-hero={hud.hero}
