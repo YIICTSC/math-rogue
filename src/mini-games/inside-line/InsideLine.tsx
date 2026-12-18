@@ -9,17 +9,6 @@ import {buildInsideInvite,INSIDE_ICONS,type InsideProfile} from './insideProfile
 const phases={lobby:['待合室','Lobby'],topic:['お題を確認','Check topic'],insider:['メモの確認','Check notes'],question:['質問タイム','Question time'],answer:['回答を待つ','Waiting for a reply'],judge:['第1投票','First vote'],suspect:['第2投票','Second vote'],result:['推理結果','Round results']} as const;
 const questionExamples=[[["なかま","Category"],[["食べ物ですか？","Is it food?"],["生き物ですか？","Is it a living thing?"],["道具ですか？","Is it a tool?"],["場所ですか？","Is it a place?"]]],[["見た目・特徴","Appearance"],[["片手で持てますか？","Can you hold it in one hand?"],["人より大きいですか？","Is it larger than a person?"],["自分で動きますか？","Does it move on its own?"],["音が出ますか？","Does it make a sound?"]]],[["見つかる場所・使い方","Where and how"],[["外で見つかりますか？","Can you find it outdoors?"],["学校で見かけますか？","Do you see it at school?"],["家の中で使いますか？","Is it used at home?"],["人が作ったものですか？","Is it made by people?"]]]] as const;
 const roleEn={'回答者':'Answerer','インサイダー':'Insider','参加者':'Investigator','観戦':'Spectator'} as const;
-const roundMemos=[
- ['よく聞こう','Listen closely'],['ヒントを探そう','Look for clues'],['ひとつずつ','One at a time'],
- ['じっくり考えよう','Think it through'],['あわてずに','Take it easy'],['メモを取ろう','Take notes'],
- ['視点を変えてみよう','Try a new angle'],['想像してみよう','Picture it'],
-] as const;
-function roundMemo(room:string,member:string,round:number){
- let hash=2166136261;
- for(const char of room+':'+member+':'+round)hash=Math.imul(hash^char.charCodeAt(0),16777619);
- return roundMemos[(hash>>>0)%roundMemos.length];
-}
-
 export default function InsideLine({onBack,languageMode,inviteCode,direct=false,onPlayingChange}:{onBack?:()=>void;languageMode?:string;inviteCode?:string;direct?:boolean;onPlayingChange?:(playing:boolean)=>void}){
   const t=(ja:string,en:string)=>languageMode==='ENGLISH'?en:ja;
   const [state,setState]=useState<View>(),[code,setCode]=useState(inviteCode??''),[room,setRoom]=useState('');
@@ -63,7 +52,6 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
     return state?.players.some(other=>other.id!==player.id&&other.name===player.name)?player.name+' #'+player.seat:player.name;
   };
   const me=state?.me, host=!!state&&me===state.host, canAsk=state?.phase==='question'&&state.turn===me;
-  const memo=state?roundMemo(room,state.me,state.round):roundMemos[0];
   const seconds=state?.end?Math.max(0,Math.ceil((state.end-time-offset.current)/1000)):null;
   const roundSeconds=state?.roundEnd?Math.max(0,Math.ceil((state.roundEnd-time-offset.current)/1000)):null;
   const roundClock=roundSeconds===null?'':Math.floor(roundSeconds/60)+':'+String(roundSeconds%60).padStart(2,'0');
@@ -123,7 +111,6 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
             <button type="button" className="inl-role-toggle" aria-expanded={showRole} onClick={()=>setShowRole(v=>!v)}>
               {showRole?t('あなた：'+state.role,roleEn[state.role]):t('自分の役を確認','Check my role')}
             </button>
-            <span className="inl-case-memo" data-testid="inside-case-memo">{t('メモ','Note')} <strong data-testid={state.topic?'inside-topic':undefined}>{state.topic??t(memo[0],memo[1])}</strong></span>
           </>}
         </div>
         <div className="inl-scroll inl-chat" ref={transcript} role="log" aria-label={t('トーク履歴','Chat history')} aria-live="polite">
@@ -132,9 +119,10 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
         </div>
       </>}
       <div className="inl-controls">
+        {state.topic&&state.phase!=='result'&&<div className="inl-private-topic"><span>{t('お題','Topic')}</span><strong data-testid="inside-topic">{state.topic}</strong></div>}
         {state.phase==='lobby'&&(host?<button type="button" disabled={state.players.length<3} onClick={()=>a('start')}>{t('ゲーム開始','Start round')}</button>:<p>{t('ホストが開始するまでお待ちください。','Waiting for the host to start.')}</p>)}
         {state.phase==='topic'&&(state.role==='回答者'?<><p>{t('このお題の意味は分かりますか？','Do you know what the topic means?')}</p><div><button type="button" onClick={()=>a('ready')}>{t('分かる','I know it')}</button><button type="button" onClick={()=>a('replace')}>{t('お題を変える','Change topic')}</button></div></>:<p>{t('回答者がお題を確認中です。','The Answerer is checking the topic.')}</p>)}
-        {state.phase==='insider'&&<><p>{t('右上のメモを読んだら、確認したボタンを押してください。','Read your note in the top right, then confirm.')}</p>
+        {state.phase==='insider'&&<><p>{t('準備ができたら「確認した」を押してください。','Press Confirm when you’re ready.')}</p>
           {state.role==='観戦'?<p>{t('みんながメモを確認中です。','Players are reading their notes.')}</p>:<button type="button" disabled={state.confirmedMemo} onClick={()=>a('ready')}>{state.confirmedMemo?t('確認済み','Confirmed'):t('確認した','Confirm')}</button>}
         </>}
         {state.phase==='question'&&(canAsk?<form onSubmit={e=>{e.preventDefault();send('ask');}}><label htmlFor="inside-input">{t('あなたの順番です','Your turn')}</label><input id="inside-input" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={160} placeholder={t('例：食べ物ですか？','Example: Is it food?')}/><div><button type="submit" disabled={!draft.trim()}>{t('質問する','Ask')}</button><button type="button" disabled={!draft.trim()} onClick={()=>send('guess')}>{t('答えを送る','Guess')}</button><button className="inl-examples-trigger" type="button" disabled={!examplesAvailable} onClick={()=>examples.current?.showModal()}>{t('質問例','Question ideas')}</button><button type="button" onClick={()=>a('skip')}>{t('パス','Pass')}</button></div></form>:<p>{label(state.turn)}{t('の質問を待っています。',' is asking next.')}</p>)}

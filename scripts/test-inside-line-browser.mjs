@@ -117,20 +117,17 @@ try{
  assert(insider&&insider!==answerer);
  const ordinary=pages.find(p=>p!==insider&&p!==answerer);
  assert.equal(await ordinary.getByTestId('inside-topic').count(),0);
- const note=ordinary.getByTestId('inside-case-memo'),insideNote=insider.getByTestId('inside-case-memo');
- assert.notEqual(await note.locator('strong').innerText(),topic);
- assert.equal(await insideNote.locator('strong').innerText(),topic);
- assert.equal(await note.getAttribute('class'),await insideNote.getAttribute('class'));
+ assert.equal(await insider.locator('.inl-controls').getByTestId('inside-topic').innerText(),topic);
+ assert.equal(await answerer.locator('.inl-controls').getByTestId('inside-topic').innerText(),topic);
+ assert.equal(await ordinary.locator('.inl-private-topic').count(),0);
  for(const p of pages)await button(p,'自分の役を確認').waitFor();
- const ordinaryMemo=await note.innerText();
-
  for(const p of pages)await button(p,'確認した').waitFor();
  await button(insider,'確認した').click();
  await button(insider,'確認済み').waitFor();
  assert.equal(await ordinary.locator('[data-phase="insider"]').count(),1);
  for(const p of pages)if(p!==insider)await button(p,'確認した').click();
  await Promise.all(pages.map(p=>phase(p,'question')));
- assert.equal(await note.innerText(),ordinaryMemo);
+ assert.equal(await ordinary.locator('.inl-private-topic').count(),0);
  for(const p of pages)assert.match(await p.getByTestId('inside-round-clock').innerText(),/^全体 (2:00|1:5[5-9])$/);
  let asker;for(const p of pages)if(await p.getByLabel('あなたの順番です').count())asker=p;
  assert(asker);
