@@ -21,6 +21,7 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   const offset=useRef(0),wire=useRef<ReturnType<typeof connectInside>|null>(null);
   const transcript=useRef<HTMLDivElement>(null);
   const examples=useRef<HTMLDialogElement>(null);
+  const verdict=useRef<HTMLDialogElement>(null);
   useEffect(()=>()=>wire.current?.dispose(),[]);
   useEffect(()=>{if(!state?.end)return;setTime(Date.now());const n=setInterval(()=>setTime(Date.now()),250);return()=>clearInterval(n);},[state?.end]);
   const last=state?.chat.at(-1);
@@ -52,15 +53,23 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
   const seconds=state?.end?Math.max(0,Math.ceil((state.end-time-offset.current)/1000)):null;
   const roundSeconds=state?.roundEnd?Math.max(0,Math.ceil((state.roundEnd-time-offset.current)/1000)):null;
   const roundClock=roundSeconds===null?'':Math.floor(roundSeconds/60)+':'+String(roundSeconds%60).padStart(2,'0');
+  const urgency=roundSeconds!==null&&roundSeconds>0&&roundSeconds<=20?(roundSeconds<=10?'critical':'warning'):undefined;
+  const deciding=state?.phase==='judge';
+  const solved=state?.chat.slice().reverse().find(line=>line.kind==='solved');
   const examplesAvailable=canAsk&&seconds!==0&&!exit;
   useEffect(()=>{if(!examplesAvailable)examples.current?.close();},[examplesAvailable,state?.round]);
+  useEffect(()=>{
+    const dialog=verdict.current;
+    if(deciding&&!exit&&dialog&&!dialog.open)dialog.showModal();
+    else if((!deciding||exit)&&dialog?.open)dialog.close();
+  },[deciding,exit]);
   const inviteUrl=room&&typeof location!=='undefined'?buildInsideInvite(location.href,room):'';
   const copyInvite=async()=>{
     try{await navigator.clipboard.writeText(inviteUrl);setCopy(true);setLinkFallback(false);}
     catch{setLinkFallback(true);}
   };
   const headline=state?t(phases[state.phase][0],phases[state.phase][1]):t('招待制のオンライン推理','Private online deduction');
-  return <div className="inl" data-testid="inside-line" data-phase={state?.phase??'entry'}>
+  return <div className="inl" data-testid="inside-line" data-phase={state?.phase??'entry'} data-urgency={urgency}>
     <header>{direct&&!state&&!busy?<span/>:<button className="inl-back" type="button" onClick={()=>state||busy?setExit(true):back()}>{t('戻る','Back')}</button>}<div className="inl-brand"><b>INSIDE LINE</b><small>{t('インサイドライン','DEDUCTION ROOM')}</small></div>
       <span className="inl-count">{state?state.players.length+'/40':inviteCode?'INVITE':direct?'ONLINE':'DEBUG'}</span></header>
     {!state?<main className="inl-home">
@@ -79,7 +88,8 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
         <p>{t('本名・学校名・連絡先は書き込まないでね。','Do not share real names, schools, or contact details.')}</p>
         {busy&&<p role="status">{t('接続しています…','Connecting…')}</p>}{error&&<p role="alert">{error}</p>}</section>
     </main>:<main className="inl-room">
-      <div className="inl-roomtop"><div><span>CASE {String(state.round||1).padStart(2,'0')}</span><h1>{headline}</h1></div>{seconds!==null&&<div className="inl-timers">{roundSeconds!==null&&<time data-testid="inside-round-clock">{t('全体','Round')} {roundClock}</time>}<time>{roundSeconds!==null?t('順番 ','Turn '):''}{seconds}{t('秒','s')}</time></div>}</div>
+      <div className="inl-roomtop"><div><span>CASE {String(state.round||1).padStart(2,'0')}</span><h1>{headline}</h1></div>{seconds!==null&&<div className="inl-timers">{roundSeconds!==null&&<time data-testid="inside-round-clock">{urgency?t('のこり','Left'):t('全体','Round')} {roundClock}</time>}<time>{roundSeconds!==null?t('順番 ','Turn '):''}{seconds}{t('秒','s')}</time></div>}</div>
+      <span className="inl-sr" role="status">{urgency?t('まもなく時間切れです','The round is about to end'):''}</span>
       {state.phase==='lobby'?<div className="inl-scroll inl-lobby">
         <p>{t('このコードを一緒に遊ぶ人にだけ知らせてください。開始するには3人以上必要です。','Share the code only with your players. At least three are needed.')}</p>
         <div className="inl-invite"><code data-testid="inside-invite">{room}</code><button type="button" onClick={copyInvite}>{copy?t('リンクをコピーしました','Link copied'):t('招待リンクをコピー','Copy invite link')}</button></div>
@@ -106,11 +116,24 @@ export default function InsideLine({onBack,languageMode,inviteCode,direct=false,
         {state.phase==='insider'&&(state.role==='インサイダー'?<><p>{t('答えを知っていることは内緒。自然に質問してね。','Keep the answer secret and ask natural questions.')}</p><button type="button" onClick={()=>a('ready')}>{t('お題を確認した','Ready')}</button></>:<p>{t('インサイダーがお題を確認中です。','The Insider is checking the topic.')}</p>)}
         {state.phase==='question'&&(canAsk?<form onSubmit={e=>{e.preventDefault();send('ask');}}><label htmlFor="inside-input">{t('あなたの順番です','Your turn')}</label><input id="inside-input" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={160} placeholder={t('例：食べ物ですか？','Example: Is it food?')}/><div><button type="submit" disabled={!draft.trim()}>{t('質問する','Ask')}</button><button type="button" disabled={!draft.trim()} onClick={()=>send('guess')}>{t('答えを送る','Guess')}</button><button className="inl-examples-trigger" type="button" disabled={!examplesAvailable} onClick={()=>examples.current?.showModal()}>{t('質問例','Question ideas')}</button><button type="button" onClick={()=>a('skip')}>{t('パス','Pass')}</button></div></form>:<p>{label(state.turn)}{t('の質問を待っています。',' is asking next.')}</p>)}
         {state.phase==='answer'&&(state.role==='回答者'?<><p>{t('質問にボタンで答えてください。','Reply using one of the buttons.')}</p><div>{(['はい','いいえ','わからない'] as const).map((value,i)=><button key={value} type="button" onClick={()=>a('answer',{text:value})}>{t(value,['YES','NO','Not sure'][i])}</button>)}</div></>:<p>{t('回答者の返事を待っています。','Waiting for the Answerer.')}</p>)}
-        {state.phase==='judge'&&<><p>{t('正解した '+label(state.guesser)+' はインサイダー？','Was '+label(state.guesser)+' the Insider?')}</p>{state.role!=='観戦'&&!state.voted&&<div><button type="button" onClick={()=>a('vote',{value:'yes'})}>YES</button><button type="button" onClick={()=>a('vote',{value:'no'})}>NO</button></div>}<small>{state.voteCount}/{state.eligible}{t('人が投票',' voted')}</small></>}
         {state.phase==='suspect'&&<><p>{t('インサイダーは誰？','Who was the Insider?')}</p>{state.role!=='観戦'&&!state.voted&&<div className="inl-suspects">{state.players.filter(p=>p.id!==state.respondent).map(p=><button key={p.id} type="button" aria-label={label(p.id)} onClick={()=>a('vote',{value:p.id})}><InsideAvatar profile={p}/> {label(p.id)}</button>)}</div>}<small>{state.voteCount}/{state.eligible}{t('人が投票',' voted')}</small></>}
-        {state.phase==='result'&&<div className="inl-result"><b>{state.timedOut?t('時間切れ：全員の負け','Time’s up: everyone loses'):state.found?t('インサイダーを見破った！','Insider found!'):t('インサイダーを特定できませんでした','Insider not found')}</b>{state.topic&&<span>{t('お題：','Topic: ')}{state.topic}</span>}{state.insider&&<span>{t('インサイダー：','Insider: ')}{label(state.insider)}</span>}{state.note&&<small>{state.note}</small>}{host&&<button type="button" onClick={()=>a('again')}>{t('次のラウンドへ','Next round')}</button>}</div>}
+        {state.phase==='result'&&<div className="inl-result" data-outcome={state.timedOut?'timeout':state.found?'success':'failure'}>{state.timedOut&&<span className="inl-result-kicker" aria-hidden="true">TIME UP</span>}<b>{state.timedOut?t('時間切れ：全員の負け','Time’s up: everyone loses'):state.found?t('インサイダーを見破った！','Insider found!'):t('インサイダーを特定できませんでした','Insider not found')}</b>{state.topic&&<span>{t('お題：','Topic: ')}{state.topic}</span>}{state.insider&&<span>{t('インサイダー：','Insider: ')}{label(state.insider)}</span>}{state.note&&<small>{state.note}</small>}{host&&<button type="button" onClick={()=>a('again')}>{t('次のラウンドへ','Next round')}</button>}</div>}
       </div>
     </main>}
+    <dialog ref={verdict} className="inl-verdict" aria-labelledby="inside-verdict-title" onCancel={e=>e.preventDefault()}>
+      {deciding&&state&&<div className="inl-verdict-content">
+        <span className="inl-verdict-kicker">{t('正解！','CORRECT!')}</span>
+        {solved&&<p className="inl-verdict-word">{solved.text}</p>}
+        <h2 id="inside-verdict-title">{t('正解者はインサイダー？','Was the correct guesser the Insider?')}</h2>
+        <p className="inl-verdict-name"><InsideAvatar profile={state.players.find(p=>p.id===state.guesser)}/>{label(state.guesser)}</p>
+        {state.role!=='観戦'&&!state.voted?<div className="inl-verdict-actions">
+          <button type="button" autoFocus onClick={()=>a('vote',{value:'yes'})}>YES</button>
+          <button type="button" onClick={()=>a('vote',{value:'no'})}>NO</button>
+        </div>:<p role="status">{state.role==='観戦'?t('観戦中：投票を待っています','Spectating: waiting for votes'):t('投票しました','Vote submitted')}</p>}
+        <p className="inl-verdict-progress">{state.voteCount}/{state.eligible}{t('人が投票',' voted')}{seconds!==null&&<time>{seconds}{t('秒','s')}</time>}</p>
+        <button className="inl-verdict-leave" type="button" onClick={()=>setExit(true)}>{t('退出確認を開く','Leave room…')}</button>
+      </div>}
+    </dialog>
     <dialog ref={examples} className="inl-examples" aria-labelledby="inside-example-title" aria-describedby="inside-example-help">
       <div className="inl-examples-head"><h2 id="inside-example-title">{t('質問例','Question ideas')}</h2><button type="button" onClick={()=>examples.current?.close()}>{t('閉じる','Close')}</button></div>
       <p id="inside-example-help">{t('選んだ質問が入力欄に入ります。編集してから送ることもできます。','Choose a question to fill the box. You can edit it before sending.')}</p>

@@ -158,3 +158,17 @@ assert.equal(customRound.view('host').timedOut,false);
 assert(go(customRound,'host','again',{},t+60002));assert.equal(customRound.view('host').roundMinutes,1);
 assert(go(watch,'host','roundTime',{minutes:3},t+60002));
 console.log('PASS host-only adjustment, 5 min default, all-player timeout and voting unaffected by the round clock');
+
+const moderated=room(4);begin(moderated);
+const invalidQuestion=' ﾁｿ ではなく、ﾁﾝ・ｺ ';
+assert(go(moderated,'guest-0','ask',{text:invalidQuestion}));
+assert.equal(moderated.phase,'question');assert.equal(moderated.view('host').turn,'guest-1');
+assert.equal(moderated.view('host').chat.at(-1).kind,'notice');
+assert(!JSON.stringify(moderated.view('host')).includes(invalidQuestion.trim()));
+assert(go(moderated,'guest-1','guess',{text:'死・ね'}));
+assert.equal(moderated.view('host').turn,'guest-2');
+assert(!JSON.stringify(moderated.view('host')).includes('死・ね'));
+assert(go(moderated,'guest-2','ask',{text:'ピエロのようにおもしろいですか？'}));
+assert.equal(moderated.phase,'answer');
+assert.equal(moderated.view('host').chat.at(-1).kind,'question');
+console.log('PASS unsuitable question/guess auto-passes without exposing text; ordinary questions still accepted');

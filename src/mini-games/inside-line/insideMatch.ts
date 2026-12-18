@@ -1,4 +1,5 @@
 import {cleanInsideProfile, type InsideProfile} from './insideProfile';
+import {shouldPassInsideInput} from './insideChatFilter';
 export const MAX_INSIDE_PLAYERS=40;
 export const INSIDE_DEFAULT_MINUTES=5;
 export const INSIDE_MAX_MINUTES=30;
@@ -141,6 +142,10 @@ export class InsideMatch{
       if(c.type==='skip'){this.turn=this.nextTurn(this.players.findIndex(p=>p.id===id));this.set('question',now+20000);return true;}
       if((c.type==='ask'||c.type==='guess')&&typeof c.text==='string'&&c.text.length<=160){
         const word=c.text.trim().replace(/[\u0000-\u001f\u007f]/gu,' ');if(!word)return false;
+        if(shouldPassInsideInput(word)){
+          this.push({by:'',text:'入力できない言葉があったため、次の調査員に交代しました。',kind:'notice'});
+          this.turn=this.nextTurn(this.players.findIndex(p=>p.id===id));this.set('question',now+20000);return true;
+        }
         const match=isInsideAnswer(topics[this.topic][0],word);
         if(match){
           this.guesser=id;this.push({by:id,text:word,kind:'solved'});this.set('judge',now+45000);return true;

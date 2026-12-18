@@ -155,6 +155,18 @@ try{
  await ordinary.getByLabel('あなたの順番です').fill(topic);
  await button(ordinary,'答えを送る').click();
  await Promise.all(pages.map(p=>phase(p,'judge')));
+ const judgeName='正解者はインサイダー？';
+ for(const p of pages){
+  const modal=p.getByRole('dialog',{name:judgeName});
+  await modal.waitFor();
+  await modal.getByText('正解！',{exact:true}).waitFor();
+  assert(await modal.getByRole('button',{name:'YES',exact:true}).isVisible());
+  assert(await modal.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ }
+ await host.keyboard.press('Escape');
+ assert(await host.getByRole('dialog',{name:judgeName}).isVisible());
+ if(process.env.INSIDE_SHOTS)await Promise.all(pages.map((p,i)=>p.screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-verdict-'+['desktop','portrait','landscape'][i]+'.png'})));
+
  assert.equal(await ordinary.getByTestId('inside-topic').count(),0);
  for(const p of pages)await button(p,'NO').click();
  await Promise.all(pages.map(p=>phase(p,'suspect')));
@@ -181,6 +193,9 @@ try{
  await Promise.all(pages.map(p=>phase(p,'insider')));
  for(const p of pages)if(await button(p,'お題を確認した').count())await button(p,'お題を確認した').click();
  await Promise.all(pages.map(p=>phase(p,'question')));
+ await host.clock.setFixedTime(Date.now()+48_000);
+ await host.getByTestId('inside-line').and(host.locator('[data-urgency]')).waitFor();
+ if(process.env.INSIDE_SHOTS)await host.screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-urgency.png'});
  await host.clock.setFixedTime(Date.now()+62_000);
  await Promise.all(pages.map(p=>phase(p,'result')));
  for(const p of pages)await p.getByText('時間切れ：全員の負け',{exact:true}).waitFor();
