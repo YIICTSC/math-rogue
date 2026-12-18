@@ -11,6 +11,8 @@ function directPreferences(){
   const settings=JSON.parse(localStorage.getItem('pixel_spire_app_settings_v1')||'null');
   const mode=settings?.bgmMode??localStorage.getItem('pixel_spire_bgm_mode_v1');
   audioService.setBgmMode(mode==='STUDY'||mode==='OLD'?mode:'NEW');
+  if(typeof settings?.seVolume==='number'&&Number.isFinite(settings.seVolume))
+    audioService.setSfxVolume(Math.max(0,Math.min(1,settings.seVolume)));
   if(typeof settings?.bgmVolume==='number'&&Number.isFinite(settings.bgmVolume))
     audioService.setBgmVolume(Math.max(0,Math.min(1,settings.bgmVolume)));
  }catch{/* A blocked storage session still gets the regular defaults. */}
@@ -41,4 +43,13 @@ export function useInsideMusic(direct:boolean,phase:Phase|'entry',found:boolean)
   };
  },[direct]);
  useEffect(()=>{scope.current?.update(cue,selection);},[cue,selection,direct]);
+}
+
+/** Notify only on entering this client's own turn, not repeated network snapshots. */
+export function useInsideTurnSound(turn:'question'|'answer'|undefined){
+ const previous=useRef<typeof turn>(undefined);
+ useEffect(()=>{
+  if(turn&&previous.current!==turn)audioService.playSound('buff');
+  previous.current=turn;
+ },[turn]);
 }

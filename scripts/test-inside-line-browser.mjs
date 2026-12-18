@@ -5,7 +5,7 @@ import {WebSocketServer} from 'ws';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import {build} from 'esbuild';
-const audioFixture={name:'inside-audio-recorder',setup:b=>b.onLoad({filter:/services\/audioService\.ts$/},()=>({loader:'ts',contents:`const cue=(type,options)=>{(window.insideCues??=[]).push(type);(window.insideModes??=[]).push({type,mode:options?.mode});};export const audioService={acquireBgmScene(type,options){cue(type,options);return Object.assign(()=>cue('release'),{update(next,options){cue(next,options);}});},setBgmMode(mode){window.insideBgmMode=mode;},setBgmVolume(){},unlockAudio:async()=>true,handleAppBackground(){},handleAppForeground:async()=>{}};`}))};
+const audioFixture={name:'inside-audio-recorder',setup:b=>b.onLoad({filter:/services\/audioService\.ts$/},()=>({loader:'ts',contents:`const cue=(type,options)=>{(window.insideCues??=[]).push(type);(window.insideModes??=[]).push({type,mode:options?.mode});};export const audioService={acquireBgmScene(type,options){cue(type,options);return Object.assign(()=>cue('release'),{update(next,options){cue(next,options);}});},setBgmMode(mode){window.insideBgmMode=mode;},setBgmVolume(){},setSfxVolume(){},playSound(effect){(window.insideSfx??=[]).push(effect);},unlockAudio:async()=>true,handleAppBackground(){},handleAppForeground:async()=>{}};`}))};
 // Exercise the real index and standalone shell. Leave unrelated games and
 // the service worker out of the fixture without replacing the URL decision.
 const shellFixture={name:'unrelated-apps',setup:b=>{
@@ -152,6 +152,23 @@ try{
   if(index===0)assert.match(await entry.locator('img').getAttribute('src'),/^data:image\/jpeg;base64,/);
   else await entry.locator('[data-avatar-art="anime-03"]').waitFor();
  }
+ const guideText='アドバンスモードの役職ガイド';
+ await button(host,'役職ガイド').click();
+ const guide=host.getByRole('dialog',{name:guideText});await guide.waitFor();
+ const mode=guide.getByRole('checkbox',{name:'アドバンスモードを使う',exact:true});
+ assert.equal(await mode.isChecked(),false);
+ await mode.check();
+ await guide.getByRole('checkbox',{name:'聞き込み役を追加',exact:true}).uncheck();
+ for(const guest of pages.slice(1)){
+  await button(guest,'役職ガイド：ON').click();
+  const readonly=guest.getByRole('dialog',{name:guideText});await readonly.waitFor();
+  assert.equal(await readonly.getByRole('checkbox').count(),0);
+  await readonly.getByText('無効',{exact:true}).waitFor();
+  await readonly.getByRole('button',{name:'閉じる',exact:true}).click();
+ }
+ if(process.env.INSIDE_SHOTS)await host.screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-role-guide.png'});
+ await mode.uncheck();
+ await guide.getByRole('button',{name:'閉じる',exact:true}).click();
  await limit.selectOption('2');
  for(const guest of pages.slice(1))await guest.getByText('1問の制限時間：2分',{exact:true}).waitFor();
  await button(host,'ゲーム開始').click();
@@ -211,6 +228,7 @@ try{
  for(const p of pages)assert.match(await p.getByTestId('inside-round-clock').innerText(),/^全体 (2:00|1:5[5-9])$/);
  let asker;for(const p of pages)if(await p.getByLabel('あなたの順番です').count())asker=p;
  assert(asker);
+ for(const p of pages)await p.waitForFunction(want=>(window.insideSfx?.length??0)===want,p===asker?1:0);
  const input=asker.getByLabel('あなたの順番です');
  await input.fill('書きかけ');
  await button(asker,'質問例').click();
@@ -230,6 +248,7 @@ try{
  assert.equal(await answerer.getByRole('log').getByText('食べ物ですか？',{exact:true}).count(),0);
  await button(asker,'質問する').click();
  await phase(answerer,'answer');
+ for(const p of pages)await p.waitForFunction(want=>(window.insideSfx?.length??0)===want,(p===asker||p===answerer)?1:0);
  await answerer.getByRole('log').getByText('食べ物ですか？',{exact:true}).waitFor();
  if(process.env.INSIDE_SHOTS){
   await mkdir(process.env.INSIDE_SHOTS,{recursive:true});

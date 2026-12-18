@@ -1,8 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
 
-type Props={topic?:string;role?:string;pinned?:boolean;t:(ja:string,en:string)=>string};
+type Props={topic?:string;role?:string;detail?:string;pinned?:boolean;t:(ja:string,en:string)=>string};
 
-export function InsideSecretCheck({topic,role,pinned=false,t}:Props){
+export function InsideSecretCheck({topic,role,detail,pinned=false,t}:Props){
  const [held,setHeld]=useState(false);
  const source=useRef<number|string|null>(null);
  const stop=()=>{source.current=null;setHeld(false);};
@@ -43,6 +43,7 @@ export function InsideSecretCheck({topic,role,pinned=false,t}:Props){
    <span>{t('確認','Confirmation')}</span>
    {held&&topic&&<strong data-testid="inside-topic">{topic}</strong>}
    {held&&role&&<strong data-testid="inside-held-role">{role}</strong>}
+   {held&&detail&&<strong data-testid="inside-private-clue">{detail}</strong>}
    <small>{held?t('離すと非表示','Release to hide'):t('表示する（押している間だけ）','Hold to show')}</small>
  </button>;
 }
