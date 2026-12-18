@@ -5,6 +5,7 @@ import type {Phase} from './insideMatch';
 
 const options:BgmPlaybackOptions={mode:'NEW',theme:'elementary'};
 const title=insideMusicCue('entry');
+const titleOptions:BgmPlaybackOptions={...options,mode:'OLD'};
 function directPreferences(){
  try{
   const settings=JSON.parse(localStorage.getItem('pixel_spire_app_settings_v1')||'null');
@@ -17,6 +18,7 @@ function directPreferences(){
 export function useInsideMusic(direct:boolean,phase:Phase|'entry',found:boolean){
  const scope=useRef<ReturnType<typeof audioService.acquireBgmScene>|null>(null);
  const cue=insideMusicCue(phase,found);
+ const selection=phase==='entry'?titleOptions:options;
  useEffect(()=>{
   const unlock=()=>{void audioService.unlockAudio().catch(()=>{});};
   const visibility=()=>{if(document.hidden)audioService.handleAppBackground();else void audioService.handleAppForeground();};
@@ -26,7 +28,7 @@ export function useInsideMusic(direct:boolean,phase:Phase|'entry',found:boolean)
    window.addEventListener('keydown',unlock,{capture:true});
    document.addEventListener('visibilitychange',visibility);
   }
-  const release=audioService.acquireBgmScene(title,options,28);
+  const release=audioService.acquireBgmScene(title,titleOptions,28);
   scope.current=release;
   return ()=>{
    scope.current=null;
@@ -38,5 +40,5 @@ export function useInsideMusic(direct:boolean,phase:Phase|'entry',found:boolean)
    }
   };
  },[direct]);
- useEffect(()=>{scope.current?.update(cue,options);},[cue,direct]);
+ useEffect(()=>{scope.current?.update(cue,selection);},[cue,selection,direct]);
 }

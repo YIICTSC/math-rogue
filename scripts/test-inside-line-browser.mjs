@@ -5,7 +5,7 @@ import {WebSocketServer} from 'ws';
 import {chromium} from 'playwright';
 import {createServer} from 'node:http';
 import {build} from 'esbuild';
-const audioFixture={name:'inside-audio-recorder',setup:b=>b.onLoad({filter:/services\/audioService\.ts$/},()=>({loader:'ts',contents:`const cue=(type)=>{(window.insideCues??=[]).push(type);};export const audioService={acquireBgmScene(type){cue(type);return Object.assign(()=>cue('release'),{update(next){cue(next);}});},setBgmMode(mode){window.insideBgmMode=mode;},setBgmVolume(){},unlockAudio:async()=>true,handleAppBackground(){},handleAppForeground:async()=>{}};`}))};
+const audioFixture={name:'inside-audio-recorder',setup:b=>b.onLoad({filter:/services\/audioService\.ts$/},()=>({loader:'ts',contents:`const cue=(type,options)=>{(window.insideCues??=[]).push(type);(window.insideModes??=[]).push({type,mode:options?.mode});};export const audioService={acquireBgmScene(type,options){cue(type,options);return Object.assign(()=>cue('release'),{update(next,options){cue(next,options);}});},setBgmMode(mode){window.insideBgmMode=mode;},setBgmVolume(){},unlockAudio:async()=>true,handleAppBackground(){},handleAppForeground:async()=>{}};`}))};
 // Exercise the real index and standalone shell. Leave unrelated games and
 // the service worker out of the fixture without replacing the URL decision.
 const shellFixture={name:'unrelated-apps',setup:b=>{
@@ -73,7 +73,7 @@ try{
  }
  console.log('PASS standalone host and invite entry with debug disabled; normal app and assignment gate preserved');
  await host.waitForFunction(()=>document.querySelector('.inl-title-art')?.naturalWidth>100);
- assert((await host.evaluate(()=>window.insideCues??[])).includes('paper_plane_setup'));
+ assert((await host.evaluate(()=>window.insideModes??[])).some(c=>c.type==='poker_play'&&c.mode==='OLD'));
  await button(host,'部屋をつくる').click();await phase(host,'lobby');
  const limit=host.getByLabel('1問の制限時間');
  assert.equal(await limit.inputValue(),'5');
@@ -100,12 +100,33 @@ try{
  for(const guest of pages.slice(1))await guest.getByText('1問の制限時間：2分',{exact:true}).waitFor();
  await button(host,'ゲーム開始').click();
  await Promise.all(pages.map(p=>phase(p,'topic')));
- let answerer;for(const p of pages)if(await p.getByTestId('inside-topic').count())answerer=p;
+ const heldConfirmation=async(p,viaMouse=false)=>{
+  const check=p.getByTestId('inside-secret-check');
+  assert.equal(await check.getAttribute('aria-expanded'),'false');
+  assert.equal(await check.getByTestId('inside-topic').count(),0);
+  if(viaMouse){
+   const box=await check.boundingBox();await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();
+  }else{await check.focus();await p.keyboard.down('Space');}
+  try{
+   await check.and(p.locator('[aria-expanded=true]')).waitFor();
+   const read=async key=>await check.getByTestId(key).count()?await check.getByTestId(key).innerText():undefined;
+   return {topic:await read('inside-topic'),role:await read('inside-held-role')};
+  }finally{
+   if(viaMouse)await p.mouse.up();else await p.keyboard.up('Space');
+   assert.equal(await check.getByTestId('inside-topic').count(),0);
+   assert.equal(await check.getByTestId('inside-held-role').count(),0);
+  }
+ };
+ let answerer;for(const p of pages)if(await button(p,'分かる').count())answerer=p;
  assert(answerer);
- const first=await answerer.getByTestId('inside-topic').innerText();
+ const first=(await heldConfirmation(answerer,true)).topic;
  await button(answerer,'お題を変える').click();
- await answerer.waitForFunction(first=>document.querySelector('[data-testid="inside-topic"]')?.textContent!==first,first);
- const topic=await answerer.getByTestId('inside-topic').innerText();
+ let topic;for(let i=0;i<10;i++){
+  topic=(await heldConfirmation(answerer)).topic;
+  if(topic&&topic!==first)break;
+  await answerer.waitForTimeout(65);
+ }
+ assert(topic&&topic!==first);
  for(const p of pages){
   const talk=p.getByRole('log');
   assert.match(await talk.evaluate(el=>getComputedStyle(el).backgroundImage),/data:image\/svg/);
@@ -113,31 +134,22 @@ try{
  }
  await button(answerer,'分かる').click();
  await Promise.all(pages.map(p=>phase(p,'insider')));
- let insider;for(const p of pages)if(p!==answerer&&await p.getByTestId('inside-topic').count())insider=p;
- assert(insider&&insider!==answerer);
- const ordinary=pages.find(p=>p!==insider&&p!==answerer);
- assert.equal(await ordinary.getByTestId('inside-topic').count(),0);
- assert.equal(await insider.locator('.inl-controls').getByTestId('inside-topic').innerText(),topic);
- await button(insider,'お題を隠す').click();
- assert.equal(await insider.getByTestId('inside-topic').count(),0);
- await button(insider,'お題を表示').press('Enter');
- assert.equal(await insider.getByTestId('inside-topic').innerText(),topic);
- for(const p of [answerer,ordinary]){
-  await p.getByTestId('inside-role-confirmation').getByText('あなたはインサイダーではありません',{exact:true}).waitFor();
-  assert.equal(await p.getByTestId('inside-topic').count(),0);
+ let insider,ordinary;
+ for(const p of pages){
+  const held=await heldConfirmation(p);
+  if(held.topic){assert.equal(held.topic,topic);assert.notEqual(p,answerer);insider=p;}
+  else if(p===answerer)assert.equal(held.role,'回答者');
+  else {assert.equal(held.role,'参加者');ordinary=p;}
  }
- for(const p of pages)await button(p,'自分の役を確認').waitFor();
+ assert(insider&&ordinary);
  for(const p of pages)await button(p,'確認した').waitFor();
  await button(insider,'確認した').click();
  await button(insider,'確認済み').waitFor();
  assert.equal(await ordinary.locator('[data-phase="insider"]').count(),1);
  for(const p of pages)if(p!==insider)await button(p,'確認した').click();
  await Promise.all(pages.map(p=>phase(p,'question')));
- assert.equal(await ordinary.locator('.inl-private-topic').count(),0);
- await button(answerer,'お題を隠す').click();
- assert.equal(await answerer.getByTestId('inside-topic').count(),0);
- await button(answerer,'お題を表示').click();
- assert.equal(await answerer.getByTestId('inside-topic').innerText(),topic);
+ assert.equal((await heldConfirmation(answerer)).topic,topic);
+ assert.equal((await heldConfirmation(ordinary)).role,'参加者');
  for(const p of pages)assert.match(await p.getByTestId('inside-round-clock').innerText(),/^全体 (2:00|1:5[5-9])$/);
  let asker;for(const p of pages)if(await p.getByLabel('あなたの順番です').count())asker=p;
  assert(asker);
@@ -180,6 +192,11 @@ try{
   await modal.waitFor();
   await modal.getByText('正解！',{exact:true}).waitFor();
   assert(await modal.getByRole('button',{name:'YES',exact:true}).isVisible());
+  await modal.getByText('トーク履歴を見る',{exact:true}).click();
+  const thread=modal.getByRole('region',{name:'投票中のトーク履歴'});
+  await thread.getByText('食べ物ですか？',{exact:true}).waitFor();
+  await thread.getByText('わからない',{exact:true}).waitFor();
+  await modal.getByText('トーク履歴を見る',{exact:true}).click();
   assert(await modal.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  }
  await host.keyboard.press('Escape');
@@ -189,20 +206,20 @@ try{
  assert.equal(await ordinary.getByTestId('inside-topic').count(),0);
  for(const p of pages)await button(p,'NO').click();
  await Promise.all(pages.map(p=>phase(p,'suspect')));
- await button(insider,'自分の役を確認').click();
- const insiderName=(await insider.locator('.inl-role').innerText()).includes('インサイダー');
- assert(insiderName);
+ for(const p of pages)await p.getByRole('log').getByText('食べ物ですか？',{exact:true}).waitFor();
  // In this three-player match the only two candidates include the correct guesser.
  const guesserLabel=(await ordinary.locator('.inl-line.solved small').innerText()).trim();
  const names=await host.locator('.inl-suspects button').evaluateAll(buttons=>buttons.map(el=>el.getAttribute('aria-label')));
  const picked=names.find(v=>v!==guesserLabel);assert(picked);
  for(const p of pages)await button(p,picked).click();
  await Promise.all(pages.map(p=>phase(p,'result')));
- for(const p of pages)await p.getByText('インサイダーを見破った！',{exact:true}).waitFor();
+ for(const p of pages)await p.getByRole('heading',{name:'調査員チームの勝利！',exact:true}).waitFor();
  const cues=await host.evaluate(()=>window.insideCues??[]);
- for(const type of ['paper_plane_setup','rest','event','math','poker_play','victory'])assert(cues.includes(type),type);
- assert.equal(cues.filter(type=>type==='math').length,1);
- assert.equal(cues.filter(type=>type==='poker_play').length,1);
+ for(const type of ['rest','event','math','poker_play','victory'])assert(cues.includes(type),type);
+ const played=await host.evaluate(()=>window.insideModes??[]);
+ assert(played.some(c=>c.type==='poker_play'&&c.mode==='OLD'));
+ assert.equal(played.filter(c=>c.type==='poker_play'&&c.mode==='NEW').length,1);
+ assert.equal(cues.filter(c=>c==='math').length,1);
  await button(host,'次のラウンドへ').click();
  await Promise.all(pages.map(p=>phase(p,'lobby')));
  assert.equal(await limit.inputValue(),'2');

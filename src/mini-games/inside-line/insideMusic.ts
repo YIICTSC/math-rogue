@@ -3,7 +3,7 @@ import type {Phase} from './insideMatch';
 /** Stock Learning Rogue cues; keep paired phases on one uninterrupted loop. */
 export function insideMusicCue(phase:Phase|'entry',found=false){
  switch(phase){
-  case 'entry':return 'paper_plane_setup';
+  case 'entry':return 'poker_play';
   case 'lobby':return 'rest';
   case 'topic':
   case 'insider':return 'event';
