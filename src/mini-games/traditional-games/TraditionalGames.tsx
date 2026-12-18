@@ -647,6 +647,8 @@ export default function TraditionalGames({
                     'The room is full or has already started.',
                     'せきが うまったか、たいきょくちゅうです。',
                   )
+                : error === 'RECONNECTING'
+                  ? l('通信を再接続しています。同じ席への復帰を待っています。','Reconnecting to your seat…','もとの せきに つなぎなおしています。')
                 : error === 'HOST_DISCONNECTED'
                   ? l(
                       'ホストとの接続が切れました。',
@@ -689,7 +691,7 @@ export default function TraditionalGames({
                   view={current}
                   language={languageMode}
                   send={(action) => room.current?.command(action)}
-                  disabled={error === 'HOST_DISCONNECTED'}
+                  disabled={error === 'HOST_DISCONNECTED'||error === 'RECONNECTING'}
                 />
               </div>
               {event && eventCopy[event.key] && (

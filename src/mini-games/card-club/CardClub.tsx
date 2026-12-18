@@ -60,7 +60,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
   useCardVoices(localMatch?null:current);
   const host=!!packet&&packet.selfId===packet.hostId;
   const title=(id:string)=>{const r=referenceGame(id);return languageMode==='ENGLISH'?r?.english||id:l(r?.name||id,r?.english||id);};
-  const msg=(key:string)=>({NETWORK_ERROR:l('通信に失敗しました。接続を確認してもう一度お試しください。','Connection failed. Check your network and try again.'),TIMEOUT:l('接続がタイムアウトしました。ホストの画面とコードを確認してください。','Connection timed out. Check the host screen and room code.'),INVALID_CODE:l('6桁のコードを入力してください。','Enter a six-digit room code.'),ROOM_FULL_OR_STARTED:l('部屋が満員か、すでに対戦が始まっています。','The room is full or the match has already started.'),HOST_DISCONNECTED:l('ホストとの接続が切れました。表示中の対戦は中断されています。','The host connection closed. This match is paused.'),CLOSED:l('接続を終了しました。','Connection closed.')}[key]||l('接続できませんでした。もう一度お試しください。','Could not connect. Please try again.'));
+  const msg=(key:string)=>({RECONNECTING:l('通信を再接続しています。同じ席への復帰を待っています。','Reconnecting to your seat…'),NETWORK_ERROR:l('通信に失敗しました。接続を確認してもう一度お試しください。','Connection failed. Check your network and try again.'),TIMEOUT:l('接続がタイムアウトしました。ホストの画面とコードを確認してください。','Connection timed out. Check the host screen and room code.'),INVALID_CODE:l('6桁のコードを入力してください。','Enter a six-digit room code.'),ROOM_FULL_OR_STARTED:l('部屋が満員か、すでに対戦が始まっています。','The room is full or the match has already started.'),HOST_DISCONNECTED:l('ホストとの接続が切れました。表示中の対戦は中断されています。','The host connection closed. This match is paused.'),CLOSED:l('接続を終了しました。','Connection closed.')}[key]||l('接続できませんでした。もう一度お試しください。','Could not connect. Please try again.'));
   useEffect(()=>{
     if(localMatch){
       let settled=false;
@@ -95,7 +95,7 @@ export default function CardClub({onBack,languageMode='JAPANESE',localMatch,isUi
     setBusy(true);setError('');room.current?.close();remember();
     const client=new CardClubRoom(
       next=>{if(room.current===client)setPacket(next);},
-      message=>{if(room.current===client)setError(msg(message));},
+      message=>{if(room.current===client)setError(message?msg(message):'');},
     );
     room.current=client;
     try{

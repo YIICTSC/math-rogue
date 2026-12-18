@@ -6,6 +6,7 @@ import { canReceiveLabSubmissions, codeLabReport, codeLabSubmissionCopies, readC
   type CodeLabReport, type LabSubmission, type SavedController } from './codeLab/authority';
 import {createHostRoomCode,roomAddress,type OnlineTransport} from '../services/onlineTransport';
 import {changedResidentAssets,stripResidentAssets,type ResidentAssets} from './town/residentTransport';
+import {needsRpgWorldResync,RPG_WORLD_SYNC_CAPABILITY,RPG_WORLD_SYNC_IDLE_MS,RPG_WORLD_SYNC_MIN_MS,RpgWorldSyncProbe,type RpgWorldSyncRequest} from './worldSyncRecovery';
 import {applyWorldDelta,WorldDeltaWriter,type DeltaPacket,type SharedWorldState} from './worldDelta';
 import type {CreatedResident} from './town/residents';
 import { buildCreativeScenarioWorld, fillCreativeStock, hasInfiniteCreativeStock, openCreativeWorld } from './creative';
@@ -158,6 +159,32 @@ export class RpgRoom {
   private reconnecting=false;
   private peerReservations=new Map<string,{player:World['players'][string];expires:number}>();
   private peerSecret='';
+  private readonly worldProbe=new RpgWorldSyncProbe();
+  private sharedWorldTimer?:ReturnType<typeof setInterval>;
+  private worldSyncEnabled=false;
+  private requestWorldState(reason:'idle'|'wake'|'delta'){
+    if(this.closed||!this.world||!this.world.players[this.selfId])return;
+    if(reason!=='delta'&&!this.worldSyncEnabled)return;
+    this.worldProbe.request(Date.now(),this.world.revision,reason,packet=>this.sendWorldProbe(packet));
+  }
+  private sendWorldProbe(packet:RpgWorldSyncRequest){
+    if(this.serverConnection)return this.serverSend(packet);
+    const conn=this.connections.get('host');
+    if(this.host||!conn?.open)return false;
+    try{conn.send(packet);return true;}catch{return false;}
+  }
+  private wakeWorldSync=()=>{
+    if(document.visibilityState==='visible')this.requestWorldState('wake');
+  };
+  private beginWorldSync(capability:unknown){
+    this.worldSyncEnabled=capability===RPG_WORLD_SYNC_CAPABILITY;
+    this.worldProbe.reset(Date.now());
+    if(this.sharedWorldTimer||typeof window==='undefined'||!this.worldSyncEnabled)return;
+    this.sharedWorldTimer=setInterval(()=>{if(document.visibilityState==='visible')this.requestWorldState('idle');},RPG_WORLD_SYNC_IDLE_MS/2);
+    document.addEventListener('visibilitychange',this.wakeWorldSync);
+    window.addEventListener('pageshow',this.wakeWorldSync);
+    window.addEventListener('online',this.wakeWorldSync);
+  }
   private serverSocket: WebSocket | null = null;
   private serverConnection:DedicatedConnection|null=null;
   private resumeToken?:string;
@@ -178,10 +205,10 @@ export class RpgRoom {
       if(d.type==='init'&&d.world){
         if('create' in packet&&packet.earthProject&&d.world.earthProject?.id!==packet.earthProject.id)throw new Error('このサーバーは地球ワールド2.0に対応していません。');
         this.resumeToken=typeof d.resumeToken==='string'?d.resumeToken:undefined;
-        this.world=unpackWorld(d.world);this.publishCodeLab(undefined);this.emit();this.status('');return true;
+        this.world=unpackWorld(d.world);this.beginWorldSync(d.worldSync);this.publishCodeLab(undefined);this.emit();this.status('');return true;
       }
       if(this.receiveResidentAssets(d)||this.receiveHeroAssets(d)||this.receiveCodeLab(d)||this.receiveAtlas(d))return false;
-      this.receiveSharedWorld(d,()=>this.serverSend({type:'state-resync'}));return false;
+      this.receiveSharedWorld(d);return false;
     },()=>{
       if(this.closed)return;
       const token=this.resumeToken;
@@ -199,14 +226,15 @@ export class RpgRoom {
   private heroAssets = new Map<string,World['players'][string]['hero']>();
   private receiveHeroAssets(packet: {type?:string;heroes?:Record<string,World['players'][string]['hero']|null>}){if(packet.type!=='heroes'||!packet.heroes)return false;for(const [id,hero]of Object.entries(packet.heroes)){this.heroAssets.set(id,hero||undefined);if(this.world?.players[id])this.world.players[id].hero=hero||undefined;}this.emit();return true;}
   private restoreHeroAssets(state:Omit<World,'tiles'>){for(const r of state.town?.customResidents||[]){const old=this.world?.town?.customResidents?.find(x=>x.id===r.id),assets=this.residentAssets.get(r.id)||old;if(assets){r.portrait=assets.portrait;r.hero=assets.hero;}}for(const [id,p]of Object.entries(state.players)){if('hero' in p)this.heroAssets.set(id,p.hero);else p.hero=this.heroAssets.has(id)?this.heroAssets.get(id):this.world?.players[id]?.hero;}for(const id of this.heroAssets.keys())if(!state.players[id])this.heroAssets.delete(id);}
-  private receiveSharedWorld(raw:unknown,resync:()=>void){
+  private receiveSharedWorld(raw:unknown){
     const current=this.world;
     if(!current||!raw||typeof raw!=='object')return;
     const packet=raw as DeltaPacket|{type:'state';state:SharedWorldState};
     if(packet.type!=='state'&&packet.type!=='state-delta')return;
     const state=packet.type==='state-delta'?applyWorldDelta(current,packet):packet.state;
-    if(!state){resync();return;}
+    if(!state){this.requestWorldState('delta');return;}
     if(state.revision<current.revision)return;
+    this.worldProbe.observe(Date.now());
     this.restoreHeroAssets(state);
     this.world={...state,tiles:current.tiles};
     this.setPeerLabScope(current,this.world);
@@ -569,7 +597,7 @@ export class RpgRoom {
     const init=(conn:DataConnection)=>{
       const world=this.world;
       if(!world)return;
-      conn.send({type:'init',world:{...world,tiles:world.tiles.join(',')}});
+      conn.send({type:'init',worldSync:RPG_WORLD_SYNC_CAPABILITY,world:{...world,tiles:world.tiles.join(',')}});
       sent.set(conn.peer,world.revision);
       const center=atlasCenter(conn.peer);
       if(center)announcedAtlasCenters.set(conn.peer,center);
@@ -594,6 +622,7 @@ export class RpgRoom {
       }
       this.connections.set(conn.peer, conn);
       let admitted=false, left=false, checkingIdentity=false;
+      let lastWorldResync=-Infinity;
       let handshake = setTimeout(() => {
         if (!admitted) conn.close();
       }, 10000);
@@ -621,6 +650,7 @@ export class RpgRoom {
           creativeScenario?:number;
           admission?: string;
           profile?: unknown;
+          revision?:unknown;
           credential?:unknown;
           seed?:number;
         };
@@ -721,9 +751,14 @@ export class RpgRoom {
           participant.gold = data.profile.gold;
           admit();
         } else if(data.type==='state-resync'&&admitted&&this.world.players[conn.peer]) {
+          const now=Date.now();
+          if(now-lastWorldResync<RPG_WORLD_SYNC_MIN_MS||!needsRpgWorldResync(data,this.world.revision))return;
+          lastWorldResync=now;
           sent.delete(conn.peer);
-          atlasWriters.delete(conn.peer);
-          announcedAtlasCenters.delete(conn.peer);
+          if(data.revision===undefined){
+            atlasWriters.delete(conn.peer);
+            announcedAtlasCenters.delete(conn.peer);
+          }
         } else if (
           data.type === "action" &&
           data.action &&
@@ -890,7 +925,7 @@ export class RpgRoom {
       conn.on('data',(raw:unknown)=>{
         if(!raw||typeof raw!=='object'||this.connections.get('host')!==conn)return;
         if(this.sessionEnd.receive(raw)||this.receiveDungeon(raw))return;
-        const data=raw as {type:string;world?:WireWorld;setup?:unknown;message?:string};
+        const data=raw as {type:string;world?:WireWorld;setup?:unknown;message?:string;worldSync?:unknown};
         if(data.type==='error'){
           const error=new Error(data.message??'通信エラー');
           finish(error);
@@ -909,6 +944,7 @@ export class RpgRoom {
           }
           const current=this.world;
           this.world=unpackWorld(data.world);
+          this.beginWorldSync(data.worldSync);
           this.setPeerLabScope(current,this.world);
           this.publishCodeLab(undefined);
           active=true;
@@ -919,7 +955,7 @@ export class RpgRoom {
         }
         if(!active)return;
         if(this.receiveResidentAssets(data)||this.receiveHeroAssets(data)||this.receiveCodeLab(data)||this.receiveLabCopy(data)||this.receiveAtlas(data))return;
-        this.receiveSharedWorld(data,()=>conn.send({type:'state-resync'}));
+        this.receiveSharedWorld(data);
       });
       conn.on('close',lost);
       conn.on('error',lost);
@@ -1048,6 +1084,12 @@ export class RpgRoom {
     if (results && this.host && this.code && this.sessionEnd.end(this.world ? sessionResult('rpg', this.world) : null, this.serverConnection,
       packet => sendFinalResult([...this.connections.values()].filter(conn=>this.admittedPeers.has(conn)), packet, true))) return;
     this.closed = true;
+    clearInterval(this.sharedWorldTimer);this.sharedWorldTimer=undefined;
+    if(typeof window!=='undefined'){
+      document.removeEventListener('visibilitychange',this.wakeWorldSync);
+      window.removeEventListener('pageshow',this.wakeWorldSync);
+      window.removeEventListener('online',this.wakeWorldSync);
+    }
     clearInterval(this.nativeTimer);this.nativeTimer=undefined;this.nativeDelivery.clear();
     clearTimeout(this.atlasTimer);
     this.atlas?.close();

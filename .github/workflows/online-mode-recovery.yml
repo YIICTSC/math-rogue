@@ -1,0 +1,49 @@
+name: Online mode recovery
+on:
+  push:
+    branches: [main, 'codex/online-mode-*']
+    paths:
+      - 'src/rpg/**'
+      - 'src/mini-games/**/network.ts'
+      - 'src/mini-games/**/onlineRoom.ts'
+      - 'src/mini-games/**/onlineWorld.ts'
+      - 'src/mini-games/shared/PeerTableRoom.ts'
+      - 'src/mini-games/shared/sportsPeerSignaling.ts'
+      - 'src/mini-games/gakuro-monsters/**'
+      - 'src/mini-games/gakuro-island/islandVisitPeerTransport.ts'
+      - 'src/mini-games/secret-mission/**'
+      - 'server/**'
+      - 'scripts/test-*-recovery.mjs'
+      - 'scripts/test-action-room-sync.mjs'
+      - 'scripts/test-gakuro-monsters-online-server.mjs'
+      - 'scripts/academy-sports/test-*.mjs'
+      - '.github/workflows/online-mode-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: online-mode-recovery-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-rpg-world-recovery.mjs
+      - run: node scripts/test-table-online-recovery.mjs
+      - run: node scripts/test-island-peer-signaling-recovery.mjs
+      - run: node scripts/academy-sports/test-resume.mjs
+      - run: node scripts/academy-sports/test-signaling-recovery.mjs
+      - run: node scripts/test-action-room-sync.mjs
+      - run: pnpm run server:build
+      - run: node scripts/test-gakuro-monsters-online-server.mjs
+      - run: pnpm exec tsc --noEmit

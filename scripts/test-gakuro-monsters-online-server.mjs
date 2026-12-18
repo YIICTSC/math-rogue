@@ -44,6 +44,7 @@ try{
  const hostRoom=await host.wait(x=>x.type==='room')
  assert.match(hostRoom.code,/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/)
  assert.equal(hostRoom.seat,0)
+ assert.equal(hostRoom.stateSync,1)
  assert.equal(hostRoom.levelRule,'trained')
  assert.equal(hostRoom.players[1],null)
  assert.deepEqual(hostRoom.players[0].team,hostTeam)
@@ -80,6 +81,16 @@ try{
  active.send({type:'move',revision,move:{kind:'pass'}})
  const next=(await Promise.all(peers.map(c=>c.wait(x=>x.type==='state'&&x.state.revision>revision)))).map(x=>x.state)
  assert(next.every(x=>x.turn===1-turn&&x.phase==='playing'))
+ // Treat the unsolicited turn broadcast as lost: request it from the same seat.
+ n=waiting.events.length
+ const otherStart=active.events.length
+ waiting.send({type:'state-request',requestId:73})
+ const caughtUp=await waiting.wait(x=>x.type==='state'&&x.requestId===73,n)
+ assert.deepEqual(caughtUp.state,next[1-turn])
+ assert.equal(active.events.slice(otherStart).some(x=>x.requestId===73),false,'snapshot only goes to its requesting seat')
+ waiting.send({type:'state-request',requestId:74})
+ const unchanged=await waiting.wait(x=>x.type==='state'&&x.requestId===74,n)
+ assert.equal(unchanged.state.revision,revision+1,'reading twice cannot replay a move')
  guest.socket.terminate()
  const result=(await host.wait(x=>x.type==='state'&&x.state.phase==='finished')).state
  assert.equal(result.winner,0,'disconnect during active match is a loss for departing guest')

@@ -20,10 +20,18 @@ export function acceptRoster(r: Roster, previous: Race | null): Race | null {
     slots.add(p.slot); ids.add(p.id);
   }
   if (previous && r.revision < previous.revision) return null;
-  const w = previous ? { ...previous, players: {} } : createRace(r.course, r.seed, r.laps);
+  const matching = previous?.seed === r.seed ? previous : null;
+  const w = matching ? { ...matching, players: {} } : createRace(r.course, r.seed, r.laps, r.customCourse);
   w.customCourse=r.customCourse?structuredClone(r.customCourse):undefined; w.lesson = r.lesson; w.course = r.course; w.laps = r.laps; w.seed = r.seed; w.revision = r.revision;
-  for (const p of r.players) w.players[p.id] = { quizAnswers: [-2, -2, -2], quizTimes: [0, 0, 0], quizCorrect: 0, quizCorrectTotal: 0, quizLap: 0, quizFeedbackAt: 0, quizApplied: false, crash: 0, distance: 0, x: 0, speed: 0, steer: 0, brake: false, drift: false, inputAt: 0, slide: 0, charge: 0, boost: 0, shield: 0, slow: 0, item: null, jump: 0, draft: 0, finish: 0, drifts: 0, overtakes: 0, ...previous?.players[p.id], ...p };
+  for (const p of r.players) w.players[p.id] = { quizAnswers: [-2, -2, -2], quizTimes: [0, 0, 0], quizCorrect: 0, quizCorrectTotal: 0, quizLap: 0, quizFeedbackAt: 0, quizApplied: false, crash: 0, distance: 0, x: 0, speed: 0, steer: 0, brake: false, drift: false, inputAt: 0, slide: 0, charge: 0, boost: 0, shield: 0, slow: 0, item: null, jump: 0, draft: 0, finish: 0, drifts: 0, overtakes: 0, ...matching?.players[p.id], ...p };
   return w;
+}
+/** Inspect only a well-formed snapshot header, before requiring a matching roster. */
+export function snapshotNeedsRoster(buffer: ArrayBuffer, current: Race | null) {
+  if(buffer.byteLength < HEADER)return false;
+  const d=new DataView(buffer), count=d.getUint8(6), revision=d.getUint32(24);
+  return d.getUint32(0)===0x474b3430&&d.getUint8(4)===PROTOCOL&&!!phases[d.getUint8(5)]&&
+    count<=MAX_RACERS&&buffer.byteLength===HEADER+count*STRIDE&&(!current||revision>current.revision);
 }
 /** One 2,272-byte packet for 40 racers; names are only sent when the roster changes. */
 export function encodeSnapshot(w: Race, sequence: number): ArrayBuffer {

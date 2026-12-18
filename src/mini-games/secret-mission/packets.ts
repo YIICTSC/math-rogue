@@ -1,7 +1,7 @@
 import type { Actor, View } from './rules';
 type Keys=keyof View;
 type Motion=[id:string,x:number,z:number,face:number,presence:Actor['presence'],animation:Actor['animation'],emote:Actor['emote']|null,shield:0|1];
-export type ViewPacket={type:'view';full?:View;patch?:Partial<View>;remove?:Keys[];motion?:Motion[]};
+export type ViewPacket={type:'view';sequence?:number;full?:View;patch?:Partial<View>;remove?:Keys[];motion?:Motion[]};
 const sample=(a:Actor):Motion=>[a.id,a.x,a.z,a.face,a.presence,a.animation,a.emote??null,a.shield?1:0];
 
 export function patchView(packet:ViewPacket,before:View|null){
@@ -22,12 +22,32 @@ export function patchView(packet:ViewPacket,before:View|null){
   return next;
 }
 
+/** A gap must never merge a new phase's delta into an old phase's view. */
+export class ViewReader {
+  private current:View|null=null;
+  private sequence=0;
+  receive(packet:ViewPacket):{view?:View;needsFull?:true} {
+    const sequence=packet.sequence;
+    if(sequence===undefined){
+      const view=patchView(packet,this.current);if(!view)return {};
+      this.current=view;return {view};
+    }
+    if(!Number.isSafeInteger(sequence)||sequence<=this.sequence)return {};
+    if(!packet.full&&(!this.current||sequence!==this.sequence+1))return {needsFull:true};
+    const view=patchView(packet,this.current);if(!view)return {needsFull:true};
+    this.current=view;this.sequence=sequence;return {view};
+  }
+}
+
 /** One encoder per connection, after the authority has projected a private view. */
 export class ViewEncoder {
   private prior=new Map<Keys,string>();
   private poses=new Map<string,string>();
   private initialized=false;
-  encode(view:View):ViewPacket {
+  private sequence=0;
+  encode(view:View,force=false):ViewPacket {
+    if(force){this.prior.clear();this.poses.clear();this.initialized=false;}
+    const sequence=++this.sequence;
     const patch:Partial<View>={},remove:Keys[]=[],motion:Motion[]=[];
     const nextPoses=new Map<string,string>();
     for(const key of this.prior.keys())if(view[key]===undefined){this.prior.delete(key);remove.push(key);}
@@ -50,7 +70,7 @@ export class ViewEncoder {
       this.prior.set(key,s);Object.assign(patch,{[key]:view[key]});
     }
     this.poses=nextPoses;
-    if(!this.initialized){this.initialized=true;return {type:'view',full:view};}
-    return {type:'view',patch,remove,motion:motion.length?motion:undefined};
+    if(!this.initialized){this.initialized=true;return {type:'view',sequence,full:view};}
+    return {type:'view',sequence,patch,remove,motion:motion.length?motion:undefined};
   }
 }
