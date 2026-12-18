@@ -1,3 +1,5 @@
+import { newFieldEncounter, strikeField, tickField, type FieldEncounter } from './fieldEncounter.ts';
+import { getEquipmentStats, restoreFieldGear } from './fieldEquipment.ts';
 import { CHRONICLE_TECHNIQUES, clearChronicleInput, newChronicleCombat, queueChronicleCombat, selectChronicleCombat,
   takeChronicleCast, tickChronicleCombat, type ChronicleCombat, type TechniqueDirection } from './chronicleCombat.ts';
 import { CANTOR_CORE, CANTOR_FORK, CANTOR_LEFT, CANTOR_RIGHT, cantorBand, wakeCantor, tickCantor, strikeCantor, type EchoCantor } from './echoCantor.ts';
@@ -83,6 +85,7 @@ export type Interaction = 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' |
 type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase' | 'bubble' | 'gravity'; age: number };
 export type Game = {
   progress: ChronicleProgress;
+  field:FieldEncounter;
   player: Actor;
   guardian: Guardian | null;
   prism: Prism | null;
@@ -164,10 +167,11 @@ export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDT
     ? CLASSROOM_NOTEBOOK : room.save;
   return {
     progress: {
-      ...progress,
+      ...progress, fieldGear:restoreFieldGear(progress.fieldGear),
       visited: [...new Set([...progress.visited, progress.room])],
       discovered: [...progress.discovered],
     },
+    field:newFieldEncounter(progress,room),
     player: newActor(checkpoint, maxChronicleHealth(progress)),
     guardian: guardianAt(progress), prism: progress.room === 'cavern' && !progress.prismDefeated ? makePrism() : null,
     bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null,
@@ -540,7 +544,7 @@ function hitGuardian(game: Game, ranged: boolean, damage=1) {
     game.burst={x:enemy.x,y:enemy.y-21,kind:'guard',age:0};
     return;
   }
-  enemy.hp=Math.max(0,enemy.hp-damage);
+  enemy.hp=Math.max(0,enemy.hp-(damage+getEquipmentStats(game.progress).attack-1));
   if (enemy.kind === 'academy' && !ranged) enemy.x = clamp(enemy.x + game.player.face * 10, 540, 855);
   enemy.hit = 10;
   game.burst = { x: enemy.x, y: enemy.y - (enemy.kind==='dial'?24:30), kind: enemy.hp ? (ranged ? 'star' : 'spark') : enemy.kind==='reef' ? 'bubble' : 'shatter', age: 0 };
@@ -572,10 +576,11 @@ function hitGuardian(game: Game, ranged: boolean, damage=1) {
   game.saveNeeded = true;
 }
 
-function hurtPlayer(game: Game, direction: number) {
+function hurtPlayer(game: Game, direction: number, strength=1) {
   const p = game.player;
   game.burst = { x: p.x, y: p.y - 15*p.gravity, kind: 'hurt', age: 0 };
-  p.hearts--; p.invulnerable = 62; p.hurt = 16; p.dash = 0; p.attack = 0;
+  const {defense}=getEquipmentStats(game.progress);
+  p.hearts-=Math.max(1,strength-defense); p.invulnerable = 62+14*defense; p.hurt = 16; p.dash = 0; p.attack = 0;
   p.vx = direction * 5.6; p.vy = -3.2*p.gravity; game.hitStop = 5;
 }
 
@@ -771,6 +776,7 @@ function advanceStar(game: Game) {
     coolForge(game,KILN_VALVE,KILN_HANDLE,'kilnCooled');
     return;
   }
+  if(strikeField(game,star.x,star.y,next,star.y,1)){game.star=null;return;}
   star.x = next;
 }
 
@@ -1113,6 +1119,9 @@ function advanceChronicleCast(game:Game){
     const nextY=cast.fromY-(move.kind==='arc'?Math.sin(fraction*Math.PI)*37*cast.gravity:0);
     if(nextX<0||nextX>ROOMS[game.progress.room].width||techniqueBlocked(game,prevX,prevY,nextX,nextY)){b.cast=null;return;}
     cast.x=nextX;cast.y=nextY;
+    if(!cast.triggered&&strikeField(game,prevX,prevY,nextX,nextY,move.damage,8)){
+      cast.triggered=true;b.cast=null;return;
+    }
     if(!cast.triggered&&enemy&&Math.abs(cast.y-(enemy.y-21))<(move.kind==='arc'?29:22)&&crosses(prevX,cast.x,enemy.x,13)){
       cast.triggered=true;
       hitGuardian(game,true,move.damage);
@@ -1121,7 +1130,11 @@ function advanceChronicleCast(game:Game){
     return;
   }
   // The close-range arts use one hit frame and resolve only once.
-  if(cast.age!==6||cast.triggered||!enemy)return;
+  if(cast.age!==6||cast.triggered)return;
+  const bloom=move.kind==='bloom';
+  if(strikeField(game,cast.x,cast.y,bloom?cast.x:cast.x+cast.face*move.range,cast.y,move.damage,bloom?move.range:12,
+    (m)=>!techniqueBlocked(game,cast.x,cast.y,m.x,m.y-11))){cast.triggered=true;return;}
+  if(!enemy)return;
   const dx=(enemy.x-cast.x)*cast.face,dy=enemy.y-21-cast.y;
   const inRange=move.kind==='bloom'?Math.hypot(dx,dy)<=move.range:dx>=-10&&dx<=move.range&&Math.abs(dy)<30;
   if(inRange&&!techniqueBlocked(game,cast.x,cast.y,enemy.x,enemy.y-21)){
@@ -1213,6 +1226,12 @@ export function stepChronicle(game: Game, input: Input) {
   advanceWave(game);
   advanceForgeHeat(game);
   fight(game);
+  if(gotFieldTargets(game)){
+    if(game.progress.hero!=='akari' && !p.swingConnected && p.attack>=10 && p.attack<=15 &&
+      strikeField(game,p.x,p.y-16,p.x+p.face*(game.progress.hero==='ren'?66:44),p.y-16,1,6,
+        m=>!techniqueBlocked(game,p.x,p.y-16,m.x,m.y-11)))p.swingConnected=true;
+    tickField(game,hurtPlayer,(x,y,u,v)=>techniqueBlocked(game,x,y,u,v),maxChronicleHealth(game.progress));
+  }
   fightPrism(game);
   fightBell(game);
   fightWarden(game);
@@ -1232,6 +1251,8 @@ export function stepChronicle(game: Game, input: Input) {
   game.camera+=(cameraPosition(game)-game.camera)*.13;
   game.cameraY+=(verticalCamera(game.progress.room, game.player.y)-game.cameraY)*.16;
 }
+
+const gotFieldTargets=(game:Game)=>game.field.mobs.length>0;
 
 function cameraPosition(game: Game) {
   const room=ROOMS[game.progress.room];

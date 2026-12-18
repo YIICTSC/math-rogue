@@ -3,6 +3,7 @@ import {
   bakeScene, buildPalette, createRenderer, formBevel, hexToLinear,
   makeStyle, paintSurface, patternOf, rampFrom, registerPalette, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
+import { drawFieldEncounter } from './renderFieldEncounter';
 import { heroLayer } from './renderHeroes';
 import { REN_MEETING, VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
 import { AKARI_MEETING, CANOPY_SEED, LIBRARY_ARCHIVE, PHASE_MEMORY, ROOMS, TIDE_MEMORY, WALL_KICK_MEMORY, canUsePassage } from './world';
@@ -539,6 +540,7 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
           if(x>camera-4&&x<camera+viewWidth+4)fx.rect(x,y,1+i%2,1,i%3===0||underground?0x90d6cc:0xf9bd91,.16+(Math.sin(t*2+i)+1)*.07);
         }
       }
+      drawFieldEncounter(r,game,motion);
       const actorRenderer=player.gravity<0?mirror(player.y):r;
       heroes.actor(actorRenderer,player,t,motion,progress.hero==='akari',progress.hero);
       if(player.dash&&progress.phaseDash){

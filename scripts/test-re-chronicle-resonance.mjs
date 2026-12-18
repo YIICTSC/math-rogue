@@ -98,6 +98,21 @@ lower.door('resonanceDrain','resonanceWalk');
 lower.door('resonanceGate','echoBelfry');
 assert(lower.game.progress.daybreak&&lower.game.progress.belfryMemory);
 
+// Long optional route: leave the promenade, cross its upper organ balcony, walk off
+// into the lower aisle, then reach the eastern exit without using any debug movement.
+const overlook=routeGame(seeded,640);
+overlook.door('resonanceGate','resonanceWalk');
+overlook.walk(965);overlook.jumpTo(1035,302);
+for(const [edge,x,y] of [[1094,1166,260],[1242,1310,218],[1380,1452,172]]){
+  overlook.walk(edge);overlook.jumpTo(x,y);
+}
+overlook.walk(1685);
+assert(overlook.game.camera>1100,'balcony camera reached the middle of the long room');
+overlook.walk(2205);
+for(let i=0;i<70;i++)overlook.step();
+assert.equal(overlook.game.player.y,344,'a missed balcony step must land on the safe lower aisle');
+overlook.door('resonanceDrain','resonanceCistern');
+
 // Upper passage: reach the raised doorway, board an actual moving platform, then cross the catwalk.
 const upper=routeGame(seeded,640);
 upper.door('resonanceGate','resonanceWalk');
@@ -117,6 +132,15 @@ upper.walk(630);upper.jumpTo(706,143);
 upper.door('resonanceUpper','resonanceGallery');
 upper.door('resonanceUpper','resonanceShaft');
 assert(upper.game.progress.visited.includes('resonanceShaft'));
+// A missed tower landing is recoverable: walk past its east rim and descend
+// to a real lower walkway or the shaft floor, not a respawn or a stuck state.
+upper.walk(870);
+for(let i=0;i<210;i++)upper.step();
+assert.equal(upper.game.player.y,ROOMS.resonanceShaft.floor);
+assert(upper.game.cameraY>570);
+upper.walk(357);
+for(let f=0;f<800&&upper.game.player.y>181;f++)upper.step();
+assert(upper.game.player.y<=181,'lift remains reachable after a fall');
 
 const memory=new Map();
 Object.defineProperty(globalThis,'localStorage',{value:{
