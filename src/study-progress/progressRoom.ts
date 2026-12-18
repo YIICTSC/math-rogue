@@ -7,7 +7,7 @@ const tabKeys=new Map<string,string>();
 export type StudyProgressStatus='connecting'|'connected'|'reconnecting'|'full'|'closed'|'error';
 export type StudyProgressUpdate={unit:string;correct:number;gameProgress:number};
 export type StudyProgressRow=StudyProgressUpdate&{id:string;alias:string;score:number;connected:boolean};
-export type StudyProgressResume={id:string;correct:number;gameProgress:number};
+export type StudyProgressResume={id:string;alias:string;correct:number;gameProgress:number};
 type Config={onStatus?:(s:StudyProgressStatus)=>void};
 export type StudyProgressHost={code:string;close():void};
 export type StudyProgressGuest={report(value:StudyProgressUpdate):boolean;close():void};
@@ -26,13 +26,13 @@ export class StudyProgressAuthority{
     if(!seat){
       if(this.seats.size>=MAX_STUDY_PROGRESS_PARTICIPANTS)return null;
       const id=String(this.seats.size+1).padStart(2,'0');
-      seat={link,row:{id,alias:'参加者 '+id,unit:'',correct:0,gameProgress:0,score:0,connected:true}};
+      seat={link,row:{id,alias:'席'+id,unit:'',correct:0,gameProgress:0,score:0,connected:true}};
       this.seats.set(key,seat);
     }
     seat.link=link;
     seat.row.connected=true;
-    const {id,correct,gameProgress}=seat.row;
-    return {id,correct,gameProgress};
+    const {id,alias,correct,gameProgress}=seat.row;
+    return {id,alias,correct,gameProgress};
   }
   report(key:string,link:object,value:unknown):boolean{
     const seat=this.seats.get(key),update=parseUpdate(value);
@@ -212,7 +212,7 @@ export function joinStudyProgressRoom(rawCode:string,config:Config&{onResume?(ow
           dirty=true;
         }
         active=true;attempts=0;clearTimeout(timer);
-        config.onResume?.({id:own.id,...prior});config.onStatus?.('connected');flush();
+        config.onResume?.({id:own.id,alias:'席'+own.id,...prior});config.onStatus?.('connected');flush();
       });
     });
   }
