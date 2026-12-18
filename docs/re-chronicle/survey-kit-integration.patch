@@ -1,0 +1,43 @@
+--- a/src/mini-games/re-chronicle/save.ts
++++ b/src/mini-games/re-chronicle/save.ts
+@@ -1,2 +1,3 @@
++import { restoreSurveyKit, type SurveyKit } from './chronicleSurveyKit.ts';
+ import { emptyFieldGear, restoreFieldGear, type FieldGear } from './fieldEquipment.ts';
+ import { TIDE_ANNEX_ROOMS, TIDE_ANNEX_ROUTES, canOpenTideAnnexShortcut } from './tideAnnexRooms.ts';
+@@ -20,4 +21,5 @@
+ 
+ export type ChronicleProgress = {
++  surveyKit?:SurveyKit;
+   fieldGear:FieldGear;
+   room: RoomId;
+@@ -227,5 +229,5 @@
+     if(renJoined && (!belfryMemory || !visited.includes('resonanceWalk')))return null;
+     if(discovered.includes('resonanceReturn') && !visited.includes('resonanceGallery'))return null;
+-    return { ...explored, wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
++    return { ...explored, surveyKit:restoreSurveyKit(save.surveyKit), wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
+       reefDefeated, bellDefeated, forgeValves, kilnDefeated, forgeWardenDefeated, frostStep, starChart, gravitySeal, balanceLens, boundaryMirrors, boundaryMark, gateWardenDefeated, endEcho, classroomMemory, daybreak, belfryMemory };
+   } catch { return null; }
+--- a/src/mini-games/re-chronicle/simulation.ts
++++ b/src/mini-games/re-chronicle/simulation.ts
+@@ -1,2 +1,3 @@
++import { useSurveyReserve } from './chronicleSurveyKit.ts';
+ import { newFieldEncounter, strikeField, tickField, type FieldEncounter } from './fieldEncounter.ts';
+ import { getEquipmentStats, restoreFieldGear } from './fieldEquipment.ts';
+@@ -1244,4 +1245,5 @@
+     if(!game.lastBell)return;
+   }
++  if(p.hearts<=0)useSurveyReserve(game,maxChronicleHealth(game.progress),'lethal');
+   if(p.hearts<=0){
+     Object.assign(game,createChronicle(game.progress,game.viewWidth),{tick:game.tick});
+--- a/src/mini-games/re-chronicle/ReChronicle.tsx
++++ b/src/mini-games/re-chronicle/ReChronicle.tsx
+@@ -1,2 +1,3 @@
++import { ChronicleSurveyPanel } from './ChronicleSurveyPanel';
+ import { useEffect, useRef, useState, type PointerEvent } from 'react';
+ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Droplets, Footprints, Feather, Flag, Gem, Heart, Map as MapIcon, Sparkles, Sword } from 'lucide-react';
+@@ -965,4 +966,5 @@
+       </header>
+       <div className="rc-view">
++        {!practice.current&&!lesson&&!meeting&&!showMap&&!showTechniques&&!showEquipment&&!error&&<ChronicleSurveyPanel getGame={()=>game.current} language={languageMode}/>}
+         <canvas ref={canvas} width={viewWidth} height={VIEW_HEIGHT} aria-label={t(hud.room)}/>
+         {error&&<p className="rc-render-error" role="alert">{t('unavailable')}</p>}
