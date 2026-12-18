@@ -1,0 +1,30 @@
+name: RE CHRONICLE expansion checks
+on:
+  push:
+    branches: ['codex/re-chronicle-expansion*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: re-chronicle-expansion-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          node scripts/test-re-chronicle.mjs
+          for script in scripts/test-re-chronicle-{belfry,content,map-route,save-compat}.mjs; do
+            if test -f "$script"; then node "$script"; fi
+          done
+      - run: pnpm run typecheck

@@ -19,6 +19,7 @@ import { observatoryRamps, buildObservatory, drawObservatory } from './renderObs
 import { gravityRamps, buildGravityGallery, drawGravityGallery, drawBalanceDial, upsideDownCharacterView } from './renderGravity';
 import { boundaryRamps, buildBoundaryCastle, drawBoundaryCastle } from './renderBoundary';
 import { twinRamps, buildTwinGate, drawTwinGate, drawMemoryEnd } from './renderTwinGate';
+import { belfryRamps, buildEchoBelfry, drawEchoBelfry } from './renderEchoBelfry';
 import { classroomRamps, classroomEnvironment, buildClassroom, drawClassroom } from './renderClassroom';
 
 const stone = [0x171827, 0x29283c, 0x3e3c55, 0x585570, 0x77738c];
@@ -37,14 +38,14 @@ const twilight=[0x1b182d,0x2a2443,0x383254,0x473451,0x4f436b,0x60476a,0x62577f,0
 const paletteNames={
   school:'re-chronicle-school',basement:'re-chronicle-basement',deep:'re-chronicle-deep',
   library:'re-chronicle-library',elcion:'re-chronicle-elcion',clocktower:'re-chronicle-clocktower',
-  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',boundary:'re-chronicle-boundary',twin:'re-chronicle-twin-skies',classroom:'re-chronicle-classroom',
+  temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',boundary:'re-chronicle-boundary',twin:'re-chronicle-twin-skies',classroom:'re-chronicle-classroom',belfry:'re-chronicle-echo-belfry',
 };
 const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
 const sharedRamps=[stone,moss,bronze,ether,skin,coat,hair,trousers,redHair,starCoat,starBoots,sparks,[0x263776,0x396bcb,0x669ae5,0xfff3db,0xe33948,0xff5148,0xffc458]];
 const regionRamps={school:[twilight],basement:basementRamps,deep:deepRamps,library:libraryRamps,elcion:elcionRamps,
-  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps,boundary:boundaryRamps,twin:twinRamps,classroom:classroomRamps};
+  clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps,boundary:boundaryRamps,twin:twinRamps,classroom:classroomRamps,belfry:belfryRamps};
 for(const [region,ramps] of Object.entries(regionRamps)){
   registerPalette(paletteNames[region],buildPalette({ramps:[...sharedRamps,...ramps]}));
 }
@@ -136,6 +137,8 @@ const dedicatedScenes={
   boundaryCastle: { build:buildBoundaryCastle, environment:boundaryEnv },
   twinGate: { build:buildTwinGate, environment:twinEnv },
   memoryEnd: { build:(w,h)=>buildTwinGate(w,h,'memoryEnd'), environment:memoryEndEnv },
+  echoBelfry: { build:buildEchoBelfry, environment:{...clocktowerEnv,palette:paletteNames.belfry,
+    ambient:{near:[.37,.39,.47],far:[.38,.35,.46]},sun:{dir:[-.45,.88],color:[1,.77,.60],intensity:.68}} },
   rememberedClassroom: { build:buildClassroom, environment:{...classroomEnvironment,palette:paletteNames.classroom} },
 };
 const arch = (x, y, w, h) => {
@@ -472,6 +475,8 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         drawTwinGate(r,game,viewWidth,motion);
       }else if(current==='memoryEnd'){
         drawMemoryEnd(r,game,viewWidth,motion);
+      }else if(current==='echoBelfry'){
+        drawEchoBelfry(r,game,viewWidth,motion);
       }else if(current==='rememberedClassroom'){
         drawClassroom(r,game,viewWidth,motion);
       }else if(current==='boundaryCastle'){
@@ -512,7 +517,7 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         else if(guardian.kind==='root')drawRootGuardian(r,guardian,t);
         else drawGuardian(r,guardian,t);
       }
-      if(motion&&current!=='permafrost'&&current!=='frostSpire'&&current!=='observatory'&&current!=='gravityGallery'&&current!=='memoryEnd'&&current!=='rememberedClassroom'){
+      if(motion&&current!=='permafrost'&&current!=='frostSpire'&&current!=='observatory'&&current!=='gravityGallery'&&current!=='memoryEnd'&&current!=='rememberedClassroom'&&current!=='echoBelfry'){
         fx.style({blend:'add',lit:false,z:.31});
         for(let i=0;i<32;i++){
           const x=(i*249+t*(2+i%5))%room.width,y=55+((i*149-t*(1+i%3))%230+230)%230;
