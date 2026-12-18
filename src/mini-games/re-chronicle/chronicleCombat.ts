@@ -19,14 +19,15 @@ const originalTechniques = {
   meridianBloom: {label:['星脈の花冠','せいみゃくの はなかんむり','Meridian Bloom'],cost:5,cooldown:52,life:18,kind:'bloom',range:82,damage:2},
   echoLance: {label:['残響穿ち','ざんきょう うがち','Echo Pierce'],cost:5,cooldown:48,life:14,kind:'line',range:200,damage:2},
 } as const satisfies Record<OriginalTechniqueId,Technique>;
-const guests=Object.fromEntries(DUNGEONS2_HERO_IDS.flatMap(id=>{
+const guests={} as Record<Dungeons2TechniqueId,Technique>;
+for(const id of DUNGEONS2_HERO_IDS){
   const {canon,design,color}=dungeons2Profile(id);
-  return (['spell','finisher'] as const).map(key=>{
+  for(const key of ['spell','finisher'] as const){
     const plain=key==='spell', source=canon.skills[plain?0:2];
     const [kind,range,damage,cost,life,cooldown]=plain?design.spell:design.finish;
-    return [id+'-'+key,{label:[source.name,plain?design.spellKana:design.finishKana,source.en],kind,range,damage,cost,life,cooldown,color}];
-  });
-})) as Record<Dungeons2TechniqueId,Technique>;
+    guests[`${id}-${key}`]={label:[source.name,plain?design.spellKana:design.finishKana,source.en],kind,range,damage,cost,life,cooldown,color};
+  }
+}
 export const CHRONICLE_TECHNIQUES:Record<TechniqueId,Technique>={...originalTechniques,...guests};
 export const CHRONICLE_COMBAT_PROFILES = {
   katana: {weapon:'katana',label:['刀','かたな','Blade'],maxMp:12,spell:'dawnSigil',finisher:'dawnCleave',command:['down','toward']},
