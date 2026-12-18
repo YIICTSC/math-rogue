@@ -52,7 +52,7 @@ try{
  const button=(p,name)=>p.getByRole('button',{name,exact:true});
  const host=pages[0];
  await host.goto(url+'?play=inside-line&adminDebug=1');
- await host.getByTestId('ordinary-app').waitFor();
+ await host.getByTestId('ordinary-app').waitFor({state:'attached'});
  await host.evaluate(()=>localStorage.setItem('pixel_spire_current_assignment_v1','{}'));
  await host.goto(url+'?play=inside-line');
  await host.getByRole('status').getByText('かだい・がくしゅうかんり中は このリンクから あそべません。').waitFor();
@@ -60,6 +60,18 @@ try{
  await host.goto(url+'?play=inside-line');
  await phase(host,'entry');
  assert.equal(await host.getByText('DEBUG',{exact:true}).count(),0);
+ const inviteProbe=pages[1];
+ const previewCode='23456789AB';
+ await inviteProbe.goto(url+'?inside='+previewCode);
+ await phase(inviteProbe,'entry');
+ assert.equal(await button(inviteProbe,'部屋をつくる').count(),0);
+ assert.equal(await inviteProbe.getByLabel('招待コード').inputValue(),previewCode);
+ if(process.env.INSIDE_SHOTS){
+  await mkdir(process.env.INSIDE_SHOTS,{recursive:true});
+  await host.screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-direct-host.png'});
+  await inviteProbe.screenshot({path:process.env.INSIDE_SHOTS+'/inside-line-direct-guest.png'});
+ }
+ console.log('PASS standalone host and invite entry with debug disabled; normal app and assignment gate preserved');
  await host.waitForFunction(()=>document.querySelector('.inl-title-art')?.naturalWidth>100);
  assert((await host.evaluate(()=>window.insideCues??[])).includes('paper_plane_setup'));
  await button(host,'部屋をつくる').click();await phase(host,'lobby');
