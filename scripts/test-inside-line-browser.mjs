@@ -185,6 +185,7 @@ try{
  await timing.getByRole('button',{name:'閉じる',exact:true}).click();
  await limit.selectOption('2');
  for(const guest of pages.slice(1))await guest.getByText('1問の制限時間：2分',{exact:true}).waitFor();
+ await host.waitForTimeout(1100); // Room settings and the round are separate bursts.
  await button(host,'ゲーム開始').click();
  await Promise.all(pages.map(p=>phase(p,'topic')));
  const heldConfirmation=async(p,viaMouse=false)=>{
