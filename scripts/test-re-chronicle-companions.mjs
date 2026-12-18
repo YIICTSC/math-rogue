@@ -28,6 +28,7 @@ const m=h.field.mobs[0];for(let i=0;i<4&&m.hp;i++)strikeField(h,m.x-8,m.y-10,m.x
 const d=h.field.drops[0];assert.equal(d.id,'folioVest');assert.equal(h.progress.fieldGear.owned.length,0);
 Object.assign(h.player,{x:d.x+37,y:d.y,grounded:true});d.age=15;const initial=d.x;
 stepCompanion(h,()=>true);assert.equal(d.x,initial,'no pull through wall');
+h.player.x=d.x+78;stepCompanion(h,()=>false);assert.equal(d.x,initial,'no pull over an unsupported ledge even when there is clear sight');h.player.x=d.x+37;
 for(let i=0;i<65;i++)tick(h);assert(h.progress.fieldGear.owned.includes('folioVest'),'normal standing on same ledge collects the actual vest');
 assert.equal(h.field.drops.length,0);
 const z=createChronicle({...base,room:'court',cleared:false,companions:{owned:['cinderwing'],active:'cinderwing'}},500);const mob=z.field.mobs[0];

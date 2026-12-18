@@ -22,6 +22,11 @@ type Link={nextGuard:number;last:number;trail?:Trace};
 // Cooldown belongs to the run, not to each target/room; menu toggles and transitions cannot refresh it.
 const memory=new WeakMap<Game,Link>();
 export function companionTrace(g:Game){const t=memory.get(g)?.trail;return t&&t.room===g.progress.room&&g.tick>=t.tick&&g.tick-t.tick<22?t:null}
+function continuousLedge(g:Game,x:number,y:number){
+ const p=g.player,r=ROOMS[g.progress.room];if(!p.grounded||p.gravity!==1)return false;
+ const spans:ReadonlyArray<readonly number[]>=[...r.platforms,...(r.oneWayPlatforms??[]),...(r.floorSegments??[[0,r.width]]).map(([start,w])=>[start,r.floor,w])];
+ return spans.some(([start,top,width])=>Math.abs(top-y)<2&&Math.abs(p.y-top)<3&&Math.min(x,p.x)>=start&&Math.max(x,p.x)<=start+width);
+}
 type Blocked=(x:number,y:number,tx:number,ty:number)=>boolean;
 export function stepCompanion(g:Game,blocked:Blocked){
  const active=g.progress.companions?.active;if(!active||g.player.hearts<=0)return;
@@ -29,7 +34,7 @@ export function stepCompanion(g:Game,blocked:Blocked){
  if(active==='leaflight'){
   // Pull one existing, line-of-sight drop horizontally on its own ledge. The ordinary field pickup handles all rewards.
   let candidate:typeof g.field.drops[number]|undefined,min=111;
-  for(const d of g.field.drops){const dist=Math.abs(p.x-d.x);if(d.age<14||dist<26||dist>=min||Math.abs(d.y-p.y)>27||blocked(d.x,d.y-7,p.x,p.y-7))continue;candidate=d;min=dist}
+  for(const d of g.field.drops){const dist=Math.abs(p.x-d.x);if(d.age<14||dist<26||dist>=min||Math.abs(d.y-p.y)>27||!continuousLedge(g,d.x,d.y)||blocked(d.x,d.y-7,p.x,p.y-7))continue;candidate=d;min=dist}
   if(candidate){candidate.x+=Math.sign(p.x-candidate.x)*Math.min(3.5,min-24);link.trail={kind:'collect',x:candidate.x,y:candidate.y-8,room:g.progress.room,tick:g.tick};}
  }else if(active==='cinderwing'&&g.tick>=link.nextGuard){
   // Only mobile grunts. Boss actors, HP, shot arrays, and scripted switches are not accepted here.
