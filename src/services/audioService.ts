@@ -2703,10 +2703,10 @@ class AudioService {
       const lane = this.reChronicleVoice = { name, cancel };
       const deadline = performance.now() + (dialogue ? 4000 : 1100);
       // An unavailable network/audio device must never reserve the channel forever.
-      const timer = setTimeout(() => { if (this.reChronicleVoice === lane) this.stopReChronicleVoice(); }, dialogue ? 16500 : 7000);
+      const timer = setTimeout(() => { if (this.reChronicleVoice === lane) this.stopReChronicleVoice(); }, dialogue ? 35000 : 10000);
       try {
           return await Promise.race([this.playVoiceFile(name, [versionBgmPath(assetUrl('sfx/rechronicle/' + id + '.ogg'))],
-              dialogue ? 12000 : 5500, false, generation, true, deadline), canceled]);
+              dialogue ? 30000 : 8000, false, generation, true, deadline), canceled]);
       } catch { return false; }
       finally { clearTimeout(timer); if (this.reChronicleVoice === lane) this.reChronicleVoice = null; }
   }
