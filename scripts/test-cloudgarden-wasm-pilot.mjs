@@ -11,7 +11,7 @@ const start=()=>{c.toyokumono_reset(31);tick(16);many(3,1);many(117);assert.deep
 const route=frame=>([1,3,5,875,1325,1760,2140,2585,3005].includes(frame)?32:0)|
  ([90,335,885,1335,1770,2150,2595,3015].some(t=>frame>=t&&frame<t+(t===90?2:20))?2:0)|
  ([820,1270,1705,2085,2530,2950].some(t=>frame>=t&&frame<t+20)?1:0);
-start();many(100,32);assert.equal(r(2),99);many(80,32);assert.equal(r(2),98);
+start();many(100,32);assert.equal(r(2),99);many(81,32);assert.equal(r(2),98);
 tick(16);const froze=[r(7),r(2),r(3),r(60)];many(70);assert.deepEqual([r(7),r(2),r(3),r(60)],froze);
 tick(32);assert.equal(r(0),2);
 start();const trace=[];

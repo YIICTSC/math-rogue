@@ -26,10 +26,10 @@ int main(){
     start();
     // Holding B is one manual cloud; passive rain timer stays true source.
     many(100,32);assert(r(2)==99&&r(13)==1);
-    many(80,32);assert(r(2)==98&&r(13)>=1);
-    const int before=r(7),x=r(3),water=r(60);tick(16);assert(r(0)==4);
-    many(90);assert(r(7)==before+1&&r(3)==x&&r(60)==water+5);
-    tick(32);assert(r(0)==2&&r(7)==before+1);
+    many(81,32);assert(r(2)==98&&r(13)>=1);
+    tick(16);assert(r(0)==4);const int before=r(7),x=r(3),water=r(60);
+    many(90);assert(r(7)==before&&r(3)==x&&r(60)==water);
+    tick(32);assert(r(0)==2&&r(7)==before);
 
     start();bool sprout=false,waterlogged=false,damaged=false,bloom=false;
     for(int i=1;i<=3410;i++){
