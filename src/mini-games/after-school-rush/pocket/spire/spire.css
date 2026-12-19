@@ -25,3 +25,19 @@
 }
 
 .hopper-spire footer a{color:#c6d8ff;text-decoration:underline}
+
+/* Keep directional locations spatially truthful and the legal footer reachable. */
+.hopper-dpad [data-dir="1"]{grid-column:1;grid-row:2}
+.hopper-dpad [data-dir="8"]{grid-column:2;grid-row:2}
+.hopper-dpad [data-dir="2"]{grid-column:3;grid-row:2}
+.hopper-spire[data-spire-embedded] p{display:none}
+.hopper-spire[data-spire-embedded] figcaption{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+@media (orientation:landscape) and (max-height:460px){
+ .hopper-spire:not([data-spire-embedded]) figure{width:min(61vw,calc((100dvh - 114px)*2))}
+ .hopper-spire:not([data-spire-embedded]) figcaption{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+ }
+ .hopper-spire[data-spire-embedded] figure{width:min(100%,calc((100dvh - 140px)*2))}
+}
