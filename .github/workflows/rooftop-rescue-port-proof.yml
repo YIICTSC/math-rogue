@@ -33,8 +33,4 @@ jobs:
           node scripts/test-pocket-rooftop-rescue.mjs /tmp/roof-native /tmp/roof-port.wasm
           sha256sum /tmp/roof-port.wasm
           clang++ --version | head -1
-          if [ -f public/arcade/rooftop-rescue/core.wasm ]; then
-            cmp /tmp/roof-port.wasm public/arcade/rooftop-rescue/core.wasm
-          else
-            echo "ROOF_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/roof-port.wasm)"
-          fi
+          cmp /tmp/roof-port.wasm public/arcade/rooftop-rescue/core.wasm
