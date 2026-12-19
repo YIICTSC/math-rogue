@@ -5,7 +5,7 @@ await mkdir(out,{recursive:true});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const launched=[];
 try{
-const cases=[{query:'Picross',re:/pi\s*cross/i,alias:'PiCross'}];
+const cases=[{query:'ArduRacer',re:/ardu\s*racer/i,alias:'ArduRacer'}];
 const results=await Promise.allSettled(cases.map(async spec=>{
  const page=await browser.newPage({viewport:{width:1000,height:740},locale:'en-US'});
  page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
@@ -33,23 +33,17 @@ const results=await Promise.allSettled(cases.map(async spec=>{
  // Device buttons via trusted Playwright CSS/keyboard, no ROM access or instrumentation.
 try{
  const press=async code=>{await page.locator('[data-arduboy-key='+code+']').click({delay:135,timeout:4000});};
- await capture('boot');await page.waitForTimeout(5200);
- await press('KeyA');await page.waitForTimeout(420);await capture('title');
- await press('KeyA');await page.waitForTimeout(420);await capture('puzzle-select');
- await tap('ArrowRight',100);await capture('next-puzzle-card');
- await tap('ArrowUp',100);await capture('mode-up');
- await tap('ArrowDown',100);await capture('mode-down');
- await tap('ArrowLeft',100);
- await press('KeyA');await page.waitForTimeout(410);await capture('board-start');
- await tap('ArrowLeft',100);await page.waitForTimeout(140);await capture('from-left-edge');
- await tap('ArrowUp',100);await page.waitForTimeout(140);await capture('from-top-edge');
- await press('KeyB');await page.waitForTimeout(200);await capture('B-cross');
- await tap('ArrowRight',100);await capture('reveal-cross-left-behind');
- await press('KeyA');await page.waitForTimeout(210);await capture('A-fill-separate');
- await page.keyboard.down('z');await page.keyboard.down('x');await page.waitForTimeout(4500);await capture('both-held');await page.keyboard.up('x');await page.keyboard.up('z');await page.waitForTimeout(400);await capture('both-released');
- await press('KeyB');await page.waitForTimeout(250);await capture('exit-cancel');
- await page.keyboard.down('z');await page.keyboard.down('x');await page.waitForTimeout(4500);await page.keyboard.up('x');await page.keyboard.up('z');await page.waitForTimeout(180);await capture('exit-again');
- await press('KeyA');await page.waitForTimeout(450);await capture('exit-confirm');
+ await capture('boot');await page.waitForTimeout(5300);await capture('title');
+ await press('KeyA');await page.waitForTimeout(450);await capture('A-first');
+ await press('KeyA');await page.waitForTimeout(500);await capture('A-start');
+ await page.keyboard.down('z');await page.waitForTimeout(1850);await capture('A-throttle');
+ await page.keyboard.down('ArrowRight');await page.waitForTimeout(650);await capture('accelerate-right');await page.keyboard.up('ArrowRight');
+ await page.keyboard.down('ArrowLeft');await page.waitForTimeout(700);await capture('accelerate-left');await page.keyboard.up('ArrowLeft');
+ await page.keyboard.up('z');await page.waitForTimeout(550);await capture('throttle-release');
+ await page.keyboard.down('x');await page.waitForTimeout(900);await capture('B-brake-reverse');await page.keyboard.up('x');
+ await tap('ArrowUp',110);await page.waitForTimeout(250);await capture('up-pause');
+ await press('KeyA');await page.waitForTimeout(250);await capture('A-resume');
+ await tap('ArrowDown',120);await page.waitForTimeout(250);await capture('down');
  launched.push(spec.alias);
  }finally{await page.close();}
 }));
