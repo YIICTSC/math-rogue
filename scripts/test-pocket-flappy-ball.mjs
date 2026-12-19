@@ -49,6 +49,15 @@ for(let seed=1;seed<31;seed++){
 }
 assert(passed>10,'healthy data-dependent gate passage across distinct seeds');
 
+f=boot(6);
+for(let t=0;t<375;t++){
+  f=step(t===0||(f[1]>=38&&f[2]<=f[1])?16:0);
+  if(t===214)assert.deepEqual([f[0],f[4],f[6]],[1,5,29],'ordinary rule shrinks after five passes');
+}
+assert.deepEqual([f[0],f[4],f[6]],[1,10,28],'larger sequence remains playable with evolving gate width');
+for(let t=0;t<180&&f[0]!==2;t++)f=step(0);
+assert.equal(f[0],2);
+assert.equal(f[5],f[4],'best records the actual completed run');
 let random=0x2dd76e4b;
 for(let j=0;j<10;j++){
   boot(701+j, j%2);

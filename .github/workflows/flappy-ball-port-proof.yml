@@ -33,8 +33,4 @@ jobs:
           node scripts/test-pocket-flappy-ball.mjs /tmp/flappy-native /tmp/flappy-port.wasm
           sha256sum /tmp/flappy-port.wasm
           clang++ --version | head -1
-          if [ -f public/arcade/flappy-ball/core.wasm ]; then
-            cmp /tmp/flappy-port.wasm public/arcade/flappy-ball/core.wasm
-          else
-            echo "FLAPPY_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/flappy-port.wasm)"
-          fi
+          cmp /tmp/flappy-port.wasm public/arcade/flappy-ball/core.wasm
