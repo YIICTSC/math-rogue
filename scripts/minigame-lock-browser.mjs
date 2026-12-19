@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { openLauncherFromTitle } from './fixtures/mini-game-title-proof.mjs';
 
 const origin = process.env.APP_URL || 'http://127.0.0.1:4197/';
 assert(['127.0.0.1','localhost'].includes(new URL(origin).hostname),'Anonymous local QA only');
@@ -24,6 +25,8 @@ async function openApp(viewport, language, debug = false) {
     localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
     localStorage.setItem('pixel_spire_student_profile_v1', JSON.stringify({ grade:'小学5年生',name:'',schoolYear:2026 }));
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
+    // These are returning-player launcher fixtures, not the Web migration notice test.
+    localStorage.setItem('learning-rogue:web-mastery-rewards-v1','dismissed');
     // Stand-in for a physical controller, consumed by the production navigation hook.
     window.__launcherTestPad = [null];
     navigator.getGamepads = () => window.__launcherTestPad;
@@ -37,14 +40,7 @@ async function openApp(viewport, language, debug = false) {
   await p.goto(url.href,{waitUntil:'domcontentloaded',timeout:90_000});
   const menu = p.getByRole('button',{name:/^(ミニゲーム|Mini-games|みにげーむ)$/i}).first();
   await menu.waitFor({ timeout:75_000 });
-  for(let tries=0;tries<8;tries++) {
-    for (const label of [/^(あとで|後で|Later)$/, /^(あとで決める|Decide Later)$/, /^(ランキングに参加しない|Do Not Join the Ranking)$/]) {
-      const b=p.getByText(label,{exact:true}).filter({visible:true}).first();
-      if (await b.isVisible()) await b.click({timeout:1200}).catch(()=>{});
-    }
-    if (await menu.click({timeout:2500}).then(()=>true,()=>false)) break;
-  }
-  await p.locator(list).waitFor();
+  await openLauncherFromTitle(p,menu,p.locator(list),join(output,'lock-title-entry-'+viewport.width+'x'+viewport.height+'-'+language+'.png'));
   return { context, p };
 }
 
