@@ -536,7 +536,7 @@ export default function AfterSchoolRush({
             <h2>{l('一時停止', 'Paused', 'いちじていし')}</h2>
             <p>{gameText(languageMode, stage.round.entry.game.cue)}</p>
             {pocketActive?<small>{l('画面のボタンを直接タップ。キーボードは矢印とZ/X。','Tap the play controls directly. Keyboard: arrows and Z/X.','がめんを タップ。やじるしと Z/Xも つかえます。')}</small>:<small>{l('スティックで移動・選択、Aで操作、Bで補助。矢印キーとZ・Xにも対応。', 'Move or choose with the stick, act with A, use B for the second action. Keyboard: arrows + Z / X.', 'スティックで いどう・せんたく、Aでそうさ、Bでほじょ。やじるしキーとZ・Xもつかえる。')}</small>}
-            {pocketActive&&<button type="button" className="asr-secondary" aria-pressed={pocketMuted} onClick={()=>setPocketMuted(v=>!v)}>{pocketMuted?l('消音中','Sound off','おと なし'):l('音あり','Sound on','おと あり')}</button>
+            {pocketActive&&<button type="button" className="asr-secondary" aria-pressed={pocketMuted} onClick={()=>setPocketMuted(v=>!v)}>{pocketMuted?l('消音中','Sound off','おと なし'):l('音あり','Sound on','おと あり')}</button>}
             <button type="button" className="asr-primary" data-asr-resume data-gamepad-initial-choice
               onClick={() => show(pause(stageRef.current, performance.now()))}>{l('続ける', 'Resume', 'つづける')}</button>
             <button type="button" className="asr-secondary" onClick={() => show({ tag: 'lobby' })}>
