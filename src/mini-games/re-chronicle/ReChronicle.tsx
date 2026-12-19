@@ -9,6 +9,7 @@ import type {MobilityAction} from './chronicleMobility';
 import { ChronicleScorePanel } from './ChronicleScorePanel';
 import type { ScoreInput } from './chronicleScorePlay';
 import type { AilmentId } from './chronicleScoreStatus';
+import { hasTechniqueCast, TECHNIQUE_NOTE_WORDS, verifiedCastCue } from './chronicleTechniqueJournal';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Droplets, Footprints, Feather, Flag, Gem, Heart, Map as MapIcon, Sparkles, Sword, SlidersHorizontal } from 'lucide-react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
@@ -82,6 +83,7 @@ import './chronicleActionControls.css';
 
 type Text = readonly [japanese: string, hiragana: string, english: string];
 const message = {
+  ...TECHNIQUE_NOTE_WORDS,
   ...FINAL_ECHO_WORDS,
   ...reachMessages,...crownMessages,...spineMessages,...destinationMessages,...marketLoreMessages,
   readMarketStall:['立ち話・札を読む','はなし・ふだを よむ','Listen / read'],
@@ -799,13 +801,14 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const priorBell=current.lastBell?.mode, priorCantor=current.cantor?.mode, restoredNote=current.progress.belfryMemory;
             const previousGateMode=current.gateWarden?.mode;
             const previousClassroomPhase=current.classroomPhase, notebookRead=current.progress.classroomMemory;
-            const previousBurst=current.burst, previousCast=current.combat.cast, alreadyRecruited=current.progress.renJoined;
+            const previousBurst=current.burst, previousCast=current.combat.lastCast, alreadyRecruited=current.progress.renJoined;
             holdThrough.current=lightJump(currentControls.current,current.tick,taps.has('jump'),holdThrough.current);
             stepChronicle(current,{direction,heldJump:commands.includes('jump')||holdThrough.current>current.tick,dive:commands.includes('dive')||taps.has('dive'),jump:taps.has('jump'),
               attack:taps.has('attack'),dash:taps.has('dash'),mobility:mobilityTap.current,interact:(!practice.current||echoPractice.current&&isFinalEchoAction(interactionAt(current)))&&taps.has('interact'),swap:taps.has('swap'),
               commandDirection:combatEdge&&combatEdge!=='technique'?combatEdge:null,technique:combatEdge==='technique',score:scoreTaps.current.shift()});
             taps.clear();mobilityTap.current=undefined;
-            if(current.combat.cast&&current.combat.cast!==previousCast)playEffect(current.combat.cast.id===current.combat.spell?'flash':'shockwave');
+            const castCue=current.combat.lastCast&&current.combat.lastCast!==previousCast?verifiedCastCue(current.combat.lastCast):null;
+            if(castCue)playEffect(castCue.cue==='spell'?'flash':'shockwave');
             if(priorBell!==current.lastBell?.mode&&current.lastBell){
               playEffect(current.lastBell.mode==='pulse'?'shockwave':current.lastBell.mode==='open'?'flash':'wind');
             }
@@ -842,10 +845,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
               current.notice==='bellDefeated'||current.notice==='wardenDefeated'||current.notice==='gateDefeated'||current.notice==='belfryMemory');
             if(victory)playChronicleVoice(voiceHero,'victory');
             else if(hp>current.player.hearts||current.notice==='defeat'&&previousNotice!=='defeat')playChronicleVoice(voiceHero,'hurt');
-            else if(current.combat.cast&&current.combat.cast!==previousCast){
-              const techniqueId=current.combat.cast.id;
-              playChronicleVoice(voiceHero,techniqueId===current.combat.spell?'spell':'finisher',techniqueId);
-            }
+            else if(castCue)playChronicleVoice(castCue.hero,castCue.cue,castCue.id);
             else if(current.player.attack>attack)playChronicleVoice(voiceHero,'attack');
             else if(hero!==voiceHero)playChronicleVoice(voiceHero,'swap');
             else if(!dash&&current.player.dash>0)playChronicleVoice(voiceHero,'dash');
@@ -1174,22 +1174,25 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         {showTechniques&&combatProfile&&<section className="rc-technique-guide" role="dialog" aria-modal="true"
           aria-label={t('techniqueGuide')} data-gamepad-modal>
           <div className="rc-technique-guide-card">
-            <header><div><small>{t(hud.hero)} · {label(combatProfile.label,languageMode)}</small><h2>{t('techniqueGuide')}</h2></div>
+            <header><div><small>{t(hud.hero)} · {t('techniqueStyle')}: {label(combatProfile.label,languageMode)}</small><h2>{t('techniqueGuide')}</h2></div>
               <button onClick={toggleTechniques} data-gamepad-back data-gamepad-autofocus autoFocus>{t('back')}</button></header>
+            <p data-technique-notebook>{t('techniqueNotes')} · {t(hud.techniqueJournal?.scores.includes(hud.hero)?'techniqueDiscovered':'techniqueUnseen')}</p>
             <div className="rc-technique-guide-moves">
               <article><small>{t('techniqueCast')}</small>
                 <h3>{label(CHRONICLE_TECHNIQUES[combatProfile.spell].label,languageMode)}</h3>
                 <kbd>{key('cast')} / RT</kbd><span>MP {CHRONICLE_TECHNIQUES[combatProfile.spell].cost}</span>
+                <small data-technique-studied={hasTechniqueCast(hud,hud.hero,combatProfile.spell)}>{t(hasTechniqueCast(hud,hud.hero,combatProfile.spell)?'techniqueProven':'techniqueReady')}</small>
                 <p>{t('techniquePlain')}</p>
               </article>
               <article><small>{t('techniqueFinish')}</small>
                 <h3>{label(CHRONICLE_TECHNIQUES[combatProfile.finisher].label,languageMode)}</h3>
                 <kbd>{combatCommandKeys(combatProfile.command,hud.face).join(' · ')} · {key('cast')} / RT</kbd>
                 <span>MP {CHRONICLE_TECHNIQUES[combatProfile.finisher].cost}</span>
+                <small data-technique-studied={hasTechniqueCast(hud,hud.hero,combatProfile.finisher)}>{t(hasTechniqueCast(hud,hud.hero,combatProfile.finisher)?'techniqueProven':'techniqueReady')}</small>
                 <p>{t('techniqueInput')}</p>
               </article>
             </div>
-            <p>{t('techniqueRegen')}</p>
+            <p>{t('techniqueRegen')}</p><small>{t('techniqueNoteHint')}</small>
           </div>
         </section>}
         {showMap&&<ChronicleMap progress={hud} notes={getChronicleFieldNotes(hud)} language={languageMode} name={t} onClose={toggleMap}/>}

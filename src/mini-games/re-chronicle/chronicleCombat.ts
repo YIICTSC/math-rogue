@@ -42,25 +42,26 @@ export function combatProfile(heroId:string):CombatProfile {
   return CHRONICLE_COMBAT_PROFILES[heroId==='akari'?'staff':heroId==='ren'?'lance':'katana'];
 }
 export type ChronicleCast = {
-  id: TechniqueId; x: number; y: number; fromX: number; fromY: number;
+  id: TechniqueId; caster:string; weapon:ChronicleWeapon; x: number; y: number; fromX: number; fromY: number;
   face:-1|1; gravity:-1|1; age:number; triggered:boolean;
 };
 export type ChronicleCombat = {
-  weapon:ChronicleWeapon; spell:TechniqueId; finisher:TechniqueId; command:readonly Motion[];
+  caster:string; weapon:ChronicleWeapon; spell:TechniqueId; finisher:TechniqueId; command:readonly Motion[];
   mp:number; maxMp:number; cooldown:number; regen:number;
   frame:number; history:{motion:Motion; at:number}[]; lastDirection:TechniqueDirection|null;
   facing:-1|1; request:{id:TechniqueId; expires:number}|null;
   lastMove:TechniqueId|null; lastMoveTicks:number; feedback:'ready'|'cooldown'|'lowMp'|null;
   cast:ChronicleCast|null;
+  lastCast:ChronicleCast|null;
 };
 export function newChronicleCombat(heroId:string):ChronicleCombat {
   const {weapon,maxMp,spell,finisher,command}=combatProfile(heroId);
-  return {weapon,spell,finisher,command,mp:maxMp,maxMp,cooldown:0,regen:0,frame:0,history:[],lastDirection:null,facing:1,request:null,
-    lastMove:null,lastMoveTicks:0,feedback:null,cast:null};
+  return {caster:heroId,weapon,spell,finisher,command,mp:maxMp,maxMp,cooldown:0,regen:0,frame:0,history:[],lastDirection:null,facing:1,request:null,
+    lastMove:null,lastMoveTicks:0,feedback:null,cast:null,lastCast:null};
 }
 export function selectChronicleCombat(b:ChronicleCombat,heroId:string) {
   const {weapon,maxMp,spell,finisher,command}=combatProfile(heroId);
-  b.weapon=weapon;b.maxMp=maxMp;b.spell=spell;b.finisher=finisher;b.command=command;b.mp=Math.min(b.mp,maxMp);
+  b.caster=heroId;b.weapon=weapon;b.maxMp=maxMp;b.spell=spell;b.finisher=finisher;b.command=command;b.mp=Math.min(b.mp,maxMp);
   clearChronicleInput(b);
 }
 export function clearChronicleInput(b:ChronicleCombat) {b.history=[];b.lastDirection=null;b.request=null;}
@@ -95,7 +96,8 @@ export function takeChronicleCast(b:ChronicleCombat,canCast:boolean,x:number,y:n
   b.request=null;b.lastMove=id;b.lastMoveTicks=72;
   if(b.cooldown||b.mp<move.cost){b.feedback=b.cooldown?'cooldown':'lowMp';return null;}
   b.mp-=move.cost;b.cooldown=move.cooldown;b.regen=0;b.feedback='ready';
-  b.cast={id,x,y,fromX:x,fromY:y,face,gravity,age:0,triggered:false};
+  b.cast={id,caster:b.caster,weapon:b.weapon,x,y,fromX:x,fromY:y,face,gravity,age:0,triggered:false};
+  b.lastCast=b.cast; // point-blank strikes can resolve before the renderer reads the active cast
   return b.cast;
 }
 

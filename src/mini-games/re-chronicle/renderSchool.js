@@ -24,6 +24,7 @@ import {
   makeStyle, paintSurface, patternOf, rampFrom, registerPalette, shapeRect,
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
 import { drawChronicleScore } from './renderChronicleScore';
+import { techniquePlateIn } from './chronicleTechniqueJournal';
 import { drawFieldEncounter } from './renderFieldEncounter';
 import { heroLayer } from './renderHeroes';
 import { REN_MEETING, VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
@@ -626,6 +627,12 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         }
       }
       drawFieldEncounter(r,game,motion);
+      const techniquePlate=techniquePlateIn(game.progress.room);
+      if(techniquePlate&&Math.abs(techniquePlate.x-game.player.x)<game.viewWidth+80){
+        const {x,y}=techniquePlate,b=r.batch.style({z:.424,lit:true});
+        b.rect(x-12,y-22,24,4,0x9a7769);b.rect(x-8,y-18,16,18,0x523747);
+        b.rect(x-8,y-30,16,8,0xd9c591);b.rect(x-5,y-28,10,2,0x534763);
+      }
       drawChronicleScore(r,game,motion);
       const actorRenderer=player.gravity<0?mirror(player.y):r;
       if(!game.mobility.folded)heroes.actor(actorRenderer,player,t,motion,progress.hero==='akari',progress.hero);
