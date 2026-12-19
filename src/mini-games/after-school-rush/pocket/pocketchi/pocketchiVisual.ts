@@ -114,7 +114,7 @@ export function renderPocketchi(ctx:CanvasRenderingContext2D,s:PetScreen,palette
  if(s.phase===PetPhase.Aim||s.phase===PetPhase.Feedback){
    for(let j=0;j<14;j++){
       const x=8+j*8,y=25,lit=!!(s.targets&(1<<j));rect(x,y,7,8,lit?v.line:v.panel);
-      if(lit){rect(x+3,y+1,1,6,v.white);rect(x+1,y+3,5,2,v.white);}else rect(x+2,y+3,3,2,v.far);
+      if(lit){for(let dy=0;dy<5;dy++){const pull=Math.abs(2-dy);rect(x+1+pull,y+1+dy,5-2*pull,1,v.white);}}else rect(x+2,y+3,3,2,v.far);
       if(j===s.cursor){rect(x+1,y-5,5,1,v.white);rect(x+2,y-4,3,1,v.white);rect(x+3,y-3,1,2,v.white);}
    }
    center(L(s.phase===PetPhase.Aim?'stop':s.result===PetResult.Hit?'hit':'miss'),38,1,v.white);return;
