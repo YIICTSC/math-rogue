@@ -1,4 +1,5 @@
 import { restoreFolio, type ChronicleFolio } from './chronicleFieldJournal.ts';
+import {ECHO_TRAIL_ROOMS,ECHO_TRAIL_ROUTES,isEchoRoom,restoreEchoTrail,validEchoTrailSave,type EchoTrailSaved} from './echoTrail.ts';
 import {restoreFinalEcho,type FinalEchoSaved} from './finalEcho.ts';
 import { restoreTechniqueJournal, type TechniqueJournal } from './chronicleTechniqueJournal.ts';
 import { DESTINATION_ROOMS,DESTINATION_ROUTES,isDestinationRoom,isDestinationRoute,verifyDestinationTrail } from './finalDistrictRegistry.ts';
@@ -21,7 +22,9 @@ export const RESONANCE_ROOMS = ['resonanceWalk', 'resonanceShaft', 'resonanceCis
 export const ROOM_IDS = [...LEGACY_ROOMS, 'elcion', 'clocktower', 'temple', 'tidalVault', 'furnace', 'kiln',
   'furnaceWarden', 'permafrost', 'frostSpire', 'observatory', 'gravityGallery', 'boundaryCastle', 'twinGate', 'memoryEnd',
   'rememberedClassroom', 'echoBelfry', ...RESONANCE_ROOMS, ...TIDE_ANNEX_ROOMS, ...EXTRACTION_REACH_ROOMS, ...FROST_CROWN_ROOMS, ...SPINE_ROOMS, ...DESTINATION_ROOMS] as const;
-export type RoomId = typeof ROOM_IDS[number];
+// ROOM_IDS is the canonical one-hundred-room campaign. The reflection trip is optional.
+export const ALL_ROOM_IDS=[...ROOM_IDS,...ECHO_TRAIL_ROOMS] as const;
+export type RoomId = typeof ALL_ROOM_IDS[number];
 export type HeroId = 'ronin' | 'akari' | 'ren' | Dungeons2HeroId;
 export const ALL_RELAYS = 0b11;
 const LEGACY_ROUTES = ['academy', 'hatch', 'sluice', 'drain', 'prism', 'roots', 'archive', 'index'] as const;
@@ -29,11 +32,13 @@ const RESONANCE_ROUTES = ['resonanceGate', 'resonanceRise', 'resonanceDrain', 'r
 export const ROUTE_IDS = [...LEGACY_ROUTES, 'elcionGate', 'elcionReturn', 'clockGate', 'clockReturn', 'tideGate', 'tideReturn',
   'vaultGate', 'vaultShortcut', 'forgeEntry', 'kilnEntry', 'kilnBypass', 'wardenEntry', 'frostGate', 'spireGate', 'starGate', 'starReturn', 'gravityGate', 'gravityReturn', 'castleGate', 'boundaryReturn', 'twinGate', 'endGate',
   'classroomGate', 'schoolReturn', 'belfryDoor', ...RESONANCE_ROUTES, ...TIDE_ANNEX_ROUTES, ...EXTRACTION_REACH_ROUTES, ...FROST_CROWN_ROUTES, ...SPINE_ROUTES, ...DESTINATION_ROUTES] as const;
-export type RouteId = typeof ROUTE_IDS[number];
+export const ALL_ROUTE_IDS=[...ROUTE_IDS,...ECHO_TRAIL_ROUTES] as const;
+export type RouteId = typeof ALL_ROUTE_IDS[number];
 
 export type ChronicleProgress = {
   fieldGear:FieldGear;
   techniqueJournal?:TechniqueJournal;
+  echoTrail?:EchoTrailSaved;
   scorePack?:ScorePack;
   room: RoomId;
   cleared: boolean;
@@ -109,11 +114,11 @@ export function decodeChronicleSave(raw:string|null):ChronicleProgress|null {
   try {
     if (!raw) return null;
     const save = JSON.parse(raw);
-    if (!Number.isInteger(save?.version) || save.version<1 || save.version>24 || !ROOM_IDS.includes(save.room)) return null;
+    if (!Number.isInteger(save?.version) || save.version<1 || save.version>24 || !ALL_ROOM_IDS.includes(save.room)) return null;
     if (['cleared', 'leap', 'recovered', 'studied'].some(flag => typeof save[flag] !== 'boolean')) return null;
     const { room, cleared, leap, recovered, studied } = save;
     if ((recovered && !leap) || (leap && !cleared) || (room === 'basement' && !leap)) return null;
-    if(save.version<24&&isDestinationRoom(room))return null;
+    if(save.version<24&&(isDestinationRoom(room)||isEchoRoom(room)))return null;
     if(save.version<23&&isSpineRoom(room))return null;
     if(save.version<22&&isCrownRoom(room))return null;
     if(save.version<21&&isReachRoom(room))return null;
@@ -160,8 +165,8 @@ export function decodeChronicleSave(raw:string|null):ChronicleProgress|null {
 
     const { prismDefeated, treeMemory } = save;
     if (typeof prismDefeated !== 'boolean' || typeof treeMemory !== 'boolean') return null;
-    const visited = restoreIds(save.visited, ROOM_IDS, save.version < 5 ? LEGACY_ROOMS : null);
-    const discovered = restoreIds(save.discovered, ROUTE_IDS, save.version < 5 ? LEGACY_ROUTES : null);
+    const visited = restoreIds(save.visited, ALL_ROOM_IDS, save.version < 5 ? LEGACY_ROOMS : null);
+    const discovered = restoreIds(save.discovered, ALL_ROUTE_IDS, save.version < 5 ? LEGACY_ROUTES : null);
     if (!visited?.includes(room) || !visited.includes('hall') || !discovered) return null;
     const terminalHistory=visited.some(isDestinationRoom)||discovered.some(isDestinationRoute);
     if(terminalHistory&&!verifyDestinationTrail(save.version,visited,discovered,save.belfryMemory===true))return null;
@@ -261,8 +266,11 @@ export function decodeChronicleSave(raw:string|null):ChronicleProgress|null {
     const companions=restoreCompanions(save.companions,{archiveMemory,forgeWardenDefeated});
     const mirrorPosts=restoreMirrorPosts(save.mirrorPosts,{visited,cleared,archiveMemory,forgeWardenDefeated});
     const folio=restoreFolio(save.folio);
+    const echoContext={room,visited,discovered,daybreak,belfryMemory};
+    const echoTrail=restoreEchoTrail(save.echoTrail,echoContext);
+    if(!validEchoTrailSave(save.version,{...echoContext,echoTrail}))return null;
     const finalEcho=restoreFinalEcho(save.finalEcho,{belfryMemory,daybreak,visited});
-    return { ...explored, ...(folio?{folio}:{}), ...(finalEcho?{finalEcho}:{}), ...(mirrorPosts?{mirrorPosts}:{}), ...(companions?{companions}:{}), ...(save.surveyKit?.calibrated===true?{surveyKit:restoreSurveyKit(save.surveyKit)}:{}), wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
+    return { ...explored, ...(folio?{folio}:{}), ...(finalEcho?{finalEcho}:{}), ...(echoTrail?{echoTrail}:{}), ...(mirrorPosts?{mirrorPosts}:{}), ...(companions?{companions}:{}), ...(save.surveyKit?.calibrated===true?{surveyKit:restoreSurveyKit(save.surveyKit)}:{}), wallKick, archiveMemory, canopySeed, lanternDefeated, phaseDash, tideBreath,
       reefDefeated, bellDefeated, forgeValves, kilnDefeated, forgeWardenDefeated, frostStep, starChart, gravitySeal, balanceLens, boundaryMirrors, boundaryMark, gateWardenDefeated, endEcho, classroomMemory, daybreak, belfryMemory };
   } catch { return null; }
 }

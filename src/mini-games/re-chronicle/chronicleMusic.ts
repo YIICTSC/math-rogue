@@ -43,6 +43,8 @@ export const roomMusic = {
   starwakeExchange:'pixel-rpg-sky', atriumCrossing:'pixel-rpg-academy', arcMinute:'dungeon_science',
   lampwaterChannel:'pixel-rpg-underwater', canopyPennants:'pixel-rpg-forest', turntableLoft:'dungeon_music',
   crossingArchive:'dungeon_library', bellHomeLanding:'pixel-rpg-reunion',
+  // The reflected library uses one uninterrupted cue across the three optional chambers.
+  echoTypeRain:'dungeon_library', echoGaugeWell:'dungeon_library', echoWaxRidge:'dungeon_library',
 } as const satisfies Record<RoomId, ChronicleTrack>;
 
 export type ChronicleMusicScene = 'credits'|'recruitment'|'reunion'|'notebook'|'lesson'|'echoRescue'|'echoQuiet'|'echoLetter';

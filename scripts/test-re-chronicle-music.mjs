@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import {statSync} from 'node:fs';
 import {join} from 'node:path';
-import {ROOM_IDS} from '../src/mini-games/re-chronicle/save.ts';
+import {ROOM_IDS,ALL_ROOM_IDS} from '../src/mini-games/re-chronicle/save.ts';
 import {PIXEL_RPG_MUSIC} from '../src/mini-games/pixel-rpg/music.ts';
 import {createChronicleMusicSession,engagedChronicleGuardian,roomMusic,sceneMusic} from '../src/mini-games/re-chronicle/chronicleMusic.ts';
 
 assert.equal(ROOM_IDS.length,100);
-assert.deepEqual(Object.keys(roomMusic).sort(),[...ROOM_IDS].sort());
+assert.equal(ALL_ROOM_IDS.length,103);
+assert.deepEqual(Object.keys(roomMusic).sort(),[...ALL_ROOM_IDS].sort());
 const cues=new Set(Object.values(roomMusic));
-for(const room of ROOM_IDS){
+for(const room of ALL_ROOM_IDS){
   assert.equal(sceneMusic(room),roomMusic[room]);
   for(const phase of ['dormant','cleared'])assert.equal(sceneMusic(room,'lastBell',phase),roomMusic[room]);
 }
@@ -73,4 +74,4 @@ if(process.env.RC_MUSIC_ASSET_ROOT){
   assert(statSync(join(process.env.RC_MUSIC_ASSET_ROOT,file)).size>4096,cue+' stock file');
  }
 }
-console.log(ROOM_IDS.length,'rooms,',new Set(Object.values(roomMusic)).size,'map cues,',cues.size,'map/story/combat cues; encounter transitions and single-lease cleanup PASS.');
+console.log(ROOM_IDS.length,'main rooms +',ALL_ROOM_IDS.length-ROOM_IDS.length,'optional rooms,',new Set(Object.values(roomMusic)).size,'map cues,',cues.size,'map/story/combat cues; encounter transitions and single-lease cleanup PASS.');

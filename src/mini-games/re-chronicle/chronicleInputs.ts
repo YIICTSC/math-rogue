@@ -1,3 +1,5 @@
+import {restorePadBindings,type PadOverrides} from './chronicleGamepad.ts';
+
 export const INPUT_PROFILE_KEY='learning-rogue:re-chronicle:input-profile:v1';
 export const DEFAULT_BINDINGS={
   left:'ArrowLeft',right:'ArrowRight',jump:'Space',dive:'ArrowDown',attack:'KeyX',dash:'KeyC',
@@ -8,8 +10,8 @@ export type BindingAction=keyof typeof DEFAULT_BINDINGS;
 export const BINDING_ACTIONS=Object.keys(DEFAULT_BINDINGS) as BindingAction[];
 export type SoundChoice='both'|'voice'|'effects'|'none';
 type Overrides=Partial<Record<BindingAction,string>>;
-export type ChronicleInputProfile={keys:Overrides;hand:'right'|'left';jumpAssist:boolean;contrast:boolean;sound:SoundChoice;version:1};
-export const defaultInputProfile=():ChronicleInputProfile=>({keys:{},hand:'right',jumpAssist:false,contrast:false,sound:'both',version:1});
+export type ChronicleInputProfile={keys:Overrides;pad:PadOverrides;hand:'right'|'left';jumpAssist:boolean;contrast:boolean;sound:SoundChoice;version:1};
+export const defaultInputProfile=():ChronicleInputProfile=>({keys:{},pad:{},hand:'right',jumpAssist:false,contrast:false,sound:'both',version:1});
 const validCode=(s:unknown):s is string=>typeof s==='string'&&/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right)|Numpad[0-9])$/.test(s);
 const aliases:Partial<Record<string,BindingAction>>={KeyA:'left',KeyD:'right',ArrowUp:'jump',KeyZ:'jump',KeyS:'dive',ShiftLeft:'dash'};
 export const bindingFor=(p:ChronicleInputProfile,a:BindingAction)=>p.keys[a]??DEFAULT_BINDINGS[a];
@@ -24,6 +26,7 @@ export function restoreInputProfile(raw:unknown):ChronicleInputProfile {
   if(!raw||typeof raw!=='object')return safe;
   const v=raw as Partial<ChronicleInputProfile>;
   if(v.version!==1)return safe;
+  safe.pad=restorePadBindings(v.pad);
   safe.hand=v.hand==='left'?'left':'right';safe.jumpAssist=v.jumpAssist===true;safe.contrast=v.contrast===true;
   if(v.sound==='voice'||v.sound==='effects'||v.sound==='none')safe.sound=v.sound;
   if(v.keys&&typeof v.keys==='object')for(const a of BINDING_ACTIONS){

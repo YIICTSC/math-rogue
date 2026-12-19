@@ -27,3 +27,11 @@
 .re-chronicle[data-rc-high-contrast=true] .rc-technique-feedback[data-technique-feedback=lowMp]::before{content:"! ";}
 .re-chronicle[data-rc-high-contrast=true] .rc-technique-feedback[data-technique-feedback=cooldown]::before{content:"◷ ";}
 .re-chronicle[data-rc-high-contrast=true] :focus-visible{outline:3px solid #a1efff;outline-offset:2px;}
+
+.rc-device-tabs{display:flex;gap:6px;margin-top:9px;}
+.rc-device-tabs button,.rc-controller-card [data-rc-pref=pad-reset]{min-height:44px;}
+.rc-device-tabs button[aria-pressed=true],.rc-key-list button[aria-expanded=true]{outline:2px solid #9beaff;background:#2d4256;}
+.rc-key-list [data-rc-pad-bind] kbd{white-space:normal;text-align:end;overflow-wrap:anywhere;}
+.rc-pad-choice-list button{gap:5px;flex-wrap:wrap;}
+.rc-pad-choice-list small{color:#e1cad8;}
+.rc-controller-card [data-rc-pref=pad-reset]{margin:9px 5px 0 0;}

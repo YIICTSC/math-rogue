@@ -13,7 +13,8 @@ import { hasTechniqueCast, TECHNIQUE_NOTE_WORDS, verifiedCastCue } from './chron
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Droplets, Footprints, Feather, Flag, Gem, Heart, Map as MapIcon, Sparkles, Sword, SlidersHorizontal } from 'lucide-react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
-import { PAD, useGameplayGamepad } from '../../hooks/useGameplayGamepad';
+import { useGameplayGamepad } from '../../hooks/useGameplayGamepad';
+import {readChroniclePadCommands} from './chronicleGamepad';
 import { audioService } from '../../services/audioService';
 import type { LanguageMode } from '../../types';
 import AdventureProblemSheet from '../shared/AdventureProblemSheet';
@@ -74,6 +75,7 @@ import { combatCommandKeys, moveEdge, padDirection, REN_STORY_ART, type Chronicl
 import './reChronicle.css';
 import {FINAL_ECHO_WORDS,finalEchoGoal,finalEchoRehearsal,isFinalEchoAction} from './finalEcho';
 import {isDestinationRoom,destinationMessages,destinationGoal,marketLoreMessages} from './finalDistrictRegistry';
+import {isEchoRoom} from './echoTrail';
 import {isSpineRoom,spineMessages,spineGoal} from './backstageSpineRegistry';
 import { isCrownRoom,crownMessages,crownGoal } from './frostCrownRegistry';
 import { isReachRoom, reachGoal, reachMessages } from './phase40Registry';
@@ -760,18 +762,18 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     if(stick&&stick!==commandStick.current)queueCombat(input.current,stick);
     commandStick.current=stick;
     if(Math.abs(pad.x)>.24)input.current.held.set('stick',pad.x<0?'left':'right');
-    const swimming=game.current?.player.swimming;
-    if(pad.buttons[PAD.A]||swimming&&pad.y<-.24)input.current.held.set('padJump','jump');
-    if(swimming&&(pad.y>.24||pad.buttons[PAD.B]))input.current.held.set('padDive','dive');
-    if(pad.pressed[PAD.A])tap('jump');
-    if(pad.pressed[PAD.RT])cast();
-    if(pad.pressed[PAD.LT])toggleEquipment();
-    if(pad.pressed[PAD.X])tap('attack');
-    if(!swimming&&pad.pressed[PAD.B])tap('dash');
-    if(pad.pressed[PAD.Y])tap('interact');
-    if(pad.pressed[PAD.RB])beginLesson();
-    if(pad.pressed[PAD.LB])tap('swap');
-    if(pad.pressed[PAD.VIEW])toggleMap();
+    const commands=readChroniclePadCommands(currentControls.current.pad,pad,!!game.current?.player.swimming);
+    if(commands.jumpHeld)input.current.held.set('padJump','jump');
+    if(commands.diveHeld)input.current.held.set('padDive','dive');
+    if(commands.jump)tap('jump');
+    if(commands.cast)cast();
+    if(commands.equipment)toggleEquipment();
+    if(commands.attack)tap('attack');
+    if(commands.dash)tap('dash');
+    if(commands.interact)tap('interact');
+    if(commands.study)beginLesson();
+    if(commands.swap)tap('swap');
+    if(commands.map)toggleMap();
   });
 
   useEffect(()=>{
@@ -1037,6 +1039,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   if(hud?.room==='lanternMine')goal='tideMineHint';
   if(hud?.room==='oreWeir')goal='tideWeirHint';
   if(hud&&isDestinationRoom(hud.room))goal=hud.echoGoal??destinationGoal(hud.room);
+  if(hud&&isEchoRoom(hud.room))goal=`${hud.room}Hint`;
   if(hud&&isSpineRoom(hud.room))goal=spineGoal(hud.room);
   if(hud&&isCrownRoom(hud.room))goal=hud.room==='cisternCanopy'&&hud.discovered.includes('sapwheelLatch')?'gardenFlowing':crownGoal(hud.room);
   if(hud&&isReachRoom(hud.room))goal=reachGoal(hud.room);

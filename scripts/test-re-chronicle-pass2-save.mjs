@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import {changePadBinding,readChroniclePadCommands} from '../src/mini-games/re-chronicle/chronicleGamepad.ts';
+import {INPUT_PROFILE_KEY,defaultInputProfile,readInputProfile,writeInputProfile} from '../src/mini-games/re-chronicle/chronicleInputs.ts';
+import {chronicleSlotKey,selectChronicleSlot} from '../src/mini-games/re-chronicle/chronicleSaveSlots.ts';
+import {hasTechniqueCast} from '../src/mini-games/re-chronicle/chronicleTechniqueJournal.ts';
+import {MOTH_LANTERNS,MOTH_ROOM} from '../src/mini-games/re-chronicle/lanternMoth.ts';
+import {newChronicleProgress,writeChronicleSave,readChronicleSave,ROOM_IDS,ROUTE_IDS} from '../src/mini-games/re-chronicle/save.ts';
+import {createChronicle,interactionAt,neutralInput,stepChronicle} from '../src/mini-games/re-chronicle/simulation.ts';
+import {atEighty} from './re-chronicle-era-fixtures.mjs';
+import {ECHO_TRAIL_CONNECTIONS,ECHO_TRAIL_MIRRORS} from '../src/mini-games/re-chronicle/echoTrail.ts';
+
+const cache=()=>{const data=new Map();return {data,getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};};
+Object.defineProperty(globalThis,'localStorage',{value:cache()});
+Object.defineProperty(globalThis,'sessionStorage',{value:cache()});
+const p=newChronicleProgress();
+for (const key of Object.keys(p)) if(typeof p[key]==='boolean')p[key]=true;
+Object.assign(p,{room:'hall',forgeValves:3,relays:3,boundaryMirrors:3,visited:[...atEighty.rooms],discovered:[...atEighty.routes]});
+assert(writeChronicleSave(p));const initialA=localStorage.getItem(chronicleSlotKey('A'));
+selectChronicleSlot('B');
+assert(writeChronicleSave(p));
+
+let pad=changePadBinding(defaultInputProfile().pad,'cast',10);
+pad=changePadBinding(pad,'jump',11);
+pad=changePadBinding(pad,'interact',0);
+assert(writeInputProfile({...defaultInputProfile(),pad}));
+const prefs=localStorage.getItem(INPUT_PROFILE_KEY);
+const update=(g,input={})=>stepChronicle(g,{...neutralInput,...input});
+const sample=(buttons=[],pressed=buttons)=>readChroniclePadCommands(readInputProfile().pad,{
+  active:true,y:0,buttons:Array.from({length:17},(_,i)=>buttons.includes(i)),pressed:Array.from({length:17},(_,i)=>pressed.includes(i)),
+});
+const hall=createChronicle(readChronicleSave());
+update(hall,{technique:sample([10]).cast});
+assert(hasTechniqueCast(hall.progress,'ronin','dawnSigil'),'remapped L3 records the one real cast, not a UI echo');
+assert(writeChronicleSave(hall.progress));
+const fromDisk=readChronicleSave();
+assert(hasTechniqueCast(fromDisk,'ronin','dawnSigil'));
+
+const room=createChronicle({...fromDisk,room:MOTH_ROOM},336);
+for(let i=0;i<150&&room.player.x<MOTH_LANTERNS[0].x-5;i++)update(room,{direction:1});
+assert.equal(interactionAt(room),'mobilityBench');
+update(room,{interact:sample([0]).interact});
+assert(room.lanternMoth.borrowed);
+for(let i=0;i<34;i++)update(room,{heldJump:sample([11],[]).jumpHeld});
+assert(room.lanternMoth.lifting&&room.player.y<780,'remapped R3 supplies real held-jump input to the borrowed form');
+update(room,{heldJump:sample([]).jumpHeld});
+assert(!room.lanternMoth.lifting);
+assert(writeChronicleSave(room.progress));
+
+const wire=JSON.parse(localStorage.getItem(chronicleSlotKey('B')));
+assert(!('lanternMoth' in wire)&&!('pad' in wire),'transient form and device-specific controls must not enter an adventure save');
+assert.equal(wire.daybreak,true);
+const reloaded=readChronicleSave();
+assert(reloaded&&hasTechniqueCast(reloaded,'ronin','dawnSigil'));
+assert.equal(reloaded.room,MOTH_ROOM);
+assert(!createChronicle(reloaded).lanternMoth.borrowed,'a resumed checkpoint always uses the normal form');
+const landing=createChronicle({...reloaded,room:'bellHomeLanding',visited:[...ROOM_IDS],discovered:[...ROUTE_IDS]});
+const walk=(g,x)=>{for(let i=0;i<750&&Math.abs(g.player.x-x)>5;i++)update(g,{direction:Math.sign(x-g.player.x)});assert(Math.abs(g.player.x-x)<8);for(let i=0;i<7;i++)update(g);};
+walk(landing,ECHO_TRAIL_CONNECTIONS.bellHomeLanding.at.x);
+assert.equal(interactionAt(landing),'passage');
+update(landing,{interact:sample([0]).interact});
+assert.equal(landing.progress.room,'echoTypeRain');
+walk(landing,ECHO_TRAIL_MIRRORS.echoTypeRain.x);
+assert.equal(interactionAt(landing),'echoTrailTurn');
+update(landing,{interact:sample([0]).interact});
+assert(writeChronicleSave(landing.progress));
+const mirror=readChronicleSave();
+assert(mirror&&hasTechniqueCast(mirror,'ronin','dawnSigil'));
+assert.equal(mirror.daybreak,true);
+assert.deepEqual(mirror.echoTrail?.turned,['echoTypeRain']);
+assert.equal(localStorage.getItem(INPUT_PROFILE_KEY),prefs);
+assert.equal(localStorage.getItem(chronicleSlotKey('A')),initialA);
+assert.equal(localStorage.getItem(chronicleSlotKey('C')),null);
+console.log('PASS pass 2 integration: remapped cast, flight and mirror interaction; journal, route and old ending preserved, transient forms and device controls never written to slots.');
