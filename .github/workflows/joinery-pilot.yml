@@ -27,8 +27,42 @@ jobs:
           cmp /tmp/joinery.wasm /tmp/joinery-rebuilt.wasm
           node scripts/test-joinery-wasm-pilot.mjs /tmp/joinery.wasm
           sha256sum /tmp/joinery.wasm
-          echo "JOINERY_WASM=$(base64 -w0 /tmp/joinery.wasm)"
+          cmp /tmp/joinery.wasm public/arcade/joinery-pilot/core.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: joinery-kernel
           path: /tmp/joinery.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            public/arcade/joinery-pilot
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: joinery-kernel
+          path: /tmp/joinery-kernel
+      - name: Install native-cabinet browser fixture
+        run: |
+          npm install --prefix /tmp/joinery-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/joinery-fixture/node_modules node_modules
+          /tmp/joinery-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Confirm real keyboard and touch A-plus-D-pad solutions
+        env:
+          JOINERY_PROOF: /tmp/joinery-proof
+        run: node scripts/test-joinery-browser-pilot.mjs /tmp/joinery-kernel/joinery.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: joinery-cabinet-proof
+          path: /tmp/joinery-proof
+          if-no-files-found: ignore
