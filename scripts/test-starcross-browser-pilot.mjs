@@ -104,6 +104,14 @@ try{
   await shot(large?'large-view-top':'new-board');
   if(large){
     await check('n',12);
+    const cueSpacing=await canvas.evaluate(c=>{
+      const ctx=c.getContext('2d'),seen=[];
+      // The stage-12 clues reach two runs; the first glyph row is therefore y=16 at 128x64.
+      const light=(y)=>Array.from(ctx.getImageData(1,y,15,1).data).some((v,i)=>i%4===0&&v>155);
+      for(let y=21;y<59;y+=6)seen.push(light(y));
+      return {first:light(16)||light(17),blank:seen.every(v=>!v)};
+    });
+    assert.deepEqual(cueSpacing,{first:true,blank:true},'Native LCD keeps a dark scanline between neighboring clue labels.');
     const old=await read('scroll-row');
     await go(11,11);assert((await read('scroll-row'))>old);
     await shot('large-view-scrolled');
@@ -149,5 +157,5 @@ try{
   console.log('PASS actual native PiCross patterns and shared cabinet',JSON.stringify({width,height,touch,trial,verifyResume}));
   await page.close();
  }
- console.log('PASS 12x12 clue strips remain visible; cursor pans the larger board, actual host route /math-rogue/');
+ console.log('PASS 12x12 separated clue strips remain visible; cursor pans the larger board, actual host route /math-rogue/');
 }finally{await browser.close();await new Promise(r=>server.close(r));}

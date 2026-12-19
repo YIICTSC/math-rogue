@@ -46,9 +46,11 @@ export function starViewport(s:StarScreen){
  const side=Math.max(11,...s.rows.map((row)=>row.reduce((n,k)=>n+lc(k),0)+3));
  const above=Math.max(1,...s.cols.map(a=>a.length));
  const gy=4+above*6,gx=4+side;
- const rows=Math.min(s.n,Math.max(1,Math.floor((63-gy)/cell)));
+ // A five-pixel clue glyph needs a blank scanline even on narrow grids.
+ const rowStep=Math.max(6,cell);
+ const rows=Math.min(s.n,Math.max(1,Math.floor((63-gy)/rowStep)));
  const from=Math.max(0,Math.min(s.n-rows,s.y-Math.floor(rows/2)));
- return {cell,gx,gy,side,rows,from};
+ return {cell,rowStep,gx,gy,side,rows,from};
 }
 export function renderStarCross(ctx:CanvasRenderingContext2D,s:StarScreen,palette:StarPalette='original',language:StarLanguage='en',trial=false){
  const c=inks[palette],jp=language==='kana';
@@ -101,9 +103,9 @@ export function renderStarCross(ctx:CanvasRenderingContext2D,s:StarScreen,palett
   if(s.phase===1){if(s.stage>1)text('<',4,21,2);if(s.stage<s.unlocked)text('>',119,21,2);}
   return;
  }
- const n=s.n,{cell,gx,gy,rows,from}=starViewport(s);
+ const n=s.n,{cell,rowStep,gx,gy,rows,from}=starViewport(s);
  const paneRight=gx+cell*n;
- p(gx-1,gy-1,1,rows*cell+2,c.line);p(gx-1,gy-1,n*cell+2,1,c.line);
+ p(gx-1,gy-1,1,(rows-1)*rowStep+cell+2,c.line);p(gx-1,gy-1,n*cell+2,1,c.line);
  for(let j=0;j<n;j++){
    const ax=gx+j*cell,col=s.cols[j],q=col.length?col:[0];
    if(s.colDone[j])p(ax,1,cell-1,gy-2,c.done);
@@ -111,7 +113,7 @@ export function renderStarCross(ctx:CanvasRenderingContext2D,s:StarScreen,palett
    for(const [i,val] of q.entries())numeral(val,ax+Math.floor(cell/2),cy+i*6,cell);
  }
  for(let i=0;i<rows;i++){
-  const y=from+i,ay=gy+i*cell,clues=s.rows[y].length?s.rows[y]:[0],sep=gx-2;
+  const y=from+i,ay=gy+i*rowStep,clues=s.rows[y].length?s.rows[y]:[0],sep=gx-2;
   if(s.rowDone[y])p(1,ay,gx-2,cell-1,c.done);
   let left=sep-clues.reduce((sum,k)=>sum+String(k).length*4+1,0);
   for(const v of clues){const q=String(v);text(q,left,ay,1);left+=q.length*4+1;}
@@ -133,7 +135,7 @@ export function renderStarCross(ctx:CanvasRenderingContext2D,s:StarScreen,palett
  }
  if(rows<n){
   if(from>0){p(paneRight+4,gy+1,1,1,c.chalk);p(paneRight+3,gy+2,3,1,c.chalk);}
-  if(from+rows<n){p(paneRight+3,gy+rows*cell-4,3,1,c.chalk);p(paneRight+4,gy+rows*cell-3,1,1,c.chalk);}
+  if(from+rows<n){p(paneRight+3,gy+(rows-1)*rowStep+cell-4,3,1,c.chalk);p(paneRight+4,gy+(rows-1)*rowStep+cell-3,1,1,c.chalk);}
  }
  const xR=paneRight+8;
  if(xR+23<128){
