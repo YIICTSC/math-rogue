@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import {mkdir} from 'node:fs/promises';
+await mkdir('/tmp/pocket-kana-live',{recursive:true});
 const url='https://yiictsc.github.io/math-rogue/';
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await browser.newPage({viewport:{width:1100,height:790},locale:'ja-JP'});
@@ -38,9 +40,13 @@ try{
   await entry.click();
   const lcd=p.locator('[data-pocket-native] .arduboy-display');
   await lcd.waitFor();
-  let a=await lcd.locator('canvas,svg').first().getAttribute('aria-label');
+  const labels=await lcd.locator('[aria-label]').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')));
+  let a=labels.find(x=>x&&/[ぁ-ゖ]/u.test(x));
   console.log('LCD',key,JSON.stringify(a));
-  assert(a&&/[ぁ-ゖ]/u.test(a),'localized LCD text/label expected');
+  assert(a&&/[ぁ-ゖ]/u.test(a),'localized LCD text/label expected: '+JSON.stringify(labels));
+  await lcd.screenshot({path:'/tmp/pocket-kana-live/'+key.split('/')[1]+'.png'});
+  const docs=await p.locator('.arduboy-device a').evaluateAll(links=>links.map(l=>l.href));
+  console.log('Visible source/credits links',key,JSON.stringify(docs));
   const back=p.locator('[data-pocket-native] .arduboy-case-reset').first();
   await back.click();
   if(!await p.locator('.asr-chapter-tabs').isVisible())await p.getByRole('button',{name:'おだいずかん',exact:true}).click();
