@@ -1,0 +1,35 @@
+Rooftop Rescue by Bert van’t Veer, distributed under the MIT License.
+Original game (catalog entry Action/rooftop.hex):
+{
+  "repository": "https://github.com/BertVeer/Rooftop",
+  "commit": "cb8e9203f62f5ce49423742aa3fb7bc6e1ca3847",
+  "catalogId": "Action/rooftop.hex",
+  "license": "MIT",
+  "extracts": {
+    "classes.h": {
+      "source": "rooftop/classes.h",
+      "blob": "f832408b614d20fe104a11a64e633f63c0cb9453",
+      "sha256": "fb48eb974e84b49de1e67055b7d9c71afed5ba8b8a0e081fe36a58305d91801c"
+    },
+    "handle-input.inc": {
+      "source": "rooftop/rooftop.ino",
+      "blob": "dc00b202494fe67bd9e983518903a9b099fc754d",
+      "lines": [
+        [
+          247,
+          267
+        ]
+      ],
+      "sha256": "510a1cd8b2628288b814cc236f878f8fc35dbcc244a1cd850ce9155b8a0d3706"
+    },
+    "LICENSE": {
+      "source": "LICENSE",
+      "blob": "132a19e04fe8a96798aa9c06ea520f633be7d072",
+      "sha256": "bc9f57c735b51d43c48e668d43e0ebfc3ce91a6b01fab3c8ec9ae59583cf4e3d"
+    }
+  }
+}
+
+Port: original source game rules and entities; Learning Rogue housing, pixel art and translations. The shipped WASM is compiled from the included MIT-derived source, not the catalog ROM.
+Build in this repository: sh scripts/build-pocket-rooftop-rescue.sh public/arcade/rooftop-rescue/core.wasm
+License: ../../licenses/bert-veer-rooftop-rescue-MIT.txt

@@ -11,7 +11,11 @@ export const PAWN_KEY='yard/pocket-pawn-path' as const;
 export const FLAPPY_TRIAL_SEED=3;
 export const WATERLINE_TRIAL_SEED=31;
 export const PAWN_TRIAL_SEED=3;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY] as const;
+export const CLOUD_KEY='yard/pocket-cloudgarden' as const;
+export const ROOFTOP_KEY='roof/pocket-rooftop-rescue' as const;
+export const CLOUD_TRIAL_SEED=31;
+export const ROOFTOP_TRIAL_SEED=3;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -36,6 +40,14 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学園・灯旗の小径','Academy Lantern Paths','がくえん・とうきの こみち'),
   cue:loc('Aで出発。崩れる床を見極め、旗を3つ灯そう！','Press A to start. Mind the fragile floor and light all three flags!','Aで しゅっぱつ。くずれる ゆかに きをつけ、はたを3つ ともそう！'),
   genre:'logic',icon:'target',seconds:26,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:CLOUD_KEY,chapter:3,game:{id:'pocket-cloudgarden',
+  title:loc('学ロ雨雲庭園','Cloud Garden','がくロ あまぐも ていえん'),
+  cue:loc('十字キーで移動、Bで雲。土の上に芽を1つ育てよう！','Move with the D-pad. Press B to water the soil and grow one sprout!','じゅうじキーで いどう、Bで くも。めを1つ そだてよう！'),
+  genre:'logic',icon:'wind',seconds:28,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:ROOFTOP_KEY,chapter:8,game:{id:'pocket-rooftop-rescue',
+  title:loc('魔法科・屋上救助隊','Magic Academy Rooftop Rescue','まほうか・おくじょう きゅうじょたい'),
+  cue:loc('Aで出発。下でロープ、上で引き上げ。1人を右端まで運ぼう！','Press A to start. Lower and raise the rope, then deliver one resident to the rightmost roof!','Aで しゅっぱつ。したで ロープ、うえで ひきあげ。ひとりを みぎはしまで はこぼう！'),
+  genre:'motion',icon:'target',seconds:34,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

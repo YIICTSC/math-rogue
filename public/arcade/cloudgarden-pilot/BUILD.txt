@@ -1,0 +1,4 @@
+Compiled source gameplay, not an Arduboy ROM.
+Build: sh scripts/build-cloudgarden-pilot.sh /tmp/cloudgarden.wasm
+SHA-256 7bb0b2a0b1763e4130e7f882b589e83f16ea876619297269d4c0c419c149b734
+Exact kernel: 7055 bytes, no imports, independently rebuilt twice in CI.

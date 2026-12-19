@@ -1,0 +1,67 @@
+name: Cloudgarden licensed native pilot
+on:
+  push:
+    branches: [codex/cloudgarden-licensed-source, codex/mini-game-rush-pocket-third-wave]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/obono-toyokumono
+            public/arcade/cloudgarden-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build and verify pinned gameplay rules
+        run: |
+          clang++ --version | head -1
+          g++ -O2 -std=c++17 vendor/obono-toyokumono/adapter.cpp vendor/obono-toyokumono/smoke.cpp -o /tmp/cloudgarden-native
+          /tmp/cloudgarden-native
+          sh scripts/build-cloudgarden-pilot.sh /tmp/cloudgarden.wasm
+          sh scripts/build-cloudgarden-pilot.sh /tmp/cloudgarden-rebuilt.wasm
+          cmp /tmp/cloudgarden.wasm /tmp/cloudgarden-rebuilt.wasm
+          node scripts/test-cloudgarden-wasm-pilot.mjs /tmp/cloudgarden.wasm
+          sha256sum /tmp/cloudgarden.wasm
+          cmp /tmp/cloudgarden.wasm public/arcade/cloudgarden-pilot/core.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloudgarden-kernel
+          path: /tmp/cloudgarden.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudgarden-kernel
+          path: /tmp/cloudgarden-kernel
+      - name: Install headless fixture dependencies
+        run: |
+          npm install --prefix /tmp/cloudgarden-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/cloudgarden-fixture/node_modules node_modules
+          /tmp/cloudgarden-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play the licensed garden loop in the shared cabinet
+        env:
+          CLOUDGARDEN_PROOF: /tmp/cloudgarden-proof
+        run: node scripts/test-cloudgarden-browser-pilot.mjs /tmp/cloudgarden-kernel/cloudgarden.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudgarden-cabinet-proof
+          path: /tmp/cloudgarden-proof
+          if-no-files-found: ignore

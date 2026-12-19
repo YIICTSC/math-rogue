@@ -3,8 +3,10 @@ import { HollowPilot } from './hollow/HollowPilot';
 import FlappyBallPilot from './flappy-ball/FlappyBallPilot';
 import PawnPathPilot from './pawn-path/PawnPathPilot';
 import { WaterlinePilot } from './waterline/WaterlinePilot';
+import { CloudGardenPilot } from './cloudgarden/CloudGardenPilot';
+import RooftopRescuePilot from './rooftop-rescue/RooftopRescuePilot';
 import BreakoutVPilot from './breakout-v/BreakoutVPilot';
-import { BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
+import { BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, CLOUD_KEY, ROOFTOP_KEY, CLOUD_TRIAL_SEED, ROOFTOP_TRIAL_SEED, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
 import type {LanguageMode} from '../../../types';
 import { gameText } from '../copy';
 import type {PocketPalette} from './appearance';
@@ -26,6 +28,13 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,seed,palette
      languageMode={languageMode} renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===PAWN_KEY?
     <PawnPathPilot onBack={onBack} embedded={embedded} paused={paused} seed={embedded?PAWN_TRIAL_SEED:undefined} palette={palette}
+     onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} language={languageMode==='ENGLISH'?'en':'ja'}/>:
+   id===CLOUD_KEY?
+    <CloudGardenPilot onBack={onBack} embedded={embedded} paused={paused} seed={embedded?CLOUD_TRIAL_SEED:undefined} palette={palette}
+     onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} languageMode={languageMode}
+     renderDevice={props=><PocketDeviceFrame {...props} compact={embedded} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
+   id===ROOFTOP_KEY?
+    <RooftopRescuePilot onBack={onBack} embedded={embedded} paused={paused} seed={embedded?ROOFTOP_TRIAL_SEED:undefined} palette={palette}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} language={languageMode==='ENGLISH'?'en':'ja'}/>:
     <HollowPilot onBack={onBack} languageMode={languageMode} palette={palette} embedded={embedded} paused={paused} seed={seed} goalScore={embedded?HOLLOW_TRIAL_SCORE:undefined}
      onPlayable={onPlayable} onEnd={onTrialEnd} onScore={onScore} renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>

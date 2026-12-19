@@ -90,6 +90,20 @@ const nativeRules = {
     course:'RushはCLASSIC最初の独自盤。図鑑は全36コースとENDLESS',
     art:'オリジナル128×64の学園マップと旗。元ゲームの画像・音源なし',
   },
+  'pocket-cloudgarden': {
+    id:'cloudgarden-native-rain-sprouting',inputs:'十字キーで移動、Bで雲',
+    decision:'雨を当てる位置と回数を見極め、土を適度に湿らせる',
+    clear:'元の雨と土の判定による最初の発芽',miss:'枯れ・原作の敗北または時間切れ',
+    course:'Rushは固定種で発芽1件、図鑑は開花・得点・風を備えた元の継続プレイ',
+    art:'学ロ雨雲庭園の独自128×64描画。元ゲームの画像・音源なし',
+  },
+  'pocket-rooftop-rescue': {
+    id:'rooftop-rescue-native-rope-dropoff',inputs:'Aで開始、左右で屋上、上下でロープ',
+    decision:'救助対象の屋根まで移動してロープを下ろし、拾い上げて右端へ運ぶ',
+    clear:'元のスコア判定が搬送完了1件を加算',miss:'元の敗北または時間切れ',
+    course:'Rushは固定種で最初の搬送、図鑑は1人を超えて継続。元棚Action/rooftop.hex',
+    art:'魔法科の街と機体の独自128×64描画。元ゲームの画像・音源なし',
+  },
 };
 for(const id of Object.keys(nativeRules))assert(RUSH_ORIGINAL_ENTRIES.some(entry=>entry.game.id===id),'Catalog rule without a live native game: '+id);
 

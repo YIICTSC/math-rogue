@@ -6,6 +6,7 @@ on:
       - main
       - codex/pocket-pages-notice-restore
       - codex/mini-game-rush-pocket-next-wave-pages
+      - codex/mini-game-rush-pocket-third-wave
   workflow_dispatch:
 
 permissions:

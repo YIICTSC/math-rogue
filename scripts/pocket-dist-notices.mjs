@@ -18,6 +18,12 @@ export const pocketDistributions = [
   { core: 'arcade/waterline-pilot/core.wasm', required: false, notices: [
     'arcade/waterline-pilot/COPYING.txt', 'arcade/waterline-pilot/SOURCE.txt', 'arcade/waterline-pilot/BUILD.txt',
   ] },
+  { core: 'arcade/cloudgarden-pilot/core.wasm', required: false, notices: [
+    'arcade/cloudgarden-pilot/COPYING.txt', 'arcade/cloudgarden-pilot/SOURCE.txt', 'arcade/cloudgarden-pilot/BUILD.txt',
+  ] },
+  { core: 'arcade/rooftop-rescue/core.wasm', required: false, notices: [
+    'licenses/bert-veer-rooftop-rescue-MIT.txt', 'arcade/rooftop-rescue/SOURCE.txt',
+  ] },
 ];
 
 export const pocketNoticePaths = new Set(pocketDistributions.flatMap(({notices}) => notices));
