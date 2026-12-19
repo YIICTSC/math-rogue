@@ -5,7 +5,7 @@ import './hollow.css';
 
 const TEXT=['準備','くぼみを探そう','押しつぶされた','もう一度遊べる'];
 const KEY:Readonly<Record<string,number>>={ArrowLeft:HOLLOW_LEFT,ArrowRight:HOLLOW_RIGHT,a:HOLLOW_LEFT,d:HOLLOW_RIGHT,z:HOLLOW_A,x:HOLLOW_B};
-export type HollowDeviceSlots={lcd:ReactNode;directions:[ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu:ReactNode;compact:true};
+export type HollowDeviceSlots={lcd:ReactNode;directions:[ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu:ReactNode;native:true;compact:boolean};
 type Props={
   onBack?:()=>void;seed?:number;coreUrl?:string;embedded?:boolean;paused?:boolean;
   renderDevice?:(slots:HollowDeviceSlots)=>ReactNode;
@@ -96,23 +96,24 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
       className={cabinet?'arduboy-control':undefined} disabled={!ready||local.current.paused}
       onPointerDown={e=>direction(e,mask)} onPointerUp={e=>release('p'+e.pointerId)}
       onPointerCancel={e=>release('p'+e.pointerId)} onLostPointerCapture={e=>release('p'+e.pointerId)}
-      onClick={e=>{if(!e.detail&&!local.current.paused)pulse.current|=mask;}}>{glyph}</button>);
+      onClick={e=>{if(!e.detail&&!local.current.paused)pulse.current|=mask;}}>{cabinet?null:glyph}</button>);
   const retryAvailable=!isTrial&&phase>=2;
   const retry=<button type="button" data-hollow-retry
     className={cabinet?'arduboy-control':undefined} aria-label="もう一度" aria-hidden={!retryAvailable||undefined}
     onClick={()=>{if(retryAvailable)pulse.current|=HOLLOW_A;}} disabled={!ready||local.current.paused||!retryAvailable}>
-    {cabinet?'A':'もう一度'}
+    {cabinet?null:'もう一度'}
   </button>;
   const menu=<button type="button" className={cabinet?'arduboy-case-reset':undefined}
     onClick={toggle} disabled={!ready}>{pause?'再開':'休止'}</button>;
-  return <section tabIndex={0} ref={panel} className="pocket-hollow" aria-label="放課後の標本回廊"
+  const inactive=(key:string)=><button key={key} type="button" aria-hidden="true" disabled tabIndex={-1} data-hollow-inert/>;
+  return <section tabIndex={0} ref={panel} className={cabinet?'pocket-hollow arduboy-device':'pocket-hollow'} aria-label="放課後の標本回廊"
     data-hollow-ready={ready} data-hollow-phase={passed?'clear':phase} data-hollow-paused={local.current.paused||undefined}
     data-hollow-embedded={embedded||undefined} data-hollow-device={cabinet||undefined}
     onKeyDown={e=>keyboard(e,true)} onKeyUp={e=>keyboard(e,false)}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){holding.current.clear();pulse.current=0;}}}>
     {!embedded&&<header><button type="button" onClick={onBack}>戻る</button><h1>放課後の標本回廊</h1>
       {!cabinet&&menu}</header>}
-    <figure>{renderDevice?renderDevice({lcd:frame,directions:[null,pad[0],null,pad[1]],actions:isTrial?null:retry,menu,compact:true}):frame}
+    <figure>{renderDevice?renderDevice({lcd:frame,directions:[inactive('up'),pad[0],inactive('down'),pad[1]],actions:isTrial?null:retry,menu,native:true,compact:embedded}):frame}
       {summary}</figure>
     <p>長押しで左右へ。岩壁が閉じる前に、くぼみへ。{embedded?'':' Z・Xでやり直す。'}</p>
     {!cabinet&&<div className="hollow-io" aria-label="移動と再挑戦">{pad}{!isTrial&&retry}</div>}

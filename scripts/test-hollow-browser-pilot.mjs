@@ -10,17 +10,20 @@ const wasm=await readFile(process.argv[2]??'public/arcade/hollow-pilot/core.wasm
 const base='/math-rogue/', output=process.env.HOLLOW_PROOF, temp=await mkdtemp(join(tmpdir(),'hollow-web-'));
 if(output)await mkdir(output,{recursive:true});
 const component=resolve('src/mini-games/after-school-rush/pocket/hollow/HollowPilot.tsx');
+const device=process.env.HOLLOW_DEVICE_FRAME?resolve(process.env.HOLLOW_DEVICE_FRAME):undefined;
 const source=[
  "import React from 'react';",
+ device?"import {PocketDeviceFrame} from "+JSON.stringify(device)+";":'',
  "import {createRoot} from 'react-dom/client';",
  "import {HollowPilot} from "+JSON.stringify(component)+";",
  "const params=new URLSearchParams(location.search), root=document.querySelector('#root');",
  "createRoot(root).render(<HollowPilot seed={Number(params.get('seed')||1)}",
+ device?' renderDevice={slots=><PocketDeviceFrame {...slots}/>}':'',
  " onScore={score=>root.dataset.score=String(score)}",
  " onPlayable={()=>root.dataset.playable='true'}/>);",
 ].join('\n');
 const built=await build({stdin:{contents:source,resolveDir:process.cwd(),loader:'tsx'},bundle:true,jsx:'automatic',
-  outdir:temp,entryNames:'fixture',write:false,logLevel:'silent',define:{'import.meta.env.BASE_URL':JSON.stringify(base)}});
+  outdir:temp,nodePaths:[resolve('node_modules')],entryNames:'fixture',write:false,logLevel:'silent',define:{'import.meta.env.BASE_URL':JSON.stringify(base)}});
 const jsx=built.outputFiles.find(x=>x.path.endsWith('.js')).contents,css=built.outputFiles.find(x=>x.path.endsWith('.css')).contents;
 const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://local/').pathname;
@@ -49,9 +52,21 @@ try{
   const tap=locator=>touch?locator.tap():locator.click();
   assert.equal(await state(),'0');
   assert.deepEqual(await canvas.evaluate(c=>[c.width,c.height]),[128,64]);
+  if(device){
+    const dpad=page.locator('.arduboy-dpad');
+    assert.equal(await dpad.locator('button').count(),4,'physical slots stay in authored order');
+    assert.equal(await dpad.locator('button:visible').count(),2,'only allowed left and right are real targets');
+    assert.deepEqual(await dpad.locator('button:visible').evaluateAll(nodes=>nodes.map(x=>x.getAttribute('aria-label'))),['左','右']);
+  }
   await screenshot('ready');
   const bounds=await canvas.boundingBox();
   assert(bounds&&bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=width+.5&&bounds.y+bounds.height<=height+.5);
+  const all=await box.boundingBox();
+  assert(all&&all.y>=0&&all.y+all.height<=height+.5,'entire cabinet including controls fits');
+  if(device){
+    const lcd=await page.locator('.arduboy-display').boundingBox();
+    assert(lcd&&bounds.y-lcd.y<=6&&lcd.height-bounds.height<=12,'one native LCD, no iframe-sized filler band');
+  }
   await page.clock.runFor(2100);
   assert.equal(await state(),'1');assert.equal(await root.getAttribute('data-playable'),'true');
   const before=await bit();
