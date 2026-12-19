@@ -33,18 +33,20 @@ const results=await Promise.allSettled(cases.map(async spec=>{
  // Device buttons via trusted Playwright CSS/keyboard, no ROM access or instrumentation.
 try{
  const press=async code=>{await page.locator('[data-arduboy-key='+code+']').click({delay:135,timeout:4000});};
- await capture('boot');await page.waitForTimeout(5200);await capture('title');
- await press('KeyA');await page.waitForTimeout(500);await capture('A-1');
- await press('KeyA');await page.waitForTimeout(500);await capture('A-2');
- await press('KeyA');await page.waitForTimeout(500);await capture('A-3');
- await press('KeyB');await capture('mark-X');
- await tap('ArrowRight',105);await capture('right');
- await press('KeyA');await capture('mark-fill');
- await page.keyboard.down('z');await page.keyboard.down('ArrowRight');await page.waitForTimeout(760);await page.keyboard.up('ArrowRight');await page.keyboard.up('z');await capture('hold-A-right');
- await page.keyboard.down('x');await page.keyboard.down('ArrowDown');await page.waitForTimeout(760);await page.keyboard.up('ArrowDown');await page.keyboard.up('x');await capture('hold-B-down');
- await tap('ArrowLeft',110);await capture('left');
- await tap('ArrowLeft',850);await capture('left-hold');
- await page.keyboard.down('z');await page.keyboard.down('x');await page.waitForTimeout(280);await page.keyboard.up('x');await page.keyboard.up('z');await capture('both');
+ await capture('boot');await page.waitForTimeout(5200);
+ await press('KeyA');await page.waitForTimeout(420);await capture('title');
+ await press('KeyA');await page.waitForTimeout(420);await capture('puzzle-select');
+ await tap('ArrowRight',100);await capture('next-puzzle-card');
+ await tap('ArrowUp',100);await capture('mode-up');
+ await tap('ArrowDown',100);await capture('mode-down');
+ await tap('ArrowLeft',100);
+ await press('KeyA');await page.waitForTimeout(410);await capture('board-start');
+ await tap('ArrowLeft',100);await page.waitForTimeout(140);await capture('from-left-edge');
+ await tap('ArrowUp',100);await page.waitForTimeout(140);await capture('from-top-edge');
+ await press('KeyB');await page.waitForTimeout(200);await capture('B-cross');
+ await tap('ArrowRight',100);await capture('reveal-cross-left-behind');
+ await press('KeyA');await page.waitForTimeout(210);await capture('A-fill-separate');
+ await page.keyboard.down('z');await page.keyboard.down('x');await page.waitForTimeout(1800);await capture('both-held');await page.keyboard.up('x');await page.keyboard.up('z');await page.waitForTimeout(400);await capture('both-released');
  launched.push(spec.alias);
  }finally{await page.close();}
 }));
