@@ -27,3 +27,8 @@
  .fb-pilot{--fb-pad:5px;gap:4px}
  .fb-pilot header,.fb-stats{width:min(100%,540px)}
 }
+
+/* The parent already displays the trial cue. Keep the native counter legible. */
+.fb-pilot[data-fb-embedded]{background:#101827;border-radius:7px;}
+.fb-pilot[data-fb-embedded] .fb-stats{color:#dde9fa;font-size:12px;margin:0;}
+.fb-pilot[data-fb-embedded] .fb-help{display:none;}

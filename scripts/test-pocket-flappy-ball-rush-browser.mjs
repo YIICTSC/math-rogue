@@ -92,8 +92,13 @@ try {
  await miss.locator('[data-fb-message="ready"]').waitFor();await miss.clock.runFor(500);
  const saved=()=>miss.evaluate(([store,key])=>JSON.parse(localStorage.getItem(store)||'{}').entries?.[key]??null,[store,key]);
  assert.equal(await saved(),null);
- await miss.keyboard.press('z');await miss.clock.runFor(2100);
- await miss.locator('.asr-verdict[data-outcome="mistake"]').waitFor();assert.deepEqual(await saved(),{best:0});
+ await miss.keyboard.press('z');
+ for(let i=0;i<24&&await miss.locator('.fb-pilot').getAttribute('data-fb')!=='active';i++)await miss.clock.runFor(16);
+ assert.equal(await miss.locator('.fb-pilot').getAttribute('data-fb'),'active','keyboard input enters live native flight');
+ assert.deepEqual(await saved(),{best:0},'encounter locked to actual active flight');
+ const verdict=miss.locator('.asr-verdict[data-outcome="mistake"]');
+ for(let i=0;i<170&&!await verdict.count();i++)await miss.clock.runFor(16);
+ await verdict.waitFor();assert.deepEqual(await saved(),{best:0});
  await miss.close();
  console.log('PASS three orientations, true native gate, paused timing, no idle discovery, persistent encyclopedia, B flight, collision/retry and BSD credit.');
 } finally {
