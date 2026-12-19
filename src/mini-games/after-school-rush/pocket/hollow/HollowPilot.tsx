@@ -77,7 +77,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
     if(event.key==='Escape'&&!embedded){
       event.preventDefault();if(down&&!event.repeat)toggle();return;
     }
-    const mask=KEY[event.key];if(!mask)return;
+    const mask=KEY[event.key.length===1?event.key.toLowerCase():event.key];if(!mask)return;
     event.preventDefault();
     if(down&&!event.repeat&&!local.current.paused)press(event.code,mask);
     if(!down)release(event.code);

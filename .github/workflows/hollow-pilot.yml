@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 jobs:
-  pilot:
+  kernel:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -13,25 +13,40 @@ jobs:
           sparse-checkout: |
             vendor/obono-hollow
             public/arcade/hollow-pilot
-            src/mini-games/after-school-rush/pocket/hollow
             scripts
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - name: Verify identical source rules in native and compiled WebAssembly
+      - name: Verify native source rules and rebuild WebAssembly twice
         run: |
+          clang++ --version | head -1
           g++ -O2 -std=c++17 -fsigned-char -fwrapv vendor/obono-hollow/adapter.cpp vendor/obono-hollow/smoke.cpp -o /tmp/hollow-native
           /tmp/hollow-native
           sh scripts/build-hollow-pilot.sh /tmp/hollow-core.wasm
           sh scripts/build-hollow-pilot.sh /tmp/hollow-core-second.wasm
           cmp /tmp/hollow-core.wasm /tmp/hollow-core-second.wasm
+          cmp /tmp/hollow-core.wasm public/arcade/hollow-pilot/core.wasm
           sha256sum /tmp/hollow-core.wasm
-          if test -e public/arcade/hollow-pilot/core.wasm; then cmp /tmp/hollow-core.wasm public/arcade/hollow-pilot/core.wasm; fi
-          echo "HOLLOW_OWN_GENERATED_KERNEL_BASE64=$(base64 -w0 /tmp/hollow-core.wasm)"
       - uses: actions/upload-artifact@v4
         with:
           name: hollow-pilot-core
           path: /tmp/hollow-core.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/hollow
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: hollow-pilot-core
+          path: /tmp/hollow-artifact
       - name: Install only isolated browser proof dependencies
         run: |
           npm install --prefix /tmp/hollow-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
@@ -40,7 +55,7 @@ jobs:
       - name: Browser proof with actual compiled pilot
         env:
           HOLLOW_PROOF: /tmp/hollow-proof
-        run: node scripts/test-hollow-browser-pilot.mjs /tmp/hollow-core.wasm
+        run: node scripts/test-hollow-browser-pilot.mjs /tmp/hollow-artifact/hollow-core.wasm
       - uses: actions/upload-artifact@v4
         if: always()
         with:
