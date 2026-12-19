@@ -8,7 +8,20 @@ const compiled=await build({stdin:{contents:`
 `,resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const e=E.RUSH_ORIGINAL_ENTRIES.find(e=>e.key==='lab/lens-focus');
-assert.equal(E.RUSH_ORIGINAL_ENTRIES.length,8);assert.equal(E.CATALOG.length,240);assert.equal(e.game.id,'lens-focus');
+const legacy=[
+ ['gate/keyhole','observation'],['gate/lost-name','observation'],['classroom/after-class-roll','memory'],
+ ['library/memory-cover','memory'],['yard/high-five','timing'],['lab/lens-focus','timing'],
+ ['gate/quiet-zone','planning'],['music/bar-count','planning'],
+];
+const waveOne=[
+ ['roof/rooftop-tray-leap','planning'],['gym/gym-mop-signal','timing'],['lab/twin-signal-patch','planning'],
+ ['roof/comet-ink-relay','planning'],['music/pocket-belltide','timing'],['roof/pocket-skyparcel','planning'],
+];
+const expected=[...legacy,...waveOne].sort((a,b)=>a[0].localeCompare(b[0]));
+const actual=E.RUSH_ORIGINAL_ENTRIES.map(e=>[e.key,E.rushCategory(e)]).sort((a,b)=>a[0].localeCompare(b[0]));
+assert.deepEqual(actual,expected,'Legacy specials and released Pocket rounds must retain distinct keys and categories');
+assert.deepEqual(E.POCKET_RUSH_ENTRIES.map(e=>e.key).sort(),waveOne.map(e=>e[0]).sort());
+assert.equal(E.CATALOG.length,240);assert.equal(e.game.id,'lens-focus');
 assert.equal(E.rushCategory(e),'timing');assert(!E.CATALOG.some(e=>e.key==='lab/lens-focus'),'Story and its discovery remain unchanged');
 const m=e.game.mechanic, at=now=>({now,before:now,dt:0});
 const face=(s,t)=>m.display(s,at(t)).props[0].text[0];
