@@ -28,6 +28,7 @@ try{
   await page.goto(base+'/breakout-v-lcd-qa'+(en?'?en=1':mono?'?mono=1':''));
   const host=page.locator('.bv-pilot'),lcd=host.locator('.bv-screen');
   await page.locator('[data-bv-phase="ready"]').waitFor();
+  assert.equal(await page.locator('html').getAttribute('data-bv-missing-kana'),'','each LCD kana label has a complete offline glyph set');
   if(mono){
    await page.getByRole('button',{name:'表示と速度の設定'}).evaluate(e=>e.click());
    await page.getByRole('button',{name:'縦向き',exact:true}).evaluate(e=>e.click());
