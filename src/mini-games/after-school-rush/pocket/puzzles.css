@@ -45,3 +45,33 @@
   background:#10192e;
 }
 
+
+/* Keep actual touch targets large on short landscape screens. The five-row
+   campaign boards can scroll within their own panel, not behind the HUD. */
+@media (orientation:landscape) and (max-height:540px) and (pointer:coarse){
+  .asr-cabinet[data-asr-presentation="decision"] > .asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]){
+    display:grid;
+    grid-template-columns:minmax(0,.65fr) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto;
+    gap:4px 10px;
+  }
+  .asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]) > .asr-original-note{
+    grid-area:1 / 1;align-self:start;
+  }
+  .asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]) > .asr-field{
+    grid-area:2 / 1;
+  }
+  .asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]) > .asr-original-meter{
+    grid-area:3 / 1;
+  }
+  .asr-cabinet[data-asr-presentation="decision"] .asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]) > .asr-original-controls{
+    grid-area:1 / 2 / 4;align-content:start;min-height:0;
+    width:100%;margin:0;overflow:auto;overscroll-behavior:contain;
+    touch-action:pan-x pan-y;padding:2px;scrollbar-gutter:stable;
+    grid-template-columns:repeat(var(--asr-columns), minmax(44px,1fr));
+  }
+  .asr-cabinet[data-asr-presentation="decision"] .asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]) .asr-original-controls button{
+    min-height:44px;min-width:44px;touch-action:manipulation;
+  }
+}
+.asr-library-filter>[data-asr-pocket-filter]{white-space:nowrap}

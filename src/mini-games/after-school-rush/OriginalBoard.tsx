@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { LanguageMode } from '../../types';
 import { assetUrl } from '../../utils/assetPaths';
@@ -63,11 +64,30 @@ export function OriginalBoard({
     : count > 5 ? Math.ceil(count / 2) : Math.max(1, count));
   const locked = Boolean(outcome || preview);
   const chosen = action && (outcome ? elapsed === action.at : elapsed - action.at < 350) ? action.index : -1;
-  const direct = !SetPiece && mechanic.direct;
+  const isPocketGrid=entry.key==='lab/twin-signal-patch'||entry.key==='roof/comet-ink-relay';
+  const [landscapeTouch,setLandscapeTouch]=useState(false);
+  useEffect(()=>{
+    if(!isPocketGrid)return;
+    const query=window.matchMedia('(orientation:landscape) and (max-height:540px) and (pointer:coarse)');
+    const apply=()=>setLandscapeTouch(query.matches);
+    apply();query.addEventListener('change',apply);
+    return ()=>query.removeEventListener('change',apply);
+  },[isPocketGrid]);
+  const direct = !SetPiece && mechanic.direct && !(isPocketGrid&&landscapeTouch);
   const timeBand = scene.marker !== undefined && scene.zone && scene.marker >= scene.zone[0] && scene.marker <= scene.zone[1];
 
+  const controlsRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    if(cursor===undefined||!isPocketGrid||!landscapeTouch)return;
+    const pane=controlsRef.current;
+    const cell=pane?.querySelector<HTMLButtonElement>('[data-asr-cursor]');
+    if(!pane||!cell)return;
+    const frame=pane.getBoundingClientRect(),rect=cell.getBoundingClientRect();
+    if(rect.top<frame.top)pane.scrollTop+=rect.top-frame.top-2;
+    if(rect.bottom>frame.bottom)pane.scrollTop+=rect.bottom-frame.bottom+2;
+  },[cursor,entry.key,isPocketGrid,landscapeTouch]);
   const controls = (
-    <div className="asr-original-controls" data-count={count}>
+    <div ref={controlsRef} className="asr-original-controls" data-count={count}>
       {scene.buttons.map((value, i) => {
         const label = text(value) || (value.art ? gameText(mode, PROP_NAMES[value.art]) : String(i + 1));
         return (
