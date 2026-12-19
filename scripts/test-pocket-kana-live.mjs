@@ -32,6 +32,13 @@ try{
  const card=p.locator('[data-mini-game-id="AFTER_SCHOOL_RUSH"]');
  console.log('Rush card before',await card.getAttribute('data-mini-game-locked'),await card.getAttribute('aria-label'));
  await card.click({timeout:22000});
+ const picker=p.locator('[data-gamepad-initial-scope^=mode-selection-]').first();
+ await picker.waitFor({timeout:15000});
+ const math=picker.getByRole('button',{name:/^(計算|けいさん)$/}).first();
+ if(await math.isVisible())await math.click();
+ const unit=picker.getByRole('button',{name:/1(?:けた|ケタ).*(?:たしざん|たし算)/}).first();
+ await unit.click({timeout:12000});
+ await picker.getByRole('button',{name:/この(?:条件|じょうけん)で\s*(?:開始|かいし|はじめる)/}).first().click({timeout:12000});
  try{await p.getByRole('button',{name:/ミックスラッシュ|みっくらっしゅ|みっくすらっしゅ|Mix Rush/}).waitFor({timeout:12000});}catch(e){console.log('PUBLIC STATE AFTER RUSH CARD',JSON.stringify((await p.locator('body').innerText()).slice(-5000)));throw e;}
  console.log('Public normal title → Rush → ミックスラッシュ entrance');
  await p.getByRole('button',{name:'おだいずかん',exact:true}).click();
