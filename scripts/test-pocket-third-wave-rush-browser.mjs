@@ -43,7 +43,9 @@ try {
   await p.goto(url);await library();assert(await card.isDisabled());
   await act(p.getByRole('button',{name:/タイトルへ/}));await act(p.getByRole('button',{name:/ミックスラッシュ/}));
   await p.evaluate(k=>window.__seekLicensed(k),mode.id);
-  const host=p.locator(mode.shell);await host.waitFor();
+  const host=p.locator(mode.shell);
+  for(let i=0;i<100&&!await host.count();i++)await p.clock.runFor(25);
+  await host.waitFor();
   const lcd=host.locator('.arduboy-display');await lcd.waitFor();
   const panel=await lcd.boundingBox();assert(panel);
   if(width>height)assert(Math.abs(panel.x+panel.width/2-width/2)<=1.5,'horizontal LCD center '+mode.type);
