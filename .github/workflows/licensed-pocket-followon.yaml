@@ -1,0 +1,71 @@
+name: Licensed Pocket follow-on checks
+on:
+  push:
+    branches: [codex/mini-game-rush-pocket-next-wave]
+permissions:
+  contents: read
+jobs:
+  source-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Native and WASM parity and exact distributed nuggets
+        run: |
+          FLAPPY_NATIVE=1 sh scripts/build-pocket-flappy-ball.sh /tmp/flappy-native
+          sh scripts/build-pocket-flappy-ball.sh /tmp/flappy.wasm
+          cmp /tmp/flappy.wasm public/arcade/flappy-ball/core.wasm
+          node scripts/test-pocket-flappy-ball.mjs /tmp/flappy-native /tmp/flappy.wasm
+          PAWN_NATIVE=1 sh scripts/build-pocket-pawn-path.sh /tmp/pawn-native
+          sh scripts/build-pocket-pawn-path.sh /tmp/pawn.wasm
+          cmp /tmp/pawn.wasm public/arcade/pawn-path/core.wasm
+          node scripts/test-pocket-pawn-path.mjs /tmp/pawn-native /tmp/pawn.wasm
+          g++ -O2 -DWATERLINE_TEST -std=c++17 vendor/willems-waternet/rules.cpp vendor/willems-waternet/adapter.cpp vendor/willems-waternet/smoke.cpp -o /tmp/waterline-native
+          /tmp/waterline-native
+          sh scripts/build-waterline-pilot.sh /tmp/waterline.wasm
+          cmp /tmp/waterline.wasm public/arcade/waterline-pilot/core.wasm
+          sh scripts/build-waterline-pilot.sh /tmp/waterline-test.wasm -DWATERLINE_TEST -Wl,--export=waternet_test_move -Wl,--export=waternet_test_cell
+          node scripts/test-waterline-wasm-pilot.mjs /tmp/waterline.wasm /tmp/waterline-test.wasm
+  full-application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      QA_OUTPUT: /tmp/native-pocket-next
+      SPIRE_SCREENSHOTS: /tmp/native-pocket-next/hopper
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run typecheck
+      - run: pnpm run audit:english:gate
+      - run: node scripts/report-mini-game-rush-catalog.mjs /tmp/mini-game-rush-catalog.csv
+      - run: node scripts/test-licensed-pocket-wave-engine.mjs
+      - name: Original and kana LCD with actual browser input
+        run: |
+          node scripts/test-pocket-hopper-visual.mjs
+          node scripts/test-pocket-breakout-v-lcd.mjs
+          node scripts/test-pocket-flappy-ball-browser.mjs
+          node scripts/test-pocket-pawn-path-browser.mjs
+          node scripts/test-waterline-browser-pilot.mjs public/arcade/waterline-pilot/core.wasm
+      - name: Ordinary native trials unlock the exact full editions
+        run: |
+          node scripts/test-hopper-rush-browser-pilot.mjs public/arcade/hopper-pilot/core.wasm
+          node scripts/test-licensed-pocket-wave-browser.mjs
+          node scripts/test-pocket-flappy-ball-rush-browser.mjs
+          node scripts/test-pocket-puzzle-followon-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-pocket-followon-browser-proof
+          path: /tmp/native-pocket-next/**/*.png
+          if-no-files-found: ignore

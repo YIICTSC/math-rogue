@@ -1,0 +1,65 @@
+{
+  "repository": "https://github.com/franalvarez21/PawnPath",
+  "commit": "2f9444ed24fd322a803f18c9fe090ad36877cffb",
+  "catalogId": "Puzzle/PawnPath.hex",
+  "license": "BSD-3-Clause",
+  "extracts": {
+    "Dungeon-native.inc": {
+      "source": "PawnPath/src/maze/Dungeon.h",
+      "blob": "cc05c50bb171737b2ec259be57b7291d8d7b8ef9",
+      "lines": [
+        [
+          105,
+          231
+        ],
+        [
+          378,
+          725
+        ],
+        [
+          767,
+          818
+        ]
+      ],
+      "sha256": "2e2c59bb474292c9e865e6f2d1ac6d641c0b56eb82524e8ad9ff2c4baf8b877a"
+    },
+    "Actions-native.inc": {
+      "source": "PawnPath/src/maze/Actions.h",
+      "blob": "5a7b9ab1c3c555ea0b2e3af67278234905f5f1c4",
+      "lines": [
+        [
+          2,
+          56
+        ]
+      ],
+      "sha256": "a7be43cd049d6b6ca57375480347acb50479834b7c849b85c935b9f029a8c433"
+    },
+    "Stats-native-head.inc": {
+      "source": "PawnPath/src/utils/Stats.h",
+      "blob": "97d680885fde84632858e4a04dc9fd59ab9c1dc9",
+      "lines": [
+        [
+          1,
+          68
+        ]
+      ],
+      "sha256": "a913798d110385314b6ea1b19608dcd9bd56bba5910dec0e7378a9d27ba3c590"
+    },
+    "Stats-native-tick.inc": {
+      "source": "PawnPath/src/utils/Stats.h",
+      "blob": "97d680885fde84632858e4a04dc9fd59ab9c1dc9",
+      "lines": [
+        [
+          94,
+          105
+        ]
+      ],
+      "sha256": "c24b42b503dcd272e3f94b9c7c75810245fde144b0e7d722e16be8c677951159"
+    },
+    "LICENSE": {
+      "source": "LICENSE",
+      "blob": "6a38b50ab4552acb5aaefeec9680edf63d074652",
+      "sha256": "5c9491980164d31aad409b950c31eb5bf1a7d1f3f17c836164f210b08743962e"
+    }
+  }
+}

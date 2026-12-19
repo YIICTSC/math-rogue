@@ -1,0 +1,7 @@
+Flappy Ball gameplay-only native WASM for Spellwing Courier
+Original pinned source: MLXXXp/FlappyBall@263e70f240a6811541c3794d2d27bf8323d347a6
+Compiler: Ubuntu clang 21.1.8 + LLD
+Size: 2844 bytes
+SHA-256: baf1a1af794ebc1156bc349cd9fdf7e5335b0befb73e5230e151307b51fb6101
+Attribution/conditions/disclaimer: ../../licenses/martinez-allen-flappy-ball-BSD-3-Clause.txt
+Reproduce: sh scripts/build-pocket-flappy-ball.sh /tmp/flappy-port.wasm

@@ -69,6 +69,27 @@ const nativeRules = {
     course:'Rushは固定種の最初の閉鎖。図鑑は連続する閉鎖と記録狙い',
     art:'オリジナル128×64の洞窟と生物部の先輩。元ゲームの画像・音源なし',
   },
+  'pocket-flappy-ball': {
+    id:'flappy-ball-source-gates',inputs:'A・B・上下／Z・X・矢印で羽ばたく',
+    decision:'固定小数点の重力とすき間に合わせて、上昇と落下を調整',
+    clear:'元のFlappy Ballコアで門を1つ通る',miss:'門や床との衝突・時間切れ',
+    course:'Rushは再現できる固定種。図鑑では5門ごとに狭まる連続コース',
+    art:'オリジナル128×64の魔法便と門。元ゲームの画像・音源なし',
+  },
+  'pocket-waterline': {
+    id:'waternet-native-connectivity',inputs:'十字キーで管を選び、Aを離して回転',
+    decision:'水の届く向きと管の接続を読み、全25マスへ通水させる',
+    clear:'元のWaternet由来の判定で25マス全てに通水',miss:'制限時間切れ',
+    course:'Rushは固定のとてもやさしい回転問題。図鑑は回転・スライド・複合・ランダム',
+    art:'オリジナル128×64の水路とかな。元ゲームの画像・音源なし',
+  },
+  'pocket-pawn-path': {
+    id:'pawn-path-native-fragile-tiles',inputs:'Aで出発し、十字キー／矢印で一歩ずつ移動',
+    decision:'崩れる床を踏み抜く前にルートを選び、旗の点灯状態を読む',
+    clear:'元のPawn Path由来の判定で3本の旗をすべて点灯',miss:'元の判定で体力消失・時間切れ',
+    course:'RushはCLASSIC最初の独自盤。図鑑は全36コースとENDLESS',
+    art:'オリジナル128×64の学園マップと旗。元ゲームの画像・音源なし',
+  },
 };
 for(const id of Object.keys(nativeRules))assert(RUSH_ORIGINAL_ENTRIES.some(entry=>entry.game.id===id),'Catalog rule without a live native game: '+id);
 

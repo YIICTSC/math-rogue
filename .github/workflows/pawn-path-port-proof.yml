@@ -1,0 +1,37 @@
+name: Pawn Path licensed core proof
+on:
+  push:
+    branches: [codex/pocket-pawn-path-native]
+    paths:
+      - 'vendor/pawn-path/**'
+      - 'vendor/pawn-path-web/**'
+      - 'public/arcade/pawn-path/**'
+      - 'public/licenses/fran-alvarez-pawn-path-BSD-3-Clause.txt'
+      - 'scripts/*pocket-pawn-path*'
+      - 'scripts/fixtures/pocket-pawn-path-*'
+      - '.github/workflows/pawn-path-port-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native-and-browser-kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/pawn-path
+            vendor/pawn-path-web
+            scripts
+            public/arcade/pawn-path
+            public/licenses
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify source, complete campaigns and native-to-WASM parity
+        run: |
+          PAWN_NATIVE=1 sh scripts/build-pocket-pawn-path.sh /tmp/pawn-path-native
+          sh scripts/build-pocket-pawn-path.sh /tmp/pawn-path.wasm
+          node scripts/test-pocket-pawn-path.mjs /tmp/pawn-path-native /tmp/pawn-path.wasm
+          sha256sum /tmp/pawn-path.wasm
+          clang++ --version | head -1
+          cmp /tmp/pawn-path.wasm public/arcade/pawn-path/core.wasm

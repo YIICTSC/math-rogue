@@ -1,0 +1,6 @@
+Waterline / 学ロ水路, based on Waternet (Arduboy) by Willems Davy.
+Pinned source: https://github.com/joyrider3774/waternet_arduboy/blob/2f5e8ce47f9bb292a8c30fdf04f91988f0c2a300/source/waternet/src/level.cpp
+Original copyright and MIT permission are retained verbatim in COPYING.txt.
+This WASM is compiled from source; no game ROM/HEX, original maps, graphics, sound or fonts are distributed.
+Waterline offers ROTATE, SLIDE and ROSLID, five difficulty tracks of 25 new boards per mode and endless Random. New independent solved trees, shuffle, browser menus, pixel display, optional palette and local progress are Learning Rogue work.
+Source: vendor/willems-waternet/. Build: scripts/build-waterline-pilot.sh.

@@ -1,0 +1,5 @@
+Waterline edition kernel. This is compiled MIT-derived game-rule source, never a cartridge ROM.
+Build: sh scripts/build-waterline-pilot.sh /tmp/waterline.wasm
+SHA-256 092fb1190548d305a0db7054ace338feee2c68612b67b693e8ea1ab5d1a1f6aa
+Kernel size: 10038 bytes. Two independent builds compare byte-for-byte in CI.
+Released kernel has no third-party imports and no test/solution exports.

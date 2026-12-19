@@ -46,7 +46,7 @@
 .bv-pilot[data-bv-embedded] .bv-help{font-size:clamp(10px,2.5vw,12px)}
 
 /* Native game labels, not the surrounding menu or the hardware controls. */
-.bv-screen .bv-lcd-count{line-height:1.16;white-space:nowrap}
+.bv-screen .bv-screen-message[lang="ja"] .bv-lcd-count{line-height:1.16;white-space:nowrap}
 .bv-pilot [data-pocket-native] .bv-screen .bv-lcd-kana{
  display:inline-block;vertical-align:-.12em;height:.9em;max-height:none;max-width:100%;image-rendering:pixelated;
 }
