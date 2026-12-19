@@ -15,9 +15,12 @@ const source=[
   "import {createRoot} from 'react-dom/client';",
   "import {PocketDeviceFrame} from "+JSON.stringify(cabinet)+";",
   "import {WaterlinePilot} from "+JSON.stringify(dock)+";",
-  "function Pilot(){const [value,set]=React.useState('original');return <>",
+  "const opts=new URLSearchParams(location.search),trial=opts.has('trial'), languageMode=opts.has('en')?'ENGLISH':opts.has('hira')?'HIRAGANA':'JAPANESE';",
+  "window.waterTrial={ready:0,score:[],result:[]};",
+  "function Pilot(){const [value,set]=React.useState('original'),[paused,setPause]=React.useState(false);return <>",
   " <button id='palette-test' onClick={()=>set(v=>v==='original'?'pocket':'original')}>Switch color</button>",
-  " <WaterlinePilot seed={31} palette={value} renderDevice={slots=><PocketDeviceFrame {...slots}/>}/>",
+  " {trial&&<button id='pause-trial' onClick={()=>setPause(v=>!v)}>{paused?'Resume test':'Pause test'}</button>}",
+  " <WaterlinePilot seed={31} palette={value} languageMode={languageMode} embedded={trial} paused={paused} onPlayable={()=>window.waterTrial.ready++} onScore={n=>window.waterTrial.score.push(n)} onTrialEnd={trial?(won=>window.waterTrial.result.push(won)):undefined} renderDevice={slots=><PocketDeviceFrame {...slots}/>}/>",
   " </>};createRoot(document.querySelector('#root')).render(<Pilot/>);",
 ].join('\n');
 const bundle=await build({stdin:{contents:source,loader:'tsx',resolveDir:process.cwd()},bundle:true,
@@ -30,7 +33,7 @@ const server=createServer((req,res)=>{
   if(path===root+'pilot.css'){res.setHeader('Content-Type','text/css');return res.end(css);}
   if(path!==root){res.writeHead(404);return res.end();}
   res.setHeader('Content-Type','text/html');
-  res.end('<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#111;font-family:sans-serif}#palette-test{position:absolute;top:0;left:0;z-index:99;opacity:0.01;font-size:1px;width:12px;height:12px}</style><link rel="stylesheet" href="'+root+'pilot.css"><div id="root"></div><script defer src="'+root+'pilot.js"></script></html>');
+  res.end('<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width,initial-scale=1"><style>#pause-trial{position:absolute;bottom:0;left:0;z-index:99}body{margin:0;background:#111;font-family:sans-serif}#palette-test{position:absolute;top:0;left:0;z-index:99;opacity:0.01;font-size:1px;width:12px;height:12px}</style><link rel="stylesheet" href="'+root+'pilot.css"><div id="root"></div><script defer src="'+root+'pilot.js"></script></html>');
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const executablePath=process.env.CHROMIUM_PATH||undefined;
@@ -159,4 +162,53 @@ try{
  await migration.keyboard.press('ArrowRight');
  await migration.locator('[data-waterline-mode="1"][data-waterline-unlocked="1"]').waitFor();
  await migration.close();console.log('PASS Waterline legacy Normal unlock migration; no cross-track grants');
+
+ for(const touch of [false,true]){
+  const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:800},hasTouch:touch,isMobile:touch});
+  await page.goto(url+'?trial=1&en=1',{waitUntil:'domcontentloaded'});
+  const ui=page.locator('.waterline-pilot');
+  await page.locator('[data-waterline-trial="true"][data-waterline-phase="4"]').waitFor();
+  const attrs=async()=>ui.evaluate(el=>[el.lang,...['Mode','Difficulty','Moves','Stage','Phase','Connected','X','Y'].map(k=>+el.dataset['waterline'+k])]);
+  assert.deepEqual((await attrs()).slice(0,6),['en',0,0,0,1,4]);
+  assert.equal(await page.getByRole('button',{name:'Left',exact:true}).count(),1);
+  assert.equal(await page.getByText('Release A to turn pipes and connect the entire board.').count(),1);
+  assert.equal(await ui.locator('.arduboy-case-reset').count(),0);
+  assert.equal(await ui.locator('[data-water-button="32"]').getAttribute('aria-disabled'),'true');
+  const move=async k=>{
+    if(touch)await ui.locator('[data-water-button="'+k+'"]').tap({force:true});
+    else await page.keyboard.press(keys[k]);
+    await page.evaluate(()=>new Promise(requestAnimationFrame));
+  };
+  await ui.focus();await move(32);assert.equal((await attrs())[5],4);assert.equal((await attrs())[3],0);
+  await page.locator('#pause-trial').click();await ui.focus();await move(16);
+  assert.equal((await attrs())[3],0,'input while paused cannot move');
+  await page.locator('#pause-trial').click();await ui.focus();
+  const moveTo=async (attr,q,backward,forward)=>{
+    for(let n=0;n<6;n++){
+      const at=Number(await ui.getAttribute('data-waterline-'+attr));
+      if(at===q)return;
+      await move(at<q?forward:backward);
+    }
+    assert.fail('movement did not reach selected pipe');
+  };
+  for(const op of [594,545,578,548]){
+   await moveTo('x',(op&15)-1,1,2);await moveTo('y',((op>>4)&15)-1,4,8);
+   for(let j=0;j<(op>>8);j++)await move(16);
+  }
+  await page.locator('[data-waterline-trial="true"][data-waterline-phase="6"]').waitFor();
+  const proof=await page.evaluate(k=>({events:window.waterTrial,saved:localStorage.getItem(k)}),campaignKey);
+  assert.equal(proof.events.ready,1);assert.equal(proof.events.score.at(-1),25);
+  assert.deepEqual(proof.events.result,[true]);assert.equal(proof.saved,null);
+  await move(16);await move(32);
+  assert.equal((await attrs())[5],6);
+  assert.deepEqual(await page.evaluate(()=>window.waterTrial.result),[true]);
+  if(out)await ui.screenshot({path:join(out,'rush-trial-finished-'+(touch?'touch':'keyboard')+'.png')});
+  await page.close();
+ }
+ const hira=await browser.newPage();
+ await hira.goto(url+'?hira=1',{waitUntil:'domcontentloaded'});
+ await hira.getByRole('heading',{name:'がくロ すいろ'}).waitFor();
+ await hira.getByRole('button',{name:'ひだり',exact:true}).waitFor();
+ await hira.close();
+ console.log('PASS source-based Rush trial: keyboard + touch, pause isolation, one win, no campaign save, localized accessible labels');
 }finally{await browser.close();await new Promise(r=>server.close(r));}

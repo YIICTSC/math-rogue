@@ -1,27 +1,23 @@
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import {WATER_W,WATER_H,WATER_KEYS,loadWaterlineCore,waterlineSnapshot,type WaterCore,type WaterlineScreen,type WaterlinePalette} from './waterlineCore';
 import {drawWaterline} from './waterlineVisual';
+import type {LanguageMode} from '../../../../types';
+import {gameText} from '../../copy';
+import {waterCopy,waterText} from './waterlineCopy';
 import './waterline.css';
 
 export type WaterlineDeviceSlots={lcd:ReactNode;directions:ReactNode;actions:ReactNode;menu:ReactNode;native:true;compact:boolean};
 type Props={
-  seed?:number;palette?:WaterlinePalette;coreUrl?:string;embedded?:boolean;onBack?:()=>void;
+  seed?:number;palette?:WaterlinePalette;coreUrl?:string;embedded?:boolean;paused?:boolean;languageMode?:LanguageMode;onBack?:()=>void;
   renderDevice?:(slots:WaterlineDeviceSlots)=>ReactNode;onClear?:(stage:number,moves:number)=>void;
+  /** With embedded, a one-attempt, source-based ROTATE scene. The host owns timeout. */
+  onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(linked:number)=>void;
 };
 const shortcuts:Readonly<Record<string,number>>={
   ArrowLeft:1,ArrowRight:2,ArrowUp:4,ArrowDown:8,a:1,d:2,w:4,s:8,z:16,x:32,Enter:16,Escape:32,
 };
 const progressKey='learning-rogue:pocket-waterline:campaign:v2';
 const legacyKey='learning-rogue:pocket-waterline:rotate:v1';
-const modes=['回転','スライド','回転＋スライド'];
-const difficulties=['とてもやさしい','やさしい','ふつう','むずかしい','とてもむずかしい','ランダム'];
-const playHints=['Aを離して管を回す。','周りの矢印に合わせてAを離し、列や行をずらす。','管は回転、周りの矢印は列・行をずらす。'];
-const message=(s:WaterlineScreen)=>['スタート',modes[s.mode]+'モード',difficulties[s.difficulty],
-  s.difficulty===5?'ランダムの盤面':'レベル '+s.stage+'／'+s.stageCount,
-  '水路をつなぐ','終了しますか？','水路がつながった','全25面達成'][s.phase];
-const hint=(s:WaterlineScreen)=>['Aでスタート','十字キーで遊び方を選び、Aで決定。',
-  '十字キーで難しさを選び、Aで決定。',s.difficulty===5?'左右で別の盤面。Aで開始。':'左右でレベルを選び、Aで開始。',
-  '十字キーで移動。'+playHints[s.mode]+' Bで中断。','Aで再開、Bでレベル選択へ。','Aで次の面へ。','A／Bでタイトルへ。'][s.phase];
 function readProgress():number[]{
   const base=Array<number>(15).fill(1);
   try{
@@ -44,46 +40,59 @@ const pressMask=(pad:Gamepad)=>{
   if(pad.buttons[1]?.pressed)mask|=32;
   return mask;
 };
-export function WaterlinePilot({seed=31,palette='original',coreUrl,embedded=false,onBack,renderDevice,onClear}:Props){
+export function WaterlinePilot({seed=31,palette='original',languageMode='JAPANESE',coreUrl,embedded=false,paused=false,onBack,renderDevice,onClear,onPlayable,onTrialEnd,onScore}:Props){
   const panel=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),native=useRef<WaterCore|null>(null);
   const inputs=useRef(new Map<string,number>()),padInput=useRef(0),applied=useRef(0),previous=useRef<string>('');
   const lastNativePointer=useRef<{button:number;at:number}|null>(null);
-  const clearHook=useRef(onClear);clearHook.current=onClear;
+  const trial=embedded&&!!onTrialEnd;
+  const blocked=useRef(paused);blocked.current=paused;
+  const callbacks=useRef({onClear,onPlayable,onTrialEnd,onScore});
+  callbacks.current={onClear,onPlayable,onTrialEnd,onScore};
+  const ready=useRef(false),finished=useRef(false),lastLinked=useRef(-1),waitPadRelease=useRef(false);
   const stored=useRef<number[]>(Array<number>(15).fill(1)),lastPhase=useRef(0);
   const [screen,setScreen]=useState<WaterlineScreen>(),[error,setError]=useState(false);
-  const device=Boolean(renderDevice);
+  const device=Boolean(renderDevice), l=(c:Parameters<typeof gameText>[1])=>gameText(languageMode,c);
+  const copy=waterText(languageMode,screen,trial);
   const cancel=()=>{
-    inputs.current.clear();padInput.current=0;applied.current=0;native.current?.waternet_cancel_input();
+    inputs.current.clear();padInput.current=0;applied.current=0;waitPadRelease.current=true;
+    native.current?.waternet_cancel_input();
   };
   const publish=(core:WaterCore)=>{
     const s=waterlineSnapshot(core),key=JSON.stringify(s);
     if(key!==previous.current){previous.current=key;setScreen(s);}
-    if(s.progress.some((n,i)=>n>stored.current[i])){
+    if(!trial&&s.progress.some((n,i)=>n>stored.current[i])){
       const previousProgress=readProgress();
       stored.current=s.progress.map((n,i)=>Math.max(n,stored.current[i],previousProgress[i]));
       try{localStorage.setItem(progressKey,JSON.stringify(stored.current));}catch{/* tab play still works */}
     }
-    if(lastPhase.current!==6&&s.phase===6)clearHook.current?.(s.stage,s.moves);
+    if(trial&&s.phase>=4){
+      if(!ready.current){ready.current=true;callbacks.current.onPlayable?.();}
+      if(s.connected!==lastLinked.current){lastLinked.current=s.connected;callbacks.current.onScore?.(s.connected);}
+      if(!finished.current&&s.phase===6){finished.current=true;callbacks.current.onTrialEnd?.(true);}
+    }else if(lastPhase.current!==6&&s.phase===6)callbacks.current.onClear?.(s.stage,s.moves);
     lastPhase.current=s.phase;
   };
   const emit=(extra=0)=>{
-    const core=native.current;if(!core)return;
+    const core=native.current;if(!core||blocked.current||finished.current)return;
     let mask=padInput.current|extra;inputs.current.forEach(k=>{mask|=k;});
+    if(trial)mask&=~WATER_KEYS.b;
     if(mask!==applied.current){applied.current=mask;core.waternet_tick(mask);publish(core);}
   };
   const pulse=(mask:number)=>{emit(mask);emit();};
-  const down=(key:string,mask:number)=>{if(!native.current)return;inputs.current.set(key,mask);emit();};
+  const down=(key:string,mask:number)=>{if(!native.current||blocked.current||finished.current||(trial&&mask===WATER_KEYS.b))return;inputs.current.set(key,mask);emit();};
   const up=(key:string)=>{if(inputs.current.delete(key))emit();};
   useEffect(()=>{
     const opts=new AbortController();let frame=0;
-    setScreen(undefined);setError(false);previous.current='';lastPhase.current=0;cancel();
+    setScreen(undefined);setError(false);previous.current='';lastPhase.current=0;
+    ready.current=false;finished.current=false;lastLinked.current=-1;cancel();
     const gamepad=()=>{
       if(opts.signal.aborted)return;
-      if(!document.hidden){
+      if(!document.hidden&&!blocked.current&&!finished.current){
         try{
           const pad=Array.from(navigator.getGamepads?.()??[]).find(x=>x?.connected);
           const bits=pad?pressMask(pad):0;
-          if(bits!==padInput.current){padInput.current=bits;emit();}
+          if(waitPadRelease.current){if(!bits)waitPadRelease.current=false;}
+          else if(bits!==padInput.current){padInput.current=bits;emit();}
         }catch{/* unsupported hardware / iframe policy */}
       }
       frame=requestAnimationFrame(gamepad);
@@ -94,19 +103,30 @@ export function WaterlinePilot({seed=31,palette='original',coreUrl,embedded=fals
     void loadWaterlineCore(url,opts.signal).then(core=>{
       if(opts.signal.aborted)return;
       native.current=core;core.waternet_reset(seed);
-      stored.current=readProgress();
-      stored.current.forEach((n,i)=>core.waternet_restore_track(i,n));publish(core);
-      if(!panel.current?.contains(document.activeElement))panel.current?.focus({preventScroll:true});
+      if(trial){
+        // Real released-edge inputs: title → ROTATE → Very Easy → Level 1.
+        // The fixed seed presents a 5×5 network without any external save data.
+        for(const control of [16,16,1,1,16,16]){core.waternet_tick(control);core.waternet_tick(0);}
+      }else{
+        stored.current=readProgress();
+        stored.current.forEach((n,i)=>core.waternet_restore_track(i,n));
+      }
+      publish(core);
+      if(!blocked.current&&!panel.current?.contains(document.activeElement))panel.current?.focus({preventScroll:true});
       frame=requestAnimationFrame(gamepad);
     }).catch(()=>{if(!opts.signal.aborted)setError(true);});
     return ()=>{
       opts.abort();cancelAnimationFrame(frame);cancel();native.current=null;
       window.removeEventListener('blur',clearKeys);document.removeEventListener('visibilitychange',clearKeys);
     };
-  },[seed,coreUrl]);
+  },[seed,coreUrl,trial]);
   useEffect(()=>{
-    const g=canvas.current?.getContext('2d');if(g&&screen)drawWaterline(g,screen,palette);
-  },[screen,palette,device]);
+    cancel();
+    if(!paused&&trial&&native.current&&!finished.current&&!panel.current?.contains(document.activeElement))panel.current?.focus({preventScroll:true});
+  },[paused,trial]);
+  useEffect(()=>{
+    const g=canvas.current?.getContext('2d');if(g&&screen)drawWaterline(g,screen,palette,trial);
+  },[screen,palette,device,trial]);
   const key=(e:KeyboardEvent<HTMLElement>,pressed:boolean)=>{
     if(e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
     if(e.key==='Enter'&&e.target instanceof HTMLButtonElement)return;
@@ -115,7 +135,7 @@ export function WaterlinePilot({seed=31,palette='original',coreUrl,embedded=fals
     if(pressed&&!e.repeat)down(e.code,m);else if(!pressed)up(e.code);
   };
   const press=(e:PointerEvent<HTMLButtonElement>,m:number)=>{
-    if(e.button!==0||!screen)return;
+    if(e.button!==0||!screen||blocked.current||finished.current||(trial&&m===WATER_KEYS.b))return;
     lastNativePointer.current={button:m,at:performance.now()};
     e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);down('p'+e.pointerId,m);
   };
@@ -125,7 +145,7 @@ export function WaterlinePilot({seed=31,palette='original',coreUrl,embedded=fals
     if(pressed&&!e.repeat)down('button:'+e.code,m);else if(!pressed)up('button:'+e.code);
   };
   const control=(label:string,glyph:string,m:number)=><button type="button" key={m} className={device?'arduboy-control':undefined}
-    data-water-button={m} aria-label={label} disabled={!screen} onPointerDown={e=>press(e,m)}
+    data-water-button={m} aria-label={label} disabled={!screen} aria-disabled={paused||(trial&&(m===WATER_KEYS.b||screen?.phase===6))||undefined} onPointerDown={e=>press(e,m)}
     onPointerUp={e=>{lastNativePointer.current={button:m,at:performance.now()};up('p'+e.pointerId);}} onPointerCancel={cancel}
     onKeyDown={e=>activate(e,m,true)} onKeyUp={e=>activate(e,m,false)}
     onLostPointerCapture={e=>{if(inputs.current.has('p'+e.pointerId))cancel();}}
@@ -137,26 +157,26 @@ export function WaterlinePilot({seed=31,palette='original',coreUrl,embedded=fals
       if(e.detail===0&&!event.pointerType&&!event.sourceCapabilities?.firesTouchEvents&&
         !(prior?.button===m&&performance.now()-prior.at<350))pulse(m);
     }}>{device&&m<16?null:glyph}</button>;
-  const directions=[control('上','▲',WATER_KEYS.up),control('左','◀',WATER_KEYS.left),control('下','▼',WATER_KEYS.down),control('右','▶',WATER_KEYS.right)];
+  const directions=[control(l(waterCopy.up),'▲',WATER_KEYS.up),control(l(waterCopy.left),'◀',WATER_KEYS.left),control(l(waterCopy.down),'▼',WATER_KEYS.down),control(l(waterCopy.right),'▶',WATER_KEYS.right)];
   const actions=[control('A','A',WATER_KEYS.a),control('B','B',WATER_KEYS.b)];
-  const frame=<canvas ref={canvas} width={WATER_W} height={WATER_H} aria-label="左に水路盤面、右に手数と通水数"/>;
-  const menu=<button type="button" className={device?'arduboy-case-reset':undefined} onClick={()=>pulse(WATER_KEYS.b)} disabled={!screen}>MENU</button>;
+  const frame=<canvas ref={canvas} width={WATER_W} height={WATER_H} aria-label={l(waterCopy.canvas)}/>;
+  const menu=trial?null:<button type="button" className={device?'arduboy-case-reset':undefined} onClick={()=>pulse(WATER_KEYS.b)} disabled={!screen}>MENU</button>;
   return <section ref={panel} tabIndex={0} className={device?'waterline-pilot arduboy-device':'waterline-pilot'}
     data-waterline-phase={screen?.phase} data-waterline-stage={screen?.stage} data-waterline-moves={screen?.moves}
     data-waterline-x={screen?.x} data-waterline-y={screen?.y} data-waterline-connected={screen?.connected}
     data-waterline-unlocked={screen?.unlocked} data-waterline-mode={screen?.mode} data-waterline-difficulty={screen?.difficulty}
     data-waterline-random-index={screen?.randomIndex} data-waterline-complete={screen?.complete||undefined}
-    data-waterline-device={device||undefined} aria-label="学ロ水路・水路パズル"
+    data-waterline-device={device||undefined} data-waterline-trial={trial||undefined} aria-label={l(waterCopy.title)} lang={languageMode==='ENGLISH'?'en':'ja'}
     onKeyDown={e=>key(e,true)} onKeyUp={e=>key(e,false)}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))cancel();}}>
-    {!embedded&&<header>{onBack&&<button type="button" onClick={onBack}>戻る</button>}<h1>学ロ水路</h1></header>}
+    {!embedded&&<header>{onBack&&<button type="button" onClick={onBack}>{l(waterCopy.back)}</button>}<h1>{l(waterCopy.title)}</h1></header>}
     <figure>{renderDevice?renderDevice({lcd:frame,directions,actions,menu,native:true,compact:embedded}):frame}
-      <figcaption aria-live="polite">{error?'水路を読み込めませんでした':!screen?'読み込み中…':message(screen)}</figcaption></figure>
-    <p>{screen?hint(screen):'学ロ水路・水路パズル'}</p>
-    {!device&&<div className="waterline-buttons" aria-label="ゲーム操作">{directions}{actions}</div>}
-    {!embedded&&<footer>原作 Waternet © Willems Davy ·{' '}
+      <figcaption aria-live="polite">{error?l(waterCopy.error):copy.status}</figcaption></figure>
+    <p>{copy.hint}</p>
+    {!device&&<div className="waterline-buttons" aria-label={l(waterCopy.controls)}>{directions}{actions}</div>}
+    {!embedded&&<footer>{l(waterCopy.original)}{' '}Waternet © Willems Davy ·{' '}
       <a href={import.meta.env.BASE_URL+'arcade/waterline-pilot/COPYING.txt'} target="_blank" rel="noopener noreferrer">MIT</a>
-      {' · '}<a href={import.meta.env.BASE_URL+'arcade/waterline-pilot/SOURCE.txt'} target="_blank" rel="noopener noreferrer">出典</a>
+      {' · '}<a href={import.meta.env.BASE_URL+'arcade/waterline-pilot/SOURCE.txt'} target="_blank" rel="noopener noreferrer">{l(waterCopy.source)}</a>
     </footer>}
   </section>;
 }

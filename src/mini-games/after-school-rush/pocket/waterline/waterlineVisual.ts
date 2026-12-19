@@ -42,7 +42,7 @@ function stageName(s:WaterlineScreen){
   return s.difficulty===5?'NEW SPRING':s.mode===0&&s.difficulty===2&&s.stage<=3
     ?['SEEDBEDS','TERRACES','WINDING'][s.stage-1]:districts[Math.floor((s.stage-1)/5)];
 }
-export function drawWaterline(ctx:CanvasRenderingContext2D,screen:WaterlineScreen,palette:WaterlinePalette='original'){
+export function drawWaterline(ctx:CanvasRenderingContext2D,screen:WaterlineScreen,palette:WaterlinePalette='original',trial=false){
   const c=ink[palette],p:Plot=(x,y,w,h,shade)=>{ctx.fillStyle=shade;ctx.fillRect(x,y,w,h);};
   const label=(s:string,x:number,y:number,k=1,i:string=c.copy)=>word(p,s,x,y,k,i);
   const center=(s:string,y:number,k=1)=>label(s,(WATER_W-width(s,k))>>1,y,k);
@@ -100,7 +100,7 @@ export function drawWaterline(ctx:CanvasRenderingContext2D,screen:WaterlineScree
     if(screen.phase===5){
       label('QUIT?',hud,24,2);label('A RESUME',hud,42);label('B LEAVE',hud,52);
     }else{
-      label('CLEAR',hud,23,2);label('A NEXT',hud,41);
+      label('CLEAR',hud,23,2);label(trial?'ALL LINKED':'A NEXT',hud,41);
       label('MOVES '+String(screen.moves).slice(-4),hud,52,1,c.muted);
     }
   }

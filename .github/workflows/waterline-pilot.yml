@@ -40,7 +40,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           sparse-checkout: |
-            src/mini-games/after-school-rush/pocket/waterline
+            src/mini-games/after-school-rush
+            src/types.ts
             src/mini-games/arduboy
             scripts
       - uses: actions/setup-node@v6
