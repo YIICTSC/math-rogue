@@ -140,7 +140,7 @@ const cometInk:Original={
           const option=canStepInk(board,cell);
           const vector=arrows.get(cell);
           const arrow=vector===undefined?'':ARROWS[transformedDirection(vector,form)];
-          const stamp=ordered.indexOf(cell);
+          const stamp=ordered.findIndex(stampCell=>stampCell===cell);
           if(walls.has(cell))return piece(n('▧'),'muted',true);
           if(cell===current)return piece(L('筆'+arrow,'Ink'+arrow,'ふで'+arrow),'good',!option);
           if(cell===goal)return piece(L('門','Exit','もん'),option?'good':'warn',!option);
