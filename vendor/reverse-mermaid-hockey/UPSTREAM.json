@@ -1,0 +1,36 @@
+{
+  "repository": "https://github.com/T-arg/ID-31-RMH",
+  "revision": "300c97fcbd1a7b34eff0977fb3ebb39f4a6bcd44",
+  "source": {
+    "path": "RMH_AB/playfield.h",
+    "blob": "f28392270291d5ab57943714bf88f01d5416a302",
+    "excerpts": {
+      "serve-random.inc": [
+        38,
+        47
+      ],
+      "score-corners.inc": [
+        237,
+        256
+      ],
+      "puck-motion.inc": [
+        274,
+        319
+      ]
+    }
+  },
+  "scope": "Unmodified puck direction, motion/wall tracking, and four-corner score only",
+  "license": {
+    "path": "LICENSE",
+    "blob": "552626b3f708381770aa99ec85a47f118791cdbc",
+    "id": "MIT"
+  },
+  "catalog": {
+    "title": "Reverse Mermaid Hockey",
+    "path": "Sports/ReverseMermaidHockey.hex"
+  },
+  "excluded": [
+    "original character sprites, original player and AI code, playfield/draw/sound/menus/endings/ROM",
+    "Arduboy2/ATM and hardware/save code"
+  ]
+}

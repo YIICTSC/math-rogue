@@ -1,0 +1,40 @@
+name: Reverse Mermaid Hockey licensed puck proof
+on:
+  push:
+    branches: [codex/pocket-reverse-mermaid-hockey-native]
+    paths:
+      - 'vendor/reverse-mermaid-hockey/**'
+      - 'vendor/reverse-mermaid-hockey-web/**'
+      - 'scripts/*pocket-reverse-mermaid-hockey*'
+      - 'public/arcade/reverse-mermaid-hockey/**'
+      - 'public/licenses/team-arg-reverse-mermaid-hockey-MIT.txt'
+      - '.github/workflows/reverse-mermaid-hockey-port-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+            vendor/reverse-mermaid-hockey
+            vendor/reverse-mermaid-hockey-web
+            public/arcade/reverse-mermaid-hockey
+            public/licenses
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify signed puck motion, scores and reproducibility
+        run: |
+          RMH_NATIVE=1 sh scripts/build-pocket-reverse-mermaid-hockey.sh /tmp/rmh-native
+          sh scripts/build-pocket-reverse-mermaid-hockey.sh /tmp/rmh-port.wasm
+          node scripts/test-pocket-reverse-mermaid-hockey.mjs /tmp/rmh-native /tmp/rmh-port.wasm
+          sha256sum /tmp/rmh-port.wasm
+          clang++ --version | head -1
+          if [ -f public/arcade/reverse-mermaid-hockey/core.wasm ]; then
+            cmp /tmp/rmh-port.wasm public/arcade/reverse-mermaid-hockey/core.wasm
+          else
+            echo "RMH_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/rmh-port.wasm)"
+          fi
