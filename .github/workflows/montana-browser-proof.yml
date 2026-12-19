@@ -1,0 +1,39 @@
+name: Montana standalone browser proof
+on:
+  push:
+    branches: [codex/pocket-montana-browser-proof]
+    paths: ['.github/workflows/montana-browser-proof.yml']
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/mini-games/after-school-rush/pocket/lcdKana.ts
+            src/mini-games/after-school-rush/pocket/montana
+            public/arcade/montana
+            public/licenses/frank-van-de-ven-montana-MIT.txt
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Exercise original rules and the shared case in isolated Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/montana-proof"
+          npm --prefix "$RUNNER_TEMP/montana-proof" install --no-audit --no-fund --ignore-scripts react@19.2.0 react-dom@19.2.0 vite@7.2.4 playwright@1.61.1 @sparticuz/chromium@137.0.1
+          ln -s "$RUNNER_TEMP/montana-proof/node_modules" node_modules
+          export CHROMIUM_PATH="$(node --input-type=module -e "import chromium from '@sparticuz/chromium'; console.log(await chromium.executablePath())")"
+          export QA_OUTPUT="$RUNNER_TEMP/montana-proof/screens"
+          node scripts/test-pocket-montana-browser.mjs
+      - uses: actions/upload-artifact@v7
+        if: success()
+        with:
+          name: montana-standalone-browser-proof
+          path: ${{ runner.temp }}/montana-proof/screens
