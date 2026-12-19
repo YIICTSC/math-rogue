@@ -42,6 +42,7 @@ jobs:
       - run: node scripts/test-after-school-rush-rotation.mjs
       - run: node scripts/test-rush-pocket.mjs
       - run: node scripts/test-rush-pocket-puzzles.mjs
+      - run: node scripts/test-rush-pocket-full-puzzles.mjs
       - run: node scripts/test-rush-pocket-motion.mjs
       - run: node scripts/test-rush-pocket-motion-campaign.mjs
       - run: node scripts/test-rush-pocket-campaigns.mjs

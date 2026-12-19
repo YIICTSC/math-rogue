@@ -59,7 +59,7 @@ const MARQUEE: Prop[] = ['coin', 'raspberry', 'slime', 'books', 'shield', 'hourg
 
 export default function AfterSchoolRush({
   onBack, problemMode = GameMode.MIXED, problemModePool, answerMode, assignment, onAnswerResult,
-  languageMode = 'JAPANESE',
+  languageMode = 'JAPANESE', debugPreview, isUiPreview,
 }: MiniGameComponentProps) {
   const [stage, setStage] = useState<Stage>({ tag: 'lobby' });
   useRecentMiniGameGameplay(stage.tag === 'play');
@@ -124,7 +124,7 @@ export default function AfterSchoolRush({
     if ((next.tag !== 'play' && next.tag !== 'ready') || next.pausedAt !== undefined) heldKeys.current.clear();
     stageRef.current = next;
     setStage(next);
-    if(next.tag==='play'&&old.tag==='ready'&&next.run.mode.kind==='rush')commitPocket(next.round.entry.key,{kind:'encounter',mode:'rush'});
+    if(!debugPreview&&!isUiPreview&&next.tag==='play'&&old.tag==='ready'&&next.run.mode.kind==='rush')commitPocket(next.round.entry.key,{kind:'encounter',mode:'rush'});
     const currentEdition=editionRef.current;
     if(next.tag==='results'&&old.tag!=='results'&&currentEdition&&next.run.wins)commitPocket(currentEdition.base.key,{kind:'result',stage:currentEdition.level+1,score:currentEdition.total+next.run.score});
     if (next.tag === 'play' && next.run.mode.kind === 'story'
