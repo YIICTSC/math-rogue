@@ -1,4 +1,4 @@
-import {sceneMusic} from './chronicleMusic';
+import {createChronicleMusicSession,engagedChronicleGuardian,sceneMusic,type ChronicleGuardianKind,type ChronicleMusicScene} from './chronicleMusic';
 import { InkPress } from './FieldResearchDesk';
 import { ChronicleSlotDesk, NewChronicleAdventure } from './ChronicleSlotDesk';
 import { ChronicleWaystation } from './ChronicleWaystation';
@@ -9,6 +9,7 @@ import type {MobilityAction} from './chronicleMobility';
 import { ChronicleScorePanel } from './ChronicleScorePanel';
 import type { ScoreInput } from './chronicleScorePlay';
 import type { AilmentId } from './chronicleScoreStatus';
+import { hasTechniqueCast, TECHNIQUE_NOTE_WORDS, verifiedCastCue } from './chronicleTechniqueJournal';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Droplets, Footprints, Feather, Flag, Gem, Heart, Map as MapIcon, Sparkles, Sword, SlidersHorizontal } from 'lucide-react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
@@ -82,6 +83,7 @@ import './chronicleActionControls.css';
 
 type Text = readonly [japanese: string, hiragana: string, english: string];
 const message = {
+  ...TECHNIQUE_NOTE_WORDS,
   ...FINAL_ECHO_WORDS,
   ...reachMessages,...crownMessages,...spineMessages,...destinationMessages,...marketLoreMessages,
   readMarketStall:['立ち話・札を読む','はなし・ふだを よむ','Listen / read'],
@@ -489,12 +491,13 @@ const scoreHud=(game:Game)=>({
  charge:Math.ceil(game.score.amount/4)*4,notice:game.score.notice,
  effects:(Object.keys(game.score.ailments) as AilmentId[]).map(id=>[id,Math.ceil(game.score.ailments[id]!.remaining/60)] as const),
 });
-const getHud=(game:Game)=>({
+const getHud=(game:Game,previous?:{room:Game['progress']['room'];musicGuardian?:ChronicleGuardianKind})=>({
   mobilityReady:game.mobility.ready,mobilityFolded:game.mobility.folded,mobilityWard:game.mobility.ward,
   mobilityCharged:game.mobility.charge>=29,mobilityHooked:!!game.mobility.rope,mobilityMessage:game.mobility.message,
   ...game.progress, echoGoal:finalEchoGoal(game.progress,game.finalEchoScene),echoPhase:!!game.finalEchoScene, starTide:game.starTide, gravity:game.player.gravity, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
   classroomPhase:game.classroomPhase, classroomCenter:game.progress.room==='rememberedClassroom'&&game.player.x>=548,
   bossType:game.cantor?'cantor':game.lastBell?'lastBell':game.gateWarden?'gateWarden':game.warden?'warden':game.bell?'bell':game.prism?'prism':undefined,
+  musicGuardian:engagedChronicleGuardian(game.guardian,game.player,previous?.room===game.progress.room?previous.musicGuardian:undefined),
   bossMode:game.cantor?.mode??currentBoss(game)?.mode,bossHp:game.cantor?.hp??currentBoss(game)?.hp??0,
   cantorTone:game.cantor?.tone,
   mp:game.combat.mp,maxMp:game.combat.maxMp,weapon:game.combat.weapon,face:game.player.face,
@@ -607,7 +610,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     const current=game.current;
     if(!current||!rosterOpen.current)return;
     if(selectChronicleHero(current,id)){
-      const next=getHud(current);shown.current=next;setHud(next);
+      const next=getHud(current,shown.current??undefined);shown.current=next;setHud(next);
       setSaveError(!syncSave(current));
       // A missing dedicated guest cue remains silent instead of borrowing another speaker.
       playChronicleVoice(id,'swap');
@@ -639,7 +642,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const changeEquipment=(slot:EquipmentSlot,id:string|null)=>{
     const current=game.current;
     if(!current||!equipmentOpen.current||practice.current||!equipFieldItem(current.progress,slot,id))return false;
-    const nextHud=getHud(current);shown.current=nextHud;setHud(nextHud);
+    const nextHud=getHud(current,shown.current??undefined);shown.current=nextHud;setHud(nextHud);
     setSaveError(!syncSave(current));
     return true;
   };
@@ -647,13 +650,6 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     resetInput();meetingOpen.current=false;setMeeting(null);setDialogueIndex(0);
   };
   const [hud,setHud]=useState<ReturnType<typeof getHud>>();
-  const music=sceneMusic(hud?.room,hud?.bossType,hud?.bossMode);
-  const musicScene=useRef<ReturnType<typeof audioService.acquireBgmScene>|undefined>(undefined);
-  useEffect(()=>{
-    if(musicScene.current)musicScene.current.update(music,{mode:'NEW'});
-    else musicScene.current=audioService.acquireBgmScene(music,{mode:'NEW'},25);
-  },[music]);
-  useEffect(()=>()=>{musicScene.current?.();musicScene.current=undefined;},[]);
   const [titleSave,setTitleSave]=useState(readChronicleSave);
   const hasSave=!!titleSave;
   const [panel,setPanel]=useState<'practice'|'daybreak'|null>(null);
@@ -661,15 +657,24 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const echoPractice=useRef(false);
   const endingOpen=meeting==='daybreak'||panel==='daybreak';
   useEffect(()=>{
-    if(endingOpen)return audioService.acquireBgmScene('pixel-rpg-ending',{mode:'NEW'},30);
-  },[endingOpen]);
-  useEffect(()=>{
     if(!panel)return;
     const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')setPanel(null);};
     window.addEventListener('keydown',escape);
     return ()=>window.removeEventListener('keydown',escape);
   },[panel]);
   const [lesson,setLesson]=useState(false);
+  const musicStory:ChronicleMusicScene|undefined=endingOpen?'credits':lesson?'lesson':
+    meeting==='akari'||meeting==='renArrival'?'recruitment':
+    meeting==='belfryRefrain'?'reunion':meeting==='notebook'?'notebook':
+    hud?.room==='bellHomeLanding'&&hud.echoPhase?
+      hud.finalEcho?.epilogue==='letter'?'echoLetter':hud.finalEcho?.epilogue==='quiet'?'echoQuiet':'echoRescue':undefined;
+  const music=sceneMusic(hud?.room,hud?.bossType,hud?.bossMode,{scene:musicStory,guardian:hud?.musicGuardian});
+  const musicSession=useRef<ReturnType<typeof createChronicleMusicSession>|undefined>(undefined);
+  useEffect(()=>{
+    musicSession.current??=createChronicleMusicSession((cue,options,priority)=>audioService.acquireBgmScene(cue,options,priority));
+    musicSession.current.set(music);
+  },[music]);
+  useEffect(()=>()=>{musicSession.current?.dispose();musicSession.current=undefined;},[]);
   const [error,setError]=useState(false);
   const [viewWidth,setViewWidth]=useState(viewportWidth);
   const fullscreen=viewWidth!==PORTRAIT_WIDTH;
@@ -799,13 +804,14 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             const priorBell=current.lastBell?.mode, priorCantor=current.cantor?.mode, restoredNote=current.progress.belfryMemory;
             const previousGateMode=current.gateWarden?.mode;
             const previousClassroomPhase=current.classroomPhase, notebookRead=current.progress.classroomMemory;
-            const previousBurst=current.burst, previousCast=current.combat.cast, alreadyRecruited=current.progress.renJoined;
+            const previousBurst=current.burst, previousCast=current.combat.lastCast, alreadyRecruited=current.progress.renJoined;
             holdThrough.current=lightJump(currentControls.current,current.tick,taps.has('jump'),holdThrough.current);
             stepChronicle(current,{direction,heldJump:commands.includes('jump')||holdThrough.current>current.tick,dive:commands.includes('dive')||taps.has('dive'),jump:taps.has('jump'),
               attack:taps.has('attack'),dash:taps.has('dash'),mobility:mobilityTap.current,interact:(!practice.current||echoPractice.current&&isFinalEchoAction(interactionAt(current)))&&taps.has('interact'),swap:taps.has('swap'),
               commandDirection:combatEdge&&combatEdge!=='technique'?combatEdge:null,technique:combatEdge==='technique',score:scoreTaps.current.shift()});
             taps.clear();mobilityTap.current=undefined;
-            if(current.combat.cast&&current.combat.cast!==previousCast)playEffect(current.combat.cast.id===current.combat.spell?'flash':'shockwave');
+            const castCue=current.combat.lastCast&&current.combat.lastCast!==previousCast?verifiedCastCue(current.combat.lastCast):null;
+            if(castCue)playEffect(castCue.cue==='spell'?'flash':'shockwave');
             if(priorBell!==current.lastBell?.mode&&current.lastBell){
               playEffect(current.lastBell.mode==='pulse'?'shockwave':current.lastBell.mode==='open'?'flash':'wind');
             }
@@ -842,10 +848,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
               current.notice==='bellDefeated'||current.notice==='wardenDefeated'||current.notice==='gateDefeated'||current.notice==='belfryMemory');
             if(victory)playChronicleVoice(voiceHero,'victory');
             else if(hp>current.player.hearts||current.notice==='defeat'&&previousNotice!=='defeat')playChronicleVoice(voiceHero,'hurt');
-            else if(current.combat.cast&&current.combat.cast!==previousCast){
-              const techniqueId=current.combat.cast.id;
-              playChronicleVoice(voiceHero,techniqueId===current.combat.spell?'spell':'finisher',techniqueId);
-            }
+            else if(castCue)playChronicleVoice(castCue.hero,castCue.cue,castCue.id);
             else if(current.player.attack>attack)playChronicleVoice(voiceHero,'attack');
             else if(hero!==voiceHero)playChronicleVoice(voiceHero,'swap');
             else if(!dash&&current.player.dash>0)playChronicleVoice(voiceHero,'dash');
@@ -878,7 +881,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           }
         }else accumulator=0;
         last=now;
-        const view=getHud(current), old=shown.current;
+        const old=shown.current, view=getHud(current,old??undefined);
         if(!old||Object.keys(view).some((key)=>view[key as keyof typeof view]!==old[key as keyof typeof view])){
           shown.current=view;
           setHud(view);
@@ -1061,8 +1064,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const techniqueFeedback=hud?.castFeedback==='lowMp'?t('techniqueLowMp'):hud?.castFeedback==='cooldown'?t('techniqueCooldown'):
     hud?.lastTechnique?label(CHRONICLE_TECHNIQUES[hud.lastTechnique].label,languageMode):null;
   const galleryArt=viewWidth===PORTRAIT_WIDTH?portraitArt:resonanceArt;
-  const switchButton=hud?.akariJoined&&<button className="rc-switch" ref={rosterButton} {...instant(partyReady?toggleRoster:()=>tap('swap'))} disabled={error||!!meeting}
-            aria-label={`${t(partyReady?'crossoverRoster':'switchHero')} · ${t(hud.hero)}`} aria-haspopup={partyReady?'dialog':undefined}><ChronicleActionIcon glyph="swap"/>{fullscreen?t('switchHero'):t(hud.hero)}</button>;
+  const switchButton=hud?.akariJoined&&<button className={fullscreen?'rc-switch rc-emblem rc-emblem--swap':'rc-switch'} ref={rosterButton} {...instant(partyReady?toggleRoster:()=>tap('swap'))} disabled={error||!!meeting}
+            aria-label={`${t(partyReady?'crossoverRoster':'switchHero')} · ${t(hud.hero)}`} aria-haspopup={partyReady?'dialog':undefined}><ChronicleActionIcon glyph="swap"/><span className={fullscreen?'rc-emblem-caption':undefined}>{fullscreen?t('switchHero'):t(hud.hero)}</span></button>;
   const interactButton=hud?.interaction&&(!practice.current||echoPractice.current&&isFinalEchoAction(hud?.interaction))&&<button className="rc-interact" {...instant(()=>tap('interact'))} disabled={error||!!meeting}><ChronicleActionIcon glyph="hand"/>{t(interactionLabel)} <kbd>{key('interact')}</kbd></button>;
   return <main className="re-chronicle" data-adventure-screen data-gamepad-navigation-root data-rc-touch-hand={controlProfile.hand} data-rc-high-contrast={controlProfile.contrast||undefined}
     lang={languageMode==='ENGLISH'?'en':'ja'}>
@@ -1113,7 +1116,6 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           onClick={toggleEquipment} disabled={error} aria-label={t('equipment')} title={`${t('equipment')} (${key('equipment')} / LT)`}>
           <ChronicleActionIcon glyph="gear"/>
         </button>}
-        {fullscreen&&switchButton}
         <button ref={techniquesButton} className="rc-technique-meter" onClick={toggleTechniques}
           disabled={error} aria-label={t('techniqueGuide')} title={`${t('techniqueGuide')} (${key('guide')})`}>
           <span aria-hidden="true">MP {hud.mp}</span><progress max={hud.maxMp} value={hud.mp} aria-label={`MP ${hud.mp}/${hud.maxMp}`}/>
@@ -1174,22 +1176,25 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         {showTechniques&&combatProfile&&<section className="rc-technique-guide" role="dialog" aria-modal="true"
           aria-label={t('techniqueGuide')} data-gamepad-modal>
           <div className="rc-technique-guide-card">
-            <header><div><small>{t(hud.hero)} · {label(combatProfile.label,languageMode)}</small><h2>{t('techniqueGuide')}</h2></div>
+            <header><div><small>{t(hud.hero)} · {t('techniqueStyle')}: {label(combatProfile.label,languageMode)}</small><h2>{t('techniqueGuide')}</h2></div>
               <button onClick={toggleTechniques} data-gamepad-back data-gamepad-autofocus autoFocus>{t('back')}</button></header>
+            <p data-technique-notebook>{t('techniqueNotes')} · {t(hud.techniqueJournal?.scores.includes(hud.hero)?'techniqueDiscovered':'techniqueUnseen')}</p>
             <div className="rc-technique-guide-moves">
               <article><small>{t('techniqueCast')}</small>
                 <h3>{label(CHRONICLE_TECHNIQUES[combatProfile.spell].label,languageMode)}</h3>
                 <kbd>{key('cast')} / RT</kbd><span>MP {CHRONICLE_TECHNIQUES[combatProfile.spell].cost}</span>
+                <small data-technique-studied={hasTechniqueCast(hud,hud.hero,combatProfile.spell)}>{t(hasTechniqueCast(hud,hud.hero,combatProfile.spell)?'techniqueProven':'techniqueReady')}</small>
                 <p>{t('techniquePlain')}</p>
               </article>
               <article><small>{t('techniqueFinish')}</small>
                 <h3>{label(CHRONICLE_TECHNIQUES[combatProfile.finisher].label,languageMode)}</h3>
                 <kbd>{combatCommandKeys(combatProfile.command,hud.face).join(' · ')} · {key('cast')} / RT</kbd>
                 <span>MP {CHRONICLE_TECHNIQUES[combatProfile.finisher].cost}</span>
+                <small data-technique-studied={hasTechniqueCast(hud,hud.hero,combatProfile.finisher)}>{t(hasTechniqueCast(hud,hud.hero,combatProfile.finisher)?'techniqueProven':'techniqueReady')}</small>
                 <p>{t('techniqueInput')}</p>
               </article>
             </div>
-            <p>{t('techniqueRegen')}</p>
+            <p>{t('techniqueRegen')}</p><small>{t('techniqueNoteHint')}</small>
           </div>
         </section>}
         {showMap&&<ChronicleMap progress={hud} notes={getChronicleFieldNotes(hud)} language={languageMode} name={t} onClose={toggleMap}/>}
@@ -1231,6 +1236,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             <ChronicleActionIcon glyph={guest?(guest.design.style==='bow'?'staff':guest.design.style==='shield'?'gear':guest.design.style):hud.hero==='akari'?'staff':hud.hero==='ren'?'spear':'blade'}/>
             <span className="rc-emblem-caption">{guest?label(guest.design.normal,languageMode):t(hud.hero==='akari'?'starShot':hud.hero==='ren'?'renThrust':'slash')}</span>
           </button>
+          {fullscreen&&switchButton}
           <button className="rc-technique-cast rc-emblem rc-emblem--cast" onPointerDown={event=>{if(event.button===0){event.preventDefault();cast();}}}
             onClick={event=>{if(event.detail===0)cast();}} disabled={error||!!meeting} title={t('techniqueControls')}>
             <ChronicleActionIcon glyph="spell"/><span className="rc-emblem-caption">{t('techniqueButton')}</span>

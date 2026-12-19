@@ -96,3 +96,17 @@
   .re-chronicle .rc-hud .rc-location p { font-size: .72rem; align-items: start; overflow-wrap: anywhere; }
   .re-chronicle .rc-hud .rc-location p svg { margin-top: .1rem; }
 }
+ 
+/* The switch belongs to the action pad beside Cast, not the spell-guide MP meter.
+   Keep the three original columns anchored and reserve a real hit target on either hand. */
+.rc-controls button.rc-emblem--swap {--seal-mid:#5a413b;--seal-edge:#edbb82;}
+@media (pointer:coarse), (max-width:850px) {
+  .rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) {
+    grid-template-columns:44px 44px 49px 58px;
+  }
+  .rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) .rc-emblem--dash {grid-area:1/2;}
+  .rc-field[data-fullscreen] .rc-actions .rc-emblem--swap {grid-area:2/1;}
+  .rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) .rc-emblem--cast {grid-area:2/2;}
+  .rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) .rc-emblem--attack {grid-area:1/3/3/4;}
+  .rc-field[data-fullscreen] .rc-actions:has(.rc-emblem--swap) .rc-emblem--jump {grid-area:1/4/3/5;}
+}

@@ -20,22 +20,27 @@ for(const [width,height] of [[844,390],[1366,768],[390,844],[667,375]]){
  await p.locator('canvas[data-re-chronicle-player-x]').waitFor();
  await p.locator('.rc-illustrations').waitFor();
  await p.locator('.rc-switch').waitFor();
- const geo=await p.evaluate(()=>Object.fromEntries(['.rc-view canvas','.rc-illustrations','.rc-actions','.rc-interact','.rc-hud','.rc-switch','.rc-technique-meter'].map(s=>{
+ const geo=await p.evaluate(()=>Object.fromEntries(['.rc-view canvas','.rc-illustrations','.rc-actions','.rc-interact','.rc-hud','.rc-switch','.rc-emblem--cast'].map(s=>{
  const el=document.querySelector(s);
  if(!el)return [s,null];
  const {x,y,width,height}=el.getBoundingClientRect();
  return [s,[x,y,width,height]];
  })));
  console.log(width,JSON.stringify(geo));
- await p.screenshot({path:'/tmp/rc-screen-'+width+'.jpg'});
+ if(process.env.RC_VIEWPORT_SCREENSHOTS) await p.screenshot({path:'/tmp/rc-screen-'+width+'.jpg'});
  if(width>height){
-   const [sx,sy,sw]=geo['.rc-switch'],[tx,ty]=geo['.rc-technique-meter'];
+   const [sx,sy,sw]=geo['.rc-switch'],[tx,ty]=geo['.rc-emblem--cast'];
    assert(sx+sw<=tx && tx-sx-sw<20 && Math.abs(sy-ty)<15);
+   assert.equal(await p.locator('.rc-actions .rc-switch + .rc-emblem--cast').innerText(),'術・技');
    assert.equal(await p.locator('.rc-switch').innerText(),'交代');
    assert.deepEqual(geo['.rc-view canvas'],[0,0,width,height]);
    assert.deepEqual(geo['.rc-illustrations'],geo['.rc-view canvas']);
-   const [x,y,w,h]=geo['.rc-interact'],[ax,ay,aw]=geo['.rc-actions'];
-   assert(y+h<=ay&&x+w>ax&&x<ax+aw&&x+w<=width);
+   // The portrait walk deliberately ended outside the checkpoint.
+   if(width!==667) assert.ok(geo['.rc-interact']);
+   if(geo['.rc-interact']){
+     const [x,y,w,h]=geo['.rc-interact'],[ax,ay,aw]=geo['.rc-actions'];
+     assert(y+h<=ay&&x+w>ax&&x<ax+aw&&x+w<=width);
+   }
    if(width===844){
      const session=await p.context().newCDPSession(p);
      const touch=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
@@ -51,6 +56,16 @@ for(const [width,height] of [[844,390],[1366,768],[390,844],[667,375]]){
    await p.locator('.rc-switch').tap();
    await p.locator('[data-re-chronicle-hero="'+(width===1366?'akari':'ronin')+'"]').waitFor();
  }else{
+   // Leave the actual checkpoint so the interaction buttons unmount in the game, not just in CSS.
+   const pads=p.locator('.rc-context .rc-interact');
+   assert.equal(await pads.count(),1);
+   {
+     await p.keyboard.down('ArrowRight');
+     try{await pads.waitFor({state:'detached',timeout:60000});}finally{await p.keyboard.up('ArrowRight');}
+     const moved=await p.locator('.rc-view canvas').first().boundingBox();
+     assert.deepEqual([moved.x,moved.y,moved.width,moved.height],geo['.rc-view canvas']);
+     console.log('portrait: real action disappeared, canvas unchanged',moved);
+   }
    const context=p.locator('.rc-context');
    await context.evaluate(el=>el.style.display='none');
    const after=await p.locator('.rc-view canvas').first().boundingBox();
@@ -58,4 +73,13 @@ for(const [width,height] of [[844,390],[1366,768],[390,844],[667,375]]){
    await context.evaluate(el=>el.style.removeProperty('display'));
  }
 }
+// On a mirrored pad the cast button also needs a dedicated, on-screen neighbour.
+await p.locator('[data-rc-open-controls]').click();
+await p.locator('select[data-rc-pref="hand"]').selectOption('left');
+await p.getByRole('dialog').getByRole('button',{name:'閉じる',exact:true}).click();
+const swap=await p.locator('.rc-actions .rc-switch').boundingBox(), cast=await p.locator('.rc-emblem--cast').boundingBox();
+const directions=await p.locator('.rc-directions').boundingBox();
+assert(swap.x>=0 && swap.x+swap.width<=cast.x && cast.x-swap.x-swap.width<20 && Math.abs(swap.y-cast.y)<15);
+assert(cast.x+cast.width<directions.x);
+console.log('left-handed',JSON.stringify({swap,cast,directions}));
 }finally{await b.close();await server.close()}

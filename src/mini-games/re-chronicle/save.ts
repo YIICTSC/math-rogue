@@ -1,5 +1,6 @@
 import { restoreFolio, type ChronicleFolio } from './chronicleFieldJournal.ts';
 import {restoreFinalEcho,type FinalEchoSaved} from './finalEcho.ts';
+import { restoreTechniqueJournal, type TechniqueJournal } from './chronicleTechniqueJournal.ts';
 import { DESTINATION_ROOMS,DESTINATION_ROUTES,isDestinationRoom,isDestinationRoute,verifyDestinationTrail } from './finalDistrictRegistry.ts';
 import { SPINE_ROOMS,SPINE_ROUTES,isSpineRoom,validBackstageSave } from './backstageSpineRegistry.ts';
 import { CHRONICLE_PRIMARY_KEY, chronicleSlotKey, selectedChronicleSlot } from './chronicleSaveSlots.ts';
@@ -32,6 +33,7 @@ export type RouteId = typeof ROUTE_IDS[number];
 
 export type ChronicleProgress = {
   fieldGear:FieldGear;
+  techniqueJournal?:TechniqueJournal;
   scorePack?:ScorePack;
   room: RoomId;
   cleared: boolean;
@@ -133,7 +135,7 @@ export function decodeChronicleSave(raw:string|null):ChronicleProgress|null {
     if (save.version < 3 && (room === 'cavern' || room === 'tree')) return null;
     const oldSawCourt = cleared || room === 'court' || room === 'basement';
     const base: ChronicleProgress = {
-      ...newChronicleProgress(), fieldGear:restoreFieldGear(save.fieldGear), ...(save.scorePack?{scorePack:restoreScorePack(save.scorePack)}:{}), room, cleared, leap, recovered, studied,
+      ...newChronicleProgress(), fieldGear:restoreFieldGear(save.fieldGear), ...(save.techniqueJournal?{techniqueJournal:restoreTechniqueJournal(save.techniqueJournal)}:{}), ...(save.scorePack?{scorePack:restoreScorePack(save.scorePack)}:{}), room, cleared, leap, recovered, studied,
       visited: [...new Set<RoomId>(['hall', room, ...(oldSawCourt ? ['court'] as const : [])])],
       discovered: oldSawCourt ? ['academy'] : [],
     };

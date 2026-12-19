@@ -3,6 +3,7 @@ import { folioStats } from './chronicleFieldJournal.ts';
 import { activeScoreAbility, advanceScore, advanceScoreGlyphs, interactScoreSupply, newScorePlay, type ScoreInput, type ScorePlay } from './chronicleScorePlay.ts';
 import { restoreScorePack, scoreSupplyAt } from './chronicleScorePack.ts';
 import {FINAL_ECHO_ROOM,FINAL_ECHO_LEDGES,applyFinalEchoAction,finalEchoAction,type FinalEchoScene,type FinalEchoAction,type FinalEchoNotice} from './finalEcho.ts';
+import { restoreTechniqueJournal, recordTechniqueCast, studyTechniqueScore, techniquePlateAt } from './chronicleTechniqueJournal.ts';
 import {rooftopMarketStallAt,isRooftopMarketRoom,type RooftopMarketRoomId} from './rooftopMarketRooms.ts';
 import {isDestinationRoute,isDestinationGate} from './finalDistrictRegistry.ts';
 import {MOBILITY_ROOM,MOBILITY_BENCH,newMobility,toggleMobilityKit,mobilityHitbox,mobilitySolids,mobilityPlatforms,mobilitySpeed,applyMobility,finishMobility,type MobilityAction,type MobilityState} from './chronicleMobility.ts';
@@ -85,7 +86,7 @@ type Guardian = Point & {
   hp: number; phase: 'watch' | 'charge' | 'lunge' | 'rest'; timer: number; face: -1 | 1; hit: number;
   strike?: 'sweep' | 'beam';
 };
-export type Notice = FinalEchoNotice | `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'insight'
+export type Notice = FinalEchoNotice | 'techniqueRead' | `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'insight'
   | 'hatchLocked' | 'sluiceLocked' | 'joined' | 'relay' | 'sluice' | 'rootDefeated'
   | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
@@ -95,7 +96,7 @@ export type Notice = FinalEchoNotice | `${RooftopMarketRoomId}MarketLore` | 'see
   | 'echoLocked' | 'classroomLocked' | 'notebookRestored' | 'daybreakLocked' | 'cantorAwake' | 'cantorGuard' | 'belfryMemory' | 'belfrySealLocked' | 'resonanceReturnLocked' | 'renJoined';
 type Projectile = Point & { vx: number; life: number; age?:number; guestColor?:number };
 
-export type Interaction = FinalEchoAction | 'scoreSupply' | 'mobilityBench' | 'readMarketStall' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
+export type Interaction = FinalEchoAction | 'studyTechnique' | 'scoreSupply' | 'mobilityBench' | 'readMarketStall' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
   | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
@@ -189,7 +190,7 @@ export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDT
     ? CLASSROOM_NOTEBOOK : room.save;
   return {
     progress: {
-      ...progress, fieldGear:restoreFieldGear(progress.fieldGear), ...(progress.scorePack?{scorePack:restoreScorePack(progress.scorePack)}:{}),
+      ...progress, fieldGear:restoreFieldGear(progress.fieldGear), techniqueJournal:restoreTechniqueJournal(progress.techniqueJournal), ...(progress.scorePack?{scorePack:restoreScorePack(progress.scorePack)}:{}),
       visited: [...new Set([...progress.visited, progress.room])],
       discovered: [...progress.discovered],
     },
@@ -314,6 +315,7 @@ export function interactionAt(game: Game): Interaction | null {
     if (progress.room === 'tree' && !progress.treeMemory) return 'treeMemory';
   }
   if(scoreSupplyAt(progress.room,player))return 'scoreSupply';
+  if(techniquePlateAt(progress.room,player))return 'studyTechnique';
   if(rooftopMarketStallAt(progress.room,player))return 'readMarketStall';
   return null;
 }
@@ -333,6 +335,9 @@ function interact(game: Game) {
       tell(game,result.notice);game.noticeTime=result.notice==='echoFlight'||action==='echoWindow'?336:184;
       break;
     }
+    case 'studyTechnique':
+      if(studyTechniqueScore(game.progress))game.saveNeeded=true;
+      tell(game,'techniqueRead');break;
     case 'readMarketStall':if(isRooftopMarketRoom(game.progress.room))tell(game,`${game.progress.room}MarketLore`);break;
     case 'mobilityBench':toggleMobilityKit(game.mobility,game.tick);break;
     case 'seedWheelClosed':case 'bellwellClosed':tell(game,action);break;
@@ -1263,6 +1268,7 @@ export function stepChronicle(game: Game, input: Input) {
   }
   const cast=takeChronicleCast(game.combat,!p.attack&&!p.hurt&&!p.dash,p.x,p.y-19*p.gravity,p.face,p.gravity);
   if(cast){
+    if(recordTechniqueCast(game.progress,cast))game.saveNeeded=true;
     const shielding=CHRONICLE_TECHNIQUES[cast.id].kind==='guard';
     game.burst={x:cast.x,y:cast.y,kind:shielding?'guard':'star',age:0};
     if(shielding)p.invulnerable=Math.max(p.invulnerable,CHRONICLE_TECHNIQUES[cast.id].life);

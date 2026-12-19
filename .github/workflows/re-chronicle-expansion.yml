@@ -43,4 +43,12 @@ jobs:
           for script in scripts/test-re-chronicle-{survey-kit,companions,waystations,save-slots,dungeons2,hundred-party}.mjs; do node "$script"; done
       - run: |
           for script in scripts/test-re-chronicle-{mobility,score-pack,field-journal}.mjs; do node "$script"; done
+      - name: Validate the stock soundtrack and technique journal
+        run: |
+          RC_MUSIC_ASSET_ROOT=public node scripts/test-re-chronicle-music.mjs
+          node scripts/test-re-chronicle-technique-journal.mjs
+      - name: Check recorded signal for every routine hero cue
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
+          node scripts/check-rechronicle-routine-audio.mjs
       - run: pnpm run typecheck
