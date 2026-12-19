@@ -1,0 +1,124 @@
+/* Original schematic panels: not a copy of either handheld game's graphics. */
+.asr-original[data-game="yard/greenhouse-valve-shift"] .asr-field {
+  --asr-floor:#297268;--asr-grid:#b2fff1;
+}
+.asr-original[data-game="yard/greenhouse-valve-shift"] .asr-original-controls button{
+  border:2px solid #90c6b6;color:#122c30;background:#e1faf2;
+  box-shadow:0 3px #194d51;font-variant-numeric:tabular-nums;
+}
+.asr-original[data-game="yard/greenhouse-valve-shift"] .asr-original-controls button[data-mark="warn"]{
+  background:#fecc7f;border-color:#874c29;color:#412219;
+}
+.asr-original[data-game="yard/greenhouse-valve-shift"] .asr-original-controls button[data-mark="good"]{
+  background:#a1ebcf;border-color:#286b63;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-field {
+  --asr-floor:#364380;--asr-grid:#ffc9a9;gap:.22rem;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-field .asr-object-position{
+  opacity:.25;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-field .asr-original-props{
+  max-width:min(100%,31rem);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:2px;align-items:stretch;margin-inline:auto;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-original-props .asr-original-piece {
+  min-height:0;min-width:0;padding:1px 2px;justify-content:center;border:1px solid #7181b4;
+  color:#e9e8fa;background:#263258;line-height:1.13;font-weight:800;font-family:ui-monospace,monospace;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-original-props .asr-original-piece:first-child{
+  grid-column:1/-1;padding:2px 4px;text-align:center;background:#293772;
+  font-family:inherit;letter-spacing:.015em;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-original-piece[data-mark="good"]{
+  background:#205e58;color:#e8fff2;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-original-piece[data-mark="warn"]{
+  background:#743940;color:#ffe7be;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-original-controls {
+  max-width:min(100%,31rem);
+  margin-inline:auto;
+}
+
+
+/* Keep the irrigation panel near the explanation, not at the bottom of an empty stage. */
+.asr-original[data-game="yard/greenhouse-valve-shift"] .asr-field[data-direct="true"]{
+  justify-content:center;
+  background:linear-gradient(0deg,#132c39bd,#1a4a4b55),radial-gradient(ellipse at 50% 0%,#6dafa0,#284c56 55%,#1d3149);
+}
+.asr-original[data-game="yard/greenhouse-valve-shift"] .asr-space-horizon{
+  display:none;
+}
+.asr-original[data-game="yard/greenhouse-valve-shift"] .asr-field::before{
+  content:"";position:absolute;pointer-events:none;inset:20% 13%;
+  border:2px solid #b1eee664;border-radius:16px;background:repeating-linear-gradient(90deg,#d3f9ed21 0 3px,transparent 3px 12%);
+  box-shadow:inset 0 0 30px #16314184;
+}
+.asr-original[data-game="yard/greenhouse-valve-shift"] .asr-original-controls button{
+  min-height:clamp(44px,8.2dvh,85px);
+}
+@media(max-height:480px){
+  .asr-original[data-game="yard/greenhouse-valve-shift"] .asr-original-controls button{min-height:44px}
+}
+
+.asr-original[data-game="store/magnet-lost-found"] .asr-field[data-direct="true"]{
+  justify-content:center;
+  background:radial-gradient(ellipse at 50% 5%,#434a72,#1e2440 72%);
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-space-horizon{
+  display:none;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-original-props .asr-original-piece{
+  min-height:clamp(24px,4dvh,38px);
+  font-size:clamp(.72rem,1.6vw,1.03rem);
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-original-props .asr-original-piece:first-child{
+  min-height:0;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-original-controls button{
+  min-height:44px;
+}
+@media (orientation:landscape) and (max-height:560px){
+  .asr-original[data-game="store/magnet-lost-found"] .asr-field[data-direct="true"]{
+    display:grid;grid-template-columns:minmax(0,1.25fr) minmax(160px,.75fr);
+    align-items:center;gap:.55rem;
+  }
+  .asr-original[data-game="store/magnet-lost-found"] .asr-field .asr-original-props{
+    grid-column:1;grid-row:1;
+  }
+  .asr-original[data-game="store/magnet-lost-found"] .asr-field .asr-original-controls{
+    grid-column:2;grid-row:1;
+  }
+  .asr-original[data-game="store/magnet-lost-found"] .asr-original-props .asr-original-piece{
+    min-height:clamp(16px,5.4dvh,26px);
+  }
+}
+
+@media (orientation:landscape) and (max-height:560px){
+  .asr-original[data-game="store/magnet-lost-found"] .asr-field[data-direct="true"]{
+    grid-template-rows:minmax(0,1fr);
+  }
+  .asr-original[data-game="store/magnet-lost-found"] .asr-field .asr-original-controls[data-count="6"]{
+    align-content:center;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:repeat(2,44px);
+    grid-auto-rows:44px;
+    gap:.2rem;
+  }
+  .asr-original[data-game="store/magnet-lost-found"] .asr-original-controls[data-count="6"] button{
+    box-sizing:border-box;
+    height:44px;min-height:44px;max-height:44px;
+    padding:2px;line-height:1.1;font-size:clamp(.64rem,1.7vw,.88rem);
+  }
+  .asr-original[data-game="store/magnet-lost-found"] .asr-original-controls[data-count="6"] button span{
+    font-size:inherit;line-height:1.1;
+  }
+  .asr-original[data-game="store/magnet-lost-found"] .asr-original-props .asr-original-piece{
+    box-sizing:border-box;min-height:0;height:clamp(16px,4.5dvh,23px);
+    align-items:center;
+  }
+}
+
+/* The preview cabinet keeps its monochrome mode for these authored schematics too. */
+.asr-root[data-pocket-active] .asr-original:is([data-game="yard/greenhouse-valve-shift"],[data-game="store/magnet-lost-found"]){filter:grayscale(1)}

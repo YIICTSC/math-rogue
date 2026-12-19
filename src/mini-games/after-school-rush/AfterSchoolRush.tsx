@@ -41,6 +41,7 @@ import './arcade.css';
 import './action/action.css';
 import './mix-rush.css';
 import './pocket/puzzles.css';
+import './pocket/serviceRounds.css';
 import './pocket/handheld.css';
 
 const TITLE_ART = 'sprites/after-school-rush/title-microgame-rush-cast-v3.webp';

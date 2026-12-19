@@ -1,5 +1,7 @@
 import { THEMES, type Entry } from '../catalog';
 import { loc, n, piece, type Original } from '../originals/model';
+import { POCKET_ROUTE_ROUNDS } from './spotlightRoutes';
+import { POCKET_SERVICE_ROUNDS } from './serviceRounds';
 import { POCKET_MOTION_ROUNDS } from './motion';
 import { POCKET_RUSH_PUZZLES } from './puzzles';
 import type { PocketCampaignPack } from './campaignModel';
@@ -41,6 +43,8 @@ export const POCKET_RUSH_ROUNDS:readonly {category:Exclude<RushCategory,'action'
  {category:'timing',entry:{chapter:6,key:THEMES[6].id+'/'+rhythm.id,game:rhythm}},
  ...POCKET_RUSH_PUZZLES,
  ...POCKET_MOTION_ROUNDS,
+ ...POCKET_ROUTE_ROUNDS,
+ ...POCKET_SERVICE_ROUNDS,
 ];
 
 const runs=[['屋上への一歩','First Step','おくじょうへの いっぽ'],['左回りの配達','Left Circuit','ひだりまわりの はいたつ'],['右回りの配達','Right Circuit','みぎまわりの はいたつ'],['雨上がりの屋上','After the Rain','あめあがりの おくじょう'],['最後の渡り廊下','The Last Catwalk','さいごの わたりろうか'],['校舎の鐘まで','The Rooftop Bell','こうしゃの かねまで']] as const;

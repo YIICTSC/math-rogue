@@ -66,7 +66,7 @@ export function OriginalBoard({
     : count > 5 ? Math.ceil(count / 2) : Math.max(1, count));
   const locked = Boolean(outcome || preview);
   const chosen = action && (outcome ? elapsed === action.at : elapsed - action.at < 350) ? action.index : -1;
-  const isPocketGrid=entry.key==='lab/twin-signal-patch'||entry.key==='roof/comet-ink-relay';
+  const isPocketGrid=Boolean(pocket&&mechanic.direct&&mechanic.layout==='grid'&&count>=9);
   const [landscapeTouch,setLandscapeTouch]=useState(false);
   useEffect(()=>{
     if(!isPocketGrid)return;
@@ -124,7 +124,7 @@ export function OriginalBoard({
       data-layout={mechanic.layout}
       data-genre={genre}
       data-asr-memory-phase={genre === 'memory' ? memorizing ? 'memorize' : 'recall' : undefined}
-      data-game={entry.key}
+      data-game={entry.key} data-pocket-grid={isPocketGrid ? true : undefined}
       data-view={view}
       data-set={set}
       data-motion={motion}
