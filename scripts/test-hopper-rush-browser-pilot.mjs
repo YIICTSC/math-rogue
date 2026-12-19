@@ -48,8 +48,18 @@ try {
  await p.locator('[data-spire-phase="1"]').waitFor();
  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('learning-rogue:hopper-spire:v1')||'null')?.encountered);
  const cabinet=p.locator('[data-spire-embedded] [data-pocket-native] .arduboy-console');await cabinet.waitFor();
- assert.equal(await cabinet.getByRole('button').count(),4);
+ assert.equal(await cabinet.getByRole('button').count(),6);
  for(const b of await cabinet.getByRole('button').all()) assert(await b.evaluate(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),width+'x'+height+' '+await b.getAttribute('aria-label'));
+ const nativeBox=await cabinet.locator('canvas').boundingBox();
+ if(width>height)assert(Math.abs(nativeBox.x+nativeBox.width/2-width/2)<=1);
+ else assert((await cabinet.boundingBox()).width>=width-36);
+ await p.getByRole('button',{name:'B 休止'}).tap();
+ await p.getByRole('dialog',{name:'一時停止'}).waitFor();
+ await p.locator('[data-spire-phase="4"]').waitFor();
+ const image=()=>cabinet.locator('canvas').evaluate(c=>c.toDataURL());
+ const still=await image();await p.waitForTimeout(180);assert.equal(await image(),still);
+ await p.locator('[data-asr-resume]').tap();
+ await p.locator('[data-spire-phase="1"]').waitFor();
  await p.screenshot({path:join(output,'spire-rush-'+width+'x'+height+'.png')});
  await p.reload();
  await roof();assert.equal(await p.locator(card).isDisabled(),false);
@@ -57,7 +67,7 @@ try {
  await p.locator('[data-spire-phase="1"]').waitFor();
  await p.getByRole('button',{name:'A 休止'}).tap();
  await p.locator('[data-spire-phase="4"]').waitFor();
- await p.getByRole('button',{name:'A 続ける'}).tap();
+ await p.getByRole('button',{name:'B 続ける'}).tap();
  await p.locator('[data-spire-phase="1"]').waitFor();
  await p.screenshot({path:join(output,'spire-encyclopedia-'+width+'x'+height+'.png')});
  await p.getByRole('button',{name:'戻る',exact:true}).tap();

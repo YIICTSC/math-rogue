@@ -36,15 +36,15 @@ try {
   const glass=spire.locator('[data-pocket-native] .arduboy-console');await glass.waitFor();
   const panel=await glass.locator('canvas').boundingBox();assert(panel&&Math.abs(panel.width/panel.height-2)<.015,JSON.stringify(panel));
   assert(await glass.evaluate(e=>getComputedStyle(e,'::after').content.includes('GAKURO POCKET')));
-  assert.equal(await glass.getByRole('button').count(),6);
+  assert.equal(await glass.getByRole('button').count(),7);
   for(const b of await glass.getByRole("button").all()) assert(await b.evaluate(e=>{const r=e.getBoundingClientRect(); return r.width>=44&&r.height>=44&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),width+"x"+height+" "+await b.getAttribute("aria-label"));
-  if(width>height){const left=await glass.getByRole('button',{name:'左',exact:true}).boundingBox();const right=await glass.getByRole('button',{name:'A 休止'}).boundingBox();assert(left.x+left.width<=panel.x&&panel.x+panel.width<=right.x);}
+  if(width>height){const left=await glass.getByRole('button',{name:'左',exact:true}).boundingBox();const right=await glass.getByRole('button',{name:'B 休止'}).boundingBox();assert(left.x+left.width<=panel.x&&panel.x+panel.width<=right.x);assert(Math.abs(panel.x+panel.width/2-width/2)<=1,'LCD is physically centered in landscape');}else{const housing=await glass.boundingBox();assert(housing.width>=width-22,'portrait housing fills the safe viewport width');}
   const probe=()=>p.locator('canvas').evaluate(c=>c.toDataURL());
   const start=await probe();assert(start.length>410);
   const a=p.getByRole('button',{name:'A 休止'});await (touch?a.tap():a.click());
   await p.locator('[data-spire-phase="4"]').waitFor();const frozen=await probe();
   await p.waitForTimeout(120);assert.equal(await probe(),frozen);
-  const resume=p.getByRole('button',{name:'A 続ける'});await (touch?resume.tap():resume.click());
+  const resume=p.getByRole('button',{name:'B 続ける'});await (touch?resume.tap():resume.click());
   await p.locator('[data-spire-phase="1"]').waitFor();
   if(touch){
    const r=p.getByRole('button',{name:'右',exact:true});const b=await r.boundingBox();
@@ -58,6 +58,15 @@ try {
   assert.notEqual(await probe(),frozen);
   for(const b of await spire.getByRole('button').all()){const r=await b.boundingBox();assert(r&&r.x>=0&&r.y>=0&&r.x+r.width<=width+.5&&r.y+r.height<=height+.5,JSON.stringify(r));}
   await p.screenshot({path:join(output,'spire-'+width+'x'+height+'.png')});
+  if(width===390){
+   await p.setViewportSize({width:844,height:390});
+   const flipped=await glass.locator('canvas').boundingBox();assert(Math.abs(flipped.x+flipped.width/2-422)<=1);
+   await p.waitForTimeout(550);
+   await p.getByRole('button',{name:'B 休止'}).tap();
+   await p.locator('[data-spire-phase="4"]').waitFor();
+   await p.getByRole('button',{name:'A 続ける'}).tap();
+   await p.locator('[data-spire-phase="1"]').waitFor();
+  }
   assert.deepEqual(errs,[]);
   await p.close();
  }

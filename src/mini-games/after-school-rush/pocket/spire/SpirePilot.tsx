@@ -5,21 +5,32 @@ import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import './spire.css';
 const KEYS:Record<string,number>={ArrowLeft:1,ArrowRight:2,ArrowUp:4,ArrowDown:8,a:1,d:2,w:4,s:8,z:16,x:32,Escape:16,Enter:16};
 const LABELS=['読書塔へ','踏み板を追え','灯りに到着','落下しました','一時停止'];
-export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,onPlayable,onTrialEnd,onScore}:{onBack:()=>void;seed?:number;limit?:number;paused?:boolean;embedded?:boolean;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void}){
+export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,onPlayable,onTrialEnd,onScore,onNativePause}:{onBack:()=>void;seed?:number;limit?:number;paused?:boolean;embedded?:boolean;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;onNativePause?:()=>void}){
  const canvas=useRef<HTMLCanvasElement>(null);
  const core=useRef<HopperCore|null>(null);
  const down=useRef(new Map<string,number>()),tap=useRef(0),phase=useRef(0);
  const [screen,setScreen]=useState(0),[error,setError]=useState(false),[ready,setReady]=useState(false);
  const end=useRef(false),observed=useRef(false),high=useRef(0);
- const callbacks=useRef({onPlayable,onTrialEnd,onScore,paused});callbacks.current={onPlayable,onTrialEnd,onScore,paused};
+ const callbacks=useRef({onPlayable,onTrialEnd,onScore,onNativePause,paused});callbacks.current={onPlayable,onTrialEnd,onScore,onNativePause,paused};
  useEffect(()=>{
   const controller=new AbortController();
-  let frame=0,last=0,carry=0;
+  let frame=0,last=0,carry=0,resumeMask=16;
+  let nativePauseSync:'await-pause'|'await-resume'|null=null;
   const blur=()=>{down.current.clear();tap.current=0;carry=0;last=0;};
   const paint=(now:number)=>{
    const c=core.current,g=canvas.current?.getContext('2d');
    if(!c||!g)return;
-   if(document.hidden||callbacks.current.paused){blur();frame=requestAnimationFrame(paint);return;}
+   if(document.hidden){blur();frame=requestAnimationFrame(paint);return;}
+   if(nativePauseSync==='await-pause'){
+    if(callbacks.current.paused)nativePauseSync='await-resume';
+    blur();frame=requestAnimationFrame(paint);return;
+   }
+   if(callbacks.current.paused){blur();frame=requestAnimationFrame(paint);return;}
+   if(nativePauseSync==='await-resume'){
+    // The Pause overlay serves both clocks; return to the native game through
+    // the same physical edge after releasing it, not by resetting its state.
+    c.hopper_tick(0);c.hopper_tick(resumeMask);nativePauseSync=null;
+   }
    if(last)carry+=Math.min(now-last,80);
    last=now;
    let pad=0;
@@ -36,7 +47,10 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,onP
    }
    while(carry>=1000/60&&!end.current){
     const keys=Array.from(down.current.values()).reduce((a,b)=>a|b,0)|pad|tap.current;
-    tap.current=0;c.hopper_tick(embedded?keys&15:keys);carry-=1000/60;
+    tap.current=0;c.hopper_tick(keys);carry-=1000/60;
+    if(embedded&&callbacks.current.onNativePause&&c.hopper_read(0)===4&&(keys&48)){
+     resumeMask=keys&48;nativePauseSync='await-pause';carry=0;callbacks.current.onNativePause();break;
+    }
    }
    if(end.current)carry=0;
    const s=snapshot(c);
@@ -52,7 +66,7 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,onP
   };
   const key=(event:KeyboardEvent,held:boolean)=>{
    if(event.altKey||event.ctrlKey||event.metaKey)return;
-   const value=KEYS[event.key];if(!value||callbacks.current.paused||embedded&&value>=16)return;
+   const value=KEYS[event.key];if(!value||callbacks.current.paused||embedded&&['Enter','Escape'].includes(event.key))return;
    if(event.target instanceof HTMLButtonElement&&(event.key==='Enter'||event.key==='Escape'))return;
    event.preventDefault();if(held)down.current.set(event.code,value);else down.current.delete(event.code);
   };
@@ -72,16 +86,18 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,onP
    lcd={<canvas ref={canvas} width={128} height={64} aria-label="主人公と、奥から近づく踏み板"/>}
    menu={!embedded&&<button type="button" className="arduboy-case-reset" aria-label="戻る" title="図鑑に戻る" onClick={onBack}>MENU</button>}
    directions={([['上',4],['左',1],['下',8],['右',2]] as const).map(([label,mask])=><button type="button" aria-label={label} className="arduboy-control" data-dir={mask} key={mask}
-    disabled={!ready} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);down.current.set('p'+e.pointerId,mask);}}
+    disabled={!ready||paused} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);down.current.set('p'+e.pointerId,mask);}}
     onLostPointerCapture={e=>down.current.delete('p'+e.pointerId)}
     onPointerUp={e=>down.current.delete('p'+e.pointerId)}
     onPointerCancel={e=>down.current.delete('p'+e.pointerId)}
     onClick={e=>{if(!e.detail)tap.current|=mask;}}
    />)}
-   actions={!embedded&&<button type="button" className="arduboy-control" aria-label={screen===3||end.current?'もう一度':screen===4?'A 続ける':'A 休止'} disabled={!ready} onClick={()=>{if(end.current)restart();else tap.current|=16;}}/>}
+   actions={([['B',32],['A',16]] as const).map(([label,mask])=><button key={label} type="button" className="arduboy-control" data-spire-key={label}
+    aria-label={screen===3||end.current?label+' もう一度':screen===4?label+' 続ける':label+' 休止'}
+    disabled={!ready||paused||embedded&&end.current} onClick={()=>{if(end.current)restart();else tap.current|=mask;}}>{label}</button>)}
   />
   <span className="hopper-status" aria-live="polite">{error?'ゲームを読み込めませんでした':!ready?'読み込み中…':LABELS[screen]}</span>
-  {!embedded&&<p>十字キーで移動。足場に着くと自動で跳びます。赤いボタンは休止・再開。</p>}
+  {!embedded&&<p>十字キーで移動。足場に着くと自動で跳びます。A・Bは休止・再開。</p>}
   {!embedded&&<footer>ゲームルール核：Hopper © OBONO。 <a href={import.meta.env.BASE_URL+'arcade/hopper-pilot/COPYING.txt'} target="_blank" rel="noopener noreferrer">MIT ライセンス</a> · <a href={import.meta.env.BASE_URL+'arcade/hopper-pilot/SOURCE.txt'} target="_blank" rel="noopener noreferrer">原作と移植の出典</a></footer>}
  </section>;
 }
