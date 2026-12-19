@@ -58,9 +58,9 @@ export function OriginalBoard({
   );
   const count = scene.buttons.length;
   const memorizing = genre === 'memory' && scene.buttons.length > 0 && scene.buttons.every(value => value.disabled);
-  const cols = mechanic.layout === 'grid'
+  const cols = mechanic.columns ?? (mechanic.layout === 'grid'
     ? count === 8 ? 4 : count === 4 ? 2 : count >= 6 ? 3 : Math.max(1, count)
-    : count > 5 ? Math.ceil(count / 2) : Math.max(1, count);
+    : count > 5 ? Math.ceil(count / 2) : Math.max(1, count));
   const locked = Boolean(outcome || preview);
   const chosen = action && (outcome ? elapsed === action.at : elapsed - action.at < 350) ? action.index : -1;
   const direct = !SetPiece && mechanic.direct;

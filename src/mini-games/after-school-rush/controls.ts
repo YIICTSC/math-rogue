@@ -14,7 +14,7 @@ export const DIRECTION_SYMBOLS: Record<Direction, string> = { left: '←', right
 export function controlsFor(entry: Entry): ControlProfile {
   if (entry.game.action) return { scheme: 'action', a: 4, b: 5, directions: { left: 0, right: 1, up: 2, down: 3 } };
   const count = entry.game.mechanic.display(entry.game.mechanic.initial, { now: 0, before: 0, dt: 0 }).buttons.length;
-  return count === 1 ? { scheme: 'single' } : count === 2 ? { scheme: 'dual' } : { scheme: 'select', columns: count >= 6 ? 3 : count };
+  return count === 1 ? { scheme: 'single' } : count === 2 ? { scheme: 'dual' } : { scheme: 'select', columns: entry.game.mechanic.columns ?? (count >= 6 ? 3 : count) };
 }
 export function stickDirection(x: number, y: number): Direction | undefined {
   if (Math.hypot(x, y) < .3) return;

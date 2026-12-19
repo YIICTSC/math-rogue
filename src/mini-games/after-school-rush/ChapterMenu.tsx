@@ -1,6 +1,8 @@
+import type { PocketProgress } from './pocket/campaignModel';
+import { POCKET_CAMPAIGNS } from './pocket/campaigns';
 import {useState,type CSSProperties} from 'react';
 import { assetUrl } from '../../utils/assetPaths';
-import { CATALOG, chapterEntries, CHAPTER_ROUNDS, canPlayChapter, THEMES } from './catalog';
+import { CATALOG, type Entry, chapterEntries, CHAPTER_ROUNDS, canPlayChapter, THEMES } from './catalog';
 import { Sprite, type Localize } from './art';
 import type { LanguageMode } from '../../types';
 import { gameText } from './copy';
@@ -17,6 +19,8 @@ type Props = {
   setChapter: (index: number) => void;
   scores: number[];
   discovered: readonly string[];
+  pocketProgress: PocketProgress;
+  onPocketLaunch: (entry:Entry) => void;
   launch: (mode: Mode) => void;
   l: Localize;
   mode: LanguageMode;
@@ -24,7 +28,7 @@ type Props = {
   setGenre: (genre: Genre | '') => void;
 };
 
-export default function ChapterMenu({ view, chapter, setChapter, scores, discovered, launch, l, mode, genre, setGenre }: Props) {
+export default function ChapterMenu({ view, chapter, setChapter, scores, discovered, pocketProgress, onPocketLaunch, launch, l, mode, genre, setGenre }: Props) {
   const [endless,setEndless]=useState(false);
   const theme = THEMES[chapter];
   const practice = view === 'practice';
@@ -38,7 +42,7 @@ export default function ChapterMenu({ view, chapter, setChapter, scores, discove
         <h1>{practice ? l('お題図鑑', 'Game Library', 'おだいずかん')
           : l('消えた文化祭の鐘', 'The Missing Festival Chime', 'きえた ぶんかさいの かね')}</h1>
       </div>
-      <b>{practice ? `${discovered.length + POCKET_RUSH_ENTRIES.length} / ${practiceCatalog.length}` : `${scores.filter(Boolean).length} / ${THEMES.length}`}</b>
+      <b>{practice ? `${discovered.length + Object.keys(pocketProgress).length} / ${practiceCatalog.length}` : `${scores.filter(Boolean).length} / ${THEMES.length}`}</b>
     </div>
     <nav className="asr-chapter-tabs" aria-label={l('章を選ぶ', 'Choose chapter', 'しょうを えらぶ')}>
       {THEMES.map((item, i) => {
@@ -51,13 +55,13 @@ export default function ChapterMenu({ view, chapter, setChapter, scores, discove
       })}
     </nav>
     {practice ? <>
-      <p className="asr-library-explainer">{l('ストーリーで遊んだお題が解禁されます。新作のポケット風お題は最初から遊べます。', 'Play a game in Story to unlock it here. New Pocket-inspired originals are available right away.', 'ストーリーで あそんだ おだいが ひらきます。ポケットふうの しんさくは すぐ あそべます。')}</p>
+      <p className="asr-library-explainer">{l('ストーリーのお題は遊ぶと解禁。ポケット版はミックスラッシュで一度遊ぶと、図鑑から全ステージに挑戦できます。', 'Play Story rounds to unlock practice. Encounter a Pocket scene in Mix Rush to unlock the full campaign.', 'ミックスラッシュで ポケットの おだいに であうと、ずかんから ぜんステージを あそべます。')}</p>
       <div className="asr-library-filter"><label><span>{l('遊ぶモード','Play mode','あそぶモード')}</span><select aria-label={l('遊ぶモード','Play mode','あそぶモード')} value={endless?'endless':'practice'} onChange={e=>setEndless(e.target.value==='endless')}><option value="practice">{l('1回練習','Single practice','1かいれんしゅう')}</option><option value="endless">{l('ミスまでエンドレス','Endless until a miss','ミスまでエンドレス')}</option></select></label>
         <label>
           <span>{l('遊び方から探す', 'Browse by play style', 'あそびかたから さがす')}</span>
           <select value={genre} onChange={event => setGenre(event.currentTarget.value as Genre | '')}>
             <option value="">{l('章から探す', 'Browse by chapter', 'しょうから さがす')}</option>
-            {Object.entries(GENRES).filter(([id]) => CATALOG.some(entry => entry.game.genre === id)).map(([id, label]) => <option key={id} value={id}>{l(...label)}</option>)}
+            {Object.entries(GENRES).filter(([id]) => practiceCatalog.some(entry => entry.game.genre === id)).map(([id, label]) => <option key={id} value={id}>{l(...label)}</option>)}
           </select>
         </label>
         <small>{entries.length} {l('本', 'games', 'ほん')}</small>
@@ -66,13 +70,16 @@ export default function ChapterMenu({ view, chapter, setChapter, scores, discove
         {entries.map(entry => {
           const entryTheme = THEMES[entry.chapter];
           const [, , prop] = visualFor(entry);
-          const locked = !discovered.includes(entry.key) && !POCKET_RUSH_ENTRIES.some(item => item.key === entry.key);
-          return <button type="button" key={entry.key} data-asr-library-entry={entry.key} data-asr-locked={locked}
-            disabled={locked} onClick={() => { if (!locked) launch({ kind: 'practice', entry, endless }); }}
+          const full=POCKET_CAMPAIGNS[entry.key], record=pocketProgress[entry.key];
+          const locked = full ? !record : !discovered.includes(entry.key);
+          return <button type="button" key={entry.key} data-asr-library-entry={entry.key} data-asr-locked={locked} data-pocket-library={full ? entry.key : undefined}
+            disabled={locked} onClick={() => { if (!locked) {if(full)onPocketLaunch(entry);else launch({ kind: 'practice', entry, endless });} }}
             style={{ '--card-color': entry.game.boss ? '#ffb4b7' : entryTheme.color } as CSSProperties}>
             {locked ? <b className="asr-library-lock" aria-hidden="true">?</b> : <Sprite name={prop} />}
-            <span>{locked ? '???' : entry.game.boss ? l(...entryTheme.boss) : gameText(mode, entry.game.title)}</span>
-            <small>{locked ? l('ストーリーで発見しよう', 'Discover in Story', 'ストーリーで みつけよう') : entry.game.quick ? l('瞬間チャレンジ', 'Quick challenge', 'しゅんかんチャレンジ') : l(...GENRES[entry.game.genre])}
+            <span>{locked && !full ? '???' : entry.game.boss ? l(...entryTheme.boss) : gameText(mode, entry.game.title)}</span>
+            <small>{full ? locked ? l('ミックスラッシュで解禁','Unlock in Mix Rush','ミックスラッシュで かいきん')
+              : l(`全${full.stages.length}ステージ · ベスト ${record?.bestStage??0}/${full.stages.length}`,`${full.stages.length} stages · Best ${record?.bestStage??0}/${full.stages.length}`,`ぜん ${full.stages.length}ステージ`)
+              : locked ? l('ストーリーで発見しよう', 'Discover in Story', 'ストーリーで みつけよう') : entry.game.quick ? l('瞬間チャレンジ', 'Quick challenge', 'しゅんかんチャレンジ') : l(...GENRES[entry.game.genre])}
               {genre && ` · ${l(...entryTheme.name)}`}</small>
           </button>;
         })}

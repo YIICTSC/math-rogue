@@ -46,6 +46,7 @@ export type Clock = { now: number; before: number; dt: number };
 export type Change = State | 'clear' | 'mistake' | undefined;
 export type Mechanic = {
   layout: Layout;
+  columns?:number;
   direct?: boolean;
   initial: State;
   initialFor?: (seed: number, level: number) => State;

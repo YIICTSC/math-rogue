@@ -43,6 +43,7 @@ jobs:
       - run: node scripts/test-rush-pocket.mjs
       - run: node scripts/test-rush-pocket-puzzles.mjs
       - run: node scripts/test-rush-pocket-motion.mjs
+      - run: node scripts/test-rush-pocket-campaigns.mjs
       - run: node scripts/test-rush-gate-rally.mjs
       - run: node scripts/test-rush-signal-lens.mjs
       - run: node scripts/test-rush-cloud-release.mjs

@@ -18,6 +18,9 @@ import ChapterMenu from './ChapterMenu';
 import { readDiscovery, recordEncounter } from './discovery';
 import { ActionBoard } from './action/ActionBoard';
 import { OriginalBoard } from './OriginalBoard';
+import { POCKET_CAMPAIGNS, POCKET_CAMPAIGN_KEYS } from './pocket/campaigns';
+import { advancePocketProgress, readPocketProgress } from './pocket/campaignModel';
+import type { Entry } from './catalog';
 import { rushCategory } from './rushRotation';
 import { S } from './action/physics';
 import { CloudReleaseControl } from './action/CloudReleaseBoard';
@@ -77,6 +80,24 @@ export default function AfterSchoolRush({
   const [scores, setScores] = useState(readStory);
   const [discovered, setDiscovered] = useState(readDiscovery);
   const discoveryRef = useRef(discovered);
+  const [pocketProgress, setPocketProgress] = useState(() => readPocketProgress(POCKET_CAMPAIGN_KEYS));
+  const pocketProgressRef = useRef(pocketProgress);
+  const [editionHint, setEditionHint] = useState(false);
+  const [edition, setEdition] = useState<{base:Entry; level:number; total:number}|null>(null);
+  const editionRef = useRef(edition);
+  function commitPocket(key:string,event:Parameters<typeof advancePocketProgress>[3]){
+    const next=advancePocketProgress(pocketProgressRef.current,POCKET_CAMPAIGN_KEYS,key,event);
+    if(next!==pocketProgressRef.current){pocketProgressRef.current=next;setPocketProgress(next);}
+  }
+  function startEdition(base:Entry,level=0,total=0){
+    if(!pocketProgressRef.current[base.key])return;
+    const map=POCKET_CAMPAIGNS[base.key];
+    const mission=map?.stages[level];
+    if(!mission)return;
+    const next={base,level,total};
+    editionRef.current=next;setEdition(next);setEditionHint(false);
+    launch({kind:'practice',entry:mission.configure?.(base)??base},mission.seed,true);
+  }
   const [chapter, setChapter] = useState(0);
   const [genre, setGenre] = useState<Genre | ''>('');
   const [best, setBest] = useState(readBest);
@@ -103,6 +124,9 @@ export default function AfterSchoolRush({
     if ((next.tag !== 'play' && next.tag !== 'ready') || next.pausedAt !== undefined) heldKeys.current.clear();
     stageRef.current = next;
     setStage(next);
+    if(next.tag==='play'&&old.tag==='ready'&&next.run.mode.kind==='rush')commitPocket(next.round.entry.key,{kind:'encounter',mode:'rush'});
+    const currentEdition=editionRef.current;
+    if(next.tag==='results'&&old.tag!=='results'&&currentEdition&&next.run.wins)commitPocket(currentEdition.base.key,{kind:'result',stage:currentEdition.level+1,score:currentEdition.total+next.run.score});
     if (next.tag === 'play' && next.run.mode.kind === 'story'
       && (old.tag !== 'play' || old.round.entry.key !== next.round.entry.key || old.run.number !== next.run.number)) {
       const known = recordEncounter(next.run.mode, next.round.entry, discoveryRef.current);
@@ -173,13 +197,14 @@ export default function AfterSchoolRush({
     }
   }
 
-  function launch(mode: Mode) {
+  function launch(mode: Mode, seed?:number, inEdition=false) {
+    if(!inEdition){editionRef.current=null;setEdition(null);}
     setQuizCorrect(null);
     setLearning({ correct: 0, answered: 0 });
     clockCue.current = '';
     heldKeys.current.clear();
     sound(() => { audioService.stopMiniRushAudio(); audioService.playMiniRushCue('start'); });
-    show(start(mode, performance.now()));
+    show(start(mode, performance.now(), seed));
   }
 
   function openStory() {
@@ -405,6 +430,7 @@ export default function AfterSchoolRush({
     <main className="asr-root" data-asr-screen={stage.tag} data-asr-mode={'run' in stage ? stage.run.mode.kind : undefined}
       data-gamepad-live={active && !paused ? 'mini-rush' : undefined} ref={rootRef} tabIndex={-1} style={skin} onKeyDown={keydown} onKeyUp={keyup} onBlur={event=>{if (!event.currentTarget.contains(event.relatedTarget)) charge('cancel','blur');}}
       data-gamepad-navigation-root={studying ? undefined : true} data-gamepad-initial-scope={`mini-rush-${stage.tag}-${paused}-${menu}-${activeKey}`}
+      data-pocket-edition={edition?.base.key} data-pocket-stage={edition?edition.level+1:undefined}
       aria-label={title} lang={languageMode === 'ENGLISH' ? 'en' : 'ja'}>
       {stage.tag === 'lobby' && <div className="asr-lobby">
         <header className="asr-top">
@@ -414,7 +440,7 @@ export default function AfterSchoolRush({
           <span className="asr-best"><Sprite name="coin" />{l('最高', 'BEST', 'さいこう')} <b>{best}</b></span>
         </header>
         {menu !== 'home' ? <ChapterMenu view={menu} chapter={chapter} setChapter={setChapter}
-          scores={scores} discovered={discovered} launch={launch} l={l} mode={languageMode} genre={genre} setGenre={setGenre} /> : <section className="asr-title-card">
+          scores={scores} discovered={discovered} pocketProgress={pocketProgress} onPocketLaunch={startEdition} launch={launch} l={l} mode={languageMode} genre={genre} setGenre={setGenre} /> : <section className="asr-title-card">
           <div className="asr-title-art" aria-hidden="true">
             <img className="asr-title-key-art" src={assetUrl(TITLE_ART)} alt="" fetchPriority="high" />
           </div>
@@ -478,7 +504,12 @@ export default function AfterSchoolRush({
             {stage.outcome === 'clear' && <b>+{stage.points} PTS {stage.run.streak > 1 && `· ${stage.run.streak} COMBO`}</b>}
             {stage.recovered && <span className="asr-life-recovered">♥ +1</span>}
           </div>}
+          {edition && <small aria-label={l('ステージ','Stage','ステージ')}>{edition.level+1} / {POCKET_CAMPAIGNS[edition.base.key].stages.length} · {gameText(languageMode, POCKET_CAMPAIGNS[edition.base.key].stages[edition.level].title)}</small>}
           <h2>{gameText(languageMode, game.cue)}</h2>
+          {edition&&stage.tag==='play'&&POCKET_CAMPAIGNS[edition.base.key].stages[edition.level].hint&&<div className="asr-edition-hint">
+           <button type="button" className="asr-quiet" aria-expanded={editionHint} onClick={()=>setEditionHint(v=>!v)}>{l('ヒント','Hint','ヒント')}</button>
+           {editionHint&&<span role="status">{gameText(languageMode,POCKET_CAMPAIGNS[edition.base.key].stages[edition.level].hint!(stage.round.state).text)}</span>}
+          </div>}
           {game.action ? <ActionBoard routeEnabled={stage.tag==='play'&&!paused} onTraceSubmit={points=>show(submitRocketTrace(stageRef.current,performance.now(),points))} onRouteDrop={(piece,slot)=>show(dropNotebookRoute(stageRef.current,performance.now(),piece,slot))} key={`${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
             onCombatAspect={aspect=>{const current=stageRef.current;if(!('round' in current)||Math.abs((current.round.state[S.COMBAT_ASPECT]||0)-aspect)<.01)return;const state=[...current.round.state];state[S.COMBAT_ASPECT]=aspect;const next={...current,round:{...current.round,state}};stageRef.current=next;setStage(next);}}
             elapsed={stage.tag === 'feedback' ? stage.resolvedAt ?? 0 : elapsed}
@@ -524,7 +555,19 @@ export default function AfterSchoolRush({
             else setQuizCorrect(correct);
           }} />
       </div>}
-      {stage.tag === 'results' && !studying && <section className="asr-results"><div className="asr-results-summary">
+      {stage.tag === 'results' && edition && <section className="asr-results" data-pocket-results>
+        <div className="asr-results-summary"><Sprite name={stage.run.wins?'gem':'hourglass'}/>
+        <h1>{stage.run.wins ? edition.level+1===POCKET_CAMPAIGNS[edition.base.key].stages.length ? l('完全クリア！','Campaign complete!','かんぜん クリア！') : l('ステージクリア！','Stage cleared!','ステージ クリア！') : l('ステージ失敗','Stage failed','ステージ しっぱい')}</h1>
+        <p>{gameText(languageMode,POCKET_CAMPAIGNS[edition.base.key].stages[edition.level].title)} · {edition.level+1} / {POCKET_CAMPAIGNS[edition.base.key].stages.length}</p>
+        <p>{gameText(languageMode,POCKET_CAMPAIGNS[edition.base.key].stages[edition.level].summary)}</p>
+        <strong>{edition.total+stage.run.score} <small>PTS</small></strong></div>
+        <div className="asr-menu">
+          {stage.run.wins&&edition.level+1<POCKET_CAMPAIGNS[edition.base.key].stages.length && <button type="button" className="asr-primary" data-gamepad-initial-choice onClick={()=>startEdition(edition.base,edition.level+1,edition.total+stage.run.score)}>{l('次のステージ','Next stage','つぎの ステージ')}</button>}
+          {!stage.run.wins && <button type="button" className="asr-primary" data-gamepad-initial-choice onClick={()=>startEdition(edition.base,edition.level,edition.total)}>{l('このステージを再挑戦','Retry this stage','この ステージを もういちど')}</button>}
+          <button type="button" className="asr-secondary" onClick={()=>startEdition(edition.base)}>{l('最初から','Restart campaign','さいしょから')}</button>
+          <button type="button" className="asr-secondary" data-gamepad-back onClick={()=>{editionRef.current=null;setEdition(null);show({tag:'lobby'});}}>{l('図鑑へ戻る','Return to library','ずかんへ もどる')}</button>
+        </div></section>}
+      {stage.tag === 'results' && !studying && !edition && <section className="asr-results"><div className="asr-results-summary">
         <Sprite name={stage.run.wins ? 'gem' : 'hourglass'} />
         <h1>{resultTheme ? stage.run.completed ? l('章クリア！', 'Chapter clear!', 'しょうクリア！')
           : l('ゲームオーバー', 'Game over', 'ゲームオーバー')
