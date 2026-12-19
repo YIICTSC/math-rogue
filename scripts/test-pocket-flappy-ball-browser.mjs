@@ -46,6 +46,12 @@ try {
   const reach=async n=>{
     for(let i=0;await at()<n&&['ready','active'].includes(await status())&&i<240;i++)await page.clock.runFor(16);
   };
+  const screenshot=async suffix=>{
+    if(!process.env.QA_OUTPUT)return;
+    await mkdir(process.env.QA_OUTPUT,{recursive:true});
+    const clip=await host.boundingBox();
+    await page.screenshot({clip,path:join(process.env.QA_OUTPUT,`flappy-${embedded?'rush':'full'}-${w}x${h}-${suffix}.png`)});
+  };
   const a=host.locator('[data-fb-button="16"]'),b=host.locator('[data-fb-button="32"]');
   const press=async(locator,key)=>{
     if(touch){
@@ -65,6 +71,15 @@ try {
     await host.locator('[data-fb-message="ready"]').waitFor();
     for(const when of [0,23,41,59,77]){
       await reach(when);assert.equal(await status(),when===0?'ready':'active');
+      if(when===41){
+        await page.locator('[data-host-pause]').evaluate(el=>el.click());
+        await host.locator('[data-fb-message="paused"]').waitFor();
+        await page.clock.runFor(250);
+        assert.equal(await at(),41,'mid-flight pause preserves elapsed native frames');
+        await page.locator('[data-host-pause]').evaluate(el=>el.click());
+        await page.locator('[data-fb="active"]').waitFor();
+      }
+      if(when===77)await screenshot('flying');
       await press(a,'z');
     }
     await reach(87);
@@ -83,13 +98,22 @@ try {
     await page.locator('[data-host-palette]').evaluate(el=>el.click());
     await host.locator('[data-fb-lcd="pocket"]').waitFor();
     assert.equal(await at(),f,'changing palette never restarts or advances the native core');
-    await page.clock.runFor(5000);
-    assert.equal(await status(),'over');assert.equal(await host.locator('[data-fb-best]').innerText(),'0');
+    for(const when of [23,41,59,77]){
+      await reach(when);
+      assert.equal(await status(),'active');
+      if(when===77)await screenshot('flying');
+      await press(w===390?b:a,w===390?'x':'z');
+    }
+    await reach(88);assert.equal(await host.locator('[data-fb-score]').innerText(),'1');
+    await page.clock.runFor(4000);
+    assert.equal(await status(),'over');assert.equal(await host.locator('[data-fb-best]').innerText(),'1');
+    await screenshot('result');
+    await press(b,'x');await page.clock.runFor(130);
+    assert.equal(await status(),'ready','the next source A/B input returns to the full-run ready screen');
+    assert.equal(await host.locator('[data-fb-score]').innerText(),'0');
+    assert.equal(await host.locator('[data-fb-best]').innerText(),'1');
   }
-  if(process.env.QA_OUTPUT){
-    await mkdir(process.env.QA_OUTPUT,{recursive:true});
-    await page.screenshot({path:join(process.env.QA_OUTPUT,`flappy-${embedded?'rush':'full'}-${w}x${h}.png`)});
-  }
+  if(embedded)await screenshot('result');
   assert.deepEqual(errors,[]);
   console.log(`PASS ${w}×${h}: ${embedded?'native one-gate Rush challenge and one-shot victory':'native controls, palette continuity and Game Over'}, A/B and fitting LCD`);
   await page.close();
