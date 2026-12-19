@@ -6,7 +6,6 @@ const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-u
 const launched=[];
 try{
 for(const spec of [
- {name:'Flappy Ball',key:'z',alias:'FlappyBall',start:[]},
  {name:'Waternet',key:'ArrowRight',alias:'Waternet',start:[]},
 ]){
  const page=await browser.newPage({viewport:{width:1000,height:740},locale:'en-US'});
@@ -34,7 +33,11 @@ for(const spec of [
  await page.waitForTimeout(350);await capture('idle');
  await page.locator('[data-arduboy-key=KeyB]').click({delay:130});await capture('B-before-A');
  await page.locator('[data-arduboy-key=KeyA]').click({delay:140});await capture('title-accepted');
- await page.locator('[data-arduboy-key=KeyA]').click({delay:120});await capture('serve');
+ await page.locator('[data-arduboy-key=KeyA]').click({delay:120});await capture('mode-selection');
+ await page.locator('[data-arduboy-key=KeyA]').click({delay:140});await capture('difficulty-selection');
+ await page.locator('[data-arduboy-key=KeyA]').click({delay:140});await capture('active-board');
+ await tap('ArrowRight',140);await capture('right-tap-pipe');
+ await page.locator('[data-arduboy-key=KeyA]').click({delay:140});await capture('rotate-pipe');
  await tap(spec.key,115);await capture('tap-release');await page.waitForTimeout(260);await capture('after-release');
  await page.keyboard.down(spec.key);await page.waitForTimeout(150);await capture('hold-150');await page.waitForTimeout(320);await capture('hold-long');await page.keyboard.up(spec.key);await page.waitForTimeout(220);await capture('hold-release');
  await page.locator('[data-arduboy-key=KeyB]').click({delay:130});await capture('B-after-start');
