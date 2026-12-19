@@ -5,7 +5,8 @@ import { restoreScorePack, scoreSupplyAt } from './chronicleScorePack.ts';
 import {applyEchoTrailAction,echoTrailAction,echoTrailDecks,isEchoRoom,isEchoRoute,type EchoTrailAction,type EchoTrailNotice} from './echoTrail.ts';
 import {FINAL_ECHO_ROOM,FINAL_ECHO_LEDGES,applyFinalEchoAction,finalEchoAction,type FinalEchoScene,type FinalEchoAction,type FinalEchoNotice} from './finalEcho.ts';
 import {finishRoomLesson,newRoomLesson,restoreRoomLesson,roomLessonAfterMove,roomLessonDamage} from './chronicleRoomLesson.ts';
-import { restoreTechniqueJournal, recordTechniqueCast, studyTechniqueScore, techniquePlateAt } from './chronicleTechniqueJournal.ts';
+import { restoreTechniqueJournal, recordTechniqueCast, studyTechniqueScore, techniquePlateAt, verifiedCastCue } from './chronicleTechniqueJournal.ts';
+import { collectFinisherSeal,finisherLearned,finisherSealAt,type FinisherFxCue } from './chronicleFinisherSeals.ts';
 import {rooftopMarketStallAt,isRooftopMarketRoom,type RooftopMarketRoomId} from './rooftopMarketRooms.ts';
 import {isDestinationRoute,isDestinationGate} from './finalDistrictRegistry.ts';
 import {applyMothLift,MOTH_LEDGE,MOTH_ROOM,mothStationAt,newLanternMoth,tickLanternMoth,toggleLanternMoth,type LanternMoth} from './lanternMoth.ts';
@@ -89,7 +90,7 @@ type Guardian = Point & {
   hp: number; phase: 'watch' | 'charge' | 'lunge' | 'rest'; timer: number; face: -1 | 1; hit: number;
   strike?: 'sweep' | 'beam';
 };
-export type Notice = EchoTrailNotice | FinalEchoNotice | 'techniqueRead' | `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'lessonShieldReady' | 'lessonShieldUsed'
+export type Notice = EchoTrailNotice | FinalEchoNotice | 'finisherLearned' | 'finisherLocked' | 'techniqueRead' | `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'lessonShieldReady' | 'lessonShieldUsed'
   | 'hatchLocked' | 'sluiceLocked' | 'joined' | 'relay' | 'sluice' | 'rootDefeated'
   | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
@@ -99,7 +100,7 @@ export type Notice = EchoTrailNotice | FinalEchoNotice | 'techniqueRead' | `${Ro
   | 'echoLocked' | 'classroomLocked' | 'notebookRestored' | 'daybreakLocked' | 'cantorAwake' | 'cantorGuard' | 'belfryMemory' | 'belfrySealLocked' | 'resonanceReturnLocked' | 'renJoined';
 type Projectile = Point & { vx: number; life: number; age?:number; guestColor?:number };
 
-export type Interaction = EchoTrailAction | FinalEchoAction | 'studyTechnique' | 'scoreSupply' | 'mobilityBench' | 'readMarketStall' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
+export type Interaction = EchoTrailAction | FinalEchoAction | 'finisherSeal' | 'studyTechnique' | 'scoreSupply' | 'mobilityBench' | 'readMarketStall' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
   | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
@@ -109,6 +110,9 @@ type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'g
 export type Game = {
   mobility:MobilityState;
   lessonsEnabled:boolean;
+  finisherTraining:boolean;
+  finisherFx:FinisherFxCue|null;
+  finisherReward?:FinisherFxCue['hero'];
   lanternMoth:LanternMoth;
   progress: ChronicleProgress;
   field:FieldEncounter;
@@ -189,7 +193,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const near = (a: Point, b: Point, range: number) => Math.abs(a.x-b.x)<range && Math.abs(a.y-b.y)<42;
 const ease = (v: number, final: number, speed: number) => v + clamp(final-v, -speed, speed);
 
-export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDTH, lessonsEnabled=true): Game {
+export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDTH, lessonsEnabled=true, finisherTraining=false): Game {
   const room=ROOMS[progress.room];
   const checkpoint=progress.room==='rememberedClassroom'&&progress.classroomMemory&&!progress.daybreak
     ? CLASSROOM_NOTEBOOK : room.save;
@@ -201,7 +205,7 @@ export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDT
       discovered: [...progress.discovered],
     },
     field:newFieldEncounter(progress,room), score:newScorePlay(),
-    mobility:newMobility(), lanternMoth:newLanternMoth(), lessonsEnabled,
+    mobility:newMobility(), lanternMoth:newLanternMoth(), lessonsEnabled,finisherTraining,finisherFx:null,
     player: newActor(checkpoint, maxChronicleHealth(progress)),
     guardian: guardianAt(progress), prism: progress.room === 'cavern' && !progress.prismDefeated ? makePrism() : null,
     bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null,
@@ -330,6 +334,7 @@ export function interactionAt(game: Game): Interaction | null {
     if (progress.room === 'tree' && !progress.treeMemory) return 'treeMemory';
   }
   if(scoreSupplyAt(progress.room,player))return 'scoreSupply';
+  if(!game.finisherTraining&&player.grounded&&finisherSealAt(progress.room,player,progress))return 'finisherSeal';
   if(techniquePlateAt(progress.room,player))return 'studyTechnique';
   if(rooftopMarketStallAt(progress.room,player))return 'readMarketStall';
   return null;
@@ -356,6 +361,14 @@ function interact(game: Game) {
       }
       game.burst={x:game.player.x,y:game.player.y-22,kind:'star',age:0};
       tell(game,result.notice);game.noticeTime=result.notice==='echoFlight'||action==='echoWindow'?336:184;
+      break;
+    }
+    case 'finisherSeal': {
+      const seal=finisherSealAt(game.progress.room,game.player,game.progress);
+      if(seal&&collectFinisherSeal(game.progress,seal[0])){
+        game.burst={x:seal[1].x,y:seal[1].y-20,kind:'star',age:0};game.saveNeeded=true;
+        game.finisherReward=seal[0];tell(game,'finisherLearned');game.noticeTime=200;
+      }
       break;
     }
     case 'studyTechnique':
@@ -403,7 +416,7 @@ function interact(game: Game) {
       const next = createChronicle({
         ...game.progress, room: passage.to, roomLesson:chronicleRoomArrival(game,passage.to),
         discovered: [...new Set([...game.progress.discovered, passage.link])],
-      }, game.viewWidth,game.lessonsEnabled);
+      }, game.viewWidth,game.lessonsEnabled,game.finisherTraining);
       next.player = { ...newActor(passage.spawn, game.player.hearts), face: game.player.face };
       next.combat.mp=game.combat.mp;
       next.score.ailments=game.score.ailments;
@@ -1174,7 +1187,7 @@ function fightLastBell(game:Game){
     if(b.time<=0){
       const exit=ROOMS.rememberedClassroom.passages.find(link=>link.link==='schoolReturn')!;
       const next=createChronicle({...game.progress,daybreak:true,room:exit.to,roomLesson:chronicleRoomArrival(game,exit.to),
-        discovered:[...new Set([...game.progress.discovered,exit.link])]},game.viewWidth,game.lessonsEnabled);
+        discovered:[...new Set([...game.progress.discovered,exit.link])]},game.viewWidth,game.lessonsEnabled,game.finisherTraining);
       next.player={...next.player,...exit.spawn};
       setChronicleView(next,game.viewWidth);
       Object.assign(game,next,{tick:game.tick,saveNeeded:true});
@@ -1278,6 +1291,7 @@ export function stepChronicle(game: Game, input: Input) {
   if (input.swap && game.progress.akariJoined) game.swapQueued = true;
   if (game.hitStop>0){game.hitStop--;return;}
   game.tick++;
+  if(game.finisherFx&&game.tick-game.finisherFx.tick>66)game.finisherFx=null;
   tickChronicleCombat(game.combat);
   if(game.burst && ++game.burst.age>30)game.burst=null;
   if(game.noticeTime>0 && --game.noticeTime===0)game.notice=null;
@@ -1300,9 +1314,14 @@ export function stepChronicle(game: Game, input: Input) {
     const [speed,life]=guest.design.ranged;
     game.star={x:p.x+p.face*14,y:p.y-19*p.gravity,vx:p.face*speed*(swimming?.78:1),life,guestColor:guest.color};
   }
-  const cast=takeChronicleCast(game.combat,!p.attack&&!p.hurt&&!p.dash,p.x,p.y-19*p.gravity,p.face,p.gravity);
+  const oldRequest=game.combat.request;
+  const cast=takeChronicleCast(game.combat,!p.attack&&!p.hurt&&!p.dash,p.x,p.y-19*p.gravity,p.face,p.gravity,
+    game.finisherTraining||finisherLearned(game.progress,game.progress.hero));
+  if(!cast&&oldRequest&&!game.combat.request&&game.combat.feedback==='locked')tell(game,'finisherLocked');
   if(cast){
-    if(recordTechniqueCast(game.progress,cast))game.saveNeeded=true;
+    if(!game.finisherTraining&&recordTechniqueCast(game.progress,cast))game.saveNeeded=true;
+    const cue=verifiedCastCue(cast);
+    if(cue?.cue==='finisher')game.finisherFx={...cast,hero:cue.hero,tick:game.tick};
     const shielding=CHRONICLE_TECHNIQUES[cast.id].kind==='guard';
     game.burst={x:cast.x,y:cast.y,kind:shielding?'guard':'star',age:0};
     if(shielding)p.invulnerable=Math.max(p.invulnerable,CHRONICLE_TECHNIQUES[cast.id].life);
@@ -1387,7 +1406,7 @@ export function stepChronicle(game: Game, input: Input) {
   }
   if(p.hearts<=0)useSurveyReserve(game,maxChronicleHealth(game.progress),'lethal');
   if(p.hearts<=0){
-    Object.assign(game,createChronicle(game.progress,game.viewWidth,game.lessonsEnabled),{tick:game.tick,saveNeeded:game.saveNeeded});
+    Object.assign(game,createChronicle(game.progress,game.viewWidth,game.lessonsEnabled,game.finisherTraining),{tick:game.tick,saveNeeded:game.saveNeeded});
     tell(game,'defeat');
     return;
   }

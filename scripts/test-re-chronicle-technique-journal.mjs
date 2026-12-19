@@ -1,3 +1,4 @@
+import {collectFinisherSeal} from '../src/mini-games/re-chronicle/chronicleFinisherSeals.ts';
 import assert from 'node:assert/strict';
 import {CHRONICLE_TECHNIQUES,combatProfile} from '../src/mini-games/re-chronicle/chronicleCombat.ts';
 import {createChronicle,interactionAt,selectChronicleHero,stepChronicle,neutralInput} from '../src/mini-games/re-chronicle/simulation.ts';
@@ -50,6 +51,7 @@ for(const h of TECHNIQUE_JOURNAL_HEROES){
  assert.equal(verifiedCastCue({...plain,caster:foreign}),null);
  assert.equal(verifiedCastCue({...plain,weapon:p.weapon==='staff'?'katana':'staff'}),null);
  wait(g,148);g.combat.mp=g.combat.maxMp;g.player.face=-1;g.saveNeeded=false;
+ collectFinisherSeal(g.progress,h);
  const finish=cast(g,p.command,-1);
  assert.deepEqual(verifiedCastCue(finish),{hero:h,cue:'finisher',id:p.finisher});
  assert.equal(g.combat.mp,p.maxMp-CHRONICLE_TECHNIQUES[p.finisher].cost);

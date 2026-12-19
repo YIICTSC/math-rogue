@@ -17,7 +17,7 @@ export const TECHNIQUE_NOTE_WORDS={
 export const TECHNIQUE_JOURNAL_HEROES=['ronin','akari','ren',...DUNGEONS2_HERO_IDS] as const;
 export type JournalHero=typeof TECHNIQUE_JOURNAL_HEROES[number];
 type TechniqueStudy={hero:JournalHero;technique:TechniqueId};
-export type TechniqueJournal={scores:JournalHero[];casts:TechniqueStudy[]};
+export type TechniqueJournal={scores:JournalHero[];casts:TechniqueStudy[];seals?:JournalHero[]};
 type Holder={techniqueJournal?:TechniqueJournal;hero:string};
 const plates=[
  {room:'hall',x:313,y:300},
@@ -32,6 +32,7 @@ export function restoreTechniqueJournal(raw:unknown):TechniqueJournal {
  const out=blank();if(!raw||typeof raw!=='object')return out;
  const value=raw as Partial<TechniqueJournal>;
  if(Array.isArray(value.scores))out.scores=TECHNIQUE_JOURNAL_HEROES.filter(h=>value.scores!.includes(h));
+ if(Array.isArray(value.seals))out.seals=TECHNIQUE_JOURNAL_HEROES.filter(h=>value.seals!.includes(h));
  if(!Array.isArray(value.casts))return out;
  const keys=new Set<string>();
  for(const entry of value.casts.slice(0,120)){

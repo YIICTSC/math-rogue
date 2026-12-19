@@ -5,7 +5,7 @@ import { CHRONICLE_COMBAT_PROFILES, CHRONICLE_TECHNIQUES } from '../src/mini-gam
 
 const tick=(g,input={})=>stepChronicle(g,{...neutralInput,...input});
 const move=(g,command,frames=1)=>{for(let i=0;i<frames;i++)tick(g,command);};
-const court=(hero='ronin',x=690)=>{const g=createChronicle({...newChronicleProgress(),room:'court',hero,akariJoined:hero!=='ronin',renJoined:hero==='ren'});g.player.x=x;return g;};
+const court=(hero='ronin',x=690)=>{const g=createChronicle({...newChronicleProgress(),room:'court',hero,techniqueJournal:{scores:[],casts:[],seals:[hero]},akariJoined:hero!=='ronin',renJoined:hero==='ren'});g.player.x=x;return g;};
 const tap=(g,first,second)=>{tick(g,{commandDirection:first});tick(g);tick(g,{commandDirection:second});tick(g,{technique:true});};
 const castId=(g,id)=>{assert.equal(g.combat.lastMove,id);assert.equal(g.combat.feedback,'ready');};
 

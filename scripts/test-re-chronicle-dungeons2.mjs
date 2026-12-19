@@ -1,3 +1,4 @@
+import {collectFinisherSeal} from '../src/mini-games/re-chronicle/chronicleFinisherSeals.ts';
 import assert from 'node:assert/strict';
 import {ABYSS_HEROES} from '../src/components/school-dungeon/dungeons2/roster.ts';
 import {DUNGEONS2_HERO_IDS,dungeons2Profile} from '../src/mini-games/re-chronicle/dungeons2Guests.ts';
@@ -39,6 +40,7 @@ for(const id of DUNGEONS2_HERO_IDS){
   assert.equal(CHRONICLE_TECHNIQUES[effective.spell].label[0],canon.skills[0].name);
   for(let n=0;n<140;n++)stepChronicle(g,neutralInput);
   g.combat.mp=g.combat.maxMp;
+ collectFinisherSeal(g.progress,id);
   movement(g,effective.command);
   stepChronicle(g,{...neutralInput,technique:true});assert.equal(g.combat.cast?.id,effective.finisher);
   assert.equal(CHRONICLE_TECHNIQUES[effective.finisher].label[0],canon.skills[2].name);

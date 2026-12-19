@@ -30,7 +30,7 @@ try{
   Object.keys(save).filter(k=>typeof save[k]==='boolean').forEach(k=>save[k]=true);delete save.belfryMemory;delete save.renJoined;
   if(process.env.RC_ANNEX==='1'){
     // Valid checkpoint immediately after visiting the first annex room; recruitment is not seeded.
-    Object.assign(save,{version:18,room:'resonanceWalk',renJoined:false,belfryMemory:true,visited:[...save.visited,'echoBelfry','resonanceWalk'],discovered:[...save.discovered,'belfryDoor','resonanceGate']});
+    Object.assign(save,{version:18,room:'resonanceWalk',techniqueJournal:{scores:[],casts:[{hero:'ronin',technique:'dawnCleave'},{hero:'ren',technique:'echoLance'}]},renJoined:false,belfryMemory:true,visited:[...save.visited,'echoBelfry','resonanceWalk'],discovered:[...save.discovered,'belfryDoor','resonanceGate']});
   }
   if(process.env.RC_TOUCH_ONLY==='1')Object.assign(save,{hero:'ren',renJoined:true});
   await page.addInitScript(([key,v])=>{if(!sessionStorage.fixtureSeeded){localStorage.setItem(key,JSON.stringify(v));sessionStorage.fixtureSeeded='yes'}},[CHRONICLE_SAVE_KEY,save]);

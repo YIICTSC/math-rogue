@@ -27,6 +27,8 @@ import {
 } from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
 import { drawChronicleScore } from './renderChronicleScore';
 import { techniquePlateIn } from './chronicleTechniqueJournal';
+import { finisherSealIn } from './chronicleFinisherSeals';
+import { drawFinisherFx, FINISHER_FX_MS } from './renderFinishers';
 import { drawFieldEncounter } from './renderFieldEncounter';
 import { heroLayer } from './renderHeroes';
 import { REN_MEETING, VIEW_HEIGHT, VIEW_WIDTH } from './simulation';
@@ -362,6 +364,21 @@ function crystal(r,x,y,t,active){
   }
 }
 
+function drawFinisherSeal(r,{x,y,color},t,motion){
+  const cap=y-22;
+  const gem=cap-11+(motion?Math.round(Math.sin(t*2.5)*2):0);
+  const metal=r.batch.style({z:.436,lit:true});
+  metal.rect(x-12,y-4,24,4,0x64534f);
+  metal.rect(x-9,cap,18,18,0x31394a);
+  metal.rect(x-13,cap,26,3,color,.84);
+  metal.rect(x-5,cap+6,10,2,0xadb7cc);
+  const lit=r.fx.style({blend:'add',lit:false,z:.589});
+  lit.glow(x,gem,22,color,.25);
+  lit.tri(x-8,gem,x,gem-12,x+8,gem,color,.88);
+  lit.tri(x+8,gem,x,gem+8,x-8,gem,color,.71);
+  lit.line(x,gem-8,x-3,gem,1,0xfff6da,.8);
+}
+
 function drawBurst(r, burst, motion){
   const {x,y,kind,age}=burst;
   const large=kind==='shatter', color=kind==='bubble'?0x9beac7:(kind==='phase'||kind==='gravity')?0x94e4f2:kind==='hurt'?0xed8189:kind==='kick'?0xfcd490:kind==='guard'?0x94d3ed:kind==='star'?0xffda7c:kind==='swap'?0xc8b1f2:large?0x89c8c6:0xffddab;
@@ -474,7 +491,7 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
   const heroes=heroLayer(canvas,art,viewWidth,VIEW_HEIGHT);
   let current;
   return {
-    draw(game){
+    draw(game,reducedPresentation=!motion){
       if(renderer.contextLost)return;
       const {progress, player, guardian, tick, burst, star, wave}=game;
       const underground=progress.room==='basement', library=progress.room==='library', elcion=progress.room==='elcion';
@@ -637,6 +654,8 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
         b.rect(x-12,y-22,24,4,0x9a7769);b.rect(x-8,y-18,16,18,0x523747);
         b.rect(x-8,y-30,16,8,0xd9c591);b.rect(x-5,y-28,10,2,0x534763);
       }
+      const reward=!game.finisherTraining&&finisherSealIn(game.progress.room,game.progress)?.[1];
+      if(reward&&reward.x>camera-45&&reward.x<camera+viewWidth+45)drawFinisherSeal(r,reward,t,motion);
       drawChronicleScore(r,game,motion);
       const actorRenderer=player.gravity<0?mirror(player.y):r;
       if(!game.mobility.folded)heroes.actor(actorRenderer,player,t,motion,progress.hero==='akari',progress.hero);
@@ -650,6 +669,11 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
       drawChronicleTechnique(r,game.combat,motion);
       if(star)heroes.bolt(star,progress.hero);
       heroes.technique(game.combat);
+      if(game.finisherFx){
+        const {hero,fromX,fromY,face,tick:castFrame}=game.finisherFx;
+        const elapsedMs=(tick-castFrame)*1000/60;
+        if(elapsedMs<=FINISHER_FX_MS)drawFinisherFx(r,{heroId:hero,x:fromX,y:fromY,dir:face,elapsedMs,reducedMotion:reducedPresentation});
+      }
       if(burst)drawBurst(r,burst,motion);
       renderer.end();
     },

@@ -50,7 +50,7 @@ export type ChronicleCombat = {
   mp:number; maxMp:number; cooldown:number; regen:number;
   frame:number; history:{motion:Motion; at:number}[]; lastDirection:TechniqueDirection|null;
   facing:-1|1; request:{id:TechniqueId; expires:number}|null;
-  lastMove:TechniqueId|null; lastMoveTicks:number; feedback:'ready'|'cooldown'|'lowMp'|null;
+  lastMove:TechniqueId|null; lastMoveTicks:number; feedback:'ready'|'cooldown'|'lowMp'|'locked'|null;
   cast:ChronicleCast|null;
   lastCast:ChronicleCast|null;
 };
@@ -89,11 +89,12 @@ export function tickChronicleCombat(b:ChronicleCombat) {
   if(b.mp<b.maxMp && !b.cooldown && ++b.regen>=MP_REGEN_TICKS){b.mp++;b.regen=0;}
   if(b.request&&b.request.expires<b.frame)b.request=null;
 }
-export function takeChronicleCast(b:ChronicleCombat,canCast:boolean,x:number,y:number,face:-1|1,gravity:-1|1):ChronicleCast|null {
+export function takeChronicleCast(b:ChronicleCombat,canCast:boolean,x:number,y:number,face:-1|1,gravity:-1|1,finisherLearned=true):ChronicleCast|null {
   if(!b.request||!canCast||b.cast)return null;
   const {id}=b.request;
   const move=CHRONICLE_TECHNIQUES[id];
   b.request=null;b.lastMove=id;b.lastMoveTicks=72;
+  if(id===b.finisher&&!finisherLearned){b.feedback='locked';return null;}
   if(b.cooldown||b.mp<move.cost){b.feedback=b.cooldown?'cooldown':'lowMp';return null;}
   b.mp-=move.cost;b.cooldown=move.cooldown;b.regen=0;b.feedback='ready';
   b.cast={id,caster:b.caster,weapon:b.weapon,x,y,fromX:x,fromY:y,face,gravity,age:0,triggered:false};
