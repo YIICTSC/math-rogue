@@ -11,7 +11,7 @@ ren,jump,go-home-dash/magic-ren/jump,0.16,1.36
 dungeons2-lyria,attack,dungeons2-voices/lyria/attack,0,0.56
 dungeons2-lyria,jump,dungeons2-voices/lyria/damage,0,0.46
 dungeons2-celis,attack,dungeons2-voices/celis/attack,0,0.6
-dungeons2-celis,jump,dungeons2-voices/celis/finish-alt-2,1.8,2.23
+dungeons2-celis,jump,dungeons2-voices/celis/finish-alt-2,1.8,2.229125
 dungeons2-flora,attack,dungeons2-voices/flora/attack-alt-1,0,0.76
 dungeons2-flora,jump,dungeons2-voices/flora/heal,0,0.54
 dungeons2-noctia,attack,dungeons-chronicles/dungeons2-noctia/attack,0,0.66
@@ -23,6 +23,6 @@ dungeons2-ignis,jump,dungeons2-voices/ignis/heal-alt-2,0,0.59
 dungeons2-leon,attack,dungeons-chronicles/dungeons2-leon/attack,0,0.47
 dungeons2-leon,jump,dungeons2-voices/leon/heal-alt-2,0,0.66
 dungeons2-orion,attack,dungeons2-voices/orion/attack-alt-1,0,0.39
-dungeons2-orion,jump,dungeons2-voices/orion/heal-alt-2,2.22,2.59
+dungeons2-orion,jump,dungeons2-voices/orion/heal-alt-2,2.22,2.58325
 dungeons2-leif,attack,dungeons2-voices/leif/attack-alt-2,0,0.65
 dungeons2-leif,jump,dungeons2-voices/leif/heal,0,0.43
