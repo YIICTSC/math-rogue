@@ -1,6 +1,6 @@
 import { PocketDeviceFrame } from '../../arduboy/PocketDeviceFrame';
 import { HollowPilot } from './hollow/HollowPilot';
-import { BreakoutVPilot } from './breakout-v/BreakoutVPilot';
+import BreakoutVPilot from './breakout-v/BreakoutVPilot';
 import { BREAKOUT_KEY, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
 import './licensedPocket.css';
 

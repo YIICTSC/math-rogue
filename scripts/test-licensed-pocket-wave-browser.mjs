@@ -53,46 +53,7 @@ try {
   if(width>height)assert(Math.abs(lcd.x+lcd.width/2-width/2)<=1.5,mode.key+' '+width+' LCD center');
   else assert(housing.width>=width-56,mode.key+' portrait fit');
   for(const lab of ['A','B']){
-   const b=device.locator('.arduboy-ab button').filter({hasText:new RegExp('^'+lab+'
-  const d=await device.getByRole('button',{name:mode.direction,exact:true}).boundingBox();
-  assert(d);const cdp=await p.context().newCDPSession(p);
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:d.x+d.width/2,y:d.y+d.height/2}]});
-  if(mode.key.includes('hollow'))await p.waitForFunction(()=>Number(document.querySelector('[data-hollow-score]')?.getAttribute('data-hollow-score'))>=12);
-  else await p.waitForTimeout(200);
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await p.screenshot({path:join(output,'rush-'+mode.key.split('/')[1]+'-'+width+'x'+height+'.png')});
-  await p.locator('.asr-verdict[data-outcome="clear"]').waitFor();
-  await p.reload();await library();assert.equal(await entry.isDisabled(),false);await entry.tap();
-  const other=mode===modes[0]?modes[1]:modes[0];
-  assert.equal(await p.evaluate(k=>Boolean(JSON.parse(localStorage.getItem('learning-rogue:licensed-pocket-wave:v1')||'{}').entries?.[k]),other.key),false);
-  device=p.locator(mode.shell).locator('[data-pocket-native]');await device.waitFor();
-  assert((await p.getByRole('link',{name:/MIT/}).count())>=1,'attributed standalone source');
-  assert.equal(await p.locator('[data-licensed-embedded]').count(),0);
-  if(mode.key.includes('breakout')){
-   await device.locator('[data-bv-start]').tap();await p.locator(mode.phase).waitFor();
-  }else await p.locator(mode.phase).waitFor();
-  await p.screenshot({path:join(output,'library-'+mode.key.split('/')[1]+'-'+width+'x'+height+'.png')});
-  await p.getByRole('button',{name:/^(戻る|もどる)$/}).tap();await entry.waitFor();
-  assert.equal(await entry.isDisabled(),false);
-  assert.deepEqual(err,[]);await p.close();
- }
- // Pressure and all-lives loss must also be driven by their own native engines, not the Rush timeout.
- for (const mode of modes) {
-  const p=await browser.newPage({viewport:{width:568,height:320},hasTouch:true,isMobile:true});
-  p.setDefaultTimeout(18000);await p.goto(url);await p.getByRole('button',{name:/ミックスラッシュ/}).tap();
-  await p.evaluate(k=>window.__seekLicensed(k),mode.key);await p.locator(mode.phase).waitFor();
-  if(mode===modes[1])await p.keyboard.down('ArrowRight');
-  await p.locator('.asr-verdict[data-outcome="mistake"]').waitFor();
-  if(mode===modes[1])await p.keyboard.up('ArrowRight');
-  assert(await p.evaluate(k=>JSON.parse(localStorage.getItem('learning-rogue:licensed-pocket-wave:v1')||'{}').entries?.[k]?.best===0,mode.key),'a genuine miss still unlocks');
-  await p.close();
- }
- console.log('PASS both actual native short wins and full-game entry/exit after persistent unlock, via touch on three viewports.');
-} finally {
- await browser?.close();await vite?.close();
- if(wroteFixture)await rm(fixture,{force:true});
-}
-)});
+   const b=device.locator('.arduboy-ab button').filter({hasText:lab==='A'?/^A$/:/^B$/});
    const x=await b.boundingBox();assert(x&&x.width>=44&&x.height>=44,mode.key+' '+lab+' visible');
   }
   const d=await device.getByRole('button',{name:mode.direction,exact:true}).boundingBox();
