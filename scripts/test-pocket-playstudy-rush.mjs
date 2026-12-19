@@ -6,7 +6,7 @@ const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-u
 const launched=[];
 try{
 for(const spec of [
- {name:'Pawn Path',key:'ArrowDown',alias:'PawnPath',start:[]},
+ {name:'Toyokumono',key:'ArrowRight',alias:'Toyokumono',start:[]},
 ]){
  const page=await browser.newPage({viewport:{width:1000,height:740},locale:'en-US'});
  page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
@@ -29,14 +29,16 @@ for(const spec of [
  const capture=async label=>{const at=Date.now()-stamp;await frame.screenshot({path:out+'/'+spec.alias+'-'+String(++shots).padStart(2,'0')+'-'+label+'.png',timeout:10000});console.log(spec.alias,label,at,Date.now()-stamp);};
  const tap=async(code,ms)=>{await page.keyboard.down(code==='KeyZ'?'z':code);await page.waitForTimeout(ms);await page.keyboard.up(code==='KeyZ'?'z':code);};
  // Device buttons via trusted Playwright CSS/keyboard, no ROM access or instrumentation.
- await capture('boot');await page.waitForTimeout(2000);await capture('title-default');
- await tap('ArrowRight',130);await capture('title-right-once');
- await tap('ArrowRight',130);await capture('title-right-twice');
- await page.locator('[data-arduboy-key=KeyA]').click({delay:140});await capture('start-mode');
- await page.locator('[data-arduboy-key=KeyA]').click({delay:140});await capture('mode-board');
- for(const k of ['ArrowDown','ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ArrowLeft','ArrowUp','ArrowRight']){
-  await tap(k,128);await capture('move-'+k);
- }
+ await capture('boot');await page.waitForTimeout(6500);await capture('title-confirm');
+ await page.locator('[data-arduboy-key=ArrowDown]').click({delay:140});await capture('game-selected');
+ await page.locator('[data-arduboy-key=KeyA]').click({delay:140});await capture('game-start');
+ await page.waitForTimeout(1600);await capture('idle');
+ await tap('ArrowRight',120);await capture('short-right');
+ await page.waitForTimeout(400);await capture('after-short-release');
+ await tap('ArrowRight',720);await capture('long-right-release');
+ await page.locator('[data-arduboy-key=KeyB]').click({delay:135});await capture('B-summon');
+ await page.waitForTimeout(1800);await capture('rain-growth');
+ await page.waitForTimeout(5500);await capture('idle-8');
  launched.push(spec.name);await page.close();
 }
 }finally{console.log('LAUNCHED',launched);await browser.close();}
