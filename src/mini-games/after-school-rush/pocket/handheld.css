@@ -89,3 +89,36 @@
  .asr-root[data-pocket-active] > .asr-top .asr-hud button{min-height:26px}
  .asr-root[data-pocket-active] .asr-original{gap:3px}
 }
+
+/* Pocket pause uses the same high-contrast chassis, not the legacy paper card. */
+.asr-root[data-pocket-active] .asr-pause > section{
+  filter:none;
+  width:min(100%,500px);
+  max-height:calc(100dvh - 24px);
+  padding:12px;
+  gap:7px;
+  background:#101010;
+  color:#f8f8f8;
+  border:2px solid #bdbdbd;
+  border-radius:8px;
+}
+.asr-root[data-pocket-active] .asr-pause > section > :is(h2,p,small){
+  margin:0;color:#fff;line-height:1.25;overflow-wrap:anywhere;
+}
+.asr-root[data-pocket-active] .asr-pause > section > h2{font-size:20px}
+.asr-root[data-pocket-active] .asr-pause > section > small{color:#e0e0e0}
+.asr-root[data-pocket-active] .asr-pause > section > button{
+  width:100%;min-height:44px;height:auto;padding:5px 8px;
+  color:#f8f8f8;background:#202020;border:1px solid #c8c8c8;box-shadow:none;
+  border-radius:4px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;
+}
+.asr-root[data-pocket-active] .asr-pause > section > button.asr-primary{
+  background:#f8f8f8;color:#111;
+}
+@media (orientation:landscape) and (max-height:440px){
+  .asr-root[data-pocket-active] .asr-pause{padding:12px}
+  .asr-root[data-pocket-active] .asr-pause > section{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .asr-root[data-pocket-active] .asr-pause > section > :is(h2,p,small){grid-column:1/-1}
+}
