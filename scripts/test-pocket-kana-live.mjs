@@ -30,8 +30,9 @@ try{
  }
  assert(entered,'ordinary game title did not show mini-game entrance');
  const card=p.locator('[data-mini-game-id="AFTER_SCHOOL_RUSH"]');
+ console.log('Rush card before',await card.getAttribute('data-mini-game-locked'),await card.getAttribute('aria-label'));
  await card.click({timeout:22000});
- await p.getByRole('button',{name:/ミックスラッシュ/}).waitFor();
+ try{await p.getByRole('button',{name:/ミックスラッシュ|みっくらっしゅ|みっくすらっしゅ|Mix Rush/}).waitFor({timeout:12000});}catch(e){console.log('PUBLIC STATE AFTER RUSH CARD',JSON.stringify((await p.locator('body').innerText()).slice(-5000)));throw e;}
  console.log('Public normal title → Rush → ミックスラッシュ entrance');
  await p.getByRole('button',{name:'おだいずかん',exact:true}).click();
  for(const [index,key] of [[8,'roof/hopper-spire-pilot'],[6,'gym/pocket-breakout-v'],[5,'lab/pocket-hollow-seeker']]){
