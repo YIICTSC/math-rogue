@@ -1,0 +1,34 @@
+name: Cloudgarden licensed native pilot
+on:
+  push:
+    branches: [codex/cloudgarden-licensed-source]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/obono-toyokumono
+            public/arcade/cloudgarden-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build and verify pinned gameplay rules
+        run: |
+          clang++ --version | head -1
+          g++ -O2 -std=c++17 vendor/obono-toyokumono/adapter.cpp vendor/obono-toyokumono/smoke.cpp -o /tmp/cloudgarden-native
+          /tmp/cloudgarden-native
+          sh scripts/build-cloudgarden-pilot.sh /tmp/cloudgarden.wasm
+          sh scripts/build-cloudgarden-pilot.sh /tmp/cloudgarden-rebuilt.wasm
+          cmp /tmp/cloudgarden.wasm /tmp/cloudgarden-rebuilt.wasm
+          node scripts/test-cloudgarden-wasm-pilot.mjs /tmp/cloudgarden.wasm
+          sha256sum /tmp/cloudgarden.wasm
+          echo "CLOUDGARDEN_WASM=$(base64 -w0 /tmp/cloudgarden.wasm)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloudgarden-kernel
+          path: /tmp/cloudgarden.wasm
