@@ -5,7 +5,7 @@ await mkdir(out,{recursive:true});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const launched=[];
 try{
-const cases=[{query:'Ardu Skiing',re:/ardu\s*skiing/i,alias:'ArduSkiing'}, {query:'Logix',re:/^.*logix/i,alias:'Logix'}];
+const cases=[{query:'Knight Move',re:/knight\s*move/i,alias:'KnightMove'}, {query:'Reverse Mermaid Hockey',re:/reverse\s*mermaid\s*hockey/i,alias:'ReverseMermaidHockey'}];
 const results=await Promise.allSettled(cases.map(async spec=>{
  const page=await browser.newPage({viewport:{width:1000,height:740},locale:'en-US'});
  page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
@@ -33,18 +33,14 @@ const results=await Promise.allSettled(cases.map(async spec=>{
  // Device buttons via trusted Playwright CSS/keyboard, no ROM access or instrumentation.
 try{
  const press=async code=>{await page.locator('[data-arduboy-key='+code+']').click({delay:135,timeout:4000});};
- await capture('boot');await page.waitForTimeout(5100);await capture('title');
- if(spec.alias==='ArduSkiing'){
-   await press('KeyB');await page.waitForTimeout(350);await capture('B-alone');
-   await page.waitForTimeout(5300);await capture('after-countdown');
-   for(let i=1;i<=5;i++){await page.waitForTimeout(700);await capture('steady-'+i);}
- }else{
-   await press('KeyA');await page.waitForTimeout(300);await press('KeyA');await page.waitForTimeout(450);await capture('board');
-   await page.keyboard.down('z');await page.waitForTimeout(150);await tap('ArrowRight',680);await page.keyboard.up('z');await capture('wire-held-right');
-   for(let j=1;j<=4;j++){await tap('ArrowRight',780);await capture('repeat-right-'+j);}
-   await press('KeyA');await page.waitForTimeout(450);await capture('right-side-A');
-   await press('KeyB');await page.waitForTimeout(450);await capture('right-side-B');
- }
+ await capture('boot');await page.waitForTimeout(5300);await capture('title');
+ await press('KeyA');await page.waitForTimeout(430);await capture('A-start');
+ await press('KeyB');await page.waitForTimeout(750);await capture('B-start-or-action');
+ await tap('ArrowLeft',130);await capture('left');
+ await tap('ArrowRight',130);await capture('right');
+ await page.keyboard.down('x');await page.waitForTimeout(900);await page.keyboard.up('x');await capture('B-hold');
+ await press('KeyA');await page.waitForTimeout(320);await capture('A-pause');
+ await press('KeyA');await page.waitForTimeout(1300);await capture('A-resume');
  launched.push(spec.alias);
  }finally{await page.close();}
 }));
