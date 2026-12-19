@@ -37,7 +37,11 @@ for(const spec of [
  await tap(spec.key,115);await capture('tap-release');await page.waitForTimeout(260);await capture('after-release');
  await page.keyboard.down(spec.key);await page.waitForTimeout(150);await capture('hold-150');await page.waitForTimeout(320);await capture('hold-long');await page.keyboard.up(spec.key);await page.waitForTimeout(220);await capture('hold-release');
  await page.locator('[data-arduboy-key=KeyB]').click({delay:130});await capture('B-after-start');
- await tap(spec.key,1450);await capture('edge-attempt');
+ await tap(spec.key,1450);await capture('edge-while-paused');
+ await page.locator('[data-arduboy-key=KeyB]').click({delay:130});await capture('B-resume');
+ await page.keyboard.down(spec.key);await page.waitForTimeout(1300);await capture('unpaused-edge-hold');await page.keyboard.up(spec.key);await capture('edge-released');
+ await page.waitForTimeout(1600);await capture('late-idle');
+ await page.waitForTimeout(1400);await capture('after-fall-or-idle');
  launched.push(spec.name);await page.close();
 }
 }finally{console.log('LAUNCHED',launched);await browser.close();}
