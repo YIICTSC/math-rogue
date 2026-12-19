@@ -46,7 +46,10 @@ try{
  await press('KeyB');await page.waitForTimeout(200);await capture('B-cross');
  await tap('ArrowRight',100);await capture('reveal-cross-left-behind');
  await press('KeyA');await page.waitForTimeout(210);await capture('A-fill-separate');
- await page.keyboard.down('z');await page.keyboard.down('x');await page.waitForTimeout(1800);await capture('both-held');await page.keyboard.up('x');await page.keyboard.up('z');await page.waitForTimeout(400);await capture('both-released');
+ await page.keyboard.down('z');await page.keyboard.down('x');await page.waitForTimeout(4500);await capture('both-held');await page.keyboard.up('x');await page.keyboard.up('z');await page.waitForTimeout(400);await capture('both-released');
+ await press('KeyB');await page.waitForTimeout(250);await capture('exit-cancel');
+ await page.keyboard.down('z');await page.keyboard.down('x');await page.waitForTimeout(4500);await page.keyboard.up('x');await page.keyboard.up('z');await page.waitForTimeout(180);await capture('exit-again');
+ await press('KeyA');await page.waitForTimeout(450);await capture('exit-confirm');
  launched.push(spec.alias);
  }finally{await page.close();}
 }));
