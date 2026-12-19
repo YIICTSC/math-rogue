@@ -150,6 +150,10 @@ try{
      if(i%10===0)await new Promise(resolve=>setTimeout(resolve,20));
     }
     assert(await quizOptions.first().isVisible(),`No rendered quiz options: ${await quiz.innerText()} (${errors.join('; ')})`);
+    const board=quiz.locator('[data-gamepad-initial-scope^="unit-board-"]');
+    // The normal first visit presents a study board. Close it through the same
+    // visible return button a player uses before interacting with the quiz.
+    if(await board.isVisible())await act(board.locator('button[data-gamepad-zone=unit-board-return]'));
     const question=await quiz.locator('.basic-challenge-question').innerText();
     const n=question.match(/([0-9]+)\s*\+\s*([0-9]+)/);
     const opts=quiz.locator('button[data-gamepad-zone=challenge-options]');
