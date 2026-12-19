@@ -16,3 +16,9 @@ route is Ready 120 ticks, Right 174 ticks, then no input 337 ticks in the recess
 (12 points, cycle 2, frame 631). Holding Right continuously instead is an actual
 loss at 43 points on the same frame. This is a host evaluation rule only; it
 does not change the original standalone game or the WASM kernel.
+
+A host may supply `palette="pocket"` to tint only the authored LCD artwork in
+moss, shale, chalk and warm field-kit shades. Omitted or explicit
+`palette="original"` preserves the same grayscale raster commands and the
+same source gameplay. This live presentation input does not recreate the
+kernel, alter collision markers, or change the case and physical buttons.
