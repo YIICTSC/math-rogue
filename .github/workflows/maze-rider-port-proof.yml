@@ -34,8 +34,4 @@ jobs:
           node scripts/test-pocket-maze-rider.mjs /tmp/maze-native /tmp/maze-port.wasm
           sha256sum /tmp/maze-port.wasm
           clang++ --version | head -1
-          if [ -f public/arcade/maze-rider/core.wasm ]; then
-            cmp /tmp/maze-port.wasm public/arcade/maze-rider/core.wasm
-          else
-            echo "MAZE_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/maze-port.wasm)"
-          fi
+          cmp /tmp/maze-port.wasm public/arcade/maze-rider/core.wasm
