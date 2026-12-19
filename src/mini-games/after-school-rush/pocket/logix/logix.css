@@ -11,3 +11,4 @@
 .logix-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
 .logix-buttons button{min-width:44px;min-height:44px;border:1px solid #c0c0c0;background:#242424;color:#fff;border-radius:4px;touch-action:none}
 @media(orientation:landscape) and (max-height:360px){.logix-pilot{gap:3px}}
+.logix-pilot h1 small{font-size:.81em;font-weight:600;color:#ccdce0;white-space:nowrap}\n@media(max-width:360px){.logix-pilot h1 small{display:block;margin-top:2px}}\n

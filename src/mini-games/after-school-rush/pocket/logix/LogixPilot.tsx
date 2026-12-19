@@ -6,6 +6,7 @@ import {renderLogix} from './logixVisual';
 import './logix.css';
 const C={
  title:['ロジックス（Logix）｜学ロ回路教室','Logix: Learning Rogue Circuit Lab','ロジックス（Logix）｜がくロ かいろ きょうしつ'],
+ brand:['ロジックス（Logix）','Logix','ロジックス（Logix）'],edition:['学ロ回路教室','Learning Rogue Circuit Lab','がくロ かいろ きょうしつ'],
  loading:['回路の準備中…','Preparing the circuit…','かいろの じゅんびちゅう…'],error:['回路を読み込めませんでした','Could not load the circuit','かいろを よみこめませんでした'],
  start:['Aで始める。','Press A to start.','Aで はじめる。'],select:['左右で実験を選ぶ。Aで開く。','Select an experiment with left or right, then press A.','さゆうで じっけんを えらんで、Aで ひらく。'],
  edit:['Aを押しながら方向キーで配線、離して確定。B＋上下でゲートかスイッチを変更。','Hold A and a direction to route a wire; release A to place it. Hold B and Up/Down to change a gate or switch.','Aを おしながら じゅうじキーで せんを のばし、はなして つなぐ。Bと うえ・したで ゲートか スイッチを かえる。'],
@@ -130,7 +131,7 @@ export function LogixPilot({languageMode='JAPANESE',palette='original',paused=fa
    data-logix-pending={screen?.preview?.[0]} data-logix-wired={Number(!!screen?.wired)} data-logix-matched={screen?.matched}
    data-logix-complete={Number(!!screen?.complete)} data-logix-unlocked={screen?.unlocked} data-logix-menu={screen?.menu} data-logix-value={screen?.lit}
    onKeyDown={e=>keyboard(e,true)} onKeyUp={e=>keyboard(e,false)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))release();}}>
-   {!embedded&&<header>{onBack&&<button type="button" onClick={onBack}>{l(C.back)}</button>}<h1>{l(C.title)}</h1></header>}
+   {!embedded&&<header>{onBack&&<button type="button" onClick={onBack}>{l(C.back)}</button>}<h1><span>{l(C.brand)}</span>{' '}<small>{l(C.edition)}</small></h1></header>}
    <figure>{renderDevice?renderDevice({lcd,directions,actions,menu:null,native:true,compact:embedded}):lcd}
      <figcaption aria-live="polite">{l(guide)}</figcaption></figure>
    <p>{l(guide)}</p>

@@ -113,7 +113,7 @@ export function renderLogix(ctx:CanvasRenderingContext2D,s:LogixScreen,palette:L
   const a=s.complete?L('next'):'B';word(a,127-width(a),1);
   word('IN',4,11);word('GOAL',33,11);if(s.tested){word('OUT',66,11);word(String(s.matched)+'/'+s.rows,103,11);}
   for(let i=0;i<s.rows;i++){
-    const y=17+i*5;
+    const y=17+i*6;
     if(i===s.row)rect(1,y,126,5,panel);
     word(bits(i,s.ins),4,y);
     word(bits(s.target[i],s.outs),33,y);
