@@ -52,22 +52,22 @@ const nativeRules = {
     id:'hopper-depth-jump', inputs:'十字キー／矢印・WASDで移動。A・B／Z・Xで休止・再開',
     decision:'奥から近づく足場に着地し、自動で跳ねる勢いを保つ',
     clear:'元のHopperコアで2点到達', miss:'落下・時間切れ',
-    course:'元の奥行きと乱数列。短編はラウンド種、図鑑は連続プレイ',
-    art:'原創128×64の踏み板と風森こはる。元ゲームの画像・音源なし',
+    course:'元の奥行きのある自動跳躍。短編はラウンド種、図鑑は連続プレイ',
+    art:'オリジナル128×64の踏み板と風森こはる。元ゲームの画像・音源なし',
   },
   'pocket-breakout-v': {
     id:'breakout-v-native', inputs:'上下／矢印でラケットを動かす。完全版ではA・Bで開始',
     decision:'球の反射位置を読みラケットの面に合わせ、結晶へ返す',
     clear:'元のBreakout‑Vコアで結晶を1個破壊', miss:'全5球を失う・時間切れ',
     course:'Rushは等速・初期50結晶。図鑑では原作の盤補充と速度設定',
-    art:'原創128×64の結晶コート。元ゲームの画像・音源なし',
+    art:'オリジナル128×64の結晶コート。元ゲームの画像・音源なし',
   },
   'pocket-hollow-seeker': {
     id:'hollow-seeker-native', inputs:'左右／矢印で長押し移動。完全版ではA・Bで再挑戦',
     decision:'進行とくぼみへの退避を両立し、洞窟が閉じる前に身を守る',
     clear:'元のHollow Seekerコアで12点以上を取り、最初の閉鎖を生き延びる', miss:'洞窟に押しつぶされる・時間切れ',
     course:'Rushは固定種の最初の閉鎖。図鑑は連続する閉鎖と記録狙い',
-    art:'原創128×64の洞窟と生物部の先輩。元ゲームの画像・音源なし',
+    art:'オリジナル128×64の洞窟と生物部の先輩。元ゲームの画像・音源なし',
   },
 };
 for(const id of Object.keys(nativeRules))assert(RUSH_ORIGINAL_ENTRIES.some(entry=>entry.game.id===id),'Catalog rule without a live native game: '+id);

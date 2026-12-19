@@ -87,7 +87,7 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,pal
   return ()=>{controller.abort();cancelAnimationFrame(frame);core.current=null;blur();window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);};
  },[seed,limit,embedded]);
  const restart=()=>{const c=core.current;if(!c)return;down.current.clear();tap.current=0;end.current=false;phase.current=0;setScreen(0);c.hopper_reset(seed);};
- return <section className="hopper-spire arduboy-device" data-pocket-palette={palette} data-spire-embedded={embedded || undefined} data-spire-phase={screen} data-spire-ready={ready} aria-label={title}>
+ return <section lang={languageMode==='ENGLISH'?'en':'ja'} className="hopper-spire arduboy-device" data-pocket-palette={palette} data-spire-embedded={embedded || undefined} data-spire-phase={screen} data-spire-ready={ready} aria-label={title}>
   {!embedded&&<h1>{title}</h1>}
   <PocketDeviceFrame native compact={embedded} controlsLabel={t('ゲーム操作','Game controls','ゲームそうさ')}
    lcd={<canvas ref={canvas} width={128} height={64} aria-label={t("主人公と、奥から近づく踏み板","Player and approaching platforms","しゅじんこうと、おくから ちかづく ふみいた")}/>}

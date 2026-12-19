@@ -3,6 +3,7 @@ import { HollowPilot } from './hollow/HollowPilot';
 import BreakoutVPilot from './breakout-v/BreakoutVPilot';
 import { BREAKOUT_KEY, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
 import type {LanguageMode} from '../../../types';
+import { gameText } from '../copy';
 import type {PocketPalette} from './appearance';
 import './licensedPocket.css';
 
@@ -14,7 +15,7 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,seed,palette
   {id===BREAKOUT_KEY?
     <BreakoutVPilot onBack={onBack} embedded={embedded} paused={paused} onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} language={languageMode==='ENGLISH'?'en':'ja'}/>:
     <HollowPilot onBack={onBack} languageMode={languageMode} palette={palette} embedded={embedded} paused={paused} seed={seed} goalScore={embedded?HOLLOW_TRIAL_SCORE:undefined}
-     onPlayable={onPlayable} onEnd={onTrialEnd} onScore={onScore} renderDevice={props=><PocketDeviceFrame {...props}/>}/>
+     onPlayable={onPlayable} onEnd={onTrialEnd} onScore={onScore} renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>
   }
  </div>;
 }

@@ -12,7 +12,7 @@ const TEXT=[
   ['もう一度遊べる','Ready to retry','もういちど あそべる'],
 ] as const;
 const COPY={
-  title:['放課後の標本回廊','After-School Specimen Corridor','ほうかごの ひょうほん かいろう'],
+  title:['放課後の標本回廊','After-school Specimen Hollow','ほうかごの ひょうほんかいろう'],
   canvas:['伸び縮みする洞窟と生物部の先輩','A biology club student in a cavern with moving walls','のびちぢみする どうくつと せいぶつぶの せんぱい'],
   failed:['読み込めませんでした','Could not load the game','よみこめませんでした'],
   loading:['読み込み中…','Loading…','よみこみちゅう…'],
@@ -156,7 +156,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
   const menu=<button type="button" className={cabinet?'arduboy-case-reset':undefined}
     onClick={toggle} disabled={!ready}>{pause?l(COPY.resume):l(COPY.pause)}</button>;
   const inactive=(key:string)=><button key={key} type="button" aria-hidden="true" disabled tabIndex={-1} data-hollow-inert/>;
-  return <section tabIndex={0} ref={panel} className={cabinet?'pocket-hollow arduboy-device':'pocket-hollow'} aria-label={title} lang={languageMode==='ENGLISH'?'en':'ja'}
+  return <section lang={languageMode==='ENGLISH'?'en':'ja'} tabIndex={0} ref={panel} className={cabinet?'pocket-hollow arduboy-device':'pocket-hollow'} aria-label={title} lang={languageMode==='ENGLISH'?'en':'ja'}
     data-hollow-ready={ready} data-hollow-phase={passed?'clear':phase} data-hollow-paused={local.current.paused||undefined}
     data-hollow-embedded={embedded||undefined} data-hollow-device={cabinet||undefined}
     data-hollow-score={liveScore} data-hollow-cycle={cycle}
