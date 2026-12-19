@@ -1,0 +1,4 @@
+Compiled source rules, not a cartridge ROM.
+Build: sh scripts/build-joinery-pilot.sh /tmp/joinery.wasm
+SHA-256 77d7a00e6d009952941f7599bb90789a97b678854a0909d81b166f7023305e04
+Exact 6640-byte WebAssembly kernel, no external imports, deterministic dual build.

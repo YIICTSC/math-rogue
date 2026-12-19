@@ -1,0 +1,5 @@
+Joinery Lab is a Learning Rogue source-based adaptation of Chie Magari Ita, by OBONO.
+Pinned MIT source: https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/chiemagari/puzzle.cpp
+Unchanged placement/rotation function bodies and orientation logic, with the original license: vendor/obono-chiemagari/.
+No original piece/default tables, graphics, sounds, gallery, cartridge ROM or HEX are included.
+All new playable shapes, target designs, menus and the kana LCD drawing are Learning Rogue work.

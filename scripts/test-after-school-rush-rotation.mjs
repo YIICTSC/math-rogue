@@ -4,9 +4,9 @@ const contents="export * from './src/mini-games/after-school-rush/engine';export
 const bundle=await build({stdin:{contents,resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 assert.equal(E.CATALOG.length,240);
-assert.equal(E.RUSH_ENTRIES.length,246);
-assert.equal(E.RUSH_ORIGINAL_ENTRIES.length,16);
-assert.equal(new Set([...E.CATALOG,...E.RUSH_ORIGINAL_ENTRIES].map(e=>e.key)).size,256);
+assert.equal(E.RUSH_ENTRIES.length,248);
+assert.equal(E.RUSH_ORIGINAL_ENTRIES.length,18);
+assert.equal(new Set([...E.CATALOG,...E.RUSH_ORIGINAL_ENTRIES].map(e=>e.key)).size,258);
 
 const tick=(s,t)=>E.step(s,s.since+t/s.round.speed);
 const begin=s=>E.step(s,s.since+E.readyDuration(s));
@@ -37,6 +37,16 @@ function timeline(seed,blocks){
 // Three appearances per category in each four-block cycle.
 const largestCategory=Math.max(...['observation','memory','timing','planning'].map(category=>E.RUSH_ORIGINAL_ENTRIES.filter(e=>E.rushCategory(e)===category).length));
 const coverageBlocks=4*Math.ceil(largestCategory/3);
+// First-block coverage is separate from eventual full-cycle coverage. In particular,
+// never make an existing title disappear from ordinary new-game seeds.
+const early=new Map();
+for(let seed=0;seed<512;seed++)for(const slot of [1,3,5]){
+ const key=E.rushSpecial(seed,0,slot).key;early.set(key,(early.get(key)??0)+1);
+}
+for(const entry of E.RUSH_ORIGINAL_ENTRIES){
+ assert((early.get(entry.key)??0)>=32,`Insufficient first-block reach: ${entry.key} (${early.get(entry.key)??0} of 512)`);
+}
+console.log('PASS first block title reach across 512 consecutive seeds',Object.fromEntries(early));
 for(let seed=0;seed<64;seed++){
  const {seq,seen}=timeline(seed,coverageBlocks);assert.deepEqual([...seen].sort(),E.RUSH_ORIGINAL_ENTRIES.map(e=>e.key).sort());
  if(seed<4)assert.deepEqual(timeline(seed,coverageBlocks).seq,seq);
@@ -73,9 +83,11 @@ const wrongPlans={
 const display=(s,now)=>s.round.entry.game.mechanic.display(s.round.state,{now,before:now,dt:0});
 for(const seed of [0,1,12345,0xffffffff])for(const tierFloor of [1,33]){
  let ready=E.start({kind:'rush'},0,seed),seen=new Set();
- for(let j=0;j<136&&seen.size<8;j++,ready=advance(ready)){
+ // Advanced tiers may enter mid-deck. Two complete category windows bound
+ // the scan without weakening the first-block reach assertion above.
+ for(let j=0;j<tierFloor+coverageBlocks*16&&seen.size<8;j++,ready=advance(ready)){
   const e=ready.round.entry,id=e.game.id;
-  if(ready.run.number<tierFloor||e.game.action||seen.has(id)||['roof/hopper-spire-pilot','gym/pocket-breakout-v','lab/pocket-hollow-seeker','roof/pocket-flappy-ball','lab/pocket-waterline','yard/pocket-pawn-path','roof/pocket-rooftop-rescue','yard/pocket-cloudgarden'].includes(e.key))continue;
+  if(ready.run.number<tierFloor||e.game.action||seen.has(id)||['roof/hopper-spire-pilot','gym/pocket-breakout-v','lab/pocket-hollow-seeker','roof/pocket-flappy-ball','lab/pocket-waterline','yard/pocket-pawn-path','roof/pocket-rooftop-rescue','yard/pocket-cloudgarden','yard/pocket-maze-rider','lab/pocket-joinery'].includes(e.key))continue;
   seen.add(id);const playing=begin(ready);
   assert.equal(playing.tag,'play');
   assert.equal(tick(playing,ready.round.duration+1).outcome,'time','No-input never wins: '+id);

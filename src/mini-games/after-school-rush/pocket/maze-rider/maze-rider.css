@@ -1,0 +1,25 @@
+.mr-pilot{width:100%;min-width:0;box-sizing:border-box;color:#e8f5f1;
+ background:radial-gradient(ellipse at 50% -25%,#294968,#132530 60%,#0b1721);
+ --mr-p:clamp(7px,2.2vw,18px);padding:max(var(--mr-p),env(safe-area-inset-top)) max(var(--mr-p),env(safe-area-inset-right)) max(var(--mr-p),env(safe-area-inset-bottom)) max(var(--mr-p),env(safe-area-inset-left));
+ display:grid;justify-items:center;align-content:start;gap:clamp(4px,1vw,10px);font:13px/1.23 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.mr-pilot *{box-sizing:border-box}
+.mr-pilot header,.mr-stats{width:min(100%,680px);margin-inline:auto}
+.mr-pilot header{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left}
+.mr-pilot header small{color:#cae7eb;font-size:clamp(9px,1.8vw,12px);font-weight:740;letter-spacing:.06em}
+.mr-pilot h1{margin:0;color:#ffe7b2;line-height:1.15;font-size:clamp(16px,3vw,26px)}
+.mr-stats{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:clamp(10px,1.5vw,14px)}
+.mr-stats strong,.mr-credit a{color:#ffe7b2}
+.mr-screen{position:relative;aspect-ratio:2;background:#000;overflow:hidden}
+.mr-pilot [data-pocket-native] .mr-screen .mr-board{display:block;width:100%;height:100%;max-height:none;image-rendering:pixelated}
+.mr-message{position:absolute;z-index:1;inset:25% 15% auto;text-align:center;color:#fff;background:#000;border:1px solid #fff;
+ padding:.35em;line-height:1.08;font-size:clamp(11px,2.25vw,20px);font-weight:800;pointer-events:none}
+.mr-message[lang="ja"]{font-size:clamp(15px,2.65vw,24px)}
+.mr-message small{display:block;font-size:.78em;margin-top:.25em}
+.mr-pilot [data-pocket-native] .mr-screen .mr-kana{
+ display:inline-block;height:.9em;max-height:none;max-width:100%;vertical-align:-.12em;image-rendering:pixelated
+}
+.mr-help,.mr-credit{margin:0;text-align:center;font-size:clamp(9px,1.5vw,12px);color:#c9dce7}
+.mr-option{min-height:44px;min-width:44px;padding-inline:.75em;appearance:none;border:1px solid #a4c3e5;background:#293c55;color:#fff;border-radius:6px;font:inherit;font-weight:bold}
+.mr-pilot[data-mr-embedded]{padding:4px;gap:4px;background:none}
+.mr-pilot[data-mr-embedded] .mr-stats{width:min(100%,480px)}
+@media(orientation:landscape) and (max-height:440px){.mr-pilot{--mr-p:5px;gap:4px}.mr-pilot header,.mr-stats{width:min(100%,540px)}}

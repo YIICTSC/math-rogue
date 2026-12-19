@@ -15,7 +15,9 @@ export const CLOUD_KEY='yard/pocket-cloudgarden' as const;
 export const ROOFTOP_KEY='roof/pocket-rooftop-rescue' as const;
 export const CLOUD_TRIAL_SEED=31;
 export const ROOFTOP_TRIAL_SEED=3;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY] as const;
+export const MAZE_KEY='yard/pocket-maze-rider' as const;
+export const JOINERY_KEY='lab/pocket-joinery' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -48,6 +50,14 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('魔法科・屋上救助隊','Magic Academy Rooftop Rescue','まほうか・おくじょう きゅうじょたい'),
   cue:loc('Aで出発。下でロープ、上で引き上げ。1人を右端まで運ぼう！','Press A to start. Lower and raise the rope, then deliver one resident to the rightmost roof!','Aで しゅっぱつ。したで ロープ、うえで ひきあげ。ひとりを みぎはしまで はこぼう！'),
   genre:'motion',icon:'target',seconds:34,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:MAZE_KEY,chapter:3,game:{id:'pocket-maze-rider',
+  title:loc('学園・一輪車の迷路','Academy Unicycle Maze','がくえん・いちりんしゃの めいろ'),
+  cue:loc('Aで出発。階段と片道の門を使って、部品を5つ集めよう！','Press A to start. Use the stairs and one-way gates to collect all five parts!','Aで しゅっぱつ。かいだんと かたみちの もんで、ぶひんを5つ あつめよう！'),
+  genre:'logic',icon:'target',seconds:38,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:JOINERY_KEY,chapter:5,game:{id:'pocket-joinery',
+  title:loc('学ロ組木ラボ','Academy Joinery Lab','がくロ くみき ラボ'),
+  cue:loc('Bでつまむ・置く。Aを押しながら右で回転し、木片を枠にはめよう！','Use B to pick up and place. Hold A and press Right to rotate the pieces into the frame!','Bで つまむ・おく。Aを おしながら みぎで まわし、きの かけらを わくに はめよう！'),
+  genre:'logic',icon:'books',seconds:46,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

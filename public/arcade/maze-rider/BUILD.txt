@@ -1,0 +1,7 @@
+Maze-Rider gameplay-only WASM for Academy Unicycle Maze
+Original pinned source: FreezingSnail/Maze-Rider@ceac94d301f97e0bcf91a3df158e5283942ce1f7
+Compiler: Ubuntu clang 21.1.8 + LLD
+Size: 7073 bytes
+SHA-256: 99f76d86b092bdac55bf4d1629ebc30e2f6df01f30f9689501990ee9eb3774d2
+Complete MIT license: ../../licenses/freezingsnail-maze-rider-MIT.txt
+Reproduce: sh scripts/build-pocket-maze-rider.sh /tmp/maze-port.wasm

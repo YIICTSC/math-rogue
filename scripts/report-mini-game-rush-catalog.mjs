@@ -104,6 +104,18 @@ const nativeRules = {
     course:'Rushは固定種で最初の搬送、図鑑は1人を超えて継続。元棚Action/rooftop.hex',
     art:'魔法科の街と機体の独自128×64描画。元ゲームの画像・音源なし',
   },
+  'pocket-maze-rider': {
+    id:'maze-rider-native-multifloor-gates',inputs:'Aで開始・十字キーで一歩ずつ',
+    decision:'片道の門とスイッチを見極め、階段を行き来して部品を揃える',
+    clear:'元コード判定で部品5個を収集',miss:'時間切れ。勝手に体力は減らない',
+    course:'Rushは最初の2階層迷路、図鑑は独自配置の8迷路',art:'学園一輪車の独自128×64描画',
+  },
+  'pocket-joinery': {
+    id:'joinery-native-polyomino-fit',inputs:'十字キーで移動、Bでつまむ/置く、Aと方向の同時押しで回転/反転',
+    decision:'木片の向きを変え、枠の隙間に合わせる',
+    clear:'元コード判定で枠をすべて埋める',miss:'時間切れ。やり直し可能',
+    course:'Rush専用固定盤と、図鑑の独自8盤',art:'学ロ組木ラボの独自128×64描画',
+  },
 };
 for(const id of Object.keys(nativeRules))assert(RUSH_ORIGINAL_ENTRIES.some(entry=>entry.game.id===id),'Catalog rule without a live native game: '+id);
 

@@ -24,6 +24,12 @@ export const pocketDistributions = [
   { core: 'arcade/rooftop-rescue/core.wasm', required: false, notices: [
     'licenses/bert-veer-rooftop-rescue-MIT.txt', 'arcade/rooftop-rescue/SOURCE.txt',
   ] },
+  { core: 'arcade/maze-rider/core.wasm', required: false, notices: [
+    'licenses/freezingsnail-maze-rider-MIT.txt', 'arcade/maze-rider/BUILD.txt', 'arcade/maze-rider/SOURCE.txt',
+  ] },
+  { core: 'arcade/joinery-pilot/core.wasm', required: false, notices: [
+    'arcade/joinery-pilot/COPYING.txt', 'arcade/joinery-pilot/SOURCE.txt', 'arcade/joinery-pilot/BUILD.txt',
+  ] },
 ];
 
 export const pocketNoticePaths = new Set(pocketDistributions.flatMap(({notices}) => notices));

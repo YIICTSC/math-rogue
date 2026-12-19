@@ -1,7 +1,7 @@
 name: Licensed Pocket follow-on checks
 on:
   push:
-    branches: [codex/mini-game-rush-pocket-next-wave, codex/mini-game-rush-pocket-next-wave-pages, codex/mini-game-rush-pocket-third-wave]
+    branches: [codex/mini-game-rush-pocket-next-wave, codex/mini-game-rush-pocket-next-wave-pages, codex/mini-game-rush-pocket-third-wave, codex/mini-game-rush-pocket-fourth-wave]
 permissions:
   contents: read
 jobs:
@@ -64,6 +64,7 @@ jobs:
           node scripts/test-pocket-flappy-ball-rush-browser.mjs
           node scripts/test-pocket-puzzle-followon-rush-browser.mjs
           node scripts/test-pocket-third-wave-rush-browser.mjs
+          node scripts/test-pocket-fourth-wave-rush-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

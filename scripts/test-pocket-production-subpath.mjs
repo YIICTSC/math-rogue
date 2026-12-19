@@ -17,6 +17,8 @@ let server, browser;
 const prefix = '/math-rogue/';
 const dataFiles = new Set(pocketDistributions.flatMap(({core,notices}) => [core,...notices]));
 const cases = [
+  ['maze', 'arcade/maze-rider/core.wasm', '[data-mr-phase="title"]', ['licenses/freezingsnail-maze-rider-MIT.txt','arcade/maze-rider/SOURCE.txt']],
+  ['joinery', 'arcade/joinery-pilot/core.wasm', '[data-joinery-phase="0"]', ['arcade/joinery-pilot/COPYING.txt','arcade/joinery-pilot/SOURCE.txt']],
   ['cloud', 'arcade/cloudgarden-pilot/core.wasm', '[data-cloudgarden-phase="0"]', ['arcade/cloudgarden-pilot/COPYING.txt','arcade/cloudgarden-pilot/SOURCE.txt']],
   ['rooftop', 'arcade/rooftop-rescue/core.wasm', '[data-rr-phase="ready"]', ['licenses/bert-veer-rooftop-rescue-MIT.txt','arcade/rooftop-rescue/SOURCE.txt']],
   ['flappy', 'arcade/flappy-ball/core.wasm', '[data-fb="ready"]', ['licenses/martinez-allen-flappy-ball-BSD-3-Clause.txt']],
@@ -48,9 +50,11 @@ try {
     "import {WaterlinePilot} from './src/mini-games/after-school-rush/pocket/waterline/WaterlinePilot';",
     "import {CloudGardenPilot} from './src/mini-games/after-school-rush/pocket/cloudgarden/CloudGardenPilot';",
     "import RooftopRescuePilot from './src/mini-games/after-school-rush/pocket/rooftop-rescue/RooftopRescuePilot';",
+    "import MazeRiderPilot from './src/mini-games/after-school-rush/pocket/maze-rider/MazeRiderPilot';",
+    "import {JoineryPilot} from './src/mini-games/after-school-rush/pocket/joinery/JoineryPilot';",
     "import {PocketDeviceFrame} from './src/mini-games/arduboy/PocketDeviceFrame';",
     "const play=new URLSearchParams(location.search).get('play');",
-    "createRoot(document.getElementById('root')!).render(play==='hopper'?<SpirePilot onBack={()=>{}}/>:play==='hollow'?<HollowPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='water'?<WaterlinePilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='flappy'?<FlappyBallPilot/>:play==='pawn'?<PawnPathPilot/>:play==='cloud'?<CloudGardenPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='rooftop'?<RooftopRescuePilot/>:<BreakoutVPilot/>);",
+    "createRoot(document.getElementById('root')!).render(play==='hopper'?<SpirePilot onBack={()=>{}}/>:play==='hollow'?<HollowPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='water'?<WaterlinePilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='flappy'?<FlappyBallPilot/>:play==='pawn'?<PawnPathPilot/>:play==='cloud'?<CloudGardenPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='rooftop'?<RooftopRescuePilot/>:play==='maze'?<MazeRiderPilot/>:play==='joinery'?<JoineryPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:<BreakoutVPilot/>);",
   ].join('\n'));
   await build({configFile:false,base:'./',publicDir:false,logLevel:'warn',esbuild:{jsx:'automatic'},build:{outDir:scratch,emptyOutDir:false,rollupOptions:{input:html}}});
 
