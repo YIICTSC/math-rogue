@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { openLauncherFromTitle } from './fixtures/mini-game-title-proof.mjs';
 
 const origin = process.env.APP_URL || 'http://127.0.0.1:4197/';
 const output = process.env.QA_OUTPUT || '/tmp/mini-game-launcher-qa';
@@ -16,38 +17,43 @@ const game = (p,id) => p.locator(`button[data-mini-game-id=${id}]`);
 const root = '.mini-launcher';
 const results = [];
 const errors = [];
-const requests = [];
+// Explicit public order: new unlocks must not make the normal catalogue debug-only or reorder other games.
+const normalIds = [
+  'MUSIC_CREATOR','CARD_CLUB','TRADITIONAL','KOTOBA_LIFE','GAKURO_ISLAND','GAKURO_MONSTERS',
+  'AFTER_SCHOOL_RUSH','GO_HOME','SURVIVOR','POKER','DUNGEON','KOCHO','PAPER_PLANE','DUNGEON_2',
+  'STAR_TIDE','LANTERN_WAR','FLIGHT_SCHOOL','PIXEL_RPG','RE_CHRONICLE','SHOGI','GO','CHESS',
+  'MAHJONG','STONE_GLOW','SCHOOL_TRPG','LEARNING_TCG',
+];
+const debugOnlyIds = ['INSIDE_LINE','WINDLETTER','ARDUBOY','GAKURO_FANTASIA','STAR_RESCUE'];
+const readTileIds = p => p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.map(node=>node.dataset.miniGameId));
 
-async function openApp(viewport, language, debug = false) {
+async function openApp(viewport, language, debug = false, correct = 0) {
+  const requests = [];
   const context = await browser.newContext({ viewport, isMobile: viewport.width < 900, hasTouch: viewport.width < 900, locale:'ja-JP',serviceWorkers:'block' });
   await context.route(/^https?:\/\//, route => new URL(route.request().url()).origin===new URL(origin).origin ? route.continue() : route.abort());
-  await context.addInitScript(language => {
+  await context.addInitScript(({language,correct}) => {
     localStorage.setItem('pixel_spire_language_mode_v1',language);
+    localStorage.setItem('pixel_spire_math_correct_count_v1',String(correct));
     localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
     localStorage.setItem('pixel_spire_student_profile_v1', JSON.stringify({ grade:'小学5年生',name:'',schoolYear:2026 }));
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
+    // These are returning-player launcher fixtures, not the Web migration notice test.
+    localStorage.setItem('learning-rogue:web-mastery-rewards-v1','dismissed');
     // Stand-in for a physical controller, consumed by the production navigation hook.
     window.__launcherTestPad = [null];
     navigator.getGamepads = () => window.__launcherTestPad;
-  },language);
+  },{language,correct});
   const p = await context.newPage();
   p.setDefaultTimeout(18_000);
   p.on('pageerror', error => errors.push(error.message));
-  p.on('request', request => requests.push({debug,url:request.url()}));
+  p.on('request', request => requests.push(request.url()));
   const url = new URL(origin);
   if (debug) url.searchParams.set('adminDebug','1');
   await p.goto(url.href,{waitUntil:'domcontentloaded',timeout:90_000});
   const menu = p.getByRole('button',{name:/^(ミニゲーム|Mini-games|みにげーむ)$/i}).first();
   await menu.waitFor({ timeout:75_000 });
-  for(let tries=0;tries<8;tries++) {
-    for (const label of [/^(あとで|後で|Later)$/, /^(あとで決める|Decide Later)$/, /^(ランキングに参加しない|Do Not Join the Ranking)$/]) {
-      const b=p.getByText(label,{exact:true}).filter({visible:true}).first();
-      if (await b.isVisible()) await b.click({timeout:1200}).catch(()=>{});
-    }
-    if (await menu.click({timeout:2500}).then(()=>true,()=>false)) break;
-  }
-  await p.locator(list).waitFor();
-  return { context, p };
+  await openLauncherFromTitle(p,menu,p.locator(list),join(output,'launcher-title-entry-'+viewport.width+'x'+viewport.height+'-'+language+'-'+correct+'.png'));
+  return { context, p, requests };
 }
 
 async function layout(p, [width,height,cols]) {
@@ -88,7 +94,20 @@ async function layout(p, [width,height,cols]) {
   assert(seen.heights.every(n=>Math.abs(n-seen.heights[0])<1));
   assert(seen.icons.every(([w,h])=>w>=44 && Math.abs(w-h)<1),JSON.stringify(seen.icons));
   assert(seen.labels.every(([f,h,s])=>f>=11 && s<=h+2),JSON.stringify(seen.labels));
-  if(width===844) assert(seen.lastInViewport,'all 24 cards can be seen in an 844×390 landscape viewport');
+  if(width===844){
+    if(normalIds.length<=cols*3) assert(seen.lastInViewport,'a three-row landscape catalogue fits without scrolling');
+    else if(!seen.lastInViewport){
+      assert(seen.scrollH>seen.viewportH,'an additional row must be scrollable, never clipped');
+      const last=p.locator(list+' '+tiles).last();
+      await last.scrollIntoViewIfNeeded();
+      const visible=await last.evaluate(card=>{
+        const b=card.getBoundingClientRect(),clip=card.closest('[data-mini-launch-scroll]').getBoundingClientRect();
+        return b.top>=clip.top-1&&b.bottom<=clip.bottom+1;
+      });
+      assert(visible,'the last card must scroll fully into view above the fixed back button');
+      await p.locator('[data-mini-launch-scroll]').evaluate(el=>el.scrollTop=0);
+    }
+  }
   results.push({width,height,cols,minTouch:seen.minTouch,scroll:[seen.scrollH,seen.viewportH]});
   const initial = await p.locator(list).evaluate(el => [...el.querySelectorAll('img')].filter(img => img.loading==='eager').map(img=>img.src));
   assert.equal(initial.length,8);
@@ -98,14 +117,44 @@ async function layout(p, [width,height,cols]) {
   await p.screenshot({path:join(output,`jp-${width}x${height}.png`)});
 }
 
+async function verifyChronicleBoundary(){
+  for(const correct of [5999,6000]){
+    const {context,p}=await openApp({width:1280,height:800},'JAPANESE',false,correct);
+    try{
+      const ids=await readTileIds(p),card=game(p,'RE_CHRONICLE');
+      assert.deepEqual(ids,normalIds);
+      assert.deepEqual(ids.slice(ids.indexOf('RE_CHRONICLE')-1,ids.indexOf('RE_CHRONICLE')+2),['PIXEL_RPG','RE_CHRONICLE','SHOGI']);
+      assert.equal(await card.locator('.mini-launch-debug').count(),0);
+      assert.equal(await card.getAttribute('data-mini-game-locked'),correct===5999?'true':null);
+      await card.click();
+      if(correct===5999){
+        const lock=p.locator('dialog.minigame-lock-dialog[open]');
+        await lock.waitFor();
+        const label=await lock.innerText();
+        assert.match(label,/どの単元でも、合計6000問正解/);
+        assert.match(label,/5999 \/ 6000/);
+        assert.match(label,/あと 1 問/);
+        assert.equal(await p.locator('.re-chronicle').count(),0);
+        await p.keyboard.press('Escape');
+        await lock.waitFor({state:'detached'});
+        assert(await p.locator(root).isVisible(),'locked tile never leaves the normal launcher');
+      }else{
+        await p.getByRole('button',{name:'計算',exact:true}).click({timeout:40_000});
+        await p.getByRole('button',{name:/1(?:ケタ|けた)のたし算/}).first().click();
+        await p.getByRole('button',{name:'この条件で開始',exact:true}).click();
+        await p.locator('.re-chronicle').getByRole('heading',{name:/GAKURO\s*RE:CHRONICLE/}).waitFor({timeout:75_000});
+      }
+    }finally{await context.close();}
+  }
+  results.push('RE:CHRONICLE normal placement, 5999 lock, 6000 problem choice and game title');
+}
 try {
-  const { context, p } = await openApp({width:390,height:844},'JAPANESE');
-  const ids = await p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.map(x=>x.dataset.miniGameId));
-  assert.equal(ids.length,24);
-  assert.deepEqual(ids.slice(0,6),['MUSIC_CREATOR','CARD_CLUB','TRADITIONAL','KOTOBA_LIFE','GAKURO_ISLAND','AFTER_SCHOOL_RUSH']);
-  assert(!ids.includes('GAKURO') && !ids.includes('GAKURO_FANTASIA') && !ids.includes('RE_CHRONICLE') && !ids.includes('GAKURO_MONSTERS') && !ids.includes('STAR_RESCUE'));
-  assert.equal(new Set(ids).size,24);
-  assert.equal(await p.locator(list+' '+tiles+' img').count(),24);
+  await verifyChronicleBoundary();
+  const { context, p, requests } = await openApp({width:390,height:844},'JAPANESE');
+  const ids=await readTileIds(p);
+  assert.deepEqual(ids,normalIds);
+  assert.equal(new Set(ids).size,normalIds.length);
+  assert.equal(await p.locator(list+' '+tiles+' img').count(),normalIds.length);
   for (const [id, basename] of [['PAPER_PLANE','paper-plane-captain-v2'], ['SHOGI','shogi-learning-koma-v2']]) {
     const art = game(p,id).locator('img.mini-launch-art');
     const actual = await art.evaluate(async img => {
@@ -114,7 +163,12 @@ try {
     });
     assert.deepEqual(actual,[basename+'.webp',256,256]);
   }
-  assert(!requests.some(record => /(?:gakuro-fantasia\/FantasiaCardArt|mini-game-launcher\/gakuro-fantasia\.webp|selection-entrance\.webp)/i.test(record.url)));
+  assert.deepEqual(requests.filter(url => /(?:gakuro-fantasia\/FantasiaCardArt|mini-game-launcher\/gakuro-fantasia\.webp)/i.test(url)),[],'normal launcher entry must not load debug artwork');
+  // Vite dev can warm shared game assets on navigation. The launcher must
+  // nevertheless not display the separate problem-selection backdrop.
+  const choiceBackdrop=await p.locator(root).evaluate(el=>[el,...el.querySelectorAll('*')].some(node=>
+    /selection-entrance\.webp/i.test((node.getAttribute('src')??'')+' '+getComputedStyle(node).backgroundImage)));
+  assert.equal(choiceBackdrop,false,'normal launcher must not render the problem-selection backdrop');
   for (const d of [[320,568,4],[390,844,4],[568,320,6],[844,390,8],[1440,900,8]]) await layout(p,d);
 
   await p.setViewportSize({width:320,height:568});
@@ -197,11 +251,13 @@ try {
     const studio = f.p.getByRole('button',{name:label,exact:true});
     await studio.waitFor();
     assert.equal(await studio.getAttribute('aria-haspopup'),'dialog');
-    assert.equal(await f.p.locator(list+' '+tiles).count(),debug?30:24);
+    const ids=await readTileIds(f.p);
+    assert.deepEqual(ids,debug?[...normalIds,...debugOnlyIds]:normalIds);
     if (debug) {
       const secret = f.p.getByRole('button',{name:'Gakurodia',exact:true});
       assert.equal(await secret.count(),1);
-      assert.deepEqual(await f.p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.slice(-6).map(n=>n.dataset.miniGameId)),['WINDLETTER','ARDUBOY','GAKURO_FANTASIA','RE_CHRONICLE','GAKURO_MONSTERS','STAR_RESCUE']);
+      assert.equal(ids.filter(id=>id==='RE_CHRONICLE').length,1,'debug mode must not append a duplicate public tile');
+      assert.equal(await game(f.p,'RE_CHRONICLE').getAttribute('data-mini-game-locked'),null,'authorized debug still permits testing below 6000');
       await secret.locator('img').evaluate(img=>img.decode());
       await f.p.screenshot({path:join(output,'debug-pc.png')});
       await secret.click();

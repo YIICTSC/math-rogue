@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { dismissLauncherTitlePrompts, openLauncherFromTitle } from './fixtures/mini-game-title-proof.mjs';
 
 const origin = new URL(process.env.APP_URL || 'http://127.0.0.1:4479/');
 assert.equal(origin.hostname,'127.0.0.1','Run only against anonymous loopback');
@@ -14,20 +15,18 @@ const report={views:[],errors:[],status:'not-finished'};
 const getId = p => p.evaluate(k=>localStorage.getItem(k),key);
 const button=(p,name)=>p.getByRole('button',{name,exact:typeof name==='string'});
 const recent = p => p.locator('[data-recent-mini-game-id]');
-async function dismiss(p){
-  for (const name of ['あとで','後で','ランキングに参加しない','あとで決める']) {
-    const control=p.getByText(name,{exact:true}).filter({visible:true}).first();
-    if(await control.isVisible()) await control.click({timeout:1200}).catch(()=>{});
-  }
-}
+const dismiss=dismissLauncherTitlePrompts;
 async function context(w,h,fixture={}){
   const c=await browser.newContext({viewport:{width:w,height:h},locale:'ja-JP',hasTouch:w<961,serviceWorkers:'block'});
   await c.route(/^https?:\/\//,r=>new URL(r.request().url()).origin===origin.origin?r.continue():r.abort());
   await c.addInitScript(({fixture,key})=>{
     localStorage.setItem('pixel_spire_clear_count_v1',String(fixture.clears??7));
+    localStorage.setItem('pixel_spire_math_correct_count_v1',String(fixture.correct??0));
     localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
     localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学5年生',name:'',schoolYear:2026}));
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
+    // These are returning-player launcher fixtures, not the Web migration notice test.
+    localStorage.setItem('learning-rogue:web-mastery-rewards-v1','dismissed');
     localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
     if(fixture.recent) localStorage.setItem(key,fixture.recent);
     if(fixture.denied){
@@ -52,10 +51,7 @@ async function title(c){
   return p;
 }
 async function startFromMenu(p){
-  for(let i=0;i<6;i++){
-    await dismiss(p);
-    if(await button(p,'ミニゲーム').click({timeout:2300}).then(()=>true,()=>false)) break;
-  }
+  await openLauncherFromTitle(p,button(p,'ミニゲーム'),p.locator('.mini-game-select-grid'),join(out,'recent-title-entry-failure.png'));
   await p.locator('button[data-mini-game-id=LEARNING_TCG]').click();
 }
 async function setupGame(p){
@@ -144,10 +140,19 @@ try{
     report.views.push({w,h,geom,status:'PASS normal route, save on battle, return, quick re-entry, cancel'});
     await c.close();
   }
-  for(const [name,fixture] of [['locked',{recent:'LEARNING_TCG',clears:0}],['debug-id',{recent:'GAKURO_FANTASIA'}],['debug-monsters',{recent:'GAKURO_MONSTERS'}],['corrupt',{recent:'{"id":"LEARNING_TCG"}'}],['denied',{recent:'LEARNING_TCG',denied:true}]]){
+  for(const [name,fixture] of [['locked',{recent:'LEARNING_TCG',clears:0}],['debug-id',{recent:'GAKURO_FANTASIA'}],['debug-arduboy',{recent:'ARDUBOY'}],['locked-re-chronicle',{recent:'RE_CHRONICLE',correct:5999}],['corrupt',{recent:'{"id":"LEARNING_TCG"}'}],['denied',{recent:'LEARNING_TCG',denied:true}]]){
     const c=await context(1280,800,fixture);const p=await title(c);
     assert.equal(await recent(p).count(),0,name);
     report.views.push({name,status:'PASS suppressed'});await c.close();
+  }
+  for(const [id,correct] of [['GAKURO_MONSTERS',0],['RE_CHRONICLE',6000]]){
+    const c=await context(1280,800,{recent:id,correct});
+    try{
+      const p=await title(c);
+      await recent(p).waitFor();
+      assert.equal(await recent(p).getAttribute('data-recent-mini-game-id'),id);
+      report.views.push({name:id,status:'PASS eligible recent shortcut'});
+    }finally{await c.close();}
   }
   assert.deepEqual(report.errors,[]);
   report.status='PASS';
