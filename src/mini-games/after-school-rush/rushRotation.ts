@@ -1,5 +1,6 @@
 import { CATALOG, THEMES, type Entry } from './catalog';
 import type { Family } from './action/types';
+import { POCKET_CAMPAIGNS } from './pocket/campaigns';
 import { POCKET_RUSH_ROUNDS } from './pocket/rounds';
 import { ORIGINAL_CHAPTERS } from './originals';
 import type { Mechanic, State } from './originals/model';
@@ -56,7 +57,7 @@ const originalEntries:readonly Entry[]=picks.map(({category,chapter,id,seconds,h
   cue:[original.cue[0],original.cue[1],hira[1]],
   mechanic:category==='observation'||category==='memory'?shuffledChoices(original.mechanic):original.mechanic}};
 });
-export const POCKET_RUSH_ENTRIES=POCKET_RUSH_ROUNDS.map(({entry,category})=>{
+export const POCKET_RUSH_ENTRIES=POCKET_RUSH_ROUNDS.filter(({entry})=>Boolean(POCKET_CAMPAIGNS[entry.key])).map(({entry,category})=>{
  if(CATALOG.some(e=>e.key===entry.key||e.game.id===entry.game.id)||categories.has(entry.key))throw new Error('Pocket original collides: '+entry.key);
  categories.set(entry.key,category);return entry;
 });

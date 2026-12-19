@@ -30,10 +30,11 @@ type Props = {
 
 export default function ChapterMenu({ view, chapter, setChapter, scores, discovered, pocketProgress, onPocketLaunch, launch, l, mode, genre, setGenre }: Props) {
   const [endless,setEndless]=useState(false);
+  const [pocketOnly,setPocketOnly]=useState(false);
   const theme = THEMES[chapter];
   const practice = view === 'practice';
   const practiceCatalog = [...CATALOG,...POCKET_RUSH_ENTRIES];
-  const entries = !practice ? chapterEntries(chapter) : practiceCatalog.filter(entry => genre ? entry.game.genre === genre : entry.chapter === chapter);
+  const entries = !practice ? chapterEntries(chapter) : pocketOnly ? POCKET_RUSH_ENTRIES : practiceCatalog.filter(entry => genre ? entry.game.genre === genre : entry.chapter === chapter);
   const chapterTitle = (index: number) => `${String(index + 1).padStart(2, '0')} · ${l(...THEMES[index].name)}`;
   return <section className="asr-practice asr-chapter-menu">
     <div className="asr-chapter-heading">
@@ -48,7 +49,7 @@ export default function ChapterMenu({ view, chapter, setChapter, scores, discove
       {THEMES.map((item, i) => {
         const locked = !practice && !canPlayChapter(i, scores);
         return <button key={item.id} type="button" aria-current={i === chapter && (!practice || !genre) ? 'true' : undefined}
-          data-gamepad-initial-choice={i === chapter || undefined} disabled={locked} onClick={() => { setChapter(i); setGenre(''); }}>
+          data-gamepad-initial-choice={i === chapter || undefined} disabled={locked} onClick={() => { setChapter(i); setGenre(''); setPocketOnly(false); }}>
           {chapterTitle(i)}{!practice && scores[i] > 0 && <span aria-label={l('クリア済み', 'Cleared', 'クリアずみ')}> ✓</span>}
           {locked && <span aria-label={l('未解放', 'Locked', 'みかいほう')}> · —</span>}
         </button>;
@@ -56,10 +57,10 @@ export default function ChapterMenu({ view, chapter, setChapter, scores, discove
     </nav>
     {practice ? <>
       <p className="asr-library-explainer">{l('ストーリーのお題は遊ぶと解禁。ポケット版はミックスラッシュで一度遊ぶと、図鑑から全ステージに挑戦できます。', 'Play Story rounds to unlock practice. Encounter a Pocket scene in Mix Rush to unlock the full campaign.', 'ミックスラッシュで ポケットの おだいに であうと、ずかんから ぜんステージを あそべます。')}</p>
-      <div className="asr-library-filter"><label><span>{l('遊ぶモード','Play mode','あそぶモード')}</span><select aria-label={l('遊ぶモード','Play mode','あそぶモード')} value={endless?'endless':'practice'} onChange={e=>setEndless(e.target.value==='endless')}><option value="practice">{l('1回練習','Single practice','1かいれんしゅう')}</option><option value="endless">{l('ミスまでエンドレス','Endless until a miss','ミスまでエンドレス')}</option></select></label>
+      <div className="asr-library-filter"><button type="button" className="asr-quiet" data-asr-pocket-filter aria-pressed={pocketOnly} onClick={()=>setPocketOnly(v=>!v)}>{l('ポケット図鑑','Pocket collection','ポケットずかん')}</button><label><span>{l('遊ぶモード','Play mode','あそぶモード')}</span><select aria-label={l('遊ぶモード','Play mode','あそぶモード')} value={endless?'endless':'practice'} onChange={e=>setEndless(e.target.value==='endless')}><option value="practice">{l('1回練習','Single practice','1かいれんしゅう')}</option><option value="endless">{l('ミスまでエンドレス','Endless until a miss','ミスまでエンドレス')}</option></select></label>
         <label>
           <span>{l('遊び方から探す', 'Browse by play style', 'あそびかたから さがす')}</span>
-          <select value={genre} onChange={event => setGenre(event.currentTarget.value as Genre | '')}>
+          <select value={genre} onChange={event => {setPocketOnly(false);setGenre(event.currentTarget.value as Genre | '');}}>
             <option value="">{l('章から探す', 'Browse by chapter', 'しょうから さがす')}</option>
             {Object.entries(GENRES).filter(([id]) => practiceCatalog.some(entry => entry.game.genre === id)).map(([id, label]) => <option key={id} value={id}>{l(...label)}</option>)}
           </select>
