@@ -244,9 +244,9 @@ export default function BreakoutVPilot({
         onClick={e=>{if(!e.detail&&active)pending.current|=direction==='up'||direction==='left'?BV.up:BV.down;}}
        />;
      })}
-     actions={embedded?<><button type="button" className="arduboy-control" disabled aria-hidden="true"/><button type="button" className="arduboy-control" disabled aria-hidden="true"/></>:<>{[false,true].map(b=><button key={String(b)} type="button" className="arduboy-control"
+     actions={<>{[false,true].map(b=>embedded?<button key={String(b)} type="button" className="arduboy-control" disabled aria-hidden="true">{b?'B':'A'}</button>:<button key={String(b)} type="button" className="arduboy-control"
        aria-label={controlTitle(b)} title={controlTitle(b)} data-bv-start={!b||undefined} data-bv-button={b?'b':'a'}
-       disabled={!frame||paused} onClick={()=>gameAction(b)}/>)}</>}
+       disabled={!frame||paused} onClick={()=>gameAction(b)}>{b?'B':'A'}</button>)}</>}
      lcd={<div className="bv-screen">
        <Board frame={frame} mode={boardMode}/>
        {(!running||paused)&&<div className="bv-screen-message">

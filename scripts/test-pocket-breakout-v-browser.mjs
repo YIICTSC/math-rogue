@@ -30,6 +30,14 @@ try{
   assert.equal(await ui.locator('[data-pocket-native] .arduboy-console').count(),1,'the existing frame is used');
   assert.equal(await ui.locator('.arduboy-dpad button.arduboy-control').count(),4);
   assert.equal(await ui.locator('.arduboy-ab button.arduboy-control').count(),2);
+  assert.deepEqual(await ui.locator('.arduboy-ab button').allTextContents(),['A','B'],'both physical buttons are labeled');
+  const lcd=await ui.locator('.arduboy-display').boundingBox(), cabinet=await ui.locator('.arduboy-console').boundingBox();
+  assert(lcd?.height>50,'native LCD has a visible nonzero-height area');
+  if(width>height)assert(Math.abs(lcd.x+lcd.width*.5-cabinet.x-cabinet.width*.5)<=1,'landscape LCD is centered');
+  for(const action of await ui.locator('.arduboy-ab button').all()){
+    const box=await action.boundingBox();
+    assert(box?.width>=44&&box.height>=44&&box.y+box.height<=height+1,'physical A/B both fit the viewport');
+  }
   assert(await page.evaluate(()=>document.documentElement.scrollHeight<=window.innerHeight+2),'hardware and setup fit first the viewport');
   await page.getByRole('button',{name:'表示と速度の設定',exact:true}).click();
   if(upright)await page.getByRole('button',{name:'縦向き',exact:true}).click();
@@ -91,7 +99,15 @@ try{
   assert.equal(await ui.getAttribute('data-bv-audio'),'off');
   assert.equal(await ui.locator('[data-pocket-compact]').count(),1);
   assert.equal(await ui.locator('[data-bv-brick]').count(),50);
-  assert.equal(await ui.locator('.arduboy-case-reset,[data-bv-button]').count(),0,'embedded has no action or menu buttons');
+  assert.equal(await ui.locator('.arduboy-case-reset,[data-bv-button]').count(),0,'embedded has no interactive action or menu buttons');
+  assert.deepEqual(await ui.locator('.arduboy-ab button').allTextContents(),['A','B'],'both physical buttons are labeled');
+  const lcd=await ui.locator('.arduboy-display').boundingBox(), cabinet=await ui.locator('.arduboy-console').boundingBox();
+  assert(lcd?.height>50,'native LCD has a visible nonzero-height area');
+  if(width>height)assert(Math.abs(lcd.x+lcd.width*.5-cabinet.x-cabinet.width*.5)<=1,'landscape LCD is centered');
+  for(const action of await ui.locator('.arduboy-ab button').all()){
+    const box=await action.boundingBox();
+    assert(box?.width>=44&&box.height>=44&&box.y+box.height<=height+1,'physical A/B both fit the viewport');
+  }
   assert.deepEqual(await ui.locator('button:enabled').count(),0,'parent pause disables controls');
   const axis='y', ball=ui.locator('[data-bv-ball]'), ballBefore=await ball.getAttribute('x');
   const pad=ui.locator('[data-bv-racket]'), before=Number(await pad.getAttribute(axis));
