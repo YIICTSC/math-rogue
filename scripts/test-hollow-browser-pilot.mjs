@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import {readFile,mkdtemp,mkdir,rm,writeFile} from 'node:fs/promises';
+import {createServer} from 'node:http';
+import {resolve,join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {build} from 'esbuild';
+import {chromium} from 'playwright';
+
+const wasm=await readFile(process.argv[2]??'public/arcade/hollow-pilot/core.wasm');
+const base='/math-rogue/', output=process.env.HOLLOW_PROOF, temp=await mkdtemp(join(tmpdir(),'hollow-web-'));
+if(output)await mkdir(output,{recursive:true});
+const component=resolve('src/mini-games/after-school-rush/pocket/hollow/HollowPilot.tsx');
+const source=[
+ "import React from 'react';",
+ "import {createRoot} from 'react-dom/client';",
+ "import {HollowPilot} from "+JSON.stringify(component)+";",
+ "const params=new URLSearchParams(location.search), root=document.querySelector('#root');",
+ "createRoot(root).render(<HollowPilot seed={Number(params.get('seed')||1)}",
+ " onScore={score=>root.dataset.score=String(score)}",
+ " onPlayable={()=>root.dataset.playable='true'}/>);",
+].join('\n');
+const built=await build({stdin:{contents:source,resolveDir:process.cwd(),loader:'tsx'},bundle:true,jsx:'automatic',
+  outdir:temp,entryNames:'fixture',write:false,logLevel:'silent',define:{'import.meta.env.BASE_URL':JSON.stringify(base)}});
+const jsx=built.outputFiles.find(x=>x.path.endsWith('.js')).contents,css=built.outputFiles.find(x=>x.path.endsWith('.css')).contents;
+const server=createServer((req,res)=>{
+  const path=new URL(req.url,'http://local/').pathname;
+  if(path===base+'arcade/hollow-pilot/core.wasm'){res.setHeader('Content-Type','application/wasm');return res.end(wasm);}
+  if(path===base+'fixture.js'){res.setHeader('Content-Type','text/javascript');return res.end(jsx);}
+  if(path===base+'fixture.css'){res.setHeader('Content-Type','text/css');return res.end(css);}
+  if(path!==base){res.writeHead(404);return res.end();}
+  res.setHeader('Content-Type','text/html');
+  res.end('<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#111;color:#fff;font-family:sans-serif}</style><link rel="stylesheet" href="'+base+'fixture.css"><div id="root"></div><script defer src="'+base+'fixture.js"></script></html>');
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});
+const logs=[];
+try{
+ const url='http://127.0.0.1:'+server.address().port+base;
+ for(const {width,height,touch} of [{width:1280,height:800,touch:false},{width:390,height:844,touch:true},{width:568,height:320,touch:true}]){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
+  const fails=[];page.on('pageerror',e=>fails.push(String(e)));
+  await page.clock.install();await page.goto(url+'?seed=1',{waitUntil:'domcontentloaded'});
+  const box=page.locator('.pocket-hollow'),root=page.locator('#root'),canvas=page.locator('canvas');
+  await page.locator('[data-hollow-ready="true"]').waitFor();
+  const screenshot=async name=>{if(output)await page.screenshot({path:join(output,name+'-'+width+'x'+height+'.png')});};
+  const state=()=>box.getAttribute('data-hollow-phase');
+  const bit=()=>canvas.evaluate(c=>c.getContext('2d').getImageData(0,0,128,64).data.join(','));
+  const score=async()=>Number(await root.getAttribute('data-score')||'0');
+  const tap=locator=>touch?locator.tap():locator.click();
+  assert.equal(await state(),'0');
+  assert.deepEqual(await canvas.evaluate(c=>[c.width,c.height]),[128,64]);
+  await screenshot('ready');
+  const bounds=await canvas.boundingBox();
+  assert(bounds&&bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=width+.5&&bounds.y+bounds.height<=height+.5);
+  await page.clock.runFor(2100);
+  assert.equal(await state(),'1');assert.equal(await root.getAttribute('data-playable'),'true');
+  const before=await bit();
+  const stop=page.getByRole('button',{name:'休止',exact:true});
+  await tap(stop);await page.clock.runFor(20);const paused=await bit();
+  assert.notEqual(before,paused);
+  await page.clock.runFor(800);assert.equal(await bit(),paused);
+  await tap(page.getByRole('button',{name:'再開',exact:true}));
+  let touchSession;
+  const motion=async(down)=>{
+    if(!touch){await box.focus();return down?page.keyboard.down('ArrowRight'):page.keyboard.up('ArrowRight');}
+    touchSession??=await page.context().newCDPSession(page);
+    const rect=await page.getByRole('button',{name:'右',exact:true}).boundingBox();
+    assert(rect&&rect.height>=44&&rect.width>=44&&rect.y>=0&&rect.y+rect.height<=height+.5);
+    await touchSession.send('Input.dispatchTouchEvent',down?{type:'touchStart',touchPoints:[{x:rect.x+rect.width/2,y:rect.y+rect.height/2}]}:{type:'touchEnd',touchPoints:[]});
+  };
+  await motion(true);
+  await page.clock.runFor(3500);assert((await score())>0,'holding right advances actual upstream score');
+  await screenshot('play');
+  for(let i=0;i<5&&(await state())==='1';i++)await page.clock.runFor(5000);
+  await motion(false);
+  assert.equal(await state(),'2','actual source collision must reach over; fixture never injects state');
+  await screenshot('over');
+  if(touch)await tap(page.getByRole('button',{name:'もう一度',exact:true}));
+  else{await box.focus();await page.keyboard.press('x');}
+  await page.clock.runFor(35);assert.equal(await state(),'0');assert.equal(await score(),0);
+  await page.clock.runFor(2100);assert.equal(await state(),'1');
+  assert.deepEqual(fails,[]);
+  await page.close();logs.push({width,height,touch});console.log('PASS real React/WASM pilot ready > play, timed pause, hold, crush, retry:',logs.at(-1));
+ }
+ if(output)await writeFile(join(output,'verification.json'),JSON.stringify(logs,null,2)+'\n');
+}finally{await browser.close();await new Promise(r=>server.close(r));await rm(temp,{recursive:true,force:true});}

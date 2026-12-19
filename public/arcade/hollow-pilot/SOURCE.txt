@@ -1,0 +1,8 @@
+Hollow Seeker gameplay source by OBONO, OBN-Y01, MIT.
+Original: https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/hollow/game.cpp
+Original copyright and license: COPYING.txt.
+Portfolio catalog reference: Arcade/hollowseeker.hex; no ROM is shipped here.
+This is a native/WASM port of the original gameplay update, not a re-created lookalike.
+Its machine, graphics, lettering, audio, logo, and menu assets were omitted.
+Browser presentation and Biology Club Mentor sprite: Learning Rogue.
+See the modified gameplay sources in vendor/obono-hollow/ and the build in scripts/build-hollow-pilot.sh.
