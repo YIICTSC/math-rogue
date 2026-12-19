@@ -27,8 +27,41 @@ jobs:
           cmp /tmp/cloudgarden.wasm /tmp/cloudgarden-rebuilt.wasm
           node scripts/test-cloudgarden-wasm-pilot.mjs /tmp/cloudgarden.wasm
           sha256sum /tmp/cloudgarden.wasm
-          echo "CLOUDGARDEN_WASM=$(base64 -w0 /tmp/cloudgarden.wasm)"
+          cmp /tmp/cloudgarden.wasm public/arcade/cloudgarden-pilot/core.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: cloudgarden-kernel
           path: /tmp/cloudgarden.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudgarden-kernel
+          path: /tmp/cloudgarden-kernel
+      - name: Install headless fixture dependencies
+        run: |
+          npm install --prefix /tmp/cloudgarden-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/cloudgarden-fixture/node_modules node_modules
+          /tmp/cloudgarden-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play the licensed garden loop in the shared cabinet
+        env:
+          CLOUDGARDEN_PROOF: /tmp/cloudgarden-proof
+        run: node scripts/test-cloudgarden-browser-pilot.mjs /tmp/cloudgarden-kernel/cloudgarden.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudgarden-cabinet-proof
+          path: /tmp/cloudgarden-proof
+          if-no-files-found: ignore

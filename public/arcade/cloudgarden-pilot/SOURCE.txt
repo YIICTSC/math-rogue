@@ -1,0 +1,5 @@
+Cloudgarden is a Learning Rogue source-based pilot of Toyokumono by OBONO.
+Pinned MIT source: https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/toyokumono/game.cpp
+Source function bodies and the MIT notice: vendor/obono-toyokumono/.
+No original assets, ROM or original font and audio are included or fetched by this module.
+The independent renderer and new controls, visuals, and copy are the Cloudgarden browser adaptation.
