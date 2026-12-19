@@ -25,6 +25,7 @@ async function context(w,h,fixture={}){
   await c.route(/^https?:\/\//,r=>new URL(r.request().url()).origin===origin.origin?r.continue():r.abort());
   await c.addInitScript(({fixture,key})=>{
     localStorage.setItem('pixel_spire_clear_count_v1',String(fixture.clears??7));
+    localStorage.setItem('pixel_spire_math_correct_count_v1',String(fixture.correct??0));
     localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
     localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学5年生',name:'',schoolYear:2026}));
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
@@ -144,10 +145,19 @@ try{
     report.views.push({w,h,geom,status:'PASS normal route, save on battle, return, quick re-entry, cancel'});
     await c.close();
   }
-  for(const [name,fixture] of [['locked',{recent:'LEARNING_TCG',clears:0}],['debug-id',{recent:'GAKURO_FANTASIA'}],['debug-monsters',{recent:'GAKURO_MONSTERS'}],['corrupt',{recent:'{"id":"LEARNING_TCG"}'}],['denied',{recent:'LEARNING_TCG',denied:true}]]){
+  for(const [name,fixture] of [['locked',{recent:'LEARNING_TCG',clears:0}],['debug-id',{recent:'GAKURO_FANTASIA'}],['debug-arduboy',{recent:'ARDUBOY'}],['locked-re-chronicle',{recent:'RE_CHRONICLE',correct:5999}],['corrupt',{recent:'{"id":"LEARNING_TCG"}'}],['denied',{recent:'LEARNING_TCG',denied:true}]]){
     const c=await context(1280,800,fixture);const p=await title(c);
     assert.equal(await recent(p).count(),0,name);
     report.views.push({name,status:'PASS suppressed'});await c.close();
+  }
+  for(const [id,correct] of [['GAKURO_MONSTERS',0],['RE_CHRONICLE',6000]]){
+    const c=await context(1280,800,{recent:id,correct});
+    try{
+      const p=await title(c);
+      await recent(p).waitFor();
+      assert.equal(await recent(p).getAttribute('data-recent-mini-game-id'),id);
+      report.views.push({name:id,status:'PASS eligible recent shortcut'});
+    }finally{await c.close();}
   }
   assert.deepEqual(report.errors,[]);
   report.status='PASS';
