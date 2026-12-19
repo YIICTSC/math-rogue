@@ -115,6 +115,9 @@ try {
       const toTime=async time=>{await step(time-logical);logical=time;};
       for(const [index,start] of [1350,3400].entries()){
         await toTime(start+100);
+        // The synthetic clock updates the rules synchronously; React still commits
+        // the next signal on its own frame after the previous press receipt.
+        await p.waitForFunction(()=>/^本番 [●▲]$/.test(document.querySelector('.asr-signal-lens-display')?.textContent?.trim()??''));
         const tells=await signal.innerText();
         assert.match(tells,/本番 [●▲]/);
         const target=buttons.first();const size=await layout(target);
