@@ -7,7 +7,6 @@ const launched=[];
 try{
 for(const spec of [
  {name:'Toyokumono',key:'ArrowRight',alias:'Toyokumono',start:[]},
- {name:'Pawn Path',key:'ArrowRight',alias:'PawnPath',start:[]},
 ]){
  const page=await browser.newPage({viewport:{width:1000,height:740},locale:'en-US'});
  page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
