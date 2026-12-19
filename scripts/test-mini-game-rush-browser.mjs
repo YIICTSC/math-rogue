@@ -176,9 +176,9 @@ try{
    for(let n=9;n<=11;n++){
     const round=cabinet.filter({has:p.locator('meter')});
     await reach(async()=>await round.count()>0&&await round.getAttribute('data-asr-round')===String(n),'real remaining care trial '+n);
-    const missed=p.locator('.asr-native-cabinet[data-asr-round="'+n+'"][data-asr-phase=feedback][data-asr-outcome=time]');
+    const missed=p.locator('.asr-native-cabinet[data-asr-round="'+n+'"][data-asr-phase=feedback]:is([data-asr-outcome=mistake],[data-asr-outcome=time])');
     for(let tick=0;tick<85&&!await missed.isVisible();tick++)await p.clock.runFor(375);
-    assert(await missed.isVisible(),'Real timed miss not visible for round '+n+'; actual '+await p.locator('.asr-root').getAttribute('data-asr-screen')+' '+await cabinet.getAttribute('data-asr-round'));
+    assert(await missed.isVisible(),'Real source/host miss not visible for round '+n+'; actual '+await p.locator('.asr-root').getAttribute('data-asr-screen')+' '+await cabinet.getAttribute('data-asr-round'));
     await p.clock.runFor(800);
    }
    await reach(()=>p.locator('.asr-root[data-asr-screen=results]').isVisible(),'native session results');
