@@ -80,7 +80,7 @@ for(const base of [wax,packing]){
     assert.equal(c.scheme,'select');assert.equal(c.columns,3);
     const s=e.game.mechanic.initialFor(stage.seed,0), visible=scene(e,s);
     assert(visible.buttons.length===9 && visible.buttons.some(x=>x.disabled) && visible.buttons.some(x=>!x.disabled));
-    variants.add(JSON.stringify([visible.buttons,visible.props]));
+    variants.add(JSON.stringify([visible.buttons,visible.note]));
     const touches=play(e,stage.seed,'touch');
     assert.equal(play(e,stage.seed,'keys'),touches);
     return touches;
@@ -104,7 +104,7 @@ assert.equal((limited[4]>>>8)&3,0,'departing twice spends both trips');
 assert.equal(jug.result(limited),'clear');
 
 const shapes=packing.game.mechanic,p0=shapes.initial, rotated=shapes.tap(p0,8,zero);
-assert.notEqual(scene(packing,p0).props[1].text[0],scene(packing,rotated).props[1].text[0]);
+assert.notEqual(scene(packing,p0).note[0],scene(packing,rotated).note[0]);
 const first=shapes.tap(p0,0,zero);
 assert.equal(first.length,2);
 const afterLift=shapes.tap(first,0,zero);

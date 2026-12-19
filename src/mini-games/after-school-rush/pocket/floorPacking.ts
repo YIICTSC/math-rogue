@@ -1,5 +1,5 @@
 import type { Entry } from '../catalog';
-import { loc, n, piece, type Local, type Mechanic, type Original, type Piece, type State } from '../originals/model';
+import { loc, n, type Local, type Mechanic, type Original, type Piece, type State } from '../originals/model';
 import type { RushCategory } from '../rushRotation';
 import type { PocketCampaignPack } from './campaignModel';
 
@@ -38,12 +38,13 @@ function waxMechanic(p: WaxPlan, replay = false): Mechanic {
     layout: 'grid', columns: 3, direct: true, initial: init(0), initialFor: seed => init((seed >>> 3) % maps.length),
     display(s) {
       const [variant, pos, found, used, packed] = s, map = maps[variant], done = finished(s);
+      const tally = count(found) + '/' + count(map.goals);
       return {
         note: done ? loc('片づけ終了！', 'Workshop tidy!', 'かたづけ おわり！')
-          : loc('1は離れると消える。札を集めて出口へ。', 'A 1 breaks when left. Collect tags, then exit.', '1は はなれると きえる。ふだを あつめて でぐちへ。'),
+          : loc('札 ' + tally + ' · 1は離れると消える' + (map.repairs.length?' · ＋は周りを補修':''),
+            'Tags ' + tally + ' · A 1 breaks when left' + (map.repairs.length?' · + repairs nearby':''),
+            'ふだ ' + tally + ' · 1は はなれると きえる' + (map.repairs.length?' · ＋は まわりを なおす':'')),
         meter: (count(found) + Number(done)) / (count(map.goals) + 1),
-        props: [piece(loc('札 ' + count(found) + '/' + count(map.goals), 'Tags ' + count(found) + '/' + count(map.goals), 'ふだ ' + count(found) + '/' + count(map.goals)), 'good'),
-          ...(map.repairs.length ? [piece(loc('＋ 周りの床を直す', '+ repairs adjacent tiles', '＋ まわりの ゆかを なおす'), 'cool')] : [])],
         buttons: Array.from({ length: size }, (_, i): Piece => {
           const dur = floor(packed, i), available = dur > 0 && adjacent(i, pos);
           const here = i === pos, goal = has(map.goals, i) && !has(found, i);
@@ -142,15 +143,15 @@ function packMechanic(setup: CasePlan, replay = false): Mechanic {
     display(s) {
       const done = won(s), index = s.length - 1, cushion = setup.pieces[index], previous = s[s.length-1];
       const sketch = done ? '' : shapeSketch(outlines[index][s[0]]);
+      const number = (index + 1) + '/' + setup.pieces.length + ' ';
+      const pin = cushion?.pin !== undefined;
       const piecesIn = s.slice(1);
       return {
         note: done ? loc('楽器のケースが閉じた！','Case closed!','がっきの ケースが しまった！')
-          : loc('○に置く。↻で回す。直前の部品は押すと戻せる。','Place on ○, use ↻ to turn. Tap last piece to lift.','○に おく。↻で まわす。さいごの ぶひんは おすと もどる。'),
+          : loc(number + cushion.label[0] + ' ' + sketch + (pin ? ' · ◇に重ねる' : ' · ↶で外す'),
+            number + cushion.label[1] + ' ' + sketch + (pin ? ' · Cover ◇' : ' · ↶ lifts last'),
+            number + cushion.label[2] + ' ' + sketch + (pin ? ' · ◇に かさねる' : ' · ↶で はずす')),
         meter: index / setup.pieces.length,
-        props: [piece(n(index + '/' + setup.pieces.length), 'good'), ...(cushion ? [
-          piece(loc(cushion.label[0] + ' ' + sketch,cushion.label[1] + ' ' + sketch,cushion.label[2] + ' ' + sketch),'cool'),
-          ...(cushion.pin === undefined ? [] : [piece(loc('◇に重ねる','Cover ◇','◇に かさねる'),'warn')]),
-        ] : [])],
         buttons: Array.from({ length: size },(_,i): Piece => {
           if (i===8) return { text: loc('↻ 回す','↻ Turn','↻ まわす'), mark:'cool',disabled:done };
           const one = piecesIn.findIndex(mask=>has(mask,i)), valid = fitted(s,i), pin = cushion?.pin===i;
