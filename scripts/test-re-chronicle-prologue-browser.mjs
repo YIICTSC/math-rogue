@@ -42,7 +42,7 @@ try{
     await activate(page.getByRole('button',{name:/^はじめのしるし/}));
     await state('move');
     await page.locator('canvas[data-re-chronicle-player-x]').waitFor();
-    await shot('01-opening');
+    if(touch)await shot('01-opening');
     assert.equal(await page.locator('.rc-boss').count(),0);
     assert.equal(await page.locator('.rc-interact').count(),0);
     assert.equal(await page.getByRole('button',{name:'術・技'}).count(),0);
@@ -50,15 +50,17 @@ try{
     if(touch){
       const cdp=await page.context().newCDPSession(page);
       const mid=async(selector,id)=>{const b=await page.locator(selector).boundingBox();return {x:b.x+b.width/2,y:b.y+b.height/2,id};};
-      const right=await mid('.rc-direction--right',1), jump=await mid('.rc-emblem--jump',2);
+      const right=await mid('.rc-direction--right',1);
       const dispatch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
-      await dispatch('touchStart',[right]);await reach(190);await state('jump');console.log(name,'jump',await snapshot());
-      await dispatch('touchStart',[right,jump]);await reach(250);console.log(name,'approach',await snapshot());
+      await dispatch('touchStart',[right]);await reach(185);await state('jump');
       await dispatch('touchEnd',[]);
+      // No simultaneous tap is needed. Verify the same easy sequence a new
+      // phone player can do with a single finger.
+      await page.locator('.rc-emblem--jump').tap();
     }else{
-      await page.keyboard.down('ArrowRight');await reach(190);await state('jump');console.log(name,'jump',await snapshot());
-      await page.keyboard.down('z');await reach(250);console.log(name,'approach',await snapshot());
-      await page.keyboard.up('ArrowRight');await state('inspect');await page.keyboard.up('z');
+      await page.keyboard.down('ArrowRight');await reach(185);await state('jump');
+      await page.keyboard.up('ArrowRight');
+      await page.keyboard.press('z');
     }
     await state('inspect');
     console.log(name,'inspect',await snapshot());
@@ -70,7 +72,7 @@ try{
     if(touch)await activate(action);else await page.keyboard.press('e');
     await state('done');
     assert.deepEqual(await page.locator('canvas[data-re-chronicle-player-x]').boundingBox(),canvas);
-    await shot('03-complete');
+    if(!touch)await shot('03-complete');
     assert.deepEqual(await saved(),before,'completing the optional route must not write an adventure or backup');
     await activate(button('タイトルに戻る'));
     await page.locator('.rc-title').waitFor();

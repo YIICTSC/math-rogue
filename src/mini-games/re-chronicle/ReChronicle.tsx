@@ -191,8 +191,9 @@ const message = {
   prologue:['はじめのしるし','はじめの しるし','The First Clue'],
   prologueHint:['敵のいない校舎で、操作と物語のさわりを体験。記録には残りません。','てきの いない こうしゃで れんしゅう。きろくには のこりません。','Try the controls in a quiet school hall. Nothing is saved.'],
   prologueIntro:['朝の校舎に、昨日までなかったしるしがある。まずは右へ歩いてみよう。','あさの こうしゃに、きのうは なかった しるしが ある。まずは みぎへ あるこう。','A clue has appeared in the school overnight. Walk to the right.'],
-  prologueJump:['ジャンプで最初の低い足場にのろう。','ジャンプして、さいしょの ひくい あしばに のろう。','Jump onto the first low ledge.'],
-  prologueLook:['足場の上で、しるしを調べよう。','あしばの うえで、しるしを しらべよう。','Inspect the clue from the ledge.'],
+  prologueJump:['ジャンプしよう。その場で跳ぶだけで大丈夫。','ジャンプしよう。その ばで とぶだけで いいよ。','Jump. You can jump in place.'],
+  prologueLand:['着地しよう。足元に小さな光が見えた。','ちゃくちしよう。あしもとに ひかりが みえた。','Land safely. A small light appears at your feet.'],
+  prologueLook:['光のそばに小さなメモが落ちていた。しるしを調べよう。','ひかりの そばに メモが おちていた。しるしを しらべよう。','There is a tiny note in the light. Inspect the clue.'],
   prologueInspect:['しるしを調べる','しるしを しらべる','Inspect the clue'],
   prologueDone:['「鐘の音が聞こえたら、中庭へ」 小さなメモが、冒険のはじまりを告げた。','「かねの おとが きこえたら、なかにわへ」 ちいさな メモが おちていた。','“When you hear the bell, come to the courtyard.” A little note sets the adventure in motion.'],
   prologueLeave:['タイトルに戻る','タイトルに もどる','Return to title'],
@@ -833,7 +834,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
               const inspect=prologueCanInspect(step,current.player);
               if(step!==opening.step||inspect!==opening.inspect){
                 prologueRef.current={step,inspect};setPrologue(prologueRef.current);
-                if(step==='done'){current.burst={x:current.player.x,y:current.player.y-20,kind:'star',age:0};playUiEffect('correct');}
+                if(step==='done'||step==='inspect'&&opening.step==='land')current.burst={x:current.player.x,y:current.player.y-17,kind:'star',age:0};
+                if(step==='done')playUiEffect('correct');
               }
             }
             taps.clear();mobilityTap.current=undefined;
@@ -1098,7 +1100,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     <button className="rc-interact" {...instant(()=>tap('interact'))} disabled={error||!!meeting}>
       <ChronicleActionIcon glyph="hand"/>{t(prologue?'prologueInspect':interactionLabel)} <kbd>{key('interact')}</kbd>
     </button>;
-  const openingCopy=prologue?.step==='move'?'prologueIntro':prologue?.step==='jump'?'prologueJump':prologue?.step==='inspect'?'prologueLook':'prologueDone';
+  const openingCopy=prologue?.step==='move'?'prologueIntro':prologue?.step==='jump'?'prologueJump':prologue?.step==='land'?'prologueLand':prologue?.step==='inspect'?'prologueLook':'prologueDone';
   return <main className="re-chronicle" data-adventure-screen data-gamepad-navigation-root data-rc-touch-hand={controlProfile.hand} data-rc-high-contrast={controlProfile.contrast||undefined}
     lang={languageMode==='ENGLISH'?'en':'ja'}>
     {endingOpen&&<Ending t={t} replay={panel==='daybreak'} onExit={panel==='daybreak'?()=>setPanel(null):dismissMeeting}/>}
@@ -1169,7 +1171,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         <canvas ref={canvas} width={viewWidth} height={VIEW_HEIGHT} aria-label={t(hud.room)}/>
         {prologue&&!modal&&!error&&<section className="rc-prologue-card" aria-label={t('prologue')}>
           <header><Feather size={16} aria-hidden="true"/>{t('prologue')}
-            <small>{prologue.step==='move'?1:prologue.step==='jump'?2:3} / 3</small>
+            <small>{prologue.step==='move'?1:prologue.step==='jump'||prologue.step==='land'?2:3} / 3</small>
           </header>
           <p role="status">{t(openingCopy)}</p>
           {prologue.step==='done'&&<button className="rc-primary" type="button" onClick={returnToTitle}>{t('prologueLeave')}</button>}

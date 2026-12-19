@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {PROLOGUE_BENCH,advancePrologue,prologueCanInspect,prologueProgress} from '../src/mini-games/re-chronicle/chroniclePrologue.ts';
+import {advancePrologue,prologueCanInspect,prologueProgress} from '../src/mini-games/re-chronicle/chroniclePrologue.ts';
 import {createChronicle,neutralInput,stepChronicle} from '../src/mini-games/re-chronicle/simulation.ts';
 import {CHRONICLE_SAVE_KEY,newChronicleProgress,readChronicleSave,ROOM_IDS} from '../src/mini-games/re-chronicle/save.ts';
 import {ROOMS} from '../src/mini-games/re-chronicle/world.ts';
@@ -15,7 +15,7 @@ const g=createChronicle(progress,390);
 assert.equal(g.progress.room,'hall');
 assert.equal(g.field.mobs.length,0);assert.equal(g.guardian,null);
 assert.equal(ROOM_IDS.length,100);
-assert.deepEqual(ROOMS.hall.platforms[0],PROLOGUE_BENCH);
+assert.equal(ROOMS.hall.floor,300);
 let stage='move';
 function frame(keys={}){
  const {inspect=false,...gameInputs}=keys;
@@ -27,24 +27,18 @@ for(let i=0;i<18;i++)frame({direction:-1});
 assert.equal(stage,'move','walking away cannot complete move');
 for(let i=0;i<100&&g.player.x<197;i++)frame({direction:1});
 assert.equal(stage,'jump');
-while(g.player.x<268)frame({direction:1});
-frame({inspect:true});assert.equal(stage,'jump','pressing beneath the bench is not inspection');
-while(g.player.x>190)frame({direction:-1});
-for(let i=0;i<7;i++)frame();
-let sawAir=false;
-for(let i=0;i<45&&stage==='jump';i++){
- frame({direction:g.player.x<266?1:0,heldJump:true,jump:i===0});
- if(!g.player.grounded)sawAir=true;
-}
-assert(sawAir);
+// Deliberately run under the low ledge and release: the prologue remains
+// accessible without synchronized horizontal movement and jump.
+while(g.player.x<260)frame({direction:1});
+for(let i=0;i<12;i++)frame();
+frame({inspect:true});assert.equal(stage,'jump','interacting cannot replace a real jump');
+frame({jump:true});assert.equal(stage,'land','a real short jump in place advances');
+assert.equal(g.player.grounded,false);
+frame({inspect:true});assert.equal(stage,'land','the note cannot be examined in the air');
+for(let i=0;i<35&&stage==='land';i++)frame();
 assert.equal(stage,'inspect',JSON.stringify(g.player));
-assert.equal(g.player.y,PROLOGUE_BENCH[1]);assert.equal(g.player.grounded,true);
+assert.equal(g.player.grounded,true);
 assert(prologueCanInspect(stage,g.player));
-for(let i=0;i<26;i++)frame({direction:-1});
-frame({inspect:true});assert.equal(stage,'inspect','walking away disables inspection');
-for(let i=0;i<10;i++)frame();
-for(let i=0;i<45&&!prologueCanInspect(stage,g.player);i++)frame({direction:g.player.x<265?1:0,heldJump:true,jump:i===0});
-assert(prologueCanInspect(stage,g.player),JSON.stringify(g.player));
 frame({inspect:true});assert.equal(stage,'done');
 frame({direction:-1});assert.equal(stage,'done');
 assert.deepEqual([...files],before);assert.equal(writes,0);
