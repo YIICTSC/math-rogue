@@ -59,13 +59,13 @@ try{
 
   await go('?adminDebug=1');await open();assert.equal(await tile.count(),1,'only official debug enables its one tile');
   await tile.click();
-  const confirm=button(p,'この条件で開始');
-  if(!await confirm.isVisible()||!await confirm.isEnabled()){
-   const arithmetic=button(p,/1ケタのたし算/).first();
-   if(await arithmetic.isVisible())await arithmetic.click();
+  const confirm=button(p,'この条件で開始'),arithmetic=button(p,/1ケタのたし算/).first(),archive=button(p,'お題図鑑');
+  await Promise.any([confirm.waitFor(),arithmetic.waitFor(),archive.waitFor()]);
+  if(!await archive.isVisible()){
+   if(!await confirm.isVisible()||!await confirm.isEnabled())await arithmetic.click();
+   await confirm.click();
   }
-  if(await confirm.isVisible())await confirm.click();
-  await button(p,'お題図鑑').waitFor();
+  await archive.waitFor();
   await button(p,'お題図鑑').click();await button(p,/07/).click();
   const unlocked=p.locator('[data-asr-library-entry="gym/pocket-breakout-v"]');
   await unlocked.waitFor();assert.equal(await unlocked.isDisabled(),false,'earlier earned full edition remains accessible in debug');
