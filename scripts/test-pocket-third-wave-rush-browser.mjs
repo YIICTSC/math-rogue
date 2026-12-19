@@ -92,7 +92,11 @@ try {
    return ()=>cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   };
   const tap=async(n,time=20)=>{const release=await hold(n);await p.clock.runFor(time);await release();};
-  const proof=async suffix=>{if(process.env.QA_OUTPUT)await host.screenshot({path:join(output,mode.type+'-'+suffix+'-'+width+'x'+height+'.png')});};
+  const proof=async suffix=>{
+   if(!process.env.QA_OUTPUT)return;
+   const path=join(output,mode.type+'-'+suffix+'-'+width+'x'+height+'.png');
+   if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
+  };
   if(mode.type==='cloud'){
    if(wins){
    const native=()=>p.evaluate(()=>window.__cloudNative);
