@@ -97,8 +97,14 @@ try{
    const rendered=()=>canvas.evaluate(el=>Array.from(el.getContext('2d').getImageData(0,0,128,64).data));
    const initial=await rendered();
    const seek=async (x,y)=>{
-     for(let i=0;(await stat('x'))!==x&&i<20;i++)await tap((await stat('x'))<x?2:1);
-     for(let i=0;(await stat('y'))!==y&&i<12;i++)await tap((await stat('y'))<y?8:4);
+     for(let i=0;i<20;i++){
+       const before=await stat('x');if(before===x)break;
+       const d=before<x?1:-1;await tap(d>0?2:1);await check('x',before+d);
+     }
+     for(let i=0;i<12;i++){
+       const before=await stat('y');if(before===y)break;
+       const d=before<y?1:-1;await tap(d>0?8:4);await check('y',before+d);
+     }
      assert.deepEqual([await stat('x'),await stat('y')],[x,y]);
    };
    await tap(32);await check('holding',3);
