@@ -36,7 +36,7 @@ export default function ChapterMenu({ view, chapter, setChapter, scores, discove
   const practiceCatalog = [...CATALOG,...POCKET_RUSH_ENTRIES];
   const entries = !practice ? chapterEntries(chapter) : pocketOnly ? POCKET_RUSH_ENTRIES : practiceCatalog.filter(entry => genre ? entry.game.genre === genre : entry.chapter === chapter);
   const chapterTitle = (index: number) => `${String(index + 1).padStart(2, '0')} · ${l(...THEMES[index].name)}`;
-  return <section className="asr-practice asr-chapter-menu">
+  return <section className="asr-practice asr-chapter-menu" data-pocket-collection={practice&&pocketOnly ? true : undefined}>
     <div className="asr-chapter-heading">
       <div>
         <small>{practice ? 'GAME LIBRARY' : 'STORY / 10 CHAPTERS'}</small>

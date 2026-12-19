@@ -75,3 +75,35 @@
   }
 }
 .asr-library-filter>[data-asr-pocket-filter]{white-space:nowrap}
+
+/* Leave the global back button visible; only the Pocket cards need to scroll. */
+@media (orientation:landscape) and (max-height:440px){
+  .asr-lobby > .asr-chapter-menu[data-pocket-collection="true"]{
+    padding:8px;gap:5px;
+  }
+  .asr-chapter-menu[data-pocket-collection="true"] > .asr-chapter-heading h1{
+    font-size:18px;line-height:1.12;
+  }
+  .asr-chapter-menu[data-pocket-collection="true"] > :is(.asr-chapter-tabs,.asr-library-explainer),
+  .asr-chapter-menu[data-pocket-collection="true"] > .asr-library-filter > label{
+    display:none;
+  }
+  .asr-chapter-menu[data-pocket-collection="true"] > .asr-library-filter{
+    display:flex;flex:0 0 auto;gap:8px;margin:0;justify-content:space-between;align-items:center;
+  }
+  .asr-chapter-menu[data-pocket-collection="true"] [data-asr-pocket-filter]{
+    min-height:44px;flex:0 0 auto;padding:4px 10px;
+  }
+  .asr-chapter-menu[data-pocket-collection="true"] > .asr-practice-grid{
+    flex:1 1 0;min-height:0;align-content:start;margin:0;
+    grid-template-columns:repeat(auto-fit,minmax(126px,1fr));
+    gap:6px;padding:3px 3px 7px;
+    overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  }
+  .asr-chapter-menu[data-pocket-collection="true"] > .asr-practice-grid button{
+    min-height:58px;line-height:1.15;padding:5px 4px;touch-action:manipulation;
+  }
+  .asr-chapter-menu[data-pocket-collection="true"] > .asr-practice-grid button .asr-sprite{
+    width:25px;height:25px;
+  }
+}
