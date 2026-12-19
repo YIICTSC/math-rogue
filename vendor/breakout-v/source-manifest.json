@@ -1,0 +1,38 @@
+{
+  "upstream": "https://github.com/boochow/breakout-v",
+  "revision": "ef2570848c8b49373d887a5f67f716003eacb56d",
+  "origin": "Breakout-v.ino",
+  "license": "MIT",
+  "lineRanges": [
+    [
+      29,
+      41
+    ],
+    [
+      133,
+      133
+    ],
+    [
+      141,
+      163
+    ],
+    [
+      196,
+      247
+    ],
+    [
+      259,
+      354
+    ],
+    [
+      356,
+      411
+    ],
+    [
+      424,
+      471
+    ]
+  ],
+  "coreSha256": "409b224fc6d74cb769a876b2ba4b78e674bd7dcc33ea2313a8b3c0ea0fae4ff6",
+  "licenseSha256": "7d126be8216b259bf5e8eb77ed250e8a069578f41dd7e5ed12faa9e8f9d753bf"
+}
