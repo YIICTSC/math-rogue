@@ -1,0 +1,36 @@
+name: FlappyBall licensed core proof
+on:
+  push:
+    branches: [codex/pocket-flappy-ball-core]
+    paths:
+      - 'vendor/flappy-ball/**'
+      - 'vendor/flappy-ball-web/**'
+      - 'public/arcade/flappy-ball/**'
+      - 'public/licenses/martinez-allen-flappy-ball-BSD-3-Clause.txt'
+      - 'scripts/*pocket-flappy-ball*'
+      - '.github/workflows/flappy-ball-port-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native-and-browser-kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/flappy-ball
+            vendor/flappy-ball-web
+            scripts
+            public/arcade/flappy-ball
+            public/licenses
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify fixed-point rules and reproduce the portable asset
+        run: |
+          FLAPPY_NATIVE=1 sh scripts/build-pocket-flappy-ball.sh /tmp/flappy-native
+          sh scripts/build-pocket-flappy-ball.sh /tmp/flappy-port.wasm
+          node scripts/test-pocket-flappy-ball.mjs /tmp/flappy-native /tmp/flappy-port.wasm
+          sha256sum /tmp/flappy-port.wasm
+          clang++ --version | head -1
+          cmp /tmp/flappy-port.wasm public/arcade/flappy-ball/core.wasm

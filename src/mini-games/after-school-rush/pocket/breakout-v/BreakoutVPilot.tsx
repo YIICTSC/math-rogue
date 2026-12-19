@@ -281,7 +281,7 @@ export default function BreakoutVPilot({
        {(!running||paused)&&<div className="bv-screen-message" lang={language}>
          <LcdLabel language={language} label={error?'error':!frame?'loading':trialResult===true?'complete':paused?'paused':started?'over':'ready'}/>
          {!embedded&&started&&done&&<small className="bv-lcd-count">
-           <LcdLabel language={language} label="clears"/> <span>{frame?.boardsCleared??0}</span>
+           <LcdLabel language={language} label="clears"/>{language==='en'?': ': ' '}<span>{frame?.boardsCleared??0}</span>
          </small>}
        </div>}
        {running&&!paused&&frame?.status===BALL_LOST&&<p className="bv-drop" role="status" lang={language}><LcdLabel language={language} label="next"/></p>}

@@ -20,7 +20,7 @@ try{
   const localeResults=await page.evaluate(()=>{
     const {renderSpire}=window.visual,{hasLcdKana,lcdKanaPath,lcdKanaWidth}=window.kana;
     const c=document.querySelector('canvas'),g=c.getContext('2d');
-    const targetWords=['スコア','レベル','サイクル','よーい','クリア','おしまい','いちじていし','しまる','さいちょうせん','スタート','つぎのたま','しゅうりょう','みほん','よみこみ','よみこめない'];
+    const targetWords=['スコア','レベル','サイクル','よーい','クリア','おしまい','いちじていし','しまる','さいちょうせん','スタート','つぎのたま','しゅうりょう','みほん','よみこみ','よみこめない','ベスト','もういちど'];
     const fit=targetWords.every(word=>hasLcdKana(word)&&lcdKanaWidth(word,2)<=128&&lcdKanaPath(word,0,0).length>0);
     const source={phase:1,score:157,level:3,x:0,y:0,spring:46,angle:0,floor:[]};
     const capture=(phase,opts)=>{renderSpire(g,{...source,phase},opts);return g.getImageData(0,0,128,64).data;};

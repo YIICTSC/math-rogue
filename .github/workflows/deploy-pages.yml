@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - codex/pocket-pages-notice-restore
+      - codex/mini-game-rush-pocket-next-wave-pages
   workflow_dispatch:
 
 permissions:

@@ -17,6 +17,9 @@ let server, browser;
 const prefix = '/math-rogue/';
 const dataFiles = new Set(pocketDistributions.flatMap(({core,notices}) => [core,...notices]));
 const cases = [
+  ['flappy', 'arcade/flappy-ball/core.wasm', '[data-fb="ready"]', ['licenses/martinez-allen-flappy-ball-BSD-3-Clause.txt']],
+  ['pawn', 'arcade/pawn-path/core.wasm', '[data-pp="title"]', ['licenses/fran-alvarez-pawn-path-BSD-3-Clause.txt']],
+  ['water', 'arcade/waterline-pilot/core.wasm', '[data-waterline-phase="0"]', ['arcade/waterline-pilot/COPYING.txt','arcade/waterline-pilot/SOURCE.txt']],
   ['hopper', 'arcade/hopper-pilot/core.wasm', '[data-spire-ready="true"]', [
     'arcade/hopper-pilot/COPYING.txt','arcade/hopper-pilot/SOURCE.txt',
   ]],
@@ -38,9 +41,12 @@ try {
     "import {SpirePilot} from './src/mini-games/after-school-rush/pocket/spire/SpirePilot';",
     "import {HollowPilot} from './src/mini-games/after-school-rush/pocket/hollow/HollowPilot';",
     "import BreakoutVPilot from './src/mini-games/after-school-rush/pocket/breakout-v/BreakoutVPilot';",
+    "import FlappyBallPilot from './src/mini-games/after-school-rush/pocket/flappy-ball/FlappyBallPilot';",
+    "import PawnPathPilot from './src/mini-games/after-school-rush/pocket/pawn-path/PawnPathPilot';",
+    "import {WaterlinePilot} from './src/mini-games/after-school-rush/pocket/waterline/WaterlinePilot';",
     "import {PocketDeviceFrame} from './src/mini-games/arduboy/PocketDeviceFrame';",
     "const play=new URLSearchParams(location.search).get('play');",
-    "createRoot(document.getElementById('root')!).render(play==='hopper'?<SpirePilot onBack={()=>{}}/>:play==='hollow'?<HollowPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:<BreakoutVPilot/>);",
+    "createRoot(document.getElementById('root')!).render(play==='hopper'?<SpirePilot onBack={()=>{}}/>:play==='hollow'?<HollowPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='water'?<WaterlinePilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='flappy'?<FlappyBallPilot/>:play==='pawn'?<PawnPathPilot/>:<BreakoutVPilot/>);",
   ].join('\n'));
   await build({configFile:false,base:'./',publicDir:false,logLevel:'warn',esbuild:{jsx:'automatic'},build:{outDir:scratch,emptyOutDir:false,rollupOptions:{input:html}}});
 

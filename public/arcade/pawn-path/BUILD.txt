@@ -1,0 +1,7 @@
+Pawn Path gameplay-only WASM for Academy Lantern Paths
+Original pinned source: franalvarez21/PawnPath@2f9444ed24fd322a803f18c9fe090ad36877cffb
+Compiler: Ubuntu clang 21.1.8 + LLD
+Size: 8371 bytes
+SHA-256: 9cf297ec7aee5966a5cf7659ab9dfec90e06588991ab7bb7559cd9d5ffafebad
+Attribution/conditions/disclaimer: ../../licenses/fran-alvarez-pawn-path-BSD-3-Clause.txt
+Reproduce: sh scripts/build-pocket-pawn-path.sh /tmp/pawn-path.wasm
