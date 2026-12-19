@@ -38,11 +38,13 @@ const cpy={
  title:['LOGIX','ロジックス'],sub:['CIRCUIT LAB','かいろ きょうしつ'],begin:['A START','A はじめる'],open:['A PLAY','A はじめる'],
  wire:['WIRE','せん'],menu:['MENU','メニュー'],test:['TEST','テスト'],table:['TARGET','もくひょう'],
  help:['GATES','ゲート'],reset:['RESET','やりなおし'],back:['LEVELS','めん せんたく'],
+ input:['IN','いり'],goal:['GOAL','めあて'],output:['OUT','でる'],
  lamp:['LAMP','ランプ'],sw:['SWITCH','スイッチ'],clear:['CLEAR','クリア'],ready:['READY','よーい'],
  retry:['TRY AGAIN','もういちど'],finish:['ALL CLEAR','ぜんぶ クリア'],confirm:['RESET?','やりなおす?'],yes:['A YES  B BACK','A はい  B もどる'],
  incomplete:['WIRE FIRST','せんを つなぐ'],next:['A NEXT','A つぎへ'],lock:['LOCK','ロック'],
 } as const;
 const more:Readonly<Record<string,readonly string[]>>={
+ 'で':['1111101','0000101','0001000','0010000','0100000','0100000','0011110'],
  'ろ':['0111100','0000100','0001000','0111100','0000010','0000010','0011100'],
  'メ':['0000010','0100010','0010100','0001000','0010100','0100010','1000000'],
  'ニ':['0000000','0111110','0000000','0000000','0000000','1111111','0000000'],
@@ -111,7 +113,7 @@ export function renderLogix(ctx:CanvasRenderingContext2D,s:LogixScreen,palette:L
  if(s.phase===LogixPhase.Results){
   word(L(s.complete?'clear':!s.tested?'table':s.wired?'retry':'incomplete'),1,1,1,white);
   const a=s.complete?L('next'):'B';word(a,127-width(a),1);
-  word('IN',4,11);word('GOAL',33,11);if(s.tested){word('OUT',66,11);word(String(s.matched)+'/'+s.rows,103,11);}
+  word(L('input'),4,10);word(L('goal'),33,10);if(s.tested){word(L('output'),66,10);word(String(s.matched)+'/'+s.rows,103,11);}
   for(let i=0;i<s.rows;i++){
     const y=17+i*6;
     if(i===s.row)rect(1,y,126,5,panel);
@@ -123,7 +125,7 @@ export function renderLogix(ctx:CanvasRenderingContext2D,s:LogixScreen,palette:L
  }
  if(s.phase===LogixPhase.Help){
   const k=s.row,title=labels[k];word(L('help')+' '+title,6,2,1,white);
-  word('A B OUT',25,14);
+  word('A B',25,14);word(L('output'),46,14);
   const masks=[8,7,14,1,6,9,1];
   for(let i=0;i<(k===6?2:4);i++)word((k===6?String(i)+'   ':String(i>>1)+' '+String(i&1)+' ')+String((masks[k]>>i)&1),25,24+i*8);
   return;
