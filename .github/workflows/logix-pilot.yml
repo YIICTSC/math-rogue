@@ -1,0 +1,37 @@
+name: Logix licensed native candidate
+on:
+  push:
+    branches: [codex/logix-licensed-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/filmote-logix
+            public/arcade/logix-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify native circuit rules and deterministic WASM
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror vendor/filmote-logix/adapter.cpp vendor/filmote-logix/smoke.cpp -o /tmp/logix-native
+          /tmp/logix-native
+          sh scripts/build-logix-pilot.sh /tmp/logix.wasm
+          sh scripts/build-logix-pilot.sh /tmp/logix-copy.wasm
+          cmp /tmp/logix.wasm /tmp/logix-copy.wasm
+          sha256sum /tmp/logix.wasm
+          if test -f public/arcade/logix-pilot/core.wasm; then cmp /tmp/logix.wasm public/arcade/logix-pilot/core.wasm; fi
+      - name: Verify all 12 WASM truth tables
+        run: node scripts/test-logix-wasm.mjs /tmp/logix.wasm
+      - name: Capture deterministic distributable for the isolated fixture
+        run: base64 -w 0 /tmp/logix.wasm; echo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logix-kernel
+          path: /tmp/logix.wasm

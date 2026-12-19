@@ -1,0 +1,2 @@
+Build the portable circuit rules with Clang/LLD: sh scripts/build-logix-pilot.sh public/arcade/logix-pilot/core.wasm.
+The browser does not require the Arduboy emulator or any third-party runtime data. Include COPYING.txt in all distributions.
