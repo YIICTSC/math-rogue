@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {buildPalette} from '../.agents/skills/pixelcore/assets/engine/pixelcore.js';
 import {buildEchoTrail,drawEchoTrail,echoTrailRamps} from '../src/mini-games/re-chronicle/renderEchoTrail.js';
-import {ECHO_TRAIL_ROOMS,ECHO_TRAIL_MIRRORS,ECHO_TRAIL_CONNECTIONS,echoTrailDecks} from '../src/mini-games/re-chronicle/echoTrail.ts';
+import {ECHO_TRAIL_ROOMS,ECHO_TRAIL_ROUTES,ECHO_TRAIL_MIRRORS,ECHO_TRAIL_CONNECTIONS,echoTrailDecks} from '../src/mini-games/re-chronicle/echoTrail.ts';
 buildPalette({ramps:echoTrailRamps});
 function draw(probe,progress,motion=false,width=640){
  const calls=[],lane=k=>new Proxy({}, {get:(_p,key)=>key==='style'?()=>lane(k):(...a)=>calls.push([k,key,a])});
@@ -25,6 +25,10 @@ for(const room of ECHO_TRAIL_ROOMS){
 }
 const door=ECHO_TRAIL_CONNECTIONS.bellHomeLanding.at;
 const base={room:'bellHomeLanding',daybreak:true,belfryMemory:true,visited:core,discovered:[]};
-const hasDoor=out=>out.some(([k,f,a])=>k==='batch'&&f==='poly'&&a[0][0][0]===door.x-21);
+const hasDoor=(out,at=door)=>out.some(([k,f,a])=>k==='batch'&&f==='poly'&&a[0][0][0]===at.x-21&&a[0][0][1]===at.y);
 assert(!hasDoor(draw(door,{...base,daybreak:false})));assert(hasDoor(draw(door,base)));
+const archive=ECHO_TRAIL_CONNECTIONS.crossingArchive.at;
+const returned={...base,room:'crossingArchive',visited:[...core,...ECHO_TRAIL_ROOMS],discovered:[...ECHO_TRAIL_ROUTES]};
+assert(!hasDoor(draw(archive,returned),archive),'seal-free side door hidden');
+assert(hasDoor(draw(archive,{...returned,echoTrail:{turned:[...ECHO_TRAIL_ROOMS],seal:true}}),archive),'sealed side door painted');
 console.log('PASS E14 renderer: all three five-layer bakes, matching front/back support, mirror lights, reduced motion and closed-start visibility.');

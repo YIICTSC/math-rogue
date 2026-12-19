@@ -1,3 +1,4 @@
+import {isEchoRoute} from './echoTrail.ts';
 /** Physical courtyard map for the seven chambers of the final walkway. */
 import {bakeScene,hexToLinear,makeStyle} from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
 import {ROOMS,movingPlatformAt,canUsePassage} from './world.ts';
@@ -28,7 +29,8 @@ const layers=[{name:'sky',z:.964,parallax:.17,occ:0},{name:'roofline',z:.876,par
  {name:'beams',z:.72,parallax:.69,occ:0},{name:'objects',z:.555,parallax:1,occ:0},{name:'floors',z:.453,parallax:1,occ:118}];
 const gateFace=makeStyle({z:.401,occ:0,shade:'bevel'});
 export function drawFinalWalkwayGate(r,g,edge,motion){
-  if(!canUsePassage(g.progress,edge))return;
+  // Reflection doors have their own protected drawing/visibility path.
+  if(isEchoRoute(edge.link)||!canUsePassage(g.progress,edge))return;
   const {x,y}=edge.at,b=r.batch.style(gateFace),fx=r.fx.style({blend:'add',lit:false,z:.392});
   const c=themes[g.progress.room]?.c??dawn;
   b.poly([[x-21,y],[x-21,y-34],[x-13,y-47],[x+13,y-47],[x+21,y-34],[x+21,y]],stone[0]);
