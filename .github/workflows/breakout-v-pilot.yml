@@ -1,0 +1,40 @@
+name: Breakout-V licensed core proof
+on:
+  push:
+    branches: [codex/pocket-breakout-v-shared-cabinet]
+    paths:
+      - 'vendor/breakout-v/**'
+      - 'vendor/breakout-v-web/**'
+      - 'scripts/*breakout-v*'
+      - 'scripts/fixtures/*breakout-v*'
+      - 'public/arcade/breakout-v/**'
+      - 'src/mini-games/after-school-rush/pocket/breakout-v/**'
+      - '.github/workflows/breakout-v-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  native-and-browser-kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/breakout-v
+            vendor/breakout-v-web
+            scripts
+            public/arcade/breakout-v
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Compile the original kernel and compare native and browser frames
+        run: |
+          BREAKOUT_NATIVE=1 sh scripts/build-pocket-breakout-v.sh /tmp/breakout-v-native
+          sh scripts/build-pocket-breakout-v.sh /tmp/breakout-v-core.wasm
+          node scripts/test-pocket-breakout-v.mjs /tmp/breakout-v-native /tmp/breakout-v-core.wasm
+          sha256sum /tmp/breakout-v-core.wasm
+          clang++ --version | head -1
+          cmp /tmp/breakout-v-core.wasm public/arcade/breakout-v/core.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: breakout-v-licensed-core
+          path: /tmp/breakout-v-core.wasm
