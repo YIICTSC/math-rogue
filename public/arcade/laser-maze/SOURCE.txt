@@ -1,0 +1,31 @@
+Laser Maze by Frank van de Ven. Original source is licensed under the MIT License.
+Pinned original, source boundaries and official Pocket catalog identity:
+{
+  "repository": "https://github.com/FrankVanDeVen/LaserMaze",
+  "revision": "46615d2a1faa765e9b7ec5addd3536ed38261546",
+  "source": {
+    "path": "LaserMaze.ino",
+    "blob": "14da055f9454992c20e33254d9da901c187fded2",
+    "firstLine": 142,
+    "lastLine": 222,
+    "excerpt": "trace.inc"
+  },
+  "license": {
+    "path": "LICENSE",
+    "blob": "9887401fa858ccb8e9ca484ad8e4f27b79cba514",
+    "id": "MIT"
+  },
+  "catalog": {
+    "title": "Laser Maze",
+    "path": "Action/LaserMaze.hex"
+  },
+  "excluded": [
+    "GameData.h (including all artwork, tile tables and 70 original levels)",
+    "EEPROM/Arduino/Arduboy source",
+    "upstream ROM, fonts and branding"
+  ]
+}
+
+This WASM is a source-derived Learning Rogue edition, not an original cartridge. Stages, display and other new content are independently authored.
+Full license: ../../licenses/frank-van-de-ven-laser-maze-MIT.txt
+Reproduce: sh scripts/build-pocket-laser-maze.sh public/arcade/laser-maze/core.wasm
