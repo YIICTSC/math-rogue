@@ -34,8 +34,4 @@ jobs:
           node scripts/test-pocket-ardu-racer.mjs /tmp/ardu-racer-native /tmp/ardu-racer-port.wasm /tmp/ardu-racer-ref
           sha256sum /tmp/ardu-racer-port.wasm
           clang++ --version | head -1
-          if [ -f public/arcade/ardu-racer/core.wasm ]; then
-            cmp /tmp/ardu-racer-port.wasm public/arcade/ardu-racer/core.wasm
-          else
-            echo "RACER_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/ardu-racer-port.wasm)"
-          fi
+          cmp /tmp/ardu-racer-port.wasm public/arcade/ardu-racer/core.wasm
