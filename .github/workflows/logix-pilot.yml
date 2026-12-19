@@ -28,10 +28,38 @@ jobs:
           if test -f public/arcade/logix-pilot/core.wasm; then cmp /tmp/logix.wasm public/arcade/logix-pilot/core.wasm; fi
       - name: Verify all 12 WASM truth tables
         run: node scripts/test-logix-wasm.mjs /tmp/logix.wasm
-      - name: Capture deterministic distributable for the isolated fixture
-        run: base64 -w 0 /tmp/logix.wasm; echo
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: logix-kernel
           path: /tmp/logix.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/logix-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Set up case integration proof
+        run: |
+          npm install --prefix /tmp/logix-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/logix-fixture/node_modules node_modules
+          /tmp/logix-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play with keyboard and real browser touch events, validate release URLs
+        env:
+          LOGIX_PROOF: /tmp/logix-proof
+        run: node scripts/test-logix-browser-pilot.mjs public/arcade/logix-pilot/core.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logix-cabinet-proof
+          path: /tmp/logix-proof
+          if-no-files-found: ignore
