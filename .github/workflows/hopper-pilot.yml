@@ -11,6 +11,21 @@ on:
 permissions:
   contents: read
 jobs:
+  sparse-kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/obono-hopper
+            vendor/obono-hopper-web
+            scripts
+      - name: Rebuild and identify only the compiled MIT-derived kernel
+        run: |
+          sh scripts/build-hopper-pilot.sh /tmp/hopper-kernel.wasm
+          clang++ --version
+          sha256sum /tmp/hopper-kernel.wasm
+          echo "HOPPER_PILOT_WASM_BASE64=$(base64 -w0 /tmp/hopper-kernel.wasm)"
   core:
     runs-on: ubuntu-latest
     steps:
