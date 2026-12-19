@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {renderSpire} from './spireVisual';
 import {loadHopperCore,snapshot,type HopperCore} from './spireCore';
+import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import './spire.css';
 const KEYS:Record<string,number>={ArrowLeft:1,ArrowRight:2,ArrowUp:4,ArrowDown:8,a:1,d:2,w:4,s:8,z:16,x:32,Escape:16,Enter:16};
 const LABELS=['読書塔へ','踏み板を追え','灯りに到着','落下しました','一時停止'];
@@ -65,19 +66,22 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,onP
   return ()=>{controller.abort();cancelAnimationFrame(frame);core.current=null;blur();window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);};
  },[seed,limit,embedded]);
  const restart=()=>{const c=core.current;if(!c)return;down.current.clear();tap.current=0;end.current=false;phase.current=0;setScreen(0);c.hopper_reset(seed);};
- return <section className="hopper-spire" data-spire-embedded={embedded || undefined} data-spire-phase={screen} data-spire-ready={ready} aria-label="放課後の読書塔">
-  {!embedded&&<header><button type="button" onClick={onBack}>戻る</button><h1>放課後の読書塔</h1></header>}
-  <figure><canvas ref={canvas} width={128} height={64} aria-label="主人公と、奥から近づく踏み板"/><figcaption aria-live="polite">{error?'ゲームを読み込めませんでした':!ready?'読み込み中…':LABELS[screen]}</figcaption></figure>
-  <p>十字キーを押した分だけ移動。足場に着くと自動で跳びます。{embedded?'':'Aは休止・再開。'}</p>
-  <div className="hopper-io"><div className="hopper-dpad" aria-label="移動">
-   {([['上',4],['左',1],['下',8],['右',2]] as const).map(([label,mask])=><button type="button" aria-label={label} data-dir={mask} key={mask}
+ return <section className="hopper-spire arduboy-device" data-spire-embedded={embedded || undefined} data-spire-phase={screen} data-spire-ready={ready} aria-label="放課後の読書塔">
+  {!embedded&&<h1>放課後の読書塔</h1>}
+  <PocketDeviceFrame native compact={embedded}
+   lcd={<canvas ref={canvas} width={128} height={64} aria-label="主人公と、奥から近づく踏み板"/>}
+   menu={!embedded&&<button type="button" className="arduboy-case-reset" aria-label="戻る" title="図鑑に戻る" onClick={onBack}>MENU</button>}
+   directions={([['上',4],['左',1],['下',8],['右',2]] as const).map(([label,mask])=><button type="button" aria-label={label} className="arduboy-control" data-dir={mask} key={mask}
     disabled={!ready} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);down.current.set('p'+e.pointerId,mask);}}
     onLostPointerCapture={e=>down.current.delete('p'+e.pointerId)}
     onPointerUp={e=>down.current.delete('p'+e.pointerId)}
     onPointerCancel={e=>down.current.delete('p'+e.pointerId)}
     onClick={e=>{if(!e.detail)tap.current|=mask;}}
-   >{mask===4?'↑':mask===1?'←':mask===8?'↓':'→'}</button>)}
-  </div>{!embedded&&<button type="button" disabled={!ready} onClick={()=>{if(end.current)restart();else tap.current|=16;}}>{screen===3||end.current?'もう一度':screen===4?'A 続ける':'A 休止'}</button>}</div>
+   />)}
+   actions={!embedded&&<button type="button" className="arduboy-control" aria-label={screen===3||end.current?'もう一度':screen===4?'A 続ける':'A 休止'} disabled={!ready} onClick={()=>{if(end.current)restart();else tap.current|=16;}}/>}
+  />
+  <span className="hopper-status" aria-live="polite">{error?'ゲームを読み込めませんでした':!ready?'読み込み中…':LABELS[screen]}</span>
+  {!embedded&&<p>十字キーで移動。足場に着くと自動で跳びます。赤いボタンは休止・再開。</p>}
   {!embedded&&<footer>ゲームルール核：Hopper © OBONO。 <a href={import.meta.env.BASE_URL+'arcade/hopper-pilot/COPYING.txt'} target="_blank" rel="noopener noreferrer">MIT ライセンス</a> · <a href={import.meta.env.BASE_URL+'arcade/hopper-pilot/SOURCE.txt'} target="_blank" rel="noopener noreferrer">原作と移植の出典</a></footer>}
  </section>;
 }

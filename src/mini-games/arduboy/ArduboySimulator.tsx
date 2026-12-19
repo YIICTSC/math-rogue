@@ -6,7 +6,7 @@ import { buildCatalogCart, getCatalogFiles, localArduboyFiles, type PlayerFile }
 import {isPocketSave,readPocketSaves,writePocketSave} from './pocketSaves';
 import playerShell from './ardensFrame.html?raw';
 import './arduboySimulator.css';
-import './arduboyDevice.css';
+import { PocketDeviceFrame } from './PocketDeviceFrame';
 
 type PlayerJob={id:number;title:string;files:PlayerFile[];isCart:boolean};
 type KeyCode='ArrowUp'|'ArrowDown'|'ArrowLeft'|'ArrowRight'|'KeyA'|'KeyB'|'F8';
@@ -238,17 +238,13 @@ export default function ArduboySimulator({languageMode,onBack,standalone=false,o
      <input ref={input} type="file" accept=".bin,.hex,.arduboy" multiple hidden onChange={e=>void openFiles(e)} data-arduboy-input/>
     </div>
     </div>
-    <div className="arduboy-case-well"><div className="arduboy-console">
-    <button type="button" className="arduboy-case-reset" aria-controls="arduboy-catalog" title={t('ゲームを終了して一覧へ','End game and return to the catalog')} onClick={resetToCatalog}>{t('リセット','Reset')}</button>
-    <div className="arduboy-display" data-arduboy-state={state}>
+    <PocketDeviceFrame state={state} controlsLabel={t('ゲーム操作','Game controls')} menu={<button type="button" className="arduboy-case-reset" aria-controls="arduboy-catalog" title={t('ゲームを終了して一覧へ','End game and return to the catalog')} onClick={resetToCatalog}>{t('リセット','Reset')}</button>}
+    lcd={<>
      {job&&<iframe key={job.id} ref={frame} srcDoc={playerShell} sandbox="allow-scripts" allow="autoplay *" referrerPolicy="no-referrer" title={t('Arduboy 実機画面','Arduboy game display')} onLoad={connectFrame}/>}
      {state!=='playing'&&<div className="arduboy-display-label" aria-hidden="true">{state==='fetching'||state==='starting'?'LOADING…':state==='error'?'CHECK FILE':'ARDUBOY READY'}</div>}
-    </div>
-    <div className="arduboy-controls-row" aria-label={t('ゲーム操作','Game controls')}><div className="arduboy-dpad">
+    </>} directions={<>
       {control('ArrowUp',t('上','Up'), '')}{control('ArrowLeft',t('左','Left'), '')}{control('ArrowDown',t('下','Down'), '')}{control('ArrowRight',t('右','Right'), '')}
-     </div><div className="arduboy-ab">{control('KeyB','B','')}{control('KeyA','A','')}</div></div>
-    </div>
-    </div>
+    </>} actions={<>{control('KeyB','B','')}{control('KeyA','A','')}</>} />
     {saveUnavailable&&<p className="arduboy-save-status" role="status">{t('このブラウザではセーブを保存できません。','This browser could not save game progress.')}</p>}
     <p className="arduboy-hint" role="status">{error||(state==='playing'?(job?.isCart?t('カート画面では、→でカテゴリ、↓で作品を選び、Aで始めます。','In the cart menu, press → for a category, ↓ for a game, then A to play.'):(job?.title??'')):state==='starting'||state==='fetching'?t('読み込み中…','Loading…'):
      t('フラッシュカート .bin、.arduboy、または .hex ＋ FX用 .bin を開けます。','Open a flashcart .bin, .arduboy, or .hex with FX .bin files.'))}</p>

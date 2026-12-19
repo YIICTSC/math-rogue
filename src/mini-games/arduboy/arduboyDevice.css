@@ -489,3 +489,41 @@
 @media (orientation:portrait), (min-height:531px) {
  .arduboy-device .arduboy-console:has(>.arduboy-case-reset) .arduboy-display {margin-block-start:max(0px,calc(44px - var(--case-head)));}
 }
+
+/* Source-native 2:1 LCDs reuse the enclosure without Ardens iframe geometry. */
+.arduboy-device [data-pocket-native]{width:min(100%,680px);}
+.arduboy-device [data-pocket-native] .arduboy-console {
+ width:100%; --case-head:44px; --case-tail:20px; --case-gap:12px;
+ padding-inline:14px;
+}
+.arduboy-device [data-pocket-native] .arduboy-display{
+ box-sizing:border-box;position:relative;width:100%;overflow:hidden;margin:0;
+ border:5px solid #303139;background:#08090f;
+}
+.arduboy-device [data-pocket-native] .arduboy-display :is(canvas,svg){display:block;width:100%;height:auto;image-rendering:pixelated}
+.arduboy-device [data-pocket-native] .arduboy-controls-row{display:flex;align-items:center;justify-content:space-between}
+.arduboy-device [data-pocket-native] .arduboy-ab{min-width:49px;min-height:49px;justify-content:flex-end}
+.arduboy-device [data-pocket-native] .arduboy-ab button:first-child{margin:0}
+.arduboy-device [data-pocket-native] :is(.arduboy-control,.arduboy-case-reset){touch-action:none}
+@media (orientation:portrait){
+ .arduboy-device [data-pocket-native]{width:min(100%,380px);}
+ .arduboy-device [data-pocket-compact]{width:min(100%,330px);}
+}
+@media (orientation:landscape){
+ .arduboy-device [data-pocket-native] .arduboy-console{
+  grid-template-columns:132px minmax(0,1fr) minmax(49px,auto);
+  align-items:center;--case-gap:12px;--case-tail:18px;
+ }
+ .arduboy-device [data-pocket-native] .arduboy-controls-row{display:contents}
+ .arduboy-device [data-pocket-native] .arduboy-dpad{grid-area:1/1}
+ .arduboy-device [data-pocket-native] .arduboy-display{grid-area:1/2;}
+ .arduboy-device [data-pocket-native] .arduboy-ab{grid-area:1/3}
+}
+@media (orientation:landscape) and (max-height:400px) {
+ .arduboy-device [data-pocket-compact]{width:min(100%,560px);}
+ .arduboy-device [data-pocket-compact] .arduboy-console {--case-head:30px;--case-tail:10px;--case-gap:8px}
+ .arduboy-device [data-pocket-native]:not([data-pocket-compact]){width:min(100%,540px);}
+}
+
+.arduboy-device [data-pocket-native] .arduboy-display::before{display:none}
+.arduboy-device [data-pocket-native]{container-type:inline-size;grid-area:auto;}

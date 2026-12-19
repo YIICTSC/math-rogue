@@ -66,3 +66,4 @@ try {
  if(wroteFixture)await rm(fixture,{force:true});
  if(wroteCore)await rm(join(dir,'core.wasm'),{force:true});
 }
+

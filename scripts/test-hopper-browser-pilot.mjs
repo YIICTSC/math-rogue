@@ -33,6 +33,12 @@ try {
   const report=await p.goto(url);assert(report?.ok());
   const spire=p.locator('[data-spire-ready=true]');await spire.waitFor();
   await p.locator('[data-spire-phase="1"]').waitFor();
+  const glass=spire.locator('[data-pocket-native] .arduboy-console');await glass.waitFor();
+  const panel=await glass.locator('canvas').boundingBox();assert(panel&&Math.abs(panel.width/panel.height-2)<.015,JSON.stringify(panel));
+  assert(await glass.evaluate(e=>getComputedStyle(e,'::after').content.includes('GAKURO POCKET')));
+  assert.equal(await glass.getByRole('button').count(),6);
+  for(const b of await glass.getByRole("button").all()) assert(await b.evaluate(e=>{const r=e.getBoundingClientRect(); return r.width>=44&&r.height>=44&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),width+"x"+height+" "+await b.getAttribute("aria-label"));
+  if(width>height){const left=await glass.getByRole('button',{name:'左',exact:true}).boundingBox();const right=await glass.getByRole('button',{name:'A 休止'}).boundingBox();assert(left.x+left.width<=panel.x&&panel.x+panel.width<=right.x);}
   const probe=()=>p.locator('canvas').evaluate(c=>c.toDataURL());
   const start=await probe();assert(start.length>410);
   const a=p.getByRole('button',{name:'A 休止'});await (touch?a.tap():a.click());
@@ -61,3 +67,4 @@ try {
  if(wroteFixture)await rm(fixture,{force:true});
  if(wroteCore)await rm(join(dir,'core.wasm'),{force:true});
 }
+
