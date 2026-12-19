@@ -36,6 +36,7 @@ static void solve(int level){
     assert(r(0)==5&&!r(6)&&r(8)==r(9)&&r(7)>0);
 }
 int main(){
+    joinery_reset();tap(32);assert(r(0)==2&&r(1)==1);
     joinery_reset();tap(16);tap(16);
     tap(32);assert(r(0)==3&&r(5)==3);
     const int x=r(3),rot=r(27);

@@ -23,6 +23,7 @@ function solve(i){
  assert.equal(r(0),5);assert.equal(r(6),0);assert.equal(r(8),r(9));
  assert(r(9)>=10);assert(r(7)>0);
 }
+c.joinery_reset();tap(b);assert.deepEqual([r(0),r(1)],[2,1]);
 c.joinery_reset();tap(a);tap(a);
 tap(b);const rot=r(27),x=r(3);
 c.joinery_tick(a|2);c.joinery_tick(a|2);

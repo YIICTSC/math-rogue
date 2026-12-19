@@ -104,7 +104,7 @@ extern "C" void joinery_tick(int mask){
       deltaX=int(bool(key&Right))-int(bool(key&Left));deltaY=int(bool(key&Down))-int(bool(key&Up));
     }
     switch(state){
-      case Title: if(edge&(A|B))state=LevelSelect;break;
+      case Title: if(edge&B){stage=0;beginLevel();}else if(edge&A)state=LevelSelect;break;
       case LevelSelect:
         if(deltaX<0&&stage>0)stage--;if(deltaX>0&&stage+1<unlocked)stage++;
         if(edge&(A|B))beginLevel();
