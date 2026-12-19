@@ -35,14 +35,14 @@ try{
  const press=async code=>{await page.locator('[data-arduboy-key='+code+']').click({delay:135,timeout:4000});};
  await capture('boot');await page.waitForTimeout(5300);await capture('title');
  await press('KeyA');await page.waitForTimeout(450);await capture('A-first');
- await press('KeyA');await page.waitForTimeout(500);await capture('A-start');
+ await press('KeyA');await page.waitForTimeout(500);await capture('A-start');await page.waitForTimeout(8600);await capture('countdown-ended');
  await page.keyboard.down('z');await page.waitForTimeout(1850);await capture('A-throttle');
  await page.keyboard.down('ArrowRight');await page.waitForTimeout(650);await capture('accelerate-right');await page.keyboard.up('ArrowRight');
  await page.keyboard.down('ArrowLeft');await page.waitForTimeout(700);await capture('accelerate-left');await page.keyboard.up('ArrowLeft');
  await page.keyboard.up('z');await page.waitForTimeout(550);await capture('throttle-release');
  await page.keyboard.down('x');await page.waitForTimeout(900);await capture('B-brake-reverse');await page.keyboard.up('x');
  await tap('ArrowUp',110);await page.waitForTimeout(250);await capture('up-pause');
- await press('KeyA');await page.waitForTimeout(250);await capture('A-resume');
+ await press('KeyA');await page.waitForTimeout(250);await capture('A-resume');await page.waitForTimeout(150);
  await tap('ArrowDown',120);await page.waitForTimeout(250);await capture('down');
  launched.push(spec.alias);
  }finally{await page.close();}
