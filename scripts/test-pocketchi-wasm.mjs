@@ -14,7 +14,7 @@ const aim=(hit)=>{
 for(const seed of [1,0xffffffff,5,76,199,2026,123423]){
  c.pet_reset(seed);tap(32);tap(32);expect(4);
  let pos=r(6);
- for(let i=0;i<52;i++){tick(0);const next=r(6);assert.equal(Math.abs(next-pos),1);assert(next<=13&&next>=0);pos=next;}
+ for(let i=0;i<52;i++){tick(0);const next=r(6);assert.equal(Math.abs(next-pos),1,JSON.stringify({seed,i,pos,next,phase:r(0),tick:r(14),frames:r(8)}));assert(next<=13&&next>=0);pos=next;}
  // Alternate held input and release; hit tests both face buttons in native smoke.
  aim(true);assert.equal(r(10),1);expect(1);
  const save=[r(15),r(3),r(1),r(4),r(13),r(10)];c.pet_reset(seed);assert.equal(c.pet_restore(...save),1);tap(32);
