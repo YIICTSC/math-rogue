@@ -18,7 +18,7 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,pal
  const down=useRef(new Map<string,number>()),tap=useRef(0),phase=useRef(0);
  const [screen,setScreen]=useState(0),[error,setError]=useState(false),[ready,setReady]=useState(false);
  const end=useRef(false),observed=useRef(false),high=useRef(0);
- const callbacks=useRef({onPlayable,onTrialEnd,onScore,onNativePause,paused});callbacks.current={onPlayable,onTrialEnd,onScore,onNativePause,paused};
+ const callbacks=useRef({onPlayable,onTrialEnd,onScore,onNativePause,paused,languageMode});callbacks.current={onPlayable,onTrialEnd,onScore,onNativePause,paused,languageMode};
  useEffect(()=>{
   const controller=new AbortController();
   let frame=0,last=0,carry=0,resumeMask=16;
@@ -68,7 +68,7 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,pal
      end.current=true;callbacks.current.onTrialEnd?.(s.score>=limit);
    }
    if(phase.current!==display){phase.current=display;setScreen(display);}
-   renderSpire(g,display===s.phase?s:{...s,phase:display});
+   renderSpire(g,display===s.phase?s:{...s,phase:display},{locale:callbacks.current.languageMode==='ENGLISH'?'en':'kana'});
    frame=requestAnimationFrame(paint);
   };
   const key=(event:KeyboardEvent,held:boolean)=>{

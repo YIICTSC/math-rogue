@@ -1,9 +1,10 @@
+import {drawLcdKana,lcdKanaWidth} from '../lcdKana';
 import type {HopperScreen} from './spireCore';
 
 export const SPIRE_WIDTH=128, SPIRE_HEIGHT=64;
 type Ink=Pick<CanvasRenderingContext2D,'fillStyle'|'fillRect'>;
 type Floor=HopperScreen['floor'][number];
-type Options={phaseLabel?:boolean};
+type Options={phaseLabel?:boolean;locale?:'en'|'kana'};
 const CX=SPIRE_WIDTH/2,CY=SPIRE_HEIGHT/2;
 const paper='#f5f5f5',ink='#111111',soot='#080808';
 const pixel=(g:Ink,x:number,y:number,w:number,h:number,tone:string)=>{
@@ -152,15 +153,33 @@ function tiny(g:Ink,label:string,x:number,y:number,scale=1,tone=paper){
     });
   });
 }
-function hud(g:Ink,s:HopperScreen){
+function hud(g:Ink,s:HopperScreen,kana:boolean){
   const score=String(Math.max(0,Math.trunc(s.score))).slice(-8),level=String(Math.max(1,Math.trunc(s.level))).slice(-4);
+  if(kana){
+    const scoreWidth=lcdKanaWidth('スコア'),levelWidth=lcdKanaWidth('レベル');
+    const left=Math.max(textWidth(score,2),scoreWidth),right=Math.max(textWidth(level,2),levelWidth);
+    pixel(g,0,0,left+4,22,ink);pixel(g,SPIRE_WIDTH-right-4,0,right+4,22,ink);
+    drawLcdKana(g,'スコア',2,2,'#cccccc');tiny(g,score,2,10,2);
+    drawLcdKana(g,'レベル',SPIRE_WIDTH-2-levelWidth,2,'#cccccc');tiny(g,level,SPIRE_WIDTH-2-textWidth(level,2),10,2);
+    return;
+  }
   const titleWidth=textWidth('SCORE',1),left=Math.max(textWidth(score,2),titleWidth),
     right=Math.max(textWidth(level,2),titleWidth);
   pixel(g,0,0,left+4,19,ink);pixel(g,SPIRE_WIDTH-right-4,0,right+4,19,ink);
   tiny(g,'SCORE',2,2,1,'#cccccc');tiny(g,score,2,8,2);
   tiny(g,'LEVEL',SPIRE_WIDTH-2-titleWidth,2,1,'#cccccc');tiny(g,level,SPIRE_WIDTH-2-textWidth(level,2),8,2);
 }
-function phaseBadge(g:Ink,s:HopperScreen){
+function phaseBadge(g:Ink,s:HopperScreen,kana:boolean){
+  if(kana){
+    const value=s.phase===0?'よーい':s.phase===2?'クリア':s.phase===3?'おしまい':s.phase===4?'いちじていし':'';
+    if(!value)return;
+    const width=lcdKanaWidth(value,2),x=CX-(width>>1),y=s.phase===4?47:13;
+    pixel(g,x-4,y-3,width+8,20,soot);
+    pixel(g,x-4,y-3,width+8,1,'#909090');
+    pixel(g,x-4,y+16,width+8,1,'#909090');
+    drawLcdKana(g,value,x,y,paper,2);
+    return;
+  }
   const value=s.phase===0?'READY':s.phase===2?'CLEAR':s.phase===3?'FALL':s.phase===4?'PAUSE':'';
   if(!value)return;
   const width=textWidth(value,2),x=CX-(width>>1),y=s.phase===4?47:13;
@@ -178,6 +197,7 @@ export function renderSpire(g:CanvasRenderingContext2D,s:HopperScreen,options:Op
     for(const floor of [...s.floor].sort((a,b)=>b.z-a.z))drawFloor(g,floor);
   }
   pilot(g,s);
-  hud(g,s);
-  if(options.phaseLabel!==false)phaseBadge(g,s);
+  const kana=options.locale==='kana';
+  hud(g,s,kana);
+  if(options.phaseLabel!==false)phaseBadge(g,s,kana);
 }
