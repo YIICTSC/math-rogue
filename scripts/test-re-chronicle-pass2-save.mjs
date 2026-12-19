@@ -6,6 +6,7 @@ import {hasTechniqueCast} from '../src/mini-games/re-chronicle/chronicleTechniqu
 import {MOTH_LANTERNS,MOTH_ROOM} from '../src/mini-games/re-chronicle/lanternMoth.ts';
 import {newChronicleProgress,writeChronicleSave,readChronicleSave,ROOM_IDS,ROUTE_IDS} from '../src/mini-games/re-chronicle/save.ts';
 import {createChronicle,interactionAt,neutralInput,stepChronicle} from '../src/mini-games/re-chronicle/simulation.ts';
+import {prologueProgress} from '../src/mini-games/re-chronicle/chroniclePrologue.ts';
 import {atEighty} from './re-chronicle-era-fixtures.mjs';
 import {ECHO_TRAIL_CONNECTIONS,ECHO_TRAIL_MIRRORS} from '../src/mini-games/re-chronicle/echoTrail.ts';
 
@@ -67,6 +68,12 @@ const mirror=readChronicleSave();
 assert(mirror&&hasTechniqueCast(mirror,'ronin','dawnSigil'));
 assert.equal(mirror.daybreak,true);
 assert.deepEqual(mirror.echoTrail?.turned,['echoTypeRain']);
+const beforeRehearsal=localStorage.getItem(chronicleSlotKey('B'));
+const preview=prologueProgress();
+assert.equal(preview.room,'hall');
+assert.equal(preview.daybreak,false);
+assert(!preview.techniqueJournal&&!preview.echoTrail,'the prologue must not start with progress from the active slot');
+assert.equal(localStorage.getItem(chronicleSlotKey('B')),beforeRehearsal);
 assert.equal(localStorage.getItem(INPUT_PROFILE_KEY),prefs);
 assert.equal(localStorage.getItem(chronicleSlotKey('A')),initialA);
 assert.equal(localStorage.getItem(chronicleSlotKey('C')),null);
