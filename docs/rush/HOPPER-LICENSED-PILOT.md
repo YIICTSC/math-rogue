@@ -1,0 +1,16 @@
+# Hopper-derived pilot — 放課後の読書塔
+Development-only, outside normal Rush and the public route. This branch does not ship a public ROM or copy the publisher's screen. The on-disk core is built, but the React pilot is not yet registered in Rush or the encyclopedia. No generated binary is checked in.
+
+## Provenance and permissions
+- Original: [OBONO / Hopper](https://github.com/obono/ArduboyWorks/tree/d4b1f041789dcd1d71907654e4025d613b4ab420/hopper), commit `d4b1f041789dcd1d71907654e4025d613b4ab420`, version 0.22.
+- Verbatim source `vendor/obono-hopper/game.cpp` upstream blob `7b5839a539ecf3af2ef999e6c228dc037683ef7a`, `common.h` blob `c16b697080dde69fa1c9c196fdcd72f568405928`; MIT © 2016–2026 OBONO. The repository LICENSE is reproduced without edits in `vendor/obono-hopper/COPYING`.
+- These original files are source/provenance, not copied into the browser bundle. The author’s bundled bitmap and score arrays remain in the verbatim vendor file but are not dispatched: the web shim intentionally discards graphics/audio. The build smoke checks elimination of embedded sound and title-card bytes. No Arduino board core, Arduboy Library, ROM, title code, or unofficial files are used.
+- New original assets: reader with book/cape, school observatory floor designs, color and HUD typography, documented in `spireCore.ts`. This first pilot has no sound file.
+- The host supplies only sin, cos and atan2. A seeded 15-bit output RNG replaces the platform-specific generator; exact seeds/courses are intentionally not claimed identical. Core transitions still execute the original C++ every 60Hz. Native compilers warn about upstream unused sound narrowing and the original AVR pointer cast; native validation assumes a non-PIE temporary test executable, not a shipped dependency.
+
+## Observed and expected
+Source-derived mechanics: player steers continuously along four axes, diagonal factor 384 vs 512, automatic spring at floor plane crossing, original camera recentering/depth, per-floor landing sizes, shrinking/moving/narrow floors, fail below first floor, A/B edge toggles pause/resume or retries, 50-floor route before next level. No separate jump key. The new full-play prototype runs the source's multi-level progression. The optional trial cap is used only to demonstrate a short scene; the Rush-to-library unlock integration has not been connected yet.
+Native smoke: neutral intro, automatic spring, tap/hold, diagonal sign, opposite-edge cancellation, pause edge and frozen time, resume, loss and restart. Native mechanics are not proof of an official simulator run. The official embedded simulator rendered an inert LCD in this session (its WebGL setup errored); side-by-side real-input comparison remains required before any publication.
+
+## Reproduce
+From checkout with a host-provisioned Clang/LLD, run `sh scripts/build-hopper-pilot.sh /tmp/hopper-core.wasm`. The script uses only in-tree files, compiler and Node, no dependency installation or network. CI validates import fence, discarded audio/title payloads and core movement before uploading a private test artifact. To exercise the React pilot locally, put the compiled binary at `public/arcade/hopper-pilot/core.wasm` in a scratch checkout and render `SpirePilot` in a dev fixture. Do not copy compiled data from the original ROM.

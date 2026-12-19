@@ -1,0 +1,29 @@
+name: Hopper licensed pilot checks
+on:
+  push:
+    branches: [codex/hopper-licensed-core-pilot]
+    paths:
+      - 'vendor/obono-hopper/**'
+      - 'vendor/obono-hopper-web/**'
+      - 'scripts/*hopper*pilot*'
+      - 'src/mini-games/after-school-rush/pocket/spire/**'
+      - '.github/workflows/hopper-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Compile MIT core without an Arduino dependency
+        run: |
+          g++ -std=c++17 -O2 -fpermissive -no-pie -Ivendor/obono-hopper-web vendor/obono-hopper-web/adapter.cpp vendor/obono-hopper-web/smoke.cpp -o /tmp/hopper-native-check
+          /tmp/hopper-native-check
+          sh scripts/build-hopper-pilot.sh /tmp/hopper-core.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hopper-pilot-core
+          path: /tmp/hopper-core.wasm
