@@ -1,0 +1,35 @@
+{
+  "repository": "https://github.com/FrankVanDeVen/ArduSkiing",
+  "revision": "1ee223911be2bb70070179c70ffbcc833e19dc9a",
+  "source": {
+    "path": "ArduSkiing.ino",
+    "blob": "dfe6905c70e55f33221c1c827c0e9d07aac79a3e",
+    "excerpts": {
+      "gate-score.inc": [
+        73,
+        82
+      ],
+      "gate-clearance.inc": [
+        219,
+        228
+      ],
+      "steer.inc": [
+        252,
+        262
+      ]
+    }
+  },
+  "license": {
+    "path": "LICENSE",
+    "blob": "5fb80ca3f22bb69e8b17b06a1fd6813e170768bb",
+    "id": "MIT"
+  },
+  "catalog": {
+    "title": "Ardu Skiing",
+    "path": "Sports/ArduSkiing.hex"
+  },
+  "excluded": [
+    "ArduSkiing.h (sprite/course data), original visual/icon/audio assets and ROM",
+    "Arduboy2 device, original machine bootstrap and EEPROM"
+  ]
+}

@@ -1,0 +1,40 @@
+name: Ardu Skiing licensed slalom proof
+on:
+  push:
+    branches: [codex/pocket-ardu-skiing-native]
+    paths:
+      - 'vendor/ardu-skiing/**'
+      - 'vendor/ardu-skiing-web/**'
+      - 'scripts/*pocket-ardu-skiing*'
+      - 'public/arcade/ardu-skiing/**'
+      - 'public/licenses/frank-van-de-ven-ardu-skiing-MIT.txt'
+      - '.github/workflows/ardu-skiing-port-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+            vendor/ardu-skiing
+            vendor/ardu-skiing-web
+            public/arcade/ardu-skiing
+            public/licenses
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify original slalom scoring, inputs and the six new courses
+        run: |
+          SKI_NATIVE=1 sh scripts/build-pocket-ardu-skiing.sh /tmp/ski-native
+          sh scripts/build-pocket-ardu-skiing.sh /tmp/ski-port.wasm
+          node scripts/test-pocket-ardu-skiing.mjs /tmp/ski-native /tmp/ski-port.wasm
+          sha256sum /tmp/ski-port.wasm
+          clang++ --version | head -1
+          if [ -f public/arcade/ardu-skiing/core.wasm ]; then
+            cmp /tmp/ski-port.wasm public/arcade/ardu-skiing/core.wasm
+          else
+            echo "SKI_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/ski-port.wasm)"
+          fi
