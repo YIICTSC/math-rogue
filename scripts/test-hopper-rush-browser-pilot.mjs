@@ -24,7 +24,7 @@ try {
   server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'hopper-fixture',enforce:'pre',transform(code,id){
    if(!id.endsWith('/after-school-rush/AfterSchoolRush.tsx'))return;
    return code.replace("import { rushCategory } from './rushRotation';","import { rushCategory,rushSpecial } from './rushRotation';")
-    .replace('  const game = active ?', `  (window as any).__seekSpire=()=>{ const boot=stageRef.current; if(boot.tag!=='ready'||boot.run.mode.kind!=='rush')throw Error('Start normal Mix Rush before seeking.'); const seed=Array.from({length:500},(_,i)=>i).find(x=>rushSpecial(x,0,1).key===SPIRE_KEY)!; const t=performance.now();const first=start({kind:'rush'},t,seed);if(first.tag!=='ready')throw Error('Expected opener');show(step({...first,tag:'feedback',outcome:'clear',since:t-2000},t)); };\n  const game = active ?`);
+    .replace('  const game = active ?', `  (window as any).__seekSpire=()=>{ const boot=stageRef.current; if(boot.tag!=='ready'||boot.run.mode.kind!=='rush')throw Error('Start normal Mix Rush before seeking.'); const picks=[1,3,5] as const; const seed=Array.from({length:500},(_,i)=>i).find(x=>picks.some(slot=>rushSpecial(x,0,slot).key===SPIRE_KEY)); if(seed===undefined)throw Error('No real scheduled Hopper trial'); const t=performance.now();let session=start({kind:'rush'},t,seed);for(let round=1;round<8;round++){ if(session.tag!=='ready')throw Error('Expected a real ready round');if(session.round.entry.key===SPIRE_KEY){show(session);return;}session=step({...session,tag:'feedback',outcome:'clear',since:t-2000},t); }throw Error('Real scheduled Hopper trial was not reached'); };\n  const game = active ?`);
   },configureServer(server){server.middlewares.use('/hopper-pilot',async(_req,res)=>{
    res.setHeader('Content-Type','text/html');res.end(await server.transformIndexHtml('/hopper-pilot','<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/'+fixture+'"></script></html>'));
   });}}]});
@@ -43,7 +43,7 @@ try {
  assert.equal(await p.locator(card).isDisabled(),true);
  await p.getByRole('button',{name:/タイトルへ/}).tap();
  await p.getByRole('button',{name:/ミックスラッシュ/}).tap();
- await p.evaluate(()=>window.__seekSpire()); // Seek past unrelated round 1 only; external trial remains unmocked.
+ await p.evaluate(()=>window.__seekSpire()); // Seek past earlier unrelated rounds only; external trial remains unmocked.
  await p.locator('[data-spire-phase="1"]').waitFor();
  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('learning-rogue:hopper-spire:v1')||'null')?.encountered);
  await p.screenshot({path:join(output,'spire-rush-actual-gameplay.png')});
