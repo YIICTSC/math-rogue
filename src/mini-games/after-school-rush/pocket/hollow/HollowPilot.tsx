@@ -14,16 +14,17 @@ type Props={
 
 export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,goalScore,onPlayable,onScore,onEnd,onCue,renderDevice}:Props){
   const panel=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<HollowCore|null>(null);
-  const holding=useRef(new Map<string,number>()),pulse=useRef(0),phaseRef=useRef(0),stopped=useRef(false),seen=useRef(false);
+  const holding=useRef(new Map<string,number>()),pulse=useRef(0),phaseRef=useRef(0),trialResult=useRef<boolean|null>(null),seen=useRef(false);
   const [ready,setReady]=useState(false),[failed,setFailed]=useState(false),[phase,setPhase]=useState(0),[pause,setPause]=useState(false);
   const [record,setRecord]=useState(0),[passed,setPassed]=useState(false);
+  const [liveScore,setLiveScore]=useState(0),[cycle,setCycle]=useState(1);
   const local=useRef({paused:paused||pause,onPlayable,onScore,onEnd,onCue});local.current={paused:paused||pause,onPlayable,onScore,onEnd,onCue};
   const press=(name:string,mask:number)=>{holding.current.set(name,mask);pulse.current|=mask;};
   const release=(name:string)=>holding.current.delete(name);
   const toggle=()=>{holding.current.clear();pulse.current=0;setPause(v=>!v);};
   const isTrial=goalScore!==undefined;
   useEffect(()=>{
-    let raf=0,last=0,budget=0,lastScore=0,lastBest=0;
+    let raf=0,last=0,budget=0,lastScore=0,lastBest=0,lastCycle=1;
     const controller=new AbortController();
     const clear=()=>{holding.current.clear();pulse.current=0;last=0;budget=0;};
     const paint=(t:number)=>{
@@ -33,7 +34,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
       if(local.current.paused){clear();}
       else if(last)budget+=Math.min(t-last,70);
       last=t;
-      while(!local.current.paused&&!stopped.current&&budget>=1000/60){
+      while(!local.current.paused&&trialResult.current===null&&budget>=1000/60){
         let keys=pulse.current;holding.current.forEach(mask=>keys|=mask);pulse.current=0;
         for(const pad of navigator.getGamepads?.()??[]){
           if(!pad)continue;
@@ -46,21 +47,25 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
         c.hollow_tick(isTrial?keys & (HOLLOW_LEFT|HOLLOW_RIGHT):keys);budget-=1000/60;
         const next=c.hollow_read(0),score=c.hollow_read(1),cue=c.hollow_read(11);
         if(next===1&&!seen.current){seen.current=true;local.current.onPlayable?.();}
-        if(lastScore!==score){lastScore=score;local.current.onScore?.(score);}
+        if(lastScore!==score){lastScore=score;setLiveScore(score);local.current.onScore?.(score);}
         if(cue)local.current.onCue?.(cue);
-        if(isTrial&&(score>=goalScore!||next===2)){
-          stopped.current=true;setPassed(score>=goalScore!);local.current.onEnd?.(score>=goalScore!);
+        if(goalScore!==undefined){
+          // A high score at a fatal squeeze is still a loss. A Rush audition
+          // must survive one real source cycle as well as reaching the score.
+          const outcome=next===2?false:next===1&&score>=goalScore&&(!embedded||c.hollow_read(2)>=2)?true:null;
+          if(outcome!==null){trialResult.current=outcome;setPassed(outcome);local.current.onEnd?.(outcome);}
         }
       }
-      if(stopped.current)budget=0;
+      if(trialResult.current!==null)budget=0;
       const state=hollowSnapshot(c);
       if(lastBest!==state.best){lastBest=state.best;setRecord(state.best);}
+      if(lastCycle!==state.cycle){lastCycle=state.cycle;setCycle(state.cycle);}
       if(phaseRef.current!==state.phase){phaseRef.current=state.phase;setPhase(state.phase);}
-      renderHollow(g,state,local.current.paused?'PAUSE':isTrial&&stopped.current&&state.score>=goalScore!?'CLEAR':undefined);
+      renderHollow(g,state,local.current.paused?'PAUSE':trialResult.current===true?'CLEAR':undefined);
       raf=requestAnimationFrame(paint);
     };
-    setReady(false);setFailed(false);setPhase(0);setRecord(0);setPassed(false);
-    phaseRef.current=0;seen.current=false;stopped.current=false;clear();
+    setReady(false);setFailed(false);setPhase(0);setRecord(0);setPassed(false);setLiveScore(0);setCycle(1);
+    phaseRef.current=0;seen.current=false;trialResult.current=null;clear();
     window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
     const path=coreUrl??new URL(import.meta.env.BASE_URL+'arcade/hollow-pilot/core.wasm',location.origin).href;
     void loadHollowCore(path,controller.signal).then(value=>{
@@ -74,6 +79,11 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
       window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',clear);
     };
   },[seed,coreUrl,embedded,goalScore,isTrial]);
+  useEffect(()=>{
+    if(!embedded||!ready||paused)return;
+    const el=panel.current;
+    if(el&&!el.contains(document.activeElement))el.focus({preventScroll:true});
+  },[embedded,ready,paused]);
   const keyboard=(event:KeyboardEvent<HTMLElement>,down:boolean)=>{
     if(event.altKey||event.ctrlKey||event.metaKey)return;
     if(event.key==='Escape'&&!embedded){
@@ -81,11 +91,11 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
     }
     const mask=KEY[event.key.length===1?event.key.toLowerCase():event.key];if(!mask)return;
     event.preventDefault();
-    if(down&&!event.repeat&&!local.current.paused)press(event.code,mask);
+    if(down&&!event.repeat&&!local.current.paused&&trialResult.current===null)press(event.code,mask);
     if(!down)release(event.code);
   };
   const direction=(event:PointerEvent<HTMLButtonElement>,mask:number)=>{
-    if(event.button!==0||local.current.paused||stopped.current)return;
+    if(event.button!==0||local.current.paused||trialResult.current!==null)return;
     event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);press('p'+event.pointerId,mask);
   };
   const cabinet=Boolean(renderDevice);
@@ -96,7 +106,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
       className={cabinet?'arduboy-control':undefined} disabled={!ready||local.current.paused}
       onPointerDown={e=>direction(e,mask)} onPointerUp={e=>release('p'+e.pointerId)}
       onPointerCancel={e=>release('p'+e.pointerId)} onLostPointerCapture={e=>release('p'+e.pointerId)}
-      onClick={e=>{if(!e.detail&&!local.current.paused)pulse.current|=mask;}}>{cabinet?null:glyph}</button>);
+      onClick={e=>{if(!e.detail&&!local.current.paused&&trialResult.current===null)pulse.current|=mask;}}>{cabinet?null:glyph}</button>);
   const retryAvailable=!isTrial&&phase>=2;
   const retry=<button type="button" data-hollow-retry
     className={cabinet?'arduboy-control':undefined} aria-label="もう一度" aria-hidden={!retryAvailable||undefined}
@@ -109,13 +119,14 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
   return <section tabIndex={0} ref={panel} className={cabinet?'pocket-hollow arduboy-device':'pocket-hollow'} aria-label="放課後の標本回廊"
     data-hollow-ready={ready} data-hollow-phase={passed?'clear':phase} data-hollow-paused={local.current.paused||undefined}
     data-hollow-embedded={embedded||undefined} data-hollow-device={cabinet||undefined}
+    data-hollow-score={liveScore} data-hollow-cycle={cycle}
     onKeyDown={e=>keyboard(e,true)} onKeyUp={e=>keyboard(e,false)}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){holding.current.clear();pulse.current=0;}}}>
     {!embedded&&<header><button type="button" onClick={onBack}>戻る</button><h1>放課後の標本回廊</h1>
       {!cabinet&&menu}</header>}
-    <figure>{renderDevice?renderDevice({lcd:frame,directions:[inactive('up'),pad[0],inactive('down'),pad[1]],actions:isTrial?null:retry,menu,native:true,compact:embedded}):frame}
+    <figure>{renderDevice?renderDevice({lcd:frame,directions:[inactive('up'),pad[0],inactive('down'),pad[1]],actions:isTrial?null:retry,menu:embedded?null:menu,native:true,compact:embedded}):frame}
       {summary}</figure>
-    <p>長押しで左右へ。岩壁が閉じる前に、くぼみへ。{embedded?'':' Z・Xでやり直す。'}</p>
+    <p>長押しで左右へ。岩壁が閉じる前に、くぼみへ。{embedded&&goalScore!==undefined?' '+goalScore+'点を取り、最初の閉鎖をしのごう。':' Z・Xでやり直す。'}</p>
     {!cabinet&&<div className="hollow-io" aria-label="移動と再挑戦">{pad}{!isTrial&&retry}</div>}
     {!embedded&&<footer>
       {record>0&&<span>記録 {record} · </span>}原作 Hollow Seeker © OBONO ·{' '}

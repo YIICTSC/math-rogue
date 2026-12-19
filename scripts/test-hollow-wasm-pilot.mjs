@@ -23,4 +23,15 @@ assert(death&&death.score>0);assert.equal(r(7),0);assert(r(14)<4);
 tick(16);assert.equal(r(0),2);tick(0);tick(16);assert.equal(r(0),0);assert.equal(r(9),death.score);assert.equal(r(1),0);
 boot(death.seed);ticks(death.count,2);assert.equal(r(0),2);tick(32);assert.equal(r(0),0);
 boot(death.seed);ticks(death.count,2);ticks(479);assert.equal(r(0),2);ticks(1);assert.equal(r(0),3);tick(16);assert.equal(r(0),0);
+// Seed-1 representative round. Holding past the shelter would reach a higher
+// score yet lose; don't interpret score alone as a successful first squeeze.
+boot(1);ticks(174,2);
+assert.deepEqual([r(0),r(1),r(2),r(14)],[1,12,1,6]);
+ticks(336);
+assert.deepEqual([r(0),r(1),r(2)],[1,12,1]);
+ticks(1);
+assert.deepEqual([r(0),r(1),r(2),r(12)],[1,12,2,631]);
+boot(1);ticks(511,2);
+assert.deepEqual([r(0),r(1),r(2),r(14),r(12)],[2,43,2,0,631]);
+console.log('PASS seeded first-squeeze tradeoff: moving to a refuge with 12 points wins; 43 points without shelter loses.');
 console.log('PASS deterministic Hollow Seeker WASM:',JSON.stringify({byteLength:binary.length,death,canvasWidth:128}));

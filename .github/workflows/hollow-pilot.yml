@@ -1,7 +1,7 @@
 name: Hollow Seeker licensed pilot checks
 on:
   push:
-    branches: [codex/hollow-licensed-core-pilot]
+    branches: [codex/hollow-licensed-core-pilot, codex/hollow-rush-embed-1219]
 permissions:
   contents: read
 jobs:
@@ -55,7 +55,9 @@ jobs:
       - name: Browser proof with actual compiled pilot
         env:
           HOLLOW_PROOF: /tmp/hollow-proof
-        run: node scripts/test-hollow-browser-pilot.mjs /tmp/hollow-artifact/hollow-core.wasm
+        run: |
+          node scripts/test-hollow-browser-pilot.mjs /tmp/hollow-artifact/hollow-core.wasm
+          HOLLOW_RUSH_EMBEDDED=1 node scripts/test-hollow-browser-pilot.mjs /tmp/hollow-artifact/hollow-core.wasm
       - uses: actions/upload-artifact@v4
         if: always()
         with:

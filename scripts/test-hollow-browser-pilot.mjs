@@ -11,16 +11,21 @@ const base='/math-rogue/', output=process.env.HOLLOW_PROOF, temp=await mkdtemp(j
 if(output)await mkdir(output,{recursive:true});
 const component=resolve('src/mini-games/after-school-rush/pocket/hollow/HollowPilot.tsx');
 const device=process.env.HOLLOW_DEVICE_FRAME?resolve(process.env.HOLLOW_DEVICE_FRAME):undefined;
+const embedded=process.env.HOLLOW_RUSH_EMBEDDED==='1';
 const source=[
  "import React from 'react';",
  device?"import {PocketDeviceFrame} from "+JSON.stringify(device)+";":'',
  "import {createRoot} from 'react-dom/client';",
  "import {HollowPilot} from "+JSON.stringify(component)+";",
  "const params=new URLSearchParams(location.search), root=document.querySelector('#root');",
- "createRoot(root).render(<HollowPilot seed={Number(params.get('seed')||1)}",
+ "function Fixture(){ const [paused,pause]=React.useState(false); return <>",
+ embedded?'<button id="outer-pause" onClick={()=>pause(x=>!x)}>Rush pause</button>':'',
+ " <HollowPilot seed={Number(params.get('seed')||1)}",
+ embedded?' embedded paused={paused} goalScore={12} onEnd={win=>{root.dataset.result=String(win);root.dataset.ends=String(Number(root.dataset.ends||0)+1);}}':'',
  device?' renderDevice={slots=><PocketDeviceFrame {...slots}/>}':'',
  " onScore={score=>root.dataset.score=String(score)}",
- " onPlayable={()=>root.dataset.playable='true'}/>);",
+ " onPlayable={()=>{root.dataset.playable='true';root.dataset.starts=String(Number(root.dataset.starts||0)+1);}}/>",
+ " </>;} createRoot(root).render(<Fixture/>);",
 ].join('\n');
 const built=await build({stdin:{contents:source,resolveDir:process.cwd(),loader:'tsx'},bundle:true,jsx:'automatic',
   outdir:temp,nodePaths:[resolve('node_modules')],entryNames:'fixture',write:false,logLevel:'silent',define:{'import.meta.env.BASE_URL':JSON.stringify(base)}});
@@ -39,7 +44,53 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||u
 const logs=[];
 try{
  const url='http://127.0.0.1:'+server.address().port+base;
- for(const {width,height,touch} of [{width:1280,height:800,touch:false},{width:390,height:844,touch:true},{width:568,height:320,touch:true}]){
+ if(embedded){
+  for(const {win,touch} of [{win:true,touch:false},{win:false,touch:false},{win:true,touch:true}]){
+    const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:800},hasTouch:touch,isMobile:touch});
+    const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+    const date=new Date('2026-01-01T00:00:00Z');await page.clock.install({time:date});
+    await page.clock.pauseAt(new Date(date.getTime()+1_000));
+    await page.goto(url+'?seed=1',{waitUntil:'domcontentloaded'});
+    const root=page.locator('#root'),box=page.locator('.pocket-hollow');
+    await page.locator('[data-hollow-ready="true"]').waitFor();
+    assert.equal(await box.locator('.arduboy-case-reset, header, [data-hollow-retry]').count(),0,
+      'embedded host is the only menu and pause owner');
+    assert(await box.evaluate(n=>n.contains(document.activeElement)),'the game acquires keyboard focus without any click');
+    await page.locator('#outer-pause').click({force:true});
+    await page.clock.runFor(160);
+    assert.equal(await root.getAttribute('data-starts'),null,'paused Ready does not advance source input');
+    await page.locator('#outer-pause').click({force:true});
+    assert(await box.evaluate(n=>n.contains(document.activeElement)),'resuming the outer pause restores game focus');
+    const phase=()=>box.getAttribute('data-hollow-phase'),score=async()=>Number(await box.getAttribute('data-hollow-score'));
+    const cycle=async()=>Number(await box.getAttribute('data-hollow-cycle'));
+    for(let i=0;i<180&&(await phase())==='0';i++)await page.clock.runFor(16);
+    assert.equal(await phase(),'1');assert.equal(await root.getAttribute('data-starts'),'1');assert.equal(await cycle(),1);
+    const rect=await page.getByRole('button',{name:'右',exact:true}).boundingBox();assert(rect);
+    const session=touch?await page.context().newCDPSession(page):null;
+    if(touch)await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:rect.x+rect.width/2,y:rect.y+rect.height/2}]});
+    else await page.keyboard.down('ArrowRight');
+    if(win){
+      for(let i=0;i<270&&(await score())<12;i++)await page.clock.runFor(16);
+      assert.equal(await score(),12);
+      assert.equal(await cycle(),1);
+      assert.equal(await root.getAttribute('data-result'),null,'a score before the actual squeeze cannot clear');
+      if(touch)await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      else await page.keyboard.up('ArrowRight');
+    }
+    for(let i=0;i<650&&(await root.getAttribute('data-result'))===null;i++)await page.clock.runFor(16);
+    if(!win)await page.keyboard.up('ArrowRight');
+    assert.equal(await root.getAttribute('data-result'),String(win));assert.equal(await cycle(),2);
+    assert.equal(await score(),win?12:43);
+    assert.equal(await phase(),win?'clear':'2');
+    await page.clock.runFor(1500);
+    assert.equal(await root.getAttribute('data-starts'),'1');
+    assert.equal(await root.getAttribute('data-ends'),'1');
+    assert.deepEqual(errors,[]);
+    if(output)await page.screenshot({path:join(output,'rush-'+(win?'clear':'crushed')+(touch?'-touch':'-keyboard')+'.png')});
+    await page.close();
+    const row={embedded:true,win,touch};logs.push(row);console.log('PASS embedded focus, sole outer menu, original squeeze and one-shot callbacks:',row);
+  }
+ }else for(const {width,height,touch} of [{width:1280,height:800,touch:false},{width:390,height:844,touch:true},{width:568,height:320,touch:true}]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
   const fails=[];page.on('pageerror',e=>fails.push(String(e)));
   await page.clock.install();await page.goto(url+'?seed=1',{waitUntil:'domcontentloaded'});

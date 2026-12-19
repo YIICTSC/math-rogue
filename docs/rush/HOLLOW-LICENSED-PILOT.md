@@ -8,3 +8,11 @@
 - Expressive assets: Learning Rogue's **生物部の先輩**, referenced from its authorized existing `public/sprites/go-home-dash/heroes/high-school-caretaker.webp` (blob `8bb1217bae98fdd1578241d55d1e1ed7fe2ef882`). The ponytail, field coat and satchel were drawn as new 8-pixel authored motifs, alongside new stratified wall textures and original pixel lettering. No upstream expressive asset is bundled. The HTML supports horizontal keyboard, controller and independently sized touch controls. Pause and route score limits are optional host UI shells and do not modify the simulation.
 
 Standalone component: `src/mini-games/after-school-rush/pocket/hollow/HollowPilot.tsx`. Build: `sh scripts/build-hollow-pilot.sh /tmp/hollow-core.wasm`. Validate with g++ native smoke from `vendor/obono-hollow/` and browser replay `node scripts/test-hollow-browser-pilot.mjs /tmp/hollow-core.wasm`. This branch does not register a launcher, alter the Hopper pilot, or deploy. The optional renderDevice adapter accepts the existing Pocket cabinet's lcd/directions/actions/menu/native/compact slots with noninteractive Up and Down placeholder positions and only a genuine A/retry action. No emulator is instantiated by the presentation callback. Direction targets remain fixed between normal play and retry (including native touch release at death). Set HOLLOW_DEVICE_FRAME to the exact shared PocketDeviceFrame.tsx path to verify native cabinet rendering as a separate fixture.
+
+For an embedded Rush audition, use `seed={1}` and `goalScore={12}`. Clear requires
+both earning 12 points and still being alive after the first complete source
+squeeze; a fatal squeeze never counts even at a higher score. The real native
+route is Ready 120 ticks, Right 174 ticks, then no input 337 ticks in the recess
+(12 points, cycle 2, frame 631). Holding Right continuously instead is an actual
+loss at 43 points on the same frame. This is a host evaluation rule only; it
+does not change the original standalone game or the WASM kernel.
