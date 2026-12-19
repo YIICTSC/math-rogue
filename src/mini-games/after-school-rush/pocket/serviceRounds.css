@@ -1,0 +1,43 @@
+/* Original schematic panels: not a copy of either handheld game's graphics. */
+.asr-original[data-game="yard/greenhouse-valve-shift"] .asr-field {
+  --asr-floor:#297268;--asr-grid:#b2fff1;
+}
+.asr-original[data-game="yard/greenhouse-valve-shift"] .asr-original-controls button{
+  border:2px solid #90c6b6;color:#122c30;background:#e1faf2;
+  box-shadow:0 3px #194d51;font-variant-numeric:tabular-nums;
+}
+.asr-original[data-game="yard/greenhouse-valve-shift"] .asr-original-controls button[data-mark="warn"]{
+  background:#fecc7f;border-color:#874c29;color:#412219;
+}
+.asr-original[data-game="yard/greenhouse-valve-shift"] .asr-original-controls button[data-mark="good"]{
+  background:#a1ebcf;border-color:#286b63;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-field {
+  --asr-floor:#364380;--asr-grid:#ffc9a9;gap:.22rem;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-field .asr-object-position{
+  opacity:.25;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-field .asr-original-props{
+  max-width:min(100%,31rem);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:2px;align-items:stretch;margin-inline:auto;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-original-props .asr-original-piece {
+  min-height:0;min-width:0;padding:1px 2px;justify-content:center;border:1px solid #7181b4;
+  color:#e9e8fa;background:#263258;line-height:1.13;font-weight:800;font-family:ui-monospace,monospace;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-original-props .asr-original-piece:first-child{
+  grid-column:1/-1;padding:2px 4px;text-align:center;background:#293772;
+  font-family:inherit;letter-spacing:.015em;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-original-piece[data-mark="good"]{
+  background:#205e58;color:#e8fff2;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-original-piece[data-mark="warn"]{
+  background:#743940;color:#ffe7be;
+}
+.asr-original[data-game="store/magnet-lost-found"] .asr-original-controls {
+  max-width:min(100%,31rem);
+  margin-inline:auto;
+}
+
