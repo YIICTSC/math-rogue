@@ -175,7 +175,7 @@ void logix_tick(int mask){
   if(edge&32){page=Board;return;}
   if(edge&16){
     if(selectedMenu==0)inspect();
-    else if(selectedMenu==1){didTest=false;shown=0;page=Results;}
+    else if(selectedMenu==1){didTest=complete=false;shown=0;page=Results;}
     else if(selectedMenu==2){shown=0;page=Help;}
     else if(selectedMenu==3)page=Reset;
     else page=Select;
