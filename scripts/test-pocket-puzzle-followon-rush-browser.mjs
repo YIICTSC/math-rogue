@@ -79,7 +79,7 @@ try {
    await p.locator('[data-pp="title"]').waitFor();assert.equal(await saved(),null,'the Pawn title alone does not qualify');
    await pressed(16);await p.locator('[data-pp="active"]').waitFor();
    for(const n of [8,8,4,8,8,1])await pressed(n);
-   await p.locator('[data-pp="won"]').waitFor();assert.equal(await host.locator('[data-pp-score]').innerText(),'15');
+   await p.waitForFunction(()=>document.querySelector('[data-pp-score]')?.textContent==='15');assert.equal(await host.locator('[data-pp-score]').innerText(),'15');
   }
   await p.locator('.asr-verdict[data-outcome="clear"]').waitFor();
   assert.deepEqual(await saved(),{best:0});

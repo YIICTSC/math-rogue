@@ -35,7 +35,7 @@ export function waterText(lang:LanguageMode,s:WaterlineScreen|undefined,trial:bo
  const l=(c:Parameters<typeof gameText>[1])=>gameText(lang,c),k=waterCopy;
  if(!s)return {status:l(k.loading),hint:l(k.title)};
  const level=s.stage+'/'+s.stageCount;
- const phaseStatus=[k.start,modes[s.mode],difficulty[s.difficulty],s.difficulty===5?k.random:['レベル '+level,'Level '+level,'レベル '+level],k.connect,k.quit,k.clear,k.complete] as const;
+ const phaseStatus=[k.start,modes[s.mode],difficulty[s.difficulty],s.difficulty===5?k.random:(['レベル '+level,'Level '+level,'レベル '+level] as const),k.connect,k.quit,k.clear,k.complete] as const;
  const hints=[k.startButton,k.modeButton,k.difficultyButton,s.difficulty===5?k.randomButton:k.levelButton,playHints[s.mode],k.quitButton,k.next,k.titleButton];
  return {status:l(phaseStatus[s.phase]??k.start),hint:l(trial?(s.phase===6?k.clear:k.trial):hints[s.phase]??k.startButton)};
 }

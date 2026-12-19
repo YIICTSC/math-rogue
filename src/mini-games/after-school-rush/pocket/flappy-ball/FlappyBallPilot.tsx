@@ -176,7 +176,7 @@ export default function FlappyBallPilot({
      controlsLabel={t('ポケット筐体の操作','Pocket hardware controls','ポケットゲームの そうさ')}
      menu={!embedded&&<button type="button" className="arduboy-case-reset" aria-label={paused?t('つづける','Resume'):t('一時停止','Pause','いちじていし')}
        disabled={!frame||hostPause} onClick={()=>{clear();setMenuPaused(p=>!p);}}>MENU</button>}
-     directions={ORDER.map(name=>input(FB[name],t(...LABELS[name])))}
+     directions={ORDER.map(name=>input(FB[name],t(LABELS[name][0],LABELS[name][1],LABELS[name][2])))}
      actions={<>{input(FB.a,t('A 羽ばたく','A · flap','A はばたく'),'A')}{input(FB.b,t('B 羽ばたく','B · flap','B はばたく'),'B')}</>}
      lcd={<div className="fb-screen">
       <Sky frame={frame} palette={palette}/>
