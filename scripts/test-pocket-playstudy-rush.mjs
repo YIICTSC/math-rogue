@@ -33,14 +33,25 @@ const results=await Promise.allSettled(cases.map(async spec=>{
  // Device buttons via trusted Playwright CSS/keyboard, no ROM access or instrumentation.
 try{
  const press=async code=>{await page.locator('[data-arduboy-key='+code+']').click({delay:135,timeout:4000});};
- await capture('boot');await page.waitForTimeout(5300);await capture('title');
- await press('KeyA');await page.waitForTimeout(430);await capture('A-start');
- await press('KeyB');await page.waitForTimeout(750);await capture('B-start-or-action');
- await tap('ArrowLeft',130);await capture('left');
- await tap('ArrowRight',130);await capture('right');
- await page.keyboard.down('x');await page.waitForTimeout(900);await page.keyboard.up('x');await capture('B-hold');
- await press('KeyA');await page.waitForTimeout(320);await capture('A-pause');
- await press('KeyA');await page.waitForTimeout(1300);await capture('A-resume');
+ await capture('boot');await page.waitForTimeout(6400);await capture('title');
+ await press('KeyB');await page.waitForTimeout(400);await capture('B-first');
+ if(spec.alias==='KnightMove'){
+   await page.waitForTimeout(2200);await capture('active');
+   await tap('ArrowLeft',100);await capture('left-100');
+   await tap('ArrowRight',100);await capture('right-100');
+   await tap('ArrowRight',600);await capture('right-held');
+   await page.keyboard.down('x');await page.waitForTimeout(700);await capture('B-accelerate');await page.keyboard.up('x');
+   await press('KeyA');await page.waitForTimeout(200);await capture('A-pause');
+   await press('KeyB');await page.waitForTimeout(250);await capture('B-resume');
+ }else{
+   await press('KeyB');await page.waitForTimeout(850);await capture('rink');
+   await tap('ArrowUp',340);await capture('left-player-up');
+   await tap('ArrowDown',710);await capture('left-player-down');
+   await tap('ArrowRight',420);await capture('left-player-right');
+   await press('KeyB');await page.waitForTimeout(500);await capture('B-serve');
+   await press('KeyA');await page.waitForTimeout(280);await capture('A-after-serve');
+   await page.waitForTimeout(950);await capture('after-A');
+ }
  launched.push(spec.alias);
  }finally{await page.close();}
 }));
