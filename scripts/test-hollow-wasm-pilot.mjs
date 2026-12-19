@@ -31,7 +31,11 @@ ticks(336);
 assert.deepEqual([r(0),r(1),r(2)],[1,12,1]);
 ticks(1);
 assert.deepEqual([r(0),r(1),r(2),r(12)],[1,12,2,631]);
-boot(1);ticks(511,2);
-assert.deepEqual([r(0),r(1),r(2),r(14),r(12)],[2,43,2,0,631]);
+for(const key of [16,32]){
+  boot(1);ticks(511,2|key);
+  assert.deepEqual([r(0),r(1),r(2),r(14),r(12)],[2,43,2,0,631]);
+  tick(key);assert.equal(r(0),2,'holding an action through death cannot auto-retry');
+  tick(0);tick(key);assert.equal(r(0),0,'a new native A or B press retries');
+}
 console.log('PASS seeded first-squeeze tradeoff: moving to a refuge with 12 points wins; 43 points without shelter loses.');
 console.log('PASS deterministic Hollow Seeker WASM:',JSON.stringify({byteLength:binary.length,death,canvasWidth:128}));

@@ -1,7 +1,7 @@
 name: Hollow Seeker licensed pilot checks
 on:
   push:
-    branches: [codex/hollow-licensed-core-pilot, codex/hollow-rush-embed-1219]
+    branches: [codex/hollow-licensed-core-pilot, codex/hollow-rush-embed-1219, codex/hollow-persistent-case-1219]
 permissions:
   contents: read
 jobs:

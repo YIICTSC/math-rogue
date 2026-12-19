@@ -55,6 +55,12 @@ try{
     await page.locator('[data-hollow-ready="true"]').waitFor();
     assert.equal(await box.locator('.arduboy-case-reset, header, [data-hollow-retry]').count(),0,
       'embedded host is the only menu and pause owner');
+    if(device){
+      const buttons=box.locator('[data-hollow-action]');
+      assert.deepEqual(await buttons.evaluateAll(list=>list.map(x=>[x.dataset.hollowAction,x.disabled])),[['A',true],['B',true]],
+        'both physical faces stay visible in Rush, with no source-reset action during one-shot runs');
+      assert.equal(await box.locator('[data-hollow-action]:visible').count(),2);
+    }
     assert(await box.evaluate(n=>n.contains(document.activeElement)),'the game acquires keyboard focus without any click');
     await page.locator('#outer-pause').click({force:true});
     await page.clock.runFor(160);
@@ -90,7 +96,7 @@ try{
     await page.close();
     const row={embedded:true,win,touch};logs.push(row);console.log('PASS embedded focus, sole outer menu, original squeeze and one-shot callbacks:',row);
   }
- }else for(const {width,height,touch} of [{width:1280,height:800,touch:false},{width:390,height:844,touch:true},{width:568,height:320,touch:true}]){
+ }else for(const {width,height,touch} of [{width:1280,height:800,touch:false},{width:390,height:844,touch:true},{width:320,height:568,touch:true},{width:568,height:320,touch:true}]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
   const fails=[];page.on('pageerror',e=>fails.push(String(e)));
   await page.clock.install();await page.goto(url+'?seed=1',{waitUntil:'domcontentloaded'});
@@ -110,6 +116,11 @@ try{
     assert.deepEqual(await dpad.locator('button:visible').evaluateAll(nodes=>nodes.map(x=>x.getAttribute('aria-label'))),['左','右']);
   }
   await screenshot('ready');
+  if(device){
+    const ab=box.locator('[data-hollow-action]');
+    assert.deepEqual(await ab.evaluateAll(list=>list.map(x=>x.dataset.hollowAction)),['A','B']);
+    assert.equal(await box.locator('[data-hollow-action]:visible').count(),2);
+  }
   const bounds=await canvas.boundingBox();
   assert(bounds&&bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=width+.5&&bounds.y+bounds.height<=height+.5);
   const all=await box.boundingBox();
@@ -117,9 +128,24 @@ try{
   if(device){
     const lcd=await page.locator('.arduboy-display').boundingBox();
     assert(lcd&&bounds.y-lcd.y<=6&&lcd.height-bounds.height<=12,'one native LCD, no iframe-sized filler band');
+    const cabinet=await page.locator('.arduboy-console').boundingBox();assert(cabinet);
+    if(width>height)assert(Math.abs((lcd.x+lcd.width/2)-(cabinet.x+cabinet.width/2))<=1,
+      'left and right hardware gutters keep the LCD centered');
+    assert(cabinet.x>=0&&cabinet.x+cabinet.width<=width+.5&&cabinet.y+cabinet.height<=height+.5,
+      'portrait/landscape housing fits inside the phone viewport');
   }
   await page.clock.runFor(2100);
   assert.equal(await state(),'1');assert.equal(await root.getAttribute('data-playable'),'true');
+  if(device){
+    // A and B are wired the same way as the original: neither triggers an
+    // action while alive, but both are live physical buttons.
+    for(const name of ['A','B']){
+      const button=box.locator('[data-hollow-action='+name+']'),r=await button.boundingBox();
+      assert(r&&r.width>=44&&r.height>=44&&r.x>=0&&r.x+r.width<=width+.5&&r.y>=0&&r.y+r.height<=height+.5);
+      assert.equal(await button.textContent(),name);
+      await tap(button);await page.clock.runFor(35);assert.equal(await state(),'1');assert.equal(await score(),0);
+    }
+  }
   const before=await bit();
   const stop=page.getByRole('button',{name:'休止',exact:true});
   await tap(stop);await page.clock.runFor(20);const paused=await bit();
@@ -145,7 +171,11 @@ try{
   await page.clock.runFor(20);
   assert.equal(await state(),'2','actual source collision must reach over; fixture never injects state');
   await screenshot('over');
-  if(touch)await tap(page.getByRole('button',{name:'もう一度',exact:true}));
+  if(device){
+    const chosen=width<500?'A':'B';
+    assert.equal(await box.locator('[data-hollow-action]:visible').count(),2,'physical faces still visible at death');
+    await tap(box.locator('[data-hollow-action='+chosen+']'));
+  }else if(touch)await tap(page.getByRole('button',{name:'もう一度',exact:true}));
   else{await box.focus();await page.keyboard.press('x');}
   await page.clock.runFor(35);assert.equal(await state(),'0');assert.equal(await score(),0);
   await page.clock.runFor(2100);assert.equal(await state(),'1');

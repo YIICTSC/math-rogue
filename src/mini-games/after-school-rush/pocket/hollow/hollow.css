@@ -40,7 +40,6 @@
 .pocket-hollow[data-hollow-device] header{grid-template-columns:auto 1fr;padding-inline:4px}
 .pocket-hollow [data-hollow-inert]{display:none!important}
 .pocket-hollow[data-hollow-device] figure{width:100%;display:grid;justify-items:center}
-.pocket-hollow[data-hollow-device] figure .arduboy-case-well{container-type:normal}
 
 /* The shared iframe case normally reserves a 2:1 pseudo-element. A native canvas
    already owns that size; never stack a second LCD rectangle above it. */

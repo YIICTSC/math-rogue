@@ -94,7 +94,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
     if(down&&!event.repeat&&!local.current.paused&&trialResult.current===null)press(event.code,mask);
     if(!down)release(event.code);
   };
-  const direction=(event:PointerEvent<HTMLButtonElement>,mask:number)=>{
+  const holdControl=(event:PointerEvent<HTMLButtonElement>,mask:number)=>{
     if(event.button!==0||local.current.paused||trialResult.current!==null)return;
     event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);press('p'+event.pointerId,mask);
   };
@@ -104,7 +104,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
   const pad=([['左',HOLLOW_LEFT,'◀'],['右',HOLLOW_RIGHT,'▶']] as const).map(([text,mask,glyph])=>
     <button type="button" key={mask} aria-label={text} data-hollow-dir={mask}
       className={cabinet?'arduboy-control':undefined} disabled={!ready||local.current.paused}
-      onPointerDown={e=>direction(e,mask)} onPointerUp={e=>release('p'+e.pointerId)}
+      onPointerDown={e=>holdControl(e,mask)} onPointerUp={e=>release('p'+e.pointerId)}
       onPointerCancel={e=>release('p'+e.pointerId)} onLostPointerCapture={e=>release('p'+e.pointerId)}
       onClick={e=>{if(!e.detail&&!local.current.paused&&trialResult.current===null)pulse.current|=mask;}}>{cabinet?null:glyph}</button>);
   const retryAvailable=!isTrial&&phase>=2;
@@ -113,6 +113,12 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
     onClick={()=>{if(retryAvailable)pulse.current|=HOLLOW_A;}} disabled={!ready||local.current.paused||!retryAvailable}>
     {cabinet?null:'もう一度'}
   </button>;
+  const physicalActions=([['A',HOLLOW_A],['B',HOLLOW_B]] as const).map(([name,mask])=>
+    <button key={name} type="button" className="arduboy-control" data-hollow-action={name}
+      aria-label={retryAvailable?name+'：もう一度':name} disabled={!ready||local.current.paused||isTrial}
+      onPointerDown={e=>holdControl(e,mask)} onPointerUp={e=>release('p'+e.pointerId)}
+      onPointerCancel={e=>release('p'+e.pointerId)} onLostPointerCapture={e=>release('p'+e.pointerId)}
+      onClick={e=>{if(!e.detail&&!isTrial&&!local.current.paused)pulse.current|=mask;}}>{name}</button>);
   const menu=<button type="button" className={cabinet?'arduboy-case-reset':undefined}
     onClick={toggle} disabled={!ready}>{pause?'再開':'休止'}</button>;
   const inactive=(key:string)=><button key={key} type="button" aria-hidden="true" disabled tabIndex={-1} data-hollow-inert/>;
@@ -124,7 +130,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){holding.current.clear();pulse.current=0;}}}>
     {!embedded&&<header><button type="button" onClick={onBack}>戻る</button><h1>放課後の標本回廊</h1>
       {!cabinet&&menu}</header>}
-    <figure>{renderDevice?renderDevice({lcd:frame,directions:[inactive('up'),pad[0],inactive('down'),pad[1]],actions:isTrial?null:retry,menu:embedded?null:menu,native:true,compact:embedded}):frame}
+    <figure>{renderDevice?renderDevice({lcd:frame,directions:[inactive('up'),pad[0],inactive('down'),pad[1]],actions:physicalActions,menu:embedded?null:menu,native:true,compact:embedded}):frame}
       {summary}</figure>
     <p>長押しで左右へ。岩壁が閉じる前に、くぼみへ。{embedded&&goalScore!==undefined?' '+goalScore+'点を取り、最初の閉鎖をしのごう。':' Z・Xでやり直す。'}</p>
     {!cabinet&&<div className="hollow-io" aria-label="移動と再挑戦">{pad}{!isTrial&&retry}</div>}
