@@ -1,16 +1,18 @@
-import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent} from 'react';
+import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import {HOLLOW_W,HOLLOW_H,HOLLOW_LEFT,HOLLOW_RIGHT,HOLLOW_A,HOLLOW_B,loadHollowCore,hollowSnapshot,type HollowCore} from './hollowCore';
 import {renderHollow} from './hollowVisual';
 import './hollow.css';
 
 const TEXT=['準備','くぼみを探そう','押しつぶされた','もう一度遊べる'];
 const KEY:Readonly<Record<string,number>>={ArrowLeft:HOLLOW_LEFT,ArrowRight:HOLLOW_RIGHT,a:HOLLOW_LEFT,d:HOLLOW_RIGHT,z:HOLLOW_A,x:HOLLOW_B};
+export type HollowDeviceSlots={lcd:ReactNode;directions:[ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu:ReactNode;compact:true};
 type Props={
   onBack?:()=>void;seed?:number;coreUrl?:string;embedded?:boolean;paused?:boolean;
+  renderDevice?:(slots:HollowDeviceSlots)=>ReactNode;
   goalScore?:number;onPlayable?:()=>void;onScore?:(score:number)=>void;onEnd?:(success:boolean)=>void;onCue?:(mask:number)=>void;
 };
 
-export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,goalScore,onPlayable,onScore,onEnd,onCue}:Props){
+export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,goalScore,onPlayable,onScore,onEnd,onCue,renderDevice}:Props){
   const panel=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<HollowCore|null>(null);
   const holding=useRef(new Map<string,number>()),pulse=useRef(0),phaseRef=useRef(0),stopped=useRef(false),seen=useRef(false);
   const [ready,setReady]=useState(false),[failed,setFailed]=useState(false),[phase,setPhase]=useState(0),[pause,setPause]=useState(false);
@@ -86,24 +88,34 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
     if(event.button!==0||local.current.paused||stopped.current)return;
     event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);press('p'+event.pointerId,mask);
   };
+  const cabinet=Boolean(renderDevice);
+  const frame=<canvas ref={canvas} width={HOLLOW_W} height={HOLLOW_H} aria-label="伸び縮みする洞窟と生物部の先輩"/>;
+  const summary=<figcaption aria-live="polite">{failed?'読み込めませんでした':!ready?'読み込み中…':local.current.paused?'一時停止':passed?'クリア':TEXT[phase]}</figcaption>;
+  const pad=([['左',HOLLOW_LEFT,'◀'],['右',HOLLOW_RIGHT,'▶']] as const).map(([text,mask,glyph])=>
+    <button type="button" key={mask} aria-label={text} data-hollow-dir={mask}
+      className={cabinet?'arduboy-control':undefined} disabled={!ready||local.current.paused}
+      onPointerDown={e=>direction(e,mask)} onPointerUp={e=>release('p'+e.pointerId)}
+      onPointerCancel={e=>release('p'+e.pointerId)} onLostPointerCapture={e=>release('p'+e.pointerId)}
+      onClick={e=>{if(!e.detail&&!local.current.paused)pulse.current|=mask;}}>{glyph}</button>);
+  const retryAvailable=!isTrial&&phase>=2;
+  const retry=<button type="button" data-hollow-retry
+    className={cabinet?'arduboy-control':undefined} aria-label="もう一度" aria-hidden={!retryAvailable||undefined}
+    onClick={()=>{if(retryAvailable)pulse.current|=HOLLOW_A;}} disabled={!ready||local.current.paused||!retryAvailable}>
+    {cabinet?'A':'もう一度'}
+  </button>;
+  const menu=<button type="button" className={cabinet?'arduboy-case-reset':undefined}
+    onClick={toggle} disabled={!ready}>{pause?'再開':'休止'}</button>;
   return <section tabIndex={0} ref={panel} className="pocket-hollow" aria-label="放課後の標本回廊"
     data-hollow-ready={ready} data-hollow-phase={passed?'clear':phase} data-hollow-paused={local.current.paused||undefined}
-    data-hollow-embedded={embedded||undefined}
+    data-hollow-embedded={embedded||undefined} data-hollow-device={cabinet||undefined}
     onKeyDown={e=>keyboard(e,true)} onKeyUp={e=>keyboard(e,false)}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){holding.current.clear();pulse.current=0;}}}>
     {!embedded&&<header><button type="button" onClick={onBack}>戻る</button><h1>放課後の標本回廊</h1>
-      <button type="button" onClick={toggle} disabled={!ready}>{pause?'再開':'休止'}</button></header>}
-    <figure><canvas ref={canvas} width={HOLLOW_W} height={HOLLOW_H} aria-label="伸び縮みする洞窟と生物部の先輩"/>
-      <figcaption aria-live="polite">{failed?'読み込めませんでした':!ready?'読み込み中…':local.current.paused?'一時停止':passed?'クリア':TEXT[phase]}</figcaption></figure>
+      {!cabinet&&menu}</header>}
+    <figure>{renderDevice?renderDevice({lcd:frame,directions:[null,pad[0],null,pad[1]],actions:isTrial?null:retry,menu,compact:true}):frame}
+      {summary}</figure>
     <p>長押しで左右へ。岩壁が閉じる前に、くぼみへ。{embedded?'':' Z・Xでやり直す。'}</p>
-    <div className="hollow-io" aria-label="移動と再挑戦">
-      {([['左',HOLLOW_LEFT,'◀'],['右',HOLLOW_RIGHT,'▶']] as const).map(([text,mask,glyph])=>
-        <button type="button" key={mask} aria-label={text} data-hollow-dir={mask} disabled={!ready||local.current.paused}
-          onPointerDown={e=>direction(e,mask)} onPointerUp={e=>release('p'+e.pointerId)}
-          onPointerCancel={e=>release('p'+e.pointerId)} onLostPointerCapture={e=>release('p'+e.pointerId)}
-          onClick={e=>{if(!e.detail&&!local.current.paused)pulse.current|=mask;}}>{glyph}</button>)}
-      {!isTrial&&phase>=2&&<button type="button" onClick={()=>{pulse.current|=HOLLOW_A;}} disabled={!ready||local.current.paused}>もう一度</button>}
-    </div>
+    {!cabinet&&<div className="hollow-io" aria-label="移動と再挑戦">{pad}{!isTrial&&retry}</div>}
     {!embedded&&<footer>
       {record>0&&<span>記録 {record} · </span>}原作 Hollow Seeker © OBONO ·{' '}
       <a href={import.meta.env.BASE_URL+'arcade/hollow-pilot/COPYING.txt'} target="_blank" rel="noopener noreferrer">MIT</a>

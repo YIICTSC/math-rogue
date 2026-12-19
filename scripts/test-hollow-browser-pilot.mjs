@@ -68,11 +68,15 @@ try{
     assert(rect&&rect.height>=44&&rect.width>=44&&rect.y>=0&&rect.y+rect.height<=height+.5);
     await touchSession.send('Input.dispatchTouchEvent',down?{type:'touchStart',touchPoints:[{x:rect.x+rect.width/2,y:rect.y+rect.height/2}]}:{type:'touchEnd',touchPoints:[]});
   };
+  const btn=page.getByRole('button',{name:'右',exact:true}), initialRight=await btn.boundingBox();
   await motion(true);
   await page.clock.runFor(3500);assert((await score())>0,'holding right advances actual upstream score');
   await screenshot('play');
   for(let i=0;i<5&&(await state())==='1';i++)await page.clock.runFor(5000);
+  const atDeath=await btn.boundingBox();
+  assert.deepEqual(atDeath,initialRight,'death must not shift a held direction onto Retry');
   await motion(false);
+  await page.clock.runFor(20);
   assert.equal(await state(),'2','actual source collision must reach over; fixture never injects state');
   await screenshot('over');
   if(touch)await tap(page.getByRole('button',{name:'もう一度',exact:true}));
