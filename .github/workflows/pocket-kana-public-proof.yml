@@ -23,10 +23,10 @@ jobs:
       - name: Wait for the exact already-requested Pages deployment (read only)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run watch 50454223569 --repo YIICTSC/math-rogue --exit-status
+        run: gh run watch 50458695410 --repo YIICTSC/math-rogue --exit-status
       - run: node scripts/test-pocket-kana-live.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pocket-kana-public-proof
-          path: /tmp/pocket-kana-live/*.png
+          path: /tmp/pocket-kana-live-confirmed/*.png
