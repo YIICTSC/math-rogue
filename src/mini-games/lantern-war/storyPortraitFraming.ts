@@ -6,7 +6,6 @@ type Samples=readonly (readonly number[])[];
 const measurements=METRICS as Readonly<Record<StoryPortraitSource,Readonly<Record<string,Samples>>>>;
 const compactStance:Readonly<Record<string,number>>={"nagi":8,"mio":12,"sena":16};
 const sharedZoom:Readonly<Record<string,number>>={"dungeons2-aurene":1.14,"magic-mirai":1.11,"dungeons2-orion":1.05,"high-school-mage":1.05,"high-school-bard":1.04};
-const shortBusts=new Set(["dungeons2-aurene","magic-mirai","magic-hiyori","dungeons2-flora","dungeons2-noctia","high-school-mage","dungeons2-orion","magic-madoka","high-school-caretaker","high-school-bard","nagi","mio","sena","dungeons2-celis","magic-koharu","dungeons2-ignis","magic-akari"]);
 const vacationZoom:Readonly<Record<string,number>>={"magic-riku":1.16,"magic-leon":1.13,"magic-ren":1.11,"magic-yamato":1.1,"magic-elliot":1.055,"high-school-warrior":1.045,"magic-akari":1.04,"magic-soma":1.04};
 const voyageFrame: Readonly<Record<string,{scale:number;y:number}>> = {
  'end-vesper':{scale:.87,y:18},'end-sable':{scale:.87,y:23},
@@ -17,11 +16,8 @@ export function storyPortraitMeasurement(source:StoryPortraitSource,id:string,fr
  return measurements[source][id]?.[frame];
 }
 
-/** Always keep original proportions and use the same zoom for all expressions. The
- * per-expression crop only feathers the edge of already cropped upper-body art.
- */
-export function conversationPortraitFrame(source:StoryPortraitSource,id:string,frame:number,story:boolean){
- const measurement=storyPortraitMeasurement(source,id,frame);
+/** Keep the source proportions and the same framing across expressions. */
+export function conversationPortraitFrame(source:StoryPortraitSource,id:string,story:boolean){
  const frameSet=measurements[source][id];
  const average=frameSet?frameSet.reduce((n,f)=>n+f[3],0)/frameSet.length:224;
  const scale=story&&source==='shared'?(sharedZoom[id]??1):story&&source==='vacation'?(vacationZoom[id]??1):1;
@@ -33,11 +29,12 @@ export function conversationPortraitFrame(source:StoryPortraitSource,id:string,f
  const {scale:voyageScale,y}=(story?source==='voyage'&&voyageFrame[id]||undefined:undefined)??{scale:.75,y:28};
  const width=448*voyageScale,height=704*voyageScale;
  const inner=source==='voyage'?{x:(448-width)/2,y,width,height}:{width:448,height:704};
- // Generic short half-body exports leave a hard horizontal edge. The fade follows
- // that edge but never alters a face, nor the dimensions of the rendered image.
- const compact=story&&source==='shared'&&shortBusts.has(id)&&measurement?
-  {stance:compactStance[id]??0,fadeEnd:Math.round((32+(measurement[1]-32)*scale)/704*1000)/10}:undefined;
- return {zoom,inner,compact};
+ const stance=story&&source==='shared'?compactStance[id]:undefined;
+ // Project the first authored lower edge through the same framing as the art.
+ // Use the minimum across expressions so smiling/rereading doesn't move the seam.
+ const sourceBottom=story&&frameSet?.length?Math.min(...frameSet.map(sample=>sample[1])):undefined;
+ const lowerEdge=sourceBottom===undefined?undefined:source==='voyage'?y+sourceBottom*voyageScale:32+(sourceBottom-32)*scale;
+ return {zoom,inner,stance,lowerEdge};
 }
 
 type SpeakerInput={hero:string;line:Line;lines:readonly Line[];support?:{a:string;b:string};guest?:string};

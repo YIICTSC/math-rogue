@@ -11,13 +11,14 @@ try{
  await writeFile(fixture,`import React from 'react';
 import {createRoot} from 'react-dom/client';
 import Game from './src/mini-games/lantern-war/LanternWar';
-import {Portrait} from './src/mini-games/lantern-war/art';
+import {BattleArt,Portrait} from './src/mini-games/lantern-war/art';
+import {StoryPortraitCast} from './src/mini-games/lantern-war/StoryPortraitCast';
 import {LanternVacation} from './src/mini-games/lantern-war/vacationArt';
 import {GameMode} from './src/types';
 import './src/styles.css';
 import './src/mini-games/lantern-war/lantern-war.css';
 const params=new URLSearchParams(location.search), left=params.get('left'), right=params.get('right');
-createRoot(document.getElementById('root')).render(left&&right?<LanternVacation.Provider value={params.has('costume')}><section className="lw-root"><div className="lw-story"><header><h2>会話表示の検証</h2></header><div className="lw-story-cast"><figure className="is-speaking"><Portrait story id={left} facing="right"/></figure><figure className="is-speaking"><Portrait story id={right} facing="left"/></figure></div><div className="lw-story-script"><b>会話表示の検証</b><p>各素材の向きと大きさを比較。</p><div><button>次の言葉</button></div></div></div></section></LanternVacation.Provider>:<Game onBack={()=>{}} isUiPreview problemMode={GameMode.ADDITION} languageMode="JAPANESE"/>);`);
+createRoot(document.getElementById('root')).render(params.has('plain')?<section className="lw-root"><Portrait id="nagi"/><BattleArt id="aster"/></section>:left&&right?<LanternVacation.Provider value={params.has('costume')}><section className="lw-root"><div className="lw-story"><header><h2>会話表示の検証</h2></header><StoryPortraitCast><figure className="is-speaking"><Portrait story id={left} facing="right"/></figure><figure className="is-speaking"><Portrait story id={right} facing="left"/></figure></StoryPortraitCast><div className="lw-story-script"><b>会話表示の検証</b><p>各素材の向きと大きさを比較。</p><div><button>次の言葉</button></div></div></div></section></LanternVacation.Provider>:<Game onBack={()=>{}} isUiPreview problemMode={GameMode.ADDITION} languageMode="JAPANESE"/>);`);
  vite=await createServer({configFile:false,logLevel:'error',cacheDir:'node_modules/.vite-portrait-proof',optimizeDeps:{noDiscovery:true,include:['react','react-dom','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime']},
   server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'portrait-proof',configureServer(server){server.middlewares.use('/__portraits',async(_req,res)=>{
    res.setHeader('Content-Type','text/html');res.end(await server.transformIndexHtml('/__portraits','<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}</style><div id="root"></div><script type="module" src="/'+fixture+'"></script>'));
@@ -59,8 +60,14 @@ createRoot(document.getElementById('root')).render(left&&right?<LanternVacation.
    assert(cuts[1].y-cuts[0].y>=4&&cuts[1].y-cuts[0].y<=17,'compact characters stand a little lower, not a full tier down '+JSON.stringify(cuts));
    assert(Math.abs(cuts[0].width-cuts[1].width)<1,'identical horizontal visual scale');
    assert(cuts[1].headY+25<script.y,'head remains above dialogue');
-   assert.match(cuts[1].mask,/gradient/,'feather only cropped bust sources');
-   assert.equal(cuts[0].mask,'none');
+   assert(cuts.every(c=>c.mask==='none'),'neither figure may fade independently');
+   const edge=await page.locator('.lw-story-cast').evaluate(el=>{
+    const s=getComputedStyle(el),b=el.getBoundingClientRect();
+    return {mask:s.maskImage,start:b.top+parseFloat(s.getPropertyValue('--lw-story-cast-fade-from')),end:b.top+parseFloat(s.getPropertyValue('--lw-story-cast-fade-to'))};
+   });
+   assert.match(edge.mask,/gradient/);
+   assert(cuts.every(c=>edge.start>c.headY+25),'shared fade must leave both heads opaque');
+   assert(edge.end<=script.y+13&&edge.end-edge.start>=13&&edge.end-edge.start<=25,'shared subtle edge remains at or above the caption');
   }
   assert.deepEqual(errors,[]);
   await page.screenshot({path:join(out,tag+'-'+id+'-'+width+'x'+height+'.png'),animations:'disabled'});
@@ -76,6 +83,8 @@ createRoot(document.getElementById('root')).render(left&&right?<LanternVacation.
   await asset(page,art);
   if(!before){
    assert.equal(await art.getAttribute('data-story-source'),source);
+   assert.equal(await art.evaluate(el=>getComputedStyle(el).maskImage),'none');
+   assert.match(await page.locator('.lw-story-cast').evaluate(el=>getComputedStyle(el).maskImage),/gradient/);
    if(source==='vacation')assert.match(await art.locator('g').getAttribute('transform'),/scale\(1\.16\)/);
    else assert(Number(await art.locator('g>svg').getAttribute('width'))>336);
   }
@@ -85,5 +94,16 @@ createRoot(document.getElementById('root')).render(left&&right?<LanternVacation.
  const legacy=await browser.newPage({viewport:{width:844,height:390}});
  await legacy.goto(url+'?left=aster&right=lyra');
  await legacy.locator('.lw-story-cast figure>.lw-dialogue-portrait').nth(1).waitFor();
+ if(!before){
+  const cast=legacy.locator('.lw-story-cast');
+  const initial=await cast.evaluate(el=>el.style.getPropertyValue('--lw-story-cast-fade-to'));
+  assert(initial);
+  await legacy.setViewportSize({width:390,height:844});
+  await legacy.waitForFunction(value=>document.querySelector('.lw-story-cast')?.style.getPropertyValue('--lw-story-cast-fade-to')!==value,initial);
+  await legacy.goto(url+'?plain=1');
+  await legacy.locator('.lw-dialogue-portrait + .lw-atlas').waitFor();
+  assert.equal(await legacy.locator('[data-shared-portrait-edge],[data-story-lower-edge]').count(),0);
+  assert(await legacy.locator('.lw-dialogue-portrait,.lw-atlas').evaluateAll(nodes=>nodes.every(el=>getComputedStyle(el).maskImage==='none')));
+ }
  await legacy.close();
 }finally{await browser?.close();await vite?.close();await rm(fixture,{force:true});}

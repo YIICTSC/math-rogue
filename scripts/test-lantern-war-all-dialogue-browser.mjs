@@ -14,6 +14,7 @@ try{
 import {createRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import {Portrait} from './src/mini-games/lantern-war/art';
+import {StoryPortraitCast} from './src/mini-games/lantern-war/StoryPortraitCast';
 import {HEROES} from './src/mini-games/lantern-war/roster';
 import {ENDLESS_CAST,recruitLines} from './src/mini-games/lantern-war/endlessRoster';
 import {CHAPTERS,SUPPORTS,supportLines} from './src/mini-games/lantern-war/story';
@@ -53,7 +54,7 @@ const checkContext=()=>{
 };
 function render(a,b,vacation,reply,side){
  const active=side==='left'?a:b;
- flushSync(()=>root.render(<LanternVacation.Provider value={vacation}><section className="lw-root" data-lantern-war><header className="lw-header"><button>‹ 保存して一覧へ</button><span>継界戦記</span><div>500 G · 薬草 6</div></header><div className="lw-screen"><div className="lw-story" style={{backgroundImage:'url(/sprites/lantern-war/story-camp.webp)'}}><header><small>CAMP · 支援会話</small><h2>焚き火の言葉</h2><span>2 / 3</span></header><div className="lw-story-cast"><figure className={side==='left'?'is-speaking':''}><Portrait story id={a} facing="right" reaction={side==='left'?reply:'neutral'}/></figure><figure className={side==='right'?'is-speaking':''}><Portrait story id={b} facing="left" reaction={side==='right'?reply:'neutral'}/></figure></div><div className="lw-story-script"><b>{HEROES.find(h=>h.id===active)?.name}</b><p>どの海から来た人にも、帰る岸辺を残そう。今日ここで結んだ約束は、きっとその先の灯になる。</p><div><button>前の台詞</button><button className="lw-primary">次の台詞 →</button></div></div></div></div></section></LanternVacation.Provider>));
+ flushSync(()=>root.render(<LanternVacation.Provider value={vacation}><section className="lw-root" data-lantern-war><header className="lw-header"><button>‹ 保存して一覧へ</button><span>継界戦記</span><div>500 G · 薬草 6</div></header><div className="lw-screen"><div className="lw-story" style={{backgroundImage:'url(/sprites/lantern-war/story-camp.webp)'}}><header><small>CAMP · 支援会話</small><h2>焚き火の言葉</h2><span>2 / 3</span></header><StoryPortraitCast><figure className={side==='left'?'is-speaking':''}><Portrait story id={a} facing="right" reaction={side==='left'?reply:'neutral'}/></figure><figure className={side==='right'?'is-speaking':''}><Portrait story id={b} facing="left" reaction={side==='right'?reply:'neutral'}/></figure></StoryPortraitCast><div className="lw-story-script"><b>{HEROES.find(h=>h.id===active)?.name}</b><p>どの海から来た人にも、帰る岸辺を残そう。今日ここで結んだ約束は、きっとその先の灯になる。</p><div><button>前の台詞</button><button className="lw-primary">次の台詞 →</button></div></div></div></div></section></LanternVacation.Provider>));
 }
 const feelings=['neutral','joy','concern','resolve'],decoded=new Map();
 async function preload(id,mode){
@@ -87,6 +88,11 @@ function checkPair(id,vacation,i,side){
  if(!Number.isFinite(faceX)||!Number.isFinite(faceY)||faceW<39||inset<20||faceY<45||faceY>script.top-8||script.bottom>innerHeight+1)
   throw Error(JSON.stringify({id,source,i,side,faceX,faceY,faceW,scriptTop:script.top,scriptBottom:script.bottom,inset}));
  if(faceX<center.left-10||faceX>center.right+10)throw Error('Head crossed into another panel '+id+' '+side);
+ const layer=figure.parentElement,mask=getComputedStyle(layer);
+ const allPortraits=[...layer.querySelectorAll('.lw-dialogue-portrait')];
+ const paintTop=layer.getBoundingClientRect().top+parseFloat(mask.getPropertyValue('--lw-story-cast-fade-from'));
+ if(!mask.maskImage.includes('gradient')||allPortraits.some(p=>getComputedStyle(p).maskImage!=='none')||paintTop<=faceY+14)
+  throw Error(JSON.stringify({id,source,i,side,paintTop,faceY,mask:mask.maskImage}));
  if(node.getAttribute('aria-hidden')!=='true')throw Error('Decorative image exposes duplicate speaker');
  return {id,source,i,side,faceX,faceY,faceW,captionStart:script.top};
 }

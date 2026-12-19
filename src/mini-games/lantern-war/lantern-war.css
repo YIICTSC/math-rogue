@@ -637,11 +637,11 @@
  .lw-root .lw-camp-main .lw-formation{align-self:start}
 }
 
-/* Short bust sources sit just below the lead eyeline, not under the captions.
-   Feather only the already cropped edge, leaving faces and shoulder detail opaque. */
-.lw-story-cast .lw-story-compact-portrait{
- margin-top:calc(28px + var(--lw-story-stance));
- mask-image:linear-gradient(to bottom,#000 calc(var(--lw-story-feather) - 8%),transparent var(--lw-story-feather));
+/* Keep the authored height difference. The whole cast shares a single subtle
+   lower edge, not a gradient baked into either one of the two character slots. */
+.lw-story-cast .lw-story-compact-portrait{margin-top:calc(28px + var(--lw-story-stance))}
+.lw-story-cast[data-shared-portrait-edge]{
+ mask-image:linear-gradient(to bottom,#000 var(--lw-story-cast-fade-from,calc(100% - 22px)),transparent var(--lw-story-cast-fade-to,100%));
 }
 @media(max-width:600px) and (orientation:portrait){
  .lw-story-cast [data-story-portrait]{width:200%;max-width:400px;margin-top:clamp(48px,20dvh,170px)}

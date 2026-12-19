@@ -37,16 +37,14 @@ export function Portrait({id,reaction='neutral',facing,story=false}:{id:string;r
  const vp=vacation?vacationPortraitSource(id):undefined;
  const row=ENDLESS_CAST.findIndex(h=>h.id===id);
  const source=vp?'vacation':row>=0?'voyage':'shared';
- const {compact,inner,zoom}=conversationPortraitFrame(source,id,frame,story);
+ const {inner,zoom,stance,lowerEdge}=conversationPortraitFrame(source,id,story);
  const legacySmall=!story&&source==='shared'&&['nagi','mio','sena'].includes(id);
- const style={transform:flip?'scaleX(-1)':undefined,...(compact?{
-  '--lw-story-stance':compact.stance+'px','--lw-story-feather':compact.fadeEnd+'%',
- }:{})} as React.CSSProperties;
+ const style={transform:flip?'scaleX(-1)':undefined,...(stance!==undefined?{'--lw-story-stance':stance+'px'}:{})} as React.CSSProperties;
  const path=vp?.path||(source==='voyage'?'sprites/lantern-war/endless/dialogue-'+id+'.png':
   'sprites/lantern-war/dialogue-normalized/'+id+'.webp'+(id==='magic-koharu'?'?v=anatomy-20261106':''));
  const crop={...inner,viewBox:'0 0 448 704'};
- return <svg className={'lw-dialogue-portrait lw-portrait-normalized'+(compact?' lw-story-compact-portrait':legacySmall?' is-small':'')}
-  style={style} data-story-portrait={story?id:undefined} data-story-source={story?source:undefined}
+ return <svg className={'lw-dialogue-portrait lw-portrait-normalized'+(stance!==undefined?' lw-story-compact-portrait':legacySmall?' is-small':'')}
+  style={style} data-story-portrait={story?id:undefined} data-story-source={story?source:undefined} data-story-lower-edge={lowerEdge}
   data-dialogue-original={source==='shared'&&['aster','lyra'].includes(id)?id:undefined} data-reaction={reaction}
   data-vacation={vp?id:undefined} viewBox="0 0 448 704" overflow="hidden"
   preserveAspectRatio={source==='vacation'?undefined:'xMidYMin meet'} aria-hidden="true">
