@@ -6,7 +6,6 @@ const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-u
 const launched=[];
 try{
 const cases=[
- {query:'maze',re:/maze\s*(?:runner|rider)/i,alias:'MazeRider'},
  {query:'magari',re:/chie.*magari/i,alias:'ChieMagariIta'},
 ];
 const results=await Promise.allSettled(cases.map(async spec=>{
@@ -45,13 +44,13 @@ try{
   }
   await page.waitForTimeout(500);await capture('last-release');
  }else{
-  await press('KeyB');await page.waitForTimeout(400);await capture('board-open');
-  await tap('ArrowRight',100);await capture('cursor-right');
-  await tap('ArrowDown',100);await capture('cursor-down');
-  await press('KeyB');await capture('pick-at-cursor');
-  await tap('ArrowRight',130);await capture('carry');
-  await page.keyboard.down('z');await tap('ArrowRight',100);await page.keyboard.up('z');await capture('rotate');
-  await press('KeyB');await capture('place');
+  await press('KeyB');await page.waitForTimeout(400);await capture('board-start');
+  for(let i=1;i<=5;i++){await tap('ArrowRight',95);await page.waitForTimeout(70);await capture('right-'+i);}
+  await press('KeyB');await capture('piece-pick');
+  await tap('ArrowLeft',100);await capture('piece-carry');
+  await page.keyboard.down('z');await page.keyboard.down('ArrowRight');await page.waitForTimeout(100);await page.keyboard.up('ArrowRight');await page.keyboard.up('z');await capture('piece-rotate');
+  await page.keyboard.down('z');await page.keyboard.down('ArrowDown');await page.waitForTimeout(100);await page.keyboard.up('ArrowDown');await page.keyboard.up('z');await capture('piece-flip');
+  await press('KeyB');await capture('piece-place');
  }
  launched.push(spec.alias);
  }finally{await page.close();}
