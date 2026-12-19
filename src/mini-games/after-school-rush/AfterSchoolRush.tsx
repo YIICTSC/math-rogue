@@ -41,6 +41,7 @@ import './arcade.css';
 import './action/action.css';
 import './mix-rush.css';
 import './pocket/puzzles.css';
+import './pocket/handheld.css';
 
 const TITLE_ART = 'sprites/after-school-rush/title-microgame-rush-cast-v3.webp';
 const TITLE_ICON = 'sprites/after-school-rush/menu-icon-microgame-rush-cast-v3.webp';
@@ -82,6 +83,7 @@ export default function AfterSchoolRush({
   const discoveryRef = useRef(discovered);
   const [pocketProgress, setPocketProgress] = useState(() => readPocketProgress(POCKET_CAMPAIGN_KEYS));
   const pocketProgressRef = useRef(pocketProgress);
+  const [pocketMuted,setPocketMuted]=useState(false);
   const [editionHint, setEditionHint] = useState(false);
   const [edition, setEdition] = useState<{base:Entry; level:number; total:number}|null>(null);
   const editionRef = useRef(edition);
@@ -107,6 +109,8 @@ export default function AfterSchoolRush({
   // WebView audio can be interrupted or unavailable during a screen transition.
   // Its recovery must never prevent a control or a round transition from committing.
   function sound(effect: () => void) {
+    const current=stageRef.current;
+    if(pocketMuted&&'round' in current&&Object.hasOwn(POCKET_CAMPAIGNS,current.round.entry.key))return;
     try { effect(); } catch (error) {
       if (!audioWarning.current) { audioWarning.current = true; console.warn('Mini Rush audio is temporarily unavailable.', error); }
     }
@@ -241,6 +245,7 @@ export default function AfterSchoolRush({
   const paused = active && stage.pausedAt !== undefined;
   const roundNumber = active ? stage.run.number : 0;
   const activeKey = active ? stage.round.entry.key : '';
+  const pocketActive=Boolean(activeKey&&Object.hasOwn(POCKET_CAMPAIGNS,activeKey));
   const studying = stage.tag === 'study' || stage.tag === 'results' && stage.run.mode.kind !== 'practice' && quizCorrect === null;
   const selectedMusic = active ? musicFor(stage.round.entry, stage.run.mode.kind === 'rush' ? Math.floor((stage.run.number - 1) / RUSH_BLOCK) : undefined) : undefined;
   const musicTrack = selectedMusic?.type ?? (studying ? 'math'
@@ -258,8 +263,9 @@ export default function AfterSchoolRush({
 
   useEffect(() => {
     const saved = audioService.getBgmMode();
+    if(pocketActive&&pocketMuted){audioService.stopMiniRushAudio();audioService.stopBGM();return;}
     sound(() => music.current?.update(musicTrack, { theme: musicTheme, mode: saved === 'STUDY' ? undefined : musicMode ?? (saved === 'OLD' ? 'OLD' : 'NEW') }));
-  }, [musicTrack, musicTheme, musicMode]);
+  }, [musicTrack, musicTheme, musicMode, pocketMuted, pocketActive]);
 
   useEffect(() => {
     if (!active || paused) return;
@@ -430,7 +436,7 @@ export default function AfterSchoolRush({
     <main className="asr-root" data-asr-screen={stage.tag} data-asr-mode={'run' in stage ? stage.run.mode.kind : undefined}
       data-gamepad-live={active && !paused ? 'mini-rush' : undefined} ref={rootRef} tabIndex={-1} style={skin} onKeyDown={keydown} onKeyUp={keyup} onBlur={event=>{if (!event.currentTarget.contains(event.relatedTarget)) charge('cancel','blur');}}
       data-gamepad-navigation-root={studying ? undefined : true} data-gamepad-initial-scope={`mini-rush-${stage.tag}-${paused}-${menu}-${activeKey}`}
-      data-pocket-edition={edition?.base.key} data-pocket-stage={edition?edition.level+1:undefined}
+      data-pocket-active={pocketActive ? activeKey : undefined} data-pocket-edition={edition?.base.key} data-pocket-stage={edition?edition.level+1:undefined}
       aria-label={title} lang={languageMode === 'ENGLISH' ? 'en' : 'ja'}>
       {stage.tag === 'lobby' && <div className="asr-lobby">
         <header className="asr-top">
@@ -475,7 +481,7 @@ export default function AfterSchoolRush({
             <span>{stage.run.score} <small>PTS</small></span>
             <button type="button" className="asr-quiet" data-gamepad-back
               data-gamepad-initial-choice={stage.tag !== 'play' && !paused || undefined}
-              aria-label={l('一時停止', 'Pause', 'いちじていし')} onClick={() => show(pause(stageRef.current, performance.now()))}>Ⅱ</button>
+              aria-label={pocketActive ? l('メニュー・一時停止','Menu · Pause','メニュー・いちじていし') : l('一時停止', 'Pause', 'いちじていし')} onClick={() => show(pause(stageRef.current, performance.now()))}>{pocketActive?'MENU':'Ⅱ'}</button>
           </div>
         </header>
         <section className="asr-cabinet" data-asr-phase={stage.tag} data-asr-paused={paused || undefined}
@@ -517,19 +523,20 @@ export default function AfterSchoolRush({
             : stage.tag === 'ready' ? null : <OriginalBoard key={`${roundNumber}-${activeKey}`}
               entry={stage.round.entry} state={stage.round.state} elapsed={elapsed} mode={languageMode}
               select={selectOriginal} action={stage.round.action} outcome={stage.outcome}
-              cursor={stage.round.cursor ?? 0} feedbackElapsed={stage.tag === 'feedback' ? phaseElapsed : 0} />}
-          {(game.action?.notebookRoute || game.action?.rocketTrace) ? null : cloudSpec(game.action) ? <CloudReleaseControl key={`cloud-${roundNumber}-${activeKey}`} mode={languageMode}
+              pocket={pocketActive} cursor={stage.round.cursor ?? 0} feedbackElapsed={stage.tag === 'feedback' ? phaseElapsed : 0} />}
+          {(pocketActive || game.action?.notebookRoute || game.action?.rocketTrace) ? null : cloudSpec(game.action) ? <CloudReleaseControl key={`cloud-${roundNumber}-${activeKey}`} mode={languageMode}
             enabled={stage.tag==='play'&&!paused} held={stage.round.state[S.STOP]>=0} onEdge={charge}/> :
           <VirtualControls key={`controls-${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
             elapsed={elapsed} mode={languageMode} cursor={stage.round.cursor ?? 0} canUndo={!!stage.round.history?.length}
             enabled={(stage.tag === 'play' || stage.tag === 'ready') && !paused} onControl={input} onSteer={steering} />}
-          <RoundBroadcast stage={stage} mode={languageMode} />
+          {pocketActive ? stage.tag==='ready'&&<div className="asr-pocket-ready" role="status">{l('スタート！','READY','スタート！')}</div> : <RoundBroadcast stage={stage} mode={languageMode} />}
         </section>
         {paused && <div className="asr-pause" role="dialog" aria-modal="true" aria-label={l('一時停止', 'Paused', 'いちじていし')} data-gamepad-modal>
           <section>
             <h2>{l('一時停止', 'Paused', 'いちじていし')}</h2>
             <p>{gameText(languageMode, stage.round.entry.game.cue)}</p>
-            <small>{l('スティックで移動・選択、Aで操作、Bで補助。矢印キーとZ・Xにも対応。', 'Move or choose with the stick, act with A, use B for the second action. Keyboard: arrows + Z / X.', 'スティックで いどう・せんたく、Aでそうさ、Bでほじょ。やじるしキーとZ・Xもつかえる。')}</small>
+            {pocketActive?<small>{l('画面のボタンを直接タップ。キーボードは矢印とZ/X。','Tap the play controls directly. Keyboard: arrows and Z/X.','がめんを タップ。やじるしと Z/Xも つかえます。')}</small>:<small>{l('スティックで移動・選択、Aで操作、Bで補助。矢印キーとZ・Xにも対応。', 'Move or choose with the stick, act with A, use B for the second action. Keyboard: arrows + Z / X.', 'スティックで いどう・せんたく、Aでそうさ、Bでほじょ。やじるしキーとZ・Xもつかえる。')}</small>}
+            {pocketActive&&<button type="button" className="asr-secondary" aria-pressed={pocketMuted} onClick={()=>setPocketMuted(v=>!v)}>{pocketMuted?l('消音中','Sound off','おと なし'):l('音あり','Sound on','おと あり')}</button>
             <button type="button" className="asr-primary" data-asr-resume data-gamepad-initial-choice
               onClick={() => show(pause(stageRef.current, performance.now()))}>{l('続ける', 'Resume', 'つづける')}</button>
             <button type="button" className="asr-secondary" onClick={() => show({ tag: 'lobby' })}>

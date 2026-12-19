@@ -30,6 +30,7 @@ export function OriginalBoard({
   preview,
   cursor,
   feedbackElapsed = 0,
+  pocket = false,
 }: {
   entry: Entry;
   state: State;
@@ -41,6 +42,7 @@ export function OriginalBoard({
   preview?: boolean;
   cursor?: number;
   feedbackElapsed?: number;
+  pocket?: boolean;
 }) {
   const { mechanic, genre } = entry.game;
   const scene = mechanic.display(state, { now: elapsed, before: elapsed, dt: 0 });
@@ -87,7 +89,7 @@ export function OriginalBoard({
     if(rect.bottom>frame.bottom)pane.scrollTop+=rect.bottom-frame.bottom+2;
   },[cursor,entry.key,isPocketGrid,landscapeTouch]);
   const controls = (
-    <div ref={controlsRef} className="asr-original-controls" data-count={count}>
+    <div ref={controlsRef} className="asr-original-controls" data-count={count} data-pocket-controls={pocket ? count : undefined}>
       {scene.buttons.map((value, i) => {
         const label = text(value) || (value.art ? gameText(mode, PROP_NAMES[value.art]) : String(i + 1));
         return (
@@ -106,9 +108,10 @@ export function OriginalBoard({
               if (!locked && !value.disabled) select(i);
             }}
           >
+            {pocket && count<=2 && <strong className="asr-pocket-button-label" aria-hidden="true">{i===0?'A':'B'}</strong>}
             {body(value)}
             {i === chosen && <span className="asr-choice-spark" key={action?.at} aria-hidden="true" />}
-            <kbd aria-hidden="true">{CHOICE_KEYS[i]}</kbd>
+            {!pocket && <kbd aria-hidden="true">{CHOICE_KEYS[i]}</kbd>}
           </button>
         );
       })}
