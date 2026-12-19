@@ -70,7 +70,17 @@ try {
         assert.equal(await p.locator('.asr-title-key-art').evaluate(image => getComputedStyle(image).objectFit), 'contain');
       }
       if(output)await p.screenshot({path:join(output,`rush-title-${width}.png`)});
+      // Pick only a seed, using the real rotation: newly licensed rounds may
+      // share the timing pool. The first round is still played to completion.
+      const lensSeed = await p.evaluate(async()=>{
+        const {rushSpecial}=await import('/src/mini-games/after-school-rush/rushRotation.ts');
+        const seed=Array.from({length:1024},(_,i)=>i).find(s=>rushSpecial(s,0,1).game.id==='lens-focus');
+        if(seed===undefined)throw new Error('No ordinary second-round Lens seed');
+        Math.random=()=>seed/2**32;
+        return seed;
+      });
       await action(p.getByRole('button',{name:/^ミックスラッシュ/}));
+      assert.equal(await p.evaluate(()=>__mixQA.stage.run.seed),lensSeed);
       await step(1800);
       await p.locator('.asr-action-stage').waitFor();
       if(output)await p.screenshot({path:join(output,`rush-action-${width}.png`)});
@@ -119,6 +129,8 @@ try {
         if(index===0)assert.equal((await state()).tag,'play','One press or one wait alone never clears');
       }
       assert.equal((await state()).outcome,'clear');
+      // Keep the original known seed for the independent practice fixtures.
+      await p.evaluate(()=>{Math.random=()=>19/2**32;});
       for (const [id,plan] of Object.entries(plans)) {
         await p.evaluate(id=>__mixQA.startOriginal(id),id);
         await p.locator('.asr-cabinet[data-asr-phase=ready]').waitFor();

@@ -1,7 +1,7 @@
 name: Pocket Pages localization gate
 on:
   push:
-    branches: ['codex/mini-game-rush-pocket-main-repair']
+    branches: ['codex/mini-game-rush-pocket-main-repair', 'codex/mini-game-rush-native-kana']
 permissions:
   contents: read
 jobs:
@@ -21,3 +21,16 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run audit:english:gate
       - run: node scripts/report-mini-game-rush-catalog.mjs /tmp/mini-game-rush-catalog.csv
+      - name: Verify the actual kana LCD renderers
+        env:
+          SPIRE_SCREENSHOTS: /tmp/pocket-kana/hopper
+          QA_OUTPUT: /tmp/pocket-kana/breakout
+        run: |
+          node scripts/test-pocket-hopper-visual.mjs
+          node scripts/test-pocket-breakout-v-lcd.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pocket-kana-browser
+          path: /tmp/pocket-kana/**/*
+          if-no-files-found: ignore

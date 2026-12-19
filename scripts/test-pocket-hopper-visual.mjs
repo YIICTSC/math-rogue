@@ -5,7 +5,8 @@ import {build} from 'esbuild';
 import {chromium} from 'playwright';
 
 const modulePath=resolve('src/mini-games/after-school-rush/pocket/spire/spireVisual.ts');
-const visual=(await build({stdin:{contents:'import * as visual from '+JSON.stringify(modulePath)+'; window.visual=visual;',
+const kanaPath=resolve('src/mini-games/after-school-rush/pocket/lcdKana.ts');
+const visual=(await build({stdin:{contents:'import * as visual from '+JSON.stringify(modulePath)+'; import * as kana from '+JSON.stringify(kanaPath)+'; window.visual=visual; window.kana=kana;',
    resolveDir:process.cwd()},bundle:true,write:false,format:'iife'})).outputFiles[0].text;
 const out=process.env.SPIRE_SCREENSHOTS, coreFrames=process.env.SPIRE_SNAPSHOTS
   ?JSON.parse(await readFile(process.env.SPIRE_SNAPSHOTS,'utf8')):undefined;
@@ -16,6 +17,26 @@ try{
   const page=await browser.newPage({viewport:{width:1024,height:768},deviceScaleFactor:1,reducedMotion:'reduce'});
   await page.setContent('<style>body{margin:0;background:#191919;}canvas{display:block;image-rendering:pixelated}</style><canvas width=128 height=64>');
   await page.addScriptTag({content:visual});
+  const localeResults=await page.evaluate(()=>{
+    const {renderSpire}=window.visual,{hasLcdKana,lcdKanaPath,lcdKanaWidth}=window.kana;
+    const c=document.querySelector('canvas'),g=c.getContext('2d');
+    const targetWords=['スコア','レベル','サイクル','よーい','クリア','おしまい','いちじていし','しまる','さいちょうせん','スタート','つぎのたま','しゅうりょう','みほん','よみこみ','よみこめない'];
+    const fit=targetWords.every(word=>hasLcdKana(word)&&lcdKanaWidth(word,2)<=128&&lcdKanaPath(word,0,0).length>0);
+    const source={phase:1,score:157,level:3,x:0,y:0,spring:46,angle:0,floor:[]};
+    const capture=(phase,opts)=>{renderSpire(g,{...source,phase},opts);return g.getImageData(0,0,128,64).data;};
+    const same=(a,b)=>a.every((v,i)=>v===b[i]);
+    const phases=[0,1,2,3,4].map(phase=>{
+      const base=capture(phase),english=capture(phase,{locale:'en'}),translated=capture(phase,{locale:'kana'});
+      const header=(a,x,w)=>Array.from({length:7},(_,j)=>Array.from(a.slice(((j+2)*128+x)*4,((j+2)*128+x+w)*4))).flat();
+      const live=phase===1;
+      const samePlayfield=!live||same(english.slice(23*128*4),translated.slice(23*128*4));
+      return {phase,englishIdentical:same(base,english),localized:!same(base,translated),
+        bothHud:!same(header(base,0,28),header(translated,0,28))&&!same(header(base,100,28),header(translated,100,28)),samePlayfield};
+    });
+    return {fit,phases};
+  });
+  assert(localeResults.fit,'all kana words from the three native-pixel HUDs fit and exist');
+  assert(localeResults.phases.every(p=>p.englishIdentical&&p.localized&&p.bothHud&&p.samePlayfield),'kana is limited to the Hopper labels at 128×64');
   const stats=await page.evaluate(()=>{
     const {renderSpire,projectSpireFloor}=visual;
     const f={kind:1,position:1,x:0,y:0,z:0,size:8};
@@ -72,6 +93,17 @@ try{
       await canvas.screenshot({path:resolve(out,key+'-'+scale+'x.png')});
     }
   }
-  console.log('PASS Chromium pixel geometry/Hopper visual contract',JSON.stringify(stats));
+  if(out){
+    await page.evaluate(state=>{
+      const c=document.querySelector('canvas');c.style.width='384px';c.style.height='192px';
+      window.visual.renderSpire(c.getContext('2d'),state,{locale:'kana'});
+    },route.ready);
+    await page.locator('canvas').screenshot({path:resolve(out,'kana-ready-3x.png')});
+    await page.evaluate(state=>{
+      const c=document.querySelector('canvas');window.visual.renderSpire(c.getContext('2d'),state,{locale:'kana'});
+    },route.play);
+    await page.locator('canvas').screenshot({path:resolve(out,'kana-play-3x.png')});
+  }
+  console.log('PASS Chromium pixel geometry/Hopper visual contract',JSON.stringify({...stats,localeResults}));
   if(out)await writeFile(resolve(out,'visual-test.json'),JSON.stringify({stats,nativeSourceSnapshots:Boolean(coreFrames),frames:Object.keys(route)},null,2)+'\n');
 }finally{await browser.close();}

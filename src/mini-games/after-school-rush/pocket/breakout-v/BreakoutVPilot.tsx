@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { PocketDeviceFrame } from '../../../arduboy/PocketDeviceFrame';
+import { lcdKanaPath, lcdKanaWidth } from '../lcdKana';
 import { BALL_LOST, BV, GAME_OVER, GAME_PLAY, REFILL, breakoutAssetUrl, loadBreakoutV, type BreakoutFrame, type BreakoutPort } from './breakoutVPort';
 import './breakout-v.css';
 
@@ -23,6 +24,34 @@ type Orientation = 'cabinet'|'vertical';
 type StartFlags = {fast:boolean;demo:boolean;muted:boolean};
 const colors = ['#ffe4a3','#f77ea0','#b6a6ff','#69d7e4','#81e9af'];
 const l=(lang:'ja'|'en',ja:string,en:string)=>lang==='ja'?ja:en;
+
+// Only the LCD uses these short kana labels. Controls, accessibility names
+// outside the cabinet and the original numeric score/life indicators stay put.
+const lcdWords={
+  error:['よみこめない','Could not load the game'],
+  loading:['よみこみ','Loading…'],
+  ready:['スタート','Break all 50 crystals'],
+  paused:['いちじていし','Paused'],
+  complete:['クリア','Crystal broken!'],
+  over:['しゅうりょう','Game over'],
+  next:['つぎのたま','Next ball…'],
+  demo:['みほん','Demonstration'],
+  clears:['クリア','Boards cleared'],
+} as const;
+type LcdWord=keyof typeof lcdWords;
+
+function LcdLabel({language,label}:{language:'ja'|'en';label:LcdWord}){
+  const [kana,en]=lcdWords[label];
+  if(language==='en')return <span data-bv-lcd-word={label}>{en}</span>;
+  // Hand-drawn shared kana outlines stand in for a Japanese font, so the
+  // 128×64 LCD remains readable offline on a base-English computer.
+  const width=lcdKanaWidth(kana)+2;
+  return <svg className="bv-lcd-kana" data-bv-lcd-word={label} data-bv-kana={kana}
+    viewBox={`0 0 ${width} 9`} style={{width:`min(100%, ${(width/9).toFixed(3)}em)`}}
+    role="img" aria-label={kana} shapeRendering="crispEdges">
+     <path fill="currentColor" d={lcdKanaPath(kana,1,1)}/>
+  </svg>;
+}
 
 function Board({frame,mode}:{frame:BreakoutFrame|null;mode:Orientation}) {
   const physical=mode==='cabinet';
@@ -249,13 +278,14 @@ export default function BreakoutVPilot({
        disabled={!frame||paused} onClick={()=>gameAction(b)}>{b?'B':'A'}</button>)}</>}
      lcd={<div className="bv-screen">
        <Board frame={frame} mode={boardMode}/>
-       {(!running||paused)&&<div className="bv-screen-message">
-         {error?word('ゲームを読み込めませんでした','Could not load the game'):!frame?word('準備中…','Loading…')
-           :trialResult===true?word('結晶ゲット！','Crystal broken!'):paused?word('一時停止','Paused'):started?word('ゲーム終了','Game over'):word('結晶をぜんぶ割ろう','Break all 50 crystals')}
-         {!embedded&&started&&done&&<small>{word('全消し','Boards cleared')}: {frame?.boardsCleared??0}</small>}
+       {(!running||paused)&&<div className="bv-screen-message" lang={language}>
+         <LcdLabel language={language} label={error?'error':!frame?'loading':trialResult===true?'complete':paused?'paused':started?'over':'ready'}/>
+         {!embedded&&started&&done&&<small className="bv-lcd-count">
+           <LcdLabel language={language} label="clears"/> <span>{frame?.boardsCleared??0}</span>
+         </small>}
        </div>}
-       {running&&!paused&&frame?.status===BALL_LOST&&<p className="bv-drop" role="status">{word('次の球…','Next ball…')}</p>}
-       {running&&!paused&&frame?.demo&&<p className="bv-drop">{word('見本プレイ','Demonstration')}</p>}
+       {running&&!paused&&frame?.status===BALL_LOST&&<p className="bv-drop" role="status" lang={language}><LcdLabel language={language} label="next"/></p>}
+       {running&&!paused&&frame?.demo&&frame.status!==BALL_LOST&&<p className="bv-drop" lang={language}><LcdLabel language={language} label="demo"/></p>}
      </div>}
    />
    {error?<button type="button" className="bv-setting" onClick={()=>reload(n=>n+1)}>{word('読み込みなおす','Retry loading')}</button>
