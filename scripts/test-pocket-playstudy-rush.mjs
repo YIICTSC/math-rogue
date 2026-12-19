@@ -5,7 +5,7 @@ await mkdir(out,{recursive:true});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const launched=[];
 try{
-const cases=[{query:'Laser Maze',re:/laser\s*maze/i,alias:'LaserMaze'}];
+const cases=[{query:'Picross',re:/pi\s*cross/i,alias:'PiCross'}];
 const results=await Promise.allSettled(cases.map(async spec=>{
  const page=await browser.newPage({viewport:{width:1000,height:740},locale:'en-US'});
  page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
@@ -33,18 +33,18 @@ const results=await Promise.allSettled(cases.map(async spec=>{
  // Device buttons via trusted Playwright CSS/keyboard, no ROM access or instrumentation.
 try{
  const press=async code=>{await page.locator('[data-arduboy-key='+code+']').click({delay:135,timeout:4000});};
- await capture('boot');await page.waitForTimeout(5100);
- await press('KeyA');await page.waitForTimeout(500);await capture('stage-1-off');
- for(const [i,key] of ['ArrowDown','ArrowDown','ArrowDown','ArrowLeft','ArrowLeft'].entries()){
-  await tap(key,100);await page.waitForTimeout(120);await capture('placement-move-'+i);
- }
- await press('KeyA');await capture('mirror-place');
- for(let i=0;i<4;i++){
-  await press('KeyB');await page.waitForTimeout(180);await capture('beam-'+i);
-  if(i===3)break;
-  await press('KeyB');await capture('beam-hide-'+i);
-  await press('KeyA');await capture('mirror-rotate-'+i);
- }
+ await capture('boot');await page.waitForTimeout(5200);await capture('title');
+ await press('KeyA');await page.waitForTimeout(500);await capture('A-1');
+ await press('KeyA');await page.waitForTimeout(500);await capture('A-2');
+ await press('KeyA');await page.waitForTimeout(500);await capture('A-3');
+ await press('KeyB');await capture('mark-X');
+ await tap('ArrowRight',105);await capture('right');
+ await press('KeyA');await capture('mark-fill');
+ await page.keyboard.down('z');await page.keyboard.down('ArrowRight');await page.waitForTimeout(760);await page.keyboard.up('ArrowRight');await page.keyboard.up('z');await capture('hold-A-right');
+ await page.keyboard.down('x');await page.keyboard.down('ArrowDown');await page.waitForTimeout(760);await page.keyboard.up('ArrowDown');await page.keyboard.up('x');await capture('hold-B-down');
+ await tap('ArrowLeft',110);await capture('left');
+ await tap('ArrowLeft',850);await capture('left-hold');
+ await page.keyboard.down('z');await page.keyboard.down('x');await page.waitForTimeout(280);await page.keyboard.up('x');await page.keyboard.up('z');await capture('both');
  launched.push(spec.alias);
  }finally{await page.close();}
 }));
