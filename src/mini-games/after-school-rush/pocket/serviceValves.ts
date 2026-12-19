@@ -107,6 +107,7 @@ export const valveRush:Original={
 export const VALVE_CAMPAIGN=shifts.map(shift=>{
  const {mechanic,hint}=createShift(shift);
  return {title:shift.title,summary:shift.summary,seed:0,hint,
-  configure:(base:Entry):Entry=>({...base,game:{...base.game,seconds:shift.seconds,mechanic}})};
+  configure:(base:Entry):Entry=>({...base,game:{...base.game,seconds:shift.seconds,mechanic,
+   cue:L('詰まった水路を直して、花壇に水を！','Repair the clogged lines to water the flower beds!','つまった すいろを なおして、かだんに みずを！')}})};
 });
 
