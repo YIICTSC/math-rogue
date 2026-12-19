@@ -134,6 +134,10 @@ const nativeRules = {
     clear:'実走行で元ルールの2ゲート達成',miss:'Rush時間切れ',
     course:'Rushは校庭周回2ゲート、図鑑は独自全6サーキット',art:'学園試験車と俯瞰道路の独自LCD',
   },
+  'pocket-montana': {id:'montana-card-native-gaps',inputs:'Aで開始・移動決定、十字キーで札を選ぶ',decision:'同じマークの一つ前か左端の2を探す',clear:'2・3・4を正しい場所に戻す',miss:'時間切れ',course:'初面共有、全6独自山＋フリープレイ',art:'独自カード文庫のLCD'},
+  'pocket-pocketchi': {id:'pocketchi-native-duel-window',inputs:'Bで対戦、A/Bで動く針を止める',decision:'光るひし形に針を合わせる',clear:'実対戦で1勝',miss:'時間切れ',course:'同じ初戦と全7章の育成版',art:'独自ポケットチLCD'},
+  'pocket-ardu-skiing': {id:'ardu-skiing-native-gate-clearance',inputs:'Aで開始、左右の長押しで滑走',decision:'旗門の合間へ位置を合わせる',clear:'実旗門3つ中2つ以上を通過',miss:'通過不足または時間切れ',course:'初コース3旗門と全6独自コース',art:'雪原と旗門の独自LCD'},
+  'pocket-logix': {id:'logix-native-truth-table',inputs:'Aと方向で実配線、右端メニューでテスト',decision:'必要な端子を結び全入力の出力を一致させる',clear:'初面の実回路テスト4/4',miss:'時間切れ',course:'初面共有と独自全12面',art:'独自回路教室LCD'},
 };
 for(const id of Object.keys(nativeRules))assert(RUSH_ORIGINAL_ENTRIES.some(entry=>entry.game.id===id),'Catalog rule without a live native game: '+id);
 

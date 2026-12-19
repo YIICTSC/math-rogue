@@ -1,0 +1,5 @@
+Pocketchi: Learning Rogue Edition / ポケットチ 学ロ育成版
+Licensed statistics and rhythm target rules by Fran J. Alvarez, 2022 (MIT).
+Fixed source: https://github.com/franalvarez21/Pocketchi/blob/c4053a7cf30bf1d6075ea9835e52500de0440e8c/Pocketchi/src/utils/Stats.h
+Exact author's license: https://github.com/franalvarez21/Pocketchi/blob/c4053a7cf30bf1d6075ea9835e52500de0440e8c/LICENSE
+This independent adaptation is not endorsed by the original author. No original creature artwork, animations, encounters, travel table, sounds, font, device routines or ROM are used.

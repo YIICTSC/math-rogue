@@ -1,0 +1,25 @@
+{
+  "repository": "https://github.com/FrankVanDeVen/Montana",
+  "revision": "35810a194a4cbe2ae71d4fb663dc78ebd32cb218",
+  "source": {
+    "path": "Montana.ino",
+    "blob": "d0414df65010ff92172f72226e6113e11265a396",
+    "firstLine": 326,
+    "lastLine": 355,
+    "excerpt": "move.inc"
+  },
+  "license": {
+    "path": "LICENSE",
+    "blob": "5fb80ca3f22bb69e8b17b06a1fd6813e170768bb",
+    "id": "MIT"
+  },
+  "catalog": {
+    "title": "Montana",
+    "path": "Puzzle/Montana.hex"
+  },
+  "excluded": [
+    "data.h, original artwork, fonts, title/option screen and other device code",
+    "original ROM and EEPROM",
+    "external board/card branding"
+  ]
+}

@@ -1,0 +1,5 @@
+Logix: Learning Rogue Circuit Lab / ロジックス 学ロ回路教室
+Licensed circuit propagation/checking by Filmote, 2018, BSD-3-Clause; license distributed next to this file.
+Fixed source: https://github.com/Press-Play-On-Tape/Logix/tree/e1186dd2dc99e9c7699024312d62f0338cc88e74
+Computation: src/utils/Utils.h updateResults, test, islevelFullyWired; src/utils/Enums.h Gate::output.
+No original puzzles, artwork, fonts, sounds, ROM or device code are included. Filmote does not endorse this adaptation.

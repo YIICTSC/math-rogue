@@ -55,3 +55,4 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-mini-game-rush-browser.mjs
       - run: node scripts/test-pocket-fifth-wave-rush-browser.mjs
+      - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
