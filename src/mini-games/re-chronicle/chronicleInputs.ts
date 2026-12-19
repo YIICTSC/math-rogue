@@ -1,7 +1,7 @@
 export const INPUT_PROFILE_KEY='learning-rogue:re-chronicle:input-profile:v1';
 export const DEFAULT_BINDINGS={
   left:'ArrowLeft',right:'ArrowRight',jump:'Space',dive:'ArrowDown',attack:'KeyX',dash:'KeyC',
-  interact:'KeyE',swap:'KeyQ',cast:'KeyV',map:'KeyM',equipment:'KeyI',guide:'KeyG',study:'KeyF',party:'KeyP',
+  interact:'KeyE',swap:'KeyQ',cast:'KeyV',map:'KeyM',equipment:'KeyI',guide:'KeyG',party:'KeyP',
   fold:'KeyB',hook:'KeyH',impulse:'KeyJ',protection:'KeyK',
 } as const;
 export type BindingAction=keyof typeof DEFAULT_BINDINGS;

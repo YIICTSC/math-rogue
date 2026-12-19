@@ -11,12 +11,13 @@ import type { ScoreInput } from './chronicleScorePlay';
 import type { AilmentId } from './chronicleScoreStatus';
 import { hasTechniqueCast, TECHNIQUE_NOTE_WORDS, verifiedCastCue } from './chronicleTechniqueJournal';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Droplets, Footprints, Feather, Flag, Gem, Heart, Map as MapIcon, Sparkles, Sword, SlidersHorizontal } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Droplets, Footprints, Feather, Flag, Gem, Heart, Map as MapIcon, ShieldCheck, Sparkles, Sword, SlidersHorizontal } from 'lucide-react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
 import { PAD, useGameplayGamepad } from '../../hooks/useGameplayGamepad';
 import { audioService } from '../../services/audioService';
 import type { LanguageMode } from '../../types';
 import AdventureProblemSheet from '../shared/AdventureProblemSheet';
+import {perfectRoomLesson,type RoomLessonAnswers} from './chronicleRoomLesson';
 import portraitArt from './art/resonance-portrait.webp';
 import resonanceArt from './art/resonance.webp';
 import lastBellArt from './art/last-bell.webp';
@@ -49,7 +50,7 @@ import { GATE_WARDEN_HP } from './gateWarden';
 import { boundaryLightAt } from './boundaryLight';
 import { loadHeroSprites } from './renderHeroes';
 import { openSchool } from './renderSchool';
-import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, studyMemory,
+import { createChronicle, maxChronicleHealth, interactionAt, setChronicleView, stepChronicle, completeChronicleRoomLesson,
   FULL_AIR, TICK_RATE, VIEW_HEIGHT, ROOMS, PORTRAIT_WIDTH,
   type Command, type Game } from './simulation';
 import ChronicleMap from './ChronicleMap';
@@ -412,7 +413,8 @@ const message = {
   memory: ['「帰りの鐘が鳴るまで、ここで待ってる」','「かえりの かねが なるまで、ここで まってる」','“I’ll wait here until the last bell.”'],
   defeat: ['灯火のもとで目を覚ました。','ともしびの もとで めを さました。','You wake beside the lantern.'],
   guardian: ['番人が砕けた。奥の結晶を調べよう。','ばんにんが くだけた。おくの けっしょうを しらべよう。','The guardian shatters. Examine the crystal beyond it.'],
-  insight: ['学びの灯火が体力を回復した。','まなびの ともしびで たいりょくが かいふくした。','The lantern’s lesson restores your health.'],
+  lessonShieldReady:['次に受けるダメージを1軽減します。','つぎの ダメージを 1 へらすよ。','The next hit deals 1 less damage.'],
+  lessonShieldUsed:['クイズの守りでダメージを1軽減した。','クイズの まもりで ダメージが 1 へった。','Your quiz shield blocked 1 damage.'],
   saved: ['灯火で回復して記録した。','ともしびで かいふくして きろくした。','Rested and saved at the lantern.'],
   locked: ['結晶はまだ反応しない。','けっしょうは まだ はんのうしない。','The crystal is dormant.'],
   joined: ['星宮あかりが仲間になった。','ほしみや あかりが なかまに なった。','Akari Hoshimiya joined the party.'],
@@ -434,7 +436,8 @@ const message = {
   recruit: ['あかりと話す','あかりと はなす','Talk to Akari'],
   takeLeap: ['結晶に触れる','けっしょうに ふれる','Touch the crystal'],
   takeMemory: ['記憶を開く','きおくを ひらく','Recover the memory'],
-  study: ['学びの灯火','まなびの ともしび','Lantern Lesson'],
+  roomLesson: ['全問正解で次の被ダメージ−1','ぜんもんせいかい：つぎの ダメージ−1','All correct: −1 on your next hit'],
+  lessonShield: ['クイズの守り：次のダメージ−1','クイズの まもり：つぎの ダメージ−1','Quiz shield: −1 on your next hit'],
   move: ['移動','いどう','Move'],
   jump: ['ジャンプ','ジャンプ','Jump'],
   slash: ['斬撃','ざんげき','Slash'],
@@ -442,7 +445,7 @@ const message = {
   examine: ['調べる','しらべる','Examine'],
   moveLabel:['移動','いどう','Move'],jumpLabel:['ジャンプ','ジャンプ','Jump'],attackLabel:['攻撃','こうげき','Attack'],
   dashLabel:['ダッシュ','ダッシュ','Dash'],riseLabel:['浮上','ふじょう','Swim up'],diveLabel:['潜る','もぐる','Dive'],
-  controls: ['← → 移動　Z ジャンプ　X 攻撃　C ダッシュ　E 調べる　F 学び','← → いどう　Z ジャンプ　X こうげき　C ダッシュ　E しらべる　F まなび','← → Move · Z Jump · X Attack · C Dash · E Examine · F Lesson'],
+  controls: ['← → 移動　Z ジャンプ　X 攻撃　C ダッシュ　E 調べる','← → いどう　Z ジャンプ　X こうげき　C ダッシュ　E しらべる','← → Move · Z Jump · X Attack · C Dash · E Examine'],
   swapHint: ['Q 交代','Q こうたい','Q Switch hero'],
   unavailable: ['この端末では描画を開始できませんでした。','この たんまつでは がめんを ひょうじ できませんでした。','The graphics renderer could not start on this device.'],
   unsaved: ['この端末では冒険を記録できませんでした。','この たんまつでは ぼうけんを きろくできませんでした。','This device could not save your adventure.'],
@@ -570,6 +573,9 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const scoreTaps=useRef<ScoreInput[]>([]);
   const shown=useRef<ReturnType<typeof getHud>|undefined>(undefined);
   const lessonOpen=useRef(false);
+  const lessonSerial=useRef(0);
+  const lessonSession=useRef<(RoomLessonAnswers&{id:number})|null>(null);
+  useEffect(()=>()=>{lessonSession.current=null;lessonOpen.current=false;},[]);
   const meetingOpen=useRef(false);
   const [meeting,setMeeting]=useState<StoryId|null>(null);
   const [dialogueIndex,setDialogueIndex]=useState(0);
@@ -662,7 +668,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     window.addEventListener('keydown',escape);
     return ()=>window.removeEventListener('keydown',escape);
   },[panel]);
-  const [lesson,setLesson]=useState(false);
+  const [lesson,setLesson]=useState<number|null>(null);
   const musicStory:ChronicleMusicScene|undefined=endingOpen?'credits':lesson?'lesson':
     meeting==='akari'||meeting==='renArrival'?'recruitment':
     meeting==='belfryRefrain'?'reunion':meeting==='notebook'?'notebook':
@@ -720,20 +726,36 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     return writeInputProfile(next);
   };
   const key=(a:BindingAction)=>keyMark(bindingFor(controlProfile,a));
-  const dismissLesson=()=>{ resetInput();lessonOpen.current=false;setLesson(false); };
-  const beginLesson=()=>{
-    const current=game.current;
-    if(practice.current||!current||lessonOpen.current||mapOpen.current||meetingOpen.current||techniquesOpen.current||equipmentOpen.current||current.progress.studied||interactionAt(current)!=='rest')return;
-    resetInput();lessonOpen.current=true;setLesson(true);
+  const clearLessonUi=()=>{resetInput();lessonSession.current=null;lessonOpen.current=false;setLesson(null);};
+  const beginLesson=(current:Game)=>{
+    if(!current.progress.roomLesson.pending||!current.lessonsEnabled||practice.current||lessonOpen.current||
+      mapOpen.current||meetingOpen.current||techniquesOpen.current||equipmentOpen.current||
+      rosterOpen.current||controlsOpen.current||document.hidden)return false;
+    if(current.saveNeeded)setSaveError(!syncSave(current));
+    resetInput();lessonOpen.current=true;
+    const id=++lessonSerial.current;
+    lessonSession.current={id,total:0,wrong:0};setLesson(id);
+    return true;
+  };
+  const finishLesson=(id:number,score:number|null)=>{
+    const current=game.current, round=lessonSession.current;
+    if(!current||!round||round.id!==id)return;
+    if(completeChronicleRoomLesson(current,score!==null&&perfectRoomLesson(round,score))){
+      setSaveError(!syncSave(current));
+      shown.current=getHud(current,shown.current);setHud(shown.current);
+    }
+    clearLessonUi();
   };
   const start=(progress:ChronicleProgress,training=false,echoRehearsal=false)=>{
     echoPractice.current=echoRehearsal;
     practice.current=training;
     setPanel(null);
-    const next=createChronicle(progress,viewWidth);
-    game.current=next; resetInput();
+    const next=createChronicle(progress,viewWidth,!training);
+    clearLessonUi();game.current=next;
     shown.current=getHud(next);
     setHud(shown.current);setError(false);setSaveError(!training&&!syncSave(next));
+    // A previously queued quiz is an existing obligation, not another arrival.
+    if(!training)beginLesson(next);
   };
   const train=(hero:ChronicleProgress['hero'])=>{
     const renJoined=hero==='ren'&&!!titleSave?.renJoined;
@@ -745,8 +767,12 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     const replay=save&&finalEchoRehearsal(save);
     if(replay)start(replay,true,true);
   };
+  const flushPendingProgress=()=>{
+    const current=game.current;
+    if(current?.saveNeeded&&!practice.current)syncSave(current);
+  };
   const returnToTitle=()=>{
-    resetInput();stopChronicleVoice();game.current=undefined;shown.current=undefined;
+    flushPendingProgress();clearLessonUi();stopChronicleVoice();game.current=undefined;shown.current=undefined;
     practice.current=false;echoPractice.current=false;setHud(undefined);setError(false);setTitleSave(readChronicleSave());
   };
 
@@ -769,7 +795,6 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     if(pad.pressed[PAD.X])tap('attack');
     if(!swimming&&pad.pressed[PAD.B])tap('dash');
     if(pad.pressed[PAD.Y])tap('interact');
-    if(pad.pressed[PAD.RB])beginLesson();
     if(pad.pressed[PAD.LB])tap('swap');
     if(pad.pressed[PAD.VIEW])toggleMap();
   });
@@ -785,6 +810,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
       const current=game.current;
       if(!current||!school||stopped)return;
       try{
+        if(beginLesson(current))accumulator=0;
         if(!lessonOpen.current&&!meetingOpen.current&&!mapOpen.current&&!techniquesOpen.current&&!equipmentOpen.current&&!rosterOpen.current&&!controlsOpen.current&&!document.hidden){
           accumulator+=last?Math.min(90,now-last):0;
           while(accumulator>=tickMs){
@@ -872,6 +898,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
             if(interlude){
               resetInput();meetingOpen.current=true;setDialogueIndex(0);setMeeting(interlude);accumulator=0;break;
             }
+            if(beginLesson(current)){accumulator=0;break;}
             if(pendingRoster.current&&!current.player.attack&&!current.player.dash&&!current.player.hurt&&!current.combat.cast){
               pendingRoster.current=false;
               toggleRoster();
@@ -930,7 +957,6 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
       if(action==='equipment'){close(toggleEquipment);return;}
       if(action==='guide'){close(toggleTechniques);return;}
       if(action==='cast'){close(cast);return;}
-      if(action==='study'){close(beginLesson);return;}
       event.preventDefault();press(event.code,action);
     };
     const up=(event:KeyboardEvent)=>{input.current.held.delete(event.code);};
@@ -940,7 +966,8 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     const releasePointer=(event:globalThis.PointerEvent)=>input.current.held.delete(`pointer:${event.pointerId}`);
     window.addEventListener('pointerup',releasePointer,true);
     window.addEventListener('pointercancel',releasePointer,true);
-    window.addEventListener('pagehide',resetInput);
+    const leavePage=()=>{flushPendingProgress();resetInput();};
+    window.addEventListener('pagehide',leavePage);
     window.addEventListener('blur',resetInput);
     document.addEventListener('visibilitychange',resetInput);
     return ()=>{
@@ -949,7 +976,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
       window.removeEventListener('blur',resetInput);document.removeEventListener('visibilitychange',resetInput);
       window.removeEventListener('pointerup',releasePointer,true);
       window.removeEventListener('pointercancel',releasePointer,true);
-      window.removeEventListener('pagehide',resetInput);
+      window.removeEventListener('pagehide',leavePage);
       // Rotation replaces the renderer, not the keyboard. Pointer captures and
       // gamepad samples are refreshed independently on the new surface.
       for(const id of input.current.held.keys())if(!resolveChronicleKey(currentControls.current,id))input.current.held.delete(id);
@@ -1054,7 +1081,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     hud?.bossMode==='surge'?hud.bossWave==='surface'?'bellRising':'bellFalling':
     bossName==='bell'?hud?.bossWave==='surface'?'bellSurface':'bellBottom':hud?.bossWave==='high'?'prismHigh':'prismLow';
   const bossMax=bossName==='cantor'?CANTOR_MAX_HP:bossName==='lastBell'?LAST_BELL_HP:bossName==='gateWarden'?GATE_WARDEN_HP:bossName==='warden'?FORGE_WARDEN_HP:bossName==='bell'?BELL_HP:PRISM_HP;
-  const modal=!!meeting||lesson||showMap||showTechniques||showEquipment||showRoster||showControls;
+  const modal=!!meeting||lesson!==null||showMap||showTechniques||showEquipment||showRoster||showControls;
   const combatProfile=hud?getCombatProfile(hud.hero):null;
   const guest=hud&&isDungeons2Hero(hud.hero)?dungeons2Profile(hud.hero):null;
   const partyReady=!!hud&&dungeons2Unlocked(hud)&&!practice.current;
@@ -1125,6 +1152,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           {Array.from({length:maxHp},(_,i)=><Heart size={15} key={i} className={i<hud.hearts?'rc-full-heart':''}/>)}
           {hud.leap&&<Feather className="rc-leap-icon" aria-label={t('leap')} size={16}/>}
           {hud.wallKick&&<Footprints className="rc-wall-icon" aria-label={t('wallKick')} size={15}/>}
+          {hud.roomLesson.shield&&<ShieldCheck className="rc-leap-icon" role="img" aria-label={t('lessonShield')} size={15} data-room-lesson-shield/>}
         </div>
       </header>
       <div className="rc-view">
@@ -1224,7 +1252,6 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         <div className="rc-context">
           {!fullscreen&&interactButton}
           {!fullscreen&&switchButton}
-          {!practice.current&&hud.interaction==='rest'&&!hud.studied&&<button onClick={beginLesson} disabled={error}><BookOpen size={16}/>{t('study')} <kbd>{key('study')}</kbd></button>}
           {hud.mobilityReady&&<ChronicleMobilityPanel keyLabel={key} language={languageMode} ready={{folded:hud.mobilityFolded,ward:hud.mobilityWard,charged:hud.mobilityCharged,hooked:hud.mobilityHooked,message:hud.mobilityMessage}} onAction={action=>{mobilityTap.current=action;}} disabled={error||modal}/>}
         </div>
         <div className="rc-actions rc-control-group">
@@ -1252,13 +1279,15 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
         {' · '}{key('map')} {t('map')} · {key('equipment')} {t('equipment')} · {key('cast')} {t('techniqueCast')} · {key('guide')} {t('techniqueGuide')}
         {hud.akariJoined&&<> · {key('swap')} {t('switchHero')}{partyReady&&<> · {key('party')} {t('crossoverRoster')}</>}</>}
       </p>
-      {lesson&&<AdventureProblemSheet
-        heading={t('study')} mode={challenge.problemMode} modePool={challenge.problemModePool} languageMode={languageMode}
-        answerMode={challenge.answerMode} assignment={challenge.assignment} isChallenge onClose={dismissLesson}
-        onAnswerResult={challenge.onAnswerResult} onComplete={score=>{
-          if(score>0&&game.current){studyMemory(game.current);setSaveError(!syncSave(game.current));}
-          dismissLesson();
-        }}/>}
+      {lesson!==null&&<AdventureProblemSheet key={lesson}
+        heading={t('roomLesson')} mode={challenge.problemMode} modePool={challenge.problemModePool} languageMode={languageMode}
+        answerMode={challenge.answerMode} assignment={challenge.assignment} isChallenge onClose={()=>finishLesson(lesson,null)}
+        onAnswerResult={challenge.onAnswerResult}
+        onObserveAnswerResult={result=>{
+          const round=lessonSession.current;
+          if(!round||round.id!==lesson)return;
+          round.total++;if(!result.correct)round.wrong++;
+        }} onComplete={score=>finishLesson(lesson,score)}/>}
     </section>}
     {showControls&&<ChronicleInputSettings profile={controlProfile} language={languageMode} setProfile={installInputProfile} close={toggleControlPanel}/>}
   </main>;
