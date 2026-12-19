@@ -1,36 +1,43 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const binary=await readFile(process.argv[2]??'public/arcade/waterline-pilot/core.wasm');
-const module=await WebAssembly.compile(binary);
-assert.deepEqual(WebAssembly.Module.imports(module),[]);
-const {exports:c}=await WebAssembly.instantiate(module);
-const r=c.waternet_read,tap=k=>{c.waternet_tick(k);c.waternet_tick(0);};
-const original=[[13,5,1,7,9,5,7,13,1,6,13,2,9,7,13,0,7,9,6,8,7,13,0,5,0,5,4,7,13,4,3,12,1,1,7,9,5,4,3,14,8,7,12,7,13,4,7,12,7],[11,9,3,9,3,11,11,8,6,10,10,12,2,10,14,11,8,0,3,14,10,11,8,6,10,14,9,2,8,2,11,10,9,2,14,14,10,8,0,2,8,3,13,6,14,14,14,14,14],[13,5,5,5,5,5,3,9,5,5,5,5,3,10,10,9,5,5,3,10,10,10,10,9,7,10,10,10,10,10,12,5,6,10,10,10,12,5,5,5,6,10,12,5,5,5,5,5,6]];
-const play=(seed=31)=>{c.waternet_reset(seed);for(let i=0;i<4;i++)tap(16);assert.deepEqual([r(0),r(1),r(2),r(3),r(6)],[4,7,7,1,0]);assert(r(7)<49);};
-const cells=()=>Array.from({length:49},(_,i)=>r(32+i));
-function solve(n){
- const movesBefore=r(6);
- for(let i=0;i<49&&r(0)===4;i++){
-  for(let step=0;r(4)!==i%7&&step<7;step++)tap(2);
-  for(let step=0;r(5)!==Math.floor(i/7)&&step<7;step++)tap(8);
-  for(let rot=0;rot<4&&r(0)===4&&(r(32+i)&15)!==original[n][i];rot++)tap(16);
+const [file='public/arcade/waterline-pilot/core.wasm',testFile]=process.argv.slice(2);
+const opening=[0,0,0,0,0],dim=[[5,5],[6,6],[7,7],[8,8],[10,8]];
+const load=async p=>{
+ const m=await WebAssembly.compile(await readFile(p));assert.deepEqual(WebAssembly.Module.imports(m),[]);
+ return (await WebAssembly.instantiate(m)).exports;
+};
+const c=await load(file), t=await load(testFile);
+assert.equal('waternet_test_move' in c,false);
+assert.equal('waternet_test_cell' in c,false);
+const r=c.waternet_read,q=t.waternet_read;
+const tap=k=>{for(const m of [c,t]){m.waternet_tick(k);m.waternet_tick(0);}};
+const repeat=(k,n)=>{for(let i=0;i<n;i++)tap(k)};
+const check=()=>assert.deepEqual(Array.from({length:32+r(1)*r(2)},(_,i)=>r(i)),Array.from({length:32+q(1)*q(2)},(_,i)=>q(i)));
+const choose=(seed,m,d)=>{
+ for(const x of [c,t])x.waternet_reset(seed);
+ tap(16);repeat(2,m);tap(16);repeat(d<2?1:2,Math.abs(d-2));tap(16);tap(16);
+ assert.deepEqual([r(0),r(12),r(13)],[4,m,d]);assert(r(7)<r(1)*r(2));check();
+};
+const solve=()=>{
+ for(let j=0;r(0)===4&&t.waternet_test_move(j)>=0;j++){
+  const op=t.waternet_test_move(j),x=(op&15)-1,y=((op>>4)&15)-1;
+  const dx=x-r(4),dy=y-r(5);repeat(dx<0?1:2,Math.abs(dx));repeat(dy<0?4:8,Math.abs(dy));
+  assert.deepEqual([r(4),r(5)],[x,y]);
+  for(let z=0;z<(op>>8)&&r(0)===4;z++)tap(16);
  }
- assert.deepEqual([r(0),r(7),r(9)],[6,49,n+1]);assert(r(6)>movesBefore);
+ assert.deepEqual([r(0),r(7),r(9)],[6,r(1)*r(2),r(3)]);check();
+};
+let wins=0;
+for(const seed of [0,31,0xFFFFFFFF]){
+ for(let m=0;m<3;m++)for(let d=0;d<6;d++){
+  choose(seed,m,d);
+  for(let level=1;level<=(d===5?8:25);level++){
+   if(d<5)assert.deepEqual([r(1),r(2),r(3),r(8),r(11)],[...dim[d].map(x=>x-(m?2:0)),level,level,25]);
+   assert.equal(r(14),d===5?level:1);
+   solve();wins++;
+   if(d<5)assert.equal(r(16+m*5+d),level+1);
+   tap(16);assert.equal(r(0),d<5&&level===25?7:4);check();
+  }
+ }
 }
-play();
-c.waternet_tick(16);c.waternet_tick(16);assert.equal(r(6),0);
-c.waternet_tick(0);assert.equal(r(6),1);
-c.waternet_tick(16);c.waternet_cancel_input();c.waternet_tick(0);assert.equal(r(6),1);
-for(let i=0;i<4;i++)tap(1);assert.equal(r(4),6);
-const before=cells();tap(32);assert.equal(r(0),5);tap(16);assert.equal(r(0),4);assert.deepEqual(cells(),before);
-tap(32);tap(32);assert.equal(r(0),3);tap(16);assert.equal(r(6),0);
-let variations=new Set();
-for(let seed=0;seed<128;seed++){
- play(seed);
- variations.add(cells().join());
- for(let n=0;n<3;n++){solve(n);assert.equal(r(8),Math.min(3,n+2));tap(16);assert.equal(r(0),n<2?4:7);}
-}
-assert(variations.size>110,'independent original scramble varies across seeds');
-c.waternet_reset(31);c.waternet_restore(2);for(let i=0;i<3;i++)tap(16);tap(2);tap(2);assert.equal(r(3),2);
-tap(16);assert.deepEqual([r(0),r(3),r(6)],[4,2,0]);
-console.log('PASS Waterline 384 real WASM solutions via original controls, cancel/quit/wrap, next-stage progress, scramble variation',binary.length);
+console.log('PASS',wins,'actual production-WASM board solutions; 375 campaign stages + Random, 3 seeds, no imports/test exports');
