@@ -1,17 +1,18 @@
 
-.asr-root .asr-pocket-title { grid-template-columns:minmax(0,1fr); width:min(100%,760px); margin-inline:auto; }
+.asr-root .asr-pocket-title { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); width:min(100%,760px); margin-inline:auto; }
 .asr-pocket-title .asr-title-copy { min-width:0; max-width:620px; justify-self:center; width:100%; }
 .asr-pocket-title .asr-title-kicker { display:flex; align-items:center; gap:10px; }
 .asr-pocket-title .asr-title-kicker img { flex:none; width:48px; height:48px; display:block; border-radius:9px; }
+ .asr-pocket-title .asr-title-copy .asr-menu button { min-height:44px; }
 .asr-pocket-title .asr-title-copy p { max-width:50ch; }
 .asr-pocket-title h2 { margin:1rem 0 .45rem; font-size:clamp(15px,3.1vw,22px); }
 .asr-native-genres { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0; }
 .asr-native-genres button { color:#202036; background:#faf5ff; padding:4px 10px; min-height:44px; border:2px solid #645269; border-radius:8px; font-weight:800; }
 .asr-native-genres button[aria-pressed=true] { color:#fff; background:#423552; border-color:#423552; }
-.asr-pocket-shelf { display:flex; flex-direction:column; min-height:0; max-height:100%; overflow:auto; }
+.asr-pocket-shelf { display:flex; flex:1; flex-direction:column; min-height:0; max-height:100%; overflow:hidden; }
 .asr-pocket-shelf-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .asr-pocket-shelf-head h2 { font-size:clamp(16px,4vw,26px); }
-.asr-pocket-shelf-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:7px; overflow:auto; min-height:0; }
+.asr-pocket-shelf-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:7px; flex:1; overflow:auto; min-height:0; align-content:start; }
 .asr-pocket-shelf-list button { color:#211d35; display:grid; grid-template-columns:24px 1fr; min-height:64px; align-items:center; gap:1px 7px; text-align:left; padding:7px 9px; background:#fff; border:2px solid #a699bc; border-radius:10px; }
 .asr-pocket-shelf-list button>span:not(.asr-sprite) { display:flex; flex-direction:column; overflow-wrap:anywhere; }
 .asr-pocket-shelf-list button>small { grid-column:2; color:#4f3f60; }
@@ -20,11 +21,18 @@
 .asr-native-cabinet .asr-cabinet-top>span:first-child { flex-wrap:wrap; }
 .asr-native-cabinet .asr-cabinet-top>span:first-child small { white-space:normal; }
 @media(max-height:440px) and (orientation:landscape){
- .asr-pocket-title .asr-title-copy { padding:8px 18px; }
+ .asr-pocket-title .asr-title-copy { padding:8px 18px; gap:4px; }
+ .asr-pocket-title .asr-title-copy .asr-menu { grid-template-columns:repeat(2,max-content); }
+ .asr-pocket-title .asr-title-copy .asr-menu>.asr-primary { grid-column:auto; }
  .asr-pocket-title .asr-title-kicker img { width:30px; height:30px; }
  .asr-pocket-title h2 { margin:.4rem 0; }
  .asr-pocket-shelf { padding:6px; }
- .asr-native-genres { flex-wrap:nowrap; overflow:auto; }
+ .asr-native-genres { flex:none; min-height:44px; flex-wrap:nowrap; overflow:auto; }
  .asr-native-genres button { white-space:nowrap; }
- .asr-pocket-shelf-list { max-height:calc(100dvh - 160px); }
+
+}
+@media(max-height:360px) and (orientation:landscape){
+ .asr-pocket-title .asr-title-kicker { display:none; }
+ .asr-pocket-title h2 { margin:.2rem 0; }
+ .asr-native-genres { margin:3px 0; }
 }

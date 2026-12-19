@@ -68,11 +68,20 @@ try{
   assert.deepEqual(await oldBytes(),oldValues);
   assert.equal(await p.getByRole('button',{name:/ストーリー|章一覧|練習/}).count(),0);
   assert.equal(await p.locator('[data-pocket-stage]').count(),4);
+  const starts=await p.locator('[data-pocket-stage],.asr-pocket-title .asr-menu button').evaluateAll(buttons=>buttons.map(b=>{
+   const r=b.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+   return [b.getAttribute('data-pocket-stage')??b.textContent,r.height,b.contains(hit),r.top>=0&&r.bottom<=innerHeight];
+  }));
+  for(const [genre,height,hit,visible] of starts)assert(height>=44&&hit&&visible,'Reachable genre stage: '+genre+' at '+w+'×'+h+' '+JSON.stringify(starts));
   if(output)await p.screenshot({path:join(output,'pocket-title-'+w+'.png')});
   await act(buttons);
   assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),10);
-  await act(p.locator('[data-pocket-genre=care]'));assert.equal(await p.locator('[data-asr-library-entry]').count(),1);
+  for(const [genre,size] of [['action',4],['puzzle',3],['explore',2],['care',1]]){
+   const filter=p.locator('[data-pocket-genre="'+genre+'"]');
+   assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
+   await act(filter);assert.equal(await p.locator('[data-asr-library-entry]').count(),size);
+  }
   assert.match(await card.innerText(),/Toyokumono/);
   await goTitle();
 
@@ -165,8 +174,12 @@ try{
    await reach(async()=>await cabinet.getAttribute('data-asr-round')==='9','next genre stage after three questions');
    assert.equal(await cabinet.getAttribute('data-asr-entry'),cloud);
    for(let n=9;n<=11;n++){
-    await reach(async()=>await cabinet.getAttribute('data-asr-round')===String(n)&&await cabinet.getAttribute('data-asr-phase')==='play','real remaining care trial '+n);
-    await p.clock.runFor(31_000);
+    const round=cabinet.filter({has:p.locator('meter')});
+    await reach(async()=>await round.count()>0&&await round.getAttribute('data-asr-round')===String(n),'real remaining care trial '+n);
+    const missed=p.locator('.asr-native-cabinet[data-asr-round="'+n+'"][data-asr-phase=feedback][data-asr-outcome=time]');
+    for(let tick=0;tick<85&&!await missed.isVisible();tick++)await p.clock.runFor(375);
+    assert(await missed.isVisible(),'Real timed miss not visible for round '+n+'; actual '+await p.locator('.asr-root').getAttribute('data-asr-screen')+' '+await cabinet.getAttribute('data-asr-round'));
+    await p.clock.runFor(800);
    }
    await reach(()=>p.locator('.asr-root[data-asr-screen=results]').isVisible(),'native session results');
    assert(Number(await p.evaluate(k=>localStorage.getItem(k),newBest))>0,'actual native session stores its own personal best');
