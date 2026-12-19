@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { createServer } from 'node:http';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { build } from 'vite';
+import { pocketDistributions } from './pocket-dist-notices.mjs';
+
+const production = process.argv[2] || 'dist';
+const scratch = await mkdtemp(join(tmpdir(), 'pocket-subpath-'));
+const name = '.pocket-production-' + randomUUID();
+const html = name + '.html';
+const entry = name + '.tsx';
+let server, browser;
+const prefix = '/math-rogue/';
+const dataFiles = new Set(pocketDistributions.flatMap(({core,notices}) => [core,...notices]));
+const cases = [
+  ['hopper', 'arcade/hopper-pilot/core.wasm', '[data-spire-ready="true"]', [
+    'arcade/hopper-pilot/COPYING.txt','arcade/hopper-pilot/SOURCE.txt',
+  ]],
+  ['hollow', 'arcade/hollow-pilot/core.wasm', '[data-hollow-ready="true"]', [
+    'arcade/hollow-pilot/COPYING.txt','arcade/hollow-pilot/SOURCE.txt',
+  ]],
+  ['breakout', 'arcade/breakout-v/core.wasm', '[data-bv-phase="ready"]', [
+    'licenses/boochow-breakout-v-MIT.txt',
+  ]],
+];
+
+try {
+  // The production output supplies WASMs and notices; compile only the entry
+  // fixture independently so discovery need not be spoofed in the actual app.
+  await writeFile(html, '<!doctype html><html><meta name="viewport" content="width=device-width"><div id="root"></div><script type="module" src="./'+entry+'"></script></html>');
+  await writeFile(entry, [
+    "import React from 'react';",
+    "import {createRoot} from 'react-dom/client';",
+    "import {SpirePilot} from './src/mini-games/after-school-rush/pocket/spire/SpirePilot';",
+    "import {HollowPilot} from './src/mini-games/after-school-rush/pocket/hollow/HollowPilot';",
+    "import BreakoutVPilot from './src/mini-games/after-school-rush/pocket/breakout-v/BreakoutVPilot';",
+    "import {PocketDeviceFrame} from './src/mini-games/arduboy/PocketDeviceFrame';",
+    "const play=new URLSearchParams(location.search).get('play');",
+    "createRoot(document.getElementById('root')!).render(play==='hopper'?<SpirePilot onBack={()=>{}}/>:play==='hollow'?<HollowPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:<BreakoutVPilot/>);",
+  ].join('\n'));
+  await build({configFile:false,base:'./',publicDir:false,logLevel:'warn',esbuild:{jsx:'automatic'},build:{outDir:scratch,emptyOutDir:false,rollupOptions:{input:html}}});
+
+  const mime={js:'text/javascript',css:'text/css',html:'text/html',wasm:'application/wasm',txt:'text/plain; charset=utf-8'};
+  server = createServer(async(req,res) => {
+    try {
+      const requested = new URL(req.url, 'http://localhost').pathname;
+      if (!requested.startsWith(prefix)) { res.writeHead(404).end(); return; }
+      const relative = requested.slice(prefix.length);
+      const fromDist = dataFiles.has(relative);
+      if (!fromDist && relative && !/^assets\/[a-zA-Z0-9_.-]+\.(?:js|css)$/.test(relative)) { res.writeHead(404).end(); return; }
+      const file = fromDist ? join(production,relative) : join(scratch,relative || html);
+      res.setHeader('Content-Type',mime[(relative || html).split('.').at(-1)]);
+      res.end(await readFile(file));
+    } catch {
+      res.writeHead(404).end();
+    }
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const host='http://127.0.0.1:'+server.address().port;
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+  for(const [game,kernel,ready,links] of cases) {
+    const page=await browser.newPage();
+    const errors=[], kernelRequests=[];
+    page.on('pageerror', error=>errors.push(error.message));
+    page.on('request', request=>{if(request.url().endsWith('/core.wasm')) kernelRequests.push(new URL(request.url()).pathname);});
+    await page.goto(host+prefix+'?play='+game);
+    await page.locator(ready).waitFor({timeout:15000});
+    assert.deepEqual(kernelRequests,[prefix+kernel],game+' must request its actual WASM under the Pages base');
+    for(const link of links) {
+      const actual = (await page.locator('a').evaluateAll(nodes=>nodes.map(node=>node.href))).find(href=>href===host+prefix+link);
+      assert(actual,game+' local clickable credit missing: '+link);
+      const response = await page.request.get(actual);
+      assert.equal(response.status(),200,actual);
+      assert((await response.body()).equals(await readFile(join('public',link))),actual+' must return its exact complete notice');
+    }
+    assert.deepEqual(errors,[]);
+    await page.close();
+    console.log('PASS production /math-rogue/ WASM and clickable attribution:',game);
+  }
+} finally {
+  await browser?.close();
+  if(server)await new Promise(resolve=>server.close(resolve));
+  await Promise.all([html,entry,scratch].map(file=>rm(file,{force:true,recursive:true})));
+}

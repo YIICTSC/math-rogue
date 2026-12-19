@@ -1,0 +1,23 @@
+// Public third-party notices are a distribution requirement, not production notes.
+export const pocketDistributions = [
+  { core: 'arcade/hopper-pilot/core.wasm', required: true, notices: [
+    'arcade/hopper-pilot/COPYING.txt', 'arcade/hopper-pilot/SOURCE.txt', 'arcade/hopper-pilot/BUILD.txt',
+  ] },
+  { core: 'arcade/hollow-pilot/core.wasm', required: true, notices: [
+    'arcade/hollow-pilot/COPYING.txt', 'arcade/hollow-pilot/SOURCE.txt', 'arcade/hollow-pilot/BUILD.txt',
+  ] },
+  { core: 'arcade/breakout-v/core.wasm', required: true, notices: [
+    'licenses/boochow-breakout-v-MIT.txt', 'arcade/breakout-v/BUILD.txt',
+  ] },
+  { core: 'arcade/flappy-ball/core.wasm', required: false, notices: [
+    'licenses/martinez-allen-flappy-ball-BSD-3-Clause.txt', 'arcade/flappy-ball/BUILD.txt',
+  ] },
+  { core: 'arcade/pawn-path/core.wasm', required: false, notices: [
+    'licenses/fran-alvarez-pawn-path-BSD-3-Clause.txt', 'arcade/pawn-path/BUILD.txt',
+  ] },
+  { core: 'arcade/waterline-pilot/core.wasm', required: false, notices: [
+    'arcade/waterline-pilot/COPYING.txt', 'arcade/waterline-pilot/SOURCE.txt', 'arcade/waterline-pilot/BUILD.txt',
+  ] },
+];
+
+export const pocketNoticePaths = new Set(pocketDistributions.flatMap(({notices}) => notices));

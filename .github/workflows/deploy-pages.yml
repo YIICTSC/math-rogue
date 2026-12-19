@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - codex/pocket-pages-notice-restore
   workflow_dispatch:
 
 permissions:
@@ -12,7 +13,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || format('pages-check-{0}', github.ref) }}
   cancel-in-progress: true
 
 jobs:
@@ -94,6 +95,11 @@ jobs:
       - name: Remove source assets from Pages artifact
         run: pnpm run cleanup:dist-assets
 
+      - name: Verify packaged Pocket notices and production subpath
+        run: |
+          node scripts/verify-pocket-dist-notices.mjs
+          node scripts/test-pocket-production-subpath.mjs
+
       # A full rerun shares the run ID with earlier attempts. Keep its artifact
       # separate, and pass the name from the successful build to deploy-only reruns.
       - name: Select Pages artifact name
@@ -101,12 +107,14 @@ jobs:
         run: printf 'name=github-pages-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
 
       - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           name: ${{ steps.pages-artifact.outputs.name }}
           path: dist
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     environment:

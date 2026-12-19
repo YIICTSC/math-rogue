@@ -101,7 +101,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
     setReady(false);setFailed(false);setPhase(0);setRecord(0);setPassed(false);setLiveScore(0);setCycle(1);
     phaseRef.current=0;seen.current=false;trialResult.current=null;clear();
     window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
-    const path=coreUrl??new URL(import.meta.env.BASE_URL+'arcade/hollow-pilot/core.wasm',location.origin).href;
+    const path=coreUrl??new URL(import.meta.env.BASE_URL+'arcade/hollow-pilot/core.wasm',document.baseURI).href;
     void loadHollowCore(path,controller.signal).then(value=>{
       if(controller.signal.aborted)return;
       core.current=value;value.hollow_reset(seed);setReady(true);

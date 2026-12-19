@@ -2,6 +2,8 @@ import { readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { sourceAssetDirectories, sourceAssetFiles } from './source-asset-exclusions.mjs';
 
+import { pocketNoticePaths } from './pocket-dist-notices.mjs';
+
 const distDir = path.resolve('dist');
 
 async function removeFilesByExtension(directory, extensions) {
@@ -11,7 +13,8 @@ async function removeFilesByExtension(directory, extensions) {
     const target = path.join(directory, entry.name);
     if (entry.isDirectory()) {
       await removeFilesByExtension(target, extensions);
-    } else if (extensions.has(path.extname(entry.name).toLowerCase())) {
+    } else if (extensions.has(path.extname(entry.name).toLowerCase())
+      && !pocketNoticePaths.has(path.relative(distDir, target).split(path.sep).join('/'))) {
       await rm(target);
     }
   }));
@@ -38,7 +41,7 @@ await Promise.all([
 ]);
 
 // WAV files are local production masters. Every shipped voice has an OGG equivalent.
-// Markdown and text files under public are asset-production notes/manifests, not game data.
+// Drop non-release Markdown/text while preserving the explicit third-party notice paths.
 await removeFilesByExtension(distDir, new Set(['.wav', '.md', '.txt']));
 
 const sizeAfterCleanup = await directorySize(distDir);

@@ -80,7 +80,7 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,pal
   const keyDown=(e:KeyboardEvent)=>key(e,true),keyUp=(e:KeyboardEvent)=>key(e,false);
   window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);
   window.addEventListener('blur',blur);document.addEventListener('visibilitychange',blur);
-  void loadHopperCore(new URL(import.meta.env.BASE_URL+'arcade/hopper-pilot/core.wasm',location.origin).href,controller.signal).then(c=>{
+  void loadHopperCore(new URL(import.meta.env.BASE_URL+'arcade/hopper-pilot/core.wasm',document.baseURI).href,controller.signal).then(c=>{
    if(controller.signal.aborted)return;
    core.current=c;c.hopper_reset(seed);setReady(true);frame=requestAnimationFrame(paint);
   }).catch(()=>{if(!controller.signal.aborted)setError(true);});
