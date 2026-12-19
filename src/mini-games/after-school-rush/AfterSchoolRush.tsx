@@ -233,8 +233,11 @@ export default function AfterSchoolRush({
               if(!isLicensedPocketKey(entry.key))return null;
               const id=entry.key,meta=POCKET_ORIGINS[id],progress=progressFor(id);
               return <button key={id} type="button" data-asr-library-entry={id} data-asr-locked={!progress} onClick={()=>{if(progress)setPocketOpen(id);}} disabled={!progress}>
-                <Sprite name={entry.game.icon}/><span><b>{meta.title}</b><span>{gameText(languageMode,entry.game.title)}</span></span>
-                <small>{progress?l('全編を遊ぶ','Play full game','ぜんぺんを あそぶ'):l('ラッシュで出会うと解放','Encounter in Rush to unlock','ラッシュで であうと かいほう')}</small>
+                <Sprite name={entry.game.icon}/>
+                <span className="asr-pocket-shelf-copy">
+                  <b>{meta.title}</b><span>{gameText(languageMode,entry.game.title)}</span>
+                  <small>{progress?l('全編を遊ぶ','Play full game','ぜんぺんを あそぶ'):l('ラッシュで出会うと解放','Encounter in Rush to unlock','ラッシュで であうと かいほう')}</small>
+                </span>
               </button>;
             })}
           </div>

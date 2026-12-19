@@ -77,6 +77,11 @@ try{
   await act(buttons);
   assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),10);
+  const clipped=p.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.filter(card=>{
+   const frame=card.getBoundingClientRect(), caption=card.querySelector('small').getBoundingClientRect();
+   return caption.top<frame.top+2 || caption.bottom>frame.bottom-2;
+  }).map(card=>card.getAttribute('data-asr-library-entry')));
+  assert.deepEqual(await clipped,[],'all status captions stay inside their own cards at '+w+'×'+h);
   for(const [genre,size] of [['action',4],['puzzle',3],['explore',2],['care',1]]){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
