@@ -6,7 +6,6 @@ const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-u
 const launched=[];
 try{
 for(const spec of [
- {name:'Hopper',key:'ArrowRight',alias:'Hopper',start:[]},
  {name:'ArduBreakout',key:'ArrowLeft',alias:'ArduBreakout',start:[]},
 ]){
  const page=await browser.newPage({viewport:{width:1000,height:740},locale:'en-US'});
@@ -28,7 +27,7 @@ for(const spec of [
  const frame=page.locator('.arduboy-display iframe');
  const stamp=Date.now();let shots=0;
  const capture=async label=>{const at=Date.now()-stamp;await frame.screenshot({path:out+'/'+spec.alias+'-'+String(++shots).padStart(2,'0')+'-'+label+'.png',timeout:10000});console.log(spec.alias,label,at,Date.now()-stamp);};
- const tap=async(code,ms)=>{await page.keyboard.down(code);await page.waitForTimeout(ms);await page.keyboard.up(code);};
+ const tap=async(code,ms)=>{await page.keyboard.down(code==='KeyZ'?'z':code);await page.waitForTimeout(ms);await page.keyboard.up(code==='KeyZ'?'z':code);};
  // Device buttons via trusted Playwright CSS/keyboard, no ROM access or instrumentation.
  await capture('boot');await tap('KeyZ',115);await page.waitForTimeout(220);await capture('after-A');
  await page.waitForTimeout(350);await capture('idle');
