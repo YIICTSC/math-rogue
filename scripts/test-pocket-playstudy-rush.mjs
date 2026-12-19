@@ -6,7 +6,7 @@ const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-u
 const launched=[];
 try{
 for(const spec of [
- {name:'Hollow Seeker',key:'ArrowRight',alias:'Hollow-Seeker',start:[]},
+ {name:'Breakout-V',key:'ArrowUp',alias:'Breakout-V',start:[]},
 ]){
  const page=await browser.newPage({viewport:{width:1000,height:740},locale:'en-US'});
  page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
@@ -40,6 +40,9 @@ for(const spec of [
  await tap(spec.key,1450);await capture('edge-while-paused');
  await page.locator('[data-arduboy-key=KeyB]').click({delay:130});await capture('B-resume');
  await page.keyboard.down(spec.key);await page.waitForTimeout(1300);await capture('unpaused-edge-hold');await page.keyboard.up(spec.key);await capture('edge-released');
+ await tap('ArrowDown',450);await capture('down-hold');
+ await tap('ArrowLeft',540);await capture('left-hold');
+ await tap('ArrowRight',540);await capture('right-hold');
  await page.waitForTimeout(1600);await capture('late-idle');
  await page.waitForTimeout(1400);await capture('after-fall-or-idle');
  launched.push(spec.name);await page.close();
