@@ -14,7 +14,7 @@ const C={
  select:['左右で課題を選び、Aで始める。','Select a route with Left/Right, then A to start.','さゆうで えらんで、Aで はじめる。'],
  ready:['着地候補を確認してスタート。','Check the landing spot and get ready.','とびさきを みて じゅんび。'],
  game:['自動でL字に跳ぶ。左右で向きを変え、Bで着地を早める。白いひし形を集めよう。','Jump automatically in an L. Steer with Left/Right and land sooner with B. Collect the diamonds.','じどうで Lじに とぶ。さゆうで むきを かえ、Bで はやく おりる。ひしがたを あつめよう。'],
- first:['最初のひし形へBで着地。次の跳躍で右を1回押し、次のひし形へ向ける。','Land on the first diamond with B. On the next jump, tap Right once to aim at the next diamond.','Bで さいしょの ひしがたへ。つぎに とぶとき、みぎを 1かい おして つぎの ひしがたへ。'],
+ first:['最初のひし形へBで着地。着地の枠が出たら、右を1回押して次のひし形へ。','Land on the first diamond with B. When the landing frame reappears, tap Right once to aim at the next diamond.','Bで さいしょの ひしがたへ。わくが でたら、みぎを 1かい おして つぎの ひしがたへ。'],
  fast:['着地するまで向きは変わらない。','The direction is fixed until landing.','おりるまで むきは かわらない。'],
  pause:['Aで選ぶ、Bで再開。','A selects, B resumes.','Aで えらぶ、Bで さいかい。'],
  won:['すべてのひし形を集めた！ Aで次の面、Bで一覧。','Collected every diamond. A for the next route, B for the list.','ひしがたを ぜんぶ あつめた！ Aで つぎ、Bで いちらん。'],

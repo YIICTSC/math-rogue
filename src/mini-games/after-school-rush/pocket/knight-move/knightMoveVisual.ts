@@ -244,7 +244,7 @@ export function renderKnight(ctx:CanvasRenderingContext2D,s:KnightScreen,palette
    }
  }
  if(s.bx>=0&&s.phase!==KnightPhase.Result)spark(Bx+s.bx*cell+5,By+s.by*cell+5,beacon);
- if(s.phase===KnightPhase.Moving){
+ if(s.phase===KnightPhase.Moving&&!s.wait){
   const x=Bx+cell*s.tx,y=By+cell*s.ty;
   for(const [dx,dy] of [[0,0],[8,0],[0,8],[8,8]]){r(x+dx,y+dy,3,1,white);r(x+dx,y+dy,1,3,white);}
  }
