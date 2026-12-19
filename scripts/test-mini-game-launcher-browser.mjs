@@ -17,7 +17,6 @@ const game = (p,id) => p.locator(`button[data-mini-game-id=${id}]`);
 const root = '.mini-launcher';
 const results = [];
 const errors = [];
-const requests = [];
 // Explicit public order: new unlocks must not make the normal catalogue debug-only or reorder other games.
 const normalIds = [
   'MUSIC_CREATOR','CARD_CLUB','TRADITIONAL','KOTOBA_LIFE','GAKURO_ISLAND','GAKURO_MONSTERS',
@@ -29,6 +28,7 @@ const debugOnlyIds = ['INSIDE_LINE','WINDLETTER','ARDUBOY','GAKURO_FANTASIA','ST
 const readTileIds = p => p.locator(list+' '+tiles).evaluateAll(nodes=>nodes.map(node=>node.dataset.miniGameId));
 
 async function openApp(viewport, language, debug = false, correct = 0) {
+  const requests = [];
   const context = await browser.newContext({ viewport, isMobile: viewport.width < 900, hasTouch: viewport.width < 900, locale:'ja-JP',serviceWorkers:'block' });
   await context.route(/^https?:\/\//, route => new URL(route.request().url()).origin===new URL(origin).origin ? route.continue() : route.abort());
   await context.addInitScript(({language,correct}) => {
@@ -46,14 +46,14 @@ async function openApp(viewport, language, debug = false, correct = 0) {
   const p = await context.newPage();
   p.setDefaultTimeout(18_000);
   p.on('pageerror', error => errors.push(error.message));
-  p.on('request', request => requests.push({debug,url:request.url()}));
+  p.on('request', request => requests.push(request.url()));
   const url = new URL(origin);
   if (debug) url.searchParams.set('adminDebug','1');
   await p.goto(url.href,{waitUntil:'domcontentloaded',timeout:90_000});
   const menu = p.getByRole('button',{name:/^(ミニゲーム|Mini-games|みにげーむ)$/i}).first();
   await menu.waitFor({ timeout:75_000 });
   await openLauncherFromTitle(p,menu,p.locator(list),join(output,'launcher-title-entry-'+viewport.width+'x'+viewport.height+'-'+language+'-'+correct+'.png'));
-  return { context, p };
+  return { context, p, requests };
 }
 
 async function layout(p, [width,height,cols]) {
@@ -150,7 +150,7 @@ async function verifyChronicleBoundary(){
 }
 try {
   await verifyChronicleBoundary();
-  const { context, p } = await openApp({width:390,height:844},'JAPANESE');
+  const { context, p, requests } = await openApp({width:390,height:844},'JAPANESE');
   const ids=await readTileIds(p);
   assert.deepEqual(ids,normalIds);
   assert.equal(new Set(ids).size,normalIds.length);
@@ -163,7 +163,7 @@ try {
     });
     assert.deepEqual(actual,[basename+'.webp',256,256]);
   }
-  assert(!requests.some(record => /(?:gakuro-fantasia\/FantasiaCardArt|mini-game-launcher\/gakuro-fantasia\.webp|selection-entrance\.webp)/i.test(record.url)));
+  assert.deepEqual(requests.filter(url => /(?:gakuro-fantasia\/FantasiaCardArt|mini-game-launcher\/gakuro-fantasia\.webp|selection-entrance\.webp)/i.test(url)),[],'normal launcher entry must not preload debug or problem-selection art; completed playthroughs use separate contexts');
   for (const d of [[320,568,4],[390,844,4],[568,320,6],[844,390,8],[1440,900,8]]) await layout(p,d);
 
   await p.setViewportSize({width:320,height:568});
