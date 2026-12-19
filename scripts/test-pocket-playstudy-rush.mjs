@@ -5,7 +5,7 @@ await mkdir(out,{recursive:true});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const launched=[];
 try{
-const cases=[{query:'Montana',re:/montana/i,alias:'Montana'}];
+const cases=[{query:'Pocketchi',re:/pocket\s*chi/i,alias:'Pocketchi'}];
 const results=await Promise.allSettled(cases.map(async spec=>{
  const page=await browser.newPage({viewport:{width:1000,height:740},locale:'en-US'});
  page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
@@ -33,12 +33,14 @@ const results=await Promise.allSettled(cases.map(async spec=>{
  // Device buttons via trusted Playwright CSS/keyboard, no ROM access or instrumentation.
 try{
  const press=async code=>{await page.locator('[data-arduboy-key='+code+']').click({delay:135,timeout:4000});};
- await capture('boot');await page.waitForTimeout(5300);await capture('title');
- for(let i=1;i<=5;i++){await press('KeyA');await page.waitForTimeout(420);await capture('A-'+i);}
- await tap('ArrowRight',100);await capture('move-right');
- await tap('ArrowDown',110);await capture('move-down');
- await press('KeyA');await page.waitForTimeout(480);await capture('A-card');
- await press('KeyB');await page.waitForTimeout(550);await capture('B-redeal');
+ await capture('boot');await page.waitForTimeout(5800);await capture('title');
+ await press('KeyA');await page.waitForTimeout(350);await capture('first-A');
+ await press('KeyA');await page.waitForTimeout(450);await capture('second-A');
+ await press('KeyB');await page.waitForTimeout(450);await capture('first-B');
+ await press('KeyB');await page.waitForTimeout(450);await capture('second-B');
+ await tap('ArrowRight',100);await capture('right');
+ await press('KeyA');await page.waitForTimeout(700);await capture('A-after-nav');
+ await press('KeyB');await page.waitForTimeout(700);await capture('B-after-nav');
  launched.push(spec.alias);
  }finally{await page.close();}
 }));
