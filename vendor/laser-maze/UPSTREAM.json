@@ -1,0 +1,25 @@
+{
+  "repository": "https://github.com/FrankVanDeVen/LaserMaze",
+  "revision": "46615d2a1faa765e9b7ec5addd3536ed38261546",
+  "source": {
+    "path": "LaserMaze.ino",
+    "blob": "14da055f9454992c20e33254d9da901c187fded2",
+    "firstLine": 142,
+    "lastLine": 222,
+    "excerpt": "trace.inc"
+  },
+  "license": {
+    "path": "LICENSE",
+    "blob": "9887401fa858ccb8e9ca484ad8e4f27b79cba514",
+    "id": "MIT"
+  },
+  "catalog": {
+    "title": "Laser Maze",
+    "path": "Action/LaserMaze.hex"
+  },
+  "excluded": [
+    "GameData.h (including all artwork, tile tables and 70 original levels)",
+    "EEPROM/Arduino/Arduboy source",
+    "upstream ROM, fonts and branding"
+  ]
+}
