@@ -33,7 +33,7 @@ jobs:
           node scripts/test-pocket-breakout-v.mjs /tmp/breakout-v-native /tmp/breakout-v-core.wasm
           sha256sum /tmp/breakout-v-core.wasm
           clang++ --version | head -1
-          if [ -f public/arcade/breakout-v/core.wasm ]; then cmp /tmp/breakout-v-core.wasm public/arcade/breakout-v/core.wasm; else echo "BV_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/breakout-v-core.wasm)"; fi
+          cmp /tmp/breakout-v-core.wasm public/arcade/breakout-v/core.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: breakout-v-licensed-core

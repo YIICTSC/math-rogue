@@ -1,0 +1,208 @@
+import { useEffect, useRef, useState } from 'react';
+import type { PointerEvent } from 'react';
+import { BALL_LOST, BV, GAME_OVER, GAME_PLAY, REFILL, breakoutAssetUrl, loadBreakoutV, type BreakoutFrame, type BreakoutPort } from './breakoutVPort';
+import './breakout-v.css';
+
+type Props = {
+  onBack?: () => void;
+  /** Optional audited WASM bytes for an offline host/isolated test. */
+  coreBytes?: BufferSource;
+  language?: 'ja'|'en';
+};
+type Direction = 'forward'|'back';
+type Orientation = 'cabinet'|'vertical';
+type StartFlags = {fast:boolean;demo:boolean;muted:boolean};
+const colors = ['#ffe4a3','#f77ea0','#b6a6ff','#69d7e4','#81e9af'];
+const l=(lang:'ja'|'en',ja:string,en:string)=>lang==='ja'?ja:en;
+
+function Board({frame,mode}:{frame:BreakoutFrame|null;mode:Orientation}) {
+  const physical=mode==='cabinet';
+  const box=(x:number,y:number,width:number,height:number,spacing=0)=>{
+    // Original museum proportions; projection only. Physics coordinates never rotate.
+    return physical ? {x:(50-y)*2,y:x*2+2,width:height*2-spacing,height:width*2-spacing}
+      : {x,y,width:width-spacing/2,height:height-spacing/2};
+  };
+  const score=(frame?.score??0).toString().padStart(5,'0'), active=frame?.status===GAME_PLAY||frame?.status===REFILL;
+  return <svg className="bv-board" viewBox={physical?'0 0 128 64':'0 0 30 50'} preserveAspectRatio="xMidYMid meet"
+     role="img" aria-label={physical?'128 × 64 arcade board':'30 × 50 vertical arcade board'} data-bv-board={mode}>
+    <rect width={physical?128:30} height={physical?64:50} rx={physical?2:1} fill="#0a1025"/>
+    <rect x={physical?.5:.16} y={physical?.6:.16} width={physical?103:29.65} height={physical?62.7:49.65}
+      rx={physical?2:1} fill="none" stroke="#6583ab" strokeWidth={physical?.6:.25}/>
+    {Array.from({length:5},(_,i)=><line key={i}
+      {...(physical?{x1:12+i*16,y1:3,x2:12+i*16,y2:61}:{x1:.2,y1:10+i*8,x2:29.8,y2:10+i*8})}
+      stroke="#273758" strokeWidth={physical?.28:.15} />)}
+    {frame?.bricks.map((on,i)=>on&&<rect key={i} data-bv-brick={i}
+      {...box((i%10)*3,3+2*Math.floor(i/10),3,2,1)}
+      fill={colors[Math.floor(i/10)]} rx={physical?.6:.27} strokeWidth={physical?.2:.1} stroke="#edf7ff"/>
+    )}
+    {frame?.balls ? <rect data-bv-racket {...box(frame.racket,48,8,1,1)} fill="#a6e8ff" rx=".45"/> : null}
+    {frame && active && <rect data-bv-ball {...box(frame.x,frame.y,1,1)} fill="#fff8da" rx={physical?.6:.28}/>}
+    {physical&&<g aria-hidden="true">
+      <text fill="#f8d693" fontSize="5" fontWeight="700" transform="translate(123 12) rotate(90)" letterSpacing="1">{score}</text>
+      {Array.from({length:5},(_,i)=><circle key={i} cx="112" cy={20+i*6} r="1.8"
+        fill={i<(frame?.balls??0)?'#c5f1fd':'#252c45'} stroke="#7494b8" strokeWidth=".28"/>)}
+      <circle cx="114" cy="8" r="2.6" fill="none" stroke="#7191af" strokeWidth=".5"/>
+      <path d="m114 4 1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#ffd38f"/>
+    </g>}
+  </svg>;
+}
+
+export default function BreakoutVPilot({ onBack, coreBytes, language='ja' }:Props) {
+  const [orientation,setOrientation]=useState<Orientation>('cabinet');
+  const [fast,setFast]=useState(false),[demo,setDemo]=useState(false),[muted,setMuted]=useState(false);
+  const [frame,setFrame]=useState<BreakoutFrame|null>(null), [started,setStarted]=useState(false);
+  const [paused,setPaused]=useState(false), [error,setError]=useState(false),[loadKey,reload]=useState(0);
+  const port=useRef<BreakoutPort|null>(null), pending=useRef(0), keys=useRef(new Set<string>());
+  const touches=useRef(new Map<number,Direction>()), audio=useRef<AudioContext|null>(null);
+  const focus=useRef<HTMLElement|null>(null), latest=useRef<BreakoutFrame|null>(null);
+  const current=useRef({started,paused,orientation,fast,demo,muted});
+  current.current={started,paused,orientation,fast,demo,muted};
+  const update=(next:BreakoutFrame)=>{latest.current=next;setFrame(next);};
+  const clear=()=>{keys.current.clear();touches.current.clear();pending.current=0;};
+  const tone=(cues:number)=>{
+    try {
+      const context=audio.current;
+      if (!context||context.state!=='running'||!cues)return;
+      const t=context.currentTime,g=context.createGain(),o=context.createOscillator();
+      const lost=!!(cues&1),pierce=!!(cues&8);
+      o.type='sine';o.frequency.setValueAtTime(lost?198:pierce?735:462,t);
+      o.frequency.exponentialRampToValueAtTime(lost?98:pierce?1090:623,t+.058);
+      g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.0005,t+.082);
+      o.connect(g).connect(context.destination);o.start(t);o.stop(t+.085);
+    } catch { /* sound is optional */ }
+  };
+
+  function begin(forceMuted?:boolean){
+    if(!port.current||latest.current?.status!==GAME_OVER)return;
+    const opts:StartFlags={...current.current,muted:forceMuted??current.current.muted};
+    if(!opts.muted)try{
+      if(!audio.current&&typeof AudioContext!=='undefined')audio.current=new AudioContext();
+      void audio.current?.resume().catch(()=>{});
+    }catch{ /* browsers without audio can still play */ }
+    clear();update(port.current.start(opts));setStarted(true);setPaused(false);
+    requestAnimationFrame(()=>focus.current?.focus({preventScroll:true}));
+  }
+
+  useEffect(()=>{
+    let live=true;port.current=null;latest.current=null;setFrame(null);setStarted(false);setError(false);
+    loadBreakoutV(coreBytes).then(p=>{if(live){port.current=p;update(p.snapshot());}}).catch(()=>{if(live)setError(true);});
+    return()=>{live=false;clear();port.current=null;};
+  },[coreBytes,loadKey]);
+
+  useEffect(()=>{
+    let req=0,last=0,budget=0;
+    const pressed=(direction:Direction)=>{
+      const physical=current.current.orientation==='cabinet';
+      const map=direction==='forward'?(physical?['ArrowUp','w']:['ArrowLeft','a']):(physical?['ArrowDown','s']:['ArrowRight','d']);
+      return map.some(k=>keys.current.has(k))||Array.from(touches.current.values()).includes(direction);
+    };
+    const frameTick=(now:number)=>{
+      const p=port.current,f=latest.current;
+      if (f&&p&&current.current.started&&!current.current.paused&&f.status!==GAME_OVER) {
+        budget+=last ? Math.max(0,Math.min(85,now-last)) : 0;
+        const rate=1000/f.fps;
+        while(budget>=rate&&latest.current?.status!==GAME_OVER){
+          budget-=rate;
+          const key=(pressed('forward')?BV.up:0)|(pressed('back')?BV.down:0)|pending.current;
+          pending.current=0;
+          const next=p.tick(key);update(next);tone(next.cues);
+        }
+      } else budget=0;
+      last=now;req=requestAnimationFrame(frameTick);
+    };
+    req=requestAnimationFrame(frameTick);
+    const down=(e:KeyboardEvent)=>{
+      if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+      const k=e.key.length===1?e.key.toLowerCase():e.key;
+      const physical=current.current.orientation==='cabinet';
+      const move=physical?['ArrowUp','ArrowDown','w','s']:['ArrowLeft','ArrowRight','a','d'];
+      if(current.current.started&&!current.current.paused&&latest.current&&latest.current.status!==GAME_OVER&&move.includes(k)){
+        e.preventDefault();keys.current.add(k);return;
+      }
+      if(e.repeat)return;
+      if(k==='Escape'&&current.current.started&&latest.current?.status!==GAME_OVER){
+        e.preventDefault();clear();setPaused(!current.current.paused);
+      }else if(k==='Enter'||k==='z'||k==='x'){
+        if(latest.current?.status===GAME_OVER&&(k==='z'||k==='x'||e.target===focus.current)){e.preventDefault();begin(k==='x'?true:undefined);}
+        else if(latest.current?.demo&&(k==='z'||k==='x')){e.preventDefault();pending.current|=k==='z'?BV.a:BV.b;}
+      }
+    };
+    const up=(e:KeyboardEvent)=>keys.current.delete(e.key.length===1?e.key.toLowerCase():e.key);
+    const hide=()=>{
+      if(document.hidden&&current.current.started&&latest.current?.status!==GAME_OVER){clear();setPaused(true);}
+    };
+    const blur=()=>clear();
+    window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);
+    document.addEventListener('visibilitychange',hide);
+    return()=>{cancelAnimationFrame(req);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',hide);clear();void audio.current?.close().catch(()=>{});};
+  },[]);
+
+  const hold=(direction:Direction,e:PointerEvent<HTMLButtonElement>)=>{
+    if (e.button!==0||current.current.paused)return;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* still support the active button */ }
+    touches.current.set(e.pointerId,direction);
+  };
+  const release=(e:PointerEvent<HTMLButtonElement>)=>touches.current.delete(e.pointerId);
+  const done=frame?.status===GAME_OVER, running=Boolean(started&&frame&&!done);
+  const isPhysical=orientation==='cabinet';
+  const word=(j:string,e:string)=>l(language,j,e);
+  return <section ref={focus} tabIndex={-1} className="bv-pilot" data-bv={orientation} data-bv-fps={frame?.fps} data-bv-demo={frame?.demo ? 'yes' : undefined}
+      data-bv-phase={error?'error':!frame?'loading':paused?'paused':running?'active':started?'over':'ready'}
+      aria-label={word('魔法科のクリスタルラリー','Crystal Rally')}>
+   <header className="bv-header">
+     <div><small>{word('学習ローグ · 学園アーケード','LEARNING ROGUE · CAMPUS ARCADE')}</small>
+     <h1>{word('魔法科のクリスタルラリー','Crystal Rally')}</h1></div>
+     {onBack&&<button type="button" onClick={onBack}>{word('もどる','Back')}</button>}
+   </header>
+   <div className="bv-console">
+     <div className="bv-stats">
+       <span><small>{word('得点','SCORE')}</small> <strong data-bv-score>{frame?.score??0}</strong></span>
+       <span><small>{word('残りの球','BALLS')}</small> <strong data-bv-lives>{started ? frame?.balls ?? 0 : 5} / 5</strong></span>
+       <span><small>{word('残りの結晶','BRICKS')}</small> <strong>{running?frame?.bricksLeft:50} / 50</strong></span>
+       {running&&<button type="button" className="bv-menu" onClick={()=>{clear();setPaused(!paused);}}>{paused?word('つづける','Resume'):word('一時停止','Pause')}</button>}
+     </div>
+     <div className="bv-screen">
+       <Board frame={frame} mode={orientation}/>
+       {(!running||paused)&&<div className="bv-screen-message">
+         {error?word('ゲームを読み込めませんでした','Could not load the game'):!frame?word('準備中…','Loading…')
+           :paused?word('一時停止','Paused'):started?word('ゲーム終了','Game over'):word('結晶をぜんぶ割ろう','Break all 50 crystals')}
+         {started&&done&&<small>{word('全消し','Boards cleared')}: {frame?.boardsCleared??0}</small>}
+       </div>}
+       {running&&!paused&&frame?.status===BALL_LOST&&<p className="bv-drop" role="status">{word('次の球…','Next ball…')}</p>}
+       {running&&!paused&&frame?.demo&&<p className="bv-drop">{word('見本プレイ','Demonstration')}</p>}
+     </div>
+     {error?<button type="button" onClick={()=>reload(n=>n+1)}>{word('読み込みなおす','Retry loading')}</button>
+       : running ? <div className="bv-controls">
+           <button type="button" data-bv-steer="forward" disabled={paused}
+             onPointerDown={e=>hold('forward',e)} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
+             {isPhysical?word('↑ 上','↑ Up'):word('← 左','← Left')}
+           </button>
+           {frame?.demo&&<button type="button" disabled={paused} onClick={()=>{pending.current|=BV.a;}}>
+             {word('自分で操作','Take over')}
+           </button>}
+           <button type="button" data-bv-steer="back" disabled={paused}
+             onPointerDown={e=>hold('back',e)} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
+             {isPhysical?word('↓ 下','↓ Down'):word('→ 右','→ Right')}
+           </button>
+         </div>
+       : <div className="bv-setup">
+           <fieldset><legend>{word('画面の向き','Orientation')}</legend>
+             <button type="button" aria-pressed={isPhysical} onClick={()=>setOrientation('cabinet')}>{word('横向き（原版）','Original cabinet')}</button>
+             <button type="button" aria-pressed={!isPhysical} onClick={()=>setOrientation('vertical')}>{word('縦向き','Upright')}</button>
+           </fieldset>
+           <fieldset><legend>{word('スピード','Speed')}</legend>
+             <button type="button" aria-pressed={!fast} onClick={()=>setFast(false)}>{word('通常','Normal')}</button>
+             <button type="button" aria-pressed={fast} onClick={()=>setFast(true)}>{word('2倍','2×')}</button>
+           </fieldset>
+           <div className="bv-start-row">
+             <button type="button" aria-pressed={muted} onClick={()=>setMuted(!muted)}>{muted?word('音なし','Sound off'):word('音あり','Sound on')}</button>
+             <button type="button" aria-pressed={demo} onClick={()=>setDemo(!demo)}>{word('見本プレイ','Demonstration')}</button>
+             <button type="button" className="bv-launch" data-bv-start disabled={!frame} onClick={()=>begin()}>{started?word('もう一度','Play again'):word('スタート','Start')}</button>
+           </div>
+         </div>}
+     <p className="bv-help">{running?(isPhysical?word('押したまま移動。キーボードは ↑ ↓。','Hold to move. Keyboard: ↑ ↓.'):word('押したまま移動。キーボードは ← →。','Hold to move. Keyboard: ← →.'))
+       : word('5球で50個。すべて割ると次の盤面へ。','Five balls, 50 crystals. Clear the board to continue.')}</p>
+     <p className="bv-credit">{word('原作ロジック','Original game logic')}: <a href="https://github.com/boochow/breakout-v/tree/ef2570848c8b49373d887a5f67f716003eacb56d">Breakout‑V · boochow</a> · <a href={breakoutAssetUrl('licenses/boochow-breakout-v-MIT.txt')}>MIT</a></p>
+   </div>
+  </section>;
+}
