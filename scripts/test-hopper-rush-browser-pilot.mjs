@@ -31,7 +31,8 @@ try {
  await vite.listen();
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
  const url='http://127.0.0.1:'+vite.httpServer.address().port+'/hopper-pilot';
- const p=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
+ for (const [width,height] of [[844,390],[568,320],[390,844]]) {
+ const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true});
  const errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(12000);
  const card='[data-asr-library-entry="roof/hopper-spire-pilot"]';
  async function roof(){
@@ -46,7 +47,10 @@ try {
  await p.evaluate(()=>window.__seekSpire()); // Seek past earlier unrelated rounds only; external trial remains unmocked.
  await p.locator('[data-spire-phase="1"]').waitFor();
  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('learning-rogue:hopper-spire:v1')||'null')?.encountered);
- await p.screenshot({path:join(output,'spire-rush-actual-gameplay.png')});
+ const cabinet=p.locator('[data-spire-embedded] [data-pocket-native] .arduboy-console');await cabinet.waitFor();
+ assert.equal(await cabinet.getByRole('button').count(),4);
+ for(const b of await cabinet.getByRole('button').all()) assert(await b.evaluate(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),width+'x'+height+' '+await b.getAttribute('aria-label'));
+ await p.screenshot({path:join(output,'spire-rush-'+width+'x'+height+'.png')});
  await p.reload();
  await roof();assert.equal(await p.locator(card).isDisabled(),false);
  await p.locator(card).tap();
@@ -55,11 +59,13 @@ try {
  await p.locator('[data-spire-phase="4"]').waitFor();
  await p.getByRole('button',{name:'A 続ける'}).tap();
  await p.locator('[data-spire-phase="1"]').waitFor();
- await p.screenshot({path:join(output,'spire-encyclopedia-play.png')});
+ await p.screenshot({path:join(output,'spire-encyclopedia-'+width+'x'+height+'.png')});
  await p.getByRole('button',{name:'戻る',exact:true}).tap();
  await p.locator(card).waitFor();
  assert.equal(await p.locator(card).isDisabled(),false);
  assert.deepEqual(errs,[]);
+ await p.close();
+ }
  console.log('PASS genuine Rush trial triggers persistent encyclopedia unlock, full same-core play and pause/resume, across reload.');
 } finally{
  await browser?.close();await vite?.close();

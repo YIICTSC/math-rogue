@@ -94,3 +94,10 @@
  .asr-cabinet>.asr-controller .asr-ab-buttons button{width:62px;height:62px}
  .asr-cabinet>.asr-controller .asr-ab-buttons button[data-asr-button=a]{width:72px;height:72px;margin:0}
 }
+
+/* Compact landscape has no room for a locked-height grid below two filter rows.
+   Let the whole library scroll while the title/back bar stays fixed. */
+@media (orientation:landscape) and (max-height:360px) {
+ .asr-chapter-menu:has(>.asr-practice-grid){overflow:auto;overscroll-behavior:contain}
+ .asr-chapter-menu>.asr-practice-grid{flex:none;overflow:visible}
+}
