@@ -6,7 +6,7 @@ const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-u
 const launched=[];
 try{
 const cases=[
- {query:'maze',re:/maze\s*rider/i,alias:'MazeRider'},
+ {query:'maze',re:/maze\s*(?:runner|rider)/i,alias:'MazeRider'},
  {query:'magari',re:/chie.*magari/i,alias:'ChieMagariIta'},
 ];
 const results=await Promise.allSettled(cases.map(async spec=>{
