@@ -42,13 +42,13 @@ tick(1,A);assert.equal(g(2),1);tick(1);assert.equal(g(3),resting+1);
 run('r',0,0,3);tick(16,L);assert.equal(g(8),4);tick(18,R);assert.equal(g(8),22);
 tick(16,U);assert.equal(g(9),4);tick(18,D);assert.equal(g(9),36);
 const match=[];
+const authoredShots=[[[2,3],[2,3],[0,3],[2,3]],[[0,-1],[0,-1],[0,-1],[0,-1]],[[0,3],[2,3],[0,3],[2,3]],[[2,3],[0,-1],[0,-1],[2,3]]];
 for(let arena=0;arena<4;arena++){
  run('r',arena,0,3);
  for(let point=1;point<=4;point++){
   while(g(17)>0)tick(1);
-  if(arena===3&&g(7)>0){tick(2,R);tick(3,D);}
-  else if(g(7)>0)tick(3,D);
-  else tick(1,U);
+  const [dx,dy]=authoredShots[arena][point-1];
+  if(dx)tick(Math.abs(dx),dx<0?L:R);if(dy)tick(Math.abs(dy),dy<0?U:D);
   tick(1,B);
   const result=waitScore();
   assert(result.right,`stage ${arena} round ${point} authentic shot went to wrong goal`);
