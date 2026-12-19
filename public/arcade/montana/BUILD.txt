@@ -1,0 +1,7 @@
+Montana：学園のカード文庫 / Montana: Academy Card Library
+Original Montana card move: Frank van de Ven ©2026, MIT.
+Upstream revision: https://github.com/FrankVanDeVen/Montana/tree/35810a194a4cbe2ae71d4fb663dc78ebd32cb218
+Complete notice: ../../licenses/frank-van-de-ven-montana-MIT.txt
+No upstream data.h, card art, font, visual assets, original menu or ROM included.
+Build with Ubuntu clang 21.1.8 and scripts/build-pocket-montana.sh.
+SHA-256 core.wasm: 137e73b7475f1c1917defff8338d0251b01fafca48ac2c0c8b8af19b55ee7264

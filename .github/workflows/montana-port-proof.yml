@@ -34,8 +34,4 @@ jobs:
           node scripts/test-pocket-montana.mjs /tmp/montana-native /tmp/montana-port.wasm
           sha256sum /tmp/montana-port.wasm
           clang++ --version | head -1
-          if [ -f public/arcade/montana/core.wasm ]; then
-            cmp /tmp/montana-port.wasm public/arcade/montana/core.wasm
-          else
-            echo "MONTANA_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/montana-port.wasm)"
-          fi
+          cmp /tmp/montana-port.wasm public/arcade/montana/core.wasm
