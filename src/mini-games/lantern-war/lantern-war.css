@@ -636,3 +636,17 @@
 @media (max-height:600px) and (orientation:landscape){
  .lw-root .lw-camp-main .lw-formation{align-self:start}
 }
+
+/* Short bust sources sit just below the lead eyeline, not under the captions.
+   Feather only the already cropped edge, leaving faces and shoulder detail opaque. */
+.lw-story-cast .lw-story-compact-portrait{
+ margin-top:calc(28px + var(--lw-story-stance));
+ mask-image:linear-gradient(to bottom,#000 calc(var(--lw-story-feather) - 8%),transparent var(--lw-story-feather));
+}
+@media(max-width:600px) and (orientation:portrait){
+ .lw-story-cast [data-story-portrait]{width:200%;max-width:400px;margin-top:clamp(48px,20dvh,170px)}
+ .lw-story-cast .lw-story-compact-portrait{margin-top:calc(clamp(48px,20dvh,170px) + var(--lw-story-stance))}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .lw-story-cast .lw-story-compact-portrait{margin-top:calc(var(--lw-story-stance) * .6)}
+}
