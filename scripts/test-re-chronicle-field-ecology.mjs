@@ -39,6 +39,8 @@ assert.equal(holds,1,'a braced shield blocks the lullaby');
 const shielded=arrive('resonanceGallery'),ro=shielded.field.mobs.find(x=>x.kind==='kilnrook');grantFieldItem(shielded.progress,'ceramicCape');equipFieldItem(shielded.progress,'armor','ceramicCape');assert.equal(wardElement(shielded.progress),'gleam');
 Object.assign(ro,{phase:'strike',time:30,stagger:0});Object.assign(shielded.player,{x:ro.x,y:ro.y,invulnerable:0});let contact=0;
 tickField(shielded,(g,d,p)=>{contact=p;g.player.invulnerable=10},()=>false,4);assert.equal(contact,1);assert.equal(shielded.player.invulnerable,22);assert.deepEqual(fieldDefense({},'gleam',2),{power:2,extraGrace:0});
+assert.deepEqual(restoreFolio({seen:['wisp','unknown','foldhare','wisp']}).seen,['wisp','foldhare']);
+assert.deepEqual(restoreEco(['flyMask','unknown','rimeLace','flyMask']),['flyMask','rimeLace']);
 assert.deepEqual(restoreEco(['bad','rimeLace','rimeLace']),['rimeLace']);assert.deepEqual(restoreFolio({seen:['wisp'],seenForms:['bad'],wins:{}}).seenForms,undefined);
 const old=arrive('court');for(let i=0;i<5;i++)stepChronicle(old,neutralInput);assert.equal(old.progress.folio,undefined);assert.equal(old.progress.cleared,true);
 console.log('PASS: four real local habitats, independent observed-only records, distinct tells/leap/rush/projectile, field elemental hits/wards, shields and save/reload.');

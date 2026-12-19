@@ -34,5 +34,11 @@ export const formStride=(f:EcoForm|undefined,time:number,base:number)=>f==='flyM
 export const formRest=(f:EcoForm|undefined)=>f==='lensCrab'?74:44;
 export const formShotSpeed=(f:EcoForm|undefined)=>f==='rimeLace'?1.65:2.4;
 export type RecordedEco={seenForms?:EcoForm[]};
-export function restoreEco(raw:unknown):EcoForm[]{return Array.isArray(raw)?FORMS.filter(k=>raw.includes(k)):[]}
+/** Keep first-sighting order in saves; reject unknowns and store each known discovery once. */
+export function restoreDiscoveries<T extends string>(raw:unknown,known:readonly T[]):T[]{
+ const kept=new Set<T>();
+ if(Array.isArray(raw))for(const k of raw){if(known.includes(k)){kept.add(k);if(kept.size===known.length)break}}
+ return [...kept];
+}
+export function restoreEco(raw:unknown):EcoForm[]{return restoreDiscoveries(raw,FORMS)}
 export function noteForm(book:RecordedEco|undefined,k?:EcoForm){if(!k||!book||book.seenForms?.includes(k))return false;(book.seenForms??=[]).push(k);return true}

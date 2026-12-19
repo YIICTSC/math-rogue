@@ -42,7 +42,7 @@ jobs:
       - run: |
           for script in scripts/test-re-chronicle-{survey-kit,companions,waystations,save-slots,dungeons2,hundred-party}.mjs; do node "$script"; done
       - run: |
-          for script in scripts/test-re-chronicle-{mobility,score-pack,field-journal}.mjs; do node "$script"; done
+          for script in scripts/test-re-chronicle-{mobility,score-pack,field-journal,field-ecology}.mjs; do node "$script"; done
       - name: Validate the stock soundtrack and technique journal
         run: |
           RC_MUSIC_ASSET_ROOT=public node scripts/test-re-chronicle-music.mjs

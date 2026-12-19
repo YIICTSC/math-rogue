@@ -1,4 +1,4 @@
-import {ECO_FORMS,restoreEco,type RecordedEco} from './fieldEcology.ts';
+import {ECO_FORMS,restoreDiscoveries,restoreEco,type RecordedEco} from './fieldEcology.ts';
 /** Original field journal. It records encounters, not the identity of unseen enemies or their loot. */
 import type {ChronicleProgress} from './save.ts';
 export const FIELD_NOTES_KINDS=['nibkin','foldhare','wisp','bellback','skimmer','kilnrook'] as const;
@@ -9,7 +9,7 @@ export const emptyFolio=():ChronicleFolio=>({ink:0,rubbings:0,xp:0,seen:[],wins:
 const bounded=(v:unknown,max:number)=>typeof v==='number'&&Number.isInteger(v)?Math.max(0,Math.min(max,v)):0;
 export function restoreFolio(raw:unknown):ChronicleFolio|undefined{
  if(!raw||typeof raw!=='object')return;const r=raw as Partial<ChronicleFolio>,f=emptyFolio();
- f.seen=FIELD_NOTES_KINDS.filter(k=>Array.isArray(r.seen)&&r.seen.includes(k));if(!f.seen.length)return;
+ f.seen=restoreDiscoveries(r.seen,FIELD_NOTES_KINDS);if(!f.seen.length)return;
  const forms=restoreEco(r.seenForms).filter(k=>f.seen.includes(ECO_FORMS[k].kind));if(forms.length)f.seenForms=forms;
  for(const k of f.seen){const n=bounded(r.wins?.[k],999);if(n)f.wins[k]=n}
  // XP is determined by demonstrated wins only; extra save keys and negative values have no effect.
