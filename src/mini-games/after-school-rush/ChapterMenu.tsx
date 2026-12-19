@@ -8,6 +8,7 @@ import { GENRES, type Genre } from './originals/model';
 import { visualFor } from './visuals';
 import { chapterCast } from './direction';
 import { DASH_HERO_ART } from '../go-home-dash/heroes';
+import { POCKET_RUSH_ENTRIES } from './rushRotation';
 import type { Mode } from './engine';
 
 type Props = {
@@ -27,7 +28,8 @@ export default function ChapterMenu({ view, chapter, setChapter, scores, discove
   const [endless,setEndless]=useState(false);
   const theme = THEMES[chapter];
   const practice = view === 'practice';
-  const entries = genre ? CATALOG.filter(entry => entry.game.genre === genre) : chapterEntries(chapter);
+  const practiceCatalog = [...CATALOG,...POCKET_RUSH_ENTRIES];
+  const entries = !practice ? chapterEntries(chapter) : practiceCatalog.filter(entry => genre ? entry.game.genre === genre : entry.chapter === chapter);
   const chapterTitle = (index: number) => `${String(index + 1).padStart(2, '0')} · ${l(...THEMES[index].name)}`;
   return <section className="asr-practice asr-chapter-menu">
     <div className="asr-chapter-heading">
@@ -36,7 +38,7 @@ export default function ChapterMenu({ view, chapter, setChapter, scores, discove
         <h1>{practice ? l('お題図鑑', 'Game Library', 'おだいずかん')
           : l('消えた文化祭の鐘', 'The Missing Festival Chime', 'きえた ぶんかさいの かね')}</h1>
       </div>
-      <b>{practice ? `${discovered.length} / ${CATALOG.length}` : `${scores.filter(Boolean).length} / ${THEMES.length}`}</b>
+      <b>{practice ? `${discovered.length + POCKET_RUSH_ENTRIES.length} / ${practiceCatalog.length}` : `${scores.filter(Boolean).length} / ${THEMES.length}`}</b>
     </div>
     <nav className="asr-chapter-tabs" aria-label={l('章を選ぶ', 'Choose chapter', 'しょうを えらぶ')}>
       {THEMES.map((item, i) => {
@@ -49,7 +51,7 @@ export default function ChapterMenu({ view, chapter, setChapter, scores, discove
       })}
     </nav>
     {practice ? <>
-      <p className="asr-library-explainer">{l('ストーリーで一度遊んだお題が解禁されます。ミスしても登録！', 'Play a game in Story to unlock it here. A miss still counts!', 'ストーリーで いちど あそんだ おだいが ひらきます。ミスしても とうろく！')}</p>
+      <p className="asr-library-explainer">{l('ストーリーで遊んだお題が解禁されます。新作のポケット風お題は最初から遊べます。', 'Play a game in Story to unlock it here. New Pocket-inspired originals are available right away.', 'ストーリーで あそんだ おだいが ひらきます。ポケットふうの しんさくは すぐ あそべます。')}</p>
       <div className="asr-library-filter"><label><span>{l('遊ぶモード','Play mode','あそぶモード')}</span><select aria-label={l('遊ぶモード','Play mode','あそぶモード')} value={endless?'endless':'practice'} onChange={e=>setEndless(e.target.value==='endless')}><option value="practice">{l('1回練習','Single practice','1かいれんしゅう')}</option><option value="endless">{l('ミスまでエンドレス','Endless until a miss','ミスまでエンドレス')}</option></select></label>
         <label>
           <span>{l('遊び方から探す', 'Browse by play style', 'あそびかたから さがす')}</span>
@@ -64,7 +66,7 @@ export default function ChapterMenu({ view, chapter, setChapter, scores, discove
         {entries.map(entry => {
           const entryTheme = THEMES[entry.chapter];
           const [, , prop] = visualFor(entry);
-          const locked = !discovered.includes(entry.key);
+          const locked = !discovered.includes(entry.key) && !POCKET_RUSH_ENTRIES.some(item => item.key === entry.key);
           return <button type="button" key={entry.key} data-asr-library-entry={entry.key} data-asr-locked={locked}
             disabled={locked} onClick={() => { if (!locked) launch({ kind: 'practice', entry, endless }); }}
             style={{ '--card-color': entry.game.boss ? '#ffb4b7' : entryTheme.color } as CSSProperties}>

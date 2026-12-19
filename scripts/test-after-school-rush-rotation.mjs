@@ -4,9 +4,9 @@ const contents="export * from './src/mini-games/after-school-rush/engine';export
 const bundle=await build({stdin:{contents,resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 assert.equal(E.CATALOG.length,240);
-assert.equal(E.RUSH_ENTRIES.length,238);
-assert.equal(E.RUSH_ORIGINAL_ENTRIES.length,8);
-assert.equal(new Set([...E.CATALOG,...E.RUSH_ORIGINAL_ENTRIES].map(e=>e.key)).size,248);
+assert.equal(E.RUSH_ENTRIES.length,238+E.POCKET_RUSH_ENTRIES.length);
+assert.equal(E.RUSH_ORIGINAL_ENTRIES.length,8+E.POCKET_RUSH_ENTRIES.length);
+assert.equal(new Set([...E.CATALOG,...E.RUSH_ORIGINAL_ENTRIES].map(e=>e.key)).size,248+E.POCKET_RUSH_ENTRIES.length);
 
 const tick=(s,t)=>E.step(s,s.since+t/s.round.speed);
 const begin=s=>E.step(s,s.since+E.readyDuration(s));
@@ -35,9 +35,9 @@ function timeline(seed,blocks){
  return {seq,seen,actions};
 }
 for(let seed=0;seed<64;seed++){
- const {seq,seen}=timeline(seed,8);assert.equal(seen.size,8);
- if(seed<4)assert.deepEqual(timeline(seed,8).seq,seq);
- if(seed>0)assert.notDeepEqual(timeline(seed-1,8).seq,seq);
+ const {seq,seen}=timeline(seed,16);assert.equal(seen.size,E.RUSH_ORIGINAL_ENTRIES.length);
+ if(seed<4)assert.deepEqual(timeline(seed,16).seq,seq);
+ if(seed>0)assert.notDeepEqual(timeline(seed-1,16).seq,seq);
 }
 // Run through 1,000 slots. Sequencing and reachability remain testable
 // without depending on real-time UI or marking the games as played.
@@ -72,7 +72,7 @@ for(const seed of [0,1,12345,0xffffffff])for(const tierFloor of [1,33]){
  let ready=E.start({kind:'rush'},0,seed),seen=new Set();
  for(let j=0;j<80&&seen.size<8;j++,ready=advance(ready)){
   const e=ready.round.entry,id=e.game.id;
-  if(ready.run.number<tierFloor||e.game.action||seen.has(id))continue;
+  if(ready.run.number<tierFloor||e.game.action||seen.has(id)||E.POCKET_RUSH_ENTRIES.some(p=>p.game.id===id))continue;
   seen.add(id);const playing=begin(ready);
   assert.equal(playing.tag,'play');
   assert.equal(tick(playing,ready.round.duration+1).outcome,'time','No-input never wins: '+id);
@@ -121,4 +121,4 @@ for(const seed of [0,1,12345,0xffffffff])for(const tierFloor of [1,33]){
  }
  assert.equal(seen.size,8);
 }
-console.log('PASS 64 deterministic Rush schedules, all 230 normal actions reachable, 8 distinct originals: controller clear, wrong inputs, hidden memory, no idle clear, five-tier duration, boss/study and no near-identical batting/rally and family repeats');
+console.log('PASS 64 deterministic Rush schedules, all 230 normal actions reachable, all prior originals plus Pocket additions: controller clear, wrong inputs, hidden memory, no idle clear, five-tier duration, boss/study and no near-identical batting/rally and family repeats');

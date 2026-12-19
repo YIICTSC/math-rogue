@@ -1,0 +1,47 @@
+/* Pocket puzzle graphics use their own tile shapes and palettes. */
+.asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]) .asr-field{
+  --asr-grid: #b7caf5;
+  --asr-floor: #30426f;
+}
+.asr-original[data-game="roof/comet-ink-relay"] .asr-field{
+  --asr-grid: #bed9e3;
+  --asr-floor: #3b446c;
+}
+.asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]) .asr-original-controls{
+  max-inline-size: 37rem;
+  margin-inline: auto;
+}
+.asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]) .asr-original-controls button {
+  border-radius:.38rem;
+  border-color:#6072a4;
+  color:#eef2ff;
+  background:#192744;
+  font-variant-numeric:tabular-nums;
+  box-shadow:inset 0 0 0 1px #a6b9f322,0 2px 0 #0a132c;
+}
+.asr-original[data-game="roof/comet-ink-relay"] .asr-original-controls button {
+  border-color:#7c7db7;
+  background:linear-gradient(145deg,#34294d,#192641);
+}
+.asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]) .asr-original-controls button[data-mark="good"] {
+  color:#edfff5;
+  background:#174c44;
+  border-color:#67c8a2;
+}
+.asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]) .asr-original-controls button[data-mark="warn"] {
+  color:#ffe4a0;
+  border-color:#b78e5a;
+}
+.asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]) .asr-original-controls button[data-mark="muted"] {
+  color:#b1b8cc;
+  background:#151b2e;
+}
+.asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]) .asr-original-controls button:is(:focus-visible,[data-asr-cursor]){
+  outline:2px solid #ffd38e;
+  outline-offset:-3px;
+}
+.asr-original:is([data-game="lab/twin-signal-patch"],[data-game="roof/comet-ink-relay"]) .asr-original-controls button kbd{
+  color:#dbe4ff;
+  background:#10192e;
+}
+
