@@ -81,7 +81,8 @@ try {
   }
   await proof('in-progress');
   for(const d of [4,8,8,1])await pressed(d);
-  assert.equal(await host.locator('[data-pp-level]').innerText(),'1','three flags move into the second authored level');
+  assert.equal(await host.locator('[data-pp-level]').getAttribute('data-pp-level'),'1','three flags move into the second authored level');
+  assert.equal((await host.locator('[data-pp-level]').innerText()).trim(),embedded?'1':'2','the visible full-game floor number is 1-based');
   assert.equal(await getScore(),15);
   if(embedded){
    assert.equal(await status(),'won');const values=await page.locator('[data-pp-signals]').innerText();

@@ -174,7 +174,8 @@ export default function PawnPathPilot({onBack,coreBytes,language='ja',palette='o
    </header>}
    <div className="pp-stats">
     <span>{t('のこり','Lives')} <strong data-pp-hp>{frame?.hp??8}</strong></span>
-    <span>{t('ステージ','Stage')} <strong data-pp-level>{frame?.level??0}</strong>{embedded?' / 1':frame&&frame.mode>0?` / ${frame.limit}`:''}</span>
+    <span>{embedded?t('踏破','Cleared'):t('ステージ','Stage')} <strong data-pp-level={frame?.level??0}>
+      {embedded?frame?.level??0:frame?Math.min(frame.limit,frame.level+1):'–'}</strong>{embedded?' / 1':frame&&frame.mode>0?` / ${frame.limit}`:''}</span>
     <span>{t('消えている旗','Unlit flags')} <strong data-pp-left>{frame?.unlit??0}</strong></span>
     <span>{t('得点','Score')} <strong data-pp-score>{frame?.score??0}</strong></span>
    </div>
