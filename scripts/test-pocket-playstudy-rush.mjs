@@ -33,16 +33,15 @@ const results=await Promise.allSettled(cases.map(async spec=>{
  // Device buttons via trusted Playwright CSS/keyboard, no ROM access or instrumentation.
 try{
  const press=async code=>{await page.locator('[data-arduboy-key='+code+']').click({delay:135,timeout:4000});};
- await capture('boot');await page.waitForTimeout(5500);await capture('title');
- await press('KeyA');await page.waitForTimeout(400);await capture('title-A');
- await press('KeyA');await page.waitForTimeout(400);await capture('A-again');
- await press('KeyB');await capture('B-toggle-light');
- await tap('ArrowRight',100);await capture('right-1');
- await tap('ArrowRight',100);await capture('right-2');
- await tap('ArrowDown',100);await capture('down-1');
- await press('KeyA');await capture('select');
- await press('KeyA');await capture('rotate');
- await press('KeyB');await capture('B-toggle-light-2');
+ await capture('boot');await page.waitForTimeout(5100);
+ await press('KeyA');await page.waitForTimeout(500);await capture('stage-1-off');
+ for(const [direction,delay] of [['Right',105],['Right',105],['Right',105],['Right',850],['Up',105],['Up',760],['Left',105],['Down',760]]){
+  await tap('Arrow'+direction,delay);await capture(direction+'-'+delay);
+ }
+ await press('KeyA');await capture('select-at-cursor');
+ await press('KeyA');await capture('rotate-at-cursor');
+ await press('KeyB');await capture('beam-after');
+ await press('KeyB');await capture('beam-off');
  launched.push(spec.alias);
  }finally{await page.close();}
 }));
