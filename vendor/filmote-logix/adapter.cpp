@@ -101,7 +101,7 @@ void populate(){
  if(pinOwner==cursor){
    pin=(pin+1)%3;
    if(pin==1&&!inputExists(cursor,1))pin=2;
- }else if(picked!=0||cursor!=4){pin=0;}
+ }else{pin=(picked==0&&cursor==4&&!islevelFullyWired(&level,wires))?1:0;}
  pinOwner=cursor;
  if(cursor>=9)pin=0;
  if(pin==2){
