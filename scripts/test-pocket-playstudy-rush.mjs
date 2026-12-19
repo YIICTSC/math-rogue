@@ -33,22 +33,17 @@ const results=await Promise.allSettled(cases.map(async spec=>{
  // Device buttons via trusted Playwright CSS/keyboard, no ROM access or instrumentation.
 try{
  const press=async code=>{await page.locator('[data-arduboy-key='+code+']').click({delay:135,timeout:4000});};
- await capture('boot');await page.waitForTimeout(5300);await capture('title');
+ await capture('boot');await page.waitForTimeout(5100);await capture('title');
  if(spec.alias==='ArduSkiing'){
-   await press('KeyA');await page.waitForTimeout(500);await capture('A-title');
-   await press('KeyB');await page.waitForTimeout(700);await capture('B');
-   await page.waitForTimeout(5200);await capture('countdown-done');
-   await tap('ArrowLeft',350);await capture('left');
-   await tap('ArrowRight',450);await capture('right');
-   await page.waitForTimeout(2100);await capture('after-flags');
+   await press('KeyB');await page.waitForTimeout(350);await capture('B-alone');
+   await page.waitForTimeout(5300);await capture('after-countdown');
+   for(let i=1;i<=5;i++){await page.waitForTimeout(700);await capture('steady-'+i);}
  }else{
-   await press('KeyA');await page.waitForTimeout(450);await capture('A-title');
-   await press('KeyA');await page.waitForTimeout(450);await capture('A-again');
-   await tap('ArrowRight',100);await capture('right');
-   await page.keyboard.down('z');await tap('ArrowRight',120);await page.keyboard.up('z');await capture('A-right-wire');
-   await page.keyboard.down('x');await tap('ArrowDown',120);await page.keyboard.up('x');await capture('B-down-gate');
-   await page.keyboard.down('x');await tap('ArrowUp',120);await page.keyboard.up('x');await capture('B-up-gate');
-   await tap('ArrowRight',850);await capture('right-hold');
+   await press('KeyA');await page.waitForTimeout(300);await press('KeyA');await page.waitForTimeout(450);await capture('board');
+   await page.keyboard.down('z');await page.waitForTimeout(150);await tap('ArrowRight',680);await page.keyboard.up('z');await capture('wire-held-right');
+   for(let j=1;j<=4;j++){await tap('ArrowRight',780);await capture('repeat-right-'+j);}
+   await press('KeyA');await page.waitForTimeout(450);await capture('right-side-A');
+   await press('KeyB');await page.waitForTimeout(450);await capture('right-side-B');
  }
  launched.push(spec.alias);
  }finally{await page.close();}
