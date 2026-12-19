@@ -40,12 +40,23 @@ try{
   const go=async(query='')=>{
    await p.goto(root+query,{waitUntil:'domcontentloaded'});
    await button(p,'ミニゲーム').waitFor({timeout:90000});
-   for(const name of ['あとで','後で','ランキングに参加しない','あとで決める']){
-    const popup=p.getByText(name,{exact:true}).filter({visible:true}).first();
-    if(await popup.isVisible())await popup.click({timeout:1500}).catch(()=>{});
-   }
   };
-  const open=async()=>{await button(p,'ミニゲーム').click();await p.locator('.mini-launch-grid').waitFor();};
+  const open=async()=>{
+   for(let tries=0;tries<65;tries++){
+    const notice=p.locator('[role=dialog][aria-labelledby=web-play-limit-title]');
+    if(await notice.isVisible()){await notice.getByRole('button',{name:'わかった！'}).click();continue;}
+    const grade=p.locator('[data-gamepad-initial-scope="student-grade"] [data-gamepad-zone="student-grade-options"][data-gamepad-order="0"]').first();
+    if(await grade.isVisible()&&await grade.click({timeout:1300}).then(()=>true,()=>false))continue;
+    const later=p.getByRole('button',{name:/^(あとで|後で|あとで決める|あとで きめる|ランキングに参加しない|ランキングに さんかしない)$/}).first();
+    if(await later.isVisible()&&await later.click({timeout:1200}).then(()=>true,()=>false))continue;
+    const mini=button(p,'ミニゲーム');
+    if(await mini.isVisible()&&await mini.click({timeout:1500}).then(()=>true,()=>false)){
+     if(await p.locator('.mini-launch-grid').waitFor({timeout:3500}).then(()=>true,()=>false))return;
+    }
+    await p.waitForTimeout(400);
+   }
+   throw Error('Could not open regular mini-game menu: '+(await p.locator('body').innerText()).slice(0,2000));
+  };
   const storage=()=>p.evaluate(([r,g])=>[localStorage.getItem(r),localStorage.getItem(g)],[recent,pocket]);
   await go('?play=after-school-rush&miniGame=AFTER_SCHOOL_RUSH&debug=1');
   assert.equal(await p.locator('[data-recent-mini-game-id=AFTER_SCHOOL_RUSH]').count(),0);
@@ -59,13 +70,13 @@ try{
 
   await go('?adminDebug=1');await open();assert.equal(await tile.count(),1,'only official debug enables its one tile');
   await tile.click();
-  const confirm=button(p,'この条件で開始'),arithmetic=button(p,/1ケタのたし算/).first(),archive=button(p,'お題図鑑');
-  await Promise.any([confirm.waitFor(),arithmetic.waitFor(),archive.waitFor()]);
-  if(!await archive.isVisible()){
-   if(!await confirm.isVisible()||!await confirm.isEnabled())await arithmetic.click();
-   await confirm.click();
-  }
-  await archive.waitFor();
+  const picker=p.locator('[data-gamepad-initial-scope^=mode-selection-]').first();
+  await picker.waitFor();
+  const math=picker.getByRole('button',{name:/^(計算|けいさん)$/}).first();
+  if(await math.isVisible())await math.click();
+  await picker.getByRole('button',{name:/1(?:けた|ケタ).*(?:たしざん|たし算)/}).first().click();
+  await picker.getByRole('button',{name:/この(?:条件|じょうけん)で\s*(?:開始|かいし|はじめる)/}).first().click();
+  await button(p,'お題図鑑').waitFor();
   await button(p,'お題図鑑').click();await button(p,/07/).click();
   const unlocked=p.locator('[data-asr-library-entry="gym/pocket-breakout-v"]');
   await unlocked.waitFor();assert.equal(await unlocked.isDisabled(),false,'earlier earned full edition remains accessible in debug');
