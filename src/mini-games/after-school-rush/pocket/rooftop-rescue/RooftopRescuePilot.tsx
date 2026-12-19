@@ -189,7 +189,7 @@ export default function RooftopRescuePilot({onBack,coreBytes,language='ja',palet
    :f.state===ROOF_TITLE?'ready':f.state===ROOF_INTRO?'intro':f.state===ROOF_WAIT_END||f.state===ROOF_OVER?'over':'active';
  const menuWords:readonly RoofWord[]=[audio?'soundOn':'soundOff',f?.state===ROOF_TITLE?'ready':'end','reset','credits'];
  const dirLabels={up:words('上・ロープを上げる','Up · reel in'),left:words('左','Left'),down:words('下・ロープを下ろす','Down · lower rope'),right:words('右','Right')};
- return <section className="rr-pilot arduboy-device" aria-label={words('魔法科・屋上救助隊','Academy Rooftop Rescue')}
+ return <section lang={language} className="rr-pilot arduboy-device" aria-label={words('魔法科・屋上救助隊','Academy Rooftop Rescue')}
   data-rr-phase={phase} data-rr-embedded={embedded||undefined} data-rr-frame={f?.frame} data-rr-stop={f?.aircraft.stop}
   data-rr-moving={f?.aircraft.moving} data-rr-onboard={f?.aircraft.onboard} data-rr-grabbed={f?.rope.occupied} data-rr-rope-length={f?.rope.length}>
   {!embedded&&<header><div><small>{words('学習ローグ · 学園アーケード','LEARNING ROGUE · CAMPUS ARCADE')}</small>

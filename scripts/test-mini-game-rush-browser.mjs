@@ -74,7 +74,7 @@ try {
       // share the timing pool. The first round is still played to completion.
       const lensSeed = await p.evaluate(async()=>{
         const {rushSpecial}=await import('/src/mini-games/after-school-rush/rushRotation.ts');
-        const seed=Array.from({length:1024},(_,i)=>i).find(s=>rushSpecial(s,0,1).game.id==='lens-focus');
+        const seed=Array.from({length:1024},(_,i)=>Math.imul(i,2654435761)>>>0).find(s=>rushSpecial(s,0,1).game.id==='lens-focus');
         if(seed===undefined)throw new Error('No ordinary second-round Lens seed');
         Math.random=()=>seed/2**32;
         return seed;

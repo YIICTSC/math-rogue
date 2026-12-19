@@ -19,7 +19,7 @@ try {
   server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'hopper-fixture',enforce:'pre',transform(code,id){
    if(!id.endsWith('/after-school-rush/AfterSchoolRush.tsx'))return;
    return code.replace("import { rushCategory } from './rushRotation';","import { rushCategory,rushSpecial } from './rushRotation';")
-    .replace('  const game = active ?', `  (window as any).__seekLicensed=(key:string)=>{ const boot=stageRef.current; if((boot.tag!=='ready'&&boot.tag!=='play')||boot.run.mode.kind!=='rush')throw Error('Start normal Mix Rush before seeking.'); const picks=[1,3,5] as const; const seed=Array.from({length:500},(_,i)=>i).find(x=>picks.some(slot=>rushSpecial(x,0,slot).key===key)); if(seed===undefined)throw Error('No real scheduled Pocket trial'); const t=performance.now();let session=start({kind:'rush'},t,seed);for(let round=1;round<8;round++){ if(session.tag!=='ready')throw Error('Expected a real ready round');if(session.round.entry.key===key){show(session);return;}session=step({...session,tag:'feedback',outcome:'clear',since:t-2000},t); }throw Error('Real scheduled Pocket trial was not reached'); };\n  const game = active ?`);
+    .replace('  const game = active ?', `  (window as any).__seekLicensed=(key:string)=>{ const boot=stageRef.current; if((boot.tag!=='ready'&&boot.tag!=='play')||boot.run.mode.kind!=='rush')throw Error('Start normal Mix Rush before seeking.'); const picks=[1,3,5] as const; const seed=Array.from({length:500},(_,i)=>Math.imul(i,2654435761)>>>0).find(x=>picks.some(slot=>rushSpecial(x,0,slot).key===key)); if(seed===undefined)throw Error('No real scheduled Pocket trial'); const t=performance.now();let session=start({kind:'rush'},t,seed);for(let round=1;round<8;round++){ if(session.tag!=='ready')throw Error('Expected a real ready round');if(session.round.entry.key===key){show(session);return;}session=step({...session,tag:'feedback',outcome:'clear',since:t-2000},t); }throw Error('Real scheduled Pocket trial was not reached'); };\n  const game = active ?`);
   },configureServer(server){server.middlewares.use('/hopper-pilot',async(_req,res)=>{
    res.setHeader('Content-Type','text/html');res.end(await server.transformIndexHtml('/hopper-pilot','<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/'+fixture+'"></script></html>'));
   });}}]});
@@ -29,7 +29,7 @@ try {
  const save='learning-rogue:licensed-pocket-wave:v1';
  const modes=[
   {id:'yard/pocket-cloudgarden',chapter:/04/,shell:'.cloudgarden-pilot',type:'cloud',attr:'data-cloudgarden-',keys:{1:'ArrowLeft',2:'ArrowRight',16:'z',32:'x'},control:'data-cloudgarden-control',title:'[data-cloudgarden-phase="0"]'},
-  {id:'roof/pocket-rooftop-rescue',chapter:/09/,shell:'.rooftop-rescue-pilot',type:'roof',attr:'data-rr-',keys:{1:'ArrowUp',2:'ArrowLeft',4:'ArrowDown',8:'ArrowRight',16:'z',32:'x'},control:'data-rr-key',title:'[data-rr-phase="ready"]'},
+  {id:'roof/pocket-rooftop-rescue',chapter:/09/,shell:'.rr-pilot',type:'roof',attr:'data-rr-',keys:{1:'ArrowUp',2:'ArrowLeft',4:'ArrowDown',8:'ArrowRight',16:'z',32:'x'},control:'data-rr-key',title:'[data-rr-phase="ready"]'},
  ];
  for(const [width,height,touch] of [[1280,800,false],[390,844,true],[568,320,true]])for(const mode of modes){
   const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch});
@@ -86,7 +86,7 @@ try {
   assert.deepEqual(await saved(),{best:0});await proof('rush-kana');
   await p.reload();await library();assert.equal(await card.isDisabled(),false);await act(card);
   assert.equal(await p.locator('[data-licensed-embedded]').count(),0);
-  await reach(async()=>await host.locator(mode.title).count()+Number(await p.locator(mode.title).count())>0,'unlocked full title');
+  await reach(async()=>await p.locator(mode.title).count()>0,'unlocked full title');
   await tap(16);await reach(async()=>await attr('phase')===(mode.type==='cloud'?'2':'active'),'full native rules');
   await proof('full-kana');
   await act(p.getByRole('button',{name:/^(戻る|もどる)$/}));await card.waitFor();assert.equal(await card.isDisabled(),false);

@@ -62,6 +62,21 @@ export const rushCategory=(entry:Entry):RushCategory=>categories.get(entry.key)?
 
 const specials=['observation','memory','timing','planning'] as const;
 const blocksPerCycle=specials.length;
+// Mix the title-pool seed independently: the category and title shuffles otherwise
+// reuse correlated low bits of the same LCG and can starve a title early in a run.
+function mixTitleBits(x:number):number{
+ x=Math.imul(x^(x>>>16),0x85ebca6b);
+ x=Math.imul(x^(x>>>13),0xc2b2ae35);
+ return (x^(x>>>16))>>>0;
+}
+function shuffleTitlePool<T>(items:readonly T[],seed:number,cycle:number,categoryIndex:number):T[]{
+ const result=[...items];let value=mixTitleBits(seed^Math.imul(cycle+1,19349663)^Math.imul(categoryIndex+1,2654435761));
+ for(let i=result.length-1;i>0;i--){
+  value=mixTitleBits((value+2654435761)>>>0);
+  const j=value%(i+1);[result[i],result[j]]=[result[j],result[i]];
+ }
+ return result;
+}
 export function rushSpecial(seed:number,zeroBasedBlock:number,slot:1|3|5):Entry{
  const phase=zeroBasedBlock%blocksPerCycle,cycle=Math.floor(zeroBasedBlock/blocksPerCycle);
  const omitted=shuffleRush(specials,seed+Math.imul(cycle,982451653));
@@ -71,7 +86,10 @@ export function rushSpecial(seed:number,zeroBasedBlock:number,slot:1|3|5):Entry{
  let appearance=cycle*(blocksPerCycle-1);
  for(let earlier=0;earlier<phase;earlier++)if(recipe(earlier).includes(category))appearance++;
  const pool=RUSH_ORIGINAL_ENTRIES.filter(entry=>rushCategory(entry)===category);
- const pair=shuffleRush(pool,seed+Math.imul(Math.floor(appearance/pool.length),19349663)+specials.indexOf(category));
+ const titleCycle=Math.floor(appearance/pool.length),categoryIndex=specials.indexOf(category);
+ const pair=category==='timing'||category==='planning'
+  ?shuffleTitlePool(pool,seed,titleCycle,categoryIndex)
+  :shuffleRush(pool,seed+Math.imul(titleCycle,19349663)+categoryIndex);
  return pair[appearance%pool.length];
 }
 

@@ -34,10 +34,13 @@ function timeline(seed,blocks){
  }
  return {seq,seen,actions};
 }
+// Three appearances per category in each four-block cycle.
+const largestCategory=Math.max(...['observation','memory','timing','planning'].map(category=>E.RUSH_ORIGINAL_ENTRIES.filter(e=>E.rushCategory(e)===category).length));
+const coverageBlocks=4*Math.ceil(largestCategory/3);
 for(let seed=0;seed<64;seed++){
- const {seq,seen}=timeline(seed,8);assert.deepEqual([...seen].sort(),E.RUSH_ORIGINAL_ENTRIES.map(e=>e.key).sort());
- if(seed<4)assert.deepEqual(timeline(seed,8).seq,seq);
- if(seed>0)assert.notDeepEqual(timeline(seed-1,8).seq,seq);
+ const {seq,seen}=timeline(seed,coverageBlocks);assert.deepEqual([...seen].sort(),E.RUSH_ORIGINAL_ENTRIES.map(e=>e.key).sort());
+ if(seed<4)assert.deepEqual(timeline(seed,coverageBlocks).seq,seq);
+ if(seed>0)assert.notDeepEqual(timeline(seed-1,coverageBlocks).seq,seq);
 }
 // Run through 1,000 slots. Sequencing and reachability remain testable
 // without depending on real-time UI or marking the games as played.
