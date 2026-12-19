@@ -36,16 +36,23 @@ const results=await Promise.allSettled(cases.map(async spec=>{
  // Device buttons via trusted Playwright CSS/keyboard, no ROM access or instrumentation.
 try{
  const press=async code=>{await page.locator('[data-arduboy-key='+code+']').click({delay:135,timeout:4000});};
- await capture('boot');await page.waitForTimeout(6000);await capture('title');
- await press('KeyB');await capture('button-b');await page.waitForTimeout(800);await capture('after-b');
- await press('KeyA');await capture('button-a');await page.waitForTimeout(850);await capture('after-a');
- await tap('ArrowRight',120);await capture('right-tap');
- await tap('ArrowRight',680);await capture('right-held');
- await page.waitForTimeout(450);await capture('after-release');
- await tap('ArrowDown',180);await capture('down');
- await press('KeyB');await capture('second-b');
- await tap('ArrowLeft',250);await capture('left');
- await press('KeyB');await capture('third-b');
+ await capture('boot');await page.waitForTimeout(5500);await capture('title');
+ if(spec.alias==='MazeRider'){
+  await press('KeyA');await page.waitForTimeout(750);await capture('level-select-1');
+  await press('KeyA');await page.waitForTimeout(800);await capture('level-one-started');
+  for(const [key,ms,name] of [['ArrowRight',100,'right1'],['ArrowDown',110,'down1'],['ArrowLeft',110,'left1'],['ArrowUp',110,'up1'],['ArrowRight',640,'right-hold'],['ArrowDown',640,'down-hold'],['ArrowLeft',640,'left-hold'],['ArrowUp',640,'up-hold']]){
+   await tap(key,ms);await capture(name);
+  }
+  await page.waitForTimeout(500);await capture('last-release');
+ }else{
+  await press('KeyB');await page.waitForTimeout(400);await capture('board-open');
+  await tap('ArrowRight',100);await capture('cursor-right');
+  await tap('ArrowDown',100);await capture('cursor-down');
+  await press('KeyB');await capture('pick-at-cursor');
+  await tap('ArrowRight',130);await capture('carry');
+  await page.keyboard.down('z');await tap('ArrowRight',100);await page.keyboard.up('z');await capture('rotate');
+  await press('KeyB');await capture('place');
+ }
  launched.push(spec.alias);
  }finally{await page.close();}
 }));
