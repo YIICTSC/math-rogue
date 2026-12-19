@@ -36,7 +36,8 @@ static int rand(){
 
 enum : uint8_t { UP_BUTTON=1,LEFT_BUTTON=2,DOWN_BUTTON=4,RIGHT_BUTTON=8,A_BUTTON=16,B_BUTTON=32 };
 static uint8_t currentMask=0,lastMask=0,audioCue=0;
-static Game game;
+// Value-initialize the global so freestanding WASM exports need no dynamic C++ constructor.
+static constinit Game game{};
 static constexpr int sfx_noroom=1;
 static struct DeviceInput {bool pressed(uint8_t mask) const{return (currentMask&mask)!=0;}} ardu;
 static struct CueSink {void tones(int cue){audioCue=cue;}} sound;
