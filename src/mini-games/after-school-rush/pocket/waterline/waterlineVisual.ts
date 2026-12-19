@@ -21,66 +21,87 @@ function word(p:Plot,text:string,x:number,y:number,k:number,color:string){
     for(let c=0;c<3;c++)if(r&(4>>c))p(x+(i*4+c)*k,y+j*k,k,k,color);
   }));
 }
-function tile(p:Plot,value:number,x:number,y:number,c:typeof ink[WaterlinePalette]){
-  const wet=value>=16,d=wet?2:1,off=wet?3:4,color=wet?c.wet:c.dry;
-  if(!(value&1))p(x+off,y, d,5,color);
-  if(!(value&2))p(x+3,y+off,5,d,color);
-  if(!(value&4))p(x+off,y+3,d,5,color);
-  if(!(value&8))p(x,y+off,5,d,color);
-  p(x+3,y+3,wet?2:1,wet?2:1,color);
+function tile(p:Plot,value:number,x:number,y:number,side:number,c:typeof ink[WaterlinePalette]){
+  const wet=value>=16,n=wet?2:1,mid=side>>1,off=mid-(wet?1:0),color=wet?c.wet:c.dry;
+  const span=side-off;
+  if(!(value&1))p(x+off,y,n,mid+1,color);
+  if(!(value&2))p(x+off,y+off,span,n,color);
+  if(!(value&4))p(x+off,y+off,n,span,color);
+  if(!(value&8))p(x,y+off,mid+1,n,color);
+  p(x+off,y+off,n,n,color);
   if(value>=32){
-    p(x+4,y+1,1,6,c.spring);p(x+2,y+3,5,2,c.spring);
-    p(x+2,y+2,1,4,c.void);p(x+6,y+2,1,4,c.void);
+    p(x+mid,y+1,1,side-2,c.spring);p(x+1,y+mid-1,side-2,2,c.spring);
+    p(x+1,y+mid-1,1,2,c.void);p(x+side-2,y+mid-1,1,2,c.void);
   }
 }
-const tilesByStage=['SEEDBEDS','TERRACES','WINDING'];
-const menus=[
-  ['WATERLINE','AFTER SCHOOL','A START'],
-  ['ROTATE','PIPE MODE','A CONFIRM'],
-  ['NORMAL','7 X 7','A CONFIRM'],
-  ['LEVEL 1','SEEDBEDS','A START'],
-] as const;
+const modeNames=['ROTATE','SLIDE','ROSLID'];
+const difficultyNames=['V EASY','EASY','NORMAL','HARD','V HARD','RANDOM'];
+const dims=[[5,5],[6,6],[7,7],[8,8],[10,8]];
+const districts=['SEEDBEDS','ORCHARD','TERRACES','SNOWMELT','RESERVOIR'];
+function stageName(s:WaterlineScreen){
+  return s.difficulty===5?'NEW SPRING':s.mode===0&&s.difficulty===2&&s.stage<=3
+    ?['SEEDBEDS','TERRACES','WINDING'][s.stage-1]:districts[Math.floor((s.stage-1)/5)];
+}
 export function drawWaterline(ctx:CanvasRenderingContext2D,screen:WaterlineScreen,palette:WaterlinePalette='original'){
   const c=ink[palette],p:Plot=(x,y,w,h,shade)=>{ctx.fillStyle=shade;ctx.fillRect(x,y,w,h);};
   const label=(s:string,x:number,y:number,k=1,i:string=c.copy)=>word(p,s,x,y,k,i);
   const center=(s:string,y:number,k=1)=>label(s,(WATER_W-width(s,k))>>1,y,k);
   p(0,0,WATER_W,WATER_H,c.void);
   if(screen.phase<4||screen.phase===7){
-    for(let x=0;x<WATER_W;x+=4){
-      p(x,3,2,1,c.grid);p(x+1,60,2,1,c.grid);
-    }
-    const entry= Number(screen.stage);
-    const lines=screen.phase===7?['FLOW SET','ALL 3 LEVELS','A MENU']
-      :screen.phase===3?['LEVEL '+entry,tilesByStage[entry-1],'A START']:menus[screen.phase];
+    for(let x=0;x<WATER_W;x+=4){p(x,3,2,1,c.grid);p(x+1,60,2,1,c.grid);}
+    const widthName=screen.difficulty===5?'NEW EVERY TIME':dims[screen.difficulty].map(d=>d-(screen.mode?2:0)).join(' X ');
+    const stageText=screen.difficulty===5?'NEW BOARD':'LEVEL '+screen.stage;
+    const lines=screen.phase===7?['FLOW SET','ALL 25 LEVELS','A MENU']
+      :screen.phase===3?[stageText,stageName(screen),screen.complete?'ALL 25 CLEAR':'A START']
+      :screen.phase===2?[difficultyNames[screen.difficulty],widthName,'D-PAD SELECT A OK']
+      :screen.phase===1?[modeNames[screen.mode],['TURN A PIPE','SHIFT A ROW','TURN AND SHIFT'][screen.mode],'D-PAD SELECT A OK']
+      :['WATERLINE','AFTER SCHOOL','A START'];
     center(lines[0],14,2);center(lines[1],34);center(lines[2],48);
-    if(screen.phase===3&&screen.unlocked>1){
-      if(entry>1)label('<',7,19,2);if(entry<screen.unlocked)label('>',114,19,2);
+    if([1,2].includes(screen.phase)||(screen.phase===3&&(screen.unlocked>1||screen.difficulty===5))){
+      if(screen.phase!==3||screen.stage>1||screen.difficulty===5)label('<',6,18,2);
+      if(screen.phase!==3||screen.stage<screen.unlocked||screen.difficulty===5)label('>',116,18,2);
     }
     return;
   }
-  const bx=3,by=4,side=8,bw=screen.width*side,bh=screen.height*side;
+  const margin=screen.mode?1:0,side=Math.min(12,Math.floor(60/(screen.height+2*margin)),Math.floor(76/(screen.width+2*margin)));
+  const bw=screen.width*side,bh=screen.height*side;
+  const bx=(80-bw)>>1,by=Math.max(2,(64-bh)>>1), divider=80, hud=84;
   p(bx-1,by-1,bw+2,bh+2,c.grid);p(bx,by,bw,bh,c.board);
   for(let i=0;i<screen.cells.length;i++){
     const x=bx+(i%screen.width)*side,y=by+Math.floor(i/screen.width)*side;
-    p(x,y,1,1,c.grid);p(x+2,y+2,1,1,c.line);
-    tile(p,screen.cells[i],x,y,c);
+    p(x,y,1,1,c.grid);p(x+2,y+2,1,1,c.line);tile(p,screen.cells[i],x,y,side,c);
+  }
+  const arrow=(x:number,y:number,dx:number,dy:number)=>{
+    const j=side>>1,px=x+j,py=y+j;
+    p(px-1,py-1,3,3,c.line);
+    for(let i=-1;i<=1;i++)p(px-dx+i*dy,py-dy+i*dx,1,1,c.dry);
+    p(px,py,1,1,c.dry);p(px+dx,py+dy,1,1,c.dry);
+  };
+  if(margin){
+    for(let x=0;x<screen.width;x++){
+      arrow(bx+x*side,by-side,0,1);arrow(bx+x*side,by+bh,0,-1);
+    }
+    for(let y=0;y<screen.height;y++){
+      arrow(bx-side,by+y*side,1,0);arrow(bx+bw,by+y*side,-1,0);
+    }
   }
   if(screen.phase===4){
-    const x=bx+screen.x*side,y=by+screen.y*side;
-    for(const [dx,dy] of [[0,0],[5,0],[0,7],[5,7]])p(x+dx,y+dy,3,1,c.spring);
-    for(const [dx,dy] of [[0,1],[7,1],[0,5],[7,5]])p(x+dx,y+dy,1,2,c.spring);
+    const x=bx+screen.x*side,y=by+screen.y*side,o=side-1;
+    for(const [dx,dy] of [[0,0],[o-1,0],[0,o],[o-1,o]])p(x+dx,y+dy,2,1,c.spring);
+    for(const [dx,dy] of [[0,1],[o,1],[0,o-1],[o,o-1]])p(x+dx,y+dy,1,1,c.spring);
   }
-  p(63,3,1,58,c.grid);
-  label('LEVEL '+screen.stage,68,4);label(tilesByStage[screen.stage-1],68,12,1,c.muted);
-  label('MOVES',68,22);label(String(screen.moves).slice(-6),68,29,2);
-  label('LINKED',68,44);label(screen.connected+'/'+screen.width*screen.height,68,52,2);
+  p(divider,3,1,58,c.grid);
+  label(screen.difficulty===5?'RANDOM':'LEVEL '+screen.stage,hud,4);
+  label(modeNames[screen.mode],hud,12,1,c.muted);
+  label('MOVES',hud,22);label(String(screen.moves).slice(-5),hud,29,2);
+  label('LINKED',hud,44);label(screen.connected+'/'+screen.width*screen.height,hud,52,2);
   if(screen.phase===5||screen.phase===6){
-    p(65,18,62,45,c.void);p(66,18,60,1,c.edge);p(66,61,60,1,c.edge);
+    p(divider+1,18,47,45,c.void);p(hud-2,18,44,1,c.edge);p(hud-2,61,44,1,c.edge);
     if(screen.phase===5){
-      label('QUIT?',70,24,2);label('A RESUME',70,42);label('B LEAVE',70,52);
+      label('QUIT?',hud,24,2);label('A RESUME',hud,42);label('B LEAVE',hud,52);
     }else{
-      label('CLEAR',70,23,2);label('A NEXT',70,41);
-      label('MOVES '+String(screen.moves).slice(-5),70,52,1,c.muted);
+      label('CLEAR',hud,23,2);label('A NEXT',hud,41);
+      label('MOVES '+String(screen.moves).slice(-4),hud,52,1,c.muted);
     }
   }
 }

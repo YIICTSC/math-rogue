@@ -12,6 +12,7 @@ jobs:
         with:
           sparse-checkout: |
             vendor/willems-waternet
+            public/arcade/waterline-pilot
             scripts
       - uses: actions/setup-node@v6
         with:
@@ -27,8 +28,40 @@ jobs:
           sh scripts/build-waterline-pilot.sh /tmp/waterline-test.wasm -DWATERLINE_TEST -Wl,--export=waternet_test_move -Wl,--export=waternet_test_cell
           node scripts/test-waterline-wasm-pilot.mjs /tmp/waterline.wasm /tmp/waterline-test.wasm
           sha256sum /tmp/waterline.wasm
-          echo "WATERLINE_CORE=$(base64 -w0 /tmp/waterline.wasm)"
+          cmp /tmp/waterline.wasm public/arcade/waterline-pilot/core.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: waterline-kernel
           path: /tmp/waterline.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/waterline
+            src/mini-games/arduboy
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: waterline-kernel
+          path: /tmp/waterline-artifact
+      - name: Install isolated browser dependencies
+        run: |
+          npm install --prefix /tmp/waterline-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/waterline-fixture/node_modules node_modules
+          /tmp/waterline-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play and solve from shared physical case
+        env:
+          WATERLINE_PROOF: /tmp/waterline-proof
+        run: node scripts/test-waterline-browser-pilot.mjs /tmp/waterline-artifact/waterline.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: waterline-case-proof
+          path: /tmp/waterline-proof/
+          if-no-files-found: ignore

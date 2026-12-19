@@ -36,10 +36,18 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const executablePath=process.env.CHROMIUM_PATH||undefined;
 const browser=await chromium.launch({executablePath,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});
 const keys={1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'};
-const boards=[[13,5,1,7,9,5,7,13,1,6,13,2,9,7,13,0,7,9,6,8,7,13,0,5,0,5,4,7,13,4,3,12,1,1,7,9,5,4,3,14,8,7,12,7,13,4,7,12,7],[11,9,3,9,3,11,11,8,6,10,10,12,2,10,14,11,8,0,3,14,10,11,8,6,10,14,9,2,8,2,11,10,9,2,14,14,10,8,0,2,8,3,13,6,14,14,14,14,14],[13,5,5,5,5,5,3,9,5,5,5,5,3,10,10,9,5,5,3,10,10,10,10,9,7,10,10,10,10,10,12,5,6,10,10,10,12,5,5,5,6,10,12,5,5,5,5,5,6]];
+// Input sequences from independently compiled native smoke fixture (seed 31).
+// Browser uses the exact production WASM, which contains no solving exports.
+const solutions={
+ '0/2':[821,614,852,563,851,599,327,566],
+ '1/0':[323,308],
+ '2/0':[801,322,787,292],
+ '2/5':[818,341,789,320,529,257,561,326],
+};
+const campaignKey='learning-rogue:pocket-waterline:campaign:v2';
 try{
  const url='http://127.0.0.1:'+server.address().port+root;
- for(const [width,height,touch,full] of [[1280,800,false,true],[390,844,true,true],[568,320,true,false],[320,568,true,false]]){
+ for(const [width,height,touch,mode,diff] of [[1280,800,false,0,2],[390,844,true,1,0],[568,320,true,2,0],[320,568,true,2,5]]){
   const page=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch,deviceScaleFactor:1});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(url,{waitUntil:'domcontentloaded'});
@@ -47,76 +55,108 @@ try{
   await page.locator('[data-waterline-phase="0"]').waitFor();
   await page.waitForFunction(()=>document.querySelector('.waterline-pilot')?.contains(document.activeElement));
   const take=async name=>{if(out)await ui.screenshot({path:join(out,name+'-'+width+'x'+height+'.png')});};
-  const b=await ui.boundingBox(),g=await housing.boundingBox(),l=await lcd.boundingBox(),screen=await canvas.boundingBox();
-  assert(b&&b.y>=0&&b.y+b.height<=height+.5,JSON.stringify({width,height,b}));
-  assert(g&&g.x>=0&&g.y>=0&&g.x+g.width<=width+.5&&g.y+g.height<=height+.5);
-  assert(l&&screen&&l.height-screen.height<=12,'one physical 2:1 screen with no emulator filler');
-  if(width>height)assert(Math.abs((l.x+l.width/2)-(g.x+g.width/2))<=1,'centered landscape LCD');
-  for(const m of [1,2,4,8,16,32]){
+  const bounds=async()=>{
+   const b=await ui.boundingBox(),g=await housing.boundingBox(),l=await lcd.boundingBox(),screen=await canvas.boundingBox();
+   assert(b&&b.y>=0&&b.y+b.height<=height+.5,JSON.stringify({width,height,b}));
+   assert(g&&g.x>=0&&g.y>=0&&g.x+g.width<=width+.5&&g.y+g.height<=height+.5);
+   assert(l&&screen&&l.height-screen.height<=12,'one physical 2:1 screen with no emulator filler');
+   if(width>height)assert(Math.abs((l.x+l.width/2)-(g.x+g.width/2))<=1,'centered landscape LCD');
+   for(const m of [1,2,4,8,16,32]){
     const rect=await page.locator('[data-water-button="'+m+'"]').boundingBox();
     assert(rect&&rect.width>=44&&rect.height>=44&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=width+.5&&rect.y+rect.height<=height+.5);
-  }
+   }
+  };
+  await bounds();
   const {instance:{exports:c}}=await WebAssembly.instantiate(bytes,{}),r=c.waternet_read;
   c.waternet_reset(31);
   const synced=async()=>{
-    assert.deepEqual(await ui.evaluate(el=>[
-      +el.dataset.waterlinePhase,+el.dataset.waterlineStage,+el.dataset.waterlineX,+el.dataset.waterlineY,
-      +el.dataset.waterlineMoves,+el.dataset.waterlineConnected,+el.dataset.waterlineUnlocked,
-    ]),[r(0),r(3),r(4),r(5),r(6),r(7),r(8)]);
+    const expected=[r(0),r(3),r(4),r(5),r(6),r(7),r(8),r(12),r(13),r(14)];
+    await page.waitForFunction(expect=>{
+      const d=document.querySelector('.waterline-pilot')?.dataset;
+      return !!d&&[d.waterlinePhase,d.waterlineStage,d.waterlineX,d.waterlineY,d.waterlineMoves,d.waterlineConnected,d.waterlineUnlocked,
+        d.waterlineMode,d.waterlineDifficulty,d.waterlineRandomIndex].every((v,i)=>Number(v)===expect[i]);
+    },expected,{timeout:2400});
+    // Catch delayed platform-synthesized clicks as well as synchronous ones.
+    await page.evaluate(()=>new Promise(requestAnimationFrame));
+    assert.deepEqual(await ui.evaluate(el=>{const d=el.dataset;return [
+      +d.waterlinePhase,+d.waterlineStage,+d.waterlineX,+d.waterlineY,+d.waterlineMoves,+d.waterlineConnected,+d.waterlineUnlocked,
+      +d.waterlineMode,+d.waterlineDifficulty,+d.waterlineRandomIndex];}),expected);
   };
   const move=async key=>{
     if(touch)await page.locator('[data-water-button="'+key+'"]').tap();
     else await page.keyboard.press(keys[key]);
-    c.waternet_tick(key);c.waternet_tick(0);
-    await synced();
+    c.waternet_tick(key);c.waternet_tick(0);await synced();
   };
-  for(const phase of [1,2,3,4]){await move(16);assert.equal(r(0),phase);}
-  assert.equal(r(6),0);assert(r(7)<49);
-  await take('rotate-original');
+  const gotoMode=async()=>{
+    await move(16);
+    for(let j=0;j<mode;j++)await move(2);
+    await move(16);
+    for(let j=0;j<Math.abs(diff-2);j++)await move(diff<2?1:2);
+    await move(16);assert.equal(r(0),3);
+  };
+  const cursor=async(x,y)=>{
+   while(r(4)!==x)await move(r(4)<x?2:1);
+   while(r(5)!==y)await move(r(5)<y?8:4);
+  };
+  await gotoMode();await move(16);assert.equal(r(0),4);
+  assert.equal(r(6),0);assert(r(7)<r(1)*r(2));await bounds();
+  const live=()=>canvas.evaluate(el=>Array.from(el.getContext('2d').getImageData(0,0,128,64).data));
+  const pristine=await live();
+  if(mode)await cursor(-1,0);
   if(!touch){
     await page.keyboard.down('z');assert.equal(+await ui.getAttribute('data-waterline-moves'),0);
-    await page.keyboard.up('z');c.waternet_tick(16);c.waternet_tick(0);await synced();assert.equal(r(6),1);
-  }else{
-    await move(16);assert.equal(r(6),1);
-  }
-  const live=()=>canvas.evaluate(el=>Array.from(el.getContext('2d').getImageData(0,0,128,64).data));
+    await page.keyboard.up('z');c.waternet_tick(16);c.waternet_tick(0);await synced();
+  }else await move(16);
+  assert.equal(r(6),1);
   const before=await live();
-  await move(32);assert.equal(r(0),5);
-  await take('confirm-exit');
+  await move(32);assert.equal(r(0),5);await take('confirm-exit');
   await move(16);assert.equal(r(0),4);
   assert.deepEqual(await live(),before,'A resumes same cursor, moves, pipes and water');
   const color=page.locator('#palette-test');
   if(touch)await color.tap({force:true});else await color.click({force:true});
   const colored=await live();
   assert(colored.some((x,i)=>i%4===0&&x!==colored[i+1]),'live optional palette has colors');
-  await synced();
-  await take('rotate-pocket');
+  await synced();await take('mode-pocket');
   if(touch)await color.tap({force:true});else await color.click({force:true});
   assert.deepEqual(await live(),before,'turning color off restores exact pixel values without resetting state');
   await ui.focus();
-  if(full){
-    for(let i=0;i<49&&r(0)===4;i++){
-      if((r(32+i)&15)===boards[0][i])continue;
-      while(r(4)!==i%7){const d=(i%7-r(4)+7)%7;await move(d<4?2:1);}
-      while(r(5)!==Math.floor(i/7)){const d=(Math.floor(i/7)-r(5)+7)%7;await move(d<4?8:4);}
-      while(r(0)===4&&(r(32+i)&15)!==boards[0][i])await move(16);
-    }
-    assert.deepEqual([r(0),r(7),r(9)],[6,49,1]);
-    assert.equal(await page.evaluate(()=>localStorage.getItem('learning-rogue:pocket-waterline:rotate:v1')),'2');
-    await take('finished');
-    await move(16);assert.equal(r(3),2);assert.equal(r(6),0);
-    await page.reload({waitUntil:'domcontentloaded'});
-    await page.locator('[data-waterline-phase="0"][data-waterline-unlocked="2"]').waitFor();
-    c.waternet_reset(31);c.waternet_restore(2);
-    for(let i=0;i<3;i++)await move(16);
-    await move(2);await move(16);assert.deepEqual([r(0),r(3),r(6)],[4,2,0]);
-    await take('resume-level-2');
-  }else{
-    await move(32);await move(32);assert.equal(r(0),3);
-    await move(16);assert.deepEqual([r(0),r(6),r(4),r(5)],[4,0,3,3]);
+  await move(32);await move(32);assert.equal(r(0),3);
+  await move(16);assert.equal(r(0),4);assert.equal(r(6),0);
+  assert.deepEqual(await live(),pristine,'B to board selection then A restarts this deterministic board');
+  for(const op of solutions[mode+'/'+diff]){
+   if(r(0)!==4)break;
+   await cursor((op&15)-1,((op>>4)&15)-1);
+   for(let j=0;j<(op>>8)&&r(0)===4;j++)await move(16);
   }
-  assert.deepEqual(errors,[]);
-  console.log('PASS Waterline actual native cabinet/input',JSON.stringify({width,height,touch,fullSolve:full}));
+  assert.deepEqual([r(0),r(7),r(9)],[6,r(1)*r(2),1]);await take('finished');
+  if(diff!==5){
+   const progress=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),campaignKey), index=mode*5+diff;
+   assert.equal(progress[index],2);assert(progress.every((x,i)=>x===(i===index?2:1)));
+   await move(16);assert.equal(r(3),2);assert.equal(r(6),0);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.locator('[data-waterline-phase="0"]').waitFor();
+   c.waternet_reset(31);c.waternet_restore_track(index,2);
+   await gotoMode();await move(2);await move(16);assert.deepEqual([r(0),r(3),r(6)],[4,2,0]);
+   await take('resume-level-2');
+  }else{
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),campaignKey),null);
+   const finishedWidth=r(1),finishedCells=Array.from({length:r(1)*r(2)},(_,i)=>r(i+32)&15);
+   await move(16);assert(r(0)===4&&r(14)===2);
+   assert(finishedWidth!==r(1)||finishedCells.some((x,i)=>(r(i+32)&15)!==x));
+   await take('second-random');
+  }
+  await bounds();assert.deepEqual(errors,[]);
+  console.log('PASS Waterline edition native cabinet/input',JSON.stringify({width,height,touch,mode,diff,solved:true}));
   await page.close();
  }
+ // Verify the existing ROTATE prototype integer is migrated but stays
+ // scoped to Normal, before any other campaign progress can be written.
+ const migration=await browser.newPage();
+ await migration.addInitScript(()=>localStorage.setItem('learning-rogue:pocket-waterline:rotate:v1','3'));
+ await migration.goto(url,{waitUntil:'domcontentloaded'});
+ await migration.locator('[data-waterline-phase="0"][data-waterline-unlocked="3"]').waitFor();
+ await migration.keyboard.press('z');
+ await migration.keyboard.press('ArrowRight');
+ await migration.locator('[data-waterline-mode="1"][data-waterline-unlocked="1"]').waitFor();
+ await migration.close();console.log('PASS Waterline legacy Normal unlock migration; no cross-track grants');
 }finally{await browser.close();await new Promise(r=>server.close(r));}

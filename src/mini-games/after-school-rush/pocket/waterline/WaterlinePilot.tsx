@@ -11,10 +11,29 @@ type Props={
 const shortcuts:Readonly<Record<string,number>>={
   ArrowLeft:1,ArrowRight:2,ArrowUp:4,ArrowDown:8,a:1,d:2,w:4,s:8,z:16,x:32,Enter:16,Escape:32,
 };
-const progressKey='learning-rogue:pocket-waterline:rotate:v1';
-const phases=['開始','回転モード','ノーマル 7×7','レベルを選ぶ','水路をつなぐ','終了しますか？','クリア','3面達成'];
-const hint=['Aでスタート','Aで回転モードを選択','Aで7×7盤面へ','左右でレベルを選び、Aで開始',
- '十字キーで移動。Aを離して管を回す。Bで中断。','Aで再開、Bでレベル選択へ','水路がつながった。Aで次の面へ。','A／Bでタイトルへ'];
+const progressKey='learning-rogue:pocket-waterline:campaign:v2';
+const legacyKey='learning-rogue:pocket-waterline:rotate:v1';
+const modes=['回転','スライド','回転＋スライド'];
+const difficulties=['とてもやさしい','やさしい','ふつう','むずかしい','とてもむずかしい','ランダム'];
+const playHints=['Aを離して管を回す。','周りの矢印に合わせてAを離し、列や行をずらす。','管は回転、周りの矢印は列・行をずらす。'];
+const message=(s:WaterlineScreen)=>['スタート',modes[s.mode]+'モード',difficulties[s.difficulty],
+  s.difficulty===5?'ランダムの盤面':'レベル '+s.stage+'／'+s.stageCount,
+  '水路をつなぐ','終了しますか？','水路がつながった','全25面達成'][s.phase];
+const hint=(s:WaterlineScreen)=>['Aでスタート','十字キーで遊び方を選び、Aで決定。',
+  '十字キーで難しさを選び、Aで決定。',s.difficulty===5?'左右で別の盤面。Aで開始。':'左右でレベルを選び、Aで開始。',
+  '十字キーで移動。'+playHints[s.mode]+' Bで中断。','Aで再開、Bでレベル選択へ。','Aで次の面へ。','A／Bでタイトルへ。'][s.phase];
+function readProgress():number[]{
+  const base=Array<number>(15).fill(1);
+  try{
+    const parsed:unknown=JSON.parse(localStorage.getItem(progressKey)??'null');
+    if(Array.isArray(parsed))for(let j=0;j<15;j++){
+      const n=parsed[j];if(typeof n==='number'&&Number.isInteger(n)&&n>=1&&n<=26)base[j]=n;
+    }
+    const legacy=Number(localStorage.getItem(legacyKey));
+    if(Number.isInteger(legacy)&&legacy>=1&&legacy<=3)base[2]=Math.max(legacy,base[2]);
+  }catch{/* tab play still works */}
+  return base;
+}
 const pressMask=(pad:Gamepad)=>{
   let mask=0;
   if(pad.buttons[14]?.pressed||(pad.axes[0]??0)<-.25)mask|=1;
@@ -28,8 +47,9 @@ const pressMask=(pad:Gamepad)=>{
 export function WaterlinePilot({seed=31,palette='original',coreUrl,embedded=false,onBack,renderDevice,onClear}:Props){
   const panel=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),native=useRef<WaterCore|null>(null);
   const inputs=useRef(new Map<string,number>()),padInput=useRef(0),applied=useRef(0),previous=useRef<string>('');
+  const lastNativePointer=useRef<{button:number;at:number}|null>(null);
   const clearHook=useRef(onClear);clearHook.current=onClear;
-  const stored=useRef(1),lastPhase=useRef(0);
+  const stored=useRef<number[]>(Array<number>(15).fill(1)),lastPhase=useRef(0);
   const [screen,setScreen]=useState<WaterlineScreen>(),[error,setError]=useState(false);
   const device=Boolean(renderDevice);
   const cancel=()=>{
@@ -38,9 +58,10 @@ export function WaterlinePilot({seed=31,palette='original',coreUrl,embedded=fals
   const publish=(core:WaterCore)=>{
     const s=waterlineSnapshot(core),key=JSON.stringify(s);
     if(key!==previous.current){previous.current=key;setScreen(s);}
-    if(s.unlocked>stored.current){
-      stored.current=s.unlocked;
-      try{localStorage.setItem(progressKey,String(s.unlocked));}catch{/* tab play still works */}
+    if(s.progress.some((n,i)=>n>stored.current[i])){
+      const previousProgress=readProgress();
+      stored.current=s.progress.map((n,i)=>Math.max(n,stored.current[i],previousProgress[i]));
+      try{localStorage.setItem(progressKey,JSON.stringify(stored.current));}catch{/* tab play still works */}
     }
     if(lastPhase.current!==6&&s.phase===6)clearHook.current?.(s.stage,s.moves);
     lastPhase.current=s.phase;
@@ -73,12 +94,8 @@ export function WaterlinePilot({seed=31,palette='original',coreUrl,embedded=fals
     void loadWaterlineCore(url,opts.signal).then(core=>{
       if(opts.signal.aborted)return;
       native.current=core;core.waternet_reset(seed);
-      stored.current=1;
-      try{
-        const n=Number(localStorage.getItem(progressKey));
-        if(Number.isInteger(n)&&n>=1&&n<=3)stored.current=n;
-      }catch{/* unavailable storage is nonfatal */}
-      core.waternet_restore(stored.current);publish(core);
+      stored.current=readProgress();
+      stored.current.forEach((n,i)=>core.waternet_restore_track(i,n));publish(core);
       if(!panel.current?.contains(document.activeElement))panel.current?.focus({preventScroll:true});
       frame=requestAnimationFrame(gamepad);
     }).catch(()=>{if(!opts.signal.aborted)setError(true);});
@@ -98,27 +115,44 @@ export function WaterlinePilot({seed=31,palette='original',coreUrl,embedded=fals
     if(pressed&&!e.repeat)down(e.code,m);else if(!pressed)up(e.code);
   };
   const press=(e:PointerEvent<HTMLButtonElement>,m:number)=>{
-    if(e.button!==0||!screen)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);down('p'+e.pointerId,m);
+    if(e.button!==0||!screen)return;
+    lastNativePointer.current={button:m,at:performance.now()};
+    e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);down('p'+e.pointerId,m);
+  };
+  const activate=(e:KeyboardEvent<HTMLButtonElement>,m:number,pressed:boolean)=>{
+    if(e.key!=='Enter'&&e.key!==' ')return;
+    e.preventDefault();e.stopPropagation();
+    if(pressed&&!e.repeat)down('button:'+e.code,m);else if(!pressed)up('button:'+e.code);
   };
   const control=(label:string,glyph:string,m:number)=><button type="button" key={m} className={device?'arduboy-control':undefined}
     data-water-button={m} aria-label={label} disabled={!screen} onPointerDown={e=>press(e,m)}
-    onPointerUp={e=>up('p'+e.pointerId)} onPointerCancel={cancel}
+    onPointerUp={e=>{lastNativePointer.current={button:m,at:performance.now()};up('p'+e.pointerId);}} onPointerCancel={cancel}
+    onKeyDown={e=>activate(e,m,true)} onKeyUp={e=>activate(e,m,false)}
     onLostPointerCapture={e=>{if(inputs.current.has('p'+e.pointerId))cancel();}}
-    onClick={e=>{if(e.detail===0)pulse(m);}}>{device&&m<16?null:glyph}</button>;
+    onClick={e=>{
+      // Pointer releases already drive the kernel. Some mobile Chromium builds
+      // follow a native tap with a zero-detail click; never trigger it twice.
+      const event=e.nativeEvent as MouseEvent&{pointerType?:string;sourceCapabilities?:{firesTouchEvents?:boolean}};
+      const prior=lastNativePointer.current;
+      if(e.detail===0&&!event.pointerType&&!event.sourceCapabilities?.firesTouchEvents&&
+        !(prior?.button===m&&performance.now()-prior.at<350))pulse(m);
+    }}>{device&&m<16?null:glyph}</button>;
   const directions=[control('上','▲',WATER_KEYS.up),control('左','◀',WATER_KEYS.left),control('下','▼',WATER_KEYS.down),control('右','▶',WATER_KEYS.right)];
   const actions=[control('A','A',WATER_KEYS.a),control('B','B',WATER_KEYS.b)];
-  const frame=<canvas ref={canvas} width={WATER_W} height={WATER_H} aria-label="左に7×7の水路盤面、右に手数と通水数"/>;
+  const frame=<canvas ref={canvas} width={WATER_W} height={WATER_H} aria-label="左に水路盤面、右に手数と通水数"/>;
   const menu=<button type="button" className={device?'arduboy-case-reset':undefined} onClick={()=>pulse(WATER_KEYS.b)} disabled={!screen}>MENU</button>;
   return <section ref={panel} tabIndex={0} className={device?'waterline-pilot arduboy-device':'waterline-pilot'}
     data-waterline-phase={screen?.phase} data-waterline-stage={screen?.stage} data-waterline-moves={screen?.moves}
     data-waterline-x={screen?.x} data-waterline-y={screen?.y} data-waterline-connected={screen?.connected}
-    data-waterline-unlocked={screen?.unlocked} data-waterline-device={device||undefined} aria-label="学ロ水路・回転パズル"
+    data-waterline-unlocked={screen?.unlocked} data-waterline-mode={screen?.mode} data-waterline-difficulty={screen?.difficulty}
+    data-waterline-random-index={screen?.randomIndex} data-waterline-complete={screen?.complete||undefined}
+    data-waterline-device={device||undefined} aria-label="学ロ水路・水路パズル"
     onKeyDown={e=>key(e,true)} onKeyUp={e=>key(e,false)}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))cancel();}}>
     {!embedded&&<header>{onBack&&<button type="button" onClick={onBack}>戻る</button>}<h1>学ロ水路</h1></header>}
     <figure>{renderDevice?renderDevice({lcd:frame,directions,actions,menu,native:true,compact:embedded}):frame}
-      <figcaption aria-live="polite">{error?'水路を読み込めませんでした':!screen?'読み込み中…':phases[screen.phase]}</figcaption></figure>
-    <p>{screen?hint[screen.phase]:'学ロ水路・回転パズル'}</p>
+      <figcaption aria-live="polite">{error?'水路を読み込めませんでした':!screen?'読み込み中…':message(screen)}</figcaption></figure>
+    <p>{screen?hint(screen):'学ロ水路・水路パズル'}</p>
     {!device&&<div className="waterline-buttons" aria-label="ゲーム操作">{directions}{actions}</div>}
     {!embedded&&<footer>原作 Waternet © Willems Davy ·{' '}
       <a href={import.meta.env.BASE_URL+'arcade/waterline-pilot/COPYING.txt'} target="_blank" rel="noopener noreferrer">MIT</a>
