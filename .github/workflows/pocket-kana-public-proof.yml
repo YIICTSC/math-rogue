@@ -2,6 +2,7 @@ name: Pocket kana public smoke
 on:
   push:
     branches: [codex/pocket-kana-public-proof]
+    paths: ['scripts/test-pocket-kana-live.mjs']
 permissions:
   contents: read
   actions: read
@@ -17,12 +18,12 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+      - run: npm install --prefix /tmp/pocket-qa playwright --no-audit --no-fund && ln -s /tmp/pocket-qa/node_modules node_modules
+      - run: /tmp/pocket-qa/node_modules/.bin/playwright install chromium
       - name: Wait for the exact already-requested Pages deployment (read only)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run watch 50452146418 --repo YIICTSC/math-rogue --exit-status
-      - run: npm install --prefix /tmp/pocket-qa playwright --no-audit --no-fund && ln -s /tmp/pocket-qa/node_modules node_modules
-      - run: /tmp/pocket-qa/node_modules/.bin/playwright install --with-deps chromium
+        run: gh run watch 50454223569 --repo YIICTSC/math-rogue --exit-status
       - run: node scripts/test-pocket-kana-live.mjs
       - uses: actions/upload-artifact@v4
         if: always()
