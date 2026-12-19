@@ -20,7 +20,7 @@ try{
  for(let i=0;i<65;i++){
   const notice=p.locator('[role=dialog][aria-labelledby=web-play-limit-title]');
   if(await notice.isVisible()){await notice.getByRole('button').click();continue;}
-  const grade=p.locator('[data-gamepad-initial-scope="student-grade"] [data-gamepad-order="0"]').first();
+  const grade=p.locator('[data-gamepad-initial-scope="student-grade"] [data-gamepad-zone="student-grade-options"][data-gamepad-order="0"]').first();
   if(await grade.isVisible()&&await grade.click({timeout:1300}).then(()=>true,()=>false))continue;
   const next=p.getByRole('button',{name:/^(あとで|後で|あとで決める|あとで きめる|ランキングに参加しない|ランキングに さんかしない)$/}).first();
   if(await next.isVisible()&&await next.click({timeout:1200}).then(()=>true,()=>false))continue;
