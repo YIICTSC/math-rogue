@@ -5,9 +5,7 @@ await mkdir(out,{recursive:true});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const launched=[];
 try{
-const cases=[
- {query:'magari',re:/chie.*magari/i,alias:'ChieMagariIta'},
-];
+const cases=[{query:'Laser Maze',re:/laser\s*maze/i,alias:'LaserMaze'}];
 const results=await Promise.allSettled(cases.map(async spec=>{
  const page=await browser.newPage({viewport:{width:1000,height:740},locale:'en-US'});
  page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
@@ -36,22 +34,15 @@ const results=await Promise.allSettled(cases.map(async spec=>{
 try{
  const press=async code=>{await page.locator('[data-arduboy-key='+code+']').click({delay:135,timeout:4000});};
  await capture('boot');await page.waitForTimeout(5500);await capture('title');
- if(spec.alias==='MazeRider'){
-  await press('KeyA');await page.waitForTimeout(750);await capture('level-select-1');
-  await press('KeyA');await page.waitForTimeout(800);await capture('level-one-started');
-  for(const [key,ms,name] of [['ArrowRight',100,'right1'],['ArrowDown',110,'down1'],['ArrowLeft',110,'left1'],['ArrowUp',110,'up1'],['ArrowRight',640,'right-hold'],['ArrowDown',640,'down-hold'],['ArrowLeft',640,'left-hold'],['ArrowUp',640,'up-hold']]){
-   await tap(key,ms);await capture(name);
-  }
-  await page.waitForTimeout(500);await capture('last-release');
- }else{
-  await press('KeyB');await page.waitForTimeout(400);await capture('board-start');
-  for(let i=1;i<=5;i++){await tap('ArrowRight',95);await page.waitForTimeout(70);await capture('right-'+i);}
-  await press('KeyB');await capture('piece-pick');
-  await tap('ArrowLeft',100);await capture('piece-carry');
-  await page.keyboard.down('z');await page.keyboard.down('ArrowRight');await page.waitForTimeout(100);await page.keyboard.up('ArrowRight');await page.keyboard.up('z');await capture('piece-rotate');
-  await page.keyboard.down('z');await page.keyboard.down('ArrowDown');await page.waitForTimeout(100);await page.keyboard.up('ArrowDown');await page.keyboard.up('z');await capture('piece-flip');
-  await press('KeyB');await capture('piece-place');
- }
+ await press('KeyA');await page.waitForTimeout(400);await capture('title-A');
+ await press('KeyA');await page.waitForTimeout(400);await capture('A-again');
+ await press('KeyB');await capture('B-toggle-light');
+ await tap('ArrowRight',100);await capture('right-1');
+ await tap('ArrowRight',100);await capture('right-2');
+ await tap('ArrowDown',100);await capture('down-1');
+ await press('KeyA');await capture('select');
+ await press('KeyA');await capture('rotate');
+ await press('KeyB');await capture('B-toggle-light-2');
  launched.push(spec.alias);
  }finally{await page.close();}
 }));
