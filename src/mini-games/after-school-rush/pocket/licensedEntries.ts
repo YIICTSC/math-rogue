@@ -44,7 +44,7 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   genre:'logic',icon:'target',seconds:26,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
  {key:CLOUD_KEY,chapter:3,game:{id:'pocket-cloudgarden',
   title:loc('学ロ雨雲庭園','Cloud Garden','がくロ あまぐも ていえん'),
-  cue:loc('十字キーで移動、Bで雲。土の上に芽を1つ育てよう！','Move with the D-pad. Press B to water the soil and grow one sprout!','じゅうじキーで いどう、Bで くも。めを1つ そだてよう！'),
+  cue:loc('十字キーで移動。Bで雨を降らせて、芽を1つ出そう！','Move with the D-pad. Make rain with B, then grow one seedling!','じゅうじキーで いどう。Bで あめを ふらせて、めを1つ だそう！'),
   genre:'logic',icon:'wind',seconds:28,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
  {key:ROOFTOP_KEY,chapter:8,game:{id:'pocket-rooftop-rescue',
   title:loc('魔法科・屋上救助隊','Magic Academy Rooftop Rescue','まほうか・おくじょう きゅうじょたい'),

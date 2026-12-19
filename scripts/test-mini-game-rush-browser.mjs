@@ -128,7 +128,11 @@ try{
    await ticks(121-(await native()).ticks);
    assert.equal((await native()).phase,2);
    assert.equal((await native()).x,59);
-   for(let i=0;i<3;i++){release=await hold(32);await ticks(1);await release();await ticks(1);}
+   for(let i=0;i<3;i++){
+    release=await hold(32);await ticks(1);await release();await ticks(1);
+    assert.equal((await native()).sprouts,0,'A successfully summoned cloud alone is not an automatic clear');
+    assert.equal(await cabinet.getAttribute('data-asr-phase'),'play');
+   }
    assert.equal((await native()).charges,97);
    await ticks(83);
    release=await hold(2);await ticks(2);await release();
@@ -181,6 +185,11 @@ try{
    for(let n=9;n<=11;n++){
     const round=cabinet.filter({has:p.locator('meter')});
     await reach(async()=>await round.count()>0&&await round.getAttribute('data-asr-round')===String(n),'real remaining care trial '+n);
+    if(n===9){
+     await reach(async()=>(await native())?.sprouts>0,'original auto-rain makes seedlings without player input',760);
+     assert.equal(await cabinet.getAttribute('data-asr-round'),'9');
+     assert.equal(await cabinet.getAttribute('data-asr-phase'),'play','Unassisted source seedlings did not clear the Rush trial');
+    }
     const missed=p.locator('.asr-native-cabinet[data-asr-round="'+n+'"][data-asr-phase=feedback]:is([data-asr-outcome=mistake],[data-asr-outcome=time])');
     for(let tick=0;tick<85&&!await missed.isVisible();tick++)await p.clock.runFor(375);
     assert(await missed.isVisible(),'Real source/host miss not visible for round '+n+'; actual '+await p.locator('.asr-root').getAttribute('data-asr-screen')+' '+await cabinet.getAttribute('data-asr-round'));

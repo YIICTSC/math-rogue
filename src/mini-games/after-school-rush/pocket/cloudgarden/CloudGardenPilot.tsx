@@ -10,7 +10,7 @@ const LABEL={
  canvas:['上に雨雲と主人公、下に水分と芽が見える16区画','Clouds and a pilot above 16 garden beds with visible moisture and seedlings','うえに あまぐもと しゅじんこう。したに みずと めが みえる にわ。'],
  titleHint:['A・Bで始める。十字キーで移動し、Bで雲を呼ぶ。','A or B to start. Move with the D-pad; press B to summon rain clouds.','Aか Bで はじめる。じゅうじキーで いどう、Bで くもを よぶ。'],
  play:['Bで雨雲。水分をほどよく保つと発芽し、花が咲く。Aで休止。','B summons rain. Balance moisture so plants sprout and bloom. A opens the pause menu.','Bで あまぐも。みずは ほどほどに。めがでて はなが さく。Aで きゅうし。'],
- trial:['Bで雨雲。水をほどよくため、最初の芽を出そう。','Press B for rain. Balance moisture to grow your first seedling.','Bで あまぐも。ほどほどに みずを ためて、さいしょの めを だそう。'],
+ trial:['Bで雨を降らせて、芽を出そう。','Make rain with B, then grow a seedling.','Bで あめを ふらせて、めを だそう。'],
  menu:['上下で選択、Bで決定。','Choose with Up or Down, confirm with B.','うえ・したで えらび、Bで きめる。'],
  overHint:['Aでタイトル、Bでもう一度。','A returns to the title; B retries.','Aで タイトル、Bで もういちど。'],
  error:['雨雲を読み込めませんでした','Could not load Cloudgarden','あまぐもを よみこめませんでした'],
@@ -22,7 +22,7 @@ const LABEL={
 } as const;
 const KEY:Readonly<Record<string,number>>={ArrowLeft:1,ArrowRight:2,ArrowUp:4,ArrowDown:8,a:1,d:2,w:4,s:8,z:16,x:32,Enter:16,Escape:16};
 const recordKey='learning-rogue:pocket-cloudgarden:best:v1';
-type Hud={phase:number;x:number;y:number;clouds:number;charges:number;score:number;sprouts:number;wet:number;frames:number;menu:number;confirm:number;done:boolean};
+type Hud={phase:number;x:number;y:number;clouds:number;charges:number;score:number;sprouts:number;wet:number;frames:number;menu:number;confirm:number;done:boolean;won:boolean};
 export type CloudDeviceSlots={lcd:ReactNode;directions:[ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu:ReactNode;native:true;compact:boolean};
 type Props={
   languageMode?:LanguageMode;palette?:CloudPalette;seed?:number;coreUrl?:string;embedded?:boolean;paused?:boolean;
@@ -52,7 +52,7 @@ export function CloudGardenPilot({languageMode='JAPANESE',palette='original',see
    held.current.set(id,m);pulse.current|=m;
  };
  useEffect(()=>{
-   const abort=new AbortController();let raf=0,previous=0,bank=0,called=false,wroteBest=0,observedScore=0,lastHud='',ticks=0;
+   const abort=new AbortController();let raf=0,previous=0,bank=0,called=false,wroteBest=0,observedScore=0,lastHud='',ticks=0,playerRain=false,trialWon=false;
    lock.current=false;clear();setHud(undefined);setError(false);
    const unhold=()=>{clear();previous=bank=0;};
    window.addEventListener('blur',unhold);document.addEventListener('visibilitychange',unhold);
@@ -72,11 +72,16 @@ export function CloudGardenPilot({languageMode='JAPANESE',palette='original',see
            for(const pad of navigator.getGamepads?.()??[]){if(pad?.connected){mask|=gamepadMask(pad);break;}}
          }catch{/* Embedded page may not have permission for controller input. */}
          if(inTrial)mask&=~CLOUD_KEYS.a;
+         // The source also makes a cloud at auto-rain zero. Credit only a cloud
+         // actually spawned by a B press while its automatic timer still has time.
+         const canMarkRain=inTrial&&Boolean(mask&CLOUD_KEYS.b)&&r(0)===2&&r(9)>1;
+         const chargesBefore=canMarkRain?r(2):0,sproutsBefore=inTrial?r(10):0;
          core.toyokumono_tick(mask);bank-=1000/CLOUD_HZ;ticks++;
          if(r(0)===2&&!called){called=true;current.onPlayable?.();}
          if(r(1)!==observedScore){observedScore=r(1);if(!inTrial)current.onScore?.(observedScore);}
-         if(inTrial&&r(10)>0){
-           lock.current=true;current.onScore?.(r(10));current.onTrialEnd?.(true);
+         if(canMarkRain&&r(2)<chargesBefore)playerRain=true;
+         if(inTrial&&playerRain&&r(10)>sproutsBefore){
+           trialWon=lock.current=true;current.onScore?.(r(10));current.onTrialEnd?.(true);
          }else if(inTrial&&r(0)===3){lock.current=true;current.onTrialEnd?.(false);}
          if(!inTrial&&r(11)>wroteBest){
            wroteBest=r(11);try{localStorage.setItem(recordKey,String(wroteBest));}catch{/* Game play does not require storage. */}
@@ -84,11 +89,11 @@ export function CloudGardenPilot({languageMode='JAPANESE',palette='original',see
        }
      }
      const frame=cloudSnapshot(core);
-     renderCloudGarden(g,frame,current.palette,current.languageMode==='ENGLISH'?'en':'kana',lock.current&&frame.sprouts>0);
+     renderCloudGarden(g,frame,current.palette,current.languageMode==='ENGLISH'?'en':'kana',trialWon);
      const wet=Math.max(0,...frame.grounds.map(g=>g.wet));
      const stats:Hud={phase:frame.phase,x:frame.x,y:frame.y,clouds:frame.cloudCount,charges:frame.cloudsLeft,
-       score:frame.score,sprouts:frame.sprouts,wet,frames:frame.frame,menu:frame.menu,confirm:frame.confirm,done:lock.current};
-     const key=[stats.phase,stats.charges,stats.clouds,stats.x,stats.y,stats.sprouts,stats.score,stats.menu,stats.confirm,stats.done,(ticks/8)|0].join();
+       score:frame.score,sprouts:frame.sprouts,wet,frames:frame.frame,menu:frame.menu,confirm:frame.confirm,done:lock.current,won:trialWon};
+     const key=[stats.phase,stats.charges,stats.clouds,stats.x,stats.y,stats.sprouts,stats.score,stats.menu,stats.confirm,stats.done,stats.won,(ticks/8)|0].join();
      if(lastHud!==key){lastHud=key;setHud(stats);}
      raf=requestAnimationFrame(t=>draw(core,t));
    };
@@ -141,9 +146,9 @@ export function CloudGardenPilot({languageMode='JAPANESE',palette='original',see
  ];
  const actions=[control('A','A',16),control('B','B',32)];
  const lcd=<canvas ref={canvas} width={CLOUD_W} height={CLOUD_H} aria-label={l(LABEL.canvas)}/>;
- const state=error?LABEL.error:!hud?LABEL.loading:hud.done&&hud.sprouts?LABEL.clear
+ const state=error?LABEL.error:!hud?LABEL.loading:hud.won?LABEL.clear
    :hud.phase===1?LABEL.ready:hud.phase===2?LABEL.live:hud.phase===3?LABEL.over:hud.phase===4?LABEL.pause:LABEL.title;
- const help=hud?.done&&hud.sprouts?LABEL.clear:inTrial?LABEL.trial:hud?.phase===2?LABEL.play:hud?.phase===3?LABEL.overHint:hud?.phase===4?LABEL.menu:LABEL.titleHint;
+ const help=hud?.won?LABEL.clear:inTrial?LABEL.trial:hud?.phase===2?LABEL.play:hud?.phase===3?LABEL.overHint:hud?.phase===4?LABEL.menu:LABEL.titleHint;
  return <section ref={panel} tabIndex={0} lang={languageMode==='ENGLISH'?'en':'ja'} className={device?'cloudgarden-pilot arduboy-device':'cloudgarden-pilot'}
    aria-label={l(LABEL.title)} data-cloudgarden-device={device||undefined} data-cloudgarden-phase={hud?.phase}
    data-cloudgarden-x={hud?.x} data-cloudgarden-y={hud?.y} data-cloudgarden-clouds={hud?.clouds} data-cloudgarden-charges={hud?.charges}
