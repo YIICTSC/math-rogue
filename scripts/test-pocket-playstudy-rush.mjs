@@ -6,7 +6,7 @@ const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-u
 const launched=[];
 try{
 for(const spec of [
- {name:'Hopper',key:'ArrowRight',alias:'Hopper',start:[]},
+ {name:'Hollow Seeker',key:'ArrowRight',alias:'Hollow-Seeker',start:[]},
 ]){
  const page=await browser.newPage({viewport:{width:1000,height:740},locale:'en-US'});
  page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
