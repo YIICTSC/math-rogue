@@ -49,6 +49,8 @@ async function showMenu(page,url){
  const deadline=Date.now()+85000;
  while(Date.now()<deadline){
   if(await startup.isVisible()){await startup.waitFor({state:'hidden',timeout:1800}).catch(()=>{});continue;}
+  const webNotice=page.locator('[role=dialog][aria-labelledby=web-play-limit-title]');
+  if(await webNotice.isVisible()){await webNotice.getByRole('button').click({timeout:6000});continue;}
   if(await student.isVisible()){
    await student.locator('[data-gamepad-zone="student-grade-options"][data-gamepad-order="0"]').click({timeout:6000});
    continue;
