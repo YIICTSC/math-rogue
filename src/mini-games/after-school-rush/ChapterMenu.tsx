@@ -1,3 +1,4 @@
+import { SPIRE_ENTRY, type SpireProgress } from './pocket/spire/spireEntry';
 import {useState,type CSSProperties} from 'react';
 import { assetUrl } from '../../utils/assetPaths';
 import { CATALOG, chapterEntries, CHAPTER_ROUNDS, canPlayChapter, THEMES } from './catalog';
@@ -16,6 +17,8 @@ type Props = {
   setChapter: (index: number) => void;
   scores: number[];
   discovered: readonly string[];
+  spireProgress: SpireProgress|null;
+  onSpire: () => void;
   launch: (mode: Mode) => void;
   l: Localize;
   mode: LanguageMode;
@@ -23,7 +26,7 @@ type Props = {
   setGenre: (genre: Genre | '') => void;
 };
 
-export default function ChapterMenu({ view, chapter, setChapter, scores, discovered, launch, l, mode, genre, setGenre }: Props) {
+export default function ChapterMenu({ view, chapter, setChapter, scores, discovered, spireProgress, onSpire, launch, l, mode, genre, setGenre }: Props) {
   const [endless,setEndless]=useState(false);
   const theme = THEMES[chapter];
   const practice = view === 'practice';
@@ -61,6 +64,7 @@ export default function ChapterMenu({ view, chapter, setChapter, scores, discove
         <small>{entries.length} {l('本', 'games', 'ほん')}</small>
       </div>
       <div className="asr-practice-grid">
+        {(!genre&&chapter===8 || genre==='motion')&&<button type="button" disabled={!spireProgress} data-asr-library-entry={SPIRE_ENTRY.key} data-asr-locked={!spireProgress} onClick={onSpire} style={{'--card-color':'#cce3ff'} as CSSProperties}><Sprite name="books"/><span>{gameText(mode,SPIRE_ENTRY.game.title)}</span><small>{spireProgress?l('完全版 · ベスト '+spireProgress.best,'Full game · Best '+spireProgress.best,'かんぜんばん · ベスト '+spireProgress.best):l('ミックスラッシュで解禁','Unlock in Mix Rush','ミックスラッシュで かいきん')}</small></button>}
         {entries.map(entry => {
           const entryTheme = THEMES[entry.chapter];
           const [, , prop] = visualFor(entry);

@@ -1,15 +1,16 @@
 import {useEffect,useRef,useState} from 'react';
-import {assetUrl} from '../../../../utils/assetPaths';
-import {loadHopperCore,renderSpire,snapshot,type HopperCore} from './spireCore';
+import {renderSpire} from './spireVisual';
+import {loadHopperCore,snapshot,type HopperCore} from './spireCore';
 import './spire.css';
 const KEYS:Record<string,number>={ArrowLeft:1,ArrowRight:2,ArrowUp:4,ArrowDown:8,a:1,d:2,w:4,s:8,z:16,x:32,Escape:16,Enter:16};
 const LABELS=['読書塔へ','踏み板を追え','灯りに到着','落下しました','一時停止'];
-export function SpirePilot({onBack,seed=23,limit}:{onBack:()=>void;seed?:number;limit?:number}){
+export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,onPlayable,onTrialEnd,onScore}:{onBack:()=>void;seed?:number;limit?:number;paused?:boolean;embedded?:boolean;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void}){
  const canvas=useRef<HTMLCanvasElement>(null);
  const core=useRef<HopperCore|null>(null);
  const down=useRef(new Map<string,number>()),tap=useRef(0),phase=useRef(0);
  const [screen,setScreen]=useState(0),[error,setError]=useState(false),[ready,setReady]=useState(false);
- const end=useRef(false);
+ const end=useRef(false),observed=useRef(false),high=useRef(0);
+ const callbacks=useRef({onPlayable,onTrialEnd,onScore,paused});callbacks.current={onPlayable,onTrialEnd,onScore,paused};
  useEffect(()=>{
   const controller=new AbortController();
   let frame=0,last=0,carry=0;
@@ -17,7 +18,7 @@ export function SpirePilot({onBack,seed=23,limit}:{onBack:()=>void;seed?:number;
   const paint=(now:number)=>{
    const c=core.current,g=canvas.current?.getContext('2d');
    if(!c||!g)return;
-   if(document.hidden){blur();frame=requestAnimationFrame(paint);return;}
+   if(document.hidden||callbacks.current.paused){blur();frame=requestAnimationFrame(paint);return;}
    if(last)carry+=Math.min(now-last,80);
    last=now;
    let pad=0;
@@ -34,36 +35,40 @@ export function SpirePilot({onBack,seed=23,limit}:{onBack:()=>void;seed?:number;
    }
    while(carry>=1000/60&&!end.current){
     const keys=Array.from(down.current.values()).reduce((a,b)=>a|b,0)|pad|tap.current;
-    tap.current=0;c.hopper_tick(keys);carry-=1000/60;
+    tap.current=0;c.hopper_tick(embedded?keys&15:keys);carry-=1000/60;
    }
    if(end.current)carry=0;
    const s=snapshot(c);
    const display=limit&&s.score>=limit?2:s.phase;
-   if(limit&&s.score>=limit)end.current=true;
+   if(!observed.current&&s.phase===1){observed.current=true;callbacks.current.onPlayable?.();}
+   if(s.score>high.current){high.current=s.score;callbacks.current.onScore?.(s.score);}
+   if(limit&&!end.current&&(s.score>=limit||s.phase===3)){
+     end.current=true;callbacks.current.onTrialEnd?.(s.score>=limit);
+   }
    if(phase.current!==display){phase.current=display;setScreen(display);}
-   renderSpire(g,s);
+   renderSpire(g,display===s.phase?s:{...s,phase:display});
    frame=requestAnimationFrame(paint);
   };
   const key=(event:KeyboardEvent,held:boolean)=>{
    if(event.altKey||event.ctrlKey||event.metaKey)return;
-   const value=KEYS[event.key];if(!value)return;
+   const value=KEYS[event.key];if(!value||callbacks.current.paused||embedded&&value>=16)return;
    if(event.target instanceof HTMLButtonElement&&(event.key==='Enter'||event.key==='Escape'))return;
    event.preventDefault();if(held)down.current.set(event.code,value);else down.current.delete(event.code);
   };
   const keyDown=(e:KeyboardEvent)=>key(e,true),keyUp=(e:KeyboardEvent)=>key(e,false);
   window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);
   window.addEventListener('blur',blur);document.addEventListener('visibilitychange',blur);
-  void loadHopperCore(assetUrl('arcade/hopper-pilot/core.wasm'),controller.signal).then(c=>{
+  void loadHopperCore(new URL(import.meta.env.BASE_URL+'arcade/hopper-pilot/core.wasm',location.origin).href,controller.signal).then(c=>{
    if(controller.signal.aborted)return;
    core.current=c;c.hopper_reset(seed);setReady(true);frame=requestAnimationFrame(paint);
   }).catch(()=>{if(!controller.signal.aborted)setError(true);});
   return ()=>{controller.abort();cancelAnimationFrame(frame);core.current=null;blur();window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);};
- },[seed,limit]);
+ },[seed,limit,embedded]);
  const restart=()=>{const c=core.current;if(!c)return;down.current.clear();tap.current=0;end.current=false;phase.current=0;setScreen(0);c.hopper_reset(seed);};
- return <section className="hopper-spire" data-spire-phase={screen} data-spire-ready={ready} aria-label="放課後の読書塔">
-  <header><button type="button" onClick={onBack}>戻る</button><h1>放課後の読書塔</h1></header>
+ return <section className="hopper-spire" data-spire-embedded={embedded || undefined} data-spire-phase={screen} data-spire-ready={ready} aria-label="放課後の読書塔">
+  {!embedded&&<header><button type="button" onClick={onBack}>戻る</button><h1>放課後の読書塔</h1></header>}
   <figure><canvas ref={canvas} width={128} height={64} aria-label="主人公と、奥から近づく踏み板"/><figcaption aria-live="polite">{error?'ゲームを読み込めませんでした':!ready?'読み込み中…':LABELS[screen]}</figcaption></figure>
-  <p>十字キーを押した分だけ移動。足場に着くと自動で跳びます。Aは休止・再開。</p>
+  <p>十字キーを押した分だけ移動。足場に着くと自動で跳びます。{embedded?'':'Aは休止・再開。'}</p>
   <div className="hopper-io"><div className="hopper-dpad" aria-label="移動">
    {([['上',4],['左',1],['下',8],['右',2]] as const).map(([label,mask])=><button type="button" aria-label={label} data-dir={mask} key={mask}
     disabled={!ready} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);down.current.set('p'+e.pointerId,mask);}}
@@ -72,7 +77,7 @@ export function SpirePilot({onBack,seed=23,limit}:{onBack:()=>void;seed?:number;
     onPointerCancel={e=>down.current.delete('p'+e.pointerId)}
     onClick={e=>{if(!e.detail)tap.current|=mask;}}
    >{mask===4?'↑':mask===1?'←':mask===8?'↓':'→'}</button>)}
-  </div><button type="button" disabled={!ready} onClick={()=>{if(end.current)restart();else tap.current|=16;}}>{screen===3||end.current?'もう一度':screen===4?'A 続ける':'A 休止'}</button></div>
-  <footer>ゲームルール核：Hopper © OBONO（MIT）。新版の画面・キャラクターは学習ローグの創作です。</footer>
+  </div>{!embedded&&<button type="button" disabled={!ready} onClick={()=>{if(end.current)restart();else tap.current|=16;}}>{screen===3||end.current?'もう一度':screen===4?'A 続ける':'A 休止'}</button>}</div>
+  {!embedded&&<footer>ゲームルール核：Hopper © OBONO（MIT）。新版の画面・キャラクターは学習ローグの創作です。</footer>}
  </section>;
 }

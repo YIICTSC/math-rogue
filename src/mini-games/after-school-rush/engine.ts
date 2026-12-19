@@ -1,3 +1,4 @@
+import { SPIRE_KEY } from './pocket/spire/spireEntry';
 import { CATALOG, CHAPTER_ROUNDS, chapterEntries, type Entry } from './catalog';
 import type { Clock, State } from './originals/model';
 import type { Input } from './rules';
@@ -106,6 +107,12 @@ function finish(stage: Active, now: number, outcome: Outcome): Active {
   };
 }
 
+/** Only this vetted external round may report an outcome into the Rush state machine. */
+export function finishSpireTrial(stage:Stage,now:number,won:boolean):Stage{
+ if(stage.tag!=='play'||stage.pausedAt!==undefined||stage.round.entry.key!==SPIRE_KEY||stage.run.mode.kind!=='rush')return stage;
+ const timedOut=(now-stage.since)*stage.round.speed>=stage.round.duration;
+ return finish(stage,now,timedOut?'time':won?'clear':'mistake');
+}
 export function pause(stage: Stage, now: number): Stage {
   if (stage.tag === 'lobby' || stage.tag === 'results' || stage.tag === 'study') return stage;
   if (stage.pausedAt !== undefined)

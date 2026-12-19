@@ -28,7 +28,13 @@ jobs:
           /tmp/hopper-native-check
           sh scripts/build-hopper-pilot.sh /tmp/hopper-core.wasm
       - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-hopper-rush-pilot.mjs
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Produce reproducible kernel identity
+        run: |
+          clang++ --version | head -1
+          sha256sum /tmp/hopper-core.wasm
+          echo "HOPPER_PILOT_WASM_BASE64=$(base64 -w0 /tmp/hopper-core.wasm)"
       - name: Test the original-art cabinet with real browser inputs
         env:
           QA_OUTPUT: /tmp/spire-proof
