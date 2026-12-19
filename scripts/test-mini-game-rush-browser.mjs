@@ -22,6 +22,13 @@ const expected=[
  'lab/pocket-waterline','yard/pocket-pawn-path',cloud,'roof/pocket-rooftop-rescue','yard/pocket-maze-rider','lab/pocket-joinery',
  'lab/pocket-light-greenhouse','roof/pocket-starcross','yard/pocket-research-rally',
 ];
+const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
+ const frame=card.getBoundingClientRect();
+ return [...card.querySelectorAll('.asr-pocket-byline,[data-pocket-status]')].filter(node=>{
+  const text=node.getBoundingClientRect();
+  return text.top<frame.top+2||text.bottom>frame.bottom-2||text.left<frame.left||text.right>frame.right;
+ }).map(node=>[card.getAttribute('data-asr-library-entry'),node.textContent]);
+}));
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
 const vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},cacheDir:cache,logLevel:'error',
  optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']},
@@ -42,6 +49,20 @@ const vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},cacheD
 try{
  await vite.listen();
  const url='http://127.0.0.1:'+vite.httpServer.address().port+site;
+ for(const [width,height] of [[320,568],[568,320]]){
+  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,locale:'ja-JP'});
+  await p.goto(url+'?lang=HIRAGANA',{waitUntil:'domcontentloaded',timeout:90_000});
+  await p.getByRole('button',{name:'おだいずかん',exact:true}).tap({timeout:90_000});
+  assert.equal(await p.locator('[data-asr-library-entry]').count(),13);
+  assert.equal(await p.locator('.asr-pocket-byline').count(),13);
+  assert.deepEqual(await statusClipping(p),[],'all kana author and status captions fit '+width+'×'+height);
+  const race=p.locator('[data-pocket-genre=race]');
+  await race.tap();
+  assert.equal(await p.locator('[data-asr-library-entry="yard/pocket-research-rally"]').count(),1);
+  if(output)await p.screenshot({path:join(output,'pocket-race-kana-'+width+'x'+height+'.png')});
+  await p.close();
+ }
+
  for(const [w,h,touch] of [[1280,800,false],[390,844,true],[844,390,true],[568,320,true]]){
   const p=await browser.newPage({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch});
   const errors=[];p.on('pageerror',error=>errors.push(error.message));p.setDefaultTimeout(18_000);
@@ -78,11 +99,7 @@ try{
   await act(buttons);
   assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),13);
-  const clipped=p.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.filter(card=>{
-   const frame=card.getBoundingClientRect(), caption=card.querySelector('[data-pocket-status]').getBoundingClientRect();
-   return caption.top<frame.top+2 || caption.bottom>frame.bottom-2;
-  }).map(card=>card.getAttribute('data-asr-library-entry')));
-  assert.deepEqual(await clipped,[],'all status captions stay inside their own cards at '+w+'×'+h);
+  assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
   for(const [genre,size] of [['action',4],['puzzle',5],['explore',2],['race',1],['care',1]]){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');

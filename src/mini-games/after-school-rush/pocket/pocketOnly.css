@@ -12,12 +12,12 @@
 .asr-pocket-shelf { display:flex; flex:1; flex-direction:column; min-height:0; max-height:100%; overflow:hidden; }
 .asr-pocket-shelf-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .asr-pocket-shelf-head h2 { font-size:clamp(16px,4vw,26px); }
-.asr-pocket-shelf-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:7px; flex:1; overflow:auto; min-height:0; align-content:start; }
-.asr-pocket-shelf-list button { color:#211d35; display:grid; grid-template-columns:24px 1fr; min-height:88px; align-items:center; gap:7px; text-align:left; padding:7px 9px; background:#fff; border:2px solid #a699bc; border-radius:10px; }
-.asr-pocket-shelf-copy { display:flex; flex-direction:column; gap:2px; min-width:0; line-height:1.18; overflow-wrap:anywhere; }
+.asr-pocket-shelf-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); grid-auto-rows:max-content; gap:7px; flex:1; overflow:auto; min-height:0; align-content:start; }
+.asr-pocket-shelf-list button { color:#211d35; display:flex; min-height:104px; align-items:center; gap:7px; text-align:left; padding:7px 9px; background:#fff; border:2px solid #a699bc; border-radius:10px; }
+.asr-pocket-shelf-copy { display:flex; flex:1 1 auto; flex-direction:column; gap:2px; min-width:0; line-height:1.18; overflow-wrap:anywhere; }
 .asr-pocket-shelf-copy small { color:#4f3f60; font-size:11px; line-height:1.18; }
 .asr-pocket-shelf-list button:disabled { color:#514763; background:#f1ecf7; border-color:#d8cbdf; opacity:1; }
-.asr-pocket-shelf-list .asr-sprite { width:24px; height:24px; }
+.asr-pocket-shelf-list .asr-sprite { flex:none; width:24px; height:24px; }
 .asr-native-cabinet .asr-cabinet-top>span:first-child { flex-wrap:wrap; }
 .asr-native-cabinet .asr-cabinet-top>span:first-child small { white-space:normal; }
 @media(max-height:440px) and (orientation:landscape){
