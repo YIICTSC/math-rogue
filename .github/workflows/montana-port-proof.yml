@@ -1,0 +1,41 @@
+name: Montana licensed card-core proof
+on:
+  push:
+    branches: [codex/pocket-montana-native]
+    paths:
+      - 'vendor/montana/**'
+      - 'vendor/montana-web/**'
+      - 'scripts/*pocket-montana*'
+      - 'scripts/fixtures/pocket-montana-*'
+      - 'public/arcade/montana/**'
+      - 'public/licenses/frank-van-de-ven-montana-MIT.txt'
+      - '.github/workflows/montana-port-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+            vendor/montana
+            vendor/montana-web
+            public/arcade/montana
+            public/licenses
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify legal selections, whole boards, and native portable parity
+        run: |
+          MONTANA_NATIVE=1 sh scripts/build-pocket-montana.sh /tmp/montana-native
+          sh scripts/build-pocket-montana.sh /tmp/montana-port.wasm
+          node scripts/test-pocket-montana.mjs /tmp/montana-native /tmp/montana-port.wasm
+          sha256sum /tmp/montana-port.wasm
+          clang++ --version | head -1
+          if [ -f public/arcade/montana/core.wasm ]; then
+            cmp /tmp/montana-port.wasm public/arcade/montana/core.wasm
+          else
+            echo "MONTANA_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/montana-port.wasm)"
+          fi
