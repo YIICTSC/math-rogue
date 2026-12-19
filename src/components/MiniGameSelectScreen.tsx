@@ -2,7 +2,7 @@
 import React, { useState, useRef, useEffect, useId } from 'react';
 import { ArrowLeft, Gamepad2, AlertTriangle, Trash2, Lock, SlidersHorizontal } from 'lucide-react';
 import { audioService } from '../services/audioService';
-import { isMiniGameUnlocked, MINI_GAMES, DEBUG_MINI_GAMES, FANTASIA_DEBUG_GAME, isDebugMiniGameScreen, MiniGameConfig } from '../miniGameConfig';
+import { canLaunchReChronicle, isMiniGameUnlocked, MINI_GAMES, DEBUG_MINI_GAMES, FANTASIA_DEBUG_GAME, isDebugMiniGameScreen, MiniGameConfig } from '../miniGameConfig';
 import { DEBUG_FEATURES_ENABLED, DISTRIBUTION_PLATFORM } from '../config/runtime';
 import { GameScreen, LanguageMode } from '../types';
 import { assetUrl } from '../utils/assetPaths';
@@ -11,7 +11,6 @@ import './miniGameLauncher.css';
 import './minigame-lock-dialog.css';
 import { MINI_GAME_LAUNCHER_ICONS } from './miniGameLauncherIcons';
 import { trans } from '../utils/textUtils';
-import chronicleIcon from '../mini-games/re-chronicle/art/menu-icon.webp';
 
 const FantasiaCardArt = React.lazy(() => import('../mini-games/gakuro-fantasia/FantasiaCardArt'));
 
@@ -157,7 +156,6 @@ const loadIcon = (id: string) => {
   if (id === 'WINDLETTER') return new URL('../mini-games/windletter/icon.svg', import.meta.url).href;
   if (id === 'STAR_RESCUE') return assetUrl('images/star-rescue/icon.webp');
   if (id === 'GAKURO_MONSTERS') return assetUrl('sprites/mini-game-launcher/gakuro-monsters.webp');
-  if (id === 'RE_CHRONICLE') return chronicleIcon;
   return MINI_GAME_LAUNCHER_ICONS[id as keyof typeof MINI_GAME_LAUNCHER_ICONS];
 };
 const LauncherTileArt: React.FC<{ id: string; game: MiniGameConfig | null; priority: boolean }> = ({ id, game, priority }) => {
@@ -187,6 +185,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
   const lang = launchLanguage(languageMode);
 
   const isUnlocked = (game: MiniGameConfig) => {
+    if (game.screen === GameScreen.MINI_GAME_RE_CHRONICLE) return canLaunchReChronicle({ totalMathCorrect, mainClearCount }, debugMode === true);
     if (isDebugMiniGameScreen(game.screen)) return debugMode === true;
     if (isDebug) return true;
     return isMiniGameUnlocked(game, { totalMathCorrect, mainClearCount });
@@ -427,7 +426,7 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
                 >
                   <span className="mini-game-select-card-icon mini-launch-tile" aria-hidden="true">
                     <LauncherTileArt id={id} game={game} priority={index < 8} />
-                    {(fantasia || chronicle || rescue) && <span className="mini-launch-debug">DEV</span>}
+                    {(fantasia || rescue) && <span className="mini-launch-debug">DEV</span>}
                     {!unlocked && <span className="mini-launch-lock"><Lock size={10} strokeWidth={2.6} /><span>{lockCopy.badge}</span></span>}
                   </span>
                   <span className="mini-game-title mini-launch-caption" aria-hidden="true" aria-label={title}>{caption}</span>

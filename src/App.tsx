@@ -231,7 +231,7 @@ import { RecentMiniGameLaunch } from './components/recentMiniGameLaunch';
 import { getRecentMiniGame, getRecentMiniGameIdForScreen, readRecentMiniGame, writeRecentMiniGame } from './services/recentMiniGame';
 import './components/recentMiniGameTitle.css';
 const MiniGameRouter = deferredScreen(() => import('./components/MiniGameRouter'));
-import { isDebugMiniGameScreen, isMiniGameUnlocked, MINI_GAMES } from './miniGameConfig'; // Added
+import { canLaunchReChronicle, isDebugMiniGameScreen, isMiniGameUnlocked, MINI_GAMES } from './miniGameConfig'; // Added
 import type { CraneGameResult } from './mini-games/crane-game/CraneGame';
 import {
     CRANE_PRIZES,
@@ -7434,6 +7434,7 @@ const App: React.FC = () => {
 
     const handleMiniGameSelect = (screen: GameScreen) => {
         if (isDebugMiniGameScreen(screen) && !isDebugModeActive) return;
+        if (screen === GameScreen.MINI_GAME_RE_CHRONICLE && !canLaunchReChronicle({ totalMathCorrect, mainClearCount }, isDebugModeActive)) return;
         if (redirectToAssignmentChallengeIfLocked()) return;
         if (isDailyLimitReached) {
             audioService.playSound('wrong');
@@ -21562,6 +21563,7 @@ const App: React.FC = () => {
                             key={`${gameState.screen}:${uiPreviewMiniGameOutcome ?? 'DEFAULT'}`}
                             screen={gameState.screen}
                             debugMode={isDebugModeActive}
+                            unlockProgress={{ totalMathCorrect, mainClearCount }}
                             onBack={gameState.screen === GameScreen.MINI_GAME_TRADITIONAL ? () => {
                                 if (traditionalInviteOpen) {
                                     setTraditionalInviteOpen(false);
@@ -21570,7 +21572,7 @@ const App: React.FC = () => {
                                     window.history.replaceState(null, '', url.toString());
                                 }
                                 setGameState(prev => ({...prev, screen: GameScreen.MINI_GAME_SELECT}));
-                            } : gameState.screen === GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH || gameState.screen === GameScreen.MINI_GAME_FLIGHT_SCHOOL || (gameState.screen === GameScreen.MINI_GAME_PIXEL_RPG || gameState.screen === GameScreen.MINI_GAME_GAKURO_ISLAND || isDebugGameScreen)
+                            } : gameState.screen === GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH || gameState.screen === GameScreen.MINI_GAME_FLIGHT_SCHOOL || (gameState.screen === GameScreen.MINI_GAME_PIXEL_RPG || gameState.screen === GameScreen.MINI_GAME_GAKURO_ISLAND || gameState.screen === GameScreen.MINI_GAME_RE_CHRONICLE || isDebugGameScreen)
                                 ? () => setGameState(prev => ({ ...prev, screen: GameScreen.MINI_GAME_SELECT }))
                                 : gameState.screen === GameScreen.MINI_GAME_CRANE ? handleCraneGameBack : ()=>{if(gameState.screen===GameScreen.MINI_GAME_CARD_CLUB){setCardClubInviteOpen(false);const url=new URL(window.location.href);url.searchParams.delete(CARD_CLUB_ROOM_PARAM);window.history.replaceState(null,'',url.toString());}if(gameState.screen===GameScreen.MINI_GAME_GAKUROGEAR){setVrInviteOpen(false);const url=new URL(window.location.href);url.searchParams.delete(VR_ROOM_PARAM);window.history.replaceState(null,'',url.toString());}returnToTitle();}}
                             inviteCode={vrInviteOpen?vrCode:''}

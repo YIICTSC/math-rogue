@@ -59,19 +59,23 @@ export const FANTASIA_DEBUG_GAME: MiniGameConfig = {
   clearAction: () => localStorage.removeItem('gakuro-fantasia:save:v1'),
 };
 
-export const RE_CHRONICLE_DEBUG_GAME: MiniGameConfig = {
+export const RE_CHRONICLE_GAME: MiniGameConfig = {
   id: 'RE_CHRONICLE',
   name: 'GAKURO RE:CHRONICLE',
   titleLines: ['GAKURO', 'RE:CHRONICLE'],
   description: '失われた世界の記憶',
   screen: GameScreen.MINI_GAME_RE_CHRONICLE,
-  threshold: 0,
-  typeLabel: 'DEBUG · ACTION RPG',
+  threshold: 6000,
+  typeLabel: 'ARPG',
   typeColor: 'bg-amber-950',
   glowColor: 'rgba(240,179,97,0.52)',
   icon: Compass,
   clearAction: clearChronicleSave,
 };
+
+/** Only the app's existing authorized debug mode can bypass the cumulative gate. */
+export const canLaunchReChronicle = (progress: MiniGameUnlockProgress | undefined, debugMode = false): boolean =>
+  debugMode || (!!progress && isMiniGameUnlocked(RE_CHRONICLE_GAME, progress));
 
 export const ARDUBOY_DEBUG_GAME: MiniGameConfig = {
   id: 'ARDUBOY',
@@ -132,7 +136,7 @@ const INSIDE_LINE_DEBUG_GAME: MiniGameConfig = {
   screen: GameScreen.MINI_GAME_INSIDE_LINE, threshold: 0, typeLabel: 'DEBUG · ONLINE',
   typeColor: 'bg-teal-950', glowColor: 'rgba(125,252,192,.45)', icon: MessageCircle, clearAction: () => {},
 };
-export const DEBUG_MINI_GAMES = [INSIDE_LINE_DEBUG_GAME, WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, RE_CHRONICLE_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
+export const DEBUG_MINI_GAMES = [INSIDE_LINE_DEBUG_GAME, WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
 
 export function isDebugMiniGameScreen(screen: GameScreen): boolean {
   return DEBUG_MINI_GAMES.some(game => game.screen === screen);
@@ -348,6 +352,7 @@ export const MINI_GAMES: MiniGameConfig[] = [
     icon: Compass,
     clearAction: () => { void import('./mini-games/pixel-rpg/save').then(save => save.clearPixelRpgSaves()); },
   },
+  RE_CHRONICLE_GAME,
   {
     id: 'SHOGI',
     name: 'ミニ将棋',

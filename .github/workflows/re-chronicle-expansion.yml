@@ -61,4 +61,5 @@ jobs:
           node scripts/test-re-chronicle-echo-trail-render.mjs
           node scripts/test-re-chronicle-pass2-save.mjs
           node scripts/test-re-chronicle-prologue.mjs
+          node scripts/test-re-chronicle-public-unlock.mjs
       - run: pnpm run typecheck

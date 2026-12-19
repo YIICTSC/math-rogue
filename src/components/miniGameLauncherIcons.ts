@@ -1,4 +1,5 @@
 import { assetUrl } from '../utils/assetPaths';
+import chronicleIcon from '../mini-games/re-chronicle/art/menu-icon.webp';
 
 // Keep this named key set in sync with miniGameConfig.ts and the standalone tool.
 export type MiniGameId =
@@ -22,6 +23,7 @@ export type MiniGameId =
   | 'LANTERN_WAR'
   | 'FLIGHT_SCHOOL'
   | 'PIXEL_RPG'
+  | 'RE_CHRONICLE'
   | 'SHOGI'
   | 'GO'
   | 'CHESS'
@@ -55,6 +57,7 @@ export const MINI_GAME_LAUNCHER_ICONS: Readonly<Partial<Record<MiniGameId, strin
   get LANTERN_WAR() { return icon('lantern-war'); },
   get FLIGHT_SCHOOL() { return icon('flight-school'); },
   get PIXEL_RPG() { return icon('pixel-rpg'); },
+  RE_CHRONICLE: chronicleIcon,
   get SHOGI() { return icon('shogi-learning-koma-v2'); },
   get GO() { return icon('go'); },
   get CHESS() { return icon('chess'); },

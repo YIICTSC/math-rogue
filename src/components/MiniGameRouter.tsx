@@ -2,7 +2,7 @@ import IllustratedMiniGameEntry from '../mini-games/shared/IllustratedMiniGameEn
 
 import React from 'react';
 import { deferredScreen } from '../utils/deferredScreen';
-import { isDebugMiniGameScreen } from '../miniGameConfig';
+import { canLaunchReChronicle, isDebugMiniGameScreen, RE_CHRONICLE_GAME, type MiniGameUnlockProgress } from '../miniGameConfig';
 import { DEBUG_FEATURES_ENABLED, DISTRIBUTION_PLATFORM } from '../config/runtime';
 import { AnswerMode, AssignmentAnswerResult, AssignmentPayload, GameMode, GameScreen, LanguageMode, MiniGameDebugPreview } from '../types';
 import type { CraneGameResult } from '../mini-games/crane-game/CraneGame';
@@ -52,6 +52,7 @@ interface MiniGameRouterProps {
     debugPreview?: MiniGameDebugPreview;
     isUiPreview?: boolean;
     debugMode?: boolean;
+    unlockProgress?: MiniGameUnlockProgress;
     onCraneComplete?: (result: CraneGameResult) => void;
     onCraneReplay?: () => boolean;
     craneGold?: number;
@@ -113,13 +114,21 @@ const MINI_GAME_MAP: Partial<Record<GameScreen, React.ComponentType<MiniGameComp
     [GameScreen.MINI_GAME_CRANE]: CraneGame,
 };
 
-const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinish, problemMode, problemModePool, answerMode, modeCorrectCounts, modeMasteryMap, assignment, onAnswerResult, languageMode, inviteCode, debugPreview, isUiPreview, debugMode, onCraneComplete, onCraneReplay, craneGold, craneEventMode }) => {
+const MiniGameRouter: React.FC<MiniGameRouterProps> = ({ screen, onBack, onFinish, problemMode, problemModePool, answerMode, modeCorrectCounts, modeMasteryMap, assignment, onAnswerResult, languageMode, inviteCode, debugPreview, isUiPreview, debugMode, unlockProgress, onCraneComplete, onCraneReplay, craneGold, craneEventMode }) => {
     const isFantasia = screen === GameScreen.MINI_GAME_GAKURO_FANTASIA;
     const rescue = screen === GameScreen.MINI_GAME_STAR_RESCUE;
     if (isDebugMiniGameScreen(screen) && (debugMode !== true || (rescue && (!DEBUG_FEATURES_ENABLED || DISTRIBUTION_PLATFORM !== 'web')))) {
         const en = languageMode === 'ENGLISH', hi = languageMode === 'HIRAGANA';
         return <section className="h-full grid place-content-center gap-4 text-center text-white bg-slate-950" data-fantasia-unavailable>
             <p>{en?'This prototype is only available in debug mode.':hi?'この しさくばんは デバッグモードだけで あそべます。':'この試作版はデバッグモードでのみ起動できます。'}</p>
+            <button type="button" onClick={onBack}>{en?'Back to mini-games':hi?'ミニゲームに もどる':'ミニゲームに戻る'}</button>
+        </section>;
+    }
+    if (screen === GameScreen.MINI_GAME_RE_CHRONICLE && !canLaunchReChronicle(unlockProgress, debugMode === true)) {
+        const en = languageMode === 'ENGLISH', hi = languageMode === 'HIRAGANA';
+        const n = RE_CHRONICLE_GAME.threshold;
+        return <section className="h-full grid place-content-center gap-4 text-center text-white bg-slate-950" data-re-chronicle-locked>
+            <p>{en?`Get ${n} correct answers in total across any units to play.`:hi?`どの たんげんでも、あわせて ${n}もん せいかいすると あそべるよ。`:`どの単元でも、合計${n}問正解すると遊べます。`}</p>
             <button type="button" onClick={onBack}>{en?'Back to mini-games':hi?'ミニゲームに もどる':'ミニゲームに戻る'}</button>
         </section>;
     }
