@@ -11,6 +11,12 @@ if(output)await mkdir(output,{recursive:true});
 const site='/rush-test';
 const cloud='yard/pocket-cloudgarden';
 const saved='learning-rogue:licensed-pocket-wave:v1';
+const oldValues={
+ 'learning-rogue:after-school-rush:best:v1':'12345',
+ 'learning-rogue:after-school-rush:story:v1':'[10,20,30]',
+ 'learning-rogue-mini-rush-story-encounters-v1':'["gym/retired-fixture"]',
+};
+const newBest='learning-rogue:pocket-rush:best:v1';
 const expected=[
  'roof/hopper-spire-pilot','gym/pocket-breakout-v','lab/pocket-hollow-seeker','roof/pocket-flappy-ball',
  'lab/pocket-waterline','yard/pocket-pawn-path',cloud,'roof/pocket-rooftop-rescue','yard/pocket-maze-rider','lab/pocket-joinery',
@@ -40,7 +46,12 @@ try{
   const errors=[];p.on('pageerror',error=>errors.push(error.message));p.setDefaultTimeout(18_000);
   await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});
   await p.clock.pauseAt(new Date('2026-12-01T00:00:03Z'));
-  await p.goto(url);
+  await p.addInitScript(old=>{if(!sessionStorage.getItem('test-native-old-save')){
+   for(const [key,value] of Object.entries(old))localStorage.setItem(key,value);
+   sessionStorage.setItem('test-native-old-save','1');
+  }},oldValues);
+  await p.goto(url,{waitUntil:'domcontentloaded',timeout:90_000});
+  const oldBytes=()=>p.evaluate(keys=>Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)])),Object.keys(oldValues));
   const buttons=p.getByRole('button',{name:'お題図鑑',exact:true});
   const act=loc=>touch?loc.tap():loc.click();
   const reach=async(fn,label,max=240)=>{for(let i=0;i<max;i++){if(await fn())return;await p.clock.runFor(25);}throw Error('Never reached '+label);};
@@ -52,7 +63,9 @@ try{
   const memory=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'{}').entries??{},saved);
   const goTitle=()=>act(p.getByRole('button',{name:/タイトルへ/}));
   const noLegacy=async()=>assert.equal(await p.locator('.asr-chapter-menu,.asr-action-stage,.asr-original,[data-asr-mode=story],[data-asr-mode=practice]').count(),0);
-  await title().waitFor();await noLegacy();
+  await title().waitFor({timeout:90_000});await noLegacy();
+  assert.match(await p.locator('.asr-best').innerText(),/0$/,'Old scoring rules are not reported as native personal best');
+  assert.deepEqual(await oldBytes(),oldValues);
   assert.equal(await p.getByRole('button',{name:/ストーリー|章一覧|練習/}).count(),0);
   assert.equal(await p.locator('[data-pocket-stage]').count(),4);
   if(output)await p.screenshot({path:join(output,'pocket-title-'+w+'.png')});
@@ -119,7 +132,7 @@ try{
   // The single-title genre is intentionally a repeated sandbox until more licensed care ports arrive.
   // Eight rounds are cleared by real input, never by synthetic game results.
   if(w===1280){
-   await p.reload();await title().waitFor();
+   await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await title().waitFor({timeout:90_000});
    await act(p.locator('[data-pocket-stage=care]'));
    for(let i=1;i<=8;i++){
     await plant(i);
@@ -128,8 +141,16 @@ try{
    }
    const quiz=p.locator('[data-asr-quiz]');
    await reach(()=>quiz.isVisible(),'study after real eighth trial');
+   const quizOptions=quiz.locator('button[data-gamepad-zone=challenge-options]');
    for(let q=1;q<=3;q++){
-    const question=await quiz.locator('h3').innerText();
+    // Deferred screens use React Suspense; the page's paused test clock must also
+    // advance long enough for React to commit the actual asynchronously loaded questions.
+    for(let i=0;i<1200&&!(await quizOptions.first().isVisible());i++){
+     await p.clock.runFor(25);
+     if(i%10===0)await new Promise(resolve=>setTimeout(resolve,20));
+    }
+    assert(await quizOptions.first().isVisible(),`No rendered quiz options: ${await quiz.innerText()} (${errors.join('; ')})`);
+    const question=await quiz.locator('.basic-challenge-question').innerText();
     const n=question.match(/([0-9]+)\s*\+\s*([0-9]+)/);
     const opts=quiz.locator('button[data-gamepad-zone=challenge-options]');
     const answer=n?opts.getByText(String(Number(n[1])+Number(n[2])),{exact:true}):opts.first();
@@ -139,9 +160,16 @@ try{
    }
    await reach(async()=>await cabinet.getAttribute('data-asr-round')==='9','next genre stage after three questions');
    assert.equal(await cabinet.getAttribute('data-asr-entry'),cloud);
+   for(let n=9;n<=11;n++){
+    await reach(async()=>await cabinet.getAttribute('data-asr-round')===String(n)&&await cabinet.getAttribute('data-asr-phase')==='play','real remaining care trial '+n);
+    await p.clock.runFor(31_000);
+   }
+   await reach(()=>p.locator('.asr-root[data-asr-screen=results]').isVisible(),'native session results');
+   assert(Number(await p.evaluate(k=>localStorage.getItem(k),newBest))>0,'actual native session stores its own personal best');
+   assert.deepEqual(await oldBytes(),oldValues,'Retired records byte-identical after saving native best');
    console.log('PASS eight genuine native clears, three real study answers and ninth native trial');
   }
-  await p.reload();await title().waitFor();await act(buttons);
+  await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await title().waitFor({timeout:90_000});await act(buttons);
   assert.equal(await card.isDisabled(),false);
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),9);
   await act(card);await host.waitFor();
@@ -152,6 +180,7 @@ try{
   if(output)await host.screenshot({path:join(output,'pocket-full-'+w+'.png')});
   await noLegacy();
   await act(p.getByRole('button',{name:/^(戻る|もどる)$/}));await card.waitFor();
+  assert.deepEqual(await oldBytes(),oldValues);
   assert.deepEqual(errors,[]);
   await cdp?.detach();await p.close();
  }

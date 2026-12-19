@@ -5,7 +5,7 @@ import { Plane, Club, Skull, Compass, Mountain, Crown, Send, LucideIcon, Rocket,
 import { FLIGHT_COMBAT_LOG_KEY, FLIGHT_LOG_KEY, FLIGHT_ROUTE_LOG_KEY } from './mini-games/flight-school/logbook';
 import { clearAllSchoolTrpgSaves } from './mini-games/school-trpg/schoolTrpgSave';
 import { FRONTIER_TITLE } from './mini-games/school-trpg/frontierTitle';
-import { RUSH_BEST_KEY, STORY_KEY } from './mini-games/after-school-rush/rules';
+import { POCKET_RUSH_BEST_KEY, RUSH_BEST_KEY, STORY_KEY } from './mini-games/after-school-rush/rules';
 import { clearChronicleSave } from './mini-games/re-chronicle/save';
 
 export interface MiniGameConfig {
@@ -140,7 +140,7 @@ export const MINI_GAME_RUSH_DEBUG_GAME: MiniGameConfig = {
     id: 'AFTER_SCHOOL_RUSH',
     name: 'ミニゲームラッシュ',
     titleLines: ['ミニゲームラッシュ'],
-    description: '見抜く、覚える、待つ、動く。数秒ごとに遊びが切り替わる瞬間判断ゲーム。',
+    description: 'Arduboyのゲームをアレンジ。ジャンル別に挑戦し、出会った作品は図鑑から全編を遊べる。',
     screen: GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH,
     threshold: 0,
     typeLabel: 'ARCADE',
@@ -148,6 +148,7 @@ export const MINI_GAME_RUSH_DEBUG_GAME: MiniGameConfig = {
     glowColor: 'rgba(246,191,77,0.55)',
     icon: Sparkles,
     clearAction: () => {
+      localStorage.removeItem(POCKET_RUSH_BEST_KEY);
       localStorage.removeItem(RUSH_BEST_KEY);
       localStorage.removeItem(STORY_KEY);
     },

@@ -13,7 +13,7 @@ import { GameMode } from '../../types';
 import { assetUrl } from '../../utils/assetPaths';
 import { gameText, translate } from './copy';
 import { Sprite, type Localize } from './art';
-import { RUSH_BEST_KEY } from './rules';
+import { POCKET_RUSH_BEST_KEY } from './rules';
 import { POCKET_GENRES,POCKET_GENRE_IDS,POCKET_ORIGINS,pocketList,type PocketGenre } from './pocket/genreCatalog';
 import { TITLE_TRACK, musicFor } from './music';
 import {
@@ -24,12 +24,13 @@ import './arcade.css';
 import './mix-rush.css';
 import './pocket/pocketOnly.css';
 
+// Compare only scores earned under native trials. Retired Rush saves are retained untouched.
 const TITLE_ICON = 'sprites/after-school-rush/menu-icon-microgame-rush-cast-v3.webp';
 const HALL = 'sprites/backgrounds/learning-rogue/event-hallway.webp';
 
 function readBest() {
   try {
-    const n = Number(localStorage.getItem(RUSH_BEST_KEY));
+    const n = Number(localStorage.getItem(POCKET_RUSH_BEST_KEY));
     return Number.isSafeInteger(n) && n > 0 ? n : 0;
   } catch {
     return 0;
@@ -108,8 +109,8 @@ export default function AfterSchoolRush({
         if(second>0&&second<=3&&clockCue.current!==key){clockCue.current=key;audioService.playMiniRushCue('count');}
       }
     });
-    if(next.tag==='results'&&next.run.score>readBest()){
-      try{localStorage.setItem(RUSH_BEST_KEY,String(next.run.score));}catch{/* Storage can be unavailable. */}
+    if(next.tag==='results'&&!debugPreview&&!isUiPreview&&next.run.score>readBest()){
+      try{localStorage.setItem(POCKET_RUSH_BEST_KEY,String(next.run.score));}catch{/* Storage can be unavailable. */}
       setBest(previous=>Math.max(previous,next.run.score));
     }
   }
