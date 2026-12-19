@@ -40,6 +40,7 @@ try{
   await entry.click();
   const lcd=p.locator('[data-pocket-native] .arduboy-display');
   await lcd.waitFor();
+  await p.locator('[data-spire-ready=true],[data-hollow-ready=true],[data-bv-phase=ready],[data-bv-phase=active]').first().waitFor({timeout:20000});
   const labels=await lcd.locator('[aria-label]').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')));
   let a=labels.find(x=>x&&/[ぁ-ゖ]/u.test(x));
   console.log('LCD',key,JSON.stringify(a));
