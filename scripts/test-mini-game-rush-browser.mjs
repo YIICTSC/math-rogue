@@ -10,7 +10,7 @@ const output = process.env.QA_OUTPUT;
 if (output) await mkdir(output, { recursive: true });
 const chrome = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args:['--no-sandbox'] });
 const vite = await createServer({
-  configFile: false, cacheDir: cache, logLevel: 'error',
+  configFile: false, esbuild:{jsx:'automatic'}, cacheDir: cache, logLevel: 'error',
   server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
   optimizeDeps: { noDiscovery: true, include: ['react', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'lucide-react'] },
   plugins: [{

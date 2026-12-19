@@ -1,7 +1,7 @@
 import assert from'node:assert/strict';import{build}from'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine';export * from './src/mini-games/after-school-rush/catalog';export * from './src/mini-games/after-school-rush/discovery';export * from './src/mini-games/after-school-rush/action/physics';export * from './src/mini-games/after-school-rush/action/challenge';export * from './scripts/fixtures/rush-action-driver';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
-assert.equal(E.CATALOG.length,240);assert.equal(new Set(E.CATALOG.map(e=>e.key)).size,240);assert.equal(E.RUSH_ENTRIES.length,238);assert(E.CATALOG.every(e=>e.game.action&&e.game.mechanic.control));assert.equal(new Set(E.CATALOG.map(e=>e.game.action.family)).size,28);
+assert.equal(E.CATALOG.length,240);assert.equal(new Set(E.CATALOG.map(e=>e.key)).size,240);assert.equal(E.RUSH_ENTRIES.filter(entry=>entry.game.action).length,230);assert(E.CATALOG.every(e=>e.game.action&&e.game.mechanic.control));assert.equal(new Set(E.CATALOG.map(e=>e.game.action.family)).size,28);
 function start(entry,seed=1,level=0){let s=E.start({kind:'practice',entry},0,seed);s=E.step(s,E.readyDuration(s));const tuned=E.challengeEntry(entry,level,seed);s.round.entry=tuned;s.round.state=tuned.game.mechanic.initialFor(seed,level);s.round.duration=tuned.game.seconds*1000;s.round.speed=entry.game.boss?1:1+level*.1;return s;}
 // Challenge construction changes real scenarios without mutating the library.
 const catalogBefore=JSON.stringify(E.CATALOG.map(e=>e.game.action));

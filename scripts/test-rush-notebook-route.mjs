@@ -9,7 +9,7 @@ const b=await build({stdin:{contents:`
 `,resolveDir:process.cwd()},bundle:true,write:false,format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const e=E.CATALOG.find(e=>e.key==='classroom/cross-13');
-assert.equal(E.CATALOG.length,240);assert.equal(E.RUSH_ENTRIES.length,238);
+assert.equal(E.CATALOG.length,240);assert.equal(E.RUSH_ENTRIES.filter(entry=>entry.game.action).length,230);
 assert.deepEqual(E.CATALOG.filter(e=>e.game.action.notebookRoute).map(e=>e.key),[e.key]);
 for(const seed of [0,4,10,18,37,53,80,126,9823220,0xffffffff])for(let level=0;level<5;level++){
  const route=E.notebookRoute(level,seed);

@@ -8,8 +8,8 @@ const compiled=await build({stdin:{contents:`
 `,resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const e=E.RUSH_ORIGINAL_ENTRIES.find(e=>e.key==='lab/lens-focus');
-assert.equal(E.RUSH_ORIGINAL_ENTRIES.length,8);assert.equal(E.CATALOG.length,240);assert.equal(e.game.id,'lens-focus');
-assert.equal(E.rushCategory(e),'timing');assert(!E.CATALOG.some(e=>e.key==='lab/lens-focus'),'Story and its discovery remain unchanged');
+assert.equal(E.RUSH_ORIGINAL_ENTRIES.filter(e=>e.key!=='roof/hopper-spire-pilot').length,8);assert.equal(E.CATALOG.length,240);assert.equal(e.game.id,'lens-focus');
+assert.equal(E.rushCategory(e),'timing');assert.equal(E.RUSH_ORIGINAL_ENTRIES.filter(e=>e.key==='roof/hopper-spire-pilot').length,1);assert(!E.CATALOG.some(e=>e.key==='lab/lens-focus'),'Story and its discovery remain unchanged');
 const m=e.game.mechanic, at=now=>({now,before:now,dt:0});
 const face=(s,t)=>m.display(s,at(t)).props[0].text[0];
 const finish=(s,t)=>m.tick(s,at(t))??s;

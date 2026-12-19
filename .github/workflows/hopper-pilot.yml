@@ -44,7 +44,10 @@ jobs:
           /tmp/hopper-native-check
           sh scripts/build-hopper-pilot.sh /tmp/hopper-core.wasm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
       - run: node scripts/test-hopper-rush-pilot.mjs
+      - run: node scripts/test-after-school-rush.mjs && node scripts/test-after-school-rush-rotation.mjs
+      - run: node scripts/test-rush-signal-lens.mjs && node scripts/test-rush-notebook-route.mjs && node scripts/test-rush-rocket-trace.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - name: Produce reproducible kernel identity
         run: |
