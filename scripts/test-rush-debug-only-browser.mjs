@@ -63,9 +63,12 @@ try{
   assert.equal(await p.locator('.asr-root').count(),0,'normal direct request may not open Rush');
   await open();assert.equal(await tile.count(),0,'public launcher omits Rush and its empty slot');
   const visible=await p.locator('.mini-launch-grid button[data-mini-game-id]').evaluateAll(elements=>elements.map(el=>el.getAttribute('data-mini-game-id')));
-  assert(visible.includes('GO_HOME'),'the next normal game remains listed');
-  assert.deepEqual(visible.slice(visible.indexOf('GO_HOME')-1,visible.indexOf('GO_HOME')+1),['GAKURO_ISLAND','GO_HOME']);
+  for(const id of ['GAKURO_ISLAND','GAKURO_MONSTERS','GO_HOME']){
+   assert.equal(visible.filter(value=>value===id).length,1,`normal neighbor ${id} is listed once`);
+  }
+  assert(visible.indexOf('GAKURO_MONSTERS')<visible.indexOf('GO_HOME'),'normal relative list order remains intact');
   assert.equal(visible.length,new Set(visible).size);
+  assert.deepEqual(await storage(),['AFTER_SCHOOL_RUSH',progress],'ordinary visit does not delete old Rush saves');
   if(screenshots)await p.screenshot({path:join(screenshots,'normal-rush-absent-'+w+'.png')});
 
   await go('?adminDebug=1');await open();assert.equal(await tile.count(),1,'only official debug enables its one tile');
