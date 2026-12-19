@@ -111,8 +111,11 @@ export default function BreakoutVPilot({
       if(!embedded){update(p.snapshot());return;}
       // The normal original start uses A/B release. Embedded only skips this
       // menu input, selecting original silent B; no ball/board state is injected.
-      const next=p.start({muted:true});
-      if(next.status!==GAME_PLAY){setError(true);return;}
+      const boot=p.start({muted:true});
+      // Original REFILL fills the 50 bricks on its next tick. It is not a
+      // collision, and must not be reported to the host as a resolved round.
+      const next=boot.status===REFILL?p.tick(0):boot;
+      if(next.status!==GAME_PLAY||next.bricksLeft!==50){setError(true);return;}
       update(next);setStarted(true);current.current.onPlayable?.();
     },()=>{if(live)setError(true);});
     return()=>{live=false;clear();port.current=null;};
