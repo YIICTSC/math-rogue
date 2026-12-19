@@ -1,0 +1,4 @@
+Waterline ROTATE pilot kernel. This is compiled MIT-derived game-rule source, never a cartridge ROM.
+Build: sh scripts/build-waterline-pilot.sh /tmp/waterline.wasm
+SHA-256 b3e22c13b79370100e7b52ba093ee79b1aa25995ec9c14ba51af7ddb3c7c2c73
+Kernel size: 4302 bytes. Two independent builds compared byte-for-byte in CI.

@@ -1,0 +1,7 @@
+Waterline ROTATE browser pilot, based on Waternet (Arduboy) by Willems Davy.
+Pinned source: https://github.com/joyrider3774/waternet_arduboy/blob/2f5e8ce47f9bb292a8c30fdf04f91988f0c2a300/source/waternet/src/level.cpp
+The original copyright and MIT permission are retained verbatim in COPYING.txt.
+The compiled WASM is built from source here; no game ROM/HEX is distributed.
+The 7x7 boards, browser menus, bitmap-free display, optional palette and local progress are new Learning Rogue work.
+This pilot offers ROTATE Normal only. SLIDE and ROSLID are not playable modes here.
+Source: vendor/willems-waternet/. Build: scripts/build-waterline-pilot.sh.
