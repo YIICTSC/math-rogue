@@ -31,8 +31,8 @@ for(const spec of [
  // Device buttons via trusted Playwright CSS/keyboard, no ROM access or instrumentation.
  await capture('boot');await page.waitForTimeout(6500);await capture('title-confirm');
  await page.locator('[data-arduboy-key=ArrowDown]').click({delay:140});await capture('game-selected');
- await page.locator('[data-arduboy-key=KeyA]').click({delay:140});await capture('game-start');
- await page.waitForTimeout(1600);await capture('idle');
+ await page.locator('[data-arduboy-key=KeyB]').click({delay:140});await capture('game-start');
+ await page.waitForTimeout(3600);await capture('idle');
  await tap('ArrowRight',120);await capture('short-right');
  await page.waitForTimeout(400);await capture('after-short-release');
  await tap('ArrowRight',720);await capture('long-right-release');
