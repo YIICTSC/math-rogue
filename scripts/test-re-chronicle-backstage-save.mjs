@@ -30,7 +30,7 @@ const enter=(room,link)=>{const d=ROOMS[g.progress.room].passages.find(a=>a.link
 enter('mirrorFoyer','playbillStair');assert(writeChronicleSave(g.progress));assert.deepEqual(readChronicleSave(),g.progress);enter('library','playbillStair');
 enter('duskBindery','duskFlyleaf');enter('shadowKiln','craftBookReturn');assert(writeChronicleSave(g.progress));assert.deepEqual(readChronicleSave(),g.progress,'a first visit to the workshop from a book-stack lateral exit is legitimate');
 assert.equal(g.progress.visited.filter(id=>SPINE_ROOMS.includes(id)).length,3);
-const last={...g.progress,room:'vesperIndex',visited:atEighty.rooms,discovered:atEighty.routes};assert.deepEqual(load(last,23),last);assert.equal(load(last,22),null);assert.equal(load({...last,belfryMemory:false},23),null);
+const last={...g.progress,room:'vesperIndex',visited:atEighty.rooms,discovered:atEighty.routes};assert.deepEqual(load(last,23),{...last,roomLesson:all.roomLesson},'v23 ignores a learning state belonging to the newer version');assert.equal(load(last,22),null);assert.equal(load({...last,belfryMemory:false},23),null);
 for(const room of ['mirrorFoyer','backstageFoundry','vesperIndex'])assert.equal(load({...all,room,visited:[...all.visited,room]},23),null);
 for(const doors of Object.values(SPINE_PORTALS))for(const d of doors){const unready={...all,belfryMemory:false};assert(!canUsePassage(unready,d),d.link+' early disclosure');}
 const reaches=new Set(atEighty.rooms);for(const r of atEighty.rooms)if(!traceDiscoveredRoute(last,r))reaches.delete(r);assert.equal(reaches.size,80,'every game room navigable from last stacks with complete save');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   createChronicle, FULL_AIR, interactionAt, maxChronicleHealth, neutralInput, PORTRAIT_WIDTH, ROOMS,
-  setChronicleView, stepChronicle, studyMemory,
+  setChronicleView, stepChronicle,
 } from '../src/mini-games/re-chronicle/simulation.ts';
 import {
   ALL_RELAYS, CHRONICLE_SAVE_KEY, clearChronicleSave, newChronicleProgress, readChronicleSave, writeChronicleSave,
@@ -53,9 +53,13 @@ function trySecondJump() {
 }
 
 assert.equal(interactionAt(game), 'rest');
-const lessonGame=createChronicle(newChronicleProgress());
-studyMemory(lessonGame);
-assert.equal(lessonGame.progress.studied, true);
+const restGame=createChronicle(newChronicleProgress());
+restGame.player.hearts=1;restGame.combat.mp=0;
+stepChronicle(restGame,{...neutralInput,interact:true});
+assert.equal(restGame.player.hearts,maxChronicleHealth(restGame.progress));
+assert.equal(restGame.combat.mp,restGame.combat.maxMp);
+assert.equal(restGame.progress.studied,false);
+assert.deepEqual(restGame.progress.roomLesson,{moves:0,pending:false,shield:false});
 climbLowerLedge();
 approachUpperLedge();
 trySecondJump();

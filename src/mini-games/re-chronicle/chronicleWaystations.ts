@@ -1,6 +1,6 @@
 import {MIRROR_POSTS,mirrorById,type MirrorId} from './mirrorRegister.ts';
 import type {ChronicleProgress,RoomId} from './save.ts';
-import {createChronicle,maxChronicleHealth,setChronicleView,type Game} from './simulation.ts';
+import {chronicleRoomArrival,createChronicle,maxChronicleHealth,setChronicleView,type Game} from './simulation.ts';
 import {ROOMS} from './world.ts';
 export function nearbyMirror(g:Game){
  if(!g.player.grounded||g.player.hearts<=0||g.player.gravity<0)return;
@@ -16,7 +16,7 @@ export function mirrorDestinations(g:Game){
 }
 export function travelMirror(g:Game,id:MirrorId):boolean{
  const dest=mirrorDestinations(g).find(d=>d.id===id);if(!dest)return false;
- const next=createChronicle({...g.progress,room:dest.room},g.viewWidth);
+ const next=createChronicle({...g.progress,room:dest.room,roomLesson:chronicleRoomArrival(g,dest.room)},g.viewWidth,g.lessonsEnabled);
  // Land by the registered post, not in the unknown or across an ability gate. Travel is not a heal.
  next.player.x=dest.x;next.player.y=dest.y;next.player.hearts=g.player.hearts;next.player.face=g.player.face;
  next.combat.mp=g.combat.mp;next.combat.cooldown=g.combat.cooldown;next.combat.regen=g.combat.regen;

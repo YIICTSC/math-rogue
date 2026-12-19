@@ -22,6 +22,8 @@ interface MiniGameProblemChallengeProps {
   assignment?: AssignmentPayload | null;
   ignoreAssignment?: boolean;
   onAnswerResult?: (result: AssignmentAnswerResult) => void;
+  /** Observe a submission without taking ownership of assignment recording. */
+  onObserveAnswerResult?: (result: AssignmentAnswerResult) => void;
   problemOffset?: number;
   reviewProblem?: AssignmentReviewProblem;
 }
@@ -38,6 +40,7 @@ const MiniGameProblemChallenge: React.FC<MiniGameProblemChallengeProps> = ({
   assignment: assignmentOverride,
   ignoreAssignment = false,
   onAnswerResult,
+  onObserveAnswerResult,
   problemOffset = 0,
   reviewProblem,
 }) => {
@@ -78,6 +81,7 @@ const MiniGameProblemChallenge: React.FC<MiniGameProblemChallengeProps> = ({
   const challengeScreen = getChallengeScreenForMode(effectiveMode);
   const handleAnswerResult = (result: AssignmentAnswerResult) => {
     recordMiniGameUnitProgress(result);
+    onObserveAnswerResult?.(result);
     if (onAnswerResult) {
       onAnswerResult(result);
       return;
