@@ -1,3 +1,4 @@
+import { puzzleFoleyFor } from './pocket/puzzles';
 import type { AttackEffectKey } from '../../types';
 import type { MiniRushCue } from '../../services/miniRushSound';
 import type { Entry } from './catalog';
@@ -121,6 +122,7 @@ const foley = (name: string, duration = 400, fallback: MiniRushCue = 'tap'): Rus
 /** Original recordings from the sport, fishing, crafting and battle games. The
  * caller plays them only after the corresponding action/state was accepted. */
 export function soundFor(entry: Entry, event: RushAudioEvent, index = 4): RushFoley | undefined {
+  if(event==='clear'&&index===4){const cue=puzzleFoleyFor(entry.key);if(cue)return cue;}
   const family = entry.game.action?.family, secondary = index === 5;
   const sport = family === 'bat' ? 'baseball' : family === 'soccer' ? 'soccer' : family === 'volley' || family === 'rally' ? 'volleyball' : undefined;
   if (sport) return foley(`academy-sports/${sport}/${event === 'start' ? 'whistle' : event === 'hurt' ? 'hurt' : event === 'clear' ? 'score' : event === 'score' ? 'hit' : secondary && family === 'volley' ? 'special' : 'hit'}`, event === 'clear' ? 700 : 350, event === 'clear' ? 'collect' : 'tap');
@@ -192,6 +194,7 @@ const MOTIONS: Readonly<Record<Motion, Direction>> = {
 };
 
 export function directionFor(entry: Entry, index: number): Direction {
+  if(entry.key==='music/pocket-belltide')return {pose:'use',cue:'beat'};
   if (entry.game.action) {
     const family = entry.game.action.family;
     if (family === 'bat' || family === 'rally' || family === 'golf') return { pose: 'swing', cue: 'shot', effect: 'impact', effort: true };

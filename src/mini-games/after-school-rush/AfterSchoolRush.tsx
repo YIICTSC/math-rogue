@@ -37,6 +37,7 @@ import './depth-pieces.css';
 import './arcade.css';
 import './action/action.css';
 import './mix-rush.css';
+import './pocket/puzzles.css';
 
 const TITLE_ART = 'sprites/after-school-rush/title-microgame-rush-cast-v3.webp';
 const TITLE_ICON = 'sprites/after-school-rush/menu-icon-microgame-rush-cast-v3.webp';

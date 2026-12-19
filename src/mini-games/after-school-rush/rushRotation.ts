@@ -1,5 +1,6 @@
 import { CATALOG, THEMES, type Entry } from './catalog';
 import type { Family } from './action/types';
+import { POCKET_RUSH_ROUNDS } from './pocket/rounds';
 import { ORIGINAL_CHAPTERS } from './originals';
 import type { Mechanic, State } from './originals/model';
 
@@ -45,7 +46,7 @@ function shuffledChoices(mechanic:Mechanic):Mechanic{
 }
 
 const categories=new Map<string,Special>();
-export const RUSH_ORIGINAL_ENTRIES:readonly Entry[]=picks.map(({category,chapter,id,seconds,hira})=>{
+const originalEntries:readonly Entry[]=picks.map(({category,chapter,id,seconds,hira})=>{
  const original=ORIGINAL_CHAPTERS[chapter].find(game=>game.id===id);
  if(!original||original.action||original.boss)throw new Error('Missing Rush original: '+id);
  const key=THEMES[chapter].id+'/'+id;
@@ -55,6 +56,11 @@ export const RUSH_ORIGINAL_ENTRIES:readonly Entry[]=picks.map(({category,chapter
   cue:[original.cue[0],original.cue[1],hira[1]],
   mechanic:category==='observation'||category==='memory'?shuffledChoices(original.mechanic):original.mechanic}};
 });
+export const POCKET_RUSH_ENTRIES=POCKET_RUSH_ROUNDS.map(({entry,category})=>{
+ if(CATALOG.some(e=>e.key===entry.key||e.game.id===entry.game.id)||categories.has(entry.key))throw new Error('Pocket original collides: '+entry.key);
+ categories.set(entry.key,category);return entry;
+});
+export const RUSH_ORIGINAL_ENTRIES:readonly Entry[]=[...originalEntries,...POCKET_RUSH_ENTRIES];
 export const rushCategory=(entry:Entry):RushCategory=>categories.get(entry.key)??'action';
 
 const specials=['observation','memory','timing','planning'] as const;
