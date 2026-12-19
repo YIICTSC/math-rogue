@@ -1,0 +1,5 @@
+Hopper © 2016–2026 OBONO / MIT.
+Upstream: https://github.com/obono/ArduboyWorks/tree/d4b1f041789dcd1d71907654e4025d613b4ab420/hopper
+Gameplay source: game.cpp blob 7b5839a539ecf3af2ef999e6c228dc037683ef7a and common.h blob c16b697080dde69fa1c9c196fdcd72f568405928.
+Learning Rogue ports the gameplay with a freestanding input adapter and browser rendering. Artwork and protagonist are original Learning Rogue assets; upstream media output is discarded.
+See vendor/obono-hopper/COPYING and docs/rush/HOPPER-LICENSED-PILOT.md in the source repository.

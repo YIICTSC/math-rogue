@@ -38,7 +38,10 @@ jobs:
       - name: Test the original-art cabinet with real browser inputs
         env:
           QA_OUTPUT: /tmp/spire-proof
-        run: node scripts/test-hopper-browser-pilot.mjs /tmp/hopper-core.wasm
+        run: |
+          node scripts/test-hopper-browser-pilot.mjs /tmp/hopper-core.wasm
+          node scripts/test-hopper-rush-browser-pilot.mjs /tmp/hopper-core.wasm
+          node scripts/test-pocket-hopper-visual.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -78,6 +78,6 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,onP
     onClick={e=>{if(!e.detail)tap.current|=mask;}}
    >{mask===4?'↑':mask===1?'←':mask===8?'↓':'→'}</button>)}
   </div>{!embedded&&<button type="button" disabled={!ready} onClick={()=>{if(end.current)restart();else tap.current|=16;}}>{screen===3||end.current?'もう一度':screen===4?'A 続ける':'A 休止'}</button>}</div>
-  {!embedded&&<footer>ゲームルール核：Hopper © OBONO（MIT）。新版の画面・キャラクターは学習ローグの創作です。</footer>}
+  {!embedded&&<footer>ゲームルール核：Hopper © OBONO。 <a href={import.meta.env.BASE_URL+'arcade/hopper-pilot/COPYING.txt'} target="_blank" rel="noopener noreferrer">MIT ライセンス</a> · <a href={import.meta.env.BASE_URL+'arcade/hopper-pilot/SOURCE.txt'} target="_blank" rel="noopener noreferrer">原作と移植の出典</a></footer>}
  </section>;
 }

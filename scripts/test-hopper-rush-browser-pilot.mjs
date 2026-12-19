@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import {writeFile,rm,mkdir,copyFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+const output=process.env.QA_OUTPUT??'tmp/hopper-pilot-proof';
+const wasm=process.argv[2];
+if(!wasm)throw Error('pass the locally built WASM path');
+await mkdir(output,{recursive:true});
+const dir='public/arcade/hopper-pilot';
+await mkdir(dir,{recursive:true});
+let wroteCore=false,wroteFixture=false,vite,browser;
+const fixture='.hopper-pilot-proof-'+process.pid+'.tsx';
+try {
+ await copyFile(wasm,join(dir,'core.wasm'),1);wroteCore=true;
+ await writeFile(fixture,`import React from 'react';
+ import {createRoot} from 'react-dom/client';
+ import Rush from './src/mini-games/after-school-rush/AfterSchoolRush';
+ createRoot(document.getElementById('root')).render(<Rush onBack={()=>{document.body.dataset.back='yes';}}/>);`,{flag:'wx'});
+ wroteFixture=true;
+ vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},logLevel:'error',cacheDir:join(output,'vite-cache'),
+  optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime']},
+  server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{name:'hopper-fixture',enforce:'pre',transform(code,id){
+   if(!id.endsWith('/after-school-rush/AfterSchoolRush.tsx'))return;
+   return code.replace("import { rushCategory } from './rushRotation';","import { rushCategory,rushSpecial } from './rushRotation';")
+    .replace('  const game = active ?', `  (window as any).__seekSpire=()=>{ const boot=stageRef.current; if(boot.tag!=='ready'||boot.run.mode.kind!=='rush')throw Error('Start normal Mix Rush before seeking.'); const seed=Array.from({length:500},(_,i)=>i).find(x=>rushSpecial(x,0,1).key===SPIRE_KEY)!; const t=performance.now();const first=start({kind:'rush'},t,seed);if(first.tag!=='ready')throw Error('Expected opener');show(step({...first,tag:'feedback',outcome:'clear',since:t-2000},t)); };\n  const game = active ?`);
+  },configureServer(server){server.middlewares.use('/hopper-pilot',async(_req,res)=>{
+   res.setHeader('Content-Type','text/html');res.end(await server.transformIndexHtml('/hopper-pilot','<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/'+fixture+'"></script></html>'));
+  });}}]});
+ await vite.listen();
+ browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+ const url='http://127.0.0.1:'+vite.httpServer.address().port+'/hopper-pilot';
+ const p=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
+ const errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(12000);
+ const card='[data-asr-library-entry="roof/hopper-spire-pilot"]';
+ async function roof(){
+  await p.getByRole('button',{name:'お題図鑑'}).tap();
+  await p.getByRole('button',{name:/09/}).tap();
+ }
+ await p.goto(url);
+ await roof();
+ assert.equal(await p.locator(card).isDisabled(),true);
+ await p.getByRole('button',{name:/タイトルへ/}).tap();
+ await p.getByRole('button',{name:/ミックスラッシュ/}).tap();
+ await p.evaluate(()=>window.__seekSpire()); // Seek past unrelated round 1 only; external trial remains unmocked.
+ await p.locator('[data-spire-phase="1"]').waitFor();
+ await p.waitForFunction(()=>JSON.parse(localStorage.getItem('learning-rogue:hopper-spire:v1')||'null')?.encountered);
+ await p.screenshot({path:join(output,'spire-rush-actual-gameplay.png')});
+ await p.reload();
+ await roof();assert.equal(await p.locator(card).isDisabled(),false);
+ await p.locator(card).tap();
+ await p.locator('[data-spire-phase="1"]').waitFor();
+ await p.getByRole('button',{name:'A 休止'}).tap();
+ await p.locator('[data-spire-phase="4"]').waitFor();
+ await p.getByRole('button',{name:'A 続ける'}).tap();
+ await p.locator('[data-spire-phase="1"]').waitFor();
+ await p.screenshot({path:join(output,'spire-encyclopedia-play.png')});
+ await p.getByRole('button',{name:'戻る',exact:true}).tap();
+ await p.locator(card).waitFor();
+ assert.equal(await p.locator(card).isDisabled(),false);
+ assert.deepEqual(errs,[]);
+ console.log('PASS genuine Rush trial triggers persistent encyclopedia unlock, full same-core play and pause/resume, across reload.');
+} finally{
+ await browser?.close();await vite?.close();
+ if(wroteFixture)await rm(fixture,{force:true});
+ if(wroteCore)await rm(join(dir,'core.wasm'),{force:true});
+}

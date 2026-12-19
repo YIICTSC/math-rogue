@@ -23,3 +23,5 @@
  .hopper-spire[data-spire-embedded] figure{grid-row:1;width:min(100%,calc((100dvh - 122px)*2))}
  .hopper-spire[data-spire-embedded] .hopper-io{grid-row:1/3}
 }
+
+.hopper-spire footer a{color:#c6d8ff;text-decoration:underline}
