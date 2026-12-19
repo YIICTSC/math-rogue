@@ -15,14 +15,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+          cache: pnpm
       - name: Compile MIT core without an Arduino dependency
         run: |
           g++ -std=c++17 -O2 -fpermissive -no-pie -Ivendor/obono-hopper-web vendor/obono-hopper-web/adapter.cpp vendor/obono-hopper-web/smoke.cpp -o /tmp/hopper-native-check
           /tmp/hopper-native-check
           sh scripts/build-hopper-pilot.sh /tmp/hopper-core.wasm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Test the original-art cabinet with real browser inputs
+        env:
+          QA_OUTPUT: /tmp/spire-proof
+        run: node scripts/test-hopper-browser-pilot.mjs /tmp/hopper-core.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hopper-browser-proof
+          path: /tmp/spire-proof/*.png
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: hopper-pilot-core

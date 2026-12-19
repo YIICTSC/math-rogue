@@ -60,7 +60,7 @@ export function SpirePilot({onBack,seed=23,limit}:{onBack:()=>void;seed?:number;
   return ()=>{controller.abort();cancelAnimationFrame(frame);core.current=null;blur();window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);};
  },[seed,limit]);
  const restart=()=>{const c=core.current;if(!c)return;down.current.clear();tap.current=0;end.current=false;phase.current=0;setScreen(0);c.hopper_reset(seed);};
- return <section className="hopper-spire" aria-label="放課後の読書塔">
+ return <section className="hopper-spire" data-spire-phase={screen} data-spire-ready={ready} aria-label="放課後の読書塔">
   <header><button type="button" onClick={onBack}>戻る</button><h1>放課後の読書塔</h1></header>
   <figure><canvas ref={canvas} width={128} height={64} aria-label="主人公と、奥から近づく踏み板"/><figcaption aria-live="polite">{error?'ゲームを読み込めませんでした':!ready?'読み込み中…':LABELS[screen]}</figcaption></figure>
   <p>十字キーを押した分だけ移動。足場に着くと自動で跳びます。Aは休止・再開。</p>
