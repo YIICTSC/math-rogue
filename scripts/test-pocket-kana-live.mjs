@@ -51,5 +51,10 @@ try{
   await back.click();
   if(!await p.locator('.asr-chapter-tabs').isVisible())await p.getByRole('button',{name:'おだいずかん',exact:true}).click();
  }
- console.log('PASS disposable-profile public replay launch');
+ const toTitle=p.getByRole('button',{name:/タイトルへ|タイトルに もどる/}).first();
+ if(await toTitle.isVisible())await toTitle.click();
+ const mix=p.getByRole('button',{name:/ミックスラッシュ/}).first();
+ await mix.click();
+ await p.locator('[data-asr-category]').first().waitFor({timeout:25000});
+ console.log('PASS disposable-profile public replay launch plus ordinary Mix Rush start; no claim of real discovery');
 }finally{await browser.close();}
