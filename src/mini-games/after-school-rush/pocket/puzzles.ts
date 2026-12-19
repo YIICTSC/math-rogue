@@ -111,7 +111,8 @@ function inkBoard(state:State){
   const [form,variant,level]=state, route=COMET_ROUTES[variant], path=state.slice(3), start=route[0],goal=route[6];
   const ordered=level<2?[route[1],route[4]]:[route[1],route[3],route[5]];
   const unused=CELLS.filter(x=>!(route as readonly number[]).includes(x));
-  const walls=new Set(level>=3?unused:unused.slice(0,1));
+  // Membership is queried with any cell in the board, not only the authored wall tiles.
+  const walls:ReadonlySet<number>=new Set<number>(level>=3?unused:unused.slice(0,1));
   const arrowPoints=level<3?[3]:[2,4];
   const arrows=new Map<number,Direction>(arrowPoints.map(i=>[route[i],directionBetween(route[i],route[i+1]) as Direction]));
   const current=path.at(-1)??start;
