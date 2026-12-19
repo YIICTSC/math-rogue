@@ -17,7 +17,10 @@ export const CLOUD_TRIAL_SEED=31;
 export const ROOFTOP_TRIAL_SEED=3;
 export const MAZE_KEY='yard/pocket-maze-rider' as const;
 export const JOINERY_KEY='lab/pocket-joinery' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY] as const;
+export const GREENHOUSE_KEY='lab/pocket-light-greenhouse' as const;
+export const STARCROSS_KEY='roof/pocket-starcross' as const;
+export const RALLY_KEY='yard/pocket-research-rally' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -58,6 +61,18 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ組木ラボ','Academy Joinery Lab','がくロ くみき ラボ'),
   cue:loc('Bでつまむ・置く。Aを押しながら右で回転し、木片を枠にはめよう！','Use B to pick up and place. Hold A and press Right to rotate the pieces into the frame!','Bで つまむ・おく。Aを おしながら みぎで まわし、きの かけらを わくに はめよう！'),
   genre:'logic',icon:'books',seconds:46,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:GREENHOUSE_KEY,chapter:5,game:{id:'pocket-light-greenhouse',
+  title:loc('学園・光の温室','Academy Light Greenhouse','がくえん・ひかりの おんしつ'),
+  cue:loc('Aで開始・鏡を回す。Bで光を出し、芽をすべて照らそう！','Press A to begin and turn mirrors. Press B to light every seedling!','Aで はじめて かがみを まわす。Bで ひかりを だし、めを ぜんぶ てらそう！'),
+  genre:'logic',icon:'crystal',seconds:46,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:STARCROSS_KEY,chapter:8,game:{id:'pocket-starcross',
+  title:loc('学ロ星読みパズル','Academy Starcross','がくロ ほしよみ パズル'),
+  cue:loc('数字を読み、Aで星を灯す。Bで×をつけ、星座を完成させよう！','Read the clues. A lights a tile, B marks X. Complete the constellation!','すうじを よみ、Aで ほしを ともす。Bで ×を つけ、せいざを つくろう！'),
+  genre:'logic',icon:'gem',seconds:56,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:RALLY_KEY,chapter:3,game:{id:'pocket-research-rally',
+  title:loc('学園・試験車ラリー','Academy Research Rally','がくえん・しけんしゃ ラリー'),
+  cue:loc('Aで発進・加速、左右で操舵、Bでブレーキ。ゲートを2つ通ろう！','A starts and accelerates, Left/Right steer, B brakes. Pass two gates!','Aで はっしん・かそく、ひだり・みぎで まがる。Bは ブレーキ。ゲートを2つ とおろう！'),
+  genre:'motion',icon:'target',seconds:28,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

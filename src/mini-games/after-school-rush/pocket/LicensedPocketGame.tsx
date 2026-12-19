@@ -7,8 +7,11 @@ import { CloudGardenPilot } from './cloudgarden/CloudGardenPilot';
 import RooftopRescuePilot from './rooftop-rescue/RooftopRescuePilot';
 import MazeRiderPilot from './maze-rider/MazeRiderPilot';
 import { JoineryPilot } from './joinery/JoineryPilot';
+import LightGreenhousePilot from './laser-maze/LightGreenhousePilot';
+import { StarCrossPilot } from './starcross/StarCrossPilot';
+import ResearchRallyPilot from './ardu-racer/ResearchRallyPilot';
 import BreakoutVPilot from './breakout-v/BreakoutVPilot';
-import { BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, CLOUD_KEY, ROOFTOP_KEY, MAZE_KEY, JOINERY_KEY, CLOUD_TRIAL_SEED, ROOFTOP_TRIAL_SEED, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
+import { BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, CLOUD_KEY, ROOFTOP_KEY, MAZE_KEY, JOINERY_KEY, GREENHOUSE_KEY, STARCROSS_KEY, RALLY_KEY, CLOUD_TRIAL_SEED, ROOFTOP_TRIAL_SEED, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
 import type {LanguageMode} from '../../../types';
 import { gameText } from '../copy';
 import type {PocketPalette} from './appearance';
@@ -45,6 +48,16 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,seed,palette
     <JoineryPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} compact={embedded} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
+   id===GREENHOUSE_KEY?
+    <LightGreenhousePilot onBack={onBack} embedded={embedded} paused={paused} palette={palette}
+     onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} language={languageMode==='ENGLISH'?'en':'ja'}/>:
+   id===STARCROSS_KEY?
+    <StarCrossPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+     onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
+     renderDevice={props=><PocketDeviceFrame {...props} compact={embedded} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
+   id===RALLY_KEY?
+    <ResearchRallyPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette}
+     onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} language={languageMode==='ENGLISH'?'en':'ja'}/>:
     <HollowPilot onBack={onBack} languageMode={languageMode} palette={palette} embedded={embedded} paused={paused} seed={seed} goalScore={embedded?HOLLOW_TRIAL_SCORE:undefined}
      onPlayable={onPlayable} onEnd={onTrialEnd} onScore={onScore} renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>
   }

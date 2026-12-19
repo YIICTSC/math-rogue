@@ -1,0 +1,4 @@
+Compiled source puzzle rules, not an Arduboy ROM.
+Build: sh scripts/build-starcross-pilot.sh /tmp/starcross.wasm
+SHA-256 0f51627119b55882169322384af71a08a4da4e5b3996c51f8bd00800654e3787
+Exact 6577-byte WebAssembly kernel, no external imports, with independently repeated byte-identical builds.

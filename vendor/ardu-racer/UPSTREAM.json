@@ -1,0 +1,37 @@
+{
+  "repository": "https://github.com/tonym128/ArduRacer",
+  "revision": "8a661c0fb50edc51eac80b0285b6dbbc1b6843e0",
+  "source": {
+    "path": "racer.cpp",
+    "blob": "da40a7fd35d1b0b64ccfdacff74ceeb461008910",
+    "excerpts": {
+      "steer.inc": [
+        135,
+        148
+      ],
+      "pedals.inc": [
+        159,
+        167
+      ],
+      "vehicle.inc": [
+        175,
+        244
+      ]
+    }
+  },
+  "license": {
+    "path": "LICENSE",
+    "blob": "1c18c132ce693514a17f3231e6c341beb52cee55",
+    "id": "MIT"
+  },
+  "catalog": {
+    "title": "ArduRacer",
+    "path": "Racing/ArduRacer.hex",
+    "relatedEdition": "Racing/ArduRacerFx.hex"
+  },
+  "excluded": [
+    "car.h, fixpoint.h, structs.h and hardware adapters",
+    "original tracks, art, fonts, titles, sound and ROM",
+    "EEPROM, original menu & leaderboard"
+  ]
+}

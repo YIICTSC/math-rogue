@@ -8,6 +8,7 @@ on:
       - codex/mini-game-rush-pocket-next-wave-pages
       - codex/mini-game-rush-pocket-third-wave
       - codex/mini-game-rush-pocket-fourth-wave
+      - codex/mini-game-rush-pocket-fifth-wave
   workflow_dispatch:
 
 permissions:

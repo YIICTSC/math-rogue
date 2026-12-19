@@ -1,4 +1,4 @@
-import { BREAKOUT_KEY, FLAPPY_KEY, ROOFTOP_KEY, LICENSED_POCKET_ENTRIES } from './pocket/licensedEntries';
+import { BREAKOUT_KEY, FLAPPY_KEY, ROOFTOP_KEY, RALLY_KEY, GREENHOUSE_KEY, STARCROSS_KEY, LICENSED_POCKET_ENTRIES } from './pocket/licensedEntries';
 import { CATALOG, THEMES, type Entry } from './catalog';
 import type { Family } from './action/types';
 import { ORIGINAL_CHAPTERS } from './originals';
@@ -56,7 +56,7 @@ const curatedOriginals:readonly Entry[]=picks.map(({category,chapter,id,seconds,
   cue:[original.cue[0],original.cue[1],hira[1]],
   mechanic:category==='observation'||category==='memory'?shuffledChoices(original.mechanic):original.mechanic}};
 });
-for(const entry of LICENSED_POCKET_ENTRIES)categories.set(entry.key,(entry.key===BREAKOUT_KEY||entry.key===FLAPPY_KEY||entry.key===ROOFTOP_KEY)?'timing':'planning');
+for(const entry of LICENSED_POCKET_ENTRIES)categories.set(entry.key,(entry.key===BREAKOUT_KEY||entry.key===FLAPPY_KEY||entry.key===ROOFTOP_KEY||entry.key===RALLY_KEY)?'timing':'planning');
 export const RUSH_ORIGINAL_ENTRIES=[...curatedOriginals,...LICENSED_POCKET_ENTRIES];
 export const rushCategory=(entry:Entry):RushCategory=>categories.get(entry.key)??'action';
 
@@ -77,6 +77,26 @@ function shuffleTitlePool<T>(items:readonly T[],seed:number,cycle:number,categor
  }
  return result;
 }
+const newLicensedTitleKeys=new Set<string>([GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY]);
+
+/** Keep the published title-deck order intact. Insert this batch with a
+ * separate, evenly mixed stream instead of reseeding the entire old deck. */
+export function rushTitleDeck(category:Special,seed:number,cycle:number,includeAdditions=true):Entry[]{
+ const categoryIndex=specials.indexOf(category);
+ const pool=RUSH_ORIGINAL_ENTRIES.filter(entry=>rushCategory(entry)===category);
+ const old=pool.filter(entry=>!newLicensedTitleKeys.has(entry.key));
+ const order=category==='timing'||category==='planning'
+  ?shuffleTitlePool(old,seed,cycle,categoryIndex)
+  :shuffleRush(old,seed+Math.imul(cycle,19349663)+categoryIndex);
+ if(!includeAdditions)return order;
+ let insertion=mixTitleBits(seed^0x243f6a88^Math.imul(cycle+1,0x1b873593)^Math.imul(categoryIndex+1,0x27d4eb2d));
+ for(const entry of pool){
+  if(!newLicensedTitleKeys.has(entry.key))continue;
+  insertion=mixTitleBits(insertion+2654435761);
+  order.splice(insertion%(order.length+1),0,entry);
+ }
+ return order;
+}
 export function rushSpecial(seed:number,zeroBasedBlock:number,slot:1|3|5):Entry{
  const phase=zeroBasedBlock%blocksPerCycle,cycle=Math.floor(zeroBasedBlock/blocksPerCycle);
  const omitted=shuffleRush(specials,seed+Math.imul(cycle,982451653));
@@ -86,10 +106,7 @@ export function rushSpecial(seed:number,zeroBasedBlock:number,slot:1|3|5):Entry{
  let appearance=cycle*(blocksPerCycle-1);
  for(let earlier=0;earlier<phase;earlier++)if(recipe(earlier).includes(category))appearance++;
  const pool=RUSH_ORIGINAL_ENTRIES.filter(entry=>rushCategory(entry)===category);
- const titleCycle=Math.floor(appearance/pool.length),categoryIndex=specials.indexOf(category);
- const pair=category==='timing'||category==='planning'
-  ?shuffleTitlePool(pool,seed,titleCycle,categoryIndex)
-  :shuffleRush(pool,seed+Math.imul(titleCycle,19349663)+categoryIndex);
+ const pair=rushTitleDeck(category,seed,Math.floor(appearance/pool.length));
  return pair[appearance%pool.length];
 }
 

@@ -1,0 +1,37 @@
+name: Laser Maze licensed core proof
+on:
+  push:
+    branches: [codex/pocket-laser-maze-native, codex/mini-game-rush-pocket-fifth-wave]
+    paths:
+      - 'vendor/laser-maze/**'
+      - 'vendor/laser-maze-web/**'
+      - 'scripts/*pocket-laser-maze*'
+      - 'scripts/fixtures/pocket-laser-maze-*'
+      - 'public/arcade/laser-maze/**'
+      - 'public/licenses/frank-van-de-ven-laser-maze-MIT.txt'
+      - '.github/workflows/laser-maze-port-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+            vendor/laser-maze
+            vendor/laser-maze-web
+            public/arcade/laser-maze
+            public/licenses
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify real optical routes and reproducible kernel
+        run: |
+          LASER_NATIVE=1 sh scripts/build-pocket-laser-maze.sh /tmp/laser-native
+          sh scripts/build-pocket-laser-maze.sh /tmp/laser-port.wasm
+          node scripts/test-pocket-laser-maze.mjs /tmp/laser-native /tmp/laser-port.wasm
+          sha256sum /tmp/laser-port.wasm
+          clang++ --version | head -1
+          cmp /tmp/laser-port.wasm public/arcade/laser-maze/core.wasm

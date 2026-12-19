@@ -30,6 +30,15 @@ export const pocketDistributions = [
   { core: 'arcade/joinery-pilot/core.wasm', required: false, notices: [
     'arcade/joinery-pilot/COPYING.txt', 'arcade/joinery-pilot/SOURCE.txt', 'arcade/joinery-pilot/BUILD.txt',
   ] },
+  { core: 'arcade/laser-maze/core.wasm', required: false, notices: [
+    'licenses/frank-van-de-ven-laser-maze-MIT.txt', 'arcade/laser-maze/SOURCE.txt', 'arcade/laser-maze/BUILD.txt',
+  ] },
+  { core: 'arcade/starcross-pilot/core.wasm', required: false, notices: [
+    'arcade/starcross-pilot/COPYING.txt', 'arcade/starcross-pilot/SOURCE.txt', 'arcade/starcross-pilot/BUILD.txt',
+  ] },
+  { core: 'arcade/ardu-racer/core.wasm', required: false, notices: [
+    'licenses/tony-mamacos-ardu-racer-MIT.txt', 'arcade/ardu-racer/SOURCE.txt', 'arcade/ardu-racer/BUILD.txt',
+  ] },
 ];
 
 export const pocketNoticePaths = new Set(pocketDistributions.flatMap(({notices}) => notices));
