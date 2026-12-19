@@ -52,7 +52,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
   const [ready,setReady]=useState(false),[failed,setFailed]=useState(false),[phase,setPhase]=useState(0),[pause,setPause]=useState(false);
   const [record,setRecord]=useState(0),[passed,setPassed]=useState(false);
   const [liveScore,setLiveScore]=useState(0),[cycle,setCycle]=useState(1);
-  const local=useRef({paused:paused||pause,onPlayable,onScore,onEnd,onCue,palette});local.current={paused:paused||pause,onPlayable,onScore,onEnd,onCue,palette};
+  const local=useRef({paused:paused||pause,onPlayable,onScore,onEnd,onCue,palette,languageMode});local.current={paused:paused||pause,onPlayable,onScore,onEnd,onCue,palette,languageMode};
   const press=(name:string,mask:number)=>{holding.current.set(name,mask);pulse.current|=mask;};
   const release=(name:string)=>holding.current.delete(name);
   const toggle=()=>{holding.current.clear();pulse.current=0;setPause(v=>!v);};
@@ -95,7 +95,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
       if(lastBest!==state.best){lastBest=state.best;setRecord(state.best);}
       if(lastCycle!==state.cycle){lastCycle=state.cycle;setCycle(state.cycle);}
       if(phaseRef.current!==state.phase){phaseRef.current=state.phase;setPhase(state.phase);}
-      renderHollow(g,state,local.current.paused?'PAUSE':trialResult.current===true?'CLEAR':undefined,local.current.palette);
+      renderHollow(g,state,local.current.paused?'PAUSE':trialResult.current===true?'CLEAR':undefined,local.current.palette,local.current.languageMode==='ENGLISH'?'en':'kana');
       raf=requestAnimationFrame(paint);
     };
     setReady(false);setFailed(false);setPhase(0);setRecord(0);setPassed(false);setLiveScore(0);setCycle(1);

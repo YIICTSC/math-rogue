@@ -1,6 +1,8 @@
 import {HOLLOW_H,HOLLOW_W,hollowColumn,type HollowScreen} from './hollowCore';
+import {drawLcdKana,lcdKanaWidth} from '../lcdKana';
 
 export type HollowPalette='original'|'pocket';
+export type HollowLcdLanguage='en'|'kana';
 type Raster=(x:number,y:number,w:number,h:number,shade:string)=>void;
 
 // Quiet shale/lichen Pocket palette. Every contour and dither stays in
@@ -58,7 +60,7 @@ function traveler(plot:Raster,s:HollowScreen,palette:HollowPalette){
   }
 }
 const clip=(value:number)=>Math.max(0,Math.min(HOLLOW_H,value));
-export function renderHollow(g:CanvasRenderingContext2D,s:HollowScreen,override?:'PAUSE'|'CLEAR',palette:HollowPalette='original'){
+export function renderHollow(g:CanvasRenderingContext2D,s:HollowScreen,override?:'PAUSE'|'CLEAR',palette:HollowPalette='original',language:HollowLcdLanguage='en'){
   const plot:Raster=palette==='pocket'
     ?(x,y,w,h,color)=>ink(g,x,y,w,h,pocketInk[color]??color)
     :(x,y,w,h,color)=>ink(g,x,y,w,h,color);
@@ -85,6 +87,28 @@ export function renderHollow(g:CanvasRenderingContext2D,s:HollowScreen,override?
   }
   if(s.phase!==3)traveler(plot,s,palette);
   const score=String(s.score).slice(-5), cycle=String(s.cycle).slice(-5);
+  if(language==='kana'){
+    const kana=(word:string,x:number,y:number,color:string=tones.paper,scale=1)=>
+      drawLcdKana(g,word,x,y,palette==='pocket'?(pocketInk[color]??color):color,scale);
+    const scoreLabel='スコア',cycleLabel='サイクル';
+    const left=Math.max(lcdKanaWidth(scoreLabel),measure(score,2)),right=Math.max(lcdKanaWidth(cycleLabel),measure(cycle,2));
+    plot(0,0,left+4,18,tones.shadow);plot(HOLLOW_W-right-4,0,right+4,18,tones.shadow);
+    kana(scoreLabel,2,1,'#c7c7c7');letters(plot,score,2,8,2);
+    kana(cycleLabel,HOLLOW_W-2-lcdKanaWidth(cycleLabel),1,'#c7c7c7');
+    letters(plot,cycle,HOLLOW_W-2-measure(cycle,2),8,2);
+    if(s.phase===1&&s.pressure>960){
+      const notice='しまる', w=lcdKanaWidth(notice), x=(HOLLOW_W-w)>>1;
+      plot(x-2,0,w+4,9,tones.shadow);kana(notice,x,1);
+    }
+    const badge=override==='PAUSE'?'いちじていし':override==='CLEAR'?'クリア'
+      :s.phase===0?'よーい':s.phase===2?'おしまい':s.phase===3?'さいちょうせん':'';
+    if(badge){
+      const w=lcdKanaWidth(badge,2),x=(HOLLOW_W-w)>>1,y=23;
+      plot(x-3,y-2,w+6,18,tones.shadow);plot(x-3,y-2,w+6,1,'#c2c2c2');
+      plot(x-3,y+15,w+6,1,'#c2c2c2');kana(badge,x,y,tones.paper,2);
+    }
+    return;
+  }
   const left=Math.max(measure('SCORE'),measure(score,2)),right=Math.max(measure('CYCLE'),measure(cycle,2));
   plot(0,0,left+4,18,tones.shadow);plot(HOLLOW_W-right-4,0,right+4,18,tones.shadow);
   letters(plot,'SCORE',2,1,1,'#c7c7c7');letters(plot,score,2,7,2);
