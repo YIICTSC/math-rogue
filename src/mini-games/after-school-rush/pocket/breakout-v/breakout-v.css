@@ -12,7 +12,7 @@
 .bv-stats strong{color:#ffe0a6;font-size:clamp(12px,2vw,17px)}
 .bv-pilot .arduboy-case-well[data-pocket-native]{container-type:inline-size;grid-area:auto}
 .bv-pilot .arduboy-case-well[data-pocket-native] .arduboy-console{width:100%}
-.bv-screen{position:absolute;inset:0;display:block;background:#0a1025;overflow:hidden}
+.bv-screen{position:relative;aspect-ratio:2;display:block;background:#0a1025;overflow:hidden}
 .bv-pilot [data-pocket-native] .bv-screen>.bv-board{display:block;width:100%;height:100%;max-height:none}
 .bv-screen-message,.bv-drop{position:absolute;inset:auto 0 43%;background:#101831e8;color:#ffebbb;padding:.35em;text-align:center;
  font-weight:800;font-size:clamp(11px,2.2vw,19px);text-shadow:0 2px 2px #050b1c;pointer-events:none}
@@ -39,3 +39,8 @@
  .bv-help,.bv-credit{font-size:10px}
 }
 @media(max-width:390px){.bv-pilot .bv-setting{font-size:12px;padding:3px 5px}.bv-stats{gap:5px}}
+
+/* Rush host owns the title, pause button and controls help around this cabinet. */
+.bv-pilot[data-bv-embedded]{width:100%;min-width:0;min-height:0;padding:4px;gap:4px;background:none}
+.bv-pilot[data-bv-embedded] .bv-stats{width:min(100%,480px);justify-content:center;column-gap:12px}
+.bv-pilot[data-bv-embedded] .bv-help{font-size:clamp(10px,2.5vw,12px)}
