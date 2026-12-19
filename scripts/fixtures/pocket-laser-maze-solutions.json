@@ -1,0 +1,50 @@
+[
+  {
+    "chapter": 1,
+    "en": "First Dew",
+    "inputs": "LDLDAAB",
+    "targets": 1
+  },
+  {
+    "chapter": 2,
+    "en": "Tall Stem",
+    "inputs": "DLLAAB",
+    "targets": 1
+  },
+  {
+    "chapter": 3,
+    "en": "Two Sprouts",
+    "inputs": "DDLAAB",
+    "targets": 2
+  },
+  {
+    "chapter": 4,
+    "en": "Moon Leaves",
+    "inputs": "LDLAAB",
+    "targets": 2
+  },
+  {
+    "chapter": 5,
+    "en": "Mist Bridge",
+    "inputs": "DLDAAURUALLDLAAB",
+    "targets": 1
+  },
+  {
+    "chapter": 6,
+    "en": "Split Beds",
+    "inputs": "LLAARRALDLAAAAB",
+    "targets": 2
+  },
+  {
+    "chapter": 7,
+    "en": "After Rain",
+    "inputs": "LDLLDAAURURALAARDAULLLAAAAB",
+    "targets": 3
+  },
+  {
+    "chapter": 8,
+    "en": "Grand Glasshouse",
+    "inputs": "LDLAARURADLDAAURALLLDAAB",
+    "targets": 3
+  }
+]

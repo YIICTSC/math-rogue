@@ -116,6 +116,24 @@ const nativeRules = {
     clear:'元コード判定で枠をすべて埋める',miss:'時間切れ。やり直し可能',
     course:'Rush専用固定盤と、図鑑の独自8盤',art:'学ロ組木ラボの独自128×64描画',
   },
+  'pocket-light-greenhouse': {
+    id:'laser-maze-native-light-trace',inputs:'十字キー、Aで鏡回転、Bで光線',
+    decision:'鏡の角度と屈折の向きを読み、全ての芽を照らす',
+    clear:'元コードの光線追跡で対象を全点灯',miss:'Rush時間切れ',
+    course:'Rushは初面、図鑑は全独自温室コース',art:'学園・光の温室の独自LCD造形',
+  },
+  'pocket-starcross': {
+    id:'picross-native-line-clues',inputs:'十字キー、Aで点灯、Bで×、方向で連続操作',
+    decision:'行と列の数字から、星の配置を論理で一つずつ確定',
+    clear:'元コードの行列判定がすべて一致',miss:'Rush時間切れ',
+    course:'Rushは一意解5×5、図鑑は5×5〜12×12の独自12面',art:'学ロ星読みパズルの独自星座とLCD',
+  },
+  'pocket-research-rally': {
+    id:'arduracer-native-held-pedals',inputs:'Aで加速、Bでブレーキ・後退、左右で操舵',
+    decision:'カーブで慣性を読み、方向つきゲートを順番に通過',
+    clear:'実走行で元ルールの2ゲート達成',miss:'Rush時間切れ',
+    course:'Rushは校庭周回2ゲート、図鑑は独自全6サーキット',art:'学園試験車と俯瞰道路の独自LCD',
+  },
 };
 for(const id of Object.keys(nativeRules))assert(RUSH_ORIGINAL_ENTRIES.some(entry=>entry.game.id===id),'Catalog rule without a live native game: '+id);
 

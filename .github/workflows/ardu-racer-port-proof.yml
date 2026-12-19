@@ -1,0 +1,37 @@
+name: ArduRacer licensed vehicle proof
+on:
+  push:
+    branches: [codex/pocket-ardu-racer-native]
+    paths:
+      - 'vendor/ardu-racer/**'
+      - 'vendor/ardu-racer-web/**'
+      - 'scripts/*pocket-ardu-racer*'
+      - 'public/arcade/ardu-racer/**'
+      - 'public/licenses/tony-mamacos-ardu-racer-MIT.txt'
+      - '.github/workflows/ardu-racer-port-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+            vendor/ardu-racer
+            vendor/ardu-racer-web
+            public/arcade/ardu-racer
+            public/licenses
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify native and portable time-trial control and all new courses
+        run: |
+          RACER_NATIVE=1 sh scripts/build-pocket-ardu-racer.sh /tmp/ardu-racer-native
+          RACER_NATIVE=1 RACER_ORACLE=1 sh scripts/build-pocket-ardu-racer.sh /tmp/ardu-racer-ref
+          sh scripts/build-pocket-ardu-racer.sh /tmp/ardu-racer-port.wasm
+          node scripts/test-pocket-ardu-racer.mjs /tmp/ardu-racer-native /tmp/ardu-racer-port.wasm /tmp/ardu-racer-ref
+          sha256sum /tmp/ardu-racer-port.wasm
+          clang++ --version | head -1
+          cmp /tmp/ardu-racer-port.wasm public/arcade/ardu-racer/core.wasm

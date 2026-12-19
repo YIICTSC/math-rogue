@@ -20,6 +20,7 @@ const newBest='learning-rogue:pocket-rush:best:v1';
 const expected=[
  'roof/hopper-spire-pilot','gym/pocket-breakout-v','lab/pocket-hollow-seeker','roof/pocket-flappy-ball',
  'lab/pocket-waterline','yard/pocket-pawn-path',cloud,'roof/pocket-rooftop-rescue','yard/pocket-maze-rider','lab/pocket-joinery',
+ 'lab/pocket-light-greenhouse','roof/pocket-starcross','yard/pocket-research-rally',
 ];
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
 const vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},cacheDir:cache,logLevel:'error',
@@ -67,7 +68,7 @@ try{
   assert.match(await p.locator('.asr-best').innerText(),/0$/,'Old scoring rules are not reported as native personal best');
   assert.deepEqual(await oldBytes(),oldValues);
   assert.equal(await p.getByRole('button',{name:/ストーリー|章一覧|練習/}).count(),0);
-  assert.equal(await p.locator('[data-pocket-stage]').count(),4);
+  assert.equal(await p.locator('[data-pocket-stage]').count(),5);
   const starts=await p.locator('[data-pocket-stage],.asr-pocket-title .asr-menu button').evaluateAll(buttons=>buttons.map(b=>{
    const r=b.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
    return [b.getAttribute('data-pocket-stage')??b.textContent,r.height,b.contains(hit),r.top>=0&&r.bottom<=innerHeight];
@@ -76,13 +77,13 @@ try{
   if(output)await p.screenshot({path:join(output,'pocket-title-'+w+'.png')});
   await act(buttons);
   assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
-  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),10);
+  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),13);
   const clipped=p.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.filter(card=>{
-   const frame=card.getBoundingClientRect(), caption=card.querySelector('small').getBoundingClientRect();
+   const frame=card.getBoundingClientRect(), caption=card.querySelector('[data-pocket-status]').getBoundingClientRect();
    return caption.top<frame.top+2 || caption.bottom>frame.bottom-2;
   }).map(card=>card.getAttribute('data-asr-library-entry')));
   assert.deepEqual(await clipped,[],'all status captions stay inside their own cards at '+w+'×'+h);
-  for(const [genre,size] of [['action',4],['puzzle',3],['explore',2],['care',1]]){
+  for(const [genre,size] of [['action',4],['puzzle',5],['explore',2],['race',1],['care',1]]){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
    await act(filter);assert.equal(await p.locator('[data-asr-library-entry]').count(),size);
@@ -202,7 +203,7 @@ try{
   }
   await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await title().waitFor({timeout:90_000});await act(buttons);
   assert.equal(await card.isDisabled(),false);
-  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),9);
+  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),12);
   await act(card);await host.waitFor();
   assert.equal(await host.locator('[data-licensed-embedded]').count(),0);
   assert.equal(await p.locator('[data-licensed-embedded]').count(),0);

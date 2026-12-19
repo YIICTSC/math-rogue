@@ -9,26 +9,35 @@ export const pocketDistributions = [
   { core: 'arcade/breakout-v/core.wasm', required: true, notices: [
     'licenses/boochow-breakout-v-MIT.txt', 'arcade/breakout-v/BUILD.txt',
   ] },
-  { core: 'arcade/flappy-ball/core.wasm', required: false, notices: [
+  { core: 'arcade/flappy-ball/core.wasm', required: true, notices: [
     'licenses/martinez-allen-flappy-ball-BSD-3-Clause.txt', 'arcade/flappy-ball/BUILD.txt',
   ] },
-  { core: 'arcade/pawn-path/core.wasm', required: false, notices: [
+  { core: 'arcade/pawn-path/core.wasm', required: true, notices: [
     'licenses/fran-alvarez-pawn-path-BSD-3-Clause.txt', 'arcade/pawn-path/BUILD.txt',
   ] },
-  { core: 'arcade/waterline-pilot/core.wasm', required: false, notices: [
+  { core: 'arcade/waterline-pilot/core.wasm', required: true, notices: [
     'arcade/waterline-pilot/COPYING.txt', 'arcade/waterline-pilot/SOURCE.txt', 'arcade/waterline-pilot/BUILD.txt',
   ] },
-  { core: 'arcade/cloudgarden-pilot/core.wasm', required: false, notices: [
+  { core: 'arcade/cloudgarden-pilot/core.wasm', required: true, notices: [
     'arcade/cloudgarden-pilot/COPYING.txt', 'arcade/cloudgarden-pilot/SOURCE.txt', 'arcade/cloudgarden-pilot/BUILD.txt',
   ] },
-  { core: 'arcade/rooftop-rescue/core.wasm', required: false, notices: [
+  { core: 'arcade/rooftop-rescue/core.wasm', required: true, notices: [
     'licenses/bert-veer-rooftop-rescue-MIT.txt', 'arcade/rooftop-rescue/SOURCE.txt',
   ] },
-  { core: 'arcade/maze-rider/core.wasm', required: false, notices: [
+  { core: 'arcade/maze-rider/core.wasm', required: true, notices: [
     'licenses/freezingsnail-maze-rider-MIT.txt', 'arcade/maze-rider/BUILD.txt', 'arcade/maze-rider/SOURCE.txt',
   ] },
-  { core: 'arcade/joinery-pilot/core.wasm', required: false, notices: [
+  { core: 'arcade/joinery-pilot/core.wasm', required: true, notices: [
     'arcade/joinery-pilot/COPYING.txt', 'arcade/joinery-pilot/SOURCE.txt', 'arcade/joinery-pilot/BUILD.txt',
+  ] },
+  { core: 'arcade/laser-maze/core.wasm', required: true, notices: [
+    'licenses/frank-van-de-ven-laser-maze-MIT.txt', 'arcade/laser-maze/SOURCE.txt', 'arcade/laser-maze/BUILD.txt',
+  ] },
+  { core: 'arcade/starcross-pilot/core.wasm', required: true, notices: [
+    'arcade/starcross-pilot/COPYING.txt', 'arcade/starcross-pilot/SOURCE.txt', 'arcade/starcross-pilot/BUILD.txt',
+  ] },
+  { core: 'arcade/ardu-racer/core.wasm', required: true, notices: [
+    'licenses/tony-mamacos-ardu-racer-MIT.txt', 'arcade/ardu-racer/SOURCE.txt', 'arcade/ardu-racer/BUILD.txt',
   ] },
 ];
 

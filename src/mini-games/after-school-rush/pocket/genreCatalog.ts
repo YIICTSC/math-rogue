@@ -1,24 +1,27 @@
 import {LICENSED_POCKET_ENTRIES,type LicensedPocketKey} from './licensedEntries';
 import {loc,type Local} from '../originals/model';
 
-export type PocketGenre='action'|'puzzle'|'explore'|'care';
+export type PocketGenre='action'|'puzzle'|'explore'|'care'|'race';
 export const POCKET_GENRES={action:loc('アクション','Action','アクション'),
  puzzle:loc('パズル','Puzzle','パズル'),explore:loc('探索','Exploration','たんさく'),
- care:loc('育成','Care','いくせい')} as const satisfies Record<PocketGenre,Local>;
+ care:loc('育成','Care','いくせい'),race:loc('レース','Racing','レース')} as const satisfies Record<PocketGenre,Local>;
 
 // Keep keys stable. Genre shelves are independent of the retired story chapters.
 export const POCKET_ORIGINS={
- 'roof/hopper-spire-pilot':{genre:'action',title:'Hopper'},
- 'gym/pocket-breakout-v':{genre:'action',title:'Breakout-V'},
- 'lab/pocket-hollow-seeker':{genre:'explore',title:'Hollow Seeker'},
- 'roof/pocket-flappy-ball':{genre:'action',title:'Flappy Ball'},
- 'lab/pocket-waterline':{genre:'puzzle',title:'Waternet'},
- 'yard/pocket-pawn-path':{genre:'puzzle',title:'Pawn Path'},
- 'yard/pocket-cloudgarden':{genre:'care',title:'Toyokumono'},
- 'roof/pocket-rooftop-rescue':{genre:'action',title:'Rooftop Rescue'},
- 'yard/pocket-maze-rider':{genre:'explore',title:'Maze Rider'},
- 'lab/pocket-joinery':{genre:'puzzle',title:'Chie Magari Ita'},
-} as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string}>;
+ 'roof/hopper-spire-pilot':{genre:'action',title:'Hopper',author:'OBONO'},
+ 'gym/pocket-breakout-v':{genre:'action',title:'Breakout-V',author:'boochow'},
+ 'lab/pocket-hollow-seeker':{genre:'explore',title:'Hollow Seeker',author:'OBONO'},
+ 'roof/pocket-flappy-ball':{genre:'action',title:'Flappy Ball',author:'Chris Martinez / Scott Allen'},
+ 'lab/pocket-waterline':{genre:'puzzle',title:'Waternet',author:'Willems Davy'},
+ 'yard/pocket-pawn-path':{genre:'puzzle',title:'Pawn Path',author:'Fran J. Alvarez'},
+ 'yard/pocket-cloudgarden':{genre:'care',title:'Toyokumono',author:'OBONO'},
+ 'roof/pocket-rooftop-rescue':{genre:'action',title:'Rooftop Rescue',author:'Bert van’t Veer'},
+ 'yard/pocket-maze-rider':{genre:'explore',title:'Maze Rider',author:'FreezingSnail'},
+ 'lab/pocket-joinery':{genre:'puzzle',title:'Chie Magari Ita',author:'OBONO'},
+ 'lab/pocket-light-greenhouse':{genre:'puzzle',title:'Laser Maze',author:'Frank van de Ven'},
+ 'roof/pocket-starcross':{genre:'puzzle',title:'PiCross',author:'Press Play On Tape'},
+ 'yard/pocket-research-rally':{genre:'race',title:'ArduRacer',author:'Tony Mamacos'},
+} as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;
 export const POCKET_GENRE_IDS=Object.keys(POCKET_GENRES) as PocketGenre[];
 export const isPocketGenre=(genre:unknown):genre is PocketGenre=>typeof genre==='string'&&Object.hasOwn(POCKET_GENRES,genre);
 export const pocketList=(genre?:PocketGenre)=>LICENSED_POCKET_ENTRIES.filter(entry=>!genre||POCKET_ORIGINS[entry.key as LicensedPocketKey].genre===genre);

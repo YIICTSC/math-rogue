@@ -1,0 +1,7 @@
+学園・試験車ラリー / Academy Research Rally
+Original ArduRacer vehicle logic: Tony Mamacos ©2020, MIT.
+Upstream revision: https://github.com/tonym128/ArduRacer/tree/8a661c0fb50edc51eac80b0285b6dbbc1b6843e0
+Complete notice: ../../licenses/tony-mamacos-ardu-racer-MIT.txt
+No original race tracks, graphics, fonts, music, ROM, EEPROM or hardware code included.
+Build with Ubuntu clang 21.1.8 and scripts/build-pocket-ardu-racer.sh.
+SHA-256 core.wasm: e0255eb01cc6615cec77a18a07801c3c1001c52091251ef9173fa4e914f851e7

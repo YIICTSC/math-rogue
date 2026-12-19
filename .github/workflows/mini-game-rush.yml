@@ -54,3 +54,4 @@ jobs:
       - run: node scripts/report-mini-game-rush-catalog.mjs "${RUNNER_TEMP}/minigame-rush-catalog.csv"
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-mini-game-rush-browser.mjs
+      - run: node scripts/test-pocket-fifth-wave-rush-browser.mjs

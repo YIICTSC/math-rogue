@@ -4,9 +4,9 @@ const contents="export * from './src/mini-games/after-school-rush/engine';export
 const bundle=await build({stdin:{contents,resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 assert.equal(E.CATALOG.length,240);
-assert.equal(E.RUSH_ENTRIES.length,248);
-assert.equal(E.RUSH_ORIGINAL_ENTRIES.length,18);
-assert.equal(new Set([...E.CATALOG,...E.RUSH_ORIGINAL_ENTRIES].map(e=>e.key)).size,258);
+assert.equal(E.RUSH_ENTRIES.length,251);
+assert.equal(E.RUSH_ORIGINAL_ENTRIES.length,21);
+assert.equal(new Set([...E.CATALOG,...E.RUSH_ORIGINAL_ENTRIES].map(e=>e.key)).size,261);
 
 const tick=(s,t)=>E.step(s,s.since+t/s.round.speed);
 const begin=s=>E.step(s,s.since+E.readyDuration(s));
@@ -87,7 +87,7 @@ for(const seed of [0,1,12345,0xffffffff])for(const tierFloor of [1,33]){
  // the scan without weakening the first-block reach assertion above.
  for(let j=0;j<tierFloor+coverageBlocks*16&&seen.size<8;j++,ready=advance(ready)){
   const e=ready.round.entry,id=e.game.id;
-  if(ready.run.number<tierFloor||e.game.action||seen.has(id)||['roof/hopper-spire-pilot','gym/pocket-breakout-v','lab/pocket-hollow-seeker','roof/pocket-flappy-ball','lab/pocket-waterline','yard/pocket-pawn-path','roof/pocket-rooftop-rescue','yard/pocket-cloudgarden','yard/pocket-maze-rider','lab/pocket-joinery'].includes(e.key))continue;
+  if(ready.run.number<tierFloor||e.game.action||seen.has(id)||['roof/hopper-spire-pilot','gym/pocket-breakout-v','lab/pocket-hollow-seeker','roof/pocket-flappy-ball','lab/pocket-waterline','yard/pocket-pawn-path','roof/pocket-rooftop-rescue','yard/pocket-cloudgarden','yard/pocket-maze-rider','lab/pocket-joinery','lab/pocket-light-greenhouse','roof/pocket-starcross','yard/pocket-research-rally'].includes(e.key))continue;
   seen.add(id);const playing=begin(ready);
   assert.equal(playing.tag,'play');
   assert.equal(tick(playing,ready.round.duration+1).outcome,'time','No-input never wins: '+id);

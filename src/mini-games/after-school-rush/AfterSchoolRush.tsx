@@ -236,7 +236,8 @@ export default function AfterSchoolRush({
                 <Sprite name={entry.game.icon}/>
                 <span className="asr-pocket-shelf-copy">
                   <b>{meta.title}</b><span>{gameText(languageMode,entry.game.title)}</span>
-                  <small>{progress?l('全編を遊ぶ','Play full game','ぜんぺんを あそぶ'):l('ラッシュで出会うと解放','Encounter in Rush to unlock','ラッシュで であうと かいほう')}</small>
+                  <small className="asr-pocket-byline">{l('原作','Original','げんさく')}：{meta.author}</small>
+                  <small data-pocket-status>{progress?l('全編を遊ぶ','Play full game','ぜんぺんを あそぶ'):l('ラッシュで出会うと解放','Encounter in Rush to unlock','ラッシュで であうと かいほう')}</small>
                 </span>
               </button>;
             })}

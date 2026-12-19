@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,10);
+assert.equal(registered.length,13);
+assert.equal(E.POCKET_GENRE_IDS.length,5);
+assert(E.pocketList('race').some(entry=>entry.key==='yard/pocket-research-rally'));
+assert(registered.every(key=>E.POCKET_ORIGINS[key].title&&E.POCKET_ORIGINS[key].author));
 assert.equal(new Set(registered).size,registered.length);
 assert.deepEqual(Object.keys(E.POCKET_ORIGINS).sort(),registered.toSorted());
 assert.equal(E.startPocketRush(0,'legacy').tag,'lobby','legacy categories cannot enter native Rush');
@@ -25,6 +28,20 @@ for(const genre of [undefined,...E.POCKET_GENRE_IDS]){
   }
  }
 }
+// Audit the old titles too: adding three ports cannot hide one until a later pass.
+const first=new Map(registered.map(key=>[key,0]));
+const broad=new Map(first);
+for(let seed=0;seed<8192;seed++){
+ const key=E.pocketRound(seed,1).key;
+ broad.set(key,broad.get(key)+1);
+ if(seed<512)first.set(key,first.get(key)+1);
+}
+const expectedOpening=8192/registered.length;
+for(const key of registered){
+ assert(first.get(key)>=20,key+' must appear in the first-round distributions');
+ assert(Math.abs(broad.get(key)-expectedOpening)<expectedOpening*.18,key+' should have a fair share of Mix openings');
+}
+console.log('PASS 13 first-round distributions (including the previous ten)',Object.fromEntries(first));
 for(let seed=0;seed<128;seed++){
  let stage=E.startPocketRush(1,undefined,seed);
  for(let number=1;number<=17;number++){
@@ -49,4 +66,4 @@ for(let seed=0;seed<128;seed++){
   }
  }
 }
-console.log('PASS all ten registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');
+console.log('PASS all thirteen registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');
