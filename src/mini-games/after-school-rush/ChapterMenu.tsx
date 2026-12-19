@@ -1,4 +1,5 @@
-import { SPIRE_ENTRY, type SpireProgress } from './pocket/spire/spireEntry';
+import { SPIRE_KEY, type SpireProgress } from './pocket/spire/spireEntry';
+import {LICENSED_POCKET_ENTRIES,type LicensedPocketKey,type WavePocketProgress,type WavePocketKey} from './pocket/licensedEntries';
 import {useState,type CSSProperties} from 'react';
 import { assetUrl } from '../../utils/assetPaths';
 import { CATALOG, chapterEntries, CHAPTER_ROUNDS, canPlayChapter, THEMES } from './catalog';
@@ -18,7 +19,8 @@ type Props = {
   scores: number[];
   discovered: readonly string[];
   spireProgress: SpireProgress|null;
-  onSpire: () => void;
+  wavePocket: WavePocketProgress;
+  onPocket: (key:LicensedPocketKey) => void;
   launch: (mode: Mode) => void;
   l: Localize;
   mode: LanguageMode;
@@ -26,11 +28,12 @@ type Props = {
   setGenre: (genre: Genre | '') => void;
 };
 
-export default function ChapterMenu({ view, chapter, setChapter, scores, discovered, spireProgress, onSpire, launch, l, mode, genre, setGenre }: Props) {
+export default function ChapterMenu({ view, chapter, setChapter, scores, discovered, spireProgress, wavePocket, onPocket, launch, l, mode, genre, setGenre }: Props) {
   const [endless,setEndless]=useState(false);
   const theme = THEMES[chapter];
   const practice = view === 'practice';
   const entries = genre ? CATALOG.filter(entry => entry.game.genre === genre) : chapterEntries(chapter);
+  const visiblePocket=LICENSED_POCKET_ENTRIES.filter(entry=>genre?entry.game.genre===genre:entry.chapter===chapter);
   const chapterTitle = (index: number) => `${String(index + 1).padStart(2, '0')} · ${l(...THEMES[index].name)}`;
   return <section className="asr-practice asr-chapter-menu">
     <div className="asr-chapter-heading">
@@ -61,10 +64,17 @@ export default function ChapterMenu({ view, chapter, setChapter, scores, discove
             {Object.entries(GENRES).filter(([id]) => CATALOG.some(entry => entry.game.genre === id)).map(([id, label]) => <option key={id} value={id}>{l(...label)}</option>)}
           </select>
         </label>
-        <small>{entries.length} {l('本', 'games', 'ほん')}</small>
+        <small>{entries.length+visiblePocket.length} {l('本', 'games', 'ほん')}</small>
       </div>
       <div className="asr-practice-grid">
-        {(!genre&&chapter===8 || genre==='motion')&&<button type="button" disabled={!spireProgress} data-asr-library-entry={SPIRE_ENTRY.key} data-asr-locked={!spireProgress} onClick={onSpire} style={{'--card-color':'#cce3ff'} as CSSProperties}><Sprite name="books"/><span>{gameText(mode,SPIRE_ENTRY.game.title)}</span><small>{spireProgress?l('完全版 · ベスト '+spireProgress.best,'Full game · Best '+spireProgress.best,'かんぜんばん · ベスト '+spireProgress.best):l('ミックスラッシュで解禁','Unlock in Mix Rush','ミックスラッシュで かいきん')}</small></button>}
+        {visiblePocket.map(entry=>{
+          const id=entry.key as LicensedPocketKey;
+          const progress=id===SPIRE_KEY?spireProgress:wavePocket[id as WavePocketKey];
+          return <button key={id} type="button" disabled={!progress} data-asr-library-entry={id} data-asr-locked={!progress} onClick={()=>onPocket(id)} style={{'--card-color':'#cce3ff'} as CSSProperties}>
+            <Sprite name={id===SPIRE_KEY?'books':entry.game.icon}/><span>{gameText(mode,entry.game.title)}</span>
+            <small>{progress?l('完全版 · ベスト '+progress.best,'Full game · Best '+progress.best,'かんぜんばん · ベスト '+progress.best):l('ミックスラッシュで解禁','Unlock in Mix Rush','ミックスラッシュで かいきん')}</small>
+          </button>;
+        })}
         {entries.map(entry => {
           const entryTheme = THEMES[entry.chapter];
           const [, , prop] = visualFor(entry);

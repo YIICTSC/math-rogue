@@ -1,0 +1,51 @@
+name: Licensed Pocket Rush Wave 2
+on:
+  push:
+    branches: [codex/licensed-pocket-rush-wave2]
+permissions:
+  contents: read
+jobs:
+  native-and-rush:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Rebuild and match all MIT-derived kernels
+        run: |
+          sh scripts/build-hopper-pilot.sh /tmp/hopper-core.wasm
+          cmp /tmp/hopper-core.wasm public/arcade/hopper-pilot/core.wasm
+          sh scripts/build-hollow-pilot.sh /tmp/hollow-core.wasm
+          cmp /tmp/hollow-core.wasm public/arcade/hollow-pilot/core.wasm
+          sh scripts/build-pocket-breakout-v.sh /tmp/breakout-core.wasm
+          BREAKOUT_NATIVE=1 sh scripts/build-pocket-breakout-v.sh /tmp/breakout-native
+          cmp /tmp/breakout-core.wasm public/arcade/breakout-v/core.wasm
+      - run: pnpm run typecheck
+      - run: |
+          node scripts/test-after-school-rush.mjs
+          node scripts/test-after-school-rush-rotation.mjs
+          node scripts/test-rush-signal-lens.mjs
+          node scripts/test-rush-notebook-route.mjs
+          node scripts/test-rush-rocket-trace.mjs
+          node scripts/test-hopper-rush-pilot.mjs
+          node scripts/test-licensed-pocket-wave-engine.mjs
+          node scripts/test-hollow-wasm-pilot.mjs /tmp/hollow-core.wasm
+          node scripts/test-pocket-breakout-v.mjs /tmp/breakout-native /tmp/breakout-core.wasm
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Test title to encounter and full encyclopedia
+        env:
+          QA_OUTPUT: /tmp/pocket-wave-qa
+        run: |
+          node scripts/test-hopper-rush-browser-pilot.mjs /tmp/hopper-core.wasm
+          node scripts/test-licensed-pocket-wave-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pocket-wave-browser
+          path: /tmp/pocket-wave-qa/*.png

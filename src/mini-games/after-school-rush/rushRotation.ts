@@ -1,4 +1,4 @@
-import { SPIRE_ENTRY } from './pocket/spire/spireEntry';
+import { BREAKOUT_KEY, LICENSED_POCKET_ENTRIES } from './pocket/licensedEntries';
 import { CATALOG, THEMES, type Entry } from './catalog';
 import type { Family } from './action/types';
 import { ORIGINAL_CHAPTERS } from './originals';
@@ -56,8 +56,8 @@ const curatedOriginals:readonly Entry[]=picks.map(({category,chapter,id,seconds,
   cue:[original.cue[0],original.cue[1],hira[1]],
   mechanic:category==='observation'||category==='memory'?shuffledChoices(original.mechanic):original.mechanic}};
 });
-categories.set(SPIRE_ENTRY.key,'planning');
-export const RUSH_ORIGINAL_ENTRIES=[...curatedOriginals,SPIRE_ENTRY];
+for(const entry of LICENSED_POCKET_ENTRIES)categories.set(entry.key,entry.key===BREAKOUT_KEY?'timing':'planning');
+export const RUSH_ORIGINAL_ENTRIES=[...curatedOriginals,...LICENSED_POCKET_ENTRIES];
 export const rushCategory=(entry:Entry):RushCategory=>categories.get(entry.key)??'action';
 
 const specials=['observation','memory','timing','planning'] as const;

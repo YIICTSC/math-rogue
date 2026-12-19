@@ -1,3 +1,5 @@
+import { LicensedPocketGame } from './pocket/LicensedPocketGame';
+import {isLicensedPocketKey,readWavePocket,saveWavePocket,type LicensedPocketKey,type WavePocketKey,type WavePocketProgress} from './pocket/licensedEntries';
 import { SpirePilot } from './pocket/spire/SpirePilot';
 import { SPIRE_KEY,SPIRE_TRIAL_SCORE,readSpireProgress,saveSpireProgress,type SpireProgress } from './pocket/spire/spireEntry';
 import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
@@ -29,7 +31,7 @@ import { RushPortrait } from './RoundEffects';
 import { battleSpritePaths, usesDashMovement } from './actorSprite';
 import { TITLE_TRACK, musicFor } from './music';
 import {
-  finishSpireTrial, control, steer, releaseEdge, dropNotebookRoute, submitRocketTrace, difficulty, MAX_MISSES, RUSH_BLOCK, isSpeedUp, playElapsed, remainingTime, resumeAfterStudy, pause, start, step, type Mode, type Stage,
+  finishSpireTrial, finishPocketTrial, control, steer, releaseEdge, dropNotebookRoute, submitRocketTrace, difficulty, MAX_MISSES, RUSH_BLOCK, isSpeedUp, playElapsed, remainingTime, resumeAfterStudy, pause, start, step, type Mode, type Stage,
 } from './engine';
 import './after-school-rush.css';
 import './round-effects.css';
@@ -74,7 +76,7 @@ export default function AfterSchoolRush({
   const clockCue = useRef('');
   const heldKeys = useRef(new Set<string>());
   const padAxes = useRef({ x: 0, y: 0, ignore: false, active: false });
-  const [spireOpen,setSpireOpen]=useState(false);
+  const [pocketOpen,setPocketOpen]=useState<LicensedPocketKey|null>(null);
   const [spireProgress,setSpireProgress]=useState<SpireProgress|null>(readSpireProgress);
   const spireRef=useRef(spireProgress);
   function encounterSpire(){
@@ -85,6 +87,18 @@ export default function AfterSchoolRush({
   function recordSpire(score:number){
    if(!spireRef.current||score<=spireRef.current.best||score>10000000)return;
    const next={encountered:true,best:score} as const;spireRef.current=next;setSpireProgress(next);saveSpireProgress(next);
+  }
+  const [wavePocket,setWavePocket]=useState<WavePocketProgress>(readWavePocket);
+  const waveRef=useRef(wavePocket);
+  function encounterPocket(key:WavePocketKey){
+   const live=stageRef.current;
+   if(debugPreview||isUiPreview||live.tag!=='play'||live.pausedAt!==undefined||live.run.mode.kind!=='rush'||live.round.entry.key!==key||waveRef.current[key])return;
+   const next={...waveRef.current,[key]:{best:0}};waveRef.current=next;setWavePocket(next);saveWavePocket(next);
+  }
+  function recordPocket(key:WavePocketKey,score:number){
+   const previous=waveRef.current[key];
+   if(!previous||!Number.isSafeInteger(score)||score<=previous.best||score>10_000_000)return;
+   const next={...waveRef.current,[key]:{best:score}};waveRef.current=next;setWavePocket(next);saveWavePocket(next);
   }
   const [menu, setMenu] = useState<'home' | 'story' | 'practice'>('home');
   const [scores, setScores] = useState(readStory);
@@ -339,7 +353,7 @@ export default function AfterSchoolRush({
       if (!event.repeat) { heldKeys.current.clear(); show(pause(current, performance.now())); }
       return;
     }
-    if(current.round.entry.key===SPIRE_KEY)return;
+    if(isLicensedPocketKey(current.round.entry.key))return;
     if ((current.tag !== 'play' && current.tag !== 'ready') || current.pausedAt !== undefined || event.altKey || event.ctrlKey || event.metaKey) return;
     if (cloudSpec(current.round.entry.game.action)) {
       const key = event.key.toLowerCase();
@@ -397,7 +411,7 @@ export default function AfterSchoolRush({
     if (pad.pressed[PAD.A]) input('a'); else if (pad.pressed[PAD.B]) input('b');
   });
 
-  const spireActive=active&&stage.round.entry.key===SPIRE_KEY;
+  const pocketActive=active&&isLicensedPocketKey(stage.round.entry.key)?stage.round.entry.key:null;
   const game = active ? stage.round.entry.game : undefined;
   const theme = active ? THEMES[stage.round.entry.chapter] : null;
   const cast = active ? castFor(stage.round.entry) : null;
@@ -417,7 +431,9 @@ export default function AfterSchoolRush({
   const backdrop = theme?.art ?? resultTheme?.art ?? (stage.tag === 'lobby' && menu === 'home' ? TITLE_ART : HALL);
   const skin = { '--asr-accent': isBoss ? '#ffb4b7' : theme?.color ?? '#ffdc68', '--asr-backdrop': `url("${assetUrl(backdrop)}")` } as React.CSSProperties;
 
-  if(spireOpen)return <SpirePilot onBack={()=>setSpireOpen(false)} onScore={recordSpire}/>;
+  if(pocketOpen===SPIRE_KEY)return <SpirePilot onBack={()=>setPocketOpen(null)} onScore={recordSpire}/>;
+  if(pocketOpen)return <LicensedPocketGame key={pocketOpen} id={pocketOpen} onBack={()=>setPocketOpen(null)}
+   onScore={score=>recordPocket(pocketOpen,score)} language={languageMode==='ENGLISH'?'en':'ja'}/>;
   return (
     <main className="asr-root" data-asr-screen={stage.tag} data-asr-mode={'run' in stage ? stage.run.mode.kind : undefined}
       data-gamepad-live={active && !paused ? 'mini-rush' : undefined} ref={rootRef} tabIndex={-1} style={skin} onKeyDown={keydown} onKeyUp={keyup} onBlur={event=>{if (!event.currentTarget.contains(event.relatedTarget)) charge('cancel','blur');}}
@@ -431,7 +447,7 @@ export default function AfterSchoolRush({
           <span className="asr-best"><Sprite name="coin" />{l('最高', 'BEST', 'さいこう')} <b>{best}</b></span>
         </header>
         {menu !== 'home' ? <ChapterMenu view={menu} chapter={chapter} setChapter={setChapter}
-          scores={scores} discovered={discovered} spireProgress={spireProgress} onSpire={()=>setSpireOpen(true)} launch={launch} l={l} mode={languageMode} genre={genre} setGenre={setGenre} /> : <section className="asr-title-card">
+          scores={scores} discovered={discovered} spireProgress={spireProgress} wavePocket={wavePocket} onPocket={setPocketOpen} launch={launch} l={l} mode={languageMode} genre={genre} setGenre={setGenre} /> : <section className="asr-title-card">
           <div className="asr-title-art" aria-hidden="true">
             <img className="asr-title-key-art" src={assetUrl(TITLE_ART)} alt="" fetchPriority="high" />
           </div>
@@ -496,7 +512,11 @@ export default function AfterSchoolRush({
             {stage.recovered && <span className="asr-life-recovered">♥ +1</span>}
           </div>}
           <h2>{gameText(languageMode, game.cue)}</h2>
-          {spireActive ? stage.tag==='ready' ? null : <SpirePilot key={roundNumber} embedded paused={paused||stage.tag==='feedback'} seed={(stage.run.seed+stage.run.number)>>>0} limit={SPIRE_TRIAL_SCORE} onBack={()=>{}} onPlayable={encounterSpire} onNativePause={()=>{const live=stageRef.current;if(live.tag==='play'&&live.pausedAt===undefined)show(pause(live,performance.now()));}} onTrialEnd={won=>show(finishSpireTrial(stageRef.current,performance.now(),won))}/> : game.action ? <ActionBoard routeEnabled={stage.tag==='play'&&!paused} onTraceSubmit={points=>show(submitRocketTrace(stageRef.current,performance.now(),points))} onRouteDrop={(piece,slot)=>show(dropNotebookRoute(stageRef.current,performance.now(),piece,slot))} key={`${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
+          {pocketActive ? stage.tag==='ready' ? null : pocketActive===SPIRE_KEY ? <SpirePilot key={roundNumber} embedded paused={paused||stage.tag==='feedback'} seed={(stage.run.seed+stage.run.number)>>>0} limit={SPIRE_TRIAL_SCORE} onBack={()=>{}} onPlayable={encounterSpire} onNativePause={()=>{const live=stageRef.current;if(live.tag==='play'&&live.pausedAt===undefined)show(pause(live,performance.now()));}} onTrialEnd={won=>show(finishSpireTrial(stageRef.current,performance.now(),won))}/> :
+            <LicensedPocketGame key={roundNumber} id={pocketActive} embedded paused={paused||stage.tag==='feedback'}
+              seed={1} onPlayable={()=>encounterPocket(pocketActive)}
+              onTrialEnd={won=>show(finishPocketTrial(stageRef.current,performance.now(),pocketActive,won))}
+              language={languageMode==='ENGLISH'?'en':'ja'}/> : game.action ? <ActionBoard routeEnabled={stage.tag==='play'&&!paused} onTraceSubmit={points=>show(submitRocketTrace(stageRef.current,performance.now(),points))} onRouteDrop={(piece,slot)=>show(dropNotebookRoute(stageRef.current,performance.now(),piece,slot))} key={`${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
             onCombatAspect={aspect=>{const current=stageRef.current;if(!('round' in current)||Math.abs((current.round.state[S.COMBAT_ASPECT]||0)-aspect)<.01)return;const state=[...current.round.state];state[S.COMBAT_ASPECT]=aspect;const next={...current,round:{...current.round,state}};stageRef.current=next;setStage(next);}}
             elapsed={stage.tag === 'feedback' ? stage.resolvedAt ?? 0 : elapsed}
             action={stage.round.action} outcome={stage.outcome} feedbackElapsed={stage.tag === 'feedback' ? phaseElapsed : 0} mode={languageMode} />
@@ -504,7 +524,7 @@ export default function AfterSchoolRush({
               entry={stage.round.entry} state={stage.round.state} elapsed={elapsed} mode={languageMode}
               select={selectOriginal} action={stage.round.action} outcome={stage.outcome}
               cursor={stage.round.cursor ?? 0} feedbackElapsed={stage.tag === 'feedback' ? phaseElapsed : 0} />}
-          {(spireActive || game.action?.notebookRoute || game.action?.rocketTrace) ? null : cloudSpec(game.action) ? <CloudReleaseControl key={`cloud-${roundNumber}-${activeKey}`} mode={languageMode}
+          {(pocketActive || game.action?.notebookRoute || game.action?.rocketTrace) ? null : cloudSpec(game.action) ? <CloudReleaseControl key={`cloud-${roundNumber}-${activeKey}`} mode={languageMode}
             enabled={stage.tag==='play'&&!paused} held={stage.round.state[S.STOP]>=0} onEdge={charge}/> :
           <VirtualControls key={`controls-${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
             elapsed={elapsed} mode={languageMode} cursor={stage.round.cursor ?? 0} canUndo={!!stage.round.history?.length}

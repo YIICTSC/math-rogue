@@ -1,0 +1,6 @@
+.asr-cabinet>.asr-licensed-pocket[data-licensed-embedded]{
+ order:2;flex:1;min-height:0;width:100%;display:grid;place-items:center;overflow:hidden;
+}
+.asr-licensed-pocket[data-licensed-embedded]>section{width:100%;min-height:0;max-height:100%;}
+
+@media (orientation:portrait){.asr-licensed-pocket[data-licensed-embedded]>section{padding-inline:0;}}

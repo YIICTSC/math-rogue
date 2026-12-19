@@ -1,0 +1,4 @@
+Hollow Seeker licensed web pilot. This kernel derives from the MIT-licensed source identified in SOURCE.txt and COPYING.txt, not a console ROM.
+Source build command: sh scripts/build-hollow-pilot.sh /tmp/hollow-core.wasm
+SHA-256 70aa5a74da9bbac2ce37838dd90210be7f133158820444cf48f4a0112b28086a
+Build size: 3508 bytes. The source and independent browser proof are maintained beside the pilot.

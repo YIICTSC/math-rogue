@@ -1,0 +1,10 @@
+Breakout-V licensed browser kernel (not a ROM)
+Source: boochow/breakout-v@ef2570848c8b49373d887a5f67f716003eacb56d
+License: MIT, Copyright (c) 2016 boochow; see public/licenses/boochow-breakout-v-MIT.txt
+Author source spans: vendor/breakout-v/Breakout-v.core.inc and source-manifest.json
+Build: sh scripts/build-pocket-breakout-v.sh /tmp/breakout-v-core.wasm
+Compiler: Ubuntu clang 21.1.8 (6ubuntu1)
+GitHub Actions run: 50447089242 / job 155656527759
+Byte count: 2853
+SHA-256: c6ea60c313516b554e21a2924e93cb8bd8c197e0dd3415abd14faa9ff2d3f02f
+Imports: none
