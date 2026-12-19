@@ -19,6 +19,8 @@ for(const bad of ['null','LEARNING_TCG ','{"id":"LEARNING_TCG"}', 'fake-id','GAK
 assert.equal(getRecentMiniGame('LEARNING_TCG',locked),null);
 assert.equal(getRecentMiniGame('LEARNING_TCG',unlocked).game.screen,GameScreen.MINI_GAME_LEARNING_TCG);
 assert.equal(getRecentMiniGameIdForScreen(GameScreen.MINI_GAME_GAKURO_FANTASIA),undefined);
+assert.equal(getRecentMiniGameIdForScreen(GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH),undefined);
+assert.equal(getRecentMiniGame('AFTER_SCHOOL_RUSH',unlocked),null);
 assert.equal(getRecentMiniGameIdForScreen(GameScreen.MINI_GAME_STAR_RESCUE),undefined);
 assert.equal(getRecentMiniGameIdForScreen(GameScreen.MINI_GAME_GAKURO_MONSTERS),undefined);
 assert.equal(getRecentMiniGameIdForScreen(GameScreen.MINI_GAME_GAKUROGEAR),undefined);

@@ -136,7 +136,24 @@ const INSIDE_LINE_DEBUG_GAME: MiniGameConfig = {
   screen: GameScreen.MINI_GAME_INSIDE_LINE, threshold: 0, typeLabel: 'DEBUG · ONLINE',
   typeColor: 'bg-teal-950', glowColor: 'rgba(125,252,192,.45)', icon: MessageCircle, clearAction: () => {},
 };
-export const DEBUG_MINI_GAMES = [INSIDE_LINE_DEBUG_GAME, WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
+export const MINI_GAME_RUSH_DEBUG_GAME: MiniGameConfig = {
+    id: 'AFTER_SCHOOL_RUSH',
+    name: 'ミニゲームラッシュ',
+    titleLines: ['ミニゲームラッシュ'],
+    description: '見抜く、覚える、待つ、動く。数秒ごとに遊びが切り替わる瞬間判断ゲーム。',
+    screen: GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH,
+    threshold: 0,
+    typeLabel: 'ARCADE',
+    typeColor: 'bg-violet-700',
+    glowColor: 'rgba(246,191,77,0.55)',
+    icon: Sparkles,
+    clearAction: () => {
+      localStorage.removeItem(RUSH_BEST_KEY);
+      localStorage.removeItem(STORY_KEY);
+    },
+  };
+
+export const DEBUG_MINI_GAMES = [MINI_GAME_RUSH_DEBUG_GAME, INSIDE_LINE_DEBUG_GAME, WINDLETTER_DEBUG_GAME, ARDUBOY_DEBUG_GAME, FANTASIA_DEBUG_GAME, STAR_RESCUE_DEBUG_GAME];
 
 export function isDebugMiniGameScreen(screen: GameScreen): boolean {
   return DEBUG_MINI_GAMES.some(game => game.screen === screen);
@@ -213,22 +230,6 @@ export const MINI_GAMES: MiniGameConfig[] = [
     glowColor: 'rgba(150,200,160,0.4)',
     icon: Compass,
     clearAction: () => { localStorage.removeItem('gakurogear-vr-v1'); }
-  },
-  {
-    id: 'AFTER_SCHOOL_RUSH',
-    name: 'ミニゲームラッシュ',
-    titleLines: ['ミニゲームラッシュ'],
-    description: '見抜く、覚える、待つ、動く。数秒ごとに遊びが切り替わる瞬間判断ゲーム。',
-    screen: GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH,
-    threshold: 0,
-    typeLabel: 'ARCADE',
-    typeColor: 'bg-violet-700',
-    glowColor: 'rgba(246,191,77,0.55)',
-    icon: Sparkles,
-    clearAction: () => {
-      localStorage.removeItem(RUSH_BEST_KEY);
-      localStorage.removeItem(STORY_KEY);
-    },
   },
   {
     id: 'GO_HOME',

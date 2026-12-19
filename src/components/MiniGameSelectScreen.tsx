@@ -192,7 +192,8 @@ const MiniGameSelectScreen: React.FC<MiniGameSelectScreenProps> = ({ onSelect, o
   };
   const visibleGames = MINI_GAMES.filter(game => !game.categoryOnly);
   if (debugMode === true) visibleGames.push(...DEBUG_MINI_GAMES.filter(game =>
-    game.id !== 'STAR_RESCUE' || (DEBUG_FEATURES_ENABLED && DISTRIBUTION_PLATFORM === 'web')));
+    (game.id !== 'AFTER_SCHOOL_RUSH' || DEBUG_FEATURES_ENABLED) &&
+    (game.id !== 'STAR_RESCUE' || (DEBUG_FEATURES_ENABLED && DISTRIBUTION_PLATFORM === 'web'))));
   const studio = musicCreatorCopy(languageMode);
 
   const clearPress = () => { if (timer.current !== null) { clearTimeout(timer.current); timer.current = null; } };

@@ -2728,6 +2728,18 @@ const App: React.FC = () => {
     // ?adminDebug=1. Store builds cannot use this route because the feature flag is off.
     const [isDebugMode, setIsDebugMode] = useState(isAdminDebugLaunch);
     const isDebugModeActive = DEBUG_FEATURES_ENABLED && isDebugMode;
+
+    // A stale resume/selection may still name the temporarily hidden screen.
+    // Return to the list without deleting any local Rush progression.
+    useEffect(() => {
+        if (isDebugModeActive) return;
+        const rush = GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH;
+        if (pendingMiniGameScreen === rush) setPendingMiniGameScreen(null);
+        if (gameState.screen === rush ||
+            (gameState.screen === GameScreen.MINI_GAME_MODE_SELECTION && pendingMiniGameScreen === rush)) {
+            setGameState(prev => ({ ...prev, screen: GameScreen.MINI_GAME_SELECT }));
+        }
+    }, [gameState.screen, isDebugModeActive, pendingMiniGameScreen]);
     useEffect(()=>{if(DEBUG_FEATURES_ENABLED&&gameState.screen===GameScreen.DEBUG_MENU)enableDebugRewards();},[gameState.screen]);
     const onlineInviteActive = !OFFLINE_DISTRIBUTABLE && ((traditionalInviteOpen&&!!traditionalCode)||(cardClubInviteOpen&&!!cardClubCode)||(vrInviteOpen&&!!vrCode)||(kartInviteOpen&&!!kartCode)||(golfInviteOpen&&!!golfCode)||(tennisInviteOpen&&!!tennisCode)||(academyInviteOpen&&!!academyInvite)||(basketballInviteOpen&&!!basketballCode)||(dodgeballInviteOpen&&!!dodgeballCode)||(!!rpgInviteCode&&!!gameState.rpgOnline));
     useEffect(()=>{if(gameState.screen===GameScreen.GAKURO_CRAFT)setGameState(prev=>({...prev,screen:GameScreen.START_MENU}));},[gameState.screen]);
@@ -7474,6 +7486,11 @@ const App: React.FC = () => {
     };
 
     const handleMiniGameModeSelect = async (mode: GameMode, modePool?: string[], answerMode: AnswerMode = 'CHOICE') => {
+        if (pendingMiniGameScreen === GameScreen.MINI_GAME_AFTER_SCHOOL_RUSH && !isDebugModeActive) {
+            setPendingMiniGameScreen(null);
+            setGameState(prev => ({ ...prev, screen: GameScreen.MINI_GAME_SELECT }));
+            return;
+        }
         if (redirectToAssignmentChallengeIfLocked()) return;
         if (isDailyLimitReached) {
             audioService.playSound('wrong');
