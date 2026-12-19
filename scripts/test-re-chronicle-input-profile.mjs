@@ -6,6 +6,7 @@ import {finalEchoRehearsal,isFinalEchoAction} from '../src/mini-games/re-chronic
 const data=new Map([['learning-rogue:re-chronicle:v1','save A'],['learning-rogue:re-chronicle:v1:B','save B'],['learning-rogue:re-chronicle:v1:C','save C']]);
 Object.defineProperty(globalThis,'localStorage',{value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}});
 let p=defaultInputProfile();
+assert.equal(BINDING_ACTIONS.length,17);
 assert.deepEqual(readInputProfile(),p);
 for(const a of BINDING_ACTIONS)assert.equal(resolveChronicleKey(p,DEFAULT_BINDINGS[a]),a);
 assert.equal(resolveChronicleKey(p,'KeyA'),'left');assert.equal(resolveChronicleKey(p,'KeyZ'),'jump');assert.equal(resolveChronicleKey(p,'ShiftLeft'),'dash');
@@ -30,4 +31,4 @@ const practice=finalEchoRehearsal(save);
 assert.equal(practice.room,'bellHomeLanding');assert.equal(practice.finalEcho,undefined);assert.equal(save.finalEcho.epilogue,'letter');
 assert.notEqual(practice.visited,save.visited);assert(!finalEchoRehearsal({...save,belfryMemory:false}));
 assert(isFinalEchoAction('echoMirror')&&isFinalEchoAction('echoRescue')&&!isFinalEchoAction('passage')&&!isFinalEchoAction('rest'));
-console.log(`PASS: ${BINDING_ACTIONS.length} bindings + legacy defaults, conflict swap, key guards, left hand and contrast audio/jump options, separate storage and rehearsal isolation`);
+console.log('PASS: 17 bindings + legacy defaults, conflict swap, key guards, left hand and contrast audio/jump options, separate storage and rehearsal isolation');

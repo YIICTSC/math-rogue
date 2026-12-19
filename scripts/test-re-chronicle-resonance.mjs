@@ -1,7 +1,7 @@
 import {atForty} from './re-chronicle-era-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { createChronicle, interactionAt, neutralInput, stepChronicle } from '../src/mini-games/re-chronicle/simulation.ts';
-import { CHRONICLE_SAVE_KEY, ROOM_IDS, ROUTE_IDS, newChronicleProgress, readChronicleSave, writeChronicleSave } from '../src/mini-games/re-chronicle/save.ts';
+import { CHRONICLE_SAVE_KEY, ALL_ROOM_IDS,ROOM_IDS, ROUTE_IDS, newChronicleProgress, readChronicleSave, writeChronicleSave } from '../src/mini-games/re-chronicle/save.ts';
 import { ROOMS, canUsePassage } from '../src/mini-games/re-chronicle/world.ts';
 
 import { isReachRoom, EXTRACTION_REACH_ROUTES } from '../src/mini-games/re-chronicle/phase40Registry.ts';
@@ -11,7 +11,7 @@ const links=['resonanceGate','resonanceRise','resonanceDrain','resonanceUpper','
 assert(ROOMS.resonanceWalk.width>=3*640,'the promenade really spans multiple camera frames');
 assert(ROOMS.resonanceShaft.height>=2.5*360,'the shaft really spans multiple vertical viewports');
 assert.equal(atForty.rooms.filter(id=>!isReachRoom(id)&&!TIDE_ANNEX_ROOMS.includes(id)).length,26);
-assert.deepEqual(Object.keys(ROOMS).sort(),[...ROOM_IDS].sort());
+assert.deepEqual(Object.keys(ROOMS).sort(),[...ALL_ROOM_IDS].sort());
 assert(annex.every(id=>ROOM_IDS.includes(id)));
 assert(links.every(link=>ROUTE_IDS.includes(link)));
 

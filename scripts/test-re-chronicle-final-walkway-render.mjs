@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import {buildPalette} from '../.agents/skills/pixelcore/assets/engine/pixelcore.js';
+import {isEchoRoute,ECHO_TRAIL_ROOMS,ECHO_TRAIL_ROUTES} from '../src/mini-games/re-chronicle/echoTrail.ts';
 import {ROOMS,movingPlatformAt} from '../src/mini-games/re-chronicle/world.ts';
 import {buildFinalWalkway,drawFinalWalkway,finalWalkwayRoomIds,finalWalkwayRamps} from '../src/mini-games/re-chronicle/renderFinalWalkway.js';
 buildPalette({ramps:finalWalkwayRamps});
-function trace(id,focus,tick,w,visited=finalWalkwayRoomIds,motion=false){
+function trace(id,focus,tick,w,visited=finalWalkwayRoomIds,motion=false,extra={}){
  const calls=[];const api=k=>new Proxy({}, {get:(_,f)=>f==='style'?()=>api(k):(...a)=>calls.push([k,f,a])});
  drawFinalWalkway({batch:api('batch'),fx:api('fx'),addLight:v=>calls.push(['light',null,v])},
-  {progress:{room:id,visited,discovered:[],belfryMemory:true},player:focus,tick,camera:Math.max(0,focus.x-w/2),cameraY:Math.max(0,focus.y-236)},w,motion);
+  {progress:{room:id,visited,discovered:[],belfryMemory:true,...extra},player:focus,tick,camera:Math.max(0,focus.x-w/2),cameraY:Math.max(0,focus.y-236)},w,motion);
  return calls;
 }
 const door=(out,x,y)=>out.some(([k,f,a])=>k==='batch'&&f==='poly'&&a[0][0][0]===x-21&&a[0][0][1]===y);
@@ -15,6 +16,13 @@ for(const id of finalWalkwayRoomIds){
  assert.equal(scene.layers.length,5);
  for(const [w,motion] of [[336,false],[640,true]]){
   for(const edge of room.passages){
+    if(isEchoRoute(edge.link)){
+      // Enabled reflection gates are painted only by drawEchoTrail; their
+      // actual positive and locked draw cases are checked in echo-trail-render.
+      const ready={daybreak:true,discovered:[...ECHO_TRAIL_ROUTES],echoTrail:{turned:[...ECHO_TRAIL_ROOMS],seal:true}};
+      assert(!door(trace(id,edge.at,110,w,[...finalWalkwayRoomIds,...ECHO_TRAIL_ROOMS],motion,ready),edge.at.x,edge.at.y),edge.link+' has exactly one owner');
+      continue;
+    }
     assert(door(trace(id,edge.at,110,w,finalWalkwayRoomIds,motion),edge.at.x,edge.at.y),edge.link+' art at actual doorway');
     if(edge.requires==='walkwayCircuit')assert(!door(trace(id,edge.at,110,w,[],motion),edge.at.x,edge.at.y),edge.link+' concealed before actual circuit');
   }

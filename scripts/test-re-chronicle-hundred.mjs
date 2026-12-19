@@ -1,3 +1,4 @@
+import { isEchoRoom } from '../src/mini-games/re-chronicle/echoTrail.ts';
 import assert from 'node:assert/strict';
 import {ROOMS,canUsePassage} from '../src/mini-games/re-chronicle/world.ts';
 import {newChronicleProgress,ROOM_IDS,ROUTE_IDS,CHRONICLE_SAVE_KEY,readChronicleSave,writeChronicleSave} from '../src/mini-games/re-chronicle/save.ts';
@@ -8,7 +9,7 @@ import {atEighty} from './re-chronicle-era-fixtures.mjs';
 import {atlasLayout} from '../src/mini-games/re-chronicle/atlasGeometry.ts';
 const files=new Map();globalThis.localStorage={getItem:k=>files.get(k)??null,setItem:(k,v)=>files.set(k,v)};
 const load=(p,v)=>{localStorage.setItem(CHRONICLE_SAVE_KEY,JSON.stringify({...p,version:v}));return readChronicleSave();};
-assert.equal(ROOM_IDS.length,100);assert.equal(new Set(ROOM_IDS).size,100);assert.equal(Object.keys(ROOMS).length,100);assert.equal(DESTINATION_ROOMS.length,20);assert.equal(new Set(ROUTE_IDS).size,ROUTE_IDS.length);
+assert.equal(ROOM_IDS.length,100);assert.equal(new Set(ROOM_IDS).size,100);assert.equal(Object.keys(ROOMS).filter(id=>!isEchoRoom(id)).length,100);assert.equal(DESTINATION_ROOMS.length,20);assert.equal(new Set(ROUTE_IDS).size,ROUTE_IDS.length);
 const graph=ROUTE_IDS.map(id=>{
  const gates=ROOM_IDS.flatMap(from=>ROOMS[from].passages.filter(d=>d.link===id).map(d=>({from,...d})));
  if(id==='gravityReturn'){assert.equal(gates.length,1);}else{assert.equal(gates.length,2,id);assert.equal(gates[0].to,gates[1].from,id);assert.equal(gates[1].to,gates[0].from,id);}

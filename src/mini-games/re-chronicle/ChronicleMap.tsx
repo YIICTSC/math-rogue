@@ -1,3 +1,4 @@
+import {ECHO_TRAIL_GATE_WORDS} from './echoTrail';
 import { FieldResearchDesk } from './FieldResearchDesk';
 import {DESTINATION_GATE_LABELS} from './finalDistrictRegistry';
 import {SPINE_GATE_LABELS} from './backstageSpineRegistry';
@@ -9,7 +10,7 @@ import ChronicleAtlas from './ChronicleAtlas';
 import { TIDE_ANNEX_GATE_LABEL } from './tideAnnexRooms';
 import ChamberSection from './ChamberSection';
 import type { LanguageMode } from '../../types';
-import { ROOM_IDS, type ChronicleProgress, type RoomId, type RouteId } from './save';
+import { ALL_ROOM_IDS, type ChronicleProgress, type RoomId, type RouteId } from './save';
 import { ROOMS, canUsePassage } from './world';
 import { traceDiscoveredRoute } from './mapRoute';
 import './mapRoute.css';
@@ -17,13 +18,13 @@ type NoteCopy={ja:string;en:string;kana:string};
 export type MapFieldNote={id:string;room:RoomId;title:NoteCopy;text:NoteCopy;hint:NoteCopy;unlocked:boolean};
 
 const mapLinks = new Map<RouteId, readonly [RoomId, RoomId]>();
-for (const from of ROOM_IDS) {
+for (const from of ALL_ROOM_IDS) {
   for (const { to, link } of ROOMS[from].passages) {
     if (!mapLinks.has(link)) mapLinks.set(link, [from, to]);
   }
 }
 const words = {
-  ...STARWIND_GATE_LABELS,...SPINE_GATE_LABELS,...DESTINATION_GATE_LABELS,
+  ...ECHO_TRAIL_GATE_WORDS,...STARWIND_GATE_LABELS,...SPINE_GATE_LABELS,...DESTINATION_GATE_LABELS,
   sapwheelLatch:['灌水輪で開く','みずの わで ひらく','Opens at the irrigation wheel'],
   seedReturn:['風種小屋から開く','かぜたねの こやから ひらく','Opens from the seed loft'],
   tideAnnexLoop:TIDE_ANNEX_GATE_LABEL,
@@ -85,7 +86,7 @@ export default function ChronicleMap({ progress, language, name, onClose, notes=
   const t=(key:keyof typeof words)=>words[key][language==='ENGLISH'?2:language==='HIRAGANA'?1:0];
   const edges=[...mapLinks].filter(([link])=>progress.discovered.includes(link));
   const visited=(room:RoomId)=>progress.visited.includes(room);
-  const visible=ROOM_IDS.filter(room=>visited(room)||edges.some(([, [a,b]])=>a===room||b===room));
+  const visible=ALL_ROOM_IDS.filter(room=>visited(room)||edges.some(([, [a,b]])=>a===room||b===room));
   const safeName=(id:RoomId)=>visited(id)?name(id):t('fog')+' '+(visible.indexOf(id)+1);
   const route=traceDiscoveredRoute(progress,selected);
   const first=route?.[0];

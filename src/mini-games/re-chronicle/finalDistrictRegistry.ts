@@ -1,3 +1,4 @@
+import {ECHO_TRAIL_WORDS} from './echoTrail.ts';
 import { ROOFTOP_MARKET_ROOMS,ROOFTOP_MARKET_ROUTES,ROOFTOP_MARKET_GEOMETRY,ROOFTOP_MARKET_GUIDE,ROOFTOP_MARKET_CONNECTIONS,ROOFTOP_MARKET_ENEMIES,ROOFTOP_MARKET_STALLS,type RooftopMarketRoomId } from './rooftopMarketRooms.ts';
 import { STARPORT_ROOMS,STARPORT_ROUTES,STARPORT_GEOMETRY,STARPORT_GUIDE,STARPORT_CONNECTORS,STARPORT_HABITATS,STARPORT_TIDE_GATE_HINT,makeStarportMarketDoors,canOpenStarportTide } from './lostStarportRooms.ts';
 import { FINAL_WALKWAY_ROOMS,FINAL_WALKWAY_ROUTES,FINAL_WALKWAY_GEOMETRY,FINAL_WALKWAY_GUIDE,FINAL_WALKWAY_CONNECTORS,FINAL_WALKWAY_GATE_LABEL,canOpenWalkwayCircuit,validFinalWalkwaySave } from './finalWalkwayRooms.ts';
@@ -14,7 +15,8 @@ export const isDestinationRoom=(id:string):id is DestinationRoom=>(DESTINATION_R
 export const isDestinationRoute=(id:string)=>(DESTINATION_ROUTES as readonly string[]).includes(id);
 const guide={...ROOFTOP_MARKET_GUIDE,...STARPORT_GUIDE,...FINAL_WALKWAY_GUIDE};
 type Three=readonly[string,string,string];
-export const destinationMessages=Object.fromEntries(DESTINATION_ROOMS.flatMap(id=>[[id,guide[id].name],[id+'Hint',guide[id].hint]])) as Record<DestinationRoom|`${DestinationRoom}Hint`,Three>;
+const originalDestinationMessages=Object.fromEntries(DESTINATION_ROOMS.flatMap(id=>[[id,guide[id].name],[id+'Hint',guide[id].hint]])) as Record<DestinationRoom|`${DestinationRoom}Hint`,Three>;
+export const destinationMessages={...originalDestinationMessages,...ECHO_TRAIL_WORDS};
 export const destinationGoal=(id:DestinationRoom):`${DestinationRoom}Hint`=>`${id}Hint`;
 export const DESTINATION_GATE_LABELS={starportTideSeal:STARPORT_TIDE_GATE_HINT,walkwayCircuit:FINAL_WALKWAY_GATE_LABEL};
 export type DestinationGate=keyof typeof DESTINATION_GATE_LABELS;

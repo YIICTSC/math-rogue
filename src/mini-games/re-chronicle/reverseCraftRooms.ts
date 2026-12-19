@@ -16,7 +16,7 @@ export const CRAFT_GUIDE:Record<CraftRoomId,{name:Words;hint:Words}>={
  papercutRun:{name:['切り絵の長廊','きりえの ちょうろう','Papercut Run'],
   hint:['上の切り絵棚は織り機の縦穴へ。地面の端材レールを追うと型押し場へ。','うえの たなは おりきへ。したの レールは かたおしばへ。','The upper paper racks reach the loom shaft. Follow the lower offcut rails for the die press.']},
  weftShaft:{name:['緯糸の織機井','よこいとの おりきい','Weft-Loom Shaft'],
-  hint:['糸巻きを運ぶ籠に乗るか、東の作業棚をつないで登る。上の出口は釉薬庫。','かごに のるか、みぎの たなを のぼろう。うえは うわぐすりぐら。','Ride the spool cage or climb the eastern maintenance shelves. The glaze archive is at the top.']},
+  hint:['籠か東の棚で釉薬庫へ。左の灯籠を調べて灯蛾を借り、光の柱でジャンプ長押しでも登れる。','かごか みぎの たなで うえへ。ひだりの あかりで とうがを かりて、ジャンプを おしつづけても のぼれる。','The cage and eastern shelves lead to the glaze archive. Or borrow the lantern moth at the left lamp and hold Jump in the column of light.']},
  diePressHall:{name:['型押しの運搬場','かたおしの うんぱんば','Die-Press Transit'],
   hint:['動く型枠で溝を渡る。乗りそこねても底の棚を登れば戻れる。東の上段にも出口がある。','うごく わくで みぞを わたる。おちたら したの たなから。','Ride the die carriage over the trench; the lower shelves let you recover. An upper door waits beyond the crossing.']},
  enamelArchive:{name:['釉薬の標本庫','うわぐすりの ひょうほんぐら','Glaze Specimen Archive'],

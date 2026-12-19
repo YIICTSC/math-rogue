@@ -52,4 +52,13 @@ jobs:
         run: |
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
           node scripts/check-rechronicle-routine-audio.mjs
+      - name: Verify controller, alternate movement and reflected world together
+        run: |
+          node scripts/test-re-chronicle-input-profile.mjs
+          node scripts/test-re-chronicle-gamepad.mjs
+          node scripts/test-re-chronicle-lantern-moth.mjs
+          node scripts/test-re-chronicle-echo-trail.mjs
+          node scripts/test-re-chronicle-echo-trail-render.mjs
+          node scripts/test-re-chronicle-pass2-save.mjs
+          node scripts/test-re-chronicle-prologue.mjs
       - run: pnpm run typecheck

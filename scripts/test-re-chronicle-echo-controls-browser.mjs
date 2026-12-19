@@ -14,7 +14,7 @@ await p.route('**/qa-local',r=>r.fulfill({contentType:'text/html',body:'<!doctyp
 await p.addInitScript(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[CHRONICLE_SAVE_KEY,v]);
 await p.goto(s.resolvedUrls.local[0]+'qa-local');
 await p.locator('[data-rc-open-controls]').click();
-assert.equal(await p.locator('[data-rc-bind]').count(),18);
+assert.equal(await p.locator('[data-rc-bind]').count(),17);
 await p.locator('[data-rc-bind=right]').click();
 await p.keyboard.press('j');
 assert.equal(await p.locator('[data-rc-bind=right] kbd').innerText(),'J');

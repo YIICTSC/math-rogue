@@ -1,0 +1,19 @@
+.rc-prologue-card {
+  position:absolute; z-index:2; inset:9px auto auto 9px;
+  max-width:min(26rem,calc(100% - 18px)); margin:0; padding:9px 12px;
+  color:#ffefce; background:#181526ef; border:1px solid #deae77; border-radius:10px;
+  box-shadow:0 5px 16px #0a0b19a0; pointer-events:none;
+  font-size:clamp(.76rem,2.6vmin,.97rem); line-height:1.42; text-wrap:pretty;
+}
+.rc-field[data-fullscreen] .rc-prologue-card {
+  position:fixed; inset:max(57px,calc(env(safe-area-inset-top) + 53px)) auto auto max(12px,env(safe-area-inset-left));
+  max-width:min(27rem,calc(100% - 26px));
+}
+.rc-prologue-card header {display:flex; align-items:center; gap:.42rem; color:#ffda9e; font-weight:800;}
+.rc-prologue-card small {margin-inline-start:auto; color:#ffdaa4; white-space:nowrap;}
+.rc-prologue-card p {margin:4px 0 0;}
+.rc-prologue-card button {pointer-events:auto; margin-top:7px;}
+.rc-field[data-rc-prologue] :is(.rc-vitals,.rc-emblem--dash,.rc-emblem--attack,.rc-emblem--cast,.rc-command-down) {display:none;}
+@media (max-width:374px) {
+  .rc-prologue-card {padding:7px 8px;}
+}

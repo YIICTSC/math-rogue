@@ -2,11 +2,13 @@ import {meleeReach} from './chronicleCombat.ts';
 import { folioStats } from './chronicleFieldJournal.ts';
 import { activeScoreAbility, advanceScore, advanceScoreGlyphs, interactScoreSupply, newScorePlay, type ScoreInput, type ScorePlay } from './chronicleScorePlay.ts';
 import { restoreScorePack, scoreSupplyAt } from './chronicleScorePack.ts';
+import {applyEchoTrailAction,echoTrailAction,echoTrailDecks,isEchoRoom,isEchoRoute,type EchoTrailAction,type EchoTrailNotice} from './echoTrail.ts';
 import {FINAL_ECHO_ROOM,FINAL_ECHO_LEDGES,applyFinalEchoAction,finalEchoAction,type FinalEchoScene,type FinalEchoAction,type FinalEchoNotice} from './finalEcho.ts';
 import {finishRoomLesson,newRoomLesson,restoreRoomLesson,roomLessonAfterMove,roomLessonDamage} from './chronicleRoomLesson.ts';
 import { restoreTechniqueJournal, recordTechniqueCast, studyTechniqueScore, techniquePlateAt } from './chronicleTechniqueJournal.ts';
 import {rooftopMarketStallAt,isRooftopMarketRoom,type RooftopMarketRoomId} from './rooftopMarketRooms.ts';
 import {isDestinationRoute,isDestinationGate} from './finalDistrictRegistry.ts';
+import {applyMothLift,MOTH_LEDGE,MOTH_ROOM,mothStationAt,newLanternMoth,tickLanternMoth,toggleLanternMoth,type LanternMoth} from './lanternMoth.ts';
 import {MOBILITY_ROOM,MOBILITY_BENCH,newMobility,toggleMobilityKit,mobilityHitbox,mobilitySolids,mobilityPlatforms,mobilitySpeed,applyMobility,finishMobility,type MobilityAction,type MobilityState} from './chronicleMobility.ts';
 import {isSpineRoute,isSpineGate} from './backstageSpineRegistry.ts';
 import { stepCompanion } from './chronicleCompanions.ts';
@@ -87,7 +89,7 @@ type Guardian = Point & {
   hp: number; phase: 'watch' | 'charge' | 'lunge' | 'rest'; timer: number; face: -1 | 1; hit: number;
   strike?: 'sweep' | 'beam';
 };
-export type Notice = FinalEchoNotice | 'techniqueRead' | `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'lessonShieldReady' | 'lessonShieldUsed'
+export type Notice = EchoTrailNotice | FinalEchoNotice | 'techniqueRead' | `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'lessonShieldReady' | 'lessonShieldUsed'
   | 'hatchLocked' | 'sluiceLocked' | 'joined' | 'relay' | 'sluice' | 'rootDefeated'
   | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
@@ -97,7 +99,7 @@ export type Notice = FinalEchoNotice | 'techniqueRead' | `${RooftopMarketRoomId}
   | 'echoLocked' | 'classroomLocked' | 'notebookRestored' | 'daybreakLocked' | 'cantorAwake' | 'cantorGuard' | 'belfryMemory' | 'belfrySealLocked' | 'resonanceReturnLocked' | 'renJoined';
 type Projectile = Point & { vx: number; life: number; age?:number; guestColor?:number };
 
-export type Interaction = FinalEchoAction | 'studyTechnique' | 'scoreSupply' | 'mobilityBench' | 'readMarketStall' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
+export type Interaction = EchoTrailAction | FinalEchoAction | 'studyTechnique' | 'scoreSupply' | 'mobilityBench' | 'readMarketStall' | 'turnSeedValve' | 'seedWheelClosed' | 'bellwellClosed' | 'rest' | 'passage' | 'hatch' | 'shortcut' | 'locked' | 'leap' | 'memory'
   | 'recruit' | 'hatchLocked' | 'sluiceLocked' | 'prismLocked' | 'rootsLocked' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory' | 'canopySeed' | 'phaseDash'
   | 'tideBreath' | 'tideLocked' | 'bellLocked' | 'canalValve' | 'canalLocked' | 'kilnLocked' | 'remoteValve'
@@ -107,6 +109,7 @@ type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'g
 export type Game = {
   mobility:MobilityState;
   lessonsEnabled:boolean;
+  lanternMoth:LanternMoth;
   progress: ChronicleProgress;
   field:FieldEncounter;
   score:ScorePlay;
@@ -198,7 +201,7 @@ export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDT
       discovered: [...progress.discovered],
     },
     field:newFieldEncounter(progress,room), score:newScorePlay(),
-    mobility:newMobility(), lessonsEnabled,
+    mobility:newMobility(), lanternMoth:newLanternMoth(), lessonsEnabled,
     player: newActor(checkpoint, maxChronicleHealth(progress)),
     guardian: guardianAt(progress), prism: progress.room === 'cavern' && !progress.prismDefeated ? makePrism() : null,
     bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null,
@@ -238,7 +241,7 @@ function nearbyPassage(game: Game) {
   const {room,classroomMemory}=game.progress;
   return currentPassages(game).find(p=>near(game.player,p.at,34)&&
     (p.link!=='schoolReturn'||room!=='hall'||classroomMemory) &&
-    (!(isSpineGate(p.requires)||isDestinationGate(p.requires))||canUsePassage(game.progress,p)) &&
+    (!(isSpineGate(p.requires)||isDestinationGate(p.requires)||isEchoRoute(p.link))||canUsePassage(game.progress,p)) &&
     // The concealed vault door must not steal an interaction or give away the annex early.
     (!['tideAnnexLoop','seedReturn','starwindSummit'].includes(p.requires??'')||canUsePassage(game.progress,p)));
 }
@@ -249,8 +252,11 @@ export function interactionAt(game: Game): Interaction | null {
   if(game.lastBell)return null;
   if (near(player, room.save, 38)) return 'rest';
   if(progress.room===MOBILITY_ROOM&&progress.belfryMemory&&near(player,MOBILITY_BENCH,31))return 'mobilityBench';
+  if(mothStationAt(progress.room,progress.belfryMemory,player,player.grounded))return 'mobilityBench';
   const echoAction=finalEchoAction(progress,game.finalEchoScene,player,player.grounded);
   if(echoAction)return echoAction;
+  const trailAction=echoTrailAction(progress,player,player.grounded);
+  if(trailAction)return trailAction;
   if(progress.room==='cisternCanopy'&&!progress.discovered.includes('sapwheelLatch')&&near(player,GREENHOUSE_WATERWHEEL,38))return 'turnSeedValve';
   const passage = nearbyPassage(game);
   if (passage) {
@@ -333,6 +339,14 @@ function interact(game: Game) {
   const action = interactionAt(game);
   switch (action) {
     case 'scoreSupply':interactScoreSupply(game);break;
+    case 'echoTrailTurn':case 'echoTrailStamp':{
+      const update=applyEchoTrailAction(game.progress,action,game.player,game.player.grounded);
+      if(update){
+        game.progress.echoTrail=update.saved;game.saveNeeded=true;
+        tell(game,update.notice);game.noticeTime=235;
+      }
+      break;
+    }
     case 'echoMirror':case 'echoWatch':case 'echoRescue':case 'echoWindow':{
       const result=applyFinalEchoAction(game.progress,game.tick,action,game.finalEchoScene);
       if(!result)break;
@@ -348,7 +362,10 @@ function interact(game: Game) {
       if(studyTechniqueScore(game.progress))game.saveNeeded=true;
       tell(game,'techniqueRead');break;
     case 'readMarketStall':if(isRooftopMarketRoom(game.progress.room))tell(game,`${game.progress.room}MarketLore`);break;
-    case 'mobilityBench':toggleMobilityKit(game.mobility,game.tick);break;
+    case 'mobilityBench':
+      if(game.progress.room===MOTH_ROOM)toggleLanternMoth(game.lanternMoth);
+      else toggleMobilityKit(game.mobility,game.tick);
+      break;
     case 'seedWheelClosed':case 'bellwellClosed':tell(game,action);break;
     case 'turnSeedValve':
       if(!game.progress.discovered.includes('sapwheelLatch'))game.progress.discovered=[...game.progress.discovered,'sapwheelLatch'];
@@ -393,6 +410,7 @@ function interact(game: Game) {
       next.combat.cooldown=game.combat.cooldown;next.combat.regen=game.combat.regen;
       setChronicleView(next, game.viewWidth);
       Object.assign(game, next, { tick: game.tick, saveNeeded: true });
+      if(isEchoRoom(passage.to)){tell(game,`${passage.to}Hint`);game.noticeTime=290;}
       break;
     }
     case 'recruit':
@@ -600,7 +618,10 @@ function moveActor(game: Game, dashMoving: boolean) {
     else if (p.vy<0 && beforeY-bodyHeight>=y+h && p.y-bodyHeight<=y+h){p.y=y+h+bodyHeight;p.vy=0;}
   }
   const echoLedges=progress.room===FINAL_ECHO_ROOM&&game.finalEchoScene?.active?FINAL_ECHO_LEDGES:[];
-  const oneWay=echoLedges.length?[...room.oneWayPlatforms??[],...echoLedges]:room.oneWayPlatforms??[];
+  const mothLedges=progress.room===MOTH_ROOM&&progress.belfryMemory?MOTH_LEDGE:[];
+  const trailLedges=echoTrailDecks(progress);
+  const oneWay=echoLedges.length||mothLedges.length||trailLedges.length
+    ?[...room.oneWayPlatforms??[],...echoLedges,...mothLedges,...trailLedges]:room.oneWayPlatforms??[];
   if(p.vy>=0)for(const [x,y,w] of game.mobility.ready?mobilityPlatforms(game.mobility,oneWay,tick):oneWay){
     if(p.x+halfBody>x && p.x-halfBody<x+w && beforeY<=y && p.y>=y){
       p.y=y;p.vy=0;p.grounded=true;
@@ -782,7 +803,7 @@ function discoverPassages(game: Game) {
   const { progress, player } = game;
   for (const passage of currentPassages(game)) {
     const {link,at,requires}=passage;
-    if((isCrownRoute(link)||isSpineRoute(link)||isDestinationRoute(link))&&!canUsePassage(progress,passage))continue;
+    if((isCrownRoute(link)||isSpineRoute(link)||isDestinationRoute(link)||isEchoRoute(link))&&!canUsePassage(progress,passage))continue;
     if((requires==='belfryMemory'||requires==='resonanceReturn'||requires==='tideAnnexLoop')&&!canUsePassage(progress,passage))continue;
     if((link==='boundaryReturn'||link==='twinGate')&&!progress.boundaryMark)continue;
     if(link==='schoolReturn'&&!progress.classroomMemory)continue;
@@ -1290,6 +1311,7 @@ export function stepChronicle(game: Game, input: Input) {
   if(game.progress.room===MOBILITY_ROOM&&game.mobility.ready){
     applyMobility(game.mobility,p,{action:input.mobility,dir:input.direction,jump:input.jump,attack:input.attack},game.tick,currentBlocks(game));
   }
+  tickLanternMoth(game.lanternMoth,game.progress.room,p,input.heldJump);
   let dashMoving=false;
   if(game.mobility.target){
     p.vx=game.mobility.target.x-p.x;p.vy=game.mobility.target.y-p.y;p.dash=0;
@@ -1312,11 +1334,13 @@ export function stepChronicle(game: Game, input: Input) {
       if(!input.heldJump && game.tick>=game.mobility.holdRiseUntil && falling< -3.5 && !p.hurt && !p.kickLock)falling=-3.5;
       const tide=starTideAt(game.starTide,p);
       p.vy=tide&&!p.hurt?Math.max(tide.top-p.y,ease(p.vy,-5.2,.35)):Math.min(12,falling+GRAVITY)*p.gravity;
+      applyMothLift(game.lanternMoth,p);
     }
   }
   // Prevent repeated ground dashes with a single press; landing clears the air use.
   const wasGrounded=p.grounded, fall=p.vy*p.gravity, previousX=p.x;
   moveActor(game,dashMoving);
+  tickLanternMoth(game.lanternMoth,game.progress.room,p,input.heldJump);
   if(game.mobility.ready)finishMobility(game.mobility,p,game.tick,()=>hurtPlayer(game,-p.face));
   // Animation follows travel, never the wall clock. A blocked run and hit stop freeze the stride.
   if(p.grounded&&!dashMoving&&!swimming){

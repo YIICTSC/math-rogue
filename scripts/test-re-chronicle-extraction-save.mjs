@@ -1,6 +1,6 @@
 import {atForty} from './re-chronicle-era-fixtures.mjs';
 import assert from 'node:assert/strict';
-import {CHRONICLE_SAVE_KEY,ROOM_IDS,ROUTE_IDS,newChronicleProgress,readChronicleSave,writeChronicleSave} from '../src/mini-games/re-chronicle/save.ts';
+import {CHRONICLE_SAVE_KEY,ALL_ROOM_IDS,ROOM_IDS,ROUTE_IDS,newChronicleProgress,readChronicleSave,writeChronicleSave} from '../src/mini-games/re-chronicle/save.ts';
 import {ROOMS} from '../src/mini-games/re-chronicle/world.ts';
 import {createChronicle,stepChronicle,neutralInput,interactionAt} from '../src/mini-games/re-chronicle/simulation.ts';
 import {EXTRACTION_REACH_ROOMS as rooms,EXTRACTION_REACH_ROUTES as routes,isReachRoom,reachMessages,reachGoal} from '../src/mini-games/re-chronicle/phase40Registry.ts';
@@ -10,7 +10,7 @@ const storage=new Map();
 Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}});
 const read=save=>{storage.set(CHRONICLE_SAVE_KEY,JSON.stringify(save));return readChronicleSave();};
 assert.equal(atForty.rooms.length,40);
-assert.deepEqual(Object.keys(ROOMS).sort(),[...ROOM_IDS].sort());
+assert.deepEqual(Object.keys(ROOMS).sort(),[...ALL_ROOM_IDS].sort());
 assert.equal(new Set(ROUTE_IDS).size,ROUTE_IDS.length,'ferry must have one ID');
 assert.equal(rooms.length,10);assert.equal(routes.length,15);
 const edges=routes.map(id=>{

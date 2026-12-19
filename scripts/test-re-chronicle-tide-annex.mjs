@@ -1,7 +1,7 @@
 import {atForty} from './re-chronicle-era-fixtures.mjs';
 import assert from 'node:assert/strict';
 import { createChronicle, interactionAt, neutralInput, stepChronicle } from '../src/mini-games/re-chronicle/simulation.ts';
-import { ROOM_IDS, ROUTE_IDS, CHRONICLE_SAVE_KEY, readChronicleSave, writeChronicleSave, newChronicleProgress } from '../src/mini-games/re-chronicle/save.ts';
+import { ALL_ROOM_IDS,ROOM_IDS, ROUTE_IDS, CHRONICLE_SAVE_KEY, readChronicleSave, writeChronicleSave, newChronicleProgress } from '../src/mini-games/re-chronicle/save.ts';
 import { ROOMS, canUsePassage, movingPlatformAt } from '../src/mini-games/re-chronicle/world.ts';
 import { isReachRoom, EXTRACTION_REACH_ROUTES } from '../src/mini-games/re-chronicle/phase40Registry.ts';
 import { TIDE_ANNEX_CONNECTORS, TIDE_ANNEX_GEOMETRY, TIDE_ANNEX_ROOMS, TIDE_ANNEX_ROUTES, canOpenTideAnnexShortcut } from '../src/mini-games/re-chronicle/tideAnnexRooms.ts';
@@ -130,7 +130,7 @@ assert(!oldVault.game.progress.discovered.includes('oreWeirReturn'));
 assert.notEqual(interactionAt(oldVault.game),'passage');
 assert(!lower.game.progress.discovered.includes('oreWeirReturn'));
 assert.equal(atForty.rooms.filter(id=>!isReachRoom(id)).length,30);
-assert.deepEqual(Object.keys(ROOMS).sort(),[...ROOM_IDS].sort());
+assert.deepEqual(Object.keys(ROOMS).sort(),[...ALL_ROOM_IDS].sort());
 const memory=new Map();
 Object.defineProperty(globalThis,'localStorage',{value:{
   getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},configurable:true});

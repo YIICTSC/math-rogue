@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {ROOMS,canUsePassage} from '../src/mini-games/re-chronicle/world.ts';
-import {newChronicleProgress,ROOM_IDS,ROUTE_IDS,CHRONICLE_SAVE_KEY,readChronicleSave,writeChronicleSave} from '../src/mini-games/re-chronicle/save.ts';
+import {newChronicleProgress,ALL_ROOM_IDS,ROOM_IDS,ROUTE_IDS,CHRONICLE_SAVE_KEY,readChronicleSave,writeChronicleSave} from '../src/mini-games/re-chronicle/save.ts';
 import {createChronicle,interactionAt,stepChronicle,neutralInput} from '../src/mini-games/re-chronicle/simulation.ts';
 import {SPINE_ROOMS,SPINE_ROUTES,SPINE_PORTALS,spineMessages,spineGoal} from '../src/mini-games/re-chronicle/backstageSpineRegistry.ts';
 import {atlasLayout} from '../src/mini-games/re-chronicle/atlasGeometry.ts';
@@ -9,7 +9,7 @@ import {atSixty,atEighty} from './re-chronicle-era-fixtures.mjs';
 const encode=new Map();Object.defineProperty(globalThis,'localStorage',{value:{getItem:k=>encode.get(k)??null,setItem:(k,v)=>encode.set(k,v)}});
 const load=(p,v)=>{encode.set(CHRONICLE_SAVE_KEY,JSON.stringify({...p,version:v}));return readChronicleSave();};
 assert.equal(atEighty.rooms.length,80);assert(atEighty.rooms.every(id=>ROOMS[id]));
-assert.deepEqual(ROOM_IDS,Object.keys(ROOMS).sort((a,b)=>ROOM_IDS.indexOf(a)-ROOM_IDS.indexOf(b)));
+assert.deepEqual(ALL_ROOM_IDS,Object.keys(ROOMS).sort((a,b)=>ALL_ROOM_IDS.indexOf(a)-ALL_ROOM_IDS.indexOf(b)));
 assert.equal(new Set(ROOM_IDS).size,ROOM_IDS.length);assert.equal(SPINE_ROUTES.length,35);assert.equal(SPINE_ROOMS.length,20);
 const graph=ROUTE_IDS.map(id=>{
  const gates=ROOM_IDS.flatMap(from=>ROOMS[from].passages.filter(d=>d.link===id).map(d=>({from,...d})));

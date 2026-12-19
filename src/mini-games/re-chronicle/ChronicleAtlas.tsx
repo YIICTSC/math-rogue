@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Compass, Minus, Plus} from 'lucide-react';
 import type {LanguageMode} from '../../types';
-import {ROOM_IDS,type ChronicleProgress,type RoomId,type RouteId} from './save';
+import {ALL_ROOM_IDS,type ChronicleProgress,type RoomId,type RouteId} from './save';
 import {ROOMS,canUsePassage} from './world';
 import {atlasLayout,chamberSize} from './atlasGeometry';
 const copy={
@@ -17,7 +17,7 @@ export default function ChronicleAtlas({progress,selected,visible,edges,route,la
  const t=(k:keyof typeof copy)=>copy[k][language==='ENGLISH'?2:language==='HIRAGANA'?1:0];
  const [zoom,setZoom]=useState(1),scroller=useRef<HTMLDivElement>(null),inner=useRef<HTMLDivElement>(null);
  const ids=visible.join('|'), edgeIds=edges.map(e=>e[0]).join('|');
- const geo=useMemo(()=>atlasLayout(ROOM_IDS,visible,edges.map(([id,[from,to]])=>({id,from,to}))),[ids,edgeIds]);
+ const geo=useMemo(()=>atlasLayout(ALL_ROOM_IDS,visible,edges.map(([id,[from,to]])=>({id,from,to}))),[ids,edgeIds]);
  const {box}=geo,scale=tile*zoomSteps[zoom];const width=box.width*scale,height=box.height*scale;
  const focusRoom=useRef(progress.room);
  function centerOn(id:RoomId){const p=geo.places.get(id),el=scroller.current,board=inner.current;if(!p||!el||!board)return;

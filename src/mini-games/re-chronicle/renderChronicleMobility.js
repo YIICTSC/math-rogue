@@ -1,9 +1,11 @@
 import {makeStyle} from '../../../.agents/skills/pixelcore/assets/engine/pixelcore.js';
 import {MOBILITY_ROOM,MOBILITY_BENCH,TRANSFER_CURTAIN,FOLD_TUNNEL,IMPULSE_PLATE,IMPULSE_BRIDGE,THREAD_ANCHOR,BEAT_NOTES,TEST_FIXTURES,beatActive} from './chronicleMobility';
+import {MOTH_COLUMN,MOTH_LANTERNS,MOTH_LEDGE,MOTH_ROOM} from './lanternMoth';
 const shape=makeStyle({z:.405,occ:22,shade:'bevel'});
 const hairline=makeStyle({z:.393,occ:0,shade:'flat'});
 const disk=(batch,x,y,r,c)=>batch.poly(Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return [x+Math.cos(a)*r,y+Math.sin(a)*r];}),c);
 export function drawChronicleMobility(r,game,w,motion){
+ drawLanternMoth(r,game,w,motion);
  if(game.progress.room!==MOBILITY_ROOM||!game.progress.belfryMemory)return;
  const state=game.mobility,t=game.tick;
  const visible=(x,y)=>x>=game.camera-80&&x<game.camera+w+80&&y>=game.cameraY-80&&y<game.cameraY+437;
@@ -55,3 +57,46 @@ export function drawChronicleMobility(r,game,w,motion){
  if(state.charge>=29&&motion)fx.band(game.player.x-game.player.face*24,game.player.y-6,game.player.x,game.player.y-6,1,4,0xf6cc8a,.43);
 }
 
+
+/** Warm glints rise in the fixed collision bounds. The stationary markers and arrows work
+ * with reduced motion too, so the alternative route can be found without an animation. */
+function drawLanternMoth(r,game,w,motion){
+ if(game.progress.room!==MOTH_ROOM||!game.progress.belfryMemory)return;
+ const s=game.lanternMoth, {left,right,top,bottom}=MOTH_COLUMN;
+ const b=r.batch.style(shape),fx=r.fx.style({blend:'add',lit:false,z:.377});
+ const {camera,cameraY,tick,player}=game;
+ const onScreen=(x,y)=>x>=camera-55&&x<camera+w+55&&y>=cameraY-55&&y<cameraY+425;
+ for(const [x,y,length,height] of MOTH_LEDGE){
+  if(!onScreen(x+length*.5,y))continue;
+  b.rect(x,y,length,height,0x524367);b.rect(x,y,length,3,0xe3b78a);
+  for(let i=7;i<length-5;i+=16)b.rect(x+i,y+5,6,3,0xa37c9e);
+ }
+ for(let y=top+35,i=0;y<bottom-16;y+=42,i++){
+  const x=(left+right)*.5+(i%2?19:-18);
+  if(!onScreen(x,y))continue;
+  const glint=motion?(tick%42)*.24:0;
+  const tone=s.lifting?0xffdb9e:0xc49a83;
+  b.poly([[x-5,y+1],[x,y-6],[x+5,y+1],[x,y-1]],tone);
+  if(s.borrowed)fx.star(x+3,y-glint,3,0xf9b885,s.lifting?.58:.19,1);
+ }
+ for(const at of MOTH_LANTERNS){
+  if(!onScreen(at.x,at.y))continue;
+  const color=s.borrowed?0xffda99:0xd1a6d7;
+  b.rect(at.x-8,at.y-17,16,17,0x5b476b);
+  b.rect(at.x-10,at.y-20,20,5,0xb18b9a);
+  b.poly([[at.x-9,at.y-29],[at.x-3,at.y-31],[at.x,at.y-24],[at.x+4,at.y-32],[at.x+10,at.y-29],[at.x,at.y-20]],color);
+  fx.star(at.x,at.y-25,5,color,s.borrowed?.67:.34,1);
+ }
+ if(s.borrowed){
+  const {x,y,face}=player;
+  const flap=motion&&s.lifting?Math.round((Math.sin(tick*.42)+1)*3):2;
+  const wing=r.batch.style(hairline);
+  for(const side of [-1,1]){
+   const h=side===face?18:14;
+   wing.poly([[x+side*2,y-12],[x+side*(h+flap),y-23+flap],[x+side*10,y-35+flap],[x+side*3,y-22]],0xe8bc9e);
+   wing.poly([[x+side*3,y-15],[x+side*10,y-29+flap],[x+side*6,y-18]],0x8468b7);
+   wing.line(x+side*3,y-15,x+side*(h+flap-2),y-23+flap,1,0xfbe2bd);
+  }
+  fx.star(x,y-19,5,0xffd1a1,s.lifting?.71:.30,1);
+ }
+}
