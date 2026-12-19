@@ -4,11 +4,12 @@
 
 | 状態 | カタログ行数 | 扱い |
 | --- | ---: | --- |
-| 作者または公式の説明から仕組みを確認 | 43 | 説明で確認した範囲だけを記録。実プレイなし・未実装。 |
+| 作者または公式の説明から仕組みを確認 | 67 | 説明で確認した範囲だけを記録。実プレイなし・未実装。 |
 | 同じ基本ループの別版を作者が明記 | 1 | ArduRacer通常版とFX版。両方のIDを残し、同じ仕組みは二重計上しない。 |
-| 仕組み未確認の候補 | 406 | 作者説明・通常プレイのどちらかで検証し、採用・保留を判定。 |
-| 作者記述で確認した非ゲーム | 11 | 卵タイマー・電子書籍など。ラッシュの対象外。 |
-| ツール・非ゲーム候補 | 53 | 計算機、図鑑、音楽・科学ツールなど。分類は現在のカテゴリと名称に基づく暫定値。 |
+| 仕組み未確認の候補 | 374 | 作者説明・通常プレイのどちらかで検証し、採用・保留を判定。 |
+| 原作の移植・類似ルールのため追加調査 | 8 | 確認したゲームでも通常の候補数に足さない。固有表現差・既存ラッシュとの重複を確認。 |
+| 作者記述で確認した非ゲーム | 13 | 卵タイマー・電子書籍など。ラッシュの対象外。 |
+| ツール・非ゲーム候補 | 51 | 計算機、図鑑、音楽・科学ツールなど。分類は現在のカテゴリと名称に基づく暫定値。 |
 | 作者の内訳を確認したゲーム集 | 5 | 3in1A〜E、計15の子タイトル。単品との重複判定は別。 |
 | ゲーム集の内訳要確認 | 1 | 収録ルールごとに子番号を足し、他のゲームや別版との重複を検査。 |
 | 作者がゲームと記載・仕組み未確認 | 2 | AI Arduboy と LATE。実操作や個々の目的は未確認。 |
@@ -69,3 +70,46 @@
 - [Hello Commander](https://github.com/felipemanga/HelloCommander)（`RPG/HelloCommander.hex`）：ターン制で地形が判断に影響し、ユニットの状態・喪失に継続性がある。 ラッシュ案：濡れる板を避け、移動できる小隊の残り手数で道具を運ぶ。危険な板では次の手を失う。
 - [Creapawn](https://github.com/Revlis64/Creapawn)（`RPG/Creapawn.hex`）：作者の更新記録には、持ち駒の向きが次の攻撃方向を変えること、各ターンに行動点を回復することが記される。 ラッシュ案：方角を変えられる三つの反射鏡に共通の操作回数を使い、点灯の組み合わせを作る。 注意：更新記録から読み取れる挙動のみ。原版の汎用戦闘ルールは未確認。
 - [Tiny Dungeon](https://github.com/Lorandil/TinyDungeon)（`RPG/TinyDungeon.hex`）：一人称の探索中に切替、箱、転送、視点の回転があり、遭遇時は進むか退くかを選ぶ。 ラッシュ案：からくり倉庫で床板の矢印に注意し、一人称の三つの角を進んで指定棚を見つける。 注意：作者は既存ダンジョン作品へのクローンと明記。地形、敵、美術、固有UIを再現しない。
+
+## 第4調査：24企画と重複・移植の保留
+
+第3調査から、作者説明で裏づけられた別IDとして **24件** を追加し、仕組みを確認した通常候補を43→67件に更新。ここでいう通常候補は開発案で、権利の確認・実プレイ・実装・公開を完了した数ではない。著名作品の再現と作者が明記したもの、既存ラッシュ案と近いもの、または操作の根拠が粗い8件は別枠にした。円周率閲覧とモールス練習の2件は作者説明で非ゲームと確認。作者・公式の何らかの確認記録があるのは計96カタログ行。525件は前回と同じ順で、ゲーム集の子・移植差を含めた全ユニーク数は未確定。
+
+### 次の実装に勧める6案
+逃げ穴を読む（Hollow Seeker）、乾いた畝への配分（Toyokumono）、帰り道を残す足場（Pawn Path）、片道門の部品回収（Maze Runner）、帯ごとの速度選択（Street Racer）、異形の緩衝材を詰める（Chie Magari Ita）。既存ラッシュとの重複・似た図柄を確認した上で、作品ごとの別エントリー、固有ルール、短い目標、縦横とキー・タッチの実測を付ける。
+
+### 作者説明で仕組みを確認した24件
+- [Chri-Bocchi Cat](https://github.com/obono/ArduboyWorks#products)（`Arcade/chribocchi.hex`）：左右位置を調整して、落ちる箱を繰り返し跳ね返す。 独自案：風船を三色の小さな受け皿で下から押し、空中の色輪に次々通す。
+- [Helii](https://github.com/BHSPitMonkey/Helii-Arduboy)（`Action/Helii.hex`）：押すと浮上する単一入力で、上下の壁が迫る通路を抜ける。 独自案：空気で上下するシャボン玉で、開閉の時刻が異なる紙の門を通り抜ける。
+- [The Social Distance Gamer](https://github.com/msanatan/TheSocialDistanceGame)（`Action/thesocialdistancegame.hex`）：方向入力でほかの移動体との接触を避ける時間を延ばす。 独自案：混雑した図書返却所で、行き交う棚ワゴンの進行方向を読んで空白を確保する。
+- [Forest Trader](https://github.com/brian-smith-github/arduboy_forest_trader)（`Action/ForestTrader.hex`）：町ごとの売買・指定配送と、町の間の移動中に損傷を避ける操作が分かれる。 独自案：学園祭で欲しい材料が違う二つの出店を巡り、運ぶ順番と橋の通り方を選ぶ。
+- [Maze Runner](https://github.com/FreezingSnail/Maze-Rider)（`Action/MazeRunner.hex`）：一方通行マスや階の移動を使って複数部品を回収する。 独自案：片道門を使い、違う高さに置かれた三枚の地図を集めて逃げ道をつなぐ。
+- [Sub Hauler](https://github.com/FreezingSnail/sub-hauler/blob/main/docs/design.md)（`Action/SubhaulerFX.hex`）：現行版では外からの移動と停泊中の整備を分け、装備の条件で通れる水域が変わる。 独自案：水槽掃除ロボを停めてノズルを替え、狭い水路ごとに異なる道具で汚れを取る。
+- [DownDraft](https://github.com/tonym128/downdraft)（`Action/DownDraft.hex`）：落下中に足場と危険を避け、一時減速などで難所を通過する。 独自案：紙ふぶきの箱を風で下ろし、減速の扇を一回だけ使って目印まで運ぶ。
+- [Toyokumono](https://github.com/obono/ArduboyWorks#products)（`Action/toyokumono_v0.10.hex`）：雨雲を呼び、水を与えることが収穫につながる。 独自案：畝ごとに異なる湿り気の目安を見て、二つの雨粒を配分して育ち方を揃える。
+- [Hollow Seeker](https://github.com/obono/ArduboyWorks#products)（`Arcade/hollowseeker.hex`）：前へ進みながら、迫る障害に押しつぶされないくぼみを探す。 独自案：回転する工作台にある切り欠きへ部品を退避させる。
+- [Zoo Escape](https://github.com/ferjerez/ZooEscape)（`Action/ZooEscape.hex`）：障害の種類に応じ、跳ぶか走るかをタイミングで切り替える。 独自案：清掃ロボの折り畳みアームにはまたぎ、移動スポンジには加速で対応。
+- [You Wont Survive](https://github.com/AstroAndre/YouWontSurvive)（`Arcade/YouWontSurvive.hex`）：上下だけで移動し、向こうから来る障害を一つ避けるごとに加点される。 独自案：上下二段の搬送路を切り替え、割れやすい模型を行き交う台車から避ける。
+- [Chie Magari Ita](https://github.com/obono/ArduboyWorks#products)（`Puzzle/chiemagari.hex`）：異なる形の10片を互いに重ならないよう枠内に収める。 独自案：4つの緩衝材を回し、楽器箱の形に合わせて収める。
+- [Xmas Tree](https://github.com/MrBlinky/Arduboy/tree/master/xmastree-minigame)（`Misc/xmastree.hex`）：大きな片を小さい片に重ねられない条件で、一片ずつ順に移していく。 独自案：実験用の入れ子容器を、底の広さが逆転しないよう三つの台で並び替える。
+- [ArduGods](https://github.com/resetreboot/ardugods)（`Puzzle/ArduGods.hex`）：集めた支持が次の競争で使える力になる。 独自案：観客の拍手で工具が充電される実演会。小さな作業を先に見せるか、大きな作業に進むかを選ぶ。
+- [Pawn Path](https://github.com/franalvarez21/PawnPath)（`Puzzle/PawnPath.hex`）：一回・二回で崩れる床と壊れない床があり、一部モードで盤面も生成される。 独自案：足場の残り回数を表示し、帰り道を一枚残して標本を二つ拾う。
+- [SOS](https://github.com/ExpensiveNotes/ArduBoySOS)（`Puzzle/SOS.hex`）：二種の文字を置き分け、特定の三文字列を多く完成させる。 独自案：色の違う二種類のピンで、ラウンドごとに表示される三点模様を重ねて作る。
+- [Banononsense](https://github.com/obono/ArduboyWorks#products)（`Puzzle/bananonsense_v0.02.hex`）：文字の中から指定の単語を探し当てる。 独自案：便箋に散らばる文字を順に指し、そのラウンド固有の合言葉を見つける。
+- [Tiles](https://github.com/FrankVanDeVen/Tiles)（`Puzzle/Tiles.hex`）：手持ちの形を順に置いて縦横一列を消し、置けない場合の交換回数に上限がある。 独自案：机上のふせんを形ごとに貼り、列を完成して余白を作る。交換は一回だけ。
+- [Curse of Astarok](https://github.com/Press-Play-On-Tape/The-Curse-Of-AstaroK)（`Puzzle/curse.hex`）：記号の組み合わせで使える能力が変わり、成果を持ち帰るかさらに難所へ進むかを選ぶ。 独自案：天気の記号を合わせ、発電をここで保存するか、次の強風でより多く集めるか選ぶ。
+- [Knight Move](https://github.com/obono/ArduboyWorks#products)（`Puzzle/knightmove.hex`）：チェスのナイトの移動を使う、盤面上のアクションパズル。 独自案：固定のL字を描いて歩く測量ロボで、障害を飛び越えて三つの目印を点灯する。
+- [Stairs Sweep](https://github.com/obono/ArduboyWorks#products)（`Puzzle/stairssweep.hex`）：通常の落下ブロックは横一列で消えるが、混じる敵は別のボールで処理する。 独自案：工作台のネジは行が埋まると片付き、磁石付きの異物だけ別レバーで吸い取る。
+- [New Blocks on the Kid](https://github.com/bateske/NewBlocksOnTheKid)（`Puzzle/NBOTK.hex`）：ランダムな横位置から落ちる単独ブロックを左右に動かし、行完成を狙う。 独自案：一個ずつ落ちる板で線路をつくり、列の除去ではなく連続した通路を完成する。
+- [Street Racer](https://github.com/marggines/Street-Racer)（`Racing/StreetRacer.hex`）：速度段階と走行帯で加点が異なり、停止すると点が減る。 独自案：仕分け帯ごとに許容速度が変わる床で、得点と安全を両方維持しながら巡回する。
+- [ArduSoccer](https://github.com/jhhoward/ArduSoccer)（`Sports/ArduSoccer.hex`）：同じ二つのボタンが、所持時はパス・シュート、非所持時は選手交代・タックルになる。 独自案：2ボタンの気球中継。荷物ありは渡す・降ろす、なしは係交代・キャッチに文脈で変化。
+
+### 仕組みの記述はあるが別計上を保留した8件
+- [Lasers](https://github.com/obono/ArduboyWorks#products)（`Arcade/Lasers.hex`）：色を反転して同色の光を受ける。 独自案：風の向きに合う帆へ変更して、条件の合う送り風だけ通す。 作者が特定シューティング作品風と明記。二極の固有視覚、弾幕、得点方式の再現は保留。
+- [Pipe Boy](https://github.com/Glitsch3n/arduboy-game-collection#pipe-boy)（`Action/PipeBoy.hex`）：液体が到達する前に接続片を置く。回転だけでなく、新しい片の追加が主な操作。 独自案：風が届くまでに旗を置き、進む枝を増やすか後回しにするか選ぶ。 既存Pipe Dreamを作者が参照。Waternetと同じ見た目・遊びにしない、別計上の前に操作差を確認。
+- [ArduLO](https://github.com/jonthysell/ArduLO)（`Puzzle/ArduLO.hex`）：押した箇所周辺の灯りが反転し、全消灯を少手数で目指す。 独自案：選んだ係が向き合う旗だけ反転する小さな合図盤。 作者が既存パズルのクローンと明記。Lite Out・5x5も近いのでルール別に重複調査。
+- [Term Twirl](https://github.com/justecorruptio/term_twirl)（`Puzzle/termtwirl.hex`）：文字を拾い直しながら並べ、できた語を確定する。 独自案：意味が合う仮名を決まったリズムで配置し、意味の合う短句を一つだけ作る。 作者が他作品のクローンと明記。辞書・出題・画面表現は使わない。
+- [Single Ennead](https://github.com/justecorruptio/single_ennead)（`Puzzle/single_ennead.hex`）：配置したカードの数と隣接カードの数を比べて所有を切り替える。 独自案：方向ごとの風の強さで区画の向きを変える、カードや対戦を使わない独立パズル。 作者が他社RPG内ゲームのdemakeと明記。元盤面、カード、用語、獲得方式は利用しない。
+- [Hex Pipe](https://github.com/justecorruptio/ardu_hex_pipe)（`Puzzle/HexPipe.hex`）：六角形の接続片を回転させ、場所を固定しながら全体を接続する。 独自案：導線の確認に使える留め具を一個だけ置く、独自の周回路パズル。 既存Hexapipesの特定モードの再現で、Waternet系とも近い。独立性が確認できるまで別計上しない。
+- [SameGame](https://github.com/obono/ArduboyWorks#products)（`Arcade/Samegame.hex`）：同種で接しているブロックのまとまりを消す。 独自案：同じ記号の短い電線束を片づけると、別の通路が開く道具整理。 既存の定番ゲームの移植型。他候補と同じルールを何本も数えない。
+- [Bone Shakers](https://github.com/jhhoward/BoneShakers)（`Racing/BoneShakers.hex`）：一輪車を走らせてコースを競うことまでを作者説明で確認。 独自案：ペダルよりバランスを優先する、傾きで木道を傷めず進む一輪練習。 作者が有名な既存レース作品を一部参考と明記。固有のコースと人物は不採用、操作詳細は未確認。
