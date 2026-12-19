@@ -17,7 +17,7 @@ private:
 
   size_t battleBarPoints[MAX_BATTLE_POINTS];
   // New Learning Rogue chapters. No upstream route table is bundled.
-  size_t steps[7] = {2, 3, 3, 4, 4, 5, 5};
+  static constexpr size_t steps[7] = {2, 3, 3, 4, 4, 5, 5};
   size_t currentEnemyID;
 
 public:
