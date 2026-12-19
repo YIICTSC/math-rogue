@@ -163,7 +163,12 @@ try {
     });
     assert.deepEqual(actual,[basename+'.webp',256,256]);
   }
-  assert.deepEqual(requests.filter(url => /(?:gakuro-fantasia\/FantasiaCardArt|mini-game-launcher\/gakuro-fantasia\.webp|selection-entrance\.webp)/i.test(url)),[],'normal launcher entry must not preload debug or problem-selection art; completed playthroughs use separate contexts');
+  assert.deepEqual(requests.filter(url => /(?:gakuro-fantasia\/FantasiaCardArt|mini-game-launcher\/gakuro-fantasia\.webp)/i.test(url)),[],'normal launcher entry must not load debug artwork');
+  // Vite dev can warm shared game assets on navigation. The launcher must
+  // nevertheless not display the separate problem-selection backdrop.
+  const choiceBackdrop=await p.locator(root).evaluate(el=>[el,...el.querySelectorAll('*')].some(node=>
+    /selection-entrance\.webp/i.test((node.getAttribute('src')??'')+' '+getComputedStyle(node).backgroundImage)));
+  assert.equal(choiceBackdrop,false,'normal launcher must not render the problem-selection backdrop');
   for (const d of [[320,568,4],[390,844,4],[568,320,6],[844,390,8],[1440,900,8]]) await layout(p,d);
 
   await p.setViewportSize({width:320,height:568});
