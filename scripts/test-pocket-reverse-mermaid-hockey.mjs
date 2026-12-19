@@ -35,7 +35,7 @@ run('r',0,1,3);tick(1,B);
 const loss=waitScore();assert.equal(loss.right,false);assert.equal(loss.bottom,true);
 assert.equal(g(2),4);assert.equal(g(12),1);
 run('r',1,0,3);tick(1,B);const upperLoss=waitScore();assert.equal(upperLoss.right,false);assert.equal(upperLoss.bottom,false);
-run('r',1,0,3);tick(1,U);tick(1,B);const lowerWin=waitScore();assert.equal(lowerWin.right,true);assert.equal(lowerWin.bottom,true);
+run('r',1,0,3);tick(2,U);tick(1,B);const lowerWin=waitScore();assert.equal(lowerWin.right,true);assert.equal(lowerWin.bottom,true);
 run('r',0,0,3);tick(119);assert.equal(g(13),0);tick(1);assert.equal(g(13),1);
 tick(1,A);assert.equal(g(2),2);const resting=g(3);tick(10,U);assert.equal(g(3),resting);
 tick(1,A);assert.equal(g(2),1);tick(1);assert.equal(g(3),resting+1);
