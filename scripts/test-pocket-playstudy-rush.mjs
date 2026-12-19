@@ -6,7 +6,8 @@ const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-u
 const launched=[];
 try{
 for(const spec of [
- {name:'FlappyBall',key:'z',alias:'FlappyBall',start:[]},
+ {name:'Flappy Ball',key:'z',alias:'FlappyBall',start:[]},
+ {name:'Waternet',key:'ArrowRight',alias:'Waternet',start:[]},
 ]){
  const page=await browser.newPage({viewport:{width:1000,height:740},locale:'en-US'});
  page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
