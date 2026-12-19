@@ -1,0 +1,22 @@
+name: Pocket Pages localization gate
+on:
+  push:
+    branches: ['codex/mini-game-rush-pocket-main-repair']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run audit:english:gate
+      - run: node scripts/report-mini-game-rush-catalog.mjs /tmp/mini-game-rush-catalog.csv

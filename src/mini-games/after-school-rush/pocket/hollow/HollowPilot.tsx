@@ -1,18 +1,52 @@
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import {HOLLOW_W,HOLLOW_H,HOLLOW_LEFT,HOLLOW_RIGHT,HOLLOW_A,HOLLOW_B,loadHollowCore,hollowSnapshot,type HollowCore} from './hollowCore';
 import {renderHollow,type HollowPalette} from './hollowVisual';
+import type { LanguageMode } from '../../../../types';
+import { gameText } from '../../copy';
 import './hollow.css';
 
-const TEXT=['準備','くぼみを探そう','押しつぶされた','もう一度遊べる'];
+const TEXT=[
+  ['準備','Ready','じゅんび'],
+  ['くぼみを探そう','Find a gap','くぼみを さがそう'],
+  ['押しつぶされた','Crushed','おしつぶされた'],
+  ['もう一度遊べる','Ready to retry','もういちど あそべる'],
+] as const;
+const COPY={
+  title:['放課後の標本回廊','After-School Specimen Corridor','ほうかごの ひょうほん かいろう'],
+  canvas:['伸び縮みする洞窟と生物部の先輩','A biology club student in a cavern with moving walls','のびちぢみする どうくつと せいぶつぶの せんぱい'],
+  failed:['読み込めませんでした','Could not load the game','よみこめませんでした'],
+  loading:['読み込み中…','Loading…','よみこみちゅう…'],
+  paused:['一時停止','Paused','いちじていし'],
+  clear:['クリア','Cleared','クリア'],
+  left:['左','Left','ひだり'],
+  right:['右','Right','みぎ'],
+  retry:['もう一度','Retry','もういちど'],
+  resume:['再開','Resume','さいかい'],
+  pause:['休止','Pause','きゅうし'],
+  back:['戻る','Back','もどる'],
+  guide:['長押しで左右へ。岩壁が閉じる前に、くぼみへ。','Hold left or right. Reach a gap before the walls close.','ながおしで さゆうへ。いわかべが とじるまえに、くぼみへ。'],
+  retryHint:['Z・Xでやり直す。','Press Z or X to retry.','Z・Xで やりなおす。'],
+  controls:['移動と再挑戦','Move and retry','いどうと さいちょうせん'],
+  original:['原作','Based on','げんさく'],
+  record:['記録','Best','きろく'],
+  source:['出典','Source','しゅってん'],
+} as const;
 const KEY:Readonly<Record<string,number>>={ArrowLeft:HOLLOW_LEFT,ArrowRight:HOLLOW_RIGHT,a:HOLLOW_LEFT,d:HOLLOW_RIGHT,z:HOLLOW_A,x:HOLLOW_B};
 export type HollowDeviceSlots={lcd:ReactNode;directions:[ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu:ReactNode;native:true;compact:boolean};
 type Props={
-  onBack?:()=>void;seed?:number;coreUrl?:string;embedded?:boolean;paused?:boolean;palette?:HollowPalette;
+  onBack?:()=>void;seed?:number;coreUrl?:string;embedded?:boolean;paused?:boolean;palette?:HollowPalette;languageMode?:LanguageMode;
   renderDevice?:(slots:HollowDeviceSlots)=>ReactNode;
   goalScore?:number;onPlayable?:()=>void;onScore?:(score:number)=>void;onEnd?:(success:boolean)=>void;onCue?:(mask:number)=>void;
 };
 
-export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,goalScore,onPlayable,onScore,onEnd,onCue,renderDevice,palette='original'}:Props){
+export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,goalScore,onPlayable,onScore,onEnd,onCue,renderDevice,palette='original',languageMode='JAPANESE'}:Props){
+  const l=(copy:Parameters<typeof gameText>[1])=>gameText(languageMode,copy);
+  const title=l(COPY.title);
+  const trialHint=goalScore===undefined?'':l([
+    goalScore+'点を取り、最初の閉鎖をしのごう。',
+    'Score '+goalScore+' points and survive the first squeeze.',
+    goalScore+'てんを とり、さいしょに いわかべが とじるまで もちこたえよう。',
+  ]);
   const panel=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<HollowCore|null>(null);
   const holding=useRef(new Map<string,number>()),pulse=useRef(0),phaseRef=useRef(0),trialResult=useRef<boolean|null>(null),seen=useRef(false);
   const [ready,setReady]=useState(false),[failed,setFailed]=useState(false),[phase,setPhase]=useState(0),[pause,setPause]=useState(false);
@@ -99,9 +133,9 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
     event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);press('p'+event.pointerId,mask);
   };
   const cabinet=Boolean(renderDevice);
-  const frame=<canvas ref={canvas} width={HOLLOW_W} height={HOLLOW_H} aria-label="伸び縮みする洞窟と生物部の先輩"/>;
-  const summary=<figcaption aria-live="polite">{failed?'読み込めませんでした':!ready?'読み込み中…':local.current.paused?'一時停止':passed?'クリア':TEXT[phase]}</figcaption>;
-  const pad=([['左',HOLLOW_LEFT,'◀'],['右',HOLLOW_RIGHT,'▶']] as const).map(([text,mask,glyph])=>
+  const frame=<canvas ref={canvas} width={HOLLOW_W} height={HOLLOW_H} aria-label={l(COPY.canvas)}/>;
+  const summary=<figcaption aria-live="polite">{failed?l(COPY.failed):!ready?l(COPY.loading):local.current.paused?l(COPY.paused):passed?l(COPY.clear):l(TEXT[phase]??TEXT[0])}</figcaption>;
+  const pad=([[l(COPY.left),HOLLOW_LEFT,'◀'],[l(COPY.right),HOLLOW_RIGHT,'▶']] as const).map(([text,mask,glyph])=>
     <button type="button" key={mask} aria-label={text} data-hollow-dir={mask}
       className={cabinet?'arduboy-control':undefined} disabled={!ready||local.current.paused}
       onPointerDown={e=>holdControl(e,mask)} onPointerUp={e=>release('p'+e.pointerId)}
@@ -109,35 +143,35 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
       onClick={e=>{if(!e.detail&&!local.current.paused&&trialResult.current===null)pulse.current|=mask;}}>{cabinet?null:glyph}</button>);
   const retryAvailable=!isTrial&&phase>=2;
   const retry=<button type="button" data-hollow-retry
-    className={cabinet?'arduboy-control':undefined} aria-label="もう一度" aria-hidden={!retryAvailable||undefined}
+    className={cabinet?'arduboy-control':undefined} aria-label={l(COPY.retry)} aria-hidden={!retryAvailable||undefined}
     onClick={()=>{if(retryAvailable)pulse.current|=HOLLOW_A;}} disabled={!ready||local.current.paused||!retryAvailable}>
-    {cabinet?null:'もう一度'}
+    {cabinet?null:l(COPY.retry)}
   </button>;
   const physicalActions=([['A',HOLLOW_A],['B',HOLLOW_B]] as const).map(([name,mask])=>
     <button key={name} type="button" className="arduboy-control" data-hollow-action={name}
-      aria-label={retryAvailable?name+'：もう一度':name} disabled={!ready||local.current.paused||isTrial}
+      aria-label={retryAvailable?name+': '+l(COPY.retry):name} disabled={!ready||local.current.paused||isTrial}
       onPointerDown={e=>holdControl(e,mask)} onPointerUp={e=>release('p'+e.pointerId)}
       onPointerCancel={e=>release('p'+e.pointerId)} onLostPointerCapture={e=>release('p'+e.pointerId)}
       onClick={e=>{if(!e.detail&&!isTrial&&!local.current.paused)pulse.current|=mask;}}>{name}</button>);
   const menu=<button type="button" className={cabinet?'arduboy-case-reset':undefined}
-    onClick={toggle} disabled={!ready}>{pause?'再開':'休止'}</button>;
+    onClick={toggle} disabled={!ready}>{pause?l(COPY.resume):l(COPY.pause)}</button>;
   const inactive=(key:string)=><button key={key} type="button" aria-hidden="true" disabled tabIndex={-1} data-hollow-inert/>;
-  return <section tabIndex={0} ref={panel} className={cabinet?'pocket-hollow arduboy-device':'pocket-hollow'} aria-label="放課後の標本回廊"
+  return <section tabIndex={0} ref={panel} className={cabinet?'pocket-hollow arduboy-device':'pocket-hollow'} aria-label={title} lang={languageMode==='ENGLISH'?'en':'ja'}
     data-hollow-ready={ready} data-hollow-phase={passed?'clear':phase} data-hollow-paused={local.current.paused||undefined}
     data-hollow-embedded={embedded||undefined} data-hollow-device={cabinet||undefined}
     data-hollow-score={liveScore} data-hollow-cycle={cycle}
     onKeyDown={e=>keyboard(e,true)} onKeyUp={e=>keyboard(e,false)}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){holding.current.clear();pulse.current=0;}}}>
-    {!embedded&&<header><button type="button" onClick={onBack}>戻る</button><h1>放課後の標本回廊</h1>
+    {!embedded&&<header><button type="button" onClick={onBack}>{l(COPY.back)}</button><h1>{title}</h1>
       {!cabinet&&menu}</header>}
     <figure>{renderDevice?renderDevice({lcd:frame,directions:[inactive('up'),pad[0],inactive('down'),pad[1]],actions:physicalActions,menu:embedded?null:menu,native:true,compact:embedded}):frame}
       {summary}</figure>
-    <p>長押しで左右へ。岩壁が閉じる前に、くぼみへ。{embedded&&goalScore!==undefined?' '+goalScore+'点を取り、最初の閉鎖をしのごう。':' Z・Xでやり直す。'}</p>
-    {!cabinet&&<div className="hollow-io" aria-label="移動と再挑戦">{pad}{!isTrial&&retry}</div>}
+    <p>{l(COPY.guide)}{' '}{embedded&&goalScore!==undefined?trialHint:l(COPY.retryHint)}</p>
+    {!cabinet&&<div className="hollow-io" aria-label={l(COPY.controls)}>{pad}{!isTrial&&retry}</div>}
     {!embedded&&<footer>
-      {record>0&&<span>記録 {record} · </span>}原作 Hollow Seeker © OBONO ·{' '}
+      {record>0&&<span>{l(COPY.record)} {record} · </span>}{l(COPY.original)}{' '}Hollow Seeker © OBONO ·{' '}
       <a href={import.meta.env.BASE_URL+'arcade/hollow-pilot/COPYING.txt'} target="_blank" rel="noopener noreferrer">MIT</a>
-      {' · '}<a href={import.meta.env.BASE_URL+'arcade/hollow-pilot/SOURCE.txt'} target="_blank" rel="noopener noreferrer">出典</a>
+      {' · '}<a href={import.meta.env.BASE_URL+'arcade/hollow-pilot/SOURCE.txt'} target="_blank" rel="noopener noreferrer">{l(COPY.source)}</a>
     </footer>}
   </section>;
 }

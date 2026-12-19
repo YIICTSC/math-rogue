@@ -47,6 +47,31 @@ const specials = {
   'bar-count': ['異なる長さの組合せ', '異なる2枚を選び長さの和を4にする', '同じ長さ・和の不一致・時間切れ'],
 };
 
+const nativeRules = {
+  'hopper-spire-pilot': {
+    id:'hopper-depth-jump', inputs:'十字キー／矢印・WASDで移動。A・B／Z・Xで休止・再開',
+    decision:'奥から近づく足場に着地し、自動で跳ねる勢いを保つ',
+    clear:'元のHopperコアで2点到達', miss:'落下・時間切れ',
+    course:'元の奥行きと乱数列。短編はラウンド種、図鑑は連続プレイ',
+    art:'原創128×64の踏み板と風森こはる。元ゲームの画像・音源なし',
+  },
+  'pocket-breakout-v': {
+    id:'breakout-v-native', inputs:'上下／矢印でラケットを動かす。完全版ではA・Bで開始',
+    decision:'球の反射位置を読みラケットの面に合わせ、結晶へ返す',
+    clear:'元のBreakout‑Vコアで結晶を1個破壊', miss:'全5球を失う・時間切れ',
+    course:'Rushは等速・初期50結晶。図鑑では原作の盤補充と速度設定',
+    art:'原創128×64の結晶コート。元ゲームの画像・音源なし',
+  },
+  'pocket-hollow-seeker': {
+    id:'hollow-seeker-native', inputs:'左右／矢印で長押し移動。完全版ではA・Bで再挑戦',
+    decision:'進行とくぼみへの退避を両立し、洞窟が閉じる前に身を守る',
+    clear:'元のHollow Seekerコアで12点以上を取り、最初の閉鎖を生き延びる', miss:'洞窟に押しつぶされる・時間切れ',
+    course:'Rushは固定種の最初の閉鎖。図鑑は連続する閉鎖と記録狙い',
+    art:'原創128×64の洞窟と生物部の先輩。元ゲームの画像・音源なし',
+  },
+};
+for(const id of Object.keys(nativeRules))assert(RUSH_ORIGINAL_ENTRIES.some(entry=>entry.game.id===id),'Catalog rule without a live native game: '+id);
+
 const rotation = new Set(RUSH_ENTRIES.map(entry => entry.key));
 const live = new Set([...CATALOG, ...RUSH_ORIGINAL_ENTRIES].map(entry => entry.key));
 assert.equal(rotation.size, RUSH_ENTRIES.length);
@@ -57,19 +82,20 @@ const rows = [['ID','名称','状態','章','担当キャラID','エンジン族
 
 for (const entry of [...CATALOG, ...RUSH_ORIGINAL_ENTRIES]) {
   const { game, chapter, key } = entry, a = game.action;
-  const r = a?.rocketTrace ? ['通過順と線分が横切る×枠', 'rocket-continuous-trace', '★から番号順に連続線を通し、×枠に触れず旗へ'] : a?.notebookRoute ? ['端の形・出口へのつながり・低いアーチ', 'notebook-route-drag', '部品をドラッグし、左から枠をつないで出口へ'] : a?.cloudRelease ? ['指定雲の高さと観測口の状態', 'cloud-hold-release', '長押しで上げ、指定雲の範囲かつ開いている観測口で離す'] : a ? families[a.family] : specials[game.id];
+  const native = nativeRules[game.id];
+  const r = native ? [native.decision,native.clear,native.miss] : a?.rocketTrace ? ['通過順と線分が横切る×枠', 'rocket-continuous-trace', '★から番号順に連続線を通し、×枠に触れず旗へ'] : a?.notebookRoute ? ['端の形・出口へのつながり・低いアーチ', 'notebook-route-drag', '部品をドラッグし、左から枠をつないで出口へ'] : a?.cloudRelease ? ['指定雲の高さと観測口の状態', 'cloud-hold-release', '長押しで上げ、指定雲の範囲かつ開いている観測口で離す'] : a ? families[a.family] : specials[game.id];
   assert(r, 'Missing individual catalog rule for ' + key);
   rows.push([
-    key, game.title[0], game.boss ? '既存ボス' : rotation.has(key) ? a ? '既存物理・ミックス対象' : '既存選抜・ミックス専用' : '既存物理',
-    THEMES[chapter].name[0], castFor(entry).id, a?.family ?? rushCategory(entry), (a?.cloudRelease||a?.notebookRoute||a?.rocketTrace) ? r[1] : a ? rushActionRuleGroup(a.family) : game.id,
-    a?.rocketTrace ? '一筆なぞり／Enter＋矢印' : a?.notebookRoute ? 'ドラッグして枠へ／Tab＋Enter' : a?.cloudRelease ? 'Z/Space または画面を長押し→離す' : a ? [a.axis === 'none' ? '' : a.stick[0], a.a[0], a.b[0]].filter(Boolean).join('＋') : '画面選択／キー',
+    key, game.title[0], game.boss ? '既存ボス' : native ? 'ライセンス確認済み移植・ミックスと図鑑' : rotation.has(key) ? a ? '既存物理・ミックス対象' : '既存選抜・ミックス専用' : '既存物理',
+    THEMES[chapter].name[0], castFor(entry).id, native ? '原作由来WASM' : a?.family ?? rushCategory(entry), native ? native.id : (a?.cloudRelease||a?.notebookRoute||a?.rocketTrace) ? r[1] : a ? rushActionRuleGroup(a.family) : game.id,
+    native ? native.inputs : a?.rocketTrace ? '一筆なぞり／Enter＋矢印' : a?.notebookRoute ? 'ドラッグして枠へ／Tab＋Enter' : a?.cloudRelease ? 'Z/Space または画面を長押し→離す' : a ? [a.axis === 'none' ? '' : a.stick[0], a.a[0], a.b[0]].filter(Boolean).join('＋') : '画面選択／キー',
     r[0], a ? r[2] + '（設定目標 ' + a.goal + '）' : r[1], a ? '制限時間・該当ルールの失敗／体力消失' : r[2],
-    game.seconds ?? 10, a?.rocketTrace ? '個別3段階: 経路ガイド、番号順、禁止枠と迂回' : a?.notebookRoute ? '個別3段階: 型見本、入口出口の形、低いアーチの制約' : a?.cloudRelease ? '個別3段階: 指定高さ、雲2つから★、観測口の開閉' : game.id === 'lens-focus' ? '個別3段階: 通常、予告フェイント、逆ルール。種で本番の順番変化' : a ? '現行5段階。コース・速度・窓等は族内で共有。個別3段階は要設計' :
+    game.seconds ?? 10, native ? native.course : a?.rocketTrace ? '個別3段階: 経路ガイド、番号順、禁止枠と迂回' : a?.notebookRoute ? '個別3段階: 型見本、入口出口の形、低いアーチの制約' : a?.cloudRelease ? '個別3段階: 指定高さ、雲2つから★、観測口の開閉' : game.id === 'lens-focus' ? '個別3段階: 通常、予告フェイント、逆ルール。種で本番の順番変化' : a ? '現行5段階。コース・速度・窓等は族内で共有。個別3段階は要設計' :
       'ミックス全体の加速。選択・記憶の選択肢順は種で変化。個別3段階は要設計',
-    a ? [THEMES[chapter].art, a.item, a.hazard].join(' / ') : game.mechanic.layout + ' / ' + game.icon,
+    native ? native.art : a ? [THEMES[chapter].art, a.item, a.hazard].join(' / ') : game.mechanic.layout + ' / ' + game.icon,
     ['BGM: 共通管理', ...new Set(['start','action','score','hurt','clear']
       .map(event => soundFor(entry,event)?.path).filter(Boolean))].join(' / '),
-    '既存回帰と自動攻略あり。個別のPC／タッチ実プレイ・固有性判定は未完',
+    native ? 'ChromiumのPC・タッチ、縦横、実勝敗、解禁と図鑑の完全版を確認' : '既存回帰と自動攻略あり。個別のPC／タッチ実プレイ・固有性判定は未完',
   ]);
 }
 

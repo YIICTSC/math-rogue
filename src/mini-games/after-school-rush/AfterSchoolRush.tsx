@@ -434,9 +434,9 @@ export default function AfterSchoolRush({
   const backdrop = theme?.art ?? resultTheme?.art ?? (stage.tag === 'lobby' && menu === 'home' ? TITLE_ART : HALL);
   const skin = { '--asr-accent': isBoss ? '#ffb4b7' : theme?.color ?? '#ffdc68', '--asr-backdrop': `url("${assetUrl(backdrop)}")` } as React.CSSProperties;
 
-  if(pocketOpen===SPIRE_KEY)return <SpirePilot onBack={()=>setPocketOpen(null)} onScore={recordSpire} palette={pocketPalette}/>;
+  if(pocketOpen===SPIRE_KEY)return <SpirePilot languageMode={languageMode} onBack={()=>setPocketOpen(null)} onScore={recordSpire} palette={pocketPalette}/>;
   if(pocketOpen)return <LicensedPocketGame key={pocketOpen} id={pocketOpen} palette={pocketPalette} onBack={()=>setPocketOpen(null)}
-   onScore={score=>recordPocket(pocketOpen,score)} language={languageMode==='ENGLISH'?'en':'ja'}/>;
+   onScore={score=>recordPocket(pocketOpen,score)} languageMode={languageMode}/>;
   return (
     <main className="asr-root" data-asr-screen={stage.tag} data-asr-mode={'run' in stage ? stage.run.mode.kind : undefined}
       data-gamepad-live={active && !paused ? 'mini-rush' : undefined} ref={rootRef} tabIndex={-1} style={skin} onKeyDown={keydown} onKeyUp={keyup} onBlur={event=>{if (!event.currentTarget.contains(event.relatedTarget)) charge('cancel','blur');}}
@@ -515,11 +515,11 @@ export default function AfterSchoolRush({
             {stage.recovered && <span className="asr-life-recovered">♥ +1</span>}
           </div>}
           <h2>{gameText(languageMode, game.cue)}</h2>
-          {pocketActive ? stage.tag==='ready' ? null : pocketActive===SPIRE_KEY ? <SpirePilot key={roundNumber} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'} seed={(stage.run.seed+stage.run.number)>>>0} limit={SPIRE_TRIAL_SCORE} onBack={()=>{}} onPlayable={encounterSpire} onNativePause={()=>{const live=stageRef.current;if(live.tag==='play'&&live.pausedAt===undefined)show(pause(live,performance.now()));}} onTrialEnd={won=>show(finishSpireTrial(stageRef.current,performance.now(),won))}/> :
+          {pocketActive ? stage.tag==='ready' ? null : pocketActive===SPIRE_KEY ? <SpirePilot languageMode={languageMode} key={roundNumber} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'} seed={(stage.run.seed+stage.run.number)>>>0} limit={SPIRE_TRIAL_SCORE} onBack={()=>{}} onPlayable={encounterSpire} onNativePause={()=>{const live=stageRef.current;if(live.tag==='play'&&live.pausedAt===undefined)show(pause(live,performance.now()));}} onTrialEnd={won=>show(finishSpireTrial(stageRef.current,performance.now(),won))}/> :
             <LicensedPocketGame key={roundNumber} id={pocketActive} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'}
               seed={1} onPlayable={()=>encounterPocket(pocketActive)}
               onTrialEnd={won=>show(finishPocketTrial(stageRef.current,performance.now(),pocketActive,won))}
-              language={languageMode==='ENGLISH'?'en':'ja'}/> : game.action ? <ActionBoard routeEnabled={stage.tag==='play'&&!paused} onTraceSubmit={points=>show(submitRocketTrace(stageRef.current,performance.now(),points))} onRouteDrop={(piece,slot)=>show(dropNotebookRoute(stageRef.current,performance.now(),piece,slot))} key={`${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
+              languageMode={languageMode}/> : game.action ? <ActionBoard routeEnabled={stage.tag==='play'&&!paused} onTraceSubmit={points=>show(submitRocketTrace(stageRef.current,performance.now(),points))} onRouteDrop={(piece,slot)=>show(dropNotebookRoute(stageRef.current,performance.now(),piece,slot))} key={`${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
             onCombatAspect={aspect=>{const current=stageRef.current;if(!('round' in current)||Math.abs((current.round.state[S.COMBAT_ASPECT]||0)-aspect)<.01)return;const state=[...current.round.state];state[S.COMBAT_ASPECT]=aspect;const next={...current,round:{...current.round,state}};stageRef.current=next;setStage(next);}}
             elapsed={stage.tag === 'feedback' ? stage.resolvedAt ?? 0 : elapsed}
             action={stage.round.action} outcome={stage.outcome} feedbackElapsed={stage.tag === 'feedback' ? phaseElapsed : 0} mode={languageMode} />

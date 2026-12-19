@@ -3,10 +3,16 @@ import {renderSpire} from './spireVisual';
 import {loadHopperCore,snapshot,type HopperCore} from './spireCore';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import type {PocketPalette} from '../appearance';
+import { gameText } from '../../copy';
+import type { LanguageMode } from '../../../../types';
 import './spire.css';
 const KEYS:Record<string,number>={ArrowLeft:1,ArrowRight:2,ArrowUp:4,ArrowDown:8,a:1,d:2,w:4,s:8,z:16,x:32,Escape:16,Enter:16};
-const LABELS=['読書塔へ','踏み板を追え','灯りに到着','落下しました','一時停止'];
-export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,palette='original',onPlayable,onTrialEnd,onScore,onNativePause}:{onBack:()=>void;seed?:number;limit?:number;paused?:boolean;embedded?:boolean;palette?:PocketPalette;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;onNativePause?:()=>void}){
+const LABELS=[['読書塔へ','Enter the spire','どくしょとうへ'],['踏み板を追え','Follow the panels','ふみいたを おえ'],
+ ['灯りに到着','Reached the light','あかりに とうちゃく'],['落下しました','You fell','らっかしました'],['一時停止','Paused','いちじていし']] as const;
+const TITLE=['放課後の読書塔','After-school Reading Spire','ほうかごの どくしょとう'] as const;
+export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,palette='original',languageMode='JAPANESE',onPlayable,onTrialEnd,onScore,onNativePause}:{onBack:()=>void;seed?:number;limit?:number;paused?:boolean;embedded?:boolean;palette?:PocketPalette;languageMode?:LanguageMode;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;onNativePause?:()=>void}){
+ const t=(ja:string,en:string,hira:string)=>gameText(languageMode,[ja,en,hira]);
+ const title=gameText(languageMode,TITLE);
  const canvas=useRef<HTMLCanvasElement>(null);
  const core=useRef<HopperCore|null>(null);
  const down=useRef(new Map<string,number>()),tap=useRef(0),phase=useRef(0);
@@ -81,12 +87,12 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,pal
   return ()=>{controller.abort();cancelAnimationFrame(frame);core.current=null;blur();window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);};
  },[seed,limit,embedded]);
  const restart=()=>{const c=core.current;if(!c)return;down.current.clear();tap.current=0;end.current=false;phase.current=0;setScreen(0);c.hopper_reset(seed);};
- return <section className="hopper-spire arduboy-device" data-pocket-palette={palette} data-spire-embedded={embedded || undefined} data-spire-phase={screen} data-spire-ready={ready} aria-label="放課後の読書塔">
-  {!embedded&&<h1>放課後の読書塔</h1>}
-  <PocketDeviceFrame native compact={embedded}
-   lcd={<canvas ref={canvas} width={128} height={64} aria-label="主人公と、奥から近づく踏み板"/>}
-   menu={!embedded&&<button type="button" className="arduboy-case-reset" aria-label="戻る" title="図鑑に戻る" onClick={onBack}>MENU</button>}
-   directions={([['上',4],['左',1],['下',8],['右',2]] as const).map(([label,mask])=><button type="button" aria-label={label} className="arduboy-control" data-dir={mask} key={mask}
+ return <section className="hopper-spire arduboy-device" data-pocket-palette={palette} data-spire-embedded={embedded || undefined} data-spire-phase={screen} data-spire-ready={ready} aria-label={title}>
+  {!embedded&&<h1>{title}</h1>}
+  <PocketDeviceFrame native compact={embedded} controlsLabel={t('ゲーム操作','Game controls','ゲームそうさ')}
+   lcd={<canvas ref={canvas} width={128} height={64} aria-label={t("主人公と、奥から近づく踏み板","Player and approaching platforms","しゅじんこうと、おくから ちかづく ふみいた")}/>}
+   menu={!embedded&&<button type="button" className="arduboy-case-reset" aria-label={t("戻る","Back","もどる")} title={t("図鑑に戻る","Return to the game library","ずかんに もどる")} onClick={onBack}>MENU</button>}
+   directions={([['上','Up','うえ',4],['左','Left','ひだり',1],['下','Down','した',8],['右','Right','みぎ',2]] as const).map(([ja,en,hira,mask])=><button type="button" aria-label={t(ja,en,hira)} className="arduboy-control" data-dir={mask} key={mask}
     disabled={!ready||paused} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);down.current.set('p'+e.pointerId,mask);}}
     onLostPointerCapture={e=>down.current.delete('p'+e.pointerId)}
     onPointerUp={e=>down.current.delete('p'+e.pointerId)}
@@ -94,11 +100,11 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,pal
     onClick={e=>{if(!e.detail)tap.current|=mask;}}
    />)}
    actions={([['B',32],['A',16]] as const).map(([label,mask])=><button key={label} type="button" className="arduboy-control" data-spire-key={label}
-    aria-label={screen===3||end.current?label+' もう一度':screen===4?label+' 続ける':label+' 休止'}
+    aria-label={screen===3||end.current?label+' '+t('もう一度','Retry','もういちど'):screen===4?label+' '+t('続ける','Resume','つづける'):label+' '+t('休止','Pause','きゅうし')}
     disabled={!ready||paused||embedded&&end.current} onClick={()=>{if(end.current)restart();else tap.current|=mask;}}>{label}</button>)}
   />
-  <span className="hopper-status" aria-live="polite">{error?'ゲームを読み込めませんでした':!ready?'読み込み中…':LABELS[screen]}</span>
-  {!embedded&&<p>十字キーで移動。足場に着くと自動で跳びます。A・Bは休止・再開。</p>}
-  {!embedded&&<footer>ゲームルール核：Hopper © OBONO。 <a href={import.meta.env.BASE_URL+'arcade/hopper-pilot/COPYING.txt'} target="_blank" rel="noopener noreferrer">MIT ライセンス</a> · <a href={import.meta.env.BASE_URL+'arcade/hopper-pilot/SOURCE.txt'} target="_blank" rel="noopener noreferrer">原作と移植の出典</a></footer>}
+  <span className="hopper-status" aria-live="polite">{error?t('ゲームを読み込めませんでした','Could not load the game','ゲームを よみこめませんでした'):!ready?t('読み込み中…','Loading…','よみこみちゅう…'):gameText(languageMode,LABELS[screen]??LABELS[0])}</span>
+  {!embedded&&<p>{t('十字キーで移動。足場に着くと自動で跳びます。A・Bは休止・再開。','Steer with the D-pad. Landing on a platform makes you bounce. A or B pauses and resumes.','じゅうじキーで いどう。あしばに つくと じどうで とびます。A・Bは きゅうし・さいかい。')}</p>}
+  {!embedded&&<footer>{t('ゲームルール核：Hopper © OBONO。','Game rules: Hopper © OBONO.','ゲームルール：Hopper © OBONO。')}{' '}<a href={import.meta.env.BASE_URL+'arcade/hopper-pilot/COPYING.txt'} target="_blank" rel="noopener noreferrer">{t('MIT ライセンス','MIT license','MIT ライセンス')}</a> · <a href={import.meta.env.BASE_URL+'arcade/hopper-pilot/SOURCE.txt'} target="_blank" rel="noopener noreferrer">{t('原作と移植の出典','Original and port sources','げんさくと いしょくの しゅってん')}</a></footer>}
  </section>;
 }
