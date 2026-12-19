@@ -1,4 +1,4 @@
-import {sceneMusic} from './chronicleMusic';
+import {createChronicleMusicSession,engagedChronicleGuardian,sceneMusic,type ChronicleGuardianKind,type ChronicleMusicScene} from './chronicleMusic';
 import { InkPress } from './FieldResearchDesk';
 import { ChronicleSlotDesk, NewChronicleAdventure } from './ChronicleSlotDesk';
 import { ChronicleWaystation } from './ChronicleWaystation';
@@ -489,12 +489,13 @@ const scoreHud=(game:Game)=>({
  charge:Math.ceil(game.score.amount/4)*4,notice:game.score.notice,
  effects:(Object.keys(game.score.ailments) as AilmentId[]).map(id=>[id,Math.ceil(game.score.ailments[id]!.remaining/60)] as const),
 });
-const getHud=(game:Game)=>({
+const getHud=(game:Game,previous?:{room:Game['progress']['room'];musicGuardian?:ChronicleGuardianKind})=>({
   mobilityReady:game.mobility.ready,mobilityFolded:game.mobility.folded,mobilityWard:game.mobility.ward,
   mobilityCharged:game.mobility.charge>=29,mobilityHooked:!!game.mobility.rope,mobilityMessage:game.mobility.message,
   ...game.progress, echoGoal:finalEchoGoal(game.progress,game.finalEchoScene),echoPhase:!!game.finalEchoScene, starTide:game.starTide, gravity:game.player.gravity, hearts:game.player.hearts, notice:game.notice, interaction:interactionAt(game),
   classroomPhase:game.classroomPhase, classroomCenter:game.progress.room==='rememberedClassroom'&&game.player.x>=548,
   bossType:game.cantor?'cantor':game.lastBell?'lastBell':game.gateWarden?'gateWarden':game.warden?'warden':game.bell?'bell':game.prism?'prism':undefined,
+  musicGuardian:engagedChronicleGuardian(game.guardian,game.player,previous?.room===game.progress.room?previous.musicGuardian:undefined),
   bossMode:game.cantor?.mode??currentBoss(game)?.mode,bossHp:game.cantor?.hp??currentBoss(game)?.hp??0,
   cantorTone:game.cantor?.tone,
   mp:game.combat.mp,maxMp:game.combat.maxMp,weapon:game.combat.weapon,face:game.player.face,
@@ -607,7 +608,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     const current=game.current;
     if(!current||!rosterOpen.current)return;
     if(selectChronicleHero(current,id)){
-      const next=getHud(current);shown.current=next;setHud(next);
+      const next=getHud(current,shown.current??undefined);shown.current=next;setHud(next);
       setSaveError(!syncSave(current));
       // A missing dedicated guest cue remains silent instead of borrowing another speaker.
       playChronicleVoice(id,'swap');
@@ -639,7 +640,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const changeEquipment=(slot:EquipmentSlot,id:string|null)=>{
     const current=game.current;
     if(!current||!equipmentOpen.current||practice.current||!equipFieldItem(current.progress,slot,id))return false;
-    const nextHud=getHud(current);shown.current=nextHud;setHud(nextHud);
+    const nextHud=getHud(current,shown.current??undefined);shown.current=nextHud;setHud(nextHud);
     setSaveError(!syncSave(current));
     return true;
   };
@@ -647,13 +648,6 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
     resetInput();meetingOpen.current=false;setMeeting(null);setDialogueIndex(0);
   };
   const [hud,setHud]=useState<ReturnType<typeof getHud>>();
-  const music=sceneMusic(hud?.room,hud?.bossType,hud?.bossMode);
-  const musicScene=useRef<ReturnType<typeof audioService.acquireBgmScene>|undefined>(undefined);
-  useEffect(()=>{
-    if(musicScene.current)musicScene.current.update(music,{mode:'NEW'});
-    else musicScene.current=audioService.acquireBgmScene(music,{mode:'NEW'},25);
-  },[music]);
-  useEffect(()=>()=>{musicScene.current?.();musicScene.current=undefined;},[]);
   const [titleSave,setTitleSave]=useState(readChronicleSave);
   const hasSave=!!titleSave;
   const [panel,setPanel]=useState<'practice'|'daybreak'|null>(null);
@@ -661,15 +655,24 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
   const echoPractice=useRef(false);
   const endingOpen=meeting==='daybreak'||panel==='daybreak';
   useEffect(()=>{
-    if(endingOpen)return audioService.acquireBgmScene('pixel-rpg-ending',{mode:'NEW'},30);
-  },[endingOpen]);
-  useEffect(()=>{
     if(!panel)return;
     const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')setPanel(null);};
     window.addEventListener('keydown',escape);
     return ()=>window.removeEventListener('keydown',escape);
   },[panel]);
   const [lesson,setLesson]=useState(false);
+  const musicStory:ChronicleMusicScene|undefined=endingOpen?'credits':lesson?'lesson':
+    meeting==='akari'||meeting==='renArrival'?'recruitment':
+    meeting==='belfryRefrain'?'reunion':meeting==='notebook'?'notebook':
+    hud?.room==='bellHomeLanding'&&hud.echoPhase?
+      hud.finalEcho?.epilogue==='letter'?'echoLetter':hud.finalEcho?.epilogue==='quiet'?'echoQuiet':'echoRescue':undefined;
+  const music=sceneMusic(hud?.room,hud?.bossType,hud?.bossMode,{scene:musicStory,guardian:hud?.musicGuardian});
+  const musicSession=useRef<ReturnType<typeof createChronicleMusicSession>|undefined>(undefined);
+  useEffect(()=>{
+    musicSession.current??=createChronicleMusicSession((cue,options,priority)=>audioService.acquireBgmScene(cue,options,priority));
+    musicSession.current.set(music);
+  },[music]);
+  useEffect(()=>()=>{musicSession.current?.dispose();musicSession.current=undefined;},[]);
   const [error,setError]=useState(false);
   const [viewWidth,setViewWidth]=useState(viewportWidth);
   const fullscreen=viewWidth!==PORTRAIT_WIDTH;
@@ -878,7 +881,7 @@ export default function ReChronicle({onBack,languageMode='JAPANESE',...challenge
           }
         }else accumulator=0;
         last=now;
-        const view=getHud(current), old=shown.current;
+        const old=shown.current, view=getHud(current,old??undefined);
         if(!old||Object.keys(view).some((key)=>view[key as keyof typeof view]!==old[key as keyof typeof view])){
           shown.current=view;
           setHud(view);
