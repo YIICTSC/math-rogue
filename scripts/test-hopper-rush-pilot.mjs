@@ -4,7 +4,7 @@ const result=await build({stdin:{contents:"export * from './src/mini-games/after
 const e=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));
 assert.equal(e.RUSH_BLOCK,8);
 assert.equal(e.rushCategory(e.SPIRE_ENTRY),'planning');
-assert.equal(e.RUSH_ORIGINAL_ENTRIES.length,11);
+assert.equal(e.RUSH_ORIGINAL_ENTRIES.length,12);
 assert.equal(e.RUSH_ENTRIES.filter(x=>x.game.action).length,230);
 const stored=new Map();Object.defineProperty(globalThis,'localStorage',{value:{getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v)}});
 assert.equal(e.readSpireProgress(),null);e.saveSpireProgress({encountered:true,best:17});assert.deepEqual(e.readSpireProgress(),{encountered:true,best:17});

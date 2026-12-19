@@ -1,0 +1,29 @@
+.fb-pilot{
+ color:#eff8f3;background:radial-gradient(ellipse at 50% -20%,#284743,#141f30 68%,#0c1421);
+ width:100%;box-sizing:border-box;--fb-pad:clamp(7px,2.2vw,18px);
+ padding:max(var(--fb-pad),env(safe-area-inset-top)) max(var(--fb-pad),env(safe-area-inset-right)) max(var(--fb-pad),env(safe-area-inset-bottom)) max(var(--fb-pad),env(safe-area-inset-left));
+ min-width:0;display:grid;align-content:start;justify-items:center;gap:clamp(4px,1vw,11px);
+ font:13px/1.25 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+.fb-pilot *{box-sizing:border-box}
+.fb-pilot header,.fb-stats{width:min(100%,680px);margin-inline:auto}
+.fb-pilot header{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:6px}
+.fb-pilot header small{color:#c3ded6;font-weight:730;letter-spacing:.06em;font-size:clamp(9px,1.8vw,12px)}
+.fb-pilot h1{margin:0;color:#ffedba;line-height:1.15;font-size:clamp(16px,3vw,27px)}
+.fb-stats{display:flex;justify-content:space-between;gap:5px; flex-wrap:wrap;color:#d1e2dc;font-size:clamp(10px,1.5vw,14px)}
+.fb-stats strong{color:#ffeab4}
+.fb-screen{position:relative;aspect-ratio:2;background:#000;overflow:hidden;}
+.fb-pilot [data-pocket-native] .fb-screen svg{width:100%;height:100%;display:block;max-height:none;image-rendering:pixelated}
+.fb-message{position:absolute;inset:30% 18% auto;text-align:center;background:#000;color:#fff;border:1px solid #fff;
+ z-index:1;line-height:1.07;padding:.32em .2em;font-weight:800;font-size:clamp(9px,2.4vw,18px);pointer-events:none}
+.fb-message small{display:block;margin-top:.22em;font-size:.72em}
+.fb-help,.fb-credit{font-size:clamp(10px,1.5vw,12px);margin:0;text-align:center;color:#d0dfdf}
+.fb-credit a{color:#ffebb5}
+.fb-option{appearance:none;border:1px solid #b5ded5;background:#274349;color:#fff;font:inherit;font-weight:bold;border-radius:5px;min-width:44px;min-height:44px;padding-inline:10px}
+.fb-option:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.fb-pilot[data-fb-embedded]{background:none;gap:4px;padding:4px}
+.fb-pilot[data-fb-embedded] .fb-stats{justify-content:center}
+@media (orientation:landscape) and (max-height:440px){
+ .fb-pilot{--fb-pad:5px;gap:4px}
+ .fb-pilot header,.fb-stats{width:min(100%,540px)}
+}
