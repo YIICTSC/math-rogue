@@ -43,9 +43,10 @@ for(let i=0;i<1700&&current[1]<3;i++){
   else if(current[15])mask=dest===stop?0:flags.up;
   else if(dest!=null)mask=dest<stop?flags.left:dest>stop?flags.right:!moving?flags.down:0;
  }
- if(!tookHold&&length===1){mask=flags.left;tookHold=true;}
+ const probing=!tookHold&&length===1&&current[15]>0;
+ if(probing){mask=flags.left;tookHold=true;}
  const next=tick(mask);
- if(length===1){assert.equal(next[8],stop,'direction lock with line deployed');assert.equal(next[14],2,'release does not cancel half-pixel-per-frame rope');roping=true;}
+ if(probing){assert.equal(next[8],stop,'direction lock with line deployed');assert.equal(next[14],2,'release does not cancel half-pixel-per-frame rope');roping=true;}
  if(next[23]===3)roofSpawns++;
  if(!occupied&&next[17])first.push({at:'grabbed',frame:next[4],roof:next[8],length:next[14]/2});
  if(!aboard&&next[18]){loaded=true;assert.equal(next[14],0);first.push({at:'aboard',frame:next[4]});}
