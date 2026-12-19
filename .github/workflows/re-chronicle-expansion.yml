@@ -24,6 +24,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: |
           node scripts/test-re-chronicle.mjs
+          node scripts/test-re-chronicle-room-lesson.mjs
           for script in scripts/test-re-chronicle-{belfry,content,map-route,atlas,resonance,combat,save-compat}.mjs; do
             if test -f "$script"; then node "$script"; fi
           done

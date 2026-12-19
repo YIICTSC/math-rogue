@@ -42,7 +42,7 @@ const reload=createChronicle(result,640);assert.equal(reload.progress.room,'salt
 assert(traceDiscoveredRoute(result,'oreWeir').some(p=>p.link==='saltpanEscape'));
 assert.equal(traceDiscoveredRoute(result,'canopyExchange'),null);
 const complete={...result,room:'canopyExchange',visited:atForty.rooms,discovered:atForty.routes};
-assert.deepEqual(read({...complete,version:21}),complete,'a fully explored loop and equipment can be restored');
+assert.deepEqual(read({...complete,version:21}),{...complete,roomLesson:old.roomLesson},'the old loop and equipment restore without learning state from a newer schema');
 assert.equal(read({...complete,version:20}),null);
 assert.equal(read({...complete,version:21,discovered:old.discovered}),null);
 assert.equal(read({...complete,belfryMemory:false,version:21}),null);

@@ -3,6 +3,7 @@ import { folioStats } from './chronicleFieldJournal.ts';
 import { activeScoreAbility, advanceScore, advanceScoreGlyphs, interactScoreSupply, newScorePlay, type ScoreInput, type ScorePlay } from './chronicleScorePlay.ts';
 import { restoreScorePack, scoreSupplyAt } from './chronicleScorePack.ts';
 import {FINAL_ECHO_ROOM,FINAL_ECHO_LEDGES,applyFinalEchoAction,finalEchoAction,type FinalEchoScene,type FinalEchoAction,type FinalEchoNotice} from './finalEcho.ts';
+import {finishRoomLesson,newRoomLesson,restoreRoomLesson,roomLessonAfterMove,roomLessonDamage} from './chronicleRoomLesson.ts';
 import { restoreTechniqueJournal, recordTechniqueCast, studyTechniqueScore, techniquePlateAt } from './chronicleTechniqueJournal.ts';
 import {rooftopMarketStallAt,isRooftopMarketRoom,type RooftopMarketRoomId} from './rooftopMarketRooms.ts';
 import {isDestinationRoute,isDestinationGate} from './finalDistrictRegistry.ts';
@@ -86,7 +87,7 @@ type Guardian = Point & {
   hp: number; phase: 'watch' | 'charge' | 'lunge' | 'rest'; timer: number; face: -1 | 1; hit: number;
   strike?: 'sweep' | 'beam';
 };
-export type Notice = FinalEchoNotice | 'techniqueRead' | `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'insight'
+export type Notice = FinalEchoNotice | 'techniqueRead' | `${RooftopMarketRoomId}MarketLore` | 'seedWheelOpen' | 'seedWheelClosed' | 'bellwellClosed' | 'leap' | 'memory' | 'locked' | 'saved' | 'defeat' | 'guardian' | 'lessonShieldReady' | 'lessonShieldUsed'
   | 'hatchLocked' | 'sluiceLocked' | 'joined' | 'relay' | 'sluice' | 'rootDefeated'
   | 'prismLocked' | 'rootsLocked' | 'prismBroken' | 'prismDefeated' | 'treeMemory'
   | 'archiveLocked' | 'indexLocked' | 'lanternLocked' | 'phaseLocked' | 'wallKick' | 'archiveMemory'
@@ -105,6 +106,7 @@ export type Interaction = FinalEchoAction | 'studyTechnique' | 'scoreSupply' | '
 type Burst = Point & { kind: 'spark' | 'shatter' | 'hurt' | 'star' | 'swap' | 'guard' | 'kick' | 'phase' | 'bubble' | 'gravity'; age: number };
 export type Game = {
   mobility:MobilityState;
+  lessonsEnabled:boolean;
   progress: ChronicleProgress;
   field:FieldEncounter;
   score:ScorePlay;
@@ -184,18 +186,19 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const near = (a: Point, b: Point, range: number) => Math.abs(a.x-b.x)<range && Math.abs(a.y-b.y)<42;
 const ease = (v: number, final: number, speed: number) => v + clamp(final-v, -speed, speed);
 
-export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDTH): Game {
+export function createChronicle(progress: ChronicleProgress, viewWidth=VIEW_WIDTH, lessonsEnabled=true): Game {
   const room=ROOMS[progress.room];
   const checkpoint=progress.room==='rememberedClassroom'&&progress.classroomMemory&&!progress.daybreak
     ? CLASSROOM_NOTEBOOK : room.save;
   return {
     progress: {
       ...progress, fieldGear:restoreFieldGear(progress.fieldGear), techniqueJournal:restoreTechniqueJournal(progress.techniqueJournal), ...(progress.scorePack?{scorePack:restoreScorePack(progress.scorePack)}:{}),
+      roomLesson:lessonsEnabled?restoreRoomLesson(progress.roomLesson):newRoomLesson(),
       visited: [...new Set([...progress.visited, progress.room])],
       discovered: [...progress.discovered],
     },
     field:newFieldEncounter(progress,room), score:newScorePlay(),
-    mobility:newMobility(),
+    mobility:newMobility(), lessonsEnabled,
     player: newActor(checkpoint, maxChronicleHealth(progress)),
     guardian: guardianAt(progress), prism: progress.room === 'cavern' && !progress.prismDefeated ? makePrism() : null,
     bell: progress.room==='tidalVault'&&!progress.bellDefeated?makeTidalBell():null,
@@ -213,12 +216,18 @@ function tell(game: Game, notice: Notice) {
   game.noticeTime=156;
 }
 
-export function studyMemory(game: Game) {
-  if (game.progress.studied) return;
-  game.progress.studied=true;
-  game.player.hearts=maxChronicleHealth(game.progress);
+export function completeChronicleRoomLesson(game: Game, perfect:boolean) {
+  if(!game.lessonsEnabled||!game.progress.roomLesson.pending)return false;
+  const previous=game.progress.roomLesson;
+  game.progress.roomLesson=finishRoomLesson(previous,perfect);
+  if(perfect&&!previous.shield)tell(game,'lessonShieldReady');
   game.saveNeeded=true;
-  tell(game,'insight');
+  return true;
+}
+
+/** Called only by an actual cross-room arrival, never by restore, respawn, or rehearsal. */
+export function chronicleRoomArrival(game:Game,to:RoomId){
+  return roomLessonAfterMove(game.progress.roomLesson,game.progress.room,to,game.lessonsEnabled);
 }
 
 function currentPassages(game:Game) {
@@ -375,8 +384,9 @@ function interact(game: Game) {
       const passage = nearbyPassage(game);
       if (!passage || !canUsePassage(game.progress, passage)) return;
       const next = createChronicle({
-        ...game.progress, room: passage.to, discovered: [...new Set([...game.progress.discovered, passage.link])],
-      }, game.viewWidth);
+        ...game.progress, room: passage.to, roomLesson:chronicleRoomArrival(game,passage.to),
+        discovered: [...new Set([...game.progress.discovered, passage.link])],
+      }, game.viewWidth,game.lessonsEnabled);
       next.player = { ...newActor(passage.spawn, game.player.hearts), face: game.player.face };
       next.combat.mp=game.combat.mp;
       next.score.ailments=game.score.ailments;
@@ -645,9 +655,12 @@ function hitGuardian(game: Game, ranged: boolean, damage=1) {
 
 function hurtPlayer(game: Game, direction: number, strength=1) {
   const p = game.player;
-  game.burst = { x: p.x, y: p.y - 15*p.gravity, kind: 'hurt', age: 0 };
+  if(p.invulnerable||strength<=0)return;
   const {defense}=getEquipmentStats(game.progress);
-  p.hearts-=Math.max(1,strength-defense); p.invulnerable = 62+14*defense+folioStats(game.progress).guardFrames; p.hurt = 16; p.dash = 0; p.attack = 0;
+  const {state,damage,used}=roomLessonDamage(game.progress.roomLesson,Math.max(1,strength-defense));
+  if(used){game.progress.roomLesson=state;game.saveNeeded=true;tell(game,'lessonShieldUsed');}
+  game.burst = { x: p.x, y: p.y - 15*p.gravity, kind: used?'guard':'hurt', age: 0 };
+  p.hearts-=damage; p.invulnerable = 62+14*defense+folioStats(game.progress).guardFrames; p.hurt = 16; p.dash = 0; p.attack = 0;
   p.vx = direction * 5.6; p.vy = -3.2*p.gravity; game.hitStop = 5;
 }
 
@@ -1139,8 +1152,8 @@ function fightLastBell(game:Game){
   if(b.mode==='cleared'){
     if(b.time<=0){
       const exit=ROOMS.rememberedClassroom.passages.find(link=>link.link==='schoolReturn')!;
-      const next=createChronicle({...game.progress,daybreak:true,room:exit.to,
-        discovered:[...new Set([...game.progress.discovered,exit.link])]},game.viewWidth);
+      const next=createChronicle({...game.progress,daybreak:true,room:exit.to,roomLesson:chronicleRoomArrival(game,exit.to),
+        discovered:[...new Set([...game.progress.discovered,exit.link])]},game.viewWidth,game.lessonsEnabled);
       next.player={...next.player,...exit.spawn};
       setChronicleView(next,game.viewWidth);
       Object.assign(game,next,{tick:game.tick,saveNeeded:true});
@@ -1350,7 +1363,7 @@ export function stepChronicle(game: Game, input: Input) {
   }
   if(p.hearts<=0)useSurveyReserve(game,maxChronicleHealth(game.progress),'lethal');
   if(p.hearts<=0){
-    Object.assign(game,createChronicle(game.progress,game.viewWidth),{tick:game.tick});
+    Object.assign(game,createChronicle(game.progress,game.viewWidth,game.lessonsEnabled),{tick:game.tick,saveNeeded:game.saveNeeded});
     tell(game,'defeat');
     return;
   }

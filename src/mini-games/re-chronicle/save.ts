@@ -1,3 +1,4 @@
+import {newRoomLesson,restoreRoomLesson,type RoomLesson} from './chronicleRoomLesson.ts';
 import { restoreFolio, type ChronicleFolio } from './chronicleFieldJournal.ts';
 import {restoreFinalEcho,type FinalEchoSaved} from './finalEcho.ts';
 import { restoreTechniqueJournal, type TechniqueJournal } from './chronicleTechniqueJournal.ts';
@@ -39,7 +40,9 @@ export type ChronicleProgress = {
   cleared: boolean;
   leap: boolean;
   recovered: boolean;
+  /** Legacy completion bit retained only for older saves. */
   studied: boolean;
+  roomLesson:RoomLesson;
   akariJoined: boolean;
   renJoined: boolean;
   hero: HeroId;
@@ -79,7 +82,7 @@ export type ChronicleProgress = {
 };
 
 export const newChronicleProgress = (): ChronicleProgress => ({
-  fieldGear:emptyFieldGear(), room: 'hall', cleared: false, leap: false, recovered: false, studied: false,
+  fieldGear:emptyFieldGear(), room: 'hall', cleared: false, leap: false, recovered: false, studied: false, roomLesson:newRoomLesson(),
   akariJoined: false, renJoined: false, hero: 'ronin', relays: 0, rootDefeated: false,
   prismDefeated: false, treeMemory: false, wallKick: false, archiveMemory: false, canopySeed: false,
   lanternDefeated: false, phaseDash: false, tideBreath: false, reefDefeated: false, bellDefeated: false,
@@ -136,6 +139,7 @@ export function decodeChronicleSave(raw:string|null):ChronicleProgress|null {
     const oldSawCourt = cleared || room === 'court' || room === 'basement';
     const base: ChronicleProgress = {
       ...newChronicleProgress(), fieldGear:restoreFieldGear(save.fieldGear), ...(save.techniqueJournal?{techniqueJournal:restoreTechniqueJournal(save.techniqueJournal)}:{}), ...(save.scorePack?{scorePack:restoreScorePack(save.scorePack)}:{}), room, cleared, leap, recovered, studied,
+      roomLesson:save.version>=24?restoreRoomLesson(save.roomLesson):newRoomLesson(),
       visited: [...new Set<RoomId>(['hall', room, ...(oldSawCourt ? ['court'] as const : [])])],
       discovered: oldSawCourt ? ['academy'] : [],
     };

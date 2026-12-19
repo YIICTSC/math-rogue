@@ -30,4 +30,4 @@ const practice=finalEchoRehearsal(save);
 assert.equal(practice.room,'bellHomeLanding');assert.equal(practice.finalEcho,undefined);assert.equal(save.finalEcho.epilogue,'letter');
 assert.notEqual(practice.visited,save.visited);assert(!finalEchoRehearsal({...save,belfryMemory:false}));
 assert(isFinalEchoAction('echoMirror')&&isFinalEchoAction('echoRescue')&&!isFinalEchoAction('passage')&&!isFinalEchoAction('rest'));
-console.log('PASS: 18 bindings + legacy defaults, conflict swap, key guards, left hand and contrast audio/jump options, separate storage and rehearsal isolation');
+console.log(`PASS: ${BINDING_ACTIONS.length} bindings + legacy defaults, conflict swap, key guards, left hand and contrast audio/jump options, separate storage and rehearsal isolation`);
