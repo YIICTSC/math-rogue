@@ -9,7 +9,7 @@ const labels={
  left:['左へ','ひだり','Left'],right:['右へ','みぎ','Right'],jump:['ジャンプ','ジャンプ','Jump'],dive:['下へ／潜る','した／もぐる','Down / Dive'],
  attack:['攻撃','こうげき','Attack'],dash:['ダッシュ','ダッシュ','Dash'],interact:['調べる','しらべる','Interact'],swap:['交代','こうたい','Quick swap'],
  cast:['術・技','じゅつ・わざ','Technique'],map:['地図','ちず','Map'],equipment:['装備','そうび','Equipment'],guide:['技の手引き','わざの てびき','Technique guide'],
- study:['問題','もんだい','Study'],party:['仲間','なかま','Party members'],
+ party:['仲間','なかま','Party members'],
 } as const satisfies Record<BindingAction,Tri>;
 const words={
  title:['操作とアクセシビリティ','そうさの せってい','Controls & accessibility'],close:['閉じる','とじる','Close'],
