@@ -1,7 +1,7 @@
 name: Waterline licensed edition
 on:
   push:
-    branches: [codex/waterline-licensed-edition]
+    branches: [codex/waterline-licensed-edition, codex/waterline-native-kana]
 permissions:
   contents: read
 jobs:

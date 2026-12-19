@@ -125,8 +125,8 @@ export function WaterlinePilot({seed=31,palette='original',languageMode='JAPANES
     if(!paused&&trial&&native.current&&!finished.current&&!panel.current?.contains(document.activeElement))panel.current?.focus({preventScroll:true});
   },[paused,trial]);
   useEffect(()=>{
-    const g=canvas.current?.getContext('2d');if(g&&screen)drawWaterline(g,screen,palette,trial);
-  },[screen,palette,device,trial]);
+    const g=canvas.current?.getContext('2d');if(g&&screen)drawWaterline(g,screen,palette,trial,languageMode==='ENGLISH'?'en':'kana');
+  },[screen,palette,device,trial,languageMode]);
   const key=(e:KeyboardEvent<HTMLElement>,pressed:boolean)=>{
     if(e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;
     if(e.key==='Enter'&&e.target instanceof HTMLButtonElement)return;

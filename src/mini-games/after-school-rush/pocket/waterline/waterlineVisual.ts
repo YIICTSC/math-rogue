@@ -1,4 +1,5 @@
 import {WATER_W,WATER_H,type WaterlineScreen,type WaterlinePalette} from './waterlineCore';
+import {waterLCD,waterKanaAdvance,waterKanaWidth,paintWaterKana} from './waterlineKana';
 
 const ink={
   original:{void:'#111111',board:'#212121',grid:'#474747',dry:'#b5b5b5',wet:'#eeeeee',spring:'#ffffff',edge:'#a3a3a3',copy:'#f7f7f7',muted:'#b9b9b9',line:'#313131'},
@@ -42,13 +43,44 @@ function stageName(s:WaterlineScreen){
   return s.difficulty===5?'NEW SPRING':s.mode===0&&s.difficulty===2&&s.stage<=3
     ?['SEEDBEDS','TERRACES','WINDING'][s.stage-1]:districts[Math.floor((s.stage-1)/5)];
 }
-export function drawWaterline(ctx:CanvasRenderingContext2D,screen:WaterlineScreen,palette:WaterlinePalette='original',trial=false){
+export function drawWaterline(ctx:CanvasRenderingContext2D,screen:WaterlineScreen,palette:WaterlinePalette='original',trial=false,language:'en'|'kana'='en'){
   const c=ink[palette],p:Plot=(x,y,w,h,shade)=>{ctx.fillStyle=shade;ctx.fillRect(x,y,w,h);};
   const label=(s:string,x:number,y:number,k=1,i:string=c.copy)=>word(p,s,x,y,k,i);
   const center=(s:string,y:number,k=1)=>label(s,(WATER_W-width(s,k))>>1,y,k);
+  const kana=(s:string,x:number,y:number,k=1,color:string=c.copy)=>{
+    let left=x;
+    for(const ch of s){
+      if(waterKanaAdvance(ch)===4)label(ch==='×'?'X':ch,left,y+(k===2?1:0),k,color);
+      else paintWaterKana(ctx,ch,left,y,k,color);
+      left+=waterKanaAdvance(ch)*k;
+    }
+  };
+  const centerKana=(s:string,y:number,hero=false)=>{
+    const k=hero&&waterKanaWidth(s,2)<=94?2:1;
+    kana(s,(WATER_W-waterKanaWidth(s,k))>>1,y,k);
+  };
   p(0,0,WATER_W,WATER_H,c.void);
   if(screen.phase<4||screen.phase===7){
     for(let x=0;x<WATER_W;x+=4){p(x,3,2,1,c.grid);p(x+1,60,2,1,c.grid);}
+    if(language==='kana'){
+      const l=waterLCD,random=screen.difficulty===5;
+      const stageTitle=random?l.random:l.level+screen.stage;
+      const district=random?l.fresh:screen.mode===0&&screen.difficulty===2&&screen.stage<=3
+        ?[l.districts[0],l.districts[2],l.winding][screen.stage-1]
+        :l.districts[Math.floor((screen.stage-1)/5)];
+      const shape=random?l.fresh:dims[screen.difficulty].map(d=>d-(screen.mode?2:0)).join(' × ');
+      const lines=screen.phase===7?[l.clear,l.all,l.titleBack]
+        :screen.phase===3?[stageTitle,district,screen.complete?l.clear:l.start]
+        :screen.phase===2?[l.difficulties[screen.difficulty],shape,l.choose]
+        :screen.phase===1?[l.modes[screen.mode],l.modeGuide[screen.mode],l.choose]
+        :[l.title,l.puzzle,l.start];
+      centerKana(lines[0],13,true);centerKana(lines[1],34);centerKana(lines[2],48);
+      if([1,2].includes(screen.phase)||(screen.phase===3&&(screen.unlocked>1||random))){
+        if(screen.phase!==3||screen.stage>1||random)label('<',6,18,2);
+        if(screen.phase!==3||screen.stage<screen.unlocked||random)label('>',116,18,2);
+      }
+      return;
+    }
     const widthName=screen.difficulty===5?'NEW EVERY TIME':dims[screen.difficulty].map(d=>d-(screen.mode?2:0)).join(' X ');
     const stageText=screen.difficulty===5?'NEW BOARD':'LEVEL '+screen.stage;
     const lines=screen.phase===7?['FLOW SET','ALL 25 LEVELS','A MENU']
@@ -91,6 +123,23 @@ export function drawWaterline(ctx:CanvasRenderingContext2D,screen:WaterlineScree
     for(const [dx,dy] of [[0,1],[o,1],[0,o-1],[o,o-1]])p(x+dx,y+dy,1,1,c.spring);
   }
   p(divider,3,1,58,c.grid);
+  if(language==='kana'){
+    const l=waterLCD;
+    kana(screen.difficulty===5?l.difficulties[5]:l.level+screen.stage,hud,3);
+    kana(l.modes[screen.mode],hud,12,1,c.muted);
+    kana(l.moves,hud,22);label(String(screen.moves).slice(-5),hud,30,2);
+    kana(l.linked,hud,44);label(screen.connected+'/'+screen.width*screen.height,hud,52,2);
+    if(screen.phase===5||screen.phase===6){
+      p(divider+1,20,47,43,c.void);p(hud-2,20,44,1,c.edge);p(hud-2,61,44,1,c.edge);
+      if(screen.phase===5){
+        kana(l.quit,hud,25);kana(l.resume,hud,40);kana(l.leave,hud,51);
+      }else{
+        kana(l.clear,hud,25);kana(trial?l.trialClear:l.next,hud,40);
+        kana(l.moves+' '+String(screen.moves).slice(-4),hud,51,1,c.muted);
+      }
+    }
+    return;
+  }
   label(screen.difficulty===5?'RANDOM':'LEVEL '+screen.stage,hud,4);
   label(modeNames[screen.mode],hud,12,1,c.muted);
   label('MOVES',hud,22);label(String(screen.moves).slice(-5),hud,29,2);

@@ -7,6 +7,7 @@ import {chromium} from 'playwright';
 
 const bytes=await readFile(process.argv[2]??'public/arcade/waterline-pilot/core.wasm');
 const cabinet=resolve('src/mini-games/arduboy/PocketDeviceFrame.tsx');
+const kana=resolve('src/mini-games/after-school-rush/pocket/waterline/waterlineKana.ts');
 const dock=resolve('src/mini-games/after-school-rush/pocket/waterline/WaterlinePilot.tsx');
 const root='/math-rogue/', out=process.env.WATERLINE_PROOF;
 if(out)await mkdir(out,{recursive:true});
@@ -15,12 +16,15 @@ const source=[
   "import {createRoot} from 'react-dom/client';",
   "import {PocketDeviceFrame} from "+JSON.stringify(cabinet)+";",
   "import {WaterlinePilot} from "+JSON.stringify(dock)+";",
+  "import {waterLCD,hasWaterKana} from "+JSON.stringify(kana)+";",
+  "if(Object.values(waterLCD).flat().some(s=>!hasWaterKana(s)))throw new Error('Incomplete Waterline LCD glyphs');",
   "const opts=new URLSearchParams(location.search),trial=opts.has('trial'), languageMode=opts.has('en')?'ENGLISH':opts.has('hira')?'HIRAGANA':'JAPANESE';",
   "window.waterTrial={ready:0,score:[],result:[]};",
-  "function Pilot(){const [value,set]=React.useState('original'),[paused,setPause]=React.useState(false);return <>",
+  "function Pilot(){const [value,set]=React.useState('original'),[paused,setPause]=React.useState(false),[locale,setLocale]=React.useState(languageMode);return <>",
   " <button id='palette-test' onClick={()=>set(v=>v==='original'?'pocket':'original')}>Switch color</button>",
+  " <button id='locale-test' onClick={()=>setLocale(v=>v==='ENGLISH'?'HIRAGANA':'ENGLISH')}>Switch locale</button>",
   " {trial&&<button id='pause-trial' onClick={()=>setPause(v=>!v)}>{paused?'Resume test':'Pause test'}</button>}",
-  " <WaterlinePilot seed={31} palette={value} languageMode={languageMode} embedded={trial} paused={paused} onPlayable={()=>window.waterTrial.ready++} onScore={n=>window.waterTrial.score.push(n)} onTrialEnd={trial?(won=>window.waterTrial.result.push(won)):undefined} renderDevice={slots=><PocketDeviceFrame {...slots}/>}/>",
+  " <WaterlinePilot seed={31} palette={value} languageMode={locale} embedded={trial} paused={paused} onPlayable={()=>window.waterTrial.ready++} onScore={n=>window.waterTrial.score.push(n)} onTrialEnd={trial?(won=>window.waterTrial.result.push(won)):undefined} renderDevice={slots=><PocketDeviceFrame {...slots}/>}/>",
   " </>};createRoot(document.querySelector('#root')).render(<Pilot/>);",
 ].join('\n');
 const bundle=await build({stdin:{contents:source,loader:'tsx',resolveDir:process.cwd()},bundle:true,
@@ -33,7 +37,7 @@ const server=createServer((req,res)=>{
   if(path===root+'pilot.css'){res.setHeader('Content-Type','text/css');return res.end(css);}
   if(path!==root){res.writeHead(404);return res.end();}
   res.setHeader('Content-Type','text/html');
-  res.end('<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width,initial-scale=1"><style>#pause-trial{position:absolute;bottom:0;left:0;z-index:99}body{margin:0;background:#111;font-family:sans-serif}#palette-test{position:absolute;top:0;left:0;z-index:99;opacity:0.01;font-size:1px;width:12px;height:12px}</style><link rel="stylesheet" href="'+root+'pilot.css"><div id="root"></div><script defer src="'+root+'pilot.js"></script></html>');
+  res.end('<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width,initial-scale=1"><style>#pause-trial{position:absolute;bottom:0;left:0;z-index:99}body{margin:0;background:#111;font-family:sans-serif}#palette-test,#locale-test{position:absolute;top:0;left:0;z-index:99;opacity:0.01;font-size:1px;width:12px;height:12px}#locale-test{left:20px}</style><link rel="stylesheet" href="'+root+'pilot.css"><div id="root"></div><script defer src="'+root+'pilot.js"></script></html>');
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const executablePath=process.env.CHROMIUM_PATH||undefined;
@@ -211,4 +215,23 @@ try{
  await hira.getByRole('button',{name:'ひだり',exact:true}).waitFor();
  await hira.close();
  console.log('PASS source-based Rush trial: keyboard + touch, pause isolation, one win, no campaign save, localized accessible labels');
+
+ const switching=await browser.newPage({viewport:{width:568,height:320},isMobile:true,hasTouch:true});
+ await switching.goto(url+'?en=1');
+ const panel=switching.locator('.waterline-pilot'), lcd=switching.locator('canvas');
+ await switching.locator('[data-waterline-phase="0"]').waitFor();
+ for(let i=0;i<4;i++)await panel.locator('[data-water-button="16"]').tap();
+ await switching.locator('[data-waterline-phase="4"]').waitFor();
+ await panel.locator('[data-water-button="16"]').tap();
+ const live=async(w)=>lcd.evaluate((el,width)=>Array.from(el.getContext('2d').getImageData(0,0,width,64).data),w);
+ const en=await live(128),boardEn=await live(80);
+ await switching.locator('#locale-test').tap({force:true});
+ await switching.locator('[data-waterline-phase="4"][data-waterline-stage="1"][data-waterline-moves="1"][lang="ja"]').waitFor();
+ assert.notDeepEqual(await live(128),en,'in-game LCD glyphs, not just DOM, use kana');
+ assert.deepEqual(await live(80),boardEn,'unchanged exact puzzle and cursor while switching internal LCD language');
+ if(out)await panel.screenshot({path:join(out,'waterline-live-kana-landscape.png')});
+ await switching.locator('#locale-test').tap({force:true});
+ await switching.locator('[data-waterline-phase="4"][data-waterline-stage="1"][data-waterline-moves="1"][lang="en"]').waitFor();
+ assert.deepEqual(await live(128),en,'returning to English restores exact LCD pixels');
+ await switching.close();console.log('PASS Waterline live physical LCD kana switch without changes to existing game state');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
