@@ -19,13 +19,14 @@ jobs:
           sparse-checkout: |
             vendor/obono-hopper
             vendor/obono-hopper-web
+            public/arcade/hopper-pilot
             scripts
       - name: Rebuild and identify only the compiled MIT-derived kernel
         run: |
           sh scripts/build-hopper-pilot.sh /tmp/hopper-kernel.wasm
           clang++ --version
           sha256sum /tmp/hopper-kernel.wasm
-          echo "HOPPER_PILOT_WASM_BASE64=$(base64 -w0 /tmp/hopper-kernel.wasm)"
+          cmp /tmp/hopper-kernel.wasm public/arcade/hopper-pilot/core.wasm
   core:
     runs-on: ubuntu-latest
     steps:
@@ -49,7 +50,7 @@ jobs:
         run: |
           clang++ --version | head -1
           sha256sum /tmp/hopper-core.wasm
-          echo "HOPPER_PILOT_WASM_BASE64=$(base64 -w0 /tmp/hopper-core.wasm)"
+          cmp /tmp/hopper-core.wasm public/arcade/hopper-pilot/core.wasm
       - name: Test the original-art cabinet with real browser inputs
         env:
           QA_OUTPUT: /tmp/spire-proof

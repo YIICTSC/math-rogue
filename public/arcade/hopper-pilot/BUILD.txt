@@ -1,0 +1,7 @@
+This is a compiled adaptation of the MIT-licensed Hopper gameplay source, not a ROM.
+Reproduction: sh scripts/build-hopper-pilot.sh /tmp/hopper-kernel.wasm
+Purpose: direct native-core input and state inside Learning Rogue. Rendering and assets are independent.
+Checked-in SHA-256: 412fda7f03371f708cd829451f19ee197ee08e04998a73d1933efed453f56ebe
+Byte length: 7284
+Build witness: GitHub Actions 50446543391, sparse-kernel job 155654783942.
+Source/license: SOURCE.txt and COPYING.txt.

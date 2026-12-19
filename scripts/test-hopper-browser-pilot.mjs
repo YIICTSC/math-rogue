@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {writeFile,rm,mkdir,copyFile} from 'node:fs/promises';
+import {writeFile,rm,mkdir,copyFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
@@ -12,7 +12,8 @@ await mkdir(dir,{recursive:true});
 let wroteCore=false,wroteFixture=false,vite,browser;
 const fixture='.hopper-pilot-proof-'+process.pid+'.tsx';
 try {
- await copyFile(wasm,join(dir,'core.wasm'),1);wroteCore=true;
+ try {await copyFile(wasm,join(dir,'core.wasm'),1);wroteCore=true;}
+ catch(err){if(err?.code!=='EEXIST')throw err;assert.deepEqual(await readFile(wasm),await readFile(join(dir,'core.wasm')),'Checked-in WASM must equal the rebuilt core');}
  await writeFile(fixture,`import React from 'react';
  import {createRoot} from 'react-dom/client';
  import {SpirePilot} from './src/mini-games/after-school-rush/pocket/spire/SpirePilot';
