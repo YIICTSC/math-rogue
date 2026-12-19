@@ -1,0 +1,40 @@
+name: Rooftop Rescue licensed core proof
+on:
+  push:
+    branches: [codex/pocket-rooftop-rescue-native]
+    paths:
+      - 'vendor/rooftop-rescue/**'
+      - 'vendor/rooftop-rescue-web/**'
+      - 'public/arcade/rooftop-rescue/**'
+      - 'public/licenses/bert-veer-rooftop-rescue-MIT.txt'
+      - 'scripts/*pocket-rooftop-rescue*'
+      - '.github/workflows/rooftop-rescue-port-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native-wasm-kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/rooftop-rescue
+            vendor/rooftop-rescue-web
+            scripts
+            public/arcade/rooftop-rescue
+            public/licenses
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify MIT source, target positioning, scoring and native parity
+        run: |
+          ROOF_NATIVE=1 sh scripts/build-pocket-rooftop-rescue.sh /tmp/roof-native
+          sh scripts/build-pocket-rooftop-rescue.sh /tmp/roof-port.wasm
+          node scripts/test-pocket-rooftop-rescue.mjs /tmp/roof-native /tmp/roof-port.wasm
+          sha256sum /tmp/roof-port.wasm
+          clang++ --version | head -1
+          if [ -f public/arcade/rooftop-rescue/core.wasm ]; then
+            cmp /tmp/roof-port.wasm public/arcade/rooftop-rescue/core.wasm
+          else
+            echo "ROOF_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/roof-port.wasm)"
+          fi
