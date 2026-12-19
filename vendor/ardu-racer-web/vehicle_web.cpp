@@ -108,7 +108,7 @@ API(ar_step)(int keys,int dt){step(keys,dt);return phase;}
 API(ar_get)(int n){
  const auto& p=run.player1;
  switch(n){
-  case 0:return p.X;case 1:return p.Y;case 2:return static_cast<int>(p.rotation*1000000);
+  case 0:return p.X;case 1:return p.Y;case 2:return static_cast<int>(p.rotation*1000000+0.5);
   case 3:return p.acceleration.force;case 4:return p.offRoad;case 5:return elapsed;
   case 6:return stage;case 7:return phase;case 8:return nextGate;case 9:return totalGates;
   case 10:return lap;case 11:return bestLap;case 12:return finishTime;case 13:return trackCount;
