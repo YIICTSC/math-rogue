@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const url='https://yiictsc.github.io/math-rogue/';
+const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await browser.newPage({viewport:{width:1100,height:790},locale:'ja-JP'});
+p.on('pageerror',e=>console.log('PAGE ERROR',e.message));
+await p.addInitScript(()=>{
+ if(window!==window.top)return;
+ localStorage.setItem('pixel_spire_language_mode_v1','HIRAGANA');
+ localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
+ // Isolated QA profile only: seed previously discovered rounds to check their public replay UI.
+ localStorage.setItem('learning-rogue:hopper-spire:v1',JSON.stringify({v:1,encountered:true,best:0}));
+ localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries:{'gym/pocket-breakout-v':{best:0},'lab/pocket-hollow-seeker':{best:0}}}));
+});
+try{
+ await p.goto(url,{waitUntil:'domcontentloaded',timeout:100000});
+ let entered=false;
+ for(let i=0;i<65;i++){
+  const notice=p.locator('[role=dialog][aria-labelledby=web-play-limit-title]');
+  if(await notice.isVisible()){await notice.getByRole('button').click();continue;}
+  const grade=p.locator('[data-gamepad-initial-scope="student-grade"] [data-gamepad-order="0"]').first();
+  if(await grade.isVisible()&&await grade.click({timeout:1300}).then(()=>true,()=>false))continue;
+  const next=p.getByRole('button',{name:/^(あとで|後で|あとで決める|あとで きめる|ランキングに参加しない|ランキングに さんかしない)$/}).first();
+  if(await next.isVisible()&&await next.click({timeout:1200}).then(()=>true,()=>false))continue;
+  const mini=p.getByRole('button',{name:/^(ミニゲーム|みにげーむ)$/}).first();
+  if(await mini.isVisible()&&await mini.click({timeout:1500}).then(()=>true,()=>false)){entered=true;break;}
+  await p.waitForTimeout(400);
+ }
+ assert(entered,'ordinary game title did not show mini-game entrance');
+ const card=p.locator('[data-mini-game-id="AFTER_SCHOOL_RUSH"]');
+ await card.click({timeout:22000});
+ await p.getByRole('button',{name:/ミックスラッシュ/}).waitFor();
+ console.log('Public normal title → Rush → ミックスラッシュ entrance');
+ await p.getByRole('button',{name:'おだいずかん',exact:true}).click();
+ for(const [index,key] of [[8,'roof/hopper-spire-pilot'],[6,'gym/pocket-breakout-v'],[5,'lab/pocket-hollow-seeker']]){
+  await p.locator('.asr-chapter-tabs button').nth(index).click();
+  const entry=p.locator('[data-asr-library-entry="'+key+'"]');
+  await entry.click();
+  const lcd=p.locator('[data-pocket-native] .arduboy-display');
+  await lcd.waitFor();
+  let a=await lcd.locator('canvas,svg').first().getAttribute('aria-label');
+  console.log('LCD',key,JSON.stringify(a));
+  assert(a&&/[ぁ-ゖ]/u.test(a),'localized LCD text/label expected');
+  const back=p.locator('[data-pocket-native] .arduboy-case-reset').first();
+  await back.click();
+  if(!await p.locator('.asr-chapter-tabs').isVisible())await p.getByRole('button',{name:'おだいずかん',exact:true}).click();
+ }
+ console.log('PASS disposable-profile public replay launch');
+}finally{await browser.close();}
