@@ -7,6 +7,7 @@ on:
       - 'scripts/test-after-school-rush*.mjs'
       - 'scripts/test-mini-game-rush-browser.mjs'
       - 'scripts/test-pocket-*-rush-browser.mjs'
+      - 'scripts/test-licensed-pocket-*-browser.mjs'
       - 'scripts/test-rush-*.mjs'
       - 'scripts/report-mini-game-rush-catalog.mjs'
       - 'scripts/fixtures/after-school-rush.tsx'
