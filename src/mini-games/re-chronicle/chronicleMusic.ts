@@ -1,7 +1,7 @@
 import type { RoomId } from './save.ts';
 import type { PixelRpgTrack } from '../pixel-rpg/music.ts';
 
-type Track = PixelRpgTrack | 'school_psyche' | 'dungeon_science' | 'dungeon_roof' | 'dungeon_music' | 'dungeon_gym' | 'dungeon_library' | 'dungeon_boss';
+export type ChronicleTrack = PixelRpgTrack | 'school_psyche' | 'dungeon_science' | 'dungeon_roof' | 'dungeon_music' | 'dungeon_gym' | 'dungeon_library' | 'dungeon_boss';
 
 // Require an explicit cue for every new room. Adjacent rooms sharing a cue
 // keep the current playhead.
@@ -43,14 +43,65 @@ export const roomMusic = {
   starwakeExchange:'pixel-rpg-sky', atriumCrossing:'pixel-rpg-academy', arcMinute:'dungeon_science',
   lampwaterChannel:'pixel-rpg-underwater', canopyPennants:'pixel-rpg-forest', turntableLoft:'dungeon_music',
   crossingArchive:'dungeon_library', bellHomeLanding:'pixel-rpg-reunion',
-} as const satisfies Record<RoomId, Track>;
+} as const satisfies Record<RoomId, ChronicleTrack>;
 
-export function sceneMusic(room?:RoomId,boss?:string,mode?:string):Track {
+export type ChronicleMusicScene = 'credits'|'recruitment'|'reunion'|'notebook'|'lesson'|'echoRescue'|'echoQuiet'|'echoLetter';
+export type ChronicleGuardianKind = 'academy'|'root'|'lantern'|'reef'|'kiln'|'dial';
+const storyMusic = {
+  credits:'pixel-rpg-ending', recruitment:'pixel-rpg-reunion', reunion:'pixel-rpg-reunion',
+  notebook:'pixel-rpg-sorrow', lesson:'pixel-rpg-job', echoRescue:'pixel-rpg-opening',
+  echoQuiet:'pixel-rpg-sorrow', echoLetter:'pixel-rpg-ending',
+} as const satisfies Record<ChronicleMusicScene,ChronicleTrack>;
+const guardianMusic = {
+  academy:'pixel-rpg-strong', root:'pixel-rpg-strong',
+  lantern:'dungeon_boss', reef:'dungeon_boss', kiln:'dungeon_boss', dial:'dungeon_boss',
+} as const satisfies Record<ChronicleGuardianKind,ChronicleTrack>;
+
+export function engagedChronicleGuardian(
+  guardian: {kind:ChronicleGuardianKind;x:number;y:number;phase:string}|null,
+  player: {x:number;y:number},
+): ChronicleGuardianKind|undefined {
+  if(!guardian)return;
+  const near=Math.abs(player.x-guardian.x)<=145&&Math.abs(player.y-guardian.y)<=115;
+  return (near||guardian.phase==='charge'||guardian.phase==='lunge'||guardian.phase==='rest')?guardian.kind:undefined;
+}
+
+export function sceneMusic(
+  room?:RoomId,
+  boss?:string,
+  mode?:string,
+  detail: {scene?:ChronicleMusicScene; guardian?:ChronicleGuardianKind} = {},
+): ChronicleTrack {
+  if(detail.scene)return storyMusic[detail.scene];
   if(!room)return 'pixel-rpg-title';
   if(boss && mode && mode!=='dormant' && mode!=='cleared'){
     if(boss==='lastBell')return 'pixel-rpg-final';
     if(boss==='cantor'||boss==='gateWarden')return 'pixel-rpg-boss';
     return 'dungeon_boss';
   }
+  if(detail.guardian)return guardianMusic[detail.guardian];
   return roomMusic[room];
+}
+
+const playback = {mode:'NEW',theme:'elementary'} as const;
+type Playback = typeof playback;
+type Lease = (()=>void)&{update:(cue:ChronicleTrack,options:Playback)=>void};
+/** The mini-game owns one music scope for its entire mount. No child interlude owns
+ * a lease that could restore an obsolete map theme after game exit. */
+export function createChronicleMusicSession(acquire:(cue:ChronicleTrack,options:Playback,priority:number)=>Lease) {
+ let lease: Lease|undefined;
+ let cue: ChronicleTrack|undefined;
+ return {
+  set(next:ChronicleTrack) {
+   if(lease&&cue===next)return;
+   cue=next;
+   if(!lease)lease=acquire(next,playback,25);
+   else lease.update(next,playback);
+  },
+  dispose() {
+   const owned=lease;
+   lease=undefined;cue=undefined;
+   owned?.();
+  },
+ };
 }
