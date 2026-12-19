@@ -80,12 +80,14 @@ try{
   await picker.getByRole('button',{name:/1(?:けた|ケタ).*(?:たしざん|たし算)/}).first().click();
   await picker.getByRole('button',{name:/この(?:条件|じょうけん)で\s*(?:開始|かいし|はじめる)/}).first().click();
   await button(p,'お題図鑑').waitFor();
-  await button(p,'お題図鑑').click();await button(p,/07/).click();
+  await button(p,'お題図鑑').click();
   const unlocked=p.locator('[data-asr-library-entry="gym/pocket-breakout-v"]');
   await unlocked.waitFor();assert.equal(await unlocked.isDisabled(),false,'earlier earned full edition remains accessible in debug');
   await button(p,/タイトルへ/).click();
   await button(p,/^ミックスラッシュ/).click();
-  await p.locator('.asr-action-stage').waitFor();
+  await p.locator('.asr-native-cabinet[data-asr-phase=ready]').waitFor();
+  assert.equal(await p.locator('.asr-action-stage,.asr-original,.asr-chapter-menu').count(),0);
+  await p.getByRole('button',{name:'一時停止',exact:true}).click();
   if(screenshots)await p.screenshot({path:join(screenshots,'debug-rush-playable-'+w+'.png')});
   assert.deepEqual(await storage(),['AFTER_SCHOOL_RUSH',progress]);
 

@@ -1,177 +1,160 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { chromium } from 'playwright';
-import { createServer } from 'vite';
+import {mkdir,mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
 
-const cache = await mkdtemp(join(tmpdir(), 'mini-game-rush-'));
-const output = process.env.QA_OUTPUT;
-if (output) await mkdir(output, { recursive: true });
-const chrome = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args:['--no-sandbox'] });
-const vite = await createServer({
-  configFile: false, esbuild:{jsx:'automatic'}, cacheDir: cache, logLevel: 'error',
-  server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
-  optimizeDeps: { noDiscovery: true, include: ['react', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'lucide-react'] },
-  plugins: [{
-    name: 'mini-game-rush-test-clock', enforce: 'pre',
-    transform(code, id) {
-      if (!id.endsWith('/after-school-rush/AfterSchoolRush.tsx')) return;
-      return code.replaceAll('performance.now()', '(window.__rushClock ?? performance.now())')
-        .replace('show(step(stageRef.current, now));', 'if (window.__rushClock === undefined) show(step(stageRef.current, now));')
-        .replace("import { rushCategory } from './rushRotation';", "import { RUSH_ORIGINAL_ENTRIES, rushCategory } from './rushRotation';")
-        .replace('  const game = active ?', `  window.__mixQA = { get stage() { return stageRef.current; }, startOriginal: id => launch({kind:'practice',entry:RUSH_ORIGINAL_ENTRIES.find(e=>e.game.id===id)}), advance: ms => { window.__rushClock += ms; show(step(stageRef.current, window.__rushClock)); } };\n  const game = active ?`);
-    },
-    configureServer(server) {
-      server.middlewares.use('/rush-test', async (_,res) => {
-        res.setHeader('content-type','text/html');
-        res.end(await server.transformIndexHtml('/rush-test','<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/after-school-rush.tsx"></script></html>'));
-      });
-    },
-  }],
-});
-const plans = {
-  keyhole: [[600,'■□■□□']],
-  'lost-name': [[600,'★ △']],
-  'after-class-roll': [[2750,'2']],
-  'memory-cover': [[1800,'gem']],
-  'high-five': [[475,null],[1325,null]],
-  'quiet-zone': [[900,1],[1750,2],[2500,1]],
-  'bar-count': [[900,0],[1750,2]],
-};
-try {
-  await vite.listen();
-  const base = 'http://127.0.0.1:'+vite.httpServer.address().port+'/rush-test';
-  for (const [width,height,touch] of [[1280,800,false],[390,844,true],[844,390,true],[568,320,true]]) {
-    const p = await chrome.newPage({ viewport:{width,height}, hasTouch:touch, reducedMotion:'reduce', locale:'ja-JP' });
-    const errors=[]; p.on('pageerror', e=>errors.push(e.message));
-    const buttons=p.locator('[data-asr-choice]');
-    const action = async locator => touch ? locator.tap() : locator.click();
-    const step = ms => p.evaluate(ms => window.__mixQA.advance(ms), ms);
-    const state = () => p.evaluate(() => ({tag:__mixQA.stage.tag,outcome:__mixQA.stage.outcome,cursor:__mixQA.stage.round?.cursor,entry:__mixQA.stage.round?.entry?.game?.id}));
-    const layout = async loc => {
-      const b=await loc.boundingBox(); assert(b && b.x>=0 && b.y>=0 && b.x+b.width<=width+1 && b.y+b.height<=height+1, JSON.stringify({ width,height,selector:String(loc),b })); return b;
-    };
-    try {
-      await p.addInitScript(()=>{window.__rushClock=1000;window.__answers=[];Math.random=()=>19/2**32;});
-      await p.goto(base);
-      await p.getByRole('heading',{name:'ミニゲームラッシュ',exact:true}).waitFor();
-      const art = await p.locator('.asr-title-key-art').evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight];});
-      assert.deepEqual(art,[1080,1080]);
-      const badge=p.locator('.asr-title-kicker img');
-      assert.match(await badge.getAttribute('src'), /menu-icon-microgame-rush-cast-v3\.webp/);
-      assert.deepEqual(await badge.evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight];}),[256,256]);
-      assert.match(await p.locator('.asr-title-key-art').getAttribute('src'), /title-microgame-rush-cast-v3\.webp/);
-      if (width > height && height <= 540) {
-        const portrait = await p.locator('.asr-title-art').boundingBox();
-        const menu = await p.locator('.asr-title-copy').boundingBox();
-        assert(portrait.height >= height * .60, 'Wide phones must not crop the cast to a banner');
-        assert(portrait.x + portrait.width <= menu.x + 1, 'Art and controls sit side by side');
-        assert.equal(await p.locator('.asr-title-key-art').evaluate(image => getComputedStyle(image).objectFit), 'contain');
-      }
-      if(output)await p.screenshot({path:join(output,`rush-title-${width}.png`)});
-      // Pick only a seed, using the real rotation: newly licensed rounds may
-      // share the timing pool. The first round is still played to completion.
-      const lensSeed = await p.evaluate(async()=>{
-        const {rushSpecial}=await import('/src/mini-games/after-school-rush/rushRotation.ts');
-        const seed=Array.from({length:1024},(_,i)=>Math.imul(i,2654435761)>>>0).find(s=>rushSpecial(s,0,1).game.id==='lens-focus');
-        if(seed===undefined)throw new Error('No ordinary second-round Lens seed');
-        Math.random=()=>seed/2**32;
-        return seed;
-      });
-      await action(p.getByRole('button',{name:/^ミックスラッシュ/}));
-      assert.equal(await p.evaluate(()=>__mixQA.stage.run.seed),lensSeed);
-      await step(1800);
-      await p.locator('.asr-action-stage').waitFor();
-      if(output)await p.screenshot({path:join(output,`rush-action-${width}.png`)});
-      // Use the actual first action family's key controls to advance into an
-      // unscripted decision round of the normal Mix Rush run.
-      await p.evaluate(async()=>{
-        const {actionDriver}=await import('/scripts/fixtures/rush-action-driver.ts');
-        const held=new Set(),root=document.querySelector('.asr-root');
-        const send=(type,key)=>root.dispatchEvent(new KeyboardEvent(type,{key,bubbles:true,cancelable:true}));
-        for(let n=0;n<800&&__mixQA.stage.tag==='play';n++){
-          const a=actionDriver(__mixQA.stage),wanted=new Set();
-          if(a.x<-.12)wanted.add('ArrowLeft');if(a.x>.12)wanted.add('ArrowRight');if(a.y<-.12)wanted.add('ArrowUp');if(a.y>.12)wanted.add('ArrowDown');
-          for(const k of held)if(!wanted.has(k)){send('keyup',k);held.delete(k);}
-          for(const k of wanted)if(!held.has(k)){send('keydown',k);held.add(k);}
-          if(a.a){send('keydown','z');send('keyup','z');}if(a.b){send('keydown','x');send('keyup','x');}
-          __mixQA.advance(24);
-          if(n%8===0)await new Promise(r=>setTimeout(r,0));
-        }
-        for(const k of held)send('keyup',k);
-      });
-      assert.notEqual((await state()).tag,'play');
-      await step(1800);await step(1800);
-      await p.locator('[data-asr-presentation=decision]').waitFor();
-      assert.equal(await p.locator('.asr-action-stage').count(),0,'The next round is not an action reskin');
-      assert.equal((await state()).entry,'lens-focus','Seeded regular Mix rotation reaches the lens through ordinary gameplay');
-      const signal= p.locator('.asr-signal-lens-display');
-      await signal.waitFor();
-      await layout(signal);
-      assert.match(await p.locator('.asr-signal-lens-rule').innerText(),/● で押す.*▲ では待つ/);
-      // From actual play, use relative time (the regular route enters at its own READY boundary).
-      let logical = await p.evaluate(()=>__mixQA.stage.now-__mixQA.stage.since);
-      const toTime=async time=>{await step(time-logical);logical=time;};
-      for(const [index,start] of [1350,3400].entries()){
-        await toTime(start+100);
-        // The synthetic clock updates the rules synchronously; React still commits
-        // the next signal on its own frame after the previous press receipt.
-        await p.waitForFunction(()=>/^本番 [●▲]$/.test(document.querySelector('.asr-signal-lens-display')?.textContent?.trim()??''));
-        const tells=await signal.innerText();
-        assert.match(tells,/本番 [●▲]/);
-        const target=buttons.first();const size=await layout(target);
-        if(touch)assert(size.width>=44&&size.height>=44,'Signal touch target');
-        const note=await p.locator('.asr-signal-lens-rule').boundingBox(), screen=await signal.boundingBox();
-        assert(note.y+note.height<=screen.y || note.x+note.width<=screen.x || screen.x+screen.width<=note.x,'Rule and signal cannot cover each other');
-        if(output)await p.screenshot({path:join(output,`signal-lens-${tells.includes('●')?'go':'wait'}-${width}.png`)});
-        if(tells.includes('●')){
-          if(touch) await action(target); else await p.keyboard.press('1');
-        }
-        await toTime(start+1251);
-        if(index===0)assert.equal((await state()).tag,'play','One press or one wait alone never clears');
-      }
-      assert.equal((await state()).outcome,'clear');
-      // Keep the original known seed for the independent practice fixtures.
-      await p.evaluate(()=>{Math.random=()=>19/2**32;});
-      for (const [id,plan] of Object.entries(plans)) {
-        await p.evaluate(id=>__mixQA.startOriginal(id),id);
-        await p.locator('.asr-cabinet[data-asr-phase=ready]').waitFor();
-        assert.equal(await buttons.count(),0,'READY reveals no answers');
-        await step(2000);
-        await p.locator('.asr-original').waitFor();
-        await layout(p.locator('.asr-time'));
-        let elapsed=0;
-        if (id==='after-class-roll') {
-          await step(100); elapsed=100;
-          assert(await buttons.first().getAttribute('aria-disabled'));
-          assert.equal(await buttons.first().isVisible(),false);
-        }
-        for (const [time,target] of plan) {
-          await step(time-elapsed);elapsed=time;
-          const index=await p.evaluate(({time,target})=>{
-            const r=__mixQA.stage.round;
-            const items=r.entry.game.mechanic.display(r.state,{now:time,before:time,dt:0}).buttons;
-            return typeof target==='number'?target:target===null?0:items.findIndex(x=>x.text?.[0]===target||x.art===target);
-          },{time,target});
-          assert(index>=0,id);
-          await layout(buttons.nth(index));
-          if (id==='memory-cover') {
-            assert.equal(await p.locator('[data-asr-memory-phase=recall] .asr-field-object').count(),0,'Decoration must not disclose the answer');
-          }
-          if (output && id==='memory-cover') await p.screenshot({path:join(output,`rush-memory-${width}.png`)});
-          if (touch) await action(buttons.nth(index)); else await p.keyboard.press('1234567890QW'[index]);
-        }
-        assert.equal((await state()).outcome,'clear',id);
-      }
-      await p.evaluate(()=>__mixQA.startOriginal('lens-focus'));await step(2000);await step(120);
-      await action(buttons.first());assert.equal((await state()).outcome,'mistake');
-      await p.evaluate(()=>__mixQA.startOriginal('keyhole'));await step(2000);
-      await action(p.getByRole('button',{name:'一時停止',exact:true}));await step(10000);
-      assert.equal((await state()).tag,'play');
-      await action(p.locator('[data-asr-resume]'));await step(20000);assert.equal((await state()).outcome,'time');
-      assert.deepEqual(errors,[]);
-      console.log('PASS',width,height,'title art, real Mix Rush action→decision, eight play types, pause, mistake and timeout');
-    } finally { await p.close(); }
+const cache=await mkdtemp(join(tmpdir(),'native-pocket-rush-'));
+const output=process.env.QA_OUTPUT;
+if(output)await mkdir(output,{recursive:true});
+const site='/rush-test';
+const cloud='yard/pocket-cloudgarden';
+const saved='learning-rogue:licensed-pocket-wave:v1';
+const expected=[
+ 'roof/hopper-spire-pilot','gym/pocket-breakout-v','lab/pocket-hollow-seeker','roof/pocket-flappy-ball',
+ 'lab/pocket-waterline','yard/pocket-pawn-path',cloud,'roof/pocket-rooftop-rescue','yard/pocket-maze-rider','lab/pocket-joinery',
+];
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
+const vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},cacheDir:cache,logLevel:'error',
+ optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']},
+ server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{
+  name:'observe-native-clock',enforce:'pre',
+  transform(code,id){
+   if(id.endsWith('/pocket/cloudgarden/CloudGardenPilot.tsx')){
+    const mark='const frame=cloudSnapshot(core);';
+    if(!code.includes(mark))throw Error('read-only native observer anchor was removed');
+    return code.replace(mark,mark+' Object.assign(window,{__cloudNative:{ticks:frame.ticks,phase:frame.phase,x:frame.x,charges:frame.cloudsLeft,sprouts:frame.sprouts}});');
+   }
+  },
+  configureServer(server){server.middlewares.use(site,async(_req,res)=>{
+   res.setHeader('content-type','text/html');
+   res.end(await server.transformIndexHtml(site,'<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}</style><div id="root"></div><script type="module" src="/scripts/fixtures/after-school-rush.tsx"></script></html>'));
+  });},
+ }]});
+try{
+ await vite.listen();
+ const url='http://127.0.0.1:'+vite.httpServer.address().port+site;
+ for(const [w,h,touch] of [[1280,800,false],[390,844,true],[844,390,true],[568,320,true]]){
+  const p=await browser.newPage({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch});
+  const errors=[];p.on('pageerror',error=>errors.push(error.message));p.setDefaultTimeout(18_000);
+  await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});
+  await p.clock.pauseAt(new Date('2026-12-01T00:00:03Z'));
+  await p.goto(url);
+  const buttons=p.getByRole('button',{name:'お題図鑑',exact:true});
+  const act=loc=>touch?loc.tap():loc.click();
+  const reach=async(fn,label,max=240)=>{for(let i=0;i<max;i++){if(await fn())return;await p.clock.runFor(25);}throw Error('Never reached '+label);};
+  const title=()=>p.getByRole('heading',{name:'ミニゲームラッシュ',exact:true});
+  const card=p.locator('[data-asr-library-entry="'+cloud+'"]');
+  const cabinet=p.locator('.asr-native-cabinet');
+  const host=p.locator('.cloudgarden-pilot');
+  const native=()=>p.evaluate(()=>window.__cloudNative);
+  const memory=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'{}').entries??{},saved);
+  const goTitle=()=>act(p.getByRole('button',{name:/タイトルへ/}));
+  const noLegacy=async()=>assert.equal(await p.locator('.asr-chapter-menu,.asr-action-stage,.asr-original,[data-asr-mode=story],[data-asr-mode=practice]').count(),0);
+  await title().waitFor();await noLegacy();
+  assert.equal(await p.getByRole('button',{name:/ストーリー|章一覧|練習/}).count(),0);
+  assert.equal(await p.locator('[data-pocket-stage]').count(),4);
+  if(output)await p.screenshot({path:join(output,'pocket-title-'+w+'.png')});
+  await act(buttons);
+  assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
+  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),10);
+  await act(p.locator('[data-pocket-genre=care]'));assert.equal(await p.locator('[data-asr-library-entry]').count(),1);
+  assert.match(await card.innerText(),/Toyokumono/);
+  await goTitle();
+
+  // A real mix seed selects the first trial; never mutate gameplay state.
+  const seed=await p.evaluate(async id=>{
+   const {pocketRound}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
+   const seed=Array.from({length:256},(_,i)=>i).find(n=>pocketRound(n,1).key===id);
+   if(seed===undefined)throw Error('Cloud must occur in the ordinary first draw');
+   const old=Math.random;window.__restoreRng=()=>{Math.random=old;delete window.__restoreRng;};
+   Math.random=()=>seed/2**32;
+   return seed;
+  },cloud);
+  const mix=()=>act(p.getByRole('button',{name:'ミックスラッシュ',exact:true}));
+  const cdp=touch?await p.context().newCDPSession(p):null;
+  async function hold(mask){
+   const key={1:'ArrowLeft',2:'ArrowRight',32:'x'}[mask];
+   if(!touch){await p.keyboard.down(key);return ()=>p.keyboard.up(key);}
+   const target=host.locator('[data-cloudgarden-control="'+mask+'"]');
+   assert(await target.evaluate(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'live ≥44px native control');
+   const r=await target.boundingBox();
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:mask}]});
+   return ()=>cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   }
-} finally { await chrome.close();await vite.close();await rm(cache,{recursive:true,force:true});}
+  async function ticks(count){
+   const target=(await native()).ticks+count;
+   for(let i=0;i<(count+8)*25;i++){
+    const left=target-(await native()).ticks;if(!left)return;
+    assert(left>0,'Native tick observer overshot');
+    await p.clock.runFor(left>4?Math.floor((left-3)*1000/60):1);
+   }
+   throw Error('Native renderer never processed '+target);
+  }
+  async function plant(round,shouldBeNew=false){
+   await reach(async()=>await cabinet.getAttribute('data-asr-round')===String(round)&&await cabinet.getAttribute('data-asr-entry')===cloud,'native garden round '+round);
+   await noLegacy();
+   await reach(async()=>await host.isVisible()&&(await native())?.phase===1,'native source ready');
+   if(shouldBeNew)assert.deepEqual(await memory(),{},'native READY alone does not award discovery');
+   let release=await hold(1);await ticks(3);await release();
+   await ticks(121-(await native()).ticks);
+   assert.equal((await native()).phase,2);
+   assert.equal((await native()).x,59);
+   for(let i=0;i<3;i++){release=await hold(32);await ticks(1);await release();await ticks(1);}
+   assert.equal((await native()).charges,97);
+   await ticks(83);
+   release=await hold(2);await ticks(2);await release();
+   await reach(async()=>(await native()).sprouts>=1,'actual source sprout');
+   await reach(()=>p.locator('.asr-verdict[data-outcome=clear]').isVisible(),'verified trial clear');
+   assert.deepEqual((await memory())[cloud],{best:0});
+  }
+  await mix();await p.evaluate(()=>window.__restoreRng());await plant(1,true);
+  if(output)await p.screenshot({path:join(output,'pocket-trial-'+w+'.png')});
+  await reach(async()=>await cabinet.getAttribute('data-asr-round')==='2','second native trial');
+  const second=await cabinet.getAttribute('data-asr-entry');
+  assert(expected.includes(second)&&second!==cloud);await noLegacy();
+  console.log('PASS actual Mix WASM trial to another native title',w,h,seed,second);
+
+  // The single-title genre is intentionally a repeated sandbox until more licensed care ports arrive.
+  // Eight rounds are cleared by real input, never by synthetic game results.
+  if(w===1280){
+   await p.reload();await title().waitFor();
+   await act(p.locator('[data-pocket-stage=care]'));
+   for(let i=1;i<=8;i++){
+    await plant(i);
+    assert.equal(await cabinet.getAttribute('data-asr-genre'),'care');
+    assert.equal(await cabinet.getAttribute('data-asr-finale'),i===8?'true':null);
+   }
+   const quiz=p.locator('[data-asr-quiz]');
+   await reach(()=>quiz.isVisible(),'study after real eighth trial');
+   for(let q=1;q<=3;q++){
+    const question=await quiz.locator('h3').innerText();
+    const n=question.match(/([0-9]+)\s*\+\s*([0-9]+)/);
+    const opts=quiz.locator('button[data-gamepad-zone=challenge-options]');
+    const answer=n?opts.getByText(String(Number(n[1])+Number(n[2])),{exact:true}):opts.first();
+    await act(answer);
+    await reach(async()=>await p.evaluate(()=>window.__answers?.length??0)===q,'recorded study answer '+q);
+    await p.clock.runFor(1800);
+   }
+   await reach(async()=>await cabinet.getAttribute('data-asr-round')==='9','next genre stage after three questions');
+   assert.equal(await cabinet.getAttribute('data-asr-entry'),cloud);
+   console.log('PASS eight genuine native clears, three real study answers and ninth native trial');
+  }
+  await p.reload();await title().waitFor();await act(buttons);
+  assert.equal(await card.isDisabled(),false);
+  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),9);
+  await act(card);await host.waitFor();
+  assert.equal(await host.locator('[data-licensed-embedded]').count(),0);
+  assert.equal(await p.locator('[data-licensed-embedded]').count(),0);
+  const lcd=host.locator('.arduboy-display');await lcd.waitFor();
+  if(w>h){const r=await lcd.boundingBox();assert(r&&Math.abs(w/2-(r.x+r.width/2))<=1.5,'centered native LCD');}
+  if(output)await host.screenshot({path:join(output,'pocket-full-'+w+'.png')});
+  await noLegacy();
+  await act(p.getByRole('button',{name:/^(戻る|もどる)$/}));await card.waitFor();
+  assert.deepEqual(errors,[]);
+  await cdp?.detach();await p.close();
+ }
+}finally{
+ await browser.close();await vite.close();await rm(cache,{force:true,recursive:true});
+}

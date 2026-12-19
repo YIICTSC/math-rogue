@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
+const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
+assert.equal(registered.length,10);
+assert.equal(new Set(registered).size,registered.length);
+assert.deepEqual(Object.keys(E.POCKET_ORIGINS).sort(),registered.toSorted());
+assert.equal(E.startPocketRush(0,'legacy').tag,'lobby','legacy categories cannot enter native Rush');
+for(const genre of [undefined,...E.POCKET_GENRE_IDS]){
+ const list=E.pocketList(genre);
+ const valid=new Set(list.map(row=>row.key));
+ assert(valid.size>0);
+ for(let seed=0;seed<512;seed++){
+  let last;
+  for(let pass=0;pass<3;pass++){
+   const keys=[];
+   for(let slot=0;slot<list.length;slot++){
+    const row=E.pocketRound(seed,pass*list.length+slot+1,genre);
+    assert(row&&valid.has(row.key)&&!row.game.action);
+    if(list.length>1)assert.notEqual(row.key,last,'no title repeats across a shuffle boundary');
+    last=row.key;keys.push(row.key);
+   }
+   assert.deepEqual(new Set(keys),valid,'every title is dealt once per pass');
+  }
+ }
+}
+for(let seed=0;seed<128;seed++){
+ let stage=E.startPocketRush(1,undefined,seed);
+ for(let number=1;number<=17;number++){
+  assert.equal(stage.tag,'ready');assert.equal(stage.run.number,number);
+  assert(registered.includes(stage.round.entry.key));assert.equal(stage.round.entry.game.action,undefined);
+  assert.equal(Boolean(stage.round.entry.game.boss),number%8===0);
+  assert.equal(stage.round.speed,1,'native WASM cadence is not rescaled');
+  stage=E.step(stage,stage.now+E.readyDuration(stage));
+  const wrong=registered.find(id=>id!==stage.round.entry.key);
+  assert.strictEqual(E.finishPocketTrial(stage,stage.now+1,wrong,true),stage);
+  const frozen=E.pause(stage,stage.now+2);
+  assert.strictEqual(E.finishPocketTrial(frozen,frozen.now+5,stage.round.entry.key,true),frozen);
+  assert.strictEqual(E.step(frozen,frozen.now+1_000),frozen);
+  stage=E.finishPocketTrial(stage,stage.now+3,stage.round.entry.key,true);
+  assert.equal(stage.outcome,'clear');
+  assert.strictEqual(E.finishPocketTrial(stage,stage.now+1,stage.round.entry.key,true),stage,'completion accepted once');
+  stage=E.step(stage,stage.now+E.feedbackDuration(stage));
+  if(number%8===0){
+   assert.equal(stage.tag,'study');assert.equal(stage.run.number,number+1);
+   assert.strictEqual(E.step(stage,stage.run.number+500_000),stage);
+   stage=E.resumeAfterStudy(stage,5_000_000+number);
+  }
+ }
+}
+console.log('PASS all ten registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');

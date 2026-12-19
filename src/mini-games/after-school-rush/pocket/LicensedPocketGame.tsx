@@ -8,7 +8,7 @@ import RooftopRescuePilot from './rooftop-rescue/RooftopRescuePilot';
 import MazeRiderPilot from './maze-rider/MazeRiderPilot';
 import { JoineryPilot } from './joinery/JoineryPilot';
 import BreakoutVPilot from './breakout-v/BreakoutVPilot';
-import { BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, CLOUD_KEY, ROOFTOP_KEY, MAZE_KEY, JOINERY_KEY, CLOUD_TRIAL_SEED, ROOFTOP_TRIAL_SEED, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
+import { HOLLOW_KEY, BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, CLOUD_KEY, ROOFTOP_KEY, MAZE_KEY, JOINERY_KEY, CLOUD_TRIAL_SEED, ROOFTOP_TRIAL_SEED, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
 import type {LanguageMode} from '../../../types';
 import { gameText } from '../copy';
 import type {PocketPalette} from './appearance';
@@ -45,8 +45,9 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,seed,palette
     <JoineryPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} compact={embedded} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
+   id===HOLLOW_KEY?
     <HollowPilot onBack={onBack} languageMode={languageMode} palette={palette} embedded={embedded} paused={paused} seed={seed} goalScore={embedded?HOLLOW_TRIAL_SCORE:undefined}
-     onPlayable={onPlayable} onEnd={onTrialEnd} onScore={onScore} renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>
+     onPlayable={onPlayable} onEnd={onTrialEnd} onScore={onScore} renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:null
   }
  </div>;
 }

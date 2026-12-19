@@ -1,0 +1,55 @@
+import {LICENSED_POCKET_ENTRIES,type LicensedPocketKey} from './licensedEntries';
+import {loc,type Local} from '../originals/model';
+
+export type PocketGenre='action'|'puzzle'|'explore'|'care';
+export const POCKET_GENRES={action:loc('アクション','Action','アクション'),
+ puzzle:loc('パズル','Puzzle','パズル'),explore:loc('探索','Exploration','たんさく'),
+ care:loc('育成','Care','いくせい')} as const satisfies Record<PocketGenre,Local>;
+
+// Keep keys stable. Genre shelves are independent of the retired story chapters.
+export const POCKET_ORIGINS={
+ 'roof/hopper-spire-pilot':{genre:'action',title:'Hopper'},
+ 'gym/pocket-breakout-v':{genre:'action',title:'Breakout-V'},
+ 'lab/pocket-hollow-seeker':{genre:'explore',title:'Hollow Seeker'},
+ 'roof/pocket-flappy-ball':{genre:'action',title:'Flappy Ball'},
+ 'lab/pocket-waterline':{genre:'puzzle',title:'Waternet'},
+ 'yard/pocket-pawn-path':{genre:'puzzle',title:'Pawn Path'},
+ 'yard/pocket-cloudgarden':{genre:'care',title:'Toyokumono'},
+ 'roof/pocket-rooftop-rescue':{genre:'action',title:'Rooftop Rescue'},
+ 'yard/pocket-maze-rider':{genre:'explore',title:'Maze Rider'},
+ 'lab/pocket-joinery':{genre:'puzzle',title:'Chie Magari Ita'},
+} as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string}>;
+export const POCKET_GENRE_IDS=Object.keys(POCKET_GENRES) as PocketGenre[];
+export const isPocketGenre=(genre:unknown):genre is PocketGenre=>typeof genre==='string'&&Object.hasOwn(POCKET_GENRES,genre);
+export const pocketList=(genre?:PocketGenre)=>LICENSED_POCKET_ENTRIES.filter(entry=>!genre||POCKET_ORIGINS[entry.key as LicensedPocketKey].genre===genre);
+
+function seedFor(seed:number,cycle:number){
+ let n=(seed^Math.imul(cycle+1,0x9e3779b9))>>>0;
+ n=Math.imul(n^(n>>>16),0x7feb352d)>>>0;
+ n=Math.imul(n^(n>>>15),0x846ca68b)>>>0;
+ return (n^(n>>>16))>>>0;
+}
+function order(size:number,seed:number,cycle:number){
+ const result=Array.from({length:size},(_,i)=>i);
+ let x=seedFor(seed,cycle)||1;
+ for(let i=result.length-1;i>0;i--){
+  x^=x<<13;x^=x>>>17;x^=x<<5;
+  const j=(x>>>0)%(i+1);
+  [result[i],result[j]]=[result[j],result[i]];
+ }
+ return result;
+}
+/** Deal full passes through the eligible originals. No same title on a pass boundary unless that genre has only one title. */
+export function pocketRound(seed:number,number:number,genre?:PocketGenre){
+ const list=pocketList(genre);
+ const position=number-1,pass=Math.floor(position/list.length),slot=position%list.length;
+ const permutation=order(list.length,seed,pass);
+ if(list.length>1&&pass>0){
+  // Swap the first two only. The previous pass's last index is stable when >=3.
+  // A two-title genre alternates, so use the first pass's ordering indefinitely.
+  if(list.length===2)return list[order(2,seed,0)[slot]];
+  const previous=order(list.length,seed,pass-1);
+  if(permutation[0]===previous[previous.length-1])[permutation[0],permutation[1]]=[permutation[1],permutation[0]];
+ }
+ return list[permutation[slot]];
+}

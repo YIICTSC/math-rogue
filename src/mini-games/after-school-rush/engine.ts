@@ -1,4 +1,5 @@
 import {isLicensedPocketKey,type LicensedPocketKey} from './pocket/licensedEntries';
+import {isPocketGenre,pocketRound,type PocketGenre} from './pocket/genreCatalog';
 import { SPIRE_KEY } from './pocket/spire/spireEntry';
 import { CATALOG, CHAPTER_ROUNDS, chapterEntries, type Entry } from './catalog';
 import type { Clock, State } from './originals/model';
@@ -19,7 +20,7 @@ export type Action = { index: number; at: number };
 type Round = { entry: Entry; state: State; duration: number; speed: number; action?: Action; cursor?: number; history?: State[];
   queuedButtons?: { button: 'a' | 'b'; at: number }[] };
 export const INPUT_BUFFER_MS = 250;
-export type Mode = { kind: 'rush' } | { kind: 'story'; chapter: number } | { kind: 'practice'; entry: Entry; endless?: boolean };
+export type Mode = { kind: 'rush'; pocketOnly?: true; genre?: PocketGenre } | { kind: 'story'; chapter: number } | { kind: 'practice'; entry: Entry; endless?: boolean };
 export type Run = {
   elapsed?: number; mode: Mode; number: number; misses: number; streak: number; deck: Entry[];
   score: number; wins: number; bestStreak: number; completed: boolean; seed: number; bosses: number; lastRushAction?: Family;
@@ -63,7 +64,10 @@ function nextRound(run: Run, now: number, last?: Entry): Active {
   let base:Entry;
   if(run.mode.kind==='practice') base=run.mode.entry;
   else if(run.mode.kind==='story') base=deck.shift()!;
-  else {
+  else if(run.mode.pocketOnly){
+    const original=pocketRound(run.seed,run.number,run.mode.genre);
+    base=bossRound?{...original,game:{...original.game,boss:true}}:original;
+  } else {
     const bosses=shuffle(CATALOG.filter(entry=>entry.game.boss),run.seed);
     const nextBoss=bosses[block%bosses.length];
     if(bossRound)base=nextBoss;
@@ -78,7 +82,7 @@ function nextRound(run: Run, now: number, last?: Entry): Active {
   const entry = challengeEntry(base, difficulty(run), seed);
   const seconds = entry.game.seconds ?? 10;
   const duration = (run.mode.kind === 'practice' ? Math.max(15, seconds + 3) : seconds) * 1000;
-  const speed = run.mode.kind==='practice'&&run.mode.endless ? 1+Math.min(.8,(run.elapsed??0)/150000) : run.mode.kind !== 'rush' || entry.game.boss ? 1 : 1 + difficulty(run) * .1;
+  const speed = run.mode.kind==='rush'&&run.mode.pocketOnly?1:run.mode.kind==='practice'&&run.mode.endless ? 1+Math.min(.8,(run.elapsed??0)/150000) : run.mode.kind !== 'rush' || entry.game.boss ? 1 : 1 + difficulty(run) * .1;
   return {
     tag: 'ready', since: now, now, run: { ...run, deck },
     round: { entry, duration, speed, state: entry.game.mechanic.initialFor?.(seed, difficulty(run)) ?? [...entry.game.mechanic.initial] },
@@ -89,6 +93,12 @@ export function start(mode: Mode, now: number, seed = Math.floor(Math.random() *
   const deck = mode.kind === 'practice' ? [mode.entry] : mode.kind === 'story' ? makeStoryDeck(mode.chapter, seed) : [];
   return nextRound({ mode, deck, number: 1, misses: 0, wins: 0, score: 0, streak: 0,
     bestStreak: 0, completed: false, seed, bosses: 0 }, now);
+}
+
+/** Player launcher: never accepts a legacy story/practice entry or invalid genre. */
+export function startPocketRush(now:number,genre?:PocketGenre,seed?:number):Stage{
+ if(genre!==undefined&&!isPocketGenre(genre))return {tag:'lobby'};
+ return start({kind:'rush',pocketOnly:true,genre},now,seed);
 }
 
 function finish(stage: Active, now: number, outcome: Outcome): Active {
