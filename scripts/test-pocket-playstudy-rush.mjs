@@ -31,6 +31,8 @@ for(const spec of [
  // Device buttons via trusted Playwright CSS/keyboard, no ROM access or instrumentation.
  await capture('boot');await tap('KeyZ',115);await page.waitForTimeout(220);await capture('after-A');
  await page.waitForTimeout(350);await capture('idle');
+ await page.locator('[data-arduboy-key=KeyA]').click({delay:140});await capture('title-accepted');
+ await page.locator('[data-arduboy-key=KeyA]').click({delay:120});await capture('serve');
  await tap(spec.key,115);await capture('tap-release');await page.waitForTimeout(260);await capture('after-release');
  await page.keyboard.down(spec.key);await page.waitForTimeout(150);await capture('hold-150');await page.waitForTimeout(320);await capture('hold-long');await page.keyboard.up(spec.key);await page.waitForTimeout(220);await capture('hold-release');
  launched.push(spec.name);await page.close();
