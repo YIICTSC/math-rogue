@@ -1,0 +1,8 @@
+学園・光の温室 / Academy Greenhouse Lights
+Original Laser Maze optical tracing: Frank van de Ven, MIT (2025).
+Upstream: https://github.com/FrankVanDeVen/LaserMaze/tree/46615d2a1faa765e9b7ec5addd3536ed38261546
+Complete permission notice: ../../licenses/frank-van-de-ven-laser-maze-MIT.txt
+Original rendering assets, levels, EEPROM code and ROM not included.
+
+Build with Ubuntu clang 21.1.8 and the repository's scripts/build-pocket-laser-maze.sh.
+SHA-256 core.wasm: f284044ab5b46144523d053547cdc866f59360900200583a556893b15b32657e

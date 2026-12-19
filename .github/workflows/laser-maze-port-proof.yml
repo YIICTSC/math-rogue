@@ -34,8 +34,4 @@ jobs:
           node scripts/test-pocket-laser-maze.mjs /tmp/laser-native /tmp/laser-port.wasm
           sha256sum /tmp/laser-port.wasm
           clang++ --version | head -1
-          if [ -f public/arcade/laser-maze/core.wasm ]; then
-            cmp /tmp/laser-port.wasm public/arcade/laser-maze/core.wasm
-          else
-            echo "LASER_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/laser-port.wasm)"
-          fi
+          cmp /tmp/laser-port.wasm public/arcade/laser-maze/core.wasm
