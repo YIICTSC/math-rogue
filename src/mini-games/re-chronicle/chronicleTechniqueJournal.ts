@@ -51,7 +51,7 @@ export function studyTechniqueScore(h:Holder){
 }
 export const hasTechniqueCast=(h:{techniqueJournal?:TechniqueJournal},hero:string,id:TechniqueId)=>
  !!h.techniqueJournal?.casts.some(v=>v.hero===hero&&v.technique===id);
-export function verifiedCastCue(cast:Pick<ChronicleCast,'caster'|'weapon'|'id'>){
+export function verifiedCastCue(cast:Pick<ChronicleCast,'caster'|'weapon'|'id'>):{hero:JournalHero;cue:'spell'|'finisher';id:TechniqueId}|null{
  if(!knownHero(cast.caster))return null;
  const p=combatProfile(cast.caster);
  if(cast.weapon!==p.weapon)return null;
