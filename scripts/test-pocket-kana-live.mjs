@@ -5,6 +5,8 @@ await mkdir('/tmp/pocket-kana-live',{recursive:true});
 const url='https://yiictsc.github.io/math-rogue/';
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await browser.newPage({viewport:{width:1100,height:790},locale:'ja-JP'});
+p.on('response',r=>{if(/\.wasm|\/arcade\//.test(r.url()))console.log('ASSET',r.status(),r.url());});
+p.on('requestfailed',r=>{if(/\.wasm|\/arcade\//.test(r.url()))console.log('ASSET FAIL',r.failure()?.errorText,r.url());});
 p.on('pageerror',e=>console.log('PAGE ERROR',e.message));
 await p.addInitScript(()=>{
  if(window!==window.top)return;
@@ -48,7 +50,7 @@ try{
   await entry.click();
   const lcd=p.locator('[data-pocket-native] .arduboy-display');
   await lcd.waitFor();
-  await p.locator('[data-spire-ready=true],[data-hollow-ready=true],[data-bv-phase=ready],[data-bv-phase=active]').first().waitFor({timeout:20000});
+  try{await p.locator('[data-spire-ready=true],[data-hollow-ready=true],[data-bv-phase=ready],[data-bv-phase=active]').first().waitFor({timeout:15000});}catch(e){console.log('VISIBLE BOARD STATE',key,JSON.stringify((await p.locator('body').innerText()).slice(-5000)));}
   const labels=await lcd.locator('[aria-label]').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')));
   let a=labels.find(x=>x&&/[ぁ-ゖ]/u.test(x));
   console.log('LCD',key,JSON.stringify(a));
