@@ -50,4 +50,5 @@
 .bv-pilot [data-pocket-native] .bv-screen .bv-lcd-kana{
  display:inline-block;vertical-align:-.12em;height:.9em;max-height:none;max-width:100%;image-rendering:pixelated;
 }
-.bv-screen :is(.bv-screen-message,.bv-drop)[lang="ja"]{color:#fff;font-size:clamp(13px,2.5vw,23px);line-height:1.03}
+.bv-screen :is(.bv-screen-message,.bv-drop)[lang="ja"]{color:#fff;font-size:clamp(16px,2.65vw,24px);line-height:1.03}
+.bv-screen .bv-screen-message[lang="ja"] .bv-lcd-count{font-size:.78em;}
