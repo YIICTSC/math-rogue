@@ -1,3 +1,5 @@
+import {ECHO_TRAIL_ROOMS,isEchoRoute} from './echoTrail';
+import {buildEchoTrail,drawEchoTrail,echoTrailRamps,echoTrailEnvironment} from './renderEchoTrail';
 import {drawFinalEcho} from './renderFinalEcho';
 import {buildFinalWalkway,drawFinalWalkway,finalWalkwayRamps,finalWalkwayEnvironment,finalWalkwayRoomIds,drawFinalWalkwayGate} from './renderFinalWalkway';
 import {buildLostStarport,drawLostStarport,lostStarportRamps,lostStarportEnvironment,starportRenderIds,lostStarportDoor} from './renderLostStarport';
@@ -63,7 +65,7 @@ const starBoots = rampFrom([0x35182b,0x59243a,0x95373f,0xd16a54,0xf6d19b],6);
 const sparks = [0xffc77a, 0xffeeac, 0xb9fef1, 0x84dbcc, 0xc2a6eb];
 const twilight=[0x1b182d,0x2a2443,0x383254,0x473451,0x4f436b,0x60476a,0x62577f,0x76577f,0x847299,0x9d7095,0xb982a0,0xc58b91,0xe49890,0xffb095,0x4a6170];
 const paletteNames={
-  school:'re-chronicle-school',basement:'re-chronicle-basement',deep:'re-chronicle-deep',
+  echoTrail:'re-chronicle-paper-trail',school:'re-chronicle-school',basement:'re-chronicle-basement',deep:'re-chronicle-deep',
   library:'re-chronicle-library',elcion:'re-chronicle-elcion',clocktower:'re-chronicle-clocktower',
   temple:'re-chronicle-temple',vault:'re-chronicle-vault',forge:'re-chronicle-forge',frost:'re-chronicle-permafrost',observatory:'re-chronicle-observatory',gravity:'re-chronicle-gravity-gallery',boundary:'re-chronicle-boundary',twin:'re-chronicle-twin-skies',classroom:'re-chronicle-classroom',greenhouse:'re-chronicle-greenhouse',snowglass:'re-chronicle-snowglass',starwind:'re-chronicle-starwind',roofMarket:'re-chronicle-roofMarket',lostStarport:'re-chronicle-lostStarport',finalWalkway:'re-chronicle-finalWalkway',mirrorTheatre:'re-chronicle-mirrorTheatre',reverseCraft:'re-chronicle-reverseCraft',duskShelves:'re-chronicle-duskShelves',annexExpansion:'re-chronicle-annex-expansion',tideAnnex:'re-chronicle-tide-annex',belfry:'re-chronicle-echo-belfry',resonance:'re-chronicle-resonance-annex',
 };
@@ -71,7 +73,7 @@ const amberLight = hexToLinear(0xffad68);
 const leapLight = hexToLinear(0x7ff8c9);
 const flashLight = hexToLinear(0xfaebbb);
 const sharedRamps=[stone,moss,bronze,ether,skin,coat,hair,trousers,redHair,starCoat,starBoots,sparks,[0x263776,0x396bcb,0x669ae5,0xfff3db,0xe33948,0xff5148,0xffc458]];
-const regionRamps={school:[twilight],basement:basementRamps,deep:deepRamps,library:libraryRamps,elcion:elcionRamps,
+const regionRamps={echoTrail:echoTrailRamps,school:[twilight],basement:basementRamps,deep:deepRamps,library:libraryRamps,elcion:elcionRamps,
   clocktower:clocktowerRamps,temple:templeRamps,vault:vaultRamps,forge:forgeRamps,frost:frostRamps,observatory:observatoryRamps,gravity:gravityRamps,boundary:boundaryRamps,twin:twinRamps,classroom:classroomRamps,greenhouse:greenhouseRamps,snowglass:snowglassRamps,starwind:starwindRamps,roofMarket:rooftopMarketRamps,lostStarport:lostStarportRamps,finalWalkway:finalWalkwayRamps,mirrorTheatre:theatreRamps,reverseCraft:reverseCraftRamps,duskShelves:duskRamps,annexExpansion:annexExpansionRamps,tideAnnex:tideAnnexRamps,belfry:belfryRamps,resonance:resonanceRamps};
 for(const [region,ramps] of Object.entries(regionRamps)){
   registerPalette(paletteNames[region],buildPalette({ramps:[...sharedRamps,...ramps]}));
@@ -146,6 +148,7 @@ const memoryEndEnv={...twinEnv,ambient:{near:[.26,.29,.46],far:[.23,.26,.44]},
   sun:{dir:[.38,.92],color:[.66,.73,1],intensity:.46},
   fog:{near:[.029,.058,.093],far:[.077,.084,.162],start:.59,strength:.22}};
 const dedicatedScenes={
+  ...Object.fromEntries(ECHO_TRAIL_ROOMS.map(id=>[id,{build:(w,h)=>buildEchoTrail(id,w,h),environment:{...clocktowerEnv,...echoTrailEnvironment,palette:paletteNames.echoTrail}}])),
   ...Object.fromEntries(GREENHOUSE_ROOMS.map(id=>[id,{build:(w,h)=>buildCloudGreenhouse(id,w,h),environment:{...clocktowerEnv,...greenhouseEnvironment,palette:paletteNames.greenhouse}}])),
   ...Object.fromEntries(SNOWGLASS_ROOMS.map(id=>[id,{build:(w,h)=>buildSnowglass(id,w,h),environment:{...clocktowerEnv,...snowglassEnvironment,palette:paletteNames.snowglass}}])),
   ...Object.fromEntries(STARWIND_ROOMS.map(id=>[id,{build:(w,h)=>buildStarwindLighthouse(id,w,h),environment:{...clocktowerEnv,...starwindEnvironment,palette:paletteNames.starwind}}])),
@@ -447,7 +450,7 @@ function drawProjectiles(r, star, wave, beam){
 function drawPassages(r, game, room){
   const fx=r.fx.style({blend:'add',lit:false,z:.49});
   for(const passage of room.passages){
-    if(isDestinationRoute(passage.link)||isSpineRoute(passage.link)||passage.requires==='tideAnnexLoop'||!passage.requires||(passage.link==='schoolReturn'&&game.progress.room==='hall'&&!game.progress.classroomMemory))continue;
+    if(isEchoRoute(passage.link)||isDestinationRoute(passage.link)||isSpineRoute(passage.link)||passage.requires==='tideAnnexLoop'||!passage.requires||(passage.link==='schoolReturn'&&game.progress.room==='hall'&&!game.progress.classroomMemory))continue;
     const {x,y}=passage.at;
     const open=canUsePassage(game.progress,passage);
     if(passage.link==='schoolReturn'&&game.progress.room==='hall'){
@@ -625,6 +628,7 @@ export function openSchool(canvas, panorama, motion, art, viewWidth=VIEW_WIDTH) 
           if(x>camera-4&&x<camera+viewWidth+4)fx.rect(x,y,1+i%2,1,i%3===0||underground?0x90d6cc:0xf9bd91,.16+(Math.sin(t*2+i)+1)*.07);
         }
       }
+      drawEchoTrail(r,game,viewWidth,motion);
       drawFieldEncounter(r,game,motion);
       drawChronicleScore(r,game,motion);
       const actorRenderer=player.gravity<0?mirror(player.y):r;

@@ -1,6 +1,7 @@
 /** Chamber coordinates are schematic, not promised future floors. Unknown room IDs get
  * unique coordinates so future authored rooms can ship without overflowing an atlas. */
 const authored:Record<string,readonly [number,number]>={
+ echoTypeRain:[-10,0],echoGaugeWell:[-9,0],echoWaxRidge:[-8,-1],
  mistMarketApproach:[-5,-5],awningCrossing:[-6,-6],rainCistern:[-6,-4],clothSailRoof:[-7,-6],teaLanternCourt:[-7,-4],rooftopMarketExchange:[-8,-5],
  mooringArrival:[-9,-5],compassQuay:[-9,-4],halyardSpire:[-10,-5],ballastHold:[-10,-3],chartCabin:[-11,-4],severedDrydock:[-11,-3],starwakeExchange:[-12,-4],
  atriumCrossing:[-12,-3],arcMinute:[-13,-3],lampwaterChannel:[-12,-2],canopyPennants:[-10,-2],turntableLoft:[-13,-1],crossingArchive:[-12,-1],bellHomeLanding:[-11,0],
