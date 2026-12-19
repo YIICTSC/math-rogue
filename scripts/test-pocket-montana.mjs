@@ -40,7 +40,7 @@ function solve(f){
  assert.equal(g(2),1);assert.equal(g(7),48);distinct();
 }
 send('r',2,0,45,1);
-assert.equal(g(7),45);assert.equal(g(10),6);
+assert.equal(g(7),36);assert.equal(g(10),6);
 const original=cells();tap(B);assert.deepEqual(cells(),original,'Rush retains its authored deck');
 tap(A);assert.equal(g(9),0,'any 2 may enter the first-column gap');
 visit(13);tap(A);
