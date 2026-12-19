@@ -1,0 +1,34 @@
+name: Waterline licensed ROTATE pilot
+on:
+  push:
+    branches: [codex/waterline-licensed-rotate]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/willems-waternet
+            public/arcade/waterline-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build source and verify deterministic imported gameplay rules
+        run: |
+          clang++ --version | head -1
+          g++ -O2 -std=c++17 vendor/willems-waternet/rules.cpp vendor/willems-waternet/adapter.cpp vendor/willems-waternet/smoke.cpp -o /tmp/waterline-native
+          /tmp/waterline-native
+          sh scripts/build-waterline-pilot.sh /tmp/waterline.wasm
+          sh scripts/build-waterline-pilot.sh /tmp/waterline-rebuilt.wasm
+          cmp /tmp/waterline.wasm /tmp/waterline-rebuilt.wasm
+          sha256sum /tmp/waterline.wasm
+          if test -e public/arcade/waterline-pilot/core.wasm; then cmp /tmp/waterline.wasm public/arcade/waterline-pilot/core.wasm; fi
+          echo "WATERLINE_OWN_KERNEL_BASE64=$(base64 -w0 /tmp/waterline.wasm)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waterline-kernel
+          path: /tmp/waterline.wasm
