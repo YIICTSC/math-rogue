@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {PointerEvent} from 'react';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
 import {loadPawnPath,pawnPathAsset,PP,type PawnFrame,type PawnMode,type PawnPort} from './pawnPathPort';
+import {pawnLcdPath,pawnLcdWidth,pawnLcdWords} from './pawnPathLcdKana';
 import './pawn-path.css';
 
 const src='https://github.com/franalvarez21/PawnPath/tree/2f9444ed24fd322a803f18c9fe090ad36877cffb';
@@ -46,6 +47,19 @@ function Board({frame,palette}:{frame:PawnFrame|null;palette:Palette}){
     <path fill={teal} d="M5 1h2L9 4v3l2 3H1l2-3V4z"/>
     <path fill={bg} d="M4 5h1v1H4z M7 5h1v1H7z M5 8h2v1H5z"/>
    </g>;})()}
+ </svg>;
+}
+
+type PawnLcdKey=keyof typeof pawnLcdWords;
+const lcdModeKeys=['endless','classic','advance'] as const;
+
+function PawnLcdLabel({language,name}:{language:'ja'|'en';name:PawnLcdKey}){
+ const [kana,en]=pawnLcdWords[name];
+ if(language==='en')return <span data-pp-lcd-word={name}>{en}</span>;
+ const width=pawnLcdWidth(kana)+2;
+ return <svg className="pp-lcd-kana" role="img" aria-label={kana} data-pp-lcd-word={name}
+    data-pp-kana={kana} viewBox={`0 0 ${width} 9`} style={{width:`min(100%, ${(width/9).toFixed(3)}em)`}} shapeRendering="crispEdges">
+  <path d={pawnLcdPath(kana,1,1)} fill="currentColor"/>
  </svg>;
 }
 
@@ -165,7 +179,8 @@ export default function PawnPathPilot({onBack,coreBytes,language='ja',palette='o
    onPointerDown={e=>maskOn(n,e)} onPointerUp={()=>setTouched(0)} onPointerCancel={()=>setTouched(0)} onLostPointerCapture={()=>setTouched(0)}
    onClick={e=>{if(e.detail===0)act(n);}}>{text}</button>;
  const state=paused&&stage!=='loading'?'paused':stage;
- const pausedItems=[t('つづける','Continue'),sound?t('音を切る','Mute'):t('音をつける','Unmute'),t('タイトルに戻る','Main menu')];
+ const pausedItems:readonly PawnLcdKey[]=['continue',sound?'mute':'unmute','menu'];
+ const lcdWord=(name:PawnLcdKey)=><PawnLcdLabel language={language} name={name}/>;
  return <section className="pp-pilot arduboy-device" data-pp={state} data-pp-mode={modes[mode]} data-pp-embedded={embedded||undefined}
      aria-label={t('学園・灯旗の小径','Academy Lantern Paths')}>
    {!embedded&&<header><div><small>{t('学習ローグ · 学園アーケード','LEARNING ROGUE · CAMPUS ARCADE')}</small>
@@ -187,12 +202,16 @@ export default function PawnPathPilot({onBack,coreBytes,language='ja',palette='o
     actions={<>{key(16,t('A 決定','A · select'),'A')}{key(32,t('B 一時停止・戻る','B · pause or return'),'B')}</>}
     lcd={<div className="pp-screen">
      <Board frame={frame} palette={palette}/>
-     {state!=='active'&&<div className="pp-message" data-pp-message={state}>
-       {state==='title'?<>{embedded?t('旗をすべて灯そう','Light all flags'):modes[mode]}
-        <small>{embedded?t('Aで開始','A to start'):t('左右：ゲーム選択 ／ A：開始','Left/right: mode · A: start')}</small></>
-       :state==='pause'?<ul aria-label={t('一時停止メニュー','Pause menu')}>{pausedItems.map((v,i)=><li key={v} data-pp-option={i===selection||undefined}>{i===selection?'▶ ':''}{v}</li>)}</ul>
-       :state==='won'?t('道を切りひらいた！','Path complete!'):state==='lost'?t('ゲーム終了','Game over')
-       :state==='paused'?t('一時停止','Paused'):state==='error'?t('読み込めませんでした','Could not load the game'):t('準備中…','Loading…')}
+     {state!=='active'&&<div className="pp-message" data-pp-message={state} lang={language}>
+       {state==='title'?<>{lcdWord(embedded?'task':lcdModeKeys[mode])}
+        <small>{language==='en'?lcdWord(embedded?'start':'advanceHint'):<span className="pp-lcd-hint">
+         {!embedded&&<span><b aria-hidden="true">← →</b> {lcdWord('select')}</span>}
+         <span><b>A</b> {lcdWord('start')}</span>
+        </span>}</small></>
+       :state==='pause'?<ul aria-label={t('一時停止メニュー','Pause menu')}>{pausedItems.map((v,i)=><li key={v} data-pp-option={i===selection||undefined}>
+         {i===selection&&<b aria-hidden="true">▶ </b>}{lcdWord(v)}
+        </li>)}</ul>
+       :lcdWord(state==='won'?'won':state==='lost'?'lost':state==='paused'?'paused':state==='error'?'error':'loading')}
      </div>}
     </div>}
    />

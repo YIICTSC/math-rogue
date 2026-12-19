@@ -24,3 +24,13 @@
  .pp-pilot{--pp-pad:5px;gap:4px}
  .pp-pilot header,.pp-stats{width:min(100%,540px)}
 }
+
+/* Localization remains in the LCD overlay; board geometry and scores are not affected. */
+.pp-pilot [data-pocket-native] .pp-screen .pp-lcd-kana{
+ display:inline-block;max-width:100%;height:.9em;max-height:none;vertical-align:-.12em;image-rendering:pixelated;
+}
+.pp-message[lang="ja"]{font-size:clamp(15px,2.65vw,24px)}
+.pp-message[lang="ja"] small,.pp-message[lang="ja"] ul{font-size:.78em}
+.pp-message[lang="ja"] li + li{margin-top:.16em}
+.pp-lcd-hint{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:.15em .54em}
+.pp-lcd-hint > span{white-space:nowrap}
