@@ -27,8 +27,42 @@ jobs:
           cmp /tmp/starcross.wasm /tmp/starcross-rebuilt.wasm
           node scripts/test-starcross-wasm.mjs /tmp/starcross.wasm
           sha256sum /tmp/starcross.wasm
-          echo "STARCROSS_WASM=$(base64 -w0 /tmp/starcross.wasm)"
+          cmp /tmp/starcross.wasm public/arcade/starcross-pilot/core.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: starcross-kernel
           path: /tmp/starcross.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            public/arcade/starcross-pilot
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: starcross-kernel
+          path: /tmp/starcross-kernel
+      - name: Install headless cabinet proof
+        run: |
+          npm install --prefix /tmp/starcross-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/starcross-fixture/node_modules node_modules
+          /tmp/starcross-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Validate keyboard, physical touch, storage, kana and subpath
+        env:
+          STARCROSS_PROOF: /tmp/starcross-proof
+        run: node scripts/test-starcross-browser-pilot.mjs /tmp/starcross-kernel/starcross.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: starcross-cabinet-proof
+          path: /tmp/starcross-proof
+          if-no-files-found: ignore

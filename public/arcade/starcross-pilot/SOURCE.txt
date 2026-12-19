@@ -1,0 +1,5 @@
+Starcross / 学ロ星読みパズル is an independent Learning Rogue work whose nonogram board rules include code by Press Play On Tape.
+Pinned BSD-3-Clause source: https://github.com/Press-Play-On-Tape/PiCross/blob/4dfa904678b4cd625d37e93fbd068e89763a4872/PiCross/src/entities/Puzzle.cpp
+Vendor rules and full notice: vendor/ppot-picross/.
+No upstream puzzles, original font, game images, original audio, machine code or ROM are included or fetched here.
+The previous authors do not endorse this adaptation.
