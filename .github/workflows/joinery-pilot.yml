@@ -1,0 +1,34 @@
+name: Joinery licensed puzzle candidate
+on:
+  push:
+    branches: [codex/joinery-licensed-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/obono-chiemagari
+            public/arcade/joinery-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build and test exact pinned puzzle rules
+        run: |
+          clang++ --version | head -1
+          g++ -O2 -std=c++17 vendor/obono-chiemagari/adapter.cpp vendor/obono-chiemagari/smoke.cpp -o /tmp/joinery-native
+          /tmp/joinery-native
+          sh scripts/build-joinery-pilot.sh /tmp/joinery.wasm
+          sh scripts/build-joinery-pilot.sh /tmp/joinery-rebuilt.wasm
+          cmp /tmp/joinery.wasm /tmp/joinery-rebuilt.wasm
+          node scripts/test-joinery-wasm-pilot.mjs /tmp/joinery.wasm
+          sha256sum /tmp/joinery.wasm
+          echo "JOINERY_WASM=$(base64 -w0 /tmp/joinery.wasm)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: joinery-kernel
+          path: /tmp/joinery.wasm
