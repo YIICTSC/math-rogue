@@ -156,7 +156,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
   const menu=<button type="button" className={cabinet?'arduboy-case-reset':undefined}
     onClick={toggle} disabled={!ready}>{pause?l(COPY.resume):l(COPY.pause)}</button>;
   const inactive=(key:string)=><button key={key} type="button" aria-hidden="true" disabled tabIndex={-1} data-hollow-inert/>;
-  return <section lang={languageMode==='ENGLISH'?'en':'ja'} tabIndex={0} ref={panel} className={cabinet?'pocket-hollow arduboy-device':'pocket-hollow'} aria-label={title} lang={languageMode==='ENGLISH'?'en':'ja'}
+  return <section lang={languageMode==='ENGLISH'?'en':'ja'} tabIndex={0} ref={panel} className={cabinet?'pocket-hollow arduboy-device':'pocket-hollow'} aria-label={title}
     data-hollow-ready={ready} data-hollow-phase={passed?'clear':phase} data-hollow-paused={local.current.paused||undefined}
     data-hollow-embedded={embedded||undefined} data-hollow-device={cabinet||undefined}
     data-hollow-score={liveScore} data-hollow-cycle={cycle}
