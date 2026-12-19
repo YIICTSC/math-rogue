@@ -1,7 +1,7 @@
 name: Licensed Pocket Rush Wave 2
 on:
   push:
-    branches: [codex/licensed-pocket-rush-wave2]
+    branches: [codex/licensed-pocket-rush-wave2, codex/licensed-pocket-rush-palette]
 permissions:
   contents: read
 jobs:
@@ -44,6 +44,7 @@ jobs:
         run: |
           node scripts/test-hopper-rush-browser-pilot.mjs /tmp/hopper-core.wasm
           node scripts/test-licensed-pocket-wave-browser.mjs
+          node scripts/test-hollow-palette-pilot.mjs /tmp/hollow-core.wasm
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -2,10 +2,11 @@ import {useEffect,useRef,useState} from 'react';
 import {renderSpire} from './spireVisual';
 import {loadHopperCore,snapshot,type HopperCore} from './spireCore';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
+import type {PocketPalette} from '../appearance';
 import './spire.css';
 const KEYS:Record<string,number>={ArrowLeft:1,ArrowRight:2,ArrowUp:4,ArrowDown:8,a:1,d:2,w:4,s:8,z:16,x:32,Escape:16,Enter:16};
 const LABELS=['読書塔へ','踏み板を追え','灯りに到着','落下しました','一時停止'];
-export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,onPlayable,onTrialEnd,onScore,onNativePause}:{onBack:()=>void;seed?:number;limit?:number;paused?:boolean;embedded?:boolean;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;onNativePause?:()=>void}){
+export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,palette='original',onPlayable,onTrialEnd,onScore,onNativePause}:{onBack:()=>void;seed?:number;limit?:number;paused?:boolean;embedded?:boolean;palette?:PocketPalette;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;onNativePause?:()=>void}){
  const canvas=useRef<HTMLCanvasElement>(null);
  const core=useRef<HopperCore|null>(null);
  const down=useRef(new Map<string,number>()),tap=useRef(0),phase=useRef(0);
@@ -80,7 +81,7 @@ export function SpirePilot({onBack,seed=23,limit,paused=false,embedded=false,onP
   return ()=>{controller.abort();cancelAnimationFrame(frame);core.current=null;blur();window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);};
  },[seed,limit,embedded]);
  const restart=()=>{const c=core.current;if(!c)return;down.current.clear();tap.current=0;end.current=false;phase.current=0;setScreen(0);c.hopper_reset(seed);};
- return <section className="hopper-spire arduboy-device" data-spire-embedded={embedded || undefined} data-spire-phase={screen} data-spire-ready={ready} aria-label="放課後の読書塔">
+ return <section className="hopper-spire arduboy-device" data-pocket-palette={palette} data-spire-embedded={embedded || undefined} data-spire-phase={screen} data-spire-ready={ready} aria-label="放課後の読書塔">
   {!embedded&&<h1>放課後の読書塔</h1>}
   <PocketDeviceFrame native compact={embedded}
    lcd={<canvas ref={canvas} width={128} height={64} aria-label="主人公と、奥から近づく踏み板"/>}

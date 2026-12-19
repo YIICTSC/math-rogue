@@ -12,15 +12,17 @@ if(output)await mkdir(output,{recursive:true});
 const component=resolve('src/mini-games/after-school-rush/pocket/hollow/HollowPilot.tsx');
 const device=process.env.HOLLOW_DEVICE_FRAME?resolve(process.env.HOLLOW_DEVICE_FRAME):undefined;
 const embedded=process.env.HOLLOW_RUSH_EMBEDDED==='1';
+const colorCheck=process.env.HOLLOW_PALETTE_CHECK==='1';
 const source=[
  "import React from 'react';",
  device?"import {PocketDeviceFrame} from "+JSON.stringify(device)+";":'',
  "import {createRoot} from 'react-dom/client';",
  "import {HollowPilot} from "+JSON.stringify(component)+";",
  "const params=new URLSearchParams(location.search), root=document.querySelector('#root');",
- "function Fixture(){ const [paused,pause]=React.useState(false); return <>",
+ "function Fixture(){ const [paused,pause]=React.useState(false);const [palette,setPalette]=React.useState('original'); return <>",
  embedded?'<button id="outer-pause" onClick={()=>pause(x=>!x)}>Rush pause</button>':'',
- " <HollowPilot seed={Number(params.get('seed')||1)}",
+ colorCheck?'<button id="palette-test" onClick={()=>setPalette(x=>x==="original"?"pocket":"original")}>Switch palette</button>':'',
+ " <HollowPilot seed={Number(params.get('seed')||1)} palette={palette}",
  embedded?' embedded paused={paused} goalScore={12} onEnd={win=>{root.dataset.result=String(win);root.dataset.ends=String(Number(root.dataset.ends||0)+1);}}':'',
  device?' renderDevice={slots=><PocketDeviceFrame {...slots}/>}':'',
  " onScore={score=>root.dataset.score=String(score)}",
@@ -82,6 +84,23 @@ try{
       assert.equal(await root.getAttribute('data-result'),null,'a score before the actual squeeze cannot clear');
       if(touch)await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       else await page.keyboard.up('ArrowRight');
+      if(colorCheck){
+        const outer=page.locator('#outer-pause'),palette=page.locator('#palette-test');
+        await outer.click({force:true});await page.clock.runFor(32);
+        const lcd=page.locator('canvas');
+        const sample=()=>lcd.evaluate(el=>Array.from(el.getContext('2d').getImageData(0,0,128,64).data));
+        const original=await sample();
+        await palette.click({force:true});await page.clock.runFor(32);
+        const colored=await sample();
+        assert.equal(await score(),12,'palette switch must not reset source progress');
+        assert.equal(await cycle(),1);
+        assert(colored.some((x,i)=>i%4===0&&x!==colored[i+1]),'pocket LCD contains true colors');
+        await palette.click({force:true});await page.clock.runFor(32);
+        assert.deepEqual(await sample(),original,'switching back restores the exact same raster at the same paused state');
+        await palette.click({force:true});await outer.click({force:true});
+        await page.clock.runFor(40);
+        if(output)await page.screenshot({path:join(output,touch?'pocket-color-portrait.png':'pocket-color-landscape.png')});
+      }
     }
     for(let i=0;i<650&&(await root.getAttribute('data-result'))===null;i++)await page.clock.runFor(16);
     if(!win)await page.keyboard.up('ArrowRight');

@@ -4,3 +4,14 @@
 .asr-licensed-pocket[data-licensed-embedded]>section{width:100%;min-height:0;max-height:100%;}
 
 @media (orientation:portrait){.asr-licensed-pocket[data-licensed-embedded]>section{padding-inline:0;}}
+
+/* LCD-only palettes. Geometry, focus, controls and native modules are untouched. */
+.hopper-spire[data-pocket-palette="pocket"] canvas{filter:sepia(1) hue-rotate(154deg) saturate(.74);}
+.asr-licensed-pocket[data-licensed-pocket="gym/pocket-breakout-v"][data-pocket-palette="original"] .bv-screen{filter:grayscale(1);}
+.asr-licensed-pocket[data-licensed-pocket="gym/pocket-breakout-v"][data-pocket-palette="pocket"] .bv-screen{filter:saturate(.76);}
+.asr-pocket-palette{
+ min-height:44px;min-width:44px;padding:4px 7px;border-radius:6px;border:1px solid #605789;
+ background:#ece4ff;color:#241842;font:700 11px/1.12 system-ui,sans-serif;
+}
+.asr-pocket-palette[aria-pressed="true"]{background:#d1f2e3;color:#152c24;}
+.asr-pocket-palette:focus-visible{outline:2px solid currentColor;outline-offset:2px;}

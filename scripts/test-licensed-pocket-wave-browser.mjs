@@ -39,9 +39,16 @@ try {
    await p.getByRole('button',{name:mode.chapter}).tap();
   };
   await p.goto(url);await library();assert(await entry.isDisabled());
+  const checkPalette=width===568&&mode===modes[0];
+  if(checkPalette){
+   await p.getByRole('button',{name:'モノクロ',exact:true}).tap();
+   assert.equal(await p.getByRole('button',{name:'ポケットカラー',exact:true}).getAttribute('aria-pressed'),'true');
+   assert(await entry.isDisabled());
+  }
   await p.getByRole('button',{name:/タイトルへ/}).tap();
   await p.getByRole('button',{name:/ミックスラッシュ/}).tap();
   await p.evaluate(k=>window.__seekLicensed(k),mode.key);
+  if(checkPalette)assert.equal(await p.locator('[data-licensed-pocket]').getAttribute('data-pocket-palette'),'pocket');
   let device=p.locator(mode.shell).locator('[data-pocket-native]');
   await device.waitFor();await p.locator(mode.phase).waitFor();
   await p.waitForFunction(k=>JSON.parse(localStorage.getItem('learning-rogue:licensed-pocket-wave:v1')||'{}').entries?.[k],mode.key);
@@ -64,7 +71,9 @@ try {
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await p.screenshot({path:join(output,'rush-'+mode.key.split('/')[1]+'-'+width+'x'+height+'.png')});
   await p.locator('.asr-verdict[data-outcome="clear"]').waitFor();
-  await p.reload();await library();assert.equal(await entry.isDisabled(),false);await entry.tap();
+  await p.reload();await library();assert.equal(await entry.isDisabled(),false);
+  if(checkPalette)assert.equal(await p.getByRole('button',{name:'ポケットカラー',exact:true}).getAttribute('aria-pressed'),'true');
+  await entry.tap();
   const other=mode===modes[0]?modes[1]:modes[0];
   assert.equal(await p.evaluate(k=>Boolean(JSON.parse(localStorage.getItem('learning-rogue:licensed-pocket-wave:v1')||'{}').entries?.[k]),other.key),false);
   device=p.locator(mode.shell).locator('[data-pocket-native]');await device.waitFor();

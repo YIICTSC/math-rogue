@@ -1,3 +1,4 @@
+import type {PocketPalette} from './pocket/appearance';
 import { SPIRE_KEY, type SpireProgress } from './pocket/spire/spireEntry';
 import {LICENSED_POCKET_ENTRIES,type LicensedPocketKey,type WavePocketProgress,type WavePocketKey} from './pocket/licensedEntries';
 import {useState,type CSSProperties} from 'react';
@@ -20,6 +21,8 @@ type Props = {
   discovered: readonly string[];
   spireProgress: SpireProgress|null;
   wavePocket: WavePocketProgress;
+  pocketPalette: PocketPalette;
+  onPalette: ()=>void;
   onPocket: (key:LicensedPocketKey) => void;
   launch: (mode: Mode) => void;
   l: Localize;
@@ -28,7 +31,7 @@ type Props = {
   setGenre: (genre: Genre | '') => void;
 };
 
-export default function ChapterMenu({ view, chapter, setChapter, scores, discovered, spireProgress, wavePocket, onPocket, launch, l, mode, genre, setGenre }: Props) {
+export default function ChapterMenu({ view, chapter, setChapter, scores, discovered, spireProgress, wavePocket, onPocket, pocketPalette, onPalette, launch, l, mode, genre, setGenre }: Props) {
   const [endless,setEndless]=useState(false);
   const theme = THEMES[chapter];
   const practice = view === 'practice';
@@ -65,6 +68,7 @@ export default function ChapterMenu({ view, chapter, setChapter, scores, discove
           </select>
         </label>
         <small>{entries.length+visiblePocket.length} {l('本', 'games', 'ほん')}</small>
+        {visiblePocket.length>0&&<button type="button" className="asr-pocket-palette" aria-pressed={pocketPalette==='pocket'} onClick={onPalette}>{pocketPalette==='pocket'?l('ポケットカラー','Pocket color','ポケットカラー'):l('モノクロ','Monochrome','モノクロ')}</button>}
       </div>
       <div className="asr-practice-grid">
         {visiblePocket.map(entry=>{

@@ -6,3 +6,5 @@ Only the normal Mix Rush trial qualifies as an encounter; visiting the title, vi
 - **放課後の標本回廊**: the actual licensed Hollow Seeker movement, changing cave geometry and fatal collapse. The Rush clears after scoring at least 12 and withstanding the first full closure; racing to a score and getting crushed does not clear. The standalone is the continuous score-attack game. See [the pinned author source and reproduction instructions](HOLLOW-LICENSED-PILOT.md).
 
 Both editions use the existing GAKURO POCKET physical presentation, not its emulator or original ROMs. Display/audio/characters are Learning Rogue renderers and the original game instructions execute in locally reproduced WASM. The build is offline after dependencies are installed; bundled WASM is independently matched against each author-port build. Each title keeps an accessible public source/license link in standalone play.
+
+The Pocket monochrome/color switch appears with the title's encyclopedia entry and in the native Rush pause menu. Its separately versioned preference changes LCD rendering only; toggling it does not reset WASM or unlock titles.

@@ -1,3 +1,4 @@
+import {readPocketPalette,savePocketPalette} from './pocket/appearance';
 import { LicensedPocketGame } from './pocket/LicensedPocketGame';
 import {isLicensedPocketKey,readWavePocket,saveWavePocket,type LicensedPocketKey,type WavePocketKey,type WavePocketProgress} from './pocket/licensedEntries';
 import { SpirePilot } from './pocket/spire/SpirePilot';
@@ -100,6 +101,8 @@ export default function AfterSchoolRush({
    if(!previous||!Number.isSafeInteger(score)||score<=previous.best||score>10_000_000)return;
    const next={...waveRef.current,[key]:{best:score}};waveRef.current=next;setWavePocket(next);saveWavePocket(next);
   }
+  const [pocketPalette,setPocketPalette]=useState(readPocketPalette);
+  const togglePocketPalette=()=>{const next=pocketPalette==='original'?'pocket':'original';setPocketPalette(next);savePocketPalette(next);};
   const [menu, setMenu] = useState<'home' | 'story' | 'practice'>('home');
   const [scores, setScores] = useState(readStory);
   const [discovered, setDiscovered] = useState(readDiscovery);
@@ -431,8 +434,8 @@ export default function AfterSchoolRush({
   const backdrop = theme?.art ?? resultTheme?.art ?? (stage.tag === 'lobby' && menu === 'home' ? TITLE_ART : HALL);
   const skin = { '--asr-accent': isBoss ? '#ffb4b7' : theme?.color ?? '#ffdc68', '--asr-backdrop': `url("${assetUrl(backdrop)}")` } as React.CSSProperties;
 
-  if(pocketOpen===SPIRE_KEY)return <SpirePilot onBack={()=>setPocketOpen(null)} onScore={recordSpire}/>;
-  if(pocketOpen)return <LicensedPocketGame key={pocketOpen} id={pocketOpen} onBack={()=>setPocketOpen(null)}
+  if(pocketOpen===SPIRE_KEY)return <SpirePilot onBack={()=>setPocketOpen(null)} onScore={recordSpire} palette={pocketPalette}/>;
+  if(pocketOpen)return <LicensedPocketGame key={pocketOpen} id={pocketOpen} palette={pocketPalette} onBack={()=>setPocketOpen(null)}
    onScore={score=>recordPocket(pocketOpen,score)} language={languageMode==='ENGLISH'?'en':'ja'}/>;
   return (
     <main className="asr-root" data-asr-screen={stage.tag} data-asr-mode={'run' in stage ? stage.run.mode.kind : undefined}
@@ -447,7 +450,7 @@ export default function AfterSchoolRush({
           <span className="asr-best"><Sprite name="coin" />{l('最高', 'BEST', 'さいこう')} <b>{best}</b></span>
         </header>
         {menu !== 'home' ? <ChapterMenu view={menu} chapter={chapter} setChapter={setChapter}
-          scores={scores} discovered={discovered} spireProgress={spireProgress} wavePocket={wavePocket} onPocket={setPocketOpen} launch={launch} l={l} mode={languageMode} genre={genre} setGenre={setGenre} /> : <section className="asr-title-card">
+          scores={scores} discovered={discovered} spireProgress={spireProgress} wavePocket={wavePocket} onPocket={setPocketOpen} pocketPalette={pocketPalette} onPalette={togglePocketPalette} launch={launch} l={l} mode={languageMode} genre={genre} setGenre={setGenre} /> : <section className="asr-title-card">
           <div className="asr-title-art" aria-hidden="true">
             <img className="asr-title-key-art" src={assetUrl(TITLE_ART)} alt="" fetchPriority="high" />
           </div>
@@ -512,8 +515,8 @@ export default function AfterSchoolRush({
             {stage.recovered && <span className="asr-life-recovered">♥ +1</span>}
           </div>}
           <h2>{gameText(languageMode, game.cue)}</h2>
-          {pocketActive ? stage.tag==='ready' ? null : pocketActive===SPIRE_KEY ? <SpirePilot key={roundNumber} embedded paused={paused||stage.tag==='feedback'} seed={(stage.run.seed+stage.run.number)>>>0} limit={SPIRE_TRIAL_SCORE} onBack={()=>{}} onPlayable={encounterSpire} onNativePause={()=>{const live=stageRef.current;if(live.tag==='play'&&live.pausedAt===undefined)show(pause(live,performance.now()));}} onTrialEnd={won=>show(finishSpireTrial(stageRef.current,performance.now(),won))}/> :
-            <LicensedPocketGame key={roundNumber} id={pocketActive} embedded paused={paused||stage.tag==='feedback'}
+          {pocketActive ? stage.tag==='ready' ? null : pocketActive===SPIRE_KEY ? <SpirePilot key={roundNumber} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'} seed={(stage.run.seed+stage.run.number)>>>0} limit={SPIRE_TRIAL_SCORE} onBack={()=>{}} onPlayable={encounterSpire} onNativePause={()=>{const live=stageRef.current;if(live.tag==='play'&&live.pausedAt===undefined)show(pause(live,performance.now()));}} onTrialEnd={won=>show(finishSpireTrial(stageRef.current,performance.now(),won))}/> :
+            <LicensedPocketGame key={roundNumber} id={pocketActive} embedded palette={pocketPalette} paused={paused||stage.tag==='feedback'}
               seed={1} onPlayable={()=>encounterPocket(pocketActive)}
               onTrialEnd={won=>show(finishPocketTrial(stageRef.current,performance.now(),pocketActive,won))}
               language={languageMode==='ENGLISH'?'en':'ja'}/> : game.action ? <ActionBoard routeEnabled={stage.tag==='play'&&!paused} onTraceSubmit={points=>show(submitRocketTrace(stageRef.current,performance.now(),points))} onRouteDrop={(piece,slot)=>show(dropNotebookRoute(stageRef.current,performance.now(),piece,slot))} key={`${roundNumber}-${activeKey}`} entry={stage.round.entry} state={stage.round.state}
@@ -536,6 +539,7 @@ export default function AfterSchoolRush({
             <h2>{l('一時停止', 'Paused', 'いちじていし')}</h2>
             <p>{gameText(languageMode, stage.round.entry.game.cue)}</p>
             <small>{l('スティックで移動・選択、Aで操作、Bで補助。矢印キーとZ・Xにも対応。', 'Move or choose with the stick, act with A, use B for the second action. Keyboard: arrows + Z / X.', 'スティックで いどう・せんたく、Aでそうさ、Bでほじょ。やじるしキーとZ・Xもつかえる。')}</small>
+            {pocketActive&&<button type="button" className="asr-pocket-palette" aria-pressed={pocketPalette==='pocket'} onClick={togglePocketPalette}>{pocketPalette==='pocket'?l('画面色：ポケットカラー','LCD: Pocket color','がめんいろ：ポケットカラー'):l('画面色：モノクロ','LCD: Monochrome','がめんいろ：モノクロ')}</button>}
             <button type="button" className="asr-primary" data-asr-resume data-gamepad-initial-choice
               onClick={() => show(pause(stageRef.current, performance.now()))}>{l('続ける', 'Resume', 'つづける')}</button>
             <button type="button" className="asr-secondary" onClick={() => show({ tag: 'lobby' })}>

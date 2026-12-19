@@ -1,24 +1,24 @@
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import {HOLLOW_W,HOLLOW_H,HOLLOW_LEFT,HOLLOW_RIGHT,HOLLOW_A,HOLLOW_B,loadHollowCore,hollowSnapshot,type HollowCore} from './hollowCore';
-import {renderHollow} from './hollowVisual';
+import {renderHollow,type HollowPalette} from './hollowVisual';
 import './hollow.css';
 
 const TEXT=['準備','くぼみを探そう','押しつぶされた','もう一度遊べる'];
 const KEY:Readonly<Record<string,number>>={ArrowLeft:HOLLOW_LEFT,ArrowRight:HOLLOW_RIGHT,a:HOLLOW_LEFT,d:HOLLOW_RIGHT,z:HOLLOW_A,x:HOLLOW_B};
 export type HollowDeviceSlots={lcd:ReactNode;directions:[ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu:ReactNode;native:true;compact:boolean};
 type Props={
-  onBack?:()=>void;seed?:number;coreUrl?:string;embedded?:boolean;paused?:boolean;
+  onBack?:()=>void;seed?:number;coreUrl?:string;embedded?:boolean;paused?:boolean;palette?:HollowPalette;
   renderDevice?:(slots:HollowDeviceSlots)=>ReactNode;
   goalScore?:number;onPlayable?:()=>void;onScore?:(score:number)=>void;onEnd?:(success:boolean)=>void;onCue?:(mask:number)=>void;
 };
 
-export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,goalScore,onPlayable,onScore,onEnd,onCue,renderDevice}:Props){
+export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,goalScore,onPlayable,onScore,onEnd,onCue,renderDevice,palette='original'}:Props){
   const panel=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<HollowCore|null>(null);
   const holding=useRef(new Map<string,number>()),pulse=useRef(0),phaseRef=useRef(0),trialResult=useRef<boolean|null>(null),seen=useRef(false);
   const [ready,setReady]=useState(false),[failed,setFailed]=useState(false),[phase,setPhase]=useState(0),[pause,setPause]=useState(false);
   const [record,setRecord]=useState(0),[passed,setPassed]=useState(false);
   const [liveScore,setLiveScore]=useState(0),[cycle,setCycle]=useState(1);
-  const local=useRef({paused:paused||pause,onPlayable,onScore,onEnd,onCue});local.current={paused:paused||pause,onPlayable,onScore,onEnd,onCue};
+  const local=useRef({paused:paused||pause,onPlayable,onScore,onEnd,onCue,palette});local.current={paused:paused||pause,onPlayable,onScore,onEnd,onCue,palette};
   const press=(name:string,mask:number)=>{holding.current.set(name,mask);pulse.current|=mask;};
   const release=(name:string)=>holding.current.delete(name);
   const toggle=()=>{holding.current.clear();pulse.current=0;setPause(v=>!v);};
@@ -61,7 +61,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
       if(lastBest!==state.best){lastBest=state.best;setRecord(state.best);}
       if(lastCycle!==state.cycle){lastCycle=state.cycle;setCycle(state.cycle);}
       if(phaseRef.current!==state.phase){phaseRef.current=state.phase;setPhase(state.phase);}
-      renderHollow(g,state,local.current.paused?'PAUSE':trialResult.current===true?'CLEAR':undefined);
+      renderHollow(g,state,local.current.paused?'PAUSE':trialResult.current===true?'CLEAR':undefined,local.current.palette);
       raf=requestAnimationFrame(paint);
     };
     setReady(false);setFailed(false);setPhase(0);setRecord(0);setPassed(false);setLiveScore(0);setCycle(1);
