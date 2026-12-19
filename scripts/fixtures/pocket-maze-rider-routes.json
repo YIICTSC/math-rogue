@@ -1,0 +1,42 @@
+[
+  {
+    "name": "First Bell",
+    "route": "RRDRRURDR",
+    "floors": 2
+  },
+  {
+    "name": "The Turning Gallery",
+    "route": "LLLULLDDRRDRUURR",
+    "floors": 1
+  },
+  {
+    "name": "Paper Lift",
+    "route": "RRRURRDDRDRRULULDL",
+    "floors": 3
+  },
+  {
+    "name": "Lantern Relay",
+    "route": "DDLLURRURRRDDLLLULUU",
+    "floors": 2
+  },
+  {
+    "name": "Copper Wind",
+    "route": "UURRDDRRDDRRUULLLDDLLUR",
+    "floors": 3
+  },
+  {
+    "name": "The Glass Stacks",
+    "route": "LLLLDDRRRUUURRRRDDRULUR",
+    "floors": 2
+  },
+  {
+    "name": "Archive Switchback",
+    "route": "RDRRDDLULLLDLLURRURRURU",
+    "floors": 3
+  },
+  {
+    "name": "Heart Observatory",
+    "route": "ULLURRDDRRDDRRUURRUULLLDDL",
+    "floors": 4
+  }
+]

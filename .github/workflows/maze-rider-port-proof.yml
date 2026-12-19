@@ -1,0 +1,41 @@
+name: Maze-Rider licensed core proof
+on:
+  push:
+    branches: [codex/pocket-maze-rider-native]
+    paths:
+      - 'vendor/maze-rider/**'
+      - 'vendor/maze-rider-web/**'
+      - 'scripts/*pocket-maze-rider*'
+      - 'scripts/fixtures/pocket-maze-rider-*'
+      - 'public/arcade/maze-rider/**'
+      - 'public/licenses/freezingsnail-maze-rider-MIT.txt'
+      - '.github/workflows/maze-rider-port-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+            vendor/maze-rider
+            vendor/maze-rider-web
+            public/arcade/maze-rider
+            public/licenses
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify movement, all eight new mazes, and the reproducible licensed kernel
+        run: |
+          MAZE_NATIVE=1 sh scripts/build-pocket-maze-rider.sh /tmp/maze-native
+          sh scripts/build-pocket-maze-rider.sh /tmp/maze-port.wasm
+          node scripts/test-pocket-maze-rider.mjs /tmp/maze-native /tmp/maze-port.wasm
+          sha256sum /tmp/maze-port.wasm
+          clang++ --version | head -1
+          if [ -f public/arcade/maze-rider/core.wasm ]; then
+            cmp /tmp/maze-port.wasm public/arcade/maze-rider/core.wasm
+          else
+            echo "MAZE_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/maze-port.wasm)"
+          fi

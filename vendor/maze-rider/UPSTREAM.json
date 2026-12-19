@@ -1,0 +1,104 @@
+{
+  "repository": "https://github.com/FreezingSnail/Maze-Rider",
+  "commit": "ceac94d301f97e0bcf91a3df158e5283942ce1f7",
+  "catalogTitle": "Maze Runner",
+  "catalogId": "Action/MazeRunner.hex",
+  "license": "MIT",
+  "extracts": {
+    "tile-symbols.inc": {
+      "source": "SRC/uniCycle/Quads.h",
+      "blob": "be978af2427a160a7090a5ad09177b7a322e9526",
+      "lines": [
+        [
+          4,
+          45
+        ]
+      ],
+      "sha256": "801a8c7c8b9c67a36bd418f625fa9139c9757719e214d39f7e7da074b95df181"
+    },
+    "grid-coordinates.inc": {
+      "source": "SRC/uniCycle/utils.h",
+      "blob": "3cd15738e6bf08a96699fa4143129c75e210f0a4",
+      "lines": [
+        [
+          6,
+          49
+        ]
+      ],
+      "sha256": "07ff3d8eb2987324de2484fe5067c56d0352e536d7469a357c70778db7d7c049"
+    },
+    "character-class.inc": {
+      "source": "SRC/uniCycle/Character.h",
+      "blob": "869284b7ec2334d06f8d9e5a441bcffc8b59b2e4",
+      "lines": [
+        [
+          7,
+          31
+        ]
+      ],
+      "sha256": "6efa93cb5f6d1a1088e1bffc7e458efe5bcb174094480693f2556983aa171ef0"
+    },
+    "character-rules.inc": {
+      "source": "SRC/uniCycle/Character.cpp",
+      "blob": "46cadf88d28c4d9b98069588343a27c6f7bf0731",
+      "lines": [
+        [
+          7,
+          7
+        ],
+        [
+          15,
+          57
+        ],
+        [
+          64,
+          82
+        ]
+      ],
+      "sha256": "e3cfd1bafe643e4f75110b747cd147c85b9dc336c766474b6ccc82f6a0acbf0d"
+    },
+    "tile-interpreter.inc": {
+      "source": "SRC/uniCycle/TileInterpreter.cpp",
+      "blob": "7b43e2b990651f12950dce11387cbd0838f84174",
+      "lines": [
+        [
+          6,
+          50
+        ]
+      ],
+      "sha256": "54442d09368eb616a7bd6d09f93419e13c9e64ed136797eccb90b9f6e8d6bcd9"
+    },
+    "engine-rules.inc": {
+      "source": "SRC/uniCycle/GameEngine.cpp",
+      "blob": "c72b46de9faa4635eb84c215b41a6765ea18c92e",
+      "lines": [
+        [
+          33,
+          110
+        ],
+        [
+          128,
+          139
+        ],
+        [
+          147,
+          161
+        ],
+        [
+          227,
+          245
+        ],
+        [
+          255,
+          300
+        ]
+      ],
+      "sha256": "e3100d9d60d925193bb5570466e4aa532ef5fb13e8acb69ec50a0b47119842d8"
+    },
+    "LICENSE": {
+      "source": "LICENSE",
+      "blob": "7af9c95f2fcaec9a5470bf01774a29c5736dae66",
+      "sha256": "42774582d7682300f09d22d245c3bfb5fb70a7be43b4537865de393e1e7e4e43"
+    }
+  }
+}
