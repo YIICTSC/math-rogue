@@ -70,7 +70,7 @@ const wrongPlans={
 const display=(s,now)=>s.round.entry.game.mechanic.display(s.round.state,{now,before:now,dt:0});
 for(const seed of [0,1,12345,0xffffffff])for(const tierFloor of [1,33]){
  let ready=E.start({kind:'rush'},0,seed),seen=new Set();
- for(let j=0;j<80&&seen.size<8;j++,ready=advance(ready)){
+ for(let j=0;j<240&&seen.size<8;j++,ready=advance(ready)){
   const e=ready.round.entry,id=e.game.id;
   if(ready.run.number<tierFloor||e.game.action||seen.has(id)||E.POCKET_RUSH_ENTRIES.some(p=>p.game.id===id))continue;
   seen.add(id);const playing=begin(ready);
