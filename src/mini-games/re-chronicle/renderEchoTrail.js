@@ -56,12 +56,12 @@ export function drawEchoTrail(r,g,width,motion){
   for(let u=x+11;u<x+w-8;u+=23)brush.rect(u,y+4,4,4,active?glass[3]:gold[3]);
  }
  const {x,y}=ECHO_TRAIL_MIRRORS[id];if(inView(x,y)){
-  brush.line(x,y-11,x,y,7,gold[2]);brush.disc(x,y-33,22,gold[2]);brush.disc(x,y-33,18,active?glass[3]:wax[2]);
+  brush.line(x,y-11,x,y,7,gold[2]);brush.circle(x,y-33,22,gold[2]);brush.circle(x,y-33,18,active?glass[3]:wax[2]);
   brush.line(x-12,y-44,x+9,y-23,3,active?glass[5]:gold[4]);
   r.addLight({x,y:y-32,color:hexToLinear(active?glass[4]:gold[4]),radius:85,intensity:.55,kind:'point'});
  }
  if(id==='echoWaxRidge'&&active&&!g.progress.echoTrail?.seal&&inView(ECHO_TRAIL_SEAL.x,ECHO_TRAIL_SEAL.y)){
-  const q=ECHO_TRAIL_SEAL;brush.disc(q.x,q.y-32,15,wax[3]);brush.rect(q.x-2,q.y-46,5,29,gold[4]);brush.rect(q.x-11,q.y-34,22,5,gold[4]);
+  const q=ECHO_TRAIL_SEAL;brush.circle(q.x,q.y-32,15,wax[3]);brush.rect(q.x-2,q.y-46,5,29,gold[4]);brush.rect(q.x-11,q.y-34,22,5,gold[4]);
  }
  if(motion&&active)for(let j=0;j<8;j++){
   const u=g.camera+(j*73+g.tick*.11)%(width+20),v=g.cameraY+((j*43-g.tick*.12)%345+345)%345;
