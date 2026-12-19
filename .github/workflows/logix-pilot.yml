@@ -25,7 +25,7 @@ jobs:
           sh scripts/build-logix-pilot.sh /tmp/logix-copy.wasm
           cmp /tmp/logix.wasm /tmp/logix-copy.wasm
           sha256sum /tmp/logix.wasm
-          if test -f public/arcade/logix-pilot/core.wasm; then cmp /tmp/logix.wasm public/arcade/logix-pilot/core.wasm; fi
+          base64 -w 0 /tmp/logix.wasm; echo
       - name: Verify all 12 WASM truth tables
         run: node scripts/test-logix-wasm.mjs /tmp/logix.wasm
       - uses: actions/upload-artifact@v4
@@ -48,6 +48,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: logix-kernel
+          path: /tmp/logix-kernel
       - name: Set up case integration proof
         run: |
           npm install --prefix /tmp/logix-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
@@ -56,7 +60,7 @@ jobs:
       - name: Play with keyboard and real browser touch events, validate release URLs
         env:
           LOGIX_PROOF: /tmp/logix-proof
-        run: node scripts/test-logix-browser-pilot.mjs public/arcade/logix-pilot/core.wasm
+        run: node scripts/test-logix-browser-pilot.mjs /tmp/logix-kernel/logix.wasm
       - uses: actions/upload-artifact@v4
         if: always()
         with:

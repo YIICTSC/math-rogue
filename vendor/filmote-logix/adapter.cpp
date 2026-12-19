@@ -85,7 +85,7 @@ void choose(int index){
  level.numberOfOutcomes=static_cast<uint8_t>(1u<<data.nIn);
  for(unsigned i=0;i<level.numberOfOutcomes;i++){
    const unsigned mask=data.mask[i];
-   level.outcome[i]={static_cast<uint8_t>(i&1),static_cast<uint8_t>((i>>1)&1),static_cast<uint8_t>((i>>2)&1),
+   level.outcome[i]={static_cast<uint8_t>(data.nIn>=1?i&1:2),static_cast<uint8_t>(data.nIn>=2?(i>>1)&1:2),static_cast<uint8_t>(data.nIn>=3?(i>>2)&1:2),
     static_cast<uint8_t>(data.nOut>=1?mask&1:2),static_cast<uint8_t>(data.nOut>=2?(mask>>1)&1:2),static_cast<uint8_t>(data.nOut>=3?(mask>>2)&1:2),false};
    values[i]=0;
  }

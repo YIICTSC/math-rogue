@@ -30,6 +30,8 @@ int main(){
  logix_tick(32);logix_tick(40);logix_tick(0);assert(logix_read(12)==0&&logix_read(13)==0);
  test();assert(logix_read(16)&&logix_read(7)==4&&logix_read(2)==2);
  logix_reset(1);assert(logix_open(0));test();assert(!logix_read(16));assert(logix_read(2)==1&&logix_read(7)==3);
+ assert(logix_read(34)==7);tap(32);tap(1);tap(1);tap(1);tap(8);assert(logix_read(3)==4);
+ logix_tick(16);logix_tick(17);logix_tick(0);assert(logix_read(20));test();assert(logix_read(16));
  for(int i=0;i<12;i++){
   logix_reset(13);assert(logix_open(i));
   for(int j=0;j<gateCount[i];j++)assert(logix_gate(solutions[i][j][0],solutions[i][j][1]));
