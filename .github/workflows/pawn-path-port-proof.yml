@@ -34,8 +34,4 @@ jobs:
           node scripts/test-pocket-pawn-path.mjs /tmp/pawn-path-native /tmp/pawn-path.wasm
           sha256sum /tmp/pawn-path.wasm
           clang++ --version | head -1
-          if [ -f public/arcade/pawn-path/core.wasm ]; then
-            cmp /tmp/pawn-path.wasm public/arcade/pawn-path/core.wasm
-          else
-            echo "PAWN_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/pawn-path.wasm)"
-          fi
+          cmp /tmp/pawn-path.wasm public/arcade/pawn-path/core.wasm

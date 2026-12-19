@@ -1,0 +1,26 @@
+.pp-pilot{width:100%;min-width:0;box-sizing:border-box;color:#e9f0ee;background:radial-gradient(ellipse at 50% -15%,#304a4d,#172330 60%,#111926);
+ --pp-pad:clamp(7px,2.2vw,18px);padding:max(var(--pp-pad),env(safe-area-inset-top)) max(var(--pp-pad),env(safe-area-inset-right)) max(var(--pp-pad),env(safe-area-inset-bottom)) max(var(--pp-pad),env(safe-area-inset-left));
+ display:grid;justify-items:center;align-content:start;gap:clamp(4px,1vw,10px);font:13px/1.24 system-ui,sans-serif;font-variant-numeric:tabular-nums;}
+.pp-pilot *{box-sizing:border-box}
+.pp-pilot header,.pp-stats{width:min(100%,680px);margin-inline:auto}
+.pp-pilot header{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:6px}
+.pp-pilot header small{color:#c8e7d9;font-size:clamp(9px,1.8vw,12px);font-weight:740;letter-spacing:.06em}
+.pp-pilot h1{margin:0;color:#ffe6ac;font-size:clamp(16px,3vw,26px);line-height:1.15}
+.pp-stats{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;color:#e6eaea;font-size:clamp(10px,1.5vw,14px)}
+.pp-stats strong,.pp-credit a{color:#ffe6ac}
+.pp-screen{position:relative;aspect-ratio:2;background:#000;overflow:hidden}
+.pp-pilot [data-pocket-native] .pp-screen svg{width:100%;height:100%;display:block;max-height:none;image-rendering:pixelated}
+.pp-message{position:absolute;z-index:1;inset:23% 16% auto;text-align:center;color:#fff;background:#000;border:1px solid #fff;
+ padding:.4em;line-height:1.14;font-size:clamp(10px,2.3vw,18px);font-weight:800;pointer-events:none}
+.pp-message small{display:block;margin-top:.2em;font-size:.70em}
+.pp-message ul{list-style:none;padding:0;margin:0;text-align:left;font-size:.77em}
+.pp-message li[data-pp-option]{font-weight:900;text-decoration:underline}
+.pp-help,.pp-credit{margin:0;color:#c9dfdf;font-size:clamp(9px,1.5vw,12px);text-align:center}
+.pp-option{min-height:44px;min-width:44px;appearance:none;border:1px solid #9bc9bd;border-radius:6px;background:#26444a;color:white;font:inherit;font-weight:bold;padding-inline:.7em}
+.pp-option:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pp-pilot[data-pp-embedded]{padding:4px;background:none;gap:4px}
+.pp-pilot[data-pp-embedded] .pp-stats{width:min(100%,460px)}
+@media(orientation:landscape) and (max-height:440px){
+ .pp-pilot{--pp-pad:5px;gap:4px}
+ .pp-pilot header,.pp-stats{width:min(100%,540px)}
+}
