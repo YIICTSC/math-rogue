@@ -33,8 +33,4 @@ jobs:
           node scripts/test-pocket-ardu-skiing.mjs /tmp/ski-native /tmp/ski-port.wasm
           sha256sum /tmp/ski-port.wasm
           clang++ --version | head -1
-          if [ -f public/arcade/ardu-skiing/core.wasm ]; then
-            cmp /tmp/ski-port.wasm public/arcade/ardu-skiing/core.wasm
-          else
-            echo "SKI_COMPILED_WASM_BASE64=$(base64 -w0 /tmp/ski-port.wasm)"
-          fi
+          cmp /tmp/ski-port.wasm public/arcade/ardu-skiing/core.wasm

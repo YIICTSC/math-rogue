@@ -1,0 +1,7 @@
+Ardu Skiing：雪原スラローム / Ardu Skiing: Snowfield Slalom
+Original steering, flag and score logic ©2026 Frank van de Ven (MIT).
+Upstream: https://github.com/FrankVanDeVen/ArduSkiing/tree/1ee223911be2bb70070179c70ffbcc833e19dc9a
+Complete notice: ../../licenses/frank-van-de-ven-ardu-skiing-MIT.txt
+No original assets/data/header, ROM, device code or EEPROM.
+Build with Ubuntu clang 21.1.8 and scripts/build-pocket-ardu-skiing.sh.
+SHA-256 core.wasm: 16c041163008aedece6b6e4bf17794480b6bc519dd28039880223f9f47ff52d1

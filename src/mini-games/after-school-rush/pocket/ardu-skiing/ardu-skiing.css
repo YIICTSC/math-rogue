@@ -1,0 +1,18 @@
+.ski-pilot{
+ --ski-ink:#f4f8ff;--ski-muted:#c8deed;--ski-bg:#1e324a;
+ width:min(100%,58rem);margin-inline:auto;padding:clamp(.25rem,2vmin,.75rem);box-sizing:border-box;
+ display:grid;justify-items:center;gap:.4rem;overflow:auto;color:var(--ski-ink);
+}
+.ski-pilot header,.ski-stats{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.25rem 1rem;width:min(100%,42rem)}
+.ski-pilot h1{font-size:clamp(1.05rem,4vmin,1.6rem);margin:0}
+.ski-pilot small,.ski-stats,.ski-help,.ski-credit{font-size:clamp(.65rem,2.7vmin,.86rem);color:var(--ski-muted)}
+.ski-pilot .ski-lcd{width:100%;height:100%;display:block;overflow:hidden;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.ski-pilot .ski-help,.ski-pilot .ski-credit{text-align:center;margin:0;max-width:48rem}
+.ski-pilot a{color:#b9e0ff;text-underline-offset:.16em}
+.ski-option{min-height:44px;background:var(--ski-bg);color:var(--ski-ink);border:1px solid #97c2da;border-radius:.4rem;padding:.3rem .7rem}
+.ski-pilot .arduboy-control,.ski-pilot .arduboy-case-reset{touch-action:none}
+.ski-pilot[data-sk-embedded]{padding:.17rem 0;align-content:start}
+@media (orientation:landscape) and (max-height:440px){
+ .ski-pilot{padding-top:.18rem;gap:.19rem}
+ .ski-pilot .ski-help,.ski-pilot .ski-credit{line-height:1.12}
+}
