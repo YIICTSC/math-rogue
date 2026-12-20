@@ -16,7 +16,7 @@ begin(0,1);tick(16);assert.equal(handed(),0,'dry confirmation in interior is ine
 tick(2);tick(2);assert.equal(f(2),2,'held direction is one movement');cancel();tick(2);assert.equal(f(2),3,'cancel releases held edge');
 tap(1);until(()=>count()===1,'capture in visible band');
 assert.equal(f(3),1);assert.equal(handed(),0,'catch alone does not qualify');
-tap(1);tap(1);assert.equal(f(2),0);assert(f(9)<0,'first considered window actually closed');
+tap(1);tap(1);tick();tick();assert.equal(f(2),0);assert(f(9)<0,'first considered window actually closed');
 tap(16);assert.equal(handed(),0);assert.equal(f(3),1,'closed receiver conserves water');
 until(()=>f(9)>3,'wait until receiver opens');
 tap(1);assert.equal(handed(),1,'an outward nudge actually waters the west bed');
