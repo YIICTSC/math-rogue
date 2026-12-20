@@ -1,3 +1,4 @@
+import { nativeDestination, usePocketNativeAudio } from '../nativeAudio';
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { PocketDeviceFrame } from '../../../arduboy/PocketDeviceFrame';
@@ -88,6 +89,7 @@ function Board({frame,mode}:{frame:BreakoutFrame|null;mode:Orientation}) {
 export default function BreakoutVPilot({
   onBack, coreBytes, language='ja', embedded=false, paused:hostPaused=false, onPlayable, onTrialEnd, onScore,
 }:Props) {
+  const pocketAudio=usePocketNativeAudio();
   const [orientation,setOrientation]=useState<Orientation>('cabinet');
   const [fast,setFast]=useState(false),[demo,setDemo]=useState(false),[muted,setMuted]=useState(false);
   const [frame,setFrame]=useState<BreakoutFrame|null>(null), [started,setStarted]=useState(false);
@@ -114,7 +116,7 @@ export default function BreakoutVPilot({
       o.type='sine';o.frequency.setValueAtTime(lost?198:pierce?735:462,t);
       o.frequency.exponentialRampToValueAtTime(lost?98:pierce?1090:623,t+.058);
       g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.0005,t+.082);
-      o.connect(g).connect(context.destination);o.start(t);o.stop(t+.085);
+      o.connect(g).connect(nativeDestination(pocketAudio, context));o.start(t);o.stop(t+.085);
     } catch { /* sound is optional */ }
   };
 

@@ -1,8 +1,10 @@
+import { nativeDestination, type PocketNativeAudio } from '../nativeAudio';
 // Independent wooden lab percussion and resolved balance notes.
 export class BalanceSound {
- private c?:AudioContext;private out?:GainNode;private timer?:ReturnType<typeof setInterval>;enabled=false;
- private tone(note:number,volume:number,sec:number,shape:OscillatorType,offset=0){
-  const c=this.c,out=this.out;if(!c||!out||c.state!=='running')return;
+ private c?:AudioContext;private out?:GainNode;private bgmOut?:GainNode;private timer?:ReturnType<typeof setInterval>;enabled=false;
+ constructor(private readonly scope:PocketNativeAudio|null=null){}
+ private tone(note:number,volume:number,sec:number,shape:OscillatorType,offset=0,music=false){
+  const c=this.c,out=music?this.bgmOut:this.out;if(!c||!out||c.state!=='running')return;
   const o=c.createOscillator(),g=c.createGain(),at=c.currentTime+offset;
   o.type=shape;o.frequency.value=440*2**((note-69)/12);
   g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(volume,at+.016);g.gain.exponentialRampToValueAtTime(.0001,at+sec);
@@ -12,7 +14,10 @@ export class BalanceSound {
   this.enabled=enabled;
   if(!enabled){this.pause();return false;}
   try{this.c??=new AudioContext();
-   if(!this.out){this.out=this.c.createGain();this.out.gain.value=.14;this.out.connect(this.c.destination);}
+   if(!this.out||!this.bgmOut){
+    this.out=this.c.createGain();this.out.gain.value=.14;this.out.connect(nativeDestination(this.scope,this.c));
+    this.bgmOut=this.c.createGain();this.bgmOut.gain.value=.14;this.bgmOut.connect(nativeDestination(this.scope,this.c,'bgm'));
+   }
    await this.resume();return this.c.state==='running';
   }catch{this.enabled=false;return false;}
  }
@@ -20,7 +25,7 @@ export class BalanceSound {
   if(!this.enabled||!this.c)return;await this.c.resume().catch(()=>{});
   if(!this.enabled||this.timer||this.c.state!=='running')return;
   const melody=[60,67,72,67,62,69,74,69,64,67,76,67,65,72,77,72],bass=[36,38,40,41];let i=0;
-  this.timer=setInterval(()=>{const n=i++%16;this.tone(melody[n],.14,.51,'triangle');if(n%4===0)this.tone(bass[n>>2],.08,.66,'sine');},365);
+  this.timer=setInterval(()=>{const n=i++%16;this.tone(melody[n],.14,.51,'triangle',0,true);if(n%4===0)this.tone(bass[n>>2],.08,.66,'sine',0,true);},365);
  }
  pause(){if(this.timer)clearInterval(this.timer);this.timer=undefined;void this.c?.suspend().catch(()=>{});}
  effect(k:number){

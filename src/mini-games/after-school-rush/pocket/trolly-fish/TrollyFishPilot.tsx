@@ -1,3 +1,4 @@
+import { usePocketNativeAudio } from '../nativeAudio';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -41,6 +42,7 @@ function padMask(){
 type Props={languageMode?:LanguageMode;palette?:CourierPalette;embedded?:boolean;paused?:boolean;hostOwnsDeadline?:boolean;coreUrl?:string;
  getSfxLevel?:()=>number;onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;};
 export function TrollyFishPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,hostOwnsDeadline=false,coreUrl,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd;
  const root=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<CourierCore|null>(null);
  const held=useRef(new Map<string,number>()),masks=useRef<number[]>([]),ended=useRef(false);
@@ -80,10 +82,10 @@ export function TrollyFishPilot({languageMode='JAPANESE',palette='original',embe
     const hits=c.tc_read(13),bonus=c.tc_read(16),powers=c.tc_read(19),ac=sound.current;
     if(ac){
      const level=opts.getSfxLevel?.()??0;
-     if(hits>lastHits)courierCue(ac,'parcel',level);
-     if(bonus>lastBonus)courierCue(ac,'bonus',level);
-     if(powers>lastPowers)courierCue(ac,'ability',level);
-     if(phase===P.Clear&&phase!==oldPhase)courierCue(ac,'clear',level);
+     if(hits>lastHits)courierCue(ac,'parcel',level,pocketAudio);
+     if(bonus>lastBonus)courierCue(ac,'bonus',level,pocketAudio);
+     if(powers>lastPowers)courierCue(ac,'ability',level,pocketAudio);
+     if(phase===P.Clear&&phase!==oldPhase)courierCue(ac,'clear',level,pocketAudio);
     }
     lastHits=hits;lastBonus=bonus;lastPowers=powers;
     if(phase===P.Clear&&phase!==oldPhase){

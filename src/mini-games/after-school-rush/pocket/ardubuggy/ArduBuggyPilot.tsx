@@ -1,3 +1,4 @@
+import { usePocketNativeAudio } from '../nativeAudio';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -39,6 +40,7 @@ function padMask(){
 type Props={languageMode?:LanguageMode;palette?:BuggyPalette;embedded?:boolean;paused?:boolean;hostOwnsDeadline?:boolean;coreUrl?:string;
  getSfxLevel?:()=>number;onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;};
 export function ArduBuggyPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,hostOwnsDeadline=false,coreUrl,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd;
  const root=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<BuggyCore|null>(null);
  const held=useRef(new Map<string,number>()),masks=useRef<number[]>([]),ended=useRef(false);
@@ -78,10 +80,10 @@ export function ArduBuggyPilot({languageMode='JAPANESE',palette='original',embed
     const samples=c.ab_read(11),hops=c.ab_read(10),damage=c.ab_read(13),ac=sound.current;
     if(ac){
      const level=opts.getSfxLevel?.()??0;
-     if(samples>lastSamples)buggyCue(ac,'measure',level);
-     if(hops>lastHops)buggyCue(ac,'hop',level);
-     if(damage>lastDamage)buggyCue(ac,'hit',level);
-     if(phase===P.Clear&&phase!==oldPhase)buggyCue(ac,'clear',level);
+     if(samples>lastSamples)buggyCue(ac,'measure',level,pocketAudio);
+     if(hops>lastHops)buggyCue(ac,'hop',level,pocketAudio);
+     if(damage>lastDamage)buggyCue(ac,'hit',level,pocketAudio);
+     if(phase===P.Clear&&phase!==oldPhase)buggyCue(ac,'clear',level,pocketAudio);
     }
     lastSamples=samples;lastHops=hops;lastDamage=damage;
     if(phase===P.Clear&&phase!==oldPhase){

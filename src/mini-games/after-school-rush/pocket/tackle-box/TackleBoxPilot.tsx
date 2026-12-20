@@ -1,3 +1,4 @@
+import { nativeDestination, usePocketNativeAudio } from '../nativeAudio';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -57,6 +58,7 @@ type Props={
 };
 export function TackleBoxPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,seed,coreUrl,sfxVolume,hostOwnsDeadline=false,
  onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd;
  const root=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<TackleCore|null>(null);
  const held=useRef(new Map<string,number>()),masks=useRef<number[]>([]),ended=useRef(false);
@@ -77,7 +79,7 @@ export function TackleBoxPilot({languageMode='JAPANESE',palette='original',embed
   const chords=phase===P.Caught?[523,659,784]:phase===P.Reel?[698,932]:phase===P.Escaped?[349,262]:[392];
   chords.forEach((freq,i)=>{const osc=a.createOscillator(),g=a.createGain(),now=a.currentTime+i*.065;
    osc.type='triangle';osc.frequency.value=freq;g.gain.setValueAtTime(.055*gain,now);g.gain.exponentialRampToValueAtTime(.001,now+.16);
-   osc.connect(g);g.connect(a.destination);osc.start(now);osc.stop(now+.17);});
+   osc.connect(g);g.connect(nativeDestination(pocketAudio, a));osc.start(now);osc.stop(now+.17);});
  }
  function setBit(id:string,bit:number,down:boolean){
   if(down&&(!core.current||live.current.paused||ended.current))return;

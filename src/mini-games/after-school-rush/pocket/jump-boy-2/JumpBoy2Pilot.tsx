@@ -1,3 +1,4 @@
+import { usePocketNativeAudio } from '../nativeAudio';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -51,6 +52,7 @@ type Props={languageMode?:LanguageMode;palette?:JumpInk;embedded?:boolean;paused
 type View={scene:JumpScene;stage:number;unlocked:number;phase:number;pause:boolean;key:boolean;enemy:boolean};
 const startView:View={scene:'cover',stage:0,unlocked:1,phase:0,pause:false,key:false,enemy:false};
 export function JumpBoy2Pilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,renderDevice,onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd,body=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null);
  const held=useRef(new Map<string,number>()),pulse=useRef(0),ready=useRef(false),ended=useRef(false),clear=useRef<()=>void>(()=>{});
  const audio=useRef<JumpAudio|null>(null),recent=useRef({m:0,t:-1000}),manualPause=useRef(false);
@@ -161,7 +163,7 @@ export function JumpBoy2Pilot({languageMode='JAPANESE',palette='original',embedd
  return <section className="jump-boy-2-pilot arduboy-device" tabIndex={0} ref={body} lang={languageMode==='ENGLISH'?'en':'ja'} data-jb2-trial={trial||undefined}
   aria-label={t(C.title)} onKeyDown={e=>keyboard(e,true)} onKeyUp={e=>keyboard(e,false)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))clear.current();}}>
   {!embedded&&<header>{onBack&&<button type="button" onClick={onBack}>{t(C.back)}</button>}<h1>{t(C.title)} <small>{t(C.edition)}</small></h1>
-   <button type="button" aria-pressed={music} onClick={()=>{audio.current??=new JumpAudio();void audio.current.set(!music).then(setMusic);}}>{t(C.music)}</button>
+   <button type="button" aria-pressed={music} onClick={()=>{audio.current??=new JumpAudio(pocketAudio);void audio.current.set(!music).then(setMusic);}}>{t(C.music)}</button>
   </header>}
   <figure>{renderDevice?renderDevice(slots):<PocketDeviceFrame {...slots}/>}
    <figcaption aria-live="polite">{view.scene==='select'&&!loading&&!failed&&<strong>{t(rooms[view.stage])} · </strong>}{t(caption)}</figcaption>

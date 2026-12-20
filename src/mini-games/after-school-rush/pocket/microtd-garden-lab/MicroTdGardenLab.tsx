@@ -1,3 +1,4 @@
+import { nativeDestination, usePocketNativeAudio } from '../nativeAudio';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -53,6 +54,7 @@ function padMask(){
  return 0;
 }
 export function MicroTdGardenLab({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd;
  const view=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null);
  const engine=useRef<MicroCore|null>(null),io=useRef<{input:(n:number)=>void;clear:()=>void;pace:(n:number)=>void}|null>(null);
@@ -74,7 +76,7 @@ export function MicroTdGardenLab({languageMode='JAPANESE',palette='original',emb
    o.type='triangle';o.frequency.setValueAtTime(frequency,t);
    v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.027*g+.0001,t+.014);
    v.gain.exponentialRampToValueAtTime(.0001,t+.17);
-   o.connect(v);v.connect(a.destination);o.start(t);o.stop(t+.185);
+   o.connect(v);v.connect(nativeDestination(pocketAudio, a));o.start(t);o.stop(t+.185);
   });
  }
  const change=(id:string,bit:number,down:boolean)=>{

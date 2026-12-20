@@ -288,6 +288,7 @@ class AudioService {
   private htmlSfxLevels = new WeakMap<HTMLAudioElement, number>();
   private htmlSfxBakedLevels = new WeakMap<HTMLAudioElement, number>();
   private miniRushGeneration = 0;
+  private readonly nativePocketSettingsListeners = new Set<() => void>();
   private rpgHeroVoice: {theme:'high-school'|'magic';heroId:string}|null=null;
   public setRpgHeroVoice(voice:{theme:'high-school'|'magic';heroId:string}|null){this.rpgHeroVoice=voice;}
   public playRpgHeroVoice(action:'attack'|'damage'|'skill'|'finish'|'defeat'='attack'){const voice=this.rpgHeroVoice;if(!voice)return Promise.resolve(false);if(voice.theme==='high-school')return this.playHighSchoolVoiceFile(voice.heroId,`${action==='skill'?'power':action}-${Math.floor(Math.random()*5)+1}`);return this.redirectMagicHeroVoice(voice.heroId,action==='damage'?'damage':action==='skill'?'spell':'attack');}
@@ -378,7 +379,7 @@ class AudioService {
   constructor() {}
 
   private getEffectiveBgmVolume() {
-      if (this.bgmMode === 'STUDY' || this.bgmSilencers.size || (this.isBgmPaused && !this.pausedForAppBackground)) return 0;
+      if (this.bgmMode === 'STUDY' || this.bgmSilencers.size || this.currentBgmScene()?.silent || (this.isBgmPaused && !this.pausedForAppBackground)) return 0;
       return this.bgmVolume * this.bgmDuckMultiplier * (this.flightRadioChannel ? 0.55 : 1);
   }
 
@@ -422,6 +423,7 @@ class AudioService {
       this.applyBgmVolume(true);
       this.applySfxVolume(true);
       this.applyVoiceVolume(true);
+      this.notifyNativePocketAudioSettings();
   }
 
   private parseBgmSequenceEntry(entry: string): { theme?: BgmThemeId; type: string } {
@@ -547,6 +549,7 @@ class AudioService {
       if (this.bgmMode === normalizedMode) return;
       const wasEnabled = this.bgmMode !== 'STUDY';
       this.bgmMode = normalizedMode;
+      this.notifyNativePocketAudioSettings();
       if (wasEnabled !== (normalizedMode !== 'STUDY')) {
           for (const listener of this.bgmEnabledListeners) listener(normalizedMode !== 'STUDY');
       }
@@ -717,6 +720,7 @@ class AudioService {
   public setBgmVolume(volume: number) {
       this.bgmVolume = Math.max(0, Math.min(1.5, volume));
       this.applyBgmVolume();
+      this.notifyNativePocketAudioSettings();
   }
 
   public getBgmVolume() {
@@ -783,6 +787,7 @@ class AudioService {
   public setSfxVolume(volume: number) {
       this.sfxVolume = Math.max(0, Math.min(1.5, volume));
       this.applySfxVolume();
+      this.notifyNativePocketAudioSettings();
   }
 
   private applyHtmlSfxVolume(name: string, audio: HTMLAudioElement) {
@@ -833,6 +838,16 @@ class AudioService {
 
   public getSfxVolume() {
       return this.sfxVolume;
+  }
+
+  /** Independent native-game audio is controlled by global levels, not by a shared BGM scene's silence. */
+  public subscribeNativePocketAudioSettings(listener: () => void) {
+      this.nativePocketSettingsListeners.add(listener);
+      return () => { this.nativePocketSettingsListeners.delete(listener); };
+  }
+
+  private notifyNativePocketAudioSettings() {
+      for (const listener of this.nativePocketSettingsListeners) listener();
   }
 
   public getRhythmAudioState() {
@@ -1512,21 +1527,28 @@ class AudioService {
   }
 
   // Scene scopes pin assets without modifying the user's saved BGM preferences.
-  private bgmScenes = new Map<symbol, {type: Parameters<AudioService['playBGM']>[0]; options: BgmPlaybackOptions; priority: number}>();
+  private bgmScenes = new Map<symbol, {type: Parameters<AudioService['playBGM']>[0]; options: BgmPlaybackOptions; priority: number; silent: boolean}>();
   public acquireBgmScene(type: Parameters<AudioService['playBGM']>[0], options: BgmPlaybackOptions, priority = 10) {
       const token = Symbol('bgm-scene');
       const previous = this.getCurrentBgmPlayback();
-      this.bgmScenes.set(token, {type, options, priority});
+      this.bgmScenes.set(token, {type, options, priority, silent: false});
       void this.playBGM(type, true, options);
+      this.applyBgmVolume(true);
       const release = () => {
           if (!this.bgmScenes.delete(token)) return;
           const scene = this.currentBgmScene();
-          if (scene) { void this.playBGM(scene.type, true, scene.options); return; }
+          if (scene) { void this.playBGM(scene.type, true, scene.options); this.applyBgmVolume(true); return; }
           if (previous) void this.playBGM(previous.type as Parameters<AudioService['playBGM']>[0], previous.loop, previous.options)
               .then(() => { if (previous.paused && this.getCurrentBgmType() === previous.type) void this.pauseBGM(); });
           else this.stopBGM();
+          this.applyBgmVolume(true);
       };
-      return Object.assign(release, { update: (nextType: Parameters<AudioService['playBGM']>[0], nextOptions: BgmPlaybackOptions) => {
+      return Object.assign(release, { setSilent: (silent: boolean) => {
+          const entry = this.bgmScenes.get(token);
+          if (!entry || entry.silent === silent) return;
+          entry.silent = silent;
+          if (this.currentBgmScene() === entry) this.applyBgmVolume(true);
+      }, update: (nextType: Parameters<AudioService['playBGM']>[0], nextOptions: BgmPlaybackOptions) => {
           const entry = this.bgmScenes.get(token);
           if (!entry) return;
           entry.type = nextType; entry.options = nextOptions;

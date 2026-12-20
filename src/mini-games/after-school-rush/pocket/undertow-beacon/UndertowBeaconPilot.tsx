@@ -1,3 +1,4 @@
+import { usePocketNativeAudio } from '../nativeAudio';
 import {useEffect,useRef,useState,type ReactNode,type PointerEvent,type KeyboardEvent} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -50,6 +51,7 @@ function pad(){
  }catch{return 0;}
 }
 export function UndertowBeaconPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,renderDevice,onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd,body=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),queue=useRef<number[]>([]);
  const audio=useRef<BeaconAudio|null>(null),active=useRef(false),ended=useRef(false),clearKeys=useRef<()=>void>(()=>{}),lastPointer=useRef({m:0,t:-1000});
  const live=useRef({languageMode,palette,paused,onPlayable,onTrialEnd,onScore});live.current={languageMode,palette,paused,onPlayable,onTrialEnd,onScore};
@@ -151,7 +153,7 @@ export function UndertowBeaconPilot({languageMode='JAPANESE',palette='original',
  return <section className="undertow-beacon-pilot arduboy-device" tabIndex={0} ref={body} lang={languageMode==='ENGLISH'?'en':'ja'} data-undertow-trial={trial||undefined}
   aria-label={t(C.title)} onKeyDown={keyboard} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))clearKeys.current();}}>
   {!embedded&&<header>{onBack&&<button type="button" onClick={onBack}>{t(C.back)}</button>}<h1>{t(C.title)} <small>{t(C.edition)}</small></h1>
-   <button type="button" aria-pressed={music} onClick={()=>{audio.current??=new BeaconAudio();void audio.current.set(!music).then(setMusic);}}>{t(C.music)}</button>
+   <button type="button" aria-pressed={music} onClick={()=>{audio.current??=new BeaconAudio(pocketAudio);void audio.current.set(!music).then(setMusic);}}>{t(C.music)}</button>
   </header>}
   <figure>{renderDevice?renderDevice(slots):<PocketDeviceFrame {...slots}/> }
    <figcaption aria-live="polite">{view.scene==='select'&&!loading&&!failed&&<strong>{t(rooms[view.stage])} · </strong>}{t(caption)}</figcaption>

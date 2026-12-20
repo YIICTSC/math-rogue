@@ -1,10 +1,12 @@
+import { nativeDestination, type PocketNativeAudio } from '../nativeAudio';
 // Original muted ceramic percussion and a descending workshop theme.
 export class MosaicAudio{
- private ctx:AudioContext|undefined; private volume:GainNode|undefined;
+ private ctx:AudioContext|undefined; private volume:GainNode|undefined;private musicVolume:GainNode|undefined;
  private timer:ReturnType<typeof setInterval>|undefined; private step=0;
  enabled=false;
- private note(i:number,d:number,v:number,type:OscillatorType='sine',wait=0){
-  const c=this.ctx,g=this.volume;if(!c||!g||c.state!=='running')return;
+ constructor(private readonly scope:PocketNativeAudio|null=null){}
+ private note(i:number,d:number,v:number,type:OscillatorType='sine',wait=0,music=false){
+  const c=this.ctx,g=music?this.musicVolume:this.volume;if(!c||!g||c.state!=='running')return;
   const at=c.currentTime+wait,o=c.createOscillator(),a=c.createGain();
   o.type=type;o.frequency.value=440*2**((i-69)/12);
   a.gain.setValueAtTime(0,at);a.gain.linearRampToValueAtTime(v,at+.014);a.gain.exponentialRampToValueAtTime(.0001,at+d);
@@ -15,7 +17,10 @@ export class MosaicAudio{
   if(!enabled){this.suspend();return false;}
   try{
    this.ctx??=new AudioContext();
-   if(!this.volume){this.volume=this.ctx.createGain();this.volume.gain.value=.18;this.volume.connect(this.ctx.destination);}
+   if(!this.volume||!this.musicVolume){
+    this.volume=this.ctx.createGain();this.volume.gain.value=.18;this.volume.connect(nativeDestination(this.scope,this.ctx));
+    this.musicVolume=this.ctx.createGain();this.musicVolume.gain.value=.18;this.musicVolume.connect(nativeDestination(this.scope,this.ctx,'bgm'));
+   }
    await this.resume();return this.ctx.state==='running';
   }catch{this.enabled=false;return false;}
  }
@@ -27,7 +32,7 @@ export class MosaicAudio{
   const low=[38,41,34,43];this.step=0;
   this.timer=setInterval(()=>{
    const i=this.step++%tune.length;
-   this.note(tune[i],.58,.09,'sine');if(i%4===0)this.note(low[i/4],.78,.075,'triangle');
+   this.note(tune[i],.58,.09,'sine',0,true);if(i%4===0)this.note(low[i/4],.78,.075,'triangle',0,true);
   },445);
  }
  suspend(){if(this.timer){clearInterval(this.timer);this.timer=undefined;}void this.ctx?.suspend().catch(()=>{});}

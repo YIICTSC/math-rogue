@@ -1,3 +1,4 @@
+import { nativeDestination, usePocketNativeAudio } from '../nativeAudio';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -57,6 +58,7 @@ const motif:Readonly<Record<number,readonly number[]>>={
 };
 export function LagunitaLakeshore({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,getSfxLevel,
  onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd;
  const section=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<LakeCore|null>(null);
  const held=useRef(new Map<string,number>()),queue=useRef<number[]>([]),dead=useRef(false);
@@ -93,7 +95,7 @@ export function LagunitaLakeshore({languageMode='JAPANESE',palette='original',em
    o.type=event===6?'triangle':'sine';o.frequency.setValueAtTime(frequency,delay);
    v.gain.setValueAtTime(.0001,delay);v.gain.exponentialRampToValueAtTime(.075*gain+.0001,delay+.012);
    v.gain.exponentialRampToValueAtTime(.0001,delay+.15);
-   o.connect(v);v.connect(a.destination);o.start(delay);o.stop(delay+.16);
+   o.connect(v);v.connect(nativeDestination(pocketAudio, a));o.start(delay);o.stop(delay+.16);
   });
  }
  useEffect(()=>{

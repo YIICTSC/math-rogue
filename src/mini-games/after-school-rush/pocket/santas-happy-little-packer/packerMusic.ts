@@ -1,3 +1,4 @@
+import { nativeDestination, type PocketNativeAudio } from '../nativeAudio';
 // Original two-part winter motif. Opt-in for full edition; embedded Rush never starts another BGM.
 export class WinterCargoMusic {
  private ctx:AudioContext|null=null;
@@ -5,23 +6,24 @@ export class WinterCargoMusic {
  private next=0;
  private index=0;
  enabled=false;
+ constructor(private readonly scope:PocketNativeAudio|null=null){}
  private melody=[67,-1,74,76,69,-1,72,74,64,67,69,72,62,-1,67,-1];
  private bass=[48,48,55,55,53,53,50,50];
- private note(pitch:number,when:number,len:number,gainValue:number,type:OscillatorType='triangle'){
+ private note(pitch:number,when:number,len:number,gainValue:number,type:OscillatorType='triangle',music=false){
   const ctx=this.ctx;if(!ctx||pitch<0)return;
   const osc=ctx.createOscillator(),gain=ctx.createGain();
   osc.type=type;osc.frequency.value=440*2**((pitch-69)/12);
   gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(gainValue,when+.016);
   gain.gain.exponentialRampToValueAtTime(.0001,when+len);
-  osc.connect(gain).connect(ctx.destination);osc.start(when);osc.stop(when+len+.02);
+  osc.connect(gain).connect(nativeDestination(this.scope,ctx,music?'bgm':'sfx'));osc.start(when);osc.stop(when+len+.02);
  }
  private pump(){
   const ctx=this.ctx;if(!this.enabled||!ctx||ctx.state!=='running')return;
   if(this.next<ctx.currentTime)this.next=ctx.currentTime+.04;
   while(this.next<ctx.currentTime+.18){
    const i=this.index++%this.melody.length;
-   this.note(this.melody[i],this.next,.20,.023);
-   if(i%2===0)this.note(this.bass[i/2],this.next,.33,.013,'sine');
+   this.note(this.melody[i],this.next,.20,.023,'triangle',true);
+   if(i%2===0)this.note(this.bass[i/2],this.next,.33,.013,'sine',true);
    this.next+=.25;
   }
  }

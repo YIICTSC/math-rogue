@@ -4,7 +4,7 @@ import {isLicensedPocketKey,readWavePocket,saveWavePocket,type LicensedPocketKey
 import { SpirePilot } from './pocket/spire/SpirePilot';
 import { SPIRE_KEY,SPIRE_TRIAL_SCORE,readSpireProgress,saveSpireProgress,type SpireProgress } from './pocket/spire/spireEntry';
 import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MiniGameComponentProps } from '../../components/MiniGameRouter';
 import MiniGameProblemChallenge from '../../components/MiniGameProblemChallenge';
 import { useGameplayGamepad, PAD } from '../../hooks/useGameplayGamepad';
@@ -16,6 +16,8 @@ import { Sprite, type Localize } from './art';
 import { POCKET_RUSH_BEST_KEY } from './rules';
 import { POCKET_GENRES,POCKET_GENRE_IDS,POCKET_ORIGINS,pocketList,type PocketGenre } from './pocket/genreCatalog';
 import { TITLE_TRACK, musicFor } from './music';
+import { PocketNativeAudio, PocketNativeAudioContext } from './pocket/nativeAudio';
+import { nativeOwnsRushAudio } from './rushAudioOwnership';
 import {
   finishSpireTrial, finishPocketTrial, difficulty, MAX_MISSES, RUSH_BLOCK, isSpeedUp, remainingTime, resumeAfterStudy, pause, startPocketRush, step, type Stage,
 } from './engine';
@@ -37,10 +39,21 @@ function readBest() {
   }
 }
 
-export default function AfterSchoolRush({
+export default function AfterSchoolRush(props:MiniGameComponentProps) {
+  const [nativeAudio] = useState(() => new PocketNativeAudio(() => {
+    const levels = audioService.getRhythmAudioState();
+    return { bgm: levels.active && audioService.getBgmMode() !== 'STUDY' ? levels.volume : 0,
+      sfx: levels.active ? levels.sfxVolume : 0 };
+  }));
+  return <PocketNativeAudioContext.Provider value={nativeAudio}>
+    <AfterSchoolRushScene {...props} nativeAudio={nativeAudio}/>
+  </PocketNativeAudioContext.Provider>;
+}
+
+function AfterSchoolRushScene({
   onBack, problemMode = GameMode.MIXED, problemModePool, answerMode, assignment, onAnswerResult,
-  languageMode = 'JAPANESE', debugPreview, isUiPreview,
-}: MiniGameComponentProps) {
+  languageMode = 'JAPANESE', debugPreview, isUiPreview, nativeAudio,
+}: MiniGameComponentProps & {nativeAudio: PocketNativeAudio}) {
   const [stage, setStage] = useState<Stage>({ tag: 'lobby' });
   useRecentMiniGameGameplay(stage.tag === 'play');
   const stageRef = useRef(stage);
@@ -48,6 +61,7 @@ export default function AfterSchoolRush({
   const rootRef = useRef<HTMLElement>(null);
   const audioWarning = useRef(false);
   const music = useRef<ReturnType<typeof audioService.acquireBgmScene> | null>(null);
+  const cabinetWasAudibleOwner = useRef(false);
   const quizOffset = useRef(0);
   const [quizCorrect, setQuizCorrect] = useState<number | null>(null);
   const [learning, setLearning] = useState({ correct: 0, answered: 0 });
@@ -91,10 +105,27 @@ export default function AfterSchoolRush({
       if (!audioWarning.current) { audioWarning.current = true; console.warn('Mini Rush audio is temporarily unavailable.', error); }
     }
   }
+  // Close either audio route before a new cabinet or the shell can make a sound.
+  // On return, the layout pass selects the correct shell track before lifting the lease silence.
+  function switchAudioOwner(next: Stage, hasFullCabinet: boolean) {
+    const cabinet = nativeOwnsRushAudio(next, hasFullCabinet, isLicensedPocketKey);
+    if (cabinet && !cabinetWasAudibleOwner.current) {
+      sound(() => { music.current?.setSilent(true); audioService.stopMiniRushAudio(); });
+    }
+    cabinetWasAudibleOwner.current = cabinet;
+    sound(() => nativeAudio.setAudible(cabinet && (hasFullCabinet || next.tag !== 'play' || next.pausedAt === undefined)));
+    return cabinet;
+  }
+  function openLibraryCabinet(id: LicensedPocketKey) {
+    switchAudioOwner(stageRef.current, true);
+    setPocketOpen(id);
+  }
+
   function show(next:Stage){
     if(!mounted.current||next===stageRef.current)return;
     const old=stageRef.current;
     stageRef.current=next;
+    const cabinetOwnsAudio = switchAudioOwner(next, Boolean(pocketOpen));
     setStage(next);
     if(next.tag==='study')setQuizCorrect(null);
     sound(()=>{
@@ -104,7 +135,7 @@ export default function AfterSchoolRush({
         if(next.recovered)audioService.playMiniRushCue('recover');
       }
       if(next.tag==='lobby'||next.tag==='study'||'pausedAt' in next&&next.pausedAt!==undefined)audioService.stopMiniRushAudio();
-      if(next.tag==='play'){
+      if(next.tag==='play'&&!cabinetOwnsAudio){
         const second=Math.ceil(remainingTime(next)/1000),key=next.run.number+':'+second;
         if(second>0&&second<=3&&clockCue.current!==key){clockCue.current=key;audioService.playMiniRushCue('count');}
       }
@@ -133,17 +164,29 @@ export default function AfterSchoolRush({
   const musicTheme = selectedMusic?.options.theme ?? 'high-school';
   const musicMode = selectedMusic?.options.mode;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const options: BgmPlaybackOptions = audioService.getBgmMode() === 'STUDY' ? { theme: 'high-school' }
       : { theme: 'high-school', mode: audioService.getBgmMode() === 'OLD' ? 'OLD' : 'NEW' };
     sound(() => { music.current = audioService.acquireBgmScene(TITLE_TRACK, options, 25); });
-    return () => { const scope = music.current; music.current = null; sound(() => scope?.()); };
-  }, []);
+    const unsubscribe = audioService.subscribeNativePocketAudioSettings(() => sound(() => nativeAudio.refresh()));
+    return () => {
+      unsubscribe();
+      cabinetWasAudibleOwner.current = false;
+      const scope = music.current; music.current = null;
+      sound(() => nativeAudio.setAudible(false));
+      sound(() => scope?.());
+    };
+  }, [nativeAudio]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (switchAudioOwner(stageRef.current, Boolean(pocketOpen))) return;
     const saved = audioService.getBgmMode();
-    sound(() => music.current?.update(musicTrack, { theme: musicTheme, mode: saved === 'STUDY' ? undefined : musicMode ?? (saved === 'OLD' ? 'OLD' : 'NEW') }));
-  }, [musicTrack, musicTheme, musicMode]);
+    const scope = music.current;
+    sound(() => {
+      scope?.update(musicTrack, { theme: musicTheme, mode: saved === 'STUDY' ? undefined : musicMode ?? (saved === 'OLD' ? 'OLD' : 'NEW') });
+      scope?.setSilent(false);
+    });
+  }, [musicTrack, musicTheme, musicMode, stage.tag, paused, pocketOpen]);
 
   useEffect(() => {
     if (!active || paused) return;
@@ -165,6 +208,7 @@ export default function AfterSchoolRush({
   useEffect(() => {
     mounted.current = true;
     const onHide = () => {
+      sound(() => nativeAudio.refresh());
       const current = stageRef.current;
       if (document.hidden && (current.tag === 'play' || current.tag === 'ready' || current.tag === 'feedback') && current.pausedAt === undefined) {
         show(pause(current, performance.now()));
@@ -232,7 +276,7 @@ export default function AfterSchoolRush({
             {archiveRecords.map(entry=>{
               if(!isLicensedPocketKey(entry.key))return null;
               const id=entry.key,meta=POCKET_ORIGINS[id],progress=progressFor(id);
-              return <button key={id} type="button" data-asr-library-entry={id} data-asr-locked={!progress} onClick={()=>{if(progress)setPocketOpen(id);}} disabled={!progress}>
+              return <button key={id} type="button" data-asr-library-entry={id} data-asr-locked={!progress} onClick={()=>{if(progress)openLibraryCabinet(id);}} disabled={!progress}>
                 <Sprite name={entry.game.icon}/>
                 <span className="asr-pocket-shelf-copy">
                   <b>{meta.title}</b><span>{gameText(languageMode,entry.game.title)}</span>

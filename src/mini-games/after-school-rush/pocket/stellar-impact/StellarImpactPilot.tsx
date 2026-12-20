@@ -1,3 +1,4 @@
+import { usePocketNativeAudio } from '../nativeAudio';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -54,6 +55,7 @@ export type StellarSlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode
 type Props={languageMode?:LanguageMode;palette?:StellarInk;embedded?:boolean;paused?:boolean;coreUrl?:string;
  renderDevice?:(slots:StellarSlots)=>ReactNode;onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;};
 export function StellarImpactPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,renderDevice,onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd, body=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null), held=useRef(new Map<string,number>()),pulse=useRef(0);
  const live=useRef({languageMode,palette,paused,onPlayable,onTrialEnd,onScore});live.current={languageMode,palette,paused,onPlayable,onTrialEnd,onScore};
  const [view,setView]=useState(initial),[failed,error]=useState(false),[loading,load]=useState(true),[attempt,retry]=useState(0),[sound,toggleSound]=useState(false);
@@ -164,7 +166,7 @@ export function StellarImpactPilot({languageMode='JAPANESE',palette='original',e
  };
  const audioToggle=()=>{
   if(sound){void audio.current?.set(false);toggleSound(false);return;}
-  audio.current??=new StarSignalAudio();
+  audio.current??=new StarSignalAudio(pocketAudio);
   void audio.current.set(true).then(toggleSound).catch(()=>toggleSound(false));
  };
  const t=(value:Parameters<typeof gameText>[1])=>gameText(languageMode,value);

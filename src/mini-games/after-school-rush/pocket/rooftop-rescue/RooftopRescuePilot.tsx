@@ -1,3 +1,4 @@
+import { nativeDestination, usePocketNativeAudio } from '../nativeAudio';
 import {useEffect,useRef,useState} from 'react';
 import type {PointerEvent} from 'react';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
@@ -74,6 +75,7 @@ function City({f,palette}:{f:RoofFrame|null;palette:Palette}){
 
 export default function RooftopRescuePilot({onBack,coreBytes,language='ja',palette='original',embedded=false,paused=false,seed,
  onPlayable,onTrialEnd,onScore}:RooftopRescueProps){
+ const pocketAudio=usePocketNativeAudio();
  const [f,show]=useState<RoofFrame|null>(null),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
  const [menu,setMenu]=useState(false),[selection,setSelection]=useState(0),[credits,setCredits]=useState(false),[audio,setAudio]=useState(false);
  const [won,setWon]=useState<boolean|null>(null),[pressed,setPressed]=useState(0),[randomSeed]=useState(()=>1+Math.floor(Math.random()*2147483645));
@@ -96,7 +98,7 @@ export default function RooftopRescuePilot({onBack,coreBytes,language='ja',palet
      o.type='triangle';o.frequency.setValueAtTime(event===2?530:268,at);
      o.frequency.exponentialRampToValueAtTime(event===2?810:210,at+.135);
      g.gain.setValueAtTime(.044,at);g.gain.exponentialRampToValueAtTime(.0001,at+.16);
-     o.connect(g).connect(v.destination);o.start(at);o.stop(at+.17);
+     o.connect(g).connect(nativeDestination(pocketAudio, v));o.start(at);o.stop(at+.17);
    }catch{/* optional */}
  };
  const setOpen=(m:boolean)=>{clear();current.current.menu=m;setMenu(m);};

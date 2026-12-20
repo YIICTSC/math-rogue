@@ -1,3 +1,4 @@
+import { usePocketNativeAudio } from '../nativeAudio';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -42,6 +43,7 @@ function padMask(){
 type Props={languageMode?:LanguageMode;palette?:ArchPalette;embedded?:boolean;paused?:boolean;hostOwnsDeadline?:boolean;coreUrl?:string;
  getSfxLevel?:()=>number;onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;};
 export function PixelPortalPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,hostOwnsDeadline=false,coreUrl,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd;
  const root=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<ArchCore|null>(null);
  const held=useRef(new Map<string,number>()),masks=useRef<number[]>([]),ended=useRef(false);
@@ -81,9 +83,9 @@ export function PixelPortalPilot({languageMode='JAPANESE',palette='original',emb
     const cross=c.pa_read(12),grab=c.pa_read(13);const ac=sound.current;
     if(ac){
      const level=opts.getSfxLevel?.()??0;
-     if(cross>previousCross)archCue(ac,c.pa_read(16)===2?'flip':'carry',level);
-     if(grab>previousChip)archCue(ac,'light',level);
-     if(phase===P.Clear&&phase!==oldPhase)archCue(ac,'win',level);
+     if(cross>previousCross)archCue(ac,c.pa_read(16)===2?'flip':'carry',level,pocketAudio);
+     if(grab>previousChip)archCue(ac,'light',level,pocketAudio);
+     if(phase===P.Clear&&phase!==oldPhase)archCue(ac,'win',level,pocketAudio);
     }
     previousCross=cross;previousChip=grab;
     if(phase===P.Clear&&phase!==oldPhase){

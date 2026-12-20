@@ -1,3 +1,4 @@
+import { usePocketNativeAudio } from '../nativeAudio';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
@@ -54,6 +55,7 @@ function wMask(){
  } catch{return 0;}
 }
 export function BananaRockerBalance({languageMode='JAPANESE',palette='original',coreUrl,embedded=false,paused=false,renderDevice,onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd,root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null);
  const mode=useRef({languageMode,palette,paused,onPlayable,onTrialEnd,onScore});mode.current={languageMode,palette,paused,onPlayable,onTrialEnd,onScore};
  const devices=useRef({keys:new Map<string,number>(),pointers:new Map<number,number>(),pulse:0,last:0});
@@ -163,7 +165,7 @@ export function BananaRockerBalance({languageMode='JAPANESE',palette='original',
   aria-label={t(T.title)} onKeyDown={e=>press(e,true)} onKeyUp={e=>press(e,false)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))flush();}}>
   {!embedded&&<header>{onBack&&<button type="button" onClick={onBack}>{t(T.back)}</button>}
    <h1>{t(T.title)}<small>{t(T.edition)}</small></h1>
-   <button type="button" aria-pressed={music} onClick={()=>{audio.current??=new BalanceSound();void audio.current.set(!music).then(setMusic);}}>{t(T.music)}</button>
+   <button type="button" aria-pressed={music} onClick={()=>{audio.current??=new BalanceSound(pocketAudio);void audio.current.set(!music).then(setMusic);}}>{t(T.music)}</button>
   </header>}
   <figure>{renderDevice?renderDevice(slots):<PocketDeviceFrame {...slots}/>}
    <figcaption>{view.scene==='select'&&!load&&!error&&<strong>{t(benches[view.stage])} · </strong>}{t(caption)}</figcaption></figure>
