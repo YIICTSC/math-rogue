@@ -119,7 +119,8 @@ try{
    await page.reload({waitUntil:'domcontentloaded'});await d.want('scene','cover');await d.want('unlocked',2);
    await key(16);await d.want('scene','select');await key(2);await d.want('selection',1);
    await key(4);await d.want('assist',1);await key(16);await d.want('scene','road');await d.want('stage',1);await d.want('auto',1);
-   const gas=await hold(16);await tick(1350);await gas();await tick(40);assert(await d.n('gear')>1,'actual assisted upshift');
+   const gas=await hold(16);try{await reach(async()=>await d.n('gear')>1,'actual assisted upshift');}finally{await gas();}
+   await d.press(32,540,50);await d.want('gear',1);await d.want('speed',0);
    await shot('saved-next-route-assist');
   }else if(kind==='full-mute'){
    await key(4);await d.want('gear',2);
