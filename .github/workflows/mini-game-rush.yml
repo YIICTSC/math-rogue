@@ -70,6 +70,11 @@ on:
       - 'scripts/microtd-garden-native-driver.cpp'
       - 'vendor/drummyfish-microtd/**'
       - 'public/arcade/microtd-garden-lab/**'
+      - 'scripts/test-escaper-droid-archive-*.mjs'
+      - 'scripts/build-escaper-droid-mirror-archive.sh'
+      - 'scripts/fixtures/escaper-droid-archive-route.mjs'
+      - 'vendor/team-arg-escaper-droid/**'
+      - 'public/arcade/escaper-droid-mirror-archive/**'
       - 'scripts/test-ardubuggy-lunar-relay-*.mjs'
       - 'scripts/build-ardubuggy-lunar-relay.sh'
       - 'scripts/fixtures/ardubuggy-lunar-relay-route.mjs'
@@ -169,6 +174,7 @@ jobs:
       - run: node scripts/test-lagunita-lakeshore-wasm.mjs
       - run: node scripts/test-octet-night-pilot-wasm.mjs public/arcade/octet-night-pilot/core.wasm
       - run: node scripts/test-jelliboi-pilot-wasm.mjs public/arcade/jelliboi-pilot/core.wasm
+      - run: node scripts/test-escaper-droid-archive-wasm.mjs public/arcade/escaper-droid-mirror-archive/core.wasm
       - run: node scripts/test-ardubuggy-lunar-relay-wasm.mjs public/arcade/ardubuggy-lunar-relay/core.wasm
       - run: node scripts/test-trolly-fish-pilot-wasm.mjs public/arcade/trolly-fish-pilot/core.wasm
       - run: node scripts/test-downdraft-shaft-wasm.mjs public/arcade/downdraft-shaft/core.wasm
@@ -243,6 +249,8 @@ jobs:
             public/arcade/buck-clockwork
             vendor/drummyfish-microtd
             public/arcade/microtd-garden-lab
+            vendor/team-arg-escaper-droid
+            public/arcade/escaper-droid-mirror-archive
             vendor/nononano-ardubuggy
             public/arcade/ardubuggy-lunar-relay
             vendor/team-arg-trolly-fish
@@ -325,6 +333,20 @@ jobs:
           CLANGXX=clang++-18 sh scripts/build-ardubuggy-lunar-relay.sh "$RUNNER_TEMP/ardubuggy.wasm"
           cmp "$RUNNER_TEMP/ardubuggy.wasm" public/arcade/ardubuggy-lunar-relay/core.wasm
           node scripts/test-ardubuggy-lunar-relay-wasm.mjs "$RUNNER_TEMP/ardubuggy.wasm"
+      - name: Match exact Escaper Droid bytes and pinned two-key rules
+        run: |
+          src='https://raw.githubusercontent.com/T-arg/ID-20-Escaper-Droid/babb96942e33f384edcd2b66a17ee1f5b6b62e66'
+          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/escaper-license"
+          cmp "$RUNNER_TEMP/escaper-license" vendor/team-arg-escaper-droid/COPYING.txt
+          cmp "$RUNNER_TEMP/escaper-license" public/arcade/escaper-droid-mirror-archive/COPYING.txt
+          curl -fSsL --retry 3 "$src/ESCD_AB/collision.h" > "$RUNNER_TEMP/escaper-collision"
+          sed -n '37,57p' "$RUNNER_TEMP/escaper-collision" > "$RUNNER_TEMP/escaper-rule"
+          grep -F 'destRoom == exitRoomLocation' "$RUNNER_TEMP/escaper-rule"
+          grep -F 'player.assets -= need' "$RUNNER_TEMP/escaper-rule"
+          grep -F 'doorsClosedActive' "$RUNNER_TEMP/escaper-rule"
+          CLANGXX=clang++-18 sh scripts/build-escaper-droid-mirror-archive.sh "$RUNNER_TEMP/escaper.wasm"
+          cmp "$RUNNER_TEMP/escaper.wasm" public/arcade/escaper-droid-mirror-archive/core.wasm
+          node scripts/test-escaper-droid-archive-wasm.mjs "$RUNNER_TEMP/escaper.wasm"
   # Keep the existing stable required check name. No failed or skipped shard can
   # make this gate pass, and this workflow does not touch production Pages.
       - name: Match exact MicroTD bytes, creator source and six native gardens

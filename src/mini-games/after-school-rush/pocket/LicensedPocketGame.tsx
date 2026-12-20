@@ -16,6 +16,7 @@ import ArduSkiingPilot from './ardu-skiing/ArduSkiingPilot';
 import LogixPilot from './logix/LogixPilot';
 import { BuckClockwork } from './buck-clockwork/BuckClockwork';
 import { TrollyFishPilot } from './trolly-fish/TrollyFishPilot';
+import { EscaperDroidPilot } from './escaper-droid/EscaperDroidPilot';
 import { FantasyRampageFourLights } from './fantasy-rampage-four-lights/FantasyRampageFourLights';
 import { MicroTdGardenLab } from './microtd-garden-lab/MicroTdGardenLab';
 import { DownDraftShaft } from './downdraft-shaft/DownDraftShaft';
@@ -42,7 +43,7 @@ import { ReverseMermaidHockeyPilot } from './reverse-mermaid-hockey/ReverseMerma
 import { KnightMovePilot } from './knight-move/KnightMovePilot';
 import { RingPuzzlePilot } from './ring-puzzle/RingPuzzlePilot';
 import BreakoutVPilot from './breakout-v/BreakoutVPilot';
-import { HOLLOW_KEY, BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, CLOUD_KEY, ROOFTOP_KEY, MAZE_KEY, JOINERY_KEY, GREENHOUSE_KEY, STARCROSS_KEY, RALLY_KEY, MONTANA_KEY, POCKETCHI_KEY, SKIING_KEY, LOGIX_KEY, KNIGHT_KEY, HOCKEY_KEY, RING_KEY, PACKER_KEY, FLOOR_FALL_KEY, STELLAR_KEY, INCHER_KEY, GO_HOME_SPECIMEN_KEY, TILES_MOSAIC_KEY, STAR_PEG_KEY, DAZZLE_GLASSWIND_KEY, JUMP_BOY_2_KEY, TACKLE_BOX_KEY, UNDERTOW_BEACON_KEY, LAGUNITA_LAKESHORE_KEY, OCTET_NIGHT_KEY, ARDUDEMON_STARVAULT_KEY, BANANA_ROCKER_BALANCE_KEY, ARDUBUGGY_LUNAR_RELAY_KEY, JELLIBOI_LANTERN_TIDE_KEY, BUCK_CLOCKWORK_KEY, PIXELPORTAL_TIDAL_ARCHES_KEY, DOWNDRAFT_SHAFT_KEY, TROLLY_FISH_CURRENT_KEY, MICROTD_GARDEN_LAB_KEY, FANTASY_RAMPAGE_FOUR_LIGHTS_KEY, CLOUD_TRIAL_SEED, ROOFTOP_TRIAL_SEED, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
+import { HOLLOW_KEY, BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, CLOUD_KEY, ROOFTOP_KEY, MAZE_KEY, JOINERY_KEY, GREENHOUSE_KEY, STARCROSS_KEY, RALLY_KEY, MONTANA_KEY, POCKETCHI_KEY, SKIING_KEY, LOGIX_KEY, KNIGHT_KEY, HOCKEY_KEY, RING_KEY, PACKER_KEY, FLOOR_FALL_KEY, STELLAR_KEY, INCHER_KEY, GO_HOME_SPECIMEN_KEY, TILES_MOSAIC_KEY, STAR_PEG_KEY, DAZZLE_GLASSWIND_KEY, JUMP_BOY_2_KEY, TACKLE_BOX_KEY, UNDERTOW_BEACON_KEY, LAGUNITA_LAKESHORE_KEY, OCTET_NIGHT_KEY, ARDUDEMON_STARVAULT_KEY, BANANA_ROCKER_BALANCE_KEY, ARDUBUGGY_LUNAR_RELAY_KEY, JELLIBOI_LANTERN_TIDE_KEY, BUCK_CLOCKWORK_KEY, PIXELPORTAL_TIDAL_ARCHES_KEY, DOWNDRAFT_SHAFT_KEY, TROLLY_FISH_CURRENT_KEY, MICROTD_GARDEN_LAB_KEY, FANTASY_RAMPAGE_FOUR_LIGHTS_KEY, ESCAPER_DROID_MIRROR_ARCHIVE_KEY, CLOUD_TRIAL_SEED, ROOFTOP_TRIAL_SEED, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
 import type {LanguageMode} from '../../../types';
 import { gameText } from '../copy';
 import type {PocketPalette} from './appearance';
@@ -128,6 +129,10 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,seed,palette
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===ARDUBUGGY_LUNAR_RELAY_KEY?
     <ArduBuggyPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+     getSfxLevel={()=>{const audio=audioService.getRhythmAudioState();return audio.active?audio.sfxVolume:0;}}
+     onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
+   id===ESCAPER_DROID_MIRROR_ARCHIVE_KEY?
+    <EscaperDroidPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={()=>{const audio=audioService.getRhythmAudioState();return audio.active?audio.sfxVolume:0;}}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===FANTASY_RAMPAGE_FOUR_LIGHTS_KEY?
