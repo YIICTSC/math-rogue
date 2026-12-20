@@ -10,6 +10,7 @@ on:
       - 'scripts/*starlight-memory-post*'
       - 'scripts/fixtures/starlight-memory-post-rush-driver.mjs'
       - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - 'scripts/test-mini-game-rush-browser.mjs'
 permissions:
   contents: read
 jobs:

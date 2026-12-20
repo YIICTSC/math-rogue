@@ -19,6 +19,7 @@ on:
       - 'scripts/fixtures/little-rook-rush-driver.mjs'
       - 'scripts/fixtures/phase-rail-workshop-driver.mjs'
       - 'scripts/fixtures/starlight-memory-post-rush-driver.mjs'
+      - 'scripts/test-mini-game-rush-browser.mjs'
       - 'scripts/fixtures/sunbeam-sums-rush-driver.mjs'
       - 'scripts/fixtures/windward-flight-rush-driver.mjs'
       - 'scripts/fixtures/snowline-cart-rush-driver.mjs'
