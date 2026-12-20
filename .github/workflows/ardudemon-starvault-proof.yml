@@ -1,0 +1,65 @@
+name: ArduDemon Starvault licensed native and cabinet proof
+on:
+  push:
+    branches: [codex/pocket-ardudemon-starvault]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/sublinear-ardudemon/
+            public/arcade/ardudemon-starvault/
+            scripts/ardudemon-starvault-build.sh
+            scripts/test-ardudemon-starvault-native.mjs
+            scripts/fixtures/ardudemon-starvault-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build deterministic native and Wasm; verify the pinned excerpt
+        run: |
+          ARDUDEMON_NATIVE=1 sh scripts/ardudemon-starvault-build.sh /tmp/star-native
+          sh scripts/ardudemon-starvault-build.sh /tmp/starvault.wasm
+          sha256sum /tmp/starvault.wasm
+          if test -f public/arcade/ardudemon-starvault/core.wasm; then cmp /tmp/starvault.wasm public/arcade/ardudemon-starvault/core.wasm; else base64 -w 0 /tmp/starvault.wasm; echo; fi
+          mkdir /tmp/ardudemon-upstream
+          url='https://raw.githubusercontent.com/sub1inear/ArduDemon/18f34655d8038e0dafc6ceaaf671db4aa545adbd'
+          curl -fsS --retry 2 "$url/src/dungeon.cpp" -o /tmp/ardudemon-upstream/dungeon.cpp
+          curl -fsS --retry 2 "$url/LICENSE.txt" -o /tmp/ardudemon-upstream/LICENSE.txt
+          node scripts/test-ardudemon-starvault-native.mjs /tmp/star-native /tmp/starvault.wasm /tmp/ardudemon-upstream
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            vendor/sublinear-ardudemon/
+            public/arcade/ardudemon-starvault/
+            scripts/ardudemon-starvault-build.sh
+            scripts/test-ardudemon-starvault-browser.mjs
+            scripts/fixtures/ardudemon-starvault-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium fixture
+        run: |
+          test -f public/arcade/ardudemon-starvault/core.wasm || sh scripts/ardudemon-starvault-build.sh
+          npm install --prefix /tmp/star-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/star-fixture/node_modules node_modules
+          /tmp/star-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Prove actual keyboard and touch play, locales and saves
+        env:
+          ARDUDEMON_PROOF: /tmp/ardudemon-proof
+        run: node scripts/test-ardudemon-starvault-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ardudemon-starvault-cabinet-proof
+          path: /tmp/ardudemon-proof
+          if-no-files-found: ignore
