@@ -30,8 +30,8 @@ export function drawTide(c:CanvasRenderingContext2D,scene:TideScene,st:TideFrame
  const [deep,sea,rock,mist,light,sun]=shines[ink==='original'?0:1+stage%4];
  const r=(col:string,x:number,y:number,w=1,h=1)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h);};
  const block=(col:string,x:number,y:number,w:number,h:number)=>{r(col,x,y,w);r(col,x,y+h-1,w);r(col,x,y,1,h);r(col,x+w-1,y,1,h);};
- const txt=(s:string,x:number,y:number,col=light)=>{c.font='bold 6px monospace';c.textBaseline='top';c.fillStyle=col;c.fillText(s,x,y);};
- const word=(n:number,x:number,y:number,col=light,mag=1)=>{
+ const txt=(s:string,x:number,y:number,col:string=light)=>{c.font='bold 6px monospace';c.textBaseline='top';c.fillStyle=col;c.fillText(s,x,y);};
+ const word=(n:number,x:number,y:number,col:string=light,mag=1)=>{
   if(!jp){txt(copy[n][1],x,y,col);return;}
   for(const ch of copy[n][0]){
    if(ch!==' ')kana[ch]?.split('/').forEach((row,j)=>[...row].forEach((b,i)=>{if(b==='1')r(col,x+i*mag,y+j*mag,mag,mag);}));
