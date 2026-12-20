@@ -11,9 +11,12 @@ const blobs=Object.fromEntries(await Promise.all(names.map(async f=>[f,await rea
 const proof=process.env.BUCK_PROOF;
 if(proof)await mkdir(proof,{recursive:true});
 const component=JSON.stringify(resolve('src/mini-games/after-school-rush/pocket/buck-clockwork/BuckClockwork.tsx'));
+const visual=JSON.stringify(resolve('src/mini-games/after-school-rush/pocket/buck-clockwork/buckVisual.ts'));
 const code=[
 'import React from "react"; import {createRoot} from "react-dom/client";',
 'import {BuckClockwork} from '+component+';',
+'import {buckKanaComplete} from '+visual+';',
+'if(!buckKanaComplete()) throw Error("Missing a Clockwork LCD glyph");',
 'const p=new URLSearchParams(location.search),trial=p.has("trial"),host=p.has("host");window.proof={ready:0,verdict:[],score:[],heard:0,back:0};',
 'const audio=OscillatorNode.prototype.start;OscillatorNode.prototype.start=function(...a){window.proof.heard++;return audio.apply(this,a);};',
 'function Entry(){const [lang,setLang]=React.useState(p.has("en")?"ENGLISH":"HIRAGANA"),[tint,setTint]=React.useState("original"),[pause,setPause]=React.useState(false);return <>',
@@ -37,9 +40,10 @@ const address='http://127.0.0.1:'+server.address().port+root, save='learning-rog
 const key={1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'};
 const expected=['','ひだり','みぎ','','うえ','','','','した'];
 try{
- for(const [width,height,mode,touch] of [[1280,800,'campaign',false],[390,844,'win',true],[568,320,'win',true],[320,568,'idle',true],[844,390,'wrong-host',true],[768,420,'accessible',false]]){
-  const trial=mode!=='campaign'&&mode!=='accessible',hold=mode==='wrong-host';
+ for(const [width,height,mode,touch] of [[1280,800,'campaign',false],[390,844,'win',true],[568,320,'win',true],[320,568,'idle',true],[844,390,'wrong-host',true],[768,420,'accessible',false],[844,390,'slow-host',true]]){
+  const trial=mode!=='campaign'&&mode!=='accessible',hold=mode==='wrong-host'||mode==='slow-host';
   const ctx=await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,deviceScaleFactor:1,reducedMotion:mode==='accessible'?'reduce':'no-preference'});
+  if(mode==='slow-host')await ctx.addInitScript(k=>localStorage.setItem(k,JSON.stringify({rate:2,progress:5})),save);
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(12000);
   await page.clock.install({time:new Date('2026-12-18T11:00:00Z')});
   const get=async n=>Number(await page.locator('.buck-clockwork').getAttribute('data-buck-'+n));
@@ -124,6 +128,18 @@ try{
    await prompt();await pulse(7200);await eq('phase',4);await eq('hits',0);await eq('qualified',0);
    const p=await page.evaluate(()=>window.proof);assert.equal(p.ready,0);assert.deepEqual(p.verdict,[false]);assert.equal(p.heard,0);
    await evidence('idle-loss');
+  }else if(mode==='slow-host'){
+   let seen=await prompt();await eq('window',3050);
+   for(let i=0;i<7;i++){
+    seen=await prompt();
+    const now=await get('age'),win=await get('window');
+    await pulse(win-now-80);await tap(seen);
+   }
+   for(let i=0;i<60&&await get('phase')!==5;i++)await pulse(200);
+   await eq('phase',5);await eq('hits',7);await eq('qualified',1);
+   const p=await page.evaluate(()=>window.proof);assert.equal(p.ready,1);assert.deepEqual(p.verdict,[]);
+   const record=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),save);assert.deepEqual(record,{rate:2,progress:5});
+   await evidence('host-time');
   }else{
    const first=await prompt();
    await page.locator('#pause').click({force:true});await pulse(80);

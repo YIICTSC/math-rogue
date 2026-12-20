@@ -13,7 +13,7 @@ const tiny:Readonly<Record<string,readonly number[]>>={
 };
 
 const own:Readonly<Record<string,readonly number[]>>={
- ウ:[8,8,127,65,2,4,24],ろ:[56,8,16,60,2,2,28],か:[16,16,121,22,20,20,40],ら:[28,4,32,60,2,2,28],ロ:[0,62,34,34,34,62,0],
+ れ:[16,16,54,56,80,81,82],ウ:[8,8,127,65,2,4,24],ろ:[56,8,16,60,2,2,28],か:[16,16,121,22,20,20,40],ら:[28,4,32,60,2,2,28],ロ:[0,62,34,34,34,62,0],
  デ:[123,0,126,8,8,16,32],オ:[4,4,127,12,20,36,68],ミ:[96,24,2,80,12,32,12],
  ひ:[0,74,82,66,66,36,24],だ:[18,126,40,48,16,36,35],え:[56,0,120,16,56,38,67],
  っ:[0,0,0,30,33,2,12],ご:[0,59,0,64,64,33,30],は:[36,36,47,36,36,58,39],
@@ -140,4 +140,9 @@ export function drawBuck(c:Ink,s:BuckScreen,palette:BuckPalette,ja:boolean,still
   if(s.trial)center(c,Math.max(0,Math.ceil((26000-s.elapsed)/1000))+' S',54,p[4]);
   else center(c,t.shift+' '+(s.stage+1)+'/8',54,p[4]);
  }
+}
+
+export function buckKanaComplete(){
+ const all=[J.title,J.start,J.wait,J.show,J.good,J.bad,J.late,J.win,J.lose,J.time,J.finish,J.shift,J.back,J.best,J.record,...J.directions,...J.rates,'A つぎ   B もどる'];
+ return all.every(s=>[...s].every(ch=>ch===' '||!!face(ch)||hasLcdKana(ch)||Object.hasOwn(own,ch)));
 }

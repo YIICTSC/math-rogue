@@ -85,11 +85,13 @@ export function BuckClockwork({languageMode='JAPANESE',palette='original',embedd
   const best:number[]=Array(24).fill(0);
   const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   ended.current=false;held.current.clear();setData(undefined);fail(false);
-  if(!trial)try{
+  try{
    const d=JSON.parse(localStorage.getItem(SAVE)??'{}');
-   progress=Number.isInteger(d.progress)&&d.progress>=0&&d.progress<=8?d.progress:0;
    rate=Number.isInteger(d.rate)&&d.rate>=0&&d.rate<=2?d.rate:0;
-   if(Array.isArray(d.best))for(let i=0;i<24;i++)best[i]=Number.isInteger(d.best[i])&&d.best[i]>0&&d.best[i]<=100_000?d.best[i]:0;
+   if(!trial){
+    progress=Number.isInteger(d.progress)&&d.progress>=0&&d.progress<=8?d.progress:0;
+    if(Array.isArray(d.best))for(let i=0;i<24;i++)best[i]=Number.isInteger(d.best[i])&&d.best[i]>0&&d.best[i]<=100_000?d.best[i]:0;
+   }
   }catch{}
   function save(){if(!trial)try{localStorage.setItem(SAVE,JSON.stringify({progress,rate,best}));}catch{}}
   function time(c:BuckCore,n:number){
