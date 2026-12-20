@@ -13,7 +13,7 @@ import {steerTide} from './fixtures/jelliboi-route.mjs';
 import {fourLightsDriver} from './fixtures/fantasy-rampage-rush-browser-driver.mjs';
 import {driveAurora,observeAurora} from './fixtures/fast-aurora-circuit-route.mjs';
 import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
-import {driveCanopy,readCanopyBrowser} from './fixtures/mystic-balloon-canopy-route.mjs';
+import {driveCanopy,readCanopyBrowser,setCanopyContacts} from './fixtures/mystic-balloon-canopy-route.mjs';
 import {tideDriver} from './fixtures/sirene-tide-rush-browser-driver.mjs';
 import {bananaRockerRushDriver} from './fixtures/banana-rocker-rush-browser-driver.mjs';
 import {lunarInput,lunarMarks} from './fixtures/ardubuggy-lunar-relay-route.mjs';
@@ -305,20 +305,15 @@ try {
    if(!touch){
     for(const [bit,key] of keys)if((canopyHeld&bit)&&!(mask&bit))await p.keyboard.up(key);
     for(const [bit,key] of keys)if((mask&bit)&&!(canopyHeld&bit))await p.keyboard.down(key);
-   }else{
-    if(canopyHeld)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    const points=[];
-    for(const [bit] of keys)if(mask&bit){
-     const target=host.locator('[data-mb-control="'+bit+'"]'),box=await target.boundingBox();
-     assert(box&&box.width>=44&&box.height>=44,'Canopy touch areas are finger-sized');
-     assert(await target.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'Canopy actual controls are reachable');
-     points.push({id:bit,x:box.x+box.width/2,y:box.y+box.height/2});
-    }
-    if(points.length)await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points});
-   }
+   }else await setCanopyContacts(cdp,canopyHeld,mask,async bit=>{
+    const target=host.locator('[data-mb-control="'+bit+'"]'),box=await target.boundingBox();
+    assert(box&&box.width>=44&&box.height>=44,'Canopy touch areas are finger-sized');
+    assert(await target.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'Canopy actual controls are reachable');
+    return {id:bit,x:box.x+box.width/2,y:box.y+box.height/2};
+   });
    canopyHeld=mask;
   }
-  const glide=opts=>driveCanopy({observe:()=>readCanopyBrowser(host),jumpFirst:touch,step:async(mask,frames)=>{
+  const glide=opts=>driveCanopy({observe:()=>readCanopyBrowser(host),step:async(mask,frames)=>{
    await canopySet(mask);await p.clock.runFor(Math.ceil(frames*1000/60));
   },...opts});
   const whistSave='learning-rogue:german-whist-lantern-library:v1';

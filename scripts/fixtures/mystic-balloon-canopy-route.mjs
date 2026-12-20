@@ -18,15 +18,24 @@ export const readCanopyBrowser=host=>host.evaluate(e=>{
   air:+d.mbAir,feathers:+d.mbFeathers,caught:+d.mbCaught,gates:d.mbBeads,
   soil:d.mbSoil.split(';').filter(Boolean).map(g=>g.split(',').map(Number))};
 });
-export async function driveCanopy({observe,step,until=s=>s.phase!==2,allowGlide=true,picture=()=>{},jumpFirst=false}){
+export async function driveCanopy({observe,step,until=s=>s.phase!==2,allowGlide=true,picture=()=>{}}){
  for(let i=0;i<850;i++){
   const s=await observe();
   if(until(s)||s.phase!==2)return s;
   await picture(s);
   const move=canopyInput(s,allowGlide);
-  // Deliberate touch route: plant and tap A first at the lip, then add steering
-  // in the air. Still test simultaneous Right+A separately on safe ground.
-  await step(jumpFirst&&move.mask===(16|2)?16:move.mask,move.frames);
+  await step(move.mask,move.frames);
  }
  throw Error('Canopy traversal failed to terminate');
+}
+
+/** Change only the affected Chromium contacts. Never end/restart the balloon
+ * finger just because the steering finger lifted. Chromium's direct WebTouch
+ * backend (SyntheticPointerActions is disabled by default) accepts the IDs
+ * deliberately released in TouchEnd, with an empty list ending every contact. */
+export async function setCanopyContacts(cdp,previous,next,point){
+ const bits=[1,2,16,32],started=bits.filter(bit=>(next&bit)&&!(previous&bit)),
+  ended=bits.filter(bit=>(previous&bit)&&!(next&bit));
+ if(ended.length)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:next?await Promise.all(ended.map(point)):[]});
+ if(started.length)await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:await Promise.all(started.map(point))});
 }

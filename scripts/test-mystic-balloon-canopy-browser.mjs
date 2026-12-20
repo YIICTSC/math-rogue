@@ -4,7 +4,7 @@ import {mkdir,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
-import {driveCanopy,readCanopyBrowser} from './fixtures/mystic-balloon-canopy-route.mjs';
+import {driveCanopy,readCanopyBrowser,setCanopyContacts} from './fixtures/mystic-balloon-canopy-route.mjs';
 
 const base='/canopy-proof/', cabinet='arcade/mystic-balloon-canopy-lab/',save='learning-rogue:mystic-balloon-canopy-lab:v1',out=process.env.CANOPY_PROOF;
 const mount=`
@@ -70,15 +70,14 @@ try{
   for(const {box:[x,y,width,height],hit} of geo.controls)assert(width>=43.5&&height>=43.5&&x>=0&&y>=0&&x+width<=w+1&&y+height<=h+1&&hit,JSON.stringify(geo));
   const cdp=touch?await p.context().newCDPSession(p):null,key={1:'ArrowLeft',2:'ArrowRight',16:'z',32:'x',64:'Escape'};
   let pressed=0;
+  const realPoint=bit=>{
+   const row=geo.controls.find(c=>c.bit===bit);assert(row&&row.hit);
+   const [x,y,w,h]=row.box;return {id:bit,x:x+w/2,y:y+h/2};
+  };
   const set=async mask=>{
    if(mask===pressed)return;
    if(touch){
-    if(pressed)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    if(mask){
-     const points=[];
-     for(const {bit,box:[x,y,w,h]} of geo.controls)if(mask&bit)points.push({id:bit,x:x+w/2,y:y+h/2});
-     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points});
-    }
+    await setCanopyContacts(cdp,pressed,mask,realPoint);
    }else{
     for(const bit of Object.keys(key).map(Number))if((pressed&bit)&&!(mask&bit))await p.keyboard.up(key[bit]);
     for(const bit of Object.keys(key).map(Number))if((mask&bit)&&!(pressed&bit))await p.keyboard.down(key[bit]);
@@ -93,20 +92,21 @@ try{
    await expect('x',8);
    // A second genuine finger can join while Right remains pressed. A jump and an
    // X change must both be processed; don't infer multi-touch from DOM geometry.
-   const pts=mask=>geo.controls.filter(x=>mask&x.bit).map(({bit,box:[x,y,w,h]})=>({id:bit,x:x+w/2,y:y+h/2}));
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts(2)});
+   await set(2);
    await p.clock.runFor(42);
    const beforeX=Number(await v('x'));
    assert(beforeX>8&&Number(await v('y'))===0,'first physical Right finger moves on the floor');
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts(2|16)});
+   await set(2|16);
    await p.clock.runFor(88);
    assert.equal(Number(await v('jumps')),1,'second finger adds a real A while the directional finger is held');
    assert(Number(await v('x'))>=beforeX+4&&Number(await v('y'))>0&&Number(await v('ground'))===0,'rightward motion and jumping happen during the same actual touch gesture');
-   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-   await picture('multitouch-right-and-jump');
+   // Release just Right while A remains physically held; the x advance must stop.
+   await set(16);await p.clock.runFor(55);const stopX=Number(await v('x'));await p.clock.runFor(45);assert.equal(Number(await v('x')),stopX);
+   assert.equal(Number(await v('jumps')),1);
+   await set(0);await picture('multitouch-right-and-jump');
    await p.reload();await expect('phase',2);await expect('x',8);
   }
-  const flight=allowGlide=>driveCanopy({observe:()=>readCanopyBrowser(root),allowGlide,jumpFirst:touch,
+  const flight=allowGlide=>driveCanopy({observe:()=>readCanopyBrowser(root),allowGlide,
    step:async(mask,frames)=>{await set(mask);await p.clock.runFor(Math.ceil(frames*1000/60));},
    picture:async s=>{lastFlight.push(s);if(lastFlight.length>14)lastFlight.shift();if(s.balloon&&s.feathers&&!sawBalloon){sawBalloon=true;await picture('real-levitation-kana');}}
   });
