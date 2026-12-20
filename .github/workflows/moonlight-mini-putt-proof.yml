@@ -1,0 +1,40 @@
+name: Moonlight Mini-Putt scoped MIT and native cabinet proof
+on:
+  push:
+    branches: [codex/pocket-moonlight-mini-putt]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/ballentine-mini-putt/
+            public/arcade/moonlight-mini-putt/
+            scripts/build-moonlight-mini-putt.sh
+            scripts/test-moonlight-mini-putt-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify scoped author license and build exact ball engine
+        run: |
+          up='https://raw.githubusercontent.com/BennettB123/Arduboy-2DMiniGolf/2c0a731f29ec775e307a09d599e5a194199c7d03'
+          curl -fsS --retry 2 "$up/LICENSE" -o /tmp/putt-up-license
+          curl -fsS --retry 2 "$up/src/Ball.h" -o /tmp/putt-up-ball
+          test "$(git hash-object /tmp/putt-up-license)" = ab89b0029b18f025f611b3fda87c0979792f09dc
+          test "$(git hash-object /tmp/putt-up-ball)" = 353fb0b3a5a705371b9efb7b2f63bc5d7a9f4cde
+          cmp /tmp/putt-up-license public/arcade/moonlight-mini-putt/COPYING.txt
+          MINIPUTT_NATIVE=1 sh scripts/build-moonlight-mini-putt.sh /tmp/putt-native
+          sh scripts/build-moonlight-mini-putt.sh /tmp/putt.wasm
+          sh scripts/build-moonlight-mini-putt.sh /tmp/putt-again.wasm
+          cmp /tmp/putt.wasm /tmp/putt-again.wasm
+          sha256sum /tmp/putt.wasm
+          if test -f public/arcade/moonlight-mini-putt/core.wasm; then
+            cmp /tmp/putt.wasm public/arcade/moonlight-mini-putt/core.wasm
+          else
+            echo "PUTT_BOOTSTRAP=$(base64 -w0 /tmp/putt.wasm)"
+          fi
+          node scripts/test-moonlight-mini-putt-native.mjs /tmp/putt-native /tmp/putt.wasm

@@ -1,0 +1,14 @@
+Moonlight Mini-Putt / 月あかりミニパット
+Learning Rogue's original adaptation of the shot/rolling feel from Arduboy FX 2D Minigolf.
+Original Arduboy FX author: David (Bennett) Ballentine ©2025, MIT.
+https://github.com/BennettB123/Arduboy-2DMiniGolf/blob/2c0a731f29ec775e307a09d599e5a194199c7d03/src/Ball.h#L49-L99
+Original commit: 2c0a731f29ec775e307a09d599e5a194199c7d03
+Ball.h Git blob: 353fb0b3a5a705371b9efb7b2f63bc5d7a9f4cde
+Original LICENSE Git blob: ab89b0029b18f025f611b3fda87c0979792f09dc (see COPYING.txt).
+
+Only the shot power cycling, direction-to-velocity, displacement-then-friction and stop
+pattern of src/Ball.h L49–69 and L71–99 is adapted. Ours is fixed point with different
+constants, initial power, step sizes and stop criteria. The courses, banking, water penalty,
+sand, capture speed/radius, controls, display, kana and sound are original to this cabinet.
+No upstream ROM, maps, collision assets, sprites, fonts, audio, hardware/FX library,
+or other files are included. This is not a copy or an assertion about a catalog HEX.
