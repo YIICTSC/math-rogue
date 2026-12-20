@@ -7,6 +7,9 @@ import {victoryTape} from './fixtures/stellar-pilot-tape.mjs';
 import {winningTape} from './fixtures/incher-pilot-tape.mjs';
 const {instance:{exports:incherRules}}=await WebAssembly.instantiate(await readFile('public/arcade/incher/core.wasm'));
 const incherFull=winningTape(incherRules,0,0),incherShort=winningTape(incherRules,0,1);
+import {tileRoute} from './fixtures/tiles-mosaic-pilot-tape.mjs';
+const {instance:{exports:mosaicRules}}=await WebAssembly.instantiate(await readFile('public/arcade/tiles-mosaic/core.wasm'));
+const mosaicFull=tileRoute(mosaicRules),mosaicShort=tileRoute(mosaicRules,0,true);
 const stellarBytes=await readFile('public/arcade/stellar-impact/core.wasm');
 const output=process.env.QA_OUTPUT??'tmp/pocket-four-new-proof';
 
@@ -47,6 +50,7 @@ try {
   {id:'lab/pocket-ring-puzzle',shell:'.ring-puzzle-pilot',type:'ring',attr:'data-ring-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ring-control',title:'[data-ring-phase="0"]',titleName:'Ring Puzzle',author:'Skuratovich Sergey'},
   {id:'lab/pocket-floor-fall',shell:'.floor-fall-pilot',type:'floor',attr:'data-floor-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-floor-control',title:'[data-floor-phase="0"]',titleName:'Floor Fall',author:'Pharap'},
   {id:'lab/pocket-santa-packer',shell:'.starlight-packer',type:'packer',attr:'data-packer-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-packer-button',title:'[data-packer-page="cover"]',titleName:"Santa's Happy Little Packer",author:'Erwin Ried'},
+  {id:'lab/pocket-tiles-mosaic',shell:'.tiles-mosaic-pilot',type:'mosaic',attr:'data-mosaic-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-mosaic-button',title:'[data-mosaic-scene="cover"]',titleName:'Tiles',author:'Frank van de Ven'},
   {id:'lab/pocket-go-home-specimen-lab',shell:'.go-home-specimen-lab',type:'specimen',attr:'data-goh-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-goh-control',title:'[data-goh-phase="0"]',titleName:'Go Home',author:'Frank van de Ven'},
   {id:'yard/pocket-incher',shell:'.incher-pilot',type:'incher',attr:'data-incher-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-incher-button',title:'[data-incher-scene="cover"]',titleName:'Incher',author:'Dial (DLeinHellios)'},
   {id:'roof/pocket-stellar-impact',shell:'.stellar-impact-pilot',type:'stellar',attr:'data-stellar-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-stellar-button',title:'[data-stellar-page="cover"]',titleName:'Stellar Impact',author:'Athene Allen'},
@@ -54,10 +58,11 @@ try {
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
   .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
- for(const type of ['packer','stellar','incher','specimen'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
+ for(const type of ['packer','stellar','incher','specimen','mosaic'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
  const only=process.env.POCKET_NATURAL_ONLY;
- for(const [width,height,touch,wins,mode,unqualified,activeTimeout] of pairs.filter(it=>!only||it[4].type===only)){
+ for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of pairs.filter(it=>!only||it[4].type===only)){
   const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch});
   p.setDefaultTimeout(12500);const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});
@@ -137,7 +142,7 @@ try {
    }
    const points=[];
    for(const n of buttons){
-    const nativeControl=mode.type==='incher'?({1:1,2:2,4:3,8:4,16:5,32:6})[n]:n;
+    const nativeControl=['incher','mosaic'].includes(mode.type)?({1:1,2:2,4:3,8:4,16:5,32:6})[n]:n;
     const target=host.locator('['+mode.control+'="'+nativeControl+'"]'),box=await target.boundingBox();
     assert(box&&box.width>=44&&box.height>=44,n+' true touch dimensions');
     assert(await target.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2));}),'real controls must be reachable');
@@ -153,6 +158,16 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const mosaicKey='learning-rogue:tiles-mosaic:v1';
+  async function tilesPlay(route,slow){
+   for(const m of route.tape){
+    await tap(({1:1,2:2,3:4,4:8,5:16,6:32})[m]);
+    if(slow)await p.clock.runFor(315);
+   }
+   await reach(async()=>await v('phase')===2,'native completed mosaic');
+   assert.equal(await v('score'),route.score);
+   assert.equal(await v('lines'),route.lines);
+  }
   const specimenKey='learning-rogue:go-home-specimen-lab:v1';
   const incherKey='learning-rogue:incher-greenhouse:v1';
   async function walkIncher(tape,speed){
@@ -267,6 +282,24 @@ try {
     await tap(2,325);await reach(async()=>await v('attempts')===3,'native flag gate 3');
     assert((await v('passes'))>=2);
    }
+  }else if(mode.type==='mosaic'){
+   await reach(async()=>await attr('scene')==='board'&&await v('phase')===0,'live three-piece Tiles tray');
+   const initial=await attr('cells');assert.equal(await saved(),null);
+   if(unqualified){
+    if(browseOnly){
+     await tap(2);await reach(async()=>await v('sel')===1,'browsed the middle glass piece');
+     await tap(2);await reach(async()=>await v('sel')===2,'browsed a third piece');
+    }
+    assert.equal(await attr('cells'),initial);assert.equal(await v('touched'),0);assert.equal(await saved(),null);
+   }else if(wins){
+    await tilesPlay(mosaicShort,true);
+    assert.equal(await v('mask'),2056,'real simultaneous row and column clear');assert.deepEqual(await saved(),{best:0});
+   }else{
+    for(let i=0;i<3;i++){await tap(32);await reach(async()=>await v('bags')===2-i,'real authorized refill');}
+    await tap(32);await reach(async()=>await v('phase')===3,'native fourth-refill loss');
+    assert.deepEqual(await saved(),{best:0},'spending a refill is meaningful play');
+   }
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),mosaicKey),null,'Rush does not touch full workshop progress');
   }else if(mode.type==='specimen'){
    await reach(async()=>await v('phase')===1,'actual specimen trial board');
    const board=await attr('board');
@@ -404,6 +437,16 @@ try {
    assert.equal(await verdict.getAttribute('data-outcome'),'mistake','Stellar must report its native 14-second rescue loss before the host time limit');
    assert.equal(await v('phase'),3);assert((await v('ticks'))<=840);
   }
+  if(mode.type==='mosaic'&&!wins){
+   const dt=await p.evaluate(()=>performance.now())-playAt;
+   if(unqualified){
+    assert.equal(await verdict.getAttribute('data-outcome'),'time');
+    assert(dt>=21_750&&dt<=23_000,'the full 22-second Tiles window must be playable: '+dt);
+   }else{
+    assert.equal(await verdict.getAttribute('data-outcome'),'mistake');
+    assert(dt<3000,'a real fourth refill must end the trial rather than waiting: '+dt);
+   }
+  }
   if(mode.type==='specimen'&&!wins){
    assert.equal(await verdict.getAttribute('data-outcome'),'time','Specimen Lab has no fake native loss');
    const dt=await p.evaluate(()=>performance.now())-playAt;
@@ -436,6 +479,20 @@ try {
   }else if(mode.type==='ski'){
    await tap(16);await reach(async()=>await attr('mode')==='course','full ski stage selection');
    await tap(16);await reach(async()=>await attr('mode')==='play','full live piste',300);
+  }else if(mode.type==='mosaic'){
+   await tap(16);await reach(async()=>await attr('scene')==='select','full workshop course selection');
+   await tap(16);await reach(async()=>await attr('scene')==='board'&&await v('goal')===1,'full workshop starts its independently authored first course');
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),mosaicKey),null);
+   if(wins){
+    const board=await attr('cells');
+    await tap(16);await reach(async()=>await v('phase')===1,'held workshop piece');
+    await tap(16);await reach(async()=>await v('invalid')===1&&await v('phase')===0,'overlap goes back to tray');
+    assert.equal(await attr('cells'),board,'overlap must not change full workshop cells');
+    await tilesPlay(mosaicFull,false);
+    assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),mosaicKey),{unlocked:2,best:mosaicFull.score});
+    assert.deepEqual(await saved(),{best:mosaicFull.score});
+    await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===0,'full second mosaic is unlocked');
+   }
   }else if(mode.type==='specimen'){
    const trialVersion=await p.evaluate(k=>localStorage.getItem(k),specimenKey);assert.equal(trialVersion,null);
    await tap(16);await reach(async()=>await v('phase')===1,'full first Specimen Lab board');

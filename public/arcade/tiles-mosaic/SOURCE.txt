@@ -1,0 +1,4 @@
+Tiles by Frank van de Ven, Copyright (c) 2026 FrankVanDeVen, under MIT.
+Pinned code: https://github.com/FrankVanDeVen/Tiles/blob/7dfa3c47285159f1010542da45de5fa33306d525/Tiles.ino
+Exact license: https://github.com/FrankVanDeVen/Tiles/blob/7dfa3c47285159f1010542da45de5fa33306d525/LICENSE
+Only line detection (197–215) and ghost overlap (219–230) are included; new shapes, mosaics, scoring, trials, visuals and sound. No original asset, Tiles.h table, ROM, font, soundtrack, palette or Arduboy2 code is included.

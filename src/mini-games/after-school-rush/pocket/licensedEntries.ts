@@ -32,7 +32,8 @@ export const FLOOR_FALL_KEY='lab/pocket-floor-fall' as const;
 export const STELLAR_KEY='roof/pocket-stellar-impact' as const;
 export const INCHER_KEY='yard/pocket-incher' as const;
 export const GO_HOME_SPECIMEN_KEY='lab/pocket-go-home-specimen-lab' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY] as const;
+export const TILES_MOSAIC_KEY='lab/pocket-tiles-mosaic' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -133,6 +134,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ 標本搬送ラボ','Learning Rogue Specimen Lab','がくロ ひょうほん はんそうラボ'),
   cue:loc('十字キーで3台をすべらせ、標本を全部届けよう！ Aで一手戻る、Bでやり直す。','Slide all three couriers into their docks. A undoes the last slide; B restarts.','じゅうじで 3だいを すべらせて、ひょうほんを ぜんぶ とどけよう！ Aで もどす、Bで やりなおす。'),
   genre:'logic',icon:'books',seconds:24,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:TILES_MOSAIC_KEY,chapter:5,game:{id:'pocket-tiles-mosaic',
+  title:loc('学ロ・色ガラス工房','Learning Rogue Glass Workshop','がくロ・いろガラス こうぼう'),
+  cue:loc('棚でA、十字キーで運んでもう一度A。縦と横の列をそろえよう！','A picks up glass, the D-pad moves it, and A stamps. Complete a row and a column!','たなで A。じゅうじキーで うごかし、Aで おく。たてと よこの れつを そろえよう！'),
+  genre:'logic',icon:'gem',seconds:22,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

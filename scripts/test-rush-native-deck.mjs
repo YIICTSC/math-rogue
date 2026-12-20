@@ -3,12 +3,15 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,25);
+assert.equal(registered.length,26);
+const mosaic=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-tiles-mosaic');
+assert(mosaic);assert.equal(mosaic.game.seconds,22);
+assert.deepEqual(E.POCKET_ORIGINS[mosaic.key],{genre:'puzzle',title:'Tiles',author:'Frank van de Ven'});
 assert.equal(E.pocketList('explore').length,3);
 const incher=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-incher');
 assert(incher);assert.equal(incher.game.seconds,26);
 assert.deepEqual(E.POCKET_ORIGINS[incher.key],{genre:'explore',title:'Incher',author:'Dial (DLeinHellios)'});
-assert.equal(E.pocketList('puzzle').length,12);
+assert.equal(E.pocketList('puzzle').length,13);
 const specimen=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-go-home-specimen-lab');
 assert(specimen);assert.equal(specimen.game.seconds,24);
 assert.equal(specimen.game.id,'pocket-go-home-specimen-lab');
@@ -64,7 +67,7 @@ for(const key of registered){
  assert(first.get(key)>=Math.floor(firstWindow/registered.length*.60),key+' must appear in the first-round distributions');
  assert(Math.abs(broad.get(key)-expectedOpening)<expectedOpening*.18,key+' should have a fair share of Mix openings');
 }
-console.log('PASS 25 first-round distributions (including the previous twenty-four)',Object.fromEntries(first));
+console.log('PASS 26 first-round distributions (including the previous twenty-five)',Object.fromEntries(first));
 for(let seed=0;seed<128;seed++){
  let stage=E.startPocketRush(1,undefined,seed);
  for(let number=1;number<=registered.length;number++){
@@ -89,4 +92,4 @@ for(let seed=0;seed<128;seed++){
   }
  }
 }
-console.log('PASS all twenty-five registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');
+console.log('PASS all twenty-six registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');

@@ -72,6 +72,9 @@ export const pocketDistributions = [
   { core: 'arcade/stellar-impact/core.wasm', required: true, notices: [
     'arcade/stellar-impact/COPYING.txt', 'arcade/stellar-impact/SOURCE.txt', 'arcade/stellar-impact/BUILD.txt',
   ] },
+  { core: 'arcade/tiles-mosaic/core.wasm', required: true, notices: [
+    'arcade/tiles-mosaic/COPYING.txt', 'arcade/tiles-mosaic/SOURCE.txt', 'arcade/tiles-mosaic/BUILD.txt',
+  ] },
   { core: 'arcade/go-home-specimen-lab/core.wasm', required: true, notices: [
     'arcade/go-home-specimen-lab/COPYING.txt', 'arcade/go-home-specimen-lab/SOURCE.txt', 'arcade/go-home-specimen-lab/BUILD.txt',
   ] },
