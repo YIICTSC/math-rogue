@@ -111,12 +111,17 @@ try{
   if(width>height)assert(Math.abs(open.x+open.width/2-width/2)<2.25,'landscape LCD centered');
   assert.deepEqual(await host.locator('[data-relay-control="16"],[data-relay-control="32"]').allTextContents(),['A','B']);
   await shot('relay-start-kana');
-  const ink=await lcd.evaluate(c=>c.toDataURL());
-  await p.locator('#locale').click();await p.clock.runFor(40);
-  assert.notEqual(await lcd.evaluate(c=>c.toDataURL()),ink,'real LCD switches language separate from the caption');
-  await p.locator('#locale').click();await p.clock.runFor(40);
+  const motionless=()=>lcd.evaluate(c=>Array.from(c.getContext('2d').getImageData(13,20,49,6).data).join(','));
+  if(!trial){
+   const first=await motionless();
+   await p.locator('#locale').click();await p.clock.runFor(40);assert.equal(await host.getAttribute('lang'),'en');
+   assert.notEqual(await motionless(),first,'actual fixed LCD title text differs in EN');
+   await p.locator('#locale').click();await p.clock.runFor(40);
+   assert.equal(await motionless(),first,'actual kana title pixels restored');
+  }
+  const ink=await lcd.evaluate(c=>Array.from(c.getContext('2d').getImageData(1,0,1,1).data).join(','));
   await p.locator('#palette').click();await p.clock.runFor(40);
-  assert.notEqual(await lcd.evaluate(c=>c.toDataURL()),ink,'LCD palette is actually redrawn');
+  assert.notEqual(await lcd.evaluate(c=>Array.from(c.getContext('2d').getImageData(1,0,1,1).data).join(',')),ink,'actual LCD ink changes independently of the clocks');
   await p.locator('#palette').click();await p.clock.runFor(40);await focus();
   if(trial){await wanted('scene','gallery');await wanted('phase',0);await wanted('trial',1);await wanted('limit',750);}
   else{
