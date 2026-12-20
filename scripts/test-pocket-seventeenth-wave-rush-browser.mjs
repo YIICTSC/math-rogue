@@ -40,9 +40,13 @@ try {
   {id:'gym/pocket-reverse-mermaid-hockey',shell:'.reverse-mermaid-hockey',type:'hockey',attr:'data-hockey-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-hockey-button',title:'[data-hockey-page="cover"]',titleName:'Reverse Mermaid Hockey',author:'TEAM a.r.g.'},
   {id:'lab/pocket-knight-move',shell:'.knight-move-pilot',type:'knight',attr:'data-knight-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-knight-button',title:'[data-knight-phase="0"]',titleName:'Knight Move',author:'OBONO'},
   {id:'lab/pocket-ring-puzzle',shell:'.ring-puzzle-pilot',type:'ring',attr:'data-ring-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ring-control',title:'[data-ring-phase="0"]',titleName:'Ring Puzzle',author:'Skuratovich Sergey'},
+  {id:'lab/pocket-santa-packer',shell:'.starlight-packer',type:'packer',attr:'data-packer-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-packer-button',title:'[data-packer-page="cover"]',titleName:"Santa's Happy Little Packer",author:'Erwin Ried'},
   {id:'lab/pocket-logix',shell:'.logix-pilot',type:'logix',attr:'data-logix-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-logix-button',title:'[data-logix-phase="0"]',titleName:'Logix',author:'Filmote'},
  ];
- for(const [width,height,touch,wins] of [[1280,800,false,true],[568,320,true,true],[844,390,true,false]])for(const mode of modes){
+ const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
+  .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
+ pairs.push([320,568,true,false,modes.find(mode=>mode.type==='packer'),true]);
+ for(const [width,height,touch,wins,mode,unqualified] of pairs){
   const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch});
   p.setDefaultTimeout(12500);const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});
@@ -108,6 +112,7 @@ try {
   assert.equal(await p.locator('.asr-action-stage,.asr-original,.asr-chapter-menu').count(),0);
   console.log('NATURAL',mode.type,'first real native game',first.entry,'→',mode.id,'seed',seed,'goal',wins?'win':'miss');
   await reach(async()=>(await state()).tag==='play','second native PLAY');
+  const playAt=await p.evaluate(()=>performance.now());
   const host=p.locator(mode.shell);await host.waitFor();
   const lcd=host.locator('.arduboy-display');await lcd.waitFor();
   const panel=await lcd.boundingBox();assert(panel);
@@ -136,6 +141,21 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const packerKey='learning-rogue:starlight-packer:v1';
+  async function packerStart(){
+   await tap(16);await reach(async()=>await v('phase')===1,'actual parcel carried');
+   await tap(16);await reach(async()=>await v('filled')===3&&await v('left')===2,'first actual parcel placed');
+   await tap(16);await reach(async()=>await v('phase')===1,'second parcel carried');
+  }
+  async function packerFinish(){
+   await tap(2);await tap(2);
+   await reach(async()=>await v('x')===2&&await v('valid')===1,'a free fit at the right edge');
+   await tap(16);await reach(async()=>await v('filled')===6&&await v('left')===1,'second actual parcel placed');
+   await tap(16);await reach(async()=>await v('phase')===1,'third parcel carried');
+   await tap(8);
+   await reach(async()=>await v('y')===1&&await v('valid')===1,'free lower corner fit');
+   await tap(16);await reach(async()=>await v('phase')===2&&await v('filled')===9&&await v('left')===0,'real nine-square sleigh finish');
+  }
   async function hockeyTicks(n){
    const target=(await v('ticks'))+n;
    for(let i=0;i<(n+8)*25;i++){
@@ -198,6 +218,16 @@ try {
     await tap(2,325);await reach(async()=>await v('attempts')===3,'native flag gate 3');
     assert((await v('passes'))>=2);
    }
+  }else if(mode.type==='packer'){
+   await reach(async()=>await attr('page')==='level'&&await v('phase')===0,'Packer sees the selectable parcels');
+   assert.equal(await saved(),null,'an untouched Packer board is not qualified');
+   if(!unqualified){
+    await packerStart();assert.deepEqual(await saved(),{best:0},'actual pick marks discovery');
+    await tap(16);await reach(async()=>await v('notice')===1,'real overlap is denied');
+    assert.equal(await v('filled'),3);assert.equal(await v('left'),2);
+    if(wins)await packerFinish();
+   }
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),packerKey),null,'Packer trial does not write full progress');
   }else if(mode.type==='hockey'){
    await reach(async()=>await attr('page')==='match'&&await v('phase')===0,'game ready before serve');
    assert.equal(await saved(),null,'the loaded faceoff is not discovery yet');
@@ -258,6 +288,19 @@ try {
   const verdict=p.locator(wins?'.asr-verdict[data-outcome="clear"]':'.asr-verdict:is([data-outcome="mistake"],[data-outcome="time"])');
   if(!wins)await reach(()=>verdict.isVisible(),'ordinary time-limit failure',2600);
   await verdict.waitFor();
+  if(mode.type==='packer'&&!wins){
+   assert.equal(await verdict.getAttribute('data-outcome'),'time','an unfinished Packer loses only to the Rush time limit');
+   const dt=await p.evaluate(()=>performance.now())-playAt;
+   assert(dt>=20_000&&dt<=23_000,'the actual short trial is 22 seconds: '+dt);
+  }
+  if(unqualified){
+   assert.equal(await saved(),null);
+   assert.deepEqual(await p.evaluate(k=>Object.keys(JSON.parse(localStorage.getItem(k)||'{}').entries??{}),save),[cloud]);
+   await proof('rush-unqualified');
+   await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
+   assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
+   console.log('PASS packer untouched 22-second timeout never qualifies before or after reload',width,height);continue;
+  }
   assert.deepEqual(await saved(),{best:0});
   assert.deepEqual(await p.evaluate(k=>Object.keys(JSON.parse(localStorage.getItem(k)||'{}').entries??{}),save),[cloud,mode.id]);
   await proof(wins?'rush-kana':'rush-miss-kana');
@@ -272,6 +315,12 @@ try {
   }else if(mode.type==='ski'){
    await tap(16);await reach(async()=>await attr('mode')==='course','full ski stage selection');
    await tap(16);await reach(async()=>await attr('mode')==='play','full live piste',300);
+  }else if(mode.type==='packer'){
+   await tap(16);await reach(async()=>await attr('page')==='route','full sleigh route list');
+   await tap(16);await reach(async()=>await attr('page')==='level'&&await v('phase')===0,'full first Packer board');
+   await packerStart();await packerFinish();
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),packerKey),'2');assert.deepEqual(await saved(),{best:1});
+   await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===0,'second independent full board unlocked');
   }else if(mode.type==='hockey'){
    await tap(16);await reach(async()=>await attr('page')==='courts','full four-court selection');
    await tap(16);await hockeyFaceoff(true);

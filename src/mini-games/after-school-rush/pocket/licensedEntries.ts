@@ -27,7 +27,8 @@ export const LOGIX_KEY='lab/pocket-logix' as const;
 export const KNIGHT_KEY='lab/pocket-knight-move' as const;
 export const HOCKEY_KEY='gym/pocket-reverse-mermaid-hockey' as const;
 export const RING_KEY='lab/pocket-ring-puzzle' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY] as const;
+export const PACKER_KEY='lab/pocket-santa-packer' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -108,6 +109,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ 星明かりの窓','Learning Rogue Starlit Windows','がくロ ほしあかりの まど'),
   cue:loc('十字で列や行を選ぶ。Aを押しながら十字で回し、Bで完成図を見よう！','Choose a row or column. Hold A and press a direction to turn it; hold B to see the target.','じゅうじで れつ・ぎょうを えらぶ。Aを おしながら まわし、Bで みほんを みよう！'),
   genre:'logic',icon:'gem',seconds:35,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:PACKER_KEY,chapter:5,game:{id:'pocket-santa-packer',
+  title:loc('学ロ・星の配達便','Learning Rogue Starlight Cargo','がくロ・ほしの はいたつびん'),
+  cue:loc('Aで荷物を選び、十字キーで移動してAで置く。そりをすき間なく埋めよう！','A picks up or packs a parcel; the D-pad moves it. Fill the whole sleigh!','Aで にもつを えらぶ。じゅうじキーで うごかし、Aで おいて そりを うめよう！'),
+  genre:'logic',icon:'gem',seconds:22,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

@@ -3,7 +3,7 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,20);
+assert.equal(registered.length,21);
 assert.equal(E.pocketList('puzzle').length,9);
 assert(E.pocketList('puzzle').some(entry=>entry.key==='lab/pocket-ring-puzzle'));
 assert.deepEqual(E.POCKET_ORIGINS['lab/pocket-ring-puzzle'],{genre:'puzzle',title:'Ring Puzzle',author:'Skuratovich Sergey'});
@@ -47,7 +47,7 @@ for(const key of registered){
  assert(first.get(key)>=Math.floor(512/registered.length*.60),key+' must appear in the first-round distributions');
  assert(Math.abs(broad.get(key)-expectedOpening)<expectedOpening*.18,key+' should have a fair share of Mix openings');
 }
-console.log('PASS 20 first-round distributions (including the previous nineteen)',Object.fromEntries(first));
+console.log('PASS 21 first-round distributions (including the previous twenty)',Object.fromEntries(first));
 for(let seed=0;seed<128;seed++){
  let stage=E.startPocketRush(1,undefined,seed);
  for(let number=1;number<=registered.length;number++){
@@ -72,4 +72,4 @@ for(let seed=0;seed<128;seed++){
   }
  }
 }
-console.log('PASS all twenty registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');
+console.log('PASS all twenty-one registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');

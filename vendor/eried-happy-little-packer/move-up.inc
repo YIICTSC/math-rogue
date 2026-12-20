@@ -1,0 +1,1 @@
+    currentPiecePositionY -= currentPiecePositionY > 0;

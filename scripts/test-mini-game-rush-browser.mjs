@@ -21,7 +21,7 @@ const expected=[
  'roof/hopper-spire-pilot','gym/pocket-breakout-v','lab/pocket-hollow-seeker','roof/pocket-flappy-ball',
  'lab/pocket-waterline','yard/pocket-pawn-path',cloud,'roof/pocket-rooftop-rescue','yard/pocket-maze-rider','lab/pocket-joinery',
  'lab/pocket-light-greenhouse','roof/pocket-starcross','yard/pocket-research-rally',
- 'lab/pocket-montana',pet,'gym/pocket-ardu-skiing','lab/pocket-logix','lab/pocket-knight-move','gym/pocket-reverse-mermaid-hockey','lab/pocket-ring-puzzle',
+ 'lab/pocket-montana',pet,'gym/pocket-ardu-skiing','lab/pocket-logix','lab/pocket-knight-move','gym/pocket-reverse-mermaid-hockey','lab/pocket-ring-puzzle','lab/pocket-santa-packer',
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -54,8 +54,8 @@ try{
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,locale:'ja-JP'});
   await p.goto(url+'?lang=HIRAGANA',{waitUntil:'domcontentloaded',timeout:90_000});
   await p.getByRole('button',{name:'おだいずかん',exact:true}).tap({timeout:90_000});
-  assert.equal(await p.locator('[data-asr-library-entry]').count(),20);
-  assert.equal(await p.locator('.asr-pocket-byline').count(),20);
+  assert.equal(await p.locator('[data-asr-library-entry]').count(),expected.length);
+  assert.equal(await p.locator('.asr-pocket-byline').count(),expected.length);
   assert.deepEqual(await statusClipping(p),[],'all kana author and status captions fit '+width+'×'+height);
   const race=p.locator('[data-pocket-genre=race]');
   await race.tap();
@@ -99,9 +99,9 @@ try{
   if(output)await p.screenshot({path:join(output,'pocket-title-'+w+'.png')});
   await act(buttons);
   assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
-  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),20);
+  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length);
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
-  for(const [genre,size] of [['action',4],['puzzle',9],['explore',2],['race',1],['sports',2],['care',2]]){
+  for(const [genre,size] of [['action',4],['puzzle',10],['explore',2],['race',1],['sports',2],['care',2]]){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
    await act(filter);assert.equal(await p.locator('[data-asr-library-entry]').count(),size);

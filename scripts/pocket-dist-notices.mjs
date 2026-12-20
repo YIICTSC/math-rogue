@@ -60,6 +60,9 @@ export const pocketDistributions = [
   { core: 'arcade/ring-puzzle-pilot/core.wasm', required: true, notices: [
     'arcade/ring-puzzle-pilot/COPYING.txt', 'arcade/ring-puzzle-pilot/SOURCE.txt', 'arcade/ring-puzzle-pilot/BUILD.txt',
   ] },
+  { core: 'arcade/santas-happy-little-packer/core.wasm', required: true, notices: [
+    'arcade/santas-happy-little-packer/COPYING.txt', 'arcade/santas-happy-little-packer/SOURCE.txt', 'arcade/santas-happy-little-packer/BUILD.txt',
+  ] },
 ];
 
 export const pocketNoticePaths = new Set(pocketDistributions.flatMap(({notices}) => notices));

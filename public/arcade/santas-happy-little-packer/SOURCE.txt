@@ -1,0 +1,4 @@
+Santa's Happy Little Packer © 2018 Erwin Ried, BSD 3-Clause.
+Source: https://github.com/eried/ArduboyXmasGame/blob/93b6456f3973de4c858821bd74cd020375c757a5/xmasgame/game.ino
+License: https://github.com/eried/ArduboyXmasGame/blob/93b6456f3973de4c858821bd74cd020375c757a5/LICENSE
+The bounded movement and remaining snippets are reproduced verbatim. Piece mask, collision and full-board rules were adapted for the browser. All 12 boards, piece data, sprites, LCD font, sound effects and music are original to this adaptation. No original ROM, graphic, melody or hardware library is included. Reference does not imply endorsement.

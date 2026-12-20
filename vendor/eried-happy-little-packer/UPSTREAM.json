@@ -1,0 +1,38 @@
+{
+  "repository": "https://github.com/eried/ArduboyXmasGame",
+  "commit": "93b6456f3973de4c858821bd74cd020375c757a5",
+  "source": {
+    "path": "xmasgame/game.ino",
+    "blob": "f0cc366ed06e40b91b839bc8dbfacd601f72f6c5",
+    "adaptation": "logic only: 1–15; 70–106; 122–125; 138–180; 215–219; 270–307"
+  },
+  "excerpts": {
+    "remaining.inc": [
+      122,
+      125
+    ],
+    "move-left.inc": [
+      140,
+      140
+    ],
+    "move-right.inc": [
+      144,
+      144
+    ],
+    "move-up.inc": [
+      148,
+      148
+    ],
+    "move-down.inc": [
+      152,
+      152
+    ]
+  },
+  "license": {
+    "id": "BSD-3-Clause",
+    "path": "LICENSE",
+    "blob": "a4948a71c62205e0c71c04df90a956c19b4cbe72"
+  },
+  "catalog": "Puzzle/SantasHappyLittlePacker.hex",
+  "excluded": "ROM, old maps and piece arrays, graphics, animations, voice and music, device, font, EEPROM libs"
+}
