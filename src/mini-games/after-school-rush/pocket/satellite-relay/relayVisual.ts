@@ -77,7 +77,7 @@ export function drawRelay(c:CanvasRenderingContext2D,scene:RelayScene,f:RelayFra
   for(let j=-3;j<=3;j++){const i=3-Math.abs(j);box(col,x+d-i,y+e+j);box(col,x+d+i,y+e+j);}
   box(col,x-1,y,3);box(col,x,y-1,1,3);
  };
- const satellite=(x:number,y:number,which:number,color=white)=>{
+ const satellite=(x:number,y:number,which:number,color:string=white)=>{
   if(which){box(color,x-1,y,3);box(color,x,y-1,1,3);}else{box(color,x-1,y-1,3,3);box(floor,x,y);}
  };
  const glider=(x:number,y:number,sx:number,sy:number,tx:number,ty:number,light:boolean)=>{
