@@ -168,7 +168,8 @@ extern "C" int kc_saved(){return Saved;}
 extern "C" u8* kc_data(){return save;}
 extern "C" int kc_dump(){
  if(s.trial||(s.phase!=Play&&s.phase!=Pause&&s.phase!=Won))return 0;
- for(auto& ch:save)ch=0;
+ volatile u8* bytes=save;
+ for(int i=0;i<Saved;i++)bytes[i]=0;
  save[0]=0x4b;save[1]=1;save[2]=s.deal;
  save[3]=s.turns&255;save[4]=(s.turns>>8)&255;
  save[5]=s.moves&255;save[6]=(s.moves>>8)&255;save[7]=s.seen;
@@ -185,7 +186,9 @@ extern "C" int kc_restore(){
  if(s.trial||save[0]!=0x4b||save[1]!=1||save[2]>=Deals||save[8]>1||save[9]>=7||save[10]>1||(!save[10]&&save[9]==2))return 0;
  const int moves=save[5]+256*save[6],turns=save[3]+256*save[4],seen=save[7];
  if(moves>turns||seen>21||seen>moves)return 0;
- bool used[Cards]={};int k=31,totalFound=0;
+ volatile u8 used[Cards];
+ for(int i=0;i<Cards;i++)used[i]=0;
+ int k=31,totalFound=0;
  for(int p=0;p<NumPiles;p++){
   const int n=save[18+p];
   if(n>Cards||k+n>83||(p>=T0&&save[11+p-T0]>(n?n-1:0)))return 0;
