@@ -205,7 +205,7 @@ try{
      const fish=p.locator('.tackle-box-pilot');
      const value=async key=>await fish.getAttribute('data-tk-'+key);
      const keyA=async()=>{await p.keyboard.down('z');await p.clock.runFor(44);await p.keyboard.up('z');await p.clock.runFor(40);};
-     await reach(async()=>await value('phase')==='1','live Moonwake trial dock');
+     await reach(async()=>await fish.isVisible()&&await value('phase')==='1','live Moonwake trial dock');
      await fish.focus();await keyA();
      await reach(async()=>await value('phase')==='4','fresh bite after a real cast');
      for(let presses=0;presses<25&&await value('phase')==='4';presses++)await keyA();
