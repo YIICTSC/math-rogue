@@ -27,8 +27,8 @@
  .asr-pocket-title .asr-title-kicker img { width:30px; height:30px; }
  .asr-pocket-title h2 { margin:.4rem 0; }
  .asr-pocket-shelf { padding:6px; }
- .asr-native-genres { flex:none; min-height:44px; flex-wrap:nowrap; overflow:auto; }
- .asr-native-genres button { white-space:nowrap; }
+ .asr-native-genres { flex:none; min-height:44px; flex-wrap:wrap; gap:4px; }
+ .asr-native-genres button { white-space:nowrap; padding-inline:8px; }
 
 }
 @media(max-height:360px) and (orientation:landscape){

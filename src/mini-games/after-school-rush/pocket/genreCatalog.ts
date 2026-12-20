@@ -1,10 +1,10 @@
 import {LICENSED_POCKET_ENTRIES,type LicensedPocketKey} from './licensedEntries';
 import {loc,type Local} from '../originals/model';
 
-export type PocketGenre='action'|'puzzle'|'explore'|'care'|'race';
+export type PocketGenre='action'|'puzzle'|'explore'|'care'|'race'|'sports';
 export const POCKET_GENRES={action:loc('アクション','Action','アクション'),
  puzzle:loc('パズル','Puzzle','パズル'),explore:loc('探索','Exploration','たんさく'),
- care:loc('育成','Care','いくせい'),race:loc('レース','Racing','レース')} as const satisfies Record<PocketGenre,Local>;
+ care:loc('育成','Care','いくせい'),race:loc('レース','Racing','レース'),sports:loc('スポーツ','Sports','スポーツ')} as const satisfies Record<PocketGenre,Local>;
 
 // Keep keys stable. Genre shelves are independent of the retired story chapters.
 export const POCKET_ORIGINS={
@@ -21,6 +21,10 @@ export const POCKET_ORIGINS={
  'lab/pocket-light-greenhouse':{genre:'puzzle',title:'Laser Maze',author:'Frank van de Ven'},
  'roof/pocket-starcross':{genre:'puzzle',title:'PiCross',author:'Press Play On Tape'},
  'yard/pocket-research-rally':{genre:'race',title:'ArduRacer',author:'Tony Mamacos'},
+ 'lab/pocket-montana':{genre:'puzzle',title:'Montana',author:'Frank van de Ven'},
+ 'yard/pocket-pocketchi':{genre:'care',title:'Pocketchi',author:'Fran J. Alvarez'},
+ 'gym/pocket-ardu-skiing':{genre:'sports',title:'Ardu Skiing',author:'Frank van de Ven'},
+ 'lab/pocket-logix':{genre:'puzzle',title:'Logix',author:'Filmote'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;
 export const POCKET_GENRE_IDS=Object.keys(POCKET_GENRES) as PocketGenre[];
 export const isPocketGenre=(genre:unknown):genre is PocketGenre=>typeof genre==='string'&&Object.hasOwn(POCKET_GENRES,genre);

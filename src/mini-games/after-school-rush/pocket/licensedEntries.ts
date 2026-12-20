@@ -20,7 +20,11 @@ export const JOINERY_KEY='lab/pocket-joinery' as const;
 export const GREENHOUSE_KEY='lab/pocket-light-greenhouse' as const;
 export const STARCROSS_KEY='roof/pocket-starcross' as const;
 export const RALLY_KEY='yard/pocket-research-rally' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY] as const;
+export const MONTANA_KEY='lab/pocket-montana' as const;
+export const POCKETCHI_KEY='yard/pocket-pocketchi' as const;
+export const SKIING_KEY='gym/pocket-ardu-skiing' as const;
+export const LOGIX_KEY='lab/pocket-logix' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -72,7 +76,23 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
  {key:RALLY_KEY,chapter:3,game:{id:'pocket-research-rally',
   title:loc('学園・試験車ラリー','Academy Research Rally','がくえん・しけんしゃ ラリー'),
   cue:loc('Aで発進・加速、左右で操舵、Bでブレーキ。ゲートを2つ通ろう！','A starts and accelerates, Left/Right steer, B brakes. Pass two gates!','Aで はっしん・かそく、ひだり・みぎで まがる。Bは ブレーキ。ゲートを2つ とおろう！'),
-  genre:'motion',icon:'target',seconds:28,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+  genre:'motion',icon:'target',seconds:28,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}}, 
+ {key:MONTANA_KEY,chapter:5,game:{id:'pocket-montana',
+  title:loc('学園のカード文庫','Academy Card Library','がくえんの カードぶんこ'),
+  cue:loc('Aで開始。入る場所を考えて、2・3・4のカードを戻そう！','Press A to start. Find the legal gaps and return the 2, 3 and 4!','Aで はじめよう。はいる ばしょを かんがえて、2・3・4の カードを もどそう！'),
+  genre:'logic',icon:'books',seconds:40,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:POCKETCHI_KEY,chapter:3,game:{id:'pocket-pocketchi',
+  title:loc('学ロ育成版','Learning Rogue Care Edition','がくロ いくせいばん'),
+  cue:loc('Bで対戦。針が光るひし形に重なったら、AかBを押そう！','Press B to duel. When the pointer hits a bright diamond, press A or B!','Bで たいせん。ひかる ひしがたに あわせて、Aか Bを おそう！'),
+  genre:'motion',icon:'gem',seconds:32,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:SKIING_KEY,chapter:6,game:{id:'pocket-ardu-skiing',
+  title:loc('雪原スラローム','Snowfield Slalom','せつげん スラローム'),
+  cue:loc('Aで出発。左右に曲がり、3つの旗門のうち2つを通ろう！','Press A to start. Steer left or right to pass at least two of the three gates!','Aで しゅっぱつ。さゆうに まがって、3つの もんの うち2つを とおろう！'),
+  genre:'motion',icon:'wind',seconds:30,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:LOGIX_KEY,chapter:5,game:{id:'pocket-logix',
+  title:loc('学ロ回路教室','Learning Rogue Circuit Lab','がくロ かいろきょうしつ'),
+  cue:loc('Aを押しながら方向キーで配線。右端のメニューからテストしよう！','Hold A and a direction to wire, then use Test in the right-hand menu!','Aと じゅうじキーで せんを つなぐ。みぎはしの メニューで テストしよう！'),
+  genre:'logic',icon:'crystal',seconds:46,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

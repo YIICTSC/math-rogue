@@ -17,6 +17,10 @@ let server, browser;
 const prefix = '/math-rogue/';
 const dataFiles = new Set(pocketDistributions.flatMap(({core,notices}) => [core,...notices]));
 const cases = [
+  ['montana','arcade/montana/core.wasm','[data-mt-mode="title"]',['licenses/frank-van-de-ven-montana-MIT.txt','arcade/montana/SOURCE.txt']],
+  ['pocketchi','arcade/pocketchi-pilot/core.wasm','[data-pocketchi-phase="0"]',['arcade/pocketchi-pilot/COPYING.txt','arcade/pocketchi-pilot/SOURCE.txt']],
+  ['skiing','arcade/ardu-skiing/core.wasm','[data-sk-mode="title"]',['licenses/frank-van-de-ven-ardu-skiing-MIT.txt','arcade/ardu-skiing/SOURCE.txt']],
+  ['logix','arcade/logix-pilot/core.wasm','[data-logix-phase="0"]',['arcade/logix-pilot/COPYING.txt','arcade/logix-pilot/SOURCE.txt']],
   ['greenhouse', 'arcade/laser-maze/core.wasm', '[data-lg-phase="ready"]', ['licenses/frank-van-de-ven-laser-maze-MIT.txt','arcade/laser-maze/SOURCE.txt']],
   ['starcross', 'arcade/starcross-pilot/core.wasm', '[data-starcross-phase="0"]', ['arcade/starcross-pilot/COPYING.txt','arcade/starcross-pilot/SOURCE.txt']],
   ['rally', 'arcade/ardu-racer/core.wasm', '[data-ar-mode="intro"]', ['licenses/tony-mamacos-ardu-racer-MIT.txt','arcade/ardu-racer/SOURCE.txt']],
@@ -58,9 +62,13 @@ try {
     "import LightGreenhousePilot from './src/mini-games/after-school-rush/pocket/laser-maze/LightGreenhousePilot';",
     "import {StarCrossPilot} from './src/mini-games/after-school-rush/pocket/starcross/StarCrossPilot';",
     "import ResearchRallyPilot from './src/mini-games/after-school-rush/pocket/ardu-racer/ResearchRallyPilot';",
+    "import MontanaStudyPilot from './src/mini-games/after-school-rush/pocket/montana/MontanaStudyPilot';",
+    "import ArduSkiingPilot from './src/mini-games/after-school-rush/pocket/ardu-skiing/ArduSkiingPilot';",
+    "import LogixPilot from './src/mini-games/after-school-rush/pocket/logix/LogixPilot';",
+    "import PocketchiPilot from './src/mini-games/after-school-rush/pocket/pocketchi/PocketchiPilot';",
     "import {PocketDeviceFrame} from './src/mini-games/arduboy/PocketDeviceFrame';",
     "const play=new URLSearchParams(location.search).get('play');",
-    "createRoot(document.getElementById('root')!).render(play==='hopper'?<SpirePilot onBack={()=>{}}/>:play==='hollow'?<HollowPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='water'?<WaterlinePilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='flappy'?<FlappyBallPilot/>:play==='pawn'?<PawnPathPilot/>:play==='cloud'?<CloudGardenPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='rooftop'?<RooftopRescuePilot/>:play==='maze'?<MazeRiderPilot/>:play==='joinery'?<JoineryPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='greenhouse'?<LightGreenhousePilot/>:play==='rally'?<ResearchRallyPilot/>:play==='starcross'?<StarCrossPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:<BreakoutVPilot/>);",
+    "createRoot(document.getElementById('root')!).render(play==='montana'?<MontanaStudyPilot/>:play==='pocketchi'?<PocketchiPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='skiing'?<ArduSkiingPilot/>:play==='logix'?<LogixPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='hopper'?<SpirePilot onBack={()=>{}}/>:play==='hollow'?<HollowPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='water'?<WaterlinePilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='flappy'?<FlappyBallPilot/>:play==='pawn'?<PawnPathPilot/>:play==='cloud'?<CloudGardenPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='rooftop'?<RooftopRescuePilot/>:play==='maze'?<MazeRiderPilot/>:play==='joinery'?<JoineryPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='greenhouse'?<LightGreenhousePilot/>:play==='rally'?<ResearchRallyPilot/>:play==='starcross'?<StarCrossPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:<BreakoutVPilot/>);",
   ].join('\n'));
   await build({configFile:false,base:'./',publicDir:false,logLevel:'warn',esbuild:{jsx:'automatic'},build:{outDir:scratch,emptyOutDir:false,rollupOptions:{input:html}}});
 

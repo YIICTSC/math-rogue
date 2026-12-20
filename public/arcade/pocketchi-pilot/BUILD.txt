@@ -1,0 +1,3 @@
+Open the Learning Rogue source (vendor/fran-pocketchi and scripts/build-pocketchi-pilot.sh).
+Run 'sh scripts/build-pocketchi-pilot.sh public/arcade/pocketchi-pilot/core.wasm' with Clang and LLD supporting wasm32.
+The kernel has zero third-party runtime imports and runs locally. A redistribution must carry COPYING.txt alongside.

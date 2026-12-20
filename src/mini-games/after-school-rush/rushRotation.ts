@@ -87,9 +87,7 @@ export function rushSpecial(seed:number,zeroBasedBlock:number,slot:1|3|5):Entry{
  for(let earlier=0;earlier<phase;earlier++)if(recipe(earlier).includes(category))appearance++;
  const pool=RUSH_ORIGINAL_ENTRIES.filter(entry=>rushCategory(entry)===category);
  const titleCycle=Math.floor(appearance/pool.length),categoryIndex=specials.indexOf(category);
- const pair=category==='timing'||category==='planning'
-  ?shuffleTitlePool(pool,seed,titleCycle,categoryIndex)
-  :shuffleRush(pool,seed+Math.imul(titleCycle,19349663)+categoryIndex);
+ const pair=shuffleTitlePool(pool,seed,titleCycle,categoryIndex);
  return pair[appearance%pool.length];
 }
 
