@@ -40,3 +40,38 @@ jobs:
         with:
           name: buck-clockwork-kernel
           path: /tmp/buck-one.wasm
+  browser:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/buck-clockwork
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: buck-clockwork-kernel
+          path: /tmp/buck-kernel
+      - name: Install repo-managed React / Chromium fixture tooling
+        run: |
+          npm install --prefix /tmp/buck-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/buck-fixture/node_modules node_modules
+          /tmp/buck-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify keyboard, touch and accessible cabinet
+        env:
+          BUCK_PROOF: /tmp/buck-proof
+          POCKET_BUCK_WASM: /tmp/buck-kernel/buck-one.wasm
+        run: node scripts/test-buck-clockwork-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: buck-clockwork-cabinet
+          path: /tmp/buck-proof
+          if-no-files-found: ignore

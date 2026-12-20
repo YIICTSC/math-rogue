@@ -58,7 +58,7 @@ c.buck_reset(0,2,1);
 while(r(0)===wait||r(0)===play){
  if(r(0)===wait){aim();shown();}
  const next=Math.max(1,r(6)-r(5)-18);
- if(r(7)+next>=26000){clock(26000-r(7));break;}
+ if(r(7)+next>=26000){while(r(0)===play&&r(7)<26000)clock(Math.min(700,26000-r(7)));break;}
  for(let ms=next;ms>0;ms-=Math.min(ms,700))clock(Math.min(ms,700));
  if(r(0)===play&&r(8)<7)press(r(4));
  if(r(0)===play&&r(8)===7)clock(300);
