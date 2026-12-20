@@ -1,0 +1,36 @@
+{
+  "originalAuthor": "shiyouganai",
+  "upstreamProjectIdentifier": "BiriBiriBeat",
+  "distributionCatalogId": "Arcade/biribiribeat.hex",
+  "pinnedSource": "https://github.com/shiyouganai/BiriBiriBeat/tree/b52d2380bdf38205008f1c579a6ecce7a3754017",
+  "fixedCommit": "b52d2380bdf38205008f1c579a6ecce7a3754017",
+  "license": {
+    "scope": "BSD-3-Clause conditions with three author exceptions; exact unmodified license text included",
+    "path": "LICENSE.txt",
+    "gitBlob": "9fbb1f6460a6a8f0677a2a6ea7faa4e87bde73cf"
+  },
+  "coveredRules": {
+    "path": "src/rhythm_manager.cpp",
+    "gitBlob": "ccb30b6dbb6003091c7401a9ba5407d5df22ad03",
+    "lines": [
+      365,
+      424
+    ],
+    "description": "numeric classification into early/on-time/late/missed timing windows and newly pressed matching button; no linked source/code/media are embedded"
+  },
+  "excluded": [
+    "original title and logo as identifiers/branding",
+    "characters",
+    "art",
+    "sprite software and bitmaps",
+    "visual design or title layout",
+    "all upstream melody/audio and timing chart data",
+    "fonts and dependencies",
+    "HEX or other ROMs"
+  ],
+  "organization": "New game has wholly independent authored name, six tracks, charts, sound synthesis and visuals. Upstream name appears only in attribution/source references or restricted author license text.",
+  "exactKernel": {
+    "sha256": "200635d83f8d25244f3e2f6e37d536d725049a6e3e1cb0535dbed71a2d438b00",
+    "noImports": true
+  }
+}

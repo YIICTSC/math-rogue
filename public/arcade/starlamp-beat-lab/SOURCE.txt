@@ -1,0 +1,6 @@
+Learning Rogue — Starlamp Beat Lab
+Timing-rule provenance only: shiyouganai (2019–2020), original project for bibliographic identification: BiriBiriBeat.
+Exact creator source: https://github.com/shiyouganai/BiriBiriBeat/blob/b52d2380bdf38205008f1c579a6ecce7a3754017/src/rhythm_manager.cpp#L365-L424
+Exact project license and its exceptions: https://github.com/shiyouganai/BiriBiriBeat/blob/b52d2380bdf38205008f1c579a6ecce7a3754017/LICENSE.txt
+Only numeric timing-window classification and matching of newly pressed input were adapted. The independent new game contains no upstream title/logo as branding, art, sprite code, music, notes/step charts, original numerical windows, firmware, emulator, or ROM and claims no affiliation or endorsement. Drawing, new songs, chart data, scoring, save format and controls are our own implementation.
+The unmodified copyright notice, conditions, exceptions and disclaimer are in COPYING.txt.
