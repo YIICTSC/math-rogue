@@ -57,6 +57,14 @@ for(let arena=0;arena<4;arena++){
  }
  match.push({court:arena+1,goals:g(11),ticks:g(3)});
 }
+// A complete authored rally from the open court: bank twice, then time the charged B.
+run('r',0,0,3);tick(1,B);
+const powerRally=[8,8,8,8,0,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,0,0,0,4,0,0,4,0,0,4,0,0,4,0,0,4,4,4,4,4,4,4,4,4,4,0,8,8,8,8,8,0,0,0,0,0,0];
+for(const mask of powerRally)tick(1,mask);
+assert.equal(g(14),20);
+tick(1,B);assert.equal(g(14),0);assert.equal(g(16),2);
+assert.equal(g(6),10);assert.equal(g(7),0);
+assert.equal(g(11)+g(12),0,'power shot is a puck action, not automatic points');
 let r=54378;
 for(let i=0;i<25;i++){
  run('r',i%4,i%2,i+93);

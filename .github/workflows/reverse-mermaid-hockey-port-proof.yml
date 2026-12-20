@@ -42,7 +42,7 @@ jobs:
           clang++ --version | head -1
           cmp /tmp/rmh-port.wasm public/arcade/reverse-mermaid-hockey/core.wasm
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
