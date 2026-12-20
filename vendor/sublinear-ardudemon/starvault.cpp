@@ -81,7 +81,9 @@ static void enemyTick(){
 }
 EX(ac_begin)(int level,int tiny,int seed) {
  trial=!!tiny;stage=trial?0:max(0,min(STAGES-1,level));
- state=(uint32_t(seed)^uint32_t(40173+stage*6151))|1U;
+ // Preserve each seed bit instead of conflating consecutive pairs with odd-only seeding.
+ state=(uint32_t(seed)^uint32_t(40173+stage*6151))^1U;
+ if(!state)state=0x9e3779b9U;
  for(auto &tile:tiles)tile=0;
  for(auto &f:foes)f=Foe{};
  phase=t=runes=score=steps=slashes=hits=played=event=note=attack=dash=inv=stepDelay=last=hor=ver=bent=defeated=0;
@@ -146,7 +148,8 @@ EX(ac_get)(int n){
 }
 EX(ac_tile)(int x,int y){return at(x,y);}
 EX(ac_enemy)(int i,int k){
- if(i<0||i>=FOES)return 0;const auto f=foes[i];
+ if(i<0||i>=FOES)return 0;
+ const auto f=foes[i];
  switch(k){case 0:return f.x;case 1:return f.y;case 2:return f.hp;case 3:return f.tell;case 4:return f.family;}
  return 0;
 }

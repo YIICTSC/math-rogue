@@ -56,7 +56,7 @@ try{
   await p.clock.pauseAt(new Date('2026-12-01T00:00:03Z'));
   const url=expectedOrigin+base+(trial?'?trial=1':'');
   await p.goto(url,{waitUntil:'domcontentloaded'});
-  const host=p.locator('.ardudemon-starvault'),lcd=host.locator('canvas'),frame=host.locator('.arduboy-display');
+  const host=p.locator('.ardudemon-starvault'),lcd=host.locator('canvas'),shell=host.locator('.arduboy-console');
   await host.waitFor();
   const attr=n=>host.getAttribute('data-starvault-'+n),v=async n=>Number(await attr(n));
   async function until(fn,label,n=200){for(let i=0;i<n;i++){if(await fn())return;await p.clock.runFor(17);}throw Error('No '+label);}
@@ -116,7 +116,8 @@ try{
   await until(async()=>await attr('scene')===(trial?'arena':'cover'),'loaded vault');
   await host.focus();
   assert.equal(await p.evaluate(()=>window.gameStats.defined),true);
-  const b=await frame.boundingBox();assert(b&&Math.abs(b.width/b.height-2)<.02);
+  const [b,caseBox]=await Promise.all([lcd.boundingBox(),shell.boundingBox()]);
+  assert(b&&caseBox&&Math.abs(b.width/b.height-2)<.02&&caseBox.x>=0&&caseBox.x+caseBox.width<=width+.5,'2:1 playing pixels (excluding bezel) and cabinet within viewport: '+JSON.stringify([width,height,b,caseBox]));
   if(width>height)assert(Math.abs((b.x+b.width/2)-width/2)<1.5,'landscape center is exact');
   assert.deepEqual(wasm,[base+'arcade/ardudemon-starvault/core.wasm']);
   assert.deepEqual(errors,[]);
