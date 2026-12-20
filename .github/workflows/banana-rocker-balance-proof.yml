@@ -24,7 +24,7 @@ jobs:
           BANANA_ROCKER_NATIVE=1 sh scripts/banana-rocker-balance-build.sh /tmp/balance-native
           sh scripts/banana-rocker-balance-build.sh /tmp/banana-rocker.wasm
           sha256sum /tmp/banana-rocker.wasm
-          if test -f public/arcade/banana-rocker-balance/core.wasm; then cmp /tmp/banana-rocker.wasm public/arcade/banana-rocker-balance/core.wasm; else base64 -w 0 /tmp/banana-rocker.wasm; echo; fi
+          cmp /tmp/banana-rocker.wasm public/arcade/banana-rocker-balance/core.wasm
           mkdir /tmp/banana-rocker-upstream
           url='https://raw.githubusercontent.com/rocktronica/banana_rocker/1fc2f1bf61ca9b8a01d75aefac933191e3cad8bc'
           curl -fsS --retry 2 "$url/banana_rocker/banana_rocker.ino" -o /tmp/banana-rocker-upstream/banana_rocker.ino
@@ -49,7 +49,6 @@ jobs:
           node-version: 22
       - name: Install Chromium fixture
         run: |
-          test -f public/arcade/banana-rocker-balance/core.wasm || sh scripts/banana-rocker-balance-build.sh
           npm install --prefix /tmp/balance-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
           ln -s /tmp/balance-fixture/node_modules node_modules
           /tmp/balance-fixture/node_modules/.bin/playwright install --with-deps chromium

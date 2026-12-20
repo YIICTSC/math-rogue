@@ -1,8 +1,7 @@
 # Banana Rocker — 学ロ・バランス工房
 
 **Banana Rocker** by Tommy (rockTronica) is the original title credited here.
-The only verbatim borrowed source is [matching-direction weight, lines 282–288]
-(https://github.com/rocktronica/banana_rocker/blob/1fc2f1bf61ca9b8a01d75aefac933191e3cad8bc/banana_rocker/banana_rocker.ino#L282-L288).
+The only verbatim borrowed source is [matching-direction weight, lines 282–288](https://github.com/rocktronica/banana_rocker/blob/1fc2f1bf61ca9b8a01d75aefac933191e3cad8bc/banana_rocker/banana_rocker.ino#L282-L288).
 The complete MIT notice from that revision is carried in source and binary distribution.
 Arduboy2, ArduboyTones, Tinyfont, the attributed easing helper and the original
 bitmap title, banana geometry, sound sequences, ROM and saves are excluded.
