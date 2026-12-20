@@ -674,6 +674,7 @@ try {
      assert.equal(await v('spent'),11);
      await microPress(microRelease);
      await reach(async()=>await v('tagged')>=10,'actual second wave of ink is gathered',450);
+     await reach(async()=>(await state()).outcome==='clear','microTD native second wave fully resolves before the paused test awaits feedback',450);
     }
    }
    assert.equal(await microRecord(),null,'Rush must not write full garden progress, pace, or high score');
