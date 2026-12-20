@@ -4,9 +4,11 @@ const contents="export * from './src/mini-games/after-school-rush/engine';export
 const bundle=await build({stdin:{contents,resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 assert.equal(E.CATALOG.length,240);
-assert.equal(E.RUSH_ENTRIES.length,255);
-assert.equal(E.RUSH_ORIGINAL_ENTRIES.length,25);
-assert.equal(new Set([...E.CATALOG,...E.RUSH_ORIGINAL_ENTRIES].map(e=>e.key)).size,265);
+// The compatibility deck includes all registered native titles as well as retired entries.
+const nativeCount=E.LICENSED_POCKET_ENTRIES.length;
+assert.equal(E.RUSH_ENTRIES.length-nativeCount,238);
+assert.equal(E.RUSH_ORIGINAL_ENTRIES.length-nativeCount,8);
+assert.equal(new Set([...E.CATALOG,...E.RUSH_ORIGINAL_ENTRIES].map(e=>e.key)).size-nativeCount,248);
 
 const tick=(s,t)=>E.step(s,s.since+t/s.round.speed);
 const begin=s=>E.step(s,s.since+E.readyDuration(s));

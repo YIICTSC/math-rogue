@@ -37,6 +37,7 @@ try {
   {id:'lab/pocket-montana',shell:'.mt-pilot',type:'montana',attr:'data-mt-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowDown',8:'ArrowUp',16:'z',32:'x'},control:'data-mt-button',title:'[data-mt-mode="title"]',titleName:'Montana',author:'Frank van de Ven'},
   {id:'yard/pocket-pocketchi',shell:'.pocketchi-pilot',type:'pet',attr:'data-pocketchi-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-pocketchi-button',title:'[data-pocketchi-phase="0"]',titleName:'Pocketchi',author:'Fran J. Alvarez'},
   {id:'gym/pocket-ardu-skiing',shell:'.ski-pilot',type:'ski',attr:'data-sk-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-sk-button',title:'[data-sk-mode="title"]',titleName:'Ardu Skiing',author:'Frank van de Ven'},
+  {id:'lab/pocket-knight-move',shell:'.knight-move-pilot',type:'knight',attr:'data-knight-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-knight-button',title:'[data-knight-phase="0"]',titleName:'Knight Move',author:'OBONO'},
   {id:'lab/pocket-logix',shell:'.logix-pilot',type:'logix',attr:'data-logix-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-logix-button',title:'[data-logix-phase="0"]',titleName:'Logix',author:'Filmote'},
  ];
  for(const [width,height,touch,wins] of [[1280,800,false,true],[568,320,true,true],[844,390,true,false]])for(const mode of modes){
@@ -160,6 +161,19 @@ try {
     await tap(2,325);await reach(async()=>await v('attempts')===3,'native flag gate 3');
     assert((await v('passes'))>=2);
    }
+  }else if(mode.type==='knight'){
+   await reach(async()=>await v('phase')===2,'Knight Move first-board preview');
+   assert.equal(await saved(),null,'Knight preview does not count as discovery');
+   await reach(async()=>await v('phase')===3,'native automatic jump');
+   assert.equal(await v('tx'),3);assert.equal(await v('ty'),2);
+   await tap(32);await reach(async()=>await v('beacons')===1,'the first diamond');
+   await reach(async()=>await v('wait')===0,'the landing-direction window');
+   await tap(2);await reach(async()=>await v('tx')===2&&await v('ty')===0,'second diamond selected');
+   if(!wins){await tap(2);await reach(async()=>await v('tx')===4&&await v('ty')===0,'hole selected for the natural loss');}
+   await tap(32);
+   await reach(async()=>await v('outcome')===(wins?1:-1),wins?'actual two-diamond finish':'real hole fall');
+   if(wins)assert.equal(await v('beacons'),2);
+   assert.equal(await p.evaluate(()=>localStorage.getItem('learning-rogue:knight-move:v1')),null,'Rush does not alter full-edition stage progress');
   }else{
    await reach(async()=>await v('phase')===2,'independent live native board');
    if(wins){
@@ -198,6 +212,17 @@ try {
   }else if(mode.type==='ski'){
    await tap(16);await reach(async()=>await attr('mode')==='course','full ski stage selection');
    await tap(16);await reach(async()=>await attr('mode')==='play','full live piste',300);
+  }else if(mode.type==='knight'){
+   await tap(16);await reach(async()=>await v('phase')===1,'full Knight Move route select');
+   await tap(16);await reach(async()=>await v('phase')===2,'full first Knight Move route');
+   await reach(async()=>await v('phase')===3,'full edition live jump');
+   await tap(32);await reach(async()=>await v('beacons')===1,'full edition first landing');
+   await reach(async()=>await v('wait')===0,'full edition landing ready');
+   await tap(2);await reach(async()=>await v('tx')===2&&await v('ty')===0,'full edition second diamond selected');
+   await tap(32);await reach(async()=>await v('phase')===5&&await v('outcome')===1,'full edition actual clear');
+   assert.equal(await p.evaluate(()=>localStorage.getItem('learning-rogue:knight-move:v1')),'2');
+   assert.deepEqual(await saved(),{best:1});
+   await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===2,'next original route unlocked');
   }else{
    await tap(16);await reach(async()=>await v('phase')===1,'full native circuit select');
    await tap(16);await reach(async()=>await v('phase')===2,'full live circuit');

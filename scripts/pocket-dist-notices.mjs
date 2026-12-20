@@ -51,6 +51,9 @@ export const pocketDistributions = [
   { core: 'arcade/logix-pilot/core.wasm', required: true, notices: [
     'arcade/logix-pilot/COPYING.txt', 'arcade/logix-pilot/SOURCE.txt', 'arcade/logix-pilot/BUILD.txt',
   ] },
+  { core: 'arcade/knight-move-pilot/core.wasm', required: true, notices: [
+    'arcade/knight-move-pilot/COPYING.txt', 'arcade/knight-move-pilot/SOURCE.txt', 'arcade/knight-move-pilot/BUILD.txt',
+  ] },
 ];
 
 export const pocketNoticePaths = new Set(pocketDistributions.flatMap(({notices}) => notices));
