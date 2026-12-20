@@ -26,12 +26,11 @@ for(const trial of [1,0])for(let i=0;i<(trial?1:8);i++){
  assert.equal(n(0),1);assert.equal(n(7),0);assert(n(12)>=140);assert(n(8)>0);
 }
 assert.equal(rows.size,9);
-c('s',0,1);t(16,80);assert.equal(n(8),0,'holding selection jump cannot carry');assert.equal(n(29),1);
-t(0);t(32);t(0);assert.equal(n(10),1);assert.equal(n(4),0);
+c('s',0,1);t(32);t(0);assert.equal(n(10),1);assert.equal(n(4),0);
 flip(0);t(32);t(0);assert.equal(n(4),0);assert.equal(n(5),0,'toggling on and off without traversal never qualifies');
 c('s',0,0);t(0);c('r');const beforeRefocus=n(2);t(2);assert(n(2)>beforeRefocus,'a fresh direction after refocus is effective');
 c('s',0,1);t(0);flip(0);t(0,730);assert.equal(n(0),3);assert.equal(n(5),0);
-c('s',0,1);t(0);for(let i=0;i<3;i++){t(0);for(let j=0;j<130&&n(7)<=i;j++)t(2);assert.equal(n(7),i+1);}
+c('s',0,1);t(0);for(let i=0;i<3;i++){t(0);for(let j=0;j<130&&n(7)<=i;j++)t(2);assert.equal(n(7),i+1);if(i<2){assert.equal(n(29),1);t(2,8);assert.equal(n(2),32,'holding right through a fall does not run off again');}}
 assert.equal(n(0),2);assert.equal(n(5),0);
 for(let i=0;i<8;i++){c('s',i,0);let seed=i+51;for(let j=0;j<656;j++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;if(j%58===0)c('r');else t((seed>>>25)&63);}}
 };

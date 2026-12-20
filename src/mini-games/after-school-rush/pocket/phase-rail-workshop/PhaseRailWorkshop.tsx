@@ -11,7 +11,7 @@ import './phase.css';
 
 const T={
  title:['放課後きりかえ橋','Phase Rail Workshop','ほうかご きりかえばし'],
- cover:['2色のスイッチで橋を出して、光るゴールへ。Aではじめる。','Use two switches to build bridges to the lit goal. A starts.','ふたつの スイッチで はしを だし、ひかる ゴールへ。Aで はじめる。'],
+ cover:['2つの印のスイッチで橋を出して、光るゴールへ。Aではじめる。','Use two switches to build bridges to the lit goal. A starts.','ふたつの スイッチで はしを だし、ひかる ゴールへ。Aで はじめる。'],
  select:['十字で区間を選ぶ。Aで出発、Bで戻る。','Choose a route. A starts, B returns.','じゅうじで くかんを えらぶ。Aで すすむ、Bで もどる。'],
  run:['左右で進み、Aでジャンプ。スイッチのそばでB。出した橋は歩いて渡ろう。','Move left or right. A jumps, B toggles a nearby switch. Walk across each solid bridge.','さゆうで すすむ。Aで ジャンプ、スイッチの そばで B。だした はしは あるいて わたろう。'],
  clear:['橋を渡り切りました。Aで次へ、Bで区間選択。','Both bridges crossed. A continues; B selects a route.','はしを わたりきったよ。Aで つぎへ、Bで くかんを えらぶ。'],
