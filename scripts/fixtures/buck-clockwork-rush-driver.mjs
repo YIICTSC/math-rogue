@@ -43,8 +43,9 @@ export function buckRushDriver({page,host,hold,tap,reach}){
   const release=await hold(4);
   try{
    assert.equal(await first(),4);assert.equal(await value('qualified'),0);
-   await page.clock.runFor(5500);
-   assert.equal(await value('strikes'),3);
+   await reach(async()=>await value('strikes')===1,'the pre-held matching cue expires without counting');
+   assert.equal(await value('hits'),0);
+   assert.equal(await value('qualified'),0);
   }finally{await release();}
   assert.equal(await value('hits'),0);
   assert.equal(await value('qualified'),0);
