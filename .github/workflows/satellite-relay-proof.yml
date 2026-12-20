@@ -35,5 +35,36 @@ jobs:
           cmp /tmp/relay.wasm /tmp/relay-again.wasm
           sha256sum /tmp/relay.wasm
           node scripts/test-satellite-relay-native.mjs /tmp/relay-native /tmp/relay.wasm /tmp/relay-upstream
-          base64 -w0 /tmp/relay.wasm
-          echo
+          cmp /tmp/relay.wasm public/arcade/satellite-relay/core.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            vendor/freezing-snail-satellite-relay/
+            public/arcade/satellite-relay/
+            scripts/build-satellite-relay.sh
+            scripts/test-satellite-relay-browser.mjs
+            scripts/fixtures/satellite-relay-route.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Load exact browser fixture tooling
+        run: |
+          npm install --prefix /tmp/relay-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 
+          ln -s /tmp/relay-fixture/node_modules node_modules
+          /tmp/relay-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Run five true keyboard and touchscreen cabinet/play proofs
+        env:
+          RELAY_PROOF: /tmp/satellite-relay-proof
+        run: node scripts/test-satellite-relay-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: satellite-relay-cabinet-proof
+          path: /tmp/satellite-relay-proof
+          if-no-files-found: ignore
