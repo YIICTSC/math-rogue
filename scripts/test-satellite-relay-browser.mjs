@@ -105,6 +105,9 @@ try{
    await wanted('stable',7);
   }
   await until(()=>select(16).isEnabled(),'real native module loaded',400);
+  await wanted('scene',trial?'gallery':'cover');
+  const opaque=await lcd.evaluate(c=>c.getContext('2d').getImageData(1,0,1,1).data[3]);
+  assert.equal(opaque,255,'the first actual LCD frame is already painted');
   assert(await p.evaluate(()=>window.gameStats.defined),'every kana used in the LCD has an authored bitmap');
   const open=await lcd.boundingBox();
   assert(open&&Math.abs(open.width/open.height-2)<.015,'128×64 in-game LCD ratio');
