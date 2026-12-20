@@ -24,11 +24,7 @@ jobs:
           SHADOW_NATIVE=1 sh scripts/shadow-breeze-mail-build.sh /tmp/shadow-breeze-mail-native
           sh scripts/shadow-breeze-mail-build.sh /tmp/shadow-breeze-mail.wasm
           sha256sum /tmp/shadow-breeze-mail.wasm
-          if test -f public/arcade/shadow-breeze-mail/core.wasm; then
-            cmp /tmp/shadow-breeze-mail.wasm public/arcade/shadow-breeze-mail/core.wasm
-          else
-            base64 -w 0 /tmp/shadow-breeze-mail.wasm; echo
-          fi
+          cmp /tmp/shadow-breeze-mail.wasm public/arcade/shadow-breeze-mail/core.wasm
           mkdir /tmp/shadow-breeze-mail-upstream
           url='https://raw.githubusercontent.com/T-arg/ID-15-Shadow-Runner/10518018f08458376445b1af8355561918d66a9f'
           curl -fsS --retry 2 "$url/SHRUN_AB/playfield.h" -o /tmp/shadow-breeze-mail-upstream/playfield.h
@@ -61,9 +57,7 @@ jobs:
       - name: Prove actual keyboard and touch play, locales and saves
         env:
           BREEZE_PROOF: /tmp/shadow-breeze-mail-proof
-        run: |
-          if ! test -f public/arcade/shadow-breeze-mail/core.wasm; then sh scripts/shadow-breeze-mail-build.sh; fi
-          node scripts/test-shadow-breeze-mail-browser.mjs
+        run: node scripts/test-shadow-breeze-mail-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
