@@ -1,0 +1,17 @@
+{
+  "game": "Fantasy Rampage",
+  "team": "TEAM a.r.g.",
+  "creditedAuthors": "Trodoss and JO3RI",
+  "repository": "https://github.com/T-arg/ID-48-Fantasy-Rampage",
+  "commit": "8eed78d6aa21d588a02bb122aadbd40275563e49",
+  "program": "FRMP_AB/game.h",
+  "programBlob": "a57ac1c58af0a0669c2cf0860d745f0ecb19a60e",
+  "license": "MIT",
+  "licenseBlob": "552626b3f708381770aa99ec85a47f118791cdbc",
+  "slice": {
+    "file": "score-round.inc",
+    "start": 392,
+    "end": 437
+  },
+  "exclude": "Original deck, attributes/numeric tables, titles, story, code outside the score slice, sprites, glyphs, music, saves, ROM, Arduboy libraries and ATM."
+}

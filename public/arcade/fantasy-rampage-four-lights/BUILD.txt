@@ -1,0 +1,5 @@
+Rebuild the canonical browser rules from this checkout:
+sh scripts/fantasy-rampage-four-lights-build.sh /tmp/four-lights.wasm
+Compare against public/arcade/fantasy-rampage-four-lights/core.wasm.
+The only included original source is vendor/team-arg-fantasy-rampage/score-round.inc.
+The complete pinned MIT LICENSE is distributed unmodified at COPYING.txt.
