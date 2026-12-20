@@ -3,6 +3,7 @@ import {writeFile,rm,mkdir,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
+import {selectNaturalRushCases} from './fixtures/pocket-natural-shards.mjs';
 import {victoryTape} from './fixtures/stellar-pilot-tape.mjs';
 import {winningTape} from './fixtures/incher-pilot-tape.mjs';
 const {instance:{exports:incherRules}}=await WebAssembly.instantiate(await readFile('public/arcade/incher/core.wasm'));
@@ -56,8 +57,9 @@ try {
   .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
  for(const type of ['packer','stellar','incher','specimen'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
- const only=process.env.POCKET_NATURAL_ONLY;
- for(const [width,height,touch,wins,mode,unqualified,activeTimeout] of pairs.filter(it=>!only||it[4].type===only)){
+ const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
+ console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
+ for(const [width,height,touch,wins,mode,unqualified,activeTimeout] of plan.cases){
   const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch});
   p.setDefaultTimeout(12500);const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});
