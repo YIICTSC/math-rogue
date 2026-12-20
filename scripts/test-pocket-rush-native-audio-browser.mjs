@@ -9,6 +9,7 @@ import {beatCabinet} from './fixtures/starlamp-beat-rush-driver.mjs';
 import {sparkRushDriver} from './fixtures/spark-chime-rush-driver.mjs';
 import {bangiRushDriver} from './fixtures/bangi-star-seeds-rush-driver.mjs';
 import {rookRushDriver} from './fixtures/little-rook-rush-driver.mjs';
+import {snowlineDriver} from './fixtures/snowline-cart-rush-driver.mjs';
 import {klonRushDriver} from './fixtures/pocket-klondike-rush-driver.mjs';
 import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 
@@ -30,7 +31,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -338,6 +339,27 @@ try{
  const klonSilent=(await native()).length;await klon.step(stack[1]);await klon.want('moves',2);
  assert((await native()).slice(klonSilent).every(([at,out])=>at===0&&out===0),'muted Solitaire still accepts legal placements silently');
  await back();await nothingLeaves('Solitaire native audio closes with shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
+ await p.locator('[data-asr-library-entry="yard/pocket-snowline-repair-cart"]').click();
+ const cart=p.locator('.snowline-repair-cart');
+ const holdSnow=async mask=>{
+  const keys=[[1,'ArrowLeft'],[2,'ArrowRight'],[4,'ArrowUp'],[8,'ArrowDown'],[16,'z'],[32,'x']].filter(([bit])=>mask&bit);
+  for(const [,key] of keys)await p.keyboard.down(key);
+  return async()=>{for(const [,key] of keys.toReversed())await p.keyboard.up(key);};
+ };
+ const snow=snowlineDriver({host:cart,hold:holdSnow,advance:tick,reach});
+ await snow.want('scene','cover');await cart.focus();
+ await snow.press(16);await snow.want('scene','select');await snow.press(16);await snow.want('scene','yard');
+ await snow.collect('g',0);await snow.open('G');await snow.select(0);
+ before=(await native()).length;
+ await snow.press(16);await snow.want('repairs',1);
+ await emitted(before,.43,'the actual installed workshop part plays only the scoped Snowline cue');
+ assert.equal((await state()).bgm,0,'shared shell remains quiet behind the repair yard');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('global mute closes the Snowline output');
+ const snowSilent=(await native()).length;
+ await snow.collect('r',1);await snow.fix('R',1);
+ assert((await native()).slice(snowSilent).every(([at,out])=>at===0&&out===0),'a genuine muted Snowline repair stays silent');
+ await back();await nothingLeaves('Snowline audio closes with the common Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

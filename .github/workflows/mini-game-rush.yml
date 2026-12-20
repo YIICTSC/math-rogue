@@ -130,6 +130,11 @@ on:
       - 'scripts/fixtures/letterpress-paths-rush-driver.mjs'
       - 'vendor/ppot-turtle-bridge/**'
       - 'public/arcade/letterpress-paths/**'
+      - 'scripts/test-snowline-repair-cart-*.mjs'
+      - 'scripts/build-snowline-repair-cart.sh'
+      - 'scripts/fixtures/snowline-cart-rush-driver.mjs'
+      - 'vendor/hartmann-microtank-scope/**'
+      - 'public/arcade/snowline-repair-cart/**'
       - 'scripts/test-pocket-klondike-*'
       - 'scripts/build-pocket-klondike-workshop.sh'
       - 'scripts/pocket-klondike-deals.mjs'
@@ -377,6 +382,8 @@ jobs:
             public/arcade/rain-garden-relay
             vendor/ppot-turtle-bridge
             public/arcade/letterpress-paths
+            vendor/hartmann-microtank-scope
+            public/arcade/snowline-repair-cart
             vendor/andy-oneill-solitaire
             public/arcade/pocket-klondike-workshop
             vendor/dima78-clockwork-arc
@@ -822,6 +829,21 @@ jobs:
           git hash-object /tmp/klon.wasm
           cmp /tmp/klon.wasm public/arcade/pocket-klondike-workshop/core.wasm
           node scripts/test-pocket-klondike-wasm.mjs /tmp/klon.wasm /tmp/klon-native
+
+      - name: Verify author sketch scope, Apache text, deterministic native and WASM
+        run: |
+          curl -fsS --retry 2 'https://raw.githubusercontent.com/hartmann1301/MircoTank/1baad6c54ecc8e33da16eceda6677524811c0c46/MicroTank/MicroTank.ino' -o /tmp/snowline-upstream.ino
+          curl -fsS --retry 2 'https://www.apache.org/licenses/LICENSE-2.0.txt' -o /tmp/snowline-apache.txt
+          test "$(git hash-object /tmp/snowline-upstream.ino)" = 094b5c54490fffe8350ba92d6230196c50fedc0e
+          SNOWLINE_NATIVE=1 sh scripts/build-snowline-repair-cart.sh /tmp/snowline-native
+          sh scripts/build-snowline-repair-cart.sh /tmp/snowline.wasm
+          sh scripts/build-snowline-repair-cart.sh /tmp/snowline-again.wasm
+          cmp /tmp/snowline.wasm /tmp/snowline-again.wasm
+          sha256sum /tmp/snowline.wasm
+          node scripts/test-snowline-repair-cart-native.mjs /tmp/snowline-native /tmp/snowline.wasm /tmp/snowline-upstream.ino
+          cmp /tmp/snowline.wasm public/arcade/snowline-repair-cart/core.wasm
+          cmp /tmp/snowline-apache.txt public/arcade/snowline-repair-cart/COPYING.txt
+          grep -F 'Copyright 2019 Thomas Hartmann' public/arcade/snowline-repair-cart/NOTICE.txt
 
   verify:
     name: verify

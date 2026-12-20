@@ -1,0 +1,8 @@
+Snowline Repair Cart — source and narrow attribution
+MicroTank/MicroTank.ino, Copyright 2019 Thomas Hartmann (@hartmann1301), Apache-2.0.
+Pinned source (actual Arduboy implementation): https://github.com/hartmann1301/MircoTank/blob/1baad6c54ecc8e33da16eceda6677524811c0c46/MicroTank/MicroTank.ino
+File Git blob: 094b5c54490fffe8350ba92d6230196c50fedc0e
+Only L85–90 generic pickup-before-contact order and L119–123 exclusive play/workshop update.
+Entirely original chilled paths, brake and warm patches, cart, repair inventory and puzzle, courses, HUD, art, kana and sound.
+No previous gameplay combat, vehicles, map, characters, artwork, music, Arduino code, headers or executable.
+SPDX-License-Identifier: Apache-2.0 (adapted rule source).

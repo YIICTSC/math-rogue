@@ -1,0 +1,7 @@
+Snowline Repair Cart (ゆきの修理便)
+This is an original, noncombat educational videogame adaptation.
+Upstream MicroTank/MicroTank.ino: Copyright 2019 Thomas Hartmann (@hartmann1301).
+That upstream sketch was licensed under the Apache License, Version 2.0.
+The adapted game logic has been modified extensively; only abstract update ordering is derived.
+See SOURCE.txt for the exact independently verified source limits and COPYING.txt for the Apache-2.0 license.
+The upstream author does not endorse this project.

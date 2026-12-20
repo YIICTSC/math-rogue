@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,63);
+assert.equal(registered.length,64);
+const snow=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-snowline-repair-cart');
+assert(snow);assert.equal(snow.game.id,'pocket-snowline-repair-cart');assert.equal(snow.game.seconds,27);
+assert.deepEqual(E.POCKET_ORIGINS[snow.key],{genre:'explore',title:'MicroTank',author:'Thomas Hartmann'});
 const klondike=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-klondike-workshop');
 assert(klondike);assert.equal(klondike.game.id,'pocket-klondike-workshop');assert.equal(klondike.game.seconds,30);
 const arc=E.pocketList('action').find(entry=>entry.key==='yard/pocket-clockwork-arc-lab');
@@ -117,7 +120,7 @@ const mosaic=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-tiles-mo
 assert(mosaic);assert.equal(mosaic.game.seconds,22);
 assert.deepEqual(E.POCKET_ORIGINS[mosaic.key],{genre:'puzzle',title:'Tiles',author:'Frank van de Ven'});
 assert.deepEqual(E.pocketList('explore').map(entry=>entry.key),[
- 'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher','lab/pocket-ardudemon-starvault','yard/pocket-jelliboi-lantern-tide',mirror.key,canopy.key,rift.key,catacomb.key,
+ 'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher','lab/pocket-ardudemon-starvault','yard/pocket-jelliboi-lantern-tide',mirror.key,canopy.key,rift.key,catacomb.key,snow.key,
 ]);
 const incher=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-incher');
 assert(incher);assert.equal(incher.game.seconds,26);
