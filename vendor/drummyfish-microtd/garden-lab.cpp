@@ -1,4 +1,4 @@
-// MicroTD adaptation: author CC0 rules L1553–1619 for resource checks,
+// MicroTD adaptation: author CC0 rules gameMenuConfirm and buildSelectedTower for resource checks,
 // placement, selected upgrade and deliberate wave launch; all data/mechanics below independent.
 namespace {
 constexpr int W=14,H=6,N=W*H,STAGES=6,MAX_PATH=32,MAX_INK=13,STEP=20,TIME=26000;

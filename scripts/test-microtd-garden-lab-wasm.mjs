@@ -6,7 +6,11 @@ import {microOpen,microRelease,microPrepareSecond} from './fixtures/microtd-gard
 const [file,native,source]=process.argv.slice(2);
 const s=readFileSync(source,'utf8').split('\n');
 assert.match(s.slice(0,14).join('\n'),/Miloslav "drummyfish" Ciz, 2018, license: CC0/);
-const upstream=s.slice(1552,1619).join('\n');
+const start=s.findIndex(line=>/^\s*void gameMenuConfirm\(\)/.test(line));
+const end=s.findIndex((line,i)=>i>start&&/^\s*MainMenuItem getMainMenuItem\(/.test(line));
+assert.ok(start>0&&end>start&&end-start<100,'scoped functions in the exact source');
+const upstream=s.slice(start,end).join('\n');
+console.log('Primary source exact physical scoped lines: '+(start+1)+'–'+end);
 assert.match(upstream,/mMoney >= cost/);
 assert.match(upstream,/mMoney -= cost/);
 assert.match(upstream,/mState = STATE_PLAYING_WAVE/);
