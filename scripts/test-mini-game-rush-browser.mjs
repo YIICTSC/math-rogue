@@ -53,6 +53,7 @@ const expected=[
  'yard/pocket-windward-ring-flight',
  'lab/pocket-sunbeam-sums',
  'yard/pocket-phase-rail-workshop',
+ 'lab/pocket-starlight-memory-post',
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();

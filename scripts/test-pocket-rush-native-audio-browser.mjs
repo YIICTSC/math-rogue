@@ -12,6 +12,7 @@ import {rookRushDriver} from './fixtures/little-rook-rush-driver.mjs';
 import {moonlightPuttDriver} from './fixtures/moonlight-mini-putt-rush-driver.mjs';
 import {windwardDriver} from './fixtures/windward-flight-rush-driver.mjs';
 import {phaseRailDriver} from './fixtures/phase-rail-workshop-driver.mjs';
+import {memoryPostDriver,memoryKeys} from './fixtures/starlight-memory-post-rush-driver.mjs';
 import {sunbeamDriver} from './fixtures/sunbeam-sums-rush-driver.mjs';
 import {snowlineDriver} from './fixtures/snowline-cart-rush-driver.mjs';
 import {bookRelayDriver} from './fixtures/library-book-relay-driver.mjs';
@@ -36,7 +37,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop','lab/pocket-starlight-memory-post'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -440,6 +441,21 @@ try{
  await phaseRail.finish();await phaseRail.want('crossed',3);
  assert((await native()).slice(silentBridge).every(([at,out])=>at===0&&out===0),'second real crossing and clear while globally muted are silent');
  await back();await nothingLeaves('Phase Rail audio closes on shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.46);});
+ await p.locator('[data-asr-library-entry="lab/pocket-starlight-memory-post"]').click();
+ const postHost=p.locator('.starlight-memory-post');
+ const postHold=async bit=>{const key=memoryKeys[bit];await p.keyboard.down(key);return ()=>p.keyboard.up(key);};
+ const post=memoryPostDriver({host:postHost,hold:postHold,advance:tick,reach});
+ await post.want('scene','title');await postHost.focus();await post.press(16);await post.want('scene','select');
+ await post.press(16);await post.want('scene','map');await post.ready();
+ await post.walk(post.fullOne.slice(0,-1));before=(await native()).length;
+ await post.walk(post.fullOne.slice(-1),post.fullOne.length-1);await post.want('deliveries',1);
+ await emitted(before,.46,'a true Starlight letter delivery plays only the locally owned note');
+ assert.equal((await state()).bgm,0,'no Rush music plays behind the Memory Post');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('global mute closes the Memory Post output');
+ const silentPost=(await native()).length;await post.press(16);await post.want('stage',1);await post.ready();await post.walk(post.fullTwo);await post.want('deliveries',1);
+ assert((await native()).slice(silentPost).every(([at,out])=>at===0&&out===0),'second actual letter delivery is muted');
+ await back();await nothingLeaves('Memory Post audio closes on shared Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

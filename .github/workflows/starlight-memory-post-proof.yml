@@ -1,0 +1,94 @@
+name: Starlight Memory Post scoped MIT and cabinet proof
+on:
+  push:
+    branches: [main, codex/pocket-starlight-memory-post, codex/mini-game-rush-audio-visual-70-memory-post]
+    paths:
+      - '.github/workflows/starlight-memory-post-proof.yml'
+      - 'src/mini-games/after-school-rush/pocket/starlight-memory-post/**'
+      - 'vendor/madya-memory-post/**'
+      - 'public/arcade/starlight-memory-post/**'
+      - 'scripts/*starlight-memory-post*'
+      - 'scripts/fixtures/starlight-memory-post-rush-driver.mjs'
+permissions:
+  contents: read
+jobs:
+  scoped-cabinet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            vendor/madya-memory-post/
+            public/arcade/starlight-memory-post/
+            scripts/build-starlight-memory-post.sh
+            scripts/test-starlight-memory-post-native.mjs
+            scripts/test-starlight-memory-post-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check pinned MIT, repeat deterministically and verify native parity
+        run: |
+          up='https://raw.githubusercontent.com/madya121/TNTANK/3a9bcdbd53c67adbb0bb00e55919442a0bc3807e'
+          curl -fsS --retry 2 "$up/LICENSE" -o /tmp/post-author-license
+          curl -fsS --retry 2 "$up/TNTANK/Scenes/Game.cpp" -o /tmp/post-author-rules
+          test "$(git hash-object /tmp/post-author-license)" = 0e56f89de23da3472f81209e9ec6cd8ccba97300
+          test "$(git hash-object /tmp/post-author-rules)" = 306a003c766b5b77e5ae24f8830027361b2776f9
+          cmp /tmp/post-author-license public/arcade/starlight-memory-post/COPYING.txt
+          MEMORY_POST_NATIVE=1 sh scripts/build-starlight-memory-post.sh /tmp/memory-post-native
+          sh scripts/build-starlight-memory-post.sh /tmp/memory-post.wasm
+          sh scripts/build-starlight-memory-post.sh /tmp/memory-post-again.wasm
+          cmp /tmp/memory-post.wasm /tmp/memory-post-again.wasm
+          sha256sum /tmp/memory-post.wasm
+          cmp /tmp/memory-post.wasm public/arcade/starlight-memory-post/core.wasm
+          node scripts/test-starlight-memory-post-native.mjs /tmp/memory-post-native /tmp/memory-post.wasm
+      - name: Verify scoped TypeScript and install Chromium
+        run: |
+          npm install --prefix /tmp/post-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/post-fixture/node_modules node_modules
+          /tmp/post-fixture/node_modules/.bin/tsc --strict --noEmit --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable --resolveJsonModule --allowSyntheticDefaultImports src/mini-games/after-school-rush/pocket/starlight-memory-post/StarlightMemoryPost.tsx
+          /tmp/post-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Real cabinet keyboard and touchscreen deliveries in five sizes
+        env:
+          MEMORY_POST_PROOF: /tmp/memory-post-proof
+        run: node scripts/test-starlight-memory-post-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: starlight-memory-post-cabinet-proof
+          path: /tmp/memory-post-proof
+          if-no-files-found: ignore
+
+  natural-entry:
+    if: github.ref != 'refs/heads/codex/pocket-starlight-memory-post'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      POCKET_NATURAL_ONLY: memory-post
+      QA_OUTPUT: memory-post-rush-proof
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: starlight-memory-post-natural-rush
+          path: memory-post-rush-proof
+          if-no-files-found: ignore

@@ -137,6 +137,11 @@ on:
       - 'scripts/fixtures/phase-rail-workshop-driver.mjs'
       - 'vendor/inajob-poitto-scope/**'
       - 'public/arcade/phase-rail-workshop/**'
+      - 'scripts/test-starlight-memory-post-*.mjs'
+      - 'scripts/build-starlight-memory-post.sh'
+      - 'scripts/fixtures/starlight-memory-post-rush-driver.mjs'
+      - 'vendor/madya-memory-post/**'
+      - 'public/arcade/starlight-memory-post/**'
       - 'scripts/test-sunbeam-sums-*.mjs'
       - 'scripts/build-sunbeam-sums.sh'
       - 'scripts/fixtures/sunbeam-sums-rush-driver.mjs'
@@ -348,7 +353,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 340 real input cases in four 85-case suites under the unchanged 25-minute budget.
+        # Run all 348 real input cases in four 87-case suites under the unchanged 25-minute budget.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -412,6 +417,8 @@ jobs:
             public/arcade/moonlight-mini-putt
             vendor/inajob-poitto-scope
             public/arcade/phase-rail-workshop
+            vendor/madya-memory-post
+            public/arcade/starlight-memory-post
             vendor/frank-van-de-ven-sunbeam-sums
             public/arcade/sunbeam-sums
             vendor/jaychugstein-glider-flight
@@ -943,6 +950,19 @@ jobs:
           node scripts/test-phase-rail-workshop-native.mjs /tmp/phase-native /tmp/phase.wasm /tmp/phase-license /tmp/phase-author
           sha256sum /tmp/phase.wasm
           cmp /tmp/phase.wasm public/arcade/phase-rail-workshop/core.wasm
+
+      - name: Verify Memory Post scoped MIT source and exact deterministic core
+        run: |
+          src=https://raw.githubusercontent.com/madya121/TNTANK/3a9bcdbd53c67adbb0bb00e55919442a0bc3807e
+          curl -fsS --retry 2 "$src/LICENSE" -o /tmp/post-author-license
+          curl -fsS --retry 2 "$src/TNTANK/Scenes/Game.cpp" -o /tmp/post-author-rules
+          test "$(git hash-object /tmp/post-author-license)" = 0e56f89de23da3472f81209e9ec6cd8ccba97300
+          test "$(git hash-object /tmp/post-author-rules)" = 306a003c766b5b77e5ae24f8830027361b2776f9
+          cmp /tmp/post-author-license public/arcade/starlight-memory-post/COPYING.txt
+          MEMORY_POST_NATIVE=1 sh scripts/build-starlight-memory-post.sh /tmp/memory-post-native
+          sh scripts/build-starlight-memory-post.sh /tmp/memory-post.wasm
+          cmp /tmp/memory-post.wasm public/arcade/starlight-memory-post/core.wasm
+          node scripts/test-starlight-memory-post-native.mjs /tmp/memory-post-native /tmp/memory-post.wasm
 
       - name: Verify Sunbeam arithmetic MIT pin and packaged deterministic core
         run: |
