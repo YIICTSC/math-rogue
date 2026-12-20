@@ -32,11 +32,8 @@ jobs:
           grep -F 'Vegard Hanssen' /tmp/up-README.md
           sed -n '68,141p' /tmp/up-hashi.cpp | grep -F 'is_solution_connected'
           sed -n '143,170p' /tmp/up-bridgeenum.cpp | grep -F 'intersects_with'
-          echo "HASHI_LICENSE_BASE64=$(base64 -w0 /tmp/up-LICENSE)"
-          if test -f public/arcade/hashi-star-waterway/core.wasm; then
-            cmp /tmp/up-LICENSE public/arcade/hashi-star-waterway/COPYING.txt
-            cmp /tmp/up-LICENSE vendor/sebastian-nowozin-hashi/COPYING.txt
-          fi
+          cmp /tmp/up-LICENSE public/arcade/hashi-star-waterway/COPYING.txt
+          cmp /tmp/up-LICENSE vendor/sebastian-nowozin-hashi/COPYING.txt
       - name: Rebuild freestanding WASM byte-for-byte
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/sebastian-nowozin-hashi/waterway.cpp
@@ -45,8 +42,35 @@ jobs:
           cmp /tmp/hashi.wasm /tmp/repeat.wasm
           sha256sum /tmp/hashi.wasm
           git hash-object /tmp/hashi.wasm
-          echo "HASHI_WASM_BASE64=$(base64 -w0 /tmp/hashi.wasm)"
-          if test -f public/arcade/hashi-star-waterway/core.wasm; then
-            cmp /tmp/hashi.wasm public/arcade/hashi-star-waterway/core.wasm
-            node scripts/test-hashi-star-waterway-wasm.mjs /tmp/hashi.wasm
-          fi
+          cmp /tmp/hashi.wasm public/arcade/hashi-star-waterway/core.wasm
+          node scripts/test-hashi-star-waterway-wasm.mjs /tmp/hashi.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/hashi-star-waterway
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: |
+          npm install --prefix /tmp/hashi-pilot --no-package-lock --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/hashi-pilot/node_modules node_modules
+          /tmp/hashi-pilot/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play authentic bridges at five dimensions
+        env:
+          HASHI_PROOF: /tmp/hashi-proof
+        run: node scripts/test-hashi-star-waterway-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hashi-star-waterway-cabinet
+          path: /tmp/hashi-proof
+          if-no-files-found: ignore
