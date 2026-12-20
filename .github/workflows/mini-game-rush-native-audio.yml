@@ -6,6 +6,7 @@ on:
       - 'src/mini-games/after-school-rush/**'
       - 'src/services/audioService.ts'
       - 'scripts/test-pocket-rush-native-audio*.mjs'
+      - 'scripts/pocket-dist-notices.mjs'
       - 'scripts/fixtures/rush-native-audio.tsx'
       - '.github/workflows/mini-game-rush-native-audio.yml'
   workflow_dispatch:

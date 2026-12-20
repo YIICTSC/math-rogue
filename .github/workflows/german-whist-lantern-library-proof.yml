@@ -7,6 +7,7 @@ on:
       - 'public/arcade/german-whist-lantern-library/**'
       - 'src/mini-games/after-school-rush/pocket/german-whist-lantern-library/**'
       - 'scripts/*german-whist-lantern-library*'
+      - 'scripts/pocket-dist-notices.mjs'
       - '.github/workflows/german-whist-lantern-library-proof.yml'
 permissions:
   contents: read

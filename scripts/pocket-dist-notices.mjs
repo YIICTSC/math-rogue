@@ -1,5 +1,8 @@
 // Public third-party notices are a distribution requirement, not production notes.
 export const pocketDistributions = [
+  { core: 'arcade/german-whist-lantern-library/core.wasm', required: true, notices: [
+    'arcade/german-whist-lantern-library/COPYING.txt', 'arcade/german-whist-lantern-library/SOURCE.txt', 'arcade/german-whist-lantern-library/BUILD.txt',
+  ] },
   { core: 'arcade/hopper-pilot/core.wasm', required: true, notices: [
     'arcade/hopper-pilot/COPYING.txt', 'arcade/hopper-pilot/SOURCE.txt', 'arcade/hopper-pilot/BUILD.txt',
   ] },
