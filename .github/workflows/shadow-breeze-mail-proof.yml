@@ -1,0 +1,95 @@
+name: Shadow Breeze Mail licensed posture rules and cabinet proof
+on:
+  push:
+    branches: [main, codex/pocket-shadow-breeze-mail, codex/mini-game-rush-audio-visual-55-shadow-runner]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/team-arg-shadow-runner/
+            public/arcade/shadow-breeze-mail/
+            scripts/shadow-breeze-mail-build.sh
+            scripts/test-shadow-breeze-mail-native.mjs
+            scripts/fixtures/shadow-breeze-mail-plan.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build deterministic native and Wasm; verify the pinned excerpt
+        run: |
+          SHADOW_NATIVE=1 sh scripts/shadow-breeze-mail-build.sh /tmp/shadow-breeze-mail-native
+          sh scripts/shadow-breeze-mail-build.sh /tmp/shadow-breeze-mail.wasm
+          sha256sum /tmp/shadow-breeze-mail.wasm
+          cmp /tmp/shadow-breeze-mail.wasm public/arcade/shadow-breeze-mail/core.wasm
+          mkdir /tmp/shadow-breeze-mail-upstream
+          url='https://raw.githubusercontent.com/T-arg/ID-15-Shadow-Runner/10518018f08458376445b1af8355561918d66a9f'
+          curl -fsS --retry 2 "$url/SHRUN_AB/playfield.h" -o /tmp/shadow-breeze-mail-upstream/playfield.h
+          test "$(git hash-object /tmp/shadow-breeze-mail-upstream/playfield.h)" = 9dd829078d009e03bb5979cff346d7da640cf0bb
+          curl -fsS --retry 2 "$url/license.txt" -o /tmp/shadow-breeze-mail-upstream/license.txt
+          test "$(git hash-object /tmp/shadow-breeze-mail-upstream/license.txt)" = 552626b3f708381770aa99ec85a47f118791cdbc
+          node scripts/test-shadow-breeze-mail-native.mjs /tmp/shadow-breeze-mail-native /tmp/shadow-breeze-mail.wasm /tmp/shadow-breeze-mail-upstream
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            vendor/team-arg-shadow-runner/
+            public/arcade/shadow-breeze-mail/
+            scripts/shadow-breeze-mail-build.sh
+            scripts/test-shadow-breeze-mail-browser.mjs
+            scripts/fixtures/shadow-breeze-mail-plan.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium fixture
+        run: |
+          npm install --prefix /tmp/shadow-breeze-mail-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/shadow-breeze-mail-fixture/node_modules node_modules
+          /tmp/shadow-breeze-mail-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Prove actual keyboard and touch play, locales and saves
+        env:
+          BREEZE_PROOF: /tmp/shadow-breeze-mail-proof
+        run: node scripts/test-shadow-breeze-mail-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shadow-breeze-mail-cabinet-proof
+          path: /tmp/shadow-breeze-mail-proof
+          if-no-files-found: ignore
+  natural-host:
+    if: github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-55-shadow-runner'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Real trial, discovery proof, host deadline, reload and full course
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+          QA_OUTPUT: /tmp/shadow-breeze-mail-rush-proof
+          POCKET_NATURAL_ONLY: breeze
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shadow-breeze-mail-rush-proof
+          path: /tmp/shadow-breeze-mail-rush-proof
+          if-no-files-found: ignore

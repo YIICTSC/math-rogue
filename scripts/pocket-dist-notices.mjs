@@ -6,6 +6,9 @@ export const pocketDistributions = [
   { core: 'arcade/poop-panic-puddle-park/core.wasm', required: true, notices: [
     'arcade/poop-panic-puddle-park/COPYING.txt', 'arcade/poop-panic-puddle-park/SOURCE.txt', 'arcade/poop-panic-puddle-park/BUILD.txt',
   ] },
+  { core: 'arcade/shadow-breeze-mail/core.wasm', required: true, notices: [
+    'arcade/shadow-breeze-mail/COPYING.txt', 'arcade/shadow-breeze-mail/SOURCE.txt', 'arcade/shadow-breeze-mail/BUILD.txt',
+  ] },
   { core: 'arcade/starlamp-beat-lab/core.wasm', required: true, notices: [
     'arcade/starlamp-beat-lab/COPYING.txt', 'arcade/starlamp-beat-lab/SOURCE.txt', 'arcade/starlamp-beat-lab/BUILD.txt',
   ] },

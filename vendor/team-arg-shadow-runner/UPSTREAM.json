@@ -1,0 +1,21 @@
+{
+  "upstream": "T-arg/ID-15-Shadow-Runner",
+  "revision": "10518018f08458376445b1af8355561918d66a9f",
+  "catalogId": "arg/ShadowRunner.hex",
+  "source": {
+    "path": "SHRUN_AB/playfield.h",
+    "object": "9dd829078d009e03bb5979cff346d7da640cf0bb",
+    "lines": [
+      "140-159",
+      "179-222"
+    ]
+  },
+  "license": {
+    "spdx": "MIT",
+    "author": "TEAM a.r.g.",
+    "year": 2016,
+    "path": "license.txt",
+    "object": "552626b3f708381770aa99ec85a47f118791cdbc"
+  },
+  "scope": "Jump / duck mutual exclusion, different low vs overhead contact drain, one-shot refill. No other original code, timing/geometry tables, maps, sprites/font/visual expression, audio/hardware, ROM or FX assets."
+}

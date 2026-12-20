@@ -1,0 +1,6 @@
+Build from vendor/team-arg-shadow-runner using Ubuntu 24.04 clang++:
+ sh scripts/shadow-breeze-mail-build.sh
+Compile local command-line oracle:
+ SHADOW_NATIVE=1 sh scripts/shadow-breeze-mail-build.sh /tmp/breeze-native
+All runtime data is embedded or same-origin. Core WASM has no imports.
+See SOURCE.txt and unaltered MIT COPYING.txt.

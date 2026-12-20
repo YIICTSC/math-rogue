@@ -105,6 +105,11 @@ on:
       - 'scripts/fixtures/hashi-star-waterway-route.mjs'
       - 'vendor/sebastian-nowozin-hashi/**'
       - 'public/arcade/hashi-star-waterway/**'
+      - 'scripts/test-shadow-breeze-mail-*.mjs'
+      - 'scripts/shadow-breeze-mail-build.sh'
+      - 'scripts/fixtures/shadow-breeze-mail-*.mjs'
+      - 'vendor/team-arg-shadow-runner/**'
+      - 'public/arcade/shadow-breeze-mail/**'
       - 'scripts/test-starlamp-beat-lab-*.mjs'
       - 'scripts/build-starlamp-beat-lab.sh'
       - 'scripts/fixtures/starlamp-beat-rush-driver.mjs'
@@ -321,6 +326,8 @@ jobs:
             public/arcade/rift-glowlane
             vendor/sebastian-nowozin-hashi
             public/arcade/hashi-star-waterway
+            vendor/team-arg-shadow-runner
+            public/arcade/shadow-breeze-mail
             vendor/shiyouganai-starlamp-beat
             public/arcade/starlamp-beat-lab
             vendor/james-howard-catacombs
@@ -589,6 +596,19 @@ jobs:
           [ "$(git hash-object /tmp/starlamp-licenses.txt)" = 9fbb1f6460a6a8f0677a2a6ea7faa4e87bde73cf ]
           [ "$(git hash-object /tmp/starlamp-upstream.cpp)" = ccb30b6dbb6003091c7401a9ba5407d5df22ad03 ]
           node scripts/test-starlamp-beat-lab-native.mjs /tmp/starlamp-native /tmp/starlamp.wasm /tmp/starlamp-upstream.cpp /tmp/starlamp-licenses.txt
+      - name: Verify Shadow Runner pinned MIT scope and reproduce native courier bytes
+        run: |
+          SHADOW_NATIVE=1 sh scripts/shadow-breeze-mail-build.sh /tmp/shadow-breeze-mail-native
+          sh scripts/shadow-breeze-mail-build.sh /tmp/shadow-breeze-mail.wasm
+          sha256sum /tmp/shadow-breeze-mail.wasm
+          cmp /tmp/shadow-breeze-mail.wasm public/arcade/shadow-breeze-mail/core.wasm
+          mkdir /tmp/shadow-breeze-mail-upstream
+          url='https://raw.githubusercontent.com/T-arg/ID-15-Shadow-Runner/10518018f08458376445b1af8355561918d66a9f'
+          curl -fsS --retry 2 "$url/SHRUN_AB/playfield.h" -o /tmp/shadow-breeze-mail-upstream/playfield.h
+          test "$(git hash-object /tmp/shadow-breeze-mail-upstream/playfield.h)" = 9dd829078d009e03bb5979cff346d7da640cf0bb
+          curl -fsS --retry 2 "$url/license.txt" -o /tmp/shadow-breeze-mail-upstream/license.txt
+          test "$(git hash-object /tmp/shadow-breeze-mail-upstream/license.txt)" = 552626b3f708381770aa99ec85a47f118791cdbc
+          node scripts/test-shadow-breeze-mail-native.mjs /tmp/shadow-breeze-mail-native /tmp/shadow-breeze-mail.wasm /tmp/shadow-breeze-mail-upstream
 
   verify:
     name: verify

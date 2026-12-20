@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,54);
+assert.equal(registered.length,55);
+const breeze=E.pocketList('action').find(entry=>entry.key==='yard/pocket-shadow-breeze-mail');
+assert(breeze);assert.equal(breeze.game.seconds,16);assert.equal(breeze.game.id,'pocket-shadow-breeze-mail');
+assert.deepEqual(E.POCKET_ORIGINS[breeze.key],{genre:'action',title:'Shadow Runner',author:'TEAM a.r.g.'});
 const starlamp=E.pocketList('action').find(entry=>entry.key==='lab/pocket-starlamp-beat-lab');
 assert(starlamp);assert.equal(starlamp.game.seconds,9);assert.equal(starlamp.game.id,'pocket-starlamp-beat-lab');
 assert.deepEqual(E.POCKET_ORIGINS[starlamp.key],{genre:'action',title:'Starlamp Beat',author:'shiyouganai'});
@@ -104,7 +107,7 @@ assert(!registered.some(key=>/go-home-dash/.test(key)));
 assert.deepEqual(E.POCKET_ORIGINS[specimen.key],{genre:'puzzle',title:'Go Home',author:'Frank van de Ven'});
 assert.deepEqual(E.pocketList('action').map(entry=>entry.key),[
  'roof/hopper-spire-pilot','gym/pocket-breakout-v','roof/pocket-flappy-ball','roof/pocket-rooftop-rescue','roof/pocket-stellar-impact',
- 'yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2','yard/pocket-buck-clockwork','yard/pocket-downdraft-shaft',trolly.key,sirene.key,starlamp.key,
+ 'yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2','yard/pocket-buck-clockwork','yard/pocket-downdraft-shaft',trolly.key,sirene.key,starlamp.key,breeze.key,
 ]);
 const stellar=E.pocketList('action').find(entry=>entry.key==='roof/pocket-stellar-impact');
 assert(stellar);assert.equal(stellar.game.seconds,16);
@@ -142,7 +145,7 @@ for(const genre of [undefined,...E.POCKET_GENRE_IDS]){
  }
 }
 // Seed-band fairness does not depend on the current roster length.
-for(const size of [41,42,43,44,45,46,47,48,49,50,51,52,53,54,64,80,128,525]){
+for(const size of [41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,64,80,128,525]){
  for(const band of [0,1,23,145,951,40957]){
   for(const cycle of [0,1,5]){
    const openings=new Set(Array.from({length:size},(_,i)=>E.pocketOpeningIndex(size,band*size+i,cycle)));
