@@ -1,0 +1,6 @@
+Build from source with Ubuntu 24.04 clang++-18 and Node22:
+sh scripts/build-windward-ring-flight.sh /tmp/windward.wasm
+WIND_NATIVE=1 sh scripts/build-windward-ring-flight.sh /tmp/windward-native
+node scripts/test-windward-ring-flight-native.mjs /tmp/windward-native /tmp/windward.wasm
+cmp /tmp/windward.wasm public/arcade/windward-ring-flight/core.wasm
+Code source: vendor/jaychugstein-glider-flight/glider.cpp. No WASM imports, assets or emulated ROM.

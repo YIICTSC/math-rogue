@@ -1,0 +1,12 @@
+{
+  "name": "Escape From Earth (Arduboy FX)",
+  "author": "jaychugstein",
+  "license": "MIT",
+  "commit": "f9ef1ff465702cd3f73607b8a1fac4ec128669b2",
+  "scope": {
+    "lines": "372–407: queue, facing thrust, gravity and drag only",
+    "blob": "837c8d168f5ff11d4a9c4609bf00b50938170dd5"
+  },
+  "licenseBlob": "bd1560bca414c4fea38f5817508f22d29cd35d53",
+  "excluded": "Scoring, stunt logic, layout, media, source binaries and hardware dependencies"
+}

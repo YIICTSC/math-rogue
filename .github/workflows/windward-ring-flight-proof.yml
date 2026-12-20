@@ -1,0 +1,39 @@
+name: Windward Ring Flight scoped MIT source and cabinet proof
+on:
+  push:
+    branches: [codex/pocket-windward-ring-flight]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check exact provenance and reproduce import-free flight core
+        run: |
+          src='https://raw.githubusercontent.com/jaychugstein/Escape-From-Earth/f9ef1ff465702cd3f73607b8a1fac4ec128669b2'
+          curl -fSsL --retry 3 "$src/LICENSE" -o /tmp/windward-mit.txt
+          curl -fSsL --retry 3 "$src/EscapeFromEarth/EscapeFromEarth.ino" -o /tmp/windward-source.ino
+          test "$(git hash-object /tmp/windward-mit.txt)" = bd1560bca414c4fea38f5817508f22d29cd35d53
+          test "$(git hash-object /tmp/windward-source.ino)" = 837c8d168f5ff11d4a9c4609bf00b50938170dd5
+          cmp /tmp/windward-mit.txt public/arcade/windward-ring-flight/COPYING.txt
+          cmp /tmp/windward-mit.txt vendor/jaychugstein-glider-flight/COPYING.txt
+          sed -n '372,407p' /tmp/windward-source.ino | grep -F 'spinTo -= 80'
+          sed -n '372,407p' /tmp/windward-source.ino | grep -F 'vx *= DRAG_X'
+          WIND_NATIVE=1 sh scripts/build-windward-ring-flight.sh /tmp/windward-native
+          sh scripts/build-windward-ring-flight.sh /tmp/core.wasm
+          sh scripts/build-windward-ring-flight.sh /tmp/core-again.wasm
+          cmp /tmp/core.wasm /tmp/core-again.wasm
+          node scripts/test-windward-ring-flight-native.mjs /tmp/windward-native /tmp/core.wasm
+          if test -f public/arcade/windward-ring-flight/core.wasm; then cmp /tmp/core.wasm public/arcade/windward-ring-flight/core.wasm; fi
+          git hash-object /tmp/core.wasm
+          sha256sum /tmp/core.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windward-import-free-core
+          path: /tmp/core.wasm
