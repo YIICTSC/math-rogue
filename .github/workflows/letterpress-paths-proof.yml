@@ -34,5 +34,36 @@ jobs:
           cmp /tmp/paths.wasm /tmp/paths-repeat.wasm
           sha256sum /tmp/paths.wasm
           node scripts/test-letterpress-paths-native.mjs /tmp/paths-native /tmp/paths.wasm /tmp/paths-upstream
-          base64 -w0 /tmp/paths.wasm
-          echo
+          cmp /tmp/paths.wasm public/arcade/letterpress-paths/core.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            src/vite-env.d.ts
+            vendor/ppot-turtle-bridge/
+            public/arcade/letterpress-paths/
+            scripts/test-letterpress-paths-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify TypeScript imports/strict source and set up Chromium
+        run: |
+          npm install --prefix /tmp/letterpress-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/letterpress-fixture/node_modules node_modules
+          /tmp/letterpress-fixture/node_modules/.bin/tsc --strict --noEmit --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable --resolveJsonModule --allowSyntheticDefaultImports src/mini-games/after-school-rush/pocket/letterpress-paths/LetterpressPaths.tsx
+          /tmp/letterpress-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Prove real keyboard and touch paths, empty vaults and saved full edition
+        env:
+          LETTERPRESS_PROOF: /tmp/letterpress-paths-proof
+        run: node scripts/test-letterpress-paths-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: letterpress-paths-cabinet-proof
+          path: /tmp/letterpress-paths-proof
+          if-no-files-found: ignore
