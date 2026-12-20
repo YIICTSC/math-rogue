@@ -52,10 +52,10 @@ export function drawRelay(c:CanvasRenderingContext2D,scene:RelayScene,f:RelayFra
  const outline=(color:string,x:number,y:number,w:number,h:number)=>{
   box(color,x,y,w,1);box(color,x,y+h-1,w,1);box(color,x,y,1,h);box(color,x+w-1,y,1,h);
  };
- const txt=(t:string,x:number,y:number,color=white,pix=6)=>{
+ const txt=(t:string,x:number,y:number,color:string=white,pix=6)=>{
   c.textBaseline='top';c.font='bold '+pix+'px monospace';c.fillStyle=color;c.fillText(t,x,y);
  };
- const phrase=(i:number,x:number,y:number,color=white)=>{
+ const phrase=(i:number,x:number,y:number,color:string=white)=>{
   if(!jp){txt(words[i][1],x,y,color);return;}
   for(const ch of words[i][0]){
    glyph[ch]?.split('/').forEach((row,j)=>[...row].forEach((b,k)=>{if(b==='1')box(color,x+k,y+j);}));
