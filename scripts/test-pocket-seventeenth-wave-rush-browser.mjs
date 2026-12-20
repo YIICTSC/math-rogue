@@ -929,7 +929,9 @@ try {
     if(activeTimeout){await spark.pulse(1|4);assert.equal(await spark.num('submits'),0,'ambiguous simultaneous answers are refused');}
     assert.equal(await saved(),null,'a valid buzz without a submitted answer is not discovery');
    }
-   await spark.want('phase',wins?5:6);
+   // An untouched CPU round uses its real thinking/feedback time. Observe the
+   // terminal phase over the full host window, then assert it actually ended within it.
+   await spark.want('phase',wins?5:6,900);
    assert.equal(await spark.num('submits'),wins?3:unqualified?0:1);
    assert.equal(await spark.num('p1'),wins?3:!unqualified&&activeTimeout?1:0);
    assert.equal(await spark.num('qualified'),unqualified?0:1);

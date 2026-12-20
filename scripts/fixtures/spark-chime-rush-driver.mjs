@@ -3,7 +3,7 @@ export const sparkSave='learning-rogue:spark-chime-school:v1';
 export function sparkRushDriver({page,host,tap,reach}){
  const attr=k=>host.getAttribute('data-spark-'+k);
  const num=async k=>Number(await attr(k));
- const want=(k,value)=>reach(async()=>await attr(k)===String(value),'Spark Chime '+k+'='+value,300);
+ const want=(k,value,budget=300)=>reach(async()=>await attr(k)===String(value),'Spark Chime '+k+'='+value,budget);
  const pulse=mask=>tap(mask,65);
  const nextQuestion=(index)=>want('q',index);
  async function claim(seat){

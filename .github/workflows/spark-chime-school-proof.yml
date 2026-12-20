@@ -7,6 +7,7 @@ on:
       - 'public/arcade/spark-chime-school/**'
       - 'src/mini-games/after-school-rush/pocket/spark-chime-school/**'
       - 'scripts/*spark-chime-school*'
+      - 'scripts/fixtures/spark-chime-rush-driver.mjs'
       - '.github/workflows/spark-chime-school-proof.yml'
 permissions:
   contents: read
