@@ -1,0 +1,53 @@
+// Original two-part winter motif. Opt-in for full edition; embedded Rush never starts another BGM.
+export class WinterCargoMusic {
+ private ctx:AudioContext|null=null;
+ private interval:ReturnType<typeof setInterval>|null=null;
+ private next=0;
+ private index=0;
+ enabled=false;
+ private melody=[67,-1,74,76,69,-1,72,74,64,67,69,72,62,-1,67,-1];
+ private bass=[48,48,55,55,53,53,50,50];
+ private note(pitch:number,when:number,len:number,gainValue:number,type:OscillatorType='triangle'){
+  const ctx=this.ctx;if(!ctx||pitch<0)return;
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type=type;osc.frequency.value=440*2**((pitch-69)/12);
+  gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(gainValue,when+.016);
+  gain.gain.exponentialRampToValueAtTime(.0001,when+len);
+  osc.connect(gain).connect(ctx.destination);osc.start(when);osc.stop(when+len+.02);
+ }
+ private pump(){
+  const ctx=this.ctx;if(!this.enabled||!ctx||ctx.state!=='running')return;
+  if(this.next<ctx.currentTime)this.next=ctx.currentTime+.04;
+  while(this.next<ctx.currentTime+.18){
+   const i=this.index++%this.melody.length;
+   this.note(this.melody[i],this.next,.20,.023);
+   if(i%2===0)this.note(this.bass[i/2],this.next,.33,.013,'sine');
+   this.next+=.25;
+  }
+ }
+ async setEnabled(value:boolean){
+  this.enabled=value;
+  if(!value){this.suspend();return false;}
+  const ctor=window.AudioContext??(window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
+  if(!ctor){this.enabled=false;return false;}
+  this.ctx??=new ctor();
+  await this.resume();return this.ctx.state==='running';
+ }
+ async resume(){
+  if(!this.enabled||!this.ctx)return;
+  await this.ctx.resume().catch(()=>{});
+  if(this.interval===null&&this.ctx.state==='running'){this.next=this.ctx.currentTime+.07;this.pump();this.interval=setInterval(()=>this.pump(),100);}
+ }
+ suspend(){
+  if(this.interval!==null){clearInterval(this.interval);this.interval=null;}
+  void this.ctx?.suspend().catch(()=>{});
+ }
+ effect(n:number){
+  const ctx=this.ctx;if(!ctx||!this.enabled||ctx.state!=='running')return;
+  const t=ctx.currentTime+.007;
+  if(n===1)this.note(48,t,.11,.025);
+  else if(n===2){this.note(76,t,.11,.022);this.note(81,t+.057,.15,.02);}
+  else if(n===4){this.note(72,t,.24,.015);this.note(76,t+.05,.34,.02);this.note(84,t+.11,.29,.024);}
+ }
+ dispose(){this.enabled=false;this.suspend();void this.ctx?.close().catch(()=>{});this.ctx=null;}
+}

@@ -28,4 +28,33 @@ jobs:
           sh scripts/santa-packer-build.sh /tmp/packer.wasm
           node scripts/test-santa-packer-native.mjs /tmp/packer-native /tmp/packer.wasm /tmp/packer-origin
           sha256sum /tmp/packer.wasm
-          if test -f public/arcade/santas-happy-little-packer/core.wasm; then cmp /tmp/packer.wasm public/arcade/santas-happy-little-packer/core.wasm; else echo "PACKER_WASM=$(base64 -w0 /tmp/packer.wasm)"; fi
+          cmp /tmp/packer.wasm public/arcade/santas-happy-little-packer/core.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            scripts/test-santa-packer-browser.mjs
+            public/arcade/santas-happy-little-packer/
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium fixture
+        run: |
+          npm install --prefix /tmp/packer-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/packer-fixture/node_modules node_modules
+          /tmp/packer-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play the actual cabinet on desktop and touch-sized screens
+        env:
+          PACKER_PROOF: /tmp/packer-cabinet
+        run: node scripts/test-santa-packer-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: packer-cabinet-proof
+          path: /tmp/packer-cabinet
+          if-no-files-found: ignore
