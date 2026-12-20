@@ -946,14 +946,14 @@ try {
     if(browseOnly){await rain.collect(2,1);await proof('native-true-catch-not-full');}
     if(activeTimeout){
      if(!browseOnly)await rain.go(0); // dry attempt at a real ready end is not play.
-     if(browseOnly)await rain.closedWest();
-     else {await reach(async()=>await rain.value('gate-west')>9,'actually ready west bed');await rain.press(16);await rain.want('note',3);}
+     if(browseOnly){assert.equal(await rain.value('water'),1);await rain.closedWest();}
+     else {await reach(async()=>await rain.value('gate-west')>9,'actually ready west bed');await rain.want('edge','dry');await rain.press(16);await rain.want('note',3);}
     }
     await rain.want('delivered',0);assert.equal(await saved(),null);
    }else{
     await rain.collect(2,1);
     assert.equal(await saved(),null,'collection alone is not a deliverable handoff');
-    await rain.water(0,1);await reach(async()=>!!(await saved()),'real accepted first bed grants discovery');
+    await rain.water(0,1);await reach(async()=>!!(await saved()),'real accepted first bed grants discovery');await rain.want('edge','done');
     await proof('native-genuine-west');
     if(wins){await rain.collect(3,2);await rain.water(1,2);await rain.want('phase',1);}
     else if(activeTimeout){await rain.collect(3,2);await rain.closedWest();}
@@ -1748,6 +1748,7 @@ try {
    assert.equal(await park.get('qualified'),unqualified?0:1);
   }
   if(mode.type==='rain'){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
    if(wins){assert.equal(outcome,'clear');await rain.want('phase',1);await rain.want('delivered',2);assert(dt<12_000,'actual two-bed finish fits short run');}
    else {assert.equal(outcome,'time');await rain.want('phase',2);await rain.want('tick',750);
     await rain.want('delivered',unqualified?0:1);assert(dt>=25_500&&dt<=27_000,'25-second native greenhouse with host cushion: '+dt);}

@@ -103,7 +103,7 @@ try{
   }
   async function water(side,total){
    await go(side===0?0:5);
-   await W(async()=>await n(side===0?'gate-west':'gate-east')>7,'ready recipient');
+   await W(async()=>await n(side===0?'gate-west':'gate-east')>7,'ready recipient');await to('edge','ready');
    await tap(16);await to('delivered',total);
   }
   await host.waitFor();
@@ -163,7 +163,7 @@ try{
    await at(750);await to('phase',2);assert.equal((await state()).qualified,0);assert.deepEqual((await state()).results,[false]);
   }else{
    if(!trial)await collect(3,2);
-   await water(0,trial?1:2);assert.equal((await state()).qualified,1);
+   await water(0,trial?1:2);await to('edge','done');assert.equal((await state()).qualified,1);
    await screen('garden-true-handoff');
    if(!mobile)await W(async()=> (await state()).notes.some(note=>note===523),'native scoped handoff note',50);
    if(path==='one'){

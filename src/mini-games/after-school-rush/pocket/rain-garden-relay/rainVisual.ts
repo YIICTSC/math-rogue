@@ -1,6 +1,6 @@
-import type {RainFrame,RainPalette} from './rainCore';
+import {rainBedHint,type RainFrame,type RainPalette} from './rainCore';
 export type RainScene='cover'|'select'|'bed'|'end';
-const words={"title":["あまつぶ びん","RAIN GARDEN"],"select":["はちをえらぶ","CHOOSE A BED"],"start":["はじめる","START"],"water":["みず","WATER"],"time":["じかん","TIME"],"left":["ひだり","L"],"right":["みぎ","R"],"wait":["まつ","WAIT"],"ready":["とどける","WATER BED"],"full":["いっぱい","TANK FULL"],"clear":["そだった","BEDS IN BLOOM"],"over":["おしまい","TIME TO REST"],"pause":["やすみ","PAUSED"],"next":["つぎへ","NEXT"],"retry":["もういちど","RETRY"],"finish":["はなさかり","FULL BLOOM"]} as const;
+const words={"title":["あまつぶ びん","RAIN GARDEN"],"select":["はちをえらぶ","CHOOSE A BED"],"start":["はじめる","START"],"water":["みず","WATER"],"time":["じかん","TIME"],"left":["ひだり","L"],"right":["みぎ","R"],"wait":["まつ","WAIT"],"done":["みずやりずみ","BED WATERED"],"dry":["みずをとる","GET WATER"],"ready":["とどける","WATER BED"],"full":["いっぱい","TANK FULL"],"clear":["そだった","BEDS IN BLOOM"],"over":["おしまい","TIME TO REST"],"pause":["やすみ","PAUSED"],"next":["つぎへ","NEXT"],"retry":["もういちど","RETRY"],"finish":["はなさかり","FULL BLOOM"]} as const;
 const font:Readonly<Record<string,readonly number[]>>={"あ":[4,31,4,31,21],"ま":[4,31,4,31,21],"つ":[0,30,1,2,12],"ぶ":[13,2,21,4,17]," ":[0,0,0,0,0],"び":[19,18,22,26,10],"ん":[16,16,28,21,18],"は":[19,23,19,23,11],"ち":[8,31,8,14,2],"を":[8,31,10,20,7],"え":[14,0,30,8,27],"ら":[14,0,30,1,14],"じ":[19,17,16,17,14],"め":[2,23,26,18,13],"る":[14,4,14,21,14],"み":[14,2,31,21,18],"ず":[4,31,4,12,4],"か":[9,29,10,18,4],"ひ":[17,27,9,17,14],"だ":[21,30,11,8,19],"り":[18,18,2,4,24],"ぎ":[10,31,4,30,15],"と":[12,8,6,8,7],"ど":[10,9,6,8,7],"け":[18,31,18,18,20],"い":[17,17,17,20,8],"っ":[0,0,14,1,6],"ぱ":[21,21,19,17,17],"そ":[30,4,31,4,7],"た":[8,30,11,8,19],"お":[9,28,10,29,10],"し":[16,16,16,17,14],"や":[10,31,9,8,4],"す":[4,31,12,4,12],"へ":[0,4,10,17,0],"う":[14,0,14,17,14],"も":[4,31,4,31,14],"な":[10,31,10,10,13],"さ":[4,31,4,18,12]};
 const mono=['#172b26','#294437','#4f6b54','#e7f4dc','#b2d7ad','#f6f9dd','#8eb08a'] as const;
 type Ink=readonly [string,string,string,string,string,string,string];
@@ -99,7 +99,11 @@ export function paintRain(g:CanvasRenderingContext2D,scene:RainScene,frame:RainF
  block(paper,x-2,50,5,3);block(paper,x-2,53,1);block(paper,x+2,53,1);
  border(f.water?water:paper,x+4,48,5,5);block(f.water?water:paper,x+8,47,2);
  if(!f.phase&&!pause){
-  if(p===0||p===5){const wait=(p===0?f['gate-west']:f['gate-east'])<=0;txt('A',34,56,light);word(wait?'wait':'ready',43,56,wait?paper:light);}
+  if(p===0||p===5){
+   const hint=rainBedHint(f);
+   if(hint==='ready'){txt('A',34,56,light);word('ready',43,56,light);}
+   else if(hint!=='interior')word(hint,34,56,paper);
+  }
   else if(f.water===f.cap)word('full',49,56,light);
   else txt(String(f.score).padStart(3,'0'),53,56,water);
  }

@@ -31,12 +31,13 @@ export function rainGardenDriver({host,hold,reach}){
  };
  const water=async(side,delivered)=>{
   await go(side===0?0:5);const gate=side===0?'gate-west':'gate-east';
-  await reach(async()=>await value(gate)>8,'live visible rain receiving triangle');
+  await reach(async()=>await value(gate)>8,'live visible rain receiving triangle');await want('edge','ready');
   await press(16);await want('delivered',delivered);
  };
  const closedWest=async()=>{
   await go(0);await reach(async()=>await value('gate-west')< -9,'west gated off');
   const before=await value('water'),accepted=await value('delivered');
+  if(before>0)await want('edge',accepted>0?'done':'wait');
   await press(16);await want('note',3);await want('delivered',accepted);await want('water',before);
  };
  const full=async()=>{await collect(2,1);await collect(3,2);await water(0,2);await collect(2,3);await collect(4,4);await water(1,4);};

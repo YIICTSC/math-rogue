@@ -15,6 +15,14 @@ export function readRain(core:RainCore){
  drops:Array.from({length:3},(_,i)=>[core.rain_drop(i,0),core.rain_drop(i,1)] as const).filter(d=>d[0]>=0)};
 }
 export type RainFrame=ReturnType<typeof readRain>;
+/** Read the same handoff prerequisites as the core, never imply an unavailable action. */
+export function rainBedHint(f:RainFrame['f']):'interior'|'done'|'dry'|'wait'|'ready'{
+ if(f.lane!==0&&f.lane!==5)return 'interior';
+ const left=f.lane===0;
+ if(left?f.west>=f['need-west']:f.east>=f['need-east'])return 'done';
+ if(f.water===0)return 'dry';
+ return (left?f['gate-west']:f['gate-east'])>0?'ready':'wait';
+}
 export async function loadRain(url:string,signal:AbortSignal):Promise<RainCore>{
  const r=await fetch(url,{signal});
  if(!r.ok)throw new Error('Rain Garden Relay cannot be loaded');

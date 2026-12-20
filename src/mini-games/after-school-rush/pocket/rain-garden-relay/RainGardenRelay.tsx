@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
-import {loadRain,readRain,RAIN_FIELDS,RAIN_STAGES,type RainCore,type RainPalette} from './rainCore';
+import {loadRain,readRain,rainBedHint,RAIN_FIELDS,RAIN_STAGES,type RainCore,type RainPalette} from './rainCore';
 import {paintRain,type RainScene} from './rainVisual';
 import {RainGardenSound} from './rainSound';
 import {usePocketNativeAudio} from '../nativeAudio';
@@ -128,7 +128,7 @@ export function RainGardenRelay({languageMode='JAPANESE',palette='original',embe
     paintStamp=stamp;
     const frame=scene==='bed'?readRain(w):undefined,g=canvas.current?.getContext('2d');
     if(g)paintRain(g,scene,frame,stage,unlocked,cut,cfg.palette,cfg.languageMode!=='ENGLISH');
-    const attributes:Record<string,string|number|undefined>={scene,selection:stage,pause:+cut,unlocked,drops:frame?.drops.map(d=>d.join(':')).join(';')};
+    const attributes:Record<string,string|number|undefined>={scene,selection:stage,pause:+cut,unlocked,edge:frame?rainBedHint(frame.f):undefined,drops:frame?.drops.map(d=>d.join(':')).join(';')};
     RAIN_FIELDS.forEach(k=>attributes[k]=frame?.f[k]);
     for(const [k,v] of Object.entries(attributes)){
      const name='data-rain-'+k;
