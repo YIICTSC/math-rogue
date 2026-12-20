@@ -1,0 +1,10 @@
+Shadow Runner / Learning Rogue: Breeze Mail
+Catalog: arg/ShadowRunner.hex. Independent adaptation; no implied endorsement.
+Original rules credited to TEAM a.r.g. (2016), MIT.
+Source project: https://github.com/T-arg/ID-15-Shadow-Runner/tree/10518018f08458376445b1af8355561918d66a9f
+Pinned input: https://github.com/T-arg/ID-15-Shadow-Runner/blob/10518018f08458376445b1af8355561918d66a9f/SHRUN_AB/playfield.h#L140-L159
+Pinned contact/refill: https://github.com/T-arg/ID-15-Shadow-Runner/blob/10518018f08458376445b1af8355561918d66a9f/SHRUN_AB/playfield.h#L179-L222
+Pinned unmodified license: https://github.com/T-arg/ID-15-Shadow-Runner/blob/10518018f08458376445b1af8355561918d66a9f/license.txt
+Only input exclusivity, different contact drains and refill are adapted.
+No original ROM, FX data, graphics, fonts, timing tables, characters, background, stages/layouts, audio libraries/clips, Arduino hardware code or other dependencies are copied.
+The courier, float gardens, rails, cloth, battery, art palette, course patterns, renderer, notes and sounds are new.
