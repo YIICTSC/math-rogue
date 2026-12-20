@@ -1,0 +1,21 @@
+Dazzle Dash / Glasswind Circuit source and attribution
+
+Dazzle Dash for Arduboy FX, version 1.1, authored by Peter Brown (brow1067 /
+tiberiusbrown), code copyright (c) 2023 Peter Brown, MIT; see COPYING.txt.
+Catalog distribution ID: Action/DazzleDash.hex
+Author's pinned source: ec76bf6d6fc3a97381594bdb72ecc6b09c224dcc
+- https://github.com/tiberiusbrown/abc/blob/ec76bf6d6fc3a97381594bdb72ecc6b09c224dcc/LICENSE
+- https://github.com/tiberiusbrown/abc/blob/ec76bf6d6fc3a97381594bdb72ecc6b09c224dcc/examples/platformer/main.abc#L1-L6
+- https://github.com/tiberiusbrown/abc/blob/ec76bf6d6fc3a97381594bdb72ecc6b09c224dcc/examples/platformer/update.abc#L325-L431
+- https://github.com/tiberiusbrown/abc/blob/ec76bf6d6fc3a97381594bdb72ecc6b09c224dcc/examples/platformer/vars.abc
+- https://github.com/tiberiusbrown/abc/blob/ec76bf6d6fc3a97381594bdb72ecc6b09c224dcc/examples/platformer/render.abc#L28-L44
+
+Scope: the D-pad ground/air acceleration, held-A jump, jump grace, wind and
+spring effects and keyed door state rules, with an owned B pause menu. A
+separate C++ collision map, all nine full layouts plus one short trial, art,
+animation, direction cues and LCD languages are newly authored. No original
+levels, bitmap/sprite sheets, Kenney artwork, Peter/Luke Brown's level art,
+fonts, sound, ROM, HEX, FX assets, ABC compiler, emulator or hardware code
+are shipped. The original title and creator are shown only for attribution.
+Original rules checked at the fixed source commit; no claim that our WASM
+matches the distribution cartridge binary.

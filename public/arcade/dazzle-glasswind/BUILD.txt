@@ -1,0 +1,10 @@
+Glasswind Circuit standalone portable kernel
+
+Repository: https://github.com/YIICTSC/math-rogue
+Source: vendor/peter-brown-dazzle-dash/dazzle-glasswind.cpp
+Toolchain: Clang/LLD from the Ubuntu 24.04 runner, with -ffp-contract=off.
+Reproduce: sh scripts/build-dazzle-glasswind.sh
+Output: public/arcade/dazzle-glasswind/core.wasm
+Verify: node scripts/test-dazzle-glasswind-wasm.mjs
+See COPYING.txt and SOURCE.txt. No game ROM, source assets, compiler or
+emulator needed to build the adaptation.

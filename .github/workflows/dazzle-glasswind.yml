@@ -1,4 +1,4 @@
-name: Dazzle Dash isolated build
+name: Dazzle Dash Glasswind verification
 on:
   push:
     branches: [codex/dazzle-dash-glasswind-pilot]
@@ -12,9 +12,61 @@ jobs:
         with:
           sparse-checkout: |
             vendor/peter-brown-dazzle-dash
+            public/arcade/dazzle-glasswind
             scripts
-      - name: Build isolated native kernel
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Compare the exact notice and reproducible native module
         run: |
-          sh scripts/build-dazzle-glasswind.sh /tmp/dazzle.wasm
-          sha256sum /tmp/dazzle.wasm
-          printf 'DAZZLEWASM='; base64 -w0 /tmp/dazzle.wasm; printf '\n'
+          src='https://raw.githubusercontent.com/tiberiusbrown/abc/ec76bf6d6fc3a97381594bdb72ecc6b09c224dcc'
+          curl -fSsL --retry 3 "$src/LICENSE" >/tmp/dazzle-license
+          cmp /tmp/dazzle-license public/arcade/dazzle-glasswind/COPYING.txt
+          cmp /tmp/dazzle-license vendor/peter-brown-dazzle-dash/COPYING.txt
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/peter-brown-dazzle-dash/dazzle-glasswind.cpp
+          sh scripts/build-dazzle-glasswind.sh /tmp/dazzle-a.wasm
+          sh scripts/build-dazzle-glasswind.sh /tmp/dazzle-b.wasm
+          cmp /tmp/dazzle-a.wasm /tmp/dazzle-b.wasm
+          cmp /tmp/dazzle-a.wasm public/arcade/dazzle-glasswind/core.wasm
+          sha256sum /tmp/dazzle-a.wasm
+      - name: Run pinned ABC math and actual full-campaign replay
+        run: |
+          src='https://raw.githubusercontent.com/tiberiusbrown/abc/ec76bf6d6fc3a97381594bdb72ecc6b09c224dcc/examples/platformer'
+          curl -fSsL --retry 3 "$src/main.abc" >/tmp/dazzle-main.abc
+          grep -qx '#author "Peter Brown"' /tmp/dazzle-main.abc
+          grep -qx '#version "1.1"' /tmp/dazzle-main.abc
+          curl -fSsL --retry 3 "$src/update.abc" >/tmp/dazzle-update.abc
+          curl -fSsL --retry 3 "$src/vars.abc" >/tmp/dazzle-vars.abc
+          node scripts/generate-dazzle-upstream-oracle.mjs /tmp/dazzle-update.abc /tmp/dazzle-vars.abc /tmp/dazzle-oracle.cpp
+          g++ -std=c++17 -O2 -ffp-contract=off -Wall -Wextra -Werror /tmp/dazzle-oracle.cpp -o /tmp/dazzle-oracle
+          node scripts/test-dazzle-glasswind-wasm.mjs /tmp/dazzle-a.wasm /tmp/dazzle-oracle
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/dazzle-glasswind
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium and isolated fixture tools
+        run: |
+          npm install --prefix /tmp/dazzle-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/dazzle-fixture/node_modules node_modules
+          /tmp/dazzle-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play the real native cabinet in five viewports
+        env:
+          DAZZLE_PROOF: /tmp/dazzle-proof
+        run: node scripts/test-dazzle-glasswind-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dazzle-glasswind-cabinet
+          path: /tmp/dazzle-proof
+          if-no-files-found: ignore
