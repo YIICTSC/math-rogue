@@ -19,13 +19,14 @@ function push(c,a=0,b=0){
 }
 for(const file of ['vendor/team-arg-sirene/LICENSE','public/arcade/sirene-tide-lantern/COPYING.txt'])
  assert.deepEqual(await readFile(file),await readFile(pinned+'/LICENSE'));
+assert.match(await readFile(pinned+'/SRN_AB.ino','utf8'),/arduboy\.setFrameRate\(60\)/);
 const rules=(await readFile(pinned+'/inputs.h','utf8')).split(/\r?\n/).slice(54,74).join('\n');
 assert(rules.includes('arduboy.everyXFrames(30)')&&rules.includes('mermaid.chargeBarFrame < 4'));
 assert(rules.indexOf('shootWeapon();')<rules.indexOf('mermaid.chargeBarFrame = 0;'));
 const get=q.si_get,tick=(keys,n=1)=>push('T',keys,n);
 for(let offset=0;offset<30;offset++)for(const time of [1,4,29,30,31,89,119,121,140]){
  push('B',0,1);tick(16,offset);
- const expected=Math.min(4,Math.floor((offset+time)/30)-Math.floor(offset/30));
+ const expected=Math.min(4,Math.floor((offset+time)*2/30)-Math.floor(offset*2/30));
  tick(48,time);
  assert.equal(get(6),expected);assert.equal(get(7),1);assert.equal(get(8),0);
  tick(16,1);
@@ -50,6 +51,7 @@ for(let trial=-1;trial<9;trial++){
   assert.equal(get(20),i!==0?1:0);
   // Use two tangible failures in the tutorial: weak and misaligned.
   if(trial===-1&&i===0){
+   if((get(1)+1)%15===0)tick(16);
    tick(48);tick(16,24);
    assert.equal(get(5),0);assert.equal(get(8),1);assert(get(11)>0);assert.equal(get(20),0);
   }

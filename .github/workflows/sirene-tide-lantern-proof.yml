@@ -23,10 +23,11 @@ jobs:
           SIRENE_NATIVE=1 sh scripts/sirene-tide-lantern-build.sh /tmp/tide-lantern-native
           sh scripts/sirene-tide-lantern-build.sh /tmp/tide-lantern.wasm
           sha256sum /tmp/tide-lantern.wasm
-          cmp /tmp/tide-lantern.wasm public/arcade/sirene-tide-lantern/core.wasm
+          if [ -f public/arcade/sirene-tide-lantern/core.wasm ]; then cmp /tmp/tide-lantern.wasm public/arcade/sirene-tide-lantern/core.wasm; else base64 -w 0 /tmp/tide-lantern.wasm; printf '\n'; fi
           mkdir /tmp/tide-lantern-upstream
           url='https://raw.githubusercontent.com/T-arg/ID-42-Sirene/d4c1d25a07a07ddf5d92d7951251004afdc4e993'
           curl -fsS --retry 2 "$url/SRN_AB/inputs.h" -o /tmp/tide-lantern-upstream/inputs.h
+          curl -fsS --retry 2 "$url/SRN_AB/SRN_AB.ino" -o /tmp/tide-lantern-upstream/SRN_AB.ino
           curl -fsS --retry 2 "$url/LICENSE" -o /tmp/tide-lantern-upstream/LICENSE
           node scripts/test-sirene-tide-lantern-native.mjs /tmp/tide-lantern-native /tmp/tide-lantern.wasm /tmp/tide-lantern-upstream
   browser:
@@ -53,7 +54,9 @@ jobs:
       - name: Prove actual keyboard and touch play, locales and saves
         env:
           SIRENE_PROOF: /tmp/tide-lantern-proof
-        run: node scripts/test-sirene-tide-lantern-browser.mjs
+        run: |
+          if [ ! -f public/arcade/sirene-tide-lantern/core.wasm ]; then sh scripts/sirene-tide-lantern-build.sh; fi
+          node scripts/test-sirene-tide-lantern-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

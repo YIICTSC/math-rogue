@@ -89,8 +89,9 @@ extern "C" {
   if(dx||dy)++tide.rawMoves;
   tide.x=nx;tide.y=ny;
   const int x=tide.x/16,y=tide.y/16;
+  // Simulate two original 60 Hz clock ticks per 30 Hz world step.
   const int previousTier=tide.charge;
-  const int shot=advanceCharge((keys&32)!=0,tide.tick%30==0);
+  const int shot=advanceCharge((keys&32)!=0,(tide.tick*2)%30==0);
   if(tide.charge>previousTier){++tide.pulses;event(tide.charge==4?3:2);}
   if(shot>=0){
    tide.lastTier=shot; ++tide.launches;

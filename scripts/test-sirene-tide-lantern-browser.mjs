@@ -130,7 +130,7 @@ try{
    for(const [i,[x,y,tier]] of phases.entries())if(tier){
     await shift('y',4,8,y);await shift('x',1,2,x-11);
     if(i===0){
-     await until(async()=>{const k=(await v('tick'))%30;return k>3&&k<17;},'weak tap beat gap');
+     await until(async()=>{const k=(await v('tick'))%15;return k>2&&k<8;},'weak tap beat gap');
      const before=await v('launches');await hold(32,2);await p.clock.runFor(350);
      assert.equal(await v('launches'),before+1);
      if(await v('open')!==0){ // A 2-frame input can straddle the original global charge beat.

@@ -14,6 +14,15 @@
         74
       ],
       "use": "Only abstract held-B interval / cap / release ordering, translated; no verbatim sprites/audio or weapon code."
+    },
+    {
+      "path": "SRN_AB/SRN_AB.ino",
+      "blob": "06e2fe387bffd3ef13707884b6d46ef47e3d5538",
+      "lines": [
+        47,
+        51
+      ],
+      "use": "Verifies the original 60Hz input clock (timing reference only); emulate two source ticks per 30Hz simulation step."
     }
   ],
   "original": "Tide maps, current, bell rescue, pixel art, glyphs, UI, story and audio are original."
