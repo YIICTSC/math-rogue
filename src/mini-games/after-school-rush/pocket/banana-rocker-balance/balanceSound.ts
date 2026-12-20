@@ -16,7 +16,8 @@ export class BalanceSound {
   try{this.c??=new AudioContext();
    if(!this.out||!this.bgmOut){
     this.out=this.c.createGain();this.out.gain.value=.14;this.out.connect(nativeDestination(this.scope,this.c));
-    this.bgmOut=this.c.createGain();this.bgmOut.gain.value=.14;this.bgmOut.connect(nativeDestination(this.scope,this.c,'bgm'));
+    if(this.scope){this.bgmOut=this.c.createGain();this.bgmOut.gain.value=.14;this.bgmOut.connect(nativeDestination(this.scope,this.c,'bgm'));}
+    else this.bgmOut=this.out;
    }
    await this.resume();return this.c.state==='running';
   }catch{this.enabled=false;return false;}

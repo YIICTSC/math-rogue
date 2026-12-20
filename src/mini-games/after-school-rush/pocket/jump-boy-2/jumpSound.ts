@@ -19,7 +19,8 @@ export class JumpAudio{
    this.ctx??=new AudioContext();
    if(!this.volume||!this.musicVolume){
     this.volume=this.ctx.createGain();this.volume.gain.value=.18;this.volume.connect(nativeDestination(this.scope,this.ctx));
-    this.musicVolume=this.ctx.createGain();this.musicVolume.gain.value=.18;this.musicVolume.connect(nativeDestination(this.scope,this.ctx,'bgm'));
+    if(this.scope){this.musicVolume=this.ctx.createGain();this.musicVolume.gain.value=.18;this.musicVolume.connect(nativeDestination(this.scope,this.ctx,'bgm'));}
+    else this.musicVolume=this.volume;
    }
    await this.resume();return this.ctx.state==='running';
   }catch{this.enabled=false;return false;}

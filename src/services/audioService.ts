@@ -1531,17 +1531,23 @@ class AudioService {
   public acquireBgmScene(type: Parameters<AudioService['playBGM']>[0], options: BgmPlaybackOptions, priority = 10) {
       const token = Symbol('bgm-scene');
       const previous = this.getCurrentBgmPlayback();
+      const wasSilent = this.currentBgmScene()?.silent ?? false;
       this.bgmScenes.set(token, {type, options, priority, silent: false});
       void this.playBGM(type, true, options);
-      this.applyBgmVolume(true);
+      if (wasSilent !== (this.currentBgmScene()?.silent ?? false)) this.applyBgmVolume(true);
       const release = () => {
+          const silentBeforeRelease = this.currentBgmScene()?.silent ?? false;
           if (!this.bgmScenes.delete(token)) return;
           const scene = this.currentBgmScene();
-          if (scene) { void this.playBGM(scene.type, true, scene.options); this.applyBgmVolume(true); return; }
+          if (scene) {
+              void this.playBGM(scene.type, true, scene.options);
+              if (silentBeforeRelease !== scene.silent) this.applyBgmVolume(true);
+              return;
+          }
           if (previous) void this.playBGM(previous.type as Parameters<AudioService['playBGM']>[0], previous.loop, previous.options)
               .then(() => { if (previous.paused && this.getCurrentBgmType() === previous.type) void this.pauseBGM(); });
           else this.stopBGM();
-          this.applyBgmVolume(true);
+          if (silentBeforeRelease) this.applyBgmVolume(true);
       };
       return Object.assign(release, { setSilent: (silent: boolean) => {
           const entry = this.bgmScenes.get(token);
