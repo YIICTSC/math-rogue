@@ -132,13 +132,13 @@ try{
    await d.ring();await d.want('phase',1);
    await cap('ついたよ。Aで つぎへ、Bで こうろを えらぶ。','Landed! A continues, B picks a route.','着きました。Aで次へ、Bで航路を選ぶ。');
    best=await d.n('score');assert.deepEqual(await save(),{unlocked:2,best});
-   await d.press(16);await d.want('scene','air');await d.want('stage',1);await d.want('phase',0);await shot('windward-full-next-route');
+   await host.focus();await d.press(16);await d.want('scene','air');await d.want('stage',1);await d.want('phase',0);await shot('windward-full-next-route');
    await page.reload({waitUntil:'domcontentloaded'});await d.want('unlocked',2);await begin(2);await d.want('passed',0);
    assert.deepEqual(await save(),{unlocked:2,best});
   }else{
    await d.want('trial',1);await d.want('limit',750);await d.want('goal',2);await host.focus();
    if(type==='turn-only'){
-    await d.press(16,44,8);await d.press(16,44,205);
+    await d.press(16,44,42);await d.press(16,44,205);
     assert.equal(await d.n('turns'),8);assert.equal(await d.n('boosts'),0);assert.equal(await d.n('passed'),0);
     await page.clock.runFor(26_000);await d.want('phase',3);assert.equal((await game()).plays,0);
     await cap('じかんぎれ。','Time is up.','時間切れです。');

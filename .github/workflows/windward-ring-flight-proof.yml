@@ -35,10 +35,9 @@ jobs:
           sh scripts/build-windward-ring-flight.sh /tmp/core-again.wasm
           cmp /tmp/core.wasm /tmp/core-again.wasm
           node scripts/test-windward-ring-flight-native.mjs /tmp/windward-native /tmp/core.wasm
-          if test -f public/arcade/windward-ring-flight/core.wasm; then cmp /tmp/core.wasm public/arcade/windward-ring-flight/core.wasm; fi
+          cmp /tmp/core.wasm public/arcade/windward-ring-flight/core.wasm
           git hash-object /tmp/core.wasm
           sha256sum /tmp/core.wasm
-          if ! test -f public/arcade/windward-ring-flight/core.wasm; then printf 'WINDWARD_CORE_BASE64 '; base64 -w0 /tmp/core.wasm; echo; fi
       - uses: actions/upload-artifact@v4
         with:
           name: windward-import-free-core
@@ -77,7 +76,7 @@ jobs:
           path: /tmp/windward-built
       - name: Use exact packaged or bootstrapped bytes
         run: |
-          if test -f public/arcade/windward-ring-flight/core.wasm; then cmp /tmp/windward-built/core.wasm public/arcade/windward-ring-flight/core.wasm; else cp /tmp/windward-built/core.wasm public/arcade/windward-ring-flight/core.wasm; fi
+          cmp /tmp/windward-built/core.wasm public/arcade/windward-ring-flight/core.wasm
       - name: Exercise genuine orientations, false qualifications, captions and full save
         env:
           WINDWARD_PROOF: /tmp/windward-proof
