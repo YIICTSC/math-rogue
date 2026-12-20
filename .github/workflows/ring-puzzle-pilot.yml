@@ -28,11 +28,15 @@ jobs:
       - name: Verify narrow license notice against pinned upstream
         run: |
           curl -fSsL --retry 3 https://raw.githubusercontent.com/SSNikolaevich/ring_puzzle_game/5db7f50ecc477899727ba7250e387002420db007/LICENSE > /tmp/ring-upstream-license
+          printf 'RING_MIT_B64 '
+          base64 -w0 /tmp/ring-upstream-license
+          printf '\n'
           cmp /tmp/ring-upstream-license public/arcade/ring-puzzle-pilot/COPYING.txt
           cmp /tmp/ring-upstream-license vendor/skuratovich-ring-puzzle/COPYING.txt
       - name: Verify the actual kernel and twelve reversible puzzles
         run: node scripts/test-ring-puzzle-wasm.mjs /tmp/ring-a.wasm
       - name: Record candidate kernel for integration
+        if: always()
         run: |
           printf 'RING_WASM_B64 '
           base64 -w0 /tmp/ring-a.wasm
@@ -42,3 +46,35 @@ jobs:
         with:
           name: ring-puzzle-kernel
           path: /tmp/ring-a.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/ring-puzzle-pilot
+            vendor/skuratovich-ring-puzzle
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Assemble isolated case test runner
+        run: |
+          npm install --prefix /tmp/ring-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/ring-fixture/node_modules node_modules
+          /tmp/ring-fixture/node_modules/.bin/playwright install --with-deps chromium
+          sh scripts/build-ring-puzzle-pilot.sh /tmp/ring-browser.wasm
+      - name: Play actual WASM by mouse, keyboard and multi-touch
+        env:
+          RING_PROOF: /tmp/ring-proof
+        run: node scripts/test-ring-puzzle-browser-pilot.mjs /tmp/ring-browser.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ring-puzzle-cabinet-proof
+          path: /tmp/ring-proof
+          if-no-files-found: ignore
