@@ -30,6 +30,11 @@ on:
       - 'scripts/generate-star-peg-upstream-oracle.mjs'
       - 'vendor/frank-van-de-ven-peg-solitaire/**'
       - 'public/arcade/star-peg-solitaire/**'
+      - 'scripts/test-dazzle-glasswind-*.mjs'
+      - 'scripts/build-dazzle-glasswind.sh'
+      - 'scripts/generate-dazzle-upstream-oracle.mjs'
+      - 'vendor/peter-brown-dazzle-dash/**'
+      - 'public/arcade/dazzle-glasswind/**'
       - 'scripts/test-tiles-mosaic-*.mjs'
       - 'scripts/tiles-mosaic-build.sh'
       - 'scripts/fixtures/tiles-mosaic-pilot-tape.mjs'
@@ -46,6 +51,7 @@ on:
       - 'src/components/MiniGameRouter.tsx'
       - 'scripts/fixtures/after-school-rush.tsx'
       - 'scripts/fixtures/rush-action-driver.ts'
+      - 'scripts/fixtures/pocket-natural-shards.mjs'
       - 'public/sprites/after-school-rush/**'
       - '.github/workflows/mini-game-rush.yml'
   workflow_dispatch:
@@ -55,7 +61,8 @@ concurrency:
   group: mini-game-rush-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  verify:
+  regressions:
+    name: Rush typecheck and existing regressions
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -76,6 +83,7 @@ jobs:
       - run: node scripts/test-after-school-rush.mjs
       - run: node scripts/test-after-school-rush-rotation.mjs
       - run: node scripts/test-rush-native-deck.mjs
+      - run: node scripts/test-rush-natural-shards.mjs
       - run: node scripts/test-star-peg-solitaire-wasm.mjs
       - run: node scripts/test-rush-gate-rally.mjs
       - run: node scripts/test-rush-signal-lens.mjs
@@ -86,4 +94,44 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-mini-game-rush-browser.mjs
       - run: node scripts/test-pocket-fifth-wave-rush-browser.mjs
+
+  natural:
+    name: Natural Rush browser (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/3', '2/3', '3/3']
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      POCKET_NATURAL_SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+  # Keep the existing stable required check name. No failed or skipped shard can
+  # make this gate pass, and this workflow does not touch production Pages.
+  verify:
+    name: verify
+    if: ${{ always() }}
+    needs: [regressions, natural]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require baseline regressions and every natural browser shard
+        env:
+          REGRESSIONS_RESULT: ${{ needs.regressions.result }}
+          NATURAL_RESULT: ${{ needs.natural.result }}
+        run: |
+          printf 'Baseline regressions: %s\nNatural browser shards: %s\n' "$REGRESSIONS_RESULT" "$NATURAL_RESULT"
+          test "$REGRESSIONS_RESULT" = success && test "$NATURAL_RESULT" = success

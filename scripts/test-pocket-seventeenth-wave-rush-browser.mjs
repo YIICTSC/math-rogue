@@ -8,6 +8,7 @@ import {winningTape} from './fixtures/incher-pilot-tape.mjs';
 const {instance:{exports:incherRules}}=await WebAssembly.instantiate(await readFile('public/arcade/incher/core.wasm'));
 const incherFull=winningTape(incherRules,0,0),incherShort=winningTape(incherRules,0,1);
 import {tileRoute} from './fixtures/tiles-mosaic-pilot-tape.mjs';
+import {selectNaturalRushCases} from './fixtures/pocket-natural-shards.mjs';
 const {instance:{exports:mosaicRules}}=await WebAssembly.instantiate(await readFile('public/arcade/tiles-mosaic/core.wasm'));
 const mosaicFull=tileRoute(mosaicRules),mosaicShort=tileRoute(mosaicRules,0,true);
 const stellarBytes=await readFile('public/arcade/stellar-impact/core.wasm');
@@ -65,8 +66,9 @@ try {
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='dazzle'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='dazzle'),true,false,true]);
- const only=process.env.POCKET_NATURAL_ONLY;
- for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of pairs.filter(it=>!only||it[4].type===only)){
+ const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
+ console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
+ for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
   const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch});
   p.setDefaultTimeout(12500);const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});

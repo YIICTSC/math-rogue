@@ -20,6 +20,7 @@ on:
       - codex/mini-game-rush-native-twenty-six-tiles
       - codex/mini-game-rush-native-twenty-seven-star-peg
       - codex/mini-game-rush-native-twenty-eight-dazzle
+      - codex/mini-game-rush-native-twenty-eight-dazzle-sharded
       - codex/pocket-pages-notice-restore
       - codex/mini-game-rush-pocket-next-wave-pages
       - codex/mini-game-rush-pocket-third-wave
