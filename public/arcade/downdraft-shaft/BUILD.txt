@@ -1,0 +1,5 @@
+Source in Learning Rogue: vendor/tonym128-downdraft/downdraft-shaft.cpp
+Build (Clang 18): POCKET_WASM_CXX=clang++-18 sh scripts/build-downdraft-shaft.sh
+Kernel target: wasm32 freestanding, no imports. No third-party runtime or original game binary.
+Reference: run scripts/generate-downdraft-oracle.mjs against the exact pinned creator sketch,
+then test the binary with scripts/test-downdraft-shaft-wasm.mjs; see docs/rush/DOWNDRAFT-SHAFT-PILOT.md.

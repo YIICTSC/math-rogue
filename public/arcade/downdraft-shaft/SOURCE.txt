@@ -1,0 +1,10 @@
+DownDraft by Tony Mamacos (copyright (c) 2026 Tony)
+Upstream: https://github.com/tonym128/downdraft/tree/28350d90882ca39010a282af6f230135458250d9
+License: MIT. The original license text is reproduced in COPYING.txt.
+Origin of action timing/response: https://github.com/tonym128/downdraft/blob/28350d90882ca39010a282af6f230135458250d9/downdraft.ino#L368-L411
+Appreciation: use of the source game's left/right steering, edge-trigger A jump, hold B plunge,
+recharging energy, and the soft-surface break versus hard landing distinction only.
+Action logic was separated from the original device and adapted to deterministic fixed-point timing.
+New vertical mine shafts, character, pixels, score rules, sound cues, tutorial, and localized UI
+are authored for Learning Rogue. The original ROM, art/screenshot files, level/generator,
+font code, audio/music, logo and any Arduino or Arduboy libraries are not included.
