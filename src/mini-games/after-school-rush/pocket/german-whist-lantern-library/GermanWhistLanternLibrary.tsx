@@ -15,12 +15,13 @@ const T={
  choose:['左右で卓を選び、Aで開始。Bでタイトルへ。','Choose a table with Left/Right, begin with A or go back with B.','ひだり・みぎで たくを えらび、Aで はじめる。Bで もどる。'],
  draft:['札集め。勝つと表向きの札、負けると伏せ札が手に入ります。この間は得点に入りません。','Draft: the winner takes the visible card, the other takes the hidden card. No points yet.','ふだあつめ。かつと おもての ふだ、まけると うらの ふだ。まだ てんは はいらない。'],
  score:['得点戦。ここから取った手が得点になり、過半数で勝ちです。','Scoring: a trick now counts for one point. Win a majority.','てんとり。ここから とった てが てんに なる。はんぶんより おおいと かち。'],
- honor:['同じ印の札があれば出します。なければ自由。違う印なら切り札、どちらも切り札でなければ先手の勝ち。同じ印なら大きい数字が勝ちです。','Follow the lead suit if you can. A trump beats a different suit; otherwise the lead suit wins. Higher rank wins within a suit.','おなじ しるしが あれば だす。なければ じゆう。ちがう しるしは きりふだが かち。どちらも きりふだで なければ さきて。おなじ しるしなら おおきい ふだが かち。'],
+ honor:['同じ印の札があれば出します。なければ自由。違う印なら切り札、どちらも切り札でなければ先手の勝ち。同じ印なら大きい数字が勝ちで、Aが最も強い札です。','Follow the lead suit if you can. A trump beats a different suit; otherwise the lead suit wins. Higher rank wins within a suit, with ace high.','おなじ しるしが あれば だす。なければ じゆう。ちがう しるしは きりふだが かち。どちらも きりふだで なければ さきて。おなじ しるしなら おおきい ふだが かち。Aが いちばん つよい。'],
  illegal:['場と同じ印の札があるため、その札は出せません。','You still have a card matching the lead suit.','おなじ しるしの ふだが あるので、その ふだは だせない。'],
  pick:['左右で選ぶ、上下で4枚移動、Aで出す、Bでルール。','Left/Right selects, Up/Down jumps four cards, A plays, B shows the rules.','ひだり・みぎで えらぶ、うえ・したで 4まい いどう、Aで だす、Bで ルール。'],
  reveal:['Aで次の手へ。勝った側が次の先手です。','A advances. Whoever won leads next.','Aで つぎの て。かちがわが つぎの さきて。'],
  win:['勝ちました！ Aで卓一覧。次の卓も選べます。','You won! A returns to the tables; the next one is unlocked.','かち！ Aで たくの いちらん。つぎの たくも えらべる。'],
  lose:['今回は届きませんでした。Aで卓一覧、Bで同じ卓に再挑戦。','Not quite. A returns to the table list, B retries this table.','まけ。Aで たくを えらぶ、Bで おなじ たくに さいちょうせん。'],
+ shortWin:['札の勝負に勝ちました！','You won the card challenge!','ふだの しょうぶに かった！'],shortLose:['今回は届きませんでした。','Not quite this time.','こんかいは とどかなかった。'],
  paused:['一時停止中。MENUかEscで再開できます。','Paused. MENU or Esc resumes.','やすみ。MENUか Escで さいかい。'],
  wait:['札を準備しています。','Preparing the cards.','ふだを じゅんびしている。'],
  error:['札を読み込めませんでした。','Could not load the cards.','ふだを よみこめなかった。'],
@@ -178,7 +179,7 @@ export function GermanWhistLanternLibrary({
    onPointerDown={e=>pointer(e,value)} onPointerUp={endPointer} onPointerCancel={endPointer} onLostPointerCapture={endPointer}
    onClick={e=>{if(!e.detail&&!paused&&active.current&&performance.now()-lastPointer.current>375){wake();input.current.pulse|=value;}}}>{value>=A?label:null}</button>;
  const caption=error?T.error:load?T.wait:view.scene==='cover'?T.cover:view.scene==='select'?T.choose:
-   view.stop?T.paused:view.phase===2?T.win:view.phase===3?T.lose:view.help?T.honor:view.illegal?T.illegal:view.phase===1?T.reveal:view.drafting?T.draft:T.score;
+   view.stop?T.paused:view.phase===2?(trial?T.shortWin:T.win):view.phase===3?(trial?T.shortLose:T.lose):view.help?T.honor:view.illegal?T.illegal:view.phase===1?T.reveal:view.drafting?T.draft:T.score;
  const card=view.focus<0?'':t(SUITS[cardSuit(view.focus)])+' '+cardNumber(view.focus);
  const say=view.scene==='table'&&!load&&!error&&view.trump>=0?
   t(T.you)+' '+view.player+' · '+t(T.rival)+' '+view.rival+' · '+view.cards+' '+t(T.outstanding)+' · '+card : t(T.book);

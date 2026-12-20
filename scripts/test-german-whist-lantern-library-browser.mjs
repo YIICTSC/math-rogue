@@ -100,8 +100,8 @@ try{
     await press(2);assert.equal(await n('stage'),0,'second table locked initially');
     await press(16);await until(async()=>await n('stock')===26&&await a('scene')==='table','full authored table');
     assert.equal(await n('cards'),13);await shot('draft');
-    await press(4);assert.equal(await n('cursor'),4,'Up jumps instead of scrolling the page');
-    await press(8);assert.equal(await n('cursor'),0);
+    await press(8);assert.equal(await n('cursor'),4,'Down jumps instead of scrolling the page');
+    await press(4);assert.equal(await n('cursor'),0);
     await press(64);assert.equal(await a('stop'),'true');
     await press(16);assert.equal(await n('committed'),0);
     await press(64);assert.equal(await a('stop'),'false');
@@ -122,7 +122,7 @@ try{
      const legal=await a('valid');assert.equal(legal[index],'1','verified scripted normal control path');
      const illegal=legal.indexOf('0');
      const select=async i=>{for(let x=0;x<26&&await n('cursor')!==i;x++){
-      const c=await n('cursor');await press(i-c>=4?4:c-i>=4?8:i>c?2:1);
+      const c=await n('cursor');await press(i-c>=4?8:c-i>=4?4:i>c?2:1);
      }assert.equal(await n('cursor'),i);};
      if(illegal>=0&&!rejection){
       await select(illegal);await press(16);assert.equal(await n('committed'),before);assert.equal(await n('note'),5);
