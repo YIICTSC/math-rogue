@@ -366,7 +366,7 @@ try {
   const park=puddleParkDriver({host,reach,hold,tick:ms=>p.clock.runFor(ms)});
   const parkSave='learning-rogue:poop-panic-puddle-park:v1';
   const parkRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),parkSave);
-  const fossil=catacombDriver({host,tap,reach});
+  const fossil=catacombDriver({host,hold,reach});
   const fossilSave='learning-rogue:catacomb-archive:v1';
   const fossilRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),fossilSave);
   const rift=glowlaneDriver({page:p,host,tap,hold,reach});
