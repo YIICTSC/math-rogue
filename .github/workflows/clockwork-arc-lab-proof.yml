@@ -1,0 +1,49 @@
+name: Clockwork Arc Lab independent source and cabinet proof
+on:
+  push:
+    branches: [codex/pocket-clockwork-arc-lab]
+    paths:
+      - 'vendor/dima78-clockwork-arc/**'
+      - 'public/arcade/clockwork-arc-lab/**'
+      - 'src/mini-games/after-school-rush/pocket/clockwork-arc-lab/**'
+      - 'scripts/*clockwork-arc-lab*'
+      - '.github/workflows/clockwork-arc-lab-proof.yml'
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/dima78-clockwork-arc/
+            public/arcade/clockwork-arc-lab/
+            scripts/build-clockwork-arc-lab.sh
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check CC0 named author, exact 1.02 scope and reproducible compiled state
+        run: |
+          upstream='https://raw.githubusercontent.com/dima-78/Davil_Pendulum_World_dinamicHaos_Game_v1.01/141a47344c4a7b680205a714c70bc30b195f7271'
+          curl -fsS --retry 2 "$upstream/LICENSE.md" > /tmp/arc-pinned-license
+          curl -fsS --retry 2 "$upstream/Davil_Pendulum_World_dinamicHaos_Game_v1.02.ino" > /tmp/arc-pinned-102
+          test "$(git hash-object /tmp/arc-pinned-license)" = a4715202b3cbe87ad1a48c76e888631a0d89dec0
+          test "$(git hash-object /tmp/arc-pinned-102)" = c51095da7e56d8cdc52890348b516e57a9370213
+          sed -n '1,4p' /tmp/arc-pinned-102 | grep -F 'Created by @dima-78'
+          sed -n '689,700p' /tmp/arc-pinned-102 | grep -F 'HAOS version 1.02'
+          cmp /tmp/arc-pinned-license public/arcade/clockwork-arc-lab/COPYING.txt
+          cmp /tmp/arc-pinned-license vendor/dima78-clockwork-arc/COPYING.txt
+          sh scripts/build-clockwork-arc-lab.sh /tmp/clockwork-arc-lab.wasm
+          sh scripts/build-clockwork-arc-lab.sh /tmp/clockwork-arc-repeat.wasm
+          cmp /tmp/clockwork-arc-lab.wasm /tmp/clockwork-arc-repeat.wasm
+          ARC_NATIVE=1 sh scripts/build-clockwork-arc-lab.sh /tmp/clockwork-arc-native
+          sha256sum /tmp/clockwork-arc-lab.wasm
+          git hash-object /tmp/clockwork-arc-lab.wasm
+          p=public/arcade/clockwork-arc-lab/core.wasm
+          if test -f "$p"; then cmp "$p" /tmp/clockwork-arc-lab.wasm; else base64 -w0 /tmp/clockwork-arc-lab.wasm; echo; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          path: /tmp/clockwork-arc-lab.wasm
+          name: clockwork-arc-compiled

@@ -1,0 +1,6 @@
+Clockwork Arc Lab reproducible kernel (from Learning Rogue repository)
+  ARC_NATIVE=1 sh scripts/build-clockwork-arc-lab.sh /tmp/clockwork-arc-native
+  CLANGXX=clang++-18 sh scripts/build-clockwork-arc-lab.sh /tmp/clockwork-arc-lab.wasm
+C++17, floating-point contraction disabled for exact replay on the native/WASM
+test targets, no Arduino libraries and no WASM imports. SOURCE.txt documents
+the limited creator-pinned CC0 basis, accurately distinguished from 1051.
