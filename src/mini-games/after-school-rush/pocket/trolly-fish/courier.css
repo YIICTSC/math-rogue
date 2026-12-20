@@ -1,0 +1,24 @@
+.trolly-fish-pilot {
+ min-width:0; width:min(100%,44rem); max-width:100%; margin-inline:auto; display:grid; gap:.45rem;
+ color:#f3eadf; background:#222e30; border-radius:14px; padding:.35rem .6rem .65rem;
+ box-sizing:border-box; text-align:center; outline-offset:-2px;
+}
+.trolly-fish-pilot header {display:flex;align-items:center;justify-content:center;gap:.45rem;min-width:0}
+.trolly-fish-pilot h1 {font-size:clamp(.83rem,2.9vw,1.15rem);line-height:1.2;margin:.1rem 0}
+.trolly-fish-pilot figure {display:grid;gap:.35rem;margin:0;min-width:0}
+.trolly-fish-pilot .arduboy-case-well {justify-self:center; height:min(510px,max(280px,66dvh));min-width:0}
+.trolly-fish-pilot .arduboy-display canvas {display:block;aspect-ratio:2/1;width:100%;height:auto;image-rendering:pixelated}
+.trolly-fish-pilot .arduboy-control {touch-action:none}
+.trolly-fish-pilot :is(figcaption,footer) {font-size:.76rem;line-height:1.3;min-width:0}
+.trolly-fish-pilot figcaption {min-height:2em;align-content:center;text-wrap:balance}
+.trolly-fish-pilot footer a {color:#f3d697}
+.trolly-fish-pilot[data-oc-embedded] {padding:.1rem .25rem .25rem}
+.trolly-fish-pilot[data-oc-embedded] .arduboy-case-well {height:min(420px,max(240px,57dvh))}
+@media (max-height:470px) and (orientation:landscape) {
+ .trolly-fish-pilot :is(.arduboy-case-well,[data-pocket-compact]) {height:min(250px,max(188px,69dvh))}
+ .trolly-fish-pilot[data-oc-embedded] .arduboy-case-well {height:min(224px,max(185px,67dvh))}
+ .trolly-fish-pilot :is(figcaption,footer){font-size:.7rem}
+}
+
+.trolly-fish-pilot footer button{margin-inline-start:.4rem; min-height:2em; color:inherit; font:inherit}
+.trolly-fish-pilot button:focus-visible{outline:2px solid #fff5d2; outline-offset:2px}

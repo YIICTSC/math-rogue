@@ -1,4 +1,4 @@
-name: Trolly Fish scoped native bootstrap
+name: Trolly Fish licensed timers, streak and cabinet proof
 on:
   push:
     branches: [codex/trolly-fish-lantern-current-pilot]
@@ -15,11 +15,56 @@ jobs:
             vendor/team-arg-trolly-fish
             public/arcade/trolly-fish-pilot
             scripts
-      - name: Build original courier routes
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify author MIT and rebuild the scoped timer and streak rules
         run: |
+          src="https://raw.githubusercontent.com/T-arg/ID-36-Trolly-Fish/c0ab6628e65795fb8db2938a9158a38b326e1d75"
+          curl -fSsL --retry 3 "$src/LICENSE" >/tmp/trolly-author-license
+          cmp /tmp/trolly-author-license public/arcade/trolly-fish-pilot/COPYING.txt
+          cmp /tmp/trolly-author-license vendor/team-arg-trolly-fish/COPYING.txt
+          curl -fSsL --retry 3 "$src/FISH_AB/powerups.h" >/tmp/trolly-author-rules
+          sed -n '211,240p;429,457p' /tmp/trolly-author-rules >/tmp/trolly-author-bounded
+          grep -F 'everyXFrames(3)' /tmp/trolly-author-bounded
+          grep -F '++streak' /tmp/trolly-author-bounded
+          grep -F 'streak = 0' /tmp/trolly-author-bounded
+          grep -F 'streak >= 8' /tmp/trolly-author-bounded
           g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/team-arg-trolly-fish/lantern-current.cpp
-          sh scripts/build-trolly-fish-pilot.sh /tmp/trolly-fish.wasm
-          sha256sum /tmp/trolly-fish.wasm
-          printf 'TROLLY_WASM_BASE64='
-          base64 -w0 /tmp/trolly-fish.wasm
-          echo
+          sh scripts/build-trolly-fish-pilot.sh /tmp/trolly-first.wasm
+          sh scripts/build-trolly-fish-pilot.sh /tmp/trolly-second.wasm
+          cmp /tmp/trolly-first.wasm /tmp/trolly-second.wasm
+          cmp /tmp/trolly-first.wasm public/arcade/trolly-fish-pilot/core.wasm
+          sha256sum /tmp/trolly-first.wasm
+          node scripts/test-trolly-fish-pilot-wasm.mjs /tmp/trolly-first.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/trolly-fish-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install isolated Chromium fixture
+        run: |
+          npm install --prefix /tmp/trolly-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/trolly-fixture/node_modules node_modules
+          /tmp/trolly-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Deliver real parcel chains on the actual keyboard and touch cabinet
+        env:
+          TROLLY_PROOF: /tmp/trolly-proof
+        run: node scripts/test-trolly-fish-pilot-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trolly-fish-lantern-current-cabinet
+          path: /tmp/trolly-proof
+          if-no-files-found: ignore
