@@ -18,12 +18,13 @@ let browser;
 function view(w,h) { return {width:w,height:h}; }
 async function openLibrary(page, tap) {
  await page.goto(root+'?adminDebug=1',{waitUntil:'domcontentloaded'});
- const titleButton=page.getByRole('button',{name:'ミニゲーム',exact:true});
- await titleButton.waitFor({timeout:90000});
+ // Use the official, unseeded first-adventure debug doorway. At 320px
+ // the regular app-install banner can cover the returning-user launcher.
+ const entry=page.locator('[data-debug-rush-first-launch]');
+ await entry.waitFor({timeout:90000});
  const notice=page.locator('[role=dialog][aria-labelledby=web-play-limit-title]');
  if(await notice.isVisible()) await tap(notice.getByRole('button',{name:'わかった！'}));
- await tap(titleButton);
- await tap(page.locator('button[data-mini-game-id=AFTER_SCHOOL_RUSH]'));
+ await tap(entry);
  const picker=page.locator('[data-gamepad-initial-scope^=mode-selection-]').first();
  await picker.waitFor();
  const math=picker.getByRole('button',{name:/^(計算|けいさん)$/}).first();
@@ -42,13 +43,12 @@ try {
   await sleep(250);
  }
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
- for(const [w,h,touch] of [[1280,800,false],[320,568,true],[568,320,true],[844,390,true]]){
+ for(const [w,h,touch] of [[1280,800,false],[320,568,true],[568,320,true],[844,390,true],[400,300,true]]){
   const context=await browser.newContext({viewport:view(w,h),locale:'ja-JP',hasTouch:touch,isMobile:touch,serviceWorkers:'block'});
   try{
    await context.route(/^https?:\/\//,route=>new URL(route.request().url()).origin===new URL(root).origin?route.continue():route.abort());
    await context.addInitScript(()=>{
     localStorage.setItem('pixel_spire_clear_count_v1','7');
-    localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
     localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学5年生',name:'',schoolYear:2026}));
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
     localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
@@ -70,6 +70,7 @@ try {
    },{ids,waveKey,spireKey});
    await openLibrary(page,tap);
    let origin,geometry;
+   const splitWindow=w<420&&w>h;
    for(const id of ids){
     const label=id+' '+w+'×'+h;
     const entry=page.locator('[data-asr-library-entry="'+id+'"]');
@@ -92,13 +93,13 @@ try {
      const shell=body.querySelector('.arduboy-console').getBoundingClientRect();
      const cs=getComputedStyle(lcdNode);
      const aperture=[l.width-parseFloat(cs.borderLeftWidth)-parseFloat(cs.borderRightWidth),l.height-parseFloat(cs.borderTopWidth)-parseFloat(cs.borderBottomWidth)];
-     const physical=body.querySelector('.arduboy-display :is(canvas, svg)');
+     const physical=body.querySelector('.arduboy-display > :is(canvas,svg),.arduboy-display > div > :is(canvas,svg)');
      const sr=physical?.getBoundingClientRect();
      const menu=body.querySelector('.arduboy-case-reset');
      const menuRect=menu?.getBoundingClientRect();
      const keysInView=keys.map(el=>{const k=el.getBoundingClientRect();return {rect:[k.x,k.y,k.width,k.height],inside:inside(k,c),hit:hit(el,k)};});
      return {back:[r.x,r.y,r.width,r.height],top:c.top,body:[c.x,c.y,c.width,c.height],lcd:[l.x,l.y,l.width,l.height],
-       shell:[shell.x,shell.y,shell.width,shell.height],aperture,surface:sr?[sr.width,sr.height]:null,
+       shell:[shell.x,shell.y,shell.width,shell.height],shellInside:inside(shell,c),aperture,surface:sr?[sr.width,sr.height]:null,
        lcdInside:inside(l,c),lcdHit:hit(lcdNode,l),menuOK:!menuRect||(inside(menuRect,c)&&hit(menu,menuRect)),actions:keys.filter(el=>el.closest('.arduboy-ab')).length,keys:keysInView,unblocked:hit(button,r)};
     },{back,player});
     if(!origin)origin=geo.back.slice(0,2);
@@ -108,16 +109,25 @@ try {
     if(screenshots&&(!geo.lcdInside||!geo.lcdHit||geo.keys.some(k=>!k.inside||!k.hit))) {
      await page.screenshot({path:join(screenshots,'geometry-failure-'+id.split('/').at(-1)+'-'+w+'x'+h+'.png')});
     }
-    assert(geo.lcd[2]>60&&geo.lcd[3]>28&&geo.lcdInside&&geo.lcdHit,label+' visible, legible and unobstructed LCD: '+JSON.stringify(geo));
+    assert(geo.lcd[2]>60&&geo.lcd[3]>28&&(splitWindow||geo.lcdInside&&geo.lcdHit),label+' visible, legible and unobstructed LCD: '+JSON.stringify(geo));
+    assert(splitWindow||geo.shellInside,label+' full enclosure fits above any scrolled help: '+JSON.stringify(geo));
+    if(geo.surface) assert(geo.surface.every((side,i)=>Math.abs(side-geo.aperture[i])<=1),label+' primary canvas/SVG fills the 2:1 aperture');
     const actual=[geo.shell[0],geo.shell[2],geo.shell[3],geo.lcd[0],...geo.aperture];
     geometry??=actual;
     assert(actual.every((v,i)=>Math.abs(v-geometry[i])<=1),label+' full cabinet/LCD geometry matches the other titles: '+JSON.stringify([geometry,actual]));
     assert(Math.abs(geo.aperture[0]-2*geo.aperture[1])<=1,label+' LCD playable aperture retains 2:1');
     assert(Math.abs((geo.lcd[0]+geo.lcd[2]/2)-(geo.body[0]+geo.body[2]/2))<=1,label+' LCD horizontally centered');
-    assert(geo.menuOK,label+' existing hardware menu is not clipped or obscured');
+    assert(splitWindow||geo.menuOK,label+' existing hardware menu is not clipped or obscured');
     // Hollow only has left/right on its D-pad; do not count hidden placeholders.
     assert(geo.actions>=2&&geo.keys.length>=4,label+' both A/B and effective direction buttons remain');
-    assert(geo.keys.every(k=>k.inside&&k.hit&&k.rect[2]>=44&&k.rect[3]>=44),label+' physical controls fit and hit-test without scrolling: '+JSON.stringify(geo));
+    assert(geo.keys.every(k=>k.rect[2]>=44&&k.rect[3]>=44&&(splitWindow||k.inside&&k.hit)),label+' physical touch targets are ≥44px and fit standard orientations: '+JSON.stringify(geo));
+    if(splitWindow){
+     const controls=g.locator('.arduboy-dpad button:visible,.arduboy-ab button:visible,.arduboy-case-reset:visible');
+     for(const key of await controls.all()){
+      await key.scrollIntoViewIfNeeded();
+      assert(await key.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),label+' each stacked control is reachable by scrolling');
+     }
+    }
     if(id==='roof/hopper-spire-pilot'){
      const spire=g.locator('[data-spire-ready=true]');
      await spire.waitFor();
@@ -127,6 +137,15 @@ try {
      await tap(spire.locator('[data-spire-key=A]'));
      await g.locator('[data-spire-phase="4"]').waitFor();
      assert.deepEqual((await nav.boundingBox()),{x:geo.back[0],y:geo.back[1],width:geo.back[2],height:geo.back[3]},label+' playing and paused never move Back');
+     if(w===320){
+      await spire.evaluate(el=>{el.dataset.navRotationFixture='original';});
+      await page.setViewportSize(view(568,320));
+      await page.waitForFunction(()=>matchMedia('(orientation: landscape)').matches);
+      assert.equal(await spire.getAttribute('data-nav-rotation-fixture'),'original','rotation does not remount a full game');
+      assert.equal(await spire.getAttribute('data-spire-phase'),'4','rotation preserves native pause');
+      await page.setViewportSize(view(w,h));
+      await page.waitForFunction(()=>matchMedia('(orientation: portrait)').matches);
+     }
     }
     if(screenshots&&['roof/hopper-spire-pilot','lab/pocket-hollow-seeker','gym/pocket-breakout-v','yard/pocket-trolly-fish-lantern-current'].includes(id)) await page.screenshot({path:join(screenshots,id.split('/').at(-1)+'-'+w+'x'+h+'.png')});
     if(touch) await tap(nav);

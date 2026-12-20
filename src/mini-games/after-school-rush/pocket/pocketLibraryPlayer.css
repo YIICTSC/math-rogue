@@ -70,7 +70,7 @@
 .asr-library-player-body .arduboy-device .arduboy-case-well[data-pocket-native] {
   --library-sides: 0px;
   --library-horizontal-insets: calc(max(8px, env(safe-area-inset-left)) + max(8px, env(safe-area-inset-right)) + 8px);
-  --library-case-width: min(calc(100cqw - var(--library-horizontal-insets)), 460px, max(244px, calc((100cqh - 220px) * 2 + 38px)));
+  --library-case-width: min(calc(100cqw - var(--library-horizontal-insets)), 460px, max(272px, calc((100cqh - 220px) * 2 + 38px)));
   --library-aperture-width: calc(var(--library-case-width) - 38px - var(--library-sides));
   container-type: normal;
   display: block;
@@ -130,7 +130,24 @@
   justify-content: space-between;
   margin: 0;
 }
+/* Keep the controls full-sized even with legacy scrollbars or narrow insets. */
+.asr-library-player-body .arduboy-device [data-pocket-native] .arduboy-console .arduboy-ab {
+  gap: 4px;
+}
+.asr-library-player-body .arduboy-device [data-pocket-native] .arduboy-console .arduboy-ab .arduboy-control {
+  min-inline-size: 44px;
+  flex-shrink: 0;
+}
+@container (max-width: 280px) {
+  .asr-library-player-body .arduboy-device [data-pocket-native] .arduboy-console .arduboy-controls-row {
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+/* A narrow split window keeps the stacked control layout instead of squeezing the LCD. */
 @media (orientation: landscape) {
+ @container (min-width: 420px) {
   .asr-library-player-body .arduboy-device .arduboy-case-well[data-pocket-native] {
     /* Two 132px control arms and two 12px flex gaps. */
     --library-sides: 288px;
@@ -152,4 +169,5 @@
     flex: 0 0 132px;
     justify-content: center;
   }
+}
 }
