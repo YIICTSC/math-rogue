@@ -164,7 +164,10 @@ try{
     await advance(30000);await want('phase',3);await cap(labels.deadline);
     assert.deepEqual((await stats()).end,[false]);assert.equal((await stats()).on,0);
    }else if(mode==='strokes'){
-    for(let x=0;x<7;x++)await press(32);
+    for(let x=0;x<7;x++){
+     // Let the next real cabinet RAF consume each hold before sending its release.
+     const release=await hold(32);await want('retees',x+1);await release();await advance(120);
+    }
     await want('phase',2);await want('strokes',7);await cap(labels.noShots);
     assert.equal((await stats()).on,0);assert.deepEqual((await stats()).end,[false]);await shot('putt-stroke-limit');
    }else{
