@@ -79,7 +79,6 @@ jobs:
       - run: node scripts/test-mini-game-rush-browser.mjs
       - run: node scripts/test-pocket-fifth-wave-rush-browser.mjs
 
-
   natural:
     name: Natural Rush browser (${{ matrix.shard }})
     runs-on: ubuntu-latest
@@ -119,5 +118,4 @@ jobs:
           NATURAL_RESULT: ${{ needs.natural.result }}
         run: |
           printf 'Baseline regressions: %s\nNatural browser shards: %s\n' "$REGRESSIONS_RESULT" "$NATURAL_RESULT"
-          test "$REGRESSIONS_RESULT" = success
-          test "$NATURAL_RESULT" = success
+          test "$REGRESSIONS_RESULT" = success && test "$NATURAL_RESULT" = success
