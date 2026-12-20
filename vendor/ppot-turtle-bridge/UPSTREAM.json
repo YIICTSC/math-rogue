@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "title": "TurtleBridge (source/provenance only; not a player-facing name)",
+  "catalogId": "Arcade/Turtlebridge.hex",
+  "author": "Press Play On Tape / Simon Holmes",
+  "url": "https://github.com/Press-Play-On-Tape/TurtleBridge",
+  "commit": "0c31d9c453a9b7247b57cc487552f116a1a3eaee",
+  "license": "BSD-3-Clause",
+  "copyright": "Copyright (c) 2019, Press Play On Tape",
+  "scope": [
+    [
+      "TurtleBridge/src/entities/Player.cpp",
+      "399–415",
+      "26df2668cdb1a9afd05d0f4cf0a667538b18e78b"
+    ],
+    [
+      "TurtleBridge/src/states/PlayGameState.cpp",
+      "203–207,228–229,239–241",
+      "c8434c87df09d0668e18085f0d06a0d77ceeacd3"
+    ]
+  ],
+  "excluded": [
+    "All full source outside the safe-footing/held/available logic, especially prior game and remake titles, art, characters, models, stage compositions, ROM, sound, art/data tables, physics and third-party hardware/dependencies including Game.cpp"
+  ]
+}
