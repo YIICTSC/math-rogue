@@ -23,7 +23,7 @@ const driver=[
 '   case 6:beweeg(0,-1);break;case 7:beweeg(0,1);break;case 8:undo();break;default:break;}',
 '  unsigned docked=0;for(unsigned z=0;z<3;++z)if(veld[manX[z]][manY[z]]==4)++docked;',
 '  if(controle()!=(docked==3))return 4;',
-'  for(int y=0;y<8;++y)for(int x=0;x<16;++x){std::printf("%u ",static_cast<unsigned>(veld[x][y]));}std::printf("%u\\n",docked);',
+'  for(int y=0;y<8;++y){for(int x=0;x<16;++x){std::printf("%u ",static_cast<unsigned>(veld[x][y]));}}std::printf("%u\\n",docked);',
 ' }',
 '}return 0;}'
 ].join('\n');
