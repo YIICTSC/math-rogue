@@ -560,7 +560,7 @@ try {
    assert.equal(await saved(),null);assert.equal(await attr('qualified'),null);
    if(unqualified){
     if(browseOnly){
-     await tap(2,160);assert(await v('speed')>2,'real accelerate input');
+     await tap(2,320);assert(await v('speed')>2,'real throttle crosses the authored speed threshold');
      await tap(32,460);await lunarExpect('hops',1);assert.equal(await v('bridged'),0);
      await tap(16,35);await lunarExpect('scans',1);assert.equal(await v('samples'),0);
     }
