@@ -62,7 +62,7 @@ try{
   const want=(n,x)=>settle(async()=>await attr(n)===String(x),n+' '+x);
   const stat=()=>page.evaluate(()=>({kana:window.stats.kana,qualified:window.stats.qualified,results:window.stats.results,scores:window.stats.scores,back:window.stats.back,tones:window.stats.tones,buses:window.stats.buses.map(n=>n.gain.value)}));
   const save=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),store);
-  const shot=async name=>{if(out)await page.screenshot({path:join(out,name+'-'+width+'x'+height+'.png')});};
+  const shot=async name=>{if(out)await page.screenshot({path:join(out,name+'-'+width+'x'+height+'.png'),style:'#fixture { visibility:hidden }'});};
   async function push(n){
    if(touch){
     const el=host.locator('[data-ll-control="'+n+'"]'),r=await el.boundingBox();
