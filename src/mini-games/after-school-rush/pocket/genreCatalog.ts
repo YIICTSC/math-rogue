@@ -75,6 +75,7 @@ export const POCKET_ORIGINS={
  'yard/pocket-clockwork-arc-lab':{genre:'action',title:'Devil Pendulum World 1.02',author:'dima-78'},
  'lab/pocket-klondike-workshop':{genre:'puzzle',title:'Solitaire',author:'Andy O’Neill / akkera102 (Arduboy)'},
  'yard/pocket-snowline-repair-cart':{genre:'explore',title:'MicroTank',author:'Thomas Hartmann'},
+ 'lab/pocket-library-book-relay':{genre:'puzzle',title:'Forest Trader',author:'Brian Smith'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;
 export const POCKET_GENRE_IDS=Object.keys(POCKET_GENRES) as PocketGenre[];
 export const isPocketGenre=(genre:unknown):genre is PocketGenre=>typeof genre==='string'&&Object.hasOwn(POCKET_GENRES,genre);

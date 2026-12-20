@@ -135,6 +135,11 @@ on:
       - 'scripts/fixtures/snowline-cart-rush-driver.mjs'
       - 'vendor/hartmann-microtank-scope/**'
       - 'public/arcade/snowline-repair-cart/**'
+      - 'scripts/test-library-book-relay-*.mjs'
+      - 'scripts/build-library-book-relay.sh'
+      - 'scripts/fixtures/library-book-relay-driver.mjs'
+      - 'vendor/brian-smith-forest-trader-scope/**'
+      - 'public/arcade/library-book-relay/**'
       - 'scripts/test-pocket-klondike-*'
       - 'scripts/build-pocket-klondike-workshop.sh'
       - 'scripts/pocket-klondike-deals.mjs'
@@ -384,6 +389,8 @@ jobs:
             public/arcade/letterpress-paths
             vendor/hartmann-microtank-scope
             public/arcade/snowline-repair-cart
+            vendor/brian-smith-forest-trader-scope
+            public/arcade/library-book-relay
             vendor/andy-oneill-solitaire
             public/arcade/pocket-klondike-workshop
             vendor/dima78-clockwork-arc
@@ -844,6 +851,19 @@ jobs:
           cmp /tmp/snowline.wasm public/arcade/snowline-repair-cart/core.wasm
           cmp /tmp/snowline-apache.txt public/arcade/snowline-repair-cart/COPYING.txt
           grep -F 'Copyright 2019 Thomas Hartmann' public/arcade/snowline-repair-cart/NOTICE.txt
+
+      - name: Verify Library Book Relay licensed source and deterministic core
+        run: |
+          curl -fsS --retry 2 'https://raw.githubusercontent.com/brian-smith-github/arduboy_forest_trader/ad469807295f02c374cab385e26bed5f425db4c1/LICENSE' -o /tmp/library-license
+          curl -fsS --retry 2 'https://raw.githubusercontent.com/brian-smith-github/arduboy_forest_trader/ad469807295f02c374cab385e26bed5f425db4c1/arduboy_forest_trader.ino' -o /tmp/library-author
+          test "$(git hash-object /tmp/library-license)" = dd79d092b140888581b1df19d9dc79609a93e397
+          test "$(git hash-object /tmp/library-author)" = 1809493957a1290e9f1677006028eac1a06b6b48
+          LIBRARY_NATIVE=1 sh scripts/build-library-book-relay.sh /tmp/library-native
+          sh scripts/build-library-book-relay.sh /tmp/library.wasm
+          sh scripts/build-library-book-relay.sh /tmp/library-again.wasm
+          cmp /tmp/library.wasm /tmp/library-again.wasm
+          cmp /tmp/library.wasm public/arcade/library-book-relay/core.wasm
+          node scripts/test-library-book-relay-native.mjs /tmp/library-native /tmp/library.wasm /tmp/library-license /tmp/library-author
 
   verify:
     name: verify
