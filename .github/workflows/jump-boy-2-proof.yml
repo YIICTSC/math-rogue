@@ -24,5 +24,9 @@ jobs:
           JUMP_BOY_2_NATIVE=1 sh scripts/jump-boy-2-build.sh /tmp/jump-boy-2-native
           sh scripts/jump-boy-2-build.sh /tmp/jump-boy-2.wasm
           sha256sum /tmp/jump-boy-2.wasm
-          base64 -w 0 /tmp/jump-boy-2.wasm
-          echo
+          cmp /tmp/jump-boy-2.wasm public/arcade/jump-boy-2/core.wasm
+          mkdir -p /tmp/jump-boy-2-upstream
+          src='https://raw.githubusercontent.com/t-iwasaki/arduboy-JumpBoy2/09a10fc5ff864f2827bbca163d7317295c18ac50'
+          curl -fsS --retry 2 "$src/LICENSE" -o /tmp/jump-boy-2-upstream/LICENSE
+          for part in Spring.ino Coins.ino JumpBoy2.ino; do curl -fsS --retry 2 "$src/JumpBoy2/$part" -o "/tmp/jump-boy-2-upstream/$part"; done
+          node scripts/test-jump-boy-2-native.mjs /tmp/jump-boy-2-native /tmp/jump-boy-2.wasm /tmp/jump-boy-2-upstream
