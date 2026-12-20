@@ -1,0 +1,16 @@
+Peg Solitaire (Arduboy) rule source and cartridge lineage
+
+Original author: Frank van de Ven (FrankVanDeVen).
+Copyright (c) 2023 FrankVanDeVen, MIT License; see COPYING.txt.
+Catalog distribution ID: Puzzle/PegSolitaire.hex
+Pinned revision: ad2b2578a11bb7dccf21a2dd35109625fcc3fb6f
+Original notes: https://github.com/FrankVanDeVen/PegSolitaire/blob/ad2b2578a11bb7dccf21a2dd35109625fcc3fb6f/README.md
+Original rules: https://github.com/FrankVanDeVen/PegSolitaire/blob/ad2b2578a11bb7dccf21a2dd35109625fcc3fb6f/PegSolitaire.ino#L111-L173
+License: https://github.com/FrankVanDeVen/PegSolitaire/blob/ad2b2578a11bb7dccf21a2dd35109625fcc3fb6f/LICENSE
+
+Only the input, orthogonal jump, source/middle/destination update, centre-only
+win, and move-stack undo logic are adapted. The independent 128x64 cabinet
+visuals, language text, 16 campaign boards and two-jump sample are original to
+Learning Rogue. No original layout, screens, bitmaps, ROM/HEX, fonts,
+libraries, music, logos or hardware assets are distributed. The dedicated
+verification retrieves the pinned original routines only in temporary CI.

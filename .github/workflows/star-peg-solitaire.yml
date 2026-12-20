@@ -1,4 +1,4 @@
-name: Star Peg Solitaire isolated build
+name: Star Peg Solitaire isolated verification
 on:
   push:
     branches: [codex/star-peg-solitaire-pilot]
@@ -9,8 +9,57 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - name: Build dedicated candidate rules
+        with:
+          sparse-checkout: |
+            vendor/frank-van-de-ven-peg-solitaire
+            public/arcade/star-peg-solitaire
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Compare pinned notice, rebuild and verify exact module
         run: |
-          sh scripts/build-star-peg-solitaire.sh /tmp/star-peg.wasm
-          sha256sum /tmp/star-peg.wasm
-          printf 'PEGWASM='; base64 -w0 /tmp/star-peg.wasm; printf '\n'
+          src='https://raw.githubusercontent.com/FrankVanDeVen/PegSolitaire/ad2b2578a11bb7dccf21a2dd35109625fcc3fb6f'
+          curl -fSsL --retry 3 "$src/LICENSE" >/tmp/peg-upstream-license
+          cmp /tmp/peg-upstream-license public/arcade/star-peg-solitaire/COPYING.txt
+          cmp /tmp/peg-upstream-license vendor/frank-van-de-ven-peg-solitaire/COPYING.txt
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/frank-van-de-ven-peg-solitaire/peg-solitaire.cpp
+          sh scripts/build-star-peg-solitaire.sh /tmp/peg-a.wasm
+          sh scripts/build-star-peg-solitaire.sh /tmp/peg-b.wasm
+          cmp /tmp/peg-a.wasm /tmp/peg-b.wasm
+          cmp /tmp/peg-a.wasm public/arcade/star-peg-solitaire/core.wasm
+          sha256sum /tmp/peg-a.wasm
+          curl -fSsL --retry 3 "$src/PegSolitaire.ino" >/tmp/PegSolitaire.ino
+          node scripts/generate-star-peg-upstream-oracle.mjs /tmp/PegSolitaire.ino /tmp/star-peg-oracle.cpp
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror /tmp/star-peg-oracle.cpp -o /tmp/star-peg-oracle
+          node scripts/test-star-peg-solitaire-wasm.mjs /tmp/peg-a.wasm /tmp/star-peg-oracle
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/star-peg-solitaire
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium and the isolated fixture tools
+        run: |
+          npm install --prefix /tmp/peg-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/peg-fixture/node_modules node_modules
+          /tmp/peg-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise actual native cabinet in five viewports
+        env:
+          STAR_PEG_PROOF: /tmp/star-peg-proof
+        run: node scripts/test-star-peg-solitaire-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: star-peg-solitaire-cabinet
+          path: /tmp/star-peg-proof
+          if-no-files-found: ignore

@@ -1,0 +1,11 @@
+Star Peg Solitaire portable rules (WebAssembly)
+
+Repository: https://github.com/YIICTSC/math-rogue
+Source: vendor/frank-van-de-ven-peg-solitaire/peg-solitaire.cpp
+Rebuild from a clean repository with the Ubuntu 24.04 runner's Clang/LLD:
+   sh scripts/build-star-peg-solitaire.sh
+Ship: public/arcade/star-peg-solitaire/core.wasm
+Check: node scripts/test-star-peg-solitaire-wasm.mjs
+No Arduboy library, source artwork, fixed upstream puzzles or ROM is required.
+The release module has no host imports, and the display/input is original.
+See COPYING.txt for the rule source license and SOURCE.txt for scope.
