@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - codex/rush-debug-only
+      - codex/mini-game-rush-debug-startup
       - codex/mini-game-rush-native-only
       - codex/mini-game-rush-native-thirteen
       - codex/pocket-pages-notice-restore

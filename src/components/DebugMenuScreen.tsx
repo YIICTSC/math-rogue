@@ -911,7 +911,9 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
     };
 
     // --- MISSING LIST LOGIC ---
+    const auditTranslations = activeTab === 'TRANSLATION';
     const missingList = useMemo(() => {
+        if (!auditTranslations) return [];
         const collected = new Set<string>();
         const kanjiRegex = /[一-龠]/;
 
@@ -939,7 +941,7 @@ const DebugMenuScreen: React.FC<DebugMenuScreenProps> = ({
         });
 
         return Array.from(collected).sort();
-    }, [allCards, allRelics, allPotions]);
+    }, [allCards, allRelics, allPotions, auditTranslations]);
 
     const copyMissingToClipboard = () => {
         const text = missingList.map(item => `"${item}": "",`).join('\n');
