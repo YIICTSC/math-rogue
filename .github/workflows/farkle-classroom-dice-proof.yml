@@ -1,0 +1,24 @@
+name: Farkle Classroom Dice licensed rules proof
+on:
+  push:
+    branches: [codex/pocket-farkle-classroom-dice]
+    paths: ['vendor/ppot-farkle-classroom-dice/**', 'scripts/*farkle-classroom-dice*', '.github/workflows/farkle-classroom-dice-proof.yml']
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/ppot-farkle-classroom-dice/
+            scripts/build-farkle-classroom-dice.sh
+      - name: Build exact new dice arithmetic core
+        run: |
+          CLANGXX=clang++-18 sh scripts/build-farkle-classroom-dice.sh /tmp/dice.wasm
+          DICE_NATIVE=1 sh scripts/build-farkle-classroom-dice.sh /tmp/dice-native
+          sha256sum /tmp/dice.wasm
+          printf 'DICE_WASM_BASE64='
+          base64 -w0 /tmp/dice.wasm
+          printf '\n'
