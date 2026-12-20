@@ -1,0 +1,5 @@
+Reverse Mermaid Hockey © 2016 TEAM a.r.g. (MIT)
+Original: https://github.com/T-arg/ID-31-RMH
+Commit: 300c97fcbd1a7b34eff0977fb3ebb39f4a6bcd44
+Puck rules: https://github.com/T-arg/ID-31-RMH/blob/300c97fcbd1a7b34eff0977fb3ebb39f4a6bcd44/RMH_AB/playfield.h
+This edition uses the original puck direction, wall tracking and four-corner scoring excerpts only. Players, opponents, courts, pixel art, kana and display are newly authored. Original ROM, sprites, audio and device code are not shipped.

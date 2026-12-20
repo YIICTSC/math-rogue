@@ -37,6 +37,7 @@ try {
   {id:'lab/pocket-montana',shell:'.mt-pilot',type:'montana',attr:'data-mt-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowDown',8:'ArrowUp',16:'z',32:'x'},control:'data-mt-button',title:'[data-mt-mode="title"]',titleName:'Montana',author:'Frank van de Ven'},
   {id:'yard/pocket-pocketchi',shell:'.pocketchi-pilot',type:'pet',attr:'data-pocketchi-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-pocketchi-button',title:'[data-pocketchi-phase="0"]',titleName:'Pocketchi',author:'Fran J. Alvarez'},
   {id:'gym/pocket-ardu-skiing',shell:'.ski-pilot',type:'ski',attr:'data-sk-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-sk-button',title:'[data-sk-mode="title"]',titleName:'Ardu Skiing',author:'Frank van de Ven'},
+  {id:'gym/pocket-reverse-mermaid-hockey',shell:'.reverse-mermaid-hockey',type:'hockey',attr:'data-hockey-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-hockey-button',title:'[data-hockey-page="cover"]',titleName:'Reverse Mermaid Hockey',author:'TEAM a.r.g.'},
   {id:'lab/pocket-knight-move',shell:'.knight-move-pilot',type:'knight',attr:'data-knight-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-knight-button',title:'[data-knight-phase="0"]',titleName:'Knight Move',author:'OBONO'},
   {id:'lab/pocket-logix',shell:'.logix-pilot',type:'logix',attr:'data-logix-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-logix-button',title:'[data-logix-phase="0"]',titleName:'Logix',author:'Filmote'},
  ];
@@ -134,6 +135,25 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  async function hockeyTicks(n){
+   const target=(await v('ticks'))+n;
+   for(let i=0;i<(n+8)*25;i++){
+    const left=target-(await v('ticks'));if(left===0)return;assert(left>0,'Hockey clock overshot');
+    await p.clock.runFor(left>4?Math.floor((left-3)*1000/60):1);
+   }
+   throw Error('Hockey renderer never processed '+target);
+  }
+  async function hockeyFaceoff(win){
+   await reach(async()=>await attr('page')==='match'&&await v('phase')===0,'authentic rink faceoff');
+   const left=(4-(await v('ticks'))%4)%4;
+   await hockeyTicks(left);
+   const serve=await hold(32);await hockeyTicks(1);await serve();
+   assert.equal(await v('phase'),1);
+   if(win){
+    const steer=await hold(8);await hockeyTicks(3);await steer();
+    assert.equal(await v('py'),29,'the real downward input redirects the first bank shot');
+   }
+  }
   if(mode.type==='montana'){
    await reach(async()=>await attr('mode')==='title','source Montana title');assert.equal(await saved(),null);
    await tap(16);await reach(async()=>await attr('mode')==='play','native study deck');
@@ -161,6 +181,13 @@ try {
     await tap(2,325);await reach(async()=>await v('attempts')===3,'native flag gate 3');
     assert((await v('passes'))>=2);
    }
+  }else if(mode.type==='hockey'){
+   await reach(async()=>await attr('page')==='match'&&await v('phase')===0,'game ready before serve');
+   assert.equal(await saved(),null,'the loaded faceoff is not discovery yet');
+   await hockeyFaceoff(wins);
+   await reach(async()=>await v(wins?'goals':'rival')===1,wins?'authentic right-corner goal':'authentic left-corner loss');
+   assert.equal(await v(wins?'rival':'goals'),0);
+   assert.equal(await p.evaluate(()=>localStorage.getItem('learning-rogue:reverse-mermaid-hockey:v1')),null,'Rush leaves the full-edition stage progress unchanged');
   }else if(mode.type==='knight'){
    await reach(async()=>await v('phase')===2,'Knight Move first-board preview');
    assert.equal(await saved(),null,'Knight preview does not count as discovery');
@@ -212,6 +239,11 @@ try {
   }else if(mode.type==='ski'){
    await tap(16);await reach(async()=>await attr('mode')==='course','full ski stage selection');
    await tap(16);await reach(async()=>await attr('mode')==='play','full live piste',300);
+  }else if(mode.type==='hockey'){
+   await tap(16);await reach(async()=>await attr('page')==='courts','full four-court selection');
+   await tap(16);await hockeyFaceoff(true);
+   await reach(async()=>await v('goals')===1,'full standalone first bank shot');
+   assert.equal(await v('phase'),0,'one goal does not finish a four-point match');
   }else if(mode.type==='knight'){
    await tap(16);await reach(async()=>await v('phase')===1,'full Knight Move route select');
    await tap(16);await reach(async()=>await v('phase')===2,'full first Knight Move route');

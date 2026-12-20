@@ -3,11 +3,12 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,18);
+assert.equal(registered.length,19);
 assert.equal(E.POCKET_GENRE_IDS.length,6);
 assert(E.pocketList('race').some(entry=>entry.key==='yard/pocket-research-rally'));
 assert(registered.every(key=>E.POCKET_ORIGINS[key].title&&E.POCKET_ORIGINS[key].author));
-assert(E.pocketList('sports').some(entry=>entry.key==='gym/pocket-ardu-skiing'));
+assert.deepEqual(E.pocketList('sports').map(entry=>entry.key),['gym/pocket-ardu-skiing','gym/pocket-reverse-mermaid-hockey']);
+for(let seed=0;seed<512;seed++)for(let i=1;i<=19;i++)assert.notEqual(E.pocketRound(seed,i,'sports').key,E.pocketRound(seed,i+1,'sports').key,'sports shelf alternates');
 assert(E.pocketList('care').length===2);
 assert.equal(new Set(registered).size,registered.length);
 assert.deepEqual(Object.keys(E.POCKET_ORIGINS).sort(),registered.toSorted());
@@ -43,7 +44,7 @@ for(const key of registered){
  assert(first.get(key)>=Math.floor(512/registered.length*.60),key+' must appear in the first-round distributions');
  assert(Math.abs(broad.get(key)-expectedOpening)<expectedOpening*.18,key+' should have a fair share of Mix openings');
 }
-console.log('PASS 18 first-round distributions (including the previous seventeen)',Object.fromEntries(first));
+console.log('PASS 19 first-round distributions (including the previous eighteen)',Object.fromEntries(first));
 for(let seed=0;seed<128;seed++){
  let stage=E.startPocketRush(1,undefined,seed);
  for(let number=1;number<=registered.length;number++){
@@ -68,4 +69,4 @@ for(let seed=0;seed<128;seed++){
   }
  }
 }
-console.log('PASS all eighteen registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');
+console.log('PASS all nineteen registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');
