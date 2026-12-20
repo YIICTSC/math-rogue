@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,41);
+assert.equal(registered.length,42);
+const micro=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-microtd-garden-lab');
+assert(micro);assert.equal(micro.game.seconds,26);assert.equal(micro.game.id,'pocket-microtd-garden-lab');
+assert.deepEqual(E.POCKET_ORIGINS[micro.key],{genre:'puzzle',title:'MicroTD',author:'Miloslav Číž (drummyfish)'});
 const lunar=E.pocketList('race').find(entry=>entry.key==='yard/pocket-ardubuggy-lunar-relay');
 assert(lunar);assert.equal(lunar.game.seconds,22);assert.equal(lunar.game.id,'pocket-ardubuggy-lunar-relay');
 assert.deepEqual(E.POCKET_ORIGINS[lunar.key],{genre:'race',title:'ArduBuggy',author:'NonoNano'});
@@ -56,7 +59,7 @@ assert.equal(E.pocketList('explore').length,5);
 const incher=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-incher');
 assert(incher);assert.equal(incher.game.seconds,26);
 assert.deepEqual(E.POCKET_ORIGINS[incher.key],{genre:'explore',title:'Incher',author:'Dial (DLeinHellios)'});
-assert.equal(E.pocketList('puzzle').length,17);
+assert.equal(E.pocketList('puzzle').length,18);
 const specimen=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-go-home-specimen-lab');
 assert(specimen);assert.equal(specimen.game.seconds,24);
 assert.equal(specimen.game.id,'pocket-go-home-specimen-lab');
@@ -98,6 +101,15 @@ for(const genre of [undefined,...E.POCKET_GENRE_IDS]){
     last=row.key;keys.push(row.key);
    }
    assert.deepEqual(new Set(keys),valid,'every title is dealt once per pass');
+  }
+ }
+}
+// Seed-band fairness does not depend on the current roster length.
+for(const size of [41,42,43,64,80,128,525]){
+ for(const band of [0,1,23,145,951,40957]){
+  for(const cycle of [0,1,5]){
+   const openings=new Set(Array.from({length:size},(_,i)=>E.pocketOpeningIndex(size,band*size+i,cycle)));
+   assert.deepEqual([...openings].sort((a,b)=>a-b),Array.from({length:size},(_,i)=>i),size+' consecutive seeds cover each opening exactly once');
   }
  }
 }

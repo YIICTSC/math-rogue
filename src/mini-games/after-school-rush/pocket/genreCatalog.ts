@@ -49,6 +49,7 @@ export const POCKET_ORIGINS={
  'lab/pocket-pixelportal-tidal-arches':{genre:'puzzle',title:'PixelPortal',author:'jaguile6'},
  'yard/pocket-trolly-fish-lantern-current':{genre:'action',title:'Trolly Fish',author:'TEAM a.r.g.'},
  'yard/pocket-ardubuggy-lunar-relay':{genre:'race',title:'ArduBuggy',author:'NonoNano'},
+ 'lab/pocket-microtd-garden-lab':{genre:'puzzle',title:'MicroTD',author:'Miloslav Číž (drummyfish)'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;
 export const POCKET_GENRE_IDS=Object.keys(POCKET_GENRES) as PocketGenre[];
 export const isPocketGenre=(genre:unknown):genre is PocketGenre=>typeof genre==='string'&&Object.hasOwn(POCKET_GENRES,genre);
@@ -70,16 +71,31 @@ function order(size:number,seed:number,cycle:number){
  }
  return result;
 }
+/** Contiguous seed bands grant every Mix cabinet one opening, in shuffled order within each band. */
+export function pocketOpeningIndex(size:number,seed:number,cycle:number){
+ if(size<2)return 0;
+ const unsigned=seed>>>0;
+ const band=Math.floor(unsigned/size),slot=unsigned%size;
+ return order(size,(band^0x51d7348d)>>>0,cycle)[slot];
+}
+function mixOrder(size:number,seed:number,cycle:number){
+ const result=order(size,seed,cycle);
+ const opening=result.indexOf(pocketOpeningIndex(size,seed,cycle));
+ if(opening>0)[result[0],result[opening]]=[result[opening],result[0]];
+ return result;
+}
 /** Deal full passes through the eligible originals. No same title on a pass boundary unless that genre has only one title. */
 export function pocketRound(seed:number,number:number,genre?:PocketGenre){
  const list=pocketList(genre);
  const position=number-1,pass=Math.floor(position/list.length),slot=position%list.length;
- const permutation=order(list.length,seed,pass);
+ // Genre shelves retain their existing seeded order; only the Mix opening is stratified.
+ const shuffled=genre?order:mixOrder;
+ const permutation=shuffled(list.length,seed,pass);
  if(list.length>1&&pass>0){
   // Swap the first two only. The previous pass's last index is stable when >=3.
   // A two-title genre alternates, so use the first pass's ordering indefinitely.
   if(list.length===2)return list[order(2,seed,0)[slot]];
-  const previous=order(list.length,seed,pass-1);
+  const previous=shuffled(list.length,seed,pass-1);
   if(permutation[0]===previous[previous.length-1])[permutation[0],permutation[1]]=[permutation[1],permutation[0]];
  }
  return list[permutation[slot]];

@@ -1,0 +1,10 @@
+# MicroTD: Garden Lab / MicroTD：学ロ 星の庭園
+
+Standalone port pilot; no shared Pocket registry, public/debug routes or default branch changes.
+Target: Arduboy v1.4 by Miloslav “drummyfish” Číž, 2018 (CC0 1.0). The owned build uses separate grid, inky stream, sigil ranges/effects, pacing, themed garden artwork, sounds and stage designs. Only the economy/availability checks and deliberate wave/upgrade flow of the pinned source were used as design inputs.
+
+- D-pad: move the tile cursor; left/right choose while the menu is open. A opens/commits; B closes the menu or returns from a result. Choose release before each wave. The touch and browser keyboard routes share exactly those inputs.
+- Sun shines on one mote, Mist slows and Prism collects a little neighborhood after hitting a mote. Power or range upgrades have an independent price and may each be bought once per sigil. Path, occupied tile, and insufficient funds reject placement; unavailable attempts do not consume currency. Motifs are shape-coded in both palettes, path/entry/goal can be told apart without color.
+- Rush-style short: an independent two-wave testbed, 26-second fallback, no writes to full edition records or pace. A placed sigil must actually collect ink during a released wave (never just a bought sigil, navigation or unattended timeout) before `onPlayable`. `hostOwnsDeadline` lets the later Rush host own timeout advancement.
+- Full: six independent districts, three to five waves apiece, stage records plus individual Gentle/normal scores and pace, unlocked in succession. Both languages are native 128×64 LCD glyphs. New slot `learning-rogue:microtd-garden-lab:v1` is only for this game.
+- Native release proof: deterministic clang18 build, packaged exact CC0 license verified by pinned SHA and Git blob, official scoped source retrieved separately and checked, all placements/economy/transitions proved through kernel controls. Browser fixture exercises keyboard, touch, accessible activation, muted audio, landscape, saved progress and independent trial.

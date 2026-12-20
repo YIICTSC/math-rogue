@@ -17,6 +17,7 @@ import {octetDriver} from './fixtures/octet-night-rush-browser-driver.mjs';
 import {lakeshoreDriver} from './fixtures/lake-rush-browser-driver.mjs';
 import {selectNaturalRushCases} from './fixtures/pocket-natural-shards.mjs';
 import {newShaftDriver,shaftSave,shaftSettings} from './fixtures/downdraft-shaft-rush-driver.mjs';
+import {microOpen,microRelease,microPrepareSecond} from './fixtures/microtd-garden-trial.mjs';
 import {steerCourier,parseCourier} from './fixtures/trolly-fish-route.mjs';
 const {instance:{exports:mosaicRules}}=await WebAssembly.instantiate(await readFile('public/arcade/tiles-mosaic/core.wasm'));
 const mosaicFull=tileRoute(mosaicRules),mosaicShort=tileRoute(mosaicRules,0,true);
@@ -91,9 +92,10 @@ try {
   {id:'yard/pocket-buck-clockwork',shell:'.buck-clockwork',type:'buck',attr:'data-buck-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-buck-control',title:'[data-buck-phase="0"]',titleName:'Buck Off',author:'jaychugstein'},
   {id:'yard/pocket-ardubuggy-lunar-relay',shell:'.ardubuggy-lunar-relay',type:'lunar',attr:'data-ab-',keys:{1:'ArrowLeft',2:'ArrowRight',16:'z',32:'x'},control:'data-ab-control',title:'[data-ab-phase="0"]',titleName:'ArduBuggy',author:'NonoNano'},
   {id:'lab/pocket-banana-rocker',shell:'.banana-rocker-balance',type:'banana',attr:'data-balance-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-balance-control',title:'[data-balance-scene="cover"]',titleName:'Banana Rocker',author:'Tommy (rockTronica)'},
+  {id:'lab/pocket-microtd-garden-lab',shell:'.microtd-garden-lab',type:'microtd',attr:'data-micro-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-micro-control',title:'.microtd-garden-lab[data-micro-phase="0"]',titleName:'MicroTD',author:'Miloslav Číž (drummyfish)'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -137,6 +139,10 @@ try {
  const lunarMode=modes.find(mode=>mode.type==='lunar');
  pairs.push([1280,800,false,true,lunarMode,false],[568,320,true,true,lunarMode,false],[844,390,true,false,lunarMode,false]);
  pairs.push([320,568,true,false,lunarMode,true],[390,844,true,false,lunarMode,true,false,true],[390,844,true,false,lunarMode,false,false,true]);
+ const microMode=modes.find(mode=>mode.type==='microtd');
+ pairs.push([1280,800,false,true,microMode,false],[568,320,true,true,microMode,false],
+  [844,390,true,false,microMode,false,true],[320,568,true,false,microMode,true],
+  [390,844,true,false,microMode,true,false,true],[414,896,true,false,microMode,true,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -241,6 +247,10 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const microSave='learning-rogue:microtd-garden-lab:v1';
+  const microRecord=()=>p.evaluate(key=>localStorage.getItem(key),microSave);
+  const microPress=async sequence=>{for(const bit of sequence)await tap(bit);};
+  const microPhase=(phase,why)=>reach(async()=>await v('phase')===phase,why,450);
   const lunarSave='learning-rogue:ardubuggy-lunar-relay:v1';
   const lunarMemory=()=>p.evaluate(key=>localStorage.getItem(key),lunarSave);
   const lunarExpect=(k,want)=>reach(async()=>await attr(k)===String(want),'Lunar Relay '+k+'='+want);
@@ -636,6 +646,37 @@ try {
      assert.deepEqual(await saved(),{best:0});
     }
     assert.deepEqual(await buck.record(),activeTimeout?clockworkPacing:null,'a short session never writes a full stage or score');
+  }else if(mode.type==='microtd'){
+   await microPhase(1,'real Garden Lab starter grid');await host.focus();
+   assert.equal(await v('waves'),2);assert.equal(await v('funds'),10);
+   assert.equal(await v('qualified'),0);assert.equal(await saved(),null);
+   if(unqualified){
+    if(browseOnly){
+     await microPress([16,16]);
+     assert.equal(await v('plants'),1);assert.equal(await v('spent'),4);
+     assert.equal(await v('launched'),0);assert.equal(await v('tagged'),0);
+    }else if(activeTimeout){
+     await microPress(microRelease);await microPhase(3,'released an actual wave without planting');
+     assert.equal(await v('launched'),1);assert.equal(await v('plants'),0);
+    }
+    assert.equal(await v('qualified'),0);assert.equal(await saved(),null);
+   }else{
+    await microPress(microOpen);
+    assert.equal(await v('plants'),2);assert.equal(await v('spent'),8);
+    assert.equal(await saved(),null,'paying for sigils alone cannot qualify');
+    await microPress(microRelease);await microPhase(3,'manual ink wave begins');
+    assert.equal(await v('launched'),1);
+    await reach(async()=>await v('tagged')>=1,'a genuine placed sigil catches an ink mote',200);
+    assert.equal(await v('qualified'),1);assert.deepEqual(await saved(),{best:0});
+    await microPhase(1,'first real wave resolves');
+    if(wins){
+     await microPress(microPrepareSecond);
+     assert.equal(await v('spent'),11);
+     await microPress(microRelease);
+     await reach(async()=>await v('tagged')>=10,'actual second wave of ink is gathered',450);
+    }
+   }
+   assert.equal(await microRecord(),null,'Rush must not write full garden progress, pace, or high score');
   }else if(mode.type==='trolly'){
    await trollyExpect('phase',2);await host.focus();
    assert.equal(await v('goal'),4);assert.equal(await v('chain-goal'),4);
@@ -1038,6 +1079,16 @@ try {
    if(activeTimeout){assert(dt>=25_500&&dt<=27_000,'full 26 second trial at relaxed pace: '+dt);assert.equal(await buck.value('hits'),7);}
    else{assert(dt<6500,'three native mistakes happen before the host deadline: '+dt);assert.equal(await buck.value('strikes'),3);}
   }
+  if(mode.type==='microtd'&&!wins){
+   const dt=await p.evaluate(()=>performance.now())-playAt,outcome=await verdict.getAttribute('data-outcome');
+   assert.equal(await v('qualified'),unqualified?0:1);
+   if(unqualified&&activeTimeout&&!browseOnly){
+    assert.equal(outcome,'mistake','an actual undefended wave removes all lives before the timer');
+    assert(dt<10_000);assert.equal(await v('lives'),0);assert.equal(await v('tagged'),0);
+   }else{
+    assert.equal(outcome,'time');assert(dt>=25_500&&dt<=27_000,'preserves the actual 26-second Rush deadline: '+dt);
+   }
+  }
   if(mode.type==='trolly'&&!wins){
    const dt=await p.evaluate(()=>performance.now())-playAt,outcome=await verdict.getAttribute('data-outcome');
    assert.equal(outcome,'time','a safe, unfinished courier uses the real Rush deadline');
@@ -1134,7 +1185,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -1230,6 +1281,29 @@ try {
     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);
     await reach(async()=>await buck.value('phase')===0&&await buck.value('stage')===1,'full shift saved after reopening');
     assert.equal((await buck.record()).best[0],score);
+   }
+  }else if(mode.type==='microtd'){
+   assert.equal(await microRecord(),null);
+   await host.focus();await tap(16);await microPhase(1,'separate full Garden Lab layout');
+   assert.equal(await v('stage'),0);assert.equal(await v('waves'),3);assert.equal(await v('funds'),12);
+   if(wins){
+    await microPress([16,16,2,2,2,2,8,8,16,16,2,2,2,2,16,16]);
+    assert.equal(await v('plants'),3);
+    await microPress(microRelease);
+    for(let wave=1;wave<=3;wave++){
+     await microPhase(wave===3?4:1,'complete independent garden wave '+wave);
+     if(wave===1)await microPress([8,16,2,2,16]);
+     if(wave===2)await microPress([4,4,4,1,16,16]);
+     if(wave<3)await microPress(microRelease);
+    }
+    const score=await v('score'),data=JSON.parse(await microRecord());
+    assert.equal(data.progress,1);assert.equal(data.best[0],score);assert.deepEqual(await saved(),{best:score});
+    await tap(16);await microPhase(1,'next garden plays');
+    assert.equal(await v('stage'),1);await proof('full-second-garden-kana');
+    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);
+    await microPhase(0,'full garden cover after reload');assert.equal(await v('progress'),1);
+    await host.focus();await tap(2);await tap(16);await microPhase(1,'reopened saved second garden');
+    assert.equal(await v('stage'),1);
    }
   }else if(mode.type==='trolly'){
    assert.equal(await trollyMemory(),null);

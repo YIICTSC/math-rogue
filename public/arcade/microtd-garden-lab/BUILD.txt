@@ -1,0 +1,7 @@
+MicroTD: Garden Lab — Learning Rogue reproducibility
+repo path: vendor/drummyfish-microtd/garden-lab.cpp
+script: scripts/build-microtd-garden-lab.sh
+command: POCKET_WASM_CXX=clang++-18 sh scripts/build-microtd-garden-lab.sh /tmp/garden.wasm
+frozen release binary: public/arcade/microtd-garden-lab/core.wasm
+WASM has no external imports; no remote runtime asset, ROM, BIOS, or bulk catalog ROM is needed.
+See SOURCE.txt and COPYING.txt for the exact independently verified scope of the original MicroTD.

@@ -1,0 +1,11 @@
+MicroTD (original Arduboy v1.4), Miloslav "drummyfish" Číž, 2018. CC0 1.0 Universal.
+This original Learning Rogue adaptation is called MicroTD: Garden Lab / MicroTD：学ロ 星の庭園.
+Licensor, pinned grant: https://gitlab.com/drummyfish/Arduboy_TD/-/commit/0c8958fdcf57060c1380b3ca72082ca45b7a2bb5
+Repository: https://gitlab.com/drummyfish/Arduboy_TD
+Primary CC0 text: https://gitlab.com/api/v4/projects/7691770/repository/files/LICENSE/raw?ref=0c8958fdcf57060c1380b3ca72082ca45b7a2bb5
+LICENSE Git blob: 1625c1793607996fcfc46420e8aa2f3d2b7efd1e (7047 bytes; see COPYING.txt)
+Rule source: https://gitlab.com/drummyfish/Arduboy_TD/-/blob/0c8958fdcf57060c1380b3ca72082ca45b7a2bb5/microtd.ino
+Scoped functions: gameMenuConfirm() and buildSelectedTower().
+Source Git blob: af0a7ec81f4e27d26cfc552cc08d0a4e2ae964d4
+Scope: a selected accessible and affordable tile placement consumes funds; deliberate purchased upgrades and explicit start-wave menu state. No original code assets, game data, maps, art, melodies, hardware, original spawner/creep behavior, cheats, saving, engine or ROM accompany the new game. The new grid maps, three sigils and their effect profiles, movement and reward/pace calculations, bitmap drawing, sound synthesis, labels, accessibility and cabinet integration were authored independently for this adaptation.
+Alternate handheld builds of the original work were not used and are not counted.
