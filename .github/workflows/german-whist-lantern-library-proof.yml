@@ -1,0 +1,24 @@
+name: German Whist Lantern Library proof
+on:
+  push:
+    branches: [codex/pocket-german-whist-lantern-library]
+    paths: ['vendor/ppot-german-whist/**','scripts/build-german-whist-lantern-library.sh','.github/workflows/german-whist-lantern-library-proof.yml','public/arcade/german-whist-lantern-library/**']
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/ppot-german-whist/
+            public/arcade/german-whist-lantern-library/
+            scripts/build-german-whist-lantern-library.sh
+      - run: |
+          sh scripts/build-german-whist-lantern-library.sh /tmp/german-whist.wasm
+          sha256sum /tmp/german-whist.wasm
+          echo 'WHIST_WASM_BEGIN'
+          base64 -w0 /tmp/german-whist.wasm
+          echo
+          echo 'WHIST_WASM_END'
