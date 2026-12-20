@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,35);
+assert.equal(registered.length,36);
+const buck=E.pocketList('action').find(entry=>entry.key==='yard/pocket-buck-clockwork');
+assert(buck);assert.equal(buck.game.seconds,26);assert.equal(buck.game.id,'pocket-buck-clockwork');
+assert.deepEqual(E.POCKET_ORIGINS[buck.key],{genre:'action',title:'Buck Off',author:'jaychugstein'});
 const jelliboi=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-jelliboi-lantern-tide');
 assert(jelliboi);assert.equal(jelliboi.game.seconds,22);assert.equal(jelliboi.game.id,'pocket-jelliboi-lantern-tide');
 assert.deepEqual(E.POCKET_ORIGINS[jelliboi.key],{genre:'explore',title:'JelliBoi',author:'FreezingSnail'});
@@ -44,7 +47,7 @@ assert(specimen);assert.equal(specimen.game.seconds,24);
 assert.equal(specimen.game.id,'pocket-go-home-specimen-lab');
 assert(!registered.some(key=>/go-home-dash/.test(key)));
 assert.deepEqual(E.POCKET_ORIGINS[specimen.key],{genre:'puzzle',title:'Go Home',author:'Frank van de Ven'});
-assert.equal(E.pocketList('action').length,7);
+assert.equal(E.pocketList('action').length,8);
 const stellar=E.pocketList('action').find(entry=>entry.key==='roof/pocket-stellar-impact');
 assert(stellar);assert.equal(stellar.game.seconds,16);
 assert(E.pocketList('puzzle').some(entry=>entry.key==='lab/pocket-floor-fall'));
@@ -94,7 +97,7 @@ for(const key of registered){
  assert(first.get(key)>=Math.floor(firstWindow/registered.length*.60),key+' must appear in the first-round distributions');
  assert(Math.abs(broad.get(key)-expectedOpening)<expectedOpening*.18,key+' should have a fair share of Mix openings');
 }
-console.log('PASS 35 first-round distributions (including the previous thirty-four)',Object.fromEntries(first));
+console.log('PASS 36 first-round distributions (including the previous thirty-five)',Object.fromEntries(first));
 for(let seed=0;seed<128;seed++){
  let stage=E.startPocketRush(1,undefined,seed);
  for(let number=1;number<=registered.length;number++){

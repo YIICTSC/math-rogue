@@ -1,0 +1,6 @@
+Build the freestanding rules-only module in this directory with clang++ 18 or
+compatible Clang and LLD (wasm32). From the project root:
+  POCKET_WASM_CXX=clang++-18 sh scripts/build-buck-clockwork.sh
+No Arduboy SDK, runtime imports, original firmware or assets are needed.
+Run scripts/test-buck-clockwork-wasm.mjs against the build for licensed-source
+window/scoring comparison, exact response timing tests, and authored course replays.
