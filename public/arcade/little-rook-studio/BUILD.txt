@@ -1,0 +1,6 @@
+From Learning Rogue checkout root, Clang/wasm-ld 18 and Node22:
+  CLANGXX=clang++-18 sh scripts/build-little-rook-studio.sh /tmp/rook.wasm
+  cmp /tmp/rook.wasm public/arcade/little-rook-studio/core.wasm
+  node scripts/test-little-rook-studio-wasm.mjs /tmp/rook.wasm
+Source: vendor/olikraus-little-rook/studio.cpp. Upstream scope/rights: SOURCE.txt and COPYING.txt.
+Run independent real browser proof with scripts/test-little-rook-studio-browser.mjs.

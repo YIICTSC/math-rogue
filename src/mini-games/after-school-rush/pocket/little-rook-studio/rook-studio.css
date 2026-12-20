@@ -1,0 +1,24 @@
+.little-rook-studio {
+ min-width:0; width:min(100%,44rem); max-width:100%; margin-inline:auto; display:grid; gap:.45rem;
+ color: #eee9c9; background:#24384e; border-radius:14px; padding:.35rem .6rem .65rem;
+ box-sizing:border-box; text-align:center; outline-offset:-2px;
+}
+.little-rook-studio header {display:flex;align-items:center;justify-content:center;gap:.45rem;min-width:0}
+.little-rook-studio h1 {font-size:clamp(.83rem,2.9vw,1.15rem);line-height:1.2;margin:.1rem 0}
+.little-rook-studio figure {display:grid;gap:.35rem;margin:0;min-width:0}
+.little-rook-studio .arduboy-case-well {justify-self:center; height:min(510px,max(280px,66dvh));min-width:0}
+.little-rook-studio .arduboy-display canvas {display:block;aspect-ratio:2/1;width:100%;height:auto;image-rendering:pixelated}
+.little-rook-studio .arduboy-control {touch-action:none}
+.little-rook-studio :is(figcaption,footer) {font-size:.76rem;line-height:1.3;min-width:0}
+.little-rook-studio figcaption {min-height:2em;align-content:center;text-wrap:balance}
+.little-rook-studio footer a {color:#fff0af}
+.little-rook-studio[data-lr-embedded] {padding:.1rem .25rem .25rem}
+.little-rook-studio[data-lr-embedded] .arduboy-case-well {height:min(420px,max(240px,57dvh))}
+@media (max-height:470px) and (orientation:landscape) {
+ .little-rook-studio :is(.arduboy-case-well,[data-pocket-compact]) {height:min(250px,max(188px,69dvh))}
+ .little-rook-studio[data-lr-embedded] .arduboy-case-well {height:min(224px,max(185px,67dvh))}
+ .little-rook-studio :is(figcaption,footer){font-size:.7rem}
+}
+
+.little-rook-studio footer button{margin-inline-start:.4rem; min-height:2em; color:inherit; font:inherit}
+.little-rook-studio button:focus-visible{outline:2px solid #fff5d2; outline-offset:2px}

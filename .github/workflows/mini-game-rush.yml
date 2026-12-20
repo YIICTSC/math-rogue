@@ -125,6 +125,11 @@ on:
       - 'scripts/fixtures/rain-garden-rush-driver.mjs'
       - 'vendor/ppot-rain-garden/**'
       - 'public/arcade/rain-garden-relay/**'
+      - 'scripts/test-little-rook-studio-*.mjs'
+      - 'scripts/build-little-rook-studio.sh'
+      - 'scripts/fixtures/little-rook-rush-driver.mjs'
+      - 'vendor/olikraus-little-rook/**'
+      - 'public/arcade/little-rook-studio/**'
       - 'scripts/test-satellite-relay-*.mjs'
       - 'scripts/build-satellite-relay.sh'
       - 'scripts/fixtures/satellite-relay-*.mjs'
@@ -354,6 +359,8 @@ jobs:
             public/arcade/spark-chime-school
             vendor/ppot-rain-garden
             public/arcade/rain-garden-relay
+            vendor/olikraus-little-rook
+            public/arcade/little-rook-studio
             vendor/freezing-snail-satellite-relay
             public/arcade/satellite-relay
             vendor/ignacio-vina-bangi
@@ -708,6 +715,24 @@ jobs:
           cmp "$RUNNER_TEMP/rain.wasm" "$p/core.wasm"
           RAIN_NATIVE=1 sh scripts/build-rain-garden-relay.sh "$RUNNER_TEMP/rain-native"
           node scripts/test-rain-garden-relay-native.mjs "$RUNNER_TEMP/rain-native" "$RUNNER_TEMP/rain.wasm"
+
+      - name: Verify Little Rook creator BSD-2-Clause and exact packaged native rules
+        run: |
+          source='https://raw.githubusercontent.com/olikraus/u8g2/c117f28951534ba233b54054f142e250f46a8711/sys/arduino/u8g2_page_buffer/LittleRookChess/LittleRookChess.ino'
+          curl -fsS --retry 3 "$source" -o /tmp/rook-author.ino
+          test "$(git hash-object /tmp/rook-author.ino)" = 4d66939df61ef4765742c128909b8c62085996a7
+          sed -n '9,34p' /tmp/rook-author.ino > /tmp/rook-bsd.txt
+          grep -F 'Copyright (c) 2016, olikraus' /tmp/rook-bsd.txt
+          grep -F 'Arduboy (Production, Kickstarter Edition)' /tmp/rook-author.ino
+          sed -n '1146,1211p' /tmp/rook-author.ino | grep -F 'ce_LoopDirsSingleMultiStep'
+          cmp /tmp/rook-bsd.txt public/arcade/little-rook-studio/COPYING.txt
+          cmp /tmp/rook-bsd.txt vendor/olikraus-little-rook/COPYING.txt
+          CLANGXX=clang++-18 sh scripts/build-little-rook-studio.sh /tmp/rook-official.wasm
+          CLANGXX=clang++-18 sh scripts/build-little-rook-studio.sh /tmp/rook-repeat.wasm
+          cmp /tmp/rook-official.wasm /tmp/rook-repeat.wasm
+          cmp /tmp/rook-official.wasm public/arcade/little-rook-studio/core.wasm
+          git hash-object /tmp/rook-official.wasm
+          node scripts/test-little-rook-studio-wasm.mjs /tmp/rook-official.wasm
 
   verify:
     name: verify

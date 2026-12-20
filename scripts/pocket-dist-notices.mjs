@@ -15,6 +15,9 @@ export const pocketDistributions = [
   { core: 'arcade/satellite-relay/core.wasm', required: true, notices: [
     'arcade/satellite-relay/COPYING.txt', 'arcade/satellite-relay/SOURCE.txt', 'arcade/satellite-relay/BUILD.txt',
   ] },
+  { core: 'arcade/little-rook-studio/core.wasm', required: true, notices: [
+    'arcade/little-rook-studio/COPYING.txt', 'arcade/little-rook-studio/SOURCE.txt', 'arcade/little-rook-studio/BUILD.txt',
+  ] },
   { core: 'arcade/bangi-star-seeds/core.wasm', required: true, notices: [
     'arcade/bangi-star-seeds/COPYING.txt', 'arcade/bangi-star-seeds/SOURCE.txt', 'arcade/bangi-star-seeds/BUILD.txt',
   ] },

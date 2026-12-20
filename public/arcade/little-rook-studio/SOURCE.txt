@@ -1,0 +1,9 @@
+Little Rook Chess: Learning Rogue One-Move Studio
+Upstream title: Little Rook Chess by Oliver Kraus.
+Author pin: https://github.com/olikraus/u8g2/tree/c117f28951534ba233b54054f142e250f46a8711
+Author file: sys/arduino/u8g2_page_buffer/LittleRookChess/LittleRookChess.ino
+Author file blob: 4d66939df61ef4765742c128909b8c62085996a7
+Copyright (c) 2016, olikraus; BSD-2-Clause notices and disclaimer in COPYING.txt, preserved from source lines 9-34.
+Scope: direction and obstruction/capture logic (lines 1146-1211); attacked-square ideas verified against lines 1516-1563. The adapted implementation changes the board addressing, uses independently implemented movability checks, active king safety, standard checkmate search of actual replies, authored sparse puzzle goals and reset rules.
+No original pieces, fonts, LCD artwork, bitmaps, positions, board renderer, AI, Arduino/U8g2 library, audio, HEX or ROM. All trial and full puzzle positions, icons, sound effects, and Japanese pixel glyph extensions are new Learning Rogue material.
+This is a set of independent position puzzles, not the firmware or a whole standard chess match. The authored positions do not require castling, en passant, or promotion choice.

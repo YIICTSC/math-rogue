@@ -8,6 +8,7 @@ import {farkleDriver} from './fixtures/farkle-rush-driver.mjs';
 import {beatCabinet} from './fixtures/starlamp-beat-rush-driver.mjs';
 import {sparkRushDriver} from './fixtures/spark-chime-rush-driver.mjs';
 import {bangiRushDriver} from './fixtures/bangi-star-seeds-rush-driver.mjs';
+import {rookRushDriver} from './fixtures/little-rook-rush-driver.mjs';
 import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 
 const fixture='/rush-audio-fixture';
@@ -28,7 +29,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -309,6 +310,20 @@ try{
  await bangi.one(true);await bangi.want('lit',3);await bangi.want('phase',4);
  assert((await native()).slice(bangiSilent).every(([at,out])=>at===0&&out===0),'a real muted Bangi match remains silent');
  await back();await nothingLeaves('Bangi native audio cannot leak on the shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.49);});
+ await openFull('little-rook-studio');
+ const chess=p.locator('.little-rook-studio'),rook=rookRushDriver({page:p,host:chess,tap:playStar,reach});
+ await rook.want('phase',0);await chess.focus();await rook.pulse(16);await rook.want('phase',1);
+ await rook.pulse(16);await rook.want('phase',2);
+ await rook.action('a1','a7','solve',async()=>{before=(await native()).length;});
+ await rook.want('phase',4);await emitted(before,.49,'a genuine Little Rook move solving the board reaches only scoped SFX');
+ assert.equal((await state()).bgm,0,'no music hides the chess board’s quiet cues');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('Little Rook respects global SFX mute in place');
+ const rookSilent=(await native()).length;
+ await rook.pulse(16);await rook.want('stage',1);await rook.want('phase',2);
+ await rook.action('b4','b7','solve');await rook.want('phase',4);
+ assert((await native()).slice(rookSilent).every(([at,out])=>at===0&&out===0),'a real muted rook check remains silent');
+ await back();await nothingLeaves('Little Rook native audio closes with shared Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

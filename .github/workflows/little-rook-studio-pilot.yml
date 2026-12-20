@@ -1,0 +1,116 @@
+name: Little Rook Studio licensed pilot
+on:
+  push:
+    branches: [codex/little-rook-studio-bootstrap, codex/little-rook-studio-pilot, codex/mini-game-rush-audio-visual-60-little-rook]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            vendor/olikraus-little-rook
+            public/arcade/little-rook-studio
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify exact creator BSD-2-Clause and scoped rules
+        run: |
+          src='https://raw.githubusercontent.com/olikraus/u8g2/c117f28951534ba233b54054f142e250f46a8711/sys/arduino/u8g2_page_buffer/LittleRookChess/LittleRookChess.ino'
+          curl -fSsL --retry 3 "$src" > /tmp/rook-author.ino
+          test "$(git hash-object /tmp/rook-author.ino)" = 4d66939df61ef4765742c128909b8c62085996a7
+          sed -n '9,34p' /tmp/rook-author.ino > /tmp/rook-bsd.txt
+          grep -F 'Copyright (c) 2016, olikraus' /tmp/rook-bsd.txt
+          grep -F 'Arduboy (Production, Kickstarter Edition)' /tmp/rook-author.ino
+          sed -n '1146,1211p' /tmp/rook-author.ino | grep -F 'ce_LoopDirsSingleMultiStep'
+          cmp /tmp/rook-bsd.txt vendor/olikraus-little-rook/COPYING.txt
+          cmp /tmp/rook-bsd.txt public/arcade/little-rook-studio/COPYING.txt
+          test "$(find public/arcade/little-rook-studio -type f -printf '%f\n' | sort | paste -sd ' ' -)" = "BUILD.txt COPYING.txt SOURCE.txt core.wasm" || test "${GITHUB_REF##*/}" = little-rook-studio-bootstrap
+      - name: Build the standalone native rules twice byte for byte
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/olikraus-little-rook/studio.cpp
+          CLANGXX=clang++-18 sh scripts/build-little-rook-studio.sh /tmp/rook-studio.wasm
+          CLANGXX=clang++-18 sh scripts/build-little-rook-studio.sh /tmp/rook-repeat.wasm
+          cmp /tmp/rook-studio.wasm /tmp/rook-repeat.wasm
+          git hash-object /tmp/rook-studio.wasm
+          sha256sum /tmp/rook-studio.wasm
+      - name: Export isolated bootstrap binary
+        if: github.ref == 'refs/heads/codex/little-rook-studio-bootstrap'
+        run: |
+          printf 'ROOK_WASM_BASE64='
+          base64 -w0 /tmp/rook-studio.wasm
+          printf '\n'
+      - name: Verify exact package and puzzle legality oracle
+        if: github.ref != 'refs/heads/codex/little-rook-studio-bootstrap'
+        run: |
+          cmp /tmp/rook-studio.wasm public/arcade/little-rook-studio/core.wasm
+          node scripts/test-little-rook-studio-wasm.mjs /tmp/rook-studio.wasm
+  browser:
+    if: github.ref != 'refs/heads/codex/little-rook-studio-bootstrap'
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/little-rook-studio
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: |
+          npm install --prefix /tmp/rook-pilot --no-package-lock --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/rook-pilot/node_modules node_modules
+          /tmp/rook-pilot/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play keyboard and genuine pointer/touch puzzles at five sizes
+        env:
+          ROOK_PROOF: /tmp/rook-studio-proof
+        run: node scripts/test-little-rook-studio-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: little-rook-studio-cabinet
+          path: /tmp/rook-studio-proof
+          if-no-files-found: ignore
+
+  natural-rook:
+    if: github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-60-little-rook'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/arcade
+            public/licenses
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Play eight authentic Little Rook rooms in Rush
+        env:
+          POCKET_NATURAL_ONLY: rook
+          QA_OUTPUT: /tmp/rook-natural-proof
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: little-rook-natural-rush-cabinet
+          path: /tmp/rook-natural-proof/*.png
+          if-no-files-found: ignore
