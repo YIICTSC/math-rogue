@@ -1,0 +1,9 @@
+.dawn-gear-courier{box-sizing:border-box;display:grid;justify-items:stretch;width:min(100%,920px);min-width:0;max-width:100%;margin-inline:auto;color:#ffeac0;text-align:center;outline-offset:2px}
+.dawn-gear-courier figure{display:grid;justify-items:center;min-inline-size:0;max-inline-size:100%;inline-size:100%;margin:0}
+.dawn-gear-courier canvas{display:block;width:100%;aspect-ratio:2/1;image-rendering:pixelated}
+.dawn-gear-courier figcaption{line-height:1.27;margin:.2rem .5rem;font-size:clamp(.6875rem,2.1vw,.9rem);overflow-wrap:anywhere;color:#fff0c5}
+.dawn-gear-courier header,.dawn-gear-courier footer{display:flex;justify-content:center;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.15rem .45rem .25rem}
+.dawn-gear-courier h1{margin:0;font-size:clamp(.8rem,3vw,1.25rem)}
+.dawn-gear-courier header button,.dawn-gear-retry{font:inherit;min-height:44px;border:1px solid #b5d4a3;padding:.05em .65em;border-radius:.55em;background:#242e2d;color:#fff3cc}
+.dawn-gear-courier footer{font-size:.76rem}.dawn-gear-courier footer a{color:#f9dfa2}
+.dawn-gear-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
