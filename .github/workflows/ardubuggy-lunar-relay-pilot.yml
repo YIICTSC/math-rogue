@@ -1,0 +1,30 @@
+name: ArduBuggy licensed Lunar Relay proof
+on:
+  push:
+    branches: [codex/ardubuggy-lunar-relay-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/nononano-ardubuggy
+            public/arcade/ardubuggy-lunar-relay
+            scripts
+      - name: Build scoped lunar relay from source
+        run: |
+          src="https://raw.githubusercontent.com/NonoNano/ArduBuggy/65ddafa84865a4130848f73b81a35b55be1d9683"
+          curl -fSsL --retry 3 "$src/LICENSE.txt" > /tmp/ardubuggy-license
+          curl -fSsL --retry 3 "$src/controls.h" > /tmp/ardubuggy-controls
+          cmp /tmp/ardubuggy-license public/arcade/ardubuggy-lunar-relay/COPYING.txt
+          cmp /tmp/ardubuggy-license vendor/nononano-ardubuggy/COPYING.txt
+          sed -n '6,25p' /tmp/ardubuggy-controls | grep -F 'everyXFrames(4)'
+          sed -n '6,25p' /tmp/ardubuggy-controls | grep -F 'justPressed(B_BUTTON)'
+          g++ -std=c++17 -Werror -Wall -Wextra -fsyntax-only vendor/nononano-ardubuggy/lunar-relay.cpp
+          sh scripts/build-ardubuggy-lunar-relay.sh /tmp/ardubuggy.wasm
+          sha256sum /tmp/ardubuggy.wasm
+          printf 'ARDUBUGGY_WASM_BASE64=';base64 -w0 /tmp/ardubuggy.wasm;echo

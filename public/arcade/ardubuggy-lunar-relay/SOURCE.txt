@@ -1,0 +1,13 @@
+ArduBuggy — NonoNano. Upstream author repository and revision:
+https://github.com/NonoNano/ArduBuggy/tree/65ddafa84865a4130848f73b81a35b55be1d9683
+https://github.com/NonoNano/ArduBuggy/blob/65ddafa84865a4130848f73b81a35b55be1d9683/LICENSE.txt
+
+The only upstream rule adaptation is controls.h lines 6–25: speed from horizontal
+position, held forward acceleration, natural fall-back, faster held braking,
+and a single B-down edge when not already airborne:
+https://github.com/NonoNano/ArduBuggy/blob/65ddafa84865a4130848f73b81a35b55be1d9683/controls.h#L6-L25
+
+The new Learning Rogue game has its own physics, geometry, survey relay rules,
+dust art, sound, renderer, level data, and controls. No original jump table,
+sprites, music, obstacle layouts, enemy or shooting content, hardware code,
+ROM, or material from Moon Patrol is included.
