@@ -1,0 +1,8 @@
+Sirène / 学ロ・潮灯の海
+Original Sirène: TEAM a.r.g. / JO3RI / JUSTIN_CYR
+MIT License, © 2016 TEAM a.r.g. (COPYING.txt)
+Creator source: https://github.com/T-arg/ID-42-Sirene/tree/d4c1d25a07a07ddf5d92d7951251004afdc4e993
+Catalog identity: arg/Sirene.hex (original game; not included)
+Narrow rule reference: SRN_AB/inputs.h at d4c1d25a07a07ddf5d92d7951251004afdc4e993, lines 55–74
+Numeric behavior only: charge B on global 30-frame ticks, maximum four tiers, and use the retained tier when the button is released, then clear it.
+No original weapon implementations, audiovisual assets, Arduboy code, ROM/bin/hex, creatures, map geometry or levels are included. All setting, sprites, typography, sounding motifs, levels and field rules are original for Learning Rogue.

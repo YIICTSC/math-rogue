@@ -1,0 +1,20 @@
+{
+  "title": "Sirène",
+  "author": "TEAM a.r.g. / JO3RI / JUSTIN_CYR",
+  "repository": "https://github.com/T-arg/ID-42-Sirene",
+  "commit": "d4c1d25a07a07ddf5d92d7951251004afdc4e993",
+  "license": "MIT",
+  "licenseBlob": "552626b3f708381770aa99ec85a47f118791cdbc",
+  "scope": [
+    {
+      "path": "SRN_AB/inputs.h",
+      "blob": "919d991a1c2ac462ae48a94a6fe6446806589212",
+      "lines": [
+        55,
+        74
+      ],
+      "use": "Only abstract held-B interval / cap / release ordering, translated; no verbatim sprites/audio or weapon code."
+    }
+  ],
+  "original": "Tide maps, current, bell rescue, pixel art, glyphs, UI, story and audio are original."
+}
