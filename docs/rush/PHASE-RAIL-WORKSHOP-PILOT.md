@@ -1,0 +1,5 @@
+# 放課後きりかえ橋 / Phase Rail Workshop
+
+An original side-view real-time switch-platform puzzle. Hold Left/Right to move, tap A to jump, and tap B near a grounded switch. Each switch flips only its matching bridge. Cross far enough on an actual solid bridge to earn a stamp; merely switching a bridge is not a trial discovery. The clear requires both bridge stamps and the far-right goal. The short is a distinct 24-second yard with three attempts. Full mode contains eight original layouts with differently stepped heights and independently saved highest room and best score. Lost attempts return to the left; earned traversal stamps remain during that attempt set. A title/room-select button held into play is ignored until released.
+
+Only the MIT-granted Poitto group state/collision concept in Game.cpp L50–54 was consulted. No upstream map, assets, sounds, timing, input, ROM, or code routine was imported. See the distribution notices. Standalone proof does not register this title in the application.

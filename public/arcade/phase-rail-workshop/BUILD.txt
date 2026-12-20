@@ -1,0 +1,4 @@
+Phase Rail Workshop / 放課後きりかえ橋
+From the Learning Rogue root: sh scripts/build-phase-rail-workshop.sh
+Native verification: PHASE_NATIVE=1 sh scripts/build-phase-rail-workshop.sh /tmp/phase-native
+Freestanding C++17, Clang/LLD 18 wasm32; deterministic kernel with zero imports. Full MIT notice in COPYING.txt. Exact author source scope in SOURCE.txt.

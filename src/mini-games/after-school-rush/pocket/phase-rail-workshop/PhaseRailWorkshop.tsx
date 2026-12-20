@@ -1,0 +1,175 @@
+import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
+import type {LanguageMode} from '../../../../types';
+import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
+import {gameText} from '../../copy';
+import {focusPocketCabinet} from '../focusPocketCabinet';
+import {usePocketNativeAudio} from '../nativeAudio';
+import {getPhase,loadPhase,ROOMS,type PhaseInk,type PhaseCore} from './phaseCore';
+import {drawPhase,type PhaseScene} from './phaseVisual';
+import {PhaseRailChime} from './phaseChime';
+import './phase.css';
+
+const T={
+ title:['放課後きりかえ橋','Phase Rail Workshop','ほうかご きりかえばし'],
+ cover:['2色のスイッチで橋を出して、光るゴールへ。Aではじめる。','Use two switches to build bridges to the lit goal. A starts.','ふたつの スイッチで はしを だし、ひかる ゴールへ。Aで はじめる。'],
+ select:['十字で区間を選ぶ。Aで出発、Bで戻る。','Choose a route. A starts, B returns.','じゅうじで くかんを えらぶ。Aで すすむ、Bで もどる。'],
+ run:['左右で進み、Aでジャンプ。スイッチのそばでB。出した橋は歩いて渡ろう。','Move left or right. A jumps, B toggles a nearby switch. Walk across each solid bridge.','さゆうで すすむ。Aで ジャンプ、スイッチの そばで B。だした はしは あるいて わたろう。'],
+ clear:['橋を渡り切りました。Aで次へ、Bで区間選択。','Both bridges crossed. A continues; B selects a route.','はしを わたりきったよ。Aで つぎへ、Bで くかんを えらぶ。'],
+ loss:['足場から落ちました。Aで区間選択、Bで再挑戦。','No attempts left. A selects; B retries.','あしばから おちたよ。Aで えらぶ、Bで もういちど。'],
+ trialClear:['ふたつの橋を渡りました！','Both bridges crossed!','ふたつの はしを わたったよ！'],
+ trialSteps:['足場から落ちました。','No attempts left.','あしばから おちたよ。'],
+ trialTime:['時間切れです。','Time is up.','じかんぎれ。'],
+ end:['8区間すべての橋を渡りました！','All eight routes crossed!','8つの くかんを わたったよ！'],
+ pause:['一時停止。メニューで再開。','Paused. Menu resumes.','おやすみちゅう。メニューで さいかい。'],
+ wait:['橋を読み込み中…','Loading the bridge workshop…','はしを よみこみちゅう…'],
+ error:['橋を読み込めませんでした。','The bridge workshop could not load.','はしを よみこめなかった。'],
+ retry:['再読み込み','Retry','よみなおす'],
+ screen:['二色の足場と残り時間','Switchable bridges and time','ふたつの あしばと のこり じかん'],
+ left:['左','Left','ひだり'],right:['右','Right','みぎ'],up:['上','Up','うえ'],down:['下','Down','した'],
+ menu:['メニュー','Menu','メニュー'],back:['戻る','Back','もどる'],source:['出典','Source','しゅってん'],build:['ビルド手順','Build','ビルドの てじゅん'],
+} as const;
+const titles=[
+ ['放課後の灯り','Lamp Steps','ほうかごの あかり'],['下り坂の庭','Downward Yard','くだりざかの にわ'],
+ ['角の見張り台','Corner Lookout','かどの みはりだい'],['静かな渡り路','Quiet Crossing','しずかな わたりみち'],
+ ['雲のテラス','Cloud Terrace','くもの テラス'],['屋上の渡り板','School Rooftop','おくじょうの わたりいた'],
+ ['折り返しの鐘','Switchback Bell','おりかえしの かね'],['最後のランタン','Last Lantern','さいごの ランタン'],
+] as const;
+const L=1,R=2,U=4,D=8,A=16,B=32,MENU=64;
+const KEY:Record<string,number>={ArrowLeft:L,ArrowRight:R,ArrowUp:U,ArrowDown:D,a:L,d:R,w:U,s:D,z:A,x:B,Enter:A,' ':B,Escape:MENU,p:MENU};
+export const PHASE_SAVE='learning-rogue:phase-rail-workshop:v1';
+const asset=(name:string)=>new URL('arcade/phase-rail-workshop/'+name,new URL(import.meta.env.BASE_URL,document.baseURI)).href;
+export type PhaseRailSlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,ReactNode,ReactNode];actions:ReactNode;menu?:ReactNode;compact:boolean;native:true;};
+type Props={languageMode?:LanguageMode;palette?:PhaseInk;coreUrl?:string;embedded?:boolean;paused?:boolean;renderDevice?:(s:PhaseRailSlots)=>ReactNode;
+ hostOwnsDeadline?:boolean;getSfxLevel?:()=>number;onPlayable?:()=>void;onTrialEnd?:(wins:boolean)=>void;onScore?:(score:number)=>void;onBack?:()=>void;};
+type View={scene:PhaseScene;stage:number;phase:number;pause:boolean};
+const INIT:View={scene:'cover',stage:0,phase:0,pause:false};
+function gamepad(){
+ try{
+  const g=Array.from(navigator.getGamepads?.()??[]).find(p=>p?.connected);if(!g)return 0;
+  return (g.buttons[14]?.pressed||(g.axes[0]??0)<-.4?L:0)|(g.buttons[15]?.pressed||(g.axes[0]??0)>.4?R:0)|
+   (g.buttons[12]?.pressed||(g.axes[1]??0)<-.4?U:0)|(g.buttons[13]?.pressed||(g.axes[1]??0)>.4?D:0)|
+   (g.buttons[0]?.pressed?A:0)|(g.buttons[1]?.pressed?B:0)|(g.buttons[9]?.pressed?MENU:0);
+ }catch{return 0;}
+}
+export function PhaseRailWorkshop({languageMode='JAPANESE',palette='original',coreUrl,embedded=false,paused=false,renderDevice,hostOwnsDeadline=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const trial=embedded&&!!onTrialEnd,root=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null);
+ const mode=useRef({languageMode,palette,paused,hostOwnsDeadline,getSfxLevel,onPlayable,onTrialEnd,onScore});
+ mode.current={languageMode,palette,paused,hostOwnsDeadline,getSfxLevel,onPlayable,onTrialEnd,onScore};
+ const input=useRef({keys:new Map<string,number>(),pointers:new Map<number,number>(),pulse:0,cancel:false});
+ const audio=useRef<PhaseRailChime|null>(null),scope=usePocketNativeAudio(),live=useRef(false),lastTouch=useRef(-500);
+ const wakeEffects=()=>{audio.current??=new PhaseRailChime(scope);audio.current.activate();};
+ const [view,setView]=useState<View>(INIT),[loading,setLoading]=useState(true),[error,setError]=useState(false),[retry,setRetry]=useState(0);
+ const flush=(cancel=true)=>{input.current.keys.clear();input.current.pointers.clear();input.current.pulse=0;input.current.cancel=cancel;};
+ useEffect(()=>()=>{audio.current?.dispose();audio.current=null;},[scope]);
+ useEffect(()=>{
+  let raf=0,last=0,bank=0,releasePad=true,prev=0,pause=false,scene:PhaseScene=trial?'rails':'cover',stage=0,unlocked=1,best=0;
+  let qualified=false,ended=false,event=0,viewSig='',drawSig='',core:PhaseCore|undefined;
+  const abort=new AbortController();
+  live.current=false;flush(false);setLoading(true);setError(false);setView(INIT);
+  function reset(){flush(false);core?.pc_cancel();last=bank=prev=0;releasePad=true;}
+  window.addEventListener('blur',reset);document.addEventListener('visibilitychange',reset);
+  const start=(w:PhaseCore)=>{scene='rails';pause=false;event=0;w.pc_start(stage,Number(trial));flush(false);releasePad=true;};
+  function frame(w:PhaseCore,ms:number){
+   if(abort.signal.aborted)return;
+   const m=mode.current,clock=Math.floor(ms/110),inp=input.current;
+   if(document.hidden||m.paused)reset();else if(!ended){
+    if(inp.cancel){w.pc_cancel();inp.cancel=false;prev=0;}
+    if(last)bank+=Math.min(132,ms-last);last=ms;
+    while(bank>=1000/30){
+     bank-=1000/30;
+     const pad=gamepad();if(!pad)releasePad=false;
+     const now=[...inp.keys.values(),...inp.pointers.values(),inp.pulse,releasePad?0:pad].reduce((v,i)=>v|i,0);
+     const fresh=(now&~prev)|inp.pulse;prev=now;inp.pulse=0;
+     if(scene==='cover'){if(fresh&(A|B))scene='select';}
+     else if(scene==='select'){
+      if(fresh&(L|U))stage=Math.max(0,stage-1);else if(fresh&(R|D))stage=Math.min(unlocked-1,stage+1);
+      else if(fresh&A)start(w);else if(fresh&B)scene='cover';
+     }else if(scene==='end'){if(fresh&(A|B))scene='select';}
+     else if(w.pc_get(0)===0){
+      if((fresh&MENU)&&!trial){pause=!pause;w.pc_cancel();flush(false);releasePad=true;continue;}
+      if(!pause)w.pc_tick(now&63);
+      if(event!==w.pc_get(13)){event=w.pc_get(13);audio.current?.effect(w.pc_get(14));}
+      if(trial&&w.pc_get(5)>0&&!qualified){qualified=true;m.onPlayable?.();}
+      const phase=w.pc_get(0);
+      if(phase){
+       const win=phase===1,score=w.pc_get(12);
+       if(trial){ended=true;if(win)m.onScore?.(score);if(win||phase===2||!m.hostOwnsDeadline)m.onTrialEnd?.(win);break;}
+       if(win){
+        best=Math.max(best,score);unlocked=Math.min(ROOMS,Math.max(unlocked,stage+2));
+        try{localStorage.setItem(PHASE_SAVE,JSON.stringify({best,unlocked}));}catch{/* current session remains playable */}
+        m.onScore?.(score);
+       }
+      }
+     }else if(w.pc_get(0)===1){
+      if(fresh&A){if(stage===ROOMS-1)scene='end';else{++stage;start(w);}}
+      else if(fresh&B)scene='select';
+     }else if(fresh&A)scene='select';else if(fresh&B)start(w);
+    }
+   }
+   const phase=scene==='rails'?w.pc_get(0):0;
+   const sig=[scene,stage,phase,+pause].join('/');
+   if(sig!==viewSig){viewSig=sig;setView({scene,stage,phase,pause});}
+   const stamp=[sig,m.languageMode,m.palette,scene==='rails'?w.pc_get(1):clock,w.pc_get(13),unlocked].join('/');
+   if(stamp!==drawSig){
+    drawSig=stamp;const ctx=lcd.current?.getContext('2d'),s=scene==='rails'?getPhase(w):undefined;
+    if(ctx)drawPhase(ctx,scene,s,stage,unlocked,pause,m.palette,m.languageMode!=='ENGLISH',clock);
+    const names=['phase','tick','x','y','flags','crossed','lives','falls','jumps','toggles','denied','blocks','score','event','note','trial','limit','a','b','c','d','y0','y1','y2','s0','s1','ground','segment','near','lock','room'];
+    const attrs:Record<string,string|number|undefined>={scene,stage,pause:+pause,unlocked};
+    names.forEach((name,i)=>attrs[name]=s?.a[i]);
+    for(const [n,v] of Object.entries(attrs)){
+     const key='data-ph-'+n;
+     if(v===undefined)root.current?.removeAttribute(key);else if(root.current?.getAttribute(key)!==String(v))root.current?.setAttribute(key,String(v));
+    }
+   }
+   raf=requestAnimationFrame(t=>frame(w,t));
+  }
+  void loadPhase(coreUrl??asset('core.wasm'),abort.signal).then(w=>{
+   if(abort.signal.aborted)return;core=w;
+   if(trial)start(w);else try{
+    const saved=JSON.parse(localStorage.getItem(PHASE_SAVE)??'{}');
+    if(Number.isInteger(saved.unlocked)&&saved.unlocked>=1&&saved.unlocked<=ROOMS)unlocked=saved.unlocked;
+    if(Number.isSafeInteger(saved.best)&&saved.best>=0)best=saved.best;
+   }catch{/* first visit */}
+   live.current=true;setLoading(false);if(!root.current?.contains(document.activeElement))focusPocketCabinet(root.current);
+   raf=requestAnimationFrame(t=>frame(w,t));
+  }).catch(()=>{if(!abort.signal.aborted){setLoading(false);setError(true);}});
+  return()=>{abort.abort();cancelAnimationFrame(raf);live.current=false;reset();window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',reset);};
+ },[scope,coreUrl,retry,trial]);
+ const t=(v:Parameters<typeof gameText>[1])=>gameText(languageMode,v);
+ const press=(e:KeyboardEvent<HTMLElement>,down:boolean)=>{
+  const n=KEY[e.key.length===1?e.key.toLowerCase():e.key];
+  if(!n||e.metaKey||e.ctrlKey||e.altKey||((e.key==='Enter'||e.key===' ')&&e.target instanceof HTMLButtonElement)||embedded&&n===MENU)return;
+  e.preventDefault();if(!down){input.current.keys.delete(e.code);return;}if(!live.current||paused||e.repeat)return;
+  wakeEffects();input.current.keys.set(e.code,n);input.current.pulse|=n;
+ };
+ const down=(e:PointerEvent<HTMLButtonElement>,n:number)=>{
+  if(!live.current||paused||e.button!==0)return;
+  e.preventDefault();wakeEffects();e.currentTarget.setPointerCapture(e.pointerId);lastTouch.current=performance.now();
+  input.current.pointers.set(e.pointerId,n);input.current.pulse|=n;
+ };
+ const up=(e:PointerEvent<HTMLButtonElement>,cancel=false)=>{
+  const held=input.current.pointers.get(e.pointerId);
+  input.current.pointers.delete(e.pointerId);
+  if(cancel&&held!==undefined&&![...input.current.keys.values(),...input.current.pointers.values()].includes(held))input.current.pulse&=~held;
+ };
+ const button=(n:number,label:string)=><button key={n} type="button" className={n===MENU?'arduboy-case-reset':'arduboy-control'} aria-label={label}
+  data-ph-control={n} disabled={loading||error||paused} onPointerDown={e=>down(e,n)} onPointerUp={e=>up(e)}
+  onPointerCancel={e=>up(e,true)} onLostPointerCapture={e=>up(e,true)}
+  onClick={e=>{if(!e.detail&&!paused&&live.current&&performance.now()-lastTouch.current>375){wakeEffects();input.current.pulse|=n;}}}>{n>=A?label:null}</button>;
+ const caption=error?T.error:loading?T.wait:view.scene==='cover'?T.cover:view.scene==='select'?T.select:view.scene==='end'?T.end:
+  view.pause?T.pause:view.phase===1?(embedded?T.trialClear:T.clear):view.phase>=2?(embedded?(view.phase===2?T.trialSteps:T.trialTime):T.loss):T.run;
+ const slots:PhaseRailSlots={lcd:<canvas ref={lcd} width={128} height={64} aria-label={t(T.screen)}/>,
+  directions:[button(U,t(T.up)),button(L,t(T.left)),button(D,t(T.down)),button(R,t(T.right))],actions:[button(A,'A'),button(B,'B')],
+  menu:!embedded&&view.scene==='rails'&&!view.phase?button(MENU,t(T.menu)):undefined,native:true,compact:embedded};
+ return <section className="phase-rail-workshop arduboy-device" tabIndex={0} ref={root} lang={languageMode==='ENGLISH'?'en':'ja'}
+  aria-label={t(T.title)} onKeyDown={e=>press(e,true)} onKeyUp={e=>press(e,false)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))flush();}}>
+  {!embedded&&<header>{onBack&&<button type="button" onClick={onBack}>{t(T.back)}</button>}<h1>{t(T.title)}</h1></header>}
+  <figure>{renderDevice?renderDevice(slots):<PocketDeviceFrame {...slots}/>}
+   <figcaption>{view.scene==='select'&&!loading&&!error&&<strong>{t(titles[view.stage])} · </strong>}{t(caption)}</figcaption></figure>
+  {error&&<button type="button" onClick={()=>setRetry(v=>v+1)}>{t(T.retry)}</button>}
+  {!embedded&&<footer>Poitto · inajob (@ina_ani) ©2016 · <a href={asset('COPYING.txt')} target="_blank" rel="noopener noreferrer">MIT</a>{' · '}
+   <a href={asset('SOURCE.txt')} target="_blank" rel="noopener noreferrer">{t(T.source)}</a>{' · '}
+   <a href={asset('BUILD.txt')} target="_blank" rel="noopener noreferrer">{t(T.build)}</a></footer>}
+ </section>;
+}
+export default PhaseRailWorkshop;
