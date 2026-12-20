@@ -21,6 +21,7 @@ jobs:
             vendor/dima78-clockwork-arc/
             public/arcade/clockwork-arc-lab/
             scripts/build-clockwork-arc-lab.sh
+            scripts/test-clockwork-arc-lab-native.mjs
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -39,6 +40,7 @@ jobs:
           sh scripts/build-clockwork-arc-lab.sh /tmp/clockwork-arc-repeat.wasm
           cmp /tmp/clockwork-arc-lab.wasm /tmp/clockwork-arc-repeat.wasm
           ARC_NATIVE=1 sh scripts/build-clockwork-arc-lab.sh /tmp/clockwork-arc-native
+          node scripts/test-clockwork-arc-lab-native.mjs /tmp/clockwork-arc-native /tmp/clockwork-arc-lab.wasm
           sha256sum /tmp/clockwork-arc-lab.wasm
           git hash-object /tmp/clockwork-arc-lab.wasm
           p=public/arcade/clockwork-arc-lab/core.wasm
@@ -47,3 +49,40 @@ jobs:
         with:
           path: /tmp/clockwork-arc-lab.wasm
           name: clockwork-arc-compiled
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/clockwork-arc-lab/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/clockwork-arc-lab/
+            scripts/test-clockwork-arc-lab-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict independent TypeScript and browser setup
+        run: |
+          npm install --prefix /tmp/arc-deps --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/arc-deps/node_modules node_modules
+          /tmp/arc-deps/node_modules/.bin/tsc --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/clockwork-arc-lab/ClockworkArcLab.tsx
+          /tmp/arc-deps/node_modules/.bin/playwright install --with-deps chromium
+      - name: Seven real viewport cases including valid jump, idle, dry, scope, persistence
+        env:
+          ARC_PROOF: /tmp/clockwork-arc-browser-proof
+        run: node scripts/test-clockwork-arc-lab-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clockwork-arc-browser
+          path: /tmp/clockwork-arc-browser-proof
+          if-no-files-found: ignore
