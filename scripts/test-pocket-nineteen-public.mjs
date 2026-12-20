@@ -178,7 +178,13 @@ async function playGame(browser,base,tag,g,i){
   await lcd.screenshot({path:output+'/'+tag+'-'+g.kind+'-playing.png'});
   const title=await host.getAttribute('aria-label');
   const hrefs=await host.locator('a[href]').evaluateAll(els=>els.map(a=>a.href));
-  for(const path of groups.find(x=>x.core===g.core).notices.filter(x=>!x.endsWith('/BUILD.txt')))assert([new URL(path,base).href,new URL(path,pages).href].some(x=>hrefs.includes(x)),'live notice '+path);
+  for(const path of groups.find(x=>x.core===g.core).notices.filter(x=>!x.endsWith('/BUILD.txt'))){
+   const destinations=[new URL(path,base).href,new URL(path,pages).href];
+   // The Knight Move footer links the licensed source file directly at its pinned upstream
+   // revision; the packaged SOURCE.txt has already been verified by the exact asset gate.
+   if(g.kind==='knight-move'&&path.endsWith('/SOURCE.txt'))destinations.push('https://github.com/obono/ArduboyWorks/blob/d4b1f041789dcd1d71907654e4025d613b4ab420/knightmove/game.cpp');
+   assert(destinations.some(x=>hrefs.includes(x)),'live notice '+path);
+  }
   await interact(host.getByRole('button',{name:/^(戻る|もどる)$/}));
   await card.waitFor();
   assert.equal(await p.evaluate(k=>localStorage.getItem(k),saved),fixture);
