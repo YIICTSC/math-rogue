@@ -1,0 +1,4 @@
+From the Learning Rogue checkout:
+  sh scripts/build-library-book-relay.sh
+  LIBRARY_NATIVE=1 sh scripts/build-library-book-relay.sh /tmp/library-native
+Free-standing C++17 (Clang/LLD 18 wasm32), no imports or external runtime. The core sources are under vendor/brian-smith-forest-trader-scope. See SOURCE.txt and COPYING.txt for limited author attribution and license.

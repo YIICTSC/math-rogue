@@ -1,0 +1,76 @@
+name: Library Book Relay scoped MIT and native cabinet
+on:
+  push:
+    branches: [codex/pocket-library-book-relay]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/brian-smith-forest-trader-scope/
+            public/arcade/library-book-relay/
+            scripts/build-library-book-relay.sh
+            scripts/test-library-book-relay-native.mjs
+            scripts/fixtures/library-book-relay-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Pin MIT source, prove routes and deterministic byte parity
+        run: |
+          curl -fsS --retry 2 'https://raw.githubusercontent.com/brian-smith-github/arduboy_forest_trader/ad469807295f02c374cab385e26bed5f425db4c1/LICENSE' -o /tmp/library-license
+          curl -fsS --retry 2 'https://raw.githubusercontent.com/brian-smith-github/arduboy_forest_trader/ad469807295f02c374cab385e26bed5f425db4c1/arduboy_forest_trader.ino' -o /tmp/library-author
+          test "$(git hash-object /tmp/library-license)" = dd79d092b140888581b1df19d9dc79609a93e397
+          test "$(git hash-object /tmp/library-author)" = 1809493957a1290e9f1677006028eac1a06b6b48
+          LIBRARY_NATIVE=1 sh scripts/build-library-book-relay.sh /tmp/library-native
+          sh scripts/build-library-book-relay.sh /tmp/library.wasm
+          sh scripts/build-library-book-relay.sh /tmp/library-second.wasm
+          cmp /tmp/library.wasm /tmp/library-second.wasm
+          node scripts/test-library-book-relay-native.mjs /tmp/library-native /tmp/library.wasm /tmp/library-license /tmp/library-author
+          sha256sum /tmp/library.wasm
+          if test -f public/arcade/library-book-relay/core.wasm; then
+            cmp /tmp/library.wasm public/arcade/library-book-relay/core.wasm
+          else
+            printf 'LIBRARY_CORE_B64=%s\n' "$(base64 -w 0 /tmp/library.wasm)"
+          fi
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/library-book-relay/
+            vendor/brian-smith-forest-trader-scope/
+            scripts/build-library-book-relay.sh
+            scripts/test-library-book-relay-browser.mjs
+            scripts/fixtures/library-book-relay-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify strict typed cabinet and install isolated browser
+        run: |
+          npm install --prefix /tmp/library-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/library-fixture/node_modules node_modules
+          /tmp/library-fixture/node_modules/.bin/tsc --strict --noEmit --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable --resolveJsonModule --allowSyntheticDefaultImports src/mini-games/after-school-rush/pocket/library-book-relay/LibraryBookRelay.tsx
+          if ! test -f public/arcade/library-book-relay/core.wasm; then sh scripts/build-library-book-relay.sh; fi
+          /tmp/library-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify keyboard and touch appointments, wrong desks, and resumed library
+        env:
+          LIBRARY_PROOF: /tmp/library-proof
+        run: node scripts/test-library-book-relay-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: library-book-relay-cabinet-proof
+          path: /tmp/library-proof
+          if-no-files-found: ignore
