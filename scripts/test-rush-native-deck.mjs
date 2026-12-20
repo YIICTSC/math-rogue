@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,48);
+assert.equal(registered.length,49);
+const rift=E.pocketList('explore').find(entry=>entry.key==='lab/pocket-rift-glowlane');
+assert(rift);assert.equal(rift.game.seconds,22);assert.equal(rift.game.id,'pocket-rift-glowlane');
+assert.deepEqual(E.POCKET_ORIGINS[rift.key],{genre:'explore',title:'Rift',author:'sub1inear'});
 const canopy=E.pocketList('explore').find(entry=>entry.key==='lab/pocket-mystic-balloon-canopy-lab');
 assert(canopy);assert.equal(canopy.game.seconds,22);assert.equal(canopy.game.id,'pocket-mystic-balloon-canopy-lab');
 assert.deepEqual(E.POCKET_ORIGINS[canopy.key],{genre:'explore',title:'Mystic Balloon',author:'TEAM a.r.g.'});
@@ -73,7 +76,7 @@ const mosaic=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-tiles-mo
 assert(mosaic);assert.equal(mosaic.game.seconds,22);
 assert.deepEqual(E.POCKET_ORIGINS[mosaic.key],{genre:'puzzle',title:'Tiles',author:'Frank van de Ven'});
 assert.deepEqual(E.pocketList('explore').map(entry=>entry.key),[
- 'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher','lab/pocket-ardudemon-starvault','yard/pocket-jelliboi-lantern-tide',mirror.key,canopy.key,
+ 'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher','lab/pocket-ardudemon-starvault','yard/pocket-jelliboi-lantern-tide',mirror.key,canopy.key,rift.key,
 ]);
 const incher=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-incher');
 assert(incher);assert.equal(incher.game.seconds,26);
@@ -124,7 +127,7 @@ for(const genre of [undefined,...E.POCKET_GENRE_IDS]){
  }
 }
 // Seed-band fairness does not depend on the current roster length.
-for(const size of [41,42,43,44,45,46,47,48,64,80,128,525]){
+for(const size of [41,42,43,44,45,46,47,48,49,64,80,128,525]){
  for(const band of [0,1,23,145,951,40957]){
   for(const cycle of [0,1,5]){
    const openings=new Set(Array.from({length:size},(_,i)=>E.pocketOpeningIndex(size,band*size+i,cycle)));

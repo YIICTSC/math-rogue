@@ -84,6 +84,12 @@ on:
       - 'scripts/fixtures/mystic-balloon-canopy-route.mjs'
       - 'vendor/team-arg-mystic-balloon/**'
       - 'public/arcade/mystic-balloon-canopy-lab/**'
+      - 'scripts/test-rift-glowlane-*.mjs'
+      - 'scripts/rift-glowlane-build.sh'
+      - 'scripts/fixtures/rift-glowlane-route.mjs'
+      - 'scripts/fixtures/rift-rush-browser-driver.mjs'
+      - 'vendor/sublinear-rift/**'
+      - 'public/arcade/rift-glowlane/**'
       - 'scripts/test-german-whist-lantern-library-*.mjs'
       - 'scripts/build-german-whist-lantern-library.sh'
       - 'vendor/ppot-german-whist/**'
@@ -278,6 +284,8 @@ jobs:
             public/arcade/escaper-droid-mirror-archive
             vendor/team-arg-mystic-balloon
             public/arcade/mystic-balloon-canopy-lab
+            vendor/sublinear-rift
+            public/arcade/rift-glowlane
             vendor/ppot-german-whist
             public/arcade/german-whist-lantern-library
             vendor/team-arg-sirene
@@ -453,6 +461,18 @@ jobs:
           CLANGXX=clang++-18 sh scripts/build-mystic-balloon-canopy-lab.sh "$RUNNER_TEMP/mystic.wasm"
           cmp "$RUNNER_TEMP/mystic.wasm" public/arcade/mystic-balloon-canopy-lab/core.wasm
           node scripts/test-mystic-balloon-canopy-wasm.mjs "$RUNNER_TEMP/mystic.wasm"
+
+      - name: Match exact Rift bytes and pinned movement-only scope
+        run: |
+          mkdir "$RUNNER_TEMP/rift-source"
+          src='https://raw.githubusercontent.com/sub1inear/rift/82d6266b38866da355d32c83ffefa629e3f1855f'
+          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/rift-source/LICENSE"
+          curl -fSsL --retry 3 "$src/src/player.cpp" > "$RUNNER_TEMP/rift-source/player.cpp"
+          test "$(git hash-object "$RUNNER_TEMP/rift-source/player.cpp")" = c9fea8096dd2ef6e1fd178229a0103018ee84d94
+          RIFT_NATIVE=1 sh scripts/rift-glowlane-build.sh "$RUNNER_TEMP/rift-native"
+          CLANGXX=clang++-18 sh scripts/rift-glowlane-build.sh "$RUNNER_TEMP/rift.wasm"
+          cmp "$RUNNER_TEMP/rift.wasm" public/arcade/rift-glowlane/core.wasm
+          node scripts/test-rift-glowlane-native.mjs "$RUNNER_TEMP/rift-native" "$RUNNER_TEMP/rift.wasm" "$RUNNER_TEMP/rift-source"
 
   verify:
     name: verify

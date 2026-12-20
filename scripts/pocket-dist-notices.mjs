@@ -1,5 +1,8 @@
 // Public third-party notices are a distribution requirement, not production notes.
 export const pocketDistributions = [
+  { core: 'arcade/rift-glowlane/core.wasm', required: true, notices: [
+    'arcade/rift-glowlane/COPYING.txt', 'arcade/rift-glowlane/SOURCE.txt', 'arcade/rift-glowlane/BUILD.txt',
+  ] },
   { core: 'arcade/mystic-balloon-canopy-lab/core.wasm', required: true, notices: [
     'arcade/mystic-balloon-canopy-lab/COPYING.txt', 'arcade/mystic-balloon-canopy-lab/SOURCE.txt', 'arcade/mystic-balloon-canopy-lab/BUILD.txt',
   ] },

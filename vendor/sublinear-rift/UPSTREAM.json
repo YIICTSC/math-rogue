@@ -1,0 +1,28 @@
+{
+  "title": "Rift",
+  "titleId": "Action/Rift_FX.hex",
+  "author": "sub1inear",
+  "repository": "https://github.com/sub1inear/rift",
+  "originalRepositoryAlias": "https://github.com/sub1inear/I2C_Raycaster",
+  "repositoryId": 819123709,
+  "commit": "82d6266b38866da355d32c83ffefa629e3f1855f",
+  "license": "MIT",
+  "licenseBlob": "0bc7ca622cedbe62b713acf9463c74a9b1db6854",
+  "scope": [
+    {
+      "path": "src/player.cpp",
+      "blob": "c9fea8096dd2ef6e1fd178229a0103018ee84d94",
+      "lines": [
+        [
+          47,
+          73
+        ],
+        [
+          83,
+          90
+        ]
+      ],
+      "use": "Translate forward/back, held-B sidestep versus turn, and post-move velocity decay only. New math precision, collision, routes, layout and mechanics. No original fixed-point library or dependencies."
+    }
+  ]
+}

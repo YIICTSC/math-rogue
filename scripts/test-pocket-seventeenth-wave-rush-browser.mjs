@@ -15,6 +15,7 @@ import {driveAurora,observeAurora} from './fixtures/fast-aurora-circuit-route.mj
 import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 import {driveCanopy,readCanopyBrowser,setCanopyContacts} from './fixtures/mystic-balloon-canopy-route.mjs';
 import {tideDriver} from './fixtures/sirene-tide-rush-browser-driver.mjs';
+import {glowlaneDriver} from './fixtures/rift-rush-browser-driver.mjs';
 import {bananaRockerRushDriver} from './fixtures/banana-rocker-rush-browser-driver.mjs';
 import {lunarInput,lunarMarks} from './fixtures/ardubuggy-lunar-relay-route.mjs';
 import {starvaultDriver} from './fixtures/ardudemon-rush-browser-driver.mjs';
@@ -107,9 +108,10 @@ try {
   {id:'lab/pocket-mystic-balloon-canopy-lab',shell:'.mystic-balloon-canopy-lab',type:'canopy',attr:'data-mb-',keys:{1:'ArrowLeft',2:'ArrowRight',16:'z',32:'x'},control:'data-mb-control',title:'[data-mb-phase="0"]',titleName:'Mystic Balloon',author:'TEAM a.r.g.'},
   {id:'lab/pocket-german-whist-lantern-library',shell:'.german-whist-lantern-library',type:'whist',attr:'data-whist-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-whist-control',title:'[data-whist-scene="cover"]',titleName:'German Whist',author:'Press Play On Tape'},
   {id:'yard/pocket-sirene-tide-lantern',shell:'.sirene-tide-lantern',type:'sirene',attr:'data-tide-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-tide-control',title:'[data-tide-scene="cover"]',titleName:'Sirène',author:'TEAM a.r.g.'},
+  {id:'lab/pocket-rift-glowlane',shell:'.rift-glowlane',type:'rift',attr:'data-rift-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-rift-control',title:'[data-rift-scene="cover"]',titleName:'Rift',author:'sub1inear'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -186,6 +188,11 @@ try {
   [844,390,true,false,canopyMode,false,false],[390,844,true,false,canopyMode,false,true],
   [320,568,true,false,canopyMode,true],[414,896,true,false,canopyMode,true,true,false],
   [390,844,true,false,canopyMode,true,false,true]);
+ const riftMode=modes.find(mode=>mode.type==='rift');
+ pairs.push([1280,800,false,true,riftMode,false],[568,320,true,true,riftMode,false],
+  [844,390,true,false,riftMode,false,true],[390,844,true,false,riftMode,false,true,true],
+  [320,568,true,false,riftMode,true],[390,844,true,false,riftMode,true,false,true],
+  [414,896,true,false,riftMode,true,true,false]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -332,6 +339,9 @@ try {
    await whistInput(16);await whistWant('committed',count+1);await whistWant('phase',1);
    if(advance)await whistInput(16);
   }
+  const rift=glowlaneDriver({page:p,host,tap,hold,reach});
+  const riftSave='learning-rogue:rift-glowlane:v1';
+  const riftRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),riftSave);
   const tide=tideDriver({page:p,host,tap,hold,reach,cdp});
   const tideSave='learning-rogue:sirene-tide-lantern:v1';
   const tideRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),tideSave);
@@ -777,6 +787,25 @@ try {
     }else assert.equal(await v('committed'),3);
    }
    assert.equal(await whistRecord(),null,'short hand cannot edit the private full shelf');
+  }else if(mode.type==='rift'){
+   await rift.expect('scene','gallery');await rift.expect('phase',0);await host.focus();
+   assert.equal(await rift.get('trial'),1);assert.equal(await rift.get('needed'),2);assert.equal(await rift.get('lit'),0);assert.equal(await saved(),null);
+   if(unqualified){
+    if(activeTimeout){const angle=await rift.get('angle');await rift.point((angle+64)%128);await rift.step(16,8);await rift.expect('misses',1);await rift.expect('pulses',1);}
+    else if(browseOnly){await rift.demonstrate();assert.equal(await rift.get('pulses'),0);}
+    assert.equal(await rift.get('lit'),0);assert.equal(await saved(),null);
+   }else{
+    if(wins&&touch)await rift.demonstrate();
+    await rift.lamp(0);await rift.expect('lit',1);
+    await reach(async()=>!!(await saved()),'a real aimed/glowing relay unlocks Rift, no credit for empty scan');
+    assert.deepEqual(await saved(),{best:0});
+    if(wins){await rift.win(1);await rift.expect('lit',2);}
+    else if(browseOnly){
+     await rift.exit();await rift.expect('phase',0);assert.equal(await rift.get('lit'),1);
+     assert(Math.abs((await rift.get('x'))-((await rift.get('exit-x'))*256+128))<70,'at real exit still blocked by unscanned relay');
+    }
+   }
+   assert.equal(await riftRecord(),null,'short route never updates full gallery save');
   }else if(mode.type==='sirene'){
    await tide.expect('scene','dive');await tide.expect('phase',0);await host.focus();
    assert.equal(await tide.get('trial'),1);assert.equal(await tide.get('qualified'),0);assert.equal(await saved(),null);
@@ -1332,6 +1361,11 @@ try {
    else{assert.equal(outcome,'mistake');assert.equal(await v('phase'),3);assert(dt<9500,'normal five-trick defeat: '+dt);}
    assert.equal(await v('qualified'),unqualified?0:1);
   }
+  if(mode.type==='rift'&&!wins){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   assert.equal(outcome,'time');assert(dt>=21_500&&dt<=23_000,'whole 22-second host viewing/route time: '+dt);
+   assert.equal(await rift.get('lit'),unqualified?0:1);
+  }
   if(mode.type==='sirene'&&!wins){
    const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
    if(activeTimeout===unqualified){assert.equal(outcome,'mistake');assert.equal(await tide.get('hp'),0);assert(dt<12_000,'actual urchin defeat: '+dt);}
@@ -1486,7 +1520,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='canopy'?(activeTimeout?'a real jump without B falls':browseOnly?'held ground-only B uses no air and times out':'idle at the starting terrace times out')+' and the library remains locked':mode.type==='fast'?(browseOnly?'dry B press':activeTimeout?'real brake only':'idle')+' missed the native course and stayed locked':mode.type==='whist'?(activeTimeout?'two genuine draft tricks, no scored submission':browseOnly?'selection, rules and discarded submit only':'untouched cards')+' timed out and stayed locked':mode.type==='sirene'?(activeTimeout?'real hazard deficit before lighting; locked':browseOnly?'actual held cancel and weak flash hit no lamp; timed out and locked':'untouched dive timed out and locked'):mode.type==='escaper'?(browseOnly?'real key only, inspection and room restart':activeTimeout?'mismatched diamond key refused':'idle')+' timed out and remained locked':mode.type==='fourlights'?(browseOnly?'selection and score comparison only':'untouched')+' timed out and stayed locked':mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='rift'?(activeTimeout?'actual wrong-facing scan':browseOnly?'B-strafe and ordinary turn only':'untouched route')+' timed out and stayed locked':mode.type==='canopy'?(activeTimeout?'a real jump without B falls':browseOnly?'held ground-only B uses no air and times out':'idle at the starting terrace times out')+' and the library remains locked':mode.type==='fast'?(browseOnly?'dry B press':activeTimeout?'real brake only':'idle')+' missed the native course and stayed locked':mode.type==='whist'?(activeTimeout?'two genuine draft tricks, no scored submission':browseOnly?'selection, rules and discarded submit only':'untouched cards')+' timed out and stayed locked':mode.type==='sirene'?(activeTimeout?'real hazard deficit before lighting; locked':browseOnly?'actual held cancel and weak flash hit no lamp; timed out and locked':'untouched dive timed out and locked'):mode.type==='escaper'?(browseOnly?'real key only, inspection and room restart':activeTimeout?'mismatched diamond key refused':'idle')+' timed out and remained locked':mode.type==='fourlights'?(browseOnly?'selection and score comparison only':'untouched')+' timed out and stayed locked':mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -1588,6 +1622,19 @@ try {
    await reach(()=>card.evaluate(el=>el===document.activeElement),'return focus restored to German Whist catalogue entry');
    await act(card);await whistWant('scene','cover');
    if(wins)await whistWant('unlocked',2);
+  }else if(mode.type==='rift'){
+   assert.equal(await riftRecord(),null,'full world save has not been written');
+   await host.focus();await tap(16);await rift.expect('scene','select');await tap(16);await rift.expect('scene','gallery');await rift.expect('phase',0);
+   assert.equal(await rift.get('trial'),0);assert.equal(await rift.get('level'),1);assert.equal(await rift.get('needed'),3);
+   if(wins){
+    await rift.win();const best=await rift.get('score');assert(best>0);assert.deepEqual(await riftRecord(),{best,unlocked:2});
+    await reach(async()=>((await saved())?.best??0)===best,'fully cleared rift records the best');
+    await tap(16);await rift.expect('level',2);await rift.expect('phase',0);
+    if(!touch){
+     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);await rift.expect('scene','cover');await rift.expect('unlocked',2);
+     await host.focus();await tap(16);await rift.expect('scene','select');await tap(2);await rift.expect('stage',1);await tap(16);await rift.expect('level',2);
+    }
+   }
   }else if(mode.type==='sirene'){
    assert.equal(await tideRecord(),null,'short does not save the full dive list');
    await host.focus();await tap(16);await tide.expect('scene','select');await tap(16);await tide.expect('scene','dive');await tide.expect('phase',0);

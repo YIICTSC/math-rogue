@@ -1,0 +1,5 @@
+Learning Rogue / Rift Glowlane
+Verification inputs: vendor/sublinear-rift/glowlane.cpp, gallery.inc, travel.inc, native.cpp, UPSTREAM.json and pinned verbatim LICENSE.
+Rebuild: sh scripts/rift-glowlane-build.sh with the same Clang toolchain as the Ubuntu 24.04 CI.
+Native: RIFT_NATIVE=1 sh scripts/rift-glowlane-build.sh /tmp/rift-glowlane-native.
+No WebAssembly host imports. Attribution and limits: SOURCE.txt and COPYING.txt.
