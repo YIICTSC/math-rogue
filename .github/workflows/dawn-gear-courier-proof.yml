@@ -1,0 +1,143 @@
+name: Dawn Gear Courier scoped BSD 3-Clause cabinet proof
+on:
+  push:
+    branches: [main, 'codex/pocket-overnight-gear-courier', 'codex/mini-game-rush-audio-visual-71-dawn-gear-courier']
+    paths:
+      - 'src/mini-games/after-school-rush/pocket/overnight-gear-courier/**'
+      - 'vendor/ppot-road-trip-scope/**'
+      - 'public/arcade/overnight-gear-courier/**'
+      - 'scripts/build-overnight-gear-courier.sh'
+      - 'scripts/test-overnight-gear-courier-*.mjs'
+      - 'scripts/fixtures/dawn-gear-courier-rush-driver.mjs'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - '.github/workflows/dawn-gear-courier-proof.yml'
+permissions:
+  contents: read
+concurrency:
+  group: pocket-dawn-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/ppot-road-trip-scope
+            public/arcade/overnight-gear-courier
+            scripts/build-overnight-gear-courier.sh
+            scripts/test-overnight-gear-courier-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify exact author license and narrow source, then build and compare the deterministic kernel
+        run: |
+          src=https://raw.githubusercontent.com/Press-Play-On-Tape/RoadTrip/3247b166dba51ef66141c38f0b0f5fa3974f4b2b
+          curl -fsSL --retry 2 "$src/LICENSE" -o /tmp/dawn-license
+          curl -fsSL --retry 2 "$src/src/entities/Car.h" -o /tmp/dawn-gear
+          curl -fsSL --retry 2 "$src/RoadTrip_Play.ino" -o /tmp/dawn-game
+          test "$(git hash-object /tmp/dawn-license)" = c1c83152f736d571951ea1cf0419bd913f185c6d
+          test "$(git hash-object /tmp/dawn-gear)" = 5f710008620d729e23a842ac493144cfe9068f0e
+          test "$(git hash-object /tmp/dawn-game)" = 9c67f692320992076d877cb3f270ef05315b640d
+          cmp /tmp/dawn-license public/arcade/overnight-gear-courier/COPYING.txt
+          cmp /tmp/dawn-license vendor/ppot-road-trip-scope/COPYING.txt
+          sed -n '25,54p' /tmp/dawn-gear | grep -F 'Constants::GearsMax[this->gear]'
+          sed -n '61,110p' /tmp/dawn-game | grep -F 'case TransmissionType::Manual'
+          sed -n '61,110p' /tmp/dawn-game | grep -F 'case TransmissionType::Auto'
+          sh scripts/build-overnight-gear-courier.sh /tmp/core.wasm
+          sh scripts/build-overnight-gear-courier.sh /tmp/dawn-repeat.wasm
+          cmp /tmp/core.wasm /tmp/dawn-repeat.wasm
+          COURIER_NATIVE=1 sh scripts/build-overnight-gear-courier.sh /tmp/dawn-oracle
+          node scripts/test-overnight-gear-courier-native.mjs /tmp/dawn-oracle /tmp/core.wasm
+          sha256sum /tmp/core.wasm
+          git hash-object /tmp/core.wasm
+          packed=public/arcade/overnight-gear-courier/core.wasm
+          if [ -f "$packed" ]; then
+            cmp "$packed" /tmp/core.wasm
+          else
+            echo "DAWNWASM_B64=$(base64 -w0 /tmp/core.wasm)"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dawn-compiled-independent-kernel
+          path: /tmp/core.wasm
+  browser:
+    needs: core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/overnight-gear-courier
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/overnight-gear-courier
+            scripts/fixtures/dawn-gear-courier-rush-driver.mjs
+            scripts/test-overnight-gear-courier-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: dawn-compiled-independent-kernel
+          path: /tmp/dawn-wasm
+      - name: Install pinned browser and verify strict TypeScript and asset equality
+        run: |
+          if [ -f public/arcade/overnight-gear-courier/core.wasm ]; then
+            cmp /tmp/dawn-wasm/core.wasm public/arcade/overnight-gear-courier/core.wasm
+          else
+            cp /tmp/dawn-wasm/core.wasm public/arcade/overnight-gear-courier/core.wasm
+          fi
+          npm install --prefix /tmp/dawn-deps --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/dawn-deps/node_modules node_modules
+          /tmp/dawn-deps/node_modules/.bin/tsc --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/overnight-gear-courier/DawnGearCourier.tsx
+          /tmp/dawn-deps/node_modules/.bin/playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Genuine cabinet, audio and saved delivery evidence at six viewport sizes
+        env:
+          DAWN_PROOF: /tmp/dawn-browser-proof
+        run: node scripts/test-overnight-gear-courier-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dawn-gear-courier-six-cabinets
+          path: /tmp/dawn-browser-proof
+          if-no-files-found: ignore
+
+  natural-host:
+    if: github.ref != 'refs/heads/codex/pocket-overnight-gear-courier'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      POCKET_NATURAL_ONLY: dawn
+      QA_OUTPUT: dawn-rush-proof
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dawn-gear-courier-natural-rush
+          path: dawn-rush-proof
+          if-no-files-found: ignore

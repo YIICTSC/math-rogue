@@ -1,0 +1,4 @@
+Build with shop-independent Clang/llvm wasm32 linker: sh scripts/build-overnight-gear-courier.sh public/arcade/overnight-gear-courier/core.wasm
+Independent native oracle: COURIER_NATIVE=1 sh scripts/build-overnight-gear-courier.sh /tmp/dawn-oracle
+Then node scripts/test-overnight-gear-courier-native.mjs /tmp/dawn-oracle public/arcade/overnight-gear-courier/core.wasm
+Fixed 30 Hz integer drivetrain; zero Wasm imports, deterministic stage definitions. Runtime stores only progress/best for the original full routes.

@@ -137,6 +137,11 @@ on:
       - 'scripts/fixtures/phase-rail-workshop-driver.mjs'
       - 'vendor/inajob-poitto-scope/**'
       - 'public/arcade/phase-rail-workshop/**'
+      - 'scripts/test-overnight-gear-courier-*.mjs'
+      - 'scripts/build-overnight-gear-courier.sh'
+      - 'scripts/fixtures/dawn-gear-courier-rush-driver.mjs'
+      - 'vendor/ppot-road-trip-scope/**'
+      - 'public/arcade/overnight-gear-courier/**'
       - 'scripts/test-starlight-memory-post-*.mjs'
       - 'scripts/build-starlight-memory-post.sh'
       - 'scripts/fixtures/starlight-memory-post-rush-driver.mjs'
@@ -353,7 +358,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Run all 348 real input cases in four 87-case suites under the unchanged 25-minute budget.
+        # Run all 356 real input cases in four 89-case suites under the unchanged 25-minute budget.
         shard: ['1/4', '2/4', '3/4', '4/4']
     env:
       NODE_OPTIONS: --max-old-space-size=4096
@@ -417,6 +422,8 @@ jobs:
             public/arcade/moonlight-mini-putt
             vendor/inajob-poitto-scope
             public/arcade/phase-rail-workshop
+            vendor/ppot-road-trip-scope
+            public/arcade/overnight-gear-courier
             vendor/madya-memory-post
             public/arcade/starlight-memory-post
             vendor/frank-van-de-ven-sunbeam-sums
@@ -981,6 +988,24 @@ jobs:
           sha256sum /tmp/sunbeam-sums.wasm
           git hash-object /tmp/sunbeam-sums.wasm
           cmp /tmp/sunbeam-sums.wasm public/arcade/sunbeam-sums/core.wasm
+
+      - name: Verify exact scoped Road Trip provenance and the packaged Dawn kernel
+        run: |
+          src=https://raw.githubusercontent.com/Press-Play-On-Tape/RoadTrip/3247b166dba51ef66141c38f0b0f5fa3974f4b2b
+          curl -fsSL --retry 2 "$src/LICENSE" -o /tmp/dawn-license
+          curl -fsSL --retry 2 "$src/src/entities/Car.h" -o /tmp/dawn-gear
+          curl -fsSL --retry 2 "$src/RoadTrip_Play.ino" -o /tmp/dawn-game
+          test "$(git hash-object /tmp/dawn-license)" = c1c83152f736d571951ea1cf0419bd913f185c6d
+          test "$(git hash-object /tmp/dawn-gear)" = 5f710008620d729e23a842ac493144cfe9068f0e
+          test "$(git hash-object /tmp/dawn-game)" = 9c67f692320992076d877cb3f270ef05315b640d
+          cmp /tmp/dawn-license public/arcade/overnight-gear-courier/COPYING.txt
+          cmp /tmp/dawn-license vendor/ppot-road-trip-scope/COPYING.txt
+          sh scripts/build-overnight-gear-courier.sh /tmp/dawn-main.wasm
+          sh scripts/build-overnight-gear-courier.sh /tmp/dawn-main-repeat.wasm
+          cmp /tmp/dawn-main.wasm /tmp/dawn-main-repeat.wasm
+          cmp /tmp/dawn-main.wasm public/arcade/overnight-gear-courier/core.wasm
+          COURIER_NATIVE=1 sh scripts/build-overnight-gear-courier.sh /tmp/dawn-main-oracle
+          node scripts/test-overnight-gear-courier-native.mjs /tmp/dawn-main-oracle /tmp/dawn-main.wasm
 
   verify:
     name: verify
