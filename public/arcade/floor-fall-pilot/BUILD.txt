@@ -1,0 +1,8 @@
+Build from the Learning Rogue repository root on Ubuntu 24.04:
+  sh scripts/build-floor-fall-pilot.sh /tmp/floor-fall.wasm
+  cmp /tmp/floor-fall.wasm public/arcade/floor-fall-pilot/core.wasm
+  node scripts/test-floor-fall-wasm.mjs /tmp/floor-fall.wasm
+
+Source: vendor/pharap-floor-fall/floor.cpp (Apache-2.0).
+Clang wasm32 -O2, 0 imports; expected SHA-256:
+2974f688fa0fa486f46a3b9cdd624bd5916c6914c430c03c4d30aff55a763e4b
