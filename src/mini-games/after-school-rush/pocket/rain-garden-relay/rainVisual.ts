@@ -17,7 +17,7 @@ const colors:readonly Ink[]=[
 export const allRainKana=()=>Object.values(words).every(w=>[...w[0]].every(c=>Object.hasOwn(font,c)));
 const laneXs=[13,34,54,74,94,114];
 const width=128;
-export function paintRain(g:CanvasRenderingContext2D,scene:RainScene,frame:RainFrame|undefined,stage:number,unlocked:number,pause:boolean,palette:RainPalette,ja:boolean){
+export function paintRain(g:CanvasRenderingContext2D,scene:RainScene,frame:RainFrame|undefined,stage:number,unlocked:number,pause:boolean,palette:RainPalette,ja:boolean,trial=false){
  const [bg,glass,line,paper,water,light,leaves]=palette==='original'?mono:colors[stage%colors.length];
  const block=(c:string,x:number,y:number,w=1,h=1)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h);};
  const row=(c:string,x:number,y:number,w:number)=>block(c,x,y,w,1);
@@ -110,6 +110,6 @@ export function paintRain(g:CanvasRenderingContext2D,scene:RainScene,frame:RainF
  if(pause||f.phase){
   block(bg,19,23,90,26);border(light,19,23,90,26);
   word(pause?'pause':f.phase===1?'clear':'over',28,28,light);
-  if(!pause){txt('A',28,39,water);word(f.phase===1?'next':'retry',38,39);txt(String(f.score),87,39,water);}
+  if(!pause){if(!trial){txt('A',28,39,water);word(f.phase===1?'next':'retry',38,39);}txt(String(f.score),87,39,water);}
  }
 }

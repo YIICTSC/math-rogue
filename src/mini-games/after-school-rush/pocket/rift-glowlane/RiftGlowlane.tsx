@@ -15,7 +15,9 @@ const T={
  cover:['探査クラブの地下回廊。光の中継点を見つけて出口を開けよう。Aで開始。','Explore the observatory corridors. Scan each relay to open the exit. Press A.','たんさクラブの ちかかいろう。ひかりを みつけて でぐちを あけよう。Aで はじめる。'],
  select:['十字キーで回廊を選び、Aで入る。Bでタイトルへ。','Choose a gallery with the D-pad. A enters, B goes back.','じゅうじキーで ばしょを えらぶ。Aで はいる。Bで もどる。'],
  dive:['上下で前後、左右で向きを変える。Bを押しながら左右で横移動。光に向かってAで調べよう。','Up and Down move. Left and Right turn. Hold B to sidestep. Face a relay and press A to scan.','うえ・したで まえとうしろ。ひだり・みぎで むきを かえる。Bを おしながらで よこへ。ひかりへ むき Aで しらべる。'],
+ shortClear:["すべての光がつながりました。","All relays are connected.","ひかりが ぜんぶ つながった。"],
  clear:['すべての光がつながりました。Aで次へ、Bで選択。','All relays are connected. A continues, B selects.','ひかりが ぜんぶ つながった。Aで つぎへ。Bで えらぶ。'],
+ shortLoss:["時間切れ。","Time is up.","じかん おわり。"],
  lose:['時間切れ。Aで選択、Bでもう一度。','Time is up. A selects; B retries.','じかん おわり。Aで えらぶ。Bで もういちど。'],
  end:['8つの回廊をクリアしました！','All eight galleries are connected!','8つの かいろうを クリアした！'],
  wait:['回廊を読み込み中…','Loading the gallery…','かいろうを よみこみちゅう…'],
@@ -116,7 +118,7 @@ export function RiftGlowlane({languageMode='JAPANESE',palette='original',coreUrl
    const stamp=[signature,m.languageMode,m.palette,scene==='gallery'?w.rv_get(1):clock,w.rv_get(26),unlocked].join('/');
    if(stamp!==drawSig){
     drawSig=stamp;const ctx=lcd.current?.getContext('2d');const s=scene==='gallery'?snapshot(w):undefined;
-    if(ctx)drawGlow(ctx,scene,s,stage,unlocked,pause,m.palette,m.languageMode!=='ENGLISH',clock);
+    if(ctx)drawGlow(ctx,scene,s,stage,unlocked,pause,m.palette,m.languageMode!=='ENGLISH',clock,trial);
     const names=['phase','tick','x','y','angle','vx','vy','seen','lit','pulses','misses','turns','steps','bumps','note','event','flash','score','target','level','trial','limit','needed','exit-x','exit-y','theme','cancelled'];
     const attributes:Record<string,string|number|undefined>={scene,stage,pause:+pause,unlocked,grid:s?.grid.join('/'),lamps:s?.lamps.map(g=>g.join(':')).join(';')};
     names.forEach((n,i)=>{attributes[n]=s?.a[i];});
@@ -163,7 +165,7 @@ export function RiftGlowlane({languageMode='JAPANESE',palette='original',coreUrl
   onPointerCancel={e=>up(e,true)} onLostPointerCapture={e=>up(e,true)}
   onClick={e=>{if(!e.detail&&!paused&&live.current&&performance.now()-lastTouch.current>375)input.current.pulse|=n;}}>{n>=A?label:null}</button>;
  const caption=error?T.error:loading?T.wait:view.scene==='cover'?T.cover:view.scene==='select'?T.select:view.scene==='end'?T.end:
-  view.pause?T.pause:view.phase===1?T.clear:view.phase===2?T.lose:T.dive;
+  view.pause?T.pause:view.phase===1?(trial?T.shortClear:T.clear):view.phase===2?(trial?T.shortLoss:T.lose):T.dive;
  const slots:GlowSlots={lcd:<canvas ref={lcd} width={128} height={64} aria-label={t(T.display)}/>,
   directions:[button(U,t(T.up)),button(L,t(T.left)),button(D,t(T.down)),button(R,t(T.right))],actions:[button(A,'A'),button(B,'B')],
   menu:!embedded&&view.scene==='gallery'&&!view.phase?button(MENU,t(T.menu)):undefined,native:true,compact:embedded};

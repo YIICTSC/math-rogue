@@ -20,6 +20,7 @@ const T={
  clear:['配達成功！ Aで次の便、Bで一覧へ。','Delivery complete! A continues; B returns to the list.','とどいた！ Aで つぎの びん、Bで いちらんへ。'],
  trial:['光の箱を続けて集めました！','The light parcels made it!','あかりの はこが とどいた！'],
  end:['8つのコースをクリアしました。','All eight routes cleared.','8つの コースを クリア。'],
+ shortLoss:["配達が終わりました。","The flight is over.","びんが おわった。"],
  miss:['配達が終わりました。Aでもう一度。','The flight is over. A tries again.','びんが おわった。Aで もういちど。'],
  time:['時間切れ。','Time is up.','じかんぎれ。'],
  up:['上','Up','うえ'],left:['左','Left','ひだり'],down:['下','Down','した'],right:['右','Right','みぎ'],
@@ -143,7 +144,7 @@ export function TrollyFishPilot({languageMode='JAPANESE',palette='original',embe
  const directions=[button(4,tr(T.up)),button(1,tr(T.left)),button(8,tr(T.down)),button(2,tr(T.right))],actions=[button(16,'A','A'),button(32,'B','B')];
 
  const hint=error?T.error:!screen?T.loading:screen.phase===P.Title?T.start:screen.phase===P.Shelf?T.shelf:screen.phase===P.Pause?T.pause:
-  screen.phase===P.Clear?(trial?T.trial:T.clear):screen.phase===P.Finish?T.end:screen.phase===P.Time?T.time:screen.phase===P.Crash?T.miss:
+  screen.phase===P.Clear?(trial?T.trial:T.clear):screen.phase===P.Finish?T.end:screen.phase===P.Time?T.time:screen.phase===P.Crash?(trial?T.shortLoss:T.miss):
   T.play;
  return <section className="trolly-fish-pilot arduboy-device" ref={root} tabIndex={0} lang={languageMode==='ENGLISH'?'en':'ja'}
   aria-label={tr(T.title)} data-tf-phase={screen?.phase} data-tf-stage={screen?.stage} data-tf-unlocked={screen?.open} data-tf-y={screen?.y}

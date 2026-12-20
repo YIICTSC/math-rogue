@@ -17,6 +17,7 @@ const T={
  pause:['休憩中。もう一度Escで再開。','Paused. Press Esc to resume.','やすみちゅう。Escで さいかい。'],
  clear:['庭を抜けた！ Aで次の庭、Bで一覧。','Canopy complete! A continues; B opens the list.','クリア！ Aで つぎ、Bで にわを えらぶ。'],
  trial:['風のしるしを集めて出口へ着いた！','The seed marker is collected and the exit is reached!','しるしを あつめて でぐちに ついた！'],
+ shortLoss:["飛行を終えました。","The flight has ended.","ひこうが おわった。"],
  miss:['しるしを集め直そう。Aで再挑戦。','Try the flight again with A.','しるしを あつめなおそう。Aで やりなおす。'],
  time:['時間切れ。Aで再挑戦。','Time is up. A retries.','じかんぎれ。Aで もういちど。'],
  end:['すべての庭をクリア。','You cleared every terrace.','ぜんぶの にわを クリア。'],
@@ -106,7 +107,7 @@ export function MysticBalloonCanopyPilot({languageMode='JAPANESE',palette='origi
     const s=readCanopy(c);
     if(k!==key){key=k;setScreen(s);}
     const ctx=canvas.current?.getContext('2d');
-    if(ctx){view=visual;renderCanopy(ctx,s,m.palette,m.languageMode!=='ENGLISH');}
+    if(ctx){view=visual;renderCanopy(ctx,s,m.palette,m.languageMode!=='ENGLISH',trial);}
    }
    raf=requestAnimationFrame(t=>paint(c,t));
   }
@@ -138,7 +139,7 @@ export function MysticBalloonCanopyPilot({languageMode='JAPANESE',palette='origi
   onPointerCancel={e=>setBit('p'+e.pointerId,bit,false)} onLostPointerCapture={e=>setBit('p'+e.pointerId,bit,false)}
   onClick={e=>{if(e.detail===0&&!(recent.current.bit===bit&&performance.now()-recent.current.at<300)){setBit('v'+bit,bit,true);setBit('v'+bit,bit,false);}}}>{content}</button>;
  const hint=error?T.loadError:!screen?T.load:screen.phase===P.Title?T.start:screen.phase===P.Shelf?T.shelf:screen.phase===P.Pause?T.pause:
-  screen.phase===P.Clear?(trial?T.trial:T.clear):screen.phase===P.Finish?T.end:screen.phase===P.Time?T.time:screen.phase===P.Drop?T.miss:T.play;
+  screen.phase===P.Clear?(trial?T.trial:T.clear):screen.phase===P.Finish?T.end:screen.phase===P.Time?T.time:screen.phase===P.Drop?(trial?T.shortLoss:T.miss):T.play;
  return <section className="mystic-balloon-canopy-lab arduboy-device" ref={root} tabIndex={0} lang={languageMode==='ENGLISH'?'en':'ja'}
   aria-label={t(T.title)} data-mb-phase={screen?.phase} data-mb-stage={screen?.stage} data-mb-selected={screen?.selected} data-mb-unlocked={screen?.open}
   data-mb-frame={screen?.frame} data-mb-x={screen?.x} data-mb-y={screen?.y} data-mb-vy={screen?.vy}

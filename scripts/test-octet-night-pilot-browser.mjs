@@ -109,6 +109,10 @@ try{
    await right(3);await awaitAttr('x',5);await growth(13);await tap(32);await awaitAttr('moon',1);
    await tap(2);await awaitAttr('x',6);await tap(32);await phase(4);
    assert.equal(await attr('delivered'),2);assert.equal(await attr('species'),3);
+   assert.equal(await surface.evaluate(canvas=>{
+    const {data}=canvas.getContext('2d').getImageData(24,36,78,8);
+    return data.some((c,i)=>c!==data[i%4]);
+   }),!trial,'the full clear LCD keeps A/B prompts; the auto-advancing Rush result does not');
    assert.equal(await p.evaluate(()=>window.check.points.length),1);
    if(trial){
     assert.deepEqual(await p.evaluate(()=>window.check.wins),[true]);

@@ -14,7 +14,9 @@ const T={
  cover:['静かな星の回廊で、中継局に灯りをつなごう。Aで開始。','Link relay lights in a quiet star corridor. Press A.','しずかな ほしの かいろう。ちゅうけいきょくを つなごう。Aで はじめる。'],
  select:['十字キーで回廊を選び、Aで出発。Bで戻る。','Choose a corridor. A starts and B returns.','じゅうじキーで かいろうを えらぶ。Aで すすむ、Bで もどる。'],
  run:['十字で移動。Bで衛星の並びを変え、四角とひし形の枠に重ねる。メーターが満ちたらA。','Steer with the D-pad. B changes satellite alignment. Match both docks and press A when the meter is full.','じゅうじで いどう。Bで えいせいの ならびを かえる。しかくと ひしがたに かさね、メーターが いっぱいなら A。'],
+ shortClear:["中継局に灯りがともりました。","The corridor is lit.","あかりが ともった。"],
  clear:['中継局に灯りがともりました。Aで次、Bで一覧。','The corridor is lit. A continues; B selects a route.','あかりが ともった。Aで つぎ、Bで えらぶ。'],
+ shortLoss:["時間切れ。","Time is up.","じかんぎれ。"],
  loss:['時間切れ。Aで選択、Bでもう一度。','Time is up. A selects; B retries.','じかんぎれ。Aで えらぶ、Bで もういちど。'],
  end:['8つの回廊すべての灯りがつながりました。','All eight corridors are linked.','8つの かいろうの あかりが つながった。'],
  pause:['一時停止。メニューで再開。','Paused. Menu resumes.','おやすみちゅう。メニューで さいかい。'],
@@ -155,7 +157,7 @@ export function SatelliteRelay({languageMode='JAPANESE',palette='original',coreU
   onPointerCancel={e=>up(e,true)} onLostPointerCapture={e=>up(e,true)}
   onClick={e=>{if(!e.detail&&!paused&&live.current&&performance.now()-lastTouch.current>375)input.current.pulse|=n;}}>{n>=A?label:null}</button>;
  const caption=error?T.error:loading?T.wait:view.scene==='cover'?T.cover:view.scene==='select'?T.select:view.scene==='end'?T.end:
-  view.pause?T.pause:view.phase===1?T.clear:view.phase===2?T.loss:T.run;
+  view.pause?T.pause:view.phase===1?(trial?T.shortClear:T.clear):view.phase===2?(trial?T.shortLoss:T.loss):T.run;
  const slots:RelaySlots={lcd:<canvas ref={lcd} width={128} height={64} aria-label={t(T.screen)}/>,
   directions:[button(U,t(T.up)),button(L,t(T.left)),button(D,t(T.down)),button(R,t(T.right))],actions:[button(A,'A'),button(B,'B')],
   menu:!embedded&&view.scene==='gallery'&&!view.phase?button(MENU,t(T.menu)):undefined,native:true,compact:embedded};

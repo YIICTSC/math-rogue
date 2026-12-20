@@ -14,7 +14,7 @@ const letters={"ふ":["0010000","0001000","0000000","0010000","0100100","1000101
 const wordset={"title":["ふうせんの ていえん","CANOPY LAB"],"start":["はじめる","START"],"select":["えらぶ","CHOOSE TERRACE"],"seeds":["しるし","SEEDS"],"pause":["いちじていし","PAUSED"],"clear":["クリア","CLEAR"],"next":["つぎへ","NEXT"],"retry":["もういちど","TRY AGAIN"],"drop":["おしまい","TRY AGAIN"],"time":["じかんぎれ","TIME UP"],"finish":["すべて クリア","ALL CLEAR"],"launch":["A ジャンプ","A JUMP"],"hold":["B ながおし","HOLD B"],"air":["ふわり","AIR"]} as const;
 export const canopyKanaComplete=()=>Object.values(wordset).every(([ja])=>[...ja].every(c=>c===' '||c in glyph||c in letters||hasLcdKana(c)));
 const palettes={original:['#102520','#334747','#4c7863','#84aa84','#edf2d4','#f4c084'],pocket:['#251d34','#46344f','#715e75','#ad858e','#faead3','#ffbd92']} as const;
-export function renderCanopy(c:CanvasRenderingContext2D,s:CanopyScreen,p:CanopyPalette,kana:boolean){
+export function renderCanopy(c:CanvasRenderingContext2D,s:CanopyScreen,p:CanopyPalette,kana:boolean,trial=false){
  const [dark,deck,leaf,soft,ink,gold]=palettes[p];
  const f=(x:number,y:number,w:number,h:number,t:string=ink)=>{c.fillStyle=t;c.fillRect(x|0,y|0,w,h);};
  const box=(x:number,y:number,w:number,h:number,t:string=ink)=>{f(x,y,w,1,t);f(x,y+h-1,w,1,t);f(x,y,1,h,t);f(x+w-1,y,1,h,t);};
@@ -77,9 +77,9 @@ export function renderCanopy(c:CanvasRenderingContext2D,s:CanopyScreen,p:CanopyP
  if(s.phase===P.Play&&s.balloon&&s.caught===0)word(wordset.hold,69,54,gold);
  if(s.phase!==P.Play){
   f(17,17,94,29,dark);box(17,17,94,29,soft);
-  if(s.phase===P.Clear){mid(wordset.clear,22,gold);mid(wordset.next,34);}
+  if(s.phase===P.Clear){mid(wordset.clear,22,gold);if(!trial)mid(wordset.next,34);}
   else if(s.phase===P.Pause)mid(wordset.pause,27);
   else if(s.phase===P.Finish)mid(wordset.finish,25,gold);
-  else{mid(s.phase===P.Time?wordset.time:wordset.drop,22,gold);mid(wordset.retry,34);}
+  else{mid(s.phase===P.Time?wordset.time:wordset.drop,22,gold);if(!trial)mid(wordset.retry,34);}
  }
 }

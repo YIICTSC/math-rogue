@@ -19,6 +19,7 @@ const T={
  clear:['探査完了！ Aで次のコース、Bで一覧へ。','Survey complete! A continues; B returns to the shelf.','たんさ クリア！ Aで つぎへ、Bで いちらんへ。'],
  trial:['月の探査リレー成功！','Lunar survey complete!','つきの リレーに せいこう！'],
  end:['8つの探査コースをクリアしました。','All eight surveys cleared.','8つの コースを クリア。'],
+ shortLoss:["探査を終了しました。","Survey ended.","たんさを おわった。"],
  miss:['探査を終了しました。Aでもう一度。','Survey ended. A tries again.','たんさを おわった。Aで もういちど。'],
  time:['時間切れ。','Time is up.','じかんぎれ。'],
  up:['上（未使用）','Up (unused)','うえ（つかわない）'],left:['左・減速','Left: brake','ひだり・おそく'],down:['下（未使用）','Down (unused)','した（つかわない）'],right:['右・加速','Right: accelerate','みぎ・はやく'],
@@ -141,7 +142,7 @@ export function ArduBuggyPilot({languageMode='JAPANESE',palette='original',embed
  const directions=[button(4,tr(T.up)),button(1,tr(T.left)),button(8,tr(T.down)),button(2,tr(T.right))],actions=[button(16,'A','A'),button(32,'B','B')];
 
  const hint=error?T.error:!screen?T.loading:screen.phase===P.Title?T.start:screen.phase===P.Shelf?T.shelf:screen.phase===P.Pause?T.pause:
-  screen.phase===P.Clear?(trial?T.trial:T.clear):screen.phase===P.Finish?T.end:screen.phase===P.Time?T.time:screen.phase===P.Crash?T.miss:
+  screen.phase===P.Clear?(trial?T.trial:T.clear):screen.phase===P.Finish?T.end:screen.phase===P.Time?T.time:screen.phase===P.Crash?(trial?T.shortLoss:T.miss):
   T.play;
  return <section className="ardubuggy-lunar-relay arduboy-device" ref={root} tabIndex={0} lang={languageMode==='ENGLISH'?'en':'ja'}
   aria-label={tr(T.title)} data-ab-phase={screen?.phase} data-ab-stage={screen?.stage} data-ab-unlocked={screen?.open}

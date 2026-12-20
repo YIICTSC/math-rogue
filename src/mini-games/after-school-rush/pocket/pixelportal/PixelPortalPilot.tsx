@@ -21,6 +21,7 @@ const T={
  clear:['実験成功！ Aで次の部屋、Bで一覧へ。','Experiment complete! A continues; B opens the list.','クリア。Aで つぎの へや。Bで いちらんへ。'],
  trial:['光を出口まで届けました！','The light reached the exit!','ひかりが でぐちに とどいた！'],
  end:['8つの部屋をクリアしました。','All eight labs cleared.','8つの へやを クリア。'],
+ shortLoss:["底に落ちました。","You fell into the trench.","したに おちた。"],
  miss:['底に落ちました。Aでもう一度。','You fell into the trench. A tries again.','したに おちた。Aでもういちど。'],
  time:['時間切れ。','Time is up.','じかんぎれ。'],
  up:['上（ジャンプ）','Up (jump)','うえ（ジャンプ）'],left:['左','Left','ひだり'],down:['下','Down','した'],right:['右','Right','みぎ'],
@@ -143,7 +144,7 @@ export function PixelPortalPilot({languageMode='JAPANESE',palette='original',emb
  const directions=[button(4,tr(T.up)),button(1,tr(T.left)),button(8,tr(T.down)),button(2,tr(T.right))],actions=[button(16,'A','A'),button(32,'B','B')];
 
  const hint=error?T.error:!screen?T.loading:screen.phase===P.Title?T.start:screen.phase===P.Shelf?T.shelf:screen.phase===P.Pause?T.pause:
-  screen.phase===P.Clear?(trial?T.trial:T.clear):screen.phase===P.Finish?T.end:screen.phase===P.Time?T.time:screen.phase===P.Drop?T.miss:
+  screen.phase===P.Clear?(trial?T.trial:T.clear):screen.phase===P.Finish?T.end:screen.phase===P.Time?T.time:screen.phase===P.Drop?(trial?T.shortLoss:T.miss):
   (screen.inverted?T.flip:T.normal);
  return <section className="pixelportal-pilot arduboy-device" ref={root} tabIndex={0} lang={languageMode==='ENGLISH'?'en':'ja'}
   aria-label={tr(T.title)} data-pa-phase={screen?.phase} data-pa-stage={screen?.stage} data-pa-unlocked={screen?.open} data-pa-x={screen?.x}

@@ -15,7 +15,9 @@ const T={
  cover:['閉じた標本室を探索して、なくした化石を持ち帰ろう。Aで開始。','Search a quiet archive for missing fossils. Press A.','なくした かせきを さがそう。Aで はじめる。'],
  select:['十字キーで書庫を選び、Aで入る。Bでタイトルへ。','Choose a gallery with the D-pad. A enters, B goes back.','じゅうじキーで しょこを えらぶ。Aで はいる。Bで もどる。'],
  dive:['十字キーで探索。行き止まりの化石の上でAを押して発掘。Bで歩いた地図を確認。すべて発掘したら出口へ。','Explore with the D-pad. Stand on a fossil in an alcove and dig with A. B opens your survey map. Find every fossil then reach the exit.','じゅうじキーで たんさく。かせきの うえで Aを おして ほる。Bで ちず。ぜんぶ みつけたら でぐちへ。'],
+ shortClear:["標本をすべて回収しました。","All specimens cataloged.","かせきを ぜんぶ みつけた。"],
  clear:['標本をすべて回収しました。Aで次の書庫、Bで選択。','All specimens cataloged. A continues, B selects.','かせきを ぜんぶ みつけた。Aで つぎへ。Bで えらぶ。'],
+ shortLoss:["時間切れ。","Time is up.","じかん おわり。"],
  lose:['時間切れ。Aで選択、Bでもう一度。','Time is up. A selects; B retries.','じかん おわり。Aで えらぶ。Bで もういちど。'],
  end:['8か所の化石書庫をすべて探索しました！','All eight galleries cataloged!','8つの しょこを クリアした！'],
  wait:['書庫を読み込み中…','Loading the archive…','しょこを よみこみちゅう…'],
@@ -163,7 +165,7 @@ export function CatacombArchive({languageMode='JAPANESE',palette='original',core
   onPointerCancel={e=>up(e,true)} onLostPointerCapture={e=>up(e,true)}
   onClick={e=>{if(!e.detail&&!paused&&live.current&&performance.now()-lastTouch.current>375)input.current.pulse|=n;}}>{n>=A?label:null}</button>;
  const caption=error?T.error:loading?T.wait:view.scene==='cover'?T.cover:view.scene==='select'?T.select:view.scene==='end'?T.end:
-  view.pause?T.pause:view.phase===1?T.clear:view.phase===2?T.lose:T.dive;
+  view.pause?T.pause:view.phase===1?(trial?T.shortClear:T.clear):view.phase===2?(trial?T.shortLoss:T.lose):T.dive;
  const slots:ArchiveSlots={lcd:<canvas ref={lcd} width={128} height={64} aria-label={t(T.display)}/>,
   directions:[button(U,t(T.up)),button(L,t(T.left)),button(D,t(T.down)),button(R,t(T.right))],actions:[button(A,'A'),button(B,'B')],
   menu:!embedded&&view.scene==='gallery'&&!view.phase?button(MENU,t(T.menu)):undefined,native:true,compact:embedded};

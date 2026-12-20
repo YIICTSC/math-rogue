@@ -90,6 +90,7 @@ try{
   if(width===568){const img=await surface.evaluate(c=>c.toDataURL());console.log('TACKLE_LCD '+img);}
   if(!win){
    await phase(6);
+   await root.getByText('さかなが にげた。',{exact:true}).waitFor();
    assert.deepEqual(await p.evaluate(()=>window.check.wins),[false]);
    assert.equal(await p.evaluate(()=>window.check.starts),0);
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),storage),null);
@@ -104,11 +105,13 @@ try{
    assert.equal(await p.evaluate(()=>window.check.starts),1);
    assert.equal(await p.evaluate(()=>window.check.points.length),1);
    if(trial){
+    await root.getByText('さかなが つれた！',{exact:true}).waitFor();
     assert.deepEqual(await p.evaluate(()=>window.check.wins),[true]);
     assert.equal(await p.evaluate(k=>localStorage.getItem(k),storage),null);
    }else{
     const s=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),storage);
     assert.equal(s.unlocked,2);assert.equal(s.mask,1);assert(s.records[0]>0);
+    await root.getByText(/Aで つづける、Bで ずかん。/).waitFor();
     await tap(32);await phase(7);await photo('journal');
     const kana=await surface.evaluate(x=>x.toDataURL());
     await p.locator('#lang').dispatchEvent('click');await p.locator('#palette').dispatchEvent('click');

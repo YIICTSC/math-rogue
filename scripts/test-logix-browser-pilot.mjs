@@ -114,6 +114,10 @@ try{
   await step(1);await check('pending',1);await shot('wiring-in-hand');
   await up(16);if(!cdp)await up(1);await step(1);await check('wired',1);await shot('circuit');
   await menu();await tap(16);await check('phase',4);await check('complete',1);await check('matched',4);
+  assert.equal(await cv.evaluate(canvas=>{
+   const {data}=canvas.getContext('2d').getImageData(93,1,34,7);
+   return data.some((c,i)=>c!==data[i%4]);
+  }),!trial,'only the full clear LCD offers its working A Next control');
   const rowsSeparated=await cv.evaluate(c=>[22,28,34].every(y=>Array.from(c.getContext('2d').getImageData(3,y,16,1).data).every((v,i)=>i%4!==0||v<150)));
   assert(rowsSeparated,'A quiet scanline separates the visible truth-table rows on the physical LCD.');
   await shot('truth-table-pass');
