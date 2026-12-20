@@ -132,6 +132,11 @@ on:
       - 'public/arcade/letterpress-paths/**'
       - 'scripts/test-moonlight-mini-putt-*.mjs'
       - 'scripts/build-moonlight-mini-putt.sh'
+      - 'scripts/test-sunbeam-sums-*.mjs'
+      - 'scripts/build-sunbeam-sums.sh'
+      - 'scripts/fixtures/sunbeam-sums-rush-driver.mjs'
+      - 'vendor/frank-van-de-ven-sunbeam-sums/**'
+      - 'public/arcade/sunbeam-sums/**'
       - 'scripts/test-windward-ring-flight-*.mjs'
       - 'scripts/build-windward-ring-flight.sh'
       - 'scripts/fixtures/windward-flight-rush-driver.mjs'
@@ -399,6 +404,8 @@ jobs:
             public/arcade/letterpress-paths
             vendor/ballentine-mini-putt
             public/arcade/moonlight-mini-putt
+            vendor/frank-van-de-ven-sunbeam-sums
+            public/arcade/sunbeam-sums
             vendor/jaychugstein-glider-flight
             public/arcade/windward-ring-flight
             vendor/hartmann-microtank-scope
@@ -914,6 +921,24 @@ jobs:
           cmp /tmp/core.wasm public/arcade/windward-ring-flight/core.wasm
           git hash-object /tmp/core.wasm
           sha256sum /tmp/core.wasm
+
+      - name: Verify Sunbeam arithmetic MIT pin and packaged deterministic core
+        run: |
+          p=https://raw.githubusercontent.com/FrankVanDeVen/Calculate/cda5dc7ef64773c9949fe102e9e03b6209dfb84e
+          curl -fsS --retry 2 "$p/LICENSE" -o /tmp/calculate-license
+          curl -fsS --retry 2 "$p/Calculate.ino" -o /tmp/calculate-sketch
+          test "$(git hash-object /tmp/calculate-license)" = 9887401fa858ccb8e9ca484ad8e4f27b79cba514
+          test "$(git hash-object /tmp/calculate-sketch)" = 1200f804dafb249193afa43e999b3f6d0ccc58e6
+          cmp /tmp/calculate-license public/arcade/sunbeam-sums/COPYING.txt
+          cmp /tmp/calculate-license vendor/frank-van-de-ven-sunbeam-sums/COPYING.txt
+          sh scripts/build-sunbeam-sums.sh /tmp/sunbeam-sums.wasm
+          sh scripts/build-sunbeam-sums.sh /tmp/sunbeam-repeat.wasm
+          cmp /tmp/sunbeam-sums.wasm /tmp/sunbeam-repeat.wasm
+          SUN_NATIVE=1 sh scripts/build-sunbeam-sums.sh /tmp/sunbeam-sums-native
+          node scripts/test-sunbeam-sums-native.mjs /tmp/sunbeam-sums-native /tmp/sunbeam-sums.wasm
+          sha256sum /tmp/sunbeam-sums.wasm
+          git hash-object /tmp/sunbeam-sums.wasm
+          cmp /tmp/sunbeam-sums.wasm public/arcade/sunbeam-sums/core.wasm
 
   verify:
     name: verify

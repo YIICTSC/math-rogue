@@ -21,6 +21,9 @@ export const pocketDistributions = [
   { core: 'arcade/library-book-relay/core.wasm', required: true, notices: [
     'arcade/library-book-relay/COPYING.txt', 'arcade/library-book-relay/SOURCE.txt', 'arcade/library-book-relay/BUILD.txt',
   ] },
+  { core: 'arcade/sunbeam-sums/core.wasm', required: true, notices: [
+    'arcade/sunbeam-sums/COPYING.txt', 'arcade/sunbeam-sums/SOURCE.txt', 'arcade/sunbeam-sums/BUILD.txt',
+  ] },
   { core: 'arcade/windward-ring-flight/core.wasm', required: true, notices: [
     'arcade/windward-ring-flight/COPYING.txt', 'arcade/windward-ring-flight/SOURCE.txt', 'arcade/windward-ring-flight/BUILD.txt',
   ] },

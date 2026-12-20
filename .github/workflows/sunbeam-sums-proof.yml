@@ -1,0 +1,119 @@
+name: Sunbeam Sums licensed native cabinet proof
+on:
+  push:
+    branches: [main, 'codex/pocket-sunbeam-sums', 'codex/mini-game-rush-audio-visual-68-sunbeam']
+    paths:
+      - 'vendor/frank-van-de-ven-sunbeam-sums/**'
+      - 'public/arcade/sunbeam-sums/**'
+      - 'src/mini-games/after-school-rush/pocket/sunbeam-sums/**'
+      - 'scripts/*sunbeam-sums*'
+      - 'scripts/fixtures/sunbeam-sums-rush-driver.mjs'
+      - '.github/workflows/sunbeam-sums-proof.yml'
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/frank-van-de-ven-sunbeam-sums/
+            public/arcade/sunbeam-sums/
+            scripts/build-sunbeam-sums.sh
+            scripts/test-sunbeam-sums-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify author pin, game rule WAsm and native oracle
+        run: |
+          p=https://raw.githubusercontent.com/FrankVanDeVen/Calculate/cda5dc7ef64773c9949fe102e9e03b6209dfb84e
+          curl -fsS --retry 2 "$p/LICENSE" -o /tmp/calculate-license
+          curl -fsS --retry 2 "$p/Calculate.ino" -o /tmp/calculate-sketch
+          test "$(git hash-object /tmp/calculate-license)" = 9887401fa858ccb8e9ca484ad8e4f27b79cba514
+          test "$(git hash-object /tmp/calculate-sketch)" = 1200f804dafb249193afa43e999b3f6d0ccc58e6
+          cmp /tmp/calculate-license public/arcade/sunbeam-sums/COPYING.txt
+          cmp /tmp/calculate-license vendor/frank-van-de-ven-sunbeam-sums/COPYING.txt
+          sh scripts/build-sunbeam-sums.sh /tmp/sunbeam-sums.wasm
+          sh scripts/build-sunbeam-sums.sh /tmp/sunbeam-repeat.wasm
+          cmp /tmp/sunbeam-sums.wasm /tmp/sunbeam-repeat.wasm
+          SUN_NATIVE=1 sh scripts/build-sunbeam-sums.sh /tmp/sunbeam-sums-native
+          node scripts/test-sunbeam-sums-native.mjs /tmp/sunbeam-sums-native /tmp/sunbeam-sums.wasm
+          sha256sum /tmp/sunbeam-sums.wasm
+          git hash-object /tmp/sunbeam-sums.wasm
+          b=public/arcade/sunbeam-sums/core.wasm
+          if test -f "$b"; then cmp "$b" /tmp/sunbeam-sums.wasm; else echo "SUNWASM_B64=$(base64 -w0 /tmp/sunbeam-sums.wasm)"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          path: /tmp/sunbeam-sums.wasm
+          name: sunbeam-sums-compiled
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/sunbeam-sums/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/sunbeam-sums/
+            scripts/test-sunbeam-sums-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict TypeScript and Chromium setup
+        run: |
+          npm install --prefix /tmp/sun-deps --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/sun-deps/node_modules node_modules
+          /tmp/sun-deps/node_modules/.bin/tsc --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/sunbeam-sums/SunbeamSums.tsx
+          /tmp/sun-deps/node_modules/.bin/playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Real input, scoped audio and persisted arithmetic rooms at six viewport sizes
+        env:
+          SUN_PROOF: /tmp/sunbeam-sums-browser
+        run: node scripts/test-sunbeam-sums-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sunbeam-sums-browser
+          path: /tmp/sunbeam-sums-browser
+          if-no-files-found: ignore
+
+  natural-host:
+    if: github.ref != 'refs/heads/codex/pocket-sunbeam-sums'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Exercise eight actual arithmetic paths with time recovery and independent unlock
+        env:
+          POCKET_NATURAL_ONLY: sunbeam
+          QA_OUTPUT: sunbeam-rush-proof
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pocket-sunbeam-real-rush
+          path: sunbeam-rush-proof
+          if-no-files-found: ignore

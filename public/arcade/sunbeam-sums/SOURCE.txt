@@ -1,0 +1,11 @@
+ひだまり計算室 / Sunbeam Sums
+Independent Learning Rogue single-player arithmetic game.
+Limited source reference: Calculate by Frank van de Ven, Copyright (c) 2025, MIT.
+Pinned actual Arduboy author repository: https://github.com/FrankVanDeVen/Calculate/tree/cda5dc7ef64773c9949fe102e9e03b6209dfb84e
+Source blob: 1200f804dafb249193afa43e999b3f6d0ccc58e6
+License blob: 9887401fa858ccb8e9ca484ad8e4f27b79cba514
+Credit only the abstract equality-at-confirmation rule:
+https://github.com/FrankVanDeVen/Calculate/blob/cda5dc7ef64773c9949fe102e9e03b6209dfb84e/Calculate.ino#L212-L217
+Credit only bounded countdown recharge on a good answer and terminal on empty:
+https://github.com/FrankVanDeVen/Calculate/blob/cda5dc7ef64773c9949fe102e9e03b6209dfb84e/Calculate.ino#L406-L429
+No unchanged source statements, copied timing constants, circle UI, question generator, sprites, fonts, sounds, Arduino or Arduboy code, ROM, or the ABA Games B Math GIF or code are used. The named catalog entry is Application/Calculate.hex; we make no ROM byte-equivalence claim. The new 8-room sequence, trial, deterministic age-appropriate equations, distractors, recovery sizes, JP/EN/kana display, accessible prompts, pixel art and tones are Learning Rogue originals.

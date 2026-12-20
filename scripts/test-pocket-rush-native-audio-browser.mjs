@@ -11,6 +11,7 @@ import {bangiRushDriver} from './fixtures/bangi-star-seeds-rush-driver.mjs';
 import {rookRushDriver} from './fixtures/little-rook-rush-driver.mjs';
 import {moonlightPuttDriver} from './fixtures/moonlight-mini-putt-rush-driver.mjs';
 import {windwardDriver} from './fixtures/windward-flight-rush-driver.mjs';
+import {sunbeamDriver} from './fixtures/sunbeam-sums-rush-driver.mjs';
 import {snowlineDriver} from './fixtures/snowline-cart-rush-driver.mjs';
 import {bookRelayDriver} from './fixtures/library-book-relay-driver.mjs';
 import {klonRushDriver} from './fixtures/pocket-klondike-rush-driver.mjs';
@@ -34,7 +35,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -401,6 +402,29 @@ try{
  const silentWind=(await native()).length;await wind.ring();await wind.want('passed',2);
  assert((await native()).slice(silentWind).every(([at,out])=>at===0&&out===0),'a true muted gate crossing remains silent');
  await back();await nothingLeaves('Windward audio closes on shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.43);});
+ await p.locator('[data-asr-library-entry="lab/pocket-sunbeam-sums"]').click();
+ const sumHost=p.locator('.sunbeam-sums'),sun=sunbeamDriver({host:sumHost,advance:tick,reach,
+  tap:async(mask,ms=45)=>{const release=await holdSnow(mask);await tick(ms);await release();await tick(38);}});
+ await sun.want('scene','title');await sumHost.focus();await sun.tap(16);await sun.want('scene','library');
+ await sun.tap(16);await sun.want('scene','room');
+ before=(await native()).length;await sun.answer();
+ await emitted(before,.43,'an accepted arithmetic answer plays only the Sunbeam notes at master volume');
+ assert.equal((await state()).bgm,0,'no lobby music while the native arithmetic cabinet is active');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('global mute silences arithmetic output');
+ let silentSum=(await native()).length;await sun.answer();
+ assert((await native()).slice(silentSum).every(([at,out])=>at===0&&out===0),'right answer while globally muted is silent');
+ await sound(()=>window.rushAudio.app.setSfxVolume(.43));
+ const localSunSound=sumHost.getByRole('button',{name:'Game sounds',exact:true});
+ await localSunSound.click();
+ assert.equal(await localSunSound.getAttribute('aria-pressed'),'false');
+ await reach(async()=>(await native()).every(([,out,ctx])=>out===0||ctx==='closed'),'game-local mute disconnects the arithmetic output');
+ silentSum=(await native()).length;await sumHost.focus();await sun.answer(false);
+ assert((await native()).slice(silentSum).every(([at,out])=>at===0&&out===0),'wrong answer while locally muted is silent');
+ await localSunSound.click();assert.equal(await localSunSound.getAttribute('aria-pressed'),'true');
+ before=(await native()).length;await sumHost.focus();await sun.answer();
+ await emitted(before,.43,'a genuine answer after local unmute restores the Sunbeam-only output');
+ await back();await nothingLeaves('Sunbeam audio closes on shared Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

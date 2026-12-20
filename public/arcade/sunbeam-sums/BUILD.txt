@@ -1,0 +1,7 @@
+Sunbeam Sums / ひだまり計算室
+Build freestanding native gameplay to WASM:
+  sh scripts/build-sunbeam-sums.sh /tmp/sunbeam-sums.wasm
+  SUN_NATIVE=1 sh scripts/build-sunbeam-sums.sh /tmp/sunbeam-sums-native
+  node scripts/test-sunbeam-sums-native.mjs /tmp/sunbeam-sums-native /tmp/sunbeam-sums.wasm
+The WASM has no imports. It is newly compiled source, not emulator ROM.
+See SOURCE.txt and COPYING.txt for licensing and what's excluded.
