@@ -3,10 +3,9 @@ import { chromium } from 'playwright';
 
 const pages='https://yiictsc.github.io/math-rogue/';
 const branded='https://learning-rogue.yishigeict.chatgpt.site/';
-const expectedAsset='App-CV5_8aKd.js';
+const expectedAsset='App-BBNh4FcO.js';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-const testUrls=[pages,branded];
-await Promise.all(testUrls.map(async url=>{
+async function verifyAsset(url){
  for(let i=0;i<16;i++){
   const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)}).catch(()=>null);
   if(response?.ok&& (await response.text()).includes(expectedAsset)){
@@ -16,7 +15,7 @@ await Promise.all(testUrls.map(async url=>{
   if(i<15)await sleep(12000);
  }
  throw Error('Exact hotfix app asset did not appear during the poll: '+url);
-}));
+}
 
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--mute-audio']});
 const button=(page,name)=>page.getByRole('button',{name,exact:typeof name==='string'});
@@ -109,7 +108,13 @@ async function fresh(url){
  }finally{await ctx.close();}
 }
 try{
- const results=await Promise.allSettled([returning(pages,390,844),returning(branded,844,390),fresh(branded)]);
+ const sites=[verifyAsset(pages).then(()=>returning(pages,390,844)),
+  verifyAsset(branded).then(async ()=>{
+   const cases=await Promise.allSettled([returning(branded,844,390),fresh(branded)]);
+   const failed=cases.filter(r=>r.status==='rejected').map(r=>r.reason);
+   if(failed.length)throw new AggregateError(failed,'Branded-host scenarios failed');
+  })];
+ const results=await Promise.allSettled(sites);
  const failures=results.filter(r=>r.status==='rejected').map(r=>r.reason);
  if(failures.length)throw new AggregateError(failures,'One or more live touch smoke scenarios failed');
 }finally{await browser.close();}
