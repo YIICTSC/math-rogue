@@ -1,0 +1,7 @@
+Build core.wasm from vendor/james-howard-catacombs with clang++ on Ubuntu 24.04:
+  sh scripts/catacomb-archive-build.sh
+Optional deterministic native oracle:
+  CATACOMB_NATIVE=1 sh scripts/catacomb-archive-build.sh /tmp/archive-native
+The WASM has no imports and performs no file, network or platform access.
+COPYING.txt is the upstream MIT text; consult SOURCE.txt for the exact boundaries.
+Only the official isolated SHA's CI pin-check can attest reproduction.

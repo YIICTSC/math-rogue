@@ -1,0 +1,10 @@
+Catacombs of the Damned — Learning Rogue: Archive Trace
+Catalog: Action/Cotd.hex
+The identification is provided to credit the source only; no endorsement is implied.
+Original relevant rules Copyright (c) 2019 James Howard (MIT).
+Pinned author source: https://github.com/jhhoward/Arduboy3D/blob/929db9f3429cc20a318934099d992f1219a081bd/Source/Arduboy3D/MapGenerator.cpp#L592-L604
+Pinned distance reference: https://github.com/jhhoward/Arduboy3D/blob/929db9f3429cc20a318934099d992f1219a081bd/Source/Arduboy3D/MapGenerator.cpp#L7-L37
+Rule scope: dead ends, entrance/exit separation, same-kind specimen separation.
+LICENSE (unaltered): https://github.com/jhhoward/Arduboy3D/blob/929db9f3429cc20a318934099d992f1219a081bd/LICENSE
+The original program, game ROM, maps/generator, layout numbers, display, graphics, text, font, audio, media, Wolf3D/SDL and dependencies are not present.
+The maps, gallery setting, fossil types, actual controls, survey grid, palette, original synth, score/UI and Japanese text are this edition's own.

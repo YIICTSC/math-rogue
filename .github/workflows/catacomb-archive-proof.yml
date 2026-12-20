@@ -1,0 +1,72 @@
+name: Catacomb Archive licensed topology and cabinet proof
+on:
+  push:
+    branches: [codex/pocket-catacomb-archive]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/james-howard-catacombs/
+            public/arcade/catacomb-archive/
+            scripts/catacomb-archive-build.sh
+            scripts/test-catacomb-archive-native.mjs
+            scripts/fixtures/catacomb-archive-route.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build deterministic native and Wasm; verify the pinned excerpt
+        run: |
+          CATACOMB_NATIVE=1 sh scripts/catacomb-archive-build.sh /tmp/catacomb-archive-native
+          sh scripts/catacomb-archive-build.sh /tmp/catacomb-archive.wasm
+          sha256sum /tmp/catacomb-archive.wasm
+          if test -f public/arcade/catacomb-archive/core.wasm; then
+            cmp /tmp/catacomb-archive.wasm public/arcade/catacomb-archive/core.wasm
+          else
+            base64 -w 0 /tmp/catacomb-archive.wasm; echo
+          fi
+          mkdir /tmp/catacomb-archive-upstream
+          url='https://raw.githubusercontent.com/jhhoward/Arduboy3D/929db9f3429cc20a318934099d992f1219a081bd'
+          curl -fsS --retry 2 "$url/Source/Arduboy3D/MapGenerator.cpp" -o /tmp/catacomb-archive-upstream/MapGenerator.cpp
+          test "$(git hash-object /tmp/catacomb-archive-upstream/MapGenerator.cpp)" = a49d19e9bde16eb0422acc22df19c631d0611933
+          curl -fsS --retry 2 "$url/LICENSE" -o /tmp/catacomb-archive-upstream/LICENSE
+          test "$(git hash-object /tmp/catacomb-archive-upstream/LICENSE)" = 03bfddc26cc6b5e56f68ef5d827cf09a233cbaba
+          node scripts/test-catacomb-archive-native.mjs /tmp/catacomb-archive-native /tmp/catacomb-archive.wasm /tmp/catacomb-archive-upstream
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            vendor/james-howard-catacombs/
+            public/arcade/catacomb-archive/
+            scripts/catacomb-archive-build.sh
+            scripts/test-catacomb-archive-browser.mjs
+            scripts/fixtures/catacomb-archive-route.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium fixture
+        run: |
+          npm install --prefix /tmp/catacomb-archive-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/catacomb-archive-fixture/node_modules node_modules
+          /tmp/catacomb-archive-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Prove actual keyboard and touch play, locales and saves
+        env:
+          ARCHIVE_PROOF: /tmp/catacomb-archive-proof
+        run: |
+          if ! test -f public/arcade/catacomb-archive/core.wasm; then sh scripts/catacomb-archive-build.sh; fi
+          node scripts/test-catacomb-archive-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catacomb-archive-cabinet-proof
+          path: /tmp/catacomb-archive-proof
+          if-no-files-found: ignore

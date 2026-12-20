@@ -1,0 +1,13 @@
+.catacomb-archive{box-sizing:border-box;width:min(100%,920px);min-width:0;margin:auto;display:grid;gap:5px;justify-items:center;justify-content:stretch;padding:6px;border:2px solid #b39aab;border-radius:11px;background:#29263c;color:#fcf1d3;text-align:center;outline:none}
+.catacomb-archive header{display:flex;gap:8px;width:100%;align-items:center;justify-content:center}
+.catacomb-archive header button{min-height:44px;padding:5px 9px;border:1px solid #8caac3;border-radius:8px;background:#4f3a59;color:#fbf6df;flex-shrink:0}
+.catacomb-archive header button[aria-pressed=true]{background:#ecd891;color:#17223d}
+.catacomb-archive h1{font-size:clamp(14px,3.2vw,21px);line-height:1.12;margin:0}
+.catacomb-archive small{display:block;color:#f2c5a0;font-size:.74em;margin-top:3px}
+.catacomb-archive figure{display:grid;justify-items:center;gap:5px;width:100%;min-width:0;margin:0}
+.catacomb-archive canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;background:#141b27;image-rendering:pixelated}
+.catacomb-archive figcaption,.catacomb-archive footer{margin:0;font-size:clamp(11px,2.5vw,13px);line-height:1.2;color:#e6f0ed}
+.catacomb-archive a{color:#fff2bb}
+.catacomb-archive :focus-visible{outline:2px solid #fff199;outline-offset:2px}
+@media(orientation:landscape) and (max-height:400px){.catacomb-archive,.catacomb-archive figure{gap:3px}}
+
