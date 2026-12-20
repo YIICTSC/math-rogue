@@ -50,6 +50,7 @@ try {
   {id:'lab/pocket-ring-puzzle',shell:'.ring-puzzle-pilot',type:'ring',attr:'data-ring-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ring-control',title:'[data-ring-phase="0"]',titleName:'Ring Puzzle',author:'Skuratovich Sergey'},
   {id:'lab/pocket-floor-fall',shell:'.floor-fall-pilot',type:'floor',attr:'data-floor-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-floor-control',title:'[data-floor-phase="0"]',titleName:'Floor Fall',author:'Pharap'},
   {id:'lab/pocket-santa-packer',shell:'.starlight-packer',type:'packer',attr:'data-packer-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-packer-button',title:'[data-packer-page="cover"]',titleName:"Santa's Happy Little Packer",author:'Erwin Ried'},
+  {id:'yard/pocket-dazzle-glasswind',shell:'.dazzle-glasswind',type:'dazzle',attr:'data-daz-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-daz-control',title:'[data-daz-phase="0"]',titleName:'Dazzle Dash',author:'Peter Brown'},
   {id:'lab/pocket-star-peg-solitaire',shell:'.star-peg-solitaire',type:'peg',attr:'data-peg-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-peg-control',title:'[data-peg-phase="0"]',titleName:'Peg Solitaire',author:'Frank van de Ven'},
   {id:'lab/pocket-tiles-mosaic',shell:'.tiles-mosaic-pilot',type:'mosaic',attr:'data-mosaic-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-mosaic-button',title:'[data-mosaic-scene="cover"]',titleName:'Tiles',author:'Frank van de Ven'},
   {id:'lab/pocket-go-home-specimen-lab',shell:'.go-home-specimen-lab',type:'specimen',attr:'data-goh-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-goh-control',title:'[data-goh-phase="0"]',titleName:'Go Home',author:'Frank van de Ven'},
@@ -59,9 +60,11 @@ try {
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
   .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
- for(const type of ['packer','stellar','incher','specimen','mosaic','peg'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
+ for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='dazzle'),false,true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='dazzle'),true,false,true]);
  const only=process.env.POCKET_NATURAL_ONLY;
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of pairs.filter(it=>!only||it[4].type===only)){
   const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch});
@@ -159,6 +162,27 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const dazzleSave='learning-rogue:dazzle-glasswind:v1',dazzleRecords='learning-rogue:dazzle-glasswind-records:v1';
+  const dazzleMemory=()=>p.evaluate(keys=>keys.map(key=>localStorage.getItem(key)),[dazzleSave,dazzleRecords]);
+  async function runDazzle(end){
+   const r=await hold(2);
+   await reach(async()=>await v('x')>=end,'Dazzle reaches the gap under held direction');
+   await r();
+  }
+  async function clearDazzle(full){
+   await runDazzle(full?89:85);
+   const begin=await v('ticks');
+   const jump=await hold(18);
+   await reach(async()=>await v('ticks')>=begin+17,'original held A sustains the platform jump');
+   assert(await v('y')<73,'real vertical motion rises above the ledge');
+   await proof(full?'full-jump':'rush-jump');
+   await jump();
+   const land=await hold(2);
+   await reach(async()=>await v('phase')===4,'grounded keyed exit');
+   await land();
+   assert.equal(await v('keys'),await v('required'));
+   assert(await v('keys')>=1);
+  }
   const mosaicKey='learning-rogue:tiles-mosaic:v1';
   async function tilesPlay(route,slow){
    for(const m of route.tape){
@@ -322,6 +346,28 @@ try {
     assert.deepEqual(await saved(),{best:0},'spending a refill is meaningful play');
    }
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),mosaicKey),null,'Rush does not touch full workshop progress');
+  }else if(mode.type==='dazzle'){
+   await reach(async()=>await v('phase')===2,'Dazzle short original circuit is live');
+   await host.focus();assert.equal(await saved(),null,'Dazzle does not qualify at READY');
+   if(unqualified){
+    if(browseOnly){
+     await tap(32);await reach(async()=>await v('phase')===3,'real B pause with no qualification');
+     assert.equal(await saved(),null);
+     await tap(32);await reach(async()=>await v('phase')===2,'real B resume without playing');
+    }
+    assert.equal(await saved(),null,'Dazzle idle or pause-only does not qualify');
+   }else if(wins){
+    await clearDazzle(false);
+    assert.deepEqual(await saved(),{best:0},'Dazzle Rush discovery stores no full record');
+   }else if(activeTimeout){
+    await runDazzle(32);
+    await reach(async()=>!!(await saved()),'Dazzle first actual movement qualifies');
+   }else{
+    const r=await hold(2);
+    await reach(async()=>await v('phase')===5,'running off the gap ends the native trial');
+    await r();assert.deepEqual(await saved(),{best:0},'native loss still unlocks after real movement');
+   }
+   assert.deepEqual(await dazzleMemory(),[null,null],'natural Rush never writes the full Dazzle campaign or records');
   }else if(mode.type==='peg'){
    await reach(async()=>await v('phase')===2,'actual short star board');
    const board=await attr('board');
@@ -487,6 +533,14 @@ try {
     assert(dt<3000,'a real fourth refill must end the trial rather than waiting: '+dt);
    }
   }
+  if(mode.type==='dazzle'&&!wins){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   if(unqualified||activeTimeout){
+    assert.equal(outcome,'time');assert(dt>=25_500&&dt<=27_000,'Dazzle uses genuine 26-second host timeout: '+dt);
+   }else{
+    assert.equal(outcome,'mistake');assert(dt<5000,'fall is immediate, not time: '+dt);
+   }
+  }
   if(mode.type==='peg'&&!wins){
    assert.equal(await verdict.getAttribute('data-outcome'),'time','a timed-out board must not be mislabelled as a bad jump');
    const dt=await p.evaluate(()=>performance.now())-playAt;
@@ -538,6 +592,17 @@ try {
     assert.deepEqual(await saved(),{best:mosaicFull.score});
     await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===0,'full second mosaic is unlocked');
    }
+  }else if(mode.type==='dazzle'){
+   assert.deepEqual(await dazzleMemory(),[null,null]);
+   await host.focus();await tap(16);await reach(async()=>await v('phase')===2&&await v('stage')===0,'full Dazzle first original route');
+   await clearDazzle(true);
+   const [fullSaved,records]=await dazzleMemory();
+   assert.equal(fullSaved,'1');assert(JSON.parse(records)['0']>0,'full run has a separate genuine record');
+   assert((await saved()).best>0,'only full play updates the encyclopedia best score');
+   await reach(async()=>await v('phase')===2&&await v('stage')===1,'full Dazzle second course');
+   await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),false);await act(card);
+   await reach(async()=>await v('phase')===0,'return to the full Dazzle title');
+   await host.focus();await tap(16);await reach(async()=>await v('phase')===2&&await v('stage')===1,'full Dazzle resumes after a page reload');
   }else if(mode.type==='peg'){
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),pegKey),null);
    await tap(16);await reach(async()=>await v('phase')===1,'read the original A instructions');

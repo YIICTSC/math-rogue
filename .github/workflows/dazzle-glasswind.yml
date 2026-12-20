@@ -1,7 +1,14 @@
 name: Dazzle Dash Glasswind verification
 on:
   push:
-    branches: [codex/dazzle-dash-glasswind-pilot]
+    branches: [main, codex/dazzle-dash-glasswind-pilot, 'codex/mini-game-rush-native-twenty-eight-dazzle*']
+    paths:
+      - '.github/workflows/dazzle-glasswind.yml'
+      - 'src/mini-games/after-school-rush/pocket/dazzle-glasswind/**'
+      - 'public/arcade/dazzle-glasswind/**'
+      - 'vendor/peter-brown-dazzle-dash/**'
+      - 'scripts/*dazzle-*'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

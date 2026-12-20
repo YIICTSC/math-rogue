@@ -34,7 +34,8 @@ export const INCHER_KEY='yard/pocket-incher' as const;
 export const GO_HOME_SPECIMEN_KEY='lab/pocket-go-home-specimen-lab' as const;
 export const TILES_MOSAIC_KEY='lab/pocket-tiles-mosaic' as const;
 export const STAR_PEG_KEY='lab/pocket-star-peg-solitaire' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY] as const;
+export const DAZZLE_GLASSWIND_KEY='yard/pocket-dazzle-glasswind' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -143,6 +144,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ 星灯の盤','Learning Rogue Star Lanterns','がくロ ほしのばん'),
   cue:loc('十字キーで移動。Aで星を選び、隣の星を飛び越えて中央に一つ残そう。Bで一手戻る。','Move with the D-pad, and use A to select and jump. Leave one star in the center. B undoes.','じゅうじで いどう。Aで ほしを えらんで とぶ。まんなかに ひとつ のこそう。Bで もどす。'),
   genre:'logic',icon:'gem',seconds:29,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:DAZZLE_GLASSWIND_KEY,chapter:3,game:{id:'pocket-dazzle-glasswind',
+  title:loc('学ロ 風渡り回廊','Learning Rogue Glasswind','がくロ かぜわたり かいろう'),
+  cue:loc('左右で走り、A長押しで谷を跳び越えよう。鍵を集めて、地面から出口へ！','Run left or right and hold A to leap across the gap. Find the key and reach the exit on the ground!','ひだり・みぎで はしる。Aを ながく おして たにを とびこえ、かぎを とって でぐちへ！'),
+  genre:'motion',icon:'wind',seconds:26,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

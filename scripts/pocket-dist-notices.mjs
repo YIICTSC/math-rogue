@@ -72,6 +72,9 @@ export const pocketDistributions = [
   { core: 'arcade/stellar-impact/core.wasm', required: true, notices: [
     'arcade/stellar-impact/COPYING.txt', 'arcade/stellar-impact/SOURCE.txt', 'arcade/stellar-impact/BUILD.txt',
   ] },
+  { core: 'arcade/dazzle-glasswind/core.wasm', required: true, notices: [
+    'arcade/dazzle-glasswind/COPYING.txt', 'arcade/dazzle-glasswind/SOURCE.txt', 'arcade/dazzle-glasswind/BUILD.txt',
+  ] },
   { core: 'arcade/star-peg-solitaire/core.wasm', required: true, notices: [
     'arcade/star-peg-solitaire/COPYING.txt', 'arcade/star-peg-solitaire/SOURCE.txt', 'arcade/star-peg-solitaire/BUILD.txt',
   ] },
