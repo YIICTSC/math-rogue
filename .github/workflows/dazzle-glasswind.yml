@@ -1,0 +1,20 @@
+name: Dazzle Dash isolated build
+on:
+  push:
+    branches: [codex/dazzle-dash-glasswind-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/peter-brown-dazzle-dash
+            scripts
+      - name: Build isolated native kernel
+        run: |
+          sh scripts/build-dazzle-glasswind.sh /tmp/dazzle.wasm
+          sha256sum /tmp/dazzle.wasm
+          printf 'DAZZLEWASM='; base64 -w0 /tmp/dazzle.wasm; printf '\n'
