@@ -50,6 +50,7 @@ jobs:
             src/mini-games/arduboy/arduboyDevice.css
             src/services/webAudioSession.ts
             src/types.ts
+            src/rpg/customHero.ts
             src/vite-env.d.ts
             public/arcade/german-whist-lantern-library/
             scripts/test-german-whist-lantern-library-browser.mjs
