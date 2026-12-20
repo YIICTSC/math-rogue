@@ -1,0 +1,4 @@
+Build this standalone no-import core with LLVM 18 / Ubuntu 24.04:
+CLANGXX=clang++-18 sh scripts/build-fast-aurora-circuit.sh public/arcade/fast-aurora-circuit/core.wasm
+
+Only vendor/byron-holldorf-fast/aurora-circuit.cpp and ring-rules.h are compiled.

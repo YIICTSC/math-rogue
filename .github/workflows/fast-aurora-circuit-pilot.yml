@@ -1,0 +1,32 @@
+name: Fast licensed Aurora Circuit proof
+on:
+  push:
+    branches: [codex/fast-aurora-circuit-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/byron-holldorf-fast
+            public/arcade/fast-aurora-circuit
+            scripts
+      - name: Build and verify the scoped BSD-3 angular gate rules
+        run: |
+          src="https://raw.githubusercontent.com/byronholldorf/Fast/cf43d131005e367aebff92d60526fb412cd2ce0f"
+          curl -fSsL --retry 3 "$src/LICENSE" > /tmp/fast-license
+          cmp /tmp/fast-license public/arcade/fast-aurora-circuit/COPYING.txt
+          cmp /tmp/fast-license vendor/byron-holldorf-fast/COPYING.txt
+          curl -fSsL --retry 3 "$src/src/main.cpp" > /tmp/fast-source
+          sed -n '373,405p' /tmp/fast-source > /tmp/fast-rule
+          grep -F '96+ship_size' /tmp/fast-rule
+          grep -F '128-ship_size-7' /tmp/fast-rule
+          grep -F 'boost+20' /tmp/fast-rule
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/byron-holldorf-fast/aurora-circuit.cpp
+          sh scripts/build-fast-aurora-circuit.sh /tmp/fast.wasm
+          sha256sum /tmp/fast.wasm
+          printf 'FAST_WASM_BASE64=';base64 -w0 /tmp/fast.wasm;echo
