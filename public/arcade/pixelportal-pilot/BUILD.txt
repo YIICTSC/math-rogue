@@ -1,0 +1,6 @@
+Reference build: LLVM/Clang 18.1.3 · Ubuntu 24.04.
+From the project source root:
+  sh scripts/build-pixelportal-pilot.sh /tmp/pixelportal.wasm
+  cmp /tmp/pixelportal.wasm public/arcade/pixelportal-pilot/core.wasm
+  node scripts/test-pixelportal-pilot-wasm.mjs /tmp/pixelportal.wasm
+The compiled module imports no browser or external symbols.

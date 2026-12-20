@@ -1,0 +1,25 @@
+name: PixelPortal native blueprint bootstrap
+on:
+  push:
+    branches: [codex/pixelportal-tidal-arches-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/jaguile6-pixelportal
+            public/arcade/pixelportal-pilot
+            scripts
+      - name: Compile the scoped momentum engine
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/jaguile6-pixelportal/tidal-arches.cpp
+          sh scripts/build-pixelportal-pilot.sh /tmp/pixelportal.wasm
+          sha256sum /tmp/pixelportal.wasm
+          printf 'PIXEL_WASM_BASE64='
+          base64 -w0 /tmp/pixelportal.wasm
+          echo
