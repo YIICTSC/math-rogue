@@ -26,9 +26,9 @@ import './after-school-rush.css';
 import './arcade.css';
 import './mix-rush.css';
 import './pocket/pocketOnly.css';
+import { RushTitle } from './RushTitle';
 
 // Compare only scores earned under native trials. Retired Rush saves are retained untouched.
-const TITLE_ICON = 'sprites/after-school-rush/menu-icon-microgame-rush-cast-v3.webp';
 const HALL = 'sprites/backgrounds/learning-rogue/event-hallway.webp';
 
 function readBest() {
@@ -94,7 +94,7 @@ function AfterSchoolRushScene({
   }
   const [pocketPalette,setPocketPalette]=useState(readPocketPalette);
   const togglePocketPalette=()=>{const next=pocketPalette==='original'?'pocket':'original';setPocketPalette(next);savePocketPalette(next);};
-  const [menu, setMenu] = useState<'home' | 'library'>('home');
+  const [menu, setMenu] = useState<'home' | 'start' | 'library'>('home');
   const [genre, setGenre] = useState<PocketGenre|undefined>();
   const [best, setBest] = useState(readBest);
   const l: Localize = (ja, en, hira) => translate(languageMode, [ja, en, hira]);
@@ -152,6 +152,7 @@ function AfterSchoolRushScene({
   }
 
   function launch(trialGenre?:PocketGenre){
+    setMenu("home");
     setQuizCorrect(null);
     setLearning({correct:0,answered:0});
     clockCue.current='';
@@ -308,14 +309,17 @@ function AfterSchoolRushScene({
               </button>;
             })}
           </div>
-        </section> : <section className="asr-title-card asr-pocket-title">
+        </section> : menu === 'home' ? (
+          <RushTitle l={l} title={title} onStart={() => setMenu('start')}
+            onLibrary={() => { setGenre(undefined); setMenu('library'); }} />
+        ) : <section className="asr-title-card asr-pocket-title">
           <div className="asr-title-copy">
-            <div className="asr-title-kicker"><img src={assetUrl(TITLE_ICON)} alt="" /><small>GAKURO POCKET / ARCADE</small></div>
-            <h1>{title}</h1>
-            <p>{l('Arduboyのゲームをアレンジ。8本ごとに問題でひと休み。出会った作品は図鑑から全編を遊べます。','Arduboy adaptations. Take a study break every 8 rounds and play the full games you encounter in the library.','Arduboyの ゲームを アレンジ。8ほんごとに もんだいで ひとやすみ。であった さくひんは ずかんで ぜんぺんを あそべる。')}</p>
+            <h1>{l('遊び方を選ぶ','Choose a mode','あそびかたを えらぶ')}</h1>
+            <p>{l('8本ごとに問題でひと休み。','Take a study break every 8 rounds.','8ほんごとに もんだいで ひとやすみ。')}</p>
             <div className="asr-menu">
-              <button type="button" className="asr-primary" data-gamepad-initial-choice onClick={()=>launch()}>{l('ミックスラッシュ','Mix Rush','ミックスラッシュ')}</button>
-              <button type="button" className="asr-secondary" onClick={()=>{setGenre(undefined);setMenu('library');}}>{l('お題図鑑','Game Library','おだいずかん')}</button>
+              <button type="button" className="asr-primary" data-gamepad-initial-choice onClick={() => launch()}>
+                {l('ミックスラッシュ','Mix Rush','ミックスラッシュ')}
+              </button>
             </div>
             <h2>{l('ジャンル別ステージ','Genre stages','ジャンルべつ ステージ')}</h2>
             <div className="asr-native-genres">

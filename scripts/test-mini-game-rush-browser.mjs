@@ -83,7 +83,7 @@ try{
  for(const [width,height] of [[320,568],[568,320]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,locale:'ja-JP'});
   await p.goto(url+'?lang=HIRAGANA',{waitUntil:'domcontentloaded',timeout:90_000});
-  await p.getByRole('button',{name:'おだいずかん',exact:true}).tap({timeout:90_000});
+  await p.getByRole('button',{name:'ずかん',exact:true}).tap({timeout:90_000});
   assert.equal(await p.locator('[data-asr-library-entry]').count(),expected.length);
   assert.equal(await p.locator('.asr-pocket-byline').count(),expected.length);
   assert.deepEqual(await statusClipping(p),[],'all kana author and status captions fit '+width+'×'+height);
@@ -96,7 +96,7 @@ try{
 
  for(const [w,h,touch] of [[1280,800,false],[390,844,true],[844,390,true],[568,320,true]]){
   const p=await browser.newPage({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch});
-  const errors=[];p.on('pageerror',error=>errors.push(error.message));p.setDefaultTimeout(18_000);
+  const errors=[];p.on('pageerror',error=>errors.push(error.message));p.setDefaultTimeout(process.env.QA_TITLE_ONLY==='1'?60_000:18_000);
   await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});
   await p.clock.pauseAt(new Date('2026-12-01T00:00:03Z'));
   await p.addInitScript(old=>{if(!sessionStorage.getItem('test-native-old-save')){
@@ -105,7 +105,9 @@ try{
   }},oldValues);
   await p.goto(url,{waitUntil:'domcontentloaded',timeout:90_000});
   const oldBytes=()=>p.evaluate(keys=>Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)])),Object.keys(oldValues));
-  const buttons=p.getByRole('button',{name:'お題図鑑',exact:true});
+  const buttons=p.getByRole('button',{name:'図鑑',exact:true});
+  const start=p.locator('[data-asr-open-start]');
+  const openStart=()=>act(start);
   const act=loc=>touch?loc.tap():loc.click();
   const reach=async(fn,label,max=240)=>{for(let i=0;i<max;i++){if(await fn())return;await p.clock.runFor(25);}throw Error('Never reached '+label);};
   const title=()=>p.getByRole('heading',{name:'ミニゲームラッシュ',exact:true});
@@ -120,16 +122,55 @@ try{
   assert.match(await p.locator('.asr-best').innerText(),/0$/,'Old scoring rules are not reported as native personal best');
   assert.deepEqual(await oldBytes(),oldValues);
   assert.equal(await p.getByRole('button',{name:/ストーリー|章一覧|練習/}).count(),0);
+  assert.equal(await p.locator('.asr-rush-menu button').count(),3);
+  const cover=p.locator('.asr-rush-illustration img');
+  await cover.evaluate(img=>img.decode());
+  assert.match(await cover.evaluate(img=>img.currentSrc),new RegExp('arduboy-title-'+(w<h?'portrait':'landscape')+'\\.webp$'));
+  const strips=p.locator('.asr-title-strip');
+  assert.deepEqual(await strips.evaluateAll(rows=>rows.map(row=>[
+   row.dataset.scrollDirection,
+   getComputedStyle(row.querySelector('.asr-title-strip-track')).animationDirection,
+  ])),[['left','normal'],['right','reverse']]);
+  const titleThumbnails=strips.locator('img');
+  assert.equal(await titleThumbnails.count(),48);
+  assert(await strips.evaluateAll(rows=>rows.every(row=>
+   row.querySelector('.asr-title-strip-track').scrollWidth*0.75>=row.clientWidth
+  )),'The incoming reel must cover the strip at the loop boundary');
+  await titleThumbnails.evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+  await p.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await p.locator('.asr-title-strip-track').first().evaluate(track=>getComputedStyle(track).animationName),'none');
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  if(output)await p.screenshot({path:join(output,'pocket-title-'+w+'.png')});
+  const about=p.getByRole('button',{name:'Arduboyとは'});
+  await act(about);
+  const dialog=p.getByRole('dialog',{name:'Arduboyとは'});
+  await dialog.waitFor();
+  assert.equal(await dialog.getByRole('link',{name:'Arduboy公式サイト'}).getAttribute('href'),'https://www.arduboy.com/');
+  assert.equal(await dialog.getByRole('link',{name:'作品別の出典・ライセンス'}).count(),1);
+  if(w===1280)await p.keyboard.press('Escape');
+  else await act(dialog.getByRole('button',{name:'閉じる'}));
+  await dialog.waitFor({state:'hidden'});
+  await p.waitForFunction(()=>document.activeElement?.textContent==='Arduboyとは');
+  await openStart();
   assert.equal(await p.locator('[data-pocket-stage]').count(),6);
   const starts=await p.locator('[data-pocket-stage],.asr-pocket-title .asr-menu button').evaluateAll(buttons=>buttons.map(b=>{
    const r=b.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
    return [b.getAttribute('data-pocket-stage')??b.textContent,r.height,b.contains(hit),r.top>=0&&r.bottom<=innerHeight];
   }));
   for(const [genre,height,hit,visible] of starts)assert(height>=44&&hit&&visible,'Reachable genre stage: '+genre+' at '+w+'×'+h+' '+JSON.stringify(starts));
-  if(output)await p.screenshot({path:join(output,'pocket-title-'+w+'.png')});
+  await goTitle();
   await act(buttons);
   assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length);
+  if(process.env.QA_TITLE_ONLY==='1'){
+   await goTitle();
+   await openStart();
+   await act(p.getByRole('button',{name:'ミックスラッシュ',exact:true}));
+   await p.locator('[data-asr-screen=ready]').waitFor();
+   await p.close();
+   console.log('PASS title, Arduboy dialog, Mix launch and library',w,h);
+   continue;
+  }
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
   for(const [genre,size] of [['action',15],['puzzle',29],['explore',11],['race',3],['sports',3],['care',7]]){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
@@ -148,7 +189,7 @@ try{
    Math.random=()=>seed/2**32;
    return seed;
   },cloud);
-  const mix=()=>act(p.getByRole('button',{name:'ミックスラッシュ',exact:true}));
+  const mix=async()=>{await openStart();await act(p.getByRole('button',{name:'ミックスラッシュ',exact:true}));};
   const cdp=touch?await p.context().newCDPSession(p):null;
   async function hold(mask){
    const key={1:'ArrowLeft',2:'ArrowRight',32:'x'}[mask];
@@ -222,6 +263,7 @@ try{
     const old=Math.random;window.__restoreRng=()=>{Math.random=old;delete window.__restoreRng;};
     Math.random=()=>seed/2**32;
    },cloud);
+   await openStart();
    await act(p.locator('[data-pocket-stage=care]'));
    await p.evaluate(()=>window.__restoreRng());
    const played=new Set();
