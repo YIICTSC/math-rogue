@@ -54,7 +54,7 @@ try{
   await p.goto(url,{waitUntil:'domcontentloaded'});
   const host=p.locator('.sirene-tide-lantern'),lcd=host.locator('canvas'),shell=host.locator('.arduboy-console');
   await host.waitFor();
-  const attr=n=>host.getAttribute('data-tide-'+n),v=async n=>Number(await attr(n));
+  const attr=n=>host.getAttribute('data-tide-'+n),v=async n=>{const a=await attr(n);assert.notEqual(a,null,'required state field '+n);return Number(a);};
   async function until(fn,label,n=200){for(let i=0;i<n;i++){if(await fn())return;await p.clock.runFor(17);}throw Error('No '+label);}
   const persist=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),store);
   const shot=async n=>{if(out)await p.screenshot({path:join(out,n+'-'+width+'x'+height+'.png')});};
@@ -120,7 +120,7 @@ try{
   await release(1,true);
   const phases=await matrix('gates');assert(phases.filter(g=>g[2]).length>=2);
   if(loses){
-   await shift(3,4,8,55);await shift(2,1,2,26);
+   await shift('y',4,8,55);await shift('x',1,2,26);
    await change(16);await p.clock.runFor(4900);await change(0,16);
    await until(async()=>await attr('phase')==='2','hazard depleted real oxygen');
    assert.equal(await v('hp'),0);assert.equal(await v('qualified'),0);
@@ -128,7 +128,7 @@ try{
    await shot('tide-hazard-defeat');
   }else{
    for(const [i,[x,y,tier]] of phases.entries())if(tier){
-    await shift(3,4,8,y);await shift(2,1,2,x-11);
+    await shift('y',4,8,y);await shift('x',1,2,x-11);
     if(i===0){
      await until(async()=>{const k=(await v('tick'))%30;return k>3&&k<17;},'weak tap beat gap');
      const before=await v('launches');await hold(32,2);await p.clock.runFor(350);
@@ -142,7 +142,7 @@ try{
     assert.equal(await v('open')&(1<<i),1<<i);assert.equal(await p.evaluate(()=>window.gameStats.plays),1);
     await shot('tide-lit-gate-'+i);
    }
-   await shift(3,4,8,await v('finish'));await shift(2,1,2,115);
+   await shift('y',4,8,await v('finish'));await shift('x',1,2,115);
    await until(async()=>await attr('phase')==='1','ringing the bell');
    assert.equal(await v('qualified'),1);assert((await v('score'))>0);
    await shot('tide-clear');
