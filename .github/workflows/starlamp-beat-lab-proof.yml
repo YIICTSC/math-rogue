@@ -1,0 +1,24 @@
+name: Starlamp Beat Lab rhythm prototype proof
+on:
+  push:
+    branches: [codex/pocket-starlamp-beat-lab]
+    paths: ['vendor/shiyouganai-starlamp-beat/**','scripts/*starlamp-beat-lab*','.github/workflows/starlamp-beat-lab-proof.yml']
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/shiyouganai-starlamp-beat/
+            scripts/build-starlamp-beat-lab.sh
+      - name: Build independent chart engine without imports
+        run: |
+          sh scripts/build-starlamp-beat-lab.sh /tmp/rhythm.wasm
+          STAR_BEAT_NATIVE=1 sh scripts/build-starlamp-beat-lab.sh /tmp/rhythm-native
+          sha256sum /tmp/rhythm.wasm
+          printf 'STAR_RHYTHM_WASM='
+          base64 -w0 /tmp/rhythm.wasm
+          printf '\n'
