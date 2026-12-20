@@ -1,3 +1,4 @@
+import { usePocketNativeAudio } from '../nativeAudio';
 import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
@@ -58,6 +59,7 @@ type Props={languageMode?:LanguageMode;palette?:IncherInk;embedded?:boolean;paus
 type View={scene:IncherScene;selected:number;unlocked:number;phase:number;key:boolean;paused:boolean};
 const initial:View={scene:'cover',selected:0,unlocked:1,phase:0,key:false,paused:false};
 export function IncherPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,renderDevice,onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd, body=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),queue=useRef<number[]>([]);
  const active=useRef(false),ended=useRef(false),audio=useRef<GreenhouseAudio|null>(null),controls=useRef<()=>void>(()=>{});
  const lastTouch=useRef({m:0,ms:-1000});
@@ -196,7 +198,7 @@ export function IncherPilot({languageMode='JAPANESE',palette='original',embedded
   {!embedded&&<header>{onBack&&<button type="button" onClick={onBack}>{t(C.back)}</button>}
    <h1>{t(C.title)} <small>{t(C.edition)}</small></h1>
    <button type="button" aria-pressed={music} onClick={()=>{
-    audio.current??=new GreenhouseAudio();void audio.current.set(!music).then(setMusic);
+    audio.current??=new GreenhouseAudio(pocketAudio);void audio.current.set(!music).then(setMusic);
    }}>{t(C.sound)}</button>
   </header>}
   <figure>{renderDevice?renderDevice(slots):<PocketDeviceFrame {...slots}/>}

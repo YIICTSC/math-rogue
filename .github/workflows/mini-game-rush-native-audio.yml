@@ -1,0 +1,35 @@
+name: Rush native cabinet audio
+on:
+  push:
+    branches: [main, 'codex/mini-game-rush-audio*', 'codex/mini-game-rush-visual*']
+    paths:
+      - 'src/mini-games/after-school-rush/**'
+      - 'src/services/audioService.ts'
+      - 'scripts/test-pocket-rush-native-audio*.mjs'
+      - 'scripts/fixtures/rush-native-audio.tsx'
+      - '.github/workflows/mini-game-rush-native-audio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rush-native-audio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/test-pocket-rush-native-audio.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-pocket-rush-native-audio-browser.mjs

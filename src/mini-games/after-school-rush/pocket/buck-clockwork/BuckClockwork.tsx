@@ -1,3 +1,4 @@
+import { nativeDestination, usePocketNativeAudio } from '../nativeAudio';
 import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
@@ -50,6 +51,7 @@ const padMask=()=>{
  return 0;
 };
 export function BuckClockwork({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,hostOwnsDeadline=false,getSfxLevel,onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd;
  const view=useRef<HTMLElement>(null),lcd=useRef<HTMLCanvasElement>(null);
  const engine=useRef<BuckCore|null>(null),io=useRef<{input:(n:number)=>void;clear:()=>void;rate:(n:number)=>void}|null>(null);
@@ -71,7 +73,7 @@ export function BuckClockwork({languageMode='JAPANESE',palette='original',embedd
    o.type='sine';o.frequency.setValueAtTime(frequency,t);
    v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.045*g+.0001,t+.018);
    v.gain.exponentialRampToValueAtTime(.0001,t+.17);
-   o.connect(v);v.connect(a.destination);o.start(t);o.stop(t+.185);
+   o.connect(v);v.connect(nativeDestination(pocketAudio, a));o.start(t);o.stop(t+.185);
   });
  }
  const change=(id:string,bit:number,down:boolean)=>{

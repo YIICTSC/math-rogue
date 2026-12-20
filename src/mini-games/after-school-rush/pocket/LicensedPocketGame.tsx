@@ -36,6 +36,7 @@ import { IncherPilot } from './incher/IncherPilot';
 import { StellarImpactPilot } from './stellar-impact/StellarImpactPilot';
 import { FloorFallPilot } from './floor-fall/FloorFallPilot';
 import { audioService } from '../../../services/audioService';
+import { usePocketNativeAudio } from './nativeAudio';
 import { SantaPackerPilot } from './santas-happy-little-packer/SantaPackerPilot';
 import { ReverseMermaidHockeyPilot } from './reverse-mermaid-hockey/ReverseMermaidHockeyPilot';
 import { KnightMovePilot } from './knight-move/KnightMovePilot';
@@ -51,6 +52,12 @@ type Props={id:WavePocketKey;onBack?:()=>void;seed?:number;embedded?:boolean;pau
  onPlayable?:()=>void;onTrialEnd?:(success:boolean)=>void;onScore?:(score:number)=>void;languageMode?:LanguageMode};
 
 export function LicensedPocketGame({id,onBack,embedded=false,paused,seed,palette='original',onPlayable,onTrialEnd,onScore,languageMode='JAPANESE'}:Props) {
+ const scope=usePocketNativeAudio();
+ const getNativeSfxLevel=()=>{
+  const audio=audioService.getRhythmAudioState();
+  // An output managed by the Rush provider applies the master level exactly once.
+  return audio.active&&audio.sfxVolume>0?(scope?1:audio.sfxVolume):0;
+ };
  return <div className="asr-licensed-pocket" data-licensed-pocket={id} data-pocket-palette={palette} data-licensed-embedded={embedded||undefined}>
   {id===BREAKOUT_KEY?
     <BreakoutVPilot onBack={onBack} embedded={embedded} paused={paused} onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} language={languageMode==='ENGLISH'?'en':'ja'}/>:
@@ -104,30 +111,30 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,seed,palette
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===MICROTD_GARDEN_LAB_KEY?
     <MicroTdGardenLab onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
-     getSfxLevel={()=>{const audio=audioService.getRhythmAudioState();return audio.active?audio.sfxVolume:0;}}
+     getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===TROLLY_FISH_CURRENT_KEY?
     <TrollyFishPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
-     getSfxLevel={()=>{const audio=audioService.getRhythmAudioState();return audio.active?audio.sfxVolume:0;}}
+     getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===DOWNDRAFT_SHAFT_KEY?
     <DownDraftShaft onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
-     getSfxLevel={()=>{const audio=audioService.getRhythmAudioState();return audio.active?audio.sfxVolume:0;}}
+     getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===PIXELPORTAL_TIDAL_ARCHES_KEY?
     <PixelPortalPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
-     getSfxLevel={()=>{const audio=audioService.getRhythmAudioState();return audio.active?audio.sfxVolume:0;}}
+     getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===BUCK_CLOCKWORK_KEY?
     <BuckClockwork onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
-     getSfxLevel={()=>{const audio=audioService.getRhythmAudioState();return audio.active?audio.sfxVolume:0;}}
+     getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===JELLIBOI_LANTERN_TIDE_KEY?
     <JelliBoiPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===ARDUBUGGY_LUNAR_RELAY_KEY?
     <ArduBuggyPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
-     getSfxLevel={()=>{const audio=audioService.getRhythmAudioState();return audio.active?audio.sfxVolume:0;}}
+     getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===BANANA_ROCKER_BALANCE_KEY?
     <BananaRockerBalance onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
@@ -142,7 +149,7 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,seed,palette
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===LAGUNITA_LAKESHORE_KEY?
     <LagunitaLakeshore onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
-     getSfxLevel={()=>{const audio=audioService.getRhythmAudioState();return audio.active?audio.sfxVolume:0;}}
+     getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===UNDERTOW_BEACON_KEY?
     <UndertowBeaconPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
@@ -178,7 +185,7 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,seed,palette
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===FLOOR_FALL_KEY?
     <FloorFallPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
-     getSfxLevel={()=>{const audio=audioService.getRhythmAudioState();return audio.active?audio.sfxVolume:0;}}
+     getSfxLevel={getNativeSfxLevel}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}/>:
    id===PACKER_KEY?
     <SantaPackerPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}

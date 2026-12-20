@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+import {microOpen,microRelease,microPrepareSecond} from './fixtures/microtd-garden-trial.mjs';
+
+const fixture='/rush-audio-fixture';
+const vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},logLevel:'error',
+  optimizeDeps:{noDiscovery:true,include:['react','react-dom/client','react/jsx-runtime','react/jsx-dev-runtime','lucide-react']},
+  server:{host:'127.0.0.1',port:0,hmr:false,watch:null},plugins:[{
+    name:'rush-audio-fixture',configureServer(server){server.middlewares.use(fixture,async(req,res)=>{
+      res.setHeader('content-type','text/html');
+      res.end(await server.transformIndexHtml(req.url??fixture,'<!doctype html><html><head><style>html,body,#root{width:100%;height:100%;margin:0;overflow:hidden}#open,#close{position:fixed;bottom:4px;left:4px;z-index:20}#close{left:105px}</style></head><body><div id="root"></div><script type="module" src="/scripts/fixtures/rush-native-audio.tsx"></script></body></html>'));
+    });},
+  }],
+});
+await vite.listen();
+const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});
+const addr='http://127.0.0.1:'+vite.httpServer.address().port+fixture;
+try{
+ const p=await browser.newPage({viewport:{width:1280,height:800}});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
+ await p.addInitScript(()=>{
+   // Existing Packer opt-in and MicroTD's real discovery together exercise two different native mixer families.
+   localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries:{'lab/pocket-santa-packer':{best:0}}}));
+   const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
+   AudioNode.prototype.connect=function(target,...args){
+     if(target instanceof AudioNode){let prior=links.get(this);if(!prior)links.set(this,prior=new Set());prior.add(target);}
+     return originalConnect.apply(this,[target,...args]);
+   };
+   function route(node,depth=0){
+     if(depth>8)return null;
+     for(const next of links.get(node)??[]){
+       if(next instanceof AudioDestinationNode)return node instanceof GainNode?node:null;
+       const found=route(next,depth+1);if(found)return found;
+     }
+     return null;
+   }
+   OscillatorNode.prototype.start=function(...args){
+     const bus=route(this);
+     if(bus)tones.push({bus,level:bus.gain.value,ctx:this.context});
+     return originalStart.apply(this,args);
+   };
+   window.rushNativeToneEvents=tones;
+ });
+ await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});
+ await p.clock.pauseAt(new Date('2026-12-01T00:00:01Z'));
+ await p.goto(addr,{waitUntil:'domcontentloaded'});
+ const tick=ms=>p.clock.runFor(ms);
+ const reach=async(check,why,limit=180)=>{
+   for(let i=0;i<limit;i++){if(await check())return;await tick(25);if(i%20===0)await new Promise(r=>setTimeout(r,0));}
+   throw Error('Never reached '+why);
+ };
+ const state=()=>p.evaluate(()=>{const {shellContext,...output}=window.rushAudio.observe();return output;});
+ const native=()=>p.evaluate(()=>{const ctx=window.rushAudio.observe().shellContext;return window.rushNativeToneEvents.filter(t=>t.ctx!==ctx).map(t=>[t.level,t.bus.gain.value,t.ctx.state]);});
+ const calls=()=>p.evaluate(()=>window.rushAudio.cues.slice());
+ const sound=js=>p.evaluate(js);
+ const cab=p.locator('.asr-native-cabinet'),game=p.locator('.microtd-garden-lab');
+ const phase=async(owner,x)=>reach(async()=>await owner.getAttribute('data-micro-phase')===String(x),'actual native screen '+x);
+ const play=async(keys)=>{for(const bit of keys){await p.keyboard.press(({1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'})[bit]);await tick(55);}};
+ const closeMusic=()=>p.getByRole('button',{name:'Leave Rush'}).click();
+ await p.locator('#open').click();
+ await p.getByRole('heading',{name:'Mini-game Rush',exact:true}).waitFor();
+ const home=await state();
+ assert(home.bgm>0,'lobby BGM active');
+ await sound(()=>{window.restoreAudioSeed=window.rushAudio.seed('lab/pocket-microtd-garden-lab');});
+ await p.getByRole('button',{name:'Mix Rush',exact:true}).click();
+ await sound(()=>window.restoreAudioSeed());
+ assert.equal(await cab.getAttribute('data-asr-phase'),'ready');
+ assert((await state()).bgm>0,'READY still has shell music');assert((await calls()).includes('ready'));
+ await reach(async()=>await cab.getAttribute('data-asr-phase')==='play','real native short handoff');
+ await phase(game,1);
+ assert.equal((await state()).bgm,0);assert.equal((await state()).mutedHtml,true);
+ assert.equal((await state()).rushSources,0,'any ready jingle is cancelled as cabinet takes audio');
+ await sound(()=>window.rushAudio.app.setSfxVolume(.31));
+ await game.focus();await play(microOpen);
+ await reach(async()=>(await native()).some(t=>Math.abs(t[0]-.31)<.01),'actual owned placement oscillators at chosen SE level');
+ await p.getByRole('button',{name:'Pause',exact:true}).click();
+ assert.equal((await state()).bgm,0);assert((await native()).every(t=>t[1]===0),'pause closes only native outputs');
+ await p.getByRole('button',{name:'Resume',exact:true}).click();
+ assert.equal((await state()).bgm,0);
+ await sound(()=>{window.rushAudio.app.setBgmMode('STUDY');window.rushAudio.app.setSfxVolume(0);});
+ const count=await native();await game.focus();await play(microRelease);
+ assert((await native()).every(t=>t[1]===0));assert.equal((await native()).length,count.length);
+ await reach(async()=>Number(await game.getAttribute('data-micro-tagged'))>0,'true native tag for discovery',240);
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setBgmVolume(.55);window.rushAudio.app.setSfxVolume(.5);});
+ assert.equal((await state()).bgm,0,'new BGM settings cannot reopen the shell in play');
+ await reach(async()=>await cab.getAttribute('data-asr-outcome')==='time','ordinary timed feedback',1300);
+ assert(!(await calls()).includes('count'),'Rush countdown suppressed only in native play');assert(!(await calls()).includes('time'),'no shell verdict over the shown cabinet');
+ assert.equal((await state()).bgm,0,'native result keeps the shell silent');
+ await reach(async()=>await cab.getAttribute('data-asr-phase')==='ready','true return to the next READY');
+ assert(Math.abs((await state()).bgm-.55)<.01,'next READY restores configured shell music');
+ assert((await native()).every(t=>t[1]===0||t[2]==='closed'),'native finish tails cannot leak into the shell');
+ await p.getByRole('button',{name:'Pause',exact:true}).click();
+ await p.getByRole('button',{name:'Title',exact:true}).click();
+ await p.getByRole('button',{name:'Game Library',exact:true}).click();
+ assert((await state()).bgm>0,'library shell music restored');
+ const micro=p.locator('[data-asr-library-entry="lab/pocket-microtd-garden-lab"]');
+ assert(!(await micro.isDisabled()),'real short run unlocked actual full game');
+ await micro.click();await phase(game,0);
+ assert.equal((await state()).bgm,0);assert.equal((await state()).mutedHtml,true);
+ await game.focus();await play([16,16,16]);
+ await reach(async()=>(await native()).some(t=>Math.abs(t[0]-.5)<.01),'native full-game placement effect is audible');
+ await p.locator('[data-asr-library-back]').click();
+ await p.getByRole('heading',{name:'Game Library',exact:true}).waitFor();
+ assert(Math.abs((await state()).bgm-.55)<.01);
+ const packer=p.locator('[data-asr-library-entry="lab/pocket-santa-packer"]'), cargo=p.locator('.starlight-packer');
+ await packer.click();await cargo.waitFor();assert.equal((await state()).bgm,0);
+ const toggle=cargo.locator('header button[aria-pressed]');
+ await toggle.click();
+ await reach(async()=>await toggle.getAttribute('aria-pressed')==='true','native Packer toggle stays functional');
+ await reach(async()=>(await native()).some(t=>Math.abs(t[0]-.55)<.01&&t[2]==='running'),'owned melody bus follows BGM level');
+ await sound(()=>window.rushAudio.app.setBgmMode('STUDY'));
+ assert((await native()).filter(t=>Math.abs(t[0]-.55)<.01).every(t=>t[1]===0),'BGM off mutes native melody');
+ await cargo.focus();
+ await play([16]);await reach(async()=>await cargo.getAttribute('data-packer-page')==='route','Native Packer route menu');
+ await play([16]);await reach(async()=>await cargo.getAttribute('data-packer-page')==='level','Native Packer packing board');
+ await play([16]);await reach(async()=>await cargo.getAttribute('data-packer-phase')==='1','Packer actually picks an item');
+ await play([16]);await reach(async()=>Number(await cargo.getAttribute('data-packer-filled'))>0,'Packer actually places the item');
+ await reach(async()=>(await native()).some(t=>Math.abs(t[0]-.5)<.01&&t[2]==='running'),'native Packer effect remains active with BGM off');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));
+ assert((await native()).every(t=>t[1]===0),'changing SFX level silences already-playing native effects');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.sibling(true);});
+ assert(Math.abs((await state()).bgm-.55)<.01,'owning Rush silence cannot mute a separate higher-priority BGM scene');
+ await sound(()=>window.rushAudio.sibling(false));
+ assert.equal((await state()).bgm,0,'releasing higher scene retains cabinet exclusivity');
+ await closeMusic();
+ // Play a naturally winning short game. Its final chord must survive the in-place
+ // native feedback but end before the next shell prelude.
+ await p.locator('#open').click();
+ await p.getByRole('heading',{name:'Mini-game Rush',exact:true}).waitFor();
+ await sound(()=>{window.rushAudio.cues.length=0;window.rushAudio.app.setSfxVolume(.47);window.restoreAudioSeed=window.rushAudio.seed('lab/pocket-microtd-garden-lab');});
+ await p.getByRole('button',{name:'Mix Rush',exact:true}).click();await sound(()=>window.restoreAudioSeed());
+ await reach(async()=>await cab.getAttribute('data-asr-phase')==='play','new real native short play');
+ await phase(game,1);await game.focus();await play(microOpen);await play(microRelease);await phase(game,3);
+ await reach(async()=>await game.getAttribute('data-micro-phase')==='1','first winning route wave complete',450);await play(microPrepareSecond);await play(microRelease);await phase(game,3);
+ await reach(async()=>await cab.getAttribute('data-asr-outcome')==='clear','real native win feedback',450);
+ assert.equal((await state()).bgm,0);assert(!(await calls()).includes('clear'),'native cabinet only during winning finish');
+ assert((await native()).some(t=>Math.abs(t[0]-.47)<.01&&Math.abs(t[1]-.47)<.01&&t[2]==='running'),'owned final channel stays audible in native feedback');
+ await closeMusic();
+ const after=await state();assert(Math.abs(after.bgm-.55)<.01);assert.equal(after.track,'map');
+ assert((await native()).every(t=>t[1]===0||t[2]==='closed'),'unmount cannot leak cabinet audio');
+ assert.deepEqual(errors,[]);
+ console.log('PASS actual Rush short and real library/full cabinet audio, global levels/toggles, pause, prior scene restore, late playback, and unmount');
+}finally{await browser.close();await vite.close();}
