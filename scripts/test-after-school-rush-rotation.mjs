@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-const contents="export * from './src/mini-games/after-school-rush/engine';export * from './src/mini-games/after-school-rush/catalog';export * from './src/mini-games/after-school-rush/rushRotation';export * from './src/mini-games/after-school-rush/originals/signalLens';";
+const contents="export * from './src/mini-games/after-school-rush/engine';export * from './src/mini-games/after-school-rush/catalog';export * from './src/mini-games/after-school-rush/rushRotation';export * from './src/mini-games/after-school-rush/originals/signalLens';export * from './src/mini-games/after-school-rush/pocket/licensedEntries';";
 const bundle=await build({stdin:{contents,resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 assert.equal(E.CATALOG.length,240);
@@ -84,6 +84,7 @@ const wrongPlans={
  keyhole:[600,0], 'lost-name':[600,0], 'after-class-roll':[2750,0], 'memory-cover':[1800,0],
  'high-five':[120,0], 'quiet-zone':[700,0], 'bar-count':[1600,0],
 };
+const nativeKeys=new Set(E.LICENSED_POCKET_ENTRIES.map(entry=>entry.key));
 const display=(s,now)=>s.round.entry.game.mechanic.display(s.round.state,{now,before:now,dt:0});
 for(const seed of [0,1,12345,0xffffffff])for(const tierFloor of [1,33]){
  let ready=E.start({kind:'rush'},0,seed),seen=new Set();
@@ -91,7 +92,7 @@ for(const seed of [0,1,12345,0xffffffff])for(const tierFloor of [1,33]){
  // the scan without weakening the first-block reach assertion above.
  for(let j=0;j<tierFloor+coverageBlocks*16&&seen.size<8;j++,ready=advance(ready)){
   const e=ready.round.entry,id=e.game.id;
-  if(ready.run.number<tierFloor||e.game.action||seen.has(id)||['roof/hopper-spire-pilot','gym/pocket-breakout-v','lab/pocket-hollow-seeker','roof/pocket-flappy-ball','lab/pocket-waterline','yard/pocket-pawn-path','roof/pocket-rooftop-rescue','yard/pocket-cloudgarden','yard/pocket-maze-rider','lab/pocket-joinery','lab/pocket-light-greenhouse','roof/pocket-starcross','yard/pocket-research-rally','lab/pocket-montana','yard/pocket-pocketchi','gym/pocket-ardu-skiing','lab/pocket-logix'].includes(e.key))continue;
+  if(ready.run.number<tierFloor||e.game.action||seen.has(id)||nativeKeys.has(e.key))continue;
   seen.add(id);const playing=begin(ready);
   assert.equal(playing.tag,'play');
   assert.equal(tick(playing,ready.round.duration+1).outcome,'time','No-input never wins: '+id);
