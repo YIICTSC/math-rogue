@@ -57,7 +57,8 @@ export function newShaftDriver({p,host,cdp,touch,mode,reach}){
    }else{
     await play(shaftTrial,async()=>await v('breaks')>0);
     assert.equal(await v('breaks'),1);assert.equal(await v('qualified'),1);
-    await set(1);await pulse(3200);await set(0);await expect('phase',3);
+    // Stop precisely on the loss; the Rush feedback owns a short-lived cabinet.
+    await set(1);await expect('phase',3);await set(0);
    }
    assert.equal(await v('qualified'),1,'real shattering interaction');
   },
