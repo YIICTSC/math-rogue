@@ -45,7 +45,8 @@ export const JELLIBOI_LANTERN_TIDE_KEY='yard/pocket-jelliboi-lantern-tide' as co
 export const BUCK_CLOCKWORK_KEY='yard/pocket-buck-clockwork' as const;
 export const PIXELPORTAL_TIDAL_ARCHES_KEY='lab/pocket-pixelportal-tidal-arches' as const;
 export const DOWNDRAFT_SHAFT_KEY='yard/pocket-downdraft-shaft' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY] as const;
+export const TROLLY_FISH_CURRENT_KEY='yard/pocket-trolly-fish-lantern-current' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY,UNDERTOW_BEACON_KEY,LAGUNITA_LAKESHORE_KEY,OCTET_NIGHT_KEY,ARDUDEMON_STARVAULT_KEY,JELLIBOI_LANTERN_TIDE_KEY,BUCK_CLOCKWORK_KEY,PIXELPORTAL_TIDAL_ARCHES_KEY,DOWNDRAFT_SHAFT_KEY,TROLLY_FISH_CURRENT_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -198,6 +199,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ たて穴レスキュー','Learning Rogue Lantern Shaft','がくロ たてあなレスキュー'),
   cue:loc('左右で移動、Aでジャンプ、B長押しで急降下。点線の足場を2つ割り、矢印の出口へ！','Steer, tap A to hop, or hold B to plunge. Smash two dotted ledges and land at the marked exit!','ひだり・みぎで いどう、Aで ジャンプ。Bを おしたまま てんせんを 2つ こわして、やじるしへ！'),
   genre:'motion',icon:'gem',seconds:28,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:TROLLY_FISH_CURRENT_KEY,chapter:8,game:{id:'pocket-trolly-fish-lantern-current',
+  title:loc('学ロ 灯りの風便','Learning Rogue Lantern Current','がくロ あかりの かぜびん'),
+  cue:loc('上下で飛んで、光の箱を4つ続けて取ろう！ Aで能力切替、Bで使用。','Fly up and down and catch four light parcels in a row! A changes ability, B uses it.','うえ・したに とんで、あかりの はこを 4つ れんぞくで とろう！ Aで のうりょくを かえ、Bで つかう。'),
+  genre:'motion',icon:'gem',seconds:22,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

@@ -1,0 +1,9 @@
+Trolly Fish: Learning Rogue Lantern Current
+Original author: TEAM a.r.g. — MIT, copyright 2016.
+Pinned creator source: https://github.com/T-arg/ID-36-Trolly-Fish/tree/c0ab6628e65795fb8db2938a9158a38b326e1d75
+Adapted only from FISH_AB/powerups.h lines 211–240 (three-frame timers)
+and 429–457 (pass resets chain; catch increments; eight awards a bonus
+and resets the chain). See COPYING.txt.
+No original executable, artwork, sprites, fish, star positions, stage
+sequence, powers art, sound, font, menu, library or other code ships.
+The wind courier, stages, planes, sounds and shapes are all local originals.

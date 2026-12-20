@@ -1,0 +1,6 @@
+Reference compiler: Clang/LLVM 18.1.3 on Ubuntu 24.04.
+Run from the source tree root:
+  sh scripts/build-trolly-fish-pilot.sh /tmp/trolly-fish.wasm
+  cmp /tmp/trolly-fish.wasm public/arcade/trolly-fish-pilot/core.wasm
+  node scripts/test-trolly-fish-pilot-wasm.mjs /tmp/trolly-fish.wasm
+No imported symbols or original binaries.

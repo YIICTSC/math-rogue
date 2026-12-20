@@ -52,6 +52,11 @@ on:
       - 'scripts/fixtures/buck-clockwork-rush-driver.mjs'
       - 'vendor/jaychugstein-buck-off/**'
       - 'public/arcade/buck-clockwork/**'
+      - 'scripts/test-trolly-fish-pilot-*.mjs'
+      - 'scripts/build-trolly-fish-pilot.sh'
+      - 'scripts/fixtures/trolly-fish-route.mjs'
+      - 'vendor/team-arg-trolly-fish/**'
+      - 'public/arcade/trolly-fish-pilot/**'
       - 'scripts/test-downdraft-shaft-*.mjs'
       - 'scripts/build-downdraft-shaft.sh'
       - 'scripts/generate-downdraft-oracle.mjs'
@@ -141,6 +146,7 @@ jobs:
       - run: node scripts/test-lagunita-lakeshore-wasm.mjs
       - run: node scripts/test-octet-night-pilot-wasm.mjs public/arcade/octet-night-pilot/core.wasm
       - run: node scripts/test-jelliboi-pilot-wasm.mjs public/arcade/jelliboi-pilot/core.wasm
+      - run: node scripts/test-trolly-fish-pilot-wasm.mjs public/arcade/trolly-fish-pilot/core.wasm
       - run: node scripts/test-downdraft-shaft-wasm.mjs public/arcade/downdraft-shaft/core.wasm
       - run: node scripts/test-pixelportal-pilot-wasm.mjs public/arcade/pixelportal-pilot/core.wasm
       - name: Verify the reproducible ArduDemon kernel
@@ -187,7 +193,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
   octet-kernel:
-    name: Octet Night, JelliBoi, Buck Off, PixelPortal and DownDraft exact WASM (Ubuntu 24.04)
+    name: Octet Night, JelliBoi, Buck Off, PixelPortal, DownDraft and Trolly Fish exact WASM (Ubuntu 24.04)
     # Match the compiler host of the independently audited original port.
     # ubuntu-latest now resolves to Ubuntu 26.04 and emits different WASM bytes.
     runs-on: ubuntu-24.04
@@ -203,6 +209,8 @@ jobs:
             public/arcade/jelliboi-pilot
             vendor/jaychugstein-buck-off
             public/arcade/buck-clockwork
+            vendor/team-arg-trolly-fish
+            public/arcade/trolly-fish-pilot
             vendor/tonym128-downdraft
             public/arcade/downdraft-shaft
             vendor/jaguile6-pixelportal
@@ -251,6 +259,21 @@ jobs:
           node scripts/generate-downdraft-oracle.mjs "$RUNNER_TEMP/downdraft-original.ino" "$RUNNER_TEMP/downdraft-oracle.cpp"
           g++ -std=c++17 -O2 -Wall -Wextra -Werror "$RUNNER_TEMP/downdraft-oracle.cpp" -o "$RUNNER_TEMP/downdraft-oracle"
           node scripts/test-downdraft-shaft-wasm.mjs "$RUNNER_TEMP/downdraft.wasm" "$RUNNER_TEMP/downdraft-oracle"
+      - name: Match exact Trolly Fish bytes and its scoped timer and streak rules
+        run: |
+          src='https://raw.githubusercontent.com/T-arg/ID-36-Trolly-Fish/c0ab6628e65795fb8db2938a9158a38b326e1d75'
+          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/trolly-author-license"
+          cmp "$RUNNER_TEMP/trolly-author-license" vendor/team-arg-trolly-fish/COPYING.txt
+          cmp "$RUNNER_TEMP/trolly-author-license" public/arcade/trolly-fish-pilot/COPYING.txt
+          curl -fSsL --retry 3 "$src/FISH_AB/powerups.h" > "$RUNNER_TEMP/trolly-author-rules"
+          sed -n '211,240p;429,457p' "$RUNNER_TEMP/trolly-author-rules" > "$RUNNER_TEMP/trolly-author-bounded"
+          grep -F 'everyXFrames(3)' "$RUNNER_TEMP/trolly-author-bounded"
+          grep -F '++streak' "$RUNNER_TEMP/trolly-author-bounded"
+          grep -F 'streak = 0' "$RUNNER_TEMP/trolly-author-bounded"
+          grep -F 'streak >= 8' "$RUNNER_TEMP/trolly-author-bounded"
+          CLANGXX=clang++-18 sh scripts/build-trolly-fish-pilot.sh "$RUNNER_TEMP/trolly-fish.wasm"
+          cmp "$RUNNER_TEMP/trolly-fish.wasm" public/arcade/trolly-fish-pilot/core.wasm
+          node scripts/test-trolly-fish-pilot-wasm.mjs "$RUNNER_TEMP/trolly-fish.wasm"
   # Keep the existing stable required check name. No failed or skipped shard can
   # make this gate pass, and this workflow does not touch production Pages.
   verify:

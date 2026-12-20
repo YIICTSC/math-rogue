@@ -15,6 +15,7 @@ import {octetDriver} from './fixtures/octet-night-rush-browser-driver.mjs';
 import {lakeshoreDriver} from './fixtures/lake-rush-browser-driver.mjs';
 import {selectNaturalRushCases} from './fixtures/pocket-natural-shards.mjs';
 import {newShaftDriver,shaftSave,shaftSettings} from './fixtures/downdraft-shaft-rush-driver.mjs';
+import {steerCourier,parseCourier} from './fixtures/trolly-fish-route.mjs';
 const {instance:{exports:mosaicRules}}=await WebAssembly.instantiate(await readFile('public/arcade/tiles-mosaic/core.wasm'));
 const mosaicFull=tileRoute(mosaicRules),mosaicShort=tileRoute(mosaicRules,0,true);
 import {winJump,loseJump} from './fixtures/jump-boy-2-tape.mjs';
@@ -82,12 +83,13 @@ try {
   {id:'yard/pocket-octet-night',shell:'.octet-night-pilot',type:'octet',attr:'data-oc-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-oc-control',title:'[data-oc-phase="0"]',titleName:'Octet Night',author:'Fran J. Alvarez'},
   {id:'yard/pocket-jelliboi-lantern-tide',shell:'.jelliboi-pilot',type:'jelliboi',attr:'data-jl-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-jl-control',title:'[data-jl-phase="0"]',titleName:'JelliBoi',author:'FreezingSnail'},
   {id:'yard/pocket-lagunita-lakeshore',shell:'.lagunita-lakeshore',type:'lagunita',attr:'data-lake-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-lake-control',title:'[data-lake-phase="0"]',titleName:'Lagunita',author:'Renato Grottesi / Guus Sliepen'},
+  {id:'yard/pocket-trolly-fish-lantern-current',shell:'.trolly-fish-pilot',type:'trolly',attr:'data-tf-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-tf-control',title:'[data-tf-phase="0"]',titleName:'Trolly Fish',author:'TEAM a.r.g.'},
   {id:'yard/pocket-downdraft-shaft',shell:'.downdraft-shaft',type:'downdraft',attr:'data-down-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-down-control',title:'[data-down-phase="0"]',titleName:'DownDraft',author:'Tony Mamacos'},
   {id:'lab/pocket-pixelportal-tidal-arches',shell:'.pixelportal-pilot',type:'pixelportal',attr:'data-pa-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-pa-control',title:'[data-pa-phase="0"]',titleName:'PixelPortal',author:'jaguile6'},
   {id:'yard/pocket-buck-clockwork',shell:'.buck-clockwork',type:'buck',attr:'data-buck-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-buck-control',title:'[data-buck-phase="0"]',titleName:'Buck Off',author:'jaychugstein'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>mode.type!=='downdraft').map(mode=>[w,h,t,wins,mode,false]));
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -117,6 +119,11 @@ try {
  for(const [w,h,touch,win] of [[1280,800,false,true],[568,320,true,true],[844,390,true,false]])pairs.push([w,h,touch,win,downMode,false]);
  pairs.push([320,568,true,false,downMode,true]);
  pairs.push([390,844,true,false,downMode,true,false,true]);
+ const trollyMode=modes.find(mode=>mode.type==='trolly');
+ for(const [w,h,touch,win] of [[1280,800,false,true],[568,320,true,true],[844,390,true,false]])pairs.push([w,h,touch,win,trollyMode,false,!win]);
+ pairs.push([320,568,true,false,trollyMode,true]);
+ pairs.push([390,844,true,false,trollyMode,true,false,true]);
+ pairs.push([390,844,true,false,trollyMode,false,true,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -221,6 +228,27 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const trollySave='learning-rogue:trolly-fish-lantern-current:v1';
+  const trollyMemory=()=>p.evaluate(key=>localStorage.getItem(key),trollySave);
+  const trollyExpect=(k,want)=>reach(async()=>await attr(k)===String(want),'Lantern Current '+k+'='+want);
+  async function trollyTap(bit,ms,rest=17){
+   const release=await hold(bit);await p.clock.runFor(ms);await release();await p.clock.runFor(rest);
+  }
+  async function collectCourier(until){
+   for(let i=0;i<460&&await v('phase')===2&&!await until();i++){
+    const y=await v('y'),parcels=parseCourier(await attr('objects')),dir=steerCourier(y,parcels);
+    if(!dir){await p.clock.runFor(50);continue;}
+    const next=parcels.filter(o=>o.kind===0&&o.x>=18).sort((a,b)=>a.x-b.x)[0];
+    const frames=Math.min(4,Math.max(1,Math.floor((Math.abs(next.y-y)-1)/1.5)));
+    await trollyTap(dir,Math.ceil(frames*1000/60));
+   }
+  }
+  async function restCourier(){
+   for(let i=0;i<20&&Math.abs((await v('y'))-35)>1;i++){
+    const y=await v('y');await trollyTap(y<35?8:4,17);
+   }
+   assert(Math.abs((await v('y'))-35)<=1,'honest return to the empty middle lane');
+  }
   const shaft=mode.type==='downdraft'?newShaftDriver({p,host,cdp,touch,mode,reach}):null;
   const portalSave='learning-rogue:pixelportal-tidal-arches:v1';
   const portalMemory=()=>p.evaluate(key=>localStorage.getItem(key),portalSave);
@@ -534,6 +562,36 @@ try {
      assert.deepEqual(await saved(),{best:0});
     }
     assert.deepEqual(await buck.record(),activeTimeout?clockworkPacing:null,'a short session never writes a full stage or score');
+  }else if(mode.type==='trolly'){
+   await trollyExpect('phase',2);await host.focus();
+   assert.equal(await v('goal'),4);assert.equal(await v('chain-goal'),4);
+   assert.equal(await v('hits'),0);assert.equal(await attr('qualified'),null);assert.equal(await saved(),null);
+   if(unqualified){
+    if(browseOnly){
+     const before=await v('y');await trollyTap(4,26,19);
+     assert(await v('y')<before,'the real up control moves the courier');
+     await tap(32);await trollyExpect('powers',1);
+     assert(Number((await attr('timers')).split(',')[0])>0,'real Still ability is active');
+    }
+    assert.equal(await v('hits'),0);assert.equal(await attr('qualified'),null);assert.equal(await saved(),null);
+   }else{
+    if(width===568){await tap(32);await trollyExpect('powers',1);assert.equal(await saved(),null);}
+    await collectCourier(async()=>await v('hits')===1);
+    await trollyExpect('hits',1);await trollyExpect('chain',1);await trollyExpect('qualified',true);
+    await reach(async()=>!!(await saved()),'the first real parcel discovers the full courier');
+    if(wins){
+     await collectCourier(()=>false);await trollyExpect('phase',4);await trollyExpect('chain-best',4);
+     if(width===568)await trollyExpect('expired',1);
+    }else{
+     assert(activeTimeout,'this remains a live host-clock case rather than an invented failure');
+     if(browseOnly){
+      await restCourier();await trollyExpect('misses',1);await trollyExpect('chain',0);
+      await trollyExpect('chain-best',1);assert.equal(await v('hits'),1);
+     }
+     assert.equal(await v('phase'),2);
+    }
+   }
+   assert.equal(await trollyMemory(),null,'Rush never changes the full route selector');
   }else if(mode.type==='downdraft'){
    await shaft.expect('phase',1);await host.focus();
    assert.equal(await shaft.v('goal'),2);assert.equal(await shaft.v('lives'),2);
@@ -887,6 +945,14 @@ try {
    if(activeTimeout){assert(dt>=25_500&&dt<=27_000,'full 26 second trial at relaxed pace: '+dt);assert.equal(await buck.value('hits'),7);}
    else{assert(dt<6500,'three native mistakes happen before the host deadline: '+dt);assert.equal(await buck.value('strikes'),3);}
   }
+  if(mode.type==='trolly'&&!wins){
+   const dt=await p.evaluate(()=>performance.now())-playAt,outcome=await verdict.getAttribute('data-outcome');
+   assert.equal(outcome,'time','a safe, unfinished courier uses the real Rush deadline');
+   assert(dt>=21_500&&dt<=23_000,'courier has the full 22-second window: '+dt);
+   assert.equal(await attr('qualified'),unqualified?null:'true');
+   if(unqualified){assert.equal(await v('hits'),0);if(browseOnly)assert.equal(await v('expired'),1);}
+   else if(browseOnly){assert.equal(await v('hits'),1);assert.equal(await v('chain'),0);assert.equal(await v('chain-best'),1);}
+  }
   if(mode.type==='downdraft'&&!wins){
    const dt=await p.evaluate(()=>performance.now())-playAt,outcome=await verdict.getAttribute('data-outcome');
    assert.equal(outcome,'mistake','falling off without any lives is a real native loss, not timeout');
@@ -975,7 +1041,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -1039,6 +1105,24 @@ try {
     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);
     await reach(async()=>await buck.value('phase')===0&&await buck.value('stage')===1,'full shift saved after reopening');
     assert.equal((await buck.record()).best[0],score);
+   }
+  }else if(mode.type==='trolly'){
+   assert.equal(await trollyMemory(),null);
+   await host.focus();await tap(16);await trollyExpect('phase',1);
+   await tap(16);await trollyExpect('phase',2);await trollyExpect('stage',0);
+   assert.equal(await v('goal'),5);assert.equal(await v('chain-goal'),3,'full first route has independent delivery rules');
+   if(wins){
+    await collectCourier(()=>false);await trollyExpect('phase',4);
+    assert.equal(await trollyMemory(),'2');
+    await reach(async()=>(await saved()).best>0,'only full play records a score');
+    const best=(await saved()).best;
+    await tap(16);await trollyExpect('phase',2);await trollyExpect('stage',1);
+    if(!touch){
+     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);await trollyExpect('phase',0);
+     await host.focus();await tap(16);await trollyExpect('phase',1);await trollyExpect('unlocked',2);
+     await tap(2);await trollyExpect('selected',1);await tap(16);await trollyExpect('stage',1);
+     assert.equal((await saved()).best,best);
+    }
    }
   }else if(mode.type==='downdraft'){
    assert.equal(await shaft.record(),null);

@@ -75,6 +75,9 @@ export const pocketDistributions = [
   { core: 'arcade/buck-clockwork/core.wasm', required: true, notices: [
     'arcade/buck-clockwork/COPYING.txt', 'arcade/buck-clockwork/SOURCE.txt', 'arcade/buck-clockwork/BUILD.txt',
   ] },
+  { core: 'arcade/trolly-fish-pilot/core.wasm', required: true, notices: [
+    'arcade/trolly-fish-pilot/COPYING.txt', 'arcade/trolly-fish-pilot/SOURCE.txt', 'arcade/trolly-fish-pilot/BUILD.txt',
+  ] },
   { core: 'arcade/downdraft-shaft/core.wasm', required: true, notices: [
     'arcade/downdraft-shaft/COPYING.txt', 'arcade/downdraft-shaft/SOURCE.txt', 'arcade/downdraft-shaft/BUILD.txt',
   ] },
