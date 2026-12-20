@@ -14,6 +14,7 @@ import MontanaStudyPilot from './montana/MontanaStudyPilot';
 import PocketchiPilot from './pocketchi/PocketchiPilot';
 import ArduSkiingPilot from './ardu-skiing/ArduSkiingPilot';
 import LogixPilot from './logix/LogixPilot';
+import { StellarImpactPilot } from './stellar-impact/StellarImpactPilot';
 import { FloorFallPilot } from './floor-fall/FloorFallPilot';
 import { audioService } from '../../../services/audioService';
 import { SantaPackerPilot } from './santas-happy-little-packer/SantaPackerPilot';
@@ -21,7 +22,7 @@ import { ReverseMermaidHockeyPilot } from './reverse-mermaid-hockey/ReverseMerma
 import { KnightMovePilot } from './knight-move/KnightMovePilot';
 import { RingPuzzlePilot } from './ring-puzzle/RingPuzzlePilot';
 import BreakoutVPilot from './breakout-v/BreakoutVPilot';
-import { HOLLOW_KEY, BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, CLOUD_KEY, ROOFTOP_KEY, MAZE_KEY, JOINERY_KEY, GREENHOUSE_KEY, STARCROSS_KEY, RALLY_KEY, MONTANA_KEY, POCKETCHI_KEY, SKIING_KEY, LOGIX_KEY, KNIGHT_KEY, HOCKEY_KEY, RING_KEY, PACKER_KEY, FLOOR_FALL_KEY, CLOUD_TRIAL_SEED, ROOFTOP_TRIAL_SEED, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
+import { HOLLOW_KEY, BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, CLOUD_KEY, ROOFTOP_KEY, MAZE_KEY, JOINERY_KEY, GREENHOUSE_KEY, STARCROSS_KEY, RALLY_KEY, MONTANA_KEY, POCKETCHI_KEY, SKIING_KEY, LOGIX_KEY, KNIGHT_KEY, HOCKEY_KEY, RING_KEY, PACKER_KEY, FLOOR_FALL_KEY, STELLAR_KEY, CLOUD_TRIAL_SEED, ROOFTOP_TRIAL_SEED, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
 import type {LanguageMode} from '../../../types';
 import { gameText } from '../copy';
 import type {PocketPalette} from './appearance';
@@ -80,6 +81,10 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,seed,palette
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} language={languageMode==='ENGLISH'?'en':'ja'}/>:
    id===LOGIX_KEY?
     <LogixPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+     onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
+     renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
+   id===STELLAR_KEY?
+    <StellarImpactPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}
      renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
    id===FLOOR_FALL_KEY?

@@ -14,6 +14,7 @@ on:
       - codex/mini-game-rush-native-twenty-release
       - codex/mini-game-rush-native-twenty-one-packer
       - codex/mini-game-rush-native-twenty-two-floor-fall
+      - codex/mini-game-rush-native-twenty-three-stellar
       - codex/pocket-pages-notice-restore
       - codex/mini-game-rush-pocket-next-wave-pages
       - codex/mini-game-rush-pocket-third-wave

@@ -1,0 +1,4 @@
+Stellar Impact © 2018 Athene Allen. MIT.
+Pinned source: https://github.com/gnargle/Stellar_Impact/blob/e56419cbbcf8e22e4633936d2acd0ddaf1bd87d6/player.h
+Pinned license: https://github.com/gnargle/Stellar_Impact/blob/e56419cbbcf8e22e4633936d2acd0ddaf1bd87d6/License.txt
+Only the directional, B-pulse cooldown and A Time Stop excerpts are retained. This Learning Rogue edition uses newly authored missions, hazards, story, backgrounds, pixel graphics and audio. No original ROM, sprites, sounds, LED logic, routes, stage assets, or opponent code is included.

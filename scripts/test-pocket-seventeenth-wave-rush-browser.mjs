@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import {writeFile,rm,mkdir} from 'node:fs/promises';
+import {writeFile,rm,mkdir,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
+import {victoryTape} from './fixtures/stellar-pilot-tape.mjs';
+const stellarBytes=await readFile('public/arcade/stellar-impact/core.wasm');
 const output=process.env.QA_OUTPUT??'tmp/pocket-four-new-proof';
 
 await mkdir(output,{recursive:true});
@@ -42,11 +44,12 @@ try {
   {id:'lab/pocket-ring-puzzle',shell:'.ring-puzzle-pilot',type:'ring',attr:'data-ring-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ring-control',title:'[data-ring-phase="0"]',titleName:'Ring Puzzle',author:'Skuratovich Sergey'},
   {id:'lab/pocket-floor-fall',shell:'.floor-fall-pilot',type:'floor',attr:'data-floor-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-floor-control',title:'[data-floor-phase="0"]',titleName:'Floor Fall',author:'Pharap'},
   {id:'lab/pocket-santa-packer',shell:'.starlight-packer',type:'packer',attr:'data-packer-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-packer-button',title:'[data-packer-page="cover"]',titleName:"Santa's Happy Little Packer",author:'Erwin Ried'},
+  {id:'roof/pocket-stellar-impact',shell:'.stellar-impact-pilot',type:'stellar',attr:'data-stellar-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-stellar-button',title:'[data-stellar-page="cover"]',titleName:'Stellar Impact',author:'Athene Allen'},
   {id:'lab/pocket-logix',shell:'.logix-pilot',type:'logix',attr:'data-logix-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-logix-button',title:'[data-logix-phase="0"]',titleName:'Logix',author:'Filmote'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
   .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
- pairs.push([320,568,true,false,modes.find(mode=>mode.type==='packer'),true]);
+ for(const type of ['packer','stellar'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  for(const [width,height,touch,wins,mode,unqualified] of pairs){
   const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch});
   p.setDefaultTimeout(12500);const errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -142,6 +145,31 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const stellarKey='learning-rogue:stellar-rescue:v1';
+  async function stellarTicks(n){
+   const target=(await v('ticks'))+n;
+   for(let i=0;i<(n+8)*24;i++){
+    const left=target-(await v('ticks'));if(left===0)return;assert(left>0,'Stellar clock overshot');
+    if((await v('phase'))>=2)throw Error('Stellar stopped before the expected tick '+target);
+    await p.clock.runFor(left>4?Math.floor((left-3)*1000/60):1);
+   }
+   throw Error('Stellar renderer never processed '+target);
+  }
+  async function flyStellar(trial){
+   const idle=await v('ticks'),sector=await v('sector');
+   assert(idle<30,'flight begins before the first original cooldown finishes');
+   const expected=victoryTape(stellarBytes,trial,sector,idle);
+   for(let i=0;i<expected.masks.length;){
+    const mask=expected.masks[i];let j=i+1;
+    while(j<expected.masks.length&&expected.masks[j]===mask)j++;
+    const up=mask?await hold(mask):null;
+    await stellarTicks(j-i);await up?.();i=j;
+   }
+   await reach(async()=>await v('phase')===2,'real original-cycle Stellar clear');
+   assert.equal(await v('shots'),expected.shots);
+   if(trial){assert.equal(await v('relays'),2);assert.equal(await v('hits'),expected.hits);assert((await v('uses'))>=1);}
+   return expected.score;
+  }
   const packerKey='learning-rogue:starlight-packer:v1';
   async function packerStart(){
    await tap(16);await reach(async()=>await v('phase')===1,'actual parcel carried');
@@ -219,6 +247,15 @@ try {
     await tap(2,325);await reach(async()=>await v('attempts')===3,'native flag gate 3');
     assert((await v('passes'))>=2);
    }
+  }else if(mode.type==='stellar'){
+   await reach(async()=>await attr('page')==='flight'&&await v('phase')===0,'actual Stellar rescue LCD');
+   assert.equal(await saved(),null,'an untouched Stellar flight is not discovery');
+   if(!unqualified){
+    if(wins){await flyStellar(true);}
+    else{const stopTime=await hold(16);await stellarTicks(1);await stopTime();assert.equal(await v('frozen'),1);}
+    assert.deepEqual(await saved(),{best:0},'real steering or Time Stop qualifies Stellar');
+   }
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),stellarKey),null,'Stellar trial never writes full edition progress');
   }else if(mode.type==='packer'){
    await reach(async()=>await attr('page')==='level'&&await v('phase')===0,'Packer sees the selectable parcels');
    assert.equal(await saved(),null,'an untouched Packer board is not qualified');
@@ -304,6 +341,10 @@ try {
   if(!wins)await reach(()=>verdict.isVisible(),'ordinary time-limit failure',2600);
   await verdict.waitFor();
   if(mode.type==='floor'&&!wins)assert.equal(await verdict.getAttribute('data-outcome'),'mistake','a native fall is not an artificial timeout');
+  if(mode.type==='stellar'&&!wins){
+   assert.equal(await verdict.getAttribute('data-outcome'),'mistake','Stellar must report its native 14-second rescue loss before the host time limit');
+   assert.equal(await v('phase'),3);assert((await v('ticks'))<=840);
+  }
   if(mode.type==='packer'&&!wins){
    assert.equal(await verdict.getAttribute('data-outcome'),'time','an unfinished Packer loses only to the Rush time limit');
    const dt=await p.evaluate(()=>performance.now())-playAt;
@@ -315,7 +356,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   console.log('PASS packer untouched 22-second timeout never qualifies before or after reload',width,height);continue;
+   console.log('PASS',mode.type,'untouched short timeout never qualifies before or after reload',width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
   assert.deepEqual(await p.evaluate(k=>Object.keys(JSON.parse(localStorage.getItem(k)||'{}').entries??{}),save),[cloud,mode.id]);
@@ -331,6 +372,18 @@ try {
   }else if(mode.type==='ski'){
    await tap(16);await reach(async()=>await attr('mode')==='course','full ski stage selection');
    await tap(16);await reach(async()=>await attr('mode')==='play','full live piste',300);
+  }else if(mode.type==='stellar'){
+   await tap(16);await reach(async()=>await attr('page')==='dock','full Stellar dock and four sector selection');
+   await tap(16);await reach(async()=>await attr('page')==='flight'&&await v('phase')===0,'full first Stellar flight');
+   if(!touch){
+    const score=await flyStellar(false);
+    assert.equal(await p.evaluate(k=>localStorage.getItem(k),stellarKey),'2');assert.deepEqual(await saved(),{best:score});
+    await tap(16);await reach(async()=>await v('sector')===1&&await v('phase')===0,'second Stellar sector is really unlocked');
+   }else{
+    const freeze=await hold(16);await stellarTicks(1);await freeze();await reach(async()=>await v('frozen')===1,'real Time Stop in full Stellar');
+    const world=await v('world'),x=await v('x'),go=await hold(2);await stellarTicks(9);await go();
+    assert.equal(await v('world'),world,'full world stays frozen');assert.equal(await v('x'),x+9,'full ship keeps moving');
+   }
   }else if(mode.type==='packer'){
    await tap(16);await reach(async()=>await attr('page')==='route','full sleigh route list');
    await tap(16);await reach(async()=>await attr('page')==='level'&&await v('phase')===0,'full first Packer board');

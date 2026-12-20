@@ -29,7 +29,8 @@ export const HOCKEY_KEY='gym/pocket-reverse-mermaid-hockey' as const;
 export const RING_KEY='lab/pocket-ring-puzzle' as const;
 export const PACKER_KEY='lab/pocket-santa-packer' as const;
 export const FLOOR_FALL_KEY='lab/pocket-floor-fall' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY] as const;
+export const STELLAR_KEY='roof/pocket-stellar-impact' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -118,6 +119,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ 灯りの地下水路','Learning Rogue Lamplit Cistern','がくロ あかりの ちかすいろ'),
   cue:loc('十字キーで一歩ずつ。崩れる床に気をつけ、灯りを2つともつけよう！','Tap the D-pad for each step. Mind the crumbling floor and light both lamps!','じゅうじキーで いっぽずつ。くずれる ゆかに きをつけ、あかりを 2つとも つけよう！'),
   genre:'logic',icon:'gem',seconds:20,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:STELLAR_KEY,chapter:8,game:{id:'pocket-stellar-impact',
+  title:loc('学ロ・星時計の救命航路','Learning Rogue Starlight Rescue','がくロ・ほしどけいの きゅうめい こうろ'),
+  cue:loc('十字キーで移動。Bのパルスで星を2つ救出し、Aの時間停止も使おう！','Steer with the D-pad. Rescue two stars with B pulses and use A to stop time!','じゅうじキーで いどう。Bで ほしを2つ たすけて、Aで じかんを とめよう！'),
+  genre:'motion',icon:'wind',seconds:16,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 
