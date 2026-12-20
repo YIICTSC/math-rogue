@@ -26,6 +26,6 @@ jobs:
           curl -fsS --retry 2 "$src/License.txt" -o /tmp/stellar-upstream/License.txt
           STELLAR_NATIVE=1 sh scripts/stellar-impact-build.sh /tmp/stellar-native
           sh scripts/stellar-impact-build.sh /tmp/stellar.wasm
-          node scripts/test-stellar-impact-native.mjs /tmp/stellar-native /tmp/stellar.wasm /tmp/stellar-upstream
           sha256sum /tmp/stellar.wasm
           if test -f public/arcade/stellar-impact/core.wasm; then cmp /tmp/stellar.wasm public/arcade/stellar-impact/core.wasm; else echo "STELLAR_WASM=$(base64 -w0 /tmp/stellar.wasm)"; fi
+          node scripts/test-stellar-impact-native.mjs /tmp/stellar-native /tmp/stellar.wasm /tmp/stellar-upstream

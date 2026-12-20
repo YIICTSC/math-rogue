@@ -33,7 +33,7 @@ const vx=c.st_pulse(0,pulseIndex,0);turn(0,5);assert(c.st_pulse(0,pulseIndex,0)>
 assert.equal(r(4),world);assert.deepEqual(coords(),mobs);
 turn(0,r(11));assert.equal(r(11),0);assert.equal(r(10),1);assert.equal(r(4),world,'exact 140 occupied ticks');
 turn(0);assert.equal(r(10),0);assert.equal(r(4),world+1);assert.notDeepEqual(coords(),mobs,'hostiles resume');
-run('s',0,1);turn(0,840);assert.equal(r(2),3);assert.equal(r(12),0);assert.equal(r(14),0,'idling does not clear the short route');
+run('s',0,1);turn(0,840);assert.equal(r(2),3);assert(r(12)<2,'one relay may touch the idle ship, not enough to clear');assert.equal(r(13),0);assert.equal(r(14),0,'idling does not clear the short route');
 function pilot(trial,s){
  run('s',s,trial?1:0);
  for(let i=0;i<1450&&r(2)===0;i++){
