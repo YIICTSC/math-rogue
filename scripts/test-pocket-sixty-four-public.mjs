@@ -1,0 +1,838 @@
+
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {mkdir} from 'node:fs/promises';
+import {chromium} from 'playwright';
+
+const pages='https://yiictsc.github.io/math-rogue/';
+const alias='https://learning-rogue.yishigeict.chatgpt.site/';
+const output='/tmp/pocket-sixty-four-live';
+const game='[data-mini-game-id="AFTER_SCHOOL_RUSH"]';
+const saved='learning-rogue:licensed-pocket-wave:v1';
+const recent='learning_rogue_recent_mini_game_v1';
+const rows=[["roof/hopper-spire-pilot","action","Hopper","OBONO"],["gym/pocket-breakout-v","action","Breakout-V","boochow"],["lab/pocket-hollow-seeker","explore","Hollow Seeker","OBONO"],["roof/pocket-flappy-ball","action","Flappy Ball","Chris Martinez / Scott Allen"],["lab/pocket-waterline","puzzle","Waternet","Willems Davy"],["yard/pocket-pawn-path","puzzle","Pawn Path","Fran J. Alvarez"],["yard/pocket-cloudgarden","care","Toyokumono","OBONO"],["roof/pocket-rooftop-rescue","action","Rooftop Rescue","Bert van’t Veer"],["yard/pocket-maze-rider","explore","Maze Rider","FreezingSnail"],["lab/pocket-joinery","puzzle","Chie Magari Ita","OBONO"],["lab/pocket-light-greenhouse","puzzle","Laser Maze","Frank van de Ven"],["roof/pocket-starcross","puzzle","PiCross","Press Play On Tape"],["yard/pocket-research-rally","race","ArduRacer","Tony Mamacos"],["lab/pocket-montana","puzzle","Montana","Frank van de Ven"],["yard/pocket-pocketchi","care","Pocketchi","Fran J. Alvarez"],["gym/pocket-ardu-skiing","sports","Ardu Skiing","Frank van de Ven"],["lab/pocket-logix","puzzle","Logix","Filmote"],["lab/pocket-knight-move","puzzle","Knight Move","OBONO"],["gym/pocket-reverse-mermaid-hockey","sports","Reverse Mermaid Hockey","TEAM a.r.g."],["lab/pocket-ring-puzzle","puzzle","Ring Puzzle","Skuratovich Sergey"],["lab/pocket-santa-packer","puzzle","Santa's Happy Little Packer","Erwin Ried"],["lab/pocket-floor-fall","puzzle","Floor Fall","Pharap"],["roof/pocket-stellar-impact","action","Stellar Impact","Athene Allen"],["yard/pocket-incher","explore","Incher","Dial (DLeinHellios)"],["lab/pocket-go-home-specimen-lab","puzzle","Go Home","Frank van de Ven"],["lab/pocket-tiles-mosaic","puzzle","Tiles","Frank van de Ven"],["lab/pocket-star-peg-solitaire","puzzle","Peg Solitaire","Frank van de Ven"],["yard/pocket-dazzle-glasswind","action","Dazzle Dash","Peter Brown"],["roof/pocket-jump-boy-2","action","Jump Boy 2","t-iwasaki"],["yard/pocket-tackle-box","care","Tackle Box","Matt Greer"],["lab/pocket-undertow-beacon","puzzle","Undertow","bitb4nger"],["yard/pocket-lagunita-lakeshore","care","Lagunita","Renato Grottesi / Guus Sliepen"],["yard/pocket-octet-night","care","Octet Night","Fran J. Alvarez"],["lab/pocket-ardudemon-starvault","explore","ArduDemon","Sublinear"],["yard/pocket-jelliboi-lantern-tide","explore","JelliBoi","FreezingSnail"],["yard/pocket-buck-clockwork","action","Buck Off","jaychugstein"],["lab/pocket-pixelportal-tidal-arches","puzzle","PixelPortal","jaguile6"],["yard/pocket-downdraft-shaft","action","DownDraft","Tony Mamacos"],["yard/pocket-trolly-fish-lantern-current","action","Trolly Fish","TEAM a.r.g."],["lab/pocket-banana-rocker","puzzle","Banana Rocker","Tommy (rockTronica)"],["yard/pocket-ardubuggy-lunar-relay","race","ArduBuggy","NonoNano"],["lab/pocket-microtd-garden-lab","puzzle","MicroTD","Miloslav Číž (drummyfish)"],["lab/pocket-fantasy-rampage","puzzle","Fantasy Rampage","TEAM a.r.g."],["lab/pocket-escaper-droid-mirror-archive","explore","Escaper Droid","TEAM a.r.g."],["yard/pocket-sirene-tide-lantern","action","Sirène","TEAM a.r.g."],["yard/pocket-fast-aurora-circuit","race","Fast","Byron Holldorf"],["lab/pocket-german-whist-lantern-library","puzzle","German Whist","Press Play On Tape"],["lab/pocket-mystic-balloon-canopy-lab","explore","Mystic Balloon","TEAM a.r.g."],["lab/pocket-rift-glowlane","explore","Rift","sub1inear"],["yard/pocket-poop-panic-puddle-park","care","Poop Panic","inajob"],["lab/pocket-catacomb-archive","explore","Catacombs of the Damned","James Howard"],["lab/pocket-farkle-classroom-dice","puzzle","Farkle","Press Play On Tape"],["lab/pocket-hashi-star-waterway","puzzle","Hashi","Sebastian Nowozin"],["lab/pocket-starlamp-beat-lab","action","Starlamp Beat","shiyouganai"],["yard/pocket-shadow-breeze-mail","action","Shadow Runner","TEAM a.r.g."],["lab/pocket-spark-chime-school","puzzle","Spark Chime","poevoid"],["lab/pocket-bangi-star-seeds","puzzle","Bangi","Ignacio Vina"],["lab/pocket-satellite-relay","puzzle","Satellite Relay Workshop","Freezing Snail"],["yard/pocket-rain-garden-relay","care","Rain Garden Relay","Press Play On Tape"],["lab/pocket-little-rook-studio","puzzle","Little Rook Chess","Oliver Kraus"],["yard/pocket-letterpress-paths","action","Turtle Bridge","Press Play On Tape"],["yard/pocket-clockwork-arc-lab","action","Devil Pendulum World 1.02","dima-78"],["lab/pocket-klondike-workshop","puzzle","Solitaire","Andy O’Neill / akkera102"],["yard/pocket-snowline-repair-cart","explore","MicroTank","Thomas Hartmann"]];
+const groups=[{"core":"arcade/farkle-classroom-dice/core.wasm","required":true,"notices":["arcade/farkle-classroom-dice/COPYING.txt","arcade/farkle-classroom-dice/SOURCE.txt","arcade/farkle-classroom-dice/BUILD.txt"]},{"core":"arcade/poop-panic-puddle-park/core.wasm","required":true,"notices":["arcade/poop-panic-puddle-park/COPYING.txt","arcade/poop-panic-puddle-park/SOURCE.txt","arcade/poop-panic-puddle-park/BUILD.txt"]},{"core":"arcade/shadow-breeze-mail/core.wasm","required":true,"notices":["arcade/shadow-breeze-mail/COPYING.txt","arcade/shadow-breeze-mail/SOURCE.txt","arcade/shadow-breeze-mail/BUILD.txt"]},{"core":"arcade/rain-garden-relay/core.wasm","required":true,"notices":["arcade/rain-garden-relay/COPYING.txt","arcade/rain-garden-relay/SOURCE.txt","arcade/rain-garden-relay/BUILD.txt"]},{"core":"arcade/satellite-relay/core.wasm","required":true,"notices":["arcade/satellite-relay/COPYING.txt","arcade/satellite-relay/SOURCE.txt","arcade/satellite-relay/BUILD.txt"]},{"core":"arcade/clockwork-arc-lab/core.wasm","required":true,"notices":["arcade/clockwork-arc-lab/COPYING.txt","arcade/clockwork-arc-lab/SOURCE.txt","arcade/clockwork-arc-lab/BUILD.txt"]},{"core":"arcade/letterpress-paths/core.wasm","required":true,"notices":["arcade/letterpress-paths/COPYING.txt","arcade/letterpress-paths/SOURCE.txt","arcade/letterpress-paths/BUILD.txt"]},{"core":"arcade/little-rook-studio/core.wasm","required":true,"notices":["arcade/little-rook-studio/COPYING.txt","arcade/little-rook-studio/SOURCE.txt","arcade/little-rook-studio/BUILD.txt"]},{"core":"arcade/bangi-star-seeds/core.wasm","required":true,"notices":["arcade/bangi-star-seeds/COPYING.txt","arcade/bangi-star-seeds/SOURCE.txt","arcade/bangi-star-seeds/BUILD.txt"]},{"core":"arcade/spark-chime-school/core.wasm","required":true,"notices":["arcade/spark-chime-school/COPYING.txt","arcade/spark-chime-school/SOURCE.txt","arcade/spark-chime-school/BUILD.txt"]},{"core":"arcade/starlamp-beat-lab/core.wasm","required":true,"notices":["arcade/starlamp-beat-lab/COPYING.txt","arcade/starlamp-beat-lab/SOURCE.txt","arcade/starlamp-beat-lab/BUILD.txt"]},{"core":"arcade/hashi-star-waterway/core.wasm","required":true,"notices":["arcade/hashi-star-waterway/COPYING.txt","arcade/hashi-star-waterway/SOURCE.txt","arcade/hashi-star-waterway/BUILD.txt"]},{"core":"arcade/catacomb-archive/core.wasm","required":true,"notices":["arcade/catacomb-archive/COPYING.txt","arcade/catacomb-archive/SOURCE.txt","arcade/catacomb-archive/BUILD.txt"]},{"core":"arcade/rift-glowlane/core.wasm","required":true,"notices":["arcade/rift-glowlane/COPYING.txt","arcade/rift-glowlane/SOURCE.txt","arcade/rift-glowlane/BUILD.txt"]},{"core":"arcade/mystic-balloon-canopy-lab/core.wasm","required":true,"notices":["arcade/mystic-balloon-canopy-lab/COPYING.txt","arcade/mystic-balloon-canopy-lab/SOURCE.txt","arcade/mystic-balloon-canopy-lab/BUILD.txt"]},{"core":"arcade/german-whist-lantern-library/core.wasm","required":true,"notices":["arcade/german-whist-lantern-library/COPYING.txt","arcade/german-whist-lantern-library/SOURCE.txt","arcade/german-whist-lantern-library/BUILD.txt"]},{"core":"arcade/hopper-pilot/core.wasm","required":true,"notices":["arcade/hopper-pilot/COPYING.txt","arcade/hopper-pilot/SOURCE.txt","arcade/hopper-pilot/BUILD.txt"]},{"core":"arcade/hollow-pilot/core.wasm","required":true,"notices":["arcade/hollow-pilot/COPYING.txt","arcade/hollow-pilot/SOURCE.txt","arcade/hollow-pilot/BUILD.txt"]},{"core":"arcade/breakout-v/core.wasm","required":true,"notices":["licenses/boochow-breakout-v-MIT.txt","arcade/breakout-v/BUILD.txt"]},{"core":"arcade/flappy-ball/core.wasm","required":true,"notices":["licenses/martinez-allen-flappy-ball-BSD-3-Clause.txt","arcade/flappy-ball/BUILD.txt"]},{"core":"arcade/pawn-path/core.wasm","required":true,"notices":["licenses/fran-alvarez-pawn-path-BSD-3-Clause.txt","arcade/pawn-path/BUILD.txt"]},{"core":"arcade/waterline-pilot/core.wasm","required":true,"notices":["arcade/waterline-pilot/COPYING.txt","arcade/waterline-pilot/SOURCE.txt","arcade/waterline-pilot/BUILD.txt"]},{"core":"arcade/cloudgarden-pilot/core.wasm","required":true,"notices":["arcade/cloudgarden-pilot/COPYING.txt","arcade/cloudgarden-pilot/SOURCE.txt","arcade/cloudgarden-pilot/BUILD.txt"]},{"core":"arcade/rooftop-rescue/core.wasm","required":true,"notices":["licenses/bert-veer-rooftop-rescue-MIT.txt","arcade/rooftop-rescue/SOURCE.txt"]},{"core":"arcade/maze-rider/core.wasm","required":true,"notices":["licenses/freezingsnail-maze-rider-MIT.txt","arcade/maze-rider/BUILD.txt","arcade/maze-rider/SOURCE.txt"]},{"core":"arcade/joinery-pilot/core.wasm","required":true,"notices":["arcade/joinery-pilot/COPYING.txt","arcade/joinery-pilot/SOURCE.txt","arcade/joinery-pilot/BUILD.txt"]},{"core":"arcade/laser-maze/core.wasm","required":true,"notices":["licenses/frank-van-de-ven-laser-maze-MIT.txt","arcade/laser-maze/SOURCE.txt","arcade/laser-maze/BUILD.txt"]},{"core":"arcade/starcross-pilot/core.wasm","required":true,"notices":["arcade/starcross-pilot/COPYING.txt","arcade/starcross-pilot/SOURCE.txt","arcade/starcross-pilot/BUILD.txt"]},{"core":"arcade/ardu-racer/core.wasm","required":true,"notices":["licenses/tony-mamacos-ardu-racer-MIT.txt","arcade/ardu-racer/SOURCE.txt","arcade/ardu-racer/BUILD.txt"]},{"core":"arcade/montana/core.wasm","required":true,"notices":["licenses/frank-van-de-ven-montana-MIT.txt","arcade/montana/SOURCE.txt","arcade/montana/BUILD.txt"]},{"core":"arcade/pocketchi-pilot/core.wasm","required":true,"notices":["arcade/pocketchi-pilot/COPYING.txt","arcade/pocketchi-pilot/SOURCE.txt","arcade/pocketchi-pilot/BUILD.txt"]},{"core":"arcade/ardu-skiing/core.wasm","required":true,"notices":["licenses/frank-van-de-ven-ardu-skiing-MIT.txt","arcade/ardu-skiing/SOURCE.txt","arcade/ardu-skiing/BUILD.txt"]},{"core":"arcade/logix-pilot/core.wasm","required":true,"notices":["arcade/logix-pilot/COPYING.txt","arcade/logix-pilot/SOURCE.txt","arcade/logix-pilot/BUILD.txt"]},{"core":"arcade/knight-move-pilot/core.wasm","required":true,"notices":["arcade/knight-move-pilot/COPYING.txt","arcade/knight-move-pilot/SOURCE.txt","arcade/knight-move-pilot/BUILD.txt"]},{"core":"arcade/reverse-mermaid-hockey/core.wasm","required":true,"notices":["arcade/reverse-mermaid-hockey/COPYING.txt","arcade/reverse-mermaid-hockey/SOURCE.txt","arcade/reverse-mermaid-hockey/BUILD.txt"]},{"core":"arcade/ring-puzzle-pilot/core.wasm","required":true,"notices":["arcade/ring-puzzle-pilot/COPYING.txt","arcade/ring-puzzle-pilot/SOURCE.txt","arcade/ring-puzzle-pilot/BUILD.txt"]},{"core":"arcade/santas-happy-little-packer/core.wasm","required":true,"notices":["arcade/santas-happy-little-packer/COPYING.txt","arcade/santas-happy-little-packer/SOURCE.txt","arcade/santas-happy-little-packer/BUILD.txt"]},{"core":"arcade/floor-fall-pilot/core.wasm","required":true,"notices":["arcade/floor-fall-pilot/LICENSE.txt","arcade/floor-fall-pilot/SOURCE.txt","arcade/floor-fall-pilot/BUILD.txt"]},{"core":"arcade/incher/core.wasm","required":true,"notices":["arcade/incher/COPYING.txt","arcade/incher/SOURCE.txt","arcade/incher/BUILD.txt"]},{"core":"arcade/stellar-impact/core.wasm","required":true,"notices":["arcade/stellar-impact/COPYING.txt","arcade/stellar-impact/SOURCE.txt","arcade/stellar-impact/BUILD.txt"]},{"core":"arcade/buck-clockwork/core.wasm","required":true,"notices":["arcade/buck-clockwork/COPYING.txt","arcade/buck-clockwork/SOURCE.txt","arcade/buck-clockwork/BUILD.txt"]},{"core":"arcade/trolly-fish-pilot/core.wasm","required":true,"notices":["arcade/trolly-fish-pilot/COPYING.txt","arcade/trolly-fish-pilot/SOURCE.txt","arcade/trolly-fish-pilot/BUILD.txt"]},{"core":"arcade/downdraft-shaft/core.wasm","required":true,"notices":["arcade/downdraft-shaft/COPYING.txt","arcade/downdraft-shaft/SOURCE.txt","arcade/downdraft-shaft/BUILD.txt"]},{"core":"arcade/pixelportal-pilot/core.wasm","required":true,"notices":["arcade/pixelportal-pilot/COPYING.txt","arcade/pixelportal-pilot/SOURCE.txt","arcade/pixelportal-pilot/BUILD.txt"]},{"core":"arcade/jelliboi-pilot/core.wasm","required":true,"notices":["arcade/jelliboi-pilot/COPYING.txt","arcade/jelliboi-pilot/SOURCE.txt","arcade/jelliboi-pilot/BUILD.txt"]},{"core":"arcade/fast-aurora-circuit/core.wasm","required":true,"notices":["arcade/fast-aurora-circuit/COPYING.txt","arcade/fast-aurora-circuit/SOURCE.txt","arcade/fast-aurora-circuit/BUILD.txt"]},{"core":"arcade/sirene-tide-lantern/core.wasm","required":true,"notices":["arcade/sirene-tide-lantern/COPYING.txt","arcade/sirene-tide-lantern/SOURCE.txt","arcade/sirene-tide-lantern/BUILD.txt"]},{"core":"arcade/escaper-droid-mirror-archive/core.wasm","required":true,"notices":["arcade/escaper-droid-mirror-archive/COPYING.txt","arcade/escaper-droid-mirror-archive/SOURCE.txt","arcade/escaper-droid-mirror-archive/BUILD.txt"]},{"core":"arcade/fantasy-rampage-four-lights/core.wasm","required":true,"notices":["arcade/fantasy-rampage-four-lights/COPYING.txt","arcade/fantasy-rampage-four-lights/SOURCE.txt","arcade/fantasy-rampage-four-lights/BUILD.txt"]},{"core":"arcade/microtd-garden-lab/core.wasm","required":true,"notices":["arcade/microtd-garden-lab/COPYING.txt","arcade/microtd-garden-lab/SOURCE.txt","arcade/microtd-garden-lab/BUILD.txt"]},{"core":"arcade/ardubuggy-lunar-relay/core.wasm","required":true,"notices":["arcade/ardubuggy-lunar-relay/COPYING.txt","arcade/ardubuggy-lunar-relay/SOURCE.txt","arcade/ardubuggy-lunar-relay/BUILD.txt"]},{"core":"arcade/banana-rocker-balance/core.wasm","required":true,"notices":["arcade/banana-rocker-balance/COPYING.txt","arcade/banana-rocker-balance/SOURCE.txt","arcade/banana-rocker-balance/BUILD.txt"]},{"core":"arcade/ardudemon-starvault/core.wasm","required":true,"notices":["arcade/ardudemon-starvault/COPYING.txt","arcade/ardudemon-starvault/SOURCE.txt","arcade/ardudemon-starvault/BUILD.txt"]},{"core":"arcade/octet-night-pilot/core.wasm","required":true,"notices":["arcade/octet-night-pilot/COPYING.txt","arcade/octet-night-pilot/SOURCE.txt","arcade/octet-night-pilot/BUILD.txt"]},{"core":"arcade/lagunita-lakeshore/core.wasm","required":true,"notices":["arcade/lagunita-lakeshore/COPYING.txt","arcade/lagunita-lakeshore/SOURCE.txt","arcade/lagunita-lakeshore/BUILD.txt"]},{"core":"arcade/undertow-beacon/core.wasm","required":true,"notices":["arcade/undertow-beacon/COPYING.txt","arcade/undertow-beacon/SOURCE.txt","arcade/undertow-beacon/BUILD.txt"]},{"core":"arcade/tackle-box-pilot/core.wasm","required":true,"notices":["arcade/tackle-box-pilot/COPYING.txt","arcade/tackle-box-pilot/SOURCE.txt","arcade/tackle-box-pilot/BUILD.txt"]},{"core":"arcade/jump-boy-2/core.wasm","required":true,"notices":["arcade/jump-boy-2/COPYING.txt","arcade/jump-boy-2/SOURCE.txt","arcade/jump-boy-2/BUILD.txt"]},{"core":"arcade/dazzle-glasswind/core.wasm","required":true,"notices":["arcade/dazzle-glasswind/COPYING.txt","arcade/dazzle-glasswind/SOURCE.txt","arcade/dazzle-glasswind/BUILD.txt"]},{"core":"arcade/star-peg-solitaire/core.wasm","required":true,"notices":["arcade/star-peg-solitaire/COPYING.txt","arcade/star-peg-solitaire/SOURCE.txt","arcade/star-peg-solitaire/BUILD.txt"]},{"core":"arcade/tiles-mosaic/core.wasm","required":true,"notices":["arcade/tiles-mosaic/COPYING.txt","arcade/tiles-mosaic/SOURCE.txt","arcade/tiles-mosaic/BUILD.txt"]},{"core":"arcade/go-home-specimen-lab/core.wasm","required":true,"notices":["arcade/go-home-specimen-lab/COPYING.txt","arcade/go-home-specimen-lab/SOURCE.txt","arcade/go-home-specimen-lab/BUILD.txt"]},{"core":"arcade/pocket-klondike-workshop/core.wasm","required":true,"notices":["arcade/pocket-klondike-workshop/SOURCE.txt","arcade/pocket-klondike-workshop/BUILD.txt","arcade/pocket-klondike-workshop/COPYING.txt"]},{"core":"arcade/snowline-repair-cart/core.wasm","required":true,"notices":["arcade/snowline-repair-cart/SOURCE.txt","arcade/snowline-repair-cart/BUILD.txt","arcade/snowline-repair-cart/COPYING.txt","arcade/snowline-repair-cart/NOTICE.txt"]}];
+const manifest={"arcade/hopper-pilot/core.wasm":"5a251e48f59e64018a3ac238acd970b6eb3c2df0","arcade/hopper-pilot/COPYING.txt":"3657729a686db9f9184055fb51b78417672e3849","arcade/hopper-pilot/SOURCE.txt":"58ebbd0d797ac21b4653298ee869fe6571110e37","arcade/hopper-pilot/BUILD.txt":"4df48b3a5c443e85d8781c7eb5f08dda24fca0d2","arcade/hollow-pilot/core.wasm":"48cfae1cbfb60401be75f333b4403dae7460fc20","arcade/hollow-pilot/COPYING.txt":"3657729a686db9f9184055fb51b78417672e3849","arcade/hollow-pilot/SOURCE.txt":"568e349b68242de7dd17d2831024f9a8dd80742c","arcade/hollow-pilot/BUILD.txt":"df18e62db9deef1a678f856baf53e7f043965b84","arcade/breakout-v/core.wasm":"452b31bf35f338796eb50be3e9bdfb8b0c1a0fd0","licenses/boochow-breakout-v-MIT.txt":"9ee3f675b13b913182c06459134b605d9d81bee2","arcade/breakout-v/BUILD.txt":"fe6857eb1adb9bc3fe71927bfa886ed6dc54f9f0","arcade/flappy-ball/core.wasm":"c210872773f9b3de0e4d2bc71d50ff83f02bd643","licenses/martinez-allen-flappy-ball-BSD-3-Clause.txt":"be1670d311cd7a1811c4c41a9e8998d928879690","arcade/flappy-ball/BUILD.txt":"f2b4dbe2380f36358442996327c12b2a8e806004","arcade/pawn-path/core.wasm":"7a3d53a69750d5b763b2faca4c67abfaf143bdb2","licenses/fran-alvarez-pawn-path-BSD-3-Clause.txt":"6a38b50ab4552acb5aaefeec9680edf63d074652","arcade/pawn-path/BUILD.txt":"eb5f8516b0ad9fd638ac24fb6f8d529813111611","arcade/waterline-pilot/core.wasm":"b02a4d19c3ac71227bd92164ee12697143476525","arcade/waterline-pilot/COPYING.txt":"da8ede189b5fe253e55a6262f8fc9ec92b611172","arcade/waterline-pilot/SOURCE.txt":"b4e9ea81e429e33a113981f2e2d566cdf15f3d3b","arcade/waterline-pilot/BUILD.txt":"eb71e8738f0dee4fbd89e9df2250c135c7ec68ff","arcade/cloudgarden-pilot/core.wasm":"b19a67254bfb0a546d7ebebaf17fd3f5fe2b8393","arcade/cloudgarden-pilot/COPYING.txt":"3657729a686db9f9184055fb51b78417672e3849","arcade/cloudgarden-pilot/SOURCE.txt":"a9b115014b133af51682ea6671d3042b06c61a01","arcade/cloudgarden-pilot/BUILD.txt":"d7abeeed6bd82602a1d7800264d8cb9da3f90d30","arcade/rooftop-rescue/core.wasm":"7165ce257089941e90b10fb110e537e6c73b45cc","licenses/bert-veer-rooftop-rescue-MIT.txt":"132a19e04fe8a96798aa9c06ea520f633be7d072","arcade/rooftop-rescue/SOURCE.txt":"19ed67eb3df6932f3ff7baf16803d12c491dab14","arcade/maze-rider/core.wasm":"8f955fc0f7a4d045551cfa5e163b2aa77c0e4c90","licenses/freezingsnail-maze-rider-MIT.txt":"7af9c95f2fcaec9a5470bf01774a29c5736dae66","arcade/maze-rider/BUILD.txt":"ecf2f8ef88a31d05c1444b90ab5cf4c1f118031d","arcade/maze-rider/SOURCE.txt":"9c33d32c86d11ff3bff09721997048f375996867","arcade/joinery-pilot/core.wasm":"29b115e506ea717f95e09bd54da8f76970abac25","arcade/joinery-pilot/COPYING.txt":"3657729a686db9f9184055fb51b78417672e3849","arcade/joinery-pilot/SOURCE.txt":"b340e2ae620ea416340db34f00fdfccbaca90f5d","arcade/joinery-pilot/BUILD.txt":"56ee480d74c94c013abd9c60fa5ddb0e8b6b29fe","arcade/laser-maze/core.wasm":"51d40033426718726e30f9febf6f6c80ce0e22ee","licenses/frank-van-de-ven-laser-maze-MIT.txt":"9887401fa858ccb8e9ca484ad8e4f27b79cba514","arcade/laser-maze/SOURCE.txt":"58be6a00d67c1c7174fa919a1f7ca95faefa6767","arcade/laser-maze/BUILD.txt":"34fc9ca7e7f6e71ff34de2f69894c357edde1a51","arcade/starcross-pilot/core.wasm":"0a1278923eeae4faa3fe3ec2b38d000365a11535","arcade/starcross-pilot/COPYING.txt":"71571dcf6371c49b06accff8f5e30c90a2d8c2c4","arcade/starcross-pilot/SOURCE.txt":"4ae0633a72ec89937b50cb61e6ac4b9d105bedb6","arcade/starcross-pilot/BUILD.txt":"b35d55f5eb72283873f4c47c9a6e360b71076362","arcade/ardu-racer/core.wasm":"c726ecce43382a9f9b379c01bb56488bdeb29f73","licenses/tony-mamacos-ardu-racer-MIT.txt":"1c18c132ce693514a17f3231e6c341beb52cee55","arcade/ardu-racer/SOURCE.txt":"940f6639114edc01f8e1728709c8f366c43f0ec3","arcade/ardu-racer/BUILD.txt":"15cef926ba74fbbfe62cdf3a7371e06d455df09e","arcade/montana/core.wasm":"d9a8d6ed9984d840f34210f4b172ef29eb9a7bae","licenses/frank-van-de-ven-montana-MIT.txt":"5fb80ca3f22bb69e8b17b06a1fd6813e170768bb","arcade/montana/SOURCE.txt":"e2527899d583a4aa94a32341edb0b8099b7bce18","arcade/montana/BUILD.txt":"1b02c2f75273b342e22be8302fd927726f547918","arcade/pocketchi-pilot/core.wasm":"9a4d9635070c01abb466abb81924c494a7ad8f2d","arcade/pocketchi-pilot/COPYING.txt":"5886fdb7d5303e18dd1da2fc6c64249dabf034b8","arcade/pocketchi-pilot/SOURCE.txt":"3233dc14999ba20831fe5a22641f892b75b1ff2c","arcade/pocketchi-pilot/BUILD.txt":"80b9da5b69dadadb5720cb719697b3e170ae31e7","arcade/ardu-skiing/core.wasm":"b5bcb9877211231742cc0c21cbafa0d674469f2b","licenses/frank-van-de-ven-ardu-skiing-MIT.txt":"5fb80ca3f22bb69e8b17b06a1fd6813e170768bb","arcade/ardu-skiing/SOURCE.txt":"94a43ea799231a96c385485272e36627523172e7","arcade/ardu-skiing/BUILD.txt":"c85387c6c54143dd359d49733dcd9851d14620f8","arcade/logix-pilot/core.wasm":"f2f8c7c6f0835b18f9d3ed77936d1d9c64c57ba7","arcade/logix-pilot/COPYING.txt":"e1977321f267b3b651e3f56a61c38ba3bb90f609","arcade/logix-pilot/SOURCE.txt":"e2101caf7234c499f3dc1f2924243855cea83715","arcade/logix-pilot/BUILD.txt":"462012b980a52952bd249778ad3be6e74639616a","arcade/knight-move-pilot/core.wasm":"52762cee90e044b45960894a584ce49d53d8727c","arcade/knight-move-pilot/COPYING.txt":"3657729a686db9f9184055fb51b78417672e3849","arcade/knight-move-pilot/SOURCE.txt":"896c6fbeb593cf01aa8212db0c23d687fd15e242","arcade/knight-move-pilot/BUILD.txt":"ec8c070cab8029a7ee91682058eb4e3622837670","arcade/reverse-mermaid-hockey/core.wasm":"6e9591218891cdf5f51c55c3f6e3389d74d6dfed","arcade/reverse-mermaid-hockey/COPYING.txt":"552626b3f708381770aa99ec85a47f118791cdbc","arcade/reverse-mermaid-hockey/SOURCE.txt":"a6b39429b436ea472da48f25b485568bba5b408c","arcade/reverse-mermaid-hockey/BUILD.txt":"2418f68419f3867dce85af9351981446dd10f34c","arcade/ring-puzzle-pilot/core.wasm":"9f9f829e0b892d95cc30e4d1a978e6a9e5ad3444","arcade/ring-puzzle-pilot/COPYING.txt":"6d7836a7bae1eb5e33311ec98cca9eceba3b3d61","arcade/ring-puzzle-pilot/SOURCE.txt":"e3808cf64fb43dadcc44dc3ab2c7889c7232c3da","arcade/ring-puzzle-pilot/BUILD.txt":"2aef7221795b0fd4b84c7c8b600639952c4ba5bb","arcade/santas-happy-little-packer/core.wasm":"a99d9b01370903e5376707a39f4cbbe17224bd69","arcade/santas-happy-little-packer/COPYING.txt":"a4948a71c62205e0c71c04df90a956c19b4cbe72","arcade/santas-happy-little-packer/SOURCE.txt":"a12593f546b50dd3adfa170e21e08ee1aea3791c","arcade/santas-happy-little-packer/BUILD.txt":"d2d32fa7b82fe46d7ba64ccd66edc54e9e6d2701","arcade/floor-fall-pilot/core.wasm":"eb0117f84158a70a18b3254d1b33de2dbfa2db34","arcade/floor-fall-pilot/LICENSE.txt":"261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64","arcade/floor-fall-pilot/SOURCE.txt":"1cb3b0ee6cd728936733a087cc3bb222eb70f077","arcade/floor-fall-pilot/BUILD.txt":"d10c302f6f0f4b9a2b1b774570e87df1eda29a35","arcade/incher/core.wasm":"cc12babfc7f406f8ddd38d2ae789dbc23e38e555","arcade/incher/COPYING.txt":"a99d5828623483af71291f8169c71b3e5f4f0ec5","arcade/incher/SOURCE.txt":"f0e6bb7867cb37aabe6c7f97d6f5ab0bd8612a0b","arcade/incher/BUILD.txt":"81465a53c5fc91ac8c6bf32d7c87bbd446ec28a6","arcade/stellar-impact/core.wasm":"85c17d4d27f8d68c9bb8dea9c261f89f1ca6bbca","arcade/stellar-impact/COPYING.txt":"cd5d45d14572a6d97ff74b580384ddb860a91f2b","arcade/stellar-impact/SOURCE.txt":"2682b58fe099c2115948f06d3bf55e04992f21bf","arcade/stellar-impact/BUILD.txt":"7dd79a2dcfad9585c37e6641db82456cbc3a2dc9","arcade/buck-clockwork/core.wasm":"84c3b2461ecc30b394b49380347b6938b4b7568e","arcade/buck-clockwork/COPYING.txt":"bd1560bca414c4fea38f5817508f22d29cd35d53","arcade/buck-clockwork/SOURCE.txt":"65a4fb73cab7ae595c456945f6a548aa04d53663","arcade/buck-clockwork/BUILD.txt":"2fe05bf50ba7d8173a8cf2fb00baccfe83836e23","arcade/trolly-fish-pilot/core.wasm":"c33d0587348ea33aad6aba31172998fe07d6555f","arcade/trolly-fish-pilot/COPYING.txt":"552626b3f708381770aa99ec85a47f118791cdbc","arcade/trolly-fish-pilot/SOURCE.txt":"ede2f6d7ccbd3cda26168af76d4420608bf9cee3","arcade/trolly-fish-pilot/BUILD.txt":"560753c63a5787ab7d8fc07469e3bfc4d6d9a949","arcade/downdraft-shaft/core.wasm":"9d21558319da6d1ccc74974403735fd921ee3152","arcade/downdraft-shaft/COPYING.txt":"1d817a5a6c0430efb8e0ecc5280511ce0fadbd03","arcade/downdraft-shaft/SOURCE.txt":"93a66f69a0c43f8498226e3915dd106cb7b8a651","arcade/downdraft-shaft/BUILD.txt":"1f653621c49736659171048e8ba04bb99538d52f","arcade/pixelportal-pilot/core.wasm":"b2b687e59db81e020729ed0d2870d0e83eb7a3ad","arcade/pixelportal-pilot/COPYING.txt":"9765c034895c995a210b1597e021e8f2e73fdc3a","arcade/pixelportal-pilot/SOURCE.txt":"c3b11370da6ffe1f8c9d9139fe46b0cba91782a8","arcade/pixelportal-pilot/BUILD.txt":"4100f0293084c4f1f6cfc04250bd72bf750e2bed","arcade/jelliboi-pilot/core.wasm":"dc8a3a718d512467f4eb3d18422c97f11b1abb27","arcade/jelliboi-pilot/COPYING.txt":"7af9c95f2fcaec9a5470bf01774a29c5736dae66","arcade/jelliboi-pilot/SOURCE.txt":"d9d66dbdd3b962aeacf13cc85cf916130ff959d2","arcade/jelliboi-pilot/BUILD.txt":"b4a2b907b9d72fb4b7ce72560d8bcc12c5c8c8f6","arcade/escaper-droid-mirror-archive/core.wasm":"2a4f57fcdf21bcfd80a5774f8dffdbbb83194746","arcade/escaper-droid-mirror-archive/COPYING.txt":"552626b3f708381770aa99ec85a47f118791cdbc","arcade/escaper-droid-mirror-archive/SOURCE.txt":"a253d06cf41e33fd7cdd40c98c2241fb0b4ceb96","arcade/escaper-droid-mirror-archive/BUILD.txt":"ab181ddd6c53e839bdc902c4e4d946683241b313","arcade/fantasy-rampage-four-lights/core.wasm":"eea2c54213ca807f68f34e0966f7deb56576fce2","arcade/fantasy-rampage-four-lights/COPYING.txt":"552626b3f708381770aa99ec85a47f118791cdbc","arcade/fantasy-rampage-four-lights/SOURCE.txt":"f00c258d71112e0e113c90514a947cec24cd250f","arcade/fantasy-rampage-four-lights/BUILD.txt":"7d420aebe99bb8980e9f5fe19929e22a465f1c73","arcade/microtd-garden-lab/core.wasm":"3b1317a29aebe8a82877bdf427d2bf468a7fe147","arcade/microtd-garden-lab/COPYING.txt":"1625c1793607996fcfc46420e8aa2f3d2b7efd1e","arcade/microtd-garden-lab/SOURCE.txt":"3fa34af1cc96d7fee469f13677021e160d82b3ee","arcade/microtd-garden-lab/BUILD.txt":"7c268e26f99b5d8d411ac6227b32e59613f03ec4","arcade/ardubuggy-lunar-relay/core.wasm":"7e127a73ef07bb035c77b048babdeb1ebd8364f8","arcade/ardubuggy-lunar-relay/COPYING.txt":"68a49daad8ff7e35068f2b7a97d643aab440eaec","arcade/ardubuggy-lunar-relay/SOURCE.txt":"60e1bf95e807c991a3709c87fa05749d7e402323","arcade/ardubuggy-lunar-relay/BUILD.txt":"893dcb80372a5e0eb0d372ce170ce157732f5d9c","arcade/banana-rocker-balance/core.wasm":"cffc158c78ecb46362ecd508fb31d665e2c2f432","arcade/banana-rocker-balance/COPYING.txt":"5c1c0c0c011e083042cd72ac6dd0752d0292af9e","arcade/banana-rocker-balance/SOURCE.txt":"816e90b0704eba751888bd74a474f185bb2acb06","arcade/banana-rocker-balance/BUILD.txt":"1772689dfdbd5aa83080da56cf019e82dd1e1d6d","arcade/ardudemon-starvault/core.wasm":"1265140ad991efcc09b18d997023bbd8b4a93308","arcade/ardudemon-starvault/COPYING.txt":"d9ded25aee5ad2cef1bb5425ccf72e899ca457cb","arcade/ardudemon-starvault/SOURCE.txt":"0e117e5a44981a4f5413f8f03ca19e474748403d","arcade/ardudemon-starvault/BUILD.txt":"ed8314de86b2ba3f3dcbbdecb1dcee0c089d8e5a","arcade/octet-night-pilot/core.wasm":"eba3c006672bb44fc21b4057064a88add3e6ae95","arcade/octet-night-pilot/COPYING.txt":"6a38b50ab4552acb5aaefeec9680edf63d074652","arcade/octet-night-pilot/SOURCE.txt":"5077fe05ed198cfab4a77258a7e8c627f3728ae7","arcade/octet-night-pilot/BUILD.txt":"5093ae5216926d3db8394884a503d22e0d08a893","arcade/lagunita-lakeshore/core.wasm":"3a97d97bc2b5233351ee120969bc9bc568592bba","arcade/lagunita-lakeshore/COPYING.txt":"c16405b237b7e698e78302764f9bd5f4e6016b7b","arcade/lagunita-lakeshore/SOURCE.txt":"c4a9836798b11dbf10232410cec0f58690f3803b","arcade/lagunita-lakeshore/BUILD.txt":"15fed865a32a1db8238d4d180ff3383416b30dcb","arcade/undertow-beacon/core.wasm":"5f849f7137d58f88119a9ca83c168acb505797aa","arcade/undertow-beacon/COPYING.txt":"9d3331ac5f60ceb7155043ede5da27cd9099bd22","arcade/undertow-beacon/SOURCE.txt":"74580dea092741d7f1fcfd83749704e0bd494924","arcade/undertow-beacon/BUILD.txt":"8680437426b8e7c802a2b64b5eb121c1295db462","arcade/tackle-box-pilot/core.wasm":"89fe8e06281f2e8e2182d952bdc11c4e17ab0d11","arcade/tackle-box-pilot/COPYING.txt":"b5d6ac92dd7e809f8b61e6204485568e5e195923","arcade/tackle-box-pilot/SOURCE.txt":"2de739581f7216877c747a40607fb7e742decefa","arcade/tackle-box-pilot/BUILD.txt":"addaef0a4959a036a8231b9b260a91c43991a56d","arcade/jump-boy-2/core.wasm":"ba4df4b5076e594fb36714c3714bf624210b6cab","arcade/jump-boy-2/COPYING.txt":"48fc72b1ba66c00690ad5c53a6f59c8c9460e00a","arcade/jump-boy-2/SOURCE.txt":"a5d2a3c275e264cbf0069bb4975243e94368259e","arcade/jump-boy-2/BUILD.txt":"a280288744701dd3595c4e2417f6c78f5b414e5d","arcade/dazzle-glasswind/core.wasm":"5cb26f712da93818329c493ec61952bc44c01e8a","arcade/dazzle-glasswind/COPYING.txt":"c640fe0f30827d40a13a31f1b4e8e5a1828b91eb","arcade/dazzle-glasswind/SOURCE.txt":"0c0f1d1174bc9ad5683e7707f57cc03cdd871efd","arcade/dazzle-glasswind/BUILD.txt":"067f66a82c92a70709bf4344873bdfb073235872","arcade/star-peg-solitaire/core.wasm":"5fd49fd553b1f3086743bc3f58f4f02e739d4b2d","arcade/star-peg-solitaire/COPYING.txt":"d411c1e28af4f33193a82d4ae3a325a55540c405","arcade/star-peg-solitaire/SOURCE.txt":"4b6d4ea129e15b629167861a2c3a8682a3a0734b","arcade/star-peg-solitaire/BUILD.txt":"ed80dc07423d983412d585d43973b54cd1d816ca","arcade/tiles-mosaic/core.wasm":"7ffab7013bb015b5c26f2d7a84f17627f015f564","arcade/tiles-mosaic/COPYING.txt":"5fb80ca3f22bb69e8b17b06a1fd6813e170768bb","arcade/tiles-mosaic/SOURCE.txt":"021432d9e44de3681d98abdd36d8b223720b37d5","arcade/tiles-mosaic/BUILD.txt":"216b845f9d7241bed8af493529f69caf283eabd9","arcade/go-home-specimen-lab/core.wasm":"29da63952e741b896c10ca90f6b60a799e0713f7","arcade/go-home-specimen-lab/COPYING.txt":"5fb80ca3f22bb69e8b17b06a1fd6813e170768bb","arcade/go-home-specimen-lab/SOURCE.txt":"2dea4b1d3708b050206257027a1c89edcc9c52e3","arcade/go-home-specimen-lab/BUILD.txt":"c9e9d60f89af9b9be012f313f3e180a5c44f62dd","arcade/fast-aurora-circuit/core.wasm":"3145d0cb2d131657edfb318509048b34af2e864c","arcade/fast-aurora-circuit/COPYING.txt":"d25377deb594ed9f88f4d4b3956d1ff89f294b33","arcade/fast-aurora-circuit/SOURCE.txt":"2c8d1bb4192102a41e559e4694ece3a3e3db83ac","arcade/fast-aurora-circuit/BUILD.txt":"66b8f923109b78580ad8a1f5ab7938af37049789","arcade/sirene-tide-lantern/core.wasm":"3cdf49c6b790fb2dfa3fc98fbbe95c59c3431303","arcade/sirene-tide-lantern/COPYING.txt":"552626b3f708381770aa99ec85a47f118791cdbc","arcade/sirene-tide-lantern/SOURCE.txt":"5beb192b67459358e535be922c4f49199990b688","arcade/sirene-tide-lantern/BUILD.txt":"0a9c59a77eccf15b950b31bd26f06017df4d49bf","arcade/mystic-balloon-canopy-lab/core.wasm":"361a7c08cbead97ea556fe128f936514b7138f83","arcade/mystic-balloon-canopy-lab/COPYING.txt":"552626b3f708381770aa99ec85a47f118791cdbc","arcade/mystic-balloon-canopy-lab/SOURCE.txt":"0bc4d86f6d592df65b12f3027f6b97892772c358","arcade/mystic-balloon-canopy-lab/BUILD.txt":"f256970330edad3aa14827c8752fc6663832a929","arcade/german-whist-lantern-library/core.wasm":"e3ec930b3062d8a0e8d9544e7fe93ebf8e3b40c5","arcade/german-whist-lantern-library/COPYING.txt":"71571dcf6371c49b06accff8f5e30c90a2d8c2c4","arcade/german-whist-lantern-library/SOURCE.txt":"ad89302f575252cdd857a5350736746a4d0665e2","arcade/german-whist-lantern-library/BUILD.txt":"1513bd20a9aedeaa09dab2bf1874bc2921529157","arcade/poop-panic-puddle-park/core.wasm":"013bfa53e4b46077378824df062c1cbc2f8df48c","arcade/poop-panic-puddle-park/COPYING.txt":"56740df33a8654ba0807ac87b39d1b5b117df75c","arcade/poop-panic-puddle-park/SOURCE.txt":"dae63faedb6e4e66efc21764e4f97bca546d5f1d","arcade/poop-panic-puddle-park/BUILD.txt":"d69fe9e7452f628a576e4310bcf27570ccde866b","arcade/rift-glowlane/core.wasm":"789d7b31708832e5d171c6a32b003bf141aaa5b4","arcade/rift-glowlane/COPYING.txt":"0bc7ca622cedbe62b713acf9463c74a9b1db6854","arcade/rift-glowlane/SOURCE.txt":"42677e1d76a7ee16efdaca9e6a7004960c584a66","arcade/rift-glowlane/BUILD.txt":"ee449132f4b5420a39228368b78214fac8947490","arcade/farkle-classroom-dice/core.wasm":"93a5e0d033d08446c5945c14f4cc1fe44367a032","arcade/farkle-classroom-dice/COPYING.txt":"261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64","arcade/farkle-classroom-dice/SOURCE.txt":"13776763e5af479a959e6940d1c9fe0fda0f1570","arcade/farkle-classroom-dice/BUILD.txt":"7aba2cdf43107f64e80fadd97ea8fa7096faecee","arcade/catacomb-archive/core.wasm":"69f4db13dc15c63d74b27c59ce446b8a7cc0600d","arcade/catacomb-archive/COPYING.txt":"03bfddc26cc6b5e56f68ef5d827cf09a233cbaba","arcade/catacomb-archive/SOURCE.txt":"f77278d9f3944be45f40706c6f1841f19dec24be","arcade/catacomb-archive/BUILD.txt":"8c3a37d7e9c295987e0d43f16bfd435ded3bec1e","arcade/starlamp-beat-lab/core.wasm":"7a13513cc091fcfd4a9b01f0bc686361cc695419","arcade/starlamp-beat-lab/COPYING.txt":"9fbb1f6460a6a8f0677a2a6ea7faa4e87bde73cf","arcade/starlamp-beat-lab/SOURCE.txt":"e559159261543d43cf4cdae6fefe1ab215ad7fcd","arcade/starlamp-beat-lab/BUILD.txt":"4ad4a50f6250e5b1aa93b51718eb9fcb35c1c371","arcade/hashi-star-waterway/core.wasm":"a0f64119652191bdfcd5d9bc932c764268b8ddec","arcade/hashi-star-waterway/COPYING.txt":"ed02e17cfecb42704195a1e7142bc99ee8217a98","arcade/hashi-star-waterway/SOURCE.txt":"be7c96053152b18b2a2037273deffcd017ab0e58","arcade/hashi-star-waterway/BUILD.txt":"07df8f604b2281f586afa4e031d4988178f3b7de","arcade/shadow-breeze-mail/core.wasm":"8dbc6fdbd17bf476e737ac686e98035a1b486592","arcade/shadow-breeze-mail/COPYING.txt":"552626b3f708381770aa99ec85a47f118791cdbc","arcade/shadow-breeze-mail/SOURCE.txt":"104eb9cb2f63eab64b9534f492ba139ce37c6a35","arcade/shadow-breeze-mail/BUILD.txt":"61cb3539789393cb8f341b693e20f53e0e2425be","arcade/spark-chime-school/core.wasm":"56394d68a6ca7ee92674050df2f49fe6575ab2d0","arcade/spark-chime-school/COPYING.txt":"747ac934fc6546ad5aa39007918db45efa047bd1","arcade/spark-chime-school/SOURCE.txt":"25b51a6064160124d37ff0955a669f0dda7ac742","arcade/spark-chime-school/BUILD.txt":"39f751add2d0bda47048172edc528b230afe9a6f","arcade/satellite-relay/core.wasm":"6233eca8097689c3ddff7a0d8b54cf61790e6d00","arcade/satellite-relay/COPYING.txt":"31dd0d8d8025f21943fd2d3805b0de86ac8f7a0a","arcade/satellite-relay/SOURCE.txt":"c0467f8f3736ffc02c2630150a9d37556ae25e22","arcade/satellite-relay/BUILD.txt":"8dfbd43275711048273c7e900cbd6e5202086489","arcade/bangi-star-seeds/core.wasm":"15c0f7c5d191dc9e24b4bfff39fd2f6fa2e12abf","arcade/bangi-star-seeds/COPYING.txt":"8dada3edaf50dbc082c9a125058f25def75e625a","arcade/bangi-star-seeds/SOURCE.txt":"b7aff3bfd20873c6793a5ecd001aa88647458e57","arcade/bangi-star-seeds/BUILD.txt":"da8203885e4bc396f5b33fc14eb6175bea23d928","arcade/little-rook-studio/SOURCE.txt":"8c03156e680c2b202f6e5043bddacbc6c0f8b4e4","arcade/little-rook-studio/BUILD.txt":"ac4f7f8464c928313c15ed7bcc2f6f65340637be","arcade/rain-garden-relay/core.wasm":"032a9e9cff75f2356d008bb0161e2692095ee758","arcade/rain-garden-relay/COPYING.txt":"2f978b97cbb5b03959aa4fea4e6b5bcb545bf98b","arcade/rain-garden-relay/BUILD.txt":"c6b2a11198b7bdc3e8c4cad12ea4061fa2846ea7","arcade/little-rook-studio/COPYING.txt":"0275f6cf95f995572b7c983a46d1ca1f5ec643bf","arcade/little-rook-studio/core.wasm":"9ac45b5c62b002babd8491037c51c61e1649e7e8","arcade/rain-garden-relay/SOURCE.txt":"fe8ec675dbf89335e6f86375b8a4e0838c627689","arcade/letterpress-paths/SOURCE.txt":"a38886d5abc0cb6659fd8f84405790826d689755","arcade/clockwork-arc-lab/COPYING.txt":"a4715202b3cbe87ad1a48c76e888631a0d89dec0","arcade/letterpress-paths/core.wasm":"bd3a95dffce8f6b14e76037ca7ca6d2f6f4118a1","arcade/letterpress-paths/BUILD.txt":"ec023abbfe34bb313572caaa61a38c8101eaebfd","arcade/clockwork-arc-lab/core.wasm":"6d5ff87885fd74756467437340a896e280004076","arcade/letterpress-paths/COPYING.txt":"71571dcf6371c49b06accff8f5e30c90a2d8c2c4","arcade/clockwork-arc-lab/BUILD.txt":"92648b495fedeccb4a52a935989494b0acaf555d","arcade/clockwork-arc-lab/SOURCE.txt":"6b42e82739fddb9df7db3df99dead317818f4bcd","arcade/pocket-klondike-workshop/SOURCE.txt":"db02059d15a2fe7636012619c99ba7f141c79fcb","arcade/pocket-klondike-workshop/BUILD.txt":"1d7faaffc6198997344dff358f369e42216b0555","arcade/pocket-klondike-workshop/core.wasm":"69d1ded8b8c16b27326145be592c024b4e724735","arcade/pocket-klondike-workshop/COPYING.txt":"6666d6760c1b938254975739f4baf428d7859483","arcade/snowline-repair-cart/SOURCE.txt":"56f271102ce550a3b5c825039aacb5eac50018ce","arcade/snowline-repair-cart/BUILD.txt":"9cb74ff62c481bc1ed3ae2f74b3e78be46f1d8df","arcade/snowline-repair-cart/COPYING.txt":"d645695673349e3947e8e5ae42332d0ac3164cd7","arcade/snowline-repair-cart/core.wasm":"e7ae400b3f9efffc1afdb707857dbf2a846d2355","arcade/snowline-repair-cart/NOTICE.txt":"17f4fd556bb16bd2426eb090519ce05b527dd17a"};
+
+const modes=[{"id":"lab/pocket-klondike-workshop","kind":"klon","shell":".klondike-workshop","attr":"data-kc-","control":"data-kc-control","core":"arcade/pocket-klondike-workshop/core.wasm","sourcePin":"a15b00a75273a519d0567775705999e74799b395"},{"id":"yard/pocket-snowline-repair-cart","kind":"snow","shell":".snowline-repair-cart","attr":"data-snow-","control":"data-snow-control","core":"arcade/snowline-repair-cart/core.wasm","sourcePin":"1baad6c54ecc8e33da16eceda6677524811c0c46"}];
+const spireSave='learning-rogue:hopper-spire:v1';
+const spire='roof/hopper-spire-pilot',hollow='lab/pocket-hollow-seeker',breakout='gym/pocket-breakout-v';
+const racer='yard/pocket-ardubuggy-lunar-relay',fish='yard/pocket-trolly-fish-lantern-current',micro='lab/pocket-microtd-garden-lab';
+const careTackle='yard/pocket-tackle-box';
+const chosen=[spire,hollow,breakout,fish,racer,micro];
+const fixture=JSON.stringify({v:1,entries:Object.fromEntries(rows.filter(r=>r[0]!==spire).map((r)=>[r[0],{best:7}]))});
+const spireFixture=JSON.stringify({v:1,encountered:true,best:7});
+const player='[data-asr-full-player]',ret='[data-asr-library-back]',cardSel='[data-asr-library-entry]';
+const legacyBack=/^(?:←\s*)?(?:戻る|もどる|Back|図鑑へ|図鑑に戻る|ずかんへ|Return to the game library)$/i;
+const bodySel='.asr-library-player-body';
+const normalPath='?play=after-school-rush&miniGame=AFTER_SCHOOL_RUSH&debug=1';
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const start=Date.now();
+const headers={'cache-control':'no-cache'};
+const shaBlob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+async function fetchPath(base,path){
+ const u=new URL(path,base);
+ for(let attempt=0;attempt<4;attempt++){
+  try{
+   const r=await fetch(u,{headers,signal:AbortSignal.timeout(25000)});
+   if((r.status<500&&r.status!==429)||attempt===3){
+    const bytes=Buffer.from(await r.arrayBuffer());
+    return {path,url:r.url,status:r.status,type:r.headers.get('content-type')||'',sha:shaBlob(bytes),length:bytes.length};
+   }
+   await r.body?.cancel();
+   console.log('LIVE ASSET EDGE RETRY',r.status,path,attempt);
+  }catch(error){if(attempt===3)throw error;}
+  await delay(650*(attempt+1));
+ }
+}
+async function assetGate(base,tag){
+ // Allow the public cache to catch up independent of the deployment status.
+ let ready=false;
+ for(let i=0;i<14;i++){
+  const q=await Promise.all(modes.map(x=>fetchPath(base,x.core).catch(e=>({problem:e.message}))));
+  if(q.every((file,index)=>file.status===200&&file.sha===manifest[modes[index].core])){ready=true;break;}
+  console.log('LIVE AWAIT EDGE',i,JSON.stringify(q));
+  await delay(12000);
+ }
+ assert(ready,'new exact WASM did not reach the public Pages edge');
+ let size=0;
+ const items=Object.keys(manifest);
+ for(let i=0;i<items.length;i+=8){
+  await Promise.all(items.slice(i,i+8).map(async path=>{
+   const info=await fetchPath(base,path);
+   assert.equal(info.status,200,path+' HTTP');
+   assert.equal(info.sha,manifest[path],path+' bytes must equal exact committed Git blob');
+   assert(info.type.includes(path.endsWith('.wasm')?'application/wasm':'text/plain'),path+' MIME '+info.type);
+   size+=info.length;
+  }));
+ }
+ console.log('LIVE EXACT',tag,items.filter(x=>x.endsWith('.wasm')).length,'WASM',items.filter(x=>x.endsWith('.txt')).length,'notices',size,'bytes');
+}
+function audioObserver(){
+ const media=new Set(), nodes=new Set(), edges=new WeakMap(), routing=new WeakMap(), ids=new WeakMap(), ends=new WeakMap();
+ let nextId=0,seq=0;const events=[];
+ const contextId=c=>{if(!c)return 0;if(!ids.has(c))ids.set(c,++nextId);return ids.get(c);};
+ const register=n=>{if(n&&n.context){nodes.add(n);contextId(n.context);}return n;};
+ const emit=(kind,node,extra={})=>{
+  const rec={seq:++seq,kind,ctx:contextId(node?.context),type:node?.constructor?.name??'',time:performance.now(),...extra};
+  events.push(rec);if(events.length>2400)events.splice(0,400);return rec;
+ };
+ function instrument(obj,method,fn){
+  if(!obj)return;
+  const own=Object.getOwnPropertyDescriptor(obj,method),orig=own?.value;
+  if(typeof orig!=='function'||!own.configurable)return;
+  Object.defineProperty(obj,method,{...own,value:function(...a){return fn.call(this,orig,a);}});
+ }
+ const automation=new WeakMap();
+ for(const method of ['setValueAtTime','linearRampToValueAtTime','exponentialRampToValueAtTime','setTargetAtTime']){
+  instrument(globalThis.AudioParam?.prototype,method,function(fn,args){
+   const r=fn.apply(this,args),list=automation.get(this)??[];
+   list.push([method,Number(args[0]),Number(args[1])]);if(list.length>28)list.splice(0,10);automation.set(this,list);return r;
+  });
+ }
+ const proto=globalThis.BaseAudioContext?.prototype,ap=globalThis.AudioContext?.prototype;
+ for(const name of ['createOscillator','createBufferSource','createGain','createBiquadFilter','createDelay','createDynamicsCompressor']){
+  instrument(proto,name,function(fn,args){return register(fn.apply(this,args));});
+ }
+ instrument(ap,'createMediaElementSource',function(fn,args){const n=register(fn.apply(this,args));media.add(args[0]);routing.set(args[0],n);return n;});
+ instrument(HTMLMediaElement.prototype,'play',function(fn,args){media.add(this);const routed=routing.get(this);emit('media-play',null,{src:this.currentSrc||this.src,loop:this.loop,output:!this.muted&&this.volume>.00001&&(!routed||audible(routed))});return fn.apply(this,args);});
+ instrument(HTMLMediaElement.prototype,'pause',function(fn,args){emit('media-pause',null,{src:this.currentSrc||this.src,loop:this.loop});return fn.apply(this,args);});
+ instrument(AudioNode.prototype,'connect',function(fn,args){
+  const r=fn.apply(this,args),n=args[0];
+  if(n instanceof AudioNode){
+   register(this);if(!edges.has(this))edges.set(this,new Set());edges.get(this).add(n);
+  }
+  return r;
+ });
+ instrument(AudioNode.prototype,'disconnect',function(fn,args){
+  const r=fn.apply(this,args);
+  if(!args.length)edges.delete(this);else if(args[0] instanceof AudioNode)edges.get(this)?.delete(args[0]);
+  return r;
+ });
+ for(const Type of [globalThis.AudioScheduledSourceNode,globalThis.AudioBufferSourceNode,globalThis.OscillatorNode,globalThis.ConstantSourceNode])if(Type){
+  instrument(Type.prototype,'start',function(fn,args){
+   const r=fn.apply(this,args);
+   register(this);
+   const s={when:Number(args[0])||0,stop:Infinity,ended:false};ends.set(this,s);
+   this.addEventListener('ended',()=>{s.ended=true;nodes.delete(this);},{once:true});
+   const now=this.context.currentTime;
+   emit('start',this,{loop:!!this.loop,frequency:this.frequency?.value??null,bufferSeconds:this.buffer?.duration??null,
+    state:this.context.state,routedGain:finalGain(this),paths:gainPaths(this,now),sourceWhen:s.when,
+    silentPrimer:this.buffer?.length===1&&this.buffer.numberOfChannels>0&&Array.from({length:this.buffer.numberOfChannels},(_,ch)=>this.buffer.getChannelData(ch)[0]).every(v=>v===0),
+    stack:new Error().stack?.split('\n').slice(2,6).map(x=>x.trim())});
+   return r;
+  });
+  instrument(Type.prototype,'stop',function(fn,args){
+   const out=fn.apply(this,args),s=ends.get(this);
+   if(s)s.stop=Number(args[0])||this.context.currentTime;
+   return out;
+  });
+ }
+ function gainPaths(n,time,seen=new Set(),trail=[]){
+  if(!n||seen.has(n))return [];
+  if(n instanceof AudioDestinationNode)return [trail];
+  seen.add(n);
+  const details=n instanceof GainNode?[...trail,{at:n.gain.value,planned:(automation.get(n.gain)??[]).filter(x=>x[2]>=time-.025&&x[2]<=time+2).slice(-7)}]:trail;
+  return [...(edges.get(n)??[])].flatMap(m=>gainPaths(m,time,new Set(seen),details)).slice(0,6);
+ }
+ function finalGain(n,seen=new Set()){
+  if(!n||seen.has(n))return null;
+  seen.add(n);
+  for(const other of edges.get(n)??[]){
+   if(other instanceof AudioDestinationNode)return n instanceof GainNode?n.gain.value:1;
+   const next=finalGain(other,new Set(seen));if(next!==null)return next;
+  }
+  return null;
+ }
+ function audible(n,seen=new Set()){
+  if(!n||seen.has(n))return false;
+  if(n instanceof AudioDestinationNode)return true;
+  if(n instanceof GainNode&&n.gain.value<=.00001)return false;
+  const next=edges.get(n);if(!next?.size)return false;
+  seen.add(n);
+  for(const other of next)if(audible(other,new Set(seen)))return true;
+  return false;
+ }
+ window.__rushProofAudio={
+  snapshot(since=0){
+   const playing=[...media].filter(m=>m instanceof HTMLAudioElement&&!!(m.currentSrc||m.getAttribute('src'))).map(m=>{
+    const b=routing.get(m);
+    return {src:m.currentSrc||m.src,loop:m.loop,paused:m.paused,muted:m.muted,vol:m.volume,ready:m.readyState,
+     ctx:contextId(b?.context),audible:!m.paused&&!m.ended&&!m.muted&&m.volume>.00001&&m.readyState>=2&&(!b||(b.context.state==='running'&&audible(b)))};
+   });
+   const live=[...nodes].filter(n=>{
+    const s=ends.get(n),t=n.context.currentTime;
+    return s&&!s.ended&&t>=s.when&&t<s.stop&&n.context.state==='running'&&audible(n);
+   }).map(n=>({ctx:contextId(n.context),type:n.constructor.name,loop:!!n.loop}));
+   return {seq,contextCount:nextId,playing,live,events:events.filter(e=>e.seq>since)};
+  }
+ };
+}
+
+async function newPage(browser,size={width:1280,height:800},touch=false,monitor=false,geometryOnly=false,seedLibrary=true){
+ const ctx=await browser.newContext({viewport:size,locale:'ja-JP',hasTouch:touch,isMobile:touch,serviceWorkers:'block'});
+ await ctx.route(/^https?:\/\//,route=>{
+  const dest=new URL(route.request().url());
+  const valid=[new URL(pages).origin,new URL(alias).origin].includes(dest.origin);
+  if(!valid)return route.abort();
+  if(geometryOnly&&route.request().resourceType()==='media')return route.abort();
+  return route.continue();
+ });
+ await ctx.addInitScript(({fixture,saved,recent,spireSave,spireFixture})=>{
+  if(window!==top||sessionStorage.getItem('pocket-release-qa'))return;
+  sessionStorage.setItem('pocket-release-qa','1');
+  if(fixture){localStorage.setItem(saved,fixture);localStorage.setItem(spireSave,spireFixture);}localStorage.setItem(recent,'AFTER_SCHOOL_RUSH');
+  localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
+  localStorage.setItem('pixel_spire_clear_count_v1','7');
+  localStorage.setItem('pixel_spire_first_adventure_started_v1','true');
+  localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学5年生',name:'',schoolYear:2026}));
+  localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
+ },{fixture:seedLibrary?fixture:null,saved,recent,spireSave,spireFixture});
+ if(monitor)await ctx.addInitScript(audioObserver);
+ const p=await ctx.newPage();p.setDefaultTimeout(28000);
+ return {p,ctx,touch,size,interact:button=>touch?button.tap():button.click()};
+}
+function target(base,key){const u=new URL(base);if(key)u.search=key;u.searchParams.set('releaseQa',String(start));return u.href;}
+async function enterList(qa,base,query){
+ const {p,interact}=qa;
+ const response=await p.goto(target(base,query),{waitUntil:'domcontentloaded',timeout:95000});
+ assert(response?.ok(),p.url()+' returned '+response?.status());
+ const isDebug=query.includes('adminDebug');
+ const possible=['あとで','後で','あとで決める','あとで きめる','ランキングに参加しない','ランキングに さんかしない'];
+ for(let i=0;i<85;i++){
+  const notice=p.locator('[role=dialog][aria-labelledby=web-play-limit-title]');
+  if(await notice.isVisible()){await interact(notice.getByRole('button').first()).catch(()=>{});continue;}
+  const grade=p.locator('[data-gamepad-initial-scope="student-grade"] [data-gamepad-zone="student-grade-options"][data-gamepad-order="0"]').first();
+  if(await grade.isVisible()){await interact(grade).catch(()=>{});continue;}
+  const later=p.getByRole('button',{name:new RegExp('^(?:'+possible.join('|')+')$')}).first();
+  if(await later.isVisible()){await interact(later).catch(()=>{});continue;}
+  const mini=p.getByRole('button',{name:/^(ミニゲーム|みにげーむ)$/}).first();
+  if(await mini.isVisible()){
+   if(!isDebug){assert.equal(await p.locator('[data-recent-mini-game-id=AFTER_SCHOOL_RUSH]').count(),0);assert.equal(await p.locator('.asr-root').count(),0);}
+   const success=await (qa.touch?mini.tap({timeout:1500}):mini.click({timeout:1500})).then(()=>true,()=>false);
+   if(success){await p.locator('.mini-launch-grid').waitFor();return;}
+  }
+  await delay(350);
+ }
+ throw Error('Could not open titles: '+(await p.locator('body').innerText()).slice(0,1400));
+}
+const library=p=>p.getByRole('button',{name:/^(お題図鑑|おだいずかん)$/});
+async function openShelf(qa,base){
+ const {p,interact}=qa;
+ await enterList(qa,base,'adminDebug=1');
+ assert.equal(await p.locator(game).count(),1);
+ await interact(p.locator(game));
+ const picker=p.locator('[data-gamepad-initial-scope^=mode-selection-]').first();await picker.waitFor();
+ const math=picker.getByRole('button',{name:/^(計算|けいさん)$/}).first();
+ if(await math.isVisible())await interact(math);
+ await interact(picker.getByRole('button',{name:/1(?:けた|ケタ).*(?:たしざん|たし算)/}).first());
+ await interact(picker.getByRole('button',{name:/この(?:条件|じょうけん)で\s*(?:開始|かいし|はじめる)/}).first());
+ await interact(library(p));
+ await p.locator('[data-asr-library-entry]').first().waitFor();
+}
+
+const entry=(p,id)=>p.locator('[data-asr-library-entry="'+id+'"]');
+
+async function roster(p,tag){
+ const list=p.locator(cardSel);
+ const keys=()=>list.evaluateAll(els=>els.map(e=>e.getAttribute('data-asr-library-entry')).sort());
+ assert.deepEqual(await keys(),rows.map(r=>r[0]).sort());
+ for(const genre of ['action','puzzle','explore','care','race','sports']){
+  const a=p.locator('[data-pocket-genre="'+genre+'"]');await a.click();
+  assert.deepEqual(await keys(),rows.filter(r=>r[1]===genre).map(r=>r[0]).sort());
+ }
+ console.log('LIVE ROSTER',tag,rows.length);
+}
+async function geometry(p){
+ return p.evaluate(({player,ret,bodySel})=>{
+  const root=document.querySelector(player),body=root?.querySelector(bodySel),back=root?.querySelector(ret);
+  const lcd=body?.querySelector('.arduboy-display'),shell=body?.querySelector('.arduboy-console'),mount=body?.querySelector('[data-pocket-native]');
+  if(!back||!lcd||!shell||!mount)return null;
+  const bbox=e=>e.getBoundingClientRect();
+  const rect=e=>{const r=bbox(e);return [r.x,r.y,r.width,r.height];};
+  const encloses=(a,b)=>{const x=bbox(a),y=bbox(b);return x.left<=y.left+.5&&x.top<=y.top+.5&&x.right>=y.right-.5&&x.bottom>=y.bottom-.5;};
+  const hit=e=>{const r=bbox(e);return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));};
+  const style=getComputedStyle(lcd),l=bbox(lcd);
+  const aperture=[l.width-parseFloat(style.borderLeftWidth)-parseFloat(style.borderRightWidth),l.height-parseFloat(style.borderTopWidth)-parseFloat(style.borderBottomWidth)];
+  const surface=body.querySelector('.arduboy-display > :is(canvas,svg),.arduboy-display > div > :is(canvas,svg)');
+  const controls=[...body.querySelectorAll('.arduboy-ab button,.arduboy-dpad button')].filter(el=>el.getClientRects().length);
+  const ab=controls.filter(el=>el.closest('.arduboy-ab'));
+  const rows=controls.map(el=>({rect:rect(el),hit:hit(el),fits:encloses(body,el),disabled:el.disabled,label:el.getAttribute('aria-label')??el.innerText}));
+  const menu=body.querySelector('.arduboy-case-reset');
+  return {back:rect(back),backHit:hit(back),body:rect(body),shell:rect(shell),shellFits:encloses(body,shell),lcd:rect(lcd),lcdHit:hit(lcd),
+   aperture,surface:surface?{rect:rect(surface),name:surface.localName,width:surface.getAttribute('width'),height:surface.getAttribute('height'),viewbox:surface.getAttribute('viewBox')}:null,
+   keys:rows,actionCount:ab.length,menuOK:!menu||(hit(menu)&&encloses(body,menu))};
+ },{player,ret,bodySel});
+}
+// Original independent full-deck solver witnesses; not copied from either Solitaire release.
+// Rows are [source column/waste, selected count, destination column/suit, stock taps].
+const seeds=[10,21,7,5,6,8,11,14,17,22,24,28,31,34,37,2];
+const solutions=[
+[[1,1,5,0],[6,1,8,0],[11,1,7,8],[11,1,3,0],[11,1,0,0],[4,1,0,0],[11,1,2,0],[6,1,2,0],[6,1,1,0],[11,1,3,2],[11,1,2,1],[11,1,0,2],[3,3,0,0],[3,1,5,0],[2,4,3,0],[2,1,7,0],[11,1,7,13],[11,1,2,2],[11,1,6,5],[4,1,6,0],[4,1,9,0],[3,5,4,0],[4,6,5,0],[4,1,10,0],[5,9,4,0],[5,1,1,0],[5,1,7,0],[11,1,10,3],[11,1,10,1],[1,1,10,0],[4,1,7,0],[0,1,7,0],[6,1,9,0],[11,1,2,0],[11,1,0,2],[11,1,0,0],[6,2,0,0],[6,1,9,0],[6,1,10,0],[4,1,10,0],[11,1,10,1],[11,1,10,7],[5,1,10,0],[5,1,1,0],[3,1,10,0],[4,1,7,0],[6,1,8,0],[0,1,8,0],[0,1,9,0],[1,1,8,0],[0,1,8,0],[1,1,9,0],[0,1,9,0],[11,1,9,7],[11,1,9,2],[1,1,8,0],[0,1,8,0],[0,1,7,0],[11,1,7,0],[4,1,8,0],[0,1,8,0],[0,1,7,0],[0,1,10,0],[4,1,9,0],[11,1,9,3],[11,1,9,2],[0,1,9,0],[11,1,9,1],[4,1,8,0],[2,1,8,0],[4,1,7,0],[2,1,7,0],[4,1,8,0],[11,1,8,1],[4,1,7,0],[5,1,10,0],[2,1,10,0]]
+];
+const key='learning-rogue:pocket-klondike-workshop:v1';
+function klonRushDriver({page,host,tap,reach}){
+ const attr=k=>host.getAttribute('data-kc-'+k),num=async k=>Number(await attr(k));
+ const want=(k,v)=>reach(async()=>await attr(k)===String(v),'Klondike '+k+'='+v);
+ const record=()=>page.evaluate(k=>localStorage.getItem(k),key);
+ const pulse=bit=>tap(bit,45),cx=i=>i>=6?i-6:i>=2?i+1:i;
+ async function cursor(pile,dep=0){
+  for(let i=0;i<24;i++){
+   const [cur,depth,lane,x]=await Promise.all([num('cursor'),num('depth'),num('lane'),num('x')]);
+   if(cur===pile&&depth===dep)return;
+   if(depth>0&&cur!==pile||cur===pile&&depth>dep){await pulse(4);continue;}
+   const dx=(cx(pile)-x+7)%7;
+   if(lane&&pile<6){await pulse(4);continue;}
+   if(!lane&&pile>=6){await pulse(8);continue;}
+   if(dx){await pulse(dx>3?1:2);continue;}
+   if(cur===pile&&depth<dep){await pulse(8);continue;}
+  }
+  throw Error('real Klondike D-pad could not reach '+pile+'/'+dep+' from '+await num('cursor')+'/'+await num('depth'));
+ }
+ async function move(from,to,{depth=0,legal=true,selected}={}){
+  await cursor(from,depth);await pulse(16);await want('picked',from);await cursor(to);
+  const possible=(await attr('targets')||'').split(',').filter(Boolean).map(Number);
+  assert.equal(possible.includes(to),legal,'LCD legal corners agree with genuine Klondike move '+from+' to '+to);
+  const start=await num('moves');await selected?.();await pulse(16);await want('moves',start+Number(legal));
+  if(!legal){await want('event',6);await want('picked',from);await pulse(32);await want('picked',-1);}
+  else await want('picked',-1);
+ }
+ async function file(row,home){await cursor(row);await pulse(32);await want('home',home);}
+ async function coords(){return await num('variant')?[9,11]:[6,8];}
+ async function step(rule,selected){
+  const [f,n,t,draw]=rule;
+  for(let i=0;i<draw;i++){await cursor(0);await pulse(16);}
+  const src=f===11?1:6+f,dst=t<7?6+t:2+t-7;
+  await move(src,dst,{depth:n-1,selected});
+ }
+ return {attr,num,want,record,pulse,cursor,move,file,coords,step,dealScript:(n=0)=>solutions[n]};
+}
+const snowlineSave='learning-rogue:snowline-repair-cart:v1';
+function snowlineDriver({host,hold,advance,reach}){
+ const attr=k=>host.getAttribute('data-snow-'+k),want=(k,value)=>reach(async()=>await attr(k)===String(value),'snowline '+k+'='+value);
+ async function n(k){const s=await attr(k);assert(s!==null&&/^\d+$/.test(s),'actual native '+k+': '+s);return Number(s);}
+ async function pressure(mask,ms=67){
+  const release=await hold(mask);try{await advance(ms);}finally{await release();}
+ }
+ const press=async mask=>{await pressure(mask);await advance(64);};
+ async function tileString(){const value=await attr('tiles');assert(value!==null&&/^[.#~wgrfGRF]{84}$/.test(value),'actual yard');return value;}
+ async function seat(){return await n('x')+14*await n('y');}
+ async function walk(target){
+  const tiles=await tileString(),goal=typeof target==='number'?target:tiles.indexOf(target);
+  assert(goal>=0,'visible route destination');
+  const home=await seat();
+  const q=[[home,[]]],seen=new Set([home]);let commands=null;
+  for(let i=0;i<q.length;i++){
+   const [j,route]=q[i];
+   if(j===goal){commands=route;break;}
+   for(const [d,key] of [[-1,1],[1,2],[-14,4],[14,8]]){
+    const io=j+d;
+    if(!tiles[io]||tiles[io]==='#'||seen.has(io)||(io!==goal&&/[grf]/.test(tiles[io])))continue;
+    q.push([io,[...route,[key,io]]]);seen.add(io);
+   }
+  }
+  assert(commands!==null,'there is a valid braked board route');
+  for(const [key,io] of commands){
+   await want('cool',0);await press(32|key);
+   await want('x',io%14);await want('y',Math.floor(io/14));
+  }
+  assert.equal(await seat(),goal);
+ }
+ async function collect(sym,part){
+  const a=await n('pickups');await walk(sym);await want('pickups',a+1);
+  assert((await n('tools'))&(1<<part),'part visibly in live inventory');
+ }
+ async function open(sym){
+  const panels=await n('panels');await walk(sym);await press(16);await want('bench',1);await want('panels',panels+1);
+ }
+ async function select(part){
+  for(let i=0;i<3&&await n('choice')!==part;i++)await press(2);
+  await want('choice',part);
+ }
+ async function fix(sym,k){
+  const repaired=await n('repairs');await open(sym);assert.equal(await n('need'),1<<k);
+  await select(k);await press(16);await want('repairs',repaired+1);await want('bench',0);
+  assert((await n('fixed'))&(1<<k),'bench is permanently fixed');
+ }
+ async function refuse(part){
+  const old=await n('refused'),inventory=await n('tools'),repaired=await n('repairs'),yard=await n('yard'),where=await seat();
+  await select(part);await press(16);await want('refused',old+1);await want('bench',1);
+  await want('yard',yard);assert.equal(await seat(),where);await want('tools',inventory);await want('repairs',repaired);
+ }
+ async function warmAndSlip(){
+  await walk(1+4*14);await walk(3+4*14);await want('heaters',0);
+  await reach(async()=>await n('cool')===0&&await n('frost')<26,'active icy cell before unbraked warming contact');
+  await pressure(4,46);await pressure(32,96);await advance(34);
+  await want('heaters',1);await want('contacts',1);await want('protected',1);await want('gloves',3);
+  await walk(3+4*14);
+  for(let i=0;i<3;i++){
+   await reach(async()=>await n('cool')===0&&await n('frost')<26,'active cold cell after spent heater');
+   await press(4);await want('slips',i+1);await want('gloves',2-i);await want('x',3);await want('y',4);
+  }
+  await want('phase',2);
+ }
+ return {attr,want,n,press,walk,collect,fix,open,select,refuse,warmAndSlip,tileString};
+}
+
+const klonSave=key;
+const tackleSave='learning-rogue:tackle-box-moonwake:v1';
+const rainGardenSave='learning-rogue:rain-garden-relay:v1';
+function rainGardenDriver({host,hold,reach}){
+ const attr=k=>host.getAttribute('data-rain-'+k);
+ const value=async k=>{
+  const a=await attr(k);assert(a!==null&&/^-?\d+$/.test(a),'real native rain field '+k+': '+a);return Number(a);
+ };
+ const want=(k,v)=>reach(async()=>await attr(k)===String(v),'rain garden '+k+'='+v);
+ const live=async()=>await attr('scene')==='bed'&&await attr('phase')==='0';
+ const press=async button=>{
+  const before=await attr('tick'),scene=await attr('scene'),phase=await attr('phase');
+  const release=await hold(button);
+  try{
+   let elapsed=0;
+   await reach(async()=>await attr('scene')!==scene||await attr('phase')!==phase||
+    (before!==null&&await attr('tick')!==before)||++elapsed>=4,'actual sampled rain input '+button);
+  }finally{await release();}
+  if(await live()){
+   const at=await value('tick');await reach(async()=>await value('tick')>=at+2||!await live(),'two real native neutral frames');
+  }else{
+   // Let the core observe a release after cover/select; state is otherwise static.
+   let elapsed=0;await reach(async()=>++elapsed>=4,'rain title button released');
+  }
+ };
+ const go=async target=>{
+  let lane=await value('lane');
+  while(lane!==target){await press(target>lane?2:1);const next=await value('lane');assert.notEqual(lane,next);lane=next;}
+ };
+ const collect=async(lane,count)=>{
+  await go(lane);await want('caught',count);assert(await value('water')>0,'a real drop entered the bounded water can');
+ };
+ const water=async(side,delivered)=>{
+  await go(side===0?0:5);const gate=side===0?'gate-west':'gate-east';
+  await reach(async()=>await value(gate)>8,'live visible rain receiving triangle');await want('edge','ready');
+  await press(16);await want('delivered',delivered);
+ };
+ const closedWest=async()=>{
+  await go(0);await reach(async()=>await value('gate-west')< -9,'west gated off');
+  const before=await value('water'),accepted=await value('delivered');
+  if(before>0)await want('edge',accepted>0?'done':'wait');
+  await press(16);await want('note',3);await want('delivered',accepted);await want('water',before);
+ };
+ const full=async()=>{await collect(2,1);await collect(3,2);await water(0,2);await collect(2,3);await collect(4,4);await water(1,4);};
+ const short=async()=>{await collect(2,1);await water(0,1);await collect(3,2);await water(1,2);};
+ return {attr,value,want,press,go,collect,water,closedWest,full,short};
+}
+
+
+const reportAudio=(p,seq=0)=>p.evaluate(s=>window.__rushProofAudio.snapshot(s),seq);
+function appMusic(snapshot){
+ return [...snapshot.playing.filter(a=>a.audible&&(a.loop||/\/bgm(?:-new)?\//.test(a.src))),...snapshot.live.filter(n=>n.loop)];
+}
+async function realUntil(fn,label,limit=90,ms=90){
+ for(let i=0;i<limit;i++){const found=await fn();if(found)return found;await delay(ms);}
+ throw Error('Live browser never reached '+label);
+}
+function playableBgmOff(s){
+ return appMusic(s).length===0;
+}
+async function audioBefore(p){
+ return realUntil(async()=>{const s=await reportAudio(p);return appMusic(s).length?s:false;},'observable app BGM outside native gameplay',135,100);
+}
+async function audioQuiet(p){
+ return realUntil(async()=>{const s=await reportAudio(p);return playableBgmOff(s)?s:false;},'app BGM gain/mute becomes effectively silent in real cabinet');
+}
+function mainStarts(events,ctxMax){
+ return events.filter(e=>e.kind==='start'&&e.ctx>0&&e.ctx<=ctxMax||e.kind==='media-play');
+}
+function emittingShared(events,ctxMax){
+ return mainStarts(events,ctxMax).filter(e=>{
+  if(e.kind==='media-play')return e.output;
+  if(e.silentPrimer)return false; // verify the literal zero sample, never infer silence from a name or duration
+  const epsilon=.00001;
+  return e.state==='running'&&e.paths.some(path=>path.every(g=>g.at>epsilon||g.planned.some(x=>x[1]>epsilon)));
+ });
+}
+function proveQuietAppSources(s,ctxMax,name){
+ const raw=mainStarts(s.events,ctxMax);
+ if(raw.length)console.log('LIVE SHARED SOURCE TRACE',name,JSON.stringify(raw.slice(0,48)));
+ assert.equal(emittingShared(s.events,ctxMax).length,0,name+' nonzero shared audio signal');
+}
+
+function nativeOsc(events,ctxMax){
+ return events.filter(e=>e.kind==='start'&&e.ctx>ctxMax&&e.type==='OscillatorNode'&&e.state==='running'&&e.routedGain>.00001);
+}
+async function beginInput(q,host,selector,mask){
+ const {p,ctx,touch}=q;
+ const ks={1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x',64:'Escape'};
+ const bits=Object.keys(ks).map(Number).filter(k=>mask&k);assert(bits.length);
+ if(!touch){
+  for(const b of bits)await p.keyboard.down(ks[b]);
+  return async()=>{for(const b of bits.toReversed())await p.keyboard.up(ks[b]);};
+ }
+ if(!q.audioSession)q.audioSession=await ctx.newCDPSession(p);
+ const points=[];
+ for(const bit of bits){
+  const ctl=host.locator('['+selector+'="'+bit+'"]'),b=await ctl.boundingBox();assert(b&&b.width>=43.5&&b.height>=43.5);
+  assert(await ctl.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'native touch point is uncovered');
+  points.push({id:points.length+1,x:b.x+b.width/2,y:b.y+b.height/2});
+ }
+ await q.audioSession.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points});
+ return ()=>q.audioSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+}
+async function cabinetInput(q,host,selector,mask,time=45,rest=35){
+ const pulse=async ms=>{if(ms&&q.mockTime)await q.p.clock.runFor(ms);else if(ms)await delay(ms);};
+ if(!mask){await pulse(time+rest);return;}
+ const release=await beginInput(q,host,selector,mask);await pulse(time);await release();await pulse(rest);
+}
+function openingSeed(genre,id){
+ const list=rows.filter(row=>row[1]===genre),want=list.findIndex(row=>row[0]===id);
+ function order(seed){
+  let n=(seed^Math.imul(1,0x9e3779b9))>>>0;
+  n=Math.imul(n^(n>>>16),0x7feb352d)>>>0;n=Math.imul(n^(n>>>15),0x846ca68b)>>>0;n=(n^(n>>>16))>>>0;
+  let x=n||1;const res=list.map((_,i)=>i);
+  for(let i=res.length-1;i>0;i--){x^=x<<13;x^=x>>>17;x^=x<<5;const j=(x>>>0)%(i+1);[res[i],res[j]]=[res[j],res[i]];}
+  return res[0];
+ }
+ const seed=Array.from({length:1024},(_,i)=>i).find(i=>order(i)===want);assert(seed!==undefined);return seed;
+}
+async function chooseShort(q,genre,id){
+ const {p,interact}=q;
+ const seed=openingSeed(genre,id);
+ await p.evaluate(seed=>{const real=Math.random;window.restorePocketProofSeed=()=>{Math.random=real;delete window.restorePocketProofSeed;};Math.random=()=>seed/2**32;},seed);
+ try{await interact(p.locator('[data-pocket-stage="'+genre+'"]'));}
+ finally{await p.evaluate(()=>window.restorePocketProofSeed?.());}
+ const sec=p.locator('.asr-native-cabinet[data-asr-entry="'+id+'"]');
+ await sec.waitFor();
+ assert.equal(await sec.getAttribute('data-asr-phase'),'ready');
+ assert.equal(await p.locator(ret).count(),0);
+ return sec;
+}
+async function pulseUntil(p,fn,label,max=240,step=14){
+ for(let i=0;i<max;i++){
+  if(await fn())return;await p.clock.runFor(step);if(i%35===0)await delay(10);
+ }
+ throw Error('Browser game did not reach '+label);
+}
+async function checkNoCountdown(browser,base,tag){
+ const q=await newPage(browser,{width:1280,height:800},false,true);
+ const {p,ctx,interact}=q;
+ try{
+  await openShelf(q,base);
+  const before=await audioBefore(p),globalMax=before.contextCount;
+  await interact(p.getByRole('button',{name:/タイトルへ$/}));
+  await p.clock.install({time:new Date()});await p.clock.pauseAt(await p.evaluate(()=>Date.now())+450);
+  q.mockTime=true;
+  const sec=await chooseShort(q,'care',careTackle);
+  await pulseUntil(p,async()=>await sec.getAttribute('data-asr-phase')==='play','Tackle game playable');
+  await pulseUntil(p,async()=>await sec.locator('.tackle-box-pilot[data-tk-phase="1"]').count()===1,'untouched short Tackle is idle at dock');
+  const meter=sec.locator('meter');
+  const left=()=>meter.evaluate(e=>e.value);
+  for(let i=0;i<40&&await left()>3500;i++)await p.clock.runFor(Math.min(1150,(await left())-3250));
+  const initial=await audioQuiet(p),initialRemaining=Math.round(await left());assert(initialRemaining<=3550&&initialRemaining>1500,'near the real host countdown threshold');
+  await p.clock.runFor((await left())-550);
+  assert.equal(await sec.getAttribute('data-asr-phase'),'play');
+  const endRemaining=await left();const after=await reportAudio(p,initial.seq);
+  assert(playableBgmOff(after));proveQuietAppSources(after,globalMax,'last-three-seconds Tackle');
+  await p.screenshot({path:output+'/'+tag+'-silent-host-countdown.png'});
+  await pulseUntil(p,async()=>await sec.getAttribute('data-asr-phase')==='feedback','natural timeout!');
+  assert(playableBgmOff(await audioQuiet(p)),'in-place timer result is still part of raw cabinet audio ownership');
+  await pulseUntil(p,async()=>await p.locator('.asr-native-cabinet[data-asr-phase="ready"]').count()===1,'next shell prelude restores sound');
+  assert(appMusic(await audioBefore(p)).length>0);
+  console.log('LIVE HOST COUNTDOWN SILENT UNDER REAL NATIVE CABINET',tag,JSON.stringify({remainingSampleStart:initialRemaining,remainingSampleEnd:Math.round(endRemaining),shellEmitting:emittingShared(after.events,globalMax).length,shellStarts:mainStarts(after.events,globalMax).length,nextReadyRestored:true}));
+ }finally{await q.audioSession?.detach();await ctx.close();}
+}
+
+
+
+const rainCase={id:'yard/pocket-rain-garden-relay',kind:'rain',shell:'.rain-garden-relay',attr:'data-rain-',control:'data-rain-control'};
+const tackleCase={id:careTackle,kind:'tackle',shell:'.tackle-box-pilot',attr:'data-tk-',control:'data-tk-control'};
+const otherCases=[rainCase,tackleCase];
+
+function wire(q,host,g){
+ const {p}=q;
+ return {
+  attr:k=>host.getAttribute(g.attr+k),
+  tap:(bits,ms=45)=>cabinetInput(q,host,g.control,bits,ms,38),
+  hold:bits=>beginInput(q,host,g.control,bits),
+  reach:(fn,label,max=480)=>pulseUntil(p,fn,label,max),
+  advance:ms=>p.clock.runFor(ms),
+ };
+}
+function tackleDriver({host,attr,tap,reach}){
+ const phase=v=>reach(async()=>await attr('phase')===String(v),'fishing phase '+v);
+ const num=async k=>{const a=await attr(k);assert(a!==null&&/^\d+$/.test(a),'real Tackle '+k+': '+a);return Number(a);};
+ async function cast(){await phase(1);await host.focus();await tap(16);await phase(4);assert.equal(await num('meter'),64);}
+ async function reel(){
+  for(let i=0;i<31&&await attr('phase')==='4';i++)await tap(16);
+  await reach(async()=>await attr('phase')==='5'&&await num('meter')===126,'authentic fish catch');
+ }
+ return {phase,num,cast,reel};
+}
+async function realRushFinish(q,sec,scenario){
+ const {p}=q;
+ if(scenario==='timeout'){
+  const meter=sec.locator('meter'),left=async()=>await meter.evaluate(el=>el.value);
+  for(let i=0;i<55;i++){
+   if(await meter.count()===0)break;
+   const remaining=await left();assert(Number.isFinite(remaining)&&remaining>=0,'actual host meter');
+   if(remaining<=1850)break;
+   await p.clock.runFor(Math.min(1100,remaining-1700));
+  }
+ }
+ await pulseUntil(p,async()=>await sec.count()===1&&await sec.getAttribute('data-asr-phase')==='feedback','actual Rush '+scenario+' feedback',480);
+ assert.equal(await p.locator('.asr-verdict[data-outcome]').getAttribute('data-outcome'),scenario==='timeout'?'time':scenario==='clear'?'clear':'mistake');
+}
+function honest(caption,pattern){
+ assert(pattern.test(caption),caption);
+ assert(!/(?:[AB](?:で|\s)|次へ|もう一度|選び直|つぎへ|もういちど|えらびなお|retry|select|continues?)/iu.test(caption),'embedded trial points to a non-working full action: '+caption);
+}
+async function shortCases(browser,base,tag){
+ const touch=tag==='alias';
+ const size=touch?{width:568,height:320}:{width:1280,height:800};
+ for(const g of [...modes,...otherCases]){
+  const cases=g.kind==='tackle'?['clear','escaped']:g.kind==='rain'?['clear']:g.kind==='snow'?['clear','timeout','slips']:['clear','timeout'];
+  for(const scenario of cases){
+   const q=await newPage(browser,size,touch,true,false,false),{p,ctx,interact}=q,errors=[];
+   p.on('pageerror',e=>errors.push(e.message));
+   try{
+    await openShelf(q,base);
+    assert(await entry(p,g.id).isDisabled(),'the true fresh library should not yet contain this game');
+    const discovery=()=>p.evaluate(({key,id})=>JSON.parse(localStorage.getItem(key)||'null')?.entries?.[id]??null,{key:saved,id:g.id});
+    const full=()=>p.evaluate(k=>localStorage.getItem(k),
+      ({klon:klonSave,snow:snowlineSave,rain:rainGardenSave,tackle:tackleSave})[g.kind]);
+    assert.equal(await discovery(),null);assert.equal(await full(),null);
+    await interact(p.getByRole('button',{name:/タイトルへ$/}));
+    await p.clock.install({time:new Date()});await p.clock.pauseAt((await p.evaluate(()=>Date.now()))+450);q.mockTime=true;
+    const sec=await chooseShort(q,rows.find(row=>row[0]===g.id)[1],g.id),host=sec.locator(g.shell);
+    await pulseUntil(p,async()=>await sec.getAttribute('data-asr-phase')==='play','real Rush plays '+g.kind,480);await host.waitFor();
+    if(!touch)await host.focus();
+    const w=wire(q,host,g),{reach}=w;
+    let expected,discovered=scenario==='clear';
+    if(g.kind==='klon'){
+     const k=klonRushDriver({page:p,host,...w});
+     await k.want('phase',2);await k.want('trial',1);await k.want('home',46);
+     const [a,b]=await k.coords();await k.move(a,b,{legal:false});
+     await k.want('moves',0);await k.want('revealed',0);assert.equal(await discovery(),null);
+     await p.screenshot({path:output+'/'+tag+'-solitaire-illegal-not-discovered.png'});
+     if(scenario==='clear'){
+      await k.move(a,a+1,{selected:async()=>assert.equal(await discovery(),null)});
+      await k.want('revealed',1);await reach(async()=>!!await discovery(),'accepted legal move revealed a hidden card');
+      await k.file(a,47);await k.move(b,b+1);await k.want('revealed',2);
+      await k.file(b,48);await k.file(b+1,49);await k.file(a+1,50);await k.file(a+1,51);await k.file(b+1,52);
+      await k.want('phase',4);await k.want('moves',8);
+     }
+     expected=scenario==='clear'?/^(台札がそろいました！|だいふだが そろった！)$/:/^(時間切れ。|じかんぎれ。)$/;
+    }else if(g.kind==='snow'){
+     const d=snowlineDriver({host,...w});
+     await d.want('scene','yard');await d.want('trial',1);await d.want('goal',2);await d.want('limit',780);
+     if(scenario==='slips'){
+      await d.warmAndSlip();await d.want('repairs',0);await d.want('protected',1);assert.equal(await discovery(),null);
+     }else if(scenario==='timeout'){
+      await d.collect('r',1);await d.open('G');await d.refuse(1);await d.want('repairs',0);await d.want('tools',2);
+      assert.equal(await discovery(),null);
+      await p.screenshot({path:output+'/'+tag+'-snowline-wrong-part-not-installed.png'});
+     }else{
+      await d.collect('g',0);assert.equal(await discovery(),null);
+      await d.fix('G',0);await reach(async()=>!!await discovery(),'a matching item was installed');
+      await d.collect('r',1);await d.fix('R',1);await d.want('phase',1);await d.want('repairs',2);
+     }
+     expected=scenario==='clear'?/^(工房を2か所直しました！|こうぼうを 2かしょ なおしたよ！)$/:scenario==='slips'?/^(氷ですべって、手袋がなくなりました。|こおりで すべって、てぶくろが なくなった。)$/:/^(時間切れです。|じかんぎれ。)$/;
+    }else if(g.kind==='rain'){
+     const d=rainGardenDriver({host,...w});
+     await d.want('scene','bed');await d.want('trial',1);await d.want('need-west',1);await d.want('need-east',1);
+     await d.collect(2,1);assert.equal(await discovery(),null);await d.water(0,1);
+     await reach(async()=>!!await discovery(),'accepted greenhouse handoff actually unlocks');
+     await d.collect(3,2);await d.water(1,2);await d.want('phase',1);
+     expected=/^(両方の苗が育ちました。|りょうほうの なえが そだった。)$/;
+    }else{
+     const d=tackleDriver({host,...w});await d.cast();assert.equal(await discovery(),null);
+     if(scenario==='clear')await d.reel();
+     else{
+      await w.tap(16);await reach(async()=>await w.attr('qualified')==='true','a real reel was pressed');
+      assert(await d.num('meter')>64);await d.phase(6);discovered=true;
+     }
+     expected=scenario==='clear'?/^(魚が釣れました！|さかなが つれた！)$/:/^(魚が逃げました。|さかなが にげた。)$/;
+    }
+    await realRushFinish(q,sec,scenario);
+    const cap=host.locator('figcaption');
+    await reach(async()=>expected.test((await cap.innerText()).trim()),'actual localized status-only caption',17);
+    const caption=(await cap.innerText()).trim();honest(caption,expected);
+    assert.equal(await p.locator(ret).count(),0);assert.equal(Boolean(await discovery()),discovered);
+    assert.equal(await full(),null,'short gameplay must not alter a full save');
+    await p.screenshot({path:output+'/'+tag+'-'+g.kind+'-short-'+scenario+'.png'});assert.deepEqual(errors,[]);
+    console.log('LIVE SHORT REAL OUTCOME',tag,g.kind,JSON.stringify({touch,scenario,discovered,caption}));
+   }catch(error){await p.screenshot({path:output+'/'+tag+'-'+g.kind+'-'+scenario+'-failure.png',timeout:6000}).catch(()=>{});throw error;}finally{await q.audioSession?.detach();await ctx.close();}
+  }
+ }
+}
+
+
+function checkGeometry(g){
+ assert(g&&g.surface?.name==='canvas'&&g.surface.width==='128'&&g.surface.height==='64','real native 128×64 resolution');
+ assert(Math.abs(g.aperture[0]-2*g.aperture[1])<=1&&g.shellFits&&g.lcdHit&&g.menuOK);
+ assert(g.surface.rect.slice(2).every((x,i)=>Math.abs(x-g.aperture[i])<=1));
+ assert(g.back[0]<18&&g.back[1]<14&&g.backHit&&g.back[2]>=44&&g.back[3]>=44);
+ assert(g.actionCount===2&&g.keys.every(k=>k.fits&&k.hit&&k.rect[2]>=43.5&&k.rect[3]>=43.5));
+}
+async function playCurrent(browser,base,tag,touch){
+ const q=await newPage(browser,touch?{width:568,height:320}:{width:1280,height:800},touch,true),{p,ctx,interact}=q;
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ async function beginMock(){
+  if(!q.hasClock){await p.clock.install({time:new Date()});q.hasClock=true;}
+  await p.clock.pauseAt((await p.evaluate(()=>Date.now()))+450);q.mockTime=true;
+ }
+ async function resume(){await p.clock.resume();q.mockTime=false;}
+ async function select(g){
+  const gId=rows.find(r=>r[0]===g.id),filter=p.locator('[data-pocket-genre="'+gId[1]+'"]'),card=entry(p,g.id);
+  await interact(filter);assert.equal(await filter.getAttribute('aria-pressed'),'true');
+  const label=await card.innerText();assert(label.includes(gId[2])&&label.includes(gId[3]),label);
+  return {card,filter};
+ }
+ async function launch(g,card,checkBytes=false){
+  let response;
+  if(checkBytes)response=p.waitForResponse(r=>[new URL(g.core,base).pathname,new URL(g.core,pages).pathname].includes(new URL(r.url()).pathname)&&r.ok());
+  await interact(card);
+  const ui=p.locator(player),nav=ui.locator(ret),host=ui.locator(g.shell);
+  await nav.waitFor();await host.locator('.arduboy-ab button:not(:disabled)').first().waitFor();
+  if(response)assert.equal(shaBlob(await (await response).body()),manifest[g.core]);
+  assert.equal(await ui.getByRole('button',{name:'図鑑にもどる',exact:true}).count(),1);
+  assert.equal(await ui.getByRole('button',{name:legacyBack}).count(),0);
+  if(!touch)await host.focus();
+  return {ui,nav,host};
+ }
+ async function leave(g,card,filter,{nav,ui}){
+  if(touch)await interact(nav);else{await nav.focus();await p.keyboard.press('Enter');}
+  await card.waitFor();
+  assert.equal(await ui.count(),0);assert.equal(await filter.getAttribute('aria-pressed'),'true');
+  await p.waitForFunction(id=>document.activeElement?.getAttribute('data-asr-library-entry')===id,g.id);
+  assert(appMusic(await audioBefore(p)).length>0,'Rush soundtrack restores on shared Return');
+ }
+ try{
+  await enterList(q,base,normalPath);assert.equal(await p.locator(game).count(),0);
+  console.log('LIVE NONDEBUG HIDDEN',tag);
+  await openShelf(q,base);
+  const all=p.locator(cardSel);
+  const visible=await all.evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry')).sort());
+  assert.deepEqual(visible,rows.map(r=>r[0]).sort());
+  for(const genre of ['action','puzzle','explore','care','race','sports']){
+   await interact(p.locator('[data-pocket-genre="'+genre+'"]'));
+   assert.deepEqual(await all.evaluateAll(els=>els.map(e=>e.getAttribute('data-asr-library-entry')).sort()),rows.filter(r=>r[1]===genre).map(r=>r[0]).sort());
+  }
+  const mix=p.locator('[data-pocket-genre="mix"]');if(await mix.count())await interact(mix);
+  const module=await p.evaluate(()=>[...document.querySelectorAll('script[type=module][src]')].map(el=>new URL(el.src).pathname.split('/').at(-1)));
+  console.log('LIVE EXACT ROSTER AND MODULE',tag,rows.length,JSON.stringify(module));
+  const maker=JSON.parse(fixture);
+  let canonical;
+  for(const g of modes){
+   const {card,filter}=await select(g);
+   const before=await audioBefore(p),globalMax=before.contextCount;
+   const full=await launch(g,card,true),{ui,host}=full;
+   const geo=await geometry(p);checkGeometry(geo);
+   const boxes=[...geo.back,...geo.shell,...geo.aperture];
+   if(canonical)assert(boxes.every((n,i)=>Math.abs(n-canonical[i])<=1),JSON.stringify({boxes,canonical}));
+   else canonical=boxes;
+   const init=await audioQuiet(p);
+   const links=await ui.locator('a[href]').evaluateAll(es=>es.map(e=>e.href));
+   const paths=groups.find(z=>z.core===g.core).notices;
+   const findLink=path=>links.find(x=>[new URL(path,base).href,new URL(path,pages).href].includes(x));
+   for(const n of paths)assert(findLink(n),'actual credits link '+n);
+   const credit=await p.request.get(findLink(paths.find(n=>n.endsWith('/SOURCE.txt'))));
+   assert(credit.ok()&&(await credit.text()).includes(g.sourcePin));
+   await beginMock();
+   const w=wire(q,host,g);
+   const shot=name=>p.screenshot({path:output+'/'+tag+'-'+g.kind+'-'+name+'.png'});
+   const resumed=(h)=>wire(q,h,g);
+   const saveStage=key=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),key);
+   let checkpoint;
+   let score;
+   if(g.kind==='klon'){
+    const d=klonRushDriver({page:p,host,...w});
+    assert.equal(await d.record(),null);
+    await d.want('phase',0);await d.pulse(16);await d.want('phase',1);await d.pulse(16);await d.want('phase',2);await d.want('home',0);
+    const mover=touch?d:klonRushDriver({page:p,host,...w,tap:bit=>p.keyboard.press(({1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'})[bit])});
+    for(const step of d.dealScript().slice(0,5))await mover.step(step);
+    await d.want('moves',5);
+    checkpoint={value:await d.record(),phase:2,home:await d.num('home'),turns:await d.num('turns')};
+    assert(checkpoint.value?.startsWith('4b01')&&checkpoint.value.length===204&&checkpoint.home>0,'live placed cards including foundations and independent save');
+    await shot('actual-moves-and-foundations');
+    // The official dedicated suite already checks completing the 52-card deal on desktop and
+    // touch mid-deal resume. Here the desktop public check also completes all 52 cards.
+    if(!touch){
+     for(const step of d.dealScript().slice(5))await mover.step(step);
+     await d.want('phase',4);await d.want('home',52);
+     score=Math.max(300,1100-2*await d.num('turns'));
+     checkpoint={value:await d.record(),phase:4,home:52,turns:await d.num('turns')};
+     assert(/52枚|52まい/.test(await host.locator('figcaption').innerText()));
+     await shot('real-full-deal-won');
+    }
+   }else{
+    const d=snowlineDriver({host,...w});assert.equal(await saveStage(snowlineSave),null);
+    await d.want('scene','cover');await d.press(16);await d.want('scene','select');await d.press(16);
+    await d.want('scene','yard');await d.want('level',1);await d.want('trial',0);await d.want('goal',3);
+    const first=await d.tileString();
+    await d.collect('g',0);await d.open('G');await d.refuse(1);await d.want('repairs',0);await d.press(32);await d.want('bench',0);
+    await d.fix('G',0);await shot('genuine-repair-one');
+    await d.collect('r',1);await d.fix('R',1);await d.collect('f',2);await d.fix('F',2);
+    await d.want('phase',1);await d.want('repairs',3);score=await d.n('score');
+    checkpoint={value:{best:score,unlocked:2},first};assert(score>0);assert.deepEqual(await saveStage(snowlineSave),checkpoint.value);
+    await w.reach(async()=>/Aで(?:次へ| つぎへ).*Bで/.test(await host.locator('figcaption').innerText()),'working full controls are still described');
+    await shot('three-workshops-saved');
+   }
+   const observed=await realUntil(async()=>{const s=await reportAudio(p,init.seq);return nativeOsc(s.events,globalMax).length?s:false;},'genuine native SFX for '+g.kind);
+   assert(playableBgmOff(observed));proveQuietAppSources(observed,globalMax,g.kind+' full game');
+   console.log('LIVE NATIVE ONLY',tag,g.kind,nativeOsc(observed.events,globalMax).length);
+   if(score!==undefined){await w.reach(async()=>JSON.parse(await p.evaluate(key=>localStorage.getItem(key),saved))?.entries?.[g.id]?.best===score,'actual final score is saved by the Rush host');maker.entries[g.id].best=score;}
+   assert.deepEqual(JSON.parse(await p.evaluate(key=>localStorage.getItem(key),saved)),maker);
+   await resume();await leave(g,card,filter,full);
+   // Use the real URL entry flow again, not a test-only state injection.
+   await openShelf(q,base);const next=await select(g),again=await launch(g,next.card);
+   await beginMock();const input=resumed(again.host);
+   if(g.kind==='klon'){
+    const d=klonRushDriver({page:p,host:again.host,...input});
+    await d.want('phase',checkpoint.phase);await d.want('home',checkpoint.home);await d.want('turns',checkpoint.turns);
+    assert.equal(await d.record(),checkpoint.value);
+    if(checkpoint.phase===4){await d.pulse(16);await d.want('phase',2);await d.want('deal',1);await d.want('home',0);}
+   }else{
+    const d=snowlineDriver({host:again.host,...input});
+    await d.want('scene','cover');await d.want('unlocked',2);await d.press(16);await d.want('scene','select');await d.press(2);await d.want('stage',1);
+    await d.press(16);await d.want('scene','yard');await d.want('level',2);
+    assert.notEqual(await d.tileString(),checkpoint.first);assert.deepEqual(await saveStage(snowlineSave),checkpoint.value);
+   }
+   await shot('saved-state-reentered-via-real-library');
+   console.log('LIVE GAME NOT JUST OPENED',tag,g.kind,JSON.stringify({touch,score:score??null,resumed:true,next:g.kind==='snow'||checkpoint.phase===4}));
+   await resume();await leave(g,next.card,next.filter,again);
+  }
+  // Representative legacy results: maintain functioning full A/B after removing their false short prompts.
+  for(const g of otherCases){
+   const {card,filter}=await select(g),f=await launch(g,card),{host}=f;
+   await beginMock();const w=wire(q,host,g);
+   if(g.kind==='rain'){
+    const d=rainGardenDriver({host,...w});await d.want('scene','cover');await d.press(16);await d.want('scene','select');
+    await d.press(16);await d.want('scene','bed');await d.full();await d.want('phase',1);
+    await w.reach(async()=>/Aで.*Bで/.test(await host.locator('figcaption').innerText()),'retained Rain full A/B caption');
+    await d.press(16);await d.want('phase',0);await d.want('selection',1);
+   }else{
+    const d=tackleDriver({host,...w});await d.phase(0);await w.tap(16);await d.cast();await d.reel();
+    await w.reach(async()=>/Aで.*Bで/.test(await host.locator('figcaption').innerText()),'retained Tackle full A/B caption');
+    await w.tap(32);await d.phase(7);await w.tap(32);await d.phase(1);
+   }
+   await p.screenshot({path:output+'/'+tag+'-'+g.kind+'-real-full-controls.png'});
+   console.log('LIVE RESTORED CORRECT CONTEXT-DEPENDENT CONTROLS',tag,g.kind);
+   await resume();await leave(g,card,filter,f);
+  }
+  assert.deepEqual(errors,[]);console.log('LIVE SHARED CABINET AND NAV PASS',tag,touch);
+  return module;
+ }catch(error){await p.screenshot({path:output+'/'+tag+'-full-proof-failure.png',timeout:6000}).catch(()=>{});throw error;}finally{await q.audioSession?.detach();await ctx.close();}
+}
+
+await mkdir(output,{recursive:true});
+const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+try{
+ const failures=[],modules=[];
+ for(const [base,tag] of [[pages,'pages'],[alias,'alias']]){
+  try{await assetGate(base,tag);}catch(error){failures.push(tag+'/assets: '+(error.stack??String(error)));console.log('LIVE ASSET FAILURE',tag,error.stack??String(error));}
+  try{modules.push(await playCurrent(browser,base,tag,tag==='alias'));}catch(error){failures.push(tag+'/games: '+(error.stack??String(error)));console.log('LIVE GAME FAILURE',tag,error.stack??String(error));}
+  try{await shortCases(browser,base,tag);}catch(error){failures.push(tag+'/short-outcome: '+(error.stack??String(error)));console.log('LIVE SHORT OUTCOME FAILURE',tag,error.stack??String(error));}
+  try{await checkNoCountdown(browser,base,tag);}catch(error){failures.push(tag+'/native-silent-timer: '+(error.stack??String(error)));console.log('LIVE AUDIO FAILURE',tag,error.stack??String(error));}
+ }
+ assert.deepEqual(failures,[]);assert.equal(modules.length,2);assert.deepEqual(modules[0],modules[1]);
+}finally{await browser.close();}
