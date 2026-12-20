@@ -14,17 +14,59 @@ jobs:
             vendor/frank-van-de-ven-go-home
             public/arcade/go-home-specimen-lab
             scripts
-      - name: Compile reproducible rules
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Reproduce exact distributed WASM and MIT notices
         run: |
+          src='https://raw.githubusercontent.com/FrankVanDeVen/GoHome/4fda4c85657aff0186f5bfc1d557298b78ab82ee'
+          curl -fSsL --retry 3 "$src/LICENSE" >/tmp/go-home-upstream-license
+          cmp /tmp/go-home-upstream-license public/arcade/go-home-specimen-lab/COPYING.txt
+          cmp /tmp/go-home-upstream-license vendor/frank-van-de-ven-go-home/COPYING.txt
           g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/frank-van-de-ven-go-home/go-home.cpp
           sh scripts/build-go-home-specimen-lab.sh /tmp/goh-a.wasm
           sh scripts/build-go-home-specimen-lab.sh /tmp/goh-b.wasm
           cmp /tmp/goh-a.wasm /tmp/goh-b.wasm
+          cmp /tmp/goh-a.wasm public/arcade/go-home-specimen-lab/core.wasm
           sha256sum /tmp/goh-a.wasm
-          if test -s public/arcade/go-home-specimen-lab/core.wasm; then
-            cmp /tmp/goh-a.wasm public/arcade/go-home-specimen-lab/core.wasm
-          else
-            echo WASM_BOOTSTRAP
-            base64 -w0 /tmp/goh-a.wasm
-            echo
-          fi
+      - name: Replay real original routines with the new boards and controls
+        run: |
+          curl -fSsL --retry 3 'https://raw.githubusercontent.com/FrankVanDeVen/GoHome/4fda4c85657aff0186f5bfc1d557298b78ab82ee/GoHome.ino' >/tmp/pinned-GoHome.ino
+          node scripts/generate-go-home-upstream-oracle.mjs /tmp/pinned-GoHome.ino /tmp/go-home-oracle.cpp
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror /tmp/go-home-oracle.cpp -o /tmp/go-home-oracle
+          node scripts/test-go-home-wasm.mjs /tmp/goh-a.wasm /tmp/go-home-oracle
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: go-home-specimen-kernel
+          path: /tmp/goh-a.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/go-home-specimen-lab
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Assemble isolated browser fixture
+        run: |
+          npm install --prefix /tmp/go-home-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/go-home-fixture/node_modules node_modules
+          /tmp/go-home-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play accurate D-pad, A and B with touch and keyboard
+        env:
+          GO_HOME_PROOF: /tmp/go-home-proof
+        run: node scripts/test-go-home-specimen-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: go-home-specimen-cabinet
+          path: /tmp/go-home-proof
+          if-no-files-found: ignore

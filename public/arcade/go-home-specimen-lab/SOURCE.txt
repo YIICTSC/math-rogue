@@ -1,0 +1,17 @@
+Go Home — © 2026 Frank van de Ven (FrankVanDeVen), MIT.
+Author’s pinned rule code (movement, one-step undo, win test, input):
+https://github.com/FrankVanDeVen/GoHome/blob/4fda4c85657aff0186f5bfc1d557298b78ab82ee/GoHome.ino#L165-L251
+Exact license:
+https://github.com/FrankVanDeVen/GoHome/blob/4fda4c85657aff0186f5bfc1d557298b78ab82ee/LICENSE
+
+The original README credits the game idea and original level designs to
+HAKOSAN by Kenta Cho / ABA Games:
+https://github.com/FrankVanDeVen/GoHome/blob/4fda4c85657aff0186f5bfc1d557298b78ab82ee/README.md
+https://abagames.itch.io/hakosan
+
+Learning Rogue specimen-lab edition: licensed narrow C++ rules with a
+WASM interface and independently constructed trial + 16 lab boards,
+128×64 graphics, kana/English, cabinet and browser save handling.
+No HAKOSAN code, layout, graphics or sounds; no Go Home board data,
+sprites, ROM, hardware code or title art. COPY permission remains
+separate from any original game's name, art or layouts. 

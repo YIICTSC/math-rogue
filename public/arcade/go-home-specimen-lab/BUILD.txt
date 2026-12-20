@@ -1,0 +1,5 @@
+Build with Clang on Ubuntu 24.04 (no imported modules).
+  sh scripts/build-go-home-specimen-lab.sh /tmp/go-home.wasm
+  cmp /tmp/go-home.wasm public/arcade/go-home-specimen-lab/core.wasm
+  node scripts/test-go-home-wasm.mjs /tmp/go-home.wasm
+Expected SHA-256: d5099abce8a59c234d14b3ed4a70205ea441a5df6f7815c7109436e8df9d6b92
