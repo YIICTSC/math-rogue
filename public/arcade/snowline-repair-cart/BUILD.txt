@@ -1,0 +1,4 @@
+From the repository root (Ubuntu 24.04, clang++-18): sh scripts/build-snowline-repair-cart.sh /tmp/snowline.wasm
+Deterministic byte check: cmp /tmp/snowline.wasm public/arcade/snowline-repair-cart/core.wasm
+Native: SNOWLINE_NATIVE=1 sh scripts/build-snowline-repair-cart.sh /tmp/snowline-native
+Executable and source attribution: COPYING.txt, NOTICE.txt and SOURCE.txt.

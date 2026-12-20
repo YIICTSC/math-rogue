@@ -1,0 +1,21 @@
+{
+  "name": "MicroTank",
+  "copyright": "Copyright 2019 Thomas Hartmann (@hartmann1301)",
+  "repository": "https://github.com/hartmann1301/MircoTank",
+  "commit": "1baad6c54ecc8e33da16eceda6677524811c0c46",
+  "file": "MicroTank/MicroTank.ino",
+  "blob": "094b5c54490fffe8350ba92d6230196c50fedc0e",
+  "license": "Apache-2.0 — this authored .ino only",
+  "licenseLines": "1–16",
+  "ruleLines": [
+    "85–90: abstract pickup before contact",
+    "119–123: mutually exclusive live or stationary bench update"
+  ],
+  "exclusions": [
+    "all linked Headers, files and external dependencies",
+    "weapon or combat behavior",
+    "source board or tile map, sprites, fonts, icons, effects or music",
+    "ROM, HEX, FX",
+    "non-author media and Arduino firmware"
+  ]
+}

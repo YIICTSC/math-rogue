@@ -1,0 +1,33 @@
+name: Snowline Repair Cart narrow Apache-2.0 and native proof
+on:
+  push:
+    branches: [codex/pocket-snowline-repair-cart]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/hartmann-microtank-scope/
+            public/arcade/snowline-repair-cart/
+            scripts/build-snowline-repair-cart.sh
+            scripts/test-snowline-repair-cart-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify author sketch scope, Apache text, deterministic native and WASM
+        run: |
+          curl -fsS --retry 2 'https://raw.githubusercontent.com/hartmann1301/MircoTank/1baad6c54ecc8e33da16eceda6677524811c0c46/MicroTank/MicroTank.ino' -o /tmp/snowline-upstream.ino
+          curl -fsS --retry 2 'https://www.apache.org/licenses/LICENSE-2.0.txt' -o /tmp/snowline-apache.txt
+          test "$(git hash-object /tmp/snowline-upstream.ino)" = 094b5c54490fffe8350ba92d6230196c50fedc0e
+          SNOWLINE_NATIVE=1 sh scripts/build-snowline-repair-cart.sh /tmp/snowline-native
+          sh scripts/build-snowline-repair-cart.sh /tmp/snowline.wasm
+          sh scripts/build-snowline-repair-cart.sh /tmp/snowline-again.wasm
+          cmp /tmp/snowline.wasm /tmp/snowline-again.wasm
+          sha256sum /tmp/snowline.wasm
+          node scripts/test-snowline-repair-cart-native.mjs /tmp/snowline-native /tmp/snowline.wasm /tmp/snowline-upstream.ino
+          printf 'SNOWLINE_WASM:'; base64 -w0 /tmp/snowline.wasm; printf '\n'
+          printf 'SNOWLINE_LICENSE:'; base64 -w0 /tmp/snowline-apache.txt; printf '\n'
