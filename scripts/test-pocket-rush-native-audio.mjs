@@ -25,12 +25,14 @@ levels.bgm=0;scope.refresh();assert.equal(bgm.gain.value,0);assert.equal(sfx.gai
 levels.sfx=.18;levels.bgm=.92;scope.refresh();assert.equal(bgm.gain.value,.92);assert.equal(sfx.gain.value,.18);
 scope.setAudible(false);assert.equal(bgm.gain.value,0);assert.equal(sfx.gain.value,0,'pause zeros both live note buses');
 scope.setAudible(true);assert.equal(bgm.gain.value,.92);assert.equal(sfx.gain.value,.18,'resume restores current user settings');
+scope.setAudible(true,false);assert.equal(bgm.gain.value,0);assert.equal(sfx.gain.value,.18,'keep final native effects, not soundtrack, on cabinet feedback');
 context.state='closed';levels.sfx=.5;scope.refresh();assert.equal(sfx.gain.value,.18,'closed cabinet never reopens');
 const candidate={round:{entry:{key:'owned'}},pausedAt:now()};
 function now(){return 1;}
 const owns=(stage,full=false)=>nativeOwnsRushAudio(stage,full,k=>k==='owned');
-for(const tag of ['ready','feedback','lobby','study','results'])assert.equal(owns({...candidate,tag}),false,tag+' uses shell');
+for(const tag of ['ready','lobby','study','results'])assert.equal(owns({...candidate,tag}),false,tag+' uses shell');
 assert.equal(owns({...candidate,tag:'play'}),true,'pause is still inside an owned cabinet');
+assert.equal(owns({...candidate,tag:'feedback'}),true,'native result still displays the owned cabinet');
 assert.equal(owns({tag:'play',round:{entry:{key:'other'}}}),false);
 assert.equal(owns({tag:'lobby'},true),true,'full cabinet opens inside the library state');
 console.log('PASS isolated destinations, independently controlled native music/effects and lifecycle ownership');

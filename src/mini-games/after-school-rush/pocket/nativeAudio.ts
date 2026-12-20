@@ -10,12 +10,14 @@ const zero: Levels = { bgm: 0, sfx: 0 };
 export class PocketNativeAudio {
   private readonly contexts = new Map<AudioContext, Outputs>();
   private audible = false;
+  private musicAllowed = true;
 
   constructor(private readonly readLevels: () => Levels) {}
 
-  setAudible(audible: boolean) {
-    if (this.audible === audible) return;
+  setAudible(audible: boolean, musicAllowed = true) {
+    if (this.audible === audible && this.musicAllowed === musicAllowed) return;
     this.audible = audible;
+    this.musicAllowed = musicAllowed;
     this.refresh();
   }
 
@@ -25,7 +27,7 @@ export class PocketNativeAudio {
       if (context.state === 'closed') { this.contexts.delete(context); continue; }
       for (const channel of ['bgm', 'sfx'] as const) {
         const gain = outputs[channel]?.gain;
-        if (gain) gain.value = this.level(levels[channel]);
+        if (gain) gain.value = this.level(channel === 'bgm' && !this.musicAllowed ? 0 : levels[channel]);
       }
     }
   }
@@ -40,7 +42,7 @@ export class PocketNativeAudio {
       bus.connect(context.destination);
       outputs[channel] = bus;
     }
-    bus.gain.value = this.audible ? this.level(this.readLevels()[channel]) : 0;
+    bus.gain.value = this.audible && (channel === 'sfx' || this.musicAllowed) ? this.level(this.readLevels()[channel]) : 0;
     return bus;
   }
 

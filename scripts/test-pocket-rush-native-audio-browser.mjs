@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
-import {microOpen,microRelease} from './fixtures/microtd-garden-trial.mjs';
+import {microOpen,microRelease,microPrepareSecond} from './fixtures/microtd-garden-trial.mjs';
 
 const fixture='/rush-audio-fixture';
 const vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},logLevel:'error',
@@ -85,9 +85,11 @@ try{
  await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setBgmVolume(.55);window.rushAudio.app.setSfxVolume(.5);});
  assert.equal((await state()).bgm,0,'new BGM settings cannot reopen the shell in play');
  await reach(async()=>await cab.getAttribute('data-asr-outcome')==='time','ordinary timed feedback',1300);
- assert(!(await calls()).includes('count'),'Rush countdown suppressed only in native play');assert((await calls()).includes('time'));
- assert(Math.abs((await state()).bgm-.55)<.01,'feedback restores configured shell music');
- assert((await native()).every(t=>t[1]===0),'native finish tails cannot leak into the shell');
+ assert(!(await calls()).includes('count'),'Rush countdown suppressed only in native play');assert(!(await calls()).includes('time'),'no shell verdict over the shown cabinet');
+ assert.equal((await state()).bgm,0,'native result keeps the shell silent');
+ await reach(async()=>await cab.getAttribute('data-asr-phase')==='ready','true return to the next READY');
+ assert(Math.abs((await state()).bgm-.55)<.01,'next READY restores configured shell music');
+ assert((await native()).every(t=>t[1]===0||t[2]==='closed'),'native finish tails cannot leak into the shell');
  await p.getByRole('button',{name:'Pause',exact:true}).click();
  await p.getByRole('button',{name:'Title',exact:true}).click();
  await p.getByRole('button',{name:'Game Library',exact:true}).click();
@@ -117,6 +119,19 @@ try{
  assert(Math.abs((await state()).bgm-.55)<.01,'owning Rush silence cannot mute a separate higher-priority BGM scene');
  await sound(()=>window.rushAudio.sibling(false));
  assert.equal((await state()).bgm,0,'releasing higher scene retains cabinet exclusivity');
+ await closeMusic();
+ // Play a naturally winning short game. Its final chord must survive the in-place
+ // native feedback but end before the next shell prelude.
+ await p.locator('#open').click();
+ await p.getByRole('heading',{name:'Mini-game Rush',exact:true}).waitFor();
+ await sound(()=>{window.rushAudio.cues.length=0;window.rushAudio.app.setSfxVolume(.47);window.restoreAudioSeed=window.rushAudio.seed('lab/pocket-microtd-garden-lab');});
+ await p.getByRole('button',{name:'Mix Rush',exact:true}).click();await sound(()=>window.restoreAudioSeed());
+ await reach(async()=>await cab.getAttribute('data-asr-phase')==='play','new real native short play');
+ await phase(game,1);await game.focus();await play(microOpen);await play(microRelease);await phase(game,3);
+ await reach(async()=>await game.getAttribute('data-micro-phase')==='1','first winning route wave complete',450);await play(microPrepareSecond);await play(microRelease);await phase(game,3);
+ await reach(async()=>await cab.getAttribute('data-asr-outcome')==='clear','real native win feedback',450);
+ assert.equal((await state()).bgm,0);assert(!(await calls()).includes('clear'),'native cabinet only during winning finish');
+ assert((await native()).some(t=>Math.abs(t[0]-.47)<.01&&Math.abs(t[1]-.47)<.01&&t[2]==='running'),'owned final channel stays audible in native feedback');
  await closeMusic();
  const after=await state();assert(Math.abs(after.bgm-.55)<.01);assert.equal(after.track,'map');
  assert((await native()).every(t=>t[1]===0||t[2]==='closed'),'unmount cannot leak cabinet audio');

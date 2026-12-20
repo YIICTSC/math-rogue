@@ -113,7 +113,10 @@ function AfterSchoolRushScene({
       sound(() => { music.current?.setSilent(true); audioService.stopMiniRushAudio(); });
     }
     cabinetWasAudibleOwner.current = cabinet;
-    sound(() => nativeAudio.setAudible(cabinet && (hasFullCabinet || next.tag !== 'play' || next.pausedAt === undefined)));
+    const nativePaused = !hasFullCabinet && 'pausedAt' in next && next.pausedAt !== undefined;
+    // The child remains mounted but paused behind native feedback. Allow its final
+    // one-shot SE to ring through; do not keep a cabinet soundtrack running.
+    sound(() => nativeAudio.setAudible(cabinet && !nativePaused, hasFullCabinet || next.tag !== 'feedback'));
     return cabinet;
   }
   function openLibraryCabinet(id: LicensedPocketKey) {
@@ -130,7 +133,7 @@ function AfterSchoolRushScene({
     if(next.tag==='study')setQuizCorrect(null);
     sound(()=>{
       if(next.tag==='ready'&&old.tag!=='ready')audioService.playMiniRushCue(isSpeedUp(next.run)?'speed':'ready');
-      if(next.tag==='feedback'&&old.tag!=='feedback'){
+      if(next.tag==='feedback'&&old.tag!=='feedback'&&!cabinetOwnsAudio){
         audioService.playMiniRushCue(next.outcome==='clear'?next.round.entry.game.boss?'finale':'clear':next.outcome==='time'?'time':'miss');
         if(next.recovered)audioService.playMiniRushCue('recover');
       }
