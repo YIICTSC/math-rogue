@@ -49,10 +49,10 @@ export function WindwardRingFlight({languageMode='JAPANESE',palette='original',e
  useEffect(()=>()=>{audio.current?.close();audio.current=null;},[scope]);
  useEffect(()=>{
   const abort=new AbortController(),clock=1000/30;
-  let core:FlightCore|undefined,raf=0,scene:FlightScene=trial?'air':'cover',stage=0,unlocked=1,best=0,prev=0,last=-1,bank=0,localPaused=false,ended=false,qualified=false,serial=0,stView='',stDraw='';
+  let core:FlightCore|undefined,raf=0,scene:FlightScene=trial?'air':'cover',stage=0,unlocked=1,best=0,prev=0,last=-1,bank=0,localPaused=false,ended=false,qualified=false,waitForActionRelease=false,serial=0,stView='',stDraw='';
   loaded.current=false;clear();setWaiting(true);setError(false);setView(INITIAL);
   const reset=()=>{clear();core?.gl_release();prev=0;last=-1;bank=0;};
-  function start(w:FlightCore){scene='air';localPaused=false;ended=false;serial=0;w.gl_start(stage,Number(trial));}
+  function start(w:FlightCore,fromMenu=false){scene='air';localPaused=false;ended=false;serial=0;waitForActionRelease=fromMenu;w.gl_start(stage,Number(trial));}
   function frame(w:FlightCore,ms:number){
    if(abort.signal.aborted)return;
    const m=options.current;
@@ -65,14 +65,16 @@ export function WindwardRingFlight({languageMode='JAPANESE',palette='original',e
      if(scene==='cover'){if(fresh&(A|B))scene='select';}
      else if(scene==='select'){
       if(fresh&(L|U))stage=Math.max(0,stage-1);else if(fresh&(R|D))stage=Math.min(unlocked-1,stage+1);
-      else if(fresh&A)start(w);else if(fresh&B)scene='cover';
+      else if(fresh&A)start(w,true);else if(fresh&B)scene='cover';
      }else if(scene==='finish'){if(fresh&(A|B))scene='select';}
      else{
       const before=w.gl_get(0);
       if(!before){
        if((fresh&MENU)&&!trial){localPaused=!localPaused;w.gl_release();continue;}
        if(localPaused)continue;
-       w.gl_tick(held&63);
+       // The A that chooses a route is not a quarter-turn on the runway.
+       if(waitForActionRelease&&!(held&(A|B)))waitForActionRelease=false;
+       w.gl_tick(held&(waitForActionRelease?15:63));
        const seq=w.gl_get(17);
        if(seq!==serial){serial=seq;audio.current?.cue(w.gl_get(16),m.getSfxLevel?.()??1);}
        if(trial&&!qualified&&w.gl_get(6)>0){qualified=true;m.onPlayable?.();}
@@ -86,9 +88,9 @@ export function WindwardRingFlight({languageMode='JAPANESE',palette='original',e
         }
        }
       }else if(before===1){
-       if(fresh&A){if(stage+1===ROUTES)scene='finish';else{++stage;start(w);}}
+       if(fresh&A){if(stage+1===ROUTES)scene='finish';else{++stage;start(w,true);}}
        else if(fresh&B)scene='select';
-      }else{if(fresh&A)scene='select';else if(fresh&B)start(w);}
+      }else{if(fresh&A)scene='select';else if(fresh&B)start(w,true);}
      }
     }
    }
