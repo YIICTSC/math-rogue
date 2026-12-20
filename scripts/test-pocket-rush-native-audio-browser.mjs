@@ -112,8 +112,8 @@ try{
  await sound(()=>window.rushAudio.app.setBgmMode('STUDY'));
  assert((await native()).filter(t=>Math.abs(t[0]-.55)<.01).every(t=>t[1]===0),'BGM off mutes native melody');
  await cargo.focus();
- await play([16]);await reach(async()=>await cargo.getAttribute('data-packer-page')==='route','Packer's real route menu');
- await play([16]);await reach(async()=>await cargo.getAttribute('data-packer-page')==='level','Packer's real packing board');
+ await play([16]);await reach(async()=>await cargo.getAttribute('data-packer-page')==='route','Native Packer route menu');
+ await play([16]);await reach(async()=>await cargo.getAttribute('data-packer-page')==='level','Native Packer packing board');
  await play([16]);await reach(async()=>await cargo.getAttribute('data-packer-phase')==='1','Packer actually picks an item');
  await play([16]);await reach(async()=>Number(await cargo.getAttribute('data-packer-filled'))>0,'Packer actually places the item');
  await reach(async()=>(await native()).some(t=>Math.abs(t[0]-.5)<.01&&t[2]==='running'),'native Packer effect remains active with BGM off');
