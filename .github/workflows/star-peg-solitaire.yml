@@ -1,0 +1,16 @@
+name: Star Peg Solitaire isolated build
+on:
+  push:
+    branches: [codex/star-peg-solitaire-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build dedicated candidate rules
+        run: |
+          sh scripts/build-star-peg-solitaire.sh /tmp/star-peg.wasm
+          sha256sum /tmp/star-peg.wasm
+          printf 'PEGWASM='; base64 -w0 /tmp/star-peg.wasm; printf '\n'
