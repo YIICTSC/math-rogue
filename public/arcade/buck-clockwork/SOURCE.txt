@@ -1,0 +1,10 @@
+Buck Off — original by jaychugstein, copyright (c) 2026, licensed under MIT.
+Creator release V1.0.1: https://github.com/jaychugstein/Buck-Off/releases/tag/V1.0.1
+Exact creator source: https://github.com/jaychugstein/Buck-Off/tree/44f5d8cf1cf514dd64abd3887a82fe90293c022c
+Exact license: https://github.com/jaychugstein/Buck-Off/blob/44f5d8cf1cf514dd64abd3887a82fe90293c022c/LICENSE
+Rule excerpts: BuckOff/BuckOff.ino lines 105-137 and 268-299.
+Only reaction window, response edge, response-time scoring and mistake/streak
+recovery logic are adapted. No original HEX/FX, person/animal art, captions,
+layout, code for Arduboy, renderer, font, story, dialogue or audio is shipped.
+Variant: Buck Off: Learning Rogue Clockwork Rodeo (original carnival ride).
+Modified rules source: https://github.com/YIICTSC/math-rogue/tree/codex/buck-off-clockwork-pilot/vendor/jaychugstein-buck-off

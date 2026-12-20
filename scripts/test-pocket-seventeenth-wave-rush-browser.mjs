@@ -8,6 +8,7 @@ import {winningTape} from './fixtures/incher-pilot-tape.mjs';
 const {instance:{exports:incherRules}}=await WebAssembly.instantiate(await readFile('public/arcade/incher/core.wasm'));
 const incherFull=winningTape(incherRules,0,0),incherShort=winningTape(incherRules,0,1);
 import {tileRoute} from './fixtures/tiles-mosaic-pilot-tape.mjs';
+import {buckRushDriver,clockworkSave,clockworkPacing} from './fixtures/buck-clockwork-rush-driver.mjs';
 import {steerTide} from './fixtures/jelliboi-route.mjs';
 import {starvaultDriver} from './fixtures/ardudemon-rush-browser-driver.mjs';
 import {octetDriver} from './fixtures/octet-night-rush-browser-driver.mjs';
@@ -80,6 +81,7 @@ try {
   {id:'yard/pocket-octet-night',shell:'.octet-night-pilot',type:'octet',attr:'data-oc-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-oc-control',title:'[data-oc-phase="0"]',titleName:'Octet Night',author:'Fran J. Alvarez'},
   {id:'yard/pocket-jelliboi-lantern-tide',shell:'.jelliboi-pilot',type:'jelliboi',attr:'data-jl-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-jl-control',title:'[data-jl-phase="0"]',titleName:'JelliBoi',author:'FreezingSnail'},
   {id:'yard/pocket-lagunita-lakeshore',shell:'.lagunita-lakeshore',type:'lagunita',attr:'data-lake-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-lake-control',title:'[data-lake-phase="0"]',titleName:'Lagunita',author:'Renato Grottesi / Guus Sliepen'},
+  {id:'yard/pocket-buck-clockwork',shell:'.buck-clockwork',type:'buck',attr:'data-buck-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-buck-control',title:'[data-buck-phase="0"]',titleName:'Buck Off',author:'jaychugstein'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
   .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
@@ -102,6 +104,9 @@ try {
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='starvault'),false,true]);
  pairs.push([320,568,true,false,modes.find(mode=>mode.type==='jelliboi'),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='jelliboi'),true,false,true]);
+ pairs.push([320,568,true,false,modes.find(mode=>mode.type==='buck'),true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='buck'),true,false,true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='buck'),false,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -109,6 +114,9 @@ try {
   p.setDefaultTimeout(12500);const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.clock.install({time:new Date('2026-12-01T00:00:00Z')});
   await p.clock.pauseAt(new Date('2026-12-01T00:00:03Z'));
+  if(mode.type==='buck'&&activeTimeout)await p.addInitScript(([key,pacing])=>{
+   try{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(pacing));}catch{}
+  },[clockworkSave,clockworkPacing]);
   const act=locator=>touch?locator.tap():locator.click();
   const card=p.locator('[data-asr-library-entry="'+mode.id+'"]');
   const library=async()=>{await act(p.getByRole('button',{name:'お題図鑑',exact:true}));};
@@ -200,6 +208,7 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const buck=buckRushDriver({page:p,host,hold,tap,reach});
   const jellySave='learning-rogue:jelliboi-lantern-tide:v1';
   const jellyMemory=()=>p.evaluate(key=>localStorage.getItem(key),jellySave);
   const jellyExpect=(key,value)=>reach(async()=>await attr(key)===String(value),'Lantern Tide '+key+'='+value,480);
@@ -464,6 +473,25 @@ try {
     assert.deepEqual(await saved(),{best:0});
    }
    assert.equal(await starvaultRecord(),null,'short dungeon never writes full vault saves');
+  }else if(mode.type==='buck'){
+    await host.focus();await buck.wait();
+    assert.equal(await saved(),null);
+    assert.deepEqual(await buck.record(),activeTimeout?clockworkPacing:null);
+    assert.equal(await buck.value('goal'),8);
+    if(unqualified){
+     if(browseOnly)await buck.heldBefore();
+     else{await buck.first();assert.equal(await buck.value('qualified'),0);}
+     assert.equal(await saved(),null);
+    }else{
+     await buck.first();assert.equal(await buck.value('window'),activeTimeout?3050:1300);
+     if(activeTimeout){
+      await buck.answers(7,true);
+      assert.deepEqual(await buck.record(),clockworkPacing);
+     }else if(wins)await buck.answers(8);
+     else await buck.wrong();
+     assert.deepEqual(await saved(),{best:0});
+    }
+    assert.deepEqual(await buck.record(),activeTimeout?clockworkPacing:null,'a short session never writes a full stage or score');
   }else if(mode.type==='jelliboi'){
    await jellyExpect('phase',2);await jellyExpect('form',2);assert.equal(await v('target'),1);
    await host.focus();assert.equal(await saved(),null);
@@ -776,6 +804,13 @@ try {
     assert(dt<8_000,'all three damage events happen before the host timer');assert.equal(await v('hp'),0);
    }
   }
+  if(mode.type==='buck'&&!wins){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   assert.equal(outcome,activeTimeout?'time':'mistake');
+   assert.equal(await buck.value('qualified'),unqualified?0:1);
+   if(activeTimeout){assert(dt>=25_500&&dt<=27_000,'full 26 second trial at relaxed pace: '+dt);assert.equal(await buck.value('hits'),7);}
+   else{assert(dt<6500,'three native mistakes happen before the host deadline: '+dt);assert.equal(await buck.value('strikes'),3);}
+  }
   if(mode.type==='jelliboi'&&!wins){
    assert.equal(await verdict.getAttribute('data-outcome'),'time');
    const dt=await p.evaluate(()=>performance.now())-playAt;
@@ -850,7 +885,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -896,6 +931,24 @@ try {
     await act(card);await reach(async()=>await attr('scene')==='cover'&&await attr('unlocked')==='2','full second vault unlock is persistent');
     await host.focus();await tap(16);await reach(async()=>await attr('scene')==='select','full selection after reload');
     await tap(2);await tap(16);await reach(async()=>await attr('scene')==='arena'&&await attr('stage')==='1'&&await attr('phase')==='0','saved second vault reopens');
+   }
+  }else if(mode.type==='buck'){
+   assert.deepEqual(await buck.record(),activeTimeout?clockworkPacing:null);
+   await host.focus();await tap(16);
+   await reach(async()=>await buck.value('phase')===1,'first full clockwork shift starts');
+   assert.equal(await buck.value('goal'),10,'first full shift has its own ten-signal goal');
+   if(wins){
+    await buck.answers(10);
+    await reach(async()=>await buck.value('phase')===3,'actual full first shift clear');
+    const score=await buck.value('score'),memory=await buck.record();
+    assert.equal(memory.progress,1);assert.equal(memory.best[0],score);assert.deepEqual(await saved(),{best:score});
+    await tap(16);
+    await reach(async()=>await buck.value('stage')===1,'second clockwork shift starts');
+    assert.equal(await buck.value('goal'),12);
+    await proof('full-shift-two-kana');
+    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);
+    await reach(async()=>await buck.value('phase')===0&&await buck.value('stage')===1,'full shift saved after reopening');
+    assert.equal((await buck.record()).best[0],score);
    }
   }else if(mode.type==='jelliboi'){
    assert.equal(await jellyMemory(),null,'short keeps the full current records untouched');

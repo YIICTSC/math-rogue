@@ -1,0 +1,77 @@
+name: Buck Off Clockwork proof
+on:
+  push:
+    branches: [codex/buck-off-clockwork-pilot, codex/mini-game-rush-native-thirty-six-buck-off]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/jaychugstein-buck-off
+            public/arcade/buck-clockwork
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Compare exact original MIT and deterministic rules build
+        run: |
+          src='https://raw.githubusercontent.com/jaychugstein/Buck-Off/44f5d8cf1cf514dd64abd3887a82fe90293c022c'
+          curl -fSsL --retry 3 "$src/LICENSE" > /tmp/buck-license
+          cmp /tmp/buck-license public/arcade/buck-clockwork/COPYING.txt
+          cmp /tmp/buck-license vendor/jaychugstein-buck-off/COPYING.txt
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/jaychugstein-buck-off/buck-clockwork.cpp
+          POCKET_WASM_CXX=clang++-18 sh scripts/build-buck-clockwork.sh /tmp/buck-one.wasm
+          POCKET_WASM_CXX=clang++-18 sh scripts/build-buck-clockwork.sh /tmp/buck-two.wasm
+          cmp /tmp/buck-one.wasm /tmp/buck-two.wasm
+          if [ -f public/arcade/buck-clockwork/core.wasm ]; then cmp /tmp/buck-one.wasm public/arcade/buck-clockwork/core.wasm; fi
+          sha256sum /tmp/buck-one.wasm
+      - name: Reproduce response window and reaction score from exact source
+        run: |
+          src='https://raw.githubusercontent.com/jaychugstein/Buck-Off/44f5d8cf1cf514dd64abd3887a82fe90293c022c'
+          curl -fSsL --retry 3 "$src/BuckOff/BuckOff.ino" > /tmp/buck-upstream.cpp
+          node scripts/generate-buck-clockwork-oracle.mjs /tmp/buck-upstream.cpp /tmp/buck-oracle.cpp
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror /tmp/buck-oracle.cpp -o /tmp/buck-oracle
+          node scripts/test-buck-clockwork-wasm.mjs /tmp/buck-one.wasm /tmp/buck-oracle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buck-clockwork-kernel
+          path: /tmp/buck-one.wasm
+  browser:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/buck-clockwork
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: buck-clockwork-kernel
+          path: /tmp/buck-kernel
+      - name: Install repo-managed React / Chromium fixture tooling
+        run: |
+          npm install --prefix /tmp/buck-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/buck-fixture/node_modules node_modules
+          /tmp/buck-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify keyboard, touch and accessible cabinet
+        env:
+          BUCK_PROOF: /tmp/buck-proof
+          POCKET_BUCK_WASM: /tmp/buck-kernel/buck-one.wasm
+        run: node scripts/test-buck-clockwork-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: buck-clockwork-cabinet
+          path: /tmp/buck-proof
+          if-no-files-found: ignore

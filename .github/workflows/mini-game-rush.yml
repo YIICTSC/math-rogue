@@ -46,6 +46,12 @@ on:
       - 'scripts/fixtures/ardudemon-rush-browser-driver.mjs'
       - 'vendor/sublinear-ardudemon/**'
       - 'public/arcade/ardudemon-starvault/**'
+      - 'scripts/test-buck-clockwork-*.mjs'
+      - 'scripts/generate-buck-clockwork-oracle.mjs'
+      - 'scripts/build-buck-clockwork.sh'
+      - 'scripts/fixtures/buck-clockwork-rush-driver.mjs'
+      - 'vendor/jaychugstein-buck-off/**'
+      - 'public/arcade/buck-clockwork/**'
       - 'scripts/test-jelliboi-pilot-*.mjs'
       - 'scripts/build-jelliboi-pilot.sh'
       - 'scripts/fixtures/jelliboi-route.mjs'
@@ -169,7 +175,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
   octet-kernel:
-    name: Octet Night and JelliBoi exact WASM (Ubuntu 24.04)
+    name: Octet Night, JelliBoi and Buck Off exact WASM (Ubuntu 24.04)
     # Match the compiler host of the independently audited original port.
     # ubuntu-latest now resolves to Ubuntu 26.04 and emits different WASM bytes.
     runs-on: ubuntu-24.04
@@ -183,6 +189,8 @@ jobs:
             public/arcade/octet-night-pilot
             vendor/freezingsnail-jelliboi
             public/arcade/jelliboi-pilot
+            vendor/jaychugstein-buck-off
+            public/arcade/buck-clockwork
             scripts
       - uses: actions/setup-node@v6
         with:
@@ -198,6 +206,18 @@ jobs:
           sh scripts/build-jelliboi-pilot.sh "${RUNNER_TEMP}/jelliboi.wasm"
           cmp "${RUNNER_TEMP}/jelliboi.wasm" public/arcade/jelliboi-pilot/core.wasm
           node scripts/test-jelliboi-pilot-wasm.mjs "${RUNNER_TEMP}/jelliboi.wasm"
+      - name: Match exact Buck Off bytes and the upstream reaction oracle
+        run: |
+          src='https://raw.githubusercontent.com/jaychugstein/Buck-Off/44f5d8cf1cf514dd64abd3887a82fe90293c022c'
+          curl -fSsL --retry 3 "$src/LICENSE" > "${RUNNER_TEMP}/buck-license"
+          cmp "${RUNNER_TEMP}/buck-license" public/arcade/buck-clockwork/COPYING.txt
+          cmp "${RUNNER_TEMP}/buck-license" vendor/jaychugstein-buck-off/COPYING.txt
+          curl -fSsL --retry 3 "$src/BuckOff/BuckOff.ino" > "${RUNNER_TEMP}/buck-upstream.cpp"
+          node scripts/generate-buck-clockwork-oracle.mjs "${RUNNER_TEMP}/buck-upstream.cpp" "${RUNNER_TEMP}/buck-oracle.cpp"
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror "${RUNNER_TEMP}/buck-oracle.cpp" -o "${RUNNER_TEMP}/buck-oracle"
+          POCKET_WASM_CXX=clang++-18 sh scripts/build-buck-clockwork.sh "${RUNNER_TEMP}/buck-clockwork.wasm"
+          cmp "${RUNNER_TEMP}/buck-clockwork.wasm" public/arcade/buck-clockwork/core.wasm
+          node scripts/test-buck-clockwork-wasm.mjs "${RUNNER_TEMP}/buck-clockwork.wasm" "${RUNNER_TEMP}/buck-oracle"
   # Keep the existing stable required check name. No failed or skipped shard can
   # make this gate pass, and this workflow does not touch production Pages.
   verify:
@@ -206,12 +226,12 @@ jobs:
     needs: [regressions, natural, octet-kernel]
     runs-on: ubuntu-latest
     steps:
-      - name: Require baseline regressions, every natural browser shard and both exact native WASM builds
+      - name: Require baseline regressions, every natural browser shard and all exact native WASM builds
         env:
           REGRESSIONS_RESULT: ${{ needs.regressions.result }}
           NATURAL_RESULT: ${{ needs.natural.result }}
           OCTET_KERNEL_RESULT: ${{ needs.octet-kernel.result }}
         run: |
           printf 'Baseline regressions: %s\nNatural browser shards: %s\n' "$REGRESSIONS_RESULT" "$NATURAL_RESULT"
-          printf 'Octet Night exact WASM: %s\n' "$OCTET_KERNEL_RESULT"
+          printf 'Exact licensed WASM: %s\n' "$OCTET_KERNEL_RESULT"
           test "$REGRESSIONS_RESULT" = success && test "$NATURAL_RESULT" = success && test "$OCTET_KERNEL_RESULT" = success
