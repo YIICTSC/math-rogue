@@ -82,7 +82,7 @@ export function ArduDemonStarvault({languageMode='JAPANESE',palette='original',c
      bank-=1000/30;
      const gp=wMask();if(!gp)releasePad=false;
      const now=[...d.keys.values(),...d.pointers.values(),d.pulse,releasePad?0:gp].reduce((v,p)=>v|p,0);
-     const fresh=now&~prev;prev=now;d.pulse=0;
+     const fresh=(now&~prev)|d.pulse;prev=now;d.pulse=0;
      if(scene==='cover'){if(fresh&(A|B))scene='select';}
      else if(scene==='select'){
       if(fresh&(L|U))stage=Math.max(0,stage-1);else if(fresh&(R|D))stage=Math.min(unlocked-1,stage+1);

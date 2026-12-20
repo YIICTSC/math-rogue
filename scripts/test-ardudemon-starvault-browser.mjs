@@ -97,7 +97,7 @@ try{
     if(next!==cur){await change(next,cur);cur=next;}
     await tick(4);
    }
-   await change(0,cur);assert.equal(await v('phase'),1,'gate reached after real keeper combat');
+   await change(0,cur);await p.clock.runFor(75);assert.equal(await v('phase'),1,'gate reached after real keeper combat');
    assert.equal(await v('runes'),await v('need'));assert(await v('hits')>=2);
   }
   async function playLoss(){
@@ -140,7 +140,7 @@ try{
    await playWin();
    const score=await v('score');assert(score>0);assert.deepEqual(await persist(),{best:score,unlocked:2});
    await shot('full-win');
-   await tap(16);assert.equal(await attr('stage'),'1');assert.equal(await attr('phase'),'0');await shot('second-vault');
+   await tap(16);await until(async()=>await attr('stage')==='1'&&await attr('phase')==='0','next full vault');await shot('second-vault');
    await p.reload({waitUntil:'domcontentloaded'});await until(async()=>await attr('scene')==='cover'&&await attr('unlocked')==='2','persistent full unlock');
    await host.focus();await tap(16);await tap(2);assert.equal(await attr('stage'),'1');await tap(16);assert.equal(await attr('phase'),'0');
    console.log('PASS',width,height,touch?'native CDP touch':'keyboard','original full vault, kana/English/palette and saved second vault');
