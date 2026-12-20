@@ -1,0 +1,19 @@
+ふりこの理科室 / Clockwork Arc Lab — Original Learning Rogue cabinet.
+
+Source context: dima-78, Devil Pendulum World (Arduboy author's 1.02 source,
+not the separately listed, unverified 1051 build). Creator-pinned source:
+https://github.com/dima-78/Davil_Pendulum_World_dinamicHaos_Game_v1.01/tree/141a47344c4a7b680205a714c70bc30b195f7271
+CC0-1.0: https://github.com/dima-78/Davil_Pendulum_World_dinamicHaos_Game_v1.01/blob/141a47344c4a7b680205a714c70bc30b195f7271/LICENSE.md
+Author and 1.02 version label (header carries old 1.01 project wording):
+https://github.com/dima-78/Davil_Pendulum_World_dinamicHaos_Game_v1.01/blob/141a47344c4a7b680205a714c70bc30b195f7271/Davil_Pendulum_World_dinamicHaos_Game_v1.02.ino#L1-L3
+https://github.com/dima-78/Davil_Pendulum_World_dinamicHaos_Game_v1.01/blob/141a47344c4a7b680205a714c70bc30b195f7271/Davil_Pendulum_World_dinamicHaos_Game_v1.02.ino#L689-L700
+Only abstract angular update and collectible/next-level conditions:
+https://github.com/dima-78/Davil_Pendulum_World_dinamicHaos_Game_v1.01/blob/141a47344c4a7b680205a714c70bc30b195f7271/Davil_Pendulum_World_dinamicHaos_Game_v1.02.ino#L210-L228
+https://github.com/dima-78/Davil_Pendulum_World_dinamicHaos_Game_v1.01/blob/141a47344c4a7b680205a714c70bc30b195f7271/Davil_Pendulum_World_dinamicHaos_Game_v1.02.ino#L436-L439
+https://github.com/dima-78/Davil_Pendulum_World_dinamicHaos_Game_v1.01/blob/141a47344c4a7b680205a714c70bc30b195f7271/Davil_Pendulum_World_dinamicHaos_Game_v1.02.ino#L464-L468
+
+Original stage geometry and tuning, source-independent maps/localization, all
+new cabinet sprites and synthesized effects. No source music, art, font,
+ROM/HEX/FX, stage data, device hardware, EEPROM, or shared-library routines.
+Only one double pendulum is active in regular authored play here. The original
+work's reference is provenance, not a claim of build/asset parity or endorsement.
