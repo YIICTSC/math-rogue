@@ -273,7 +273,10 @@ try{
   }
   await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await title().waitFor({timeout:90_000});await act(buttons);
   assert.equal(await card.isDisabled(),false);
-  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length-(w===1280?3:1));
+  const expectedUnlocked=w===1280?[cloud,pet,tackle,lakeshore]:[cloud];
+  const unlockedIds=await p.locator('[data-asr-library-entry]:not(:disabled)').evaluateAll(rows=>rows.map(row=>row.getAttribute('data-asr-library-entry')));
+  assert.deepEqual(unlockedIds.toSorted(),expectedUnlocked.toSorted(),'exact newly encountered games remain visible after reload');
+  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length-expectedUnlocked.length);
   await act(card);await host.waitFor();
   assert.equal(await host.locator('[data-licensed-embedded]').count(),0);
   assert.equal(await p.locator('[data-licensed-embedded]').count(),0);
