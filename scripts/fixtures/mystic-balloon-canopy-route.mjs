@@ -18,13 +18,15 @@ export const readCanopyBrowser=host=>host.evaluate(e=>{
   air:+d.mbAir,feathers:+d.mbFeathers,caught:+d.mbCaught,gates:d.mbBeads,
   soil:d.mbSoil.split(';').filter(Boolean).map(g=>g.split(',').map(Number))};
 });
-export async function driveCanopy({observe,step,until=s=>s.phase!==2,allowGlide=true,picture=()=>{}}){
+export async function driveCanopy({observe,step,until=s=>s.phase!==2,allowGlide=true,picture=()=>{},jumpFirst=false}){
  for(let i=0;i<850;i++){
   const s=await observe();
   if(until(s)||s.phase!==2)return s;
   await picture(s);
   const move=canopyInput(s,allowGlide);
-  await step(move.mask,move.frames);
+  // Deliberate touch route: plant and tap A first at the lip, then add steering
+  // in the air. Still test simultaneous Right+A separately on safe ground.
+  await step(jumpFirst&&move.mask===(16|2)?16:move.mask,move.frames);
  }
  throw Error('Canopy traversal failed to terminate');
 }

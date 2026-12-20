@@ -88,10 +88,27 @@ try{
   async function tap(mask){await set(mask);await p.clock.runFor(52);await set(0);await p.clock.runFor(54);}
   const picture=async name=>{if(out)await p.screenshot({path:join(out,w+'x'+h+'-'+name+'.png')});};
   const memory=()=>p.evaluate(k=>localStorage.getItem(k),save);
-  let sawBalloon=false;
-  const flight=allowGlide=>driveCanopy({observe:()=>readCanopyBrowser(root),allowGlide,
+  let sawBalloon=false,lastFlight=[];
+  if(touch&&trial&&w===390){
+   await expect('x',8);
+   // A second genuine finger can join while Right remains pressed. A jump and an
+   // X change must both be processed; don't infer multi-touch from DOM geometry.
+   const pts=mask=>geo.controls.filter(x=>mask&x.bit).map(({bit,box:[x,y,w,h]})=>({id:bit,x:x+w/2,y:y+h/2}));
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts(2)});
+   await p.clock.runFor(42);
+   const beforeX=Number(await v('x'));
+   assert(beforeX>8&&Number(await v('y'))===0,'first physical Right finger moves on the floor');
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts(2|16)});
+   await p.clock.runFor(88);
+   assert.equal(Number(await v('jumps')),1,'second finger adds a real A while the directional finger is held');
+   assert(Number(await v('x'))>=beforeX+4&&Number(await v('y'))>0&&Number(await v('ground'))===0,'rightward motion and jumping happen during the same actual touch gesture');
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await picture('multitouch-right-and-jump');
+   await p.reload();await expect('phase',2);await expect('x',8);
+  }
+  const flight=allowGlide=>driveCanopy({observe:()=>readCanopyBrowser(root),allowGlide,jumpFirst:touch,
    step:async(mask,frames)=>{await set(mask);await p.clock.runFor(Math.ceil(frames*1000/60));},
-   picture:async s=>{if(s.balloon&&s.feathers&&!sawBalloon){sawBalloon=true;await picture('real-levitation-kana');}}
+   picture:async s=>{lastFlight.push(s);if(lastFlight.length>14)lastFlight.shift();if(s.balloon&&s.feathers&&!sawBalloon){sawBalloon=true;await picture('real-levitation-kana');}}
   });
   await root.focus();await picture(trial?'trial':'cover');
   if(!trial){
@@ -102,7 +119,7 @@ try{
   assert.equal(await v('qualified'),null);
   const before=await v('air');await tap(32);assert.equal(await v('air'),before);assert.equal(await v('qualified'),null);
   await flight(win);await set(0);
-  await expect('phase',win?4:5);
+  assert.equal(Number(await v('phase')),win?4:5,`${w}×${h} live Canopy path ${JSON.stringify(lastFlight)}`);
   const proof=await p.evaluate(()=>window.canopyProof);
   if(win){
    assert(sawBalloon);await expect('caught',trial?1:2);assert.equal(await v('qualified'),'true');assert.equal(proof.starts,1);

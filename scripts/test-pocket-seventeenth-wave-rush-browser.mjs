@@ -318,7 +318,7 @@ try {
    }
    canopyHeld=mask;
   }
-  const glide=opts=>driveCanopy({observe:()=>readCanopyBrowser(host),step:async(mask,frames)=>{
+  const glide=opts=>driveCanopy({observe:()=>readCanopyBrowser(host),jumpFirst:touch,step:async(mask,frames)=>{
    await canopySet(mask);await p.clock.runFor(Math.ceil(frames*1000/60));
   },...opts});
   const whistSave='learning-rogue:german-whist-lantern-library:v1';
