@@ -9,6 +9,8 @@ on:
       - 'scripts/test-pocket-*-rush-browser.mjs'
       - 'scripts/test-licensed-pocket-*-browser.mjs'
       - 'scripts/test-rush-*.mjs'
+      - 'scripts/test-pocket-rush-native-audio*.mjs'
+      - 'scripts/fixtures/rush-native-audio.tsx'
       - 'scripts/report-mini-game-rush-catalog.mjs'
       - 'scripts/test-rush-debug-only-browser.mjs'
       - 'scripts/test-floor-fall-*.mjs'

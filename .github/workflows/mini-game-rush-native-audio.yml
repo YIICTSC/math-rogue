@@ -11,6 +11,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: rush-native-audio-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   audio:
     runs-on: ubuntu-latest
