@@ -1,0 +1,25 @@
+name: Trolly Fish scoped native bootstrap
+on:
+  push:
+    branches: [codex/trolly-fish-lantern-current-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/team-arg-trolly-fish
+            public/arcade/trolly-fish-pilot
+            scripts
+      - name: Build original courier routes
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/team-arg-trolly-fish/lantern-current.cpp
+          sh scripts/build-trolly-fish-pilot.sh /tmp/trolly-fish.wasm
+          sha256sum /tmp/trolly-fish.wasm
+          printf 'TROLLY_WASM_BASE64='
+          base64 -w0 /tmp/trolly-fish.wasm
+          echo
