@@ -57,6 +57,9 @@ export const pocketDistributions = [
   { core: 'arcade/reverse-mermaid-hockey/core.wasm', required: true, notices: [
     'arcade/reverse-mermaid-hockey/COPYING.txt', 'arcade/reverse-mermaid-hockey/SOURCE.txt', 'arcade/reverse-mermaid-hockey/BUILD.txt',
   ] },
+  { core: 'arcade/ring-puzzle-pilot/core.wasm', required: true, notices: [
+    'arcade/ring-puzzle-pilot/COPYING.txt', 'arcade/ring-puzzle-pilot/SOURCE.txt', 'arcade/ring-puzzle-pilot/BUILD.txt',
+  ] },
 ];
 
 export const pocketNoticePaths = new Set(pocketDistributions.flatMap(({notices}) => notices));

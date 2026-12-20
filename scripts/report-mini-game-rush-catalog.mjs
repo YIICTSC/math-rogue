@@ -138,6 +138,7 @@ const nativeRules = {
   'pocket-pocketchi': {id:'pocketchi-native-duel-window',inputs:'Bで対戦、A/Bで動く針を止める',decision:'光るひし形に針を合わせる',clear:'実対戦で1勝',miss:'時間切れ',course:'同じ初戦と全7章の育成版',art:'独自ポケットチLCD'},
   'pocket-ardu-skiing': {id:'ardu-skiing-native-gate-clearance',inputs:'Aで開始、左右の長押しで滑走',decision:'旗門の合間へ位置を合わせる',clear:'実旗門3つ中2つ以上を通過',miss:'通過不足または時間切れ',course:'初コース3旗門と全6独自コース',art:'雪原と旗門の独自LCD'},
   'pocket-reverse-mermaid-hockey': {id:'team-arg-rmh-corner-rally',inputs:'Bでサーブ、十字キーで移動',decision:'パッドに入る角度を選び、パックを右側の角へ返す',clear:'右の2つの角のいずれかで得点',miss:'左側の失点、時間切れ',course:'Rushは1点勝負、図鑑は4点先取の全4コート',art:'オリジナルの水辺キャラと四隅リンクのLCD'},
+  'pocket-ring-puzzle': {id:'skuratovich-ring-puzzle-wrap',inputs:'十字で行列を選択・A保持＋十字で回転・B保持で完成図',decision:'端を回って戻る窓を2手で正しい順にする',clear:'3×3の全窓をそろえる',miss:'時間切れ',course:'試遊は3×3・全編は4×4の新規12課題＋乱数盤',art:'学ロの窓とかな表示を新規作成'},
   'pocket-knight-move': {id:'obono-knight-move-landing',inputs:'左右でL字ジャンプの向き、Bで早く着地',decision:'ひし形への着地点と床の消耗を見分ける',clear:'初面のひし形2つを回収',miss:'穴への着地、時間切れ',course:'初面共有と独自10課題',art:'学ロのとび石道場LCD'},
   'pocket-logix': {id:'logix-native-truth-table',inputs:'Aと方向で実配線、右端メニューでテスト',decision:'必要な端子を結び全入力の出力を一致させる',clear:'初面の実回路テスト4/4',miss:'時間切れ',course:'初面共有と独自全12面',art:'独自回路教室LCD'},
 };

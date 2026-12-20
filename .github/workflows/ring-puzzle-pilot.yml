@@ -1,0 +1,71 @@
+name: Ring Puzzle licensed native candidate
+on:
+  push:
+    branches: [codex/ring-puzzle-licensed-pilot, codex/mini-game-rush-native-twenty-release]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/skuratovich-ring-puzzle
+            public/arcade/ring-puzzle-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Compile both targets and check reproducible WASM
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/skuratovich-ring-puzzle/ring.cpp
+          sh scripts/build-ring-puzzle-pilot.sh /tmp/ring-a.wasm
+          sh scripts/build-ring-puzzle-pilot.sh /tmp/ring-b.wasm
+          cmp /tmp/ring-a.wasm /tmp/ring-b.wasm
+          sha256sum /tmp/ring-a.wasm
+          cmp /tmp/ring-a.wasm public/arcade/ring-puzzle-pilot/core.wasm
+      - name: Verify narrow license notice against pinned upstream
+        run: |
+          curl -fSsL --retry 3 https://raw.githubusercontent.com/SSNikolaevich/ring_puzzle_game/5db7f50ecc477899727ba7250e387002420db007/LICENSE > /tmp/ring-upstream-license
+          cmp /tmp/ring-upstream-license public/arcade/ring-puzzle-pilot/COPYING.txt
+          cmp /tmp/ring-upstream-license vendor/skuratovich-ring-puzzle/COPYING.txt
+      - name: Verify the actual kernel and twelve reversible puzzles
+        run: node scripts/test-ring-puzzle-wasm.mjs /tmp/ring-a.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ring-puzzle-kernel
+          path: /tmp/ring-a.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/ring-puzzle-pilot
+            vendor/skuratovich-ring-puzzle
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Assemble isolated case test runner
+        run: |
+          npm install --prefix /tmp/ring-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/ring-fixture/node_modules node_modules
+          /tmp/ring-fixture/node_modules/.bin/playwright install --with-deps chromium
+          test -s public/arcade/ring-puzzle-pilot/core.wasm
+      - name: Play actual WASM by mouse, keyboard and multi-touch
+        env:
+          RING_PROOF: /tmp/ring-proof
+        run: node scripts/test-ring-puzzle-browser-pilot.mjs public/arcade/ring-puzzle-pilot/core.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ring-puzzle-cabinet-proof
+          path: /tmp/ring-proof
+          if-no-files-found: ignore

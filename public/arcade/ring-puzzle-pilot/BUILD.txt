@@ -1,0 +1,4 @@
+Build from YIICTSC/math-rogue root with clang++ (wasm32 target) and wasm-ld:
+  sh scripts/build-ring-puzzle-pilot.sh
+  node scripts/test-ring-puzzle-wasm.mjs public/arcade/ring-puzzle-pilot/core.wasm
+The adapter source is vendor/skuratovich-ring-puzzle/ring.cpp.

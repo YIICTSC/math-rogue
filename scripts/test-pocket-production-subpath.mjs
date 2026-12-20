@@ -17,6 +17,7 @@ let server, browser;
 const prefix = '/math-rogue/';
 const dataFiles = new Set(pocketDistributions.flatMap(({core,notices}) => [core,...notices]));
 const cases = [
+  ['ring','arcade/ring-puzzle-pilot/core.wasm','[data-ring-phase="0"]',['arcade/ring-puzzle-pilot/COPYING.txt']],
   ['hockey','arcade/reverse-mermaid-hockey/core.wasm','[data-hockey-page="cover"]',['arcade/reverse-mermaid-hockey/COPYING.txt','arcade/reverse-mermaid-hockey/SOURCE.txt']],
   ['knight','arcade/knight-move-pilot/core.wasm','[data-knight-phase="0"]',['arcade/knight-move-pilot/COPYING.txt']],
   ['montana','arcade/montana/core.wasm','[data-mt-mode="title"]',['licenses/frank-van-de-ven-montana-MIT.txt','arcade/montana/SOURCE.txt']],
@@ -67,12 +68,13 @@ try {
     "import MontanaStudyPilot from './src/mini-games/after-school-rush/pocket/montana/MontanaStudyPilot';",
     "import ArduSkiingPilot from './src/mini-games/after-school-rush/pocket/ardu-skiing/ArduSkiingPilot';",
     "import {ReverseMermaidHockeyPilot} from './src/mini-games/after-school-rush/pocket/reverse-mermaid-hockey/ReverseMermaidHockeyPilot';",
+    "import {RingPuzzlePilot} from './src/mini-games/after-school-rush/pocket/ring-puzzle/RingPuzzlePilot';",
     "import {KnightMovePilot} from './src/mini-games/after-school-rush/pocket/knight-move/KnightMovePilot';",
     "import LogixPilot from './src/mini-games/after-school-rush/pocket/logix/LogixPilot';",
     "import PocketchiPilot from './src/mini-games/after-school-rush/pocket/pocketchi/PocketchiPilot';",
     "import {PocketDeviceFrame} from './src/mini-games/arduboy/PocketDeviceFrame';",
     "const play=new URLSearchParams(location.search).get('play');",
-    "createRoot(document.getElementById('root')!).render(play==='hockey'?<ReverseMermaidHockeyPilot/>:play==='knight'?<KnightMovePilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='montana'?<MontanaStudyPilot/>:play==='pocketchi'?<PocketchiPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='skiing'?<ArduSkiingPilot/>:play==='logix'?<LogixPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='hopper'?<SpirePilot onBack={()=>{}}/>:play==='hollow'?<HollowPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='water'?<WaterlinePilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='flappy'?<FlappyBallPilot/>:play==='pawn'?<PawnPathPilot/>:play==='cloud'?<CloudGardenPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='rooftop'?<RooftopRescuePilot/>:play==='maze'?<MazeRiderPilot/>:play==='joinery'?<JoineryPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='greenhouse'?<LightGreenhousePilot/>:play==='rally'?<ResearchRallyPilot/>:play==='starcross'?<StarCrossPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:<BreakoutVPilot/>);",
+    "createRoot(document.getElementById('root')!).render(play==='ring'?<RingPuzzlePilot/>:play==='hockey'?<ReverseMermaidHockeyPilot/>:play==='knight'?<KnightMovePilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='montana'?<MontanaStudyPilot/>:play==='pocketchi'?<PocketchiPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='skiing'?<ArduSkiingPilot/>:play==='logix'?<LogixPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='hopper'?<SpirePilot onBack={()=>{}}/>:play==='hollow'?<HollowPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='water'?<WaterlinePilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='flappy'?<FlappyBallPilot/>:play==='pawn'?<PawnPathPilot/>:play==='cloud'?<CloudGardenPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='rooftop'?<RooftopRescuePilot/>:play==='maze'?<MazeRiderPilot/>:play==='joinery'?<JoineryPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:play==='greenhouse'?<LightGreenhousePilot/>:play==='rally'?<ResearchRallyPilot/>:play==='starcross'?<StarCrossPilot renderDevice={props=><PocketDeviceFrame {...props}/>}/>:<BreakoutVPilot/>);",
   ].join('\n'));
   await build({configFile:false,base:'./',publicDir:false,logLevel:'warn',esbuild:{jsx:'automatic'},build:{outDir:scratch,emptyOutDir:false,rollupOptions:{input:html}}});
 

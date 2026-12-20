@@ -39,6 +39,7 @@ try {
   {id:'gym/pocket-ardu-skiing',shell:'.ski-pilot',type:'ski',attr:'data-sk-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-sk-button',title:'[data-sk-mode="title"]',titleName:'Ardu Skiing',author:'Frank van de Ven'},
   {id:'gym/pocket-reverse-mermaid-hockey',shell:'.reverse-mermaid-hockey',type:'hockey',attr:'data-hockey-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-hockey-button',title:'[data-hockey-page="cover"]',titleName:'Reverse Mermaid Hockey',author:'TEAM a.r.g.'},
   {id:'lab/pocket-knight-move',shell:'.knight-move-pilot',type:'knight',attr:'data-knight-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-knight-button',title:'[data-knight-phase="0"]',titleName:'Knight Move',author:'OBONO'},
+  {id:'lab/pocket-ring-puzzle',shell:'.ring-puzzle-pilot',type:'ring',attr:'data-ring-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ring-control',title:'[data-ring-phase="0"]',titleName:'Ring Puzzle',author:'Skuratovich Sergey'},
   {id:'lab/pocket-logix',shell:'.logix-pilot',type:'logix',attr:'data-logix-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-logix-button',title:'[data-logix-phase="0"]',titleName:'Logix',author:'Filmote'},
  ];
  for(const [width,height,touch,wins] of [[1280,800,false,true],[568,320,true,true],[844,390,true,false]])for(const mode of modes){
@@ -154,6 +155,22 @@ try {
     assert.equal(await v('py'),29,'the real downward input redirects the first bank shot');
    }
   }
+  async function ringTurn(dir){
+   const moveCount=await v('moves');
+   const releaseA=await hold(16);
+   await reach(async()=>await v('mode')===1,'A is held before rotating the window');
+   if(cdp){
+    const points=[];
+    for(const id of [16,dir]){
+     const box=await host.locator('[data-ring-control="'+id+'"]').boundingBox();
+     assert(box&&box.width>=44&&box.height>=44);
+     points.push({id,x:box.x+box.width/2,y:box.y+box.height/2});
+    }
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points});
+   }else await p.keyboard.down(mode.keys[dir]);
+   await reach(async()=>await v('moves')===moveCount+1,'one actual toroidal line turn');
+   if(!cdp)await p.keyboard.up(mode.keys[dir]);await releaseA();await p.clock.runFor(40);
+  }
   if(mode.type==='montana'){
    await reach(async()=>await attr('mode')==='title','source Montana title');assert.equal(await saved(),null);
    await tap(16);await reach(async()=>await attr('mode')==='play','native study deck');
@@ -201,6 +218,22 @@ try {
    await reach(async()=>await v('outcome')===(wins?1:-1),wins?'actual two-diamond finish':'real hole fall');
    if(wins)assert.equal(await v('beacons'),2);
    assert.equal(await p.evaluate(()=>localStorage.getItem('learning-rogue:knight-move:v1')),null,'Rush does not alter full-edition stage progress');
+  }else if(mode.type==='ring'){
+   await reach(async()=>await v('phase')===2,'actual ring trial LCD');
+   assert.equal(await v('side'),3);
+   const ringStart=await attr('board'),releaseB=await hold(32);
+   await reach(async()=>await v('mode')===2,'hold B shows the ordered goal');
+   assert.equal(await attr('board'),ringStart,'preview must not solve or alter the board');
+   await releaseB();await reach(async()=>await v('mode')===0,'preview ends when B is released');
+   if(wins){
+    await tap(2);await reach(async()=>await v('x')===1,'middle column selected');
+    await ringTurn(4);
+    await tap(1);await reach(async()=>await v('x')===0,'return to the top-left cursor');
+    await ringTurn(1);
+    await reach(async()=>await v('phase')===3&&await v('outcome')===1,'authentic two-turn solve');
+    assert.equal(await attr('board'),'0,1,2,3,4,5,6,7,8');
+   }
+   assert.equal(await p.evaluate(()=>localStorage.getItem('learning-rogue:ring-puzzle:v1')),null,'Rush never writes the full-edition stage save');
   }else{
    await reach(async()=>await v('phase')===2,'independent live native board');
    if(wins){
@@ -255,6 +288,14 @@ try {
    assert.equal(await p.evaluate(()=>localStorage.getItem('learning-rogue:knight-move:v1')),'2');
    assert.deepEqual(await saved(),{best:1});
    await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===2,'next original route unlocked');
+  }else if(mode.type==='ring'){
+   await tap(16);await reach(async()=>await v('phase')===1,'full Ring Puzzle selection');
+   await tap(16);await reach(async()=>await v('phase')===2&&await v('side')===4,'full 4×4 rather than the Rush 3×3');
+   await ringTurn(1);
+   await reach(async()=>await v('phase')===3&&await v('outcome')===1,'actual full first-stage solve');
+   assert.equal(await p.evaluate(()=>localStorage.getItem('learning-rogue:ring-puzzle:v1')),'2');
+   assert((await saved()).best>0,'full-edition score is recorded separately from trial discovery');
+   await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===2,'full second stage unlocked');
   }else{
    await tap(16);await reach(async()=>await v('phase')===1,'full native circuit select');
    await tap(16);await reach(async()=>await v('phase')===2,'full live circuit');
