@@ -160,6 +160,7 @@ try{
    assert.equal(await num('pop'),3);
    await shot('unlock');await closeB();
    await place(2);await place(1);
+   await page.clock.runFor(700);await closeB();await shot('town');
    await place(4);
    await reach(async()=>await attr('phase')==='3','actual population and reading hall success',400,16);
    assert((await num('pop'))>=await num('goal'));

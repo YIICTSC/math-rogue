@@ -159,11 +159,13 @@ export function renderLake(ctx:CanvasRenderingContext2D,n:LakeCore,s:LakeScreen,
  label(ctx,top,125-width(top),2,p[4]);
  let fill=limit(Math.floor(s.people/s.target*120),0,120);
  box(ctx,p[2],4,10,120,1);if(fill)box(ctx,p[4],4,10,fill,1);
- label(ctx,names[s.chosen]??'',4,46,p[5]);label(ctx,'A '+t.build,4,55,p[4]);
- const budget=t.cost+' '+s.coins;
- label(ctx,budget,124-width(budget),46,p[4]);
  const job=(names[s.objective]??'')+' '+n.lag_built(s.objective)+'/'+s.objectiveCount;
- label(ctx,job,124-width(job),55,p[5]);
+ if(s.phase===LakePhase.Play&&!s.panel){
+  label(ctx,names[s.chosen]??'',4,46,p[5]);label(ctx,'A '+t.build,4,55,p[4]);
+  const budget=t.cost+' '+s.coins;
+  label(ctx,budget,124-width(budget),46,p[4]);
+  label(ctx,job,124-width(job),55,p[5]);
+ }
  if(s.phase===LakePhase.Clear||s.phase===LakePhase.Time||s.phase===LakePhase.Finish){
   panel(ctx,p);
   const phase=s.phase===LakePhase.Time?t.hot:s.phase===LakePhase.Finish?t.all:t.clear;
