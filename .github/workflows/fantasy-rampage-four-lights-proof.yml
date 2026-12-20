@@ -1,0 +1,72 @@
+name: Fantasy Rampage Four Lights licensed score-slice and cabinet proof
+on:
+  push:
+    branches: [main, codex/pocket-fantasy-rampage-four-lights, codex/mini-game-rush-native-forty-three-fantasy-rampage]
+    paths:
+      - 'src/mini-games/after-school-rush/pocket/fantasy-rampage-four-lights/**'
+      - 'vendor/team-arg-fantasy-rampage/**'
+      - 'public/arcade/fantasy-rampage-four-lights/**'
+      - 'scripts/fantasy-rampage-four-lights-build.sh'
+      - 'scripts/fixtures/fantasy-rampage-four-lights-tape.mjs'
+      - 'scripts/test-fantasy-rampage-four-lights-*.mjs'
+      - '.github/workflows/fantasy-rampage-four-lights-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/team-arg-fantasy-rampage/
+            public/arcade/fantasy-rampage-four-lights/
+            scripts/fantasy-rampage-four-lights-build.sh
+            scripts/test-fantasy-rampage-four-lights-native.mjs
+            scripts/fixtures/fantasy-rampage-four-lights-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build deterministic native and Wasm; verify the pinned excerpt
+        run: |
+          FANTASY_RAMPAGE_NATIVE=1 sh scripts/fantasy-rampage-four-lights-build.sh /tmp/four-lights-native
+          sh scripts/fantasy-rampage-four-lights-build.sh /tmp/four-lights.wasm
+          sha256sum /tmp/four-lights.wasm
+          cmp /tmp/four-lights.wasm public/arcade/fantasy-rampage-four-lights/core.wasm
+          mkdir /tmp/four-lights-upstream
+          url='https://raw.githubusercontent.com/T-arg/ID-48-Fantasy-Rampage/8eed78d6aa21d588a02bb122aadbd40275563e49'
+          curl -fsS --retry 2 "$url/FRMP_AB/game.h" -o /tmp/four-lights-upstream/game.h
+          curl -fsS --retry 2 "$url/LICENSE" -o /tmp/four-lights-upstream/LICENSE
+          node scripts/test-fantasy-rampage-four-lights-native.mjs /tmp/four-lights-native /tmp/four-lights.wasm /tmp/four-lights-upstream
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            vendor/team-arg-fantasy-rampage/
+            public/arcade/fantasy-rampage-four-lights/
+            scripts/fantasy-rampage-four-lights-build.sh
+            scripts/test-fantasy-rampage-four-lights-browser.mjs
+            scripts/fixtures/fantasy-rampage-four-lights-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium fixture
+        run: |
+          npm install --prefix /tmp/four-lights-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/four-lights-fixture/node_modules node_modules
+          /tmp/four-lights-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Prove actual keyboard and touch play, locales and saves
+        env:
+          FANTASY_RAMPAGE_PROOF: /tmp/four-lights-proof
+        run: node scripts/test-fantasy-rampage-four-lights-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fantasy-rampage-four-lights-cabinet-proof
+          path: /tmp/four-lights-proof
+          if-no-files-found: ignore

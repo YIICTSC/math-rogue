@@ -40,6 +40,12 @@ on:
       - 'scripts/fixtures/jump-boy-2-tape.mjs'
       - 'vendor/t-iwasaki-jump-boy-2/**'
       - 'public/arcade/jump-boy-2/**'
+      - 'scripts/test-fantasy-rampage-four-lights-*.mjs'
+      - 'scripts/fantasy-rampage-four-lights-build.sh'
+      - 'scripts/fixtures/fantasy-rampage-four-lights-tape.mjs'
+      - 'scripts/fixtures/fantasy-rampage-rush-browser-driver.mjs'
+      - 'vendor/team-arg-fantasy-rampage/**'
+      - 'public/arcade/fantasy-rampage-four-lights/**'
       - 'scripts/test-banana-rocker-balance-*.mjs'
       - 'scripts/banana-rocker-balance-build.sh'
       - 'scripts/fixtures/banana-rocker-balance-tape.mjs'
@@ -167,6 +173,10 @@ jobs:
       - run: node scripts/test-trolly-fish-pilot-wasm.mjs public/arcade/trolly-fish-pilot/core.wasm
       - run: node scripts/test-downdraft-shaft-wasm.mjs public/arcade/downdraft-shaft/core.wasm
       - run: node scripts/test-pixelportal-pilot-wasm.mjs public/arcade/pixelportal-pilot/core.wasm
+      - name: Verify the reproducible Fantasy Rampage kernel
+        run: |
+          sh scripts/fantasy-rampage-four-lights-build.sh "${RUNNER_TEMP}/fantasy-rampage-four-lights.wasm"
+          cmp "${RUNNER_TEMP}/fantasy-rampage-four-lights.wasm" public/arcade/fantasy-rampage-four-lights/core.wasm
       - name: Verify the reproducible Banana Rocker kernel
         run: |
           sh scripts/banana-rocker-balance-build.sh "${RUNNER_TEMP}/banana-rocker-balance.wasm"
