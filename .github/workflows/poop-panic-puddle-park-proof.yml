@@ -1,12 +1,17 @@
 name: Poop Panic Puddle Park licensed care proof
 on:
   push:
-    branches: [codex/pocket-poop-panic-puddle-park]
-    paths: ['vendor/inajob-poop-panic/**','scripts/build-poop-panic-puddle-park.sh','.github/workflows/poop-panic-puddle-park-proof.yml','public/arcade/poop-panic-puddle-park/**']
+    branches: [main, codex/pocket-poop-panic-puddle-park]
+    paths:
+      - 'vendor/inajob-poop-panic/**'
+      - 'public/arcade/poop-panic-puddle-park/**'
+      - 'src/mini-games/after-school-rush/pocket/poop-panic-puddle-park/**'
+      - 'scripts/*poop-panic-puddle-park*'
+      - '.github/workflows/poop-panic-puddle-park-proof.yml'
 permissions:
   contents: read
 jobs:
-  compile:
+  native:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -15,10 +20,55 @@ jobs:
             vendor/inajob-poop-panic/
             public/arcade/poop-panic-puddle-park/
             scripts/build-poop-panic-puddle-park.sh
-      - run: |
-          CLANGXX=clang++-18 sh scripts/build-poop-panic-puddle-park.sh /tmp/puddle-park.wasm
-          sha256sum /tmp/puddle-park.wasm
-          echo 'PUDDLE_WASM_BEGIN'
-          base64 -w0 /tmp/puddle-park.wasm
-          echo
-          echo 'PUDDLE_WASM_END'
+            scripts/test-poop-panic-puddle-park-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check exact artifacts and bounded MIT proximity/pending rules
+        run: |
+          CLANGXX=clang++-18 sh scripts/build-poop-panic-puddle-park.sh /tmp/park.wasm
+          PUDDLE_NATIVE=1 sh scripts/build-poop-panic-puddle-park.sh /tmp/park-native
+          cmp /tmp/park.wasm public/arcade/poop-panic-puddle-park/core.wasm
+          sha256sum /tmp/park.wasm
+          origin='https://raw.githubusercontent.com/inajob/poop-panic/c0c44a89c897e1c7ab9026c7db74ef9a1bc51d84'
+          curl -fsS --retry 2 "$origin/LICENSE" -o /tmp/park-LICENSE
+          curl -fsS --retry 2 "$origin/poop-panic/poop-panic.ino" -o /tmp/park.ino
+          [ "$(git hash-object /tmp/park-LICENSE)" = 56740df33a8654ba0807ac87b39d1b5b117df75c ]
+          [ "$(git hash-object /tmp/park.ino)" = 1018a2127afc679efd234eeb8551f1a7e74fecc1 ]
+          node scripts/test-poop-panic-puddle-park-native.mjs /tmp/park-native /tmp/park.wasm /tmp/park.ino /tmp/park-LICENSE
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/poop-panic-puddle-park/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/poop-panic-puddle-park/
+            scripts/test-poop-panic-puddle-park-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict isolated TypeScript check before browser installation
+        run: |
+          npm install --prefix /tmp/puddle-deps --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/puddle-deps/node_modules node_modules
+          /tmp/puddle-deps/node_modules/.bin/tsc --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/poop-panic-puddle-park/PoopPanicPuddlePark.tsx
+      - run: /tmp/puddle-deps/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play real desk and phone cabinets, verify care and route continuation
+        env:
+          PUDDLE_PARK_SCREEN: /tmp/puddle-park-proof
+        run: node scripts/test-poop-panic-puddle-park-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: poop-panic-puddle-park-cabinet-proof
+          path: /tmp/puddle-park-proof
+          if-no-files-found: ignore
