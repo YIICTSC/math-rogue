@@ -9,6 +9,7 @@ on:
       - 'public/arcade/starlight-memory-post/**'
       - 'scripts/*starlight-memory-post*'
       - 'scripts/fixtures/starlight-memory-post-rush-driver.mjs'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
 permissions:
   contents: read
 jobs:

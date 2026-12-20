@@ -3,7 +3,7 @@ export const memoryKeys={1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',
 export function memoryPostDriver({host,hold,advance,reach}){
  const raw=k=>host.getAttribute('data-smp-'+k);
  const want=(k,x,n=240)=>reach(async()=>await raw(k)===String(x),'Memory Post '+k+'='+x,n);
- const n=async k=>{const x=await raw(k);if(x===null)throw Error('missing Memory Post '+k);return Number(x);};
+ const n=async k=>{const x=await raw(k);if(x===null||!Number.isSafeInteger(Number(x)))throw Error('missing or invalid Memory Post '+k);return Number(x);};
  async function press(bit){
   const lift=await hold(bit);
   try{await advance(68);}finally{await lift();}
