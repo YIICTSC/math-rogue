@@ -1,0 +1,30 @@
+{
+  "title": "Banana Rocker",
+  "author": "Tommy (rockTronica)",
+  "repository": "https://github.com/rocktronica/banana_rocker",
+  "commit": "1fc2f1bf61ca9b8a01d75aefac933191e3cad8bc",
+  "program": "banana_rocker/banana_rocker.ino",
+  "programBlob": "f038c49c4f1adc63283abb9e77d1c3a53e0f35fc",
+  "license": "MIT",
+  "licenseBlob": "5c1c0c0c011e083042cd72ac6dd0752d0292af9e",
+  "slice": {
+    "file": "direction-weight.inc",
+    "start": 282,
+    "end": 288
+  },
+  "references": [
+    [
+      192,
+      229
+    ],
+    [
+      313,
+      327
+    ],
+    [
+      487,
+      533
+    ]
+  ],
+  "exclusions": "Do not reuse Arduboy2, ArduboyTones, Tinyfont, third-party easing, the original bitmap title, geometry, visuals, binary, stage data, save or audio."
+}
