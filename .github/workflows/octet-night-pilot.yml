@@ -31,6 +31,35 @@ jobs:
           cmp /tmp/oct-first.wasm /tmp/oct-second.wasm
           node scripts/test-octet-night-pilot-wasm.mjs /tmp/oct-first.wasm
           sha256sum /tmp/oct-first.wasm
-          printf 'OCTET_WASM_BASE64='
-          base64 -w 0 /tmp/oct-first.wasm
-          printf '\n'
+          cmp /tmp/oct-first.wasm public/arcade/octet-night-pilot/core.wasm
+
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/octet-night-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium and the isolated fixture tools
+        run: |
+          npm install --prefix /tmp/octet-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/octet-fixture/node_modules node_modules
+          /tmp/octet-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise day and night through the actual native cabinet
+        env:
+          OCTET_PROOF: /tmp/octet-proof
+        run: node scripts/test-octet-night-pilot-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: octet-night-evening-wind-cabinet
+          path: /tmp/octet-proof
+          if-no-files-found: ignore
