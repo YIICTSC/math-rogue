@@ -1,0 +1,78 @@
+name: MicroTD Garden Lab proof
+on:
+  push:
+    branches: [codex/microtd-garden-lab-pilot]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/drummyfish-microtd
+            public/arcade/microtd-garden-lab
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build import-free original cabinet kernel twice
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror vendor/drummyfish-microtd/garden-lab.cpp scripts/microtd-garden-native-driver.cpp -o /tmp/micro-native
+          POCKET_WASM_CXX=clang++-18 sh scripts/build-microtd-garden-lab.sh /tmp/garden.wasm
+          POCKET_WASM_CXX=clang++-18 sh scripts/build-microtd-garden-lab.sh /tmp/garden-two.wasm
+          cmp /tmp/garden.wasm /tmp/garden-two.wasm
+          if [ -f public/arcade/microtd-garden-lab/core.wasm ]; then cmp /tmp/garden.wasm public/arcade/microtd-garden-lab/core.wasm; fi
+          sha256sum /tmp/garden.wasm
+          test "$(git hash-object public/arcade/microtd-garden-lab/COPYING.txt)" = 1625c1793607996fcfc46420e8aa2f3d2b7efd1e
+          cmp public/arcade/microtd-garden-lab/COPYING.txt vendor/drummyfish-microtd/COPYING.txt
+      - name: Archive reproducible kernel
+        uses: actions/upload-artifact@v4
+        with:
+          name: microtd-garden-kernel
+          path: /tmp/garden.wasm
+      - name: Fetch exact creator source and verify control, balance, and native/WASM state
+        run: |
+          rev=0c8958fdcf57060c1380b3ca72082ca45b7a2bb5
+          url=https://gitlab.com/api/v4/projects/7691770/repository/files
+          curl -fSsL --retry 3 --connect-timeout 15 --max-time 60 "$url/LICENSE/raw?ref=$rev" >/tmp/micro-lic
+          cmp /tmp/micro-lic public/arcade/microtd-garden-lab/COPYING.txt
+          curl -fSsL --retry 3 --connect-timeout 15 --max-time 60 "$url/microtd.ino/raw?ref=$rev" > /tmp/micro-origin.ino
+          test "$(git hash-object /tmp/micro-origin.ino)" = af0a7ec81f4e27d26cfc552cc08d0a4e2ae964d4
+          node scripts/test-microtd-garden-lab-wasm.mjs /tmp/garden.wasm /tmp/micro-native /tmp/micro-origin.ino
+  browser:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/microtd-garden-lab
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: microtd-garden-kernel
+          path: /tmp/garden-kernel
+      - name: Install React / Chromium fixture tooling
+        run: |
+          npm install --prefix /tmp/garden-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/garden-fixture/node_modules node_modules
+          /tmp/garden-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play both waves and full edition with real keys and touch
+        env:
+          MICROT_PROOF: /tmp/garden-proof
+          POCKET_MICROT_WASM: /tmp/garden-kernel/garden.wasm
+        run: node scripts/test-microtd-garden-lab-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: microtd-garden-cabinet
+          path: /tmp/garden-proof
+          if-no-files-found: ignore
