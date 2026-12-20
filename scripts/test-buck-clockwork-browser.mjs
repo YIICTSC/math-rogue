@@ -72,7 +72,7 @@ try{
   };
   const prompt=async()=>{
    for(let i=0;i<110;i++){let v=await get('prompt');if([1,2,4,8,16,32].includes(v))return v;await pulse(16);}
-   throw Error('No real on-screen signal');
+   throw Error('No real on-screen signal; phase '+await get('phase')+' elapsed '+await get('elapsed')+'; errors: '+errors.join('; '));
   };
   const pixels=()=>board.evaluate(node=>node.toDataURL());
   const caption=unit.getByRole('status');
@@ -83,13 +83,13 @@ try{
    assert.notEqual(await pixels(),initial);assert.equal(await unit.getAttribute('lang'),'en');
    await page.locator('#language').click({force:true});await pulse(40);
    assert.equal(await pixels(),initial);
-   await tap(16);let sig=await prompt();
+   await unit.focus();await tap(16);let sig=await prompt();
    assert.equal(await get('window'),1300);
    assert.ok((await caption.innerText()).includes(expected[sig]??(sig===16?'A':'B')));
    const image=await pixels();
    await page.locator('#tint').click({force:true});await pulse(32);assert.notEqual(await pixels(),image);
    await evidence('first-signal');
-   await tap(sig===1?2:1);await eq('strikes',1);
+   await unit.focus();await tap(sig===1?2:1);await eq('strikes',1);
    for(let i=0;i<8;i++){sig=await prompt();await tap(sig);}
    await eq('hits',8);await eq('strikes',0);
    for(let i=0;i<2;i++){sig=await prompt();await tap(sig);}

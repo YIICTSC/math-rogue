@@ -135,7 +135,7 @@ export function BuckClockwork({languageMode='JAPANESE',palette='original',embedd
    wasPaused=a.paused;
    settle(c);
    const r=c.buck_read;
-   const next=Array.from({length:22},(_,i)=>r(i)).join(':')+':'+a.palette+':'+a.languageMode+':'+(motion?.matches?1:0);
+   const next=Array.from({length:22},(_,i)=>r(i)).join(':')+':'+a.palette+':'+a.languageMode+':'+(motion?.matches?1:0)+':'+(a.paused?1:0);
    if(next!==lastView){
     lastView=next;
     let row=buckScreen(c);
