@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,29);
+assert.equal(registered.length,30);
+const tackle=E.pocketList('care').find(entry=>entry.key==='yard/pocket-tackle-box');
+assert(tackle);assert.equal(tackle.game.seconds,22);
+assert.deepEqual(E.POCKET_ORIGINS[tackle.key],{genre:'care',title:'Tackle Box',author:'Matt Greer'});
 const jumpboy=E.pocketList('action').find(entry=>entry.key==='roof/pocket-jump-boy-2');
 assert(jumpboy);assert.equal(jumpboy.game.seconds,16);
 assert.deepEqual(E.POCKET_ORIGINS[jumpboy.key],{genre:'action',title:'Jump Boy 2',author:'t-iwasaki'});
@@ -40,7 +43,7 @@ assert(E.pocketList('race').some(entry=>entry.key==='yard/pocket-research-rally'
 assert(registered.every(key=>E.POCKET_ORIGINS[key].title&&E.POCKET_ORIGINS[key].author));
 assert.deepEqual(E.pocketList('sports').map(entry=>entry.key),['gym/pocket-ardu-skiing','gym/pocket-reverse-mermaid-hockey']);
 for(let seed=0;seed<512;seed++)for(let i=1;i<=registered.length;i++)assert.notEqual(E.pocketRound(seed,i,'sports').key,E.pocketRound(seed,i+1,'sports').key,'sports shelf alternates');
-assert(E.pocketList('care').length===2);
+assert.deepEqual(E.pocketList('care').map(entry=>entry.key),['yard/pocket-cloudgarden','yard/pocket-pocketchi','yard/pocket-tackle-box']);
 assert.equal(new Set(registered).size,registered.length);
 assert.deepEqual(Object.keys(E.POCKET_ORIGINS).sort(),registered.toSorted());
 assert.equal(E.startPocketRush(0,'legacy').tag,'lobby','legacy categories cannot enter native Rush');
@@ -76,7 +79,7 @@ for(const key of registered){
  assert(first.get(key)>=Math.floor(firstWindow/registered.length*.60),key+' must appear in the first-round distributions');
  assert(Math.abs(broad.get(key)-expectedOpening)<expectedOpening*.18,key+' should have a fair share of Mix openings');
 }
-console.log('PASS 29 first-round distributions (including the previous twenty-eight)',Object.fromEntries(first));
+console.log('PASS 30 first-round distributions (including the previous twenty-nine)',Object.fromEntries(first));
 for(let seed=0;seed<128;seed++){
  let stage=E.startPocketRush(1,undefined,seed);
  for(let number=1;number<=registered.length;number++){
@@ -101,4 +104,4 @@ for(let seed=0;seed<128;seed++){
   }
  }
 }
-console.log('PASS all twenty-nine registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');
+console.log('PASS all thirty registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');

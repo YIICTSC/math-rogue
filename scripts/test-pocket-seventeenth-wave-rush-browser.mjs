@@ -59,6 +59,7 @@ try {
   {id:'lab/pocket-ring-puzzle',shell:'.ring-puzzle-pilot',type:'ring',attr:'data-ring-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ring-control',title:'[data-ring-phase="0"]',titleName:'Ring Puzzle',author:'Skuratovich Sergey'},
   {id:'lab/pocket-floor-fall',shell:'.floor-fall-pilot',type:'floor',attr:'data-floor-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-floor-control',title:'[data-floor-phase="0"]',titleName:'Floor Fall',author:'Pharap'},
   {id:'lab/pocket-santa-packer',shell:'.starlight-packer',type:'packer',attr:'data-packer-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-packer-button',title:'[data-packer-page="cover"]',titleName:"Santa's Happy Little Packer",author:'Erwin Ried'},
+  {id:'yard/pocket-tackle-box',shell:'.tackle-box-pilot',type:'tackle',attr:'data-tk-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-tk-control',title:'[data-tk-phase="0"]',titleName:'Tackle Box',author:'Matt Greer'},
   {id:'roof/pocket-jump-boy-2',shell:'.jump-boy-2-pilot',type:'jumpboy',attr:'data-jb2-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-jb2-button',title:'[data-jb2-scene="cover"]',titleName:'Jump Boy 2',author:'t-iwasaki'},
   {id:'yard/pocket-dazzle-glasswind',shell:'.dazzle-glasswind',type:'dazzle',attr:'data-daz-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-daz-control',title:'[data-daz-phase="0"]',titleName:'Dazzle Dash',author:'Peter Brown'},
   {id:'lab/pocket-star-peg-solitaire',shell:'.star-peg-solitaire',type:'peg',attr:'data-peg-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-peg-control',title:'[data-peg-phase="0"]',titleName:'Peg Solitaire',author:'Frank van de Ven'},
@@ -70,12 +71,13 @@ try {
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
   .flatMap(([w,h,t,wins])=>modes.map(mode=>[w,h,t,wins,mode,false]));
- for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
+ for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='dazzle'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='dazzle'),true,false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='jumpboy'),true,false,true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='tackle'),true,false,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -174,6 +176,17 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const tackleSave='learning-rogue:tackle-box-moonwake:v1';
+  async function castTackle(){
+   await reach(async()=>await attr('phase')==='1','a loaded Moonwake dock');
+   await host.focus();await tap(16);
+   await reach(async()=>await attr('phase')==='4','a real bite after releasing A to cast');
+   assert.equal(await v('meter'),64);
+  }
+  async function reelTackle(){
+   for(let count=0;count<31&&await attr('phase')==='4';count++)await tap(16);
+   await reach(async()=>await attr('phase')==='5'&&await v('meter')===126,'a real catch at the exact reel gauge endpoint');
+  }
   const jumpSave='learning-rogue:jump-boy-2-moon-spring:v1';
   async function jumpTicks(n){
    const target=(await v('ticks'))+n;
@@ -376,6 +389,22 @@ try {
     assert.deepEqual(await saved(),{best:0},'spending a refill is meaningful play');
    }
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),mosaicKey),null,'Rush does not touch full workshop progress');
+  }else if(mode.type==='tackle'){
+   await reach(async()=>await attr('phase')==='1','short trial starts at the native fishing dock');
+   assert.equal(await saved(),null);
+   if(!unqualified||browseOnly){
+    await castTackle();
+    assert.equal(await attr('qualified'),null,'casting and a bite alone cannot unlock a game');
+    assert.equal(await saved(),null);
+    if(!unqualified){
+     await tap(16);await reach(async()=>await attr('qualified')==='true','fresh A reeled a hooked fish');
+     assert(await v('meter')>64,'reel input must move the native gauge');
+     assert.deepEqual(await saved(),{best:0});
+     if(wins)await reelTackle();
+     else await reach(async()=>await attr('phase')==='6','a line left slack genuinely loses the fish',470);
+    }
+   }
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),tackleSave),null,'short fishing never writes the full journal');
   }else if(mode.type==='jumpboy'){
    await reach(async()=>await attr('scene')==='jump'&&await attr('phase')==='0','loaded active Moon-Spring Hall');
    await host.focus();assert.equal(await saved(),null,'automatic bounce is not discovery');
@@ -580,6 +609,16 @@ try {
     assert(dt<3000,'a real fourth refill must end the trial rather than waiting: '+dt);
    }
   }
+  if(mode.type==='tackle'&&!wins){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   if(unqualified&&!browseOnly){
+    assert.equal(outcome,'time');
+    assert(dt>=21_500&&dt<=23_000,'untouched dock uses the full 22-second host timer: '+dt);
+   }else{
+    assert.equal(outcome,'mistake','a hooked fish can escape naturally instead of the host timing out');
+    assert(dt<12_000,'slack loss must occur earlier than the host timer: '+dt);
+   }
+  }
   if(mode.type==='jumpboy'&&!wins){
    const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
    if(!unqualified){
@@ -650,6 +689,15 @@ try {
     assert.deepEqual(await saved(),{best:mosaicFull.score});
     await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===0,'full second mosaic is unlocked');
    }
+  }else if(mode.type==='tackle'){
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),tackleSave),null,'the independent full fishing journal has no trial captures');
+   await host.focus();await tap(16);await castTackle();await reelTackle();
+   assert.equal(await v('mask'),1);assert.equal(await v('unlocked'),2);
+   const state=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),tackleSave);
+   assert.equal(state.unlocked,2);assert.equal(state.mask,1);assert.equal(state.records.filter(Boolean).length,1);assert(state.records[0]>0);
+   assert((await saved()).best>0,'full fishing score is distinct from the short trial discovery');
+   await tap(16);await reach(async()=>await attr('phase')==='1','return from a full catch to the dock');
+   await tap(2);await reach(async()=>await v('water')===1,'the newly unlocked second full fishing location');
   }else if(mode.type==='jumpboy'){
    await reach(async()=>await attr('scene')==='cover','fully loaded full Jump Boy title');
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),jumpSave),null);

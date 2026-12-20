@@ -9,7 +9,7 @@ const cache=await mkdtemp(join(tmpdir(),'native-pocket-rush-'));
 const output=process.env.QA_OUTPUT;
 if(output)await mkdir(output,{recursive:true});
 const site='/rush-test';
-const cloud='yard/pocket-cloudgarden',pet='yard/pocket-pocketchi';
+const cloud='yard/pocket-cloudgarden',pet='yard/pocket-pocketchi',tackle='yard/pocket-tackle-box';
 const saved='learning-rogue:licensed-pocket-wave:v1';
 const oldValues={
  'learning-rogue:after-school-rush:best:v1':'12345',
@@ -21,7 +21,7 @@ const expected=[
  'roof/hopper-spire-pilot','gym/pocket-breakout-v','lab/pocket-hollow-seeker','roof/pocket-flappy-ball',
  'lab/pocket-waterline','yard/pocket-pawn-path',cloud,'roof/pocket-rooftop-rescue','yard/pocket-maze-rider','lab/pocket-joinery',
  'lab/pocket-light-greenhouse','roof/pocket-starcross','yard/pocket-research-rally',
- 'lab/pocket-montana',pet,'gym/pocket-ardu-skiing','lab/pocket-logix','lab/pocket-knight-move','gym/pocket-reverse-mermaid-hockey','lab/pocket-ring-puzzle','lab/pocket-santa-packer','lab/pocket-floor-fall','roof/pocket-stellar-impact','yard/pocket-incher','lab/pocket-go-home-specimen-lab','lab/pocket-tiles-mosaic','lab/pocket-star-peg-solitaire','yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2',
+ 'lab/pocket-montana',pet,'gym/pocket-ardu-skiing','lab/pocket-logix','lab/pocket-knight-move','gym/pocket-reverse-mermaid-hockey','lab/pocket-ring-puzzle','lab/pocket-santa-packer','lab/pocket-floor-fall','roof/pocket-stellar-impact','yard/pocket-incher','lab/pocket-go-home-specimen-lab','lab/pocket-tiles-mosaic','lab/pocket-star-peg-solitaire','yard/pocket-dazzle-glasswind','roof/pocket-jump-boy-2',tackle,
 ];
 const statusClipping=page=>page.locator('[data-asr-library-entry]').evaluateAll(cards=>cards.flatMap(card=>{
  const frame=card.getBoundingClientRect();
@@ -101,7 +101,7 @@ try{
   assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length);
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
-  for(const [genre,size] of [['action',7],['puzzle',14],['explore',3],['race',1],['sports',2],['care',2]]){
+  for(const [genre,size] of [['action',7],['puzzle',14],['explore',3],['race',1],['sports',2],['care',3]]){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
    await act(filter);assert.equal(await p.locator('[data-asr-library-entry]').count(),size);
@@ -180,25 +180,43 @@ try{
   assert(expected.includes(second)&&second!==cloud);await noLegacy();
   console.log('PASS actual Mix WASM trial to another native title',w,h,seed,second);
 
-  // This genre now alternates two independently authored native titles.
+  // The care shelf now deals all three independently authored native titles.
   // Choose the seed to open with Toyokumono, without mutating actual gameplay state.
   // Eight rounds are cleared by real input, never by synthetic game results.
   if(w===1280){
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await title().waitFor({timeout:90_000});
    await p.evaluate(async id=>{
     const {pocketRound}=await import('/src/mini-games/after-school-rush/pocket/genreCatalog.ts');
-    const seed=Array.from({length:64},(_,i)=>i).find(n=>pocketRound(n,1,'care').key===id);
-    if(seed===undefined)throw Error('No initial native care seed');
+    const seed=Array.from({length:512},(_,i)=>i).find(n=>pocketRound(n,1,'care').key===id&&pocketRound(n,9,'care').key===id);
+    if(seed===undefined)throw Error('No native care seed with the intended ninth-round auto-rain check');
     const old=Math.random;window.__restoreRng=()=>{Math.random=old;delete window.__restoreRng;};
     Math.random=()=>seed/2**32;
    },cloud);
    await act(p.locator('[data-pocket-stage=care]'));
    await p.evaluate(()=>window.__restoreRng());
+   const played=new Set();
    for(let i=1;i<=8;i++){
-    if(i%2===1)await plant(i);else await duel(i);
+    await reach(async()=>await cabinet.getAttribute('data-asr-round')===String(i),'care round '+i);
+    const id=await cabinet.getAttribute('data-asr-entry');played.add(id);
+    if(id===cloud)await plant(i);
+    else if(id===pet)await duel(i);
+    else {
+     assert.equal(id,tackle);
+     const fish=p.locator('.tackle-box-pilot');
+     const value=async key=>await fish.getAttribute('data-tk-'+key);
+     const keyA=async()=>{await p.keyboard.down('z');await p.clock.runFor(44);await p.keyboard.up('z');await p.clock.runFor(40);};
+     await reach(async()=>await value('phase')==='1','live Moonwake trial dock');
+     await fish.focus();await keyA();
+     await reach(async()=>await value('phase')==='4','fresh bite after a real cast');
+     for(let presses=0;presses<25&&await value('phase')==='4';presses++)await keyA();
+     await reach(()=>p.locator('.asr-verdict[data-outcome=clear]').isVisible(),'real care reel catch');
+     assert.equal(await value('meter'),'126');
+     assert.deepEqual((await memory())[tackle],{best:0});
+    }
     assert.equal(await cabinet.getAttribute('data-asr-genre'),'care');
     assert.equal(await cabinet.getAttribute('data-asr-finale'),i===8?'true':null);
    }
+   assert.deepEqual(played,new Set([cloud,pet,tackle]),'eight real rounds exercise all three care titles');
    const quiz=p.locator('[data-asr-quiz]');
    await reach(()=>quiz.isVisible(),'study after real eighth trial');
    const quizOptions=quiz.locator('button[data-gamepad-zone=challenge-options]');
@@ -244,7 +262,7 @@ try{
   }
   await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await title().waitFor({timeout:90_000});await act(buttons);
   assert.equal(await card.isDisabled(),false);
-  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length-(w===1280?2:1));
+  assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length-(w===1280?3:1));
   await act(card);await host.waitFor();
   assert.equal(await host.locator('[data-licensed-embedded]').count(),0);
   assert.equal(await p.locator('[data-licensed-embedded]').count(),0);

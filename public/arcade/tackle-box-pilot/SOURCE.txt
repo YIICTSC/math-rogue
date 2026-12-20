@@ -1,0 +1,13 @@
+Tackle Box: Learning Rogue Moonwake Pier
+Original Tackle Box and this reel-gauge rule by Matt Greer (c) 2018.
+Pinned author's LICENSE update, archived source tree:
+https://github.com/Rhodney/tacklebox/tree/902eaa278ae0209ecea1ec19ceb66e44aac1b195
+Independently preserved matching author license:
+https://github.com/jehan60188/tacklebox/blob/902eaa278ae0209ecea1ec19ceb66e44aac1b195/LICENSE
+Only src/player.cpp lines 596–604 were copied (MIT source grant). The exact slice
+is vendor/matt-greer-tackle-box/reel-rule.inc; a local adapter maps our
+one-frame edge to justPressed. Initial midpoint and win/loss endpoints follow
+the same behavior. No original ROM, compiled game, maps, fish names, data,
+characters, drawings, fonts, title, sound, music, story or tools are included.
+The original game and graphics are subject to distinct conditions; this is a
+new Learning Rogue game built with the explicitly reusable source slice.

@@ -36,7 +36,8 @@ export const TILES_MOSAIC_KEY='lab/pocket-tiles-mosaic' as const;
 export const STAR_PEG_KEY='lab/pocket-star-peg-solitaire' as const;
 export const DAZZLE_GLASSWIND_KEY='yard/pocket-dazzle-glasswind' as const;
 export const JUMP_BOY_2_KEY='roof/pocket-jump-boy-2' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY] as const;
+export const TACKLE_BOX_KEY='yard/pocket-tackle-box' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY,RING_KEY,PACKER_KEY,FLOOR_FALL_KEY,STELLAR_KEY,INCHER_KEY,GO_HOME_SPECIMEN_KEY,TILES_MOSAIC_KEY,STAR_PEG_KEY,DAZZLE_GLASSWIND_KEY,JUMP_BOY_2_KEY,TACKLE_BOX_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -153,6 +154,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロ・月ばね回廊','Learning Rogue Moon-Spring Hall','がくロ・つきばね かいろう'),
   cue:loc('左右で移動し、AかBで発射。かけらを3つ拾って、月の鍵を取ろう！','Move left and right, fire with A or B, collect three shards and touch the moon key!','ひだり・みぎで いどう、Aか Bで はっしゃ。かけらを 3つ あつめ、つきの かぎを とろう！'),
   genre:'motion',icon:'wind',seconds:16,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:TACKLE_BOX_KEY,chapter:7,game:{id:'pocket-tackle-box',
+  title:loc('学ロ 月灯りの桟橋','Learning Rogue Moonwake Pier','がくロ つきあかりの さんばし'),
+  cue:loc('Aを離して投げる。浮きが沈んだらAを何度も押して、魚を釣ろう！','Release A to cast. Once the float dips, repeatedly tap A to reel in a fish!','Aを はなして なげる。うきが しずんだら Aを なんども おして、さかなを つろう！'),
+  genre:'logic',icon:'wind',seconds:22,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

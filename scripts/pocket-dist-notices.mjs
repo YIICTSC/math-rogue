@@ -72,6 +72,9 @@ export const pocketDistributions = [
   { core: 'arcade/stellar-impact/core.wasm', required: true, notices: [
     'arcade/stellar-impact/COPYING.txt', 'arcade/stellar-impact/SOURCE.txt', 'arcade/stellar-impact/BUILD.txt',
   ] },
+  { core: 'arcade/tackle-box-pilot/core.wasm', required: true, notices: [
+    'arcade/tackle-box-pilot/COPYING.txt', 'arcade/tackle-box-pilot/SOURCE.txt', 'arcade/tackle-box-pilot/BUILD.txt',
+  ] },
   { core: 'arcade/jump-boy-2/core.wasm', required: true, notices: [
     'arcade/jump-boy-2/COPYING.txt', 'arcade/jump-boy-2/SOURCE.txt', 'arcade/jump-boy-2/BUILD.txt',
   ] },
