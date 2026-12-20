@@ -5,7 +5,7 @@
 - 開始点の作品分類：作者の説明でゲーム69（2件はゲーム種別のみ確認）、ゲーム版違い1、内容不明377、非ゲーム仮分類51、非ゲーム確認13、派生作品として要確認8、合集の内容を作者が明示5／未確定1。非ゲーム仮分類を確定除外しない。実ゲームの件数・移植できる最終分母は未確定。
 - 配布：FXデータ47、別save31。HEX別ID、ゲームの生データFX、セーブデータ、移植上の作品の単位は別。正確な配布版を判別しても、ソースコードとROMの同一性は未証明。
 - CSVで確定済みの版系統は[作者が元の通常版の改良移植と説明するArduRacer FX](https://github.com/tonym128/ArduRacerFx)の `Racing/ArduRacer.hex`・`Racing/ArduRacerFx.hex` のみ。両IDは残し、確認済み一作品系統として扱う。今回のKarateka通常版／FXも作者側固定木に同一の動作ファイルと複数の絵があり、配布IDを残して二重に試作しない（詳細は第16回）。Pokedex2／Manhole2／Sudoku2は名前だけでは統合しない。合集と個別収録も作者の列挙から対応可能性を記録し、同一プレイの根拠なしに二重計上を解消した扱いにしない。
-- 現在のCSV許諾列：過去にmain採用を記録したルール10、狭い範囲の許諾候補136、保留359、未監査20。それぞれ**配布ID**であり、ライセンス列は作品種別列と独立した監査。有効な商用配布をすべて保証する件数ではない。
+- 現在のCSV許諾列：過去にmain採用を記録したルール10、狭い範囲の許諾候補137、保留378、未監査0。それぞれ**配布ID**であり、ライセンス列は作品種別列と独立した監査。有効な商用配布をすべて保証する件数ではない。
 - 実ゲームの移植可能分母を出すには、各ジャンルで(1)ゲーム／ツール／合集を作者一次で確認、(2)固有作品と同系統版の境界を作者表記等で決める、(3)再配布・改変の対象ファイルと素材・依存の例外を固定、(4)保留の理由を記録する。作者連絡なしで断定できない例は分母未確定として分けて報告。移植の進捗実数は実装と出荷に別立て。
 
 ## 第1ジャンル：スポーツ10件の一次監査
@@ -790,3 +790,42 @@ Daniel Cの公開リンクは作者一覧から小作品3本と合集5本につ�
 
 - **Escape From Earth**（`Action/EscapeFromEarth.hex`）。[jaychugsteinの固定Arduboy FX README](https://github.com/jaychugstein/Escape-From-Earth/blob/f9ef1ff465702cd3f73607b8a1fac4ec128669b2/README.md)と[MIT ©2026](https://github.com/jaychugstein/Escape-From-Earth/blob/f9ef1ff465702cd3f73607b8a1fac4ec128669b2/LICENSE)（blob `bd1560bca414c4fea38f5817508f22d29cd35d53`）を取得。[対象スケッチ L372–407](https://github.com/jaychugstein/Escape-From-Earth/blob/f9ef1ff465702cd3f73607b8a1fac4ec128669b2/EscapeFromEarth/EscapeFromEarth.ino#L372-L407) blob `837c8d168f5ff11d4a9c4609bf00b50938170dd5`。姿勢を連続／予約した直角操作で変え、向いている方向に推力をかけることと、重力・減速の数値更新だけ。音を鳴らす行、固定定数、回転報酬、既存の機体、台詞、マップ、衝突用FX素材やROMは不使用。ゴルフ、氷上台車、図書納品、単一方向の跳ね・推進から区別し、複数方向のゲートをくぐる飛行訓練などを新規構成できる。
 - RPGの別候補 **Arduventure**（`RPG/Arduventure.hex`）。[Arduboy 1.0.1であることと共同作者](https://github.com/T-arg/ID-46-Arduventure/blob/f4d97fc19d14f207e6f385145c6a853ff2b6cba2/ARDU_AB/ARDU_AB.ino#L1-L17)・[除外つきMIT原文](https://github.com/T-arg/ID-46-Arduventure/blob/f4d97fc19d14f207e6f385145c6a853ff2b6cba2/LICENSE) blob `eb6bd047b4a5e273993f42a3f95faf97d4e20811`・[次のターンの順序を選ぶ判定 L417–427](https://github.com/T-arg/ID-46-Arduventure/blob/f4d97fc19d14f207e6f385145c6a853ff2b6cba2/ARDU_AB/battles.h#L417-L427) blob `dd6425856d1f84e48328d8d7d6548edf8c5f8cc1` を再照合。速度条件が優先順に影響する抽象判定のみ、固定確率・データ・依存ライブラリは不使用。世界観・キャラ・タイル・絵・デザインは作者が明示してMITの対象外。既存配布形態や関連作を別本数として加えない。いずれの候補も今回は実装しない。
+
+## 第25回：最後の20配布ID、非ゲームの確認と計算ゲーム1作の発見
+
+20配布IDを確認し、狭いルール許諾候補1／保留19。残りの未監査配布IDは0。カタログのカテゴリ名、ゲームジャム出品、名前の印象からゲームかどうかを決めない。今回のCalculateは、カタログの「電卓／非ゲーム仮分類」に反して作者が時間制の四則ゲームと説明し、実装でも確認できた起点。比較再現のためCSVの開始時点の種別列は残し、今回の判断を許諾列と下記に明記した。
+
+| 配布ID | 一次資料または確認先 | 判定と限界 |
+| --- | --- | --- |
+| `Application/Resistor.hex` | [Primm名義のカタログ参照](https://github.com/PrimmR/resistance_calculator)・[用途の参照](https://community.arduboy.com/t/resistor-colour-calculator/11318) | 抵抗器のカラーコードを計算する用途が表記される。作者木は取得時404で、割り当てを再確認できず保留。別名義の同種WebツールはこのArduboy版ではない。 |
+| `Application/Ardutosh.hex` | [James Howardの固定README](https://github.com/jhhoward/Ardutosh/blob/c96c6e81eb9cf806f825e286d2b47b2365ee8d08/README.md)・[MIT](https://github.com/jhhoward/Ardutosh/blob/c96c6e81eb9cf806f825e286d2b47b2365ee8d08/LICENSE) | 作者が非ゲーム部門向けのデスクトップ環境と明示。MITを先行製品のロゴ・意匠・素材の許諾にせず、対象外。 |
+| `Application/Abshell.hex` | [boochow固定README](https://github.com/boochow/abshell/blob/539c2d9d69d77a0573413660c5f7e3ebc8c62e5a/README.md)・[許諾と依存の区別](https://github.com/boochow/abshell/blob/539c2d9d69d77a0573413660c5f7e3ebc8c62e5a/LICENSE) | シリアルで使うコマンドシェル。MIT等の表記を確認したがゲーム用途ではなく、依存の扱いをそのまま他作品に移さない。 |
+| `Application/Toolbox.hex` | [Press Play On Tapeの紹介](https://www.bloggingadeadhorse.com/ppot/arduboy_toolbox.php)・[固定木](https://github.com/Press-Play-On-Tape/CodersToolbox/tree/f7b4f5c2a8e8c648bcdafa44b023caf90d96e165)・[BSD-3](https://github.com/Press-Play-On-Tape/CodersToolbox/blob/f7b4f5c2a8e8c648bcdafa44b023caf90d96e165/LICENSE) | 開発支援ツールとして掲載。固定の作者木と許諾は確認したが、ゲーム本編として数えない。DLeinHelliosの同名ツールとは別作者・別コード。 |
+| `Application/ABAsmDP1.hex` | [Fuopyの固定説明](https://github.com/fuopy/ABasm/blob/d2df16284019fbb23fdc54cdb7963c5eb2fb18f5/readme.md) | 機器上で自作プログラムを入力・実行する制作環境。作者説明にgameの語はあるが、主機能は制作で、同梱例やユーザー作成物を個々のゲームとして加えない。 |
+| `Application/ArduboyAssistant.hex` | [Crait本人の作品紹介](https://www.crait.net/#arduboy-assistant)・[元コミュニティ参照](https://community.arduboy.com/t/arduboy-assistant-handy-arduboy-management-tool/2096) | 機器管理と動作確認を行うユーティリティ。作者の他作品の許可や配布スケッチの公開自体を流用許諾とは扱わない。 |
+| `Application/ASE.hex` | [Paul Wasson固定README](https://github.com/pmwasson/ASE/blob/e7c462cfbe3478e8ec7f3548492b8c6e4b0ac8bf/README.md)・[MIT](https://github.com/pmwasson/ASE/blob/e7c462cfbe3478e8ec7f3548492b8c6e4b0ac8bf/LICENSE) | 機器上で絵を編集するスプライトエディター。本体がMITでも、例の絵やユーザー制作物をゲームとして採用しない。 |
+| `Application/PocketPDA.hex` | [WangRenxin名義のカタログ参照](https://github.com/pocket-arduino/pocket_pda)・[当時のコミュニティ参照](https://community.arduboy.com/t/pocket-pda-v0-8-0-a-toy-os/2869) | カタログ参照は玩具OS。固定ソースは取得時404、作者版の内訳・許諾を確認できない。同名の別のPDA機器やOSを対象版の証拠にしない。 |
+| `Application/brainfxck.hex` | [Red Haraの固定README](https://github.com/red-hara/Brainf-ck/blob/bffcd6c34ef6bb3b5fbcd0d457846b0f7fcf8623/README.md)・[MIT](https://github.com/red-hara/Brainf-ck/blob/bffcd6c34ef6bb3b5fbcd0d457846b0f7fcf8623/LICENSE) | プログラミング言語の編集／実行ツール。MITを確認してもゲームとして対象外。 |
+| `Application/SetSystemEEPROM.hex` | [MLXXXpの固定ライブラリ例・冒頭](https://github.com/MLXXXp/Arduboy2/blob/bc460a2cff1a3e116880991aa2f88bae4b2e3160/examples/SetSystemEEPROM/SetSystemEEPROM.ino#L1-L7) | 機器の設定用サンプル。ゲームとして対象外、実機への適用や他用途の機器処理は検証しない。 |
+| `Application/EepromEditor.hex` | [Press Play On TapeのEEPROMReader固定木](https://github.com/Press-Play-On-Tape/EEPROMReader/tree/5c1b7078aa7cab7f082700093818ccce60566c04)・[Filmote BSD-3](https://github.com/Press-Play-On-Tape/EEPROMReader/blob/5c1b7078aa7cab7f082700093818ccce60566c04/LICENSE) | 機器の保存領域用ユーティリティでゲームではない。配布名とリポジトリ名の違いから別作品扱いはせず、HEX／固定ソースのビルド一致は未検証。 |
+| `Application/ToolboxDLH.hex` | [DLeinHelliosの固定README](https://github.com/DLeinHellios/arduboy-toolbox/blob/9c7391d38e619584d64ab1ab9b545bd4a5e38be1/README.md)・[MIT](https://github.com/DLeinHellios/arduboy-toolbox/blob/9c7391d38e619584d64ab1ab9b545bd4a5e38be1/LICENSE) | 複数の小道具をまとめた作者のユーティリティ。サイコロ等の個別機能を別ゲームに数えず、PPOT版やArdu-RPG-Diceと混同しない。 |
+| `Application/PlayNote.hex` | [Sh1n0g1の固定README](https://github.com/Sh1n0g1/PlayNote-for-ArduBoy/blob/cb568d58ba7055bd6d28a8e4a77506151d53c683/README.md) | 作者の配布名PlayNote、カタログ表示PlayTone。音を選び鳴らす楽器アプリで、勝敗・課題を実装するリズムゲームとは区別。 |
+| `Application/welcome.hex` | [Cart Builderの表示](https://www.bloggingadeadhorse.com/cart/CartBuilder.html?file=flashcart-index&list=BigFX)・[メーカー公式の一般案内](https://www.arduboy.com/quick-start) | Bateske名義の歓迎デモとされるが、同一バイナリの機能・作者スケッチ・許諾は固定できない。公式の別のHello World例と同一と決めず保留。 |
+| `Application/PomodoroTimer.hex` | [Wesley Werner名義のCodeberg参照](https://codeberg.org/wesbot/minipomodoro)・[作者側の用途を指すコミュニティ参照](https://community.arduboy.com/t/pomodoro-timer/11273) | カタログはタイマーを指すが本文・配布物を取得できず。タイマーという題名をゲームと扱わず、同名のWebアプリは別。 |
+| `Application/MorseCodeWriter.hex` | [Matthew Bryanの固定スケッチ冒頭](https://github.com/TropicAnthropic/MorseCodeWriter/blob/48d726e72e10d48e64980e69e9c7c9b49433ebef/MorseCodeWriter.ino#L1-L12)・[GPLv3本文](https://github.com/TropicAnthropic/MorseCodeWriter/blob/48d726e72e10d48e64980e69e9c7c9b49433ebef/LICENSE) | 作者のモールス作成用スケッチ。OBONOの別の受信練習用アプリと区別。GPL表示は商用禁止という意味ではないが、そもそもゲーム候補にはしない。 |
+| `Application/Ardu-RPG-Dice.hex` | [zeduckmaster本人の用途説明](https://zeduckmaster.frama.io/projects/#ardu-rpg-dice-2019)・[作者が示すFramagit](https://framagit.org/zeduckmaster/ardu-rpg-dice) | 本人は卓上ゲーム用のサイコロアプリとして公開。同じ作者一覧のクイズ／アーケード作品や、学習ローグのFarkleとは別物。ブログのCCライセンスをアプリに外挿しない。 |
+| `Application/Calculate.hex` | [Frank van de Venの固定README](https://github.com/FrankVanDeVen/Calculate/blob/cda5dc7ef64773c9949fe102e9e03b6209dfb84e/README.md)・[MIT本文](https://github.com/FrankVanDeVen/Calculate/blob/cda5dc7ef64773c9949fe102e9e03b6209dfb84e/LICENSE)・[数値判定](https://github.com/FrankVanDeVen/Calculate/blob/cda5dc7ef64773c9949fe102e9e03b6209dfb84e/Calculate.ino#L212-L217)・[時計の数値状態](https://github.com/FrankVanDeVen/Calculate/blob/cda5dc7ef64773c9949fe102e9e03b6209dfb84e/Calculate.ino#L406-L429) | **候補。** 5択の四則計算に答え、正解で残り時間を補い、時間切れで得点を集計するゲーム。作者のMITは固定木の確認対象のみ。ABA Gamesの参照元B Math、元演出・画像・音・ROM・機器依存は許諾範囲に加えない。詳細は下記。 |
+| `Application/Kuramoto_model_K.hex` | [dima-78の固定README](https://github.com/dima-78/Kuramoto_model_K_arduboy/blob/8162f008bb661fe3d6d15774b8e33429de18ec1d/README.md)・[CC0](https://github.com/dima-78/Kuramoto_model_K_arduboy/blob/8162f008bb661fe3d6d15774b8e33429de18ec1d/LICENSE) | 振動子の同調と振り子を可視化するモデル。値を変更できてもゲームとして対象外。既に扱った同作者のDevil Pendulum World 1.02とは別プログラム。 |
+| `Application/FractalBernsly_v2.ino.hex` | [dima-78の固定README](https://github.com/dima-78/FractalBernsli_arduboy_v2.0/blob/ad7f9215e6b32be5cf55b95216f7c451972ea5e4/README.md)・[CC0](https://github.com/dima-78/FractalBernsli_arduboy_v2.0/blob/ad7f9215e6b32be5cf55b95216f7c451972ea5e4/LICENSE) | パラメーターを調整してBarnsley Fernの図を描くシミュレーション。許諾が確認できても勝敗はなく、ゲーム対象外。 |
+
+### Calculateの限定範囲
+
+- 作者のMIT ©2025本文 blob `9887401fa858ccb8e9ca484ad8e4f27b79cba514`、スケッチ blob `1200f804dafb249193afa43e999b3f6d0ccc58e6`。L212–217にある正解位置の等値判定、L406–429にある「正答で残りゲージを上限内で補充／空なら終了」の数値処理だけを候補とする。READMEは経過時間の半分が戻る趣旨で説明するが、固定コードは89単位を引き上限で丸める。固定定数や絵を再現する趣旨ではない。B MathのGIFは作者の参照として表記されるだけで、そのコンテンツ・コードの利用許諾ではない。
+- 問題・選択肢の生成、盤面、円周UI、親指画像、音・フォント、物語・タイトル素材、Arduino／Arduboy、EEPROM処理、既存のバイナリやFXは持ち込まない。学習ローグの独自教材、独自絵・音・かなを使ったソロ計算と回復ゲージにすると、早押し対戦の「ひらめきチャイム」と区別できる。固定作者木を確認したことと配布HEXのビルド一致は別。今回は実装・公開なし。
+
+## 一次監査の区切りと次の判断
+
+- 対象スナップショットは**配布ID 525件（20カテゴリ）**。重複ID0、順序差分0、FXデータ欄47、別セーブ欄31。配布IDに対する許諾トリアージは全件に適用し、**未監査0／限定許諾候補137／保留378／過去にmain採用と記録したルール10**（合計525）。カテゴリ・題名・作者表記・作品系統・出典の元の列は不変。
+- **525件移植した、移植可能な全作品が完了した、残りが137本ある、のどれでもない。** 137は狭いコード範囲の候補が見つかった配布ID数であり、最新の実装数でも、新たに足せる固有ゲーム数でもない。既に実装されたものや同一作品の別版・合集内訳を含み得る。以前の136候補との差は今回のCalculate 1件。10は過去に記したCSV状態であり、現在の登録／公開件数の代用ではない。
+- 378の保留には、非ゲーム、合集・版違い、作者のコードや素材許諾が不明／確認不可、対象ファイル未固定など性質の違う行が入る。保留すべてが将来の移植候補でも、すべてが商用禁止でもない。**見直すのは、作者の固定ソースと対象箇所の明示ライセンス、または権利者の明示許諾が確認できた場合だけ**。別作者・別機種・フォーク・個別コードと素材／依存の境界、合集と単品、通常／FX等の系統を別に照合する。アクセス不可を許諾なし／禁止と断定しない。
+- 最新の追加数と累計は、通常モード非表示を維持した登録表、mainの正確なコミット、両公開URLの実ブラウザー検証を別に得て報告する。本台帳は一次監査の区切りであり、対象を1本ずつ制作・検証・公開する工程と、最終的な固有作品の分母を確定する工程は続く。
