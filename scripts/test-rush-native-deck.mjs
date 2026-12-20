@@ -113,4 +113,4 @@ for(let seed=0;seed<128;seed++){
   }
  }
 }
-console.log('PASS all thirty-two registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');
+console.log('PASS all '+registered.length+' registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');

@@ -112,11 +112,7 @@ jobs:
       - run: node scripts/test-star-peg-solitaire-wasm.mjs
       - run: node scripts/test-tackle-box-pilot-wasm.mjs
       - run: node scripts/test-lagunita-lakeshore-wasm.mjs
-      - name: Verify the reproducible Octet Night kernel
-        run: |
-          sh scripts/build-octet-night-pilot.sh "${RUNNER_TEMP}/octet-night.wasm"
-          cmp "${RUNNER_TEMP}/octet-night.wasm" public/arcade/octet-night-pilot/core.wasm
-          node scripts/test-octet-night-pilot-wasm.mjs "${RUNNER_TEMP}/octet-night.wasm"
+      - run: node scripts/test-octet-night-pilot-wasm.mjs public/arcade/octet-night-pilot/core.wasm
       - name: Verify the reproducible Undertow kernel
         run: |
           sh scripts/undertow-beacon-build.sh "${RUNNER_TEMP}/undertow-beacon.wasm"
@@ -156,18 +152,43 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+  octet-kernel:
+    name: Octet Night exact WASM (Ubuntu 24.04)
+    # Match the compiler host of the independently audited original port.
+    # ubuntu-latest now resolves to Ubuntu 26.04 and emits different WASM bytes.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/fran-alvarez-octet-night
+            public/arcade/octet-night-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match exact native bytes and run the authored garden oracle
+        run: |
+          clang++ --version
+          sh scripts/build-octet-night-pilot.sh "${RUNNER_TEMP}/octet-night.wasm"
+          cmp "${RUNNER_TEMP}/octet-night.wasm" public/arcade/octet-night-pilot/core.wasm
+          node scripts/test-octet-night-pilot-wasm.mjs "${RUNNER_TEMP}/octet-night.wasm"
   # Keep the existing stable required check name. No failed or skipped shard can
   # make this gate pass, and this workflow does not touch production Pages.
   verify:
     name: verify
     if: ${{ always() }}
-    needs: [regressions, natural]
+    needs: [regressions, natural, octet-kernel]
     runs-on: ubuntu-latest
     steps:
-      - name: Require baseline regressions and every natural browser shard
+      - name: Require baseline regressions, every natural browser shard and exact Octet Night WASM
         env:
           REGRESSIONS_RESULT: ${{ needs.regressions.result }}
           NATURAL_RESULT: ${{ needs.natural.result }}
+          OCTET_KERNEL_RESULT: ${{ needs.octet-kernel.result }}
         run: |
           printf 'Baseline regressions: %s\nNatural browser shards: %s\n' "$REGRESSIONS_RESULT" "$NATURAL_RESULT"
-          test "$REGRESSIONS_RESULT" = success && test "$NATURAL_RESULT" = success
+          printf 'Octet Night exact WASM: %s\n' "$OCTET_KERNEL_RESULT"
+          test "$REGRESSIONS_RESULT" = success && test "$NATURAL_RESULT" = success && test "$OCTET_KERNEL_RESULT" = success
