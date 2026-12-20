@@ -1,0 +1,155 @@
+/* A separate navigation row excludes the LCD, hardware keys and copyright links. */
+.asr-library-player {
+  --library-player-bg: #161425;
+  --library-player-line: #665d80;
+  --library-player-ink: #fff6e3;
+  box-sizing: border-box;
+  block-size: 100%;
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow: hidden;
+  background: var(--library-player-bg);
+  color: var(--library-player-ink);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.asr-library-player-nav {
+  box-sizing: border-box;
+  padding-block: max(4px, env(safe-area-inset-top)) 4px;
+  padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  border-block-end: 1px solid var(--library-player-line);
+  display: flex;
+  align-items: center;
+}
+.asr-library-player-nav button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 2px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #9285ae;
+  border-radius: 9px;
+  background: #362b50;
+  color: inherit;
+  font: 700 .875rem/1.1 system-ui, sans-serif;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.asr-library-player-nav button:hover { background: #453561; }
+.asr-library-player-nav button:focus-visible { outline: 2px solid #ffdc68; outline-offset: 2px; }
+.asr-library-player-body {
+  min-inline-size: 0;
+  min-block-size: 0;
+  container-type: size;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+}
+.asr-library-player-body > .asr-licensed-pocket { min-block-size: 100%; }
+.asr-library-player-body > .hopper-spire { min-block-size: 100%; }
+
+/*
+ * A library full edition owns exactly one flexible Pocket enclosure. Size it
+ * from the space below the shared toolbar, never from a pilot's title/help.
+ * The shell has 14px sides and the LCD frame has 5px sides; the playable
+ * aperture (not the bezel) stays an exact 2:1. Only the library opts in.
+ */
+.asr-library-player-body :is(.asr-licensed-pocket > section, .hopper-spire) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: none;
+  margin-inline: auto;
+  padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+}
+.asr-library-player-body .arduboy-device figure:has(> [data-pocket-native]) {
+  inline-size: 100%;
+  max-inline-size: none;
+}
+.asr-library-player-body .arduboy-device .arduboy-case-well[data-pocket-native] {
+  --library-sides: 0px;
+  --library-horizontal-insets: calc(max(8px, env(safe-area-inset-left)) + max(8px, env(safe-area-inset-right)) + 8px);
+  --library-case-width: min(calc(100cqw - var(--library-horizontal-insets)), 460px, max(244px, calc((100cqh - 220px) * 2 + 38px)));
+  --library-aperture-width: calc(var(--library-case-width) - 38px - var(--library-sides));
+  container-type: normal;
+  display: block;
+  inline-size: var(--library-case-width);
+  max-inline-size: 100%;
+  block-size: auto;
+  min-block-size: 0;
+  max-block-size: none;
+  justify-self: center;
+  align-self: center;
+  margin-inline: auto;
+}
+.asr-library-player-body .arduboy-device [data-pocket-native] .arduboy-console {
+  --case-head: 44px;
+  --case-tail: 18px;
+  --case-gap: 12px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 100%;
+  max-inline-size: none;
+  min-inline-size: 0;
+  padding: var(--case-head) 14px var(--case-tail);
+  gap: var(--case-gap);
+}
+.asr-library-player-body .arduboy-device [data-pocket-native] .arduboy-console .arduboy-display {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: calc(var(--library-aperture-width) + 10px);
+  block-size: calc(var(--library-aperture-width) / 2 + 10px);
+  min-inline-size: 0;
+  min-block-size: 0;
+  max-inline-size: 100%;
+  max-block-size: none;
+  border-width: 5px;
+  margin: 0;
+  padding: 0;
+  aspect-ratio: auto;
+}
+.asr-library-player-body .arduboy-device [data-pocket-native] .arduboy-display > :is(canvas, svg, div),
+.asr-library-player-body .arduboy-device [data-pocket-native] .arduboy-display > div > :is(canvas, svg) {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  max-block-size: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.asr-library-player-body .arduboy-device [data-pocket-native] .arduboy-console .arduboy-controls-row {
+  display: flex;
+  flex: 0 0 104px;
+  inline-size: 100%;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+}
+@media (orientation: landscape) {
+  .asr-library-player-body .arduboy-device .arduboy-case-well[data-pocket-native] {
+    /* Two 132px control arms and two 12px flex gaps. */
+    --library-sides: 288px;
+    --library-case-width: min(calc(100cqw - var(--library-horizontal-insets)), 680px, max(380px, calc((100cqh - 178px) * 2 + 326px)));
+  }
+  .asr-library-player-body .arduboy-device [data-pocket-native] .arduboy-console {
+    flex-flow: row nowrap;
+    justify-content: center;
+  }
+  .asr-library-player-body .arduboy-device [data-pocket-native] .arduboy-console .arduboy-controls-row {
+    display: contents;
+  }
+  .asr-library-player-body .arduboy-device [data-pocket-native] .arduboy-console .arduboy-dpad {
+    order: -1;
+    flex: 0 0 132px;
+  }
+  .asr-library-player-body .arduboy-device [data-pocket-native] .arduboy-console .arduboy-ab {
+    order: 1;
+    flex: 0 0 132px;
+    justify-content: center;
+  }
+}

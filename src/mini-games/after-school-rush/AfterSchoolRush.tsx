@@ -2,6 +2,7 @@ import {readPocketPalette,savePocketPalette} from './pocket/appearance';
 import { LicensedPocketGame } from './pocket/LicensedPocketGame';
 import {isLicensedPocketKey,readWavePocket,saveWavePocket,type LicensedPocketKey,type WavePocketKey,type WavePocketProgress} from './pocket/licensedEntries';
 import { SpirePilot } from './pocket/spire/SpirePilot';
+import { PocketLibraryPlayer } from './pocket/PocketLibraryPlayer';
 import { SPIRE_KEY,SPIRE_TRIAL_SCORE,readSpireProgress,saveSpireProgress,type SpireProgress } from './pocket/spire/spireEntry';
 import { useRecentMiniGameGameplay } from '../../components/recentMiniGameLaunch';
 import React, { useEffect, useRef, useState } from 'react';
@@ -53,6 +54,7 @@ export default function AfterSchoolRush({
   const [learning, setLearning] = useState({ correct: 0, answered: 0 });
   const clockCue = useRef('');
   const [pocketOpen,setPocketOpen]=useState<LicensedPocketKey|null>(null);
+  const libraryReturnFocus=useRef<LicensedPocketKey|null>(null);
   const [spireProgress,setSpireProgress]=useState<SpireProgress|null>(readSpireProgress);
   const spireRef=useRef(spireProgress);
   function encounterSpire(){
@@ -186,6 +188,15 @@ export default function AfterSchoolRush({
     (root?.querySelector<HTMLElement>(selector) ?? root)?.focus({ preventScroll: true });
   }, [stage.tag, roundNumber, activeKey, paused, menu, studying]);
 
+  useEffect(() => {
+    if (pocketOpen || !libraryReturnFocus.current) return;
+    const returnedId = libraryReturnFocus.current;
+    libraryReturnFocus.current = null;
+    const cards = rootRef.current?.querySelectorAll<HTMLButtonElement>('[data-asr-library-entry]');
+    const card = cards && Array.from(cards).find(button => button.dataset.asrLibraryEntry === returnedId);
+    card?.focus();
+  }, [pocketOpen]);
+
   function keydown(event:React.KeyboardEvent){
     const current=stageRef.current;
     if(event.key!=='Escape'||!('round' in current))return;
@@ -204,9 +215,17 @@ export default function AfterSchoolRush({
   const skin={'--asr-accent':isFinale?'#ffb4b7':'#ffdc68','--asr-backdrop':'url("'+assetUrl(HALL)+'")'} as React.CSSProperties;
   const archiveRecords=pocketList(genre);
   const progressFor=(id:LicensedPocketKey)=>id===SPIRE_KEY?spireProgress:wavePocket[id];
-  if(pocketOpen===SPIRE_KEY)return <SpirePilot languageMode={languageMode} onBack={()=>setPocketOpen(null)} onScore={recordSpire} palette={pocketPalette}/>;
-  if(pocketOpen)return <LicensedPocketGame key={pocketOpen} id={pocketOpen} palette={pocketPalette} onBack={()=>setPocketOpen(null)}
-   onScore={score=>recordPocket(pocketOpen,score)} languageMode={languageMode}/>;
+  if(pocketOpen) return (
+    <PocketLibraryPlayer key={pocketOpen} languageMode={languageMode} onBack={()=>{
+      libraryReturnFocus.current=pocketOpen;
+      setPocketOpen(null);
+    }}>
+      {pocketOpen===SPIRE_KEY
+        ? <SpirePilot languageMode={languageMode} onScore={recordSpire} palette={pocketPalette}/>
+        : <LicensedPocketGame id={pocketOpen} palette={pocketPalette}
+          onScore={score=>recordPocket(pocketOpen,score)} languageMode={languageMode}/>}
+    </PocketLibraryPlayer>
+  );
   return (
     <main className="asr-root" data-asr-screen={stage.tag} data-asr-mode={'run' in stage ? stage.run.mode.kind : undefined}
       data-gamepad-live={active && !paused ? 'mini-rush' : undefined} ref={rootRef} tabIndex={-1} style={skin} onKeyDown={keydown}
