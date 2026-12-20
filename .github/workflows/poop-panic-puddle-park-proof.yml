@@ -8,6 +8,7 @@ on:
       - 'src/mini-games/after-school-rush/pocket/poop-panic-puddle-park/**'
       - 'scripts/*poop-panic-puddle-park*'
       - 'scripts/pocket-dist-notices.mjs'
+      - 'scripts/fixtures/puddle-park-rush-driver.mjs'
       - '.github/workflows/poop-panic-puddle-park-proof.yml'
 permissions:
   contents: read
@@ -56,6 +57,7 @@ jobs:
             src/vite-env.d.ts
             public/arcade/poop-panic-puddle-park/
             scripts/test-poop-panic-puddle-park-browser.mjs
+            scripts/fixtures/puddle-park-rush-driver.mjs
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -63,6 +65,7 @@ jobs:
         run: |
           npm install --prefix /tmp/puddle-deps --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
           ln -s /tmp/puddle-deps/node_modules node_modules
+          node --check scripts/fixtures/puddle-park-rush-driver.mjs
           /tmp/puddle-deps/node_modules/.bin/tsc --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/poop-panic-puddle-park/PoopPanicPuddlePark.tsx
       - run: /tmp/puddle-deps/node_modules/.bin/playwright install --with-deps chromium
       - name: Play real desk and phone cabinets, verify care and route continuation
