@@ -118,7 +118,7 @@ try{
    }
   }else await to('scene','bed',550);
   const info=await lcd.boundingBox();assert(info&&Math.abs(info.width/info.height-2)<.012,'2:1 LCD');
-  if(width>height)assert(Math.abs(info.x+info.width/2-width/2)<2,'centered landscape LCD');
+  if(width>height)assert(Math.abs(info.x+info.width/2-width/2)<2,'centered landscape LCD '+width+' '+JSON.stringify(info));
   assert(await lcd.evaluate(c=>c.width===128&&c.height===64&&c.getContext('2d').getImageData(1,1,1,1).data[3]===255));
   assert.deepEqual(await host.locator('[data-rain-control="16"],[data-rain-control="32"]').allTextContents(),['A','B']);
   async function pixels(){return lcd.evaluate(c=>[...c.getContext('2d').getImageData(8,23,67,7).data].join(','));}
