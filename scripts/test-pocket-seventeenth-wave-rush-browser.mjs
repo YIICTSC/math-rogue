@@ -2517,7 +2517,11 @@ try {
    for(const f of ['SOURCE.txt','COPYING.txt','BUILD.txt'])assert.equal(await host.locator('a[href$="'+f+'"]').count(),1);
    const back=p.locator('[data-asr-library-back]');assert.equal(await back.count(),1);
    await putt.want('scene','title');await host.focus();await putt.press(16);await putt.want('scene','select');
-   await putt.press(16);await putt.want('scene','green');await putt.want('trial',0);await putt.want('limit',0);await putt.want('hole',0);
+   const releaseConfirm=await hold(16);
+   await putt.want('scene','green');await p.clock.runFor(420);await putt.want('charge',0);
+   await releaseConfirm();await p.clock.runFor(96);
+   await putt.want('strokes',0);await putt.want('rolling',0);
+   await putt.want('trial',0);await putt.want('limit',0);await putt.want('hole',0);
    await putt.want('tee-y',28); // differs from the dedicated short practice green
    if(wins||activeTimeout){
     await putt.putt(0,3);await putt.want('phase',1);await putt.want('cups',1);await putt.want('strokes',1);

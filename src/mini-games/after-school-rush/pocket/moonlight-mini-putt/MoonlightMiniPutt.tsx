@@ -87,7 +87,11 @@ export function MoonlightMiniPutt(props:Props){
   const restart=()=>{
    clearInput(false);w?.mp_cancel();needsPadRelease=true;last=carry=was=0;
   };
-  const start=(c:PuttCore)=>{c.mp_start(stage,Number(trial));event=0;p=false;scene='green';};
+  const start=(c:PuttCore)=>{
+   c.mp_start(stage,Number(trial));event=0;p=false;scene='green';
+   // All menu confirmations belong to that menu. A held to enter/advance cannot charge a shot.
+   clearInput(false);was=0;needsPadRelease=true;
+  };
   window.addEventListener('blur',restart);document.addEventListener('visibilitychange',restart);
   function frame(c:PuttCore,at:number){
    if(ac.signal.aborted)return;

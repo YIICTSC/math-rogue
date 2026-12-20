@@ -134,7 +134,10 @@ try{
     const uri=await a.getAttribute('href'),copy=await page.request.get(uri);
     assert(copy.ok());assert((await copy.body()).equals(await readFile(assets+f)));
    }
-   await host.focus();await press(16);await want('scene','select');await press(16);await want('scene','green');
+   await host.focus();await press(16);await want('scene','select');
+   const leaveStart=await hold(16);
+   await want('scene','green');await advance(420);await want('charge',0);await leaveStart();await advance(96);
+   await want('strokes',0);await want('rolling',0);
    assert.equal(await save(),null);
    await shot('putt-green');
    if(!touch){
