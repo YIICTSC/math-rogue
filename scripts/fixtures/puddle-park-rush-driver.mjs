@@ -5,19 +5,33 @@ import assert from 'node:assert/strict';
 export function puddleParkDriver({host,reach,hold,tick}){
  const attr=k=>host.getAttribute('data-park-'+k);
  const want=(k,val)=>reach(async()=>await host.count()>0&&await attr(k)===String(val),'Puddle Park '+k+'='+val);
- const get=async k=>Number(await attr(k));
- const observe=()=>host.evaluate(el=>{
-  const a=el.dataset;
-  return {items:(a.parkItems??'').split(';').filter(Boolean).map(x=>x.split(',').map(Number)),
-   x:+a.parkX,y:+a.parkY,tick:+a.parkTick,phase:+a.parkPhase,clean:+a.parkClean,steps:+a.parkSteps,qualify:+a.parkQualified,pending:+a.parkPending};
- });
+ const get=async k=>{
+  const field=await attr(k);
+  assert(typeof field==='string'&&/^\d+$/.test(field),'Puddle Park expected readable number '+k);
+  const value=Number(field);assert(Number.isSafeInteger(value),'Puddle Park invalid number '+k);return value;
+ };
+ async function observe(){
+  if(!await host.count())return null;
+  return host.evaluate(el=>{
+   const a=el.dataset;
+   if(a.parkReady!=='true'||a.parkScene!=='yard'||typeof a.parkItems!=='string')return null;
+   const fields=['X','Y','Tick','Phase','Clean','Steps','Qualified','Pending','Goal','Limit','Score'].map(name=>a['park'+name]);
+   if(fields.some(value=>typeof value!=='string'||!/^\d+$/.test(value)))return null;
+   const [x,y,tick,phase,clean,steps,qualify,pending,goal,limit,score]=fields.map(Number);
+   if(![x,y,tick,phase,clean,steps,qualify,pending,goal,limit,score].every(Number.isSafeInteger)||
+    x<0||x>=128||y<0||y>=64||phase<0||phase>2||tick<0||tick>limit||limit<=0||goal<=0||qualify<0||qualify>1)return null;
+   return {items:a.parkItems.split(';').filter(Boolean).map(row=>row.split(',').map(Number)),
+    x,y,tick,phase,clean,steps,qualify,pending,goal,limit,score};
+  });
+ }
  const pulse=async(mask,ms=80)=>{
   if(!mask){await tick(ms);return;}
   const end=await hold(mask);await tick(ms);await end();await tick(38);
  };
  async function guide({until=s=>s.phase!==0,max=240}={}){
   for(let i=0;i<max;i++){
-   const f=await observe();
+   let f;
+   await reach(async()=>{f=await observe();return f!==null;},'coherent rendered Puddle Park phase and controls');
    if(until(f))return f;
    if(f.phase)throw Error('Puddle Park ended before the goal '+JSON.stringify(f));
    const distance=([x,y])=>Math.max(Math.abs(x-f.x),Math.abs(y-f.y));
@@ -31,7 +45,8 @@ export function puddleParkDriver({host,reach,hold,tick}){
  }
  async function win(){
   const f=await guide();assert.equal(f.phase,1,'clean count and genuine full clock win');
-  assert(f.qualify&&f.clean>0&&f.steps>0);return f;
+  assert.equal(f.tick,f.limit,'final real WASM clock reached its native duration');
+  assert(f.qualify===1&&f.clean>=f.goal&&f.steps>0&&f.score>0,'actual pickups, movement, score and qualification');return f;
  }
  return {attr,want,get,observe,pulse,guide,win};
 }

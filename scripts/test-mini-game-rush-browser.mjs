@@ -233,7 +233,8 @@ try{
       for(const key of keys)await p.keyboard.down(key);
       return async()=>{for(const key of keys.toReversed())await p.keyboard.up(key);};
      }});
-     await craft.want('ready',true);await cleanup.focus();await craft.win();
+     await craft.want('ready',true);await craft.want('scene','yard');await craft.want('phase',0);
+      await cleanup.focus();await craft.win();
      await reach(()=>p.locator('.asr-verdict[data-outcome=clear]').isVisible(),'real Puddle Park cleanup');
      assert.deepEqual((await memory())[puddle],{best:0});
     }else if(id===octet){
