@@ -81,6 +81,7 @@ try {
   {id:'yard/pocket-octet-night',shell:'.octet-night-pilot',type:'octet',attr:'data-oc-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-oc-control',title:'[data-oc-phase="0"]',titleName:'Octet Night',author:'Fran J. Alvarez'},
   {id:'yard/pocket-jelliboi-lantern-tide',shell:'.jelliboi-pilot',type:'jelliboi',attr:'data-jl-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-jl-control',title:'[data-jl-phase="0"]',titleName:'JelliBoi',author:'FreezingSnail'},
   {id:'yard/pocket-lagunita-lakeshore',shell:'.lagunita-lakeshore',type:'lagunita',attr:'data-lake-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-lake-control',title:'[data-lake-phase="0"]',titleName:'Lagunita',author:'Renato Grottesi / Guus Sliepen'},
+  {id:'lab/pocket-pixelportal-tidal-arches',shell:'.pixelportal-pilot',type:'pixelportal',attr:'data-pa-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-pa-control',title:'[data-pa-phase="0"]',titleName:'PixelPortal',author:'jaguile6'},
   {id:'yard/pocket-buck-clockwork',shell:'.buck-clockwork',type:'buck',attr:'data-buck-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-buck-control',title:'[data-buck-phase="0"]',titleName:'Buck Off',author:'jaychugstein'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
@@ -107,6 +108,9 @@ try {
  pairs.push([320,568,true,false,modes.find(mode=>mode.type==='buck'),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='buck'),true,false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='buck'),false,true]);
+ pairs.push([320,568,true,false,modes.find(mode=>mode.type==='pixelportal'),true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='pixelportal'),true,false,true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='pixelportal'),false,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -208,7 +212,35 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const portalSave='learning-rogue:pixelportal-tidal-arches:v1';
+  const portalMemory=()=>p.evaluate(key=>localStorage.getItem(key),portalSave);
+  const archExpect=(k,val)=>reach(async()=>await attr(k)===String(val),'Tidal Arches '+k+'='+val,320);
+  async function crossArch({inverted=true,end='clear'}={}){
+   const lift=await hold(2);
+   try{
+    if(!inverted){
+     for(let steps=0;steps<150&&(await v('x'))<24;steps++)await p.clock.runFor(8);
+     const at=await v('x');assert(at>=24&&at<=25.9,'real normal-gate launch position: '+at);
+     // Make an A edge without releasing the held keyboard direction.
+     const endJump=await hold(16);await p.clock.runFor(32);await endJump();await p.clock.runFor(40);
+    }
+    await archExpect('crosses',1);await archExpect('kind',inverted?2:1);
+    const before=await v('before'),after=await v('after');
+    assert(inverted?before>0:before<0);
+    assert.equal(after,inverted?-before:before,'the actual paired gate decided vertical velocity');
+    assert(await v('cool')>0,'native lockout while the paired gate is still nearby');
+    if(end==='drop')return;
+    await archExpect('chip',true);
+    if(end==='clear'){
+     const threshold=await v('door-x')-6;
+     for(let steps=0;steps<200&&(await v('x'))<threshold;steps++)await p.clock.runFor(8);
+     assert(await v('x')>=threshold);
+    }
+   }finally{await lift();}
+   if(end==='clear')await archExpect('phase',4);
+  }
   const buck=buckRushDriver({page:p,host,hold,tap,reach});
+  let pixelTrialFeature;
   const jellySave='learning-rogue:jelliboi-lantern-tide:v1';
   const jellyMemory=()=>p.evaluate(key=>localStorage.getItem(key),jellySave);
   const jellyExpect=(key,value)=>reach(async()=>await attr(key)===String(value),'Lantern Tide '+key+'='+value,480);
@@ -492,6 +524,25 @@ try {
      assert.deepEqual(await saved(),{best:0});
     }
     assert.deepEqual(await buck.record(),activeTimeout?clockworkPacing:null,'a short session never writes a full stage or score');
+  }else if(mode.type==='pixelportal'){
+   await archExpect('phase',2);await host.focus();assert.equal(await saved(),null);
+   pixelTrialFeature=await v('feature');
+   if(unqualified){
+    if(browseOnly){
+     const x=await v('x');await tap(2,90);assert(await v('x')>x,'real ordinary movement stays unqualified');
+     await tap(16);await archExpect('jumps',1);
+     const time=await v('frame');await tap(32);await archExpect('resets',1);
+     assert(await v('frame')>time,'restart must not buy another host window');
+    }
+    assert.equal(await v('crosses'),0);assert.equal(await attr('qualified'),null);
+    assert.equal(await saved(),null,'idle, ordinary move, jump and reset never award an encounter');
+   }else{
+    await crossArch({end:wins?'clear':activeTimeout?'wait':'drop'});
+    await reach(async()=>!!(await saved()),'the gate handoff genuinely discovers the game');
+    if(activeTimeout){await p.clock.runFor(400);await archExpect('phase',2);assert.equal(await attr('chip'),'true');}
+    else if(!wins)await archExpect('phase',5);
+   }
+   assert.equal(await portalMemory(),null,'short trial never writes the full room selector');
   }else if(mode.type==='jelliboi'){
    await jellyExpect('phase',2);await jellyExpect('form',2);assert.equal(await v('target'),1);
    await host.focus();assert.equal(await saved(),null);
@@ -811,6 +862,14 @@ try {
    if(activeTimeout){assert(dt>=25_500&&dt<=27_000,'full 26 second trial at relaxed pace: '+dt);assert.equal(await buck.value('hits'),7);}
    else{assert(dt<6500,'three native mistakes happen before the host deadline: '+dt);assert.equal(await buck.value('strikes'),3);}
   }
+  if(mode.type==='pixelportal'&&!wins){
+   const dt=await p.evaluate(()=>performance.now())-playAt,outcome=await verdict.getAttribute('data-outcome');
+   if(unqualified||activeTimeout){
+    assert.equal(outcome,'time');assert(dt>=21_500&&dt<=23_000,'22 seconds at the real host deadline: '+dt);
+   }else{
+    assert.equal(outcome,'mistake');assert(dt<7000,'actual trench fall resolves well before the host deadline');
+   }
+  }
   if(mode.type==='jelliboi'&&!wins){
    assert.equal(await verdict.getAttribute('data-outcome'),'time');
    const dt=await p.evaluate(()=>performance.now())-playAt;
@@ -885,7 +944,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -949,6 +1008,22 @@ try {
     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);
     await reach(async()=>await buck.value('phase')===0&&await buck.value('stage')===1,'full shift saved after reopening');
     assert.equal((await buck.record()).best[0],score);
+   }
+  }else if(mode.type==='pixelportal'){
+   assert.equal(await portalMemory(),null);
+   await host.focus();await tap(16);await archExpect('phase',1);
+   await tap(16);await archExpect('phase',2);await archExpect('stage',0);
+   assert.notEqual(await v('feature'),pixelTrialFeature,'the full first lab and short have separate authored geometries');
+   if(wins){
+    await crossArch();assert.equal(await portalMemory(),'2');
+    assert((await saved()).best>0,'only the full experience writes score');
+    await tap(16);await archExpect('stage',1);await archExpect('phase',2);
+    if(!touch){
+     await crossArch({inverted:false});assert.equal(await portalMemory(),'3','real normal-gate laboratory unlocked the third room');
+     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);
+     await archExpect('phase',0);await host.focus();await tap(16);await archExpect('phase',1);await archExpect('unlocked',3);
+     await tap(2);await tap(2);await archExpect('selected',2);await tap(16);await archExpect('stage',2);
+    }
    }
   }else if(mode.type==='jelliboi'){
    assert.equal(await jellyMemory(),null,'short keeps the full current records untouched');

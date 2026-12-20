@@ -52,6 +52,10 @@ on:
       - 'scripts/fixtures/buck-clockwork-rush-driver.mjs'
       - 'vendor/jaychugstein-buck-off/**'
       - 'public/arcade/buck-clockwork/**'
+      - 'scripts/test-pixelportal-pilot-*.mjs'
+      - 'scripts/build-pixelportal-pilot.sh'
+      - 'vendor/jaguile6-pixelportal/**'
+      - 'public/arcade/pixelportal-pilot/**'
       - 'scripts/test-jelliboi-pilot-*.mjs'
       - 'scripts/build-jelliboi-pilot.sh'
       - 'scripts/fixtures/jelliboi-route.mjs'
@@ -131,6 +135,7 @@ jobs:
       - run: node scripts/test-lagunita-lakeshore-wasm.mjs
       - run: node scripts/test-octet-night-pilot-wasm.mjs public/arcade/octet-night-pilot/core.wasm
       - run: node scripts/test-jelliboi-pilot-wasm.mjs public/arcade/jelliboi-pilot/core.wasm
+      - run: node scripts/test-pixelportal-pilot-wasm.mjs public/arcade/pixelportal-pilot/core.wasm
       - name: Verify the reproducible ArduDemon kernel
         run: |
           sh scripts/ardudemon-starvault-build.sh "${RUNNER_TEMP}/ardudemon-starvault.wasm"
@@ -175,7 +180,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
   octet-kernel:
-    name: Octet Night, JelliBoi and Buck Off exact WASM (Ubuntu 24.04)
+    name: Octet Night, JelliBoi, Buck Off and PixelPortal exact WASM (Ubuntu 24.04)
     # Match the compiler host of the independently audited original port.
     # ubuntu-latest now resolves to Ubuntu 26.04 and emits different WASM bytes.
     runs-on: ubuntu-24.04
@@ -191,6 +196,8 @@ jobs:
             public/arcade/jelliboi-pilot
             vendor/jaychugstein-buck-off
             public/arcade/buck-clockwork
+            vendor/jaguile6-pixelportal
+            public/arcade/pixelportal-pilot
             scripts
       - uses: actions/setup-node@v6
         with:
@@ -218,6 +225,11 @@ jobs:
           POCKET_WASM_CXX=clang++-18 sh scripts/build-buck-clockwork.sh "${RUNNER_TEMP}/buck-clockwork.wasm"
           cmp "${RUNNER_TEMP}/buck-clockwork.wasm" public/arcade/buck-clockwork/core.wasm
           node scripts/test-buck-clockwork-wasm.mjs "${RUNNER_TEMP}/buck-clockwork.wasm" "${RUNNER_TEMP}/buck-oracle"
+      - name: Match exact PixelPortal bytes and paired-gate geometry
+        run: |
+          CLANGXX=clang++-18 sh scripts/build-pixelportal-pilot.sh "${RUNNER_TEMP}/pixelportal.wasm"
+          cmp "${RUNNER_TEMP}/pixelportal.wasm" public/arcade/pixelportal-pilot/core.wasm
+          node scripts/test-pixelportal-pilot-wasm.mjs "${RUNNER_TEMP}/pixelportal.wasm"
   # Keep the existing stable required check name. No failed or skipped shard can
   # make this gate pass, and this workflow does not touch production Pages.
   verify:

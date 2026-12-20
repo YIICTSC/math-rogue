@@ -1,0 +1,9 @@
+PixelPortal: Learning Rogue Tidal Arches
+Original author: jaguile6 — MIT, copyright 2022.
+Pinned source: https://github.com/jaguile6/PixelPortal/tree/cbfbbafadf4bbff4ce4df22f0d5ce3fb5b5aef93
+The reused and adapted rules in vendor/jaguile6-pixelportal/paired-rules.h
+are from Player.cpp lines 6–20 and 130–144 only: gate cooldown, old vertical
+momentum sign and the 1.1 horizontal multiplier.
+See COPYING.txt. Original game or external media, artwork, names/characters
+other than attribution, levels, gates slots, ROM, binaries, sound, or
+dependent Arduboy libraries are not distributed here.
