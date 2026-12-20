@@ -3,6 +3,13 @@
 // Licensed for that source under Apache-2.0. See the separate distribution NOTICE.
 // No weapons, AI, source layouts, hardware routines, graphics, sounds or ROMs are used.
 #include "snow-plans.inc"
+#ifdef __wasm__
+extern "C" void* memset(void* memory,int fill,__SIZE_TYPE__ size){
+ auto *p=static_cast<volatile unsigned char*>(memory);
+ for(__SIZE_TYPE__ i=0;i<size;i++)p[i]=static_cast<unsigned char>(fill);
+ return memory;
+}
+#endif
 namespace {
 constexpr int W=14,H=6,TRIAL_ROOM=8,TRIAL_TICKS=780;
 enum Control{L=1,R=2,U=4,D=8,A=16,B=32};
