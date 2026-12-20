@@ -54,6 +54,7 @@ on:
       - codex/mini-game-rush-audio-visual-56-spark-chime
       - codex/mini-game-rush-audio-visual-57-bangi
       - codex/mini-game-rush-audio-visual-58-satellite-relay
+      - codex/mini-game-rush-audio-visual-59-rain-garden-relay
       - codex/mini-game-rush-audio-visual-45-fast
       - codex/pocket-pages-notice-restore
       - codex/mini-game-rush-pocket-next-wave-pages
@@ -163,7 +164,7 @@ jobs:
           QA_OUTPUT: rush-full-library-nav
 
       - name: Upload full library navigation screenshots
-        if: (github.ref == 'refs/heads/codex/mini-game-rush-full-library-flex-42' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-42' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-44-native-pair' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-45-fast' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-46-sirene' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-47-whist' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-48-mystic-balloon' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-49-rift' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-50-puddle-park' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-51-farkle' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-52-catacomb' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-53-hashi' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-54-starlamp-beat' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-55-shadow-runner' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-56-spark-chime' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-57-bangi' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-58-satellite-relay') && always()
+        if: (github.ref == 'refs/heads/codex/mini-game-rush-full-library-flex-42' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-42' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-44-native-pair' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-45-fast' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-46-sirene' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-47-whist' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-48-mystic-balloon' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-49-rift' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-50-puddle-park' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-51-farkle' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-52-catacomb' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-53-hashi' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-54-starlamp-beat' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-55-shadow-runner' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-56-spark-chime' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-57-bangi' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-58-satellite-relay' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-59-rain-garden-relay') && always()
         uses: actions/upload-artifact@v4
         with:
           name: rush-full-library-nav

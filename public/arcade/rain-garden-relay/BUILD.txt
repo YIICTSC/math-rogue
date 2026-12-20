@@ -1,0 +1,6 @@
+Rain Garden Relay native/WASM build (from YIICTSC/math-rogue)
+  RAIN_NATIVE=1 sh scripts/build-rain-garden-relay.sh /tmp/rain-garden-native
+  CLANGXX=clang++-18 sh scripts/build-rain-garden-relay.sh /tmp/rain-garden-relay.wasm
+Core: vendor/ppot-rain-garden/rain.cpp
+WASM: clang++18, C++17, no runtime, no imports or Arduino hardware.
+See SOURCE.txt and COPYING.txt for component/source scope and the complete BSD notice.

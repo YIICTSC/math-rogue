@@ -67,6 +67,8 @@ export const POCKET_ORIGINS={
  'lab/pocket-spark-chime-school':{genre:'puzzle',title:'Spark Chime',author:'poevoid'},
  'lab/pocket-bangi-star-seeds':{genre:'puzzle',title:'Bangi',author:'Ignacio Vina'},
  'lab/pocket-satellite-relay':{genre:'puzzle',title:'Satellite Relay Workshop',author:'Freezing Snail'},
+ // New brand; accurate historical author and source appear in the clickable notes.
+ 'yard/pocket-rain-garden-relay':{genre:'care',title:'Rain Garden Relay',author:'Press Play On Tape'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;
 export const POCKET_GENRE_IDS=Object.keys(POCKET_GENRES) as PocketGenre[];
 export const isPocketGenre=(genre:unknown):genre is PocketGenre=>typeof genre==='string'&&Object.hasOwn(POCKET_GENRES,genre);

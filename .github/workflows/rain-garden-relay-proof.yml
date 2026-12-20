@@ -1,0 +1,122 @@
+name: Rain Garden Relay scoped native and cabinet proof
+on:
+  push:
+    branches: [main, codex/pocket-rain-garden-relay, codex/mini-game-rush-audio-visual-59-rain-garden-relay]
+    paths:
+      - 'vendor/ppot-rain-garden/**'
+      - 'public/arcade/rain-garden-relay/**'
+      - 'src/mini-games/after-school-rush/pocket/rain-garden-relay/**'
+      - 'scripts/*rain-garden-relay*'
+      - '.github/workflows/rain-garden-relay-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/ppot-rain-garden/
+            public/arcade/rain-garden-relay/
+            scripts/build-rain-garden-relay.sh
+            scripts/test-rain-garden-relay-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build reproducible licensed scope
+        run: |
+          p=public/arcade/rain-garden-relay
+          upstream=https://raw.githubusercontent.com/Press-Play-On-Tape/OilPanic/fd9bf233d9d49cae80e84e27fb151f186b181d8b
+          curl --fail --silent --show-error --retry 2 "$upstream/LICENSE" > /tmp/pinned-copying
+          cmp "$p/COPYING.txt" /tmp/pinned-copying
+          cmp "$p/COPYING.txt" vendor/ppot-rain-garden/COPYING.txt
+          for rule in OilPanic/src/entities/Player.h OilPanic/OilPanic_PlayGame.ino; do
+            curl --fail --silent --show-error --retry 2 "$upstream/$rule" > /tmp/pinned-rule
+            git hash-object /tmp/pinned-rule
+          done | tee /tmp/rain-source-blobs
+          grep -qx ada715df3851b1d3041477eb19073017220dbe00 /tmp/rain-source-blobs
+          grep -qx dd832864d24469998da069af0ede5700e4599585 /tmp/rain-source-blobs
+          CLANGXX=clang++-18 sh scripts/build-rain-garden-relay.sh /tmp/rain-garden-relay.wasm
+          CLANGXX=clang++-18 sh scripts/build-rain-garden-relay.sh /tmp/rain-garden-repeat.wasm
+          cmp /tmp/rain-garden-relay.wasm /tmp/rain-garden-repeat.wasm
+          RAIN_NATIVE=1 sh scripts/build-rain-garden-relay.sh /tmp/rain-garden-native
+          sha256sum /tmp/rain-garden-relay.wasm
+          git hash-object /tmp/rain-garden-relay.wasm
+          node scripts/test-rain-garden-relay-native.mjs /tmp/rain-garden-native /tmp/rain-garden-relay.wasm
+          if test -f "$p/core.wasm"; then cmp /tmp/rain-garden-relay.wasm "$p/core.wasm"; else base64 -w0 /tmp/rain-garden-relay.wasm; echo; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rain-garden-compiled-core
+          path: /tmp/rain-garden-relay.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/rain-garden-relay/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            vendor/ppot-rain-garden/
+            public/arcade/rain-garden-relay/
+            scripts/build-rain-garden-relay.sh
+            scripts/test-rain-garden-relay-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict TypeScript and real Chromium tools
+        run: |
+          npm install --prefix /tmp/rain-deps --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/rain-deps/node_modules node_modules
+          /tmp/rain-deps/node_modules/.bin/tsc --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/rain-garden-relay/RainGardenRelay.tsx
+          /tmp/rain-deps/node_modules/.bin/playwright install --with-deps chromium
+      - name: Actual keyboard, touchscreen, save, loss, focus and own audio
+        env:
+          RAIN_PROOF: /tmp/rain-garden-release
+        run: |
+          p=public/arcade/rain-garden-relay/core.wasm
+          if ! test -f "$p"; then sh scripts/build-rain-garden-relay.sh "$p"; fi
+          node scripts/test-rain-garden-relay-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rain-garden-cabinet-proof
+          path: /tmp/rain-garden-release
+          if-no-files-found: ignore
+  natural-host:
+    if: github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-59-rain-garden-relay'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Rain catch vs accepted handoff, real full progression, focus, timeout and no unlock
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+          POCKET_NATURAL_ONLY: rain
+          QA_OUTPUT: /tmp/rain-garden-natural
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rain-garden-natural
+          path: /tmp/rain-garden-natural
+          if-no-files-found: ignore

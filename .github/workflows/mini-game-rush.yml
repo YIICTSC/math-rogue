@@ -120,6 +120,11 @@ on:
       - 'scripts/fixtures/spark-chime-rush-driver.mjs'
       - 'vendor/poevoid-spark-chime/**'
       - 'public/arcade/spark-chime-school/**'
+      - 'scripts/test-rain-garden-relay-*.mjs'
+      - 'scripts/build-rain-garden-relay.sh'
+      - 'scripts/fixtures/rain-garden-rush-driver.mjs'
+      - 'vendor/ppot-rain-garden/**'
+      - 'public/arcade/rain-garden-relay/**'
       - 'scripts/test-satellite-relay-*.mjs'
       - 'scripts/build-satellite-relay.sh'
       - 'scripts/fixtures/satellite-relay-*.mjs'
@@ -347,6 +352,8 @@ jobs:
             public/arcade/starlamp-beat-lab
             vendor/poevoid-spark-chime
             public/arcade/spark-chime-school
+            vendor/ppot-rain-garden
+            public/arcade/rain-garden-relay
             vendor/freezing-snail-satellite-relay
             public/arcade/satellite-relay
             vendor/ignacio-vina-bangi
@@ -684,6 +691,23 @@ jobs:
           sha256sum /tmp/relay.wasm
           node scripts/test-satellite-relay-native.mjs /tmp/relay-native /tmp/relay.wasm /tmp/relay-upstream
           cmp /tmp/relay.wasm public/arcade/satellite-relay/core.wasm
+
+      - name: Match Rain Garden’s BSD-3-Clause author bytes and exact bounded greenhouse kernel
+        run: |
+          p=public/arcade/rain-garden-relay
+          source='https://raw.githubusercontent.com/Press-Play-On-Tape/OilPanic/fd9bf233d9d49cae80e84e27fb151f186b181d8b'
+          curl -fsS --retry 2 "$source/LICENSE" > "$RUNNER_TEMP/rain-license"
+          curl -fsS --retry 2 "$source/OilPanic/src/entities/Player.h" > "$RUNNER_TEMP/rain-capacity"
+          curl -fsS --retry 2 "$source/OilPanic/OilPanic_PlayGame.ino" > "$RUNNER_TEMP/rain-contact"
+          test "$(git hash-object "$RUNNER_TEMP/rain-license")" = 2f978b97cbb5b03959aa4fea4e6b5bcb545bf98b
+          test "$(git hash-object "$RUNNER_TEMP/rain-capacity")" = ada715df3851b1d3041477eb19073017220dbe00
+          test "$(git hash-object "$RUNNER_TEMP/rain-contact")" = dd832864d24469998da069af0ede5700e4599585
+          cmp "$RUNNER_TEMP/rain-license" "$p/COPYING.txt"
+          cmp "$RUNNER_TEMP/rain-license" vendor/ppot-rain-garden/COPYING.txt
+          CLANGXX=clang++-18 sh scripts/build-rain-garden-relay.sh "$RUNNER_TEMP/rain.wasm"
+          cmp "$RUNNER_TEMP/rain.wasm" "$p/core.wasm"
+          RAIN_NATIVE=1 sh scripts/build-rain-garden-relay.sh "$RUNNER_TEMP/rain-native"
+          node scripts/test-rain-garden-relay-native.mjs "$RUNNER_TEMP/rain-native" "$RUNNER_TEMP/rain.wasm"
 
   verify:
     name: verify
