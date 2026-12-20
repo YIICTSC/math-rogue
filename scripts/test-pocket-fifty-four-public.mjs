@@ -517,7 +517,7 @@ async function playCurrent(browser,base,tag,touch){
    if(q.resumeMock){await q.resumeMock();}
    else {await p.clock.install({time:new Date()});await p.clock.pauseAt((await p.evaluate(()=>Date.now()))+450);q.mockTime=true;}
    if(!touch)await host.focus();
-   const attr=k=>host.getAttribute(g.attr+k),n=async k=>Number(await attr(k));
+   const attr=k=>host.getAttribute(g.attr+k),n=async k=>{const v=await attr(k);assert.notEqual(v,null,'actual cabinet field '+g.attr+k);const x=Number(v);assert(Number.isFinite(x),'numeric cabinet field '+g.attr+k);return x;};
    const expect=(k,v)=>pulseUntil(p,async()=>await attr(k)===String(v),g.kind+' '+k+' '+v,360);
    const shot=name=>p.screenshot({path:output+'/'+tag+'-'+g.kind+'-'+name+'.png'});
    const tap=(bits,time=g.kind==='starlamp'?45:44,rest=42)=>cabinetInput(q,host,g.control,bits,time,rest);
@@ -583,7 +583,7 @@ async function playCurrent(browser,base,tag,touch){
       }
      }
      assert.deepEqual(await b.visible(),[]);await expect('phase',1);
-     const hit=await n('hit'),miss=await n('miss'),precise=await n('precise'),points=await n('score');
+     const hit=await n('hit'),miss=await n('miss'),precise=await n('great'),points=await n('score');
      assert.equal(hit,count);assert.equal(miss,0);assert.equal(precise,count);
      tracks.push({track:track+1,hit,precise,score:points});
      const best=Math.max(...tracks.map(t=>t.score));
