@@ -363,7 +363,7 @@ try{
  await back();await nothingLeaves('Snowline audio closes with the common Return');
  await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.42);});
  await p.locator('[data-asr-library-entry="lab/pocket-library-book-relay"]').click();
- const reading=p.locator('.library-book-relay'),book=bookRelayDriver({host:reading,tap:playStar,reach});
+ const reading=p.locator('.library-book-relay'),book=bookRelayDriver({host:reading,tap:playStar,reach,advance:tick});
  await book.want('scene','cover');await reading.focus();await book.press(16);await book.want('scene','select');
  await book.press(16);await book.want('scene','aisles');await book.firstA();await book.go([2,2,2,2,2,2,2]);
  await book.want('tile',97);before=(await native()).length;await book.press(16);await book.want('done',1);

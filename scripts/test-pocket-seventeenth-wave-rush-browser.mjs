@@ -479,7 +479,7 @@ try {
   const rook=rookRushDriver({page:p,host,tap,reach});
   const snow=snowlineDriver({host,hold,reach,advance:ms=>p.clock.runFor(ms)});
   const snowRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),snowlineSave);
-  const book=bookRelayDriver({host,tap,reach});
+  const book=bookRelayDriver({host,tap,reach,advance:ms=>p.clock.runFor(ms)});
   const bookRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),libraryBookSave);
   const klon=klonRushDriver({page:p,host,tap,reach});
   let rookTrialBoard;

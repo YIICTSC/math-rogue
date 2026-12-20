@@ -21,10 +21,10 @@ export const solveLibrary=function(map, capacity, initial) {
 };
 export const controlKey={1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x',64:'Escape'};
 export const libraryBookSave='learning-rogue:library-book-relay:v1';
-export function bookRelayDriver({host,tap,reach}){
+export function bookRelayDriver({host,tap,reach,advance}){
  const attr=k=>host.getAttribute('data-ll-'+k), want=(k,v)=>reach(async()=>await attr(k)===String(v),'book relay '+k+'='+v);
  const num=async k=>{const value=await attr(k);if(value===null)throw Error('missing book relay metric '+k);return Number(value);};
- const press=k=>tap(k,48);
+ const press=async k=>{await tap(k,48);await advance(44);};
  const go=async seq=>{for(const k of seq)await press(k);};
  const firstA=async()=>{await go([2,16]);await want('cargo',1);await want('pickups',1);};
  const deliverShortA=async()=>{await go([2,2,16]);await want('done',1);await want('cargo',0);};
@@ -34,7 +34,13 @@ export function bookRelayDriver({host,tap,reach}){
   const pos=await num('x')+12*await num('y');
   const plan=solveLibrary(map,await num('capacity'),{pos,bag:await num('cargo'),done:await num('done')});
   if(plan.cost>await num('steps'))throw Error('fixture exhausted real remaining steps');
-  await go(plan.path);await want('phase',1);
+  for(const k of plan.path){
+   const before=await num(k<16?'moves':'event');
+   await press(k);
+   const actual=await num(k<16?'moves':'event');
+   if(actual!==before+1)throw Error('Library route control '+k+' recorded '+actual+' instead of '+(before+1)+' at '+await host.evaluate(e=>JSON.stringify({...e.dataset})));
+  }
+  await want('phase',1);
  };
  return{attr,want,num,press,go,firstA,deliverShortA,wrongShort,secondDesk,finish};
 }
