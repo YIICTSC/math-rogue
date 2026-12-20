@@ -1,0 +1,11 @@
+Build and verify Bangi Star Seeds
+
+From the Learning Rogue checkout root, using Clang 18, wasm-ld 18 and Node 22:
+
+  CLANGXX=clang++-18 sh scripts/build-bangi-star-seeds.sh /tmp/bangi.wasm
+  cmp /tmp/bangi.wasm public/arcade/bangi-star-seeds/core.wasm
+  node scripts/test-bangi-star-seeds-wasm.mjs /tmp/bangi.wasm
+
+Source: vendor/ignacio-vina-bangi/star-seeds.cpp (no headers, Arduboy dependency, media, or ROM).
+Pin and exact author copyright/code scope: see SOURCE.txt; complete Apache-2.0 terms: COPYING.txt.
+Standalone browser harness: scripts/test-bangi-star-seeds-browser.mjs (real Playwright/Chromium).

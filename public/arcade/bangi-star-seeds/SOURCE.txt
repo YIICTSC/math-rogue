@@ -1,0 +1,10 @@
+Bangi: Learning Rogue Twin Star Seeds, rule-only new adaptation
+Upstream title: Bangi (Ignacio Vina, @igvina).
+Upstream pin: https://github.com/igvina/Bangi/tree/ec0008588836d8796c5850c7e41f515b781caab6
+Copyright (C) 2016 Ignacio Vina; Apache License 2.0 (complete text in COPYING.txt).
+Upstream license blob: 8dada3edaf50dbc082c9a125058f25def75e625a.
+Upstream copyright notice: Bangi/Bangi.ino lines 1-14, blob d8066c675105a919d8deca09185b041589f40d71.
+Permitted fragment: Bangi/game.h lines 612-635, blob 13c045744cfd3be2e26efe6b0a64df265935a090.
+Only the decrease/split-into-opposing-horizontal-velocity rule from that region is adapted. The bounded split helper is modified (fixed-point coordinates, independent lanes, new travel, no source sprites or constants). No original graphics, maps/coordinates, sounds, music, ROM, outside title artwork, Arduino or Arduboy API are included.
+Twin icon logic, clocked match criterion, trial, eight bench layouts, typography extensions, pixel art and synth effects are newly authored for Learning Rogue.
+No upstream NOTICE file was present in the pinned author tree. Author credit is kept here and in the modified source.
