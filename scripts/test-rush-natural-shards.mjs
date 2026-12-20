@@ -19,6 +19,19 @@ for(let n=1;n<=160;n++){
   assert.deepEqual(new Set(combined),new Set(rows),'no missing or duplicated cases');
  }
 }
+// The CI-sized four-way partition is disjoint and complete, with the current 8 additions.
+for(const [n,want] of [[300,[75,75,75,75]],[308,[77,77,77,77]],[316,[79,79,79,79]],[324,[81,81,81,81]],[332,[83,83,83,83]]]){
+ const inputs=scenarios(n);
+ const four=['1/4','2/4','3/4','4/4'].map(shard=>selectNaturalRushCases(inputs,{shard}));
+ assert.deepEqual(four.map(x=>x.cases.length),want);
+ const positions=new Map(inputs.map((r,i)=>[r,i]));
+ for(let shard=0;shard<four.length;shard++){
+  assert.deepEqual(four[shard].cases.map(row=>positions.get(row)),inputs.map((_,i)=>i).filter(i=>i%4===shard));
+ }
+ const all=four.flatMap(x=>x.cases);
+ assert.equal(all.length,n);assert.equal(new Set(all).size,n);
+ assert.deepEqual(new Set(all),new Set(inputs));
+}
 const rows=scenarios(24);
 assert.deepEqual(selectNaturalRushCases(rows,{only:'specimen'}).cases,rows.filter(x=>x[4].type==='specimen'));
 assert.equal(selectNaturalRushCases(rows,{only:'specimen',shard:'2/3'}).total,8);

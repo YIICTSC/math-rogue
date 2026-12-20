@@ -9,6 +9,7 @@ on:
       - 'scripts/*sunbeam-sums*'
       - 'scripts/fixtures/sunbeam-sums-rush-driver.mjs'
       - '.github/workflows/sunbeam-sums-proof.yml'
+      - '.github/workflows/mini-game-rush.yml'
 permissions:
   contents: read
 jobs:

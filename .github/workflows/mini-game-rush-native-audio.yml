@@ -25,6 +25,7 @@ on:
       - 'scripts/fixtures/pocket-klondike-rush-driver.mjs'
       - 'scripts/fixtures/mystic-balloon-canopy-route.mjs'
       - '.github/workflows/mini-game-rush-native-audio.yml'
+      - '.github/workflows/mini-game-rush.yml'
   workflow_dispatch:
 permissions:
   contents: read
