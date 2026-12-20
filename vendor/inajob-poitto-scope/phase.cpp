@@ -30,7 +30,9 @@ int pc_start(int stage,int fast){
  trial=fast!=0;level=stage<0?0:stage>=ROOMS?ROOMS-1:stage;
  tick=phase=crossed=falls=jumps=toggles=denied=blocks=score=event=note=prev=0;lives=3;spawn();return 0;
 }
-int pc_cancel(){lock=1;prev=0;return phase;}
+// The wrapper flushes held keys/pointers and blocks mechanical pad carry on focus loss.
+// Only stage entry/respawn requires release in the core; a new input after focus must not be held hostage.
+int pc_cancel(){prev=0;return phase;}
 int pc_tick(int v){
  if(phase)return phase;
  ++tick;if(trial&&tick>=LIMIT){phase=3;emit(6);return phase;}

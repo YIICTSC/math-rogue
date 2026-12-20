@@ -29,6 +29,7 @@ assert.equal(rows.size,9);
 c('s',0,1);t(16,80);assert.equal(n(8),0,'holding selection jump cannot carry');assert.equal(n(29),1);
 t(0);t(32);t(0);assert.equal(n(10),1);assert.equal(n(4),0);
 flip(0);t(32);t(0);assert.equal(n(4),0);assert.equal(n(5),0,'toggling on and off without traversal never qualifies');
+c('s',0,0);t(0);c('r');const beforeRefocus=n(2);t(2);assert(n(2)>beforeRefocus,'a fresh direction after refocus is effective');
 c('s',0,1);t(0);flip(0);t(0,730);assert.equal(n(0),3);assert.equal(n(5),0);
 c('s',0,1);t(0);for(let i=0;i<3;i++){t(0);for(let j=0;j<130&&n(7)<=i;j++)t(2);assert.equal(n(7),i+1);}
 assert.equal(n(0),2);assert.equal(n(5),0);
