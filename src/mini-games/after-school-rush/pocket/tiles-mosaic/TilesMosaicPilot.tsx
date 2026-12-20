@@ -24,7 +24,7 @@ const C={
  retry:['再読み込み','Retry','よみなおす'],display:['色ガラスの盤面と3つの材料','Mosaic board with a three-piece tray','いろガラスの ばんめんと 3つの ざいりょう'],
  back:['戻る','Back','もどる'],music:['音楽','Music','おんがく'],menu:['メニュー','Menu','メニュー'],
  up:['上','Up','うえ'],down:['下','Down','した'],left:['左','Left','ひだり'],right:['右','Right','みぎ'],
- source:['出典','Source notice','しゅってん'],original:['原作コード','Original rules','げんさく コード'],
+ source:['出典','Source notice','しゅってん'],build:['ビルド手順','Build instructions','ビルドの てじゅん'],original:['原作コード','Original rules','げんさく コード'],
 } as const;
 const rooms=[
  ['横の光','Horizontal Light','よこの ひかり'],['縦の光','Vertical Light','たての ひかり'],['交差する窓','Crossing Window','こうさする まど'],
@@ -154,7 +154,8 @@ export function TilesMosaicPilot({languageMode='JAPANESE',palette='original',emb
   {failed&&<button type="button" onClick={()=>retrySet(v=>v+1)}>{t(C.retry)}</button>}
   {!embedded&&<footer>Tiles © Frank van de Ven · <a href={asset('COPYING.txt')} target="_blank" rel="noopener noreferrer">MIT</a>{' · '}
    <a href={asset('SOURCE.txt')} target="_blank" rel="noopener noreferrer">{t(C.source)}</a>{' · '}
-   <a href={original} target="_blank" rel="noopener noreferrer">{t(C.original)}</a></footer>}
+   <a href={original} target="_blank" rel="noopener noreferrer">{t(C.original)}</a>{' · '}
+   <a href={asset('BUILD.txt')} target="_blank" rel="noopener noreferrer">{t(C.build)}</a></footer>}
  </section>;
 }
 export default TilesMosaicPilot;

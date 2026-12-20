@@ -7,7 +7,7 @@ import {chromium} from 'playwright';
 import {tileRoute} from './fixtures/tiles-mosaic-pilot-tape.mjs';
 const app='/math-rogue/',rel='arcade/tiles-mosaic/',key='learning-rogue:tiles-mosaic:v1',out=process.env.TILES_MOSAIC_PROOF;
 if(out)await mkdir(out,{recursive:true});
-const files=new Map(await Promise.all(['core.wasm','COPYING.txt','SOURCE.txt'].map(async f=>[app+rel+f,await readFile('public/'+rel+f)])));
+const files=new Map(await Promise.all(['core.wasm','COPYING.txt','SOURCE.txt','BUILD.txt'].map(async f=>[app+rel+f,await readFile('public/'+rel+f)])));
 const {instance:{exports:rules}}=await WebAssembly.instantiate(files.get(app+rel+'core.wasm'));
 const short=tileRoute(rules,0,true),floors=Array.from({length:8},(_,i)=>tileRoute(rules,i));
 const src=[
@@ -81,6 +81,8 @@ try{
    const links=await ui.locator('footer a').evaluateAll(e=>e.map(i=>i.href));
    assert.equal(links[0],new URL(rel+'COPYING.txt',url).href);assert.equal(links[1],new URL(rel+'SOURCE.txt',url).href);
    assert(links[2].includes('7dfa3c47285159f1010542da45de5fa33306d525'));
+   assert.equal(links[3],new URL(rel+'BUILD.txt',url).href);
+   assert.match(await p.request.get(links[3]).then(r=>r.text()),/sh scripts\/tiles-mosaic-build\.sh/);
    assert.match(await p.request.get(links[0]).then(r=>r.text()),/2026 FrankVanDeVen/);
    assert.match(await p.request.get(links[1]).then(r=>r.text()),/No original asset/);
    await eq('scene','cover');await shot('cover');
