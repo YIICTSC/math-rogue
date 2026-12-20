@@ -5,7 +5,7 @@ import {solveLibrary} from './fixtures/library-book-relay-driver.mjs';
 const [native,path,licensePath,inoPath]=process.argv.slice(2);
 assert.equal(await readFile(licensePath,'utf8'),await readFile('public/arcade/library-book-relay/COPYING.txt','utf8'));
 const ino=(await readFile(inoPath,'utf8')).split('\n');
-assert.match(ino[407],/g\.r0==g\.job.*i==/);
+assert.match(ino[411],/g\.r0==g\.job.*i==/);
 assert.match(ino.slice(427,444).join('\n'),/g\.curcargo<g\.cargo\[MAXCARGO\]/);
 const bytes=await readFile(path),mod=new WebAssembly.Module(bytes);assert.deepEqual(WebAssembly.Module.imports(mod),[]);
 const w=new WebAssembly.Instance(mod,{}).exports;

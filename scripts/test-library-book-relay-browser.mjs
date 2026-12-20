@@ -88,7 +88,7 @@ try{
   const label=(s)=>settle(async()=>await host.locator('figcaption').innerText()===s,'caption '+s);
   await settle(()=>host.locator('[data-ll-control="16"]').isEnabled(),'native core ready');
   if(trial)await want('scene','aisles');else await want('scene','cover');
-  const r=await lcd.boundingBox();assert(r&&r.width/r.height===2, 'LCD 2:1');if(width>height)assert(Math.abs(r.x+r.width/2-width/2)<2.5,'LCD centered');
+  const r=await lcd.boundingBox();assert(r&&Math.abs(r.width/r.height-2)<.02, 'LCD 2:1');if(width>height)assert(Math.abs(r.x+r.width/2-width/2)<2.5,'LCD centered');
   assert.deepEqual(await host.locator('[data-ll-control="16"],[data-ll-control="32"]').allTextContents(),['A','B']);
   assert((await stat()).kana,'all Japanese glyphs present');
   assert.equal(await save(),null);

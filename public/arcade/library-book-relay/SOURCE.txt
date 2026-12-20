@@ -5,5 +5,5 @@ Reference: Forest Trader, Brian Smith (brian-smith-github), copyright 2021, MIT.
 Source: https://github.com/brian-smith-github/arduboy_forest_trader/tree/ad469807295f02c374cab385e26bed5f425db4c1
 License blob: dd79d092b140888581b1df19d9dc79609a93e397
 Pinned Arduboy sketch blob: 1809493957a1290e9f1677006028eac1a06b6b48
-Adapted portions: cargo capacity / occupancy and item decrement (L428–444), and matching location plus item for a delivery reward (L408). Only abstracted predicates, no unchanged upstream expressions. Art, sprites, maps, pricing, play objectives, user interface, music, effects, libraries, hardware bindings, and ROM were not used.
+Adapted portions: cargo capacity / occupancy and item decrement (L433, L438 and L442), and matching location plus item for a delivery reward (L412). Only abstracted predicates, no unchanged upstream expressions. Art, sprites, maps, pricing, play objectives, user interface, music, effects, libraries, hardware bindings, and ROM were not used.
 New independent courses, route budget, shape-marked books, rack return verbs, scoring, LCD art and warm synthesized book cues. Source licensed notice is reproduced verbatim in COPYING.txt.

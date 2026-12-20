@@ -13,9 +13,9 @@ static int kind(char tile,char first){return tile>=first && tile<first+3 ? tile-
 static void act(bool back){
  const char cell=room().cells[pos];const int pickup=kind(cell,'A'),target=kind(cell,'a');
  if(back && pickup>=0 && (cargo&(1<<pickup))){cargo^=1<<pickup;++returned;emit(5);return;}
- // Capacity model adapted narrowly from author sketch L428–431 and inventory L438–444.
+ // Capacity model adapted narrowly from author sketch L433 and inventory L438/L442.
  if(!back && pickup>=0 && ((cargo|done)&(1<<pickup))==0 && bitcount(cargo)<room().capacity){cargo|=1<<pickup;++pickups;emit(1);return;}
- // Author's destination plus item identity test (L408); no author payout formula.
+ // Author's destination plus item identity test (L412); no author payout formula.
  if(!back && target>=0 && (cargo&(1<<target)) && !(done&(1<<target))){
    cargo^=1<<target;done|=1<<target;score+=30+steps/4;
    if(done==goal){phase=1;score+=25+steps;emit(3);}else emit(2);

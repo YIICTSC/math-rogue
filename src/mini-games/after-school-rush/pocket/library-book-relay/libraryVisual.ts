@@ -24,7 +24,7 @@ export function drawLibrary(c:CanvasRenderingContext2D,scene:LibraryScene,s:Libr
  const px=(color:string,x:number,y:number,w=1,h=1)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
  const box=(color:string,x:number,y:number,w:number,h:number)=>{px(color,x,y,w);px(color,x,y+h-1,w);px(color,x,y,1,h);px(color,x+w-1,y,1,h);};
  const text=(str:string,x:number,y:number,color:string=ivory)=>{c.font='bold 7px monospace';c.textBaseline='top';c.fillStyle=color;c.fillText(str,x,y);};
- function label(i:number,x:number,y:number,color=ivory){
+ function label(i:number,x:number,y:number,color:string=ivory){
   const [ja,en]=words[i];if(!jp){text(en,x,y,color);return;}
   let off=x;for(const char of ja){if(char===' '){off+=3;continue;}glyph[char]?.split('/').forEach((line,dy)=>[...line].forEach((p,dx)=>{if(p==='1')px(color,off+dx,y+dy);}));off+=6;}
  }
