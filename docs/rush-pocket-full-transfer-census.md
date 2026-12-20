@@ -5,7 +5,7 @@
 - 開始点の作品分類：作者の説明でゲーム69（2件はゲーム種別のみ確認）、ゲーム版違い1、内容不明377、非ゲーム仮分類51、非ゲーム確認13、派生作品として要確認8、合集の内容を作者が明示5／未確定1。非ゲーム仮分類を確定除外しない。実ゲームの件数・移植できる最終分母は未確定。
 - 配布：FXデータ47、別save31。HEX別ID、ゲームの生データFX、セーブデータ、移植上の作品の単位は別。正確な配布版を判別しても、ソースコードとROMの同一性は未証明。
 - CSVで確定済みの版系統は[作者が元の通常版の改良移植と説明するArduRacer FX](https://github.com/tonym128/ArduRacerFx)の `Racing/ArduRacer.hex`・`Racing/ArduRacerFx.hex` のみ。両IDは残し、確認済み一作品系統として扱う。今回のKarateka通常版／FXも作者側固定木に同一の動作ファイルと複数の絵があり、配布IDを残して二重に試作しない（詳細は第16回）。Pokedex2／Manhole2／Sudoku2は名前だけでは統合しない。合集と個別収録も作者の列挙から対応可能性を記録し、同一プレイの根拠なしに二重計上を解消した扱いにしない。
-- 現在のCSV許諾列：過去にmain採用を記録したルール10、狭い範囲の許諾候補136、保留319、未監査60。それぞれ**配布ID**であり、ライセンス列は作品種別列と独立した監査。有効な商用配布をすべて保証する件数ではない。
+- 現在のCSV許諾列：過去にmain採用を記録したルール10、狭い範囲の許諾候補136、保留339、未監査40。それぞれ**配布ID**であり、ライセンス列は作品種別列と独立した監査。有効な商用配布をすべて保証する件数ではない。
 - 実ゲームの移植可能分母を出すには、各ジャンルで(1)ゲーム／ツール／合集を作者一次で確認、(2)固有作品と同系統版の境界を作者表記等で決める、(3)再配布・改変の対象ファイルと素材・依存の例外を固定、(4)保留の理由を記録する。作者連絡なしで断定できない例は分母未確定として分けて報告。移植の進捗実数は実装と出荷に別立て。
 
 ## 第1ジャンル：スポーツ10件の一次監査
@@ -726,3 +726,35 @@ Daniel Cの公開リンクは作者一覧から小作品3本と合集5本につ�
 
 - [MIT本文](https://github.com/brian-smith-github/arduboy_forest_trader/blob/ad469807295f02c374cab385e26bed5f425db4c1/LICENSE) blob `dd79d092b140888581b1df19d9dc79609a93e397`。原作スケッチblob `1809493957a1290e9f1677006028eac1a06b6b48`。対象は[`prices` の、積載上限・未所持売却を拒否する在庫・荷物を運ぶと精算する条件](https://github.com/brian-smith-github/arduboy_forest_trader/blob/ad469807295f02c374cab385e26bed5f425db4c1/arduboy_forest_trader.ino#L392-L447)のみ。価格式や定数、既存マップ、絵、音、標準ライブラリ、ハードウェア・他機種コードは取り込まない。
 - 他のレースや育成作品と区別するなら、学ロ世界観の図書便として、限られた積載枠で予約をまとめて別の施設へ届ける戦略を主役にする。ルート・依頼・容量・価格・見た目・効果音は新規。実際の荷物を届けたときだけ試遊の発見条件とする。今回ここでは調査のみで実装しない。
+
+## 第23回：20配布IDの作者ソース・他機種版・非ゲームを照合
+
+20配布IDを確認。狭い許諾候補の追加は0、保留20。保留には、ゲームではないことを確認したものと、作者や実機版の許諾を確定できないものが含まれる。配布ID525件の順・他の列は変えず、今回の根拠をここに追記する。公開されているソース、第三者のミラー、同名作品、他機種向けの許諾を、目の前のArduboy版や素材を使える証拠にしない。
+
+| 配布ID | 固定一次資料または確認先 | 判定と限界 |
+| --- | --- | --- |
+| `Arcade/Pong.hex` | [照合対象のCart Builder](https://www.bloggingadeadhorse.com/cart/CartBuilder.html?file=flashcart-index&list=BigFX) | 作者不詳の配布ID。Pong系の一般的な遊び方、他のArduboy用同名スケッチ、既存の対戦ゲームから、このバイナリの作者・本体・許諾を同定できない。原版の素材・名称を移植許諾に含めず保留。 |
+| `Arcade/SNAKE.hex` | [照合対象のCart Builder](https://www.bloggingadeadhorse.com/cart/CartBuilder.html?file=flashcart-index&list=BigFX) | 作者不詳。別にStu名義のSnake (2)があり、操作名や題名だけでは版／作者／許諾を結び付けない。同名のGamebuino版から利用範囲を借りない。 |
+| `Arcade/Snake2.hex` | [カタログが付すStu参照](https://community.arduboy.com/t/sega-homebrew/4528) | 参照本文を取得できず、実機用スケッチや許諾を固定できなかった。最初のSnakeと同じ実装とも、その続編とも断定しない。 |
+| `Action/WorldsHardestGame.hex` | [カタログが付すSorunome／Gamebuino側の参照](http://legacy.gamebuino.com/forum/viewtopic.php?f=13&t=3046) | 参照本文を取得できず、Arduboyの配布版の作者スケッチ／許諾と、先行する同名ゲームとの関係を確認できない。別機種や同名のWeb実装を代用しない。 |
+| `Shooter/Do You Remember Love.hex` | [CoBineeの固定Arduboy木](https://github.com/CoBinee/dyrlove-arduboy/tree/88b0ddd16498394a94892a662894e63843b4d28a)・[README](https://github.com/CoBinee/dyrlove-arduboy/blob/88b0ddd16498394a94892a662894e63843b4d28a/README.md)・[Game.cpp](https://github.com/CoBinee/dyrlove-arduboy/blob/88b0ddd16498394a94892a662894e63843b4d28a/Game.cpp) | 作者自身が実機転送とAで左／Bで右へ発射する操作を明記。ゲーム固有の`Game.cpp` blob `25840e348ea32a2307be42eb25f19c8184742eba`。固定点の根LICENSE/COPYING、READMEと該当ソースに許諾を確認できず、音・絵・由来を切り分けられないため保留。既存Drive配布と固定ソースのビルド一致も未証明。 |
+| `Shooter/KemonoPatrol.hex` | [metalidolのカタログ参照](https://twitter.com/metalidol/status/843874920052346881)・[参照元Cart Builder](https://www.bloggingadeadhorse.com/cart/CartBuilder.html?file=flashcart-index&list=BigFX) | 参照先本文と作者スケッチ・明示的許諾を取得できず。第三者の画面・ジャンル説明は作者のコード、絵、音の許諾ではない。 |
+| `Shooter/SFZ.hex` | [CoBineeの固定Arduboy木](https://github.com/CoBinee/sfz-arduboy/tree/273b0ae2e488a1717e89c6ce69c3e2e552975640)・[README](https://github.com/CoBinee/sfz-arduboy/blob/273b0ae2e488a1717e89c6ce69c3e2e552975640/README.md)・[Game.cpp](https://github.com/CoBinee/sfz-arduboy/blob/273b0ae2e488a1717e89c6ce69c3e2e552975640/Game.cpp) | 作者自身がArduboy転送と上下左右移動＋A発射を明記。`Game.cpp` blob `d48f88c18c8664bdbbde901c1a7d4468e1e7908e`は上記とは異なる。両作の起動スケッチが同一blobでもゲーム本体は別であり、派生の重複とも別の権利許可とも言えない。固定点で根LICENSE/COPYING・対象ソースの許諾は確認できず。他機種版や寄稿版に外挿しない。 |
+| `Shooter/invadersyoda.hex` | [カタログのGamebuino参照](http://legacy.gamebuino.com/forum/viewtopic.php?f=17&t=916)・[移植者本人が説明する別のMETA版](https://github.com/jicehel/Invader-of-Yoda-ported-on-META/blob/663b0e4faba4bf857ff66f2b56e53adef286cb32/README.md) | META移植者READMEが元作者をYodaとするが、そこにあるのは別機種版。Arduboy側のソース／許諾／素材とビルドの関係は未確認。一般的な同名のインベーダー作例から根拠を移さない。 |
+| `Multi/Epic Mini Games.hex` | [カタログの旧Gamebuino参照](http://legacy.gamebuino.com/forum/viewtopic.php?f=13&t=3783) | 作者不詳・合集未確定のまま。参照本文、固定ソース・内訳・各収録作の許諾を取得できず、合集自体や仮の内訳を移植件数に加えない。同名の別サービス作品は無関係。 |
+| `Demos/gameoflife.hex` | [Kmasato固定README・用途とMIT](https://github.com/Kmasato/lifegame_arduboy/blob/151c6f2a5b682146118ea76f6a5d2340b674a5d7/README.md#L1-L41) | 30×30で初期セルを編集して動かすセル・オートマトン。READMEにMIT ©2020 Masato Kobayashiがあるが、ゲームとしては候補に含めない。下記のLife実装と同じ数学規則でも別の作者実装。 |
+| `Application/VirtualGamepad.hex` | [Erwin固定README](https://github.com/eried/ArduboyVirtualGamepad/blob/62239ab90e9228d5c98cfd0a380eb678c113034b/README.md)・[BSD-3本文](https://github.com/eried/ArduboyVirtualGamepad/blob/62239ab90e9228d5c98cfd0a380eb678c113034b/LICENSE) | PC向けのゲームパッドを模す入力ツール。許諾は確認できるが、プレイするゲームには含めない。 |
+| `Application/Graph.hex` | [作者の固定README](https://github.com/TheV360/ArduboyGraph/blob/9bbb5e9fba70c5300a944d9129bd5b00b01e3935/README.md)・[MIT本文](https://github.com/TheV360/ArduboyGraph/blob/9bbb5e9fba70c5300a944d9129bd5b00b01e3935/LICENSE) | グラフ・表・式編集の計算機であり対象外。別IDのGraph 2と合わせてゲームを2本と数えない。 |
+| `Application/graph2.hex` | [作者の固定README](https://github.com/TheV360/ArduboyGraph2/blob/461cc438b5645da9270e2ef7c363f43b4083730e/README.MD)・[MIT本文](https://github.com/TheV360/ArduboyGraph2/blob/461cc438b5645da9270e2ef7c363f43b4083730e/LICENSE) | READMEに入力・RPN・関数グラフ・表を明記する計算機。ソース許諾や別のフォントの出典をゲーム収録の根拠にしない。 |
+| `Application/ArduSaver.hex` | [BertVeerの固定README](https://github.com/BertVeer/ArduSaver/blob/67cc7fd1841977f9ec9a4540bc7778e01c893e37/README.md) | 待ち時間と起動テストを設定するOLED用スクリーンセーバー。ゲームジャム出品でも目的がゲームではないため対象外。 |
+| `Demos/screensaver.hex` | [元のカタログ参照](https://community.arduboy.com/t/wire-screensaver-my-first-very-tiny-arduboy-program-d/384)・[公開保存木の実機スケッチ](https://github.com/ArduboyCollection/arduboy-moire/blob/e83f587e14fa9618e96b1873eca094806659d0ee/sketch_oct11c/sketch_oct11c.ino) | 元参照本文／作者の直接リポジトリは確認できず、保存木は一次の許諾ではない。そこで確認できる動作は入力の勝敗なしに線を描き続けるデモ。カタログと保存木のバイナリ一致を主張せず、対象外仮分類のまま保留。 |
+| `Misc/ArduboyLife.hex` | [Scott Allenの固定README](https://github.com/MLXXXp/ArduboyLife/blob/4347faa12d3ef50373a15262a94f647a114883f5/README.md) | トーラス格子のセル・オートマトン。ゲームの名称としての「Life」と混同せず、KmasatoおよびXhakuの配布と別作者記録のまま対象外。KmasatoのMITを本実装に流用しない。 |
+| `Application/JCGOL.hex` | [作者名義のカタログ参照](https://github.com/Xhakukill/JCGOL)・[コミュニティ参照](https://community.arduboy.com/t/john-conways-game-of-life/5795) | カタログ名はConwayのセル・オートマトン。本文と作者ソースを取得できず、非ゲーム仮分類を維持し保留。他作者のLife実装から許諾を移さない。 |
+| `Application/QRCodeGenerator.hex` | [haloopdyの固定README](https://github.com/randomouscrap98/arduboy_qr/blob/b2dcd5e35cc058a55f635fa9b81b67c43bc84774/README.md) | 文字列入力からQRを生成するユーティリティ。READMEの標準／FXは保存機能の違いであり、データ／セーブIDを別ゲームに数えない。 |
+| `Application/AChing.hex` | [Onebitのカタログ参照](https://community.arduboy.com/t/a-rduboy-ching-divination-app/11939) | 参照名は占いアプリを指すが本文と本体への許諾を取得できず、非ゲーム仮分類を維持。別実装や古典本文の由来をアプリ本体の許諾に置換しない。 |
+| `Demos/boids.hex` | [EL Passion名義の固定README](https://github.com/elpassion/arduboy/blob/dc99975f47ab682585af03fd9b6e803e99f92b8d/README.md)・[Boids実機スケッチ](https://github.com/elpassion/arduboy/blob/dc99975f47ab682585af03fd9b6e803e99f92b8d/boids/boids.ino#L17-L34) | 群れを描画し、Aで散開させるシミュレーション。勝敗のある本編としては対象外。古典アルゴリズム・Arduinoライブラリの許諾と、このスケッチや絵の許諾を混同しない。 |
+
+### 次の試作候補の再確認（今回の保留20件とは別）
+
+- 以前の狭い許諾候補のうち、David (Bennett) Ballentineの **2D Minigolf**（`Sports/2d-minigolf.hex`）を再確認。作者の[固定README](https://github.com/BennettB123/Arduboy-2DMiniGolf/blob/2c0a731f29ec775e307a09d599e5a194199c7d03/README.md)がArduboy FX版であることと、向きを確定してから振動する強さを選ぶ打ち方を明記。[MIT ©2025](https://github.com/BennettB123/Arduboy-2DMiniGolf/blob/2c0a731f29ec775e307a09d599e5a194199c7d03/LICENSE) blob `ab89b0029b18f025f611b3fda87c0979792f09dc`、`Ball.h` blob `353fb0b3a5a705371b9efb7b2f63bc5d7a9f4cde`。汎用の[打力の往復](https://github.com/BennettB123/Arduboy-2DMiniGolf/blob/2c0a731f29ec775e307a09d599e5a194199c7d03/src/Ball.h#L49-L69)と[打ち出し・減速・静止](https://github.com/BennettB123/Arduboy-2DMiniGolf/blob/2c0a731f29ec775e307a09d599e5a194199c7d03/src/Ball.h#L71-L99)のみを候補範囲とし、定数、コース、壁や障害物データ、画面、フォント、絵・音、機器ライブラリや元のFXデータは使わない。配布HEXとビルド一致は未照合。
+- 照合時の63本候補にゴルフ登録なし。既存スポーツのスキー・人魚ホッケー、および追加予定の氷道の修理便・図書室の納品と区別して、短編は少ない打数で入れる実技、完全版は新規コース／視認性の高い弱・中・強メーター・新規の砂／壁／傾斜などを検討できる。MPLの別作者作品ArduGolf FXと同一版として数えない。ここでは実装・公開しない。
