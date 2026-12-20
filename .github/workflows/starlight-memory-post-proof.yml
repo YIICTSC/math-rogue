@@ -46,10 +46,7 @@ jobs:
           sh scripts/build-starlight-memory-post.sh /tmp/memory-post-again.wasm
           cmp /tmp/memory-post.wasm /tmp/memory-post-again.wasm
           sha256sum /tmp/memory-post.wasm
-          echo POST_WASM_BEGIN
-          base64 -w0 /tmp/memory-post.wasm; echo
-          echo POST_WASM_END
-          cp /tmp/memory-post.wasm public/arcade/starlight-memory-post/core.wasm
+          cmp /tmp/memory-post.wasm public/arcade/starlight-memory-post/core.wasm
           node scripts/test-starlight-memory-post-native.mjs /tmp/memory-post-native /tmp/memory-post.wasm
       - name: Verify scoped TypeScript and install Chromium
         run: |
