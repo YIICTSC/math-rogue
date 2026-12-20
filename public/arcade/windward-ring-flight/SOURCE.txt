@@ -1,0 +1,6 @@
+Windward Ring Flight / かざみの輪くぐり
+Narrow rule attribution: Escape From Earth (Arduboy FX), copyright 2026 jaychugstein, MIT.
+Exact upstream: https://github.com/jaychugstein/Escape-From-Earth/blob/f9ef1ff465702cd3f73607b8a1fac4ec128669b2/EscapeFromEarth/EscapeFromEarth.ino#L372-L407
+Sketch Git blob 837c8d168f5ff11d4a9c4609bf00b50938170dd5; license Git blob bd1560bca414c4fea38f5817508f22d29cd35d53.
+Only quarter rotation queuing, directional thrust, gravity and drag ordering informed the new integer engine. No source scoring, stunt system, coordinates, maps, game characters, drawing, sounds, Arduino library code or binaries are shipped.
+All gates, control tuning, motion guides, flight routes, dialogue, pixel graphics and synthesized audio are newly made for Learning Rogue.

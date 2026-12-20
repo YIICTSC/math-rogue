@@ -3,7 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,66);
+assert.equal(registered.length,67);
+const windward=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-windward-ring-flight');
+assert(windward);assert.equal(windward.game.id,'pocket-windward-ring-flight');assert.equal(windward.game.seconds,26);
+assert.deepEqual(E.POCKET_ORIGINS[windward.key],{genre:'explore',title:'Escape From Earth',author:'jaychugstein'});
 const moonlight=E.pocketList('sports').find(entry=>entry.key==='gym/pocket-moonlight-mini-putt');
 assert(moonlight);assert.equal(moonlight.game.id,'pocket-moonlight-mini-putt');assert.equal(moonlight.game.seconds,29);
 assert.deepEqual(E.POCKET_ORIGINS[moonlight.key],{genre:'sports',title:'2D Minigolf',author:'David (Bennett) Ballentine'});
@@ -126,7 +129,7 @@ const mosaic=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-tiles-mo
 assert(mosaic);assert.equal(mosaic.game.seconds,22);
 assert.deepEqual(E.POCKET_ORIGINS[mosaic.key],{genre:'puzzle',title:'Tiles',author:'Frank van de Ven'});
 assert.deepEqual(E.pocketList('explore').map(entry=>entry.key),[
- 'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher','lab/pocket-ardudemon-starvault','yard/pocket-jelliboi-lantern-tide',mirror.key,canopy.key,rift.key,catacomb.key,snow.key,
+ 'lab/pocket-hollow-seeker','yard/pocket-maze-rider','yard/pocket-incher','lab/pocket-ardudemon-starvault','yard/pocket-jelliboi-lantern-tide',mirror.key,canopy.key,rift.key,catacomb.key,snow.key,windward.key,
 ]);
 const incher=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-incher');
 assert(incher);assert.equal(incher.game.seconds,26);

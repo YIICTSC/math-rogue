@@ -132,6 +132,11 @@ on:
       - 'public/arcade/letterpress-paths/**'
       - 'scripts/test-moonlight-mini-putt-*.mjs'
       - 'scripts/build-moonlight-mini-putt.sh'
+      - 'scripts/test-windward-ring-flight-*.mjs'
+      - 'scripts/build-windward-ring-flight.sh'
+      - 'scripts/fixtures/windward-flight-rush-driver.mjs'
+      - 'vendor/jaychugstein-glider-flight/**'
+      - 'public/arcade/windward-ring-flight/**'
       - 'scripts/fixtures/moonlight-mini-putt-rush-driver.mjs'
       - 'vendor/ballentine-mini-putt/**'
       - 'public/arcade/moonlight-mini-putt/**'
@@ -394,6 +399,8 @@ jobs:
             public/arcade/letterpress-paths
             vendor/ballentine-mini-putt
             public/arcade/moonlight-mini-putt
+            vendor/jaychugstein-glider-flight
+            public/arcade/windward-ring-flight
             vendor/hartmann-microtank-scope
             public/arcade/snowline-repair-cart
             vendor/brian-smith-forest-trader-scope
@@ -887,6 +894,26 @@ jobs:
           sha256sum /tmp/putt.wasm
           cmp /tmp/putt.wasm public/arcade/moonlight-mini-putt/core.wasm
           node scripts/test-moonlight-mini-putt-native.mjs /tmp/putt-native /tmp/putt.wasm
+
+      - name: Check exact provenance and reproduce import-free flight core
+        run: |
+          src='https://raw.githubusercontent.com/jaychugstein/Escape-From-Earth/f9ef1ff465702cd3f73607b8a1fac4ec128669b2'
+          curl -fSsL --retry 3 "$src/LICENSE" -o /tmp/windward-mit.txt
+          curl -fSsL --retry 3 "$src/EscapeFromEarth/EscapeFromEarth.ino" -o /tmp/windward-source.ino
+          test "$(git hash-object /tmp/windward-mit.txt)" = bd1560bca414c4fea38f5817508f22d29cd35d53
+          test "$(git hash-object /tmp/windward-source.ino)" = 837c8d168f5ff11d4a9c4609bf00b50938170dd5
+          cmp /tmp/windward-mit.txt public/arcade/windward-ring-flight/COPYING.txt
+          cmp /tmp/windward-mit.txt vendor/jaychugstein-glider-flight/COPYING.txt
+          sed -n '372,407p' /tmp/windward-source.ino | grep -F 'spinTo -= 80'
+          sed -n '372,407p' /tmp/windward-source.ino | grep -F 'vx *= DRAG_X'
+          WIND_NATIVE=1 sh scripts/build-windward-ring-flight.sh /tmp/windward-native
+          sh scripts/build-windward-ring-flight.sh /tmp/core.wasm
+          sh scripts/build-windward-ring-flight.sh /tmp/core-again.wasm
+          cmp /tmp/core.wasm /tmp/core-again.wasm
+          node scripts/test-windward-ring-flight-native.mjs /tmp/windward-native /tmp/core.wasm
+          cmp /tmp/core.wasm public/arcade/windward-ring-flight/core.wasm
+          git hash-object /tmp/core.wasm
+          sha256sum /tmp/core.wasm
 
   verify:
     name: verify

@@ -21,6 +21,9 @@ export const pocketDistributions = [
   { core: 'arcade/library-book-relay/core.wasm', required: true, notices: [
     'arcade/library-book-relay/COPYING.txt', 'arcade/library-book-relay/SOURCE.txt', 'arcade/library-book-relay/BUILD.txt',
   ] },
+  { core: 'arcade/windward-ring-flight/core.wasm', required: true, notices: [
+    'arcade/windward-ring-flight/COPYING.txt', 'arcade/windward-ring-flight/SOURCE.txt', 'arcade/windward-ring-flight/BUILD.txt',
+  ] },
   { core: 'arcade/snowline-repair-cart/core.wasm', required: true, notices: [
     'arcade/snowline-repair-cart/COPYING.txt', 'arcade/snowline-repair-cart/SOURCE.txt', 'arcade/snowline-repair-cart/BUILD.txt', 'arcade/snowline-repair-cart/NOTICE.txt',
   ] },

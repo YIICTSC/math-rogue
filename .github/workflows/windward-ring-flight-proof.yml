@@ -1,0 +1,126 @@
+name: Windward Ring Flight scoped MIT source and cabinet proof
+on:
+  push:
+    branches: [main, codex/pocket-windward-ring-flight, codex/mini-game-rush-audio-visual-67-windward]
+    paths:
+      - '.github/workflows/windward-ring-flight-proof.yml'
+      - 'src/mini-games/after-school-rush/pocket/windward-ring-flight/**'
+      - 'vendor/jaychugstein-glider-flight/**'
+      - 'public/arcade/windward-ring-flight/**'
+      - 'scripts/build-windward-ring-flight.sh'
+      - 'scripts/fixtures/windward-flight-rush-driver.mjs'
+      - 'scripts/test-windward-ring-flight-*.mjs'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/jaychugstein-glider-flight/
+            public/arcade/windward-ring-flight/
+            scripts/build-windward-ring-flight.sh
+            scripts/test-windward-ring-flight-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check exact provenance and reproduce import-free flight core
+        run: |
+          src='https://raw.githubusercontent.com/jaychugstein/Escape-From-Earth/f9ef1ff465702cd3f73607b8a1fac4ec128669b2'
+          curl -fSsL --retry 3 "$src/LICENSE" -o /tmp/windward-mit.txt
+          curl -fSsL --retry 3 "$src/EscapeFromEarth/EscapeFromEarth.ino" -o /tmp/windward-source.ino
+          test "$(git hash-object /tmp/windward-mit.txt)" = bd1560bca414c4fea38f5817508f22d29cd35d53
+          test "$(git hash-object /tmp/windward-source.ino)" = 837c8d168f5ff11d4a9c4609bf00b50938170dd5
+          cmp /tmp/windward-mit.txt public/arcade/windward-ring-flight/COPYING.txt
+          cmp /tmp/windward-mit.txt vendor/jaychugstein-glider-flight/COPYING.txt
+          sed -n '372,407p' /tmp/windward-source.ino | grep -F 'spinTo -= 80'
+          sed -n '372,407p' /tmp/windward-source.ino | grep -F 'vx *= DRAG_X'
+          WIND_NATIVE=1 sh scripts/build-windward-ring-flight.sh /tmp/windward-native
+          sh scripts/build-windward-ring-flight.sh /tmp/core.wasm
+          sh scripts/build-windward-ring-flight.sh /tmp/core-again.wasm
+          cmp /tmp/core.wasm /tmp/core-again.wasm
+          node scripts/test-windward-ring-flight-native.mjs /tmp/windward-native /tmp/core.wasm
+          cmp /tmp/core.wasm public/arcade/windward-ring-flight/core.wasm
+          git hash-object /tmp/core.wasm
+          sha256sum /tmp/core.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windward-import-free-core
+          path: /tmp/core.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/services/webAudioSession.ts
+            src/rpg/customHero.ts
+            src/types.ts
+            src/vite-env.d.ts
+            public/arcade/windward-ring-flight/
+            scripts/fixtures/windward-flight-rush-driver.mjs
+            scripts/test-windward-ring-flight-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict TypeScript and real Chromium setup
+        run: |
+          npm install --prefix /tmp/windward-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/windward-fixture/node_modules node_modules
+          /tmp/windward-fixture/node_modules/.bin/tsc --strict --noEmit --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable --resolveJsonModule --allowSyntheticDefaultImports src/mini-games/after-school-rush/pocket/windward-ring-flight/WindwardRingFlight.tsx
+          /tmp/windward-fixture/node_modules/.bin/playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk >/dev/null
+      - uses: actions/download-artifact@v4
+        with:
+          name: windward-import-free-core
+          path: /tmp/windward-built
+      - name: Use exact packaged or bootstrapped bytes
+        run: |
+          cmp /tmp/windward-built/core.wasm public/arcade/windward-ring-flight/core.wasm
+      - name: Exercise genuine orientations, false qualifications, captions and full save
+        env:
+          WINDWARD_PROOF: /tmp/windward-proof
+        run: node scripts/test-windward-ring-flight-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windward-cabinet-proof
+          path: /tmp/windward-proof
+          if-no-files-found: ignore
+  natural-host:
+    if: github.ref != 'refs/heads/codex/pocket-windward-ring-flight'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Exercise true trajectory, matched crossings and cadence
+        env:
+          POCKET_NATURAL_ONLY: windward
+          QA_OUTPUT: windward-rush-proof
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pocket-windward-real-rush
+          path: windward-rush-proof
+          if-no-files-found: ignore

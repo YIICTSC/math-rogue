@@ -1,0 +1,9 @@
+.windward-ring-flight{box-sizing:border-box;inline-size:min(100%,45rem);min-inline-size:0;max-inline-size:100%;margin-inline:auto;display:flex;flex-direction:column;align-items:center;gap:.4rem;outline:none;color:#edfae3}
+.windward-ring-flight figure{inline-size:100%;margin:0;display:flex;flex-direction:column;align-items:center;gap:.35rem;min-inline-size:0}
+.windward-ring-flight header,.windward-ring-flight footer{display:flex;align-items:center;justify-content:center;gap:.6rem;flex-wrap:wrap;text-align:center}
+.windward-ring-flight h1{font-size:clamp(1rem,3vw,1.5rem);margin:.1rem}
+.windward-ring-flight figcaption{font-size:clamp(.74rem,2vw,.9rem);text-align:center;line-height:1.35;padding-inline:.4rem}
+.windward-ring-flight footer{font-size:.72rem}
+.windward-ring-flight a{color:#bef4de}
+.windward-ring-flight canvas{image-rendering:pixelated;touch-action:none;display:block;inline-size:100%;max-inline-size:100%;aspect-ratio:2/1;block-size:auto}
+.windward-ring-flight [data-wind-control]{touch-action:none}
