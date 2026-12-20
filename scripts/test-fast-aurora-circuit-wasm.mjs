@@ -7,7 +7,7 @@ const {fc_reset:reset,fc_tick:run,fc_read:r,fc_rule:rule}=new WebAssembly.Instan
 let checks=0;
 for(let band=0;band<4;band++)for(let a=0;a<256;a++)for(const reserve of [0,20,181,190,200]){
  const closed=band===1?(a<=100||a>=252):band===2?((a<=11||a>=245)||(a>=117&&a<=139)):false;
- const receives=band===3&&(a<=14||a>=247);
+ const receives=band===3&&(a<=14||a>=242);
  const want=closed?-1:receives?Math.min(200,reserve+20):reserve;
  assert.equal(rule(band,a,reserve),want,'strict scoped predicate '+[band,a,reserve]);checks++;
 }

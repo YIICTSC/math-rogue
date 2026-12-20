@@ -42,7 +42,7 @@ function delta(heading:number,center:number){return (heading-center+256)&255;}
 function shape(kind:number,angle:number){
  if(kind===1)return angle<101||angle>251?2:0;
  if(kind===2)return angle<12||angle>244||(angle>116&&angle<140)?2:0;
- if(kind===3)return angle<15||angle>246?1:0;
+ if(kind===3)return angle<15||angle>241?1:0;
  return 0;
 }
 export function renderCircuit(c:C,s:CircuitScreen,p:CircuitPalette,kana:boolean){
