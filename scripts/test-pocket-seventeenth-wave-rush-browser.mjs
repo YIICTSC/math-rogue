@@ -14,6 +14,7 @@ import {fourLightsDriver} from './fixtures/fantasy-rampage-rush-browser-driver.m
 import {driveAurora,observeAurora} from './fixtures/fast-aurora-circuit-route.mjs';
 import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 import {driveCanopy,readCanopyBrowser,setCanopyContacts} from './fixtures/mystic-balloon-canopy-route.mjs';
+import {farkleDriver} from './fixtures/farkle-rush-driver.mjs';
 import {puddleParkDriver} from './fixtures/puddle-park-rush-driver.mjs';
 import {tideDriver} from './fixtures/sirene-tide-rush-browser-driver.mjs';
 import {glowlaneDriver} from './fixtures/rift-rush-browser-driver.mjs';
@@ -111,9 +112,10 @@ try {
   {id:'yard/pocket-sirene-tide-lantern',shell:'.sirene-tide-lantern',type:'sirene',attr:'data-tide-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-tide-control',title:'[data-tide-scene="cover"]',titleName:'Sirène',author:'TEAM a.r.g.'},
   {id:'yard/pocket-poop-panic-puddle-park',shell:'.poop-panic-puddle-park',type:'puddle',attr:'data-park-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-park-control',title:'[data-park-scene="cover"]',titleName:'Poop Panic',author:'inajob'},
   {id:'lab/pocket-rift-glowlane',shell:'.rift-glowlane',type:'rift',attr:'data-rift-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-rift-control',title:'[data-rift-scene="cover"]',titleName:'Rift',author:'sub1inear'},
+  {id:'lab/pocket-farkle-classroom-dice',shell:'.farkle-classroom-dice',type:'farkle',attr:'data-dice-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-dice-control',title:'[data-dice-scene="cover"]',titleName:'Farkle',author:'Press Play On Tape'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -200,6 +202,11 @@ try {
   [844,390,true,false,puddleMode,false,false],[390,844,true,false,puddleMode,false,true],
   [320,568,true,false,puddleMode,true],[390,844,true,false,puddleMode,true,true],
   [414,896,true,false,puddleMode,true,false,true]);
+ const diceMode=modes.find(mode=>mode.type==='farkle');
+ pairs.push([1280,800,false,true,diceMode,false],[568,320,true,true,diceMode,false],
+  [844,390,true,false,diceMode,false,false],[390,844,true,false,diceMode,false,true,false],
+  [414,896,true,false,diceMode,false,true,true],[320,568,true,false,diceMode,true],
+  [844,390,false,false,diceMode,true,true,false],[390,844,true,false,diceMode,true,false,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -346,6 +353,9 @@ try {
    await whistInput(16);await whistWant('committed',count+1);await whistWant('phase',1);
    if(advance)await whistInput(16);
   }
+  const dice=farkleDriver({host,reach,tap});
+  const diceSave='learning-rogue:farkle-classroom-dice:v1';
+  const diceRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),diceSave);
   const park=puddleParkDriver({host,reach,hold,tick:ms=>p.clock.runFor(ms)});
   const parkSave='learning-rogue:poop-panic-puddle-park:v1';
   const parkRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),parkSave);
@@ -797,6 +807,35 @@ try {
     }else assert.equal(await v('committed'),3);
    }
    assert.equal(await whistRecord(),null,'short hand cannot edit the private full shelf');
+  }else if(mode.type==='farkle'){
+   await dice.want('ready',true);await host.focus();await dice.want('scene','board');await dice.want('phase',1);
+   await dice.want('brief',1);await dice.want('limit',1080);await dice.want('goal',450);
+   assert.equal(await dice.attr('faces'),'1,4,5,2,5,6');assert.equal(await saved(),null);
+   if(unqualified){
+    if(activeTimeout){await dice.mark([1],0);await dice.want('held',2);}
+    else if(browseOnly){
+     await dice.mark([0],100);assert.equal(await saved(),null);
+     await dice.press(32);await dice.want('help',1);
+     const reading=await dice.get('age');await p.clock.runFor(375);
+     assert((await dice.get('age'))>reading+10,'scorecard cannot stop the trial');
+    }
+    await dice.want('qualified',0);assert.equal(await saved(),null);
+   }else if(activeTimeout&&browseOnly){
+    await dice.mark([0],100);assert.equal(await saved(),null);
+    await dice.point(6);await dice.press(16);await dice.want('qualified',1);await dice.want('used',1);
+    await reach(async()=>!!(await saved()),'physically valid Farkle reroll discovers the game without a recorded point');
+    assert.equal(await dice.get('score'),0);
+   }else{
+    const [first,next]=wins?[[[0,2,4],200],[[1,2,3,5],400]]:[[[0],100],[[5],100]];
+    await dice.mark(...first);assert.equal(await saved(),null);
+    await dice.commit();await dice.want('qualified',1);
+    await reach(async()=>!!(await saved()),'recorded arithmetic set discovers the game');
+    if(!activeTimeout){
+     await dice.record(...next);await dice.want('phase',wins?4:5);
+     await dice.want('score',wins?600:200);
+    }
+   }
+   assert.equal(await diceRecord(),null,'Rush never writes full-course progress');
   }else if(mode.type==='puddle'){
    await park.want('ready',true);await park.want('phase',0);await host.focus();
    assert.equal(await park.get('brief'),1);assert.equal(await park.get('limit'),540);assert.equal(await park.get('goal'),7);
@@ -1396,6 +1435,17 @@ try {
    else{assert.equal(outcome,'mistake');assert.equal(await v('phase'),3);assert(dt<9500,'normal five-trick defeat: '+dt);}
    assert.equal(await v('qualified'),unqualified?0:1);
   }
+  if(mode.type==='farkle'&&!wins){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   if(unqualified||activeTimeout){
+    assert.equal(outcome,'time','only the shared clock classifies elapsed time');
+    assert(dt>=17_600&&dt<=19_000,'the full 18-second shared time is available: '+dt);
+   }else{
+    assert.equal(outcome,'mistake');assert.equal(await dice.get('score'),200);
+    assert(dt<8500,'two real low-scoring records resolve before the clock: '+dt);
+   }
+   assert.equal(await dice.get('qualified'),unqualified?0:1);
+  }
   if(mode.type==='puddle'&&!wins){
    const dt=await p.evaluate(()=>performance.now())-playAt;
    assert.equal(await verdict.getAttribute('data-outcome'),'mistake','overflow is a real native loss, not host timeout');
@@ -1562,7 +1612,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='puddle'?(activeTimeout?'real movement to far edge, no pickup':browseOnly?'real instructions and steering without pickup':'untouched park')+' reached a native loss and stayed locked':mode.type==='rift'?(activeTimeout?'actual wrong-facing scan':browseOnly?'B-strafe and ordinary turn only':'untouched route')+' timed out and stayed locked':mode.type==='canopy'?(activeTimeout?'a real jump without B falls':browseOnly?'held ground-only B uses no air and times out':'idle at the starting terrace times out')+' and the library remains locked':mode.type==='fast'?(browseOnly?'dry B press':activeTimeout?'real brake only':'idle')+' missed the native course and stayed locked':mode.type==='whist'?(activeTimeout?'two genuine draft tricks, no scored submission':browseOnly?'selection, rules and discarded submit only':'untouched cards')+' timed out and stayed locked':mode.type==='sirene'?(activeTimeout?'real hazard deficit before lighting; locked':browseOnly?'actual held cancel and weak flash hit no lamp; timed out and locked':'untouched dive timed out and locked'):mode.type==='escaper'?(browseOnly?'real key only, inspection and room restart':activeTimeout?'mismatched diamond key refused':'idle')+' timed out and remained locked':mode.type==='fourlights'?(browseOnly?'selection and score comparison only':'untouched')+' timed out and stayed locked':mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='farkle'?(activeTimeout?'real invalid selected faces':browseOnly?'real valid preview and score table without committing':'untouched notebook')+' expired on time and stayed locked':mode.type==='puddle'?(activeTimeout?'real movement to far edge, no pickup':browseOnly?'real instructions and steering without pickup':'untouched park')+' reached a native loss and stayed locked':mode.type==='rift'?(activeTimeout?'actual wrong-facing scan':browseOnly?'B-strafe and ordinary turn only':'untouched route')+' timed out and stayed locked':mode.type==='canopy'?(activeTimeout?'a real jump without B falls':browseOnly?'held ground-only B uses no air and times out':'idle at the starting terrace times out')+' and the library remains locked':mode.type==='fast'?(browseOnly?'dry B press':activeTimeout?'real brake only':'idle')+' missed the native course and stayed locked':mode.type==='whist'?(activeTimeout?'two genuine draft tricks, no scored submission':browseOnly?'selection, rules and discarded submit only':'untouched cards')+' timed out and stayed locked':mode.type==='sirene'?(activeTimeout?'real hazard deficit before lighting; locked':browseOnly?'actual held cancel and weak flash hit no lamp; timed out and locked':'untouched dive timed out and locked'):mode.type==='escaper'?(browseOnly?'real key only, inspection and room restart':activeTimeout?'mismatched diamond key refused':'idle')+' timed out and remained locked':mode.type==='fourlights'?(browseOnly?'selection and score comparison only':'untouched')+' timed out and stayed locked':mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -1664,6 +1714,25 @@ try {
    await reach(()=>card.evaluate(el=>el===document.activeElement),'return focus restored to German Whist catalogue entry');
    await act(card);await whistWant('scene','cover');
    if(wins)await whistWant('unlocked',2);
+  }else if(mode.type==='farkle'){
+   assert.equal(await diceRecord(),null);
+   const back=p.locator('[data-asr-library-back]');assert.equal(await back.count(),1);
+   assert.equal(await host.locator('a[href$="COPYING.txt"]').count(),1);
+   assert.equal(await host.locator('a[href$="SOURCE.txt"]').count(),1);
+   assert.equal(await host.locator('a[href$="BUILD.txt"]').count(),1);
+   await host.focus();await dice.press(16);await dice.want('scene','select');await dice.press(16);await dice.want('scene','board');await dice.want('phase',1);
+   await dice.want('brief',0);await dice.want('turns',3);await dice.want('goal',550);
+   if(wins){
+    for(const args of [[[0,2,4],200],[[1,2,3,5],400],[[0,1],150]])await dice.record(...args);
+    await dice.want('phase',4);await dice.want('score',750);
+    assert.deepEqual(await diceRecord(),{unlocked:2,best:750});
+    await reach(async()=>(await saved()).best===750,'only a real full notebook clear updates the library best');
+    await dice.press(16);await dice.want('level',1);await dice.want('phase',1);
+    assert.equal(await dice.attr('faces'),'2,4,2,6,2,6');
+    await act(back);await card.waitFor();
+    await reach(()=>card.evaluate(el=>el===document.activeElement),'Farkle shared return restores the originating card focus');
+    await act(card);await dice.want('scene','cover');await dice.want('unlocked',2);
+   }
   }else if(mode.type==='puddle'){
    assert.equal(await parkRecord(),null,'trial never advanced the full cleanup park');
    const back=p.locator('[data-asr-library-back]');assert.equal(await back.count(),1);

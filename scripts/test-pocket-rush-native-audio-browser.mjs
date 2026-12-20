@@ -4,6 +4,7 @@ import {createServer} from 'vite';
 import {microOpen,microRelease,microPrepareSecond} from './fixtures/microtd-garden-trial.mjs';
 import {driveAurora,observeAurora} from './fixtures/fast-aurora-circuit-route.mjs';
 import {driveCanopy,readCanopyBrowser} from './fixtures/mystic-balloon-canopy-route.mjs';
+import {farkleDriver} from './fixtures/farkle-rush-driver.mjs';
 import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 
 const fixture='/rush-audio-fixture';
@@ -24,7 +25,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -221,6 +222,25 @@ try{
  assert.equal(await canopy.getAttribute('data-mb-caught'),'2','muting does not interfere with marker collection');
  assert.equal((await native()).length,before,'muted lift, land and marker do not schedule a new oscillator');
  await back();await nothingLeaves('Canopy audio cannot outlive shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.44);});
+ await openFull('farkle-classroom-dice');
+ const diceHost=p.locator('.farkle-classroom-dice');
+ const fk=farkleDriver({host:diceHost,reach,tap:async(bit,ms)=>{
+   const key=({1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'})[bit];
+   await p.keyboard.down(key);await tick(ms);await p.keyboard.up(key);await tick(64);
+ }});
+ await fk.want('scene','cover');await diceHost.focus();
+ await fk.press(16);await fk.want('scene','select');await fk.press(16);await fk.want('phase',1);
+ before=(await native()).length;
+ await fk.record([0,2,4],200);
+ await emitted(before,.44,'valid Farkle dice recording is exclusively routed through the owned effects bus');
+ assert.equal((await state()).bgm,0);
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));
+ await fk.want('phase',1);await nothingLeaves('Farkle follows global real-time mute');
+ before=(await native()).length;
+ await fk.record([1,2,3,5],400);
+ assert.equal((await native()).length,before,'muted real score cannot schedule audible Farkle notes');
+ await back();await nothingLeaves('Farkle unmount closes its private audio context');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

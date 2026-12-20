@@ -1,0 +1,34 @@
+{
+  "title": "Farkle",
+  "author": "Press Play On Tape",
+  "distribution": "Puzzle/Farkle.hex",
+  "license": "Apache-2.0",
+  "notice": "no upstream NOTICE in pinned tree (unique license path is LICENSE)",
+  "repository": "https://github.com/Press-Play-On-Tape/Farkle",
+  "commit": "ac18d138f76db7f2228b54ada6ed9bf1139991a4",
+  "files": [
+    {
+      "path": "LICENSE",
+      "gitBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+    },
+    {
+      "path": "Farkle/src/states/PlayGameState.cpp",
+      "gitBlob": "9990f1a800ad3b2043c0fd6c69e9365d4e1713d6",
+      "lines": [
+        664,
+        835
+      ]
+    }
+  ],
+  "allowed": "Matching face and multiplicity scores, six-die straight or three pairs, single ones/fives and ignoring unmatched extras solely for ability to form a set",
+  "modified": "Safe bit packing and six-face count implementation with no copied array or sort logic; independent solo curriculum, state machine, visuals, typography and sounds",
+  "excluded": [
+    "All original media",
+    "all ROMs",
+    "board layout and code",
+    "EEPROM",
+    "original settings/player sheets",
+    "multiplayer score penalty"
+  ],
+  "wasmSha256": "947a7e95dd007cc2fc0ea294c1da6d93c3621f51055c65ae84ea46b368d037b2"
+}

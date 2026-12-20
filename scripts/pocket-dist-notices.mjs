@@ -1,5 +1,8 @@
 // Public third-party notices are a distribution requirement, not production notes.
 export const pocketDistributions = [
+  { core: 'arcade/farkle-classroom-dice/core.wasm', required: true, notices: [
+    'arcade/farkle-classroom-dice/COPYING.txt', 'arcade/farkle-classroom-dice/SOURCE.txt', 'arcade/farkle-classroom-dice/BUILD.txt',
+  ] },
   { core: 'arcade/poop-panic-puddle-park/core.wasm', required: true, notices: [
     'arcade/poop-panic-puddle-park/COPYING.txt', 'arcade/poop-panic-puddle-park/SOURCE.txt', 'arcade/poop-panic-puddle-park/BUILD.txt',
   ] },

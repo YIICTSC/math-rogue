@@ -46,6 +46,7 @@ on:
       - codex/mini-game-rush-audio-visual-48-mystic-balloon
       - codex/mini-game-rush-audio-visual-49-rift
       - codex/mini-game-rush-audio-visual-50-puddle-park
+      - codex/mini-game-rush-audio-visual-51-farkle
       - codex/mini-game-rush-audio-visual-45-fast
       - codex/pocket-pages-notice-restore
       - codex/mini-game-rush-pocket-next-wave-pages
@@ -155,7 +156,7 @@ jobs:
           QA_OUTPUT: rush-full-library-nav
 
       - name: Upload full library navigation screenshots
-        if: (github.ref == 'refs/heads/codex/mini-game-rush-full-library-flex-42' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-42' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-44-native-pair' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-45-fast' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-46-sirene' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-47-whist' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-48-mystic-balloon' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-49-rift' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-50-puddle-park') && always()
+        if: (github.ref == 'refs/heads/codex/mini-game-rush-full-library-flex-42' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-42' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-44-native-pair' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-45-fast' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-46-sirene' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-47-whist' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-48-mystic-balloon' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-49-rift' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-50-puddle-park' || github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-51-farkle') && always()
         uses: actions/upload-artifact@v4
         with:
           name: rush-full-library-nav

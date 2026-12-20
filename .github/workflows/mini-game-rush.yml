@@ -84,6 +84,11 @@ on:
       - 'scripts/fixtures/mystic-balloon-canopy-route.mjs'
       - 'vendor/team-arg-mystic-balloon/**'
       - 'public/arcade/mystic-balloon-canopy-lab/**'
+      - 'scripts/test-farkle-classroom-dice-*.mjs'
+      - 'scripts/build-farkle-classroom-dice.sh'
+      - 'scripts/fixtures/farkle-rush-driver.mjs'
+      - 'vendor/ppot-farkle-classroom-dice/**'
+      - 'public/arcade/farkle-classroom-dice/**'
       - 'scripts/test-poop-panic-puddle-park-*.mjs'
       - 'scripts/build-poop-panic-puddle-park.sh'
       - 'scripts/fixtures/puddle-park-rush-driver.mjs'
@@ -239,6 +244,7 @@ jobs:
       - run: node scripts/report-mini-game-rush-catalog.mjs "${RUNNER_TEMP}/minigame-rush-catalog.csv"
       - run: pnpm exec playwright install --with-deps chromium
       - run: node --check scripts/fixtures/puddle-park-rush-driver.mjs
+      - run: node --check scripts/fixtures/farkle-rush-driver.mjs
       - run: node scripts/test-mini-game-rush-browser.mjs
       - run: node scripts/test-pocket-fifth-wave-rush-browser.mjs
 
@@ -290,6 +296,8 @@ jobs:
             public/arcade/escaper-droid-mirror-archive
             vendor/team-arg-mystic-balloon
             public/arcade/mystic-balloon-canopy-lab
+            vendor/ppot-farkle-classroom-dice
+            public/arcade/farkle-classroom-dice
             vendor/inajob-poop-panic
             public/arcade/poop-panic-puddle-park
             vendor/sublinear-rift
@@ -493,6 +501,18 @@ jobs:
           CLANGXX=clang++-18 sh scripts/build-poop-panic-puddle-park.sh "$RUNNER_TEMP/puddle.wasm"
           cmp "$RUNNER_TEMP/puddle.wasm" public/arcade/poop-panic-puddle-park/core.wasm
           node scripts/test-poop-panic-puddle-park-native.mjs "$RUNNER_TEMP/puddle-native" "$RUNNER_TEMP/puddle.wasm" "$RUNNER_TEMP/puddle.ino" "$RUNNER_TEMP/puddle-LICENSE"
+
+      - name: Check pinned Apache Farkle score table and exact WASM
+        run: |
+          origin='https://raw.githubusercontent.com/Press-Play-On-Tape/Farkle/ac18d138f76db7f2228b54ada6ed9bf1139991a4'
+          curl -fsS --retry 3 "$origin/LICENSE" -o "$RUNNER_TEMP/farkle-LICENSE"
+          curl -fsS --retry 3 "$origin/Farkle/src/states/PlayGameState.cpp" -o "$RUNNER_TEMP/farkle-source.cpp"
+          [ "$(git hash-object "$RUNNER_TEMP/farkle-LICENSE")" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64 ]
+          [ "$(git hash-object "$RUNNER_TEMP/farkle-source.cpp")" = 9990f1a800ad3b2043c0fd6c69e9365d4e1713d6 ]
+          CLANGXX=clang++-18 sh scripts/build-farkle-classroom-dice.sh "$RUNNER_TEMP/farkle.wasm"
+          DICE_NATIVE=1 sh scripts/build-farkle-classroom-dice.sh "$RUNNER_TEMP/farkle-native"
+          cmp "$RUNNER_TEMP/farkle.wasm" public/arcade/farkle-classroom-dice/core.wasm
+          node scripts/test-farkle-classroom-dice-native.mjs "$RUNNER_TEMP/farkle-native" "$RUNNER_TEMP/farkle.wasm" "$RUNNER_TEMP/farkle-source.cpp" "$RUNNER_TEMP/farkle-LICENSE"
 
   verify:
     name: verify
