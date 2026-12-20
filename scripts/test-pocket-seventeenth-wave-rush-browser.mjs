@@ -11,6 +11,7 @@ import {tileRoute} from './fixtures/tiles-mosaic-pilot-tape.mjs';
 import {buckRushDriver,clockworkSave,clockworkPacing} from './fixtures/buck-clockwork-rush-driver.mjs';
 import {steerTide} from './fixtures/jelliboi-route.mjs';
 import {fourLightsDriver} from './fixtures/fantasy-rampage-rush-browser-driver.mjs';
+import {driveAurora,observeAurora} from './fixtures/fast-aurora-circuit-route.mjs';
 import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 import {bananaRockerRushDriver} from './fixtures/banana-rocker-rush-browser-driver.mjs';
 import {lunarInput,lunarMarks} from './fixtures/ardubuggy-lunar-relay-route.mjs';
@@ -48,7 +49,7 @@ try {
  import './src/styles.css';
  const first='yard/pocket-cloudgarden';
  Object.assign(window,{__w3Find:(id:string)=>{
-  // Search real rotations. With 44 stratified openings Cloud → Incher first occurs at 8548.
+  // Search a bounded set of genuine stratified rotations, never inject a round.
   for(let seed=0;seed<65_536;seed++)if(pocketRound(seed,1).key===first&&pocketRound(seed,2).key===id)return seed;
  }});
  createRoot(document.getElementById('root')).render(<Rush onBack={()=>{document.body.dataset.back='yes';}}/>);`,{flag:'wx'});
@@ -98,11 +99,12 @@ try {
   {id:'yard/pocket-ardubuggy-lunar-relay',shell:'.ardubuggy-lunar-relay',type:'lunar',attr:'data-ab-',keys:{1:'ArrowLeft',2:'ArrowRight',16:'z',32:'x'},control:'data-ab-control',title:'[data-ab-phase="0"]',titleName:'ArduBuggy',author:'NonoNano'},
   {id:'lab/pocket-banana-rocker',shell:'.banana-rocker-balance',type:'banana',attr:'data-balance-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-balance-control',title:'[data-balance-scene="cover"]',titleName:'Banana Rocker',author:'Tommy (rockTronica)'},
   {id:'lab/pocket-microtd-garden-lab',shell:'.microtd-garden-lab',type:'microtd',attr:'data-micro-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-micro-control',title:'.microtd-garden-lab[data-micro-phase="0"]',titleName:'MicroTD',author:'Miloslav Číž (drummyfish)'},
+  {id:'yard/pocket-fast-aurora-circuit',shell:'.fast-aurora-circuit',type:'fast',attr:'data-fc-',keys:{1:'ArrowLeft',2:'ArrowRight',16:'z',32:'x'},control:'data-fc-control',title:'[data-fc-phase="0"]',titleName:'Fast',author:'Byron Holldorf'},
   {id:'lab/pocket-escaper-droid-mirror-archive',shell:'.escaper-droid-mirror-archive',type:'escaper',attr:'data-ed-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ed-control',title:'[data-ed-phase="0"]',titleName:'Escaper Droid',author:'TEAM a.r.g.'},
   {id:'lab/pocket-fantasy-rampage',shell:'.fantasy-rampage-four-lights',type:'fourlights',attr:'data-four-lights-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-four-lights-control',title:'[data-four-lights-scene="cover"]',titleName:'Fantasy Rampage',author:'TEAM a.r.g.'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -160,6 +162,10 @@ try {
   [844,390,true,false,archiveMode,false,true],[320,568,true,false,archiveMode,true],
   [390,844,true,false,archiveMode,true,false,true],[414,896,true,false,archiveMode,true,true],
   [390,844,true,false,archiveMode,false,true,true]);
+ const fastMode=modes.find(mode=>mode.type==='fast');
+ pairs.push([1280,800,false,true,fastMode,false],[568,320,true,true,fastMode,false],
+  [844,390,true,false,fastMode,false],[320,568,true,false,fastMode,true],
+  [390,844,true,false,fastMode,true,false,true],[414,896,true,false,fastMode,true,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -264,6 +270,10 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const auroraSave='learning-rogue:fast-aurora-circuit:v1';
+  const auroraMemory=()=>p.evaluate(key=>localStorage.getItem(key),auroraSave);
+  const fastExpect=(k,want)=>reach(async()=>await attr(k)===String(want),'Aurora Circuit '+k+'='+want);
+  const drive=(opts={})=>driveAurora({observe:()=>observeAurora(host),hold,tick:ms=>p.clock.runFor(ms),...opts});
   const archiveSave='learning-rogue:escaper-droid-mirror-archive:v1';
   const archiveMemory=()=>p.evaluate(key=>localStorage.getItem(key),archiveSave);
   const archiveExpect=(k,want)=>reach(async()=>await attr(k)===String(want),'Mirror Archive '+k+'='+want);
@@ -629,6 +639,26 @@ try {
     }
    }
    assert.equal(await lunarMemory(),null,'short relay never stores a full course');
+  }else if(mode.type==='fast'){
+   await fastExpect('phase',2);await fastExpect('finish',2490);await fastExpect('goal',3);await host.focus();
+   assert.equal(await attr('qualified'),null);assert.equal(await saved(),null);
+   if(unqualified){
+    if(browseOnly){await tap(32,55);assert.equal(await v('powers'),0);}
+    if(activeTimeout){await tap(16,370);assert((await v('speed'))<7,'actual A brakes the live ship');}
+    assert.equal(await v('turns'),0);assert.equal(await v('heading'),0);assert.equal(await attr('qualified'),null);
+   }else{
+    const first=await drive({until:s=>s.passed>0,spend:false});
+    assert.equal(first.passed,1);assert.equal(first.charged,0);assert.equal(first.powers,0);
+    await fastExpect('qualified',true);await reach(async()=>!!(await saved()),'first restricted angle opens the real game');
+    assert.deepEqual(await saved(),{best:0});
+    if(wins){
+     let boost=false;
+     await drive({picture:async s=>{if(s.boost&&!boost){boost=true;await proof('rush-charged-boost-kana');}}});
+     await fastExpect('phase',4);await fastExpect('powers',1);await fastExpect('charge',0);await fastExpect('hits',0);
+     assert(boost,'consumed charge causes a visible finite boost');assert((await v('passed'))>=3);assert.equal(await v('charged'),1);
+    }
+   }
+   assert.equal(await auroraMemory(),null,'short Aurora run does not store the full route list');
   }else if(mode.type==='escaper'){
    await archiveExpect('phase',2);await archiveExpect('width',11);await host.focus();
    assert.equal(await attr('qualified'),null);assert.equal(await saved(),null);
@@ -1144,6 +1174,14 @@ try {
    else if(browseOnly){assert.equal(await v('samples'),0);assert.equal(await v('bridged'),1);}
    else assert.equal(await v('samples'),1);
   }
+  if(mode.type==='fast'&&!wins){
+   const dt=await p.evaluate(()=>performance.now())-playAt;
+   assert.equal(await verdict.getAttribute('data-outcome'),'mistake','an actual Aurora crash or unmet finish is a native loss');
+   assert(dt<12_600,'native flight ends comfortably before the host deadline: '+dt);
+   await fastExpect('phase',5);await fastExpect('powers',0);await fastExpect('charged',0);
+   assert.equal(await attr('qualified'),unqualified?null:'true');
+   if(!unqualified)assert((await v('passed'))>=1,'at least one restricted gate was real before the miss');
+  }
   if(mode.type==='escaper'&&!wins){
    const dt=await p.evaluate(()=>performance.now())-playAt;
    assert.equal(await verdict.getAttribute('data-outcome'),'time','unfinished rooms belong to the real host deadline');
@@ -1292,7 +1330,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='escaper'?(browseOnly?'real key only, inspection and room restart':activeTimeout?'mismatched diamond key refused':'idle')+' timed out and remained locked':mode.type==='fourlights'?(browseOnly?'selection and score comparison only':'untouched')+' timed out and stayed locked':mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='fast'?(browseOnly?'dry B press':activeTimeout?'real brake only':'idle')+' missed the native course and stayed locked':mode.type==='escaper'?(browseOnly?'real key only, inspection and room restart':activeTimeout?'mismatched diamond key refused':'idle')+' timed out and remained locked':mode.type==='fourlights'?(browseOnly?'selection and score comparison only':'untouched')+' timed out and stayed locked':mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -1337,6 +1375,22 @@ try {
      await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);await lunarExpect('phase',0);
      await host.focus();await tap(16);await lunarExpect('phase',1);await lunarExpect('unlocked',2);
      await tap(2);await lunarExpect('selected',1);await tap(16);await lunarExpect('stage',1);
+     assert.equal((await saved()).best,best);
+    }
+   }
+  }else if(mode.type==='fast'){
+   assert.equal(await auroraMemory(),null,'independent full route is not advanced by a short result');
+   await host.focus();await tap(16);await fastExpect('phase',1);await tap(16);await fastExpect('phase',2);
+   await fastExpect('stage',0);await fastExpect('finish',2900);await fastExpect('goal',4);
+   if(wins){
+    await drive();await fastExpect('phase',4);await fastExpect('powers',1);
+    assert.equal(await auroraMemory(),'2');await reach(async()=>(await saved()).best>100,'native full course records score');
+    const best=(await saved()).best;
+    await tap(16);await fastExpect('phase',2);await fastExpect('stage',1);
+    if(!touch){
+     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);await fastExpect('phase',0);
+     await host.focus();await tap(16);await fastExpect('phase',1);await fastExpect('unlocked',2);
+     await tap(2);await fastExpect('selected',1);await tap(16);await fastExpect('stage',1);
      assert.equal((await saved()).best,best);
     }
    }

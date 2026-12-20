@@ -77,6 +77,11 @@ on:
       - 'scripts/fixtures/escaper-droid-archive-route.mjs'
       - 'vendor/team-arg-escaper-droid/**'
       - 'public/arcade/escaper-droid-mirror-archive/**'
+      - 'scripts/test-fast-aurora-circuit-*.mjs'
+      - 'scripts/build-fast-aurora-circuit.sh'
+      - 'scripts/fixtures/fast-aurora-circuit-route.mjs'
+      - 'vendor/byron-holldorf-fast/**'
+      - 'public/arcade/fast-aurora-circuit/**'
       - 'scripts/test-ardubuggy-lunar-relay-*.mjs'
       - 'scripts/build-ardubuggy-lunar-relay.sh'
       - 'scripts/fixtures/ardubuggy-lunar-relay-route.mjs'
@@ -177,6 +182,7 @@ jobs:
       - run: node scripts/test-octet-night-pilot-wasm.mjs public/arcade/octet-night-pilot/core.wasm
       - run: node scripts/test-jelliboi-pilot-wasm.mjs public/arcade/jelliboi-pilot/core.wasm
       - run: node scripts/test-escaper-droid-archive-wasm.mjs public/arcade/escaper-droid-mirror-archive/core.wasm
+      - run: node scripts/test-fast-aurora-circuit-wasm.mjs public/arcade/fast-aurora-circuit/core.wasm
       - run: node scripts/test-ardubuggy-lunar-relay-wasm.mjs public/arcade/ardubuggy-lunar-relay/core.wasm
       - run: node scripts/test-trolly-fish-pilot-wasm.mjs public/arcade/trolly-fish-pilot/core.wasm
       - run: node scripts/test-downdraft-shaft-wasm.mjs public/arcade/downdraft-shaft/core.wasm
@@ -253,6 +259,8 @@ jobs:
             public/arcade/microtd-garden-lab
             vendor/team-arg-escaper-droid
             public/arcade/escaper-droid-mirror-archive
+            vendor/byron-holldorf-fast
+            public/arcade/fast-aurora-circuit
             vendor/nononano-ardubuggy
             public/arcade/ardubuggy-lunar-relay
             vendor/team-arg-trolly-fish
@@ -349,6 +357,20 @@ jobs:
           CLANGXX=clang++-18 sh scripts/build-escaper-droid-mirror-archive.sh "$RUNNER_TEMP/escaper.wasm"
           cmp "$RUNNER_TEMP/escaper.wasm" public/arcade/escaper-droid-mirror-archive/core.wasm
           node scripts/test-escaper-droid-archive-wasm.mjs "$RUNNER_TEMP/escaper.wasm"
+      - name: Match exact Fast bytes and pinned angular ring/charge rules
+        run: |
+          src='https://raw.githubusercontent.com/byronholldorf/Fast/cf43d131005e367aebff92d60526fb412cd2ce0f'
+          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/fast-license"
+          cmp "$RUNNER_TEMP/fast-license" vendor/byron-holldorf-fast/COPYING.txt
+          cmp "$RUNNER_TEMP/fast-license" public/arcade/fast-aurora-circuit/COPYING.txt
+          curl -fSsL --retry 3 "$src/src/main.cpp" > "$RUNNER_TEMP/fast-upstream"
+          sed -n '374,375p;384,404p' "$RUNNER_TEMP/fast-upstream" > "$RUNNER_TEMP/fast-rule"
+          grep -F '96+ship_size' "$RUNNER_TEMP/fast-rule"
+          grep -F '128-ship_size-7' "$RUNNER_TEMP/fast-rule"
+          grep -F 'boost+20' "$RUNNER_TEMP/fast-rule"
+          CLANGXX=clang++-18 sh scripts/build-fast-aurora-circuit.sh "$RUNNER_TEMP/fast.wasm"
+          cmp "$RUNNER_TEMP/fast.wasm" public/arcade/fast-aurora-circuit/core.wasm
+          node scripts/test-fast-aurora-circuit-wasm.mjs "$RUNNER_TEMP/fast.wasm"
   # Keep the existing stable required check name. No failed or skipped shard can
   # make this gate pass, and this workflow does not touch production Pages.
       - name: Match exact MicroTD bytes, creator source and six native gardens

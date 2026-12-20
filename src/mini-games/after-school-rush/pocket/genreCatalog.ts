@@ -52,6 +52,7 @@ export const POCKET_ORIGINS={
  'lab/pocket-microtd-garden-lab':{genre:'puzzle',title:'MicroTD',author:'Miloslav Číž (drummyfish)'},
  'lab/pocket-fantasy-rampage':{genre:'puzzle',title:'Fantasy Rampage',author:'TEAM a.r.g.'},
  'lab/pocket-escaper-droid-mirror-archive':{genre:'explore',title:'Escaper Droid',author:'TEAM a.r.g.'},
+ 'yard/pocket-fast-aurora-circuit':{genre:'race',title:'Fast',author:'Byron Holldorf'},
 } as const satisfies Record<LicensedPocketKey,{genre:PocketGenre;title:string;author:string}>;
 export const POCKET_GENRE_IDS=Object.keys(POCKET_GENRES) as PocketGenre[];
 export const isPocketGenre=(genre:unknown):genre is PocketGenre=>typeof genre==='string'&&Object.hasOwn(POCKET_GENRES,genre);

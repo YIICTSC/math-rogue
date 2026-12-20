@@ -1,0 +1,66 @@
+name: Fast licensed Aurora Circuit proof
+on:
+  push:
+    branches: [codex/fast-aurora-circuit-pilot, codex/mini-game-rush-audio-visual-45-fast]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/byron-holldorf-fast
+            public/arcade/fast-aurora-circuit
+            scripts
+      - name: Build and verify the scoped BSD-3 angular gate rules
+        run: |
+          src="https://raw.githubusercontent.com/byronholldorf/Fast/cf43d131005e367aebff92d60526fb412cd2ce0f"
+          curl -fSsL --retry 3 "$src/LICENSE" > /tmp/fast-license
+          cmp /tmp/fast-license public/arcade/fast-aurora-circuit/COPYING.txt
+          cmp /tmp/fast-license vendor/byron-holldorf-fast/COPYING.txt
+          curl -fSsL --retry 3 "$src/src/main.cpp" > /tmp/fast-source
+          sed -n '373,405p' /tmp/fast-source > /tmp/fast-rule
+          grep -F '96+ship_size' /tmp/fast-rule
+          grep -F '128-ship_size-7' /tmp/fast-rule
+          grep -F 'boost+20' /tmp/fast-rule
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/byron-holldorf-fast/aurora-circuit.cpp
+          sh scripts/build-fast-aurora-circuit.sh /tmp/fast.wasm
+          sh scripts/build-fast-aurora-circuit.sh /tmp/fast-repeat.wasm
+          cmp /tmp/fast.wasm /tmp/fast-repeat.wasm
+          cmp /tmp/fast.wasm public/arcade/fast-aurora-circuit/core.wasm
+          sha256sum /tmp/fast.wasm
+          node scripts/test-fast-aurora-circuit-wasm.mjs /tmp/fast.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/fast-aurora-circuit
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install isolated Chromium fixture
+        run: |
+          npm install --prefix /tmp/fast-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/fast-fixture/node_modules node_modules
+          /tmp/fast-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Race the actual tunnel rings with keyboard and touch
+        env:
+          AURORA_PROOF: /tmp/aurora-proof
+        run: node scripts/test-fast-aurora-circuit-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-aurora-circuit-cabinet
+          path: /tmp/aurora-proof
+          if-no-files-found: ignore

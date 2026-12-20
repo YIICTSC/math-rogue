@@ -1,0 +1,12 @@
+Fast — Byron Holldorf ©2023. Exact author tree:
+https://github.com/byronholldorf/Fast/tree/cf43d131005e367aebff92d60526fb412cd2ce0f
+https://github.com/byronholldorf/Fast/blob/cf43d131005e367aebff92d60526fb412cd2ce0f/LICENSE
+
+Only the angular passage and boost-band calculation of check_collision is adapted:
+https://github.com/byronholldorf/Fast/blob/cf43d131005e367aebff92d60526fb412cd2ce0f/src/main.cpp#L373-L405
+Specifically lines 374–375 and 384–404: one short blocked band, opposed blocked
+bands, and a near-seam charge band with +20 and cap 200. The start-line timer in
+376–382 is not used. The new courses, perspective renderer, score systems,
+controls, synthesized sound, artwork, scenarios, and chassis are not from Fast.
+No upstream level data, fonts (including separately credited TinyerFont),
+assets, EEPROM, Arduboy libraries, ROM or original media is included.

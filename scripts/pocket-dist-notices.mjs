@@ -87,6 +87,9 @@ export const pocketDistributions = [
   { core: 'arcade/jelliboi-pilot/core.wasm', required: true, notices: [
     'arcade/jelliboi-pilot/COPYING.txt', 'arcade/jelliboi-pilot/SOURCE.txt', 'arcade/jelliboi-pilot/BUILD.txt',
   ] },
+  { core: 'arcade/fast-aurora-circuit/core.wasm', required: true, notices: [
+    'arcade/fast-aurora-circuit/COPYING.txt', 'arcade/fast-aurora-circuit/SOURCE.txt', 'arcade/fast-aurora-circuit/BUILD.txt',
+  ]},
   { core: 'arcade/escaper-droid-mirror-archive/core.wasm', required: true, notices: [
     'arcade/escaper-droid-mirror-archive/COPYING.txt', 'arcade/escaper-droid-mirror-archive/SOURCE.txt', 'arcade/escaper-droid-mirror-archive/BUILD.txt',
   ] },

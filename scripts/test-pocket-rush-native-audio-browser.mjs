@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 import {microOpen,microRelease,microPrepareSecond} from './fixtures/microtd-garden-trial.mjs';
+import {driveAurora,observeAurora} from './fixtures/fast-aurora-circuit-route.mjs';
 import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 
 const fixture='/rush-audio-fixture';
@@ -21,8 +22,8 @@ try{
  const p=await browser.newPage({viewport:{width:1280,height:800}});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
-   // Three previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive'].map(k=>[k,{best:0}]));
+   // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -167,6 +168,25 @@ try{
  await four.focus();await play([16]);await fr('picks',2);
  await emitted(before,.39,'BGM off leaves Four Lights card SE audible');
  await back();await nothingLeaves('both Four Lights channels close on shared return');
+ await sound(()=>window.rushAudio.app.setSfxVolume(.43));
+ await p.locator('[data-asr-library-entry="yard/pocket-fast-aurora-circuit"]').click();
+ const aurora=p.locator('.fast-aurora-circuit');
+ const fc=(attr,v)=>reach(async()=>await aurora.getAttribute('data-fc-'+attr)===String(v),'actual Aurora '+attr+' '+v);
+ await fc('phase',0);await aurora.focus();await play([16]);await fc('phase',1);await play([16]);await fc('phase',2);
+ const holdAurora=async mask=>{
+   const keys=[[1,'ArrowLeft'],[2,'ArrowRight'],[16,'z'],[32,'x']].filter(([bit])=>mask&bit).map(([,key])=>key);
+   for(const key of keys)await p.keyboard.down(key);
+   return async()=>{for(const key of keys.toReversed())await p.keyboard.up(key);};
+ };
+ const fly=until=>driveAurora({observe:()=>observeAurora(aurora),hold:holdAurora,tick,until,spend:false});
+ before=(await native()).length;
+ await fly(s=>s.passed>0);await fc('passed',1);await fc('hits',0);
+ await emitted(before,.43,'real Fast restricted gate uses only the owned SFX bus');
+ assert.equal((await state()).bgm,0);
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('Fast effect is muted in place');
+ before=(await native()).length;await fly(s=>s.charged>0);await fc('charged',1);
+ assert.equal((await native()).length,before,'genuine muted charge never schedules any notes');
+ await back();await nothingLeaves('Fast cannot leak a cue on return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place
