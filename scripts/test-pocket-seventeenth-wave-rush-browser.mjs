@@ -216,6 +216,13 @@ try {
    await tap(16);await reach(async()=>await v('phase')===1,'full Knight Move route select');
    await tap(16);await reach(async()=>await v('phase')===2,'full first Knight Move route');
    await reach(async()=>await v('phase')===3,'full edition live jump');
+   await tap(32);await reach(async()=>await v('beacons')===1,'full edition first landing');
+   await reach(async()=>await v('wait')===0,'full edition landing ready');
+   await tap(2);await reach(async()=>await v('tx')===2&&await v('ty')===0,'full edition second diamond selected');
+   await tap(32);await reach(async()=>await v('phase')===5&&await v('outcome')===1,'full edition actual clear');
+   assert.equal(await p.evaluate(()=>localStorage.getItem('learning-rogue:knight-move:v1')),'2');
+   assert.deepEqual(await saved(),{best:1});
+   await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===2,'next original route unlocked');
   }else{
    await tap(16);await reach(async()=>await v('phase')===1,'full native circuit select');
    await tap(16);await reach(async()=>await v('phase')===2,'full live circuit');

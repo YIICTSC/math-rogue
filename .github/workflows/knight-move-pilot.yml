@@ -1,7 +1,7 @@
 name: Knight Move licensed native candidate
 on:
   push:
-    branches: [codex/knight-move-licensed-pilot]
+    branches: [codex/knight-move-licensed-pilot, codex/mini-game-rush-native-eighteen-knight]
 permissions:
   contents: read
 jobs:
