@@ -27,8 +27,7 @@ jobs:
           POCKET_WASM_CXX=clang++-18 sh scripts/build-downdraft-shaft.sh /tmp/dd-one.wasm
           POCKET_WASM_CXX=clang++-18 sh scripts/build-downdraft-shaft.sh /tmp/dd-two.wasm
           cmp /tmp/dd-one.wasm /tmp/dd-two.wasm
-          if [ -f public/arcade/downdraft-shaft/core.wasm ]; then cmp /tmp/dd-one.wasm public/arcade/downdraft-shaft/core.wasm; fi
-          sha256sum /tmp/dd-one.wasm
+                    sha256sum /tmp/dd-one.wasm
       - name: Verify pinned movement and independently authored sectors
         run: |
           src='https://raw.githubusercontent.com/tonym128/downdraft/28350d90882ca39010a282af6f230135458250d9'

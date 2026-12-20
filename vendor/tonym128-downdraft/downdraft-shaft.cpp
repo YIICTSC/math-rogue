@@ -25,10 +25,9 @@ struct Motion{int energy,x,velocity;bool dive;};
 Pad pads[Many]; Motion move;
 int phase,stage,unlocked,trial,pace,goal,n;
 int depth,y,acc,frames,elapsed,lives,breaks,points,keys,edges,landed,events,event;
-int travel,landings,spawned,buoy,dir,flash,stagedEntry;
-bool qualified,hopSeen;
+int spawned,buoy,dir,flash,stagedEntry;
+bool qualified;
 int clamp(int x,int lo,int hi){return x<lo?lo:x>hi?hi:x;}
-int absI(int x){return x<0?-x:x;}
 int scroll(){
  const int regular=trial?525:470+stage*30;
  return pace?regular*4/5:regular;
@@ -84,8 +83,8 @@ void route(){
 void climbIn(){
  move={Cap,(trial?57:routes[stage].start)*U,0,false};
  y=20*U;depth=0;
- acc=frames=elapsed=breaks=points=travel=landings=spawned=flash=buoy=0;
- dir=1;lives=trial?2:3;landed=0;qualified=hopSeen=false;stagedEntry=0;edges=0;keys=0;
+ acc=frames=elapsed=breaks=points=spawned=flash=buoy=0;
+ dir=1;lives=trial?2:3;landed=0;qualified=false;stagedEntry=0;edges=0;keys=0;
  route();phase=Play;note(Nothing);
 }
 void hurt(){
@@ -106,7 +105,7 @@ void hurt(){
  if(screen>51*U)depth=p.y*U-29*U;
  y=p.y*U-depth-Feet;
  move={(Cap+U)/2,(p.x+p.w/2-4)*U,0,false};
- landed=chosen;spawned=42;buoy=0;hopSeen=false;stagedEntry=chosen;edges=0;
+ landed=chosen;spawned=42;buoy=0;stagedEntry=chosen;edges=0;
  note(LostLife);
 }
 void tick(){
@@ -119,9 +118,8 @@ void tick(){
  const bool willJump=(p&A)&&move.energy+15>=U;
  const bool wasDive=move.dive;
  jumpRules(move,held,p);
- if(willJump){hopSeen=true;note(Hop);}
+ if(willJump)note(Hop);
  if(move.dive&&!wasDive)note(Dive);
- travel+=absI(move.x-oldX);
  if(move.x!=oldX)dir=move.x>oldX?1:-1;
  depth+=stepScroll;y+=move.velocity;landed=-1;
  for(int i=0;i<n;i++){
@@ -140,10 +138,8 @@ void tick(){
   y=py-Feet-stepScroll;
   move.velocity=0;landed=i;
   if(stagedEntry!=i){
-   stagedEntry=i;landings++;points+=12;
-   if((travel>=30*U&&landings>=2)||(hopSeen&&i>0))qualified=true;
+   stagedEntry=i;points+=12;
    if(event!=Smash||!flash)note(Land);
-   hopSeen=false;
    if(pad.kind==Charge){move.energy=Cap;buoy=1;note(Refill);}
   }
   if(pad.kind==Exit&&breaks>=goal&&qualified){
