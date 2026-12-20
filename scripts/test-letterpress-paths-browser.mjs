@@ -42,7 +42,7 @@ try{
  if(out)await mkdir(out,{recursive:true});
  const expectedOrigin='http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
- for(const [width,height,touch,trial,loss] of [[1280,800,false,false,0],[390,844,true,true,0],[844,390,true,false,0],[568,320,true,true,1],[320,568,true,true,2]]){
+ for(const [width,height,touch,trial,loss] of [[1280,800,false,false,0],[390,844,true,true,0],[844,390,true,false,0],[568,320,true,true,1],[320,568,true,true,2],[414,896,true,true,3]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch});
   p.setDefaultTimeout(9000);
   const errors=[],wasm=[];const requests=[];
