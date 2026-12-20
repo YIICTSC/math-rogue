@@ -63,24 +63,25 @@ const palettes={
  original:['#182628','#374947','#788b78','#bac6a1','#f2f0cb'],
  pocket:['#142438','#25495d','#5a9da0','#a9ddbe','#ffe9a2'],
 } as const;
+type Ink = (typeof palettes)[JelliPalette][number];
 export function renderJelli(ctx:C,s:JelliScreen,p:JelliPalette,kana:boolean){
  const [deep,bank,kelp,foam,light]=palettes[p];
- const f=(x:number,y:number,w:number,h:number,color=light)=>{ctx.fillStyle=color;ctx.fillRect(x|0,y|0,w,h);};
- const line=(x:number,y:number,x2:number,y2:number,color=foam)=>{
+ const f=(x:number,y:number,w:number,h:number,color:Ink=light)=>{ctx.fillStyle=color;ctx.fillRect(x|0,y|0,w,h);};
+ const line=(x:number,y:number,x2:number,y2:number,color:Ink=foam)=>{
    let dx=Math.abs(x2-x),sx=x<x2?1:-1,dy=-Math.abs(y2-y),sy=y<y2?1:-1,e=dx+dy;
    for(let n=0;n<140;n++){f(x,y,1,1,color);if(x===x2&&y===y2)break;const a=e*2;if(a>=dy){e+=dy;x+=sx;}if(a<=dx){e+=dx;y+=sy;}}
  };
- const latin=(str:string,x:number,y:number,color=light)=>[...str].forEach((ch,n)=>(glyph[ch]??[]).forEach((row,j)=>{
+ const latin=(str:string,x:number,y:number,color:Ink=light)=>[...str].forEach((ch,n)=>(glyph[ch]??[]).forEach((row,j)=>{
    for(let i=0;i<3;i++)if(row&(4>>i))f(x+n*4+i,y+j,1,1,color);
  }));
- const word=(pair:readonly[string,string],x:number,y:number,color=light)=>{
+ const word=(pair:readonly[string,string],x:number,y:number,color:Ink=light)=>{
   if(!kana){latin(pair[1],x,y+1,color);return;}
   [...pair[0]].forEach((ch,i)=>{const a=aliases[ch],xx=x+i*8;if(!a){drawLcdKana(ctx,ch,xx,y,color);return;}
    a.forEach((row,j)=>[...row].forEach((v,k)=>{if(v==='1')f(xx+k,y+j,1,1,color);}));});
  };
- const mid=(pair:readonly[string,string],y:number,col=light)=>word(pair,(128-(kana?pair[0].length*8:pair[1].length*4))>>1,y,col);
- const outline=(x:number,y:number,w:number,h:number,c=kelp)=>{f(x,y,w,1,c);f(x,y+h-1,w,1,c);f(x,y,1,h,c);f(x+w-1,y,1,h,c);};
- function glint(x:number,y:number,c=light){f(x,y-3,1,7,c);f(x-3,y,7,1,c);f(x-1,y-1,3,3,c);}
+ const mid=(pair:readonly[string,string],y:number,col:Ink=light)=>word(pair,(128-(kana?pair[0].length*8:pair[1].length*4))>>1,y,col);
+ const outline=(x:number,y:number,w:number,h:number,c:Ink=kelp)=>{f(x,y,w,1,c);f(x,y+h-1,w,1,c);f(x,y,1,h,c);f(x+w-1,y,1,h,c);};
+ function glint(x:number,y:number,c:Ink=light){f(x,y-3,1,7,c);f(x-3,y,7,1,c);f(x-1,y-1,3,3,c);}
  function jelly(x:number,y:number,shape:number,face:number,pulse:number,clock:number){
   if(shape===0){f(x-5,y+1,6,2,foam);f(x-2,y-1,5,4,kelp);f(x+1,y-2,3,3,light);f(x+3,y-1,1,1,deep);return;}
   if(shape===1){f(x-4,y+2,9,2,kelp);f(x-1,y-2,3,5,foam);for(let i=0;i<5;i++)line(x,y-1,x+i*2-4,y-5-i%2,light);return;}
