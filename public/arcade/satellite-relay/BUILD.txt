@@ -1,0 +1,6 @@
+Satellite Relay Workshop native copy instructions
+In YIICTSC/math-rogue, Ubuntu24.04 runner C++17 compiler and clang++ 18:
+  RELAY_NATIVE=1 sh scripts/build-satellite-relay.sh /tmp/satellite-relay-native
+  CLANGXX=clang++-18 sh scripts/build-satellite-relay.sh /tmp/satellite-relay.wasm
+No Arduino headers, HAL, imports or dependencies are needed.
+Read SOURCE.txt and COPYING.txt for the exact MIT scope.
