@@ -1,11 +1,11 @@
-.sunbeam-sums{max-width:100%;min-width:0;width:100%;margin-inline:auto;color:#fff2c7}
+.sunbeam-sums{box-sizing:border-box;display:grid;justify-items:stretch;max-width:100%;min-width:0;width:min(100%,920px);margin-inline:auto;color:#fff2c7;text-align:center;outline-offset:2px}
 .sunbeam-sums>header,.sunbeam-sums>footer{display:flex;justify-content:center;gap:.5rem;align-items:center;flex-wrap:wrap;text-align:center}
 .sunbeam-sums>header{margin-block:.15rem .25rem}
 .sunbeam-sums h1{font-size:clamp(.8rem,3vw,1.25rem);margin:0}
 .sunbeam-sums>header button,.sunbeam-sums-retry{font:inherit;min-height:44px;border:1px solid #d7ba71;border-radius:.6em;background:#252a2b;color:#fff2c7;padding:.04em .7em}
-.sunbeam-sums figure{margin:0;max-inline-size:100%;min-inline-size:0}
+.sunbeam-sums figure{display:grid;justify-items:center;inline-size:100%;margin:0;max-inline-size:100%;min-inline-size:0}
 .sunbeam-sums figcaption{text-align:center;line-height:1.28;margin-inline:.5rem;margin-block:.3rem;font-size:clamp(.6875rem,2.15vw,.9rem);overflow-wrap:anywhere;color:#fff0c5}
 .sunbeam-sums>footer{font-size:.76rem;margin:.15rem .5rem .3rem}
 .sunbeam-sums>footer a{color:#fae3a4}
 .sunbeam-sums .sunbeam-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.sunbeam-sums canvas{display:block;image-rendering:pixelated}
+.sunbeam-sums canvas{display:block;width:100%;aspect-ratio:2 / 1;image-rendering:pixelated}
