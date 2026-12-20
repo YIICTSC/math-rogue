@@ -360,7 +360,7 @@ try {
     await clearDazzle(false);
     assert.deepEqual(await saved(),{best:0},'Dazzle Rush discovery stores no full record');
    }else if(activeTimeout){
-    await runDazzle(32);
+    await runDazzle(55);
     await reach(async()=>!!(await saved()),'Dazzle first actual movement qualifies');
    }else{
     const r=await hold(2);

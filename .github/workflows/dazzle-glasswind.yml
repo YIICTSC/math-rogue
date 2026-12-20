@@ -8,6 +8,7 @@ on:
       - 'public/arcade/dazzle-glasswind/**'
       - 'vendor/peter-brown-dazzle-dash/**'
       - 'scripts/*dazzle-*'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
   workflow_dispatch:
 permissions:
   contents: read
