@@ -1,0 +1,36 @@
+name: Octet Night licensed cycle and cabinet proof
+on:
+  push:
+    branches: [codex/octet-night-moon-gardens-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/fran-alvarez-octet-night
+            public/arcade/octet-night-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Exact author license and source, reproducible module and crop rules
+        run: |
+          src="https://raw.githubusercontent.com/franalvarez21/OctetNight/695be4d739d4765a25bb9e416ab123957b8a6e0d"
+          curl -fSsL --retry 3 "$src/LICENSE" >/tmp/octet-author-license
+          cmp /tmp/octet-author-license public/arcade/octet-night-pilot/COPYING.txt
+          cmp /tmp/octet-author-license vendor/fran-alvarez-octet-night/COPYING.txt
+          curl -fSsL --retry 3 "$src/OctetNight/src/utils/Cycle.h" >/tmp/octet-author-header
+          cmp /tmp/octet-author-header vendor/fran-alvarez-octet-night/Cycle.h
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/fran-alvarez-octet-night/gardens.cpp
+          sh scripts/build-octet-night-pilot.sh /tmp/oct-first.wasm
+          sh scripts/build-octet-night-pilot.sh /tmp/oct-second.wasm
+          cmp /tmp/oct-first.wasm /tmp/oct-second.wasm
+          node scripts/test-octet-night-pilot-wasm.mjs /tmp/oct-first.wasm
+          sha256sum /tmp/oct-first.wasm
+          printf 'OCTET_WASM_BASE64='
+          base64 -w 0 /tmp/oct-first.wasm
+          printf '\n'
