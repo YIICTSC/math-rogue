@@ -11,6 +11,7 @@ import {bangiRushDriver} from './fixtures/bangi-star-seeds-rush-driver.mjs';
 import {rookRushDriver} from './fixtures/little-rook-rush-driver.mjs';
 import {moonlightPuttDriver} from './fixtures/moonlight-mini-putt-rush-driver.mjs';
 import {windwardDriver} from './fixtures/windward-flight-rush-driver.mjs';
+import {phaseRailDriver} from './fixtures/phase-rail-workshop-driver.mjs';
 import {sunbeamDriver} from './fixtures/sunbeam-sums-rush-driver.mjs';
 import {snowlineDriver} from './fixtures/snowline-cart-rush-driver.mjs';
 import {bookRelayDriver} from './fixtures/library-book-relay-driver.mjs';
@@ -35,7 +36,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab','lab/pocket-farkle-classroom-dice','lab/pocket-hashi-star-waterway','lab/pocket-starlamp-beat-lab','lab/pocket-spark-chime-school','lab/pocket-bangi-star-seeds','lab/pocket-little-rook-studio','lab/pocket-klondike-workshop','yard/pocket-snowline-repair-cart', 'gym/pocket-moonlight-mini-putt','lab/pocket-library-book-relay','yard/pocket-windward-ring-flight','lab/pocket-sunbeam-sums','yard/pocket-phase-rail-workshop'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -425,6 +426,20 @@ try{
  before=(await native()).length;await sumHost.focus();await sun.answer();
  await emitted(before,.43,'a genuine answer after local unmute restores the Sunbeam-only output');
  await back();await nothingLeaves('Sunbeam audio closes on shared Return');
+ await sound(()=>{window.rushAudio.app.setBgmMode('NEW');window.rushAudio.app.setSfxVolume(.44);});
+ await p.locator('[data-asr-library-entry="yard/pocket-phase-rail-workshop"]').click();
+ const bridge=p.locator('.phase-rail-workshop'),phaseRail=phaseRailDriver({host:bridge,hold:holdSnow,advance:tick,reach});
+ await phaseRail.want('scene','cover');await bridge.focus();await phaseRail.press(16);await phaseRail.want('scene','select');
+ await phaseRail.press(16);await phaseRail.want('scene','rails');
+ await phaseRail.switchAt(0);before=(await native()).length;
+ await phaseRail.walk((await phaseRail.num('a'))+8);await phaseRail.want('crossed',1);
+ await emitted(before,.44,'a genuine grounded crossing plays only the locally owned phase rail SFX');
+ assert.equal((await state()).bgm,0,'no Rush music plays behind the bridge');
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('global mute closes the bridge output');
+ const silentBridge=(await native()).length;
+ await phaseRail.finish();await phaseRail.want('crossed',3);
+ assert((await native()).slice(silentBridge).every(([at,out])=>at===0&&out===0),'second real crossing and clear while globally muted are silent');
+ await back();await nothingLeaves('Phase Rail audio closes on shared Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

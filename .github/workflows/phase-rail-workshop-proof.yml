@@ -1,0 +1,112 @@
+name: Phase Rail Workshop scoped MIT and native cabinet
+on:
+  push:
+    branches: [codex/pocket-phase-rail-workshop, codex/mini-game-rush-audio-visual-69-phase-rail]
+    paths:
+      - 'src/mini-games/after-school-rush/**'
+      - 'public/arcade/phase-rail-workshop/**'
+      - 'vendor/inajob-poitto-scope/**'
+      - 'scripts/*phase-rail-workshop*'
+      - 'scripts/fixtures/phase-rail-workshop-driver.mjs'
+      - 'scripts/test-pocket-seventeenth-wave-rush-browser.mjs'
+      - '.github/workflows/phase-rail-workshop-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/inajob-poitto-scope/
+            public/arcade/phase-rail-workshop/
+            scripts/build-phase-rail-workshop.sh
+            scripts/test-phase-rail-workshop-native.mjs
+            scripts/fixtures/phase-rail-workshop-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Pin MIT source, prove routes and deterministic byte parity
+        run: |
+          curl -fsS --retry 2 'https://raw.githubusercontent.com/inajob/poitto/0e5830989a215964281ef7809ffbe8ee19d17ff3/LICENSE.txt' -o /tmp/phase-license
+          curl -fsS --retry 2 'https://raw.githubusercontent.com/inajob/poitto/0e5830989a215964281ef7809ffbe8ee19d17ff3/poitto/Game.cpp' -o /tmp/phase-author
+          test "$(git hash-object /tmp/phase-license)" = ab23852cf3760058016f55f33108f54a67ab2469
+          test "$(git hash-object /tmp/phase-author)" = bea70602964dff923f2e3ad3f02f0764eb35a77f
+          PHASE_NATIVE=1 sh scripts/build-phase-rail-workshop.sh /tmp/phase-native
+          sh scripts/build-phase-rail-workshop.sh /tmp/phase.wasm
+          sh scripts/build-phase-rail-workshop.sh /tmp/phase-second.wasm
+          cmp /tmp/phase.wasm /tmp/phase-second.wasm
+          node scripts/test-phase-rail-workshop-native.mjs /tmp/phase-native /tmp/phase.wasm /tmp/phase-license /tmp/phase-author
+          sha256sum /tmp/phase.wasm
+          if test -f public/arcade/phase-rail-workshop/core.wasm; then
+            cmp /tmp/phase.wasm public/arcade/phase-rail-workshop/core.wasm
+          else
+            printf 'PHASE_CORE_B64=%s\n' "$(base64 -w 0 /tmp/phase.wasm)"
+          fi
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/phase-rail-workshop/
+            vendor/inajob-poitto-scope/
+            scripts/build-phase-rail-workshop.sh
+            scripts/test-phase-rail-workshop-browser.mjs
+            scripts/fixtures/phase-rail-workshop-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify strict typed cabinet and install isolated browser
+        run: |
+          npm install --prefix /tmp/phase-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/phase-fixture/node_modules node_modules
+          /tmp/phase-fixture/node_modules/.bin/tsc --strict --noEmit --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable --resolveJsonModule --allowSyntheticDefaultImports src/mini-games/after-school-rush/pocket/phase-rail-workshop/PhaseRailWorkshop.tsx
+          if ! test -f public/arcade/phase-rail-workshop/core.wasm; then sh scripts/build-phase-rail-workshop.sh; fi
+          /tmp/phase-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify actual bridge touches, switches, no carried input and resumed routes
+        env:
+          PHASE_PROOF: /tmp/phase-proof
+        run: node scripts/test-phase-rail-workshop-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase-rail-workshop-cabinet-proof
+          path: /tmp/phase-proof
+          if-no-files-found: ignore
+  natural:
+    if: github.ref != 'refs/heads/codex/pocket-phase-rail-workshop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      POCKET_NATURAL_ONLY: phase-rail
+      QA_OUTPUT: /tmp/phase-rush
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase-rail-workshop-natural-rush
+          path: /tmp/phase-rush
+          if-no-files-found: ignore
