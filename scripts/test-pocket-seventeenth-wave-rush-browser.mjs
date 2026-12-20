@@ -601,7 +601,7 @@ try {
    assert((await saved()).best>0,'only full play updates the encyclopedia best score');
    await reach(async()=>await v('phase')===2&&await v('stage')===1,'full Dazzle second course');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),false);await act(card);
-   await reach(async()=>await v('phase')===0,'return to the full Dazzle title');
+   await reach(async()=>await attr('phase')==='0','return to the real loaded full Dazzle title');
    await host.focus();await tap(16);await reach(async()=>await v('phase')===2&&await v('stage')===1,'full Dazzle resumes after a page reload');
   }else if(mode.type==='peg'){
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),pegKey),null);
