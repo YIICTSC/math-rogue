@@ -24,11 +24,7 @@ jobs:
           CATACOMB_NATIVE=1 sh scripts/catacomb-archive-build.sh /tmp/catacomb-archive-native
           sh scripts/catacomb-archive-build.sh /tmp/catacomb-archive.wasm
           sha256sum /tmp/catacomb-archive.wasm
-          if test -f public/arcade/catacomb-archive/core.wasm; then
-            cmp /tmp/catacomb-archive.wasm public/arcade/catacomb-archive/core.wasm
-          else
-            base64 -w 0 /tmp/catacomb-archive.wasm; echo
-          fi
+          cmp /tmp/catacomb-archive.wasm public/arcade/catacomb-archive/core.wasm
           mkdir /tmp/catacomb-archive-upstream
           url='https://raw.githubusercontent.com/jhhoward/Arduboy3D/929db9f3429cc20a318934099d992f1219a081bd'
           curl -fsS --retry 2 "$url/Source/Arduboy3D/MapGenerator.cpp" -o /tmp/catacomb-archive-upstream/MapGenerator.cpp
@@ -61,9 +57,7 @@ jobs:
       - name: Prove actual keyboard and touch play, locales and saves
         env:
           ARCHIVE_PROOF: /tmp/catacomb-archive-proof
-        run: |
-          if ! test -f public/arcade/catacomb-archive/core.wasm; then sh scripts/catacomb-archive-build.sh; fi
-          node scripts/test-catacomb-archive-browser.mjs
+        run: node scripts/test-catacomb-archive-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
