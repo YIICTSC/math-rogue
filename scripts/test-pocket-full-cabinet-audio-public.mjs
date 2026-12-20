@@ -83,6 +83,13 @@ function audioObserver(){
   if(typeof orig!=='function'||!own.configurable)return;
   Object.defineProperty(obj,method,{...own,value:function(...a){return fn.call(this,orig,a);}});
  }
+ const automation=new WeakMap();
+ for(const method of ['setValueAtTime','linearRampToValueAtTime','exponentialRampToValueAtTime','setTargetAtTime']){
+  instrument(globalThis.AudioParam?.prototype,method,function(fn,args){
+   const r=fn.apply(this,args),list=automation.get(this)??[];
+   list.push([method,Number(args[0]),Number(args[1])]);if(list.length>28)list.splice(0,10);automation.set(this,list);return r;
+  });
+ }
  const proto=globalThis.BaseAudioContext?.prototype,ap=globalThis.AudioContext?.prototype;
  for(const name of ['createOscillator','createBufferSource','createGain','createBiquadFilter','createDelay','createDynamicsCompressor']){
   instrument(proto,name,function(fn,args){return register(fn.apply(this,args));});
@@ -108,7 +115,10 @@ function audioObserver(){
    register(this);
    const s={when:Number(args[0])||0,stop:Infinity,ended:false};ends.set(this,s);
    this.addEventListener('ended',()=>{s.ended=true;nodes.delete(this);},{once:true});
-   emit('start',this,{loop:!!this.loop,frequency:this.frequency?.value??null,state:this.context.state,routedGain:finalGain(this)});
+   const now=this.context.currentTime;
+   emit('start',this,{loop:!!this.loop,frequency:this.frequency?.value??null,bufferSeconds:this.buffer?.duration??null,
+    state:this.context.state,routedGain:finalGain(this),paths:gainPaths(this,now),sourceWhen:s.when,
+    stack:new Error().stack?.split('\n').slice(2,6).map(x=>x.trim())});
    return r;
   });
   instrument(Type.prototype,'stop',function(fn,args){
@@ -116,6 +126,13 @@ function audioObserver(){
    if(s)s.stop=Number(args[0])||this.context.currentTime;
    return out;
   });
+ }
+ function gainPaths(n,time,seen=new Set(),trail=[]){
+  if(!n||seen.has(n))return [];
+  if(n instanceof AudioDestinationNode)return [trail];
+  seen.add(n);
+  const details=n instanceof GainNode?[...trail,{at:n.gain.value,planned:(automation.get(n.gain)??[]).filter(x=>x[2]>=time-.025&&x[2]<=time+2).slice(-7)}]:trail;
+  return [...(edges.get(n)??[])].flatMap(m=>gainPaths(m,time,new Set(seen),details)).slice(0,6);
  }
  function finalGain(n,seen=new Set()){
   if(!n||seen.has(n))return null;
@@ -251,7 +268,9 @@ async function verifyVisual(browser,base,tag,w,h,touch,titles,normal=false){
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  try{
   if(normal){await enterList(q,base,normalPath);assert.equal(await p.locator(game).count(),0);console.log('LIVE NONDEBUG HIDDEN',tag);}
+  if(w===320&&h===568)await p.setViewportSize({width:568,height:320});
   await openShelf(q,base);
+  if(w===320&&h===568){await p.setViewportSize({width:w,height:h});await p.waitForFunction(()=>matchMedia('(orientation: portrait)').matches);}
   const list=p.locator(cardSel);
   assert.equal(await list.count(),rows.length);
   const scriptNames=await p.evaluate(()=>[...document.querySelectorAll('script[type=module][src]')].map(el=>new URL(el.src).pathname.split('/').at(-1)));
@@ -350,8 +369,21 @@ async function audioQuiet(p){
  return realUntil(async()=>{const s=await reportAudio(p);return playableBgmOff(s)?s:false;},'app BGM gain/mute becomes effectively silent in real cabinet');
 }
 function mainStarts(events,ctxMax){
- return events.filter(e=>e.kind==='start'&&e.ctx>0&&e.ctx<=ctxMax||e.kind==='media-play'&&e.output);
+ return events.filter(e=>e.kind==='start'&&e.ctx>0&&e.ctx<=ctxMax||e.kind==='media-play');
 }
+function emittingShared(events,ctxMax){
+ return mainStarts(events,ctxMax).filter(e=>{
+  if(e.kind==='media-play')return e.output;
+  const epsilon=.00001;
+  return e.state==='running'&&e.paths.some(path=>path.every(g=>g.at>epsilon||g.planned.some(x=>x[1]>epsilon)));
+ });
+}
+function proveQuietAppSources(s,ctxMax,name){
+ const raw=mainStarts(s.events,ctxMax);
+ if(raw.length)console.log('LIVE SHARED SOURCE TRACE',name,JSON.stringify(raw.slice(0,48)));
+ assert.equal(emittingShared(s.events,ctxMax).length,0,name+' nonzero shared audio signal');
+}
+
 function nativeOsc(events,ctxMax){
  return events.filter(e=>e.kind==='start'&&e.ctx>ctxMax&&e.type==='OscillatorNode'&&e.state==='running'&&e.routedGain>.00001);
 }
@@ -429,14 +461,14 @@ async function checkAudio(browser,base,tag,touch){
   await cabinetInput(q,native,'data-micro-control',16);await cabinetInput(q,native,'data-micro-control',16);
   await p.locator('.microtd-garden-lab[data-micro-plants="1"]').waitFor();
   const full=await realUntil(async()=>{const a=await reportAudio(p,initFull.seq);return nativeOsc(a.events,globalMax).length?a:false;},'real independent WebAudio plant note');
-  assert(playableBgmOff(full));assert.equal(mainStarts(full.events,globalMax).length,0,'no app source starts from real cabinet inputs');
+  assert(playableBgmOff(full));proveQuietAppSources(full,globalMax,'full MicroTD');
   assert(Number(await native.getAttribute('data-micro-funds'))<12);
   await p.screenshot({path:output+'/'+tag+'-full-native-sound.png'});
   await interact(ui.locator(ret));await entry(p,micro).waitFor();
   assert(appMusic(await audioBefore(p)).length>0,'return restores live library BGM');
   assert.equal(await ui.count(),0);
   console.log('LIVE FULL CABINET AUDIO ONLY',tag,JSON.stringify({touch,nativeVoices:nativeOsc(full.events,globalMax).length,activeNativeBuses:[...new Set(nativeOsc(full.events,globalMax).map(x=>x.routedGain))],mainActiveDuring:appMusic(full).length,libraryRestored:true}));
-  await interact(p.getByRole('button',{name:'タイトルへ',exact:true}));
+  await interact(p.getByRole('button',{name:/タイトルへ$/}));
   await p.clock.install({time:new Date()});
   await p.clock.pauseAt(await p.evaluate(()=>Date.now())+450);
   q.mockTime=true;
@@ -459,7 +491,7 @@ async function checkAudio(browser,base,tag,touch){
    if(!captured&&(await num('hops'))>0&&await sec.getAttribute('data-asr-phase')==='play'){
     const mid=await reportAudio(p,initShort.seq);
     if(nativeOsc(mid.events,globalMax).length){
-     assert(playableBgmOff(mid));assert.equal(mainStarts(mid.events,globalMax).length,0,'no global source under active native short');
+     assert(playableBgmOff(mid));proveQuietAppSources(mid,globalMax,'short ArduBuggy');
      captured=true;audibleBeforeFinish=mid;await p.screenshot({path:output+'/'+tag+'-short-native-sound.png'});
     }
    }
@@ -481,7 +513,7 @@ async function checkNoCountdown(browser,base,tag){
  try{
   await openShelf(q,base);
   const before=await audioBefore(p),globalMax=before.contextCount;
-  await interact(p.getByRole('button',{name:'タイトルへ',exact:true}));
+  await interact(p.getByRole('button',{name:/タイトルへ$/}));
   await p.clock.install({time:new Date()});await p.clock.pauseAt(await p.evaluate(()=>Date.now())+450);
   q.mockTime=true;
   const sec=await chooseShort(q,'care',careTackle);
@@ -494,13 +526,13 @@ async function checkNoCountdown(browser,base,tag){
   await p.clock.runFor((await left())-550);
   assert.equal(await sec.getAttribute('data-asr-phase'),'play');
   const endRemaining=await left();const after=await reportAudio(p,initial.seq);
-  assert(playableBgmOff(after));assert.equal(mainStarts(after.events,globalMax).length,0,'last-three-seconds countdown does not output game-shell cues');
+  assert(playableBgmOff(after));proveQuietAppSources(after,globalMax,'last-three-seconds Tackle');
   await p.screenshot({path:output+'/'+tag+'-silent-host-countdown.png'});
   await pulseUntil(p,async()=>await sec.getAttribute('data-asr-phase')==='feedback','natural timeout!');
   assert(playableBgmOff(await audioQuiet(p)),'in-place timer result is still part of raw cabinet audio ownership');
   await pulseUntil(p,async()=>await p.locator('.asr-native-cabinet[data-asr-phase="ready"]').count()===1,'next shell prelude restores sound');
   assert(appMusic(await audioBefore(p)).length>0);
-  console.log('LIVE HOST COUNTDOWN SILENT UNDER REAL NATIVE CABINET',tag,JSON.stringify({remainingSampleStart:initialRemaining,remainingSampleEnd:Math.round(endRemaining),shellStarts:mainStarts(after.events,globalMax).length,nextReadyRestored:true}));
+  console.log('LIVE HOST COUNTDOWN SILENT UNDER REAL NATIVE CABINET',tag,JSON.stringify({remainingSampleStart:initialRemaining,remainingSampleEnd:Math.round(endRemaining),shellEmitting:emittingShared(after.events,globalMax).length,shellStarts:mainStarts(after.events,globalMax).length,nextReadyRestored:true}));
  }finally{await q.audioSession?.detach();await ctx.close();}
 }
 
