@@ -15,7 +15,11 @@ try {
  import {pocketRound} from './src/mini-games/after-school-rush/pocket/genreCatalog';
  import './src/styles.css';
  const first='yard/pocket-cloudgarden';
- Object.assign(window,{__w3Find:(id:string)=>Array.from({length:8192},(_,seed)=>seed).find(seed=>pocketRound(seed,1).key===first&&pocketRound(seed,2).key===id)});
+ Object.assign(window,{__w3Find:(id:string)=>{
+  // Match the larger natural suite's search window as the licensed catalog grows.
+  // We still select a genuine unmodified Cloud Garden → target rotation only.
+  for(let seed=0;seed<65_536;seed++)if(pocketRound(seed,1).key===first&&pocketRound(seed,2).key===id)return seed;
+ }});
  createRoot(document.getElementById('root')).render(<Rush onBack={()=>{document.body.dataset.back='yes';}}/>);`,{flag:'wx'});
  wroteFixture=true;
  vite=await createServer({configFile:false,esbuild:{jsx:'automatic'},logLevel:'error',cacheDir:join(output,'vite-cache'),
