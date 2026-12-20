@@ -17,3 +17,5 @@
  .downdraft-shaft[data-down-embedded] .arduboy-case-well {height:min(224px,max(185px,66dvh))}
  .downdraft-shaft :is(figcaption,footer,label){font-size:.68rem}
 }
+
+.downdraft-shaft .down-record {font-size:.73rem;color:#ffdb9b}

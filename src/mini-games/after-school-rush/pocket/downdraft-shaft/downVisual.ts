@@ -19,7 +19,7 @@ const E={title:'DOWNDRAFT SHAFT',instruction:'A START',zone:'SHAFT',finish:'ALL 
  score:'SCORE',shatter:'BREAK',safe:'CHARGE',gate:'EXIT'} as const;
 const own:Readonly<Record<string,readonly number[]>>={
  ふ:[24,4,8,20,82,82,12], ゆ:[0,74,92,106,74,52,16], っ:[0,0,0,30,33,2,12],
- ぜ:[9,125,8,62,8,34,28], ぶ:[25,5,8,20,82,82,12], わ:[16,16,116,26,48,81,22],
+ ぜ:[9,125,8,62,8,34,28], ぶ:[25,5,8,20,82,82,12], わ:[16,16,116,26,48,81,22], は:[36,36,47,36,36,58,39], エ:[0,62,8,8,8,127,0], か:[16,16,121,22,20,20,40], れ:[16,16,54,56,80,81,82], キ:[8,62,8,62,4,32,30], ュ:[0,0,0,30,2,2,63],
  チ:[6,120,8,127,8,16,32], ャ:[0,0,16,61,18,12,8], ジ:[69,17,64,0,1,6,56], ゴ:[5,120,4,4,4,4,120],
 };
 export function downKanaComplete(){return Object.values(J).flat().every(s=>[...s].every(q=>q===' '||q in tiny||q in own||hasLcdKana(q)));}

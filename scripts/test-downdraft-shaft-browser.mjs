@@ -54,7 +54,7 @@ try{
   const ctrl=bit=>page.locator('[data-down-control="'+bit+'"]');
   const req=page.waitForResponse(q=>q.url().endsWith(path+'core.wasm')&&q.ok());
   await page.goto(address+(trial?'?trial=1':'?local=1')+((mode==='idle'||mode==='access')?'&mute=1':''));
-  await req;
+  await req.catch(e=>{throw Error('Cabinet core did not boot: '+(errors.join('; ')||e.message));});
   for(let i=0;i<22&&await board.getAttribute('data-down-phase')===null;i++){await pulse(16);await new Promise(r=>setTimeout(r,0));}
   assert.ok(await board.getAttribute('data-down-phase')!==null,'first cabinet draw');
   const lcd=await canvas.boundingBox(),caseB=await board.locator('.arduboy-case-well').boundingBox();

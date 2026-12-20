@@ -26,6 +26,7 @@ const S={
  screen:['たて穴レスキューのゲーム画面','Lantern Shaft game screen','たてあなレスキューの がめん'],
  credit:['原作','Based on','げんさく'],source:['出典','Source','しゅってん'],build:['ビルド情報','Build','ビルド'],
  back:['戻る','Back','もどる'],pace:['スクロール速度','Scroll speed','がめんの はやさ'],
+ record:['最高スコア','Best score','さいこう スコア'],
  normal:['ふつう','Normal','ふつう'],guided:['ゆっくり','Guided','ゆっくり'],
  break:['足場を割った！','Platform smashed!','あしばを こわした！'],
  replenish:['力が回復した！','Energy restored!','ちからが もどった！'],
@@ -55,7 +56,7 @@ export function DownDraftShaft({languageMode='JAPANESE',palette='original',embed
  const engine=useRef<DownCore|null>(null),io=useRef<{input:(n:number)=>void;clear:()=>void;pace:(n:number)=>void}|null>(null);
  const held=useRef(new Map<string,number>()),ended=useRef(false),audio=useRef<AudioContext|null>(null);
  const recent=useRef<{bit:number;at:number}|null>(null);
- const [data,setData]=useState<DownScreen>(),[failed,fail]=useState(false),[attempt,tryAgain]=useState(0);
+ const [data,setData]=useState<DownScreen>(),[failed,fail]=useState(false),[attempt,tryAgain]=useState(0),[record,setRecord]=useState(0);
  const live=useRef({languageMode,palette,paused,getSfxLevel,onPlayable,onTrialEnd,onScore});
  live.current={languageMode,palette,paused,getSfxLevel,onPlayable,onTrialEnd,onScore};
  const mask=()=>{let k=0;held.current.forEach(n=>{k|=n});return k;};
@@ -136,6 +137,7 @@ export function DownDraftShaft({languageMode='JAPANESE',palette='original',embed
     const row=downScreen(c),context=lcd.current?.getContext('2d');
     if(context)drawDown(context,row,c,a.palette,a.languageMode!=='ENGLISH',!!reduced?.matches,a.paused);
     setData(row);
+    if(!trial&&row.phase===DownPhase.Title)setRecord(best[row.stage*2+row.pace]);
    }
    raf=requestAnimationFrame(t=>frame(c,t));
   }
@@ -193,6 +195,7 @@ export function DownDraftShaft({languageMode='JAPANESE',palette='original',embed
    {p===DownPhase.Title&&<label>{tr(S.pace)} <select aria-label={tr(S.pace)} value={data?.pace??0}
     onChange={e=>io.current?.pace(Number(e.target.value))}>
     {[S.normal,S.guided].map((s,i)=><option key={i} value={i}>{tr(s)}</option>)}</select></label>}
+   {p===DownPhase.Title&&record>0&&<span className="down-record">{tr(S.record)}：{record}</span>}
   </header>}
   <figure><PocketDeviceFrame directions={[button(4),button(1),button(8),button(2)]} actions={[button(16,'A'),button(32,'B')]}
    native compact={embedded} controlsLabel={tr(S.controls)} lcd={<canvas ref={lcd} width={128} height={64} aria-label={tr(S.screen)}/>}/>
