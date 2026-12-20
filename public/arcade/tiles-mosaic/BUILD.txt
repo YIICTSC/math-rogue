@@ -1,0 +1,3 @@
+Run sh scripts/tiles-mosaic-build.sh from the Learning Rogue tree with LLVM clang++ and wasm-ld available.
+Native parity build: TILES_MOSAIC_NATIVE=1 sh scripts/tiles-mosaic-build.sh /tmp/tiles-native
+Source and exact license: vendor/frank-van-de-ven-tiles/ and COPYING.txt. No emulator SDK or firmware needed.

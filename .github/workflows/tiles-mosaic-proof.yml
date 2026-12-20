@@ -1,0 +1,28 @@
+name: Tiles Mosaic licensed native and cabinet proof
+on:
+  push:
+    branches: [codex/pocket-tiles-mosaic]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/frank-van-de-ven-tiles/
+            public/arcade/tiles-mosaic/
+            scripts/tiles-mosaic-build.sh
+            scripts/test-tiles-mosaic-native.mjs
+            scripts/fixtures/tiles-mosaic-pilot-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Rebuild exact signed-off game rules
+        run: |
+          TILES_MOSAIC_NATIVE=1 sh scripts/tiles-mosaic-build.sh /tmp/tiles-mosaic-native
+          sh scripts/tiles-mosaic-build.sh /tmp/tiles-mosaic.wasm
+          sha256sum /tmp/tiles-mosaic.wasm
+          base64 -w 0 /tmp/tiles-mosaic.wasm
+          echo
