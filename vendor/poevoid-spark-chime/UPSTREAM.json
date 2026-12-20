@@ -1,0 +1,40 @@
+{
+  "originalAuthor": "poevoid",
+  "upstreamProjectIdentifier": "arduboyTrivia",
+  "distributionCatalogId": "Puzzle/FrankenMacCharDeeDen.hex",
+  "pinnedSource": "https://github.com/poevoid/arduboyTrivia/tree/f54ecfed9b355c044ced6f7aa4d1e356b9657e49",
+  "fixedCommit": "f54ecfed9b355c044ced6f7aa4d1e356b9657e49",
+  "license": {
+    "scope": "MIT: only verified original general code concepts",
+    "path": "LICENSE",
+    "gitBlob": "747ac934fc6546ad5aa39007918db45efa047bd1"
+  },
+  "coveredRules": {
+    "path": "func.h",
+    "gitBlob": "ea528eca35d72db036243acac553217a6e93fa45",
+    "ranges": [
+      [
+        115,
+        122
+      ],
+      [
+        1763,
+        1768
+      ],
+      [
+        1783,
+        1788
+      ]
+    ],
+    "description": "A first buzzer claims answering rights; a correct committed choice earns a point. No copying of the repeated per-frame timeout subtraction or source media."
+  },
+  "excluded": [
+    "television branding and names",
+    "original title/character names",
+    "logo",
+    "questions, answers and scripts",
+    "art, fonts, sounds and dependencies",
+    "ROM and already built assets"
+  ],
+  "independent": "Original questions, arithmetic, accessible seats, unbiased same-frame draw, local solo opponent, keyboard/touch/gamepad, and drawing."
+}
