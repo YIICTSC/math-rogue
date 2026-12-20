@@ -1,0 +1,21 @@
+.lagunita-lakeshore {
+ min-width:0; width:min(100%,44rem); max-width:100%; margin-inline:auto; display:grid; gap:.45rem;
+ color:#f2ead0; background:#192134; border-radius:14px; padding:.35rem .6rem .65rem;
+ box-sizing:border-box; text-align:center; outline-offset:-2px;
+}
+.lagunita-lakeshore header {display:flex;align-items:center;justify-content:center;gap:.45rem;min-width:0}
+.lagunita-lakeshore h1 {font-size:clamp(.83rem,2.9vw,1.15rem);line-height:1.2;margin:.1rem 0}
+.lagunita-lakeshore figure {display:grid;gap:.35rem;margin:0;min-width:0}
+.lagunita-lakeshore .arduboy-case-well {justify-self:center; height:min(510px,max(280px,66dvh));min-width:0}
+.lagunita-lakeshore .arduboy-display canvas {display:block;aspect-ratio:2/1;width:100%;height:auto;image-rendering:pixelated}
+.lagunita-lakeshore .arduboy-control {touch-action:none}
+.lagunita-lakeshore :is(figcaption,footer){font-size:.76rem;line-height:1.3;min-width:0}
+.lagunita-lakeshore figcaption {min-height:2em;align-content:center;text-wrap:balance}
+.lagunita-lakeshore footer a {color:#ebc87d}
+.lagunita-lakeshore[data-lake-embedded] {padding:.1rem .25rem .25rem}
+.lagunita-lakeshore[data-lake-embedded] .arduboy-case-well {height:min(420px,max(240px,57dvh))}
+@media (max-height:470px) and (orientation:landscape) {
+ .lagunita-lakeshore :is(.arduboy-case-well,[data-pocket-compact]) {height:min(250px,max(188px,69dvh))}
+ .lagunita-lakeshore[data-lake-embedded] .arduboy-case-well {height:min(224px,max(185px,67dvh))}
+ .lagunita-lakeshore :is(figcaption,footer){font-size:.7rem}
+}

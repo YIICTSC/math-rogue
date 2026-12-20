@@ -27,7 +27,7 @@ jobs:
           sh scripts/build-lagunita-lakeshore.sh /tmp/lag-first.wasm
           sh scripts/build-lagunita-lakeshore.sh /tmp/lag-two.wasm
           cmp /tmp/lag-first.wasm /tmp/lag-two.wasm
-          if test -f public/arcade/lagunita-lakeshore/core.wasm; then cmp /tmp/lag-first.wasm public/arcade/lagunita-lakeshore/core.wasm; fi
+          cmp /tmp/lag-first.wasm public/arcade/lagunita-lakeshore/core.wasm
           sha256sum /tmp/lag-first.wasm
       - name: Compare with upstream function and replay real authored layouts
         run: |
@@ -40,3 +40,33 @@ jobs:
         with:
           name: lagunita-kernel
           path: /tmp/lag-first.wasm
+  browser:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/lagunita-lakeshore
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium and fixture tools
+        run: |
+          npm install --prefix /tmp/lagunita-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/lagunita-fixture/node_modules node_modules
+          /tmp/lagunita-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play real town routes using physical-layout controls in five viewports
+        env:
+          LAGUNITA_PROOF: /tmp/lagunita-proof
+        run: node scripts/test-lagunita-lakeshore-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lagunita-lakeshore-cabinet
+          path: /tmp/lagunita-proof
+          if-no-files-found: ignore
