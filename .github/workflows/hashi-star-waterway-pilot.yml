@@ -1,0 +1,110 @@
+name: Hashi Star Waterway licensed pilot proof
+on:
+  push:
+    branches: [codex/hashi-star-waterway-pilot, codex/mini-game-rush-audio-visual-53-hashi]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/sebastian-nowozin-hashi
+            public/arcade/hashi-star-waterway
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify upstream bytes and puzzle scope
+        run: |
+          src='https://gitlab.com/nowozin/hashiarduboy/-/raw/7b871d3c943987da7b250dbf6fbcff255d4bfc6e'
+          for name in LICENSE hashiArduboy/hashi.cpp hashiArduboy/bridgeenum.cpp README.md; do
+            curl -fSsL --retry 3 --user-agent 'Mozilla/5.0' "$src/$name" > "/tmp/up-${name##*/}"
+          done
+          test "$(git hash-object /tmp/up-LICENSE)" = ed02e17cfecb42704195a1e7142bc99ee8217a98
+          test "$(git hash-object /tmp/up-hashi.cpp)" = c9477642c76c06b6df860153784f3937758e46e7
+          test "$(git hash-object /tmp/up-bridgeenum.cpp)" = 24cc1f8281b0d7d8caa6f9323ac7c4a9d19a3e98
+          test "$(git hash-object /tmp/up-README.md)" = d1b5aa64d1ca54b14ed304d1b83acaa1925ad3bc
+          grep -F '144 puzzles created by' /tmp/up-README.md
+          grep -F 'Vegard Hanssen' /tmp/up-README.md
+          sed -n '68,141p' /tmp/up-hashi.cpp | grep -F 'is_solution_connected'
+          sed -n '143,170p' /tmp/up-bridgeenum.cpp | grep -F 'intersects_with'
+          cmp /tmp/up-LICENSE public/arcade/hashi-star-waterway/COPYING.txt
+          cmp /tmp/up-LICENSE vendor/sebastian-nowozin-hashi/COPYING.txt
+      - name: Rebuild freestanding WASM byte-for-byte
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/sebastian-nowozin-hashi/waterway.cpp
+          CLANGXX=clang++-18 sh scripts/build-hashi-star-waterway.sh /tmp/hashi.wasm
+          CLANGXX=clang++-18 sh scripts/build-hashi-star-waterway.sh /tmp/repeat.wasm
+          cmp /tmp/hashi.wasm /tmp/repeat.wasm
+          sha256sum /tmp/hashi.wasm
+          git hash-object /tmp/hashi.wasm
+          cmp /tmp/hashi.wasm public/arcade/hashi-star-waterway/core.wasm
+          node scripts/test-hashi-star-waterway-wasm.mjs /tmp/hashi.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/hashi-star-waterway
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: |
+          npm install --prefix /tmp/hashi-pilot --no-package-lock --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/hashi-pilot/node_modules node_modules
+          /tmp/hashi-pilot/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play authentic bridges at five dimensions
+        env:
+          HASHI_PROOF: /tmp/hashi-proof
+        run: node scripts/test-hashi-star-waterway-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hashi-star-waterway-cabinet
+          path: /tmp/hashi-proof
+          if-no-files-found: ignore
+
+  natural-hashi:
+    if: github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-53-hashi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/arcade
+            public/licenses
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Play the seven real Hashi-specific Rush scenarios
+        env:
+          POCKET_NATURAL_ONLY: hashi
+          QA_OUTPUT: /tmp/hashi-rush-proof
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hashi-natural-rush-cabinet
+          path: /tmp/hashi-rush-proof/*.png
+          if-no-files-found: ignore

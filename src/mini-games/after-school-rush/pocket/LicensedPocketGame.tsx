@@ -19,6 +19,7 @@ import { TrollyFishPilot } from './trolly-fish/TrollyFishPilot';
 import { FastAuroraCircuitPilot } from './fast-aurora-circuit/FastAuroraCircuitPilot';
 import { FarkleClassroomDice } from './farkle-classroom-dice/FarkleClassroomDice';
 import { PoopPanicPuddlePark } from './poop-panic-puddle-park/PoopPanicPuddlePark';
+import { HashiStarWaterwayPilot } from './hashi-star-waterway/HashiStarWaterwayPilot';
 import { CatacombArchive } from './catacomb-archive/CatacombArchive';
 import { RiftGlowlane } from './rift-glowlane/RiftGlowlane';
 import { MysticBalloonCanopyPilot } from './mystic-balloon-canopy-lab/MysticBalloonCanopyPilot';
@@ -52,7 +53,7 @@ import { ReverseMermaidHockeyPilot } from './reverse-mermaid-hockey/ReverseMerma
 import { KnightMovePilot } from './knight-move/KnightMovePilot';
 import { RingPuzzlePilot } from './ring-puzzle/RingPuzzlePilot';
 import BreakoutVPilot from './breakout-v/BreakoutVPilot';
-import { HOLLOW_KEY, BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, CLOUD_KEY, ROOFTOP_KEY, MAZE_KEY, JOINERY_KEY, GREENHOUSE_KEY, STARCROSS_KEY, RALLY_KEY, MONTANA_KEY, POCKETCHI_KEY, SKIING_KEY, LOGIX_KEY, KNIGHT_KEY, HOCKEY_KEY, RING_KEY, PACKER_KEY, FLOOR_FALL_KEY, STELLAR_KEY, INCHER_KEY, GO_HOME_SPECIMEN_KEY, TILES_MOSAIC_KEY, STAR_PEG_KEY, DAZZLE_GLASSWIND_KEY, JUMP_BOY_2_KEY, TACKLE_BOX_KEY, UNDERTOW_BEACON_KEY, LAGUNITA_LAKESHORE_KEY, OCTET_NIGHT_KEY, ARDUDEMON_STARVAULT_KEY, BANANA_ROCKER_BALANCE_KEY, ARDUBUGGY_LUNAR_RELAY_KEY, JELLIBOI_LANTERN_TIDE_KEY, BUCK_CLOCKWORK_KEY, PIXELPORTAL_TIDAL_ARCHES_KEY, DOWNDRAFT_SHAFT_KEY, TROLLY_FISH_CURRENT_KEY, MICROTD_GARDEN_LAB_KEY, FANTASY_RAMPAGE_FOUR_LIGHTS_KEY, ESCAPER_DROID_MIRROR_ARCHIVE_KEY, SIRENE_TIDE_LANTERN_KEY, GERMAN_WHIST_LANTERN_LIBRARY_KEY, MYSTIC_BALLOON_CANOPY_LAB_KEY, RIFT_GLOWLANE_KEY, CATACOMB_ARCHIVE_KEY, POOP_PANIC_PUDDLE_PARK_KEY, FARKLE_KEY, FAST_AURORA_CIRCUIT_KEY, CLOUD_TRIAL_SEED, ROOFTOP_TRIAL_SEED, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
+import { HOLLOW_KEY, BREAKOUT_KEY, FLAPPY_KEY, WATERLINE_KEY, PAWN_KEY, CLOUD_KEY, ROOFTOP_KEY, MAZE_KEY, JOINERY_KEY, GREENHOUSE_KEY, STARCROSS_KEY, RALLY_KEY, MONTANA_KEY, POCKETCHI_KEY, SKIING_KEY, LOGIX_KEY, KNIGHT_KEY, HOCKEY_KEY, RING_KEY, PACKER_KEY, FLOOR_FALL_KEY, STELLAR_KEY, INCHER_KEY, GO_HOME_SPECIMEN_KEY, TILES_MOSAIC_KEY, STAR_PEG_KEY, DAZZLE_GLASSWIND_KEY, JUMP_BOY_2_KEY, TACKLE_BOX_KEY, UNDERTOW_BEACON_KEY, LAGUNITA_LAKESHORE_KEY, OCTET_NIGHT_KEY, ARDUDEMON_STARVAULT_KEY, BANANA_ROCKER_BALANCE_KEY, ARDUBUGGY_LUNAR_RELAY_KEY, JELLIBOI_LANTERN_TIDE_KEY, BUCK_CLOCKWORK_KEY, PIXELPORTAL_TIDAL_ARCHES_KEY, DOWNDRAFT_SHAFT_KEY, TROLLY_FISH_CURRENT_KEY, MICROTD_GARDEN_LAB_KEY, FANTASY_RAMPAGE_FOUR_LIGHTS_KEY, ESCAPER_DROID_MIRROR_ARCHIVE_KEY, SIRENE_TIDE_LANTERN_KEY, GERMAN_WHIST_LANTERN_LIBRARY_KEY, MYSTIC_BALLOON_CANOPY_LAB_KEY, RIFT_GLOWLANE_KEY, CATACOMB_ARCHIVE_KEY, HASHI_STAR_WATERWAY_KEY, POOP_PANIC_PUDDLE_PARK_KEY, FARKLE_KEY, FAST_AURORA_CIRCUIT_KEY, CLOUD_TRIAL_SEED, ROOFTOP_TRIAL_SEED, FLAPPY_TRIAL_SEED, WATERLINE_TRIAL_SEED, PAWN_TRIAL_SEED, HOLLOW_TRIAL_SCORE, type WavePocketKey } from './licensedEntries';
 import type {LanguageMode} from '../../../types';
 import { gameText } from '../copy';
 import type {PocketPalette} from './appearance';
@@ -157,6 +158,9 @@ export function LicensedPocketGame({id,onBack,embedded=false,paused,seed,palette
     <PoopPanicPuddlePark onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
       onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} getSfxLevel={getNativeSfxLevel}
       renderDevice={props=><PocketDeviceFrame {...props} controlsLabel={gameText(languageMode,['ゲーム操作','Game controls','ゲームそうさ'])}/>}/>:
+   id===HASHI_STAR_WATERWAY_KEY?
+    <HashiStarWaterwayPilot onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
+     getSfxLevel={getNativeSfxLevel} onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore} hostOwnsDeadline/>:
    id===CATACOMB_ARCHIVE_KEY?
     <CatacombArchive onBack={onBack} embedded={embedded} paused={paused} palette={palette} languageMode={languageMode}
      getSfxLevel={getNativeSfxLevel} hostOwnsDeadline onPlayable={onPlayable} onTrialEnd={onTrialEnd} onScore={onScore}

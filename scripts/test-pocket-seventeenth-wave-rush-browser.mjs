@@ -18,6 +18,7 @@ import {farkleDriver} from './fixtures/farkle-rush-driver.mjs';
 import {puddleParkDriver} from './fixtures/puddle-park-rush-driver.mjs';
 import {tideDriver} from './fixtures/sirene-tide-rush-browser-driver.mjs';
 import {glowlaneDriver} from './fixtures/rift-rush-browser-driver.mjs';
+import {observeWaterway,solveWaterway} from './fixtures/hashi-star-waterway-route.mjs';
 import {catacombDriver} from './fixtures/catacomb-rush-browser-driver.mjs';
 import {bananaRockerRushDriver} from './fixtures/banana-rocker-rush-browser-driver.mjs';
 import {lunarInput,lunarMarks} from './fixtures/ardubuggy-lunar-relay-route.mjs';
@@ -114,10 +115,11 @@ try {
   {id:'yard/pocket-poop-panic-puddle-park',shell:'.poop-panic-puddle-park',type:'puddle',attr:'data-park-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-park-control',title:'[data-park-scene="cover"]',titleName:'Poop Panic',author:'inajob'},
   {id:'lab/pocket-rift-glowlane',shell:'.rift-glowlane',type:'rift',attr:'data-rift-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-rift-control',title:'[data-rift-scene="cover"]',titleName:'Rift',author:'sub1inear'},
   {id:'lab/pocket-farkle-classroom-dice',shell:'.farkle-classroom-dice',type:'farkle',attr:'data-dice-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-dice-control',title:'[data-dice-scene="cover"]',titleName:'Farkle',author:'Press Play On Tape'},
+  {id:'lab/pocket-hashi-star-waterway',shell:'.hashi-star-waterway',type:'hashi',attr:'data-hs-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-hs-control',title:'[data-hs-phase="0"]',titleName:'Hashi',author:'Sebastian Nowozin'},
   {id:'lab/pocket-catacomb-archive',shell:'.catacomb-archive',type:'catacomb',attr:'data-archive-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-archive-control',title:'[data-archive-scene="cover"]',titleName:'Catacombs of the Damned',author:'James Howard'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana','lunar','microtd','fourlights','escaper','fast','sirene','whist','canopy','rift','puddle','farkle','catacomb','hashi'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -214,6 +216,11 @@ try {
   [844,390,true,false,catacombMode,false,true],[390,844,true,false,catacombMode,false,true,true],
   [320,568,true,false,catacombMode,true],[390,844,true,false,catacombMode,true,false,true],
   [414,896,true,false,catacombMode,true,true,false]);
+ const hashiMode=modes.find(mode=>mode.type==='hashi');
+ pairs.push([1280,800,false,true,hashiMode,false],[568,320,true,true,hashiMode,false],
+  [844,390,true,false,hashiMode,false,false,false],[390,844,true,false,hashiMode,false,true,false],
+  [320,568,true,false,hashiMode,true],[390,844,true,false,hashiMode,true,false,true],
+  [414,896,true,false,hashiMode,true,true,false]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -366,6 +373,12 @@ try {
   const park=puddleParkDriver({host,reach,hold,tick:ms=>p.clock.runFor(ms)});
   const parkSave='learning-rogue:poop-panic-puddle-park:v1';
   const parkRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),parkSave);
+  const hashiKey='learning-rogue:hashi-star-waterway:v1';
+  const hashiSaved=()=>p.evaluate(k=>localStorage.getItem(k),hashiKey);
+  const hsExpect=(k,n)=>reach(async()=>await attr(k)===String(n),'Waterway '+k+'='+n);
+  const hsPress=bit=>tap(bit,54);
+  const hsState=()=>observeWaterway(host);
+  const hsPlay=until=>solveWaterway({observe:hsState,press:hsPress,until});
   const fossil=catacombDriver({host,hold,reach});
   const fossilSave='learning-rogue:catacomb-archive:v1';
   const fossilRecord=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),fossilSave);
@@ -871,6 +884,39 @@ try {
     if(activeTimeout){await park.pulse(32,72);await park.want('help',1);}
    }
    assert.equal(await parkRecord(),null,'short park cannot advance separate full-route save');
+  }else if(mode.type==='hashi'){
+   await hsExpect('phase',2);await hsExpect('trial',1);await host.focus();
+   assert.equal((await hsState()).islands.length,4);assert.equal((await hsState()).bridges.length,4);
+   assert.equal(await saved(),null);assert.equal(await attr('qualified'),null);
+   if(unqualified){
+    if(browseOnly){
+     await hsPress(2);await hsExpect('cursor',1);await hsPress(32);await hsExpect('event',5);await hsExpect('refused',1);
+     await hsExpect('moves',0);
+    }else if(activeTimeout){
+     await hsPress(16);await hsExpect('marks',1);await hsExpect('filled',0);assert.equal(await saved(),null);
+     await hsPress(32);await hsExpect('moves',2);await hsExpect('event',2);
+    }
+    await hsExpect('marks',0);assert.equal(await saved(),null);assert.equal(await attr('qualified'),null);
+   }else{
+    await hsPress(16);await hsExpect('marks',1);await hsExpect('filled',0);
+    assert.equal(await attr('qualified'),null);assert.equal(await saved(),null,'one incomplete island is not a discovery');
+    await hsPlay(status=>status.qualified);
+    await hsExpect('qualified',true);await hsExpect('filled',1);await hsExpect('marks',3);await hsExpect('phase',2);
+    await reach(async()=>!!(await saved()),'a genuinely completed island unlocks the Waterway');
+    assert.deepEqual(await saved(),{best:0});
+    await proof('rush-completed-island-kana');
+    if(wins){
+     await hsPlay();await hsExpect('phase',4);await hsExpect('filled',4);await hsExpect('connected',1);await hsExpect('degree-ok',1);
+    }else if(activeTimeout){
+     const before=(await hsState()).bridges;
+     await hsPress(16);await hsExpect('event',3);await hsExpect('refused',1);
+     assert.deepEqual((await hsState()).bridges,before,'capacity rejection cannot change the board');
+    }else{
+     await hsPress(32);await hsExpect('marks',2);await hsExpect('filled',0);
+     assert.deepEqual(await saved(),{best:0},'earned island discovery survives an intentional removal');
+    }
+   }
+   assert.equal(await hashiSaved(),null,'short Waterway does not advance its separately-authored full save');
   }else if(mode.type==='catacomb'){
    await fossil.expect('scene','gallery');await fossil.expect('phase',0);await host.focus();
    assert.equal(await fossil.num('trial'),1);assert.equal(await fossil.num('wanted'),2);assert.equal(await fossil.num('taken'),0);assert.equal(await saved(),null);
@@ -1479,6 +1525,12 @@ try {
    assert(dt>=5000&&dt<10_000,'native loss must occur inside the coherent 10-second host watchdog: '+dt);
    assert.equal(await park.get('qualified'),unqualified?0:1);
   }
+  if(mode.type==='hashi'&&!wins){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   assert.equal(outcome,'time');assert(dt>=25_500&&dt<=27_000,'real 26-second waterway clock: '+dt);
+   await hsExpect('phase',2);assert.equal(await attr('qualified'),unqualified?null:'true');
+   assert.equal(await v('marks'),unqualified?0:activeTimeout?3:2);
+  }
   if(mode.type==='catacomb'&&!wins){
    const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
    assert.equal(outcome,'time');assert(dt>=25_500&&dt<=27_000,'26-second archive host deadline: '+dt);
@@ -1643,7 +1695,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='farkle'?(activeTimeout?'real invalid selected faces':browseOnly?'real valid preview and score table without committing':'untouched notebook')+' expired on time and stayed locked':mode.type==='puddle'?(activeTimeout?'real movement to far edge, no pickup':browseOnly?'real instructions and steering without pickup':'untouched park')+' reached a native loss and stayed locked':mode.type==='catacomb'?(activeTimeout?'actual empty-floor excavation':browseOnly?'survey map and real movement only':'untouched archive')+' timed out and stayed locked':mode.type==='rift'?(activeTimeout?'actual wrong-facing scan':browseOnly?'B-strafe and ordinary turn only':'untouched route')+' timed out and stayed locked':mode.type==='canopy'?(activeTimeout?'a real jump without B falls':browseOnly?'held ground-only B uses no air and times out':'idle at the starting terrace times out')+' and the library remains locked':mode.type==='fast'?(browseOnly?'dry B press':activeTimeout?'real brake only':'idle')+' missed the native course and stayed locked':mode.type==='whist'?(activeTimeout?'two genuine draft tricks, no scored submission':browseOnly?'selection, rules and discarded submit only':'untouched cards')+' timed out and stayed locked':mode.type==='sirene'?(activeTimeout?'real hazard deficit before lighting; locked':browseOnly?'actual held cancel and weak flash hit no lamp; timed out and locked':'untouched dive timed out and locked'):mode.type==='escaper'?(browseOnly?'real key only, inspection and room restart':activeTimeout?'mismatched diamond key refused':'idle')+' timed out and remained locked':mode.type==='fourlights'?(browseOnly?'selection and score comparison only':'untouched')+' timed out and stayed locked':mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='hashi'?(activeTimeout?'actual partial bridge then undo':browseOnly?'actual empty removal after cursor selection':'untouched canals')+' timed out and left Waterway locked':mode.type==='farkle'?(activeTimeout?'real invalid selected faces':browseOnly?'real valid preview and score table without committing':'untouched notebook')+' expired on time and stayed locked':mode.type==='puddle'?(activeTimeout?'real movement to far edge, no pickup':browseOnly?'real instructions and steering without pickup':'untouched park')+' reached a native loss and stayed locked':mode.type==='catacomb'?(activeTimeout?'actual empty-floor excavation':browseOnly?'survey map and real movement only':'untouched archive')+' timed out and stayed locked':mode.type==='rift'?(activeTimeout?'actual wrong-facing scan':browseOnly?'B-strafe and ordinary turn only':'untouched route')+' timed out and stayed locked':mode.type==='canopy'?(activeTimeout?'a real jump without B falls':browseOnly?'held ground-only B uses no air and times out':'idle at the starting terrace times out')+' and the library remains locked':mode.type==='fast'?(browseOnly?'dry B press':activeTimeout?'real brake only':'idle')+' missed the native course and stayed locked':mode.type==='whist'?(activeTimeout?'two genuine draft tricks, no scored submission':browseOnly?'selection, rules and discarded submit only':'untouched cards')+' timed out and stayed locked':mode.type==='sirene'?(activeTimeout?'real hazard deficit before lighting; locked':browseOnly?'actual held cancel and weak flash hit no lamp; timed out and locked':'untouched dive timed out and locked'):mode.type==='escaper'?(browseOnly?'real key only, inspection and room restart':activeTimeout?'mismatched diamond key refused':'idle')+' timed out and remained locked':mode.type==='fourlights'?(browseOnly?'selection and score comparison only':'untouched')+' timed out and stayed locked':mode.type==='microtd'?(browseOnly?'paid placement only':activeTimeout?'launched wave without sigils':'untouched')+' remained locked':mode.type==='lunar'?(browseOnly?'real accelerate, blank scan and dry hop':'idle')+' missed the native survey and remained locked':mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -1780,6 +1832,27 @@ try {
     await act(back);await card.waitFor();
     await reach(()=>card.evaluate(el=>el===document.activeElement),'genuine full return focuses this park card');
     await act(card);await park.want('scene','cover');await park.want('unlocked',2);
+   }
+  }else if(mode.type==='hashi'){
+   assert.equal(await hashiSaved(),null);
+   assert.equal(await host.locator('header button').count(),0,'only the shared wrapper has a Return button');
+   assert.equal(await host.locator('a[href$="SOURCE.txt"]').count(),1);
+   await host.focus();await hsPress(16);await hsExpect('phase',1);await hsPress(16);await hsExpect('phase',2);await hsExpect('trial',0);
+   await hsExpect('stage',0);assert.equal((await hsState()).islands.length,6);assert.equal((await hsState()).bridges.length,7);
+   if(wins){
+    await hsPlay();await hsExpect('phase',4);await hsExpect('filled',6);await hsExpect('connected',1);await hsExpect('degree-ok',1);
+    assert.equal(await hashiSaved(),'2');await reach(async()=>(await saved()).best===361,'playing the full board records its own real best');
+    await hsPress(16);await hsExpect('stage',1);await hsExpect('phase',2);
+    if(!touch){
+     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);await hsExpect('phase',0);await hsExpect('open',2);
+     await host.focus();await hsPress(16);await hsExpect('phase',1);await hsPress(2);await hsExpect('selected',1);
+     await hsPress(16);await hsExpect('stage',1);await hsPlay();await hsExpect('phase',4);assert.equal(await hashiSaved(),'3');
+     await hsPress(16);await hsExpect('stage',2);await hsPress(8);await hsExpect('cursor',3);await hsPress(16);await hsExpect('moves',1);
+     await hsPress(2);await hsPress(2);await hsExpect('cursor',5);await hsPress(16);await hsExpect('event',4);
+     assert.equal(await v('moves'),1);assert.equal(await v('refused'),1);assert.equal((await hsState()).bridges[5][2],0);
+     assert.equal(await attr('qualified'),null,'a crossed attempt never qualifies an incomplete playable board');
+     await proof('full-crossing-rejected-kana');await hsPress(1);await hsPress(1);await hsPress(32);await hsExpect('marks',0);
+    }
    }
   }else if(mode.type==='catacomb'){
    assert.equal(await fossilRecord(),null,'full archive save has not been written');

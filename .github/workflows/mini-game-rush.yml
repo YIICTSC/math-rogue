@@ -100,6 +100,11 @@ on:
       - 'scripts/fixtures/rift-rush-browser-driver.mjs'
       - 'vendor/sublinear-rift/**'
       - 'public/arcade/rift-glowlane/**'
+      - 'scripts/test-hashi-star-waterway-*.mjs'
+      - 'scripts/build-hashi-star-waterway.sh'
+      - 'scripts/fixtures/hashi-star-waterway-route.mjs'
+      - 'vendor/sebastian-nowozin-hashi/**'
+      - 'public/arcade/hashi-star-waterway/**'
       - 'scripts/test-catacomb-archive-*.mjs'
       - 'scripts/catacomb-archive-build.sh'
       - 'scripts/fixtures/catacomb-archive-route.mjs'
@@ -221,6 +226,7 @@ jobs:
       - run: node scripts/test-jelliboi-pilot-wasm.mjs public/arcade/jelliboi-pilot/core.wasm
       - run: node scripts/test-escaper-droid-archive-wasm.mjs public/arcade/escaper-droid-mirror-archive/core.wasm
       - run: node scripts/test-fast-aurora-circuit-wasm.mjs public/arcade/fast-aurora-circuit/core.wasm
+      - run: node scripts/test-hashi-star-waterway-wasm.mjs public/arcade/hashi-star-waterway/core.wasm
       - run: node scripts/test-mystic-balloon-canopy-wasm.mjs public/arcade/mystic-balloon-canopy-lab/core.wasm
       - run: node scripts/test-ardubuggy-lunar-relay-wasm.mjs public/arcade/ardubuggy-lunar-relay/core.wasm
       - run: node scripts/test-trolly-fish-pilot-wasm.mjs public/arcade/trolly-fish-pilot/core.wasm
@@ -308,6 +314,8 @@ jobs:
             public/arcade/poop-panic-puddle-park
             vendor/sublinear-rift
             public/arcade/rift-glowlane
+            vendor/sebastian-nowozin-hashi
+            public/arcade/hashi-star-waterway
             vendor/james-howard-catacombs
             public/arcade/catacomb-archive
             vendor/ppot-german-whist
@@ -534,6 +542,33 @@ jobs:
           CLANGXX=clang++-18 sh scripts/catacomb-archive-build.sh "$RUNNER_TEMP/catacomb.wasm"
           cmp "$RUNNER_TEMP/catacomb.wasm" public/arcade/catacomb-archive/core.wasm
           node scripts/test-catacomb-archive-native.mjs "$RUNNER_TEMP/catacomb-native" "$RUNNER_TEMP/catacomb.wasm" "$RUNNER_TEMP/catacomb-source"
+
+      - name: Verify scoped Hashi MIT author bytes and excluded original boards
+        run: |
+          src='https://gitlab.com/nowozin/hashiarduboy/-/raw/7b871d3c943987da7b250dbf6fbcff255d4bfc6e'
+          for name in LICENSE hashiArduboy/hashi.cpp hashiArduboy/bridgeenum.cpp README.md; do
+            curl -fSsL --retry 3 --user-agent 'Mozilla/5.0' "$src/$name" > "$RUNNER_TEMP/up-${name##*/}"
+          done
+          test "$(git hash-object $RUNNER_TEMP/up-LICENSE)" = ed02e17cfecb42704195a1e7142bc99ee8217a98
+          test "$(git hash-object $RUNNER_TEMP/up-hashi.cpp)" = c9477642c76c06b6df860153784f3937758e46e7
+          test "$(git hash-object $RUNNER_TEMP/up-bridgeenum.cpp)" = 24cc1f8281b0d7d8caa6f9323ac7c4a9d19a3e98
+          test "$(git hash-object $RUNNER_TEMP/up-README.md)" = d1b5aa64d1ca54b14ed304d1b83acaa1925ad3bc
+          grep -F '144 puzzles created by' $RUNNER_TEMP/up-README.md
+          grep -F 'Vegard Hanssen' $RUNNER_TEMP/up-README.md
+          sed -n '68,141p' $RUNNER_TEMP/up-hashi.cpp | grep -F 'is_solution_connected'
+          sed -n '143,170p' $RUNNER_TEMP/up-bridgeenum.cpp | grep -F 'intersects_with'
+          cmp $RUNNER_TEMP/up-LICENSE public/arcade/hashi-star-waterway/COPYING.txt
+          cmp $RUNNER_TEMP/up-LICENSE vendor/sebastian-nowozin-hashi/COPYING.txt
+      - name: Rebuild Hashi WASM byte-for-byte
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/sebastian-nowozin-hashi/waterway.cpp
+          CLANGXX=clang++-18 sh scripts/build-hashi-star-waterway.sh $RUNNER_TEMP/hashi.wasm
+          CLANGXX=clang++-18 sh scripts/build-hashi-star-waterway.sh $RUNNER_TEMP/repeat.wasm
+          cmp $RUNNER_TEMP/hashi.wasm $RUNNER_TEMP/repeat.wasm
+          sha256sum $RUNNER_TEMP/hashi.wasm
+          git hash-object $RUNNER_TEMP/hashi.wasm
+          cmp $RUNNER_TEMP/hashi.wasm public/arcade/hashi-star-waterway/core.wasm
+          node scripts/test-hashi-star-waterway-wasm.mjs $RUNNER_TEMP/hashi.wasm
 
   verify:
     name: verify

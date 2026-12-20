@@ -1,0 +1,24 @@
+.hashi-star-waterway {
+ min-width:0; width:min(100%,44rem); max-width:100%; margin-inline:auto; display:grid; gap:.45rem;
+ color: #eee9c9; background:#183238; border-radius:14px; padding:.35rem .6rem .65rem;
+ box-sizing:border-box; text-align:center; outline-offset:-2px;
+}
+.hashi-star-waterway header {display:flex;align-items:center;justify-content:center;gap:.45rem;min-width:0}
+.hashi-star-waterway h1 {font-size:clamp(.83rem,2.9vw,1.15rem);line-height:1.2;margin:.1rem 0}
+.hashi-star-waterway figure {display:grid;gap:.35rem;margin:0;min-width:0}
+.hashi-star-waterway .arduboy-case-well {justify-self:center; height:min(510px,max(280px,66dvh));min-width:0}
+.hashi-star-waterway .arduboy-display canvas {display:block;aspect-ratio:2/1;width:100%;height:auto;image-rendering:pixelated}
+.hashi-star-waterway .arduboy-control {touch-action:none}
+.hashi-star-waterway :is(figcaption,footer) {font-size:.76rem;line-height:1.3;min-width:0}
+.hashi-star-waterway figcaption {min-height:2em;align-content:center;text-wrap:balance}
+.hashi-star-waterway footer a {color:#f3d697}
+.hashi-star-waterway[data-hs-embedded] {padding:.1rem .25rem .25rem}
+.hashi-star-waterway[data-hs-embedded] .arduboy-case-well {height:min(420px,max(240px,57dvh))}
+@media (max-height:470px) and (orientation:landscape) {
+ .hashi-star-waterway :is(.arduboy-case-well,[data-pocket-compact]) {height:min(250px,max(188px,69dvh))}
+ .hashi-star-waterway[data-hs-embedded] .arduboy-case-well {height:min(224px,max(185px,67dvh))}
+ .hashi-star-waterway :is(figcaption,footer){font-size:.7rem}
+}
+
+.hashi-star-waterway footer button{margin-inline-start:.4rem; min-height:2em; color:inherit; font:inherit}
+.hashi-star-waterway button:focus-visible{outline:2px solid #fff5d2; outline-offset:2px}
