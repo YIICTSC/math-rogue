@@ -906,6 +906,9 @@ try {
     await beat.at(first-1);await tap(32,45);
    }else if(!unqualified&&wins){
     await beat.fullChart();assert.equal(await beat.number('hit'),8);
+    // The final note precedes a short musical tail; advance the real native
+    // cadence before waiting for the shell under the paused browser clock.
+    await beat.expect('phase',1);
    }else if(!unqualified){
     if(activeTimeout){
      await beat.at(first+12);
