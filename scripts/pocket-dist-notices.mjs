@@ -63,6 +63,9 @@ export const pocketDistributions = [
   { core: 'arcade/santas-happy-little-packer/core.wasm', required: true, notices: [
     'arcade/santas-happy-little-packer/COPYING.txt', 'arcade/santas-happy-little-packer/SOURCE.txt', 'arcade/santas-happy-little-packer/BUILD.txt',
   ] },
+  { core: 'arcade/floor-fall-pilot/core.wasm', required: true, notices: [
+    'arcade/floor-fall-pilot/LICENSE.txt', 'arcade/floor-fall-pilot/SOURCE.txt', 'arcade/floor-fall-pilot/BUILD.txt',
+  ] },
 ];
 
 export const pocketNoticePaths = new Set(pocketDistributions.flatMap(({notices}) => notices));

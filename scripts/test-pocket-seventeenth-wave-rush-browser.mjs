@@ -40,6 +40,7 @@ try {
   {id:'gym/pocket-reverse-mermaid-hockey',shell:'.reverse-mermaid-hockey',type:'hockey',attr:'data-hockey-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-hockey-button',title:'[data-hockey-page="cover"]',titleName:'Reverse Mermaid Hockey',author:'TEAM a.r.g.'},
   {id:'lab/pocket-knight-move',shell:'.knight-move-pilot',type:'knight',attr:'data-knight-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-knight-button',title:'[data-knight-phase="0"]',titleName:'Knight Move',author:'OBONO'},
   {id:'lab/pocket-ring-puzzle',shell:'.ring-puzzle-pilot',type:'ring',attr:'data-ring-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-ring-control',title:'[data-ring-phase="0"]',titleName:'Ring Puzzle',author:'Skuratovich Sergey'},
+  {id:'lab/pocket-floor-fall',shell:'.floor-fall-pilot',type:'floor',attr:'data-floor-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-floor-control',title:'[data-floor-phase="0"]',titleName:'Floor Fall',author:'Pharap'},
   {id:'lab/pocket-santa-packer',shell:'.starlight-packer',type:'packer',attr:'data-packer-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-packer-button',title:'[data-packer-page="cover"]',titleName:"Santa's Happy Little Packer",author:'Erwin Ried'},
   {id:'lab/pocket-logix',shell:'.logix-pilot',type:'logix',attr:'data-logix-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-logix-button',title:'[data-logix-phase="0"]',titleName:'Logix',author:'Filmote'},
  ];
@@ -248,6 +249,20 @@ try {
    await reach(async()=>await v('outcome')===(wins?1:-1),wins?'actual two-diamond finish':'real hole fall');
    if(wins)assert.equal(await v('beacons'),2);
    assert.equal(await p.evaluate(()=>localStorage.getItem('learning-rogue:knight-move:v1')),null,'Rush does not alter full-edition stage progress');
+  }else if(mode.type==='floor'){
+   await reach(async()=>await v('phase')===2,'actual FloorFall trial LCD');
+   assert.equal(await v('total'),2);
+   await tap(2);await reach(async()=>await v('lit')===1,'step on first switch');
+   await tap(2);await reach(async()=>await v('moves')===2,'on one-use floor');
+   assert.equal((await attr('board')).split(',')[12],'1','arrival does not spend the floor');
+   if(wins){
+    await tap(2);await reach(async()=>await v('phase')===3&&await v('lit')===2,'native both-lamps clear');
+   }else{
+    await tap(1);await reach(async()=>await v('lit')===0,'revisiting toggles the first switch off');
+    assert.equal((await attr('board')).split(',')[12],'0','departure spends the floor');
+    await tap(2);await reach(async()=>await v('phase')===4,'actual fall into broken floor');
+   }
+   assert.equal(await p.evaluate(()=>localStorage.getItem('learning-rogue:floor-fall:v1')),null,'Rush does not write full expedition progress');
   }else if(mode.type==='ring'){
    await reach(async()=>await v('phase')===2,'actual ring trial LCD');
    assert.equal(await v('side'),3);
@@ -288,6 +303,7 @@ try {
   const verdict=p.locator(wins?'.asr-verdict[data-outcome="clear"]':'.asr-verdict:is([data-outcome="mistake"],[data-outcome="time"])');
   if(!wins)await reach(()=>verdict.isVisible(),'ordinary time-limit failure',2600);
   await verdict.waitFor();
+  if(mode.type==='floor'&&!wins)assert.equal(await verdict.getAttribute('data-outcome'),'mistake','a native fall is not an artificial timeout');
   if(mode.type==='packer'&&!wins){
    assert.equal(await verdict.getAttribute('data-outcome'),'time','an unfinished Packer loses only to the Rush time limit');
    const dt=await p.evaluate(()=>performance.now())-playAt;
@@ -337,6 +353,15 @@ try {
    assert.equal(await p.evaluate(()=>localStorage.getItem('learning-rogue:knight-move:v1')),'2');
    assert.deepEqual(await saved(),{best:1});
    await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===2,'next original route unlocked');
+  }else if(mode.type==='floor'){
+   await tap(16);await reach(async()=>await v('phase')===1,'full FloorFall shelf');
+   await tap(16);await reach(async()=>await v('phase')===2,'full original first board');
+   assert.equal(await v('x'),1,'independent full board');
+   for(const [i,dir] of [2,2,2,8,1].entries()){await tap(dir);await reach(async()=>await v('moves')===i+1,'full board movement '+i);}
+   await reach(async()=>await v('phase')===3&&await v('lit')===2,'first original board solved');
+   assert.equal(await p.evaluate(()=>localStorage.getItem('learning-rogue:floor-fall:v1')),'2');
+   assert((await saved()).best>0,'full score is written independently of Rush discovery');
+   await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===2,'next full board unlocked');
   }else if(mode.type==='ring'){
    await tap(16);await reach(async()=>await v('phase')===1,'full Ring Puzzle selection');
    await tap(16);await reach(async()=>await v('phase')===2&&await v('side')===4,'full 4×4 rather than the Rush 3×3');

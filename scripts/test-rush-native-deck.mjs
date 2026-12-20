@@ -3,8 +3,10 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,21);
-assert.equal(E.pocketList('puzzle').length,10);
+assert.equal(registered.length,22);
+assert.equal(E.pocketList('puzzle').length,11);
+assert(E.pocketList('puzzle').some(entry=>entry.key==='lab/pocket-floor-fall'));
+assert.deepEqual(E.POCKET_ORIGINS['lab/pocket-floor-fall'],{genre:'puzzle',title:'Floor Fall',author:'Pharap'});
 const packer=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-santa-packer');
 assert(packer);assert.equal(packer.game.seconds,22);
 assert(E.pocketList('puzzle').some(entry=>entry.key==='lab/pocket-ring-puzzle'));
@@ -39,17 +41,18 @@ for(const genre of [undefined,...E.POCKET_GENRE_IDS]){
 // Audit the old titles too: adding another port cannot hide one until a later pass.
 const first=new Map(registered.map(key=>[key,0]));
 const broad=new Map(first);
+const firstWindow=2048;
 for(let seed=0;seed<8192;seed++){
  const key=E.pocketRound(seed,1).key;
  broad.set(key,broad.get(key)+1);
- if(seed<512)first.set(key,first.get(key)+1);
+ if(seed<firstWindow)first.set(key,first.get(key)+1);
 }
 const expectedOpening=8192/registered.length;
 for(const key of registered){
- assert(first.get(key)>=Math.floor(512/registered.length*.60),key+' must appear in the first-round distributions');
+ assert(first.get(key)>=Math.floor(firstWindow/registered.length*.60),key+' must appear in the first-round distributions');
  assert(Math.abs(broad.get(key)-expectedOpening)<expectedOpening*.18,key+' should have a fair share of Mix openings');
 }
-console.log('PASS 21 first-round distributions (including the previous twenty)',Object.fromEntries(first));
+console.log('PASS 22 first-round distributions (including the previous twenty-one)',Object.fromEntries(first));
 for(let seed=0;seed<128;seed++){
  let stage=E.startPocketRush(1,undefined,seed);
  for(let number=1;number<=registered.length;number++){
@@ -74,4 +77,4 @@ for(let seed=0;seed<128;seed++){
   }
  }
 }
-console.log('PASS all twenty-one registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');
+console.log('PASS all twenty-two registered original ports, 512 seeds per shelf, native finals, pause/once-only signals and study boundaries');

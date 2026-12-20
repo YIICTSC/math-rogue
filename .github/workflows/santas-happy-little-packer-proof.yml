@@ -1,7 +1,7 @@
 name: Santa's Happy Little Packer license and puzzle proof
 on:
   push:
-    branches: [codex/pocket-santas-happy-little-packer, codex/mini-game-rush-native-twenty-one-packer]
+    branches: [codex/pocket-santas-happy-little-packer, codex/mini-game-rush-native-twenty-one-packer, codex/mini-game-rush-native-twenty-two-floor-fall]
 permissions:
   contents: read
 jobs:

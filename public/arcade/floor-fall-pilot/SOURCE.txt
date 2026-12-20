@@ -1,0 +1,15 @@
+Floor Fall / FloorFall — © 2021 Pharap (@Pharap)
+Rule source fixed at 939195e13fc2f8a32b5a459aa6b392a295632ca8:
+https://github.com/Pharap/FloorFall/blob/939195e13fc2f8a32b5a459aa6b392a295632ca8/FloorFall/src/States/GameplayState.cpp
+Exact license:
+https://github.com/Pharap/FloorFall/blob/939195e13fc2f8a32b5a459aa6b392a295632ca8/LICENSE
+Catalog: Puzzle/FloorFall.hex (identifier only; no ROM used).
+
+Modified by Learning Rogue: updatePlayer's bounds and justPressed order,
+stepOn (switch toggle; broken tile failure), stepOff (remaining durability),
+and the all-buttons-on predicate are adapted to a fixed-layout portable state
+machine and browser WASM ABI. New layouts, shell, art, audio and language;
+no original maps, graphic headers, bitmaps, fonts, ROM, external fonts, or
+hardware libraries. The upstream independently licensed Images materials
+(CC BY-NC-ND 4.0) and the referenced Button Trail project are excluded.
+Full Apache license text is adjacent. See BUILD.txt for reproducibility.

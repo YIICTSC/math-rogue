@@ -1,0 +1,73 @@
+name: FloorFall licensed native candidate
+on:
+  push:
+    branches: [codex/floor-fall-licensed-pilot, codex/mini-game-rush-native-twenty-two-floor-fall]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/pharap-floor-fall
+            public/arcade/floor-fall-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Compile both targets and check reproducible WASM
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/pharap-floor-fall/floor.cpp
+          sh scripts/build-floor-fall-pilot.sh /tmp/floor-a.wasm
+          sh scripts/build-floor-fall-pilot.sh /tmp/floor-b.wasm
+          cmp /tmp/floor-a.wasm /tmp/floor-b.wasm
+          sha256sum /tmp/floor-a.wasm
+          cmp /tmp/floor-a.wasm public/arcade/floor-fall-pilot/core.wasm
+      - name: Verify narrow license notice against pinned upstream
+        run: |
+          curl -fSsL --retry 3 https://raw.githubusercontent.com/Pharap/FloorFall/939195e13fc2f8a32b5a459aa6b392a295632ca8/LICENSE > /tmp/floor-upstream-license
+          cmp /tmp/floor-upstream-license public/arcade/floor-fall-pilot/LICENSE.txt
+          cmp /tmp/floor-upstream-license vendor/pharap-floor-fall/LICENSE.txt
+      - name: Verify native and WASM equality and solve all twelve boards
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror vendor/pharap-floor-fall/floor.cpp scripts/floor-fall-native-driver.cpp -o /tmp/floor-native
+          node scripts/test-floor-fall-wasm.mjs /tmp/floor-a.wasm /tmp/floor-native
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: floor-fall-kernel
+          path: /tmp/floor-a.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/floor-fall-pilot
+            vendor/pharap-floor-fall
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Assemble isolated case test runner
+        run: |
+          npm install --prefix /tmp/floor-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/floor-fixture/node_modules node_modules
+          /tmp/floor-fixture/node_modules/.bin/playwright install --with-deps chromium
+          test -s public/arcade/floor-fall-pilot/core.wasm
+      - name: Play actual WASM by mouse, keyboard and touchscreen
+        env:
+          FLOOR_PROOF: /tmp/floor-proof
+        run: node scripts/test-floor-fall-browser-pilot.mjs public/arcade/floor-fall-pilot/core.wasm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: floor-fall-cabinet-proof
+          path: /tmp/floor-proof
+          if-no-files-found: ignore
