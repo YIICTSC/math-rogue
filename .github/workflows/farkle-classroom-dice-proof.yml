@@ -1,24 +1,74 @@
 name: Farkle Classroom Dice licensed rules proof
 on:
   push:
-    branches: [codex/pocket-farkle-classroom-dice]
-    paths: ['vendor/ppot-farkle-classroom-dice/**', 'scripts/*farkle-classroom-dice*', '.github/workflows/farkle-classroom-dice-proof.yml']
+    branches: [main, codex/pocket-farkle-classroom-dice]
+    paths:
+      - 'vendor/ppot-farkle-classroom-dice/**'
+      - 'public/arcade/farkle-classroom-dice/**'
+      - 'src/mini-games/after-school-rush/pocket/farkle-classroom-dice/**'
+      - 'scripts/*farkle-classroom-dice*'
+      - '.github/workflows/farkle-classroom-dice-proof.yml'
 permissions:
   contents: read
 jobs:
-  kernel:
+  native:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             vendor/ppot-farkle-classroom-dice/
+            public/arcade/farkle-classroom-dice/
             scripts/build-farkle-classroom-dice.sh
-      - name: Build exact new dice arithmetic core
+            scripts/test-farkle-classroom-dice-native.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Match the pinned Apache face table and exact native/WASM state
         run: |
-          CLANGXX=clang++-18 sh scripts/build-farkle-classroom-dice.sh /tmp/dice.wasm
-          DICE_NATIVE=1 sh scripts/build-farkle-classroom-dice.sh /tmp/dice-native
-          sha256sum /tmp/dice.wasm
-          printf 'DICE_WASM_BASE64='
-          base64 -w0 /tmp/dice.wasm
-          printf '\n'
+          sh scripts/build-farkle-classroom-dice.sh /tmp/farkle.wasm
+          DICE_NATIVE=1 sh scripts/build-farkle-classroom-dice.sh /tmp/farkle-native
+          cmp /tmp/farkle.wasm public/arcade/farkle-classroom-dice/core.wasm
+          sha256sum /tmp/farkle.wasm
+          origin='https://raw.githubusercontent.com/Press-Play-On-Tape/Farkle/ac18d138f76db7f2228b54ada6ed9bf1139991a4'
+          curl -fsS --retry 2 "$origin/LICENSE" -o /tmp/farkle-LICENSE
+          curl -fsS --retry 2 "$origin/Farkle/src/states/PlayGameState.cpp" -o /tmp/farkle-source.cpp
+          [ "$(git hash-object /tmp/farkle-LICENSE)" = 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64 ]
+          [ "$(git hash-object /tmp/farkle-source.cpp)" = 9990f1a800ad3b2043c0fd6c69e9365d4e1713d6 ]
+          node scripts/test-farkle-classroom-dice-native.mjs /tmp/farkle-native /tmp/farkle.wasm /tmp/farkle-source.cpp /tmp/farkle-LICENSE
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush/pocket/farkle-classroom-dice/
+            src/mini-games/after-school-rush/pocket/focusPocketCabinet.ts
+            src/mini-games/after-school-rush/pocket/nativeAudio.ts
+            src/mini-games/arduboy/PocketDeviceFrame.tsx
+            src/mini-games/arduboy/arduboyDevice.css
+            src/services/webAudioSession.ts
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/farkle-classroom-dice/
+            scripts/test-farkle-classroom-dice-browser.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Strict isolated TypeScript check before browser install
+        run: |
+          npm install --prefix /tmp/farkle-deps --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/farkle-deps/node_modules node_modules
+          /tmp/farkle-deps/node_modules/.bin/tsc --noEmit --strict --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable src/mini-games/after-school-rush/pocket/farkle-classroom-dice/FarkleClassroomDice.tsx
+      - run: /tmp/farkle-deps/node_modules/.bin/playwright install --with-deps chromium
+      - name: Real controls, math, timer, audio and reload
+        env:
+          FARKLE_SCREEN: /tmp/farkle-browser-proof
+        run: node scripts/test-farkle-classroom-dice-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: farkle-classroom-dice-browser
+          path: /tmp/farkle-browser-proof
+          if-no-files-found: ignore

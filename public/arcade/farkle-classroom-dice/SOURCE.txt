@@ -1,0 +1,8 @@
+Farkle — Learning Rogue: Classroom Dice Notebook
+Arduboy original by Press Play On Tape. The original title is retained for identification and attribution, not endorsement.
+Apache License, Version 2.0; exact LICENSE is supplied as COPYING.txt.
+Source pinned at ac18d138f76db7f2228b54ada6ed9bf1139991a4.
+https://github.com/Press-Play-On-Tape/Farkle/blob/ac18d138f76db7f2228b54ada6ed9bf1139991a4/Farkle/src/states/PlayGameState.cpp#L664-L835
+Only the valid held-face score table from PlayGameState.cpp lines 664–835 was adapted, using bounded counts rather than copied sorting or array operations. The file is marked modified.
+Original board, branding/art, graphics, colors, font, music, sounds, hardware code, settings and slots, multiplayer scorecard, unlock rules and penalties were not copied. Learning Rogue adds a solo classroom goal, new three-turn layouts, a two-turn short challenge, pixel notebook and sound effects. No money, wager, bet, purchase, gambling mechanic, real reward, or service is involved.
+License: https://github.com/Press-Play-On-Tape/Farkle/blob/ac18d138f76db7f2228b54ada6ed9bf1139991a4/LICENSE
