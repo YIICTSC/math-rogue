@@ -44,6 +44,7 @@ jobs:
             src/mini-games/after-school-rush
             src/mini-games/arduboy
             src/types.ts
+            src/rpg/customHero.ts
             src/vite-env.d.ts
             vendor/ppot-turtle-bridge/
             public/arcade/letterpress-paths/
