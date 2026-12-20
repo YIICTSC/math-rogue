@@ -1,0 +1,17 @@
+Lagunita – Learning Rogue Lakeshore
+Original game: Lagunita, by Renato Grottesi and Guus Sliepen (2019, MIT).
+Original distribution entry: Misc/lagunita.hex.
+Author's collection and pinned game:
+https://github.com/renato-grottesi/arduboy/tree/7bf33ef64a18b0ae783819e2a4e498b5ab442bdd/lagunita
+Author notice:
+https://github.com/renato-grottesi/arduboy/blob/7bf33ef64a18b0ae783819e2a4e498b5ab442bdd/LICENSE
+Only the untriggered/already-triggered population and completed-building
+transition from lagunita/Events.cpp:240-259 is adapted to freestanding C++.
+https://github.com/renato-grottesi/arduboy/blob/7bf33ef64a18b0ae783819e2a4e498b5ab442bdd/lagunita/Events.cpp#L240-L259
+The device's left/right, up/down, A and B control assignments and 32 Hz
+play feel are used as behavioral references, not copied as code.
+Everything else was separately written for Learning Rogue, including all
+maps, budgets, town growth model, conditions, menu text, building drawings,
+sound motifs, recording, stage objectives, and the short Rush goal.
+No original map, phase thresholds, text, sound, image, animation, font,
+included hardware libraries, Ardubrain, editor, or game ROM is redistributed.

@@ -1,0 +1,9 @@
+FREESTANDING WEBASSEMBLY / BUILD PROVENANCE
+Repository source: vendor/renato-grottesi-lagunita/lagunita-lakeshore.cpp
+Command: sh scripts/build-lagunita-lakeshore.sh
+Compiler: LLVM clang++ wasm32, C++17, -O2, no standard library or host imports.
+Public output: public/arcade/lagunita-lakeshore/core.wasm
+Verification: compare two clean builds and compare the public WASM bytes;
+compile the separately extracted exact pinned population/unlock rule as a
+reference for deterministic equivalence. Full and short routes are replayable.
+See COPYING.txt and SOURCE.txt alongside the module.
