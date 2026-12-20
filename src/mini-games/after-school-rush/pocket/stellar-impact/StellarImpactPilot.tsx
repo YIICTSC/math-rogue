@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -147,7 +148,7 @@ export function StellarImpactPilot({languageMode='JAPANESE',palette='original',e
    if(trial)start(c);
    else try{const n=Number(localStorage.getItem(saveKey));if(Number.isInteger(n)&&n>=1&&n<=STELLAR_SECTORS+1)unlocked=n;}catch{/* Session fallback. */}
    active.current=true;load(false);
-   if(!live.current.paused&&!body.current?.contains(document.activeElement))body.current?.focus({preventScroll:true});
+   if(!live.current.paused&&!body.current?.contains(document.activeElement))focusPocketCabinet(body.current);
    raf=requestAnimationFrame(t=>step(c,t));
   }).catch(()=>{if(!abort.signal.aborted){error(true);load(false);}});
   return ()=>{abort.abort();cancelAnimationFrame(raf);active.current=false;release();controls.current=()=>{};document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',lostFocus);};

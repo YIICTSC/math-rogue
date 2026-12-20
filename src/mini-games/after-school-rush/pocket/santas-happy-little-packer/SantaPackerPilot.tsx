@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -142,7 +143,7 @@ export function SantaPackerPilot({languageMode='JAPANESE',palette='original',emb
    if(trial)start(c);
    else try{const n=Number(localStorage.getItem(storage));if(Number.isInteger(n)&&n>=1&&n<=PACKER_BOARDS+1)unlocked=n;}catch{/* Optional persistence. */}
    loaded.current=true;setLoading(false);
-   if(!live.current.paused&&!scene.current?.contains(document.activeElement))scene.current?.focus({preventScroll:true});
+   if(!live.current.paused&&!scene.current?.contains(document.activeElement))focusPocketCabinet(scene.current);
    raf=requestAnimationFrame(t=>step(c,t));
   }).catch(()=>{if(!abort.signal.aborted){setError(true);setLoading(false);}});
   return ()=>{abort.abort();cancelAnimationFrame(raf);loaded.current=false;release();resetKeys.current=()=>{};document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',focusLost);};

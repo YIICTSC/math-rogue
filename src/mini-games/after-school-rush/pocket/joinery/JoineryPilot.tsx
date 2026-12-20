@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -89,7 +90,7 @@ export function JoineryPilot({languageMode='JAPANESE',palette='original',coreUrl
      }else{
        try{const v=Number(localStorage.getItem(keySave));if(Number.isInteger(v)&&v>=1&&v<=9){best=v;core.joinery_restore(v);}}catch{}
      }
-     if(!live.current.paused&&!panel.current?.contains(document.activeElement))panel.current?.focus({preventScroll:true});
+     if(!live.current.paused&&!panel.current?.contains(document.activeElement))focusPocketCabinet(panel.current);
      raf=requestAnimationFrame(n=>draw(core,n));
    }).catch(()=>{if(!abort.signal.aborted)setError(true);});
    return ()=>{

@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { PocketDeviceFrame } from '../../../arduboy/PocketDeviceFrame';
@@ -128,7 +129,7 @@ export default function BreakoutVPilot({
       void audio.current?.resume().catch(()=>{});
     }catch{ /* browsers without audio can still play */ }
     clear();captureTouches();update(port.current.start(opts));setStarted(true);setPaused(false);
-    requestAnimationFrame(()=>focus.current?.focus({preventScroll:true}));
+    requestAnimationFrame(()=>focusPocketCabinet(focus.current));
   }
 
   useEffect(()=>{

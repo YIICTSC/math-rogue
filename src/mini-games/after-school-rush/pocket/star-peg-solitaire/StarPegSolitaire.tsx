@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -113,7 +114,7 @@ export function StarPegSolitaire({languageMode='JAPANESE',palette='original',emb
    if(stop.signal.aborted)return;
    if(!trial)try{const n=Number(localStorage.getItem(SAVE));if(Number.isInteger(n)&&n>=0&&n<16)progress=n;}catch{}
    core.current=c;c.peg_reset(progress,trial?1:0);
-   if(root.current?.contains(document.activeElement)!==true)root.current?.focus({preventScroll:true});
+   if(root.current?.contains(document.activeElement)!==true)focusPocketCabinet(root.current);
    raf=requestAnimationFrame(t=>frame(c,t));
   }).catch(()=>{if(!stop.signal.aborted)setError(true);});
   return ()=>{

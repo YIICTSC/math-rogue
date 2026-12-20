@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import { useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode } from 'react';
 import type { LanguageMode } from '../../../../types';
 import { gameText } from '../../copy';
@@ -162,7 +163,7 @@ export function ReverseMermaidHockeyPilot({languageMode='JAPANESE',palette='orig
       }catch{/* Storage can be disabled. */}
       if(trial)newMatch(c);
       active.current=true;setLoading(false);
-      if(!live.current.paused&&!scene.current?.contains(document.activeElement))scene.current?.focus({preventScroll:true});
+      if(!live.current.paused&&!scene.current?.contains(document.activeElement))focusPocketCabinet(scene.current);
       raf=requestAnimationFrame(t=>frame(c,t));
     }).catch(()=>{
       if(stop.signal.aborted)return;

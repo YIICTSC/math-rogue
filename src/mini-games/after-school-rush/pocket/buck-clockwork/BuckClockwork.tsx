@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -158,7 +159,7 @@ export function BuckClockwork({languageMode='JAPANESE',palette='original',embedd
      time(c,performance.now());localMask=v;c.buck_input(v|gamepad);settle(c);
     },clear,rate(v){c.buck_set_rate(v);settle(c);}
    };
-   if(!view.current?.contains(document.activeElement))view.current?.focus({preventScroll:true});
+   if(!view.current?.contains(document.activeElement))focusPocketCabinet(view.current);
    raf=requestAnimationFrame(t=>frame(c,t));
   }).catch(()=>{if(!stop.signal.aborted)fail(true);});
   return()=>{

@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -111,7 +112,7 @@ export function RingPuzzlePilot({languageMode='JAPANESE',palette='original',embe
    if(!trial)try{const n=Number(localStorage.getItem(SAVE));if(Number.isInteger(n)&&n>=1&&n<=13)progress=n;}catch{}
    const entropy=seed??Math.floor((Date.now()%2**32)^Math.floor(Math.random()*2**31));
    core.current=c;c.ring_reset(progress,trial?1:0,entropy>>>0);
-   if(root.current?.contains(document.activeElement)!==true)root.current?.focus({preventScroll:true});
+   if(root.current?.contains(document.activeElement)!==true)focusPocketCabinet(root.current);
    raf=requestAnimationFrame(t=>frame(c,t));
   }).catch(()=>{if(!stop.signal.aborted)setError(true);});
   return ()=>{

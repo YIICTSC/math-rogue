@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import {HOLLOW_W,HOLLOW_H,HOLLOW_LEFT,HOLLOW_RIGHT,HOLLOW_A,HOLLOW_B,loadHollowCore,hollowSnapshot,type HollowCore} from './hollowCore';
 import {renderHollow,type HollowPalette} from './hollowVisual';
@@ -105,7 +106,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
     void loadHollowCore(path,controller.signal).then(value=>{
       if(controller.signal.aborted)return;
       core.current=value;value.hollow_reset(seed);setReady(true);
-      if(!embedded)panel.current?.focus({preventScroll:true});
+      if(!embedded)focusPocketCabinet(panel.current);
       raf=requestAnimationFrame(paint);
     }).catch(()=>{if(!controller.signal.aborted)setFailed(true);});
     return ()=>{
@@ -116,7 +117,7 @@ export function HollowPilot({onBack,seed=1,coreUrl,embedded=false,paused=false,g
   useEffect(()=>{
     if(!embedded||!ready||paused)return;
     const el=panel.current;
-    if(el&&!el.contains(document.activeElement))el.focus({preventScroll:true});
+    if(el&&!el.contains(document.activeElement))focusPocketCabinet(el);
   },[embedded,ready,paused]);
   const keyboard=(event:KeyboardEvent<HTMLElement>,down:boolean)=>{
     if(event.altKey||event.ctrlKey||event.metaKey)return;

@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -130,7 +131,7 @@ export function JumpBoy2Pilot({languageMode='JAPANESE',palette='original',embedd
     completed=v.cleared===true;
    }catch{/* Invalid or disabled storage does not block play. */}
    ready.current=true;setLoading(false);
-   if(!live.current.paused&&!body.current?.contains(document.activeElement))body.current?.focus({preventScroll:true});
+   if(!live.current.paused&&!body.current?.contains(document.activeElement))focusPocketCabinet(body.current);
    raf=requestAnimationFrame(t=>loop(c,t));
   }).catch(()=>{if(!abort.signal.aborted){setFailed(true);setLoading(false);}});
   return ()=>{abort.abort();cancelAnimationFrame(raf);ready.current=false;reset();clear.current=()=>{};window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',visibility);};

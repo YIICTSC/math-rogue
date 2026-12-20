@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -120,7 +121,7 @@ export function StarCrossPilot({languageMode='JAPANESE',palette='original',coreU
     core.current=c;c.starcross_reset();
     if(trial){for(const k of [16,0,16,0])c.starcross_tick(k);launch(c);}
     else {progress=readProgress();c.starcross_restore_unlock(progress.unlocked);}
-    if(!live.current.paused&&!panel.current?.contains(document.activeElement))panel.current?.focus({preventScroll:true});
+    if(!live.current.paused&&!panel.current?.contains(document.activeElement))focusPocketCabinet(panel.current);
     raf=requestAnimationFrame(t=>draw(c,t));
   }).catch(()=>{if(!cancel.signal.aborted)setError(true);});
   return ()=>{cancel.abort();cancelAnimationFrame(raf);blur();core.current=null;window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);};

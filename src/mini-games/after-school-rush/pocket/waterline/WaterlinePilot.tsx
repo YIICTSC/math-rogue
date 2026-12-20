@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import {WATER_W,WATER_H,WATER_KEYS,loadWaterlineCore,waterlineSnapshot,type WaterCore,type WaterlineScreen,type WaterlinePalette} from './waterlineCore';
 import {drawWaterline} from './waterlineVisual';
@@ -112,7 +113,7 @@ export function WaterlinePilot({seed=31,palette='original',languageMode='JAPANES
         stored.current.forEach((n,i)=>core.waternet_restore_track(i,n));
       }
       publish(core);
-      if(!blocked.current&&!panel.current?.contains(document.activeElement))panel.current?.focus({preventScroll:true});
+      if(!blocked.current&&!panel.current?.contains(document.activeElement))focusPocketCabinet(panel.current);
       frame=requestAnimationFrame(gamepad);
     }).catch(()=>{if(!opts.signal.aborted)setError(true);});
     return ()=>{
@@ -122,7 +123,7 @@ export function WaterlinePilot({seed=31,palette='original',languageMode='JAPANES
   },[seed,coreUrl,trial]);
   useEffect(()=>{
     cancel();
-    if(!paused&&trial&&native.current&&!finished.current&&!panel.current?.contains(document.activeElement))panel.current?.focus({preventScroll:true});
+    if(!paused&&trial&&native.current&&!finished.current&&!panel.current?.contains(document.activeElement))focusPocketCabinet(panel.current);
   },[paused,trial]);
   useEffect(()=>{
     const g=canvas.current?.getContext('2d');if(g&&screen)drawWaterline(g,screen,palette,trial,languageMode==='ENGLISH'?'en':'kana');

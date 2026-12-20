@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -140,7 +141,7 @@ export function TackleBoxPilot({languageMode='JAPANESE',palette='original',embed
    if(stop.signal.aborted)return;
    const entropy=seed??Math.floor((Date.now()%2**32)^Math.floor(Math.random()*2**31));
    core.current=c;c.tackle_reset(save.unlocked,save.mask,trial?1:0,entropy>>>0);
-   if(root.current?.contains(document.activeElement)!==true)root.current?.focus({preventScroll:true});
+   if(root.current?.contains(document.activeElement)!==true)focusPocketCabinet(root.current);
    raf=requestAnimationFrame(t=>frame(c,t));
   }).catch(()=>{if(!stop.signal.aborted)setError(true);});
   return ()=>{

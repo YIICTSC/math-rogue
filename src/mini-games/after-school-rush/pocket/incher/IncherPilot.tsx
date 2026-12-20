@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -161,7 +162,7 @@ export function IncherPilot({languageMode='JAPANESE',palette='original',embedded
     if(Number.isSafeInteger(p.best)&&(p.best??0)>=0)best=p.best!;
    }catch{/* Invalid or unavailable saves stay unmodified until a clear. */}
    active.current=true;setLoading(false);
-   if(!live.current.paused&&!body.current?.contains(document.activeElement))body.current?.focus({preventScroll:true});
+   if(!live.current.paused&&!body.current?.contains(document.activeElement))focusPocketCabinet(body.current);
    raf=requestAnimationFrame(t=>loop(c,t));
   }).catch(()=>{if(!abort.signal.aborted){setLoading(false);setFailed(true);}});
   return ()=>{abort.abort();cancelAnimationFrame(raf);active.current=false;reset();controls.current=()=>{};window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',visibility);};

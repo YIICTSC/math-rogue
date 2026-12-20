@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -126,7 +127,7 @@ export function DazzleGlasswind({languageMode='JAPANESE',palette='original',embe
     for(let i=0;i<9;i++){const v=times?.[String(i)];if(typeof v==='number'&&Number.isInteger(v)&&v>0&&v<9000)records[i]=v;}
    }catch{}
    core.current=c;c.daz_reset(progress,trial?1:0);
-   if(root.current?.contains(document.activeElement)!==true)root.current?.focus({preventScroll:true});
+   if(root.current?.contains(document.activeElement)!==true)focusPocketCabinet(root.current);
    raf=requestAnimationFrame(t=>frame(c,t));
   }).catch(()=>{if(!stop.signal.aborted)setError(true);});
   return ()=>{

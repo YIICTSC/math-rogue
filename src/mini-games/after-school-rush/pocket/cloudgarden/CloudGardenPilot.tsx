@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -107,7 +108,7 @@ export function CloudGardenPilot({languageMode='JAPANESE',palette='original',see
        try{const n=Number(localStorage.getItem(recordKey));if(Number.isFinite(n)&&n>0)core.toyokumono_restore_best(n);}catch{}
        wroteBest=core.toyokumono_read(11);
      }
-     if(!live.current.paused&&!panel.current?.contains(document.activeElement))panel.current?.focus({preventScroll:true});
+     if(!live.current.paused&&!panel.current?.contains(document.activeElement))focusPocketCabinet(panel.current);
      raf=requestAnimationFrame(t=>draw(core,t));
    }).catch(()=>{if(!abort.signal.aborted)setError(true);});
    return ()=>{abort.abort();cancelAnimationFrame(raf);unhold();window.removeEventListener('blur',unhold);document.removeEventListener('visibilitychange',unhold);};

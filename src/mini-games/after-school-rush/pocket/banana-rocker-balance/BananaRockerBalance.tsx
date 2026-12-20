@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
@@ -131,7 +132,7 @@ export function BananaRockerBalance({languageMode='JAPANESE',palette='original',
     if(Number.isInteger(save.unlocked)&&save.unlocked>=1&&save.unlocked<=BALANCE_STAGES)unlocked=save.unlocked;
     if(Number.isSafeInteger(save.best)&&save.best>=0)best=save.best;
    }catch{/* first play */}
-   live.current=true;setLoad(false);if(!root.current?.contains(document.activeElement))root.current?.focus({preventScroll:true});
+   live.current=true;setLoad(false);if(!root.current?.contains(document.activeElement))focusPocketCabinet(root.current);
    raf=requestAnimationFrame(t=>loop(w,t));
   }).catch(()=>{if(!abort.signal.aborted){setLoad(false);setError(true);}});
   return()=>{abort.abort();cancelAnimationFrame(raf);live.current=false;clear();window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',visible);};

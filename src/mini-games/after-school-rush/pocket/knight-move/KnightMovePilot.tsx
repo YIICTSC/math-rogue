@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -89,7 +90,7 @@ export function KnightMovePilot({languageMode='JAPANESE',palette='original',paus
     core.current=c;
     if(!trial)try{const n=Number(localStorage.getItem(SAVE));if(Number.isInteger(n)&&n>=1&&n<=11)wrote=n;}catch{}
     c.knight_reset(wrote,trial?1:0);if(trial)c.knight_open(0);
-    if(!live.current.paused&&!frame.current?.contains(document.activeElement))frame.current?.focus({preventScroll:true});
+    if(!live.current.paused&&!frame.current?.contains(document.activeElement))focusPocketCabinet(frame.current);
     raf=requestAnimationFrame(t=>update(c,t));
   }).catch(()=>{if(!stop.signal.aborted)setError(true);});
   return ()=>{stop.abort();cancelAnimationFrame(raf);blur();core.current=null;window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);};

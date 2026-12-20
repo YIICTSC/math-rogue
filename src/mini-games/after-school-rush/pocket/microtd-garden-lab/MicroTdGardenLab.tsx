@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -152,7 +153,7 @@ export function MicroTdGardenLab({languageMode='JAPANESE',palette='original',emb
      time(c,performance.now());localMask=v;c.mt_input(v|gamepad);settle(c);
     },clear,pace(v){c.mt_pace(v);settle(c);}
    };
-   if(!view.current?.contains(document.activeElement))view.current?.focus({preventScroll:true});
+   if(!view.current?.contains(document.activeElement))focusPocketCabinet(view.current);
    raf=requestAnimationFrame(t=>frame(c,t));
   }).catch(()=>{if(!stop.signal.aborted)fail(true);});
   return()=>{

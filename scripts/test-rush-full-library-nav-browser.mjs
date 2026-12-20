@@ -48,7 +48,8 @@ try {
   try{
    await context.route(/^https?:\/\//,route=>new URL(route.request().url()).origin===new URL(root).origin?route.continue():route.abort());
    await context.addInitScript(()=>{
-    localStorage.setItem('pixel_spire_clear_count_v1','7');
+    localStorage.removeItem('pixel_spire_clear_count_v1');
+    localStorage.removeItem('pixel_spire_total_play_time_v1');
     localStorage.setItem('pixel_spire_student_profile_v1',JSON.stringify({grade:'小学5年生',name:'',schoolYear:2026}));
     localStorage.setItem('learning_rogue_online_ranking_initial_prompt_declined_v1','1');
     localStorage.setItem('pixel_spire_language_mode_v1','JAPANESE');
@@ -153,6 +154,33 @@ try {
     await entry.waitFor();
     assert.equal(await page.locator(player).count(),0,label+' always returns to the library');
     await page.waitForFunction(id=>document.activeElement?.getAttribute('data-asr-library-entry')===id,id);
+   }
+   if(!touch) {
+    const pocketchi=page.locator('[data-asr-library-entry="yard/pocket-pocketchi"]');
+    let unpauseCore;
+    const holdCore=new Promise(resolve=>{unpauseCore=resolve;});
+    const delayed='**/arcade/pocketchi-pilot/core.wasm';
+    await page.route(delayed,async route=>{await holdCore;await route.continue();});
+    let requested=false;
+    const rememberCore=request=>{if(request.url().includes('/arcade/pocketchi-pilot/core.wasm'))requested=true;};
+    page.on('request',rememberCore);
+    await pocketchi.click();
+    const nav=page.locator(back);
+    try {
+     await nav.focus();
+     for(let i=0;!requested&&i<100;i++)await sleep(20);
+     assert(requested,'Pocketchi WASM can be held until the Return is focused');
+     assert.equal(await page.locator(player).locator('.arduboy-ab button:not(:disabled)').count(),0,'cabinet is still loading');
+     unpauseCore();
+     await page.locator(player).locator('.arduboy-ab button:not(:disabled)').first().waitFor();
+     assert.equal(await nav.evaluate(el=>el===document.activeElement),true,'asynchronous cabinet readiness does not steal keyboard focus');
+     await page.keyboard.press('Space');
+     await pocketchi.waitFor();
+    }finally{
+     unpauseCore();
+     page.off('request',rememberCore);
+     await page.unroute(delayed);
+    }
    }
    const genre=page.locator('[data-pocket-genre="action"]');
    await tap(genre);

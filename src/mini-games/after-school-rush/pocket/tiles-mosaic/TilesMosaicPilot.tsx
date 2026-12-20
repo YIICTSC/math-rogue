@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type ReactNode,type PointerEvent,type KeyboardEvent} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -119,7 +120,7 @@ export function TilesMosaicPilot({languageMode='JAPANESE',palette='original',emb
     if(Number.isInteger(stored.unlocked)&&stored.unlocked>=1&&stored.unlocked<=MOSAIC_ROOMS+1)unlocked=stored.unlocked;
     if(Number.isSafeInteger(stored.best)&&stored.best>=0)best=stored.best;
    }catch{/* Old or disabled storage. */}
-   active.current=true;setLoading(false);if(!live.current.paused&&!body.current?.contains(document.activeElement))body.current?.focus({preventScroll:true});
+   active.current=true;setLoading(false);if(!live.current.paused&&!body.current?.contains(document.activeElement))focusPocketCabinet(body.current);
    raf=requestAnimationFrame(t=>loop(c,t));
   }).catch(()=>{if(!abort.signal.aborted){setLoading(false);setFailed(true);}});
   return ()=>{abort.abort();cancelAnimationFrame(raf);active.current=false;reset();clearKeys.current=()=>{};window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',visible);};

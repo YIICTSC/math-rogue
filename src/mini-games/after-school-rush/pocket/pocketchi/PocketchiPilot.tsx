@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -109,7 +110,7 @@ export function PocketchiPilot({languageMode='JAPANESE',palette='original',embed
     const slot=readSlot();
     if(slot)c.pet_restore(slot[0],slot[1],slot[2],slot[3],slot[4],slot[5]);
    }
-   if(!live.current.paused&&!frame.current?.contains(document.activeElement))frame.current?.focus({preventScroll:true});
+   if(!live.current.paused&&!frame.current?.contains(document.activeElement))focusPocketCabinet(frame.current);
    raf=requestAnimationFrame(t=>update(c,t));
   }).catch(()=>{if(!stop.signal.aborted)setError(true);});
   return ()=>{stop.abort();cancelAnimationFrame(raf);blur();core.current=null;window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);};

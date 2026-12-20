@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -91,7 +92,7 @@ export function LogixPilot({languageMode='JAPANESE',palette='original',paused=fa
     if(!trial)try{const n=Number(localStorage.getItem(SAVE));if(Number.isInteger(n)&&n>=1&&n<=13)wrote=n;}catch{}
     c.logix_reset(wrote);
     if(trial){c.logix_open(0);reported=true;live.current.onPlayable?.();}
-    if(!live.current.paused&&!frame.current?.contains(document.activeElement))frame.current?.focus({preventScroll:true});
+    if(!live.current.paused&&!frame.current?.contains(document.activeElement))focusPocketCabinet(frame.current);
     raf=requestAnimationFrame(t=>update(c,t));
   }).catch(()=>{if(!stop.signal.aborted)setError(true);});
   return ()=>{stop.abort();cancelAnimationFrame(raf);blur();core.current=null;window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur);};

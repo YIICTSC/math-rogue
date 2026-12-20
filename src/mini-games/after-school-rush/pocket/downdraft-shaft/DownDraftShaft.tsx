@@ -1,3 +1,4 @@
+import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
 import {gameText} from '../../copy';
@@ -150,7 +151,7 @@ export function DownDraftShaft({languageMode='JAPANESE',palette='original',embed
      time(c,performance.now());localMask=v;c.dd_input(v|gamepad);settle(c);
     },clear,pace(v){c.dd_set_pace(v);settle(c);}
    };
-   if(!view.current?.contains(document.activeElement))view.current?.focus({preventScroll:true});
+   if(!view.current?.contains(document.activeElement))focusPocketCabinet(view.current);
    raf=requestAnimationFrame(t=>frame(c,t));
   }).catch(()=>{if(!stop.signal.aborted)fail(true);});
   return()=>{
