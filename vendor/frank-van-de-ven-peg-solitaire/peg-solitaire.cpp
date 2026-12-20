@@ -78,11 +78,16 @@ extern "C" void peg_tick(int held){
   if(press&B)start(saved);
   return;
  }
- if(phase==Rules){if(press&(A|B))start(saved);return;}
+ if(phase==Rules){
+  if(press&A){saved=0;start(0);}
+  else if(press&B)start(saved);
+  return;
+ }
  if(phase==Clear){
   if(!trial&&++banner>=84){if(level+1<COUNT)start(level+1);else phase=Finished;}
   return;
  }
+ if(phase==Finished){if(press&(A|B))phase=Title;return;}
  if(phase!=Play)return;
  // The Arduboy routines read rising edges in order UP / DOWN / LEFT / RIGHT / A / B.
  if(press&Up)move(0,-1);
