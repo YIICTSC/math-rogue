@@ -32,6 +32,7 @@ const expected=[
  'lab/pocket-german-whist-lantern-library',
  'lab/pocket-mystic-balloon-canopy-lab',
  'lab/pocket-rift-glowlane',
+ 'lab/pocket-catacomb-archive',
  'yard/pocket-poop-panic-puddle-park',
  'lab/pocket-farkle-classroom-dice',
 ];
@@ -113,7 +114,7 @@ try{
   assert.deepEqual(await p.locator('[data-asr-library-entry]').evaluateAll(es=>es.map(e=>e.getAttribute('data-asr-library-entry'))),expected);
   assert.equal(await p.locator('[data-asr-library-entry]:disabled').count(),expected.length);
   assert.deepEqual(await statusClipping(p),[],'all author and status captions stay inside their own cards at '+w+'×'+h);
-  for(const [genre,size] of [['action',11],['puzzle',21],['explore',8],['race',3],['sports',2],['care',6]]){
+  for(const [genre,size] of [['action',11],['puzzle',21],['explore',9],['race',3],['sports',2],['care',6]]){
    const filter=p.locator('[data-pocket-genre="'+genre+'"]');
    assert(await filter.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),genre+' shelf touch target');
    await act(filter);assert.equal(await p.locator('[data-asr-library-entry]').count(),size);

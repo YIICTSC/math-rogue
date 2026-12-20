@@ -6,6 +6,9 @@ export const pocketDistributions = [
   { core: 'arcade/poop-panic-puddle-park/core.wasm', required: true, notices: [
     'arcade/poop-panic-puddle-park/COPYING.txt', 'arcade/poop-panic-puddle-park/SOURCE.txt', 'arcade/poop-panic-puddle-park/BUILD.txt',
   ] },
+  { core: 'arcade/catacomb-archive/core.wasm', required: true, notices: [
+    'arcade/catacomb-archive/COPYING.txt', 'arcade/catacomb-archive/SOURCE.txt', 'arcade/catacomb-archive/BUILD.txt',
+  ] },
   { core: 'arcade/rift-glowlane/core.wasm', required: true, notices: [
     'arcade/rift-glowlane/COPYING.txt', 'arcade/rift-glowlane/SOURCE.txt', 'arcade/rift-glowlane/BUILD.txt',
   ] },

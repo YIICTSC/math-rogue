@@ -54,6 +54,7 @@ export const POCKET_ORIGINS={
  'yard/pocket-sirene-tide-lantern':{genre:'action',title:'Sirène',author:'TEAM a.r.g.'},
  'lab/pocket-german-whist-lantern-library':{genre:'puzzle',title:'German Whist',author:'Press Play On Tape'},
  'lab/pocket-escaper-droid-mirror-archive':{genre:'explore',title:'Escaper Droid',author:'TEAM a.r.g.'},
+ 'lab/pocket-catacomb-archive':{genre:'explore',title:'Catacombs of the Damned',author:'James Howard'},
  'lab/pocket-rift-glowlane':{genre:'explore',title:'Rift',author:'sub1inear'},
  'lab/pocket-farkle-classroom-dice':{genre:'puzzle',title:'Farkle',author:'Press Play On Tape'},
  'yard/pocket-poop-panic-puddle-park':{genre:'care',title:'Poop Panic',author:'inajob'},

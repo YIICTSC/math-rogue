@@ -100,6 +100,12 @@ on:
       - 'scripts/fixtures/rift-rush-browser-driver.mjs'
       - 'vendor/sublinear-rift/**'
       - 'public/arcade/rift-glowlane/**'
+      - 'scripts/test-catacomb-archive-*.mjs'
+      - 'scripts/catacomb-archive-build.sh'
+      - 'scripts/fixtures/catacomb-archive-route.mjs'
+      - 'scripts/fixtures/catacomb-rush-browser-driver.mjs'
+      - 'vendor/james-howard-catacombs/**'
+      - 'public/arcade/catacomb-archive/**'
       - 'scripts/test-german-whist-lantern-library-*.mjs'
       - 'scripts/build-german-whist-lantern-library.sh'
       - 'vendor/ppot-german-whist/**'
@@ -302,6 +308,8 @@ jobs:
             public/arcade/poop-panic-puddle-park
             vendor/sublinear-rift
             public/arcade/rift-glowlane
+            vendor/james-howard-catacombs
+            public/arcade/catacomb-archive
             vendor/ppot-german-whist
             public/arcade/german-whist-lantern-library
             vendor/team-arg-sirene
@@ -513,6 +521,19 @@ jobs:
           DICE_NATIVE=1 sh scripts/build-farkle-classroom-dice.sh "$RUNNER_TEMP/farkle-native"
           cmp "$RUNNER_TEMP/farkle.wasm" public/arcade/farkle-classroom-dice/core.wasm
           node scripts/test-farkle-classroom-dice-native.mjs "$RUNNER_TEMP/farkle-native" "$RUNNER_TEMP/farkle.wasm" "$RUNNER_TEMP/farkle-source.cpp" "$RUNNER_TEMP/farkle-LICENSE"
+
+      - name: Match exact Catacomb Archive bytes and pinned placement-only scope
+        run: |
+          mkdir "$RUNNER_TEMP/catacomb-source"
+          src='https://raw.githubusercontent.com/jhhoward/Arduboy3D/929db9f3429cc20a318934099d992f1219a081bd'
+          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/catacomb-source/LICENSE"
+          curl -fSsL --retry 3 "$src/Source/Arduboy3D/MapGenerator.cpp" > "$RUNNER_TEMP/catacomb-source/MapGenerator.cpp"
+          test "$(git hash-object "$RUNNER_TEMP/catacomb-source/LICENSE")" = 03bfddc26cc6b5e56f68ef5d827cf09a233cbaba
+          test "$(git hash-object "$RUNNER_TEMP/catacomb-source/MapGenerator.cpp")" = a49d19e9bde16eb0422acc22df19c631d0611933
+          CATACOMB_NATIVE=1 sh scripts/catacomb-archive-build.sh "$RUNNER_TEMP/catacomb-native"
+          CLANGXX=clang++-18 sh scripts/catacomb-archive-build.sh "$RUNNER_TEMP/catacomb.wasm"
+          cmp "$RUNNER_TEMP/catacomb.wasm" public/arcade/catacomb-archive/core.wasm
+          node scripts/test-catacomb-archive-native.mjs "$RUNNER_TEMP/catacomb-native" "$RUNNER_TEMP/catacomb.wasm" "$RUNNER_TEMP/catacomb-source"
 
   verify:
     name: verify

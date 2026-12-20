@@ -1,0 +1,21 @@
+{
+  "upstream": "jhhoward/Arduboy3D",
+  "revision": "929db9f3429cc20a318934099d992f1219a081bd",
+  "license": "MIT",
+  "author": "James Howard",
+  "year": 2019,
+  "catalogId": "Action/Cotd.hex",
+  "source": {
+    "path": "Source/Arduboy3D/MapGenerator.cpp",
+    "object": "a49d19e9bde16eb0422acc22df19c631d0611933",
+    "lines": [
+      "7-37",
+      "592-604"
+    ]
+  },
+  "notice": {
+    "path": "LICENSE",
+    "object": "03bfddc26cc6b5e56f68ef5d827cf09a233cbaba"
+  },
+  "scope": "Dead-end eligibility and minimum separation from entrances, exits and same-kind items. No upstream map generator, map, other game logic, dependencies, media, displays or distributions."
+}
