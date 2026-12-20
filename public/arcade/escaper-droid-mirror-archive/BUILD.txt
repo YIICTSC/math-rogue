@@ -1,0 +1,5 @@
+On Ubuntu 24.04, LLVM 18:
+CLANGXX=clang++-18 sh scripts/build-escaper-droid-mirror-archive.sh public/arcade/escaper-droid-mirror-archive/core.wasm
+
+Builds vendor/team-arg-escaper-droid/mirror-archive.cpp and door-rules.h.
+Outputs standalone no-import WASM. No upstream art, firmware, or original stage data is needed.

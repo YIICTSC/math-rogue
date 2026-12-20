@@ -1,0 +1,32 @@
+name: Escaper Droid licensed Mirror Archive proof
+on:
+  push:
+    branches: [codex/escaper-droid-mirror-archive-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/team-arg-escaper-droid
+            public/arcade/escaper-droid-mirror-archive
+            scripts
+      - name: Build and verify the scoped MIT two-key door rules
+        run: |
+          src="https://raw.githubusercontent.com/T-arg/ID-20-Escaper-Droid/babb96942e33f384edcd2b66a17ee1f5b6b62e66"
+          curl -fSsL --retry 3 "$src/LICENSE" > /tmp/escaper-license
+          cmp /tmp/escaper-license public/arcade/escaper-droid-mirror-archive/COPYING.txt
+          cmp /tmp/escaper-license vendor/team-arg-escaper-droid/COPYING.txt
+          curl -fSsL --retry 3 "$src/ESCD_AB/collision.h" > /tmp/escaper-collision
+          sed -n '37,57p' /tmp/escaper-collision > /tmp/escaper-rule
+          grep -F 'destRoom == exitRoomLocation' /tmp/escaper-rule
+          grep -F 'player.assets -= need' /tmp/escaper-rule
+          grep -F 'doorsClosedActive' /tmp/escaper-rule
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/team-arg-escaper-droid/mirror-archive.cpp
+          sh scripts/build-escaper-droid-mirror-archive.sh /tmp/escaper.wasm
+          sha256sum /tmp/escaper.wasm
+          printf 'ESCAPER_WASM_BASE64=';base64 -w0 /tmp/escaper.wasm;echo
