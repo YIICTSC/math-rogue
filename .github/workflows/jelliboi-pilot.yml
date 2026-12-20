@@ -1,11 +1,11 @@
-name: JelliBoi native pilot bootstrap
+name: JelliBoi licensed lifecycle and cabinet proof
 on:
   push:
     branches: [codex/jelliboi-lantern-jelly-pilot]
 permissions:
   contents: read
 jobs:
-  compile:
+  kernel:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -15,11 +15,61 @@ jobs:
             vendor/freezingsnail-jelliboi
             public/arcade/jelliboi-pilot
             scripts
-      - name: Compile scoped lifecycle engine
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Exact author license and native lifecycle rule subset
         run: |
+          src="https://raw.githubusercontent.com/FreezingSnail/JelliBoi/a13223c8b15746a0c0ec15e2da25de5dea3687c6"
+          curl -fSsL --retry 3 "$src/LICENSE" >/tmp/jelli-license
+          cmp /tmp/jelli-license public/arcade/jelliboi-pilot/COPYING.txt
+          cmp /tmp/jelli-license vendor/freezingsnail-jelliboi/COPYING.txt
+          curl -fSsL --retry 3 "$src/strobilates.cpp" >/tmp/jelli-strob.cpp
+          curl -fSsL --retry 3 "$src/medusa.cpp" >/tmp/jelli-medusa.cpp
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const downstream=readFileSync('vendor/freezingsnail-jelliboi/lifecycle-rules.h','utf8');
+          for(const [name,from,to] of [['strob',49,62],['strob',68,71],['medusa',67,77]]){
+            const upstream=readFileSync('/tmp/jelli-'+name+'.cpp','utf8').split(/\r?\n/).slice(from-1,to).join('\n');
+            assert(downstream.includes(upstream),name+':'+from+'-'+to);
+          }
+          NODE
           g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/freezingsnail-jelliboi/lantern-tide.cpp
-          sh scripts/build-jelliboi-pilot.sh /tmp/jelliboi.wasm
-          sha256sum /tmp/jelliboi.wasm
-          printf 'JELLI_WASM_BASE64='
-          base64 -w0 /tmp/jelliboi.wasm
-          echo
+          sh scripts/build-jelliboi-pilot.sh /tmp/jelli-one.wasm
+          sh scripts/build-jelliboi-pilot.sh /tmp/jelli-two.wasm
+          cmp /tmp/jelli-one.wasm /tmp/jelli-two.wasm
+          cmp /tmp/jelli-one.wasm public/arcade/jelliboi-pilot/core.wasm
+          sha256sum /tmp/jelli-one.wasm
+          node scripts/test-jelliboi-pilot-wasm.mjs /tmp/jelli-one.wasm
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/jelliboi-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install isolated Chromium fixture
+        run: |
+          npm install --prefix /tmp/jelli-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/jelli-fixture/node_modules node_modules
+          /tmp/jelli-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play through the lifecycle on the actual keyboard and touch cabinet
+        env:
+          JELLI_PROOF: /tmp/jelli-proof
+        run: node scripts/test-jelliboi-pilot-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jelliboi-lantern-tide-cabinet
+          path: /tmp/jelli-proof
+          if-no-files-found: ignore
