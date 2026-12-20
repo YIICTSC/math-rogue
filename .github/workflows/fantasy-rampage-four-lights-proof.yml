@@ -24,7 +24,7 @@ jobs:
           FANTASY_RAMPAGE_NATIVE=1 sh scripts/fantasy-rampage-four-lights-build.sh /tmp/four-lights-native
           sh scripts/fantasy-rampage-four-lights-build.sh /tmp/four-lights.wasm
           sha256sum /tmp/four-lights.wasm
-          if test -f public/arcade/fantasy-rampage-four-lights/core.wasm; then cmp /tmp/four-lights.wasm public/arcade/fantasy-rampage-four-lights/core.wasm; else base64 -w 0 /tmp/four-lights.wasm; echo; fi
+          cmp /tmp/four-lights.wasm public/arcade/fantasy-rampage-four-lights/core.wasm
           mkdir /tmp/four-lights-upstream
           url='https://raw.githubusercontent.com/T-arg/ID-48-Fantasy-Rampage/8eed78d6aa21d588a02bb122aadbd40275563e49'
           curl -fsS --retry 2 "$url/FRMP_AB/game.h" -o /tmp/four-lights-upstream/game.h
@@ -49,7 +49,6 @@ jobs:
           node-version: 22
       - name: Install Chromium fixture
         run: |
-          test -f public/arcade/fantasy-rampage-four-lights/core.wasm || sh scripts/fantasy-rampage-four-lights-build.sh
           npm install --prefix /tmp/four-lights-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
           ln -s /tmp/four-lights-fixture/node_modules node_modules
           /tmp/four-lights-fixture/node_modules/.bin/playwright install --with-deps chromium
