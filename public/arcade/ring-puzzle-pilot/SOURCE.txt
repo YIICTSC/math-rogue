@@ -1,0 +1,9 @@
+Ring Puzzle • originally by Skuratovich Sergey
+Upstream: https://github.com/SSNikolaevich/ring_puzzle_game/tree/5db7f50ecc477899727ba7250e387002420db007
+Ported code: https://github.com/SSNikolaevich/ring_puzzle_game/blob/5db7f50ecc477899727ba7250e387002420db007/ring_puzzle_game/Game.cpp
+Original control reference: https://github.com/SSNikolaevich/ring_puzzle_game/blob/5db7f50ecc477899727ba7250e387002420db007/ring_puzzle_game/GameStage.cpp
+License: https://github.com/SSNikolaevich/ring_puzzle_game/blob/5db7f50ecc477899727ba7250e387002420db007/LICENSE
+The MIT-covered board rotation inspired this adapted carry-and-wrap kernel.
+No original ROM, sprites, fonts, stage layouts, UI code, sound or platform libraries were copied.
+The 3×3 trial and twelve 4×4 challenges were authored for the Learning Rogue edition.
+Copyright and MIT notice are reproduced verbatim in COPYING.txt.
