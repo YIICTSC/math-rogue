@@ -1,0 +1,12 @@
+.reverse-mermaid-hockey{box-sizing:border-box;width:min(100%,910px);min-width:0;margin:auto;display:grid;gap:5px;justify-items:center;justify-content:stretch;padding:6px;border:2px solid #719892;border-radius:10px;background:#15292e;color:#fffaf0;text-align:center;outline:none}
+.reverse-mermaid-hockey :focus-visible{outline:2px solid #ffdb9d;outline-offset:2px}
+.reverse-mermaid-hockey header{display:flex;gap:8px;justify-content:center;align-items:center;width:100%}
+.reverse-mermaid-hockey h1{margin:0;font-size:clamp(14px,3.2vw,22px);line-height:1.12}
+.reverse-mermaid-hockey small{color:#cce2d0;font-size:.74em;white-space:nowrap}
+.reverse-mermaid-hockey figure{width:100%;display:grid;justify-items:center;gap:5px;margin:0;min-width:0}
+.reverse-mermaid-hockey figure canvas{display:block;width:100%;height:auto;aspect-ratio:2/1;background:#102229;image-rendering:pixelated}
+.reverse-mermaid-hockey figcaption,.reverse-mermaid-hockey footer{font-size:clamp(11px,2.5vw,13px);line-height:1.2;margin:0;color:#e9edd9}
+.reverse-mermaid-hockey a{color:#fffada}
+.reverse-mermaid-hockey header button{min-height:44px}
+@media(max-width:360px){.reverse-mermaid-hockey small{display:block;margin-top:2px}}
+@media(orientation:landscape) and (max-height:360px){.reverse-mermaid-hockey,.reverse-mermaid-hockey figure{gap:3px}}

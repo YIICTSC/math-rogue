@@ -1,0 +1,72 @@
+name: Reverse Mermaid Hockey licensed puck proof
+on:
+  push:
+    branches: [codex/pocket-reverse-mermaid-hockey-native, codex/mini-game-rush-native-nineteen-hockey, codex/mini-game-rush-native-nineteen-release]
+    paths:
+      - 'src/mini-games/after-school-rush/pocket/reverse-mermaid-hockey/**'
+      - 'vendor/reverse-mermaid-hockey/**'
+      - 'vendor/reverse-mermaid-hockey-web/**'
+      - 'scripts/*pocket-reverse-mermaid-hockey*'
+      - 'public/arcade/reverse-mermaid-hockey/**'
+      - 'public/licenses/team-arg-reverse-mermaid-hockey-MIT.txt'
+      - '.github/workflows/reverse-mermaid-hockey-port-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+            vendor/reverse-mermaid-hockey
+            vendor/reverse-mermaid-hockey-web
+            public/arcade/reverse-mermaid-hockey
+            public/licenses
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify signed puck motion, scores and reproducibility
+        run: |
+          RMH_NATIVE=1 sh scripts/build-pocket-reverse-mermaid-hockey.sh /tmp/rmh-native
+          sh scripts/build-pocket-reverse-mermaid-hockey.sh /tmp/rmh-port.wasm
+          mkdir -p /tmp/rmh-upstream/RMH_AB
+          origin='https://raw.githubusercontent.com/T-arg/ID-31-RMH/300c97fcbd1a7b34eff0977fb3ebb39f4a6bcd44'
+          curl -fsS --retry 2 "$origin/RMH_AB/playfield.h" -o /tmp/rmh-upstream/RMH_AB/playfield.h
+          curl -fsS --retry 2 "$origin/LICENSE" -o /tmp/rmh-upstream/LICENSE
+          cmp /tmp/rmh-upstream/LICENSE public/arcade/reverse-mermaid-hockey/COPYING.txt
+          cmp /tmp/rmh-upstream/LICENSE vendor/reverse-mermaid-hockey/LICENSE
+          node scripts/test-pocket-reverse-mermaid-hockey.mjs /tmp/rmh-native /tmp/rmh-port.wasm /tmp/rmh-upstream
+          sha256sum /tmp/rmh-port.wasm
+          clang++ --version | head -1
+          cmp /tmp/rmh-port.wasm public/arcade/reverse-mermaid-hockey/core.wasm
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            scripts
+            public/arcade/reverse-mermaid-hockey
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install the browser fixture
+        run: |
+          npm install --prefix /tmp/rmh-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/rmh-fixture/node_modules node_modules
+          /tmp/rmh-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Play the four-corner rink on the real GAKURO POCKET cabinet
+        env:
+          HOCKEY_PROOF: /tmp/hockey-cabinet-proof
+        run: node scripts/test-pocket-reverse-mermaid-hockey-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hockey-cabinet-proof
+          path: /tmp/hockey-cabinet-proof
+          if-no-files-found: ignore

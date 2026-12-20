@@ -25,7 +25,8 @@ export const POCKETCHI_KEY='yard/pocket-pocketchi' as const;
 export const SKIING_KEY='gym/pocket-ardu-skiing' as const;
 export const LOGIX_KEY='lab/pocket-logix' as const;
 export const KNIGHT_KEY='lab/pocket-knight-move' as const;
-const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY] as const;
+export const HOCKEY_KEY='gym/pocket-reverse-mermaid-hockey' as const;
+const WAVE_KEYS=[BREAKOUT_KEY,HOLLOW_KEY,FLAPPY_KEY,WATERLINE_KEY,PAWN_KEY,CLOUD_KEY,ROOFTOP_KEY,MAZE_KEY,JOINERY_KEY,GREENHOUSE_KEY,STARCROSS_KEY,RALLY_KEY,MONTANA_KEY,POCKETCHI_KEY,SKIING_KEY,LOGIX_KEY,KNIGHT_KEY,HOCKEY_KEY] as const;
 export type WavePocketKey=typeof WAVE_KEYS[number];
 export type LicensedPocketKey=typeof SPIRE_KEY|WavePocketKey;
 export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
@@ -98,6 +99,10 @@ export const LICENSED_POCKET_ENTRIES:readonly Entry[]=[
   title:loc('学ロとび石道場','Learning Rogue Stepping-Stone Dojo','がくロ とびいし どうじょう'),
   cue:loc('左右でL字ジャンプの向きを変え、Bで早く着地。ひし形を2つ集めよう！','Steer the L-jump with Left or Right. Press B to land early and collect two diamonds!','さゆうで Lじジャンプの むきを かえ、Bで はやく おりる。ひしがたを2つ あつめよう！'),
   genre:'logic',icon:'gem',seconds:34,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
+ {key:HOCKEY_KEY,chapter:6,game:{id:'pocket-reverse-mermaid-hockey',
+  title:loc('学ロ・四隅リンク','Learning Rogue Four-Corner Rink','がくロ・よすみ リンク'),
+  cue:loc('Bでサーブ。十字キーで移動し、パックを右の角に入れよう！','B serves. Move with the D-pad and send the puck into a right corner!','Bで サーブ。じゅうじキーで うごき、パックを みぎの かどへ！'),
+  genre:'motion',icon:'target',seconds:20,mechanic:{layout:'track',initial:[],display:()=>({buttons:[]}),tap:()=>undefined}}},
 ];
 export const isLicensedPocketKey=(key:string):key is LicensedPocketKey=>LICENSED_POCKET_ENTRIES.some(entry=>entry.key===key);
 

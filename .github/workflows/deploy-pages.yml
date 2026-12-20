@@ -10,6 +10,7 @@ on:
       - codex/mini-game-rush-native-thirteen
       - codex/mini-game-rush-native-seventeen-release
       - codex/mini-game-rush-native-eighteen-release
+      - codex/mini-game-rush-native-nineteen-release
       - codex/pocket-pages-notice-restore
       - codex/mini-game-rush-pocket-next-wave-pages
       - codex/mini-game-rush-pocket-third-wave
