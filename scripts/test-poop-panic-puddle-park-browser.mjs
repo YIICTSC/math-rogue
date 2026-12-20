@@ -44,7 +44,7 @@ const keys={1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'
 let browser;
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
- const cases=[[1280,800,false,'full-win'],[390,844,true,'full-site'],[568,320,true,'short-win'],[320,568,true,'short-idle'],[844,390,false,'short-move-only'],[414,896,true,'short-host-pause']];
+ const cases=[[1280,800,false,'full-win'],[390,844,true,'full-site'],[568,320,true,'short-win'],[320,568,true,'short-idle'],[844,390,false,'short-move-only'],[414,896,true,'short-host-pause'],[390,844,true,'short-help']];
  for(const [width,height,touch,mode] of cases){
   const short=mode.startsWith('short'),ctx=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch});
   try{
@@ -134,8 +134,13 @@ try{
      await dev.focus();await hold(16);await until(async()=>await value('scene')==='select','second visit');
      await hold(2);assert.equal(await num('level'),1);await hold(16);assert.equal(await num('limit'),900);
     }
-   }else if(mode==='short-idle'||mode==='short-move-only'){
+   }else if(mode==='short-idle'||mode==='short-move-only'||mode==='short-help'){
     if(mode==='short-move-only'){await dev.focus();await hold(2,1600);assert.equal(await num('x'),120);assert(await num('steps')>0);}
+    if(mode==='short-help'){
+     await hold(32);assert.equal(await num('help'),1);const tt=await num('tick');
+     await hold(2,350);assert((await num('tick'))>tt,'short instructions keep the visible timer progressing');
+     assert.equal(await num('steps'),0);assert.equal(await num('clean'),0);
+    }
     await until(async()=>await num('phase')===2,'real crowd loss',450);
     assert.equal(await num('clean'),0);assert.equal(await num('qualified'),0);
     assert.equal((await stat()).seen,0);assert.deepEqual((await stat()).results,[false]);await screenshot('crowd-loss');

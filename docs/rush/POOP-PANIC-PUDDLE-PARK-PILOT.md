@@ -13,15 +13,15 @@ feathers and straw. It is about cleaning, not feeding animals.
   start/retry action, B is a non-qualifying help card. Motion near a marked
   piece tidies it automatically. Both score and pending pile meter have noncolor
   signals; only a real proximity pickup after actual movement qualifies for
-  later Rush discovery. Walking, opening help and waiting cannot unlock it.
+  later Rush discovery. Walking, opening help and waiting cannot unlock it. Short-help leaves the clock running.
 - New authored short layout is 9 seconds / 10 possible items / 7 clean target.
   The full game has six independent routes with 14–22 second rounds. Reaching
   the goal and maintaining low pending debris until the end passes the level.
   Progress is stored only in the full-route key. Full parks showcase original
   LCD kana, English, monochrome or themed colour, responsive GAKURO POCKET.
 - Visual character design: a student caretaker, six stylized herbivore/bird
-  silhouettes, and leaves/fences. No crude graphics or dialogue. Motion is
-  optional with reduced motion; original gentle foley uses the optional native
+  silhouettes, and leaves/fences. No crude graphics or dialogue. Decorative movement is
+  suppressed with reduced motion; original gentle foley uses the optional native
   Rush mixer and has no background music.
 - Commands: `sh scripts/build-poop-panic-puddle-park.sh`, native mode via `PUDDLE_NATIVE=1`.
   Unit proof sweeps the boundary mechanically and compares native/WASM states.

@@ -15,6 +15,7 @@ const text={
  select:['左右で広場を選び、Aで始める。Bでタイトルに戻る。','Choose a park with Left/Right. A starts, B returns.','ひだり・みぎで ひろばを えらぶ。Aで はじめる。Bで もどる。'],
  yard:['十字キーで近づけば自動でおそうじ。片づけ目標を達成して、混みすぎずに時間いっぱい保とう。','Move close with the D-pad for automatic pickup. Reach the cleanup goal and keep the park from getting overcrowded until time is up.','じゅうじキーで そばへ いくと、おそうじ。めあての かずを かたづけ、じかんまで ちらかりを ふやさない。'],
  rules:['白い印のある紙・羽・麦わらがおそうじの目印。Bで説明を閉じる。','Scraps, feathers and straw bundles have a bright mark. B closes the instructions.','しろい しるしの かみ・はね・むぎわらが めじるし。Bで せつめいを とじる。'],
+ shortRules:['白い印が目印。説明中も時計は進みます。Bで閉じる。','Look for bright markers. The clock continues here. B closes.','しろい しるしが めじるし。せつめいちゅうも とけいは すすむ。Bで とじる。'],
  clear:['広場がきれいになりました！ Aで次の広場、Bで一覧。','The park is clean! A goes to the next park, B opens the map.','ひろばが きれいに なった！ Aで つぎ、Bで いちらん。'],
  crowd:['残った物が増えすぎました。Aで再挑戦、Bで広場一覧。','There are too many scraps. A retries, B opens the map.','のこった ものが ふえすぎた。Aで さいちょうせん、Bで いちらん。'],
  time:['あと少し。目標数まで届きませんでした。Aで再挑戦、Bで一覧。','So close! You did not reach the goal. A retries, B opens the map.','あとすこし。めあての かずに とどかなかった。Aで さいちょうせん、Bで いちらん。'],
@@ -95,7 +96,8 @@ export function PoopPanicPuddlePark({
    }
    if(localPause)return;
    if(fresh&32){help=!help;return;}
-   if(!help&&!result)core.cp_tick(mask&15);
+   // The short run must never gain time by holding its instruction card open.
+   if(!result){if(!help)core.cp_tick(mask&15);else if(brief)core.cp_tick(0);}
   }
   function tick(core:ParkCore,ms:number){
    if(abort.signal.aborted)return;
@@ -176,7 +178,7 @@ export function PoopPanicPuddlePark({
   data-park-control={bit} aria-label={label} disabled={loading||failed||paused}
   onPointerDown={e=>press(e,bit)} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
   onClick={e=>{if(!e.detail&&!paused&&ready.current&&performance.now()-lastPointer.current>375){wake();controls.current.pulse|=bit;}}}>{bit>=16?label:null}</button>;
- const caption=failed?text.error:loading?text.loading:screen.scene==='cover'?text.cover:screen.scene==='select'?text.select:screen.clearedAll?text.all:screen.paused?text.paused:screen.help?text.rules:
+ const caption=failed?text.error:loading?text.loading:screen.scene==='cover'?text.cover:screen.scene==='select'?text.select:screen.clearedAll?text.all:screen.paused?text.paused:screen.help?(brief?text.shortRules:text.rules):
   screen.phase===1?(brief?text.shortClear:text.clear):screen.phase===2?(brief?text.shortLoss:text.crowd):screen.phase===3?(brief?text.shortLoss:text.time):text.yard;
  const label=t(text.image)+(screen.scene==='yard'?' '+screen.clean+' / '+screen.goal:'');
  const slots:ParkSlots={lcd:<canvas ref={lcd} width={128} height={64} aria-label={label}/>,directions:[button(4,t(text.up)),button(1,t(text.left)),button(8,t(text.down)),button(2,t(text.right))],actions:[button(16,'A'),button(32,'B')],
