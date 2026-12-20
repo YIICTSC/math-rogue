@@ -1,0 +1,48 @@
+name: Pocket forty-two public proof
+on:
+  push:
+    branches: [codex/qa-rush-forty-two-live]
+    paths: ['.github/workflows/pocket-forty-two-public-proof.yml', 'scripts/test-pocket-forty-two-public.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-actual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/test-pocket-forty-two-public.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm install --prefix /tmp/pocket-forty-two-qa playwright --no-audit --no-fund && ln -s /tmp/pocket-forty-two-qa/node_modules node_modules
+      - run: /tmp/pocket-forty-two-qa/node_modules/.bin/playwright install chromium
+      - name: Confirm exact main Pages deployment, retrying the API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..90}; do
+            if snapshot=$(gh run view 50595445786 --repo YIICTSC/math-rogue --json headSha,headBranch,status,conclusion --jq '[.headSha,.headBranch,.status,.conclusion] | @tsv'); then
+              read -r sha branch status conclusion <<<"$snapshot"
+              test "$sha" = "8e590dcd164eb8869d0f99780a7f4dc23cc1ab64"
+              test "$branch" = main
+              if [[ "$status" = completed ]]; then
+                test "$conclusion" = success
+                exit 0
+              fi
+            else
+              echo "Actions API unavailable on poll $attempt; retrying"
+            fi
+            sleep 15
+          done
+          exit 1
+      - run: node scripts/test-pocket-forty-two-public.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pocket-forty-two-public-proof
+          path: /tmp/pocket-forty-two-live/*.png
