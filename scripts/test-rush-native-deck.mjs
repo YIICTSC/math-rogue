@@ -4,7 +4,9 @@ const bundle=await build({stdin:{contents:"export * from './src/mini-games/after
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
 assert.equal(registered.length,21);
-assert.equal(E.pocketList('puzzle').length,9);
+assert.equal(E.pocketList('puzzle').length,10);
+const packer=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-santa-packer');
+assert(packer);assert.equal(packer.game.seconds,22);
 assert(E.pocketList('puzzle').some(entry=>entry.key==='lab/pocket-ring-puzzle'));
 assert.deepEqual(E.POCKET_ORIGINS['lab/pocket-ring-puzzle'],{genre:'puzzle',title:'Ring Puzzle',author:'Skuratovich Sergey'});
 assert.equal(E.POCKET_GENRE_IDS.length,6);
