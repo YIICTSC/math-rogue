@@ -87,19 +87,25 @@ export function renderGo(c:Ctx,s:GoScreen,palette:GoPalette,ja:boolean){
   fill(c,57,1,35,9,p.dark);
   label(s.stage===s.levels-1?word.all:word.clear,s.stage===s.levels-1?'ALL CLEAR':'CLEAR',59,1,p.warm);
  }
- const x0=Math.floor((128-s.boardWidth*7)/2),y0=11+Math.floor((43-s.boardHeight*7)/2);
+ // Keep the puzzle readable on the 128×64 panel: larger cells for guided
+ // 4-row labs, regular cells for the densest original six-row boards.
+ const step=Math.max(7,Math.min(11,Math.floor(43/s.boardHeight)));
+ const x0=Math.floor((128-s.boardWidth*step)/2),y0=11+Math.floor((43-s.boardHeight*step)/2);
  const offX=(s.w-s.boardWidth)>>1,offY=(s.h-s.boardHeight)>>1;
- rect(c,x0-2,y0-2,s.boardWidth*7+4,s.boardHeight*7+4,p.border);
+ const pad=Math.floor((step-7)/2);
+ rect(c,x0-2,y0-2,s.boardWidth*step+4,s.boardHeight*step+4,p.border);
  for(let y=0;y<s.boardHeight;++y)for(let x=0;x<s.boardWidth;++x){
-  const tx=x0+x*7,ty=y0+y*7,t=s.tiles[(offY+y)*s.w+offX+x]; 
-  fill(c,tx,ty,7,7,(x+y)&1?p.dark:p.mesh);
+  const tx=x0+x*step,ty=y0+y*step,t=s.tiles[(offY+y)*s.w+offX+x]; 
+  fill(c,tx,ty,step,step,(x+y)&1?p.dark:p.mesh);
   if(t===1){
-   fill(c,tx,ty,7,7,p.wall);fill(c,tx,ty,7,1,p.metal);
-   fill(c,tx,ty+6,7,1,p.border);fill(c,tx+3,ty+2,1,3,p.dark);
-   if((x+y)%3===0)fill(c,tx+4,ty+2,2,1,p.pad);
-  }else if(t===2||t===4)dock(tx,ty,t===4);
-  else fill(c,tx+3,ty+3,1,1,p.border);
-  if(t===3||t===4)bot(tx,ty,t===4);
+   fill(c,tx,ty,step,step,p.wall);fill(c,tx,ty,step,1,p.metal);
+   fill(c,tx,ty+step-1,step,1,p.border);fill(c,tx+3+pad,ty+2+pad,1,3,p.dark);
+   if((x+y)%3===0)fill(c,tx+4+pad,ty+2+pad,2,1,p.pad);
+  }else if(t===2||t===4){
+   if(step>7)rect(c,tx+1,ty+1,step-2,step-2,t===4?p.warm:p.border);
+   dock(tx+pad,ty+pad,t===4);
+  }else fill(c,tx+3+pad,ty+3+pad,1,1,p.border);
+  if(t===3||t===4)bot(tx+pad,ty+pad,t===4);
  }
  ascii('A',8,57,s.undo?p.warm:p.wall);label(word.undo,'UNDO',15,56,s.undo?p.light:p.wall);
  ascii('B',46,57,p.warm);label(word.reset,'RESET',53,56);
