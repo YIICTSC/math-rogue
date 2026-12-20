@@ -365,8 +365,8 @@ try{
  await p.locator('[data-asr-library-entry="lab/pocket-library-book-relay"]').click();
  const reading=p.locator('.library-book-relay'),book=bookRelayDriver({host:reading,tap:playStar,reach,advance:tick});
  await book.want('scene','cover');await reading.focus();await book.press(16);await book.want('scene','select');
- await book.press(16);await book.want('scene','aisles');await book.firstA();await book.go([2,2,2,2,2,2,2]);
- await book.want('tile',97);before=(await native()).length;await book.press(16);await book.want('done',1);
+ await book.press(16);await book.want('scene','aisles');
+ await book.firstMatching(async()=>{before=(await native()).length;});
  await emitted(before,.42,'the accepted book plays only the scoped Library Relay cue');
  assert.equal((await state()).bgm,0,'no shared music behind the library counter');
  await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('global mute gates Library Relay');
