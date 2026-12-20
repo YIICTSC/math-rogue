@@ -1,0 +1,9 @@
+.german-whist-lantern-library{box-sizing:border-box;display:grid;align-content:center;justify-items:center;min-width:0;width:100%;color:#fff4d8;gap:.42rem;outline:none;overflow-wrap:anywhere}
+.german-whist-lantern-library :is(header,footer){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.35rem;text-align:center}
+.german-whist-lantern-library h1{font-size:clamp(1rem,3vw,1.45rem);font-weight:900;margin:0;line-height:1.15}.german-whist-lantern-library h1 small{display:block;font-size:.65em;color:#ead09a}
+.german-whist-lantern-library figure{display:grid;justify-items:center;gap:.28rem;width:100%;min-width:0;margin:0}.german-whist-lantern-library figcaption{font-size:.74rem;line-height:1.24;color:#f5e6c6;text-align:center;padding:0 .45rem;max-width:44rem}
+.german-whist-lantern-library figcaption small{display:block;font-size:.86em;color:#e6d7b9;margin-top:.12rem}.german-whist-lantern-library footer{font-size:.65rem;color:#dad0b9;max-width:100%;padding:0 .3rem}
+.german-whist-lantern-library footer a{color:#f5d89b;text-decoration:underline}.german-whist-lantern-library canvas{image-rendering:pixelated}
+.german-whist-lantern-library :is(button,a):focus-visible{outline:2px solid #ffe297;outline-offset:3px}
+.german-whist-lantern-library [data-whist-control]{touch-action:none;user-select:none}
+@media(max-height:430px) and (orientation:landscape){.german-whist-lantern-library{gap:.24rem}.german-whist-lantern-library figure{gap:.15rem}.german-whist-lantern-library figcaption{font-size:.65rem;line-height:1.14}.german-whist-lantern-library footer{font-size:.56rem}}
