@@ -24,5 +24,38 @@ jobs:
           TILES_MOSAIC_NATIVE=1 sh scripts/tiles-mosaic-build.sh /tmp/tiles-mosaic-native
           sh scripts/tiles-mosaic-build.sh /tmp/tiles-mosaic.wasm
           sha256sum /tmp/tiles-mosaic.wasm
-          base64 -w 0 /tmp/tiles-mosaic.wasm
-          echo
+          cmp /tmp/tiles-mosaic.wasm public/arcade/tiles-mosaic/core.wasm
+          mkdir -p /tmp/tiles-mosaic-upstream
+          src='https://raw.githubusercontent.com/FrankVanDeVen/Tiles/7dfa3c47285159f1010542da45de5fa33306d525'
+          for part in Tiles.ino LICENSE; do curl -fsS --retry 2 "$src/$part" -o "/tmp/tiles-mosaic-upstream/$part"; done
+          node scripts/test-tiles-mosaic-native.mjs /tmp/tiles-mosaic-native /tmp/tiles-mosaic.wasm /tmp/tiles-mosaic-upstream
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/tiles-mosaic/
+            scripts/test-tiles-mosaic-browser.mjs
+            scripts/fixtures/tiles-mosaic-pilot-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium fixture
+        run: |
+          npm install --prefix /tmp/tiles-mosaic-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/tiles-mosaic-fixture/node_modules node_modules
+          /tmp/tiles-mosaic-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Place glass in the actual mosaic routes on keyboard and mobile touch
+        env:
+          TILES_MOSAIC_PROOF: /tmp/tiles-mosaic-proof
+        run: node scripts/test-tiles-mosaic-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tiles-mosaic-cabinet-proof
+          path: /tmp/tiles-mosaic-proof
+          if-no-files-found: ignore
