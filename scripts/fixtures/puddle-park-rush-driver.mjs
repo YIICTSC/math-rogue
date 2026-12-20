@@ -7,7 +7,7 @@ export function puddleParkDriver({host,reach,hold,tick}){
  const want=(k,val)=>reach(async()=>await host.count()>0&&await attr(k)===String(val),'Puddle Park '+k+'='+val);
  const get=async k=>{
   const field=await attr(k);
-  assert(typeof field==='string'&&/^\d+$/.test(field),'Puddle Park expected readable number '+k);
+  assert(typeof field==='string'&&/^-?\d+$/.test(field),'Puddle Park expected readable number '+k);
   const value=Number(field);assert(Number.isSafeInteger(value),'Puddle Park invalid number '+k);return value;
  };
  async function observe(){
@@ -16,10 +16,10 @@ export function puddleParkDriver({host,reach,hold,tick}){
    const a=el.dataset;
    if(a.parkReady!=='true'||a.parkScene!=='yard'||typeof a.parkItems!=='string')return null;
    const fields=['X','Y','Tick','Phase','Clean','Steps','Qualified','Pending','Goal','Limit','Score'].map(name=>a['park'+name]);
-   if(fields.some(value=>typeof value!=='string'||!/^\d+$/.test(value)))return null;
+   if(fields.some(value=>typeof value!=='string'||!/^-?\d+$/.test(value)))return null;
    const [x,y,tick,phase,clean,steps,qualify,pending,goal,limit,score]=fields.map(Number);
    if(![x,y,tick,phase,clean,steps,qualify,pending,goal,limit,score].every(Number.isSafeInteger)||
-    x<0||x>=128||y<0||y>=64||phase<0||phase>2||tick<0||tick>limit||limit<=0||goal<=0||qualify<0||qualify>1)return null;
+    x<0||x>=128||y<0||y>=64||phase<0||phase>3||tick<0||tick>limit||limit<=0||goal<=0||qualify<0||qualify>1||clean<0||steps<0||pending<0)return null;
    return {items:a.parkItems.split(';').filter(Boolean).map(row=>row.split(',').map(Number)),
     x,y,tick,phase,clean,steps,qualify,pending,goal,limit,score};
   });
