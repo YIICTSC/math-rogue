@@ -16,6 +16,7 @@ const delayedCabinets=[
  ['lab/pocket-fantasy-rampage','fantasy-rampage-four-lights'],
  ['lab/pocket-escaper-droid-mirror-archive','escaper-droid-mirror-archive'],
  ['yard/pocket-fast-aurora-circuit','fast-aurora-circuit'],
+ ['lab/pocket-mystic-balloon-canopy-lab','mystic-balloon-canopy-lab'],
 ];
 const oldBack=/^(?:←\s*)?(?:戻る|もどる|Back|図鑑へ|図鑑に戻る|ずかんへ|Return to the game library)$/i;
 const server=spawn(process.execPath,['./node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4488','--strictPort'],{stdio:['ignore','inherit','inherit']});

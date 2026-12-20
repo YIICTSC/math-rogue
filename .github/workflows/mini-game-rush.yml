@@ -79,6 +79,11 @@ on:
       - 'scripts/fixtures/escaper-droid-archive-route.mjs'
       - 'vendor/team-arg-escaper-droid/**'
       - 'public/arcade/escaper-droid-mirror-archive/**'
+      - 'scripts/test-mystic-balloon-canopy-*.mjs'
+      - 'scripts/build-mystic-balloon-canopy-lab.sh'
+      - 'scripts/fixtures/mystic-balloon-canopy-route.mjs'
+      - 'vendor/team-arg-mystic-balloon/**'
+      - 'public/arcade/mystic-balloon-canopy-lab/**'
       - 'scripts/test-german-whist-lantern-library-*.mjs'
       - 'scripts/build-german-whist-lantern-library.sh'
       - 'vendor/ppot-german-whist/**'
@@ -194,6 +199,7 @@ jobs:
       - run: node scripts/test-jelliboi-pilot-wasm.mjs public/arcade/jelliboi-pilot/core.wasm
       - run: node scripts/test-escaper-droid-archive-wasm.mjs public/arcade/escaper-droid-mirror-archive/core.wasm
       - run: node scripts/test-fast-aurora-circuit-wasm.mjs public/arcade/fast-aurora-circuit/core.wasm
+      - run: node scripts/test-mystic-balloon-canopy-wasm.mjs public/arcade/mystic-balloon-canopy-lab/core.wasm
       - run: node scripts/test-ardubuggy-lunar-relay-wasm.mjs public/arcade/ardubuggy-lunar-relay/core.wasm
       - run: node scripts/test-trolly-fish-pilot-wasm.mjs public/arcade/trolly-fish-pilot/core.wasm
       - run: node scripts/test-downdraft-shaft-wasm.mjs public/arcade/downdraft-shaft/core.wasm
@@ -270,6 +276,8 @@ jobs:
             public/arcade/microtd-garden-lab
             vendor/team-arg-escaper-droid
             public/arcade/escaper-droid-mirror-archive
+            vendor/team-arg-mystic-balloon
+            public/arcade/mystic-balloon-canopy-lab
             vendor/ppot-german-whist
             public/arcade/german-whist-lantern-library
             vendor/team-arg-sirene
@@ -428,6 +436,23 @@ jobs:
           CLANGXX=clang++-18 sh scripts/build-german-whist-lantern-library.sh "$RUNNER_TEMP/whist.wasm"
           cmp "$RUNNER_TEMP/whist.wasm" public/arcade/german-whist-lantern-library/core.wasm
           node scripts/test-german-whist-lantern-library-native.mjs "$RUNNER_TEMP/whist-native" "$RUNNER_TEMP/whist.wasm" "$RUNNER_TEMP/whist-source"
+
+      - name: Rebuild Mystic Balloon and verify the scoped vertical rule at the exact author pin
+        run: |
+          src='https://raw.githubusercontent.com/T-arg/ID-34-Mystic-Balloon/2de8a577f2ecc1ebcd375a466fcdbc9a7d005c96'
+          curl -fSsL --retry 3 "$src/LICENSE" > "$RUNNER_TEMP/mystic-license"
+          curl -fSsL --retry 3 "$src/MYBL_AB/player.h" > "$RUNNER_TEMP/mystic-upstream"
+          test "$(git hash-object "$RUNNER_TEMP/mystic-license")" = 552626b3f708381770aa99ec85a47f118791cdbc
+          test "$(git hash-object "$RUNNER_TEMP/mystic-upstream")" = 7991e2959c9f098a906ba4a44ae84b917610b7bd
+          cmp "$RUNNER_TEMP/mystic-license" vendor/team-arg-mystic-balloon/COPYING.txt
+          cmp "$RUNNER_TEMP/mystic-license" public/arcade/mystic-balloon-canopy-lab/COPYING.txt
+          sed -n '145,161p' "$RUNNER_TEMP/mystic-upstream" > "$RUNNER_TEMP/mystic-cap"
+          grep -F 'kid.balloonOffset -= 2' "$RUNNER_TEMP/mystic-cap"
+          grep -F 'kid.speed.y = max(kid.balloons - 5, kid.speed.y)' "$RUNNER_TEMP/mystic-cap"
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/team-arg-mystic-balloon/canopy.cpp
+          CLANGXX=clang++-18 sh scripts/build-mystic-balloon-canopy-lab.sh "$RUNNER_TEMP/mystic.wasm"
+          cmp "$RUNNER_TEMP/mystic.wasm" public/arcade/mystic-balloon-canopy-lab/core.wasm
+          node scripts/test-mystic-balloon-canopy-wasm.mjs "$RUNNER_TEMP/mystic.wasm"
 
   verify:
     name: verify

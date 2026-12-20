@@ -1,0 +1,70 @@
+name: Mystic Balloon Canopy Lab licensed pilot proof
+on:
+  push:
+    branches: [codex/mystic-balloon-canopy-lab-pilot, codex/mini-game-rush-audio-visual-48-mystic-balloon]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            vendor/team-arg-mystic-balloon
+            public/arcade/mystic-balloon-canopy-lab
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify the pinned MIT text and falling cap lines
+        run: |
+          url='https://raw.githubusercontent.com/T-arg/ID-34-Mystic-Balloon/2de8a577f2ecc1ebcd375a466fcdbc9a7d005c96'
+          curl -fSsL --retry 3 "$url/LICENSE" > /tmp/mystic-license
+          cmp /tmp/mystic-license vendor/team-arg-mystic-balloon/COPYING.txt
+          cmp /tmp/mystic-license public/arcade/mystic-balloon-canopy-lab/COPYING.txt
+          curl -fSsL --retry 3 "$url/MYBL_AB/player.h" > /tmp/mystic-upstream
+          sed -n '145,161p' /tmp/mystic-upstream > /tmp/mystic-cap
+          grep -F 'kid.balloonOffset -= 2' /tmp/mystic-cap
+          grep -F 'kid.speed.y = max(kid.balloons - 5, kid.speed.y)' /tmp/mystic-cap
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/team-arg-mystic-balloon/canopy.cpp
+          sh scripts/build-mystic-balloon-canopy-lab.sh /tmp/canopy.wasm
+          sh scripts/build-mystic-balloon-canopy-lab.sh /tmp/canopy-repeat.wasm
+          cmp /tmp/canopy.wasm /tmp/canopy-repeat.wasm
+          cmp /tmp/canopy.wasm public/arcade/mystic-balloon-canopy-lab/core.wasm
+          sha256sum /tmp/canopy.wasm
+          node scripts/test-mystic-balloon-canopy-wasm.mjs /tmp/canopy.wasm
+  browser:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            vendor/team-arg-mystic-balloon
+            public/arcade/mystic-balloon-canopy-lab
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install a fixed test browser
+        run: |
+          npm install --prefix /tmp/canopy-fixture --no-package-lock --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/canopy-fixture/node_modules node_modules
+          /tmp/canopy-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Glide through real terraces with keyboard and touch
+        env:
+          CANOPY_PROOF: /tmp/canopy-proof
+        run: |
+          node scripts/test-mystic-balloon-canopy-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mystic-balloon-canopy-cabinet
+          path: /tmp/canopy-proof
+          if-no-files-found: ignore

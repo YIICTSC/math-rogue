@@ -3,6 +3,7 @@ import {chromium} from 'playwright';
 import {createServer} from 'vite';
 import {microOpen,microRelease,microPrepareSecond} from './fixtures/microtd-garden-trial.mjs';
 import {driveAurora,observeAurora} from './fixtures/fast-aurora-circuit-route.mjs';
+import {driveCanopy,readCanopyBrowser} from './fixtures/mystic-balloon-canopy-route.mjs';
 import {archiveRoute} from './fixtures/escaper-droid-archive-route.mjs';
 
 const fixture='/rush-audio-fixture';
@@ -23,7 +24,7 @@ try{
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(13000);
  await p.addInitScript(()=>{
    // Previously discovered titles plus a real MicroTD discovery exercise the native mixer families.
-   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit'].map(k=>[k,{best:0}]));
+   const entries=Object.fromEntries(['lab/pocket-santa-packer','lab/pocket-fantasy-rampage','lab/pocket-escaper-droid-mirror-archive','yard/pocket-fast-aurora-circuit','lab/pocket-mystic-balloon-canopy-lab'].map(k=>[k,{best:0}]));
    localStorage.setItem('learning-rogue:licensed-pocket-wave:v1',JSON.stringify({v:1,entries}));
    const links=new WeakMap(),tones=[],originalConnect=AudioNode.prototype.connect,originalStart=OscillatorNode.prototype.start;
    AudioNode.prototype.connect=function(target,...args){
@@ -187,6 +188,32 @@ try{
  before=(await native()).length;await fly(s=>s.charged>0);await fc('charged',1);
  assert.equal((await native()).length,before,'genuine muted charge never schedules any notes');
  await back();await nothingLeaves('Fast cannot leak a cue on return');
+ await sound(()=>window.rushAudio.app.setSfxVolume(.45));
+ await p.locator('[data-asr-library-entry="lab/pocket-mystic-balloon-canopy-lab"]').click();
+ const canopy=p.locator('.mystic-balloon-canopy-lab'),canopyPhase=n=>reach(async()=>await canopy.getAttribute('data-mb-phase')===String(n),'actual Canopy phase '+n);
+ await canopyPhase(0);await canopy.focus();
+ const jumpMenu=async()=>{await p.keyboard.down('z');await tick(70);await p.keyboard.up('z');await tick(65);};
+ await jumpMenu();await canopyPhase(1);await jumpMenu();await canopyPhase(2);
+ let held=0;
+ async function canopyKeys(mask){
+  for(const [bit,key] of [[1,'ArrowLeft'],[2,'ArrowRight'],[16,'z'],[32,'x']])if((held&bit)&&!(mask&bit))await p.keyboard.up(key);
+  for(const [bit,key] of [[1,'ArrowLeft'],[2,'ArrowRight'],[16,'z'],[32,'x']])if((mask&bit)&&!(held&bit))await p.keyboard.down(key);
+  held=mask;
+ }
+ const canopyGlide=until=>driveCanopy({observe:()=>readCanopyBrowser(canopy),until,step:async(mask,frames)=>{
+  await canopyKeys(mask);await tick(Math.ceil(frames*1000/60));
+ }});
+ before=(await native()).length;
+ await canopyGlide(s=>s.caught===1);assert.equal(await canopy.getAttribute('data-mb-qualified'),'true');
+ assert(Number(await canopy.getAttribute('data-mb-feathers'))>0);
+ await emitted(before,.45,'effective held glide and marker use owned Mystic Balloon SFX');
+ assert.equal((await state()).bgm,0);
+ await sound(()=>window.rushAudio.app.setSfxVolume(0));await nothingLeaves('Mystic Balloon mutes in place');
+ before=(await native()).length;
+ await canopyGlide(s=>s.caught===2);await canopyKeys(0);
+ assert.equal(await canopy.getAttribute('data-mb-caught'),'2','muting does not interfere with marker collection');
+ assert.equal((await native()).length,before,'muted lift, land and marker do not schedule a new oscillator');
+ await back();await nothingLeaves('Canopy audio cannot outlive shared Return');
  await sound(()=>window.rushAudio.app.setBgmMode('NEW'));
  await closeMusic();
  // Play a naturally winning short game. Its final chord must survive the in-place

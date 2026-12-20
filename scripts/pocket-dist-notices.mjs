@@ -1,5 +1,8 @@
 // Public third-party notices are a distribution requirement, not production notes.
 export const pocketDistributions = [
+  { core: 'arcade/mystic-balloon-canopy-lab/core.wasm', required: true, notices: [
+    'arcade/mystic-balloon-canopy-lab/COPYING.txt', 'arcade/mystic-balloon-canopy-lab/SOURCE.txt', 'arcade/mystic-balloon-canopy-lab/BUILD.txt',
+  ] },
   { core: 'arcade/german-whist-lantern-library/core.wasm', required: true, notices: [
     'arcade/german-whist-lantern-library/COPYING.txt', 'arcade/german-whist-lantern-library/SOURCE.txt', 'arcade/german-whist-lantern-library/BUILD.txt',
   ] },
