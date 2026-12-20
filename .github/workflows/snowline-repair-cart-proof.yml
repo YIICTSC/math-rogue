@@ -29,5 +29,39 @@ jobs:
           cmp /tmp/snowline.wasm /tmp/snowline-again.wasm
           sha256sum /tmp/snowline.wasm
           node scripts/test-snowline-repair-cart-native.mjs /tmp/snowline-native /tmp/snowline.wasm /tmp/snowline-upstream.ino
-          printf 'SNOWLINE_WASM:'; base64 -w0 /tmp/snowline.wasm; printf '\n'
-          printf 'SNOWLINE_LICENSE:'; base64 -w0 /tmp/snowline-apache.txt; printf '\n'
+          cmp /tmp/snowline.wasm public/arcade/snowline-repair-cart/core.wasm
+          cmp /tmp/snowline-apache.txt public/arcade/snowline-repair-cart/COPYING.txt
+          grep -F 'Copyright 2019 Thomas Hartmann' public/arcade/snowline-repair-cart/NOTICE.txt
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            src/rpg/customHero.ts
+            src/vite-env.d.ts
+            public/arcade/snowline-repair-cart/
+            scripts/test-snowline-repair-cart-browser.mjs
+            scripts/fixtures/snowline-cart-rush-driver.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify exact TypeScript and install Chromium
+        run: |
+          npm install --prefix /tmp/snowline-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0 typescript@5.8.3 @types/react@19.1.0 @types/react-dom@19.1.0 vite@6.3.5
+          ln -s /tmp/snowline-fixture/node_modules node_modules
+          /tmp/snowline-fixture/node_modules/.bin/tsc --strict --noEmit --skipLibCheck --types vite/client --target ES2022 --jsx react-jsx --moduleResolution bundler --module ESNext --lib ES2022,DOM,DOM.Iterable --resolveJsonModule --allowSyntheticDefaultImports src/mini-games/after-school-rush/pocket/snowline-repair-cart/SnowlineRepairCart.tsx
+          /tmp/snowline-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Real cabinet input, pickup ordering, stationary workshop and saved courses
+        env:
+          SNOWLINE_PROOF: /tmp/snowline-proof
+        run: node scripts/test-snowline-repair-cart-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snowline-repair-cart-cabinet-proof
+          path: /tmp/snowline-proof
+          if-no-files-found: ignore
