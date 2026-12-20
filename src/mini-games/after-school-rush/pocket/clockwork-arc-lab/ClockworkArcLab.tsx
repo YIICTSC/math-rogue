@@ -184,6 +184,7 @@ export function ClockworkArcLab({languageMode='JAPANESE',palette='original',embe
   setSound(next);
   try{localStorage.setItem(SOUND,next?'1':'0');}catch{/* session preference still applies */}
  };
+ // A Rush trial reports the outcome only: its host, not the cabinet, selects what comes next.
  const msg=error?copy.error:waiting?copy.loading:view.scene==='cover'?copy.cover:view.scene==='select'?copy.select:view.scene==='end'?copy.end:
   view.pause?copy.pause:view.phase===1?(trial?copy.shortClear:copy.clear):view.phase===2?(trial?copy.shortContact:copy.contact):
   view.phase===3?(trial?copy.shortTimeout:copy.timeout):copy.play;
