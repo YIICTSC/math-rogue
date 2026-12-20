@@ -8,6 +8,7 @@ import {winningTape} from './fixtures/incher-pilot-tape.mjs';
 const {instance:{exports:incherRules}}=await WebAssembly.instantiate(await readFile('public/arcade/incher/core.wasm'));
 const incherFull=winningTape(incherRules,0,0),incherShort=winningTape(incherRules,0,1);
 import {tileRoute} from './fixtures/tiles-mosaic-pilot-tape.mjs';
+import {octetDriver} from './fixtures/octet-night-rush-browser-driver.mjs';
 import {lakeshoreDriver} from './fixtures/lake-rush-browser-driver.mjs';
 import {selectNaturalRushCases} from './fixtures/pocket-natural-shards.mjs';
 const {instance:{exports:mosaicRules}}=await WebAssembly.instantiate(await readFile('public/arcade/tiles-mosaic/core.wasm'));
@@ -73,6 +74,7 @@ try {
   {id:'yard/pocket-incher',shell:'.incher-pilot',type:'incher',attr:'data-incher-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-incher-button',title:'[data-incher-scene="cover"]',titleName:'Incher',author:'Dial (DLeinHellios)'},
   {id:'roof/pocket-stellar-impact',shell:'.stellar-impact-pilot',type:'stellar',attr:'data-stellar-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-stellar-button',title:'[data-stellar-page="cover"]',titleName:'Stellar Impact',author:'Athene Allen'},
   {id:'lab/pocket-logix',shell:'.logix-pilot',type:'logix',attr:'data-logix-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-logix-button',title:'[data-logix-phase="0"]',titleName:'Logix',author:'Filmote'},
+  {id:'yard/pocket-octet-night',shell:'.octet-night-pilot',type:'octet',attr:'data-oc-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-oc-control',title:'[data-oc-phase="0"]',titleName:'Octet Night',author:'Fran J. Alvarez'},
   {id:'yard/pocket-lagunita-lakeshore',shell:'.lagunita-lakeshore',type:'lagunita',attr:'data-lake-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-lake-control',title:'[data-lake-phase="0"]',titleName:'Lagunita',author:'Renato Grottesi / Guus Sliepen'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
@@ -89,6 +91,8 @@ try {
  pairs.push([320,568,true,false,modes.find(mode=>mode.type==='lagunita'),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='lagunita'),true,false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='lagunita'),true,true]);
+ pairs.push([320,568,true,false,modes.find(mode=>mode.type==='octet'),true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='octet'),true,false,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -187,6 +191,9 @@ try {
    if(suffix.includes('miss'))await p.screenshot({path});else await host.screenshot({path});
   };
   const v=async key=>Number(await attr(key));
+  const oct=octetDriver({host,reach,tap}),octetSave='learning-rogue:octet-night-evening-wind:v1';
+  const octetMemory=()=>p.evaluate(key=>localStorage.getItem(key),octetSave);
+  let octetTrialTiles;
   const undertowSave='learning-rogue:undertow-beacon:v1';
   const undertowInput={1:1,2:2,3:4,4:8,5:16,6:32};
   const undertowState=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),undertowSave);
@@ -413,6 +420,22 @@ try {
     assert.deepEqual(await saved(),{best:0},'spending a refill is meaningful play');
    }
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),mosaicKey),null,'Rush does not touch full workshop progress');
+  }else if(mode.type==='octet'){
+   await oct.expect('phase',2,'actual native 22-second trial');
+   octetTrialTiles=await attr('tiles');
+   await host.focus();assert.equal(await saved(),null);
+   if(unqualified){
+    if(browseOnly){
+     await tap(32);assert.equal(await attr('qualified'),null,'B on ordinary path is not planting');
+     await tap(2);await tap(2);await oct.expect('x',3,'real move off the starting square');
+     await tap(32);assert.equal(await attr('qualified'),null,'only a usable bed can qualify');
+    }
+    assert.equal(await saved(),null,'idle or movement and empty actions never award discovery');
+   }else{
+    await oct.firstSeed();await reach(async()=>!!(await saved()),'a real sowing qualifies');
+    if(wins)await oct.solve({first:true});
+   }
+   assert.equal(await octetMemory(),null,'short trial never writes full gardens');
   }else if(mode.type==='lagunita'){
    await reach(async()=>await lake.attr('phase')==='2','actual 26-second Lakeshore trial');
    await host.focus();assert.equal(await saved(),null);
@@ -681,6 +704,11 @@ try {
     assert(dt<3000,'a real fourth refill must end the trial rather than waiting: '+dt);
    }
   }
+  if(mode.type==='octet'&&!wins){
+   assert.equal(await verdict.getAttribute('data-outcome'),'time','unfinished Octet Night uses the genuine Rush deadline');
+   const dt=await p.evaluate(()=>performance.now())-playAt;
+   assert(dt>=21_500&&dt<=23_000,'Octet Night must preserve all 22 seconds: '+dt);
+  }
   if(mode.type==='lagunita'&&!wins){
    assert.equal(await verdict.getAttribute('data-outcome'),'time','unfinished Lakeshore is host time, never an invented failure');
    const dt=await p.evaluate(()=>performance.now())-playAt;
@@ -775,6 +803,22 @@ try {
     assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),mosaicKey),{unlocked:2,best:mosaicFull.score});
     assert.deepEqual(await saved(),{best:mosaicFull.score});
     await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===0,'full second mosaic is unlocked');
+   }
+  }else if(mode.type==='octet'){
+   assert.equal(await octetMemory(),null,'no inherited short-trial seed or garden state');
+   await host.focus();await tap(16);await oct.expect('phase',1,'full garden shelf');
+   await tap(16);await oct.expect('phase',2,'authored first full day/night field');
+   assert.equal(await v('stage'),0);
+   assert.notEqual(await attr('tiles'),octetTrialTiles,'first full field is not copied from the distinct short map');
+   if(wins){
+    await oct.solve();assert.equal(await octetMemory(),'2');assert((await saved()).best>0,'genuine full delivery records a best');
+    await tap(16);await oct.expect('phase',2);await oct.expect('stage',1,'actual second full field');
+    if(!touch){
+     await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();await act(card);
+     await oct.expect('phase',0,'full title after reopening');await host.focus();await tap(16);await oct.expect('phase',1);
+     await oct.expect('unlocked',2,'second field saved across reload');
+     await tap(2);await oct.expect('selected',1);await tap(16);await oct.expect('phase',2);await oct.expect('stage',1);
+    }
    }
   }else if(mode.type==='lagunita'){
    assert.deepEqual(await lakeshoreMemory(),[null,null]);

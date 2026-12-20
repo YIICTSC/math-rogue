@@ -72,6 +72,9 @@ export const pocketDistributions = [
   { core: 'arcade/stellar-impact/core.wasm', required: true, notices: [
     'arcade/stellar-impact/COPYING.txt', 'arcade/stellar-impact/SOURCE.txt', 'arcade/stellar-impact/BUILD.txt',
   ] },
+  { core: 'arcade/octet-night-pilot/core.wasm', required: true, notices: [
+    'arcade/octet-night-pilot/COPYING.txt', 'arcade/octet-night-pilot/SOURCE.txt', 'arcade/octet-night-pilot/BUILD.txt',
+  ] },
   { core: 'arcade/lagunita-lakeshore/core.wasm', required: true, notices: [
     'arcade/lagunita-lakeshore/COPYING.txt', 'arcade/lagunita-lakeshore/SOURCE.txt', 'arcade/lagunita-lakeshore/BUILD.txt',
   ] },

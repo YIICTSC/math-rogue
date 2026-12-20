@@ -40,6 +40,11 @@ on:
       - 'scripts/fixtures/jump-boy-2-tape.mjs'
       - 'vendor/t-iwasaki-jump-boy-2/**'
       - 'public/arcade/jump-boy-2/**'
+      - 'scripts/test-octet-night-pilot-*.mjs'
+      - 'scripts/build-octet-night-pilot.sh'
+      - 'scripts/fixtures/octet-night-rush-browser-driver.mjs'
+      - 'vendor/fran-alvarez-octet-night/**'
+      - 'public/arcade/octet-night-pilot/**'
       - 'scripts/test-lagunita-lakeshore-*.mjs'
       - 'scripts/build-lagunita-lakeshore.sh'
       - 'scripts/generate-lagunita-upstream-oracle.mjs'
@@ -107,6 +112,11 @@ jobs:
       - run: node scripts/test-star-peg-solitaire-wasm.mjs
       - run: node scripts/test-tackle-box-pilot-wasm.mjs
       - run: node scripts/test-lagunita-lakeshore-wasm.mjs
+      - name: Verify the reproducible Octet Night kernel
+        run: |
+          sh scripts/build-octet-night-pilot.sh "${RUNNER_TEMP}/octet-night.wasm"
+          cmp "${RUNNER_TEMP}/octet-night.wasm" public/arcade/octet-night-pilot/core.wasm
+          node scripts/test-octet-night-pilot-wasm.mjs "${RUNNER_TEMP}/octet-night.wasm"
       - name: Verify the reproducible Undertow kernel
         run: |
           sh scripts/undertow-beacon-build.sh "${RUNNER_TEMP}/undertow-beacon.wasm"

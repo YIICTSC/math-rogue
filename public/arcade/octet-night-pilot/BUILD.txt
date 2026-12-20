@@ -1,0 +1,5 @@
+From the repository root: sh scripts/build-octet-night-pilot.sh
+Output: public/arcade/octet-night-pilot/core.wasm (optional output path argument).
+Set CLANGXX to override clang++ with LLD. The isolated Ubuntu 24.04 job
+compiles twice and verifies byte-identical output, fetched author BSD and
+Cycle.h bytes, no imports, controls, day/night progression, and local UI.

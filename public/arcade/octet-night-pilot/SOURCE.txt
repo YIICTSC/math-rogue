@@ -1,0 +1,11 @@
+Octet Night: Learning Rogue Evening Wind Gardens
+Original Octet Night and Cycle.h: Fran J. Alvarez (c) 2021, BSD-3-Clause.
+Pinned author tree:
+https://github.com/franalvarez21/OctetNight/tree/695be4d739d4765a25bb9e416ab123957b8a6e0d
+Original unchanged periodic Cycle.h:
+https://github.com/franalvarez21/OctetNight/blob/695be4d739d4765a25bb9e416ab123957b8a6e0d/OctetNight/src/utils/Cycle.h
+Only the 15-tick loop/reset and half-cycle function in Cycle.h are reused.
+The local original game draws on the held directional controls and A pause/B
+tool concept. No original map, Seed/Card data, characters, images, world,
+fonts, sounds, ROM or any other original implementation is distributed.
+BSD-3 is in COPYING.txt. The author does not endorse this adaptation.

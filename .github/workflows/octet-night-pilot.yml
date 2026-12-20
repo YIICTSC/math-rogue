@@ -1,0 +1,65 @@
+name: Octet Night licensed cycle and cabinet proof
+on:
+  push:
+    branches: [codex/octet-night-moon-gardens-pilot, codex/mini-game-rush-native-thirty-three-octet-night]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/fran-alvarez-octet-night
+            public/arcade/octet-night-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Exact author license and source, reproducible module and crop rules
+        run: |
+          src="https://raw.githubusercontent.com/franalvarez21/OctetNight/695be4d739d4765a25bb9e416ab123957b8a6e0d"
+          curl -fSsL --retry 3 "$src/LICENSE" >/tmp/octet-author-license
+          cmp /tmp/octet-author-license public/arcade/octet-night-pilot/COPYING.txt
+          cmp /tmp/octet-author-license vendor/fran-alvarez-octet-night/COPYING.txt
+          curl -fSsL --retry 3 "$src/OctetNight/src/utils/Cycle.h" >/tmp/octet-author-header
+          cmp /tmp/octet-author-header vendor/fran-alvarez-octet-night/Cycle.h
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/fran-alvarez-octet-night/gardens.cpp
+          sh scripts/build-octet-night-pilot.sh /tmp/oct-first.wasm
+          sh scripts/build-octet-night-pilot.sh /tmp/oct-second.wasm
+          cmp /tmp/oct-first.wasm /tmp/oct-second.wasm
+          node scripts/test-octet-night-pilot-wasm.mjs /tmp/oct-first.wasm
+          sha256sum /tmp/oct-first.wasm
+          cmp /tmp/oct-first.wasm public/arcade/octet-night-pilot/core.wasm
+
+  browser:
+    needs: kernel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            public/arcade/octet-night-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium and the isolated fixture tools
+        run: |
+          npm install --prefix /tmp/octet-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/octet-fixture/node_modules node_modules
+          /tmp/octet-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise day and night through the actual native cabinet
+        env:
+          OCTET_PROOF: /tmp/octet-proof
+        run: node scripts/test-octet-night-pilot-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: octet-night-evening-wind-cabinet
+          path: /tmp/octet-proof
+          if-no-files-found: ignore
