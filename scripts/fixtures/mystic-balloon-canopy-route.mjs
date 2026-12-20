@@ -21,8 +21,10 @@ export const readCanopyBrowser=host=>host.evaluate(e=>{
 export async function driveCanopy({observe,step,until=s=>s.phase!==2,allowGlide=true,picture=()=>{}}){
  for(let i=0;i<850;i++){
   const s=await observe();
-  if(until(s)||s.phase!==2)return s;
+  // The last actual RAF sample can be both the first effective balloon sample
+  // and the seed event. Observe that real terminal sample before returning.
   await picture(s);
+  if(until(s)||s.phase!==2)return s;
   const move=canopyInput(s,allowGlide);
   await step(move.mask,move.frames);
  }

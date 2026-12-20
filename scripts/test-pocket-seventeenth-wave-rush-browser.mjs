@@ -183,7 +183,7 @@ try {
   [414,896,true,false,whistMode,true,false,true]);
  const canopyMode=modes.find(mode=>mode.type==='canopy');
  pairs.push([1280,800,false,true,canopyMode,false],[568,320,true,true,canopyMode,false],
-  [844,390,true,false,canopyMode,false,false],[390,844,true,false,canopyMode,false,false,true],
+  [844,390,true,false,canopyMode,false,false],[390,844,true,false,canopyMode,false,true],
   [320,568,true,false,canopyMode,true],[414,896,true,false,canopyMode,true,true,false],
   [390,844,true,false,canopyMode,true,false,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});

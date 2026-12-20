@@ -68,3 +68,36 @@ jobs:
           name: mystic-balloon-canopy-cabinet
           path: /tmp/canopy-proof
           if-no-files-found: ignore
+  natural-canopy:
+    if: github.ref == 'refs/heads/codex/mini-game-rush-audio-visual-48-mystic-balloon'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            public/arcade
+            public/licenses
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Play the seven genuine Canopy-specific Rush scenarios
+        env:
+          POCKET_NATURAL_ONLY: canopy
+          QA_OUTPUT: /tmp/canopy-rush-proof
+        run: node scripts/test-pocket-seventeenth-wave-rush-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mystic-balloon-natural-rush-cabinet
+          path: /tmp/canopy-rush-proof/*.png
+          if-no-files-found: ignore
