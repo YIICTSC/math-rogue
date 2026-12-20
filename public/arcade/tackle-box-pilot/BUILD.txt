@@ -1,0 +1,8 @@
+Run `sh scripts/build-tackle-box-pilot.sh` from the repository root. Output
+is public/arcade/tackle-box-pilot/core.wasm by default. Use Clang/LLD from the
+Ubuntu 24.04 CI image; set CLANGXX to override. The fixed-size standalone module
+has no imports, ROM, Arduino libraries, or data from the original game.
+The build compiles our dock/collection state plus the MIT reel rule in
+vendor/matt-greer-tackle-box. See SOURCE.txt and the original COPYING.txt.
+CI reproduces the exact binary and checks original rule parity, progress,
+keyboard and touch, with no live dependencies during play.

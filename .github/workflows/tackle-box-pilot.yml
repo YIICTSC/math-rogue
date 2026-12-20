@@ -1,0 +1,41 @@
+name: Tackle Box licensed reel rule and cabinet proof
+on:
+  push:
+    branches: [codex/tackle-box-moonwake-pilot]
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/matt-greer-tackle-box
+            public/arcade/tackle-box-pilot
+            scripts
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Pinned license and exact MIT reel rule, reproducible module, all native routes
+        run: |
+          author_commit="902eaa278ae0209ecea1ec19ceb66e44aac1b195"
+          primary="https://raw.githubusercontent.com/Rhodney/tacklebox/$author_commit"
+          mirror="https://raw.githubusercontent.com/jehan60188/tacklebox/$author_commit"
+          curl -fSsL --retry 3 "$primary/LICENSE" >/tmp/author-tackle-license
+          curl -fSsL --retry 3 "$mirror/LICENSE" >/tmp/author-tackle-mirror-license
+          cmp /tmp/author-tackle-license /tmp/author-tackle-mirror-license
+          cmp /tmp/author-tackle-license public/arcade/tackle-box-pilot/COPYING.txt
+          cmp /tmp/author-tackle-license vendor/matt-greer-tackle-box/COPYING.txt
+          curl -fSsL --retry 3 "$primary/src/player.cpp" >/tmp/author-tackle-source
+          sed -n '596,604p' /tmp/author-tackle-source >/tmp/author-tackle-reel
+          cmp /tmp/author-tackle-reel vendor/matt-greer-tackle-box/reel-rule.inc
+          g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vendor/matt-greer-tackle-box/tackle-box.cpp
+          sh scripts/build-tackle-box-pilot.sh /tmp/tackle-first.wasm
+          sh scripts/build-tackle-box-pilot.sh /tmp/tackle-second.wasm
+          cmp /tmp/tackle-first.wasm /tmp/tackle-second.wasm
+          node scripts/test-tackle-box-pilot-wasm.mjs /tmp/tackle-first.wasm
+          sha256sum /tmp/tackle-first.wasm
+          printf 'TACKLE_WASM_BASE64='
+          base64 -w 0 /tmp/tackle-first.wasm
+          printf '\n'
