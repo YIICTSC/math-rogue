@@ -1,3 +1,4 @@
+import { usePocketNativeAudio } from '../nativeAudio';
 import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
@@ -46,6 +47,7 @@ type Props={
 };
 export function FloorFallPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,muted=false,getSfxLevel,coreUrl,
  onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd;
  const root=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),core=useRef<FloorCore|null>(null);
  const audio=useRef<ReturnType<typeof floorAudio>|undefined>(undefined);
@@ -69,7 +71,7 @@ export function FloorFallPilot({languageMode='JAPANESE',palette='original',embed
  function clearInput(){held.current.clear();masks.current=[];core.current?.floor_release();}
  useEffect(()=>{
   const stop=new AbortController();let raf=0,last=0,budget=0,key='',look='',ready=false,prev=-1,cueId=-1,progress=1,waitPad=false,wasPaused=false;
-  clearInput();ended.current=false;audio.current=floorAudio();setError(false);setScreen(undefined);
+  clearInput();ended.current=false;audio.current=floorAudio(pocketAudio);setError(false);setScreen(undefined);
   const blur=()=>{clearInput();last=budget=0;waitPad=true;};
   window.addEventListener('blur',blur);document.addEventListener('visibilitychange',blur);
   function frame(c:FloorCore,now:number){

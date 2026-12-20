@@ -1,3 +1,4 @@
+import { usePocketNativeAudio } from '../nativeAudio';
 import { focusPocketCabinet } from '../focusPocketCabinet';
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react';
 import type {LanguageMode} from '../../../../types';
@@ -62,6 +63,7 @@ export type PackerSlots={lcd:ReactNode;directions:readonly [ReactNode,ReactNode,
 type Props={languageMode?:LanguageMode;palette?:PackerPalette;embedded?:boolean;paused?:boolean;coreUrl?:string;
  renderDevice?:(props:PackerSlots)=>ReactNode;onBack?:()=>void;onPlayable?:()=>void;onTrialEnd?:(won:boolean)=>void;onScore?:(score:number)=>void;};
 export function SantaPackerPilot({languageMode='JAPANESE',palette='original',embedded=false,paused=false,coreUrl,renderDevice,onBack,onPlayable,onTrialEnd,onScore}:Props){
+ const pocketAudio=usePocketNativeAudio();
  const trial=embedded&&!!onTrialEnd, scene=useRef<HTMLElement>(null),cv=useRef<HTMLCanvasElement>(null), held=useRef(new Map<string,number>());
  const pulse=useRef(0),loaded=useRef(false),done=useRef(false),audio=useRef<WinterCargoMusic|null>(null);
  const lastTouch=useRef({mask:0,at:-1000}), resetKeys=useRef<()=>void>(()=>{});
@@ -161,7 +163,7 @@ export function SantaPackerPilot({languageMode='JAPANESE',palette='original',emb
  };
  const musicClick=()=>{
   if(music){audio.current?.setEnabled(false);setMusic(false);return;}
-  audio.current??=new WinterCargoMusic();
+  audio.current??=new WinterCargoMusic(pocketAudio);
   void audio.current.setEnabled(true).then(ok=>setMusic(ok)).catch(()=>setMusic(false));
  };
  const t=(q:Parameters<typeof gameText>[1])=>gameText(languageMode,q);

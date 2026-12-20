@@ -1,3 +1,4 @@
+import { nativeDestination, usePocketNativeAudio } from '../nativeAudio';
 import {useEffect,useRef,useState} from 'react';
 import type {PointerEvent} from 'react';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
@@ -65,6 +66,7 @@ function PawnLcdLabel({language,name}:{language:'ja'|'en';name:PawnLcdKey}){
 
 export default function PawnPathPilot({onBack,coreBytes,language='ja',palette='original',embedded=false,
  paused=false,seed,onPlayable,onTrialEnd,onScore}:PawnPathProps){
+ const pocketAudio=usePocketNativeAudio();
  const [stage,setStage]=useState<Stage>('loading'),[frame,setFrame]=useState<PawnFrame|null>(null),[mode,setMode]=useState<PawnMode>(embedded?1:0);
  const [selection,setSelection]=useState(0),[sound,setSound]=useState(false),[reload,retry]=useState(0),[touched,setTouched]=useState(0);
  const [sessionSeed]=useState(()=>1+Math.floor(Math.random()*2147483645));
@@ -85,7 +87,7 @@ export default function PawnPathPilot({onBack,coreBytes,language='ja',palette='o
     const o=a.createOscillator(),g=a.createGain(),at=a.currentTime;
     o.type='sine';o.frequency.setValueAtTime(cue&1?176:cue&16?523:392,at);o.frequency.exponentialRampToValueAtTime(cue&1?106:cue&16?725:483,at+.115);
     g.gain.setValueAtTime(.038,at);g.gain.exponentialRampToValueAtTime(.0002,at+.135);
-    o.connect(g).connect(a.destination);o.start(at);o.stop(at+.145);
+    o.connect(g).connect(nativeDestination(pocketAudio, a));o.start(at);o.stop(at+.145);
    }catch{/* optional */}
  };
  function start(){

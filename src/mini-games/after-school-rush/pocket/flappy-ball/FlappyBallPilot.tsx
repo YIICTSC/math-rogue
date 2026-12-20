@@ -1,3 +1,4 @@
+import { nativeDestination, usePocketNativeAudio } from '../nativeAudio';
 import {useEffect,useRef,useState} from 'react';
 import type {PointerEvent as ReactPointerEvent} from 'react';
 import {PocketDeviceFrame} from '../../../arduboy/PocketDeviceFrame';
@@ -56,6 +57,7 @@ export default function FlappyBallPilot({
  onBack,coreBytes,language='ja',languageMode,palette='original',embedded=false,paused:hostPause=false,
  seed,onPlayable,onTrialEnd,onScore,
 }:FlappyBallProps){
+ const pocketAudio=usePocketNativeAudio();
  const [frame,showFrame]=useState<FlappyFrame|null>(null),[error,setError]=useState(false),[reload,retry]=useState(0);
  const [menuPaused,setMenuPaused]=useState(false),[won,setWon]=useState<boolean|null>(null),[touchHints,setTouchHints]=useState(0);
  const paused=hostPause||(!embedded&&menuPaused);
@@ -85,7 +87,7 @@ export default function FlappyBallPilot({
     o.type='sine';o.frequency.setValueAtTime(fail?217:523,at);
     o.frequency.exponentialRampToValueAtTime(fail?130:880,at+.15);
     g.gain.setValueAtTime(.045,at);g.gain.exponentialRampToValueAtTime(.0001,at+.17);
-    o.connect(g).connect(context.destination);o.start(at);o.stop(at+.18);
+    o.connect(g).connect(nativeDestination(pocketAudio, context));o.start(at);o.stop(at+.18);
    }catch{/* optional */}
  }
  useEffect(()=>{

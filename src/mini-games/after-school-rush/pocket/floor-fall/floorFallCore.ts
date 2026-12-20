@@ -1,3 +1,4 @@
+import { nativeDestination, type PocketNativeAudio } from '../nativeAudio';
 export const enum FloorPhase{Title,Shelf,Playing,Won,Fell,Ending}
 export type FloorPalette='original'|'pocket';
 export type FloorCore={
@@ -24,7 +25,7 @@ export async function loadFloor(url:string,signal:AbortSignal):Promise<FloorCore
 }
 
 /** Owned synth only. Call unlock in a gesture; no sample, music or network data. */
-export function floorAudio(){
+export function floorAudio(scope:PocketNativeAudio|null=null){
  let ctx:AudioContext|undefined;
  return {
   open(){try{
@@ -45,7 +46,7 @@ export function floorAudio(){
     if(cue===6)signal.frequency.exponentialRampToValueAtTime(hz*.58,at+.08);
     gain.gain.setValueAtTime(lowest,at);gain.gain.exponentialRampToValueAtTime(peak,at+.01);
     gain.gain.exponentialRampToValueAtTime(lowest,at+(cue===5?.16:.08));
-    signal.connect(gain);gain.connect(ctx!.destination);
+    signal.connect(gain);gain.connect(nativeDestination(scope,ctx!));
     signal.start(at);signal.stop(at+(cue===5?.17:.09));signal.onended=()=>{signal.disconnect();gain.disconnect();};
    });
   },
