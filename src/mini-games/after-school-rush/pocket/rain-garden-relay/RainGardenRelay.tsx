@@ -13,7 +13,9 @@ const copy={
  cover:['温室の雨粒を苗へ運ぼう。Aではじめる。','Carry greenhouse rain to both beds. Press A.','あまつぶを なえへ おとどけ。Aで はじめる。'],
  select:['十字キーで温室を選ぶ。Aで出発、Bで戻る。','Pick a greenhouse with the D-pad. A starts; B goes back.','じゅうじキーで おんしつを えらぶ。Aで すすむ、Bで もどる。'],
  play:['左右で雨粒の真下へ。端の苗床に▼が出たら、Aか外向きでもう一度押して水やり。Bは右移動。','Move under falling drops. At an end bed, wait for ▼, then press A or nudge outward again. B moves right.','さゆうで あまつぶの したへ。はしの なえどこに ▼ がでたら Aか そとむきで みずやり。Bは みぎ。'],
+ shortClear:["両方の苗が育ちました。","Both beds are in bloom.","りょうほうの なえが そだった。"],
  clear:['両方の苗が育ちました。Aで次の温室、Bで選択。','Both beds are in bloom. A goes to the next greenhouse; B selects.','りょうほうの なえが そだった。Aで つぎ、Bで えらぶ。'],
+ shortLoss:["苗を育てきれませんでした。","The seedlings did not finish growing.","なえを そだてきれなかった。"],
  over:['Aで選び直す。Bでもう一度。','A returns to selection; B tries again.','Aで えらびなおす。Bで もういちど。'],
  end:['8つの温室に花が咲きました。Aで選び直す。','All eight greenhouses are in bloom. A selects again.','8つの おんしつに はなが さいた。Aで えらびなおす。'],
  pause:['一時停止。メニューで再開。','Paused; Menu resumes.','やすみちゅう。メニューで さいかい。'],
@@ -127,7 +129,7 @@ export function RainGardenRelay({languageMode='JAPANESE',palette='original',embe
    if(stamp!==paintStamp){
     paintStamp=stamp;
     const frame=scene==='bed'?readRain(w):undefined,g=canvas.current?.getContext('2d');
-    if(g)paintRain(g,scene,frame,stage,unlocked,cut,cfg.palette,cfg.languageMode!=='ENGLISH');
+    if(g)paintRain(g,scene,frame,stage,unlocked,cut,cfg.palette,cfg.languageMode!=='ENGLISH',trial);
     const attributes:Record<string,string|number|undefined>={scene,selection:stage,pause:+cut,unlocked,edge:frame?rainBedHint(frame.f):undefined,drops:frame?.drops.map(d=>d.join(':')).join(';')};
     RAIN_FIELDS.forEach(k=>attributes[k]=frame?.f[k]);
     for(const [k,v] of Object.entries(attributes)){
@@ -182,7 +184,7 @@ export function RainGardenRelay({languageMode='JAPANESE',palette='original',embe
   try{localStorage.setItem(SOUND,next?'1':'0');}catch{/* session preference still applies */}
  };
  const msg=error?copy.error:waiting?copy.loading:view.scene==='cover'?copy.cover:view.scene==='select'?copy.select:view.scene==='end'?copy.end:
-  view.pause?copy.pause:view.phase===1?copy.clear:view.phase===2?copy.over:copy.play;
+  view.pause?copy.pause:view.phase===1?(trial?copy.shortClear:copy.clear):view.phase===2?(trial?copy.shortLoss:copy.over):copy.play;
  const slots:RainSlots={lcd:<canvas ref={canvas} width={128} height={64} aria-label={t(copy.screen)}/>,
   directions:[button(U,t(copy.up)),button(L,t(copy.left)),button(D,t(copy.down)),button(R,t(copy.right))],
   actions:[button(A,'A'),button(B,'B')],menu:!embedded&&view.scene==='bed'&&!view.phase?button(MENU,t(copy.menu)):undefined,native:true,compact:embedded};

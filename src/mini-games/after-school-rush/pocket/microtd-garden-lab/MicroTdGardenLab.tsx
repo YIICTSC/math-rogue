@@ -20,6 +20,7 @@ const S={
  wave:['インクの粒を札の力で集めよう。波が終わったら札を置けます。','Gather ink motes with your sigils. You can place more sigils after this wave.','ふだで インクを あつめよう。なみが おわったら ふだを おけるよ。'],
  win:['庭園を守った！ Aで次へ、Bで表紙へ。','Garden protected! A for the next garden, B for cover.','にわを まもれた！ Aで つぎ、Bで タイトル。'],
  shortWin:['2回の波を防いだ！','You defended against both waves!','2かいの なみを まもれた！'],
+ shortLost:["守り切れませんでした。","The garden was flooded.","まもれなかった。"],
  lost:['守り切れませんでした。Aで再挑戦、Bで表紙へ。','The garden was flooded. A to retry, B for cover.','まもれなかった。Aで もういちど、Bで タイトル。'],
  time:['時間切れ。','Time ran out.','じかんぎれ。'],
  finish:['6つの庭園をすべて守った！','All six gardens protected!','6つの にわを ぜんぶ まもれた！'],
@@ -185,7 +186,7 @@ export function MicroTdGardenLab({languageMode='JAPANESE',palette='original',emb
   }}}>{inside}</button>;
  const p=data?.phase;
  const note=failed?S.loadFail:!data?S.loading:p===MicroPhase.Time?S.time:p===MicroPhase.Win?(trial?S.shortWin:S.win):
-  p===MicroPhase.Lost?S.lost:p===MicroPhase.Finish?S.finish:p===MicroPhase.Cover?S.cover:p===MicroPhase.Wave?S.wave:
+  p===MicroPhase.Lost?(trial?S.shortLost:S.lost):p===MicroPhase.Finish?S.finish:p===MicroPhase.Cover?S.cover:p===MicroPhase.Wave?S.wave:
   p===MicroPhase.Menu?S.market:trial?S.short:S.build;
  const liveNote=data&&p===MicroPhase.Menu?(data.available?tr(S.choose)+tr(S.choices[data.menu])+'. '+data.cost:
   tr(S.choices[data.menu])+'. '+tr(S.unavailable)):'';

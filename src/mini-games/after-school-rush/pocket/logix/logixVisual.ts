@@ -67,7 +67,7 @@ const kits=[
 const width=(s:string,k=1)=>Math.max(0,[...s].reduce((l,x)=>l+(Object.hasOwn(ascii,x)?4:8),0)-1)*k;
 const loc=(n:number)=>[13+29*Math.floor(n/3),19+(n%3)*17] as const;
 const bits=(value:number,n:number)=>Array.from({length:n},(_,i)=>(value>>i)&1).join('');
-export function renderLogix(ctx:CanvasRenderingContext2D,s:LogixScreen,palette:LogixPalette,jp:boolean){
+export function renderLogix(ctx:CanvasRenderingContext2D,s:LogixScreen,palette:LogixPalette,jp:boolean,trial=false){
  const [night,panel,quiet,wire,text,white]=kits[palette==='pocket'?1:0];
  const rect=(x:number,y:number,w:number,h:number,c:string)=>{if(w>0&&h>0){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}};
  const L=(k:keyof typeof cpy)=>cpy[k][jp?1:0];
@@ -112,7 +112,7 @@ export function renderLogix(ctx:CanvasRenderingContext2D,s:LogixScreen,palette:L
  }
  if(s.phase===LogixPhase.Results){
   word(L(s.complete?'clear':!s.tested?'table':s.wired?'retry':'incomplete'),1,1,1,white);
-  const a=s.complete?L('next'):'B';word(a,127-width(a),1);
+  if(!s.complete||!trial){const a=s.complete?L('next'):'B';word(a,127-width(a),1);}
   word(L('input'),4,10);word(L('goal'),33,10);if(s.tested){word(L('output'),66,10);word(String(s.matched)+'/'+s.rows,103,11);}
   for(let i=0;i<s.rows;i++){
     const y=17+i*6;

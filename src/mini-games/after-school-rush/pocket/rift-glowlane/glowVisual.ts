@@ -27,7 +27,7 @@ const themes:readonly Tone[]=[
  ['#18292e','#26404a','#345865','#4f7b83','#7abcad','#bee0cb','#f3fff0','#f4c684'],
 ];
 const PI=Math.PI;
-export function drawGlow(c:CanvasRenderingContext2D,scene:GlowScene,f:GlowFrame|undefined,stage:number,unlocked:number,paused:boolean,ink:GlowInk,jp:boolean,clock:number){
+export function drawGlow(c:CanvasRenderingContext2D,scene:GlowScene,f:GlowFrame|undefined,stage:number,unlocked:number,paused:boolean,ink:GlowInk,jp:boolean,clock:number,trial=false){
  const [base,low,muted,mid,sharp,pale,light,focus]=themes[ink==='original'?0:1+(f?.a[25]??stage)%4];
  const rect=(co:string,x:number,y:number,w=1,h=1)=>{c.fillStyle=co;c.fillRect(Math.round(x),Math.round(y),w,h);};
  const edge=(co:string,x:number,y:number,w:number,h:number)=>{rect(co,x,y,w);rect(co,x,y+h-1,w);rect(co,x,y,1,h);rect(co,x+w-1,y,1,h);};
@@ -119,6 +119,6 @@ export function drawGlow(c:CanvasRenderingContext2D,scene:GlowScene,f:GlowFrame|
  if(paused||a[0]){
   rect(base,27,21,74,24);edge(a[0]===1?focus:mid,27,21,74,24);
   word(paused?7:a[0]===1?5:6,44,27,a[0]===1?focus:light);
-  if(!paused){ascii('A',47,36);ascii('B',74,36);}
+  if(!paused&&!trial){ascii('A',47,36);ascii('B',74,36);}
  }
 }

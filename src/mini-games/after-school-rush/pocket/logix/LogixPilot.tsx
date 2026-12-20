@@ -82,7 +82,7 @@ export function LogixPilot({languageMode='JAPANESE',palette='original',paused=fa
     if(k!==published||p!==vis){
       const s=logixSnapshot(c);
       if(k!==published){published=k;setScreen(s);}
-      if(p!==vis){const ctx=canvas.current?.getContext('2d');if(ctx){vis=p;renderLogix(ctx,s,st.palette,st.languageMode!=='ENGLISH');}}
+      if(p!==vis){const ctx=canvas.current?.getContext('2d');if(ctx){vis=p;renderLogix(ctx,s,st.palette,st.languageMode!=='ENGLISH',trial);}}
     }
     raf=requestAnimationFrame(t=>update(c,t));
   };

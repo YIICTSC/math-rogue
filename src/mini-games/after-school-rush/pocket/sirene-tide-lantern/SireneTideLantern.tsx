@@ -15,7 +15,9 @@ const T={
  cover:['海洋観察部の夜潜り。潮灯に光をともして、沈んだ鐘を鳴らそう。Aで開始。','A late dive for the school ecology club. Light the gates, then ring the sunken bell. Press A.','かいよう かんさつぶの よるの うみ。しおびを ともして、しずんだ かねを ならそう。Aで はじめる。'],
  select:['十字キーで水域を選び、Aで潜る。Bでタイトルへ。','Choose a dive with the D-pad. A dives, B goes back.','じゅうじキーで ばしょを えらぶ。Aで もぐる。Bで もどる。'],
  dive:['十字キーで泳ぐ。Aで潮に踏ん張る。灯と高さを合わせてBを長押しし、灯の線の数までためて離す。','Swim with the D-pad. Hold A to brace against the current. Line up with a lamp, hold B for its bar count, then release.','じゅうじキーで およぐ。Aで しおに ふんばる。しおびと おなじ たかさで Bを おし、せんの かずまで ためて はなそう。'],
+ shortClear:["鐘が鳴りました！","The bell is ringing!","かねが なった！"],
  clear:['鐘が鳴りました！ Aで次の海へ、Bで選択。','The bell is ringing! Press A for the next dive or B to select.','かねが なった！ Aで つぎの うみ。Bで えらぶ。'],
+ shortLoss:["潜水終了。","Dive ended.","もぐり おわり。"],
  lose:['潜水終了。Aで選択、Bでもう一度。','Dive ended. A selects; B retries.','もぐり おわり。Aで えらぶ。Bで もういちど。'],
  end:['すべての海の鐘を鳴らしました！','All nine bells are ringing!','9つの うみの かねを ならした！'],
  wait:['海を読み込み中…','Loading the sea…','うみを よみこみちゅう…'],
@@ -115,7 +117,7 @@ export function SireneTideLantern({languageMode='JAPANESE',palette='original',co
    const stamp=[signature,m.languageMode,m.palette,scene==='dive'?w.si_get(1):clock,w.si_get(23),unlocked].join('/');
    if(stamp!==drawSig){
     drawSig=stamp;const ctx=lcd.current?.getContext('2d');const s=scene==='dive'?snapshot(w):undefined;
-    if(ctx)drawTide(ctx,scene,s,stage,unlocked,pause,m.palette,m.languageMode!=='ENGLISH',clock);
+    if(ctx)drawTide(ctx,scene,s,stage,unlocked,pause,m.palette,m.languageMode!=='ENGLISH',clock,trial);
     const names=['phase','tick','x','y','hp','open','charge','charging','launches','tier','hits','misses','score','note','event','sonar','wave-x','wave-y','wave-tier','wave-age','qualified','pearls','moves','cancelled','invulnerable','level','finish','trial'];
     const attributes:Record<string,string|number|undefined>={scene,stage,pause:+pause,unlocked,gates:s?.gates.map(g=>g.join(':')).join(';'),hazards:s?.hazards.map(g=>g.join(':')).join(';')};
     names.forEach((n,i)=>{attributes[n]=s?.a[i];});
@@ -162,7 +164,7 @@ export function SireneTideLantern({languageMode='JAPANESE',palette='original',co
   onPointerCancel={e=>up(e,true)} onLostPointerCapture={e=>up(e,true)}
   onClick={e=>{if(!e.detail&&!paused&&live.current&&performance.now()-lastTouch.current>375)input.current.pulse|=n;}}>{n>=A?label:null}</button>;
  const caption=error?T.error:loading?T.wait:view.scene==='cover'?T.cover:view.scene==='select'?T.select:view.scene==='end'?T.end:
-  view.pause?T.pause:view.phase===1?T.clear:view.phase===2?T.lose:T.dive;
+  view.pause?T.pause:view.phase===1?(trial?T.shortClear:T.clear):view.phase===2?(trial?T.shortLoss:T.lose):T.dive;
  const slots:TideSlots={lcd:<canvas ref={lcd} width={128} height={64} aria-label={t(T.display)}/>,
   directions:[button(U,t(T.up)),button(L,t(T.left)),button(D,t(T.down)),button(R,t(T.right))],actions:[button(A,'A'),button(B,'B')],
   menu:!embedded&&view.scene==='dive'&&!view.phase?button(MENU,t(T.menu)):undefined,native:true,compact:embedded};

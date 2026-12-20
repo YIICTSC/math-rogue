@@ -168,6 +168,7 @@ try{
    if(!mobile)await W(async()=> (await state()).notes.some(note=>note===523),'native scoped handoff note',50);
    if(path==='one'){
     await at(750);await to('phase',2);const now=await state();assert.equal(now.qualified,1);assert.deepEqual(now.results,[false]);
+    await host.getByText('なえを そだてきれなかった。',{exact:true}).waitFor();
    }else{
     if(trial)await collect(3,2);
     else{
@@ -176,8 +177,13 @@ try{
     }
     await water(1,trial?2:4);await to('phase',1);await screen('garden-both-beds');
     assert.deepEqual((await state()).score,[trial?28:44]);assert.equal((await state()).qualified,1);
-    if(trial)assert.deepEqual((await state()).results,[true]);
-    else{
+    if(trial){
+     assert.deepEqual((await state()).results,[true]);
+     await host.getByText('りょうほうの なえが そだった。',{exact:true}).waitFor();
+     await page.locator('#locale').click();
+     await host.getByText('Both beds are in bloom.',{exact:true}).waitFor();
+    }else{
+     await host.getByText(/Aで つぎ、Bで えらぶ。/).waitFor();
      assert.deepEqual(await saved(),{unlocked:2,best:44});
      await page.reload({waitUntil:'domcontentloaded'});await to('scene','cover');
      await host.focus();await tap(16);await to('scene','select');

@@ -122,6 +122,6 @@ export function renderOctet(c:C,s:OctetScreen,p:OctetPalette,kana:boolean){
   const over=s.phase===P.Pause?words.pause:s.phase===P.Clear?words.clear:s.phase===P.End?words.end:words.times;
   mid(over,25);
   if(s.phase===P.Pause){ascii('A',34,37);text(words.resume,41,36,leaf);}
-  if(s.phase===P.Clear){ascii('A',28,37);text(words.next,35,36,leaf);ascii('B',63,37);text(words.back,70,36,leaf);}
+  if(s.phase===P.Clear&&!s.trial){ascii('A',28,37);text(words.next,35,36,leaf);ascii('B',63,37);text(words.back,70,36,leaf);}
  }
 }

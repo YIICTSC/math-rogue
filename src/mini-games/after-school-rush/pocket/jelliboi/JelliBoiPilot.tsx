@@ -22,6 +22,7 @@ const T={
  clear:['潮路クリア。Aで次の潮路、Bで一覧へ。','Current clear. A continues; B opens the list.','クリア。Aで つぎの しおじ。Bで いちらんへ。'],
  trial:['光の門へ到着！','Reached the lantern gate!','ひかりの もんへ ついた！'],
  end:['8つの潮路をクリアしました。','All eight currents cleared.','8つの しおじを クリア。'],
+ shortLoss:["体に魚がぶつかりました。","A fish bumped your bell.","からだに さかなが あたった。"],
  miss:['体に魚がぶつかりました。Aでもう一度。','A fish bumped your bell. A tries again.','からだに さかなが あたった。Aで もういちど。'],
  time:['時間切れ。','Time is up.','じかんぎれ。'],
  up:['上','Up','うえ'],left:['左','Left','ひだり'],down:['下','Down','した'],right:['右','Right','みぎ'],
@@ -127,7 +128,7 @@ export function JelliBoiPilot({languageMode='JAPANESE',palette='original',embedd
  const directions=[button(4,tr(T.up)),button(1,tr(T.left)),button(8,tr(T.down)),button(2,tr(T.right))],actions=[button(16,'A','A'),button(32,'B','B')];
 
  const hint=error?T.error:!screen?T.loading:screen.phase===P.Title?T.start:screen.phase===P.Shelf?T.shelf:screen.phase===P.Pause?T.pause:
-  screen.phase===P.Clear?(trial?T.trial:T.clear):screen.phase===P.Finish?T.end:screen.phase===P.Time?T.time:screen.phase===P.Miss?T.miss:
+  screen.phase===P.Clear?(trial?T.trial:T.clear):screen.phase===P.Finish?T.end:screen.phase===P.Time?T.time:screen.phase===P.Miss?(trial?T.shortLoss:T.miss):
   [T.grow,T.polyp,T.strob,T.play][screen.form];
  return <section className="jelliboi-pilot arduboy-device" ref={root} tabIndex={0} lang={languageMode==='ENGLISH'?'en':'ja'}
   aria-label={tr(T.title)} data-jl-phase={screen?.phase} data-jl-course={screen?.course} data-jl-unlocked={screen?.open} data-jl-x={screen?.x}

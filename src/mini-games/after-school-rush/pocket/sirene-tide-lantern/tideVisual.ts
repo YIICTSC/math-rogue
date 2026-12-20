@@ -26,7 +26,7 @@ const spr={
 const shines=[['#142536','#24394a','#567889','#a2bebf','#eaf8eb','#f9dc9b'],['#122b42','#164761','#408d93','#9ce0cd','#efffe4','#f8ca7e'],
  ['#272b4a','#40355f','#6765a0','#a8bcf0','#f6f0ff','#f1b4be'],['#142e36','#205253','#4f8f79','#aadbb2','#f5ffe4','#ffc472'],
  ['#282742','#41375c','#805e94','#d9a7cf','#fff5e4','#eecc85']] as const;
-export function drawTide(c:CanvasRenderingContext2D,scene:TideScene,st:TideFrame|undefined,stage:number,unlocked:number,paused:boolean,ink:TideInk,jp:boolean,anim:number){
+export function drawTide(c:CanvasRenderingContext2D,scene:TideScene,st:TideFrame|undefined,stage:number,unlocked:number,paused:boolean,ink:TideInk,jp:boolean,anim:number,trial=false){
  const [deep,sea,rock,mist,light,sun]=shines[ink==='original'?0:1+stage%4];
  const r=(col:string,x:number,y:number,w=1,h=1)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h);};
  const block=(col:string,x:number,y:number,w:number,h:number)=>{r(col,x,y,w);r(col,x,y+h-1,w);r(col,x,y,1,h);r(col,x+w-1,y,1,h);};
@@ -90,6 +90,6 @@ export function drawTide(c:CanvasRenderingContext2D,scene:TideScene,st:TideFrame
  txt(('00'+score).slice(-3),89,3,mist);
  if(paused||phase){r(deep,26,22,76,23);block(phase===1?sun:mist,26,22,76,23);
   word(paused?7:phase===1?5:6,44,28,phase===1?sun:light);
-  if(!paused){txt('A',45,37);txt('B',75,37);}
+  if(!paused&&!trial){txt('A',45,37);txt('B',75,37);}
  }
 }

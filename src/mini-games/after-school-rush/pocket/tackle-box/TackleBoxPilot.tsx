@@ -19,7 +19,9 @@ const T={
  aim:['十字キーで狙いを変えられます。Aを離すと投げます。','Aim with the D-pad. Release A to cast.','じゅうじで ねらいを かえる。Aを はなすと なげる。'],
  cast:['浮きが沈むまで待とう。Bで引き上げます。','Wait for the float to dip. B reels in the line.','うきが しずむまで まとう。Bで ひきあげる。'],
  reel:['Aをくり返し押して、ゲージを満タンにしよう。長押しでは増えません。','Tap A repeatedly to fill the reel gauge. Holding A does not repeat.','Aを なんども おして、ゲージを いっぱいに しよう。おしたままでは ふえないよ。'],
+ shortCaught:["魚が釣れました！","Fish caught!","さかなが つれた！"],
  caught:['魚が釣れました！ Aで続ける、Bで図鑑へ。','Fish caught! A continues; B opens the catch log.','さかなが つれた！ Aで つづける、Bで ずかん。'],
+ shortEscaped:["魚が逃げました。","The fish escaped.","さかなが にげた。"],
  escaped:['魚が逃げました。Aで釣り場へ戻ります。','The fish escaped. A returns to the pier.','さかなが にげた。Aで さんばしに もどる。'],
  journal:['左右で魚を選び、AかBで桟橋に戻ります。','Browse fish with Left/Right; A or B returns to the pier.','さゆうで さかなを えらぶ。Aか Bで さんばしに もどる。'],
  timeout:['時間切れです。','Time is up.','じかんぎれです。'],
@@ -170,8 +172,8 @@ export function TackleBoxPilot({languageMode='JAPANESE',palette='original',embed
   }}}>{content}</button>;
  const directions=[button(4,tr(T.up)),button(1,tr(T.left)),button(8,tr(T.down)),button(2,tr(T.right))],actions=[button(16,'A','A'),button(32,'B','B')];
  const hint=error?T.error:!screen?T.loading:screen.phase===P.Title?T.start:screen.phase===P.Dock?(trial?T.trialDock:T.dock):
-  screen.phase===P.Aim?T.aim:screen.phase===P.Cast?T.cast:screen.phase===P.Reel?T.reel:screen.phase===P.Caught?T.caught:
-  screen.phase===P.Escaped?T.escaped:screen.phase===P.Journal?T.journal:T.timeout;
+  screen.phase===P.Aim?T.aim:screen.phase===P.Cast?T.cast:screen.phase===P.Reel?T.reel:screen.phase===P.Caught?(trial?T.shortCaught:T.caught):
+  screen.phase===P.Escaped?(trial?T.shortEscaped:T.escaped):screen.phase===P.Journal?T.journal:T.timeout;
  return <section className="tackle-box-pilot arduboy-device" ref={root} tabIndex={0} lang={languageMode==='ENGLISH'?'en':'ja'}
   aria-label={tr(T.title)} data-tk-phase={screen?.phase} data-tk-water={screen?.water} data-tk-unlocked={screen?.unlocked}
   data-tk-meter={screen?.meter} data-tk-depth={screen?.depth} data-tk-lane={screen?.lane} data-tk-fish={screen?.fish}

@@ -15,7 +15,9 @@ const T={
  cover:['風の回廊を走り、手紙を届けよう。Aで開始。','Dash through floating gardens and deliver the mail. Press A.','かぜの かいろうを はしって、おてがみを とどけよう。Aで はじめる。'],
  select:['十字キーでコースを選び、Aで出発。Bでタイトルへ。','Choose a route with the D-pad. A starts, B goes back.','じゅうじキーで コースを えらぶ。Aで はしる。Bで もどる。'],
  dive:['Bで荷箱をジャンプ。Aで旗をくぐる。光る風のしるしで元気を回復。','B jumps over parcels. A ducks under banners. Touch a wind token to refill.','Bで はこを とびこえ、Aで はたを くぐる。ひかる しるしで げんきが もどる。'],
+ shortClear:["届けることができました。","Delivery complete.","おてがみが とどいた。"],
  clear:['届けることができました。Aで次のコース、Bで選択。','Delivery complete. A continues; B selects.','おてがみが とどいた。Aで つぎへ。Bで えらぶ。'],
+ shortLoss:["うまくよけられませんでした。","Not enough clean dodges.","うまく よけられなかった。"],
  lose:['うまくよけられませんでした。Aで選択、Bでもう一度。','Not enough clean dodges. A selects; B retries.','うまく よけられなかった。Aで えらぶ。Bで もういちど。'],
  end:['8つのコースすべてに手紙を届けました！','All eight mail routes are complete!','8つの コースに おてがみを とどけた！'],
  wait:['コースを読み込み中…','Loading Breeze Mail…','コースを よみこみちゅう…'],
@@ -163,7 +165,7 @@ export function ShadowBreezeMail({languageMode='JAPANESE',palette='original',cor
   onPointerCancel={e=>up(e,true)} onLostPointerCapture={e=>up(e,true)}
   onClick={e=>{if(!e.detail&&!paused&&live.current&&performance.now()-lastTouch.current>375)input.current.pulse|=n;}}>{n>=A?label:null}</button>;
  const caption=error?T.error:loading?T.wait:view.scene==='cover'?T.cover:view.scene==='select'?T.select:view.scene==='end'?T.end:
-  view.pause?T.pause:view.phase===1?T.clear:view.phase>=2?T.lose:T.dive;
+  view.pause?T.pause:view.phase===1?(trial?T.shortClear:T.clear):view.phase>=2?(trial?T.shortLoss:T.lose):T.dive;
  const slots:BreezeSlots={lcd:<canvas ref={lcd} width={128} height={64} aria-label={t(T.display)}/>,
   directions:[button(U,t(T.up)),button(L,t(T.left)),button(D,t(T.down)),button(R,t(T.right))],actions:[button(A,'A'),button(B,'B')],
   menu:!embedded&&view.scene==='gallery'&&!view.phase?button(MENU,t(T.menu)):undefined,native:true,compact:embedded};
