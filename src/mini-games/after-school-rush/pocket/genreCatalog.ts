@@ -42,6 +42,7 @@ export const POCKET_ORIGINS={
  'yard/pocket-lagunita-lakeshore':{genre:'care',title:'Lagunita',author:'Renato Grottesi / Guus Sliepen'},
  'yard/pocket-octet-night':{genre:'care',title:'Octet Night',author:'Fran J. Alvarez'},
  'lab/pocket-ardudemon-starvault':{genre:'explore',title:'ArduDemon',author:'Sublinear'},
+ 'lab/pocket-banana-rocker':{genre:'puzzle',title:'Banana Rocker',author:'Tommy (rockTronica)'},
  'yard/pocket-jelliboi-lantern-tide':{genre:'explore',title:'JelliBoi',author:'FreezingSnail'},
  'yard/pocket-buck-clockwork':{genre:'action',title:'Buck Off',author:'jaychugstein'},
  'yard/pocket-downdraft-shaft':{genre:'action',title:'DownDraft',author:'Tony Mamacos'},

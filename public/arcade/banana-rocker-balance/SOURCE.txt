@@ -1,0 +1,9 @@
+Banana Rocker / Learning Rogue Balance Workshop
+Original work credited: Banana Rocker, ©2025 Tommy (rockTronica).
+Author's repository pinned to 1fc2f1bf61ca9b8a01d75aefac933191e3cad8bc.
+Only MIT source lines 282–288 (the matching-direction weight function) are reproduced verbatim:
+https://github.com/rocktronica/banana_rocker/blob/1fc2f1bf61ca9b8a01d75aefac933191e3cad8bc/banana_rocker/banana_rocker.ino#L282-L288
+The new fixed-point simulation follows the original's abstract lean, phase, damping, score, and tipping behavior.
+The complete original MIT notice accompanies the binary and source.
+Original fruit geometry, composition, bitmap title, Tinyfont, Arduboy2, ArduboyTones, easing helper, audio, executable and save are excluded.
+New balance workshops, pixels, guides, sound and scores are Learning Rogue work. No endorsement is implied.

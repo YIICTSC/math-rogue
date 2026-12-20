@@ -10,6 +10,7 @@ const incherFull=winningTape(incherRules,0,0),incherShort=winningTape(incherRule
 import {tileRoute} from './fixtures/tiles-mosaic-pilot-tape.mjs';
 import {buckRushDriver,clockworkSave,clockworkPacing} from './fixtures/buck-clockwork-rush-driver.mjs';
 import {steerTide} from './fixtures/jelliboi-route.mjs';
+import {bananaRockerRushDriver} from './fixtures/banana-rocker-rush-browser-driver.mjs';
 import {starvaultDriver} from './fixtures/ardudemon-rush-browser-driver.mjs';
 import {octetDriver} from './fixtures/octet-night-rush-browser-driver.mjs';
 import {lakeshoreDriver} from './fixtures/lake-rush-browser-driver.mjs';
@@ -87,9 +88,10 @@ try {
   {id:'yard/pocket-downdraft-shaft',shell:'.downdraft-shaft',type:'downdraft',attr:'data-down-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-down-control',title:'[data-down-phase="0"]',titleName:'DownDraft',author:'Tony Mamacos'},
   {id:'lab/pocket-pixelportal-tidal-arches',shell:'.pixelportal-pilot',type:'pixelportal',attr:'data-pa-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-pa-control',title:'[data-pa-phase="0"]',titleName:'PixelPortal',author:'jaguile6'},
   {id:'yard/pocket-buck-clockwork',shell:'.buck-clockwork',type:'buck',attr:'data-buck-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-buck-control',title:'[data-buck-phase="0"]',titleName:'Buck Off',author:'jaychugstein'},
+  {id:'lab/pocket-banana-rocker',shell:'.banana-rocker-balance',type:'banana',attr:'data-balance-',keys:{1:'ArrowLeft',2:'ArrowRight',4:'ArrowUp',8:'ArrowDown',16:'z',32:'x'},control:'data-balance-control',title:'[data-balance-scene="cover"]',titleName:'Banana Rocker',author:'Tommy (rockTronica)'},
  ];
  const pairs=[[1280,800,false,true],[568,320,true,true],[844,390,true,false]]
-  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
+  .flatMap(([w,h,t,wins])=>modes.filter(mode=>!['downdraft','trolly','banana'].includes(mode.type)).map(mode=>[w,h,t,wins,mode,false]));
  for(const type of ['packer','stellar','incher','specimen','mosaic','peg','dazzle','jumpboy','tackle','undertow'])pairs.push([320,568,true,false,modes.find(mode=>mode.type===type),true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='incher'),false,true]);
  pairs.push([390,844,true,false,modes.find(mode=>mode.type==='mosaic'),true,false,true]);
@@ -124,6 +126,12 @@ try {
  pairs.push([320,568,true,false,trollyMode,true]);
  pairs.push([390,844,true,false,trollyMode,true,false,true]);
  pairs.push([390,844,true,false,trollyMode,false,true,true]);
+ const bananaMode=modes.find(mode=>mode.type==='banana');
+ pairs.push([1280,800,false,true,bananaMode,false],[568,320,true,true,bananaMode,false],[844,390,true,false,bananaMode,false]);
+ pairs.push([320,568,true,false,modes.find(mode=>mode.type==='banana'),true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='banana'),true,false,true]);
+ pairs.push([414,896,true,false,modes.find(mode=>mode.type==='banana'),true,true]);
+ pairs.push([390,844,true,false,modes.find(mode=>mode.type==='banana'),false,true]);
  const plan=selectNaturalRushCases(pairs,{only:process.env.POCKET_NATURAL_ONLY,shard:process.env.POCKET_NATURAL_SHARD});
  console.log('Natural Rush browser shard '+plan.index+'/'+plan.count+': '+plan.cases.length+' of '+plan.total+' scenarios');
  for(const [width,height,touch,wins,mode,unqualified,activeTimeout,browseOnly] of plan.cases){
@@ -293,6 +301,9 @@ try {
    await jellyExpect('phase',4);
    assert.equal(await v('pearls'),await v('target'));assert(await v('x')>=await v('goal'),'a visible real lantern gate was reached');
   }
+  const banana=bananaRockerRushDriver({page:p,host,hold});
+  const bananaSave='learning-rogue:banana-rocker-balance:v1';
+  const bananaRecord=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),bananaSave);
   const star=starvaultDriver({page:p,host,hold,reach});
   const starvaultKey='learning-rogue:ardudemon-starvault:v1';
   const starvaultRecord=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),starvaultKey);
@@ -526,6 +537,24 @@ try {
     assert.deepEqual(await saved(),{best:0},'spending a refill is meaningful play');
    }
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),mosaicKey),null,'Rush does not touch full workshop progress');
+  }else if(mode.type==='banana'){
+   await reach(async()=>await attr('scene')==='work'&&await attr('phase')==='0','the real short balance bench');
+   await host.focus();assert.equal(await v('goal'),24);assert.equal(await v('arc-goal'),8);assert.equal(await v('period'),22);assert.equal(await saved(),null);
+   if(unqualified){
+    if(browseOnly){await tap(16);await reach(async()=>await v('played')===1,'a real lean activates the bench');
+     assert.equal(await v('qualified'),0);await tap(4,450);
+    }else if(activeTimeout){await tap(8,350);assert.equal(await v('played'),0);}
+    else await banana.tick(20);
+    assert.equal(await v('scoring-arcs'),0);assert.equal(await v('qualified'),0);assert.equal(await saved(),null);
+   }else if(activeTimeout){
+    await banana.drive({oneArc:true});await reach(async()=>!!await saved(),'the first completed scoring arc discovers the game');
+    assert.deepEqual(await saved(),{best:0});
+    await tap(4,800);await reach(async()=>await v('phase')===0,'the real brake stops movement');
+   }else{
+    await banana.drive({win:wins});await reach(async()=>!!await saved(),'an actual scoring arc qualifies');
+    assert.deepEqual(await saved(),{best:0});
+   }
+   assert.equal(await bananaRecord(),null,'short balance never writes full records');
   }else if(mode.type==='starvault'){
    await reach(async()=>await attr('scene')==='arena'&&await attr('phase')==='0','real short Starvault loaded');
    await host.focus();starTrialMap=await attr('tiles');
@@ -929,6 +958,15 @@ try {
     assert(dt<3000,'a real fourth refill must end the trial rather than waiting: '+dt);
    }
   }
+  if(mode.type==='banana'&&!wins){
+   const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
+   if(unqualified||activeTimeout){
+    assert.equal(outcome,'time');assert(dt>=21_500&&dt<=23_000,'the real 22-second balance window stays playable: '+dt);
+   }else{
+    assert.equal(outcome,'mistake','passing the actual tilt threshold is a native loss');
+    assert(dt<7_000,'the fall took place ages before the Rush deadline');assert.equal(await v('phase'),4);
+   }
+  }
   if(mode.type==='starvault'&&!wins){
    const outcome=await verdict.getAttribute('data-outcome'),dt=await p.evaluate(()=>performance.now())-playAt;
    if(unqualified||activeTimeout){
@@ -1041,7 +1079,7 @@ try {
    await proof('rush-unqualified');
    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),true);
    assert.deepEqual(errors,[]);await cdp?.detach();await p.close();
-   const idleProof=mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
+   const idleProof=mode.type==='banana'?(browseOnly?'first lean only':activeTimeout?'brake only':'untouched')+' timeout stays locked':mode.type==='trolly'?(browseOnly?'actual move and finite ability without cargo':'idle')+' timed out and remained locked':mode.type==='downdraft'?(browseOnly?'real steering/hop/plunge without a smash':'idle')+' lost and remained locked':mode.type==='pixelportal'?(browseOnly?'walk, jump and reset without transfer':'idle')+' timed out and remained locked':mode.type==='buck'?(browseOnly?'pre-held matching key never qualifies':'untouched inputs never qualify')+'; native misses stay locked':mode.type==='jelliboi'?(browseOnly?'steer and dive without effective pulse':'idle evolution')+' timed out and remained locked':mode.type==='lagunita'?(browseOnly?'B report-only':activeTimeout?'pan and selection-only':'untouched')+' timeout stays locked':'untouched short timeout never qualifies before or after reload';
    console.log('PASS',mode.type,idleProof,width,height);continue;
   }
   assert.deepEqual(await saved(),{best:0});
@@ -1071,6 +1109,21 @@ try {
     assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),mosaicKey),{unlocked:2,best:mosaicFull.score});
     assert.deepEqual(await saved(),{best:mosaicFull.score});
     await tap(16);await reach(async()=>await v('stage')===1&&await v('phase')===0,'full second mosaic is unlocked');
+   }
+  }else if(mode.type==='banana'){
+   assert.equal(await bananaRecord(),null,'short balance has not written full progress');
+   await host.focus();await tap(16);await reach(async()=>await attr('scene')==='select','full balance bench select');
+   await tap(16);await reach(async()=>await attr('scene')==='work'&&await attr('phase')==='0'&&await attr('period')==='24','independent first full bench');
+   assert.equal(await v('goal'),28);assert.equal(await v('arc-goal'),9);
+   if(wins){
+    await banana.drive({win:true});const best=await v('score');assert(best>=28);
+    assert.deepEqual(await saved(),{best});assert.deepEqual(await bananaRecord(),{best,unlocked:2});
+    await tap(16);await reach(async()=>await attr('stage')==='1'&&await attr('phase')==='0'&&await attr('period')==='22','next original bench opened');
+    await proof('full-second-bench-kana');
+    await p.reload({waitUntil:'domcontentloaded',timeout:90_000});await library();assert.equal(await card.isDisabled(),false);
+    await act(card);await reach(async()=>await attr('scene')==='cover'&&await attr('unlocked')==='2','persisted bench unlock');
+    await host.focus();await tap(16);await reach(async()=>await attr('scene')==='select','full selection survives reload');
+    await tap(2);await tap(16);await reach(async()=>await attr('scene')==='work'&&await attr('stage')==='1'&&await attr('phase')==='0','actual second bench reopens');
    }
   }else if(mode.type==='starvault'){
    assert.equal(await starvaultRecord(),null,'the short academy session did not write any full vault progression');

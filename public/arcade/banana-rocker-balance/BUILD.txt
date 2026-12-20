@@ -1,0 +1,5 @@
+Rebuild the canonical binary from this checkout:
+sh scripts/banana-rocker-balance-build.sh /tmp/banana-rocker.wasm
+Compare bytes against public/arcade/banana-rocker-balance/core.wasm.
+Only the pinned matching-direction function appears in vendor/tommy-banana-rocker/direction-weight.inc.
+The complete original MIT notice is provided by COPYING.txt in vendor and public distribution.

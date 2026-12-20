@@ -3,7 +3,7 @@ import {build} from 'esbuild';
 const bundle=await build({stdin:{contents:"export * from './src/mini-games/after-school-rush/engine'; export * from './src/mini-games/after-school-rush/pocket/genreCatalog'; export * from './src/mini-games/after-school-rush/pocket/licensedEntries';",resolveDir:process.cwd()},write:false,bundle:true,platform:'node',format:'esm'});
 const E=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const registered=E.LICENSED_POCKET_ENTRIES.map(row=>row.key);
-assert.equal(registered.length,39);
+assert.equal(registered.length,40);
 const trolly=E.pocketList('action').find(entry=>entry.key==='yard/pocket-trolly-fish-lantern-current');
 assert(trolly);assert.equal(trolly.game.seconds,22);assert.equal(trolly.game.id,'pocket-trolly-fish-lantern-current');
 assert.deepEqual(E.POCKET_ORIGINS[trolly.key],{genre:'action',title:'Trolly Fish',author:'TEAM a.r.g.'});
@@ -19,6 +19,9 @@ assert.deepEqual(E.POCKET_ORIGINS[buck.key],{genre:'action',title:'Buck Off',aut
 const jelliboi=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-jelliboi-lantern-tide');
 assert(jelliboi);assert.equal(jelliboi.game.seconds,22);assert.equal(jelliboi.game.id,'pocket-jelliboi-lantern-tide');
 assert.deepEqual(E.POCKET_ORIGINS[jelliboi.key],{genre:'explore',title:'JelliBoi',author:'FreezingSnail'});
+const banana=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-banana-rocker');
+assert(banana);assert.equal(banana.game.seconds,22);assert.equal(banana.game.id,'pocket-banana-rocker');
+assert.deepEqual(E.POCKET_ORIGINS[banana.key],{genre:'puzzle',title:'Banana Rocker',author:'Tommy (rockTronica)'});
 const starvault=E.pocketList('explore').find(entry=>entry.key==='lab/pocket-ardudemon-starvault');
 assert(starvault);assert.equal(starvault.game.seconds,22);assert.equal(starvault.game.id,'pocket-ardudemon-starvault');
 assert.deepEqual(E.POCKET_ORIGINS[starvault.key],{genre:'explore',title:'ArduDemon',author:'Sublinear'});
@@ -50,7 +53,7 @@ assert.equal(E.pocketList('explore').length,5);
 const incher=E.pocketList('explore').find(entry=>entry.key==='yard/pocket-incher');
 assert(incher);assert.equal(incher.game.seconds,26);
 assert.deepEqual(E.POCKET_ORIGINS[incher.key],{genre:'explore',title:'Incher',author:'Dial (DLeinHellios)'});
-assert.equal(E.pocketList('puzzle').length,16);
+assert.equal(E.pocketList('puzzle').length,17);
 const specimen=E.pocketList('puzzle').find(entry=>entry.key==='lab/pocket-go-home-specimen-lab');
 assert(specimen);assert.equal(specimen.game.seconds,24);
 assert.equal(specimen.game.id,'pocket-go-home-specimen-lab');
@@ -109,7 +112,7 @@ for(const key of registered){
  assert(first.get(key)>=Math.floor(firstWindow/registered.length*.60),key+' must appear in the first-round distributions');
  assert(Math.abs(broad.get(key)-expectedOpening)<expectedOpening*.18,key+' should have a fair share of Mix openings');
 }
-console.log('PASS 39 first-round distributions (including the previous thirty-eight)',Object.fromEntries(first));
+console.log('PASS '+registered.length+' first-round distributions',Object.fromEntries(first));
 for(let seed=0;seed<128;seed++){
  let stage=E.startPocketRush(1,undefined,seed);
  for(let number=1;number<=registered.length;number++){

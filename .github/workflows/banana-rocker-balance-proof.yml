@@ -1,0 +1,72 @@
+name: Banana Rocker Balance licensed native and cabinet proof
+on:
+  push:
+    branches: [main, codex/pocket-banana-rocker-balance, codex/mini-game-rush-native-forty-banana-rocker]
+    paths:
+      - 'src/mini-games/after-school-rush/pocket/banana-rocker-balance/**'
+      - 'vendor/tommy-banana-rocker/**'
+      - 'public/arcade/banana-rocker-balance/**'
+      - 'scripts/banana-rocker-balance-build.sh'
+      - 'scripts/test-banana-rocker-balance-*.mjs'
+      - 'scripts/fixtures/banana-rocker-balance-tape.mjs'
+      - '.github/workflows/banana-rocker-balance-proof.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            vendor/tommy-banana-rocker/
+            public/arcade/banana-rocker-balance/
+            scripts/banana-rocker-balance-build.sh
+            scripts/test-banana-rocker-balance-native.mjs
+            scripts/fixtures/banana-rocker-balance-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build deterministic native and Wasm; verify the pinned excerpt
+        run: |
+          BANANA_ROCKER_NATIVE=1 sh scripts/banana-rocker-balance-build.sh /tmp/balance-native
+          sh scripts/banana-rocker-balance-build.sh /tmp/banana-rocker.wasm
+          sha256sum /tmp/banana-rocker.wasm
+          cmp /tmp/banana-rocker.wasm public/arcade/banana-rocker-balance/core.wasm
+          mkdir /tmp/banana-rocker-upstream
+          url='https://raw.githubusercontent.com/rocktronica/banana_rocker/1fc2f1bf61ca9b8a01d75aefac933191e3cad8bc'
+          curl -fsS --retry 2 "$url/banana_rocker/banana_rocker.ino" -o /tmp/banana-rocker-upstream/banana_rocker.ino
+          curl -fsS --retry 2 "$url/LICENSE" -o /tmp/banana-rocker-upstream/LICENSE
+          node scripts/test-banana-rocker-balance-native.mjs /tmp/balance-native /tmp/banana-rocker.wasm /tmp/banana-rocker-upstream
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/mini-games/after-school-rush
+            src/mini-games/arduboy
+            src/types.ts
+            vendor/tommy-banana-rocker/
+            public/arcade/banana-rocker-balance/
+            scripts/banana-rocker-balance-build.sh
+            scripts/test-banana-rocker-balance-browser.mjs
+            scripts/fixtures/banana-rocker-balance-tape.mjs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install Chromium fixture
+        run: |
+          npm install --prefix /tmp/balance-fixture --no-package-lock --no-audit --no-fund esbuild@0.25.12 playwright@1.57.0 react@19.1.0 react-dom@19.1.0
+          ln -s /tmp/balance-fixture/node_modules node_modules
+          /tmp/balance-fixture/node_modules/.bin/playwright install --with-deps chromium
+      - name: Prove actual keyboard and touch play, locales and saves
+        env:
+          BANANA_ROCKER_PROOF: /tmp/banana-rocker-proof
+        run: node scripts/test-banana-rocker-balance-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: banana-rocker-balance-cabinet-proof
+          path: /tmp/banana-rocker-proof
+          if-no-files-found: ignore
